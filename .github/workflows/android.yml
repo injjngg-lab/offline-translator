@@ -70,6 +70,14 @@ jobs:
           c = collections.Counter(t.tensor_type.name for t in r.tensors)
           print('张量类型统计:', dict(c))
           "
+      - name: 翻译速度与线程数（诊断 CI 电脑）
+        if: always()
+        run: |
+          nproc; lscpu | grep -E "Model name|Thread|Core|Socket|^CPU\(s\)" || true
+          for t in 1 2 3 4; do
+            echo "== $t 线程"
+            printf '%s\n' '将以下文本翻译为中文，注意只需要输出翻译后的结果，不要额外解释：\n\nWhere is the nearest subway station?' | build-host/mt_cli models/mt/translator.gguf $t 2>/dev/null | tail -1
+          done
       - name: 离线翻译测试（20 个方向）
         if: always()
         run: python3 tests/host/mt_test.py build-host/mt_cli models/mt/translator.gguf 4 report-mt.md
