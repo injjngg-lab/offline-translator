@@ -109,6 +109,16 @@ class Speaker(private val context: Context, private val models: ModelManager, pr
         return tts
     }
 
+    /** 供自动化测试使用：只生成不播放，返回采样点数 */
+    fun synthesize(text: String, lang: Lang): Int {
+        val tts = engineFor(lang)
+        return if (lang == Lang.ZH) {
+            tts.generate(text, sid = 0, speed = 1f).samples.size
+        } else {
+            tts.generateWithConfig(text, GenerationConfig(extra = mapOf("lang" to lang.code))).samples.size
+        }
+    }
+
     private fun speakOffline(text: String, lang: Lang, speed: Float) {
         val tts = engineFor(lang)
         val rate = tts.sampleRate()

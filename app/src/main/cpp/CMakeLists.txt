@@ -29,7 +29,7 @@ endif()
 
 add_subdirectory(${LLAMA_DIR} build-llama)
 
-add_library(translator_jni SHARED llama_jni.cpp)
+add_library(translator_jni SHARED llama_jni.cpp translator_core.cpp)
 target_include_directories(translator_jni PRIVATE ${LLAMA_DIR}/include ${LLAMA_DIR}/ggml/include)
 target_link_libraries(translator_jni PRIVATE llama ggml android log)
 target_compile_options(translator_jni PRIVATE -O3)

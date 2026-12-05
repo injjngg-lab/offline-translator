@@ -15,9 +15,12 @@ android {
         versionCode = 1
         versionName = "0.1.0"
 
+        // 默认只打 64 位 ARM（真机）；模拟器测试时用 -Pabis=x86_64
+        val abis = (project.findProperty("abis") as String?)?.split(",") ?: listOf("arm64-v8a")
         ndk {
-            abiFilters += listOf("arm64-v8a")
+            abiFilters += abis
         }
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         externalNativeBuild {
             cmake {
                 arguments += listOf(
@@ -88,4 +91,11 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.apache.commons:commons-compress:1.27.1")
+
+    testImplementation("junit:junit:4.13.2")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test:core-ktx:1.6.1")
+    androidTestImplementation("androidx.test.ext:junit-ktx:1.2.1")
+    // 安卓自带 org.json，本地单元测试需要真实实现
+    testImplementation("org.json:json:20240303")
 }

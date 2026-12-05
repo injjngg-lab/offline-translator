@@ -1,0 +1,156 @@
+package com.offlinetranslator.app
+
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.offlinetranslator.app.asr.SpeechRecognizer
+import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.core.MsgStatus
+import com.offlinetranslator.app.core.Side
+import com.offlinetranslator.app.model.ModelCatalog
+import com.offlinetranslator.app.mt.LlamaBridge
+import com.offlinetranslator.app.mt.OfflineTranslator
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.delay
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.BeforeClass
+import org.junit.FixMethodOrder
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.junit.runners.MethodSorters
+import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+
+/**
+ * 在模拟器上用真实模型跑 App 自己的代码。模型由 CI 预先放进 App 的模型目录。
+ * 结果写进 logcat（标签 OnDeviceTest），CI 会收集到测试报告里。
+ */
+@RunWith(AndroidJUnit4::class)
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+class OnDeviceTest {
+    companion object {
+        private val app get() = ApplicationProvider.getApplicationContext<TranslatorApp>()
+        // CI 用 adb 把模型推到 App 的模型目录（含 .done 标记），测试录音推到 files/testdata/
+        private val src get() = File(app.getExternalFilesDir(null), "testdata")
+
+        private fun log(msg: String) = android.util.Log.i("OnDeviceTest", msg)
+
+        @BeforeClass @JvmStatic
+        fun setUp() {
+            val s = app.settings
+            s.myLang = Lang.ZH
+            s.partnerLang = Lang.EN
+            s.speakEnabled = false
+            s.onlineEnabled = false
+            s.threads = 4
+            listOf(ModelCatalog.VAD, ModelCatalog.ASR_SENSEVOICE, ModelCatalog.ASR_VI, ModelCatalog.TTS_ZH,
+                ModelCatalog.TTS_SUPERTONIC, ModelCatalog.mtPack(s.mtModelUrl)).forEach {
+                assertTrue("CI 没有放好模型：${it.id}", app.models.isInstalled(it))
+            }
+        }
+
+        fun readWav16k(f: File): FloatArray {
+            val bytes = f.readBytes()
+            val bb = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
+            // 找 data 块
+            var pos = 12
+            var rate = 16000
+            while (pos + 8 <= bytes.size) {
+                val id = String(bytes, pos, 4)
+                val size = bb.getInt(pos + 4)
+                if (id == "fmt ") rate = bb.getInt(pos + 12)
+                if (id == "data") {
+                    val n = size / 2
+                    val out = FloatArray(n) { bb.getShort(pos + 8 + it * 2) / 32768f }
+                    if (rate == 16000) return out
+                    val m = (n.toLong() * 16000 / rate).toInt()
+                    return FloatArray(m) { out[(it.toLong() * rate / 16000).toInt().coerceAtMost(n - 1)] }
+                }
+                pos += 8 + size
+            }
+            error("bad wav")
+        }
+    }
+
+    @Test
+    fun a_nativeLibrariesLoad() {
+        LlamaBridge.toString()
+        Class.forName("com.k2fsa.sherpa.onnx.Vad")
+        System.loadLibrary("sherpa-onnx-jni")
+    }
+
+    @Test
+    fun b_appLaunches() {
+        ActivityScenario.launch(MainActivity::class.java).use { sc ->
+            Thread.sleep(3000)
+            sc.onActivity { assertTrue(!it.isFinishing) }
+        }
+    }
+
+    @Test
+    fun c_recognizeRealSpeech() {
+        val rec = SpeechRecognizer(app.models) { 4 }
+        for ((name, lang) in listOf("en.wav" to Lang.EN, "zh.wav" to Lang.ZH, "ja.wav" to Lang.JA)) {
+            val wav = File(src, name)
+            if (!wav.exists()) continue
+            val t = System.currentTimeMillis()
+            val text = rec.recognize(lang, readWav16k(wav))
+            log("ASR $name (${System.currentTimeMillis() - t} ms): $text")
+            assertTrue("识别结果为空：$name", text.isNotBlank())
+        }
+        rec.release()
+    }
+
+    @Test
+    fun d_synthesizeAllOfflineVoices() {
+        for (lang in listOf(Lang.ZH, Lang.EN, Lang.JA, Lang.VI)) {
+            val t = System.currentTimeMillis()
+            val n = app.controller.speaker.synthesize(
+                mapOf(Lang.ZH to "你好，欢迎光临。", Lang.EN to "Hello, welcome.", Lang.JA to "こんにちは、ようこそ。",
+                    Lang.VI to "Xin chào, chào mừng.")[lang]!!, lang)
+            log("TTS $lang samples=$n (${System.currentTimeMillis() - t} ms)")
+            assertTrue("朗读没有生成声音：$lang", n > 8000)
+        }
+    }
+
+    @Test
+    fun e_offlineTranslation() = runBlocking {
+        val mt = OfflineTranslator(app.models, app.settings)
+        var t = System.currentTimeMillis()
+        mt.ensureLoaded()
+        log("MT load ${System.currentTimeMillis() - t} ms")
+        for ((from, to, text) in listOf(
+            Triple(Lang.EN, Lang.ZH, "Where is the nearest subway station?"),
+            Triple(Lang.ZH, Lang.EN, "请问最近的地铁站在哪里？"),
+            Triple(Lang.ZH, Lang.TH, "谢谢你的帮助。"),
+        )) {
+            t = System.currentTimeMillis()
+            var partials = 0
+            val out = mt.translate(text, from, to) { partials++ }
+            log("MT $from->$to (${System.currentTimeMillis() - t} ms, partial updates=$partials): $out")
+            assertTrue("译文为空：$from->$to", out.isNotBlank())
+            assertTrue("译文应逐字显示", partials > 0)
+        }
+        mt.release()
+    }
+
+    @Test
+    fun f_fullPipelineThroughController() = runBlocking {
+        val wav = File(src, "en.wav")
+        if (!wav.exists()) return@runBlocking
+        val c = app.controller
+        c.clear()
+        val t = System.currentTimeMillis()
+        c.submitAudio(Side.PARTNER, readWav16k(wav))
+        withTimeout(180_000) {
+            while (c.state.value.messages.lastOrNull()?.status.let { it != MsgStatus.DONE && it != MsgStatus.FAILED }) delay(100)
+        }
+        val m = c.state.value.messages.last()
+        log("PIPELINE (${System.currentTimeMillis() - t} ms) heard='${m.source}' translated='${m.translation}' error=${m.error}")
+        assertEquals(m.error, MsgStatus.DONE, m.status)
+        assertTrue(m.translation.any { it in '一'..'鿿' })
+    }
+}

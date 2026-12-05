@@ -9,6 +9,7 @@ import com.offlinetranslator.app.mt.OfflineTranslator
 import com.offlinetranslator.app.mt.OnlineTranslator
 import com.offlinetranslator.app.mt.Turn
 import com.offlinetranslator.app.tts.Speaker
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -50,7 +51,11 @@ data class UiState(
  * - 点击任意一方按钮：立即停止朗读并切换到该方收音。
  */
 class ConversationController(context: Context, val settings: Settings, val models: ModelManager) {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    // 任何后台异常都只提示，不让 App 闪退
+    private val scope = CoroutineScope(
+        SupervisorJob() + Dispatchers.Default +
+            CoroutineExceptionHandler { _, e -> notice(e.message ?: "发生错误：${e.javaClass.simpleName}") }
+    )
     private val ids = AtomicLong(1)
 
     private val recognizer = SpeechRecognizer(models) { settings.threads }
@@ -132,6 +137,10 @@ class ConversationController(context: Context, val settings: Settings, val model
                 val id = ids.getAndIncrement()
                 addMessage(Message(id, side, langOf(side), langOf(other(side))))
                 segments.trySend(Segment(id, side, samples))
+            },
+            onError = { msg ->
+                notice(msg)
+                _state.update { it.copy(activeSide = null, level = 0f) }
             },
         )
     }
@@ -234,6 +243,13 @@ class ConversationController(context: Context, val settings: Settings, val model
     private fun notice(text: String) = _state.update { it.copy(notice = text) }
 
     suspend fun testOnline(): String = online.test()
+
+    /** 供自动化测试使用：跳过麦克风，直接把一句录音送进“识别→翻译→朗读”流程 */
+    fun submitAudio(side: Side, samples: FloatArray) {
+        val id = ids.getAndIncrement()
+        addMessage(Message(id, side, langOf(side), langOf(other(side))))
+        segments.trySend(Segment(id, side, samples))
+    }
 
     fun release() {
         stopListening()

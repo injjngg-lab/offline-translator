@@ -27,7 +27,7 @@ object ModelCatalog {
 
     val ASR_SENSEVOICE = ModelPack(
         "asr-sensevoice", "语音识别：中文 / 英语 / 日语（SenseVoice）", 230,
-        listOf(gh("asr-models", "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09.tar.bz2", true)),
+        listOf(gh("asr-models", "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2", true)),
     )
 
     val ASR_VI = ModelPack(

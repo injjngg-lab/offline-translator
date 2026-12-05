@@ -1,4 +1,4 @@
-name: 打包安卓安装包
+name: 打包与测试
 
 on:
   push:
@@ -8,18 +8,14 @@ on:
 
 jobs:
   build:
+    name: 编译安装包 + 单元测试
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
+        with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
-
       - name: 缓存第三方依赖
         uses: actions/cache@v4
         with:
@@ -27,16 +23,105 @@ jobs:
             app/src/main/jniLibs
             app/src/main/cpp/llama.cpp
           key: deps-${{ hashFiles('scripts/fetch-deps.sh') }}
-
       - name: 下载 sherpa-onnx 原生库和 llama.cpp 源码
         run: ./scripts/fetch-deps.sh
-
-      - name: 编译 APK
+      - name: 单元测试
+        run: ./gradlew --no-daemon testDebugUnitTest
+      - name: 编译 APK（真机用，arm64）
         run: ./gradlew --no-daemon assembleRelease
-
       - name: 上传 APK
         uses: actions/upload-artifact@v4
         with:
           name: offline-translator-apk
           path: app/build/outputs/apk/release/*.apk
           retention-days: 30
+
+  model-tests:
+    name: 真实模型测试（识别 / 翻译 / 朗读 / 整条流程）
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install sherpa-onnx==1.13.7 numpy
+      - name: 缓存模型
+        uses: actions/cache@v4
+        with:
+          path: models
+          key: models-${{ hashFiles('tests/model_urls.txt', 'tests/ci/prepare_models.sh') }}
+      - name: 下载全部模型（并检查下载地址）
+        run: ./tests/ci/prepare_models.sh models
+      - name: 下载 llama.cpp 源码
+        run: ABIS="" ./scripts/fetch-deps.sh
+      - name: 编译电脑版翻译测试工具
+        run: |
+          cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-host -j4 --target mt_cli
+      - name: 语音识别 / 朗读 / 断句测试
+        run: python3 tests/host/speech_test.py models report-speech.md
+      - name: 离线翻译测试（20 个方向）
+        if: always()
+        run: python3 tests/host/mt_test.py build-host/mt_cli models/mt/translator.gguf 4 report-mt.md
+      - name: 整条流程测试
+        if: always()
+        run: python3 tests/host/e2e_test.py models build-host/mt_cli models/mt/translator.gguf 4 report-e2e.md
+      - name: 汇总报告
+        if: always()
+        run: |
+          { echo "# 自动化测试报告"; echo; cat models/mt-default-url.txt 2>/dev/null; echo; cat report-*.md 2>/dev/null; } > test-report.md
+          cat test-report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-report
+          path: test-report.md
+
+  device-tests:
+    name: 安卓模拟器测试
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: 启用 KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: 缓存第三方依赖
+        uses: actions/cache@v4
+        with:
+          path: |
+            app/src/main/jniLibs
+            app/src/main/cpp/llama.cpp
+          key: deps-${{ hashFiles('scripts/fetch-deps.sh') }}
+      - name: 缓存模型
+        uses: actions/cache@v4
+        with:
+          path: models
+          key: models-${{ hashFiles('tests/model_urls.txt', 'tests/ci/prepare_models.sh') }}
+      - run: ./tests/ci/prepare_models.sh models
+      - run: ./scripts/fetch-deps.sh
+      - name: 编译模拟器版（x86_64）
+        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest -Pabis=x86_64
+      - name: 在模拟器上运行
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          ram-size: 6144M
+          disk-size: 10G
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: ./tests/ci/run_device_tests.sh models
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: device-test-log
+          path: |
+            device-test.txt
+            device-log.txt

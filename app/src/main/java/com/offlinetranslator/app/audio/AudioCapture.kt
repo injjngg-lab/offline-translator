@@ -12,6 +12,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.runBlocking
 import kotlin.math.sqrt
 
 /**
@@ -55,6 +57,7 @@ class AudioCapture(private val vadModelPath: String) {
         onLevel: (Float) -> Unit,
         onSpeechStart: () -> Unit,
         onSegment: (FloatArray) -> Unit,
+        onError: (String) -> Unit,
     ) {
         if (isRunning) return
         if (vad == null || silence != silenceSeconds) {
@@ -71,6 +74,11 @@ class AudioCapture(private val vadModelPath: String) {
                 AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT,
                 maxOf(minBuf, WINDOW * 8),
             )
+            if (record.state != AudioRecord.STATE_INITIALIZED) {
+                record.release()
+                onError("无法打开麦克风，请在系统设置里允许本应用使用麦克风")
+                return@launch
+            }
             val buf = ShortArray(WINDOW)
             val floats = FloatArray(WINDOW)
             var wasPaused = false
@@ -125,9 +133,11 @@ class AudioCapture(private val vadModelPath: String) {
         }
     }
 
+    /** 停止并等上一轮收音完全结束（包括交出最后半句），避免两轮同时使用说话检测器 */
     fun stop() {
-        job?.cancel()
+        val j = job ?: return
         job = null
+        runBlocking { j.cancelAndJoin() }
     }
 
     fun release() {

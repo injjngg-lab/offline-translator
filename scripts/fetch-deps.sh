@@ -8,17 +8,23 @@ cd "$(dirname "$0")/.."
 SHERPA_VERSION="${SHERPA_VERSION:-v1.13.7}"
 LLAMA_TAG="${LLAMA_TAG:-b13002}"
 
+# 需要的 CPU 架构：真机 arm64-v8a；模拟器测试再加 x86_64
+ABIS="${ABIS:-arm64-v8a x86_64}"
 JNI_DIR=app/src/main/jniLibs
-if [ ! -f "$JNI_DIR/arm64-v8a/libsherpa-onnx-jni.so" ]; then
+need=0
+for abi in $ABIS; do [ -f "$JNI_DIR/$abi/libsherpa-onnx-jni.so" ] || need=1; done
+if [ $need = 1 ]; then
   tmp=$(mktemp -d)
   curl -fSL -o "$tmp/sherpa.tar.bz2" \
     "https://github.com/k2-fsa/sherpa-onnx/releases/download/${SHERPA_VERSION}/sherpa-onnx-${SHERPA_VERSION}-android.tar.bz2"
   tar xjf "$tmp/sherpa.tar.bz2" -C "$tmp"
-  mkdir -p "$JNI_DIR/arm64-v8a"
-  cp "$tmp"/jniLibs/arm64-v8a/*.so "$JNI_DIR/arm64-v8a/"
+  for abi in $ABIS; do
+    mkdir -p "$JNI_DIR/$abi"
+    cp "$tmp"/jniLibs/$abi/*.so "$JNI_DIR/$abi/"
+  done
   rm -rf "$tmp"
 fi
-ls -lh "$JNI_DIR/arm64-v8a/"
+for abi in $ABIS; do ls -lh "$JNI_DIR/$abi/"; done
 
 LLAMA_DIR=app/src/main/cpp/llama.cpp
 if [ ! -f "$LLAMA_DIR/CMakeLists.txt" ]; then
