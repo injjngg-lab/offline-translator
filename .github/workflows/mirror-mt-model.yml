@@ -1,0 +1,20 @@
+name: 镜像离线翻译模型到仓库 Release（供调试下载）
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 下载并上传
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsSL -o Hy-MT2-1.8B-Q4_K_M.gguf https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF/resolve/main/Hy-MT2-1.8B-Q4_K_M.gguf
+          gh release view model-mirror >/dev/null 2>&1 || gh release create model-mirror --title "模型镜像" --notes "离线翻译模型镜像，仅供调试" --prerelease
+          gh release upload model-mirror Hy-MT2-1.8B-Q4_K_M.gguf --clobber
