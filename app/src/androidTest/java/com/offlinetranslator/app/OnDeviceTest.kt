@@ -33,8 +33,20 @@ import java.nio.ByteOrder
 class OnDeviceTest {
     companion object {
         private val app get() = ApplicationProvider.getApplicationContext<TranslatorApp>()
-        // CI 用 adb 把模型推到 App 的模型目录（含 .done 标记），测试录音推到 files/testdata/
-        private val src get() = File(app.getExternalFilesDir(null), "testdata")
+        // CI 用 run-as 把模型和测试录音放进 App 内部目录 files/ci/，测试开始时搬进 App 的模型目录
+        private val ci get() = File(app.filesDir, "ci")
+        private val src get() = File(ci, "testdata")
+
+        /** 逐个文件搬（复制后删源文件），省模拟器空间 */
+        private fun moveTree(from: File, to: File) {
+            if (from.isDirectory) {
+                to.mkdirs()
+                from.listFiles()?.forEach { moveTree(it, File(to, it.name)) }
+                from.delete()
+            } else if (!from.renameTo(to)) {
+                from.copyTo(to, overwrite = true); from.delete()
+            }
+        }
 
         private fun log(msg: String) = android.util.Log.i("OnDeviceTest", msg)
 
@@ -46,6 +58,8 @@ class OnDeviceTest {
             s.speakEnabled = false
             s.onlineEnabled = false
             s.threads = 4
+            File(ci, "models").listFiles()?.forEach { moveTree(it, File(app.models.root, it.name)) }
+            log("模型目录：" + app.models.root.list()?.joinToString())
             listOf(ModelCatalog.VAD, ModelCatalog.ASR_SENSEVOICE, ModelCatalog.ASR_VI, ModelCatalog.TTS_ZH,
                 ModelCatalog.TTS_SUPERTONIC, ModelCatalog.mtPack(s.mtModelUrl)).forEach {
                 assertTrue("CI 没有放好模型：${it.id}", app.models.isInstalled(it))
