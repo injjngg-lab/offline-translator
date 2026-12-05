@@ -36,7 +36,14 @@ for w in en zh ja; do
   push_dir "$(ls "$MODELS"/asr-sensevoice/*/test_wavs/$w.wav)" $TMP/testdata/ || exit 1
 done
 adb shell chmod -R a+rX $TMP
-adb shell run-as $PKG sh -c "'mkdir -p $DEST && cp -r $TMP/models $TMP/testdata $DEST/ && echo 复制完成'" || exit 1
+# App 启动时会建好自己的外部目录（shell 和 run-as 都不能在 /storage/emulated 下自己建）
+adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > /dev/null
+for i in $(seq 1 30); do
+  adb shell run-as $PKG ls $DEST/models > /dev/null 2>&1 && break
+  sleep 2
+done
+adb shell am force-stop $PKG
+adb shell run-as $PKG sh -c "'cp -r $TMP/models $TMP/testdata $DEST/ && echo 复制完成'" || exit 1
 adb shell rm -rf $TMP
 adb shell run-as $PKG ls -la $DEST/models
 adb logcat -c
