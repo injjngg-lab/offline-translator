@@ -57,7 +57,9 @@ def main():
     rows, failures = [], []
     for (a, b), r in zip(pairs, outs[1:]):
         ok = bool(r["out"].strip()) and script_ok(b, r["out"]) and r["out"].strip() != SOURCE[a]
-        rows.append(dict(src=a, tgt=b, out=r["out"].strip(), first_ms=r["first_ms"], total_ms=r["total_ms"], ok=ok))
+        rows.append(dict(src=a, tgt=b, out=r["out"].strip(), first_ms=r["first_ms"], total_ms=r["total_ms"], ok=ok,
+                         n_prompt=r.get("n_prompt"), n_gen=r.get("n_gen"), prefill_ms=r.get("prefill_ms"),
+                         decode_ms=r.get("decode_ms"), sample_ms=r.get("sample_ms")))
         if not ok:
             failures.append(f"{a}->{b}: {r['out'][:60]}")
 
@@ -70,10 +72,12 @@ def main():
               f"模型加载 {load_ms/1000:.1f} 秒；单句翻译耗时中位数 {summary['median_total_ms']/1000:.2f} 秒，"
               f"最慢 {summary['max_total_ms']/1000:.2f} 秒（CI 电脑 {threads} 线程，手机会不同）；"
               f"通过 {summary['passed']}/{summary['total']}", "",
-              "| 方向 | 结果 | 译文 | 首字(秒) | 总耗时(秒) |", "| --- | --- | --- | --- | --- |"]
+              "| 方向 | 结果 | 译文 | 首字(秒) | 总耗时(秒) | 生成字数 | 生成速度(词元/秒) | 采样耗时(秒) |",
+              "| --- | --- | --- | --- | --- | --- | --- | --- |"]
         for r in rows:
+            speed = (r["n_gen"] - 1) / (r["decode_ms"] / 1000) if r.get("decode_ms") else 0
             md.append(f"| {r['src']}→{r['tgt']} | {'通过' if r['ok'] else '失败'} | {r['out'].replace('|', '/')} | "
-                      f"{r['first_ms']/1000:.2f} | {r['total_ms']/1000:.2f} |")
+                      f"{r['first_ms']/1000:.2f} | {r['total_ms']/1000:.2f} | {r.get('n_gen')} | {speed:.1f} | {(r.get('sample_ms') or 0)/1000:.2f} |")
         report.write_text("\n".join(md) + "\n", encoding="utf-8")
     sys.exit(1 if failures else 0)
 

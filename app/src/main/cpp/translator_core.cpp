@@ -1,5 +1,6 @@
 #include "translator_core.h"
 
+#include <chrono>
 #include <cstdio>
 #include <vector>
 
@@ -110,14 +111,24 @@ std::string TranslatorEngine::generate(const std::string &user_prompt, int max_t
     llama_batch_ext *batch = llama_batch_ext_init(ctx_);
     batch_set_tokens(batch, tokens.data(), n_prompt, 0);
 
+    using clk = std::chrono::steady_clock;
+    auto ms = [](clk::time_point a, clk::time_point b) { return std::chrono::duration<double, std::milli>(b - a).count(); };
+    stats_ = Stats();
+    stats_.n_prompt = n_prompt;
+
     std::string out;
     size_t emitted = 0;
     int n_pos = 0;
     int n_tokens = n_prompt;
     for (int i = 0; i < max_tokens && !cancel_; ++i) {
+        auto t0 = clk::now();
         if (llama_process(ctx_, LLAMA_PROCESS_TYPE_DECODE, batch)) { LOGE("decode failed"); break; }
+        auto t1 = clk::now();
+        if (i == 0) stats_.prefill_ms += ms(t0, t1); else stats_.decode_ms += ms(t0, t1);
         n_pos += n_tokens;
         llama_token tok = llama_sampler_sample(smpl, ctx_, -1);
+        stats_.sample_ms += ms(t1, clk::now());
+        stats_.n_gen++;
         if (llama_vocab_is_eog(vocab_, tok)) break;
         char buf[256];
         int n = llama_token_to_piece(vocab_, tok, buf, sizeof(buf), 0, false);

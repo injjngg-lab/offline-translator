@@ -22,7 +22,7 @@ class SpeechRecognizer(private val models: ModelManager, private val threads: ()
         try {
             stream.acceptWaveform(samples, AudioCapture.SAMPLE_RATE)
             rec.decode(stream)
-            return cleanup(rec.getResult(stream).text)
+            return cleanup(rec.getResult(stream).text, lang)
         } finally {
             stream.release()
         }
@@ -68,8 +68,20 @@ class SpeechRecognizer(private val models: ModelManager, private val threads: ()
         return rec
     }
 
-    private fun cleanup(text: String): String =
-        text.replace(Regex("<\\|[^|]*\\|>"), "").trim()
+    companion object {
+        /**
+         * 去掉模型输出的标签；越南语等模型输出全大写，翻译模型对全大写文字理解很差（自动化测试已证实），
+         * 所以转成正常大小写：整体小写、句首大写。
+         */
+        fun cleanup(text: String, lang: Lang): String {
+            val t = text.replace(Regex("<\\|[^|]*\\|>"), "").trim()
+            val letters = t.filter { it.isLetter() }
+            val mostlyUpper = letters.length >= 3 && letters.count { it.isUpperCase() } > letters.length * 0.8
+            if (!mostlyUpper || lang == Lang.ZH || lang == Lang.JA || lang == Lang.TH) return t
+            val lower = t.lowercase(lang.locale)
+            return lower.replaceFirstChar { it.titlecase(lang.locale) }
+        }
+    }
 
     @Synchronized
     fun release() {

@@ -19,6 +19,10 @@ public:
     void cancel() { cancel_ = true; }
     std::string formatted_prompt(const std::string &user_prompt) const;
 
+    // 最近一次生成的耗时统计（用于性能测试）
+    struct Stats { int n_prompt = 0; int n_gen = 0; double prefill_ms = 0; double decode_ms = 0; double sample_ms = 0; };
+    Stats last_stats() const { return stats_; }
+
 private:
     llama_model *model_ = nullptr;
     llama_context *ctx_ = nullptr;
@@ -27,6 +31,7 @@ private:
     int n_ctx_ = 0;
     std::atomic<bool> cancel_{false};
     std::mutex mu_;
+    Stats stats_;
 };
 
 size_t complete_utf8_prefix(const std::string &s);

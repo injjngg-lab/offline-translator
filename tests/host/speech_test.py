@@ -112,6 +112,11 @@ def recognize(rec, samples16: np.ndarray):
     rec.decode_stream(s)
     import re
     text = re.sub(r"<\|[^|]*\|>", "", s.result.text).strip()
+    # 与 App 的 SpeechRecognizer.cleanup 一致：全大写输出转成正常大小写
+    letters = [c for c in text if c.isalpha()]
+    if rec is not sense and len(letters) >= 3 and sum(c.isupper() for c in letters) > 0.8 * len(letters):
+        text = text.lower()
+        text = text[:1].upper() + text[1:]
     return text, time.time() - t
 
 

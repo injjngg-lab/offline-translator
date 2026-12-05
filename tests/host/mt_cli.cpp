@@ -5,6 +5,7 @@
 #include <iostream>
 #include <string>
 
+#include "llama.h"
 #include "translator_core.h"
 
 static std::string unescape(const std::string &s) {
@@ -33,6 +34,7 @@ int main(int argc, char **argv) {
     TranslatorEngine e;
     if (!e.load(argv[1], std::stoi(argv[2]), 1024)) return 1;
     double load_ms = std::chrono::duration<double, std::milli>(clk::now() - t0).count();
+    fprintf(stderr, "system_info: %s\n", llama_print_system_info());
     printf("{\"load_ms\":%.0f}\n", load_ms);
     fflush(stdout);
     std::string line;
@@ -46,7 +48,10 @@ int main(int argc, char **argv) {
             return true;
         });
         double total_ms = std::chrono::duration<double, std::milli>(clk::now() - start).count();
-        printf("{\"out\":\"%s\",\"first_ms\":%.0f,\"total_ms\":%.0f}\n", json_escape(out).c_str(), first_ms, total_ms);
+        auto st = e.last_stats();
+        printf("{\"out\":\"%s\",\"first_ms\":%.0f,\"total_ms\":%.0f,\"n_prompt\":%d,\"n_gen\":%d,"
+               "\"prefill_ms\":%.0f,\"decode_ms\":%.0f,\"sample_ms\":%.0f}\n",
+               json_escape(out).c_str(), first_ms, total_ms, st.n_prompt, st.n_gen, st.prefill_ms, st.decode_ms, st.sample_ms);
         fflush(stdout);
     }
     return 0;

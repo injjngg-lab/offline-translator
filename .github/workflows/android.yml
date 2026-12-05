@@ -60,6 +60,16 @@ jobs:
           cmake --build build-host -j4 --target mt_cli
       - name: 语音识别 / 朗读 / 断句测试
         run: python3 tests/host/speech_test.py models report-speech.md
+      - name: 翻译模型诊断（张量类型、CPU 特性）
+        if: always()
+        run: |
+          pip install gguf
+          python3 -c "
+          import collections, gguf
+          r = gguf.GGUFReader('models/mt/translator.gguf')
+          c = collections.Counter(t.tensor_type.name for t in r.tensors)
+          print('张量类型统计:', dict(c))
+          "
       - name: 离线翻译测试（20 个方向）
         if: always()
         run: python3 tests/host/mt_test.py build-host/mt_cli models/mt/translator.gguf 4 report-mt.md
@@ -86,6 +96,11 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
+      - name: 清理磁盘空间（模拟器需要）
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/node_modules /opt/hostedtoolcache/CodeQL "$AGENT_TOOLSDIRECTORY"
+          sudo docker image prune --all --force > /dev/null || true
+          df -h /
       - name: 启用 KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -104,6 +119,8 @@ jobs:
           path: models
           key: models-${{ hashFiles('tests/model_urls.txt', 'tests/ci/prepare_models.sh') }}
       - run: ./tests/ci/prepare_models.sh models
+      - name: 模拟器测试不需要泰语识别模型，删掉省空间
+        run: rm -rf models/asr-th && df -h /
       - run: ./scripts/fetch-deps.sh
       - name: 编译模拟器版（x86_64）
         run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest -Pabis=x86_64
@@ -113,8 +130,9 @@ jobs:
           api-level: 34
           target: google_apis
           arch: x86_64
+          cores: 4
           ram-size: 6144M
-          disk-size: 10G
+          disk-size: 6G
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: ./tests/ci/run_device_tests.sh models
