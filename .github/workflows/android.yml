@@ -80,10 +80,10 @@ jobs:
           done
       - name: 离线翻译测试（20 个方向）
         if: always()
-        run: python3 tests/host/mt_test.py build-host/mt_cli models/mt/translator.gguf 4 report-mt.md
+        run: python3 tests/host/mt_test.py build-host/mt_cli models/mt/translator.gguf $(nproc) report-mt.md
       - name: 整条流程测试
         if: always()
-        run: python3 tests/host/e2e_test.py models build-host/mt_cli models/mt/translator.gguf 4 report-e2e.md
+        run: python3 tests/host/e2e_test.py models build-host/mt_cli models/mt/translator.gguf $(nproc) report-e2e.md
       - name: 汇总报告
         if: always()
         run: |

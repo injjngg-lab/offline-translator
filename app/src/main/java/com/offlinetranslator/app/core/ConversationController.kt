@@ -58,7 +58,7 @@ class ConversationController(context: Context, val settings: Settings, val model
     )
     private val ids = AtomicLong(1)
 
-    private val recognizer = SpeechRecognizer(models) { settings.threads }
+    private val recognizer = SpeechRecognizer(models) { minOf(2, settings.threads) }  // 识别可能和翻译同时跑，少占核
     private val offline = OfflineTranslator(models, settings)
     private val online = OnlineTranslator(settings)
     val speaker = Speaker(context.applicationContext, models) { 2 }

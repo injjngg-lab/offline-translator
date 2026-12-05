@@ -106,8 +106,9 @@ class Settings(context: Context) {
         get() = prefs.getString("mtModelUrl", null) ?: DEFAULT_MT_URL
         set(v) = prefs.edit().putString("mtModelUrl", v.trim()).apply()
 
+    /** 翻译计算线程数。不能超过 CPU 核数：线程多于核数时 llama.cpp 会慢十几倍（CI 上实测）。 */
     var threads: Int
-        get() = prefs.getInt("threads", 4)
+        get() = prefs.getInt("threads", 4).coerceIn(1, Runtime.getRuntime().availableProcessors().coerceAtLeast(1))
         set(v) = prefs.edit().putInt("threads", v.coerceIn(1, 8)).apply()
 
     companion object {
