@@ -1,0 +1,3 @@
+<resources>
+    <style name="Theme.OfflineTranslator" parent="android:Theme.Material.NoActionBar" />
+</resources>

@@ -1,0 +1,118 @@
+package com.offlinetranslator.app.core
+
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.security.crypto.EncryptedSharedPreferences
+import androidx.security.crypto.MasterKey
+
+/** 联网大模型预设。地址和模型名都可在设置里改；预设值上线前需再核对。 */
+data class LlmProvider(
+    val id: String,
+    val name: String,
+    val region: String, // "国内" / "国外" / "自定义"
+    val baseUrl: String,
+    val defaultModel: String,
+)
+
+object LlmProviders {
+    val all = listOf(
+        LlmProvider("deepseek", "DeepSeek", "国内", "https://api.deepseek.com/v1", "deepseek-chat"),
+        LlmProvider("qwen", "通义千问", "国内", "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen-plus"),
+        LlmProvider("doubao", "豆包（火山方舟）", "国内", "https://ark.cn-beijing.volces.com/api/v3", ""),
+        LlmProvider("kimi", "Kimi", "国内", "https://api.moonshot.cn/v1", ""),
+        LlmProvider("zhipu", "智谱 GLM", "国内", "https://open.bigmodel.cn/api/paas/v4", "glm-4-flash"),
+        LlmProvider("openai", "OpenAI", "国外", "https://api.openai.com/v1", ""),
+        LlmProvider("gemini", "Google Gemini", "国外", "https://generativelanguage.googleapis.com/v1beta/openai", ""),
+        LlmProvider("claude", "Anthropic Claude", "国外", "https://api.anthropic.com/v1", "claude-haiku-5-5"),
+        LlmProvider("custom", "自定义（OpenAI 兼容）", "自定义", "", ""),
+    )
+
+    fun byId(id: String) = all.firstOrNull { it.id == id } ?: all.first()
+}
+
+/** 普通设置存在 SharedPreferences，API 密钥单独加密保存。 */
+class Settings(context: Context) {
+    private val prefs: SharedPreferences =
+        context.getSharedPreferences("settings", Context.MODE_PRIVATE)
+
+    private val secure: SharedPreferences = runCatching {
+        val key = MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
+        EncryptedSharedPreferences.create(
+            context, "secure_settings", key,
+            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
+        )
+    }.getOrElse { context.getSharedPreferences("secure_fallback", Context.MODE_PRIVATE) }
+
+    var myLang: Lang
+        get() = Lang.fromCode(prefs.getString("myLang", null)) ?: Lang.ZH
+        set(v) = prefs.edit().putString("myLang", v.code).apply()
+
+    var partnerLang: Lang
+        get() = Lang.fromCode(prefs.getString("partnerLang", null)) ?: Lang.EN
+        set(v) = prefs.edit().putString("partnerLang", v.code).apply()
+
+    var onlineEnabled: Boolean
+        get() = prefs.getBoolean("onlineEnabled", false)
+        set(v) = prefs.edit().putBoolean("onlineEnabled", v).apply()
+
+    var providerId: String
+        get() = prefs.getString("providerId", "deepseek")!!
+        set(v) = prefs.edit().putString("providerId", v).apply()
+
+    fun baseUrl(providerId: String = this.providerId): String =
+        prefs.getString("baseUrl_$providerId", null) ?: LlmProviders.byId(providerId).baseUrl
+
+    fun setBaseUrl(providerId: String, v: String) = prefs.edit().putString("baseUrl_$providerId", v.trim()).apply()
+
+    fun model(providerId: String = this.providerId): String =
+        prefs.getString("model_$providerId", null) ?: LlmProviders.byId(providerId).defaultModel
+
+    fun setModel(providerId: String, v: String) = prefs.edit().putString("model_$providerId", v.trim()).apply()
+
+    fun apiKey(providerId: String = this.providerId): String = secure.getString("key_$providerId", "") ?: ""
+    fun setApiKey(providerId: String, v: String) = secure.edit().putString("key_$providerId", v.trim()).apply()
+
+    /** 联网翻译超过这个时间没返回，就改用离线译文 */
+    var onlineTimeoutMs: Long
+        get() = prefs.getLong("onlineTimeoutMs", 2500L)
+        set(v) = prefs.edit().putLong("onlineTimeoutMs", v).apply()
+
+    /** 停顿多久算一句话说完（秒） */
+    var silenceSeconds: Float
+        get() = prefs.getFloat("silenceSeconds", 0.7f)
+        set(v) = prefs.edit().putFloat("silenceSeconds", v).apply()
+
+    var ttsSpeed: Float
+        get() = prefs.getFloat("ttsSpeed", 1.0f)
+        set(v) = prefs.edit().putFloat("ttsSpeed", v).apply()
+
+    var speakEnabled: Boolean
+        get() = prefs.getBoolean("speakEnabled", true)
+        set(v) = prefs.edit().putBoolean("speakEnabled", v).apply()
+
+    /** 一方说完并朗读后，自动切换为听另一方 */
+    var autoSwitch: Boolean
+        get() = prefs.getBoolean("autoSwitch", false)
+        set(v) = prefs.edit().putBoolean("autoSwitch", v).apply()
+
+    /** GitHub 下载加速前缀，例如 https://ghfast.top/ ，留空表示直连 */
+    var githubMirror: String
+        get() = prefs.getString("githubMirror", "")!!
+        set(v) = prefs.edit().putString("githubMirror", v.trim()).apply()
+
+    /** 离线翻译模型（GGUF）的下载地址 */
+    var mtModelUrl: String
+        get() = prefs.getString("mtModelUrl", null) ?: DEFAULT_MT_URL
+        set(v) = prefs.edit().putString("mtModelUrl", v.trim()).apply()
+
+    var threads: Int
+        get() = prefs.getInt("threads", 4)
+        set(v) = prefs.edit().putInt("threads", v.coerceIn(1, 8)).apply()
+
+    companion object {
+        // 文件名以 Hugging Face 页面为准；国内可改成 ModelScope 地址，或在“模型管理”里从手机本地导入
+        const val DEFAULT_MT_URL =
+            "https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF/resolve/main/Hy-MT2-1.8B-Q4_K_M.gguf"
+    }
+}

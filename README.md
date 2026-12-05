@@ -1,0 +1,36 @@
+# 离线对话翻译（安卓）
+
+面对面双向对话翻译：一方说话，屏幕显示译文并朗读。支持中文、英语、日语、越南语、泰语，完全离线可用；联网时可选用国内或国外大模型提升质量，失败自动退回离线。
+
+## 使用方法
+
+1. 安装 APK，首次打开会进入“模型管理”，点“一键下载所需模型”（建议 Wi-Fi，中英约 1.6GB）。
+2. 回到对话页：上半屏倒过来朝向对方，下半屏朝向自己。选好“我说 / 对方说”的语言。
+3. 谁要说话就点谁那半屏的麦克风按钮，然后正常说话；停顿一下就算一句，自动识别、翻译、朗读。
+4. 点住某条消息可重听；朗读中点任意麦克风按钮会立即停止朗读并开始听。
+
+## 技术方案
+
+| 环节 | 方案 |
+| --- | --- |
+| 说话检测 | Silero VAD（sherpa-onnx） |
+| 语音识别 | 中/英/日：SenseVoice；越南语、泰语：Zipformer（sherpa-onnx） |
+| 离线翻译 | 腾讯混元 Hy-MT2-1.8B Q4_K_M GGUF（llama.cpp b13002，随 App 编译） |
+| 离线朗读 | 中文：Matcha zh-en；英/日/越：Supertonic 3；泰语：系统朗读引擎 |
+| 联网翻译 | OpenAI 兼容接口，预设 DeepSeek、通义千问、豆包、Kimi、智谱、OpenAI、Gemini、Claude，可自定义 |
+
+## 编译
+
+GitHub Actions 会在每次推送后自动编译，安装包在 Actions 页面的 `offline-translator-apk` 里下载。本地编译：
+
+```bash
+./scripts/fetch-deps.sh      # 下载 sherpa-onnx 原生库和 llama.cpp 源码
+./gradlew assembleRelease    # 需要 Android SDK + NDK
+```
+
+## 已知事项
+
+- 离线翻译模型默认下载地址的文件名需要以 Hugging Face 页面为准；国内无法访问 Hugging Face 时，可在设置里改成 ModelScope 地址，或在电脑上下载后用“从手机导入”。
+- 国内下载 GitHub 上的模型较慢时，可在设置里填写 GitHub 下载加速前缀。
+- 泰语朗读依赖手机系统的泰语语音包。
+- 只支持 64 位手机（arm64-v8a），建议 8GB 内存及以上。

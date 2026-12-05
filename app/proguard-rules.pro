@@ -1,0 +1,3 @@
+-keep class com.k2fsa.sherpa.onnx.** { *; }
+-keep class com.offlinetranslator.app.mt.LlamaBridge { *; }
+-keep interface com.offlinetranslator.app.mt.TokenCallback { *; }
