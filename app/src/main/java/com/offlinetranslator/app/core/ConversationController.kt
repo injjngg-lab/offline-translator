@@ -9,18 +9,29 @@ import com.offlinetranslator.app.mt.OfflineTranslator
 import com.offlinetranslator.app.mt.OnlineTranslator
 import com.offlinetranslator.app.mt.Turn
 import com.offlinetranslator.app.tts.Speaker
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.IOException
 import java.util.concurrent.atomic.AtomicLong
 
-enum class MsgStatus { RECOGNIZING, TRANSLATING, DONE, FAILED }
+/**
+ * 一条消息的处理状态。
+ * - UNCLEAR：没听清。识别结果为空或明显无效（只有标点/单个无意义字符/语气词，或模型判断没有人声）。
+ *   界面显示“没听清，请再说一遍”；几秒后（[ConversationController.UNCLEAR_DISMISS_MS]）自动移除，
+ *   不打断聆听，也不会朗读、不进入翻译上下文。
+ * - FAILED：识别或翻译出错，error 里是给用户看的说明；聆听不受影响。
+ */
+enum class MsgStatus { RECOGNIZING, TRANSLATING, DONE, FAILED, UNCLEAR }
 
 data class Message(
     val id: Long,
@@ -36,6 +47,8 @@ data class Message(
 
 data class UiState(
     val activeSide: Side? = null,
+    /** 自动模式正在听（不分哪一方，自动判断语种） */
+    val autoListening: Boolean = false,
     val level: Float = 0f,
     val hearingSpeech: Boolean = false,
     val speaking: Boolean = false,
@@ -51,10 +64,18 @@ data class UiState(
  * - 点击任意一方按钮：立即停止朗读并切换到该方收音。
  */
 class ConversationController(context: Context, val settings: Settings, val models: ModelManager) {
+    companion object {
+        /** “没听清”的消息显示多久后自动移除 */
+        const val UNCLEAR_DISMISS_MS = 4000L
+
+        /** 比这更短的声音段当作噪声直接丢弃（不显示“没听清”，避免满屏提示） */
+        const val MIN_SEGMENT_SECONDS = 0.4f
+    }
+
     // 任何后台异常都只提示，不让 App 闪退
     private val scope = CoroutineScope(
         SupervisorJob() + Dispatchers.Default +
-            CoroutineExceptionHandler { _, e -> notice(e.message ?: "发生错误：${e.javaClass.simpleName}") }
+            CoroutineExceptionHandler { _, e -> notice(friendly(e, "出了点小问题，请再试一次")) }
     )
     private val ids = AtomicLong(1)
 
@@ -64,11 +85,16 @@ class ConversationController(context: Context, val settings: Settings, val model
     val speaker = Speaker(context.applicationContext, models) { 2 }
 
     private var capture: AudioCapture? = null
+    /** 收音开关的锁：startListening/stopListening 可能来自主线程，也可能来自朗读结束后的后台线程 */
+    private val listenLock = Any()
+    /** 每次开始收音加一；旧一轮收音的迟到回调（电平、出错）据此忽略，不影响新一轮 */
+    @Volatile private var listenSession = 0L
 
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state
 
-    private data class Segment(val id: Long, val side: Side, val samples: FloatArray)
+    /** side 为 null 表示自动模式，识别时再判断是谁在说 */
+    private data class Segment(val id: Long, val side: Side?, val samples: FloatArray)
     private data class SpeakJob(val text: String, val lang: Lang, val side: Side)
 
     private val segments = Channel<Segment>(Channel.UNLIMITED)
@@ -76,27 +102,52 @@ class ConversationController(context: Context, val settings: Settings, val model
     @Volatile private var speakGeneration = 0
 
     init {
-        scope.launch { for (s in segments) process(s) }
+        scope.launch {
+            for (s in segments) {
+                // 单句出任何错都只影响这一句，处理循环必须活着，后面的话照常翻译
+                try {
+                    process(s)
+                } catch (e: Throwable) {
+                    rethrowIfStopped(e)
+                    markFailed(s.id, e, "处理失败，请再说一遍")
+                    _state.update { it.copy(busy = !segments.isEmpty) }
+                }
+            }
+        }
         scope.launch(Dispatchers.IO) {
             for (job in speakQueue) {
-                val gen = speakGeneration
-                if (!settings.speakEnabled) continue
-                capture?.paused = true
-                _state.update { it.copy(speaking = true) }
                 try {
-                    if (gen == speakGeneration) speaker.speak(job.text, job.lang, settings.ttsSpeed)
-                } catch (e: Exception) {
-                    notice(e.message ?: "朗读失败")
-                } finally {
-                    if (speakQueue.isEmpty) {
-                        _state.update { it.copy(speaking = false) }
-                        capture?.paused = false
-                        if (settings.autoSwitch && gen == speakGeneration) {
-                            // 一方说完、念完后自动切换到另一方
-                            val other = if (job.side == Side.ME) Side.PARTNER else Side.ME
-                            if (_state.value.activeSide == job.side) startListening(other)
-                        }
-                    }
+                    speakOne(job)
+                } catch (e: Throwable) {
+                    rethrowIfStopped(e)
+                    notice(friendly(e, "朗读失败"))
+                    _state.update { it.copy(speaking = false) }
+                    capture?.paused = false
+                }
+            }
+        }
+    }
+
+    private suspend fun speakOne(job: SpeakJob) {
+        val gen = speakGeneration
+        if (!settings.speakEnabled) return
+        capture?.paused = true
+        _state.update { it.copy(speaking = true) }
+        try {
+            if (gen == speakGeneration) speaker.speak(job.text, job.lang, settings.ttsSpeed)
+        } catch (e: Throwable) {
+            rethrowIfStopped(e)
+            notice(friendly(e, "朗读失败"))
+        } finally {
+            if (speakQueue.isEmpty) {
+                // 念完稍等一下再恢复收音，避免把扬声器的余音录进去
+                if (gen == speakGeneration) delay(300)
+                _state.update { it.copy(speaking = false) }
+                capture?.paused = false
+                if (settings.autoSwitch && !autoMode && gen == speakGeneration) {
+                    // 一方说完、念完后自动切换到另一方
+                    val other = if (job.side == Side.ME) Side.PARTNER else Side.ME
+                    if (_state.value.activeSide == job.side) startListening(other)
                 }
             }
         }
@@ -108,46 +159,101 @@ class ConversationController(context: Context, val settings: Settings, val model
     fun missingPacks() = ModelCatalog.packsFor(listOf(settings.myLang, settings.partnerLang), settings.mtModelUrl)
         .filterNot { models.isInstalled(it) }
 
-    /** 点击某一方的按钮：没在听这一方就开始听，正在听就停止 */
-    fun toggle(side: Side) {
-        if (_state.value.activeSide == side && !_state.value.speaking) stopListening() else startListening(side)
+    /** 当前语言组合能否用自动模式 */
+    fun canAutoDetect() = SpeechRecognizer.canAutoDetect(settings.myLang, settings.partnerLang)
+
+    /** 自动模式是否生效（打开了且语言组合支持） */
+    val autoMode: Boolean get() = settings.autoDetect && canAutoDetect()
+
+    fun setAutoMode(on: Boolean) {
+        stopListening()
+        interruptSpeaking()
+        if (on && !canAutoDetect()) {
+            notice("自动识别需要其中一种语言是中文、英语或日语"); return
+        }
+        settings.autoDetect = on
     }
 
-    fun startListening(side: Side) {
+    /**
+     * 点击某一方的按钮：没在听这一方就开始听，正在听就停止。
+     * 自动模式下两个按钮作用相同：开始/停止自动识别。
+     */
+    fun toggle(side: Side) {
+        val s = _state.value
+        if (autoMode) {
+            if (s.autoListening && !s.speaking) stopListening() else startListening(null)
+        } else {
+            if (s.activeSide == side && !s.speaking) stopListening() else startListening(side)
+        }
+    }
+
+    /**
+     * side 为 null：自动模式，不分哪一方。
+     * 不阻塞调用线程：说话检测器的创建、等上一轮收音结束、打开麦克风都在后台进行。
+     */
+    fun startListening(side: Side?) {
         interruptSpeaking()
         val vadPack = ModelCatalog.VAD
         if (!models.isInstalled(vadPack)) {
             notice("请先到“模型管理”下载所需模型"); return
         }
-        val vadFile = models.findFile(vadPack) { it.name.endsWith(".onnx") } ?: return
-        if (capture == null) capture = AudioCapture(vadFile.path)
-        val c = capture!!
-        if (c.isRunning) c.stop()
-        _state.update { it.copy(activeSide = side, hearingSpeech = false) }
+        val c = synchronized(listenLock) {
+            capture ?: run {
+                val vadFile = models.findFile(vadPack) { it.name.endsWith(".onnx") }
+                if (vadFile == null) null else AudioCapture(vadFile.path).also { capture = it }
+            }
+        }
+        if (c == null) {
+            notice("说话检测模型不完整，请到“模型管理”重新下载"); return
+        }
+        synchronized(listenLock) {
+            // stop 不等待，上一轮在后台收尾；新一轮会在后台先等它结束
+            if (c.isRunning) c.stop()
+            val session = ++listenSession
+            _state.update { it.copy(activeSide = side, autoListening = side == null, hearingSpeech = false, level = 0f) }
+            c.paused = false
+            c.start(
+                scope = scope,
+                silence = settings.silenceSeconds,
+                onLevel = { lv -> if (session == listenSession) _state.update { it.copy(level = lv) } },
+                onSpeechStart = { if (session == listenSession) _state.update { it.copy(hearingSpeech = true) } },
+                onSegment = { samples -> onSegment(side, samples) },
+                onError = { msg ->
+                    notice(msg)
+                    if (session == listenSession) {
+                        _state.update { it.copy(activeSide = null, autoListening = false, level = 0f, hearingSpeech = false) }
+                    }
+                },
+            )
+        }
         // 提前加载识别模型，第一句话不用等
-        scope.launch(Dispatchers.Default) { recognizer.preload(langOf(side)) }
-        c.paused = false
-        c.start(
-            scope = scope,
-            silence = settings.silenceSeconds,
-            onLevel = { lv -> _state.update { it.copy(level = lv) } },
-            onSpeechStart = { _state.update { it.copy(hearingSpeech = true) } },
-            onSegment = { samples ->
-                _state.update { it.copy(hearingSpeech = false) }
-                val id = ids.getAndIncrement()
-                addMessage(Message(id, side, langOf(side), langOf(other(side))))
-                segments.trySend(Segment(id, side, samples))
-            },
-            onError = { msg ->
-                notice(msg)
-                _state.update { it.copy(activeSide = null, level = 0f) }
-            },
-        )
+        scope.launch(Dispatchers.Default) {
+            if (side == null) langsInUse().forEach { recognizer.preload(it) } else recognizer.preload(langOf(side))
+        }
     }
 
+    /** 收音线程回调：一句话说完 */
+    private fun onSegment(side: Side?, samples: FloatArray) {
+        _state.update { it.copy(hearingSpeech = false) }
+        // 太短的多半是咳嗽、碰撞声，直接丢弃
+        if (samples.size < AudioCapture.SAMPLE_RATE * MIN_SEGMENT_SECONDS) return
+        enqueue(side, samples)
+    }
+
+    private fun enqueue(side: Side?, samples: FloatArray) {
+        val id = ids.getAndIncrement()
+        val s = side ?: Side.ME  // 自动模式先占位，识别后改成真正说话的一方
+        addMessage(Message(id, s, langOf(s), langOf(other(s))))
+        segments.trySend(Segment(id, side, samples))
+    }
+
+    /** 不阻塞：收音在后台收尾（最后半句仍会交给识别） */
     fun stopListening() {
-        capture?.stop()
-        _state.update { it.copy(activeSide = null, level = 0f, hearingSpeech = false) }
+        synchronized(listenLock) {
+            listenSession++
+            capture?.stop()
+        }
+        _state.update { it.copy(activeSide = null, autoListening = false, level = 0f, hearingSpeech = false) }
     }
 
     /** 打断正在进行和排队中的朗读 */
@@ -184,8 +290,9 @@ class ConversationController(context: Context, val settings: Settings, val model
     /** 提前加载翻译模型（较大，加载需要几秒） */
     fun warmUp() {
         scope.launch(Dispatchers.Default) {
-            runCatching { offline.ensureLoaded() }
+            // 先加载小的识别模型，再加载大的翻译模型，错开内存高峰
             langsInUse().forEach { recognizer.preload(it) }
+            runCatching { offline.ensureLoaded() }.onFailure { notice(it.message ?: "离线翻译模型加载失败") }
         }
     }
 
@@ -193,41 +300,91 @@ class ConversationController(context: Context, val settings: Settings, val model
     private fun other(side: Side) = if (side == Side.ME) Side.PARTNER else Side.ME
 
     private suspend fun process(seg: Segment) {
-        val from = langOf(seg.side)
-        val to = langOf(other(seg.side))
         _state.update { it.copy(busy = true) }
         try {
-            val text = try {
-                recognizer.recognize(from, seg.samples)
-            } catch (e: Exception) {
-                updateMessage(seg.id) { it.copy(status = MsgStatus.FAILED, error = e.message) }
+            val (side, text) = try {
+                val known = seg.side
+                if (known != null) {
+                    known to recognizer.recognize(langOf(known), seg.samples)
+                } else {
+                    // 自动模式：识别的同时判断说的是哪种语言，从而知道是谁在说；
+                    // 判断不了时按“轮流说话”参考上一句的说话方
+                    val (lang, t) = recognizer.recognizeAuto(
+                        settings.myLang, settings.partnerLang, seg.samples, lastSpeakerLang(),
+                    )
+                    (if (lang == settings.myLang) Side.ME else Side.PARTNER) to t
+                }
+            } catch (e: Throwable) {
+                rethrowIfStopped(e)
+                markFailed(seg.id, e, "识别失败，请再说一遍")
                 return
             }
-            if (text.isBlank()) {
-                removeMessage(seg.id); return
+            val from = langOf(side)
+            val to = langOf(other(side))
+            updateMessage(seg.id) { it.copy(side = side, fromLang = from, toLang = to) }
+            if (SpeechRecognizer.isUnclear(text)) {
+                markUnclear(seg.id); return
             }
             updateMessage(seg.id) { it.copy(source = text, status = MsgStatus.TRANSLATING) }
 
             var onlineResult: String? = null
             if (settings.onlineEnabled && online.isConfigured()) {
-                onlineResult = runCatching { online.translate(text, from, to, history()) }
-                    .onFailure { notice("联网翻译未及时返回，已改用离线翻译") }
-                    .getOrNull()?.takeIf { it.isNotBlank() }
+                onlineResult = try {
+                    online.translate(text, from, to, history()).takeIf { it.isNotBlank() }
+                } catch (e: Throwable) {
+                    rethrowIfStopped(e)
+                    notice("联网翻译未及时返回，已改用离线翻译"); null
+                }
             }
             val viaOnline = onlineResult != null
             val result: String = onlineResult ?: try {
                 offline.translate(text, from, to) { partial ->
                     updateMessage(seg.id) { it.copy(translation = partial) }
                 }
-            } catch (e: Exception) {
-                updateMessage(seg.id) { it.copy(status = MsgStatus.FAILED, error = e.message) }
+            } catch (e: Throwable) {
+                rethrowIfStopped(e)
+                markFailed(seg.id, e, "翻译失败，请再说一遍")
+                return
+            }
+            if (result.isBlank()) {
+                updateMessage(seg.id) { it.copy(status = MsgStatus.FAILED, error = "没有得到译文，请再说一遍") }
                 return
             }
             updateMessage(seg.id) { it.copy(translation = result, status = MsgStatus.DONE, online = viaOnline) }
-            speakQueue.trySend(SpeakJob(result, to, seg.side))
+            speakQueue.trySend(SpeakJob(result, to, side))
         } finally {
             _state.update { it.copy(busy = !segments.isEmpty) }
         }
+    }
+
+    /** 上一条成功翻译的消息是哪种语言说的（自动模式判断语种的参考） */
+    private fun lastSpeakerLang(): Lang? =
+        _state.value.messages.lastOrNull { it.status == MsgStatus.DONE }?.fromLang
+
+    /** 标为“没听清”，几秒后自动移除（期间被清空或状态改变则不处理） */
+    private fun markUnclear(id: Long) {
+        updateMessage(id) { it.copy(status = MsgStatus.UNCLEAR, source = "", translation = "", error = null) }
+        scope.launch {
+            delay(UNCLEAR_DISMISS_MS)
+            _state.update { s -> s.copy(messages = s.messages.filterNot { it.id == id && it.status == MsgStatus.UNCLEAR }) }
+        }
+    }
+
+    /**
+     * 只有控制器整体关闭（release）时才让协程取消继续向上传；
+     * 其他取消（例如联网翻译超时、朗读被打断抛出的取消异常）当作普通错误处理，处理循环不能因此停掉。
+     */
+    private fun rethrowIfStopped(e: Throwable) {
+        if (e is CancellationException && !scope.isActive) throw e
+    }
+
+    private fun markFailed(id: Long, e: Throwable, fallback: String) =
+        updateMessage(id) { it.copy(status = MsgStatus.FAILED, error = friendly(e, fallback)) }
+
+    /** 只把我们自己写的、给用户看的说明（IOException 的中文提示）透出，其他技术报错换成温和的话 */
+    private fun friendly(e: Throwable, fallback: String): String {
+        val msg = e.message
+        return if (e is IOException && !msg.isNullOrBlank() && msg.any { it.code > 0x2E80 }) msg else fallback
     }
 
     private fun history(): List<Turn> = _state.value.messages
@@ -236,7 +393,6 @@ class ConversationController(context: Context, val settings: Settings, val model
         .map { Turn(it.fromLang, it.source, it.translation) }
 
     private fun addMessage(m: Message) = _state.update { it.copy(messages = (it.messages + m).takeLast(200)) }
-    private fun removeMessage(id: Long) = _state.update { s -> s.copy(messages = s.messages.filterNot { it.id == id }) }
     private fun updateMessage(id: Long, f: (Message) -> Message) =
         _state.update { s -> s.copy(messages = s.messages.map { if (it.id == id) f(it) else it }) }
 
@@ -245,11 +401,11 @@ class ConversationController(context: Context, val settings: Settings, val model
     suspend fun testOnline(): String = online.test()
 
     /** 供自动化测试使用：跳过麦克风，直接把一句录音送进“识别→翻译→朗读”流程 */
-    fun submitAudio(side: Side, samples: FloatArray) {
-        val id = ids.getAndIncrement()
-        addMessage(Message(id, side, langOf(side), langOf(other(side))))
-        segments.trySend(Segment(id, side, samples))
-    }
+    /** side 传 null 表示按自动模式处理（自动判断是谁在说） */
+    fun submitAudio(side: Side?, samples: FloatArray) = enqueue(side, samples)
+
+    /** 供自动化截图使用：直接显示一组示例对话 */
+    fun showDemoMessages(list: List<Message>) = _state.update { it.copy(messages = list) }
 
     fun release() {
         stopListening()

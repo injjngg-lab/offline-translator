@@ -1,24 +1,62 @@
 package com.offlinetranslator.app.ui
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Cloud
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Memory
+import androidx.compose.material.icons.outlined.NetworkCheck
+import androidx.compose.material.icons.outlined.RecordVoiceOver
+import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.UnfoldMore
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -28,20 +66,29 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.offlinetranslator.app.core.ConversationController
+import com.offlinetranslator.app.core.LlmProvider
 import com.offlinetranslator.app.core.LlmProviders
+import com.offlinetranslator.app.diag.CrashLog
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(controller: ConversationController, onBack: () -> Unit) {
     val s = controller.settings
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
 
     var online by remember { mutableStateOf(s.onlineEnabled) }
     var providerId by remember { mutableStateOf(s.providerId) }
@@ -56,8 +103,19 @@ fun SettingsScreen(controller: ConversationController, onBack: () -> Unit) {
     var mirror by remember { mutableStateOf(s.githubMirror) }
     var mtUrl by remember { mutableStateOf(s.mtModelUrl) }
     var threads by remember { mutableFloatStateOf(s.threads.toFloat()) }
+    var copied by remember { mutableStateOf(false) }
     var testResult by remember { mutableStateOf<String?>(null) }
+    var testOk by remember { mutableStateOf<Boolean?>(null) }   // null = 测试中
+    var testing by remember { mutableStateOf(false) }
     var providerMenu by remember { mutableStateOf(false) }
+    var keyVisible by remember { mutableStateOf(false) }
+    var showLicenses by remember { mutableStateOf(false) }
+
+    val cores = remember { Runtime.getRuntime().availableProcessors().coerceAtLeast(1) }
+    val maxThreads = cores.coerceIn(2, 8)
+    val version = remember {
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: ""
+    }
 
     fun saveProvider() {
         s.providerId = providerId
@@ -66,96 +124,441 @@ fun SettingsScreen(controller: ConversationController, onBack: () -> Unit) {
         s.setApiKey(providerId, apiKey)
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("设置", fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.weight(1f))
-            TextButton(onClick = {
-                saveProvider()
-                s.onlineEnabled = online
-                s.onlineTimeoutMs = (timeout * 1000).toLong()
-                s.silenceSeconds = silence
-                s.ttsSpeed = speed
-                s.speakEnabled = speak
-                s.autoSwitch = autoSwitch
-                s.githubMirror = mirror
-                s.mtModelUrl = mtUrl
-                s.threads = threads.toInt()
-                controller.onLanguagesChanged()
-                onBack()
-            }) { Text("保存并返回") }
-        }
+    fun saveAll() {
+        saveProvider()
+        s.onlineEnabled = online
+        s.onlineTimeoutMs = (timeout * 1000).toLong()
+        s.silenceSeconds = silence
+        s.ttsSpeed = speed
+        s.speakEnabled = speak
+        s.autoSwitch = autoSwitch
+        s.githubMirror = mirror
+        s.mtModelUrl = mtUrl
+        s.threads = threads.toInt()
+        controller.onLanguagesChanged()
+        onBack()
+    }
+    // 系统返回键/手势也会保存，不会丢掉改动
+    BackHandler { saveAll() }
 
-        Section("对话")
-        Toggle("朗读译文", speak) { speak = it }
-        Toggle("一方说完后自动切换到另一方", autoSwitch) { autoSwitch = it }
-        Text("停顿多久算一句话说完：%.1f 秒".format(silence))
-        Text("太短容易把一句话切断，太长会感觉反应慢", fontSize = 12.sp, color = Color.Gray)
-        Slider(value = silence, onValueChange = { silence = it }, valueRange = 0.3f..2.0f)
-        Text("朗读语速：%.1f 倍".format(speed))
-        Slider(value = speed, onValueChange = { speed = it }, valueRange = 0.6f..1.6f)
-
-        Section("联网大模型（可选）")
-        Toggle("联网时用大模型翻译（失败自动退回离线）", online) { online = it }
-        Box0 {
-            OutlinedButton(onClick = { providerMenu = true }) {
-                val p = LlmProviders.byId(providerId)
-                Text("${p.region} · ${p.name}")
+    Column(Modifier.fillMaxSize().background(AppColors.Background)) {
+        ScreenHeader("设置", onBack = { saveAll() }) {
+            TextButton(onClick = { saveAll() }) {
+                Text("完成", fontSize = AppType.source, fontWeight = FontWeight.SemiBold, color = AppColors.Primary)
             }
-            DropdownMenu(expanded = providerMenu, onDismissRequest = { providerMenu = false }) {
-                LlmProviders.all.forEach { p ->
-                    DropdownMenuItem(text = { Text("${p.region} · ${p.name}") }, onClick = {
-                        saveProvider(); providerId = p.id; providerMenu = false
-                    })
+        }
+        Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp)
+                .padding(top = 8.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
+        ) {
+            // ---------- 对话 ----------
+            SettingsGroup("对话") {
+                SwitchRow(
+                    title = "自动切换说话方",
+                    subtitle = "一方说完并朗读后，自动开始听另一方",
+                    icon = Icons.Outlined.SwapHoriz,
+                    checked = autoSwitch,
+                    onCheckedChange = { autoSwitch = it },
+                )
+                RowDivider()
+                SliderRow(
+                    title = "停顿多久算说完",
+                    subtitle = "太短容易把一句话切断，太长会感觉反应慢",
+                    icon = Icons.Outlined.Timer,
+                    value = silence,
+                    onValueChange = { silence = it },
+                    valueRange = 0.3f..2.0f,
+                    valueText = "%.1f 秒".format(silence),
+                )
+            }
+
+            // ---------- 朗读 ----------
+            SettingsGroup("朗读") {
+                SwitchRow(
+                    title = "朗读译文",
+                    subtitle = "翻译完成后用对方的语言念出来",
+                    icon = Icons.Outlined.RecordVoiceOver,
+                    checked = speak,
+                    onCheckedChange = { speak = it },
+                )
+                RowDivider()
+                SliderRow(
+                    title = "朗读语速",
+                    subtitle = if (speak) "1.0 倍为正常语速" else "开启“朗读译文”后生效",
+                    icon = Icons.Outlined.Speed,
+                    value = speed,
+                    onValueChange = { speed = it },
+                    valueRange = 0.6f..1.6f,
+                    valueText = "%.1f×".format(speed),
+                    enabled = speak,
+                )
+            }
+
+            // ---------- 联网大模型 ----------
+            SettingsGroup(
+                "联网大模型（可选）",
+                footer = "开启后，要翻译的文字会发送到你选择的服务商；语音始终只在本机识别。密钥用系统加密只保存在本机。",
+            ) {
+                SwitchRow(
+                    title = "联网时用大模型翻译",
+                    subtitle = "失败或超时自动退回离线翻译",
+                    icon = Icons.Outlined.Cloud,
+                    checked = online,
+                    onCheckedChange = { online = it },
+                )
+                AnimatedVisibility(
+                    visible = online,
+                    enter = expandVertically(tween(AppMotion.ENTER_MS)) + fadeIn(tween(AppMotion.ENTER_MS)),
+                    exit = shrinkVertically(tween(AppMotion.EXIT_MS)) + fadeOut(tween(AppMotion.EXIT_MS)),
+                ) {
+                    Column {
+                        RowDivider()
+                        val p = LlmProviders.byId(providerId)
+                        SettingRow(
+                            title = "服务商",
+                            subtitle = p.region,
+                            onClick = { providerMenu = true },
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    p.name,
+                                    fontSize = AppType.body,
+                                    fontWeight = FontWeight.Medium,
+                                    color = AppColors.Primary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.widthIn(max = 180.dp),
+                                )
+                                Spacer(Modifier.width(4.dp))
+                                Icon(Icons.Outlined.UnfoldMore, null, tint = AppColors.TextDim, modifier = Modifier.size(18.dp))
+                            }
+                        }
+                        RowDivider(inset = 16.dp)
+                        Column(
+                            Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            OutlinedTextField(
+                                baseUrl, { baseUrl = it }, Modifier.fillMaxWidth(),
+                                label = { Text("接口地址") }, singleLine = true,
+                                shape = FieldShape, colors = appFieldColors(),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                            )
+                            OutlinedTextField(
+                                model, { model = it }, Modifier.fillMaxWidth(),
+                                label = { Text("模型名称") }, singleLine = true,
+                                placeholder = { Text("留空使用服务商默认模型", color = AppColors.TextDim) },
+                                shape = FieldShape, colors = appFieldColors(),
+                            )
+                            OutlinedTextField(
+                                apiKey, { apiKey = it }, Modifier.fillMaxWidth(),
+                                label = { Text("API 密钥") }, singleLine = true,
+                                shape = FieldShape, colors = appFieldColors(),
+                                visualTransformation = if (keyVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                                trailingIcon = {
+                                    IconButton(onClick = { keyVisible = !keyVisible }) {
+                                        Icon(
+                                            if (keyVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                            contentDescription = if (keyVisible) "隐藏密钥" else "显示密钥",
+                                            tint = AppColors.TextDim,
+                                        )
+                                    }
+                                },
+                            )
+                        }
+                        RowDivider(inset = 16.dp)
+                        SliderRow(
+                            title = "最长等待联网结果",
+                            subtitle = "超过这个时间就先显示离线译文",
+                            value = timeout,
+                            onValueChange = { timeout = it },
+                            valueRange = 1f..6f,
+                            valueText = "%.1f 秒".format(timeout),
+                        )
+                        RowDivider(inset = 16.dp)
+                        Column(Modifier.padding(16.dp)) {
+                            OutlinedButton(
+                                onClick = {
+                                    saveProvider()
+                                    testing = true
+                                    testOk = null
+                                    testResult = "测试中…"
+                                    scope.launch {
+                                        runCatching { controller.testOnline() }
+                                            .onSuccess { testOk = true; testResult = it }
+                                            .onFailure { testOk = false; testResult = it.message ?: "未知错误" }
+                                        testing = false
+                                    }
+                                },
+                                enabled = !testing,
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            ) {
+                                if (testing) {
+                                    CircularProgressIndicator(
+                                        Modifier.size(16.dp), strokeWidth = 2.dp, color = AppColors.Primary,
+                                    )
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("正在测试…")
+                                } else {
+                                    Icon(Icons.Outlined.NetworkCheck, null, Modifier.size(18.dp))
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("测试连接")
+                                }
+                            }
+                            val result = testResult
+                            val ok = testOk
+                            AnimatedVisibility(
+                                visible = result != null && ok != null && !testing,
+                                enter = expandVertically(tween(AppMotion.ENTER_MS)) + fadeIn(tween(AppMotion.ENTER_MS)),
+                                exit = shrinkVertically(tween(AppMotion.EXIT_MS)) + fadeOut(tween(AppMotion.EXIT_MS)),
+                            ) {
+                                TestResultBanner(ok = ok == true, message = result ?: "")
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ---------- 模型下载 ----------
+            SettingsGroup(
+                "模型下载",
+                footer = "国内下载慢时可填加速前缀；离线翻译模型也可以在“模型管理”里从手机本地导入。",
+            ) {
+                Column(
+                    Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    OutlinedTextField(
+                        mirror, { mirror = it }, Modifier.fillMaxWidth(), singleLine = true,
+                        label = { Text("GitHub 下载加速前缀") },
+                        placeholder = { Text("留空直连，例如 https://ghfast.top/", color = AppColors.TextDim) },
+                        shape = FieldShape, colors = appFieldColors(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                    )
+                    OutlinedTextField(
+                        mtUrl, { mtUrl = it }, Modifier.fillMaxWidth(),
+                        label = { Text("离线翻译模型下载地址") },
+                        maxLines = 3,
+                        shape = FieldShape, colors = appFieldColors(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                    )
+                }
+            }
+
+            // ---------- 性能 ----------
+            SettingsGroup("性能") {
+                SliderRow(
+                    title = "计算线程数",
+                    subtitle = "本机 $cores 核；手机发热明显时调低",
+                    icon = Icons.Outlined.Memory,
+                    value = threads.coerceIn(1f, maxThreads.toFloat()),
+                    onValueChange = { threads = it },
+                    valueRange = 1f..maxThreads.toFloat(),
+                    steps = (maxThreads - 2).coerceAtLeast(0),
+                    valueText = "${threads.toInt().coerceIn(1, maxThreads)}",
+                )
+            }
+
+            // ---------- 问题反馈 ----------
+            SettingsGroup("问题反馈") {
+                SettingRow(
+                    title = "复制诊断信息",
+                    subtitle = "遇到闪退或异常时，复制后发给开发者",
+                    icon = Icons.Outlined.BugReport,
+                    onClick = {
+                        clipboard.setText(AnnotatedString(CrashLog.deviceInfo(context)))
+                        copied = true
+                    },
+                ) {
+                    if (copied) {
+                        StatusBadge("已复制", AppColors.Success, Icons.Outlined.Check)
+                    } else {
+                        Icon(Icons.Outlined.ContentCopy, "复制", tint = AppColors.TextDim, modifier = Modifier.size(20.dp))
+                    }
+                }
+            }
+
+            // ---------- 关于 ----------
+            SettingsGroup("关于") {
+                SettingRow(title = "版本", icon = Icons.Outlined.Info) {
+                    Text(version.ifBlank { "—" }, fontSize = AppType.body, color = AppColors.TextDim)
+                }
+                RowDivider()
+                SettingRow(
+                    title = "隐私",
+                    subtitle = "语音只在本机识别，录音不保存、不上传；对话记录只存在本机",
+                    icon = Icons.Outlined.Lock,
+                    iconTint = AppColors.Success,
+                )
+                RowDivider()
+                SettingRow(
+                    title = "开源许可",
+                    icon = Icons.Outlined.Description,
+                    onClick = { showLicenses = true },
+                ) {
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = AppColors.TextDim)
                 }
             }
         }
-        OutlinedTextField(baseUrl, { baseUrl = it }, Modifier.fillMaxWidth(), label = { Text("接口地址") }, singleLine = true)
-        OutlinedTextField(model, { model = it }, Modifier.fillMaxWidth(), label = { Text("模型名称") }, singleLine = true)
-        OutlinedTextField(
-            apiKey, { apiKey = it }, Modifier.fillMaxWidth(), label = { Text("API 密钥（只加密保存在本机）") },
-            singleLine = true, visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-        )
-        Text("等待联网结果最多 %.1f 秒".format(timeout))
-        Slider(value = timeout, onValueChange = { timeout = it }, valueRange = 1f..6f)
-        Button(onClick = {
-            saveProvider()
-            testResult = "测试中…"
-            scope.launch {
-                testResult = runCatching { "成功：" + controller.testOnline() }.getOrElse { "失败：" + (it.message ?: "未知错误") }
+    }
+
+    // ---------- 服务商选择（底部弹出） ----------
+    if (providerMenu) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        fun close() {
+            scope.launch { sheetState.hide() }.invokeOnCompletion { providerMenu = false }
+        }
+        ModalBottomSheet(
+            onDismissRequest = { providerMenu = false },
+            sheetState = sheetState,
+            containerColor = AppColors.Surface,
+            contentColor = AppColors.Text,
+        ) {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+                Text(
+                    "选择服务商",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                )
+                LlmProviders.all.groupBy { it.region }.forEach { (region, list) ->
+                    Text(
+                        region,
+                        fontSize = AppType.caption,
+                        fontWeight = FontWeight.SemiBold,
+                        color = AppColors.TextDim,
+                        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 4.dp),
+                    )
+                    list.forEach { p ->
+                        ProviderItem(p, selected = p.id == providerId) {
+                            if (p.id != providerId) {
+                                saveProvider()
+                                providerId = p.id
+                                testResult = null
+                                testOk = null
+                            }
+                            close()
+                        }
+                    }
+                }
             }
-        }) { Text("测试连接") }
-        testResult?.let { Text(it, fontSize = 13.sp) }
+        }
+    }
 
-        Section("模型下载")
-        OutlinedTextField(
-            mirror, { mirror = it }, Modifier.fillMaxWidth(), singleLine = true,
-            label = { Text("GitHub 下载加速前缀（国内可选，留空直连）") },
-        )
-        OutlinedTextField(mtUrl, { mtUrl = it }, Modifier.fillMaxWidth(), label = { Text("离线翻译模型下载地址") })
+    if (showLicenses) LicensesDialog { showLicenses = false }
+}
 
-        Section("性能")
-        Text("计算线程数：${threads.toInt()}（发热明显时调低）")
-        Slider(value = threads, onValueChange = { threads = it }, valueRange = 1f..8f, steps = 6)
+@Composable
+private fun ProviderItem(p: LlmProvider, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 24.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                p.name,
+                fontSize = AppType.source,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                color = if (selected) AppColors.Primary else AppColors.Text,
+            )
+            val host = p.baseUrl.removePrefix("https://").removePrefix("http://").substringBefore('/')
+            Text(
+                host.ifBlank { "填写任意 OpenAI 兼容接口" },
+                fontSize = AppType.caption,
+                color = AppColors.TextDim,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (selected) {
+            Icon(Icons.Outlined.Check, "已选择", tint = AppColors.Primary)
+        }
     }
 }
 
 @Composable
-private fun Section(title: String) {
-    HorizontalDivider(Modifier.padding(vertical = 12.dp))
-    Text(title, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-}
-
-@Composable
-private fun Toggle(label: String, value: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.weight(1f))
-        Switch(checked = value, onCheckedChange = onChange)
+private fun TestResultBanner(ok: Boolean, message: String) {
+    val color = if (ok) AppColors.Success else AppColors.Danger
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+        shape = RoundedCornerShape(12.dp),
+        color = color.copy(alpha = 0.12f),
+        contentColor = color,
+    ) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.Top) {
+            Icon(
+                if (ok) Icons.Outlined.CheckCircle else Icons.Outlined.ErrorOutline,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            Column {
+                Text(
+                    if (ok) "连接成功" else "连接失败",
+                    fontSize = AppType.body,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                if (message.isNotBlank()) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        message,
+                        fontSize = AppType.caption,
+                        lineHeight = 17.sp,
+                        color = AppColors.Text.copy(alpha = 0.8f),
+                        maxLines = 4,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
     }
 }
 
+private val LICENSES = listOf(
+    "sherpa-onnx" to "语音识别与朗读运行库 · Apache-2.0",
+    "llama.cpp" to "离线翻译推理 · MIT",
+    "Silero VAD" to "说话检测 · MIT",
+    "腾讯混元 Hy-MT2-1.8B" to "离线翻译模型 · Apache-2.0",
+    "SenseVoice Small" to "中英日语音识别 · FunASR 模型许可",
+    "Zipformer 越南语 / 泰语" to "语音识别 · Apache-2.0",
+    "Supertonic" to "英日越朗读 · 代码 MIT，权重 OpenRAIL-M",
+    "OkHttp" to "网络下载 · Apache-2.0",
+    "Apache Commons Compress" to "模型解压 · Apache-2.0",
+    "Jetpack Compose / AndroidX" to "界面框架 · Apache-2.0",
+)
+
 @Composable
-private fun Box0(content: @Composable () -> Unit) {
-    androidx.compose.foundation.layout.Box { content() }
+private fun LicensesDialog(onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = AppColors.Surface,
+        titleContentColor = AppColors.Text,
+        textContentColor = AppColors.Text,
+        icon = { Icon(Icons.Outlined.Description, null, tint = AppColors.Primary) },
+        title = { Text("开源许可") },
+        text = {
+            Column(
+                Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text("本应用使用了以下开源组件和模型，感谢作者们的工作。", fontSize = AppType.body, color = AppColors.TextDim)
+                LICENSES.forEach { (name, desc) ->
+                    Column {
+                        Text(name, fontSize = AppType.body, fontWeight = FontWeight.SemiBold)
+                        Text(desc, fontSize = AppType.caption, color = AppColors.TextDim)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("好的") } },
+    )
 }

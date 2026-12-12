@@ -1,63 +1,137 @@
 package com.offlinetranslator.app.ui
 
+import android.content.Context
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.HearingDisabled
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.SwapVert
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.offlinetranslator.app.core.ConversationController
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.core.Message
-import com.offlinetranslator.app.core.MsgStatus
 import com.offlinetranslator.app.core.Side
 import com.offlinetranslator.app.core.UiState
 import kotlinx.coroutines.delay
+import kotlin.math.abs
+import kotlin.math.sqrt
 
 /**
- * 分屏对话：上半屏倒过来朝向对方，显示对方的语言；下半屏朝向自己，显示自己的语言。
+ * 分屏对话：上半屏属于对方（面对面模式下倒过来朝向对方），下半屏属于自己。
+ * 每半屏只显示自己那种语言：自己说的看原文，对方说的看大字译文。
+ * 中间工具条：语言胶囊、自动/轮流、面对面/自己用、更多。
+ *
+ * 六个状态的反馈：待命（按钮呼吸光）、聆听（声波环随音量跳动 + 说话方一侧高亮 + 轻震）、
+ * 识别中（三点跳动）、翻译中（译文逐字淡入）、朗读中（喇叭 + 柔和脉动）、出错/没听清（卡片内温和提示 + 双震）。
  */
 @Composable
 fun ConversationScreen(
@@ -68,114 +142,749 @@ fun ConversationScreen(
     val state by controller.state.collectAsState()
     var myLang by remember { mutableStateOf(controller.settings.myLang) }
     var partnerLang by remember { mutableStateOf(controller.settings.partnerLang) }
+    var flip by remember { mutableStateOf(controller.settings.flipPartner) }
+    var autoOn by remember { mutableStateOf(controller.autoMode) }
+    var toast by remember { mutableStateOf<String?>(null) }
+    var cardFor by remember { mutableStateOf<Message?>(null) }
     val missing = remember(myLang, partnerLang) { controller.missingPacks() }
+    val haptics = rememberHaptics()
+    val reduceMotion = rememberReduceMotion()
+    val context = LocalContext.current
+
+    fun langsChanged() {
+        controller.settings.myLang = myLang
+        controller.settings.partnerLang = partnerLang
+        controller.onLanguagesChanged()
+        autoOn = controller.autoMode
+    }
 
     LaunchedEffect(state.notice) {
         if (state.notice != null) { delay(3000); controller.dismissNotice() }
     }
+    LaunchedEffect(toast) {
+        if (toast != null) { delay(1800); toast = null }
+    }
 
-    Box(Modifier.fillMaxSize()) {
+    // ---- 触感：开始聆听一次轻震 ----
+    val listenKey: String? = when {
+        state.autoListening -> "auto"
+        state.activeSide != null -> state.activeSide!!.name
+        else -> null
+    }
+    val lastListenKey = remember { arrayOfNulls<String>(1).also { it[0] = listenKey } }
+    LaunchedEffect(listenKey) {
+        if (listenKey != null && listenKey != lastListenKey[0]) haptics.listenStart()
+        lastListenKey[0] = listenKey
+    }
+
+    // ---- 触感：某条消息变为完成一次轻震；出错/没听清双震 ----
+    val statusMemo = remember { HashMap<Long, String>().apply { state.messages.forEach { put(it.id, it.status.name) } } }
+    LaunchedEffect(state.messages) {
+        var done = false
+        var failed = false
+        for (m in state.messages) {
+            val now = m.status.name
+            val prev = statusMemo.put(m.id, now)
+            if (prev != null && prev != now) when (now) {
+                "DONE" -> done = true
+                "FAILED", "UNCLEAR" -> failed = true
+            }
+        }
+        if (statusMemo.size > 400) {
+            val alive = state.messages.mapTo(HashSet()) { it.id }
+            statusMemo.keys.retainAll(alive)
+        }
+        if (failed) haptics.error() else if (done) haptics.done()
+    }
+
+    // ---- 首次进入：一次性提示气泡（自动模式） ----
+    val hints = remember { context.getSharedPreferences("ui_hints", Context.MODE_PRIVATE) }
+    var coachPending by remember { mutableStateOf(!hints.getBoolean(HINT_AUTO_COACH, false)) }
+    val showCoach = coachPending && autoOn && listenKey == null && state.messages.isEmpty()
+    LaunchedEffect(showCoach) {
+        if (showCoach) {
+            hints.edit().putBoolean(HINT_AUTO_COACH, true).apply()
+            delay(8000)
+            coachPending = false
+        }
+    }
+    LaunchedEffect(listenKey) { if (listenKey != null) coachPending = false }
+
+    Box(Modifier.fillMaxSize().background(AppColors.Background)) {
         Column(Modifier.fillMaxSize()) {
-            // 对方半屏（旋转 180 度）
-            Pane(
-                modifier = Modifier.weight(1f).rotate(180f),
-                side = Side.PARTNER, lang = partnerLang, state = state, controller = controller,
-                color = Color(0xFF1E2A38),
-            )
-            // 中间工具条
-            Row(
-                Modifier.fillMaxWidth().background(Color(0xFF111111)).padding(horizontal = 8.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                LangPicker("我说", myLang) {
-                    myLang = it; controller.settings.myLang = it; controller.onLanguagesChanged()
-                }
-                IconButton(onClick = {
-                    val a = myLang; myLang = partnerLang; partnerLang = a
-                    controller.settings.myLang = myLang; controller.settings.partnerLang = partnerLang
-                    controller.onLanguagesChanged()
-                }) { Icon(Icons.Filled.SwapVert, "交换语言") }
-                LangPicker("对方说", partnerLang) {
-                    partnerLang = it; controller.settings.partnerLang = it; controller.onLanguagesChanged()
-                }
-                Spacer(Modifier.weight(1f))
-                Text(if (controller.settings.onlineEnabled) "联网" else "离线", fontSize = 12.sp, color = Color.LightGray)
-                IconButton(onClick = { controller.clear() }) { Icon(Icons.Filled.Delete, "清空") }
-                IconButton(onClick = onOpenModels) { Icon(Icons.Filled.Download, "模型管理") }
-                IconButton(onClick = onOpenSettings) { Icon(Icons.Filled.Settings, "设置") }
-            }
-            if (missing.isNotEmpty()) {
-                Text(
-                    "还缺 ${missing.size} 个模型，点这里去下载",
-                    Modifier.fillMaxWidth().background(Color(0xFF7A4B00)).clickable { onOpenModels() }.padding(8.dp),
-                )
-            }
-            // 我方半屏
+            // 对方半屏：顶部留出状态栏，内容按需倒转
             Pane(
                 modifier = Modifier.weight(1f),
-                side = Side.ME, lang = myLang, state = state, controller = controller,
-                color = Color(0xFF20301F),
+                insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+                rotated = flip,
+                side = Side.PARTNER, lang = partnerLang,
+                auto = autoOn, flipNote = false, state = state, reduceMotion = reduceMotion,
+                coach = null,
+                onMic = { controller.toggle(Side.PARTNER) },
+                onReplay = { controller.replay(it) },
+                onShowCard = { cardFor = it },
+            )
+            ControlBar(
+                myLang = myLang, partnerLang = partnerLang, autoOn = autoOn, flip = flip,
+                online = controller.settings.onlineEnabled,
+                onMyLang = {
+                    if (it == partnerLang) { partnerLang = myLang }
+                    myLang = it; langsChanged()
+                },
+                onPartnerLang = {
+                    if (it == myLang) { myLang = partnerLang }
+                    partnerLang = it; langsChanged()
+                },
+                onSwap = { val a = myLang; myLang = partnerLang; partnerLang = a; langsChanged() },
+                onAuto = { on ->
+                    controller.setAutoMode(on)
+                    autoOn = controller.autoMode
+                    if (autoOn == on) toast = if (on) "自动模式：点一次，谁说都能自动识别" else "轮流模式：各自点自己的按钮说话"
+                },
+                onFlip = {
+                    flip = !flip; controller.settings.flipPartner = flip
+                    toast = if (flip) "面对面模式：上半屏倒过来给对方看" else "自己用模式：上下都正着显示"
+                },
+                onClear = { controller.clear() },
+                onOpenModels = onOpenModels,
+                onOpenSettings = onOpenSettings,
+            )
+            AnimatedVisibility(visible = missing.isNotEmpty()) {
+                MissingBanner(count = missing.size, onClick = onOpenModels)
+            }
+            // 我方半屏：底部留出导航栏
+            Pane(
+                modifier = Modifier.weight(1f),
+                insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
+                rotated = false,
+                side = Side.ME, lang = myLang,
+                auto = autoOn, flipNote = flip, state = state, reduceMotion = reduceMotion,
+                coach = if (showCoach) "点一下开始，谁说话都行" else null,
+                onMic = { coachPending = false; controller.toggle(Side.ME) },
+                onReplay = { controller.replay(it) },
+                onShowCard = { cardFor = it },
             )
         }
-        state.notice?.let {
-            Snackbar(Modifier.align(Alignment.Center).padding(24.dp)) { Text(it) }
+
+        // 居中的轻提示（不打断对话，自动消失）
+        val toastText = state.notice ?: toast
+        val lastToast = remember { arrayOf("") }
+        if (toastText != null) lastToast[0] = toastText
+        AnimatedVisibility(
+            visible = toastText != null,
+            enter = if (reduceMotion) fadeIn(tween(AppMotion.ENTER_MS))
+            else fadeIn(tween(AppMotion.ENTER_MS)) + scaleIn(tween(AppMotion.ENTER_MS), initialScale = 0.92f),
+            exit = if (reduceMotion) fadeOut(tween(AppMotion.EXIT_MS))
+            else fadeOut(tween(AppMotion.EXIT_MS)) + scaleOut(tween(AppMotion.EXIT_MS), targetScale = 0.96f),
+            modifier = Modifier.align(Alignment.Center).padding(horizontal = 32.dp),
+        ) {
+            Text(
+                toastText ?: lastToast[0],
+                color = AppColors.Background, fontSize = AppType.body, lineHeight = 20.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.clip(RoundedCornerShape(24.dp)).background(AppColors.Text.copy(alpha = 0.92f))
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+            )
+        }
+    }
+
+    cardFor?.let { m ->
+        val live = state.messages.firstOrNull { it.id == m.id } ?: m
+        ShowCardDialog(
+            message = live, flip = flip,
+            onReplay = { controller.replay(live) },
+            onDismiss = { cardFor = null },
+        )
+    }
+}
+
+private const val HINT_AUTO_COACH = "conversation_auto_coach_shown"
+
+// ============================== 工具条 ==============================
+
+@Composable
+private fun ControlBar(
+    myLang: Lang,
+    partnerLang: Lang,
+    autoOn: Boolean,
+    flip: Boolean,
+    online: Boolean,
+    onMyLang: (Lang) -> Unit,
+    onPartnerLang: (Lang) -> Unit,
+    onSwap: () -> Unit,
+    onAuto: (Boolean) -> Unit,
+    onFlip: () -> Unit,
+    onClear: () -> Unit,
+    onOpenModels: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    var menu by remember { mutableStateOf(false) }
+    val compact = LocalConfiguration.current.screenWidthDp < 400
+    val hairline = AppColors.TextDim.copy(alpha = 0.12f)
+    Row(
+        Modifier.fillMaxWidth().background(AppColors.Bar)
+            .drawBehind {
+                val w = 1.dp.toPx()
+                drawLine(hairline, Offset(0f, 0f), Offset(size.width, 0f), w)
+                drawLine(hairline, Offset(0f, size.height - w), Offset(size.width, size.height - w), w)
+            }
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+            .heightIn(min = 64.dp)
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LangCapsule(myLang, partnerLang, onMyLang, onPartnerLang, onSwap)
+        Spacer(Modifier.weight(1f).widthIn(min = 8.dp))
+        ModeToggle(
+            text = if (autoOn) "自动" else "轮流",
+            icon = if (autoOn) Icons.Filled.AutoAwesome else Icons.Filled.TouchApp,
+            highlighted = autoOn, compact = compact,
+            description = if (autoOn) "当前自动模式，点按切换到轮流模式" else "当前轮流模式，点按切换到自动模式",
+            onClick = { onAuto(!autoOn) },
+        )
+        Spacer(Modifier.width(8.dp))
+        ModeToggle(
+            text = if (flip) "面对面" else "自己用",
+            icon = if (flip) Icons.Filled.People else Icons.Filled.Person,
+            highlighted = flip, compact = compact,
+            description = if (flip) "当前面对面模式，点按切换到自己用" else "当前自己用模式，点按切换到面对面",
+            onClick = onFlip,
+        )
+        Box {
+            IconButton(onClick = { menu = true }, Modifier.size(40.dp)) {
+                Icon(Icons.Filled.MoreVert, "更多", tint = AppColors.TextDim)
+            }
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenuItem(
+                    text = { Text(if (online) "翻译方式：联网优先" else "翻译方式：离线", color = AppColors.TextDim, fontSize = AppType.body) },
+                    leadingIcon = {
+                        Icon(if (online) Icons.Filled.Cloud else Icons.Filled.CloudOff, null, tint = AppColors.TextDim)
+                    },
+                    onClick = { menu = false; onOpenSettings() },
+                )
+                HorizontalDivider(color = AppColors.SurfaceHigh)
+                DropdownMenuItem(text = { Text("清空对话") }, leadingIcon = { Icon(Icons.Filled.Delete, null) },
+                    onClick = { menu = false; onClear() })
+                DropdownMenuItem(text = { Text("模型管理") }, leadingIcon = { Icon(Icons.Filled.Download, null) },
+                    onClick = { menu = false; onOpenModels() })
+                DropdownMenuItem(text = { Text("设置") }, leadingIcon = { Icon(Icons.Filled.Settings, null) },
+                    onClick = { menu = false; onOpenSettings() })
+            }
+        }
+    }
+}
+
+/** 语言胶囊：[我说 中文] ⇄ [对方说 English]，一体的全圆角胶囊 */
+@Composable
+private fun LangCapsule(
+    myLang: Lang,
+    partnerLang: Lang,
+    onMyLang: (Lang) -> Unit,
+    onPartnerLang: (Lang) -> Unit,
+    onSwap: () -> Unit,
+) {
+    var swaps by remember { mutableIntStateOf(0) }
+    val spin by animateFloatAsState(swaps * 180f, tween(AppMotion.ENTER_MS), label = "swap")
+    Row(
+        Modifier.clip(RoundedCornerShape(50)).background(AppColors.SurfaceHigh).heightIn(min = 48.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LangHalf("我说", myLang, AppColors.Me, onMyLang)
+        IconButton(
+            onClick = { swaps++; onSwap() },
+            modifier = Modifier.size(32.dp),
+        ) {
+            Icon(Icons.Filled.SwapHoriz, "交换双方语言", Modifier.size(18.dp).rotate(spin), tint = AppColors.TextDim)
+        }
+        LangHalf("对方说", partnerLang, AppColors.Partner, onPartnerLang)
+    }
+}
+
+@Composable
+private fun LangHalf(caption: String, lang: Lang, dot: Color, onPick: (Lang) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        Row(
+            Modifier.clip(RoundedCornerShape(50))
+                .clickable(onClickLabel = "更换语言") { open = true }
+                .semantics(mergeDescendants = true) {
+                    contentDescription = "$caption：${lang.label}"
+                    role = Role.Button
+                }
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(6.dp).clip(CircleShape).background(dot))
+            Spacer(Modifier.width(6.dp))
+            Column {
+                Text(caption, fontSize = 10.sp, color = AppColors.TextDim, lineHeight = 12.sp)
+                Text(lang.label, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 18.sp, color = AppColors.Text)
+            }
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            Lang.entries.forEach { l ->
+                DropdownMenuItem(
+                    text = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(l.label, fontWeight = if (l == lang) FontWeight.SemiBold else FontWeight.Normal)
+                            if (l.nativeName != l.label) {
+                                Spacer(Modifier.width(8.dp))
+                                Text(l.nativeName, color = AppColors.TextDim, fontSize = AppType.body)
+                            }
+                        }
+                    },
+                    trailingIcon = { if (l == lang) Icon(Icons.Filled.Check, "已选", tint = dot) },
+                    onClick = { open = false; if (l != lang) onPick(l) },
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun LangPicker(title: String, lang: Lang, onPick: (Lang) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        TextButton(onClick = { open = true }) { Text("$title：${lang.label}") }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            Lang.entries.forEach { l ->
-                DropdownMenuItem(text = { Text(l.label) }, onClick = { open = false; onPick(l) })
+private fun ModeToggle(
+    text: String,
+    icon: ImageVector,
+    highlighted: Boolean,
+    compact: Boolean,
+    description: String,
+    onClick: () -> Unit,
+) {
+    val bg by animateColorAsState(
+        if (highlighted) AppColors.Me.copy(alpha = 0.14f) else AppColors.SurfaceHigh,
+        tween(AppMotion.ENTER_MS), label = "toggleBg",
+    )
+    val fg by animateColorAsState(
+        if (highlighted) AppColors.Me else AppColors.TextDim,
+        tween(AppMotion.ENTER_MS), label = "toggleFg",
+    )
+    Row(
+        Modifier.heightIn(min = 40.dp)
+            .then(if (compact) Modifier.widthIn(min = 40.dp) else Modifier)
+            .clip(RoundedCornerShape(50)).background(bg)
+            .clickable(onClick = onClick)
+            .semantics(mergeDescendants = true) {
+                contentDescription = description
+                role = Role.Button
             }
+            .padding(horizontal = if (compact) 10.dp else 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        Icon(icon, null, Modifier.size(18.dp), tint = fg)
+        if (!compact) {
+            Spacer(Modifier.width(4.dp))
+            Text(text, fontSize = AppType.caption, color = fg, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
     }
 }
+
+@Composable
+private fun MissingBanner(count: Int, onClick: () -> Unit) {
+    val dark = LocalPalette.current.dark
+    val bg = AppColors.Warning.copy(alpha = if (dark) 0.16f else 0.14f).compositeOver(AppColors.Background)
+    Row(
+        Modifier.fillMaxWidth().background(bg)
+            .clickable(onClickLabel = "去模型管理下载", onClick = onClick)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Filled.Download, null, Modifier.size(18.dp), tint = AppColors.Warning)
+        Spacer(Modifier.width(8.dp))
+        Text(
+            "还缺 $count 个模型，点这里去下载", fontSize = AppType.body, color = AppColors.Text,
+            fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f),
+        )
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(20.dp), tint = AppColors.TextDim)
+    }
+}
+
+// ============================== 半屏 ==============================
 
 @Composable
 private fun Pane(
     modifier: Modifier,
+    insets: WindowInsets,
+    rotated: Boolean,
     side: Side,
     lang: Lang,
+    auto: Boolean,
+    flipNote: Boolean,
     state: UiState,
-    controller: ConversationController,
-    color: Color,
+    reduceMotion: Boolean,
+    coach: String?,
+    onMic: () -> Unit,
+    onReplay: (Message) -> Unit,
+    onShowCard: (Message) -> Unit,
 ) {
-    val listState = rememberLazyListState()
-    LaunchedEffect(state.messages.size, state.messages.lastOrNull()?.translation) {
-        if (state.messages.isNotEmpty()) listState.animateScrollToItem(state.messages.size - 1)
+    val accent = if (side == Side.ME) AppColors.Me else AppColors.Partner
+    val base = if (side == Side.ME) AppColors.MyPane else AppColors.PartnerPane
+    val listening = if (auto) state.autoListening else state.activeSide == side
+    val speakingHere = state.speaking && (auto || state.activeSide == null || state.activeSide == side)
+    val micState = when {
+        speakingHere -> MicState.SPEAKING
+        listening -> MicState.LISTENING
+        else -> MicState.IDLE
     }
-    val active = state.activeSide == side
-    Column(modifier.fillMaxWidth().background(color).padding(12.dp)) {
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState) {
-            items(state.messages, key = { it.id }) { m -> Bubble(m, side, controller) }
+
+    // 说话方一侧高亮：底色微微染上本方颜色，按钮周围有柔光
+    val glowTarget = when {
+        listening && state.hearingSpeech -> 1f
+        listening -> 0.6f
+        else -> 0f
+    }
+    val glow by animateFloatAsState(glowTarget, tween(AppMotion.ENTER_MS), label = "glow")
+    val paneColor = lerp(base, accent, 0.05f * glow)
+
+    val listState = rememberLazyListState()
+    val last = state.messages.lastOrNull()
+    LaunchedEffect(state.messages.size, last?.translation, last?.status) {
+        if (state.messages.isNotEmpty()) {
+            if (reduceMotion) listState.scrollToItem(state.messages.size - 1)
+            else listState.animateScrollToItem(state.messages.size - 1)
         }
-        Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(72.dp).clip(CircleShape)
-                    .background(if (active) Color(0xFFD32F2F) else Color(0xFF3D5AFE))
-                    .clickable { controller.toggle(side) },
-                contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Filled.Mic, null, Modifier.size(36.dp), tint = Color.White) }
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) {
-                val label = when {
-                    active && state.speaking -> "…"
-                    active && state.hearingSpeech -> lang.listening
-                    active -> lang.listening
-                    else -> lang.tapToSpeak
-                }
-                Text(label, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                if (active) {
-                    LinearProgressIndicator(
-                        progress = { (state.level * 8f).coerceIn(0f, 1f) },
-                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+    }
+    // 记住已经出现过的消息：只有新气泡才播放入场动效（滚回来不重播）
+    val seen = remember { HashSet<Long>().apply { state.messages.forEach { add(it.id) } } }
+
+    Box(
+        modifier.fillMaxWidth()
+            .background(paneColor)
+            .windowInsetsPadding(insets)
+            .then(if (rotated) Modifier.rotate(180f) else Modifier)
+            .drawBehind {
+                if (glow > 0f) {
+                    drawRect(
+                        Brush.verticalGradient(
+                            listOf(Color.Transparent, accent.copy(alpha = 0.14f * glow)),
+                            startY = size.height * 0.45f, endY = size.height,
+                        ),
                     )
+                }
+            },
+    ) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
+            // 顶部：这半屏的语言（用该语言自己的写法，对方一看就知道这是给他的）
+            Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(8.dp).clip(CircleShape).background(accent))
+                Spacer(Modifier.width(8.dp))
+                Text(lang.nativeName, fontSize = AppType.body, color = AppColors.TextDim, fontWeight = FontWeight.Medium)
+            }
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                Crossfade(state.messages.isEmpty(), animationSpec = tween(AppMotion.ENTER_MS), label = "empty") { empty ->
+                    if (empty) {
+                        // 小屏或半屏很矮时逐级精简说明，绝不和下方按钮文字重叠
+                        androidx.compose.foundation.layout.BoxWithConstraints(
+                            Modifier.fillMaxSize().clipToBounds(), contentAlignment = Alignment.Center,
+                        ) {
+                            val h = maxHeight
+                            EmptyHint(
+                                lang, auto, flipNote = flipNote && h >= 170.dp, accent,
+                                showIcon = h >= 140.dp, compact = h < 90.dp,
+                            )
+                        }
+                    } else {
+                        LazyColumn(
+                            Modifier.fillMaxSize(), state = listState,
+                            contentPadding = PaddingValues(vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            items(state.messages, key = { it.id }) { m ->
+                                val isNew = remember(m.id) { seen.add(m.id) }
+                                Bubble(
+                                    m = m, viewer = side, lang = lang,
+                                    animateIn = isNew && !reduceMotion, reduceMotion = reduceMotion,
+                                    onReplay = onReplay, onShowCard = onShowCard,
+                                    modifier = Modifier.animateItem(
+                                        fadeInSpec = tween(AppMotion.ENTER_MS),
+                                        placementSpec = if (reduceMotion) null
+                                        else spring<IntOffset>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow),
+                                        fadeOutSpec = tween(AppMotion.EXIT_MS),
+                                    ),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            // 底部：一次性提示 + 状态文字 + 大按钮，居中，在拇指自然落点
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                AnimatedVisibility(
+                    visible = coach != null,
+                    enter = fadeIn(tween(AppMotion.ENTER_MS)) +
+                        (if (reduceMotion) fadeIn(tween(0)) else scaleIn(tween(AppMotion.ENTER_MS), initialScale = 0.9f)),
+                    exit = fadeOut(tween(AppMotion.EXIT_MS)),
+                ) {
+                    CoachBubble(coach ?: "", accent)
+                }
+                val label = when (micState) {
+                    MicState.SPEAKING -> lang.speakingLabel
+                    MicState.LISTENING -> lang.listening
+                    MicState.IDLE -> if (auto) lang.tapToStartAuto else lang.tapToSpeak
+                }
+                val labelColor by animateColorAsState(
+                    if (micState == MicState.IDLE) AppColors.TextDim else accent,
+                    tween(AppMotion.ENTER_MS), label = "labelColor",
+                )
+                Crossfade(label, animationSpec = tween(AppMotion.EXIT_MS), label = "label") { l ->
+                    Text(
+                        l, fontSize = AppType.body, color = labelColor, fontWeight = FontWeight.Medium,
+                        textAlign = TextAlign.Center, maxLines = 2,
+                    )
+                }
+                MicButton(
+                    state = micState, hearing = state.hearingSpeech, level = state.level,
+                    accent = accent, reduceMotion = reduceMotion,
+                    description = when (micState) {
+                        MicState.SPEAKING -> "停止朗读并开始说话"
+                        MicState.LISTENING -> "停止聆听"
+                        MicState.IDLE -> if (auto) "开始自动翻译" else "开始说话"
+                    },
+                    onClick = onMic,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyHint(
+    lang: Lang, auto: Boolean, flipNote: Boolean, accent: Color,
+    showIcon: Boolean = true, compact: Boolean = false,
+) {
+    Column(
+        Modifier.widthIn(max = 300.dp).padding(horizontal = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        if (showIcon) {
+            Box(
+                Modifier.size(48.dp).clip(CircleShape).background(accent.copy(alpha = 0.10f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(if (auto) Icons.Filled.AutoAwesome else Icons.Filled.Mic, null, Modifier.size(24.dp), tint = accent)
+            }
+            Spacer(Modifier.height(16.dp))
+        }
+        val full = if (auto) lang.emptyHintAuto else lang.emptyHintManual
+        Text(
+            if (compact) full.substringBefore('\n') else full,
+            fontSize = AppType.body, color = AppColors.TextDim, textAlign = TextAlign.Center, lineHeight = 21.sp,
+        )
+        if (flipNote) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "↑ " + lang.flipNote, fontSize = AppType.caption, lineHeight = 17.sp,
+                color = AppColors.TextDim.copy(alpha = 0.75f), textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+/** 一次性提示气泡，带一个指向按钮的小尖角 */
+@Composable
+private fun CoachBubble(text: String, accent: Color) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(bottom = 8.dp)) {
+        Text(
+            text, color = Color.White, fontSize = AppType.body, fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(accent)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+        Box(
+            Modifier.offset(y = (-1).dp).size(width = 14.dp, height = 7.dp)
+                .clip(GenericShape { s, _ -> moveTo(0f, 0f); lineTo(s.width, 0f); lineTo(s.width / 2f, s.height); close() })
+                .background(accent),
+        )
+    }
+}
+
+// ============================== 主按钮 ==============================
+
+private enum class MicState { IDLE, LISTENING, SPEAKING }
+
+@Composable
+private fun MicButton(
+    state: MicState,
+    hearing: Boolean,
+    level: Float,
+    accent: Color,
+    reduceMotion: Boolean,
+    description: String,
+    onClick: () -> Unit,
+) {
+    // 音量（RMS，约 0~0.3）映射到 0~1，开根号让小声也有反馈
+    val amp = if (state == MicState.LISTENING) ((sqrt(level.coerceAtLeast(0f)) - 0.05f) * 2.6f).coerceIn(0f, 1f) else 0f
+    val ampSmooth by animateFloatAsState(amp, tween(110, easing = LinearEasing), label = "amp")
+
+    // 待命呼吸 / 朗读脉动 共用一个无限动画；减少动态效果时不动
+    val phase: State<Float> = if (reduceMotion || state == MicState.LISTENING) {
+        remember { mutableStateOf(0f) }
+    } else {
+        val tr = rememberInfiniteTransition(label = "mic")
+        tr.animateFloat(
+            initialValue = 0f, targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(if (state == MicState.SPEAKING) 1200 else 2600, easing = LinearEasing),
+                repeatMode = if (state == MicState.SPEAKING) RepeatMode.Restart else RepeatMode.Reverse,
+            ),
+            label = "phase",
+        )
+    }
+    val hearingState = rememberUpdatedState(hearing)
+    val ampState = rememberUpdatedState(ampSmooth)
+
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(if (pressed && !reduceMotion) 0.94f else 1f, tween(120), label = "press")
+
+    val buttonSize: Dp = 72.dp
+    Box(Modifier.size(120.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(120.dp)) {
+            val r = buttonSize.toPx() / 2f
+            val maxExtra = size.minDimension / 2f - r
+            when (state) {
+                MicState.IDLE -> {
+                    // 轻微呼吸光
+                    val p = phase.value
+                    drawCircle(accent.copy(alpha = 0.10f + 0.08f * p), radius = r + maxExtra * (0.18f + 0.22f * p))
+                }
+                MicState.LISTENING -> {
+                    // 三道随音量跳动的声波环；减少动态效果时只改变透明度
+                    val a = ampState.value
+                    val boost = if (hearingState.value) 1f else 0.6f
+                    for (i in 2 downTo 0) {
+                        val reach = if (reduceMotion) 0.35f + 0.25f * i
+                        else (0.22f + 0.26f * i) * (0.35f + 0.65f * a)
+                        val alpha = (0.26f - 0.07f * i) * (0.45f + 0.55f * a) * boost
+                        drawCircle(accent.copy(alpha = alpha), radius = r + maxExtra * reach.coerceAtMost(1f))
+                    }
+                }
+                MicState.SPEAKING -> {
+                    // 柔和脉动：一圈从按钮向外扩散并淡出
+                    val p = phase.value
+                    if (reduceMotion) {
+                        drawCircle(accent.copy(alpha = 0.18f), radius = r + maxExtra * 0.35f)
+                    } else {
+                        drawCircle(accent.copy(alpha = 0.16f), radius = r + maxExtra * 0.22f)
+                        drawCircle(accent.copy(alpha = 0.28f * (1f - p)), radius = r + maxExtra * (0.15f + 0.8f * p))
+                    }
+                }
+            }
+        }
+        Box(
+            Modifier.size(buttonSize)
+                .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
+                .clip(CircleShape).background(accent)
+                .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+                .semantics {
+                    contentDescription = description
+                    role = Role.Button
+                    stateDescription = when (state) {
+                        MicState.IDLE -> "待命"
+                        MicState.LISTENING -> "正在听"
+                        MicState.SPEAKING -> "正在朗读"
+                    }
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            Crossfade(state, animationSpec = tween(AppMotion.EXIT_MS), label = "micIcon") { s ->
+                val icon = when (s) {
+                    MicState.SPEAKING -> Icons.AutoMirrored.Filled.VolumeUp
+                    MicState.LISTENING -> Icons.Filled.Stop
+                    MicState.IDLE -> Icons.Filled.Mic
+                }
+                Icon(icon, null, Modifier.size(32.dp), tint = Color.White)
+            }
+        }
+    }
+}
+
+// ============================== 气泡 ==============================
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun Bubble(
+    m: Message,
+    viewer: Side,
+    lang: Lang,
+    animateIn: Boolean,
+    reduceMotion: Boolean,
+    onReplay: (Message) -> Unit,
+    onShowCard: (Message) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    // 观看者看到“用自己语言写的那一版”：自己说的看原文，对方说的看大字译文
+    val mine = m.side == viewer
+    val status = m.status.name
+    val dark = LocalPalette.current.dark
+    val speakerColor = if (m.side == Side.ME) AppColors.Me else AppColors.Partner
+    val problem = status == "FAILED" || status == "UNCLEAR"
+    val bg = if (problem) AppColors.Surface
+    else speakerColor.copy(alpha = if (dark) 0.20f else 0.10f).compositeOver(AppColors.Surface)
+    val shape = if (mine) RoundedCornerShape(16.dp, 16.dp, 4.dp, 16.dp) else RoundedCornerShape(16.dp, 16.dp, 16.dp, 4.dp)
+    val canReplay = m.translation.isNotBlank() && !problem
+    val canShow = status == "DONE" && m.translation.isNotBlank()
+
+    // 新气泡轻微弹性出现
+    val scale = remember { androidx.compose.animation.core.Animatable(if (animateIn) 0.92f else 1f) }
+    LaunchedEffect(Unit) {
+        if (scale.value != 1f) scale.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium))
+    }
+
+    Box(
+        modifier.fillMaxWidth(),
+        contentAlignment = if (mine) Alignment.CenterEnd else Alignment.CenterStart,
+    ) {
+        Column(
+            Modifier.widthIn(max = 360.dp)
+                .graphicsLayer {
+                    scaleX = scale.value; scaleY = scale.value
+                    transformOrigin = TransformOrigin(if (mine) 1f else 0f, 1f)
+                }
+                .clip(shape).background(bg)
+                .combinedClickable(
+                    enabled = canReplay || canShow,
+                    onClickLabel = "重播",
+                    onLongClickLabel = "全屏显示给对方看",
+                    onLongClick = if (canShow) ({ onShowCard(m) }) else null,
+                    onClick = { if (canReplay) onReplay(m) },
+                )
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            when {
+                status == "RECOGNIZING" -> TypingDots(speakerColor, reduceMotion)
+                status == "UNCLEAR" -> ProblemLine(Icons.Filled.HearingDisabled, lang.unclearHint)
+                status == "FAILED" -> ProblemLine(Icons.Filled.ErrorOutline, lang.failedHint)
+                mine -> {
+                    // 自己说的：原文为主，译文作为小字参考
+                    if (m.source.isNotBlank()) Text(
+                        m.source, fontSize = AppType.source, lineHeight = 23.sp,
+                        fontWeight = FontWeight.Medium, color = AppColors.Text,
+                    )
+                    if (m.translation.isNotBlank()) {
+                        StreamingText(m.translation, AppType.body, 20.sp, FontWeight.Normal, AppColors.TextDim, !reduceMotion)
+                    } else if (status == "TRANSLATING") {
+                        TypingDots(AppColors.TextDim, reduceMotion, small = true)
+                    }
+                }
+                else -> {
+                    // 对方说的：大字粗体译文
+                    if (m.translation.isNotBlank()) {
+                        StreamingText(m.translation, AppType.translation, 36.sp, FontWeight.Bold, AppColors.Text, !reduceMotion)
+                    } else {
+                        TypingDots(speakerColor, reduceMotion)
+                    }
+                    if (m.source.isNotBlank()) Text(
+                        m.source, fontSize = AppType.source, lineHeight = 22.sp, color = AppColors.TextDim,
+                    )
+                }
+            }
+            if (m.online && viewer == Side.ME && status == "DONE") {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Cloud, null, Modifier.size(12.dp), tint = AppColors.TextDim)
+                    Spacer(Modifier.width(4.dp))
+                    Text("联网翻译", fontSize = AppType.caption, color = AppColors.TextDim)
                 }
             }
         }
@@ -183,29 +892,80 @@ private fun Pane(
 }
 
 @Composable
-private fun Bubble(m: Message, viewer: Side, controller: ConversationController) {
-    // 观看者看到“用自己语言写的那一版”：自己说的看原文，对方说的看译文
-    val mine = m.side == viewer
-    val main = if (mine) m.source else m.translation
-    val sub = if (mine) m.translation else m.source
-    val bg = if (mine) Color(0x33FFFFFF) else Color(0x55000000)
-    Column(
-        Modifier.fillMaxWidth().padding(vertical = 4.dp)
-            .clip(RoundedCornerShape(12.dp)).background(bg)
-            .clickable { controller.replay(m) }
-            .padding(10.dp),
-        horizontalAlignment = if (mine) Alignment.End else Alignment.Start,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+private fun ProblemLine(icon: ImageVector, text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, Modifier.size(20.dp), tint = AppColors.Warning)
+        Spacer(Modifier.width(8.dp))
+        Text(text, fontSize = AppType.source, lineHeight = 22.sp, color = AppColors.Text)
+    }
+}
+
+/** 流式文字：新追加的字淡入（≈180ms），已有的字保持不动 */
+@Composable
+private fun StreamingText(
+    text: String,
+    size: TextUnit,
+    lineHeight: TextUnit,
+    weight: FontWeight,
+    color: Color,
+    animate: Boolean,
+) {
+    var stable by remember { mutableIntStateOf(text.length) }
+    var prevLen by remember { mutableIntStateOf(text.length) }
+    val tail = remember { androidx.compose.animation.core.Animatable(1f) }
+    LaunchedEffect(text) {
+        if (!animate || text.length <= prevLen) {
+            stable = text.length; prevLen = text.length; tail.snapTo(1f)
+            return@LaunchedEffect
+        }
+        stable = prevLen.coerceAtMost(text.length)
+        prevLen = text.length
+        tail.snapTo(0f)
+        tail.animateTo(1f, tween(180))
+        stable = text.length
+    }
+    val cut = stable.coerceIn(0, text.length)
+    val shown = if (cut >= text.length) {
+        buildAnnotatedString { append(text) }
+    } else {
+        buildAnnotatedString {
+            append(text.substring(0, cut))
+            withStyle(SpanStyle(color = color.copy(alpha = color.alpha * tail.value))) { append(text.substring(cut)) }
+        }
+    }
+    Text(shown, fontSize = size, lineHeight = lineHeight, fontWeight = weight, color = color)
+}
+
+/** 识别中：三点依次跳动 */
+@Composable
+private fun TypingDots(color: Color, reduceMotion: Boolean, small: Boolean = false) {
+    val t: State<Float> = if (reduceMotion) {
+        remember { mutableStateOf(0.5f) }
+    } else {
+        rememberInfiniteTransition(label = "dots").animateFloat(
+            initialValue = 0f, targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(1100, easing = LinearEasing)),
+            label = "dotsT",
+        )
+    }
+    val dot = if (small) 5.dp else 8.dp
+    Row(
+        Modifier.padding(vertical = if (small) 4.dp else 8.dp)
+            .semantics { contentDescription = "正在处理" },
+        horizontalArrangement = Arrangement.spacedBy(if (small) 4.dp else 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        when (m.status) {
-            MsgStatus.RECOGNIZING -> Text("…", fontSize = 22.sp)
-            MsgStatus.FAILED -> Text(m.error ?: "处理失败", color = Color(0xFFFF8A80))
-            else -> {
-                if (main.isNotBlank()) Text(main, fontSize = if (mine) 18.sp else 24.sp, fontWeight = if (mine) FontWeight.Normal else FontWeight.Bold)
-                else Text("…", fontSize = 22.sp)
-                if (sub.isNotBlank()) Text(sub, fontSize = 13.sp, color = Color.LightGray)
-                if (m.online && !mine) Text("联网翻译", fontSize = 10.sp, color = MaterialTheme.colorScheme.primary)
-            }
+        repeat(3) { i ->
+            Box(
+                Modifier.size(dot)
+                    .graphicsLayer {
+                        val p = ((t.value - i * 0.18f) % 1f + 1f) % 1f
+                        val k = if (reduceMotion) 0.5f else (1f - abs(p * 2f - 1f))
+                        alpha = 0.35f + 0.65f * k
+                        translationY = -k * (if (small) 2.dp else 4.dp).toPx()
+                    }
+                    .clip(CircleShape).background(color),
+            )
         }
     }
 }

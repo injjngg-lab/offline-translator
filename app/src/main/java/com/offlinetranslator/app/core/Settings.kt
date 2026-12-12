@@ -91,6 +91,16 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("speakEnabled", true)
         set(v) = prefs.edit().putBoolean("speakEnabled", v).apply()
 
+    /** 自动模式：点一次后持续聆听，自动判断说的是哪种语言并翻译成另一种 */
+    var autoDetect: Boolean
+        get() = prefs.getBoolean("autoDetect", true)
+        set(v) = prefs.edit().putBoolean("autoDetect", v).apply()
+
+    /** 面对面模式：上半屏倒转 180 度，方便坐在对面的人阅读 */
+    var flipPartner: Boolean
+        get() = prefs.getBoolean("flipPartner", true)
+        set(v) = prefs.edit().putBoolean("flipPartner", v).apply()
+
     /** 一方说完并朗读后，自动切换为听另一方 */
     var autoSwitch: Boolean
         get() = prefs.getBoolean("autoSwitch", false)
@@ -110,6 +120,11 @@ class Settings(context: Context) {
     var threads: Int
         get() = prefs.getInt("threads", 4).coerceIn(1, Runtime.getRuntime().availableProcessors().coerceAtLeast(1))
         set(v) = prefs.edit().putInt("threads", v.coerceIn(1, 8)).apply()
+
+    /** 是否已走完首次启动引导 */
+    var onboarded: Boolean
+        get() = prefs.getBoolean("onboarded", false)
+        set(v) = prefs.edit().putBoolean("onboarded", v).apply()
 
     companion object {
         // 文件名以 Hugging Face 页面为准；国内可改成 ModelScope 地址，或在“模型管理”里从手机本地导入

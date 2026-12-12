@@ -58,6 +58,7 @@ class OnDeviceTest {
             s.speakEnabled = false
             s.onlineEnabled = false
             s.threads = 4
+            s.onboarded = true
             File(ci, "models").listFiles()?.forEach { moveTree(it, File(app.models.root, it.name)) }
             log("模型目录：" + app.models.root.list()?.joinToString())
             listOf(ModelCatalog.VAD, ModelCatalog.ASR_SENSEVOICE, ModelCatalog.ASR_VI, ModelCatalog.TTS_ZH,
@@ -91,7 +92,9 @@ class OnDeviceTest {
 
     @Test
     fun a_nativeLibrariesLoad() {
-        LlamaBridge.toString()
+        LlamaBridge.ensureInit()
+        log("计算后端：" + LlamaBridge.backendInfo)
+        assertTrue("没有加载到 CPU 计算库：${LlamaBridge.backendInfo}", LlamaBridge.backendInfo.contains("CPU", ignoreCase = true))
         Class.forName("com.k2fsa.sherpa.onnx.Vad")
         System.loadLibrary("sherpa-onnx-jni")
     }
@@ -166,5 +169,78 @@ class OnDeviceTest {
         log("PIPELINE (${System.currentTimeMillis() - t} ms) heard='${m.source}' translated='${m.translation}' error=${m.error}")
         assertEquals(m.error, MsgStatus.DONE, m.status)
         assertTrue(m.translation.any { it in '一'..'鿿' })
+    }
+
+    @Test
+    fun g_autoModeDetectsSpeaker() = runBlocking {
+        val c = app.controller
+        for ((name, expect) in listOf("en.wav" to Side.PARTNER, "zh.wav" to Side.ME)) {
+            val wav = File(src, name)
+            if (!wav.exists()) continue
+            c.clear()
+            val t = System.currentTimeMillis()
+            c.submitAudio(null, readWav16k(wav))
+            withTimeout(180_000) {
+                while (c.state.value.messages.lastOrNull()?.status.let { it != MsgStatus.DONE && it != MsgStatus.FAILED }) delay(100)
+            }
+            val m = c.state.value.messages.last()
+            log("AUTO $name (${System.currentTimeMillis() - t} ms) side=${m.side} ${m.fromLang}->${m.toLang} heard='${m.source}' translated='${m.translation}' error=${m.error}")
+            assertEquals(m.error, MsgStatus.DONE, m.status)
+            assertEquals("自动模式判断错了说话人：$name", expect, m.side)
+        }
+    }
+
+    /** 模拟真机操作：打开对话页，点说话按钮，用真麦克风收音几秒，App 不能闪退 */
+    @Test
+    fun h_tapToSpeakWithRealMicrophone() {
+        ActivityScenario.launch(MainActivity::class.java).use { sc ->
+            Thread.sleep(2000)
+            for (auto in listOf(false, true)) {
+                app.settings.autoDetect = auto
+                sc.onActivity { app.controller.toggle(Side.ME) }
+                Thread.sleep(6000)
+                val st = app.controller.state.value
+                log("MIC auto=$auto activeSide=${st.activeSide} autoListening=${st.autoListening} level=${st.level} notice=${st.notice}")
+                sc.onActivity { assertTrue(!it.isFinishing); app.controller.stopListening() }
+                Thread.sleep(1000)
+            }
+        }
+    }
+
+    /** 各种界面状态截图，CI 收集后上传，用来检查界面效果 */
+    @Test
+    fun i_screenshots() {
+        val dir = File(ci, "shots").apply { mkdirs() }
+        val c = app.controller
+        fun shot(name: String) {
+            Thread.sleep(1200)
+            val bmp = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+            File(dir, "$name.png").outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        val demo = listOf(
+            com.offlinetranslator.app.core.Message(1, Side.ME, Lang.ZH, Lang.EN, "请问最近的地铁站在哪里？",
+                "Excuse me, where is the nearest subway station?", MsgStatus.DONE),
+            com.offlinetranslator.app.core.Message(2, Side.PARTNER, Lang.EN, Lang.ZH, "Go straight and turn left at the second corner.",
+                "直走，在第二个路口左转。", MsgStatus.DONE),
+            com.offlinetranslator.app.core.Message(3, Side.PARTNER, Lang.EN, Lang.ZH, "It's about five minutes on foot.",
+                "步行大约五分钟。", MsgStatus.DONE),
+        )
+        val configs = listOf(
+            Triple("1-face-auto-empty", true, true),
+            Triple("2-face-auto-chat", true, true),
+            Triple("3-self-manual-chat", false, false),
+            Triple("4-face-manual-empty", true, false),
+        )
+        for ((name, flip, auto) in configs) {
+            app.settings.flipPartner = flip
+            app.settings.autoDetect = auto
+            c.showDemoMessages(if (name.contains("chat")) demo else emptyList())
+            ActivityScenario.launch(MainActivity::class.java).use { shot(name) }
+        }
+        c.showDemoMessages(emptyList())
+        app.settings.onboarded = false
+        ActivityScenario.launch(MainActivity::class.java).use { shot("5-onboarding") }
+        app.settings.onboarded = true
+        log("截图完成：" + dir.list()?.joinToString())
     }
 }
