@@ -1,9 +1,14 @@
 package com.offlinetranslator.app.mt
 
+import android.content.Context
+import com.offlinetranslator.app.core.DeviceProfile
 import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.core.QualityTier
 import com.offlinetranslator.app.core.Settings
 import com.offlinetranslator.app.model.ModelCatalog
 import com.offlinetranslator.app.model.ModelManager
+import com.offlinetranslator.app.model.ModelPack
+import java.io.File
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -44,25 +49,100 @@ interface Translator {
     }
 }
 
-/** 离线翻译：腾讯混元 Hy-MT2，提示词按官方推荐写法 */
-class OfflineTranslator(private val models: ModelManager, private val settings: Settings) : Translator {
+/**
+ * 离线翻译：腾讯混元 Hy-MT2，提示词按官方推荐写法。
+ * 按当前档位加载：标准档 1.8B；高质量档 7B——加载前检查可用内存，内存不足、模型未下载或加载失败时
+ * 退回 1.8B（若已下载），并通过 [onNotice] 给出可读提示。context 为 null 时（如部分测试）不做内存检查。
+ */
+class OfflineTranslator(
+    private val models: ModelManager,
+    private val settings: Settings,
+    private val context: Context? = null,
+    private val onNotice: (String) -> Unit = {},
+) : Translator {
     private var handle = 0L
     private var loadedPath: String? = null
     @Volatile private var cancelRequested = false
+    /** 已因内存不足/加载失败而放弃的 7B 文件路径：在 [reset] 或切回标准档之前不再反复尝试，避免每句都重新检查、重复提示 */
+    private var rejectedHighPath: String? = null
+    /** 上一次给出的退回提示，同样的提示不重复弹 */
+    private var lastNotice: String? = null
+
+    private fun ggufOf(pack: ModelPack): File? =
+        if (models.isInstalled(pack)) models.findFile(pack) { it.name.endsWith(".gguf") } else null
+
+    private fun notifyOnce(msg: String) {
+        if (msg == lastNotice) return
+        lastNotice = msg
+        onNotice(msg)
+    }
+
+    /**
+     * 7B 加载所需的内存估计：模型文件大小（llama.cpp 用 mmap 映射权重，基本都会读进内存）
+     * 加上上下文缓存和计算缓冲约 512MB。返回 null 表示内存够用（或无法判断），否则返回提示语。
+     */
+    private fun memoryShortage(modelBytes: Long): String? {
+        val ctx = context ?: return null
+        val avail = DeviceProfile.availMemBytes(ctx)
+        if (avail < 0) return null
+        val need = modelBytes + HIGH_TIER_EXTRA_BYTES
+        return if (avail >= need) null
+        else "手机当前可用内存约 ${DeviceProfile.formatGb(avail)}GB，高质量翻译模型需要约 ${DeviceProfile.formatGb(need)}GB"
+    }
 
     @Synchronized
     fun ensureLoaded() {
-        val pack = ModelCatalog.mtPack(settings.mtModelUrl)
-        if (!models.isInstalled(pack)) throw IOException("缺少离线翻译模型，请到“模型管理”下载或导入")
-        val file = models.findFile(pack) { it.name.endsWith(".gguf") } ?: throw IOException("离线翻译模型文件不完整")
-        if (handle != 0L && loadedPath == file.path) return
-        release()
-        LlamaBridge.ensureInit()
-        handle = LlamaBridge.nativeLoad(file.path, settings.threads, 1024)
-        if (handle == 0L) throw IOException("离线翻译模型加载失败（文件损坏或手机内存不足）")
-        loadedPath = file.path
+        val stdPack = ModelCatalog.mtPackFor(QualityTier.STANDARD, settings.mtModelUrlFor(QualityTier.STANDARD))
+        if (settings.qualityTier == QualityTier.HIGH) {
+            val highPack = ModelCatalog.mtPackFor(QualityTier.HIGH, settings.mtModelUrlFor(QualityTier.HIGH))
+            val high = ggufOf(highPack)
+            val std = ggufOf(stdPack)
+            if (high != null && high.path != rejectedHighPath) {
+                if (handle != 0L && loadedPath == high.path) return
+                // 先放掉已加载的 1.8B，否则它占的内存会让检查误判为“不够”
+                release()
+                val shortage = memoryShortage(high.length())
+                if (shortage == null) {
+                    if (load(high)) { lastNotice = null; return }
+                    rejectedHighPath = high.path
+                    if (std == null) throw IOException("高质量翻译模型加载失败（文件损坏或手机内存不足），请关闭其他应用后重试，或在设置里改用标准档")
+                    notifyOnce("高质量翻译模型加载失败（文件损坏或手机内存不足），已改用标准翻译模型（1.8B）")
+                } else {
+                    rejectedHighPath = high.path
+                    if (std == null) throw IOException("$shortage。请关闭其他应用后重试，或在设置里改用标准档并下载标准翻译模型")
+                    notifyOnce("$shortage，已改用标准翻译模型（1.8B）。可关闭其他应用后重启 App 再试，或在设置里改用标准档")
+                }
+            } else if (high == null) {
+                if (std == null) throw IOException("缺少高质量离线翻译模型，请到“模型管理”下载或导入")
+                notifyOnce("高质量翻译模型（7B）尚未下载，暂用标准翻译模型（1.8B）")
+            }
+            // 走到这里：退回 1.8B
+            loadOrThrow(std ?: throw IOException("缺少标准离线翻译模型，请到“模型管理”下载或导入"))
+            return
+        }
+        // 标准档：清掉 7B 放弃记录，以后切回高质量档时重新尝试
+        rejectedHighPath = null
+        lastNotice = null
+        if (!models.isInstalled(stdPack)) throw IOException("缺少离线翻译模型，请到“模型管理”下载或导入")
+        val file = ggufOf(stdPack) ?: throw IOException("离线翻译模型文件不完整")
+        loadOrThrow(file)
     }
 
+    /** 加载指定文件（已加载则直接返回）；失败返回 false，此时不持有任何模型 */
+    private fun load(file: File): Boolean {
+        if (handle != 0L && loadedPath == file.path) return true
+        release()
+        LlamaBridge.ensureInit()
+        // 线程数、上下文长度两档相同
+        handle = LlamaBridge.nativeLoad(file.path, settings.threads, 1024)
+        if (handle == 0L) return false
+        loadedPath = file.path
+        return true
+    }
+
+    private fun loadOrThrow(file: File) {
+        if (!load(file)) throw IOException("离线翻译模型加载失败（文件损坏或手机内存不足）")
+    }
 
     suspend fun translate(text: String, from: Lang, to: Lang, onPartial: (String) -> Unit): String =
         withContext(Dispatchers.Default) {
@@ -113,7 +193,18 @@ class OfflineTranslator(private val models: ModelManager, private val settings: 
         loadedPath = null
     }
 
+    /** 释放模型并清掉“7B 已放弃”的记录，下次加载时重新按档位和内存选择（例如用户切换档位后调用） */
+    @Synchronized
+    fun reset() {
+        release()
+        rejectedHighPath = null
+        lastNotice = null
+    }
+
     companion object {
+        /** 7B 除模型文件外还需要的内存（上下文缓存、计算缓冲、余量） */
+        private const val HIGH_TIER_EXTRA_BYTES = 512L * 1024 * 1024
+
         /** Hy-MT 官方推荐：涉及中文用中文提示词，其余用英文提示词 */
         fun buildPrompt(text: String, from: Lang, to: Lang): String =
             if (from == Lang.ZH || to == Lang.ZH) {

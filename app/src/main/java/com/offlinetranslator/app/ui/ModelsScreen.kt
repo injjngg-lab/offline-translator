@@ -72,6 +72,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.offlinetranslator.app.core.ConversationController
+import com.offlinetranslator.app.core.QualityTier
 import com.offlinetranslator.app.model.ModelCatalog
 import com.offlinetranslator.app.model.ModelPack
 import kotlinx.coroutines.CancellationException
@@ -92,11 +93,14 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
     var importing by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf<ModelPack?>(null) }
 
+    // TODO(合并)：packsFor/allPacks 加上档位参数后改回 settings.mtModelUrl（当前档位地址）；
+    // 在那之前它们只认标准档翻译包，这里固定传标准档地址，避免高质量档时把 7B 下载进标准档目录
+    val stdMtUrl = settings.mtModelUrlFor(QualityTier.STANDARD)
     val needed = remember(refresh) {
-        ModelCatalog.packsFor(listOf(settings.myLang, settings.partnerLang), settings.mtModelUrl).map { it.id }.toSet()
+        ModelCatalog.packsFor(listOf(settings.myLang, settings.partnerLang), stdMtUrl).map { it.id }.toSet()
     }
-    val all = remember(refresh) { ModelCatalog.allPacks(settings.mtModelUrl) }
-    val mtPack = all.first { it.id == "mt" }
+    val all = remember(refresh) { ModelCatalog.allPacks(stdMtUrl) }
+    val mtPack = all.first { ModelCatalog.isMtPack(it) }
     val installedIds = remember(refresh) { all.filter { models.isInstalled(it) }.map { it.id }.toSet() }
     val neededPacks = all.filter { it.id in needed }
     val optionalPacks = all.filter { it.id !in needed }
@@ -386,7 +390,7 @@ private fun ListHeader(text: String) {
 private fun iconFor(pack: ModelPack): ImageVector = when {
     pack.id == "vad" -> Icons.Outlined.GraphicEq
     pack.id.startsWith("asr") -> Icons.Outlined.Mic
-    pack.id == "mt" -> Icons.Outlined.Translate
+    ModelCatalog.isMtPack(pack) -> Icons.Outlined.Translate
     pack.id.startsWith("tts") -> Icons.Outlined.RecordVoiceOver
     else -> Icons.Outlined.Download
 }
@@ -524,7 +528,7 @@ private fun ModelCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (pack.id == "mt" && !active && !installed) {
+                if (ModelCatalog.isMtPack(pack) && !active && !installed) {
                     OutlinedButton(onClick = onImport, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
                         Icon(Icons.Outlined.FolderOpen, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))

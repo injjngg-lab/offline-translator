@@ -83,9 +83,10 @@ class ConversationController(context: Context, val settings: Settings, val model
     private val ids = AtomicLong(1)
 
     private val recognizer = SpeechRecognizer(models) { minOf(2, settings.threads) }  // 识别可能和翻译同时跑，少占核
-    private val offline = OfflineTranslator(models, settings)
+    // 高质量档内存不足、模型缺失时会退回 1.8B，并通过 notice 告诉用户
+    private val offline = OfflineTranslator(models, settings, context.applicationContext) { notice(it) }
     private val online = OnlineTranslator(settings)
-    val speaker = Speaker(context.applicationContext, models) { 2 }
+    val speaker = Speaker(context.applicationContext, models, zhVoiceSid = { settings.zhVoiceSid }) { 2 }
     /** 对话记录（仅存本机） */
     val historyStore: HistoryStore = HistoryStore.get(context.applicationContext)
 
@@ -153,7 +154,9 @@ class ConversationController(context: Context, val settings: Settings, val model
     fun langOf(side: Side) = if (side == Side.ME) settings.myLang else settings.partnerLang
 
     /** 当前语言对需要、但还没装好的模型包 */
-    fun missingPacks() = ModelCatalog.packsFor(listOf(settings.myLang, settings.partnerLang), settings.mtModelUrl)
+    // TODO(合并)：packsFor 加上档位参数后改回 settings.mtModelUrl（当前档位地址）；在那之前 packsFor 只认标准档翻译包，
+    // 这里固定传标准档地址，避免高质量档时把 7B 下载进标准档目录
+    fun missingPacks() = ModelCatalog.packsFor(listOf(settings.myLang, settings.partnerLang), settings.mtModelUrlFor(QualityTier.STANDARD))
         .filterNot { models.isInstalled(it) }
 
     /** 当前语言组合能否用自动模式 */
@@ -297,6 +300,8 @@ class ConversationController(context: Context, val settings: Settings, val model
             // 先加载小的识别模型，再加载大的翻译模型，错开内存高峰
             langsInUse().forEach { recognizer.preload(it) }
             runCatching { offline.ensureLoaded() }.onFailure { notice(it.message ?: "离线翻译模型加载失败") }
+            // 中文 Kokoro 朗读模型首次加载要一两秒，提前加载；失败时朗读自动退回系统朗读
+            langsInUse().forEach { speaker.preload(it) }
         }
     }
 

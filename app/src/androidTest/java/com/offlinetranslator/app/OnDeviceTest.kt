@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.offlinetranslator.app.asr.SpeechRecognizer
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.core.MsgStatus
+import com.offlinetranslator.app.core.QualityTier
 import com.offlinetranslator.app.core.Side
 import com.offlinetranslator.app.model.ModelCatalog
 import com.offlinetranslator.app.mt.LlamaBridge
@@ -60,10 +61,13 @@ class OnDeviceTest {
             s.onlineEnabled = false
             s.threads = 4
             s.onboarded = true
+            // CI 只准备了标准档翻译模型（1.8B，文件名 translator.gguf，目录 mt/）
+            s.qualityTier = QualityTier.STANDARD
             File(ci, "models").listFiles()?.forEach { moveTree(it, File(app.models.root, it.name)) }
             log("模型目录：" + app.models.root.list()?.joinToString())
             listOf(ModelCatalog.VAD, ModelCatalog.ASR_SENSEVOICE, ModelCatalog.ASR_VI,
-                ModelCatalog.TTS_SUPERTONIC, ModelCatalog.mtPack(s.mtModelUrl)).forEach {
+                ModelCatalog.TTS_SUPERTONIC, ModelCatalog.TTS_KOKORO_ZH,
+                ModelCatalog.mtPackFor(QualityTier.STANDARD, s.mtModelUrlFor(QualityTier.STANDARD))).forEach {
                 assertTrue("CI 没有放好模型：${it.id}", app.models.isInstalled(it))
             }
         }
@@ -124,11 +128,11 @@ class OnDeviceTest {
 
     @Test
     fun d_synthesizeAllOfflineVoices() {
-        // 中文、泰语用系统朗读，没有离线模型，这里只测离线朗读的三种语言
-        for (lang in listOf(Lang.EN, Lang.JA, Lang.VI)) {
+        // 泰语用系统朗读，没有离线模型；中文用 Kokoro 多语 v1.1，英/日/越用 Supertonic
+        for (lang in listOf(Lang.ZH, Lang.EN, Lang.JA, Lang.VI)) {
             val t = System.currentTimeMillis()
             val n = app.controller.speaker.synthesize(
-                mapOf(Lang.EN to "Hello, welcome.", Lang.JA to "こんにちは、ようこそ。",
+                mapOf(Lang.ZH to "你好，欢迎使用离线翻译。", Lang.EN to "Hello, welcome.", Lang.JA to "こんにちは、ようこそ。",
                     Lang.VI to "Xin chào, chào mừng.")[lang]!!, lang)
             log("TTS $lang samples=$n (${System.currentTimeMillis() - t} ms)")
             assertTrue("朗读没有生成声音：$lang", n > 8000)

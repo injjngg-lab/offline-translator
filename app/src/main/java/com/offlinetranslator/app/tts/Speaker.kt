@@ -9,6 +9,7 @@ import android.speech.tts.UtteranceProgressListener
 import com.k2fsa.sherpa.onnx.GenerationConfig
 import com.k2fsa.sherpa.onnx.OfflineTts
 import com.k2fsa.sherpa.onnx.OfflineTtsConfig
+import com.k2fsa.sherpa.onnx.OfflineTtsKokoroModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsSupertonicModelConfig
 import com.offlinetranslator.app.core.Lang
@@ -34,18 +35,28 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
 import java.util.Locale
 import java.util.UUID
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.atomic.AtomicLong
 
 /**
- * 朗读：英/日/越用 sherpa-onnx 离线模型边生成边播放；
- * 中文、泰语（没有可商用的离线模型）或模型缺失时改用手机系统自带的朗读引擎。
+ * 朗读：英/日/越用 Supertonic 3、中文用 Kokoro 多语 v1.1（sherpa-onnx 离线模型）边生成边播放；
+ * 泰语（没有可商用的离线模型），或离线模型未下载、加载失败时，改用手机系统自带的朗读引擎。
  *
  * 两种用法：
  * - [speak]：念一整段，挂起到念完（原有接口）；
  * - [enqueue]：边译边读，把切好的分句依次放进播放队列，立即返回；[stopNow] 立即停止并清空（用于插话），
  *   [isSpeaking] 表示队列是否在念或还有待念的句子。
  */
-class Speaker(private val context: Context, private val models: ModelManager, private val threads: () -> Int) {
+class Speaker(
+    private val context: Context,
+    private val models: ModelManager,
+    /** 中文 Kokoro 音色编号（见 [KokoroVoices]），每句朗读时读取，设置改了立即生效 */
+    private val zhVoiceSid: () -> Int = { KokoroVoices.ZH_DEFAULT_SID },
+    private val threads: () -> Int,
+) {
     private val engines = HashMap<String, OfflineTts>()
+    /** 加载失败的离线模型包（文件损坏等）：本次运行内改用系统朗读，不再反复尝试；重新下载后可再试 */
+    private val brokenPacks = java.util.Collections.synchronizedMap(HashMap<String, Long>())
     @Volatile private var stopRequested = false
     @Volatile private var track: AudioTrack? = null
 
@@ -87,8 +98,8 @@ class Speaker(private val context: Context, private val models: ModelManager, pr
         }
     }
 
-    /** 该语言是否走系统朗读（没有离线朗读模型） */
-    fun usesSystemVoice(lang: Lang): Boolean = ModelCatalog.ttsPackFor(lang) == null
+    /** 该语言当前是否走系统朗读（没有离线朗读模型、模型未下载或加载失败） */
+    fun usesSystemVoice(lang: Lang): Boolean = !hasOfflineVoice(lang)
 
     /** 重新检查需要系统朗读的语言是否都有语音（用户装完语音包回到 App 时可调用） */
     suspend fun refreshSystemVoices(): Set<Lang> {
@@ -99,7 +110,7 @@ class Speaker(private val context: Context, private val models: ModelManager, pr
 
     /**
      * 把一句加入播放队列，按加入顺序依次念，立即返回。
-     * 中文/泰语走系统朗读，英/日/越走离线模型（未下载时也退回系统朗读）。
+     * 泰语走系统朗读，中/英/日/越走离线模型（未下载或加载失败时退回系统朗读）。
      */
     fun enqueue(text: String, lang: Lang, speed: Float = 1.0f) {
         if (text.isBlank()) return
@@ -125,11 +136,7 @@ class Speaker(private val context: Context, private val models: ModelManager, pr
                 stopRequested = false
             }
             _isSpeaking.value = true
-            if (hasOfflineVoice(item.lang)) {
-                withContext(Dispatchers.Default) { speakOffline(item.text, item.lang, item.speed) }
-            } else {
-                speakSystem(item.text, item.lang, item.speed)
-            }
+            speakAny(item.text, item.lang, item.speed)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -146,15 +153,53 @@ class Speaker(private val context: Context, private val models: ModelManager, pr
         return r >= TextToSpeech.LANG_AVAILABLE
     }
 
-    fun hasOfflineVoice(lang: Lang): Boolean = ModelCatalog.ttsPackFor(lang)?.let { models.isInstalled(it) } == true
+    fun hasOfflineVoice(lang: Lang): Boolean = ModelCatalog.ttsPackFor(lang)?.let { pack ->
+        models.isInstalled(pack) && !isBroken(pack)
+    } == true
+
+    /** 加载失败过的模型包：若之后重新下载过（.done 时间变了），允许再试一次 */
+    private fun isBroken(pack: com.offlinetranslator.app.model.ModelPack): Boolean {
+        val failedAt = brokenPacks[pack.id] ?: return false
+        val installedAt = java.io.File(models.dirOf(pack), ".done").lastModified()
+        if (installedAt > failedAt) { brokenPacks.remove(pack.id); return false }
+        return true
+    }
 
     suspend fun speak(text: String, lang: Lang, speed: Float) {
         if (text.isBlank()) return
         stopRequested = false
+        speakAny(text, lang, speed)
+    }
+
+    /** 有离线模型就用离线模型；模型加载失败时记下并当场改用系统朗读，不让这句话丢掉 */
+    private suspend fun speakAny(text: String, lang: Lang, speed: Float) {
         if (hasOfflineVoice(lang)) {
-            withContext(Dispatchers.Default) { speakOffline(text, lang, speed) }
-        } else {
-            speakSystem(text, lang, speed)
+            val engine = try {
+                withContext(Dispatchers.Default) { engineFor(lang) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                // OfflineTts 构造失败抛 IllegalArgumentException；文件缺失抛 IOException；内存不足可能是 OutOfMemoryError
+                ModelCatalog.ttsPackFor(lang)?.let { brokenPacks[it.id] = System.currentTimeMillis() }
+                android.util.Log.w("Speaker", "离线朗读模型加载失败，改用系统朗读：${lang.code}", e)
+                _errors.tryEmit("${lang.label}离线朗读模型加载失败，已改用系统朗读（可到“模型管理”重新下载）")
+                refreshSystemVoices()
+                null
+            }
+            if (engine != null) {
+                withContext(Dispatchers.Default) { speakOffline(engine, text, lang, speed) }
+                return
+            }
+        }
+        speakSystem(text, lang, speed)
+    }
+
+    /** 提前加载离线朗读模型（Kokoro 首次加载需要一两秒），失败不抛异常，朗读时会退回系统朗读 */
+    fun preload(lang: Lang) {
+        if (!hasOfflineVoice(lang)) return
+        runCatching { engineFor(lang) }.onFailure { e ->
+            ModelCatalog.ttsPackFor(lang)?.let { brokenPacks[it.id] = System.currentTimeMillis() }
+            android.util.Log.w("Speaker", "预加载离线朗读模型失败：${lang.code}", e)
         }
     }
 
@@ -172,9 +217,31 @@ class Speaker(private val context: Context, private val models: ModelManager, pr
     private fun engineFor(lang: Lang): OfflineTts {
         val pack = ModelCatalog.ttsPackFor(lang) ?: throw IOException("该语言没有离线朗读模型")
         engines[pack.id]?.let { return it }
-        val cfg = run {
-            fun f(name: String) = models.findFile(pack) { it.name == name }?.path ?: throw IOException("朗读模型缺少 $name")
-            fun onnx(prefix: String) = models.findOnnx(pack, prefix)?.path ?: throw IOException("朗读模型缺少 $prefix")
+        fun f(name: String) = models.findFile(pack) { it.name == name }?.path ?: throw IOException("朗读模型缺少 $name")
+        fun onnx(prefix: String) = models.findOnnx(pack, prefix)?.path ?: throw IOException("朗读模型缺少 $prefix")
+        val cfg = if (pack.id == ModelCatalog.TTS_KOKORO_ZH.id) {
+            // 写法对照 sherpa-onnx v1.13.7 官方示例（kotlin-api-examples/test_tts.kt 的 testKokoroZhEn、
+            // android/SherpaOnnxTts 的 kokoro-multi-lang 示例）：
+            // - lexicon 传英、中两个词典，逗号分隔；
+            // - dictDir 不填：1.12.15 起不再需要，填了只会打日志；
+            // - lang 不填：填了会让句中的英文单词也按该语言交给 espeak 处理；不填时中文走 lexicon-zh，
+            //   其余文字按模型自带的 en-us 处理，最适合中文里夹英文的译文；
+            // - ruleFsts 负责中文电话号码、日期、数字的读法。
+            val dataDir = models.findDir(pack, "espeak-ng-data")?.path ?: throw IOException("朗读模型缺少 espeak-ng-data")
+            OfflineTtsConfig(
+                model = OfflineTtsModelConfig(
+                    kokoro = OfflineTtsKokoroModelConfig(
+                        model = onnx("model"),
+                        voices = f("voices.bin"),
+                        tokens = f("tokens.txt"),
+                        dataDir = dataDir,
+                        lexicon = listOf("lexicon-us-en.txt", "lexicon-zh.txt").joinToString(",") { f(it) },
+                    ),
+                    numThreads = threads(),
+                ),
+                ruleFsts = listOf("phone-zh.fst", "date-zh.fst", "number-zh.fst").joinToString(",") { f(it) },
+            )
+        } else {
             OfflineTtsConfig(
                 model = OfflineTtsModelConfig(
                     supertonic = OfflineTtsSupertonicModelConfig(
@@ -198,11 +265,23 @@ class Speaker(private val context: Context, private val models: ModelManager, pr
     /** 供自动化测试使用：只生成不播放，返回采样点数（只支持有离线模型的语言） */
     fun synthesize(text: String, lang: Lang): Int {
         val tts = engineFor(lang)
-        return tts.generateWithConfig(text, GenerationConfig(extra = mapOf("lang" to lang.code))).samples.size
+        return tts.generateWithConfig(text, generationConfig(lang, 1.0f)).samples.size
     }
 
-    private fun speakOffline(text: String, lang: Lang, speed: Float) {
-        val tts = engineFor(lang)
+    /**
+     * 各模型的生成参数：
+     * - Kokoro（中文）：sid 为设置里的中文音色；不传 lang（理由见 [engineFor]）；
+     * - Supertonic：单一音色 sid=0，用 extra["lang"] 指定语言。
+     */
+    private fun generationConfig(lang: Lang, speed: Float): GenerationConfig =
+        if (ModelCatalog.ttsPackFor(lang)?.id == ModelCatalog.TTS_KOKORO_ZH.id) {
+            val sid = zhVoiceSid().let { if (KokoroVoices.isZhVoice(it)) it else KokoroVoices.ZH_DEFAULT_SID }
+            GenerationConfig(speed = speed, sid = sid)
+        } else {
+            GenerationConfig(speed = speed, sid = 0, extra = mapOf("lang" to lang.code))
+        }
+
+    private fun speakOffline(tts: OfflineTts, text: String, lang: Lang, speed: Float) {
         val rate = tts.sampleRate()
         val minBuf = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT)
         val t = AudioTrack.Builder()
@@ -223,26 +302,63 @@ class Speaker(private val context: Context, private val models: ModelManager, pr
             .setTransferMode(AudioTrack.MODE_STREAM)
             .build()
         track = t
-        var written = 0
+        // 生成与播放分开：合成线程把每批音频放进队列马上继续合成下一批，播放线程负责写入 AudioTrack。
+        // Kokoro 合成较慢（实时率约 0.5–1），若在回调里阻塞写入，句与句之间会出现明显停顿。
+        val chunks = LinkedBlockingQueue<FloatArray>()
+        val end = FloatArray(0)
+        val written = AtomicLong(0)
+        val writer = Thread({
+            try {
+                while (true) {
+                    val c = chunks.take()
+                    if (c === end || stopRequested) break
+                    var off = 0
+                    while (off < c.size && !stopRequested) {
+                        val n = t.write(c, off, c.size - off, AudioTrack.WRITE_BLOCKING)
+                        if (n <= 0) break // 出错或已释放
+                        off += n
+                    }
+                    written.addAndGet(off.toLong())
+                }
+            } catch (e: InterruptedException) {
+            } catch (e: IllegalStateException) {
+                // AudioTrack 已被释放
+            }
+        }, "tts-writer")
+        var generated = 0L
         try {
             t.play()
+            writer.start()
             val callback: (FloatArray) -> Int = { samples ->
                 if (stopRequested) 0 else {
-                    t.write(samples, 0, samples.size, AudioTrack.WRITE_BLOCKING)
-                    written += samples.size
+                    // JNI 每次回调都新建数组，可以直接放进队列
+                    chunks.put(samples)
+                    generated += samples.size
                     1
                 }
             }
-            val gen = GenerationConfig(speed = speed, sid = 0, extra = mapOf("lang" to lang.code))
-            tts.generateWithConfigAndCallback(text, gen, callback)
+            // 边生成边播放：Kokoro 按句子分批生成，每批回调一次；Supertonic 同理
+            val gen = generationConfig(lang, speed)
+            try {
+                tts.generateWithConfigAndCallback(text, gen, callback)
+            } finally {
+                chunks.put(end)
+            }
+            // 等排队的音频全部写进去（上限：剩余音频时长 + 3 秒，防止异常时卡住队列）
+            val pendingMs = (generated - written.get()).coerceAtLeast(0) * 1000 / rate.coerceAtLeast(1)
+            writer.join(pendingMs + 3000)
             // 等缓冲里的声音播完再返回，保证“念完才恢复收音”
             if (!stopRequested) {
                 val deadline = System.currentTimeMillis() + 3000
-                while (!stopRequested && t.playbackHeadPosition < written && System.currentTimeMillis() < deadline) {
+                while (!stopRequested && t.playbackHeadPosition < written.get() && System.currentTimeMillis() < deadline) {
                     Thread.sleep(20)
                 }
             }
         } finally {
+            chunks.clear()
+            chunks.offer(end)
+            runCatching { t.pause(); t.flush() }
+            writer.join(1000)
             runCatching { t.stop() }
             t.release()
             track = null
