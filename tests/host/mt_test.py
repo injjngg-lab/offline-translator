@@ -1,4 +1,4 @@
-"""离线翻译测试：用真实 Hy-MT2 模型跑 5 种语言之间全部 20 个方向，检查输出语言并统计耗时。
+"""离线翻译测试：用真实 Hy-MT3 模型跑 5 种语言之间全部 20 个方向，检查输出语言并统计耗时。
 提示词写法与 App 的 OfflineTranslator.buildPrompt 一致（单元测试会核对）。
 
 用法：python3 mt_test.py mt_cli路径 模型.gguf 线程数 [报告.md]
@@ -68,7 +68,7 @@ def main():
                    passed=sum(r["ok"] for r in rows), total=len(rows), failures=failures)
     print(json.dumps(dict(summary=summary, rows=rows), ensure_ascii=False, indent=1))
     if report:
-        md = ["## 离线翻译测试（Hy-MT2-1.8B Q4_K_M）", "",
+        md = ["## 离线翻译测试（Hy-MT3-1.8B Q4_K_M）", "",
               f"模型加载 {load_ms/1000:.1f} 秒；单句翻译耗时中位数 {summary['median_total_ms']/1000:.2f} 秒，"
               f"最慢 {summary['max_total_ms']/1000:.2f} 秒（CI 电脑 {threads} 线程，手机会不同）；"
               f"通过 {summary['passed']}/{summary['total']}", "",

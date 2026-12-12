@@ -28,11 +28,11 @@
     "file": "silero-vad.txt"
   },
   {
-    "name": "Hy-MT2-1.8B / Hy-MT2-7B（腾讯混元翻译模型）",
+    "name": "Hy-MT3-1.8B / Hy-MT3-7B（腾讯混元翻译模型）",
     "usage": "离线翻译（标准档 1.8B，高质量档 7B）",
     "license": "Apache License 2.0",
-    "url": "https://github.com/Tencent-Hunyuan/Hy-MT2",
-    "file": "hy-mt2.txt"
+    "url": "https://github.com/Tencent-Hunyuan/Hy-MT3",
+    "file": "hy-mt3.txt"
   },
   {
     "name": "Supertonic 3",

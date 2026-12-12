@@ -169,19 +169,26 @@ class Settings(context: Context) {
     companion object {
         // 文件名以 Hugging Face 页面为准（腾讯官方仓库，2026-12 核对）；
         // 国内可改成 ModelScope 地址，或在“模型管理”里从手机本地导入。
-        /** 标准档：Hy-MT2-1.8B，Q6_K 量化（约 1.47 GB） */
+        // 2026-12 实测（FLoRes 20 个方向，COMET wmt22-da）：Hy-MT3-1.8B Q4_K_M 87.2，优于 Hy-MT2-1.8B Q4 86.7、
+        // Q8_0 87.1 不值得；Hy-MT3-7B Q4_K_M 87.8，但速度慢 4–5 倍。
+        /** 标准档：Hy-MT3-1.8B，Q4_K_M 量化（约 1.35 GB） */
         const val DEFAULT_MT_URL =
-            "https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF/resolve/main/Hy-MT2-1.8B-Q6_K.gguf"
-        /** 高质量档：Hy-MT2-7B，Q4_K_M 量化（约 4.62 GB）。注意官方文件名前缀是 "Hy-"（Q6_K/Q8_0 才是 "HY-"） */
+            "https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q4_K_M.gguf"
+        /** 高质量档：Hy-MT3-7B，Q4_K_M 量化（约 4.6 GB） */
         const val DEFAULT_MT_URL_HIGH =
-            "https://huggingface.co/tencent/Hy-MT2-7B-GGUF/resolve/main/Hy-MT2-7B-Q4_K_M.gguf"
+            "https://huggingface.co/tencent/Hy-MT3-7B-GGUF/resolve/main/Hy-MT3-7B-Q4_K_M.gguf"
+        /** 上一版（Hy-MT2）的默认地址，用户设置里存着这些地址时按“未自定义”处理，自动升级到 Hy-MT3 */
+        private val PREVIOUS_DEFAULT_MT_URLS = setOf(
+            "https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF/resolve/main/Hy-MT2-1.8B-Q6_K.gguf",
+            "https://huggingface.co/tencent/Hy-MT2-7B-GGUF/resolve/main/Hy-MT2-7B-Q4_K_M.gguf",
+        )
         /** 旧版本的默认地址（1.8B Q4_K_M）。旧版设置页会把它原样存下，读取时按“未自定义”处理 */
         const val LEGACY_DEFAULT_MT_URL =
             "https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF/resolve/main/Hy-MT2-1.8B-Q4_K_M.gguf"
         private const val LEGACY_MT_URL_KEY = "mtModelUrl"
 
         /** 内置的默认地址：用户“保存”这些地址不算自定义 */
-        val BUILTIN_MT_URLS = setOf(DEFAULT_MT_URL, DEFAULT_MT_URL_HIGH, LEGACY_DEFAULT_MT_URL)
+        val BUILTIN_MT_URLS = setOf(DEFAULT_MT_URL, DEFAULT_MT_URL_HIGH, LEGACY_DEFAULT_MT_URL) + PREVIOUS_DEFAULT_MT_URLS
 
         fun defaultMtUrl(tier: QualityTier): String = when (tier) {
             QualityTier.STANDARD -> DEFAULT_MT_URL

@@ -20,7 +20,7 @@
 | 4 | Matcha 中文朗读 + vocos 声码器 | 中文朗读（**2026-12 按实测改回使用**，见 3.6） | **未声明许可**；包内含 GPL-3.0 的 espeak-ng-data | 高（用户已确认许可不作为本轮选型门槛） | 商用发布前需取得作者授权或换模型 |
 | 5 | SenseVoice Small | 中/英/日语音识别 | FunASR 模型开源协议 v1.1 | 中 | 已署名；发函请求书面确认可商用（草稿见 `funasr-commercial-inquiry.md`） |
 | 6 | Supertonic 3 | 英/日/越朗读 | BigScience OpenRAIL-M | 中低 | 用户协议已写入用途限制；App 内附许可全文；注明“机器合成语音” |
-| 7 | Hy-MT2-1.8B（Q4_K_M GGUF） | 离线翻译 | Apache-2.0 | 低 | 已附许可全文与腾讯版权声明 |
+| 7 | Hy-MT3-1.8B / 7B（Q4_K_M GGUF，2026-12-12 起替换 Hy-MT2） | 离线翻译 | Apache-2.0（无附加限制） | 低 | 已附许可全文（assets/licenses/hy-mt3.txt，存档 model-licenses/hy-mt3-LICENSE.txt） |
 | 8 | Silero VAD | 说话检测 | MIT | 低 | 已附许可 |
 | 9 | sherpa-onnx v1.13.7（含 Kotlin 接口源码） | 识别/朗读引擎 | Apache-2.0 | 低（但见第 1 项） | 已附许可 |
 | 10 | kaldi-native-fbank / kaldi-decoder / OpenFst / simple-sentencepiece | sherpa-onnx 内置组件 | Apache-2.0 | 低 | 已附许可 |

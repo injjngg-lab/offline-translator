@@ -44,6 +44,11 @@ class ModelManager(private val context: Context, private val settings: Settings)
             val dir = File(root, id)
             if (dir.exists()) dir.deleteRecursively()
         }
+        // 翻译模型升级到 Hy-MT3：旧版下载的 Hy-MT2 文件整目录删掉（连同 .done），模型页会提示重新下载
+        for (id in listOf(ModelCatalog.MT_ID, ModelCatalog.MT_HIGH_ID)) {
+            val dir = File(root, id)
+            if (dir.listFiles()?.any { it.name in ModelCatalog.OBSOLETE_MT_FILES } == true) dir.deleteRecursively()
+        }
     }
 
     private fun resolveUrl(url: String): String {
@@ -78,7 +83,7 @@ class ModelManager(private val context: Context, private val settings: Settings)
     suspend fun importMtModel(uri: Uri, mtPack: ModelPack, progress: (Float) -> Unit) = withContext(Dispatchers.IO) {
         val dir = dirOf(mtPack).apply { mkdirs() }
         File(dir, ".done").delete()
-        // 按档位存成不同文件名（标准档 hy-mt2-1.8b.gguf，高质量档 hy-mt2-7b.gguf），切换档位不用删另一个
+        // 按档位存成不同文件名（标准档 hy-mt3-1.8b.gguf，高质量档 hy-mt3-7b.gguf），切换档位不用删另一个
         val target = File(dir, mtPack.files.firstOrNull()?.fileName ?: "translator.gguf")
         val total = context.contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize } ?: -1L
         context.contentResolver.openInputStream(uri)!!.use { input ->

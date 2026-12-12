@@ -124,19 +124,19 @@ object ModelCatalog {
 
     /**
      * 指定档位的离线翻译模型包，url 来自设置（Settings.mtModelUrlFor(tier)：用户自定义优先，否则该档位默认地址）。
-     * - STANDARD：Hy-MT2-1.8B Q6_K（约 1.47 GB）；
-     * - HIGH：Hy-MT2-7B Q4_K_M（约 4.62 GB），加载前会检查可用内存，不足时退回标准档。
+     * - STANDARD：Hy-MT3-1.8B Q4_K_M（约 1.35 GB）；
+     * - HIGH：Hy-MT3-7B Q4_K_M（约 4.6 GB），加载前会检查可用内存，不足时退回标准档。
      * 目录里任意 .gguf 都可用（兼容旧版下载的 translator.gguf 和“从手机导入”的文件）。
      */
     fun mtPackFor(tier: QualityTier, url: String): ModelPack = when (tier) {
         QualityTier.STANDARD -> ModelPack(
-            MT_ID, "离线翻译（腾讯混元 Hy-MT2-1.8B，6 位量化）", 1470,
-            listOf(RemoteFile(url, false, "hy-mt2-1.8b.gguf")),
+            MT_ID, "离线翻译（腾讯混元 Hy-MT3-1.8B）", 1350,
+            listOf(RemoteFile(url, false, "hy-mt3-1.8b.gguf")),
             note = MT_NOTE,
         )
         QualityTier.HIGH -> ModelPack(
-            MT_HIGH_ID, "离线翻译·高质量（腾讯混元 Hy-MT2-7B，4 位量化）", 4620,
-            listOf(RemoteFile(url, false, "hy-mt2-7b.gguf")),
+            MT_HIGH_ID, "离线翻译·高质量（腾讯混元 Hy-MT3-7B）", 4620,
+            listOf(RemoteFile(url, false, "hy-mt3-7b.gguf")),
             note = "需要较大内存（建议 12GB 及以上的手机），内存不足时自动改用标准档翻译模型。$MT_NOTE",
         )
     }
@@ -197,6 +197,9 @@ object ModelCatalog {
      * "asr-vi" 是 2025-04-20 版越南语识别（已换成 30M 版 "asr-vi-30m"）；
      * "asr-en-parakeet-110m"、"asr-zh-firered" 实测不如 SenseVoice，已不再使用。
      */
+    /** 上一版 App 下载的翻译模型文件名（Hy-MT2）。目录里有它们说明是旧模型，启动时删掉整个目录让用户下载 Hy-MT3 */
+    val OBSOLETE_MT_FILES = setOf("hy-mt2-1.8b.gguf", "hy-mt2-7b.gguf")
+
     val OBSOLETE_PACK_IDS = listOf("tts-kokoro-zh", "asr-vi", "asr-en-parakeet-110m", "asr-zh-firered")
 
     fun packsFor(langs: Collection<Lang>, mtUrl: String): List<ModelPack> =

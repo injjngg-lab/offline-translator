@@ -23,18 +23,18 @@ done
 # 离线翻译模型
 mkdir -p "$OUT/mt"
 if [ ! -s "$OUT/mt/translator.gguf" ]; then
-  files=$(curl -fsSL "https://huggingface.co/api/models/tencent/Hy-MT2-1.8B-GGUF" | python3 -c "import sys,json; print('\n'.join(s['rfilename'] for s in json.load(sys.stdin)['siblings']))")
+  files=$(curl -fsSL "https://huggingface.co/api/models/tencent/Hy-MT3-1.8B-GGUF" | python3 -c "import sys,json; print('\n'.join(s['rfilename'] for s in json.load(sys.stdin)['siblings']))")
   echo "Hugging Face 上的文件："; echo "$files"
   q4=$(echo "$files" | grep -i 'q4_k_m.*\.gguf$' | head -1)
   [ -n "$q4" ] || { echo "找不到 Q4_K_M 文件"; exit 1; }
   echo "MT_FILE=$q4" | tee -a "${GITHUB_ENV:-/dev/null}"
-  curl -fsSL -o "$OUT/mt/translator.gguf" "https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF/resolve/main/$q4"
+  curl -fsSL -o "$OUT/mt/translator.gguf" "https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/$q4"
 fi
 
-# App 里写死的默认下载地址是否有效（标准档 1.8B Q6_K、高质量档 7B Q4_K_M、旧版默认 1.8B Q4_K_M）
-# 注意：自动化测试使用的翻译模型仍是上面的 1.8B Q4_K_M（CI 速度），这里只检查地址能否访问
+# App 里写死的默认下载地址是否有效（标准档 Hy-MT3-1.8B Q4_K_M、高质量档 Hy-MT3-7B Q4_K_M、旧版默认）
+# 自动化测试用的就是标准档同款 Hy-MT3-1.8B Q4_K_M，这里只检查其余地址能否访问
 : > "$OUT/mt-default-url.txt"
-for default_url in $(grep -o 'https://huggingface.co/tencent/Hy-MT2[^"]*' app/src/main/java/com/offlinetranslator/app/core/Settings.kt | sort -u); do
+for default_url in $(grep -o 'https://huggingface.co/tencent/Hy-MT[23][^"]*' app/src/main/java/com/offlinetranslator/app/core/Settings.kt | sort -u); do
   code=$(curl -s -o /dev/null -w '%{http_code}' -I -L "$default_url")
   echo "App 默认翻译模型地址 $default_url -> HTTP $code" | tee -a "$OUT/mt-default-url.txt"
 done

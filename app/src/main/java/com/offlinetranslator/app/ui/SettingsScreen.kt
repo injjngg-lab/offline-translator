@@ -531,7 +531,7 @@ private val LICENSES = listOf(
     "sherpa-onnx" to "语音识别与朗读运行库 · Apache-2.0",
     "llama.cpp" to "离线翻译推理 · MIT",
     "Silero VAD" to "说话检测 · MIT",
-    "腾讯混元 Hy-MT2-1.8B" to "离线翻译模型 · Apache-2.0",
+    "腾讯混元 Hy-MT3" to "离线翻译模型 · Apache-2.0",
     "SenseVoice Small" to "中英日语音识别 · FunASR 模型许可",
     "Zipformer 越南语 / 泰语" to "语音识别 · Apache-2.0",
     "Supertonic" to "英日越朗读 · 代码 MIT，权重 OpenRAIL-M",
