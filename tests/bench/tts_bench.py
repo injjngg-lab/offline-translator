@@ -256,7 +256,12 @@ def main():
                     print(name, lang, "空音频", flush=True)
                     break
                 got = True
-                sf.write(OUT / f"{lang}-{i+1}-{name.split('（')[0].replace(' ', '')}.wav", wav, sr)
+                try:
+                    sf.write(OUT / f"{lang}-{i+1}-{name.split('（')[0].replace(' ', '')}.wav", wav, int(sr))
+                except Exception as e:  # noqa: BLE001
+                    print(name, lang, "写文件失败", sr, wav.shape, e, flush=True)
+                    examples.append((lang, name, text, f"（失败：输出无效 sr={sr} n={len(wav)}）"))
+                    break
                 hyp = listen(lang, wav, sr)
                 ref_n, hyp_n = norm(text, lang), norm(hyp, lang)
                 errs += edit(ref_n, hyp_n)
