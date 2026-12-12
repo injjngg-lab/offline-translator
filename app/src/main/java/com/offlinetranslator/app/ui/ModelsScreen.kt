@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -44,6 +45,7 @@ import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -82,6 +84,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
     val settings = controller.settings
+    val context = androidx.compose.ui.platform.LocalContext.current
     val models = controller.models
     val scope = rememberCoroutineScope()
     val progress = remember { mutableStateMapOf<String, Float>() }
@@ -90,6 +93,8 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
     val paused = remember { mutableStateMapOf<String, Float>() }
     val jobs = remember { HashMap<String, Job>() }
     var refresh by remember { mutableIntStateOf(0) }
+    var tier by remember { mutableStateOf(settings.qualityTier) }
+    val recommended = remember { com.offlinetranslator.app.core.recommendedTier(context) }
     var importing by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf<ModelPack?>(null) }
 
@@ -102,11 +107,11 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
         val tier = settings.qualityTier
         val current = ModelCatalog.allPacks(settings.mtModelUrl, tier)
         val others = QualityTier.entries.filter { it != tier }
-            .flatMap { ModelCatalog.allAsrPacks(it) }
+            .flatMap { ModelCatalog.allAsrPacks(it) + ModelCatalog.mtPackFor(it, settings.mtModelUrlFor(it)) }
             .filter { p -> current.none { it.id == p.id } && models.isInstalled(p) }
         (current + others).distinctBy { it.id }
     }
-    val mtPack = all.first { it.id == "mt" }
+    val mtPack = all.first { ModelCatalog.isMtPack(it) }
     val installedIds = remember(refresh) { all.filter { models.isInstalled(it) }.map { it.id }.toSet() }
     val neededPacks = all.filter { it.id in needed }
     val optionalPacks = all.filter { it.id !in needed }
@@ -174,6 +179,21 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                     onDownloadAll = { missingNeeded.forEach { start(it) } },
                     onPauseAll = { downloadingNeeded.forEach { jobs[it.id]?.cancel() } },
                     onDone = onBack,
+                )
+            }
+
+            item(key = "tier") {
+                TierPicker(
+                    current = tier,
+                    recommended = recommended,
+                    onPick = { t ->
+                        if (t != tier) {
+                            settings.qualityTier = t
+                            tier = t
+                            controller.onQualityTierChanged()
+                            refresh++
+                        }
+                    },
                 )
             }
 
@@ -396,7 +416,7 @@ private fun ListHeader(text: String) {
 private fun iconFor(pack: ModelPack): ImageVector = when {
     pack.id == "vad" -> Icons.Outlined.GraphicEq
     pack.id.startsWith("asr") -> Icons.Outlined.Mic
-    pack.id == "mt" -> Icons.Outlined.Translate
+    ModelCatalog.isMtPack(pack) -> Icons.Outlined.Translate
     pack.id.startsWith("tts") -> Icons.Outlined.RecordVoiceOver
     else -> Icons.Outlined.Download
 }
@@ -534,7 +554,7 @@ private fun ModelCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (pack.id == "mt" && !active && !installed) {
+                if (ModelCatalog.isMtPack(pack) && !active && !installed) {
                     OutlinedButton(onClick = onImport, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
                         Icon(Icons.Outlined.FolderOpen, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
@@ -584,6 +604,67 @@ private fun InfoNote(text: String) {
             Icon(Icons.Outlined.Info, null, Modifier.size(18.dp))
             Spacer(Modifier.width(12.dp))
             Text(text, fontSize = AppType.caption, lineHeight = 18.sp)
+        }
+    }
+}
+
+
+/** 离线模型档位选择：标准（小而快）/ 高质量（更大更准） */
+@Composable
+private fun TierPicker(
+    current: QualityTier,
+    recommended: QualityTier,
+    onPick: (QualityTier) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ListHeader("模型档位")
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            TierOption(
+                Modifier.weight(1f), "标准", "体积小、速度快\n翻译约 1.5GB",
+                selected = current == QualityTier.STANDARD,
+                recommended = recommended == QualityTier.STANDARD,
+            ) { onPick(QualityTier.STANDARD) }
+            TierOption(
+                Modifier.weight(1f), "高质量", "识别、翻译更准\n翻译约 4.6GB，需 12GB 内存",
+                selected = current == QualityTier.HIGH,
+                recommended = recommended == QualityTier.HIGH,
+            ) { onPick(QualityTier.HIGH) }
+        }
+    }
+}
+
+@Composable
+private fun TierOption(
+    modifier: Modifier,
+    title: String,
+    desc: String,
+    selected: Boolean,
+    recommended: Boolean,
+    onClick: () -> Unit,
+) {
+    val accent = MaterialTheme.colorScheme.primary
+    Surface(
+        onClick = onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(16.dp),
+        color = if (selected) accent.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surface,
+        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) accent else MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                if (recommended) {
+                    Text(
+                        "推荐",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = accent,
+                        modifier = Modifier
+                            .background(accent.copy(alpha = 0.12f), RoundedCornerShape(8.dp))
+                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                    )
+                }
+            }
+            Text(desc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

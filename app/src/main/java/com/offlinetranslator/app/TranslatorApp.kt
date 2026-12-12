@@ -3,6 +3,7 @@ package com.offlinetranslator.app
 import android.app.Application
 import com.offlinetranslator.app.core.ConversationController
 import com.offlinetranslator.app.core.Settings
+import com.offlinetranslator.app.core.recommendedTier
 import com.offlinetranslator.app.model.ModelManager
 
 class TranslatorApp : Application() {
@@ -15,6 +16,8 @@ class TranslatorApp : Application() {
         com.offlinetranslator.app.diag.CrashLog.install(this)
         com.offlinetranslator.app.mt.LlamaBridge.nativeLibDir = applicationInfo.nativeLibraryDir
         settings = Settings(this)
+        // 首次启动、用户还没手动选过档位时，按手机内存定一次（之后以用户选择为准）
+        if (!settings.qualityTierChosen) settings.qualityTier = recommendedTier(this)
         models = ModelManager(this, settings)
         controller = ConversationController(this, settings, models)
         // 清理旧版本下载、现已不用的模型（后台进行，不拖慢启动）

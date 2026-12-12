@@ -84,9 +84,10 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     // 识别可能和翻译同时跑，少占核
     private val recognizer = SpeechRecognizer(models, { settings.qualityTier }) { minOf(2, settings.threads) }
-    private val offline = OfflineTranslator(models, settings)
+    // 高质量档内存不足、模型缺失时会退回 1.8B，并通过 notice 告诉用户
+    private val offline = OfflineTranslator(models, settings, context.applicationContext) { notice(it) }
     private val online = OnlineTranslator(settings)
-    val speaker = Speaker(context.applicationContext, models) { 2 }
+    val speaker = Speaker(context.applicationContext, models, zhVoiceSid = { settings.zhVoiceSid }) { 2 }
     /** 对话记录（仅存本机） */
     val historyStore: HistoryStore = HistoryStore.get(context.applicationContext)
 
@@ -292,6 +293,14 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
     }
 
+    /** 切换离线模型档位：释放旧档位的识别和翻译模型，下次按新档位加载 */
+    fun onQualityTierChanged() {
+        onLanguagesChanged()
+        scope.launch(Dispatchers.Default) {
+            offline.reset()
+        }
+    }
+
     /** 提前加载翻译模型（较大，加载需要几秒） */
     fun warmUp() {
         scope.launch(Dispatchers.Default) {
@@ -299,6 +308,8 @@ class ConversationController(context: Context, val settings: Settings, val model
             if (autoMode) recognizer.preloadAuto(settings.myLang, settings.partnerLang)
             else langsInUse().forEach { recognizer.preload(it) }
             runCatching { offline.ensureLoaded() }.onFailure { notice(it.message ?: "离线翻译模型加载失败") }
+            // 中文 Kokoro 朗读模型首次加载要一两秒，提前加载；失败时朗读自动退回系统朗读
+            langsInUse().forEach { speaker.preload(it) }
         }
     }
 

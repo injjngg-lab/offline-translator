@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import com.offlinetranslator.app.tts.KokoroVoices
 
 /** 联网大模型预设。地址和模型名都可在设置里改；预设值上线前需再核对。 */
 data class LlmProvider(
@@ -126,10 +127,43 @@ class Settings(context: Context) {
         get() = prefs.getString("githubMirror", "")!!
         set(v) = prefs.edit().putString("githubMirror", v.trim()).apply()
 
-    /** 离线翻译模型（GGUF）的下载地址 */
+    /**
+     * 当前档位的离线翻译模型（GGUF）下载地址：用户自定义过就用用户的地址，否则用该档位的默认地址。
+     * 写入时：留空或等于任一内置默认地址，视为“没有自定义”（不保存），这样设置页原样保存不会把默认地址固化下来，
+     * 以后默认地址或档位变化时仍能跟着走。
+     */
     var mtModelUrl: String
-        get() = prefs.getString("mtModelUrl", null) ?: DEFAULT_MT_URL
-        set(v) = prefs.edit().putString("mtModelUrl", v.trim()).apply()
+        get() = mtModelUrlFor(qualityTier)
+        set(v) = setMtModelUrlFor(qualityTier, v)
+
+    /** 指定档位的翻译模型下载地址（自定义优先） */
+    fun mtModelUrlFor(tier: QualityTier): String = customMtModelUrl(tier) ?: defaultMtUrl(tier)
+
+    /** 指定档位用户自定义的地址；没有自定义返回 null */
+    fun customMtModelUrl(tier: QualityTier): String? {
+        // 标准档兼容旧版本的键 "mtModelUrl"（旧版只有一个 1.8B 模型）
+        val raw = prefs.getString(mtUrlKey(tier), null)
+            ?: if (tier == QualityTier.STANDARD) prefs.getString(LEGACY_MT_URL_KEY, null) else null
+        return raw?.trim()?.takeIf { it.isNotEmpty() && it !in BUILTIN_MT_URLS }
+    }
+
+    fun setMtModelUrlFor(tier: QualityTier, v: String) {
+        val url = v.trim()
+        prefs.edit().apply {
+            if (tier == QualityTier.STANDARD) remove(LEGACY_MT_URL_KEY)
+            if (url.isEmpty() || url in BUILTIN_MT_URLS) remove(mtUrlKey(tier)) else putString(mtUrlKey(tier), url)
+        }.apply()
+    }
+
+    private fun mtUrlKey(tier: QualityTier) = "mtModelUrl_${tier.name}"
+
+    /**
+     * 中文朗读（Kokoro 多语 v1.1）的音色编号：3–57 为中文女声，58–102 为中文男声。
+     * 超出范围时退回默认音色。
+     */
+    var zhVoiceSid: Int
+        get() = prefs.getInt("zhVoiceSid", KokoroVoices.ZH_DEFAULT_SID).let { if (KokoroVoices.isZhVoice(it)) it else KokoroVoices.ZH_DEFAULT_SID }
+        set(v) = prefs.edit().putInt("zhVoiceSid", if (KokoroVoices.isZhVoice(v)) v else KokoroVoices.ZH_DEFAULT_SID).apply()
 
     /** 翻译计算线程数。不能超过 CPU 核数：线程多于核数时 llama.cpp 会慢十几倍（CI 上实测）。 */
     var threads: Int
@@ -142,8 +176,25 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putBoolean("onboarded", v).apply()
 
     companion object {
-        // 文件名以 Hugging Face 页面为准；国内可改成 ModelScope 地址，或在“模型管理”里从手机本地导入
+        // 文件名以 Hugging Face 页面为准（腾讯官方仓库，2026-12 核对）；
+        // 国内可改成 ModelScope 地址，或在“模型管理”里从手机本地导入。
+        /** 标准档：Hy-MT2-1.8B，Q6_K 量化（约 1.47 GB） */
         const val DEFAULT_MT_URL =
+            "https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF/resolve/main/Hy-MT2-1.8B-Q6_K.gguf"
+        /** 高质量档：Hy-MT2-7B，Q4_K_M 量化（约 4.62 GB）。注意官方文件名前缀是 "Hy-"（Q6_K/Q8_0 才是 "HY-"） */
+        const val DEFAULT_MT_URL_HIGH =
+            "https://huggingface.co/tencent/Hy-MT2-7B-GGUF/resolve/main/Hy-MT2-7B-Q4_K_M.gguf"
+        /** 旧版本的默认地址（1.8B Q4_K_M）。旧版设置页会把它原样存下，读取时按“未自定义”处理 */
+        const val LEGACY_DEFAULT_MT_URL =
             "https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF/resolve/main/Hy-MT2-1.8B-Q4_K_M.gguf"
+        private const val LEGACY_MT_URL_KEY = "mtModelUrl"
+
+        /** 内置的默认地址：用户“保存”这些地址不算自定义 */
+        val BUILTIN_MT_URLS = setOf(DEFAULT_MT_URL, DEFAULT_MT_URL_HIGH, LEGACY_DEFAULT_MT_URL)
+
+        fun defaultMtUrl(tier: QualityTier): String = when (tier) {
+            QualityTier.STANDARD -> DEFAULT_MT_URL
+            QualityTier.HIGH -> DEFAULT_MT_URL_HIGH
+        }
     }
 }

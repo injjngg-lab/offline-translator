@@ -78,7 +78,8 @@ class ModelManager(private val context: Context, private val settings: Settings)
     suspend fun importMtModel(uri: Uri, mtPack: ModelPack, progress: (Float) -> Unit) = withContext(Dispatchers.IO) {
         val dir = dirOf(mtPack).apply { mkdirs() }
         File(dir, ".done").delete()
-        val target = File(dir, "translator.gguf")
+        // 按档位存成不同文件名（标准档 hy-mt2-1.8b.gguf，高质量档 hy-mt2-7b.gguf），切换档位不用删另一个
+        val target = File(dir, mtPack.files.firstOrNull()?.fileName ?: "translator.gguf")
         val total = context.contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize } ?: -1L
         context.contentResolver.openInputStream(uri)!!.use { input ->
             FileOutputStream(target).use { out ->
@@ -94,8 +95,14 @@ class ModelManager(private val context: Context, private val settings: Settings)
                 }
             }
         }
+        removeOtherGguf(dir, target.name)
         File(dir, ".done").writeText(System.currentTimeMillis().toString())
         progress(1f)
+    }
+
+    /** 同一档位目录里只留一个翻译模型，删掉旧版的 translator.gguf 或之前导入的文件，避免占双份空间 */
+    private fun removeOtherGguf(dir: File, keep: String) {
+        dir.listFiles()?.filter { it.isFile && it.name.endsWith(".gguf") && it.name != keep }?.forEach { it.delete() }
     }
 
     private suspend fun download(url: String, part: File, progress: (Float) -> Unit) {
@@ -153,6 +160,14 @@ class ModelManager(private val context: Context, private val settings: Settings)
     /** 删掉测试音频和已有压缩版本时的未压缩大文件，节省空间 */
     private fun cleanup(pack: ModelPack, dir: File) {
         dir.walkTopDown().filter { it.isDirectory && it.name == "test_wavs" }.toList().forEach { it.deleteRecursively() }
+        if (ModelCatalog.isMtPack(pack)) {
+            pack.files.firstOrNull()?.let { removeOtherGguf(dir, it.fileName) }
+        }
+        if (pack.id == ModelCatalog.TTS_KOKORO_ZH.id) {
+            // jieba 词典：sherpa-onnx 1.12.15 起中文分词不再需要 dict/；英式英语词典也用不到
+            dir.walkTopDown().filter { it.isDirectory && it.name == "dict" }.toList().forEach { it.deleteRecursively() }
+            dir.walkTopDown().filter { it.isFile && it.name == "lexicon-gb-en.txt" }.toList().forEach { it.delete() }
+        }
         if (pack.id.startsWith("asr-")) {
             val files = dir.walkTopDown().filter { it.isFile && it.name.endsWith(".onnx") }.toList()
             for (f in files) {

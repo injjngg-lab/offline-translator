@@ -61,11 +61,12 @@ class OnDeviceTest {
             s.onlineEnabled = false
             s.threads = 4
             s.onboarded = true
-            // CI 只准备标准档模型（英语 Parakeet 110M 在内；高质量档的大模型不进 CI）
+            // CI 只准备标准档模型（英语 Parakeet 110M、中文 Kokoro 在内；高质量档大模型不进 CI）
             s.qualityTier = QualityTier.STANDARD
             File(ci, "models").listFiles()?.forEach { moveTree(it, File(app.models.root, it.name)) }
             log("模型目录：" + app.models.root.list()?.joinToString())
-            (ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), s.mtModelUrl, QualityTier.STANDARD) + ModelCatalog.ASR_VI).forEach {
+            (ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), s.mtModelUrlFor(QualityTier.STANDARD), QualityTier.STANDARD) +
+                listOf(ModelCatalog.ASR_VI, ModelCatalog.TTS_SUPERTONIC, ModelCatalog.TTS_KOKORO_ZH)).distinctBy { it.id }.forEach {
                 assertTrue("CI 没有放好模型：${it.id}", app.models.isInstalled(it))
             }
         }
@@ -128,11 +129,11 @@ class OnDeviceTest {
 
     @Test
     fun d_synthesizeAllOfflineVoices() {
-        // 中文、泰语用系统朗读，没有离线模型，这里只测离线朗读的三种语言
-        for (lang in listOf(Lang.EN, Lang.JA, Lang.VI)) {
+        // 泰语用系统朗读，没有离线模型；中文用 Kokoro 多语 v1.1，英/日/越用 Supertonic
+        for (lang in listOf(Lang.ZH, Lang.EN, Lang.JA, Lang.VI)) {
             val t = System.currentTimeMillis()
             val n = app.controller.speaker.synthesize(
-                mapOf(Lang.EN to "Hello, welcome.", Lang.JA to "こんにちは、ようこそ。",
+                mapOf(Lang.ZH to "你好，欢迎使用离线翻译。", Lang.EN to "Hello, welcome.", Lang.JA to "こんにちは、ようこそ。",
                     Lang.VI to "Xin chào, chào mừng.")[lang]!!, lang)
             log("TTS $lang samples=$n (${System.currentTimeMillis() - t} ms)")
             assertTrue("朗读没有生成声音：$lang", n > 8000)

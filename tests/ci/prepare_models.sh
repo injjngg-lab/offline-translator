@@ -20,6 +20,9 @@ grep -v '^#' tests/model_urls.txt | while IFS=$'\t' read -r id url; do
   touch "$marker"
 done
 
+# 与 App 的 ModelManager.cleanup 一致：Kokoro 包里的 jieba 词典（dict/）和英式英语词典用不到，删掉省空间
+rm -rf "$OUT"/tts-kokoro-zh/*/dict "$OUT"/tts-kokoro-zh/*/lexicon-gb-en.txt
+
 # 离线翻译模型
 mkdir -p "$OUT/mt"
 if [ ! -s "$OUT/mt/translator.gguf" ]; then
@@ -31,10 +34,13 @@ if [ ! -s "$OUT/mt/translator.gguf" ]; then
   curl -fsSL -o "$OUT/mt/translator.gguf" "https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF/resolve/main/$q4"
 fi
 
-# App 里写死的默认下载地址是否有效
-default_url=$(grep -o 'https://huggingface.co/tencent/Hy-MT2[^"]*' app/src/main/java/com/offlinetranslator/app/core/Settings.kt)
-code=$(curl -s -o /dev/null -w '%{http_code}' -I -L "$default_url")
-echo "App 默认翻译模型地址 $default_url -> HTTP $code" | tee "$OUT/mt-default-url.txt"
+# App 里写死的默认下载地址是否有效（标准档 1.8B Q6_K、高质量档 7B Q4_K_M、旧版默认 1.8B Q4_K_M）
+# 注意：自动化测试使用的翻译模型仍是上面的 1.8B Q4_K_M（CI 速度），这里只检查地址能否访问
+: > "$OUT/mt-default-url.txt"
+for default_url in $(grep -o 'https://huggingface.co/tencent/Hy-MT2[^"]*' app/src/main/java/com/offlinetranslator/app/core/Settings.kt | sort -u); do
+  code=$(curl -s -o /dev/null -w '%{http_code}' -I -L "$default_url")
+  echo "App 默认翻译模型地址 $default_url -> HTTP $code" | tee -a "$OUT/mt-default-url.txt"
+done
 
 for d in "$OUT"/*/; do touch "$d/.done"; rm -f "$d"/.got-*; done
 du -sh "$OUT"/*

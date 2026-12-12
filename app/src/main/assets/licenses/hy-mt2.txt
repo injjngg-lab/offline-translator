@@ -1,8 +1,11 @@
-Hy-MT2-1.8B（腾讯混元翻译模型）
+Hy-MT2-1.8B / Hy-MT2-7B（腾讯混元翻译模型）
 ========================================
 作者：腾讯（Tencent）
-出处：https://huggingface.co/tencent/Hy-MT2-1.8B  https://github.com/Tencent-Hunyuan/Hy-MT2
-本 App 默认下载的文件：Hy-MT2-1.8B-Q4_K_M.gguf（腾讯官方仓库 https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF 提供的 4 位量化版本）
+出处：https://huggingface.co/tencent/Hy-MT2-1.8B  https://huggingface.co/tencent/Hy-MT2-7B  https://github.com/Tencent-Hunyuan/Hy-MT2
+本 App 默认下载的文件（均来自腾讯官方 GGUF 仓库）：
+- 标准档：Hy-MT2-1.8B-Q6_K.gguf（https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF，6 位量化）
+- 高质量档：Hy-MT2-7B-Q4_K_M.gguf（https://huggingface.co/tencent/Hy-MT2-7B-GGUF，4 位量化）
+- 旧版本曾使用 Hy-MT2-1.8B-Q4_K_M.gguf（同一官方仓库）
 许可：Apache License 2.0（原文见下）
 ========================================
 

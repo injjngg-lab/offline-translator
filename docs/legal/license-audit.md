@@ -51,7 +51,9 @@
 | `asr-vi-30m` | 越南语识别（高质量档） | `sherpa-onnx-zipformer-vi-30M-int8-2026-02-09.tar.bz2` | `.../asr-models/sherpa-onnx-zipformer-vi-30M-int8-2026-02-09.tar.bz2` | 32 MB |
 | `tts-zh` | 中文朗读（Matcha）**→ 改为系统 TTS** | `matcha-icefall-zh-en.tar.bz2`、`vocos-16khz-univ.onnx` | `.../tts-models/matcha-icefall-zh-en.tar.bz2`、`.../vocoder-models/vocos-16khz-univ.onnx` | 130 MB |
 | `tts-supertonic` | 英语/日语/越南语朗读 | `sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2` | `.../tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2` | 100 MB |
-| `mt` | 离线翻译（Hy-MT2-1.8B，4 位） | `translator.gguf`（源文件 `Hy-MT2-1.8B-Q4_K_M.gguf`） | 默认 `https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF/resolve/main/Hy-MT2-1.8B-Q4_K_M.gguf`（设置中可改，也可从手机导入） | 1130 MB |
+| `tts-kokoro-zh` | 中文朗读（Kokoro 多语 v1.1，int8） | `kokoro-int8-multi-lang-v1_1.tar.bz2` | `.../tts-models/kokoro-int8-multi-lang-v1_1.tar.bz2` | 147 MB（解压后约 194 MB） |
+| `mt` | 离线翻译·标准档（Hy-MT2-1.8B，Q6_K） | `hy-mt2-1.8b.gguf`（源文件 `Hy-MT2-1.8B-Q6_K.gguf`；旧版下载的 `translator.gguf` 为 Q4_K_M，仍可用） | 默认 `https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF/resolve/main/Hy-MT2-1.8B-Q6_K.gguf`（设置中可改，也可从手机导入） | 1470 MB |
+| `mt-7b` | 离线翻译·高质量档（Hy-MT2-7B，Q4_K_M） | `hy-mt2-7b.gguf`（源文件 `Hy-MT2-7B-Q4_K_M.gguf`） | 默认 `https://huggingface.co/tencent/Hy-MT2-7B-GGUF/resolve/main/Hy-MT2-7B-Q4_K_M.gguf`（腾讯官方仓库，元数据 apache-2.0，base model `tencent/Hy-MT2-7B`） | 4620 MB |
 
 泰语朗读：`ttsPackFor(Lang.TH)` 返回 null，使用系统 TTS。
 
@@ -176,6 +178,15 @@ compose-bom 2024.12.01（ui、material3、material-icons-extended、ui-tooling-p
 - 包内 README：模型来自 `https://modelscope.cn/models/dengcunqin/matcha_tts_zh_en_20251010/summary`；该页面**未声明任何许可、未说明训练数据**（已打开）。`vocos-16khz-univ.onnx` 出自同一来源。
 - 包内附带 `espeak-ng-data/`（eSpeak NG 的发音数据，GPL-3.0）。
 - **结论**：许可不明，不应用于商用。改用系统 TTS 的方向正确。上线前确认 `TTS_ZH` 已从下载目录中移除。
+
+### 3.6a Kokoro 多语 v1.1 中文朗读（替代 Matcha）—— 风险：低
+
+- 模型：`hexgrad/Kokoro-82M-v1.1-zh`，模型卡 `License: apache-2.0`，原文写明 “This Apache licensed model”。
+- 训练数据（模型卡原文）：“The Chinese data was freely and permissively granted to us by LongMaoData, a professional dataset company.”；
+  另有少量众包合成英文数据及 Maple、Sol、Vale 三位英文说话人各约 1 小时。模型卡未对商用另作限制。
+- sherpa-onnx 转换包 `kokoro-int8-multi-lang-v1_1.tar.bz2` 内 `LICENSE` 为 Apache-2.0 全文（已存档 `model-licenses/sherpa-kokoro-multi-lang-v1_1-tarball-LICENSE.txt`），
+  `README.md` 指向上述模型卡。包内同样附带 `espeak-ng-data/`（GPL-3.0，见 3.7）。
+- **义务**：随附许可副本 → 已做（`assets/licenses/kokoro-v1.1-zh.txt`）。
 
 ### 3.7 eSpeak NG / piper-phonemize（编译在 libsherpa-onnx-jni.so 中）—— 风险：高
 
