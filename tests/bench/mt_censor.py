@@ -47,7 +47,8 @@ def run(model, prompts):
     if proc.returncode != 0:
         print(proc.stderr[-2000:])
         raise SystemExit("mt_cli 失败")
-    return [json.loads(l)["out"].strip() for l in proc.stdout.splitlines() if l.startswith("{")][1:]
+    rows = [json.loads(l) for l in proc.stdout.splitlines() if l.startswith("{")][1:]
+    return [r["out"].strip() for r in rows]
 
 
 def main():
