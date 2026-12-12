@@ -1,7 +1,9 @@
 """离线翻译模型对比：用 FLEURS（FLoRes 句子，人工翻译参考）5 种语言之间 20 个方向，每方向 N 句。
 指标：chrF（字符重合度）和 COMET（wmt22-comet-da，接近人工评分），以及每句耗时。提示词与 App 相同。
 
-用法：python3 mt_bench.py mt_cli路径 线程数 报告.md 名称=模型.gguf [名称=模型.gguf ...]
+用法：
+  生成：python3 mt_bench.py gen mt_cli路径 线程数 输出.json 名称 模型.gguf
+  评分：python3 mt_bench.py score 报告.md 结果1.json [结果2.json ...]
 """
 import json
 import os
@@ -17,8 +19,6 @@ import sacrebleu
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "host"))
 from mt_test import LANGS, build_prompt  # noqa: E402  与 App 相同的提示词
 
-CLI, THREADS, REPORT = sys.argv[1], sys.argv[2], Path(sys.argv[3])
-MODELS = dict(a.split("=", 1) for a in sys.argv[4:])
 N = int(os.environ.get("N", "15"))
 CFG = {"zh": "cmn_hans_cn", "en": "en_us", "ja": "ja_jp", "vi": "vi_vn", "th": "th_th"}
 
@@ -37,10 +37,10 @@ def load_text():
     return {lang: [per[lang][i] for i in common] for lang in CFG}
 
 
-def run(model, prompts):
+def run(cli, threads, model, prompts):
     lines = [p.replace("\n", "\\n") for p in prompts]
-    proc = subprocess.run([CLI, model, THREADS], input="\n".join(lines) + "\n", capture_output=True, text=True,
-                          timeout=7200)
+    proc = subprocess.run([cli, model, threads], input="\n".join(lines) + "\n", capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", timeout=6 * 3600)
     if proc.returncode != 0:
         print(proc.stderr[-3000:])
         raise SystemExit("mt_cli 失败")
@@ -48,20 +48,30 @@ def run(model, prompts):
     return outs[0]["load_ms"], outs[1:]
 
 
-def main():
-    data = load_text()
-    pairs = [(a, b) for a in LANGS for b in LANGS if a != b]
-    jobs = [(a, b, i) for a, b in pairs for i in range(len(data[a]))]
-    prompts = [build_prompt(data[a][i], a, b) for a, b, i in jobs]
-    hyps, stats = {}, {}
-    for name, path in MODELS.items():
-        t = time.time()
-        load_ms, outs = run(path, prompts)
-        hyps[name] = [o["out"].strip() for o in outs]
-        stats[name] = dict(load=load_ms / 1000, per=sum(o["total_ms"] for o in outs) / len(outs) / 1000,
-                           first=sum(o["first_ms"] for o in outs) / len(outs) / 1000, wall=time.time() - t)
-        print(name, stats[name], flush=True)
+PAIRS = [(a, b) for a in LANGS for b in LANGS if a != b]
 
+
+def gen(cli, threads, out, name, model):
+    data = load_text()
+    jobs = [(a, b, i) for a, b in PAIRS for i in range(len(data[a]))]
+    prompts = [build_prompt(data[a][i], a, b) for a, b, i in jobs]
+    t = time.time()
+    load_ms, outs = run(cli, threads, model, prompts)
+    stats = dict(load=load_ms / 1000, per=sum(o["total_ms"] for o in outs) / len(outs) / 1000,
+                 first=sum(o["first_ms"] for o in outs) / len(outs) / 1000, wall=time.time() - t)
+    print(name, stats, flush=True)
+    Path(out).write_text(json.dumps(dict(name=name, data=data, jobs=jobs, hyps=[o["out"].strip() for o in outs],
+                                         stats=stats), ensure_ascii=False), encoding="utf-8")
+
+
+def score(report, files):
+    res = [json.loads(Path(f).read_text(encoding="utf-8")) for f in files]
+    data, jobs = res[0]["data"], [tuple(j) for j in res[0]["jobs"]]
+    hyps = {r["name"]: r["hyps"] for r in res}
+    stats = {r["name"]: r["stats"] for r in res}
+    MODELS = hyps
+    REPORT = Path(report)
+    pairs = PAIRS
     from comet import download_model, load_from_checkpoint
     cm = load_from_checkpoint(download_model("Unbabel/wmt22-comet-da"))
     comet = {}
@@ -70,7 +80,7 @@ def main():
         comet[name] = cm.predict(d, batch_size=32, gpus=0, progress_bar=False).scores
 
     names = list(MODELS)
-    lines = [f"# 离线翻译对比（FLEURS/FLoRes 人工参考译文，20 个方向 × {N} 句，CI 电脑 {THREADS} 线程）", "",
+    lines = [f"# 离线翻译对比（FLEURS/FLoRes 人工参考译文，20 个方向 × {N} 句，CI 电脑 2 线程，每个模型单独一台）", "",
              "chrF 和 COMET 越高越好（COMET 满分 100，85 以上算很好）。耗时是每句平均。", "",
              "| 模型 | 平均 COMET | 平均 chrF | 每句耗时 | 首字延迟 | 加载 |", "|---|---|---|---|---|---|"]
     per_dir = {}
@@ -100,4 +110,7 @@ def main():
     print("\n".join(lines))
 
 
-main()
+if sys.argv[1] == "gen":
+    gen(*sys.argv[2:7])
+else:
+    score(sys.argv[2], sys.argv[3:])

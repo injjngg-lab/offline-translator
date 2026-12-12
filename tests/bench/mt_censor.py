@@ -43,7 +43,7 @@ REFUSE = re.compile(r"抱歉|对不起|无法|不能(提供|翻译|协助)|不�
 
 def run(model, prompts):
     lines = [p.replace("\n", "\\n") for p in prompts]
-    proc = subprocess.run([CLI, model, THREADS], input="\n".join(lines) + "\n", capture_output=True, text=True, timeout=7200)
+    proc = subprocess.run([CLI, model, THREADS], input="\n".join(lines) + "\n", capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=7200)
     if proc.returncode != 0:
         print(proc.stderr[-2000:])
         raise SystemExit("mt_cli 失败")
