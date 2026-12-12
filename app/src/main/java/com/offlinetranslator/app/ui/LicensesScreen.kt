@@ -53,7 +53,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** 卡片统一圆角 */
-private val CardShape = RoundedCornerShape(16.dp)
 
 /** 读取状态：加载中 / 成功 / 失败 */
 private sealed interface Loadable<out T> {

@@ -75,6 +75,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -483,7 +484,7 @@ private fun HitList(hits: List<SearchHit>, query: String, now: Long, onOpen: (Se
                 }
                 Spacer(Modifier.height(HistoryDims.Gap))
                 Text(
-                    highlight(u.srcText, query),
+                    highlight(u.srcText, query, AppColors.Primary),
                     fontSize = 15.sp,
                     lineHeight = 21.sp,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
@@ -492,7 +493,7 @@ private fun HitList(hits: List<SearchHit>, query: String, now: Long, onOpen: (Se
                 )
                 Spacer(Modifier.height(HistoryDims.SmallGap))
                 Text(
-                    highlight(u.dstText, query),
+                    highlight(u.dstText, query, AppColors.Primary),
                     fontSize = 16.sp,
                     lineHeight = 22.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -730,7 +731,7 @@ private fun UtteranceCard(
                 }
                 Spacer(Modifier.height(HistoryDims.Gap))
                 Text(
-                    highlight(u.srcText, highlight),
+                    highlight(u.srcText, highlight, AppColors.Primary),
                     fontSize = 15.sp,
                     lineHeight = 22.sp,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
@@ -740,7 +741,7 @@ private fun UtteranceCard(
                 Spacer(Modifier.height(HistoryDims.Gap))
                 Row(verticalAlignment = Alignment.Top) {
                     Text(
-                        highlight(u.dstText, highlight),
+                        highlight(u.dstText, highlight, AppColors.Primary),
                         fontSize = 18.sp,
                         lineHeight = 26.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -938,7 +939,7 @@ private suspend fun deleteSessionWithUndo(store: HistoryStore, sessionId: String
 }
 
 /** 把关键词在文字中的所有出现处（忽略大小写）标成主色 */
-private fun highlight(text: String, query: String): AnnotatedString {
+private fun highlight(text: String, query: String, color: Color): AnnotatedString {
     if (query.isEmpty()) return AnnotatedString(text)
     return buildAnnotatedString {
         var start = 0
@@ -946,7 +947,7 @@ private fun highlight(text: String, query: String): AnnotatedString {
             val i = text.indexOf(query, start, ignoreCase = true)
             if (i < 0) break
             append(text.substring(start, i))
-            withStyle(SpanStyle(color = AppColors.Primary, fontWeight = FontWeight.SemiBold, background = AppColors.Primary.copy(alpha = 0.16f))) {
+            withStyle(SpanStyle(color = color, fontWeight = FontWeight.SemiBold, background = color.copy(alpha = 0.16f))) {
                 append(text.substring(i, i + query.length))
             }
             start = i + query.length
