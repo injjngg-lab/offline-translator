@@ -251,7 +251,7 @@ def main():
                 if r is None:
                     break
                 wav, sr, dt, fdt = r
-                if len(wav) < sr // 10:
+                if sr <= 0 or len(wav) < sr // 10:
                     examples.append((lang, name, text, "（失败：没有合成出声音）"))
                     print(name, lang, "空音频", flush=True)
                     break
@@ -270,7 +270,7 @@ def main():
                 audio += len(wav) / sr
                 firsts += fdt
                 examples.append((lang, name, text, hyp))
-            if got:
+            if got and tot and audio:
                 n = len(texts)
                 rows.append((lang, name, errs / tot, synth / n, synth / audio, firsts / n))
                 print(rows[-1], flush=True)
