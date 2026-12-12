@@ -1,4 +1,4 @@
-name: 翻译模型对比（Hy-MT3-1.8B vs Hy-MT2-1.8B）
+name: 翻译模型对比（Hy-MT3 / Hy-MT2，1.8B 与 7B）
 
 on:
   push:
@@ -9,7 +9,7 @@ on:
 jobs:
   bench:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,16 +20,24 @@ jobs:
           ABIS="" ./scripts/fetch-deps.sh
           cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
           cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
-      - name: 下载两个翻译模型（Q4_K_M）
+      - name: 下载翻译模型（Hy-MT2 / Hy-MT3，1.8B 和 7B）
         run: |
           mkdir -p mt
-          curl -fsSL -o mt/hy-mt2.gguf https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF/resolve/main/$(curl -fsSL https://huggingface.co/api/models/tencent/Hy-MT2-1.8B-GGUF | python3 -c "import sys,json;print([s['rfilename'] for s in json.load(sys.stdin)['siblings'] if 'q4_k_m' in s['rfilename'].lower()][0])")
-          curl -fsSL -o mt/hy-mt3.gguf https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q4_K_M.gguf
+          get() {  # 仓库 量化 输出
+            f=$(curl -fsSL https://huggingface.co/api/models/$1 | python3 -c "import sys,json;print([s['rfilename'] for s in json.load(sys.stdin)['siblings'] if '$2'.lower() in s['rfilename'].lower() and s['rfilename'].endswith('.gguf')][0])")
+            echo "$1 -> $f"; curl -fsSL -o mt/$3 https://huggingface.co/$1/resolve/main/$f
+          }
+          get tencent/Hy-MT3-1.8B-GGUF q4_k_m mt3-1.8b-q4.gguf
+          get tencent/Hy-MT3-1.8B-GGUF q8_0 mt3-1.8b-q8.gguf
+          get tencent/Hy-MT2-1.8B-GGUF q4_k_m mt2-1.8b-q4.gguf
+          get tencent/Hy-MT2-1.8B-GGUF q6_k mt2-1.8b-q6.gguf || echo "无 Q6_K"
+          get tencent/Hy-MT2-7B-GGUF q4_k_m mt2-7b-q4.gguf
+          get tencent/Hy-MT3-7B-GGUF q4_k_m mt3-7b-q4.gguf
           ls -lh mt
       - name: 对比测试
-        env: { N: '15' }
+        env: { N: '10' }
         run: |
-          python3 tests/bench/mt_bench.py build-host/mt_cli $(nproc) report-mt.md "Hy-MT3-1.8B=mt/hy-mt3.gguf" "Hy-MT2-1.8B（现有）=mt/hy-mt2.gguf"
+          python3 tests/bench/mt_bench.py build-host/mt_cli $(nproc) report-mt.md "Hy-MT3-1.8B Q4_K_M=mt/mt3-1.8b-q4.gguf" "Hy-MT3-1.8B Q8_0=mt/mt3-1.8b-q8.gguf" "Hy-MT2-1.8B Q4_K_M（现有）=mt/mt2-1.8b-q4.gguf" $( [ -f mt/mt2-1.8b-q6.gguf ] && echo "Hy-MT2-1.8B Q6_K=mt/mt2-1.8b-q6.gguf" ) "Hy-MT2-7B Q4_K_M=mt/mt2-7b-q4.gguf" "Hy-MT3-7B Q4_K_M=mt/mt3-7b-q4.gguf"
           cat report-mt.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()

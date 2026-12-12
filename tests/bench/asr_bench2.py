@@ -119,6 +119,18 @@ def dolphin(d):
     return sherpa_onnx.OfflineRecognizer.from_dolphin_ctc(model=f(d, "model*.onnx"), tokens=f(d, "tokens.txt"), num_threads=T)
 
 
+def nemo(d):
+    if list(d.rglob("encoder*.onnx")):
+        return sherpa_onnx.OfflineRecognizer.from_transducer(
+            encoder=f(d, "encoder*.onnx"), decoder=f(d, "decoder*.onnx"), joiner=f(d, "joiner*.onnx"),
+            tokens=f(d, "tokens.txt"), num_threads=T, model_type="nemo_transducer")
+    return sherpa_onnx.OfflineRecognizer.from_nemo_ctc(model=f(d, "model*.onnx"), tokens=f(d, "tokens.txt"), num_threads=T)
+
+
+def firered_ctc(d):
+    return sherpa_onnx.OfflineRecognizer.from_fire_red_asr_ctc(model=f(d, "model*.onnx"), tokens=f(d, "tokens.txt"), num_threads=T)
+
+
 def omni(d):
     return sherpa_onnx.OfflineRecognizer.from_omnilingual_asr_ctc(model=f(d, "model*.onnx"), tokens=f(d, "tokens.txt"), num_threads=T)
 
@@ -135,6 +147,10 @@ SYSTEMS = [
     ("Dolphin small（int8）", {l: ("sherpa-onnx-dolphin-small-ctc-multi-lang-int8*", dolphin) for l in ("zh", "ja", "vi", "th")}, None),
     ("Moonshine base（各语言单独模型）", {l: (f"sherpa-onnx-moonshine-base-{l}-quantized*", moonshine) for l in ("zh", "en", "ja", "vi")}, None),
     ("Zipformer vi 30M（int8）", {"vi": ("sherpa-onnx-zipformer-vi-30M-int8*", transducer)}, None),
+    ("FireRedASR2-CTC（int8）", {l: ("sherpa-onnx-fire-red-asr2-ctc-zh_en-int8*", firered_ctc) for l in ("zh", "en")}, None),
+    ("Parakeet-TDT-CTC-110M 英（int8）", {"en": ("sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8*", nemo)}, None),
+    ("Parakeet-TDT-0.6B-v2 英（int8）", {"en": ("sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8*", nemo)}, None),
+    ("Parakeet-TDT-CTC-0.6B 日（int8）", {"ja": ("sherpa-onnx-nemo-parakeet-tdt_ctc-0.6b-ja-35000-int8*", nemo)}, None),
     ("Omnilingual 300M v2（int8）", {l: ("sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8*", omni) for l in CFG}, None),
 ]
 
@@ -158,7 +174,9 @@ def main():
     data = {l: load(l) for l in CFG}
     dur = {l: sum(len(w) for _, w in v) / 16000 for l, v in data.items()}
     res, notes, examples = {}, [], {}
-    for name, langs, how in SYSTEMS:
+    only = [x for x in os.environ.get("ONLY", "").split(",") if x]
+    systems = [s for s in SYSTEMS if not only or any(o in s[0] for o in only)]
+    for name, langs, how in systems:
         cache = {}
         for lang, (glob, make) in langs.items():
             try:
@@ -198,7 +216,7 @@ def main():
          "每格：错误率（中/日/泰按字，英/越按词，越低越好） · 每句耗时 · 实时率（越低越快）。空格 = 该模型不支持这种语言。",
          "语种判断：不告诉模型语种时判断对的比例（前 10 句），只测有这个能力的模型。", "",
          "| 模型 | " + " | ".join(CFG) + " |", "|---" * 6 + "|"]
-    for name, _, _ in SYSTEMS:
+    for name, _, _ in systems:
         cells = []
         for l in CFG:
             v = res.get((name, l))
