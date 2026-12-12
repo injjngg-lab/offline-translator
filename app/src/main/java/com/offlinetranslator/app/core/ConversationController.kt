@@ -82,7 +82,8 @@ class ConversationController(context: Context, val settings: Settings, val model
     )
     private val ids = AtomicLong(1)
 
-    private val recognizer = SpeechRecognizer(models) { minOf(2, settings.threads) }  // 识别可能和翻译同时跑，少占核
+    // 识别可能和翻译同时跑，少占核
+    private val recognizer = SpeechRecognizer(models, { settings.qualityTier }) { minOf(2, settings.threads) }
     private val offline = OfflineTranslator(models, settings)
     private val online = OnlineTranslator(settings)
     val speaker = Speaker(context.applicationContext, models) { 2 }
@@ -153,7 +154,7 @@ class ConversationController(context: Context, val settings: Settings, val model
     fun langOf(side: Side) = if (side == Side.ME) settings.myLang else settings.partnerLang
 
     /** 当前语言对需要、但还没装好的模型包 */
-    fun missingPacks() = ModelCatalog.packsFor(listOf(settings.myLang, settings.partnerLang), settings.mtModelUrl)
+    fun missingPacks() = ModelCatalog.packsFor(listOf(settings.myLang, settings.partnerLang), settings.mtModelUrl, settings.qualityTier)
         .filterNot { models.isInstalled(it) }
 
     /** 当前语言组合能否用自动模式 */
@@ -225,7 +226,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
         // 提前加载识别模型，第一句话不用等
         scope.launch(Dispatchers.Default) {
-            if (side == null) langsInUse().forEach { recognizer.preload(it) } else recognizer.preload(langOf(side))
+            if (side == null) recognizer.preloadAuto(settings.myLang, settings.partnerLang) else recognizer.preload(langOf(side))
         }
     }
 
@@ -295,7 +296,8 @@ class ConversationController(context: Context, val settings: Settings, val model
     fun warmUp() {
         scope.launch(Dispatchers.Default) {
             // 先加载小的识别模型，再加载大的翻译模型，错开内存高峰
-            langsInUse().forEach { recognizer.preload(it) }
+            if (autoMode) recognizer.preloadAuto(settings.myLang, settings.partnerLang)
+            else langsInUse().forEach { recognizer.preload(it) }
             runCatching { offline.ensureLoaded() }.onFailure { notice(it.message ?: "离线翻译模型加载失败") }
         }
     }

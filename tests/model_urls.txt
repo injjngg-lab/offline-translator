@@ -1,6 +1,8 @@
-# 模型包 id <TAB> 下载地址。App 的 ModelCatalog 必须与此一致（单元测试会检查），自动化测试也从这里下载。
+# 模型包 id <TAB> 下载地址。App 的 ModelCatalog（标准档 allPacks）必须与此一致（单元测试会检查），自动化测试也从这里下载。
+# 高质量档的大模型（几百 MB 起）不放进 CI。
 vad	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx
 asr-sensevoice	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2
+asr-en-parakeet-110m	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8.tar.bz2
 asr-vi	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-zipformer-vi-int8-2025-04-20.tar.bz2
 asr-th	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-zipformer-thai-2024-06-20.tar.bz2
 tts-supertonic	https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2

@@ -1,33 +1,74 @@
 package com.offlinetranslator.app.asr
 
+import com.k2fsa.sherpa.onnx.OfflineFireRedAsrCtcModelConfig
 import com.k2fsa.sherpa.onnx.OfflineModelConfig
+import com.k2fsa.sherpa.onnx.OfflineNemoEncDecCtcModelConfig
 import com.k2fsa.sherpa.onnx.OfflineRecognizer
 import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig
+import com.k2fsa.sherpa.onnx.OfflineRecognizerResult
 import com.k2fsa.sherpa.onnx.OfflineSenseVoiceModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTransducerModelConfig
 import com.offlinetranslator.app.audio.AudioCapture
 import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.core.QualityTier
 import com.offlinetranslator.app.model.ModelCatalog
+import com.offlinetranslator.app.model.ModelCatalog.AsrKind
 import com.offlinetranslator.app.model.ModelManager
+import com.offlinetranslator.app.model.ModelPack
 import java.io.IOException
 
-/** 按语言加载识别模型并缓存；中英日共用一个 SenseVoice 实例 */
-class SpeechRecognizer(private val models: ModelManager, private val threads: () -> Int) {
+/**
+ * 按语言和档位（[QualityTier]）加载识别模型并缓存（按模型包缓存，同一模型包只加载一次）。
+ * SenseVoice 除了识别中/日（标准档）外，还负责自动模式下的语种判断。
+ */
+class SpeechRecognizer(
+    private val models: ModelManager,
+    private val tier: () -> QualityTier,
+    private val threads: () -> Int,
+) {
+    /** 兼容旧写法：SpeechRecognizer(models) { 线程数 }，固定用标准档 */
+    constructor(models: ModelManager, threads: () -> Int) : this(models, { QualityTier.STANDARD }, threads)
+
     private val cache = HashMap<String, OfflineRecognizer>()
+
+    /** 当前档位下这种语言的专用识别模型 */
+    private fun packFor(lang: Lang): ModelPack = ModelCatalog.asrPackFor(lang, tier())
+
+    /**
+     * 实际使用的模型：专用模型没下载、但 SenseVoice 已下载且支持该语言时，用 SenseVoice 兜底
+     * （例如刚切换到高质量档、大模型还没下完）。
+     */
+    private fun effectivePackFor(lang: Lang): ModelPack {
+        val pack = packFor(lang)
+        if (pack.id != ModelCatalog.ASR_SENSEVOICE.id && !models.isInstalled(pack) &&
+            lang in ModelCatalog.SENSEVOICE_LANGS && models.isInstalled(ModelCatalog.ASR_SENSEVOICE)
+        ) return ModelCatalog.ASR_SENSEVOICE
+        return pack
+    }
 
     /**
      * 识别一句话。SenseVoice 判断为“没有人声”时返回空字符串（调用方据此显示“没听清”）。
      */
     @Synchronized
     fun recognize(lang: Lang, samples: FloatArray): String {
-        val r = decode(lang, samples)
-        if (isSenseVoice(lang) && isNoSpeechTag(r.lang)) return ""
-        return cleanup(r.text, lang)
+        val pack = effectivePackFor(lang)
+        val r = decode(pack, samples)
+        if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
+        return postProcess(pack, r.text, lang)
+    }
+
+    /** 统一整理识别文字；FireRedASR 把中文里夹的英文全部输出成大写，先转小写再交给翻译 */
+    private fun postProcess(pack: ModelPack, text: String, lang: Lang): String {
+        val t = if (ModelCatalog.asrKind(pack) == AsrKind.FIRE_RED_CTC) lowercaseAsciiWords(text) else text
+        return cleanup(t, lang)
     }
 
     /**
-     * 自动模式：不知道是谁在说，先用 SenseVoice（自带语种判断）识别，
-     * 判断出是 a 还是 b；如果判断是越南语/泰语这类 SenseVoice 不支持的语言，再用对应模型重新识别。
+     * 自动模式：不知道是谁在说，先用 SenseVoice（自带语种判断）识别，判断出是 a 还是 b；
+     * - 判断出的语言在当前档位由 SenseVoice 识别：直接用这次的文字；
+     * - 判断出的语言有专用模型（如英语 Parakeet、高质量档的 FireRedASR）：用专用模型重新识别同一段音频，
+     *   专用模型没下载或加载失败时仍用 SenseVoice 的文字；
+     * - 判断是越南语/泰语这类 SenseVoice 不支持的语言：用对应模型重新识别。
      * 需要 a、b 至少有一个是中/英/日。
      *
      * @param lastSpeakerLang 上一句（已完成的）说话方的语言；语种标签和文字都判断不了时，
@@ -36,19 +77,28 @@ class SpeechRecognizer(private val models: ModelManager, private val threads: ()
      */
     @Synchronized
     fun recognizeAuto(a: Lang, b: Lang, samples: FloatArray, lastSpeakerLang: Lang? = null): Pair<Lang, String> {
-        val svLang = listOf(a, b).firstOrNull { isSenseVoice(it) }
-            ?: throw IOException("自动识别需要其中一种语言是中文、英语或日语")
-        val r = decode(svLang, samples)
+        if (!canAutoDetect(a, b)) throw IOException("自动识别需要其中一种语言是中文、英语或日语")
+        val r = decode(ModelCatalog.ASR_SENSEVOICE, samples)
         val picked = pickLang(r.lang, r.text, a, b, lastSpeakerLang)
-        // 两种语言都由 SenseVoice 识别时，它说“没有人声”就不再做别的；
+        // 两种语言都是 SenseVoice 能判断的语言时，它说“没有人声”就不再做别的；
         // 有越南语/泰语时 SenseVoice 的判断不可靠，仍交给对应模型识别
         if (isNoSpeechTag(r.lang) && isSenseVoice(a) && isSenseVoice(b)) return picked to ""
-        val text = if (isSenseVoice(picked)) cleanup(r.text, picked) else recognize(picked, samples)
+        if (!isSenseVoice(picked)) return picked to recognize(picked, samples)
+        val pack = packFor(picked)
+        if (pack.id == ModelCatalog.ASR_SENSEVOICE.id || !models.isInstalled(pack)) {
+            return picked to cleanup(r.text, picked)
+        }
+        // 专用模型加载或识别出错（如内存不足）时不让这句话失败，退回 SenseVoice 的结果
+        val text = try {
+            postProcess(pack, decode(pack, samples).text, picked)
+        } catch (e: Exception) {
+            cleanup(r.text, picked)
+        }
         return picked to text
     }
 
-    private fun decode(lang: Lang, samples: FloatArray): com.k2fsa.sherpa.onnx.OfflineRecognizerResult {
-        val rec = recognizerFor(lang)
+    private fun decode(pack: ModelPack, samples: FloatArray): OfflineRecognizerResult {
+        val rec = recognizerFor(pack)
         val stream = rec.createStream()
         try {
             stream.acceptWaveform(samples, AudioCapture.SAMPLE_RATE)
@@ -59,38 +109,55 @@ class SpeechRecognizer(private val models: ModelManager, private val threads: ()
         }
     }
 
-    /** 只保留当前两种语言需要的模型，其余释放掉省内存 */
+    /** 只保留当前两种语言（当前档位）需要的模型，其余释放掉省内存 */
     @Synchronized
     fun retainOnly(langs: Collection<Lang>) {
-        val keep = langs.map { ModelCatalog.asrPackFor(it).id }.toSet()
+        val keep = ModelCatalog.asrPacksFor(langs, tier()).map { it.id }.toSet()
         cache.keys.filter { it !in keep }.forEach { cache.remove(it)?.release() }
     }
 
     @Synchronized
     fun preload(lang: Lang) {
-        runCatching { recognizerFor(lang) }
+        runCatching { recognizerFor(effectivePackFor(lang)) }
     }
 
-    private fun recognizerFor(lang: Lang): OfflineRecognizer {
-        val pack = ModelCatalog.asrPackFor(lang)
+    /** 自动模式预加载：除两种语言各自的模型外，还要加载负责判断语种的 SenseVoice */
+    @Synchronized
+    fun preloadAuto(a: Lang, b: Lang) {
+        if (canAutoDetect(a, b)) runCatching { recognizerFor(ModelCatalog.ASR_SENSEVOICE) }
+        preload(a)
+        preload(b)
+    }
+
+    private fun recognizerFor(pack: ModelPack): OfflineRecognizer {
         cache[pack.id]?.let { return it }
         if (!models.isInstalled(pack)) throw IOException("缺少模型：${pack.title}")
         val tokens = models.findFile(pack) { it.name == "tokens.txt" }?.path
             ?: throw IOException("模型文件不完整：${pack.title}")
-        val modelConfig = if (pack.id == ModelCatalog.ASR_SENSEVOICE.id) {
-            val model = models.findOnnx(pack, "model") ?: throw IOException("模型文件不完整：${pack.title}")
-            OfflineModelConfig(
+        fun onnx(prefix: String) = models.findOnnx(pack, prefix)?.path
+            ?: throw IOException("模型文件不完整：${pack.title}")
+        val modelConfig = when (ModelCatalog.asrKind(pack)) {
+            AsrKind.SENSE_VOICE -> OfflineModelConfig(
                 // 语种设为 auto：一个实例同时服务中英日，模型自己判断语种，准确度几乎不受影响
-                senseVoice = OfflineSenseVoiceModelConfig(model = model.path, language = "auto", useInverseTextNormalization = true),
+                senseVoice = OfflineSenseVoiceModelConfig(model = onnx("model"), language = "auto", useInverseTextNormalization = true),
                 tokens = tokens, numThreads = threads(),
             )
-        } else {
-            val enc = models.findOnnx(pack, "encoder")
-            val dec = models.findOnnx(pack, "decoder")
-            val joi = models.findOnnx(pack, "joiner")
-            if (enc == null || dec == null || joi == null) throw IOException("模型文件不完整：${pack.title}")
-            OfflineModelConfig(
-                transducer = OfflineTransducerModelConfig(encoder = enc.path, decoder = dec.path, joiner = joi.path),
+            // Parakeet TDT-CTC 混合模型：官方示例按 NeMo CTC 加载，不填 modelType
+            AsrKind.NEMO_CTC -> OfflineModelConfig(
+                nemo = OfflineNemoEncDecCtcModelConfig(model = onnx("model")),
+                tokens = tokens, numThreads = threads(),
+            )
+            // Parakeet TDT：官方示例 modelType = "nemo_transducer"（是否 TDT 由原生库读模型元数据判断）
+            AsrKind.NEMO_TRANSDUCER -> OfflineModelConfig(
+                transducer = OfflineTransducerModelConfig(encoder = onnx("encoder"), decoder = onnx("decoder"), joiner = onnx("joiner")),
+                tokens = tokens, numThreads = threads(), modelType = "nemo_transducer",
+            )
+            AsrKind.FIRE_RED_CTC -> OfflineModelConfig(
+                fireRedAsrCtc = OfflineFireRedAsrCtcModelConfig(model = onnx("model")),
+                tokens = tokens, numThreads = threads(),
+            )
+            AsrKind.ZIPFORMER_TRANSDUCER -> OfflineModelConfig(
+                transducer = OfflineTransducerModelConfig(encoder = onnx("encoder"), decoder = onnx("decoder"), joiner = onnx("joiner")),
                 tokens = tokens, numThreads = threads(), modelType = "transducer",
             )
         }
@@ -100,9 +167,13 @@ class SpeechRecognizer(private val models: ModelManager, private val threads: ()
     }
 
     companion object {
-        fun isSenseVoice(l: Lang) = ModelCatalog.asrPackFor(l).id == ModelCatalog.ASR_SENSEVOICE.id
+        /**
+         * SenseVoice 能否识别并判断这种语言（中/英/日）。与档位无关：
+         * 即使当前档位该语言用的是专用模型，自动模式仍靠 SenseVoice 判断语种。
+         */
+        fun isSenseVoice(l: Lang) = l in ModelCatalog.SENSEVOICE_LANGS
 
-        /** 自动模式能否使用：两种语言至少一种由 SenseVoice 识别（它能判断语种） */
+        /** 自动模式能否使用：两种语言至少一种是 SenseVoice 能判断的语言（中/英/日） */
         fun canAutoDetect(a: Lang, b: Lang) = isSenseVoice(a) || isSenseVoice(b)
 
         /** SenseVoice 的语种标签 "<|nospeech|>" 表示这段音频里没有人声 */
@@ -158,6 +229,10 @@ class SpeechRecognizer(private val models: ModelManager, private val threads: ()
                 else -> b
             }
         }
+
+        /** 把全大写的英文单词转成小写（如 FireRedASR 输出的 "MONDAY"→"monday"），其它字符不变 */
+        fun lowercaseAsciiWords(text: String): String =
+            text.replace(Regex("[A-Z][A-Z']+")) { it.value.lowercase() }
 
         /**
          * 去掉模型输出的标签；越南语等模型输出全大写，翻译模型对全大写文字理解很差（自动化测试已证实），

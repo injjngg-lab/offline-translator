@@ -21,6 +21,7 @@ import com.k2fsa.sherpa.onnx.Vad
 import com.k2fsa.sherpa.onnx.VadModelConfig
 import com.offlinetranslator.app.asr.SpeechRecognizer
 import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.core.QualityTier
 import com.offlinetranslator.app.model.ModelCatalog
 import com.offlinetranslator.app.mt.LlamaBridge
 import com.offlinetranslator.app.mt.OfflineTranslator
@@ -97,10 +98,12 @@ class PerfBenchmarkTest {
             s.speakEnabled = false
             s.onlineEnabled = false
             s.threads = 4
+            // CI 只准备标准档模型（高质量档的大模型不进 CI）
+            s.qualityTier = QualityTier.STANDARD
             // 单独运行本类时模型还在 files/ci/models；先跑过 OnDeviceTest 的话已经搬好了
             File(ci, "models").listFiles()?.forEach { moveTree(it, File(app.models.root, it.name)) }
-            listOf(ModelCatalog.VAD, ModelCatalog.ASR_SENSEVOICE, ModelCatalog.TTS_SUPERTONIC,
-                ModelCatalog.mtPack(s.mtModelUrl)).forEach {
+            listOf(ModelCatalog.VAD, ModelCatalog.ASR_SENSEVOICE, ModelCatalog.ASR_EN_PARAKEET_110M,
+                ModelCatalog.TTS_SUPERTONIC, ModelCatalog.mtPack(s.mtModelUrl)).forEach {
                 assertTrue("CI 没有放好模型：${it.id}", app.models.isInstalled(it))
             }
             resultFile.parentFile?.mkdirs()
@@ -282,6 +285,9 @@ class PerfBenchmarkTest {
     // ---------- 测试 ----------
 
     /** 各模型加载时间：每次新建再释放，取中位数 */
+    /** 固定用标准档（CI 只有标准档模型）：英语走 Parakeet 110M，中文/日语走 SenseVoice */
+    private fun newRecognizer() = SpeechRecognizer(app.models, { QualityTier.STANDARD }) { asrThreads }
+
     @Test
     fun a_modelLoadTimes() {
         phase("load")
@@ -292,21 +298,31 @@ class PerfBenchmarkTest {
         }
         record("load_vad_ms", "ms", vad, "Silero VAD 新建耗时")
 
-        // 识别：SenseVoice（中英日共用）
+        // 识别：SenseVoice（标准档中文/日语，以及自动模式的语种判断）
         val sv = (1..REPEATS).map { i ->
-            val rec = SpeechRecognizer(app.models) { asrThreads }
-            val (_, ms) = timed { rec.preload(Lang.EN) }
+            val rec = newRecognizer()
+            val (_, ms) = timed { rec.preload(Lang.ZH) }
             pss?.sample()
             // preload 会吞掉异常，最后一次用 1 秒静音确认确实加载成功（失败会抛异常）
-            if (i == REPEATS) rec.recognize(Lang.EN, FloatArray(16000))
+            if (i == REPEATS) rec.recognize(Lang.ZH, FloatArray(16000))
             rec.release(); ms
         }
         record("load_asr_sensevoice_ms", "ms", sv, "SenseVoice 识别模型加载耗时")
 
+        // 识别：英语 Parakeet 110M（标准档英语）
+        val en = (1..REPEATS).map { i ->
+            val rec = newRecognizer()
+            val (_, ms) = timed { rec.preload(Lang.EN) }
+            pss?.sample()
+            if (i == REPEATS) rec.recognize(Lang.EN, FloatArray(16000))
+            rec.release(); ms
+        }
+        record("load_asr_en_ms", "ms", en, "英语识别模型（Parakeet 110M）加载耗时")
+
         // 识别：越南语（CI 有就测）
         if (app.models.isInstalled(ModelCatalog.ASR_VI)) {
             val vi = (1..REPEATS).map { i ->
-                val rec = SpeechRecognizer(app.models) { asrThreads }
+                val rec = newRecognizer()
                 val (_, ms) = timed { rec.preload(Lang.VI) }
                 if (i == REPEATS) rec.recognize(Lang.VI, FloatArray(16000))
                 rec.release(); ms
@@ -339,8 +355,9 @@ class PerfBenchmarkTest {
     @Test
     fun b_recognition() {
         phase("asr")
-        val rec = SpeechRecognizer(app.models) { asrThreads }
+        val rec = newRecognizer()
         rec.preload(Lang.EN)
+        rec.preload(Lang.ZH)
         try {
             var any = false
             for ((name, lang) in listOf("en.wav" to Lang.EN, "zh.wav" to Lang.ZH, "ja.wav" to Lang.JA)) {

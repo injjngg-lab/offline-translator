@@ -44,11 +44,29 @@
 | `asr-sensevoice` | 中文/英语/日语识别 | `sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2` | `.../asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2` | 230 MB |
 | `asr-vi` | 越南语识别 | `sherpa-onnx-zipformer-vi-int8-2025-04-20.tar.bz2` | `.../asr-models/sherpa-onnx-zipformer-vi-int8-2025-04-20.tar.bz2` | 80 MB |
 | `asr-th` | 泰语识别 | `sherpa-onnx-zipformer-thai-2024-06-20.tar.bz2` | `.../asr-models/sherpa-onnx-zipformer-thai-2024-06-20.tar.bz2` | 160 MB |
+| `asr-en-parakeet-110m` | 英语识别（标准档） | `sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8.tar.bz2` | `.../asr-models/sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8.tar.bz2` | 126 MB |
+| `asr-zh-firered` | 中文识别（高质量档） | `sherpa-onnx-fire-red-asr2-ctc-zh_en-int8-2026-02-25.tar.bz2` | `.../asr-models/sherpa-onnx-fire-red-asr2-ctc-zh_en-int8-2026-02-25.tar.bz2` | 740 MB |
+| `asr-en-parakeet-0.6b` | 英语识别（高质量档） | `sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2` | `.../asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2` | 631 MB |
+| `asr-ja-parakeet` | 日语识别（高质量档） | `sherpa-onnx-nemo-parakeet-tdt_ctc-0.6b-ja-35000-int8.tar.bz2` | `.../asr-models/sherpa-onnx-nemo-parakeet-tdt_ctc-0.6b-ja-35000-int8.tar.bz2` | 625 MB |
+| `asr-vi-30m` | 越南语识别（高质量档） | `sherpa-onnx-zipformer-vi-30M-int8-2026-02-09.tar.bz2` | `.../asr-models/sherpa-onnx-zipformer-vi-30M-int8-2026-02-09.tar.bz2` | 32 MB |
 | `tts-zh` | 中文朗读（Matcha）**→ 改为系统 TTS** | `matcha-icefall-zh-en.tar.bz2`、`vocos-16khz-univ.onnx` | `.../tts-models/matcha-icefall-zh-en.tar.bz2`、`.../vocoder-models/vocos-16khz-univ.onnx` | 130 MB |
 | `tts-supertonic` | 英语/日语/越南语朗读 | `sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2` | `.../tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2` | 100 MB |
 | `mt` | 离线翻译（Hy-MT2-1.8B，4 位） | `translator.gguf`（源文件 `Hy-MT2-1.8B-Q4_K_M.gguf`） | 默认 `https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF/resolve/main/Hy-MT2-1.8B-Q4_K_M.gguf`（设置中可改，也可从手机导入） | 1130 MB |
 
 泰语朗读：`ttsPackFor(Lang.TH)` 返回 null，使用系统 TTS。
+
+**识别模型按档位选择（`ModelCatalog.asrPackFor(lang, tier)`）**：标准档 中/日=SenseVoice、英=Parakeet 110M、越=`asr-vi`、泰=`asr-th`；
+高质量档 中=FireRedASR2、英=Parakeet TDT 0.6B v2、日=Parakeet 0.6B 日语、越=`asr-vi-30m`、泰=`asr-th`。
+语言对含中/英/日之一时始终另下 SenseVoice（自动模式判断语种）。高质量档模型不在 `tests/model_urls.txt`（CI 不下载）。
+新增模型的许可（仅记录，尚未写入应用内许可列表 `assets/licenses/`，上线前需复核原始模型页）：
+
+| 模型包 id | 上游模型 | 许可 |
+|-----------|----------|------|
+| `asr-en-parakeet-110m` | nvidia/parakeet-tdt_ctc-110m | CC-BY-4.0（需署名） |
+| `asr-en-parakeet-0.6b` | nvidia/parakeet-tdt-0.6b-v2 | CC-BY-4.0（压缩包 README 注明） |
+| `asr-ja-parakeet` | nvidia/parakeet-tdt_ctc-0.6b-ja | CC-BY-4.0（需署名） |
+| `asr-zh-firered` | FireRedTeam/FireRedASR2-AED（只导出 encoder + CTC 分支） | Apache-2.0（待复核） |
+| `asr-vi-30m` | hynt/Zipformer-30M-RNNT-6000h | **CC-BY-NC-ND，禁止商用**；App 内 `ModelPack.note` 已注明 |
 
 **中文朗读改造备注**：另一项工作正把中文朗读从 Matcha 改为系统 TTS。改造完成后应同时：从 `ModelCatalog` 删除 `TTS_ZH`、从 `tests/model_urls.txt` 删除两行 `tts-zh`、删除 `Speaker.kt` 中 `OfflineTtsMatchaModelConfig` 分支。本次应用内许可列表**未收录** Matcha，前提是上线版本已完成改造；若上线时仍保留 Matcha，必须先解决第 4 节所述问题。
 

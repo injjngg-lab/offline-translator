@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.offlinetranslator.app.asr.SpeechRecognizer
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.core.MsgStatus
+import com.offlinetranslator.app.core.QualityTier
 import com.offlinetranslator.app.core.Side
 import com.offlinetranslator.app.model.ModelCatalog
 import com.offlinetranslator.app.mt.LlamaBridge
@@ -60,10 +61,11 @@ class OnDeviceTest {
             s.onlineEnabled = false
             s.threads = 4
             s.onboarded = true
+            // CI 只准备标准档模型（英语 Parakeet 110M 在内；高质量档的大模型不进 CI）
+            s.qualityTier = QualityTier.STANDARD
             File(ci, "models").listFiles()?.forEach { moveTree(it, File(app.models.root, it.name)) }
             log("模型目录：" + app.models.root.list()?.joinToString())
-            listOf(ModelCatalog.VAD, ModelCatalog.ASR_SENSEVOICE, ModelCatalog.ASR_VI,
-                ModelCatalog.TTS_SUPERTONIC, ModelCatalog.mtPack(s.mtModelUrl)).forEach {
+            (ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), s.mtModelUrl, QualityTier.STANDARD) + ModelCatalog.ASR_VI).forEach {
                 assertTrue("CI 没有放好模型：${it.id}", app.models.isInstalled(it))
             }
         }
@@ -110,14 +112,16 @@ class OnDeviceTest {
 
     @Test
     fun c_recognizeRealSpeech() {
-        val rec = SpeechRecognizer(app.models) { 4 }
+        // 标准档：英语走 NeMo Parakeet 110M（NeMo CTC），中文/日语走 SenseVoice
+        val rec = SpeechRecognizer(app.models, { QualityTier.STANDARD }) { 4 }
         for ((name, lang) in listOf("en.wav" to Lang.EN, "zh.wav" to Lang.ZH, "ja.wav" to Lang.JA)) {
             val wav = File(src, name)
             if (!wav.exists()) continue
             val t = System.currentTimeMillis()
             val text = rec.recognize(lang, readWav16k(wav))
-            log("ASR $name (${System.currentTimeMillis() - t} ms): $text")
+            log("ASR $name [${ModelCatalog.asrPackFor(lang, QualityTier.STANDARD).id}] (${System.currentTimeMillis() - t} ms): $text")
             assertTrue("识别结果为空：$name", text.isNotBlank())
+            if (lang == Lang.EN) assertTrue("英语识别结果不像英文：$text", text.count { it in 'a'..'z' || it in 'A'..'Z' } >= 5)
         }
         rec.release()
     }

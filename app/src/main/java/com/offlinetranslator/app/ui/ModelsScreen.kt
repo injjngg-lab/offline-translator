@@ -72,6 +72,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.offlinetranslator.app.core.ConversationController
+import com.offlinetranslator.app.core.QualityTier
 import com.offlinetranslator.app.model.ModelCatalog
 import com.offlinetranslator.app.model.ModelPack
 import kotlinx.coroutines.CancellationException
@@ -93,9 +94,18 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
     var confirmDelete by remember { mutableStateOf<ModelPack?>(null) }
 
     val needed = remember(refresh) {
-        ModelCatalog.packsFor(listOf(settings.myLang, settings.partnerLang), settings.mtModelUrl).map { it.id }.toSet()
+        ModelCatalog.packsFor(listOf(settings.myLang, settings.partnerLang), settings.mtModelUrl, settings.qualityTier)
+            .map { it.id }.toSet()
     }
-    val all = remember(refresh) { ModelCatalog.allPacks(settings.mtModelUrl) }
+    // 当前档位的全部模型，加上另一档位已下载的识别模型（方便删除腾空间）
+    val all = remember(refresh) {
+        val tier = settings.qualityTier
+        val current = ModelCatalog.allPacks(settings.mtModelUrl, tier)
+        val others = QualityTier.entries.filter { it != tier }
+            .flatMap { ModelCatalog.allAsrPacks(it) }
+            .filter { p -> current.none { it.id == p.id } && models.isInstalled(p) }
+        (current + others).distinctBy { it.id }
+    }
     val mtPack = all.first { it.id == "mt" }
     val installedIds = remember(refresh) { all.filter { models.isInstalled(it) }.map { it.id }.toSet() }
     val neededPacks = all.filter { it.id in needed }
