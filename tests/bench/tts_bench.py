@@ -250,8 +250,12 @@ def main():
                     r = None
                 if r is None:
                     break
-                got = True
                 wav, sr, dt, fdt = r
+                if len(wav) < sr // 10:
+                    examples.append((lang, name, text, "（失败：没有合成出声音）"))
+                    print(name, lang, "空音频", flush=True)
+                    break
+                got = True
                 sf.write(OUT / f"{lang}-{i+1}-{name.split('（')[0].replace(' ', '')}.wav", wav, sr)
                 hyp = listen(lang, wav, sr)
                 ref_n, hyp_n = norm(text, lang), norm(hyp, lang)
