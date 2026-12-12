@@ -2,38 +2,79 @@ package com.offlinetranslator.app.ui
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.CloudDownload
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.GraphicEq
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.Pause
+import androidx.compose.material.icons.outlined.RecordVoiceOver
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.Wifi
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.offlinetranslator.app.core.ConversationController
 import com.offlinetranslator.app.model.ModelCatalog
 import com.offlinetranslator.app.model.ModelPack
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -44,22 +85,33 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val progress = remember { mutableStateMapOf<String, Float>() }
     val errors = remember { mutableStateMapOf<String, String>() }
+    /** 用户点了“暂停”的模型，记住暂停时的进度；再点下载会断点续传 */
+    val paused = remember { mutableStateMapOf<String, Float>() }
     val jobs = remember { HashMap<String, Job>() }
-    var refresh by remember { mutableStateOf(0) }
+    var refresh by remember { mutableIntStateOf(0) }
+    var importing by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf<ModelPack?>(null) }
 
     val needed = remember(refresh) {
         ModelCatalog.packsFor(listOf(settings.myLang, settings.partnerLang), settings.mtModelUrl).map { it.id }.toSet()
     }
     val all = remember(refresh) { ModelCatalog.allPacks(settings.mtModelUrl) }
     val mtPack = all.first { it.id == "mt" }
+    val installedIds = remember(refresh) { all.filter { models.isInstalled(it) }.map { it.id }.toSet() }
+    val neededPacks = all.filter { it.id in needed }
+    val optionalPacks = all.filter { it.id !in needed }
 
     fun start(pack: ModelPack) {
         if (jobs[pack.id]?.isActive == true) return
         errors.remove(pack.id)
-        progress[pack.id] = 0f
+        progress[pack.id] = paused.remove(pack.id) ?: 0f
         jobs[pack.id] = scope.launch {
             try {
                 models.install(pack) { p -> progress[pack.id] = p }
+            } catch (e: CancellationException) {
+                // 用户暂停（或离开页面）：不是错误，记住进度，下次断点续传
+                paused[pack.id] = progress[pack.id] ?: 0f
+                throw e
             } catch (e: Exception) {
                 errors[pack.id] = e.message ?: "下载失败"
             } finally {
@@ -71,75 +123,457 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
 
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
+            errors.remove(mtPack.id)
+            paused.remove(mtPack.id)
             progress[mtPack.id] = 0f
+            importing = true
             jobs[mtPack.id] = scope.launch {
                 try {
                     models.importMtModel(uri, mtPack) { p -> progress[mtPack.id] = p }
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     errors[mtPack.id] = e.message ?: "导入失败"
                 } finally {
+                    importing = false
                     progress.remove(mtPack.id); refresh++
                 }
             }
         }
     }
 
-    Column(Modifier.fillMaxSize()) {
-    ScreenHeader("模型管理", onBack = onBack) {
-        TextButton(onClick = onBack) { Text("返回对话") }
-    }
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        Text(
-            "当前语言：我说${settings.myLang.label}，对方说${settings.partnerLang.label}。标“需要”的模型都装好后即可完全离线使用。建议连 Wi-Fi 下载。",
-            fontSize = 13.sp, color = Color.LightGray,
-        )
-        Row(Modifier.padding(vertical = 8.dp)) {
-            Button(onClick = { all.filter { it.id in needed && !models.isInstalled(it) }.forEach { start(it) } }) {
-                Text("一键下载所需模型")
+    val missingNeeded = neededPacks.filter { it.id !in installedIds }
+    val downloadingNeeded = missingNeeded.filter { progress.containsKey(it.id) }
+
+    Column(Modifier.fillMaxSize().background(AppColors.Background)) {
+        ScreenHeader("模型管理", onBack = onBack)
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item(key = "overview") {
+                OverviewCard(
+                    pair = "${settings.myLang.label} ⇄ ${settings.partnerLang.label}",
+                    total = neededPacks.size,
+                    ready = neededPacks.size - missingNeeded.size,
+                    totalMb = neededPacks.sumOf { it.approxMb.toLong() },
+                    remainingMb = missingNeeded.sumOf { it.approxMb.toLong() },
+                    inFlight = downloadingNeeded.sumOf { (progress[it.id] ?: 0f).toDouble() }.toFloat(),
+                    downloading = downloadingNeeded.isNotEmpty(),
+                    onDownloadAll = { missingNeeded.forEach { start(it) } },
+                    onPauseAll = { downloadingNeeded.forEach { jobs[it.id]?.cancel() } },
+                    onDone = onBack,
+                )
             }
-        }
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(all, key = { it.id }) { pack ->
-                val installed = remember(refresh) { models.isInstalled(pack) }
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(12.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(pack.title, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                            if (installed) Text("✓ 已就绪", color = Color(0xFF4ADE80), fontSize = 12.sp)
-                            else if (pack.id in needed) Text("需要", color = Color(0xFFFFB74D), fontSize = 12.sp)
-                        }
-                        Text(
-                            if (installed) "已安装（约 ${models.installedSizeMb(pack)} MB）" else "未安装，约 ${pack.approxMb} MB",
-                            fontSize = 12.sp, color = Color.LightGray,
-                        )
-                        if (pack.note.isNotBlank()) Text(pack.note, fontSize = 12.sp, color = Color.Gray)
-                        progress[pack.id]?.let {
-                            LinearProgressIndicator(progress = { it }, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp))
-                        }
-                        errors[pack.id]?.let { Text(it, color = Color(0xFFFF8A80), fontSize = 12.sp) }
-                        Row {
-                            if (progress.containsKey(pack.id)) {
-                                OutlinedButton(onClick = { jobs[pack.id]?.cancel() }) { Text("暂停") }
-                            } else if (!installed) {
-                                Button(onClick = { start(pack) }) { Text("下载") }
-                            } else {
-                                OutlinedButton(onClick = { models.delete(pack); refresh++ }) { Text("删除") }
-                            }
-                            if (pack.id == "mt" && !progress.containsKey(pack.id)) {
-                                Spacer(Modifier.width(8.dp))
-                                OutlinedButton(onClick = { importer.launch(arrayOf("*/*")) }) { Text("从手机导入") }
-                            }
-                        }
-                    }
+
+            item(key = "h-needed") { ListHeader("当前语言需要") }
+            items(neededPacks, key = { it.id }) { pack ->
+                ModelCard(
+                    pack = pack,
+                    needed = true,
+                    installed = pack.id in installedIds,
+                    installedMb = if (pack.id in installedIds) remember(refresh) { models.installedSizeMb(pack) } else 0L,
+                    progress = progress[pack.id],
+                    pausedAt = paused[pack.id],
+                    error = errors[pack.id],
+                    importing = importing && pack.id == mtPack.id,
+                    onDownload = { start(pack) },
+                    onPause = { jobs[pack.id]?.cancel() },
+                    onDelete = { confirmDelete = pack },
+                    onImport = { importer.launch(arrayOf("*/*")) },
+                )
+            }
+
+            if (optionalPacks.isNotEmpty()) {
+                item(key = "h-optional") { ListHeader("其他语言（可选）") }
+                items(optionalPacks, key = { it.id }) { pack ->
+                    ModelCard(
+                        pack = pack,
+                        needed = false,
+                        installed = pack.id in installedIds,
+                        installedMb = if (pack.id in installedIds) remember(refresh) { models.installedSizeMb(pack) } else 0L,
+                        progress = progress[pack.id],
+                        pausedAt = paused[pack.id],
+                        error = errors[pack.id],
+                        importing = importing && pack.id == mtPack.id,
+                        onDownload = { start(pack) },
+                        onPause = { jobs[pack.id]?.cancel() },
+                        onDelete = { confirmDelete = pack },
+                        onImport = { importer.launch(arrayOf("*/*")) },
+                    )
                 }
             }
-            item {
-                Text(
+
+            item(key = "thai-tip") {
+                InfoNote(
                     "泰语朗读使用手机系统自带的朗读引擎。如果泰语念不出来，请在手机设置里搜索“文字转语音”，下载泰语语音包。",
-                    fontSize = 12.sp, color = Color.Gray, modifier = Modifier.padding(vertical = 12.dp),
                 )
             }
         }
     }
+
+    confirmDelete?.let { pack ->
+        val sizeMb = remember(pack.id, refresh) { models.installedSizeMb(pack) }
+        AlertDialog(
+            onDismissRequest = { confirmDelete = null },
+            containerColor = AppColors.Surface,
+            titleContentColor = AppColors.Text,
+            textContentColor = AppColors.TextDim,
+            icon = { Icon(Icons.Outlined.DeleteOutline, null, tint = AppColors.Danger) },
+            title = { Text("删除这个模型？") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(pack.title, fontWeight = FontWeight.SemiBold, color = AppColors.Text, fontSize = AppType.body)
+                    Text("将释放约 ${formatMb(sizeMb)} 空间，之后需要重新下载才能使用。", fontSize = AppType.body)
+                    if (pack.id in needed) {
+                        Text(
+                            "当前语言对需要它，删除后将无法离线对话。",
+                            fontSize = AppType.body,
+                            color = AppColors.Danger,
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    models.delete(pack)
+                    errors.remove(pack.id)
+                    paused.remove(pack.id)
+                    confirmDelete = null
+                    refresh++
+                }) { Text("删除", color = AppColors.Danger, fontWeight = FontWeight.SemiBold) }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("取消") } },
+        )
+    }
 }
+
+@Composable
+private fun OverviewCard(
+    pair: String,
+    total: Int,
+    ready: Int,
+    totalMb: Long,
+    remainingMb: Long,
+    inFlight: Float,
+    downloading: Boolean,
+    onDownloadAll: () -> Unit,
+    onPauseAll: () -> Unit,
+    onDone: () -> Unit,
+) {
+    val allReady = total > 0 && ready >= total
+    val accent = if (allReady) AppColors.Success else AppColors.Primary
+    AppCard(Modifier.animateContentSize(tween(AppMotion.ENTER_MS))) {
+        Column(Modifier.padding(20.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.size(48.dp).clip(CircleShape).background(accent.copy(alpha = 0.12f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        if (allReady) Icons.Outlined.CheckCircle else Icons.Outlined.CloudDownload,
+                        contentDescription = null,
+                        tint = accent,
+                        modifier = Modifier.size(26.dp),
+                    )
+                }
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(pair, fontSize = AppType.caption, fontWeight = FontWeight.SemiBold, color = AppColors.TextDim)
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        when {
+                            allReady -> "全部就绪"
+                            downloading -> "正在下载"
+                            else -> "还需下载 ${formatMb(remainingMb)}"
+                        },
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = AppColors.Text,
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(16.dp))
+            val fraction = if (total == 0) 1f else ((ready + inFlight) / total).coerceIn(0f, 1f)
+            val animated by animateFloatAsState(fraction, tween(300), label = "overall")
+            LinearProgressIndicator(
+                progress = { animated },
+                modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)),
+                color = accent,
+                trackColor = AppColors.SurfaceHigh,
+                strokeCap = StrokeCap.Round,
+            )
+            Spacer(Modifier.height(8.dp))
+            Row {
+                Text(
+                    "已就绪 $ready / $total",
+                    fontSize = AppType.caption,
+                    color = AppColors.TextDim,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    if (downloading) "${(fraction * 100).toInt()}%" else "共约 ${formatMb(totalMb)}",
+                    fontSize = AppType.caption,
+                    color = AppColors.TextDim,
+                )
+            }
+
+            Spacer(Modifier.height(16.dp))
+            Text(
+                if (allReady) "已可完全离线对话，语音只在本机处理。"
+                else "建议连接 Wi-Fi。下载时请停留在本页，离开会暂停，回来可从断点继续。",
+                fontSize = AppType.body,
+                lineHeight = 20.sp,
+                color = AppColors.TextDim,
+            )
+            Spacer(Modifier.height(16.dp))
+            when {
+                allReady -> Button(
+                    onClick = onDone,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = AppColors.Success, contentColor = Color.White),
+                ) { Text("开始对话", fontSize = AppType.source, fontWeight = FontWeight.SemiBold) }
+
+                downloading -> OutlinedButton(
+                    onClick = onPauseAll,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                ) {
+                    Icon(Icons.Outlined.Pause, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("全部暂停", fontSize = AppType.source)
+                }
+
+                else -> Button(
+                    onClick = onDownloadAll,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = AppColors.Primary, contentColor = Color.White),
+                ) {
+                    Icon(Icons.Outlined.Download, null, Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("一键下载所需模型", fontSize = AppType.source, fontWeight = FontWeight.SemiBold)
+                }
+            }
+            if (!allReady) {
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Outlined.Wifi, null, tint = AppColors.TextDim, modifier = Modifier.size(14.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("支持断点续传", fontSize = AppType.caption, color = AppColors.TextDim)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ListHeader(text: String) {
+    Text(
+        text,
+        fontSize = AppType.caption,
+        fontWeight = FontWeight.SemiBold,
+        color = AppColors.TextDim,
+        letterSpacing = 0.4.sp,
+        modifier = Modifier.padding(start = 16.dp, top = 12.dp),
+    )
+}
+
+private fun iconFor(pack: ModelPack): ImageVector = when {
+    pack.id == "vad" -> Icons.Outlined.GraphicEq
+    pack.id.startsWith("asr") -> Icons.Outlined.Mic
+    pack.id == "mt" -> Icons.Outlined.Translate
+    pack.id.startsWith("tts") -> Icons.Outlined.RecordVoiceOver
+    else -> Icons.Outlined.Download
+}
+
+@Composable
+private fun ModelCard(
+    pack: ModelPack,
+    needed: Boolean,
+    installed: Boolean,
+    installedMb: Long,
+    progress: Float?,
+    pausedAt: Float?,
+    error: String?,
+    importing: Boolean,
+    onDownload: () -> Unit,
+    onPause: () -> Unit,
+    onDelete: () -> Unit,
+    onImport: () -> Unit,
+) {
+    val active = progress != null
+    AppCard(Modifier.animateContentSize(tween(AppMotion.ENTER_MS))) {
+        Column(Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.Top) {
+                IconTile(iconFor(pack), if (installed) AppColors.Success else AppColors.Primary)
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        pack.title,
+                        fontSize = AppType.source,
+                        fontWeight = FontWeight.SemiBold,
+                        color = AppColors.Text,
+                        lineHeight = 22.sp,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        when {
+                            installed -> "已安装 · ${formatMb(installedMb)}"
+                            importing -> "正在从手机导入"
+                            else -> "约 ${formatMb(pack.approxMb.toLong())}"
+                        },
+                        fontSize = AppType.caption,
+                        color = AppColors.TextDim,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                when {
+                    installed -> StatusBadge("已就绪", AppColors.Success, Icons.Outlined.CheckCircle)
+                    needed -> StatusBadge("需要", AppColors.Warning)
+                    else -> StatusBadge("可选", AppColors.TextDim)
+                }
+            }
+
+            if (pack.note.isNotBlank() && !installed) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    pack.note,
+                    fontSize = AppType.caption,
+                    lineHeight = 17.sp,
+                    color = AppColors.TextDim,
+                    modifier = Modifier.padding(start = 48.dp),
+                )
+            }
+
+            // 进度（下载中或已暂停）
+            val shown = progress ?: pausedAt
+            AnimatedVisibility(
+                visible = shown != null && !installed,
+                enter = expandVertically(tween(AppMotion.ENTER_MS)) + fadeIn(tween(AppMotion.ENTER_MS)),
+                exit = shrinkVertically(tween(AppMotion.EXIT_MS)) + fadeOut(tween(AppMotion.EXIT_MS)),
+            ) {
+                val p = (shown ?: 0f).coerceIn(0f, 1f)
+                val animated by animateFloatAsState(p, tween(300), label = "pack")
+                Column(Modifier.padding(start = 48.dp, top = 12.dp)) {
+                    LinearProgressIndicator(
+                        progress = { animated },
+                        modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)),
+                        color = if (active) AppColors.Primary else AppColors.TextDim,
+                        trackColor = AppColors.SurfaceHigh,
+                        strokeCap = StrokeCap.Round,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Row {
+                        Text(
+                            (if (active) (if (importing) "导入中 " else "下载中 ") else "已暂停 ") + "${(p * 100).toInt()}%",
+                            fontSize = AppType.caption,
+                            fontWeight = FontWeight.Medium,
+                            color = if (active) AppColors.Primary else AppColors.TextDim,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(
+                            "${(p * pack.approxMb).toInt()} / ${pack.approxMb} MB",
+                            fontSize = AppType.caption,
+                            color = AppColors.TextDim,
+                        )
+                    }
+                }
+            }
+
+            // 错误
+            AnimatedVisibility(
+                visible = error != null && !active,
+                enter = expandVertically(tween(AppMotion.ENTER_MS)) + fadeIn(tween(AppMotion.ENTER_MS)),
+                exit = shrinkVertically(tween(AppMotion.EXIT_MS)) + fadeOut(tween(AppMotion.EXIT_MS)),
+            ) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth().padding(start = 48.dp, top = 12.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    color = AppColors.Danger.copy(alpha = 0.10f),
+                    contentColor = AppColors.Danger,
+                ) {
+                    Row(Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.ErrorOutline, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            error ?: "",
+                            fontSize = AppType.caption,
+                            lineHeight = 17.sp,
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = onDownload) {
+                            Icon(Icons.Outlined.Refresh, null, Modifier.size(16.dp), tint = AppColors.Danger)
+                            Spacer(Modifier.width(4.dp))
+                            Text("重试", color = AppColors.Danger, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
+            }
+
+            // 操作
+            Spacer(Modifier.height(12.dp))
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (pack.id == "mt" && !active && !installed) {
+                    OutlinedButton(onClick = onImport, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
+                        Icon(Icons.Outlined.FolderOpen, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("从手机导入")
+                    }
+                }
+                when {
+                    active -> OutlinedButton(onClick = onPause, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
+                        Icon(Icons.Outlined.Pause, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(if (importing) "取消" else "暂停")
+                    }
+
+                    !installed -> FilledTonalButton(
+                        onClick = onDownload,
+                        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = AppColors.Primary.copy(alpha = 0.12f),
+                            contentColor = AppColors.Primary,
+                        ),
+                    ) {
+                        Icon(Icons.Outlined.Download, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(if (pausedAt != null) "继续下载" else "下载")
+                    }
+
+                    else -> TextButton(onClick = onDelete) {
+                        Icon(Icons.Outlined.DeleteOutline, null, Modifier.size(18.dp), tint = AppColors.Danger)
+                        Spacer(Modifier.width(4.dp))
+                        Text("删除", color = AppColors.Danger)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun InfoNote(text: String) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        shape = CardShape,
+        color = AppColors.SurfaceHigh.copy(alpha = 0.6f),
+        contentColor = AppColors.TextDim,
+    ) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.Top) {
+            Icon(Icons.Outlined.Info, null, Modifier.size(18.dp))
+            Spacer(Modifier.width(12.dp))
+            Text(text, fontSize = AppType.caption, lineHeight = 18.sp)
+        }
+    }
 }

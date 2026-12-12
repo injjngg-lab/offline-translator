@@ -1,0 +1,735 @@
+package com.offlinetranslator.app.ui
+
+import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings as AndroidSettings
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.SwapVert
+import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
+import com.offlinetranslator.app.core.ConversationController
+import com.offlinetranslator.app.core.Lang
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.util.Locale
+import kotlin.math.abs
+
+private const val PAGE_WELCOME = 0
+private const val PAGE_LANGS = 1
+private const val PAGE_MIC = 2
+private const val PAGE_MODELS = 3
+private const val PAGE_COUNT = 4
+
+/**
+ * 首次启动引导：欢迎 → 选语言 → 麦克风说明 → 准备模型。
+ * 走完（或在最后一页点按钮）后 settings.onboarded = true，再由 [onFinish] 决定去模型页还是对话页。
+ * 自己处理 WindowInsets：背景铺满全屏，内容避开状态栏、导航栏和刘海。
+ */
+@Composable
+fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
+    val context = LocalContext.current
+    val settings = controller.settings
+    val pager = rememberPagerState(pageCount = { PAGE_COUNT })
+    val scope = rememberCoroutineScope()
+
+    var myLang by remember { mutableStateOf(settings.myLang) }
+    var partnerLang by remember { mutableStateOf(settings.partnerLang) }
+    var micGranted by remember { mutableStateOf(context.hasMic()) }
+    var micDenied by remember { mutableStateOf(false) }
+    // 被拒且系统不再弹窗（“不再询问”），只能去系统设置里开
+    var micBlocked by remember { mutableStateOf(false) }
+
+    fun goTo(page: Int) {
+        scope.launch {
+            pager.animateScrollToPage(
+                page.coerceIn(0, PAGE_COUNT - 1),
+                animationSpec = tween(300, easing = FastOutSlowInEasing),
+            )
+        }
+    }
+
+    fun finish() {
+        settings.myLang = myLang
+        settings.partnerLang = partnerLang
+        settings.onboarded = true
+        onFinish()
+    }
+
+    val micLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        micGranted = ok
+        micDenied = !ok
+        micBlocked = !ok && context.findActivity()
+            ?.shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO) == false
+    }
+
+    // 授权成功后稍作停留，让用户看到“已允许”，再自动翻到下一页
+    LaunchedEffect(micGranted) {
+        if (micGranted && pager.currentPage == PAGE_MIC) {
+            delay(600)
+            if (pager.currentPage == PAGE_MIC) goTo(PAGE_MODELS)
+        }
+    }
+    // 翻页时、以及从系统设置回到 App 时重新检查权限
+    LaunchedEffect(pager.currentPage) {
+        micGranted = context.hasMic()
+        if (micGranted) { micDenied = false; micBlocked = false }
+    }
+    val lifecycle = (context.findActivity() as? LifecycleOwner)?.lifecycle
+    DisposableEffect(lifecycle) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME && context.hasMic()) {
+                micGranted = true; micDenied = false; micBlocked = false
+            }
+        }
+        lifecycle?.addObserver(observer)
+        onDispose { lifecycle?.removeObserver(observer) }
+    }
+
+    BackHandler(enabled = pager.currentPage > 0) { goTo(pager.currentPage - 1) }
+
+    val missing = remember(myLang, partnerLang) { controller.missingPacks() }
+
+    Box(Modifier.fillMaxSize().background(AppColors.Background)) {
+        Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+            // 顶部：上一步 / 跳过
+            Row(
+                Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = pager.currentPage > 0,
+                        enter = fadeIn(tween(AppMotion.ENTER_MS)),
+                        exit = fadeOut(tween(AppMotion.EXIT_MS)),
+                    ) {
+                        IconButton(onClick = { goTo(pager.currentPage - 1) }) {
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, "上一步", tint = AppColors.Text)
+                        }
+                    }
+                }
+                Spacer(Modifier.weight(1f))
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = pager.currentPage < PAGE_MODELS,
+                    enter = fadeIn(tween(AppMotion.ENTER_MS)),
+                    exit = fadeOut(tween(AppMotion.EXIT_MS)),
+                ) {
+                    TextButton(onClick = { goTo(PAGE_MODELS) }) {
+                        Text("跳过", color = AppColors.TextDim, fontSize = AppType.body)
+                    }
+                }
+            }
+
+            HorizontalPager(
+                state = pager,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                beyondViewportPageCount = 1,
+            ) { page ->
+                // 翻页时内容轻微淡出、缩小，比生硬平移更有层次
+                val offset = abs((pager.currentPage - page) + pager.currentPageOffsetFraction).coerceIn(0f, 1f)
+                Box(
+                    Modifier.fillMaxSize().graphicsLayer {
+                        alpha = 1f - offset * 0.6f
+                        val s = 1f - offset * 0.06f
+                        scaleX = s; scaleY = s
+                    },
+                ) {
+                    when (page) {
+                        PAGE_WELCOME -> WelcomePage()
+                        PAGE_LANGS -> LanguagePage(
+                            myLang = myLang,
+                            partnerLang = partnerLang,
+                            onMyLang = { l ->
+                                if (l == partnerLang) partnerLang = myLang
+                                myLang = l
+                                settings.myLang = myLang; settings.partnerLang = partnerLang
+                            },
+                            onPartnerLang = { l ->
+                                if (l == myLang) myLang = partnerLang
+                                partnerLang = l
+                                settings.myLang = myLang; settings.partnerLang = partnerLang
+                            },
+                            onSwap = {
+                                val t = myLang; myLang = partnerLang; partnerLang = t
+                                settings.myLang = myLang; settings.partnerLang = partnerLang
+                            },
+                        )
+                        PAGE_MIC -> MicPage(
+                            granted = micGranted,
+                            denied = micDenied,
+                        )
+                        else -> ModelsPage(
+                            myLang = myLang,
+                            partnerLang = partnerLang,
+                            missing = missing.map { it.title to it.approxMb },
+                            freeBytes = remember { runCatching { context.filesDir.usableSpace }.getOrDefault(0L) },
+                        )
+                    }
+                }
+            }
+
+            // 底部：页码点 + 主按钮
+            Column(
+                Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 16.dp, top = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                PageDots(current = pager.currentPage, count = PAGE_COUNT)
+                Spacer(Modifier.height(20.dp))
+
+                val page = pager.currentPage
+                val primaryLabel = when (page) {
+                    PAGE_WELCOME -> "开始设置"
+                    PAGE_LANGS -> "下一步"
+                    PAGE_MIC -> if (micGranted) "下一步" else if (micBlocked) "去系统设置开启" else "允许使用麦克风"
+                    else -> if (missing.isEmpty()) "已就绪，开始使用" else "去下载 · ${formatSize(missing.sumOf { it.approxMb })}"
+                }
+                Button(
+                    onClick = {
+                        when (page) {
+                            PAGE_MIC -> when {
+                                micGranted -> goTo(PAGE_MODELS)
+                                micBlocked -> context.openAppSettings()
+                                else -> micLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                            }
+                            PAGE_MODELS -> finish()
+                            else -> goTo(page + 1)
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = AppColors.Me, contentColor = Color.White),
+                ) {
+                    AnimatedContent(
+                        targetState = primaryLabel,
+                        transitionSpec = {
+                            fadeIn(tween(AppMotion.ENTER_MS)) togetherWith fadeOut(tween(AppMotion.EXIT_MS))
+                        },
+                        label = "primary",
+                    ) { label ->
+                        Text(label, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+
+                // 次要操作占固定高度，避免翻页时主按钮上下跳动
+                Box(Modifier.fillMaxWidth().height(44.dp), contentAlignment = Alignment.Center) {
+                    when {
+                        page == PAGE_MIC && !micGranted -> TextButton(onClick = { goTo(PAGE_MODELS) }) {
+                            Text("暂不允许", color = AppColors.TextDim, fontSize = AppType.body)
+                        }
+                        page == PAGE_MODELS && missing.isNotEmpty() -> Text(
+                            "下载完成后即可完全离线使用",
+                            color = AppColors.TextDim, fontSize = AppType.caption,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ───────────────────────────── 各页 ─────────────────────────────
+
+@Composable
+private fun WelcomePage() {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        BridgeIllustration(Modifier.size(width = 260.dp, height = 200.dp))
+        Spacer(Modifier.height(40.dp))
+        Text(
+            "不联网也能对话翻译",
+            fontSize = 28.sp, fontWeight = FontWeight.Bold, color = AppColors.Text,
+            textAlign = TextAlign.Center, lineHeight = 36.sp,
+        )
+        Spacer(Modifier.height(12.dp))
+        Text(
+            "语音不离开手机",
+            fontSize = 18.sp, color = AppColors.TextDim, textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(28.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FeatureChip(Icons.Rounded.CloudOff, "离线可用")
+            FeatureChip(Icons.Rounded.Lock, "本机处理")
+        }
+    }
+}
+
+@Composable
+private fun FeatureChip(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String) {
+    Row(
+        Modifier.clip(CircleShape).background(AppColors.SurfaceHigh).padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, tint = AppColors.TextDim, modifier = Modifier.size(14.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(text, fontSize = AppType.caption, color = AppColors.TextDim)
+    }
+}
+
+@Composable
+private fun LanguagePage(
+    myLang: Lang,
+    partnerLang: Lang,
+    onMyLang: (Lang) -> Unit,
+    onPartnerLang: (Lang) -> Unit,
+    onSwap: () -> Unit,
+) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
+    ) {
+        Spacer(Modifier.height(8.dp))
+        PageTitle("你们说什么语言？", "之后可在对话页随时切换")
+        Spacer(Modifier.height(28.dp))
+
+        SectionLabel("我说", AppColors.Me)
+        Spacer(Modifier.height(10.dp))
+        LangGrid(selected = myLang, accent = AppColors.Me, onPick = onMyLang)
+
+        Box(Modifier.fillMaxWidth().padding(vertical = 14.dp), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier.size(44.dp).clip(CircleShape).background(AppColors.SurfaceHigh)
+                    .clickable(role = Role.Button, onClick = onSwap)
+                    .semantics { contentDescription = "互换语言" },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Rounded.SwapVert, null, tint = AppColors.Text)
+            }
+        }
+
+        SectionLabel("对方说", AppColors.Partner)
+        Spacer(Modifier.height(10.dp))
+        LangGrid(selected = partnerLang, accent = AppColors.Partner, onPick = onPartnerLang)
+        Spacer(Modifier.height(16.dp))
+    }
+}
+
+@Composable
+private fun SectionLabel(text: String, color: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(8.dp).clip(CircleShape).background(color))
+        Spacer(Modifier.width(8.dp))
+        Text(text, fontSize = AppType.body, fontWeight = FontWeight.SemiBold, color = AppColors.Text)
+    }
+}
+
+@Composable
+private fun LangGrid(selected: Lang, accent: Color, onPick: (Lang) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Lang.entries.chunked(3).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                row.forEach { lang ->
+                    LangCard(lang, lang == selected, accent, Modifier.weight(1f)) { onPick(lang) }
+                }
+                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LangCard(lang: Lang, selected: Boolean, accent: Color, modifier: Modifier, onClick: () -> Unit) {
+    val bg by animateColorAsState(
+        if (selected) accent.copy(alpha = 0.12f) else AppColors.Surface, tween(AppMotion.ENTER_MS), label = "bg",
+    )
+    val border by animateColorAsState(
+        if (selected) accent else AppColors.SurfaceHigh, tween(AppMotion.ENTER_MS), label = "border",
+    )
+    val shape = RoundedCornerShape(16.dp)
+    Box(
+        modifier.heightIn(min = 72.dp).clip(shape).background(bg)
+            .border(BorderStroke(if (selected) 2.dp else 1.dp, border), shape)
+            .clickable(role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 12.dp),
+    ) {
+        Column(Modifier.align(Alignment.CenterStart)) {
+            Text(
+                lang.label, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+                color = if (selected) accent else AppColors.Text, maxLines = 1,
+            )
+            if (lang.nativeName != lang.label) {
+                Spacer(Modifier.height(2.dp))
+                Text(lang.nativeName, fontSize = AppType.caption, color = AppColors.TextDim, maxLines = 1)
+            }
+        }
+        if (selected) {
+            Box(
+                Modifier.align(Alignment.TopEnd).size(18.dp).clip(CircleShape).background(accent),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Rounded.Check, null, tint = Color.White, modifier = Modifier.size(12.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun MicPage(granted: Boolean, denied: Boolean) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        val tint by animateColorAsState(if (granted) AppColors.Success else AppColors.Me, tween(AppMotion.ENTER_MS), label = "mic")
+        Box(
+            Modifier.size(120.dp).clip(CircleShape).background(tint.copy(alpha = 0.12f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                Modifier.size(80.dp).clip(CircleShape).background(tint),
+                contentAlignment = Alignment.Center,
+            ) {
+                AnimatedContent(
+                    targetState = granted,
+                    transitionSpec = { fadeIn(tween(AppMotion.ENTER_MS)) togetherWith fadeOut(tween(AppMotion.EXIT_MS)) },
+                    label = "micIcon",
+                ) { ok ->
+                    Icon(
+                        if (ok) Icons.Rounded.Check else Icons.Rounded.Mic, null,
+                        tint = Color.White, modifier = Modifier.size(40.dp),
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(36.dp))
+        Text(
+            if (granted) "麦克风已允许" else "需要使用麦克风",
+            fontSize = 24.sp, fontWeight = FontWeight.Bold, color = AppColors.Text, textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(12.dp))
+        Text(
+            "只用于实时识别你们说的话",
+            fontSize = AppType.source, color = AppColors.TextDim, textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(28.dp))
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(AppColors.Surface)
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            PromiseRow("录音不保存")
+            PromiseRow("不上传到任何服务器")
+            PromiseRow("识别全程在手机上完成")
+        }
+        if (denied && !granted) {
+            Spacer(Modifier.height(16.dp))
+            Text(
+                "没有麦克风权限将无法语音翻译，可稍后在系统设置中开启",
+                fontSize = AppType.caption, color = AppColors.Warning, textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PromiseRow(text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Rounded.CheckCircle, null, tint = AppColors.Success, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(10.dp))
+        Text(text, fontSize = AppType.body, color = AppColors.Text)
+    }
+}
+
+@Composable
+private fun ModelsPage(myLang: Lang, partnerLang: Lang, missing: List<Pair<String, Int>>, freeBytes: Long) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
+    ) {
+        Spacer(Modifier.height(8.dp))
+        val total = missing.sumOf { it.second }
+        if (missing.isEmpty()) {
+            PageTitle("一切就绪", "${myLang.label} ⇄ ${partnerLang.label} 已可离线使用")
+            Spacer(Modifier.height(48.dp))
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier.size(120.dp).clip(CircleShape).background(AppColors.Success.copy(alpha = 0.12f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Rounded.CheckCircle, null, tint = AppColors.Success, modifier = Modifier.size(64.dp))
+                }
+            }
+            return@Column
+        }
+
+        PageTitle(
+            "下载离线模型",
+            "${myLang.label} ⇄ ${partnerLang.label} 对话约 ${formatSize(total)}，只需下载一次",
+        )
+        Spacer(Modifier.height(24.dp))
+
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(AppColors.Surface),
+        ) {
+            missing.forEachIndexed { i, (title, mb) ->
+                if (i > 0) Box(Modifier.fillMaxWidth().padding(start = 56.dp).height(1.dp).background(AppColors.SurfaceHigh))
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        Modifier.size(28.dp).clip(CircleShape).background(AppColors.Me.copy(alpha = 0.12f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(Icons.Rounded.Download, null, tint = AppColors.Me, modifier = Modifier.size(16.dp))
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Text(title, fontSize = AppType.body, color = AppColors.Text, modifier = Modifier.weight(1f))
+                    Spacer(Modifier.width(8.dp))
+                    Text(formatSize(mb), fontSize = AppType.body, color = AppColors.TextDim)
+                }
+            }
+            Box(Modifier.fillMaxWidth().height(1.dp).background(AppColors.SurfaceHigh))
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("合计", fontSize = AppType.body, fontWeight = FontWeight.SemiBold, color = AppColors.Text, modifier = Modifier.weight(1f))
+                Text(formatSize(total), fontSize = AppType.source, fontWeight = FontWeight.SemiBold, color = AppColors.Text)
+            }
+        }
+
+        Spacer(Modifier.height(16.dp))
+        val lowSpace = freeBytes > 0 && freeBytes < total * 1024L * 1024L * 3 / 2
+        HintRow(Icons.Rounded.Wifi, "建议连接 Wi-Fi 后下载", AppColors.TextDim)
+        if (freeBytes > 0) {
+            Spacer(Modifier.height(8.dp))
+            HintRow(
+                Icons.Rounded.Download,
+                "手机剩余空间 ${formatSize((freeBytes / (1024L * 1024L)).toInt())}" + if (lowSpace) "，可能不够" else "",
+                if (lowSpace) AppColors.Warning else AppColors.TextDim,
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+    }
+}
+
+@Composable
+private fun HintRow(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, color: Color) {
+    Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, tint = color, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(text, fontSize = AppType.caption, color = color)
+    }
+}
+
+@Composable
+private fun PageTitle(title: String, subtitle: String) {
+    Text(title, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = AppColors.Text, lineHeight = 34.sp)
+    Spacer(Modifier.height(8.dp))
+    Text(subtitle, fontSize = AppType.body, color = AppColors.TextDim, lineHeight = 20.sp)
+}
+
+// ───────────────────────────── 组件 ─────────────────────────────
+
+@Composable
+private fun PageDots(current: Int, count: Int) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.semantics { contentDescription = "第 ${current + 1} 页，共 $count 页" },
+    ) {
+        repeat(count) { i ->
+            val active = i == current
+            val w by animateDpAsState(if (active) 22.dp else 6.dp, tween(AppMotion.ENTER_MS), label = "dotW")
+            val c by animateColorAsState(
+                if (active) AppColors.Me else AppColors.TextDim.copy(alpha = 0.3f), tween(AppMotion.ENTER_MS), label = "dotC",
+            )
+            Box(Modifier.height(6.dp).width(w).clip(CircleShape).background(c))
+        }
+    }
+}
+
+/**
+ * 欢迎插画：两个交叠的对话气泡（我方蓝、对方橙），中间一道拱桥把两边连起来。
+ * 首次出现时用 300ms 的缩放淡入。
+ */
+@Composable
+private fun BridgeIllustration(modifier: Modifier = Modifier) {
+    val me = AppColors.Me
+    val partner = AppColors.Partner
+    val bg = AppColors.Background
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { progress.animateTo(1f, tween(300, easing = FastOutSlowInEasing)) }
+
+    Canvas(
+        modifier.graphicsLayer {
+            alpha = progress.value
+            val s = 0.92f + 0.08f * progress.value
+            scaleX = s; scaleY = s
+        },
+    ) {
+        val w = size.width
+        val h = size.height
+        val bw = w * 0.58f
+        val bh = h * 0.56f
+        val r = bh * 0.32f
+
+        // 柔和的底光
+        drawCircle(me.copy(alpha = 0.08f), radius = w * 0.46f, center = Offset(w * 0.42f, h * 0.52f))
+        drawCircle(partner.copy(alpha = 0.08f), radius = w * 0.40f, center = Offset(w * 0.60f, h * 0.48f))
+
+        // 左：我方气泡（尾巴朝左下）
+        val leftTop = Offset(w * 0.02f, h * 0.30f)
+        drawBubble(leftTop, Size(bw, bh), r, me, tailLeft = true)
+        // 右：对方气泡（尾巴朝右下），半透明叠在上面，交叠处呈混色
+        val rightTop = Offset(w - bw - w * 0.02f, h * 0.08f)
+        drawBubble(rightTop, Size(bw, bh), r, partner.copy(alpha = 0.92f), tailLeft = false)
+
+        // 桥：拱 + 桥面 + 吊索，白色线条贯穿两个气泡
+        val stroke = h * 0.028f
+        val deckY = h * 0.60f
+        val x0 = w * 0.16f
+        val x1 = w * 0.84f
+        val arcTop = h * 0.30f
+        val arc = Path().apply {
+            moveTo(x0, deckY)
+            quadraticTo((x0 + x1) / 2f, arcTop - (deckY - arcTop) * 0.9f, x1, deckY)
+        }
+        val line = Color.White.copy(alpha = 0.95f)
+        drawPath(arc, line, style = Stroke(width = stroke, cap = StrokeCap.Round))
+        drawLine(line, Offset(x0 - w * 0.04f, deckY), Offset(x1 + w * 0.04f, deckY), strokeWidth = stroke, cap = StrokeCap.Round)
+        // 吊索：按二次贝塞尔求拱上的点
+        val ctrlY = arcTop - (deckY - arcTop) * 0.9f
+        for (i in 1..5) {
+            val t = i / 6f
+            val x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * ((x0 + x1) / 2f) + t * t * x1
+            val y = (1 - t) * (1 - t) * deckY + 2 * (1 - t) * t * ctrlY + t * t * deckY
+            drawLine(line.copy(alpha = 0.7f), Offset(x, y), Offset(x, deckY), strokeWidth = stroke * 0.55f, cap = StrokeCap.Round)
+        }
+        // 两端的小圆点代表两个人
+        drawCircle(bg, radius = stroke * 1.6f, center = Offset(x0 - w * 0.04f, deckY))
+        drawCircle(line, radius = stroke * 1.1f, center = Offset(x0 - w * 0.04f, deckY))
+        drawCircle(bg, radius = stroke * 1.6f, center = Offset(x1 + w * 0.04f, deckY))
+        drawCircle(line, radius = stroke * 1.1f, center = Offset(x1 + w * 0.04f, deckY))
+    }
+}
+
+private fun DrawScope.drawBubble(topLeft: Offset, size: Size, radius: Float, color: Color, tailLeft: Boolean) {
+    drawRoundRect(color, topLeft, size, CornerRadius(radius, radius))
+    val tw = size.width * 0.16f
+    val th = size.height * 0.26f
+    val bottom = topLeft.y + size.height
+    val tail = Path().apply {
+        if (tailLeft) {
+            val x = topLeft.x + size.width * 0.18f
+            moveTo(x, bottom - 1f)
+            lineTo(x + tw, bottom - 1f)
+            lineTo(x - tw * 0.35f, bottom + th)
+        } else {
+            val x = topLeft.x + size.width * 0.82f
+            moveTo(x, bottom - 1f)
+            lineTo(x - tw, bottom - 1f)
+            lineTo(x + tw * 0.35f, bottom + th)
+        }
+        close()
+    }
+    drawPath(tail, color)
+}
+
+// ───────────────────────────── 工具 ─────────────────────────────
+
+private fun formatSize(mb: Int): String =
+    if (mb >= 1024) String.format(Locale.US, "%.1f GB", mb / 1024f) else "$mb MB"
+
+private fun Context.hasMic(): Boolean =
+    ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
+private fun Context.openAppSettings() {
+    runCatching {
+        startActivity(
+            Intent(AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }
+}
