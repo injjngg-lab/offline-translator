@@ -163,3 +163,24 @@ jobs:
           gh release view ci-screenshots > /dev/null 2>&1 || \
             gh release create ci-screenshots --prerelease --title "CI 界面截图" --notes "模拟器自动截图，每次测试覆盖"
           gh release upload ci-screenshots shots/*.png --clobber
+      - name: 性能报告脚本自测
+        if: always()
+        run: python3 tests/ci/test_perf_report.py
+      - name: 性能报告（对照 tests/perf/budgets.json，默认只警告；仓库变量 PERF_STRICT=1 时超标或退步超 10% 判失败）
+        if: always()
+        env:
+          PERF_STRICT: ${{ vars.PERF_STRICT || '0' }}
+        run: |
+          python3 tests/ci/perf_report.py --budgets tests/perf/budgets.json \
+            --results perf-results.json perf-coldstart.json --output perf-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf-results
+          path: |
+            perf-results.json
+            perf-coldstart.json
+            perf-report.json
+            perf-test.txt
+            perf-log.txt
+          if-no-files-found: ignore
