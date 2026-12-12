@@ -51,3 +51,9 @@ adb logcat -d -s OnDeviceTest:I TranslatorCore:E AndroidRuntime:E DEBUG:F libc:F
 cat device-log.txt
 grep -q "FAILURES!!!\|INSTRUMENTATION_FAILED\|Process crashed" device-test.txt && exit 1
 grep -q "OK (" device-test.txt
+DEVICE_RC=$?
+# 性能基准：结果只供报告（tests/ci/perf_report.py），不影响上面整机测试的结论
+if [ "$DEVICE_RC" -eq 0 ]; then
+  ./tests/ci/run_perf_tests.sh || echo "性能基准未完整完成（不影响整机测试结果）"
+fi
+exit $DEVICE_RC
