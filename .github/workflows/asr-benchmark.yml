@@ -1,0 +1,67 @@
+name: 识别模型对比（Rumble-2-Flash / Qwen3-ASR vs 现有）
+
+on:
+  push:
+    branches: [ claude/project-thread-lbp2ky ]
+    paths: [ 'tests/bench/**', '.github/workflows/asr-benchmark.yml' ]
+  workflow_dispatch:
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install sherpa-onnx==1.13.7 numpy soundfile pyarrow
+      - name: 下载现有识别模型
+        run: |
+          mkdir -p models
+          for u in $(grep -E '^asr-' tests/model_urls.txt | cut -f2); do curl -fsSL "$u" | tar xj -C models; done
+          ls models
+      - name: 下载 FLEURS 测试录音（中英日越泰）
+        run: |
+          mkdir -p data
+          for c in cmn_hans_cn en_us ja_jp vi_vn th_th; do
+            curl -fsSL -o data/$c.parquet "https://huggingface.co/api/datasets/google/fleurs/parquet/$c/test/0.parquet"
+          done
+          ls -lh data
+      - name: 下载 Rumble-2-Flash 和 Qwen3-ASR-0.6B
+        run: |
+          mkdir -p qm
+          H=https://huggingface.co
+          curl -fsSL -o qm/rumble.gguf $H/AtomicChat/Rumble-2-Flash-GGUF/resolve/main/Rumble-2-Flash-AD-Q5_K_M.gguf
+          curl -fsSL -o qm/rumble-mm.gguf $H/AtomicChat/Rumble-2-Flash-GGUF/resolve/main/mmproj-Rumble-2-Flash-Q8_0.gguf
+          curl -fsSL -o qm/qwen.gguf $H/ggml-org/Qwen3-ASR-0.6B-GGUF/resolve/main/Qwen3-ASR-0.6B-Q8_0.gguf
+          curl -fsSL -o qm/qwen-mm.gguf $H/ggml-org/Qwen3-ASR-0.6B-GGUF/resolve/main/mmproj-Qwen3-ASR-0.6B-Q8_0.gguf
+          curl -fsSL -o qm/tail.patch $H/datasets/AtomicChat/Rumble-2-Flash-GGUF-metrics/resolve/main/scripts/qwen3a-tail.patch
+          ls -lh qm
+      - name: 编译 llama-server（App 同版本 b13002，打补尾部补零修复）
+        run: |
+          git clone -q --depth 1 --branch b13002 https://github.com/ggml-org/llama.cpp.git llama
+          cd llama
+          if git apply --check ../qm/tail.patch 2>/dev/null; then git apply ../qm/tail.patch; echo "PATCH=已打补丁" >> $GITHUB_ENV; else echo "PATCH=补丁不适用(未打)" >> $GITHUB_ENV; fi
+          cmake -B build -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF > /dev/null
+          cmake --build build -j$(nproc) --target llama-server > /dev/null
+          ls build/bin
+      - name: 启动两个服务
+        run: |
+          T=$(nproc)
+          nohup llama/build/bin/llama-server -m qm/rumble.gguf --mmproj qm/rumble-mm.gguf -t $T -c 4096 --port 8081 > rumble.log 2>&1 &
+          nohup llama/build/bin/llama-server -m qm/qwen.gguf --mmproj qm/qwen-mm.gguf -t $T -c 4096 --port 8082 > qwen.log 2>&1 &
+          for p in 8081 8082; do for i in $(seq 120); do curl -sf localhost:$p/health && break; sleep 2; done; done
+      - name: 对比测试
+        env:
+          N: '30'
+          SERVERS: 'Rumble-2-Flash=http://127.0.0.1:8081,Qwen3-ASR-0.6B=http://127.0.0.1:8082'
+        run: |
+          python3 tests/bench/asr_bench.py data models report-asr.md
+          { echo; echo "llama.cpp 补丁：$PATCH；CPU：$(nproc) 核 $(lscpu | grep 'Model name' | cut -d: -f2)"; } >> report-asr.md
+          cat report-asr.md >> "$GITHUB_STEP_SUMMARY"
+      - name: 服务日志
+        if: always()
+        run: tail -30 rumble.log; tail -30 qwen.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: asr-bench-report, path: report-asr.md }
