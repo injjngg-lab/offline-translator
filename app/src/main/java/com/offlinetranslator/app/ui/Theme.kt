@@ -12,6 +12,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,40 +24,119 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** 全 App 统一配色：深色底，蓝色为主色，青绿色为辅色 */
+/**
+ * 设计系统（见商业化产品方案“设计规范”）：
+ * 主色深海蓝 #1F4FD8 = 我方；辅色珊瑚橙 #FF7A59 = 对方；浅色/深色各自单独调色，跟随系统。
+ * 所有界面颜色从这里取，不要在页面里写死颜色。
+ */
+data class Palette(
+    val dark: Boolean,
+    val background: Color,
+    val surface: Color,
+    val surfaceHigh: Color,
+    val text: Color,
+    val textDim: Color,
+    val me: Color,          // 我方主色（按钮、我方气泡）
+    val partner: Color,     // 对方主色（对方气泡、聆听状态）
+    val success: Color,
+    val warning: Color,
+    val danger: Color,
+    val myPane: Color,
+    val partnerPane: Color,
+    val bar: Color,
+)
+
+val LightPalette = Palette(
+    dark = false,
+    background = Color(0xFFF7F8FA),
+    surface = Color(0xFFFFFFFF),
+    surfaceHigh = Color(0xFFEDEFF3),
+    text = Color(0xFF1A1C1E),
+    textDim = Color(0xFF5F6368),
+    me = Color(0xFF1F4FD8),
+    partner = Color(0xFFFF7A59),
+    success = Color(0xFF1E9E5A),
+    warning = Color(0xFFF2A100),
+    danger = Color(0xFFD93025),
+    myPane = Color(0xFFF2F5FD),
+    partnerPane = Color(0xFFFFF5F1),
+    bar = Color(0xFFFFFFFF),
+)
+
+val DarkPalette = Palette(
+    dark = true,
+    background = Color(0xFF0F1115),
+    surface = Color(0xFF171A20),
+    surfaceHigh = Color(0xFF232731),
+    text = Color(0xFFE8EAED),
+    textDim = Color(0xFF9AA0A6),
+    me = Color(0xFF5B83F0),        // 深色下提亮，保证对比度
+    partner = Color(0xFFFF8A6B),
+    success = Color(0xFF3DBE7A),
+    warning = Color(0xFFF5B83D),
+    danger = Color(0xFFF2675C),
+    myPane = Color(0xFF121722),
+    partnerPane = Color(0xFF1C1513),
+    bar = Color(0xFF0A0C10),
+)
+
+val LocalPalette = staticCompositionLocalOf { LightPalette }
+
+/** 页面里用的颜色快捷方式（必须在 Composable 里读取） */
 object AppColors {
-    val Background = Color(0xFF0E1116)
-    val Surface = Color(0xFF161B22)
-    val SurfaceHigh = Color(0xFF212833)
-    val Primary = Color(0xFF4C8DFF)
-    val Accent = Color(0xFF2DD4BF)
-    val Danger = Color(0xFFEF4444)
-    val TextDim = Color(0xFF9AA4B2)
-    /** 对方半屏、我方半屏的底色（略带冷暖区分，一眼分清两边） */
-    val PartnerPane = Color(0xFF141C2B)
-    val MyPane = Color(0xFF12201C)
-    val Bar = Color(0xFF0A0D12)
+    val Background: Color @Composable get() = LocalPalette.current.background
+    val Surface: Color @Composable get() = LocalPalette.current.surface
+    val SurfaceHigh: Color @Composable get() = LocalPalette.current.surfaceHigh
+    val Text: Color @Composable get() = LocalPalette.current.text
+    val TextDim: Color @Composable get() = LocalPalette.current.textDim
+    val Primary: Color @Composable get() = LocalPalette.current.me
+    val Me: Color @Composable get() = LocalPalette.current.me
+    val Partner: Color @Composable get() = LocalPalette.current.partner
+    val Accent: Color @Composable get() = LocalPalette.current.partner
+    val Success: Color @Composable get() = LocalPalette.current.success
+    val Warning: Color @Composable get() = LocalPalette.current.warning
+    val Danger: Color @Composable get() = LocalPalette.current.danger
+    val MyPane: Color @Composable get() = LocalPalette.current.myPane
+    val PartnerPane: Color @Composable get() = LocalPalette.current.partnerPane
+    val Bar: Color @Composable get() = LocalPalette.current.bar
 }
 
-private val scheme = darkColorScheme(
-    primary = AppColors.Primary,
-    onPrimary = Color.White,
-    secondary = AppColors.Accent,
-    onSecondary = Color(0xFF00201C),
-    background = AppColors.Background,
-    onBackground = Color(0xFFE6EAF0),
-    surface = AppColors.Surface,
-    onSurface = Color(0xFFE6EAF0),
-    surfaceVariant = AppColors.SurfaceHigh,
-    onSurfaceVariant = AppColors.TextDim,
-    surfaceContainer = AppColors.Surface,
-    surfaceContainerHigh = AppColors.SurfaceHigh,
-    surfaceContainerHighest = AppColors.SurfaceHigh,
-    error = AppColors.Danger,
+/** 字号规范：译文 28sp，原文 16sp，界面文字 14sp */
+object AppType {
+    val translation = 28.sp
+    val source = 16.sp
+    val body = 14.sp
+    val caption = 12.sp
+}
+
+/** 动效规范：进入 250ms 减速，退出 200ms，所有动效不超过 300ms */
+object AppMotion {
+    const val ENTER_MS = 250
+    const val EXIT_MS = 200
+}
+
+private fun schemeOf(p: Palette) = if (p.dark) darkColorScheme(
+    primary = p.me, onPrimary = Color.White, secondary = p.partner, onSecondary = Color.White,
+    background = p.background, onBackground = p.text, surface = p.surface, onSurface = p.text,
+    surfaceVariant = p.surfaceHigh, onSurfaceVariant = p.textDim,
+    surfaceContainer = p.surface, surfaceContainerHigh = p.surfaceHigh, surfaceContainerHighest = p.surfaceHigh,
+    error = p.danger, outline = p.textDim.copy(alpha = 0.4f), outlineVariant = p.surfaceHigh,
+) else lightColorScheme(
+    primary = p.me, onPrimary = Color.White, secondary = p.partner, onSecondary = Color.White,
+    background = p.background, onBackground = p.text, surface = p.surface, onSurface = p.text,
+    surfaceVariant = p.surfaceHigh, onSurfaceVariant = p.textDim,
+    surfaceContainer = p.surface, surfaceContainerHigh = p.surfaceHigh, surfaceContainerHighest = p.surfaceHigh,
+    surfaceContainerLow = p.background, surfaceContainerLowest = p.surface,
+    error = p.danger, outline = p.textDim.copy(alpha = 0.4f), outlineVariant = p.surfaceHigh,
 )
 
 @Composable
-fun AppTheme(content: @Composable () -> Unit) = MaterialTheme(colorScheme = scheme, content = content)
+fun AppTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+    val p = if (dark) DarkPalette else LightPalette
+    CompositionLocalProvider(LocalPalette provides p) {
+        MaterialTheme(colorScheme = schemeOf(p), content = content)
+    }
+}
 
 /** 设置页、模型页通用的顶部标题栏：返回箭头 + 标题 + 右侧操作 */
 @Composable
