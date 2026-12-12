@@ -9,12 +9,14 @@ import android.speech.tts.UtteranceProgressListener
 import com.k2fsa.sherpa.onnx.GenerationConfig
 import com.k2fsa.sherpa.onnx.OfflineTts
 import com.k2fsa.sherpa.onnx.OfflineTtsConfig
-import com.k2fsa.sherpa.onnx.OfflineTtsKokoroModelConfig
+import com.k2fsa.sherpa.onnx.OfflineTtsMatchaModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsSupertonicModelConfig
+import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.model.ModelCatalog
 import com.offlinetranslator.app.model.ModelManager
+import com.offlinetranslator.app.model.ModelPack
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -39,8 +41,9 @@ import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * 朗读：英/日/越用 Supertonic 3、中文用 Kokoro 多语 v1.1（sherpa-onnx 离线模型）边生成边播放；
- * 泰语（没有可商用的离线模型），或离线模型未下载、加载失败时，改用手机系统自带的朗读引擎。
+ * 朗读：英/日/越用 Supertonic 3、中文用 Matcha zh-en（sherpa-onnx 离线模型）边生成边播放；
+ * 离线模型未下载、加载失败时，改用手机系统自带的朗读引擎。
+ * 泰语默认用系统朗读；手机没有泰语语音、且下载了可选的 MMS 泰语模型（[ModelCatalog.TTS_TH_MMS]）时改用该模型。
  *
  * 两种用法：
  * - [speak]：念一整段，挂起到念完（原有接口）；
@@ -50,8 +53,6 @@ import java.util.concurrent.atomic.AtomicLong
 class Speaker(
     private val context: Context,
     private val models: ModelManager,
-    /** 中文 Kokoro 音色编号（见 [KokoroVoices]），每句朗读时读取，设置改了立即生效 */
-    private val zhVoiceSid: () -> Int = { KokoroVoices.ZH_DEFAULT_SID },
     private val threads: () -> Int,
 ) {
     private val engines = HashMap<String, OfflineTts>()
@@ -64,6 +65,11 @@ class Speaker(
     private val systemReady = CompletableDeferred<Boolean>()
     /** 系统朗读当前设置的语言，避免每句都 setLanguage */
     @Volatile private var systemLocale: Locale? = null
+    /**
+     * 手机系统朗读没有语音的语言（与是否改用离线模型无关，只反映系统本身）。
+     * 用来决定泰语是否改用可选的 MMS 离线模型；与 [missingSystemVoices] 分开，避免两者互相依赖来回切换。
+     */
+    @Volatile private var systemLacking: Set<Lang> = emptySet()
 
     // ---- 播放队列 ----
     private data class QueueItem(val text: String, val lang: Lang, val speed: Float, val generation: Int)
@@ -101,16 +107,17 @@ class Speaker(
     /** 该语言当前是否走系统朗读（没有离线朗读模型、模型未下载或加载失败） */
     fun usesSystemVoice(lang: Lang): Boolean = !hasOfflineVoice(lang)
 
-    /** 重新检查需要系统朗读的语言是否都有语音（用户装完语音包回到 App 时可调用） */
+    /** 重新检查需要系统朗读的语言是否都有语音（用户装完语音包、下载完模型回到 App 时可调用） */
     suspend fun refreshSystemVoices(): Set<Lang> {
-        val missing = Lang.entries.filter { usesSystemVoice(it) && !systemSupports(it) }.toSet()
+        systemLacking = Lang.entries.filter { !systemSupports(it) }.toSet()
+        val missing = Lang.entries.filter { usesSystemVoice(it) && it in systemLacking }.toSet()
         _missingSystemVoices.value = missing
         return missing
     }
 
     /**
      * 把一句加入播放队列，按加入顺序依次念，立即返回。
-     * 泰语走系统朗读，中/英/日/越走离线模型（未下载或加载失败时退回系统朗读）。
+     * 中/英/日/越走离线模型（未下载或加载失败时退回系统朗读）；泰语走系统朗读（手机没有泰语语音时见 [offlinePackFor]）。
      */
     fun enqueue(text: String, lang: Lang, speed: Float = 1.0f) {
         if (text.isBlank()) return
@@ -153,12 +160,26 @@ class Speaker(
         return r >= TextToSpeech.LANG_AVAILABLE
     }
 
-    fun hasOfflineVoice(lang: Lang): Boolean = ModelCatalog.ttsPackFor(lang)?.let { pack ->
-        models.isInstalled(pack) && !isBroken(pack)
-    } == true
+    fun hasOfflineVoice(lang: Lang): Boolean = offlinePackFor(lang) != null
+
+    /**
+     * 该语言当前要用的离线朗读模型包，null 表示用系统朗读：
+     * - 有主模型（[ModelCatalog.ttsPackFor]）且已下载、没有加载失败过 → 主模型；
+     * - 泰语：系统没有泰语语音、且已下载可选的 MMS 泰语模型 → MMS；否则系统朗读。
+     */
+    private fun offlinePackFor(lang: Lang): ModelPack? {
+        ModelCatalog.ttsPackFor(lang)?.let { pack ->
+            if (models.isInstalled(pack) && !isBroken(pack)) return pack
+        }
+        if (lang == Lang.TH && lang in systemLacking) {
+            val mms = ModelCatalog.TTS_TH_MMS
+            if (models.isInstalled(mms) && !isBroken(mms)) return mms
+        }
+        return null
+    }
 
     /** 加载失败过的模型包：若之后重新下载过（.done 时间变了），允许再试一次 */
-    private fun isBroken(pack: com.offlinetranslator.app.model.ModelPack): Boolean {
+    private fun isBroken(pack: ModelPack): Boolean {
         val failedAt = brokenPacks[pack.id] ?: return false
         val installedAt = java.io.File(models.dirOf(pack), ".done").lastModified()
         if (installedAt > failedAt) { brokenPacks.remove(pack.id); return false }
@@ -173,32 +194,39 @@ class Speaker(
 
     /** 有离线模型就用离线模型；模型加载失败时记下并当场改用系统朗读，不让这句话丢掉 */
     private suspend fun speakAny(text: String, lang: Lang, speed: Float) {
-        if (hasOfflineVoice(lang)) {
-            val engine = try {
-                withContext(Dispatchers.Default) { engineFor(lang) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Throwable) {
-                // OfflineTts 构造失败抛 IllegalArgumentException；文件缺失抛 IOException；内存不足可能是 OutOfMemoryError
-                ModelCatalog.ttsPackFor(lang)?.let { brokenPacks[it.id] = System.currentTimeMillis() }
-                android.util.Log.w("Speaker", "离线朗读模型加载失败，改用系统朗读：${lang.code}", e)
-                _errors.tryEmit("${lang.label}离线朗读模型加载失败，已改用系统朗读（可到“模型管理”重新下载）")
-                refreshSystemVoices()
-                null
-            }
-            if (engine != null) {
-                withContext(Dispatchers.Default) { speakOffline(engine, text, lang, speed) }
-                return
-            }
+        if (speakOfflineOrNull(text, lang, speed)) return
+        try {
+            speakSystem(text, lang, speed)
+        } catch (e: IOException) {
+            // 系统刚发现没有该语言的语音（例如泰语）：若因此可以改用离线模型（MMS 泰语），这句当场改用它念
+            if (stopRequested || !speakOfflineOrNull(text, lang, speed)) throw e
         }
-        speakSystem(text, lang, speed)
     }
 
-    /** 提前加载离线朗读模型（Kokoro 首次加载需要一两秒），失败不抛异常，朗读时会退回系统朗读 */
+    /** 用离线模型念；没有可用的离线模型或加载失败时返回 false（由调用方改用系统朗读） */
+    private suspend fun speakOfflineOrNull(text: String, lang: Lang, speed: Float): Boolean {
+        val pack = offlinePackFor(lang) ?: return false
+        val engine = try {
+            withContext(Dispatchers.Default) { engineFor(pack) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            // OfflineTts 构造失败抛 IllegalArgumentException；文件缺失抛 IOException；内存不足可能是 OutOfMemoryError
+            brokenPacks[pack.id] = System.currentTimeMillis()
+            android.util.Log.w("Speaker", "离线朗读模型加载失败，改用系统朗读：${lang.code}", e)
+            _errors.tryEmit("${lang.label}离线朗读模型加载失败，已改用系统朗读（可到“模型管理”重新下载）")
+            refreshSystemVoices()
+            return false
+        }
+        withContext(Dispatchers.Default) { speakOffline(engine, pack, text, lang, speed) }
+        return true
+    }
+
+    /** 提前加载离线朗读模型（首次加载需要一点时间），失败不抛异常，朗读时会退回系统朗读 */
     fun preload(lang: Lang) {
-        if (!hasOfflineVoice(lang)) return
-        runCatching { engineFor(lang) }.onFailure { e ->
-            ModelCatalog.ttsPackFor(lang)?.let { brokenPacks[it.id] = System.currentTimeMillis() }
+        val pack = offlinePackFor(lang) ?: return
+        runCatching { engineFor(pack) }.onFailure { e ->
+            brokenPacks[pack.id] = System.currentTimeMillis()
             android.util.Log.w("Speaker", "预加载离线朗读模型失败：${lang.code}", e)
         }
     }
@@ -214,35 +242,48 @@ class Speaker(
     }
 
     @Synchronized
-    private fun engineFor(lang: Lang): OfflineTts {
-        val pack = ModelCatalog.ttsPackFor(lang) ?: throw IOException("该语言没有离线朗读模型")
+    private fun engineFor(pack: ModelPack): OfflineTts {
         engines[pack.id]?.let { return it }
         fun f(name: String) = models.findFile(pack) { it.name == name }?.path ?: throw IOException("朗读模型缺少 $name")
         fun onnx(prefix: String) = models.findOnnx(pack, prefix)?.path ?: throw IOException("朗读模型缺少 $prefix")
-        val cfg = if (pack.id == ModelCatalog.TTS_KOKORO_ZH.id) {
-            // 写法对照 sherpa-onnx v1.13.7 官方示例（kotlin-api-examples/test_tts.kt 的 testKokoroZhEn、
-            // android/SherpaOnnxTts 的 kokoro-multi-lang 示例）：
-            // - lexicon 传英、中两个词典，逗号分隔；
-            // - dictDir 不填：1.12.15 起不再需要，填了只会打日志；
-            // - lang 不填：填了会让句中的英文单词也按该语言交给 espeak 处理；不填时中文走 lexicon-zh，
-            //   其余文字按模型自带的 en-us 处理，最适合中文里夹英文的译文；
-            // - ruleFsts 负责中文电话号码、日期、数字的读法。
-            val dataDir = models.findDir(pack, "espeak-ng-data")?.path ?: throw IOException("朗读模型缺少 espeak-ng-data")
-            OfflineTtsConfig(
-                model = OfflineTtsModelConfig(
-                    kokoro = OfflineTtsKokoroModelConfig(
-                        model = onnx("model"),
-                        voices = f("voices.bin"),
-                        tokens = f("tokens.txt"),
-                        dataDir = dataDir,
-                        lexicon = listOf("lexicon-us-en.txt", "lexicon-zh.txt").joinToString(",") { f(it) },
+        val cfg = when (pack.id) {
+            ModelCatalog.TTS_ZH.id -> {
+                // Matcha zh-en：声学模型 + 单独下载的 vocos 声码器；lexicon/tokens/规则 FST 在压缩包解出的目录里
+                val dir = models.findFile(pack) { it.name == "lexicon.txt" }?.parentFile ?: throw IOException("朗读模型不完整")
+                val acoustic = models.findFile(pack) { it.name.startsWith("model-steps") && it.name.endsWith(".onnx") }
+                    ?: throw IOException("朗读模型不完整")
+                val vocoder = models.findFile(pack) { it.name.startsWith("vocos") && it.name.endsWith(".onnx") }
+                    ?: throw IOException("缺少声码器文件")
+                // 中文电话号码、日期、数字的读法；缺哪个就不传哪个
+                val fsts = listOf("phone-zh.fst", "date-zh.fst", "number-zh.fst")
+                    .map { java.io.File(dir, it) }.filter { it.exists() }.joinToString(",") { it.path }
+                OfflineTtsConfig(
+                    model = OfflineTtsModelConfig(
+                        matcha = OfflineTtsMatchaModelConfig(
+                            acousticModel = acoustic.path,
+                            vocoder = vocoder.path,
+                            lexicon = java.io.File(dir, "lexicon.txt").path,
+                            tokens = java.io.File(dir, "tokens.txt").path,
+                            dataDir = models.findDir(pack, "espeak-ng-data")?.path ?: "",
+                        ),
+                        numThreads = threads(),
                     ),
-                    numThreads = threads(),
-                ),
-                ruleFsts = listOf("phone-zh.fst", "date-zh.fst", "number-zh.fst").joinToString(",") { f(it) },
-            )
-        } else {
-            OfflineTtsConfig(
+                    ruleFsts = fsts,
+                )
+            }
+            ModelCatalog.TTS_TH_MMS.id -> {
+                // MMS 泰语 VITS：按字符建模，只需 model.onnx 和 tokens.txt（无 lexicon、无 espeak-ng-data）
+                OfflineTtsConfig(
+                    model = OfflineTtsModelConfig(
+                        vits = OfflineTtsVitsModelConfig(
+                            model = f("model.onnx"),
+                            tokens = f("tokens.txt"),
+                        ),
+                        numThreads = threads(),
+                    ),
+                )
+            }
+            else -> OfflineTtsConfig(
                 model = OfflineTtsModelConfig(
                     supertonic = OfflineTtsSupertonicModelConfig(
                         durationPredictor = onnx("duration_predictor"),
@@ -262,26 +303,26 @@ class Speaker(
         return tts
     }
 
-    /** 供自动化测试使用：只生成不播放，返回采样点数（只支持有离线模型的语言） */
+    /** 供自动化测试使用：只生成不播放，返回采样点数（只支持当前有离线模型的语言） */
     fun synthesize(text: String, lang: Lang): Int {
-        val tts = engineFor(lang)
-        return tts.generateWithConfig(text, generationConfig(lang, 1.0f)).samples.size
+        val pack = offlinePackFor(lang) ?: throw IOException("该语言没有可用的离线朗读模型")
+        val tts = engineFor(pack)
+        return tts.generateWithConfig(text, generationConfig(pack, lang, 1.0f)).samples.size
     }
 
     /**
      * 各模型的生成参数：
-     * - Kokoro（中文）：sid 为设置里的中文音色；不传 lang（理由见 [engineFor]）；
-     * - Supertonic：单一音色 sid=0，用 extra["lang"] 指定语言。
+     * - Supertonic：单一音色 sid=0，用 extra["lang"] 指定语言；
+     * - Matcha（中文）、MMS（泰语）：单说话人 sid=0，不需要 lang。
      */
-    private fun generationConfig(lang: Lang, speed: Float): GenerationConfig =
-        if (ModelCatalog.ttsPackFor(lang)?.id == ModelCatalog.TTS_KOKORO_ZH.id) {
-            val sid = zhVoiceSid().let { if (KokoroVoices.isZhVoice(it)) it else KokoroVoices.ZH_DEFAULT_SID }
-            GenerationConfig(speed = speed, sid = sid)
-        } else {
+    private fun generationConfig(pack: ModelPack, lang: Lang, speed: Float): GenerationConfig =
+        if (pack.id == ModelCatalog.TTS_SUPERTONIC.id) {
             GenerationConfig(speed = speed, sid = 0, extra = mapOf("lang" to lang.code))
+        } else {
+            GenerationConfig(speed = speed, sid = 0)
         }
 
-    private fun speakOffline(tts: OfflineTts, text: String, lang: Lang, speed: Float) {
+    private fun speakOffline(tts: OfflineTts, pack: ModelPack, text: String, lang: Lang, speed: Float) {
         val rate = tts.sampleRate()
         val minBuf = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT)
         val t = AudioTrack.Builder()
@@ -303,7 +344,7 @@ class Speaker(
             .build()
         track = t
         // 生成与播放分开：合成线程把每批音频放进队列马上继续合成下一批，播放线程负责写入 AudioTrack。
-        // Kokoro 合成较慢（实时率约 0.5–1），若在回调里阻塞写入，句与句之间会出现明显停顿。
+        // 合成较慢的模型（如 MMS 泰语，实时率约 0.7）若在回调里阻塞写入，句与句之间会出现明显停顿。
         val chunks = LinkedBlockingQueue<FloatArray>()
         val end = FloatArray(0)
         val written = AtomicLong(0)
@@ -337,8 +378,8 @@ class Speaker(
                     1
                 }
             }
-            // 边生成边播放：Kokoro 按句子分批生成，每批回调一次；Supertonic 同理
-            val gen = generationConfig(lang, speed)
+            // 边生成边播放：按句子分批生成，每批回调一次
+            val gen = generationConfig(pack, lang, speed)
             try {
                 tts.generateWithConfigAndCallback(text, gen, callback)
             } finally {
@@ -379,6 +420,7 @@ class Speaker(
                 throw IOException("系统朗读不支持${lang.label}，请在手机“文字转语音”设置里下载${lang.label}语音包")
             }
             systemLocale = lang.locale
+            systemLacking = systemLacking - lang
             _missingSystemVoices.update { it - lang }
         }
         tts.setSpeechRate(speed)
@@ -403,11 +445,15 @@ class Speaker(
         withTimeoutOrNull(limitMs) { done.await() }
     }
 
-    private fun markMissing(lang: Lang) = _missingSystemVoices.update { it + lang }
+    private fun markMissing(lang: Lang) {
+        systemLacking = systemLacking + lang
+        // 若因此改用离线模型（MMS 泰语），就不算“缺系统语音”，不提示用户去装语音包
+        if (usesSystemVoice(lang)) _missingSystemVoices.update { it + lang }
+    }
 
     @Synchronized
     fun retainOnly(langs: Collection<Lang>) {
-        val keep = langs.mapNotNull { ModelCatalog.ttsPackFor(it)?.id }.toSet()
+        val keep = langs.mapNotNull { offlinePackFor(it)?.id }.toSet()
         engines.keys.filter { it !in keep }.forEach { engines.remove(it)?.release() }
     }
 

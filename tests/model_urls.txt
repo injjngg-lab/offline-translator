@@ -1,8 +1,9 @@
 # 模型包 id <TAB> 下载地址。App 的 ModelCatalog（标准档 allPacks）必须与此一致（单元测试会检查），自动化测试也从这里下载。
-# 高质量档的大模型（几百 MB 起）不放进 CI。
+# 高质量档的大模型（几百 MB 起）和可选的泰语 MMS 朗读包（tts-th-mms）不放进 CI。
 vad	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx
 asr-sensevoice	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2
 asr-vi-30m	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-zipformer-vi-30M-int8-2026-02-09.tar.bz2
 asr-th	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-zipformer-thai-2024-06-20.tar.bz2
 tts-supertonic	https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2
-tts-kokoro-zh	https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-multi-lang-v1_1.tar.bz2
+tts-zh	https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/matcha-icefall-zh-en.tar.bz2
+tts-zh	https://github.com/k2-fsa/sherpa-onnx/releases/download/vocoder-models/vocos-16khz-univ.onnx

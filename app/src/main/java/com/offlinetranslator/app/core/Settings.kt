@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
-import com.offlinetranslator.app.tts.KokoroVoices
 
 /** 联网大模型预设。地址和模型名都可在设置里改；预设值上线前需再核对。 */
 data class LlmProvider(
@@ -156,14 +155,6 @@ class Settings(context: Context) {
     }
 
     private fun mtUrlKey(tier: QualityTier) = "mtModelUrl_${tier.name}"
-
-    /**
-     * 中文朗读（Kokoro 多语 v1.1）的音色编号：3–57 为中文女声，58–102 为中文男声。
-     * 超出范围时退回默认音色。
-     */
-    var zhVoiceSid: Int
-        get() = prefs.getInt("zhVoiceSid", KokoroVoices.ZH_DEFAULT_SID).let { if (KokoroVoices.isZhVoice(it)) it else KokoroVoices.ZH_DEFAULT_SID }
-        set(v) = prefs.edit().putInt("zhVoiceSid", if (KokoroVoices.isZhVoice(v)) v else KokoroVoices.ZH_DEFAULT_SID).apply()
 
     /** 翻译计算线程数。不能超过 CPU 核数：线程多于核数时 llama.cpp 会慢十几倍（CI 上实测）。 */
     var threads: Int

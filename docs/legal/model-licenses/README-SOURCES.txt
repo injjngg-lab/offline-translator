@@ -21,4 +21,4 @@
 - espeak-ng-COPYING-GPL-3.0.txt              https://raw.githubusercontent.com/espeak-ng/espeak-ng/master/COPYING
                                              （sherpa-onnx v1.13.7 使用的 fork https://github.com/csukuangfj/espeak-ng 同为 GPL-3.0）
 - sherpa-matcha-zh-en-tarball-README.md.txt  matcha-icefall-zh-en.tar.bz2 内 README（来源 modelscope dengcunqin/matcha_tts_zh_en_20251010，未声明许可）
-- sherpa-kokoro-multi-lang-v1_1-tarball-LICENSE.txt  kokoro-int8-multi-lang-v1_1.tar.bz2 内 LICENSE（Apache-2.0）
+- sherpa-kokoro-multi-lang-v1_1-tarball-LICENSE.txt  kokoro-int8-multi-lang-v1_1.tar.bz2 内 LICENSE（Apache-2.0；Kokoro 已下线，存档备查）

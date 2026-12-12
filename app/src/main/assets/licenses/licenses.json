@@ -42,11 +42,18 @@
     "file": "supertonic-3.txt"
   },
   {
-    "name": "Kokoro-82M v1.1-zh",
+    "name": "Matcha-TTS 中英文朗读模型（matcha-icefall-zh-en）+ Vocos 声码器",
     "usage": "朗读：中文",
-    "license": "Apache License 2.0",
-    "url": "https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh",
-    "file": "kokoro-v1.1-zh.txt"
+    "license": "上游未声明许可",
+    "url": "https://modelscope.cn/models/dengcunqin/matcha_tts_zh_en_20251010",
+    "file": "matcha-zh-en.txt"
+  },
+  {
+    "name": "Meta MMS 泰语朗读模型（MMS-TTS tha）",
+    "usage": "朗读：泰语（可选下载，仅限个人非商业使用）",
+    "license": "CC BY-NC 4.0（禁止商用）",
+    "url": "https://huggingface.co/facebook/mms-tts",
+    "file": "mms-tts-tha.txt"
   },
   {
     "name": "sherpa-onnx（新一代 Kaldi）",

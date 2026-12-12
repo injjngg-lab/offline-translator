@@ -117,21 +117,19 @@ asr_th = sherpa_onnx.OfflineRecognizer.from_transducer(
     tokens=str(find("sherpa-onnx-zipformer-thai*/tokens.txt")), num_threads=THREADS, model_type="transducer")
 asr_load = time.time() - t
 
-# 中文朗读：Kokoro 多语 v1.1（int8），配置与 App 的 Speaker.engineFor 一致（不传 lang、不传 dict_dir）。
-# 若模型目录里没有 Kokoro（例如只准备了部分模型），跳过中文朗读相关测试。
+# 中文朗读：Matcha zh-en + vocos-16khz-univ 声码器，配置与 App 的 Speaker.engineFor 一致。
+# 若模型目录里没有 Matcha（例如只准备了部分模型），跳过中文朗读相关测试。
 t = time.time()
 tts_zh = None
-ZH_SID = 3  # 与 App 默认中文音色一致（KokoroVoices.ZH_DEFAULT_SID，zf_001）
 try:
-    kdir = find("kokoro-*multi-lang-v1_1/voices.bin").parent
+    mdir = find("matcha-icefall-zh-en/lexicon.txt").parent
     tts_zh = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(
         model=sherpa_onnx.OfflineTtsModelConfig(
-            kokoro=sherpa_onnx.OfflineTtsKokoroModelConfig(
-                model=str(kdir / "model.int8.onnx") if (kdir / "model.int8.onnx").exists() else str(kdir / "model.onnx"), voices=str(kdir / "voices.bin"),
-                tokens=str(kdir / "tokens.txt"), data_dir=str(kdir / "espeak-ng-data"),
-                lexicon=",".join(str(kdir / f) for f in ["lexicon-us-en.txt", "lexicon-zh.txt"])),
+            matcha=sherpa_onnx.OfflineTtsMatchaModelConfig(
+                acoustic_model=str(mdir / "model-steps-3.onnx"), vocoder=str(find("vocos-16khz-univ.onnx")),
+                lexicon=str(mdir / "lexicon.txt"), tokens=str(mdir / "tokens.txt"), data_dir=str(mdir / "espeak-ng-data")),
             num_threads=THREADS),
-        rule_fsts=",".join(str(kdir / f) for f in ["phone-zh.fst", "date-zh.fst", "number-zh.fst"])))
+        rule_fsts=",".join(str(mdir / f) for f in ["phone-zh.fst", "date-zh.fst", "number-zh.fst"])))
 except FileNotFoundError:
     pass
 sdir = "sherpa-onnx-supertonic-3*"
@@ -158,10 +156,8 @@ def speak(lang: str, text: str):
     t = time.time()
     if lang == "zh":
         if tts_zh is None:
-            raise RuntimeError("电脑上没有中文离线朗读模型（Kokoro）")
-        cfg = sherpa_onnx.GenerationConfig()
-        cfg.sid = ZH_SID
-        audio = tts_zh.generate(text, cfg)
+            raise RuntimeError("电脑上没有中文离线朗读模型（Matcha）")
+        audio = tts_zh.generate(text, sid=0, speed=1.0)
     else:
         cfg = sherpa_onnx.GenerationConfig()
         cfg.extra["lang"] = lang

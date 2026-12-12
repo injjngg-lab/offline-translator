@@ -3,7 +3,6 @@ package com.offlinetranslator.app
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.core.QualityTier
 import com.offlinetranslator.app.core.Settings
-import com.offlinetranslator.app.tts.KokoroVoices
 import com.offlinetranslator.app.model.ModelCatalog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -23,7 +22,9 @@ class ModelCatalogTest {
     @Test
     fun catalogUrlsMatchTestedList() {
         val tested = urlList()
-        val packs = ModelCatalog.allPacks("https://example.com/m.gguf").filter { !ModelCatalog.isMtPack(it) }
+        // 可选的泰语 MMS 朗读包不进 CI（约 100 MB，默认不下载），不在清单里
+        val packs = ModelCatalog.allPacks("https://example.com/m.gguf")
+            .filter { !ModelCatalog.isMtPack(it) && it.id != ModelCatalog.TTS_TH_MMS.id }
         assertEquals(tested.keys, packs.map { it.id }.toSet())
         for (p in packs) {
             assertEquals("模型包 ${p.id} 的地址与自动化测试使用的不一致", tested[p.id], p.files.map { it.url })
@@ -106,7 +107,7 @@ class ModelCatalogTest {
         assertEquals(listOf("asr-sensevoice", "asr-en-parakeet-0.6b", "asr-ja-parakeet", "asr-vi-30m", "asr-th").toSet(),
             high.filter { it.startsWith("asr-") }.toSet())
         // 实测不如 SenseVoice 的模型已彻底下线，且在启动清理名单里
-        for (old in listOf("asr-en-parakeet-110m", "asr-zh-firered", "asr-vi")) {
+        for (old in listOf("asr-en-parakeet-110m", "asr-zh-firered", "asr-vi", "tts-kokoro-zh")) {
             assertFalse(old in std || old in high)
             assertTrue(old in ModelCatalog.OBSOLETE_PACK_IDS)
         }
@@ -119,34 +120,65 @@ class ModelCatalogTest {
 
     @Test
     fun ttsMapping() {
-        assertEquals("中文用 Kokoro 多语 v1.1", ModelCatalog.TTS_KOKORO_ZH, ModelCatalog.ttsPackFor(Lang.ZH))
-        assertTrue(ModelCatalog.TTS_KOKORO_ZH.files.single().url.endsWith("/tts-models/kokoro-int8-multi-lang-v1_1.tar.bz2"))
+        assertEquals("中文用 Matcha zh-en", ModelCatalog.TTS_ZH, ModelCatalog.ttsPackFor(Lang.ZH))
         listOf(Lang.EN, Lang.JA, Lang.VI).forEach { assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(it)) }
-        assertNull("泰语用系统朗读", ModelCatalog.ttsPackFor(Lang.TH))
+        assertNull("泰语默认用系统朗读", ModelCatalog.ttsPackFor(Lang.TH))
+    }
+
+    @Test
+    fun chineseMatchaPack() {
+        val p = ModelCatalog.TTS_ZH
+        // 沿用旧版包 id，旧用户已下载的目录可直接复用；不能出现在启动清理名单里
+        assertEquals("tts-zh", p.id)
+        assertTrue(p.id !in ModelCatalog.OBSOLETE_PACK_IDS)
+        assertEquals(
+            listOf(
+                "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/matcha-icefall-zh-en.tar.bz2",
+                "https://github.com/k2-fsa/sherpa-onnx/releases/download/vocoder-models/vocos-16khz-univ.onnx",
+            ),
+            p.files.map { it.url },
+        )
+        assertEquals("压缩包要解压，声码器是单个 .onnx 不解压", listOf(true, false), p.files.map { it.archive })
+        assertEquals("vocos-16khz-univ.onnx", p.files[1].fileName)
+        assertEquals("两档相同", listOf("tts-zh"),
+            QualityTier.entries.flatMap { t -> ModelCatalog.packsFor(listOf(Lang.ZH), "u", t) }.filter { it.id.startsWith("tts") }.map { it.id }.distinct())
+    }
+
+    @Test
+    fun noKokoroDownload() {
+        // Kokoro v1.1 实测太慢（实时率约 2），已下线：任何档位都不再下载，旧目录启动时清理
+        QualityTier.entries.forEach { t ->
+            assertTrue(ModelCatalog.allPacks("u", t).flatMap { it.files }.none { it.url.contains("kokoro", ignoreCase = true) })
+        }
+        assertTrue("tts-kokoro-zh" in ModelCatalog.OBSOLETE_PACK_IDS)
+    }
+
+    @Test
+    fun thaiMmsIsOptional() {
+        val p = ModelCatalog.TTS_TH_MMS
+        assertEquals("https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-mms-tha.tar.bz2", p.files.single().url)
+        assertTrue(p.files.single().archive)
+        assertTrue("MMS 是 CC-BY-NC 4.0，要在说明里注明", p.note.contains("CC-BY-NC"))
+        assertTrue(p.id !in ModelCatalog.OBSOLETE_PACK_IDS)
+        for (t in QualityTier.entries) {
+            // 只作为可选包出现在“全部模型”里，任何语言组合都不要求下载
+            assertTrue(ModelCatalog.allPacks("u", t).any { it.id == p.id })
+            for (a in Lang.entries) for (b in Lang.entries) {
+                assertFalse(ModelCatalog.packsFor(listOf(a, b), "u", t).any { it.id == p.id })
+            }
+        }
     }
 
     @Test
     fun packsForPairIncludeEverythingNeeded() {
         val ids = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.TH), "u").map { it.id }
-        assertEquals("泰语用系统朗读，中文需要 Kokoro", listOf("vad", "asr-sensevoice", "asr-th", "mt", "tts-kokoro-zh"), ids)
+        assertEquals("泰语默认用系统朗读，中文需要 Matcha", listOf("vad", "asr-sensevoice", "asr-th", "mt", "tts-zh"), ids)
         val zhEn = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u").map { it.id }
         assertTrue(zhEn.containsAll(listOf("vad", "asr-sensevoice", "mt", "tts-supertonic")))
         assertEquals("标准档中英共用 SenseVoice", 1, zhEn.count { it.startsWith("asr-") })
         assertEquals("模型包不应重复", zhEn.size, zhEn.toSet().size)
         val zhJa = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.JA), "u").map { it.id }
         assertEquals("标准档中日共用 SenseVoice", 1, zhJa.count { it.startsWith("asr-") })
-    }
-
-    @Test
-    fun noChineseMatchaDownload() {
-        // 中文朗读不得再要求下载任何不可商用的 Matcha 模型
-        val all = ModelCatalog.allPacks("u")
-        assertTrue(all.none { it.id == "tts-zh" })
-        assertTrue(all.flatMap { it.files }.none { it.url.contains("matcha", ignoreCase = true) || it.url.contains("vocos") })
-        assertTrue("tts-zh" in ModelCatalog.OBSOLETE_PACK_IDS)
-        // 新的中文朗读包不能和旧 Matcha 目录同名，否则启动清理会把它删掉
-        assertTrue(ModelCatalog.TTS_KOKORO_ZH.id !in ModelCatalog.OBSOLETE_PACK_IDS)
-        assertEquals(listOf("tts-kokoro-zh"), ModelCatalog.packsFor(listOf(Lang.ZH), "u").filter { it.id.startsWith("tts") }.map { it.id })
     }
 
     @Test
@@ -164,15 +196,6 @@ class ModelCatalogTest {
         assertEquals(std, ModelCatalog.mtPack(Settings.DEFAULT_MT_URL))
         assertEquals(Settings.DEFAULT_MT_URL, Settings.defaultMtUrl(QualityTier.STANDARD))
         assertTrue(Settings.LEGACY_DEFAULT_MT_URL in Settings.BUILTIN_MT_URLS)
-    }
-
-    @Test
-    fun kokoroVoices() {
-        assertEquals(103, KokoroVoices.NAMES.size)
-        assertEquals("zf_001", KokoroVoices.nameOf(KokoroVoices.ZH_DEFAULT_SID))
-        assertTrue(KokoroVoices.ZH_FEMALE.all { KokoroVoices.NAMES[it].startsWith("zf_") })
-        assertTrue(KokoroVoices.ZH_MALE.all { KokoroVoices.NAMES[it].startsWith("zm_") })
-        assertTrue(!KokoroVoices.isZhVoice(0) && !KokoroVoices.isZhVoice(103))
     }
 
     @Test

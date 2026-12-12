@@ -89,15 +89,28 @@ object ModelCatalog {
     )
 
     /**
-     * 中文朗读：Kokoro 多语 v1.1（int8，中英混读，103 个音色），基于 hexgrad/Kokoro-82M-v1.1-zh，Apache-2.0；
-     * 中文训练数据由专业数据公司 LongMaoData 授权提供（见模型卡），替代原先训练数据疑似不可商用的 Matcha。
-     * 包内：model.int8.onnx、voices.bin、tokens.txt、lexicon-us-en.txt、lexicon-zh.txt、lexicon-gb-en.txt、
-     * phone-zh.fst、date-zh.fst、number-zh.fst、espeak-ng-data/、dict/（jieba 词典，sherpa-onnx ≥ 1.12.15 已不用，解压后删掉）。
-     * 解压后约 215 MB，删去用不到的文件后约 194 MB。
+     * 中文朗读（两档相同）：Matcha zh-en（中英混读，16 kHz）+ 声码器 vocos-16khz-univ。
+     * 朗读回听实测（CI 2 线程）：错误率 0%、实时率 0.12，比 Kokoro v1.1（实时率约 2，每句要等 7 秒左右）快得多。
+     * 包内：model-steps-3.onnx、lexicon.txt、tokens.txt、phone-zh.fst、date-zh.fst、number-zh.fst、espeak-ng-data/；
+     * 声码器是单独的 .onnx 文件，下载到同一目录。包 id 沿用旧版的 "tts-zh"，旧版用户已下载的目录可直接复用。
      */
-    val TTS_KOKORO_ZH = ModelPack(
-        "tts-kokoro-zh", "朗读：中文（Kokoro 多语 v1.1）", 147,
-        listOf(gh("tts-models", "kokoro-int8-multi-lang-v1_1.tar.bz2", true)),
+    val TTS_ZH = ModelPack(
+        "tts-zh", "朗读：中文（Matcha）", 130,
+        listOf(
+            gh("tts-models", "matcha-icefall-zh-en.tar.bz2", true),
+            gh("vocoder-models", "vocos-16khz-univ.onnx", false),
+        ),
+    )
+
+    /**
+     * 泰语离线朗读（可选）：Meta MMS 泰语 VITS（sherpa-onnx 转换版 vits-mms-tha，包内 model.onnx、tokens.txt）。
+     * 泰语默认用手机系统朗读；只有手机没有泰语语音、且用户下载了本包时才用它（回听实测错误率 9.2%、实时率 0.66）。
+     * 不在任何必需下载清单里，只在“全部模型”里作为可选项出现。
+     */
+    val TTS_TH_MMS = ModelPack(
+        "tts-th-mms", "朗读：泰语 · 可选（Meta MMS，手机没有泰语语音时使用）", 103,
+        listOf(gh("tts-models", "vits-mms-tha.tar.bz2", true)),
+        note = "模型许可 CC-BY-NC 4.0（禁止商用），仅供个人非商业使用；手机已有泰语语音时无需下载",
     )
 
     /** 两个档位的翻译模型包 id：放在不同目录、不同文件名，切换档位不用删另一个 */
@@ -169,21 +182,22 @@ object ModelCatalog {
 
     /**
      * 各语言的离线朗读模型（标准、高质量两档相同）；返回 null 表示使用手机系统朗读：
-     * - 中文：Kokoro 多语 v1.1（未下载或加载失败时退回系统朗读）；
-     * - 泰语：没有可商用的离线朗读模型。
+     * - 中文：Matcha zh-en（未下载或加载失败时退回系统朗读）；
+     * - 泰语：默认系统朗读；手机没有泰语语音时，若已下载可选的 [TTS_TH_MMS] 则用它（见 Speaker）。
      */
     fun ttsPackFor(lang: Lang): ModelPack? = when (lang) {
         Lang.EN, Lang.JA, Lang.VI -> TTS_SUPERTONIC
-        Lang.ZH -> TTS_KOKORO_ZH
+        Lang.ZH -> TTS_ZH
         Lang.TH -> null
     }
 
     /**
      * 已下线的模型包目录（旧版本下载过），启动时清理掉以释放空间：
-     * "tts-zh" 是旧版中文 Matcha 朗读模型；"asr-vi" 是 2025-04-20 版越南语识别（已换成 30M 版 "asr-vi-30m"）；
+     * "tts-kokoro-zh" 是上一版中文 Kokoro 多语 v1.1 朗读模型（约 194 MB，实测太慢，已改回 Matcha "tts-zh"）；
+     * "asr-vi" 是 2025-04-20 版越南语识别（已换成 30M 版 "asr-vi-30m"）；
      * "asr-en-parakeet-110m"、"asr-zh-firered" 实测不如 SenseVoice，已不再使用。
      */
-    val OBSOLETE_PACK_IDS = listOf("tts-zh", "asr-vi", "asr-en-parakeet-110m", "asr-zh-firered")
+    val OBSOLETE_PACK_IDS = listOf("tts-kokoro-zh", "asr-vi", "asr-en-parakeet-110m", "asr-zh-firered")
 
     fun packsFor(langs: Collection<Lang>, mtUrl: String): List<ModelPack> =
         packsFor(langs, mtUrl, QualityTier.STANDARD)
@@ -198,7 +212,7 @@ object ModelCatalog {
 
     fun allPacks(mtUrl: String) = allPacks(mtUrl, QualityTier.STANDARD)
 
-    /** 某档位的全部模型包（不同档位的识别、翻译模型不同） */
+    /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS] 是可选下载 */
     fun allPacks(mtUrl: String, tier: QualityTier): List<ModelPack> =
-        listOf(VAD) + allAsrPacks(tier) + listOf(mtPackFor(tier, mtUrl), TTS_SUPERTONIC, TTS_KOKORO_ZH)
+        listOf(VAD) + allAsrPacks(tier) + listOf(mtPackFor(tier, mtUrl), TTS_SUPERTONIC, TTS_ZH, TTS_TH_MMS)
 }

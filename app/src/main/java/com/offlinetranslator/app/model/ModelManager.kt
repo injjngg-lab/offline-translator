@@ -38,7 +38,7 @@ class ModelManager(private val context: Context, private val settings: Settings)
         dirOf(pack).deleteRecursively()
     }
 
-    /** 删除已下线的模型包（如旧版下载的中文 Matcha 朗读模型），请在后台线程调用 */
+    /** 删除已下线的模型包（如上一版下载的中文 Kokoro 朗读模型），请在后台线程调用 */
     fun removeObsoletePacks() {
         ModelCatalog.OBSOLETE_PACK_IDS.forEach { id ->
             val dir = File(root, id)
@@ -162,11 +162,6 @@ class ModelManager(private val context: Context, private val settings: Settings)
         dir.walkTopDown().filter { it.isDirectory && it.name == "test_wavs" }.toList().forEach { it.deleteRecursively() }
         if (ModelCatalog.isMtPack(pack)) {
             pack.files.firstOrNull()?.let { removeOtherGguf(dir, it.fileName) }
-        }
-        if (pack.id == ModelCatalog.TTS_KOKORO_ZH.id) {
-            // jieba 词典：sherpa-onnx 1.12.15 起中文分词不再需要 dict/；英式英语词典也用不到
-            dir.walkTopDown().filter { it.isDirectory && it.name == "dict" }.toList().forEach { it.deleteRecursively() }
-            dir.walkTopDown().filter { it.isFile && it.name == "lexicon-gb-en.txt" }.toList().forEach { it.delete() }
         }
         if (pack.id.startsWith("asr-")) {
             val files = dir.walkTopDown().filter { it.isFile && it.name.endsWith(".onnx") }.toList()

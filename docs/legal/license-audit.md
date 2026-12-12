@@ -17,7 +17,7 @@
 | 1 | **eSpeak NG（编译在 sherpa-onnx 原生库里）** | sherpa-onnx 朗读模块的发音转换 | **GPL-3.0** | **高** | 自行编译 sherpa-onnx 去掉 eSpeak NG，或整个 App 以 GPL-3.0 开源 |
 | 2 | **泰语识别 Zipformer（GigaSpeech 2）** | 泰语语音识别 | 权重 Apache-2.0；**训练数据仅限非商业研究** | **高** | 向 SpeechColab / 模型作者书面确认，或换模型 |
 | 3 | **越南语识别 Zipformer 30M（hynt）** | 越南语语音识别（两档） | **CC-BY-NC-ND，禁止商用** | **高（商用时）** | 仅供个人非商业使用（App 内已注明）；商用前须取得作者授权或换回 Apache-2.0 的 VietASR 旧版 / 其它模型 |
-| 4 | Matcha 中文朗读 + vocos 声码器 | 中文朗读（**正改为系统 TTS**） | **未声明许可**；包内含 GPL-3.0 的 espeak-ng-data | 高 → 移除后消除 | 确保上线版本彻底移除该模型包 |
+| 4 | Matcha 中文朗读 + vocos 声码器 | 中文朗读（**2026-12 按实测改回使用**，见 3.6） | **未声明许可**；包内含 GPL-3.0 的 espeak-ng-data | 高（用户已确认许可不作为本轮选型门槛） | 商用发布前需取得作者授权或换模型 |
 | 5 | SenseVoice Small | 中/英/日语音识别 | FunASR 模型开源协议 v1.1 | 中 | 已署名；发函请求书面确认可商用（草稿见 `funasr-commercial-inquiry.md`） |
 | 6 | Supertonic 3 | 英/日/越朗读 | BigScience OpenRAIL-M | 中低 | 用户协议已写入用途限制；App 内附许可全文；注明“机器合成语音” |
 | 7 | Hy-MT2-1.8B（Q4_K_M GGUF） | 离线翻译 | Apache-2.0 | 低 | 已附许可全文与腾讯版权声明 |
@@ -27,7 +27,7 @@
 | 11 | ONNX Runtime | 推理运行库 | MIT | 低 | 已附许可 |
 | 12 | llama.cpp / ggml（b13002） | 翻译推理引擎 | MIT | 低 | 已附许可 |
 | 13 | AndroidX / Compose / Kotlin / 协程 / OkHttp / Okio / Commons Compress / Tink | App 框架与工具库 | Apache-2.0 | 低 | 已附许可（Commons Compress 的 NOTICE 已附）|
-| 14 | 系统 TTS（安卓 TextToSpeech） | 泰语朗读；中文朗读（改造后） | 不随 App 分发 | 低 | 无许可义务；隐私政策已说明由系统引擎处理 |
+| 14 | 系统 TTS（安卓 TextToSpeech） | 泰语朗读；中文 Matcha 未下载 / 加载失败时的兜底 | 不随 App 分发 | 低 | 无许可义务；隐私政策已说明由系统引擎处理 |
 | 15 | 联网增强（用户自选的大模型服务商） | 可选在线翻译 | 各服务商条款 | 低（隐私：中） | 默认关闭；隐私政策与用户协议已说明第三方责任 |
 
 ---
@@ -46,13 +46,13 @@
 | `asr-en-parakeet-0.6b` | 英语识别（高质量档） | `sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2` | `.../asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2` | 631 MB |
 | `asr-ja-parakeet` | 日语识别（高质量档） | `sherpa-onnx-nemo-parakeet-tdt_ctc-0.6b-ja-35000-int8.tar.bz2` | `.../asr-models/sherpa-onnx-nemo-parakeet-tdt_ctc-0.6b-ja-35000-int8.tar.bz2` | 625 MB |
 | `asr-vi-30m` | 越南语识别（两档） | `sherpa-onnx-zipformer-vi-30M-int8-2026-02-09.tar.bz2` | `.../asr-models/sherpa-onnx-zipformer-vi-30M-int8-2026-02-09.tar.bz2` | 32 MB |
-| `tts-zh` | 中文朗读（Matcha）**→ 改为系统 TTS** | `matcha-icefall-zh-en.tar.bz2`、`vocos-16khz-univ.onnx` | `.../tts-models/matcha-icefall-zh-en.tar.bz2`、`.../vocoder-models/vocos-16khz-univ.onnx` | 130 MB |
+| `tts-zh` | 中文朗读（Matcha zh-en，两档相同） | `matcha-icefall-zh-en.tar.bz2`、`vocos-16khz-univ.onnx` | `.../tts-models/matcha-icefall-zh-en.tar.bz2`、`.../vocoder-models/vocos-16khz-univ.onnx` | 130 MB |
 | `tts-supertonic` | 英语/日语/越南语朗读 | `sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2` | `.../tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2` | 100 MB |
-| `tts-kokoro-zh` | 中文朗读（Kokoro 多语 v1.1，int8） | `kokoro-int8-multi-lang-v1_1.tar.bz2` | `.../tts-models/kokoro-int8-multi-lang-v1_1.tar.bz2` | 147 MB（解压后约 194 MB） |
+| `tts-th-mms` | 泰语朗读·可选（Meta MMS VITS，仅手机无泰语语音时使用） | `vits-mms-tha.tar.bz2`（`model.onnx`、`tokens.txt`） | `.../tts-models/vits-mms-tha.tar.bz2` | 103 MB |
 | `mt` | 离线翻译·标准档（Hy-MT2-1.8B，Q6_K） | `hy-mt2-1.8b.gguf`（源文件 `Hy-MT2-1.8B-Q6_K.gguf`；旧版下载的 `translator.gguf` 为 Q4_K_M，仍可用） | 默认 `https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF/resolve/main/Hy-MT2-1.8B-Q6_K.gguf`（设置中可改，也可从手机导入） | 1470 MB |
 | `mt-7b` | 离线翻译·高质量档（Hy-MT2-7B，Q4_K_M） | `hy-mt2-7b.gguf`（源文件 `Hy-MT2-7B-Q4_K_M.gguf`） | 默认 `https://huggingface.co/tencent/Hy-MT2-7B-GGUF/resolve/main/Hy-MT2-7B-Q4_K_M.gguf`（腾讯官方仓库，元数据 apache-2.0，base model `tencent/Hy-MT2-7B`） | 4620 MB |
 
-泰语朗读：`ttsPackFor(Lang.TH)` 返回 null，使用系统 TTS。
+泰语朗读：`ttsPackFor(Lang.TH)` 返回 null，默认使用系统 TTS；手机没有泰语语音且用户下载了可选的 `tts-th-mms` 时，`Speaker` 改用 MMS 泰语模型。`tts-th-mms` 不在任何必需下载清单中，也不进 CI（`tests/model_urls.txt`）。
 
 **识别模型按档位选择（`ModelCatalog.asrPackFor(lang, tier)`，依据 FLEURS 真人录音实测）**：标准档 中/英/日=SenseVoice、越=`asr-vi-30m`、泰=`asr-th`；
 高质量档 中=SenseVoice、英=Parakeet TDT 0.6B v2、日=Parakeet 0.6B 日语、越=`asr-vi-30m`、泰=`asr-th`。
@@ -70,7 +70,10 @@
 | `asr-ja-parakeet` | nvidia/parakeet-tdt_ctc-0.6b-ja | CC-BY-4.0（需署名） |
 | `asr-vi-30m` | hynt/Zipformer-30M-RNNT-6000h | **CC-BY-NC-ND，禁止商用**；App 内 `ModelPack.note` 已注明，应用内许可页 `assets/licenses/zipformer-vi.txt` 已改为此模型（许可版本号待对照上游模型页复核） |
 
-**中文朗读改造备注**：另一项工作正把中文朗读从 Matcha 改为系统 TTS。改造完成后应同时：从 `ModelCatalog` 删除 `TTS_ZH`、从 `tests/model_urls.txt` 删除两行 `tts-zh`、删除 `Speaker.kt` 中 `OfflineTtsMatchaModelConfig` 分支。本次应用内许可列表**未收录** Matcha，前提是上线版本已完成改造；若上线时仍保留 Matcha，必须先解决第 4 节所述问题。
+**中文朗读选型变更记录（2026-12）**：曾改用 Kokoro 多语 v1.1（`tts-kokoro-zh`，Apache-2.0）。朗读回听实测（CI 2 线程，回听识别错误率 / 实时率）：
+Matcha zh-en 0% / 0.12，Kokoro v1.1 int8 0% / 2.07（每句约 7 秒才出声，不可用）。用户确认许可不作为本轮选型门槛，故中文朗读改回 Matcha（包 id 沿用 `tts-zh`，
+旧用户已下载的目录可直接复用），`tts-kokoro-zh` 列入 `OBSOLETE_PACK_IDS` 启动时清理。应用内许可页已去掉 Kokoro、加回 Matcha（`assets/licenses/matcha-zh-en.txt`，注明上游未声明许可）。
+泰语另加可选 MMS 朗读（回听错误率 9.2%、实时率 0.66），许可 CC-BY-NC 4.0（禁止商用），`ModelPack.note` 与 `assets/licenses/mms-tts-tha.txt` 已注明；该许可文件只含要点与原文链接，**未附 CC BY-NC 4.0 全文**（本次环境无法访问 creativecommons.org），上线前补齐。
 
 ### 2.2 编译期引入的原生库（scripts/fetch-deps.sh、app/src/main/cpp/CMakeLists.txt）
 
@@ -175,20 +178,20 @@ compose-bom 2024.12.01（ui、material3、material-icons-extended、ui-tooling-p
   - 若将来改用其他混元系列模型，需重新核对许可（不同系列可能使用不同许可）。
 - **义务**：Apache-2.0 第 4 条，随附许可副本并保留版权声明 → 已做（`assets/licenses/hy-mt2.txt`）。未发现 NOTICE 文件。
 
-### 3.6 Matcha 中文朗读（正在移除）—— 风险：高 → 移除后消除
+### 3.6 Matcha 中文朗读（2026-12 按实测改回使用）—— 风险：高
 
 - 包内 README：模型来自 `https://modelscope.cn/models/dengcunqin/matcha_tts_zh_en_20251010/summary`；该页面**未声明任何许可、未说明训练数据**（已打开）。`vocos-16khz-univ.onnx` 出自同一来源。
 - 包内附带 `espeak-ng-data/`（eSpeak NG 的发音数据，GPL-3.0）。
-- **结论**：许可不明，不应用于商用。改用系统 TTS 的方向正确。上线前确认 `TTS_ZH` 已从下载目录中移除。
+- **结论**：许可不明，商用前应联系作者取得授权或替换模型。2026-12 因 Kokoro 太慢、用户确认许可不作为本轮门槛，已改回 Matcha；应用内许可页如实注明“上游未声明许可”。
 
-### 3.6a Kokoro 多语 v1.1 中文朗读（替代 Matcha）—— 风险：低
+### 3.6a Kokoro 多语 v1.1 中文朗读（已下线，记录备查）—— 风险：低
 
 - 模型：`hexgrad/Kokoro-82M-v1.1-zh`，模型卡 `License: apache-2.0`，原文写明 “This Apache licensed model”。
 - 训练数据（模型卡原文）：“The Chinese data was freely and permissively granted to us by LongMaoData, a professional dataset company.”；
   另有少量众包合成英文数据及 Maple、Sol、Vale 三位英文说话人各约 1 小时。模型卡未对商用另作限制。
 - sherpa-onnx 转换包 `kokoro-int8-multi-lang-v1_1.tar.bz2` 内 `LICENSE` 为 Apache-2.0 全文（已存档 `model-licenses/sherpa-kokoro-multi-lang-v1_1-tarball-LICENSE.txt`），
   `README.md` 指向上述模型卡。包内同样附带 `espeak-ng-data/`（GPL-3.0，见 3.7）。
-- **义务**：随附许可副本 → 已做（`assets/licenses/kokoro-v1.1-zh.txt`）。
+- **状态**：实测实时率约 2.07，太慢，已从下载目录移除（`tts-kokoro-zh` 列入 `OBSOLETE_PACK_IDS`），应用内许可页条目已删除。若将来因商用需要换回，本节记录可直接参考。
 
 ### 3.7 eSpeak NG / piper-phonemize（编译在 libsherpa-onnx-jni.so 中）—— 风险：高
 
@@ -235,7 +238,7 @@ compose-bom 2024.12.01（ui、material3、material-icons-extended、ui-tooling-p
 |--------|------|--------|
 | P0 | 决定 eSpeak NG（GPL-3.0）的处理方案（3.7） | 用户决定 + 工程 |
 | P0 | 决定泰语识别模型去留（3.3） | 用户决定 |
-| P0 | 确认中文朗读改造后 `TTS_ZH` 已移除（3.6） | 工程 |
+| P0 | 商用发布前解决 Matcha 中文朗读许可不明问题（联系作者授权或换模型，3.6）；MMS 泰语（CC-BY-NC）仅限非商用 | 用户决定 + 工程 |
 | P0 | 把用户协议（含 OpenRAIL-M 用途限制）、隐私政策接入 App（首次启动或设置页）并提供网页版链接 | 工程 |
 | P1 | 发送 FunASR 确认邮件并存档回复（3.1） | 用户 |
 | P1 | 向越南语模型作者、SpeechColab 发函确认（3.2、3.3） | 用户 |

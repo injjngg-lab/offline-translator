@@ -86,7 +86,7 @@ class LicenseIndexTest {
         }
         // 关键模型必须出现在许可列表中
         val names = entries.joinToString("\n") { it.name }
-        for (key in listOf("SenseVoice", "Supertonic", "Kokoro", "Hy-MT2", "Silero", "sherpa-onnx", "llama.cpp")) {
+        for (key in listOf("SenseVoice", "Supertonic", "Matcha", "MMS", "Hy-MT2", "Silero", "sherpa-onnx", "llama.cpp")) {
             assertTrue("许可列表缺少 $key", names.contains(key))
         }
         // OpenRAIL-M 要求随模型附带许可全文（含 Attachment A 用途限制）

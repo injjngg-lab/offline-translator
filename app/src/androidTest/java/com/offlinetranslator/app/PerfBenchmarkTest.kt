@@ -440,7 +440,7 @@ class PerfBenchmarkTest {
         writeResults()
     }
 
-    /** 朗读：英语（Supertonic）生成第一段音频的耗时、整句耗时与实时率；中文朗读即将改用系统 TTS，故不测 */
+    /** 朗读：英语（Supertonic）生成第一段音频的耗时、整句耗时与实时率（中文 Matcha 的回听错误率与实时率由主机端 speech_test 覆盖） */
     @Test
     fun d_speechSynthesis() {
         phase("tts")

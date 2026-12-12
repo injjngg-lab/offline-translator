@@ -20,9 +20,6 @@ grep -v '^#' tests/model_urls.txt | while IFS=$'\t' read -r id url; do
   touch "$marker"
 done
 
-# 与 App 的 ModelManager.cleanup 一致：Kokoro 包里的 jieba 词典（dict/）和英式英语词典用不到，删掉省空间
-rm -rf "$OUT"/tts-kokoro-zh/*/dict "$OUT"/tts-kokoro-zh/*/lexicon-gb-en.txt
-
 # 离线翻译模型
 mkdir -p "$OUT/mt"
 if [ ! -s "$OUT/mt/translator.gguf" ]; then
