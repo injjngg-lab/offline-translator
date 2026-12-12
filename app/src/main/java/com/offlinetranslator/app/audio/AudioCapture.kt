@@ -87,7 +87,11 @@ class AudioCapture(private val vadModelPath: String) {
                 record.startRecording()
                 while (isActive) {
                     val n = record.read(buf, 0, WINDOW)
-                    if (n <= 0) continue
+                    if (n == 0) continue
+                    if (n < 0) {
+                        onError("麦克风读取失败（$n），可能被其他应用占用")
+                        break
+                    }
                     if (paused) {
                         wasPaused = true
                         onLevel(0f)

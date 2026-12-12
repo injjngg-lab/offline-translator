@@ -91,7 +91,9 @@ class OnDeviceTest {
 
     @Test
     fun a_nativeLibrariesLoad() {
-        LlamaBridge.toString()
+        LlamaBridge.ensureInit()
+        log("计算后端：" + LlamaBridge.backendInfo)
+        assertTrue("没有加载到 CPU 计算库：${LlamaBridge.backendInfo}", LlamaBridge.backendInfo.contains("CPU", ignoreCase = true))
         Class.forName("com.k2fsa.sherpa.onnx.Vad")
         System.loadLibrary("sherpa-onnx-jni")
     }

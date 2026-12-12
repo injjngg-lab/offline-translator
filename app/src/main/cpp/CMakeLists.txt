@@ -10,7 +10,11 @@ if(NOT EXISTS ${LLAMA_DIR}/CMakeLists.txt)
     message(FATAL_ERROR "缺少 llama.cpp 源码，请先运行 scripts/fetch-deps.sh")
 endif()
 
-set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+# 按 llama.cpp 官方安卓示例：CPU 计算部分编译成多个版本（armv8.0 / 8.2+dotprod / 8.6+i8mm …），
+# 运行时按手机芯片自动挑能用的最快版本。之前固定用 armv8.2+dotprod，老芯片（如骁龙 680/665）会因非法指令闪退。
+set(BUILD_SHARED_LIBS ON CACHE BOOL "" FORCE)
+set(GGML_BACKEND_DL ON CACHE BOOL "" FORCE)
+set(GGML_CPU_ALL_VARIANTS ON CACHE BOOL "" FORCE)
 set(LLAMA_BUILD_COMMON OFF CACHE BOOL "" FORCE)
 set(LLAMA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(LLAMA_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
@@ -23,8 +27,9 @@ set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
 set(GGML_OPENMP OFF CACHE BOOL "" FORCE)
 set(GGML_LLAMAFILE OFF CACHE BOOL "" FORCE)
 if(ANDROID_ABI STREQUAL "arm64-v8a")
-    # 2018 年以后的主流 64 位芯片都支持 dotprod，可明显加快 4 位量化模型
-    set(GGML_CPU_ARM_ARCH "armv8.2-a+dotprod+fp16" CACHE STRING "" FORCE)
+    set(GGML_SYSTEM_ARCH "ARM")
+elseif(ANDROID_ABI STREQUAL "x86_64")
+    set(GGML_SYSTEM_ARCH "x86")
 endif()
 
 add_subdirectory(${LLAMA_DIR} build-llama)

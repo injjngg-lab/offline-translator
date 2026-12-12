@@ -96,7 +96,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                         if (gen == speakGeneration) kotlinx.coroutines.delay(300)
                         _state.update { it.copy(speaking = false) }
                         capture?.paused = false
-                        if (settings.autoSwitch && !settings.autoDetect && gen == speakGeneration) {
+                        if (settings.autoSwitch && !autoMode && gen == speakGeneration) {
                             // 一方说完、念完后自动切换到另一方
                             val other = if (job.side == Side.ME) Side.PARTNER else Side.ME
                             if (_state.value.activeSide == job.side) startListening(other)
@@ -216,8 +216,9 @@ class ConversationController(context: Context, val settings: Settings, val model
     /** 提前加载翻译模型（较大，加载需要几秒） */
     fun warmUp() {
         scope.launch(Dispatchers.Default) {
-            runCatching { offline.ensureLoaded() }
+            // 先加载小的识别模型，再加载大的翻译模型，错开内存高峰
             langsInUse().forEach { recognizer.preload(it) }
+            runCatching { offline.ensureLoaded() }.onFailure { notice(it.message ?: "离线翻译模型加载失败") }
         }
     }
 

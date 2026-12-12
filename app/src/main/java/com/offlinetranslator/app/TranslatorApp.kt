@@ -13,6 +13,7 @@ class TranslatorApp : Application() {
     override fun onCreate() {
         super.onCreate()
         com.offlinetranslator.app.diag.CrashLog.install(this)
+        com.offlinetranslator.app.mt.LlamaBridge.nativeLibDir = applicationInfo.nativeLibraryDir
         settings = Settings(this)
         models = ModelManager(this, settings)
         controller = ConversationController(this, settings, models)

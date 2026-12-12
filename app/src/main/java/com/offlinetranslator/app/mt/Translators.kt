@@ -34,6 +34,7 @@ class OfflineTranslator(private val models: ModelManager, private val settings: 
         val file = models.findFile(pack) { it.name.endsWith(".gguf") } ?: throw IOException("离线翻译模型文件不完整")
         if (handle != 0L && loadedPath == file.path) return
         release()
+        LlamaBridge.ensureInit()
         handle = LlamaBridge.nativeLoad(file.path, settings.threads, 1024)
         if (handle == 0L) throw IOException("离线翻译模型加载失败（文件损坏或手机内存不足）")
         loadedPath = file.path

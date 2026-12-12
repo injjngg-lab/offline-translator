@@ -65,7 +65,8 @@ object CrashLog {
         return "设备：${Build.MANUFACTURER} ${Build.MODEL}（Android ${Build.VERSION.RELEASE} / API ${Build.VERSION.SDK_INT}）\n" +
             "芯片架构：${Build.SUPPORTED_ABIS.joinToString()}  硬件：${Build.HARDWARE}\n" +
             "内存：总 ${mi.totalMem / 1048576} MB，可用 ${mi.availMem / 1048576} MB\n" +
-            "App 版本：$ver"
+            "App 版本：$ver\n" +
+            "翻译计算库：${runCatching { com.offlinetranslator.app.mt.LlamaBridge.backendInfo.ifEmpty { "未加载" } }.getOrDefault("不可用")}"
     }
 
     private val BAD_REASONS = setOf(
@@ -78,6 +79,7 @@ object CrashLog {
         ApplicationExitInfo.REASON_INITIALIZATION_FAILURE,
     )
 
+    @androidx.annotation.RequiresApi(30)
     private fun describe(info: ApplicationExitInfo): String {
         val reason = when (info.reason) {
             ApplicationExitInfo.REASON_CRASH -> "程序崩溃"

@@ -1,7 +1,11 @@
 // 离线翻译模型（Hy-MT2 GGUF）的 JNI 封装，推理逻辑在 translator_core.cpp
 #include <jni.h>
 
+#include <mutex>
 #include <string>
+
+#include "ggml-backend.h"
+#include "llama.h"
 
 #include "translator_core.h"
 
@@ -34,6 +38,29 @@ std::string from_jstring(JNIEnv *env, jstring js) {
     return out;
 }
 }  // namespace
+
+// 从 App 的原生库目录加载最适合本机芯片的 CPU 计算库（只做一次），返回实际用上的计算设备名
+extern "C" JNIEXPORT jstring JNICALL
+Java_com_offlinetranslator_app_mt_LlamaBridge_nativeInit(JNIEnv *env, jobject, jstring jdir) {
+    static std::once_flag once;
+    std::string dir = from_jstring(env, jdir);
+    std::call_once(once, [&] {
+#ifdef GGML_BACKEND_DL
+        ggml_backend_load_all_from_path(dir.c_str());
+#endif
+        llama_backend_init();
+    });
+    std::string info;
+    for (size_t i = 0; i < ggml_backend_reg_count(); i++) {
+        if (!info.empty()) info += ", ";
+        info += ggml_backend_reg_name(ggml_backend_reg_get(i));
+    }
+    for (size_t i = 0; i < ggml_backend_dev_count(); i++) {
+        info += " | ";
+        info += ggml_backend_dev_description(ggml_backend_dev_get(i));
+    }
+    return to_jstring(env, info);
+}
 
 extern "C" JNIEXPORT jlong JNICALL
 Java_com_offlinetranslator_app_mt_LlamaBridge_nativeLoad(JNIEnv *env, jobject, jstring jpath, jint nThreads, jint nCtx) {
