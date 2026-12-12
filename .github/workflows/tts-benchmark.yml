@@ -1,0 +1,60 @@
+name: 朗读模型对比（ZONOS3-Mini vs Supertonic 3）
+
+on:
+  push:
+    branches: [ claude/project-thread-lbp2ky ]
+    paths: [ 'tests/bench/tts_bench.py', '.github/workflows/tts-benchmark.yml' ]
+  workflow_dispatch:
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install sherpa-onnx==1.13.7 numpy soundfile
+      - name: 下载现有识别和朗读模型
+        run: |
+          mkdir -p models
+          for u in $(grep -E '^(asr-|tts-supertonic)' tests/model_urls.txt | cut -f2); do curl -fsSL "$u" | tar xj -C models; done
+          ls models
+      - name: 编译 ZONOS3 官方 C++/ggml 运行时
+        run: |
+          git clone -q --depth 1 https://github.com/Zyphra/ZONOS3-Mini.git z3
+          cd z3
+          git submodule update --init --depth 1 servers/ggml/ggml third_party/zyphra-textnorm
+          cd servers/ggml
+          cmake -B build -DCMAKE_BUILD_TYPE=Release > cmake.log 2>&1 || { tail -50 cmake.log; exit 1; }
+          cmake --build build -j$(nproc) --target zonos3-server > build.log 2>&1 || { tail -80 build.log; exit 1; }
+          ls build
+      - name: 下载 ZONOS3-Mini 模型（默认量化 backbone-ptq + 精简解码器 + 声音）
+        run: |
+          cd z3/servers/ggml && mkdir -p gguf/voices
+          H=https://huggingface.co/Zyphra/ZONOS3-Mini/resolve/main
+          for f in backbone-ptq.gguf zac-keep2.gguf spk-encoder.gguf; do curl -fsSL -o gguf/$f $H/gguf/$f; done
+          curl -fsSL -o gguf/voices/Meilin.embedding.npy "$H/gguf/voices/Mandarin%20Chinese/Meilin_zh-energetic_F_1.embedding.npy"
+          curl -fsSL -o gguf/voices/Savannah.embedding.npy "$H/gguf/voices/English/Savannah_en-American_F_1.embedding.npy"
+          ls -lh gguf gguf/voices
+      - name: 启动 ZONOS3 服务（CPU）
+        run: |
+          cd z3/servers/ggml
+          nohup ./build/zonos3-server gguf/backbone-ptq.gguf --cpu --port 1919 > ../../../zonos.log 2>&1 &
+          for i in $(seq 150); do curl -sf localhost:1919/v2/capabilities > /dev/null && break; sleep 2; done
+          curl -s localhost:1919/v2/capabilities | head -c 600; echo
+      - name: 对比测试
+        run: |
+          python3 tests/bench/tts_bench.py models z3/servers/ggml/gguf/voices tts-wav report-tts.md
+          { echo; echo "CPU：$(nproc) 核 $(lscpu | grep 'Model name' | cut -d: -f2)"; } >> report-tts.md
+          cat report-tts.md >> "$GITHUB_STEP_SUMMARY"
+      - name: 服务日志
+        if: always()
+        run: tail -40 zonos.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tts-bench
+          path: |
+            report-tts.md
+            tts-wav/
