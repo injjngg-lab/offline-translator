@@ -370,12 +370,15 @@ class Speaker(
         try {
             t.play()
             writer.start()
-            val callback: (FloatArray) -> Int = { samples ->
-                if (stopRequested) 0 else {
+            // sherpa-onnx 的 JNI 按方法签名 invoke([F)Ljava/lang/Integer; 查找回调。
+            // Kotlin lambda 编译后只有 invoke(Object)Object，发布版会直接崩溃（SIGABRT），
+            // 所以必须用显式类（AudioChunkCallback），并在 proguard-rules.pro 里保留它的 invoke。
+            val callback = AudioChunkCallback { samples ->
+                if (stopRequested) false else {
                     // JNI 每次回调都新建数组，可以直接放进队列
                     chunks.put(samples)
                     generated += samples.size
-                    1
+                    true
                 }
             }
             // 边生成边播放：按句子分批生成，每批回调一次

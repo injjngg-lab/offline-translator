@@ -141,6 +141,18 @@ class OnDeviceTest {
     }
 
     @Test
+    fun d2_speakOfflineStreaming() = runBlocking {
+        // 走真实的边生成边播放路径（JNI 回调 + AudioTrack）。2026-12-12 真机在这里 SIGABRT：
+        // 回调签名不对时整个进程会被杀掉，本测试随之失败。
+        for ((lang, text) in listOf(Lang.ZH to "你好，欢迎使用。", Lang.EN to "Hello there.")) {
+            assertTrue("应有离线朗读：$lang", app.controller.speaker.hasOfflineVoice(lang))
+            val t = System.currentTimeMillis()
+            app.controller.speaker.speak(text, lang, 1.0f)
+            log("SPEAK $lang (${System.currentTimeMillis() - t} ms)")
+        }
+    }
+
+    @Test
     fun e_offlineTranslation() = runBlocking {
         val mt = OfflineTranslator(app.models, app.settings)
         var t = System.currentTimeMillis()
