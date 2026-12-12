@@ -51,7 +51,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install fsspec aiohttp "pyarrow<17" sacrebleu unbabel-comet --extra-index-url https://download.pytorch.org/whl/cpu
+      - run: pip install "setuptools<70" fsspec aiohttp "pyarrow<17" sacrebleu unbabel-comet --extra-index-url https://download.pytorch.org/whl/cpu
       - uses: actions/download-artifact@v4
         with: { pattern: "mt-*", merge-multiple: true, path: res }
       - name: 评分
