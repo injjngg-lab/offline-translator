@@ -30,6 +30,9 @@ object LlmProviders {
     fun byId(id: String) = all.firstOrNull { it.id == id } ?: all.first()
 }
 
+/** 离线模型档位 */
+enum class QualityTier { STANDARD, HIGH }
+
 /** 普通设置存在 SharedPreferences，API 密钥单独加密保存。 */
 class Settings(context: Context) {
     private val prefs: SharedPreferences =
@@ -51,6 +54,18 @@ class Settings(context: Context) {
     var partnerLang: Lang
         get() = Lang.fromCode(prefs.getString("partnerLang", null)) ?: Lang.EN
         set(v) = prefs.edit().putString("partnerLang", v.code).apply()
+
+    /**
+     * 离线模型档位：STANDARD 体积小、速度快；HIGH 用更大更准的模型（识别、翻译、朗读按语种各自选择）。
+     * 默认按手机内存自动选择（≥ 12GB 用高质量）。
+     */
+    var qualityTier: QualityTier
+        get() = prefs.getString("qualityTier", null)?.let { runCatching { QualityTier.valueOf(it) }.getOrNull() }
+            ?: QualityTier.STANDARD
+        set(v) = prefs.edit().putString("qualityTier", v.name).apply()
+
+    /** 用户是否手动选过档位；没选过时由 App 首次启动按内存决定 */
+    val qualityTierChosen: Boolean get() = prefs.contains("qualityTier")
 
     var onlineEnabled: Boolean
         get() = prefs.getBoolean("onlineEnabled", false)
