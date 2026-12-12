@@ -45,7 +45,7 @@ def main():
         for n in z.namelist():
             if re.fullmatch(r"classes\d*\.dex", n):
                 p = z.extract(n, tmp)
-                res = subprocess.run([dd, p], capture_output=True, text=True, check=True)
+                res = subprocess.run([dd, p], capture_output=True, text=True, errors="replace", check=True)
                 for k, v in parse(res.stdout).items():
                     found.setdefault(k, set()).update(v)
     bad = []
