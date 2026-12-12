@@ -182,10 +182,10 @@ def build_kokoro():
         rule_fsts=fsts(d)))
 
 
-def build_matcha(glob):
+def build_matcha(glob, vocoder):
     def b():
         d = pkgdir(glob)
-        voc = anyfile(MODELS, "vocos-16khz-univ.onnx") or anyfile(d, "vocos*.onnx") or anyfile(d, "hifigan*.onnx")
+        voc = anyfile(MODELS, vocoder)
         return sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(
             model=sherpa_onnx.OfflineTtsModelConfig(matcha=sherpa_onnx.OfflineTtsMatchaModelConfig(
                 acoustic_model=anyfile(d, "model-steps-3.onnx") or anyfile(d, "model*.onnx"), vocoder=voc,
@@ -226,8 +226,8 @@ SYSTEMS = {
     "ZONOS3-Mini": zonos_say,
     "Supertonic 3（现有）": supertonic_say,
     "Kokoro v1.1": sherpa_system(build_kokoro, {"zh", "en"}, lambda lang: 3 if lang == "zh" else 0),
-    "Matcha 标贝": sherpa_system(build_matcha("matcha-icefall-zh-baker*"), {"zh"}),
-    "Matcha zh-en": sherpa_system(build_matcha("matcha-icefall-zh-en*"), {"zh"}),
+    "Matcha 标贝": sherpa_system(build_matcha("matcha-icefall-zh-baker*", "vocos-22khz-univ.onnx"), {"zh"}),
+    "Matcha zh-en": sherpa_system(build_matcha("matcha-icefall-zh-en*", "vocos-16khz-univ.onnx"), {"zh"}),
     "MMS 泰语": sherpa_system(build_vits("vits-mms-tha*"), {"th"}),
     "Piper 越南语": sherpa_system(build_vits("vits-piper-vi_VN-vais1000-medium-int8*"), {"vi"}),
 }

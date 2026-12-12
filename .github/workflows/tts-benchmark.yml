@@ -23,7 +23,7 @@ jobs:
           for m in kokoro-int8-multi-lang-v1_1 matcha-icefall-zh-baker matcha-icefall-zh-en vits-mms-tha vits-piper-vi_VN-vais1000-medium-int8; do
             curl -fsSL "$B/$m.tar.bz2" | tar xj -C models || echo "下载失败 $m"
           done
-          curl -fsSL -o models/vocos-16khz-univ.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/vocoder-models/vocos-16khz-univ.onnx
+          for v in vocos-16khz-univ vocos-22khz-univ; do curl -fsSL -o models/$v.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/vocoder-models/$v.onnx; done
           for d in models/*/; do echo "== $d"; ls "$d" | head -15; done
           ls models
       - name: 编译 ZONOS3 官方 C++/ggml 运行时
