@@ -1,0 +1,36 @@
+name: 翻译模型对比（Hy-MT3-1.8B vs Hy-MT2-1.8B）
+
+on:
+  push:
+    branches: [ claude/project-thread-lbp2ky ]
+    paths: [ 'tests/bench/mt_bench.py', '.github/workflows/mt-benchmark.yml' ]
+  workflow_dispatch:
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install fsspec aiohttp pyarrow sacrebleu unbabel-comet --extra-index-url https://download.pytorch.org/whl/cpu
+      - name: 下载 llama.cpp 源码并编译 mt_cli（与 App 相同的推理代码）
+        run: |
+          ABIS="" ./scripts/fetch-deps.sh
+          cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
+      - name: 下载两个翻译模型（Q4_K_M）
+        run: |
+          mkdir -p mt
+          curl -fsSL -o mt/hy-mt2.gguf https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF/resolve/main/$(curl -fsSL https://huggingface.co/api/models/tencent/Hy-MT2-1.8B-GGUF | python3 -c "import sys,json;print([s['rfilename'] for s in json.load(sys.stdin)['siblings'] if 'q4_k_m' in s['rfilename'].lower()][0])")
+          curl -fsSL -o mt/hy-mt3.gguf https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q4_K_M.gguf
+          ls -lh mt
+      - name: 对比测试
+        env: { N: '15' }
+        run: |
+          python3 tests/bench/mt_bench.py build-host/mt_cli $(nproc) report-mt.md "Hy-MT3-1.8B=mt/hy-mt3.gguf" "Hy-MT2-1.8B（现有）=mt/hy-mt2.gguf"
+          cat report-mt.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: mt-bench-report, path: report-mt.md }

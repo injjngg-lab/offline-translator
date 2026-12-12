@@ -1,0 +1,59 @@
+name: 识别模型大对比（sherpa-onnx 2.x 全部候选）
+
+on:
+  push:
+    branches: [ claude/project-thread-lbp2ky ]
+    paths: [ 'tests/bench/asr_bench2.py', '.github/workflows/asr-benchmark2.yml' ]
+  workflow_dispatch:
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install sherpa-onnx==2.0.4 numpy soundfile pyarrow
+      - name: 释放磁盘空间
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
+      - name: 下载候选识别模型
+        run: |
+          mkdir -p models && cd models
+          B=https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models
+          for m in \
+            sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17 \
+            sherpa-onnx-zipformer-vi-int8-2025-04-20 \
+            sherpa-onnx-zipformer-thai-2024-06-20 \
+            sherpa-onnx-rumble-2-flash-int8-2026-12-04 \
+            sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25 \
+            sherpa-onnx-funasr-nano-int8-2025-12-30 \
+            sherpa-onnx-sense-voice-funasr-nano-int8-2025-12-17 \
+            sherpa-onnx-cohere-transcribe-2.0-nano-int8 \
+            sherpa-onnx-dolphin-small-ctc-multi-lang-int8-2025-04-02 \
+            sherpa-onnx-moonshine-base-zh-quantized-2026-02-27 \
+            sherpa-onnx-moonshine-base-en-quantized-2026-02-27 \
+            sherpa-onnx-moonshine-base-ja-quantized-2026-02-27 \
+            sherpa-onnx-moonshine-base-vi-quantized-2026-02-27 \
+            sherpa-onnx-zipformer-vi-30M-int8-2026-02-09 \
+            sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05 ; do
+            echo "下载 $m"; curl -fsSL "$B/$m.tar.bz2" | tar xj || echo "下载失败 $m"
+          done
+          ls; du -sh .; df -h /
+          for d in */; do echo "== $d"; find "$d" -maxdepth 2 | head -12; done
+      - name: 下载 FLEURS 测试录音（中英日越泰）
+        run: |
+          mkdir -p data
+          for c in cmn_hans_cn en_us ja_jp vi_vn th_th; do
+            curl -fsSL -o data/$c.parquet "https://huggingface.co/api/datasets/google/fleurs/parquet/$c/test/0.parquet"
+          done
+          ls -lh data
+      - name: 对比测试
+        env: { N: '30' }
+        run: |
+          python3 tests/bench/asr_bench2.py data models report-asr2.md
+          { echo; echo "CPU：$(nproc) 核 $(lscpu | grep 'Model name' | cut -d: -f2)"; } >> report-asr2.md
+          cat report-asr2.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: asr-bench2-report, path: report-asr2.md }

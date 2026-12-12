@@ -3,7 +3,7 @@ name: 识别模型对比（Rumble-2-Flash / Qwen3-ASR vs 现有）
 on:
   push:
     branches: [ claude/project-thread-lbp2ky ]
-    paths: [ 'tests/bench/**', '.github/workflows/asr-benchmark.yml' ]
+    paths: [ 'tests/bench/asr_bench.py', '.github/workflows/asr-benchmark.yml' ]
   workflow_dispatch:
 
 jobs:
