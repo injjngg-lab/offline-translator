@@ -36,6 +36,55 @@ enum class Lang(
             TH -> "กำลังฟัง…"
         }
 
+    /** 自动模式下未开始时的提示 */
+    val tapToStartAuto: String
+        get() = when (this) {
+            ZH -> "点一下，开始自动翻译"
+            EN -> "Tap once to start auto translation"
+            JA -> "タップして自動翻訳を開始"
+            VI -> "Nhấn một lần để bắt đầu dịch tự động"
+            TH -> "แตะครั้งเดียวเพื่อเริ่มแปลอัตโนมัติ"
+        }
+
+    val speakingLabel: String
+        get() = when (this) {
+            ZH -> "正在朗读…"
+            EN -> "Speaking…"
+            JA -> "読み上げ中…"
+            VI -> "Đang đọc…"
+            TH -> "กำลังอ่านออกเสียง…"
+        }
+
+    /** 空白对话区的说明（轮流模式） */
+    val emptyHintManual: String
+        get() = when (this) {
+            ZH -> "点下方按钮说中文\n对方的话会翻译成中文显示在这里"
+            EN -> "Tap the button below and speak English.\nThe other person's words will appear here in English."
+            JA -> "下のボタンを押して日本語で話してください。\n相手の言葉は日本語でここに表示されます。"
+            VI -> "Nhấn nút bên dưới và nói tiếng Việt.\nLời của người kia sẽ hiển thị ở đây bằng tiếng Việt."
+            TH -> "แตะปุ่มด้านล่างแล้วพูดภาษาไทย\nคำพูดของอีกฝ่ายจะแสดงที่นี่เป็นภาษาไทย"
+        }
+
+    /** 空白对话区的说明（自动模式） */
+    val emptyHintAuto: String
+        get() = when (this) {
+            ZH -> "开始后直接说中文就行\n对方的话会翻译成中文显示在这里"
+            EN -> "Once started, just speak English.\nThe other person's words will appear here in English."
+            JA -> "開始したら、そのまま日本語で話してください。\n相手の言葉は日本語でここに表示されます。"
+            VI -> "Sau khi bắt đầu, chỉ cần nói tiếng Việt.\nLời của người kia sẽ hiển thị ở đây bằng tiếng Việt."
+            TH -> "เมื่อเริ่มแล้ว พูดภาษาไทยได้เลย\nคำพูดของอีกฝ่ายจะแสดงที่นี่เป็นภาษาไทย"
+        }
+
+    /** 面对面模式时，在自己这半屏说明上半屏为什么是倒的 */
+    val flipNote: String
+        get() = when (this) {
+            ZH -> "上半屏倒过来显示，方便坐在对面的人阅读"
+            EN -> "The top half is upside down for the person across from you"
+            JA -> "上半分は向かいの人が読めるよう逆さまに表示しています"
+            VI -> "Nửa trên được lật ngược để người đối diện dễ đọc"
+            TH -> "ครึ่งบนกลับหัวเพื่อให้คนที่นั่งตรงข้ามอ่านได้"
+        }
+
     companion object {
         fun fromCode(code: String?): Lang? = entries.firstOrNull { it.code == code }
     }

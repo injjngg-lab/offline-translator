@@ -91,6 +91,16 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("speakEnabled", true)
         set(v) = prefs.edit().putBoolean("speakEnabled", v).apply()
 
+    /** 自动模式：点一次后持续聆听，自动判断说的是哪种语言并翻译成另一种 */
+    var autoDetect: Boolean
+        get() = prefs.getBoolean("autoDetect", true)
+        set(v) = prefs.edit().putBoolean("autoDetect", v).apply()
+
+    /** 面对面模式：上半屏倒转 180 度，方便坐在对面的人阅读 */
+    var flipPartner: Boolean
+        get() = prefs.getBoolean("flipPartner", true)
+        set(v) = prefs.edit().putBoolean("flipPartner", v).apply()
+
     /** 一方说完并朗读后，自动切换为听另一方 */
     var autoSwitch: Boolean
         get() = prefs.getBoolean("autoSwitch", false)

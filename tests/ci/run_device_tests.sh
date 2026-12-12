@@ -41,7 +41,7 @@ adb shell rm -rf $TMP
 adb shell run-as $PKG ls -la files/ci/models
 adb logcat -c
 adb shell am instrument -w -r -e class $PKG.OnDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee device-test.txt
-adb logcat -d -s OnDeviceTest:I TranslatorCore:E AndroidRuntime:E > device-log.txt
+adb logcat -d -s OnDeviceTest:I TranslatorCore:E AndroidRuntime:E DEBUG:F libc:F > device-log.txt
 cat device-log.txt
 grep -q "FAILURES!!!\|INSTRUMENTATION_FAILED\|Process crashed" device-test.txt && exit 1
 grep -q "OK (" device-test.txt

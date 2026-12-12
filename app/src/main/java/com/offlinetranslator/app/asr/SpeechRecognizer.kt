@@ -16,13 +16,30 @@ class SpeechRecognizer(private val models: ModelManager, private val threads: ()
     private val cache = HashMap<String, OfflineRecognizer>()
 
     @Synchronized
-    fun recognize(lang: Lang, samples: FloatArray): String {
+    fun recognize(lang: Lang, samples: FloatArray): String = cleanup(decode(lang, samples).text, lang)
+
+    /**
+     * 自动模式：不知道是谁在说，先用 SenseVoice（自带语种判断）识别，
+     * 判断出是 a 还是 b；如果判断是越南语/泰语这类 SenseVoice 不支持的语言，再用对应模型重新识别。
+     * 需要 a、b 至少有一个是中/英/日。
+     */
+    @Synchronized
+    fun recognizeAuto(a: Lang, b: Lang, samples: FloatArray): Pair<Lang, String> {
+        val svLang = listOf(a, b).firstOrNull { isSenseVoice(it) }
+            ?: throw IOException("自动识别需要其中一种语言是中文、英语或日语")
+        val r = decode(svLang, samples)
+        val picked = pickLang(r.lang, r.text, a, b)
+        val text = if (isSenseVoice(picked)) cleanup(r.text, picked) else recognize(picked, samples)
+        return picked to text
+    }
+
+    private fun decode(lang: Lang, samples: FloatArray): com.k2fsa.sherpa.onnx.OfflineRecognizerResult {
         val rec = recognizerFor(lang)
         val stream = rec.createStream()
         try {
             stream.acceptWaveform(samples, AudioCapture.SAMPLE_RATE)
             rec.decode(stream)
-            return cleanup(rec.getResult(stream).text, lang)
+            return rec.getResult(stream)
         } finally {
             stream.release()
         }
@@ -69,6 +86,30 @@ class SpeechRecognizer(private val models: ModelManager, private val threads: ()
     }
 
     companion object {
+        fun isSenseVoice(l: Lang) = ModelCatalog.asrPackFor(l).id == ModelCatalog.ASR_SENSEVOICE.id
+
+        /** 自动模式能否使用：两种语言至少一种由 SenseVoice 识别（它能判断语种） */
+        fun canAutoDetect(a: Lang, b: Lang) = isSenseVoice(a) || isSenseVoice(b)
+
+        /**
+         * 根据 SenseVoice 给出的语种标签（如 "<|zh|>"）和识别文字，判断说话的是 a 还是 b。
+         */
+        fun pickLang(code: String, text: String, a: Lang, b: Lang): Lang {
+            val c = code.replace(Regex("[<|>]"), "").trim().lowercase().let { if (it == "yue") "zh" else it }
+            val pair = listOf(a, b)
+            pair.firstOrNull { isSenseVoice(it) && it.code == c }?.let { return it }
+            // 判断出的语种不是这一对里 SenseVoice 能识别的那种：如果另一种是越南语/泰语，那就是它
+            pair.firstOrNull { !isSenseVoice(it) }?.let { return it }
+            // 两种都是中英日但标签对不上：按文字字符判断
+            val byScript = when {
+                text.any { it in '\u3040'..'\u30ff' } -> Lang.JA
+                text.any { Character.UnicodeScript.of(it.code) == Character.UnicodeScript.HAN } -> Lang.ZH
+                text.any { it in 'a'..'z' || it in 'A'..'Z' } -> Lang.EN
+                else -> null
+            }
+            return if (byScript != null && byScript in pair) byScript else b
+        }
+
         /**
          * 去掉模型输出的标签；越南语等模型输出全大写，翻译模型对全大写文字理解很差（自动化测试已证实），
          * 所以转成正常大小写：整体小写、句首大写。

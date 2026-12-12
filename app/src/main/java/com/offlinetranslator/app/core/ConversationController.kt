@@ -36,6 +36,8 @@ data class Message(
 
 data class UiState(
     val activeSide: Side? = null,
+    /** 自动模式正在听（不分哪一方，自动判断语种） */
+    val autoListening: Boolean = false,
     val level: Float = 0f,
     val hearingSpeech: Boolean = false,
     val speaking: Boolean = false,
@@ -68,7 +70,8 @@ class ConversationController(context: Context, val settings: Settings, val model
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state
 
-    private data class Segment(val id: Long, val side: Side, val samples: FloatArray)
+    /** side 为 null 表示自动模式，识别时再判断是谁在说 */
+    private data class Segment(val id: Long, val side: Side?, val samples: FloatArray)
     private data class SpeakJob(val text: String, val lang: Lang, val side: Side)
 
     private val segments = Channel<Segment>(Channel.UNLIMITED)
@@ -89,9 +92,11 @@ class ConversationController(context: Context, val settings: Settings, val model
                     notice(e.message ?: "朗读失败")
                 } finally {
                     if (speakQueue.isEmpty) {
+                        // 念完稍等一下再恢复收音，避免把扬声器的余音录进去
+                        if (gen == speakGeneration) kotlinx.coroutines.delay(300)
                         _state.update { it.copy(speaking = false) }
                         capture?.paused = false
-                        if (settings.autoSwitch && gen == speakGeneration) {
+                        if (settings.autoSwitch && !settings.autoDetect && gen == speakGeneration) {
                             // 一方说完、念完后自动切换到另一方
                             val other = if (job.side == Side.ME) Side.PARTNER else Side.ME
                             if (_state.value.activeSide == job.side) startListening(other)
@@ -108,12 +113,36 @@ class ConversationController(context: Context, val settings: Settings, val model
     fun missingPacks() = ModelCatalog.packsFor(listOf(settings.myLang, settings.partnerLang), settings.mtModelUrl)
         .filterNot { models.isInstalled(it) }
 
-    /** 点击某一方的按钮：没在听这一方就开始听，正在听就停止 */
-    fun toggle(side: Side) {
-        if (_state.value.activeSide == side && !_state.value.speaking) stopListening() else startListening(side)
+    /** 当前语言组合能否用自动模式 */
+    fun canAutoDetect() = SpeechRecognizer.canAutoDetect(settings.myLang, settings.partnerLang)
+
+    /** 自动模式是否生效（打开了且语言组合支持） */
+    val autoMode: Boolean get() = settings.autoDetect && canAutoDetect()
+
+    fun setAutoMode(on: Boolean) {
+        stopListening()
+        interruptSpeaking()
+        if (on && !canAutoDetect()) {
+            notice("自动识别需要其中一种语言是中文、英语或日语"); return
+        }
+        settings.autoDetect = on
     }
 
-    fun startListening(side: Side) {
+    /**
+     * 点击某一方的按钮：没在听这一方就开始听，正在听就停止。
+     * 自动模式下两个按钮作用相同：开始/停止自动识别。
+     */
+    fun toggle(side: Side) {
+        val s = _state.value
+        if (autoMode) {
+            if (s.autoListening && !s.speaking) stopListening() else startListening(null)
+        } else {
+            if (s.activeSide == side && !s.speaking) stopListening() else startListening(side)
+        }
+    }
+
+    /** side 为 null：自动模式，不分哪一方 */
+    fun startListening(side: Side?) {
         interruptSpeaking()
         val vadPack = ModelCatalog.VAD
         if (!models.isInstalled(vadPack)) {
@@ -123,9 +152,11 @@ class ConversationController(context: Context, val settings: Settings, val model
         if (capture == null) capture = AudioCapture(vadFile.path)
         val c = capture!!
         if (c.isRunning) c.stop()
-        _state.update { it.copy(activeSide = side, hearingSpeech = false) }
+        _state.update { it.copy(activeSide = side, autoListening = side == null, hearingSpeech = false) }
         // 提前加载识别模型，第一句话不用等
-        scope.launch(Dispatchers.Default) { recognizer.preload(langOf(side)) }
+        scope.launch(Dispatchers.Default) {
+            if (side == null) langsInUse().forEach { recognizer.preload(it) } else recognizer.preload(langOf(side))
+        }
         c.paused = false
         c.start(
             scope = scope,
@@ -135,19 +166,20 @@ class ConversationController(context: Context, val settings: Settings, val model
             onSegment = { samples ->
                 _state.update { it.copy(hearingSpeech = false) }
                 val id = ids.getAndIncrement()
-                addMessage(Message(id, side, langOf(side), langOf(other(side))))
+                val s = side ?: Side.ME  // 自动模式先占位，识别后改成真正说话的一方
+                addMessage(Message(id, s, langOf(s), langOf(other(s))))
                 segments.trySend(Segment(id, side, samples))
             },
             onError = { msg ->
                 notice(msg)
-                _state.update { it.copy(activeSide = null, level = 0f) }
+                _state.update { it.copy(activeSide = null, autoListening = false, level = 0f) }
             },
         )
     }
 
     fun stopListening() {
         capture?.stop()
-        _state.update { it.copy(activeSide = null, level = 0f, hearingSpeech = false) }
+        _state.update { it.copy(activeSide = null, autoListening = false, level = 0f, hearingSpeech = false) }
     }
 
     /** 打断正在进行和排队中的朗读 */
@@ -193,16 +225,24 @@ class ConversationController(context: Context, val settings: Settings, val model
     private fun other(side: Side) = if (side == Side.ME) Side.PARTNER else Side.ME
 
     private suspend fun process(seg: Segment) {
-        val from = langOf(seg.side)
-        val to = langOf(other(seg.side))
         _state.update { it.copy(busy = true) }
         try {
-            val text = try {
-                recognizer.recognize(from, seg.samples)
+            val (side, text) = try {
+                val known = seg.side
+                if (known != null) {
+                    known to recognizer.recognize(langOf(known), seg.samples)
+                } else {
+                    // 自动模式：识别的同时判断说的是哪种语言，从而知道是谁在说
+                    val (lang, t) = recognizer.recognizeAuto(settings.myLang, settings.partnerLang, seg.samples)
+                    (if (lang == settings.myLang) Side.ME else Side.PARTNER) to t
+                }
             } catch (e: Exception) {
                 updateMessage(seg.id) { it.copy(status = MsgStatus.FAILED, error = e.message) }
                 return
             }
+            val from = langOf(side)
+            val to = langOf(other(side))
+            updateMessage(seg.id) { it.copy(side = side, fromLang = from, toLang = to) }
             if (text.isBlank()) {
                 removeMessage(seg.id); return
             }
@@ -224,7 +264,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 return
             }
             updateMessage(seg.id) { it.copy(translation = result, status = MsgStatus.DONE, online = viaOnline) }
-            speakQueue.trySend(SpeakJob(result, to, seg.side))
+            speakQueue.trySend(SpeakJob(result, to, side))
         } finally {
             _state.update { it.copy(busy = !segments.isEmpty) }
         }
@@ -245,9 +285,11 @@ class ConversationController(context: Context, val settings: Settings, val model
     suspend fun testOnline(): String = online.test()
 
     /** 供自动化测试使用：跳过麦克风，直接把一句录音送进“识别→翻译→朗读”流程 */
-    fun submitAudio(side: Side, samples: FloatArray) {
+    /** side 传 null 表示按自动模式处理（自动判断是谁在说） */
+    fun submitAudio(side: Side?, samples: FloatArray) {
         val id = ids.getAndIncrement()
-        addMessage(Message(id, side, langOf(side), langOf(other(side))))
+        val s = side ?: Side.ME
+        addMessage(Message(id, s, langOf(s), langOf(other(s))))
         segments.trySend(Segment(id, side, samples))
     }
 

@@ -10,7 +10,15 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.darkColorScheme
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.ui.Modifier
+import com.offlinetranslator.app.diag.CrashLog
+import com.offlinetranslator.app.ui.AppTheme
+import com.offlinetranslator.app.ui.CrashDialog
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,6 +34,11 @@ class MainActivity : ComponentActivity() {
     private val requestMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // 内容铺满全屏（targetSdk 35+ 系统强制如此），各页面自己避开状态栏、导航栏
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+        )
         super.onCreate(savedInstanceState)
         // 对话期间保持亮屏，避免被系统休眠打断
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -35,11 +48,15 @@ class MainActivity : ComponentActivity() {
         val app = application as TranslatorApp
         val startScreen = if (app.controller.missingPacks().isEmpty()) Screen.CONVERSATION else Screen.MODELS
         if (startScreen == Screen.CONVERSATION) app.controller.warmUp()
+        val crashReport = CrashLog.pendingReport(this)
 
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme()) {
-                Surface {
+            AppTheme {
+                Surface(color = MaterialTheme.colorScheme.background) {
                     var screen by remember { mutableStateOf(startScreen) }
+                    var report by remember { mutableStateOf(crashReport) }
+                    report?.let { CrashDialog(it) { report = null } }
+                    val pageInsets = Modifier.fillMaxSize().safeDrawingPadding()
                     BackHandler(enabled = screen != Screen.CONVERSATION) { screen = Screen.CONVERSATION }
                     when (screen) {
                         Screen.CONVERSATION -> ConversationScreen(
@@ -47,10 +64,14 @@ class MainActivity : ComponentActivity() {
                             onOpenModels = { app.controller.stopListening(); screen = Screen.MODELS },
                             onOpenSettings = { app.controller.stopListening(); screen = Screen.SETTINGS },
                         )
-                        Screen.MODELS -> ModelsScreen(app.controller, onBack = {
-                            app.controller.warmUp(); screen = Screen.CONVERSATION
-                        })
-                        Screen.SETTINGS -> SettingsScreen(app.controller, onBack = { screen = Screen.CONVERSATION })
+                        Screen.MODELS -> Box(pageInsets) {
+                            ModelsScreen(app.controller, onBack = {
+                                app.controller.warmUp(); screen = Screen.CONVERSATION
+                            })
+                        }
+                        Screen.SETTINGS -> Box(pageInsets) {
+                            SettingsScreen(app.controller, onBack = { screen = Screen.CONVERSATION })
+                        }
                     }
                 }
             }

@@ -12,6 +12,7 @@ class TranslatorApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        com.offlinetranslator.app.diag.CrashLog.install(this)
         settings = Settings(this)
         models = ModelManager(this, settings)
         controller = ConversationController(this, settings, models)

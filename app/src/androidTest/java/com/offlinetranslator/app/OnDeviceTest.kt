@@ -167,4 +167,40 @@ class OnDeviceTest {
         assertEquals(m.error, MsgStatus.DONE, m.status)
         assertTrue(m.translation.any { it in '一'..'鿿' })
     }
+
+    @Test
+    fun g_autoModeDetectsSpeaker() = runBlocking {
+        val c = app.controller
+        for ((name, expect) in listOf("en.wav" to Side.PARTNER, "zh.wav" to Side.ME)) {
+            val wav = File(src, name)
+            if (!wav.exists()) continue
+            c.clear()
+            val t = System.currentTimeMillis()
+            c.submitAudio(null, readWav16k(wav))
+            withTimeout(180_000) {
+                while (c.state.value.messages.lastOrNull()?.status.let { it != MsgStatus.DONE && it != MsgStatus.FAILED }) delay(100)
+            }
+            val m = c.state.value.messages.last()
+            log("AUTO $name (${System.currentTimeMillis() - t} ms) side=${m.side} ${m.fromLang}->${m.toLang} heard='${m.source}' translated='${m.translation}' error=${m.error}")
+            assertEquals(m.error, MsgStatus.DONE, m.status)
+            assertEquals("自动模式判断错了说话人：$name", expect, m.side)
+        }
+    }
+
+    /** 模拟真机操作：打开对话页，点说话按钮，用真麦克风收音几秒，App 不能闪退 */
+    @Test
+    fun h_tapToSpeakWithRealMicrophone() {
+        ActivityScenario.launch(MainActivity::class.java).use { sc ->
+            Thread.sleep(2000)
+            for (auto in listOf(false, true)) {
+                app.settings.autoDetect = auto
+                sc.onActivity { app.controller.toggle(Side.ME) }
+                Thread.sleep(6000)
+                val st = app.controller.state.value
+                log("MIC auto=$auto activeSide=${st.activeSide} autoListening=${st.autoListening} level=${st.level} notice=${st.notice}")
+                sc.onActivity { assertTrue(!it.isFinishing); app.controller.stopListening() }
+                Thread.sleep(1000)
+            }
+        }
+    }
 }

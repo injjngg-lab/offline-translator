@@ -84,12 +84,11 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("模型管理", fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.weight(1f))
-            TextButton(onClick = onBack) { Text("返回对话") }
-        }
+    Column(Modifier.fillMaxSize()) {
+    ScreenHeader("模型管理", onBack = onBack) {
+        TextButton(onClick = onBack) { Text("返回对话") }
+    }
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Text(
             "当前语言：我说${settings.myLang.label}，对方说${settings.partnerLang.label}。标“需要”的模型都装好后即可完全离线使用。建议连 Wi-Fi 下载。",
             fontSize = 13.sp, color = Color.LightGray,
@@ -106,7 +105,8 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                     Column(Modifier.padding(12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(pack.title, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                            if (pack.id in needed) Text("需要", color = Color(0xFFFFB74D), fontSize = 12.sp)
+                            if (installed) Text("✓ 已就绪", color = Color(0xFF4ADE80), fontSize = 12.sp)
+                            else if (pack.id in needed) Text("需要", color = Color(0xFFFFB74D), fontSize = 12.sp)
                         }
                         Text(
                             if (installed) "已安装（约 ${models.installedSizeMb(pack)} MB）" else "未安装，约 ${pack.approxMb} MB",
@@ -141,4 +141,5 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
             }
         }
     }
+}
 }

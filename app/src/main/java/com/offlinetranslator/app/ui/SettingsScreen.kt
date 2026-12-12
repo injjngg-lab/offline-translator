@@ -1,6 +1,13 @@
 package com.offlinetranslator.app.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
+import com.offlinetranslator.app.diag.CrashLog
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -42,6 +49,8 @@ import kotlinx.coroutines.launch
 fun SettingsScreen(controller: ConversationController, onBack: () -> Unit) {
     val s = controller.settings
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
 
     var online by remember { mutableStateOf(s.onlineEnabled) }
     var providerId by remember { mutableStateOf(s.providerId) }
@@ -56,6 +65,7 @@ fun SettingsScreen(controller: ConversationController, onBack: () -> Unit) {
     var mirror by remember { mutableStateOf(s.githubMirror) }
     var mtUrl by remember { mutableStateOf(s.mtModelUrl) }
     var threads by remember { mutableFloatStateOf(s.threads.toFloat()) }
+    var copied by remember { mutableStateOf(false) }
     var testResult by remember { mutableStateOf<String?>(null) }
     var providerMenu by remember { mutableStateOf(false) }
 
@@ -66,26 +76,28 @@ fun SettingsScreen(controller: ConversationController, onBack: () -> Unit) {
         s.setApiKey(providerId, apiKey)
     }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("设置", fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.weight(1f))
-            TextButton(onClick = {
-                saveProvider()
-                s.onlineEnabled = online
-                s.onlineTimeoutMs = (timeout * 1000).toLong()
-                s.silenceSeconds = silence
-                s.ttsSpeed = speed
-                s.speakEnabled = speak
-                s.autoSwitch = autoSwitch
-                s.githubMirror = mirror
-                s.mtModelUrl = mtUrl
-                s.threads = threads.toInt()
-                controller.onLanguagesChanged()
-                onBack()
-            }) { Text("保存并返回") }
-        }
+    fun saveAll() {
+        saveProvider()
+        s.onlineEnabled = online
+        s.onlineTimeoutMs = (timeout * 1000).toLong()
+        s.silenceSeconds = silence
+        s.ttsSpeed = speed
+        s.speakEnabled = speak
+        s.autoSwitch = autoSwitch
+        s.githubMirror = mirror
+        s.mtModelUrl = mtUrl
+        s.threads = threads.toInt()
+        controller.onLanguagesChanged()
+        onBack()
+    }
+    // 系统返回键/手势也会保存，不会丢掉改动
+    BackHandler { saveAll() }
 
+    Column(Modifier.fillMaxSize()) {
+    ScreenHeader("设置", onBack = { saveAll() }) {
+        TextButton(onClick = { saveAll() }) { Text("完成") }
+    }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
         Section("对话")
         Toggle("朗读译文", speak) { speak = it }
         Toggle("一方说完后自动切换到另一方", autoSwitch) { autoSwitch = it }
@@ -138,13 +150,22 @@ fun SettingsScreen(controller: ConversationController, onBack: () -> Unit) {
         Section("性能")
         Text("计算线程数：${threads.toInt()}（发热明显时调低）")
         Slider(value = threads, onValueChange = { threads = it }, valueRange = 1f..8f, steps = 6)
+
+        Section("问题反馈")
+        Text("遇到闪退或异常时，复制诊断信息发给开发者", fontSize = 12.sp, color = Color.Gray)
+        OutlinedButton(onClick = {
+            clipboard.setText(AnnotatedString(CrashLog.deviceInfo(context)))
+            copied = true
+        }) { Text(if (copied) "已复制" else "复制诊断信息") }
+    }
     }
 }
 
 @Composable
 private fun Section(title: String) {
-    HorizontalDivider(Modifier.padding(vertical = 12.dp))
-    Text(title, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+    Spacer(Modifier.height(20.dp))
+    Text(title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+    Spacer(Modifier.height(6.dp))
 }
 
 @Composable
