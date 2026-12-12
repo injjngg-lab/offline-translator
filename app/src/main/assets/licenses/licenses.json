@@ -7,10 +7,10 @@
     "file": "sensevoice-small.txt"
   },
   {
-    "name": "VietASR 越南语识别模型（Zipformer）",
-    "usage": "语音识别：越南语",
-    "license": "Apache License 2.0",
-    "url": "https://huggingface.co/zzasdf/viet_iter3_pseudo_label",
+    "name": "越南语识别模型（Zipformer 30M RNNT）",
+    "usage": "语音识别：越南语（仅限个人非商业使用）",
+    "license": "CC BY-NC-ND（禁止商用）",
+    "url": "https://huggingface.co/hynt/Zipformer-30M-RNNT-6000h",
     "file": "zipformer-vi.txt"
   },
   {

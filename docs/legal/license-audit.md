@@ -16,7 +16,7 @@
 |---|------|------|------|------|----------------|
 | 1 | **eSpeak NG（编译在 sherpa-onnx 原生库里）** | sherpa-onnx 朗读模块的发音转换 | **GPL-3.0** | **高** | 自行编译 sherpa-onnx 去掉 eSpeak NG，或整个 App 以 GPL-3.0 开源 |
 | 2 | **泰语识别 Zipformer（GigaSpeech 2）** | 泰语语音识别 | 权重 Apache-2.0；**训练数据仅限非商业研究** | **高** | 向 SpeechColab / 模型作者书面确认，或换模型 |
-| 3 | **越南语识别 Zipformer（VietASR）** | 越南语语音识别 | 权重 Apache-2.0；训练数据（约 7 万小时 YouTube 音频）**未公布许可** | 中高 | 向作者书面确认；在用户协议中保留免责 |
+| 3 | **越南语识别 Zipformer 30M（hynt）** | 越南语语音识别（两档） | **CC-BY-NC-ND，禁止商用** | **高（商用时）** | 仅供个人非商业使用（App 内已注明）；商用前须取得作者授权或换回 Apache-2.0 的 VietASR 旧版 / 其它模型 |
 | 4 | Matcha 中文朗读 + vocos 声码器 | 中文朗读（**正改为系统 TTS**） | **未声明许可**；包内含 GPL-3.0 的 espeak-ng-data | 高 → 移除后消除 | 确保上线版本彻底移除该模型包 |
 | 5 | SenseVoice Small | 中/英/日语音识别 | FunASR 模型开源协议 v1.1 | 中 | 已署名；发函请求书面确认可商用（草稿见 `funasr-commercial-inquiry.md`） |
 | 6 | Supertonic 3 | 英/日/越朗读 | BigScience OpenRAIL-M | 中低 | 用户协议已写入用途限制；App 内附许可全文；注明“机器合成语音” |
@@ -42,13 +42,10 @@
 |-----------|------|------|----------|-----------|
 | `vad` | 说话检测（Silero VAD） | `silero_vad.onnx` | `.../asr-models/silero_vad.onnx` | 2 MB |
 | `asr-sensevoice` | 中文/英语/日语识别 | `sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2` | `.../asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2` | 230 MB |
-| `asr-vi` | 越南语识别 | `sherpa-onnx-zipformer-vi-int8-2025-04-20.tar.bz2` | `.../asr-models/sherpa-onnx-zipformer-vi-int8-2025-04-20.tar.bz2` | 80 MB |
 | `asr-th` | 泰语识别 | `sherpa-onnx-zipformer-thai-2024-06-20.tar.bz2` | `.../asr-models/sherpa-onnx-zipformer-thai-2024-06-20.tar.bz2` | 160 MB |
-| `asr-en-parakeet-110m` | 英语识别（标准档） | `sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8.tar.bz2` | `.../asr-models/sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8.tar.bz2` | 126 MB |
-| `asr-zh-firered` | 中文识别（高质量档） | `sherpa-onnx-fire-red-asr2-ctc-zh_en-int8-2026-02-25.tar.bz2` | `.../asr-models/sherpa-onnx-fire-red-asr2-ctc-zh_en-int8-2026-02-25.tar.bz2` | 740 MB |
 | `asr-en-parakeet-0.6b` | 英语识别（高质量档） | `sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2` | `.../asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2` | 631 MB |
 | `asr-ja-parakeet` | 日语识别（高质量档） | `sherpa-onnx-nemo-parakeet-tdt_ctc-0.6b-ja-35000-int8.tar.bz2` | `.../asr-models/sherpa-onnx-nemo-parakeet-tdt_ctc-0.6b-ja-35000-int8.tar.bz2` | 625 MB |
-| `asr-vi-30m` | 越南语识别（高质量档） | `sherpa-onnx-zipformer-vi-30M-int8-2026-02-09.tar.bz2` | `.../asr-models/sherpa-onnx-zipformer-vi-30M-int8-2026-02-09.tar.bz2` | 32 MB |
+| `asr-vi-30m` | 越南语识别（两档） | `sherpa-onnx-zipformer-vi-30M-int8-2026-02-09.tar.bz2` | `.../asr-models/sherpa-onnx-zipformer-vi-30M-int8-2026-02-09.tar.bz2` | 32 MB |
 | `tts-zh` | 中文朗读（Matcha）**→ 改为系统 TTS** | `matcha-icefall-zh-en.tar.bz2`、`vocos-16khz-univ.onnx` | `.../tts-models/matcha-icefall-zh-en.tar.bz2`、`.../vocoder-models/vocos-16khz-univ.onnx` | 130 MB |
 | `tts-supertonic` | 英语/日语/越南语朗读 | `sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2` | `.../tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2` | 100 MB |
 | `tts-kokoro-zh` | 中文朗读（Kokoro 多语 v1.1，int8） | `kokoro-int8-multi-lang-v1_1.tar.bz2` | `.../tts-models/kokoro-int8-multi-lang-v1_1.tar.bz2` | 147 MB（解压后约 194 MB） |
@@ -57,18 +54,21 @@
 
 泰语朗读：`ttsPackFor(Lang.TH)` 返回 null，使用系统 TTS。
 
-**识别模型按档位选择（`ModelCatalog.asrPackFor(lang, tier)`）**：标准档 中/日=SenseVoice、英=Parakeet 110M、越=`asr-vi`、泰=`asr-th`；
-高质量档 中=FireRedASR2、英=Parakeet TDT 0.6B v2、日=Parakeet 0.6B 日语、越=`asr-vi-30m`、泰=`asr-th`。
+**识别模型按档位选择（`ModelCatalog.asrPackFor(lang, tier)`，依据 FLEURS 真人录音实测）**：标准档 中/英/日=SenseVoice、越=`asr-vi-30m`、泰=`asr-th`；
+高质量档 中=SenseVoice、英=Parakeet TDT 0.6B v2、日=Parakeet 0.6B 日语、越=`asr-vi-30m`、泰=`asr-th`。
+
+**已不再使用的识别模型**（实测不如现选型，已从 `ModelCatalog` 删除；旧版下载的目录列入 `OBSOLETE_PACK_IDS`，启动时清理）：
+- `asr-en-parakeet-110m`（nvidia/parakeet-tdt_ctc-110m，CC-BY-4.0）：英语不如 SenseVoice；
+- `asr-zh-firered`（FireRedASR2-CTC，Apache-2.0）：中文不如 SenseVoice；
+- `asr-vi`（VietASR `sherpa-onnx-zipformer-vi-int8-2025-04-20`，Apache-2.0）：越南语 WER 10.9%，不如 30M 版的 8.8%。下方 3.2 节的审计记录保留备查，若因商用需要换回该模型可直接参考。
 语言对含中/英/日之一时始终另下 SenseVoice（自动模式判断语种）。高质量档模型不在 `tests/model_urls.txt`（CI 不下载）。
 新增模型的许可（仅记录，尚未写入应用内许可列表 `assets/licenses/`，上线前需复核原始模型页）：
 
 | 模型包 id | 上游模型 | 许可 |
 |-----------|----------|------|
-| `asr-en-parakeet-110m` | nvidia/parakeet-tdt_ctc-110m | CC-BY-4.0（需署名） |
 | `asr-en-parakeet-0.6b` | nvidia/parakeet-tdt-0.6b-v2 | CC-BY-4.0（压缩包 README 注明） |
 | `asr-ja-parakeet` | nvidia/parakeet-tdt_ctc-0.6b-ja | CC-BY-4.0（需署名） |
-| `asr-zh-firered` | FireRedTeam/FireRedASR2-AED（只导出 encoder + CTC 分支） | Apache-2.0（待复核） |
-| `asr-vi-30m` | hynt/Zipformer-30M-RNNT-6000h | **CC-BY-NC-ND，禁止商用**；App 内 `ModelPack.note` 已注明 |
+| `asr-vi-30m` | hynt/Zipformer-30M-RNNT-6000h | **CC-BY-NC-ND，禁止商用**；App 内 `ModelPack.note` 已注明，应用内许可页 `assets/licenses/zipformer-vi.txt` 已改为此模型（许可版本号待对照上游模型页复核） |
 
 **中文朗读改造备注**：另一项工作正把中文朗读从 Matcha 改为系统 TTS。改造完成后应同时：从 `ModelCatalog` 删除 `TTS_ZH`、从 `tests/model_urls.txt` 删除两行 `tts-zh`、删除 `Speaker.kt` 中 `OfflineTtsMatchaModelConfig` 分支。本次应用内许可列表**未收录** Matcha，前提是上线版本已完成改造；若上线时仍保留 Matcha，必须先解决第 4 节所述问题。
 
@@ -110,7 +110,9 @@ compose-bom 2024.12.01（ui、material3、material-icons-extended、ui-tooling-p
 - **已做**：应用内许可页注明模型名称 SenseVoiceSmall、作者阿里巴巴通义实验室 / FunASR、出处，满足 2.2；用户协议中不含任何贬损表述。
 - **建议**：发送 `docs/legal/funasr-commercial-inquiry.md` 中的邮件，取得书面确认（尤其是 sherpa-onnx int8 转换版是否在范围内）；存档 README 截图与回复；每次发版前复查 MODEL_LICENSE 是否修订。
 
-### 3.2 越南语识别 Zipformer —— 风险：中高
+### 3.2 越南语识别 Zipformer（VietASR 旧版，**已不再使用**）—— 风险：中高
+
+> 当前版本越南语改用 `asr-vi-30m`（hynt/Zipformer-30M-RNNT-6000h，CC-BY-NC-ND，禁止商用），见 2.1 节。以下为旧版 `asr-vi` 的审计记录，保留备查。
 
 - **使用文件**：`sherpa-onnx-zipformer-vi-int8-2025-04-20.tar.bz2`。包内**无 LICENSE 文件**；包内 README：“Models in this directory are from https://huggingface.co/zzasdf/viet_iter3_pseudo_label which are trained on about 70k hours of data.”（已下载并读取，存档 `model-licenses/sherpa-zipformer-vi-tarball-README.md.txt`）
 - **上游权重**：`https://huggingface.co/zzasdf/viet_iter3_pseudo_label`，元数据 `License: apache-2.0`，模型卡正文为空。sherpa 转换页 `https://huggingface.co/csukuangfj/sherpa-onnx-zipformer-vi-int8-2025-04-20` 无许可元数据。

@@ -106,14 +106,11 @@ t = time.time()
 sense = sherpa_onnx.OfflineRecognizer.from_sense_voice(
     model=find_onnx("sherpa-onnx-sense-voice*", "model"), tokens=str(find("sherpa-onnx-sense-voice*/tokens.txt")),
     language="auto", use_itn=True, num_threads=THREADS)
+# 越南语（两档相同）：Zipformer 30M；其 decoder 只有 decoder.onnx（非 int8），find_onnx 会回退
 vi_dir = "sherpa-onnx-zipformer-vi*"
 asr_vi = sherpa_onnx.OfflineRecognizer.from_transducer(
     encoder=find_onnx(vi_dir, "encoder"), decoder=find_onnx(vi_dir, "decoder"), joiner=find_onnx(vi_dir, "joiner"),
     tokens=str(find("sherpa-onnx-zipformer-vi*/tokens.txt")), num_threads=THREADS, model_type="transducer")
-# 标准档英语：NeMo Parakeet TDT-CTC 110M，与 App 一样按 NeMo CTC 加载
-en_dir = "sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en*"
-asr_en = sherpa_onnx.OfflineRecognizer.from_nemo_ctc(
-    model=find_onnx(en_dir, "model"), tokens=str(find(en_dir + "/tokens.txt")), num_threads=THREADS)
 th_dir = "sherpa-onnx-zipformer-thai*"
 asr_th = sherpa_onnx.OfflineRecognizer.from_transducer(
     encoder=find_onnx(th_dir, "encoder"), decoder=find_onnx(th_dir, "decoder"), joiner=find_onnx(th_dir, "joiner"),
@@ -199,8 +196,8 @@ SENTENCES = {
     "vi": ["Xin lỗi, ga tàu điện ngầm gần nhất ở đâu?", "Cái này bao nhiêu tiền? Có thể bớt một chút không?",
            "Tôi cần đến sân bay lúc mười giờ sáng mai."],
 }
-# 与 App 标准档一致：英语用 Parakeet，中文/日语用 SenseVoice
-REC = {"zh": sense, "en": asr_en, "ja": sense, "vi": asr_vi}
+# 与 App 标准档一致：中文/英语/日语都用 SenseVoice，越南语用 Zipformer 30M
+REC = {"zh": sense, "en": sense, "ja": sense, "vi": asr_vi}
 if tts_zh is None:
     del SENTENCES["zh"]
 for lang, texts in SENTENCES.items():

@@ -1,6 +1,5 @@
 package com.offlinetranslator.app.asr
 
-import com.k2fsa.sherpa.onnx.OfflineFireRedAsrCtcModelConfig
 import com.k2fsa.sherpa.onnx.OfflineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineNemoEncDecCtcModelConfig
 import com.k2fsa.sherpa.onnx.OfflineRecognizer
@@ -54,19 +53,13 @@ class SpeechRecognizer(
         val pack = effectivePackFor(lang)
         val r = decode(pack, samples)
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
-        return postProcess(pack, r.text, lang)
-    }
-
-    /** 统一整理识别文字；FireRedASR 把中文里夹的英文全部输出成大写，先转小写再交给翻译 */
-    private fun postProcess(pack: ModelPack, text: String, lang: Lang): String {
-        val t = if (ModelCatalog.asrKind(pack) == AsrKind.FIRE_RED_CTC) lowercaseAsciiWords(text) else text
-        return cleanup(t, lang)
+        return cleanup(r.text, lang)
     }
 
     /**
      * 自动模式：不知道是谁在说，先用 SenseVoice（自带语种判断）识别，判断出是 a 还是 b；
      * - 判断出的语言在当前档位由 SenseVoice 识别：直接用这次的文字；
-     * - 判断出的语言有专用模型（如英语 Parakeet、高质量档的 FireRedASR）：用专用模型重新识别同一段音频，
+     * - 判断出的语言有专用模型（如高质量档的英语/日语 Parakeet）：用专用模型重新识别同一段音频，
      *   专用模型没下载或加载失败时仍用 SenseVoice 的文字；
      * - 判断是越南语/泰语这类 SenseVoice 不支持的语言：用对应模型重新识别。
      * 需要 a、b 至少有一个是中/英/日。
@@ -90,7 +83,7 @@ class SpeechRecognizer(
         }
         // 专用模型加载或识别出错（如内存不足）时不让这句话失败，退回 SenseVoice 的结果
         val text = try {
-            postProcess(pack, decode(pack, samples).text, picked)
+            cleanup(decode(pack, samples).text, picked)
         } catch (e: Exception) {
             cleanup(r.text, picked)
         }
@@ -151,10 +144,6 @@ class SpeechRecognizer(
             AsrKind.NEMO_TRANSDUCER -> OfflineModelConfig(
                 transducer = OfflineTransducerModelConfig(encoder = onnx("encoder"), decoder = onnx("decoder"), joiner = onnx("joiner")),
                 tokens = tokens, numThreads = threads(), modelType = "nemo_transducer",
-            )
-            AsrKind.FIRE_RED_CTC -> OfflineModelConfig(
-                fireRedAsrCtc = OfflineFireRedAsrCtcModelConfig(model = onnx("model")),
-                tokens = tokens, numThreads = threads(),
             )
             AsrKind.ZIPFORMER_TRANSDUCER -> OfflineModelConfig(
                 transducer = OfflineTransducerModelConfig(encoder = onnx("encoder"), decoder = onnx("decoder"), joiner = onnx("joiner")),
@@ -229,10 +218,6 @@ class SpeechRecognizer(
                 else -> b
             }
         }
-
-        /** 把全大写的英文单词转成小写（如 FireRedASR 输出的 "MONDAY"→"monday"），其它字符不变 */
-        fun lowercaseAsciiWords(text: String): String =
-            text.replace(Regex("[A-Z][A-Z']+")) { it.value.lowercase() }
 
         /**
          * 去掉模型输出的标签；越南语等模型输出全大写，翻译模型对全大写文字理解很差（自动化测试已证实），

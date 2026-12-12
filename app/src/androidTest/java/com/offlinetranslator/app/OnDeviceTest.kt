@@ -61,7 +61,7 @@ class OnDeviceTest {
             s.onlineEnabled = false
             s.threads = 4
             s.onboarded = true
-            // CI 只准备标准档模型（英语 Parakeet 110M、中文 Kokoro 在内；高质量档大模型不进 CI）
+            // CI 只准备标准档模型（越南语 Zipformer 30M、中文 Kokoro 在内；高质量档大模型不进 CI）
             s.qualityTier = QualityTier.STANDARD
             File(ci, "models").listFiles()?.forEach { moveTree(it, File(app.models.root, it.name)) }
             log("模型目录：" + app.models.root.list()?.joinToString())
@@ -113,7 +113,7 @@ class OnDeviceTest {
 
     @Test
     fun c_recognizeRealSpeech() {
-        // 标准档：英语走 NeMo Parakeet 110M（NeMo CTC），中文/日语走 SenseVoice
+        // 标准档：中文/英语/日语都走 SenseVoice
         val rec = SpeechRecognizer(app.models, { QualityTier.STANDARD }) { 4 }
         for ((name, lang) in listOf("en.wav" to Lang.EN, "zh.wav" to Lang.ZH, "ja.wav" to Lang.JA)) {
             val wav = File(src, name)

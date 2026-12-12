@@ -99,16 +99,9 @@ class AutoDetectTest {
         val r = com.offlinetranslator.app.asr.SpeechRecognizer
         assert(r.canAutoDetect(Lang.ZH, Lang.TH))
         org.junit.Assert.assertFalse(r.canAutoDetect(Lang.VI, Lang.TH))
-        // 英语即使用 Parakeet 识别，自动模式仍可用 SenseVoice 判断语种
+        // 英语在高质量档用 Parakeet 识别，自动模式仍可用 SenseVoice 判断语种
         assert(r.canAutoDetect(Lang.EN, Lang.VI))
         assert(r.isSenseVoice(Lang.EN))
-    }
-
-    @Test
-    fun fireRedUppercaseEnglishIsLowered() {
-        val r = com.offlinetranslator.app.asr.SpeechRecognizer
-        assertEquals("昨天是 monday 礼拜八 it's ok", r.lowercaseAsciiWords("昨天是 MONDAY 礼拜八 IT'S ok"))
-        assertEquals("我用 iPhone", r.lowercaseAsciiWords("我用 iPhone"))
     }
 }
 
