@@ -2,12 +2,14 @@ package com.offlinetranslator.app.core
 
 import android.content.Context
 import com.offlinetranslator.app.asr.SpeechRecognizer
+import com.offlinetranslator.app.history.HistoryStore
 import com.offlinetranslator.app.audio.AudioCapture
 import com.offlinetranslator.app.model.ModelCatalog
 import com.offlinetranslator.app.model.ModelManager
 import com.offlinetranslator.app.mt.OfflineTranslator
 import com.offlinetranslator.app.mt.OnlineTranslator
 import com.offlinetranslator.app.mt.Turn
+import com.offlinetranslator.app.tts.SentenceChunker
 import com.offlinetranslator.app.tts.Speaker
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -19,6 +21,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.IOException
@@ -83,6 +86,8 @@ class ConversationController(context: Context, val settings: Settings, val model
     private val offline = OfflineTranslator(models, settings)
     private val online = OnlineTranslator(settings)
     val speaker = Speaker(context.applicationContext, models) { 2 }
+    /** 对话记录（仅存本机） */
+    val historyStore: HistoryStore = HistoryStore.get(context.applicationContext)
 
     private var capture: AudioCapture? = null
     /** 收音开关的锁：startListening/stopListening 可能来自主线程，也可能来自朗读结束后的后台线程 */
@@ -95,11 +100,12 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /** side 为 null 表示自动模式，识别时再判断是谁在说 */
     private data class Segment(val id: Long, val side: Side?, val samples: FloatArray)
-    private data class SpeakJob(val text: String, val lang: Lang, val side: Side)
 
     private val segments = Channel<Segment>(Channel.UNLIMITED)
-    private val speakQueue = Channel<SpeakJob>(Channel.UNLIMITED)
+    /** 每次打断朗读加一；正在翻译的句子据此不再把后续分句送去朗读 */
     @Volatile private var speakGeneration = 0
+    /** 最近送去朗读的是哪一方的话（念完后自动切换到另一方用） */
+    @Volatile private var lastSpokenSide: Side? = null
 
     init {
         scope.launch {
@@ -114,43 +120,34 @@ class ConversationController(context: Context, val settings: Settings, val model
                 }
             }
         }
-        scope.launch(Dispatchers.IO) {
-            for (job in speakQueue) {
-                try {
-                    speakOne(job)
-                } catch (e: Throwable) {
-                    rethrowIfStopped(e)
-                    notice(friendly(e, "朗读失败"))
+        // 朗读状态：念的时候暂停收音；整个队列念完稍等一下再恢复（避免录进扬声器余音），并按设置自动切换说话方
+        scope.launch {
+            speaker.isSpeaking.collectLatest { speaking ->
+                if (speaking) {
+                    capture?.paused = true
+                    _state.update { it.copy(speaking = true) }
+                } else {
+                    val gen = speakGeneration
+                    delay(300)
                     _state.update { it.copy(speaking = false) }
                     capture?.paused = false
+                    val side = lastSpokenSide
+                    if (settings.autoSwitch && !autoMode && gen == speakGeneration && side != null &&
+                        _state.value.activeSide == side
+                    ) {
+                        startListening(other(side))
+                    }
                 }
             }
         }
+        scope.launch { speaker.errors.collect { notice(it) } }
     }
 
-    private suspend fun speakOne(job: SpeakJob) {
-        val gen = speakGeneration
-        if (!settings.speakEnabled) return
-        capture?.paused = true
-        _state.update { it.copy(speaking = true) }
-        try {
-            if (gen == speakGeneration) speaker.speak(job.text, job.lang, settings.ttsSpeed)
-        } catch (e: Throwable) {
-            rethrowIfStopped(e)
-            notice(friendly(e, "朗读失败"))
-        } finally {
-            if (speakQueue.isEmpty) {
-                // 念完稍等一下再恢复收音，避免把扬声器的余音录进去
-                if (gen == speakGeneration) delay(300)
-                _state.update { it.copy(speaking = false) }
-                capture?.paused = false
-                if (settings.autoSwitch && !autoMode && gen == speakGeneration) {
-                    // 一方说完、念完后自动切换到另一方
-                    val other = if (job.side == Side.ME) Side.PARTNER else Side.ME
-                    if (_state.value.activeSide == job.side) startListening(other)
-                }
-            }
-        }
+    /** 把一段译文送去朗读（边译边读时每个分句调用一次） */
+    private fun speak(text: String, lang: Lang, side: Side, gen: Int = speakGeneration) {
+        if (!settings.speakEnabled || text.isBlank() || gen != speakGeneration) return
+        lastSpokenSide = side
+        speaker.enqueue(text, lang, settings.ttsSpeed)
     }
 
     fun langOf(side: Side) = if (side == Side.ME) settings.myLang else settings.partnerLang
@@ -259,20 +256,27 @@ class ConversationController(context: Context, val settings: Settings, val model
     /** 打断正在进行和排队中的朗读 */
     fun interruptSpeaking() {
         speakGeneration++
-        while (speakQueue.tryReceive().isSuccess) { /* 清空排队 */ }
-        speaker.stop()
+        speaker.stopNow()
         capture?.paused = false
         _state.update { it.copy(speaking = false) }
     }
 
     fun replay(msg: Message) {
         interruptSpeaking()
-        if (msg.translation.isNotBlank()) speakQueue.trySend(SpeakJob(msg.translation, msg.toLang, msg.side))
+        speak(msg.translation, msg.toLang, msg.side)
+    }
+
+    /** 重播对话记录里的一句 */
+    fun replayText(text: String, lang: Lang, side: Side) {
+        interruptSpeaking()
+        speak(text, lang, side)
     }
 
     fun clear() {
         interruptSpeaking()
         _state.update { it.copy(messages = emptyList()) }
+        // 清空屏幕后另起一段对话记录
+        scope.launch { runCatching { historyStore.startSession(settings.myLang, settings.partnerLang) } }
     }
 
     fun dismissNotice() = _state.update { it.copy(notice = null) }
@@ -327,31 +331,48 @@ class ConversationController(context: Context, val settings: Settings, val model
             }
             updateMessage(seg.id) { it.copy(source = text, status = MsgStatus.TRANSLATING) }
 
-            var onlineResult: String? = null
+            // 流式翻译：译文逐字显示；每凑满一个分句就开始朗读（边译边读）
+            val gen = speakGeneration
+            val chunker = SentenceChunker(to)
+            var spokeAny = false
+            val onPartial: (String) -> Unit = { partial ->
+                updateMessage(seg.id) { it.copy(translation = partial) }
+                chunker.push(partial).forEach { spokeAny = true; speak(it, to, side, gen) }
+            }
+            var viaOnline = false
+            var result: String? = null
             if (settings.onlineEnabled && online.isConfigured()) {
-                onlineResult = try {
-                    online.translate(text, from, to, history()).takeIf { it.isNotBlank() }
+                result = try {
+                    online.translateStreaming(text, from, to, history()) { onPartial(it) }.takeIf { it.isNotBlank() }
                 } catch (e: Throwable) {
                     rethrowIfStopped(e)
                     notice("联网翻译未及时返回，已改用离线翻译"); null
                 }
-            }
-            val viaOnline = onlineResult != null
-            val result: String = onlineResult ?: try {
-                offline.translate(text, from, to) { partial ->
-                    updateMessage(seg.id) { it.copy(translation = partial) }
+                if (result != null) {
+                    viaOnline = true
+                } else {
+                    // 联网中途失败：已念出的收不回，清掉排队、从头切句，改用离线重译
+                    if (spokeAny) speaker.stopNow()
+                    chunker.reset()
+                    updateMessage(seg.id) { it.copy(translation = "") }
                 }
+            }
+            val finalText: String = result ?: try {
+                offline.translateStreaming(text, from, to) { onPartial(it) }
             } catch (e: Throwable) {
                 rethrowIfStopped(e)
                 markFailed(seg.id, e, "翻译失败，请再说一遍")
                 return
             }
-            if (result.isBlank()) {
+            if (finalText.isBlank()) {
                 updateMessage(seg.id) { it.copy(status = MsgStatus.FAILED, error = "没有得到译文，请再说一遍") }
                 return
             }
-            updateMessage(seg.id) { it.copy(translation = result, status = MsgStatus.DONE, online = viaOnline) }
-            speakQueue.trySend(SpeakJob(result, to, side))
+            updateMessage(seg.id) { it.copy(translation = finalText, status = MsgStatus.DONE, online = viaOnline) }
+            chunker.flush(finalText).forEach { speak(it, to, side, gen) }
+            scope.launch {
+                runCatching { historyStore.append(side, from, to, text, finalText) }
+            }
         } finally {
             _state.update { it.copy(busy = !segments.isEmpty) }
         }

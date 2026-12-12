@@ -84,7 +84,11 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(controller: ConversationController, onBack: () -> Unit) {
+fun SettingsScreen(
+    controller: ConversationController,
+    onBack: () -> Unit,
+    onOpenLicenses: (() -> Unit)? = null,
+) {
     val s = controller.settings
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -399,7 +403,7 @@ fun SettingsScreen(controller: ConversationController, onBack: () -> Unit) {
                 SettingRow(
                     title = "开源许可",
                     icon = Icons.Outlined.Description,
-                    onClick = { showLicenses = true },
+                    onClick = { if (onOpenLicenses != null) onOpenLicenses() else showLicenses = true },
                 ) {
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = AppColors.TextDim)
                 }

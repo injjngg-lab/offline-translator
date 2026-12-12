@@ -55,6 +55,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Delete
@@ -138,6 +139,7 @@ fun ConversationScreen(
     controller: ConversationController,
     onOpenModels: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenHistory: () -> Unit = {},
 ) {
     val state by controller.state.collectAsState()
     var myLang by remember { mutableStateOf(controller.settings.myLang) }
@@ -248,6 +250,7 @@ fun ConversationScreen(
                 onClear = { controller.clear() },
                 onOpenModels = onOpenModels,
                 onOpenSettings = onOpenSettings,
+                onOpenHistory = onOpenHistory,
             )
             AnimatedVisibility(visible = missing.isNotEmpty()) {
                 MissingBanner(count = missing.size, onClick = onOpenModels)
@@ -317,6 +320,7 @@ private fun ControlBar(
     onClear: () -> Unit,
     onOpenModels: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenHistory: () -> Unit = {},
 ) {
     var menu by remember { mutableStateOf(false) }
     val compact = LocalConfiguration.current.screenWidthDp < 400
@@ -365,6 +369,8 @@ private fun ControlBar(
                 HorizontalDivider(color = AppColors.SurfaceHigh)
                 DropdownMenuItem(text = { Text("清空对话") }, leadingIcon = { Icon(Icons.Filled.Delete, null) },
                     onClick = { menu = false; onClear() })
+                DropdownMenuItem(text = { Text("对话记录") }, leadingIcon = { Icon(Icons.Filled.History, null) },
+                    onClick = { menu = false; onOpenHistory() })
                 DropdownMenuItem(text = { Text("模型管理") }, leadingIcon = { Icon(Icons.Filled.Download, null) },
                     onClick = { menu = false; onOpenModels() })
                 DropdownMenuItem(text = { Text("设置") }, leadingIcon = { Icon(Icons.Filled.Settings, null) },
