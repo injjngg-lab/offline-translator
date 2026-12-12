@@ -37,7 +37,7 @@ jobs:
       - name: 对比测试
         env: { N: '10' }
         run: |
-          python3 tests/bench/mt_bench.py build-host/mt_cli $(nproc) report-mt.md "Hy-MT3-1.8B Q4_K_M=mt/mt3-1.8b-q4.gguf" "Hy-MT3-1.8B Q8_0=mt/mt3-1.8b-q8.gguf" "Hy-MT2-1.8B Q4_K_M（现有）=mt/mt2-1.8b-q4.gguf" $( [ -f mt/mt2-1.8b-q6.gguf ] && echo "Hy-MT2-1.8B Q6_K=mt/mt2-1.8b-q6.gguf" ) "Hy-MT2-7B Q4_K_M=mt/mt2-7b-q4.gguf" "Hy-MT3-7B Q4_K_M=mt/mt3-7b-q4.gguf"
+          python3 tests/bench/mt_bench.py build-host/mt_cli $(nproc) report-mt.md "Hy-MT3-1.8B Q4_K_M=mt/mt3-1.8b-q4.gguf" "Hy-MT3-1.8B Q8_0=mt/mt3-1.8b-q8.gguf" "Hy-MT2-1.8B Q4_K_M（现有）=mt/mt2-1.8b-q4.gguf" $( [ -f mt/mt2-1.8b-q6.gguf ] && echo "Hy-MT2-1.8B-Q6_K=mt/mt2-1.8b-q6.gguf" ) "Hy-MT2-7B Q4_K_M=mt/mt2-7b-q4.gguf" "Hy-MT3-7B Q4_K_M=mt/mt3-7b-q4.gguf"
           cat report-mt.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
