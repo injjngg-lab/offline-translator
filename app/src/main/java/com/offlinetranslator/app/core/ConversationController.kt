@@ -294,6 +294,9 @@ class ConversationController(context: Context, val settings: Settings, val model
         segments.trySend(Segment(id, side, samples))
     }
 
+    /** 供自动化截图使用：直接显示一组示例对话 */
+    fun showDemoMessages(list: List<Message>) = _state.update { it.copy(messages = list) }
+
     fun release() {
         stopListening()
         capture?.release()

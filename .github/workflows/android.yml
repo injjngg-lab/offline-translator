@@ -98,6 +98,8 @@ jobs:
   device-tests:
     name: 安卓模拟器测试
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     timeout-minutes: 120
     steps:
       - name: 清理磁盘空间（模拟器需要，须在安装 Java 之前）
@@ -151,3 +153,13 @@ jobs:
           path: |
             device-test.txt
             device-log.txt
+            shots/*.png
+      - name: 截图上传到 ci-screenshots 发布页（方便查看界面）
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls shots/*.png > /dev/null 2>&1 || exit 0
+          gh release view ci-screenshots > /dev/null 2>&1 || \
+            gh release create ci-screenshots --prerelease --title "CI 界面截图" --notes "模拟器自动截图，每次测试覆盖"
+          gh release upload ci-screenshots shots/*.png --clobber
