@@ -59,6 +59,7 @@ class OnDeviceTest {
             s.speakEnabled = false
             s.onlineEnabled = false
             s.threads = 4
+            s.onboarded = true
             File(ci, "models").listFiles()?.forEach { moveTree(it, File(app.models.root, it.name)) }
             log("模型目录：" + app.models.root.list()?.joinToString())
             listOf(ModelCatalog.VAD, ModelCatalog.ASR_SENSEVOICE, ModelCatalog.ASR_VI,
@@ -268,6 +269,9 @@ class OnDeviceTest {
             ActivityScenario.launch(MainActivity::class.java).use { shot(name) }
         }
         c.showDemoMessages(emptyList())
+        app.settings.onboarded = false
+        ActivityScenario.launch(MainActivity::class.java).use { shot("5-onboarding") }
+        app.settings.onboarded = true
         log("截图完成：" + dir.list()?.joinToString())
     }
 }

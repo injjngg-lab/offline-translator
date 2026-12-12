@@ -15,20 +15,34 @@ import java.io.IOException
 class SpeechRecognizer(private val models: ModelManager, private val threads: () -> Int) {
     private val cache = HashMap<String, OfflineRecognizer>()
 
+    /**
+     * 识别一句话。SenseVoice 判断为“没有人声”时返回空字符串（调用方据此显示“没听清”）。
+     */
     @Synchronized
-    fun recognize(lang: Lang, samples: FloatArray): String = cleanup(decode(lang, samples).text, lang)
+    fun recognize(lang: Lang, samples: FloatArray): String {
+        val r = decode(lang, samples)
+        if (isSenseVoice(lang) && isNoSpeechTag(r.lang)) return ""
+        return cleanup(r.text, lang)
+    }
 
     /**
      * 自动模式：不知道是谁在说，先用 SenseVoice（自带语种判断）识别，
      * 判断出是 a 还是 b；如果判断是越南语/泰语这类 SenseVoice 不支持的语言，再用对应模型重新识别。
      * 需要 a、b 至少有一个是中/英/日。
+     *
+     * @param lastSpeakerLang 上一句（已完成的）说话方的语言；语种标签和文字都判断不了时，
+     *   按“对话通常轮流说”推断这一句是另一方说的。不知道就传 null。
+     * @return 判断出的语言和识别文字；SenseVoice 判断为没有人声时文字为空字符串。
      */
     @Synchronized
-    fun recognizeAuto(a: Lang, b: Lang, samples: FloatArray): Pair<Lang, String> {
+    fun recognizeAuto(a: Lang, b: Lang, samples: FloatArray, lastSpeakerLang: Lang? = null): Pair<Lang, String> {
         val svLang = listOf(a, b).firstOrNull { isSenseVoice(it) }
             ?: throw IOException("自动识别需要其中一种语言是中文、英语或日语")
         val r = decode(svLang, samples)
-        val picked = pickLang(r.lang, r.text, a, b)
+        val picked = pickLang(r.lang, r.text, a, b, lastSpeakerLang)
+        // 两种语言都由 SenseVoice 识别时，它说“没有人声”就不再做别的；
+        // 有越南语/泰语时 SenseVoice 的判断不可靠，仍交给对应模型识别
+        if (isNoSpeechTag(r.lang) && isSenseVoice(a) && isSenseVoice(b)) return picked to ""
         val text = if (isSenseVoice(picked)) cleanup(r.text, picked) else recognize(picked, samples)
         return picked to text
     }
@@ -91,10 +105,40 @@ class SpeechRecognizer(private val models: ModelManager, private val threads: ()
         /** 自动模式能否使用：两种语言至少一种由 SenseVoice 识别（它能判断语种） */
         fun canAutoDetect(a: Lang, b: Lang) = isSenseVoice(a) || isSenseVoice(b)
 
+        /** SenseVoice 的语种标签 "<|nospeech|>" 表示这段音频里没有人声 */
+        fun isNoSpeechTag(code: String): Boolean =
+            code.replace(Regex("[<|>]"), "").trim().lowercase() == "nospeech"
+
+        /** 只有语气词、没有实际内容（噪声常被识别成这些） */
+        private val FILLERS = setOf(
+            "嗯", "呃", "额", "唔", "恩", "啊", "哼", "嗯嗯", "啊啊", "呃呃",
+            "え", "あ", "ん", "う", "えー", "あー", "うー", "んー", "ええと",
+            "um", "uh", "hmm", "hm", "mm", "mhm", "erm", "er", "ah",
+        )
+
+        /**
+         * 识别结果是否“没听清”：空白、只有标点符号、只有一个无意义的字符（单个字母/假名/泰文字母），
+         * 或者只有语气词。单个汉字（如“好”“对”“是”）是有意义的回答，不算没听清。
+         */
+        fun isUnclear(text: String): Boolean {
+            val t = text.replace(Regex("<\\|[^|]*\\|>"), "")
+            val meaningful = t.filter { it.isLetterOrDigit() }
+            if (meaningful.isEmpty()) return true
+            if (meaningful.length == 1) {
+                val c = meaningful[0]
+                val han = Character.UnicodeScript.of(c.code) == Character.UnicodeScript.HAN
+                if (!han || c.toString() in FILLERS) return true
+            }
+            val words = t.lowercase().split(Regex("[^\\p{L}\\p{N}ー]+")).filter { it.isNotEmpty() }
+            return words.isNotEmpty() && words.all { it in FILLERS }
+        }
+
         /**
          * 根据 SenseVoice 给出的语种标签（如 "<|zh|>"）和识别文字，判断说话的是 a 还是 b。
+         * 标签和文字都判断不了时：如果知道上一句是谁说的（[lastSpeakerLang]），
+         * 按对话轮流的习惯判断为另一方；否则判断为 b。
          */
-        fun pickLang(code: String, text: String, a: Lang, b: Lang): Lang {
+        fun pickLang(code: String, text: String, a: Lang, b: Lang, lastSpeakerLang: Lang? = null): Lang {
             val c = code.replace(Regex("[<|>]"), "").trim().lowercase().let { if (it == "yue") "zh" else it }
             val pair = listOf(a, b)
             pair.firstOrNull { isSenseVoice(it) && it.code == c }?.let { return it }
@@ -107,7 +151,12 @@ class SpeechRecognizer(private val models: ModelManager, private val threads: ()
                 text.any { it in 'a'..'z' || it in 'A'..'Z' } -> Lang.EN
                 else -> null
             }
-            return if (byScript != null && byScript in pair) byScript else b
+            if (byScript != null && byScript in pair) return byScript
+            return when (lastSpeakerLang) {
+                a -> b
+                b -> a
+                else -> b
+            }
         }
 
         /**

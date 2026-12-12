@@ -85,6 +85,73 @@ enum class Lang(
             TH -> "ครึ่งบนกลับหัวเพื่อให้คนที่นั่งตรงข้ามอ่านได้"
         }
 
+    /** 没听清时卡片内的温和提示（用该半屏语言） */
+    val unclearHint: String
+        get() = when (this) {
+            ZH -> "没听清，请再说一遍"
+            EN -> "Sorry, I didn't catch that. Please say it again."
+            JA -> "聞き取れませんでした。もう一度お話しください。"
+            VI -> "Xin lỗi, tôi nghe không rõ. Vui lòng nói lại."
+            TH -> "ขออภัย ฟังไม่ชัด กรุณาพูดอีกครั้ง"
+        }
+
+    /** 识别或翻译出错时卡片内的温和提示（不出现技术报错） */
+    val failedHint: String
+        get() = when (this) {
+            ZH -> "这句没翻译成功，请再说一遍"
+            EN -> "That didn't translate. Please try again."
+            JA -> "翻訳できませんでした。もう一度お話しください。"
+            VI -> "Chưa dịch được câu này. Vui lòng thử lại."
+            TH -> "แปลประโยคนี้ไม่สำเร็จ กรุณาลองอีกครั้ง"
+        }
+
+    /** 全屏大字卡片上的按钮，用阅读者的语言 */
+    val replayLabel: String
+        get() = when (this) {
+            ZH -> "重播"
+            EN -> "Replay"
+            JA -> "もう一度再生"
+            VI -> "Phát lại"
+            TH -> "เล่นซ้ำ"
+        }
+
+    val copyLabel: String
+        get() = when (this) {
+            ZH -> "复制"
+            EN -> "Copy"
+            JA -> "コピー"
+            VI -> "Sao chép"
+            TH -> "คัดลอก"
+        }
+
+    val copiedLabel: String
+        get() = when (this) {
+            ZH -> "已复制"
+            EN -> "Copied"
+            JA -> "コピーしました"
+            VI -> "Đã sao chép"
+            TH -> "คัดลอกแล้ว"
+        }
+
+    val closeLabel: String
+        get() = when (this) {
+            ZH -> "关闭"
+            EN -> "Close"
+            JA -> "閉じる"
+            VI -> "Đóng"
+            TH -> "ปิด"
+        }
+
+    /** 全屏卡片底部的小提示 */
+    val tapToReplayHint: String
+        get() = when (this) {
+            ZH -> "点文字可重播"
+            EN -> "Tap the text to hear it again"
+            JA -> "文字をタップすると再生します"
+            VI -> "Chạm vào chữ để nghe lại"
+            TH -> "แตะข้อความเพื่อฟังอีกครั้ง"
+        }
+
     companion object {
         fun fromCode(code: String?): Lang? = entries.firstOrNull { it.code == code }
     }

@@ -3,6 +3,7 @@
 用法：python3 speech_test.py 模型目录 [报告.md]
 """
 import json
+import re
 import sys
 import time
 import unicodedata
@@ -39,9 +40,53 @@ def resample(x: np.ndarray, sr: int, target: int = 16000) -> np.ndarray:
     return np.interp(np.linspace(0, len(x) - 1, n), np.arange(len(x)), x).astype(np.float32)
 
 
+# ---------- 比较前的规范化（参考文本和识别结果做完全相同的处理） ----------
+# 识别模型开了逆文本规范化（ITN），会把“十時”写成“10時”、“ten”写成“10”。这只是写法不同，
+# 不是识别错误，所以比较前把数字统一成阿拉伯数字：全角/半角先统一（NFKC），
+# 再把汉字数字（〇零一…九十百千，两）和英语数词（zero … ninety-nine）换成阿拉伯数字。
+# “万/億”等大单位不换，两边保持原样（“一万”→“1万”，“1万”→“1万”），依然一致。
+_CN_DIGIT = {"〇": 0, "零": 0, "一": 1, "二": 2, "两": 2, "兩": 2, "三": 3, "四": 4, "五": 5,
+             "六": 6, "七": 7, "八": 8, "九": 9}
+_CN_UNIT = {"十": 10, "百": 100, "千": 1000}
+_CN_NUM_RE = re.compile("[" + "".join(_CN_DIGIT) + "".join(_CN_UNIT) + "]+")
+
+
+def _cn_to_int(run: str) -> str:
+    """汉字数字串 → 阿拉伯数字串。没有单位的（如“二〇二六”）逐位转换。"""
+    if not any(c in _CN_UNIT for c in run):
+        return "".join(str(_CN_DIGIT[c]) for c in run)
+    total, cur = 0, None
+    for c in run:
+        if c in "〇零" and total and cur is None:  # “一百零五”里的“零”只是占位
+            continue
+        if c in _CN_DIGIT:
+            if cur is not None:  # 连续两个数字（如“三四十”），无法按单位解析，退回逐位
+                return "".join(str(_CN_DIGIT[x]) if x in _CN_DIGIT else x for x in run)
+            cur = _CN_DIGIT[c]
+        else:
+            total += (1 if cur is None else cur) * _CN_UNIT[c]
+            cur = None
+    return str(total + (cur or 0))
+
+
+_EN_ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+            "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]
+_EN_TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90}
+_EN_NUM_RE = re.compile(
+    r"\b(?:(" + "|".join(_EN_TENS) + r")(?:[\s-]+(" + "|".join(_EN_ONES[1:10]) + r"))?|(" + "|".join(_EN_ONES) + r"))\b")
+
+
+def _en_to_int(m: "re.Match") -> str:
+    if m.group(3):
+        return str(_EN_ONES.index(m.group(3)))
+    return str(_EN_TENS[m.group(1)] + (_EN_ONES.index(m.group(2)) if m.group(2) else 0))
+
+
 def norm(s: str) -> str:
-    s = unicodedata.normalize("NFKC", s).lower()
-    return "".join(ch for ch in s if unicodedata.category(ch)[0] in "LN")
+    s = unicodedata.normalize("NFKC", s).lower()  # 全角→半角、兼容字符统一、大小写统一
+    s = _CN_NUM_RE.sub(lambda m: _cn_to_int(m.group(0)), s)
+    s = _EN_NUM_RE.sub(_en_to_int, s)
+    return "".join(ch for ch in s if unicodedata.category(ch)[0] in "LN")  # 去掉标点和空白
 
 
 def cer(ref: str, hyp: str) -> float:
@@ -115,6 +160,8 @@ def speak(lang: str, text: str):
     else:
         cfg = sherpa_onnx.GenerationConfig()
         cfg.extra["lang"] = lang
+        # Supertonic 合成时会加随机噪声，默认每次结果不同，导致测试时好时坏；固定种子让测试可复现
+        cfg.extra["seed"] = "20260101"
         audio = tts_st.generate(text, cfg)
     dt = time.time() - t
     samples = np.array(audio.samples, dtype=np.float32)
@@ -126,7 +173,6 @@ def recognize(rec, samples16: np.ndarray):
     s = rec.create_stream()
     s.accept_waveform(16000, samples16)
     rec.decode_stream(s)
-    import re
     text = re.sub(r"<\|[^|]*\|>", "", s.result.text).strip()
     # 与 App 的 SpeechRecognizer.cleanup 一致：全大写输出转成正常大小写
     letters = [c for c in text if c.isalpha()]

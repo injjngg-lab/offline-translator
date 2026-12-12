@@ -121,6 +121,11 @@ class Settings(context: Context) {
         get() = prefs.getInt("threads", 4).coerceIn(1, Runtime.getRuntime().availableProcessors().coerceAtLeast(1))
         set(v) = prefs.edit().putInt("threads", v.coerceIn(1, 8)).apply()
 
+    /** 是否已走完首次启动引导 */
+    var onboarded: Boolean
+        get() = prefs.getBoolean("onboarded", false)
+        set(v) = prefs.edit().putBoolean("onboarded", v).apply()
+
     companion object {
         // 文件名以 Hugging Face 页面为准；国内可改成 ModelScope 地址，或在“模型管理”里从手机本地导入
         const val DEFAULT_MT_URL =
