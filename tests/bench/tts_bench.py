@@ -1,4 +1,5 @@
-"""朗读模型对比：ZONOS3-Mini（Zyphra 官方 C++/ggml 运行时，CPU）vs 现有 Supertonic 3。
+"""朗读模型对比：ZONOS3-Mini（Zyphra 官方 C++/ggml 运行时，CPU）vs 现有 Supertonic 3，以及 sherpa-onnx 里的
+Kokoro v1.1（中英）、Matcha 标贝（中）、Matcha zh-en（中）、MMS 泰语、Piper 越南语。
 
 测每种语言的合成耗时、实时率、首个音频块延迟，并用现有识别模型把合成的语音识别回来算错误率（听不听得清）。
 合成的 wav 存到输出目录，供人耳试听。
@@ -145,7 +146,91 @@ def zonos_say(lang, text):
     return wav, 44100, dt, first_dt or dt
 
 
-SYSTEMS = {"ZONOS3-Mini": zonos_say, "Supertonic 3（现有）": supertonic_say}
+# ---------- 其他 sherpa-onnx 朗读模型 ----------
+def pkgdir(glob):
+    hits = sorted((p for p in MODELS.glob(glob) if p.is_dir()), key=lambda p: len(p.name))
+    return hits[0] if hits else None
+
+
+def anyfile(d, pattern):
+    hits = sorted(d.rglob(pattern), key=lambda p: len(str(p)))
+    return str(hits[0]) if hits else ""
+
+
+def fsts(d):
+    return ",".join(str(x) for x in sorted(d.glob("*.fst")) if x.stem in ("phone-zh", "date-zh", "number-zh", "phone", "date", "number"))
+
+
+def lazy(build):
+    box = {}
+
+    def get():
+        if "tts" not in box:
+            box["tts"] = build()
+        return box["tts"]
+    return get
+
+
+def build_kokoro():
+    d = pkgdir("kokoro-int8-multi-lang-v1_1*")
+    lex = ",".join(x for x in (anyfile(d, "lexicon-us-en.txt"), anyfile(d, "lexicon-zh.txt")) if x)
+    return sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(
+        model=sherpa_onnx.OfflineTtsModelConfig(kokoro=sherpa_onnx.OfflineTtsKokoroModelConfig(
+            model=anyfile(d, "model*.onnx"), voices=anyfile(d, "voices.bin"), tokens=anyfile(d, "tokens.txt"),
+            lexicon=lex, data_dir=str(Path(anyfile(d, "phontab")).parent) if anyfile(d, "phontab") else "",
+            dict_dir=str(d / "dict") if (d / "dict").exists() else ""), num_threads=THREADS),
+        rule_fsts=fsts(d)))
+
+
+def build_matcha(glob):
+    def b():
+        d = pkgdir(glob)
+        voc = anyfile(MODELS, "vocos-16khz-univ.onnx") or anyfile(d, "vocos*.onnx") or anyfile(d, "hifigan*.onnx")
+        return sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(
+            model=sherpa_onnx.OfflineTtsModelConfig(matcha=sherpa_onnx.OfflineTtsMatchaModelConfig(
+                acoustic_model=anyfile(d, "model-steps-3.onnx") or anyfile(d, "model*.onnx"), vocoder=voc,
+                lexicon=anyfile(d, "lexicon.txt"), tokens=anyfile(d, "tokens.txt"),
+                data_dir=str(Path(anyfile(d, "phontab")).parent) if anyfile(d, "phontab") else "",
+                dict_dir=str(d / "dict") if (d / "dict").exists() else ""), num_threads=THREADS),
+            rule_fsts=fsts(d)))
+    return b
+
+
+def build_vits(glob):
+    def b():
+        d = pkgdir(glob)
+        return sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(
+            model=sherpa_onnx.OfflineTtsModelConfig(vits=sherpa_onnx.OfflineTtsVitsModelConfig(
+                model=anyfile(d, "*.onnx"), tokens=anyfile(d, "tokens.txt"), lexicon=anyfile(d, "lexicon.txt"),
+                data_dir=str(Path(anyfile(d, "phontab")).parent) if anyfile(d, "phontab") else ""), num_threads=THREADS)))
+    return b
+
+
+def sherpa_system(build, langs, sid_of=lambda lang: 0):
+    get = lazy(build)
+
+    def say(lang, text):
+        if lang not in langs:
+            return None
+        tts = get()
+        cfg = sherpa_onnx.GenerationConfig()
+        cfg.sid = sid_of(lang)
+        t = time.time()
+        a = tts.generate(text, cfg)
+        dt = time.time() - t
+        return np.array(a.samples, dtype=np.float32), a.sample_rate, dt, dt
+    return say
+
+
+SYSTEMS = {
+    "ZONOS3-Mini": zonos_say,
+    "Supertonic 3（现有）": supertonic_say,
+    "Kokoro v1.1": sherpa_system(build_kokoro, {"zh", "en"}, lambda lang: 3 if lang == "zh" else 0),
+    "Matcha 标贝": sherpa_system(build_matcha("matcha-icefall-zh-baker*"), {"zh"}),
+    "Matcha zh-en": sherpa_system(build_matcha("matcha-icefall-zh-en*"), {"zh"}),
+    "MMS 泰语": sherpa_system(build_vits("vits-mms-tha*"), {"th"}),
+    "Piper 越南语": sherpa_system(build_vits("vits-piper-vi_VN-vais1000-medium-int8*"), {"vi"}),
+}
 
 
 def main():
@@ -157,7 +242,12 @@ def main():
             synth = audio = firsts = 0.0
             got = False
             for i, text in enumerate(texts):
-                r = fn(lang, text)
+                try:
+                    r = fn(lang, text)
+                except Exception as e:  # noqa: BLE001
+                    print(name, lang, "失败", e, flush=True)
+                    examples.append((lang, name, text, f"（失败：{str(e)[:120]}）"))
+                    r = None
                 if r is None:
                     break
                 got = True
@@ -178,7 +268,7 @@ def main():
     lines = [f"# 朗读模型对比（CI 电脑 CPU，{THREADS} 线程）", "",
              "回听错误率：把合成的语音用现有识别模型识别回来，与原文比较（中/日/泰按字，英/越按词），越低越清楚。",
              "实时率 = 合成耗时 / 语音时长，小于 1 才能边合成边播放。首块延迟 = 流式输出第一段声音的等待时间（Supertonic 不流式，等于整句耗时）。",
-             "中文和泰语现有方案用手机系统语音，CI 上无法测试。", "",
+             "中文和泰语现有方案用手机系统语音，CI 上无法测试。ZONOS3 用中文女声 Meilin 的声音特征念中日越泰（英语用 Savannah）。", "",
              "| 语言 | 模型 | 回听错误率 | 每句合成耗时 | 实时率 | 首块延迟 |", "|---|---|---|---|---|---|"]
     for lang, name, e, s, rtf, f in rows:
         lines.append(f"| {lang} | {name} | {e*100:.1f}% | {s:.2f}s | {rtf:.2f} | {f:.2f}s |")
