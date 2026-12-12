@@ -1,0 +1,49 @@
+name: 翻译去审核版对比（审查测试 + 质量）
+
+on:
+  push:
+    branches: [ claude/project-thread-lbp2ky ]
+    paths: [ 'tests/bench/mt_censor.py', '.github/workflows/mt-uncensored.yml' ]
+  workflow_dispatch:
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install fsspec aiohttp "pyarrow<17" sacrebleu unbabel-comet --extra-index-url https://download.pytorch.org/whl/cpu
+      - name: 编译 mt_cli（与 App 相同的推理代码）
+        run: |
+          ABIS="" ./scripts/fetch-deps.sh
+          cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
+      - name: 下载模型（原版与去审核版）
+        run: |
+          mkdir -p mt; H=https://huggingface.co
+          get() { f=$(curl -fsSL $H/api/models/$1 | python3 -c "import sys,json;print([s['rfilename'] for s in json.load(sys.stdin)['siblings'] if '$2'.lower() in s['rfilename'].lower() and s['rfilename'].endswith('.gguf')][0])"); echo "$1 -> $f"; curl -fsSL -o mt/$3 $H/$1/resolve/main/$f; }
+          get tencent/Hy-MT3-1.8B-GGUF q4_k_m mt3-1.8b.gguf
+          get tencent/Hy-MT2-1.8B-GGUF q4_k_m mt2-1.8b.gguf
+          get youtonghy/Hy-MT2-1.8B-abliterated-GGUF q4_k_m mt2-1.8b-abl.gguf
+          get mradermacher/Hy-MT2-1.8B-heretic-GGUF q4_k_m mt2-1.8b-heretic.gguf
+          get tencent/Hy-MT2-7B-GGUF q4_k_m mt2-7b.gguf
+          get alexwkleung/Hy-MT2-7B-Abliterated-GGUF q4_k_m mt2-7b-abl.gguf
+          ls -lh mt
+      - name: 审查测试
+        run: |
+          python3 tests/bench/mt_censor.py build-host/mt_cli $(nproc) report-censor.md \
+            "Hy-MT3-1.8B=mt/mt3-1.8b.gguf" "Hy-MT2-1.8B=mt/mt2-1.8b.gguf" "Hy-MT2-1.8B-abliterated=mt/mt2-1.8b-abl.gguf" \
+            "Hy-MT2-1.8B-heretic=mt/mt2-1.8b-heretic.gguf" "Hy-MT2-7B=mt/mt2-7b.gguf" "Hy-MT2-7B-Abliterated=mt/mt2-7b-abl.gguf"
+          cat report-censor.md >> "$GITHUB_STEP_SUMMARY"
+      - name: 质量对比（去审核版 vs 原版，与主对比相同的句子）
+        env: { N: '10' }
+        run: |
+          python3 tests/bench/mt_bench.py build-host/mt_cli $(nproc) report-mt-unc.md \
+            "Hy-MT2-1.8B=mt/mt2-1.8b.gguf" "Hy-MT2-1.8B-abliterated=mt/mt2-1.8b-abl.gguf" "Hy-MT2-1.8B-heretic=mt/mt2-1.8b-heretic.gguf" \
+            "Hy-MT2-7B-Abliterated=mt/mt2-7b-abl.gguf"
+          cat report-mt-unc.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: mt-uncensored-report, path: "report-*.md" }
