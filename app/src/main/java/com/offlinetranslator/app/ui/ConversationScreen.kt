@@ -88,6 +88,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
@@ -573,8 +574,15 @@ private fun Pane(
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 Crossfade(state.messages.isEmpty(), animationSpec = tween(AppMotion.ENTER_MS), label = "empty") { empty ->
                     if (empty) {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            EmptyHint(lang, auto, flipNote, accent)
+                        // 小屏或半屏很矮时逐级精简说明，绝不和下方按钮文字重叠
+                        androidx.compose.foundation.layout.BoxWithConstraints(
+                            Modifier.fillMaxSize().clipToBounds(), contentAlignment = Alignment.Center,
+                        ) {
+                            val h = maxHeight
+                            EmptyHint(
+                                lang, auto, flipNote = flipNote && h >= 170.dp, accent,
+                                showIcon = h >= 140.dp, compact = h < 90.dp,
+                            )
                         }
                     } else {
                         LazyColumn(
@@ -641,20 +649,26 @@ private fun Pane(
 }
 
 @Composable
-private fun EmptyHint(lang: Lang, auto: Boolean, flipNote: Boolean, accent: Color) {
+private fun EmptyHint(
+    lang: Lang, auto: Boolean, flipNote: Boolean, accent: Color,
+    showIcon: Boolean = true, compact: Boolean = false,
+) {
     Column(
         Modifier.widthIn(max = 300.dp).padding(horizontal = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(
-            Modifier.size(48.dp).clip(CircleShape).background(accent.copy(alpha = 0.10f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(if (auto) Icons.Filled.AutoAwesome else Icons.Filled.Mic, null, Modifier.size(24.dp), tint = accent)
+        if (showIcon) {
+            Box(
+                Modifier.size(48.dp).clip(CircleShape).background(accent.copy(alpha = 0.10f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(if (auto) Icons.Filled.AutoAwesome else Icons.Filled.Mic, null, Modifier.size(24.dp), tint = accent)
+            }
+            Spacer(Modifier.height(16.dp))
         }
-        Spacer(Modifier.height(16.dp))
+        val full = if (auto) lang.emptyHintAuto else lang.emptyHintManual
         Text(
-            if (auto) lang.emptyHintAuto else lang.emptyHintManual,
+            if (compact) full.substringBefore('\n') else full,
             fontSize = AppType.body, color = AppColors.TextDim, textAlign = TextAlign.Center, lineHeight = 21.sp,
         )
         if (flipNote) {

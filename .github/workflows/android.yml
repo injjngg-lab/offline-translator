@@ -143,6 +143,7 @@ jobs:
           cores: 4
           ram-size: 6144M
           disk-size: 6G
+          profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: ./tests/ci/run_device_tests.sh models
