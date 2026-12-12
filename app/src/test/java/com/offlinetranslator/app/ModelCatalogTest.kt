@@ -89,7 +89,7 @@ class ModelCatalogTest {
                 ModelCatalog.packsFor(listOf(Lang.VI, Lang.TH), "u", t).any { it.id == "asr-sensevoice" })
         }
         val high = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", QualityTier.HIGH).map { it.id }
-        assertTrue(high.containsAll(listOf("vad", "asr-zh-firered", "asr-en-parakeet-0.6b", "asr-sensevoice", "mt", "tts-supertonic")))
+        assertTrue(high.containsAll(listOf("vad", "asr-zh-firered", "asr-en-parakeet-0.6b", "asr-sensevoice", "mt-7b", "tts-supertonic")))
         assertEquals(high.size, high.toSet().size)
         val highJaVi = ModelCatalog.packsFor(listOf(Lang.JA, Lang.VI), "u", QualityTier.HIGH).map { it.id }
         assertEquals(listOf("vad", "asr-ja-parakeet", "asr-vi-30m", "asr-sensevoice"), highJaVi.filter { it.startsWith("vad") || it.startsWith("asr") })
