@@ -323,7 +323,7 @@ private fun WelcomePage() {
         BridgeIllustration(Modifier.size(width = 260.dp, height = 200.dp))
         Spacer(Modifier.height(40.dp))
         Text(
-            "不联网也能对话翻译",
+            "不联网\n也能对话翻译",
             fontSize = 28.sp, fontWeight = FontWeight.Bold, color = AppColors.Text,
             textAlign = TextAlign.Center, lineHeight = 36.sp,
         )

@@ -531,7 +531,6 @@ private val LICENSES = listOf(
     "SenseVoice Small" to "中英日语音识别 · FunASR 模型许可",
     "Zipformer 越南语 / 泰语" to "语音识别 · Apache-2.0",
     "Supertonic" to "英日越朗读 · 代码 MIT，权重 OpenRAIL-M",
-    "Matcha-TTS zh-en" to "中文朗读 · 以模型发布页为准",
     "OkHttp" to "网络下载 · Apache-2.0",
     "Apache Commons Compress" to "模型解压 · Apache-2.0",
     "Jetpack Compose / AndroidX" to "界面框架 · Apache-2.0",
