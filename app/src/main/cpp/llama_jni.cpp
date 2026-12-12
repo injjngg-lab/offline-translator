@@ -94,6 +94,33 @@ Java_com_offlinetranslator_app_mt_LlamaBridge_nativeGenerate(JNIEnv *env, jobjec
     return to_jstring(env, result);
 }
 
+// 逐 token 流式生成：每个 token 把新增的原始字节以 byte[] 交给 callback.onBytes（可能是半个 UTF-8 字符，
+// 由 Kotlin 侧的增量解码器拼接），onBytes 返回 false 表示取消。返回值是完整译文。
+extern "C" JNIEXPORT jstring JNICALL
+Java_com_offlinetranslator_app_mt_LlamaBridge_nativeGenerateStream(JNIEnv *env, jobject, jlong handle, jstring jprompt,
+                                                                   jint maxTokens, jobject callback) {
+    auto *e = reinterpret_cast<TranslatorEngine *>(handle);
+    if (!e) return to_jstring(env, "");
+    jmethodID onBytes = nullptr;
+    if (callback) {
+        jclass cbCls = env->GetObjectClass(callback);
+        onBytes = env->GetMethodID(cbCls, "onBytes", "([B)Z");
+        env->DeleteLocalRef(cbCls);
+        if (!onBytes) { env->ExceptionClear(); }
+    }
+    std::string result = e->generate_tokens(from_jstring(env, jprompt), maxTokens, [&](const char *data, size_t len) {
+        if (!onBytes) return true;
+        jbyteArray arr = env->NewByteArray((jsize) len);
+        if (!arr) { env->ExceptionClear(); return false; }
+        if (len > 0) env->SetByteArrayRegion(arr, 0, (jsize) len, reinterpret_cast<const jbyte *>(data));
+        jboolean keep = env->CallBooleanMethod(callback, onBytes, arr);
+        env->DeleteLocalRef(arr);
+        if (env->ExceptionCheck()) { env->ExceptionClear(); return false; }
+        return keep == JNI_TRUE;
+    });
+    return to_jstring(env, result);
+}
+
 extern "C" JNIEXPORT void JNICALL
 Java_com_offlinetranslator_app_mt_LlamaBridge_nativeCancel(JNIEnv *, jobject, jlong handle) {
     auto *e = reinterpret_cast<TranslatorEngine *>(handle);

@@ -41,14 +41,6 @@ object ModelCatalog {
         note = "下载包较大（含未压缩版本），解压后会自动删掉用不到的文件",
     )
 
-    val TTS_ZH = ModelPack(
-        "tts-zh", "朗读：中文（Matcha）", 130,
-        listOf(
-            gh("tts-models", "matcha-icefall-zh-en.tar.bz2", true),
-            gh("vocoder-models", "vocos-16khz-univ.onnx", false),
-        ),
-    )
-
     val TTS_SUPERTONIC = ModelPack(
         "tts-supertonic", "朗读：英语 / 日语 / 越南语（Supertonic 3）", 100,
         listOf(gh("tts-models", "sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2", true)),
@@ -67,12 +59,18 @@ object ModelCatalog {
         Lang.TH -> ASR_TH
     }
 
-    /** 泰语没有可商用的离线朗读模型，返回 null 表示使用系统朗读 */
+    /**
+     * 返回 null 表示使用手机系统朗读：
+     * - 中文：原先的 Matcha zh-en 训练数据疑似标贝数据集，不可商用，改用系统朗读；
+     * - 泰语：没有可商用的离线朗读模型。
+     */
     fun ttsPackFor(lang: Lang): ModelPack? = when (lang) {
-        Lang.ZH -> TTS_ZH
         Lang.EN, Lang.JA, Lang.VI -> TTS_SUPERTONIC
-        Lang.TH -> null
+        Lang.ZH, Lang.TH -> null
     }
+
+    /** 已下线的模型包目录（旧版本下载过），启动时清理掉以释放空间 */
+    val OBSOLETE_PACK_IDS = listOf("tts-zh")
 
     fun packsFor(langs: Collection<Lang>, mtUrl: String): List<ModelPack> {
         val list = linkedSetOf(VAD)
@@ -83,5 +81,5 @@ object ModelCatalog {
     }
 
     fun allPacks(mtUrl: String) =
-        listOf(VAD, ASR_SENSEVOICE, ASR_VI, ASR_TH, mtPack(mtUrl), TTS_ZH, TTS_SUPERTONIC)
+        listOf(VAD, ASR_SENSEVOICE, ASR_VI, ASR_TH, mtPack(mtUrl), TTS_SUPERTONIC)
 }

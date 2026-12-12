@@ -84,6 +84,23 @@ std::string TranslatorEngine::formatted_prompt(const std::string &user) const {
 
 std::string TranslatorEngine::generate(const std::string &user_prompt, int max_tokens,
                                        const std::function<bool(const std::string &)> &on_partial) {
+    // 在逐 token 接口上累积，只把完整的 UTF-8 前缀交给 on_partial
+    std::string out;
+    size_t emitted = 0;
+    return generate_tokens(user_prompt, max_tokens, [&](const char *data, size_t len) {
+        if (len == 0 || !on_partial) return true;
+        out.append(data, len);
+        size_t ready = complete_utf8_prefix(out);
+        if (ready > emitted) {
+            emitted = ready;
+            return on_partial(out.substr(0, ready));
+        }
+        return true;
+    });
+}
+
+std::string TranslatorEngine::generate_tokens(const std::string &user_prompt, int max_tokens,
+                                              const std::function<bool(const char *, size_t)> &on_token) {
     if (!ctx_) return "";
     std::lock_guard<std::mutex> lock(mu_);
     cancel_ = false;
@@ -117,7 +134,6 @@ std::string TranslatorEngine::generate(const std::string &user_prompt, int max_t
     stats_.n_prompt = n_prompt;
 
     std::string out;
-    size_t emitted = 0;
     int n_pos = 0;
     int n_tokens = n_prompt;
     for (int i = 0; i < max_tokens && !cancel_; ++i) {
@@ -132,14 +148,11 @@ std::string TranslatorEngine::generate(const std::string &user_prompt, int max_t
         if (llama_vocab_is_eog(vocab_, tok)) break;
         char buf[256];
         int n = llama_token_to_piece(vocab_, tok, buf, sizeof(buf), 0, false);
+        if (n < 0) n = 0;  // 单个 token 超过 256 字节的情况不会出现在本模型里，忽略
         if (n > 0) out.append(buf, n);
-        if (on_partial) {
-            size_t ready = complete_utf8_prefix(out);
-            if (ready > emitted) {
-                emitted = ready;
-                if (!on_partial(out.substr(0, ready))) break;
-            }
-        }
+        // 每个 token 都回调一次（即使没有新字节），让调用方有机会及时取消
+        if (on_token && !on_token(buf, (size_t) n)) break;
+        if (cancel_) break;
         batch_set_tokens(batch, &tok, 1, n_pos);
         n_tokens = 1;
     }

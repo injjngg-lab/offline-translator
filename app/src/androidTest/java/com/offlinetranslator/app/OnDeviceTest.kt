@@ -10,6 +10,7 @@ import com.offlinetranslator.app.core.Side
 import com.offlinetranslator.app.model.ModelCatalog
 import com.offlinetranslator.app.mt.LlamaBridge
 import com.offlinetranslator.app.mt.OfflineTranslator
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.delay
@@ -60,7 +61,7 @@ class OnDeviceTest {
             s.threads = 4
             File(ci, "models").listFiles()?.forEach { moveTree(it, File(app.models.root, it.name)) }
             log("模型目录：" + app.models.root.list()?.joinToString())
-            listOf(ModelCatalog.VAD, ModelCatalog.ASR_SENSEVOICE, ModelCatalog.ASR_VI, ModelCatalog.TTS_ZH,
+            listOf(ModelCatalog.VAD, ModelCatalog.ASR_SENSEVOICE, ModelCatalog.ASR_VI,
                 ModelCatalog.TTS_SUPERTONIC, ModelCatalog.mtPack(s.mtModelUrl)).forEach {
                 assertTrue("CI 没有放好模型：${it.id}", app.models.isInstalled(it))
             }
@@ -122,10 +123,11 @@ class OnDeviceTest {
 
     @Test
     fun d_synthesizeAllOfflineVoices() {
-        for (lang in listOf(Lang.ZH, Lang.EN, Lang.JA, Lang.VI)) {
+        // 中文、泰语用系统朗读，没有离线模型，这里只测离线朗读的三种语言
+        for (lang in listOf(Lang.EN, Lang.JA, Lang.VI)) {
             val t = System.currentTimeMillis()
             val n = app.controller.speaker.synthesize(
-                mapOf(Lang.ZH to "你好，欢迎光临。", Lang.EN to "Hello, welcome.", Lang.JA to "こんにちは、ようこそ。",
+                mapOf(Lang.EN to "Hello, welcome.", Lang.JA to "こんにちは、ようこそ。",
                     Lang.VI to "Xin chào, chào mừng.")[lang]!!, lang)
             log("TTS $lang samples=$n (${System.currentTimeMillis() - t} ms)")
             assertTrue("朗读没有生成声音：$lang", n > 8000)
@@ -150,6 +152,35 @@ class OnDeviceTest {
             assertTrue("译文为空：$from->$to", out.isNotBlank())
             assertTrue("译文应逐字显示", partials > 0)
         }
+
+        // 流式接口：逐 token 回调（含多字节汉字拼接）、首字耗时
+        t = System.currentTimeMillis()
+        var firstMs = -1L
+        val parts = ArrayList<String>()
+        val streamed = mt.translateStreaming("Where is the nearest subway station?", Lang.EN, Lang.ZH) { p ->
+            if (firstMs < 0) firstMs = System.currentTimeMillis() - t
+            parts += p
+        }
+        log("MT stream EN->ZH (first ${firstMs} ms, total ${System.currentTimeMillis() - t} ms, parts=${parts.size}): $streamed")
+        assertTrue("流式译文为空", streamed.isNotBlank())
+        assertTrue("流式译文应多次回调", parts.size > 1)
+        assertTrue("不应出现被切断的半个字符", parts.none { it.contains('\uFFFD') })
+        assertTrue("回调内容应不断变长", parts.zipWithNext().all { (a, b) -> b.startsWith(a) })
+
+        // 取消：收到首段后取消协程，生成应在下一个 token 处停止
+        val firstPart = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val job = launch(kotlinx.coroutines.Dispatchers.Default) {
+            mt.translateStreaming("Excuse me, could you tell me how to get to the airport? I have a flight at ten tomorrow morning and I do not want to be late.", Lang.EN, Lang.ZH) {
+                firstPart.complete(Unit)
+            }
+        }
+        withTimeout(60_000) { firstPart.await() }
+        t = System.currentTimeMillis()
+        job.cancel()
+        job.join()
+        val cancelMs = System.currentTimeMillis() - t
+        log("MT stream cancel took $cancelMs ms")
+        assertTrue("取消太慢：$cancelMs ms", cancelMs < 3000)
         mt.release()
     }
 

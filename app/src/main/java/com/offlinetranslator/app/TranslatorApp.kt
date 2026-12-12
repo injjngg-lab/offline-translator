@@ -17,5 +17,7 @@ class TranslatorApp : Application() {
         settings = Settings(this)
         models = ModelManager(this, settings)
         controller = ConversationController(this, settings, models)
+        // 清理旧版本下载、现已不用的模型（后台进行，不拖慢启动）
+        Thread({ runCatching { models.removeObsoletePacks() } }, "cleanup-models").start()
     }
 }

@@ -16,6 +16,11 @@ public:
     // on_partial 返回 false 时中止生成；返回完整译文（保证是完整的 UTF-8）
     std::string generate(const std::string &user_prompt, int max_tokens,
                          const std::function<bool(const std::string &)> &on_partial);
+    // 按 token 流式生成：每生成一个 token 就回调一次，参数是这个 token 新增的原始字节
+    // （可能为空，也可能是被切断的半个 UTF-8 字符，由调用方自行缓冲拼接）。
+    // on_token 返回 false 或调用了 cancel() 时立即停止；返回到停止为止的全部输出（保证是完整的 UTF-8）
+    std::string generate_tokens(const std::string &user_prompt, int max_tokens,
+                                const std::function<bool(const char *data, size_t len)> &on_token);
     void cancel() { cancel_ = true; }
     std::string formatted_prompt(const std::string &user_prompt) const;
 

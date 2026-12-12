@@ -4,7 +4,13 @@ import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.core.Settings
 import com.offlinetranslator.app.model.ModelCatalog
 import com.offlinetranslator.app.model.ModelManager
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeout
@@ -22,10 +28,27 @@ import java.util.concurrent.TimeUnit
 /** 上下文：最近几轮对话，给大模型参考 */
 data class Turn(val from: Lang, val source: String, val translation: String)
 
+/**
+ * 翻译接口。translateStreaming 的 onPartial 收到的是“到目前为止的译文”（不断变长，不是增量），
+ * 可直接显示，也可交给 SentenceChunker 切句边译边读；回调可能在任意后台线程上执行。
+ */
+interface Translator {
+    /** 一次性翻译，返回完整译文 */
+    suspend fun translate(text: String, from: Lang, to: Lang): String
+
+    /** 流式翻译；默认实现退化为一次性翻译后回调一次 */
+    suspend fun translateStreaming(text: String, from: Lang, to: Lang, onPartial: (String) -> Unit): String {
+        val result = translate(text, from, to)
+        if (result.isNotEmpty()) onPartial(result)
+        return result
+    }
+}
+
 /** 离线翻译：腾讯混元 Hy-MT2，提示词按官方推荐写法 */
-class OfflineTranslator(private val models: ModelManager, private val settings: Settings) {
+class OfflineTranslator(private val models: ModelManager, private val settings: Settings) : Translator {
     private var handle = 0L
     private var loadedPath: String? = null
+    @Volatile private var cancelRequested = false
 
     @Synchronized
     fun ensureLoaded() {
@@ -48,7 +71,38 @@ class OfflineTranslator(private val models: ModelManager, private val settings: 
             LlamaBridge.nativeGenerate(handle, buildPrompt(text, from, to), maxTokens) { onPartial(it.trim()) }.trim()
         }
 
+    override suspend fun translate(text: String, from: Lang, to: Lang): String = translate(text, from, to) {}
+
+    /**
+     * 真正的逐 token 流式翻译：每出一个完整字符就回调一次当前译文。
+     * 协程被取消或调用 [cancel] 后，C++ 在下一个 token 处停止，本函数抛出 CancellationException（协程取消时）
+     * 或返回已生成的部分（调用 cancel 时）。
+     */
+    override suspend fun translateStreaming(text: String, from: Lang, to: Lang, onPartial: (String) -> Unit): String =
+        withContext(Dispatchers.Default) {
+            ensureLoaded()
+            cancelRequested = false
+            val job = coroutineContext[Job]
+            val decoder = Utf8StreamDecoder()
+            val maxTokens = (text.length * 3).coerceIn(64, 400)
+            var lastSent = ""
+            val result = LlamaBridge.nativeGenerateStream(handle, buildPrompt(text, from, to), maxTokens) { bytes ->
+                if (decoder.feed(bytes).isNotEmpty()) {
+                    // 只去掉开头的空白：末尾的空格是英文/泰语断句的依据，留给 SentenceChunker
+                    val cur = decoder.text.trimStart()
+                    if (cur.isNotEmpty() && cur != lastSent) {
+                        lastSent = cur
+                        onPartial(cur)
+                    }
+                }
+                job?.isActive != false && !cancelRequested
+            }.trim()
+            ensureActive()
+            result
+        }
+
     fun cancel() {
+        cancelRequested = true
         if (handle != 0L) LlamaBridge.nativeCancel(handle)
     }
 
@@ -71,7 +125,7 @@ class OfflineTranslator(private val models: ModelManager, private val settings: 
 }
 
 /** 联网翻译：OpenAI 兼容的 /chat/completions 接口，国内外大模型通用 */
-class OnlineTranslator(private val settings: Settings) {
+class OnlineTranslator(private val settings: Settings) : Translator {
     private val http = OkHttpClient.Builder()
         .connectTimeout(5, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
@@ -83,6 +137,61 @@ class OnlineTranslator(private val settings: Settings) {
     /** 超时会真正取消网络请求，保证按时退回离线翻译 */
     suspend fun translate(text: String, from: Lang, to: Lang, history: List<Turn>): String =
         withTimeout(settings.onlineTimeoutMs) { request(text, from, to, history) }
+
+    override suspend fun translate(text: String, from: Lang, to: Lang): String = translate(text, from, to, emptyList())
+
+    override suspend fun translateStreaming(text: String, from: Lang, to: Lang, onPartial: (String) -> Unit): String =
+        translateStreaming(text, from, to, emptyList(), onPartial)
+
+    /**
+     * 流式联网翻译（stream=true，SSE 逐段返回）。
+     * 超时规则：设置里的“联网等待时间”只限制首字到达；首字之后只要数据持续到来就继续（单次读取 20 秒超时）。
+     * 失败或超时抛异常，由调用方按现有逻辑退回离线翻译。onPartial 在网络线程上回调。
+     */
+    suspend fun translateStreaming(
+        text: String, from: Lang, to: Lang, history: List<Turn>, onPartial: (String) -> Unit,
+    ): String = coroutineScope {
+        val first = CompletableDeferred<Unit>()
+        val acc = StringBuilder()
+        val work = async(Dispatchers.IO) {
+            requestStream(text, from, to, history) { delta ->
+                acc.append(delta)
+                first.complete(Unit)
+                val shown = cleanPartial(acc.toString())
+                if (shown.isNotEmpty()) onPartial(shown)
+            }
+        }
+        work.invokeOnCompletion { first.complete(Unit) }
+        try {
+            withTimeout(settings.onlineTimeoutMs) { first.await() }
+        } catch (e: TimeoutCancellationException) {
+            work.cancel()
+            throw IOException("联网翻译超时")
+        }
+        work.await()
+    }
+
+    private suspend fun requestStream(
+        text: String, from: Lang, to: Lang, history: List<Turn>, onDelta: (String) -> Unit,
+    ): String {
+        val body = JSONObject()
+            .put("model", settings.model())
+            .put("temperature", 0.3)
+            .put("stream", true)
+            .put(
+                "messages", JSONArray()
+                    .put(JSONObject().put("role", "system").put("content", buildSystemPrompt(from, to, history)))
+                    .put(JSONObject().put("role", "user").put("content", text))
+            )
+        val url = settings.baseUrl().trimEnd('/') + "/chat/completions"
+        val req = Request.Builder()
+            .url(url)
+            .header("Authorization", "Bearer ${settings.apiKey()}")
+            .header("Accept", "text/event-stream")
+            .post(body.toString().toRequestBody("application/json".toMediaType()))
+            .build()
+        return http.newCall(req).awaitStream(onDelta)
+    }
 
     /** 测试连接，返回一句译文或抛出带原因的异常 */
     suspend fun test(): String = withTimeout(20_000) {
@@ -123,6 +232,33 @@ class OnlineTranslator(private val settings: Settings) {
             }
         }
 
+        /** 流式过程中显示用：去掉开头空白和模型偶尔加的开头引号 */
+        fun cleanPartial(s: String): String = s.trimStart().trimStart('"', '“').trimStart()
+
+        /** 流式结束后的最终译文，规则与 [parseContent] 一致 */
+        fun cleanFinal(s: String): String = s.trim().trim('"', '“', '”').trim()
+
+        /**
+         * 解析一行 SSE：返回这一行带来的新增译文；不是数据行、没有内容或是结束标记时返回 null。
+         * 接口返回错误对象时抛 IOException。
+         */
+        fun parseStreamLine(line: String): String? {
+            if (!line.startsWith("data:")) return null
+            val data = line.removePrefix("data:").trim()
+            if (data.isEmpty() || data == "[DONE]") return null
+            val obj = JSONObject(data)
+            if (obj.has("error")) throw IOException("大模型接口返回错误：${obj.opt("error").toString().take(200)}")
+            val choices = obj.optJSONArray("choices") ?: return null
+            if (choices.length() == 0) return null
+            val choice = choices.getJSONObject(0)
+            val delta = choice.optJSONObject("delta") ?: choice.optJSONObject("message") ?: return null
+            // 安卓的 org.json 对 null 值的 optString 会返回字符串 "null"，必须先判断
+            if (delta.isNull("content")) return null
+            return delta.optString("content").ifEmpty { null }
+        }
+
+        fun isStreamDone(line: String): Boolean = line.startsWith("data:") && line.removePrefix("data:").trim() == "[DONE]"
+
         fun parseContent(raw: String): String {
             val content = JSONObject(raw).getJSONArray("choices").getJSONObject(0)
                 .getJSONObject("message").optString("content")
@@ -147,6 +283,51 @@ private suspend fun okhttp3.Call.await(): String = suspendCancellableCoroutine {
                 } else {
                     cont.resume(raw)
                 }
+            }
+        }
+    })
+}
+
+/**
+ * 流式读取 SSE：逐行解析并回调新增内容，返回整理后的完整译文。
+ * 个别服务商忽略 stream=true、直接返回普通 JSON，这种情况按非流式结果解析。
+ */
+private suspend fun okhttp3.Call.awaitStream(onDelta: (String) -> Unit): String = suspendCancellableCoroutine { cont ->
+    cont.invokeOnCancellation { cancel() }
+    enqueue(object : okhttp3.Callback {
+        override fun onFailure(call: okhttp3.Call, e: IOException) {
+            if (cont.isActive) cont.resumeWithException(e)
+        }
+
+        override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) {
+            try {
+                response.use { resp ->
+                    val body = resp.body ?: throw IOException("大模型接口没有返回内容")
+                    if (!resp.isSuccessful) {
+                        throw IOException("大模型接口返回错误 ${resp.code}：${body.string().take(200)}")
+                    }
+                    val source = body.source()
+                    val acc = StringBuilder()
+                    val plain = StringBuilder()
+                    var sawData = false
+                    while (cont.isActive) {
+                        val line = source.readUtf8Line() ?: break
+                        if (line.startsWith("data:")) {
+                            sawData = true
+                            if (OnlineTranslator.isStreamDone(line)) break
+                            val delta = OnlineTranslator.parseStreamLine(line) ?: continue
+                            acc.append(delta)
+                            onDelta(delta)
+                        } else if (!sawData && !line.startsWith(":") && !line.startsWith("event:")) {
+                            plain.append(line).append('\n')
+                        }
+                    }
+                    val result = if (sawData) OnlineTranslator.cleanFinal(acc.toString())
+                    else OnlineTranslator.parseContent(plain.toString()).also { if (it.isNotEmpty()) onDelta(it) }
+                    if (cont.isActive) cont.resume(result)
+                }
+            } catch (e: Exception) {
+                if (cont.isActive) cont.resumeWithException(if (e is IOException) e else IOException(e.message, e))
             }
         }
     })

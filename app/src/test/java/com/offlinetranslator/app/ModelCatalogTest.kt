@@ -37,7 +37,7 @@ class ModelCatalogTest {
 
     @Test
     fun ttsMapping() {
-        assertEquals(ModelCatalog.TTS_ZH, ModelCatalog.ttsPackFor(Lang.ZH))
+        assertNull("中文用系统朗读（Matcha 训练数据不可商用）", ModelCatalog.ttsPackFor(Lang.ZH))
         listOf(Lang.EN, Lang.JA, Lang.VI).forEach { assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(it)) }
         assertNull("泰语用系统朗读", ModelCatalog.ttsPackFor(Lang.TH))
     }
@@ -45,10 +45,20 @@ class ModelCatalogTest {
     @Test
     fun packsForPairIncludeEverythingNeeded() {
         val ids = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.TH), "u").map { it.id }
-        assertEquals(listOf("vad", "asr-sensevoice", "asr-th", "mt", "tts-zh"), ids)
+        assertEquals("中泰都用系统朗读，不需要下载朗读模型", listOf("vad", "asr-sensevoice", "asr-th", "mt"), ids)
         val zhEn = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u").map { it.id }
-        assertTrue(zhEn.containsAll(listOf("vad", "asr-sensevoice", "mt", "tts-zh", "tts-supertonic")))
+        assertTrue(zhEn.containsAll(listOf("vad", "asr-sensevoice", "mt", "tts-supertonic")))
         assertEquals("中英共用一个识别模型，不应重复", zhEn.size, zhEn.toSet().size)
+    }
+
+    @Test
+    fun noChineseMatchaDownload() {
+        // 中文朗读不得再要求下载任何不可商用的 Matcha 模型
+        val all = ModelCatalog.allPacks("u")
+        assertTrue(all.none { it.id == "tts-zh" })
+        assertTrue(all.flatMap { it.files }.none { it.url.contains("matcha", ignoreCase = true) || it.url.contains("vocos") })
+        assertTrue("tts-zh" in ModelCatalog.OBSOLETE_PACK_IDS)
+        assertTrue(ModelCatalog.packsFor(listOf(Lang.ZH), "u").none { it.id.startsWith("tts") })
     }
 
     @Test

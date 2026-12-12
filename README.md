@@ -16,7 +16,7 @@
 | 说话检测 | Silero VAD（sherpa-onnx） |
 | 语音识别 | 中/英/日：SenseVoice；越南语、泰语：Zipformer（sherpa-onnx） |
 | 离线翻译 | 腾讯混元 Hy-MT2-1.8B Q4_K_M GGUF（llama.cpp b13002，随 App 编译） |
-| 离线朗读 | 中文：Matcha zh-en；英/日/越：Supertonic 3；泰语：系统朗读引擎 |
+| 离线朗读 | 英/日/越：Supertonic 3；中文、泰语：系统朗读引擎（Matcha zh-en 训练数据不可商用，已弃用） |
 | 联网翻译 | OpenAI 兼容接口，预设 DeepSeek、通义千问、豆包、Kimi、智谱、OpenAI、Gemini、Claude，可自定义 |
 
 ## 编译
@@ -32,5 +32,5 @@ GitHub Actions 会在每次推送后自动编译，安装包在 Actions 页面�
 
 - 离线翻译模型默认下载地址的文件名需要以 Hugging Face 页面为准；国内无法访问 Hugging Face 时，可在设置里改成 ModelScope 地址，或在电脑上下载后用“从手机导入”。
 - 国内下载 GitHub 上的模型较慢时，可在设置里填写 GitHub 下载加速前缀。
-- 泰语朗读依赖手机系统的泰语语音包。
+- 中文、泰语朗读依赖手机系统的中文 / 泰语语音包（系统“文字转语音”设置里下载）。
 - 只支持 64 位手机（arm64-v8a），建议 8GB 内存及以上。

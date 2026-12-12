@@ -38,6 +38,14 @@ class ModelManager(private val context: Context, private val settings: Settings)
         dirOf(pack).deleteRecursively()
     }
 
+    /** 删除已下线的模型包（如旧版下载的中文 Matcha 朗读模型），请在后台线程调用 */
+    fun removeObsoletePacks() {
+        ModelCatalog.OBSOLETE_PACK_IDS.forEach { id ->
+            val dir = File(root, id)
+            if (dir.exists()) dir.deleteRecursively()
+        }
+    }
+
     private fun resolveUrl(url: String): String {
         val mirror = settings.githubMirror
         return if (mirror.isNotBlank() && url.startsWith("https://github.com/")) {

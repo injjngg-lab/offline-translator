@@ -4,6 +4,14 @@ fun interface TokenCallback {
     fun onPartial(textSoFar: String)
 }
 
+/**
+ * 逐 token 回调：bytes 是这个 token 新增的原始 UTF-8 字节（可能为空，也可能是半个字符，用 [Utf8StreamDecoder] 拼接）。
+ * 返回 false 表示取消生成，C++ 每生成一个 token 都会检查。
+ */
+fun interface TokenBytesCallback {
+    fun onBytes(bytes: ByteArray): Boolean
+}
+
 /** llama.cpp 的 JNI 接口（见 app/src/main/cpp/llama_jni.cpp） */
 object LlamaBridge {
     init {
@@ -25,6 +33,8 @@ object LlamaBridge {
     private external fun nativeInit(libDir: String): String
     external fun nativeLoad(path: String, nThreads: Int, nCtx: Int): Long
     external fun nativeGenerate(handle: Long, prompt: String, maxTokens: Int, callback: TokenCallback?): String
+    /** 流式生成：每个 token 回调一次新增字节；返回完整译文。调用前须先 [ensureInit] 并 [nativeLoad] */
+    external fun nativeGenerateStream(handle: Long, prompt: String, maxTokens: Int, callback: TokenBytesCallback?): String
     external fun nativeCancel(handle: Long)
     external fun nativeFree(handle: Long)
 }

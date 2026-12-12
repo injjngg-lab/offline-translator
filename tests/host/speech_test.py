@@ -71,15 +71,21 @@ asr_th = sherpa_onnx.OfflineRecognizer.from_transducer(
     tokens=str(find("sherpa-onnx-zipformer-thai*/tokens.txt")), num_threads=THREADS, model_type="transducer")
 asr_load = time.time() - t
 
-mdir = find("matcha-icefall-zh-en/lexicon.txt").parent
+# 中文朗读在 App 里改用手机系统朗读（Matcha zh-en 训练数据不可商用，已从模型清单移除）。
+# 若本地仍有 Matcha 模型则顺带测试，否则跳过中文朗读相关测试。
 t = time.time()
-tts_zh = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(
-    model=sherpa_onnx.OfflineTtsModelConfig(
-        matcha=sherpa_onnx.OfflineTtsMatchaModelConfig(
-            acoustic_model=str(mdir / "model-steps-3.onnx"), vocoder=str(find("vocos-16khz-univ.onnx")),
-            lexicon=str(mdir / "lexicon.txt"), tokens=str(mdir / "tokens.txt"), data_dir=str(mdir / "espeak-ng-data")),
-        num_threads=THREADS),
-    rule_fsts=",".join(str(mdir / f) for f in ["phone-zh.fst", "date-zh.fst", "number-zh.fst"])))
+tts_zh = None
+try:
+    mdir = find("matcha-icefall-zh-en/lexicon.txt").parent
+    tts_zh = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(
+        model=sherpa_onnx.OfflineTtsModelConfig(
+            matcha=sherpa_onnx.OfflineTtsMatchaModelConfig(
+                acoustic_model=str(mdir / "model-steps-3.onnx"), vocoder=str(find("vocos-16khz-univ.onnx")),
+                lexicon=str(mdir / "lexicon.txt"), tokens=str(mdir / "tokens.txt"), data_dir=str(mdir / "espeak-ng-data")),
+            num_threads=THREADS),
+        rule_fsts=",".join(str(mdir / f) for f in ["phone-zh.fst", "date-zh.fst", "number-zh.fst"])))
+except FileNotFoundError:
+    pass
 sdir = "sherpa-onnx-supertonic-3*"
 tts_st = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(
     model=sherpa_onnx.OfflineTtsModelConfig(
@@ -92,9 +98,19 @@ tts_st = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(
 tts_load = time.time() - t
 
 
+def load_wav16k(path) -> np.ndarray:
+    import wave
+    with wave.open(str(path)) as f:
+        sr = f.getframerate()
+        x = np.frombuffer(f.readframes(f.getnframes()), dtype=np.int16).astype(np.float32) / 32768
+    return resample(x, sr)
+
+
 def speak(lang: str, text: str):
     t = time.time()
     if lang == "zh":
+        if tts_zh is None:
+            raise RuntimeError("中文用系统朗读，电脑上没有中文离线朗读模型")
         audio = tts_zh.generate(text, sid=0, speed=1.0)
     else:
         cfg = sherpa_onnx.GenerationConfig()
@@ -130,6 +146,8 @@ SENTENCES = {
            "Tôi cần đến sân bay lúc mười giờ sáng mai."],
 }
 REC = {"zh": sense, "en": sense, "ja": sense, "vi": asr_vi}
+if tts_zh is None:
+    del SENTENCES["zh"]
 for lang, texts in SENTENCES.items():
     errs = []
     for text in texts:
@@ -148,6 +166,16 @@ for lang, texts in SENTENCES.items():
     results.append(dict(test=f"朗读→识别 {lang} 平均字错误率", ok=avg < 0.25, cer=round(avg, 3)))
     if avg >= 0.25:
         failures.append(f"{lang} 往返平均误差 {avg:.2f}")
+
+# ---------- 1b. 中文识别（中文没有离线朗读，用 SenseVoice 自带的测试录音） ----------
+if tts_zh is None:
+    zh_wav = find("sherpa-onnx-sense-voice*/test_wavs/zh.wav")
+    x16 = load_wav16k(zh_wav)
+    hyp, dt = recognize(sense, x16)
+    ok = len(norm(hyp)) > 3 and any("\u4e00" <= c <= "\u9fff" for c in hyp)
+    results.append(dict(test="中文识别 zh.wav（自带录音）", ok=ok, hyp=hyp, audio_s=round(len(x16) / 16000, 2), asr_s=round(dt, 2)))
+    if not ok:
+        failures.append("中文识别 zh.wav")
 
 # ---------- 2. 泰语识别（没有离线朗读，用模型自带的测试录音） ----------
 import wave
