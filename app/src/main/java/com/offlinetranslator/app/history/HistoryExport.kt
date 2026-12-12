@@ -1,0 +1,77 @@
+package com.offlinetranslator.app.history
+
+import java.time.ZoneId
+
+/** 把一段会话导出成可分享的文字（纯函数，不依赖安卓）。 */
+object HistoryExport {
+
+    /** 会话标题：自定义标题，否则“中文 ⇄ 英语 对话” */
+    fun titleOf(session: Session): String =
+        session.title ?: "${session.langA.label} ⇄ ${session.langB.label} 对话"
+
+    /**
+     * 纯文本，适合微信、短信等：
+     * ```
+     * 中文 ⇄ 英语 对话
+     * 2026-12-12 14:30 · 共 2 句
+     *
+     * [14:30] 我（中文）
+     * 你好
+     * → Hello
+     * ```
+     */
+    fun toPlainText(session: Session, zone: ZoneId = ZoneId.systemDefault()): String = buildString {
+        append(titleOf(session)).append('\n')
+        append(HistoryFormat.dateTime(session.startedAt, zone)).append(" · 共 ").append(session.utterances.size).append(" 句\n")
+        session.utterances.forEach { u ->
+            append('\n')
+            append('[').append(HistoryFormat.time(u.timestamp, zone)).append("] ")
+            append(HistoryFormat.sideLabel(u.side)).append('（').append(u.srcLang.label).append("）\n")
+            append(u.srcText).append('\n')
+            append("→ ").append(u.dstText).append('\n')
+        }
+        append("\n— 来自离线翻译")
+    }
+
+    /**
+     * Markdown，适合笔记类应用：
+     * ```
+     * # 中文 ⇄ 英语 对话
+     *
+     * 2026-12-12 14:30 · 共 2 句
+     *
+     * **14:30 · 我**（中文 → 英语）
+     *
+     * 你好
+     *
+     * > Hello
+     * ```
+     */
+    fun toMarkdown(session: Session, zone: ZoneId = ZoneId.systemDefault()): String = buildString {
+        append("# ").append(escapeMd(titleOf(session))).append("\n\n")
+        append(HistoryFormat.dateTime(session.startedAt, zone)).append(" · 共 ").append(session.utterances.size).append(" 句\n")
+        session.utterances.forEach { u ->
+            append('\n')
+            append("**").append(HistoryFormat.time(u.timestamp, zone)).append(" · ").append(HistoryFormat.sideLabel(u.side))
+            if (u.favorite) append(" ★")
+            append("**（").append(u.srcLang.label).append(" → ").append(u.dstLang.label).append("）\n\n")
+            append(escapeMd(u.srcText)).append("\n\n")
+            append(quote(escapeMd(u.dstText))).append('\n')
+        }
+    }
+
+    /** 转义会被误当成 Markdown 语法的字符 */
+    internal fun escapeMd(s: String): String {
+        val sb = StringBuilder(s.length + 8)
+        for (c in s) {
+            if (c in MD_SPECIAL) sb.append('\\')
+            sb.append(c)
+        }
+        return sb.toString()
+    }
+
+    /** 多行文字逐行加引用符号 */
+    private fun quote(s: String): String = s.lines().joinToString("\n") { "> $it" }
+
+    private const val MD_SPECIAL = "\\`*_[]#<>|"
+}
