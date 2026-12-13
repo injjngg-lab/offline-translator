@@ -1,0 +1,82 @@
+name: 翻译前上下文纠错实测（多模型）
+
+on:
+  push:
+    branches: [ claude/project-thread-v3ymza ]
+    paths: [ 'tests/asr_correct/run-ci-eval.txt' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # 翻译模型自己兼做纠错（不用多装模型）；mt_hint = 只在翻译提示词前加一句提醒，不多跑一遍
+          - { name: hy-mt3-7b, repo: tencent/Hy-MT3-7B-GGUF, variants: "mt_plain mt_hint fix_fs" }
+          - { name: hy-mt3-1.8b, repo: tencent/Hy-MT3-1.8B-GGUF, variants: "mt_plain mt_hint fix_fs" }
+          # 另装一个小的通用模型专门纠错（有无审查版时用无审查版）
+          - { name: qwen3.5-4b, search: "Qwen3.5-4B abliterated GGUF|Qwen3.5-4B-Instruct GGUF|Qwen3.5-4B GGUF", variants: "fix fix_fs" }
+          - { name: qwen3.5-2b, search: "Qwen3.5-2B abliterated GGUF|Qwen3.5-2B-Instruct GGUF|Qwen3.5-2B GGUF", variants: "fix fix_fs" }
+          - { name: qwen3-4b-abliterated, repo: mradermacher/Huihui-Qwen3-4B-abliterated-v2-GGUF, search: "Qwen3-4B abliterated GGUF", variants: "fix fix_fs", suffix: " /no_think" }
+          - { name: qwen3-1.7b, repo: unsloth/Qwen3-1.7B-GGUF, search: "Qwen3-1.7B GGUF", variants: "fix fix_fs", suffix: " /no_think" }
+          - { name: gemma-3-4b-abliterated, repo: mlabonne/gemma-3-4b-it-abliterated-GGUF, search: "gemma-3-4b-it abliterated GGUF", variants: "fix fix_fs" }
+          - { name: gemma-3n-e2b, repo: unsloth/gemma-3n-E2B-it-GGUF, search: "gemma-3n-E2B-it GGUF", variants: "fix fix_fs" }
+          - { name: gemma-3-1b, repo: unsloth/gemma-3-1b-it-GGUF, search: "gemma-3-1b-it GGUF", variants: "fix fix_fs" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: 编译 mt_cli（与 App 相同的推理代码）
+        run: |
+          ABIS="" ./scripts/fetch-deps.sh
+          cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
+      - name: 下载模型
+        env: { REPO: "${{ matrix.repo }}", SEARCH: "${{ matrix.search }}" }
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, urllib.parse, urllib.request
+          H = "https://huggingface.co"
+          def get(url):
+              try:
+                  return json.load(urllib.request.urlopen(url, timeout=60))
+              except Exception as e:
+                  print("失败", url, e); return None
+          def pick(repo):
+              info = get(f"{H}/api/models/{repo}")
+              if not info: return None
+              fs = [s["rfilename"] for s in info.get("siblings", []) if s["rfilename"].lower().endswith(".gguf")
+                    and "q4_k_m" in s["rfilename"].lower() and "mmproj" not in s["rfilename"].lower()]
+              return sorted(fs, key=len)[0] if fs else None
+          cands = [os.environ["REPO"]] if os.environ.get("REPO") else []
+          for q in filter(None, os.environ.get("SEARCH", "").split("|")):
+              r = get(f"{H}/api/models?" + urllib.parse.urlencode({"search": q, "sort": "downloads", "limit": 20})) or []
+              cands += [m["id"] for m in r if "gguf" in m["id"].lower()]
+          for repo in cands:
+              f = pick(repo)
+              if f:
+                  open("model.txt", "w").write(f"模型：{repo} / {f}\n")
+                  print("模型：", repo, f)
+                  subprocess.check_call(["curl", "-fsSL", "-o", "model.gguf", f"{H}/{repo}/resolve/main/{f}"])
+                  break
+          else:
+              raise SystemExit("没找到可用的 GGUF")
+          PY
+          ls -lh model.gguf
+      - name: 实测
+        env: { PROMPT_SUFFIX: "${{ matrix.suffix }}" }
+        run: |
+          for v in ${{ matrix.variants }}; do
+            python3 tests/asr_correct/eval.py build-host/mt_cli model.gguf $(nproc) $v asrfix-${{ matrix.name }}-$v.jsonl | tee -a asrfix-res-${{ matrix.name }}.txt
+          done
+          { cat model.txt; cat asrfix-res-*.txt; } >> "$GITHUB_STEP_SUMMARY"
+      - name: 上传结果到 release adult-eval
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cat model.txt >> asrfix-res-${{ matrix.name }}.txt || true
+          gh release upload adult-eval --clobber asrfix-*.jsonl asrfix-res-*.txt || true
