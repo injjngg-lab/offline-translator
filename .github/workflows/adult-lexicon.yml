@@ -34,7 +34,7 @@ jobs:
       - name: 下载模型
         run: curl -fsSL -o model.gguf https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q4_K_M.gguf
       - name: 普通句子用术语表提示词翻译
-        env: { PROMPT: glossary, N: '10' }
+        env: { PROMPT: glossary, N: '10', MT_LANGS: 'zh,en,ja,vi,th' }
         run: python3 tests/bench/mt_bench.py gen build-host/mt_cli $(nproc) out-mt3-18-gloss.json "Hy-MT3-1.8B 术语表" model.gguf
       - uses: actions/upload-artifact@v4
         with: { name: "mt-gloss", path: out-mt3-18-gloss.json }
@@ -52,7 +52,7 @@ jobs:
         with: { name: mt-gloss, path: res }
       - uses: actions/download-artifact@v4
         with: { name: mt-mt3-18-q4, path: res, run-id: '49016192584', github-token: "${{ github.token }}" }
-      - env: { N: '10' }
+      - env: { N: '10', MT_LANGS: 'zh,en,ja,vi,th' }
         run: |
           python3 tests/bench/mt_bench.py score report-gloss-quality.md res/out-mt3-18-q4.json res/out-mt3-18-gloss.json
           cat report-gloss-quality.md >> "$GITHUB_STEP_SUMMARY"
