@@ -67,7 +67,8 @@ object CrashLog {
             "内存：总 ${mi.totalMem / 1048576} MB，可用 ${mi.availMem / 1048576} MB\n" +
             "App 版本：$ver\n" +
             "翻译计算库：${runCatching { com.offlinetranslator.app.mt.LlamaBridge.backendInfo.ifEmpty { "未加载" } }.getOrDefault("不可用")}\n" +
-            "翻译模型：${com.offlinetranslator.app.mt.MtStatus.describe()}"
+            "翻译模型：${com.offlinetranslator.app.mt.MtStatus.describe()}\n" +
+            "识别模型（最近一次）：${com.offlinetranslator.app.asr.AsrStatus.describe()}"
     }
 
     private val BAD_REASONS = setOf(

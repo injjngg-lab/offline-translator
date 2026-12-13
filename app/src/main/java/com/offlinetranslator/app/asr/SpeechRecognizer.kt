@@ -54,6 +54,7 @@ class SpeechRecognizer(
     fun recognize(lang: Lang, samples: FloatArray): String {
         val pack = effectivePackFor(lang)
         val r = decode(pack, samples)
+        AsrStatus.set(lang.chineseName, pack.title, if (pack.id != packFor(lang).id) "${packFor(lang).title} 还没下载" else null)
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
         return fixZh(cleanup(r.text, lang), lang, pack)
     }
@@ -81,13 +82,19 @@ class SpeechRecognizer(
         if (!isSenseVoice(picked)) return picked to recognize(picked, samples)
         val pack = packFor(picked)
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id || !models.isInstalled(pack)) {
+            AsrStatus.set(
+                picked.chineseName, ModelCatalog.ASR_SENSEVOICE.title,
+                if (pack.id != ModelCatalog.ASR_SENSEVOICE.id) "${pack.title} 还没下载" else null,
+            )
             return picked to fixZh(cleanup(r.text, picked), picked, ModelCatalog.ASR_SENSEVOICE)
         }
         // 专用模型加载或识别出错（如内存不足）时不让这句话失败，退回 SenseVoice 的结果
         // 专用模型的结果同样要过后处理（英语的口语钟点、常见听错）：以前这条路漏了，高质量档自动模式下英语后处理不生效
         val text = try {
-            fixZh(cleanup(decode(pack, samples).text, picked), picked, pack)
+            fixZh(cleanup(decode(pack, samples).text, picked), picked, pack).also { AsrStatus.set(picked.chineseName, pack.title) }
         } catch (e: Exception) {
+            android.util.Log.w("SpeechRecognizer", "专用识别模型出错，退回 SenseVoice", e)
+            AsrStatus.set(picked.chineseName, ModelCatalog.ASR_SENSEVOICE.title, "${pack.title} 加载或识别出错（${e.message ?: e.javaClass.simpleName}）")
             fixZh(cleanup(r.text, picked), picked, ModelCatalog.ASR_SENSEVOICE)
         }
         return picked to text

@@ -650,6 +650,16 @@ private fun TierPicker(
                 recommended = recommended == QualityTier.HIGH,
             ) { onPick(QualityTier.HIGH) }
         }
+        // 最近一次识别实际用的模型：专用模型出错时会退回 SenseVoice，这里说清楚
+        val asr by com.offlinetranslator.app.asr.AsrStatus.state.collectAsState()
+        asr.model?.let { m ->
+            Text(
+                "最近一次识别（${asr.lang}）用的模型：$m" + (asr.fallback?.let { "。专用模型未启用：$it" } ?: ""),
+                style = MaterialTheme.typography.bodySmall,
+                color = if (asr.fallback != null) AppColors.Warning else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+        }
         // 实际加载的是哪个翻译模型：高质量档可能因为内存不够退回标准模型，这里说清楚
         val name = status.model
         if (name != null) {
