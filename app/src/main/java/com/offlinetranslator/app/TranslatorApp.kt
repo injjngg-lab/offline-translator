@@ -26,6 +26,10 @@ class TranslatorApp : Application() {
         // 清理旧版本下载、现已不用的模型（后台进行，不拖慢启动）
         Thread({ runCatching { models.removeObsoletePacks() } }, "cleanup-models").start()
         // 翻译术语表（约 300KB JSON），后台加载
-        Thread({ com.offlinetranslator.app.mt.TermGlossary.load(this) }, "load-glossary").start()
+        Thread({
+            com.offlinetranslator.app.mt.TermGlossary.load(this)
+            // 中文同音纠错依赖术语表里的中文说法
+            com.offlinetranslator.app.asr.ChineseHomophoneFixer.load(this)
+        }, "load-glossary").start()
     }
 }

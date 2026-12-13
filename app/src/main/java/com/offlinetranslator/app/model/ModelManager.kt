@@ -38,6 +38,21 @@ class ModelManager(private val context: Context, private val settings: Settings)
         .build()
 
     fun dirOf(pack: ModelPack) = File(root, pack.id)
+
+    private val copiedAssets = HashSet<String>()
+
+    /** 把 assets 里的小文件（识别热词等）复制到内部目录，返回文件路径（原生库只认文件路径）。每次启动复制一次，保证与 App 版本一致 */
+    @Synchronized
+    fun assetFile(name: String): File {
+        val out = File(context.filesDir, "assets-copy/$name")
+        if (name in copiedAssets && out.isFile) return out
+        out.parentFile?.mkdirs()
+        val tmp = File(out.path + ".tmp")
+        context.assets.open(name).use { input -> tmp.outputStream().use { input.copyTo(it) } }
+        if (!tmp.renameTo(out)) { out.delete(); if (!tmp.renameTo(out)) throw IOException("无法保存 $name") }
+        copiedAssets += name
+        return out
+    }
     fun isInstalled(pack: ModelPack) = File(dirOf(pack), ".done").exists()
 
     fun installedSizeMb(pack: ModelPack): Long =

@@ -53,7 +53,7 @@ class SpeechRecognizer(
         val pack = effectivePackFor(lang)
         val r = decode(pack, samples)
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
-        return cleanup(r.text, lang)
+        return fixZh(cleanup(r.text, lang), lang, pack)
     }
 
     /**
@@ -79,13 +79,13 @@ class SpeechRecognizer(
         if (!isSenseVoice(picked)) return picked to recognize(picked, samples)
         val pack = packFor(picked)
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id || !models.isInstalled(pack)) {
-            return picked to cleanup(r.text, picked)
+            return picked to fixZh(cleanup(r.text, picked), picked, ModelCatalog.ASR_SENSEVOICE)
         }
         // 专用模型加载或识别出错（如内存不足）时不让这句话失败，退回 SenseVoice 的结果
         val text = try {
             cleanup(decode(pack, samples).text, picked)
         } catch (e: Exception) {
-            cleanup(r.text, picked)
+            fixZh(cleanup(r.text, picked), picked, ModelCatalog.ASR_SENSEVOICE)
         }
         return picked to text
     }
@@ -122,6 +122,13 @@ class SpeechRecognizer(
         preload(b)
     }
 
+    /** SenseVoice 的中文结果做同音纠错（刚交→肛交 等，见 ChineseHomophoneFixer）；纠错表未加载时原样返回 */
+    private fun fixZh(text: String, lang: Lang, pack: ModelPack): String {
+        if (lang != Lang.ZH || pack.id != ModelCatalog.ASR_SENSEVOICE.id || text.isEmpty()) return text
+        val fixer = ChineseHomophoneFixer.current ?: return text
+        return runCatching { fixer.correct(text).first }.getOrDefault(text)
+    }
+
     private fun recognizerFor(pack: ModelPack): OfflineRecognizer {
         cache[pack.id]?.let { return it }
         if (!models.isInstalled(pack)) throw IOException("缺少模型：${pack.title}")
@@ -150,7 +157,22 @@ class SpeechRecognizer(
                 tokens = tokens, numThreads = threads(), modelType = "transducer",
             )
         }
-        val rec = OfflineRecognizer(assetManager = null, config = OfflineRecognizerConfig(modelConfig = modelConfig))
+        val config = OfflineRecognizerConfig(modelConfig = modelConfig)
+        if (pack.id == ModelCatalog.ASR_VI.id) {
+            // 越南语成人词热词（1327 条，大写，因为模型输出大写）。实测敏感词听对率 90/84/74% → 97/92/87%，
+            // 普通句子错误率 9.0% → 9.6%，每句 0.10 → 0.13 秒。热词文件缺失时退回普通解码
+            runCatching {
+                val hot = models.assetFile("asr/hotwords-vi.txt")
+                val vocab = models.assetFile("asr/zipformer-vi-30M.bpe.vocab")
+                config.decodingMethod = "modified_beam_search"
+                config.maxActivePaths = 4
+                config.hotwordsFile = hot.path
+                config.hotwordsScore = 2.0f
+                modelConfig.modelingUnit = "bpe"
+                modelConfig.bpeVocab = vocab.path
+            }.onFailure { android.util.Log.w("SpeechRecognizer", "越南语热词加载失败，使用普通解码", it) }
+        }
+        val rec = OfflineRecognizer(assetManager = null, config = config)
         cache[pack.id] = rec
         return rec
     }

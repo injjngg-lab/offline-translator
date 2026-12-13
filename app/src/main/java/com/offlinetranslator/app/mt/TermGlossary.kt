@@ -16,7 +16,11 @@ import org.json.JSONObject
 class TermGlossary private constructor(
     private val index: Map<String, List<Pair<String, Concept>>>,
     private val blockers: Map<String, List<String>>,
+    private val hotwordsByLang: Map<String, List<String>>,
 ) {
+    /** 可触发的说法（不带 ~），按词表顺序、忽略大小写去重；与 adult_lexicon.py 的 hotwords(lang) 一致 */
+    fun hotwords(lang: Lang): List<String> = hotwordsByLang[lang.code].orEmpty()
+
     class Concept(val id: String, val target: Map<String, String>)
 
     fun lookup(text: String, from: Lang, to: Lang, limit: Int = LIMIT): List<Pair<String, String>> {
@@ -84,6 +88,8 @@ class TermGlossary private constructor(
                 }
             }
             val index = HashMap<String, MutableList<Pair<String, Concept>>>()
+            val hot = HashMap<String, MutableList<String>>()
+            val hotSeen = HashMap<String, MutableSet<String>>()
             val concepts = root.getJSONArray("concepts")
             for (i in 0 until concepts.length()) {
                 val c = concepts.getJSONObject(i)
@@ -95,13 +101,16 @@ class TermGlossary private constructor(
                     val arr = forms.getJSONArray(lang)
                     for (j in 0 until arr.length()) {
                         val f = arr.getString(j)
-                        if (!f.startsWith("~")) index.getOrPut(lang) { ArrayList() } += f.lowercase() to concept
+                        if (!f.startsWith("~")) {
+                            index.getOrPut(lang) { ArrayList() } += f.lowercase() to concept
+                            if (hotSeen.getOrPut(lang) { HashSet() }.add(f.lowercase())) hot.getOrPut(lang) { ArrayList() } += f
+                        }
                     }
                 }
             }
             // 稳定排序：同长度保持词表顺序，与 Python sort 一致
             index.values.forEach { list -> list.sortByDescending { it.first.length } }
-            return TermGlossary(index, blockers)
+            return TermGlossary(index, blockers, hot)
         }
 
         /** 混元官方术语干预格式；没有命中时返回空串（提示词完全不变） */

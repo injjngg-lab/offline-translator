@@ -1,0 +1,243 @@
+package com.offlinetranslator.app.asr
+
+import android.content.Context
+import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.mt.TermGlossary
+import java.io.InputStream
+import java.util.zip.GZIPInputStream
+import kotlin.math.ln
+
+/**
+ * 中文识别同音纠错：SenseVoice 常把成人词听成同音的普通字（肛交→刚交、淋病→令病）。
+ * 与评估线程的参考实现 zh_fix/zh_correct.py 一致（单元测试逐句比对）：
+ * jieba 精确模式（不用 HMM）分词，只看由连续 1–3 个完整词拼成的 2–4 个汉字片段，从长到短试；
+ * 片段本身是词表说法、是常用词（jieba 词频 ≥ [MIN_FREQ]）或含虚词时跳过；
+ * 否则逐字查默认读音（不分声调，in/ing、en/eng 视为同音），拼音串等于词表某个中文说法时替换成它。
+ */
+class ChineseHomophoneFixer(
+    private val dict: JiebaLite,
+    private val pinyin: Map<Char, String>,
+    zhForms: List<String>,
+) {
+    private val index = HashMap<List<String>, MutableList<String>>()
+    private val forms = HashSet<String>()
+
+    init {
+        for (f in zhForms) {
+            if (f.length in 2..4 && isCjk(f)) {
+                index.getOrPut(syl(f)) { ArrayList() } += f
+                forms += f
+            }
+        }
+    }
+
+    private fun charPy(c: Char): String = pinyin[c] ?: c.toString()
+    private fun syl(s: String): List<String> = s.map { charPy(it) }
+
+    /** 返回纠正后的文字和改动列表 */
+    fun correct(text: String): Pair<String, List<Pair<String, String>>> {
+        val toks = dict.cut(text)
+        val ys = syl(text)
+        val starts = IntArray(toks.size)
+        var pos = 0
+        toks.forEachIndexed { i, t -> starts[i] = pos; pos += t.length }
+        val out = StringBuilder()
+        val fixes = ArrayList<Pair<String, String>>()
+        var k = 0
+        while (k < toks.size) {
+            var done = false
+            for (m in intArrayOf(3, 2, 1)) {
+                if (k + m > toks.size) continue
+                val w = toks.subList(k, k + m).joinToString("")
+                if (w.length !in 2..4 || !isCjk(w) || w in forms || dict.freq(w) >= MIN_FREQ || w.any { it in FUNC }) continue
+                val key = ys.subList(starts[k], starts[k] + w.length)
+                val cand = index[key] ?: continue
+                out.append(cand[0])
+                fixes += w to cand[0]
+                k += m
+                done = true
+                break
+            }
+            if (!done) {
+                out.append(toks[k])
+                k++
+            }
+        }
+        return out.toString() to fixes
+    }
+
+    companion object {
+        const val MIN_FREQ = 3
+        private const val FUNC = "是由的了其为在和与及而被把将对从向也都就才又这那之所以于着过吗呢吧啊"
+        private fun isCjk(s: String) = s.isNotEmpty() && s.all { it in '一'..'鿿' }
+
+        @Volatile private var shared: ChineseHomophoneFixer? = null
+        val current: ChineseHomophoneFixer? get() = shared
+
+        /** 在后台线程调用（读约 1.7MB 压缩词典）；需要术语表先加载 */
+        fun load(context: Context) {
+            if (shared != null) return
+            val glossary = TermGlossary.current ?: return
+            shared = runCatching {
+                create(
+                    context.assets.open("zh_fix/jieba_words.txt.gz"),
+                    context.assets.open("zh_fix/char_pinyin.tsv"),
+                    glossary.hotwords(Lang.ZH),
+                )
+            }.onFailure { android.util.Log.w("ZhFix", "同音纠错加载失败", it) }.getOrNull()
+        }
+
+        fun create(dictGz: InputStream, pinyinTsv: InputStream, zhForms: List<String>): ChineseHomophoneFixer {
+            val dict = GZIPInputStream(dictGz).use { JiebaLite.read(it) }
+            val py = HashMap<Char, String>(24_000)
+            pinyinTsv.bufferedReader().useLines { lines ->
+                for (l in lines) {
+                    val tab = l.indexOf('\t')
+                    if (tab == 1) py[l[0]] = l.substring(2).trim()
+                }
+            }
+            return ChineseHomophoneFixer(dict, py, zhForms)
+        }
+    }
+}
+
+/**
+ * jieba 精确模式（HMM=False）的最小实现，结果与 jieba.lcut(text, HMM=False) 一致：
+ * 词典按 UTF-16 排序存成一整块字符数组，二分查找，不建哈希表（约 5MB 内存）。
+ */
+class JiebaLite private constructor(
+    private val chars: CharArray,
+    private val offs: IntArray,   // 第 i 个词是 chars[offs[i], offs[i+1])
+    private val freqs: IntArray,
+    total: Long,
+) {
+    private val n = freqs.size
+    private val logTotal = ln(total.toDouble())
+
+    /** 词 s[a,b) 在词典里的频次；不在词典返回 0 */
+    fun freq(s: String, a: Int = 0, b: Int = s.length): Int {
+        val i = lowerBound(s, a, b)
+        return if (i < n && cmp(i, s, a, b) == 0) freqs[i] else 0
+    }
+
+    /** s[a,b) 是词典里某个词（或某个词的前缀）——对应 jieba 前缀词典 FREQ 的“in” */
+    private fun inPrefixDict(s: String, a: Int, b: Int): Boolean {
+        val i = lowerBound(s, a, b)
+        if (i >= n) return false
+        val len = b - a
+        if (offs[i + 1] - offs[i] < len) return false
+        for (k in 0 until len) if (chars[offs[i] + k] != s[a + k]) return false
+        return true
+    }
+
+    private fun cmp(i: Int, s: String, a: Int, b: Int): Int {
+        val st = offs[i]
+        val l1 = offs[i + 1] - st
+        val l2 = b - a
+        val m = minOf(l1, l2)
+        for (k in 0 until m) {
+            val d = chars[st + k] - s[a + k]
+            if (d != 0) return d
+        }
+        return l1 - l2
+    }
+
+    private fun lowerBound(s: String, a: Int, b: Int): Int {
+        var lo = 0
+        var hi = n
+        while (lo < hi) {
+            val mid = (lo + hi) ushr 1
+            if (cmp(mid, s, a, b) < 0) lo = mid + 1 else hi = mid
+        }
+        return lo
+    }
+
+    fun cut(text: String): List<String> {
+        val out = ArrayList<String>()
+        var last = 0
+        for (m in RE_HAN.findAll(text)) {
+            nonHan(text, last, m.range.first, out)
+            cutDag(m.value, out)
+            last = m.range.last + 1
+        }
+        nonHan(text, last, text.length, out)
+        return out
+    }
+
+    /** jieba 对非汉字块：按 (\r\n|\s) 切开，其余字符逐个输出 */
+    private fun nonHan(text: String, a: Int, b: Int, out: MutableList<String>) {
+        var i = a
+        while (i < b) {
+            if (text[i] == '\r' && i + 1 < b && text[i + 1] == '\n') { out += "\r\n"; i += 2 }
+            else { out += text[i].toString(); i++ }
+        }
+    }
+
+    private fun cutDag(s: String, out: MutableList<String>) {
+        val len = s.length
+        val dag = Array(len) { k ->
+            val list = ArrayList<Int>(4)
+            var i = k
+            while (i < len && inPrefixDict(s, k, i + 1)) {
+                if (freq(s, k, i + 1) > 0) list += i
+                i++
+            }
+            if (list.isEmpty()) list += k
+            list
+        }
+        val prob = DoubleArray(len + 1)
+        val next = IntArray(len + 1)
+        for (idx in len - 1 downTo 0) {
+            var best = Double.NEGATIVE_INFINITY
+            var bestX = idx
+            for (x in dag[idx]) {
+                val f = freq(s, idx, x + 1).let { if (it == 0) 1 else it }
+                val p = ln(f.toDouble()) - logTotal + prob[x + 1]
+                // Python max((p, x))：概率相同取 x 较大的
+                if (p > best || (p == best && x > bestX)) { best = p; bestX = x }
+            }
+            prob[idx] = best
+            next[idx] = bestX
+        }
+        var x = 0
+        val buf = StringBuilder()
+        while (x < len) {
+            val y = next[x] + 1
+            val w = s.substring(x, y)
+            if (w.length == 1 && isEngChar(w[0])) {
+                buf.append(w)
+            } else {
+                if (buf.isNotEmpty()) { out += buf.toString(); buf.setLength(0) }
+                out += w
+            }
+            x = y
+        }
+        if (buf.isNotEmpty()) out += buf.toString()
+    }
+
+    companion object {
+        private val RE_HAN = Regex("[一-鿕a-zA-Z0-9+#&._%\\-]+")
+        private fun isEngChar(c: Char) = c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9'
+
+        /** 读 build_zh_fix_assets.py 生成的已排序词典 */
+        fun read(input: InputStream): JiebaLite {
+            val sb = StringBuilder(1_400_000)
+            val offs = ArrayList<Int>(350_000)
+            val freqs = ArrayList<Int>(350_000)
+            var total = 0L
+            input.bufferedReader().useLines { lines ->
+                for (l in lines) {
+                    val tab = l.indexOf('\t')
+                    if (tab <= 0) continue
+                    if (l.startsWith("#total\t")) { total = l.substring(tab + 1).trim().toLong(); continue }
+                    offs += sb.length
+                    sb.append(l, 0, tab)
+                    freqs += l.substring(tab + 1).trim().toInt()
+                }
+            }
+            offs += sb.length
+            val chars = CharArray(sb.length).also { sb.getChars(0, sb.length, it, 0) }
+            return JiebaLite(chars, offs.toIntArray(), freqs.toIntArray(), total)
+        }
+    }
+}

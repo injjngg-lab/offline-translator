@@ -1,0 +1,52 @@
+package com.offlinetranslator.app
+
+import com.offlinetranslator.app.asr.ChineseHomophoneFixer
+import com.offlinetranslator.app.asr.JiebaLite
+import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.mt.TermGlossary
+import org.json.JSONArray
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import java.util.zip.GZIPInputStream
+
+/**
+ * 与 jieba.lcut(HMM=False) 和评估线程的 zh_correct.py 逐句比对（zh_fix_expected.json 由 Python 生成，
+ * 含 80 句成人词同音错误、30 句普通句子/中英混排/空格/数字）。
+ */
+class ChineseHomophoneFixerTest {
+    private val assets = File("src/main/assets")
+    private val glossary by lazy { TermGlossary.parse(File(assets, "lexicon/adult_lexicon.json").readText()) }
+    private val fixer by lazy {
+        ChineseHomophoneFixer.create(
+            File(assets, "zh_fix/jieba_words.txt.gz").inputStream(),
+            File(assets, "zh_fix/char_pinyin.tsv").inputStream(),
+            glossary.hotwords(Lang.ZH),
+        )
+    }
+    private val jieba by lazy { GZIPInputStream(File(assets, "zh_fix/jieba_words.txt.gz").inputStream()).use { JiebaLite.read(it) } }
+    private val cases by lazy { JSONArray(javaClass.classLoader!!.getResource("zh_fix_expected.json")!!.readText()) }
+
+    @Test
+    fun tokenizationMatchesJieba() {
+        val bad = mutableListOf<String>()
+        for (i in 0 until cases.length()) {
+            val c = cases.getJSONObject(i)
+            val exp = c.getJSONArray("tokens").let { a -> (0 until a.length()).map { a.getString(it) } }
+            val got = jieba.cut(c.getString("in"))
+            if (got != exp) bad += "${c.getString("in")}\n  期望 $exp\n  实际 $got"
+        }
+        assertTrue("分词与 jieba 不一致：\n" + bad.joinToString("\n"), bad.isEmpty())
+    }
+
+    @Test
+    fun correctionMatchesReference() {
+        val bad = mutableListOf<String>()
+        for (i in 0 until cases.length()) {
+            val c = cases.getJSONObject(i)
+            val got = fixer.correct(c.getString("in")).first
+            if (got != c.getString("out")) bad += "${c.getString("in")} → 期望 ${c.getString("out")} 实际 $got"
+        }
+        assertTrue("同音纠错与参考实现不一致：\n" + bad.joinToString("\n"), bad.isEmpty())
+    }
+}
