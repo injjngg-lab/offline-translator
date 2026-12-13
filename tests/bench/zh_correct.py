@@ -4,6 +4,7 @@
 （jieba 词典里频次 ≥ MIN_FREQ 的词，如 小雪、小学、扣缴）时，替换成词表里的说法。
 """
 import os
+from functools import lru_cache
 import re
 import sys
 from pathlib import Path
@@ -23,9 +24,14 @@ def fuzzy(sy):
     return re.sub(r"(i|e)ng$", r"\1n", sy)
 
 
+@lru_cache(maxsize=None)
+def char_py(ch):
+    """单字的默认读音（不看上下文，App 里用一张"字→拼音"表即可复现）。"""
+    return fuzzy(lazy_pinyin(ch, style=Style.NORMAL, errors=lambda x: list(x))[0])
+
+
 def syl(text):
-    """按上下文取每个字的常用读音（pypinyin 会用词组读音），返回与字一一对应的拼音。"""
-    return [fuzzy(p) for p in lazy_pinyin(text, style=Style.NORMAL, errors=lambda x: list(x))]
+    return [char_py(c) for c in text]
 
 
 def _build():
