@@ -8,7 +8,7 @@ import org.junit.Test
 class LangTest {
     @Test
     fun fiveLanguagesWithUniqueCodes() {
-        assertEquals(listOf("zh", "en", "ja", "vi", "th"), Lang.entries.map { it.code })
+        assertEquals(listOf("zh", "en", "ja", "vi", "th", "ko"), Lang.entries.map { it.code })
         Lang.entries.forEach { assertEquals(it, Lang.fromCode(it.code)) }
         assertNull(Lang.fromCode("fr"))
     }
@@ -43,6 +43,10 @@ class AutoDetectTest {
         assertEquals(Lang.EN, pick("<|en|>", "hello", Lang.ZH, Lang.EN))
         assertEquals(Lang.ZH, pick("<|yue|>", "你好", Lang.ZH, Lang.EN))
         assertEquals(Lang.JA, pick("<|ja|>", "こんにちは", Lang.ZH, Lang.JA))
+        assertEquals(Lang.KO, pick("<|ko|>", "안녕하세요", Lang.ZH, Lang.KO))
+        assertEquals(Lang.ZH, pick("<|zh|>", "你好", Lang.ZH, Lang.KO))
+        // 标签对不上时按韩文字母判断
+        assertEquals(Lang.KO, pick("<|ja|>", "감사합니다", Lang.EN, Lang.KO))
     }
 
     @Test

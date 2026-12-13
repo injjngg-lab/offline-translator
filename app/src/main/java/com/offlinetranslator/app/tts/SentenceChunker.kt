@@ -139,6 +139,7 @@ class SentenceChunker(
             Lang.ZH -> 5
             Lang.JA -> 7
             Lang.TH -> 10
+            Lang.KO -> 8
             Lang.EN, Lang.VI -> 12
             null -> 6
         }

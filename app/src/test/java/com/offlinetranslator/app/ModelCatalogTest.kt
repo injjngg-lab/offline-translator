@@ -121,7 +121,7 @@ class ModelCatalogTest {
     @Test
     fun ttsMapping() {
         assertEquals("中文用 Matcha zh-en", ModelCatalog.TTS_ZH, ModelCatalog.ttsPackFor(Lang.ZH))
-        listOf(Lang.EN, Lang.JA, Lang.VI).forEach { assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(it)) }
+        listOf(Lang.EN, Lang.JA, Lang.VI, Lang.KO).forEach { assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(it)) }
         assertNull("泰语默认用系统朗读", ModelCatalog.ttsPackFor(Lang.TH))
     }
 
@@ -202,5 +202,13 @@ class ModelCatalogTest {
     fun multilingualSenseVoiceModelIsUsed() {
         // 2025-09-09 版是粤语专用模型，日语/英语识别会出错（自动化测试已证实），必须用 2024-07-17 多语言版
         assertTrue(ModelCatalog.ASR_SENSEVOICE.files.single().url.contains("2024-07-17"))
+    }
+
+    @Test
+    fun koreanUsesSenseVoiceAndSupertonic() {
+        for (t in com.offlinetranslator.app.core.QualityTier.entries) {
+            assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.asrPackFor(Lang.KO, t))
+        }
+        assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(Lang.KO))
     }
 }

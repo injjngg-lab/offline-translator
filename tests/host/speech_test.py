@@ -191,9 +191,12 @@ SENTENCES = {
     "ja": ["すみません、一番近い駅はどこですか。", "これはいくらですか。少し安くなりますか。", "明日の朝十時に空港へ行きます。"],
     "vi": ["Xin lỗi, ga tàu điện ngầm gần nhất ở đâu?", "Cái này bao nhiêu tiền? Có thể bớt một chút không?",
            "Tôi cần đến sân bay lúc mười giờ sáng mai."],
+    # 韩语句子不含数字（避免“열 시/10시”写法差异）
+    "ko": ["실례합니다, 가장 가까운 지하철역이 어디예요?", "이거 얼마예요? 좀 깎아 주실 수 있어요?",
+           "내일 아침에 공항에 가야 해요."],
 }
-# 与 App 标准档一致：中文/英语/日语都用 SenseVoice，越南语用 Zipformer 30M
-REC = {"zh": sense, "en": sense, "ja": sense, "vi": asr_vi}
+# 与 App 标准档一致：中文/英语/日语/韩语都用 SenseVoice，越南语用 Zipformer 30M
+REC = {"zh": sense, "en": sense, "ja": sense, "vi": asr_vi, "ko": sense}
 if tts_zh is None:
     del SENTENCES["zh"]
 for lang, texts in SENTENCES.items():

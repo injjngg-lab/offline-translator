@@ -130,11 +130,11 @@ class OnDeviceTest {
     @Test
     fun d_synthesizeAllOfflineVoices() {
         // 泰语默认用系统朗读（CI 不放可选的 MMS 泰语包）；中文用 Matcha zh-en，英/日/越用 Supertonic
-        for (lang in listOf(Lang.ZH, Lang.EN, Lang.JA, Lang.VI)) {
+        for (lang in listOf(Lang.ZH, Lang.EN, Lang.JA, Lang.VI, Lang.KO)) {
             val t = System.currentTimeMillis()
             val n = app.controller.speaker.synthesize(
                 mapOf(Lang.ZH to "你好，欢迎使用离线翻译。", Lang.EN to "Hello, welcome.", Lang.JA to "こんにちは、ようこそ。",
-                    Lang.VI to "Xin chào, chào mừng.")[lang]!!, lang)
+                    Lang.VI to "Xin chào, chào mừng.", Lang.KO to "안녕하세요, 환영합니다.")[lang]!!, lang)
             log("TTS $lang samples=$n (${System.currentTimeMillis() - t} ms)")
             assertTrue("朗读没有生成声音：$lang", n > 8000)
         }

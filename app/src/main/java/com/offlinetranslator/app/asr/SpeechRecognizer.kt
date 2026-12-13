@@ -204,9 +204,10 @@ class SpeechRecognizer(
             pair.firstOrNull { isSenseVoice(it) && it.code == c }?.let { return it }
             // 判断出的语种不是这一对里 SenseVoice 能识别的那种：如果另一种是越南语/泰语，那就是它
             pair.firstOrNull { !isSenseVoice(it) }?.let { return it }
-            // 两种都是中英日但标签对不上：按文字字符判断
+            // 两种都是中英日韩但标签对不上：按文字字符判断
             val byScript = when {
                 text.any { it in '\u3040'..'\u30ff' } -> Lang.JA
+                text.any { it in '\uac00'..'\ud7a3' || it in '\u1100'..'\u11ff' || it in '\u3130'..'\u318f' } -> Lang.KO
                 text.any { Character.UnicodeScript.of(it.code) == Character.UnicodeScript.HAN } -> Lang.ZH
                 text.any { it in 'a'..'z' || it in 'A'..'Z' } -> Lang.EN
                 else -> null
@@ -227,7 +228,7 @@ class SpeechRecognizer(
             val t = text.replace(Regex("<\\|[^|]*\\|>"), "").trim()
             val letters = t.filter { it.isLetter() }
             val mostlyUpper = letters.length >= 3 && letters.count { it.isUpperCase() } > letters.length * 0.8
-            if (!mostlyUpper || lang == Lang.ZH || lang == Lang.JA || lang == Lang.TH) return t
+            if (!mostlyUpper || lang == Lang.ZH || lang == Lang.JA || lang == Lang.TH || lang == Lang.KO) return t
             val lower = t.lowercase(lang.locale)
             return lower.replaceFirstChar { it.titlecase(lang.locale) }
         }

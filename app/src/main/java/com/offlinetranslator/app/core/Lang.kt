@@ -2,7 +2,7 @@ package com.offlinetranslator.app.core
 
 import java.util.Locale
 
-/** 支持的五种语言。chineseName/englishName 用于拼翻译提示词，nativeName 显示给对方看。 */
+/** 支持的六种语言。chineseName/englishName 用于拼翻译提示词，nativeName 显示给对方看。 */
 enum class Lang(
     val code: String,
     val label: String,
@@ -15,7 +15,8 @@ enum class Lang(
     EN("en", "英语", "英语", "English", "English", Locale.US),
     JA("ja", "日语", "日语", "Japanese", "日本語", Locale.JAPAN),
     VI("vi", "越南语", "越南语", "Vietnamese", "Tiếng Việt", Locale("vi", "VN")),
-    TH("th", "泰语", "泰语", "Thai", "ภาษาไทย", Locale("th", "TH"));
+    TH("th", "泰语", "泰语", "Thai", "ภาษาไทย", Locale("th", "TH")),
+    KO("ko", "韩语", "韩语", "Korean", "한국어", Locale.KOREA);
 
     /** 对方看的“请说话”提示，用对方自己的语言 */
     val tapToSpeak: String
@@ -25,6 +26,7 @@ enum class Lang(
             JA -> "タップして話す"
             VI -> "Nhấn để nói"
             TH -> "แตะเพื่อพูด"
+            KO -> "탭하여 말하기"
         }
 
     val listening: String
@@ -34,6 +36,7 @@ enum class Lang(
             JA -> "聞いています…"
             VI -> "Đang nghe…"
             TH -> "กำลังฟัง…"
+            KO -> "듣는 중…"
         }
 
     /** 自动模式下未开始时的提示 */
@@ -44,6 +47,7 @@ enum class Lang(
             JA -> "タップして自動翻訳を開始"
             VI -> "Nhấn một lần để bắt đầu dịch tự động"
             TH -> "แตะครั้งเดียวเพื่อเริ่มแปลอัตโนมัติ"
+            KO -> "한 번 탭하면 자동 번역을 시작합니다"
         }
 
     val speakingLabel: String
@@ -53,6 +57,7 @@ enum class Lang(
             JA -> "読み上げ中…"
             VI -> "Đang đọc…"
             TH -> "กำลังอ่านออกเสียง…"
+            KO -> "읽는 중…"
         }
 
     /** 空白对话区的说明（轮流模式） */
@@ -63,6 +68,7 @@ enum class Lang(
             JA -> "下のボタンを押して日本語で話してください。\n相手の言葉は日本語でここに表示されます。"
             VI -> "Nhấn nút bên dưới và nói tiếng Việt.\nLời của người kia sẽ hiển thị ở đây bằng tiếng Việt."
             TH -> "แตะปุ่มด้านล่างแล้วพูดภาษาไทย\nคำพูดของอีกฝ่ายจะแสดงที่นี่เป็นภาษาไทย"
+            KO -> "아래 버튼을 누르고 한국어로 말하세요\n상대방의 말이 여기에 한국어로 표시됩니다"
         }
 
     /** 空白对话区的说明（自动模式） */
@@ -73,6 +79,7 @@ enum class Lang(
             JA -> "開始したら、そのまま日本語で話してください。\n相手の言葉は日本語でここに表示されます。"
             VI -> "Sau khi bắt đầu, chỉ cần nói tiếng Việt.\nLời của người kia sẽ hiển thị ở đây bằng tiếng Việt."
             TH -> "เมื่อเริ่มแล้ว พูดภาษาไทยได้เลย\nคำพูดของอีกฝ่ายจะแสดงที่นี่เป็นภาษาไทย"
+            KO -> "시작한 후 한국어로 말하면 됩니다\n상대방의 말이 여기에 한국어로 표시됩니다"
         }
 
     /** 面对面模式时，在自己这半屏说明上半屏为什么是倒的 */
@@ -83,6 +90,7 @@ enum class Lang(
             JA -> "上半分は向かいの人が読めるよう逆さまに表示しています"
             VI -> "Nửa trên được lật ngược để người đối diện dễ đọc"
             TH -> "ครึ่งบนกลับหัวเพื่อให้คนที่นั่งตรงข้ามอ่านได้"
+            KO -> "맞은편 사람이 읽을 수 있도록 위쪽 절반을 거꾸로 표시합니다"
         }
 
     /** 没听清时卡片内的温和提示（用该半屏语言） */
@@ -93,6 +101,7 @@ enum class Lang(
             JA -> "聞き取れませんでした。もう一度お話しください。"
             VI -> "Xin lỗi, tôi nghe không rõ. Vui lòng nói lại."
             TH -> "ขออภัย ฟังไม่ชัด กรุณาพูดอีกครั้ง"
+            KO -> "잘 듣지 못했어요. 다시 말씀해 주세요."
         }
 
     /** 识别或翻译出错时卡片内的温和提示（不出现技术报错） */
@@ -103,6 +112,7 @@ enum class Lang(
             JA -> "翻訳できませんでした。もう一度お話しください。"
             VI -> "Chưa dịch được câu này. Vui lòng thử lại."
             TH -> "แปลประโยคนี้ไม่สำเร็จ กรุณาลองอีกครั้ง"
+            KO -> "이 문장은 번역하지 못했어요. 다시 말씀해 주세요."
         }
 
     /** 全屏大字卡片上的按钮，用阅读者的语言 */
@@ -113,6 +123,7 @@ enum class Lang(
             JA -> "もう一度再生"
             VI -> "Phát lại"
             TH -> "เล่นซ้ำ"
+            KO -> "다시 듣기"
         }
 
     val copyLabel: String
@@ -122,6 +133,7 @@ enum class Lang(
             JA -> "コピー"
             VI -> "Sao chép"
             TH -> "คัดลอก"
+            KO -> "복사"
         }
 
     val copiedLabel: String
@@ -131,6 +143,7 @@ enum class Lang(
             JA -> "コピーしました"
             VI -> "Đã sao chép"
             TH -> "คัดลอกแล้ว"
+            KO -> "복사됨"
         }
 
     val closeLabel: String
@@ -140,6 +153,7 @@ enum class Lang(
             JA -> "閉じる"
             VI -> "Đóng"
             TH -> "ปิด"
+            KO -> "닫기"
         }
 
     /** 全屏卡片底部的小提示 */
@@ -150,6 +164,7 @@ enum class Lang(
             JA -> "文字をタップすると再生します"
             VI -> "Chạm vào chữ để nghe lại"
             TH -> "แตะข้อความเพื่อฟังอีกครั้ง"
+            KO -> "문장을 탭하면 다시 들을 수 있어요"
         }
 
     companion object {

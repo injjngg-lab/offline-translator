@@ -81,10 +81,10 @@ object ModelCatalog {
     }
 
     /** SenseVoice 能识别并能判断语种的语言（自动模式靠它判断是谁在说） */
-    val SENSEVOICE_LANGS = setOf(Lang.ZH, Lang.EN, Lang.JA)
+    val SENSEVOICE_LANGS = setOf(Lang.ZH, Lang.EN, Lang.JA, Lang.KO)
 
     val TTS_SUPERTONIC = ModelPack(
-        "tts-supertonic", "朗读：英语 / 日语 / 越南语（Supertonic 3）", 100,
+        "tts-supertonic", "朗读：英语 / 日语 / 越南语 / 韩语（Supertonic 3）", 100,
         listOf(gh("tts-models", "sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2", true)),
     )
 
@@ -153,7 +153,7 @@ object ModelCatalog {
      */
     fun asrPackFor(lang: Lang, tier: QualityTier): ModelPack = when (tier) {
         QualityTier.STANDARD -> when (lang) {
-            Lang.ZH, Lang.EN, Lang.JA -> ASR_SENSEVOICE
+            Lang.ZH, Lang.EN, Lang.JA, Lang.KO -> ASR_SENSEVOICE
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
         }
@@ -161,6 +161,8 @@ object ModelCatalog {
             Lang.ZH -> ASR_SENSEVOICE
             Lang.EN -> ASR_EN_PARAKEET_06B
             Lang.JA -> ASR_JA_PARAKEET
+            // 韩语：暂用 SenseVoice（官方支持韩语），专用模型待实测
+            Lang.KO -> ASR_SENSEVOICE
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
         }
@@ -186,7 +188,7 @@ object ModelCatalog {
      * - 泰语：默认系统朗读；手机没有泰语语音时，若已下载可选的 [TTS_TH_MMS] 则用它（见 Speaker）。
      */
     fun ttsPackFor(lang: Lang): ModelPack? = when (lang) {
-        Lang.EN, Lang.JA, Lang.VI -> TTS_SUPERTONIC
+        Lang.EN, Lang.JA, Lang.VI, Lang.KO -> TTS_SUPERTONIC
         Lang.ZH -> TTS_ZH
         Lang.TH -> null
     }
