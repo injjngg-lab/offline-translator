@@ -25,5 +25,7 @@ class TranslatorApp : Application() {
         controller = ConversationController(this, settings, models)
         // 清理旧版本下载、现已不用的模型（后台进行，不拖慢启动）
         Thread({ runCatching { models.removeObsoletePacks() } }, "cleanup-models").start()
+        // 翻译术语表（约 300KB JSON），后台加载
+        Thread({ com.offlinetranslator.app.mt.TermGlossary.load(this) }, "load-glossary").start()
     }
 }

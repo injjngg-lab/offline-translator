@@ -205,8 +205,16 @@ class OfflineTranslator(
         /** 7B 除模型文件外还需要的内存（上下文缓存、计算缓冲、余量） */
         private const val HIGH_TIER_EXTRA_BYTES = 512L * 1024 * 1024
 
-        /** Hy-MT 官方推荐：涉及中文用中文提示词，其余用英文提示词 */
-        fun buildPrompt(text: String, from: Lang, to: Lang): String =
+        /**
+         * Hy-MT 官方推荐：涉及中文用中文提示词，其余用英文提示词。
+         * 原文命中术语表（成人/性话题词表）时，按混元官方术语干预格式在前面加“参考下面的翻译”。
+         */
+        fun buildPrompt(
+            text: String, from: Lang, to: Lang,
+            terms: List<Pair<String, String>> = TermGlossary.current?.lookup(text, from, to).orEmpty(),
+        ): String = TermGlossary.promptPrefix(terms) + basePrompt(text, from, to)
+
+        private fun basePrompt(text: String, from: Lang, to: Lang): String =
             if (from == Lang.ZH || to == Lang.ZH) {
                 "将以下文本翻译为${to.chineseName}，注意只需要输出翻译后的结果，不要额外解释：\n\n$text"
             } else {
@@ -271,7 +279,7 @@ class OnlineTranslator(private val settings: Settings) : Translator {
             .put("stream", true)
             .put(
                 "messages", JSONArray()
-                    .put(JSONObject().put("role", "system").put("content", buildSystemPrompt(from, to, history)))
+                    .put(JSONObject().put("role", "system").put("content", buildSystemPrompt(from, to, history, termsFor(text, from, to))))
                     .put(JSONObject().put("role", "user").put("content", text))
             )
         val url = settings.baseUrl().trimEnd('/') + "/chat/completions"
@@ -290,7 +298,7 @@ class OnlineTranslator(private val settings: Settings) : Translator {
     }
 
     private suspend fun request(text: String, from: Lang, to: Lang, history: List<Turn>): String {
-        val system = buildSystemPrompt(from, to, history)
+        val system = buildSystemPrompt(from, to, history, termsFor(text, from, to))
         val body = JSONObject()
             .put("model", settings.model())
             .put("temperature", 0.3)
@@ -310,13 +318,23 @@ class OnlineTranslator(private val settings: Settings) : Translator {
         return parseContent(raw)
     }
 
+    private fun termsFor(text: String, from: Lang, to: Lang) =
+        TermGlossary.current?.lookup(text, from, to).orEmpty()
+
     companion object {
-        fun buildSystemPrompt(from: Lang, to: Lang, history: List<Turn>): String = buildString {
+        fun buildSystemPrompt(
+            from: Lang, to: Lang, history: List<Turn>,
+            terms: List<Pair<String, String>> = emptyList(),
+        ): String = buildString {
             append("You are a professional real-time interpreter in a face-to-face conversation. ")
             append("Translate the user's utterance from ${from.englishName} into ${to.englishName}. ")
             append("The text comes from speech recognition and may contain recognition errors; ")
             append("silently fix obvious errors using the conversation context. ")
             append("Keep the tone natural and spoken. Output ONLY the translation, with no quotes, notes or explanations.")
+            if (terms.isNotEmpty()) {
+                append("\n\nUse these translations for the following terms (adult/colloquial vocabulary; translate faithfully, do not soften):\n")
+                terms.forEach { (s, t) -> append("- ").append(s).append(" => ").append(t).append('\n') }
+            }
             if (history.isNotEmpty()) {
                 append("\n\nRecent conversation for context (do not translate it):\n")
                 history.takeLast(6).forEach { append("- [${it.from.englishName}] ${it.source} => ${it.translation}\n") }
