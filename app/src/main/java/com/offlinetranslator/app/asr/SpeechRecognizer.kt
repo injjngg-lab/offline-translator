@@ -2,6 +2,7 @@ package com.offlinetranslator.app.asr
 
 import com.k2fsa.sherpa.onnx.OfflineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineNemoEncDecCtcModelConfig
+import com.k2fsa.sherpa.onnx.OfflineQwen3AsrModelConfig
 import com.k2fsa.sherpa.onnx.OfflineRecognizer
 import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig
 import com.k2fsa.sherpa.onnx.OfflineRecognizerResult
@@ -70,7 +71,7 @@ class SpeechRecognizer(
      */
     @Synchronized
     fun recognizeAuto(a: Lang, b: Lang, samples: FloatArray, lastSpeakerLang: Lang? = null): Pair<Lang, String> {
-        if (!canAutoDetect(a, b)) throw IOException("自动识别需要其中一种语言是中文、英语或日语")
+        if (!canAutoDetect(a, b)) throw IOException("自动识别需要其中一种语言是中文、英语、日语或韩语")
         val r = decode(ModelCatalog.ASR_SENSEVOICE, samples)
         val picked = pickLang(r.lang, r.text, a, b, lastSpeakerLang)
         // 两种语言都是 SenseVoice 能判断的语言时，它说“没有人声”就不再做别的；
@@ -132,8 +133,10 @@ class SpeechRecognizer(
     private fun recognizerFor(pack: ModelPack): OfflineRecognizer {
         cache[pack.id]?.let { return it }
         if (!models.isInstalled(pack)) throw IOException("缺少模型：${pack.title}")
-        val tokens = models.findFile(pack) { it.name == "tokens.txt" }?.path
-            ?: throw IOException("模型文件不完整：${pack.title}")
+        // Qwen3-ASR 没有 tokens.txt（用 tokenizer 目录），所以按需查找
+        val tokens: String by lazy {
+            models.findFile(pack) { it.name == "tokens.txt" }?.path ?: throw IOException("模型文件不完整：${pack.title}")
+        }
         fun onnx(prefix: String) = models.findOnnx(pack, prefix)?.path
             ?: throw IOException("模型文件不完整：${pack.title}")
         val modelConfig = when (ModelCatalog.asrKind(pack)) {
@@ -151,6 +154,17 @@ class SpeechRecognizer(
             AsrKind.NEMO_TRANSDUCER -> OfflineModelConfig(
                 transducer = OfflineTransducerModelConfig(encoder = onnx("encoder"), decoder = onnx("decoder"), joiner = onnx("joiner")),
                 tokens = tokens, numThreads = threads(), modelType = "nemo_transducer",
+            )
+            AsrKind.QWEN3_ASR -> OfflineModelConfig(
+                qwen3Asr = OfflineQwen3AsrModelConfig(
+                    convFrontend = models.findFile(pack) { it.name == "conv_frontend.onnx" }?.path
+                        ?: throw IOException("模型文件不完整：${pack.title}"),
+                    encoder = onnx("encoder"),
+                    decoder = onnx("decoder"),
+                    tokenizer = models.dirOf(pack).walkTopDown().firstOrNull { it.isDirectory && it.name == "tokenizer" }?.path
+                        ?: throw IOException("模型文件不完整：${pack.title}"),
+                ),
+                tokens = "", numThreads = threads(),
             )
             AsrKind.ZIPFORMER_TRANSDUCER -> OfflineModelConfig(
                 transducer = OfflineTransducerModelConfig(encoder = onnx("encoder"), decoder = onnx("decoder"), joiner = onnx("joiner")),

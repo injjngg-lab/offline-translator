@@ -70,13 +70,24 @@ object ModelCatalog {
 
 
     /** 识别模型的加载方式（对应 sherpa-onnx OfflineModelConfig 里不同的子配置） */
-    enum class AsrKind { SENSE_VOICE, NEMO_CTC, NEMO_TRANSDUCER, ZIPFORMER_TRANSDUCER }
+    /**
+     * 韩语高质量档：Qwen3-ASR 0.6B（int8）。FLEURS 韩语真人句按字错误率 5.1%（SenseVoice 10.0%），
+     * 每句约 1.2 秒（CI 2 核）。不加热词（加了普通句子错误率暴涨）。sherpa-onnx 1.13.7 已验证能加载。
+     */
+    val ASR_KO_QWEN3 = ModelPack(
+        "asr-ko-qwen3", "语音识别：韩语 · 高质量（Qwen3-ASR 0.6B）", 950,
+        listOf(gh("asr-models", "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2", true)),
+        note = "模型许可 Apache-2.0",
+    )
+
+    enum class AsrKind { SENSE_VOICE, NEMO_CTC, NEMO_TRANSDUCER, ZIPFORMER_TRANSDUCER, QWEN3_ASR }
 
     fun asrKind(pack: ModelPack): AsrKind = when (pack.id) {
         ASR_SENSEVOICE.id -> AsrKind.SENSE_VOICE
         ASR_JA_PARAKEET.id -> AsrKind.NEMO_CTC
         ASR_EN_PARAKEET_06B.id -> AsrKind.NEMO_TRANSDUCER
         ASR_VI.id, ASR_TH.id -> AsrKind.ZIPFORMER_TRANSDUCER
+        ASR_KO_QWEN3.id -> AsrKind.QWEN3_ASR
         else -> throw IllegalArgumentException("不是识别模型：${pack.id}")
     }
 
@@ -161,8 +172,7 @@ object ModelCatalog {
             Lang.ZH -> ASR_SENSEVOICE
             Lang.EN -> ASR_EN_PARAKEET_06B
             Lang.JA -> ASR_JA_PARAKEET
-            // 韩语：暂用 SenseVoice（官方支持韩语），专用模型待实测
-            Lang.KO -> ASR_SENSEVOICE
+            Lang.KO -> ASR_KO_QWEN3
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
         }

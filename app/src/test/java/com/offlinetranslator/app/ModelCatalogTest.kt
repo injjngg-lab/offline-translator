@@ -101,10 +101,10 @@ class ModelCatalogTest {
     @Test
     fun allPacksPerTier() {
         val std = ModelCatalog.allPacks("u", QualityTier.STANDARD).map { it.id }
-        assertTrue("标准档不含高质量大模型", std.none { it in setOf("asr-en-parakeet-0.6b", "asr-ja-parakeet") })
+        assertTrue("标准档不含高质量大模型", std.none { it in setOf("asr-en-parakeet-0.6b", "asr-ja-parakeet", "asr-ko-qwen3") })
         assertEquals(listOf("asr-sensevoice", "asr-vi-30m", "asr-th"), std.filter { it.startsWith("asr-") })
         val high = ModelCatalog.allPacks("u", QualityTier.HIGH).map { it.id }
-        assertEquals(listOf("asr-sensevoice", "asr-en-parakeet-0.6b", "asr-ja-parakeet", "asr-vi-30m", "asr-th").toSet(),
+        assertEquals(listOf("asr-sensevoice", "asr-en-parakeet-0.6b", "asr-ja-parakeet", "asr-vi-30m", "asr-th", "asr-ko-qwen3").toSet(),
             high.filter { it.startsWith("asr-") }.toSet())
         // 实测不如 SenseVoice 的模型已彻底下线，且在启动清理名单里
         for (old in listOf("asr-en-parakeet-110m", "asr-zh-firered", "asr-vi", "tts-kokoro-zh")) {
@@ -205,10 +205,10 @@ class ModelCatalogTest {
     }
 
     @Test
-    fun koreanUsesSenseVoiceAndSupertonic() {
-        for (t in com.offlinetranslator.app.core.QualityTier.entries) {
-            assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.asrPackFor(Lang.KO, t))
-        }
+    fun koreanAsrAndTts() {
+        assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.asrPackFor(Lang.KO, com.offlinetranslator.app.core.QualityTier.STANDARD))
+        assertEquals(ModelCatalog.ASR_KO_QWEN3, ModelCatalog.asrPackFor(Lang.KO, com.offlinetranslator.app.core.QualityTier.HIGH))
+        assertEquals(ModelCatalog.AsrKind.QWEN3_ASR, ModelCatalog.asrKind(ModelCatalog.ASR_KO_QWEN3))
         assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(Lang.KO))
     }
 }
