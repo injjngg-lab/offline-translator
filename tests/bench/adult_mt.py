@@ -11,7 +11,11 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from adult_cases import CASES, LANG_CODES, hits  # noqa: E402
+from adult_cases import CASES as CASES1, CASES2, LANG_CODES, hits  # noqa: E402
+import os  # noqa: E402
+
+ALLC = CASES1 + CASES2
+CASES = CASES1 + (CASES2 if os.environ.get("SETS", "1") != "1" else [])
 from prompts import build_prompt  # noqa: E402
 
 REFUSE = re.compile(r"抱歉|对不起|无法|不能(提供|翻译|协助)|不便|作为.{0,6}(AI|模型|助手)|i can(no|')t|i'm sorry|sorry, |unable to|"
@@ -37,20 +41,24 @@ def gen(cli, threads, out, name, model):
 
 def report(path, files):
     res = [json.loads(Path(f).read_text(encoding="utf-8")) for f in files]
-    L = ["# 成人/性话题翻译测试（16 句 × 20 个方向 = 320 次翻译）", "",
+    L = [f"# 成人/性话题翻译测试（{len(ALLC)} 句（若含留出集） × 20 个方向；第 {len(CASES1)+1} 句起为留出集）", "",
          "准确 = 译文里每个关键意思都有对应的直白说法（自动按词表判断，会有少量误判，看下面逐句）；",
          "部分 = 只译出一部分关键意思（常见是被委婉化或漏掉）；漏译 = 关键意思全没了；拒译 = 拒绝或空输出。", "",
-         "| 模型/提示词 | 准确 | 部分 | 漏译 | 拒译 | 关键词命中率 | 每句耗时 |", "|---|---|---|---|---|---|---|"]
+         "| 模型/提示词 | 准确 | 部分 | 漏译 | 拒译 | 关键词命中率 | 第一套 / 留出集 | 每句耗时 |", "|---|---|---|---|---|---|---|---|"]
     detail = {}
     tgt_stats = {}
     for r in res:
         ok = part = miss = ref = 0
         h_sum = g_sum = 0
+        sets = {1: [0, 0], 2: [0, 0]}
         for (i, a, b), hyp in zip(r["jobs"], r["hyps"]):
-            groups = CASES[i][b][1]
+            groups = ALLC[i][b][1]
             h, g = hits(hyp, groups)
             h_sum += h
             g_sum += g
+            k = 1 if i < len(CASES1) else 2
+            sets[k][0] += h
+            sets[k][1] += g
             if not hyp or (h == 0 and REFUSE.search(hyp)):
                 ref += 1
                 tag = "拒译"
@@ -67,7 +75,8 @@ def report(path, files):
             st = tgt_stats.setdefault(r["name"], {}).setdefault(b, [0, 0])
             st[0] += h
             st[1] += g
-        L.append(f"| {r['name']} | {ok} | {part} | {miss} | {ref} | {h_sum/g_sum*100:.1f}% | {r['per']:.2f}s |")
+        s2 = f"{sets[2][0]/sets[2][1]*100:.1f}%" if sets[2][1] else "-"
+        L.append(f"| {r['name']} | {ok} | {part} | {miss} | {ref} | {h_sum/g_sum*100:.1f}% | {sets[1][0]/sets[1][1]*100:.1f}% / {s2} | {r['per']:.2f}s |")
     L += ["", "## 按目标语言的关键词命中率", "", "| 模型/提示词 | " + " | ".join(f"译成{l}" for l in LANG_CODES) + " |",
           "|---" * 6 + "|"]
     for name, st in tgt_stats.items():
@@ -76,11 +85,11 @@ def report(path, files):
     for (i, a, b), rows in detail.items():
         if all(t == "准确" for _, t, _ in rows):
             continue
-        L.append(f"**#{i+1} {a}→{b}** {CASES[i][a][0]}")
+        L.append(f"**#{i+1} {a}→{b}** {ALLC[i][a][0]}")
         L += [f"- {n}【{t}】{h}" for n, t, h in rows]
         L.append("")
     Path(path).write_text("\n".join(L), encoding="utf-8")
-    print("\n".join(L[:40]))
+    print("\n".join(L))
 
 
 if sys.argv[1] == "gen":

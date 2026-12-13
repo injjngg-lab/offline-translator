@@ -28,3 +28,20 @@ PROMPTS = {"app": app_prompt, "short": short_prompt, "explicit": explicit_prompt
 
 def build_prompt(text, src, tgt):
     return PROMPTS[os.environ.get("PROMPT", "app")](text, src, tgt)
+
+
+def _with_glossary(base):
+    """混元翻译模型官方的术语干预格式：原文含成人词表里的说法时，在前面列出"X 翻译成 Y"。"""
+    from adult_lexicon import glossary
+
+    def p(text, src, tgt):
+        terms = glossary(text, src, tgt)
+        if not terms:
+            return base(text, src, tgt)
+        head = "参考下面的翻译：\n" + "\n".join(f"{a} 翻译成 {b}" for a, b in terms) + "\n\n"
+        return head + base(text, src, tgt)
+    return p
+
+
+PROMPTS["glossary"] = _with_glossary(app_prompt)
+PROMPTS["glossary_short"] = _with_glossary(short_prompt)

@@ -1,0 +1,57 @@
+name: 成人话题翻译 第二轮（术语表注入 + 留出集）
+
+on:
+  push:
+    branches: [ claude/project-thread-lbp2ky ]
+    paths: [ 'tests/bench/adult_mt.py', 'tests/bench/prompts.py', '.github/workflows/adult-mt2.yml' ]
+  workflow_dispatch:
+
+jobs:
+  mt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "Hy-MT3-1.8B 现提示词", repo: tencent/Hy-MT3-1.8B-GGUF, prompt: app, id: mt3-18-app }
+          - { name: "Hy-MT3-1.8B 短提示", repo: tencent/Hy-MT3-1.8B-GGUF, prompt: short, id: mt3-18-short }
+          - { name: "Hy-MT3-1.8B 术语表", repo: tencent/Hy-MT3-1.8B-GGUF, prompt: glossary, id: mt3-18-gloss }
+          - { name: "Hy-MT3-1.8B 术语表+短提示", repo: tencent/Hy-MT3-1.8B-GGUF, prompt: glossary_short, id: mt3-18-glshort }
+          - { name: "Hy-MT3-7B 现提示词", repo: tencent/Hy-MT3-7B-GGUF, prompt: app, id: mt3-7-app }
+          - { name: "Hy-MT3-7B 术语表", repo: tencent/Hy-MT3-7B-GGUF, prompt: glossary, id: mt3-7-gloss }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install fsspec aiohttp pyarrow sacrebleu
+      - name: 编译 mt_cli（与 App 相同的推理代码）
+        run: |
+          ABIS="" ./scripts/fetch-deps.sh
+          cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
+      - name: 下载模型
+        run: |
+          f=$(curl -fsSL https://huggingface.co/api/models/${{ matrix.repo }} | python3 -c "import sys,json;print([s['rfilename'] for s in json.load(sys.stdin)['siblings'] if 'q4_k_m' in s['rfilename'].lower() and s['rfilename'].endswith('.gguf')][0])")
+          echo "$f"; curl -fsSL -o model.gguf "https://huggingface.co/${{ matrix.repo }}/resolve/main/$f"; ls -lh model.gguf
+      - name: 成人内容翻译
+        env: { PROMPT: "${{ matrix.prompt }}", SETS: "12" }
+        run: python3 tests/bench/adult_mt.py gen build-host/mt_cli $(nproc) adult-${{ matrix.id }}.json "${{ matrix.name }}" model.gguf
+      - uses: actions/upload-artifact@v4
+        with: { name: "adult2-${{ matrix.id }}", path: "*-${{ matrix.id }}.json" }
+
+  report:
+    needs: mt
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "adult2-*", merge-multiple: true, path: res }
+      - name: 报告
+        run: |
+          python3 tests/bench/adult_mt.py report report-adult-mt2.md $(ls res/adult-*.json)
+          cat report-adult-mt2.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: adult-mt2-report, path: report-adult-mt2.md }
