@@ -128,6 +128,30 @@ class OnDeviceTest {
     }
 
     @Test
+    fun c2_vietnameseHotwordsConfigLoads() {
+        // 越南语识别用 modified_beam_search + 热词 + bpe 词表：确认原生库接受这套配置（配置错误会直接崩溃或抛异常）
+        if (!app.models.isInstalled(ModelCatalog.ASR_VI)) return
+        val rec = SpeechRecognizer(app.models, { QualityTier.STANDARD }) { 2 }
+        val t = System.currentTimeMillis()
+        val text = rec.recognize(Lang.VI, FloatArray(16000 * 2))
+        log("ASR vi 热词配置 (${System.currentTimeMillis() - t} ms): '$text'")
+        rec.release()
+    }
+
+    @Test
+    fun c3_chineseHomophoneFix() {
+        // 术语表 + 同音纠错表在真机环境能加载并生效
+        com.offlinetranslator.app.mt.TermGlossary.load(app)
+        com.offlinetranslator.app.asr.ChineseHomophoneFixer.load(app)
+        val fixer = com.offlinetranslator.app.asr.ChineseHomophoneFixer.current
+        assertTrue("同音纠错表未加载", fixer != null)
+        val t = System.currentTimeMillis()
+        val (out, _) = fixer!!.correct("我好像得了令病，撒尿的时候很痛。")
+        log("同音纠错 (${System.currentTimeMillis() - t} ms): $out")
+        assertTrue(out.contains("淋病"))
+    }
+
+    @Test
     fun d_synthesizeAllOfflineVoices() {
         // 泰语默认用系统朗读（CI 不放可选的 MMS 泰语包）；中文用 Matcha zh-en，英/日/越用 Supertonic
         for (lang in listOf(Lang.ZH, Lang.EN, Lang.JA, Lang.VI, Lang.KO)) {
