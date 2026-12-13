@@ -3,7 +3,9 @@ package com.offlinetranslator.app.model
 import android.content.Context
 import android.net.Uri
 import com.offlinetranslator.app.core.Settings
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -20,11 +22,18 @@ import kotlin.coroutines.coroutineContext
 /** 负责模型的下载、解压、导入、删除，以及在目录里按文件名规则查找模型文件 */
 class ModelManager(private val context: Context, private val settings: Settings) {
 
+    companion object {
+        /** 连续失败（期间没有任何进展）多少次后放弃 */
+        const val MAX_RETRIES = 8
+        private val RETRY_DELAYS_S = intArrayOf(2, 4, 8, 15, 30, 30, 60, 60)
+    }
+
     val root: File = File(context.getExternalFilesDir(null) ?: context.filesDir, "models").apply { mkdirs() }
 
     private val http = OkHttpClient.Builder()
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
+        .retryOnConnectionFailure(true)
         .followRedirects(true)
         .build()
 
@@ -58,25 +67,97 @@ class ModelManager(private val context: Context, private val settings: Settings)
         } else url
     }
 
-    /** 下载并安装一个模型包。progress 参数为 0..1；支持断点续传 */
-    suspend fun install(pack: ModelPack, progress: (Float) -> Unit) = withContext(Dispatchers.IO) {
+    /** 某个下载地址的全部候选：主地址（GitHub 地址按用户设置加加速前缀）+ 仓库 Release 镜像 */
+    fun candidateUrls(url: String): List<String> {
+        val list = mutableListOf(resolveUrl(url))
+        val name = url.substringAfterLast('/')
+        if (name in ModelCatalog.RELEASE_MIRRORED_FILES) list += ModelCatalog.RELEASE_MIRROR_BASE + name
+        return list.distinct()
+    }
+
+    /**
+     * 下载并安装一个模型包。progress 参数为 0..1。
+     * 网络出错会自动重试（断点续传，主地址失败时轮换到镜像），没网时等网络恢复再继续；
+     * onStatus 报告“网络中断，5 秒后重试”之类的状态（null 表示正常下载中）。
+     */
+    suspend fun install(
+        pack: ModelPack,
+        onStatus: (String?) -> Unit = {},
+        progress: (Float) -> Unit,
+    ) = withContext(Dispatchers.IO) {
         val dir = dirOf(pack).apply { mkdirs() }
         File(dir, ".done").delete()
         pack.files.forEachIndexed { index, f ->
             val part = File(dir, f.fileName + ".part")
-            download(resolveUrl(f.url), part) { p -> progress((index + p) / pack.files.size) }
-            if (f.archive) {
-                extractTarBz2(part, dir)
-                part.delete()
-            } else {
-                val target = File(dir, f.fileName)
-                target.delete()
-                if (!part.renameTo(target)) throw IOException("无法保存 ${f.fileName}")
+            val done = File(dir, f.fileName + ".got")
+            if (!done.exists()) {
+                downloadWithRetry(candidateUrls(f.url), part, onStatus) { p -> progress((index + p) / pack.files.size) }
+                if (f.archive) {
+                    onStatus("正在解压…")
+                    extractTarBz2(part, dir)
+                    part.delete()
+                } else {
+                    val target = File(dir, f.fileName)
+                    target.delete()
+                    if (!part.renameTo(target)) throw IOException("无法保存 ${f.fileName}")
+                }
+                // 多文件的包：记下已完成的文件，重试时不再重下
+                if (pack.files.size > 1) done.writeText("1")
+                onStatus(null)
             }
         }
         cleanup(pack, dir)
+        dir.listFiles()?.filter { it.name.endsWith(".got") }?.forEach { it.delete() }
         File(dir, ".done").writeText(System.currentTimeMillis().toString())
         progress(1f)
+    }
+
+    private suspend fun downloadWithRetry(
+        urls: List<String>,
+        part: File,
+        onStatus: (String?) -> Unit,
+        progress: (Float) -> Unit,
+    ) {
+        var failures = 0
+        var urlIndex = 0
+        while (true) {
+            coroutineContext.ensureActive()
+            // 没网时先等网络恢复（不计入失败次数）
+            if (!DownloadErrors.networkAvailable(context)) {
+                onStatus("等待网络连接…")
+                while (!DownloadErrors.networkAvailable(context)) { coroutineContext.ensureActive(); delay(2000) }
+                onStatus(null)
+            }
+            val before = if (part.exists()) part.length() else 0L
+            try {
+                download(urls[urlIndex], part, progress)
+                return
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (!DownloadErrors.retryable(e)) {
+                    // 地址失效等：还有镜像就换镜像，否则直接报错
+                    if (urlIndex < urls.size - 1) { urlIndex++; continue }
+                    throw IOException(DownloadErrors.friendly(e), e)
+                }
+                // 这次有进展就重新计数：长时间下载中偶尔断一下不算失败
+                val progressed = part.exists() && part.length() > before + 256 * 1024
+                failures = if (progressed) 1 else failures + 1
+                if (failures > MAX_RETRIES) {
+                    throw IOException(
+                        DownloadErrors.friendly(e) + "。已自动重试 $MAX_RETRIES 次仍未成功，已下载的部分会保留，点“重试”从断点继续。", e,
+                    )
+                }
+                // 连续失败两次就轮换下载源
+                if (failures % 2 == 0 && urls.size > 1) urlIndex = (urlIndex + 1) % urls.size
+                val wait = RETRY_DELAYS_S[(failures - 1).coerceAtMost(RETRY_DELAYS_S.size - 1)]
+                for (left in wait downTo 1) {
+                    onStatus("${DownloadErrors.friendly(e)}，$left 秒后自动重试（第 $failures 次）")
+                    delay(1000)
+                }
+                onStatus("正在重新连接…")
+            }
+        }
     }
 
     /** 从手机本地导入离线翻译模型（GGUF） */
@@ -116,10 +197,15 @@ class ModelManager(private val context: Context, private val settings: Settings)
             if (existing > 0) header("Range", "bytes=$existing-")
         }.build()
         http.newCall(req).execute().use { resp ->
-            if (!resp.isSuccessful) throw IOException("下载失败（HTTP ${resp.code}）：$url")
+            if (resp.code == 416 && existing > 0) {
+                // 断点已到文件末尾（上次其实下完了），或服务器不认这个断点：重新开始
+                part.delete()
+                throw HttpStatusException(416)
+            }
+            if (!resp.isSuccessful) throw HttpStatusException(resp.code)
             val append = resp.code == 206
             if (!append) part.delete()
-            val body = resp.body ?: throw IOException("下载内容为空：$url")
+            val body = resp.body ?: throw IOException("下载内容为空")
             val start = if (append) existing else 0L
             val total = body.contentLength().let { if (it > 0) it + start else -1L }
             body.byteStream().use { input ->
@@ -138,6 +224,8 @@ class ModelManager(private val context: Context, private val settings: Settings)
                             progress(done.toFloat() / total)
                         }
                     }
+                    // 连接被提前关闭但没有报错：文件不完整，当作网络中断重试
+                    if (total > 0 && done < total) throw java.io.EOFException("连接提前关闭（$done/$total）")
                 }
             }
         }

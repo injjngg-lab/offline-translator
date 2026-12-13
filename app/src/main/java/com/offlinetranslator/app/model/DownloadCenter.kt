@@ -1,0 +1,85 @@
+package com.offlinetranslator.app.model
+
+import android.content.Context
+import android.content.Intent
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.core.content.ContextCompat
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+
+/**
+ * 全 App 共用的模型下载管理：下载跑在应用级协程里，离开模型页、切到后台、锁屏都不会中断；
+ * 有下载进行时启动前台服务（通知栏显示进度，并持有 Wi‑Fi 锁和唤醒锁，防止系统省电时掐断网络）。
+ * 状态用 Compose 的快照状态保存，界面直接读取。
+ */
+class DownloadCenter(private val context: Context, private val models: ModelManager) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val jobs = HashMap<String, Job>()
+    private val titles = HashMap<String, String>()
+
+    /** 正在下载的包 → 进度 0..1 */
+    val progress = mutableStateMapOf<String, Float>()
+    /** 下载失败的包 → 中文错误说明 */
+    val errors = mutableStateMapOf<String, String>()
+    /** 用户暂停的包 → 暂停时进度（再点下载断点续传） */
+    val paused = mutableStateMapOf<String, Float>()
+    /** 正在下载的包 → 临时状态（“网络中断，5 秒后自动重试”等），正常下载时没有 */
+    val status = mutableStateMapOf<String, String>()
+    /** 每完成/失败一个下载加一，界面据此刷新已安装状态 */
+    val finished = mutableIntStateOf(0)
+
+    fun isActive(id: String) = synchronized(jobs) { jobs[id]?.isActive == true }
+
+    fun start(pack: ModelPack) {
+        synchronized(jobs) {
+            if (jobs[pack.id]?.isActive == true) return
+            errors.remove(pack.id)
+            progress[pack.id] = paused.remove(pack.id) ?: 0f
+            titles[pack.id] = pack.title
+            jobs[pack.id] = scope.launch {
+                try {
+                    models.install(pack, onStatus = { s -> if (s == null) status.remove(pack.id) else status[pack.id] = s }) { p ->
+                        progress[pack.id] = p
+                        DownloadService.refresh(context)
+                    }
+                } catch (e: CancellationException) {
+                    paused[pack.id] = progress[pack.id] ?: 0f
+                } catch (e: Exception) {
+                    errors[pack.id] = e.message?.takeIf { m -> m.any { it.code > 127 } } ?: DownloadErrors.friendly(e)
+                } finally {
+                    progress.remove(pack.id)
+                    status.remove(pack.id)
+                    synchronized(jobs) { jobs.remove(pack.id) }
+                    finished.intValue++
+                    DownloadService.refresh(context)
+                }
+            }
+        }
+        ContextCompat.startForegroundService(context, Intent(context, DownloadService::class.java))
+    }
+
+    fun pause(id: String) {
+        synchronized(jobs) { jobs[id] }?.cancel()
+    }
+
+    fun clear(id: String) {
+        errors.remove(id); paused.remove(id)
+    }
+
+    fun anyActive(): Boolean = synchronized(jobs) { jobs.values.any { it.isActive } }
+
+    /** 通知栏文字：正在下载几个、总进度、第一个包名或重试状态 */
+    fun summary(): Triple<String, String, Int> {
+        val ids = progress.keys.toList()
+        if (ids.isEmpty()) return Triple("模型下载", "", 0)
+        val pct = (ids.sumOf { (progress[it] ?: 0f).toDouble() } / ids.size * 100).toInt()
+        val title = if (ids.size == 1) "正在下载：${titles[ids[0]] ?: "模型"}" else "正在下载 ${ids.size} 个模型"
+        val detail = ids.firstNotNullOfOrNull { status[it] } ?: "$pct%"
+        return Triple(title, detail, pct)
+    }
+}

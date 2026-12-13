@@ -197,6 +197,11 @@ object ModelCatalog {
      * "asr-vi" 是 2025-04-20 版越南语识别（已换成 30M 版 "asr-vi-30m"）；
      * "asr-en-parakeet-110m"、"asr-zh-firered" 实测不如 SenseVoice，已不再使用。
      */
+    /** 仓库 Release 里的模型镜像（.github/workflows/mirror-mt-model.yml 上传）。主下载源连续失败时自动改用 */
+    const val RELEASE_MIRROR_BASE = "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/"
+    /** 已镜像的文件名（GitHub Release 单文件上限 2GB，7B 模型放不下） */
+    val RELEASE_MIRRORED_FILES = setOf("Hy-MT3-1.8B-Q4_K_M.gguf", "Hy-MT2-1.8B-Q4_K_M.gguf", "Hy-MT2-1.8B-Q6_K.gguf")
+
     /** 上一版 App 下载的翻译模型文件名（Hy-MT2）。目录里有它们说明是旧模型，启动时删掉整个目录让用户下载 Hy-MT3 */
     val OBSOLETE_MT_FILES = setOf("hy-mt2-1.8b.gguf", "hy-mt2-7b.gguf")
 

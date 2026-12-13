@@ -4,12 +4,14 @@ import android.app.Application
 import com.offlinetranslator.app.core.ConversationController
 import com.offlinetranslator.app.core.Settings
 import com.offlinetranslator.app.core.recommendedTier
+import com.offlinetranslator.app.model.DownloadCenter
 import com.offlinetranslator.app.model.ModelManager
 
 class TranslatorApp : Application() {
     lateinit var settings: Settings
     lateinit var models: ModelManager
     lateinit var controller: ConversationController
+    lateinit var downloads: DownloadCenter
 
     override fun onCreate() {
         super.onCreate()
@@ -19,6 +21,7 @@ class TranslatorApp : Application() {
         // 首次启动、用户还没手动选过档位时，按手机内存定一次（之后以用户选择为准）
         if (!settings.qualityTierChosen) settings.qualityTier = recommendedTier(this)
         models = ModelManager(this, settings)
+        downloads = DownloadCenter(this, models)
         controller = ConversationController(this, settings, models)
         // 清理旧版本下载、现已不用的模型（后台进行，不拖慢启动）
         Thread({ runCatching { models.removeObsoletePacks() } }, "cleanup-models").start()

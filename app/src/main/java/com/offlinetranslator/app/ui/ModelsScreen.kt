@@ -87,12 +87,31 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val models = controller.models
     val scope = rememberCoroutineScope()
-    val progress = remember { mutableStateMapOf<String, Float>() }
-    val errors = remember { mutableStateMapOf<String, String>() }
+    // 下载由全 App 共用的 DownloadCenter 管理：离开本页、切后台、锁屏都继续下载（通知栏显示进度）
+    val center = (context.applicationContext as com.offlinetranslator.app.TranslatorApp).downloads
+    val progress = center.progress
+    val errors = center.errors
     /** 用户点了“暂停”的模型，记住暂停时的进度；再点下载会断点续传 */
-    val paused = remember { mutableStateMapOf<String, Float>() }
-    val jobs = remember { HashMap<String, Job>() }
-    var refresh by remember { mutableIntStateOf(0) }
+    val paused = center.paused
+    val statusText = center.status
+    /** 导入翻译模型仍在本页进行 */
+    val importJobs = remember { HashMap<String, Job>() }
+    var localRefresh by remember { mutableIntStateOf(0) }
+    val refresh = localRefresh + center.finished.intValue
+    // Android 13+ 需要通知权限才能在通知栏显示下载进度（拒绝也不影响下载）
+    val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    fun askNotificationOnce() {
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            val prefs = context.getSharedPreferences("ui_hints", android.content.Context.MODE_PRIVATE)
+            if (!prefs.getBoolean("asked_notif", false)) {
+                prefs.edit().putBoolean("asked_notif", true).apply()
+                notifPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
     var tier by remember { mutableStateOf(settings.qualityTier) }
     val recommended = remember { com.offlinetranslator.app.core.recommendedTier(context) }
     var importing by remember { mutableStateOf(false) }
@@ -117,23 +136,11 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
     val optionalPacks = all.filter { it.id !in needed }
 
     fun start(pack: ModelPack) {
-        if (jobs[pack.id]?.isActive == true) return
-        errors.remove(pack.id)
-        progress[pack.id] = paused.remove(pack.id) ?: 0f
-        jobs[pack.id] = scope.launch {
-            try {
-                models.install(pack) { p -> progress[pack.id] = p }
-            } catch (e: CancellationException) {
-                // 用户暂停（或离开页面）：不是错误，记住进度，下次断点续传
-                paused[pack.id] = progress[pack.id] ?: 0f
-                throw e
-            } catch (e: Exception) {
-                errors[pack.id] = e.message ?: "下载失败"
-            } finally {
-                progress.remove(pack.id)
-                refresh++
-            }
-        }
+        askNotificationOnce()
+        center.start(pack)
+    }
+    fun pause(id: String) {
+        importJobs[id]?.takeIf { it.isActive }?.cancel() ?: center.pause(id)
     }
 
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -142,7 +149,7 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
             paused.remove(mtPack.id)
             progress[mtPack.id] = 0f
             importing = true
-            jobs[mtPack.id] = scope.launch {
+            importJobs[mtPack.id] = scope.launch {
                 try {
                     models.importMtModel(uri, mtPack) { p -> progress[mtPack.id] = p }
                 } catch (e: CancellationException) {
@@ -151,7 +158,7 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                     errors[mtPack.id] = e.message ?: "导入失败"
                 } finally {
                     importing = false
-                    progress.remove(mtPack.id); refresh++
+                    progress.remove(mtPack.id); localRefresh++
                 }
             }
         }
@@ -177,7 +184,7 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                     inFlight = downloadingNeeded.sumOf { (progress[it.id] ?: 0f).toDouble() }.toFloat(),
                     downloading = downloadingNeeded.isNotEmpty(),
                     onDownloadAll = { missingNeeded.forEach { start(it) } },
-                    onPauseAll = { downloadingNeeded.forEach { jobs[it.id]?.cancel() } },
+                    onPauseAll = { downloadingNeeded.forEach { pause(it.id) } },
                     onDone = onBack,
                 )
             }
@@ -191,7 +198,7 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                             settings.qualityTier = t
                             tier = t
                             controller.onQualityTierChanged()
-                            refresh++
+                            localRefresh++
                         }
                     },
                 )
@@ -207,9 +214,10 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                     progress = progress[pack.id],
                     pausedAt = paused[pack.id],
                     error = errors[pack.id],
+                    statusText = statusText[pack.id],
                     importing = importing && pack.id == mtPack.id,
                     onDownload = { start(pack) },
-                    onPause = { jobs[pack.id]?.cancel() },
+                    onPause = { pause(pack.id) },
                     onDelete = { confirmDelete = pack },
                     onImport = { importer.launch(arrayOf("*/*")) },
                 )
@@ -226,9 +234,10 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                         progress = progress[pack.id],
                         pausedAt = paused[pack.id],
                         error = errors[pack.id],
+                    statusText = statusText[pack.id],
                         importing = importing && pack.id == mtPack.id,
                         onDownload = { start(pack) },
-                        onPause = { jobs[pack.id]?.cancel() },
+                        onPause = { pause(pack.id) },
                         onDelete = { confirmDelete = pack },
                         onImport = { importer.launch(arrayOf("*/*")) },
                     )
@@ -268,10 +277,9 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
             confirmButton = {
                 TextButton(onClick = {
                     models.delete(pack)
-                    errors.remove(pack.id)
-                    paused.remove(pack.id)
+                    center.clear(pack.id)
                     confirmDelete = null
-                    refresh++
+                    localRefresh++
                 }) { Text("删除", color = AppColors.Danger, fontWeight = FontWeight.SemiBold) }
             },
             dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("取消") } },
@@ -430,6 +438,7 @@ private fun ModelCard(
     progress: Float?,
     pausedAt: Float?,
     error: String?,
+    statusText: String? = null,
     importing: Boolean,
     onDownload: () -> Unit,
     onPause: () -> Unit,
@@ -500,10 +509,15 @@ private fun ModelCard(
                     Spacer(Modifier.height(6.dp))
                     Row {
                         Text(
-                            (if (active) (if (importing) "导入中 " else "下载中 ") else "已暂停 ") + "${(p * 100).toInt()}%",
+                            if (active && statusText != null) statusText
+                            else (if (active) (if (importing) "导入中 " else "下载中 ") else "已暂停 ") + "${(p * 100).toInt()}%",
                             fontSize = AppType.caption,
                             fontWeight = FontWeight.Medium,
-                            color = if (active) AppColors.Primary else AppColors.TextDim,
+                            color = when {
+                                active && statusText != null -> AppColors.Warning
+                                active -> AppColors.Primary
+                                else -> AppColors.TextDim
+                            },
                             modifier = Modifier.weight(1f),
                         )
                         Text(

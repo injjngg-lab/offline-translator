@@ -278,6 +278,8 @@ class OnDeviceTest {
             Triple("2-face-auto-chat", true, true),
             Triple("3-self-manual-chat", false, false),
             Triple("4-face-manual-empty", true, false),
+            Triple("6-self-auto-chat", false, true),
+            Triple("7-self-manual-empty", false, false),
         )
         for ((name, flip, auto) in configs) {
             app.settings.flipPartner = flip
