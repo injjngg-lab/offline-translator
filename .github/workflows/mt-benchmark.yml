@@ -1,9 +1,6 @@
 name: 翻译模型对比（Hy-MT3 / Hy-MT2，1.8B 与 7B，含去审核版）
 
 on:
-  push:
-    branches: [ claude/project-thread-lbp2ky ]
-    paths: [ 'tests/bench/mt_bench.py', '.github/workflows/mt-benchmark.yml' ]
   workflow_dispatch:
 
 jobs:

@@ -17,7 +17,9 @@ import pyarrow.parquet as pq
 import sacrebleu
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "host"))
-from mt_test import LANGS, build_prompt  # noqa: E402  与 App 相同的提示词
+from mt_test import LANGS  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from prompts import build_prompt  # noqa: E402  默认与 App 相同，PROMPT 环境变量可换
 
 N = int(os.environ.get("N", "15"))
 CFG = {"zh": "cmn_hans_cn", "en": "en_us", "ja": "ja_jp", "vi": "vi_vn", "th": "th_th"}
