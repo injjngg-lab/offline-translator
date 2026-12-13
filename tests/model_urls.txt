@@ -8,6 +8,5 @@ tts-supertonic	https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-model
 tts-zh	https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/matcha-icefall-zh-en.tar.bz2
 tts-zh	https://github.com/k2-fsa/sherpa-onnx/releases/download/vocoder-models/vocos-16khz-univ.onnx
 asr-omni-300m	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05.tar.bz2
-asr-lo-dolphin	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-dolphin-small-ctc-multi-lang-int8-2025-04-02.tar.bz2
 asr-lid-whisper-base	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-base.tar.bz2
 tts-lo-mms	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/vits-mms-lao.tar.bz2

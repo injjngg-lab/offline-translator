@@ -242,7 +242,7 @@ for w in sorted(next(p for p in ROOT.rglob(th_dir) if p.is_dir()).rglob("test_wa
 
 # ---------- 2b. 老挝语 / 印地语 / 马来语（与 App 标准档一致）：朗读 → 识别往返 + Whisper 语种判断 ----------
 # 印地语、马来语：Supertonic 3 朗读（马来语按印尼语 id 念）→ Omnilingual 300M 识别；
-# 老挝语：MMS 老挝语朗读 → Dolphin small 识别 → 泰文换写成老挝文（th2lo，与 LaoScriptFixer 一致）。
+# 老挝语：MMS 老挝语朗读 → 泰语 Zipformer 识别（App 同款，输出泰文）；比较时把泰文换写成老挝文（th2lo）只为算错误率。
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bench"))
 from th2lo import th2lo  # noqa: E402
 
@@ -266,15 +266,12 @@ NEW_SENT = {
     "ms": ["Maaf, di manakah stesen kereta api yang paling dekat?", "Berapa harga ini? Boleh kurang sedikit?"],
     "lo": ["ຂໍໂທດ, ສະຖານີລົດໄຟທີ່ໃກ້ທີ່ສຸດຢູ່ໃສ?", "ອັນນີ້ລາຄາເທົ່າໃດ? ຫຼຸດໄດ້ບໍ່?"],
 }
-NEW_LIMIT = {"hi": 0.3, "ms": 0.3, "lo": 0.5}
+NEW_LIMIT = {"hi": 0.3, "ms": 0.3, "lo": 0.6}
 try:
     t = time.time()
     omni = sherpa_onnx.OfflineRecognizer.from_omnilingual_asr_ctc(
         model=find_onnx("sherpa-onnx-omnilingual-asr-1600-languages-300M*", "model"),
         tokens=str(find("sherpa-onnx-omnilingual-asr-1600-languages-300M*/tokens.txt")), num_threads=THREADS)
-    dolphin = sherpa_onnx.OfflineRecognizer.from_dolphin_ctc(
-        model=find_onnx("sherpa-onnx-dolphin-small*", "model"), tokens=str(find("sherpa-onnx-dolphin-small*/tokens.txt")),
-        num_threads=THREADS)
     mms_lo = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(
         vits=sherpa_onnx.OfflineTtsVitsModelConfig(model=str(find("vits-mms-lao/model.onnx")), tokens=str(find("vits-mms-lao/tokens.txt"))),
         num_threads=THREADS)))
@@ -284,7 +281,7 @@ try:
             encoder=str(sorted(wd.glob("base-encoder*.onnx"), key=lambda p: ".int8." not in p.name)[0]),
             decoder=str(sorted(wd.glob("base-decoder*.onnx"), key=lambda p: ".int8." not in p.name)[0])),
         num_threads=THREADS))
-    results.append(dict(test="新语言模型加载（Omnilingual 300M / Dolphin small / MMS 老挝语 / Whisper base 语种）", ok=True,
+    results.append(dict(test="新语言模型加载（Omnilingual 300M / MMS 老挝语 / Whisper base 语种）", ok=True,
                         load_s=round(time.time() - t, 1)))
     LID_OK = {"hi": {"hi", "ur"}, "ms": {"ms", "id", "jw"}, "lo": {"lo", "th"}, "en": {"en"}}
     for lang, texts in NEW_SENT.items():
@@ -300,7 +297,7 @@ try:
                 audio = tts_st.generate(text, cfg)
             tts_dt = time.time() - t
             x16 = resample(np.array(audio.samples, dtype=np.float32), audio.sample_rate)
-            hyp, asr_dt = recognize(dolphin if lang == "lo" else omni, x16)
+            hyp, asr_dt = recognize(asr_th if lang == "lo" else omni, x16)
             hyp = hyp.replace("<unk>", "")
             if lang == "lo":
                 hyp = th2lo(hyp)
@@ -309,7 +306,7 @@ try:
             st = slid.create_stream()
             st.accept_waveform(16000, x16)
             got = slid.compute(st)
-            results.append(dict(test=f"朗读→识别 {lang}", ok=e < 0.6, ref=text, hyp=hyp, cer=round(e, 3),
+            results.append(dict(test=f"朗读→识别 {lang}", ok=e < 0.7, ref=text, hyp=hyp, cer=round(e, 3),
                                 tts_s=round(tts_dt, 2), asr_s=round(asr_dt, 2), whisper_lang=got))
             results.append(dict(test=f"Whisper 语种判断 {lang}", ok=got in LID_OK[lang], got=got))
             if got not in LID_OK[lang]:

@@ -1,6 +1,5 @@
 package com.offlinetranslator.app.asr
 
-import com.k2fsa.sherpa.onnx.OfflineDolphinModelConfig
 import com.k2fsa.sherpa.onnx.OfflineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineOmnilingualAsrCtcModelConfig
 import com.k2fsa.sherpa.onnx.SpokenLanguageIdentification
@@ -229,10 +228,6 @@ class SpeechRecognizer(
                 omnilingual = OfflineOmnilingualAsrCtcModelConfig(model = onnx("model")),
                 tokens = tokens, numThreads = threads(),
             )
-            AsrKind.DOLPHIN_CTC -> OfflineModelConfig(
-                dolphin = OfflineDolphinModelConfig(model = onnx("model")),
-                tokens = tokens, numThreads = threads(),
-            )
             AsrKind.ZIPFORMER_TRANSDUCER -> OfflineModelConfig(
                 transducer = OfflineTransducerModelConfig(encoder = onnx("encoder"), decoder = onnx("decoder"), joiner = onnx("joiner")),
                 tokens = tokens, numThreads = threads(), modelType = "transducer",
@@ -364,7 +359,6 @@ class SpeechRecognizer(
          */
         fun cleanup(text: String, lang: Lang): String {
             var t = text.replace(Regex("<\\|[^|]*\\|>"), "").replace("<unk>", "").trim()
-            if (lang == Lang.LO) t = LaoScriptFixer.fix(t).replace(Regex("\\s+"), " ")
             // Omnilingual 输出全小写：马来语句首大写
             if (lang == Lang.MS && t.isNotEmpty() && t[0].isLowerCase()) t = t.replaceFirstChar { it.titlecase(lang.locale) }
             val letters = t.filter { it.isLetter() }

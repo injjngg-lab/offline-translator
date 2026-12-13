@@ -103,14 +103,12 @@ object ModelCatalog {
     )
 
     /**
-     * 老挝语（两档相同）：Dolphin small（CTC，int8）。现有离线模型老挝语都不好（按字错误率最好 44%），
-     * 常把部分字写成泰文，识别后由 LaoScriptFixer 换写回老挝文；Omnilingual 会把老挝文声调/元音符号输出成 <unk>。
+     * 老挝语（两档相同）：直接用泰语 Zipformer（[ASR_TH]），输出泰文。按“识别后翻译出来对不对”实测（FLEURS 老挝语 20 句，
+     * Hy-MT3-1.8B 翻成中/英 COMET）：泰语 Zipformer 66.1/71.3，远好于 Dolphin small 60.5/60.5、Omnilingual 1B 59.0/60.1、
+     * Whisper small 47.7/49.4（正确原文上限 80.8/83.2）。泰文换写成老挝文反而变差（51.5/57.6），所以保留泰文。
+     * 老挝文和泰文相近，老挝人一般能读泰文。
      */
-    val ASR_LO = ModelPack(
-        "asr-lo-dolphin", "语音识别：老挝语（Dolphin small）", 192,
-        listOf(gh("asr-models", "sherpa-onnx-dolphin-small-ctc-multi-lang-int8-2025-04-02.tar.bz2", true)),
-        note = "模型许可 Apache-2.0",
-    )
+    val ASR_LO = ASR_TH
 
     /**
      * 自动模式的语种判断（只在语言对里有老挝/印地/马来语时用）：Whisper base 的语种识别。
@@ -126,7 +124,7 @@ object ModelCatalog {
     /** 新增的三种语言：SenseVoice 不认识，自动模式要靠 [LID_WHISPER] 判断语种 */
     val WHISPER_LID_LANGS = setOf(Lang.LO, Lang.HI, Lang.MS)
 
-    enum class AsrKind { SENSE_VOICE, NEMO_CTC, NEMO_TRANSDUCER, ZIPFORMER_TRANSDUCER, QWEN3_ASR, OMNILINGUAL_CTC, DOLPHIN_CTC }
+    enum class AsrKind { SENSE_VOICE, NEMO_CTC, NEMO_TRANSDUCER, ZIPFORMER_TRANSDUCER, QWEN3_ASR, OMNILINGUAL_CTC }
 
     fun asrKind(pack: ModelPack): AsrKind = when (pack.id) {
         ASR_SENSEVOICE.id -> AsrKind.SENSE_VOICE
@@ -135,7 +133,6 @@ object ModelCatalog {
         ASR_VI.id, ASR_TH.id -> AsrKind.ZIPFORMER_TRANSDUCER
         ASR_KO_QWEN3.id -> AsrKind.QWEN3_ASR
         ASR_OMNI_300M.id, ASR_OMNI_1B.id -> AsrKind.OMNILINGUAL_CTC
-        ASR_LO.id -> AsrKind.DOLPHIN_CTC
         else -> throw IllegalArgumentException("不是识别模型：${pack.id}")
     }
 
