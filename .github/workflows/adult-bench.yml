@@ -1,9 +1,6 @@
 name: 成人/性话题识别与翻译测试
 
 on:
-  push:
-    branches: [ claude/project-thread-lbp2ky ]
-    paths: [ 'tests/bench/adult_*.py', 'tests/bench/prompts.py', '.github/workflows/adult-bench.yml' ]
   workflow_dispatch:
 
 jobs:
