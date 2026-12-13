@@ -83,7 +83,7 @@ class ChineseHomophoneFixer(
             val glossary = TermGlossary.current ?: run { loadError = IllegalStateException("术语表未加载", TermGlossary.loadError); return }
             shared = runCatching {
                 create(
-                    context.assets.open("zh_fix/jieba_words.txt.gz"),
+                    context.assets.open("zh_fix/jieba_words.gz.dat"),
                     context.assets.open("zh_fix/char_pinyin.tsv"),
                     glossary.hotwords(Lang.ZH),
                 )

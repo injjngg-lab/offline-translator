@@ -19,12 +19,12 @@ class ChineseHomophoneFixerTest {
     private val glossary by lazy { TermGlossary.parse(File(assets, "lexicon/adult_lexicon.json").readText()) }
     private val fixer by lazy {
         ChineseHomophoneFixer.create(
-            File(assets, "zh_fix/jieba_words.txt.gz").inputStream(),
+            File(assets, "zh_fix/jieba_words.gz.dat").inputStream(),
             File(assets, "zh_fix/char_pinyin.tsv").inputStream(),
             glossary.hotwords(Lang.ZH),
         )
     }
-    private val jieba by lazy { GZIPInputStream(File(assets, "zh_fix/jieba_words.txt.gz").inputStream()).use { JiebaLite.read(it) } }
+    private val jieba by lazy { GZIPInputStream(File(assets, "zh_fix/jieba_words.gz.dat").inputStream()).use { JiebaLite.read(it) } }
     private val cases by lazy { JSONArray(javaClass.classLoader!!.getResource("zh_fix_expected.json")!!.readText()) }
 
     @Test
