@@ -266,9 +266,9 @@ NEW_SENT = {
     "ms": ["Maaf, di manakah stesen kereta api yang paling dekat?", "Berapa harga ini? Boleh kurang sedikit?"],
     "lo": ["ຂໍໂທດ, ສະຖານີລົດໄຟທີ່ໃກ້ທີ່ສຸດຢູ່ໃສ?", "ອັນນີ້ລາຄາເທົ່າໃດ? ຫຼຸດໄດ້ບໍ່?"],
 }
-# 印地语：Omnilingual 不能指定语种，偶尔把印地语写成乌尔都文（口语相同、文字不同；翻译模型照样能翻），
-# 这时按字比较整句都算错，所以门槛放宽到 0.5，并单独记一条“写成乌尔都文”方便看出来
-NEW_LIMIT = {"hi": 0.5, "ms": 0.3, "lo": 0.6}
+# 印地语：Omnilingual 不能指定语种，有时把印地语写成乌尔都文（口语相同、文字不同）。App 遇到这种结果会用翻译模型
+# 改写成天城文（OfflineTranslator.urduToHindi，整条流程测试 e2e_test.py 覆盖），所以这里单独记录、不计入字错误率
+NEW_LIMIT = {"hi": 0.3, "ms": 0.3, "lo": 0.6}
 try:
     t = time.time()
     omni = sherpa_onnx.OfflineRecognizer.from_omnilingual_asr_ctc(
@@ -303,20 +303,22 @@ try:
             hyp = hyp.replace("<unk>", "")
             if lang == "lo":
                 hyp = th2lo(hyp)
+            urdu = lang == "hi" and sum("\u0600" <= c <= "\u06ff" for c in hyp) > len(hyp) / 3
             e = cer_m(text, hyp)
-            errs.append(e)
+            if not urdu:
+                errs.append(e)
             st = slid.create_stream()
             st.accept_waveform(16000, x16)
             got = slid.compute(st)
-            results.append(dict(test=f"朗读→识别 {lang}", ok=e < 0.7, ref=text, hyp=hyp, cer=round(e, 3),
+            results.append(dict(test=f"朗读→识别 {lang}", ok=urdu or e < 0.7, ref=text, hyp=hyp, cer=round(e, 3),
                                 tts_s=round(tts_dt, 2), asr_s=round(asr_dt, 2), whisper_lang=got))
             results.append(dict(test=f"Whisper 语种判断 {lang}", ok=got in LID_OK[lang], got=got))
-            if lang == "hi" and sum("\u0600" <= c <= "\u06ff" for c in hyp) > len(hyp) / 3:
-                results.append(dict(test="印地语被写成乌尔都文（已知现象，不算失败）", ok=True, hyp=hyp))
+            if urdu:
+                results.append(dict(test="印地语被写成乌尔都文（App 会用翻译模型改写成天城文，见 e2e）", ok=True, hyp=hyp))
             if got not in LID_OK[lang]:
                 failures.append(f"Whisper 把 {lang} 判成 {got}")
-        avg = sum(errs) / len(errs)
-        ok = avg < NEW_LIMIT[lang]
+        avg = sum(errs) / len(errs) if errs else 0.0
+        ok = bool(errs) and avg < NEW_LIMIT[lang]
         results.append(dict(test=f"朗读→识别 {lang} 平均字错误率", ok=ok, cer=round(avg, 3)))
         if not ok:
             failures.append(f"{lang} 往返平均误差 {avg:.2f}")

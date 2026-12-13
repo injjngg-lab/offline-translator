@@ -298,6 +298,12 @@ class SpeechRecognizer(
             }
         }
 
+        /** 文字大部分是阿拉伯字母（乌尔都文）：印地语识别结果被写成乌尔都文时为 true */
+        fun isMostlyArabicScript(text: String): Boolean {
+            val letters = text.filter { it.isLetter() }
+            return letters.isNotEmpty() && letters.count { it in '\u0600'..'\u06FF' || it in '\u0750'..'\u077F' } > letters.length / 2
+        }
+
         /** SenseVoice 的语种标签 "<|nospeech|>" 表示这段音频里没有人声 */
         fun isNoSpeechTag(code: String): Boolean =
             code.replace(Regex("[<|>]"), "").trim().lowercase() == "nospeech"

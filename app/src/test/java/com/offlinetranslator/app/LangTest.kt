@@ -114,6 +114,14 @@ class AutoDetectTest {
     }
 
     @Test
+    fun urduScriptDetection() {
+        val r = com.offlinetranslator.app.asr.SpeechRecognizer
+        assert(r.isMostlyArabicScript("ماف کیجیے سب سے نزدی کی میٹرو اسٹیشن کا ہے"))
+        org.junit.Assert.assertFalse(r.isMostlyArabicScript("माफ कीजिए सबसे नज़दीकी स्टेशन"))
+        org.junit.Assert.assertFalse(r.isMostlyArabicScript(""))
+    }
+
+    @Test
     fun whisperLanguagePick() {
         val r = com.offlinetranslator.app.asr.SpeechRecognizer
         assertEquals(Lang.MS, r.pickLangWhisper("id", Lang.EN, Lang.MS))

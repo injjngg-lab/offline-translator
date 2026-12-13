@@ -605,7 +605,7 @@ class ConversationController(context: Context, val settings: Settings, val model
     private suspend fun process(seg: Segment) {
         _state.update { it.copy(busy = true) }
         try {
-            val (side, heard) = try {
+            val (side, heardRaw) = try {
                 val known = seg.side
                 if (known != null) {
                     val lang = langOf(known)
@@ -640,6 +640,10 @@ class ConversationController(context: Context, val settings: Settings, val model
             val from = langOf(side)
             val to = langOf(other(side))
             updateMessage(seg.id) { it.copy(side = side, fromLang = from, toLang = to) }
+            // 印地语被识别模型写成乌尔都文：用翻译模型改写成天城文（出错就保留原样，翻译模型照样能翻乌尔都文）
+            val heard = if (from == Lang.HI && SpeechRecognizer.isMostlyArabicScript(heardRaw)) {
+                runCatching { offline.urduToHindi(heardRaw) }.onFailure { rethrowIfStopped(it) }.getOrDefault(heardRaw)
+            } else heardRaw
             val unclear = SpeechRecognizer.isUnclear(heard)
             // 上一句的朗读还压着：这一段是接着说的就并成一句（沿用上一句的气泡），否则把上一句照常念出来
             val merged = takeHeld(side, from, heard, unclear)

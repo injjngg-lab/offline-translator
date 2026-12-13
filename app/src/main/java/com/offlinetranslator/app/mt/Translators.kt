@@ -223,6 +223,16 @@ class OfflineTranslator(
     override suspend fun translate(text: String, from: Lang, to: Lang): String = translate(text, from, to) {}
 
     /**
+     * 印地语识别结果被写成了乌尔都文（Omnilingual 不能指定语种，印地语和乌尔都语口语相同、文字不同）时，
+     * 用翻译模型改写成天城文印地语再显示和翻译。不登记成人语境、不用术语表。
+     */
+    suspend fun urduToHindi(text: String): String = withContext(Dispatchers.Default) {
+        ensureLoaded()
+        val prompt = "Translate the following segment into Hindi, without additional explanation.\n\n$text"
+        LlamaBridge.nativeGenerate(handle, prompt, (text.length * 3).coerceIn(64, 400)) {}.trim().ifEmpty { text }
+    }
+
+    /**
      * 真正的逐 token 流式翻译：每出一个完整字符就回调一次当前译文。
      * 协程被取消或调用 [cancel] 后，C++ 在下一个 token 处停止，本函数抛出 CancellationException（协程取消时）
      * 或返回已生成的部分（调用 cancel 时）。

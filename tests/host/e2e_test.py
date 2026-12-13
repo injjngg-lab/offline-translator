@@ -62,6 +62,17 @@ for src, tgt, text in CASES:
                      asr_s=round(t_asr - t_vad, 2), mt_s=round(t_mt - t_asr, 2), mt_first_s=round(r["first_ms"] / 1000, 2),
                      tts_s=round(tts_s, 2), total_s=round(t_asr - t_vad + (t_mt - t_asr) + tts_s, 2),
                      ok=len(segs) == 1 and bool(r["out"].strip()) and (system_voice or len(out_wav) > 1000)))
+# 印地语被识别成乌尔都文时，App 用翻译模型改写成天城文（OfflineTranslator.urduToHindi，提示词须一致）
+for urdu in ["ماف کیجیے سب سے نزدی کی میٹرو اسٹیشن کا ہے", "یہ کتنے کا ہے کیا تھوڑا سستا کر سکتے ہیں"]:
+    mt.stdin.write(("Translate the following segment into Hindi, without additional explanation.\n\n" + urdu).replace("\n", "\\n") + "\n")
+    mt.stdin.flush()
+    r = json.loads(mt.stdout.readline())
+    out = r["out"].strip()
+    deva = sum("\u0900" <= c <= "\u097f" for c in out)
+    letters = sum(c.isalpha() for c in out) or 1
+    rows.append(dict(src="ur", tgt="hi", said=urdu, heard=urdu, translated=out, segments=1, asr_s=0, mt_s=round(r["total_ms"] / 1000, 2),
+                     mt_first_s=round(r["first_ms"] / 1000, 2), tts_s=0, total_s=round(r["total_ms"] / 1000, 2),
+                     ok=deva > letters * 0.6))
 mt.stdin.close()
 mt.wait()
 print(json.dumps(rows, ensure_ascii=False, indent=1))
