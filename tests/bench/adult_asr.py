@@ -35,7 +35,7 @@ NF = int(os.environ.get("NF", "15"))
 WORK = Path("hw"); WORK.mkdir(exist_ok=True)
 OUT.mkdir(parents=True, exist_ok=True)
 T = 2
-CER = {"zh", "ja", "th"}
+CER = {"zh", "ja", "th", "ko"}
 
 
 def pkg(glob):
@@ -129,6 +129,8 @@ def synth_all():
             traceback.print_exc()
             continue
         for lang, (sid, xl) in langs.items():
+            if lang not in os.environ.get("ASR_LANGS", ",".join(LANG_CODES)).split(","):
+                continue
             for i, c in enumerate(ALL):
                 cfg = sherpa_onnx.GenerationConfig()
                 cfg.sid = sid
@@ -236,6 +238,7 @@ def tz(mode, upper=False):
 # (显示名, {语言: (包, 构造)}, 指定语种方式)；构造函数收 (包目录, 语言)
 SYSTEMS = [
     ("SenseVoice（现有 中英日韩）", {l: (SV, lambda d, lang: sense(d)) for l in ("zh", "en", "ja", "ko")}, None),
+    ("SenseVoice + 中文同音纠错", {"zh": (SV, lambda d, lang: sense(d))}, None),
     ("Fun-ASR-Nano", {l: (FN, lambda d, lang: funasr_nano(d)) for l in ("zh", "en", "ja")}, None),
     ("Qwen3-ASR-0.6B", {l: (QW, lambda d, lang: qwen3(d)) for l in LANG_CODES}, "name"),
     ("Parakeet 0.6B v2 英", {"en": (PEN, lambda d, lang: nemo(d))}, None),
@@ -303,13 +306,24 @@ def edit(r, h):
 def main():
     audio = synth_all()
     print("合成", len(audio), "段", flush=True)
-    neutral = {l: fleurs(l) for l in LANG_CODES}
+    neutral = {l: fleurs(l) for l in LANG_CODES if l in os.environ.get("ASR_LANGS", ",".join(LANG_CODES)).split(",")}
     res, rows, notes = {}, {}, []
+    only = [x for x in os.environ.get("ONLY", "").split(",") if x]
+    use_langs = os.environ.get("ASR_LANGS", ",".join(LANG_CODES)).split(",")
     for name, langs, how in SYSTEMS:
+        if only and not any(o in name for o in only):
+            continue
         for lang, (glob, make) in langs.items():
+            if lang not in use_langs:
+                continue
             try:
                 d = pkg(glob)
                 rec = make(d, lang)
+                if "纠错" in name:
+                    from zh_correct import correct
+                    post = lambda t: correct(t)[0]  # noqa: E731
+                else:
+                    post = lambda t: t  # noqa: E731
                 o = NAME[lang] if how == "name" else None
                 acc = {"s1": [0, 0], "s2": [0, 0], "s3": [0, 0]}
                 e = tot = n = 0
@@ -318,7 +332,7 @@ def main():
                     if al != lang:
                         continue
                     ref, groups = ALL[i][lang]
-                    hyp = decode(rec, wav, o)
+                    hyp = post(decode(rec, wav, o))
                     r, h = norm(ref, lang), norm(hyp, lang)
                     e += edit(r, h)
                     tot += len(r)
@@ -331,7 +345,7 @@ def main():
                 per = (time.time() - t0) / max(n, 1)
                 fe = ft = 0
                 for ref, wav in neutral[lang]:
-                    r, h = norm(ref, lang), norm(decode(rec, wav, o), lang)
+                    r, h = norm(ref, lang), norm(post(decode(rec, wav, o)), lang)
                     fe += edit(r, h)
                     ft += len(r)
                 res[(name, lang)] = (e / max(tot, 1), acc["s1"][0] / max(acc["s1"][1], 1), acc["s2"][0] / max(acc["s2"][1], 1),
