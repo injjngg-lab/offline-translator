@@ -13,7 +13,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import adult_cases  # noqa: E402
 from adult_lexicon import LANGS, glossary  # noqa: E402
 
-CFG = {"zh": "cmn_hans_cn", "en": "en_us", "ja": "ja_jp", "vi": "vi_vn", "th": "th_th", "ko": "ko_kr"}
+CFG = {"zh": "cmn_hans_cn", "en": "en_us", "ja": "ja_jp", "vi": "vi_vn", "th": "th_th", "ko": "ko_kr",
+       "lo": "lo_la", "hi": "hi_in", "ms": "ms_my"}
 
 
 def fleurs(lang):
