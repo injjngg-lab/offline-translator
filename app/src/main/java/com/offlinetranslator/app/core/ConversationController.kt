@@ -82,6 +82,12 @@ class ConversationController(context: Context, val settings: Settings, val model
 
         /** 朗读被压着时，多久看一次“用户说完了没有” */
         private const val HOLD_POLL_MS = 200L
+
+        /** 手动结束方式下，比“停顿多久算说完”再多停这么久，就当作换了一句（另起一个气泡） */
+        const val TURN_PAUSE_EXTRA_SECONDS = 1.0f
+
+        /** 译文逐字显示时，最快多久刷新一次界面（太频繁会让整个列表反复重画、画面发闪） */
+        private const val PARTIAL_UI_MS = 50L
     }
 
     // 任何后台异常都只提示，不让 App 闪退
@@ -116,6 +122,8 @@ class ConversationController(context: Context, val settings: Settings, val model
     /** 手动结束方式下的一轮录音：说话检测切出来的各段先攒着，结束时一起处理 */
     private class ManualTake(val side: Side?, val session: Long) {
         private val parts = ArrayList<FloatArray>()
+        /** 每段交过来的时刻（毫秒），用来估算段与段之间停了多久 */
+        private val times = ArrayList<Long>()
         private var total = 0L
         @Volatile var failed = false
 
@@ -123,12 +131,22 @@ class ConversationController(context: Context, val settings: Settings, val model
         @Synchronized
         fun add(samples: FloatArray): Long {
             parts.add(samples)
+            times.add(System.nanoTime() / 1_000_000)
             total += samples.size
             return total
         }
 
+        /** 取走攒下的各段，以及每段之前停了多少秒（第一段为 0） */
         @Synchronized
-        fun drain(): List<FloatArray> = ArrayList(parts).also { parts.clear(); total = 0 }
+        fun drain(): Pair<List<FloatArray>, List<Float>> {
+            val gaps = parts.indices.map { i ->
+                if (i == 0) 0f
+                else ((times[i] - times[i - 1]) / 1000f - parts[i].size.toFloat() / AudioCapture.SAMPLE_RATE).coerceAtLeast(0f)
+            }
+            val out = ArrayList(parts) to gaps
+            parts.clear(); times.clear(); total = 0
+            return out
+        }
     }
 
     private val segments = Channel<Segment>(Channel.UNLIMITED)
@@ -367,6 +385,8 @@ class ConversationController(context: Context, val settings: Settings, val model
      */
     fun startListening(side: Side?) {
         interruptSpeaking()
+        // 用户自己点了按钮（常见是朗读中途打断接着说）：这次朗读不再触发“念完自动切到另一方”
+        lastSpokenSide = null
         val vadPack = ModelCatalog.VAD
         if (!models.isInstalled(vadPack)) {
             notice("请先到“模型管理”下载所需模型"); return
@@ -447,12 +467,23 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 把攒下的各段拼成几块（每块不超过 [SpeechHold.MANUAL_CHUNK_SECONDS] 秒，识别模型一次听太长会变差），作为一句话排队处理。
      */
     private fun finishManual(take: ManualTake) {
-        val parts = take.drain()
-        val total = parts.sumOf { it.size }
+        val (all, pauses) = take.drain()
+        val total = all.sumOf { it.size }
         if (total < AudioCapture.SAMPLE_RATE * MIN_SEGMENT_SECONDS) {
             if (!take.failed) notice("没有录到说话声，请再点一下重新说")
             return
         }
+        // 中间停得久（多半是换人说了，或者另起一个话题）就拆成几句，各自一个气泡、各自判断是谁在说
+        val turns = SpeechHold.splitTurns(pauses, settings.silenceSeconds + TURN_PAUSE_EXTRA_SECONDS)
+        for (t in turns) {
+            val parts = t.map { all[it] }
+            if (parts.sumOf { it.size } < AudioCapture.SAMPLE_RATE * MIN_SEGMENT_SECONDS) continue
+            enqueueManualTurn(take.side, parts)
+        }
+    }
+
+    /** 手动结束方式下的一句（一段连续说的话）：拼成不超过 20 秒的几块，排队处理 */
+    private fun enqueueManualTurn(side: Side?, parts: List<FloatArray>) {
         val gap = AudioCapture.SAMPLE_RATE * 3 / 10
         val groups = SpeechHold.packSegments(parts.map { it.size }, AudioCapture.SAMPLE_RATE * SpeechHold.MANUAL_CHUNK_SECONDS, gap)
         val chunks = groups.map { g ->
@@ -469,7 +500,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 out
             }
         }
-        enqueue(take.side, chunks.first(), chunks.drop(1))
+        enqueue(side, chunks.first(), chunks.drop(1))
     }
 
     /**
@@ -495,6 +526,12 @@ class ConversationController(context: Context, val settings: Settings, val model
         speaker.stopNow()
         capture?.paused = false
         _state.update { it.copy(speaking = false) }
+    }
+
+    /** 只停掉朗读（朗读提示条上的“停止”），收音状态不变 */
+    fun stopSpeaking() {
+        lastSpokenSide = null
+        interruptSpeaking()
     }
 
     fun replay(msg: Message) {
@@ -621,8 +658,13 @@ class ConversationController(context: Context, val settings: Settings, val model
             // 流式翻译：译文逐字显示；每凑满一个分句就开始朗读（边译边读；用户还在说时先压着，见 speakOrHold）
             val gen = speakGeneration
             val chunker = SentenceChunker(to)
+            var lastUi = 0L
             val onPartial: (String) -> Unit = { partial ->
-                updateMessage(id) { it.copy(translation = partial) }
+                val now = System.nanoTime() / 1_000_000
+                if (partial.isEmpty() || now - lastUi >= PARTIAL_UI_MS) {
+                    lastUi = now
+                    updateMessage(id) { it.copy(translation = partial) }
+                }
                 chunker.push(partial).forEach { speakOrHold(id, it, from, to, side, gen) }
             }
             var viaOnline = false

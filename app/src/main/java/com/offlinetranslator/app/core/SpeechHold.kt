@@ -119,4 +119,16 @@ object SpeechHold {
             return if (nowMs - quietSince >= quietMs) Decision.RELEASE else Decision.WAIT
         }
     }
+
+    /**
+     * 手动结束方式：按段与段之间的停顿把一轮录音拆成几句。
+     * pauses[i] 是第 i 段之前停了几秒（第一段为 0）；停顿达到 splitAt 秒就另起一句。返回每句包含的段下标。
+     */
+    fun splitTurns(pauses: List<Float>, splitAt: Float): List<List<Int>> {
+        val out = ArrayList<MutableList<Int>>()
+        pauses.forEachIndexed { i, p ->
+            if (out.isEmpty() || p >= splitAt) out.add(mutableListOf(i)) else out.last().add(i)
+        }
+        return out
+    }
 }

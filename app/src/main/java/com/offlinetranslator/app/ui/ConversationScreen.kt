@@ -57,6 +57,8 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Cloud
@@ -105,6 +107,7 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
@@ -112,6 +115,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -263,6 +267,7 @@ fun ConversationScreen(
                 onMic = { side -> coachPending = false; controller.toggle(side) },
                 onReplay = { controller.replay(it) },
                 onShowCard = { cardFor = it },
+                onStopSpeaking = { controller.stopSpeaking() },
             )
         } else
         Column(Modifier.fillMaxSize()) {
@@ -332,6 +337,41 @@ fun ConversationScreen(
 }
 
 private const val HINT_AUTO_COACH = "conversation_auto_coach_shown"
+
+// ============================== 界面文字 ==============================
+
+/**
+ * 一块区域里显示的提示文字。给使用者自己看的地方（自己用模式、面对面的下半屏）固定用界面语言（中文），
+ * 不随“我说”的语种变；只有面对面模式倒过来给对方看的上半屏用对方的语言。
+ */
+private class PaneText(
+    val tapToSpeak: String,
+    val listening: String,
+    val tapToFinish: String,
+    val tapToFinishShort: String,
+    val tapToStartAuto: String,
+    val speaking: String,
+    val speakingShort: String,
+    val unclear: String,
+    val failed: String,
+    val emptyAuto: String,
+    val emptyManual: String,
+    val flipNote: String,
+)
+
+private fun paneText(lang: Lang, forUser: Boolean): PaneText = if (forUser) {
+    PaneText(
+        UiText.tapToSpeak, UiText.listening, UiText.tapToFinish, UiText.tapToFinishShort, UiText.tapToStartAuto,
+        UiText.speakingInterrupt, UiText.speakingInterruptShort, UiText.unclearHint, UiText.failedHint,
+        UiText.emptyHint(lang, true), UiText.emptyHint(lang, false), UiText.flipNote,
+    )
+} else {
+    PaneText(
+        lang.tapToSpeak, lang.listening, lang.tapToFinish, lang.tapToFinishShort, lang.tapToStartAuto,
+        lang.speakingInterrupt, lang.speakingInterruptShort, lang.unclearHint, lang.failedHint,
+        lang.emptyHintAuto, lang.emptyHintManual, lang.flipNote,
+    )
+}
 
 // ============================== 工具条 ==============================
 
@@ -568,10 +608,15 @@ private fun SoloLayout(
     onMic: (Side) -> Unit,
     onReplay: (Message) -> Unit,
     onShowCard: (Message) -> Unit,
+    onStopSpeaking: () -> Unit = {},
 ) {
+    val t = remember(myLang) { paneText(myLang, forUser = true) }
     val listState = rememberLazyListState()
     val last = state.messages.lastOrNull()
-    val follow = rememberFollowLatest(listState, state.messages.size, last, reduceMotion)
+    val follow = rememberFollowLatest(
+        listState, state.messages.size, last, reduceMotion,
+        listenKey = if (state.autoListening) "auto" else state.activeSide,
+    )
     val seen = remember { HashSet<Long>().apply { state.messages.forEach { add(it.id) } } }
 
     Column(
@@ -595,7 +640,7 @@ private fun SoloLayout(
                         Modifier.fillMaxSize().clipToBounds(), contentAlignment = Alignment.Center,
                     ) {
                         EmptyHint(
-                            myLang, auto, flipNote = false,
+                            t, auto, flipNote = false,
                             accent = if (auto) AppColors.Me else AppColors.TextDim,
                             showIcon = maxHeight >= 140.dp, compact = maxHeight < 90.dp,
                         )
@@ -609,7 +654,7 @@ private fun SoloLayout(
                         items(state.messages, key = { it.id }) { m ->
                             val isNew = remember(m.id) { seen.add(m.id) }
                             Bubble(
-                                m = m, viewer = Side.ME, lang = myLang,
+                                m = m, viewer = Side.ME, t = t,
                                 animateIn = isNew && !reduceMotion, reduceMotion = reduceMotion,
                                 onReplay = onReplay, onShowCard = onShowCard,
                                 modifier = Modifier.animateItem(
@@ -647,9 +692,9 @@ private fun SoloLayout(
                     else -> MicState.IDLE
                 }
                 val label = when (micState) {
-                    MicState.SPEAKING -> myLang.speakingLabel
-                    MicState.LISTENING -> if (state.manualRecording) myLang.tapToFinish else myLang.listening
-                    MicState.IDLE -> myLang.tapToStartAuto
+                    MicState.SPEAKING -> t.speaking
+                    MicState.LISTENING -> if (state.manualRecording) t.tapToFinish else t.listening
+                    MicState.IDLE -> t.tapToStartAuto
                 }
                 Crossfade(label, animationSpec = tween(AppMotion.EXIT_MS), label = "soloLabel") { l ->
                     Text(
@@ -667,7 +712,21 @@ private fun SoloLayout(
                     },
                     onClick = { onMic(Side.ME) },
                 )
+                AnimatedVisibility(visible = micState == MicState.SPEAKING) {
+                    Text(
+                        "只停止朗读", fontSize = AppType.caption, color = AppColors.TextDim,
+                        modifier = Modifier.clip(RoundedCornerShape(50))
+                            .clickable(onClickLabel = "停止朗读", role = Role.Button, onClick = onStopSpeaking)
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                    )
+                }
             } else {
+                // 朗读中：明确告诉用户可以直接点按钮打断接着说，也可以只停掉朗读
+                AnimatedVisibility(
+                    visible = state.speaking,
+                    enter = fadeIn(tween(AppMotion.ENTER_MS)),
+                    exit = fadeOut(tween(AppMotion.EXIT_MS)),
+                ) { SpeakingBar(onStop = onStopSpeaking) }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     SideMicPill(
                         Modifier.weight(1f), side = Side.PARTNER, lang = partnerLang, state = state,
@@ -683,6 +742,29 @@ private fun SoloLayout(
     }
 }
 
+/** 朗读中的提示条：说明点按钮可以直接打断接着说；右边“停止”只停朗读 */
+@Composable
+private fun SpeakingBar(onStop: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.AutoMirrored.Filled.VolumeUp, null, Modifier.size(16.dp), tint = AppColors.Me)
+        Spacer(Modifier.width(6.dp))
+        Text(
+            "正在朗读，点任一按钮可打断并开始说", fontSize = AppType.caption, color = AppColors.TextDim,
+            maxLines = 1, modifier = Modifier.weight(1f),
+        )
+        Text(
+            "停止", fontSize = AppType.caption, fontWeight = FontWeight.SemiBold, color = AppColors.Me,
+            modifier = Modifier.clip(RoundedCornerShape(50))
+                .clickable(onClickLabel = "停止朗读", role = Role.Button, onClick = onStop)
+                .background(AppColors.Me.copy(alpha = 0.12f))
+                .padding(horizontal = 14.dp, vertical = 6.dp),
+        )
+    }
+}
+
 /** 轮流模式的并排按钮：语言名 + 状态，正在听时整块染成本方颜色，边缘随音量发光 */
 @Composable
 private fun SideMicPill(
@@ -693,6 +775,7 @@ private fun SideMicPill(
     reduceMotion: Boolean,
     onClick: () -> Unit,
 ) {
+    val t = remember(lang) { paneText(lang, forUser = true) }
     val accent = if (side == Side.ME) AppColors.Me else AppColors.Partner
     val listening = state.activeSide == side
     val speaking = state.speaking && state.activeSide == side
@@ -711,9 +794,9 @@ private fun SideMicPill(
         else -> Icons.Filled.Mic
     }
     val caption = when {
-        speaking -> lang.speakingLabel
-        listening -> if (state.manualRecording) lang.tapToFinishShort else lang.listening
-        else -> lang.tapToSpeak
+        speaking -> t.speakingShort
+        listening -> if (state.manualRecording) t.tapToFinishShort else t.listening
+        else -> t.tapToSpeak
     }
     Box(
         modifier.height(72.dp)
@@ -793,10 +876,15 @@ private fun Pane(
     }
     val glow by animateFloatAsState(glowTarget, tween(AppMotion.ENTER_MS), label = "glow")
     val paneColor = lerp(base, accent, 0.05f * glow)
+    // 下半屏是使用者自己看的，提示固定用界面语言；倒过来的上半屏给对方看，用对方的语言
+    val t = remember(lang, side) { paneText(lang, forUser = side == Side.ME) }
 
     val listState = rememberLazyListState()
     val last = state.messages.lastOrNull()
-    val follow = rememberFollowLatest(listState, state.messages.size, last, reduceMotion)
+    val follow = rememberFollowLatest(
+        listState, state.messages.size, last, reduceMotion,
+        listenKey = if (state.autoListening) "auto" else state.activeSide,
+    )
     // 记住已经出现过的消息：只有新气泡才播放入场动效（滚回来不重播）
     val seen = remember { HashSet<Long>().apply { state.messages.forEach { add(it.id) } } }
 
@@ -832,7 +920,7 @@ private fun Pane(
                         ) {
                             val h = maxHeight
                             EmptyHint(
-                                lang, auto, flipNote = flipNote && h >= 170.dp, accent,
+                                t, auto, flipNote = flipNote && h >= 170.dp, accent,
                                 showIcon = h >= 140.dp, compact = h < 90.dp,
                             )
                         }
@@ -845,7 +933,7 @@ private fun Pane(
                             items(state.messages, key = { it.id }) { m ->
                                 val isNew = remember(m.id) { seen.add(m.id) }
                                 Bubble(
-                                    m = m, viewer = side, lang = lang,
+                                    m = m, viewer = side, t = t,
                                     animateIn = isNew && !reduceMotion, reduceMotion = reduceMotion,
                                     onReplay = onReplay, onShowCard = onShowCard,
                                     modifier = Modifier.animateItem(
@@ -872,9 +960,9 @@ private fun Pane(
                     CoachBubble(coach ?: "", accent)
                 }
                 val label = when (micState) {
-                    MicState.SPEAKING -> lang.speakingLabel
-                    MicState.LISTENING -> if (state.manualRecording) lang.tapToFinish else lang.listening
-                    MicState.IDLE -> if (auto) lang.tapToStartAuto else lang.tapToSpeak
+                    MicState.SPEAKING -> t.speaking
+                    MicState.LISTENING -> if (state.manualRecording) t.tapToFinish else t.listening
+                    MicState.IDLE -> if (auto) t.tapToStartAuto else t.tapToSpeak
                 }
                 val labelColor by animateColorAsState(
                     if (micState == MicState.IDLE) AppColors.TextDim else accent,
@@ -903,7 +991,7 @@ private fun Pane(
 
 @Composable
 private fun EmptyHint(
-    lang: Lang, auto: Boolean, flipNote: Boolean, accent: Color,
+    t: PaneText, auto: Boolean, flipNote: Boolean, accent: Color,
     showIcon: Boolean = true, compact: Boolean = false,
 ) {
     Column(
@@ -919,7 +1007,7 @@ private fun EmptyHint(
             }
             Spacer(Modifier.height(16.dp))
         }
-        val full = if (auto) lang.emptyHintAuto else lang.emptyHintManual
+        val full = if (auto) t.emptyAuto else t.emptyManual
         Text(
             if (compact) full.substringBefore('\n') else full,
             fontSize = AppType.body, color = AppColors.TextDim, textAlign = TextAlign.Center, lineHeight = 21.sp,
@@ -927,7 +1015,7 @@ private fun EmptyHint(
         if (flipNote) {
             Spacer(Modifier.height(8.dp))
             Text(
-                "↑ " + lang.flipNote, fontSize = AppType.caption, lineHeight = 17.sp,
+                "↑ " + t.flipNote, fontSize = AppType.caption, lineHeight = 17.sp,
                 color = AppColors.TextDim.copy(alpha = 0.75f), textAlign = TextAlign.Center,
             )
         }
@@ -1059,7 +1147,7 @@ private fun MicButton(
 private fun Bubble(
     m: Message,
     viewer: Side,
-    lang: Lang,
+    t: PaneText,
     animateIn: Boolean,
     reduceMotion: Boolean,
     onReplay: (Message) -> Unit,
@@ -1077,6 +1165,11 @@ private fun Bubble(
     val shape = if (mine) RoundedCornerShape(16.dp, 16.dp, 4.dp, 16.dp) else RoundedCornerShape(16.dp, 16.dp, 16.dp, 4.dp)
     val canReplay = m.translation.isNotBlank() && !problem
     val canShow = status == "DONE" && m.translation.isNotBlank()
+    var menu by remember { mutableStateOf(false) }
+    val clipboard = LocalClipboardManager.current
+    val haptics = rememberHaptics()
+    // 长文字稍微缩小字号、放宽行距，一屏能看完整句，不用来回滑
+    val long = m.translation.length > 60
 
     // 新气泡轻微弹性出现
     val scale = remember { androidx.compose.animation.core.Animatable(if (animateIn) 0.92f else 1f) }
@@ -1096,10 +1189,10 @@ private fun Bubble(
                 }
                 .clip(shape).background(bg)
                 .combinedClickable(
-                    enabled = canReplay || canShow,
+                    enabled = !problem && (canReplay || m.source.isNotBlank()),
                     onClickLabel = "重播",
-                    onLongClickLabel = "全屏显示给对方看",
-                    onLongClick = if (canShow) ({ onShowCard(m) }) else null,
+                    onLongClickLabel = "复制、重播、全屏显示",
+                    onLongClick = { haptics.listenStart(); menu = true },
                     onClick = { if (canReplay) onReplay(m) },
                 )
                 .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -1107,8 +1200,8 @@ private fun Bubble(
         ) {
             when {
                 status == "RECOGNIZING" -> TypingDots(speakerColor, reduceMotion)
-                status == "UNCLEAR" -> ProblemLine(Icons.Filled.HearingDisabled, lang.unclearHint)
-                status == "FAILED" -> ProblemLine(Icons.Filled.ErrorOutline, lang.failedHint)
+                status == "UNCLEAR" -> ProblemLine(Icons.Filled.HearingDisabled, t.unclear)
+                status == "FAILED" -> ProblemLine(Icons.Filled.ErrorOutline, t.failed)
                 mine -> {
                     // 自己说的：原文为主，译文作为小字参考
                     if (m.source.isNotBlank()) Text(
@@ -1124,7 +1217,10 @@ private fun Bubble(
                 else -> {
                     // 对方说的：大字粗体译文
                     if (m.translation.isNotBlank()) {
-                        StreamingText(m.translation, AppType.translation, 36.sp, FontWeight.Bold, AppColors.Text, !reduceMotion)
+                        StreamingText(
+                            m.translation, if (long) 22.sp else AppType.translation, if (long) 30.sp else 36.sp,
+                            FontWeight.Bold, AppColors.Text, !reduceMotion,
+                        )
                     } else {
                         TypingDots(speakerColor, reduceMotion)
                     }
@@ -1140,6 +1236,25 @@ private fun Bubble(
                     Text("联网翻译", fontSize = AppType.caption, color = AppColors.TextDim)
                 }
             }
+        }
+        // 长按菜单：复制译文 / 复制原文 / 重播 / 全屏给对方看
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            if (m.translation.isNotBlank() && !problem) DropdownMenuItem(
+                text = { Text("复制译文") }, leadingIcon = { Icon(Icons.Filled.ContentCopy, null) },
+                onClick = { menu = false; clipboard.setText(AnnotatedString(m.translation)) },
+            )
+            if (m.source.isNotBlank() && !problem) DropdownMenuItem(
+                text = { Text("复制原文") }, leadingIcon = { Icon(Icons.Filled.ContentCopy, null) },
+                onClick = { menu = false; clipboard.setText(AnnotatedString(m.source)) },
+            )
+            if (canReplay) DropdownMenuItem(
+                text = { Text("重播译文") }, leadingIcon = { Icon(Icons.AutoMirrored.Filled.VolumeUp, null) },
+                onClick = { menu = false; onReplay(m) },
+            )
+            if (canShow) DropdownMenuItem(
+                text = { Text("全屏给对方看") }, leadingIcon = { Icon(Icons.Filled.Fullscreen, null) },
+                onClick = { menu = false; onShowCard(m) },
+            )
         }
     }
 }
@@ -1170,6 +1285,7 @@ private fun rememberFollowLatest(
     count: Int,
     last: Message?,
     reduceMotion: Boolean,
+    listenKey: Any? = null,
 ): FollowLatest {
     var follow by remember { mutableStateOf(true) }
     var userScroll by remember { mutableStateOf(false) }
@@ -1187,12 +1303,21 @@ private fun rememberFollowLatest(
             }
         }
     }
-    // 新气泡：用户自己说了新的一句，一定要看到，恢复跟随
+    // 新气泡：正在跟随就滚过去；用户正往回翻看旧内容时不把他拽走，只亮出“回到最新”按钮
+    var lastCount by remember { mutableIntStateOf(count) }
     LaunchedEffect(count) {
-        if (count > 0) {
-            follow = true
+        val grew = count > lastCount
+        lastCount = count
+        if (count > 0 && grew && follow) {
             if (reduceMotion) listState.scrollToItem(count - 1, FOLLOW_BOTTOM_OFFSET)
             else listState.animateScrollToItem(count - 1)
+        }
+    }
+    // 用户点了麦克风开始说：一定要看到最新的，恢复跟随
+    LaunchedEffect(listenKey) {
+        if (listenKey != null && count > 0) {
+            follow = true
+            listState.scrollToItem(count - 1, FOLLOW_BOTTOM_OFFSET)
         }
     }
     // 最后一条的内容在变（识别结果、逐字出来的译文）：贴住底部

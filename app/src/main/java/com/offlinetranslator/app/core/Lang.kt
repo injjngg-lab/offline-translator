@@ -82,6 +82,28 @@ enum class Lang(
             KO -> "읽는 중…"
         }
 
+    /** 朗读中按钮上方的提示：点一下就停掉朗读、直接开始说（面对面模式对方半屏用对方语言） */
+    val speakingInterrupt: String
+        get() = when (this) {
+            ZH -> "正在朗读 · 点一下打断，接着说"
+            EN -> "Speaking · tap to interrupt and talk"
+            JA -> "読み上げ中・タップで中断して話す"
+            VI -> "Đang đọc · nhấn để ngắt và nói"
+            TH -> "กำลังอ่าน · แตะเพื่อขัดจังหวะแล้วพูด"
+            KO -> "읽는 중 · 탭하면 끊고 바로 말해요"
+        }
+
+    /** 同上，窄按钮用的短版 */
+    val speakingInterruptShort: String
+        get() = when (this) {
+            ZH -> "朗读中 · 点我打断"
+            EN -> "Tap to interrupt"
+            JA -> "タップで中断"
+            VI -> "Nhấn để ngắt"
+            TH -> "แตะเพื่อขัดจังหวะ"
+            KO -> "탭하면 중단"
+        }
+
     /** 空白对话区的说明（轮流模式） */
     val emptyHintManual: String
         get() = when (this) {
