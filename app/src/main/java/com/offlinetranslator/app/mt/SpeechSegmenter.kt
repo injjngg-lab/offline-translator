@@ -22,7 +22,7 @@ object SpeechSegmenter {
     private const val TAIL = "啊呀哇哦噢嗯呃"
     private const val WS = " \\t\\r\\n\\u00a0\\u3000"
 
-    private val RE_REPEAT = Regex("([$CJK]{3,12}?)(?:[，,、 ]*\\1)+")
+    private val RE_REPEAT = Regex("([$CJK]{3,12}?)(?:[，,、 ]*\\1)+(?=[$CJK])(?![$TAIL])")
     private val RE_HM = Regex("(?<=[$CJK])(?<![${TAIL}哼])嗯(?=[$CJK])(?![${TAIL}哼])")
     private val RE_MA = Regex("吗(?=[$CJK])(?!啡)")
     private val RE_QQ = Regex("(?<=[$CJK]{5})(?<![$NO_BREAK_BEFORE])(?=$Q_START)")
@@ -39,7 +39,8 @@ object SpeechSegmenter {
 
     /**
      * 只处理中文识别结果：
-     * 1. 紧挨着的重复说法并成一次（想不想要想不想要 → 想不想要）。只并 3–12 个汉字的单位，两个字的（爸爸爸爸）不动；
+     * 1. 说到一半重来的重复并成一次（想不想要想不想要爸爸的… → 想不想要爸爸的…）。只并 3–12 个汉字的单位，
+     *    两个字的（爸爸爸爸）不动；重复完就结束的（我要到了我要到了！）是强调，不动；
      * 2. 句中单独的“嗯”是说话人的停顿，换成逗号；
      * 3. “吗”后面还接着话，补一个问号；
      * 4. 一口气连着问两句，第二个问句前补逗号。
