@@ -116,13 +116,9 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -659,8 +655,8 @@ private fun SoloLayout(
                                 onReplay = onReplay, onShowCard = onShowCard,
                                 modifier = Modifier.animateItem(
                                     fadeInSpec = tween(AppMotion.ENTER_MS),
-                                    placementSpec = if (reduceMotion) null
-                                    else spring<IntOffset>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow),
+                                    // 不做位置动画：最后一条逐字变高时，上面的气泡每次都会被弹簧动画拖着走，看起来在抖、在闪
+                                    placementSpec = null,
                                     fadeOutSpec = tween(AppMotion.EXIT_MS),
                                 ),
                             )
@@ -938,8 +934,7 @@ private fun Pane(
                                     onReplay = onReplay, onShowCard = onShowCard,
                                     modifier = Modifier.animateItem(
                                         fadeInSpec = tween(AppMotion.ENTER_MS),
-                                        placementSpec = if (reduceMotion) null
-                                        else spring<IntOffset>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow),
+                                        placementSpec = null,
                                         fadeOutSpec = tween(AppMotion.EXIT_MS),
                                     ),
                                 )
@@ -1169,7 +1164,9 @@ private fun Bubble(
     val clipboard = LocalClipboardManager.current
     val haptics = rememberHaptics()
     // 长文字稍微缩小字号、放宽行距，一屏能看完整句，不用来回滑
-    val long = m.translation.length > 60
+    // 按原文长度判断（翻译开始前就知道），不会在译文逐字出来的途中突然换字号
+    val cjk = m.fromLang == Lang.ZH || m.fromLang == Lang.JA || m.fromLang == Lang.KO
+    val long = m.source.length > (if (cjk) 30 else 80)
 
     // 新气泡轻微弹性出现
     val scale = remember { androidx.compose.animation.core.Animatable(if (animateIn) 0.92f else 1f) }
@@ -1354,7 +1351,12 @@ private fun JumpToLatest(visible: Boolean, onClick: () -> Unit, modifier: Modifi
     }
 }
 
-/** 流式文字：新追加的字淡入（≈180ms），已有的字保持不动 */
+/**
+ * 流式文字：译文一段段出来时直接显示，不做逐字淡入。
+ * 以前新字先按旧的透明度画出一帧、下一帧再被设成透明后淡入，结果每出一个字就“闪”一下；
+ * 逐字出现本身已经是动效，不需要再叠加淡入。
+ */
+@Suppress("UNUSED_PARAMETER")
 @Composable
 private fun StreamingText(
     text: String,
@@ -1364,30 +1366,7 @@ private fun StreamingText(
     color: Color,
     animate: Boolean,
 ) {
-    var stable by remember { mutableIntStateOf(text.length) }
-    var prevLen by remember { mutableIntStateOf(text.length) }
-    val tail = remember { androidx.compose.animation.core.Animatable(1f) }
-    LaunchedEffect(text) {
-        if (!animate || text.length <= prevLen) {
-            stable = text.length; prevLen = text.length; tail.snapTo(1f)
-            return@LaunchedEffect
-        }
-        stable = prevLen.coerceAtMost(text.length)
-        prevLen = text.length
-        tail.snapTo(0f)
-        tail.animateTo(1f, tween(180))
-        stable = text.length
-    }
-    val cut = stable.coerceIn(0, text.length)
-    val shown = if (cut >= text.length) {
-        buildAnnotatedString { append(text) }
-    } else {
-        buildAnnotatedString {
-            append(text.substring(0, cut))
-            withStyle(SpanStyle(color = color.copy(alpha = color.alpha * tail.value))) { append(text.substring(cut)) }
-        }
-    }
-    Text(shown, fontSize = size, lineHeight = lineHeight, fontWeight = weight, color = color)
+    Text(text, fontSize = size, lineHeight = lineHeight, fontWeight = weight, color = color)
 }
 
 /** 识别中：三点依次跳动 */
