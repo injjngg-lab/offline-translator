@@ -15,6 +15,8 @@ from adult_lexicon import hotwords  # noqa: E402
 
 MIN_FREQ = int(os.environ.get("ZH_FIX_MIN_FREQ", "3"))
 CJK = re.compile(r"^[一-鿿]+$")
+# 含这些虚词的片段不改（FLEURS 检查里 是由→湿疣、其称为→骑乘位、猫是→毛虱 都是虚词凑出来的）
+FUNC = set("是由的了其为在和与及而被把将对从向也都就才又这那之所以于着过吗呢吧啊")
 
 
 def fuzzy(sy):
@@ -68,7 +70,7 @@ def correct(text):
             if k + m > len(toks):
                 continue
             w = "".join(toks[k:k + m])
-            if not (2 <= len(w) <= 4) or not CJK.match(w) or w in FORMS or WORDS.get(w, 0) >= MIN_FREQ:
+            if not (2 <= len(w) <= 4) or not CJK.match(w) or w in FORMS or WORDS.get(w, 0) >= MIN_FREQ or FUNC & set(w):
                 continue
             key = tuple(ys[starts[k]:starts[k] + len(w)])
             cand = IDX.get(key)
