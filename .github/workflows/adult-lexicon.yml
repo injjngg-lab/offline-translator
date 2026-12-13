@@ -1,0 +1,58 @@
+name: 成人词表误触发检查 + 普通句子翻译回归
+
+on:
+  push:
+    branches: [ claude/project-thread-lbp2ky ]
+    paths: [ 'tests/bench/lexicon/adult_lexicon.json', 'tests/bench/lexicon_check.py', '.github/workflows/adult-lexicon.yml' ]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install fsspec aiohttp pyarrow
+      - run: |
+          python3 tests/bench/lexicon_check.py report-lexicon.md
+          cat report-lexicon.md >> "$GITHUB_STEP_SUMMARY"
+
+  fleurs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install fsspec aiohttp pyarrow sacrebleu
+      - name: 编译 mt_cli
+        run: |
+          ABIS="" ./scripts/fetch-deps.sh
+          cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
+      - name: 下载模型
+        run: curl -fsSL -o model.gguf https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q4_K_M.gguf
+      - name: 普通句子用术语表提示词翻译
+        env: { PROMPT: glossary, N: '10' }
+        run: python3 tests/bench/mt_bench.py gen build-host/mt_cli $(nproc) out-mt3-18-gloss.json "Hy-MT3-1.8B 术语表" model.gguf
+      - uses: actions/upload-artifact@v4
+        with: { name: "mt-gloss", path: out-mt3-18-gloss.json }
+
+  score:
+    needs: fleurs
+    runs-on: ubuntu-latest
+    permissions: { actions: read, contents: read }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install "setuptools<70" fsspec aiohttp "pyarrow<17" sacrebleu unbabel-comet --extra-index-url https://download.pytorch.org/whl/cpu
+      - uses: actions/download-artifact@v4
+        with: { name: mt-gloss, path: res }
+      - uses: actions/download-artifact@v4
+        with: { name: mt-mt3-18-q4, path: res, run-id: '49016192584', github-token: "${{ github.token }}" }
+      - env: { N: '10' }
+        run: |
+          python3 tests/bench/mt_bench.py score report-gloss-quality.md res/out-mt3-18-q4.json res/out-mt3-18-gloss.json
+          cat report-gloss-quality.md >> "$GITHUB_STEP_SUMMARY"

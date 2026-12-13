@@ -3,7 +3,7 @@ name: 成人话题识别 第二轮（热词偏置 + 留出集 + 普通句子回�
 on:
   push:
     branches: [ claude/project-thread-lbp2ky ]
-    paths: [ 'tests/bench/adult_asr.py', 'tests/bench/adult_lexicon.py', '.github/workflows/adult-asr.yml' ]
+    paths: [ 'tests/bench/adult_asr.py', '.github/workflows/adult-asr.yml' ]
   workflow_dispatch:
 
 jobs:
