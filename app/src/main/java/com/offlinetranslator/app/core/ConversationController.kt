@@ -114,7 +114,7 @@ class ConversationController(context: Context, val settings: Settings, val model
     private class Segment(val id: Long, val side: Side?, val samples: FloatArray, val more: List<FloatArray> = emptyList())
 
     /** 手动结束方式下的一轮录音：说话检测切出来的各段先攒着，结束时一起处理 */
-    private class ManualTake(val side: Side?, val session: Int) {
+    private class ManualTake(val side: Side?, val session: Long) {
         private val parts = ArrayList<FloatArray>()
         private var total = 0L
         @Volatile var failed = false
