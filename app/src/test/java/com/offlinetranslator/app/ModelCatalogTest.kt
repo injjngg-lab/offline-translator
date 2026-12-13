@@ -76,7 +76,8 @@ class ModelCatalogTest {
         assertEquals(ModelCatalog.AsrKind.ZIPFORMER_TRANSDUCER, ModelCatalog.asrKind(ModelCatalog.ASR_VI))
         assertEquals(ModelCatalog.AsrKind.ZIPFORMER_TRANSDUCER, ModelCatalog.asrKind(ModelCatalog.ASR_TH))
         // 两档用到的每个识别模型都有对应的加载方式
-        QualityTier.entries.forEach { t -> ModelCatalog.allAsrPacks(t).forEach { ModelCatalog.asrKind(it) } }
+        // （Whisper 语种判断包不是识别模型，单独加载）
+        QualityTier.entries.forEach { t -> ModelCatalog.allAsrPacks(t).filter { it != ModelCatalog.LID_WHISPER }.forEach { ModelCatalog.asrKind(it) } }
     }
 
     @Test
@@ -102,7 +103,7 @@ class ModelCatalogTest {
     fun allPacksPerTier() {
         val std = ModelCatalog.allPacks("u", QualityTier.STANDARD).map { it.id }
         assertTrue("标准档不含高质量大模型", std.none { it in setOf("asr-en-parakeet-0.6b", "asr-ja-parakeet", "asr-ko-qwen3") })
-        assertEquals(listOf("asr-sensevoice", "asr-vi-30m", "asr-th", "asr-omni-300m", "asr-lo-dolphin", "asr-lid-whisper-base"),
+        assertEquals(listOf("asr-sensevoice", "asr-vi-30m", "asr-th", "asr-lo-dolphin", "asr-omni-300m", "asr-lid-whisper-base"),
             std.filter { it.startsWith("asr-") })
         val high = ModelCatalog.allPacks("u", QualityTier.HIGH).map { it.id }
         assertEquals(listOf("asr-sensevoice", "asr-en-parakeet-0.6b", "asr-ja-parakeet", "asr-vi-30m", "asr-th", "asr-ko-qwen3",
