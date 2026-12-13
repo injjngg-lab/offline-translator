@@ -29,6 +29,10 @@ object SpeechSegmenter {
     private val RE_Q_TAIL = Regex(
         "(?<![$CJK])((?:$Q_START|是[$CJK]+?还是)[$CJK]{2,}?)(?<![$NO_BREAK_BEFORE])((?:有|能|可以)[$CJK]{1,6}吗)(?![$CJK])",
     )
+    private const val PARTS = "龟头|蛋蛋|乳头|奶头|屁眼|阴蒂|奶子"
+    /** 一串不带标点的指令（龟头舔蛋蛋吸蛋蛋）：部位名后面紧跟“动作+部位”时断开 */
+    private val RE_PART_VERB = Regex("(?<=$PARTS)(?=[舔吸含亲揉咬](?:我的|你的|爸爸的)?(?:$PARTS|鸡巴|逼))")
+    private val RE_OPEN_MOUTH = Regex("(?<=嘴张开)(?=[$CJK])(?![点些了啊呀吧嘛着])")
     private val RE_SENT_NOSPACE = Regex("[^。？！?!…；;\\n]+[。？！?!…；;\\n]*")
     private val RE_SENT_SPACE = Regex("(?<=[.?!…;])[$WS]+|\\n+")
     private val RE_PART_NOSPACE = Regex("[^，,、]+[，,、]*")
@@ -57,8 +61,13 @@ object SpeechSegmenter {
         t = RE_MA.replace(t, "吗？")
         t = RE_QQ.replace(t, "，")
         t = RE_Q_TAIL.replace(t, "$1，$2")
+        t = RE_PART_VERB.replace(t, "，")
+        t = RE_OPEN_MOUTH.replace(t, "，")
         return t
     }
+
+    /** 一句话有多少“字”：中日泰按字数，英/越/韩等按 3 个字母算 1 */
+    fun units(text: String, lang: String): Int = len(text.pyStrip(), lang)
 
     private fun len(s: String, lang: String): Int {
         val n = s.codePointCount(0, s.length)

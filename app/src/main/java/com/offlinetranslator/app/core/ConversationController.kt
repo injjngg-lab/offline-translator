@@ -510,6 +510,8 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     fun clear() {
         interruptSpeaking()
+        // 清空对话就是另起话题：不把前面的亲密语境带过来
+        com.offlinetranslator.app.mt.AdultContext.reset()
         _state.update { it.copy(messages = emptyList()) }
         // 清空屏幕后另起一段对话记录
         scope.launch { runCatching { historyStore.startSession(settings.myLang, settings.partnerLang) } }
@@ -520,6 +522,8 @@ class ConversationController(context: Context, val settings: Settings, val model
     /** 语言改变后释放用不到的模型，节省内存 */
     fun onLanguagesChanged() {
         stopListening()
+        // 换了语言（包括对调）多半是换了场合：不把前面的亲密语境带过来
+        com.offlinetranslator.app.mt.AdultContext.reset()
         val langs = listOf(settings.myLang, settings.partnerLang)
         scope.launch(Dispatchers.Default) {
             recognizer.retainOnly(langs)

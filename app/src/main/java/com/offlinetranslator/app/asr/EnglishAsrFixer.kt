@@ -1,0 +1,77 @@
+package com.offlinetranslator.app.asr
+
+/**
+ * 英语识别结果的后处理（纯文本规则，不依赖模型）。
+ *
+ * 1. 口语里的钟点：人说 "six-forty"，识别出来是 "640"，翻译就当成编号（“在640号上”“改到715号”）。
+ *    只在明显是在说时间的位置才改成 "6:40"：
+ *    - by / until / till / at / before / after 后面，且数字后面是句末、标点或 am/pm、and、but 这类词
+ *      （"at 215 Main Street" 这种后面跟着名词的不动）；
+ *    - pushed back to / delayed to / moved to 这类改时间的说法后面；
+ *    - "on the 640"（六点四十那一班）；
+ *    - "640 is when …"；
+ *    - 同一段话里已经认定是时间的数字，再单独出现时一并改（前面是 flight / gate / room 之类的不动）。
+ *    数字要像个钟点：1–12 点、分钟 01–59（整点人们说 "six o'clock"，识别不出 600，不处理）。
+ * 2. 常见专名被拆成普通词：Chicago O'Hare 识别成 "Chicago or Hare"，翻译成“芝加哥或哈雷”。
+ */
+object EnglishAsrFixer {
+    private const val NUM = "(\\d{3,4})"
+    /** 数字后面是这些才算时间：句末、标点、am/pm 或一个不会被数字修饰的词 */
+    private const val AFTER = "(?=\\s*(?:$|[.,;:!?)]|(?:a\\.?m\\.?|p\\.?m\\.?|and|but|or|so|then|if|when|is|was|tomorrow|today|tonight|sharp|instead|now|at|on|from|for|this|because)\\b))"
+    private val I = RegexOption.IGNORE_CASE
+
+    private val TIME_RULES = listOf(
+        Regex("\\b(by|until|till|at|before|after)\\s+$NUM\\b$AFTER", I),
+        Regex("\\b(pushed back to|pushed to|moved to|delayed to|delayed until|delayed till|rescheduled to|rescheduled for|brought forward to)\\s+$NUM\\b$AFTER", I),
+        Regex("\\b(on the)\\s+$NUM\\b(?=\\s*(?:$|[.,;:!?)]|(?:flight|train|bus|ferry|one|and|but|or|so|if)\\b))", I),
+    )
+    private val TIME_IS_WHEN = Regex("\\b$NUM\\b(?=\\s+is when\\b)", I)
+    /** 前面是这些词的数字是编号，不是时间 */
+    private val LABEL_BEFORE = Regex("(?:flight|gate|room|number|no\\.|row|seat|platform|track|bus|route|page|code|pin|extension|ext\\.|[#$€£¥])\\s*$", I)
+    private val UNIT_AFTER = Regex("^\\s*(?:%|percent|dollars?|bucks|euros?|pounds?|yuan|people|persons?|passengers?|miles?|kilometers?|km|meters?|metres?|feet|foot|degrees?|times|years?|months?|weeks?|days?|hours?|minutes?|seconds?|points?|pages?|grams?|kilos?|kg|lbs?|calories|[.:/-]?\\d)", I)
+
+    private val NAME_RULES = listOf(
+        Regex("\\bChicago('s)?,? (?:or|oh|o|a|all|of) ?hare\\b", I) to "Chicago$1 O'Hare",
+        Regex("\\b(?:oh|o) ?hare (airport|international)\\b", I) to "O'Hare $1",
+    )
+
+    /** 像钟点的数字 → "h:mm"；不像就返回 null */
+    internal fun asTime(digits: String): String? {
+        val n = digits.toIntOrNull() ?: return null
+        val h = n / 100
+        val m = n % 100
+        if (h !in 1..12 || m !in 1..59) return null
+        return "$h:${m.toString().padStart(2, '0')}"
+    }
+
+    fun fix(text: String): String {
+        if (text.isEmpty()) return text
+        var t = text
+        for ((re, rep) in NAME_RULES) t = re.replace(t, rep)
+        if (!t.any { it.isDigit() }) return t
+        val times = LinkedHashSet<String>()
+        for (re in TIME_RULES) {
+            t = re.replace(t) { m ->
+                val time = asTime(m.groupValues[2]) ?: return@replace m.value
+                times += m.groupValues[2]
+                m.value.substring(0, m.groups[2]!!.range.first - m.range.first) + time
+            }
+        }
+        t = TIME_IS_WHEN.replace(t) { m ->
+            val time = asTime(m.groupValues[1]) ?: return@replace m.value
+            if (LABEL_BEFORE.containsMatchIn(t.substring(0, m.range.first))) return@replace m.value
+            times += m.groupValues[1]
+            time
+        }
+        // 这段话里已经认定是时间的数字，再单独出现时一并改
+        for (d in times) {
+            val time = asTime(d) ?: continue
+            t = Regex("(?<![\\d:.])$d(?![\\d:])").replace(t) { m ->
+                val before = t.substring(0, m.range.first)
+                val after = t.substring(m.range.last + 1)
+                if (LABEL_BEFORE.containsMatchIn(before) || UNIT_AFTER.containsMatchIn(after)) m.value else time
+            }
+        }
+        return t
+    }
+}
