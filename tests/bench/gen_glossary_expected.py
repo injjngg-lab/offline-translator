@@ -20,7 +20,10 @@ for p in sorted((ROOT / "tests/adult_dialogue").glob("**/*.jsonl")):
     for line in p.read_text(encoding="utf-8").splitlines():
         c = json.loads(line)
         k = (c["src_lang"], c["tgt_lang"])
-        if per_dir.get(k, 0) >= 8 or (c["src"], *k) in seen:
+        if (c["src"], *k) in seen:
+            per_dir[k] = per_dir.get(k, 0) + 1  # 已经收过的也算数，重跑不会越加越多
+            continue
+        if per_dir.get(k, 0) >= 8:
             continue
         per_dir[k] = per_dir.get(k, 0) + 1
         items.append((c["src"], *k))

@@ -157,10 +157,10 @@
    "en_gloss": "do you want it?",
    "forms": {
     "zh": [
-     "@想不想要",
-     "@想要吗",
      "@想不想被操",
-     "@想不想被干"
+     "@想不想被干",
+     "@想不想要啊",
+     "@想要吗"
     ],
     "en": [
      "@do you want it",
@@ -1048,6 +1048,51 @@
    "target": {
     "zh": "爸爸操你的骚逼",
     "en": "daddy's fucking your slutty pussy"
+   }
+  },
+  {
+   "id": "r5_want_daddys_big_cock",
+   "cat": "dirty talk",
+   "zh_gloss": "想不想要爸爸的大鸡巴",
+   "en_gloss": "do you want daddy's big cock",
+   "forms": {
+    "zh": [
+     "想不想要爸爸的大鸡巴",
+     "想要爸爸的大鸡巴吗",
+     "要不要爸爸的大鸡巴",
+     "想不想要爸爸的大肉棒",
+     "想不想吃爸爸的大鸡巴"
+    ],
+    "en": [
+     "do you want daddy's big cock"
+    ]
+   },
+   "target": {
+    "zh": "想不想要爸爸的大鸡巴",
+    "en": "do you want daddy's big cock"
+   }
+  },
+  {
+   "id": "r5_daddys_cock_good_q",
+   "cat": "dirty talk",
+   "zh_gloss": "爸爸的鸡巴爽不爽",
+   "en_gloss": "does daddy's cock feel good",
+   "forms": {
+    "zh": [
+     "爸爸的鸡巴爽不爽",
+     "爸爸的大鸡巴爽不爽",
+     "爸爸的鸡巴爽吗",
+     "爸爸的大鸡巴爽吗",
+     "爸爸的鸡巴舒不舒服",
+     "爸爸的大鸡巴舒不舒服"
+    ],
+    "en": [
+     "does daddy's cock feel good"
+    ]
+   },
+   "target": {
+    "zh": "爸爸的鸡巴爽不爽",
+    "en": "does daddy's cock feel good"
    }
   }
  ],

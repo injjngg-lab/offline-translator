@@ -6,6 +6,11 @@ on:
   pull_request:
   workflow_dispatch:
 
+# 同一个分支/PR 连续推送时只跑最新的一次：旧的还在跑会和新的同时往 apk-latest 传安装包，互相顶掉（上传 404）
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: 编译安装包 + 单元测试
