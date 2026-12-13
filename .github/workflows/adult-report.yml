@@ -1,0 +1,25 @@
+name: 成人话题翻译 中间报告（汇总已完成的结果）
+
+on:
+  push:
+    branches: [ claude/project-thread-lbp2ky ]
+    paths: [ '.github/workflows/adult-report.yml' ]
+  workflow_dispatch:
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    permissions: { actions: read, contents: read }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "adult-mt*", merge-multiple: true, path: r1, run-id: '49054831006', github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "adult2-*", merge-multiple: true, path: r2, run-id: '49057454533', github-token: "${{ github.token }}" }
+      - name: 报告
+        run: |
+          ls r1 r2
+          echo "===== 第一轮（只有第一套 16 句）"
+          python3 tests/bench/adult_mt.py report rep1.md $(ls r1/adult-*.json)
+          echo "===== 第二轮（两套）"
+          python3 tests/bench/adult_mt.py report rep2.md $(ls r2/adult-*.json)
