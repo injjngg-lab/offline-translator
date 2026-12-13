@@ -84,8 +84,9 @@ class SpeechRecognizer(
             return picked to fixZh(cleanup(r.text, picked), picked, ModelCatalog.ASR_SENSEVOICE)
         }
         // 专用模型加载或识别出错（如内存不足）时不让这句话失败，退回 SenseVoice 的结果
+        // 专用模型的结果同样要过后处理（英语的口语钟点、常见听错）：以前这条路漏了，高质量档自动模式下英语后处理不生效
         val text = try {
-            cleanup(decode(pack, samples).text, picked)
+            fixZh(cleanup(decode(pack, samples).text, picked), picked, pack)
         } catch (e: Exception) {
             fixZh(cleanup(r.text, picked), picked, ModelCatalog.ASR_SENSEVOICE)
         }
