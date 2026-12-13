@@ -27,8 +27,11 @@ TMP=/data/local/tmp/ot
 adb shell rm -rf $TMP
 adb shell mkdir -p $TMP/models $TMP/testdata
 adb shell df -h /data
+# 老挝/印地/马来语的模型（约 1 GB）模拟器存储放不下，整机测试也用不到；它们在“真实模型测试”里用电脑版验证
+SKIP=" asr-lid-whisper-base asr-lo-dolphin asr-omni-300m tts-lo-mms "
 for d in "$MODELS"/*/; do
   id=$(basename "$d")
+  [[ "$SKIP" == *" $id "* ]] && { echo "跳过模型 $id"; continue; }
   echo "推送模型 $id"
   push_dir "$d" "$TMP/models/" || { echo "模型 $id 推送失败"; exit 1; }
 done
