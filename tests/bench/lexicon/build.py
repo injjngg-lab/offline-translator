@@ -113,6 +113,22 @@ def merge_phrases(concepts):
                 c["forms"][l] = list(dict.fromkeys(c["forms"].get(l, []) + forms))
         for cid, langs in doc.get("prefer", {}).items():
             by_id[cid]["target"].update(langs)
+    # 第三轮及以后的说法优先：同一个说法如果在别的意思里是 ~（只在成人语境触发），去掉那边的，
+    # 否则同样长的说法按词表顺序先命中旧意思（母狗→submissive 而不是 little bitch）
+    claimed = {}
+    for doc in docs:
+        for nc in doc.get("concepts", []):
+            for l, forms in nc["forms"].items():
+                for f in forms:
+                    claimed.setdefault(l, {})[f.lstrip("~@").lower()] = nc["id"]
+        for cid, langs in doc.get("add", {}).items():
+            for l, forms in langs.items():
+                for f in forms:
+                    claimed.setdefault(l, {})[f.lstrip("~@").lower()] = cid
+    for c in concepts:
+        for l, forms in list(c["forms"].items()):
+            cl = claimed.get(l, {})
+            c["forms"][l] = [f for f in forms if not (f.startswith("~") and cl.get(f[1:].lower(), c["id"]) != c["id"])]
     for c in concepts:  # 没写译法的语言用第一个说法
         for l, forms in c["forms"].items():
             if l not in c["target"] and forms:

@@ -2,7 +2,8 @@ name: 成人对话口语翻译评测（多模型）
 
 on:
   pull_request:
-    paths: [ 'tests/adult_dialogue/**', 'tests/bench/adult_lexicon.py', 'tests/bench/lexicon/adult_lexicon.json', '.github/workflows/adult-dialogue-eval.yml' ]
+    # 很慢（几个小时）：只在改动这个触发文件时跑，改词表/测试集不自动跑
+    paths: [ 'tests/adult_dialogue/run-ci-eval.txt' ]
   workflow_dispatch:
 
 permissions:
