@@ -67,13 +67,16 @@ class TermGlossary private constructor(
         private val NON_WORD = Regex("[^\\p{L}\\p{N}_]+")
 
         @Volatile private var shared: TermGlossary? = null
+        /** 最近一次加载失败的原因（诊断用） */
+        @Volatile var loadError: Throwable? = null
+            private set
 
         /** App 启动后在后台调用一次；加载前或加载失败时 [current] 为 null，翻译照常（不加术语） */
         fun load(context: Context) {
             if (shared != null) return
             shared = runCatching {
                 parse(context.assets.open("lexicon/adult_lexicon.json").bufferedReader().use { it.readText() })
-            }.onFailure { android.util.Log.w("TermGlossary", "术语表加载失败", it) }.getOrNull()
+            }.onFailure { loadError = it; android.util.Log.w("TermGlossary", "术语表加载失败", it) }.getOrNull()
         }
 
         val current: TermGlossary? get() = shared

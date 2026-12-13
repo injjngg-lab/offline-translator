@@ -144,7 +144,10 @@ class OnDeviceTest {
         com.offlinetranslator.app.mt.TermGlossary.load(app)
         com.offlinetranslator.app.asr.ChineseHomophoneFixer.load(app)
         val fixer = com.offlinetranslator.app.asr.ChineseHomophoneFixer.current
-        assertTrue("同音纠错表未加载", fixer != null)
+        assertTrue(
+            "同音纠错表未加载：" + (com.offlinetranslator.app.asr.ChineseHomophoneFixer.loadError?.stackTraceToString()?.take(2000)),
+            fixer != null,
+        )
         val t = System.currentTimeMillis()
         val (out, _) = fixer!!.correct("我好像得了令病，撒尿的时候很痛。")
         log("同音纠错 (${System.currentTimeMillis() - t} ms): $out")

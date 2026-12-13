@@ -72,19 +72,22 @@ class ChineseHomophoneFixer(
         private fun isCjk(s: String) = s.isNotEmpty() && s.all { it in '一'..'鿿' }
 
         @Volatile private var shared: ChineseHomophoneFixer? = null
+        /** 最近一次加载失败的原因（诊断用） */
+        @Volatile var loadError: Throwable? = null
+            private set
         val current: ChineseHomophoneFixer? get() = shared
 
         /** 在后台线程调用（读约 1.7MB 压缩词典）；需要术语表先加载 */
         fun load(context: Context) {
             if (shared != null) return
-            val glossary = TermGlossary.current ?: return
+            val glossary = TermGlossary.current ?: run { loadError = IllegalStateException("术语表未加载", TermGlossary.loadError); return }
             shared = runCatching {
                 create(
                     context.assets.open("zh_fix/jieba_words.txt.gz"),
                     context.assets.open("zh_fix/char_pinyin.tsv"),
                     glossary.hotwords(Lang.ZH),
                 )
-            }.onFailure { android.util.Log.w("ZhFix", "同音纠错加载失败", it) }.getOrNull()
+            }.onFailure { loadError = it; android.util.Log.w("ZhFix", "同音纠错加载失败", it) }.getOrNull()
         }
 
         fun create(dictGz: InputStream, pinyinTsv: InputStream, zhForms: List<String>): ChineseHomophoneFixer {
