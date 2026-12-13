@@ -17,11 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: hy-mt3-1.8b, repo: tencent/Hy-MT3-1.8B-GGUF, pick: q4_k_m, variants: "prod style_ctx" }
-          - { name: hy-mt3-7b, repo: tencent/Hy-MT3-7B-GGUF, pick: q4_k_m, variants: "prod style_ctx" }
-          - { name: qwen3.5-9b-abliterated, search: "Qwen3.5-9B abliterated GGUF", pick: q4_k_m, variants: "style_ctx", suffix: " /no_think" }
-          - { name: qwen3-8b-abliterated, repo: mradermacher/Huihui-Qwen3-8B-abliterated-v2-GGUF, pick: q4_k_m, variants: "style_ctx", suffix: " /no_think" }
-          - { name: gemma-3-12b-abliterated, repo: mlabonne/gemma-3-12b-it-abliterated-GGUF, pick: q4_k_m, variants: "style_ctx" }
+          # 通用大模型（Gemma-3-12B、Qwen3.5-9B、Qwen3-8B 无审查版）12-13 已比过：准确率低或慢到跑不完，不再跑
+          - { name: hy-mt3-1.8b, repo: tencent/Hy-MT3-1.8B-GGUF, pick: q4_k_m, variants: "style_ctx_split", sets: "cases heldout2" }
+          - { name: hy-mt3-7b, repo: tencent/Hy-MT3-7B-GGUF, pick: q4_k_m, variants: "style_ctx_split", sets: "cases heldout2" }
     steps:
       - uses: actions/checkout@v4
       - name: 释放磁盘空间
@@ -47,7 +45,7 @@ jobs:
         env: { PROMPT_SUFFIX: "${{ matrix.suffix }}" }
         run: |
           for v in ${{ matrix.variants }}; do
-            for s in cases heldout; do
+            for s in ${{ matrix.sets }}; do
               python3 tests/adult_dialogue/eval.py build-host/mt_cli model.gguf $(nproc) $v out-${{ matrix.name }}-$s-$v.jsonl --set=$s | tee res-${{ matrix.name }}-$s-$v.txt
             done
           done
