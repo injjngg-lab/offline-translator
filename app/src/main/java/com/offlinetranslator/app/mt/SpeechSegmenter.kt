@@ -1,0 +1,168 @@
+package com.offlinetranslator.app.mt
+
+/**
+ * 成人语境下翻译前的整理：去掉口头重复、补上识别漏掉的断句、把长话拆成短句分别翻译，再把译文接起来。
+ * 必须与 tests/adult_dialogue/segment.py 逐条一致（SpeechSegmenterTest 用 segment_expected.json 核对）。
+ *
+ * 为什么要拆：1.8B 翻译模型遇到一长串没有主语的短句（床上说话就是这样）会把人称、结构搅在一起，
+ * 词表提示一多还互相打架；一句一句翻，每句只带自己的提示，结果稳得多。只在成人语境用，普通对话不动。
+ */
+object SpeechSegmenter {
+    /** 一句超过这么多字（英/越/韩按 3 个字母算 1）才按逗号再拆 */
+    const val SOFT_OVER = 18
+    /** 整句不超过这么多字就不拆 */
+    const val WHOLE_MAX = 20
+
+    private val NOSPACE = setOf("zh", "ja", "th")
+    private const val HARD = "。？！?!…；;\n"
+    private const val SOFT = "，,、"
+    private const val CJK = "\\u4e00-\\u9fff"
+    private const val Q_START = "能不能|可不可以|可以不可以|有没有|是不是|想不想|要不要"
+    private const val NO_BREAK_BEFORE = "你我他她它您们这那的地得不要想看问说道知就都还才也又但可总于只算正真若如既老却便倒需重主所没"
+    private const val TAIL = "啊呀哇哦噢嗯呃"
+    private const val WS = " \\t\\r\\n\\u00a0\\u3000"
+
+    private val RE_REPEAT = Regex("([$CJK]{3,12}?)(?:[，,、 ]*\\1)+")
+    private val RE_HM = Regex("(?<=[$CJK])(?<![${TAIL}哼])嗯(?=[$CJK])(?![${TAIL}哼])")
+    private val RE_MA = Regex("吗(?=[$CJK])(?!啡)")
+    private val RE_QQ = Regex("(?<=[$CJK]{5})(?<![$NO_BREAK_BEFORE])(?=$Q_START)")
+    private val RE_Q_TAIL = Regex(
+        "(?<![$CJK])((?:$Q_START|是[$CJK]+?还是)[$CJK]{2,}?)(?<![$NO_BREAK_BEFORE])((?:有|能|可以)[$CJK]{1,6}吗)(?![$CJK])",
+    )
+    private val RE_SENT_NOSPACE = Regex("[^。？！?!…；;\\n]+[。？！?!…；;\\n]*")
+    private val RE_SENT_SPACE = Regex("(?<=[.?!…;])[$WS]+|\\n+")
+    private val RE_PART_NOSPACE = Regex("[^，,、]+[，,、]*")
+    private val RE_TAIL = Regex("(.*?[$CJK]{3})[$TAIL]+([${Regex.escape(HARD)}]*)", RegexOption.DOT_MATCHES_ALL)
+    private val RE_Q_END = Regex("(吗|呢|么|没有)$")
+    private val RE_A_NOT_A = Regex("([$CJK])不\\1")
+    private val RE_Q_BEGIN = Regex("^($Q_START)")
+
+    /**
+     * 只处理中文识别结果：
+     * 1. 紧挨着的重复说法并成一次（想不想要想不想要 → 想不想要）。只并 3–12 个汉字的单位，两个字的（爸爸爸爸）不动；
+     * 2. 句中单独的“嗯”是说话人的停顿，换成逗号；
+     * 3. “吗”后面还接着话，补一个问号；
+     * 4. 一口气连着问两句，第二个问句前补逗号。
+     */
+    fun tidy(text: String, lang: String): String {
+        if (lang != "zh") return text
+        var t = text
+        while (true) {
+            val next = RE_REPEAT.replace(t, "$1")
+            if (next == t) break
+            t = next
+        }
+        t = RE_HM.replace(t, "，")
+        t = RE_MA.replace(t, "吗？")
+        t = RE_QQ.replace(t, "，")
+        t = RE_Q_TAIL.replace(t, "$1，$2")
+        return t
+    }
+
+    private fun len(s: String, lang: String): Int {
+        val n = s.codePointCount(0, s.length)
+        return if (lang in NOSPACE) n else (n + 2) / 3
+    }
+
+    private fun String.rstrip(chars: String) = trimEnd { it in chars }
+    private fun String.strip(chars: String) = trim { it in chars }
+    /** Python 的 str.strip()：去掉首尾的空白 */
+    private fun isPySpace(c: Char) = c.isWhitespace() || c == '\u001c' || c == '\u001d' || c == '\u001e' || c == '\u001f' || c == '\u0085'
+    private fun String.pyStrip() = trim { isPySpace(it) }
+    private fun String.pyRstrip() = trimEnd { isPySpace(it) }
+
+    /**
+     * 整句不超过 [wholeMax] 个字（英/越/韩按 3 个字母算 1）就不拆：短短两三句连在一起翻，上下文更完整。
+     * 超过了先按句末标点拆；中文里一句超过 [softOver] 个字再按逗号拆，不到 3 个字的小片段并到后一段（最后一段并到前一段）。
+     * 只有中文按逗号拆：中文口语一串短句都不带主语，其他语言没有这个问题，拆了反而丢上下文。
+     */
+    fun split(text: String, lang: String, softOver: Int = SOFT_OVER, wholeMax: Int = WHOLE_MAX): List<String> {
+        val t = text.pyStrip()
+        if (t.strip("$SOFT$HARD ").isEmpty()) return emptyList()
+        if (len(t, lang) <= wholeMax) return listOf(t)
+        val sents = if (lang in NOSPACE) RE_SENT_NOSPACE.findAll(t).map { it.value }.toList() else t.split(RE_SENT_SPACE)
+        val out = ArrayList<String>()
+        for (raw in sents) {
+            val s = raw.pyStrip()
+            if (s.strip("$SOFT$HARD ").isEmpty()) continue
+            if (lang != "zh" || len(s, lang) <= softOver) {
+                out += s
+                continue
+            }
+            var cur = ""
+            for (m in RE_PART_NOSPACE.findAll(s)) {
+                val p = m.value
+                if (cur.isEmpty()) {
+                    cur = p
+                } else if (len(cur.rstrip("$SOFT "), lang) < 3) {
+                    cur += p
+                } else {
+                    out += cur
+                    cur = p
+                }
+            }
+            if (cur.isNotEmpty()) {
+                if (out.isNotEmpty() && len(cur.rstrip("$SOFT$HARD "), lang) < 3 && out.last().last() in SOFT) {
+                    out[out.size - 1] = out.last() + cur
+                } else {
+                    out += cur
+                }
+            }
+        }
+        return out
+    }
+
+    /** 送去翻译的片段：去掉末尾的逗号；中文再去掉句尾的语气字（屁股抬起来啊 → 屁股抬起来），剩下不到 3 个字的不去 */
+    fun cleanPiece(piece: String, lang: String): String {
+        var p = piece.pyStrip().rstrip("$SOFT ")
+        if (lang == "zh") {
+            val m = RE_TAIL.matchEntire(p)
+            if (m != null && m.groupValues[1].last() !in TAIL) p = m.groupValues[1] + m.groupValues[2]
+        }
+        return p
+    }
+
+    fun isQuestion(piece: String, lang: String): Boolean {
+        var p = piece.trimEnd(' ')
+        if (p.endsWith("?") || p.endsWith("？")) return true
+        if (lang != "zh") return false
+        p = p.rstrip(HARD + TAIL)
+        return RE_Q_END.containsMatchIn(p) || RE_A_NOT_A.containsMatchIn(p) || RE_Q_BEGIN.containsMatchIn(p)
+    }
+
+    /** 英语/越南语句首字母大写（流式显示时每段开头也用） */
+    fun capitalize(t: String, tgt: String): String =
+        if ((tgt == "en" || tgt == "vi") && t.isNotEmpty() && t[0].isLowerCase()) t.substring(0, 1).uppercase() + t.substring(1) else t
+
+    /**
+     * 一段译文的收尾：去掉首尾空白和结尾的逗号；句首大写；原文是问句而译文没有问号就补上。
+     * 分成几段翻的（[sole] 为 false）每段没有句末标点还要补句号，好接成一整段；整句只有一段时不补句号。
+     */
+    fun polish(out: String, srcPiece: String, src: String, tgt: String, sole: Boolean = false): String {
+        var t = out.pyStrip()
+        while (t.isNotEmpty() && t.last() in ",，、") t = t.dropLast(1).pyRstrip()
+        if (t.isEmpty()) return t
+        t = capitalize(t, tgt)
+        val q = isQuestion(srcPiece, src)
+        val wide = tgt == "zh" || tgt == "ja"
+        if (q && t.last() in ".。" && !t.endsWith("..") && !t.endsWith("。。")) {
+            t = t.dropLast(1).pyRstrip()
+            if (t.isEmpty()) return t
+        }
+        if (t.last() !in END_OK) {
+            if (q) t += if (wide) "？" else "?"
+            else if (!sole) t += if (wide) "。" else "."
+        }
+        return t
+    }
+
+    private const val END_OK = ".?!。？！…~～♡♥\"'”’)）"
+
+    fun joiner(tgt: String): String = if (tgt == "zh" || tgt == "ja") "" else " "
+
+    fun join(pieces: List<String>, tgt: String): String = pieces.filter { it.isNotEmpty() }.joinToString(joiner(tgt))
+
+    /** 整理并拆成要分别翻译的片段 */
+    fun segments(text: String, lang: String, softOver: Int = SOFT_OVER): List<String> =
+        split(tidy(text, lang), lang, softOver).map { cleanPiece(it, lang) }.filter { it.isNotEmpty() }
+}

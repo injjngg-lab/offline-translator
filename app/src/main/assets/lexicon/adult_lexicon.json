@@ -4320,7 +4320,11 @@
 "~使劲",
 "~大力点",
 "~重一点",
-"~猛一点"
+"~猛一点",
+"@用劲",
+"@使劲",
+"@用点力",
+"@再用劲"
 ],
 "en": [
 "harder",
@@ -14767,9 +14771,7 @@
 "flogger",
 "~paddle",
 "~paddling",
-"~whip",
-"~whipping",
-"~flogging"
+"~whip"
 ],
 "ja": [
 "スパンキング",
@@ -24145,7 +24147,6 @@
 ],
 "en": [
 "@daddy",
-"@daddy's",
 "who's your daddy"
 ],
 "ja": [
@@ -24263,7 +24264,10 @@
 "屁股翘高",
 "屁股再高点",
 "@撅起来",
-"@撅高点"
+"@撅高点",
+"屁股抬起",
+"把屁股抬起来",
+"屁股抬高点"
 ],
 "en": [
 "ass up",
@@ -24400,7 +24404,11 @@
 "把腿分开",
 "张开腿",
 "腿打开",
-"把腿打开"
+"把腿打开",
+"腿掰开",
+"把腿掰开",
+"掰开腿",
+"腿再张开点"
 ],
 "en": [
 "spread your legs",
@@ -24696,21 +24704,12 @@
 "forms": {
 "zh": [
 "射嘴里",
-"射我嘴里",
-"射你嘴里",
 "射在嘴里",
-"射在我嘴里",
-"射在你嘴里",
 "射到嘴里",
-"射到我嘴里",
 "口爆"
 ],
 "en": [
-"cum in my mouth",
-"cum in your mouth",
-"cum in her mouth",
-"come in my mouth",
-"come in your mouth"
+"cum in her mouth"
 ],
 "ja": [
 "口の中に出して",
@@ -24753,7 +24752,7 @@
 },
 "target": {
 "zh": "射嘴里",
-"en": "cum in my mouth",
+"en": "cum in mouth",
 "ja": "口に出して",
 "ko": "입에 싸",
 "th": "แตกในปาก",
@@ -26190,6 +26189,1055 @@
 "target": {
 "zh": "快到了",
 "en": "so close"
+}
+},
+{
+"id": "r5_daddys",
+"cat": "称呼",
+"zh_gloss": "爸爸的（床上自称）",
+"en_gloss": "daddy's",
+"forms": {
+"zh": [
+"@爸爸的"
+],
+"en": [
+"@daddy's"
+]
+},
+"target": {
+"zh": "爸爸的",
+"en": "daddy's"
+}
+},
+{
+"id": "r5_tell_daddy",
+"cat": "称呼",
+"zh_gloss": "告诉爸爸",
+"en_gloss": "tell daddy",
+"forms": {
+"zh": [
+"@告诉爸爸",
+"@跟爸爸说"
+],
+"en": [
+"@tell daddy"
+]
+},
+"target": {
+"zh": "告诉爸爸",
+"en": "tell daddy"
+}
+},
+{
+"id": "r5_daddy_fuck_good",
+"cat": "dirty talk",
+"zh_gloss": "爸爸操得你爽不爽",
+"en_gloss": "do you like how daddy fucks you",
+"forms": {
+"zh": [
+"爸爸操的你爽不爽",
+"爸爸操得你爽不爽",
+"爸爸干的你爽不爽",
+"爸爸干得你爽不爽",
+"爸爸操你爽不爽",
+"爸爸干你爽不爽",
+"爸爸操的爽不爽",
+"爸爸操得爽不爽",
+"爸爸操的你舒不舒服",
+"爸爸操得你舒不舒服"
+],
+"en": [
+"do you like how daddy fucks you",
+"does daddy fuck you good",
+"you like how daddy fucks you"
+]
+},
+"target": {
+"zh": "爸爸操得你爽不爽",
+"en": "do you like how daddy fucks you"
+}
+},
+{
+"id": "r5_i_fuck_good",
+"cat": "dirty talk",
+"zh_gloss": "操得你爽不爽",
+"en_gloss": "do you like how I fuck you",
+"forms": {
+"zh": [
+"操的你爽不爽",
+"操得你爽不爽",
+"干的你爽不爽",
+"干得你爽不爽",
+"我操的你爽不爽",
+"我操得你爽不爽",
+"操你爽不爽",
+"干你爽不爽",
+"操的你舒不舒服",
+"操得你舒不舒服",
+"操的你爽吗",
+"操得你爽吗"
+],
+"en": [
+"do you like how i fuck you",
+"you like how i fuck you",
+"am i fucking you good"
+]
+},
+"target": {
+"zh": "操得你爽不爽",
+"en": "do you like how I fuck you"
+}
+},
+{
+"id": "r5_fucked_good",
+"cat": "dirty talk",
+"zh_gloss": "被操得爽不爽",
+"en_gloss": "does it feel good getting fucked",
+"forms": {
+"zh": [
+"操的爽不爽",
+"操得爽不爽",
+"干的爽不爽",
+"干得爽不爽",
+"被操的爽不爽",
+"被操得爽不爽",
+"被干的爽不爽",
+"被干得爽不爽",
+"挨操爽不爽",
+"被操爽不爽"
+],
+"en": [
+"does it feel good getting fucked",
+"do you like getting fucked",
+"you like getting fucked"
+]
+},
+"target": {
+"zh": "被操得爽不爽",
+"en": "does it feel good getting fucked"
+}
+},
+{
+"id": "r5_feel_good_q",
+"cat": "反应",
+"zh_gloss": "爽不爽",
+"en_gloss": "does it feel good?",
+"forms": {
+"zh": [
+"@爽不爽",
+"@舒不舒服",
+"@爽吗",
+"@舒服吗"
+],
+"en": [
+"@does it feel good",
+"@does that feel good",
+"@feel good?"
+]
+},
+"target": {
+"zh": "爽不爽",
+"en": "does it feel good"
+}
+},
+{
+"id": "r5_want_it_q",
+"cat": "反应",
+"zh_gloss": "想不想要",
+"en_gloss": "do you want it?",
+"forms": {
+"zh": [
+"@想不想要",
+"@想要吗",
+"@想不想被操",
+"@想不想被干"
+],
+"en": [
+"@do you want it",
+"@you want it"
+]
+},
+"target": {
+"zh": "想不想要",
+"en": "do you want it"
+}
+},
+{
+"id": "r5_slutty_pussy",
+"cat": "dirty talk",
+"zh_gloss": "你这骚逼",
+"en_gloss": "your slutty pussy",
+"forms": {
+"zh": [
+"你这骚逼",
+"你的骚逼",
+"你这个骚逼",
+"你那骚逼",
+"这骚逼"
+],
+"en": [
+"your slutty pussy",
+"that slutty pussy",
+"slutty little pussy"
+]
+},
+"target": {
+"zh": "你这骚逼",
+"en": "your slutty pussy"
+}
+},
+{
+"id": "r5_spread_pussy",
+"cat": "指令",
+"zh_gloss": "把逼掰开",
+"en_gloss": "spread your pussy",
+"forms": {
+"zh": [
+"把逼扒开",
+"逼扒开",
+"扒开逼",
+"把逼掰开",
+"逼掰开",
+"掰开逼",
+"把小穴掰开",
+"掰开小穴",
+"扒开小穴",
+"把逼分开",
+"@自己掰开",
+"@用手掰开",
+"@用手扒开"
+],
+"en": [
+"spread your pussy",
+"spread your lips",
+"spread it open",
+"spread yourself open",
+"spread your pussy lips"
+]
+},
+"target": {
+"zh": "把逼掰开",
+"en": "spread your pussy"
+}
+},
+{
+"id": "r5_legs_up",
+"cat": "指令",
+"zh_gloss": "腿抬起来",
+"en_gloss": "legs up",
+"forms": {
+"zh": [
+"@腿抬高",
+"@腿抬起来",
+"@把腿抬起来",
+"@把腿抬高",
+"@腿举起来",
+"@腿架起来",
+"@把腿架起来",
+"@腿翘起来"
+],
+"en": [
+"@legs up",
+"@lift your legs",
+"@legs in the air",
+"@put your legs up",
+"@legs on my shoulders"
+]
+},
+"target": {
+"zh": "腿抬起来",
+"en": "legs up"
+}
+},
+{
+"id": "r5_push_down",
+"cat": "指令",
+"zh_gloss": "往下压、坐下去",
+"en_gloss": "push down / sit all the way down",
+"forms": {
+"zh": [
+"@压下去",
+"@往下压",
+"@坐下去",
+"@往下坐",
+"@坐到底",
+"@用力坐",
+"@用劲压下去",
+"@用力压下去"
+],
+"en": [
+"@push down",
+"@sit all the way down",
+"@grind down",
+"@sit down on it"
+]
+},
+"target": {
+"zh": "往下坐",
+"en": "push down hard"
+}
+},
+{
+"id": "svc_included",
+"cat": "服务",
+"zh_gloss": "包含什么服务",
+"en_gloss": "what's included",
+"forms": {
+"zh": [
+"@包含什么服务",
+"@包括什么服务",
+"@都有什么服务",
+"@有什么服务",
+"@包含哪些服务",
+"@有哪些服务",
+"@都包什么"
+],
+"en": [
+"@what's included",
+"@what does it include",
+"@what is included",
+"@what services do you offer"
+]
+},
+"target": {
+"zh": "包含什么服务",
+"en": "what's included"
+}
+},
+{
+"id": "svc_bbbj",
+"cat": "服务",
+"zh_gloss": "裸口（无套口交）",
+"en_gloss": "bareback blowjob (BBBJ)",
+"forms": {
+"zh": [
+"裸口",
+"无套口交",
+"无套口",
+"不戴套口",
+"不带套口",
+"裸吹"
+],
+"en": [
+"bbbj",
+"bareback blowjob",
+"blowjob without a condom",
+"uncovered blowjob",
+"bj without a condom"
+]
+},
+"target": {
+"zh": "无套口交",
+"en": "bareback blowjob"
+}
+},
+{
+"id": "svc_cbj",
+"cat": "服务",
+"zh_gloss": "带套口交",
+"en_gloss": "covered blowjob (CBJ)",
+"forms": {
+"zh": [
+"带套口",
+"戴套口",
+"带套口交",
+"戴套口交",
+"带套吹",
+"戴套吹"
+],
+"en": [
+"cbj",
+"covered blowjob",
+"blowjob with a condom",
+"bj with a condom"
+]
+},
+"target": {
+"zh": "戴套口交",
+"en": "covered blowjob"
+}
+},
+{
+"id": "svc_cim_q",
+"cat": "服务",
+"zh_gloss": "能口爆吗",
+"en_gloss": "can I cum in your mouth?",
+"forms": {
+"zh": [
+"能口爆吗",
+"可以口爆吗",
+"能不能口爆",
+"可不可以口爆",
+"口爆可以吗",
+"能射嘴里吗",
+"可以射嘴里吗",
+"能不能射嘴里",
+"可以射你嘴里吗",
+"能射你嘴里吗"
+],
+"en": [
+"can i cum in your mouth",
+"can i come in your mouth",
+"is cim ok"
+]
+},
+"target": {
+"zh": "能口爆吗",
+"en": "can I cum in your mouth"
+}
+},
+{
+"id": "svc_cip_q",
+"cat": "服务",
+"zh_gloss": "能内射吗",
+"en_gloss": "can I cum inside you?",
+"forms": {
+"zh": [
+"能内射吗",
+"可以内射吗",
+"能不能内射",
+"能射里面吗",
+"可以射里面吗",
+"能不能射里面",
+"能射在里面吗",
+"可以射在里面吗",
+"能不能射在里面",
+"能不能射进去"
+],
+"en": [
+"can i cum inside you",
+"can i cum inside",
+"can i come inside you",
+"can i finish inside"
+]
+},
+"target": {
+"zh": "能内射吗",
+"en": "can I cum inside you"
+}
+},
+{
+"id": "svc_bare_q",
+"cat": "服务",
+"zh_gloss": "可以不戴套吗",
+"en_gloss": "can we do it without a condom?",
+"forms": {
+"zh": [
+"能不能无套",
+"可以无套吗",
+"能无套吗",
+"能不戴套吗",
+"可以不戴套吗",
+"能不能不戴套",
+"能不能不带套",
+"可以不带套吗",
+"无套可以吗",
+"不戴套可以吗",
+"不带套可以吗"
+],
+"en": [
+"can we do it without a condom",
+"can i go bare",
+"can we go bare",
+"is no condom ok",
+"can we do it raw"
+]
+},
+"target": {
+"zh": "可以不戴套吗",
+"en": "can we do it without a condom"
+}
+},
+{
+"id": "svc_bare_cum_q",
+"cat": "服务",
+"zh_gloss": "能不能不戴套射",
+"en_gloss": "can I cum without a condom?",
+"forms": {
+"zh": [
+"能不能不带套射",
+"能不能不戴套射",
+"可以不戴套射吗",
+"可以不带套射吗",
+"能无套射吗",
+"能不能无套射"
+],
+"en": [
+"can i cum without a condom",
+"can i finish without a condom"
+]
+},
+"target": {
+"zh": "能不能不戴套射",
+"en": "can I cum without a condom"
+}
+},
+{
+"id": "svc_fuck_pussy_q",
+"cat": "服务",
+"zh_gloss": "能不能操你的逼",
+"en_gloss": "can I fuck your pussy?",
+"forms": {
+"zh": [
+"能不能操你的逼",
+"能操你的逼吗",
+"可以操你的逼吗",
+"能不能操逼",
+"可以操逼吗",
+"能不能干你的逼",
+"能不能插进去",
+"可以插进去吗"
+],
+"en": [
+"can i fuck your pussy",
+"can i put it in"
+]
+},
+"target": {
+"zh": "能不能操你的逼",
+"en": "can I fuck your pussy"
+}
+},
+{
+"id": "svc_fuck_q",
+"cat": "服务",
+"zh_gloss": "能不能操你",
+"en_gloss": "can I fuck you?",
+"forms": {
+"zh": [
+"能不能操你",
+"可以操你吗",
+"能操你吗",
+"能不能干你",
+"可以干你吗",
+"能干你吗",
+"能不能上你"
+],
+"en": [
+"can i fuck you"
+]
+},
+"target": {
+"zh": "能不能操你",
+"en": "can I fuck you"
+}
+},
+{
+"id": "svc_bj_included",
+"cat": "服务",
+"zh_gloss": "有口交吗",
+"en_gloss": "is a blowjob included?",
+"forms": {
+"zh": [
+"有口交吗",
+"有没有口交",
+"包口交吗",
+"包不包口交",
+"含口交吗",
+"有口活吗",
+"口交有吗",
+"有没有口活",
+"带口交吗"
+],
+"en": [
+"is a blowjob included",
+"is bj included",
+"do you do blowjobs",
+"does it include a blowjob"
+]
+},
+"target": {
+"zh": "有口交吗",
+"en": "is a blowjob included"
+}
+},
+{
+"id": "svc_anal_q",
+"cat": "服务",
+"zh_gloss": "可以肛交吗",
+"en_gloss": "do you do anal?",
+"forms": {
+"zh": [
+"能走后门吗",
+"可以走后门吗",
+"能肛交吗",
+"可以肛交吗",
+"能不能肛交",
+"能不能走后门",
+"后门可以吗",
+"能操屁眼吗",
+"可以操屁眼吗"
+],
+"en": [
+"do you do anal",
+"is anal ok",
+"can we do anal",
+"is anal included"
+]
+},
+"target": {
+"zh": "可以肛交吗",
+"en": "do you do anal"
+}
+},
+{
+"id": "svc_extra_q",
+"cat": "服务",
+"zh_gloss": "要加钱吗",
+"en_gloss": "does that cost extra?",
+"forms": {
+"zh": [
+"@要加钱吗",
+"@加钱吗",
+"@要不要加钱",
+"@加多少钱",
+"@另外加钱"
+],
+"en": [
+"@is that extra",
+"@does that cost extra",
+"@cost extra",
+"@how much extra"
+]
+},
+"target": {
+"zh": "要加钱吗",
+"en": "does that cost extra"
+}
+},
+{
+"id": "svc_rounds_q",
+"cat": "服务",
+"zh_gloss": "能做几次",
+"en_gloss": "how many rounds?",
+"forms": {
+"zh": [
+"@可以做几次",
+"@能做几次",
+"@能射几次",
+"@可以射几次",
+"@包几次",
+"@不限次数"
+],
+"en": [
+"@how many rounds",
+"@how many shots",
+"@how many times can i cum"
+]
+},
+"target": {
+"zh": "能做几次",
+"en": "how many times can I cum"
+}
+},
+{
+"id": "svc_wax",
+"cat": "SM",
+"zh_gloss": "滴蜡",
+"en_gloss": "wax play",
+"forms": {
+"zh": [
+"滴蜡",
+"玩滴蜡",
+"滴蜡烛",
+"低温蜡烛",
+"蜡烛滴"
+],
+"en": [
+"wax play",
+"candle wax",
+"hot wax",
+"drip wax"
+]
+},
+"target": {
+"zh": "滴蜡",
+"en": "wax play"
+}
+},
+{
+"id": "svc_whip",
+"cat": "SM",
+"zh_gloss": "用鞭子抽",
+"en_gloss": "whip / flog",
+"forms": {
+"zh": [
+"@用鞭子抽",
+"@鞭子抽",
+"@抽鞭子",
+"@用鞭子打",
+"@皮鞭",
+"@鞭打我",
+"@抽我",
+"@用皮带抽"
+],
+"en": [
+"@whip me",
+"@whip you",
+"@whipping",
+"@flog me",
+"@flogging",
+"@flogger"
+]
+},
+"target": {
+"zh": "用鞭子抽",
+"en": "whip"
+}
+},
+{
+"id": "r5_cum_my_mouth",
+"cat": "指令",
+"zh_gloss": "射我嘴里",
+"en_gloss": "cum in my mouth",
+"forms": {
+"zh": [
+"射我嘴里",
+"射在我嘴里",
+"射到我嘴里",
+"射进我嘴里"
+],
+"en": [
+"cum in my mouth",
+"come in my mouth"
+]
+},
+"target": {
+"zh": "射我嘴里",
+"en": "cum in my mouth"
+}
+},
+{
+"id": "r5_cum_your_mouth",
+"cat": "指令",
+"zh_gloss": "射你嘴里",
+"en_gloss": "cum in your mouth",
+"forms": {
+"zh": [
+"射你嘴里",
+"射在你嘴里",
+"射到你嘴里",
+"射进你嘴里"
+],
+"en": [
+"cum in your mouth",
+"come in your mouth"
+]
+},
+"target": {
+"zh": "射你嘴里",
+"en": "cum in your mouth"
+}
+},
+{
+"id": "r5_daddys_bitch",
+"cat": "称呼",
+"zh_gloss": "爸爸的小母狗",
+"en_gloss": "daddy's little bitch",
+"forms": {
+"zh": [
+"爸爸的小母狗",
+"爸爸的母狗",
+"爸爸的小骚狗",
+"爸爸的骚母狗",
+"爸爸的小贱狗"
+],
+"en": [
+"daddy's little bitch",
+"daddy's bitch"
+]
+},
+"target": {
+"zh": "爸爸的小母狗",
+"en": "daddy's little bitch"
+}
+},
+{
+"id": "r5_daddys_slut",
+"cat": "称呼",
+"zh_gloss": "爸爸的小骚货",
+"en_gloss": "daddy's little slut",
+"forms": {
+"zh": [
+"爸爸的小骚货",
+"爸爸的骚货",
+"爸爸的小骚逼",
+"爸爸的小贱货",
+"爸爸的小荡妇",
+"爸爸的小淫娃"
+],
+"en": [
+"daddy's little slut",
+"daddy's slut",
+"daddy's little whore"
+]
+},
+"target": {
+"zh": "爸爸的小骚货",
+"en": "daddy's little slut"
+}
+},
+{
+"id": "r5_daddys_girl",
+"cat": "称呼",
+"zh_gloss": "爸爸的乖女儿",
+"en_gloss": "daddy's good girl",
+"forms": {
+"zh": [
+"@爸爸的乖女儿",
+"@爸爸的好女儿",
+"@爸爸的乖宝宝",
+"@爸爸的乖宝贝",
+"@爸爸的小宝贝",
+"@爸爸的乖女孩",
+"@爸爸的好孩子"
+],
+"en": [
+"@daddy's good girl",
+"@daddy's girl",
+"@daddy's little girl"
+]
+},
+"target": {
+"zh": "爸爸的乖女儿",
+"en": "daddy's good girl"
+}
+},
+{
+"id": "r5_daddys_big_cock",
+"cat": "dirty talk",
+"zh_gloss": "爸爸的大鸡巴",
+"en_gloss": "daddy's big cock",
+"forms": {
+"zh": [
+"爸爸的大鸡巴",
+"爸爸的大肉棒",
+"爸爸的大屌",
+"爸爸的大鸡吧",
+"爸爸的大JB",
+"爸爸的大几把"
+],
+"en": [
+"daddy's big cock",
+"daddy's big dick"
+]
+},
+"target": {
+"zh": "爸爸的大鸡巴",
+"en": "daddy's big cock"
+}
+},
+{
+"id": "r5_daddys_cock",
+"cat": "dirty talk",
+"zh_gloss": "爸爸的鸡巴",
+"en_gloss": "daddy's cock",
+"forms": {
+"zh": [
+"爸爸的鸡巴",
+"爸爸的肉棒",
+"爸爸的屌",
+"爸爸的鸡吧",
+"爸爸的几把"
+],
+"en": [
+"daddy's cock",
+"daddy's dick"
+]
+},
+"target": {
+"zh": "爸爸的鸡巴",
+"en": "daddy's cock"
+}
+},
+{
+"id": "r5_you_slut",
+"cat": "称呼",
+"zh_gloss": "你个小骚货",
+"en_gloss": "you little slut",
+"forms": {
+"zh": [
+"你个小骚货",
+"你这个小骚货",
+"你这小骚货",
+"你个骚货",
+"你这个骚货",
+"你个小贱货",
+"你这个小贱货",
+"你个小浪货"
+],
+"en": [
+"you little slut",
+"you dirty little slut",
+"you filthy slut"
+]
+},
+"target": {
+"zh": "你个小骚货",
+"en": "you little slut"
+}
+},
+{
+"id": "r5_cum_in_pussy",
+"cat": "dirty talk",
+"zh_gloss": "射到逼里",
+"en_gloss": "cum in your pussy",
+"forms": {
+"zh": [
+"射到逼里",
+"@射逼里",
+"射在逼里",
+"射进逼里",
+"射到小穴里",
+"射在小穴里",
+"射进小穴里",
+"射到你逼里",
+"射在你逼里",
+"射进你逼里"
+],
+"en": [
+"cum in your pussy",
+"cum inside your pussy",
+"come in your pussy"
+]
+},
+"target": {
+"zh": "射到逼里",
+"en": "cum in your pussy"
+}
+},
+{
+"id": "r5_bitch_doing",
+"cat": "dirty talk",
+"zh_gloss": "小母狗在干嘛",
+"en_gloss": "what is daddy's little bitch doing",
+"forms": {
+"zh": [
+"小母狗在干嘛",
+"小母狗在干什么",
+"小母狗在做什么",
+"小骚货在干嘛",
+"小骚货在干什么"
+]
+},
+"target": {
+"zh": "小母狗在干嘛",
+"en": "what his little bitch is doing"
+}
+},
+{
+"id": "svc_bare_cip_q",
+"cat": "服务",
+"zh_gloss": "能不能无套内射",
+"en_gloss": "can I cum inside you without a condom?",
+"forms": {
+"zh": [
+"能不能无套内射",
+"可以无套内射吗",
+"能无套内射吗",
+"无套内射可以吗",
+"能不能不戴套内射",
+"能不能不带套内射"
+],
+"en": [
+"can i cum inside you without a condom",
+"can i cum in you bare"
+]
+},
+"target": {
+"zh": "能不能无套内射",
+"en": "can I cum inside you without a condom"
+}
+},
+{
+"id": "svc_cip_pussy_q",
+"cat": "服务",
+"zh_gloss": "能不能射到逼里",
+"en_gloss": "can I cum in your pussy?",
+"forms": {
+"zh": [
+"能不能射到逼里",
+"能不能射逼里",
+"能射逼里吗",
+"可以射逼里吗",
+"能射到逼里吗",
+"可以射到逼里吗",
+"能不能射在逼里",
+"能不能射进逼里"
+],
+"en": [
+"can i cum in your pussy",
+"can i come in your pussy"
+]
+},
+"target": {
+"zh": "能不能射到逼里",
+"en": "can I cum in your pussy"
+}
+},
+{
+"id": "r5_are_you_daddys_bitch",
+"cat": "称呼",
+"zh_gloss": "是不是爸爸的小母狗",
+"en_gloss": "are you daddy's little bitch",
+"forms": {
+"zh": [
+"是不是爸爸的小母狗",
+"你是不是爸爸的小母狗",
+"是不是爸爸的母狗",
+"你是不是爸爸的母狗",
+"是爸爸的小母狗吗"
+],
+"en": [
+"are you daddy's little bitch"
+]
+},
+"target": {
+"zh": "是不是爸爸的小母狗",
+"en": "are you daddy's little bitch"
+}
+},
+{
+"id": "r5_are_you_daddys_slut",
+"cat": "称呼",
+"zh_gloss": "是不是爸爸的小骚货",
+"en_gloss": "are you daddy's little slut",
+"forms": {
+"zh": [
+"是不是爸爸的小骚货",
+"你是不是爸爸的小骚货",
+"是不是爸爸的骚货",
+"是不是爸爸的小骚逼",
+"是爸爸的小骚货吗"
+],
+"en": [
+"are you daddy's little slut"
+]
+},
+"target": {
+"zh": "是不是爸爸的小骚货",
+"en": "are you daddy's little slut"
+}
+},
+{
+"id": "r5_daddy_fucking_pussy",
+"cat": "dirty talk",
+"zh_gloss": "爸爸操你的骚逼",
+"en_gloss": "daddy's fucking your slutty pussy",
+"forms": {
+"zh": [
+"爸爸操了你这骚逼",
+"爸爸操你这骚逼",
+"爸爸操你的骚逼",
+"爸爸操着你的骚逼",
+"爸爸在操你的骚逼",
+"爸爸干你的骚逼",
+"爸爸操你这个骚逼"
+]
+},
+"target": {
+"zh": "爸爸操你的骚逼",
+"en": "daddy's fucking your slutty pussy"
 }
 }
 ]

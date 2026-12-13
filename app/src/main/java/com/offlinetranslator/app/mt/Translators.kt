@@ -144,11 +144,38 @@ class OfflineTranslator(
         if (!load(file)) throw IOException("离线翻译模型加载失败（文件损坏或手机内存不足）")
     }
 
+    /**
+     * 这句话怎么翻：是否处在成人语境，以及要分别翻译的片段。
+     * 成人语境下先整理、分句（[SpeechSegmenter]），每段单独翻译再接起来；普通对话整句直接翻，和以前完全一样。
+     * 成人语境只按整句登记一次（分出来的各段不再各记一次，免得把“最近几句”的窗口挤掉）。
+     */
+    private fun plan(text: String, from: Lang): Pair<Boolean, List<String>> {
+        val adult = AdultContext.observe(text, from)
+        val pieces = if (adult) SpeechSegmenter.segments(text, from.code).ifEmpty { listOf(text) } else listOf(text)
+        return adult to pieces
+    }
+
     suspend fun translate(text: String, from: Lang, to: Lang, onPartial: (String) -> Unit): String =
         withContext(Dispatchers.Default) {
             ensureLoaded()
-            val maxTokens = (text.length * 3).coerceIn(64, 400)
-            LlamaBridge.nativeGenerate(handle, buildPrompt(text, from, to), maxTokens) { onPartial(it.trim()) }.trim()
+            val (adult, pieces) = plan(text, from)
+            val sep = SpeechSegmenter.joiner(to.code)
+            val done = StringBuilder()
+            for (piece in pieces) {
+                val head = if (done.isEmpty()) "" else done.toString() + sep
+                val maxTokens = (piece.length * 3).coerceIn(64, 400)
+                val raw = LlamaBridge.nativeGenerate(handle, buildPrompt(piece, from, to, adult), maxTokens) {
+                    val cur = it.trim()
+                    if (cur.isNotEmpty()) onPartial(head + if (adult) SpeechSegmenter.capitalize(cur, to.code) else cur)
+                }.trim()
+                ensureActive()
+                val out = if (adult) SpeechSegmenter.polish(raw, piece, from.code, to.code, sole = pieces.size == 1) else raw
+                if (out.isNotEmpty()) {
+                    if (done.isNotEmpty()) done.append(sep)
+                    done.append(out)
+                }
+            }
+            done.toString()
         }
 
     override suspend fun translate(text: String, from: Lang, to: Lang): String = translate(text, from, to) {}
@@ -157,28 +184,48 @@ class OfflineTranslator(
      * 真正的逐 token 流式翻译：每出一个完整字符就回调一次当前译文。
      * 协程被取消或调用 [cancel] 后，C++ 在下一个 token 处停止，本函数抛出 CancellationException（协程取消时）
      * 或返回已生成的部分（调用 cancel 时）。
+     * 成人语境下分句翻译：回调里的译文 = 已翻完的各段 + 正在翻的这一段，只会变长（边译边读照常工作）。
      */
     override suspend fun translateStreaming(text: String, from: Lang, to: Lang, onPartial: (String) -> Unit): String =
         withContext(Dispatchers.Default) {
             ensureLoaded()
             cancelRequested = false
             val job = coroutineContext[Job]
-            val decoder = Utf8StreamDecoder()
-            val maxTokens = (text.length * 3).coerceIn(64, 400)
+            val (adult, pieces) = plan(text, from)
+            val sep = SpeechSegmenter.joiner(to.code)
+            val done = StringBuilder()
             var lastSent = ""
-            val result = LlamaBridge.nativeGenerateStream(handle, buildPrompt(text, from, to), maxTokens) { bytes ->
-                if (decoder.feed(bytes).isNotEmpty()) {
-                    // 只去掉开头的空白：末尾的空格是英文/泰语断句的依据，留给 SentenceChunker
-                    val cur = decoder.text.trimStart()
-                    if (cur.isNotEmpty() && cur != lastSent) {
-                        lastSent = cur
-                        onPartial(cur)
+            for (piece in pieces) {
+                val head = if (done.isEmpty()) "" else done.toString() + sep
+                val decoder = Utf8StreamDecoder()
+                val maxTokens = (piece.length * 3).coerceIn(64, 400)
+                val raw = LlamaBridge.nativeGenerateStream(handle, buildPrompt(piece, from, to, adult), maxTokens) { bytes ->
+                    if (decoder.feed(bytes).isNotEmpty()) {
+                        // 只去掉开头的空白：末尾的空格是英文/泰语断句的依据，留给 SentenceChunker
+                        val part = decoder.text.trimStart()
+                        if (part.isNotEmpty()) {
+                            val cur = head + if (adult) SpeechSegmenter.capitalize(part, to.code) else part
+                            if (cur != lastSent) {
+                                lastSent = cur
+                                onPartial(cur)
+                            }
+                        }
                     }
+                    job?.isActive != false && !cancelRequested
+                }.trim()
+                ensureActive()
+                val out = if (adult) SpeechSegmenter.polish(raw, piece, from.code, to.code, sole = pieces.size == 1) else raw
+                if (out.isNotEmpty()) {
+                    if (done.isNotEmpty()) done.append(sep)
+                    done.append(out)
                 }
-                job?.isActive != false && !cancelRequested
-            }.trim()
-            ensureActive()
-            result
+                if (cancelRequested) break
+                if (pieces.size > 1 && done.isNotEmpty() && done.toString() != lastSent) {
+                    lastSent = done.toString()
+                    onPartial(lastSent)
+                }
+            }
+            done.toString()
         }
 
     fun cancel() {

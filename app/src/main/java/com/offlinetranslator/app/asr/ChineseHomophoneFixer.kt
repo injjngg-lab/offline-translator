@@ -66,7 +66,33 @@ class ChineseHomophoneFixer(
         return out.toString() to fixes
     }
 
+    /**
+     * 成人语境下的补充纠错，接在 [correct] 之后用（与 zh_correct.py 的 correct_ctx 一致）：
+     * 读音只是相近、或者被听成了常用词（玩低了→玩滴蜡、那射→内射、口角→口交），平时不能改，
+     * 但对话已经在说这些事时几乎只可能是右边的意思。
+     */
+    fun correctAdult(text: String): String {
+        var t = text
+        for ((re, to) in CTX_RE) t = re.replace(t, to)
+        return t
+    }
+
     companion object {
+        /** 必须与 tests/bench/zh_correct.py 的 CTX_FIXES 逐条一致 */
+        val CTX_FIXES: List<Pair<String, String>> = listOf(
+            "玩[低滴]了" to "玩滴蜡",
+            "那射(?![击手箭门线程])" to "内射",
+            "内设(?![置计有立备机])" to "内射",
+            "屁抬" to "屁股抬",
+            "鼻(?=扒开|掰开)" to "逼",
+            "(?<=[巴屌棒被想要狂猛狠劲力欠挨])草(?=[，。？！?!]|$)" to "操",
+            "(?<![小青野花水稻干药起除割甘烟芳牧杂绿枯棵根颗株片种吃拔])草(?=[我你他她死哭翻烂爽]|的[你我]?[爽舒]|得[你我]?[爽舒])" to "操",
+            "(?<=[要快到我你])高超|高超(?=了)" to "高潮",
+            "(?<!发生)(?<!起了)(?<!发生了)口角(?!炎)" to "口交",
+            "(?<=[己在想欢常你我着边])自卫|自卫(?=给|一下|的时候|过|吗|了|[，。？！?!]|$)" to "自慰",
+        )
+        private val CTX_RE = CTX_FIXES.map { Regex(it.first) to it.second }
+
         const val MIN_FREQ = 3
         private const val FUNC = "是由的了其为在和与及而被把将对从向也都就才又这那之所以于着过吗呢吧啊"
         private fun isCjk(s: String) = s.isNotEmpty() && s.all { it in '一'..'鿿' }

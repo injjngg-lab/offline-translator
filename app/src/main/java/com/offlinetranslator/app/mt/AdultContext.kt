@@ -33,6 +33,11 @@ object AdultContext {
         return always || own || recent.any { (t, adult) -> adult && now - t <= WINDOW_MS }
     }
 
+    /** 不登记，只看：如果现在说出这句话，是否处在成人语境（识别结果纠错用，这时还没到翻译那一步） */
+    @Synchronized
+    fun peek(text: String, from: Lang, now: Long = System.currentTimeMillis()): Boolean =
+        always || (TermGlossary.current?.isAdult(text, from) ?: false) || recent.any { (t, adult) -> adult && now - t <= WINDOW_MS }
+
     @Synchronized
     fun reset() {
         recent.clear()

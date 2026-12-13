@@ -88,6 +88,11 @@ class AudioCapture(private val vadModelPath: String) {
         onSpeechStart: () -> Unit,
         onSegment: (FloatArray) -> Unit,
         onError: (String) -> Unit,
+        /**
+         * 说话检测从“有人在说”回到“没人说”时回调（在这段话的 onSegment 之后；太短被丢弃、没有 onSegment 时也会回调）。
+         * 朗读暂停收音、停止收音时如果正处在“有人在说”，同样回调一次，保证和 onSpeechStart 成对。
+         */
+        onSpeechEnd: () -> Unit = {},
     ) {
         synchronized(lock) {
             if (released || job?.isActive == true) return
@@ -96,7 +101,7 @@ class AudioCapture(private val vadModelPath: String) {
                 // 上一轮可能还在交出最后半句，等它彻底结束，保证 VAD 不被两个循环同时使用
                 prev?.join()
                 if (!isActive) return@launch
-                runLoop(silence, onLevel, onSpeechStart, onSegment, onError)
+                runLoop(silence, onLevel, onSpeechStart, onSegment, onError, onSpeechEnd)
             }
             job = j
             last = j
@@ -110,6 +115,7 @@ class AudioCapture(private val vadModelPath: String) {
         onSpeechStart: () -> Unit,
         onSegment: (FloatArray) -> Unit,
         onError: (String) -> Unit,
+        onSpeechEnd: () -> Unit,
     ) {
         val v = try {
             vadFor(silence).also { it.reset() }
@@ -152,6 +158,11 @@ class AudioCapture(private val vadModelPath: String) {
                     break
                 }
                 if (paused) {
+                    if (speaking) {
+                        // 暂停时正听到一半：这半句会被丢掉，先告诉上层“没人在说了”，状态不会卡住
+                        speaking = false
+                        onSpeechEnd()
+                    }
                     wasPaused = true
                     onLevel(0f)
                     continue
@@ -172,12 +183,15 @@ class AudioCapture(private val vadModelPath: String) {
                 v.acceptWaveform(if (n == WINDOW) floats else floats.copyOf(n))
                 val detected = v.isSpeechDetected()
                 if (detected && !speaking) onSpeechStart()
+                val ended = speaking && !detected
                 speaking = detected
                 while (!v.empty()) {
                     val seg = v.front().samples
                     v.pop()
                     if (seg.size > SAMPLE_RATE / 4) onSegment(seg)
                 }
+                // 放在 onSegment 之后：上层先拿到这句话，再知道“说完了”
+                if (ended) onSpeechEnd()
             }
         } catch (e: CancellationException) {
             throw e
@@ -196,6 +210,7 @@ class AudioCapture(private val vadModelPath: String) {
                 }
                 v.reset()
             }
+            if (speaking) runCatching { onSpeechEnd() }
             runCatching { onLevel(0f) }
         }
     }

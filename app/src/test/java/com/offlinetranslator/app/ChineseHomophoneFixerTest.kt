@@ -49,4 +49,19 @@ class ChineseHomophoneFixerTest {
         }
         assertTrue("同音纠错与参考实现不一致：\n" + bad.joinToString("\n"), bad.isEmpty())
     }
+
+    /** 成人语境下的补充纠错（玩低了→玩滴蜡、那射→内射、口角→口交）与 zh_correct.py 的 correct_ctx 一致，普通说法不误改 */
+    @Test
+    fun adultContextCorrectionMatchesReference() {
+        val bad = mutableListOf<String>()
+        var changed = 0
+        for (i in 0 until cases.length()) {
+            val c = cases.getJSONObject(i)
+            val got = fixer.correctAdult(fixer.correct(c.getString("in")).first)
+            if (got != c.getString("ctx_out")) bad += "${c.getString("in")} → 期望 ${c.getString("ctx_out")} 实际 $got"
+            if (c.getString("ctx_out") != c.getString("out")) changed++
+        }
+        assertTrue("成人语境纠错与参考实现不一致：\n" + bad.joinToString("\n"), bad.isEmpty())
+        assertTrue(changed >= 6)
+    }
 }

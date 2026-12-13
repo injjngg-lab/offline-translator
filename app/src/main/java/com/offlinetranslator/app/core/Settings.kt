@@ -93,10 +93,22 @@ class Settings(context: Context) {
         get() = prefs.getLong("onlineTimeoutMs", 2500L)
         set(v) = prefs.edit().putLong("onlineTimeoutMs", v).apply()
 
-    /** 停顿多久算一句话说完（秒） */
+    /**
+     * 停顿多久算一句话说完（秒）。默认 1.0 秒（原来 0.7 秒，说话中间换口气就被切断、还没说完就开始朗读）。
+     * 旧版设置页每次关闭都会把当时的值写回，所以存着的 0.7 只是旧默认值而不是用户选的：升级后清掉一次。
+     */
     var silenceSeconds: Float
-        get() = prefs.getFloat("silenceSeconds", 0.7f)
-        set(v) = prefs.edit().putFloat("silenceSeconds", v).apply()
+        get() {
+            if (!prefs.getBoolean(SILENCE_MIGRATED_KEY, false)) {
+                val e = prefs.edit().putBoolean(SILENCE_MIGRATED_KEY, true)
+                if (prefs.contains("silenceSeconds") && prefs.getFloat("silenceSeconds", OLD_DEFAULT_SILENCE) == OLD_DEFAULT_SILENCE) {
+                    e.remove("silenceSeconds")
+                }
+                e.apply()
+            }
+            return prefs.getFloat("silenceSeconds", DEFAULT_SILENCE)
+        }
+        set(v) = prefs.edit().putFloat("silenceSeconds", v).putBoolean(SILENCE_MIGRATED_KEY, true).apply()
 
     var ttsSpeed: Float
         get() = prefs.getFloat("ttsSpeed", 1.0f)
@@ -177,6 +189,11 @@ class Settings(context: Context) {
     companion object {
         // 文件名以 Hugging Face 页面为准（腾讯官方仓库，2026-12 核对）；
         // 国内可改成 ModelScope 地址，或在“模型管理”里从手机本地导入。
+        /** “停顿多久算说完”的默认值（秒） */
+        const val DEFAULT_SILENCE = 1.0f
+        private const val OLD_DEFAULT_SILENCE = 0.7f
+        private const val SILENCE_MIGRATED_KEY = "silenceDefaultMigrated"
+
         // 2026-12 实测（FLoRes 20 个方向，COMET wmt22-da）：Hy-MT3-1.8B Q4_K_M 87.2，优于 Hy-MT2-1.8B Q4 86.7、
         // Q8_0 87.1 不值得；Hy-MT3-7B Q4_K_M 87.8，但速度慢 4–5 倍。
         /** 标准档：Hy-MT3-1.8B，Q4_K_M 量化（约 1.35 GB） */

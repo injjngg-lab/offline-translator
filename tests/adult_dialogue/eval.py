@@ -15,6 +15,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import prompts  # noqa: E402
+import segment  # noqa: E402
 
 
 def load_cases(only=None, which="cases"):
@@ -66,14 +67,26 @@ def clean(out):
 
 
 def run(cli, model, threads, variant, cases):
+    """方案名以 _split 结尾（如 style_ctx_split）：照 App 的做法先整理、分句（segment.py），每段单独翻译再接起来。"""
     suffix = os.environ.get("PROMPT_SUFFIX", "")  # 例如 Qwen3 系列加 " /no_think"
-    lines = [(prompts.build(variant, c["src"], c["src_lang"], c["tgt_lang"]) + suffix).replace("\n", "\\n") for c in cases]
+    do_split = variant.endswith("_split")
+    base_variant = variant[:-6] if do_split else variant
+    segs = [segment.segments(c["src"], c["src_lang"]) if do_split else [c["src"]] for c in cases]
+    lines = [(prompts.build(base_variant, x, c["src_lang"], c["tgt_lang"]) + suffix).replace("\n", "\\n")
+             for c, sg in zip(cases, segs) for x in sg]
     p = subprocess.run([cli, model, str(threads)], input="\n".join(lines) + "\n", capture_output=True, text=True, timeout=7200)
-    outs = [json.loads(l) for l in p.stdout.splitlines() if l.startswith("{\"out\"")]
-    for o in outs:
-        o["out"] = clean(o["out"])
-    if len(outs) != len(cases):
-        sys.exit(f"输出条数不对：{len(outs)}/{len(cases)}\n{p.stderr[-2000:]}")
+    raw = [json.loads(l) for l in p.stdout.splitlines() if l.startswith("{\"out\"")]
+    if len(raw) != len(lines):
+        sys.exit(f"输出条数不对：{len(raw)}/{len(lines)}\n{p.stderr[-2000:]}")
+    outs, i = [], 0
+    for c, sg in zip(cases, segs):
+        part = raw[i:i + len(sg)]
+        i += len(sg)
+        if do_split:
+            text = segment.join([segment.polish(clean(o["out"]), x, c["src_lang"], c["tgt_lang"], sole=len(sg) == 1) for o, x in zip(part, sg)], c["tgt_lang"])
+        else:
+            text = clean(part[0]["out"])
+        outs.append(dict(out=text, total_ms=sum(o["total_ms"] for o in part), pieces=len(sg)))
     return outs
 
 
