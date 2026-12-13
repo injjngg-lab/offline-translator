@@ -18,11 +18,14 @@ import sacrebleu
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "host"))
 from mt_test import LANGS  # noqa: E402
+# 新语言（只在评测里用；mt_test.LANGS 是同一个字典，App 同款提示词会用到这些名字）
+LANGS.update({"hi": ("印地语", "Hindi"), "ms": ("马来语", "Malay"), "lo": ("老挝语", "Lao")})
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from prompts import build_prompt  # noqa: E402  默认与 App 相同，PROMPT 环境变量可换
 
 N = int(os.environ.get("N", "15"))
-CFG = {"zh": "cmn_hans_cn", "en": "en_us", "ja": "ja_jp", "vi": "vi_vn", "th": "th_th", "ko": "ko_kr"}
+CFG = {"zh": "cmn_hans_cn", "en": "en_us", "ja": "ja_jp", "vi": "vi_vn", "th": "th_th", "ko": "ko_kr",
+       "hi": "hi_in", "ms": "ms_my", "lo": "lo_la"}
 CFG = {k: v for k, v in CFG.items() if k in os.environ.get("MT_LANGS", "zh,en,ja,vi,th,ko").split(",")}
 
 
@@ -52,6 +55,10 @@ def run(cli, threads, model, prompts):
 
 
 PAIRS = [(a, b) for a in CFG for b in CFG if a != b]
+# NEW_LANGS=hi,ms,lo：只测新语言与其他语言之间的方向（不测老语言之间）
+_NEW = [x for x in os.environ.get("NEW_LANGS", "").split(",") if x]
+if _NEW:
+    PAIRS = [(a, b) for a, b in PAIRS if (a in _NEW) != (b in _NEW)]
 
 
 def gen(cli, threads, out, name, model):
@@ -83,7 +90,7 @@ def score(report, files):
         comet[name] = cm.predict(d, batch_size=32, gpus=0, progress_bar=False).scores
 
     names = list(MODELS)
-    lines = [f"# 离线翻译对比（FLEURS/FLoRes 人工参考译文，20 个方向 × {N} 句，CI 电脑 2 线程，每个模型单独一台）", "",
+    lines = [f"# 离线翻译对比（FLEURS/FLoRes 人工参考译文，{len(pairs)} 个方向 × {N} 句，CI 电脑 2 线程，每个模型单独一台）", "",
              "chrF 和 COMET 越高越好（COMET 满分 100，85 以上算很好）。耗时是每句平均。", "",
              "| 模型 | 平均 COMET | 平均 chrF | 每句耗时 | 首字延迟 | 加载 |", "|---|---|---|---|---|---|"]
     per_dir = {}
