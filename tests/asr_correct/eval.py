@@ -105,8 +105,9 @@ def main():
             else:
                 ok = has(out, c["must"]) and not any(b.lower() in out.lower() for b in c.get("must_not", []))
                 sim = difflib.SequenceMatcher(None, norm(out), norm(c["ref"])).ratio()
-                over = sim < 0.92
-                ok = ok and not over
+                # 改得面目全非：和识别原文、和实际说的都差得远（短句只差一个字时相似度本来就不高，所以两边都要比）
+                over = sim < 0.92 and difflib.SequenceMatcher(None, norm(out), norm(c["asr"])).ratio() < 0.92
+                ok = ok and sim >= 0.85
                 n_err += 1; n_fix += ok; n_over += over
                 n_real += c.get("real", False); n_real_fix += ok and c.get("real", False)
                 rec.update(ok=ok, over=over, sim=round(sim, 3))

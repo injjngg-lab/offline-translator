@@ -8,3 +8,5 @@ app/src/main/jniLibs/
 app/src/main/cpp/llama.cpp
 *.keystore
 *.jks
+
+__pycache__/
