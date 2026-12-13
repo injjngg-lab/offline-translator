@@ -21,7 +21,10 @@ jobs:
           key: deps-${{ hashFiles('scripts/fetch-deps.sh') }}
       - run: ./scripts/fetch-deps.sh
       - name: 编译（Kotlin）
-        run: ./gradlew --no-daemon compileDebugKotlin 2>&1 | tee build.log | grep -E "^e: |error:|BUILD" ; test ${PIPESTATUS[0]} -eq 0
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon compileDebugKotlin 2>&1 | tee build.log | grep -E "^e: |error:|BUILD" || true
+          grep -q "BUILD SUCCESSFUL" build.log
       - name: 单元测试
         run: ./gradlew --no-daemon testDebugUnitTest
       - name: 失败的测试

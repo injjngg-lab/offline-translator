@@ -8,7 +8,7 @@ import org.junit.Test
 class LangTest {
     @Test
     fun fiveLanguagesWithUniqueCodes() {
-        assertEquals(listOf("zh", "en", "ja", "vi", "th", "ko"), Lang.entries.map { it.code })
+        assertEquals(listOf("zh", "en", "ja", "vi", "th", "ko", "lo", "hi", "ms"), Lang.entries.map { it.code })
         Lang.entries.forEach { assertEquals(it, Lang.fromCode(it.code)) }
         assertNull(Lang.fromCode("fr"))
     }
@@ -106,6 +106,27 @@ class AutoDetectTest {
         // 英语在高质量档用 Parakeet 识别，自动模式仍可用 SenseVoice 判断语种
         assert(r.canAutoDetect(Lang.EN, Lang.VI))
         assert(r.isSenseVoice(Lang.EN))
+        // 老挝/印地/马来语靠 Whisper 判断语种，和任何语言都能自动（泰语↔老挝语除外：Whisper 把老挝语都判成泰语）
+        assert(r.canAutoDetect(Lang.EN, Lang.MS))
+        assert(r.canAutoDetect(Lang.VI, Lang.HI))
+        assert(r.canAutoDetect(Lang.ZH, Lang.LO))
+        org.junit.Assert.assertFalse(r.canAutoDetect(Lang.TH, Lang.LO))
+    }
+
+    @Test
+    fun whisperLanguagePick() {
+        val r = com.offlinetranslator.app.asr.SpeechRecognizer
+        assertEquals(Lang.MS, r.pickLangWhisper("id", Lang.EN, Lang.MS))
+        assertEquals(Lang.MS, r.pickLangWhisper("ms", Lang.EN, Lang.MS))
+        assertEquals(Lang.EN, r.pickLangWhisper("en", Lang.EN, Lang.MS))
+        assertEquals(Lang.HI, r.pickLangWhisper("ur", Lang.ZH, Lang.HI))
+        assertEquals(Lang.LO, r.pickLangWhisper("th", Lang.ZH, Lang.LO))
+        assertEquals(Lang.ZH, r.pickLangWhisper("yue", Lang.ZH, Lang.LO))
+        assertEquals(Lang.TH, r.pickLangWhisper("th", Lang.TH, Lang.HI))
+        // 判断出的语言不在这一对里：认为是新语言那一方
+        assertEquals(Lang.MS, r.pickLangWhisper("it", Lang.EN, Lang.MS))
+        // 判断失败（空）：按对话轮流
+        assertEquals(Lang.EN, r.pickLangWhisper("", Lang.EN, Lang.MS, lastSpeakerLang = Lang.MS))
     }
 }
 

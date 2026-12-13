@@ -271,8 +271,8 @@ class Speaker(
                     ruleFsts = fsts,
                 )
             }
-            ModelCatalog.TTS_TH_MMS.id -> {
-                // MMS 泰语 VITS：按字符建模，只需 model.onnx 和 tokens.txt（无 lexicon、无 espeak-ng-data）
+            ModelCatalog.TTS_TH_MMS.id, ModelCatalog.TTS_LO_MMS.id -> {
+                // MMS 泰语/老挝语 VITS：按字符建模，只需 model.onnx 和 tokens.txt（无 lexicon、无 espeak-ng-data）
                 OfflineTtsConfig(
                     model = OfflineTtsModelConfig(
                         vits = OfflineTtsVitsModelConfig(
@@ -315,9 +315,12 @@ class Speaker(
      * - Supertonic：单一音色 sid=0，用 extra["lang"] 指定语言；
      * - Matcha（中文）、MMS（泰语）：单说话人 sid=0，不需要 lang。
      */
+    /** Supertonic 3 的语言代码：没有马来语，用发音最接近的印尼语（实测回听错误率 7.5%） */
+    private fun supertonicLang(lang: Lang): String = if (lang == Lang.MS) "id" else lang.code
+
     private fun generationConfig(pack: ModelPack, lang: Lang, speed: Float): GenerationConfig =
         if (pack.id == ModelCatalog.TTS_SUPERTONIC.id) {
-            GenerationConfig(speed = speed, sid = 0, extra = mapOf("lang" to lang.code))
+            GenerationConfig(speed = speed, sid = 0, extra = mapOf("lang" to supertonicLang(lang)))
         } else {
             GenerationConfig(speed = speed, sid = 0)
         }

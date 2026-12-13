@@ -240,6 +240,91 @@ for w in sorted(next(p for p in ROOT.rglob(th_dir) if p.is_dir()).rglob("test_wa
     if not ok:
         failures.append(f"泰语识别 {w.name}")
 
+# ---------- 2b. 老挝语 / 印地语 / 马来语（与 App 标准档一致）：朗读 → 识别往返 + Whisper 语种判断 ----------
+# 印地语、马来语：Supertonic 3 朗读（马来语按印尼语 id 念）→ Omnilingual 300M 识别；
+# 老挝语：MMS 老挝语朗读 → Dolphin small 识别 → 泰文换写成老挝文（th2lo，与 LaoScriptFixer 一致）。
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bench"))
+from th2lo import th2lo  # noqa: E402
+
+
+def cer_m(ref: str, hyp: str) -> float:
+    """与 cer 相同，但保留组合符号（印地语元音符号、老挝语元音/声调符号是 M 类字符）"""
+    k = lambda s: "".join(ch for ch in unicodedata.normalize("NFKC", s).lower() if unicodedata.category(ch)[0] in "LNM")  # noqa: E731
+    r, h = k(ref), k(hyp)
+    if not r:
+        return 0.0
+    d = list(range(len(h) + 1))
+    for i, rc in enumerate(r, 1):
+        prev, d[0] = d[0], i
+        for j, hc in enumerate(h, 1):
+            prev, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, prev + (rc != hc))
+    return d[len(h)] / len(r)
+
+
+NEW_SENT = {
+    "hi": ["माफ़ कीजिए, सबसे नज़दीकी मेट्रो स्टेशन कहाँ है?", "यह कितने का है? क्या थोड़ा सस्ता कर सकते हैं?"],
+    "ms": ["Maaf, di manakah stesen kereta api yang paling dekat?", "Berapa harga ini? Boleh kurang sedikit?"],
+    "lo": ["ຂໍໂທດ, ສະຖານີລົດໄຟທີ່ໃກ້ທີ່ສຸດຢູ່ໃສ?", "ອັນນີ້ລາຄາເທົ່າໃດ? ຫຼຸດໄດ້ບໍ່?"],
+}
+NEW_LIMIT = {"hi": 0.3, "ms": 0.3, "lo": 0.5}
+try:
+    t = time.time()
+    omni = sherpa_onnx.OfflineRecognizer.from_omnilingual_asr_ctc(
+        model=find_onnx("sherpa-onnx-omnilingual-asr-1600-languages-300M*", "model"),
+        tokens=str(find("sherpa-onnx-omnilingual-asr-1600-languages-300M*/tokens.txt")), num_threads=THREADS)
+    dolphin = sherpa_onnx.OfflineRecognizer.from_dolphin_ctc(
+        model=find_onnx("sherpa-onnx-dolphin-small*", "model"), tokens=str(find("sherpa-onnx-dolphin-small*/tokens.txt")),
+        num_threads=THREADS)
+    mms_lo = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(
+        vits=sherpa_onnx.OfflineTtsVitsModelConfig(model=str(find("vits-mms-lao/model.onnx")), tokens=str(find("vits-mms-lao/tokens.txt"))),
+        num_threads=THREADS)))
+    wd = next(p for p in ROOT.rglob("sherpa-onnx-whisper-base") if p.is_dir())
+    slid = sherpa_onnx.SpokenLanguageIdentification(sherpa_onnx.SpokenLanguageIdentificationConfig(
+        whisper=sherpa_onnx.SpokenLanguageIdentificationWhisperConfig(
+            encoder=str(sorted(wd.glob("base-encoder*.onnx"), key=lambda p: ".int8." not in p.name)[0]),
+            decoder=str(sorted(wd.glob("base-decoder*.onnx"), key=lambda p: ".int8." not in p.name)[0])),
+        num_threads=THREADS))
+    results.append(dict(test="新语言模型加载（Omnilingual 300M / Dolphin small / MMS 老挝语 / Whisper base 语种）", ok=True,
+                        load_s=round(time.time() - t, 1)))
+    LID_OK = {"hi": {"hi", "ur"}, "ms": {"ms", "id", "jw"}, "lo": {"lo", "th"}, "en": {"en"}}
+    for lang, texts in NEW_SENT.items():
+        errs = []
+        for text in texts:
+            t = time.time()
+            if lang == "lo":
+                audio = mms_lo.generate(text, sherpa_onnx.GenerationConfig())
+            else:
+                cfg = sherpa_onnx.GenerationConfig()
+                cfg.extra["lang"] = "id" if lang == "ms" else lang
+                cfg.extra["seed"] = "20260101"
+                audio = tts_st.generate(text, cfg)
+            tts_dt = time.time() - t
+            x16 = resample(np.array(audio.samples, dtype=np.float32), audio.sample_rate)
+            hyp, asr_dt = recognize(dolphin if lang == "lo" else omni, x16)
+            hyp = hyp.replace("<unk>", "")
+            if lang == "lo":
+                hyp = th2lo(hyp)
+            e = cer_m(text, hyp)
+            errs.append(e)
+            st = slid.create_stream()
+            st.accept_waveform(16000, x16)
+            got = slid.compute(st)
+            results.append(dict(test=f"朗读→识别 {lang}", ok=e < 0.6, ref=text, hyp=hyp, cer=round(e, 3),
+                                tts_s=round(tts_dt, 2), asr_s=round(asr_dt, 2), whisper_lang=got))
+            results.append(dict(test=f"Whisper 语种判断 {lang}", ok=got in LID_OK[lang], got=got))
+            if got not in LID_OK[lang]:
+                failures.append(f"Whisper 把 {lang} 判成 {got}")
+        avg = sum(errs) / len(errs)
+        ok = avg < NEW_LIMIT[lang]
+        results.append(dict(test=f"朗读→识别 {lang} 平均字错误率", ok=ok, cer=round(avg, 3)))
+        if not ok:
+            failures.append(f"{lang} 往返平均误差 {avg:.2f}")
+except Exception as ex:  # noqa: BLE001
+    import traceback
+    traceback.print_exc()
+    results.append(dict(test="新语言（老挝/印地/马来）", ok=False, error=f"{type(ex).__name__}: {ex}"))
+    failures.append(f"新语言测试出错：{ex}")
+
 # ---------- 3. 断句测试：句内短停顿不应切开，句间长停顿应切开 ----------
 def vad_segments(samples16: np.ndarray, silence: float):
     cfg = sherpa_onnx.VadModelConfig()

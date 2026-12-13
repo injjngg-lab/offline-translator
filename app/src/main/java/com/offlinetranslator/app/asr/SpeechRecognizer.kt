@@ -1,6 +1,11 @@
 package com.offlinetranslator.app.asr
 
+import com.k2fsa.sherpa.onnx.OfflineDolphinModelConfig
 import com.k2fsa.sherpa.onnx.OfflineModelConfig
+import com.k2fsa.sherpa.onnx.OfflineOmnilingualAsrCtcModelConfig
+import com.k2fsa.sherpa.onnx.SpokenLanguageIdentification
+import com.k2fsa.sherpa.onnx.SpokenLanguageIdentificationConfig
+import com.k2fsa.sherpa.onnx.SpokenLanguageIdentificationWhisperConfig
 import com.k2fsa.sherpa.onnx.OfflineNemoEncDecCtcModelConfig
 import com.k2fsa.sherpa.onnx.OfflineQwen3AsrModelConfig
 import com.k2fsa.sherpa.onnx.OfflineRecognizer
@@ -31,6 +36,7 @@ class SpeechRecognizer(
     constructor(models: ModelManager, threads: () -> Int) : this(models, { QualityTier.STANDARD }, threads)
 
     private val cache = HashMap<String, OfflineRecognizer>()
+    private var lid: SpokenLanguageIdentification? = null
 
     /** 当前档位下这种语言的专用识别模型 */
     private fun packFor(lang: Lang): ModelPack = ModelCatalog.asrPackFor(lang, tier())
@@ -73,7 +79,18 @@ class SpeechRecognizer(
      */
     @Synchronized
     fun recognizeAuto(a: Lang, b: Lang, samples: FloatArray, lastSpeakerLang: Lang? = null): Pair<Lang, String> {
-        if (!canAutoDetect(a, b)) throw IOException("自动识别需要其中一种语言是中文、英语、日语或韩语")
+        if (!canAutoDetect(a, b)) throw IOException("自动识别需要其中一种语言是中文、英语、日语或韩语（泰语和老挝语之间分不出来）")
+        // 有老挝/印地/马来语：SenseVoice 不认识它们（印地、马来一律标成英语），改用 Whisper 判断语种，再用该语言的模型识别。
+        // Whisper 语种模型没下载时，若另一种是 SenseVoice 能判断的语言（中/日/韩），仍按原来的办法判断
+        if ((a in ModelCatalog.WHISPER_LID_LANGS || b in ModelCatalog.WHISPER_LID_LANGS) &&
+            (models.isInstalled(ModelCatalog.LID_WHISPER) || !(isSenseVoice(a) || isSenseVoice(b)))
+        ) {
+            val code = runCatching { whisperLang(samples) }
+                .onFailure { android.util.Log.w("SpeechRecognizer", "Whisper 语种判断失败", it) }
+                .getOrDefault("")
+            val picked = pickLangWhisper(code, a, b, lastSpeakerLang)
+            return picked to recognize(picked, samples)
+        }
         val r = decode(ModelCatalog.ASR_SENSEVOICE, samples)
         val picked = pickLang(r.lang, r.text, a, b, lastSpeakerLang)
         // 两种语言都是 SenseVoice 能判断的语言时，它说“没有人声”就不再做别的；
@@ -119,6 +136,29 @@ class SpeechRecognizer(
         cache.keys.filter { it !in keep }.forEach { cache.remove(it)?.release() }
     }
 
+    /** Whisper base 判断这段话是什么语言，返回 Whisper 的语言代码（如 "hi"、"ms"、"id"、"th"） */
+    private fun whisperLang(samples: FloatArray): String {
+        val l = lid ?: run {
+            val pack = ModelCatalog.LID_WHISPER
+            if (!models.isInstalled(pack)) throw IOException("缺少模型：${pack.title}")
+            fun onnx(prefix: String) = models.findOnnx(pack, prefix)?.path ?: throw IOException("模型文件不完整：${pack.title}")
+            SpokenLanguageIdentification(
+                assetManager = null,
+                config = SpokenLanguageIdentificationConfig(
+                    whisper = SpokenLanguageIdentificationWhisperConfig(encoder = onnx("base-encoder"), decoder = onnx("base-decoder")),
+                    numThreads = threads(),
+                ),
+            ).also { lid = it }
+        }
+        val stream = l.createStream()
+        try {
+            stream.acceptWaveform(samples, AudioCapture.SAMPLE_RATE)
+            return l.compute(stream)
+        } finally {
+            stream.release()
+        }
+    }
+
     @Synchronized
     fun preload(lang: Lang) {
         runCatching { recognizerFor(effectivePackFor(lang)) }
@@ -127,7 +167,9 @@ class SpeechRecognizer(
     /** 自动模式预加载：除两种语言各自的模型外，还要加载负责判断语种的 SenseVoice */
     @Synchronized
     fun preloadAuto(a: Lang, b: Lang) {
-        if (canAutoDetect(a, b)) runCatching { recognizerFor(ModelCatalog.ASR_SENSEVOICE) }
+        if (a in ModelCatalog.WHISPER_LID_LANGS || b in ModelCatalog.WHISPER_LID_LANGS) {
+            if (models.isInstalled(ModelCatalog.LID_WHISPER)) runCatching { whisperLang(FloatArray(AudioCapture.SAMPLE_RATE)) }
+        } else if (canAutoDetect(a, b)) runCatching { recognizerFor(ModelCatalog.ASR_SENSEVOICE) }
         preload(a)
         preload(b)
     }
@@ -183,6 +225,14 @@ class SpeechRecognizer(
                 ),
                 tokens = "", numThreads = threads(),
             )
+            AsrKind.OMNILINGUAL_CTC -> OfflineModelConfig(
+                omnilingual = OfflineOmnilingualAsrCtcModelConfig(model = onnx("model")),
+                tokens = tokens, numThreads = threads(),
+            )
+            AsrKind.DOLPHIN_CTC -> OfflineModelConfig(
+                dolphin = OfflineDolphinModelConfig(model = onnx("model")),
+                tokens = tokens, numThreads = threads(),
+            )
             AsrKind.ZIPFORMER_TRANSDUCER -> OfflineModelConfig(
                 transducer = OfflineTransducerModelConfig(encoder = onnx("encoder"), decoder = onnx("decoder"), joiner = onnx("joiner")),
                 tokens = tokens, numThreads = threads(), modelType = "transducer",
@@ -215,8 +265,43 @@ class SpeechRecognizer(
          */
         fun isSenseVoice(l: Lang) = l in ModelCatalog.SENSEVOICE_LANGS
 
-        /** 自动模式能否使用：两种语言至少一种是 SenseVoice 能判断的语言（中/英/日） */
-        fun canAutoDetect(a: Lang, b: Lang) = isSenseVoice(a) || isSenseVoice(b)
+        /**
+         * 自动模式能否使用：两种语言至少一种是 SenseVoice 能判断的语言（中/英/日/韩），
+         * 或者有一种是老挝/印地/马来语（靠 Whisper 判断）。泰语和老挝语 Whisper 也分不出来（老挝语都判成泰语）。
+         */
+        fun canAutoDetect(a: Lang, b: Lang): Boolean {
+            if (setOf(a, b) == setOf(Lang.TH, Lang.LO)) return false
+            return isSenseVoice(a) || isSenseVoice(b) ||
+                a in ModelCatalog.WHISPER_LID_LANGS || b in ModelCatalog.WHISPER_LID_LANGS
+        }
+
+        /**
+         * 按 Whisper 的语种代码判断是 a 还是 b。实测 Whisper base：马来语常被标成印尼语（id），老挝语一律标成泰语（th），
+         * 印地语偶尔标成乌尔都语（ur），所以先归并；判断出的语言不在这一对里时，认为是这一对里较少见的那种（新语言），
+         * 两种都是新语言或都不是时，按对话轮流推断。
+         */
+        fun pickLangWhisper(code: String, a: Lang, b: Lang, lastSpeakerLang: Lang? = null): Lang {
+            val pair = listOf(a, b)
+            val c = code.trim().lowercase()
+            val mapped = when (c) {
+                "hi", "ur" -> Lang.HI
+                "ms", "id", "jw", "jv", "su" -> Lang.MS
+                "lo" -> Lang.LO
+                "th" -> if (Lang.TH in pair) Lang.TH else Lang.LO
+                "yue", "zh" -> Lang.ZH
+                else -> Lang.fromCode(c)
+            }
+            if (mapped != null && mapped in pair) return mapped
+            if (c.isNotEmpty()) {
+                val rare = pair.filter { it in ModelCatalog.WHISPER_LID_LANGS }
+                if (rare.size == 1) return rare[0]
+            }
+            return when (lastSpeakerLang) {
+                a -> b
+                b -> a
+                else -> b
+            }
+        }
 
         /** SenseVoice 的语种标签 "<|nospeech|>" 表示这段音频里没有人声 */
         fun isNoSpeechTag(code: String): Boolean =
@@ -278,7 +363,10 @@ class SpeechRecognizer(
          * 所以转成正常大小写：整体小写、句首大写。
          */
         fun cleanup(text: String, lang: Lang): String {
-            val t = text.replace(Regex("<\\|[^|]*\\|>"), "").trim()
+            var t = text.replace(Regex("<\\|[^|]*\\|>"), "").replace("<unk>", "").trim()
+            if (lang == Lang.LO) t = LaoScriptFixer.fix(t).replace(Regex("\\s+"), " ")
+            // Omnilingual 输出全小写：马来语句首大写
+            if (lang == Lang.MS && t.isNotEmpty() && t[0].isLowerCase()) t = t.replaceFirstChar { it.titlecase(lang.locale) }
             val letters = t.filter { it.isLetter() }
             val mostlyUpper = letters.length >= 3 && letters.count { it.isUpperCase() } > letters.length * 0.8
             if (!mostlyUpper || lang == Lang.ZH || lang == Lang.JA || lang == Lang.TH || lang == Lang.KO ||
@@ -292,5 +380,7 @@ class SpeechRecognizer(
     fun release() {
         cache.values.forEach { it.release() }
         cache.clear()
+        lid?.release()
+        lid = null
     }
 }

@@ -80,7 +80,53 @@ object ModelCatalog {
         note = "模型许可 Apache-2.0",
     )
 
-    enum class AsrKind { SENSE_VOICE, NEMO_CTC, NEMO_TRANSDUCER, ZIPFORMER_TRANSDUCER, QWEN3_ASR }
+    // ---------- 老挝语 / 印地语 / 马来语（2026-12-13 新增，FLEURS 真人录音各 30 句实测，见 tests/bench/newlang_asr.py） ----------
+
+    /**
+     * 印地语、马来语标准档：Meta Omnilingual ASR 300M（CTC，int8）。印地语词错误率 29.8%（按字 12.7%）、
+     * 马来语 29.6%（按字 7.1%），实时率 0.12（CI 4 线程）。输出全小写、不带标点。
+     */
+    val ASR_OMNI_300M = ModelPack(
+        "asr-omni-300m", "语音识别：印地语 / 马来语（Meta Omnilingual 300M）", 292,
+        listOf(gh("asr-models", "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05.tar.bz2", true)),
+        note = "模型许可 Apache-2.0",
+    )
+
+    /**
+     * 印地语、马来语高质量档：Omnilingual ASR 1B（int8）。印地语 18.0%（按字 7.8%）、马来语 17.6%（按字 4.0%），
+     * 实时率 0.32。比 Qwen3-ASR（印地 23.3%、马来 29.9%，慢一倍）和 Whisper turbo（印地 65%）都好。
+     */
+    val ASR_OMNI_1B = ModelPack(
+        "asr-omni-1b", "语音识别：印地语 / 马来语 · 高质量（Meta Omnilingual 1B）", 787,
+        listOf(gh("asr-models", "sherpa-onnx-omnilingual-asr-1600-languages-1B-ctc-v2-int8-2026-02-05.tar.bz2", true)),
+        note = "模型许可 Apache-2.0",
+    )
+
+    /**
+     * 老挝语（两档相同）：Dolphin small（CTC，int8）。现有离线模型老挝语都不好（按字错误率最好 44%），
+     * 常把部分字写成泰文，识别后由 LaoScriptFixer 换写回老挝文；Omnilingual 会把老挝文声调/元音符号输出成 <unk>。
+     */
+    val ASR_LO = ModelPack(
+        "asr-lo-dolphin", "语音识别：老挝语（Dolphin small）", 192,
+        listOf(gh("asr-models", "sherpa-onnx-dolphin-small-ctc-multi-lang-int8-2025-04-02.tar.bz2", true)),
+        note = "模型许可 Apache-2.0",
+    )
+
+    /**
+     * 自动模式的语种判断（只在语言对里有老挝/印地/马来语时用）：Whisper base 的语种识别。
+     * SenseVoice 不认识这三种语言，听到印地语、马来语一律标成英语，所以“英语↔印地/马来”分不出来；
+     * Whisper base 实测（每种 20 句）：印地 100%、马来 100%（标成 ms 或 id）、老挝 100%（标成 th）、中英泰越 100%，每句约 0.5 秒。
+     */
+    val LID_WHISPER = ModelPack(
+        "asr-lid-whisper-base", "语种判断：老挝语 / 印地语 / 马来语自动模式用（Whisper base）", 208,
+        listOf(gh("asr-models", "sherpa-onnx-whisper-base.tar.bz2", true)),
+        note = "模型许可 MIT；下载包含未压缩版本，解压后会自动删掉用不到的文件",
+    )
+
+    /** 新增的三种语言：SenseVoice 不认识，自动模式要靠 [LID_WHISPER] 判断语种 */
+    val WHISPER_LID_LANGS = setOf(Lang.LO, Lang.HI, Lang.MS)
+
+    enum class AsrKind { SENSE_VOICE, NEMO_CTC, NEMO_TRANSDUCER, ZIPFORMER_TRANSDUCER, QWEN3_ASR, OMNILINGUAL_CTC, DOLPHIN_CTC }
 
     fun asrKind(pack: ModelPack): AsrKind = when (pack.id) {
         ASR_SENSEVOICE.id -> AsrKind.SENSE_VOICE
@@ -88,6 +134,8 @@ object ModelCatalog {
         ASR_EN_PARAKEET_06B.id -> AsrKind.NEMO_TRANSDUCER
         ASR_VI.id, ASR_TH.id -> AsrKind.ZIPFORMER_TRANSDUCER
         ASR_KO_QWEN3.id -> AsrKind.QWEN3_ASR
+        ASR_OMNI_300M.id, ASR_OMNI_1B.id -> AsrKind.OMNILINGUAL_CTC
+        ASR_LO.id -> AsrKind.DOLPHIN_CTC
         else -> throw IllegalArgumentException("不是识别模型：${pack.id}")
     }
 
@@ -95,7 +143,7 @@ object ModelCatalog {
     val SENSEVOICE_LANGS = setOf(Lang.ZH, Lang.EN, Lang.JA, Lang.KO)
 
     val TTS_SUPERTONIC = ModelPack(
-        "tts-supertonic", "朗读：英语 / 日语 / 越南语 / 韩语（Supertonic 3）", 100,
+        "tts-supertonic", "朗读：英语 / 日语 / 越南语 / 韩语 / 印地语 / 马来语（Supertonic 3）", 100,
         listOf(gh("tts-models", "sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2", true)),
     )
 
@@ -122,6 +170,17 @@ object ModelCatalog {
         "tts-th-mms", "朗读：泰语 · 可选（Meta MMS，手机没有泰语语音时使用）", 103,
         listOf(gh("tts-models", "vits-mms-tha.tar.bz2", true)),
         note = "模型许可 CC-BY-NC 4.0（禁止商用），仅供个人非商业使用；手机已有泰语语音时无需下载",
+    )
+
+    /**
+     * 老挝语朗读（两档相同）：Meta MMS 老挝语 VITS（按字符建模，model.onnx + tokens.txt），
+     * 由本仓库 mirror-newlang-models.yml 从 willwade/mms-tts-multilingual-models-onnx 打包到 model-mirror。
+     * 实测（CI 4 线程）：实时率 0.33；Supertonic 3 不支持老挝语（念出来完全听不懂），手机一般也没有老挝语系统语音。
+     */
+    val TTS_LO_MMS = ModelPack(
+        "tts-lo-mms", "朗读：老挝语（Meta MMS）", 100,
+        listOf(RemoteFile("https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/vits-mms-lao.tar.bz2", true, "vits-mms-lao.tar.bz2")),
+        note = "模型许可 CC-BY-NC 4.0（禁止商用），仅供个人非商业使用",
     )
 
     /** 两个档位的翻译模型包 id：放在不同目录、不同文件名，切换档位不用删另一个 */
@@ -167,6 +226,8 @@ object ModelCatalog {
             Lang.ZH, Lang.EN, Lang.JA, Lang.KO -> ASR_SENSEVOICE
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
+            Lang.HI, Lang.MS -> ASR_OMNI_300M
+            Lang.LO -> ASR_LO
         }
         QualityTier.HIGH -> when (lang) {
             Lang.ZH -> ASR_SENSEVOICE
@@ -175,6 +236,8 @@ object ModelCatalog {
             Lang.KO -> ASR_KO_QWEN3
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
+            Lang.HI, Lang.MS -> ASR_OMNI_1B
+            Lang.LO -> ASR_LO
         }
     }
 
@@ -186,6 +249,7 @@ object ModelCatalog {
         val list = linkedSetOf<ModelPack>()
         langs.forEach { list += asrPackFor(it, tier) }
         if (langs.any { it in SENSEVOICE_LANGS }) list += ASR_SENSEVOICE
+        if (langs.any { it in WHISPER_LID_LANGS }) list += LID_WHISPER
         return list.toList()
     }
 
@@ -198,9 +262,11 @@ object ModelCatalog {
      * - 泰语：默认系统朗读；手机没有泰语语音时，若已下载可选的 [TTS_TH_MMS] 则用它（见 Speaker）。
      */
     fun ttsPackFor(lang: Lang): ModelPack? = when (lang) {
-        Lang.EN, Lang.JA, Lang.VI, Lang.KO -> TTS_SUPERTONIC
+        // 马来语：Supertonic 没有马来语，按印尼语（id）念，回听错误率 7.5%（MMS 马来语 24.5%）
+        Lang.EN, Lang.JA, Lang.VI, Lang.KO, Lang.HI, Lang.MS -> TTS_SUPERTONIC
         Lang.ZH -> TTS_ZH
         Lang.TH -> null
+        Lang.LO -> TTS_LO_MMS
     }
 
     /**
@@ -234,5 +300,5 @@ object ModelCatalog {
 
     /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS] 是可选下载 */
     fun allPacks(mtUrl: String, tier: QualityTier): List<ModelPack> =
-        listOf(VAD) + allAsrPacks(tier) + listOf(mtPackFor(tier, mtUrl), TTS_SUPERTONIC, TTS_ZH, TTS_TH_MMS)
+        listOf(VAD) + allAsrPacks(tier) + listOf(mtPackFor(tier, mtUrl), TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS)
 }
