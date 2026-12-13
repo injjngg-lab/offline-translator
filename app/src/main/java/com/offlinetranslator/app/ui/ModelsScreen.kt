@@ -56,6 +56,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -113,6 +114,7 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
         }
     }
     var tier by remember { mutableStateOf(settings.qualityTier) }
+    val mtStatus by com.offlinetranslator.app.mt.MtStatus.state.collectAsState()
     val recommended = remember { com.offlinetranslator.app.core.recommendedTier(context) }
     var importing by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf<ModelPack?>(null) }
@@ -193,6 +195,8 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                 TierPicker(
                     current = tier,
                     recommended = recommended,
+                    status = mtStatus,
+                    onRetry = { controller.retryHighTier() },
                     onPick = { t ->
                         if (t != tier) {
                             settings.qualityTier = t
@@ -628,6 +632,8 @@ private fun InfoNote(text: String) {
 private fun TierPicker(
     current: QualityTier,
     recommended: QualityTier,
+    status: com.offlinetranslator.app.mt.MtStatus.State,
+    onRetry: () -> Unit,
     onPick: (QualityTier) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -643,6 +649,29 @@ private fun TierPicker(
                 selected = current == QualityTier.HIGH,
                 recommended = recommended == QualityTier.HIGH,
             ) { onPick(QualityTier.HIGH) }
+        }
+        // 实际加载的是哪个翻译模型：高质量档可能因为内存不够退回标准模型，这里说清楚
+        val name = status.model
+        if (name != null) {
+            val fallback = status.fallback
+            if (fallback == null) {
+                Text(
+                    "正在使用的翻译模型：$name",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                )
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "高质量翻译没启用：$fallback。正在使用 $name",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = AppColors.Warning,
+                        modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
+                    )
+                    TextButton(onClick = onRetry) { Text("重试") }
+                }
+            }
         }
     }
 }

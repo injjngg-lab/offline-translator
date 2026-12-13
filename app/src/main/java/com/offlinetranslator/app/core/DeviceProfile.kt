@@ -24,6 +24,9 @@ object DeviceProfile {
     /** 当前可用内存（字节），取不到返回 -1 */
     fun availMemBytes(context: Context): Long = memoryInfo(context)?.availMem ?: -1L
 
+    /** 系统是否已经报内存紧张（开始杀后台了） */
+    fun lowMemory(context: Context): Boolean = memoryInfo(context)?.lowMemory ?: false
+
     fun formatGb(bytes: Long): String = "%.1f".format(bytes.toDouble() / GIB)
 }
 

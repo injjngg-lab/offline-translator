@@ -63,31 +63,52 @@ class OfflineTranslator(
     private var handle = 0L
     private var loadedPath: String? = null
     @Volatile private var cancelRequested = false
-    /** 已因内存不足/加载失败而放弃的 7B 文件路径：在 [reset] 或切回标准档之前不再反复尝试，避免每句都重新检查、重复提示 */
+    /** 因内存不足/加载失败而暂时放弃的 7B 文件路径：到 [retryHighAt] 之前不再尝试，避免每句都重新检查、重复提示 */
     private var rejectedHighPath: String? = null
+    /** 什么时候再试一次 7B（System.nanoTime）：内存是会变的，不能一次失败就一直用 1.8B */
+    private var retryHighAt = 0L
     /** 上一次给出的退回提示，同样的提示不重复弹 */
     private var lastNotice: String? = null
 
     private fun ggufOf(pack: ModelPack): File? =
         if (models.isInstalled(pack)) models.findFile(pack) { it.name.endsWith(".gguf") } else null
 
-    private fun notifyOnce(msg: String) {
-        if (msg == lastNotice) return
-        lastNotice = msg
+    /** [key] 相同的提示只弹一次（提示语里带会变的数字时用 key 区分，免得每次重试都弹） */
+    private fun notifyOnce(msg: String, key: String = msg) {
+        if (key == lastNotice) return
+        lastNotice = key
         onNotice(msg)
     }
 
     /**
-     * 7B 加载所需的内存估计：模型文件大小（llama.cpp 用 mmap 映射权重，基本都会读进内存）
-     * 加上上下文缓存和计算缓冲约 512MB。返回 null 表示内存够用（或无法判断），否则返回提示语。
+     * 7B 能不能加载。返回 null 表示可以（或无法判断），否则返回提示语。
+     * 系统报的“可用内存”不含后台缓存着的其他 App（需要时系统会回收），所以内存大的手机（标称 12GB 以上）
+     * 只在系统已经报内存紧张、或可用内存很少时才放弃；小内存手机按“模型文件 + 约 512MB”严格检查。
+     * [reclaimable]：已加载的 1.8B 占的内存，换 7B 时会先放掉，算作可用。
      */
-    private fun memoryShortage(modelBytes: Long): String? {
+    private fun memoryShortage(modelBytes: Long, reclaimable: Long): String? {
         val ctx = context ?: return null
         val avail = DeviceProfile.availMemBytes(ctx)
         if (avail < 0) return null
-        val need = modelBytes + HIGH_TIER_EXTRA_BYTES
-        return if (avail >= need) null
+        val total = DeviceProfile.totalMemBytes(ctx)
+        val need = highTierNeedBytes(modelBytes, total)
+        val low = DeviceProfile.lowMemory(ctx)
+        return if (!low && avail + reclaimable >= need) null
         else "手机当前可用内存约 ${DeviceProfile.formatGb(avail)}GB，高质量翻译模型需要约 ${DeviceProfile.formatGb(need)}GB"
+    }
+
+    private fun rejectHigh(path: String, reason: String, retryAfterMs: Long) {
+        rejectedHighPath = path
+        retryHighAt = System.nanoTime() + retryAfterMs * 1_000_000
+        fallbackReason = reason
+    }
+
+    /** 高质量档没用上 7B 的原因（给界面显示）；用上了或在标准档时为 null */
+    private var fallbackReason: String? = null
+
+    /** 把“现在实际在用哪个翻译模型”告诉界面和诊断信息 */
+    private fun publish(high: Boolean) {
+        MtStatus.set(MtStatus.State(model = loadedPath?.let { File(it).name.removeSuffix(".gguf") }, high = high, fallback = fallbackReason))
     }
 
     @Synchronized
@@ -97,35 +118,53 @@ class OfflineTranslator(
             val highPack = ModelCatalog.mtPackFor(QualityTier.HIGH, settings.mtModelUrlFor(QualityTier.HIGH))
             val high = ggufOf(highPack)
             val std = ggufOf(stdPack)
-            if (high != null && high.path != rejectedHighPath) {
-                if (handle != 0L && loadedPath == high.path) return
-                // 先放掉已加载的 1.8B，否则它占的内存会让检查误判为“不够”
-                release()
-                val shortage = memoryShortage(high.length())
+            if (high != null && handle != 0L && loadedPath == high.path) return
+            val waiting = high != null && high.path == rejectedHighPath && System.nanoTime() - retryHighAt < 0
+            if (high != null && !waiting) {
+                // 已加载的 1.8B 换 7B 时会放掉，它占的内存算作可用；内存不够就不动它，省得白白重新加载
+                val held = if (handle != 0L && loadedPath == std?.path) std?.length() ?: 0L else 0L
+                val shortage = memoryShortage(high.length(), held)
                 if (shortage == null) {
-                    if (load(high)) { lastNotice = null; return }
-                    rejectedHighPath = high.path
+                    release()
+                    if (load(high)) {
+                        val recovered = rejectedHighPath != null
+                        rejectedHighPath = null; fallbackReason = null; lastNotice = null
+                        publish(high = true)
+                        if (recovered) onNotice("已换回高质量翻译模型（7B）")
+                        return
+                    }
+                    rejectHigh(high.path, "高质量翻译模型加载失败（文件损坏或手机内存不足）", RETRY_AFTER_LOAD_FAILURE_MS)
                     if (std == null) throw IOException("高质量翻译模型加载失败（文件损坏或手机内存不足），请关闭其他应用后重试，或在设置里改用标准档")
                     notifyOnce("高质量翻译模型加载失败（文件损坏或手机内存不足），已改用标准翻译模型（1.8B）")
                 } else {
-                    rejectedHighPath = high.path
+                    rejectHigh(high.path, shortage, RETRY_AFTER_SHORTAGE_MS)
                     if (std == null) throw IOException("$shortage。请关闭其他应用后重试，或在设置里改用标准档并下载标准翻译模型")
-                    notifyOnce("$shortage，已改用标准翻译模型（1.8B）。可关闭其他应用后重启 App 再试，或在设置里改用标准档")
+                    notifyOnce("$shortage，已改用标准翻译模型（1.8B），稍后会自动再试", key = "shortage")
                 }
             } else if (high == null) {
                 if (std == null) throw IOException("缺少高质量离线翻译模型，请到“模型管理”下载或导入")
+                fallbackReason = "高质量翻译模型（7B）尚未下载"
                 notifyOnce("高质量翻译模型（7B）尚未下载，暂用标准翻译模型（1.8B）")
             }
             // 走到这里：退回 1.8B
-            loadOrThrow(std ?: throw IOException("缺少标准离线翻译模型，请到“模型管理”下载或导入"))
+            try {
+                loadOrThrow(std ?: throw IOException("缺少标准离线翻译模型，请到“模型管理”下载或导入"))
+            } finally {
+                publish(high = false)
+            }
             return
         }
         // 标准档：清掉 7B 放弃记录，以后切回高质量档时重新尝试
         rejectedHighPath = null
+        fallbackReason = null
         lastNotice = null
-        if (!models.isInstalled(stdPack)) throw IOException("缺少离线翻译模型，请到“模型管理”下载或导入")
-        val file = ggufOf(stdPack) ?: throw IOException("离线翻译模型文件不完整")
-        loadOrThrow(file)
+        try {
+            if (!models.isInstalled(stdPack)) throw IOException("缺少离线翻译模型，请到“模型管理”下载或导入")
+            val file = ggufOf(stdPack) ?: throw IOException("离线翻译模型文件不完整")
+            loadOrThrow(file)
+        } finally {
+            publish(high = false)
+        }
     }
 
     /** 加载指定文件（已加载则直接返回）；失败返回 false，此时不持有任何模型 */
@@ -245,17 +284,37 @@ class OfflineTranslator(
         loadedPath = null
     }
 
+    /** 高质量档现在是不是退回了 1.8B（界面上给“重试”用） */
+    val fellBack: Boolean get() = fallbackReason != null
+
     /** 释放模型并清掉“7B 已放弃”的记录，下次加载时重新按档位和内存选择（例如用户切换档位后调用） */
     @Synchronized
     fun reset() {
         release()
         rejectedHighPath = null
+        fallbackReason = null
         lastNotice = null
+        MtStatus.set(MtStatus.State())
     }
 
     companion object {
         /** 7B 除模型文件外还需要的内存（上下文缓存、计算缓冲、余量） */
         private const val HIGH_TIER_EXTRA_BYTES = 512L * 1024 * 1024
+        /** 大内存手机上，可用内存低于这个数才放弃 7B（其余靠系统回收后台应用腾出来） */
+        private const val BIG_PHONE_MIN_AVAIL_BYTES = 2L * 1024 * 1024 * 1024
+        /** 内存不够而退回 1.8B 后，隔多久再试一次 7B */
+        private const val RETRY_AFTER_SHORTAGE_MS = 60_000L
+        /** 7B 加载失败后，隔多久再试一次 */
+        private const val RETRY_AFTER_LOAD_FAILURE_MS = 5 * 60_000L
+
+        /**
+         * 加载 7B 至少要有多少可用内存。小内存手机：模型文件 + 约 512MB（mmap 的权重基本都会读进内存）。
+         * 标称 12GB 以上的手机：系统报的可用内存不含后台缓存的其他 App，按模型大小卡会把本来装得下的情况也拦掉
+         * （16GB 手机开着几个应用时常只报 4–5GB），所以只要求 2GB。
+         */
+        fun highTierNeedBytes(modelBytes: Long, totalBytes: Long): Long =
+            if (totalBytes >= DeviceProfile.HIGH_TIER_MIN_TOTAL_BYTES) minOf(BIG_PHONE_MIN_AVAIL_BYTES, modelBytes + HIGH_TIER_EXTRA_BYTES)
+            else modelBytes + HIGH_TIER_EXTRA_BYTES
 
         /**
          * Hy-MT 官方推荐：涉及中文用中文提示词，其余用英文提示词。

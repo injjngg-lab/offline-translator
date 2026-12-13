@@ -535,6 +535,17 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
     }
 
+    /** 高质量档退回了标准翻译模型时，用户点“重试”：马上再试一次 7B（平时每隔一会儿也会自动再试） */
+    fun retryHighTier() {
+        if (_state.value.busy) { notice("正在翻译，等这一句完了再试"); return }
+        scope.launch(Dispatchers.Default) {
+            offline.reset()
+            runCatching { offline.ensureLoaded() }
+                .onSuccess { if (com.offlinetranslator.app.mt.MtStatus.state.value.high) notice("已启用高质量翻译模型（7B）") }
+                .onFailure { notice(it.message ?: "离线翻译模型加载失败") }
+        }
+    }
+
     /** 提前加载翻译模型（较大，加载需要几秒） */
     fun warmUp() {
         scope.launch(Dispatchers.Default) {

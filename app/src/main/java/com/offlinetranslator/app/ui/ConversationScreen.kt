@@ -20,9 +20,11 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,6 +58,7 @@ import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Delete
@@ -83,6 +86,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -123,6 +128,7 @@ import com.offlinetranslator.app.core.Message
 import com.offlinetranslator.app.core.Side
 import com.offlinetranslator.app.core.UiState
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.sqrt
 
@@ -149,6 +155,9 @@ fun ConversationScreen(
     var toast by remember { mutableStateOf<String?>(null) }
     var cardFor by remember { mutableStateOf<Message?>(null) }
     val missing = remember(myLang, partnerLang) { controller.missingPacks() }
+    // 选了高质量档却在用标准翻译模型：挂一条提示，点一下重试
+    val mtStatus by com.offlinetranslator.app.mt.MtStatus.state.collectAsState()
+    val mtFallback = mtStatus.fallback != null && missing.isEmpty()
     val haptics = rememberHaptics()
     val reduceMotion = rememberReduceMotion()
     val context = LocalContext.current
@@ -247,6 +256,7 @@ fun ConversationScreen(
             SoloLayout(
                 state = state, myLang = myLang, partnerLang = partnerLang, auto = autoOn,
                 reduceMotion = reduceMotion, missing = missing.size,
+                mtFallback = mtFallback, onRetryMt = { controller.retryHighTier() },
                 coach = if (showCoach) "点一下开始，谁说话都行" else null,
                 controlBar = controlBar,
                 onOpenModels = onOpenModels,
@@ -271,6 +281,9 @@ fun ConversationScreen(
             controlBar()
             AnimatedVisibility(visible = missing.isNotEmpty()) {
                 MissingBanner(count = missing.size, onClick = onOpenModels)
+            }
+            AnimatedVisibility(visible = mtFallback) {
+                FallbackBanner(onClick = { controller.retryHighTier() })
             }
             // 我方半屏：底部留出导航栏
             Pane(
@@ -503,20 +516,29 @@ private fun ModeToggle(
 }
 
 @Composable
-private fun MissingBanner(count: Int, onClick: () -> Unit) {
+private fun MissingBanner(count: Int, onClick: () -> Unit) =
+    WarnBanner("还缺 $count 个模型，点这里去下载", Icons.Filled.Download, "去模型管理下载", onClick)
+
+/** 选了高质量档，但实际在用标准翻译模型（内存不够或加载失败）：一直挂着，点一下马上重试 */
+@Composable
+private fun FallbackBanner(onClick: () -> Unit) =
+    WarnBanner("高质量翻译没启用，正在用标准模型，点这里重试", Icons.Filled.ErrorOutline, "重试高质量翻译模型", onClick)
+
+@Composable
+private fun WarnBanner(text: String, icon: ImageVector, clickLabel: String, onClick: () -> Unit) {
     val dark = LocalPalette.current.dark
     val bg = AppColors.Warning.copy(alpha = if (dark) 0.16f else 0.14f).compositeOver(AppColors.Background)
     Row(
         Modifier.fillMaxWidth().background(bg)
-            .clickable(onClickLabel = "去模型管理下载", onClick = onClick)
+            .clickable(onClickLabel = clickLabel, onClick = onClick)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Filled.Download, null, Modifier.size(18.dp), tint = AppColors.Warning)
+        Icon(icon, null, Modifier.size(18.dp), tint = AppColors.Warning)
         Spacer(Modifier.width(8.dp))
         Text(
-            "还缺 $count 个模型，点这里去下载", fontSize = AppType.body, color = AppColors.Text,
+            text, fontSize = AppType.body, color = AppColors.Text,
             fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f),
         )
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(20.dp), tint = AppColors.TextDim)
@@ -538,6 +560,8 @@ private fun SoloLayout(
     auto: Boolean,
     reduceMotion: Boolean,
     missing: Int,
+    mtFallback: Boolean,
+    onRetryMt: () -> Unit,
     coach: String?,
     controlBar: @Composable () -> Unit,
     onOpenModels: () -> Unit,
@@ -547,12 +571,7 @@ private fun SoloLayout(
 ) {
     val listState = rememberLazyListState()
     val last = state.messages.lastOrNull()
-    LaunchedEffect(state.messages.size, last?.translation, last?.status) {
-        if (state.messages.isNotEmpty()) {
-            if (reduceMotion) listState.scrollToItem(state.messages.size - 1)
-            else listState.animateScrollToItem(state.messages.size - 1)
-        }
-    }
+    val follow = rememberFollowLatest(listState, state.messages.size, last, reduceMotion)
     val seen = remember { HashSet<Long>().apply { state.messages.forEach { add(it.id) } } }
 
     Column(
@@ -565,6 +584,9 @@ private fun SoloLayout(
         }
         AnimatedVisibility(visible = missing > 0) {
             MissingBanner(count = missing, onClick = onOpenModels)
+        }
+        AnimatedVisibility(visible = mtFallback) {
+            FallbackBanner(onClick = onRetryMt)
         }
         Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) {
             Crossfade(state.messages.isEmpty(), animationSpec = tween(AppMotion.ENTER_MS), label = "soloEmpty") { empty ->
@@ -601,6 +623,7 @@ private fun SoloLayout(
                     }
                 }
             }
+            JumpToLatest(visible = follow.away, onClick = follow.jump, modifier = Modifier.align(Alignment.BottomCenter))
         }
         // 底部操作栏
         Column(
@@ -773,12 +796,7 @@ private fun Pane(
 
     val listState = rememberLazyListState()
     val last = state.messages.lastOrNull()
-    LaunchedEffect(state.messages.size, last?.translation, last?.status) {
-        if (state.messages.isNotEmpty()) {
-            if (reduceMotion) listState.scrollToItem(state.messages.size - 1)
-            else listState.animateScrollToItem(state.messages.size - 1)
-        }
-    }
+    val follow = rememberFollowLatest(listState, state.messages.size, last, reduceMotion)
     // 记住已经出现过的消息：只有新气泡才播放入场动效（滚回来不重播）
     val seen = remember { HashSet<Long>().apply { state.messages.forEach { add(it.id) } } }
 
@@ -841,6 +859,7 @@ private fun Pane(
                         }
                     }
                 }
+                JumpToLatest(visible = follow.away, onClick = follow.jump, modifier = Modifier.align(Alignment.BottomCenter))
             }
             // 底部：一次性提示 + 状态文字 + 大按钮，居中，在拇指自然落点
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -1131,6 +1150,82 @@ private fun ProblemLine(icon: ImageVector, text: String) {
         Icon(icon, null, Modifier.size(20.dp), tint = AppColors.Warning)
         Spacer(Modifier.width(8.dp))
         Text(text, fontSize = AppType.source, lineHeight = 22.sp, color = AppColors.Text)
+    }
+}
+
+// ============================== 对话列表：跟着最新内容走 ==============================
+
+private class FollowLatest(val away: Boolean, val jump: () -> Unit)
+
+/**
+ * 让对话列表跟着最新内容走，但不和用户的手指抢：
+ * - 来了新气泡：滚到它；
+ * - 译文一个字一个字出来时：直接贴到最后一条的底部，不做动画。以前每出一个字就重新“滚到这条气泡的顶部”，
+ *   气泡比屏幕高时用户往下滑会被一次次拽回去，画面也跟着跳；
+ * - 用户自己往回翻：停止跟随，出现“回到最新”的小按钮；滑回底部或点按钮后恢复。
+ */
+@Composable
+private fun rememberFollowLatest(
+    listState: androidx.compose.foundation.lazy.LazyListState,
+    count: Int,
+    last: Message?,
+    reduceMotion: Boolean,
+): FollowLatest {
+    var follow by remember { mutableStateOf(true) }
+    var userScroll by remember { mutableStateOf(false) }
+    val dragged by listState.interactionSource.collectIsDraggedAsState()
+    val scope = rememberCoroutineScope()
+    // 手指一碰列表就先停下跟随；这一下滑完（含惯性）再看停在哪：在底部就继续跟，否则等用户自己回来
+    LaunchedEffect(dragged) {
+        if (dragged) { userScroll = true; follow = false }
+    }
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.isScrollInProgress }.collect { moving ->
+            if (!moving && userScroll) {
+                userScroll = false
+                follow = !listState.canScrollForward
+            }
+        }
+    }
+    // 新气泡：用户自己说了新的一句，一定要看到，恢复跟随
+    LaunchedEffect(count) {
+        if (count > 0) {
+            follow = true
+            if (reduceMotion) listState.scrollToItem(count - 1, FOLLOW_BOTTOM_OFFSET)
+            else listState.animateScrollToItem(count - 1)
+        }
+    }
+    // 最后一条的内容在变（识别结果、逐字出来的译文）：贴住底部
+    LaunchedEffect(last?.source, last?.translation, last?.status) {
+        if (count > 0 && follow && !dragged) listState.scrollToItem(count - 1, FOLLOW_BOTTOM_OFFSET)
+    }
+    val away = !follow && listState.canScrollForward
+    return FollowLatest(away) {
+        follow = true
+        scope.launch { if (count > 0) listState.scrollToItem(count - 1, FOLLOW_BOTTOM_OFFSET) }
+    }
+}
+
+/** 滚到某一条并尽量往下：偏移量超出的部分列表会自己收住，效果就是贴到这一条的底部 */
+private const val FOLLOW_BOTTOM_OFFSET = 1_000_000
+
+@Composable
+private fun JumpToLatest(visible: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(tween(AppMotion.ENTER_MS)),
+        exit = fadeOut(tween(AppMotion.EXIT_MS)),
+        modifier = modifier.padding(bottom = 8.dp),
+    ) {
+        Box(
+            Modifier.size(40.dp).clip(CircleShape)
+                .background(AppColors.Surface)
+                .border(1.dp, AppColors.TextDim.copy(alpha = 0.25f), CircleShape)
+                .clickable(onClickLabel = "回到最新", role = Role.Button, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Filled.KeyboardArrowDown, "回到最新", Modifier.size(24.dp), tint = AppColors.Text)
+        }
     }
 }
 

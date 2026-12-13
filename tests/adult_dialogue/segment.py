@@ -142,3 +142,62 @@ def join(pieces, tgt):
 
 def segments(text, lang, soft_over=18):
     return [q for q in (clean_piece(p, lang) for p in split(tidy(text, lang), lang, soft_over)) if q]
+
+
+LONG_MAX = 100   # 超过这么多字的话要切块翻译
+CHUNK_MAX = 70   # 切块翻译时每块最多这么多字
+_RE_SENT_NOSPACE = re.compile(r"[^。？！?!…；;\n]+[。？！?!…；;\n]*")
+_RE_SENT_SPACE = re.compile(rf"(?<=[.?!…;])[{_WS}]+|\n+")
+_RE_PART_NOSPACE = re.compile(r"[^，,、]+[，,、]*")
+_RE_SOFT_SPACE = re.compile(rf"(?<=[,;:])[{_WS}]+")
+
+
+def chunks(text, lang, long_max=LONG_MAX, chunk_max=CHUNK_MAX):
+    """很长的一段话切成模型装得下的几块（App 里 SpeechSegmenter.chunks 的对照实现）。"""
+    t = text.strip(_WS)
+    if _len(t, lang) <= long_max:
+        return [text]
+    tight = lang in ("zh", "ja")
+    sep = "" if tight else " "
+    atoms = []
+    sents = _RE_SENT_NOSPACE.findall(t) if lang in NOSPACE else _RE_SENT_SPACE.split(t)
+    for raw in sents:
+        s = raw.strip(_WS)
+        if not s:
+            continue
+        if _len(s, lang) <= chunk_max:
+            atoms.append(s)
+            continue
+        parts = _RE_PART_NOSPACE.findall(s) if tight else _RE_SOFT_SPACE.split(s)
+        for raw_part in parts:
+            p = raw_part.strip(_WS)
+            if not p:
+                continue
+            if _len(p, lang) <= chunk_max:
+                atoms.append(p)
+            elif tight:
+                atoms.extend(p[i:i + chunk_max] for i in range(0, len(p), chunk_max))
+            else:
+                cur = ""
+                for w in re.split(rf"[{_WS}]+", p):
+                    if not w:
+                        continue
+                    if cur and _len(cur + " " + w, lang) > chunk_max:
+                        atoms.append(cur)
+                        cur = w
+                    else:
+                        cur = w if not cur else cur + " " + w
+                if cur:
+                    atoms.append(cur)
+    out, cur = [], ""
+    for a in atoms:
+        if not cur:
+            cur = a
+        elif _len(cur + sep + a, lang) <= chunk_max:
+            cur += sep + a
+        else:
+            out.append(cur)
+            cur = a
+    if cur:
+        out.append(cur)
+    return out or [text]
