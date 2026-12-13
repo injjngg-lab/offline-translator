@@ -1,8 +1,10 @@
 name: 成人对话口语翻译评测（多模型）
 
 on:
-  pull_request:
-    # 很慢（几个小时）：只在改动这个触发文件时跑，改词表/测试集不自动跑
+  push:
+    # 很慢（一两个小时）：只在这次推送改动了触发文件时跑，改词表/测试集不自动跑。
+    # 不用 pull_request：那样只要触发文件在 PR 的改动里，之后每次推送都会重跑一遍。
+    branches: [ claude/project-thread-v3ymza ]
     paths: [ 'tests/adult_dialogue/run-ci-eval.txt' ]
   workflow_dispatch:
 
