@@ -15,21 +15,71 @@ LANGS = [l for l in ("zh", "en", "ja", "vi", "th", "ko") if (D / f"{l}.json").ex
 
 # 首选译法改成更自然的口语词（这些词作触发词有歧义，但作为"译成什么"没问题）
 PREFER = {
-    "ja": {"blowjob": "フェラ", "doggy": "バック", "vibrator": "バイブ", "lube": "ローション", "period": "生理"},
+    "ja": {"grope": "まさぐる", "blowjob": "フェラ", "doggy": "バック", "vibrator": "バイブ", "lube": "ローション", "period": "生理"},
     "th": {"pussy": "หี", "tits": "นม", "ass": "ตูด", "balls": "ไข่"},
-    "vi": {"im_coming": "sắp ra rồi"},
+    "vi": {"im_coming": "lên đỉnh"},
+    # 第二轮：译法不要带人称/整句（会被硬塞进句子："就要我要高潮了"、"My get hard"），错译修正
+    "zh": {"im_coming": "高潮了", "pussy": "逼", "sub": "抖M"},
+    "en": {"im_coming": "cum", "turned_on": "turned on", "top": "top", "bottom": "bottom", "bend_over": "bend over",
+           "choking": "choke", "ride": "ride", "tight": "tight", "bareback": "without a condom"},
     "ko": {"pussy": "보지", "penis_vulgar": "자지", "semen": "정액", "sperm": "정자", "std": "성병", "balls": "불알",
            "vagina": "질", "gay": "게이", "top": "탑", "doggy": "뒤치기", "penis_cute": "고추", "pubic_hair": "음모",
-           "breasts": "가슴", "penetrate": "넣다", "suck": "빨다", "turned_on": "흥분돼", "period": "생리"},
+           "breasts": "가슴", "penetrate": "넣다", "suck": "빨다", "turned_on": "흥분돼", "period": "생리",
+           "bareback": "콘돔 없이"},
 }
 # 抹掉这些普通词后，下面这些说法就可以安全触发了
-BLOCKERS = {"th": ["หีบ", "สตูดิโอ", "นักท่องเที่ยวผู้หญิง"], "ja": ["フェラーリ", "バチカン"],
+BLOCKERS = {"th": ["หีบ", "สตูดิโอ", "นักท่องเที่ยวผู้หญิง"],
+            "ja": ["フェラーリ", "バチカン", "インポート", "インポーズ", "インポスター", "インポッシブル"],
             "ko": ["불알친구", "부랄친구", "유니섹스", "이성관계", "발기인", "애널리스트", "로터리", "자위대", "정액권", "정액제",
                    "여성병원", "위치한", "처음부터", "다음부터", "아카펠라", "스트리밍", "헌팅캡", "탄핵소추"]}
-UNAMBIGUOUS = {"th": ["หี", "ตูด"], "ja": ["フェラ"], "ko": ["불알", "정액", "성병", "치한", "애널", "펠라", "리밍"]}
+UNAMBIGUOUS = {"th": ["หี", "ตูด"], "ja": ["フェラ", "インポ"], "ko": ["불알", "정액", "성병", "치한", "애널", "펠라", "리밍"]}
 # 误触发检查（FLEURS 普通句子）里撞车的，强制只作译法不作触发词
-FORCE_AMBIG = {"zh": ["操", "吸", "用力", "主人"], "ja": ["濡れた", "誘惑", "びしょ濡れ"], "vi": ["bạn tình", "quyến rũ", "sự đồng thuận"],
+FORCE_AMBIG = {"zh": ["操", "吸", "用力", "主人", "奴"], "ja": ["濡れた", "誘惑", "びしょ濡れ"], "vi": ["bạn tình", "quyến rũ", "sự đồng thuận"],
                "en": ["consent"], "th": ["ความยินยอม", "อนาจาร"]}
+
+# 第二轮：补说法 / 去说法（按翻译失败句）
+ADD = {
+    "sex_slave": {"zh": ["性奴", "性奴隶"], "en": ["sex slave", "sex slaves"], "ja": ["性奴隷"],
+                  "vi": ["nô lệ tình dục"], "th": ["ทาสเซ็กส์", "ทาสกาม"], "ko": ["성노예"]},
+    "creampie": {"th": ["อยากแตกใน", "จะแตกใน", "แตกในได้", "แตกในเลย", "แตกในนะ"]},
+    "impotent": {"ja": ["インポ野郎"]},
+    "penis_vulgar": {"ko": ["자지 딱딱", "자지 빨아", "자지 커"]},
+    "grope_butt": {"zh": ["摸屁股", "摸我屁股", "摸她屁股"], "en": ["grope ass", "groped my ass", "grabbed my ass", "grabbed her ass"],
+                   "ja": ["お尻を触る", "お尻を触られ", "お尻触られ"], "vi": ["sờ mông", "bóp mông", "sờ đít", "bóp đít"],
+                   "th": ["จับก้น", "บีบก้น", "ลูบก้น"], "ko": ["엉덩이를 만지다", "엉덩이를 만지", "엉덩이 만지"]},
+}
+REMOVE = {
+    "sub": {"zh": ["性奴"], "en": ["sex slave"], "ja": ["性奴隷"], "vi": ["~nô lệ tình dục"], "th": ["ทาสกาม", "ทาสเซ็กส์"],
+            "ko": ["~성노예"]},
+    "get_hard": {"ko": ["자지 딱딱"]},
+    "grope": {"zh": ["摸屁股"], "vi": ["sờ mông", "bóp mông"], "th": ["จับก้น"], "ko": ["~엉덩이를 만지"]},
+}
+# 这些意思的长说法如果包含别的意思的可触发说法（鸡巴硬了 ⊃ 鸡巴、จับก้น ⊃ ก้น、อยากเย็ด ⊃ เย็ด），去掉长说法，
+# 让里面的关键词各自命中、动词留给模型翻；否则译法会吞掉关键词（"My erection is erect"、"I just want to horny"）
+SPLIT = {"horny", "erection", "get_hard", "grope", "lick", "doggy", "sleep_with"}
+SPLIT_KEEP = {"hard-ons", "อวัยวะเพศแข็งตัว", "องคชาตแข็งตัว", "精虫上脑", "性欲旺盛"}
+
+
+def split_compounds(concepts):
+    word = {"en", "vi"}
+    dropped = []
+    for l in LANGS:
+        trig = [(f.lower(), c["id"]) for c in concepts for f in c["forms"].get(l, []) if not f.startswith("~")]
+        norm = (lambda s: " " + "".join(ch if ch.isalnum() else " " for ch in s) + " ") if l in word else (lambda s: s)
+        others = [(norm(g), b) for g, b in trig if len(g) >= 2]
+        for c in concepts:
+            if c["id"] not in SPLIT or l not in c["forms"]:
+                continue
+            keep = []
+            for f in c["forms"][l]:
+                nf = norm(f.lower().lstrip("~"))
+                hit = next((g.strip() for g, b in others if b != c["id"] and g != nf and g in nf), None)
+                if hit and not f.startswith("~") and f not in SPLIT_KEEP:
+                    dropped.append(f"{l} {c['id']}: {f} ⊃ {hit}")
+                else:
+                    keep.append(f)
+            c["forms"][l] = keep
+    return dropped
 
 
 def main():
@@ -39,7 +89,9 @@ def main():
     for r in rows:
         c = {"id": r["id"], "cat": r["场景"], "zh_gloss": r["中文意思"], "en_gloss": r["English gloss"], "forms": {}, "target": {}}
         for l in LANGS:
-            forms = list(dict.fromkeys(data[l]["forms"].get(r["id"], [])))
+            rm = set(REMOVE.get(r["id"], {}).get(l, []))
+            forms = [f for f in data[l]["forms"].get(r["id"], []) if f not in rm] + ADD.get(r["id"], {}).get(l, [])
+            forms = list(dict.fromkeys(forms))
             forms = [f[1:] if f.startswith("~") and f[1:] in UNAMBIGUOUS.get(l, []) else f for f in forms]
             forms = ["~" + f if f in FORCE_AMBIG.get(l, []) else f for f in forms]
             if not forms:
@@ -47,6 +99,8 @@ def main():
             c["forms"][l] = forms
             c["target"][l] = PREFER.get(l, {}).get(r["id"], forms[0].lstrip("~"))
         concepts.append(c)
+    dropped = split_compounds(concepts)
+    (D / "split_dropped.txt").write_text("\n".join(dropped) + "\n", encoding="utf-8")
     for l in LANGS:
         for e in data[l].get("extras", []):
             forms = list(dict.fromkeys(e["forms"]))
@@ -56,7 +110,7 @@ def main():
     (D / "adult_lexicon.json").write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding="utf-8")
     n = sum(len(v) for c in concepts for v in c["forms"].values())
     trig = sum(1 for c in concepts for v in c["forms"].values() for f in v if not f.startswith("~"))
-    print(f"{len(concepts)} 个意思，{n} 种说法（可触发 {trig}），语言 {LANGS}")
+    print(f"{len(concepts)} 个意思，{n} 种说法（可触发 {trig}），语言 {LANGS}；拆掉长说法 {len(dropped)} 条（split_dropped.txt）")
 
 
 main()
