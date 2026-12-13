@@ -20,8 +20,11 @@ jobs:
       matrix:
         include:
           # 通用大模型（Gemma-3-12B、Qwen3.5-9B、Qwen3-8B 无审查版）12-13 已比过：准确率低或慢到跑不完，不再跑
-          - { name: hy-mt3-1.8b, repo: tencent/Hy-MT3-1.8B-GGUF, pick: q4_k_m, variants: "style_ctx_split", sets: "cases heldout2" }
-          - { name: hy-mt3-7b, repo: tencent/Hy-MT3-7B-GGUF, pick: q4_k_m, variants: "style_ctx_split", sets: "cases heldout2" }
+          # 方案由测试集决定：general（普通对话回归集）用 app_cold，其余用 app_hot，都完全照 App 的规则走
+          - { name: hy-mt3-7b-general, repo: tencent/Hy-MT3-7B-GGUF, pick: q4_k_m, sets: "general" }
+          - { name: hy-mt3-1.8b-general, repo: tencent/Hy-MT3-1.8B-GGUF, pick: q4_k_m, sets: "general" }
+          - { name: hy-mt3-1.8b, repo: tencent/Hy-MT3-1.8B-GGUF, pick: q4_k_m, sets: "cases heldout2" }
+          - { name: hy-mt3-7b, repo: tencent/Hy-MT3-7B-GGUF, pick: q4_k_m, sets: "cases heldout2" }
     steps:
       - uses: actions/checkout@v4
       - name: 释放磁盘空间
@@ -43,13 +46,12 @@ jobs:
           echo "模型：$REPO / $F" | tee model.txt
           curl -fsSL -o model.gguf "$H/$REPO/resolve/main/$F"
           ls -lh model.gguf
-      - name: 评测（测试集 + 盲测集）
+      - name: 评测
         env: { PROMPT_SUFFIX: "${{ matrix.suffix }}" }
         run: |
-          for v in ${{ matrix.variants }}; do
-            for s in ${{ matrix.sets }}; do
-              python3 tests/adult_dialogue/eval.py build-host/mt_cli model.gguf $(nproc) $v out-${{ matrix.name }}-$s-$v.jsonl --set=$s | tee res-${{ matrix.name }}-$s-$v.txt
-            done
+          for s in ${{ matrix.sets }}; do
+            v=app_hot; [ "$s" = general ] && v=app_cold
+            python3 tests/adult_dialogue/eval.py build-host/mt_cli model.gguf $(nproc) $v out-${{ matrix.name }}-$s-$v.jsonl --set=$s | tee res-${{ matrix.name }}-$s-$v.txt
           done
           { cat model.txt; cat res-*.txt; } >> "$GITHUB_STEP_SUMMARY"
       - name: 上传结果到 release adult-eval

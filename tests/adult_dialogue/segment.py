@@ -24,6 +24,12 @@ _RE_QQ = re.compile(rf"(?<=[{_CJK}]{{5}})(?<![{_NO_BREAK_BEFORE}])(?={_Q_START})
 _RE_Q_TAIL = re.compile(rf"(?<![{_CJK}])((?:{_Q_START}|是[{_CJK}]+?还是)[{_CJK}]{{2,}}?)(?<![{_NO_BREAK_BEFORE}])((?:有|能|可以)[{_CJK}]{{1,6}}吗)(?![{_CJK}])")
 
 
+# 一串不带标点的指令（“龟头舔蛋蛋吸蛋蛋”）：部位名后面紧跟“动作+部位”时断开，否则会被当成一句（“龟头去舔蛋蛋”）
+_PARTS = "龟头|蛋蛋|乳头|奶头|屁眼|阴蒂|奶子"
+_RE_PART_VERB = re.compile(rf"(?<={_PARTS})(?=[舔吸含亲揉咬](?:我的|你的|爸爸的)?(?:{_PARTS}|鸡巴|逼))")
+_RE_OPEN_MOUTH = re.compile(rf"(?<=嘴张开)(?=[{_CJK}])(?![点些了啊呀吧嘛着])")
+
+
 def tidy(text, lang):
     """只处理中文识别结果：
     1. 说到一半重来的重复并成一次（想不想要想不想要爸爸的… → 想不想要爸爸的…）。只并 3–12 个汉字的单位，
@@ -31,7 +37,8 @@ def tidy(text, lang):
     2. 句中单独的“嗯”是说话人的停顿，换成逗号。
     3. “吗”后面还接着话，补一个问号。
     4. 一口气连着问两句（…能不能…），第二个问句前补逗号（前面至少 5 个字，且不是 你/我/这 这类主语）；
-       问句后面紧跟“有…吗/能…吗”收尾的，中间也补逗号。"""
+       问句后面紧跟“有…吗/能…吗”收尾的，中间也补逗号。
+    5. 一串不带标点的指令（龟头舔蛋蛋吸蛋蛋），部位名后面紧跟“动作+部位”的地方补逗号；“嘴张开”后面接着别的话也补。"""
     if lang != "zh":
         return text
     prev = None
@@ -42,6 +49,8 @@ def tidy(text, lang):
     text = _RE_MA.sub("吗？", text)
     text = _RE_QQ.sub("，", text)
     text = _RE_Q_TAIL.sub(r"\1，\2", text)
+    text = _RE_PART_VERB.sub("，", text)
+    text = _RE_OPEN_MOUTH.sub("，", text)
     return text
 
 

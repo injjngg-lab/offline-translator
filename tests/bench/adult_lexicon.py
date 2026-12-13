@@ -77,6 +77,28 @@ else:
             return re.search(r"(?<![a-z0-9])" + re.escape(f) + r"(?![a-z0-9])", t) is not None
         return (f" {f} " if src in WORD_LANGS else f) in t
 
+    def context_hits(text, src, max_hits=2):
+        """这句话里有几处只在成人语境才算数的说法（@ / ~，按意思去重，数到 max_hits 为止）。App 里 TermGlossary.contextHits。"""
+        t = _prep(text, src)
+        used = set()
+        for f, c, lv, _ in _INDEX.get(src, []):
+            if not lv or c["id"] in used:
+                continue
+            if src not in WORD_LANGS and f.isascii():
+                m = re.search(r"(?<![a-z0-9])" + re.escape(f) + r"(?![a-z0-9])", t)
+                if not m:
+                    continue
+                t = t[:m.start()] + " " * len(f) + t[m.end():]
+            else:
+                key = f" {f} " if src in WORD_LANGS else f
+                if key not in t:
+                    continue
+                t = t.replace(key, " " * len(key) if src not in WORD_LANGS else "  ")
+            used.add(c["id"])
+            if len(used) >= max_hits:
+                break
+        return len(used)
+
     def glossary(text, src, tgt, limit=None, adult=False):
         """adult=True 表示处在成人语境（这句或最近几句有明确成人说法），这时有歧义的说法也触发，最多 8 条（平时 6 条）"""
         if limit is None:

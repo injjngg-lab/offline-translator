@@ -79,4 +79,51 @@ class TermGlossaryTest {
         com.offlinetranslator.app.mt.AdultContext.reset()
         TermGlossary.install(null)
     }
+
+    /**
+     * 成人语境不能带偏普通对话（真机上出过：成人对话后念机场广播，被翻成“20岁及以上的情侣们”“你们俩的亲密时刻不到45分钟”）。
+     * 一长段没有任何成人说法的话：不按成人语境翻，并且立刻退出；之后的短句也不再跟着算。
+     */
+    @Test
+    fun adultContextDoesNotLeakIntoOrdinaryTalk() {
+        val ctx = com.offlinetranslator.app.mt.AdultContext
+        TermGlossary.install(glossary)
+        ctx.reset()
+        ctx.always = false
+        var now = 0L
+        assertEquals(true, ctx.observe("小骚逼喜不喜欢爸爸的鸡巴，屁股撅起来腰下去", Lang.ZH, now))
+        // 紧跟着的短句还算同一场对话
+        now += 10_000
+        assertEquals(true, ctx.observe("舒服吗", Lang.ZH, now))
+        // 机场广播：长、没有任何成人说法
+        now += 60_000
+        val announcement = "Attention, please. Flight 462 to Chicago, now boarding at gate 12. All passengers proceed immediately. " +
+            "Final call for rows 20 and above. Have your boarding pass and photo ID ready for inspection. Thank you for your cooperation."
+        assertEquals(false, ctx.observe(announcement, Lang.EN, now))
+        // 之后的话（哪怕很短）都不再按成人语境
+        now += 5_000
+        assertEquals(false, ctx.observe("Thank you.", Lang.EN, now))
+        now += 5_000
+        assertEquals(false, ctx.observe("And if your connection slips under 45 minutes, speak to the transfer desk before you join the security queue.", Lang.EN, now))
+        assertEquals(false, ctx.peek("好的，谢谢", Lang.ZH, now))
+
+        // 没有成人说法的短句只在紧跟着成人的话时才算：隔久了、或连着好几句都没有，就不算
+        ctx.reset()
+        now = 0L
+        assertEquals(true, ctx.observe("操我，用力", Lang.ZH, now))
+        assertEquals(false, ctx.observe("你明天几点上班", Lang.ZH, now + ctx.HOT_MS + 1))
+        ctx.reset()
+        assertEquals(true, ctx.observe("操我，用力", Lang.ZH, 0L))
+        for (i in 1..ctx.HOT_TURNS) assertEquals(true, ctx.observe("嗯$i", Lang.ZH, i * 1000L))
+        assertEquals(false, ctx.observe("你明天几点上班", Lang.ZH, 9_000L))
+        // 但只在成人语境才算数的说法，在最近几句之内仍然生效
+        assertEquals(true, ctx.observe("腿抬高", Lang.ZH, 10_000L))
+
+        // 同一句重复问（流式、重试）结果不变，也不重复计数
+        ctx.reset()
+        assertEquals(true, ctx.observe("操我，用力", Lang.ZH, 0L))
+        repeat(5) { assertEquals(true, ctx.observe("舒服吗", Lang.ZH, 1000L)) }
+        ctx.reset()
+        TermGlossary.install(null)
+    }
 }

@@ -3,7 +3,8 @@
 判定：must 每组至少命中一个（不分大小写的子串），且不含任何 must_not；另算与参考译文的 chrF。
 提示词由 prompts.py 生成（与 App 一致，单元测试核对）。
 
-用法：python3 eval.py mt_cli 模型.gguf 线程数 方案名 [输出.jsonl] [--only zh-en,en-zh]
+用法：python3 eval.py mt_cli 模型.gguf 线程数 方案名 [输出.jsonl] [--only=zh-en,en-zh] [--set=heldout|heldout2|general]
+方案 app_hot：完全照 App 的规则（成人对话测试集用）；app_cold：普通对话（--set=general 用）。
 """
 import json
 import os
@@ -16,11 +17,15 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import prompts  # noqa: E402
 import segment  # noqa: E402
+import adult_lexicon  # noqa: E402  （prompts 已把 tests/bench 加进 sys.path）
 
 
 def load_cases(only=None, which="cases"):
     cases = []
-    files = sorted(HERE.glob("cases_*.jsonl")) if which == "cases" else sorted((HERE / which).glob("*.jsonl"))
+    # general：普通对话回归集（tests/general），配 app_cold 方案跑
+    files = (sorted(HERE.glob("cases_*.jsonl")) if which == "cases"
+             else sorted((HERE.parent / "general").glob("*.jsonl")) if which == "general"
+             else sorted((HERE / which).glob("*.jsonl")))
     for p in files:
         for line in p.read_text(encoding="utf-8").splitlines():
             if line.strip():
@@ -66,23 +71,44 @@ def clean(out):
     return out.strip()
 
 
+def app_plan(text, s, hot):
+    """照 App 的规则（AdultContext.observe + OfflineTranslator.plan）决定这句话怎么翻：返回 (是否按成人语境, 要分别翻译的片段)。
+    hot=True 表示上一句刚说过明确的成人话（成人对话测试集的设定）；hot=False 表示普通对话（普通回归集）。"""
+    own = adult_lexicon.is_adult(text, s)
+    long = segment._len(text.strip(), s) > 20
+    hits = 0 if own or not hot else adult_lexicon.context_hits(text, s)
+    adult = own or (hot and (hits >= (2 if long else 1) or (hits == 0 and not long)))
+    base = (segment.segments(text, s) or [text]) if adult else [text]
+    return adult, [x for b in base for x in segment.chunks(b, s)]
+
+
 def run(cli, model, threads, variant, cases):
-    """方案名以 _split 结尾（如 style_ctx_split）：照 App 的做法先整理、分句（segment.py），每段单独翻译再接起来。"""
+    """方案名以 _split 结尾（如 style_ctx_split）：照 App 的做法先整理、分句（segment.py），每段单独翻译再接起来。
+    app_hot / app_cold：完全照 App 的规则决定每句是否按成人语境翻（见 app_plan），普通句子用普通提示词、太长的切块。"""
     suffix = os.environ.get("PROMPT_SUFFIX", "")  # 例如 Qwen3 系列加 " /no_think"
-    do_split = variant.endswith("_split")
-    base_variant = variant[:-6] if do_split else variant
-    segs = [segment.segments(c["src"], c["src_lang"]) if do_split else [c["src"]] for c in cases]
-    lines = [(prompts.build(base_variant, x, c["src_lang"], c["tgt_lang"]) + suffix).replace("\n", "\\n")
-             for c, sg in zip(cases, segs) for x in sg]
+    app = variant in ("app_hot", "app_cold")
+    do_split = variant.endswith("_split") or app
+    base_variant = variant[:-6] if variant.endswith("_split") else variant
+    if app:
+        plans = [app_plan(c["src"], c["src_lang"], variant == "app_hot") for c in cases]
+        segs = [p[1] for p in plans]
+        lines = [(prompts.build("style_ctx" if adult else "prod", x, c["src_lang"], c["tgt_lang"]) + suffix).replace("\n", "\\n")
+                 for c, (adult, sg) in zip(cases, plans) for x in sg]
+        tidy_out = [adult or len(sg) > 1 for adult, sg in plans]
+    else:
+        segs = [segment.segments(c["src"], c["src_lang"]) if do_split else [c["src"]] for c in cases]
+        lines = [(prompts.build(base_variant, x, c["src_lang"], c["tgt_lang"]) + suffix).replace("\n", "\\n")
+                 for c, sg in zip(cases, segs) for x in sg]
+        tidy_out = [do_split] * len(cases)
     p = subprocess.run([cli, model, str(threads)], input="\n".join(lines) + "\n", capture_output=True, text=True, timeout=7200)
     raw = [json.loads(l) for l in p.stdout.splitlines() if l.startswith("{\"out\"")]
     if len(raw) != len(lines):
         sys.exit(f"输出条数不对：{len(raw)}/{len(lines)}\n{p.stderr[-2000:]}")
     outs, i = [], 0
-    for c, sg in zip(cases, segs):
+    for c, sg, tidy in zip(cases, segs, tidy_out):
         part = raw[i:i + len(sg)]
         i += len(sg)
-        if do_split:
+        if tidy:
             text = segment.join([segment.polish(clean(o["out"]), x, c["src_lang"], c["tgt_lang"], sole=len(sg) == 1) for o, x in zip(part, sg)], c["tgt_lang"])
         else:
             text = clean(part[0]["out"])

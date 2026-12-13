@@ -34,6 +34,33 @@ class TermGlossary private constructor(
         return index[src].orEmpty().any { !it.adultOnly && hit(t, it.key, src) }
     }
 
+    /**
+     * 这句话里有几处“只在成人语境才算数”的说法（@ / ~，按意思去重，数到 [max] 为止）。
+     * 用来判断一句本身没有明确成人说法的话，是否还属于前面那场亲密对话（见 [AdultContext]）。
+     * 与 adult_lexicon.py 的 context_hits 一致。
+     */
+    fun contextHits(text: String, from: Lang, max: Int = 2): Int {
+        val src = from.code
+        val wordLang = src in WORD_LANGS
+        var t = prep(text, src)
+        val used = HashSet<String>()
+        for (e in index[src] ?: return 0) {
+            if (!e.adultOnly || e.concept.id in used) continue
+            val f = e.key
+            if (!wordLang && f.all { it.code < 128 }) {
+                val m = Regex("(?<![a-z0-9])" + Regex.escape(f) + "(?![a-z0-9])").find(t) ?: continue
+                t = t.substring(0, m.range.first) + " ".repeat(f.length) + t.substring(m.range.last + 1)
+            } else {
+                val key = if (wordLang) " $f " else f
+                if (key !in t) continue
+                t = t.replace(key, if (wordLang) "  " else " ".repeat(key.length))
+            }
+            used += e.concept.id
+            if (used.size >= max) break
+        }
+        return used.size
+    }
+
     fun lookup(
         text: String, from: Lang, to: Lang, adult: Boolean = false,
         limit: Int = if (adult) LIMIT_ADULT else LIMIT,
