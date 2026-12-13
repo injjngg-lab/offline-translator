@@ -1,0 +1,49 @@
+name: 成人话题翻译 第四轮（词表第二轮修正 vs 第三轮全量词表）
+
+on:
+  push:
+    branches: [ claude/project-thread-lbp2ky ]
+    paths: [ '.github/workflows/adult-mt4.yml' ]
+  workflow_dispatch:
+
+jobs:
+  mt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install fsspec aiohttp pyarrow sacrebleu
+      - name: 编译 mt_cli（与 App 相同的推理代码）
+        run: |
+          ABIS="" ./scripts/fetch-deps.sh
+          cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
+      - name: 下载模型
+        run: curl -fsSL -o model.gguf https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q4_K_M.gguf
+      - name: 成人内容翻译
+        env: { PROMPT: glossary, LEX: v2, SETS: "123" }
+        run: python3 tests/bench/adult_mt.py gen build-host/mt_cli $(nproc) adult-mt3-18-glv3.json "Hy-MT3-1.8B 词表第二轮" model.gguf
+      - uses: actions/upload-artifact@v4
+        with: { name: "adult4-mt3-18-glv3", path: "adult-mt3-18-glv3.json" }
+
+  report:
+    needs: mt
+    runs-on: ubuntu-latest
+    permissions: { actions: read, contents: read }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/download-artifact@v4
+        with: { name: adult4-mt3-18-glv3, path: res }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "adult3-mt3-18-*", merge-multiple: true, path: res, run-id: '49067370590', github-token: "${{ github.token }}" }
+      - name: 报告
+        run: |
+          ls res
+          python3 tests/bench/adult_mt.py report report-adult-mt4.md res/adult-mt3-18-app.json res/adult-mt3-18-glv2.json res/adult-mt3-18-glv3.json
+          cat report-adult-mt4.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: adult-mt4-report, path: "report-*.md" }

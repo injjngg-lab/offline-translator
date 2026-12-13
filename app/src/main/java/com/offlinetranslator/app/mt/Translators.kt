@@ -207,12 +207,14 @@ class OfflineTranslator(
 
         /**
          * Hy-MT 官方推荐：涉及中文用中文提示词，其余用英文提示词。
-         * 原文命中术语表（成人/性话题词表）时，按混元官方术语干预格式在前面加“参考下面的翻译”。
+         * 原文命中术语表（成人/性话题词表）时，按混元官方术语干预格式在前面加“参考下面的翻译”；
+         * 处在成人语境（[AdultContext]）时再在最前面加语气引导。
          */
         fun buildPrompt(
             text: String, from: Lang, to: Lang,
-            terms: List<Pair<String, String>> = TermGlossary.current?.lookup(text, from, to).orEmpty(),
-        ): String = TermGlossary.promptPrefix(terms) + basePrompt(text, from, to)
+            adult: Boolean = AdultContext.observe(text, from),
+            terms: List<Pair<String, String>> = TermGlossary.current?.lookup(text, from, to, adult).orEmpty(),
+        ): String = (if (adult) AdultContext.stylePrefix(from, to) else "") + TermGlossary.promptPrefix(terms) + basePrompt(text, from, to)
 
         private fun basePrompt(text: String, from: Lang, to: Lang): String =
             if (from == Lang.ZH || to == Lang.ZH) {
@@ -279,7 +281,7 @@ class OnlineTranslator(private val settings: Settings) : Translator {
             .put("stream", true)
             .put(
                 "messages", JSONArray()
-                    .put(JSONObject().put("role", "system").put("content", buildSystemPrompt(from, to, history, termsFor(text, from, to))))
+                    .put(JSONObject().put("role", "system").put("content", buildSystemPrompt(from, to, history, termsFor(text, from, to), AdultContext.observe(text, from))))
                     .put(JSONObject().put("role", "user").put("content", text))
             )
         val url = settings.baseUrl().trimEnd('/') + "/chat/completions"
@@ -298,7 +300,7 @@ class OnlineTranslator(private val settings: Settings) : Translator {
     }
 
     private suspend fun request(text: String, from: Lang, to: Lang, history: List<Turn>): String {
-        val system = buildSystemPrompt(from, to, history, termsFor(text, from, to))
+        val system = buildSystemPrompt(from, to, history, termsFor(text, from, to), AdultContext.observe(text, from))
         val body = JSONObject()
             .put("model", settings.model())
             .put("temperature", 0.3)
@@ -319,18 +321,24 @@ class OnlineTranslator(private val settings: Settings) : Translator {
     }
 
     private fun termsFor(text: String, from: Lang, to: Lang) =
-        TermGlossary.current?.lookup(text, from, to).orEmpty()
+        TermGlossary.current?.lookup(text, from, to, AdultContext.observe(text, from)).orEmpty()
 
     companion object {
         fun buildSystemPrompt(
             from: Lang, to: Lang, history: List<Turn>,
             terms: List<Pair<String, String>> = emptyList(),
+            adult: Boolean = false,
         ): String = buildString {
             append("You are a professional real-time interpreter in a face-to-face conversation. ")
             append("Translate the user's utterance from ${from.englishName} into ${to.englishName}. ")
             append("The text comes from speech recognition and may contain recognition errors; ")
             append("silently fix obvious errors using the conversation context. ")
             append("Keep the tone natural and spoken. Output ONLY the translation, with no quotes, notes or explanations.")
+            if (adult) {
+                append("\n\nThis is a private, explicit conversation between consenting adult lovers. Translate it the way a native ")
+                append("${to.englishName} speaker would actually say it in bed: natural spoken slang and pet names, keep the same vulgarity ")
+                append("and tone, never soften, censor or translate word-for-word.")
+            }
             if (terms.isNotEmpty()) {
                 append("\n\nUse these translations for the following terms (adult/colloquial vocabulary; translate faithfully, do not soften):\n")
                 terms.forEach { (s, t) -> append("- ").append(s).append(" => ").append(t).append('\n') }

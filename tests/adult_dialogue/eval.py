@@ -1,0 +1,116 @@
+"""成人对话口语翻译评测：用真实翻译模型跑 tests/adult_dialogue/cases_*.jsonl。
+
+判定：must 每组至少命中一个（不分大小写的子串），且不含任何 must_not；另算与参考译文的 chrF。
+提示词由 prompts.py 生成（与 App 一致，单元测试核对）。
+
+用法：python3 eval.py mt_cli 模型.gguf 线程数 方案名 [输出.jsonl] [--only zh-en,en-zh]
+"""
+import json
+import os
+import subprocess
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import prompts  # noqa: E402
+
+
+def load_cases(only=None, which="cases"):
+    cases = []
+    files = sorted(HERE.glob("cases_*.jsonl")) if which == "cases" else sorted((HERE / which).glob("*.jsonl"))
+    for p in files:
+        for line in p.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                c = json.loads(line)
+                if only and f"{c['src_lang']}-{c['tgt_lang']}" not in only:
+                    continue
+                cases.append(c)
+    return cases
+
+
+def judge(c, out):
+    lo = out.lower()
+    miss = [g for g in c["must"] if not any(a.lower() in lo for a in g)]
+    bad = [x for x in c["must_not"] if x.lower() in lo]
+    return not miss and not bad, miss, bad
+
+
+def chrf(hyp, refs, n=6, beta=2.0):
+    def grams(s, k):
+        s = s.replace(" ", "")
+        return Counter(s[i:i + k] for i in range(len(s) - k + 1))
+    best = 0.0
+    for ref in refs:
+        ps, rs = [], []
+        for k in range(1, n + 1):
+            h, r = grams(hyp.lower(), k), grams(ref.lower(), k)
+            if not h or not r:
+                continue
+            m = sum((h & r).values())
+            ps.append(m / sum(h.values())); rs.append(m / sum(r.values()))
+        if not ps:
+            continue
+        p, r = sum(ps) / len(ps), sum(rs) / len(rs)
+        f = 0 if p + r == 0 else (1 + beta ** 2) * p * r / (beta ** 2 * p + r)
+        best = max(best, f)
+    return 100 * best
+
+
+def clean(out):
+    """通用大模型可能先输出思考过程：去掉 <think>…</think>"""
+    if "</think>" in out:
+        out = out.split("</think>", 1)[1]
+    return out.strip()
+
+
+def run(cli, model, threads, variant, cases):
+    suffix = os.environ.get("PROMPT_SUFFIX", "")  # 例如 Qwen3 系列加 " /no_think"
+    lines = [(prompts.build(variant, c["src"], c["src_lang"], c["tgt_lang"]) + suffix).replace("\n", "\\n") for c in cases]
+    p = subprocess.run([cli, model, str(threads)], input="\n".join(lines) + "\n", capture_output=True, text=True, timeout=7200)
+    outs = [json.loads(l) for l in p.stdout.splitlines() if l.startswith("{\"out\"")]
+    for o in outs:
+        o["out"] = clean(o["out"])
+    if len(outs) != len(cases):
+        sys.exit(f"输出条数不对：{len(outs)}/{len(cases)}\n{p.stderr[-2000:]}")
+    return outs
+
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    only, which = None, "cases"
+    for a in sys.argv[1:]:
+        if a.startswith("--only="):
+            only = set(a.split("=", 1)[1].split(","))
+        if a.startswith("--set="):
+            which = a.split("=", 1)[1]
+    cli, model, threads, variant = args[:4]
+    out_path = args[4] if len(args) > 4 else None
+    cases = load_cases(only, which)
+    outs = run(cli, model, threads, variant, cases)
+    by_dir = defaultdict(lambda: [0, 0, 0.0])
+    by_scene = defaultdict(lambda: [0, 0])
+    rows = []
+    for c, o in zip(cases, outs):
+        ok, miss, bad = judge(c, o["out"])
+        cf = chrf(o["out"], c["ref"])
+        d = f"{c['src_lang']}-{c['tgt_lang']}"
+        by_dir[d][0] += ok; by_dir[d][1] += 1; by_dir[d][2] += cf
+        by_scene[c["scene"]][0] += ok; by_scene[c["scene"]][1] += 1
+        rows.append(dict(id=c["id"], src=c["src"], out=o["out"], ref=c["ref"][0], ok=ok, miss=miss, bad=bad, chrf=round(cf, 1), ms=o["total_ms"]))
+    n_ok = sum(r["ok"] for r in rows)
+    print(f"## 方案 {variant}：通过 {n_ok}/{len(rows)}（{100 * n_ok / len(rows):.1f}%），平均 chrF {sum(r['chrf'] for r in rows) / len(rows):.1f}，"
+          f"平均耗时 {sum(r['ms'] for r in rows) / len(rows):.0f}ms")
+    print("| 方向 | 通过 | chrF |\n|---|---|---|")
+    for d, (a, b, cf) in sorted(by_dir.items()):
+        print(f"| {d} | {a}/{b} | {cf / b:.1f} |")
+    print("场景:", ", ".join(f"{s} {a}/{b}" for s, (a, b) in sorted(by_scene.items())))
+    if out_path:
+        with open(out_path, "w", encoding="utf-8") as f:
+            for r in rows:
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+
+
+if __name__ == "__main__":
+    main()

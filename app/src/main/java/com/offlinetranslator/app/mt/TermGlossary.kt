@@ -5,38 +5,55 @@ import com.offlinetranslator.app.core.Lang
 import org.json.JSONObject
 
 /**
- * 翻译术语表（成人/性话题多语词表 assets/lexicon/adult_lexicon.json）。
- * 匹配规则与 tests/bench/adult_lexicon.py 的 glossary() 完全一致（实测 Hy-MT3-1.8B 敏感词准确率 62%→84%，普通句子不受影响）：
+ * 翻译术语表（成人/性话题多语词表 assets/lexicon/adult_lexicon.json，由 tests/bench/lexicon/build.py 生成）。
+ * 匹配规则与 tests/bench/adult_lexicon.py 的 glossary() 完全一致（TermGlossaryTest 逐句比对）：
  * - 原文小写；先把 blockers[源语言] 的普通词抹成等长空格；
- * - 英语/越南语按整词：非字母数字换空格、两边补空格，查 " 说法 "；
+ * - 英语/越南语按整词：非字母数字换空格、两边补空格，查 " 说法 "（说法本身也同样去标点，don't → don t）；
  * - 中日泰韩按子串，其中纯 ASCII 的说法（NTR、AV）要求前后不是 a-z0-9；
- * - 带 ~ 前缀的说法不触发；最长的说法优先，同一意思只取一次，命中后抹掉那段，最多 [LIMIT] 条；
+ * - 说法分两级：不带前缀的总是触发；带 @ 的，以及带 ~ 的（中日泰韩单字和 ctx_exclude 里的除外）只在“成人语境”触发；
+ * - 最长的说法优先，同一意思只取一次，命中后抹掉那段，最多 [LIMIT]（成人语境 [LIMIT_ADULT]）条；
  * - 译法取 target[目标语言]，没有就跳过。
  */
 class TermGlossary private constructor(
-    private val index: Map<String, List<Pair<String, Concept>>>,
+    private val index: Map<String, List<Entry>>,
     private val blockers: Map<String, List<String>>,
     private val hotwordsByLang: Map<String, List<String>>,
 ) {
-    /** 可触发的说法（不带 ~），按词表顺序、忽略大小写去重；与 adult_lexicon.py 的 hotwords(lang) 一致 */
+    /** 可触发的说法（不带 ~），按词表顺序、忽略大小写去重；与 adult_lexicon.py 的 hotwords(lang) 一致（不含 ~ 和 @ 说法） */
     fun hotwords(lang: Lang): List<String> = hotwordsByLang[lang.code].orEmpty()
 
     class Concept(val id: String, val target: Map<String, String>)
 
-    fun lookup(text: String, from: Lang, to: Lang, limit: Int = LIMIT): List<Pair<String, String>> {
+    /** key：匹配用（已规范化）；display：放进提示词的原文说法；adultOnly：只在成人语境触发 */
+    class Entry(val key: String, val display: String, val concept: Concept, val adultOnly: Boolean)
+
+    /** 这句话本身有没有明确的成人说法（只看总是触发的说法），用来判断是否进入成人语境 */
+    fun isAdult(text: String, from: Lang): Boolean {
+        val src = from.code
+        val t = prep(text, src)
+        return index[src].orEmpty().any { !it.adultOnly && hit(t, it.key, src) }
+    }
+
+    fun lookup(
+        text: String, from: Lang, to: Lang, adult: Boolean = false,
+        limit: Int = if (adult) LIMIT_ADULT else LIMIT,
+    ): List<Pair<String, String>> {
         val src = from.code
         val tgt = to.code
         val wordLang = src in WORD_LANGS
         var t = prep(text, src)
         val found = ArrayList<Pair<String, String>>()
         val used = HashSet<String>()
-        for ((f, c) in index[src] ?: return found) {
+        for (e in index[src] ?: return found) {
+            if (e.adultOnly && !adult) continue
+            val c = e.concept
             if (c.id in used) continue
             val translation = c.target[tgt] ?: continue
+            val f = e.key
             if (!wordLang && f.all { it.code < 128 }) {
                 // 中日泰韩里的拉丁字母说法要整词匹配，免得命中 Sintra 这种词的一部分
                 val m = Regex("(?<![a-z0-9])" + Regex.escape(f) + "(?![a-z0-9])").find(t) ?: continue
-                found += f to translation
+                found += e.display to translation
                 used += c.id
                 t = t.substring(0, m.range.first) + " ".repeat(f.length) + t.substring(m.range.last + 1)
                 if (found.size >= limit) break
@@ -44,7 +61,7 @@ class TermGlossary private constructor(
             }
             val key = if (wordLang) " $f " else f
             if (key in t) {
-                found += f to translation
+                found += e.display to translation
                 used += c.id
                 t = t.replace(key, if (wordLang) "  " else " ".repeat(key.length))
                 if (found.size >= limit) break
@@ -52,6 +69,10 @@ class TermGlossary private constructor(
         }
         return found
     }
+
+    private fun hit(t: String, f: String, src: String): Boolean =
+        if (src !in WORD_LANGS && f.all { it.code < 128 }) Regex("(?<![a-z0-9])" + Regex.escape(f) + "(?![a-z0-9])").containsMatchIn(t)
+        else (if (src in WORD_LANGS) " $f " else f) in t
 
     private fun prep(text: String, lang: String): String {
         var t = text.lowercase()
@@ -62,9 +83,16 @@ class TermGlossary private constructor(
 
     companion object {
         const val LIMIT = 6
+        const val LIMIT_ADULT = 8
         private val WORD_LANGS = setOf("en", "vi")
         /** 对应 Python re 的 [^\w]+（Unicode 字母、数字、下划线以外） */
         private val NON_WORD = Regex("[^\\p{L}\\p{N}_]+")
+
+        /** 与 adult_lexicon.py 的 _norm_form 一致 */
+        internal fun normForm(f: String, lang: String): String {
+            val low = f.lowercase()
+            return if (lang in WORD_LANGS) low.replace(NON_WORD, " ").trim().split(Regex(" +")).filter { it.isNotEmpty() }.joinToString(" ") else low
+        }
 
         @Volatile private var shared: TermGlossary? = null
         /** 最近一次加载失败的原因（诊断用） */
@@ -81,6 +109,9 @@ class TermGlossary private constructor(
 
         val current: TermGlossary? get() = shared
 
+        /** 单元测试用：直接装入一个词表 */
+        internal fun install(g: TermGlossary?) { shared = g }
+
         fun parse(json: String): TermGlossary {
             val root = JSONObject(json)
             val blockers = HashMap<String, List<String>>()
@@ -90,7 +121,14 @@ class TermGlossary private constructor(
                     blockers[lang] = (0 until arr.length()).map { arr.getString(it).lowercase() }.sortedByDescending { it.length }
                 }
             }
-            val index = HashMap<String, MutableList<Pair<String, Concept>>>()
+            val ctxExclude = HashMap<String, Set<String>>()
+            root.optJSONObject("ctx_exclude")?.let { b ->
+                for (lang in b.keys()) {
+                    val arr = b.getJSONArray(lang)
+                    ctxExclude[lang] = (0 until arr.length()).map { normForm(arr.getString(it), lang) }.toHashSet()
+                }
+            }
+            val index = HashMap<String, MutableList<Entry>>()
             val hot = HashMap<String, MutableList<String>>()
             val hotSeen = HashMap<String, MutableSet<String>>()
             val concepts = root.getJSONArray("concepts")
@@ -104,15 +142,21 @@ class TermGlossary private constructor(
                     val arr = forms.getJSONArray(lang)
                     for (j in 0 until arr.length()) {
                         val f = arr.getString(j)
-                        if (!f.startsWith("~")) {
-                            index.getOrPut(lang) { ArrayList() } += f.lowercase() to concept
-                            if (hotSeen.getOrPut(lang) { HashSet() }.add(f.lowercase())) hot.getOrPut(lang) { ArrayList() } += f
+                        if (!f.startsWith("~") && !f.startsWith("@") && hotSeen.getOrPut(lang) { HashSet() }.add(f.lowercase())) hot.getOrPut(lang) { ArrayList() } += f
+                        val prefixed = f.startsWith("@") || f.startsWith("~")
+                        val raw = if (prefixed) f.substring(1) else f
+                        val key = normForm(raw, lang)
+                        if (key.isEmpty()) continue
+                        if (f.startsWith("~")) {
+                            val ok = (lang in WORD_LANGS || key.length >= 2) && key !in ctxExclude[lang].orEmpty()
+                            if (!ok) continue
                         }
+                        index.getOrPut(lang) { ArrayList() } += Entry(key, raw.lowercase(), concept, prefixed)
                     }
                 }
             }
             // 稳定排序：同长度保持词表顺序，与 Python sort 一致
-            index.values.forEach { list -> list.sortByDescending { it.first.length } }
+            index.values.forEach { list -> list.sortByDescending { it.key.length } }
             return TermGlossary(index, blockers, hot)
         }
 

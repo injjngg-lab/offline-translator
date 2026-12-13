@@ -30,6 +30,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Description
@@ -104,6 +105,7 @@ fun SettingsScreen(
     var speed by remember { mutableFloatStateOf(s.ttsSpeed) }
     var speak by remember { mutableStateOf(s.speakEnabled) }
     var autoSwitch by remember { mutableStateOf(s.autoSwitch) }
+    var intimate by remember { mutableStateOf(s.intimateAlways) }
     var mirror by remember { mutableStateOf(s.githubMirror) }
     var mtUrl by remember { mutableStateOf(s.mtModelUrl) }
     var threads by remember { mutableFloatStateOf(s.threads.toFloat()) }
@@ -136,6 +138,7 @@ fun SettingsScreen(
         s.ttsSpeed = speed
         s.speakEnabled = speak
         s.autoSwitch = autoSwitch
+        s.intimateAlways = intimate
         s.githubMirror = mirror
         s.mtModelUrl = mtUrl
         s.threads = threads.toInt()
@@ -167,6 +170,14 @@ fun SettingsScreen(
                     icon = Icons.Outlined.SwapHoriz,
                     checked = autoSwitch,
                     onCheckedChange = { autoSwitch = it },
+                )
+                RowDivider()
+                SwitchRow(
+                    title = "始终按亲密对话翻译",
+                    subtitle = if (intimate) "称呼、床上指令、粗口都按母语者的真实口语翻" else "自动判断：出现成人用语后，接下来的对话按亲密口语翻",
+                    icon = Icons.Outlined.FavoriteBorder,
+                    checked = intimate,
+                    onCheckedChange = { intimate = it },
                 )
                 RowDivider()
                 SliderRow(

@@ -121,6 +121,14 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("autoSwitch", false)
         set(v) = prefs.edit().putBoolean("autoSwitch", v).apply()
 
+    /** 始终按亲密/成人对话翻译（关闭时自动判断：出现成人说法后的一段时间内才按亲密口语翻） */
+    var intimateAlways: Boolean
+        get() = prefs.getBoolean("intimateAlways", false)
+        set(v) {
+            prefs.edit().putBoolean("intimateAlways", v).apply()
+            com.offlinetranslator.app.mt.AdultContext.always = v
+        }
+
     /** GitHub 下载加速前缀，例如 https://ghfast.top/ ，留空表示直连 */
     var githubMirror: String
         get() = prefs.getString("githubMirror", "")!!

@@ -1,0 +1,34 @@
+"""重新生成 App 单元测试用的术语表期望值 app/src/test/resources/glossary_expected.json。
+每句给出平时（adult=false）和成人语境（adult=true）两种结果，以及 is_adult；Kotlin 的 TermGlossary 必须逐句一致。
+句子：原有的 107 句 + tests/adult_dialogue 里的对话句（每个方向取前 8 句）。
+用法：python3 tests/bench/gen_glossary_expected.py
+"""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tests/bench"))
+import adult_lexicon as a  # noqa: E402
+
+OUT = ROOT / "app/src/test/resources/glossary_expected.json"
+old = json.loads(OUT.read_text(encoding="utf-8"))
+items = [(c["text"], c["src"], c["tgt"]) for c in old if not c.get("adult")]
+seen = set(items)
+per_dir = {}
+for p in sorted((ROOT / "tests/adult_dialogue").glob("**/*.jsonl")):
+    for line in p.read_text(encoding="utf-8").splitlines():
+        c = json.loads(line)
+        k = (c["src_lang"], c["tgt_lang"])
+        if per_dir.get(k, 0) >= 8 or (c["src"], *k) in seen:
+            continue
+        per_dir[k] = per_dir.get(k, 0) + 1
+        items.append((c["src"], *k))
+        seen.add((c["src"], *k))
+out = []
+for text, s, t in items:
+    out.append({"text": text, "src": s, "tgt": t, "terms": [list(x) for x in a.glossary(text, s, t)]})
+    out.append({"text": text, "src": s, "tgt": t, "adult": True, "is_adult": a.is_adult(text, s),
+                "terms": [list(x) for x in a.glossary(text, s, t, adult=True)]})
+OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+print(len(items), "句，", len(out), "条期望值")
