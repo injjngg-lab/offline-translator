@@ -1,0 +1,84 @@
+package com.offlinetranslator.app
+
+import com.offlinetranslator.app.audio.PreRoll
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
+import org.junit.Test
+
+/** 每段话往前补一小段录音：补的必须正好是起点之前那一段，不能补重、不能补错位置 */
+class PreRollTest {
+    /** 录音内容就是采样的序号，方便核对补回来的是哪一段 */
+    private fun feedTo(p: PreRoll, from: Int, to: Int, block: Int = 512) {
+        var i = from
+        while (i < to) {
+            val n = minOf(block, to - i)
+            p.feed(FloatArray(n) { (i + it).toFloat() }, n)
+            i += n
+        }
+    }
+
+    private fun seg(start: Int, len: Int) = FloatArray(len) { (start + it).toFloat() }
+
+    @Test
+    fun prependsExactlyTheAudioBeforeTheDetectedStart() {
+        val p = PreRoll(pre = 1000, keep = 2000)
+        feedTo(p, 0, 5000)
+        p.onSpeechStart()                 // 检测到说话时已经喂了 5000；说话检测给出的起点是 4700
+        feedTo(p, 5000, 9000)
+        val out = p.extend(4700, seg(4700, 3000))
+        assertEquals(4000, out.size)
+        assertArrayEquals(FloatArray(4000) { (3700 + it).toFloat() }, out, 0f)
+    }
+
+    @Test
+    fun neverRepeatsAudioOfThePreviousSegment() {
+        val p = PreRoll(pre = 1000, keep = 2000)
+        feedTo(p, 0, 3000)
+        p.onSpeechStart()
+        feedTo(p, 3000, 6000)
+        p.extend(2800, seg(2800, 2000))   // 第一段：2800～4800
+        // 一口气说太长被硬切：第二段紧接着第一段，不补
+        val second = seg(4800, 1000)
+        assertSame(second, p.extend(4800, second))
+        // 停了一小会儿又说：只补上一段结束之后的部分（5800 之后），不是整整 1000
+        feedTo(p, 6000, 6400)
+        p.onSpeechStart()
+        val out = p.extend(6100, seg(6100, 500))
+        assertEquals(300 + 500, out.size)
+        assertEquals(5800f, out[0], 0f)
+    }
+
+    @Test
+    fun shortNoiseIsNotExtendedAndStartOfRecordingIsSafe() {
+        val p = PreRoll(pre = 1000, keep = 2000)
+        feedTo(p, 0, 400)
+        p.onSpeechStart()
+        // 刚开始录就说话：前面只有 100 个采样，有多少补多少
+        val out = p.extend(100, seg(100, 900))
+        assertEquals(1000, out.size)
+        assertEquals(0f, out[0], 0f)
+        // 太短的片段（咳嗽、碰撞声）原样返回，上层照旧按长度丢弃
+        feedTo(p, 400, 4000)
+        p.onSpeechStart()
+        val cough = seg(3500, 200)
+        assertSame(cough, p.extend(3500, cough, minLen = 400))
+    }
+
+    @Test
+    fun resetStartsCountingFromZeroAgain() {
+        val p = PreRoll(pre = 1000, keep = 2000)
+        feedTo(p, 0, 5000)
+        p.onSpeechStart()
+        p.extend(4000, seg(4000, 800))
+        p.reset()
+        // reset 后没有新的“开始说话”就不补（不会把朗读前的旧录音补进来）
+        val s = seg(300, 600)
+        assertSame(s, p.extend(300, s))
+        feedTo(p, 0, 2500)
+        p.onSpeechStart()
+        val out = p.extend(2200, seg(2200, 600))
+        assertEquals(1600, out.size)
+        assertEquals(1200f, out[0], 0f)
+    }
+}

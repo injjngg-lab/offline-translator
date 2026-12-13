@@ -28,6 +28,19 @@ class AudioCapture(private val vadModelPath: String) {
         const val SAMPLE_RATE = 16000
         private const val WINDOW = 512
 
+        /**
+         * 说话检测的门槛（越低越灵敏）。原来 0.5：声音偏小、离得远时要晚约 1 秒才检测到，开头的词被丢掉，
+         * 更小声时中间也整句整句地漏。实测（两段 40～60 秒的英语闲聊，调小音量加噪声）识别出的词占原文比例：
+         * 0.5 → 52%～90%，0.4 并往前补 1 秒 → 80%～92%；正常音量不变。纯噪声下 0.2 也不会误触发。
+         */
+        private const val VAD_THRESHOLD = 0.4f
+
+        /** 每段话往前补多少录音（见 [PreRoll]） */
+        private const val PRE_ROLL_SAMPLES = SAMPLE_RATE
+
+        /** 这段话本身短于它就不补（和上层丢弃太短片段的长度一致，补了就丢不掉了） */
+        private const val PRE_ROLL_MIN_SEGMENT = SAMPLE_RATE * 2 / 5
+
         /** 把 AudioRecord.read 的错误码转成用户看得懂的话 */
         fun readErrorMessage(code: Int): String = when (code) {
             AudioRecord.ERROR_DEAD_OBJECT -> "麦克风连接中断（可能被其他应用或通话占用），请再点一次说话"
@@ -55,7 +68,7 @@ class AudioCapture(private val vadModelPath: String) {
         val cfg = VadModelConfig(
             sileroVadModelConfig = SileroVadModelConfig(
                 model = vadModelPath,
-                threshold = 0.5f,
+                threshold = VAD_THRESHOLD,
                 minSilenceDuration = silence,
                 minSpeechDuration = 0.25f,
                 windowSize = WINDOW,
@@ -147,6 +160,7 @@ class AudioCapture(private val vadModelPath: String) {
         }
         val buf = ShortArray(WINDOW)
         val floats = FloatArray(WINDOW)
+        val preRoll = PreRoll(PRE_ROLL_SAMPLES)
         var wasPaused = false
         var speaking = false
         try {
@@ -175,6 +189,7 @@ class AudioCapture(private val vadModelPath: String) {
                 if (wasPaused) {
                     // 朗读结束后清掉残留，重新开始判断
                     v.reset()
+                    preRoll.reset()
                     wasPaused = false
                     speaking = false
                 }
@@ -186,14 +201,21 @@ class AudioCapture(private val vadModelPath: String) {
                 }
                 onLevel(sqrt(sum / n).toFloat())
                 v.acceptWaveform(if (n == WINDOW) floats else floats.copyOf(n))
+                preRoll.feed(floats, n)
                 val detected = v.isSpeechDetected()
-                if (detected && !speaking) onSpeechStart()
+                if (detected && !speaking) {
+                    preRoll.onSpeechStart()
+                    onSpeechStart()
+                }
                 val ended = speaking && !detected
                 speaking = detected
                 while (!v.empty()) {
-                    val seg = v.front().samples
+                    val front = v.front()
+                    val seg = front.samples
                     v.pop()
-                    if (seg.size > SAMPLE_RATE / 4) onSegment(seg)
+                    // 往前补一小段：说话检测常常晚半拍，不补会丢开头的词
+                    val full = preRoll.extend(front.start, seg, PRE_ROLL_MIN_SEGMENT)
+                    if (seg.size > SAMPLE_RATE / 4) onSegment(full)
                 }
                 // 放在 onSegment 之后：上层先拿到这句话，再知道“说完了”
                 if (ended) onSpeechEnd()
@@ -209,9 +231,11 @@ class AudioCapture(private val vadModelPath: String) {
             runCatching {
                 v.flush()
                 while (!v.empty()) {
-                    val seg = v.front().samples
+                    val front = v.front()
+                    val seg = front.samples
                     v.pop()
-                    if (seg.size > SAMPLE_RATE / 2) onSegment(seg)
+                    val full = preRoll.extend(front.start, seg, PRE_ROLL_MIN_SEGMENT)
+                    if (seg.size > SAMPLE_RATE / 2) onSegment(full)
                 }
                 v.reset()
             }
