@@ -20,7 +20,7 @@ if os.environ.get("LEX") == "v1":
 else:
     _D = json.loads(Path(os.environ.get("LEX_PATH") or Path(__file__).resolve().parent / "lexicon" / "adult_lexicon.json").read_text(encoding="utf-8"))
     LANGS = tuple(_D["langs"])
-    WORD_LANGS = {"en", "vi"}
+    WORD_LANGS = {"en", "vi", "ms"}
     _BLOCK = {l: sorted((w.lower() for w in ws), key=len, reverse=True) for l, ws in _D.get("blockers", {}).items()}
     _INDEX = {}  # lang -> [(form_lower, concept, level)] 长的在前；level 0=总是触发，1=只在成人语境触发
     def _norm_form(f, lang):

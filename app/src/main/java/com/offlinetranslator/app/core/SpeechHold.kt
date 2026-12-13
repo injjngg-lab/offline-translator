@@ -35,7 +35,7 @@ object SpeechHold {
     }
 
     private const val KEEP_END = "？！?!，、,;；:：…—-"
-    private const val FULL_STOPS = "。.．｡"
+    private const val FULL_STOPS = "。.．｡।"
 
     /** 把被停顿切开的两段原文接成一句：去掉前半段句末的句号，用逗号接上后半段 */
     fun join(first: String, second: String, lang: Lang): String {
@@ -49,8 +49,8 @@ object SpeechHold {
         return when (lang) {
             Lang.ZH -> head + (if (keep) "" else "，") + b
             Lang.JA -> head + (if (keep) "" else "、") + b
-            // 泰语不用逗号，分句之间空一格
-            Lang.TH -> "$head $b"
+            // 泰语、老挝语不用逗号，分句之间空一格
+            Lang.TH, Lang.LO -> "$head $b"
             else -> head + (if (keep) " " else ", ") + b
         }
     }

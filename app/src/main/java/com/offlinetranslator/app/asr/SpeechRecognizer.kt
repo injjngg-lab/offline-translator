@@ -281,7 +281,8 @@ class SpeechRecognizer(
             val t = text.replace(Regex("<\\|[^|]*\\|>"), "").trim()
             val letters = t.filter { it.isLetter() }
             val mostlyUpper = letters.length >= 3 && letters.count { it.isUpperCase() } > letters.length * 0.8
-            if (!mostlyUpper || lang == Lang.ZH || lang == Lang.JA || lang == Lang.TH || lang == Lang.KO) return t
+            if (!mostlyUpper || lang == Lang.ZH || lang == Lang.JA || lang == Lang.TH || lang == Lang.KO ||
+                lang == Lang.LO || lang == Lang.HI) return t
             val lower = t.lowercase(lang.locale)
             return lower.replaceFirstChar { it.titlecase(lang.locale) }
         }

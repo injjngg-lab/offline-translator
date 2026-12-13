@@ -2,7 +2,7 @@ package com.offlinetranslator.app.core
 
 import java.util.Locale
 
-/** 支持的六种语言。chineseName/englishName 用于拼翻译提示词，nativeName 显示给对方看。 */
+/** 支持的九种语言（2026-12-13 新增老挝语、印地语、马来语）。chineseName/englishName 用于拼翻译提示词，nativeName 显示给对方看。 */
 enum class Lang(
     val code: String,
     val label: String,
@@ -16,7 +16,10 @@ enum class Lang(
     JA("ja", "日语", "日语", "Japanese", "日本語", Locale.JAPAN),
     VI("vi", "越南语", "越南语", "Vietnamese", "Tiếng Việt", Locale("vi", "VN")),
     TH("th", "泰语", "泰语", "Thai", "ภาษาไทย", Locale("th", "TH")),
-    KO("ko", "韩语", "韩语", "Korean", "한국어", Locale.KOREA);
+    KO("ko", "韩语", "韩语", "Korean", "한국어", Locale.KOREA),
+    LO("lo", "老挝语", "老挝语", "Lao", "ພາສາລາວ", Locale("lo", "LA")),
+    HI("hi", "印地语", "印地语", "Hindi", "हिन्दी", Locale("hi", "IN")),
+    MS("ms", "马来语", "马来语", "Malay", "Bahasa Melayu", Locale("ms", "MY"));
 
     /** 对方看的“请说话”提示，用对方自己的语言 */
     val tapToSpeak: String
@@ -27,6 +30,9 @@ enum class Lang(
             VI -> "Nhấn để nói"
             TH -> "แตะเพื่อพูด"
             KO -> "탭하여 말하기"
+            LO -> "ແຕະເພື່ອເວົ້າ"
+            HI -> "बोलने के लिए टैप करें"
+            MS -> "Ketik untuk bercakap"
         }
 
     val listening: String
@@ -37,6 +43,9 @@ enum class Lang(
             VI -> "Đang nghe…"
             TH -> "กำลังฟัง…"
             KO -> "듣는 중…"
+            LO -> "ກຳລັງຟັງ…"
+            HI -> "सुन रहा है…"
+            MS -> "Sedang mendengar…"
         }
 
     /** 手动结束录音方式下，正在录音时的提示 */
@@ -48,6 +57,9 @@ enum class Lang(
             VI -> "Đang ghi âm… nhấn lần nữa để kết thúc"
             TH -> "กำลังบันทึก… แตะอีกครั้งเพื่อจบ"
             KO -> "녹음 중… 다시 탭하면 끝나요"
+            LO -> "ກຳລັງບັນທຶກ… ແຕະອີກເທື່ອໜຶ່ງເພື່ອຈົບ"
+            HI -> "रिकॉर्डिंग हो रही है… खत्म करने के लिए फिर से टैप करें"
+            MS -> "Sedang merakam… ketik sekali lagi untuk selesai"
         }
 
     /** 同上，窄按钮用的短版 */
@@ -59,6 +71,9 @@ enum class Lang(
             VI -> "Nhấn để kết thúc"
             TH -> "แตะเพื่อจบ"
             KO -> "탭하면 종료"
+            LO -> "ແຕະເພື່ອຈົບ"
+            HI -> "खत्म करने के लिए टैप करें"
+            MS -> "Ketik untuk selesai"
         }
 
     /** 自动模式下未开始时的提示 */
@@ -70,6 +85,9 @@ enum class Lang(
             VI -> "Nhấn một lần để bắt đầu dịch tự động"
             TH -> "แตะครั้งเดียวเพื่อเริ่มแปลอัตโนมัติ"
             KO -> "한 번 탭하면 자동 번역을 시작합니다"
+            LO -> "ແຕະເທື່ອດຽວເພື່ອເລີ່ມແປອັດຕະໂນມັດ"
+            HI -> "ऑटो अनुवाद शुरू करने के लिए एक बार टैप करें"
+            MS -> "Ketik sekali untuk mula terjemahan automatik"
         }
 
     val speakingLabel: String
@@ -80,6 +98,9 @@ enum class Lang(
             VI -> "Đang đọc…"
             TH -> "กำลังอ่านออกเสียง…"
             KO -> "읽는 중…"
+            LO -> "ກຳລັງອ່ານອອກສຽງ…"
+            HI -> "बोल रहा है…"
+            MS -> "Sedang membaca…"
         }
 
     /** 朗读中按钮上方的提示：点一下就停掉朗读、直接开始说（面对面模式对方半屏用对方语言） */
@@ -91,6 +112,9 @@ enum class Lang(
             VI -> "Đang đọc · nhấn để ngắt và nói"
             TH -> "กำลังอ่าน · แตะเพื่อขัดจังหวะแล้วพูด"
             KO -> "읽는 중 · 탭하면 끊고 바로 말해요"
+            LO -> "ກຳລັງອ່ານ · ແຕະເພື່ອຂັດແລ້ວເວົ້າ"
+            HI -> "बोल रहा है · रोककर बोलने के लिए टैप करें"
+            MS -> "Sedang membaca · ketik untuk mencelah dan bercakap"
         }
 
     /** 同上，窄按钮用的短版 */
@@ -102,6 +126,9 @@ enum class Lang(
             VI -> "Nhấn để ngắt"
             TH -> "แตะเพื่อขัดจังหวะ"
             KO -> "탭하면 중단"
+            LO -> "ແຕະເພື່ອຂັດ"
+            HI -> "रोकने के लिए टैप करें"
+            MS -> "Ketik untuk mencelah"
         }
 
     /** 空白对话区的说明（轮流模式） */
@@ -113,6 +140,9 @@ enum class Lang(
             VI -> "Nhấn nút bên dưới và nói tiếng Việt.\nLời của người kia sẽ hiển thị ở đây bằng tiếng Việt."
             TH -> "แตะปุ่มด้านล่างแล้วพูดภาษาไทย\nคำพูดของอีกฝ่ายจะแสดงที่นี่เป็นภาษาไทย"
             KO -> "아래 버튼을 누르고 한국어로 말하세요\n상대방의 말이 여기에 한국어로 표시됩니다"
+            LO -> "ແຕະປຸ່ມຂ້າງລຸ່ມແລ້ວເວົ້າພາສາລາວ\nຄຳເວົ້າຂອງອີກຝ່າຍຈະສະແດງຢູ່ນີ້ເປັນພາສາລາວ"
+            HI -> "नीचे दिया बटन दबाकर हिंदी में बोलें\nसामने वाले की बात यहाँ हिंदी में दिखेगी"
+            MS -> "Ketik butang di bawah dan bercakap dalam bahasa Melayu.\nKata-kata orang lain akan dipaparkan di sini dalam bahasa Melayu."
         }
 
     /** 空白对话区的说明（自动模式） */
@@ -124,6 +154,9 @@ enum class Lang(
             VI -> "Sau khi bắt đầu, chỉ cần nói tiếng Việt.\nLời của người kia sẽ hiển thị ở đây bằng tiếng Việt."
             TH -> "เมื่อเริ่มแล้ว พูดภาษาไทยได้เลย\nคำพูดของอีกฝ่ายจะแสดงที่นี่เป็นภาษาไทย"
             KO -> "시작한 후 한국어로 말하면 됩니다\n상대방의 말이 여기에 한국어로 표시됩니다"
+            LO -> "ເມື່ອເລີ່ມແລ້ວ ເວົ້າພາສາລາວໄດ້ເລີຍ\nຄຳເວົ້າຂອງອີກຝ່າຍຈະສະແດງຢູ່ນີ້ເປັນພາສາລາວ"
+            HI -> "शुरू करने के बाद बस हिंदी में बोलें\nसामने वाले की बात यहाँ हिंदी में दिखेगी"
+            MS -> "Selepas bermula, cakap sahaja dalam bahasa Melayu.\nKata-kata orang lain akan dipaparkan di sini dalam bahasa Melayu."
         }
 
     /** 面对面模式时，在自己这半屏说明上半屏为什么是倒的 */
@@ -135,6 +168,9 @@ enum class Lang(
             VI -> "Nửa trên được lật ngược để người đối diện dễ đọc"
             TH -> "ครึ่งบนกลับหัวเพื่อให้คนที่นั่งตรงข้ามอ่านได้"
             KO -> "맞은편 사람이 읽을 수 있도록 위쪽 절반을 거꾸로 표시합니다"
+            LO -> "ເຄິ່ງເທິງສະແດງປີ້ນຫົວ ເພື່ອໃຫ້ຄົນທີ່ນັ່ງກົງກັນຂ້າມອ່ານໄດ້"
+            HI -> "ऊपर का आधा हिस्सा उल्टा दिखाया गया है ताकि सामने बैठा व्यक्ति पढ़ सके"
+            MS -> "Separuh atas diterbalikkan supaya orang di hadapan anda boleh membacanya"
         }
 
     /** 没听清时卡片内的温和提示（用该半屏语言） */
@@ -146,6 +182,9 @@ enum class Lang(
             VI -> "Xin lỗi, tôi nghe không rõ. Vui lòng nói lại."
             TH -> "ขออภัย ฟังไม่ชัด กรุณาพูดอีกครั้ง"
             KO -> "잘 듣지 못했어요. 다시 말씀해 주세요."
+            LO -> "ຂໍໂທດ, ຟັງບໍ່ຈະແຈ້ງ ກະລຸນາເວົ້າອີກຄັ້ງ"
+            HI -> "माफ़ कीजिए, ठीक से सुनाई नहीं दिया। कृपया फिर से बोलें।"
+            MS -> "Maaf, saya tidak dengar dengan jelas. Sila cakap sekali lagi."
         }
 
     /** 识别或翻译出错时卡片内的温和提示（不出现技术报错） */
@@ -157,6 +196,9 @@ enum class Lang(
             VI -> "Chưa dịch được câu này. Vui lòng thử lại."
             TH -> "แปลประโยคนี้ไม่สำเร็จ กรุณาลองอีกครั้ง"
             KO -> "이 문장은 번역하지 못했어요. 다시 말씀해 주세요."
+            LO -> "ແປປະໂຫຍກນີ້ບໍ່ສຳເລັດ ກະລຸນາລອງໃໝ່"
+            HI -> "इसका अनुवाद नहीं हो सका। कृपया फिर से कोशिश करें।"
+            MS -> "Ayat ini gagal diterjemah. Sila cuba lagi."
         }
 
     /** 全屏大字卡片上的按钮，用阅读者的语言 */
@@ -168,6 +210,9 @@ enum class Lang(
             VI -> "Phát lại"
             TH -> "เล่นซ้ำ"
             KO -> "다시 듣기"
+            LO -> "ຫຼິ້ນຄືນ"
+            HI -> "फिर से सुनें"
+            MS -> "Main semula"
         }
 
     val copyLabel: String
@@ -178,6 +223,9 @@ enum class Lang(
             VI -> "Sao chép"
             TH -> "คัดลอก"
             KO -> "복사"
+            LO -> "ສຳເນົາ"
+            HI -> "कॉपी करें"
+            MS -> "Salin"
         }
 
     val copiedLabel: String
@@ -188,6 +236,9 @@ enum class Lang(
             VI -> "Đã sao chép"
             TH -> "คัดลอกแล้ว"
             KO -> "복사됨"
+            LO -> "ສຳເນົາແລ້ວ"
+            HI -> "कॉपी हो गया"
+            MS -> "Disalin"
         }
 
     val closeLabel: String
@@ -198,6 +249,9 @@ enum class Lang(
             VI -> "Đóng"
             TH -> "ปิด"
             KO -> "닫기"
+            LO -> "ປິດ"
+            HI -> "बंद करें"
+            MS -> "Tutup"
         }
 
     /** 全屏卡片底部的小提示 */
@@ -209,6 +263,9 @@ enum class Lang(
             VI -> "Chạm vào chữ để nghe lại"
             TH -> "แตะข้อความเพื่อฟังอีกครั้ง"
             KO -> "문장을 탭하면 다시 들을 수 있어요"
+            LO -> "ແຕະຂໍ້ຄວາມເພື່ອຟັງອີກຄັ້ງ"
+            HI -> "दोबारा सुनने के लिए टेक्स्ट पर टैप करें"
+            MS -> "Ketik teks untuk dengar semula"
         }
 
     companion object {

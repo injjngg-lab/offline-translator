@@ -111,7 +111,7 @@ class TermGlossary private constructor(
     companion object {
         const val LIMIT = 6
         const val LIMIT_ADULT = 8
-        private val WORD_LANGS = setOf("en", "vi")
+        private val WORD_LANGS = setOf("en", "vi", "ms")
         /** 对应 Python re 的 [^\w]+（Unicode 字母、数字、下划线以外） */
         private val NON_WORD = Regex("[^\\p{L}\\p{N}_]+")
 

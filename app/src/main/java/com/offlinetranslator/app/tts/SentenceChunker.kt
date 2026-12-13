@@ -100,7 +100,7 @@ class SentenceChunker(
     }
 
     private fun isThaiContext(i: Int): Boolean =
-        i > 0 && (lang == Lang.TH || lang == null) && isThai(text[i - 1])
+        i > 0 && (lang == Lang.TH || lang == Lang.LO || lang == null) && (isThai(text[i - 1]) || isLao(text[i - 1]))
 
     /** '.' 前面是常见缩写或单个字母（姓名首字母、U.S.）时不算句末 */
     private fun isAbbreviation(dot: Int): Boolean {
@@ -119,7 +119,7 @@ class SentenceChunker(
         private const val NO = -1
         private const val WAIT = -2
 
-        private const val FULL_STRONG = "。！？…｡‼⁇⁈⁉"
+        private const val FULL_STRONG = "。！？…｡‼⁇⁈⁉।॥"
         private const val FULL_WEAK = "，、；：､"
         private const val HALF_STRONG = ".!?"
         private const val HALF_WEAK = ",;:"
@@ -131,6 +131,9 @@ class SentenceChunker(
 
         fun isThai(c: Char) = c in '฀'..'๿'
 
+        /** 老挝文和泰文一样词间不空格、用空格断句 */
+        fun isLao(c: Char) = c in '\u0E80'..'\u0EFF'
+
         /** 片段里的有效字数（字母和数字），标点和空白不算 */
         fun contentLength(s: String): Int = s.count { it.isLetterOrDigit() }
 
@@ -138,9 +141,9 @@ class SentenceChunker(
         fun defaultMinChars(lang: Lang?): Int = when (lang) {
             Lang.ZH -> 5
             Lang.JA -> 7
-            Lang.TH -> 10
+            Lang.TH, Lang.LO -> 10
             Lang.KO -> 8
-            Lang.EN, Lang.VI -> 12
+            Lang.EN, Lang.VI, Lang.MS, Lang.HI -> 12
             null -> 6
         }
     }

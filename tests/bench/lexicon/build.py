@@ -11,12 +11,13 @@ import json
 from pathlib import Path
 
 D = Path(__file__).resolve().parent
-LANGS = [l for l in ("zh", "en", "ja", "vi", "th", "ko") if (D / f"{l}.json").exists()]
+LANGS = [l for l in ("zh", "en", "ja", "vi", "th", "ko", "lo", "hi", "ms") if (D / f"{l}.json").exists()]
 
 # 首选译法改成更自然的口语词（这些词作触发词有歧义，但作为"译成什么"没问题）
 PREFER = {
     "ja": {"grope": "まさぐる", "blowjob": "フェラ", "doggy": "バック", "vibrator": "バイブ", "lube": "ローション", "period": "生理"},
     "th": {"pussy": "หี", "tits": "นม", "ass": "ตูด", "balls": "ไข่"},
+    "lo": {"pussy": "ຫີ"},
     "vi": {"im_coming": "lên đỉnh"},
     # 第二轮：译法不要带人称/整句（会被硬塞进句子："就要我要高潮了"、"My get hard"），错译修正
     "zh": {"im_coming": "高潮了", "pussy": "逼", "sub": "抖M"},
@@ -61,7 +62,7 @@ SPLIT_KEEP = {"hard-ons", "อวัยวะเพศแข็งตัว", "�
 
 
 def split_compounds(concepts):
-    word = {"en", "vi"}
+    word = {"en", "vi", "ms"}
     dropped = []
     for l in LANGS:
         trig = [(f.lower(), c["id"]) for c in concepts for f in c["forms"].get(l, []) if not f.startswith("~")]
