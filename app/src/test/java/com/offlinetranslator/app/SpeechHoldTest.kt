@@ -88,4 +88,28 @@ class SpeechHoldTest {
         assertTrue(SpeechHold.withinMergeLimit("a".repeat(480), Lang.EN))
         assertFalse(SpeechHold.withinMergeLimit("a".repeat(481), Lang.TH))
     }
+
+    /** 手动结束录音：相邻的段拼成不超过上限的几块，顺序不变、一段不落 */
+    @Test
+    fun manualTakeIsPackedIntoChunks() {
+        val sr = 16000
+        assertEquals(listOf(listOf(0)), SpeechHold.packSegments(listOf(3 * sr), 20 * sr, sr / 3))
+        assertEquals(
+            listOf(listOf(0, 1, 2), listOf(3), listOf(4, 5)),
+            SpeechHold.packSegments(listOf(6 * sr, 6 * sr, 6 * sr, 15 * sr, 6 * sr, 4 * sr), 20 * sr, sr / 3),
+        )
+        // 单独一段就超长（说话检测最长 25 秒一段）：自己成一块
+        assertEquals(listOf(listOf(0), listOf(1), listOf(2)), SpeechHold.packSegments(listOf(2 * sr, 25 * sr, 2 * sr), 20 * sr, sr / 3))
+        assertEquals(emptyList<List<Int>>(), SpeechHold.packSegments(emptyList(), 20 * sr, sr / 3))
+    }
+
+    /** 各块识别结果接成一整段：没听清的块跳过；全没听清就交回第一块 */
+    @Test
+    fun recognizedChunksAreJoined() {
+        val unclear: (String) -> Boolean = { it.isBlank() || it == "嗯" }
+        assertEquals("今天我想去海边，你要不要一起去？", SpeechHold.joinRecognized(listOf("今天我想去海边。", "", "你要不要一起去？"), Lang.ZH, unclear))
+        assertEquals("I went to the beach, and then we had dinner.", SpeechHold.joinRecognized(listOf("I went to the beach.", "and then we had dinner."), Lang.EN, unclear))
+        assertEquals("嗯", SpeechHold.joinRecognized(listOf("嗯", ""), Lang.ZH, unclear))
+        assertEquals("", SpeechHold.joinRecognized(emptyList(), Lang.ZH, unclear))
+    }
 }

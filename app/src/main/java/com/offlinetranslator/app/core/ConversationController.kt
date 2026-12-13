@@ -53,6 +53,8 @@ data class UiState(
     val activeSide: Side? = null,
     /** 自动模式正在听（不分哪一方，自动判断语种） */
     val autoListening: Boolean = false,
+    /** 这一轮是“手动结束”方式：不按停顿断句，要再点一下才结束 */
+    val manualRecording: Boolean = false,
     val level: Float = 0f,
     val hearingSpeech: Boolean = false,
     val speaking: Boolean = false,
@@ -67,7 +69,8 @@ data class UiState(
  * - 朗读时暂停收音，念完自动恢复；
  * - 还没说完不抢着念：一句话被停顿切成两段时，前半段的译文先压着不念，后半段来了并成一句重新翻译再念
  *   （规则见 [SpeechHold]）；后面其实没话了，安静一小会儿就照常念；
- * - 点击任意一方按钮：立即停止朗读并切换到该方收音。
+ * - 点击任意一方按钮：立即停止朗读并切换到该方收音；
+ * - 手动结束方式（设置里打开）：点一下开始录，中间停顿不断句，再点一下结束，整段一起识别、翻译、朗读。
  */
 class ConversationController(context: Context, val settings: Settings, val models: ModelManager) {
     companion object {
@@ -107,7 +110,26 @@ class ConversationController(context: Context, val settings: Settings, val model
     val state: StateFlow<UiState> = _state
 
     /** side 为 null 表示自动模式，识别时再判断是谁在说 */
-    private data class Segment(val id: Long, val side: Side?, val samples: FloatArray)
+    /** more：手动结束方式下一轮录音的后续几块（samples 是第一块），识别后接成一整段 */
+    private class Segment(val id: Long, val side: Side?, val samples: FloatArray, val more: List<FloatArray> = emptyList())
+
+    /** 手动结束方式下的一轮录音：说话检测切出来的各段先攒着，结束时一起处理 */
+    private class ManualTake(val side: Side?, val session: Int) {
+        private val parts = ArrayList<FloatArray>()
+        private var total = 0L
+        @Volatile var failed = false
+
+        /** 返回目前攒了多少采样 */
+        @Synchronized
+        fun add(samples: FloatArray): Long {
+            parts.add(samples)
+            total += samples.size
+            return total
+        }
+
+        @Synchronized
+        fun drain(): List<FloatArray> = ArrayList(parts).also { parts.clear(); total = 0 }
+    }
 
     private val segments = Channel<Segment>(Channel.UNLIMITED)
     /** 每次打断朗读加一；正在翻译的句子据此不再把后续分句送去朗读 */
@@ -362,21 +384,29 @@ class ConversationController(context: Context, val settings: Settings, val model
             // stop 不等待，上一轮在后台收尾；新一轮会在后台先等它结束
             if (c.isRunning) c.stop()
             val session = ++listenSession
-            _state.update { it.copy(activeSide = side, autoListening = side == null, hearingSpeech = false, level = 0f) }
+            // 手动结束方式：这一轮说话检测切出来的各段先攒着，等用户再点一下（收音彻底结束）才一起处理
+            val take = if (settings.manualStop) ManualTake(side, session) else null
+            _state.update {
+                it.copy(activeSide = side, autoListening = side == null, manualRecording = take != null, hearingSpeech = false, level = 0f)
+            }
             c.paused = false
             c.start(
                 scope = scope,
                 silence = settings.silenceSeconds,
                 onLevel = { lv -> if (session == listenSession) _state.update { it.copy(level = lv) } },
                 onSpeechStart = { if (session == listenSession) _state.update { it.copy(hearingSpeech = true) } },
-                onSegment = { samples -> onSegment(side, samples) },
+                onSegment = { samples -> if (take != null) onManualSegment(take, samples) else onSegment(side, samples) },
                 onSpeechEnd = { if (session == listenSession) _state.update { it.copy(hearingSpeech = false) } },
                 onError = { msg ->
+                    take?.failed = true
                     notice(msg)
                     if (session == listenSession) {
-                        _state.update { it.copy(activeSide = null, autoListening = false, level = 0f, hearingSpeech = false) }
+                        _state.update {
+                            it.copy(activeSide = null, autoListening = false, manualRecording = false, level = 0f, hearingSpeech = false)
+                        }
                     }
                 },
+                onStopped = { if (take != null) finishManual(take) },
             )
         }
         // 提前加载识别模型，第一句话不用等
@@ -395,12 +425,51 @@ class ConversationController(context: Context, val settings: Settings, val model
         enqueue(side, samples)
     }
 
-    private fun enqueue(side: Side?, samples: FloatArray) {
+    private fun enqueue(side: Side?, samples: FloatArray, more: List<FloatArray> = emptyList()) {
         val id = ids.getAndIncrement()
         val s = side ?: Side.ME  // 自动模式先占位，识别后改成真正说话的一方
         addMessage(Message(id, s, langOf(s), langOf(other(s))))
         queued.incrementAndGet()
-        if (segments.trySend(Segment(id, side, samples)).isFailure) queued.decrementAndGet()
+        if (segments.trySend(Segment(id, side, samples, more)).isFailure) queued.decrementAndGet()
+    }
+
+    /** 手动结束方式的收音回调：先攒着；录得太久就自动结束，免得占满内存 */
+    private fun onManualSegment(take: ManualTake, samples: FloatArray) {
+        val total = take.add(samples)
+        if (total > AudioCapture.SAMPLE_RATE.toLong() * SpeechHold.MANUAL_MAX_SECONDS && take.session == listenSession) {
+            notice("已经录了 ${SpeechHold.MANUAL_MAX_SECONDS / 60} 分钟，先翻译这一段")
+            stopListening()
+        }
+    }
+
+    /**
+     * 手动结束方式：这一轮收音彻底结束（用户再点了一下，或切到另一方、出错）。
+     * 把攒下的各段拼成几块（每块不超过 [SpeechHold.MANUAL_CHUNK_SECONDS] 秒，识别模型一次听太长会变差），作为一句话排队处理。
+     */
+    private fun finishManual(take: ManualTake) {
+        val parts = take.drain()
+        val total = parts.sumOf { it.size }
+        if (total < AudioCapture.SAMPLE_RATE * MIN_SEGMENT_SECONDS) {
+            if (!take.failed) notice("没有录到说话声，请再点一下重新说")
+            return
+        }
+        val gap = AudioCapture.SAMPLE_RATE * 3 / 10
+        val groups = SpeechHold.packSegments(parts.map { it.size }, AudioCapture.SAMPLE_RATE * SpeechHold.MANUAL_CHUNK_SECONDS, gap)
+        val chunks = groups.map { g ->
+            if (g.size == 1) {
+                parts[g[0]]
+            } else {
+                val out = FloatArray(g.sumOf { parts[it].size } + gap * (g.size - 1))
+                var pos = 0
+                g.forEachIndexed { k, i ->
+                    if (k > 0) pos += gap
+                    parts[i].copyInto(out, pos)
+                    pos += parts[i].size
+                }
+                out
+            }
+        }
+        enqueue(take.side, chunks.first(), chunks.drop(1))
     }
 
     /**
@@ -412,7 +481,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             listenSession++
             capture?.stop()
         }
-        _state.update { it.copy(activeSide = null, autoListening = false, level = 0f, hearingSpeech = false) }
+        _state.update { it.copy(activeSide = null, autoListening = false, manualRecording = false, level = 0f, hearingSpeech = false) }
     }
 
     /** 打断正在进行和排队中的朗读 */
@@ -487,7 +556,9 @@ class ConversationController(context: Context, val settings: Settings, val model
             val (side, heard) = try {
                 val known = seg.side
                 if (known != null) {
-                    known to recognizer.recognize(langOf(known), seg.samples)
+                    val lang = langOf(known)
+                    val texts = (listOf(seg.samples) + seg.more).map { recognizer.recognize(lang, it) }
+                    known to SpeechHold.joinRecognized(texts, lang) { SpeechRecognizer.isUnclear(it) }
                 } else {
                     // 自动模式：识别的同时判断说的是哪种语言，从而知道是谁在说；
                     // 判断不了时按“轮流说话”参考上一句的说话方。
@@ -498,10 +569,15 @@ class ConversationController(context: Context, val settings: Settings, val model
                         settings.myLang -> settings.partnerLang
                         else -> settings.myLang
                     }
-                    val (lang, t) = recognizer.recognizeAuto(
-                        settings.myLang, settings.partnerLang, seg.samples, hint,
+                    // 手动结束方式下一轮录音可能有好几块：用最长的一块判断语种，其余各块按这个语种识别
+                    val all = listOf(seg.samples) + seg.more
+                    val pick = all.indices.maxByOrNull { all[it].size } ?: 0
+                    val (lang, picked) = recognizer.recognizeAuto(
+                        settings.myLang, settings.partnerLang, all[pick], hint,
                     )
-                    (if (lang == settings.myLang) Side.ME else Side.PARTNER) to t
+                    val texts = all.indices.map { if (it == pick) picked else recognizer.recognize(lang, all[it]) }
+                    (if (lang == settings.myLang) Side.ME else Side.PARTNER) to
+                        SpeechHold.joinRecognized(texts, lang) { SpeechRecognizer.isUnclear(it) }
                 }
             } catch (e: Throwable) {
                 rethrowIfStopped(e)

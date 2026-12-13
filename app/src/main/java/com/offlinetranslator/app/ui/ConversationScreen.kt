@@ -625,7 +625,7 @@ private fun SoloLayout(
                 }
                 val label = when (micState) {
                     MicState.SPEAKING -> myLang.speakingLabel
-                    MicState.LISTENING -> myLang.listening
+                    MicState.LISTENING -> if (state.manualRecording) myLang.tapToFinish else myLang.listening
                     MicState.IDLE -> myLang.tapToStartAuto
                 }
                 Crossfade(label, animationSpec = tween(AppMotion.EXIT_MS), label = "soloLabel") { l ->
@@ -689,7 +689,7 @@ private fun SideMicPill(
     }
     val caption = when {
         speaking -> lang.speakingLabel
-        listening -> lang.listening
+        listening -> if (state.manualRecording) lang.tapToFinishShort else lang.listening
         else -> lang.tapToSpeak
     }
     Box(
@@ -854,7 +854,7 @@ private fun Pane(
                 }
                 val label = when (micState) {
                     MicState.SPEAKING -> lang.speakingLabel
-                    MicState.LISTENING -> lang.listening
+                    MicState.LISTENING -> if (state.manualRecording) lang.tapToFinish else lang.listening
                     MicState.IDLE -> if (auto) lang.tapToStartAuto else lang.tapToSpeak
                 }
                 val labelColor by animateColorAsState(

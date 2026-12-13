@@ -43,6 +43,7 @@ import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.UnfoldMore
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
@@ -106,6 +107,7 @@ fun SettingsScreen(
     var speak by remember { mutableStateOf(s.speakEnabled) }
     var autoSwitch by remember { mutableStateOf(s.autoSwitch) }
     var intimate by remember { mutableStateOf(s.intimateAlways) }
+    var manualStop by remember { mutableStateOf(s.manualStop) }
     var mirror by remember { mutableStateOf(s.githubMirror) }
     var mtUrl by remember { mutableStateOf(s.mtModelUrl) }
     var threads by remember { mutableFloatStateOf(s.threads.toFloat()) }
@@ -139,6 +141,7 @@ fun SettingsScreen(
         s.speakEnabled = speak
         s.autoSwitch = autoSwitch
         s.intimateAlways = intimate
+        s.manualStop = manualStop
         s.githubMirror = mirror
         s.mtModelUrl = mtUrl
         s.threads = threads.toInt()
@@ -164,6 +167,15 @@ fun SettingsScreen(
         ) {
             // ---------- 对话 ----------
             SettingsGroup("对话") {
+                SwitchRow(
+                    title = "手动结束录音",
+                    subtitle = if (manualStop) "点一下开始录，中间停顿不会断句；再点一下结束，整段一起翻译朗读"
+                    else "现在是自动断句：停顿一下就开始翻译。打开后改为再点一下才结束",
+                    icon = Icons.Outlined.TouchApp,
+                    checked = manualStop,
+                    onCheckedChange = { manualStop = it },
+                )
+                RowDivider()
                 SwitchRow(
                     title = "自动切换说话方",
                     subtitle = "一方说完并朗读后，自动开始听另一方",

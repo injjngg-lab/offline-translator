@@ -133,6 +133,14 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("autoSwitch", false)
         set(v) = prefs.edit().putBoolean("autoSwitch", v).apply()
 
+    /**
+     * 手动结束录音：点一下开始录，中间怎么停顿都不断句，再点一下才结束，然后整段识别、翻译、朗读。
+     * 关闭时（默认）停顿一下就自动断句。
+     */
+    var manualStop: Boolean
+        get() = prefs.getBoolean("manualStop", false)
+        set(v) = prefs.edit().putBoolean("manualStop", v).apply()
+
     /** 始终按亲密/成人对话翻译（关闭时自动判断：出现成人说法后的一段时间内才按亲密口语翻） */
     var intimateAlways: Boolean
         get() = prefs.getBoolean("intimateAlways", false)

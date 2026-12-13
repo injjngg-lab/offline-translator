@@ -163,6 +163,80 @@ object SpeechSegmenter {
 
     fun join(pieces: List<String>, tgt: String): String = pieces.filter { it.isNotEmpty() }.joinToString(joiner(tgt))
 
+    /**
+     * 很长的一段话（手动结束录音可以一口气说几分钟）不能整段塞给翻译模型：会超出它的上下文、后半截被截断。
+     * 超过 [longMax] 个字（英/越/韩按 3 个字母算 1）就切成每块不超过 [chunkMax] 的几块，尽量在句末断，
+     * 一句话本身太长再按逗号、空格断，实在没处断才硬切。不超过 [longMax] 的原样返回。
+     */
+    fun chunks(text: String, lang: String, longMax: Int = LONG_MAX, chunkMax: Int = CHUNK_MAX): List<String> {
+        val t = text.pyStrip()
+        if (len(t, lang) <= longMax) return listOf(text)
+        val tight = lang == "zh" || lang == "ja"
+        val sep = if (tight) "" else " "
+        val atoms = ArrayList<String>()
+        val sents = if (lang in NOSPACE) RE_SENT_NOSPACE.findAll(t).map { it.value }.toList() else t.split(RE_SENT_SPACE)
+        for (raw in sents) {
+            val s = raw.pyStrip()
+            if (s.isEmpty()) continue
+            if (len(s, lang) <= chunkMax) {
+                atoms += s
+                continue
+            }
+            // 一句话本身就太长：按逗号断
+            val parts = if (tight) RE_PART_NOSPACE.findAll(s).map { it.value }.toList() else s.split(RE_SOFT_SPACE)
+            for (rawPart in parts) {
+                val p = rawPart.pyStrip()
+                if (p.isEmpty()) continue
+                if (len(p, lang) <= chunkMax) {
+                    atoms += p
+                } else if (tight) {
+                    // 中日文没有空格：硬切
+                    val cps = p.codePoints().toArray()
+                    var i = 0
+                    while (i < cps.size) {
+                        val j = minOf(cps.size, i + chunkMax)
+                        atoms += String(cps, i, j - i)
+                        i = j
+                    }
+                } else {
+                    // 按空格（词）断
+                    var cur = ""
+                    for (w in p.split(RE_SPACES)) {
+                        if (w.isEmpty()) continue
+                        if (cur.isNotEmpty() && len("$cur $w", lang) > chunkMax) {
+                            atoms += cur
+                            cur = w
+                        } else {
+                            cur = if (cur.isEmpty()) w else "$cur $w"
+                        }
+                    }
+                    if (cur.isNotEmpty()) atoms += cur
+                }
+            }
+        }
+        val out = ArrayList<String>()
+        var cur = ""
+        for (a in atoms) {
+            if (cur.isEmpty()) {
+                cur = a
+            } else if (len(cur + sep + a, lang) <= chunkMax) {
+                cur += sep + a
+            } else {
+                out += cur
+                cur = a
+            }
+        }
+        if (cur.isNotEmpty()) out += cur
+        return if (out.isEmpty()) listOf(text) else out
+    }
+
+    /** 超过这么多字的话要切块翻译 */
+    const val LONG_MAX = 100
+    /** 切块翻译时每块最多这么多字 */
+    const val CHUNK_MAX = 70
+    private val RE_SOFT_SPACE = Regex("(?<=[,;:])[$WS]+")
+    private val RE_SPACES = Regex("[$WS]+")
+
     /** 整理并拆成要分别翻译的片段 */
     fun segments(text: String, lang: String, softOver: Int = SOFT_OVER): List<String> =
         split(tidy(text, lang), lang, softOver).map { cleanPiece(it, lang) }.filter { it.isNotEmpty() }

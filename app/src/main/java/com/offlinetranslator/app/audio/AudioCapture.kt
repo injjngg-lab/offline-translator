@@ -93,15 +93,20 @@ class AudioCapture(private val vadModelPath: String) {
          * 朗读暂停收音、停止收音时如果正处在“有人在说”，同样回调一次，保证和 onSpeechStart 成对。
          */
         onSpeechEnd: () -> Unit = {},
+        /** 这一轮收音彻底结束（最后半句已经交出、麦克风已释放）时回调一次；没真正开始就被停掉也会回调 */
+        onStopped: () -> Unit = {},
     ) {
         synchronized(lock) {
             if (released || job?.isActive == true) return
             val prev = last
             val j = scope.launch(Dispatchers.IO) {
-                // 上一轮可能还在交出最后半句，等它彻底结束，保证 VAD 不被两个循环同时使用
-                prev?.join()
-                if (!isActive) return@launch
-                runLoop(silence, onLevel, onSpeechStart, onSegment, onError, onSpeechEnd)
+                try {
+                    // 上一轮可能还在交出最后半句，等它彻底结束，保证 VAD 不被两个循环同时使用
+                    prev?.join()
+                    if (isActive) runLoop(silence, onLevel, onSpeechStart, onSegment, onError, onSpeechEnd)
+                } finally {
+                    runCatching { onStopped() }
+                }
             }
             job = j
             last = j

@@ -72,4 +72,31 @@ class SpeechSegmenterTest {
             assertEquals(listOf(t), SpeechSegmenter.segments(t, "zh"))
         }
     }
+
+    /** 特别长的话切成模型装得下的几块：不丢字、每块不超长、尽量在句末断；不长的原样返回 */
+    @Test
+    fun longSpeechIsChunked() {
+        val short = "今天天气不错，我们去公园走走吧。"
+        assertEquals(listOf(short), SpeechSegmenter.chunks(short, "zh"))
+        val zh = (1..12).joinToString("") { "这是第${it}句话，说的是今天发生的事情，内容比较长一点。" }
+        val zc = SpeechSegmenter.chunks(zh, "zh")
+        assertTrue(zc.size >= 3)
+        assertEquals(zh, zc.joinToString(""))
+        assertTrue(zc.all { it.length <= SpeechSegmenter.CHUNK_MAX && it.endsWith("。") })
+        // 没有任何标点的长串也能切开，不丢字
+        val raw = "啊".repeat(250)
+        val rc = SpeechSegmenter.chunks(raw, "zh")
+        assertEquals(raw, rc.joinToString(""))
+        assertTrue(rc.all { it.length <= SpeechSegmenter.CHUNK_MAX })
+        val en = (1..10).joinToString(" ") { "This is sentence number $it, and it talks about what happened today in some detail." }
+        val ec = SpeechSegmenter.chunks(en, "en")
+        assertTrue(ec.size >= 3)
+        assertEquals(en, ec.joinToString(" "))
+        assertTrue(ec.all { it.length <= SpeechSegmenter.CHUNK_MAX * 3 })
+        // 越南语识别结果没有标点：按词切，不把词切断
+        val vi = (1..80).joinToString(" ") { "xin chào" }
+        val vc = SpeechSegmenter.chunks(vi, "vi")
+        assertEquals(vi, vc.joinToString(" "))
+        assertTrue(vc.size >= 3 && vc.all { it.length <= SpeechSegmenter.CHUNK_MAX * 3 && !it.startsWith(" ") && !it.endsWith(" ") })
+    }
 }

@@ -147,18 +147,21 @@ class OfflineTranslator(
     /**
      * 这句话怎么翻：是否处在成人语境，以及要分别翻译的片段。
      * 成人语境下先整理、分句（[SpeechSegmenter]），每段单独翻译再接起来；普通对话整句直接翻，和以前完全一样。
+     * 不管哪种，特别长的话（手动结束录音一口气说很久）再切成模型装得下的几块，免得后半截被截断。
      * 成人语境只按整句登记一次（分出来的各段不再各记一次，免得把“最近几句”的窗口挤掉）。
      */
     private fun plan(text: String, from: Lang): Pair<Boolean, List<String>> {
         val adult = AdultContext.observe(text, from)
-        val pieces = if (adult) SpeechSegmenter.segments(text, from.code).ifEmpty { listOf(text) } else listOf(text)
-        return adult to pieces
+        val base = if (adult) SpeechSegmenter.segments(text, from.code).ifEmpty { listOf(text) } else listOf(text)
+        return adult to base.flatMap { SpeechSegmenter.chunks(it, from.code) }
     }
 
     suspend fun translate(text: String, from: Lang, to: Lang, onPartial: (String) -> Unit): String =
         withContext(Dispatchers.Default) {
             ensureLoaded()
             val (adult, pieces) = plan(text, from)
+            // 分成几段翻的，每段译文要收尾（句首大写、补句末标点）才能接成一整段
+            val tidyOut = adult || pieces.size > 1
             val sep = SpeechSegmenter.joiner(to.code)
             val done = StringBuilder()
             for (piece in pieces) {
@@ -166,10 +169,10 @@ class OfflineTranslator(
                 val maxTokens = (piece.length * 3).coerceIn(64, 400)
                 val raw = LlamaBridge.nativeGenerate(handle, buildPrompt(piece, from, to, adult), maxTokens) {
                     val cur = it.trim()
-                    if (cur.isNotEmpty()) onPartial(head + if (adult) SpeechSegmenter.capitalize(cur, to.code) else cur)
+                    if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
                 }.trim()
                 ensureActive()
-                val out = if (adult) SpeechSegmenter.polish(raw, piece, from.code, to.code, sole = pieces.size == 1) else raw
+                val out = if (tidyOut) SpeechSegmenter.polish(raw, piece, from.code, to.code, sole = pieces.size == 1) else raw
                 if (out.isNotEmpty()) {
                     if (done.isNotEmpty()) done.append(sep)
                     done.append(out)
@@ -192,6 +195,8 @@ class OfflineTranslator(
             cancelRequested = false
             val job = coroutineContext[Job]
             val (adult, pieces) = plan(text, from)
+            // 分成几段翻的，每段译文要收尾（句首大写、补句末标点）才能接成一整段
+            val tidyOut = adult || pieces.size > 1
             val sep = SpeechSegmenter.joiner(to.code)
             val done = StringBuilder()
             var lastSent = ""
@@ -204,7 +209,7 @@ class OfflineTranslator(
                         // 只去掉开头的空白：末尾的空格是英文/泰语断句的依据，留给 SentenceChunker
                         val part = decoder.text.trimStart()
                         if (part.isNotEmpty()) {
-                            val cur = head + if (adult) SpeechSegmenter.capitalize(part, to.code) else part
+                            val cur = head + if (tidyOut) SpeechSegmenter.capitalize(part, to.code) else part
                             if (cur != lastSent) {
                                 lastSent = cur
                                 onPartial(cur)
@@ -214,7 +219,7 @@ class OfflineTranslator(
                     job?.isActive != false && !cancelRequested
                 }.trim()
                 ensureActive()
-                val out = if (adult) SpeechSegmenter.polish(raw, piece, from.code, to.code, sole = pieces.size == 1) else raw
+                val out = if (tidyOut) SpeechSegmenter.polish(raw, piece, from.code, to.code, sole = pieces.size == 1) else raw
                 if (out.isNotEmpty()) {
                     if (done.isNotEmpty()) done.append(sep)
                     done.append(out)

@@ -55,6 +55,39 @@ object SpeechHold {
         }
     }
 
+    /** 手动结束录音：识别时每块最长这么多秒（识别模型一次听太长会变差） */
+    const val MANUAL_CHUNK_SECONDS = 20
+    /** 手动结束录音：一轮最多录这么久，到了自动结束 */
+    const val MANUAL_MAX_SECONDS = 180
+
+    /**
+     * 手动结束录音时，说话检测把一轮录音切成了若干段（去掉了中间的安静）。识别前把相邻的段拼成不超过 [maxSamples] 的几块：
+     * 返回每块包含哪几段（下标）。块内各段之间由调用方垫 [gapSamples] 的静音；单独一段就超长的自己成一块。
+     */
+    fun packSegments(sizes: List<Int>, maxSamples: Int, gapSamples: Int): List<List<Int>> {
+        val out = ArrayList<List<Int>>()
+        var cur = ArrayList<Int>()
+        var curSize = 0
+        sizes.forEachIndexed { i, n ->
+            if (cur.isNotEmpty() && curSize + gapSamples + n > maxSamples) {
+                out += cur
+                cur = ArrayList()
+                curSize = 0
+            }
+            curSize += (if (cur.isEmpty()) 0 else gapSamples) + n
+            cur.add(i)
+        }
+        if (cur.isNotEmpty()) out += cur
+        return out
+    }
+
+    /** 把各块识别出的文字接成一整段：没听清的块（[unclear] 为 true）跳过；全都没听清就返回第一块，由调用方照“没听清”处理 */
+    fun joinRecognized(texts: List<String>, lang: Lang, unclear: (String) -> Boolean): String {
+        val good = texts.filterNot(unclear)
+        if (good.isEmpty()) return texts.firstOrNull().orEmpty()
+        return good.reduce { a, b -> join(a, b, lang) }
+    }
+
     enum class Decision { WAIT, RELEASE, STUCK }
 
     /** 看门狗用：每隔一小会儿喂一次当前状态，告诉调用方压着的朗读该不该放行 */

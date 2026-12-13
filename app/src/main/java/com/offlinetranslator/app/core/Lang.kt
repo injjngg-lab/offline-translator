@@ -39,6 +39,28 @@ enum class Lang(
             KO -> "듣는 중…"
         }
 
+    /** 手动结束录音方式下，正在录音时的提示 */
+    val tapToFinish: String
+        get() = when (this) {
+            ZH -> "录音中，再点一下结束"
+            EN -> "Recording… tap again to finish"
+            JA -> "録音中…もう一度タップで終了"
+            VI -> "Đang ghi âm… nhấn lần nữa để kết thúc"
+            TH -> "กำลังบันทึก… แตะอีกครั้งเพื่อจบ"
+            KO -> "녹음 중… 다시 탭하면 끝나요"
+        }
+
+    /** 同上，窄按钮用的短版 */
+    val tapToFinishShort: String
+        get() = when (this) {
+            ZH -> "再点一下结束"
+            EN -> "Tap to finish"
+            JA -> "タップで終了"
+            VI -> "Nhấn để kết thúc"
+            TH -> "แตะเพื่อจบ"
+            KO -> "탭하면 종료"
+        }
+
     /** 自动模式下未开始时的提示 */
     val tapToStartAuto: String
         get() = when (this) {
