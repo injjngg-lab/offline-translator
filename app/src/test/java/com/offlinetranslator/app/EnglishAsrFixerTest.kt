@@ -49,4 +49,30 @@ class EnglishAsrFixerTest {
         assertEquals("We land at O'Hare airport.", EnglishAsrFixer.fix("We land at oh hare airport."))
         same("Do you want Chicago or Houston?")
     }
+
+    /** 真机上的原句：mate 听成 Nate、in bulk 听成 in both、maps apps 多了逗号 */
+    @Test
+    fun commonMishearings() {
+        assertEquals(
+            "Listen, mate, I'm going to give it to you quick and messy like real life.",
+            EnglishAsrFixer.fix("Listen, Nate, I'm going to give it to you quick and messy like real life."),
+        )
+        assertEquals("Cheers, mate.", EnglishAsrFixer.fix("Cheers Nate."))
+        assertEquals(
+            "his cousin in Leeds swears by buying in bulk only on Tuesdays.",
+            EnglishAsrFixer.fix("his cousin in Leeds swears by buying in both only on Tuesdays."),
+        )
+        assertEquals(
+            "this whole rant about how maps apps make people lazy.",
+            EnglishAsrFixer.fix("this whole rant about how maps, apps make people lazy."),
+        )
+        // 真有人叫 Nate、真的是 both 的时候不动
+        same("Hey, Nate, how are you?")
+        same("Thanks, Nate.")
+        same("I met Nate yesterday.")
+        same("We buy in both stores.")
+        same("You can buy it in both of them.")
+        same("They sell in both the US and Canada.")
+        same("I like maps, apps and games.".replace("maps, apps", "maps and apps"))
+    }
 }

@@ -13,6 +13,8 @@ package com.offlinetranslator.app.asr
  *    - 同一段话里已经认定是时间的数字，再单独出现时一并改（前面是 flight / gate / room 之类的不动）。
  *    数字要像个钟点：1–12 点、分钟 01–59（整点人们说 "six o'clock"，识别不出 600，不处理）。
  * 2. 常见专名被拆成普通词：Chicago O'Hare 识别成 "Chicago or Hare"，翻译成“芝加哥或哈雷”。
+ * 3. 口语里常见、识别模型爱听错的说法（真机实测）：称呼 mate 听成人名 Nate（“听着，内特”）、
+ *    buying in bulk 听成 "in both"、map apps 中间多出逗号。都只在很窄的上下文里改，别的地方不动。
  */
 object EnglishAsrFixer {
     private const val NUM = "(\\d{3,4})"
@@ -35,6 +37,14 @@ object EnglishAsrFixer {
         Regex("\\b(?:oh|o) ?hare (airport|international)\\b", I) to "O'Hare $1",
     )
 
+    private val MISHEARD = listOf(
+        // 英式/澳式口语的称呼 mate：只在 “Listen, / Cheers, / Sorry, …” 这类开场词后面改；Hi/Hey/Thanks 后面更可能真是人名，不动
+        Regex("\\b(listen|look|cheers|sorry|oi|g'day|no worries|nah|come on|see ya|alright|all right|right),? Nate\\b", I) to "$1, mate",
+        // buy in bulk：后面跟着复数名词（in both stores）才是真的 both
+        Regex("\\b(buy|buys|buying|bought|purchase|purchases|purchased|purchasing|order|orders|ordered|ordering|sell|sells|selling|sold)( it| them| stuff| things)? in both\\b(?!\\s+(?:of\\b|the\\b|these\\b|those\\b|\\w+s\\b))", I) to "$1$2 in bulk",
+        Regex("\\b(maps?), (apps?)\\b", I) to "$1 $2",
+    )
+
     /** 像钟点的数字 → "h:mm"；不像就返回 null */
     internal fun asTime(digits: String): String? {
         val n = digits.toIntOrNull() ?: return null
@@ -48,6 +58,7 @@ object EnglishAsrFixer {
         if (text.isEmpty()) return text
         var t = text
         for ((re, rep) in NAME_RULES) t = re.replace(t, rep)
+        for ((re, rep) in MISHEARD) t = re.replace(t, rep)
         if (!t.any { it.isDigit() }) return t
         val times = LinkedHashSet<String>()
         for (re in TIME_RULES) {
