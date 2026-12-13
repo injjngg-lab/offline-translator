@@ -2,6 +2,10 @@ name: 韩语高质量识别检查（Qwen3-ASR，sherpa-onnx 1.13.7）
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - tests/host/qwen3_ko_check.py
+      - .github/workflows/qwen3-ko-check.yml
 
 jobs:
   check:
