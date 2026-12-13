@@ -45,6 +45,13 @@ def main():
         detail.append(f"\n## {lang}\n")
         detail += [f"- FLEURS：{t[:120]} → {g}" for t, g in hit[:80]]
         detail += [f"- 日常：{t} → {g}" for t, g in nh]
+    # 中文同音纠错的误改检查（普通句子不该被改）
+    from zh_correct import correct
+    zt = fleurs("zh") + list(normal.get("zh", []))
+    ch = [(t, correct(t)[1]) for t in zt]
+    ch = [(t, c) for t, c in ch if c]
+    L += ["", f"中文同音纠错：{len(zt)} 句普通句子里改动了 {len(ch)} 句（应接近 0）。", ""]
+    detail += ["\n## 中文同音纠错改动的普通句子\n"] + [f"- {t[:100]} → {c}" for t, c in ch]
     out.write_text("\n".join(L + detail), encoding="utf-8")
     print("\n".join(L + detail))
 

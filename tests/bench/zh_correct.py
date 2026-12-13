@@ -1,0 +1,91 @@
+"""中文识别同音纠错：语音识别常把成人词听成同音的普通字（肛交→刚交、淋病→令病）。
+做法：识别结果先用 jieba 分词，只看由完整词拼成的 2–4 字片段，按上下文读音转拼音（不分声调，in/ing、en/eng 视为同音），
+与成人词表中文说法（可触发、纯汉字、2–4 字）的拼音比对；拼音相同、字不同、且这个窗口本身不是常用词
+（jieba 词典里频次 ≥ MIN_FREQ 的词，如 小雪、小学、扣缴）时，替换成词表里的说法。
+"""
+import os
+import re
+import sys
+from pathlib import Path
+
+from pypinyin import Style, lazy_pinyin
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from adult_lexicon import hotwords  # noqa: E402
+
+MIN_FREQ = int(os.environ.get("ZH_FIX_MIN_FREQ", "3"))
+CJK = re.compile(r"^[一-鿿]+$")
+
+
+def fuzzy(sy):
+    return re.sub(r"(i|e)ng$", r"\1n", sy)
+
+
+def syl(text):
+    """按上下文取每个字的常用读音（pypinyin 会用词组读音），返回与字一一对应的拼音。"""
+    return [fuzzy(p) for p in lazy_pinyin(text, style=Style.NORMAL, errors=lambda x: list(x))]
+
+
+def _build():
+    idx = {}
+    for f in hotwords("zh"):
+        if 2 <= len(f) <= 4 and CJK.match(f):
+            idx.setdefault(tuple(syl(f)), []).append(f)
+    return idx
+
+
+IDX = _build()
+FORMS = {f for v in IDX.values() for f in v}
+
+
+def _jieba_words():
+    import jieba
+    p = Path(jieba.__file__).parent / "dict.txt"
+    out = {}
+    for line in p.read_text(encoding="utf-8").splitlines():
+        parts = line.split(" ")
+        if len(parts) >= 2 and 2 <= len(parts[0]) <= 4:
+            out[parts[0]] = int(parts[1])
+    return out
+
+
+WORDS = _jieba_words()
+
+
+def correct(text):
+    """返回 (纠正后文本, [(原词, 改成)])。只看由完整 jieba 词拼成的 2–4 字片段，避免跨词误改（我们一起 ≠ 梦遗）。"""
+    import jieba
+    toks = jieba.lcut(text, HMM=False)
+    ys = syl(text)
+    starts, pos = [], 0
+    for t in toks:
+        starts.append(pos)
+        pos += len(t)
+    out, fixes, k = [], [], 0
+    while k < len(toks):
+        done = False
+        for m in (3, 2, 1):
+            if k + m > len(toks):
+                continue
+            w = "".join(toks[k:k + m])
+            if not (2 <= len(w) <= 4) or not CJK.match(w) or w in FORMS or WORDS.get(w, 0) >= MIN_FREQ:
+                continue
+            key = tuple(ys[starts[k]:starts[k] + len(w)])
+            cand = IDX.get(key)
+            if cand:
+                out.append(cand[0])
+                fixes.append((w, cand[0]))
+                k += m
+                done = True
+                break
+        if not done:
+            out.append(toks[k])
+            k += 1
+    return "".join(out), fixes
+
+
+if __name__ == "__main__":
+    for line in sys.stdin:
+        t = line.strip()
+        if t:
+            print(t, "→", correct(t))

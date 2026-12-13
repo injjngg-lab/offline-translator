@@ -3,7 +3,7 @@ name: 成人词表误触发检查 + 普通句子翻译回归
 on:
   push:
     branches: [ claude/project-thread-lbp2ky ]
-    paths: [ 'tests/bench/lexicon/adult_lexicon.json', 'tests/bench/lexicon_check.py', '.github/workflows/adult-lexicon.yml' ]
+    paths: [ 'tests/bench/lexicon/adult_lexicon.json', 'tests/bench/lexicon_check.py', 'tests/bench/zh_correct.py', '.github/workflows/adult-lexicon.yml' ]
   workflow_dispatch:
 
 jobs:
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install fsspec aiohttp pyarrow
+      - run: pip install fsspec aiohttp pyarrow pypinyin jieba
       - run: |
           python3 tests/bench/lexicon_check.py report-lexicon.md
           cat report-lexicon.md >> "$GITHUB_STEP_SUMMARY"
