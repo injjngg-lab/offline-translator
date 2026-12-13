@@ -18,10 +18,18 @@ PREFER = {
     "ja": {"blowjob": "フェラ", "doggy": "バック", "vibrator": "バイブ", "lube": "ローション", "period": "生理"},
     "th": {"pussy": "หี", "tits": "นม", "ass": "ตูด", "balls": "ไข่"},
     "vi": {"im_coming": "sắp ra rồi"},
+    "ko": {"pussy": "보지", "penis_vulgar": "자지", "semen": "정액", "sperm": "정자", "std": "성병", "balls": "불알",
+           "vagina": "질", "gay": "게이", "top": "탑", "doggy": "뒤치기", "penis_cute": "고추", "pubic_hair": "음모",
+           "breasts": "가슴", "penetrate": "넣다", "suck": "빨다", "turned_on": "흥분돼", "period": "생리"},
 }
 # 抹掉这些普通词后，下面这些说法就可以安全触发了
-BLOCKERS = {"th": ["หีบ", "สตูดิโอ"], "ja": ["フェラーリ"]}
-UNAMBIGUOUS = {"th": ["หี", "ตูด"], "ja": ["フェラ"]}
+BLOCKERS = {"th": ["หีบ", "สตูดิโอ", "นักท่องเที่ยวผู้หญิง"], "ja": ["フェラーリ", "バチカン"],
+            "ko": ["불알친구", "부랄친구", "유니섹스", "이성관계", "발기인", "애널리스트", "로터리", "자위대", "정액권", "정액제",
+                   "여성병원", "위치한", "처음부터", "다음부터", "아카펠라", "스트리밍", "헌팅캡", "탄핵소추"]}
+UNAMBIGUOUS = {"th": ["หี", "ตูด"], "ja": ["フェラ"], "ko": ["불알", "정액", "성병", "치한", "애널", "펠라", "리밍"]}
+# 误触发检查（FLEURS 普通句子）里撞车的，强制只作译法不作触发词
+FORCE_AMBIG = {"zh": ["操", "吸", "用力", "主人"], "ja": ["濡れた", "誘惑", "びしょ濡れ"], "vi": ["bạn tình", "quyến rũ", "sự đồng thuận"],
+               "en": ["consent"], "th": ["ความยินยอม", "อนาจาร"]}
 
 
 def main():
@@ -33,6 +41,7 @@ def main():
         for l in LANGS:
             forms = list(dict.fromkeys(data[l]["forms"].get(r["id"], [])))
             forms = [f[1:] if f.startswith("~") and f[1:] in UNAMBIGUOUS.get(l, []) else f for f in forms]
+            forms = ["~" + f if f in FORCE_AMBIG.get(l, []) else f for f in forms]
             if not forms:
                 continue
             c["forms"][l] = forms

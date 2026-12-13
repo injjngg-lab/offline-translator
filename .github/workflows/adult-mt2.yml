@@ -3,7 +3,7 @@ name: 成人话题翻译 第二轮（术语表注入 + 留出集）
 on:
   push:
     branches: [ claude/project-thread-lbp2ky ]
-    paths: [ 'tests/bench/adult_mt.py', 'tests/bench/prompts.py', '.github/workflows/adult-mt2.yml' ]
+    paths: [ '.github/workflows/adult-mt2.yml' ]
   workflow_dispatch:
 
 jobs:

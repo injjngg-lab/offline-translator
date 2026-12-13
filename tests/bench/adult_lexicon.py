@@ -6,7 +6,7 @@
    术语干预格式放进提示词。匹配规则（App 里要照做）：
    - 小写；先把 blockers 里的普通词抹成空格；
    - 英语/越南语按整词匹配：把非字母数字换成空格，两边补空格，查 " 说法 " 是否在里面；
-   - 中日泰韩按子串匹配；
+   - 中日泰韩按子串匹配（其中纯拉丁字母的说法如 NTR、AV 按整词匹配）；
    - 最长的说法优先，同一个意思只取一次，命中后把那段抹掉，最多 6 条。
 环境变量 LEX=v1 时改用第一版 57 个意思的小词表（对比用）。
 """
@@ -61,6 +61,17 @@ else:
             if c["id"] in used or tgt not in c["target"]:
                 continue
             key = f" {f} " if src in WORD_LANGS else f
+            if src not in WORD_LANGS and f.isascii():
+                # 中日泰韩里的拉丁字母说法（NTR、BJ、AV）要整词匹配，免得命中 Sintra 这种词的一部分
+                m = re.search(r"(?<![a-z0-9])" + re.escape(f) + r"(?![a-z0-9])", t)
+                if not m:
+                    continue
+                found.append((f, c["target"][tgt]))
+                used.add(c["id"])
+                t = t[:m.start()] + " " * len(f) + t[m.end():]
+                if len(found) >= limit:
+                    break
+                continue
             if key in t:
                 found.append((f, c["target"][tgt]))
                 used.add(c["id"])

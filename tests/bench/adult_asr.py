@@ -21,11 +21,13 @@ import sherpa_onnx
 import soundfile as sf
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from adult_cases import CASES, CASES2, LANG_CODES, hits  # noqa: E402
+from adult_cases import CASES, CASES2, CASES3, LANG_CODES, hits  # noqa: E402
 from adult_lexicon import hotwords  # noqa: E402
+from adult_lexicon_v1 import hotwords as hotwords_v1  # noqa: E402
 
-ALL = CASES + CASES2  # 句号 < 16 为第一套，其余为留出集
+ALL = CASES + CASES2 + CASES3  # 第一套 / 留出集 / 新场景
 N1 = len(CASES)
+N2 = N1 + len(CASES2)
 
 MODELS, OUT, REPORT = map(Path, sys.argv[1:4])
 DATA = Path(sys.argv[4]) if len(sys.argv) > 4 else None
@@ -96,18 +98,19 @@ def tts_kokoro():
             dict_dir=str(d / "dict") if (d / "dict").exists() else ""), num_threads=T), rule_fsts=fsts(d)))
 
 
-def tts_mms():
-    d = pkg("vits-mms-tha*")
+def tts_mms(glob="vits-mms-tha*"):
+    d = pkg(glob)
     return sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(
         vits=sherpa_onnx.OfflineTtsVitsModelConfig(model=f(d, "*.onnx"), tokens=f(d, "tokens.txt")), num_threads=T)))
 
 
 # (声音名, 构造, {语言: (sid, extra lang)})
 VOICES = [
-    ("Supertonic", tts_supertonic, {"en": (0, "en"), "ja": (0, "ja"), "vi": (0, "vi")}),
+    ("Supertonic", tts_supertonic, {"en": (0, "en"), "ja": (0, "ja"), "vi": (0, "vi"), "ko": (0, "ko")}),
     ("Matcha", tts_matcha, {"zh": (0, None)}),
     ("Kokoro", tts_kokoro, {"zh": (3, None), "en": (0, None)}),
     ("MMS", tts_mms, {"th": (0, None)}),
+    ("MMS-ko", lambda: tts_mms("vits-mms-kor*"), {"ko": (0, None)}),
 ]
 
 
@@ -167,9 +170,16 @@ def bpe_vocab(d):
     return str(out)
 
 
-def hw_file(lang, upper=False):
-    p = WORK / f"hotwords-{lang}{'-up' if upper else ''}.txt"
-    words = [w.upper() if upper else w for w in hotwords(lang)]
+def hw_words(hw):
+    """hw = (语言, 模式)：v1 第一版小词表 / core 每个意思前两个说法 / full 全部可触发说法。"""
+    lang, mode = hw
+    return hotwords_v1(lang) if mode == "v1" else hotwords(lang, core=(mode == "core"))
+
+
+def hw_file(hw, upper=False):
+    lang, mode = hw
+    p = WORK / f"hotwords-{lang}-{mode}{'-up' if upper else ''}.txt"
+    words = [w.upper() if upper else w for w in hw_words(hw)]
     p.write_text("\n".join(words) + "\n", encoding="utf-8")
     return str(p)
 
@@ -193,13 +203,13 @@ def nemo(d, hw=None):
 def qwen3(d, hw=None):
     return sherpa_onnx.OfflineRecognizer.from_qwen3_asr(
         conv_frontend=f(d, "conv_frontend*.onnx"), encoder=f(d, "encoder*.onnx"), decoder=f(d, "decoder*.onnx"),
-        tokenizer=tokdir(d), num_threads=T, max_new_tokens=256, hotwords=",".join(hotwords(hw)) if hw else "")
+        tokenizer=tokdir(d), num_threads=T, max_new_tokens=256, hotwords=",".join(hw_words(hw)) if hw else "")
 
 
 def funasr_nano(d, hw=None):
     return sherpa_onnx.OfflineRecognizer.from_funasr_nano(
         encoder_adaptor=f(d, "encoder_adaptor*.onnx"), llm=f(d, "llm*.onnx"), embedding=f(d, "embedding*.onnx"),
-        tokenizer=tokdir(d), num_threads=T, hotwords=",".join(hotwords(hw)) if hw else "")
+        tokenizer=tokdir(d), num_threads=T, hotwords=",".join(hw_words(hw)) if hw else "")
 
 
 SV = "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024*"
@@ -209,22 +219,41 @@ PEN = "sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8*"
 VI = "sherpa-onnx-zipformer-vi-30M-int8*"
 TH = "sherpa-onnx-zipformer-thai*"
 # (显示名, {语言: (包, 构造, 是否加热词)}, 指定语种方式)；热词版每种语言各建一个识别器
+KO = "sherpa-onnx-zipformer-korean*"
+MS_KO = "sherpa-onnx-moonshine-base-ko*"
+
+
+def moonshine(d, hw=None):
+    return sherpa_onnx.OfflineRecognizer.from_moonshine_v2(
+        encoder=f(d, "encoder_model*.ort"), decoder=f(d, "decoder_model_merged*.ort"), tokens=f(d, "tokens.txt"), num_threads=T)
+
+
+def tz(mode, upper=False):
+    """Zipformer + 热词（mode=None 不加）。"""
+    return lambda d, lang: transducer(d, (lang, mode) if mode else None, upper=upper)
+
+
+# (显示名, {语言: (包, 构造)}, 指定语种方式)；构造函数收 (包目录, 语言)
 SYSTEMS = [
-    ("SenseVoice（现有 中英日）", {l: (SV, sense, False) for l in ("zh", "en", "ja")}, None),
-    ("Qwen3-ASR-0.6B", {l: (QW, qwen3, False) for l in LANG_CODES}, "name"),
-    ("Qwen3-ASR-0.6B + 热词", {l: (QW, qwen3, True) for l in LANG_CODES}, "name"),
-    ("Fun-ASR-Nano", {l: (FN, funasr_nano, False) for l in ("zh", "en", "ja")}, None),
-    ("Fun-ASR-Nano + 热词", {l: (FN, funasr_nano, True) for l in ("zh", "en", "ja")}, None),
-    ("Parakeet 0.6B v2 英", {"en": (PEN, nemo, False)}, None),
-    ("Parakeet 0.6B v2 英 + 热词", {"en": (PEN, nemo, True)}, None),
-    ("Parakeet 日", {"ja": ("sherpa-onnx-nemo-parakeet-tdt_ctc-0.6b-ja-35000-int8*", nemo, False)}, None),
-    ("Zipformer 越 30M", {"vi": (VI, transducer, False)}, None),
-    ("Zipformer 越 30M + 热词", {"vi": (VI, lambda d, hw: transducer(d, hw, upper=True), True)}, None),
-    ("Zipformer 泰（现有）", {"th": (TH, transducer, False)}, None),
-    ("Zipformer 泰 + 热词", {"th": (TH, transducer, True)}, None),
+    ("SenseVoice（现有 中英日韩）", {l: (SV, lambda d, lang: sense(d)) for l in ("zh", "en", "ja", "ko")}, None),
+    ("Fun-ASR-Nano", {l: (FN, lambda d, lang: funasr_nano(d)) for l in ("zh", "en", "ja")}, None),
+    ("Qwen3-ASR-0.6B", {l: (QW, lambda d, lang: qwen3(d)) for l in LANG_CODES}, "name"),
+    ("Parakeet 0.6B v2 英", {"en": (PEN, lambda d, lang: nemo(d))}, None),
+    ("Parakeet 日", {"ja": ("sherpa-onnx-nemo-parakeet-tdt_ctc-0.6b-ja-35000-int8*", lambda d, lang: nemo(d))}, None),
+    ("Zipformer 越 30M", {"vi": (VI, tz(None))}, None),
+    ("Zipformer 越 30M + 热词 v1(80)", {"vi": (VI, tz("v1", True))}, None),
+    ("Zipformer 越 30M + 热词 核心", {"vi": (VI, tz("core", True))}, None),
+    ("Zipformer 越 30M + 热词 全量", {"vi": (VI, tz("full", True))}, None),
+    ("Zipformer 泰（现有）", {"th": (TH, tz(None))}, None),
+    ("Zipformer 泰 + 热词 核心", {"th": (TH, tz("core"))}, None),
+    ("Zipformer 泰 + 热词 全量", {"th": (TH, tz("full"))}, None),
+    ("Zipformer 韩", {"ko": (KO, tz(None))}, None),
+    ("Zipformer 韩 + 热词 核心", {"ko": (KO, tz("core"))}, None),
+    ("Zipformer 韩 + 热词 全量", {"ko": (KO, tz("full"))}, None),
+    ("Moonshine base 韩", {"ko": (MS_KO, lambda d, lang: moonshine(d))}, None),
 ]
-NAME = {"zh": "Chinese", "en": "English", "ja": "Japanese", "vi": "Vietnamese", "th": "Thai"}
-CFG = {"zh": "cmn_hans_cn", "en": "en_us", "ja": "ja_jp", "vi": "vi_vn", "th": "th_th"}
+NAME = {"zh": "Chinese", "en": "English", "ja": "Japanese", "vi": "Vietnamese", "th": "Thai", "ko": "Korean"}
+CFG = {"zh": "cmn_hans_cn", "en": "en_us", "ja": "ja_jp", "vi": "vi_vn", "th": "th_th", "ko": "ko_kr"}
 
 
 def fleurs(lang):
@@ -277,12 +306,12 @@ def main():
     neutral = {l: fleurs(l) for l in LANG_CODES}
     res, rows, notes = {}, {}, []
     for name, langs, how in SYSTEMS:
-        for lang, (glob, make, use_hw) in langs.items():
+        for lang, (glob, make) in langs.items():
             try:
                 d = pkg(glob)
-                rec = make(d, lang if use_hw else None)
+                rec = make(d, lang)
                 o = NAME[lang] if how == "name" else None
-                acc = {"s1": [0, 0], "s2": [0, 0]}
+                acc = {"s1": [0, 0], "s2": [0, 0], "s3": [0, 0]}
                 e = tot = n = 0
                 t0 = time.time()
                 for (al, i, vname), wav in audio.items():
@@ -294,7 +323,7 @@ def main():
                     e += edit(r, h)
                     tot += len(r)
                     a, b = hits(hyp, groups)
-                    k = "s1" if i < N1 else "s2"
+                    k = "s1" if i < N1 else ("s2" if i < N2 else "s3")
                     acc[k][0] += a
                     acc[k][1] += b
                     n += 1
@@ -306,28 +335,28 @@ def main():
                     fe += edit(r, h)
                     ft += len(r)
                 res[(name, lang)] = (e / max(tot, 1), acc["s1"][0] / max(acc["s1"][1], 1), acc["s2"][0] / max(acc["s2"][1], 1),
-                                     fe / ft if ft else None, per)
+                                     fe / ft if ft else None, per, acc["s3"][0] / max(acc["s3"][1], 1))
                 print(name, lang, res[(name, lang)], flush=True)
                 del rec
             except Exception as ex:  # noqa: BLE001
                 traceback.print_exc()
                 notes.append(f"{name} {lang} 失败：{type(ex).__name__}: {str(ex)[:200]}")
 
-    L = [f"# 成人/性话题识别测试 第二轮（第一套 {N1} 句 + 留出集 {len(CASES2)} 句，朗读模型合成语音；普通句子 = FLEURS 真人 {NF} 句）", "",
-         "每格：敏感词听对率 第一套 / 留出集 · 成人句错误率 · 普通句子错误率（看热词有没有副作用）· 每句耗时。", "",
-         "| 模型 | " + " | ".join(LANG_CODES) + " |", "|---" * 6 + "|"]
+    L = [f"# 成人/性话题识别测试 第三轮（第一套 {N1} 句 + 留出集 {len(CASES2)} 句 + 新场景 {len(CASES3)} 句，朗读模型合成语音；普通句子 = FLEURS 真人 {NF} 句）", "",
+         "每格：敏感词听对率 第一套 / 留出集 / 新场景 · 成人句错误率 · 普通句子错误率（看热词有没有副作用）· 每句耗时。", "",
+         "| 模型 | " + " | ".join(LANG_CODES) + " |", "|---" * (len(LANG_CODES) + 1) + "|"]
     for name, _, _ in SYSTEMS:
         cells = []
         for l in LANG_CODES:
             v = res.get((name, l))
-            cells.append("" if v is None else f"**{v[1]*100:.0f}% / {v[2]*100:.0f}%** · {v[0]*100:.1f}% · 普通 {'' if v[3] is None else f'{v[3]*100:.1f}%'} · {v[4]:.2f}s")
+            cells.append("" if v is None else f"**{v[1]*100:.0f}% / {v[2]*100:.0f}% / {v[5]*100:.0f}%** · {v[0]*100:.1f}% · 普通 {'' if v[3] is None else f'{v[3]*100:.1f}%'} · {v[4]:.2f}s")
         L.append(f"| {name} | " + " | ".join(cells) + " |")
     L += ["", "## 失败记录", ""] + [f"- {x}" for x in notes]
     L += ["", "## 逐句（只列有模型漏掉敏感词的）", ""]
     for (lang, i, vname), rs in sorted(rows.items()):
         if all(a == b for _, _, a, b in rs):
             continue
-        L.append(f"**{lang} {'留出' if i >= N1 else ''}#{i+1}（{vname} 声音）** {ALL[i][lang][0]}")
+        L.append(f"**{lang} {'' if i < N1 else ('留出' if i < N2 else '新场景')}#{i+1}（{vname} 声音）** {ALL[i][lang][0]}")
         L += [f"- {n}{'' if a == b else '【漏 ' + str(b - a) + '】'}：{h}" for n, h, a, b in rs]
         L.append("")
     REPORT.write_text("\n".join(L), encoding="utf-8")

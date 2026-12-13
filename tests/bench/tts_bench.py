@@ -24,8 +24,8 @@ MODELS, VOICES, OUT, REPORT = map(Path, sys.argv[1:5])
 OUT.mkdir(parents=True, exist_ok=True)
 ZONOS = os.environ.get("ZONOS", "http://127.0.0.1:1919")
 THREADS = os.cpu_count() or 4
-CER_LANGS = {"zh", "ja", "th"}
-ZLANG = {"zh": "cmn", "en": "en_us", "ja": "ja", "vi": "vi", "th": "th"}
+CER_LANGS = {"zh", "ja", "th", "ko"}
+ZLANG = {"zh": "cmn", "en": "en_us", "ja": "ja", "vi": "vi", "th": "th", "ko": "ko"}
 SENTENCES = {
     "zh": ["你好，请问最近的地铁站怎么走？", "这个多少钱？可以便宜一点吗？", "我明天上午要去机场，现在出发来得及吗？",
            "不好意思，我听不懂，请您说慢一点。"],
@@ -37,7 +37,10 @@ SENTENCES = {
            "Tôi cần đến sân bay vào sáng mai.", "Xin lỗi, tôi không hiểu. Bạn có thể nói chậm hơn được không?"],
     "th": ["ขอโทษครับ สถานีรถไฟฟ้าที่ใกล้ที่สุดอยู่ที่ไหน", "อันนี้ราคาเท่าไหร่ ลดได้ไหม", "พรุ่งนี้เช้าฉันต้องไปสนามบิน",
            "ขอโทษครับ ฉันไม่เข้าใจ ช่วยพูดช้าลงหน่อยได้ไหม"],
+    "ko": ["실례합니다, 가장 가까운 지하철역이 어디예요?", "이거 얼마예요? 좀 깎아 주실 수 있어요?", "내일 아침에 공항에 가야 해요.",
+           "죄송해요, 잘 못 알아들었어요. 좀 천천히 말씀해 주시겠어요?", "오늘 밤에 같이 있고 싶어. 콘돔 가져왔어?"],
 }
+SENTENCES = {k: v for k, v in SENTENCES.items() if k in os.environ.get("TTS_LANGS", "zh,en,ja,vi,th,ko").split(",")}
 
 
 def find_onnx(dir_glob, prefix):
@@ -53,7 +56,7 @@ def first(dir_glob, name):
 sense = sherpa_onnx.OfflineRecognizer.from_sense_voice(
     model=find_onnx("sherpa-onnx-sense-voice*", "model"), tokens=first("sherpa-onnx-sense-voice*", "tokens.txt"),
     language="auto", use_itn=False, num_threads=THREADS)
-REC = {"zh": sense, "en": sense, "ja": sense}
+REC = {"zh": sense, "en": sense, "ja": sense, "ko": sense}
 for lang, g in (("vi", "sherpa-onnx-zipformer-vi*"), ("th", "sherpa-onnx-zipformer-thai*")):
     REC[lang] = sherpa_onnx.OfflineRecognizer.from_transducer(
         encoder=find_onnx(g, "encoder"), decoder=find_onnx(g, "decoder"), joiner=find_onnx(g, "joiner"),
@@ -229,6 +232,7 @@ SYSTEMS = {
     "Matcha 标贝": sherpa_system(build_matcha("matcha-icefall-zh-baker*", "vocos-22khz-univ.onnx"), {"zh"}),
     "Matcha zh-en": sherpa_system(build_matcha("matcha-icefall-zh-en*", "vocos-16khz-univ.onnx"), {"zh"}),
     "MMS 泰语": sherpa_system(build_vits("vits-mms-tha*"), {"th"}),
+    "MMS 韩语": sherpa_system(build_vits("vits-mms-kor*"), {"ko"}),
     "Piper 越南语": sherpa_system(build_vits("vits-piper-vi_VN-vais1000-medium-int8*"), {"vi"}),
 }
 

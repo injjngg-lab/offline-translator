@@ -20,7 +20,7 @@ jobs:
           mkdir -p models
           for u in $(grep -E '^(asr-|tts-supertonic)' tests/model_urls.txt | cut -f2); do curl -fsSL "$u" | tar xj -C models; done
           B=https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models
-          for m in kokoro-int8-multi-lang-v1_1 matcha-icefall-zh-baker matcha-icefall-zh-en vits-mms-tha vits-piper-vi_VN-vais1000-medium-int8; do
+          for m in kokoro-int8-multi-lang-v1_1 matcha-icefall-zh-baker matcha-icefall-zh-en vits-mms-tha vits-mms-kor vits-piper-vi_VN-vais1000-medium-int8; do
             curl -fsSL "$B/$m.tar.bz2" | tar xj -C models || echo "下载失败 $m"
           done
           for v in vocos-16khz-univ vocos-22khz-univ; do curl -fsSL -o models/$v.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/vocoder-models/$v.onnx; done
@@ -50,6 +50,7 @@ jobs:
           for i in $(seq 150); do curl -sf localhost:1919/v2/capabilities > /dev/null && break; sleep 2; done
           curl -s localhost:1919/v2/capabilities | head -c 600; echo
       - name: 对比测试
+        env: { TTS_LANGS: ko }
         run: |
           python3 tests/bench/tts_bench.py models z3/servers/ggml/gguf/voices tts-wav report-tts.md
           { echo; echo "CPU：$(nproc) 核 $(lscpu | grep 'Model name' | cut -d: -f2)"; } >> report-tts.md

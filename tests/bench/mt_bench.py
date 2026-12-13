@@ -22,7 +22,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from prompts import build_prompt  # noqa: E402  默认与 App 相同，PROMPT 环境变量可换
 
 N = int(os.environ.get("N", "15"))
-CFG = {"zh": "cmn_hans_cn", "en": "en_us", "ja": "ja_jp", "vi": "vi_vn", "th": "th_th"}
+CFG = {"zh": "cmn_hans_cn", "en": "en_us", "ja": "ja_jp", "vi": "vi_vn", "th": "th_th", "ko": "ko_kr"}
+CFG = {k: v for k, v in CFG.items() if k in os.environ.get("MT_LANGS", "zh,en,ja,vi,th,ko").split(",")}
 
 
 def load_text():
@@ -50,7 +51,7 @@ def run(cli, threads, model, prompts):
     return outs[0]["load_ms"], outs[1:]
 
 
-PAIRS = [(a, b) for a in LANGS for b in LANGS if a != b]
+PAIRS = [(a, b) for a in CFG for b in CFG if a != b]
 
 
 def gen(cli, threads, out, name, model):

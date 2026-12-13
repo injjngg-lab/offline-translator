@@ -1,4 +1,4 @@
-name: 成人话题识别 第二轮（热词偏置 + 留出集 + 普通句子回归）
+name: 成人话题识别 第三轮（含韩语；热词规模对比 + 新场景 + 普通句子回归）
 
 on:
   push:
@@ -24,25 +24,31 @@ jobs:
           for m in sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17 sherpa-onnx-zipformer-thai-2024-06-20 \
             sherpa-onnx-funasr-nano-int8-2025-12-30 sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25 \
             sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8 sherpa-onnx-nemo-parakeet-tdt_ctc-0.6b-ja-35000-int8 \
-            sherpa-onnx-zipformer-vi-30M-int8-2026-02-09; do
+            sherpa-onnx-zipformer-vi-30M-int8-2026-02-09 sherpa-onnx-zipformer-korean-2024-06-24; do
             curl -fsSL "$B/asr-models/$m.tar.bz2" | tar xj || echo "下载失败 $m"
           done
-          for m in sherpa-onnx-supertonic-3-tts-int8-2026-05-11 matcha-icefall-zh-en kokoro-int8-multi-lang-v1_1 vits-mms-tha; do
+          for m in sherpa-onnx-supertonic-3-tts-int8-2026-05-11 matcha-icefall-zh-en kokoro-int8-multi-lang-v1_1 vits-mms-tha vits-mms-kor; do
             curl -fsSL "$B/tts-models/$m.tar.bz2" | tar xj || echo "下载失败 $m"
           done
           curl -fsSL -o vocos-16khz-univ.onnx $B/vocoder-models/vocos-16khz-univ.onnx
+          # 韩语候选：列出发布页里所有韩语包，自动下载 moonshine 韩语
+          for t in asr-models tts-models; do
+            curl -fsSL -H "Authorization: Bearer ${{ github.token }}" "https://api.github.com/repos/k2-fsa/sherpa-onnx/releases/tags/$t" \
+              | python3 -c "import sys,json;[print('$t', a['name'], a['size']//1048576, 'MB') for a in json.load(sys.stdin)['assets'] if any(k in a['name'].lower() for k in ('korean','-ko-','_ko','-kor','kss','zeroth'))]"
+          done | tee ko-assets.txt
+          for m in $(awk '$1=="asr-models" && $2 ~ /moonshine-base-ko/ {print $2}' ko-assets.txt | head -1); do curl -fsSL "$B/asr-models/$m" | tar xj || true; done
           ls; df -h /
       - name: 下载 FLEURS 普通句子
         run: |
           mkdir -p data
-          for c in cmn_hans_cn en_us ja_jp vi_vn th_th; do
+          for c in cmn_hans_cn en_us ja_jp vi_vn th_th ko_kr; do
             curl -fsSL -o data/$c.parquet "https://huggingface.co/api/datasets/google/fleurs/parquet/$c/test/0.parquet"
           done
       - name: 识别测试
-        env: { NF: '15' }
+        env: { NF: '25' }
         run: |
-          python3 tests/bench/adult_asr.py models adult-wav report-adult-asr2.md data
-          cat report-adult-asr2.md >> "$GITHUB_STEP_SUMMARY"
+          python3 tests/bench/adult_asr.py models adult-wav report-adult-asr3.md data
+          cat report-adult-asr3.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: adult-asr2, path: "report-adult-asr2.md\nadult-wav/" }
+        with: { name: adult-asr3, path: "report-adult-asr3.md\nadult-wav/\nmodels/ko-assets.txt" }
