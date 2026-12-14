@@ -44,7 +44,7 @@
 | `asr-sensevoice` | 中文/英语/日语识别 | `sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2` | `.../asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2` | 230 MB |
 | `asr-th` | 泰语识别 | `sherpa-onnx-zipformer-thai-2024-06-20.tar.bz2` | `.../asr-models/sherpa-onnx-zipformer-thai-2024-06-20.tar.bz2` | 160 MB |
 | `asr-en-parakeet-0.6b` | 英语识别（高质量档） | `sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2` | `.../asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2` | 631 MB |
-| `asr-ja-parakeet` | 日语识别（高质量档） | `sherpa-onnx-nemo-parakeet-tdt_ctc-0.6b-ja-35000-int8.tar.bz2` | `.../asr-models/sherpa-onnx-nemo-parakeet-tdt_ctc-0.6b-ja-35000-int8.tar.bz2` | 625 MB |
+| `asr-ja-haas` | 日语识别（两档，2026-12-14 起） | `sherpa-onnx-nemo-haas-ja-v1.0-int8.tar.bz2` | `.../asr-models/sherpa-onnx-nemo-haas-ja-v1.0-int8.tar.bz2` | 541 MB |
 | `asr-vi-30m` | 越南语识别（两档） | `sherpa-onnx-zipformer-vi-30M-int8-2026-02-09.tar.bz2` | `.../asr-models/sherpa-onnx-zipformer-vi-30M-int8-2026-02-09.tar.bz2` | 32 MB |
 | `tts-zh` | 中文朗读（Matcha zh-en，两档相同） | `matcha-icefall-zh-en.tar.bz2`、`vocos-16khz-univ.onnx` | `.../tts-models/matcha-icefall-zh-en.tar.bz2`、`.../vocoder-models/vocos-16khz-univ.onnx` | 130 MB |
 | `tts-supertonic` | 英语/日语/越南语朗读 | `sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2` | `.../tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2` | 100 MB |
@@ -54,12 +54,13 @@
 
 泰语朗读：`ttsPackFor(Lang.TH)` 返回 null，默认使用系统 TTS；手机没有泰语语音且用户下载了可选的 `tts-th-mms` 时，`Speaker` 改用 MMS 泰语模型。`tts-th-mms` 不在任何必需下载清单中，也不进 CI（`tests/model_urls.txt`）。
 
-**识别模型按档位选择（`ModelCatalog.asrPackFor(lang, tier)`，依据 FLEURS 真人录音实测）**：标准档 中/英/日=SenseVoice、越=`asr-vi-30m`、泰=`asr-th`；
-高质量档 中=SenseVoice、英=Parakeet TDT 0.6B v2、日=Parakeet 0.6B 日语、越=`asr-vi-30m`、泰=`asr-th`。
+**识别模型按档位选择（`ModelCatalog.asrPackFor(lang, tier)`，依据 FLEURS 真人录音实测）**：标准档 中/英=SenseVoice、日=`asr-ja-haas`、韩=`asr-ko-moonshine`、越=`asr-vi-30m`、泰=`asr-th`；
+高质量档 中=SenseVoice、英=Parakeet TDT 0.6B v2、日韩越泰同标准档。
 
 **已不再使用的识别模型**（实测不如现选型，已从 `ModelCatalog` 删除；旧版下载的目录列入 `OBSOLETE_PACK_IDS`，启动时清理）：
 - `asr-en-parakeet-110m`（nvidia/parakeet-tdt_ctc-110m，CC-BY-4.0）：英语不如 SenseVoice；
 - `asr-zh-firered`（FireRedASR2-CTC，Apache-2.0）：中文不如 SenseVoice；
+- `asr-ja-parakeet`（nvidia/parakeet-tdt_ctc-0.6b-ja，CC-BY-4.0）：连续对话里整句漏掉（字错误率 16%），2026-12-14 换成 `asr-ja-haas`（5.3%）；
 - `asr-vi`（VietASR `sherpa-onnx-zipformer-vi-int8-2025-04-20`，Apache-2.0）：越南语 WER 10.9%，不如 30M 版的 8.8%。下方 3.2 节的审计记录保留备查，若因商用需要换回该模型可直接参考。
 语言对含中/英/日之一时始终另下 SenseVoice（自动模式判断语种）。高质量档模型不在 `tests/model_urls.txt`（CI 不下载）。
 新增模型的许可（仅记录，尚未写入应用内许可列表 `assets/licenses/`，上线前需复核原始模型页）：
@@ -67,7 +68,8 @@
 | 模型包 id | 上游模型 | 许可 |
 |-----------|----------|------|
 | `asr-en-parakeet-0.6b` | nvidia/parakeet-tdt-0.6b-v2 | CC-BY-4.0（压缩包 README 注明） |
-| `asr-ja-parakeet` | nvidia/parakeet-tdt_ctc-0.6b-ja | CC-BY-4.0（需署名） |
+| `asr-ja-haas` | NeMo HAAS 日语 v1.0（sherpa-onnx 转换版） | Apache-2.0（压缩包 README 注明，上线前复核原始模型页） |
+| `asr-ko-moonshine` | Moonshine tiny 韩语 | Moonshine Community License（非英语模型商用需另行授权） |
 | `asr-vi-30m` | hynt/Zipformer-30M-RNNT-6000h | **CC-BY-NC-ND，禁止商用**；App 内 `ModelPack.note` 已注明，应用内许可页 `assets/licenses/zipformer-vi.txt` 已改为此模型（许可版本号待对照上游模型页复核） |
 
 **中文朗读选型变更记录（2026-12）**：曾改用 Kokoro 多语 v1.1（`tts-kokoro-zh`，Apache-2.0）。朗读回听实测（CI 2 线程，回听识别错误率 / 实时率）：
@@ -193,7 +195,13 @@ compose-bom 2024.12.01（ui、material3、material-icons-extended、ui-tooling-p
   `README.md` 指向上述模型卡。包内同样附带 `espeak-ng-data/`（GPL-3.0，见 3.7）。
 - **状态**：实测实时率约 2.07，太慢，已从下载目录移除（`tts-kokoro-zh` 列入 `OBSOLETE_PACK_IDS`），应用内许可页条目已删除。若将来因商用需要换回，本节记录可直接参考。
 
-### 3.7 eSpeak NG / piper-phonemize（编译在 libsherpa-onnx-jni.so 中）—— 风险：高
+### 3.7 eSpeak NG / piper-phonemize（编译在 libsherpa-onnx-jni.so 中）—— 风险：高 → **2026-12-14 已解决**
+
+- **2026-12-14 更新**：sherpa-onnx 升级到 v2.0.4（`scripts/fetch-deps.sh`）。v2.0.x 已从原生库中去掉 eSpeak NG / piper-phonemize：
+  下载 `sherpa-onnx-v2.0.4-android.tar.bz2` 检查 `libsherpa-onnx-jni.so`，已没有 espeak 相关字符串。Matcha 中文朗读里的英文词改由
+  App 附带的英文发音词典 `assets/tts/lexicon-en.txt.gz.dat` 提供（`scripts/gen_lexicon_en.py` 离线调用 espeak-ng 生成音素数据，
+  App 不含、不调用 espeak-ng 代码）。以下为 v1.13.7 时期的审计记录，保留备查；应用内许可页里的 eSpeak NG 条目可在复核后移除。
+  注：词典是用 GPL 工具生成的数据（音素串），一般不认为生成物受 GPL 约束，但上线前可再复核；`matcha-icefall-zh-en` 压缩包内的 `espeak-ng-data/` 已不再被使用。
 
 - **证据**：
   - sherpa-onnx v1.13.7 的 `CMakeLists.txt` 中 `option(SHERPA_ONNX_ENABLE_TTS ... ON)`，开启时 `include(espeak-ng-for-piper)` 和 `include(piper-phonemize)`；`build-android-arm64-v8a.sh` 默认 `SHERPA_ONNX_ENABLE_TTS=ON`；

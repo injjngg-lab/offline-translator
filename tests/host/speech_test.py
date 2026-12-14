@@ -116,6 +116,11 @@ asr_th = sherpa_onnx.OfflineRecognizer.from_transducer(
     encoder=find_onnx(th_dir, "encoder"), decoder=find_onnx(th_dir, "decoder"), joiner=find_onnx(th_dir, "joiner"),
     tokens=str(find("sherpa-onnx-zipformer-thai*/tokens.txt")), num_threads=THREADS, model_type="transducer")
 # 韩语（两档相同）：Moonshine v2 tiny 韩语（encoder_model.ort + decoder_model_merged.ort），配置与 App 一致
+ja_dir = find("sherpa-onnx-nemo-haas-ja*/tokens.txt").parent
+asr_ja = sherpa_onnx.OfflineRecognizer.from_transducer(
+    encoder=str(ja_dir / "encoder.int8.onnx"), decoder=str(ja_dir / "decoder.int8.onnx"),
+    joiner=str(ja_dir / "joiner.int8.onnx"), tokens=str(ja_dir / "tokens.txt"),
+    model_type="nemo_transducer", num_threads=THREADS)
 ko_dir = find("sherpa-onnx-moonshine-tiny-ko*/tokens.txt").parent
 asr_ko = sherpa_onnx.OfflineRecognizer.from_moonshine_v2(
     encoder=str(ko_dir / "encoder_model.ort"), decoder=str(ko_dir / "decoder_model_merged.ort"),
@@ -128,11 +133,16 @@ t = time.time()
 tts_zh = None
 try:
     mdir = find("matcha-icefall-zh-en/lexicon.txt").parent
+    # 识别库 2.x 没有 eSpeak：英文词靠 App 附带的英文发音词典（assets/tts/lexicon-en.txt.gz.dat）
+    import gzip, tempfile
+    en_lex = Path(tempfile.gettempdir()) / "lexicon-en.txt"
+    en_lex.write_bytes(gzip.decompress((Path(__file__).resolve().parents[2] /
+                                        "app/src/main/assets/tts/lexicon-en.txt.gz.dat").read_bytes()))
     tts_zh = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(
         model=sherpa_onnx.OfflineTtsModelConfig(
             matcha=sherpa_onnx.OfflineTtsMatchaModelConfig(
                 acoustic_model=str(mdir / "model-steps-3.onnx"), vocoder=str(find("vocos-16khz-univ.onnx")),
-                lexicon=str(mdir / "lexicon.txt"), tokens=str(mdir / "tokens.txt"), data_dir=str(mdir / "espeak-ng-data")),
+                lexicon=f"{mdir / 'lexicon.txt'},{en_lex}", tokens=str(mdir / "tokens.txt")),
             num_threads=THREADS),
         rule_fsts=",".join(str(mdir / f) for f in ["phone-zh.fst", "date-zh.fst", "number-zh.fst"])))
 except FileNotFoundError:
@@ -200,8 +210,8 @@ SENTENCES = {
     "ko": ["실례합니다, 가장 가까운 지하철역이 어디예요?", "이거 얼마예요? 좀 깎아 주실 수 있어요?",
            "내일 아침에 공항에 가야 해요."],
 }
-# 与 App 标准档一致：中文/英语/日语用 SenseVoice，越南语用 Zipformer 30M，韩语用 Moonshine
-REC = {"zh": sense, "en": sense, "ja": sense, "vi": asr_vi, "ko": asr_ko}
+# 与 App 标准档一致：中文/英语用 SenseVoice，日语用 HAAS，越南语用 Zipformer 30M，韩语用 Moonshine
+REC = {"zh": sense, "en": sense, "ja": asr_ja, "vi": asr_vi, "ko": asr_ko}
 if tts_zh is None:
     del SENTENCES["zh"]
 for lang, texts in SENTENCES.items():
@@ -222,6 +232,19 @@ for lang, texts in SENTENCES.items():
     results.append(dict(test=f"朗读→识别 {lang} 平均字错误率", ok=avg < 0.25, cer=round(avg, 3)))
     if avg >= 0.25:
         failures.append(f"{lang} 往返平均误差 {avg:.2f}")
+
+# ---------- 1a. 中文朗读里夹英文单词（识别库 2.x 去掉 eSpeak 后靠英文发音词典，以前英文词会被跳过不念） ----------
+if tts_zh is not None:
+    for text, words in [("我今天去了Starbucks，买了一杯coffee。", ["starbucks", "coffee"]),
+                        ("帮我打开WiFi，然后发一个message给他。", ["wifi", "message"])]:
+        wav, sr, _ = speak("zh", text)
+        hyp, _ = recognize(sense, resample(wav, sr))
+        flat = re.sub(r"[^a-z]", "", hyp.lower())
+        got = [w for w in words if w in flat]
+        ok = len(got) >= 1
+        results.append(dict(test="中文朗读夹英文单词", ok=ok, ref=text, hyp=hyp, english_heard=got))
+        if not ok:
+            failures.append(f"中文朗读没念出英文单词：{text}")
 
 # ---------- 1b. 中文识别（中文没有离线朗读，用 SenseVoice 自带的测试录音） ----------
 if tts_zh is None:
