@@ -181,7 +181,8 @@ class ModelCatalogTest {
         assertEquals("标准档中英共用 SenseVoice", 1, zhEn.count { it.startsWith("asr-") })
         assertEquals("模型包不应重复", zhEn.size, zhEn.toSet().size)
         val zhJa = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.JA), "u").map { it.id }
-        assertEquals("标准档中日共用 SenseVoice", 1, zhJa.count { it.startsWith("asr-") })
+        assertEquals("标准档日语用 HAAS，中文和语种判断用 SenseVoice", listOf("asr-ja-haas", "asr-sensevoice"),
+            zhJa.filter { it.startsWith("asr-") }.sorted())
     }
 
     @Test
