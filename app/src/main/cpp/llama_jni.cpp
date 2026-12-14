@@ -63,9 +63,10 @@ Java_com_offlinetranslator_app_mt_LlamaBridge_nativeInit(JNIEnv *env, jobject, j
 }
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_com_offlinetranslator_app_mt_LlamaBridge_nativeLoad(JNIEnv *env, jobject, jstring jpath, jint nThreads, jint nCtx) {
+Java_com_offlinetranslator_app_mt_LlamaBridge_nativeLoad(JNIEnv *env, jobject, jstring jpath, jint nThreads, jint nThreadsBatch,
+                                                         jint nCtx) {
     auto *e = new TranslatorEngine();
-    if (!e->load(from_jstring(env, jpath), nThreads, nCtx)) {
+    if (!e->load(from_jstring(env, jpath), nThreads, nCtx, nThreadsBatch)) {
         delete e;
         return 0;
     }

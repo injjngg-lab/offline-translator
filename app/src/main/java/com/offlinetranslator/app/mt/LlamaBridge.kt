@@ -31,7 +31,8 @@ object LlamaBridge {
     }
 
     private external fun nativeInit(libDir: String): String
-    external fun nativeLoad(path: String, nThreads: Int, nCtx: Int): Long
+    /** nThreads：生成用的线程数；nThreadsBatch：读提示词用的线程数（吃算力，可以用上全部大核） */
+    external fun nativeLoad(path: String, nThreads: Int, nThreadsBatch: Int, nCtx: Int): Long
     external fun nativeGenerate(handle: Long, prompt: String, maxTokens: Int, callback: TokenCallback?): String
     /** 流式生成：每个 token 回调一次新增字节；返回完整译文。调用前须先 [ensureInit] 并 [nativeLoad] */
     external fun nativeGenerateStream(handle: Long, prompt: String, maxTokens: Int, callback: TokenBytesCallback?): String

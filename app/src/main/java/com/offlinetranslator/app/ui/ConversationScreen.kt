@@ -1190,6 +1190,11 @@ private fun Bubble(
                     Text("联网翻译", fontSize = AppType.caption, color = AppColors.TextDim)
                 }
             }
+            // 设置里打开“显示每句耗时”时：识别、翻译各用了多久、用的哪个模型
+            val timing = m.timing
+            if (timing != null && viewer == Side.ME && status == "DONE") {
+                Text(timing, fontSize = AppType.caption, color = AppColors.TextDim)
+            }
         }
         // 长按菜单：复制译文 / 复制原文 / 重播 / 全屏给对方看
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {

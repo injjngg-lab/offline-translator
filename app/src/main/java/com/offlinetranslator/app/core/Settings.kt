@@ -141,6 +141,19 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("manualStop", false)
         set(v) = prefs.edit().putBoolean("manualStop", v).apply()
 
+    /**
+     * 高质量档里，普通对话的短句用标准翻译模型（1.8B）翻，速度快三四倍；长句和亲密对话仍用 7B。
+     * 默认开：短句两个模型译文差别不大，7B 一句要等两三秒，体验差得多。
+     */
+    var fastShortInHigh: Boolean
+        get() = prefs.getBoolean("fastShortInHigh", true)
+        set(v) = prefs.edit().putBoolean("fastShortInHigh", v).apply()
+
+    /** 在每句译文下面显示各步耗时（识别、翻译用了多久、用的哪个模型），排查慢的时候用 */
+    var showTiming: Boolean
+        get() = prefs.getBoolean("showTiming", false)
+        set(v) = prefs.edit().putBoolean("showTiming", v).apply()
+
     /** 始终按亲密/成人对话翻译（关闭时自动判断：出现成人说法后的一段时间内才按亲密口语翻） */
     var intimateAlways: Boolean
         get() = prefs.getBoolean("intimateAlways", false)
