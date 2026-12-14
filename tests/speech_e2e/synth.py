@@ -9,17 +9,23 @@
 台词：先找 tests/speech_e2e/scripts/{lang}.jsonl，再找 tests/asian4/scripts/{lang}.jsonl，都没有就跳过。
 
 用法：
-  python3 tests/speech_e2e/synth.py --lang ja --real real --out synth            # 合成一种语言
-  python3 tests/speech_e2e/synth.py --lang ja --out synth --check --asr 模型目录   # 回听抽查
+  python3 tests/speech_e2e/synth.py --lang ja --real real --out synth [--shard 1/4] [--asr 模型目录]   # 合成
+  python3 tests/speech_e2e/synth.py --lang ja --merge parts --out synth          # 合并各分片
+  python3 tests/speech_e2e/synth.py --lang ja --out synth --check --asr 模型目录   # 回听抽查 40 句
   python3 tests/speech_e2e/synth.py --summary synth synth-summary.md             # 汇总各语 stats.json
-  python3 tests/speech_e2e/synth.py --list-langs "ja ko xx"                      # 列出有台词的语言（JSON）
+  python3 tests/speech_e2e/synth.py --plan "ja ko xx"                            # 有台词的语言及分片（JSON）
+
+CPU 上 OmniVoice 16 步的实时率约 11（合成 1 秒音频要 11 秒），所以每语按音频条数分片，多台机器并行。
+合成时每条都用 Whisper（sherpa-onnx，App 之外的识别模型）回听一遍：整句没对上的换随机种子重做一次、取错得少的。
 
 输出（每种语言，wav 路径相对 synth/{lang}/）：
   synth/{lang}/manifest.jsonl  每行 {"id":"<台词id>@n","lang","corpus":"synth","style":<cat>,"text","zh","en",
                                 "keys","dlg","spk","rate":"n|f|vf","voice":<参考片段id>,"gender","dur","wav",
-                                "speed":<相对真人口语语速的倍率>,"spoken":<送进模型的文本>,"model","gen"}
+                                "speed":<相对真人口语语速的倍率>,"spoken":<送进模型的文本>,"model","gen",
+                                "check_err":<回听字/词错误率，0–1>}
   synth/{lang}/failed.jsonl    重试后仍失败/时长异常的句子
-  synth/{lang}/check.jsonl     回听抽查明细（原文、识别结果、错几个）
+  synth/{lang}/listen.jsonl    每条的回听明细（原文、识别结果、漏/多/错各几个）
+  synth/{lang}/check.jsonl     回听抽查 40 句台词的明细
   synth/{lang}/stats.json      句数、时长、语速、实时率、回听错误率、真人语速对照
   synth/{lang}/wav/{id}@{rate}.wav   16 kHz 单声道 16-bit
 
@@ -422,151 +428,9 @@ def target_seconds(weight, rate):
     return max(sec, 0.45)
 
 
-# ---------------------------------------------------------------- 合成一种语言
-def synth_lang(args):
-    lang = args.lang
-    script = find_script(lang, args.root)
-    if not script:
-        print(f"{lang}: 没有台词文件（{' / '.join(SCRIPT_DIRS)}），跳过", flush=True)
-        return 0
-    rows = [r for r in read_jsonl(script) if r.get("text", "").strip()]
-    total_lines = len(rows)
-    if args.limit and args.limit < len(rows):   # 小样：均匀取 N 句，覆盖各类台词
-        step = len(rows) / float(args.limit)
-        rows = [rows[int(i * step)] for i in range(args.limit)]
-    rdir = os.path.join(args.real, lang)
-    voices = read_jsonl(os.path.join(rdir, "voices.jsonl"))
-    if not voices:
-        raise RuntimeError(f"{rdir}/voices.jsonl 不存在或为空")
-    real_rows = read_jsonl(os.path.join(rdir, "manifest.jsonl"))
-    odir = os.path.join(args.out, lang)
-    os.makedirs(os.path.join(odir, "wav"), exist_ok=True)
-    print(f"== {lang}：台词 {script}，{len(rows)}/{total_lines} 句；音色 {len(voices)} 个"
-          f"（{dict(collections.Counter(v.get('gender') for v in voices))}）", flush=True)
-
-    eng = make_engine(lang, args.steps)
-    rs = real_speed(real_rows, lang, eng.weight)
-    target = rs["target_weight_rate"]
-    print(f"  真人语速（{'字' if lang in CHAR_LANGS else '词'}/秒）：{ {k: v for k, v in rs.items() if k in ('conv', 'read', 'all')} }；"
-          f"目标语速 {target} 权重/秒（依据 {rs['target_basis']}）", flush=True)
-
-    notes = []
-    amap = assign_voices(rows, voices, lang, notes)
-    for x in notes:
-        print("  音色分配：" + x, flush=True)
-    used = {v["id"]: v for v in amap.values()}
-    vrate = {}
-    for vid, v in used.items():
-        _, vrate[vid] = eng.prompt(v, os.path.join(rdir, v["wav"]))
-    med = statistics.median(vrate.values())
-    # 音色个体系数：说话快的人略快、慢的人略慢（±10% 以内），不让所有人一个节拍
-    vfac = {vid: min(1.1, max(0.9, (r / med) ** 0.5)) for vid, r in vrate.items()}
-    print("  音色：" + "；".join(f"{vid}({used[vid]['gender'][0]},{used[vid]['corpus']},参考语速 {vrate[vid]:.1f},"
-                                 f"系数 {vfac[vid]:.2f})" for vid in used), flush=True)
-
-    sig = f"{eng.name}|v{GEN_VER}|{args.mode}|s{args.steps}"
-    old = {r["id"]: r for r in read_jsonl(os.path.join(odir, "manifest.jsonl"))}
-    jobs = []
-    for r in rows:
-        rates = ["n", "f"] + (["vf"] if r.get("cat") == "fast" else [])
-        for k in rates:
-            jobs.append((r, k))
-    done, failed, kept = {}, [], 0
-    t_all, audio_sec, n_new = time.time(), 0.0, 0
-    for ji, (r, k) in enumerate(jobs, 1):
-        oid = f"{r['id']}@{k}"
-        v = amap[(r["dlg"], r["spk"])]
-        rel = f"wav/{oid}.wav"
-        path = os.path.join(odir, rel)
-        o = old.get(oid)
-        if o and o.get("gen") == sig and o.get("text") == r["text"] and o.get("voice") == v["id"] \
-                and os.path.exists(path) and os.path.getsize(path) > 2000:
-            done[oid] = o
-            kept += 1
-            continue
-        txt = spoken(r["text"], lang)
-        w = eng.weight(txt)
-        speed = RATE_MULT[k] * vfac[v["id"]]
-        exp = target_seconds(w, target * speed)
-        err, dur = None, None
-        for attempt in (0, 1):
-            seed = (SEED + zlib.crc32(oid.encode()) + attempt * 7919) % (2 ** 31)
-            try:
-                if args.mode == "dur":
-                    audio, sr = eng.synth(txt, lang, v, os.path.join(rdir, v["wav"]), seed, duration=exp)
-                else:   # speed：按参考片段语速估时长（OmniVoice 默认做法）
-                    audio, sr = eng.synth(txt, lang, v, os.path.join(rdir, v["wav"]), seed, speed=RATE_MULT[k])
-                dur = save_wav16k(audio, sr, path)
-                lim = 3.0 * max(exp + 0.2, 0.8)
-                if dur < 0.3 or dur > lim or (args.mode == "dur" and dur < 0.45 * exp):
-                    err = f"时长异常 {dur:.2f}s（预期 {exp:.2f}s）"
-                else:
-                    err = None
-                    break
-            except Exception as e:  # noqa
-                err = f"{type(e).__name__}: {str(e)[:200]}"
-            print(f"    !! {oid} 第 {attempt + 1} 次：{err}", flush=True)
-        if err:
-            failed.append({"id": oid, "text": r["text"], "voice": v["id"], "error": err})
-            if os.path.exists(path):
-                os.remove(path)
-            continue
-        n_new += 1
-        audio_sec += dur
-        done[oid] = {"id": oid, "lang": lang, "corpus": "synth", "style": r.get("cat", ""), "text": r["text"],
-                     "zh": r.get("zh", ""), "en": r.get("en", ""), "keys": r.get("keys", []), "dlg": r["dlg"],
-                     "spk": r["spk"], "rate": k, "voice": v["id"], "gender": v.get("gender"),
-                     "dur": round(dur, 2), "wav": rel, "speed": round(speed, 2), "spoken": txt,
-                     "model": eng.name, "gen": sig}
-        if r.get("src"):
-            done[oid]["src"] = r["src"]
-        if n_new % 20 == 0 or ji == len(jobs):
-            el = time.time() - t_all
-            print(f"  [{ji}/{len(jobs)}] 新合成 {n_new} 条，音频 {audio_sec:.0f}s，用时 {el:.0f}s，"
-                  f"实时率 {el / max(audio_sec, 0.01):.2f}，失败 {len(failed)}；最近：{oid} {dur:.2f}s "
-                  f"（预期 {exp:.2f}s）", flush=True)
-            write_jsonl(os.path.join(odir, "manifest.jsonl"), [done[f"{a['id']}@{b}"] for a, b in jobs
-                                                               if f"{a['id']}@{b}" in done])
-    el = time.time() - t_all
-    man = [done[f"{a['id']}@{b}"] for a, b in jobs if f"{a['id']}@{b}" in done]
-    write_jsonl(os.path.join(odir, "manifest.jsonl"), man)
-    write_jsonl(os.path.join(odir, "failed.jsonl"), failed)
-    keep = {os.path.basename(r["wav"]) for r in man}
-    for fn in os.listdir(os.path.join(odir, "wav")):   # 台词删改后留下的旧文件
-        if fn not in keep:
-            os.remove(os.path.join(odir, "wav", fn))
-
-    prev = {}
-    sp = os.path.join(odir, "stats.json")
-    if os.path.exists(sp):
-        with open(sp, encoding="utf-8") as f:
-            prev = json.load(f)
-    stats = {"lang": lang, "model": eng.name, "steps": args.steps, "mode": args.mode, "gen": sig,
-             "script": script, "lines": len(rows), "lines_total": total_lines, "wavs": len(man),
-             "minutes": round(sum(r["dur"] for r in man) / 60, 1), "failed": len(failed),
-             "unit": "字" if lang in CHAR_LANGS else "词",
-             "voices_used": len({r["voice"] for r in man}),
-             "voice_genders": dict(collections.Counter(used[v]["gender"] for v in {r["voice"] for r in man}
-                                                       if v in used)),
-             "styles": dict(collections.Counter(r["style"] for r in man if r["rate"] == "n")),
-             "real": rs, "rates": {}, "new": n_new, "kept": kept,
-             "rtf": round(el / audio_sec, 2) if audio_sec > 5 else prev.get("rtf"),
-             "sec_per_wav": round(el / n_new, 1) if n_new else prev.get("sec_per_wav")}
-    for k in RATE_MULT:
-        rs_k = [r for r in man if r["rate"] == k]
-        if rs_k:
-            u, d = sum(units(r["text"], lang) for r in rs_k), sum(r["dur"] for r in rs_k)
-            stats["rates"][k] = {"n": len(rs_k), "minutes": round(d / 60, 1), "ups": round(u / d, 2)}
-    with open(sp, "w", encoding="utf-8") as f:
-        json.dump(stats, f, ensure_ascii=False, indent=1)
-    print(f"  完成：{len(man)} 条（新 {n_new}，沿用 {kept}），{stats['minutes']} 分钟，失败 {len(failed)}，"
-          f"实时率 {stats['rtf']}，语速 { {k: v['ups'] for k, v in stats['rates'].items()} } "
-          f"vs 真人口语 {rs.get('conv')} / 朗读 {rs.get('read')}", flush=True)
-    return 1 if (failed and len(failed) > 0.2 * len(jobs)) else 0
-
-
-# ---------------------------------------------------------------- 回听检查
+# ---------------------------------------------------------------- 回听（识别回来和原文比）
 _KKS = None
+ASR_NAME = "Whisper large-v3-turbo（sherpa-onnx int8）"
 
 
 def score_tokens(text, lang):
@@ -648,17 +512,362 @@ def transcribe(rec, path):
     return s.result.text.strip()
 
 
+def listen(rec, path, row, lang):
+    """识别一条合成音频并和原文比，返回明细行。row 需要 id/rate/style/voice/dur/text。"""
+    hyp = transcribe(rec, path)
+    rt, ht = score_tokens(row["text"], lang), score_tokens(hyp, lang)
+    de, ins, sub = edit_ops(rt, ht)
+    return {"id": row["id"], "rate": row["rate"], "style": row["style"], "voice": row["voice"], "dur": row["dur"],
+            "ref": row["text"], "hyp": hyp, "n": len(rt), "del": de, "ins": ins, "sub": sub,
+            "err": round((de + ins + sub) / max(len(rt), 1), 3)}
+
+
+def agg(rows):
+    nn = sum(x["n"] for x in rows)
+    if not rows or nn == 0:
+        return None
+    de, ins, sub = (sum(x[k] for x in rows) for k in ("del", "ins", "sub"))
+    return {"wavs": len(rows), "units": nn, "err": round(100.0 * (de + ins + sub) / nn, 1),
+            "del": round(100.0 * de / nn, 1), "ins": round(100.0 * ins / nn, 1),
+            "sub": round(100.0 * sub / nn, 1), "bad": sum(1 for x in rows if x["err"] > 0.5)}
+
+
+def listen_stats(out):
+    st = {"asr": ASR_NAME, "all": agg(out),
+          "plain": agg([x for x in out if x["style"] != "dialect" and not is_intimate(x["style"])]),
+          "by_rate": {k: agg([x for x in out if x["rate"] == k]) for k in RATE_MULT},
+          "by_style": {c: agg([x for x in out if x["style"] == c]) for c in sorted({x["style"] for x in out})},
+          "by_voice": {v: agg([x for x in out if x["voice"] == v]) for v in sorted({x["voice"] for x in out})}}
+    st["by_rate"] = {k: v for k, v in st["by_rate"].items() if v}
+    return st
+
+
+def print_listen(lang, title, st, out, show):
+    unit = "字" if lang in CHAR_LANGS else "词"
+    a = st["all"]
+    if not a:
+        print(f"== {lang} {title}：没有可比的内容", flush=True)
+        return
+    print(f"== {lang} {title}（{st['asr']}，{a['wavs']} 条）：{unit}错误率 {a['err']}%"
+          f"（漏 {a['del']} 多 {a['ins']} 错 {a['sub']}），整句没对上 {a['bad']} 条；"
+          f"不含方言/亲密 {st['plain'] and st['plain']['err']}%", flush=True)
+    print("  按语速：" + "；".join(f"{k} {v['err']}%" for k, v in st["by_rate"].items()), flush=True)
+    print("  按类别：" + "；".join(f"{k} {v['err']}%" for k, v in st["by_style"].items() if v), flush=True)
+    print("  按音色：" + "；".join(f"{k} {v['err']}%/{v['wavs']}条" for k, v in st["by_voice"].items() if v), flush=True)
+    worst = [x for x in sorted(out, key=lambda x: -x["err"])[:show] if x["err"] > 0]
+    print(f"  错得最多的 {len(worst)} 条：", flush=True)
+    for x in worst:
+        print(f"    {x['id']} [{x['style']}] {x['dur']}s 错 {x['err']:.0%}（漏{x['del']} 多{x['ins']} 错{x['sub']}）"
+              f"\n      原文：{x['ref']}\n      识别：{x['hyp']}", flush=True)
+
+
+# ---------------------------------------------------------------- 合成一种语言
+def line_rates(r):
+    return ["n", "f"] + (["vf"] if r.get("cat") == "fast" else [])
+
+
+def load_script(lang, root):
+    script = find_script(lang, root)
+    if not script:
+        return None, []
+    return script, [r for r in read_jsonl(script) if r.get("text", "").strip()]
+
+
+def pick_rows(rows, limit, shard):
+    """小样：均匀取 N 句；分片 k/n：按台词顺序均分成 n 份取第 k 份（多台机器并行）。"""
+    if limit and limit < len(rows):
+        step = len(rows) / float(limit)
+        rows = [rows[int(i * step)] for i in range(limit)]
+    if shard:
+        k, n = (int(x) for x in shard.split("/"))
+        rows = [r for i, r in enumerate(rows) if i * n // len(rows) == k - 1]
+    return rows
+
+
+def build_stats(lang, man, failed, base):
+    """从清单算句数、时长、语速；base 里是模型、真人语速、耗时等。"""
+    st = dict(base)
+    lines = {r["id"].rsplit("@", 1)[0] for r in man}
+    st.update({"lang": lang, "lines": len(lines), "wavs": len(man),
+               "minutes": round(sum(r["dur"] for r in man) / 60, 1), "failed": len(failed),
+               "unit": "字" if lang in CHAR_LANGS else "词",
+               "voices_used": len({r["voice"] for r in man}),
+               "voice_genders": dict(collections.Counter(g for _, g in {(r["voice"], r["gender"]) for r in man})),
+               "styles": dict(collections.Counter(r["style"] for r in man if r["rate"] == "n")), "rates": {}})
+    for k in RATE_MULT:
+        rk = [r for r in man if r["rate"] == k]
+        if rk:
+            u, d = sum(units(r["text"], lang) for r in rk), sum(r["dur"] for r in rk)
+            st["rates"][k] = {"n": len(rk), "minutes": round(d / 60, 1), "ups": round(u / d, 2)}
+    a, s = st.get("new_audio_sec") or 0, st.get("synth_sec") or 0
+    if a > 5:
+        st["rtf"] = round(s / a, 2)
+        st["sec_per_wav"] = round(s / max(st.get("new", 1), 1), 1)
+    else:   # 这次全是沿用的：实时率用上次的
+        st["rtf"], st["sec_per_wav"] = (st.get("prev") or {}).get("rtf"), (st.get("prev") or {}).get("sec_per_wav")
+    return st
+
+
+def notice(msg):
+    """GitHub Actions 注解：作业还在跑时也能从接口看到进度（日志要等作业结束）。"""
+    if os.environ.get("GITHUB_ACTIONS"):
+        print(f"::notice title=synth::{msg}", flush=True)
+
+
+def synth_lang(args):
+    lang = args.lang
+    script, all_rows = load_script(lang, args.root)
+    if not script:
+        print(f"{lang}: 没有台词文件（{' / '.join(SCRIPT_DIRS)}），跳过", flush=True)
+        return 0
+    rows = pick_rows(all_rows, args.limit, args.shard)
+    rdir = os.path.join(args.real, lang)
+    voices = read_jsonl(os.path.join(rdir, "voices.jsonl"))
+    if not voices:
+        raise RuntimeError(f"{rdir}/voices.jsonl 不存在或为空")
+    real_rows = read_jsonl(os.path.join(rdir, "manifest.jsonl"))
+    odir = os.path.join(args.out, lang)
+    os.makedirs(os.path.join(odir, "wav"), exist_ok=True)
+    tag = f"{lang}" + (f" 分片 {args.shard}" if args.shard else "")
+    print(f"== {tag}：台词 {script}，{len(rows)}/{len(all_rows)} 句；音色 {len(voices)} 个"
+          f"（{dict(collections.Counter(v.get('gender') for v in voices))}）", flush=True)
+
+    eng = make_engine(lang, args.steps)
+    rs = real_speed(real_rows, lang, eng.weight)
+    target = rs["target_weight_rate"]
+    print(f"  真人语速（{'字' if lang in CHAR_LANGS else '词'}/秒）："
+          f"{dict((k, v) for k, v in rs.items() if k in ('conv', 'read', 'all'))}；"
+          f"目标语速 {target} 权重/秒（依据 {rs['target_basis']}）", flush=True)
+
+    notes = []
+    amap = assign_voices(all_rows, voices, lang, notes)   # 用全部台词分配，分片/小样不影响谁配谁
+    for x in notes:
+        print("  音色分配：" + x, flush=True)
+    vrate = {}
+    for v in voices:   # 全部音色都编码一遍：个体系数不随分片变
+        _, vrate[v["id"]] = eng.prompt(v, os.path.join(rdir, v["wav"]))
+    med = statistics.median(vrate.values())
+    # 音色个体系数：说话快的人略快、慢的人略慢（±10% 以内），不让所有人一个节拍
+    vfac = {vid: min(1.1, max(0.9, (r / med) ** 0.5)) for vid, r in vrate.items()}
+    vby = {v["id"]: v for v in voices}
+    print("  音色：" + "；".join(f"{vid}({vby[vid]['gender'][0]},{vby[vid]['corpus']},参考语速 {vrate[vid]:.1f},"
+                                 f"系数 {vfac[vid]:.2f})" for vid in vrate), flush=True)
+
+    rec = None
+    if args.asr and os.path.isdir(args.asr):
+        rec = load_asr(args.asr, lang, os.cpu_count() or 4)
+        print(f"  边合成边回听：{ASR_NAME}；整句没对上（错一半以上）的换随机种子重做一次，取错得少的", flush=True)
+
+    sig = f"{eng.name}|v{GEN_VER}|{args.mode}|s{args.steps}"
+    prev = {}
+    if os.path.exists(os.path.join(odir, "stats.json")):
+        with open(os.path.join(odir, "stats.json"), encoding="utf-8") as f:
+            pst = json.load(f)
+        prev = {"rtf": pst.get("rtf"), "sec_per_wav": pst.get("sec_per_wav")}
+    old = {r["id"]: r for r in read_jsonl(os.path.join(odir, "manifest.jsonl"))}
+    old_listen = {r["id"]: r for r in read_jsonl(os.path.join(odir, "listen.jsonl"))}
+    jobs = [(r, k) for r in rows for k in line_rates(r)]
+    done, heard, failed, kept, retried = {}, {}, [], 0, 0
+    t_all, audio_sec, n_new = time.time(), 0.0, 0
+    marks = {max(1, int(len(jobs) * p)) for p in (0.02, 0.25, 0.5, 0.75)}
+
+    def flush():
+        man = [done[f"{a['id']}@{b}"] for a, b in jobs if f"{a['id']}@{b}" in done]
+        write_jsonl(os.path.join(odir, "manifest.jsonl"), man)
+        write_jsonl(os.path.join(odir, "listen.jsonl"), [heard[r["id"]] for r in man if r["id"] in heard])
+        write_jsonl(os.path.join(odir, "failed.jsonl"), failed)
+        return man
+
+    for ji, (r, k) in enumerate(jobs, 1):
+        oid = f"{r['id']}@{k}"
+        v = amap[(r["dlg"], r["spk"])]
+        rel = f"wav/{oid}.wav"
+        path = os.path.join(odir, rel)
+        ref_wav = os.path.join(rdir, v["wav"])
+        o = old.get(oid)
+        if o and o.get("gen") == sig and o.get("text") == r["text"] and o.get("voice") == v["id"] \
+                and os.path.exists(path) and os.path.getsize(path) > 2000:
+            done[oid] = o
+            if oid in old_listen:
+                heard[oid] = old_listen[oid]
+            elif rec:
+                heard[oid] = listen(rec, path, o, lang)
+                o["check_err"] = heard[oid]["err"]
+            kept += 1
+            continue
+        txt = spoken(r["text"], lang)
+        w = eng.weight(txt)
+        speed = RATE_MULT[k] * vfac[v["id"]]
+        exp = target_seconds(w, target * speed)
+        row = {"id": oid, "lang": lang, "corpus": "synth", "style": r.get("cat", ""), "text": r["text"],
+               "zh": r.get("zh", ""), "en": r.get("en", ""), "keys": r.get("keys", []), "dlg": r["dlg"],
+               "spk": r["spk"], "rate": k, "voice": v["id"], "gender": v.get("gender"), "dur": 0.0, "wav": rel,
+               "speed": round(speed, 2), "spoken": txt, "model": eng.name, "gen": sig}
+        if r.get("src"):
+            row["src"] = r["src"]
+        best = None   # (是否时长异常, 回听错误率, 时长, 回听明细, 临时文件, 问题说明)
+        for attempt in (0, 1):
+            seed = (SEED + zlib.crc32(oid.encode()) + attempt * 7919) % (2 ** 31)
+            tmp = path + f".try{attempt}.wav"
+            try:
+                if args.mode == "dur":
+                    audio, sr = eng.synth(txt, lang, v, ref_wav, seed, duration=exp)
+                else:   # speed：按参考片段语速估时长（OmniVoice 默认做法）
+                    audio, sr = eng.synth(txt, lang, v, ref_wav, seed, speed=RATE_MULT[k])
+                dur = save_wav16k(audio, sr, tmp)
+            except Exception as e:  # noqa
+                print(f"    !! {oid} 第 {attempt + 1} 次：{type(e).__name__}: {str(e)[:200]}", flush=True)
+                continue
+            odd = dur < 0.3 or dur > 3.0 * max(exp + 0.2, 0.8) or (args.mode == "dur" and dur < 0.45 * exp)
+            h = listen(rec, tmp, dict(row, dur=round(dur, 2)), lang) if rec else None
+            bad = bool(h and h["n"] >= 3 and h["err"] > 0.5)
+            why = (f"时长异常 {dur:.2f}s（预期 {exp:.2f}s）" if odd else "") + \
+                  (f" 回听错 {h['err']:.0%}：{h['hyp'][:60]}" if bad else "")
+            cand = (odd, h["err"] if h else 0.0, dur, h, tmp, why)
+            if best is None or cand[:2] < best[:2]:
+                if best:
+                    os.remove(best[4])
+                best = cand
+            else:
+                os.remove(tmp)
+            if not odd and not bad:
+                break
+            if attempt == 0:
+                retried += 1
+                print(f"    .. {oid} 重做：{why.strip()}", flush=True)
+        if best is None or best[0]:
+            failed.append({"id": oid, "text": r["text"], "voice": v["id"],
+                           "error": best[5].strip() if best else "合成出错"})
+            if best:
+                os.remove(best[4])
+            continue
+        os.replace(best[4], path)
+        row["dur"] = round(best[2], 2)
+        if best[3]:
+            heard[oid] = dict(best[3], dur=row["dur"])
+            row["check_err"] = best[3]["err"]
+        done[oid] = row
+        n_new += 1
+        audio_sec += best[2]
+        if n_new % 20 == 0 or ji == len(jobs) or ji in marks:
+            el = time.time() - t_all
+            hs = agg(list(heard.values()))
+            msg = (f"{tag} [{ji}/{len(jobs)}] 新合成 {n_new} 条，音频 {audio_sec:.0f}s，用时 {el:.0f}s，"
+                   f"实时率 {el / max(audio_sec, 0.01):.2f}，重做 {retried}，失败 {len(failed)}"
+                   + (f"，回听错误率 {hs['err']}%（整句没对上 {hs['bad']}）" if hs else ""))
+            print(f"  {msg}；最近：{oid} {best[2]:.2f}s（预期 {exp:.2f}s）", flush=True)
+            if ji in marks:
+                notice(msg)
+            flush()
+    el = time.time() - t_all
+    man = flush()
+    keep = {os.path.basename(r["wav"]) for r in man}
+    for fn in os.listdir(os.path.join(odir, "wav")):   # 台词删改后留下的旧文件、重做时的临时文件
+        if fn not in keep:
+            os.remove(os.path.join(odir, "wav", fn))
+    st = build_stats(lang, man, failed, {
+        "model": eng.name, "steps": args.steps, "mode": args.mode, "gen": sig, "script": script,
+        "lines_total": len(all_rows), "real": rs, "new": n_new, "kept": kept, "retried": retried,
+        "synth_sec": round(el, 1), "new_audio_sec": round(audio_sec, 1), "prev": prev})
+    if heard:
+        st["listen"] = listen_stats(list(heard.values()))
+    with open(os.path.join(odir, "stats.json"), "w", encoding="utf-8") as f:
+        json.dump(st, f, ensure_ascii=False, indent=1)
+    msg = (f"{tag} 完成：{len(man)} 条（新 {n_new}，沿用 {kept}），{st['minutes']} 分钟，重做 {retried}，"
+           f"失败 {len(failed)}，实时率 {st.get('rtf')}，语速 {dict((k, v['ups']) for k, v in st['rates'].items())} "
+           f"vs 真人口语 {rs.get('conv')} / 朗读 {rs.get('read')}")
+    print("  " + msg, flush=True)
+    notice(msg)
+    if heard:
+        print_listen(lang, "全部回听", st["listen"], list(heard.values()), args.show)
+    return 1 if (failed and len(failed) > 0.2 * len(jobs)) else 0
+
+
+# ---------------------------------------------------------------- 合并分片
+def merge_lang(args):
+    """把各分片的结果（PARTS/*/{lang}/…）合成一份 {out}/{lang}/，按台词顺序排好并重算统计。
+    名字带 -old 的目录是 release 里上一次的整包：只用来补这次分片里没有的句子（台词、生成参数都没变的才留）。"""
+    import shutil
+    lang = args.lang
+    script, all_rows = load_script(lang, args.root)
+    cur = {f"{r['id']}@{k}": r["text"] for r in all_rows for k in line_rates(r)}
+    order = {oid: i for i, oid in enumerate(cur)}
+    odir = os.path.join(args.out, lang)
+    os.makedirs(os.path.join(odir, "wav"), exist_ok=True)
+    man, heard, failed, base = {}, {}, [], {}
+    parts = sorted((d for d in os.listdir(args.merge)
+                    if os.path.exists(os.path.join(args.merge, d, lang, "manifest.jsonl"))),
+                   key=lambda d: ("-old" in d, d))
+    n_old = 0
+    for d in parts:
+        pdir = os.path.join(args.merge, d, lang)
+        is_old = "-old" in d
+        st = {}
+        if os.path.exists(os.path.join(pdir, "stats.json")):
+            with open(os.path.join(pdir, "stats.json"), encoding="utf-8") as f:
+                st = json.load(f)
+        if is_old:
+            base.setdefault("prev", {"rtf": st.get("rtf"), "sec_per_wav": st.get("sec_per_wav")})
+        else:
+            for k in ("new", "kept", "retried", "synth_sec", "new_audio_sec"):
+                base[k] = round(base.get(k, 0) + (st.get(k) or 0), 1)
+            if st.get("prev", {}).get("rtf"):
+                base.setdefault("prev", st["prev"])
+        for k in ("model", "steps", "mode", "gen", "script", "lines_total", "real"):
+            if st.get(k) is not None:
+                base.setdefault(k, st[k])
+        hd = {r["id"]: r for r in read_jsonl(os.path.join(pdir, "listen.jsonl"))}
+        for r in read_jsonl(os.path.join(pdir, "manifest.jsonl")):
+            src = os.path.join(pdir, r["wav"])
+            if is_old and (r["id"] in man or cur.get(r["id"]) != r["text"] or r.get("gen") != base.get("gen")):
+                continue
+            if not os.path.exists(src):
+                failed.append({"id": r["id"], "text": r["text"], "voice": r["voice"], "error": "分片里缺 wav"})
+                continue
+            shutil.copyfile(src, os.path.join(odir, r["wav"]))
+            man[r["id"]] = r
+            n_old += is_old
+            if r["id"] in hd:
+                heard[r["id"]] = hd[r["id"]]
+        if not is_old:
+            failed += read_jsonl(os.path.join(pdir, "failed.jsonl"))
+    failed = [x for x in failed if x["id"] not in man]
+    rows = sorted(man.values(), key=lambda r: order.get(r["id"], 10 ** 9))
+    hl = [heard[r["id"]] for r in rows if r["id"] in heard]
+    write_jsonl(os.path.join(odir, "manifest.jsonl"), rows)
+    write_jsonl(os.path.join(odir, "listen.jsonl"), hl)
+    write_jsonl(os.path.join(odir, "failed.jsonl"), failed)
+    base["shards"] = len([d for d in parts if "-old" not in d])
+    st = build_stats(lang, rows, failed, base)
+    want = len(cur) if not args.limit else None
+    st["missing"] = (want - len(rows) - len(failed)) if want else 0
+    if hl:
+        st["listen"] = listen_stats(hl)
+    with open(os.path.join(odir, "stats.json"), "w", encoding="utf-8") as f:
+        json.dump(st, f, ensure_ascii=False, indent=1)
+    print(f"== {lang} 合并 {base['shards']} 个分片（另从上次结果补 {n_old} 条）：{len(rows)}/{want or len(rows)} 条，"
+          f"{st['minutes']} 分钟，失败 {len(failed)}，缺 {st['missing']}，实时率 {st.get('rtf')}，"
+          f"语速 {dict((k, v['ups']) for k, v in st['rates'].items())}", flush=True)
+    if hl:
+        print_listen(lang, "全部回听", st["listen"], hl, args.show)
+    if not rows:
+        return 1
+    return 3 if st["missing"] > 0 else 0   # 3：有分片没跑完，结果不全
+
+
+# ---------------------------------------------------------------- 回听抽查
 def check_lang(args):
+    """每语抽 N 句台词（按类别均摊），每句的各档语速都回听。合成时已经听过的直接用那次的结果。"""
     lang = args.lang
     odir = os.path.join(args.out, lang)
     man = read_jsonl(os.path.join(odir, "manifest.jsonl"))
     if not man:
         print(f"{lang}: 没有合成结果，跳过回听", flush=True)
         return 0
+    heard = {r["id"]: r for r in read_jsonl(os.path.join(odir, "listen.jsonl"))}
     by_line = collections.defaultdict(list)
     for r in man:
         by_line[r["id"].rsplit("@", 1)[0]].append(r)
-    # 抽 N 句台词（按类别分层），每句的各档语速都回听
     rng = random.Random(SEED + zlib.crc32(("check/" + lang).encode()))
     cats = collections.defaultdict(list)
     for lid, rs in by_line.items():
@@ -673,32 +882,18 @@ def check_lang(args):
         for c in sorted(cats):
             if cats[c] and len(picked) < n:
                 picked.append(cats[c].pop())
-    rec = load_asr(args.asr, lang, os.cpu_count() or 4)
-    out, t0 = [], time.time()
+    rec, out, t0 = None, [], time.time()
     for lid in sorted(picked):
         for r in by_line[lid]:
-            hyp = transcribe(rec, os.path.join(odir, r["wav"]))
-            rt, ht = score_tokens(r["text"], lang), score_tokens(hyp, lang)
-            de, ins, sub = edit_ops(rt, ht)
-            out.append({"id": r["id"], "rate": r["rate"], "style": r["style"], "voice": r["voice"],
-                        "dur": r["dur"], "ref": r["text"], "hyp": hyp, "n": len(rt), "del": de, "ins": ins,
-                        "sub": sub, "err": round((de + ins + sub) / max(len(rt), 1), 3)})
+            if r["id"] in heard:
+                out.append(heard[r["id"]])
+                continue
+            if rec is None:
+                rec = load_asr(args.asr, lang, os.cpu_count() or 4)
+            out.append(listen(rec, os.path.join(odir, r["wav"]), r, lang))
     write_jsonl(os.path.join(odir, "check.jsonl"), out)
-
-    def agg(rows):
-        nn = sum(x["n"] for x in rows)
-        if not rows or nn == 0:
-            return None
-        de, ins, sub = (sum(x[k] for x in rows) for k in ("del", "ins", "sub"))
-        return {"wavs": len(rows), "units": nn, "err": round(100.0 * (de + ins + sub) / nn, 1),
-                "del": round(100.0 * de / nn, 1), "ins": round(100.0 * ins / nn, 1),
-                "sub": round(100.0 * sub / nn, 1), "bad": sum(1 for x in rows if x["err"] > 0.5)}
-    chk = {"asr": "Whisper large-v3-turbo（sherpa-onnx int8）", "lines": len(picked), "all": agg(out),
-           "plain": agg([x for x in out if x["style"] != "dialect" and not is_intimate(x["style"])]),
-           "by_rate": {k: agg([x for x in out if x["rate"] == k]) for k in RATE_MULT},
-           "by_style": {c: agg([x for x in out if x["style"] == c]) for c in sorted({x["style"] for x in out})},
-           "by_voice": {v: agg([x for x in out if x["voice"] == v]) for v in sorted({x["voice"] for x in out})}}
-    chk["by_rate"] = {k: v for k, v in chk["by_rate"].items() if v}
+    chk = listen_stats(out)
+    chk["lines"] = len(picked)
     sp = os.path.join(odir, "stats.json")
     stats = {}
     if os.path.exists(sp):
@@ -707,20 +902,7 @@ def check_lang(args):
     stats["check"] = chk
     with open(sp, "w", encoding="utf-8") as f:
         json.dump(stats, f, ensure_ascii=False, indent=1)
-    unit = "字" if lang in CHAR_LANGS else "词"
-    print(f"== {lang} 回听（{chk['asr']}，{len(picked)} 句 {len(out)} 条，用时 {time.time() - t0:.0f}s）："
-          f"{unit}错误率 {chk['all']['err']}%（漏 {chk['all']['del']} 多 {chk['all']['ins']} 错 {chk['all']['sub']}）；"
-          f"不含方言/亲密 {chk['plain'] and chk['plain']['err']}%", flush=True)
-    print("  按语速：" + "；".join(f"{k} {v['err']}%" for k, v in chk["by_rate"].items()), flush=True)
-    print("  按类别：" + "；".join(f"{k} {v['err']}%" for k, v in chk["by_style"].items() if v), flush=True)
-    print("  按音色：" + "；".join(f"{k} {v['err']}%" for k, v in chk["by_voice"].items() if v), flush=True)
-    worst = sorted(out, key=lambda x: -x["err"])[: args.show]
-    print(f"  错得最多的 {len(worst)} 条：", flush=True)
-    for x in worst:
-        if x["err"] <= 0:
-            break
-        print(f"    {x['id']} [{x['style']}] {x['dur']}s 错 {x['err']:.0%}（漏{x['del']} 多{x['ins']} 错{x['sub']}）"
-              f"\n      原文：{x['ref']}\n      识别：{x['hyp']}", flush=True)
+    print_listen(lang, f"回听抽查 {len(picked)} 句（用时 {time.time() - t0:.0f}s）", chk, out, args.show)
     return 0
 
 
@@ -728,16 +910,19 @@ def check_lang(args):
 def summary(root, dst):
     lines = ["# 整链路测试：合成语音补缺汇总", "",
              "每种语言打包为 release `speech-e2e` 下的 `synth-{lang}.tar.gz`（解开是 `{lang}/manifest.jsonl`、"
-             "`{lang}/wav/{台词id}@{n|f|vf}.wav`、`{lang}/check.jsonl`、`{lang}/failed.jsonl`、`{lang}/stats.json`）。"
-             "用零样本音色克隆模型照着真人母语者片段（`real-{lang}.tar.gz` 的 `voices.jsonl`）的音色念口语台词，"
-             "16 kHz 单声道 wav。同一段对话里 A、B 各固定一个真人音色且性别不同，不同对话轮换音色；"
-             "含亲密类台词的对话只用能确认成年的来源的音色。", "",
+             "`{lang}/wav/{台词id}@{n|f|vf}.wav`、`{lang}/listen.jsonl`、`{lang}/check.jsonl`、`{lang}/failed.jsonl`、"
+             "`{lang}/stats.json`）。用零样本音色克隆模型照着真人母语者片段（`real-{lang}.tar.gz` 的 `voices.jsonl`）"
+             "的音色念口语台词，16 kHz 单声道 wav。同一段对话里 A、B 各固定一个真人音色、性别不同"
+             "（台词用词能看出两人同性别的除外），不同对话轮换音色；含亲密类台词的对话只用能确认成年的来源的音色。", "",
              "语速三档：n = 该语种真人口语平均语速，f = 1.3 倍，vf = 1.5 倍（只给“连珠炮”类台词）。"
-             "语速 = 总字（词）数 ÷ 总时长（含句首尾各约 0.1 秒静音），中日韩泰按字、其余按词，真人语速同口径。"
-             "回听 = 每语抽 40 句台词（各类别均摊，每句各档语速都听）用 Whisper large-v3-turbo 识别回来，"
-             "和原文比的字/词错误率；“常规”不含方言和亲密类（这两类识别模型本身就不擅长）。", "",
-             "| 语言 | 模型 | 台词 | 音频条数 | 分钟 | 音色 | 语速 n / f / vf | 真人口语 / 朗读 | 回听错误率：全部（常规） "
-             "| n / f / vf | 失败 | CPU 实时率 |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+             "语速 = 总字（词）数 ÷ 总时长（含句首尾各约 0.1 秒静音），中日韩泰按字、其余按词，真人语速同口径。", "",
+             "回听 = 用 Whisper large-v3-turbo 把合成结果识别回来和原文比的字/词错误率。合成时每条都听一遍，"
+             "整句没对上（错一半以上）的换随机种子重做一次、取错得少的；每条的错误率记在 manifest 的 `check_err`，"
+             "下游可以按它筛。表里“抽查”是每语固定抽 40 句台词（各类别均摊，每句各档语速都算）；"
+             "“常规”不含方言和亲密类（这两类识别模型本身就不擅长，错误不一定是念错）。", "",
+             "| 语言 | 模型 | 台词 | 音频条数（n / f / vf） | 分钟 | 音色 | 语速 n / f / vf | 真人口语 / 朗读 "
+             "| 回听抽查 40 句：全部（常规） | 抽查 n / f / vf | 全部回听（常规） | 失败 | CPU 实时率 |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     detail, missing = [], []
     for lang in LANGS:
         p = os.path.join(root, lang, "stats.json")
@@ -749,30 +934,36 @@ def summary(root, dst):
         unit = st.get("unit", "")
         rates = st.get("rates", {})
         ups = " / ".join(str(rates[k]["ups"]) if k in rates else "—" for k in RATE_MULT)
-        real = st.get("real", {})
-        chk = st.get("check") or {}
-        allc, plain = chk.get("all"), chk.get("plain")
-        ctxt = f"{allc['err']}%（{plain['err'] if plain else '—'}%）" if allc else "未回听"
+        real = st.get("real") or {}
+        chk, lis = st.get("check") or {}, st.get("listen") or {}
+
+        def cell(x):
+            a, pl = x.get("all"), x.get("plain")
+            return f"{a['err']}%（{pl['err'] if pl else '—'}%）" if a else "—"
         crate = " / ".join(f"{chk['by_rate'][k]['err']}%" if k in chk.get("by_rate", {}) else "—"
-                           for k in RATE_MULT) if allc else "—"
+                           for k in RATE_MULT) if chk.get("all") else "—"
         lines.append(f"| {LANG_ZH[lang]} {lang} | {st.get('model', '')} | {st.get('lines')} | {st.get('wavs')}"
                      f"（{' / '.join(str(rates[k]['n']) if k in rates else '0' for k in RATE_MULT)}） "
                      f"| {st.get('minutes')} | {st.get('voices_used')} | {ups} {unit}/秒 "
-                     f"| {real.get('conv', '—')} / {real.get('read', '—')} | {ctxt} | {crate} "
+                     f"| {real.get('conv', '—')} / {real.get('read', '—')} | {cell(chk)} | {crate} | {cell(lis)} "
                      f"| {st.get('failed')} | {st.get('rtf')} |")
         d = [f"## {LANG_ZH[lang]}（{lang}）", "",
              f"- 台词 `{st.get('script')}`：{st.get('lines')} 句，类别 {st.get('styles')}；"
-             f"音色 {st.get('voices_used')} 个（{st.get('voice_genders')}）。",
+             f"音色 {st.get('voices_used')} 个（{st.get('voice_genders')}）；{st.get('steps')} 步，"
+             f"每条平均合成 {st.get('sec_per_wav')} 秒，重做 {st.get('retried')} 条。",
              f"- 目标语速依据：{real.get('target_basis')}（{real.get('target_weight_rate')} 权重/秒）；"
              f"真人全部语料平均 {real.get('all')} {unit}/秒。"]
-        if "f" in rates and real.get("conv"):
-            ok = rates["f"]["ups"] >= real["conv"]
-            d.append(f"- 快档 {rates['f']['ups']} {unit}/秒 {'≥' if ok else '<'} 真人口语 {real['conv']} {unit}/秒"
-                     f"{'' if ok else '（偏慢，需要调）'}。")
-        if allc:
-            d.append(f"- 回听（{chk.get('asr')}，{chk.get('lines')} 句 {allc['wavs']} 条）：错误率 {allc['err']}%"
-                     f"（漏 {allc['del']}%、多 {allc['ins']}%、错 {allc['sub']}%），整句基本没对上的 {allc['bad']} 条。"
-                     " 按类别：" + "；".join(f"{k} {v['err']}%" for k, v in chk.get("by_style", {}).items() if v) + "。")
+        ref_k = "conv" if real.get("conv") else "read"
+        if "f" in rates and real.get(ref_k):
+            ok = rates["f"]["ups"] >= real[ref_k]
+            d.append(f"- 快档 {rates['f']['ups']} {unit}/秒 {'≥' if ok else '<'} 真人{'口语' if ref_k == 'conv' else '朗读'} "
+                     f"{real[ref_k]} {unit}/秒{'' if ok else '（偏慢，需要调）'}。")
+        for name, x in (("回听抽查", chk), ("全部回听", lis)):
+            a = x.get("all")
+            if a:
+                d.append(f"- {name}（{a['wavs']} 条）：错误率 {a['err']}%（漏 {a['del']}%、多 {a['ins']}%、错 {a['sub']}%），"
+                         f"整句没对上的 {a['bad']} 条。按类别："
+                         + "；".join(f"{k} {v['err']}%" for k, v in x.get("by_style", {}).items() if v) + "。")
         detail += d + [""]
     if missing:
         lines += ["", "还没有合成结果的语言：" + "、".join(f"{LANG_ZH[m]} {m}" for m in missing)
@@ -783,6 +974,24 @@ def summary(root, dst):
     print("\n".join(lines))
 
 
+def plan(langs, root, limit, per_shard):
+    """给工作流排矩阵：有台词文件的语言，每语按音频条数分片。"""
+    want = [x for x in re.split(r"[\s,]+", (langs or "").strip()) if x] or LANGS
+    have, shards = [], []
+    for lang in LANGS:
+        if lang not in want:
+            continue
+        script, rows = load_script(lang, root)
+        if not script:
+            continue
+        rows = pick_rows(rows, limit, None)
+        n = max(1, min(8, len(rows), -(-sum(len(line_rates(r)) for r in rows) // per_shard)))
+        have.append(lang)
+        shards += [{"lang": lang, "shard": f"{k}/{n}", "k": k} for k in range(1, n + 1)]
+    print(json.dumps({"langs": have, "shards": shards}))
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--lang", choices=LANGS)
@@ -790,24 +999,27 @@ def main():
     ap.add_argument("--real", default="real", help="真人数据目录，里面是 {lang}/voices.jsonl 等")
     ap.add_argument("--out", default="synth")
     ap.add_argument("--limit", type=int, default=0, help="只合成 N 句（小样），0 为全部")
+    ap.add_argument("--shard", help="k/n：只做第 k 个分片（共 n 个）")
     ap.add_argument("--steps", type=int, default=16, help="OmniVoice 迭代步数")
     ap.add_argument("--mode", choices=["dur", "speed"], default="dur",
                     help="dur：按真人口语语速指定时长；speed：按参考片段语速估时长")
+    ap.add_argument("--asr", default="asr-model", help="sherpa-onnx Whisper 模型目录（合成时目录存在就边合成边回听）")
+    ap.add_argument("--merge", metavar="PARTS", help="合并各分片：PARTS/*/{lang}/ → {out}/{lang}/")
     ap.add_argument("--check", action="store_true", help="回听抽查")
     ap.add_argument("--check-n", type=int, default=40, help="回听抽多少句台词，0 为全部")
     ap.add_argument("--show", type=int, default=25, help="回听后打印错得最多的几条")
-    ap.add_argument("--asr", default="asr-model", help="sherpa-onnx Whisper 模型目录")
     ap.add_argument("--summary", nargs=2, metavar=("SYNTH_DIR", "OUT_MD"))
-    ap.add_argument("--list-langs", metavar="LANGS", help="输出给定语言里有台词文件的（JSON 数组）")
+    ap.add_argument("--plan", metavar="LANGS", help="输出矩阵 JSON：给定语言里有台词文件的，及其分片")
+    ap.add_argument("--per-shard", type=int, default=90, help="每个分片大约多少条音频")
     args = ap.parse_args()
     if args.summary:
         return summary(*args.summary)
-    if args.list_langs is not None:
-        want = [x for x in re.split(r"[\s,]+", args.list_langs.strip()) if x] or LANGS
-        print(json.dumps([x for x in LANGS if x in want and find_script(x, args.root)]))
-        return 0
+    if args.plan is not None:
+        return plan(args.plan, args.root, args.limit, args.per_shard)
     if not args.lang:
         ap.error("需要 --lang")
+    if args.merge:
+        return merge_lang(args)
     if args.check:
         return check_lang(args)
     return synth_lang(args)
