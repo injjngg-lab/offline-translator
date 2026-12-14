@@ -103,10 +103,10 @@ class ModelCatalogTest {
     fun allPacksPerTier() {
         val std = ModelCatalog.allPacks("u", QualityTier.STANDARD).map { it.id }
         assertTrue("标准档不含高质量大模型", std.none { it in setOf("asr-en-parakeet-0.6b", "asr-ja-parakeet", "asr-ko-qwen3") })
-        assertEquals(listOf("asr-sensevoice", "asr-vi-30m", "asr-th", "asr-omni-300m", "asr-lid-whisper-base"),
+        assertEquals(listOf("asr-sensevoice", "asr-vi-30m", "asr-th", "asr-ko-moonshine", "asr-omni-300m", "asr-lid-whisper-base"),
             std.filter { it.startsWith("asr-") })
         val high = ModelCatalog.allPacks("u", QualityTier.HIGH).map { it.id }
-        assertEquals(listOf("asr-sensevoice", "asr-en-parakeet-0.6b", "asr-ja-parakeet", "asr-vi-30m", "asr-th", "asr-ko-qwen3",
+        assertEquals(listOf("asr-sensevoice", "asr-en-parakeet-0.6b", "asr-ja-parakeet", "asr-vi-30m", "asr-th", "asr-ko-moonshine",
             "asr-omni-1b", "asr-lid-whisper-base").toSet(),
             high.filter { it.startsWith("asr-") }.toSet())
         // 实测不如 SenseVoice 的模型已彻底下线，且在启动清理名单里
