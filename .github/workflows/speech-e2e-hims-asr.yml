@@ -32,14 +32,19 @@ jobs:
       budget: ${{ steps.p.outputs.budget }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
       - id: p
         run: |
+          pip install -q numpy
           eval "$(python3 tests/speech_e2e/hims_asr.py plan --defaults)"
           [ -n "${{ inputs.cands }}" ] && cands="${{ inputs.cands }}"
           [ -n "${{ inputs.pack }}" ] && pack="${{ inputs.pack }}"
           [ -n "${{ inputs.limit }}" ] && limit="${{ inputs.limit }}"
           [ -n "${{ inputs.budget }}" ] && budget="${{ inputs.budget }}"
-          echo "matrix=$(python3 tests/speech_e2e/hims_asr.py plan --cands "$cands")" >> $GITHUB_OUTPUT
+          M=$(python3 tests/speech_e2e/hims_asr.py plan --cands "$cands")
+          [ -n "$M" ] || { echo "::error::没算出作业组"; exit 1; }
+          echo "matrix=$M" >> $GITHUB_OUTPUT
           { echo "cands=$cands"; echo "pack=$pack"; echo "limit=$limit"; echo "budget=$budget"; } >> $GITHUB_OUTPUT
           cat $GITHUB_OUTPUT
 
