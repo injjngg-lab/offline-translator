@@ -5,7 +5,7 @@ name: 整链路测试：合成语音补缺
 # 续跑：分片先取 release 里已有的 synth-{lang}.tar.gz，台词和生成参数没变的句子直接沿用，只合成新增/改动的。
 on:
   push:
-    branches: [ claude/project-thread-nz9jv1 ]
+    branches: [ claude/project-thread-1ma9h8 ]
     paths:
       - '.github/workflows/speech-e2e-synth.yml'
       - 'tests/speech_e2e/synth.py'
@@ -66,6 +66,7 @@ jobs:
     timeout-minutes: 300
     strategy:
       fail-fast: false
+      max-parallel: 8
       matrix:
         include: ${{ fromJson(needs.plan.outputs.shards) }}
     env:
@@ -142,6 +143,7 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
+      max-parallel: 8
       matrix:
         lang: ${{ fromJson(needs.plan.outputs.langs) }}
     env:

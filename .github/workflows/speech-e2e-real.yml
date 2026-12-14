@@ -3,7 +3,7 @@ name: 整链路测试：真人录音数据集
 # 每语打包 real-{lang}.tar.gz 上传到 release speech-e2e；汇总 real-summary.md。
 on:
   push:
-    branches: [ claude/project-thread-nz9jv1 ]
+    branches: [ claude/project-thread-1ma9h8 ]
     paths: [ '.github/workflows/speech-e2e-real.yml', 'tests/speech_e2e/fetch_real*' ]
   workflow_dispatch:
 permissions: { contents: write }
@@ -16,6 +16,7 @@ jobs:
     timeout-minutes: 300
     strategy:
       fail-fast: false
+      max-parallel: 6
       matrix:
         lang: [ zh, en, ja, vi, th, hi, ko, ms ]
     steps:

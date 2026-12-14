@@ -96,7 +96,7 @@ cand("mswhisper-small-v3-pad30", ["ms"], "whisper", "whisper-hf:mesolitica/malay
 
 
 # push 触发时用的参数（workflow_dispatch 可以覆盖）：cands 空 = 全部；pack = 测完后打包上传到 release speech-e2e 的候选
-PUSH_DEFAULTS = dict(cands="", pack="", limit=100, budget=100)
+PUSH_DEFAULTS = dict(cands="", pack="", limit=100, budget=60)
 
 
 def cands_for(lang, keys=None, group=None):
@@ -106,7 +106,7 @@ def cands_for(lang, keys=None, group=None):
             continue
         if keys and k not in keys:
             continue
-        if group and c["group"][lang] != group:
+        if group and group != k and c["group"][lang] != group:
             continue
         out.append(c)
     return out
@@ -645,8 +645,8 @@ def cmd_plan(a):
     keys = a.cands.split(",") if a.cands else None
     inc = []
     for lang in a.langs.split():
-        groups = sorted({c["group"][lang] for c in cands_for(lang, keys)})
-        inc += [{"lang": lang, "group": g} for g in groups]
+        # 一个候选一个作业（以前同组候选串行，Whisper 在 CPU 上慢，一个作业跑 4 小时以上像卡死）
+        inc += [{"lang": lang, "group": c["key"]} for c in cands_for(lang, keys)]
     print(json.dumps({"include": inc}))
 
 

@@ -4,6 +4,7 @@ name: 印地语/马来语识别候选实测（sherpa-onnx 2.0.4）
 # → App 方式切段识别 → 词错误率/字错误率/各语料/实时率/大小，和 App 现用 Omnilingual 300M/1B 对照。
 # 结果上传 release speech-e2e：hims-asr-report.md、hims-asr-summary.json、hims-asr-detail.jsonl；pack 里的候选打包 asr-<名字>.tar.bz2。
 # 候选清单与 push 默认参数在 tests/speech_e2e/hims_asr.py（C / PUSH_DEFAULTS）。
+# 12-14 用户：印地语/马来语暂时不管 → 只留手动触发
 on:
   workflow_dispatch:
     inputs:
@@ -12,9 +13,6 @@ on:
       limit: { description: '每个语料最多多少句', default: '' }
       pack: { description: '测完后打包上传的候选（逗号分隔）', default: '' }
       budget: { description: '每个候选最多跑多少分钟', default: '' }
-  push:
-    branches: [ claude/project-thread-nz9jv1 ]
-    paths: [ '.github/workflows/speech-e2e-hims-asr.yml', 'tests/speech_e2e/hims_asr*.py' ]
 permissions: { contents: write }
 concurrency: { group: 'hims-asr-${{ github.event_name }}', cancel-in-progress: true }
 env:
@@ -53,9 +51,10 @@ jobs:
   bench:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 120
     strategy:
       fail-fast: false
+      max-parallel: 4
       matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
     env:
       L: ${{ matrix.lang }}
