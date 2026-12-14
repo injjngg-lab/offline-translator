@@ -16,6 +16,9 @@ jobs:
     name: 编译安装包 + 单元测试
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      # 写进 App 版本号（设置 → 版本、闪退记录），用来核对手机装的是哪个提交。PR 用分支最新提交，不用 GitHub 的临时合并提交
+      APP_BUILD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     permissions:
       contents: write
     steps:
@@ -44,7 +47,7 @@ jobs:
           name: offline-translator-apk
           path: app/build/outputs/apk/release/*.apk
           retention-days: 30
-      - name: 发布 APK 直链到 apk-latest 发布页（手机直接下载安装，不用解压）
+      - name: 发布 APK 直链（主开发分支/main → apk-latest；其他分支 → apk-<分支名>，不再互相覆盖）
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         env:
           GH_TOKEN: ${{ github.token }}
@@ -53,11 +56,16 @@ jobs:
           apk=$(ls app/build/outputs/apk/release/*.apk | head -1)
           cp "$apk" offline-translator.apk
           ref="${{ github.head_ref || github.ref_name }}"
-          notes="分支 $ref，提交 ${GITHUB_SHA::7}，$(date -u '+%Y-%m-%d %H:%M UTC')。每次打包覆盖。"
-          gh release view apk-latest > /dev/null 2>&1 || \
-            gh release create apk-latest --prerelease --title "最新安装包" --notes "$notes"
-          gh release upload apk-latest offline-translator.apk --clobber
-          gh release edit apk-latest --notes "$notes"
+          case "$ref" in
+            claude/project-thread-v3ymza|main) tag=apk-latest; title="最新安装包" ;;
+            *) tag="apk-$(echo "$ref" | tr '/' '-')"; title="分支预览包 $ref" ;;
+          esac
+          notes="分支 $ref，提交 ${APP_BUILD_SHA::7}（App 设置 → 版本里显示同一个提交号），$(date -u '+%Y-%m-%d %H:%M UTC')。每次打包覆盖。"
+          gh release view "$tag" > /dev/null 2>&1 || \
+            gh release create "$tag" --prerelease --title "$title" --notes "$notes"
+          gh release upload "$tag" offline-translator.apk --clobber
+          gh release edit "$tag" --notes "$notes"
+          echo "安装包：https://github.com/${{ github.repository }}/releases/download/$tag/offline-translator.apk（提交 ${APP_BUILD_SHA::7}）" >> "$GITHUB_STEP_SUMMARY"
 
   model-tests:
     name: 真实模型测试（识别 / 翻译 / 朗读 / 整条流程）

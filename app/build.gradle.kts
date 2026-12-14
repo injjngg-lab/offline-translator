@@ -13,7 +13,9 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = 1
-        versionName = "0.1.0"
+        // 版本号带提交号（CI 传 APP_BUILD_SHA），设置页“版本”和闪退记录里能看出手机装的是哪个提交
+        val buildSha = (System.getenv("APP_BUILD_SHA") ?: "").take(7)
+        versionName = if (buildSha.isNotEmpty()) "0.1.0-$buildSha" else "0.1.0-dev"
 
         // 默认只打 64 位 ARM（真机）；模拟器测试时用 -Pabis=x86_64
         val abis = (project.findProperty("abis") as String?)?.split(",") ?: listOf("arm64-v8a")
