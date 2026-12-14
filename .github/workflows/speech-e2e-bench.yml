@@ -112,17 +112,20 @@ jobs:
       - run: pip install -q numpy pypinyin jieba
       - uses: actions/download-artifact@v4
         with: { pattern: 'asr-${{ matrix.lang }}-*', merge-multiple: true, path: asr }
+      - name: 下载翻译模型（Hy-MT3-1.8B Q4_K_M，与 App 标准档相同）
+        run: gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf && ls -lh model.gguf
       - uses: actions/cache@v4
-        with: { path: build-host, key: 'mt-cli-${{ hashFiles(''app/src/main/cpp/**'', ''tests/host/**'', ''scripts/fetch-deps.sh'') }}' }
+        with: { path: build-host, key: 'mt-cli-${{ runner.arch }}-${{ hashFiles(''app/src/main/cpp/**'', ''tests/host/**'', ''scripts/fetch-deps.sh'') }}' }
       - name: 编译 mt_cli（与 App 相同的推理代码）
         run: |
-          if [ ! -x build-host/mt_cli ]; then
+          # 缓存的 mt_cli 按编译机 CPU 指令集优化（GGML_NATIVE），换到指令集更少的机器会一启动就崩（无输出）：先试跑，崩了重编
+          ok=$( (echo 'Translate the following segment into Chinese, without additional explanation.\n\nhello' | build-host/mt_cli model.gguf 2 2>/dev/null || true) | grep -c '"out"' || true)
+          if [ "$ok" != 1 ]; then
+            echo "缓存的 mt_cli 在本机跑不起来，重新编译"; rm -rf build-host
             ABIS="" ./scripts/fetch-deps.sh
             cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
             cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
           fi
-      - name: 下载翻译模型（Hy-MT3-1.8B Q4_K_M，与 App 标准档相同）
-        run: gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf && ls -lh model.gguf
       - name: 翻译
         run: python3 tests/speech_e2e/e2e_bench.py mt --lang ${{ matrix.lang }} --mt-cli build-host/mt_cli --model model.gguf --out mt-${{ matrix.lang }}.jsonl asr/*.jsonl
       - uses: actions/upload-artifact@v4

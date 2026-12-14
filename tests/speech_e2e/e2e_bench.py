@@ -363,7 +363,9 @@ def run_cli(a, lines):
                        errors="replace", timeout=6 * 3600)
     raw = [json.loads(l) for l in p.stdout.splitlines() if l.startswith("{\"out\"")]
     if len(raw) != len(lines):
-        sys.exit(f"输出条数不对：{len(raw)}/{len(lines)}\n{p.stderr[-2000:]}")
+        if os.environ.get("MT_DUMP"):
+            open(os.environ["MT_DUMP"], "w", encoding="utf-8").write("\n".join(lines) + "\n")
+        sys.exit(f"输出条数不对：{len(raw)}/{len(lines)}（退出码 {p.returncode}）\n{p.stderr[-2000:]}")
     return raw
 
 

@@ -10,3 +10,4 @@ app/src/main/cpp/llama.cpp
 *.jks
 
 __pycache__/
+build-host/
