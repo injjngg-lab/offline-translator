@@ -55,7 +55,10 @@ jobs:
       - run: pip install "setuptools<70" "pyarrow<17" sacrebleu unbabel-comet --extra-index-url https://download.pytorch.org/whl/cpu
       - name: 下载全部译文（含以前各轮）
         env: { GH_TOKEN: '${{ github.token }}' }
-        run: mkdir -p outs && gh release download asian4-bench -R ${{ github.repository }} -p 'out-*.jsonl' -D outs --clobber && ls outs
+        run: |
+          mkdir -p outs && cp tests/asian4/results/out-*.jsonl outs/ 2>/dev/null || true
+          gh release download asian4-bench -R ${{ github.repository }} -p 'out-*.jsonl' -D outs --clobber || true
+          ls -la outs
       - name: 打分
         run: |
           python3 tests/asian4/mt_eval.py score report-mt.md outs/*.jsonl
