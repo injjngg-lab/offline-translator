@@ -5,29 +5,73 @@ import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 
-/** 联网大模型预设。地址和模型名都可在设置里改；预设值上线前需再核对。 */
+/**
+ * 联网大模型预设。地址和模型名都可在设置里改。
+ * 2026-12-14 选型（标准：免费、反应快、好用、少拒译）：默认 Google Gemini 免费档 gemini-3.5-flash-lite
+ * （官方定位“翻译、高并发”，免费档不绑卡；走原生接口才能把安全过滤关到 BLOCK_NONE，成人口语不被拦）。
+ */
 data class LlmProvider(
     val id: String,
     val name: String,
-    val region: String, // "国内" / "国外" / "自定义"
+    val region: String, // "推荐" / "国内" / "国外" / "自定义"
     val baseUrl: String,
     val defaultModel: String,
+    /** 一句话说明（免费额度、注册方式），设置页显示 */
+    val note: String = "",
+    /** 申请密钥的网址 */
+    val keyUrl: String = "",
 )
 
 object LlmProviders {
     val all = listOf(
+        LlmProvider(
+            "gemini", "Google Gemini（免费）", "推荐", "https://generativelanguage.googleapis.com/v1beta", "gemini-3.5-flash-lite",
+            note = "免费、不绑卡，九种语言都好；免费档每天约几百句，谷歌会用内容改进产品",
+            keyUrl = "https://aistudio.google.com/apikey",
+        ),
+        LlmProvider(
+            "groq", "Groq（免费、极快）", "国外", "https://api.groq.com/openai/v1", "qwen/qwen3.8-27b",
+            note = "免费档每天约 1000 句，出字极快；小语种略弱于 Gemini",
+            keyUrl = "https://console.groq.com/keys",
+        ),
         LlmProvider("deepseek", "DeepSeek", "国内", "https://api.deepseek.com/v1", "deepseek-chat"),
         LlmProvider("qwen", "通义千问", "国内", "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen-plus"),
         LlmProvider("doubao", "豆包（火山方舟）", "国内", "https://ark.cn-beijing.volces.com/api/v3", ""),
         LlmProvider("kimi", "Kimi", "国内", "https://api.moonshot.cn/v1", ""),
         LlmProvider("zhipu", "智谱 GLM", "国内", "https://open.bigmodel.cn/api/paas/v4", "glm-4-flash"),
         LlmProvider("openai", "OpenAI", "国外", "https://api.openai.com/v1", ""),
-        LlmProvider("gemini", "Google Gemini", "国外", "https://generativelanguage.googleapis.com/v1beta/openai", ""),
         LlmProvider("claude", "Anthropic Claude", "国外", "https://api.anthropic.com/v1", "claude-haiku-5-5"),
         LlmProvider("custom", "自定义（OpenAI 兼容）", "自定义", "", ""),
     )
 
     fun byId(id: String) = all.firstOrNull { it.id == id } ?: all.first()
+
+    /** 按密钥长相认出是哪家（傻瓜式：粘贴密钥就自动切到对应服务商）；认不出返回 null */
+    fun detectByKey(key: String): LlmProvider? {
+        val k = key.trim()
+        return when {
+            k.startsWith("AIza") -> byId("gemini")
+            k.startsWith("gsk_") -> byId("groq")
+            k.startsWith("sk-ant-") -> byId("claude")
+            else -> null
+        }
+    }
+
+    /** 默认服务商 */
+    const val DEFAULT_ID = "gemini"
+
+    /** 旧版 Gemini 预设用的是 OpenAI 兼容地址且没填模型：读到这个地址按“未自定义”处理，换成原生接口 */
+    const val OLD_GEMINI_COMPAT_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
+}
+
+/** 联网朗读（小米 MiMo-V2.5-TTS，限时免费，只有中文、英文音色） */
+object OnlineVoices {
+    const val BASE_URL = "https://api.xiaomimimo.com/v1"
+    const val MODEL = "mimo-v2.5-tts"
+    const val KEY_URL = "https://platform.xiaomimimo.com"
+    /** 音色 id → 显示名 */
+    val ZH = listOf("冰糖" to "冰糖（活泼女声）", "茉莉" to "茉莉（知性女声）", "苏打" to "苏打（阳光男声）", "白桦" to "白桦（成熟男声）")
+    val EN = listOf("Mia" to "Mia（活泼女声）", "Chloe" to "Chloe（甜美女声）", "Milo" to "Milo（阳光男声）", "Dean" to "Dean（沉稳男声）")
 }
 
 /** 离线模型档位 */
@@ -71,27 +115,69 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("onlineEnabled", false)
         set(v) = prefs.edit().putBoolean("onlineEnabled", v).apply()
 
+    /**
+     * 当前联网服务商。旧版设置页每次关闭都会把当时的服务商（默认 DeepSeek）写回，并不是用户选的：
+     * 12-14 起默认改为 Gemini，升级时若存着的服务商没填过密钥，就清掉，跟着新默认走（只做一次）。
+     */
     var providerId: String
-        get() = prefs.getString("providerId", "deepseek")!!
-        set(v) = prefs.edit().putString("providerId", v).apply()
+        get() {
+            if (!prefs.getBoolean(PROVIDER_MIGRATED_KEY, false)) {
+                val e = prefs.edit().putBoolean(PROVIDER_MIGRATED_KEY, true)
+                val old = prefs.getString("providerId", null)
+                if (old != null && apiKey(old).isBlank()) e.remove("providerId")
+                if (prefs.getLong("onlineTimeoutMs", -1L) == OLD_DEFAULT_ONLINE_TIMEOUT_MS) e.remove("onlineTimeoutMs")
+                e.apply()
+            }
+            return prefs.getString("providerId", null) ?: LlmProviders.DEFAULT_ID
+        }
+        set(v) = prefs.edit().putString("providerId", v).putBoolean(PROVIDER_MIGRATED_KEY, true).apply()
 
     fun baseUrl(providerId: String = this.providerId): String =
-        prefs.getString("baseUrl_$providerId", null) ?: LlmProviders.byId(providerId).baseUrl
+        prefs.getString("baseUrl_$providerId", null)?.takeIf { it != LlmProviders.OLD_GEMINI_COMPAT_URL }
+            ?: LlmProviders.byId(providerId).baseUrl
 
     fun setBaseUrl(providerId: String, v: String) = prefs.edit().putString("baseUrl_$providerId", v.trim()).apply()
 
     fun model(providerId: String = this.providerId): String =
-        prefs.getString("model_$providerId", null) ?: LlmProviders.byId(providerId).defaultModel
+        prefs.getString("model_$providerId", null)?.takeIf { it.isNotBlank() } ?: LlmProviders.byId(providerId).defaultModel
 
     fun setModel(providerId: String, v: String) = prefs.edit().putString("model_$providerId", v.trim()).apply()
 
     fun apiKey(providerId: String = this.providerId): String = secure.getString("key_$providerId", "") ?: ""
     fun setApiKey(providerId: String, v: String) = secure.edit().putString("key_$providerId", v.trim()).apply()
 
-    /** 联网翻译超过这个时间没返回，就改用离线译文 */
+    /**
+     * 联网翻译超过这个时间还没出第一个字，就改用离线译文（离线在后台同时开跑，所以最多多等这么久）。
+     * 默认 1.5 秒：Gemini flash-lite 首字一般在 1 秒内；再长对面就觉得卡了。
+     */
     var onlineTimeoutMs: Long
-        get() = prefs.getLong("onlineTimeoutMs", 2500L)
+        get() {
+            providerId // 触发一次性迁移（旧默认 2.5 秒清掉）
+            return prefs.getLong("onlineTimeoutMs", DEFAULT_ONLINE_TIMEOUT_MS)
+        }
         set(v) = prefs.edit().putLong("onlineTimeoutMs", v).apply()
+
+    /** 联网朗读：中文、英文用小米 MiMo 在线音色（更自然）；其他语言、没网或出错时照旧用离线朗读 */
+    var onlineTtsEnabled: Boolean
+        get() = prefs.getBoolean("onlineTtsEnabled", false)
+        set(v) = prefs.edit().putBoolean("onlineTtsEnabled", v).apply()
+
+    var mimoKey: String
+        get() = secure.getString("key_mimo_tts", "") ?: ""
+        set(v) = secure.edit().putString("key_mimo_tts", v.trim()).apply()
+
+    var mimoVoiceZh: String
+        get() = prefs.getString("mimoVoiceZh", null) ?: OnlineVoices.ZH.first().first
+        set(v) = prefs.edit().putString("mimoVoiceZh", v).apply()
+
+    var mimoVoiceEn: String
+        get() = prefs.getString("mimoVoiceEn", null) ?: OnlineVoices.EN.first().first
+        set(v) = prefs.edit().putString("mimoVoiceEn", v).apply()
+
+    /** 联网朗读超过这个时间还没出声，就改用离线朗读 */
+    var onlineTtsWaitMs: Long
+        get() = prefs.getLong("onlineTtsWaitMs", 1500L)
+        set(v) = prefs.edit().putLong("onlineTtsWaitMs", v).apply()
 
     /**
      * 停顿多久算一句话说完（秒）。默认 1.0 秒（原来 0.7 秒，说话中间换口气就被切断、还没说完就开始朗读）。
@@ -218,6 +304,10 @@ class Settings(context: Context) {
     companion object {
         // 文件名以 Hugging Face 页面为准（腾讯官方仓库，2026-12 核对）；
         // 国内可改成 ModelScope 地址，或在“模型管理”里从手机本地导入。
+        const val DEFAULT_ONLINE_TIMEOUT_MS = 1500L
+        private const val OLD_DEFAULT_ONLINE_TIMEOUT_MS = 2500L
+        private const val PROVIDER_MIGRATED_KEY = "onlineDefaultsMigrated1214"
+
         /** “停顿多久算说完”的默认值（秒） */
         const val DEFAULT_SILENCE = 1.0f
         private const val OLD_DEFAULT_SILENCE = 0.7f

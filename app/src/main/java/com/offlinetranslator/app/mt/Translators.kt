@@ -425,7 +425,8 @@ class OfflineTranslator(
         fun buildPrompt(
             text: String, from: Lang, to: Lang,
             adult: Boolean = AdultContext.observe(text, from),
-            terms: List<Pair<String, String>> = TermGlossary.current?.lookup(text, from, to, adult).orEmpty(),
+            terms: List<Pair<String, String>> = SceneTerms.merge(TermGlossary.current?.lookup(text, from, to, adult).orEmpty(),
+                text, from, to, if (adult) TermGlossary.LIMIT_ADULT else TermGlossary.LIMIT),
             context: List<String> = emptyList(),
         ): String = (if (adult) AdultContext.stylePrefix(from, to) else "") + TermGlossary.promptPrefix(terms) +
             (if (context.isNotEmpty() && (from == Lang.ZH || to == Lang.ZH)) contextPrompt(text, to, context) else basePrompt(text, from, to))
@@ -487,6 +488,8 @@ class OnlineTranslator(private val settings: Settings) : Translator {
     fun isConfigured(): Boolean =
         settings.baseUrl().isNotBlank() && settings.model().isNotBlank() && settings.apiKey().isNotBlank()
 
+    private fun gemini(): Boolean = GeminiApi.isNative(settings.baseUrl())
+
     /** 超时会真正取消网络请求，保证按时退回离线翻译 */
     suspend fun translate(text: String, from: Lang, to: Lang, history: List<Turn>): String =
         withTimeout(settings.onlineTimeoutMs) { request(text, from, to, history) }
@@ -507,12 +510,17 @@ class OnlineTranslator(private val settings: Settings) : Translator {
         val first = CompletableDeferred<Unit>()
         val acc = StringBuilder()
         val work = async(Dispatchers.IO) {
-            requestStream(text, from, to, history) { delta ->
+            val r = requestStream(text, from, to, history) { delta ->
                 acc.append(delta)
-                first.complete(Unit)
                 val shown = cleanPartial(acc.toString())
-                if (shown.isNotEmpty()) onPartial(shown)
+                // 拒译的回答一露头就放弃（不显示、不朗读），由调用方改用离线译文
+                if (OnlineGuard.looksLikeRefusal(text, shown)) throw OnlineGuard.RefusedException()
+                if (shown.isNotEmpty()) {
+                    first.complete(Unit)
+                    onPartial(shown)
+                }
             }
+            OnlineGuard.check(text, r)
         }
         work.invokeOnCompletion { first.complete(Unit) }
         try {
@@ -527,6 +535,16 @@ class OnlineTranslator(private val settings: Settings) : Translator {
     private suspend fun requestStream(
         text: String, from: Lang, to: Lang, history: List<Turn>, onDelta: (String) -> Unit,
     ): String {
+        if (gemini()) {
+            val system = buildSystemPrompt(from, to, history, termsFor(text, from, to), AdultContext.observe(text, from))
+            val req = Request.Builder()
+                .url(GeminiApi.streamUrl(settings.baseUrl(), settings.model()))
+                .header("x-goog-api-key", settings.apiKey())
+                .header("Accept", "text/event-stream")
+                .post(GeminiApi.buildBody(system, text).toString().toRequestBody("application/json".toMediaType()))
+                .build()
+            return http.newCall(req).awaitStream(onDelta, GeminiApi::parseStreamLine, GeminiApi::parseContent)
+        }
         val body = JSONObject()
             .put("model", settings.model())
             .put("temperature", 0.3)
@@ -543,7 +561,7 @@ class OnlineTranslator(private val settings: Settings) : Translator {
             .header("Accept", "text/event-stream")
             .post(body.toString().toRequestBody("application/json".toMediaType()))
             .build()
-        return http.newCall(req).awaitStream(onDelta)
+        return http.newCall(req).awaitStream(onDelta, ::parseStreamLine, ::parseContent)
     }
 
     /** 测试连接，返回一句译文或抛出带原因的异常 */
@@ -553,6 +571,14 @@ class OnlineTranslator(private val settings: Settings) : Translator {
 
     private suspend fun request(text: String, from: Lang, to: Lang, history: List<Turn>): String {
         val system = buildSystemPrompt(from, to, history, termsFor(text, from, to), AdultContext.observe(text, from))
+        if (gemini()) {
+            val req = Request.Builder()
+                .url(GeminiApi.url(settings.baseUrl(), settings.model()))
+                .header("x-goog-api-key", settings.apiKey())
+                .post(GeminiApi.buildBody(system, text).toString().toRequestBody("application/json".toMediaType()))
+                .build()
+            return OnlineGuard.check(text, GeminiApi.parseContent(http.newCall(req).await()))
+        }
         val body = JSONObject()
             .put("model", settings.model())
             .put("temperature", 0.3)
@@ -569,11 +595,14 @@ class OnlineTranslator(private val settings: Settings) : Translator {
             .post(body.toString().toRequestBody("application/json".toMediaType()))
             .build()
         val raw = http.newCall(req).await()
-        return parseContent(raw)
+        return OnlineGuard.check(text, parseContent(raw))
     }
 
     private fun termsFor(text: String, from: Lang, to: Lang) =
-        TermGlossary.current?.lookup(text, from, to, AdultContext.observe(text, from)).orEmpty()
+        AdultContext.observe(text, from).let { adult ->
+            SceneTerms.merge(TermGlossary.current?.lookup(text, from, to, adult).orEmpty(),
+                text, from, to, if (adult) TermGlossary.LIMIT_ADULT else TermGlossary.LIMIT)
+        }
 
     companion object {
         fun buildSystemPrompt(
@@ -602,10 +631,10 @@ class OnlineTranslator(private val settings: Settings) : Translator {
         }
 
         /** 流式过程中显示用：去掉开头空白和模型偶尔加的开头引号 */
-        fun cleanPartial(s: String): String = s.trimStart().trimStart('"', '“').trimStart()
+        fun cleanPartial(s: String): String = OnlineGuard.cleanPartial(s)
 
         /** 流式结束后的最终译文，规则与 [parseContent] 一致 */
-        fun cleanFinal(s: String): String = s.trim().trim('"', '“', '”').trim()
+        fun cleanFinal(s: String): String = OnlineGuard.cleanFinal(s)
 
         /**
          * 解析一行 SSE：返回这一行带来的新增译文；不是数据行、没有内容或是结束标记时返回 null。
@@ -616,7 +645,11 @@ class OnlineTranslator(private val settings: Settings) : Translator {
             val data = line.removePrefix("data:").trim()
             if (data.isEmpty() || data == "[DONE]") return null
             val obj = JSONObject(data)
-            if (obj.has("error")) throw IOException("大模型接口返回错误：${obj.opt("error").toString().take(200)}")
+            if (obj.has("error")) {
+                val err = obj.opt("error")
+                val code = (err as? JSONObject)?.optInt("code") ?: 0
+                throw IOException(OnlineErrors.describe(code, err.toString()))
+            }
             val choices = obj.optJSONArray("choices") ?: return null
             if (choices.length() == 0) return null
             val choice = choices.getJSONObject(0)
@@ -631,7 +664,7 @@ class OnlineTranslator(private val settings: Settings) : Translator {
         fun parseContent(raw: String): String {
             val content = JSONObject(raw).getJSONArray("choices").getJSONObject(0)
                 .getJSONObject("message").optString("content")
-            return content.trim().trim('"', '“', '”').trim()
+            return cleanFinal(content)
         }
     }
 }
@@ -648,7 +681,7 @@ private suspend fun okhttp3.Call.await(): String = suspendCancellableCoroutine {
             response.use { resp ->
                 val raw = resp.body?.string().orEmpty()
                 if (!resp.isSuccessful) {
-                    cont.resumeWithException(IOException("大模型接口返回错误 ${resp.code}：${raw.take(200)}"))
+                    cont.resumeWithException(IOException(OnlineErrors.describe(resp.code, raw)))
                 } else {
                     cont.resume(raw)
                 }
@@ -661,7 +694,11 @@ private suspend fun okhttp3.Call.await(): String = suspendCancellableCoroutine {
  * 流式读取 SSE：逐行解析并回调新增内容，返回整理后的完整译文。
  * 个别服务商忽略 stream=true、直接返回普通 JSON，这种情况按非流式结果解析。
  */
-private suspend fun okhttp3.Call.awaitStream(onDelta: (String) -> Unit): String = suspendCancellableCoroutine { cont ->
+private suspend fun okhttp3.Call.awaitStream(
+    onDelta: (String) -> Unit,
+    parseLine: (String) -> String?,
+    parsePlain: (String) -> String,
+): String = suspendCancellableCoroutine { cont ->
     cont.invokeOnCancellation { cancel() }
     enqueue(object : okhttp3.Callback {
         override fun onFailure(call: okhttp3.Call, e: IOException) {
@@ -673,7 +710,7 @@ private suspend fun okhttp3.Call.awaitStream(onDelta: (String) -> Unit): String 
                 response.use { resp ->
                     val body = resp.body ?: throw IOException("大模型接口没有返回内容")
                     if (!resp.isSuccessful) {
-                        throw IOException("大模型接口返回错误 ${resp.code}：${body.string().take(200)}")
+                        throw IOException(OnlineErrors.describe(resp.code, body.string()))
                     }
                     val source = body.source()
                     val acc = StringBuilder()
@@ -684,7 +721,7 @@ private suspend fun okhttp3.Call.awaitStream(onDelta: (String) -> Unit): String 
                         if (line.startsWith("data:")) {
                             sawData = true
                             if (OnlineTranslator.isStreamDone(line)) break
-                            val delta = OnlineTranslator.parseStreamLine(line) ?: continue
+                            val delta = parseLine(line) ?: continue
                             acc.append(delta)
                             onDelta(delta)
                         } else if (!sawData && !line.startsWith(":") && !line.startsWith("event:")) {
@@ -692,7 +729,7 @@ private suspend fun okhttp3.Call.awaitStream(onDelta: (String) -> Unit): String 
                         }
                     }
                     val result = if (sawData) OnlineTranslator.cleanFinal(acc.toString())
-                    else OnlineTranslator.parseContent(plain.toString()).also { if (it.isNotEmpty()) onDelta(it) }
+                    else parsePlain(plain.toString()).also { if (it.isNotEmpty()) onDelta(it) }
                     if (cont.isActive) cont.resume(result)
                 }
             } catch (e: Exception) {

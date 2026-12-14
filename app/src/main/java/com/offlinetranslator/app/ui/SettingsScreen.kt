@@ -39,6 +39,7 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.NetworkCheck
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.SwapHoriz
@@ -81,6 +82,7 @@ import androidx.compose.ui.unit.sp
 import com.offlinetranslator.app.core.ConversationController
 import com.offlinetranslator.app.core.LlmProvider
 import com.offlinetranslator.app.core.LlmProviders
+import com.offlinetranslator.app.core.OnlineVoices
 import com.offlinetranslator.app.diag.CrashLog
 import kotlinx.coroutines.launch
 
@@ -102,6 +104,16 @@ fun SettingsScreen(
     var model by remember(providerId) { mutableStateOf(s.model(providerId)) }
     var apiKey by remember(providerId) { mutableStateOf(s.apiKey(providerId)) }
     var timeout by remember { mutableFloatStateOf(s.onlineTimeoutMs / 1000f) }
+    var advanced by remember { mutableStateOf(false) }
+    var onlineTts by remember { mutableStateOf(s.onlineTtsEnabled) }
+    var mimoKey by remember { mutableStateOf(s.mimoKey) }
+    var voiceZh by remember { mutableStateOf(s.mimoVoiceZh) }
+    var voiceEn by remember { mutableStateOf(s.mimoVoiceEn) }
+    var mimoKeyVisible by remember { mutableStateOf(false) }
+    var ttsTestResult by remember { mutableStateOf<String?>(null) }
+    var ttsTestOk by remember { mutableStateOf<Boolean?>(null) }
+    var ttsTesting by remember { mutableStateOf(false) }
+    var voiceMenu by remember { mutableStateOf<String?>(null) } // "zh" / "en"
     var silence by remember { mutableFloatStateOf(s.silenceSeconds) }
     var speed by remember { mutableFloatStateOf(s.ttsSpeed) }
     var speak by remember { mutableStateOf(s.speakEnabled) }
@@ -128,6 +140,15 @@ fun SettingsScreen(
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: ""
     }
 
+    fun openUrl(url: String) {
+        runCatching {
+            context.startActivity(
+                android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        }
+    }
+
     fun saveProvider() {
         s.providerId = providerId
         s.setBaseUrl(providerId, baseUrl)
@@ -139,6 +160,10 @@ fun SettingsScreen(
         saveProvider()
         s.onlineEnabled = online
         s.onlineTimeoutMs = (timeout * 1000).toLong()
+        s.onlineTtsEnabled = onlineTts
+        s.mimoKey = mimoKey
+        s.mimoVoiceZh = voiceZh
+        s.mimoVoiceEn = voiceEn
         s.silenceSeconds = silence
         s.ttsSpeed = speed
         s.speakEnabled = speak
@@ -231,14 +256,15 @@ fun SettingsScreen(
                 )
             }
 
-            // ---------- 联网大模型 ----------
+            // ---------- 联网增强 ----------
             SettingsGroup(
-                "联网大模型（可选）",
-                footer = "开启后，要翻译的文字会发送到你选择的服务商；语音始终只在本机识别。密钥用系统加密只保存在本机。",
+                "联网增强（可选）",
+                footer = "以离线为主：开了联网也会同时离线翻译，没网、太慢、出错或对方不肯翻时，自动用离线结果，不用任何操作。" +
+                    "开启后，要翻译/朗读的文字会发送到你选的服务商；语音识别始终在本机。密钥用系统加密只保存在本机。",
             ) {
                 SwitchRow(
                     title = "联网时用大模型翻译",
-                    subtitle = "失败或超时自动退回离线翻译",
+                    subtitle = "选服务商 → 申请密钥 → 粘贴，就能用",
                     icon = Icons.Outlined.Cloud,
                     checked = online,
                     onCheckedChange = { online = it },
@@ -253,7 +279,7 @@ fun SettingsScreen(
                         val p = LlmProviders.byId(providerId)
                         SettingRow(
                             title = "服务商",
-                            subtitle = p.region,
+                            subtitle = p.note.ifBlank { p.region },
                             onClick = { providerMenu = true },
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -275,21 +301,32 @@ fun SettingsScreen(
                             Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
+                            if (p.keyUrl.isNotBlank()) {
+                                OutlinedButton(
+                                    onClick = { openUrl(p.keyUrl) },
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                                ) {
+                                    Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, Modifier.size(18.dp))
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("去申请免费密钥（${p.name.substringBefore('（')}）")
+                                }
+                            }
                             OutlinedTextField(
-                                baseUrl, { baseUrl = it }, Modifier.fillMaxWidth(),
-                                label = { Text("接口地址") }, singleLine = true,
-                                shape = FieldShape, colors = appFieldColors(),
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                            )
-                            OutlinedTextField(
-                                model, { model = it }, Modifier.fillMaxWidth(),
-                                label = { Text("模型名称") }, singleLine = true,
-                                placeholder = { Text("留空使用服务商默认模型", color = AppColors.TextDim) },
-                                shape = FieldShape, colors = appFieldColors(),
-                            )
-                            OutlinedTextField(
-                                apiKey, { apiKey = it }, Modifier.fillMaxWidth(),
-                                label = { Text("API 密钥") }, singleLine = true,
+                                apiKey,
+                                { v ->
+                                    // 傻瓜式：粘贴的密钥能认出是哪家，就自动切到那家（地址、模型都用推荐值）
+                                    val d = LlmProviders.detectByKey(v)
+                                    if (d != null && d.id != providerId) {
+                                        s.setApiKey(d.id, v)
+                                        providerId = d.id
+                                        testResult = null
+                                        testOk = null
+                                    } else {
+                                        apiKey = v
+                                    }
+                                },
+                                Modifier.fillMaxWidth(),
+                                label = { Text("API 密钥（粘贴即可）") }, singleLine = true,
                                 shape = FieldShape, colors = appFieldColors(),
                                 visualTransformation = if (keyVisible) VisualTransformation.None else PasswordVisualTransformation(),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -303,14 +340,32 @@ fun SettingsScreen(
                                     }
                                 },
                             )
+                            if (advanced || p.id == "custom") {
+                                OutlinedTextField(
+                                    baseUrl, { baseUrl = it }, Modifier.fillMaxWidth(),
+                                    label = { Text("接口地址") }, singleLine = true,
+                                    shape = FieldShape, colors = appFieldColors(),
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                                )
+                                OutlinedTextField(
+                                    model, { model = it }, Modifier.fillMaxWidth(),
+                                    label = { Text("模型名称") }, singleLine = true,
+                                    placeholder = { Text("留空使用推荐模型", color = AppColors.TextDim) },
+                                    shape = FieldShape, colors = appFieldColors(),
+                                )
+                            } else {
+                                TextButton(onClick = { advanced = true }) {
+                                    Text("高级：改接口地址、模型名称（一般不用改）", fontSize = AppType.caption)
+                                }
+                            }
                         }
                         RowDivider(inset = 16.dp)
                         SliderRow(
-                            title = "最长等待联网结果",
-                            subtitle = "超过这个时间就先显示离线译文",
+                            title = "最长等联网出字",
+                            subtitle = "超过这个时间还没出字，就用离线译文（离线一直在同时翻）",
                             value = timeout,
                             onValueChange = { timeout = it },
-                            valueRange = 1f..6f,
+                            valueRange = 0.8f..5f,
                             valueText = "%.1f 秒".format(timeout),
                         )
                         RowDivider(inset = 16.dp)
@@ -323,7 +378,7 @@ fun SettingsScreen(
                                     testResult = "测试中…"
                                     scope.launch {
                                         runCatching { controller.testOnline() }
-                                            .onSuccess { testOk = true; testResult = it }
+                                            .onSuccess { testOk = true; testResult = "“Hello, nice to meet you.” → $it" }
                                             .onFailure { testOk = false; testResult = it.message ?: "未知错误" }
                                         testing = false
                                     }
@@ -351,6 +406,93 @@ fun SettingsScreen(
                                 exit = shrinkVertically(tween(AppMotion.EXIT_MS)) + fadeOut(tween(AppMotion.EXIT_MS)),
                             ) {
                                 TestResultBanner(ok = ok == true, message = result ?: "")
+                            }
+                        }
+                    }
+                }
+                RowDivider()
+                SwitchRow(
+                    title = "联网朗读（中文、英文）",
+                    subtitle = "小米 MiMo 真人感音色，限时免费；其他语言照旧离线朗读",
+                    icon = Icons.Outlined.RecordVoiceOver,
+                    checked = onlineTts,
+                    onCheckedChange = { onlineTts = it },
+                )
+                AnimatedVisibility(
+                    visible = onlineTts,
+                    enter = expandVertically(tween(AppMotion.ENTER_MS)) + fadeIn(tween(AppMotion.ENTER_MS)),
+                    exit = shrinkVertically(tween(AppMotion.EXIT_MS)) + fadeOut(tween(AppMotion.EXIT_MS)),
+                ) {
+                    Column {
+                        RowDivider(inset = 16.dp)
+                        Column(
+                            Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            OutlinedButton(
+                                onClick = { openUrl(OnlineVoices.KEY_URL) },
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            ) {
+                                Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, Modifier.size(18.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text("去申请免费密钥（小米 MiMo）")
+                            }
+                            OutlinedTextField(
+                                mimoKey, { mimoKey = it }, Modifier.fillMaxWidth(),
+                                label = { Text("MiMo 密钥（粘贴即可）") }, singleLine = true,
+                                shape = FieldShape, colors = appFieldColors(),
+                                visualTransformation = if (mimoKeyVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                                trailingIcon = {
+                                    IconButton(onClick = { mimoKeyVisible = !mimoKeyVisible }) {
+                                        Icon(
+                                            if (mimoKeyVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                            contentDescription = if (mimoKeyVisible) "隐藏密钥" else "显示密钥",
+                                            tint = AppColors.TextDim,
+                                        )
+                                    }
+                                },
+                            )
+                        }
+                        RowDivider(inset = 16.dp)
+                        SettingRow(title = "中文音色", onClick = { voiceMenu = "zh" }) {
+                            Text(OnlineVoices.ZH.firstOrNull { it.first == voiceZh }?.second ?: voiceZh, color = AppColors.Primary, fontSize = AppType.body)
+                        }
+                        RowDivider(inset = 16.dp)
+                        SettingRow(title = "英文音色", onClick = { voiceMenu = "en" }) {
+                            Text(OnlineVoices.EN.firstOrNull { it.first == voiceEn }?.second ?: voiceEn, color = AppColors.Primary, fontSize = AppType.body)
+                        }
+                        RowDivider(inset = 16.dp)
+                        Column(Modifier.padding(16.dp)) {
+                            OutlinedButton(
+                                onClick = {
+                                    saveAll()
+                                    ttsTesting = true
+                                    ttsTestOk = null
+                                    scope.launch {
+                                        val err = controller.testOnlineVoice()
+                                        ttsTestOk = err == null
+                                        ttsTestResult = err ?: "已用联网音色念了一句"
+                                        ttsTesting = false
+                                    }
+                                },
+                                enabled = !ttsTesting && mimoKey.isNotBlank(),
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            ) {
+                                if (ttsTesting) {
+                                    CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = AppColors.Primary)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("正在测试…")
+                                } else {
+                                    Icon(Icons.Outlined.NetworkCheck, null, Modifier.size(18.dp))
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("测试朗读")
+                                }
+                            }
+                            val r = ttsTestResult
+                            val ok = ttsTestOk
+                            AnimatedVisibility(visible = r != null && ok != null && !ttsTesting) {
+                                TestResultBanner(ok = ok == true, message = r ?: "")
                             }
                         }
                     }
@@ -507,6 +649,35 @@ fun SettingsScreen(
                 }
             }
         }
+    }
+
+    voiceMenu?.let { which ->
+        val list = if (which == "zh") OnlineVoices.ZH else OnlineVoices.EN
+        AlertDialog(
+            onDismissRequest = { voiceMenu = null },
+            containerColor = AppColors.Surface,
+            titleContentColor = AppColors.Text,
+            textContentColor = AppColors.Text,
+            title = { Text(if (which == "zh") "中文音色" else "英文音色") },
+            text = {
+                Column {
+                    list.forEach { (id, label) ->
+                        val sel = id == (if (which == "zh") voiceZh else voiceEn)
+                        Row(
+                            Modifier.fillMaxWidth().clickable {
+                                if (which == "zh") voiceZh = id else voiceEn = id
+                                voiceMenu = null
+                            }.heightIn(min = 48.dp).padding(horizontal = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(label, Modifier.weight(1f), color = if (sel) AppColors.Primary else AppColors.Text)
+                            if (sel) Icon(Icons.Outlined.Check, "已选择", tint = AppColors.Primary)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { voiceMenu = null }) { Text("关闭") } },
+        )
     }
 
     if (showLicenses) LicensesDialog { showLicenses = false }
