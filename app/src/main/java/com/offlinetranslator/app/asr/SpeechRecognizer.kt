@@ -1,6 +1,7 @@
 package com.offlinetranslator.app.asr
 
 import com.k2fsa.sherpa.onnx.OfflineModelConfig
+import com.k2fsa.sherpa.onnx.OfflineMoonshineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineOmnilingualAsrCtcModelConfig
 import com.k2fsa.sherpa.onnx.SpokenLanguageIdentification
 import com.k2fsa.sherpa.onnx.SpokenLanguageIdentificationConfig
@@ -223,6 +224,16 @@ class SpeechRecognizer(
                         ?: throw IOException("模型文件不完整：${pack.title}"),
                 ),
                 tokens = "", numThreads = threads(),
+            )
+            // Moonshine v2（韩语）：编码器 + 合并解码器，都是 .ort 格式
+            AsrKind.MOONSHINE_V2 -> OfflineModelConfig(
+                moonshine = OfflineMoonshineModelConfig(
+                    encoder = models.findFile(pack) { it.name.startsWith("encoder_model") }?.path
+                        ?: throw IOException("模型文件不完整：${pack.title}"),
+                    mergedDecoder = models.findFile(pack) { it.name.startsWith("decoder_model_merged") }?.path
+                        ?: throw IOException("模型文件不完整：${pack.title}"),
+                ),
+                tokens = tokens, numThreads = threads(),
             )
             AsrKind.OMNILINGUAL_CTC -> OfflineModelConfig(
                 omnilingual = OfflineOmnilingualAsrCtcModelConfig(model = onnx("model")),

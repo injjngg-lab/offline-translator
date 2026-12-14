@@ -721,7 +721,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 }
             }
             val finalText: String = result ?: try {
-                offline.translateStreaming(text, from, to) { onPartial(it) }
+                offline.translateStreaming(text, from, to, history()) { onPartial(it) }
             } catch (e: Throwable) {
                 rethrowIfStopped(e)
                 dropHold(id)

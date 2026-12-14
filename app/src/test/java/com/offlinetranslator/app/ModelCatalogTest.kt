@@ -209,9 +209,13 @@ class ModelCatalogTest {
 
     @Test
     fun koreanAsrAndTts() {
-        assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.asrPackFor(Lang.KO, com.offlinetranslator.app.core.QualityTier.STANDARD))
-        assertEquals(ModelCatalog.ASR_KO_QWEN3, ModelCatalog.asrPackFor(Lang.KO, com.offlinetranslator.app.core.QualityTier.HIGH))
+        // 韩语两档都用 Moonshine（日韩泰越专项实测：整段对话 6.9%，SenseVoice 21.8%、Qwen3-ASR 8.6%）
+        assertEquals(ModelCatalog.ASR_KO_MOONSHINE, ModelCatalog.asrPackFor(Lang.KO, com.offlinetranslator.app.core.QualityTier.STANDARD))
+        assertEquals(ModelCatalog.ASR_KO_MOONSHINE, ModelCatalog.asrPackFor(Lang.KO, com.offlinetranslator.app.core.QualityTier.HIGH))
+        assertEquals(ModelCatalog.AsrKind.MOONSHINE_V2, ModelCatalog.asrKind(ModelCatalog.ASR_KO_MOONSHINE))
         assertEquals(ModelCatalog.AsrKind.QWEN3_ASR, ModelCatalog.asrKind(ModelCatalog.ASR_KO_QWEN3))
+        // 自动模式判断语种仍靠 SenseVoice
+        assertTrue(ModelCatalog.ASR_SENSEVOICE in ModelCatalog.asrPacksFor(listOf(Lang.ZH, Lang.KO), com.offlinetranslator.app.core.QualityTier.STANDARD))
         assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(Lang.KO))
     }
 

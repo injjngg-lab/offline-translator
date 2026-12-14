@@ -80,6 +80,19 @@ object ModelCatalog {
         note = "模型许可 Apache-2.0",
     )
 
+    /**
+     * 韩语（两档相同）：Moonshine v2 tiny 韩语（量化版，encoder_model.ort + decoder_model_merged.ort，约 49 MB）。
+     * 日韩泰越专项实测（tests/asian4，按 App 方式切段）：整段快节奏对话字错误率 6.9%（SenseVoice 21.8%——一口气说 25 秒时
+     * 会整句漏掉，Qwen3-ASR 8.6%，Whisper turbo 4.7% 但慢 10 倍），FLEURS 真人 7.8%、Zeroth 真人 6.4%；
+     * 实时率 0.024（CI 4 核，比 SenseVoice 还快）。sherpa-onnx 1.13.7 的 moonshine（mergedDecoder）可加载。
+     * SenseVoice 仍负责自动模式判断是不是韩语。
+     */
+    val ASR_KO_MOONSHINE = ModelPack(
+        "asr-ko-moonshine", "语音识别：韩语（Moonshine tiny 韩语）", 49,
+        listOf(gh("asr-models", "sherpa-onnx-moonshine-tiny-ko-quantized-2026-02-27.tar.bz2", true)),
+        note = "模型许可 Moonshine Community License（非英语模型，商用需另行授权）",
+    )
+
     // ---------- 老挝语 / 印地语 / 马来语（2026-12-13 新增，FLEURS 真人录音各 30 句实测，见 tests/bench/newlang_asr.py） ----------
 
     /**
@@ -124,7 +137,7 @@ object ModelCatalog {
     /** 新增的三种语言：SenseVoice 不认识，自动模式要靠 [LID_WHISPER] 判断语种 */
     val WHISPER_LID_LANGS = setOf(Lang.LO, Lang.HI, Lang.MS)
 
-    enum class AsrKind { SENSE_VOICE, NEMO_CTC, NEMO_TRANSDUCER, ZIPFORMER_TRANSDUCER, QWEN3_ASR, OMNILINGUAL_CTC }
+    enum class AsrKind { SENSE_VOICE, NEMO_CTC, NEMO_TRANSDUCER, ZIPFORMER_TRANSDUCER, QWEN3_ASR, OMNILINGUAL_CTC, MOONSHINE_V2 }
 
     fun asrKind(pack: ModelPack): AsrKind = when (pack.id) {
         ASR_SENSEVOICE.id -> AsrKind.SENSE_VOICE
@@ -132,6 +145,7 @@ object ModelCatalog {
         ASR_EN_PARAKEET_06B.id -> AsrKind.NEMO_TRANSDUCER
         ASR_VI.id, ASR_TH.id -> AsrKind.ZIPFORMER_TRANSDUCER
         ASR_KO_QWEN3.id -> AsrKind.QWEN3_ASR
+        ASR_KO_MOONSHINE.id -> AsrKind.MOONSHINE_V2
         ASR_OMNI_300M.id, ASR_OMNI_1B.id -> AsrKind.OMNILINGUAL_CTC
         else -> throw IllegalArgumentException("不是识别模型：${pack.id}")
     }
@@ -220,7 +234,8 @@ object ModelCatalog {
      */
     fun asrPackFor(lang: Lang, tier: QualityTier): ModelPack = when (tier) {
         QualityTier.STANDARD -> when (lang) {
-            Lang.ZH, Lang.EN, Lang.JA, Lang.KO -> ASR_SENSEVOICE
+            Lang.ZH, Lang.EN, Lang.JA -> ASR_SENSEVOICE
+            Lang.KO -> ASR_KO_MOONSHINE
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
             Lang.HI, Lang.MS -> ASR_OMNI_300M
@@ -230,7 +245,7 @@ object ModelCatalog {
             Lang.ZH -> ASR_SENSEVOICE
             Lang.EN -> ASR_EN_PARAKEET_06B
             Lang.JA -> ASR_JA_PARAKEET
-            Lang.KO -> ASR_KO_QWEN3
+            Lang.KO -> ASR_KO_MOONSHINE
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
             Lang.HI, Lang.MS -> ASR_OMNI_1B

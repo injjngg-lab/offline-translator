@@ -60,8 +60,9 @@ def gen(cli, model, threads, lang, variants, out):
             for k, x in enumerate(segs):
                 pre = (prompts.style_prefix(c["s"], c["t"]) if adult else "") + prompts.terms_prefix(
                     adult_lexicon.glossary(x, c["s"], c["t"], adult=adult))
-                # 分句时，前面的句段也算上文
-                ctx = (c["prev"] + segs[:k])[-nctx:] if nctx else []
+                # 与 App 一致（OfflineTranslator.contextLines）：分句的各段带同样的上文；这句不按成人语境翻时去掉带成人说法的上文
+                prev = c["prev"] if adult else [p for p in c["prev"] if not adult_lexicon.is_adult(p, c["s"])]
+                ctx = prev[-nctx:] if nctx else []
                 lines.append(ctx_prompt(pre, x, c["s"], c["t"], ctx).replace("\n", "\\n"))
                 meta.append((v, ci, k, len(segs), adult))
     p = subprocess.run([cli, model, str(threads)], input="\n".join(lines) + "\n", capture_output=True, text=True, errors="replace", timeout=5 * 3600)
