@@ -660,8 +660,8 @@ class ConversationController(context: Context, val settings: Settings, val model
             val to = langOf(other(side))
             val tAsr = System.nanoTime()
             updateMessage(seg.id) { it.copy(side = side, fromLang = from, toLang = to) }
-            // 印地语被识别模型写成乌尔都文：用翻译模型改写成天城文（出错就保留原样，翻译模型照样能翻乌尔都文）
-            val heard = if (from == Lang.HI && SpeechRecognizer.isMostlyArabicScript(heardRaw)) {
+            // 印地语被识别模型（整句或部分）写成乌尔都文：用翻译模型改写成天城文（出错就保留原样，翻译模型照样能翻乌尔都文）
+            val heard = if (from == Lang.HI && SpeechRecognizer.hasArabicScript(heardRaw)) {
                 runCatching { offline.urduToHindi(heardRaw) }.onFailure { rethrowIfStopped(it) }.getOrDefault(heardRaw)
             } else heardRaw
             val unclear = SpeechRecognizer.isUnclear(heard)
