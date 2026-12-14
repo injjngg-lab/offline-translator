@@ -1,16 +1,71 @@
 name: 整链路测试：真人录音数据集
+# 八种语言母语者真人录音（人工转写）→ 16 kHz wav + manifest.jsonl / voices.jsonl，
+# 每语打包 real-{lang}.tar.gz 上传到 release speech-e2e；汇总 real-summary.md。
 on:
   push:
     branches: [ claude/project-thread-nz9jv1 ]
     paths: [ '.github/workflows/speech-e2e-real.yml', 'tests/speech_e2e/fetch_real*' ]
   workflow_dispatch:
 permissions: { contents: write }
+env:
+  GH_TOKEN: ${{ github.token }}
+  REL: speech-e2e
 jobs:
-  probe:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [ zh, en, ja, vi, th, hi, ko, ms ]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 安装依赖、释放磁盘
+        run: |
+          pip install -q pyarrow numpy
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
+      - name: 下载并转换 ${{ matrix.lang }}
+        run: python3 tests/speech_e2e/fetch_real.py --lang ${{ matrix.lang }} --out real --cache hf-cache
+      - name: 打包
+        run: |
+          tar czf real-${{ matrix.lang }}.tar.gz -C real ${{ matrix.lang }}
+          ls -lh real-${{ matrix.lang }}.tar.gz; df -h /
+      - name: 上传到 release ${{ env.REL }}
+        run: |
+          gh release view $REL -R ${{ github.repository }} > /dev/null 2>&1 || \
+            gh release create $REL -R ${{ github.repository }} --prerelease --title "整链路语音测试数据与报告" \
+              --notes "整链路（语音→识别→翻译→合成）测试用数据与报告。real-{lang}.tar.gz：各语母语者真人录音+人工转写（16 kHz wav，manifest.jsonl/voices.jsonl）；real-summary.md：各来源句数/时长/风格/说话人统计。由 .github/workflows/speech-e2e-real.yml 生成。" || true
+          for i in 1 2 3 4 5; do
+            gh release upload $REL real-${{ matrix.lang }}.tar.gz -R ${{ github.repository }} --clobber && break
+            echo "上传失败，重试 $i"; sleep $((i * 20))
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stats-${{ matrix.lang }}
+          path: |
+            real/${{ matrix.lang }}/stats.json
+            real/${{ matrix.lang }}/voices.jsonl
+          retention-days: 30
+
+  summary:
+    needs: fetch
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          python3 tests/speech_e2e/fetch_real_probe.py "" \
-            "doof-ferb/VietMed_labeled,doof-ferb/vlsp2020_vinai_100h,doof-ferb/LSVSC,doof-ferb/gigaspeech2_vie,SayantanJoker/lahaja,tiny-aya-translate/lahaja-eval,SPRINGLab/IndicVoices-R_Hindi,eswardivi/IndicVoices,addyo07/noisy-hinglish-asr:golden_v1/hinglish_clean,addyo07/noisy-hinglish-asr:golden_v1/hi_conv_clean,addyo07/noisy-hinglish-asr:golden_v1/en_real_noisy_chime6,japanese-asr/ja_asr.common_voice_8_0,fixie-ai/common_voice_17_0:th/test,EaseZh/magicdata_ramc,Trelis/cs-fleurs-hineng-read-test,byan/cs-fleurs,DataoceanAI/Dolphin_Model_Korean-Conversational-Speech-Recognition-Corpus,MagicHub/korean-conversational-speech-corpus,Kyudan/KsponSpeech_eval_other,mesolitica/malaya-speech-malay-stt" 2>&1 | tee probe.txt
-          for f in test.tar.gz; do curl -sIL https://huggingface.co/datasets/EaseZh/magicdata_ramc/resolve/main/$f | grep -i -E '^(content-length|x-linked-size)'; done
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'stats-*', path: stats }
+      - name: 汇总
+        run: |
+          ls -R stats | head -50
+          python3 tests/speech_e2e/fetch_real.py --summary stats real-summary.md
+          cat real-summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: 上传 real-summary.md
+        run: |
+          gh release view $REL -R ${{ github.repository }} > /dev/null 2>&1 || \
+            gh release create $REL -R ${{ github.repository }} --prerelease --title "整链路语音测试数据与报告" --notes "整链路语音测试数据与报告" || true
+          for i in 1 2 3; do gh release upload $REL real-summary.md -R ${{ github.repository }} --clobber && break; sleep 20; done
