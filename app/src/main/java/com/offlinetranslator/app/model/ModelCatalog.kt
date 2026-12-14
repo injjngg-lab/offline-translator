@@ -61,13 +61,18 @@ object ModelCatalog {
         note = "模型许可 CC-BY-4.0",
     )
 
-    /** 日语高质量档：NeMo Parakeet TDT-CTC 0.6B 日语，按官方示例以 NeMo CTC 方式加载 */
-    val ASR_JA_PARAKEET = ModelPack(
-        "asr-ja-parakeet", "语音识别：日语 · 高质量（NVIDIA Parakeet 0.6B 日语）", 625,
-        listOf(gh("asr-models", "sherpa-onnx-nemo-parakeet-tdt_ctc-0.6b-ja-35000-int8.tar.bz2", true)),
-        note = "模型许可 CC-BY-4.0",
+    /**
+     * 日语（两档）：NeMo HAAS 日语 v1.0（transducer：encoder / decoder / joiner，int8）。
+     * 2026-12-14 日语专项实测（字错误率）：连续对话整段 5.3%（Parakeet 日语 16.0%，整句漏掉；SenseVoice 7.3%），
+     * ReazonSpeech 真人 6.5%（Parakeet 11.6%，SenseVoice 27.0%），动画对白 16.8–24.8%（另两个 32–36%），
+     * CI 实时率约 0.11。需要 sherpa-onnx 2.x（1.13.7 加载报 vocab_size 不符）。
+     * 替换了之前高质量档的 Parakeet TDT-CTC 0.6B 日语（"asr-ja-parakeet"，已进清理名单）。
+     */
+    val ASR_JA_HAAS = ModelPack(
+        "asr-ja-haas", "语音识别：日语（NeMo HAAS 日语）", 541,
+        listOf(gh("asr-models", "sherpa-onnx-nemo-haas-ja-v1.0-int8.tar.bz2", true)),
+        note = "模型许可 Apache-2.0",
     )
-
 
     /** 识别模型的加载方式（对应 sherpa-onnx OfflineModelConfig 里不同的子配置） */
     /**
@@ -78,6 +83,19 @@ object ModelCatalog {
         "asr-ko-qwen3", "语音识别：韩语 · 高质量（Qwen3-ASR 0.6B）", 950,
         listOf(gh("asr-models", "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2", true)),
         note = "模型许可 Apache-2.0",
+    )
+
+    /**
+     * 韩语（两档相同）：Moonshine v2 tiny 韩语（量化版，encoder_model.ort + decoder_model_merged.ort，约 49 MB）。
+     * 日韩泰越专项实测（tests/asian4，按 App 方式切段）：整段快节奏对话字错误率 6.9%（SenseVoice 21.8%——一口气说 25 秒时
+     * 会整句漏掉，Qwen3-ASR 8.6%，Whisper turbo 4.7% 但慢 10 倍），FLEURS 真人 7.8%、Zeroth 真人 6.4%；
+     * 实时率 0.024（CI 4 核，比 SenseVoice 还快）。sherpa-onnx 1.13.7 的 moonshine（mergedDecoder）可加载。
+     * SenseVoice 仍负责自动模式判断是不是韩语。
+     */
+    val ASR_KO_MOONSHINE = ModelPack(
+        "asr-ko-moonshine", "语音识别：韩语（Moonshine tiny 韩语）", 49,
+        listOf(gh("asr-models", "sherpa-onnx-moonshine-tiny-ko-quantized-2026-02-27.tar.bz2", true)),
+        note = "模型许可 Moonshine Community License（非英语模型，商用需另行授权）",
     )
 
     // ---------- 老挝语 / 印地语 / 马来语（2026-12-13 新增，FLEURS 真人录音各 30 句实测，见 tests/bench/newlang_asr.py） ----------
@@ -124,14 +142,14 @@ object ModelCatalog {
     /** 新增的三种语言：SenseVoice 不认识，自动模式要靠 [LID_WHISPER] 判断语种 */
     val WHISPER_LID_LANGS = setOf(Lang.LO, Lang.HI, Lang.MS)
 
-    enum class AsrKind { SENSE_VOICE, NEMO_CTC, NEMO_TRANSDUCER, ZIPFORMER_TRANSDUCER, QWEN3_ASR, OMNILINGUAL_CTC }
+    enum class AsrKind { SENSE_VOICE, NEMO_CTC, NEMO_TRANSDUCER, ZIPFORMER_TRANSDUCER, QWEN3_ASR, OMNILINGUAL_CTC, MOONSHINE_V2 }
 
     fun asrKind(pack: ModelPack): AsrKind = when (pack.id) {
         ASR_SENSEVOICE.id -> AsrKind.SENSE_VOICE
-        ASR_JA_PARAKEET.id -> AsrKind.NEMO_CTC
-        ASR_EN_PARAKEET_06B.id -> AsrKind.NEMO_TRANSDUCER
+        ASR_EN_PARAKEET_06B.id, ASR_JA_HAAS.id -> AsrKind.NEMO_TRANSDUCER
         ASR_VI.id, ASR_TH.id -> AsrKind.ZIPFORMER_TRANSDUCER
         ASR_KO_QWEN3.id -> AsrKind.QWEN3_ASR
+        ASR_KO_MOONSHINE.id -> AsrKind.MOONSHINE_V2
         ASR_OMNI_300M.id, ASR_OMNI_1B.id -> AsrKind.OMNILINGUAL_CTC
         else -> throw IllegalArgumentException("不是识别模型：${pack.id}")
     }
@@ -215,12 +233,14 @@ object ModelCatalog {
 
     /**
      * 按档位选识别模型（按 FLEURS 真人录音实测结果）：
-     * - STANDARD：中/英/日 = SenseVoice，越南语 = Zipformer 30M，泰语 = Zipformer 泰语；
-     * - HIGH：中 = SenseVoice，英 = Parakeet TDT 0.6B v2，日 = Parakeet 0.6B 日语，越南语、泰语同标准档。
+     * - STANDARD：中/英 = SenseVoice，日 = HAAS 日语，韩 = Moonshine tiny 韩语，越南语 = Zipformer 30M，泰语 = Zipformer 泰语；
+     * - HIGH：中 = SenseVoice，英 = Parakeet TDT 0.6B v2，日、韩、越南语、泰语同标准档。
      */
     fun asrPackFor(lang: Lang, tier: QualityTier): ModelPack = when (tier) {
         QualityTier.STANDARD -> when (lang) {
-            Lang.ZH, Lang.EN, Lang.JA, Lang.KO -> ASR_SENSEVOICE
+            Lang.ZH, Lang.EN -> ASR_SENSEVOICE
+            Lang.JA -> ASR_JA_HAAS
+            Lang.KO -> ASR_KO_MOONSHINE
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
             Lang.HI, Lang.MS -> ASR_OMNI_300M
@@ -229,8 +249,8 @@ object ModelCatalog {
         QualityTier.HIGH -> when (lang) {
             Lang.ZH -> ASR_SENSEVOICE
             Lang.EN -> ASR_EN_PARAKEET_06B
-            Lang.JA -> ASR_JA_PARAKEET
-            Lang.KO -> ASR_KO_QWEN3
+            Lang.JA -> ASR_JA_HAAS
+            Lang.KO -> ASR_KO_MOONSHINE
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
             Lang.HI, Lang.MS -> ASR_OMNI_1B
@@ -270,7 +290,8 @@ object ModelCatalog {
      * 已下线的模型包目录（旧版本下载过），启动时清理掉以释放空间：
      * "tts-kokoro-zh" 是上一版中文 Kokoro 多语 v1.1 朗读模型（约 194 MB，实测太慢，已改回 Matcha "tts-zh"）；
      * "asr-vi" 是 2025-04-20 版越南语识别（已换成 30M 版 "asr-vi-30m"）；
-     * "asr-en-parakeet-110m"、"asr-zh-firered" 实测不如 SenseVoice，已不再使用。
+     * "asr-en-parakeet-110m"、"asr-zh-firered" 实测不如 SenseVoice，已不再使用；
+     * "asr-ja-parakeet"（Parakeet 0.6B 日语）连续对话里整句漏掉，2026-12-14 换成 HAAS 日语。
      */
     /** 仓库 Release 里的模型镜像（.github/workflows/mirror-mt-model.yml 上传）。主下载源连续失败时自动改用 */
     const val RELEASE_MIRROR_BASE = "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/"
@@ -280,7 +301,7 @@ object ModelCatalog {
     /** 上一版 App 下载的翻译模型文件名（Hy-MT2）。目录里有它们说明是旧模型，启动时删掉整个目录让用户下载 Hy-MT3 */
     val OBSOLETE_MT_FILES = setOf("hy-mt2-1.8b.gguf", "hy-mt2-7b.gguf")
 
-    val OBSOLETE_PACK_IDS = listOf("tts-kokoro-zh", "asr-vi", "asr-en-parakeet-110m", "asr-zh-firered")
+    val OBSOLETE_PACK_IDS = listOf("tts-kokoro-zh", "asr-vi", "asr-en-parakeet-110m", "asr-zh-firered", "asr-ja-parakeet")
 
     fun packsFor(langs: Collection<Lang>, mtUrl: String): List<ModelPack> =
         packsFor(langs, mtUrl, QualityTier.STANDARD)

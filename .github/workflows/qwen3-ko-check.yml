@@ -30,7 +30,7 @@ jobs:
           tar xjf q.tar.bz2 && rm q.tar.bz2 && du -sh * && find . -maxdepth 3 | head -50
           rm -rf ../models/sherpa-onnx-qwen3-asr*
           mv sherpa-onnx-qwen3-asr* ../models/
-      - run: pip install sherpa-onnx==1.13.7 numpy
+      - run: pip install sherpa-onnx==2.0.4 numpy
       - run: python3 tests/host/qwen3_ko_check.py models report-qwen3.md
       - run: cat report-qwen3.md >> $GITHUB_STEP_SUMMARY
         if: always()

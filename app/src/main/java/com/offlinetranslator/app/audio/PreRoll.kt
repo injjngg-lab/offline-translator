@@ -42,8 +42,8 @@ class PreRoll(private val pre: Int, keep: Int = pre * 2) {
      * @param start 说话检测给出的这段话的起点（从上次 reset 起算的采样位置）
      * @param minLen 这段话本身短于它就不补（太短的多半是咳嗽、碰撞声，上层按长度丢弃，补了反而丢不掉）
      */
-    fun extend(start: Int, seg: FloatArray, minLen: Int = 0): FloatArray {
-        val s = start.toLong()
+    fun extend(start: Long, seg: FloatArray, minLen: Int = 0): FloatArray {
+        val s = start
         val lastEnd = prevEnd
         prevEnd = s + seg.size
         val sn = snap ?: return seg

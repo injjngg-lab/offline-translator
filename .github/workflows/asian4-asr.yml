@@ -1,0 +1,90 @@
+name: 日韩泰越：识别专项实测
+on:
+  push:
+    branches: [ claude/project-thread-63krzl ]
+    paths: [ '.github/workflows/asian4-asr.yml', 'tests/asian4/asr_bench.py', 'tests/asian4/synth.py', 'tests/asian4/scripts/**', 'tests/asian4/run-asr.txt' ]
+  workflow_dispatch:
+permissions: { contents: write }
+env:
+  B: https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models
+jobs:
+  synth:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install edge-tts==7.* && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - name: 合成台词录音
+        run: python3 tests/asian4/synth.py tests/asian4/scripts audio
+      - name: 下载真人录音（FLEURS 等）
+        run: |
+          mkdir -p real
+          for p in ja:ja_jp ko:ko_kr th:th_th vi:vi_vn; do l=${p%%:*}; c=${p##*:}
+            curl -fsSL -o real/${l}__fleurs.parquet "https://huggingface.co/api/datasets/google/fleurs/parquet/$c/test/0.parquet" || echo "失败 $c"
+          done
+          bash tests/asian4/fetch_real.sh real || true
+          ls -lh real
+      - run: cd audio && zip -qr ../asian4-audio.zip . && cd .. && ls -lh asian4-audio.zip
+      - uses: actions/upload-artifact@v4
+        with: { name: data, path: "audio\nreal", retention-days: 7 }
+      - name: 上传合成录音（供本地复查）
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release upload asian4-bench asian4-audio.zip -R ${{ github.repository }} --clobber
+
+  asr:
+    needs: synth
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - lang: ja
+            models: >-
+              sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17 sherpa-onnx-nemo-parakeet-tdt_ctc-0.6b-ja-35000-int8
+              sherpa-onnx-nemo-haas-ja-v1.0-int8 sherpa-onnx-zipformer-ja-reazonspeech-2024-08-01 sherpa-onnx-moonshine-base-ja-quantized-2026-02-27
+              sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25 sherpa-onnx-cohere-transcribe-2.0-nano-int8
+              sherpa-onnx-funasr-nano-int8-2025-12-30 sherpa-onnx-whisper-turbo
+          - lang: ko
+            models: >-
+              sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17 sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25
+              sherpa-onnx-moonshine-tiny-ko-quantized-2026-02-27 sherpa-onnx-cohere-transcribe-2.0-nano-int8
+              sherpa-onnx-whisper-turbo
+          - lang: th
+            models: >-
+              sherpa-onnx-zipformer-thai-2024-06-20 sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25
+              sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05 sherpa-onnx-omnilingual-asr-1600-languages-1B-ctc-v2-int8-2026-02-05
+              sherpa-onnx-dolphin-small-ctc-multi-lang-int8-2025-04-02 sherpa-onnx-whisper-turbo
+          - lang: vi
+            models: >-
+              sherpa-onnx-zipformer-vi-30M-int8-2026-02-09 sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25
+              sherpa-onnx-omnilingual-asr-1600-languages-1B-ctc-v2-int8-2026-02-05 sherpa-onnx-moonshine-base-vi-quantized-2026-02-27
+              sherpa-onnx-cohere-transcribe-2.0-nano-int8 sherpa-onnx-whisper-turbo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install sherpa-onnx==2.0.4 numpy soundfile pyarrow pykakasi
+      - name: 释放磁盘空间
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
+      - uses: actions/download-artifact@v4
+        with: { name: data, path: . }
+      - name: 下载候选模型
+        run: |
+          mkdir -p models && cd models
+          curl -fsSL -o silero_vad.onnx "$B/silero_vad.onnx"
+          for m in ${{ matrix.models }}; do
+            echo "下载 $m"; curl -fsSL "$B/$m.tar.bz2" | tar xj || echo "下载失败 $m"
+          done
+          find . -name test_wavs -type d -exec rm -rf {} + ; du -sh *; df -h /
+      - name: 测试
+        env: { N_REAL: '40', ONLY: '${{ vars.ASIAN4_ONLY }}' }
+        run: |
+          python3 tests/asian4/asr_bench.py ${{ matrix.lang }} tests/asian4/scripts audio real models report-asr-${{ matrix.lang }}.md detail-asr-${{ matrix.lang }}.jsonl
+          { echo; echo "CPU：$(nproc) 核 $(lscpu | grep 'Model name' | cut -d: -f2)"; } >> report-asr-${{ matrix.lang }}.md
+          cat report-asr-${{ matrix.lang }}.md >> "$GITHUB_STEP_SUMMARY"
+      - name: 上传结果
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release upload asian4-bench report-asr-${{ matrix.lang }}.md detail-asr-${{ matrix.lang }}.jsonl -R ${{ github.repository }} --clobber

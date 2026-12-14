@@ -1,0 +1,41 @@
+name: 日韩泰越：日语真人录音补测（SenseVoice / Parakeet / HAAS）
+on:
+  push:
+    branches: [ claude/project-thread-63krzl ]
+    paths: [ '.github/workflows/asian4-ja-real.yml' ]
+  workflow_dispatch:
+permissions: { contents: write }
+env:
+  B: https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models
+jobs:
+  ja:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install sherpa-onnx==2.0.4 numpy soundfile pyarrow pykakasi
+      - name: 下载真人录音
+        run: |
+          mkdir -p real audio
+          curl -fsSL -o real/ja__fleurs.parquet "https://huggingface.co/api/datasets/google/fleurs/parquet/ja_jp/test/0.parquet"
+          bash tests/asian4/fetch_real.sh real || true
+          rm -f real/ko__* real/vi__*; ls -lh real
+      - name: 下载模型
+        run: |
+          mkdir -p models && cd models
+          curl -fsSL -o silero_vad.onnx "$B/silero_vad.onnx"
+          for m in sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17 sherpa-onnx-nemo-parakeet-tdt_ctc-0.6b-ja-35000-int8 sherpa-onnx-nemo-haas-ja-v1.0-int8; do
+            curl -fsSL "$B/$m.tar.bz2" | tar xj
+          done
+          find . -name test_wavs -type d -exec rm -rf {} +
+      - name: 测试
+        env: { N_REAL: '60', TESTS: 'real' }
+        run: |
+          python3 tests/asian4/asr_bench.py ja tests/asian4/scripts audio real models report-asr-ja-real.md detail-asr-ja-real.jsonl
+          cat report-asr-ja-real.md >> "$GITHUB_STEP_SUMMARY"
+      - name: 上传结果
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release upload asian4-bench report-asr-ja-real.md detail-asr-ja-real.jsonl -R ${{ github.repository }} --clobber

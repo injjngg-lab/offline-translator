@@ -32,7 +32,7 @@ CASES = [("en", "zh", "Excuse me, could you tell me where the train station is? 
          ("ja", "zh", "すみません、このバスは空港に行きますか。"),
          ("zh", "vi", "我想订一张明天去河内的车票。"),
          ("vi", "zh", "Bạn có thể nói chậm hơn một chút được không?")]
-REC = {"zh": st.sense, "en": st.sense, "ja": st.sense, "vi": st.asr_vi}
+REC = {"zh": st.sense, "en": st.sense, "ja": st.asr_ja, "vi": st.asr_vi}
 
 mt = subprocess.Popen([CLI, GGUF, THREADS], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 json.loads(mt.stdout.readline())  # 加载完成
