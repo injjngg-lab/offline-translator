@@ -118,6 +118,11 @@ for lg, pack, nm in [("ko", ac.M_MOONSHINE_KO, "Moonshine tiny 韩语"), ("zh", 
         cand(f"app-{lg}-{dn}", [lg], "app", "k2:" + pack, {lg: lg}, f"App 现用 {nm} + 识别前降噪 {dnm}", dir=pack, denoise=dn)
 cand("sv2024-ko", ["ko"], "app", "k2:" + ac.M_SENSEVOICE, {"ko": "ko"}, "SenseVoice 2024 int8（App 中文用的那个）认韩语",
      dir=ac.M_SENSEVOICE)
+# SenseVoice 以前在 25 秒长段（连说多句）里整句漏（asian4：韩语整段 21.8%）→ 长段先切短再认
+for sp, spn in [("long8", "超过 8 秒的段在最安静处切开"), ("pause03", "段内按 ≥0.3 秒的短停顿再切成一句句"),
+                ("long12", "超过 12 秒的段在最安静处切开")]:
+    cand(f"sv2024-ko-{sp}", ["ko"], "app", "k2:" + ac.M_SENSEVOICE, {"ko": "ko"}, f"SenseVoice 2024 认韩语 + {spn}",
+         dir=ac.M_SENSEVOICE, split=sp)
 cand("sv2025", ["ko", "zh"], "sense_voice", "k2:sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09", {"ko": "ko", "zh": "zh"},
      "SenseVoice 2025-09-09 int8（新版）")
 cand("whisper-turbo-ko", ["ko"], "whisper", "k2:sherpa-onnx-whisper-turbo", {"ko": "ko"},
@@ -319,6 +324,86 @@ def denoise(dn, wav):
     return y
 
 
+def split_long(x, max_s, look_s=4.0):
+    """太长的一段按最安静处切开：在 [max_s-look_s, max_s] 秒里找 30 ms 平滑能量最低的位置"""
+    if len(x) <= max_s * SR:
+        return [x]
+    out, start, fr = [], 0, int(0.03 * SR)
+    while len(x) - start > max_s * SR:
+        lo, hi = start + int((max_s - look_s) * SR), start + int(max_s * SR)
+        seg = x[lo:hi]
+        n = len(seg) // fr
+        e = np.convolve((seg[:n * fr].reshape(n, fr) ** 2).mean(axis=1), np.ones(5) / 5, mode="same")
+        cut = lo + int(np.argmin(e)) * fr + fr // 2
+        out.append(x[start:cut])
+        start = cut
+    out.append(x[start:])
+    return out
+
+
+def split_pauses(x, vad_model, sil):
+    """段内按短停顿（≥ sil 秒）再切（第二个说话检测，门槛 0.5），每句前后各留 0.2 秒"""
+    import sherpa_onnx as so
+    cfg = so.VadModelConfig()
+    cfg.silero_vad.model = vad_model
+    cfg.silero_vad.threshold = 0.5
+    cfg.silero_vad.min_silence_duration = sil
+    cfg.silero_vad.min_speech_duration = 0.1
+    cfg.silero_vad.window_size = 512
+    cfg.silero_vad.max_speech_duration = 15
+    cfg.sample_rate = SR
+    vad = so.VoiceActivityDetector(cfg, buffer_size_in_seconds=120)
+    spans = []
+    y = np.concatenate([x, np.zeros(int(0.5 * SR), np.float32)])
+
+    def take():
+        while not vad.empty():
+            spans.append((vad.front.start, vad.front.start + len(vad.front.samples)))
+            vad.pop()
+    for i in range(0, len(y) - 511, 512):
+        vad.accept_waveform(y[i:i + 512])
+        take()
+    vad.flush()
+    take()
+    if len(spans) <= 1:
+        return [x]
+    out = []
+    for k, (a, b) in enumerate(spans):
+        a2 = max(0, a - int(0.2 * SR)) if k == 0 else max((spans[k - 1][1] + a) // 2, a - int(0.2 * SR))
+        b2 = min(len(x), b + int(0.2 * SR)) if k == len(spans) - 1 else min((b + spans[k + 1][0]) // 2, b + int(0.2 * SR))
+        out.append(x[a2:b2])
+    return out
+
+
+def split_seg(x, c, vad_model):
+    sp = c["opts"].get("split")
+    if not sp:
+        return [x]
+    if sp.startswith("long"):
+        return split_long(x, float(sp[4:]))
+    if sp.startswith("pause"):
+        return split_pauses(x, vad_model, float("0." + sp[6:]))
+    raise ValueError(sp)
+
+
+def concat_items(items, wavs, n, lang, gap=0.4):
+    """同一语料里每 n 句连成一条（句间停 gap 秒，短于 App 的 1 秒停顿 → 切成一个长段），模拟连说多句"""
+    out, ow = [], {}
+    by = collections.defaultdict(list)
+    for it in items:
+        by[it["corpus"]].append(it)
+    sep = "" if lang in ("zh", "ja", "th", "lo") else " "
+    z = np.zeros(int(gap * SR), np.float32)
+    for cp, lst in by.items():
+        for i in range(0, len(lst) - n + 1, n):
+            grp = lst[i:i + n]
+            iid = grp[0]["id"] + f"+{n}"
+            out.append(dict(id=iid, corpus=cp + f"-连说{n}句", text=sep.join(g["text"] for g in grp), style=None,
+                            dur=sum(len(wavs[g["id"]]) for g in grp) / SR))
+            ow[iid] = np.concatenate([w for g in grp for w in (wavs[g["id"]], z)][:-1])
+    return out, ow
+
+
 def post(text, lang, c=None):
     if c and c["kind"] == "app":
         return ac.post(text, lang, c["opts"]["dir"])
@@ -496,6 +581,8 @@ def cmd_bench(a):
         except Exception as e:  # noqa
             print(f"  读不了 {it['wav_path']}：{e}", flush=True)
     items = [x for x in items if x["id"] in wavs]
+    if a.concat > 1:
+        items, wavs = concat_items(items, wavs, a.concat, lang)
     cnt = collections.Counter(x["corpus"] for x in items)
     print(f"== {lang}：{len(items)} 句 {dict(cnt)} × 条件 {conds}，读取用时 {time.time() - t0:.0f}s", flush=True)
     done = collections.defaultdict(set)
@@ -507,8 +594,8 @@ def cmd_bench(a):
     fo = open(a.out, "a", encoding="utf-8")
     keys = a.cands.split(",") if a.cands else None
     for c in cands_for(lang, keys, a.group):
-        k = c["key"]
-        d = models / c["opts"].get("dir", k)
+        d = models / c["opts"].get("dir", c["key"])
+        k = c["key"] + (f"@连说{a.concat}句" if a.concat > 1 else "")   # 连说结果另记一个名字，不顶掉单句结果
         todo = [(x, cd) for x in items for cd in conds if (x["id"], cd) not in done[k]]
         if not todo:
             print(f"== {k} 已测完", flush=True)
@@ -550,15 +637,16 @@ def cmd_bench(a):
                 dn_s += time.time() - t2
             ss = ac.vad_segments(x, vad)
             texts, dt = [], 0.0
-            for s in ss:
+            for s0 in ss:
                 t2 = time.time()
-                try:
-                    txt = rec.decode(s)
-                except Exception as e:  # noqa
-                    txt = ""
-                    print(f"  {it['id']} 识别出错：{e}", flush=True)
+                for s in split_seg(s0, c, vad):
+                    try:
+                        txt = rec.decode(s)
+                    except Exception as e:  # noqa
+                        txt = ""
+                        print(f"  {it['id']} 识别出错：{e}", flush=True)
+                    texts.append(post(txt, lang, c))
                 dt += time.time() - t2
-                texts.append(post(txt, lang, c))
             hyp = ac.join_recognized(texts, lang) if texts else ""
             seg_s = sum(len(s) for s in ss) / SR
             asr_s += dt
@@ -829,6 +917,7 @@ def main():
     q.add_argument("--max-items", type=int, default=0)
     q.add_argument("--threads", type=int, default=4)
     q.add_argument("--budget-min", type=float, default=0)
+    q.add_argument("--concat", type=int, default=0, help="每 N 句连成一条（模拟连说多句、长段）")
     q.add_argument("--conds", default="clean", help="clean,phone,noisy（非 clean 要设 NOISE_BANK）")
     q.add_argument("--out", required=True)
     q = sp.add_parser("report")

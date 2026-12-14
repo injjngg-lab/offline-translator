@@ -1,6 +1,8 @@
 # 推送这个文件触发“识别候选实测”工作流（speech-e2e-hims-asr.yml）
-langs=ko zh ja
-cands=app-ko,app-ko-gtcrn,app-ko-dpdf,sv2024-ko,sv2025,whisper-turbo-ko,qwen3-asr,dolphin-base,app-zh,app-zh-gtcrn,app-zh-dpdf,paraformer-zh,firered2-ctc,app-ja,app-ja-gtcrn,app-ja-dpdf
+# 第 2 轮：韩语改用 SenseVoice 的长段问题（每 4 句连成一条、句间停 0.4 秒 → App 切成一个长段），对比长段切短的办法
+langs=ko
+cands=app-ko,sv2024-ko,sv2024-ko-long8,sv2024-ko-long12,sv2024-ko-pause03
 conds=clean,phone,noisy
+concat=4
 limit=60
 budget=110
