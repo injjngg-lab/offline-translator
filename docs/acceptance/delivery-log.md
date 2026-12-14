@@ -36,9 +36,25 @@
   3. G-general 亲密外溢 0 处（硬条件）；G-perf 不退步超过 10%；
   4. 工作流在 CI 上从头跑通，报告链接写进本条。
 - 必须过的门禁：（check_gates.py 算出后补）
-- 证据：（进行中）
+- 证据：（未完成，本线程 12-14 16:10 UTC 按用户要求强制停下，交给线程“接手九语大规模测试与优化”）
 - 待真机确认：真机外放回声、用户本人口音下的识别。
-- 卡点与续做位置：（进行中）
+- 卡点与续做位置（交接，12-14 16:10 UTC，分支 claude/project-thread-nz9jv1，草稿 PR #9 → v3ymza；分支已含未合并的 PR #5、#6）：
+  - **已完成并推送**：
+    - 真人录音 release speech-e2e 的 real-{zh,en,ja,vi,th,hi,ko,ms}.tar.gz（每语 1400–2100 句，run 49234803642）；fetch_real.py / speech-e2e-real.yml。**还没有老挝语**。
+    - 补缺台词 tests/speech_e2e/scripts/{en,zh,hi,ms}.jsonl（527/553/270/270 句，含真机原文 258/276 句）；日韩泰越用 tests/asian4/scripts。
+    - 合成 synth.py / speech-e2e-synth.yml（OmniVoice，CPU 实时率约 10）。
+    - 整链路程序 tests/speech_e2e/{app_chain,acoustics,e2e_bench,compare,gen_asr_post_expected}.py、speech-e2e-bench.yml、AsrPostMirrorTest + asr_post_expected.json（新镜像对 asrpost）、新门禁 G-speech-e2e（gates.json）。本地英语小样跑通识别→翻译→打分。
+    - 印地/马来识别候选工作流 speech-e2e-hims-asr.yml + hims_asr.py（子智能体写，候选：IndicConformer、印地语 Whisper、mesolitica 马来西亚 Whisper、Scicom 马来 Zipformer 等）。
+  - **CI 当前状态**：
+    - 全量合成 run 49267985412（10:43 开始）：44/47 作业完成，还剩 合成 hi 3/6（11:52 起，已 4 小时多，可能卡住，超时 300 分钟会自动结束）、hi 4/6、ms 3/6；收尾/汇总作业在它们之后才上传 synth-*.tar.gz，所以 release 里还没有任何合成包。慢的原因：46 个分片占满免费账号 20 个并发名额，后面排队（也拖慢了主线打包），应给合成加 max-parallel（如 8）。
+    - 真人基线 bench run 49270584133（label=base-real）：24/25 作业完成，剩 asr (ms, 1/3) 14:37 起在“识别”步骤；完成的 asr-* 产物在该 run 的 artifacts 里（保留 14 天）。mt/score/report 还没跑。
+    - 印地/马来候选 run 49290239490：bench (hi,hi1)/(hi,hi2) 从 13:03/13:27 起卡在“识别打分”两个多小时；bench (ms) 第一次 runner 失联失败（多半内存不够）。run 49302824297 的 bench (ms) 14:39 起同样卡在“识别打分”。原因待查（推测 Whisper/大模型在长音频上极慢或死循环），建议取消这些作业，给打分步骤加 timeout-minutes 和分片后重跑。
+  - **本地实验结论（未进 App）**：
+    - 英语真人小样（每语料 4 句）SenseVoice：干净 20.4%，phone 条件 33%（删字为主）；嘈杂长段（>20 秒）SenseVoice 会整段只出一个标点。
+    - GTCRN 降噪放在识别前：干净 20.4→24%、phone 31→37–40%、noisy 53→65%，**更差，不采用**。
+    - 印地语（每语料 40 句，Omnilingual 300M）：17% 句子输出乌尔都文、约 2.5% 输出古吉拉特/孟加拉/奥里亚等文字（App 现在只对乌尔都文做翻译模型改写，其他文字没处理）。给模型 logits 加“只许天城文+拉丁字母”偏置（tests/speech_e2e/omni_script_mask.py 做 ONNX 改图；omni_mask_cmp.py 比较）：25 句/语料词错误率 45.7%→40.8%（打分去 nukta、ँ→ं），实时率不变，还能省掉乌尔都文改写那次翻译调用。要进 App 需：CI 生成改图模型上传 model-mirror、ModelCatalog 给印地语单独模型包、真机验证。
+    - 马来语：FLEURS 27.6%（多为词粘连/拆开），马来西亚自由对话 69.7%（口语基本听不懂），最差，需换模型（mesolitica 马来西亚 Whisper 等候选在上面的工作流里）。
+  - **用户 12-14 后来追加、还没做的要求**：加老挝语（真人为主，FLEURS lo_la 等）；产品重心是各语言↔中文，翻译评分只用带中文人工参考的子集（FLEURS 平行句），没人工参考的只算识别分或单独标注；每条语料标参考答案来源和质量等级、评分分档；马来语口语来源单薄，可用带人工字幕的视频补（视频可用但优先人工标注语料）；中文作源语言（中→X）要有足够真人句；跑完、门禁全过后合进主开发分支出包并告知提交号。
 - 用户验收：待反馈。
 
 ## D-001 2026-12-14 · 试跑：用新流程验收当前安装包（第五轮真机回归）（改造项目工作方式线程 / claude/project-thread-tdjq3p）
