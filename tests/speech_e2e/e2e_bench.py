@@ -29,6 +29,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 import app_chain as ac  # noqa: E402
+import refgrade  # noqa: E402
 
 SR = 16000
 WORD_LANGS = {"en", "vi", "hi", "ms"}
@@ -43,12 +44,26 @@ def read_jsonl(p):
     return [json.loads(l) for l in p.read_text("utf-8").splitlines() if l.strip()]
 
 
-def target_of(lang):
+def target_of(lang, r=None):
+    """翻译方向：外语 → 中文；中文 → 这句指定的外语（refgrade.target_and_ref 按人工参考选），默认英语"""
+    if r is not None and r.get("tgt"):
+        return r["tgt"]
     return "en" if lang == "zh" else "zh"
 
 
 def ref_of(r, lang):
-    return (r.get("en") if lang == "zh" else r.get("zh")) or ""
+    """人工参考译文（没有就是空）"""
+    if "ref_tgt" in r:
+        return r.get("ref_tgt") or ""
+    return refgrade.target_and_ref(r)[1]
+
+
+def annotate(it):
+    """给语料标参考来源/等级和翻译方向（12-14：每条标参考答案来源和质量等级）"""
+    g, src = refgrade.grade(it)
+    tgt, ref = refgrade.target_and_ref(it)
+    it.update(ref_grade=g, ref_src=src, tgt=tgt, ref_tgt=ref)
+    return it
 
 
 # ---------------------------------------------------------------- 文本规范化 / 错误率
@@ -112,12 +127,12 @@ def load_items(data: Path, lang, limit_real=0, seed=20261214):
         rng = random.Random(seed)
         real = [x for v in by.values() for x in (rng.sample(v, limit_real) if len(v) > limit_real else v)]
     for r in real:
-        items.append(dict(r, source="real", group=f"real:{r['corpus']}", wav_path=str(rdir / r["wav"])))
+        items.append(annotate(dict(r, source="real", group=f"real:{r['corpus']}", wav_path=str(rdir / r["wav"]))))
     sdir = data / "synth" / lang
     for r in read_jsonl(sdir / "manifest.jsonl"):
         if (r.get("check_err") or 0) > SYNTH_MAX_CHECK_ERR:
             continue
-        items.append(dict(r, source="synth", group=f"synth:{r.get('style') or r.get('cat')}", wav_path=str(sdir / r["wav"])))
+        items.append(annotate(dict(r, source="synth", group=f"synth:{r.get('style') or r.get('cat')}", wav_path=str(sdir / r["wav"]))))
     return items
 
 
@@ -164,7 +179,8 @@ def cmd_asr(a):
     real_paths = [x["wav_path"] for x in load_items(Path(a.data), lang) if x["source"] == "real"]
     rng = random.Random(7)
     pool = [read_wav(p) for p in rng.sample(real_paths, min(40, len(real_paths)))]
-    print(f"== {lang} 分片 {a.shard or '全部'}：{len(items)} 条 × 条件 {conds} × 档位 {tiers}；人声嘈杂素材 {len(pool)} 条", flush=True)
+    print(f"== {lang} 分片 {a.shard or '全部'}：{len(items)} 条 × 条件 {conds} × 档位 {tiers}；人声嘈杂素材 {len(pool)} 条；"
+          f"噪声库 {sum(len(v) for v in acoustics.bank().by.values())} 段 {sorted(acoustics.bank().by)}", flush=True)
     done = set()
     if os.path.exists(a.out):
         done = {(r["id"], r["cond"], r["tier"]) for r in read_jsonl(a.out)}
@@ -181,7 +197,7 @@ def cmd_asr(a):
                 continue
             if all((it["id"], cond, t) in done for t in tiers):
                 continue
-            x = acoustics.apply(wav, cond, it["id"], pool)
+            x, nmeta = acoustics.apply_meta(wav, cond, it["id"], pool)
             segs = ac.vad_segments(x, vad)
             lid_lang, lid_code = None, ""
             if segs and (lid or sv):
@@ -204,7 +220,9 @@ def cmd_asr(a):
                 asr_s += dt
                 audio_s += sum(len(s) for s in segs) / SR
                 row = {k: it.get(k) for k in ("id", "lang", "source", "group", "corpus", "style", "cat", "topic", "rate", "dlg",
-                                              "spk", "voice", "text", "zh", "en", "keys", "dur", "check_err")}
+                                              "spk", "voice", "text", "zh", "en", "refs", "keys", "dur", "check_err",
+                                              "ref_grade", "ref_src", "tgt", "ref_tgt", "speaker", "accent", "gender")}
+                row.update(nmeta)
                 row.update(cond=cond, tier=t, pack=pack, hyp=hyp, nseg=len(segs), seg_s=[round(len(s) / SR, 2) for s in segs],
                            asr_ms=round(dt * 1000), lid=lid_lang, lid_code=lid_code, partner=partner,
                            urdu=lang == "hi" and ac.has_arabic_script(hyp))
@@ -226,16 +244,20 @@ def cmd_mt(a):
     import adult_lexicon  # noqa
     from eval import app_plan, clean  # noqa
     from mt_eval import ctx_prompt  # noqa
-    lang, tgt = a.lang, target_of(a.lang)
+    lang = a.lang
     rows = [r for f in a.inputs for r in read_jsonl(f) if r["lang"] == lang]
+    for r in rows:
+        if "ref_grade" not in r:
+            annotate(r)
     tiers, conds = set(a.mt_tiers.split(",")), set(a.mt_conds.split(","))
     rows = [r for r in rows if r["tier"] in tiers and r["cond"] in conds]
-    # 真人语料：有参考译文的最多 mt_ref 句，没有参考的每个语料 mt_noref 句（按原文去重，固定种子）
+    # 真人语料：只翻有人工参考译文的（A 档，12-14 用户要求翻译打分只用人工参考），最多 mt_ref 句；
+    # 没有人工参考的（B/C 档）只算识别分，除非 --mt-noref > 0（每个语料翻多少句，以正确原文的译文当参考，只看识别带来的偏差）
     rng = random.Random(11)
     real_ids = collections.defaultdict(list)
     for r in rows:
         if r["source"] == "real" and r["cond"] == "clean" and r["tier"] == "standard":
-            real_ids[(r["corpus"], bool(ref_of(r, lang)))].append(r)
+            real_ids[(r["corpus"], bool(ref_of(r, lang)) and r.get("ref_grade") == "A")].append(r)
     keep = set()
     for (corpus, has_ref), rs in real_ids.items():
         seen, uniq = set(), []
@@ -244,6 +266,8 @@ def cmd_mt(a):
                 seen.add(r["text"])
                 uniq.append(r)
         cap = a.mt_ref if has_ref else a.mt_noref
+        if not cap:
+            continue
         keep |= {r["id"] for r in (rng.sample(uniq, cap) if len(uniq) > cap else uniq)}
     rows = [r for r in rows if r["source"] == "synth" or r["id"] in keep]
     rows.sort(key=lambda r: (r.get("dlg") or "", r["id"]))
@@ -253,7 +277,7 @@ def cmd_mt(a):
             return s
         return s[-40:] if lang in ("zh", "ja", "th") else " ".join(s.split()[-40:])
 
-    def build(text, prev):
+    def build(text, prev, tgt):
         """与 App 一致：成人语境判断（同一段对话前 6 句）、分句、术语表、带前 2 句上文（非成人句去掉带成人说法的上文）"""
         hot = any(adult_lexicon.is_adult(p, lang) for p in prev[-6:])
         adult, segs = app_plan(text, lang, hot)
@@ -285,23 +309,23 @@ def cmd_mt(a):
             hist[("gold",) + gkey].append(r["text"])
         prev_g = gold_seen[r["id"]]
         prev_h = hist[key]
-        gk = (r["text"], tuple(prev_g[-6:]))
+        gk = (r["text"], tuple(prev_g[-6:]), r["tgt"])
         if gk not in gold_cache:
-            adult, segs, ps = build(r["text"], prev_g)
+            adult, segs, ps = build(r["text"], prev_g, r["tgt"])
             gold_cache[gk] = len(meta)
             jobs.extend(ps)
-            meta.append(("gold", gk, adult, len(ps)))
+            meta.append(("gold", gk, adult, len(ps), r["tgt"]))
         if r["hyp"].strip() and not ac.is_unclear(r["hyp"]):
-            adult, segs, ps = build(r["hyp"], prev_h)
+            adult, segs, ps = build(r["hyp"], prev_h, r["tgt"])
             r["_job"] = len(meta)
             jobs.extend(ps)
-            meta.append(("hyp", r["id"], adult, len(ps)))
+            meta.append(("hyp", r["id"], adult, len(ps), r["tgt"]))
         r["_gold"] = gold_cache[gk]
         prev_h.append(r["hyp"])
-    print(f"== {lang}→{tgt}：{len(rows)} 条识别结果，翻译请求 {len(jobs)} 个（正确原文 {len(gold_cache)} 句）", flush=True)
+    print(f"== {lang}→{sorted({r['tgt'] for r in rows})}：{len(rows)} 条识别结果，翻译请求 {len(jobs)} 个（正确原文 {len(gold_cache)} 句）", flush=True)
     outs = run_cli(a, [j.replace("\n", "\\n") for j in jobs])
     res, k = [], 0
-    for kind, ref, adult, n in meta:
+    for kind, ref, adult, n, tgt in meta:
         part = outs[k:k + n]
         k += n
         res.append(dict(text=segment.join([clean(o["out"]) for o in part], tgt) if n > 1 else clean(part[0]["out"]),
@@ -317,6 +341,7 @@ def cmd_mt(a):
             else:
                 r.update(mt_hyp="", mt_ms=0, mt_first_ms=None, mt_adult=False)
             r["ref_tgt"] = ref_of(r, lang)
+            r["dir"] = f"{lang}→{r['tgt']}"
             fo.write(json.dumps(r, ensure_ascii=False) + "\n")
 
 
@@ -389,8 +414,9 @@ def cmd_score(a):
         r["keys_asr"] = [key_in(k[0], r["hyp"], r["lang"]) for k in (r.get("keys") or [])]
     # COMET：参考译文优先；没有参考的用“正确原文的译文”当参考（衡量识别造成的偏差）
     for r in mt_rows:
-        r["ref_used"] = r["ref_tgt"] or r["mt_gold"]
-        r["ref_kind"] = "ref" if r["ref_tgt"] else "gold"
+        human = r["ref_tgt"] and (r.get("ref_grade") in ("A", "S") or r["source"] == "synth")
+        r["ref_used"] = r["ref_tgt"] if human else r["mt_gold"]
+        r["ref_kind"] = "ref" if human else "gold"
     if a.comet:
         trip, idx = [], []
         for i, r in enumerate(mt_rows):
@@ -407,17 +433,19 @@ def cmd_score(a):
         if r["ref_kind"] == "ref":
             r["f_gold"] = round(chrf(r["mt_gold"], r["ref_used"]), 1)
         keys = r.get("keys") or []
-        tl = target_of(r["lang"])
+        tl = target_of(r["lang"], r)
         r["keys_mt"] = [alt_in(k[1], r["mt_hyp"], tl) for k in keys]
         r["keys_mt_gold"] = [alt_in(k[1], r["mt_gold"], tl) for k in keys]
 
     summary = {}
     L = ["# 整链路测试报告（真人录音为主 + 合成补缺，按 App 方式识别 + 翻译）", "",
-         "- 条件：clean = 原样；phone = 另一台手机外放 + 房间混响 + 咖啡馆式底噪（SNR 15–22 dB）；noisy = 远场 + 街头/餐馆底噪（SNR 6–10 dB）。",
+         "- 条件：clean = 原样；phone = 另一台手机外放 + 房间混响 + 真实餐厅/室内底噪（SNR 15–22 dB）+ App 朗读回声残留；"
+         "noisy = 真实噪声/背景声库（餐厅、街道、公交地铁、音乐电视、风雨、室内、人群嘈杂）× 信噪比 20/10/5/0 dB 按句轮换，近/远场混响。",
+         "- 参考等级：A = 人工转写 + 人工平行译文（翻译只用这一档打分）；B = 人工转写；C = 弱参考（字幕对齐/众包/来源不明）；S = 合成补缺台词。",
          "- 识别错误率：中日韩泰按字、英越印地马来按词（去标点、不分大小写；数字写法不同也算错，所以带数字多的语料偏高）。整句漏 = 整句一个字都没识别出来。",
          "- 语种判断：自动模式下（对方语言 + 中文；中文测试用中文 + 英语）App 判断的说话语种是否正确。",
          "- 整链路：COMET（wmt22-comet-da）/chrF；“从原文”= 把正确原文喂给翻译，“从录音”= 把识别结果喂给翻译，差值就是识别造成的损失。"
-         "没有参考译文的真人语料用“从原文”的译文当参考（只看识别带来的偏差）。", ""]
+         "真人语料只有 A 档进翻译打分；合成台词用我们写的中文参考（S 档，只作参考）。", ""]
     for lang in langs:
         ar = [r for r in asr_rows if r["lang"] == lang]
         mr = [r for r in mt_rows if r["lang"] == lang]
@@ -452,6 +480,47 @@ def cmd_score(a):
             au = sum(sum(r["seg_s"]) for r in rt)
             s.setdefault("rtf", {})[t] = round(ms / max(au, 1e-9), 3)
             L += ["", f"实时率 {s['rtf'][t]}（CI CPU）。", ""]
+            # 按参考等级
+            L += ["| 参考等级 | 句数 | " + " | ".join(conds) + " |", "|---|---|" + "---|" * len(conds)]
+            for gr in ("A", "B", "C", "S"):
+                sel = [r for r in rt if r.get("ref_grade", "S" if r["source"] == "synth" else "C") == gr]
+                if not sel:
+                    continue
+                cells = []
+                for c in conds:
+                    x = [r for r in sel if r["cond"] == c]
+                    m = agg_asr(x, lang) if x else None
+                    if m:
+                        s.setdefault("asr_grade", {}).setdefault(t, {}).setdefault(gr, {})[c] = m
+                    cells.append(f"{m['err']}" if m else "—")
+                L.append(f"| {refgrade.GRADE_ZH[gr]} | {len([r for r in sel if r['cond'] == conds[0]])} | " + " | ".join(cells) + " |")
+            # 噪声类别 × 信噪比（noisy 条件）
+            nz = [r for r in rt if r["cond"] == "noisy" and r.get("noise")]
+            if nz:
+                import acoustics
+                snrs = sorted({r["snr"] for r in nz if r.get("snr") is not None}, reverse=True)
+                L += ["", f"噪声类别 × 信噪比（noisy，{'真人+合成'}，错误率 %，括号内句数）：", "",
+                      "| 噪声 | " + " | ".join(f"{x} dB" for x in snrs) + " | 合计 |", "|---|" + "---|" * (len(snrs) + 1)]
+                for cat in list(acoustics.NOISE_CATS) + ["synthetic"]:
+                    sel = [r for r in nz if r["noise"] == cat]
+                    if not sel:
+                        continue
+                    cells = []
+                    for x in snrs:
+                        xs = [r for r in sel if r.get("snr") == x]
+                        if xs:
+                            m = agg_asr(xs, lang)
+                            s.setdefault("asr_noise", {}).setdefault(t, {}).setdefault(cat, {})[str(x)] = m["err"]
+                            cells.append(f"{m['err']}（{len(xs)}）")
+                        else:
+                            cells.append("—")
+                    m = agg_asr(sel, lang)
+                    L.append(f"| {acoustics.NOISE_CAT_ZH.get(cat, cat)} | " + " | ".join(cells) + f" | {m['err']}（{len(sel)}） |")
+                L.append("| 全部 | " + " | ".join(f"{agg_asr([r for r in nz if r.get('snr') == x], lang)['err']}" for x in snrs)
+                         + f" | {agg_asr(nz, lang)['err']} |")
+                for x in snrs:
+                    s.setdefault("asr_snr", {}).setdefault(t, {})[str(x)] = agg_asr([r for r in nz if r.get("snr") == x], lang)["err"]
+            L.append("")
         lid = [r for r in ar if r["tier"] == "standard" and r.get("lid")]
         if lid:
             L += ["### 自动模式语种判断（对方语言 vs 中文）", "", "| 来源 | " + " | ".join(conds) + " |", "|---|" + "---|" * len(conds)]
@@ -473,9 +542,16 @@ def cmd_score(a):
             L += ["### 整链路翻译（标准档识别 + Hy-MT3-1.8B）", "",
                   "| 来源 | 条件 | 句数 | COMET 从原文 | COMET 从录音 | 识别损失 | chrF 从原文 / 从录音 | 关键信息命中 从原文 / 从录音 | 每句翻译耗时 |",
                   "|---|---|---|---|---|---|---|---|---|"]
-            for g in sorted({r["group"] for r in mr}) + ["全部"]:
+            def match(r, g):
+                if g == "全部":
+                    return True
+                if g.startswith("方向 "):
+                    return r.get("dir") == g[3:] and r["source"] == "real"
+                return r["group"] == g
+            dirs = [f"方向 {d}" for d in sorted({r.get("dir") for r in mr if r["source"] == "real" and r.get("dir")})]
+            for g in sorted({r["group"] for r in mr}) + dirs + ["全部"]:
                 for c in conds:
-                    x = [r for r in mr if (r["group"] == g or g == "全部") and r["cond"] == c and r["tier"] == "standard"]
+                    x = [r for r in mr if match(r, g) and r["cond"] == c and r["tier"] == "standard"]
                     if not x:
                         continue
                     xr = [r for r in x if r["ref_kind"] == "ref"]
@@ -527,7 +603,7 @@ def main():
     p.add_argument("--out", required=True)
     p.add_argument("--shard", default="")
     p.add_argument("--conds", default="clean,phone,noisy")
-    p.add_argument("--real-conds", default="clean,phone", help="真人录音跑哪些条件（本身就带真实环境，默认不再加远场嘈杂）")
+    p.add_argument("--real-conds", default="clean,phone,noisy", help="真人录音跑哪些条件（12-14 起真人也混真实噪声）")
     p.add_argument("--tiers", default="standard,high")
     p.add_argument("--limit-real", type=int, default=0, help="每个真人语料最多多少句（0 = 全部）")
     p.add_argument("--threads", type=int, default=os.cpu_count() or 4)
@@ -541,7 +617,7 @@ def main():
     p.add_argument("--mt-tiers", default="standard")
     p.add_argument("--mt-conds", default="clean,phone,noisy")
     p.add_argument("--mt-ref", type=int, default=400, help="有参考译文的真人语料最多翻多少句（按原文去重）")
-    p.add_argument("--mt-noref", type=int, default=120, help="没有参考译文的真人语料每个语料翻多少句")
+    p.add_argument("--mt-noref", type=int, default=0, help="没有人工参考译文的真人语料每个语料翻多少句（默认 0：只算识别分）")
     p.add_argument("--no-context", dest="context", action="store_false")
     p.add_argument("inputs", nargs="+")
     p = sp.add_parser("score")

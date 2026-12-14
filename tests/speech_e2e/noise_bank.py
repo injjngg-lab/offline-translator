@@ -156,7 +156,8 @@ def demand(bank, cache):
             # 每个环境取 2 个声道（不同麦克风位置，算两段不同录音）
             if not cat or per_env[env] >= 2 or not ch.startswith(("ch01", "ch09")):
                 continue
-            x = decode(r["audio"]["bytes"])
+            au = r["audio"]
+            x = decode(au["bytes"] if isinstance(au, dict) else au)
             if bank.add(cat, f"demand-{env.lower()}", x, "CC-BY-4.0", f"DEMAND {env}", max_s=150):
                 per_env[env] += 1
     log(f"  DEMAND 环境×段：{dict(per_env)}")
@@ -261,7 +262,7 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     bank = Bank(a.out)
     fails = []
-    for fn in (chime3, demand, esc50, musan, music):
+    for fn in (demand, chime3, musan, music, esc50):   # 长段实录优先，ESC-50 短片补缺
         try:
             log(f"== {fn.__name__}")
             fn(bank, a.cache)

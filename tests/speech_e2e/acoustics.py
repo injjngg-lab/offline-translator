@@ -4,9 +4,16 @@
   clean  ：原样，只在前后补静音（App 收音是连续的，句子前后总有一段环境声）；
   phone  ：对方的声音从另一台手机外放出来（小喇叭：300–7000 Hz 带通、3 kHz 附近略突出、轻微削波），
            在普通房间里（混响 RT60 0.25–0.5 秒），咖啡馆式底噪（远处人声嘈杂 + 粉红噪声，SNR 15–22 dB），手机麦克风自动增益；
-  noisy  ：远场 + 嘈杂：人站得远（混响 RT60 0.5–0.8 秒、直达声弱），街头/餐馆底噪（人声嘈杂 + 低频轰鸣，SNR 6–10 dB）。
-人声嘈杂用同语种其他真人录音叠出来（4–6 个人同时说，听得出是人声但听不清内容），更接近真实场景里的干扰。
+  noisy  ：真实噪声/背景声（12-14 用户要求“语料添加噪音、底噪、背景声”）：从 noise-bank（noise_bank.py，DEMAND/CHiME-3/
+           ESC-50/MUSAN/音乐的实录）里按句子轮换类别 × 信噪比档混进去，人随机站近/站远（混响 RT60 0.2–0.8 秒）。
+           类别 NOISE_CATS（餐厅、街道、交通、音乐电视、风雨、室内、人声嘈杂），信噪比 SNRS（20/10/5/0 dB），
+           两者按句子 id 独立轮换，所以每个“类别×信噪比”格子句数差不多，报告里分档统计。
+  phone 也改用真实底噪（餐厅/室内），并叠一点 App 自己朗读漏进麦克风的回声（回声抑制没消干净的残留）。
+人声嘈杂用同语种其他真人录音叠出来（4–8 个人同时说，听得出是人声但听不清内容）。
+没有 noise-bank 时退回原来的合成噪声（类别记为 synthetic）。
 """
+import json
+import os
 import zlib
 
 import numpy as np
@@ -14,6 +21,63 @@ from scipy import signal
 
 SR = 16000
 CONDITIONS = ("clean", "phone", "noisy")
+NOISE_CATS = ("restaurant", "street", "transport", "music_tv", "wind_rain", "indoor", "babble")
+NOISE_CAT_ZH = {"restaurant": "餐厅人声", "street": "街道车流", "transport": "公交地铁", "music_tv": "音乐电视",
+                "wind_rain": "风声雨声", "indoor": "室内底噪", "babble": "人群嘈杂", "synthetic": "合成噪声"}
+SNRS = (20, 10, 5, 0)
+
+
+class NoiseBank:
+    """noise-bank 目录（manifest.jsonl + 各类 flac）。按需读文件、缓存。"""
+
+    def __init__(self, root):
+        self.root = root
+        self.by = {}
+        self._cache = {}
+        mf = os.path.join(root, "manifest.jsonl") if root else ""
+        if mf and os.path.exists(mf):
+            for l in open(mf, encoding="utf-8"):
+                r = json.loads(l)
+                self.by.setdefault(r["cat"], []).append(r)
+
+    def __bool__(self):
+        return bool(self.by)
+
+    def clip(self, cat, n, rng):
+        """取 n 个采样点的一段 cat 类噪声（随机文件、随机起点，不够长就首尾相接）；没有这类返回 None"""
+        items = self.by.get(cat)
+        if not items:
+            return None
+        r = items[int(rng.integers(len(items)))]
+        x = self._cache.get(r["file"])
+        if x is None:
+            import soundfile as sf
+            x, sr = sf.read(os.path.join(self.root, r["file"]), dtype="float32")
+            if x.ndim > 1:
+                x = x.mean(axis=1)
+            if len(self._cache) > 200:
+                self._cache.clear()
+            self._cache[r["file"]] = x
+        reps = int(np.ceil(n / len(x))) + 1
+        st = int(rng.integers(0, len(x)))
+        return np.tile(x, reps)[st:st + n].astype(np.float32)
+
+
+_BANK = None
+
+
+def bank(root=None):
+    """全局噪声库：默认读环境变量 NOISE_BANK（目录）"""
+    global _BANK
+    if _BANK is None or (root and _BANK.root != root):
+        _BANK = NoiseBank(root or os.environ.get("NOISE_BANK", ""))
+    return _BANK
+
+
+def noise_plan(key):
+    """这句在 noisy 条件下用哪类噪声、多大信噪比（类别和信噪比按 id 独立轮换，可重复）"""
+    h1, h2 = zlib.crc32(f"{key}|cat".encode()), zlib.crc32(f"{key}|snr".encode())
+    return NOISE_CATS[h1 % len(NOISE_CATS)], SNRS[h2 % len(SNRS)]
 
 
 def _rng(key, cond):
@@ -93,6 +157,63 @@ def agc(x, rng, target=None):
 
 def apply(wav, cond, key, pool=None, lead=0.6, trail=1.2):
     """wav：16 kHz 单声道 float32；返回加了前后环境声的一段录音"""
+    return apply_meta(wav, cond, key, pool, lead, trail)[0]
+
+
+def apply_meta(wav, cond, key, pool=None, lead=0.6, trail=1.2):
+    """同 apply，另外返回这句用了什么噪声：{"noise": 类别, "snr": dB, "rt60": 秒}（clean 为空）"""
+    nb = bank()
+    if nb and cond in ("phone", "noisy"):
+        return _apply_real(wav, cond, key, pool, nb, lead, trail)
+    meta = {} if cond == "clean" else {"noise": "synthetic"}
+    return _apply_synth(wav, cond, key, pool, lead, trail), meta
+
+
+def _apply_real(wav, cond, key, pool, nb, lead, trail):
+    rng = _rng(key, cond + "|real")
+    x = wav.astype(np.float32)
+    x = x / (np.abs(x).max() + 1e-9) * 0.5
+    pre, post = np.zeros(int(lead * SR), np.float32), np.zeros(int(trail * SR), np.float32)
+    if cond == "phone":
+        x = small_speaker(x, rng)
+        y = np.concatenate([pre, x, post])
+        rt = float(rng.uniform(0.25, 0.5))
+        y = signal.fftconvolve(y, rir(rt, rng, direct=1.0))[: len(y)].astype(np.float32)
+        cat = "restaurant" if rng.random() < 0.5 else "indoor"
+        nz = nb.clip(cat, len(y), rng)
+        if nz is None:
+            nz = babble(len(y), pool, rng)
+            cat = "babble"
+        snr = float(rng.uniform(15, 22))
+        y = _mix(y, nz, snr)
+        # App 自己朗读的回声残留：另一段人声（经小喇叭+房间），比对方声音低 15–25 dB
+        if pool:
+            e = pool[int(rng.integers(len(pool)))]
+            e = small_speaker(np.tile(e, int(np.ceil(len(y) / max(len(e), 1))) + 1)[: len(y)], rng)
+            e = signal.fftconvolve(e, rir(0.3, rng, direct=0.5))[: len(y)].astype(np.float32)
+            y = _mix(y, e, float(rng.uniform(15, 25)))
+        return agc(y, rng), {"noise": cat, "snr": round(snr), "rt60": round(rt, 2)}
+    cat, snr = noise_plan(key)
+    y = np.concatenate([pre, x, post])
+    far = rng.random() < 0.5
+    rt = float(rng.uniform(0.5, 0.8) if far else rng.uniform(0.2, 0.4))
+    y = signal.fftconvolve(y, rir(rt, rng, direct=0.4 if far else 1.0))[: len(y)].astype(np.float32)
+    if cat == "babble":
+        nz = babble(len(y), pool, rng, (5, 8))
+    else:
+        nz = nb.clip(cat, len(y), rng)
+        if nz is None:
+            nz, cat = babble(len(y), pool, rng, (5, 8)), "babble"
+        elif cat == "music_tv" and pool and rng.random() < 0.5:
+            # 电视：音乐/配乐上叠一个人说话（同语种另一段录音，经电视喇叭）
+            tv = pool[int(rng.integers(len(pool)))]
+            tv = np.tile(tv, int(np.ceil(len(y) / max(len(tv), 1))) + 1)[: len(y)]
+            tv = small_speaker(tv, rng)
+            nz = nz / (np.sqrt(np.mean(nz ** 2)) + 1e-9) + 0.8 * tv / (np.sqrt(np.mean(tv ** 2)) + 1e-9)
+    return agc(_mix(y, nz, snr), rng), {"noise": cat, "snr": snr, "rt60": round(rt, 2), "far": far}
+
+
+def _apply_synth(wav, cond, key, pool=None, lead=0.6, trail=1.2):
     rng = _rng(key, cond)
     x = wav.astype(np.float32)
     x = x / (np.abs(x).max() + 1e-9) * 0.5
