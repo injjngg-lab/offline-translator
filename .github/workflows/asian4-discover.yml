@@ -1,0 +1,44 @@
+name: 日韩泰越：找可用的真人录音数据集和模型包结构
+on:
+  push:
+    branches: [ claude/project-thread-63krzl ]
+    paths: [ '.github/workflows/asian4-discover.yml' ]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 探测数据集
+        run: |
+          for d in japanese-asr/ja_asr.reazonspeech_test japanese-asr/ja_asr.jsut_basic5000 reazon-research/reazonspeech \
+                   joujiboi/japanese-anime-speech-v2 joujiboi/japanese-anime-speech japanese-asr/ja_asr.common_voice_8_0 \
+                   Bingsu/zeroth-korean kresnik/zeroth_korean Junhoee/KsponSpeech_eval \
+                   SLSCU/thai-dialect-corpus scb10x/thai-dialect-asr biodatlab/thai-dialect wanchichen/thai-dialect \
+                   linhtran92/viet_bud500 doof-ferb/fpt_fosd doof-ferb/vlsp2020_vinai_100h AILAB-VNUHCM/vivos \
+                   google/fleurs mozilla-foundation/common_voice_17_0 ; do
+            code=$(curl -s -o info.json -w '%{http_code}' "https://huggingface.co/api/datasets/$d")
+            gated=$(jq -r '.gated // "?"' info.json 2>/dev/null)
+            echo "## $d  http=$code gated=$gated" >> found.md
+            if [ "$code" = 200 ]; then
+              jq -r '.siblings[].rfilename' info.json 2>/dev/null | grep -iE 'test|eval|dev|valid|\.tsv|\.csv|readme' | head -25 >> found.md
+              curl -s "https://huggingface.co/api/datasets/$d/parquet" | head -c 1500 >> found.md; echo >> found.md
+            fi
+          done
+          cat found.md >> "$GITHUB_STEP_SUMMARY"
+      - name: 看候选模型包的文件结构
+        run: |
+          B=https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models
+          for m in sherpa-onnx-nemo-haas-ja-v1.0-int8 sherpa-onnx-zipformer-ja-reazonspeech-2024-08-01 sherpa-onnx-moonshine-base-ja-quantized-2026-02-27 \
+                   sherpa-onnx-cohere-transcribe-2.0-nano-int8 sherpa-onnx-funasr-nano-int8-2025-12-30 sherpa-onnx-streaming-zipformer-ar_en_id_ja_ru_th_vi_zh-2025-02-10 \
+                   sherpa-onnx-cohere-transcribe-14-lang-int8-2026-04-01; do
+            echo "## $m" >> layout.md
+            curl -fsSL "$B/$m.tar.bz2" | tar tjv 2>/dev/null | awk '{print $3, $6}' | grep -v test_wavs | head -30 >> layout.md || echo "失败" >> layout.md
+            curl -fsSL "$B/$m.tar.bz2" | tar xj --wildcards '*README*' '*.md' 2>/dev/null; find . -path "./$m*" -iname '*readme*' -exec head -60 {} \; >> layout.md 2>/dev/null || true
+          done
+          cat layout.md >> "$GITHUB_STEP_SUMMARY"
+      - name: 上传
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view asian4-bench -R ${{ github.repository }} >/dev/null 2>&1 || gh release create asian4-bench -R ${{ github.repository }} --prerelease --title "日韩泰越专项实测结果" --notes "日语/韩语/泰语/越南语识别与翻译专项测试报告"
+          gh release upload asian4-bench found.md layout.md -R ${{ github.repository }} --clobber
