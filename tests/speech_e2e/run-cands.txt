@@ -1,0 +1,6 @@
+# 推送这个文件触发“识别候选实测”工作流（speech-e2e-hims-asr.yml）
+langs=ko zh ja
+cands=app-ko,app-ko-gtcrn,app-ko-dpdf,sv2024-ko,sv2025,whisper-turbo-ko,qwen3-asr,dolphin-base,app-zh,app-zh-gtcrn,app-zh-dpdf,paraformer-zh,firered2-ctc,app-ja,app-ja-gtcrn,app-ja-dpdf
+conds=clean,phone,noisy
+limit=60
+budget=110

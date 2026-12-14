@@ -32,7 +32,12 @@ import app_chain as ac  # noqa: E402
 
 SR = 16000
 K2 = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models"
-LANG_ZH = {"hi": "印地语", "ms": "马来语", "lo": "老挝语"}
+LANG_ZH = {"hi": "印地语", "ms": "马来语", "lo": "老挝语", "zh": "中文", "en": "英语", "ja": "日语", "ko": "韩语",
+           "vi": "越南语", "th": "泰语"}
+CHAR_LANGS = ("zh", "ja", "ko", "th", "lo")   # 按字算错误率（同 e2e_bench）
+DENOISE_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/speech-enhancement-models"
+# 降噪前端（sherpa-onnx OfflineSpeechDenoiser，16k）：名字 → 模型文件
+DENOISERS = {"gtcrn": "gtcrn_simple.onnx", "dpdf": "dpdfnet2.onnx", "dpdfb": "dpdfnet_baseline.onnx"}
 
 # ---------------------------------------------------------------- 候选模型
 # kind：omni / nemo_ctc / zip_tdt / zip_ctc / whisper / moonshine / online_tdt
@@ -100,6 +105,31 @@ cand("zipth", ["lo"], "zip_tdt", "k2:" + ac.M_ZIP_TH, {"lo": "lo"},
 for nm, base in [("base", "base"), ("medium", "medium")]:
     cand(f"whisper-lo-{nm}", ["lo"], "whisper", f"whisper-hf:alphaedge-ai/whisper-{nm}-lao-16384", {"lo": "lo"},
          f"alphaedge-ai Whisper {nm} 老挝语微调（自定义 16384 词表，本工作流转换 int8，可能转不了）", base=base)
+
+
+# 12-14 基线 base-v4：韩语 Moonshine tiny 干净 9.6%，外放 58.7%、嘈杂 68.9%（插字/乱字为主），中文 SenseVoice 嘈杂 38%，
+# 日语 HAAS 嘈杂 26%。对比：App 现用 + 降噪前端（GTCRN / DPDFNet）、其他离线模型，全部按 clean/phone/noisy 三种条件测。
+# kind=app：按 App 方式加载（app_chain.build_recognizer，dir 必须是 App 的模型包名）
+for lg, pack, nm in [("ko", ac.M_MOONSHINE_KO, "Moonshine tiny 韩语"), ("zh", ac.M_SENSEVOICE, "SenseVoice 2024"),
+                     ("ja", ac.M_HAAS_JA, "HAAS 日语"), ("en", ac.M_PARAKEET_EN, "Parakeet TDT 0.6B v2"),
+                     ("vi", ac.M_ZIP_VI, "Zipformer 越南语"), ("th", ac.M_ZIP_TH, "Zipformer 泰语")]:
+    cand(f"app-{lg}", [lg], "app", "k2:" + pack, {lg: lg}, f"App 现用标准档：{nm}", ctrl=True, dir=pack)
+    for dn, dnm in [("gtcrn", "GTCRN（0.5 MB）"), ("dpdf", "DPDFNet-2")]:
+        cand(f"app-{lg}-{dn}", [lg], "app", "k2:" + pack, {lg: lg}, f"App 现用 {nm} + 识别前降噪 {dnm}", dir=pack, denoise=dn)
+cand("sv2024-ko", ["ko"], "app", "k2:" + ac.M_SENSEVOICE, {"ko": "ko"}, "SenseVoice 2024 int8（App 中文用的那个）认韩语",
+     dir=ac.M_SENSEVOICE)
+cand("sv2025", ["ko", "zh"], "sense_voice", "k2:sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09", {"ko": "ko", "zh": "zh"},
+     "SenseVoice 2025-09-09 int8（新版）")
+cand("whisper-turbo-ko", ["ko"], "whisper", "k2:sherpa-onnx-whisper-turbo", {"ko": "ko"},
+     "Whisper large-v3-turbo int8（以前整段 4.7%，但慢 10 倍）", dir="whisper-turbo")
+cand("qwen3-asr", ["ko", "zh"], "qwen3", "k2:sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25", {"ko": "ko", "zh": "zh"},
+     "Qwen3-ASR 0.6B int8（以前韩语整段 8.6%）")
+cand("dolphin-base", ["ko", "zh"], "dolphin_ctc", "k2:sherpa-onnx-dolphin-base-ctc-multi-lang-int8-2025-04-02",
+     {"ko": "ko", "zh": "zh"}, "Dolphin base CTC int8（东方 40 语 + 中文方言）")
+cand("paraformer-zh", ["zh"], "paraformer", "k2:sherpa-onnx-paraformer-zh-int8-2025-10-07", {"zh": "zh"},
+     "Paraformer 中文 int8 2025-10-07（FunASR 大规模中文）")
+cand("firered2-ctc", ["zh"], "fire_red_ctc", "k2:sherpa-onnx-fire-red-asr2-ctc-zh_en-int8-2026-02-25", {"zh": "zh"},
+     "FireRedASR2 CTC 中英 int8（520 MB）")
 
 
 # push 触发时用的参数（workflow_dispatch 可以覆盖）：cands 空 = 全部；pack = 测完后打包上传到 release speech-e2e 的候选
@@ -207,7 +237,23 @@ class Rec:
         k, o = c["kind"], c["opts"]
         tok = _f(d, "*tokens.txt", required=False)
         self.stream_opts = {}
-        if k == "omni":
+        if k == "app":
+            self.r = ac.build_recognizer(d, lang, threads, HERE.parents[1] / "app/src/main/assets")
+        elif k == "sense_voice":
+            self.r = so.OfflineRecognizer.from_sense_voice(model=_f(d, "model*.onnx"), tokens=tok, language="auto",
+                                                           use_itn=True, num_threads=threads)
+        elif k == "qwen3":
+            tz = _f(d, "*tokenizer*.json", required=False) or _f(d, "*vocab.json")
+            self.r = so.OfflineRecognizer.from_qwen3_asr(
+                conv_frontend=_f(d, "*conv*frontend*.onnx"), encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
+                tokenizer=str(Path(tz).parent), num_threads=threads)
+        elif k == "dolphin_ctc":
+            self.r = so.OfflineRecognizer.from_dolphin_ctc(model=_f(d, "model*.onnx"), tokens=tok, num_threads=threads)
+        elif k == "paraformer":
+            self.r = so.OfflineRecognizer.from_paraformer(paraformer=_f(d, "model*.onnx"), tokens=tok, num_threads=threads)
+        elif k == "fire_red_ctc":
+            self.r = so.OfflineRecognizer.from_fire_red_asr_ctc(model=_f(d, "*.onnx"), tokens=tok, num_threads=threads)
+        elif k == "omni":
             self.r = so.OfflineRecognizer.from_omnilingual_asr_ctc(model=_f(d, "model*.onnx"), tokens=tok, num_threads=threads)
         elif k == "nemo_ctc":
             self.r = so.OfflineRecognizer.from_nemo_ctc(model=_f(d, "*.onnx"), tokens=tok, num_threads=threads)
@@ -254,7 +300,28 @@ class Rec:
         return s.result.text
 
 
-def post(text, lang):
+def build_denoiser(models: Path, name, threads=2):
+    import sherpa_onnx as so
+    f = str(models / "_denoise" / DENOISERS[name])
+    mc = so.OfflineSpeechDenoiserModelConfig(num_threads=threads)
+    if name == "gtcrn":
+        mc.gtcrn = so.OfflineSpeechDenoiserGtcrnModelConfig(model=f)
+    else:
+        mc.dpdfnet = so.OfflineSpeechDenoiserDpdfNetModelConfig(model=f)
+    return so.OfflineSpeechDenoiser(so.OfflineSpeechDenoiserConfig(model=mc))
+
+
+def denoise(dn, wav):
+    out = dn(wav, SR)
+    y = np.asarray(out.samples, dtype=np.float32)
+    if out.sample_rate != SR:
+        y = np.interp(np.linspace(0, len(y) - 1, int(len(y) * SR / out.sample_rate)), np.arange(len(y)), y).astype(np.float32)
+    return y
+
+
+def post(text, lang, c=None):
+    if c and c["kind"] == "app":
+        return ac.post(text, lang, c["opts"]["dir"])
     t = re.sub(r"<(hi|ta|te|ur|en|ms|lo|th)>", " ", text or "")
     t = re.sub(r"\s+", " ", t)
     return ac.cleanup(t, lang)
@@ -356,6 +423,14 @@ def cmd_fetch(a):
     keys = a.cands.split(",") if a.cands else None
     seen = set()
     for c in cands_for(a.lang, keys, a.group):
+        if c["opts"].get("denoise"):
+            dfile = models / "_denoise" / DENOISERS[c["opts"]["denoise"]]
+            if not dfile.exists():
+                dfile.parent.mkdir(parents=True, exist_ok=True)
+                try:
+                    sh(f"curl -fsSL --retry 3 -o '{dfile}' '{DENOISE_URL}/{dfile.name}'")
+                except Exception as e:  # noqa
+                    log.append(dict(cand=c["key"], ok=False, s=0, error=f"降噪模型下载失败：{e}"[:300]))
         k, src = c["opts"].get("dir", c["key"]), c["src"]
         d = models / k
         if k in seen:
@@ -406,28 +481,35 @@ def cmd_bench(a):
         items = [x for x in items if x["corpus"] in a.corpora.split(",")]
     if a.max_items:
         items = items[:a.max_items]
+    conds = a.conds.split(",")
+    pool = []
+    if conds != ["clean"]:   # 外放/嘈杂：同 e2e_bench asr（真实噪声库 NOISE_BANK，人声嘈杂素材固定挑 40 条真人录音）
+        import random
+        rng = random.Random(7)
+        paths = [x["wav_path"] for x in eb.load_items(Path(a.data), lang) if x["source"] == "real"]
+        pool = [eb.read_wav(p_) for p_ in rng.sample(paths, min(40, len(paths)))]
     t0 = time.time()
-    segs = {}
+    wavs = {}
     for it in items:
         try:
-            segs[it["id"]] = ac.vad_segments(eb.read_wav(it["wav_path"]), vad)
+            wavs[it["id"]] = eb.read_wav(it["wav_path"])
         except Exception as e:  # noqa
             print(f"  读不了 {it['wav_path']}：{e}", flush=True)
-    items = [x for x in items if x["id"] in segs]
+    items = [x for x in items if x["id"] in wavs]
     cnt = collections.Counter(x["corpus"] for x in items)
-    print(f"== {lang}：{len(items)} 句 {dict(cnt)}，切段用时 {time.time() - t0:.0f}s", flush=True)
+    print(f"== {lang}：{len(items)} 句 {dict(cnt)} × 条件 {conds}，读取用时 {time.time() - t0:.0f}s", flush=True)
     done = collections.defaultdict(set)
     if os.path.exists(a.out):
         for l in open(a.out, encoding="utf-8"):
             r = json.loads(l)
             if r.get("type") == "row":
-                done[r["cand"]].add(r["id"])
+                done[r["cand"]].add((r["id"], r.get("cond", "clean")))
     fo = open(a.out, "a", encoding="utf-8")
     keys = a.cands.split(",") if a.cands else None
     for c in cands_for(lang, keys, a.group):
         k = c["key"]
         d = models / c["opts"].get("dir", k)
-        todo = [x for x in items if x["id"] not in done[k]]
+        todo = [(x, cd) for x in items for cd in conds if (x["id"], cd) not in done[k]]
         if not todo:
             print(f"== {k} 已测完", flush=True)
             continue
@@ -443,6 +525,7 @@ def cmd_bench(a):
         try:
             rec = Rec(c, d, lang, a.threads)
             rec.decode(np.zeros(SR, dtype=np.float32))
+            dn = build_denoiser(models, c["opts"]["denoise"], a.threads) if c["opts"].get("denoise") else None
         except Exception as e:  # noqa
             meta["error"] = f"sherpa-onnx 2.0.4 加载失败：{type(e).__name__}: {e}"[:600]
             fo.write(json.dumps(meta, ensure_ascii=False) + "\n")
@@ -453,12 +536,19 @@ def cmd_bench(a):
         fo.write(json.dumps(meta, ensure_ascii=False) + "\n")
         print(f"== {k}（{meta['size_mb']} MB，加载 {meta['load_s']}s）：{len(todo)} 句", flush=True)
         t_start, asr_s, audio_s, n = time.time(), 0.0, 0.0, 0
-        for i, it in enumerate(todo):
+        import acoustics
+        dn_s = 0.0
+        for i, (it, cond) in enumerate(todo):
             if a.budget_min and time.time() - t_start > a.budget_min * 60:
                 print(f"  {k} 超过时间预算 {a.budget_min} 分钟，停在 {i}/{len(todo)}", flush=True)
                 fo.write(json.dumps(dict(type="meta", cand=k, lang=lang, truncated=i), ensure_ascii=False) + "\n")
                 break
-            ss = segs[it["id"]]
+            x, nmeta = acoustics.apply_meta(wavs[it["id"]], cond, it["id"], pool)
+            if dn is not None:   # 降噪算进识别耗时（App 里也是每段多这一步）
+                t2 = time.time()
+                x = denoise(dn, x)
+                dn_s += time.time() - t2
+            ss = ac.vad_segments(x, vad)
             texts, dt = [], 0.0
             for s in ss:
                 t2 = time.time()
@@ -468,14 +558,18 @@ def cmd_bench(a):
                     txt = ""
                     print(f"  {it['id']} 识别出错：{e}", flush=True)
                 dt += time.time() - t2
-                texts.append(post(txt, lang))
+                texts.append(post(txt, lang, c))
             hyp = ac.join_recognized(texts, lang) if texts else ""
             seg_s = sum(len(s) for s in ss) / SR
             asr_s += dt
             audio_s += seg_s
+            if dn is not None:
+                dt += dn_s
+                asr_s += dn_s
+                dn_s = 0.0
             n += 1
             fo.write(json.dumps(dict(type="row", cand=k, lang=lang, id=it["id"], corpus=it["corpus"], style=it.get("style"),
-                                     text=it["text"], hyp=hyp, nseg=len(ss), audio_s=round(seg_s, 3), asr_s=round(dt, 4),
+                                     text=it["text"], hyp=hyp, nseg=len(ss), cond=cond, **nmeta, audio_s=round(seg_s, 3), asr_s=round(dt, 4),
                                      dur=it.get("dur")), ensure_ascii=False) + "\n")
             if (i + 1) % 100 == 0:
                 fo.flush()
@@ -493,7 +587,7 @@ def score_rows(rows, lang):
     for r in rows:
         ref, hyp = norm_text(r["text"], lang), norm_text(r["hyp"], lang)
         rw, hw = ref.split(), hyp.split()
-        if lang == "lo":   # 老挝语不按空格分词：“WER”一栏也按字算
+        if lang in CHAR_LANGS:   # 中日韩泰老挝：“WER”一栏也按字算（同 e2e_bench）
             rw, hw = list(ref.replace(" ", "")), list(hyp.replace(" ", ""))
         rc, hc = list(ref.replace(" ", "")), list(hyp.replace(" ", ""))
         d, i, s = ops(rw, hw)
@@ -561,15 +655,16 @@ def cmd_report(a):
                 fo.write(json.dumps({k: v for k, v in r.items() if not k.startswith("_")}, ensure_ascii=False) + "\n")
     uniq = {}
     for r in rows:
-        uniq[(r["lang"], r["cand"], r["id"])] = r
-    rows = list(uniq.values())
+        uniq[(r["lang"], r["cand"], r["id"], r.get("cond", "clean"))] = r
+    all_rows = list(uniq.values())
+    rows = [r for r in all_rows if r.get("cond", "clean") == "clean"]   # 主表只看干净录音；三种条件另列一表
     summary = {}
-    md = ["# 印地语 / 马来语离线识别候选实测（sherpa-onnx 2.0.4，App 方式切段）", "",
-          f"数据：release speech-e2e 的 real-hi / real-ms 真人录音，每个语料最多 {a.limit} 句（固定种子），干净录音，"
+    md = ["# 离线识别候选实测（sherpa-onnx 2.0.4，App 方式切段）", "",
+          f"数据：release speech-e2e 的 real-{{lang}} 真人录音，每个语料最多 {a.limit} 句（固定种子），干净录音（另测外放/嘈杂时单列一表），"
           "Silero 切段（门槛 0.5、停顿 1 秒、往前补 1 秒，同 App）后逐段识别、清理、拼接。",
           "指标：词错误率 WER（字错误率 CER，去空格按字符）；印地语两边都去 nukta、ँ→ं、去 ZWJ/ZWNJ；去标点、小写。"
           "实时率 = 识别耗时 / 切出的录音时长（CI 4 线程 CPU）。大小 = 模型文件合计（int8）。", ""]
-    for lang in ("hi", "ms", "lo"):
+    for lang in LANG_ZH:
         lrows = [r for r in rows if r["lang"] == lang]
         cands = [k for (lg, k) in metas if lg == lang] + [k for (lg, k) in fetch if lg == lang]
         cands = list(dict.fromkeys(cands))
@@ -614,7 +709,37 @@ def cmd_report(a):
                                     empty=b["empty"], del_rate=round(pct(b["w_del"], b["w_ref"]), 2),
                                     ins_rate=round(pct(b["w_ins"], b["w_ref"]), 2),
                                     wrong_script=b["ws"], wrong_script_detail={kk[3:]: v for kk, v in b.items() if kk.startswith("ws:")})
-        md += ["", "每格：词错误率（字错误率），%。加粗 = App 现用（对照）。", ""]
+        md += ["", "每格：词错误率（字错误率），%（中日韩泰老挝两栏都按字）。干净录音。加粗 = App 现用（对照）。", ""]
+        crow = [r for r in all_rows if r["lang"] == lang]
+        conds = [cd for cd in ("clean", "phone", "noisy") if any(r.get("cond", "clean") == cd for r in crow)]
+        if len(conds) > 1:
+            snrs = sorted({r["snr"] for r in crow if r.get("cond") == "noisy" and r.get("snr") is not None}, reverse=True)
+            md += ["### 三种条件（clean = 原样；phone = 外放+混响+底噪+回声；noisy = 真实噪声库 × 信噪比轮换）", "",
+                   "| 候选 | " + " | ".join(conds) + " | " + " | ".join(f"noisy {x} dB" for x in snrs) + " | 实时率（含降噪） |",
+                   "|" + "---|" * (len(conds) + len(snrs) + 2)]
+            summary.setdefault(lang + "_conds", {})
+            for k in order:
+                rs = [r for r in crow if r["cand"] == k]
+                if not rs:
+                    continue
+                cells, out = [], {}
+                for cd in conds:
+                    b = score_rows([r for r in rs if r.get("cond", "clean") == cd], lang)["_all"]
+                    v = pct(b["w_err"], b["w_ref"])
+                    cells.append(f"{v:.1f}（{b['n']}）")
+                    out[cd] = round(v, 2)
+                for x in snrs:
+                    sel = [r for r in rs if r.get("cond") == "noisy" and r.get("snr") == x]
+                    b = score_rows(sel, lang)["_all"] if sel else None
+                    v = pct(b["w_err"], b["w_ref"]) if b else float("nan")
+                    cells.append(f"{v:.1f}")
+                    out[f"noisy_{x}"] = round(v, 2)
+                ball = score_rows(rs, lang)["_all"]
+                rtf = ball["asr_s"] / max(ball["audio_s"], 1e-9)
+                name = f"**{k}**" if C.get(k, {}).get("ctrl") else k
+                md.append(f"| {name} | " + " | ".join(cells) + f" | {rtf:.3f} |")
+                summary[lang + "_conds"][k] = dict(out, rtf=round(rtf, 4))
+            md.append("")
         # 细项
         md += ["| 候选 | 删字率 | 插字率 | 空结果 | " + ("错文字" if lang == "hi" else "宽松 WER（总 / 各语料）") +
                " | 加载 s | 说明 |", "|---|---|---|---|---|---|---|"]
@@ -704,6 +829,7 @@ def main():
     q.add_argument("--max-items", type=int, default=0)
     q.add_argument("--threads", type=int, default=4)
     q.add_argument("--budget-min", type=float, default=0)
+    q.add_argument("--conds", default="clean", help="clean,phone,noisy（非 clean 要设 NOISE_BANK）")
     q.add_argument("--out", required=True)
     q = sp.add_parser("report")
     q.add_argument("--out-md", default="hims-asr-report.md")
