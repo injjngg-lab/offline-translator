@@ -1,0 +1,16 @@
+name: 整链路测试：真人录音数据集
+on:
+  push:
+    branches: [ claude/project-thread-nz9jv1 ]
+    paths: [ '.github/workflows/speech-e2e-real.yml', 'tests/speech_e2e/fetch_real*' ]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 tests/speech_e2e/fetch_real_probe.py \
+            "wenetspeech,kespeech,magicdata,aishell,ramc,mandarin accent,chinese dialect,reazonspeech,jvs,japanese speech,anime speech,asmr,bud500,vivos,vietnamese speech,gowajee,thai speech,thai elderly,lotus,kathbath,shrutilipi,hinglish,hindi speech,zeroth,ksponspeech,clovacall,korean speech,malaysian,malay speech,mesolitica stt,svarah,edacc,earnings22,ami,esb,common_voice_17,common voice,indian english,accented english" \
+            "google/fleurs,edinburghcstr/edacc,edinburghcstr/ami,ai4bharat/Svarah,distil-whisper/earnings22,hf-audio/esb-datasets-test-only-sorted,fixie-ai/common_voice_17_0,japanese-asr/ja_asr.reazonspeech_test,joujiboi/japanese-anime-speech-v2,kresnik/zeroth_korean,linhtran92/viet_bud500,doof-ferb/fpt_fosd,AILAB-VNUHCM/vivos,ai4bharat/kathbath,ai4bharat/Shrutilipi,malaysia-ai/malaysian-youtube,mesolitica/malaysian-stt,distil-whisper/ami-ihm,speechcolab/gigaspeech,MLCommons/peoples_speech,wenet-e2e/wenetspeech,MagicData/RAMC,reazon-research/reazonspeech,Bingsu/zeroth-korean,scb10x/thai-speech,mozilla-foundation/common_voice_17_0,ylacombe/google-chinese,ivanzidov/kespeech,TwinkStart/kespeech,DTU54DL/common-accent,Wellington/thai-elderly-speech,mesolitica/IMDA-STT,google/WaxalNLP" 2>&1 | tee probe.txt
