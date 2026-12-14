@@ -7,6 +7,7 @@ name: 印地语/马来语识别候选实测（sherpa-onnx 2.0.4）
 on:
   workflow_dispatch:
     inputs:
+      langs: { description: '语言（空格分隔）', default: 'hi ms' }
       cands: { description: '候选（逗号分隔，空 = 全部）', default: '' }
       limit: { description: '每个语料最多多少句', default: '' }
       pack: { description: '测完后打包上传的候选（逗号分隔）', default: '' }
@@ -42,7 +43,8 @@ jobs:
           [ -n "${{ inputs.pack }}" ] && pack="${{ inputs.pack }}"
           [ -n "${{ inputs.limit }}" ] && limit="${{ inputs.limit }}"
           [ -n "${{ inputs.budget }}" ] && budget="${{ inputs.budget }}"
-          M=$(python3 tests/speech_e2e/hims_asr.py plan --cands "$cands")
+          LANGS="${{ inputs.langs }}"; [ -n "$LANGS" ] || LANGS="hi ms"
+          M=$(python3 tests/speech_e2e/hims_asr.py plan --langs "$LANGS" --cands "$cands")
           [ -n "$M" ] || { echo "::error::没算出作业组"; exit 1; }
           echo "matrix=$M" >> $GITHUB_OUTPUT
           { echo "cands=$cands"; echo "pack=$pack"; echo "limit=$limit"; echo "budget=$budget"; } >> $GITHUB_OUTPUT
@@ -69,7 +71,9 @@ jobs:
           pip install -q sherpa-onnx==2.0.4 numpy soundfile huggingface_hub rapidfuzz onnx
           NEED=$(python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import hims_asr as h;k='$CANDS'.split(',') if '$CANDS' else None;print(int(any(c['src'].startswith('whisper-hf:') for c in h.cands_for('$L',k,'$G'))))")
           if [ "$NEED" = 1 ]; then
-            echo "要转换 Whisper：装 torch 等"
+            echo "要转换 Whisper：装 torch 等；加 16 GB 交换空间（medium/turbo 全精度导出内存紧，上次作业被系统杀掉）"
+            sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 > /dev/null && sudo swapon /swapfile2 || true
+            free -g
             pip install -q torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
             pip install -q "transformers==4.46.3" openai-whisper "onnxruntime==1.20.1" safetensors sentencepiece
           fi

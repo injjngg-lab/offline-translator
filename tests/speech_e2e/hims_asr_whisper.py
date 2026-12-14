@@ -44,7 +44,7 @@ def hf_to_openai(repo, out_pt):
                 n_text_ctx=cfg.max_target_positions, n_text_state=cfg.d_model, n_text_head=cfg.decoder_attention_heads,
                 n_text_layer=cfg.decoder_layers)
     print("  HF 配置：", json.dumps(dims), flush=True)
-    sd = {rename(k): v.detach().clone() for k, v in m.model.state_dict().items()}
+    sd = {rename(k): v.detach() for k, v in m.model.state_dict().items()}   # 不复制，省内存（turbo/medium 全精度 3 GB）
     std = STD_VOCAB[dims["n_mels"]]
     if dims["n_vocab"] > std:
         # 自加的词元（如 mesolitica 的 <|transcribeprecise|>）排在最后：截掉，保持标准特殊词元编号
@@ -74,8 +74,10 @@ def hf_to_openai(repo, out_pt):
     missing = [k for k in missing if k not in ("alignment_heads", "decoder.mask")]
     if missing or unexpected:
         raise RuntimeError(f"权重对不上：缺 {missing[:10]} 多 {unexpected[:10]}")
+    del sd, m
+    import gc
+    gc.collect()
     torch.save({"dims": dims, "model_state_dict": model.state_dict()}, out_pt)
-    del m, model, sd
 
 
 def convert(repo, base, out_dir: Path):
@@ -84,7 +86,8 @@ def convert(repo, base, out_dir: Path):
     try:
         pt = work / "model.pt"
         print(f"  转换 {repo}（{base}）→ {pt}", flush=True)
-        hf_to_openai(repo, str(pt))
+        # 单独进程做，转完内存全部还回去（大模型导出时内存紧）
+        subprocess.run([sys.executable, str(Path(__file__).resolve()), "--to-openai", repo, str(pt)], check=True)
         exp = work / "export_onnx.py"
         subprocess.run(["curl", "-fsSL", "--retry", "3", "-o", str(exp), EXPORT_URL], check=True)
         # 用官方导出脚本，只把“读模型”和“参数”换掉
@@ -120,4 +123,7 @@ with disable_sdpa():
 
 
 if __name__ == "__main__":
-    convert(sys.argv[1], sys.argv[2], Path(sys.argv[3]))
+    if sys.argv[1] == "--to-openai":
+        hf_to_openai(sys.argv[2], sys.argv[3])
+    else:
+        convert(sys.argv[1], sys.argv[2], Path(sys.argv[3]))
