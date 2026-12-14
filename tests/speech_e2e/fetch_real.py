@@ -570,6 +570,18 @@ class Builder:
                 break
             a = audio.get((c["p"], c["r"])) or {}
             data = a.get("bytes") if isinstance(a, dict) else None
+            hp = (a.get("path") or "") if isinstance(a, dict) else ""
+            if not data and hp.startswith("hf://datasets/"):
+                # 音频没内嵌进 parquet，只给了仓库内路径：hf://datasets/<repo>@<rev>/<file> → resolve 直链
+                m = re.match(r"hf://datasets/([^@]+/[^@/]+)@([^/]+)/(.+)$", hp)
+                if m:
+                    tmp = os.path.join(self.cache, "hfpath_" + os.path.basename(m[3]))
+                    try:
+                        download(f"{HF}/datasets/{m[1]}/resolve/{m[2]}/{m[3]}", tmp)
+                        data = open(tmp, "rb").read()
+                        os.remove(tmp)
+                    except Exception as e:  # noqa
+                        print(f"    取音频失败 {hp}: {e}", flush=True)
             if not data:
                 if not getattr(self, "_warned_" + corpus, False):
                     setattr(self, "_warned_" + corpus, True)
@@ -667,15 +679,17 @@ class Builder:
             if r.get("env") and r["corpus"] != "magicdata_ramc":
                 continue
             snr, clip, peak = wav_quality(os.path.join(self.out, self.lang, r["wav"]))
-            if snr < 25 or clip > 0.001 or peak < -25:
+            if snr < 20 or clip > 0.001 or peak < -25:
                 continue
             f0 = median_f0(os.path.join(self.out, self.lang, r["wav"]))
             pg = pitch_gender(f0)
             lg = r.get("gender")
-            if pg is None or (lg and lg != pg):  # 标注与音高不符（FLEURS 部分语言性别标注不可靠）就不当音色参考
+            if pg is None:
+                continue
+            if lg and lg != pg and r["corpus"] != "fleurs":  # 标注与音高不符就不当音色参考
                 continue
             r = dict(r, gender=pg, f0=round(f0))
-            if not lg:
+            if lg != pg:  # 无标注，或 FLEURS 标注与音高不符（FLEURS 部分语言性别标注明显不可靠）→ 以音高为准
                 r["gender_src"] = "pitch"
             cands.append((snr, r))
         rng.shuffle(cands)
