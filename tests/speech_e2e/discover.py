@@ -60,37 +60,28 @@ def search(q, n=40):
     return [f"- {d['id']}（下载 {d.get('downloads')}，gated={d.get('gated')}）" for d in r]
 
 
-out = ["# 语料探查", ""]
-out += ["## 噪声 / 背景声"]
-for repo in ["FluidInference/musan", "JST-SUPERB/MUSAN-noise_unit_part1", "Codec-SUPERB/musan_noise", "ashraq/esc50",
-             "danavery/urbansound8K", "agkphysics/AudioSet", "philgzl/demand", "Myrkur/DEMAND", "kabir5297/DEMAND",
-             "Kabir5297/demand_noise", "JorisCos/wham_noise", "speechbrain/wham_noise", "edinburghcstr/demand",
-             "DTU54DL/demand", "jonathandinu/demand", "tencent/realman-noise"]:
+out = ["# 语料探查（第 2 轮）", ""]
+for repo in ["KitTzk/lao_stt_training_data", "Phonepadith/laos-speech-dataset", "aidctech/laos-speech-dataset",
+             "SiangLao/lao-asr-thesis-dataset", "shunyalabs/lao-speech-dataset", "jbdc1/lao_asr_merged",
+             "laosweed/lao-data-speech", "superfish1021/lao-speech-dataset", "Phonepadith/laos-long-content",
+             "chimechallenge/chime3-background-noise", "FluidInference/musan", "philgzl/demand", "ashraq/esc50",
+             "Myrtle/CAIMAN-ASR-BackgroundNoise", "montaseri/wham-noise-subset-sharded", "fixie-ai/covost2"]:
     out.append(repo_info(repo))
-out += ["", "### 搜索"] + search("demand noise") + search("musan") + search("wham noise") + search("background noise") + search("babble noise")
-z = get("https://zenodo.org/api/records/1227121")
-if "_error" in z:
-    out.append(f"- zenodo DEMAND：{z['_error']}")
-else:
-    out.append("- zenodo DEMAND 文件：" + ", ".join(f"{f['key']}({f['size'] / 1e6:.0f}MB)" for f in z.get("files", [])))
-r = get("https://api.github.com/repos/karolpiczak/ESC-50")
-out.append(f"- github ESC-50：size {r.get('size')} KB, {r.get('_error', '')}")
-
-out += ["", "## 老挝语真人"]
-for repo in ["google/fleurs", "fixie-ai/common_voice_17_0", "mozilla-foundation/common_voice_17_0", "fsicoli/common_voice_19_0",
-             "WueNLP/sib-fleurs", "BuzzASR/lao", "SEACrowd/lao_spoken", "openslr/openslr"]:
-    out.append(repo_info(repo))
-out.append(first_rows("google/fleurs", "lo_la", "test"))
-out.append(first_rows("fixie-ai/common_voice_17_0", "lo", "test"))
-out += ["", "### 搜索"] + search("lao speech") + search("lao asr") + search("lao audio") + search("laos") + search("lao_la")
-
-out += ["", "## 带人工中文参考的语音翻译 / 中文源语音"]
-for repo in ["fixie-ai/covost2", "facebook/covost2", "junnei/covost2", "BSTC/bstc", "Lingua-Libre/bstc",
-             "google/fleurs", "mozilla-foundation/common_voice_17_0"]:
-    out.append(repo_info(repo))
-for c, s in [("en_zh-CN", "test"), ("zh-CN_en", "test"), ("ja_en", "test")]:
-    out.append(first_rows("fixie-ai/covost2", c, s))
-out += ["", "### 搜索"] + search("speech translation chinese") + search("bstc") + search("st zh") + search("covost2") \
-    + search("speech translation japanese chinese") + search("korean chinese speech translation") \
-    + search("vietnamese chinese speech") + search("thai chinese speech translation") + search("gigast") + search("fleurs zh")
+    cfg = get(f"{DS}/splits?dataset={urllib.parse.quote(repo)}")
+    for sp in (cfg.get("splits") or [])[:3] if isinstance(cfg, dict) else []:
+        out.append(first_rows(repo, sp["config"], sp["split"]))
+cv = get(f"{DS}/splits?dataset=fixie-ai/common_voice_17_0")
+out.append("- fixie CV17 含 lo：" + str([f"{x['config']}/{x['split']}" for x in cv.get("splits", []) if x["config"] in ("lo", "th", "vi", "zh-CN", "ja", "ko")]))
+cov = get(f"{DS}/splits?dataset=fixie-ai/covost2")
+out.append("- covost2 含 zh：" + str([f"{x['config']}/{x['split']}" for x in cov.get("splits", []) if "zh" in x["config"] or "ja" in x["config"]]))
+t = get(f"{HF}/api/datasets/FluidInference/musan/tree/main?recursive=true")
+if isinstance(t, list):
+    dirs = {}
+    for f in t:
+        d = "/".join(f["path"].split("/")[:2])
+        dirs[d] = dirs.get(d, 0) + 1
+    out.append("- musan 目录：" + json.dumps(dirs, ensure_ascii=False))
+t = get(f"{HF}/api/datasets/chimechallenge/chime3-background-noise/tree/main?recursive=true")
+if isinstance(t, list):
+    out.append("- chime3 文件：" + ", ".join(f"{f['path']}({(f.get('size') or 0) / 1e6:.0f}MB)" for f in t[:60]))
 print("\n".join(out))
