@@ -1,0 +1,165 @@
+name: 整链路测试：真人+合成语音 → App 识别+翻译
+# 真人录音（release speech-e2e 的 real-{lang}.tar.gz）+ 合成补缺（synth-{lang}.tar.gz）→ 声学模拟（clean/phone/noisy）
+# → App 方式切段 + App 识别模型（标准档/高质量档）+ 后处理 + 自动模式语种判断 → Hy-MT3-1.8B（mt_cli，同 App 提示词/上文）→ COMET/chrF/关键信息。
+# 报告上传到 release speech-e2e：bench-{label}-report.md、bench-{label}-summary.json、bench-{label}-detail.tar.gz。
+# 回归：tests/speech_e2e/compare.py 拿 summary.json 和 tests/speech_e2e/baseline.json 比。
+on:
+  workflow_dispatch:
+    inputs:
+      langs: { description: '语言（空格分隔）', default: 'zh en ja ko vi th hi ms' }
+      label: { description: '这次结果的标签（如 base、after-fix1）', default: 'base' }
+      shards: { description: '每语识别分几片并行', default: '3' }
+      limit_real: { description: '每个真人语料最多多少句（0 = 全部）', default: '0' }
+      comet: { description: '算 COMET（慢，约每语半小时）', type: boolean, default: true }
+  push:
+    branches: [ claude/project-thread-nz9jv1 ]
+    paths: [ 'tests/speech_e2e/run-bench.txt' ]
+permissions: { contents: write }
+env:
+  GH_TOKEN: ${{ github.token }}
+  REL: speech-e2e
+  B: https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+      langs: ${{ steps.p.outputs.langs }}
+      label: ${{ steps.p.outputs.label }}
+      limit: ${{ steps.p.outputs.limit }}
+      comet: ${{ steps.p.outputs.comet }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          # push 触发时从 tests/speech_e2e/run-bench.txt 读参数（langs=… label=… shards=… limit_real=… comet=…）
+          get() { grep -oP "^$1=\K.*" tests/speech_e2e/run-bench.txt 2>/dev/null || true; }
+          LANGS="${{ inputs.langs }}"; LABEL="${{ inputs.label }}"; SH="${{ inputs.shards }}"; LIM="${{ inputs.limit_real }}"; CO="${{ inputs.comet }}"
+          [ -z "$LANGS" ] && LANGS="$(get langs)"; [ -z "$LANGS" ] && LANGS="zh en ja ko vi th hi ms"
+          [ -z "$LABEL" ] && LABEL="$(get label)"; [ -z "$LABEL" ] && LABEL=base
+          [ -z "$SH" ] && SH="$(get shards)"; [ -z "$SH" ] && SH=3
+          [ -z "$LIM" ] && LIM="$(get limit_real)"; [ -z "$LIM" ] && LIM=0
+          [ -z "$CO" ] && CO="$(get comet)"; [ -z "$CO" ] && CO=true
+          python3 - "$LANGS" "$SH" > m.json <<'EOF'
+          import json, sys
+          langs, n = sys.argv[1].split(), int(sys.argv[2])
+          print(json.dumps({"include": [{"lang": l, "shard": f"{k}/{n}", "k": k} for l in langs for k in range(1, n + 1)]}))
+          EOF
+          echo "matrix=$(cat m.json)" >> $GITHUB_OUTPUT
+          echo "langs=$(python3 -c "import json,sys;print(json.dumps(sys.argv[1].split()))" "$LANGS")" >> $GITHUB_OUTPUT
+          echo "label=$LABEL" >> $GITHUB_OUTPUT; echo "limit=$LIM" >> $GITHUB_OUTPUT; echo "comet=$CO" >> $GITHUB_OUTPUT
+          cat m.json
+
+  asr:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q sherpa-onnx==2.0.4 numpy scipy soundfile pypinyin jieba
+      - name: 释放磁盘空间
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
+      - name: 下载数据（真人 + 合成）
+        run: |
+          mkdir -p data/real data/synth
+          gh release download $REL -R ${{ github.repository }} -p "real-${{ matrix.lang }}.tar.gz" -D data
+          tar xzf data/real-${{ matrix.lang }}.tar.gz -C data/real && rm data/real-${{ matrix.lang }}.tar.gz
+          if gh release download $REL -R ${{ github.repository }} -p "synth-${{ matrix.lang }}.tar.gz" -D data; then
+            tar xzf data/synth-${{ matrix.lang }}.tar.gz -C data/synth && rm data/synth-${{ matrix.lang }}.tar.gz
+          else echo "::warning::还没有 synth-${{ matrix.lang }}.tar.gz，只测真人录音"; fi
+          ls data/real data/synth; du -sh data
+      - name: 下载 App 用的识别模型
+        run: |
+          mkdir -p models && cd models
+          curl -fsSL -o silero_vad.onnx "$B/silero_vad.onnx"
+          for m in $(cd .. && python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import app_chain as a;print(' '.join(a.models_needed('${{ matrix.lang }}')))"); do
+            echo "下载 $m"; curl -fsSL "$B/$m.tar.bz2" | tar xj
+          done
+          find . -name test_wavs -type d -exec rm -rf {} + ; du -sh *
+      - name: 识别
+        run: |
+          python3 tests/speech_e2e/e2e_bench.py asr --lang ${{ matrix.lang }} --data data --models models \
+            --shard ${{ matrix.shard }} --limit-real ${{ needs.plan.outputs.limit }} --out asr-${{ matrix.lang }}-${{ matrix.k }}.jsonl
+      - uses: actions/upload-artifact@v4
+        with: { name: 'asr-${{ matrix.lang }}-${{ matrix.k }}', path: 'asr-${{ matrix.lang }}-${{ matrix.k }}.jsonl', retention-days: 14 }
+
+  mt:
+    needs: [ plan, asr ]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: ${{ fromJson(needs.plan.outputs.langs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy pypinyin jieba
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'asr-${{ matrix.lang }}-*', merge-multiple: true, path: asr }
+      - uses: actions/cache@v4
+        with: { path: build-host, key: 'mt-cli-${{ hashFiles(''app/src/main/cpp/**'', ''tests/host/**'', ''scripts/fetch-deps.sh'') }}' }
+      - name: 编译 mt_cli（与 App 相同的推理代码）
+        run: |
+          if [ ! -x build-host/mt_cli ]; then
+            ABIS="" ./scripts/fetch-deps.sh
+            cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
+            cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
+          fi
+      - name: 下载翻译模型（Hy-MT3-1.8B Q4_K_M，与 App 标准档相同）
+        run: gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf && ls -lh model.gguf
+      - name: 翻译
+        run: python3 tests/speech_e2e/e2e_bench.py mt --lang ${{ matrix.lang }} --mt-cli build-host/mt_cli --model model.gguf --out mt-${{ matrix.lang }}.jsonl asr/*.jsonl
+      - uses: actions/upload-artifact@v4
+        with: { name: 'mt-${{ matrix.lang }}', path: 'mt-${{ matrix.lang }}.jsonl', retention-days: 14 }
+
+  score:
+    needs: [ plan, mt ]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: ${{ fromJson(needs.plan.outputs.langs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy "setuptools<70" "pyarrow<17" unbabel-comet --extra-index-url https://download.pytorch.org/whl/cpu
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'asr-${{ matrix.lang }}-*', merge-multiple: true, path: in }
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: { name: 'mt-${{ matrix.lang }}', path: in }
+      - name: 打分
+        run: |
+          python3 tests/speech_e2e/e2e_bench.py score --out-dir out-${{ matrix.lang }} $([ "${{ needs.plan.outputs.comet }}" = true ] && echo --comet) in/*.jsonl > /dev/null
+          cat out-${{ matrix.lang }}/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: 'score-${{ matrix.lang }}', path: 'out-${{ matrix.lang }}', retention-days: 30 }
+
+  report:
+    needs: [ plan, score ]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'score-*', path: s }
+      - name: 合并报告、对比基线、上传
+        run: |
+          L=${{ needs.plan.outputs.label }}
+          python3 tests/speech_e2e/compare.py merge s bench-$L-report.md bench-$L-summary.json
+          python3 tests/speech_e2e/compare.py diff tests/speech_e2e/baseline.json bench-$L-summary.json >> bench-$L-report.md || true
+          tar czf bench-$L-detail.tar.gz -C s .
+          cat bench-$L-report.md >> "$GITHUB_STEP_SUMMARY"
+          gh release view $REL -R ${{ github.repository }} > /dev/null 2>&1 || gh release create $REL -R ${{ github.repository }} --prerelease --title "整链路语音测试数据与报告" --notes "真人录音、合成补缺语音、整链路测试报告" || true
+          for i in 1 2 3; do gh release upload $REL bench-$L-report.md bench-$L-summary.json bench-$L-detail.tar.gz -R ${{ github.repository }} --clobber && break; sleep 10; done

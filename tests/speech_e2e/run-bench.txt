@@ -1,0 +1,5 @@
+langs=zh en ja ko vi th hi ms
+label=base-real
+shards=3
+limit_real=0
+comet=true

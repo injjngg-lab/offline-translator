@@ -1,0 +1,53 @@
+package com.offlinetranslator.app
+
+import com.offlinetranslator.app.asr.EnglishAsrFixer
+import com.offlinetranslator.app.asr.SpeechRecognizer
+import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.core.SpeechHold
+import org.json.JSONObject
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * 整链路测试（tests/speech_e2e）用 Python 对照实现 app_chain.py 模拟 App 的识别后处理、自动模式语种判断和分段拼接。
+ * 这里用 App 的实现逐条核对 asr_post_expected.json（gen_asr_post_expected.py 生成），保证测出来的就是 App 的行为。
+ */
+class AsrPostMirrorTest {
+    private val root by lazy { JSONObject(javaClass.classLoader!!.getResource("asr_post_expected.json")!!.readText()) }
+    private fun lang(s: String) = Lang.fromCode(s)!!
+    private fun langOrNull(o: JSONObject, k: String) = if (o.isNull(k)) null else Lang.fromCode(o.getString(k))
+
+    private fun check(name: String, block: (JSONObject) -> Pair<Any?, Any?>) {
+        val arr = root.getJSONArray(name)
+        val bad = mutableListOf<String>()
+        for (i in 0 until arr.length()) {
+            val c = arr.getJSONObject(i)
+            val (want, got) = block(c)
+            if (want != got) bad += "$c\n  实际 $got"
+        }
+        assertTrue("$name 与 app_chain.py 不一致（${bad.size}/${arr.length()} 处）：\n" + bad.take(15).joinToString("\n"), bad.isEmpty())
+        assertTrue(arr.length() > 0)
+    }
+
+    @Test fun englishFix() = check("english_fix") { it.getString("out") to EnglishAsrFixer.fix(it.getString("text")) }
+
+    @Test fun cleanup() = check("cleanup") { it.getString("out") to SpeechRecognizer.cleanup(it.getString("text"), lang(it.getString("lang"))) }
+
+    @Test fun pickLang() = check("pick_lang") {
+        it.getString("out") to SpeechRecognizer.pickLang(
+            it.getString("code"), it.getString("text"), lang(it.getString("a")), lang(it.getString("b")), langOrNull(it, "last"),
+        ).code
+    }
+
+    @Test fun pickLangWhisper() = check("pick_lang_whisper") {
+        it.getString("out") to SpeechRecognizer.pickLangWhisper(
+            it.getString("code"), lang(it.getString("a")), lang(it.getString("b")), langOrNull(it, "last"),
+        ).code
+    }
+
+    @Test fun isUnclear() = check("is_unclear") { it.getBoolean("out") to SpeechRecognizer.isUnclear(it.getString("text")) }
+
+    @Test fun join() = check("join") { it.getString("out") to SpeechHold.join(it.getString("a"), it.getString("b"), lang(it.getString("lang"))) }
+
+    @Test fun arabicScript() = check("arabic") { it.getBoolean("out") to SpeechRecognizer.hasArabicScript(it.getString("text")) }
+}
