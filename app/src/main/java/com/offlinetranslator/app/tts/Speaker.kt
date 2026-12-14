@@ -54,6 +54,8 @@ class Speaker(
     private val context: Context,
     private val models: ModelManager,
     private val threads: () -> Int,
+    /** 联网朗读（中英文用小米 MiMo 在线音色）；null 或没开、没网、出错时照旧离线 */
+    private val onlineVoice: OnlineVoice? = null,
 ) {
     private val engines = HashMap<String, OfflineTts>()
     /** 加载失败的离线模型包（文件损坏等）：本次运行内改用系统朗读，不再反复尝试；重新下载后可再试 */
@@ -194,6 +196,13 @@ class Speaker(
 
     /** 有离线模型就用离线模型；模型加载失败时记下并当场改用系统朗读，不让这句话丢掉 */
     private suspend fun speakAny(text: String, lang: Lang, speed: Float) {
+        onlineVoice?.takeIf { it.canSpeak(lang) }?.let { v ->
+            // 规定时间内没出声或出错就当这句没念，往下改用离线朗读（同一句不会念两遍：出过声就算念了）
+            val spoke = withContext(Dispatchers.IO) {
+                v.speak(text, lang, speed, stopped = { stopRequested }) { track = it }
+            }
+            if (spoke || stopRequested) return
+        }
         if (speakOfflineOrNull(text, lang, speed)) return
         try {
             speakSystem(text, lang, speed)

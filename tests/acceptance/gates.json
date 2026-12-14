@@ -28,6 +28,7 @@
     {"id": "ui",         "label": "界面与交互", "globs": ["app/src/main/java/com/offlinetranslator/app/ui/**", "app/src/main/res/**"], "gates": ["G-device", "G-ui-zh", "G-realdevice"]},
     {"id": "tts",        "label": "朗读", "globs": ["app/src/main/java/com/offlinetranslator/app/tts/**", "app/src/main/java/com/k2fsa/**"], "gates": ["G-jni", "G-model", "G-device"]},
     {"id": "models",     "label": "模型目录/下载/新语言", "globs": ["app/src/main/java/com/offlinetranslator/app/model/**", "app/src/main/java/com/offlinetranslator/app/core/Lang.kt", "tests/model_urls.txt", "tests/ci/prepare_models.sh"], "gates": ["G-model", "G-lang", "G-device", "G-realdevice"]},
+    {"id": "online",     "label": "联网翻译/联网朗读（失败要无感退回离线）", "globs": ["app/src/main/java/com/offlinetranslator/app/mt/GeminiApi.kt", "app/src/main/java/com/offlinetranslator/app/mt/OnlineGuard.kt", "app/src/main/java/com/offlinetranslator/app/core/OnlineFirst.kt", "app/src/main/java/com/offlinetranslator/app/core/Network.kt", "app/src/main/java/com/offlinetranslator/app/tts/OnlineVoice.kt"], "gates": ["G-device", "G-realdevice"]},
     {"id": "build",      "label": "打包/混淆/CI", "globs": ["app/build.gradle.kts", "app/proguard-rules.pro", "build.gradle.kts", "settings.gradle.kts", ".github/workflows/android.yml", "scripts/**"], "gates": ["G-jni", "G-device"]}
   ],
 
