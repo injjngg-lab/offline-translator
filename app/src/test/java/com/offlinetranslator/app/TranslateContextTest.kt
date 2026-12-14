@@ -53,3 +53,15 @@ class TranslateContextTest {
         assertEquals('い', out.single().last())
     }
 }
+
+class JapaneseCleanupTest {
+    @Test
+    fun removesSpacesBetweenJapaneseWords() {
+        val f = { s: String -> com.offlinetranslator.app.asr.SpeechRecognizer.cleanup(s, Lang.JA) }
+        assertEquals("嘘、そんなしたよ、今ペイペイで送るわ。", f("嘘、そんな した よ、今ペイペイ で 送る わ。"))
+        assertEquals("30分も待てないんだけど。", f("30 分 も 待て な いん だ けど。"))
+        // 英文单词之间的空格保留
+        assertEquals("Wi-Fi の password", f("Wi-Fi の password").let { it })
+        assertEquals("good night", f("good night"))
+    }
+}
