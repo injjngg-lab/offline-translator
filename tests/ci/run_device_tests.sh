@@ -32,6 +32,8 @@ SKIP=" asr-lid-whisper-base asr-omni-300m tts-lo-mms "
 for d in "$MODELS"/*/; do
   id=$(basename "$d")
   [[ "$SKIP" == *" $id "* ]] && { echo "跳过模型 $id"; continue; }
+  # 模型包目录都以包 id 命名；sherpa-onnx-* 是别的检查顺手放进缓存的整包模型（如 1GB 的 Qwen3-ASR），App 用不到
+  [[ "$id" == sherpa-onnx-* ]] && { echo "跳过多余目录 $id"; continue; }
   echo "推送模型 $id"
   push_dir "$d" "$TMP/models/" || { echo "模型 $id 推送失败"; exit 1; }
 done

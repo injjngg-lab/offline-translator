@@ -15,8 +15,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - name: 缓存模型
-        uses: actions/cache@v4
+      # 只读缓存、不回存：这里会往 models/ 里多放一个 1GB 的 Qwen3-ASR 目录，回存的话打包测试的缓存也会带上它
+      # （12-14 出过事：模拟器推模型时存储被它占满，本检查自己的 mv 也因目录已存在而失败）
+      - name: 缓存模型（只读）
+        uses: actions/cache/restore@v4
         with:
           path: models
           key: models-${{ hashFiles('tests/model_urls.txt', 'tests/ci/prepare_models.sh') }}
@@ -26,6 +28,7 @@ jobs:
           mkdir -p qwen && cd qwen
           curl -fsSL --retry 5 -o q.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2
           tar xjf q.tar.bz2 && rm q.tar.bz2 && du -sh * && find . -maxdepth 3 | head -50
+          rm -rf ../models/sherpa-onnx-qwen3-asr*
           mv sherpa-onnx-qwen3-asr* ../models/
       - run: pip install sherpa-onnx==1.13.7 numpy
       - run: python3 tests/host/qwen3_ko_check.py models report-qwen3.md
