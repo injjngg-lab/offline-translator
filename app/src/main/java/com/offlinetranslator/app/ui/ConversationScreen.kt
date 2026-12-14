@@ -109,6 +109,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -607,13 +608,7 @@ private fun SoloLayout(
     onStopSpeaking: () -> Unit = {},
 ) {
     val t = remember(myLang) { paneText(myLang, forUser = true) }
-    val listState = rememberLazyListState()
-    val last = state.messages.lastOrNull()
-    val follow = rememberFollowLatest(
-        listState, state.messages.size, last, reduceMotion,
-        listenKey = if (state.autoListening) "auto" else state.activeSide,
-    )
-    val seen = remember { HashSet<Long>().apply { state.messages.forEach { add(it.id) } } }
+    val listenKey: Any? = if (state.autoListening) "auto" else state.activeSide
 
     Column(
         Modifier.fillMaxSize()
@@ -642,29 +637,13 @@ private fun SoloLayout(
                         )
                     }
                 } else {
-                    LazyColumn(
-                        Modifier.fillMaxSize(), state = listState,
-                        contentPadding = PaddingValues(vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        items(state.messages, key = { it.id }) { m ->
-                            val isNew = remember(m.id) { seen.add(m.id) }
-                            Bubble(
-                                m = m, viewer = Side.ME, t = t,
-                                animateIn = isNew && !reduceMotion, reduceMotion = reduceMotion,
-                                onReplay = onReplay, onShowCard = onShowCard,
-                                modifier = Modifier.animateItem(
-                                    fadeInSpec = tween(AppMotion.ENTER_MS),
-                                    // 不做位置动画：最后一条逐字变高时，上面的气泡每次都会被弹簧动画拖着走，看起来在抖、在闪
-                                    placementSpec = null,
-                                    fadeOutSpec = tween(AppMotion.EXIT_MS),
-                                ),
-                            )
-                        }
-                    }
+                    ConversationList(
+                        messages = state.messages, viewer = Side.ME, lang = myLang, forUser = true,
+                        reduceMotion = reduceMotion, listenKey = listenKey, verticalPadding = 12.dp,
+                        onReplay = onReplay, onShowCard = onShowCard, modifier = Modifier.fillMaxSize(),
+                    )
                 }
             }
-            JumpToLatest(visible = follow.away, onClick = follow.jump, modifier = Modifier.align(Alignment.BottomCenter))
         }
         // 底部操作栏
         Column(
@@ -875,14 +854,7 @@ private fun Pane(
     // 下半屏是使用者自己看的，提示固定用界面语言；倒过来的上半屏给对方看，用对方的语言
     val t = remember(lang, side) { paneText(lang, forUser = side == Side.ME) }
 
-    val listState = rememberLazyListState()
-    val last = state.messages.lastOrNull()
-    val follow = rememberFollowLatest(
-        listState, state.messages.size, last, reduceMotion,
-        listenKey = if (state.autoListening) "auto" else state.activeSide,
-    )
-    // 记住已经出现过的消息：只有新气泡才播放入场动效（滚回来不重播）
-    val seen = remember { HashSet<Long>().apply { state.messages.forEach { add(it.id) } } }
+    val listenKey: Any? = if (state.autoListening) "auto" else state.activeSide
 
     Box(
         modifier.fillMaxWidth()
@@ -921,28 +893,13 @@ private fun Pane(
                             )
                         }
                     } else {
-                        LazyColumn(
-                            Modifier.fillMaxSize(), state = listState,
-                            contentPadding = PaddingValues(vertical = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            items(state.messages, key = { it.id }) { m ->
-                                val isNew = remember(m.id) { seen.add(m.id) }
-                                Bubble(
-                                    m = m, viewer = side, t = t,
-                                    animateIn = isNew && !reduceMotion, reduceMotion = reduceMotion,
-                                    onReplay = onReplay, onShowCard = onShowCard,
-                                    modifier = Modifier.animateItem(
-                                        fadeInSpec = tween(AppMotion.ENTER_MS),
-                                        placementSpec = null,
-                                        fadeOutSpec = tween(AppMotion.EXIT_MS),
-                                    ),
-                                )
-                            }
-                        }
+                        ConversationList(
+                            messages = state.messages, viewer = side, lang = lang, forUser = side == Side.ME,
+                            reduceMotion = reduceMotion, listenKey = listenKey, verticalPadding = 8.dp,
+                            onReplay = onReplay, onShowCard = onShowCard, modifier = Modifier.fillMaxSize(),
+                        )
                     }
                 }
-                JumpToLatest(visible = follow.away, onClick = follow.jump, modifier = Modifier.align(Alignment.BottomCenter))
             }
             // 底部：一次性提示 + 状态文字 + 大按钮，居中，在拇指自然落点
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -1267,28 +1224,80 @@ private fun ProblemLine(icon: ImageVector, text: String) {
 
 // ============================== 对话列表：跟着最新内容走 ==============================
 
+/**
+ * 对话列表。用“倒序布局”（最新一条排在第 0 位、贴在底部）：
+ * 最后一条译文一个字一个字变长时，列表在同一次排版里就把它往上长，底部始终贴住最新的字，
+ * 完全不需要每出一个字再滚动一次。以前是先排版、下一帧再滚到底，每次换行都会先错位一帧再跳回来，看起来就是闪。
+ * 回归测试：androidTest/StreamingFlickerTest（逐帧截图，检查文字不会少一帧、不会掉出屏幕）。
+ */
+@Composable
+internal fun ConversationList(
+    messages: List<Message>,
+    viewer: Side,
+    lang: Lang,
+    forUser: Boolean,
+    reduceMotion: Boolean,
+    listenKey: Any?,
+    verticalPadding: Dp,
+    onReplay: (Message) -> Unit,
+    onShowCard: (Message) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val t = remember(lang, forUser) { paneText(lang, forUser) }
+    val listState = rememberLazyListState()
+    val follow = rememberFollowLatest(listState, messages.lastOrNull()?.id, messages.size, listenKey)
+    // 记住已经出现过的消息：只有新气泡才播放入场动效（滚回来不重播）
+    val seen = remember { HashSet<Long>().apply { messages.forEach { add(it.id) } } }
+    val newestFirst = remember(messages) { messages.asReversed() }
+    Box(modifier) {
+        LazyColumn(
+            Modifier.fillMaxSize().testTag(TAG_LIST), state = listState,
+            reverseLayout = true,
+            contentPadding = PaddingValues(vertical = verticalPadding),
+            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Bottom),
+        ) {
+            items(newestFirst, key = { it.id }) { m ->
+                val isNew = remember(m.id) { seen.add(m.id) }
+                Bubble(
+                    m = m, viewer = viewer, t = t,
+                    animateIn = isNew && !reduceMotion, reduceMotion = reduceMotion,
+                    onReplay = onReplay, onShowCard = onShowCard,
+                    modifier = Modifier.animateItem(
+                        fadeInSpec = tween(AppMotion.ENTER_MS),
+                        // 不做位置动画：最后一条逐字变高时，上面的气泡每次都会被弹簧动画拖着走
+                        placementSpec = null,
+                        fadeOutSpec = tween(AppMotion.EXIT_MS),
+                    ).testTag(bubbleTag(m.id)),
+                )
+            }
+        }
+        JumpToLatest(visible = follow.away, onClick = follow.jump, modifier = Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+internal const val TAG_LIST = "conversation-list"
+internal fun bubbleTag(id: Long) = "bubble-$id"
+
 private class FollowLatest(val away: Boolean, val jump: () -> Unit)
 
 /**
- * 让对话列表跟着最新内容走，但不和用户的手指抢：
- * - 来了新气泡：滚到它；
- * - 译文一个字一个字出来时：直接贴到最后一条的底部，不做动画。以前每出一个字就重新“滚到这条气泡的顶部”，
- *   气泡比屏幕高时用户往下滑会被一次次拽回去，画面也跟着跳；
- * - 用户自己往回翻：停止跟随，出现“回到最新”的小按钮；滑回底部或点按钮后恢复。
+ * 跟着最新内容走，但不和用户的手指抢（倒序布局下第 0 位就是最新一条，“在底部”= 不能再往第 0 位方向滚）：
+ * - 逐字变长：什么都不用做，倒序布局自己贴住底部；
+ * - 来了新气泡：正在跟随就在这一次排版里直接定位到它（不等下一帧）；用户正往回翻时不拽走，只亮出“回到最新”；
+ * - 用户点麦克风开始说：回到最新。
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun rememberFollowLatest(
     listState: androidx.compose.foundation.lazy.LazyListState,
+    newestId: Long?,
     count: Int,
-    last: Message?,
-    reduceMotion: Boolean,
-    listenKey: Any? = null,
+    listenKey: Any?,
 ): FollowLatest {
     var follow by remember { mutableStateOf(true) }
     var userScroll by remember { mutableStateOf(false) }
     val dragged by listState.interactionSource.collectIsDraggedAsState()
     val scope = rememberCoroutineScope()
-    // 手指一碰列表就先停下跟随；这一下滑完（含惯性）再看停在哪：在底部就继续跟，否则等用户自己回来
     LaunchedEffect(dragged) {
         if (dragged) { userScroll = true; follow = false }
     }
@@ -1296,40 +1305,28 @@ private fun rememberFollowLatest(
         snapshotFlow { listState.isScrollInProgress }.collect { moving ->
             if (!moving && userScroll) {
                 userScroll = false
-                follow = !listState.canScrollForward
+                follow = !listState.canScrollBackward
             }
         }
     }
-    // 新气泡：正在跟随就滚过去；用户正往回翻看旧内容时不把他拽走，只亮出“回到最新”按钮
-    var lastCount by remember { mutableIntStateOf(count) }
-    LaunchedEffect(count) {
-        val grew = count > lastCount
-        lastCount = count
-        if (count > 0 && grew && follow) {
-            if (reduceMotion) listState.scrollToItem(count - 1, FOLLOW_BOTTOM_OFFSET)
-            else listState.animateScrollToItem(count - 1)
-        }
+    // 最新一条换了（新气泡、或合并时删掉了一条）：在组合阶段请求定位，这一帧的排版就生效，不会先错位一帧
+    val lastNewest = remember { arrayOf(newestId) }
+    if (newestId != lastNewest[0]) {
+        lastNewest[0] = newestId
+        if (follow && count > 0) listState.requestScrollToItem(0)
     }
-    // 用户点了麦克风开始说：一定要看到最新的，恢复跟随
     LaunchedEffect(listenKey) {
         if (listenKey != null && count > 0) {
             follow = true
-            listState.scrollToItem(count - 1, FOLLOW_BOTTOM_OFFSET)
+            listState.scrollToItem(0)
         }
     }
-    // 最后一条的内容在变（识别结果、逐字出来的译文）：贴住底部
-    LaunchedEffect(last?.source, last?.translation, last?.status) {
-        if (count > 0 && follow && !dragged) listState.scrollToItem(count - 1, FOLLOW_BOTTOM_OFFSET)
-    }
-    val away = !follow && listState.canScrollForward
+    val away = !follow && listState.canScrollBackward
     return FollowLatest(away) {
         follow = true
-        scope.launch { if (count > 0) listState.scrollToItem(count - 1, FOLLOW_BOTTOM_OFFSET) }
+        scope.launch { if (count > 0) listState.animateScrollToItem(0) }
     }
 }
-
-/** 滚到某一条并尽量往下：偏移量超出的部分列表会自己收住，效果就是贴到这一条的底部 */
-private const val FOLLOW_BOTTOM_OFFSET = 1_000_000
 
 @Composable
 private fun JumpToLatest(visible: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
