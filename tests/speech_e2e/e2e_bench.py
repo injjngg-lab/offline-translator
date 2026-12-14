@@ -67,7 +67,18 @@ def annotate(it):
 
 
 # ---------------------------------------------------------------- 文本规范化 / 错误率
+_TH2LO = None
+
+
 def norm_tokens(s, lang):
+    if lang == "lo" and s and re.search(r"[\u0e00-\u0e7f]", s):
+        # App 用泰语模型识别老挝语、输出泰文（见 newlang 选型）：打分前按字母对应换写成老挝文，否则错误率全是 100%
+        global _TH2LO
+        if _TH2LO is None:
+            sys.path.insert(0, str(ROOT / "tests/bench"))
+            from th2lo import th2lo as _f  # noqa
+            _TH2LO = _f
+        s = _TH2LO(s)
     s = unicodedata.normalize("NFKC", s or "").lower()
     s = "".join(c if not unicodedata.category(c).startswith(("P", "S")) else " " for c in s)
     s = re.sub(r"\s+", " ", s).strip()

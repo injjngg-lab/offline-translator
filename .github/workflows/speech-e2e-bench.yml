@@ -6,7 +6,7 @@ name: 整链路测试：真人+合成语音 → App 识别+翻译
 on:
   workflow_dispatch:
     inputs:
-      langs: { description: '语言（空格分隔）', default: 'zh en ja ko vi th hi ms' }
+      langs: { description: '语言（空格分隔）', default: 'zh en ja ko vi th lo' }
       label: { description: '这次结果的标签（如 base、after-fix1）', default: 'base' }
       shards: { description: '每语识别分几片并行', default: '3' }
       limit_real: { description: '每个真人语料最多多少句（0 = 全部）', default: '0' }
@@ -35,7 +35,7 @@ jobs:
           # push 触发时从 tests/speech_e2e/run-bench.txt 读参数（langs=… label=… shards=… limit_real=… comet=…）
           get() { grep -oP "^$1=\K.*" tests/speech_e2e/run-bench.txt 2>/dev/null || true; }
           LANGS="${{ inputs.langs }}"; LABEL="${{ inputs.label }}"; SH="${{ inputs.shards }}"; LIM="${{ inputs.limit_real }}"; CO="${{ inputs.comet }}"
-          [ -z "$LANGS" ] && LANGS="$(get langs)"; [ -z "$LANGS" ] && LANGS="zh en ja ko vi th hi ms"
+          [ -z "$LANGS" ] && LANGS="$(get langs)"; [ -z "$LANGS" ] && LANGS="zh en ja ko vi th lo"
           [ -z "$LABEL" ] && LABEL="$(get label)"; [ -z "$LABEL" ] && LABEL=base
           [ -z "$SH" ] && SH="$(get shards)"; [ -z "$SH" ] && SH=3
           [ -z "$LIM" ] && LIM="$(get limit_real)"; [ -z "$LIM" ] && LIM=0
@@ -74,6 +74,10 @@ jobs:
             tar xzf data/synth-${{ matrix.lang }}.tar.gz -C data/synth && rm data/synth-${{ matrix.lang }}.tar.gz
           else echo "::warning::还没有 synth-${{ matrix.lang }}.tar.gz，只测真人录音"; fi
           ls data/real data/synth; du -sh data
+      - name: 下载真实噪声/背景声库（noise-bank）
+        run: |
+          gh release download $REL -R ${{ github.repository }} -p noise-bank.tar.gz -D . && tar xzf noise-bank.tar.gz && rm noise-bank.tar.gz
+          wc -l noise/manifest.jsonl
       - name: 下载 App 用的识别模型
         run: |
           mkdir -p models && cd models
@@ -83,6 +87,8 @@ jobs:
           done
           find . -name test_wavs -type d -exec rm -rf {} + ; du -sh *
       - name: 识别
+        timeout-minutes: 300
+        env: { NOISE_BANK: noise }
         run: |
           python3 tests/speech_e2e/e2e_bench.py asr --lang ${{ matrix.lang }} --data data --models models \
             --shard ${{ matrix.shard }} --limit-real ${{ needs.plan.outputs.limit }} --out asr-${{ matrix.lang }}-${{ matrix.k }}.jsonl
