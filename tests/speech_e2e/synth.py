@@ -64,6 +64,19 @@ INTIMATE_CATS = {"intimate", "adult", "nsfw", "sexual", "erotic"}
 # 其中 Common Voice 允许 19 岁以下（teens）投稿，所以这些来源的音色不念亲密类台词。
 UNVERIFIED_AGE = {"commonvoice", "jsut_jvs_cv", "nigerian_en", "reazonspeech", "wenetspeech_net", "gigaspeech2",
                   "peoples_speech", "bud500"}
+# 亲密类对话里出现这些词（明确指未成年人）的，整段对话不合成，记入 failed.jsonl
+MINOR_RE = {
+    "zh": r"未成年|小学生|初中生|中学生|高中生|幼女|萝莉|正太|女童|男童|儿童|幼童|学生妹"
+          r"|(?<![0-9一二三四五六七八九十])(?:[1-9]|1[0-7]|十[一二三四五六七]?|[一二三四五六七八九])岁",
+    "en": r"\b(?:underage|minors?|child(?:ren)?|kids?|schoolgirls?|schoolboys?|loli(?:ta)?|shota|pre-?teens?"
+          r"|teen(?:s|agers?)?|jailbait|(?:[1-9]|1[0-7])[- ]years?[- ]old)\b",
+    "ja": r"小学生|中学生|高校生|女子高生|JK|JC|JS|ロリ|ショタ|幼女|未成年|児童|ランドセル",
+    "ko": r"미성년|초등학생|중학생|고등학생|여고생|여중생|로리|쇼타|어린이",
+    "vi": r"vị thành niên|học sinh|trẻ em|tiểu học|trung học|bé gái|bé trai",
+    "th": r"ผู้เยาว์|นักเรียน|ประถม|มัธยม|โลลิ|เด็กหญิง|เด็กชาย",
+    "hi": r"नाबालिग|बच्ची|बच्चा|स्कूल|किशोरी|छात्रा",
+    "ms": r"bawah umur|kanak-kanak|budak sekolah|pelajar sekolah|murid",
+}
 READ_TO_CONV = 1.25    # 没有口语语料的语种（泰语）：朗读语速 × 1.25 当口语语速（其余七语口语/朗读比在 1.1–1.5）
 
 
@@ -146,6 +159,23 @@ def spoken(text, lang):
         t = re.sub(r"(?<!\d)(\d{1,3})((?:\.\d{3})+)(?!\d)", lambda m: m.group(1) + m.group(2).replace(".", ""), t)
     else:
         t = re.sub(r"(?<!\d)(\d{1,3})((?:,\d{3})+)(?!\d)", lambda m: m.group(1) + m.group(2).replace(",", ""), t)
+    if lang == "en":
+        def clock(m):
+            h, mi = int(m.group(1)), int(m.group(2))
+            hw = _n2w(h, "en") or str(h)
+            if mi == 0:
+                return hw + (" o'clock" if not m.group(3) else "") + (m.group(3) or "")
+            return hw + (" oh " if mi < 10 else " ") + (_n2w(mi, "en") or str(mi)) + (m.group(3) or "")
+        t = re.sub(r"(?<![\d:])(\d{1,2}):(\d{2})(?![\d:])(\s*[ap]\.?m\b\.?)?", clock, t)
+        # 航班号、房号这类编号逐位读
+
+        def digits(m):
+            return m.group(1) + " " + " ".join("oh" if c == "0" else _n2w(int(c), "en") for c in m.group(2))
+        t = re.sub(r"(?i)\b(flight|united|delta|american|southwest|jetblue|ryanair|emirates|room)\s?(\d{3,4})\b", digits, t)
+        t = re.sub(r"\b([A-Z]{2})\s(\d{3,4})\b", digits, t)
+    if lang == "zh":   # 量词前单独的 2 读“两”
+        t = re.sub(r"(?<![\d.点零一二三四五六七八九十])2(?=(?:个|点(?!\d)|块|位|张|次|天|人|瓶|杯|件|条|斤|公斤|小时|分钟"
+                   r"|百|千|万|晚|间|份|碗|只|趟|站))", "两", t)
     if lang == "ko":   # 几点、几个、几名……用固有数词
         def ko(m):
             w = _ko_native(int(m.group(1)))
@@ -245,6 +275,22 @@ def is_intimate(cat):
     return c in INTIMATE_CATS or "intim" in c or "adult" in c
 
 
+def row_intimate(r):
+    """台词行是不是亲密类：看 cat，真机原文（cat=real）看 topic。清单行同理（style/topic）。"""
+    return is_intimate(r.get("cat") or r.get("style")) or is_intimate(r.get("topic"))
+
+
+def blocked_dialogs(rows, lang):
+    """亲密类对话里有明确指未成年人的词：整段不合成。返回 {dlg: 命中的句子 id}。"""
+    pat = re.compile(MINOR_RE[lang], re.I)
+    out = {}
+    for d in {r["dlg"] for r in rows if row_intimate(r)}:
+        hit = [r["id"] for r in rows if r["dlg"] == d and pat.search(r["text"])]
+        if hit:
+            out[d] = hit[0]
+    return out
+
+
 # 台词里能看出说话人性别的用词（男, 女），每项是 (正则, 权重)。泰语句末的 ครับ/ค่ะ 最明显：男声说 ค่ะ 一听就假。
 GENDER_CUES = {
     "th": ([(r"ครับ|คร้าบ|ฮะ(?![ก-๙])", 2), (r"ผม", 1)], [(r"ค่ะ|คะ|ค่า(?![ก-๙])|ดิฉัน", 2), (r"หนู", 1)]),
@@ -254,7 +300,7 @@ GENDER_CUES = {
     "hi": ([(r"रहा हूँ|ता हूँ|ूँगा|रहा हूं|ता हूं|ूंगा", 2)], [(r"रही हूँ|ती हूँ|ूँगी|रही हूं|ती हूं|ूंगी", 2)]),
     "zh": ([(r"老婆|媳妇儿?", 2)], [(r"老公", 2)]),
     "en": ([(r"\bmy (wife|girlfriend)\b", 2)], [(r"\bmy (husband|boyfriend)\b", 2)]),
-    "ms": ([(r"\bisteri saya\b", 2)], [(r"\bsuami saya\b|\babang\b", 2)]),
+    "ms": ([(r"\bisteri saya\b", 2)], [(r"\bsuami saya\b", 2)]),
 }
 
 
@@ -291,10 +337,14 @@ def assign_voices(rows, voices, lang, log=None):
     for d in dlgs:
         drows = [r for r in rows if r["dlg"] == d]
         spks = list(dict.fromkeys(r["spk"] for r in drows))
-        intimate = any(is_intimate(r.get("cat")) for r in drows)
+        intimate = any(row_intimate(r) for r in drows)
         first = "female" if rng.random() < 0.5 else "male"
         genders = {s: [first, other[first]][i % 2] for i, s in enumerate(spks)}
         guess = {s: guess_gender(" ".join(r["text"] for r in drows if r["spk"] == s), lang) for s in spks}
+        for s in spks:   # 台词里直接标了说话人性别（spk_gender）的以它为准
+            marked = [r["spk_gender"] for r in drows if r["spk"] == s and r.get("spk_gender") in other]
+            if marked:
+                guess[s] = (collections.Counter(marked).most_common(1)[0][0], 99)
         known = sorted((s for s in spks if guess[s][0]), key=lambda s: -guess[s][1])
         if known:
             lead = known[0]
@@ -326,6 +376,61 @@ def assign_voices(rows, voices, lang, log=None):
 
 
 # ---------------------------------------------------------------- 合成引擎
+def split_cfg(model):
+    """给 OmniVoice 的迭代解码换一个算得少的等价写法（只管一次一句的情况）。
+    原实现把“有条件”和“无条件”两路拼成一批，无条件那路（只有目标音频那一段）被补到和有条件那路
+    （还带着文本和参考音频）一样长；CPU 上白算一半。这里两路分开各算各的长度，结果一样。"""
+    import math
+    import types
+    import torch
+    from omnivoice.models import omnivoice as ov
+    orig = model._generate_iterative
+
+    def fast(self, task, gen_config):
+        if task.batch_size != 1 or not getattr(self, "_split_cfg", True):
+            return orig(task, gen_config)
+        cfg, t_len = self.config, task.target_lens[0]
+        inp = self._prepare_inference_inputs(task.texts[0], t_len, task.ref_texts[0], task.ref_audio_tokens[0],
+                                             task.langs[0], task.instructs[0], gen_config.denoise)
+        c_ids, c_am = inp["input_ids"].clone(), inp["audio_mask"]
+        c_len = c_ids.size(2)
+        u_ids, u_am = c_ids[..., -t_len:].clone(), c_am[..., -t_len:]
+        c_att = torch.ones((1, 1, c_len, c_len), dtype=torch.bool, device=self.device)
+        u_att = torch.ones((1, 1, t_len, t_len), dtype=torch.bool, device=self.device)
+        tokens = torch.full((1, cfg.num_audio_codebook, t_len), cfg.audio_mask_id, dtype=torch.long,
+                            device=self.device)
+        ts = ov._get_time_steps(t_start=0.0, t_end=1.0, num_step=gen_config.num_step,
+                                t_shift=gen_config.t_shift).tolist()
+        total = t_len * cfg.num_audio_codebook
+        rem, sched = total, []
+        for step in range(gen_config.num_step):
+            num = rem if step == gen_config.num_step - 1 else min(math.ceil(total * (ts[step + 1] - ts[step])), rem)
+            sched.append(int(num))
+            rem -= int(num)
+        layer_ids = torch.arange(cfg.num_audio_codebook, device=self.device).view(1, -1, 1)
+        for step in range(gen_config.num_step):
+            k = sched[step]
+            if k <= 0:
+                continue
+            c_logits = self(input_ids=c_ids, audio_mask=c_am, attention_mask=c_att).logits.to(torch.float32)
+            c_logits = c_logits[:, :, c_len - t_len:, :]
+            u_logits = self(input_ids=u_ids, audio_mask=u_am, attention_mask=u_att).logits.to(torch.float32)
+            pred, scores = self._predict_tokens_with_scoring(c_logits, u_logits, gen_config)
+            scores = scores - (layer_ids * gen_config.layer_penalty_factor)
+            if gen_config.position_temperature > 0.0:
+                scores = ov._gumbel_sample(scores, gen_config.position_temperature)
+            scores.masked_fill_(tokens != cfg.audio_mask_id, -float("inf"))
+            _, idx = torch.topk(scores.flatten(), k)
+            flat = tokens.flatten()
+            flat[idx] = pred.flatten()[idx]
+            tokens = flat.view_as(tokens)
+            c_ids[..., c_len - t_len:] = tokens
+            u_ids[...] = tokens
+        return [tokens[0]]
+
+    model._generate_iterative = types.MethodType(fast, model)
+
+
 class OmniVoiceEngine:
     """k2-fsa/OmniVoice，CPU float32。音色提示每个参考片段只编码一次。"""
 
@@ -341,6 +446,13 @@ class OmniVoiceEngine:
         self.steps = steps
         self.name = MODEL_ID
         self.prompts = {}
+        self.fast = os.environ.get("SYNTH_SPLIT_CFG", "1") != "0"
+        if self.fast:
+            try:
+                split_cfg(self.model)
+            except Exception as e:  # noqa  库的内部结构变了就用原实现
+                self.fast = False
+                print(f"  !! 分路计算没装上（{type(e).__name__}: {e}），用原实现", flush=True)
         print(f"  模型加载 {time.time() - t0:.0f}s，采样率 {self.sr}，帧率 {self.fps}，线程 {torch.get_num_threads()}",
               flush=True)
 
@@ -355,13 +467,41 @@ class OmniVoiceEngine:
             self.prompts[voice["id"]] = (p, self.weight(p.ref_text) / max(sec, 0.1))
         return self.prompts[voice["id"]]
 
-    def synth(self, text, lang, voice, wav_path, seed, duration=None, speed=None):
+    def synth(self, text, lang, voice, wav_path, seed, duration=None, speed=None, fast=None):
         p, _ = self.prompt(voice, wav_path)
-        self.torch.manual_seed(seed)
         kw = {"duration": duration} if duration else {"speed": speed or 1.0}
-        with self.torch.inference_mode():
-            audio = self.model.generate(text=text, language=lang, voice_clone_prompt=p, num_step=self.steps, **kw)
-        return audio[0], self.sr
+        self.model._split_cfg = self.fast if fast is None else fast
+        for use_fast in ((True, False) if self.model._split_cfg else (False,)):
+            self.model._split_cfg = use_fast
+            self.torch.manual_seed(seed)
+            try:
+                with self.torch.inference_mode():
+                    audio = self.model.generate(text=text, language=lang, voice_clone_prompt=p,
+                                                num_step=self.steps, **kw)
+                return audio[0], self.sr
+            except Exception as e:  # noqa
+                if not use_fast:
+                    raise
+                self.fast = False   # 分路计算出错：以后都用原实现
+                print(f"  !! 分路计算出错（{type(e).__name__}: {str(e)[:200]}），改用原实现", flush=True)
+
+    def selfcheck(self, text, lang, voice, wav_path, seed, duration):
+        """同一句、同一随机种子，分路计算和原实现各跑一遍：比结果是否一致、快多少。"""
+        import numpy as np
+        if not self.fast:
+            return
+        t0 = time.time()
+        a, _ = self.synth(text, lang, voice, wav_path, seed, duration=duration, fast=False)
+        t1 = time.time()
+        b, _ = self.synth(text, lang, voice, wav_path, seed, duration=duration, fast=True)
+        t2 = time.time()
+        n = min(len(a), len(b))
+        corr = float(np.corrcoef(a[:n], b[:n])[0, 1]) if n > 100 else 0.0
+        print(f"  分路计算自检：原实现 {t1 - t0:.1f}s，分路 {t2 - t1:.1f}s（快 {(t1 - t0) / max(t2 - t1, 0.01):.2f} 倍）；"
+              f"波形长度 {len(a)}/{len(b)}，相关系数 {corr:.4f}", flush=True)
+        if len(a) != len(b) or corr < 0.9:
+            print("  !! 两种算法结果不一致，改用原实现", flush=True)
+            self.fast = False
 
 
 class DummyEngine:
@@ -517,8 +657,8 @@ def listen(rec, path, row, lang):
     hyp = transcribe(rec, path)
     rt, ht = score_tokens(row["text"], lang), score_tokens(hyp, lang)
     de, ins, sub = edit_ops(rt, ht)
-    return {"id": row["id"], "rate": row["rate"], "style": row["style"], "voice": row["voice"], "dur": row["dur"],
-            "ref": row["text"], "hyp": hyp, "n": len(rt), "del": de, "ins": ins, "sub": sub,
+    return {"id": row["id"], "rate": row["rate"], "style": row["style"], "topic": row.get("topic", ""),
+            "voice": row["voice"], "dur": row["dur"], "ref": row["text"], "hyp": hyp, "n": len(rt), "del": de, "ins": ins, "sub": sub,
             "err": round((de + ins + sub) / max(len(rt), 1), 3)}
 
 
@@ -534,7 +674,7 @@ def agg(rows):
 
 def listen_stats(out):
     st = {"asr": ASR_NAME, "all": agg(out),
-          "plain": agg([x for x in out if x["style"] != "dialect" and not is_intimate(x["style"])]),
+          "plain": agg([x for x in out if x["style"] != "dialect" and not row_intimate(x)]),
           "by_rate": {k: agg([x for x in out if x["rate"] == k]) for k in RATE_MULT},
           "by_style": {c: agg([x for x in out if x["style"] == c]) for c in sorted({x["style"] for x in out})},
           "by_voice": {v: agg([x for x in out if x["voice"] == v]) for v in sorted({x["voice"] for x in out})}}
@@ -653,10 +793,20 @@ def synth_lang(args):
     print("  音色：" + "；".join(f"{vid}({vby[vid]['gender'][0]},{vby[vid]['corpus']},参考语速 {vrate[vid]:.1f},"
                                  f"系数 {vfac[vid]:.2f})" for vid in vrate), flush=True)
 
+    blocked = blocked_dialogs(all_rows, lang)
+    if blocked:
+        print(f"  !! 亲密类对话含未成年相关词，整段不合成：{blocked}", flush=True)
+
     rec = None
     if args.asr and os.path.isdir(args.asr):
         rec = load_asr(args.asr, lang, os.cpu_count() or 4)
         print(f"  边合成边回听：{ASR_NAME}；整句没对上（错一半以上）的换随机种子重做一次，取错得少的", flush=True)
+
+    if hasattr(eng, "selfcheck") and rows:
+        r0 = rows[len(rows) // 2]
+        v0 = amap[(r0["dlg"], r0["spk"])]
+        t0 = spoken(r0["text"], lang)
+        eng.selfcheck(t0, lang, v0, os.path.join(rdir, v0["wav"]), SEED, target_seconds(eng.weight(t0), target))
 
     sig = f"{eng.name}|v{GEN_VER}|{args.mode}|s{args.steps}"
     prev = {}
@@ -684,6 +834,10 @@ def synth_lang(args):
         rel = f"wav/{oid}.wav"
         path = os.path.join(odir, rel)
         ref_wav = os.path.join(rdir, v["wav"])
+        if r["dlg"] in blocked:
+            failed.append({"id": oid, "text": r["text"], "voice": v["id"],
+                           "error": f"亲密类对话含未成年相关词（{blocked[r['dlg']]}），不合成"})
+            continue
         o = old.get(oid)
         if o and o.get("gen") == sig and o.get("text") == r["text"] and o.get("voice") == v["id"] \
                 and os.path.exists(path) and os.path.getsize(path) > 2000:
@@ -703,8 +857,9 @@ def synth_lang(args):
                "zh": r.get("zh", ""), "en": r.get("en", ""), "keys": r.get("keys", []), "dlg": r["dlg"],
                "spk": r["spk"], "rate": k, "voice": v["id"], "gender": v.get("gender"), "dur": 0.0, "wav": rel,
                "speed": round(speed, 2), "spoken": txt, "model": eng.name, "gen": sig}
-        if r.get("src"):
-            row["src"] = r["src"]
+        for extra in ("src", "topic"):
+            if r.get(extra):
+                row[extra] = r[extra]
         best = None   # (是否时长异常, 回听错误率, 时长, 回听明细, 临时文件, 问题说明)
         for attempt in (0, 1):
             seed = (SEED + zlib.crc32(oid.encode()) + attempt * 7919) % (2 ** 31)
@@ -985,7 +1140,7 @@ def plan(langs, root, limit, per_shard):
         if not script:
             continue
         rows = pick_rows(rows, limit, None)
-        n = max(1, min(8, len(rows), -(-sum(len(line_rates(r)) for r in rows) // per_shard)))
+        n = max(1, min(16, len(rows), -(-sum(len(line_rates(r)) for r in rows) // per_shard)))
         have.append(lang)
         shards += [{"lang": lang, "shard": f"{k}/{n}", "k": k} for k in range(1, n + 1)]
     print(json.dumps({"langs": have, "shards": shards}))
@@ -1010,7 +1165,7 @@ def main():
     ap.add_argument("--show", type=int, default=25, help="回听后打印错得最多的几条")
     ap.add_argument("--summary", nargs=2, metavar=("SYNTH_DIR", "OUT_MD"))
     ap.add_argument("--plan", metavar="LANGS", help="输出矩阵 JSON：给定语言里有台词文件的，及其分片")
-    ap.add_argument("--per-shard", type=int, default=90, help="每个分片大约多少条音频")
+    ap.add_argument("--per-shard", type=int, default=110, help="每个分片大约多少条音频")
     args = ap.parse_args()
     if args.summary:
         return summary(*args.summary)
