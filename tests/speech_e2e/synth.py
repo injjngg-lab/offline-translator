@@ -78,6 +78,8 @@ MINOR_RE = {
     "ms": r"bawah umur|kanak-kanak|budak sekolah|pelajar sekolah|murid",
     "lo": r"ເດັກນ້ອຍ|ນັກຮຽນ|ອາຍຸບໍ່ຮອດ|ເຍົາວະຊົນ|ປະຖົມ|ມັດທະຍົມ",
 }
+# 回听用的 Whisper 认不好老挝语（会写成泰文），回听没意义：这些语言不回听、不按回听结果重做
+NO_LISTEN = {"lo"}
 READ_TO_CONV = 1.25    # 没有口语语料的语种（泰语）：朗读语速 × 1.25 当口语语速（其余七语口语/朗读比在 1.1–1.5）
 
 
@@ -807,7 +809,7 @@ def synth_lang(args):
         print(f"  !! 亲密类对话含未成年相关词，整段不合成：{blocked}", flush=True)
 
     rec = None
-    if args.asr and os.path.isdir(args.asr):
+    if args.asr and os.path.isdir(args.asr) and lang not in NO_LISTEN:
         rec = load_asr(args.asr, lang, os.cpu_count() or 4)
         print(f"  边合成边回听：{ASR_NAME}；整句没对上（错一半以上）的换随机种子重做一次，取错得少的", flush=True)
 
@@ -1037,6 +1039,8 @@ def check_lang(args):
     for lid, rs in by_line.items():
         cats[rs[0]["style"]].append(lid)
     n = len(by_line) if args.check_n <= 0 else min(args.check_n, len(by_line))
+    if lang in NO_LISTEN:
+        n = 0
     picked = []
     for c in sorted(cats):
         ids = sorted(cats[c])
