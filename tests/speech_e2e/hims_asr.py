@@ -32,7 +32,7 @@ import app_chain as ac  # noqa: E402
 
 SR = 16000
 K2 = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models"
-LANG_ZH = {"hi": "印地语", "ms": "马来语"}
+LANG_ZH = {"hi": "印地语", "ms": "马来语", "lo": "老挝语"}
 
 # ---------------------------------------------------------------- 候选模型
 # kind：omni / nemo_ctc / zip_tdt / zip_ctc / whisper / moonshine / online_tdt
@@ -46,9 +46,9 @@ def cand(key, langs, kind, src, group, note, ctrl=False, **opts):
 
 
 # 对照：App 现用
-cand("omni300", ["hi", "ms"], "omni", "k2:" + ac.M_OMNI_300M, {"hi": "hi1", "ms": "ms"},
+cand("omni300", ["hi", "ms", "lo"], "omni", "k2:" + ac.M_OMNI_300M, {"hi": "hi1", "ms": "ms", "lo": "lo"},
      "App 现用标准档：Meta Omnilingual ASR 300M CTC v2 int8（1600 语）", ctrl=True)
-cand("omni1b", ["hi", "ms"], "omni", "k2:" + ac.M_OMNI_1B, {"hi": "hi1", "ms": "ms"},
+cand("omni1b", ["hi", "ms", "lo"], "omni", "k2:" + ac.M_OMNI_1B, {"hi": "hi1", "ms": "ms", "lo": "lo"},
      "App 现用高质量档：Omnilingual 1B CTC v2 int8", ctrl=True)
 cand("omni300-deva", ["hi"], "omni", "k2:" + ac.M_OMNI_300M, {"hi": "hi1"},
      "Omnilingual 300M + 输出层加偏置：只许天城文/拉丁字母/标点（压掉乌尔都文、古吉拉特文等）", bias="deva")
@@ -82,7 +82,7 @@ cand("scicom-tdt", ["ms"], "zip_tdt", "hf:Scicom-intl/Tiny-Malaysian-STT-Transdu
      inc=[r"^encoder\.int8\.onnx$", r"^decoder\.int8\.onnx$", r"^joiner\.int8\.onnx$", r"^tokens\.txt$"])
 cand("scicom-ctc", ["ms"], "zip_ctc", "hf:Scicom-intl/Tiny-Malaysian-STT-CTC", {"ms": "ms"},
      "Scicom Tiny Malaysian STT：Zipformer CTC 37M（同上），Apache-2.0", inc=[r"^model\.int8\.onnx$", r"^tokens\.txt$"])
-cand("whisper-turbo", ["ms", "hi"], "whisper", "k2:sherpa-onnx-whisper-turbo", {"ms": "ms", "hi": "hi1"},
+cand("whisper-turbo", ["ms", "hi", "lo"], "whisper", "k2:sherpa-onnx-whisper-turbo", {"ms": "ms", "hi": "hi1", "lo": "lo"},
      "OpenAI Whisper large-v3-turbo（k2 官方 int8；以前 FLEURS 马来语最好；印地语以前被 sherpa 每秒 6 词元上限截断，这次放开）")
 for nm, repo, base in [("tiny", "mesolitica/malaysian-whisper-tiny", "tiny"),
                        ("base", "mesolitica/malaysian-whisper-base", "base"),
@@ -93,6 +93,13 @@ for nm, repo, base in [("tiny", "mesolitica/malaysian-whisper-tiny", "tiny"),
          f"mesolitica Malaysian Whisper {nm}（马来西亚口语/混语大规模微调），本工作流转换 int8", base=base)
 cand("mswhisper-small-v3-pad30", ["ms"], "whisper", "whisper-hf:mesolitica/malaysian-whisper-small-v3", {"ms": "ms"},
      "同 mswhisper-small-v3，但每段补静音到 30 秒再识别", base="small", dir="mswhisper-small-v3", tail=3000)
+
+# 老挝语（12-14 用户：老挝语用真人+合成测试优化）。App 现在用泰语 Zipformer 识别老挝语（输出泰文，打分时换写成老挝文）
+cand("zipth", ["lo"], "zip_tdt", "k2:" + ac.M_ZIP_TH, {"lo": "lo"},
+     "App 现用：泰语 Zipformer 转写器直接识别老挝语（输出泰文）", ctrl=True)
+for nm, base in [("base", "base"), ("medium", "medium")]:
+    cand(f"whisper-lo-{nm}", ["lo"], "whisper", f"whisper-hf:alphaedge-ai/whisper-{nm}-lao-16384", {"lo": "lo"},
+         f"alphaedge-ai Whisper {nm} 老挝语微调（自定义 16384 词表，本工作流转换 int8，可能转不了）", base=base)
 
 
 # push 触发时用的参数（workflow_dispatch 可以覆盖）：cands 空 = 全部；pack = 测完后打包上传到 release speech-e2e 的候选
@@ -115,6 +122,10 @@ def cands_for(lang, keys=None, group=None):
 # ---------------------------------------------------------------- 文本规范化 / 打分
 def norm_text(s, lang):
     s = unicodedata.normalize("NFKC", s or "")
+    if lang == "lo" and re.search(r"[\u0e00-\u0e7f]", s):   # 泰文输出按字母对应换写成老挝文再比
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bench"))
+        from th2lo import th2lo
+        s = th2lo(s)
     if lang == "hi":
         s = s.replace("़", "").replace("ँ", "ं").replace("‌", "").replace("‍", "")
     s = s.lower()
@@ -244,7 +255,7 @@ class Rec:
 
 
 def post(text, lang):
-    t = re.sub(r"<(hi|ta|te|ur|en|ms)>", " ", text or "")
+    t = re.sub(r"<(hi|ta|te|ur|en|ms|lo|th)>", " ", text or "")
     t = re.sub(r"\s+", " ", t)
     return ac.cleanup(t, lang)
 
@@ -482,6 +493,8 @@ def score_rows(rows, lang):
     for r in rows:
         ref, hyp = norm_text(r["text"], lang), norm_text(r["hyp"], lang)
         rw, hw = ref.split(), hyp.split()
+        if lang == "lo":   # 老挝语不按空格分词：“WER”一栏也按字算
+            rw, hw = list(ref.replace(" ", "")), list(hyp.replace(" ", ""))
         rc, hc = list(ref.replace(" ", "")), list(hyp.replace(" ", ""))
         d, i, s = ops(rw, hw)
         cd, ci, cs = ops(rc, hc)
@@ -526,12 +539,14 @@ def cmd_report(a):
                 r = json.loads(l)
                 if "cand" in r and "lang" in r:
                     recs.append((fi, r))
+    # 只看识别结果（row/meta）决定用哪个文件；下载日志（fetch-*.jsonl）总排在后面，以前把识别结果整组顶掉了（报告全是“没有结果”）
     latest = {}
     for fi, r in recs:
-        latest[(r["lang"], r["cand"])] = fi
+        if r.get("type") in ("row", "meta"):
+            latest[(r["lang"], r["cand"])] = fi
     rows, metas, fetch, kept = [], {}, {}, []
     for fi, r in recs:
-        if latest[(r["lang"], r["cand"])] != fi:
+        if r.get("type") in ("row", "meta") and latest[(r["lang"], r["cand"])] != fi:
             continue
         kept.append(r)
         if r.get("type") == "row":
@@ -554,7 +569,7 @@ def cmd_report(a):
           "Silero 切段（门槛 0.5、停顿 1 秒、往前补 1 秒，同 App）后逐段识别、清理、拼接。",
           "指标：词错误率 WER（字错误率 CER，去空格按字符）；印地语两边都去 nukta、ँ→ं、去 ZWJ/ZWNJ；去标点、小写。"
           "实时率 = 识别耗时 / 切出的录音时长（CI 4 线程 CPU）。大小 = 模型文件合计（int8）。", ""]
-    for lang in ("hi", "ms"):
+    for lang in ("hi", "ms", "lo"):
         lrows = [r for r in rows if r["lang"] == lang]
         cands = [k for (lg, k) in metas if lg == lang] + [k for (lg, k) in fetch if lg == lang]
         cands = list(dict.fromkeys(cands))
