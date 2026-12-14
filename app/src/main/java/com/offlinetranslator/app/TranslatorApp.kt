@@ -30,6 +30,7 @@ class TranslatorApp : Application() {
         // 翻译术语表（约 300KB JSON），后台加载
         Thread({
             com.offlinetranslator.app.mt.TermGlossary.load(this)
+            com.offlinetranslator.app.mt.SceneTerms.load(this)
             // 中文同音纠错依赖术语表里的中文说法
             com.offlinetranslator.app.asr.ChineseHomophoneFixer.load(this)
         }, "load-glossary").start()

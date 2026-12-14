@@ -4,6 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bench"))
 import adult_lexicon  # noqa: E402
+import scene_terms  # noqa: E402
 
 LANGS = {"zh": ("中文", "Chinese"), "en": ("英语", "English"), "ja": ("日语", "Japanese"),
          "vi": ("越南语", "Vietnamese"), "th": ("泰语", "Thai"), "ko": ("韩语", "Korean")}
@@ -31,8 +32,9 @@ def style_prefix(s, t):
 
 
 def build(variant, text, s, t):
-    terms = adult_lexicon.glossary(text, s, t)
-    cterms = adult_lexicon.glossary(text, s, t, adult=True)  # 评测句都处在成人对话里
+    # 与 App 一致：词表命中在前，场景术语（scene_terms.json，如机场的 gate→登机口）补在后面，总数不超过 6 / 8 条
+    terms = scene_terms.merge(adult_lexicon.glossary(text, s, t), text, s, t, 6)
+    cterms = scene_terms.merge(adult_lexicon.glossary(text, s, t, adult=True), text, s, t, 8)  # 评测句都处在成人对话里
     if variant == "plain":
         return base(text, s, t)
     if variant == "prod":

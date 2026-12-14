@@ -1,0 +1,43 @@
+package com.offlinetranslator.app
+
+import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.mt.SceneTerms
+import com.offlinetranslator.app.mt.TermGlossary
+import org.json.JSONArray
+import org.junit.After
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/**
+ * 场景术语（机场 gate→登机口 等）必须与评测对照实现 tests/bench/scene_terms.py 逐句一致。
+ * scene_terms_expected.json 由 tests/bench/gen_scene_terms_expected.py 生成，含普通对话回归集、成人对话句（不得触发）和边界句。
+ */
+class SceneTermsTest {
+    private val scene by lazy { SceneTerms.parse(File("src/main/assets/lexicon/scene_terms.json").readText()) }
+    private val glossary by lazy { TermGlossary.parse(File("src/main/assets/lexicon/adult_lexicon.json").readText()) }
+
+    @After
+    fun tearDown() = SceneTerms.install(null)
+
+    private fun pairs(a: JSONArray) = (0 until a.length()).map { a.getJSONArray(it).let { p -> p.getString(0) to p.getString(1) } }
+
+    @Test
+    fun matchesPythonReference() {
+        SceneTerms.install(scene)
+        val cases = JSONArray(javaClass.classLoader!!.getResource("scene_terms_expected.json")!!.readText())
+        val failures = mutableListOf<String>()
+        for (i in 0 until cases.length()) {
+            val c = cases.getJSONObject(i)
+            val src = Lang.fromCode(c.getString("src"))!!
+            val tgt = Lang.fromCode(c.getString("tgt"))!!
+            val text = c.getString("text")
+            val got = scene.lookup(text, src, tgt)
+            if (got != pairs(c.getJSONArray("scene"))) failures += "$text [$src→$tgt] 场景期望 ${pairs(c.getJSONArray("scene"))} 实际 $got"
+            val merged = SceneTerms.merge(glossary.lookup(text, src, tgt), text, src, tgt, TermGlossary.LIMIT)
+            if (merged != pairs(c.getJSONArray("merged"))) failures += "$text [$src→$tgt] 合并期望 ${pairs(c.getJSONArray("merged"))} 实际 $merged"
+        }
+        assertTrue(failures.take(20).joinToString("\n"), failures.isEmpty())
+        assertTrue("期望值文件太少：${cases.length()}", cases.length() >= 30)
+    }
+}
