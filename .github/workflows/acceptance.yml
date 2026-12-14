@@ -1,0 +1,25 @@
+name: 验收门禁清单
+
+# 秒级、不需要模型：按改动算出这次交付必须过的门禁（写进运行摘要，贴进 PR 用），
+# 检查 Python 对照实现与 Kotlin 是否只改了一边、词表副本是否一致，并回放历史返工案例。
+on:
+  pull_request:
+  push:
+    branches: [ claude/project-thread-v3ymza ]
+  workflow_dispatch:
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: 这次交付必须过的门禁
+        run: |
+          base="origin/${{ github.base_ref || 'claude/project-thread-v3ymza' }}"
+          [ "${{ github.event_name }}" = push ] && base="${{ github.event.before }}"
+          git cat-file -e "$base" 2>/dev/null || base=HEAD~1
+          python3 tests/acceptance/check_gates.py --base="$base" --markdown | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 回放历史返工案例（同类改动必须触发对应门禁）
+        run: python3 tests/acceptance/test_rework_replay.py | tee -a "$GITHUB_STEP_SUMMARY"

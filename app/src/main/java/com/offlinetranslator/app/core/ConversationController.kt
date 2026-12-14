@@ -10,6 +10,7 @@ import com.offlinetranslator.app.mt.OfflineTranslator
 import com.offlinetranslator.app.mt.OnlineTranslator
 import com.offlinetranslator.app.mt.Turn
 import com.offlinetranslator.app.tts.SentenceChunker
+import com.offlinetranslator.app.tts.OnlineVoice
 import com.offlinetranslator.app.tts.Speaker
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -103,8 +104,9 @@ class ConversationController(context: Context, val settings: Settings, val model
     private val recognizer = SpeechRecognizer(models, { settings.qualityTier }) { minOf(2, settings.threads) }
     // 高质量档内存不足、模型缺失时会退回 1.8B，并通过 notice 告诉用户
     private val offline = OfflineTranslator(models, settings, context.applicationContext) { notice(it) }
+    private val appContext: Context = context.applicationContext
     private val online = OnlineTranslator(settings)
-    val speaker = Speaker(context.applicationContext, models) { 2 }
+    val speaker = Speaker(context.applicationContext, models, threads = { 2 }, onlineVoice = OnlineVoice(settings, appContext))
     /** 对话记录（仅存本机） */
     val historyStore: HistoryStore = HistoryStore.get(context.applicationContext)
 
@@ -699,29 +701,31 @@ class ConversationController(context: Context, val settings: Settings, val model
                 chunker.push(partial).forEach { speakOrHold(id, it, from, to, side, gen) }
             }
             var viaOnline = false
-            var result: String? = null
-            if (settings.onlineEnabled && online.isConfigured()) {
-                result = try {
-                    online.translateStreaming(text, from, to, history()) { onPartial(it) }.takeIf { it.isNotBlank() }
-                } catch (e: Throwable) {
-                    rethrowIfStopped(e)
-                    notice("联网翻译未及时返回，已改用离线翻译"); null
-                }
-                if (result != null) {
-                    viaOnline = true
+            val offlineRun: suspend ((String) -> Unit) -> String = { cb -> offline.translateStreaming(text, from, to, cb) }
+            val finalText: String = try {
+                if (settings.onlineEnabled && online.isConfigured() && Network.isOnline(appContext)) {
+                    // 联网优先，离线在后台同时跑：联网失败马上接上离线译文（见 OnlineFirst）
+                    val r = OnlineFirst().run(
+                        online = { cb -> online.translateStreaming(text, from, to, history(), cb) },
+                        offline = offlineRun,
+                        onPartial = onPartial,
+                        onSwitch = {
+                            // 联网中途失败：已念出的收不回，清掉排队（压着没念的也清掉）、从头切句，改用离线译文
+                            val spokeAny = synchronized(holdLock) {
+                                hold?.takeIf { it.msgId == id }?.chunks?.clear()
+                                speechStartedId == id
+                            }
+                            if (spokeAny) speaker.stopNow()
+                            chunker.reset()
+                            updateMessage(id) { it.copy(translation = "") }
+                        },
+                    )
+                    viaOnline = r.viaOnline
+                    r.error?.let { lastOnlineError = it.message; noticeOnlineFallback(it) }
+                    r.text
                 } else {
-                    // 联网中途失败：已念出的收不回，清掉排队（压着没念的也清掉）、从头切句，改用离线重译
-                    val spokeAny = synchronized(holdLock) {
-                        hold?.takeIf { it.msgId == id }?.chunks?.clear()
-                        speechStartedId == id
-                    }
-                    if (spokeAny) speaker.stopNow()
-                    chunker.reset()
-                    updateMessage(id) { it.copy(translation = "") }
+                    offlineRun(onPartial)
                 }
-            }
-            val finalText: String = result ?: try {
-                offline.translateStreaming(text, from, to) { onPartial(it) }
             } catch (e: Throwable) {
                 rethrowIfStopped(e)
                 dropHold(id)
@@ -800,7 +804,38 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     private fun notice(text: String) = _state.update { it.copy(notice = text) }
 
+    /** 最近一次联网翻译失败的原因（设置页/排查用） */
+    @Volatile var lastOnlineError: String? = null
+        private set
+    private var lastFallbackNoticeAt = 0L
+
+    /**
+     * 联网失败已无感换成离线：不每句都弹提示（打扰对话），同类提示 1 分钟最多一次；
+     * 额度用完、密钥不对这类要用户知道的，说清原因。
+     */
+    private fun noticeOnlineFallback(e: Throwable) {
+        val now = System.currentTimeMillis()
+        if (now - lastFallbackNoticeAt < 60_000) return
+        lastFallbackNoticeAt = now
+        val msg = e.message.orEmpty()
+        notice(
+            when {
+                "额度" in msg -> "联网免费额度暂时用完，先用离线翻译"
+                "密钥" in msg -> "联网密钥有问题，先用离线翻译（设置里可测试连接）"
+                "拒绝" in msg || "拦截" in msg -> "联网模型不肯翻这句，已用离线翻译"
+                else -> "联网慢或不通，已用离线翻译"
+            }
+        )
+    }
+
     suspend fun testOnline(): String = online.test()
+
+    private val onlineVoiceForTest = OnlineVoice(settings, appContext)
+
+    /** 设置页“测试朗读”：用联网音色念一句中文，返回出错原因（null = 成功） */
+    suspend fun testOnlineVoice(): String? = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        if (!Network.isOnline(appContext)) "手机现在没网" else onlineVoiceForTest.test(Lang.ZH)
+    }
 
     /** 供自动化测试使用：跳过麦克风，直接把一句录音送进“识别→翻译→朗读”流程 */
     /** side 传 null 表示按自动模式处理（自动判断是谁在说） */

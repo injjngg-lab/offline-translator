@@ -1,0 +1,43 @@
+{
+  "_comment": "验收门禁的唯一来源。check_gates.py 按改动的文件算出这次交付必须过的门禁；requirements.md / rework-cases.md 里的门禁编号都必须在这里。改门禁先改这里，再改文档。",
+
+  "gates": {
+    "G-unit":     {"name": "Kotlin 单元测试", "how": "CI「打包与测试 / 编译安装包 + 单元测试」(./gradlew testDebugUnitTest)", "cost": "约 15 分钟（CI）", "evidence": "CI 运行链接 + 结论"},
+    "G-jni":      {"name": "发布版 JNI 回调签名检查", "how": "CI 同上一步 tests/ci/check_jni_signatures.py（防 R8 改坏回调导致真机闪退）", "cost": "随打包", "evidence": "CI 步骤通过"},
+    "G-model":    {"name": "真实模型测试（识别/翻译/朗读/整条流程）", "how": "CI「真实模型测试」tests/host/{speech,mt,e2e}_test.py", "cost": "约 30 分钟（CI）", "evidence": "test-report 产物"},
+    "G-device":   {"name": "模拟器整机测试（含逐帧闪烁回归 StreamingFlickerTest、界面截图）", "how": "CI「安卓模拟器测试」，日志须两次出现 \"OK (\"；截图在 release ci-screenshots", "cost": "约 40 分钟（CI）", "evidence": "device-test-log + 截图链接"},
+    "G-general":  {"name": "普通对话回归（亲密语气不得外溢）", "how": "python3 tests/adult_dialogue/eval.py mt_cli 模型 线程 app_cold --set=general（或只跑某文件：复制到 tests/adult_dialogue/某目录 用 --set=目录名）；CI 多模型评测含 general", "pass": "python3 tests/acceptance/leak_check.py 结果.jsonl general-1.8b：亲密/成人语气外溢 0 处（硬条件）；通过数不低于 baseline.json 下限（1.8B 采样温度 0.7，单条会波动）", "cost": "1.8B 本地 15+ 分钟", "evidence": "结果文件 + 对比 baseline"},
+    "G-adult":    {"name": "成人口语翻译回归", "how": "eval.py … app_hot（开发集 cases）+ --set=heldout2（盲测，不许拿来调词）", "pass": "通过数不低于 tests/acceptance/baseline.json 的下限（基线减容差）", "cost": "1.8B 本地约 45 分钟；CI adult-dialogue-eval.yml 一两个小时", "evidence": "结果文件 + 对比 baseline"},
+    "G-lexicon":  {"name": "词表误触发（FLEURS 普通句子）", "how": "CI「成人词表误触发检查」adult-lexicon.yml", "pass": "误触发率不高于上次（约 0.2–0.75%）", "cost": "CI 约 20 分钟", "evidence": "CI 结论"},
+    "G-mirror":   {"name": "Python 对照实现 ↔ App Kotlin 实现同步", "how": "check_gates.py 自动查：一边改了另一边没改就失败；期望值文件重新生成", "cost": "秒级", "evidence": "check_gates.py 输出"},
+    "G-asrfix":   {"name": "识别后处理不误改", "how": "EnglishAsrFixerTest / ChineseHomophoneFixerTest（G-unit 内）+ tests/asr_correct/cases.jsonl 的 36 句没错的句子不被改", "cost": "随 G-unit", "evidence": "单测通过"},
+    "G-lang":     {"name": "分语种识别/翻译专项", "how": "改到某语种模型或语种判断时跑对应工作流：asian4-asr/asian4-mt（日韩泰越）、newlang-bench（老挝/印地/马来）", "cost": "CI 30–90 分钟", "evidence": "release asian4-bench / newlang 报告"},
+    "G-perf":     {"name": "速度不退步", "how": "CI perf-results（tests/perf/budgets.json）+ mt_cli 每句耗时对比上次；真机看“显示每句耗时”", "pass": "CI 同一指标退步不超过 10%；高质量档短句不慢于标准档 1.5 倍", "cost": "随 G-device / 本地 mt_cli", "evidence": "perf 报告 / 耗时对比表"},
+    "G-ui-zh":    {"name": "界面文字固定中文", "how": "新增界面文字一律走 ui/UiText.kt；看 CI 截图里没有英文提示（面对面模式上半屏除外）", "cost": "人工看截图 2 分钟", "evidence": "截图链接"},
+    "G-apk":      {"name": "出包核对", "how": "apk-latest 发布说明里的提交 = 这次交付的提交（含要宣布的所有改动，PR 已合进主开发分支）；App 设置页“版本”显示同一个短提交号", "cost": "1 分钟", "evidence": "release 说明截取"},
+    "G-realdevice": {"name": "真机验证（只能用户手机确认的项）", "how": "交付消息里单列“待真机确认”，写清在哪看、看什么（如 模型管理 → 正在使用的翻译模型 = Hy-MT3-7B；设置 → 版本 = 提交号）", "pass": "用户确认前不得说“已修好”，只能说“云端测试通过，待真机确认”", "cost": "用户操作", "evidence": "用户回复/截图"}
+  },
+
+  "always": ["G-unit", "G-apk"],
+
+  "areas": [
+    {"id": "adult-mt",   "label": "成人语境/词表/分句/提示词", "globs": ["app/src/main/java/com/offlinetranslator/app/mt/AdultContext.kt", "app/src/main/java/com/offlinetranslator/app/mt/TermGlossary.kt", "app/src/main/java/com/offlinetranslator/app/mt/SpeechSegmenter.kt", "app/src/main/assets/lexicon/**", "tests/bench/lexicon/**", "tests/adult_dialogue/*.py"], "gates": ["G-general", "G-adult", "G-lexicon", "G-mirror"]},
+    {"id": "mt-engine",  "label": "翻译引擎/模型加载/档位/线程", "globs": ["app/src/main/cpp/**", "app/src/main/java/com/offlinetranslator/app/mt/Translators.kt", "app/src/main/java/com/offlinetranslator/app/mt/LlamaBridge.kt", "app/src/main/java/com/offlinetranslator/app/mt/MtStatus.kt", "app/src/main/java/com/offlinetranslator/app/core/DeviceProfile.kt"], "gates": ["G-model", "G-perf", "G-general", "G-realdevice"]},
+    {"id": "asr",        "label": "识别与识别后处理", "globs": ["app/src/main/java/com/offlinetranslator/app/asr/**", "app/src/main/assets/zh_fix/**", "app/src/main/assets/asr/**", "tests/bench/zh_correct.py", "tests/asr_correct/**"], "gates": ["G-asrfix", "G-model", "G-mirror"]},
+    {"id": "audio-turn", "label": "收音/说话检测/断句/朗读时机", "globs": ["app/src/main/java/com/offlinetranslator/app/audio/**", "app/src/main/java/com/offlinetranslator/app/core/SpeechHold.kt", "app/src/main/java/com/offlinetranslator/app/core/ConversationController.kt"], "gates": ["G-device", "G-perf", "G-realdevice"]},
+    {"id": "ui",         "label": "界面与交互", "globs": ["app/src/main/java/com/offlinetranslator/app/ui/**", "app/src/main/res/**"], "gates": ["G-device", "G-ui-zh", "G-realdevice"]},
+    {"id": "tts",        "label": "朗读", "globs": ["app/src/main/java/com/offlinetranslator/app/tts/**", "app/src/main/java/com/k2fsa/**"], "gates": ["G-jni", "G-model", "G-device"]},
+    {"id": "models",     "label": "模型目录/下载/新语言", "globs": ["app/src/main/java/com/offlinetranslator/app/model/**", "app/src/main/java/com/offlinetranslator/app/core/Lang.kt", "tests/model_urls.txt", "tests/ci/prepare_models.sh"], "gates": ["G-model", "G-lang", "G-device", "G-realdevice"]},
+    {"id": "online",     "label": "联网翻译/联网朗读（失败要无感退回离线）", "globs": ["app/src/main/java/com/offlinetranslator/app/mt/GeminiApi.kt", "app/src/main/java/com/offlinetranslator/app/mt/OnlineGuard.kt", "app/src/main/java/com/offlinetranslator/app/core/OnlineFirst.kt", "app/src/main/java/com/offlinetranslator/app/core/Network.kt", "app/src/main/java/com/offlinetranslator/app/tts/OnlineVoice.kt"], "gates": ["G-device", "G-realdevice"]},
+    {"id": "build",      "label": "打包/混淆/CI", "globs": ["app/build.gradle.kts", "app/proguard-rules.pro", "build.gradle.kts", "settings.gradle.kts", ".github/workflows/android.yml", "scripts/**"], "gates": ["G-jni", "G-device"]}
+  ],
+
+  "mirrors": [
+    {"id": "segment",  "label": "分句规则", "python": ["tests/adult_dialogue/segment.py"], "kotlin": ["app/src/main/java/com/offlinetranslator/app/mt/SpeechSegmenter.kt"], "expected": "app/src/test/resources/segment_expected.json（tests/adult_dialogue/gen_segment_expected.py 生成）"},
+    {"id": "context",  "label": "亲密语境判断（app_plan ↔ AdultContext）", "python": ["tests/adult_dialogue/eval.py"], "kotlin": ["app/src/main/java/com/offlinetranslator/app/mt/AdultContext.kt"]},
+    {"id": "prompt",   "label": "翻译提示词/语气引导（须逐字一致，TermGlossaryTest 核对）", "python": ["tests/adult_dialogue/prompts.py", "tests/bench/prompts.py", "tests/asian4/mt_eval.py"], "kotlin": ["app/src/main/java/com/offlinetranslator/app/mt/Translators.kt", "app/src/main/java/com/offlinetranslator/app/mt/TermGlossary.kt"], "kotlin_pattern": "\"[^\"]*(翻译|参考下面|[Tt]ranslate)[^\"]*\""},
+    {"id": "glossary", "label": "词表匹配（adult_lexicon.py ↔ TermGlossary）", "python": ["tests/bench/adult_lexicon.py"], "kotlin": ["app/src/main/java/com/offlinetranslator/app/mt/TermGlossary.kt"], "expected": "app/src/test/resources/glossary_expected.json（tests/bench/gen_glossary_expected.py 生成）"},
+    {"id": "zhfix",    "label": "中文同音纠错（zh_correct.py ↔ ChineseHomophoneFixer）", "python": ["tests/bench/zh_correct.py"], "kotlin": ["app/src/main/java/com/offlinetranslator/app/asr/ChineseHomophoneFixer.kt"], "expected": "app/src/test/resources/zh_fix_expected.json（tests/bench/gen_zh_fix_expected.py 生成，需 PYTHONPATH 指向 jieba）"},
+    {"id": "lexicon-copy", "label": "词表 App 副本必须与源一致", "same_file": ["tests/bench/lexicon/adult_lexicon.json", "app/src/main/assets/lexicon/adult_lexicon.json"]}
+  ]
+}
