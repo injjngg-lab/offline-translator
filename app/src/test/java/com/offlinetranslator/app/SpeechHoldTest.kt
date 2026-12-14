@@ -112,4 +112,20 @@ class SpeechHoldTest {
         assertEquals("嗯", SpeechHold.joinRecognized(listOf("嗯", ""), Lang.ZH, unclear))
         assertEquals("", SpeechHold.joinRecognized(emptyList(), Lang.ZH, unclear))
     }
+
+    @Test
+    fun joinDropsTheBrokenHalfOfAWordCutBetweenTwoChunks() {
+        // 真机 12-14：录音被硬切在词中间，两块各自听成一整个词
+        assertEquals("you were with the manager and I didn't want to barge in",
+            SpeechHold.join("you were with the manager", "ger and I didn't want to barge in", Lang.EN))
+        assertEquals("And tonight I'd like you to kiss me",
+            SpeechHold.join("And tonight", "night I'd like you to kiss me", Lang.EN))
+        assertEquals("Max, you live in a flat, exactly wild night for the dog",
+            SpeechHold.join("Max, you live in a flat, exactly", "ly wild night for the dog", Lang.EN))
+        // 正常的重复（yeah, yeah）、完全不相干的两块照旧加逗号接上
+        assertEquals("yeah, yeah, right", SpeechHold.join("yeah", "yeah, right", Lang.EN))
+        assertEquals("I went home, and slept", SpeechHold.join("I went home.", "and slept", Lang.EN))
+        // 中文不受影响
+        assertEquals("今天天气很好，天气预报说明天下雨", SpeechHold.join("今天天气很好", "天气预报说明天下雨", Lang.ZH))
+    }
 }

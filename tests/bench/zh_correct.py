@@ -118,6 +118,27 @@ CTX_FIXES = [
 _CTX_RE = [(re.compile(a), b) for a, b in CTX_FIXES]
 
 
+# 平时也做的纠错：只认上下文非常明确的几处（真机 12-14 第四组）。App 里 ChineseHomophoneFixer.COMMON_FIXES 必须逐条一致。
+# 条件写在正则里；"清一下→亲一下"另外要求这段话别处说到了亲/吻（见 correct_common）。
+COMMON_FIXES = [
+    # 先清一下，行吗 → 先亲一下（只在这段话别处有"亲你/吻"时）
+    (r"(?<=[先再就来想])清一下(?=[，。？！?!吧嘛呗呀啊]|$)", "亲一下"),
+    # 前台补卡收五时 → 收五十（收/付/交/补/罚/赔 + 一位数 + 时，后面是句末或"块/元"）
+    (r"(?<=[收付交补罚赔])([一二两三四五六七八九])时(?=[，。？！?!块元]|$)", r"\1十"),
+]
+_COMMON_RE = [(re.compile(a), b) for a, b in COMMON_FIXES]
+_KISS = re.compile(r"亲[你我他她一个嘴吻亲]|[想要]亲|吻")
+
+
+def correct_common(text):
+    """平时也做的少量纠错，接在 correct() 之后用。"""
+    for i, (r, b) in enumerate(_COMMON_RE):
+        if i == 0 and not _KISS.search(text):
+            continue
+        text = r.sub(b, text)
+    return text
+
+
 def correct_ctx(text):
     """成人语境下的补充纠错，接在 correct() 之后用。"""
     for r, b in _CTX_RE:

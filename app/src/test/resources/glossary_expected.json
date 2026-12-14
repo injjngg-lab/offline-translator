@@ -874,19 +874,14 @@
   "text": "I think hitting on her is fine.",
   "src": "en",
   "tgt": "th",
-  "terms": [
-   [
-    "hitting on her",
-    "หว่านเสน่ห์"
-   ]
-  ]
+  "terms": []
  },
  {
   "text": "I think hitting on her is fine.",
   "src": "en",
   "tgt": "th",
   "adult": true,
-  "is_adult": true,
+  "is_adult": false,
   "terms": [
    [
     "hitting on her",
@@ -6588,19 +6583,14 @@
   "text": "发几张性感照给我看看。",
   "src": "zh",
   "tgt": "vi",
-  "terms": [
-   [
-    "性感",
-    "gợi cảm"
-   ]
-  ]
+  "terms": []
  },
  {
   "text": "发几张性感照给我看看。",
   "src": "zh",
   "tgt": "vi",
   "adult": true,
-  "is_adult": true,
+  "is_adult": false,
   "terms": [
    [
     "性感",

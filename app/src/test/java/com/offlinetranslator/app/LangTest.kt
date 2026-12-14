@@ -119,6 +119,8 @@ class AutoDetectTest {
         assert(r.isMostlyArabicScript("ماف کیجیے سب سے نزدی کی میٹرو اسٹیشن کا ہے"))
         org.junit.Assert.assertFalse(r.isMostlyArabicScript("माफ कीजिए सबसे नज़दीकी स्टेशन"))
         org.junit.Assert.assertFalse(r.isMostlyArabicScript(""))
+        assert(r.hasArabicScript("یह कितने کا ہै थھोडा सस्टा कर सकते हैं"))
+        org.junit.Assert.assertFalse(r.hasArabicScript("माफ कीजिए सबसे नज़दीकी स्टेशन"))
     }
 
     @Test

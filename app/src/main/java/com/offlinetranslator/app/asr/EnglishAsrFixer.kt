@@ -43,9 +43,40 @@ object EnglishAsrFixer {
         // buy in bulk：后面跟着复数名词（in both stores）才是真的 both
         Regex("\\b(buy|buys|buying|bought|purchase|purchases|purchased|purchasing|order|orders|ordered|ordering|sell|sells|selling|sold)( it| them| stuff| things)? in both\\b(?!\\s+(?:of\\b|the\\b|these\\b|those\\b|\\w+s\\b))", I) to "$1$2 in bulk",
         Regex("\\b(maps?), (apps?)\\b", I) to "$1 $2",
+        // 真机 12-14：joke or not 被听成 Jo or not；gonna to come（多出 to）；Whyd you ask
+        Regex("\\bJo,? or not\\b", I) to "joke or not",
+        Regex("\\b(gonna|wanna|gotta) to (?=[a-z])", I) to "$1 ",
+        Regex("\\bWhyd\\b", I) to "Why'd",
     )
 
     /** 像钟点的数字 → "h:mm"；不像就返回 null */
+    /**
+     * 真机 12-14（高质量档 Parakeet，外放录音）：词尾音节被听成两遍 managerger、exactlyly、goinging、tonight night。
+     * 只改很有把握的样子：
+     * - 一个词末尾 ly / ing / 辅音+er 连着出现两次、前面至少还有两个字母（bringing、cringing 这类词干本来以 -ing 结尾的除外）；
+     * - 两个词中间只隔一个空格，后一个词（≥4 个字母）正好是前一个词的结尾：tonight night。
+     */
+    internal fun dropEchoes(text: String): String {
+        var t = ECHO_SUFFIX.replace(text) { m ->
+            val stem = m.groupValues[1]
+            val tail = m.groupValues[2]
+            val word = (stem + tail).lowercase()
+            if (tail.equals("ing", true) && ING_WORDS.any { word.endsWith(it) }) m.value else stem + tail
+        }
+        t = ECHO_WORD.replace(t) { m ->
+            val a = m.groupValues[1]
+            val b = m.groupValues[2]
+            if (a.length > b.length && a.endsWith(b, ignoreCase = true) && b.lowercase() !in ECHO_KEEP) a else m.value
+        }
+        return t
+    }
+
+    private val ECHO_SUFFIX = Regex("\\b([A-Za-z]{2,}?)(ly|ing|[bcdgklmnpstvz]er)\\2\\b", I)
+    private val ECHO_WORD = Regex("\\b([A-Za-z]{5,}) ([A-Za-z]{4,})\\b")
+    /** somewhere where it's warm、it's somewhere here：这些本来就会这样连着说 */
+    private val ECHO_KEEP = setOf("where", "here", "there", "ever", "more")
+    private val ING_WORDS = setOf("bring", "sting", "swing", "cling", "fling", "sling", "string", "spring", "wring", "thing", "sing", "ring", "king", "wing", "ping", "ding", "zing")
+
     internal fun asTime(digits: String): String? {
         val n = digits.toIntOrNull() ?: return null
         val h = n / 100
@@ -59,6 +90,7 @@ object EnglishAsrFixer {
         var t = text
         for ((re, rep) in NAME_RULES) t = re.replace(t, rep)
         for ((re, rep) in MISHEARD) t = re.replace(t, rep)
+        t = dropEchoes(t)
         if (!t.any { it.isDigit() }) return t
         val times = LinkedHashSet<String>()
         for (re in TIME_RULES) {

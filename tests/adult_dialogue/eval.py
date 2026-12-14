@@ -75,9 +75,11 @@ def app_plan(text, s, hot):
     """照 App 的规则（AdultContext.observe + OfflineTranslator.plan）决定这句话怎么翻：返回 (是否按成人语境, 要分别翻译的片段)。
     hot=True 表示上一句刚说过明确的成人话（成人对话测试集的设定）；hot=False 表示普通对话（普通回归集）。"""
     own = adult_lexicon.is_adult(text, s)
-    long = segment._len(text.strip(), s) > 20
+    n = segment._len(text.strip(), s)
+    long = n > 20
     hits = 0 if own or not hot else adult_lexicon.context_hits(text, s)
-    adult = own or (hot and (hits >= (2 if long else 1) or (hits == 0 and not long)))
+    # 一大段话（>80 字，AdultContext.PASSAGE_UNITS）自己没有明确成人说法时不跟着前文算
+    adult = own or (hot and n <= 80 and (hits >= (2 if long else 1) or (hits == 0 and not long)))
     base = (segment.segments(text, s) or [text]) if adult else [text]
     return adult, [x for b in base for x in segment.chunks(b, s)]
 

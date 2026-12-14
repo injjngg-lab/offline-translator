@@ -183,7 +183,7 @@ class SpeechRecognizer(
         if (lang != Lang.ZH || pack.id != ModelCatalog.ASR_SENSEVOICE.id || text.isEmpty()) return text
         val fixer = ChineseHomophoneFixer.current ?: return text
         return runCatching {
-            val fixed = fixer.correct(text).first
+            val fixed = ChineseHomophoneFixer.correctCommon(fixer.correct(text).first)
             if (AdultContext.peek(fixed, Lang.ZH)) fixer.correctAdult(fixed) else fixed
         }.getOrDefault(text)
     }
@@ -297,6 +297,13 @@ class SpeechRecognizer(
                 else -> b
             }
         }
+
+        /**
+         * 夹着至少两个阿拉伯字母（乌尔都文）：印地语识别结果整句或部分被写成乌尔都文时为 true。
+         * CI 上见过两种文字混着出的（"یह कितने کا ہै"），这种也要改写成天城文。
+         */
+        fun hasArabicScript(text: String): Boolean =
+            text.count { it in '\u0600'..'\u06FF' || it in '\u0750'..'\u077F' } >= 2
 
         /** 文字大部分是阿拉伯字母（乌尔都文）：印地语识别结果被写成乌尔都文时为 true */
         fun isMostlyArabicScript(text: String): Boolean {
