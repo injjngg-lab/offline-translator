@@ -52,6 +52,8 @@ cand("omni1b", ["hi", "ms"], "omni", "k2:" + ac.M_OMNI_1B, {"hi": "hi1", "ms": "
      "App 现用高质量档：Omnilingual 1B CTC v2 int8", ctrl=True)
 cand("omni300-deva", ["hi"], "omni", "k2:" + ac.M_OMNI_300M, {"hi": "hi1"},
      "Omnilingual 300M + 输出层加偏置：只许天城文/拉丁字母/标点（压掉乌尔都文、古吉拉特文等）", bias="deva")
+cand("omni1b-deva", ["hi"], "omni", "k2:" + ac.M_OMNI_1B, {"hi": "hi1"},
+     "Omnilingual 1B + 同样的天城文偏置", bias="deva")
 # 印地语
 cand("indicconf-hi", ["hi"], "nemo_ctc", "hf:daxpatel235/sherpa-onnx-indicconformer-hi-ctc-int8", {"hi": "hi1"},
      "AI4Bharat IndicConformer 印地语 CTC（第三方 sherpa 转换，只留印地语输出层，int8），MIT",
@@ -64,11 +66,16 @@ cand("lekhan-hi", ["hi"], "online_tdt", "hf:Henil1/indic-lekhan/640ms", {"hi": "
 cand("indicconf600-hi", ["hi"], "nemo_ctc", "hf:Sporer/sherpa-onnx-indic-conformer-600m-ctc-hi-int8", {"hi": "hi2"},
      "AI4Bharat IndicConformer 600M 多语 CTC 支（第三方 sherpa 转换，印地语词表掩码，int8），MIT",
      inc=[r"\.onnx$", r"tokens\.txt$"])
+cand("whisper-hi-base", ["hi"], "whisper", "whisper-hf:vasista22/whisper-hindi-base", {"hi": "hi2"},
+     "vasista22 Whisper base 印地语微调（Vistaar），本工作流转换 int8，Apache-2.0", base="base")
 cand("whisper-hi-small", ["hi"], "whisper", "whisper-hf:vasista22/whisper-hindi-small", {"hi": "hi2"},
      "vasista22 Whisper small 印地语微调（Vistaar：GramVaani/ULCA/Shrutilipi/FLEURS 训练），本工作流转换 int8，Apache-2.0",
      base="small")
 cand("whisper-hi-medium", ["hi"], "whisper", "whisper-hf:vasista22/whisper-hindi-medium", {"hi": "hi2"},
      "vasista22 Whisper medium 印地语微调（同上），本工作流转换 int8，Apache-2.0", base="medium")
+cand("whisper-hi-small-pad30", ["hi"], "whisper", "whisper-hf:vasista22/whisper-hindi-small", {"hi": "hi2"},
+     "同 whisper-hi-small，但每段补静音到 30 秒再识别（和 HF 训练时一致，编码器更慢）", base="small",
+     dir="whisper-hi-small", tail=3000)
 # 马来语
 cand("scicom-tdt", ["ms"], "zip_tdt", "hf:Scicom-intl/Tiny-Malaysian-STT-Transducer", {"ms": "ms"},
      "Scicom Tiny Malaysian STT：Zipformer 转写器 42M（马来/英/华/淡米尔，含马来西亚口语、电话音），Apache-2.0",
@@ -84,6 +91,8 @@ for nm, repo, base in [("tiny", "mesolitica/malaysian-whisper-tiny", "tiny"),
                        ("turbo-v3", "mesolitica/Malaysian-whisper-large-v3-turbo-v3", "turbo")]:
     cand(f"mswhisper-{nm}", ["ms"], "whisper", f"whisper-hf:{repo}", {"ms": "ms"},
          f"mesolitica Malaysian Whisper {nm}（马来西亚口语/混语大规模微调），本工作流转换 int8", base=base)
+cand("mswhisper-small-v3-pad30", ["ms"], "whisper", "whisper-hf:mesolitica/malaysian-whisper-small-v3", {"ms": "ms"},
+     "同 mswhisper-small-v3，但每段补静音到 30 秒再识别", base="small", dir="mswhisper-small-v3", tail=3000)
 
 
 # push 触发时用的参数（workflow_dispatch 可以覆盖）：cands 空 = 全部；pack = 测完后打包上传到 release speech-e2e 的候选
@@ -336,7 +345,8 @@ def cmd_fetch(a):
     keys = a.cands.split(",") if a.cands else None
     seen = set()
     for c in cands_for(a.lang, keys, a.group):
-        k, src, d = c["key"], c["src"], models / c["key"]
+        k, src = c["opts"].get("dir", c["key"]), c["src"]
+        d = models / k
         if k in seen:
             continue
         seen.add(k)
@@ -405,7 +415,7 @@ def cmd_bench(a):
     keys = a.cands.split(",") if a.cands else None
     for c in cands_for(lang, keys, a.group):
         k = c["key"]
-        d = models / k
+        d = models / c["opts"].get("dir", k)
         todo = [x for x in items if x["id"] not in done[k]]
         if not todo:
             print(f"== {k} 已测完", flush=True)
@@ -643,6 +653,8 @@ def cmd_plan(a):
 def cmd_pack(a):
     models = Path(a.models)
     for k in [x for x in a.cands.split(",") if x]:
+        if k in C:
+            k = C[k]["opts"].get("dir", k)
         d = models / k
         if not d.exists():
             print(f"没有 {d}，跳过")
