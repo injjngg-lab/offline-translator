@@ -51,7 +51,7 @@ import zlib
 SEED = 20261214
 LANGS = ["zh", "en", "ja", "ko", "vi", "th", "lo", "hi", "ms"]
 LANG_ZH = {"zh": "中文", "en": "英语", "ja": "日语", "ko": "韩语", "vi": "越南语", "th": "泰语", "hi": "印地语",
-           "ms": "马来语"}
+           "ms": "马来语", "lo": "老挝语"}
 RATE_MULT = {"n": 1.0, "f": 1.3, "vf": 1.5}
 CHAR_LANGS = {"zh", "ja", "th", "ko", "lo"}      # 语速和错误率按“字”算的语言；其余按空格分的“词”
 OUT_SR = 16000
