@@ -32,8 +32,14 @@
   3. 密钥没填时一切照旧离线；设置页能“测试连接”并用中文说明出错原因；界面文字全中文。
   4. ~~云端实测真实密钥~~：用户 12-14 06:37 改口“保留用户傻瓜式扩展的功能，暂时先不实测在线的大模型”→ 本轮不实测、不要用户注册密钥；改为：**傻瓜式接入**——设置里选预设、点“去申请密钥”、粘贴密钥即可用，粘贴时按密钥前缀自动认出服务商；“测试连接/测试朗读”用中文说明出错原因；接口协议（Gemini 原生、OpenAI 兼容、MiMo 流式朗读）用单元测试按官方文档格式核对。
   5. 离线路径行为不变（单元测试、模拟器整机测试照过）。
-- 必须过的门禁：见下方证据（check_gates.py 输出）。
-- 证据：（做完补）
+- 必须过的门禁（check_gates.py，提交 86de254）：G-unit、G-jni、G-model、G-device、G-general、G-perf、G-ui-zh、G-apk、G-realdevice。
+- 证据：
+  - G-unit / G-jni：CI「编译安装包 + 单元测试」success（https://github.com/injjngg-lab/offline-translator/actions/runs/49229238714 ），含新增 OnlineGeminiTest、OnlineGuardTest、OnlineFirstTest（联网先出字/出字前失败接上后台离线/出字后失败重翻离线/离线坏了不影响联网/两边都坏报离线错）、OnlineVoiceTest；纯 Kotlin 部分本地 14/14 先跑过。
+  - G-model、G-device：同一次 CI 的「真实模型测试」「安卓模拟器测试」success（不开联网，离线流程照旧）。
+  - G-general / G-perf：离线翻译代码没改（Translators.kt 只改 OnlineTranslator 类）；不开联网时对话流程 = 直接离线翻译，同原来。开联网时离线同时开跑，不新增等待。
+  - G-ui-zh：新增文字全中文（设置页“联网增强”）；截图未单独看（无法验证：模拟器截图不进设置页的联网区）。
+  - G-apk：分支预览包 release apk-claude-project-thread-501wkt，说明写提交 86de254（= 本次交付）。未合进主开发分支，所以 apk-latest 还不是这版。
+  - 真实接口：未实测（用户说暂不实测）。
 - 待真机确认：设置 → 联网增强 → 填 Gemini / MiMo 密钥 → 测试连接；对话时打开“显示每句耗时”，译文下面写“联网”还是离线模型名、首字多少毫秒。
 - 卡点与续做位置：真实接口没有实测（用户暂不需要）。以后要实测：用户在仓库 Secrets 放 GEMINI_API_KEY / MIMO_API_KEY，再写联网评测工作流跑 tests/general + 成人开发集，看外溢、拒译率、首字延迟。
 - 用户验收：待反馈。
