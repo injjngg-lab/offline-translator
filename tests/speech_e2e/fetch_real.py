@@ -192,12 +192,23 @@ def rng_for(name):
 def to_wav16k(data, dst):
     """任意编码（wav/flac/mp3/opus）字节 → 16 kHz 单声道 16-bit wav；返回时长（秒）或 None。"""
     os.makedirs(os.path.dirname(dst), exist_ok=True)
-    r = subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", "pipe:0",
+    src = dst + ".src"  # 写临时文件而不是走管道：m4a/mp4 的 moov 在文件尾，管道读不了
+    with open(src, "wb") as fo:
+        fo.write(data)
+    r = subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", src,
                         "-ac", "1", "-ar", "16000", "-sample_fmt", "s16", "-f", "wav", dst],
-                       input=data, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+                       stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    os.remove(src)
     if r.returncode != 0 or not os.path.exists(dst):
+        global _FFMPEG_ERRS
+        if _FFMPEG_ERRS < 5:
+            _FFMPEG_ERRS += 1
+            print(f"    ffmpeg 失败（{data[:16]!r}）：{r.stderr.decode(errors='ignore')[-300:]}", flush=True)
         return None
     return wav_dur(dst)
+
+
+_FFMPEG_ERRS = 0
 
 
 def wav_dur(path):
@@ -206,6 +217,41 @@ def wav_dur(path):
             return w.getnframes() / float(w.getframerate())
     except Exception:  # noqa
         return None
+
+
+def median_f0(path):
+    """语音帧中位基频（Hz），自相关法；用来核对/补全性别（标注缺失或明显不可靠时）。"""
+    import numpy as np
+    with wave.open(path) as w:
+        x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768.0
+    sr, fl, hop = 16000, 640, 160
+    n = (len(x) - fl) // hop
+    if n < 10:
+        return None
+    fr = np.stack([x[i * hop: i * hop + fl] for i in range(n)])
+    fr = fr - fr.mean(1, keepdims=True)
+    e = (fr ** 2).mean(1)
+    fr = fr[e > np.percentile(e, 50)] * np.hanning(fl)
+    spec = np.fft.rfft(fr, 2 * fl)
+    ac = np.fft.irfft(np.abs(spec) ** 2)[:, :fl]
+    ac = ac / (ac[:, :1] + 1e-9)
+    lo, hi = sr // 400, sr // 60
+    lag = ac[:, lo:hi].argmax(1) + lo
+    peak = ac[np.arange(len(ac)), lag]
+    f0 = sr / lag[peak > 0.45]
+    if len(f0) < 10:
+        return None
+    return float(np.median(f0))
+
+
+def pitch_gender(f0):
+    if f0 is None:
+        return None
+    if f0 < 155:
+        return "male"
+    if f0 > 175:
+        return "female"
+    return None
 
 
 def wav_quality(path):
@@ -235,7 +281,8 @@ def S(corpus, repo, cfg, split, n, style, text, **kw):
 def cv(lang_cfg, corpus, n, **kw):
     """Common Voice 17（fixie-ai 转存，非 gated；mp3 48 kHz）。众包朗读，说话人/口音多。"""
     return S(corpus, "fixie-ai/common_voice_17_0", lang_cfg, "test", n, "read", "sentence",
-             speaker="client_id", gender="gender", accent="accent", max_shards=3, **kw)
+             speaker="client_id", gender="gender", accent="accent", max_shards=3,
+             note="Common Voice 17 众包朗读（fixie-ai 转存，非 gated）", **kw)
 
 
 def shrutilipi_text(v):
@@ -524,6 +571,9 @@ class Builder:
             a = audio.get((c["p"], c["r"])) or {}
             data = a.get("bytes") if isinstance(a, dict) else None
             if not data:
+                if not getattr(self, "_warned_" + corpus, False):
+                    setattr(self, "_warned_" + corpus, True)
+                    print(f"    无音频字节：{str(a)[:200]}", flush=True)
                 continue
             ok += self.add(corpus, s["style"], c["text"], data, speaker=c["speaker"], gender=c["gender"],
                            accent=c["accent"], env=c["env"])
@@ -545,6 +595,8 @@ class Builder:
             for r in pq.read_table(p, columns=["txt", "__key__"]).to_pylist():
                 key = r["__key__"].split("/")[-1]
                 body = r["txt"]
+                if not body:
+                    continue
                 if body.startswith('"'):
                     body = json.loads(body)
                 segs = []
@@ -617,6 +669,14 @@ class Builder:
             snr, clip, peak = wav_quality(os.path.join(self.out, self.lang, r["wav"]))
             if snr < 25 or clip > 0.001 or peak < -25:
                 continue
+            f0 = median_f0(os.path.join(self.out, self.lang, r["wav"]))
+            pg = pitch_gender(f0)
+            lg = r.get("gender")
+            if pg is None or (lg and lg != pg):  # 标注与音高不符（FLEURS 部分语言性别标注不可靠）就不当音色参考
+                continue
+            r = dict(r, gender=pg, f0=round(f0))
+            if not lg:
+                r["gender_src"] = "pitch"
             cands.append((snr, r))
         rng.shuffle(cands)
         cands.sort(key=lambda x: -x[0])
