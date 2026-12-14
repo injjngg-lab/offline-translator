@@ -49,11 +49,11 @@ import wave
 import zlib
 
 SEED = 20261214
-LANGS = ["zh", "en", "ja", "ko", "vi", "th", "hi", "ms"]
+LANGS = ["zh", "en", "ja", "ko", "vi", "th", "lo", "hi", "ms"]
 LANG_ZH = {"zh": "中文", "en": "英语", "ja": "日语", "ko": "韩语", "vi": "越南语", "th": "泰语", "hi": "印地语",
            "ms": "马来语"}
 RATE_MULT = {"n": 1.0, "f": 1.3, "vf": 1.5}
-CHAR_LANGS = {"zh", "ja", "th", "ko"}      # 语速和错误率按“字”算的语言；其余按空格分的“词”
+CHAR_LANGS = {"zh", "ja", "th", "ko", "lo"}      # 语速和错误率按“字”算的语言；其余按空格分的“词”
 OUT_SR = 16000
 GEN_VER = 3                                 # 改了生成方式就加一，旧结果会重做
 MODEL_ID = "k2-fsa/OmniVoice"
@@ -76,6 +76,7 @@ MINOR_RE = {
     "th": r"ผู้เยาว์|นักเรียน|ประถม|มัธยม|โลลิ|เด็กหญิง|เด็กชาย",
     "hi": r"नाबालिग|बच्ची|बच्चा|स्कूल|किशोरी|छात्रा",
     "ms": r"bawah umur|kanak-kanak|budak sekolah|pelajar sekolah|murid",
+    "lo": r"ເດັກນ້ອຍ|ນັກຮຽນ|ອາຍຸບໍ່ຮອດ|ເຍົາວະຊົນ|ປະຖົມ|ມັດທະຍົມ",
 }
 READ_TO_CONV = 1.25    # 没有口语语料的语种（泰语）：朗读语速 × 1.25 当口语语速（其余七语口语/朗读比在 1.1–1.5）
 
@@ -707,10 +708,18 @@ def line_rates(r):
 
 
 def load_script(lang, root):
-    script = find_script(lang, root)
-    if not script:
+    """各台词目录里同语言的文件合起来（12-14：日韩泰越在 asian4 台词外，speech_e2e/scripts 里再补约会、成人、旅行关键信息），同 id 以先找到的为准"""
+    paths = [os.path.join(root, d, f"{lang}.jsonl") for d in SCRIPT_DIRS]
+    paths = [p for p in paths if os.path.exists(p)]
+    if not paths:
         return None, []
-    return script, [r for r in read_jsonl(script) if r.get("text", "").strip()]
+    rows, seen = [], set()
+    for p in paths:
+        for r in read_jsonl(p):
+            if r.get("text", "").strip() and r["id"] not in seen:
+                seen.add(r["id"])
+                rows.append(r)
+    return "+".join(paths), rows
 
 
 def pick_rows(rows, limit, shard):
