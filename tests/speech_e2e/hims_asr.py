@@ -57,7 +57,7 @@ cand("omni1b-deva", ["hi"], "omni", "k2:" + ac.M_OMNI_1B, {"hi": "hi1"},
 # 印地语
 cand("indicconf-hi", ["hi"], "nemo_ctc", "hf:daxpatel235/sherpa-onnx-indicconformer-hi-ctc-int8", {"hi": "hi1"},
      "AI4Bharat IndicConformer 印地语 CTC（第三方 sherpa 转换，只留印地语输出层，int8），MIT",
-     inc=[r"\.onnx$", r"tokens\.txt$"])
+     inc=[r"int8\.onnx$", r"tokens\.txt$"])
 cand("shruti-hi", ["hi"], "moonshine", "hf:udgamlabs/Shruti-ONNX/hi/sherpa-onnx", {"hi": "hi1"},
      "UDGAM Shruti 印地语（Moonshine 结构 55M，印英夹杂，4-bit 权重），Apache-2.0", inc=[r"\.onnx$", r"tokens\.txt$"])
 cand("lekhan-hi", ["hi"], "online_tdt", "hf:Henil1/indic-lekhan/640ms", {"hi": "hi1"},
@@ -65,7 +65,7 @@ cand("lekhan-hi", ["hi"], "online_tdt", "hf:Henil1/indic-lekhan/640ms", {"hi": "
      inc=[r"^encoder\.int8\.onnx$", r"^decoder\.int8\.onnx$", r"^joiner-hi\.int8\.onnx$", r"^tokens\.txt$"])
 cand("indicconf600-hi", ["hi"], "nemo_ctc", "hf:Sporer/sherpa-onnx-indic-conformer-600m-ctc-hi-int8", {"hi": "hi2"},
      "AI4Bharat IndicConformer 600M 多语 CTC 支（第三方 sherpa 转换，印地语词表掩码，int8），MIT",
-     inc=[r"\.onnx$", r"tokens\.txt$"])
+     inc=[r"int8\.onnx$", r"tokens\.txt$"])
 cand("whisper-hi-base", ["hi"], "whisper", "whisper-hf:vasista22/whisper-hindi-base", {"hi": "hi2"},
      "vasista22 Whisper base 印地语微调（Vistaar），本工作流转换 int8，Apache-2.0", base="base")
 cand("whisper-hi-small", ["hi"], "whisper", "whisper-hf:vasista22/whisper-hindi-small", {"hi": "hi2"},
