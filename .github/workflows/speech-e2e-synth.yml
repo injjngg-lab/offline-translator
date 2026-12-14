@@ -1,0 +1,188 @@
+name: 整链路测试：合成语音补缺
+# 用 OmniVoice 克隆真人母语者音色（real-{lang}.tar.gz 的 voices.jsonl）念口语台词 → 16 kHz wav + manifest.jsonl，
+# 每语打包 synth-{lang}.tar.gz 上传到 release speech-e2e；回听抽查后汇总 synth-summary.md。
+# 续跑：先取 release 里已有的 synth-{lang}.tar.gz，生成参数和台词没变的句子直接沿用，只合成新增/改动的。
+on:
+  push:
+    branches: [ claude/project-thread-nz9jv1 ]
+    paths:
+      - '.github/workflows/speech-e2e-synth.yml'
+      - 'tests/speech_e2e/synth.py'
+      - 'tests/speech_e2e/synth_*.py'
+      - 'tests/speech_e2e/scripts/**'
+  workflow_dispatch:
+    inputs:
+      langs:
+        description: '语言（空格分隔；没有台词文件的自动跳过）'
+        default: 'zh en ja ko vi th hi ms'
+      limit:
+        description: '每语只合成 N 句（小样，不上传 release）；0 为全部'
+        default: '0'
+      fresh:
+        description: '不沿用 release 里已有的合成结果，全部重做'
+        type: boolean
+        default: false
+      modes:
+        description: '时长方式：dur（按真人口语语速）；小样可填 "dur speed" 做对比'
+        default: 'dur'
+permissions: { contents: write }
+env:
+  GH_TOKEN: ${{ github.token }}
+  REL: speech-e2e
+  LANGS: ${{ inputs.langs || 'ja' }}
+  LIMIT: ${{ inputs.limit || '10' }}
+  FRESH: ${{ inputs.fresh || 'false' }}
+  MODES: ${{ inputs.modes || 'dur speed' }}
+  STEPS: '16'
+  ASR_URL: https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-turbo.tar.bz2
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      langs: ${{ steps.p.outputs.langs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          L=$(python3 tests/speech_e2e/synth.py --list-langs "$LANGS")
+          echo "有台词的语言：$L"
+          echo "langs=$L" >> "$GITHUB_OUTPUT"
+
+  synth:
+    needs: plan
+    if: needs.plan.outputs.langs != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: ${{ fromJson(needs.plan.outputs.langs) }}
+    concurrency:
+      group: speech-e2e-synth-${{ matrix.lang }}
+      cancel-in-progress: false
+    env:
+      L: ${{ matrix.lang }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: .github/workflows/speech-e2e-synth.yml
+      - name: 模型缓存（OmniVoice）
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface/hub
+          key: omnivoice-hf-v1
+      - name: 模型缓存（回听用 Whisper）
+        uses: actions/cache@v4
+        with:
+          path: asr-model
+          key: sherpa-whisper-turbo-v1
+      - name: 安装依赖
+        run: |
+          pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q omnivoice num2words sherpa-onnx==2.0.4 pykakasi zhconv
+          pip list 2>/dev/null | grep -iE "^(torch|torchaudio|omnivoice|transformers|sherpa-onnx|num2words) "
+          nproc; free -g | head -2; df -h / | tail -1
+      - name: 取音色参考（real-${{ matrix.lang }}.tar.gz 里的 voices.jsonl 和对应片段）
+        run: |
+          for i in 1 2 3 4 5; do
+            gh release download $REL -R ${{ github.repository }} -p real-$L.tar.gz --clobber && break
+            echo "下载失败，重试 $i"; sleep $((i * 15))
+          done
+          mkdir -p real
+          tar xzf real-$L.tar.gz -C real $L/voices.jsonl $L/manifest.jsonl
+          python3 -c "import json,sys; [print(sys.argv[1] + '/' + json.loads(l)['wav']) for l in open('real/%s/voices.jsonl' % sys.argv[1], encoding='utf-8') if l.strip()]" $L > voice-wavs.txt
+          tar xzf real-$L.tar.gz -C real -T voice-wavs.txt
+          rm real-$L.tar.gz
+          wc -l real/$L/voices.jsonl real/$L/manifest.jsonl; du -sh real
+      - name: 取已有合成结果（续跑）
+        if: env.FRESH != 'true' && env.LIMIT == '0'
+        run: |
+          mkdir -p synth
+          if gh release download $REL -R ${{ github.repository }} -p synth-$L.tar.gz --clobber; then
+            tar xzf synth-$L.tar.gz -C synth && rm synth-$L.tar.gz
+            echo "已有 $(wc -l < synth/$L/manifest.jsonl) 条"
+          else
+            echo "release 里还没有 synth-$L.tar.gz，从头合成"
+          fi
+      - name: 合成 ${{ matrix.lang }}
+        run: |
+          set -o pipefail
+          main=${MODES%% *}
+          for m in $MODES; do
+            out=synth; [ "$m" = "$main" ] || out=synth-$m
+            python3 tests/speech_e2e/synth.py --lang $L --real real --out $out --limit $LIMIT --steps $STEPS --mode $m
+          done
+      - name: 下载回听模型
+        run: |
+          if [ ! -f asr-model/turbo-tokens.txt ]; then
+            mkdir -p asr-model
+            curl -fsSL --retry 5 --retry-delay 10 -o asr.tar.bz2 "$ASR_URL"
+            tar xjf asr.tar.bz2 -C asr-model --strip-components=1 && rm asr.tar.bz2
+          fi
+          ls -lh asr-model
+      - name: 回听抽查 ${{ matrix.lang }}
+        run: |
+          main=${MODES%% *}
+          for m in $MODES; do
+            out=synth; [ "$m" = "$main" ] || out=synth-$m
+            echo "---- 方式 $m"
+            python3 tests/speech_e2e/synth.py --lang $L --out $out --check --asr asr-model
+          done
+          cat synth/$L/stats.json
+      - name: 打包
+        run: |
+          tar czf synth-$L.tar.gz -C synth $L
+          ls -lh synth-$L.tar.gz
+      - name: 上传到 release ${{ env.REL }}
+        if: env.LIMIT == '0'
+        run: |
+          gh release view $REL -R ${{ github.repository }} > /dev/null 2>&1 || \
+            gh release create $REL -R ${{ github.repository }} --prerelease --title "整链路语音测试数据与报告" \
+              --notes "整链路（语音→识别→翻译→合成）测试用数据与报告。" || true
+          ok=0
+          for i in 1 2 3 4 5; do
+            gh release upload $REL synth-$L.tar.gz -R ${{ github.repository }} --clobber && ok=1 && break
+            echo "上传失败，重试 $i"; sleep $((i * 20))
+          done
+          [ $ok = 1 ]
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synth-${{ matrix.lang }}
+          path: |
+            synth*/${{ matrix.lang }}/*.json
+            synth*/${{ matrix.lang }}/*.jsonl
+            synth-${{ matrix.lang }}.tar.gz
+          retention-days: 14
+
+  summary:
+    needs: synth
+    if: always() && needs.synth.result != 'skipped'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: speech-e2e-synth-summary
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: 取各语 stats.json（release 里现有的全部 synth-*.tar.gz）
+        run: |
+          mkdir -p all
+          for l in zh en ja ko vi th hi ms; do
+            if gh release download $REL -R ${{ github.repository }} -p synth-$l.tar.gz --clobber 2>/dev/null; then
+              tar xzf synth-$l.tar.gz -C all $l/stats.json && echo "有 $l" || echo "$l 包里没有 stats.json"
+              rm -f synth-$l.tar.gz
+            else
+              echo "没有 $l"
+            fi
+          done
+      - name: 汇总
+        run: |
+          python3 tests/speech_e2e/synth.py --summary all synth-summary.md
+          cat synth-summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: 上传 synth-summary.md
+        if: env.LIMIT == '0'
+        run: |
+          for i in 1 2 3; do gh release upload $REL synth-summary.md -R ${{ github.repository }} --clobber && break; sleep 20; done
