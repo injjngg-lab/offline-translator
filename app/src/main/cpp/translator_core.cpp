@@ -1,5 +1,6 @@
 #include "translator_core.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <vector>
@@ -44,7 +45,7 @@ TranslatorEngine::~TranslatorEngine() {
     if (model_) llama_model_free(model_);
 }
 
-bool TranslatorEngine::load(const std::string &path, int n_threads, int n_ctx) {
+bool TranslatorEngine::load(const std::string &path, int n_threads, int n_ctx, int n_threads_batch) {
     static std::once_flag once;
     std::call_once(once, [] { llama_backend_init(); });
     llama_model_params mp = llama_model_default_params();
@@ -55,7 +56,7 @@ bool TranslatorEngine::load(const std::string &path, int n_threads, int n_ctx) {
     cp.n_ctx = (uint32_t) n_ctx;
     cp.n_batch = (uint32_t) n_ctx;
     cp.n_threads = n_threads;
-    cp.n_threads_batch = n_threads;
+    cp.n_threads_batch = n_threads_batch > 0 ? n_threads_batch : n_threads;
     ctx_ = llama_init_from_model(model_, cp);
     if (!ctx_) { LOGE("failed to create context"); return false; }
     vocab_ = llama_model_get_vocab(model_);
@@ -114,7 +115,20 @@ std::string TranslatorEngine::generate_tokens(const std::string &user_prompt, in
     std::vector<llama_token> tokens(n_prompt);
     llama_tokenize(vocab_, prompt.c_str(), (int32_t) prompt.size(), tokens.data(), n_prompt, true, true);
 
-    llama_memory_clear(llama_get_memory(ctx_), true);
+    // 复用上一次留在 KV 缓存里的公共前缀（聊天模板 + “将以下文本翻译为…”说明 + 语气引导，每句都一样），
+    // 只计算后面不同的部分：短句的提示词有一大半是这段固定前缀，7B 读提示词的时间能省一半以上。
+    // 至少留最后一个 token 重新计算，才能拿到下一个 token 的概率。
+    llama_memory_t mem = llama_get_memory(ctx_);
+    int n_keep = 0;
+    if (reuse_prefix_) {
+        const int lim = std::min((int) cached_.size(), n_prompt - 1);
+        while (n_keep < lim && cached_[n_keep] == tokens[n_keep]) ++n_keep;
+    }
+    if (n_keep == 0 || !llama_memory_seq_rm(mem, 0, n_keep, -1)) {
+        llama_memory_clear(mem, true);
+        n_keep = 0;
+    }
+    cached_.assign(tokens.begin(), tokens.begin() + n_keep);
 
     // Hy-MT2 官方推荐的采样参数：top_k 20, top_p 0.6, temperature 0.7, repetition_penalty 1.05
     auto sp = llama_sampler_chain_default_params();
@@ -126,19 +140,29 @@ std::string TranslatorEngine::generate_tokens(const std::string &user_prompt, in
     llama_sampler_chain_add(smpl, llama_sampler_init_dist(1234));
 
     llama_batch_ext *batch = llama_batch_ext_init(ctx_);
-    batch_set_tokens(batch, tokens.data(), n_prompt, 0);
+    batch_set_tokens(batch, tokens.data() + n_keep, n_prompt - n_keep, n_keep);
 
     using clk = std::chrono::steady_clock;
     auto ms = [](clk::time_point a, clk::time_point b) { return std::chrono::duration<double, std::milli>(b - a).count(); };
     stats_ = Stats();
     stats_.n_prompt = n_prompt;
+    stats_.n_reused = n_keep;
 
     std::string out;
-    int n_pos = 0;
-    int n_tokens = n_prompt;
+    int n_pos = n_keep;
+    int n_tokens = n_prompt - n_keep;
+    // 送进模型的 token（成功算完后记入 cached_，下一句据此找公共前缀）
+    std::vector<llama_token> pending(tokens.begin() + n_keep, tokens.end());
     for (int i = 0; i < max_tokens && !cancel_; ++i) {
         auto t0 = clk::now();
-        if (llama_process(ctx_, LLAMA_PROCESS_TYPE_DECODE, batch)) { LOGE("decode failed"); break; }
+        if (llama_process(ctx_, LLAMA_PROCESS_TYPE_DECODE, batch)) {
+            LOGE("decode failed");
+            // 缓存状态不确定：下次从头算
+            llama_memory_clear(mem, true);
+            cached_.clear();
+            break;
+        }
+        cached_.insert(cached_.end(), pending.begin(), pending.end());
         auto t1 = clk::now();
         if (i == 0) stats_.prefill_ms += ms(t0, t1); else stats_.decode_ms += ms(t0, t1);
         n_pos += n_tokens;
@@ -154,6 +178,7 @@ std::string TranslatorEngine::generate_tokens(const std::string &user_prompt, in
         if (on_token && !on_token(buf, (size_t) n)) break;
         if (cancel_) break;
         batch_set_tokens(batch, &tok, 1, n_pos);
+        pending.assign(1, tok);
         n_tokens = 1;
     }
     llama_batch_ext_free(batch);

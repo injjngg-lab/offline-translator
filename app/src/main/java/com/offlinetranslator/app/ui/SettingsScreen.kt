@@ -108,6 +108,8 @@ fun SettingsScreen(
     var autoSwitch by remember { mutableStateOf(s.autoSwitch) }
     var intimate by remember { mutableStateOf(s.intimateAlways) }
     var manualStop by remember { mutableStateOf(s.manualStop) }
+    var fastShort by remember { mutableStateOf(s.fastShortInHigh) }
+    var showTiming by remember { mutableStateOf(s.showTiming) }
     var mirror by remember { mutableStateOf(s.githubMirror) }
     var mtUrl by remember { mutableStateOf(s.mtModelUrl) }
     var threads by remember { mutableFloatStateOf(s.threads.toFloat()) }
@@ -142,6 +144,8 @@ fun SettingsScreen(
         s.autoSwitch = autoSwitch
         s.intimateAlways = intimate
         s.manualStop = manualStop
+        s.fastShortInHigh = fastShort
+        s.showTiming = showTiming
         s.githubMirror = mirror
         s.mtModelUrl = mtUrl
         s.threads = threads.toInt()
@@ -388,6 +392,23 @@ fun SettingsScreen(
                     valueRange = 1f..maxThreads.toFloat(),
                     steps = (maxThreads - 2).coerceAtLeast(0),
                     valueText = "${threads.toInt().coerceIn(1, maxThreads)}",
+                )
+                RowDivider()
+                SwitchRow(
+                    title = "高质量档短句用快速模型",
+                    subtitle = if (fastShort) "日常短句用标准模型翻，快三四倍；长句和亲密对话仍用高质量模型"
+                    else "所有句子都用高质量模型，最准但一句要多等两三秒",
+                    icon = Icons.Outlined.Speed,
+                    checked = fastShort,
+                    onCheckedChange = { fastShort = it },
+                )
+                RowDivider()
+                SwitchRow(
+                    title = "显示每句耗时",
+                    subtitle = "在译文下面显示识别、翻译各用了多久和用的哪个模型",
+                    icon = Icons.Outlined.Timer,
+                    checked = showTiming,
+                    onCheckedChange = { showTiming = it },
                 )
             }
 

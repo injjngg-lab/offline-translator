@@ -62,6 +62,15 @@ class OfflineTranslator(
 ) : Translator {
     private var handle = 0L
     private var loadedPath: String? = null
+    /**
+     * 高质量档用 7B 时，另外留着的标准模型（1.8B）：普通对话的短句交给它，快三四倍（见 [Settings.fastShortInHigh]）。
+     * 只在大内存手机上加载；没加载时为 0。
+     */
+    private var fastHandle = 0L
+    private var fastPath: String? = null
+    /** 最近一句（最后一段）实际用的模型名，给“每句耗时”显示 */
+    @Volatile var lastModel: String? = null
+        private set
     @Volatile private var cancelRequested = false
     /** 因内存不足/加载失败而暂时放弃的 7B 文件路径：到 [retryHighAt] 之前不再尝试，避免每句都重新检查、重复提示 */
     private var rejectedHighPath: String? = null
@@ -118,7 +127,11 @@ class OfflineTranslator(
             val highPack = ModelCatalog.mtPackFor(QualityTier.HIGH, settings.mtModelUrlFor(QualityTier.HIGH))
             val high = ggufOf(highPack)
             val std = ggufOf(stdPack)
-            if (high != null && handle != 0L && loadedPath == high.path) return
+            if (high != null && handle != 0L && loadedPath == high.path) {
+                // 中途改了“短句用快速模型”的设置：按需加载或放掉 1.8B
+                loadFastCompanion(std)
+                return
+            }
             val waiting = high != null && high.path == rejectedHighPath && System.nanoTime() - retryHighAt < 0
             if (high != null && !waiting) {
                 // 已加载的 1.8B 换 7B 时会放掉，它占的内存算作可用；内存不够就不动它，省得白白重新加载
@@ -129,6 +142,7 @@ class OfflineTranslator(
                     if (load(high)) {
                         val recovered = rejectedHighPath != null
                         rejectedHighPath = null; fallbackReason = null; lastNotice = null
+                        loadFastCompanion(std)
                         publish(high = true)
                         if (recovered) onNotice("已换回高质量翻译模型（7B）")
                         return
@@ -146,7 +160,8 @@ class OfflineTranslator(
                 fallbackReason = "高质量翻译模型（7B）尚未下载"
                 notifyOnce("高质量翻译模型（7B）尚未下载，暂用标准翻译模型（1.8B）")
             }
-            // 走到这里：退回 1.8B
+            // 走到这里：退回 1.8B（主模型就是 1.8B，不需要另外留一个）
+            releaseFast()
             try {
                 loadOrThrow(std ?: throw IOException("缺少标准离线翻译模型，请到“模型管理”下载或导入"))
             } finally {
@@ -158,6 +173,7 @@ class OfflineTranslator(
         rejectedHighPath = null
         fallbackReason = null
         lastNotice = null
+        releaseFast()
         try {
             if (!models.isInstalled(stdPack)) throw IOException("缺少离线翻译模型，请到“模型管理”下载或导入")
             val file = ggufOf(stdPack) ?: throw IOException("离线翻译模型文件不完整")
@@ -172,11 +188,58 @@ class OfflineTranslator(
         if (handle != 0L && loadedPath == file.path) return true
         release()
         LlamaBridge.ensureInit()
-        // 线程数、上下文长度两档相同
-        handle = LlamaBridge.nativeLoad(file.path, settings.threads, 1024)
+        // 线程数、上下文长度两档相同；读提示词用上全部大核（吃算力），生成按设置的线程数（吃内存带宽）
+        handle = LlamaBridge.nativeLoad(file.path, settings.threads, promptThreads(), 1024)
         if (handle == 0L) return false
         loadedPath = file.path
         return true
+    }
+
+    private fun promptThreads(): Int = maxOf(settings.threads, DeviceProfile.fastCores())
+
+    /**
+     * 高质量档已加载 7B：按设置决定是否同时留一个 1.8B 给短句用。要求大内存手机（标称 12GB 以上）、
+     * 系统没报内存紧张、1.8B 已下载；加载失败就算了，全部用 7B。
+     */
+    private fun loadFastCompanion(std: File?) {
+        val ctx = context
+        val want = settings.fastShortInHigh && std != null &&
+            (ctx == null || (DeviceProfile.totalMemBytes(ctx) >= DeviceProfile.HIGH_TIER_MIN_TOTAL_BYTES && !DeviceProfile.lowMemory(ctx)))
+        if (!want) { releaseFast(); return }
+        if (fastHandle != 0L && fastPath == std!!.path) return
+        releaseFast()
+        val h = LlamaBridge.nativeLoad(std!!.path, settings.threads, promptThreads(), 1024)
+        if (h != 0L) { fastHandle = h; fastPath = std.path }
+    }
+
+    @Synchronized
+    private fun releaseFast() {
+        if (fastHandle != 0L) LlamaBridge.nativeFree(fastHandle)
+        fastHandle = 0L
+        fastPath = null
+    }
+
+    /**
+     * 这一段用哪个模型翻：高质量档里普通对话的短句（不超过 [FAST_MAX_UNITS] 个字/词）交给 1.8B，
+     * 亲密对话（7B 在没调过的句子上高 5～12 个点）和长句仍用 7B。
+     */
+    private fun pick(piece: String, from: Lang, adult: Boolean): Long {
+        val fast = fastHandle
+        val useFast = fast != 0L && !adult && SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS
+        val path = if (useFast) fastPath else loadedPath
+        lastModel = path?.let { File(it).name.removeSuffix(".gguf") }
+        return if (useFast) fast else handle
+    }
+
+    /**
+     * 预热：模型文件是按需读进内存的，加载后第一句要先把几 GB 权重从存储读进来，会多等一两秒。
+     * 进入对话页时先用一句很短的话各跑一遍（只生成 1 个 token），顺便把提示词的固定开头留在缓存里。
+     */
+    suspend fun warm(from: Lang, to: Lang) = withContext(Dispatchers.Default) {
+        ensureLoaded()
+        val sample = if (from == Lang.ZH) "你好" else "Hello"
+        val prompt = buildPrompt(sample, from, to, adult = false, terms = emptyList())
+        for (h in listOf(handle, fastHandle)) if (h != 0L) LlamaBridge.nativeGenerate(h, prompt, 1, null)
     }
 
     private fun loadOrThrow(file: File) {
@@ -206,7 +269,7 @@ class OfflineTranslator(
             for (piece in pieces) {
                 val head = if (done.isEmpty()) "" else done.toString() + sep
                 val maxTokens = (piece.length * 3).coerceIn(64, 400)
-                val raw = LlamaBridge.nativeGenerate(handle, buildPrompt(piece, from, to, adult), maxTokens) {
+                val raw = LlamaBridge.nativeGenerate(pick(piece, from, adult), buildPrompt(piece, from, to, adult), maxTokens) {
                     val cur = it.trim()
                     if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
                 }.trim()
@@ -253,7 +316,7 @@ class OfflineTranslator(
                 val head = if (done.isEmpty()) "" else done.toString() + sep
                 val decoder = Utf8StreamDecoder()
                 val maxTokens = (piece.length * 3).coerceIn(64, 400)
-                val raw = LlamaBridge.nativeGenerateStream(handle, buildPrompt(piece, from, to, adult), maxTokens) { bytes ->
+                val raw = LlamaBridge.nativeGenerateStream(pick(piece, from, adult), buildPrompt(piece, from, to, adult), maxTokens) { bytes ->
                     if (decoder.feed(bytes).isNotEmpty()) {
                         // 只去掉开头的空白：末尾的空格是英文/泰语断句的依据，留给 SentenceChunker
                         val part = decoder.text.trimStart()
@@ -285,10 +348,12 @@ class OfflineTranslator(
     fun cancel() {
         cancelRequested = true
         if (handle != 0L) LlamaBridge.nativeCancel(handle)
+        if (fastHandle != 0L) LlamaBridge.nativeCancel(fastHandle)
     }
 
     @Synchronized
     fun release() {
+        releaseFast()
         if (handle != 0L) LlamaBridge.nativeFree(handle)
         handle = 0L
         loadedPath = null
@@ -308,6 +373,9 @@ class OfflineTranslator(
     }
 
     companion object {
+        /** 高质量档里不超过这么多字/词的普通对话短句交给 1.8B（见 [pick]） */
+        const val FAST_MAX_UNITS = 12
+
         /** 7B 除模型文件外还需要的内存（上下文缓存、计算缓冲、余量） */
         private const val HIGH_TIER_EXTRA_BYTES = 512L * 1024 * 1024
         /** 大内存手机上，可用内存低于这个数才放弃 7B（其余靠系统回收后台应用腾出来） */

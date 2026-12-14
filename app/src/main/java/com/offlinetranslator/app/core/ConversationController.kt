@@ -47,6 +47,8 @@ data class Message(
     val status: MsgStatus = MsgStatus.RECOGNIZING,
     val online: Boolean = false,
     val error: String? = null,
+    /** 各步耗时（设置里打开“显示每句耗时”时才有），显示在译文下面 */
+    val timing: String? = null,
 )
 
 data class UiState(
@@ -117,7 +119,10 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /** side 为 null 表示自动模式，识别时再判断是谁在说 */
     /** more：手动结束方式下一轮录音的后续几块（samples 是第一块），识别后接成一整段 */
-    private class Segment(val id: Long, val side: Side?, val samples: FloatArray, val more: List<FloatArray> = emptyList())
+    private class Segment(val id: Long, val side: Side?, val samples: FloatArray, val more: List<FloatArray> = emptyList()) {
+        /** 排进队列的时刻（说话检测判断这句说完的时刻），算“每句耗时”用 */
+        val queuedAt: Long = System.nanoTime()
+    }
 
     /** 手动结束方式下的一轮录音：说话检测切出来的各段先攒着，结束时一起处理 */
     private class ManualTake(val side: Side?, val session: Long) {
@@ -593,17 +598,31 @@ class ConversationController(context: Context, val settings: Settings, val model
             // 先加载小的识别模型，再加载大的翻译模型，错开内存高峰
             if (autoMode) recognizer.preloadAuto(settings.myLang, settings.partnerLang)
             else langsInUse().forEach { recognizer.preload(it) }
-            runCatching { offline.ensureLoaded() }.onFailure { notice(it.message ?: "离线翻译模型加载失败") }
+            val loaded = runCatching { offline.ensureLoaded() }.onFailure { notice(it.message ?: "离线翻译模型加载失败") }.isSuccess
             // 离线朗读模型首次加载要一点时间，提前加载；失败时朗读自动退回系统朗读
             langsInUse().forEach { speaker.preload(it) }
+            // 翻译模型预热：权重是用到才从存储读进内存的，不预热的话第一句要多等一两秒
+            if (loaded) runCatching { offline.warm(settings.partnerLang, settings.myLang) }
         }
     }
 
     private fun langsInUse() = listOf(settings.myLang, settings.partnerLang)
+
+    /** “每句耗时”一行：停顿判断 · 排队 · 识别 · 翻译（模型，首字） */
+    private fun timingLine(queued: Long, start: Long, asr: Long, mt: Long, first: Long, done: Long, model: String?): String {
+        fun sec(a: Long, b: Long) = "%.1fs".format((b - a) / 1e9)
+        val parts = mutableListOf("停顿判断 %.1fs".format(settings.silenceSeconds))
+        if (start - queued > 100_000_000L) parts += "排队 " + sec(queued, start)
+        parts += "识别 " + sec(start, asr)
+        val head = if (first > 0) "，首字 " + sec(mt, first) else ""
+        parts += "翻译 " + sec(mt, done) + "（" + (model ?: "?") + head + "）"
+        return parts.joinToString(" · ")
+    }
     private fun other(side: Side) = if (side == Side.ME) Side.PARTNER else Side.ME
 
     private suspend fun process(seg: Segment) {
         _state.update { it.copy(busy = true) }
+        val tStart = System.nanoTime()
         try {
             val (side, heardRaw) = try {
                 val known = seg.side
@@ -639,6 +658,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             }
             val from = langOf(side)
             val to = langOf(other(side))
+            val tAsr = System.nanoTime()
             updateMessage(seg.id) { it.copy(side = side, fromLang = from, toLang = to) }
             // 印地语被识别模型写成乌尔都文：用翻译模型改写成天城文（出错就保留原样，翻译模型照样能翻乌尔都文）
             val heard = if (from == Lang.HI && SpeechRecognizer.isMostlyArabicScript(heardRaw)) {
@@ -667,7 +687,10 @@ class ConversationController(context: Context, val settings: Settings, val model
             val gen = speakGeneration
             val chunker = SentenceChunker(to)
             var lastUi = 0L
+            var tFirst = 0L
+            val tMt = System.nanoTime()
             val onPartial: (String) -> Unit = { partial ->
+                if (tFirst == 0L && partial.isNotBlank()) tFirst = System.nanoTime()
                 val now = System.nanoTime() / 1_000_000
                 if (partial.isEmpty() || now - lastUi >= PARTIAL_UI_MS) {
                     lastUi = now
@@ -710,7 +733,10 @@ class ConversationController(context: Context, val settings: Settings, val model
                 updateMessage(id) { it.copy(status = MsgStatus.FAILED, error = "没有得到译文，请再说一遍") }
                 return
             }
-            updateMessage(id) { it.copy(translation = finalText, status = MsgStatus.DONE, online = viaOnline) }
+            val timing = if (settings.showTiming) {
+                timingLine(seg.queuedAt, tStart, tAsr, tMt, tFirst, System.nanoTime(), if (viaOnline) "联网" else offline.lastModel)
+            } else null
+            updateMessage(id) { it.copy(translation = finalText, status = MsgStatus.DONE, online = viaOnline, timing = timing) }
             chunker.flush(finalText).forEach { speakOrHold(id, it, from, to, side, gen) }
             // 这句的朗读还压着（可能马上被后半句合并）：对话记录等放行时再存，合并了就只存合并后的整句
             val held = synchronized(holdLock) {
