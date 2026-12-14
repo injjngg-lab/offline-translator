@@ -37,7 +37,7 @@ def hf_to_openai(repo, out_pt):
     import torch
     import whisper
     from transformers import WhisperForConditionalGeneration, WhisperTokenizer
-    m = WhisperForConditionalGeneration.from_pretrained(repo, torch_dtype=torch.float32, low_cpu_mem_usage=True)
+    m = WhisperForConditionalGeneration.from_pretrained(repo, torch_dtype=torch.float32)
     cfg = m.config
     dims = dict(n_mels=cfg.num_mel_bins, n_vocab=cfg.vocab_size, n_audio_ctx=cfg.max_source_positions,
                 n_audio_state=cfg.d_model, n_audio_head=cfg.encoder_attention_heads, n_audio_layer=cfg.encoder_layers,
