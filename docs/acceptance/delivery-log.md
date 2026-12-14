@@ -18,6 +18,27 @@
 
 ---
 
+## D-003 2026-12-14 · 普通场景旅行用语译准：场景术语表（登机口、候补、转机、登机牌…）（改造项目工作方式线程 / claude/project-thread-tdjq3p）
+
+- 对应要求：R14 普通旅行场景关键信息、★R13 不外溢、R20 可扩展（以后加酒店/餐厅/医院场景只改 scene_terms.json）。
+- 通过条件（开工前定，来自用户 12-13 机场原文与 D-001 失败项）：
+  1. 普通对话回归里机场 11 段（柜台 8 + 广播 3）在 1.8B 上不出现“闸/客户/候机”，gate→登机口、standby→候补、connection→转机。
+  2. 亲密/成人语气外溢 0 处；整体通过数不低于基线 9/19。
+  3. 成人对话句、日韩泰越句一条都不触发场景术语（提示词逐字不变 → 成人回归结果不受影响）。
+  4. Kotlin SceneTerms 与 Python scene_terms.py 逐句一致；耗时增加不超过 10%。
+- 做法：assets/lexicon/scene_terms.json（11 条英→中/日/韩规则，带场景条件：如 gate 要求同句里有航班/登机/gate+数字等），App mt/SceneTerms.kt 接在成人词表之后（总数仍 ≤6/8 条），评测 prompts.py 同步。
+- 必须过的门禁：G-unit、G-model、G-general、G-adult、G-lexicon、G-mirror、G-perf、G-apk、G-realdevice。
+- 证据：
+  - G-general：本地 Hy-MT3-1.8B app_cold → **17/19**（D-001 是 9/19）：广播 0/3→3/3、柜台 3/8→8/8，约会 5/6、闲聊 1/2 不变；外溢 0。**通过**。剩下两条失败与本次无关（date-01 缺“吵”、chat-01 缺“没电”，采样波动/原有问题）。
+  - G-adult：场景术语在 340 句成人开发集、tests/asian4 全部句子上触发 0 次 → 提示词逐字不变，沿用 D-001 的 328/340。**通过（按提示词不变推定）**。
+  - G-mirror：本地 kotlinc 编译 SceneTerms.kt 跑 scene_terms_expected.json 132 句，与 Python 0 处不一致；CI 单测 SceneTermsTest 再核一次。
+  - G-perf：普通回归平均耗时 5372→5805ms/段（+8%，机场句提示词多 10–30 个 token），在 10% 内；只影响命中机场场景的句子。
+  - G-lexicon：成人词表没动；场景术语误触发只在本地语料查过（成人集、四语集 0 次；“garden gate”“lost the connection”不触发），FLEURS 未跑——**部分验证**。
+  - G-unit / G-model / G-apk：见 PR CI。
+  - G-realdevice：待真机——机场广播/柜台对话说一遍，看是否译成“登机口”“候补”“转机”。
+- 卡点与续做位置：中→英方向、其他场景（酒店、餐厅、问路、医院）可按同一格式加规则；7B 的 19 条普通回归还没按新集合重跑（baseline 里 general-7b 仍是 12-13 的 11 条）。
+- 用户验收：待反馈。
+
 ## D-002 2026-12-14 · 选定并接入免费在线大模型（翻译 + 中英朗读），失败无感退回离线（选定并接入免费在线大模型 / claude/project-thread-501wkt）
 
 - 用户原话（12-14）：“软件主要是离线，但有网也可以接入更好的在线大模型提升体验，记下来，在线模型选择你来判断，免费反应快好用”。

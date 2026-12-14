@@ -1,6 +1,6 @@
 {
   "_comment": "门禁基线。1.8B 翻译采样温度 0.7，同一提交重跑会差几条，所以带容差；外溢（leak_check.py）不看基线，任何一处都算失败。更新基线要写日期、提交、机器。",
-  "general-1.8b": {"pass": 9, "total": 19, "tolerance": 2, "date": "2026-12-14", "commit": "c14b209", "machine": "云端 4 核，本地 mt_cli，Hy-MT3-1.8B Q4_K_M，app_cold", "detail": "约会 5/6、闲聊 1/2、柜台 3/8、广播 0/3；外溢 0"},
+  "general-1.8b": {"pass": 17, "total": 19, "tolerance": 2, "date": "2026-12-14", "commit": "D-003 场景术语", "machine": "云端 4 核，本地 mt_cli，Hy-MT3-1.8B Q4_K_M，app_cold", "detail": "约会 5/6、闲聊 1/2、柜台 8/8、广播 3/3；外溢 0（D-001 c14b209 时是 9/19）"},
   "general-7b": {"pass": 9, "total": 11, "tolerance": 1, "date": "2026-12-13", "commit": "c09fc0f", "machine": "CI adult-dialogue-eval，只含旅行 11 条（当时还没有约会/闲聊集）", "detail": "需按 19 条重跑后更新"},
   "adult-dev-1.8b": {"pass": 328, "total": 340, "tolerance": 4, "date": "2026-12-14", "commit": "2fae9a0", "machine": "本地 mt_cli，app_hot", "detail": "以前 328–331 波动"},
   "adult-heldout2-1.8b": {"pass": 149, "total": 200, "tolerance": 4, "date": "2026-12-14", "commit": "2fae9a0", "machine": "本地 mt_cli，app_hot", "detail": "盲测集，不许拿来调词"}

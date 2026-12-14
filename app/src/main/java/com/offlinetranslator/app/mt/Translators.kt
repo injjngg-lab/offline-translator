@@ -402,7 +402,8 @@ class OfflineTranslator(
         fun buildPrompt(
             text: String, from: Lang, to: Lang,
             adult: Boolean = AdultContext.observe(text, from),
-            terms: List<Pair<String, String>> = TermGlossary.current?.lookup(text, from, to, adult).orEmpty(),
+            terms: List<Pair<String, String>> = SceneTerms.merge(TermGlossary.current?.lookup(text, from, to, adult).orEmpty(),
+                text, from, to, if (adult) TermGlossary.LIMIT_ADULT else TermGlossary.LIMIT),
         ): String = (if (adult) AdultContext.stylePrefix(from, to) else "") + TermGlossary.promptPrefix(terms) + basePrompt(text, from, to)
 
         private fun basePrompt(text: String, from: Lang, to: Lang): String =
@@ -535,7 +536,10 @@ class OnlineTranslator(private val settings: Settings) : Translator {
     }
 
     private fun termsFor(text: String, from: Lang, to: Lang) =
-        TermGlossary.current?.lookup(text, from, to, AdultContext.observe(text, from)).orEmpty()
+        AdultContext.observe(text, from).let { adult ->
+            SceneTerms.merge(TermGlossary.current?.lookup(text, from, to, adult).orEmpty(),
+                text, from, to, if (adult) TermGlossary.LIMIT_ADULT else TermGlossary.LIMIT)
+        }
 
     companion object {
         fun buildSystemPrompt(
