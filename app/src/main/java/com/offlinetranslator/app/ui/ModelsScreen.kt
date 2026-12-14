@@ -650,40 +650,56 @@ private fun TierPicker(
                 recommended = recommended == QualityTier.HIGH,
             ) { onPick(QualityTier.HIGH) }
         }
-        // 最近一次识别实际用的模型：专用模型出错时会退回 SenseVoice，这里说清楚
+        // 正在使用的模型：固定显示在档位下面。高质量档可能因为内存不够退回标准翻译模型、
+        // 专用识别模型出错会退回 SenseVoice，这里说清楚；这次打开后还没用过时显示上一次的
         val asr by com.offlinetranslator.app.asr.AsrStatus.state.collectAsState()
-        asr.model?.let { m ->
-            Text(
-                "最近一次识别（${asr.lang}）用的模型：$m" + (asr.fallback?.let { "。专用模型未启用：$it" } ?: ""),
-                style = MaterialTheme.typography.bodySmall,
-                color = if (asr.fallback != null) AppColors.Warning else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 4.dp),
-            )
-        }
-        // 实际加载的是哪个翻译模型：高质量档可能因为内存不够退回标准模型，这里说清楚
-        val name = status.model
-        if (name != null) {
-            val fallback = status.fallback
-            if (fallback == null) {
-                Text(
-                    "正在使用的翻译模型：$name",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 4.dp),
-                )
-            } else {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "高质量翻译没启用：$fallback。正在使用 $name",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppColors.Warning,
-                        modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
+        val lastMt = remember(status) { com.offlinetranslator.app.diag.LastUsed.get(com.offlinetranslator.app.diag.LastUsed.MT) }
+        val lastAsr = remember(asr) { com.offlinetranslator.app.diag.LastUsed.get(com.offlinetranslator.app.diag.LastUsed.ASR) }
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+            shape = MaterialTheme.shapes.medium,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("正在使用的模型", style = MaterialTheme.typography.labelLarge)
+                val name = status.model
+                val fallback = status.fallback
+                when {
+                    name != null && fallback != null -> Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "翻译：$name。高质量翻译没启用：$fallback",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = AppColors.Warning,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = onRetry) { Text("重试") }
+                    }
+                    name != null -> StatusLine("翻译：$name")
+                    else -> StatusLine(
+                        "翻译：这次打开后还没翻译过" +
+                            (lastMt?.let { (t, at) -> "；上次（$at）用的是 $t" } ?: "，翻译第一句时加载"),
                     )
-                    TextButton(onClick = onRetry) { Text("重试") }
+                }
+                val m = asr.model
+                if (m != null) {
+                    Text(
+                        "识别（${asr.lang}）：$m" + (asr.fallback?.let { "。专用模型未启用：$it" } ?: ""),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (asr.fallback != null) AppColors.Warning else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    StatusLine(
+                        "识别：这次打开后还没识别过" + (lastAsr?.let { (t, at) -> "；上次（$at）$t" } ?: ""),
+                    )
                 }
             }
         }
     }
+}
+
+@Composable
+private fun StatusLine(text: String) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable

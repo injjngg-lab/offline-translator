@@ -16,6 +16,7 @@ class TranslatorApp : Application() {
     override fun onCreate() {
         super.onCreate()
         com.offlinetranslator.app.diag.CrashLog.install(this)
+        com.offlinetranslator.app.diag.LastUsed.init(this)
         com.offlinetranslator.app.mt.LlamaBridge.nativeLibDir = applicationInfo.nativeLibraryDir
         settings = Settings(this)
         com.offlinetranslator.app.mt.AdultContext.always = settings.intimateAlways

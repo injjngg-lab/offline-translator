@@ -20,7 +20,10 @@ object MtStatus {
     private val _state = MutableStateFlow(State())
     val state: StateFlow<State> = _state
 
-    fun set(s: State) { _state.value = s }
+    fun set(s: State) {
+        _state.value = s
+        if (s.model != null) com.offlinetranslator.app.diag.LastUsed.save(com.offlinetranslator.app.diag.LastUsed.MT, describe())
+    }
 
     /** 给诊断信息用的一行 */
     fun describe(): String {

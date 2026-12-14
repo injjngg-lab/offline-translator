@@ -19,7 +19,10 @@ object AsrStatus {
     private val _state = MutableStateFlow(State())
     val state: StateFlow<State> = _state
 
-    fun set(lang: String, model: String, fallback: String? = null) { _state.value = State(lang, model, fallback) }
+    fun set(lang: String, model: String, fallback: String? = null) {
+        _state.value = State(lang, model, fallback)
+        com.offlinetranslator.app.diag.LastUsed.save(com.offlinetranslator.app.diag.LastUsed.ASR, describe())
+    }
 
     fun describe(): String {
         val s = _state.value
