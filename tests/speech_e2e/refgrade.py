@@ -50,6 +50,7 @@ CORPUS = {
     "zeroth": ("B", "Zeroth 朗读脚本"),
     # 老挝语
     "lao_thesis": ("B", "SiangLao 老挝语 ASR 数据集测试集（南/中/北口音、说话人标注，人工转写）"),
+    "lao_thesis_dev": ("B", "SiangLao 老挝语 ASR 数据集 dev 集（人工转写）"),
     "lao_stt": ("C", "KitTzk 老挝语 STT 数据（来源未说明）"),
     # 印地 / 马来（暂停）
     "mucs_hinglish": ("B", "MUCS 2021 人工转写"),

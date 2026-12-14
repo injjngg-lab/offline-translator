@@ -40,7 +40,11 @@ MIN_DUR = 1.0      # 太短的（"嗯""yeah"）对翻译测试没意义
 STYLES = {"read", "conversational", "spontaneous", "accented", "noisy", "phone", "adult"}
 
 FLEURS_CFG = {"zh": "cmn_hans_cn", "en": "en_us", "ja": "ja_jp", "vi": "vi_vn",
-              "th": "th_th", "hi": "hi_in", "ko": "ko_kr", "ms": "ms_my"}
+              "th": "th_th", "hi": "hi_in", "ko": "ko_kr", "ms": "ms_my", "lo": "lo_la"}
+# 中文源句要译成的外语（FLEURS 跨语言平行，各语人工译文都能当参考；12-14 用户：产品重心是各语言↔中文）
+ZH_TARGETS = ("en", "ja", "ko", "vi", "th", "lo")
+# FLEURS 用哪些切分：老挝语真人语料少，测试集外把验证集、训练集也用上（App 的老挝语识别不是用 FLEURS 训练的）
+FLEURS_SPLITS = {"lo": ("test", "validation", "train")}
 
 # ---------------------------------------------------------------- 未成年相关词过滤
 # 成人向（style="adult"）来源的句子，只要转写里出现下列任何词就整句剔除。
@@ -93,7 +97,7 @@ def is_minor_related(text, lang):
 # 下载时会自动套用 is_minor_related() 过滤。
 
 # ---------------------------------------------------------------- 转写清理规则
-CJK_LANGS = {"zh", "ja", "th"}  # 不按空格分词的语言（韩语有空格，按词算）
+CJK_LANGS = {"zh", "ja", "th", "lo"}  # 不按空格分词的语言（韩语有空格，按词算）
 
 
 def clean_text(t, lang):
@@ -301,6 +305,9 @@ SOURCES = {
           note="KeSpeech：8 大方言区口音普通话（东北/西南/江淮/中原/冀鲁/兰银/胶辽/北京）"),
         dict(corpus="magicdata_ramc", kind="ramc", n=250, style="conversational",
              note="MagicData-RAMC：手机录制的自由对话（EaseZh 转存）"),
+        S("covost_zh_en", "fixie-ai/covost2", "zh-CN_en", "test", 400, "read", "sentence", speaker="client_id",
+          en_col="translation", max_shards=2,
+          note="CoVoST 2 中→英：Common Voice 中文朗读 + 专业人工英文译文（中文作源语言的人工参考）"),
     ],
     "en": [
         S("edacc", "edinburghcstr/edacc", "default", "test", 350, "accented", "text", speaker="speaker",
@@ -318,6 +325,9 @@ SOURCES = {
           max_shards=2, note="People's Speech：公开演讲/访谈录音"),
         S("chime6", "addyo07/noisy-hinglish-asr", "golden_v1", "en_real_noisy_chime6", 120, "noisy", "transcription",
           env="dinner-party", note="CHiME-6 家庭聚餐真实噪声对话（addyo07 汇编）"),
+        S("covost_en_zh", "fixie-ai/covost2", "en_zh-CN", "test", 500, "read", "sentence", speaker="client_id",
+          zh_col="translation", max_shards=3,
+          note="CoVoST 2 英→中：Common Voice 英语朗读（多口音）+ 专业人工中文译文"),
     ],
     "ja": [
         S("reazonspeech", "japanese-asr/ja_asr.reazonspeech_test", "default", "test", 400, "spontaneous",
@@ -378,6 +388,16 @@ SOURCES = {
           note="Zeroth 韩语朗读"),
         cv("ko", "commonvoice", 200),
     ],
+    "lo": [
+        S("lao_thesis", "SiangLao/lao-asr-thesis-dataset", "default", "test", 600, "accented", "text",
+          speaker="speaker_id", gender="gender", gender_map={"M": "male", "F": "female"}, accent="accent", balance="accent",
+          note="SiangLao 老挝语 ASR 数据集测试集：南/中/北口音、说话人标注、人工转写"),
+        S("lao_thesis_dev", "SiangLao/lao-asr-thesis-dataset", "default", "dev", 300, "accented", "text",
+          speaker="speaker_id", gender="gender", gender_map={"M": "male", "F": "female"}, accent="accent", balance="accent",
+          note="SiangLao 老挝语 ASR 数据集 dev 集"),
+        S("lao_stt", "KitTzk/lao_stt_training_data", "default", "validation", 200, "spontaneous", "sentence",
+          note="KitTzk 老挝语 STT 数据（口语句子，来源未说明，弱参考）"),
+    ],
     "ms": [
         S("malay_conv", "malaysia-ai/malay-conversational-speech-corpus", "default", "train", 800,
           "conversational", "Y", speaker="id", gender="gender", accent_fn="malay_conv",
@@ -431,6 +451,9 @@ class Builder:
             return False
         row = {"id": rid, "lang": self.lang, "corpus": corpus, "style": style, "text": text,
                "zh": meta.pop("zh", "") or "", "en": meta.pop("en", "") or "", "dur": round(dur, 2), "wav": rel}
+        refs = {k: v for k, v in (meta.pop("refs", None) or {}).items() if v}
+        if refs:
+            row["refs"] = refs
         for k in ("speaker", "gender", "accent", "env"):
             v = meta.get(k)
             if v not in (None, "", "nan"):
@@ -444,30 +467,35 @@ class Builder:
         cfg = FLEURS_CFG[lang]
         import pyarrow.parquet as pq
 
-        def table(c, cols):
+        def table(c, cols, split):
             ts = []
-            for i, u in enumerate(shard_urls("google/fleurs", c, "test")):
-                p = download(u, os.path.join(self.cache, f"fleurs_{c}_{i}.parquet"))
+            for i, u in enumerate(shard_urls("google/fleurs", c, split)):
+                p = download(u, os.path.join(self.cache, f"fleurs_{c}_{split}_{i}.parquet"))
                 ts.append(pq.read_table(p, columns=cols).to_pylist())
             return [r for t in ts for r in t]
 
-        refs = {}
-        for rl in ("zh", "en"):
-            if rl == lang:
-                continue
-            refs[rl] = {}
-            for r in table(FLEURS_CFG[rl], ["id", "raw_transcription"]):
-                refs[rl].setdefault(r["id"], r["raw_transcription"].strip())
-        rows = table(cfg, ["id", "raw_transcription", "gender", "audio"])
         ok = 0
-        for r in sorted(rows, key=lambda r: (r["id"], (r["audio"] or {}).get("path") or "")):
-            text = clean_text(r["raw_transcription"], lang)
-            a = r.get("audio") or {}
-            if not text or not a.get("bytes"):
-                continue
-            ok += self.add("fleurs", "read", text, a["bytes"], zh=refs.get("zh", {}).get(r["id"], ""),
-                           en=refs.get("en", {}).get(r["id"], ""), gender={0: "male", 1: "female"}.get(r.get("gender")),
-                           speaker=None)
+        for split in FLEURS_SPLITS.get(lang, ("test",)):
+            # 参考译文：同一切分里同 id 的别种语言转写（FLoRes 专业人工译文）。中文源句取全部目标外语
+            refs = {}
+            for rl in (ZH_TARGETS if lang == "zh" else ("zh", "en")):
+                if rl == lang:
+                    continue
+                refs[rl] = {}
+                try:
+                    for r in table(FLEURS_CFG[rl], ["id", "raw_transcription"], split):
+                        refs[rl].setdefault(r["id"], r["raw_transcription"].strip())
+                except Exception as e:  # noqa
+                    print(f"  fleurs 参考 {rl}/{split} 取不到：{e}", flush=True)
+            rows = table(cfg, ["id", "raw_transcription", "gender", "audio"], split)
+            for r in sorted(rows, key=lambda r: (r["id"], (r["audio"] or {}).get("path") or "")):
+                text = clean_text(r["raw_transcription"], lang)
+                a = r.get("audio") or {}
+                if not text or not a.get("bytes"):
+                    continue
+                ok += self.add("fleurs", "read", text, a["bytes"], zh=refs.get("zh", {}).get(r["id"], ""),
+                               en=refs.get("en", {}).get(r["id"], ""), gender={0: "male", 1: "female"}.get(r.get("gender")),
+                               speaker=None, refs={k: v.get(r["id"], "") for k, v in refs.items()})
         print(f"  fleurs: {ok} 句（参考译文 zh {sum(1 for x in self.rows if x['corpus']=='fleurs' and x['zh'])}"
               f" / en {sum(1 for x in self.rows if x['corpus']=='fleurs' and x['en'])}）", flush=True)
 
@@ -527,6 +555,10 @@ class Builder:
                     acc = gs.split(",", 1)[1].strip() if "," in gs else None
                 c["accent"] = acc
                 c["env"] = s.get("env") or (r.get(s["env_col"]) if s.get("env_col") else None)
+                # 平行人工译文列（CoVoST 2 的 translation）
+                for rl in ("zh", "en"):
+                    col = s.get(f"{rl}_col")
+                    c[rl] = str(r.get(col) or "").strip() if col else ""
                 cands.append(c)
         if not cands:
             raise RuntimeError("没有可用候选（转写/时长过滤后为空）")
@@ -588,7 +620,8 @@ class Builder:
                     print(f"    无音频字节：{str(a)[:200]}", flush=True)
                 continue
             ok += self.add(corpus, s["style"], c["text"], data, speaker=c["speaker"], gender=c["gender"],
-                           accent=c["accent"], env=c["env"])
+                           accent=c["accent"], env=c["env"], zh=c.get("zh"), en=c.get("en"),
+                           refs={k: c[k] for k in ("zh", "en") if c.get(k)})
         for p in paths:
             os.remove(p)
         print(f"  {corpus}: {ok} 句（候选 {len(cands)}，分片 {len(paths)}/{len(urls)}）", flush=True)
@@ -770,7 +803,7 @@ class Builder:
 
 
 # ---------------------------------------------------------------- 汇总
-LANG_ZH = {"zh": "中文", "en": "英语", "ja": "日语", "vi": "越南语", "th": "泰语", "hi": "印地语", "ko": "韩语", "ms": "马来语"}
+LANG_ZH = {"zh": "中文", "en": "英语", "ja": "日语", "vi": "越南语", "th": "泰语", "hi": "印地语", "ko": "韩语", "ms": "马来语", "lo": "老挝语"}
 
 
 def summary(stats_dir, out_md):
