@@ -38,6 +38,18 @@ UNAMBIGUOUS = {"th": ["หี", "ตูด"], "ja": ["フェラ", "インポ"], 
 FORCE_AMBIG = {"zh": ["操", "吸", "用力", "主人", "奴"], "ja": ["濡れた", "誘惑", "びしょ濡れ"], "vi": ["bạn tình", "quyến rũ", "sự đồng thuận"],
                "en": ["consent"], "th": ["ความยินยอม", "อนาจาร"]}
 
+# 约会、调情里的日常说法：只作译法，不单凭它们就判成亲密/成人对话（12-14 真机：flirting 一出现，整段约会对话
+# 就按"床上的话"翻，"Good. Sit."成了"乖孩子"、"Yeah, Maeve"成了"是啊，宝贝"）。带粗口的说法（如 so fucking hot）照旧。
+SOFT_CONCEPTS = {"flirt", "seduce", "sexy", "hot_person", "tease", "ja_cuddle"}
+SOFT_KEEP = ("fuck", "cock", "prick", "dick", "pussy", "操", "骚", "屌", "逼", "鸡巴", "씨발", "보지", "자지", "เย็ด", "หี", "địt", "lồn", "cặc")
+
+
+def soften(cid, forms):
+    if cid not in SOFT_CONCEPTS:
+        return forms
+    return [f if f.startswith(("~", "@")) or any(k in f.lower() for k in SOFT_KEEP) else "~" + f for f in forms]
+
+
 # 第二轮：补说法 / 去说法（按翻译失败句）
 ADD = {
     "sex_slave": {"zh": ["性奴", "性奴隶"], "en": ["sex slave", "sex slaves"], "ja": ["性奴隷"],
@@ -154,6 +166,7 @@ def main():
             forms = list(dict.fromkeys(forms))
             forms = [f[1:] if f.startswith("~") and f[1:] in UNAMBIGUOUS.get(l, []) else f for f in forms]
             forms = ["~" + f if f in FORCE_AMBIG.get(l, []) else f for f in forms]
+            forms = soften(r["id"], forms)
             if not forms:
                 continue
             c["forms"][l] = forms
@@ -163,7 +176,7 @@ def main():
     (D / "split_dropped.txt").write_text("\n".join(dropped) + "\n", encoding="utf-8")
     for l in LANGS:
         for e in data[l].get("extras", []):
-            forms = list(dict.fromkeys(e["forms"]))
+            forms = soften(e["id"], list(dict.fromkeys(e["forms"])))
             concepts.append({"id": f"{l}:{e['id']}", "cat": "extra", "zh_gloss": e.get("zh", ""), "en_gloss": e.get("en", ""),
                              "forms": {l: forms}, "target": {l: forms[0].lstrip("~")}})
     ctx_exclude = merge_phrases(concepts)

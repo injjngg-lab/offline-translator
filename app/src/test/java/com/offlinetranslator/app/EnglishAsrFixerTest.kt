@@ -75,4 +75,35 @@ class EnglishAsrFixerTest {
         same("They sell in both the US and Canada.")
         same("I like maps, apps and games.".replace("maps, apps", "maps and apps"))
     }
+
+    @Test
+    fun mishearingsFromDateChat() {
+        // 真机 12-14 第一、二组
+        assertEquals("when you said you like being told what to do, joke or not. both Priya",
+            EnglishAsrFixer.fix("when you said you like being told what to do, Jo or not. both Priya"))
+        assertEquals("I was gonna come over, but you were with the manager",
+            EnglishAsrFixer.fix("I was gonna to come over, but you were with the manager"))
+        assertEquals("Why'd you ask", EnglishAsrFixer.fix("Whyd you ask"))
+        // 不相干的不动
+        assertEquals("Jo or Ann, not both", EnglishAsrFixer.fix("Jo or Ann, not both"))
+        assertEquals("I'm going to go", EnglishAsrFixer.fix("I'm going to go"))
+    }
+
+    @Test
+    fun echoedSyllablesAreDropped() {
+        // 真机 12-14：词尾音节被听成两遍
+        assertEquals("you were with the manager, and I didn't want to barge in",
+            EnglishAsrFixer.fix("you were with the managerger, and I didn't want to barge in"))
+        assertEquals("Max, you live in a flat, exactly wild night for the dog",
+            EnglishAsrFixer.fix("Max, you live in a flat, exactlyly wild night for the dog"))
+        assertEquals("if we end up going home together", EnglishAsrFixer.fix("if we end up goinging home together"))
+        assertEquals("just a kiss tonight without it being a whole thing",
+            EnglishAsrFixer.fix("just a kiss tonight night without it being a whole thing"))
+        // 本来就是这样写的词不动
+        for (s in listOf("She was bringing snacks", "a swinging door", "the murderer ran", "a banana split",
+                "that hat is mine", "night night, sleep well", "I miss him, missing him", "the singing was nice",
+                "somewhere where it's warm", "it's somewhere here", "cringing at it")) {
+            assertEquals(s, EnglishAsrFixer.fix(s))
+        }
+    }
 }

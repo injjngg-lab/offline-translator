@@ -40,11 +40,19 @@ object SpeechHold {
     /** 把被停顿切开的两段原文接成一句：去掉前半段句末的句号，用逗号接上后半段 */
     fun join(first: String, second: String, lang: Lang): String {
         val a = first.trim()
-        val b = second.trim()
+        var b = second.trim()
         if (a.isEmpty()) return b
         if (b.isEmpty()) return a
         val head = a.trimEnd { it in FULL_STOPS || it.isWhitespace() }
         if (head.isEmpty()) return b
+        // 一口气说太久被说话检测硬切在一个词中间时，前后两块各自把这个词听成一整个词：
+        // "manager" + "ger and I…"、"tonight" + "night"。后一块开头那个词正好是前一块最后一个词的后半截，就去掉
+        val cut = brokenWordTail(head, b)
+        if (cut > 0) {
+            b = b.substring(cut).trimStart { it.isWhitespace() || it == ',' || it == '.' }
+            if (b.isEmpty()) return a
+            return "$head $b"
+        }
         val keep = head.last() in KEEP_END
         return when (lang) {
             Lang.ZH -> head + (if (keep) "" else "，") + b
@@ -53,6 +61,21 @@ object SpeechHold {
             Lang.TH, Lang.LO -> "$head $b"
             else -> head + (if (keep) " " else ", ") + b
         }
+    }
+
+    private val LAST_WORD = Regex("([\\p{L}']+)$")
+    private val FIRST_WORD = Regex("^([\\p{L}']+)")
+
+    /**
+     * [b] 开头的那个词是不是 [head] 最后一个词的后半截（且比它短、至少 2 个字母）：是就返回要去掉的长度，否则 0。
+     * 只看用空格分词的语言（中日韩泰文字里没有词边界，Regex 匹配到的是一长串，长度条件不会成立）。
+     */
+    internal fun brokenWordTail(head: String, b: String): Int {
+        val last = LAST_WORD.find(head)?.value ?: return 0
+        val first = FIRST_WORD.find(b)?.value ?: return 0
+        if (first.length < 2 || first.length >= last.length || first.length > 12) return 0
+        if (first.any { it.code > 0x2FF } || last.any { it.code > 0x2FF }) return 0
+        return if (last.endsWith(first, ignoreCase = true)) first.length else 0
     }
 
     /** 手动结束录音：识别时每块最长这么多秒（识别模型一次听太长会变差） */

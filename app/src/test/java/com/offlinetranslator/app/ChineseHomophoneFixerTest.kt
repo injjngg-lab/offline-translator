@@ -5,6 +5,7 @@ import com.offlinetranslator.app.asr.JiebaLite
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.mt.TermGlossary
 import org.json.JSONArray
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -63,5 +64,17 @@ class ChineseHomophoneFixerTest {
         }
         assertTrue("成人语境纠错与参考实现不一致：\n" + bad.joinToString("\n"), bad.isEmpty())
         assertTrue(changed >= 6)
+    }
+
+    @Test
+    fun commonFixesNeedClearContext() {
+        // 真机 12-14 第四组
+        assertEquals("我想跟你多待会儿，也想亲你，那就待会再说，先亲一下，行吧",
+            ChineseHomophoneFixer.correctCommon("我想跟你多待会儿，也想亲你，那就待会再说，先清一下，行吧"))
+        assertEquals("可以等前台补卡收五十。", ChineseHomophoneFixer.correctCommon("可以等前台补卡收五时。"))
+        // 没说到亲/吻、或者是钟点的，不动
+        assertEquals("缓存先清一下吧", ChineseHomophoneFixer.correctCommon("缓存先清一下吧"))
+        assertEquals("先清一下，行吗", ChineseHomophoneFixer.correctCommon("先清一下，行吗"))
+        assertEquals("他们下午五时到", ChineseHomophoneFixer.correctCommon("他们下午五时到"))
     }
 }

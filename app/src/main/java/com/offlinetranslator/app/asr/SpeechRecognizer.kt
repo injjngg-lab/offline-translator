@@ -183,7 +183,7 @@ class SpeechRecognizer(
         if (lang != Lang.ZH || pack.id != ModelCatalog.ASR_SENSEVOICE.id || text.isEmpty()) return text
         val fixer = ChineseHomophoneFixer.current ?: return text
         return runCatching {
-            val fixed = fixer.correct(text).first
+            val fixed = ChineseHomophoneFixer.correctCommon(fixer.correct(text).first)
             if (AdultContext.peek(fixed, Lang.ZH)) fixer.correctAdult(fixed) else fixed
         }.getOrDefault(text)
     }

@@ -119,6 +119,17 @@ class TermGlossaryTest {
         // 但只在成人语境才算数的说法，在最近几句之内仍然生效
         assertEquals(true, ctx.observe("腿抬高", Lang.ZH, 10_000L))
 
+        // 真机 12-14：一大段约会闲聊里碰巧有 come over、flirting，不能跟着前文进成人语境；
+        // flirting 本身也不再是“明确成人说法”
+        ctx.reset()
+        assertEquals(true, ctx.observe("操我，用力", Lang.ZH, 0L))
+        val date = "Yeah, well, Priya, I was gonna come over, but you were with the manager and I didn't want to barge in. " +
+            "Max, that was the club manager, not flirting. I was just finding somewhere we can hear each other. " +
+            "Can we sit? Sure, give us a sec. Good. Sit. Okay, when you said you like being told what to do, joke or not?"
+        assertEquals(false, ctx.observe(date, Lang.EN, 30_000L))
+        ctx.reset()
+        assertEquals(false, ctx.observe("I was flirting with you, Jonah. Badly, apparently.", Lang.EN, 0L))
+
         // 同一句重复问（流式、重试）结果不变，也不重复计数
         ctx.reset()
         assertEquals(true, ctx.observe("操我，用力", Lang.ZH, 0L))

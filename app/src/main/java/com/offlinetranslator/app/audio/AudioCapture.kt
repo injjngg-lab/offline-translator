@@ -29,11 +29,11 @@ class AudioCapture(private val vadModelPath: String) {
         private const val WINDOW = 512
 
         /**
-         * 说话检测的门槛（越低越灵敏）。原来 0.5：声音偏小、离得远时要晚约 1 秒才检测到，开头的词被丢掉，
-         * 更小声时中间也整句整句地漏。实测（两段 40～60 秒的英语闲聊，调小音量加噪声）识别出的词占原文比例：
-         * 0.5 → 52%～90%，0.4 并往前补 1 秒 → 80%～92%；正常音量不变。纯噪声下 0.2 也不会误触发。
+         * 说话检测的门槛（越低越灵敏）。12-13 曾降到 0.4 想多收小声的话，结果有底噪时检测不出句中停顿
+         * （Silero 要概率降到门槛 −0.15 以下才算停），录音一路到 25 秒被硬切在单词中间，真机英语里出现
+         * managerger、exactlyly、tonight night 这类叠字，说完到出结果也更慢。改回 0.5；开头丢字靠 [PreRoll] 往前补。
          */
-        private const val VAD_THRESHOLD = 0.4f
+        private const val VAD_THRESHOLD = 0.5f
 
         /** 每段话往前补多少录音（见 [PreRoll]） */
         private const val PRE_ROLL_SAMPLES = SAMPLE_RATE

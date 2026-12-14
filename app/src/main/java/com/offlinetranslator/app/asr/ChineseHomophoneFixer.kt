@@ -102,6 +102,27 @@ class ChineseHomophoneFixer(
         )
         private val CTX_RE = CTX_FIXES.map { Regex(it.first) to it.second }
 
+        /**
+         * 平时也做的纠错，只认上下文非常明确的几处（真机 12-14）。必须与 zh_correct.py 的 COMMON_FIXES 逐条一致。
+         * 第一条（清一下→亲一下）另外要求这段话别处说到了亲/吻。
+         */
+        val COMMON_FIXES: List<Pair<String, String>> = listOf(
+            "(?<=[先再就来想])清一下(?=[，。？！?!吧嘛呗呀啊]|$)" to "亲一下",
+            "(?<=[收付交补罚赔])([一二两三四五六七八九])时(?=[，。？！?!块元]|$)" to "$1十",
+        )
+        private val COMMON_RE = COMMON_FIXES.map { Regex(it.first) to it.second }
+        private val KISS = Regex("亲[你我他她一个嘴吻亲]|[想要]亲|吻")
+
+        /** 平时也做的少量纠错，接在 [correct] 之后用（与 zh_correct.py 的 correct_common 一致） */
+        fun correctCommon(text: String): String {
+            var t = text
+            COMMON_RE.forEachIndexed { i, (re, to) ->
+                if (i == 0 && !KISS.containsMatchIn(t)) return@forEachIndexed
+                t = re.replace(t, to)
+            }
+            return t
+        }
+
         const val MIN_FREQ = 3
         private const val FUNC = "是由的了其为在和与及而被把将对从向也都就才又这那之所以于着过吗呢吧啊"
         private fun isCjk(s: String) = s.isNotEmpty() && s.all { it in '一'..'鿿' }

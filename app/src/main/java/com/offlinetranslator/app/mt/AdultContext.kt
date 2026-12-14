@@ -13,6 +13,8 @@ import com.offlinetranslator.app.core.Lang
  *   长句（超过 [LONG_UNITS] 个字）要有两处这样的说法才算，免得一大段普通话里碰巧一个多义词就被带进去；
  * - 这句什么成人说法都没有：只有短句、紧跟在成人的话后面（[HOT_MS] 内、连续不超过 [HOT_TURNS] 句）才算；
  * - 这句什么成人说法都没有而且是长句：说明话题已经换了，不算，并且立刻退出成人语境；
+ * - 一大段话（超过 [PASSAGE_UNITS] 个字，手动结束录音时常见）自己没有明确成人说法：不跟着前文算。
+ *   真机 12-14：一整段约会闲聊里有 come over、flirting 两个多义说法，被带进成人语境，“Good, sit.”翻成“乖孩子”；
  * - 换了语言对、清空对话也退出（[reset]）。
  * 设置里可改成“始终按亲密对话翻译”。
  */
@@ -27,6 +29,8 @@ object AdultContext {
     const val HOT_TURNS = 3
     /** 超过这么多字（英/越/韩按 3 个字母算 1）算长句，和分句翻译“整句不拆”的门槛一致 */
     const val LONG_UNITS = SpeechSegmenter.WHOLE_MAX
+    /** 超过这么多字算一大段话：只看自己有没有明确成人说法 */
+    const val PASSAGE_UNITS = 80
 
     @Volatile var always: Boolean = false
 
@@ -49,11 +53,13 @@ object AdultContext {
         val glossary = TermGlossary.current
         val own = glossary?.isAdult(text, from) ?: false
         val active = windowActive(now)
-        val long = SpeechSegmenter.units(text, from.code) > LONG_UNITS
+        val units = SpeechSegmenter.units(text, from.code)
+        val long = units > LONG_UNITS
         val hits = if (own || !active) 0 else glossary?.contextHits(text, from) ?: 0
         val result = when {
             own -> true
             !active -> false
+            units > PASSAGE_UNITS && hits > 0 -> false
             hits >= (if (long) 2 else 1) -> true
             hits > 0 -> false
             long -> {
