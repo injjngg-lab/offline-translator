@@ -82,8 +82,8 @@ cand("scicom-tdt", ["ms"], "zip_tdt", "hf:Scicom-intl/Tiny-Malaysian-STT-Transdu
      inc=[r"^encoder\.int8\.onnx$", r"^decoder\.int8\.onnx$", r"^joiner\.int8\.onnx$", r"^tokens\.txt$"])
 cand("scicom-ctc", ["ms"], "zip_ctc", "hf:Scicom-intl/Tiny-Malaysian-STT-CTC", {"ms": "ms"},
      "Scicom Tiny Malaysian STT：Zipformer CTC 37M（同上），Apache-2.0", inc=[r"^model\.int8\.onnx$", r"^tokens\.txt$"])
-cand("whisper-turbo", ["ms"], "whisper", "k2:sherpa-onnx-whisper-turbo", {"ms": "ms"},
-     "OpenAI Whisper large-v3-turbo（k2 官方 int8；以前 FLEURS 马来语最好）")
+cand("whisper-turbo", ["ms", "hi"], "whisper", "k2:sherpa-onnx-whisper-turbo", {"ms": "ms", "hi": "hi1"},
+     "OpenAI Whisper large-v3-turbo（k2 官方 int8；以前 FLEURS 马来语最好；印地语以前被 sherpa 每秒 6 词元上限截断，这次放开）")
 for nm, repo, base in [("tiny", "mesolitica/malaysian-whisper-tiny", "tiny"),
                        ("base", "mesolitica/malaysian-whisper-base", "base"),
                        ("small-v3", "mesolitica/malaysian-whisper-small-v3", "small"),
