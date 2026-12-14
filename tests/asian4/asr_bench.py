@@ -150,7 +150,77 @@ def build(d: Path):
     raise RuntimeError(f"认不出加载方式：{d.name}")
 
 
+SPLIT_MAX = float(os.environ.get("SPLIT_MAX", "0"))
+
+
+def split_long(x, max_s=SPLIT_MAX, look_s=4.0):
+    """太长的一段按最安静处切开：在 [max_s-look_s, max_s] 秒范围内找 30 ms 能量最低的位置（与 App 的 LongSegmentSplitter 一致）"""
+    if max_s <= 0 or len(x) <= max_s * SR:
+        return [x]
+    out, start = [], 0
+    fr = int(0.03 * SR)
+    while len(x) - start > max_s * SR:
+        lo, hi = start + int((max_s - look_s) * SR), start + int(max_s * SR)
+        seg = x[lo:hi]
+        n = len(seg) // fr
+        e = (seg[:n * fr].reshape(n, fr) ** 2).mean(axis=1)
+        # 平滑一下，避免切在两个音节之间的极短空隙
+        k = np.convolve(e, np.ones(5) / 5, mode="same")
+        cut = lo + int(np.argmin(k)) * fr + fr // 2
+        out.append(x[start:cut])
+        start = cut
+    out.append(x[start:])
+    return out
+
+
+PAUSE_SIL = float(os.environ.get("PAUSE_SIL", "0"))
+_VAD_PATH = None
+
+
+def split_pauses(x, sil=PAUSE_SIL):
+    """在一段话内部按短停顿（≥ sil 秒）再切成一句一句（第二个说话检测，门槛 0.5），每句前后各留 0.2 秒"""
+    cfg = sherpa_onnx.VadModelConfig()
+    cfg.silero_vad.model = _VAD_PATH
+    cfg.silero_vad.threshold = 0.5
+    cfg.silero_vad.min_silence_duration = sil
+    cfg.silero_vad.min_speech_duration = 0.1
+    cfg.silero_vad.window_size = 512
+    cfg.silero_vad.max_speech_duration = float(os.environ.get("PAUSE_MAX", "20"))
+    cfg.sample_rate = SR
+    vad = sherpa_onnx.VoiceActivityDetector(cfg, buffer_size_in_seconds=120)
+    spans = []
+    pad = np.zeros(int(0.5 * SR), np.float32)
+    y = np.concatenate([x, pad])
+    for i in range(0, len(y) - 511, 512):
+        vad.accept_waveform(y[i:i + 512])
+        while not vad.empty():
+            spans.append((vad.front.start, vad.front.start + len(vad.front.samples)))
+            vad.pop()
+    vad.flush()
+    while not vad.empty():
+        spans.append((vad.front.start, vad.front.start + len(vad.front.samples)))
+        vad.pop()
+    if len(spans) <= 1:
+        return [x]
+    out = []
+    for k, (a, b) in enumerate(spans):
+        a2 = max(0, a - int(0.2 * SR)) if k == 0 else max((spans[k - 1][1] + a) // 2, a - int(0.2 * SR))
+        b2 = min(len(x), b + int(0.2 * SR)) if k == len(spans) - 1 else min((b + spans[k + 1][0]) // 2, b + int(0.2 * SR))
+        out.append(x[a2:b2])
+    return out
+
+
 def decode(rec, opt, wav):
+    if PAUSE_SIL > 0:
+        parts = [decode_one(rec, opt, p) for p in split_pauses(wav)]
+        return ("" if LANG in ("ja", "th") else " ").join(p for p in parts if p)
+    if SPLIT_MAX > 0 and len(wav) > SPLIT_MAX * SR:
+        parts = [decode_one(rec, opt, p) for p in split_long(wav)]
+        return ("" if LANG in ("ja", "th") else " ").join(p for p in parts if p)
+    return decode_one(rec, opt, wav)
+
+
+def decode_one(rec, opt, wav):
     s = rec.create_stream()
     if opt:
         s.set_option(*opt)
@@ -204,10 +274,10 @@ def build_streams():
             parts += [w, gap]
             text.append(r["text"])
         x = np.concatenate(parts + [np.zeros(int(1.5 * SR), np.float32)])
-        x = x / (np.abs(x).max() + 1e-9) * 0.3
+        x = x / (np.abs(x).max() + 1e-9) * float(os.environ.get("GAIN", "0.3"))
         sp = np.sqrt(np.mean(x[np.abs(x) > 0.01] ** 2))
         nz = pink(len(x), rng)
-        nz = nz / np.sqrt(np.mean(nz ** 2)) * sp / 10  # 20 dB
+        nz = nz / np.sqrt(np.mean(nz ** 2)) * sp / (10 ** (float(os.environ.get("SNR", "20")) / 20))  # 默认 20 dB
         out.append((dlg, " ".join(text), (x + nz).astype(np.float32)))
     return out
 
@@ -296,7 +366,8 @@ def score(pairs):
 
 
 def main():
-    vad_model = str(next(MODELS.rglob("silero_vad.onnx")))
+    global _VAD_PATH
+    vad_model = _VAD_PATH = str(next(MODELS.rglob("silero_vad.onnx")))
     streams = build_streams() if "stream" in TESTS else []
     real = load_real() if "real" in TESTS else []
     dets = DETAIL.open("a", encoding="utf-8")

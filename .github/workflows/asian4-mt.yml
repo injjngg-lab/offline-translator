@@ -20,20 +20,30 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
+      - name: 是否需要跑（tests/asian4/run-mt.txt 里 only= 列出的组合；空表示全跑）
+        id: chk
+        run: |
+          only=$(grep -oP '^only=\K.*' tests/asian4/run-mt.txt 2>/dev/null || true)
+          if [ -z "$only" ] || echo " $only " | grep -q " ${{ matrix.lang }}:${{ matrix.m.name }} "; then echo run=1 >> $GITHUB_OUTPUT; fi
       - name: 编译 mt_cli（与 App 相同的推理代码）
+        if: steps.chk.outputs.run == '1'
         run: |
           ABIS="" ./scripts/fetch-deps.sh
           cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
           cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
       - name: 下载模型
+        if: steps.chk.outputs.run == '1'
         run: |
           f=$(curl -fsSL https://huggingface.co/api/models/${{ matrix.m.repo }} | python3 -c "import sys,json;print([s['rfilename'] for s in json.load(sys.stdin)['siblings'] if '${{ matrix.m.q }}' in s['rfilename'].lower() and s['rfilename'].endswith('.gguf')][0])")
           echo "$f"; curl -fsSL -o model.gguf "https://huggingface.co/${{ matrix.m.repo }}/resolve/main/$f"; ls -lh model.gguf
       - name: 生成译文
+        if: steps.chk.outputs.run == '1'
         env: { MODEL_NAME: "${{ matrix.m.name }}" }
         run: python3 tests/asian4/mt_eval.py gen build-host/mt_cli model.gguf $(nproc) ${{ matrix.lang }} ${{ matrix.m.variants }} out-${{ matrix.m.name }}-${{ matrix.lang }}.jsonl
-      - uses: actions/upload-artifact@v4
-        with: { name: "mt-${{ matrix.m.name }}-${{ matrix.lang }}", path: "out-*.jsonl" }
+      - name: 上传译文
+        if: steps.chk.outputs.run == '1'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release upload asian4-bench out-*.jsonl -R ${{ github.repository }} --clobber
   score:
     needs: gen
     if: always()
@@ -43,8 +53,9 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install "setuptools<70" "pyarrow<17" sacrebleu unbabel-comet --extra-index-url https://download.pytorch.org/whl/cpu
-      - uses: actions/download-artifact@v4
-        with: { pattern: "mt-*", merge-multiple: true, path: outs }
+      - name: 下载全部译文（含以前各轮）
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: mkdir -p outs && gh release download asian4-bench -R ${{ github.repository }} -p 'out-*.jsonl' -D outs --clobber && ls outs
       - name: 打分
         run: |
           python3 tests/asian4/mt_eval.py score report-mt.md outs/*.jsonl

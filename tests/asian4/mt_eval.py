@@ -64,7 +64,7 @@ def gen(cli, model, threads, lang, variants, out):
                 ctx = (c["prev"] + segs[:k])[-nctx:] if nctx else []
                 lines.append(ctx_prompt(pre, x, c["s"], c["t"], ctx).replace("\n", "\\n"))
                 meta.append((v, ci, k, len(segs), adult))
-    p = subprocess.run([cli, model, str(threads)], input="\n".join(lines) + "\n", capture_output=True, text=True, timeout=5 * 3600)
+    p = subprocess.run([cli, model, str(threads)], input="\n".join(lines) + "\n", capture_output=True, text=True, errors="replace", timeout=5 * 3600)
     raw = [json.loads(l) for l in p.stdout.splitlines() if l.startswith("{\"out\"")]
     if len(raw) != len(lines):
         sys.exit(f"输出条数不对：{len(raw)}/{len(lines)}\n{p.stderr[-2000:]}")
