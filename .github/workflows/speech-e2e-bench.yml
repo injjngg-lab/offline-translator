@@ -11,10 +11,11 @@ on:
       shards: { description: '每语识别分几片并行', default: '3' }
       limit_real: { description: '每个真人语料最多多少句（0 = 全部）', default: '0' }
       comet: { description: '算 COMET（慢，约每语半小时）', type: boolean, default: true }
+      asr_run: { description: '复用某次运行的识别结果（填 run id，跳过识别，只重跑翻译和打分）', default: '' }
   push:
     branches: [ claude/project-thread-1ma9h8 ]
     paths: [ 'tests/speech_e2e/run-bench.txt' ]
-permissions: { contents: write }
+permissions: { contents: write, actions: read }
 env:
   GH_TOKEN: ${{ github.token }}
   REL: speech-e2e
@@ -28,6 +29,7 @@ jobs:
       label: ${{ steps.p.outputs.label }}
       limit: ${{ steps.p.outputs.limit }}
       comet: ${{ steps.p.outputs.comet }}
+      asr_run: ${{ steps.p.outputs.asr_run }}
     steps:
       - uses: actions/checkout@v4
       - id: p
@@ -40,6 +42,7 @@ jobs:
           [ -z "$SH" ] && SH="$(get shards)"; [ -z "$SH" ] && SH=3
           [ -z "$LIM" ] && LIM="$(get limit_real)"; [ -z "$LIM" ] && LIM=0
           [ -z "$CO" ] && CO="$(get comet)"; [ -z "$CO" ] && CO=true
+          AR="${{ inputs.asr_run }}"; [ -z "$AR" ] && AR="$(get asr_run)"; echo "asr_run=$AR" >> $GITHUB_OUTPUT
           python3 - "$LANGS" "$SH" > m.json <<'EOF'
           import json, sys
           langs, n = sys.argv[1].split(), int(sys.argv[2])
@@ -52,6 +55,7 @@ jobs:
 
   asr:
     needs: plan
+    if: needs.plan.outputs.asr_run == ''
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:
@@ -111,7 +115,7 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install -q numpy pypinyin jieba
       - uses: actions/download-artifact@v4
-        with: { pattern: 'asr-${{ matrix.lang }}-*', merge-multiple: true, path: asr }
+        with: { pattern: 'asr-${{ matrix.lang }}-*', merge-multiple: true, path: asr, run-id: '${{ needs.plan.outputs.asr_run || github.run_id }}', github-token: '${{ github.token }}' }
       - name: 下载翻译模型（Hy-MT3-1.8B Q4_K_M，与 App 标准档相同）
         run: gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf && ls -lh model.gguf
       - uses: actions/cache@v4
@@ -147,7 +151,7 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install -q numpy "setuptools<70" "pyarrow<17" unbabel-comet --extra-index-url https://download.pytorch.org/whl/cpu
       - uses: actions/download-artifact@v4
-        with: { pattern: 'asr-${{ matrix.lang }}-*', merge-multiple: true, path: in }
+        with: { pattern: 'asr-${{ matrix.lang }}-*', merge-multiple: true, path: in, run-id: '${{ needs.plan.outputs.asr_run || github.run_id }}', github-token: '${{ github.token }}' }
       - uses: actions/download-artifact@v4
         continue-on-error: true
         with: { name: 'mt-${{ matrix.lang }}', path: in }
