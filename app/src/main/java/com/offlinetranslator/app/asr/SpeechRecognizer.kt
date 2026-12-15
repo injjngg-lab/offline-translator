@@ -89,6 +89,17 @@ class SpeechRecognizer(
             val code = runCatching { whisperLang(samples) }
                 .onFailure { android.util.Log.w("SpeechRecognizer", "Whisper 语种判断失败", it) }
                 .getOrDefault("")
+            // 中文 + 老挝/印地/马来：Whisper 把中文（尤其外放、嘈杂时）听成英语/日语等别的语言时，以前一律算对方语言，
+            // 真人录音实测 12.5% 的中文被当成老挝/印地语。Whisper 说的既不是中文、也不是对方那一族语言时，
+            // 再看 SenseVoice（它认中文很准）：说是中文就按中文（D-006L，lid-speed 报告：中文判对 87.5%→96%）
+            if (needsSenseVoiceCheck(code, a, b) && models.isInstalled(ModelCatalog.ASR_SENSEVOICE)) {
+                val r = runCatching { decode(ModelCatalog.ASR_SENSEVOICE, samples) }.getOrNull()
+                if (r != null && pickLangWhisperChecked(code, r.lang, a, b, lastSpeakerLang) == Lang.ZH) {
+                    AsrStatus.set(Lang.ZH.chineseName, ModelCatalog.ASR_SENSEVOICE.title)
+                    if (isNoSpeechTag(r.lang)) return Lang.ZH to ""
+                    return Lang.ZH to fixZh(cleanup(r.text, Lang.ZH), Lang.ZH, ModelCatalog.ASR_SENSEVOICE)
+                }
+            }
             val picked = pickLangWhisper(code, a, b, lastSpeakerLang)
             return picked to recognize(picked, samples)
         }
@@ -325,6 +336,37 @@ class SpeechRecognizer(
                 b -> a
                 else -> b
             }
+        }
+
+        /** Whisper 常把这几种语言标成的近亲语种（标成这些就认为是对方说的，不再问 SenseVoice） */
+        private fun whisperFamily(l: Lang): Set<String> = when (l) {
+            Lang.HI -> setOf("hi", "ur")
+            Lang.LO -> setOf("lo", "th", "km", "vi")
+            Lang.MS -> setOf("ms", "id", "jw", "jv", "su")
+            else -> setOf(l.code)
+        }
+
+        /**
+         * 中文 + 老挝/印地/马来 的自动模式：Whisper 说的既不是中文、也不是对方那一族语言（常见是 en/ja/ko 等）时，
+         * 要再问 SenseVoice 一次（见 [pickLangWhisperChecked]）。只对“另一方是中文”的组合：SenseVoice 认中文准，
+         * 但会把印地语标成英语，所以英语 + 印地语不能这样做。
+         */
+        fun needsSenseVoiceCheck(whisperCode: String, a: Lang, b: Lang): Boolean {
+            val pair = listOf(a, b)
+            if (Lang.ZH !in pair) return false
+            val other = pair.first { it != Lang.ZH }
+            if (other !in ModelCatalog.WHISPER_LID_LANGS) return false
+            val c = whisperCode.trim().lowercase()
+            return c.isNotEmpty() && c != "zh" && c != "yue" && c !in whisperFamily(other)
+        }
+
+        /** [needsSenseVoiceCheck] 为真时的判断：SenseVoice 标中文（含粤语）→ 中文，否则按 [pickLangWhisper] */
+        fun pickLangWhisperChecked(whisperCode: String, svCode: String, a: Lang, b: Lang, lastSpeakerLang: Lang? = null): Lang {
+            if (needsSenseVoiceCheck(whisperCode, a, b)) {
+                val sv = svCode.replace("<", "").replace(">", "").replace("|", "").trim().lowercase()
+                if (sv == "zh" || sv == "yue") return Lang.ZH
+            }
+            return pickLangWhisper(whisperCode, a, b, lastSpeakerLang)
         }
 
         /**

@@ -18057,6 +18057,11348 @@
 "out": "hi"
 }
 ],
+"pick_lang_whisper_checked": [
+{
+"code": "hi",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "hi"
+},
+{
+"code": "lo",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "lo",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "lo",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "lo",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "lo",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "lo",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "lo",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "lo",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "lo",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "lo",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "lo",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "lo",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "th",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "th",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "th",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "th",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "th",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "th",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "th",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "th",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "th",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "th",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "th",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "th",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "km",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "km",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "km",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "km",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "km",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "km",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "km",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "km",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "km",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "km",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "km",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "km",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "vi",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "vi",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "vi",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "vi",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "vi",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "vi",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "vi",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "vi",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "vi",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "vi",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "vi",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "vi",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "ms",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "ms",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "ms",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "ms",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "ms",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "ms",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "ms",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "ms",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "ms",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "ms",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "ms",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "ms",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "id",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "id",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "id",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "id",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "id",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "id",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "id",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "id",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "id",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "id",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "id",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "id",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "zh",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "en",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "en",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "en",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "en",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "en",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "en",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "en",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "en",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "en",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "en",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "en",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "en",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "ja",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "ja",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "ja",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "ja",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "ja",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "ja",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "ja",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "ja",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "ja",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "ja",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "ja",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "ja",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "ko",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "ko",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "ko",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "ko",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "ko",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "ko",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "ko",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "ko",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "ko",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "ko",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "ko",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "ko",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "fr",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "fr",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "fr",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "fr",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "fr",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "fr",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "fr",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "fr",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "fr",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "fr",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "fr",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": true,
+"out": "hi"
+},
+{
+"code": "fr",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": true,
+"out": "hi"
+},
+{
+"code": "",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "hi"
+},
+{
+"code": "",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "hi"
+},
+{
+"code": "",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "",
+"sv": "<|en|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "hi"
+},
+{
+"code": "",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "hi"
+},
+{
+"code": "",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "hi"
+},
+{
+"code": "",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "",
+"sv": "",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "hi",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "hi",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "hi",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "hi",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "hi",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "hi",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "hi",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "hi",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "hi",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "hi",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "hi",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ur",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "ur",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "ur",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "ur",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "ur",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ur",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ur",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ur",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ur",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ur",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ur",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ur",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "lo",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "lo",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "lo",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "lo",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "lo",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "lo",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "lo",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "lo",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "lo",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "lo",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "lo",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "lo",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "th",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "th",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "th",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "th",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "th",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "th",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "th",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "th",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "th",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "th",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "th",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "th",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "km",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "km",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "km",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "km",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "km",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "km",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "km",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "km",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "km",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "km",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "km",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "km",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "vi",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "vi",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "vi",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "vi",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "vi",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "vi",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "vi",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "vi",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "vi",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "vi",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "vi",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "vi",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "ms",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "ms",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "ms",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "ms",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "ms",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ms",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ms",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ms",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ms",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ms",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ms",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ms",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "id",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "id",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "id",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "id",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "id",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "id",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "id",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "id",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "id",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "id",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "id",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "id",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "zh",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "en",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "en",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "en",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "en",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "en",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "en",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "en",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "en",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "en",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "en",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "en",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "en",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ja",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "ja",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "ja",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "ja",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "ja",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ja",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ja",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ja",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ja",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ja",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ja",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ja",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ko",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "ko",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "ko",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "ko",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "ko",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ko",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ko",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ko",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ko",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ko",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ko",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ko",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "fr",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "fr",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "fr",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "fr",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "fr",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "fr",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "fr",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "fr",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "fr",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "fr",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "fr",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "fr",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": true,
+"out": "lo"
+},
+{
+"code": "",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "",
+"sv": "<|en|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "",
+"sv": "",
+"a": "zh",
+"b": "lo",
+"last": "zh",
+"need": false,
+"out": "lo"
+},
+{
+"code": "hi",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "hi",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "zh"
+},
+{
+"code": "hi",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "hi",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "zh"
+},
+{
+"code": "hi",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "hi",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "hi",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "hi",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "hi",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "hi",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "hi",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "hi",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ur",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "ur",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "zh"
+},
+{
+"code": "ur",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "ur",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "zh"
+},
+{
+"code": "ur",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ur",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ur",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ur",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ur",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ur",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ur",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ur",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "lo",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "lo",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "lo"
+},
+{
+"code": "lo",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "lo",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "lo"
+},
+{
+"code": "lo",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "lo",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "lo"
+},
+{
+"code": "lo",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "lo",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "lo"
+},
+{
+"code": "lo",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "lo",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "lo"
+},
+{
+"code": "lo",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "lo",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "lo"
+},
+{
+"code": "th",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "th",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "lo"
+},
+{
+"code": "th",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "th",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "lo"
+},
+{
+"code": "th",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "th",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "lo"
+},
+{
+"code": "th",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "th",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "lo"
+},
+{
+"code": "th",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "th",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "lo"
+},
+{
+"code": "th",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "th",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "lo"
+},
+{
+"code": "km",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "km",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "lo"
+},
+{
+"code": "km",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "km",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "lo"
+},
+{
+"code": "km",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "km",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "lo"
+},
+{
+"code": "km",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "km",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "lo"
+},
+{
+"code": "km",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "km",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "lo"
+},
+{
+"code": "km",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "km",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "lo"
+},
+{
+"code": "vi",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "vi",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "lo"
+},
+{
+"code": "vi",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "vi",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "lo"
+},
+{
+"code": "vi",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "vi",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "lo"
+},
+{
+"code": "vi",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "vi",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "lo"
+},
+{
+"code": "vi",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "vi",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "lo"
+},
+{
+"code": "vi",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "lo"
+},
+{
+"code": "vi",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "lo"
+},
+{
+"code": "ms",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "ms",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "zh"
+},
+{
+"code": "ms",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "ms",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "zh"
+},
+{
+"code": "ms",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ms",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ms",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ms",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ms",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ms",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ms",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ms",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "id",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "id",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "zh"
+},
+{
+"code": "id",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "id",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "zh"
+},
+{
+"code": "id",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "id",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "id",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "id",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "id",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "id",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "id",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "id",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "zh",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "zh"
+},
+{
+"code": "en",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "en",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "zh"
+},
+{
+"code": "en",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "en",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "zh"
+},
+{
+"code": "en",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "en",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "en",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "en",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "en",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "en",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "en",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "en",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ja",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "ja",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "zh"
+},
+{
+"code": "ja",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "ja",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "zh"
+},
+{
+"code": "ja",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ja",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ja",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ja",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ja",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ja",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ja",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ja",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ko",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "ko",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "zh"
+},
+{
+"code": "ko",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "ko",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "zh"
+},
+{
+"code": "ko",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ko",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ko",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ko",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ko",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ko",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "ko",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "ko",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "fr",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "fr",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "zh"
+},
+{
+"code": "fr",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "fr",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "zh"
+},
+{
+"code": "fr",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "fr",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "fr",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "fr",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "fr",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "fr",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "fr",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": true,
+"out": "lo"
+},
+{
+"code": "fr",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": true,
+"out": "lo"
+},
+{
+"code": "",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "",
+"sv": "<|zh|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "zh"
+},
+{
+"code": "",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "",
+"sv": "<|yue|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "zh"
+},
+{
+"code": "",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "",
+"sv": "<|en|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "zh"
+},
+{
+"code": "",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "",
+"sv": "<|ko|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "zh"
+},
+{
+"code": "",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "",
+"sv": "<|nospeech|>",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "zh"
+},
+{
+"code": "",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "",
+"sv": "",
+"a": "lo",
+"b": "zh",
+"last": "lo",
+"need": false,
+"out": "zh"
+},
+{
+"code": "hi",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "hi",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "hi",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "hi",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "hi",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "hi",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "hi",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "hi",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "hi",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "hi",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "hi",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "hi",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "ur",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "ur",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "ur",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "ur",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "ur",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "ur",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "ur",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "ur",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "ur",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "ur",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "ur",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "ur",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "lo",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "lo",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "lo",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "lo",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "lo",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "lo",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "lo",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "lo",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "lo",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "lo",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "lo",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "lo",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "th",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "th",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "th",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "th",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "th",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "th",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "th",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "th",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "th",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "th",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "th",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "th",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "km",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "km",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "km",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "km",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "km",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "km",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "km",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "km",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "km",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "km",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "km",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "km",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "vi",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "vi",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "vi",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "vi",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "vi",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "vi",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "vi",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "vi",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "vi",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "vi",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "vi",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "vi",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "ms",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "ms",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "ms"
+},
+{
+"code": "ms",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "ms",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "ms"
+},
+{
+"code": "ms",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "ms",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "ms"
+},
+{
+"code": "ms",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "ms",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "ms"
+},
+{
+"code": "ms",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "ms",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "ms"
+},
+{
+"code": "ms",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "ms",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "ms"
+},
+{
+"code": "id",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "id",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "ms"
+},
+{
+"code": "id",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "id",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "ms"
+},
+{
+"code": "id",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "id",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "ms"
+},
+{
+"code": "id",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "id",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "ms"
+},
+{
+"code": "id",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "id",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "ms"
+},
+{
+"code": "id",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "id",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "ms"
+},
+{
+"code": "zh",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "en",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "en",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "en",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "en",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "en",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "en",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "en",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "en",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "en",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "en",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "en",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "en",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "ja",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "ja",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "ja",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "ja",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "ja",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "ja",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "ja",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "ja",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "ja",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "ja",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "ja",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "ja",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "ko",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "ko",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "ko",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "ko",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "ko",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "ko",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "ko",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "ko",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "ko",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "ko",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "ko",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "ko",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "fr",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "fr",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "fr",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "zh"
+},
+{
+"code": "fr",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "zh"
+},
+{
+"code": "fr",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "fr",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "fr",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "fr",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "fr",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "fr",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "fr",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": true,
+"out": "ms"
+},
+{
+"code": "fr",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": true,
+"out": "ms"
+},
+{
+"code": "",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "ms"
+},
+{
+"code": "",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "ms"
+},
+{
+"code": "",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "",
+"sv": "<|en|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "ms"
+},
+{
+"code": "",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "ms"
+},
+{
+"code": "",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "ms"
+},
+{
+"code": "",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "",
+"sv": "",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"need": false,
+"out": "ms"
+},
+{
+"code": "hi",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "lo",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "lo",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "lo",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "lo",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "lo",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "lo",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "lo",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "lo",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "lo",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "lo",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "lo",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "lo",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "th",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "th",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "th",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "th",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "th",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "th",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "th",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "th",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "th",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "th",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "th",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "th",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "km",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "km",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "km",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "km",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "km",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "km",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "km",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "km",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "km",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "km",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "km",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "km",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "vi",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "vi",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "vi",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "vi",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "vi",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "vi",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "vi",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "vi",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "vi",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "vi",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "vi",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "vi",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ms",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ms",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ms",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ms",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ms",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ms",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ms",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ms",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ms",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ms",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ms",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ms",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "id",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "id",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "id",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "id",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "id",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "id",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "id",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "id",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "id",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "id",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "id",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "id",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "zh",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "zh",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "zh",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "zh",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "zh",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "zh",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "zh",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "zh",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "zh",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "zh",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "zh",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "zh",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "yue",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "yue",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "yue",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "yue",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "yue",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "yue",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "yue",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "yue",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "yue",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "yue",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "yue",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "yue",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "en",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "en"
+},
+{
+"code": "en",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "en"
+},
+{
+"code": "en",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "en"
+},
+{
+"code": "en",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "en"
+},
+{
+"code": "en",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "en"
+},
+{
+"code": "en",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "en"
+},
+{
+"code": "en",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "en"
+},
+{
+"code": "en",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "en"
+},
+{
+"code": "en",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "en"
+},
+{
+"code": "en",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "en"
+},
+{
+"code": "en",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "en"
+},
+{
+"code": "en",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "en"
+},
+{
+"code": "ja",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ja",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ja",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ja",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ja",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ja",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ja",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ja",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ja",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ja",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ja",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ja",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ko",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ko",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ko",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ko",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ko",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ko",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ko",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ko",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ko",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ko",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ko",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ko",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "fr",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "fr",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "fr",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "fr",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "fr",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "fr",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "fr",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "fr",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "fr",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "fr",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "fr",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "fr",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "",
+"sv": "<|zh|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "",
+"sv": "<|yue|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "",
+"sv": "<|en|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "",
+"sv": "<|ko|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "",
+"sv": "<|nospeech|>",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "",
+"sv": "",
+"a": "en",
+"b": "hi",
+"last": "en",
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "hi",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "hi",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "hi",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "hi",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "hi",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "hi",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "hi",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "hi",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "hi",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "hi",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "hi",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "ur",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "ur",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "ur",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "ur",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "ur",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "ur",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "ur",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "ur",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "ur",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "ur",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "ur",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "ur",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "lo",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "lo",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "lo",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "lo",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "lo",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "lo",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "lo",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "lo",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "lo",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "lo",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "lo",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "lo",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "th",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "th",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "th",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "th",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "th",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "th",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "th",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "th",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "th",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "th",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "th",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "th",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "km",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "km",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "km",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "km",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "km",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "km",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "km",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "km",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "km",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "km",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "km",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "km",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "vi",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "vi",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "vi",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "vi",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "vi",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "vi",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "vi",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "vi",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "vi",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "vi",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "vi",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "vi",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "ms",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "ms",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "ms",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "ms",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "ms",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "ms",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "ms",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "ms",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "ms",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "ms",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "ms",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "ms",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "id",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "id",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "id",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "id",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "id",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "id",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "id",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "id",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "id",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "id",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "id",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "id",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "zh",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "zh",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "zh"
+},
+{
+"code": "yue",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "zh"
+},
+{
+"code": "en",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "en",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "en",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "en",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "en",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "en",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "en",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "en",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "en",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "en",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "en",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "en",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "ja",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "ja",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "ja",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "ja",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "ja",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "ja",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "ja",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "ja",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "ja",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "ja",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "ja",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "ja",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "ko",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "ko",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "ko",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "ko",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "ko",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "ko",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "ko",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "ko",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "ko",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "ko",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "ko",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "ko",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "fr",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "fr",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "fr",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "fr",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "fr",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "fr",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "fr",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "fr",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "fr",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "fr",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "fr",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "fr",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "",
+"sv": "<|zh|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "",
+"sv": "<|yue|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "",
+"sv": "<|en|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "",
+"sv": "<|ko|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "",
+"sv": "<|nospeech|>",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": null,
+"need": false,
+"out": "th"
+},
+{
+"code": "",
+"sv": "",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"need": false,
+"out": "th"
+},
+{
+"code": "hi",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "hi",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "hi"
+},
+{
+"code": "ur",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "hi"
+},
+{
+"code": "lo",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "lo",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "lo",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "lo",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "lo",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "lo",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "lo",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "lo",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "lo",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "lo",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "lo",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "lo",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "th",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "th",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "th",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "th",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "th",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "th",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "th",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "th",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "th",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "th",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "th",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "th",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "km",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "km",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "km",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "km",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "km",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "km",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "km",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "km",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "km",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "km",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "km",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "km",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "vi",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "vi",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "vi",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "vi",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "vi",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "vi",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "vi",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "vi",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "vi",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "vi",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "vi",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "vi",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "ms",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "ms",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "ms",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "ms",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "ms",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "ms",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "ms",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "ms",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "ms",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "ms",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "ms",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "ms",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "id",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "id",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "id",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "id",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "id",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "id",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "id",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "id",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "id",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "id",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "id",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "id",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "zh",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "zh",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "zh",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "zh",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "zh",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "zh",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "zh",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "zh",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "zh",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "zh",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "zh",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "zh",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "yue",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "yue",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "yue",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "yue",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "yue",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "yue",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "yue",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "yue",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "yue",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "yue",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "yue",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "yue",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "en",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "en",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "en",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "en",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "en",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "en",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "en",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "en",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "en",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "en",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "en",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "en",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "ja",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "ja",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "ja",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "ja",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "ja",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "ja",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "ja",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "ja",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "ja",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "ja",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "ja",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "ja",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "ko",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "ko",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "ko",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "ko",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "ko",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "ko",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "ko",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "ko",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "ko",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "ko",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "ko",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "ko",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "fr",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "fr",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "fr",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "fr",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "fr",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "fr",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "fr",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "fr",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "fr",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "fr",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "fr",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "fr",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "",
+"sv": "<|zh|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "",
+"sv": "<|yue|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "",
+"sv": "<|en|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "",
+"sv": "<|ko|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "",
+"sv": "<|nospeech|>",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+},
+{
+"code": "",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": null,
+"need": false,
+"out": "ms"
+},
+{
+"code": "",
+"sv": "",
+"a": "hi",
+"b": "ms",
+"last": "hi",
+"need": false,
+"out": "ms"
+}
+],
 "pick_lang_assisted": [
 {
 "code": "<|zh|>",

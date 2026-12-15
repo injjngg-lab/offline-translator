@@ -405,6 +405,30 @@ def pick_lang_whisper(code, a, b, last=None):
     return b if last == a else a if last == b else b
 
 
+WHISPER_FAMILY = {"hi": {"hi", "ur"}, "lo": {"lo", "th", "km", "vi"}, "ms": {"ms", "id", "jw", "jv", "su"}}
+
+
+def needs_sv_check(whisper_code, a, b):
+    """SpeechRecognizer.needsSenseVoiceCheck：中文 + 老挝/印地/马来，Whisper 说的既不是中文也不是对方那一族 → 再问 SenseVoice"""
+    pair = [a, b]
+    if "zh" not in pair:
+        return False
+    other = next(l for l in pair if l != "zh")
+    if other not in WHISPER_LID_LANGS:
+        return False
+    c = (whisper_code or "").strip().lower()
+    return bool(c) and c not in ("zh", "yue") and c not in WHISPER_FAMILY.get(other, {other})
+
+
+def pick_lang_whisper_checked(whisper_code, sv_code, a, b, last=None):
+    """SpeechRecognizer.pickLangWhisperChecked（D-006L）"""
+    if needs_sv_check(whisper_code, a, b):
+        sv = re.sub(r"[<|>]", "", sv_code or "").strip().lower()
+        if sv in ("zh", "yue"):
+            return "zh"
+    return pick_lang_whisper(whisper_code, a, b, last)
+
+
 def needs_whisper_assist(a, b):
     """这一对语言的自动模式要不要用 Whisper 复核：一方是越南语/泰语，另一方是 SenseVoice 能判断的语言"""
     pair = [a, b]
