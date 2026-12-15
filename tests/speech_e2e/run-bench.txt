@@ -3,3 +3,4 @@ label=d005
 shards=3
 limit_real=600
 comet=true
+# D-005 入口规则定稿（02792e7 之后）重新触发
