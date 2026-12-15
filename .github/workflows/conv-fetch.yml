@@ -1,0 +1,39 @@
+name: 补充日常口语对话录音（conv-{lang}）
+# 12-15 用户：“日常口语为主，可以加些长对话”“多补充对应语言的口语，地道语音表达测试集语音”。
+# fetch_real.py --set conv：各语母语日常口语对话录音（电话聊天、两人自由对话、方言），打包 conv-{lang}.tar.gz 上传 release speech-e2e。
+# real-{lang}.tar.gz 不动；识别/噪声测试用 merge_conv.py 把两者合并。
+on:
+  push:
+    branches: [ claude/project-thread-t4vosp ]
+    paths: [ '.github/workflows/conv-fetch.yml', 'tests/speech_e2e/run-conv.txt' ]
+  workflow_dispatch:
+permissions: { contents: write }
+env:
+  GH_TOKEN: ${{ github.token }}
+  REL: speech-e2e
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        lang: [ zh, en, ja, th, hi ]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 安装依赖
+        run: |
+          pip install -q pyarrow numpy
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc; df -h /
+      - run: python3 tests/speech_e2e/fetch_real.py --set conv --lang ${{ matrix.lang }} --out conv --cache hf-cache
+      - name: 打包上传
+        run: |
+          L=${{ matrix.lang }}
+          tar czf conv-$L.tar.gz -C conv $L; ls -lh conv-$L.tar.gz
+          cp conv/$L/stats.json conv-stats-$L.json
+          for i in 1 2 3 4 5; do gh release upload $REL conv-$L.tar.gz conv-stats-$L.json -R ${{ github.repository }} --clobber && break; sleep $((i * 20)); done
+          python3 -c "import json;s=json.load(open('conv-stats-$L.json'));print(json.dumps({k:(v['n'],v['minutes'],v['speakers']) for k,v in s['corpora'].items()},ensure_ascii=False),s['errors'])" | tee -a "$GITHUB_STEP_SUMMARY"

@@ -62,7 +62,7 @@ jobs:
       - name: 数据、噪声库、模型
         run: |
           mkdir -p data/real models
-          gh release download $REL -R ${{ github.repository }} -p "real-$L.tar.gz" -D data && tar xzf data/real-$L.tar.gz -C data/real && rm data/real-$L.tar.gz
+          gh release download $REL -R ${{ github.repository }} -p "real-$L.tar.gz" -D data && tar xzf data/real-$L.tar.gz -C data/real && rm data/real-$L.tar.gz && { gh release download $REL -R ${{ github.repository }} -p "conv-$L.tar.gz" -D data 2>/dev/null && mkdir -p data/conv && tar xzf data/conv-$L.tar.gz -C data/conv && rm data/conv-$L.tar.gz && python3 tests/speech_e2e/merge_conv.py data/real data/conv $L || echo "没有 conv-$L（口语对话补充录音），跳过"; }
           gh release download $REL -R ${{ github.repository }} -p noise-bank.tar.gz -D . && tar xzf noise-bank.tar.gz && rm noise-bank.tar.gz
           python3 -c "import json,collections;print(collections.Counter(json.loads(l)['corpus'] for l in open('data/real/$L/manifest.jsonl')))"
           curl -fsSL --retry 3 -o models/silero_vad.onnx "$B/silero_vad.onnx"

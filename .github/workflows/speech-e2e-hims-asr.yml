@@ -97,7 +97,7 @@ jobs:
         run: |
           mkdir -p data/real
           gh release download $REL -R ${{ github.repository }} -p "real-$L.tar.gz" -D data
-          tar xzf data/real-$L.tar.gz -C data/real && rm data/real-$L.tar.gz
+          tar xzf data/real-$L.tar.gz -C data/real && rm data/real-$L.tar.gz && { gh release download $REL -R ${{ github.repository }} -p "conv-$L.tar.gz" -D data 2>/dev/null && mkdir -p data/conv && tar xzf data/conv-$L.tar.gz -C data/conv && rm data/conv-$L.tar.gz && python3 tests/speech_e2e/merge_conv.py data/real data/conv $L || echo "没有 conv-$L（口语对话补充录音），跳过"; }
           wc -l data/real/$L/manifest.jsonl; du -sh data
       - name: 下载真实噪声/背景声库（测外放/嘈杂时）
         if: needs.plan.outputs.conds != 'clean'

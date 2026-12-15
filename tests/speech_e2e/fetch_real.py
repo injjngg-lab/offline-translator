@@ -405,6 +405,37 @@ SOURCES = {
     ],
 }
 
+# 12-15（D-006L）用户：“日常口语为主，可以加些长对话”“多补充对应语言的口语，地道语音表达测试集语音”。
+# 补充的母语日常口语对话录音，单独打包 conv-{lang}.tar.gz（real-{lang} 不动，别的线程的基线不受影响）；
+# 带 dlg/t0 的来源是按时间顺序取的连续句子，长对话测试按它拼成多轮来回的整段录音。
+def callhome(lang, n):
+    return S(f"callhome_{lang}", "BrunoHays/callhome-telephony", lang, "test", n, "conversational", "transcription",
+             speaker="call_id", dlg_col="call_id", env="telephone", max_shards=4,
+             note="CallHome：亲友之间的国际长途电话自由聊天（LDC，CC BY-NC-SA 转存）")
+
+
+SOURCES_CONV = {
+    "zh": [callhome("zh", 500)],
+    "en": [callhome("en", 500)],
+    "ja": [callhome("ja", 500),
+           dict(corpus="magichub_ja", kind="dialog_files", repo="MagicDataTech/Japanese_Spontaneous_Conversation_Training_Dataset",
+                n=500, per_episode=40, style="conversational", env="mobile-phone",
+                note="MagicData 日语自由对话（两人手机对聊，整段对话 + 时间戳转写，Apache-2.0）"),
+           dict(corpus="nexdata_ja", kind="dialog_files",
+                repo="Nexdata-AI/500-Hours-Japanese-48khz-Full-Duplex-Spontaneous-Dialogue-Smartphone-speech-Data-Sample",
+                n=100, per_episode=100, style="conversational", env="mobile-phone", note="Nexdata 日语全双工自由对话样例")],
+    "th": [S("lotusdis_val", "nectec/LOTUSDIS", "default", "validation", 400, "conversational", "sentence",
+             speaker="speaker_id", gender_fn="lotus", env_col="mic", max_shards=2, note="LOTUSDIS 验证集：远场自然对话"),
+           S("porjai_korat", "CMKL/Porjai-Thai-voice-dataset-korat", "default", "train", 300, "accented", "sentence",
+             accent="dialect_type", max_shards=1, note="Porjai 呵叻（Korat）方言泰语"),
+           dict(corpus="nexdata_th", kind="dialog_files",
+                repo="Nexdata-AI/211-Hours-Thai-Full-Duplex-Spontaneous-Dialogue-Smartphone-speech-Data-Sample",
+                n=150, per_episode=150, style="conversational", env="mobile-phone", note="Nexdata 泰语全双工自由对话样例")],
+    "hi": [S("conv_hindi", "equal-ai/conversational_hindi", "default", "validation", 600, "conversational", "sentence",
+             speaker="speaker_id", gender="gender", dlg_col="episode_id", t0_col="start_time", episodes=True,
+             per_episode=30, env="telephone", max_shards=3, note="印地语客服/调查电话两人对话（按通话顺序取连续句）")],
+}
+
 
 # ---------------------------------------------------------------- 选样
 def pick_balanced(cands, n, rng, key):
@@ -431,11 +462,16 @@ def pick_balanced(cands, n, rng, key):
 
 
 class Builder:
-    def __init__(self, lang, out, cache):
-        self.lang, self.out, self.cache = lang, out, cache
+    def __init__(self, lang, out, cache, set_="real"):
+        self.lang, self.out, self.cache, self.set = lang, out, cache, set_
+
+    def sources(self):
+        return (SOURCES_CONV if self.set == "conv" else SOURCES).get(self.lang, [])
+
+    def _init_dirs(self):
         self.rows, self.errors, self.ids = [], {}, set()
-        os.makedirs(os.path.join(out, lang), exist_ok=True)
-        os.makedirs(cache, exist_ok=True)
+        os.makedirs(os.path.join(self.out, self.lang), exist_ok=True)
+        os.makedirs(self.cache, exist_ok=True)
 
     def add(self, corpus, style, text, data, dur_hint=None, **meta):
         """写 wav 并记一行；成功返回 True。"""
@@ -454,7 +490,7 @@ class Builder:
         refs = {k: v for k, v in (meta.pop("refs", None) or {}).items() if v}
         if refs:
             row["refs"] = refs
-        for k in ("speaker", "gender", "accent", "env"):
+        for k in ("speaker", "gender", "accent", "env", "dlg", "t0"):
             v = meta.get(k)
             if v not in (None, "", "nan"):
                 row[k] = str(v)
@@ -532,7 +568,11 @@ class Builder:
                     continue
                 if s["style"] == "adult" and is_minor_related(text, lang):
                     continue
-                dur = r.get("duration") or r.get("duration_s") or (r.get("duration_ms") or 0) / 1000 or None
+                dur = r.get("duration") or r.get("duration_s") or r.get("dur") or (r.get("duration_ms") or 0) / 1000 or None
+                try:
+                    dur = float(dur) if dur not in (None, "") else None
+                except (TypeError, ValueError):
+                    dur = None
                 if dur and (dur < MIN_DUR or dur > MAX_DUR):
                     continue
                 if r.get("end_time") is not None and r.get("begin_time") is not None:
@@ -555,6 +595,11 @@ class Builder:
                     acc = gs.split(",", 1)[1].strip() if "," in gs else None
                 c["accent"] = acc
                 c["env"] = s.get("env") or (r.get(s["env_col"]) if s.get("env_col") else None)
+                c["dlg"] = str(r.get(s["dlg_col"])) if s.get("dlg_col") else None      # 同一段对话（长对话测试按它拼接）
+                try:
+                    c["t0"] = round(float(r.get(s["t0_col"])), 2) if s.get("t0_col") else None
+                except (TypeError, ValueError):
+                    c["t0"] = None
                 # 平行人工译文列（CoVoST 2 的 translation）
                 for rl in ("zh", "en"):
                     col = s.get(f"{rl}_col")
@@ -563,7 +608,19 @@ class Builder:
         if not cands:
             raise RuntimeError("没有可用候选（转写/时长过滤后为空）")
         bal = s.get("balance")
-        if bal:
+        if s.get("episodes"):
+            # 长对话：整段对话按时间顺序取连续的句子（每段最多 per_episode 句），段的先后用固定种子打乱
+            by_ep = collections.defaultdict(list)
+            for c in cands:
+                by_ep[c["dlg"]].append(c)
+            eps = sorted(by_ep, key=str)
+            rng.shuffle(eps)
+            chosen = []
+            for e in eps:
+                chosen += sorted(by_ep[e], key=lambda c: (c["t0"] is None, c["t0"] or 0))[: s.get("per_episode", 40)]
+                if len(chosen) >= int(s["n"] * 1.25) + 20:
+                    break
+        elif bal:
             # 先按口音轮转，再在口音内按说话人轮转
             by_acc = collections.defaultdict(list)
             for c in cands:
@@ -620,7 +677,7 @@ class Builder:
                     print(f"    无音频字节：{str(a)[:200]}", flush=True)
                 continue
             ok += self.add(corpus, s["style"], c["text"], data, speaker=c["speaker"], gender=c["gender"],
-                           accent=c["accent"], env=c["env"], zh=c.get("zh"), en=c.get("en"),
+                           accent=c["accent"], env=c["env"], zh=c.get("zh"), en=c.get("en"), dlg=c.get("dlg"), t0=c.get("t0"),
                            refs={k: c[k] for k in ("zh", "en") if c.get(k)})
         for p in paths:
             os.remove(p)
@@ -702,6 +759,70 @@ class Builder:
         if ok == 0:
             raise RuntimeError("RAMC 没切出句子")
 
+    # ---------------- 整段对话录音 + 带时间戳转写（MagicHub/Nexdata 样例：仓库里直接放 wav + txt）
+    def dialog_files(self, s):
+        """每段对话一个 wav + 一个同名 txt（每行 “[起,止]\t说话人\t信息\t文本” 或 “起\t止\t说话人\t文本”）。
+        按时间顺序取连续句子（长对话测试要拼接），每句记 dlg=对话名、t0=开始秒。"""
+        import numpy as np
+        import io
+        repo = s["repo"]
+        tree = http_json(f"{HF}/api/datasets/{repo}/tree/main?recursive=true")
+        files = [t["path"] for t in tree if t.get("type") == "file"] if isinstance(tree, list) else []
+        stem = lambda f: os.path.splitext(os.path.basename(f))[0]  # noqa: E731
+        wavs = {stem(f): f for f in files if f.lower().endswith((".wav", ".flac", ".mp3"))}
+        txts = {stem(f): f for f in files if f.lower().endswith(".txt") and stem(f) in wavs}
+        if not txts:
+            raise RuntimeError(f"没找到成对的 wav/txt：{files[:20]}")
+        rng = rng_for(f"{self.lang}/{s['corpus']}")
+        keys = sorted(txts)
+        rng.shuffle(keys)
+        tag = re.compile(r"\[[A-Za-z/_*+ ]*\]|<[^>]*>|\[/?OVERLAP/?\]")
+        ok = 0
+        for k in keys:
+            if ok >= s["n"]:
+                break
+            tp = download(f"{HF}/datasets/{repo}/resolve/main/{txts[k]}", os.path.join(self.cache, "dlg.txt"))
+            segs = []
+            for line in open(tp, encoding="utf-8", errors="replace"):
+                line = line.rstrip("\n")
+                m = re.match(r"\[([\d.]+),([\d.]+)\]\t(\S+)\t([^\t]*)\t(.*)$", line)
+                if m:
+                    b, e, spk, info, t = float(m[1]), float(m[2]), m[3], m[4], m[5]
+                else:
+                    m = re.match(r"([\d.]+)\t([\d.]+)\t(\S+)\t(.*)$", line)
+                    if not m:
+                        continue
+                    b, e, spk, info, t = float(m[1]), float(m[2]), m[3], "", m[4]
+                if "[*]" in t or "[UNK]" in t.upper():
+                    continue
+                t = clean_text(tag.sub("", t), self.lang)
+                if text_ok(t, self.lang) and MIN_DUR <= e - b <= MAX_DUR:
+                    segs.append((b, e, spk, info, t))
+            if not segs:
+                continue
+            segs.sort()
+            segs = segs[: s.get("per_episode", 40)]
+            wp = download(f"{HF}/datasets/{repo}/resolve/main/{wavs[k]}", os.path.join(self.cache, "dlg.src"))
+            r = subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", wp, "-ac", "1", "-ar", "16000",
+                                "-f", "s16le", "-"], stdout=subprocess.PIPE)
+            os.remove(wp)
+            x = np.frombuffer(r.stdout, dtype=np.int16)
+            for b, e, spk, info, t in segs:
+                if ok >= s["n"]:
+                    break
+                bio = io.BytesIO()
+                with wave.open(bio, "wb") as wo:
+                    wo.setnchannels(1)
+                    wo.setsampwidth(2)
+                    wo.setframerate(16000)
+                    wo.writeframes(x[int(b * 16000): int(e * 16000)].tobytes())
+                g = norm_gender(info.split(",")[0]) if info else None
+                ok += self.add(s["corpus"], s["style"], t, bio.getvalue(), speaker=f"{k}/{spk}", gender=g,
+                               env=s.get("env"), dlg=k, t0=round(b, 2))
+        print(f"  {s['corpus']}: {ok} 句（对话 {len(txts)} 段）", flush=True)
+        if ok == 0:
+            raise RuntimeError("没切出句子")
+
     # ---------------- 音色参考
     def pick_voices(self, k=16):
         rng = rng_for(f"{self.lang}/voices")
@@ -757,8 +878,10 @@ class Builder:
         return chosen
 
     def run(self):
-        print(f"== {self.lang}", flush=True)
-        jobs = [("fleurs", None)] + [(s["corpus"], s) for s in SOURCES[self.lang]]
+        self._init_dirs()
+        print(f"== {self.lang}（{self.set}）", flush=True)
+        srcs = self.sources()
+        jobs = ([] if self.set == "conv" else [("fleurs", None)]) + [(s["corpus"], s) for s in srcs]
         for name, s in jobs:
             t0 = time.time()
             try:
@@ -766,6 +889,8 @@ class Builder:
                     self.fleurs()
                 elif s.get("kind") == "ramc":
                     self.ramc(s)
+                elif s.get("kind") == "dialog_files":
+                    self.dialog_files(s)
                 else:
                     self.parquet_source(s)
             except Exception as e:  # noqa  一个来源失败不影响其他来源
@@ -783,7 +908,7 @@ class Builder:
         stats = {"lang": self.lang, "total": len(self.rows), "hours": round(sum(r["dur"] for r in self.rows) / 3600, 2),
                  "voices": len(voices), "voice_genders": dict(collections.Counter(r.get("gender") for r in voices)),
                  "errors": self.errors, "corpora": {}, "notes": {}}
-        for s in [{"corpus": "fleurs", "repo": "google/fleurs", "note": "FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）"}] + SOURCES[self.lang]:
+        for s in [{"corpus": "fleurs", "repo": "google/fleurs", "note": "FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）"}] + srcs:
             rs = [r for r in self.rows if r["corpus"] == s["corpus"]]
             stats["notes"][s["corpus"]] = f"{s.get('repo', 'EaseZh/magicdata_ramc')} — {s.get('note', '')}"
             if not rs:
@@ -855,15 +980,17 @@ def main():
     ap.add_argument("--out", default="real")
     ap.add_argument("--cache", default="hf-cache")
     ap.add_argument("--summary", nargs=2, metavar=("STATS_DIR", "OUT_MD"))
+    ap.add_argument("--set", default="real", choices=["real", "conv"],
+                    help="conv = 补充的日常口语对话录音（SOURCES_CONV），打包成 conv-{lang}.tar.gz，不动 real-{lang}")
     a = ap.parse_args()
     if a.summary:
         summary(*a.summary)
         return
-    if a.lang not in SOURCES:
-        sys.exit(f"--lang 取 {sorted(SOURCES)}")
-    st = Builder(a.lang, a.out, a.cache).run()
+    if a.lang not in (SOURCES_CONV if a.set == "conv" else SOURCES):
+        sys.exit(f"--lang 取 {sorted(SOURCES_CONV if a.set == 'conv' else SOURCES)}")
+    st = Builder(a.lang, a.out, a.cache, a.set).run()
     shutil.rmtree(a.cache, ignore_errors=True)
-    if st["total"] < 1000:
+    if st["total"] < 1000 and a.set == "real":
         print(f"::warning::{a.lang} 只有 {st['total']} 句（目标 ≥1000）")
 
 
