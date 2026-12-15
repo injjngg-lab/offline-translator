@@ -37,6 +37,12 @@ App 会在翻译前查词表：原文里出现某个说法 → 告诉翻译模�
 - 整类算话题词的：健康、同意、LGBTQ、关系、骂人、夜生活、色情服务、色情内容、情趣用品、场所（`term_cats`），以及 `term_concepts` 里的身体部位/中性说法。
 - 普通词里碰巧含成人说法的（处女作、カフェラテ、ファックス、월정액、extra virgin、cum laude）加到 `build.py` 的 `BLOCKERS`。
 - 降级后如果常见的明确说法单独触发不了（上床→跟你上床、开房→去开房），在 `build.py` 的 `ADD` 里补完整说法。
-- 定级依据：`python3 tests/bench/lexicon_everyday_scan.py 句子库目录 zh,en,ja,ko,vi,th,lo 80 0`（Tatoeba 日常句子库，逐条看命中的例句）；
+- **一句里凑齐两处证据也算成人话**（`is_adult` / `evidence`，12-15）：韩语、日语很多床上话本身和日常词撞车（보지=看不到、자지=不睡、入れて），
+  分级后整段亲密对话没有入口。证据 = 只在成人语境算数的说法（`@` / `~` / 撞车词）里**不在 `weak` 表**的，加上 `pair_terms` 表里的话题词（跪下、别停、张开腿、don't stop）。
+  `weak` 表是日常高频的撞车词和称呼（오빠、보지、パパ、入れて、爸爸、套、harder、baby、daddy）：影视字幕或 Tatoeba 里每 10 万句出现 ≥2 次的自动列入（`… 80 1` 列频率），再看 `… 80 pair` 的误触发例句人工补。
+  没有 `weak` 表的语言（老挝、印地、马来）不启用这条规则——老挝语试过按泰语类推，ຢາກໄດ້“想要”这类常用词仍会凑成两处。
+- 单独的词降级了、但连着说就是床上话的（my dick、your cock、harder baby、fuck me now、have sex with you、địt em、음란한 년），放进 `build.py` 的 `TRIGGER_ONLY`：
+  只当触发词、不给译法（意思 `trigger_only` 没有 target），进入成人语境后里面的词照常由各自的意思给译法。
+- 定级依据：`python3 tests/bench/lexicon_everyday_scan.py 句子库目录 zh,en,ja,ko,vi,th,lo 80 0`（Tatoeba 日常句子库 + 一行一句的 `<语言>.txt`，如 OpenSubtitles 影视字幕；逐条看命中的例句）；
   改完必须过 `python3 tests/bench/test_everyday_probe.py`（`everyday_probe.jsonl`：日常句不进成人语境、撞车词不塞成人译法、明确床上话照样触发），
   并重新生成 `gen_glossary_expected.py`（App 的 TermGlossary 逐句比对）。新发现的误触发句先加进探针再改。

@@ -184,4 +184,48 @@ class TermGlossaryTest {
         ctx.reset()
         TermGlossary.install(null)
     }
+
+    /**
+     * 一句里凑齐两处证据也算成人话（12-15）：韩语、日语很多床上话本身和日常词撞车（보지、자지、入れて），词表分级后没有入口，
+     * 整段亲密对话进不了成人语境。日常高频的撞车词和称呼（weak 表：자기야、젖었어、daddy、good girl、爸爸、哥哥）不算证据，
+     * 所以“자기야…수건 다 젖었어”“Be a good girl for daddy”仍是普通句。人名 Dick、感叹 Fuck me 单独也不算。
+     */
+    @Test
+    fun twoPiecesOfEvidenceEnterAdultContext() {
+        val ctx = com.offlinetranslator.app.mt.AdultContext
+        TermGlossary.install(glossary)
+        ctx.always = false
+        ctx.reset()
+        assertEquals(2, glossary.evidence("오면 바로 박아 줘. 벌써 젖었어.", Lang.KO))
+        assertEquals(true, ctx.observe("오면 바로 박아 줘. 벌써 젖었어.", Lang.KO, 0L))
+        // 进入之后，紧跟着的短句还算同一场对话
+        assertEquals(true, ctx.observe("택시 탈게. 삼십 분이면 도착해.", Lang.KO, 1000L))
+        ctx.reset()
+        assertEquals(true, ctx.observe("来，跪下，把嘴张开。", Lang.ZH, 0L))
+        ctx.reset()
+        assertEquals(true, ctx.observe("harder, don't stop", Lang.EN, 0L))
+        ctx.reset()
+        assertEquals(true, ctx.observe("I want your cock so bad.", Lang.EN, 0L))
+        assertEquals(listOf("cock" to "鸡巴"), glossary.lookup("I want your cock so bad.", Lang.EN, Lang.ZH, adult = true))
+        // 日常句：弱撞车词、称呼、人名、感叹都凑不成两处证据
+        val everyday = listOf(
+            "자기야, 빨래 좀 돌려 줘. 수건 다 젖었어." to Lang.KO, "비에 흠뻑 젖었는데 아무도 보지 못했어." to Lang.KO,
+            "배 깔고 엎드려 자지마렴." to Lang.KO, "잘게 잘린 물고기요 프로펠라 사고 말이에요." to Lang.KO,
+            "Be a good girl for daddy." to Lang.EN, "It's harder to get pregnant after 35." to Lang.EN,
+            "Dick, that gives you a week to photograph her." to Lang.EN, "Fuck me, I forgot my keys." to Lang.EN,
+            "He cocks the rifle and waits." to Lang.EN, "The survey asked how often married couples have sex." to Lang.EN,
+            "履歴書はこの封筒に入れて人事部に提出して下さい。" to Lang.JA, "骨のおもちゃ、ずっとしゃぶってるよ。" to Lang.JA,
+            "ロックフェラー家は有名だ。" to Lang.JA, "他是我哥哥，不是我爸爸。" to Lang.ZH, "到北京还得找你给我口饭吃。" to Lang.ZH,
+            "โลกจะแตกแล้ว เธอพูดเรื่องอะไร" to Lang.TH, "Có đinh phía trước, Dom." to Lang.VI,
+        )
+        var now = 0L
+        for ((text, lang) in everyday) {
+            ctx.reset()
+            assertEquals(text, false, ctx.observe(text, lang, now))
+            now += 1000
+        }
+        assertTrue(glossary.lookup("Dick, that gives you a week to photograph her.", Lang.EN, Lang.ZH).isEmpty())
+        ctx.reset()
+        TermGlossary.install(null)
+    }
 }

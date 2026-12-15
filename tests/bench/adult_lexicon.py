@@ -13,6 +13,8 @@
    - 话题词 term_only（怀孕、避孕套、同性恋、性骚扰、妓女、阴道、卧槽……看病、买药、报警、聊新闻时也会说）：
      总是给译法，但不单凭它进入成人语境；已经在成人语境里时算一处命中；
    - 撞车词 ctx_only（上床→上床睡觉、快餐、harder、turn on、penetrate）以及带 @ / ~ 的说法：只在成人语境里才给译法。
+4. 没有明确床上话的句子，一句里凑齐两处证据也算成人话（is_adult / evidence）：韩语、日语很多床上话本身和日常词撞车
+   （보지、자지、入れて），只能靠两处同时出现来认。日常高频的撞车词和称呼（weak 表）不算证据。
 环境变量 LEX=v1 时改用第一版 57 个意思的小词表（对比用）。
 """
 import json
@@ -36,6 +38,9 @@ else:
     _CTX_EXCLUDE = {l: {_norm_form(w, l) for w in ws} for l, ws in _D.get("ctx_exclude", {}).items()}
     _TERM_ONLY = {l: {_norm_form(w, l) for w in ws} for l, ws in _D.get("term_only", {}).items()}
     _CTX_ONLY = {l: {_norm_form(w, l) for w in ws} for l, ws in _D.get("ctx_only", {}).items()}
+    # “一句里凑齐两处证据就算成人话”用的两张表：weak = 不能当证据的弱撞车词；pair_terms = 可当证据的话题词
+    _WEAK = {l: {_norm_form(w, l) for w in ws} for l, ws in _D.get("weak", {}).items()}
+    _PAIR_TERMS = {l: {_norm_form(w, l) for w in ws} for l, ws in _D.get("pair_terms", {}).items()}
     for _c in _D["concepts"]:
         for _l, _forms in _c["forms"].items():
             for _f in _forms:
@@ -81,9 +86,41 @@ else:
         return out
 
     def is_adult(text, src):
-        """这句话本身有没有明确的成人说法（只看明确的床上话；话题词、撞车词不算）"""
+        """这句话本身算不算成人话：有明确的床上话；或者一句里凑齐两处证据（见 evidence）。话题词、撞车词单独一处不算。"""
         t = _prep(text, src)
-        return any(_hit(t, f, src) for f, c, lv, _ in _INDEX.get(src, []) if lv == 0)
+        if any(_hit(t, f, src) for f, c, lv, _ in _INDEX.get(src, []) if lv == 0):
+            return True
+        return evidence(text, src) >= 2
+
+    def evidence(text, src, max_hits=2):
+        """一句话里有几处够当证据的说法（按意思去重，数到 max_hits 为止）。App 里 TermGlossary.evidence。
+        证据 = 只在成人语境才算数的说法（@ / ~ / 撞车词）里不在 weak 表的，加上 pair_terms 里的话题词；
+        weak 表里的（称呼、日常高频的撞车词：오빠、보지、パパ、爸爸、harder、baby）和其余话题词不算，但照样占位（长说法优先、命中后抹掉）。
+        这种语言没有 weak 表（老挝、印地、马来）时不启用，返回 0。"""
+        if src not in _WEAK:
+            return 0
+        t = _prep(text, src)
+        used, n = set(), 0
+        weak, pair = _WEAK[src], _PAIR_TERMS.get(src, ())
+        for f, c, lv, _ in _INDEX.get(src, []):
+            if not lv or c["id"] in used:
+                continue
+            if src not in WORD_LANGS and f.isascii():
+                m = re.search(r"(?<![a-z0-9])" + re.escape(f) + r"(?![a-z0-9])", t)
+                if not m:
+                    continue
+                t = t[:m.start()] + " " * len(f) + t[m.end():]
+            else:
+                key = f" {f} " if src in WORD_LANGS else f
+                if key not in t:
+                    continue
+                t = t.replace(key, " " * len(key) if src not in WORD_LANGS else "  ")
+            used.add(c["id"])
+            if (f not in weak) if lv == 1 else (f in pair):
+                n += 1
+                if n >= max_hits:
+                    break
+        return n
 
     def _hit(t, f, src):
         if src not in WORD_LANGS and f.isascii():

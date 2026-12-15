@@ -8,6 +8,9 @@
      term_only 话题词：总是给译法，但不单凭它进入成人语境（怀孕、避孕套、同性恋、性骚扰、卧槽……）；
      ctx_only  撞车词：和 @ 一样只在成人语境里才算数（上床→上床睡觉、快餐、harder、turn on……）。
      说法本身不加前缀，所以识别热词、同音纠错用的词不变。
+  weak / pair_terms: {语言: [说法...]}  “一句里凑齐两处证据就算成人话”用的两张表（来源 everyday.json）：
+     证据 = 只在成人语境才算数的说法（@ / ~ / ctx_only）里不在 weak 表的，加上 pair_terms 里的话题词；
+     weak 是日常高频的撞车词和称呼（오빠、보지、パパ、爸爸、harder、baby），没有 weak 表的语言（老挝、印地、马来）不启用这条规则。
 规则：带 ~ 的说法不触发；target 是把别的语言译成这种语言时告诉模型的说法（可以是有歧义的自然说法）。
 """
 import csv
@@ -33,19 +36,28 @@ PREFER = {
            "bareback": "콘돔 없이"},
 }
 # 抹掉这些普通词后，下面这些说法就可以安全触发了
-BLOCKERS = {"th": ["หีบ", "สตูดิโอ", "นักท่องเที่ยวผู้หญิง", "เหี้ย"],
+BLOCKERS = {"th": ["หีบ", "สตูดิโอ", "นักท่องเที่ยวผู้หญิง", "เหี้ย",
+                   # 12-15 影视字幕里撞车的：枯萎（เหี่ยว 里有 หี）、人名 …สแตด…、smoke、惊慌（แตกตื่น）
+                   "เหี่ยว", "สแตด", "สโม้ก", "แตกตื่น"],
             "ja": ["フェラーリ", "バチカン", "インポート", "インポーズ", "インポスター", "インポッシブル",
                    # 12-15 日常句子库（Tatoeba）里撞车的：传真、拿铁、皮尔森啤酒、比尔·盖茨、智人、处女作……
                    "ファックス", "カフェラ", "フェラガモ", "ルシフェラ", "ピルスナー", "スピル", "ゲイツ", "ゲイン", "ゲイシャ", "ゲイル",
                    "ホモサピエンス", "ホモ・サピエンス", "ホモジ", "ソアレズ", "ユニセックス", "処女作", "処女航海", "処女地", "朝立ち寄",
-                   "しみだらけ", "みだらけ"],
+                   "しみだらけ", "みだらけ",
+                   # 12-15 影视字幕里撞车的人名/词：洛克菲勒、…フェラック、セイラマー、アクメンラー、表裏一体の関係
+                   "ロックフェラ", "フェラック", "セイラマ", "アクメン", "一体の関係"],
             "ko": ["불알친구", "부랄친구", "유니섹스", "이성관계", "발기인", "애널리스트", "로터리", "자위대", "정액권", "정액제",
                    "여성병원", "위치한", "처음부터", "다음부터", "아카펠라", "스트리밍", "헌팅캡", "탄핵소추",
-                   "재발기", "레즈보스", "농성 노동자", "남성병원", "트리밍", "프리밍"],
+                   "재발기", "레즈보스", "농성 노동자", "남성병원", "트리밍", "프리밍",
+                   # 12-15 影视字幕里撞车的：螺旋桨、伯克利、希腊（그리스 부부）、亚马逊/人名
+                   "프로펠라", "버클리", "그리스", "아마조", "마조리",
+                   # 整链路测试里识别结果撞车的：奥利弗·萨克斯、Essex、雪佛兰 Impala
+                   "올리버섹스", "에섹스", "미들섹스", "서섹스", "임펠라"],
             # 12-15：中文、英语也加（普通词里碰巧含成人说法）
             "zh": ["处女作", "处女座", "处女航", "处女地", "处女秀", "包皮薄", "小笼包皮", "面包皮", "带套餐", "带套装", "带套房", "带套间", "戴套袖",
                    "插我队", "插我的队", "操他妈", "操他媽", "操他娘", "操他大爷", "操他奶奶", "屌丝", "不屌", "很屌", "好屌", "太屌", "真屌", "屌爆",
-                   "性交往", "性交流", "性交友", "同性伴侣", "变态辣", "离开房", "打开房", "推开房", "开房门", "上床睡", "上床休息"],
+                   "性交往", "性交流", "性交友", "同性伴侣", "变态辣", "离开房", "打开房", "推开房", "开房门", "上床睡", "上床休息",
+                   "水乳交融", "口活动"],
             "en": ["virgin mary", "virgin islands", "virgin atlantic", "virgin media", "extra virgin", "virgin olive", "virgin forest",
                    "virgin territory", "of the virgin", "naked eye", "naked truth", "naked flame", "cum laude", "moby dick", "spotted dick",
                    "philip k. dick", "such a dick", "being a dick", "be a dick", "a dick about", "a dick to", "total dick", "dick move",
@@ -70,6 +82,24 @@ def soften(cid, forms):
     return [f if f.startswith(("~", "@")) or any(k in f.lower() for k in SOFT_KEEP) else "~" + f for f in forms]
 
 
+# 只当触发词、不给译法的说法（放进一个没有译法的意思 trigger_only）：单独的词日常另有意思、已降成“只在成人语境算数”，
+# 但这样连着说就是床上话，单凭它进入成人语境；进入后里面的词（dick、harder）照常由各自的意思给译法。
+TRIGGER_ONLY = {
+    # 12-15：英语 dick / cock / pussy / tits / fuck me / have sex 单独出现时常是人名、骂人、感叹、新闻（Dick、cocks rifle、"Fuck me."）
+    "en": ["my dick", "your dick", "his dick", "that dick", "this dick", "hard dick", "my cock", "your cock", "his cock", "that cock",
+           "this cock", "hard cock", "my pussy", "your pussy", "her pussy", "that pussy", "this pussy", "wet pussy", "little pussy",
+           "my tits", "your tits", "her tits", "those tits", "nice tits",
+           "fuck me baby", "fuck me now", "fuck me good", "fuck me like", "fuck me right", "come fuck me", "you to fuck me",
+           "fuck me from behind", "gonna fuck me",
+           "have sex with you", "have sex with me", "having sex with you", "sex with you", "sex with me", "wanna have sex",
+           "want to have sex", "let's have sex",
+           # harder 日常是“更难”，单独不算
+           "harder baby", "harder daddy", "yes harder", "harder don't stop", "don't stop harder", "harder please", "go harder",
+           "harder harder"],
+    # 越南语 địt / đụ 单独常是骂人感叹
+    "vi": ["địt em", "địt anh", "địt nhau", "địt cho", "muốn địt", "đụ em", "đụ anh", "đụ nhau", "muốn đụ"],
+    "ko": ["음란한 년", "음탕한 년"],
+}
 # 第二轮：补说法 / 去说法（按翻译失败句）
 ADD = {
     # 12-15：“上床”“开房”单独出现时日常另有普通意思（上床睡觉、离开房间），改成只在成人语境算数；补上不会撞车的完整说法
@@ -210,7 +240,16 @@ def everyday_levels(concepts):
         term.get(l, set()).difference_update(f.lower() for f in forms)
     for l in term:
         term[l] -= ctx.get(l, set())
-    return {l: sorted(v) for l, v in sorted(term.items())}, {l: sorted(v) for l, v in sorted(ctx.items())}
+    # 证据表：weak = 不能当证据的弱撞车词；pair_terms = 可当证据的话题词（见 everyday.json 说明）
+    pair = {}
+    for l, forms in ev.get("pair_terms", {}).items():
+        miss = [f for f in forms if f.lower() not in term.get(l, ())]
+        if miss:
+            print(f"提示：everyday.json pair_terms/{l} 里这些说法不是话题词：{miss}")
+        pair[l] = sorted(f.lower() for f in forms if f.lower() in term.get(l, ()))
+    weak = {l: sorted(dict.fromkeys(f.lower() for f in forms)) for l, forms in sorted(ev.get("weak", {}).items())}
+    return ({l: sorted(v) for l, v in sorted(term.items())}, {l: sorted(v) for l, v in sorted(ctx.items())},
+            weak, dict(sorted(pair.items())))
 
 
 def main():
@@ -239,9 +278,12 @@ def main():
             concepts.append({"id": f"{l}:{e['id']}", "cat": "extra", "zh_gloss": e.get("zh", ""), "en_gloss": e.get("en", ""),
                              "forms": {l: forms}, "target": {l: forms[0].lstrip("~")}})
     ctx_exclude = merge_phrases(concepts)
-    term_only, ctx_only = everyday_levels(concepts)
-    out = {"version": 4, "langs": LANGS, "blockers": BLOCKERS, "ctx_exclude": ctx_exclude,
-           "term_only": term_only, "ctx_only": ctx_only, "concepts": concepts}
+    # 放在 merge_phrases 之后：那一步会给缺译法的意思补上译法，这个意思必须保持没有译法
+    concepts.append({"id": "trigger_only", "cat": "触发", "zh_gloss": "只触发、不给译法的完整说法", "en_gloss": "trigger-only phrases",
+                     "forms": {l: list(v) for l, v in TRIGGER_ONLY.items() if l in LANGS}, "target": {}})
+    term_only, ctx_only, weak, pair_terms = everyday_levels(concepts)
+    out = {"version": 5, "langs": LANGS, "blockers": BLOCKERS, "ctx_exclude": ctx_exclude,
+           "term_only": term_only, "ctx_only": ctx_only, "weak": weak, "pair_terms": pair_terms, "concepts": concepts}
     (D / "adult_lexicon.json").write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding="utf-8")
     n = sum(len(v) for c in concepts for v in c["forms"].values())
     trig = sum(1 for c in concepts for v in c["forms"].values() for f in v if not f.startswith("~"))

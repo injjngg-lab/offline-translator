@@ -16,6 +16,9 @@ import org.json.JSONObject
  *     总是给译法，但不单凭它进入成人语境；已经在成人语境里时算一处命中；
  *   · 撞车词 ctx_only（上床→上床睡觉、快餐、harder、turn on、자기야）、带 @ 的，以及带 ~ 的（中日泰韩单字和 ctx_exclude 里的除外）：
  *     只在“成人语境”里才给译法；
+ * - 没有明确床上话的句子，一句里凑齐两处证据也算成人话（[isAdult] / [evidence]）：韩语、日语很多床上话本身和日常词撞车
+ *   （보지、자지、入れて），只能靠两处同时出现来认。证据 = 只在成人语境才算数的说法里不在 weak 表的，加上 pair_terms 表里的话题词；
+ *   weak 表是日常高频的撞车词和称呼（오빠、パパ、爸爸、harder、baby）。没有 weak 表的语言（老挝、印地、马来）不启用；
  * - 最长的说法优先，同一意思只取一次，命中后抹掉那段，最多 [LIMIT]（成人语境 [LIMIT_ADULT]）条；
  * - 译法取 target[目标语言]，没有就跳过。
  */
@@ -23,6 +26,8 @@ class TermGlossary private constructor(
     private val index: Map<String, List<Entry>>,
     private val blockers: Map<String, List<String>>,
     private val hotwordsByLang: Map<String, List<String>>,
+    private val weak: Map<String, Set<String>> = emptyMap(),
+    private val pairTerms: Map<String, Set<String>> = emptyMap(),
 ) {
     /** 可触发的说法（不带 ~），按词表顺序、忽略大小写去重；与 adult_lexicon.py 的 hotwords(lang) 一致（不含 ~ 和 @ 说法） */
     fun hotwords(lang: Lang): List<String> = hotwordsByLang[lang.code].orEmpty()
@@ -35,11 +40,48 @@ class TermGlossary private constructor(
      */
     class Entry(val key: String, val display: String, val concept: Concept, val adultOnly: Boolean, val termOnly: Boolean = false)
 
-    /** 这句话本身有没有明确的成人说法（只看明确的床上话；话题词、撞车词不算），用来判断是否进入成人语境 */
+    /**
+     * 这句话本身算不算成人话：有明确的床上话；或者一句里凑齐两处证据（见 [evidence]）。话题词、撞车词单独一处不算。
+     * 用来判断是否进入成人语境。与 adult_lexicon.py 的 is_adult 一致。
+     */
     fun isAdult(text: String, from: Lang): Boolean {
         val src = from.code
         val t = prep(text, src)
-        return index[src].orEmpty().any { !it.adultOnly && !it.termOnly && hit(t, it.key, src) }
+        if (index[src].orEmpty().any { !it.adultOnly && !it.termOnly && hit(t, it.key, src) }) return true
+        return evidence(text, from) >= 2
+    }
+
+    /**
+     * 一句话里有几处够当证据的说法（按意思去重，数到 [max] 为止）。与 adult_lexicon.py 的 evidence 一致。
+     * 证据 = 只在成人语境才算数的说法（@ / ~ / 撞车词）里不在 weak 表的，加上 pair_terms 里的话题词；
+     * weak 表里的和其余话题词不算，但照样占位（长说法优先、命中后抹掉）。这种语言没有 weak 表时不启用，返回 0。
+     */
+    fun evidence(text: String, from: Lang, max: Int = 2): Int {
+        val src = from.code
+        val weakForms = weak[src] ?: return 0
+        val pair = pairTerms[src].orEmpty()
+        val wordLang = src in WORD_LANGS
+        var t = prep(text, src)
+        val used = HashSet<String>()
+        var n = 0
+        for (e in index[src] ?: return 0) {
+            if (!(e.adultOnly || e.termOnly) || e.concept.id in used) continue
+            val f = e.key
+            if (!wordLang && f.all { it.code < 128 }) {
+                val m = Regex("(?<![a-z0-9])" + Regex.escape(f) + "(?![a-z0-9])").find(t) ?: continue
+                t = t.substring(0, m.range.first) + " ".repeat(f.length) + t.substring(m.range.last + 1)
+            } else {
+                val key = if (wordLang) " $f " else f
+                if (key !in t) continue
+                t = t.replace(key, if (wordLang) "  " else " ".repeat(key.length))
+            }
+            used += e.concept.id
+            if (if (e.adultOnly) f !in weakForms else f in pair) {
+                n++
+                if (n >= max) break
+            }
+        }
+        return n
     }
 
     /**
@@ -196,10 +238,10 @@ class TermGlossary private constructor(
             }
             // 稳定排序：同长度保持词表顺序，与 Python sort 一致
             index.values.forEach { list -> list.sortByDescending { it.key.length } }
-            return TermGlossary(index, blockers, hot)
+            return TermGlossary(index, blockers, hot, formSet(root, "weak"), formSet(root, "pair_terms"))
         }
 
-        /** 词表里按语言列出的说法表（term_only / ctx_only），规范化成匹配用的写法；旧词表没有这两张表时为空 */
+        /** 词表里按语言列出的说法表（term_only / ctx_only / weak / pair_terms），规范化成匹配用的写法；旧词表没有这些表时为空 */
         private fun formSet(root: JSONObject, name: String): Map<String, Set<String>> {
             val out = HashMap<String, Set<String>>()
             root.optJSONObject(name)?.let { b ->
