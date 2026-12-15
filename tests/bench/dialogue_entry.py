@@ -45,6 +45,18 @@ HEAT_EXIT = 0.0  # 长句（超过 LONG_UNITS）的分数低于这个（不在�
 HEAT_DOUBT = -1.0  # 词表认定是成人话、但整句分数低到这个数以下，而且前面没在聊这些：多半是听错字或在讲别的事（人名、新闻、转述），不算
 HEAT_CAP_LINE = 0.95  # 词表没认定的一句话最多把热度抬高这么多（低于门槛：单独一句进不去，至少要连着两句）……
 HEAT_SINGLE = 1.5  # ……除非这句的分数高到这个数（普通句子里大约十万句才有一句），才可以单独一句就进
+# 话题一换更快退出（D-007）：不到长句的一句话，没有任何成人说法、分数又明显是日常话，就不再“短句跟着前文算”，并停止跟着算。
+# 句子越短分数越不稳，门槛越低：LEAVE_UNITS 个单位以上低于 LEAVE_MID；LEAVE_MIN_UNITS 到 LEAVE_UNITS 之间低于 LEAVE_SHORT；
+# 再短的（嗯、ok、うん、ครับ、谢谢……打分模型给的分普遍很低）不凭分数退出。
+HEAT_LEAVE_UNITS, HEAT_LEAVE_MID = 10, -0.4
+HEAT_LEAVE_MIN_UNITS, HEAT_LEAVE_SHORT = 8, -1.0
+
+
+def everyday(c, units):
+    """这句（不到长句）的分数是不是明显的日常话：话题换了的信号。没有打分模型（c 为 None）或句子太短时不算。"""
+    if c is None or units < HEAT_LEAVE_MIN_UNITS:
+        return False
+    return c < (HEAT_LEAVE_MID if units >= HEAT_LEAVE_UNITS else HEAT_LEAVE_SHORT)
 
 
 class Ctx:
@@ -91,14 +103,14 @@ class Ctx:
         if (own and c is not None and c < HEAT_DOUBT and self.heat <= 0.0
                 and not any(a and now - t <= WINDOW_MS for t, a in self.recent)):
             own = False  # 冷启动时一句明显的普通话里冒出一个成人词：不凭它进入
-        result = self.observe_base(text, lang, now, own)
+        result = self.observe_base(text, lang, now, own, c)
         warm = False
         if c is not None:
             self.heat, warm = heat_step(self.heat, c, own, segment._len(text.strip(), lang))
         return result or warm
 
-    def observe_base(self, text, lang, now, own=None):
-        """只按词表规则（D-005 之前的全部规则）。"""
+    def observe_base(self, text, lang, now, own=None, c=None):
+        """词表规则（D-005 之前的全部规则）；给了校准分 c 时，再加“明显的日常短句不跟着前文算”（D-007）。"""
         if own is None:
             own = adult_lexicon.is_adult(text, lang)
         active = any(a and now - t <= WINDOW_MS for t, a in self.recent)
@@ -117,6 +129,9 @@ class Ctx:
             result = False
         elif long:
             self.recent.clear()
+            self.hot_at = None
+            result = False
+        elif everyday(c, units):  # 话题换了：这句不跟着算，后面的短句也不再跟着算（要再进得有新的成人说法或热度）
             self.hot_at = None
             result = False
         else:
@@ -188,7 +203,7 @@ TARGET = dict(x2=0.98, x1=0.85, all=0.90)  # 用户 12-15 定的目标（R25）�
 def stats(lang):
     """x：台词单看的露骨程度（0 衔接句 / 1 含蓄暗示 / 2 直白）；没标 x 的旧台词按“自己够不够成人话”粗分。
     暗示句（x=1）如果是这场对话里第一句有性意味的话，允许晚一句进入，不计入分母（first1）。
-    set：old 旧台词 / dev 调规则用的新台词 / held 封存的盲测台词。"""
+    set：old 旧台词 / dev 调规则用的新台词 / held、held2 封存的盲测台词（held2 = D-007 新写的一批，含三类普通对照对话）。"""
     res = simulate(load(lang), lang)
     dlg_kinds = collections.defaultdict(set)
     for r, _ in res:
@@ -284,7 +299,7 @@ def main(argv):
     print("直白 = 明确的床上话（x=2），目标 ≥98%；暗示 = 含蓄的（x=1，一场对话里第一句暗示不计），目标 ≥85%；合计目标 ≥90%。\n")
     print("| 语言 | 台词 | 直白进入 | 暗示进入 | 合计 | 达标 |")
     print("| --- | --- | --- | --- | --- | --- |")
-    names = dict(old="旧台词", dev="新台词（调规则用）", held="新台词（盲测）")
+    names = dict(old="旧台词", dev="新台词（调规则用）", held="新台词（盲测）", held2="第二批盲测（D-007 封存）")
     for l, s in all_stats.items():
         for gk, g in s["groups"].items():
             r2, n2 = rate(g, ["x2"])

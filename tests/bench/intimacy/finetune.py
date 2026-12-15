@@ -269,7 +269,7 @@ def main():
         g = {}
         for i, s in zip(ids, cal(s_ctx)):
             r = rid[i]
-            if r.get("set") == "held":
+            if (r.get("set") or "").startswith("held"):
                 continue
             k = ("对照" if r.get("scene") == "lookalike" else "普通") if de.kind(r) == "normal" else f"x{r.get('x', '?')}"
             g.setdefault(k, []).append(s)

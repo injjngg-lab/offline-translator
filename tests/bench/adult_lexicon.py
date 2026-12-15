@@ -109,7 +109,7 @@ else:
         """一句话里有几处够当证据的说法（按意思去重，数到 max_hits 为止）。App 里 TermGlossary.evidence。
         证据 = 只在成人语境才算数的说法（@ / ~ / 撞车词）里不在 weak 表的，加上 pair_terms 里的话题词；
         weak 表里的（称呼、日常高频的撞车词：오빠、보지、パパ、爸爸、harder、baby）和其余话题词不算，但照样占位（长说法优先、命中后抹掉）。
-        这种语言没有 weak 表（老挝、印地、马来）时不启用，返回 0。"""
+        这种语言没有 weak 表（印地、马来）时不启用，返回 0（老挝语 D-007 起有 weak 表）。"""
         if src not in _WEAK:
             return 0
         t = _prep(text, src)
