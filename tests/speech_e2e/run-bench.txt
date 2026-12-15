@@ -1,7 +1,7 @@
 langs=lo
-label=d006l-laoft
+label=d006l-chanpaai
 shards=3
 limit_real=600
 comet=true
-asr_override=lo:omni300-laoft
-# D-006L：老挝语候选（Omnilingual 300M 老挝微调，输出老挝文）整链路对比，看从录音进成人语境
+asr_override=lo:chanpaai-sherpa
+# D-006L：老挝语候选（chanpaai 21MB，输出老挝文）整链路对比，看从录音进成人语境
