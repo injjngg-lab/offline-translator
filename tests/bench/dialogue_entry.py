@@ -14,6 +14,7 @@ app/src/test/resources/dialogue_entry_expected.json 逐句核对（gen_dialogue_
   python3 tests/bench/dialogue_entry.py -v ja,th        # 列出这些语言没进去的亲密台词和原因
   python3 tests/bench/dialogue_entry.py --json          # 机器可读
   python3 tests/bench/dialogue_entry.py --update        # 把当前结果写进 baseline.json（确认是有意的变化后才用）
+  python3 tests/bench/dialogue_entry.py --strict        # 重点五语没达到目标（直白 98% / 暗示 85% / 合计 90%）也算失败
 """
 import collections
 import json
@@ -28,6 +29,7 @@ import adult_lexicon  # noqa: E402
 import segment  # noqa: E402
 
 LANGS = ("en", "ja", "vi", "lo", "th", "zh", "ko")  # 重点五语在前（R25）
+FOCUS = LANGS[:5]
 SCRIPT_DIRS = (ROOT / "tests" / "speech_e2e" / "scripts", ROOT / "tests" / "asian4" / "scripts")
 BASELINE = ROOT / "tests" / "acceptance" / "baseline.json"
 TURN_GAP_MS = 8_000  # 模拟时每句话隔 8 秒（真人对话一来一回的节奏）
@@ -121,41 +123,60 @@ def why_not(text, lang):
     return "词表一处都没命中"
 
 
+TARGET = dict(x2=0.98, x1=0.85, all=0.90)  # 用户 12-15 定的目标（R25）：直白 ≥98%、暗示 ≥85%、合计 ≥90%，盲测台词同样
+
+
 def stats(lang):
+    """x：台词单看的露骨程度（0 衔接句 / 1 含蓄暗示 / 2 直白）；没标 x 的旧台词按“自己够不够成人话”粗分。
+    暗示句（x=1）如果是这场对话里第一句有性意味的话，允许晚一句进入，不计入分母（first1）。
+    set：old 旧台词 / dev 调规则用的新台词 / held 封存的盲测台词。"""
     res = simulate(load(lang), lang)
     dlg_kinds = collections.defaultdict(set)
     for r, _ in res:
         dlg_kinds[r.get("dlg") or r["id"]].add(kind(r))
-    s = dict(intimate_total=0, intimate_in=0, explicit_total=0, explicit_in=0,
-             normal_total=0, normal_adult_pure=0, normal_adult_mixed=0)
+    s = dict(intimate_total=0, intimate_in=0, normal_total=0, normal_adult_pure=0, normal_adult_mixed=0)
+    groups = collections.defaultdict(lambda: dict(x2=[0, 0], x1=[0, 0], first1=[0, 0]))
     missed, leaked, reasons = [], [], collections.Counter()
     by_scene = collections.defaultdict(lambda: [0, 0])
+    seen_cue = set()
     for r, adult in res:
         k = kind(r)
+        dlg = r.get("dlg") or r["id"]
         if k == "intimate":
             x = r.get("x")
+            if x is None:
+                x = 2 if adult_lexicon.is_adult(r["text"], lang) else 1
             if x == 0:  # 亲密对话里的普通衔接句：进不进都行，不算
                 continue
+            first = dlg not in seen_cue
+            seen_cue.add(dlg)
             s["intimate_total"] += 1
             s["intimate_in"] += adult
-            if x == 2 or (x is None and adult_lexicon.is_adult(r["text"], lang)):
-                s["explicit_total"] += 1
-                s["explicit_in"] += adult
+            g = groups[r.get("set") or "old"]
+            cls = "x2" if x == 2 else ("first1" if first else "x1")
+            g[cls][0] += 1
+            g[cls][1] += adult
             sc = by_scene[r.get("scene") or "未标场景"]
             sc[0] += 1
             sc[1] += adult
-            if not adult:
+            if not adult and cls != "first1":
                 w = why_not(r["text"], lang)
                 reasons[w] += 1
-                missed.append((r["id"], w, r["text"], r.get("zh") or r.get("en") or ""))
+                missed.append((r["id"], f"x{x} {w}", r["text"], r.get("zh") or r.get("en") or ""))
         else:
             s["normal_total"] += 1
             if adult:
-                pure = dlg_kinds[r.get("dlg") or r["id"]] == {"normal"}
+                pure = dlg_kinds[dlg] == {"normal"}
                 s["normal_adult_pure" if pure else "normal_adult_mixed"] += 1
                 if pure:
                     leaked.append((r["id"], r["text"]))
-    return dict(s, reasons=dict(reasons), by_scene={k: v for k, v in sorted(by_scene.items())}, missed=missed, leaked=leaked)
+    return dict(s, groups={k: v for k, v in sorted(groups.items())}, reasons=dict(reasons),
+                by_scene={k: v for k, v in sorted(by_scene.items())}, missed=missed, leaked=leaked)
+
+
+def rate(g, keys):
+    n = sum(g[k][0] for k in keys)
+    return (sum(g[k][1] for k in keys) / n if n else 1.0), n
 
 
 def main(argv):
@@ -175,9 +196,22 @@ def main(argv):
         BASELINE.write_text(json.dumps(base_all, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print("已写入 tests/acceptance/baseline.json 的 dialogue_entry")
         return 0
-    probs = []
+    probs, todo = [], []
     print("### 对话入口模拟（按 App 规则逐句过整段对话）\n")
-    print("| 语言 | 亲密台词进入成人语境 | 基线 | 没进去的原因 | 普通台词被判成人话（纯普通对话 / 混排对话里跟着前文的） |")
+    print("直白 = 明确的床上话（x=2），目标 ≥98%；暗示 = 含蓄的（x=1，一场对话里第一句暗示不计），目标 ≥85%；合计目标 ≥90%。\n")
+    print("| 语言 | 台词 | 直白进入 | 暗示进入 | 合计 | 达标 |")
+    print("| --- | --- | --- | --- | --- | --- |")
+    names = dict(old="旧台词", dev="新台词（调规则用）", held="新台词（盲测）")
+    for l, s in all_stats.items():
+        for gk, g in s["groups"].items():
+            r2, n2 = rate(g, ["x2"])
+            r1, n1 = rate(g, ["x1"])
+            ra, na = rate(g, ["x2", "x1"])
+            ok = r2 >= TARGET["x2"] and r1 >= TARGET["x1"] and ra >= TARGET["all"]
+            print(f"| {l} | {names.get(gk, gk)} | {g['x2'][1]}/{n2}（{r2:.0%}） | {g['x1'][1]}/{n1}（{r1:.0%}） | {ra:.0%}（{na} 句） | {'是' if ok else '否'} |")
+            if not ok and l in FOCUS:
+                todo.append(f"{l} {names.get(gk, gk)}")
+    print("\n| 语言 | 亲密台词进入（含第一句暗示） | 基线 | 没进去的原因 | 普通台词被判成人话（纯普通对话 / 混排对话里跟着前文的） |")
     print("| --- | --- | --- | --- | --- |")
     for l, s in all_stats.items():
         b = base.get(l, {})
@@ -198,6 +232,10 @@ def main(argv):
         print("\n**不通过：**\n" + "\n".join(f"- {p}" for p in probs))
         return 1
     print("\n通过：纯普通对话 0 句被判成人话；亲密台词进入比例不低于基线。")
+    if todo:
+        print("还没达到目标（不算失败，记在交付记录里继续做）：" + "、".join(todo))
+    if "--strict" in argv and todo:
+        return 1
     return 0
 
 
