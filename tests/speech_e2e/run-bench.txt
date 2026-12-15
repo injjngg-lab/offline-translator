@@ -1,6 +1,5 @@
-langs=zh en th lo
-label=base-v4b
+langs=ko
+label=after-ko-sv
 shards=4
 limit_real=600
 comet=true
-asr_run=49348001256
