@@ -1,10 +1,11 @@
 # 推送这个文件触发“识别候选实测”工作流（speech-e2e-hims-asr.yml）
-# D-006L（12-15 21:20）：老挝决选第三轮——新模型字错误率低很多，但外放/嘈杂下翻中文分数反而比泰文写法低 3–5 分；
-# 这轮翻中文多一组“老挝文转泰文写法再按泰语翻”（cand_mt --lo-th），并把两个候选打包上传（App 接入用）
-langs=lo
-cands=zipth,omni300-laoft,chanpaai-sherpa
-pack=omni300-laoft,chanpaai-sherpa
+# D-006L（12-15 22:10）：泰语公平复测——上一轮 app-th/chaophraya 跑的时候口语补充录音（TVSpeech 等）还没并入，和 OpenThai/Typhoon 不是同一批句子。
+# 同一批句子重跑三个；口语录音没有人工译文，翻中文用“正确原文的译文”当参考（silver=1）；Chao Phraya 打包（准备接 App）
+langs=th
+cands=app-th,chaophraya-th,openthai21
+pack=chaophraya-th
+silver=1
 conds=clean,phone,noisy
 concat=0
-limit=100
+limit=40
 budget=120

@@ -38,6 +38,7 @@ jobs:
       conds: ${{ steps.p.outputs.conds }}
       concat: ${{ steps.p.outputs.concat }}
       longdlg: ${{ steps.p.outputs.longdlg }}
+      silver: ${{ steps.p.outputs.silver }}
       langs: ${{ steps.p.outputs.langs }}
     steps:
       - uses: actions/checkout@v4
@@ -58,7 +59,7 @@ jobs:
             [ -n "$(get limit)" ] && limit="$(get limit)"; [ -n "$(get budget)" ] && budget="$(get budget)"; [ -n "$(get pack)" ] && pack="$(get pack)"
           fi
           [ -n "$LANGS" ] || LANGS="hi ms"; [ -n "$conds" ] || conds=clean
-          echo "conds=$conds" >> $GITHUB_OUTPUT; echo "concat=${concat:-0}" >> $GITHUB_OUTPUT; echo "longdlg=${longdlg:-0}" >> $GITHUB_OUTPUT
+          echo "conds=$conds" >> $GITHUB_OUTPUT; echo "concat=${concat:-0}" >> $GITHUB_OUTPUT; echo "longdlg=${longdlg:-0}" >> $GITHUB_OUTPUT; echo "silver=$(get silver)" >> $GITHUB_OUTPUT
           M=$(python3 tests/speech_e2e/hims_asr.py plan --langs "$LANGS" --cands "$cands")
           [ -n "$M" ] || { echo "::error::没算出作业组"; exit 1; }
           echo "matrix=$M" >> $GITHUB_OUTPUT
@@ -175,7 +176,7 @@ jobs:
       - name: 翻译打分
         run: |
           ls in
-          python3 tests/speech_e2e/cand_mt.py --lang ${{ matrix.lang }} --mt-cli build-host/mt_cli --model model.gguf --lo-th \
+          python3 tests/speech_e2e/cand_mt.py --lang ${{ matrix.lang }} --mt-cli build-host/mt_cli --model model.gguf --lo-th ${{ needs.plan.outputs.silver == '1' && '--silver' || '' }} \
             --out-md cand-mt-${{ matrix.lang }}.md --out-json cand-mt-${{ matrix.lang }}.json --out-rows cand-mt-rows-${{ matrix.lang }}.jsonl in/bench-*.jsonl
           cat cand-mt-${{ matrix.lang }}.md >> "$GITHUB_STEP_SUMMARY"
           for i in 1 2 3; do gh release upload $REL cand-mt-${{ matrix.lang }}.md cand-mt-${{ matrix.lang }}.json cand-mt-rows-${{ matrix.lang }}.jsonl -R ${{ github.repository }} --clobber && break; sleep 15; done
