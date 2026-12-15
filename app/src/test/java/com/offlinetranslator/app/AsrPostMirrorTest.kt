@@ -49,7 +49,7 @@ class AsrPostMirrorTest {
     @Test fun pickLangWhisperChecked() = check("pick_lang_whisper_checked") {
         val a = lang(it.getString("a"))
         val b = lang(it.getString("b"))
-        assertEquals(it.getBoolean("need"), SpeechRecognizer.needsSenseVoiceCheck(it.getString("code"), a, b), it.toString())
+        assertEquals(it.toString(), it.getBoolean("need"), SpeechRecognizer.needsSenseVoiceCheck(it.getString("code"), a, b))
         it.getString("out") to SpeechRecognizer.pickLangWhisperChecked(
             it.getString("code"), it.getString("sv"), a, b, langOrNull(it, "last"),
         ).code
