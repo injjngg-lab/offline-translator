@@ -93,7 +93,9 @@ class ModelCatalogTest {
         assertTrue(high.containsAll(listOf("vad", "asr-sensevoice", "asr-en-parakeet-0.6b", "mt-7b", "tts-supertonic")))
         assertEquals(high.size, high.toSet().size)
         val highJaVi = ModelCatalog.packsFor(listOf(Lang.JA, Lang.VI), "u", QualityTier.HIGH).map { it.id }
-        assertEquals(listOf("vad", "asr-ja-haas", "asr-vi-30m", "asr-sensevoice"), highJaVi.filter { it.startsWith("vad") || it.startsWith("asr") })
+        // 日语+越南语的自动模式：SenseVoice 判断语种，说是日语时再用 Whisper 复核（越南语常被它标成别的语言）
+        assertEquals(listOf("vad", "asr-ja-haas", "asr-vi-30m", "asr-sensevoice", "asr-lid-whisper-base"),
+            highJaVi.filter { it.startsWith("vad") || it.startsWith("asr") })
         // 旧签名 = 标准档
         assertEquals(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u"), ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", QualityTier.STANDARD))
         assertEquals(ModelCatalog.allPacks("u"), ModelCatalog.allPacks("u", QualityTier.STANDARD))
