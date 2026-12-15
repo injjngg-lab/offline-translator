@@ -51,9 +51,15 @@
   - 翻译：改参数/量化/路由要在文本基准上平均 COMET ≥+0.5 且没有方向降 >0.5，每句耗时不超过现在 1.3 倍。
   - 不退：G-general 外溢 0、整链路七语不低于基线容差、G-perf 不超预算。
 - 必须过的门禁：（改代码后用 check_gates.py 算，贴在这里）
-- 证据：（做完填）
+- 证据（进行中，12-15 19:50 UTC）：
+  - 老挝语识别（真人 380 句 × 干净/外放/嘈杂，字错误率 %，实时率；run 49584768342 / 49594751700 / 49607721079）：现用 zipth 29.0/40.3/51.6（0.03）；chanpaai v2 9.4/29.9/49.3（0.02，52 MB）；Omnilingual 300M 老挝微调 8.4/26.9/43.0（实时率约 zipth 的 6 倍）；Omni 300M/1B 原版 23.3/20.9。识别结果翻中文 COMET（FLEURS 100 句，人工中文参考，正确原文 84.9）：zipth 70.3/61.8/54.3，chanpaai 75.8/57.8/48.7——**干净 +5.5，外放/嘈杂反而低 4–6 分**，微调版的分数待出；加了“老挝文转泰文写法再翻”对照（cand_mt --lo-th）。注意：两个新模型的训练数据可能和 FLEURS/lao_stt 有重叠，要用口语录音复核。
+  - 泰语识别（run 49605853481，口语录音 = LOTUSDIS/验证集/TVSpeech/Nexdata/呵叻，字错误率 干净/外放/嘈杂）：现用 Zipformer 30.3/63.8/66.3（实时率 0.033）；OpenThai2.1 Edge 17.7/39.9/46.2（0.009）、给成人热词版 16.1/39.7/45.9（0.032）；Typhoon Edge 18.1/39.9/48.1；Chao Phraya 25.9/53.6/57.7；Typhoon Realtime 19.7/42.3/51.8。FLEURS 朗读上现用略好（9.2/17.6/29.6 vs OpenThai 10.9/21.5/36.0）。按用户“口语为主”定选型，翻中文分数待出。
+  - 语种判断只听开头（run 49585251935）：Whisper 只省 40–80 ms、准确率降（中 vs 印地/老挝 87.5→83.1）→ 不采用；改为 Whisper 判出非中文时让 SenseVoice 复核中文：印地对平均 93.4→97.2%，老挝对约 91.7→94。
+  - 翻译提速（本地 x86，生成 ms/词）：官方 Q4_K_M 49.4、Q4_0 27.1、Q4_0+注意力 Q8 32.3、Q4_K_S 42.6；官方 Q4_K_M 注意力层是 Q8_0、词表 Q6_K。口语分数对比在 mt-fleurs d1（排队）。
+- 资料与取舍（D-006L，合并 PR #11 后并入 roadmap.md 第六节）：老挝 chanpaai v2（CC BY 4.0）、Phonepadith omniASR 300M 老挝微调（AIDCTECH 许可）、omni-asr-lao-H 7B（太大）、AIDC whisper turbo 老挝（慢，只当上限）；泰语排行榜 thai-asr-leaderboard.visai.ai 上手机能跑的 OpenThai2.1 Edge（OpenThai 社区许可）、Typhoon Edge/Realtime（CC BY-SA / CC BY）、Pathumma RNNT、Chao Phraya th-edge（CC BY-NC-SA）；口语对话录音：CallHome（中英是 5–10 分钟整段无分句时间，用不了；日语可用）、MagicData 日语、Nexdata 样例、TVSpeech、伊森话、equal-ai 印地语电话；老挝语没有免登录的口语对话录音（WorldSpeech la_lo 只有 RFA 广播元数据，YODAS 老挝 14 分钟）。
+- 试过不行的：语种判断只听开头（见上）；chanpaai 直接接 App 需要自己的前端 → 改为把前端写进 ONNX 图转成 sherpa omnilingual 格式（本地特征误差 <1e-5，云端重跑中）。
 - 待真机确认：识别/翻译速度、新模型下载和在用（模型管理页）。
-- 卡点与续做位置：无（进行中）
+- 卡点与续做位置：等云端翻中文分数（cand-mt-lo/th）、噪声矩阵 m2、口语翻译对比 d1；之后打包老挝/泰语新模型、接进 App、跑门禁。
 - 用户验收：待反馈
 
 ## D-004 2026-12-14 · 七语（中英日韩泰越+老挝）真人为主的整链路测试集升级：人工参考分级、真实噪声背景声混音、X↔中为主，按结果改进后出包（接手九语大规模测试与优化 / claude/project-thread-1ma9h8，接 D-002）
