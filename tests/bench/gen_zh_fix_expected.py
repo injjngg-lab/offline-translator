@@ -24,6 +24,10 @@ EXTRA = [
     "价格能不能低了", "我们去迪拉姆", "设比例尺", "他抽我一巴掌", "把腿抬高一点，医生说的",
     # 真机第三张截图
     "小骚逼喜不信爸爸的鸡巴，喜不想爸爸用鸡巴操你的骚逼，屁股撅起来腰下去，坐上来自己动嗯，是不是爸爸的小不够？会常开爸爸在干嘛？是不是在操小母狗的小骚逼？哎，舔爸爸的乳头，吃进去啊，伸一点，龟头舔蛋蛋稀蛋蛋。",
+    # 整链路测试（12-15）：普通话被同音纠错改成成人词的句子（cold 规则 / PROTECT 之后都不该改）
+    "地铁四十分钟吧。你取票了吗？现在刷身份证就能进站。", "给大家介绍一个新伙伴", "他要出去玩呀", "那十块钱一斤都没人要",
+    "找不到人，然后一进寝室", "进菜的时候要进一些新鲜的", "全球好物推荐官惊喜现身", "幺六幺八在走廊尽头，很安静。",
+    "总结好经教学过程中的经验", "营业额儿比上个季度下降了百分之十", "前母阴氏，母郭氏。", "你是我的小木狗", "刚交完又想要",
     "你喜不喜欢", "喜不喜这样", "手伸一点", "把手伸一点过来", "再伸点", "会常开车的人", "他会常开会", "稀蛋蛋", "这钱小不够用",
 ]
 
@@ -40,7 +44,8 @@ def main():
             changed += 1
             print("变了：", t, "|", prev[t], "→", fixed)
         out.append({"in": t, "tokens": jieba.lcut(t, HMM=False), "out": fixed, "fixes": [list(f) for f in fixes],
-                    "ctx_out": zh_correct.correct_ctx(fixed)})
+                    "ctx_out": zh_correct.correct_ctx(fixed),
+                    "cold_out": zh_correct.correct(t, cold=True)[0]})
     DST.write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding="utf-8")
     print(f"{len(out)} 句，其中原有句子结果变化 {changed} 句，成人语境再改动 {sum(1 for c in out if c['ctx_out'] != c['out'])} 句")
 

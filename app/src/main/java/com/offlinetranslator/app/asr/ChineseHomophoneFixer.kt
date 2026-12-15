@@ -34,31 +34,53 @@ class ChineseHomophoneFixer(
     private fun charPy(c: Char): String = pinyin[c] ?: c.toString()
     private fun syl(s: String): List<String> = s.map { charPy(it) }
 
-    /** 返回纠正后的文字和改动列表 */
-    fun correct(text: String): Pair<String, List<Pair<String, String>>> {
+    private class Fix(val start: Int, val count: Int, val from: String, val to: String)
+
+    /**
+     * 返回纠正后的文字和改动列表（与 zh_correct.py 的 correct 一致）。
+     *
+     * [cold] = 这句话本身没有任何明确的成人说法、对话也不在成人语境里（[com.offlinetranslator.app.mt.AdultContext.peek] 为假）。
+     * 这时把普通话改成成人词风险很大（整链路测试里出过“你取票了吗→你去嫖了吗”“给大家介绍一个新伙伴→性伙伴”），
+     * 只在证据足够时才改：一句里有两处不同的同音成人词，或者改成的词有 3 个字以上、且原文那几个字各自成词
+     * （小木狗→小母狗；“新伙伴”里“伙伴”是词，不改）。
+     */
+    fun correct(text: String, cold: Boolean = false): Pair<String, List<Pair<String, String>>> {
         val toks = dict.cut(text)
         val ys = syl(text)
         val starts = IntArray(toks.size)
         var pos = 0
         toks.forEachIndexed { i, t -> starts[i] = pos; pos += t.length }
-        val out = StringBuilder()
-        val fixes = ArrayList<Pair<String, String>>()
+        val plan = ArrayList<Fix>()
         var k = 0
         while (k < toks.size) {
             var done = false
             for (m in intArrayOf(3, 2, 1)) {
                 if (k + m > toks.size) continue
                 val w = toks.subList(k, k + m).joinToString("")
-                if (w.length !in 2..4 || !isCjk(w) || w in forms || dict.freq(w) >= MIN_FREQ || w.any { it in FUNC }) continue
+                if (w.length !in 2..4 || !isCjk(w) || w in forms || w in PROTECT || dict.freq(w) >= MIN_FREQ || w.any { it in FUNC }) continue
                 val key = ys.subList(starts[k], starts[k] + w.length)
                 val cand = index[key] ?: continue
-                out.append(cand[0])
-                fixes += w to cand[0]
+                plan += Fix(k, m, w, cand[0])
                 k += m
                 done = true
                 break
             }
-            if (!done) {
+            if (!done) k++
+        }
+        val kept: List<Fix> = if (cold && plan.map { it.to }.toSet().size < 2) {
+            plan.filter { f -> f.to.length >= 3 && toks.subList(f.start, f.start + f.count).all { it.length == 1 } }
+        } else plan
+        val by = kept.associateBy { it.start }
+        val out = StringBuilder()
+        val fixes = ArrayList<Pair<String, String>>()
+        k = 0
+        while (k < toks.size) {
+            val f = by[k]
+            if (f != null) {
+                out.append(f.to)
+                fixes += f.from to f.to
+                k += f.count
+            } else {
                 out.append(toks[k])
                 k++
             }
@@ -109,6 +131,8 @@ class ChineseHomophoneFixer(
         val COMMON_FIXES: List<Pair<String, String>> = listOf(
             "(?<=[先再就来想])清一下(?=[，。？！?!吧嘛呗呀啊]|$)" to "亲一下",
             "(?<=[收付交补罚赔])([一二两三四五六七八九])时(?=[，。？！?!块元]|$)" to "$1十",
+            // 我想草你 → 我想操你（开场第一句、还不在成人语境时，同音纠错按 cold 规则不改两个字的词，这一句单独认）
+            "(?<=[想要])草(?=你)" to "操",
         )
         private val COMMON_RE = COMMON_FIXES.map { Regex(it.first) to it.second }
         private val KISS = Regex("亲[你我他她一个嘴吻亲]|[想要]亲|吻")
@@ -122,6 +146,12 @@ class ChineseHomophoneFixer(
             }
             return t
         }
+
+        /**
+         * 很常见的普通说法，只是词典里没有、读音又碰巧和成人词一样：任何时候都不改。
+         * 来自整链路测试集 2400 多句普通中文里被误改的句子（12-15）。必须与 zh_correct.py 的 PROTECT 一致。
+         */
+        val PROTECT: Set<String> = setOf("取票", "他要", "她要", "它要", "人要", "一进", "新伙伴", "时候要", "好物", "千玺", "叫叫", "幺六")
 
         const val MIN_FREQ = 3
         private const val FUNC = "是由的了其为在和与及而被把将对从向也都就才又这那之所以于着过吗呢吧啊"

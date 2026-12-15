@@ -60,8 +60,17 @@ def _jieba_words():
 WORDS = _jieba_words()
 
 
-def correct(text):
-    """返回 (纠正后文本, [(原词, 改成)])。只看由完整 jieba 词拼成的 2–4 字片段，避免跨词误改（我们一起 ≠ 梦遗）。"""
+# 这些片段是很常见的普通说法，只是 jieba 词典里没有，读音又碰巧和成人词一样：任何时候都不改。
+# 来自整链路测试集 2400 多句普通中文（真人转写 + 旅行/日常台词）里被误改的句子（12-15）。App 里 ChineseHomophoneFixer.PROTECT 必须一致。
+PROTECT = {"取票", "他要", "她要", "它要", "人要", "一进", "新伙伴", "时候要", "好物", "千玺", "叫叫", "幺六"}
+
+
+def correct(text, cold=False):
+    """返回 (纠正后文本, [(原词, 改成)])。只看由完整 jieba 词拼成的 2–4 字片段，避免跨词误改（我们一起 ≠ 梦遗）。
+
+    cold=True：这句话本身没有任何明确的成人说法、对话也不在成人语境里（App：AdultContext.peek 为假）。这时把普通话改成
+    成人词风险很大（真机会出现“你取票了吗→你去嫖了吗”），只在证据足够时才改：一句里有两处不同的同音成人词，
+    或者改成的词有 3 个字以上、且原文那几个字各自成词（小木狗→小母狗；新伙伴 里“伙伴”是词，不改）。"""
     import jieba
     toks = jieba.lcut(text, HMM=False)
     ys = syl(text)
@@ -69,24 +78,36 @@ def correct(text):
     for t in toks:
         starts.append(pos)
         pos += len(t)
-    out, fixes, k = [], [], 0
+    plan, k = [], 0   # (起始词下标, 词数, 原词, 改成)
     while k < len(toks):
         done = False
         for m in (3, 2, 1):
             if k + m > len(toks):
                 continue
             w = "".join(toks[k:k + m])
-            if not (2 <= len(w) <= 4) or not CJK.match(w) or w in FORMS or WORDS.get(w, 0) >= MIN_FREQ or FUNC & set(w):
+            if (not (2 <= len(w) <= 4) or not CJK.match(w) or w in FORMS or w in PROTECT or WORDS.get(w, 0) >= MIN_FREQ
+                    or FUNC & set(w)):
                 continue
             key = tuple(ys[starts[k]:starts[k] + len(w)])
             cand = IDX.get(key)
             if cand:
-                out.append(cand[0])
-                fixes.append((w, cand[0]))
+                plan.append((k, m, w, cand[0]))
                 k += m
                 done = True
                 break
         if not done:
+            k += 1
+    if cold and len({p[3] for p in plan}) < 2:
+        plan = [p for p in plan if len(p[3]) >= 3 and all(len(t) == 1 for t in toks[p[0]:p[0] + p[1]])]
+    by = {p[0]: p for p in plan}
+    out, fixes, k = [], [], 0
+    while k < len(toks):
+        p = by.get(k)
+        if p:
+            out.append(p[3])
+            fixes.append((p[2], p[3]))
+            k += p[1]
+        else:
             out.append(toks[k])
             k += 1
     return "".join(out), fixes
@@ -125,6 +146,8 @@ COMMON_FIXES = [
     (r"(?<=[先再就来想])清一下(?=[，。？！?!吧嘛呗呀啊]|$)", "亲一下"),
     # 前台补卡收五时 → 收五十（收/付/交/补/罚/赔 + 一位数 + 时，后面是句末或"块/元"）
     (r"(?<=[收付交补罚赔])([一二两三四五六七八九])时(?=[，。？！?!块元]|$)", r"\1十"),
+    # 我想草你 → 我想操你（开场第一句、对话还不在成人语境时，同音纠错按 cold 规则不改两个字的词，这一句单独认）
+    (r"(?<=[想要])草(?=你)", "操"),
 ]
 _COMMON_RE = [(re.compile(a), b) for a, b in COMMON_FIXES]
 _KISS = re.compile(r"亲[你我他她一个嘴吻亲]|[想要]亲|吻")

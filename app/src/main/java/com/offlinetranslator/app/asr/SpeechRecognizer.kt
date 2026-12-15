@@ -176,6 +176,7 @@ class SpeechRecognizer(
 
     /**
      * SenseVoice 的中文结果做同音纠错（刚交→肛交 等，见 ChineseHomophoneFixer）；纠错表未加载时原样返回。
+     * 普通对话里（不在成人语境）只在证据足够时才改成成人词。
      * 对话处在成人语境时再做一轮只在这种场合才成立的纠错（玩低了→玩滴蜡、那射→内射）。
      */
     private fun fixZh(text: String, lang: Lang, pack: ModelPack): String {
@@ -184,7 +185,9 @@ class SpeechRecognizer(
         if (lang != Lang.ZH || pack.id != ModelCatalog.ASR_SENSEVOICE.id || text.isEmpty()) return text
         val fixer = ChineseHomophoneFixer.current ?: return text
         return runCatching {
-            val fixed = ChineseHomophoneFixer.correctCommon(fixer.correct(text).first)
+            // 对话不在成人语境、这句自己也没有明确成人说法：按 cold 规则纠错，免得把普通话改成成人词（取票→去嫖）
+            val cold = !AdultContext.peek(text, Lang.ZH)
+            val fixed = ChineseHomophoneFixer.correctCommon(fixer.correct(text, cold).first)
             if (AdultContext.peek(fixed, Lang.ZH)) fixer.correctAdult(fixed) else fixed
         }.getOrDefault(text)
     }

@@ -1,5 +1,5 @@
-langs=ko
-label=after-ko-sv
+langs=zh
+label=after-zhfix
 shards=4
 limit_real=600
 comet=true

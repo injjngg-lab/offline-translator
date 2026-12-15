@@ -306,7 +306,9 @@ def english_fix(text):
 _zh = None
 
 
-def zh_fix(text):
+def zh_fix(text, ctx_hot=False):
+    """SpeechRecognizer.fixZh：对话不在成人语境、这句自己也没有明确成人说法时（AdultContext.peek 为假）按 cold 规则纠错；
+    纠完若在成人语境，再做成人语境专用纠错。ctx_hot = 最近几句里有明确的成人话（AdultContext.windowActive）。"""
     global _zh
     if _zh is None:
         sys.path.insert(0, str(HERE.parent / "bench"))
@@ -318,16 +320,19 @@ def zh_fix(text):
             _zh = False
     if not _zh or not text:
         return text
-    return _zh.correct_common(_zh.correct(text)[0])
+    import adult_lexicon
+    hot = ctx_hot or adult_lexicon.is_adult(text, "zh")
+    fixed = _zh.correct_common(_zh.correct(text, cold=not hot)[0])
+    return _zh.correct_ctx(fixed) if (ctx_hot or adult_lexicon.is_adult(fixed, "zh")) else fixed
 
 
-def post(text, lang, pack):
+def post(text, lang, pack, ctx_hot=False):
     """SpeechRecognizer.recognize 里的后处理：cleanup → 英语规则 / 中文同音纠错（只对 SenseVoice）"""
     t = cleanup(text, lang)
     if lang == "en":
         return english_fix(t)
     if lang == "zh" and pack == M_SENSEVOICE and t:
-        return zh_fix(t)
+        return zh_fix(t, ctx_hot)
     return t
 
 

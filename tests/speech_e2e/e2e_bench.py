@@ -167,6 +167,20 @@ def cmd_asr(a):
     import acoustics
     lang = a.lang
     items = [x for x in load_items(Path(a.data), lang, a.limit_real) if in_shard(x["id"], a.shard)]
+    # 成人语境窗口（App：AdultContext.windowActive，最近 6 句里有明确成人话）：用同一段对话前面各句的台词原文判断
+    ctx_hot = {}
+    if lang == "zh":
+        sys.path.insert(0, str(ROOT / "tests/bench"))
+        import adult_lexicon
+        dlgs = collections.defaultdict(list)
+        for x in load_items(Path(a.data), lang, a.limit_real):
+            if x.get("dlg"):
+                dlgs[(x["dlg"], x.get("rate"))].append(x)
+        for lst in dlgs.values():
+            lst.sort(key=lambda x: x["id"])
+            flags = [adult_lexicon.is_adult(x["text"], lang) for x in lst]
+            for i, x in enumerate(lst):
+                ctx_hot[x["id"]] = any(flags[max(0, i - 6):i])
     conds = a.conds.split(",")
     tiers = [t for t in a.tiers.split(",") if t == "standard" or ac.pack_for(lang, t) != ac.pack_for(lang, "standard")]
     models = Path(a.models)
@@ -225,7 +239,8 @@ def cmd_asr(a):
                     continue
                 pack = ac.pack_for(lang, t)
                 t0 = time.time()
-                texts = [ac.post(ac.decode(recs[pack], s)[0], lang, pack) for s in segs]
+                raws = [ac.decode(recs[pack], s)[0] for s in segs]
+                texts = [ac.post(x_, lang, pack, ctx_hot.get(it["id"], False)) for x_ in raws]
                 dt = time.time() - t0
                 hyp = ac.join_recognized(texts, lang) if texts else ""
                 asr_s += dt
@@ -234,6 +249,8 @@ def cmd_asr(a):
                                               "spk", "voice", "text", "zh", "en", "refs", "keys", "dur", "check_err",
                                               "ref_grade", "ref_src", "tgt", "ref_tgt", "speaker", "accent", "gender")}
                 row.update(nmeta)
+                if lang == "zh":   # 同音纠错前的原始识别结果（分析纠错得失用）
+                    row["hyp_raw"] = ac.join_recognized([ac.cleanup(x_, lang) for x_ in raws], lang) if raws else ""
                 row.update(cond=cond, tier=t, pack=pack, hyp=hyp, nseg=len(segs), seg_s=[round(len(s) / SR, 2) for s in segs],
                            asr_ms=round(dt * 1000), lid=lid_lang, lid_code=lid_code, partner=partner,
                            urdu=lang == "hi" and ac.has_arabic_script(hyp))
