@@ -175,7 +175,7 @@ jobs:
       - name: 翻译打分
         run: |
           ls in
-          python3 tests/speech_e2e/cand_mt.py --lang ${{ matrix.lang }} --mt-cli build-host/mt_cli --model model.gguf \
+          python3 tests/speech_e2e/cand_mt.py --lang ${{ matrix.lang }} --mt-cli build-host/mt_cli --model model.gguf --lo-th \
             --out-md cand-mt-${{ matrix.lang }}.md --out-json cand-mt-${{ matrix.lang }}.json --out-rows cand-mt-rows-${{ matrix.lang }}.jsonl in/bench-*.jsonl
           cat cand-mt-${{ matrix.lang }}.md >> "$GITHUB_STEP_SUMMARY"
           for i in 1 2 3; do gh release upload $REL cand-mt-${{ matrix.lang }}.md cand-mt-${{ matrix.lang }}.json cand-mt-rows-${{ matrix.lang }}.jsonl -R ${{ github.repository }} --clobber && break; sleep 15; done

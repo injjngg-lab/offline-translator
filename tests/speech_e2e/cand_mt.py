@@ -27,6 +27,7 @@ def main():
     p.add_argument("--out-rows", default="")
     p.add_argument("--no-comet", action="store_true")
     p.add_argument("--silver", action="store_true", help="没有人工译文的句子也算（参考 = 正确原文的译文）")
+    p.add_argument("--lo-th", action="store_true", help="老挝语：另加“识别结果转泰文写法再按泰语翻”的对照")
     p.add_argument("inputs", nargs="+")
     a = p.parse_args()
     import prompts
@@ -47,13 +48,21 @@ def main():
     for r in rows:
         uniq[(r["cand"], r["id"], r.get("cond", "clean"))] = r
     rows = list(uniq.values())
+    if a.lo_th and lang == "lo":   # 试验：老挝文识别结果转泰文写法、按泰语翻（翻译模型对泰文更熟，看嘈杂下能否少丢分）
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bench"))
+        import th2lo
+        ext = [dict(r, cand=r["cand"] + "@泰写", hyp=th2lo.lo2th(r["hyp"]), src_lang="th")
+               for r in rows if th2lo._LAO.search(r["hyp"] or "")]
+        for r in ext:
+            uniq[(r["cand"], r["id"], r.get("cond", "clean"))] = r
+        rows += ext
     gold = {}
     for r in rows:
         gold.setdefault(r["id"], r)
     tgt = "en" if lang == "zh" else "zh"
     jobs = [prompts.base(r["text"], lang, tgt) for r in gold.values()]
     hyp_rows = [r for r in rows if r["hyp"].strip()]
-    jobs += [prompts.base(r["hyp"], lang, tgt) for r in hyp_rows]
+    jobs += [prompts.base(r["hyp"], r.get("src_lang", lang), tgt) for r in hyp_rows]
     print(f"== {lang}：{len(gold)} 句有人工中文参考，候选 {sorted({r['cand'] for r in rows})}，翻译 {len(jobs)} 条", flush=True)
     outs = eb.run_cli(a, [j.replace("\n", "\\n") for j in jobs])
     g_out = {}
