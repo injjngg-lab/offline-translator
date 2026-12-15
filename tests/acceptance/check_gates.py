@@ -13,6 +13,8 @@
      “镜像无需同步:<镜像编号>（理由）”，例如“镜像无需同步:prompt（只改了上文拼接，不涉及提示词文本）”。
   2. 词表 App 副本和源文件内容不一致。
   3. requirements.md / rework-cases.md 引用了 gates.json 里没有的门禁编号。
+  4. 上一轮收尾没写下一轮规划（R24）：delivery-log.md 里最新一轮是 D-N 时，roadmap.md 的“已覆盖到：D-xxx”
+     必须 ≥ D-(N-1)。新一轮开工写 D-N 那条时不会失败；收尾时把 roadmap.md 更新到 D-N。
 """
 import fnmatch
 import json
@@ -118,7 +120,27 @@ def doc_problems():
         for g in set(re.findall(r"\bG-[a-z0-9-]+\b", p.read_text(encoding="utf-8"))):
             if g not in known:
                 probs.append(f"docs/acceptance/{name} 引用了不存在的门禁 {g}")
+    probs += roadmap_problems()
     return probs
+
+
+def roadmap_problems(log_text=None, roadmap_text=None):
+    """R24：每轮收尾必须更新滚动规划。交付记录最新一轮是 D-N 时，roadmap.md 至少要覆盖到 D-(N-1)。"""
+    if log_text is None:
+        p = DOCS / "delivery-log.md"
+        log_text = p.read_text(encoding="utf-8") if p.exists() else ""
+    if roadmap_text is None:
+        p = DOCS / "roadmap.md"
+        if not p.exists():
+            return ["缺少 docs/acceptance/roadmap.md（每轮收尾要写下一轮规划，R24）"]
+        roadmap_text = p.read_text(encoding="utf-8")
+    rounds = [int(n) for n in re.findall(r"^## D-(\d+)\b", log_text, flags=re.M)]
+    m = re.search(r"^已覆盖到：D-(\d+)", roadmap_text, flags=re.M)
+    if not m:
+        return ["docs/acceptance/roadmap.md 缺少“已覆盖到：D-编号”这一行"]
+    if rounds and int(m.group(1)) < max(rounds) - 1:
+        return [f"docs/acceptance/roadmap.md 只覆盖到 D-{int(m.group(1)):03d}，上一轮 D-{max(rounds) - 1:03d} 收尾时没写下一轮规划（R24）"]
+    return []
 
 
 def main(argv):
@@ -158,7 +180,7 @@ def main(argv):
             for p in probs:
                 print(f"- {p}")
         else:
-            print("\n自动检查：镜像同步、词表副本、门禁编号均无问题。")
+            print("\n自动检查：镜像同步、词表副本、门禁编号、滚动规划均无问题。")
     else:
         print(f"改动文件 {len(files)} 个 → 必须过的门禁：")
         for g in gates:
@@ -168,7 +190,7 @@ def main(argv):
             for p in probs:
                 print(f"  ✗ {p}")
         else:
-            print("\n自动检查通过（镜像同步 / 词表副本 / 门禁编号）")
+            print("\n自动检查通过（镜像同步 / 词表副本 / 门禁编号 / 滚动规划）")
     return 1 if probs else 0
 
 
