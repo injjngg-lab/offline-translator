@@ -443,6 +443,35 @@ def concat_items(items, wavs, n, lang, gap=0.4):
     return out, ow
 
 
+def long_dialogs(items, wavs, n, lang, limit, seed=20261215):
+    """长对话（12-15 用户：“日常口语为主，可以加些长对话”）：同一段对话（dlg）里按时间顺序连续 n 句拼成一条，
+    句间停顿按真实对话的样子取 0.3–1.5 秒（固定种子；短于 App 的 1 秒停顿时会被切成一个长段，长于时分开），
+    整条按 App 的收音方式切段识别 → 看长对话里会不会漏句、串句。每个语料最多 limit 条。"""
+    import random
+    rng = random.Random(seed)
+    by = collections.defaultdict(list)
+    for it in items:
+        if it.get("dlg") and it["id"] in wavs:
+            by[(it["corpus"], it["dlg"])].append(it)
+    sep = "" if lang in ("zh", "ja", "th", "lo") else " "
+    out, ow, per = [], {}, collections.Counter()
+    for (cp, dl) in sorted(by, key=str):
+        lst = sorted(by[(cp, dl)], key=lambda r: float(r.get("t0") or 0))
+        for i in range(0, len(lst) - n + 1, n):
+            if limit and per[cp] >= limit:
+                break
+            grp = lst[i:i + n]
+            iid = f"{grp[0]['id']}+长{n}"
+            parts = []
+            for g in grp:
+                parts += [wavs[g["id"]], np.zeros(int(rng.uniform(0.3, 1.5) * SR), np.float32)]
+            ow[iid] = np.concatenate(parts[:-1])
+            out.append(dict(id=iid, corpus=f"{cp}-长对话{n}句", text=sep.join(g["text"] for g in grp), style="long",
+                            dur=len(ow[iid]) / SR, dlg=dl))
+            per[cp] += 1
+    return out, ow
+
+
 def post(text, lang, c=None):
     if c and c["kind"] == "app":
         return ac.post(text, lang, c["opts"]["dir"])
@@ -603,7 +632,9 @@ def cmd_bench(a):
     lang = a.lang
     models = Path(a.models)
     vad = a.vad or str(next(models.rglob("silero_vad.onnx")))
-    items = [x for x in eb.load_items(Path(a.data), lang, a.limit) if x["source"] == "real"]
+    items = [x for x in eb.load_items(Path(a.data), lang, 0 if a.long_dlg else a.limit) if x["source"] == "real"]
+    if a.long_dlg:
+        items = [x for x in items if x.get("dlg")]
     if a.corpora:
         items = [x for x in items if x["corpus"] in a.corpora.split(",")]
     if a.max_items:
@@ -628,6 +659,8 @@ def cmd_bench(a):
     items = [x for x in items if x["id"] in wavs]
     if a.concat > 1:
         items, wavs = concat_items(items, wavs, a.concat, lang)
+    if a.long_dlg:
+        items, wavs = long_dialogs(items, wavs, a.long_dlg, lang, a.limit)
     cnt = collections.Counter(x["corpus"] for x in items)
     print(f"== {lang}：{len(items)} 句 {dict(cnt)} × 条件 {conds}，读取用时 {time.time() - t0:.0f}s", flush=True)
     done = collections.defaultdict(set)
@@ -640,7 +673,7 @@ def cmd_bench(a):
     keys = a.cands.split(",") if a.cands else None
     for c in cands_for(lang, keys, a.group):
         d = models / c["opts"].get("dir", c["key"])
-        k = c["key"] + (f"@连说{a.concat}句" if a.concat > 1 else "")   # 连说结果另记一个名字，不顶掉单句结果
+        k = c["key"] + (f"@连说{a.concat}句" if a.concat > 1 else "") + (f"@长对话{a.long_dlg}句" if a.long_dlg else "")   # 连说结果另记一个名字，不顶掉单句结果
         todo = [(x, cd) for x in items for cd in conds if (x["id"], cd) not in done[k]]
         if not todo:
             print(f"== {k} 已测完", flush=True)
@@ -963,6 +996,7 @@ def main():
     q.add_argument("--threads", type=int, default=4)
     q.add_argument("--budget-min", type=float, default=0)
     q.add_argument("--concat", type=int, default=0, help="每 N 句连成一条（模拟连说多句、长段）")
+    q.add_argument("--long-dlg", type=int, default=0, help="长对话：同一段对话按时间顺序连续 N 句拼成一条（需要 manifest 带 dlg/t0）")
     q.add_argument("--conds", default="clean", help="clean,phone,noisy（非 clean 要设 NOISE_BANK）")
     q.add_argument("--out", required=True)
     q = sp.add_parser("report")

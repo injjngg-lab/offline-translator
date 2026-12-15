@@ -36,6 +36,7 @@ jobs:
       budget: ${{ steps.p.outputs.budget }}
       conds: ${{ steps.p.outputs.conds }}
       concat: ${{ steps.p.outputs.concat }}
+      longdlg: ${{ steps.p.outputs.longdlg }}
       langs: ${{ steps.p.outputs.langs }}
     steps:
       - uses: actions/checkout@v4
@@ -52,11 +53,11 @@ jobs:
           get() { grep -oP "^$1=\K.*" tests/speech_e2e/run-cands.txt 2>/dev/null || true; }
           conds="${{ inputs.conds }}"; LANGS="${{ inputs.langs }}"; concat="${{ inputs.concat }}"
           if [ "${{ github.event_name }}" = push ]; then
-            LANGS="$(get langs)"; cands="$(get cands)"; conds="$(get conds)"; concat="$(get concat)"
+            LANGS="$(get langs)"; cands="$(get cands)"; conds="$(get conds)"; concat="$(get concat)"; longdlg="$(get longdlg)"
             [ -n "$(get limit)" ] && limit="$(get limit)"; [ -n "$(get budget)" ] && budget="$(get budget)"
           fi
           [ -n "$LANGS" ] || LANGS="hi ms"; [ -n "$conds" ] || conds=clean
-          echo "conds=$conds" >> $GITHUB_OUTPUT; echo "concat=${concat:-0}" >> $GITHUB_OUTPUT
+          echo "conds=$conds" >> $GITHUB_OUTPUT; echo "concat=${concat:-0}" >> $GITHUB_OUTPUT; echo "longdlg=${longdlg:-0}" >> $GITHUB_OUTPUT
           M=$(python3 tests/speech_e2e/hims_asr.py plan --langs "$LANGS" --cands "$cands")
           [ -n "$M" ] || { echo "::error::没算出作业组"; exit 1; }
           echo "matrix=$M" >> $GITHUB_OUTPUT
@@ -112,7 +113,7 @@ jobs:
         env: { NOISE_BANK: noise }
         run: |
           python3 tests/speech_e2e/hims_asr.py bench --lang $L --group $G --cands "$CANDS" --data data --models models \
-            --limit ${{ needs.plan.outputs.limit }} --budget-min ${{ needs.plan.outputs.budget }} --conds ${{ needs.plan.outputs.conds }} --concat ${{ needs.plan.outputs.concat }} --out bench-$L-$G.jsonl
+            --limit ${{ needs.plan.outputs.limit }} --budget-min ${{ needs.plan.outputs.budget }} --conds ${{ needs.plan.outputs.conds }} --concat ${{ needs.plan.outputs.concat }} --long-dlg ${{ needs.plan.outputs.longdlg || 0 }} --out bench-$L-$G.jsonl
           python3 tests/speech_e2e/hims_asr.py report --limit ${{ needs.plan.outputs.limit }} --out-md r.md --out-json r.json \
             bench-$L-$G.jsonl fetch-$L-$G.jsonl > /dev/null
           cat r.md >> "$GITHUB_STEP_SUMMARY"
