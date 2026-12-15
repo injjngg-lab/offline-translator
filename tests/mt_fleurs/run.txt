@@ -1,0 +1,5 @@
+# 推送这个文件触发“中文↔五语文本翻译基准”工作流（mt-fleurs.yml）
+# cfgs：q4=App 标准档（Hy-MT3-1.8B Q4_K_M，混元推荐采样）；q4g=同模型贪心；q8=1.8B Q8_0；q8g=Q8_0 贪心；7b=Hy-MT3-7B Q4_K_M（App 高质量档）
+label=r1
+langs=en,ja,th,lo,hi
+cfgs=q4:300,q4g:150,q8:150,q8g:150,7b:100

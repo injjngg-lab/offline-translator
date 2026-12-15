@@ -134,10 +134,14 @@ std::string TranslatorEngine::generate_tokens(const std::string &user_prompt, in
     auto sp = llama_sampler_chain_default_params();
     llama_sampler *smpl = llama_sampler_chain_init(sp);
     llama_sampler_chain_add(smpl, llama_sampler_init_penalties(llama_vocab_n_tokens(vocab_), 64, 1.05f, 0.0f, 0.0f));
-    llama_sampler_chain_add(smpl, llama_sampler_init_top_k(20));
-    llama_sampler_chain_add(smpl, llama_sampler_init_top_p(0.6f, 1));
-    llama_sampler_chain_add(smpl, llama_sampler_init_temp(0.7f));
-    llama_sampler_chain_add(smpl, llama_sampler_init_dist(1234));
+    if (temp_ <= 0.0f) {
+        llama_sampler_chain_add(smpl, llama_sampler_init_greedy());
+    } else {
+        llama_sampler_chain_add(smpl, llama_sampler_init_top_k(top_k_));
+        llama_sampler_chain_add(smpl, llama_sampler_init_top_p(top_p_, 1));
+        llama_sampler_chain_add(smpl, llama_sampler_init_temp(temp_));
+        llama_sampler_chain_add(smpl, llama_sampler_init_dist(1234));
+    }
 
     llama_batch_ext *batch = llama_batch_ext_init(ctx_);
     batch_set_tokens(batch, tokens.data() + n_keep, n_prompt - n_keep, n_keep);

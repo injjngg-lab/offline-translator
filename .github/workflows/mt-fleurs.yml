@@ -1,0 +1,114 @@
+name: 中文↔五语文本翻译基准（FLEURS 人工参考）
+# 中↔英/日/泰/老挝/印地 两个方向，用与 App 相同的推理代码（mt_cli），比较量化（Q4_K_M/Q8_0）、采样/贪心、1.8B/7B。
+# 推送 tests/mt_fleurs/run.txt 触发；报告上传 release speech-e2e：mt-fleurs-<label>-report.md / -summary.json / -items.jsonl（逐条）
+on:
+  push:
+    branches: [ claude/project-thread-t4vosp ]
+    paths: [ 'tests/mt_fleurs/run.txt' ]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: 'mt-fleurs-${{ github.sha }}', cancel-in-progress: true }
+env:
+  GH_TOKEN: ${{ github.token }}
+  REL: speech-e2e
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+      label: ${{ steps.p.outputs.label }}
+      langs: ${{ steps.p.outputs.langs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          get() { grep -oP "^$1=\K.*" tests/mt_fleurs/run.txt; }
+          echo "label=$(get label)" >> $GITHUB_OUTPUT; echo "langs=$(get langs)" >> $GITHUB_OUTPUT
+          python3 - "$(get cfgs)" "$(get langs)" >> $GITHUB_OUTPUT <<'PY'
+          import json, sys
+          cfgs = [c.split(":") for c in sys.argv[1].split(",")]
+          langs = sys.argv[2].split(",")
+          inc = []
+          for c, n in cfgs:
+              for l in langs:   # 每个外语一个作业：X→中 + 中→X
+                  inc.append({"cfg": c, "n": int(n), "lang": l, "dirs": f"{l}2zh,zh2{l}"})
+          print("matrix=" + json.dumps({"include": inc}))
+          PY
+          cat $GITHUB_OUTPUT
+
+  fetch:
+    needs: plan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q "pyarrow<17" numpy
+      - run: python3 tests/mt_fleurs/mt_fleurs.py fetch --langs ${{ needs.plan.outputs.langs }} --out data.jsonl && wc -l data.jsonl
+      - uses: actions/upload-artifact@v4
+        with: { name: mtf-data, path: data.jsonl, retention-days: 30 }
+
+  gen:
+    needs: [ plan, fetch ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy
+      - uses: actions/download-artifact@v4
+        with: { name: mtf-data }
+      - name: 下载翻译模型
+        run: |
+          case "${{ matrix.cfg }}" in
+            q4|q4g) gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf ;;
+            q8|q8g) curl -fsSL --retry 5 -o model.gguf https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q8_0.gguf ;;
+            7b|7bg) curl -fsSL --retry 5 -o model.gguf https://huggingface.co/tencent/Hy-MT3-7B-GGUF/resolve/main/Hy-MT3-7B-Q4_K_M.gguf ;;
+          esac
+          ls -lh model.gguf
+      - uses: actions/cache@v4
+        with: { path: build-host, key: 'mt-cli-${{ runner.arch }}-${{ hashFiles(''app/src/main/cpp/**'', ''tests/host/**'', ''scripts/fetch-deps.sh'') }}' }
+      - name: 编译 mt_cli（与 App 相同的推理代码）
+        run: |
+          ok=$( (echo 'Translate the following segment into Chinese, without additional explanation.\n\nhello' | build-host/mt_cli model.gguf 2 2>/dev/null || true) | grep -c '"out"' || true)
+          if [ "$ok" != 1 ]; then
+            rm -rf build-host; ABIS="" ./scripts/fetch-deps.sh
+            cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
+            cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
+          fi
+      - name: 翻译
+        run: |
+          case "${{ matrix.cfg }}" in *g) export MT_TEMP=0 ;; esac
+          python3 tests/mt_fleurs/mt_fleurs.py gen --data data.jsonl --cli build-host/mt_cli --model model.gguf \
+            --cfg ${{ matrix.cfg }} --dirs ${{ matrix.dirs }} --n ${{ matrix.n }} --out gen-${{ matrix.cfg }}-${{ matrix.lang }}.jsonl
+      - uses: actions/upload-artifact@v4
+        with: { name: 'mtf-gen-${{ matrix.cfg }}-${{ matrix.lang }}', path: 'gen-*.jsonl', retention-days: 30 }
+
+  score:
+    needs: [ plan, gen ]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy "setuptools<70" "pyarrow<17" unbabel-comet --extra-index-url https://download.pytorch.org/whl/cpu
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'mtf-gen-*', merge-multiple: true, path: in }
+      - name: 打分、上传
+        run: |
+          L=${{ needs.plan.outputs.label }}
+          python3 tests/mt_fleurs/mt_fleurs.py score --out-md mt-fleurs-$L-report.md --out-json mt-fleurs-$L-summary.json \
+            --hist mt-fleurs-$L-items.jsonl in/*.jsonl > /dev/null
+          { echo; echo "工作流运行：${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}（提交 ${GITHUB_SHA::7}）"; } >> mt-fleurs-$L-report.md
+          cat mt-fleurs-$L-report.md >> "$GITHUB_STEP_SUMMARY"
+          for i in 1 2 3; do gh release upload $REL mt-fleurs-$L-report.md mt-fleurs-$L-summary.json mt-fleurs-$L-items.jsonl -R ${{ github.repository }} --clobber && break; sleep 15; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'mtf-score', path: 'mt-fleurs-*', retention-days: 30 }

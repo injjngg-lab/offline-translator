@@ -33,6 +33,8 @@ public:
     Stats last_stats() const { return stats_; }
     // 关掉后每句都从头计算提示词（对照测试用）
     void set_reuse_prefix(bool on) { reuse_prefix_ = on; }
+    // 采样方式（对照测试用；App 默认用混元官方推荐参数）：temperature<=0 = 贪心（每步取概率最大的词，结果固定）
+    void set_sampling(float temperature, int top_k, float top_p) { temp_ = temperature; top_k_ = top_k; top_p_ = top_p; }
 
 private:
     llama_model *model_ = nullptr;
@@ -46,6 +48,9 @@ private:
     // 当前 KV 缓存里依次存着哪些 token（位置 0 起）
     std::vector<llama_token> cached_;
     bool reuse_prefix_ = true;
+    float temp_ = 0.7f;
+    int top_k_ = 20;
+    float top_p_ = 0.6f;
 };
 
 size_t complete_utf8_prefix(const std::string &s);
