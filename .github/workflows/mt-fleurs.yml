@@ -26,12 +26,13 @@ jobs:
           echo "label=$(get label)" >> $GITHUB_OUTPUT; echo "langs=$(get langs)" >> $GITHUB_OUTPUT
           python3 - "$(get cfgs)" "$(get langs)" >> $GITHUB_OUTPUT <<'PY'
           import json, sys
-          cfgs = [c.split(":") for c in sys.argv[1].split(",")]
+          cfgs = [(c.split(":") + ["base"])[:3] for c in sys.argv[1].split(",")]   # 模型配置:句数[:提示词方案 base/ctx/talk]
           langs = sys.argv[2].split(",")
           inc = []
-          for c, n in cfgs:
+          for c, n, v in cfgs:
               for l in langs:   # 每个外语一个作业：X→中 + 中→X
-                  inc.append({"cfg": c, "n": int(n), "lang": l, "dirs": f"{l}2zh,zh2{l}"})
+                  inc.append({"cfg": c, "n": int(n), "variant": v, "name": c if v == "base" else f"{c}-{v}",
+                              "lang": l, "dirs": f"{l}2zh,zh2{l}"})
           print("matrix=" + json.dumps({"include": inc}))
           PY
           cat $GITHUB_OUTPUT
@@ -44,7 +45,13 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install -q "pyarrow<17" numpy
-      - run: python3 tests/mt_fleurs/mt_fleurs.py fetch --langs ${{ needs.plan.outputs.langs }} --out data.jsonl && wc -l data.jsonl
+      - name: 取数据（data=fleurs / dlg 日常口语对话 / both）
+        run: |
+          D=$(grep -oP "^data=\K.*" tests/mt_fleurs/run.txt || echo fleurs)
+          : > data.jsonl
+          if [ "$D" != dlg ]; then python3 tests/mt_fleurs/mt_fleurs.py fetch --langs ${{ needs.plan.outputs.langs }} --out f.jsonl && cat f.jsonl >> data.jsonl; fi
+          if [ "$D" != fleurs ]; then python3 tests/mt_fleurs/mt_fleurs.py dlg --langs ${{ needs.plan.outputs.langs }} --out d.jsonl && cat d.jsonl >> data.jsonl; fi
+          wc -l data.jsonl
       - uses: actions/upload-artifact@v4
         with: { name: mtf-data, path: data.jsonl, retention-days: 30 }
 
@@ -85,9 +92,9 @@ jobs:
         run: |
           case "${{ matrix.cfg }}" in *g) export MT_TEMP=0 ;; esac
           python3 tests/mt_fleurs/mt_fleurs.py gen --data data.jsonl --cli build-host/mt_cli --model model.gguf \
-            --cfg ${{ matrix.cfg }} --dirs ${{ matrix.dirs }} --n ${{ matrix.n }} --out gen-${{ matrix.cfg }}-${{ matrix.lang }}.jsonl
+            --cfg ${{ matrix.name }} --variant ${{ matrix.variant }} --dirs ${{ matrix.dirs }} --n ${{ matrix.n }} --out gen-${{ matrix.name }}-${{ matrix.lang }}.jsonl
       - uses: actions/upload-artifact@v4
-        with: { name: 'mtf-gen-${{ matrix.cfg }}-${{ matrix.lang }}', path: 'gen-*.jsonl', retention-days: 30 }
+        with: { name: 'mtf-gen-${{ matrix.name }}-${{ matrix.lang }}', path: 'gen-*.jsonl', retention-days: 30 }
 
   score:
     needs: [ plan, gen ]

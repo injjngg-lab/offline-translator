@@ -10,6 +10,10 @@ FLEURS 是多语平行的（同一个 id 在各语言里是同一句话的人工
   fetch  --out data.jsonl [--n 300]                     下载并配对 → 每行 {id, lang, zh, x}
   gen    --data data.jsonl --cli mt_cli --model m.gguf --cfg 名字 --dirs en2zh,zh2en,... --out out.jsonl [--n 300]
          提示词与 App 一致（prompts.base；不带术语表/成人引导，FLEURS 是新闻百科句）。环境变量 MT_TEMP=0 = 贪心。
+  dlg    --out dlg.jsonl [--langs ...]                  日常口语对话台词（不含亲密类）→ 每行 {id, lang, zh, x, set:"dlg", dlg, zh_prev, x_prev}
+         来源：tests/speech_e2e/scripts、tests/asian4/scripts 里每句带的人写中文（或英文）口语参考；zh.jsonl 的中文真机原文作中→英源句。
+  gen    ... --variant base|ctx|talk                     base=单句（App 不带上文时）；ctx=带同段前 2 句（App 1.8B 涉及中文时的做法）；
+         talk=ctx + “日常口语、像母语者平时说话、不要书面腔”引导（12-15 用户：语音表达要地道）
   score  --out-md r.md --out-json s.json --hist h.jsonl out1.jsonl ...   COMET（wmt22-comet-da）+ chrF + 每句耗时
 """
 import argparse
@@ -76,10 +80,66 @@ def cmd_fetch(a):
             fo.write(json.dumps(r, ensure_ascii=False) + "\n")
 
 
+# ---------------------------------------------------------------- dlg（日常口语对话）
+ROOT = HERE.parents[1]
+DLG_FILES = {l: [ROOT / f"tests/speech_e2e/scripts/{l}.jsonl", ROOT / f"tests/asian4/scripts/{l}.jsonl"]
+             for l in ["en", "ja", "th", "lo", "hi", "vi", "ko"]}
+
+
+def cmd_dlg(a):
+    rows = []
+    for lang in a.langs.split(","):
+        n0 = len(rows)
+        if lang == "en":   # 中文台词（含真机原文）作中→英源句，英文台词（含真机原文）作英→中
+            for r, x_field, zh_is_src in [(f, "text", False) for f in [ROOT / "tests/speech_e2e/scripts/en.jsonl"]] + \
+                                         [(f, "en", True) for f in [ROOT / "tests/speech_e2e/scripts/zh.jsonl"]]:
+                rows += _dlg_rows(r, lang, x_field, zh_is_src)
+        else:
+            for f in DLG_FILES[lang]:
+                if f.exists():
+                    rows += _dlg_rows(f, lang, "text", False)
+        print(f"  {NAMES[lang]}：{len(rows) - n0} 句", flush=True)
+    with open(a.out, "w", encoding="utf-8") as fo:
+        for r in rows:
+            fo.write(json.dumps(r, ensure_ascii=False) + "\n")
+
+
+def _dlg_rows(path, lang, x_field, zh_is_src):
+    """zh_is_src=True：文件是中文台词（text=中文，en=英文参考），只用于中→英；否则 text=外语，zh=中文参考，两个方向都用。"""
+    out, prev = [], collections.defaultdict(list)
+    for r in read_jsonl(path):
+        if r.get("cat") == "intimate":    # 亲密台词归成人入口线程，这里只测日常口语
+            continue
+        zh, x = (r["text"], r.get(x_field)) if zh_is_src else (r.get("zh"), r["text"])
+        if not zh or not x:
+            continue
+        p = prev[r.get("dlg", r["id"])]
+        out.append(dict(id=r["id"], lang=lang, zh=zh, x=x, set="dlg", cat=r.get("cat"), dlg=r.get("dlg"),
+                        only="zh2" if zh_is_src else ("2zh" if lang == "en" else None),
+                        zh_prev=[q[0] for q in p[-2:]], x_prev=[q[1] for q in p[-2:]]))
+        p.append((zh, x))
+    return out
+
+
 # ---------------------------------------------------------------- gen
 def parse_dir(d):
-    s, t = d.split("2")
+    s, t = d.split("@")[0].split("2")
     return s, t
+
+
+def talk_prefix(t):
+    import prompts
+    return (f"这是两个人面对面的日常口语对话。请像{prompts.LANGS[t][0]}母语者平时说话那样翻译：自然、口语化、简短，"
+            "该省略的省略，语气词和称呼按目标语言的习惯说法，不要书面腔，不要逐字直译。\n")
+
+
+def make_prompt(variant, src, s, t, ctx):
+    """base/ctx 与 App 的 OfflineTranslator.buildPrompt 一致（ctx = contextPrompt，只在涉及中文时带上文）"""
+    import prompts
+    use_ctx = variant in ("ctx", "talk") and ctx and (s == "zh" or t == "zh")
+    body = ("\n".join(ctx) + f"\n参考上面的信息，把下面的文本翻译成{prompts.LANGS[t][0]}，注意不需要翻译上文，也不要额外解释：\n" + src) \
+        if use_ctx else prompts.base(src, s, t)
+    return (talk_prefix(t) if variant == "talk" else "") + body
 
 
 def cmd_gen(a):
@@ -93,10 +153,12 @@ def cmd_gen(a):
     for d in a.dirs.split(","):
         s, t = parse_dir(d)
         x = t if s == "zh" else s
-        for r in by[x][:a.n]:
+        rs = [r for r in by[x] if not r.get("only") or (r["only"] == "zh2") == (s == "zh")]
+        for r in rs[:a.n]:
             src, ref = (r["zh"], r["x"]) if s == "zh" else (r["x"], r["zh"])
-            jobs.append(prompts.base(src, s, t))
-            meta.append(dict(id=r["id"], dir=d, src=src, ref=ref))
+            ctx = (r.get("zh_prev") if s == "zh" else r.get("x_prev")) or []
+            jobs.append(make_prompt(a.variant, src, s, t, ctx))
+            meta.append(dict(id=r["id"], dir=d, src=src, ref=ref, set=r.get("set", "fleurs"), cat=r.get("cat")))
     print(f"== {a.cfg}：{len(jobs)} 句（{a.dirs}）", flush=True)
     t0 = time.time()
 
@@ -122,6 +184,8 @@ def cmd_score(a):
         r["chrf"] = round(chrf(r["hyp"], r["ref"]), 1)
     agg = collections.defaultdict(lambda: collections.defaultdict(list))
     for r in rows:
+        if r.get("set", "fleurs") != "fleurs":   # 口语对话单独成组：方向名加 @dlg
+            r["dir"] = r["dir"] + "@" + r["set"]
         g = agg[(r["cfg"], r["dir"])]
         for k in ("comet", "chrf", "ms", "n_gen", "decode_ms", "prefill_ms"):
             if r.get(k) is not None:
@@ -132,9 +196,9 @@ def cmd_score(a):
         if g.get("decode_ms") and g.get("n_gen"):
             summ[cfg][d]["ms_per_tok"] = round(sum(g["decode_ms"]) / max(sum(g["n_gen"]), 1), 1)
     cfgs = sorted(summ)
-    dirs = sorted({d for c in summ.values() for d in c}, key=lambda d: (d.startswith("zh"), d))
-    lines = ["# 中文 ↔ 五语 文本翻译基准（FLEURS 人工参考）", "",
-             "每格：COMET（chrF）· 每句平均耗时 ms。COMET = Unbabel/wmt22-comet-da，参考是 FLEURS 同一 id 的人工译文。", "",
+    dirs = sorted({d for c in summ.values() for d in c}, key=lambda d: ("@" not in d, d.startswith("zh"), d))
+    lines = ["# 中文 ↔ 五语 文本翻译基准（日常口语对话 + FLEURS）", "",
+             "每格：COMET（chrF）· 每句平均耗时 ms。COMET = Unbabel/wmt22-comet-da。口语对话的参考是台词里人写的口语译文（真机原文 + 日常/约会/旅行/快语速/方言台词，不含亲密类）；FLEURS 的参考是同一 id 的人工译文。选方案以口语对话为准。", "",
              "| 方向 | " + " | ".join(cfgs) + " |", "|---|" + "---|" * len(cfgs)]
     for d in dirs:
         s, t = parse_dir(d)
@@ -142,12 +206,16 @@ def cmd_score(a):
         for c in cfgs:
             v = summ[c].get(d)
             cells.append("" if not v else f"{v.get('comet', '-')}（{v['chrf']}）· {v.get('ms', 0):.0f}")
-        lines.append(f"| {NAMES[s]}→{NAMES[t]}（{summ[cfgs[0]].get(d, {}).get('n', '')} 句） | " + " | ".join(cells) + " |")
-    for part, pred in [("外→中 平均", lambda d: d.endswith("2zh")), ("中→外 平均", lambda d: d.startswith("zh2"))]:
+        nn = max((summ[c].get(d, {}).get('n', 0) for c in cfgs), default=0)
+        lines.append(f"| {NAMES[s]}→{NAMES[t]}{'（口语对话）' if '@' in d else '（FLEURS）'}（{nn} 句） | " + " | ".join(cells) + " |")
+    for part, pred in [("口语 外→中 平均", lambda d: "@" in d and d.split("@")[0].endswith("2zh")),
+                       ("口语 中→外 平均", lambda d: "@" in d and d.startswith("zh2")),
+                       ("FLEURS 外→中 平均", lambda d: "@" not in d and d.endswith("2zh")),
+                       ("FLEURS 中→外 平均", lambda d: "@" not in d and d.startswith("zh2"))]:
         cells = []
         for c in cfgs:
             vs = [summ[c][d] for d in summ[c] if pred(d)]
-            if vs and all(v.get("comet") is not None for v in vs):
+            if vs and all(v.get("comet") is not None for v in vs) and len(vs) == sum(1 for d in dirs if pred(d)):
                 cells.append(f"**{sum(v['comet'] for v in vs) / len(vs):.2f}** · {sum(v.get('ms', 0) for v in vs) / len(vs):.0f}")
             else:
                 cells.append("")
@@ -164,7 +232,7 @@ def cmd_score(a):
     if a.hist:   # 逐条留档：每句每个配置一行（项目规矩：每条用例每轮结果都记下来）
         with open(a.hist, "w", encoding="utf-8") as fo:
             for r in rows:
-                fo.write(json.dumps({k: r.get(k) for k in ("cfg", "dir", "id", "comet", "chrf", "ms", "hyp")}, ensure_ascii=False) + "\n")
+                fo.write(json.dumps({k: r.get(k) for k in ("cfg", "dir", "id", "cat", "comet", "chrf", "ms", "hyp")}, ensure_ascii=False) + "\n")
     print("\n".join(lines[:len(dirs) + 10]))
 
 
@@ -175,6 +243,9 @@ def main():
     f.add_argument("--out", required=True)
     f.add_argument("--langs", default=",".join(LANGS_DEFAULT))
     f.add_argument("--cache", default="fleurs-cache")
+    dl = sp.add_parser("dlg")
+    dl.add_argument("--out", required=True)
+    dl.add_argument("--langs", default=",".join(LANGS_DEFAULT))
     g = sp.add_parser("gen")
     g.add_argument("--data", required=True)
     g.add_argument("--cli", required=True)
@@ -183,6 +254,7 @@ def main():
     g.add_argument("--dirs", required=True)
     g.add_argument("--out", required=True)
     g.add_argument("--n", type=int, default=300)
+    g.add_argument("--variant", default="base", choices=["base", "ctx", "talk"])
     g.add_argument("--threads", type=int, default=os.cpu_count() or 4)
     s = sp.add_parser("score")
     s.add_argument("--out-md", required=True)
@@ -191,7 +263,7 @@ def main():
     s.add_argument("--no-comet", action="store_true")
     s.add_argument("inputs", nargs="+")
     a = p.parse_args()
-    {"fetch": cmd_fetch, "gen": cmd_gen, "score": cmd_score}[a.cmd](a)
+    {"fetch": cmd_fetch, "dlg": cmd_dlg, "gen": cmd_gen, "score": cmd_score}[a.cmd](a)
 
 
 if __name__ == "__main__":

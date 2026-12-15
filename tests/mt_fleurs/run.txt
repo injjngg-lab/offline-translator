@@ -1,5 +1,7 @@
-# 推送这个文件触发“中文↔五语文本翻译基准”工作流（mt-fleurs.yml）
-# cfgs：q4=App 标准档（Hy-MT3-1.8B Q4_K_M，混元推荐采样）；q4g=同模型贪心；q8=1.8B Q8_0；q8g=Q8_0 贪心；7b=Hy-MT3-7B Q4_K_M（App 高质量档）
-label=r1
+# 推送这个文件触发 mt-fleurs.yml。cfgs = 模型配置:每方向句数[:提示词方案]，模型配置 q4/q8/7b，加 g = 贪心（MT_TEMP=0）；
+# 提示词方案 base=单句、ctx=带前 2 句上文（App 现在的做法）、talk=ctx+“日常口语、像母语者平时说话”引导。data = fleurs / dlg / both
+# d1（12-15 17:10）：用户要“语音表达要地道、日常口语为主”→ 先在日常口语对话上比提示词和贪心，选口语分最高且不慢的
+label=d1
+data=dlg
 langs=en,ja,th,lo,hi
-cfgs=q4:300,q4g:150,q8:150,q8g:150,7b:100
+cfgs=q4:250:base,q4:250:ctx,q4:250:talk,q4g:250:ctx,q4g:250:talk,7b:120:talk
