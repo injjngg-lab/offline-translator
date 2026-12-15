@@ -1,7 +1,7 @@
 # 推送这个文件触发“识别候选实测”工作流（speech-e2e-hims-asr.yml）
 # D-006L（12-15）：增强老挝/泰/英/印地 识别。错误率 + 识别结果翻成中文的 COMET（cand-mt-<语言>.md）+ 实时率，三种条件
-langs=lo th en hi
-cands=zipth,omni300,omni1b,chanpaai-v2,chanpaai-v2-nolm,omni300-laoft,whisper-turbo-lao,app-th,chaophraya-th,sv2024-en,app-en,canary180m-en,parakeet-v3-en,parakeet110m-en,moonshine-base-en,indicconf-hi,indicconf600-hi
+langs=lo
+cands=zipth,chanpaai-v2,chanpaai-v2-nolm
 conds=clean,phone,noisy
 concat=0
 limit=100
