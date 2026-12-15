@@ -1,5 +1,6 @@
 name: 识别候选实测（sherpa-onnx 2.0.4，可测外放/嘈杂）
-# 候选模型（IndicConformer、印地语 Whisper、Shruti、indic-lekhan、Scicom 马来西亚 Zipformer、mesolitica 马来西亚 Whisper……）
+# 候选模型（IndicConformer、印地语 Whisper、Shruti、indic-lekhan、Scicom 马来西亚 Zipformer、mesolitica 马来西亚 Whisper、
+# 泰语 Typhoon ASR Edge/Realtime、OpenThai2.1 Edge、Pathumma RNNT（NeMo 导出，只对这些候选装 nemo_toolkit）……）
 # 下载 / 转换成 sherpa-onnx int8 → release speech-e2e 的 real-hi / real-ms 真人录音（每个语料最多 limit 句，固定种子，干净录音）
 # → App 方式切段识别 → 词错误率/字错误率/各语料/实时率/大小，和 App 现用 Omnilingual 300M/1B 对照。
 # 结果上传 release speech-e2e：hims-asr-report.md、hims-asr-summary.json、hims-asr-detail.jsonl；pack 里的候选打包 asr-<名字>.tar.bz2。
@@ -93,7 +94,14 @@ jobs:
             pip install -q torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
             pip install -q "transformers==4.46.3" openai-whisper "onnxruntime==1.20.1" safetensors sentencepiece
           fi
-          pip list 2>/dev/null | grep -iE "sherpa|onnx|torch|transformers|whisper|numpy" || true
+          NEMO=$(python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import hims_asr as h;k='$CANDS'.split(',') if '$CANDS' else None;print(int(any(c['src'].startswith('nemo-hf:') for c in h.cands_for('$L',k,'$G'))))")
+          if [ "$NEMO" = 1 ]; then
+            echo "要用 NeMo 把 .nemo 导出成 sherpa（Typhoon / OpenThai / Pathumma）：装 CPU 版 torch + nemo_toolkit[asr]"
+            pip install -q torch==2.7.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+            pip install -q "nemo_toolkit[asr]==2.7.3" sentencepiece
+            pip install -q sherpa-onnx==2.0.4 onnx onnxruntime   # NeMo 依赖可能改了 onnx 版本，再确认一遍
+          fi
+          pip list 2>/dev/null | grep -iE "sherpa|onnx|torch|transformers|whisper|numpy|nemo" || true
       - name: 下载真人录音 real-${{ matrix.lang }}
         run: |
           mkdir -p data/real

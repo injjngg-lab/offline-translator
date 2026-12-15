@@ -40,8 +40,8 @@ DENOISE_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/speech-en
 DENOISERS = {"gtcrn": "gtcrn_simple.onnx", "dpdf": "dpdfnet2.onnx", "dpdfb": "dpdfnet_baseline.onnx"}
 
 # ---------------------------------------------------------------- 候选模型
-# kind：omni / nemo_ctc / zip_tdt / zip_ctc / whisper / moonshine / online_tdt
-# src：k2:<官方包名> | hf:<repo>[/<子目录>] | whisper-hf:<repo>（转换）
+# kind：omni / nemo_ctc / nemo_tdt / zip_tdt / zip_ctc / whisper / moonshine / online_tdt / chanpaai / openthai_ort
+# src：k2:<官方包名> | hf:<repo>[/<子目录>] | whisper-hf:<repo>（转换）| w2v-hf:<repo>（转换）| nemo-hf:<repo>（NeMo 导出）
 # group：CI 作业组（同组在一个作业里依次跑）
 C = {}
 
@@ -151,6 +151,49 @@ cand("whisper-turbo-lao", ["lo"], "whisper", "whisper-hf:AIDC-LAOS/whisper-3-lar
 cand("chaophraya-th", ["th"], "nemo_ctc", "hf:Mahasamut-Lab/chaophraya-asr-th-edge/ctc", {"th": "th"},
      "Chao Phraya ASR th-edge（FastConformer 110M CTC，int8 176 MB，作者 FLEURS 6.3% / LOTUSDIS 近讲 18.4%），CC BY-NC-SA",
      inc=[r"model\.int8\.onnx$", r"tokens\.txt$"])
+# 12-15 再加泰语小模型（手机能跑）。nemo-hf: = 本工作流用 NeMo 把 .nemo 导出成 sherpa int8（hims_asr_nemo_export.py，
+# 作业里才装 torch + nemo_toolkit）。转写器候选可加热词：hotwords= 热词来源（见 hotwords_file()），beam= 束宽。
+TY_EDGE = "typhoon-ai/typhoon-asr-edge"
+cand("typhoon-edge", ["th"], "nemo_tdt", "nemo-hf:" + TY_EDGE, {"th": "th"},
+     "Typhoon ASR Edge（SCB10X，FastConformer 33M，TDT+CTC 混合，这里用 TDT 支贪心；本工作流 NeMo 导出 int8），CC BY-SA 4.0",
+     head="tdt")
+cand("typhoon-edge-ctc", ["th"], "nemo_ctc", "nemo-hf:" + TY_EDGE, {"th": "th"},
+     "Typhoon ASR Edge 的辅助 CTC 头（同一个模型，更快更简单），本工作流 NeMo 导出 int8", head="ctc")
+cand("typhoon-edge-beam", ["th"], "nemo_tdt", "nemo-hf:" + TY_EDGE, {"th": "th"},
+     "Typhoon ASR Edge TDT 束搜索（modified_beam_search 束宽 4，不给热词：和下面给热词的对照）", dir="typhoon-edge", beam=4)
+cand("typhoon-edge-hw", ["th"], "nemo_tdt", "nemo-hf:" + TY_EDGE, {"th": "th"},
+     "Typhoon ASR Edge TDT 束搜索 + 热词（默认：泰语成人词表每个意思前两个说法，hotwords_score 1.5）",
+     dir="typhoon-edge", beam=4, hotwords="adult-core", hw_score=1.5)
+cand("typhoon-edge-k42", ["th"], "nemo_ctc", "hf:krut42/voice-typhoon-edge-th-ctc-int8", {"th": "th"},
+     "Typhoon ASR Edge CTC 头的第三方 sherpa int8 转换（krut42，50 MB，不用装 NeMo；和 typhoon-edge-ctc 应该差不多），CC BY-SA 4.0",
+     inc=[r"model\.int8\.onnx$", r"tokens\.txt$"])
+TY_RT = "scb10x/typhoon-asr-realtime"
+cand("typhoon-rt", ["th"], "nemo_tdt", "nemo-hf:" + TY_RT, {"th": "th"},
+     "Typhoon ASR Realtime（SCB10X，FastConformer-Transducer 114M，RNNT 贪心；本工作流 NeMo 导出 int8），CC BY 4.0",
+     head="tdt")
+cand("typhoon-rt-beam", ["th"], "nemo_tdt", "nemo-hf:" + TY_RT, {"th": "th"},
+     "Typhoon ASR Realtime 束搜索（束宽 4，不给热词）", dir="typhoon-rt", beam=4)
+cand("typhoon-rt-hw", ["th"], "nemo_tdt", "nemo-hf:" + TY_RT, {"th": "th"},
+     "Typhoon ASR Realtime 束搜索 + 热词（泰语成人词表核心说法，hotwords_score 1.5）",
+     dir="typhoon-rt", beam=4, hotwords="adult-core", hw_score=1.5)
+OT21 = "iapp/OpenThai2.1-ASR-Edge-20261205"
+cand("openthai21", ["th"], "nemo_tdt", "nemo-hf:" + OT21, {"th": "th"},
+     "OpenThai2.1 ASR Edge（iApp，FastConformer 33M，TDT+CTC 混合，TDT 支；作者榜单 CER 16.5% vs Typhoon Edge 22.7%；"
+     "本工作流 NeMo 导出 int8），OpenThai Community License 1.1（年收入 1000 万美元以下可商用）", head="tdt")
+cand("openthai21-ctc", ["th"], "nemo_ctc", "nemo-hf:" + OT21, {"th": "th"},
+     "OpenThai2.1 ASR Edge 的 CTC 头（作者说快 1.7 倍、略差），本工作流 NeMo 导出 int8", head="ctc")
+cand("openthai21-hw", ["th"], "nemo_tdt", "nemo-hf:" + OT21, {"th": "th"},
+     "OpenThai2.1 ASR Edge TDT 束搜索 + 热词（泰语成人词表核心说法）", dir="openthai21", beam=4, hotwords="adult-core",
+     hw_score=1.5)
+cand("openthai21-sherpa", ["th"], "nemo_tdt", "hf:ohmeet-com/openthai2.1-asr-edge-sherpa-onnx", {"th": "th"},
+     "OpenThai2.1 ASR Edge 第三方 sherpa 转换（OhMeet，fp32 未量化 141 MB；不用装 NeMo），OpenThai Community License 1.1",
+     inc=[r"^encoder.*\.onnx$", r"^decoder.*\.onnx$", r"^joiner.*\.onnx$", r"^tokens\.txt$"], fix_meta=True)
+cand("openthai21-ort", ["th"], "openthai_ort", "hf:" + OT21 + "/onnx", {"th": "th"},
+     "OpenThai2.1 ASR Edge 作者自带 onnx（encoder + decoder_joint，fp32 141 MB）+ 作者 edge_onnx.py 前端/TDT 贪心（onnxruntime 包装）",
+     inc=[r"^encoder\.onnx$", r"^decoder_joint\.onnx$", r"^edge_onnx\.py$", r"^frontend\.npz$", r"^tokenizer\.model$",
+          r"^meta\.json$"], head="tdt")
+cand("pathumma-rnnt", ["th"], "nemo_tdt", "nemo-hf:nectec/Pathumma-stt-th-fastconformer-rnnt-large", {"th": "th"},
+     "Pathumma STT FastConformer-RNNT large（NECTEC，114M，RNNT 贪心；本工作流 NeMo 导出 int8），CC BY 4.0", head="tdt")
 # 英语：标准档现用 SenseVoice（真人 16.6%），高质量档 Parakeet v2（12.6%）
 cand("sv2024-en", ["en"], "app", "k2:" + ac.M_SENSEVOICE, {"en": "en"}, "App 现用英语标准档：SenseVoice 2024",
      ctrl=True, dir=ac.M_SENSEVOICE)
@@ -260,6 +303,36 @@ def _f(d: Path, pattern, required=True):
     return str(hits[0])
 
 
+def hotwords_file(spec, d: Path, lang):
+    """热词文件（sherpa hotwords_file：一行一个词/短语，可在行尾加 “ :2.0” 单独给分）。spec：
+      adult-core  —— tests/bench 成人词表（lexicon/adult_lexicon.json）里该语言每个意思的前两个说法（泰语约 540 个）
+      adult-all   —— 同上，全部可触发说法（泰语约 1000 个）
+      file:<路径> —— 仓库里自己写的热词文件（相对仓库根目录）
+    环境变量 HOTWORDS_FILE 设了就一律用它（临时换热词不用改代码）。
+    注意：泰语不分词，sherpa 用 bpe.vocab 切热词时会在词首加 ▁，只能匹配到“空格后/句首”的切法，句中连写的词可能加不上分。"""
+    env = os.environ.get("HOTWORDS_FILE")
+    if env or spec.startswith("file:"):
+        src = Path(env) if env else HERE.parents[1] / spec[5:]
+        words = [l.strip() for l in src.read_text("utf-8").splitlines() if l.strip() and not l.startswith("#")]
+        spec = "file"
+    else:
+        sys.path.insert(0, str(HERE.parent / "bench"))
+        import adult_lexicon
+        words = adult_lexicon.hotwords(lang, core=(spec == "adult-core"))
+    # sherpa 2.0.4：只要有一个热词切出 <unk>（词表里没有的字，如 ๊），整个热词表都不用 → 先把含词表外字符的词去掉
+    chars = set()
+    for l in (d / "tokens.txt").read_text("utf-8").splitlines():
+        if l.strip():
+            chars.update(l.rsplit(" ", 1)[0].replace("▁", ""))
+    keep = [w for w in words if all(ch in chars or ch.isspace() for ch in w.split(" :")[0])]
+    drop = [w for w in words if w not in keep]
+    out = d / f"hotwords-{spec}-{lang}.txt"
+    out.write_text("\n".join(keep) + "\n", encoding="utf-8")
+    print(f"  热词 {spec}：{len(keep)} 个 → {out.name}，前 10 个 {keep[:10]}；去掉含词表外字符的 {len(drop)} 个 {drop[:10]}",
+          flush=True)
+    return str(out)
+
+
 class Rec:
     """统一接口：decode(wav) -> 文本"""
 
@@ -307,9 +380,18 @@ class Rec:
             self.stream_opts = {"max_tokens_per_second": "30", "max_context_tokens": "-1"} if lang == "hi" else \
                 {"max_tokens_per_second": "15"}
         elif k == "nemo_tdt":
+            kw = {}
+            if o.get("beam") or o.get("hotwords"):   # 束搜索；给热词时要 bpe.vocab（导出时生成）
+                kw = dict(decoding_method="modified_beam_search", max_active_paths=int(o.get("beam") or 4))
+                if o.get("hotwords"):
+                    kw.update(hotwords_file=hotwords_file(o["hotwords"], d, lang), hotwords_score=float(o.get("hw_score", 1.5)),
+                              modeling_unit="bpe", bpe_vocab=_f(d, "bpe.vocab"))
             self.r = so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                           joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
-                                                          model_type="nemo_transducer")
+                                                          model_type="nemo_transducer", feature_dim=int(o.get("feat", 80)), **kw)
+        elif k == "openthai_ort":
+            import hims_asr_ort
+            self.r = hims_asr_ort.EdgeOrt(d, head=o.get("head", "tdt"), threads=threads)
         elif k == "canary":
             self.r = so.OfflineRecognizer.from_nemo_canary(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                            tokens=tok, src_lang=lang, tgt_lang=lang, num_threads=threads)
@@ -325,7 +407,7 @@ class Rec:
             raise ValueError(k)
 
     def decode(self, wav):
-        if self.c["kind"] == "chanpaai":
+        if self.c["kind"] in ("chanpaai", "openthai_ort"):
             return self.r.decode(wav)
         if self.online:
             s = self.r.create_stream()
@@ -605,6 +687,12 @@ def cmd_fetch(a):
                     add_script_bias(d, c["opts"]["bias"])
             elif src.startswith("hf:"):
                 fetch_hf(src[3:], c["opts"]["inc"], d)
+                if c["opts"].get("fix_meta"):   # 第三方 sherpa NeMo 转写器包：没写 is_tdt 时按 RNNT 解，TDT 模型会全乱
+                    import hims_asr_nemo_export
+                    print("  元数据：", hims_asr_nemo_export.fix_meta(d), flush=True)
+            elif src.startswith("nemo-hf:"):
+                import hims_asr_nemo_export
+                hims_asr_nemo_export.convert(src[len("nemo-hf:"):], d, c["opts"].get("head", "tdt"))
             elif src.startswith("w2v-hf:"):
                 import hims_asr_w2v
                 hims_asr_w2v.convert(src[len("w2v-hf:"):], d)
