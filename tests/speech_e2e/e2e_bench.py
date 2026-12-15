@@ -584,9 +584,14 @@ def cmd_score(a):
                     f = lambda v: "—" if v is None else f"{v:.1f}"  # noqa
                     L.append(f"| {g} | {c} | {len(x)} | {f(cg)} | {f(ch)}{'' if xr else '（以原文译文为参考）'} | {f(loss)} | {f(fg)} / {fh:.1f} | "
                              f"{(f'{100 * sum(kg) / len(kg):.0f}%' if kg else '—')} / {(f'{100 * sum(kh) / len(kh):.0f}%' if kh else '—')} | {ms:.0f}ms |")
-            leak = [r for r in mr if r["source"] == "synth" and (r.get("style") in ("date", "travel", "daily", "work") or r.get("topic") in ("date", "travel", "daily"))
+            norm = [r for r in mr if r["source"] == "synth" and (r.get("style") in ("date", "travel", "daily", "work") or r.get("topic") in ("date", "travel", "daily"))
                     and r.get("mt_adult")]
-            L += ["", f"普通句（约会/旅行/日常）被按成人语境翻的：{len(leak)} 条" + ("（" + "；".join(r["id"] + "/" + r["cond"] for r in leak[:10]) + "）" if leak else ""), ""]
+            # 正确原文也被判成人 = 同一段对话前几句是亲密话，按 App 规则沿用亲密语境（设计如此，外溢另由 G-general 管）；
+            # 只有从录音翻时才被判成人 = 识别错字/乱字带出来的，才算外溢
+            leak = [r for r in norm if not r.get("mt_gold_adult")]
+            L += ["", f"普通句（约会/旅行/日常）因识别错误被按成人语境翻的：{len(leak)} 条" +
+                  ("（" + "；".join(f"{r['id']}/{r['cond']}：{r['hyp'][:30]} → {r.get('mt_hyp', '')[:30]}" for r in leak[:10]) + "）" if leak else "") +
+                  f"；另有 {len(norm) - len(leak)} 条是同一段对话前面有亲密话、按规则沿用亲密语境（正确原文也一样）。", ""]
             s["leak_adult_ctx"] = len(leak)
         # 最差的例子（识别）
         worst = sorted([r for r in ar if r["tier"] == "standard" and r["cond"] == "clean"], key=lambda r: -r["err"])[:15]
