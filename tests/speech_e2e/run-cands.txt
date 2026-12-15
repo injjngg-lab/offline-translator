@@ -1,11 +1,9 @@
 # 推送这个文件触发“识别候选实测”工作流（speech-e2e-hims-asr.yml）
-# D-006L（12-15 22:10）：泰语公平复测——上一轮 app-th/chaophraya 跑的时候口语补充录音（TVSpeech 等）还没并入，和 OpenThai/Typhoon 不是同一批句子。
-# 同一批句子重跑三个；口语录音没有人工译文，翻中文用“正确原文的译文”当参考（silver=1）；Chao Phraya 打包（准备接 App）
-langs=th
-cands=app-th,chaophraya-th,openthai21
-pack=chaophraya-th
-silver=1
-conds=clean,phone,noisy
+# D-006L（12-15 22:15）：印地语 IndicConformer 打包（准备接 App；识别结果翻中文 79.3/73.2/58.7，现用 Omni 300M 69.6/57.3/47.9、1B 74.8/65.3/54.6）
+langs=hi
+cands=indicconf-hi
+pack=indicconf-hi
+conds=clean
 concat=0
-limit=40
-budget=120
+limit=5
+budget=20
