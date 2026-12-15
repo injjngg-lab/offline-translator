@@ -17,6 +17,18 @@ import com.offlinetranslator.app.core.Lang
  *   真机 12-14：一整段约会闲聊里有 come over、flirting 两个多义说法，被带进成人语境，“Good, sit.”翻成“乖孩子”；
  * - 换了语言对、清空对话也退出（[reset]）。
  * 设置里可改成“始终按亲密对话翻译”。
+ *
+ * 词表认不出的（没有直白词的暗示句、只含撞车词的床上短句）靠“热度”（D-005）：
+ * 每句话由 [IntimacyScorer] 打一个校准分 c，e = [HEAT_CAP_POS]（词表认定是成人话）或 c − [HEAT_OFF]（夹在 ±上限之间）；
+ * 热度 h = [HEAT_LAMBDA]·h + e（夹在 0 和 [HEAT_CAP_POS] 之间，聊得再久也不会越积越高，话题一换马上能退出），h 超过 [HEAT_THETA] 这句就按成人语境翻。
+ * 词表没认定的话，单独一句最多加 [HEAT_CAP_LINE]（进不去，至少要连着两句有意思的话），除非分数高到 [HEAT_SINGLE]；
+ * 明显的普通话是负分，会把热度拉下来。和上面的词表规则是“或”的关系。
+ * 反过来也用它把关：对话还没热起来时，词表认定的成人话如果整句分数低于 [HEAT_DOUBT]（明显是普通话，多半是识别听错了一个字、
+ * 人名撞车、转述新闻），不凭它进入（真机/整链路测试出过：嘈杂环境把“cà phê”听成脏字，后面一段普通对话被带偏）。
+ * 和词表规则一样守两条：长句分数低于 [HEAT_EXIT]（明显是普通话）热度清零；一大段话（超过 [PASSAGE_UNITS]）不因为热度进入。
+ * 这种语言没有打分模型（韩语、印地语、马来语）或模型没加载时，这句话不动热度、只按词表规则。
+ * 参数由 tests/bench/intimacy/tune_rule.py 在“纯普通对话误判 0、连续字幕流每 10 万句触发不超过 5 句”的前提下调出，
+ * 对照实现 tests/bench/dialogue_entry.py 的 Ctx，AdultContextEntryTest 逐句核对。
  */
 object AdultContext {
     /** 最近多少句里出现过明确成人说法，才让只在成人语境算数的说法生效 */
@@ -32,6 +44,24 @@ object AdultContext {
     /** 超过这么多字算一大段话：只看自己有没有明确成人说法 */
     const val PASSAGE_UNITS = 80
 
+    /** 热度每过一句乘多少 */
+    const val HEAT_LAMBDA = 0.9
+    /** 校准分减去这么多才算进热度（普通句子大多在这条线以下，贡献是负的） */
+    const val HEAT_OFF = 0.25
+    /** 热度超过这么多就按成人语境翻 */
+    const val HEAT_THETA = 1.0
+    /** 一句话最多把热度拉低 / 抬高这么多；热度本身也封顶在 HEAT_CAP_POS */
+    const val HEAT_CAP_NEG = 0.5
+    const val HEAT_CAP_POS = 1.5
+    /** 词表认定是成人话、但整句校准分低到这个数以下，而且前面没在聊这些：多半是听错字或在讲别的事，不算 */
+    const val HEAT_DOUBT = -1.0
+    /** 词表没认定的一句话最多把热度抬高这么多（低于门槛：单独一句进不去，至少要连着两句）…… */
+    const val HEAT_CAP_LINE = 0.95
+    /** ……除非这句的校准分高到这个数（普通句子里大约十万句才有一句），才可以单独一句就进 */
+    const val HEAT_SINGLE = 1.5
+    /** 长句的校准分低于这么多（不在普通句子最像的那 1% 里）：话题换了，热度清零 */
+    const val HEAT_EXIT = 0.0
+
     @Volatile var always: Boolean = false
 
     private val recent = ArrayDeque<Pair<Long, Boolean>>()
@@ -41,6 +71,8 @@ object AdultContext {
     private var hotAt = Long.MIN_VALUE
     /** 那之后连续来了几句没有任何成人说法的话 */
     private var neutralStreak = 0
+    private var heat = 0.0
+    private var lastAt = Long.MIN_VALUE
 
     private fun windowActive(now: Long) = recent.any { (t, adult) -> adult && now - t <= WINDOW_MS }
 
@@ -51,8 +83,14 @@ object AdultContext {
         if (key == lastKey) return always || lastResult
         lastKey = key
         val glossary = TermGlossary.current
-        val own = glossary?.isAdult(text, from) ?: false
         val active = windowActive(now)
+        // 热度：隔了很久（超过 WINDOW_MS）从头算
+        if (lastAt != Long.MIN_VALUE && now - lastAt > WINDOW_MS) heat = 0.0
+        lastAt = now
+        val c = IntimacyScorer.current?.score(text, from.code)
+        // 冷启动时一句明显的普通话里冒出一个成人词（听错字、人名、转述新闻）：不凭它进入
+        val doubt = c != null && c < HEAT_DOUBT && heat <= 0.0 && !active
+        val own = !doubt && (glossary?.isAdult(text, from) ?: false)
         val units = SpeechSegmenter.units(text, from.code)
         val long = units > LONG_UNITS
         val hits = if (own || !active) 0 else glossary?.contextHits(text, from) ?: 0
@@ -78,14 +116,45 @@ object AdultContext {
         }
         recent.addLast(now to own)
         while (recent.size > WINDOW_TURNS) recent.removeFirst()
-        lastResult = result
-        return always || result
+        var warm = false
+        if (c != null) {
+            val e = if (own) HEAT_CAP_POS
+            else (c - HEAT_OFF).coerceIn(-HEAT_CAP_NEG, if (c >= HEAT_SINGLE) HEAT_CAP_POS else HEAT_CAP_LINE)
+            heat = (HEAT_LAMBDA * heat + e).coerceIn(0.0, HEAT_CAP_POS)
+            // 长句、明显是普通话：话题换了
+            if (!own && long && c < HEAT_EXIT) heat = 0.0
+            // 一大段话只看自己有没有明确成人说法
+            warm = heat > HEAT_THETA && (own || units <= PASSAGE_UNITS)
+        }
+        lastResult = result || warm
+        return always || lastResult
     }
 
     /** 不登记，只看：现在是否还在一场成人对话里（识别结果纠错用，这时还没到翻译那一步） */
     @Synchronized
     fun peek(text: String, from: Lang, now: Long = System.currentTimeMillis()): Boolean =
         always || (TermGlossary.current?.isAdult(text, from) ?: false) || windowActive(now)
+
+    /** 当前状态的一份拷贝（停顿时提前翻译用：提前翻的那句最后没用上时，用 [restore] 退回去，免得同一句话算两次热度） */
+    class Snapshot internal constructor(
+        internal val recent: List<Pair<Long, Boolean>>, internal val lastKey: String?, internal val lastResult: Boolean,
+        internal val hotAt: Long, internal val neutralStreak: Int, internal val heat: Double, internal val lastAt: Long,
+    )
+
+    @Synchronized
+    fun snapshot(): Snapshot = Snapshot(recent.toList(), lastKey, lastResult, hotAt, neutralStreak, heat, lastAt)
+
+    @Synchronized
+    fun restore(s: Snapshot) {
+        recent.clear()
+        recent.addAll(s.recent)
+        lastKey = s.lastKey
+        lastResult = s.lastResult
+        hotAt = s.hotAt
+        neutralStreak = s.neutralStreak
+        heat = s.heat
+        lastAt = s.lastAt
+    }
 
     @Synchronized
     fun reset() {
@@ -94,6 +163,8 @@ object AdultContext {
         lastResult = false
         hotAt = Long.MIN_VALUE
         neutralStreak = 0
+        heat = 0.0
+        lastAt = Long.MIN_VALUE
     }
 
     /** 语气引导（必须与 tests/adult_dialogue/prompts.py 的 style_prefix 一致） */

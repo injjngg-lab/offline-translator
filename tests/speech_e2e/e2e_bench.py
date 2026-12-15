@@ -284,7 +284,7 @@ def cmd_mt(a):
     import prompts  # noqa
     import segment  # noqa
     import adult_lexicon  # noqa
-    from eval import app_plan, clean  # noqa
+    from eval import app_plan_after, clean  # noqa
     from mt_eval import ctx_prompt  # noqa
     lang = a.lang
     rows = [r for f in a.inputs for r in read_jsonl(f) if r["lang"] == lang]
@@ -320,9 +320,9 @@ def cmd_mt(a):
         return s[-40:] if lang in ("zh", "ja", "th") else " ".join(s.split()[-40:])
 
     def build(text, prev, tgt):
-        """与 App 一致：成人语境判断（同一段对话前 6 句）、分句、术语表、带前 2 句上文（非成人句去掉带成人说法的上文）"""
-        hot = any(adult_lexicon.is_adult(p, lang) for p in prev[-6:])
-        adult, segs = app_plan(text, lang, hot)
+        """与 App 一致：成人语境判断（把同一段对话前面各句照 App 的规则逐句过一遍：词表规则 + 打分模型的热度）、
+        分句、术语表、带前 2 句上文（非成人句去掉带成人说法的上文）"""
+        adult, segs = app_plan_after(text, lang, prev)
         ctx = prev if adult else [p for p in prev if not adult_lexicon.is_adult(p, lang)]
         ctx = [tail(p) for p in ctx[-2:]] if a.context else []
         out = []
@@ -351,7 +351,7 @@ def cmd_mt(a):
             hist[("gold",) + gkey].append(r["text"])
         prev_g = gold_seen[r["id"]]
         prev_h = hist[key]
-        gk = (r["text"], tuple(prev_g[-6:]), r["tgt"])
+        gk = (r["text"], tuple(prev_g), r["tgt"])
         if gk not in gold_cache:
             adult, segs, ps = build(r["text"], prev_g, r["tgt"])
             gold_cache[gk] = len(meta)

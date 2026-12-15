@@ -22,7 +22,7 @@ sys.path.insert(0, str(HERE.parent / "adult_dialogue"))
 import prompts  # noqa: E402
 import segment  # noqa: E402
 import adult_lexicon  # noqa: E402
-from eval import app_plan, clean  # noqa: E402
+from eval import app_plan_after, clean  # noqa: E402
 
 NAMES = {"ja": "日语", "ko": "韩语", "th": "泰语", "vi": "越南语", "zh": "中文"}
 
@@ -44,8 +44,9 @@ def plan_rows(lang):
         for r in rows:
             src, ref = (r["text"], r["zh"]) if direction == "x2zh" else (r["zh"], r["text"])
             prev = hist[r["dlg"]]
-            hot = any(adult_lexicon.is_adult(p, s) for p in prev[-6:])
-            cases.append(dict(id=r["id"], cat=r["cat"], dir=direction, s=s, t=t, src=src, ref=ref, hot=hot, prev=list(prev)))
+            # 是否按成人语境翻：把同一段对话前面各句照 App 的规则逐句过一遍（词表规则 + 打分模型的热度）
+            adult, segs = app_plan_after(src, s, prev)
+            cases.append(dict(id=r["id"], cat=r["cat"], dir=direction, s=s, t=t, src=src, ref=ref, adult=adult, segs=segs, prev=list(prev)))
             prev.append(src)
     return cases
 
@@ -56,7 +57,7 @@ def gen(cli, model, threads, lang, variants, out):
     for v in variants:
         nctx = {"prod": 0, "ctx": 2, "ctx4": 4}[v]
         for ci, c in enumerate(cases):
-            adult, segs = app_plan(c["src"], c["s"], c["hot"])
+            adult, segs = c["adult"], c["segs"]
             for k, x in enumerate(segs):
                 pre = (prompts.style_prefix(c["s"], c["t"]) if adult else "") + prompts.terms_prefix(
                     adult_lexicon.glossary(x, c["s"], c["t"], adult=adult))
@@ -79,7 +80,7 @@ def gen(cli, model, threads, lang, variants, out):
     with open(out, "w", encoding="utf-8") as fo:
         for (v, ci), a in acc.items():
             c = cases[ci]
-            segs = app_plan(c["src"], c["s"], c["hot"])[1]
+            segs = c["segs"]
             text = (segment.join([segment.polish(o, x, c["s"], c["t"], sole=len(segs) == 1) for o, x in zip(a["parts"], segs)], c["t"])
                     if (a["adult"] or len(segs) > 1) else a["parts"][0])
             fo.write(json.dumps(dict(model=Path(model).stem if not os.environ.get("MODEL_NAME") else os.environ["MODEL_NAME"],

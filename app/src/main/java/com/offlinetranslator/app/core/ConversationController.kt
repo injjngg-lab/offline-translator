@@ -6,6 +6,7 @@ import com.offlinetranslator.app.history.HistoryStore
 import com.offlinetranslator.app.audio.AudioCapture
 import com.offlinetranslator.app.model.ModelCatalog
 import com.offlinetranslator.app.model.ModelManager
+import com.offlinetranslator.app.mt.AdultContext
 import com.offlinetranslator.app.mt.OfflineTranslator
 import com.offlinetranslator.app.mt.OnlineTranslator
 import com.offlinetranslator.app.mt.Turn
@@ -15,6 +16,9 @@ import com.offlinetranslator.app.tts.Speaker
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
@@ -25,6 +29,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
@@ -91,6 +97,9 @@ class ConversationController(context: Context, val settings: Settings, val model
 
         /** 译文逐字显示时，最快多久刷新一次界面（太频繁会让整个列表反复重画、画面发闪） */
         private const val PARTIAL_UI_MS = 50L
+
+        /** 停顿时提前识别：提前那路的停顿判断比正式的短多少秒（实测见 tests/speech_e2e/early_asr_bench.py） */
+        const val EARLY_ASR_LEAD_SECONDS = 0.5f
     }
 
     // 任何后台异常都只提示，不让 App 闪退
@@ -157,6 +166,33 @@ class ConversationController(context: Context, val settings: Settings, val model
     }
 
     private val segments = Channel<Segment>(Channel.UNLIMITED)
+
+    /**
+     * 停顿时提前识别（R29）：说话检测停顿到一半先切出的候选音频，在后台先识别。正式那段切出来时，
+     * 只有音频逐个采样完全一样（同一方、同样的语种参考）才用这个结果，所以识别结果和原来必然一样。见 [AudioCapture] / EarlyCut。
+     */
+    private class EarlyAsr(val audio: FloatArray, val side: Side?, val hint: Lang?, val result: Deferred<Pair<Lang, String>>)
+    @Volatile private var early: EarlyAsr? = null
+
+    /**
+     * 停顿时提前翻译（R29，接着提前识别做）：提前识别出了字、前面又没有别的句子在处理时，马上在后台把它翻好。
+     * 正式那句识别出的文字、语言方向和它一样（中间也没有并句）就直接用这份译文，否则作废，
+     * 并把亲密语境退回提前翻译之前的状态（[AdultContext.snapshot]），所以结果和不提前时一样。
+     * 离线翻译模型同一时间只跑一句：提前翻译和正式翻译都在 [mtLock] 里跑。
+     */
+    private class EarlyMt(val text: String, val from: Lang, val to: Lang) {
+        lateinit var job: Deferred<String>
+        /** 开始翻译前的亲密语境；还没开始就被取消时是 null（不用退回） */
+        @Volatile var before: AdultContext.Snapshot? = null
+        /** 退回亲密语境，只退一次 */
+        fun rollback() = synchronized(this) { before?.let { AdultContext.restore(it) }; before = null }
+        var partial: String = ""
+        /** 正式那句接手后，把后续的流式译文转给它（和 partial 一起在 synchronized(this) 里读写） */
+        var listener: ((String) -> Unit)? = null
+    }
+    @Volatile private var specMt: EarlyMt? = null
+    private val specLock = Any()
+    private val mtLock = Mutex()
     /** 每次打断朗读加一；正在翻译的句子据此不再把后续分句送去朗读 */
     @Volatile private var speakGeneration = 0
     /** 最近送去朗读的是哪一方的话（念完后自动切换到另一方用） */
@@ -187,7 +223,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         scope.launch {
             for (s in segments) {
                 // 先标记“正在处理”再减排队数，中间不留“既没排队也没在处理”的空档
-                processingId = s.id
+                // （和 startEarlyMt 用同一把锁：提前翻译要么在这之前登记好、由这一句接手，要么看到正在处理就不做）
+                synchronized(specLock) { processingId = s.id }
                 queued.decrementAndGet()
                 // 单句出任何错都只影响这一句，处理循环必须活着，后面的话照常翻译
                 try {
@@ -423,6 +460,8 @@ class ConversationController(context: Context, val settings: Settings, val model
                 onLevel = { lv -> if (session == listenSession) _state.update { it.copy(level = lv) } },
                 onSpeechStart = { if (session == listenSession) _state.update { it.copy(hearingSpeech = true) } },
                 onSegment = { samples -> if (take != null) onManualSegment(take, samples) else onSegment(side, samples) },
+                earlySilence = if (take == null && settings.earlyAsr) earlySilenceFor(settings.silenceSeconds) else 0f,
+                onEarlySegment = { samples -> if (session == listenSession) onEarlySegment(side, samples) },
                 onSpeechEnd = { if (session == listenSession) _state.update { it.copy(hearingSpeech = false) } },
                 onError = { msg ->
                     take?.failed = true
@@ -441,6 +480,117 @@ class ConversationController(context: Context, val settings: Settings, val model
             if (side == null) recognizer.preloadAuto(settings.myLang, settings.partnerLang) else recognizer.preload(langOf(side))
         }
     }
+
+    /**
+     * 提前那路的停顿判断：比正式的短 [EARLY_ASR_LEAD_SECONDS] 秒（但不短于 0.4 秒，太短的停顿多半是句中换气，白算太多）；
+     * 正式的本来就短（< 0.8 秒）就不提前。
+     * D-006 起连翻译也提前做，提前 0.5 秒比 0.4 秒更划算：命中率 中 86→81%、泰 92→89%、越 75→68%，
+     * 但每次命中多省 0.1 秒（识别 + 翻译一般超过 0.5 秒），三种语言按“命中率 × 提前量”算都是 0.5 秒更快。
+     */
+    private fun earlySilenceFor(silence: Float): Float =
+        if (silence < 0.8f) 0f else (silence - EARLY_ASR_LEAD_SECONDS).coerceAtLeast(0.4f)
+
+    /** 自动模式判断语种时参考的“上一句是谁说的”（提前识别和正式识别必须用同一个参考，结果才一样） */
+    private fun autoHint(): Lang? {
+        // 上一句的朗读还压着，说明多半是同一个人接着说的，这时把参考反过来，判断不了就算同一个人
+        val heldLang = synchronized(holdLock) { hold?.from }
+        return when (heldLang) {
+            null -> lastSpeakerLang()
+            settings.myLang -> settings.partnerLang
+            else -> settings.myLang
+        }
+    }
+
+    /**
+     * 收音线程回调：停顿到一半先切出一段（正式那路还没认定说完）。只在前面没有正在识别/翻译、也没有排队的句子时
+     * 才提前识别，免得和正在进行的翻译抢 CPU；新的候选来了，旧的作废。
+     */
+    private fun onEarlySegment(side: Side?, samples: FloatArray) {
+        if (samples.size < AudioCapture.SAMPLE_RATE * MIN_SEGMENT_SECONDS) return
+        if (queued.get() > 0 || processingId != null) return
+        val hint = if (side == null) autoHint() else null
+        val job = scope.async(Dispatchers.Default, start = CoroutineStart.LAZY) {
+            if (side != null) {
+                val lang = langOf(side)
+                lang to recognizer.recognize(lang, samples)
+            } else {
+                recognizer.recognizeAuto(settings.myLang, settings.partnerLang, samples, hint)
+            }
+        }
+        early?.result?.cancel()
+        val e = EarlyAsr(samples, side, hint, job)
+        early = e
+        job.start()
+        scope.launch { e.awaitOrNull()?.let { startEarlyMt(e, side, it.first, it.second) } }
+    }
+
+    /** 联网翻译开着（会走联网）时不提前翻：联网每句都要花对方的额度，也不占离线模型 */
+    private fun onlineActive(): Boolean = settings.onlineEnabled && online.isConfigured() && Network.isOnline(appContext)
+
+    /** 提前识别出字以后，条件都满足就在后台先翻译（见 [EarlyMt]） */
+    private fun startEarlyMt(e: EarlyAsr, side: Side?, lang: Lang, text: String) {
+        synchronized(specLock) { startEarlyMtLocked(e, side, lang, text) }
+    }
+
+    private fun startEarlyMtLocked(e: EarlyAsr, side: Side?, lang: Lang, text: String) {
+        if (early !== e || queued.get() > 0 || processingId != null) return
+        if (text.isBlank() || SpeechRecognizer.isUnclear(text) || lang == Lang.HI) return
+        if (synchronized(holdLock) { hold } != null || onlineActive()) return
+        val who = side ?: if (lang == settings.myLang) Side.ME else Side.PARTNER
+        val from = langOf(who)
+        if (from != lang) return
+        val to = langOf(other(who))
+        val m = EarlyMt(text, from, to)
+        m.job = scope.async(Dispatchers.Default, start = CoroutineStart.LAZY) {
+            mtLock.withLock {
+                m.before = AdultContext.snapshot()
+                offline.translateStreaming(text, from, to, history()) { p ->
+                    synchronized(m) {
+                        m.partial = p
+                        m.listener?.invoke(p)
+                    }
+                }
+            }
+        }
+        specMt?.let { dropEarlyMt(it) }
+        specMt = m
+        m.job.start()
+    }
+
+    /** 清掉亲密语境；正在跑的提前翻译一并作废（等它停下再清一次，免得它在清完之后又记进一句） */
+    private fun resetAdultContext() {
+        specMt?.let { specMt = null; it.job.cancel() }
+        AdultContext.reset()
+        scope.launch(start = CoroutineStart.UNDISPATCHED) { mtLock.withLock { AdultContext.reset() } }
+    }
+
+    /** 作废一份提前翻译：停掉它，并把亲密语境退回它开始之前（在 [mtLock] 里排队做，排在之后的翻译前面） */
+    private fun dropEarlyMt(m: EarlyMt) {
+        m.job.cancel()
+        // UNDISPATCHED：当场排进 mtLock 的队，保证排在之后开始的翻译前面（Mutex 先来先得）
+        scope.launch(start = CoroutineStart.UNDISPATCHED) { mtLock.withLock { m.rollback() } }
+    }
+
+    /** 同上，但等它真的停下、退回完了再返回（正式翻译之前用） */
+    private suspend fun dropEarlyMtNow(m: EarlyMt) {
+        m.job.cancel()
+        runCatching { m.job.join() }
+        mtLock.withLock { m.rollback() }
+    }
+
+    /** 取走和这一段音频完全一样的提前识别结果；对不上的作废 */
+    private fun takeEarly(seg: Segment, hint: Lang?): EarlyAsr? {
+        val e = early ?: return null
+        early = null
+        val same = seg.more.isEmpty() && e.side == seg.side && e.hint == hint &&
+            e.audio.size == seg.samples.size && e.audio.contentEquals(seg.samples)
+        if (!same) e.result.cancel()
+        return e.takeIf { same }
+    }
+
+    /** 等提前识别的结果；它出错或被取消就返回 null，照原来的方式再识别一次 */
+    private suspend fun EarlyAsr.awaitOrNull(): Pair<Lang, String>? =
+        try { result.await() } catch (e: Throwable) { rethrowIfStopped(e); null }
 
     /** 收音线程回调：一句话说完 */
     private fun onSegment(side: Side?, samples: FloatArray) {
@@ -555,7 +705,7 @@ class ConversationController(context: Context, val settings: Settings, val model
     fun clear() {
         interruptSpeaking()
         // 清空对话就是另起话题：不把前面的亲密语境带过来
-        com.offlinetranslator.app.mt.AdultContext.reset()
+        resetAdultContext()
         _state.update { it.copy(messages = emptyList()) }
         // 清空屏幕后另起一段对话记录
         scope.launch { runCatching { historyStore.startSession(settings.myLang, settings.partnerLang) } }
@@ -567,7 +717,7 @@ class ConversationController(context: Context, val settings: Settings, val model
     fun onLanguagesChanged() {
         stopListening()
         // 换了语言（包括对调）多半是换了场合：不把前面的亲密语境带过来
-        com.offlinetranslator.app.mt.AdultContext.reset()
+        resetAdultContext()
         val langs = listOf(settings.myLang, settings.partnerLang)
         scope.launch(Dispatchers.Default) {
             recognizer.retainOnly(langs)
@@ -579,7 +729,8 @@ class ConversationController(context: Context, val settings: Settings, val model
     fun onQualityTierChanged() {
         onLanguagesChanged()
         scope.launch(Dispatchers.Default) {
-            offline.reset()
+            // 等提前翻译停下再换模型
+            mtLock.withLock { offline.reset() }
         }
     }
 
@@ -611,13 +762,16 @@ class ConversationController(context: Context, val settings: Settings, val model
     private fun langsInUse() = listOf(settings.myLang, settings.partnerLang)
 
     /** “每句耗时”一行：停顿判断 · 排队 · 识别 · 翻译（模型，首字） */
-    private fun timingLine(queued: Long, start: Long, asr: Long, mt: Long, first: Long, done: Long, model: String?): String {
+    private fun timingLine(
+        queued: Long, start: Long, asr: Long, mt: Long, first: Long, done: Long, model: String?,
+        earlyAsr: Boolean = false, earlyMt: Boolean = false,
+    ): String {
         fun sec(a: Long, b: Long) = "%.1fs".format((b - a) / 1e9)
         val parts = mutableListOf("停顿判断 %.1fs".format(settings.silenceSeconds))
         if (start - queued > 100_000_000L) parts += "排队 " + sec(queued, start)
-        parts += "识别 " + sec(start, asr)
+        parts += "识别 " + sec(start, asr) + (if (earlyAsr) "（停顿时已提前识别）" else "")
         val head = if (first > 0) "，首字 " + sec(mt, first) else ""
-        parts += "翻译 " + sec(mt, done) + "（" + (model ?: "?") + head + "）"
+        parts += "翻译 " + sec(mt, done) + "（" + (model ?: "?") + head + "）" + (if (earlyMt) "（停顿时已提前翻译）" else "")
         return parts.joinToString(" · ")
     }
     private fun other(side: Side) = if (side == Side.ME) Side.PARTNER else Side.ME
@@ -625,27 +779,26 @@ class ConversationController(context: Context, val settings: Settings, val model
     private suspend fun process(seg: Segment) {
         _state.update { it.copy(busy = true) }
         val tStart = System.nanoTime()
+        var earlyUsed = false
         try {
             val (side, heardRaw) = try {
                 val known = seg.side
                 if (known != null) {
                     val lang = langOf(known)
-                    val texts = (listOf(seg.samples) + seg.more).map { recognizer.recognize(lang, it) }
+                    val pre = takeEarly(seg, null)?.awaitOrNull()?.second
+                    earlyUsed = pre != null
+                    val texts = pre?.let { listOf(it) } ?: (listOf(seg.samples) + seg.more).map { recognizer.recognize(lang, it) }
                     known to SpeechHold.joinRecognized(texts, lang) { SpeechRecognizer.isUnclear(it) }
                 } else {
                     // 自动模式：识别的同时判断说的是哪种语言，从而知道是谁在说；
-                    // 判断不了时按“轮流说话”参考上一句的说话方。
-                    // 例外：上一句的朗读还压着，说明多半是同一个人接着说的，这时把参考反过来，判断不了就算同一个人
-                    val heldLang = synchronized(holdLock) { hold?.from }
-                    val hint = when (heldLang) {
-                        null -> lastSpeakerLang()
-                        settings.myLang -> settings.partnerLang
-                        else -> settings.myLang
-                    }
+                    // 判断不了时按“轮流说话”参考上一句的说话方（例外见 autoHint）
+                    val hint = autoHint()
                     // 手动结束方式下一轮录音可能有好几块：用最长的一块判断语种，其余各块按这个语种识别
                     val all = listOf(seg.samples) + seg.more
                     val pick = all.indices.maxByOrNull { all[it].size } ?: 0
-                    val (lang, picked) = recognizer.recognizeAuto(
+                    val pre = takeEarly(seg, hint)?.awaitOrNull()
+                    earlyUsed = pre != null
+                    val (lang, picked) = pre ?: recognizer.recognizeAuto(
                         settings.myLang, settings.partnerLang, all[pick], hint,
                     )
                     val texts = all.indices.map { if (it == pick) picked else recognizer.recognize(lang, all[it]) }
@@ -701,9 +854,24 @@ class ConversationController(context: Context, val settings: Settings, val model
                 chunker.push(partial).forEach { speakOrHold(id, it, from, to, side, gen) }
             }
             var viaOnline = false
-            val offlineRun: suspend ((String) -> Unit) -> String = { cb -> offline.translateStreaming(text, from, to, history(), cb) }
-            val finalText: String = try {
-                if (settings.onlineEnabled && online.isConfigured() && Network.isOnline(appContext)) {
+            val offlineRun: suspend ((String) -> Unit) -> String = { cb -> mtLock.withLock { offline.translateStreaming(text, from, to, history(), cb) } }
+            // 停顿时已经提前翻好（或正在翻）这一句：接着用；对不上就作废、退回亲密语境
+            val spec = specMt?.also { specMt = null }
+            val useSpec = spec != null && merged == null && spec.text == text && spec.from == from && spec.to == to && !onlineActive()
+            var specText: String? = null
+            if (spec != null && useSpec) {
+                synchronized(spec) {
+                    spec.listener = onPartial
+                    if (spec.partial.isNotEmpty()) onPartial(spec.partial)
+                }
+                specText = try { spec.job.await() } catch (e: Throwable) { rethrowIfStopped(e); null }
+                if (specText == null) dropEarlyMtNow(spec)
+            } else if (spec != null) {
+                dropEarlyMtNow(spec)
+            }
+            val earlyMtUsed = specText != null
+            val finalText: String = if (specText != null) specText else try {
+                if (onlineActive()) {
                     // 联网优先，离线在后台同时跑：联网失败马上接上离线译文（见 OnlineFirst）
                     val r = OnlineFirst().run(
                         online = { cb -> online.translateStreaming(text, from, to, history(), cb) },
@@ -738,7 +906,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 return
             }
             val timing = if (settings.showTiming) {
-                timingLine(seg.queuedAt, tStart, tAsr, tMt, tFirst, System.nanoTime(), if (viaOnline) "联网" else offline.lastModel)
+                timingLine(seg.queuedAt, tStart, tAsr, tMt, tFirst, System.nanoTime(), if (viaOnline) "联网" else offline.lastModel, earlyUsed, earlyMtUsed)
             } else null
             updateMessage(id) { it.copy(translation = finalText, status = MsgStatus.DONE, online = viaOnline, timing = timing) }
             chunker.flush(finalText).forEach { speakOrHold(id, it, from, to, side, gen) }
@@ -840,6 +1008,9 @@ class ConversationController(context: Context, val settings: Settings, val model
     /** 供自动化测试使用：跳过麦克风，直接把一句录音送进“识别→翻译→朗读”流程 */
     /** side 传 null 表示按自动模式处理（自动判断是谁在说） */
     fun submitAudio(side: Side?, samples: FloatArray) = enqueue(side, samples)
+
+    /** 供自动化测试使用：模拟“停顿到一半先切出的一段”（停顿时提前识别和翻译），之后再用 [submitAudio] 送正式那段 */
+    fun submitEarlyAudio(side: Side?, samples: FloatArray) = onEarlySegment(side, samples)
 
     /** 供自动化截图使用：直接显示一组示例对话 */
     fun showDemoMessages(list: List<Message>) = _state.update { it.copy(messages = list) }

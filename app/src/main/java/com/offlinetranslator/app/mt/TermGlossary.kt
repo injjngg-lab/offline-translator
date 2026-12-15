@@ -152,7 +152,7 @@ class TermGlossary private constructor(
         else (if (src in WORD_LANGS) " $f " else f) in t
 
     private fun prep(text: String, lang: String): String {
-        var t = text.lowercase()
+        var t = lower(text, lang)
         for (b in blockers[lang].orEmpty()) t = t.replace(b, " ".repeat(b.length))
         if (lang in WORD_LANGS) t = " " + t.replace(NON_WORD, " ") + " "
         return t
@@ -165,9 +165,25 @@ class TermGlossary private constructor(
         /** 对应 Python re 的 [^\w]+（Unicode 字母、数字、下划线以外） */
         private val NON_WORD = Regex("[^\\p{L}\\p{N}_]+")
 
+        /**
+         * 与 adult_lexicon.py 的 _lower 一致：小写；老挝文同一个字的两种写法（ຳ 和拆开的 ໍ+າ、ໜ/ໝ/ຫຼ 和 ຫ+ນ/ມ/ລ）
+         * 统一成合一写法（网页语料、人工转写多是拆开的，识别模型多是合一的）
+         */
+        internal fun lower(s: String, lang: String): String {
+            var t = s.lowercase()
+            if (lang == "lo") {
+                t = LO_AM.replace(t, "$1\u0eb3")
+                for ((a, b) in LO_NORM) t = t.replace(a, b)
+            }
+            return t
+        }
+        /** 拆开写时声调符号可能在 ໍ 前也可能夹在 ໍ 和 າ 中间：ນ້ໍາ、ນໍ້າ → ນ້ຳ */
+        private val LO_AM = Regex("\u0ecd([\u0ec8-\u0ecb]?)\u0eb2")
+        private val LO_NORM = listOf("\u0eab\u0e99" to "\u0edc", "\u0eab\u0ea1" to "\u0edd", "\u0eab\u0ea5" to "\u0eab\u0ebc")
+
         /** 与 adult_lexicon.py 的 _norm_form 一致 */
         internal fun normForm(f: String, lang: String): String {
-            val low = f.lowercase()
+            val low = lower(f, lang)
             return if (lang in WORD_LANGS) low.replace(NON_WORD, " ").trim().split(Regex(" +")).filter { it.isNotEmpty() }.joinToString(" ") else low
         }
 
@@ -195,7 +211,7 @@ class TermGlossary private constructor(
             root.optJSONObject("blockers")?.let { b ->
                 for (lang in b.keys()) {
                     val arr = b.getJSONArray(lang)
-                    blockers[lang] = (0 until arr.length()).map { arr.getString(it).lowercase() }.sortedByDescending { it.length }
+                    blockers[lang] = (0 until arr.length()).map { lower(arr.getString(it), lang) }.sortedByDescending { it.length }
                 }
             }
             val ctxExclude = HashMap<String, Set<String>>()
