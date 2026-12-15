@@ -97,6 +97,122 @@
      "unit": "ms"
     }
    }
+  },
+  {
+   "round": "D-005-同批录音重测",
+   "date": "2026-12-15",
+   "source": "host",
+   "commit": "cf796c2",
+   "ref": 84.618,
+   "wavs": [
+    "zh-covost_zh_en-00000.wav",
+    "zh-covost_zh_en-00002.wav",
+    "zh-covost_zh_en-00005.wav"
+   ],
+   "metrics": {
+    "ref_cpu_ms": {
+     "value": 84.618,
+     "unit": "ms"
+    },
+    "vad_ms_per_s": {
+     "value": 3.781,
+     "unit": "ms"
+    },
+    "endpoint_wait_ms": {
+     "value": 1000.0,
+     "unit": "ms"
+    },
+    "asr_zh_ms": {
+     "value": 239.384,
+     "unit": "ms"
+    },
+    "asr_rtf": {
+     "value": 0.04,
+     "unit": "x"
+    },
+    "early_asr_hit": {
+     "value": 0.86,
+     "unit": "ratio"
+    },
+    "mt_first_token_ms": {
+     "value": 112,
+     "unit": "ms"
+    },
+    "mt_short_ms": {
+     "value": 271,
+     "unit": "ms"
+    },
+    "mt_medium_ms": {
+     "value": 744,
+     "unit": "ms"
+    },
+    "text_ready_est_ms": {
+     "value": 1304.5,
+     "unit": "ms"
+    },
+    "first_ready_est_ms": {
+     "value": 1145.5,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-006",
+   "date": "2026-12-15",
+   "source": "host",
+   "commit": "",
+   "ref": 88.793,
+   "wavs": [
+    "zh-covost_zh_en-00000.wav",
+    "zh-covost_zh_en-00002.wav",
+    "zh-covost_zh_en-00005.wav"
+   ],
+   "metrics": {
+    "ref_cpu_ms": {
+     "value": 88.793,
+     "unit": "ms"
+    },
+    "vad_ms_per_s": {
+     "value": 3.94,
+     "unit": "ms"
+    },
+    "endpoint_wait_ms": {
+     "value": 1000.0,
+     "unit": "ms"
+    },
+    "asr_zh_ms": {
+     "value": 248.095,
+     "unit": "ms"
+    },
+    "asr_rtf": {
+     "value": 0.041,
+     "unit": "x"
+    },
+    "early_asr_hit": {
+     "value": 0.81,
+     "unit": "ratio"
+    },
+    "mt_first_token_ms": {
+     "value": 110,
+     "unit": "ms"
+    },
+    "mt_short_ms": {
+     "value": 275,
+     "unit": "ms"
+    },
+    "mt_medium_ms": {
+     "value": 748,
+     "unit": "ms"
+    },
+    "text_ready_est_ms": {
+     "value": 1118.1,
+     "unit": "ms"
+    },
+    "first_ready_est_ms": {
+     "value": 1068.0,
+     "unit": "ms"
+    }
+   }
   }
  ]
 }

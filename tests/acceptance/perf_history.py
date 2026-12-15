@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FILE = ROOT / "tests" / "acceptance" / "history" / "perf.json"
 REF = "ref_cpu_ms"
 # 规则定的等待、比例：不按参照计算折算
-NO_NORM = {"endpoint_wait_ms", "text_ready_est_ms"}
+NO_NORM = {"endpoint_wait_ms", "text_ready_est_ms", "first_ready_est_ms"}
 WORSE = 0.10
 
 
@@ -50,7 +50,7 @@ def record(a):
     d = load()
     d["rounds"] = [r for r in d["rounds"] if not (r["round"] == a.round and r["source"] == src)]
     d["rounds"].append({"round": a.round, "date": datetime.date.today().isoformat(), "source": src, "commit": a.commit or "",
-                        "ref": ref, "metrics": out})
+                        "ref": ref, "wavs": res.get("wavs"), "metrics": out})
     save(d)
     print(f"已记录 {a.round}（{src}）{len(out)} 项 → {FILE.relative_to(ROOT)}")
 
@@ -71,6 +71,8 @@ def compare(a):
     lines = [f"### 各段耗时：{cur['round']}（{cur['source']}，{cur['date']}）" + (f" 对比 {prev['round']}" if prev else "（第一轮，没有可比的）"), "",
              "| 项目 | 这一轮 | 上一轮 | 变化 | 按参照折算的变化 | 结论 |", "| --- | --- | --- | --- | --- | --- |"]
     worse = []
+    if prev and cur.get("wavs") != prev.get("wavs"):
+        lines.insert(1, f"**注意：两轮用的录音不同（{prev.get('wavs')} → {cur.get('wavs')}），识别和估算的几项不可比。**\n")
     for k, v in cur["metrics"].items():
         if k == REF:
             continue

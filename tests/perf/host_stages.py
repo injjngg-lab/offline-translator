@@ -16,6 +16,8 @@
   mt_medium_ms        翻译一个中等长度句子的平均总耗时
   text_ready_est_ms   估算：说完到整句译文出完 = 停顿判断 + 识别（提前识别命中时省掉，最多省 0.5 秒）+ 一个短句翻译
 用法：python3 tests/perf/host_stages.py --models <含 silero_vad.onnx、sherpa-onnx-sense-voice-* 的目录> --wavs <3 个 wav>
+  （每轮用同一批录音才能比：D-006 起固定用 release speech-e2e 中文真人集的 zh-covost_zh_en-00000/00002/00005.wav，
+   录音名记在结果的 wavs 里，perf_history.py 留档时一起记下，换了录音 compare 会提示不可比）
       --mt-cli build-host/mt_cli --mt-model <Hy-MT3-1.8B Q4_K_M.gguf> [--threads 4] [--early-hit 0.82] [--out perf-host.json]
 输出格式和 PerfBenchmarkTest 的 perf-results.json 一样（metrics.{名字}.value/unit/samples），可以直接给 perf_history.py record。
 """
@@ -75,7 +77,8 @@ def main():
     ap.add_argument("--threads", default="4")
     ap.add_argument("--silence", type=float, default=1.0)
     ap.add_argument("--early-hit", type=float, default=0.0, help="提前识别命中率（0 = 没有这个功能）")
-    ap.add_argument("--early-lead", type=float, default=0.5)
+    ap.add_argument("--early-lead", type=float, default=0.5, help="提前那路比正式的停顿判断早多少秒（App 里 EARLY_ASR_LEAD_SECONDS：D-005 0.4，D-006 起 0.5）")
+    ap.add_argument("--early-mt", action="store_true", help="提前识别命中后连翻译也提前做（D-006 起）")
     ap.add_argument("--reps", type=int, default=3)
     ap.add_argument("--out", default="perf-host.json")
     a = ap.parse_args()
@@ -143,13 +146,20 @@ def main():
         m["mt_short_ms"] = metric("ms", st, "一个短句翻译总耗时")
         m["mt_medium_ms"] = metric("ms", mt, "一个中等长度句子翻译总耗时")
         asr = m["asr_zh_ms"]["value"]
-        saved = a.early_hit * min(asr, a.early_lead * 1000)
-        m["text_ready_est_ms"] = metric("ms", [a.silence * 1000 + asr - saved + m["mt_short_ms"]["value"]],
-                                        "估算：说完到整句译文出完 = 停顿判断 + 识别（扣掉提前识别省下的）+ 一个短句翻译")
+        lead = a.early_lead * 1000
+        short, first = m["mt_short_ms"]["value"], m["mt_first_token_ms"]["value"]
+        # 提前识别命中时，停顿判断最后那 lead 毫秒里已经在识别（提前翻译时连翻译也在做），这部分不用等
+        saved = a.early_hit * min(asr + (short if a.early_mt else 0), lead)
+        saved_first = a.early_hit * min(asr + (first if a.early_mt else 0), lead)
+        what = "识别和翻译" if a.early_mt else "识别"
+        m["text_ready_est_ms"] = metric("ms", [round(a.silence * 1000 + asr + short - saved, 1)],
+                                        f"估算：说完到整句译文出完 = 停顿判断 + 识别 + 一个短句翻译（扣掉停顿时提前{what}省下的）")
+        m["first_ready_est_ms"] = metric("ms", [round(a.silence * 1000 + asr + first - saved_first, 1)],
+                                         f"估算：说完到译文出第一个字 = 停顿判断 + 识别 + 译文首字（扣掉停顿时提前{what}省下的）")
     res = {"schema": 1, "source": "host_stages", "timestamp_ms": int(time.time() * 1000),
            "device": {"model": platform.processor() or platform.machine(), "cpus": __import__("os").cpu_count(), "is_emulator": False,
                       "host": True},
-           "metrics": m}
+           "wavs": [Path(w).name for w in a.wavs], "metrics": m}
     Path(a.out).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     for k, v in m.items():
         print(f"{k:22s} {v['value']:>10} {v['unit']}  {v['note']}")

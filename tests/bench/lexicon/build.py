@@ -38,7 +38,9 @@ PREFER = {
 # 抹掉这些普通词后，下面这些说法就可以安全触发了
 BLOCKERS = {"th": ["หีบ", "สตูดิโอ", "นักท่องเที่ยวผู้หญิง", "เหี้ย",
                    # 12-15 影视字幕里撞车的：枯萎（เหี่ยว 里有 หี）、人名 …สแตด…、smoke、惊慌（แตกตื่น）
-                   "เหี่ยว", "สแตด", "สโม้ก", "แตกตื่น"],
+                   "เหี่ยว", "สแตด", "สโม้ก", "แตกตื่น",
+                   # 12-15（D-006）：อม（含/口）、หี、เลีย、ชัก 嵌在普通词里：修理、糖果、澳大利亚、抽屉、缰绳、神秘的香、让/给
+                   "ซ่อม", "ลูกอม", "ออสเตรเลีย", "ลิ้นชัก", "บังเหียน", "หอมลึก", "ยอมให้", "หอมหน่อย", "ยอมหน่อย"],
             "ja": ["フェラーリ", "バチカン", "インポート", "インポーズ", "インポスター", "インポッシブル",
                    # 12-15 日常句子库（Tatoeba）里撞车的：传真、拿铁、皮尔森啤酒、比尔·盖茨、智人、处女作……
                    "ファックス", "カフェラ", "フェラガモ", "ルシフェラ", "ピルスナー", "スピル", "ゲイツ", "ゲイン", "ゲイシャ", "ゲイル",
@@ -69,7 +71,10 @@ BLOCKERS = {"th": ["หีบ", "สตูดิโอ", "นักท่อง�
             # 12-15（D-005）：làm tình nguyện（做志愿者）里碰巧有 làm tình
             "vi": ["tình nguyện"],
             # 12-15（D-005）：ສີ້ນ…（ສິ້ນ 的另一种写法：结束、部分、浪费、商品……）里碰巧有 ສີ້
-            "lo": ["ສີ້ນສຸດ", "ສີ້ນສ່ວນ", "ສີ້ນເປືອງ", "ສີ້ນຄ້າ", "ສີ້ນເຊີງ", "ສີ້ນໄຫມ", "ສີ້ນໄໝ", "ສີ້ນຝ້າ", "ສີ້ນຜືນ", "ສີ້ນປີ", "ສີ້ນລົມ", "ສີ້ງ"]}
+            "lo": ["ສີ້ນສຸດ", "ສີ້ນສ່ວນ", "ສີ້ນເປືອງ", "ສີ້ນຄ້າ", "ສີ້ນເຊີງ", "ສີ້ນໄຫມ", "ສີ້ນໄໝ", "ສີ້ນຝ້າ", "ສີ້ນຜືນ", "ສີ້ນປີ", "ສີ້ນລົມ", "ສີ້ງ",
+                   # 12-15（D-006）：绝望（ສີ້ນຫວັງ/ສິ້ນຫວັງ）、钾（ໂປແຕດຊຽມ 里有 ແຕດ）、石头/水坝名/箱子（ຫີນ、ຫີບ 里有 ຫີ）、
+                   # 水管爆裂（ນ້ຳແຕກ）、糖果（ລູກອົມ 里有 ອົມ）
+                   "ສີ້ນຫວັງ", "ສິ້ນຫວັງ", "ສີ້ນໃຈ", "ໂປແຕດ", "ນ້ຳຫີນ", "ກ້ອນຫີນ", "ຫີບ", "ທໍ່ນ້ຳແຕກ", "ນ້ຳປະປາແຕກ", "ລູກອົມ"]}
 # 12-15：韩语 치한（일치한다、방치한）、정액（월정액、정액 요금）在普通词里太常见，不再当明确说法
 UNAMBIGUOUS = {"th": ["หี", "ตูด"], "ja": ["フェラ", "インポ"], "ko": ["불알", "성병", "애널", "펠라", "리밍"]}
 # 误触发检查（FLEURS 普通句子）里撞车的，强制只作译法不作触发词
@@ -292,8 +297,20 @@ def main():
                              "forms": {l: forms}, "target": {l: forms[0].lstrip("~")}})
     ctx_exclude = merge_phrases(concepts)
     # 放在 merge_phrases 之后：那一步会给缺译法的意思补上译法，这个意思必须保持没有译法
+    # D-006：按场景补的完整说法（entry_phrases.json，见文件里的说明）：trigger 并进“只触发”，evidence 每组一个只在成人语境算数的意思
+    ep = json.load(open(D / "entry_phrases.json", encoding="utf-8"))
+    trig = {l: list(v) for l, v in TRIGGER_ONLY.items()}
+    for l, d in ep.items():
+        if l in LANGS:
+            trig[l] = list(dict.fromkeys(trig.get(l, []) + d.get("trigger", [])))
     concepts.append({"id": "trigger_only", "cat": "触发", "zh_gloss": "只触发、不给译法的完整说法", "en_gloss": "trigger-only phrases",
-                     "forms": {l: list(v) for l, v in TRIGGER_ONLY.items() if l in LANGS}, "target": {}})
+                     "forms": {l: v for l, v in trig.items() if l in LANGS}, "target": {}})
+    for l, d in ep.items():
+        if l not in LANGS:
+            continue
+        for gi, (g, forms) in enumerate(d.get("evidence", {}).items()):
+            concepts.append({"id": f"{l}:ev{gi:02d}", "cat": "证据", "zh_gloss": f"证据说法：{g}", "en_gloss": "evidence-only phrases",
+                             "forms": {l: ["@" + f for f in dict.fromkeys(forms)]}, "target": {}})
     term_only, ctx_only, weak, pair_terms = everyday_levels(concepts)
     out = {"version": 5, "langs": LANGS, "blockers": BLOCKERS, "ctx_exclude": ctx_exclude,
            "term_only": term_only, "ctx_only": ctx_only, "weak": weak, "pair_terms": pair_terms, "concepts": concepts}

@@ -135,6 +135,27 @@ object AdultContext {
     fun peek(text: String, from: Lang, now: Long = System.currentTimeMillis()): Boolean =
         always || (TermGlossary.current?.isAdult(text, from) ?: false) || windowActive(now)
 
+    /** 当前状态的一份拷贝（停顿时提前翻译用：提前翻的那句最后没用上时，用 [restore] 退回去，免得同一句话算两次热度） */
+    class Snapshot internal constructor(
+        internal val recent: List<Pair<Long, Boolean>>, internal val lastKey: String?, internal val lastResult: Boolean,
+        internal val hotAt: Long, internal val neutralStreak: Int, internal val heat: Double, internal val lastAt: Long,
+    )
+
+    @Synchronized
+    fun snapshot(): Snapshot = Snapshot(recent.toList(), lastKey, lastResult, hotAt, neutralStreak, heat, lastAt)
+
+    @Synchronized
+    fun restore(s: Snapshot) {
+        recent.clear()
+        recent.addAll(s.recent)
+        lastKey = s.lastKey
+        lastResult = s.lastResult
+        hotAt = s.hotAt
+        neutralStreak = s.neutralStreak
+        heat = s.heat
+        lastAt = s.lastAt
+    }
+
     @Synchronized
     fun reset() {
         recent.clear()

@@ -246,6 +246,56 @@ class OnDeviceTest {
         assertTrue(m.translation.any { it in '一'..'鿿' })
     }
 
+    /**
+     * 停顿时提前识别和翻译（R29）：先送“停顿到一半切出的一段”，等它在后台识别、翻译完，再送一模一样的正式那段，
+     * 应直接用上提前翻好的译文（耗时一行带“停顿时已提前翻译”），译文照常是中文；
+     * 再试对不上的情况（提前那段只有前一半）：作废提前结果、照常翻译，不能出错。
+     */
+    @Test
+    fun f2_earlyRecognitionAndTranslation() = runBlocking {
+        val wav = File(src, "en.wav")
+        if (!wav.exists()) return@runBlocking
+        val c = app.controller
+        val s = app.settings
+        val oldTiming = s.showTiming
+        s.showTiming = true
+        s.earlyAsr = true
+        try {
+            val audio = readWav16k(wav)
+            suspend fun waitDone() = withTimeout(180_000) {
+                while (c.state.value.messages.lastOrNull()?.status.let { it != MsgStatus.DONE && it != MsgStatus.FAILED }) delay(50)
+            }
+            // 1) 对得上：提前那段 = 正式那段
+            c.clear()
+            c.submitEarlyAudio(Side.PARTNER, audio)
+            delay(20_000)  // 模拟器上识别 + 翻译一句的时间之内足够
+            val t = System.currentTimeMillis()
+            c.submitAudio(Side.PARTNER, audio)
+            waitDone()
+            val hit = c.state.value.messages.last()
+            val hitMs = System.currentTimeMillis() - t
+            log("EARLY hit ($hitMs ms) heard='${hit.source}' translated='${hit.translation}' timing=${hit.timing} error=${hit.error}")
+            assertEquals(hit.error, MsgStatus.DONE, hit.status)
+            assertTrue(hit.translation.any { it in '一'..'鿿' })
+            assertTrue("没用上提前翻译：${hit.timing}", hit.timing?.contains("停顿时已提前翻译") == true)
+            // 2) 对不上：提前那段只有前一半（用户停一下又接着说）
+            c.clear()
+            c.submitEarlyAudio(Side.PARTNER, audio.copyOf(audio.size / 2))
+            delay(3_000)
+            val t2 = System.currentTimeMillis()
+            c.submitAudio(Side.PARTNER, audio)
+            waitDone()
+            val miss = c.state.value.messages.last()
+            log("EARLY miss (${System.currentTimeMillis() - t2} ms) heard='${miss.source}' translated='${miss.translation}' timing=${miss.timing} error=${miss.error}")
+            assertEquals(miss.error, MsgStatus.DONE, miss.status)
+            assertTrue(miss.translation.any { it in '一'..'鿿' })
+            assertTrue("对不上的提前结果不该用：${miss.timing}", miss.timing?.contains("停顿时已提前") != true)
+            assertEquals(hit.source, miss.source)
+        } finally {
+            s.showTiming = oldTiming
+        }
+    }
+
     @Test
     fun g_autoModeDetectsSpeaker() = runBlocking {
         val c = app.controller

@@ -559,9 +559,9 @@ fun SettingsScreen(
                 )
                 RowDivider()
                 SwitchRow(
-                    title = "停顿时提前识别",
-                    subtitle = if (earlyAsr) "说话停顿到一半就先在后台识别，说完更快出字，识别结果不变；稍微多耗一点电"
-                    else "等确认说完才开始识别",
+                    title = "停顿时提前识别和翻译",
+                    subtitle = if (earlyAsr) "说话停顿到一半就先在后台识别、翻译，说完更快出译文，结果不变；稍微多耗一点电"
+                    else "等确认说完才开始识别和翻译",
                     icon = Icons.Outlined.Speed,
                     checked = earlyAsr,
                     onCheckedChange = { earlyAsr = it },

@@ -135,4 +135,30 @@ class AdultContextEntryTest {
         now += 5_000
         assertEquals(false, AdultContext.observe("请问洗手间在哪里", Lang.ZH, now))
     }
+
+    /**
+     * 停顿时提前翻译（R29）：提前翻的那句最后没用上时要把亲密语境退回去（AdultContext.snapshot/restore），
+     * 退回后逐句结论必须和“从没提前翻过”完全一样。
+     */
+    @Test
+    fun snapshotRestoreUndoesSpeculativeSentence() {
+        val lines = listOf("I can't stop thinking about last night.", "I want to taste you again.", "Do you want to come over?", "Where is the train station?")
+        val plain = lines.map { AdultContext.observe(it, Lang.EN, now = 1_000L) }
+        assertTrue("这组台词里应有进入成人语境的：$plain", plain.any { it } && !plain.all { it })
+        AdultContext.reset()
+        val withSpec = lines.map { line ->
+            val s = AdultContext.snapshot()
+            AdultContext.observe("I want you inside me right now", Lang.EN, now = 1_000L)  // 提前翻了半句，后来作废
+            AdultContext.restore(s)
+            AdultContext.observe(line, Lang.EN, now = 1_000L)
+        }
+        assertEquals(plain, withSpec)
+        // 提前翻的正是这一句（用上了）：同一句不重复计热度
+        AdultContext.reset()
+        val reused = lines.map { line ->
+            AdultContext.observe(line, Lang.EN, now = 1_000L)
+            AdultContext.observe(line, Lang.EN, now = 1_000L)
+        }
+        assertEquals(plain, reused)
+    }
 }
