@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 
-def convert(repo, out: Path):
+def convert(repo, out: Path, ops=("MatMul",)):
     import onnx
     import torch
     from huggingface_hub import hf_hub_download
@@ -63,7 +63,7 @@ def convert(repo, out: Path):
         e = mo.metadata_props.add()
         e.key, e.value = k, str(v)
     onnx.save(mo, str(fp))
-    quantize_dynamic(model_input=str(fp), model_output=str(out / "model.int8.onnx"), op_types_to_quantize=["MatMul"],
+    quantize_dynamic(model_input=str(fp), model_output=str(out / "model.int8.onnx"), op_types_to_quantize=list(ops),
                      weight_type=QuantType.QUInt8)
     fp.unlink()
     with open(out / "tokens.txt", "w", encoding="utf-8") as fo:

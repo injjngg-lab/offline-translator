@@ -143,8 +143,12 @@ cand("chanpaai-v2", ["lo"], "chanpaai", "hf:xaphdev/chanpaai-lao-asr-noi-v2", {"
      inc=[r"\.py$", r"tiny_asr\.int8\.onnx$", r"vocab\.json$", r"lm_char\.npz$"], lm=True)
 cand("chanpaai-v2-nolm", ["lo"], "chanpaai", "hf:xaphdev/chanpaai-lao-asr-noi-v2", {"lo": "lo"},
      "chanpaai 老挝语 v2，不用拼写模型（贪心，最快；作者 FLEURS 23.2%）", dir="chanpaai-v2", lm=False)
+cand("chanpaai-sherpa", ["lo"], "omni", "chanpaai-sherpa:xaphdev/chanpaai-lao-asr-noi-v2", {"lo": "lo"},
+     "chanpaai v2 转成 sherpa omnilingual 格式（作者的梅尔前端写进 ONNX 图，贪心、不带拼写模型）——App 现有识别引擎能直接加载的版本")
 cand("omni300-laoft", ["lo"], "omni", "w2v-hf:Phonepadith/omniASR_CTC_300M_v2_Laos", {"lo": "lo"},
      "Omnilingual 300M v2 老挝语微调（补了原版缺的 8 个老挝声调/元音符号；作者自测字错误率 8.2%），本工作流转 sherpa int8")
+cand("omni300-laoft-qc", ["lo"], "omni", "w2v-hf:Phonepadith/omniASR_CTC_300M_v2_Laos", {"lo": "lo"},
+     "同上，卷积特征提取层也量化成 int8（提速试验：原版 int8 只量化了矩阵乘）", qops=("MatMul", "Conv"))
 cand("whisper-turbo-lao", ["lo"], "whisper", "whisper-hf:AIDC-LAOS/whisper-3-large-turbo-lao-finetuned", {"lo": "lo"},
      "Whisper large-v3-turbo 老挝语微调（AIDC-LAOS，0.8B，慢，只当上限参考），本工作流转换 int8", base="turbo")
 # 泰语：泰语排行榜（thai-asr-leaderboard.visai.ai，12-15 查）上手机能跑的小模型
@@ -693,9 +697,15 @@ def cmd_fetch(a):
             elif src.startswith("nemo-hf:"):
                 import hims_asr_nemo_export
                 hims_asr_nemo_export.convert(src[len("nemo-hf:"):], d, c["opts"].get("head", "tdt"))
+            elif src.startswith("chanpaai-sherpa:"):   # chanpaai 前端拼进图里 → sherpa omnilingual 格式（App 现有引擎可直接读）
+                import hims_asr_lao
+                tmp = models / f"_raw_{k}"
+                fetch_hf(src[len("chanpaai-sherpa:"):], [r"tiny_asr\.int8\.onnx$", r"vocab\.json$"], tmp)
+                hims_asr_lao.to_sherpa(tmp, d)
+                shutil.rmtree(tmp, ignore_errors=True)
             elif src.startswith("w2v-hf:"):
                 import hims_asr_w2v
-                hims_asr_w2v.convert(src[len("w2v-hf:"):], d)
+                hims_asr_w2v.convert(src[len("w2v-hf:"):], d, ops=c["opts"].get("qops", ("MatMul",)))
             elif src.startswith("whisper-hf:"):
                 import hims_asr_whisper
                 hims_asr_whisper.convert(src[len("whisper-hf:"):], c["opts"]["base"], d)

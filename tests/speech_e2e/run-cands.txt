@@ -1,7 +1,7 @@
 # 推送这个文件触发“识别候选实测”工作流（speech-e2e-hims-asr.yml）
-# D-006L（12-15）：泰语手机小模型对照（Typhoon Edge/Realtime、OpenThai2.1 Edge、Pathumma；*-hw = 给成人热词）。日常口语录音（conv-th）自动并入，选型以口语语料为准
-langs=th
-cands=app-th,chaophraya-th,typhoon-edge,typhoon-edge-hw,typhoon-edge-k42,typhoon-rt,typhoon-rt-hw,openthai21,openthai21-hw,openthai21-ort,pathumma-rnnt
+# D-006L（12-15 18:00）：老挝语决选——chanpaai 转 sherpa 格式（App 能直接用）是否和原版一样准；微调 Omnilingual 卷积也量化能否提速
+langs=lo
+cands=zipth,chanpaai-v2,chanpaai-sherpa,omni300-laoft,omni300-laoft-qc
 conds=clean,phone,noisy
 concat=0
 limit=100

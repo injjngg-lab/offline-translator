@@ -101,3 +101,109 @@ class Chanpaai:
         lp = self.logp(wav)
         t = self.beam_search(lp, self.tok, self.lm, 0.6, 2.0, 16) if self.lm is not None else self.greedy(lp)
         return postproc(t)
+
+
+# ---------------------------------------------------------------- 转成 sherpa-onnx 能直接读的格式（App 现有识别引擎）
+def frontend_model():
+    """作者的前端（反射补边 → 25 ms 汉宁窗 10 ms 步功率谱 → 80 维 HTK 梅尔 → log(+1e-6) → 整句按维度均值方差归一）写成 ONNX 图：
+    输入 x (1, 采样点) → 输出 feats (1, T, 80)、lens (1,)。短时傅里叶用卷积（核 = 加窗的 cos/sin 基）实现，不依赖 STFT 算子。"""
+    import onnx
+    from onnx import TensorProto as TP, helper as H, numpy_helper as nh
+    k = np.arange(N_FFT // 2 + 1)[:, None]
+    n = np.arange(N_FFT)[None, :]
+    ang = 2 * np.pi * k * n / N_FFT
+    basis = np.concatenate([np.cos(ang), -np.sin(ang)], 0) * _WIN[None, :]          # (402, 400)
+    W = basis[:, None, :].astype(np.float32)                                           # Conv 核 (402, 1, 400)
+    nb = N_FFT // 2 + 1
+    inits = [nh.from_array(W, "stft_w"), nh.from_array(_FB, "mel_fb"),
+             nh.from_array(np.array([0, 0, N_FFT // 2, 0, 0, N_FFT // 2], np.int64), "pads"),
+             nh.from_array(np.array([1], np.int64), "ax1"), nh.from_array(np.array([0], np.int64), "i0"),
+             nh.from_array(np.array([nb], np.int64), "inb"), nh.from_array(np.array([2 * nb], np.int64), "i2nb"),
+             nh.from_array(np.array(1e-6, np.float32), "eps"), nh.from_array(np.array(1e-5, np.float32), "eps2"),
+             nh.from_array(np.array(1.0, np.float32), "one"), nh.from_array(np.array([2], np.int64), "ax2"),
+             nh.from_array(np.array([0, 0, 0, 0, 0, 0], np.int64), "padf0"),
+             nh.from_array(np.array(64, np.int64), "minT")]
+    nodes = [
+        H.make_node("Unsqueeze", ["x", "ax1"], ["x3"]),                                   # (1,1,S)
+        H.make_node("Pad", ["x3", "pads"], ["xp"], mode="reflect"),
+        H.make_node("Conv", ["xp", "stft_w"], ["spec"], strides=[HOP]),                   # (1,402,T)
+        H.make_node("Slice", ["spec", "i0", "inb", "ax1"], ["re"]),
+        H.make_node("Slice", ["spec", "inb", "i2nb", "ax1"], ["im"]),
+        H.make_node("Mul", ["re", "re"], ["re2"]), H.make_node("Mul", ["im", "im"], ["im2"]),
+        H.make_node("Add", ["re2", "im2"], ["pw"]),                                       # (1,201,T)
+        H.make_node("Transpose", ["pw"], ["pwT"], perm=[0, 2, 1]),                        # (1,T,201)
+        H.make_node("MatMul", ["pwT", "mel_fb"], ["mel"]),
+        H.make_node("Add", ["mel", "eps"], ["mel_e"]), H.make_node("Log", ["mel_e"], ["lm"]),
+        H.make_node("ReduceMean", ["lm"], ["mu"], axes=[1], keepdims=1),
+        H.make_node("Sub", ["lm", "mu"], ["c"]),
+        H.make_node("Mul", ["c", "c"], ["c2"]),
+        H.make_node("ReduceSum", ["c2", "ax1"], ["ss"], keepdims=1),
+        H.make_node("Shape", ["lm"], ["shp"]), H.make_node("Gather", ["shp", "ax1"], ["T1"], axis=0),   # (1,) = T
+        H.make_node("Cast", ["T1"], ["Tf"], to=TP.FLOAT),
+        H.make_node("Sub", ["Tf", "one"], ["Tm1"]),
+        H.make_node("Div", ["ss", "Tm1"], ["var"]), H.make_node("Sqrt", ["var"], ["sd"]),
+        H.make_node("Add", ["sd", "eps2"], ["sde"]), H.make_node("Div", ["c", "sde"], ["fn"]),
+        # 不足 64 帧在后面补 0（导出的识别图至少要 64 帧）
+        H.make_node("Squeeze", ["T1"], ["Ts"]),
+        H.make_node("Sub", ["minT", "Ts"], ["need"]), H.make_node("Max", ["need", "i0s"], ["padn"]),
+        H.make_node("Unsqueeze", ["padn", "i0"], ["padn1"]),
+        H.make_node("Concat", ["i0", "i0", "i0", "i0", "padn1", "i0"], ["padv"], axis=0),
+        H.make_node("Pad", ["fn", "padv"], ["feats"]),
+        H.make_node("Identity", ["T1"], ["lens"]),
+    ]
+    inits.append(nh.from_array(np.array(0, np.int64), "i0s"))
+    g = H.make_graph(nodes, "chanpaai_frontend", [H.make_tensor_value_info("x", TP.FLOAT, [1, "S"])],
+                     [H.make_tensor_value_info("feats", TP.FLOAT, [1, "T", N_MELS]), H.make_tensor_value_info("lens", TP.INT64, [1])],
+                     inits)
+    m = H.make_model(g, opset_imports=[H.make_opsetid("", 17)])
+    m.ir_version = 8
+    return m
+
+
+def to_sherpa(src: Path, out: Path):
+    """chanpaai（tiny_asr.int8.onnx + vocab.json）→ sherpa-onnx omnilingual-asr 格式（输入原始采样 x、输出 logits、空白 = 0）。
+    前端拼在图前面；1–3 号特殊符号（<s></s><unk>）压成极小分数，贪心时不会出来。App 里用 from_omnilingual_asr_ctc 直接加载。"""
+    import onnx
+    from onnx import compose, helper as H, numpy_helper as nh
+    src, out = Path(src), Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    fe = frontend_model()
+    am = onnx.load(str(src / "tiny_asr.int8.onnx"))
+    ins = [i.name for i in am.graph.input]
+    outs = [o.name for o in am.graph.output]
+    assert ins[:2] == ["feats", "lens"] and outs[0] == "logp", (ins, outs)
+    ops = {o.domain: o.version for o in am.opset_import}
+    fe.opset_import[0].version = max(17, ops.get("", 17))
+    for o in am.opset_import:
+        if o.domain not in ("", "ai.onnx"):
+            fe.opset_import.append(o)
+    fe.ir_version = am.ir_version
+    m = compose.merge_models(fe, am, io_map=[("feats", "feats"), ("lens", "lens")], prefix1="fe_", prefix2="")
+    itos = json.loads((src / "vocab.json").read_text("utf-8"))
+    V = len(itos)
+    bias = np.zeros(V, np.float32)
+    bias[1:4] = -1e4
+    g = m.graph
+    lp = [o for o in g.output if o.name == "logp"][0]
+    g.initializer.append(nh.from_array(bias, "special_bias"))
+    g.node.append(H.make_node("Add", ["logp", "special_bias"], ["logits"]))
+    while len(g.output):
+        g.output.pop()
+    g.output.append(H.make_tensor_value_info("logits", lp.type.tensor_type.elem_type, [1, "T", V]))
+    old = g.input[0].name   # merge_models 给前端的输入加了前缀 fe_，改回 x（sherpa omnilingual 按位置取输入，名字只为可读）
+    g.input[0].name = "x"
+    for nd in g.node:
+        for i, v in enumerate(nd.input):
+            if v == old:
+                nd.input[i] = "x"
+    for k, v in {"vocab_size": V, "model_type": "omnilingual-asr", "version": "1", "sample_rate": 16000,
+                 "model_author": "xaphdev/chanpaai-lao-asr-noi-v2", "comment": "chanpaai + 内置前端（D-006L）"}.items():
+        e = m.metadata_props.add()
+        e.key, e.value = k, str(v)
+    onnx.checker.check_model(m)
+    onnx.save(m, str(out / "model.int8.onnx"))
+    with open(out / "tokens.txt", "w", encoding="utf-8") as fo:
+        for i, t in enumerate(itos):
+            t = "<blk>" if i == 0 else ("▁" if t == "|" else (t if t.strip() else f"<sp{i}>"))
+            fo.write(f"{t} {i}\n")
+    return out
