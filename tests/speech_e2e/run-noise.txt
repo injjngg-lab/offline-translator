@@ -4,4 +4,4 @@
 label=m2
 runs=zh:app-zh,en:sv2024-en,en:app-en,ja:app-ja,th:app-th,lo:zipth,hi:omni300
 limit=30
-corpora=zh:callhome_zh+magicdata_ramc+wenetspeech_net+fleurs,en:callhome_en+edacc+ami_ihm+fleurs,ja:callhome_ja+magichub_ja+hth_casual+reazonspeech+fleurs,th:lotusdis+lotusdis_val+nexdata_th+porjai_korat+fleurs,lo:lao_stt+lao_thesis+fleurs,hi:conv_hindi+indicvoices_conv+mucs_hinglish+fleurs
+corpora=zh:ramc_long+magicdata_ramc+wenetspeech_net+fleurs,en:edacc+ami_ihm+chime6+fleurs,ja:callhome_ja+magichub_ja+hth_casual+reazonspeech+fleurs,th:lotusdis+lotusdis_val+tvspeech+nexdata_th+isan+fleurs,lo:lao_stt+lao_thesis+fleurs,hi:conv_hindi+indicvoices_conv+mucs_hinglish+fleurs

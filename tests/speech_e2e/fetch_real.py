@@ -415,10 +415,10 @@ def callhome(lang, n):
 
 
 SOURCES_CONV = {
-    "zh": [callhome("zh", 500),
+    # CallHome 中/英的转存是 5–10 分钟一整段、没有分句时间，切不出句子（12-15 实测），只留日语（日语那份是短段）
+    "zh": [
            dict(corpus="ramc_long", kind="ramc", n=600, episodes=True, style="conversational",
                 note="MagicData-RAMC 手机自由对话：每段对话取连续 ~40 句（长对话测试用；可能和 real 里随机抽的 magicdata_ramc 有少量同句）")],
-    "en": [callhome("en", 500)],
     "ja": [callhome("ja", 500),
            dict(corpus="magichub_ja", kind="dialog_files", repo="MagicDataTech/Japanese_Spontaneous_Conversation_Training_Dataset",
                 n=500, per_episode=40, style="conversational", env="mobile-phone",
@@ -668,6 +668,17 @@ class Builder:
                 break
             a = audio.get((c["p"], c["r"])) or {}
             data = a.get("bytes") if isinstance(a, dict) else None
+            if not data and isinstance(a, dict) and a.get("array") is not None:   # 有的数据集存的是采样数组
+                import io
+                import numpy as np
+                arr = np.clip(np.asarray(a["array"], np.float32), -1, 1)
+                bio = io.BytesIO()
+                with wave.open(bio, "wb") as wo:
+                    wo.setnchannels(1)
+                    wo.setsampwidth(2)
+                    wo.setframerate(int(a.get("sampling_rate") or 16000))
+                    wo.writeframes((arr * 32767).astype(np.int16).tobytes())
+                data = bio.getvalue()
             hp = (a.get("path") or "") if isinstance(a, dict) else ""
             if not data and hp.startswith("hf://datasets/"):
                 # 音频没内嵌进 parquet，只给了仓库内路径：hf://datasets/<repo>@<rev>/<file> → resolve 直链
