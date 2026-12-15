@@ -87,7 +87,8 @@ jobs:
           mkdir -p models && cd models
           curl -fsSL -o silero_vad.onnx "$B/silero_vad.onnx"
           for m in $(cd .. && python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import app_chain as a;print(' '.join(a.models_needed('${{ matrix.lang }}')))"); do
-            echo "下载 $m"; curl -fsSL "$B/$m.tar.bz2" | tar xj
+            u=$(cd .. && python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import app_chain as a;print(a.model_url('$m'))")
+            echo "下载 $m ← $u"; curl -fsSL "$u" | tar xj
           done
           find . -name test_wavs -type d -exec rm -rf {} + ; du -sh *
       - name: 识别

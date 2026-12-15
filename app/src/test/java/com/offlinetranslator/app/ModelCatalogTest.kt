@@ -49,7 +49,7 @@ class ModelCatalogTest {
         assertEquals(ModelCatalog.ASR_EN_PARAKEET_06B, ModelCatalog.asrPackFor(Lang.EN, h))
         assertEquals("日语两档都用 HAAS", ModelCatalog.ASR_JA_HAAS, ModelCatalog.asrPackFor(Lang.JA, h))
         assertEquals("越南语两档都用 Zipformer 30M", ModelCatalog.ASR_VI, ModelCatalog.asrPackFor(Lang.VI, h))
-        assertEquals("泰语两档都用 Zipformer", ModelCatalog.ASR_TH, ModelCatalog.asrPackFor(Lang.TH, h))
+        assertEquals("泰语两档都用 Chao Phraya", ModelCatalog.ASR_TH, ModelCatalog.asrPackFor(Lang.TH, h))
         assertTrue("越南语 30M 是 CC-BY-NC-ND，要在说明里注明", ModelCatalog.ASR_VI.note.contains("CC-BY-NC-ND"))
         assertEquals("asr-vi-30m", ModelCatalog.ASR_VI.id)
         assertEquals(ModelCatalog.ASR_VI, ModelCatalog.ASR_VI_30M)
@@ -74,7 +74,9 @@ class ModelCatalogTest {
         assertEquals(ModelCatalog.AsrKind.NEMO_TRANSDUCER, ModelCatalog.asrKind(ModelCatalog.ASR_JA_HAAS))
         assertEquals(ModelCatalog.AsrKind.NEMO_TRANSDUCER, ModelCatalog.asrKind(ModelCatalog.ASR_EN_PARAKEET_06B))
         assertEquals(ModelCatalog.AsrKind.ZIPFORMER_TRANSDUCER, ModelCatalog.asrKind(ModelCatalog.ASR_VI))
-        assertEquals(ModelCatalog.AsrKind.ZIPFORMER_TRANSDUCER, ModelCatalog.asrKind(ModelCatalog.ASR_TH))
+        assertEquals(ModelCatalog.AsrKind.NEMO_CTC, ModelCatalog.asrKind(ModelCatalog.ASR_TH))
+        assertEquals(ModelCatalog.AsrKind.NEMO_CTC, ModelCatalog.asrKind(ModelCatalog.ASR_HI))
+        assertEquals(ModelCatalog.AsrKind.ZIPFORMER_TRANSDUCER, ModelCatalog.asrKind(ModelCatalog.ASR_TH_ZIP))
         // 两档用到的每个识别模型都有对应的加载方式
         // （Whisper 语种判断包不是识别模型，单独加载）
         QualityTier.entries.forEach { t -> ModelCatalog.allAsrPacks(t).filter { it != ModelCatalog.LID_WHISPER }.forEach { ModelCatalog.asrKind(it) } }
@@ -105,11 +107,11 @@ class ModelCatalogTest {
     fun allPacksPerTier() {
         val std = ModelCatalog.allPacks("u", QualityTier.STANDARD).map { it.id }
         assertTrue("标准档不含高质量大模型", std.none { it in setOf("asr-en-parakeet-0.6b", "asr-ko-qwen3") })
-        assertEquals(listOf("asr-sensevoice", "asr-ja-haas", "asr-vi-30m", "asr-th", "asr-omni-300m", "asr-lid-whisper-base"),
-            std.filter { it.startsWith("asr-") })
+        assertEquals(listOf("asr-sensevoice", "asr-ja-haas", "asr-vi-30m", "asr-th-chaophraya", "asr-hi-indicconf", "asr-omni-300m", "asr-th", "asr-lid-whisper-base").toSet(),
+            std.filter { it.startsWith("asr-") }.toSet())
         val high = ModelCatalog.allPacks("u", QualityTier.HIGH).map { it.id }
-        assertEquals(listOf("asr-sensevoice", "asr-en-parakeet-0.6b", "asr-ja-haas", "asr-vi-30m", "asr-th",
-            "asr-omni-1b", "asr-lid-whisper-base").toSet(),
+        assertEquals(listOf("asr-sensevoice", "asr-en-parakeet-0.6b", "asr-ja-haas", "asr-vi-30m", "asr-th-chaophraya",
+            "asr-hi-indicconf", "asr-omni-1b", "asr-th", "asr-lid-whisper-base").toSet(),
             high.filter { it.startsWith("asr-") }.toSet())
         // 实测不如 SenseVoice 的模型已彻底下线，且在启动清理名单里
         for (old in listOf("asr-en-parakeet-110m", "asr-zh-firered", "asr-vi", "tts-kokoro-zh", "asr-ja-parakeet")) {
@@ -178,7 +180,7 @@ class ModelCatalogTest {
     fun packsForPairIncludeEverythingNeeded() {
         val ids = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.TH), "u").map { it.id }
         assertEquals("泰语默认用系统朗读，中文需要 Matcha；中文+泰语的自动模式要 Whisper 复核语种",
-            listOf("vad", "asr-sensevoice", "asr-th", "asr-lid-whisper-base", "mt", "tts-zh"), ids)
+            listOf("vad", "asr-sensevoice", "asr-th-chaophraya", "asr-lid-whisper-base", "mt", "tts-zh"), ids)
         val zhEn = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u").map { it.id }
         assertTrue(zhEn.containsAll(listOf("vad", "asr-sensevoice", "mt", "tts-supertonic")))
         assertEquals("标准档中英共用 SenseVoice", 1, zhEn.count { it.startsWith("asr-") })
@@ -227,14 +229,14 @@ class ModelCatalogTest {
     fun newLanguagesLaoHindiMalay() {
         val s = QualityTier.STANDARD
         val h = QualityTier.HIGH
-        assertEquals(ModelCatalog.ASR_OMNI_300M, ModelCatalog.asrPackFor(Lang.HI, s))
+        assertEquals("印地语两档都用 IndicConformer（D-006L）", ModelCatalog.ASR_HI, ModelCatalog.asrPackFor(Lang.HI, s))
         assertEquals(ModelCatalog.ASR_OMNI_300M, ModelCatalog.asrPackFor(Lang.MS, s))
-        assertEquals(ModelCatalog.ASR_OMNI_1B, ModelCatalog.asrPackFor(Lang.HI, h))
+        assertEquals(ModelCatalog.ASR_HI, ModelCatalog.asrPackFor(Lang.HI, h))
         assertEquals(ModelCatalog.ASR_OMNI_1B, ModelCatalog.asrPackFor(Lang.MS, h))
         assertEquals(ModelCatalog.ASR_LO, ModelCatalog.asrPackFor(Lang.LO, s))
         assertEquals(ModelCatalog.ASR_LO, ModelCatalog.asrPackFor(Lang.LO, h))
         assertEquals(ModelCatalog.AsrKind.OMNILINGUAL_CTC, ModelCatalog.asrKind(ModelCatalog.ASR_OMNI_300M))
-        assertEquals("老挝语用泰语 Zipformer（按翻译 COMET 实测最好）", ModelCatalog.ASR_TH, ModelCatalog.asrPackFor(Lang.LO, s))
+        assertEquals("老挝语用泰语 Zipformer（按翻译 COMET 实测最好）", ModelCatalog.ASR_TH_ZIP, ModelCatalog.asrPackFor(Lang.LO, s))
         assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(Lang.HI))
         assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(Lang.MS))
         assertEquals(ModelCatalog.TTS_LO_MMS, ModelCatalog.ttsPackFor(Lang.LO))
@@ -250,7 +252,7 @@ class ModelCatalogTest {
         assertFalse(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.JA), "u", h).any { it.id == "asr-lid-whisper-base" })
         val zhLo = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.LO), "u", h).map { it.id }
         assertTrue(zhLo.containsAll(listOf("asr-th", "asr-lid-whisper-base", "tts-lo-mms")))
-        listOf(ModelCatalog.ASR_OMNI_300M, ModelCatalog.ASR_OMNI_1B, ModelCatalog.LID_WHISPER).forEach {
+        listOf(ModelCatalog.ASR_OMNI_300M, ModelCatalog.ASR_OMNI_1B, ModelCatalog.LID_WHISPER, ModelCatalog.ASR_TH, ModelCatalog.ASR_HI).forEach {
             assertTrue("识别模型包 id 必须以 asr- 开头（解压后清理依赖它）", it.id.startsWith("asr-"))
         }
     }

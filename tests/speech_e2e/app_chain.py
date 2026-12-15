@@ -31,12 +31,25 @@ M_ZIP_TH = "sherpa-onnx-zipformer-thai-2024-06-20"
 M_OMNI_300M = "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05"
 M_OMNI_1B = "sherpa-onnx-omnilingual-asr-1600-languages-1B-ctc-v2-int8-2026-02-05"
 M_WHISPER_LID = "sherpa-onnx-whisper-base"
+# 本仓库 release speech-e2e 里打包的（hims_asr.py pack）：解开的目录名 = 下面的名字（D-006L，12-15）
+M_CHAOPHRAYA_TH = "chaophraya-th"
+M_INDIC_HI = "indicconf-hi"
+E2E_RELEASE = "https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e"
+K2_ASR = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models"
+
+
+def model_url(name):
+    """模型包下载地址（与 ModelCatalog 一致：k2 官方包 / 本仓库 speech-e2e release 的 asr-<名字>.tar.bz2）"""
+    if name in (M_CHAOPHRAYA_TH, M_INDIC_HI):
+        return f"{E2E_RELEASE}/asr-{name}.tar.bz2"
+    return f"{K2_ASR}/{name}.tar.bz2"
+
 
 ASR_PACKS = {
     "standard": {"zh": M_SENSEVOICE, "en": M_SENSEVOICE, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
-                 "th": M_ZIP_TH, "hi": M_OMNI_300M, "ms": M_OMNI_300M, "lo": M_ZIP_TH},
+                 "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": M_ZIP_TH},
     "high": {"zh": M_SENSEVOICE, "en": M_PARAKEET_EN, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
-             "th": M_ZIP_TH, "hi": M_OMNI_1B, "ms": M_OMNI_1B, "lo": M_ZIP_TH},
+             "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": M_ZIP_TH},
 }
 SENSEVOICE_LANGS = {"zh", "en", "ja", "ko"}
 WHISPER_LID_LANGS = {"lo", "hi", "ms"}
@@ -87,6 +100,8 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None):
     if name == M_MOONSHINE_KO:
         return so.OfflineRecognizer.from_moonshine_v2(encoder=_f(d, "encoder_model*"), decoder=_f(d, "decoder_model_merged*"),
                                                       tokens=tok, num_threads=threads)
+    if name in (M_CHAOPHRAYA_TH, M_INDIC_HI):   # NeMo CTC（AsrKind.NEMO_CTC）
+        return so.OfflineRecognizer.from_nemo_ctc(model=_f(d, "model*.onnx"), tokens=tok, num_threads=threads)
     if name in (M_OMNI_300M, M_OMNI_1B):
         return so.OfflineRecognizer.from_omnilingual_asr_ctc(model=_f(d, "model*.onnx"), tokens=tok, num_threads=threads)
     if name == M_ZIP_VI and assets is not None and (assets / "asr/hotwords-vi.txt").exists():
