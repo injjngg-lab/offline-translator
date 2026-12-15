@@ -8,6 +8,11 @@
    - 英语/越南语按整词匹配：把非字母数字换成空格，两边补空格，查 " 说法 " 是否在里面；
    - 中日泰韩按子串匹配（其中纯拉丁字母的说法如 NTR、AV 按整词匹配）；
    - 最长的说法优先，同一个意思只取一次，命中后把那段抹掉，最多 6 条。
+3. 说法分三级（词表里 term_only / ctx_only 两张表按语言列出降级的说法，见 lexicon/everyday.json）：
+   - 明确的床上话（鸡巴、操我、射里面）：总是给译法，并且单凭它就进入成人语境；
+   - 话题词 term_only（怀孕、避孕套、同性恋、性骚扰、妓女、阴道、卧槽……看病、买药、报警、聊新闻时也会说）：
+     总是给译法，但不单凭它进入成人语境；已经在成人语境里时算一处命中；
+   - 撞车词 ctx_only（上床→上床睡觉、快餐、harder、turn on、penetrate）以及带 @ / ~ 的说法：只在成人语境里才给译法。
 环境变量 LEX=v1 时改用第一版 57 个意思的小词表（对比用）。
 """
 import json
@@ -29,6 +34,8 @@ else:
         return " ".join(re.sub(r"[^\w]+", " ", f).split()) if lang in WORD_LANGS else f
 
     _CTX_EXCLUDE = {l: {_norm_form(w, l) for w in ws} for l, ws in _D.get("ctx_exclude", {}).items()}
+    _TERM_ONLY = {l: {_norm_form(w, l) for w in ws} for l, ws in _D.get("term_only", {}).items()}
+    _CTX_ONLY = {l: {_norm_form(w, l) for w in ws} for l, ws in _D.get("ctx_only", {}).items()}
     for _c in _D["concepts"]:
         for _l, _forms in _c["forms"].items():
             for _f in _forms:
@@ -40,7 +47,13 @@ else:
                     # 成人语境里，有歧义的说法大多就是成人意思；但中日韩泰单字（干、操、日）和 ctx_exclude 里的仍不触发
                     if not ((_l in WORD_LANGS or len(w) >= 2) and w not in _CTX_EXCLUDE.get(_l, ())):
                         continue
-                _INDEX.setdefault(_l, []).append((w, _c, lvl, (_f[1:] if lvl else _f).lower()))
+                disp = (_f[1:] if lvl else _f).lower()
+                if not lvl and w in _CTX_ONLY.get(_l, ()):
+                    lvl = 1
+                # level：0=明确的床上话，1=只在成人语境触发，2=话题词（总是给译法，但不单凭它进入成人语境）
+                if not lvl and w in _TERM_ONLY.get(_l, ()):
+                    lvl = 2
+                _INDEX.setdefault(_l, []).append((w, _c, lvl, disp))
     for _l in _INDEX:
         _INDEX[_l].sort(key=lambda x: -len(x[0]))
 
@@ -68,7 +81,7 @@ else:
         return out
 
     def is_adult(text, src):
-        """这句话本身有没有明确的成人说法（只看总是触发的说法）"""
+        """这句话本身有没有明确的成人说法（只看明确的床上话；话题词、撞车词不算）"""
         t = _prep(text, src)
         return any(_hit(t, f, src) for f, c, lv, _ in _INDEX.get(src, []) if lv == 0)
 
@@ -78,7 +91,7 @@ else:
         return (f" {f} " if src in WORD_LANGS else f) in t
 
     def context_hits(text, src, max_hits=2):
-        """这句话里有几处只在成人语境才算数的说法（@ / ~，按意思去重，数到 max_hits 为止）。App 里 TermGlossary.contextHits。"""
+        """这句话里有几处只在成人语境才算数的说法（@ / ~ / 撞车词 / 话题词，按意思去重，数到 max_hits 为止）。App 里 TermGlossary.contextHits。"""
         t = _prep(text, src)
         used = set()
         for f, c, lv, _ in _INDEX.get(src, []):
@@ -106,7 +119,7 @@ else:
         t = _prep(text, src)
         found, used = [], set()
         for f, c, lv, disp in _INDEX.get(src, []):
-            if lv and not adult:
+            if lv == 1 and not adult:
                 continue
             if c["id"] in used or tgt not in c["target"]:
                 continue

@@ -23,3 +23,20 @@ App 会在翻译前查词表：原文里出现某个说法 → 告诉翻译模�
 5. extras：你觉得这个清单漏掉的、你的语言里日常很常用的成人口语意思，最多 30 个，id 用 new_ 开头，写上中文意思、英文释义和你语言里的说法。
 6. 写完用 `python3 -c "import json;d=json.load(open('文件'));print(len(d['forms']), sum(len(v) for v in d['forms'].values()))"` 检查能解析、245 个 id 都在，并确认每个列表第一个不带 ~。
 7. 只写自己的那个 json 文件，不要改仓库里别的文件，不要 git 提交。
+
+## 日常也会说的说法：分级（12-15 起，everyday.json）
+
+词表里的说法现在分三级，`build.py` 按 `everyday.json` 写进 `adult_lexicon.json` 的 `term_only` / `ctx_only`（说法本身不加前缀，识别热词和同音纠错用的词不变）：
+
+| 级别 | 例子 | 译法 | 单凭它进入成人语境 |
+|---|---|---|---|
+| 明确的床上话 | 鸡巴、操我、射里面、suck my dick | 总是给 | 是 |
+| 话题词 term_only | 怀孕、避孕套、同性恋、性骚扰、妓女、阴道、卧槽、舔、别停 | 总是给 | 否（已在成人语境里时算一处命中） |
+| 撞车词 ctx_only（和 `@` 一样） | 上床（上床睡觉）、快餐、开房（离开房间）、harder、turn on、make out、자기야、ขย่ม | 只在成人语境给 | 否 |
+
+- 整类算话题词的：健康、同意、LGBTQ、关系、骂人、夜生活、色情服务、色情内容、情趣用品、场所（`term_cats`），以及 `term_concepts` 里的身体部位/中性说法。
+- 普通词里碰巧含成人说法的（处女作、カフェラテ、ファックス、월정액、extra virgin、cum laude）加到 `build.py` 的 `BLOCKERS`。
+- 降级后如果常见的明确说法单独触发不了（上床→跟你上床、开房→去开房），在 `build.py` 的 `ADD` 里补完整说法。
+- 定级依据：`python3 tests/bench/lexicon_everyday_scan.py 句子库目录 zh,en,ja,ko,vi,th,lo 80 0`（Tatoeba 日常句子库，逐条看命中的例句）；
+  改完必须过 `python3 tests/bench/test_everyday_probe.py`（`everyday_probe.jsonl`：日常句不进成人语境、撞车词不塞成人译法、明确床上话照样触发），
+  并重新生成 `gen_glossary_expected.py`（App 的 TermGlossary 逐句比对）。新发现的误触发句先加进探针再改。

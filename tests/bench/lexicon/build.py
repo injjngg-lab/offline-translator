@@ -4,6 +4,10 @@
 格式：
   concepts: [{id, cat, zh_gloss, en_gloss, forms: {语言: [说法...]}, target: {语言: 首选译法}}]
   blockers: {语言: [普通词...]}  匹配前先把这些普通词抹掉，防止短说法在它们里面误命中（如泰语 หี 在 หีบ 里）
+  term_only / ctx_only: {语言: [说法...]}  降级的说法（来源 everyday.json，按语言列出、小写）：
+     term_only 话题词：总是给译法，但不单凭它进入成人语境（怀孕、避孕套、同性恋、性骚扰、卧槽……）；
+     ctx_only  撞车词：和 @ 一样只在成人语境里才算数（上床→上床睡觉、快餐、harder、turn on……）。
+     说法本身不加前缀，所以识别热词、同音纠错用的词不变。
 规则：带 ~ 的说法不触发；target 是把别的语言译成这种语言时告诉模型的说法（可以是有歧义的自然说法）。
 """
 import csv
@@ -29,11 +33,27 @@ PREFER = {
            "bareback": "콘돔 없이"},
 }
 # 抹掉这些普通词后，下面这些说法就可以安全触发了
-BLOCKERS = {"th": ["หีบ", "สตูดิโอ", "นักท่องเที่ยวผู้หญิง"],
-            "ja": ["フェラーリ", "バチカン", "インポート", "インポーズ", "インポスター", "インポッシブル"],
+BLOCKERS = {"th": ["หีบ", "สตูดิโอ", "นักท่องเที่ยวผู้หญิง", "เหี้ย"],
+            "ja": ["フェラーリ", "バチカン", "インポート", "インポーズ", "インポスター", "インポッシブル",
+                   # 12-15 日常句子库（Tatoeba）里撞车的：传真、拿铁、皮尔森啤酒、比尔·盖茨、智人、处女作……
+                   "ファックス", "カフェラ", "フェラガモ", "ルシフェラ", "ピルスナー", "スピル", "ゲイツ", "ゲイン", "ゲイシャ", "ゲイル",
+                   "ホモサピエンス", "ホモ・サピエンス", "ホモジ", "ソアレズ", "ユニセックス", "処女作", "処女航海", "処女地", "朝立ち寄",
+                   "しみだらけ", "みだらけ"],
             "ko": ["불알친구", "부랄친구", "유니섹스", "이성관계", "발기인", "애널리스트", "로터리", "자위대", "정액권", "정액제",
-                   "여성병원", "위치한", "처음부터", "다음부터", "아카펠라", "스트리밍", "헌팅캡", "탄핵소추"]}
-UNAMBIGUOUS = {"th": ["หี", "ตูด"], "ja": ["フェラ", "インポ"], "ko": ["불알", "정액", "성병", "치한", "애널", "펠라", "리밍"]}
+                   "여성병원", "위치한", "처음부터", "다음부터", "아카펠라", "스트리밍", "헌팅캡", "탄핵소추",
+                   "재발기", "레즈보스", "농성 노동자", "남성병원", "트리밍", "프리밍"],
+            # 12-15：中文、英语也加（普通词里碰巧含成人说法）
+            "zh": ["处女作", "处女座", "处女航", "处女地", "处女秀", "包皮薄", "小笼包皮", "面包皮", "带套餐", "带套装", "带套房", "带套间", "戴套袖",
+                   "插我队", "插我的队", "操他妈", "操他媽", "操他娘", "操他大爷", "操他奶奶", "屌丝", "不屌", "很屌", "好屌", "太屌", "真屌", "屌爆",
+                   "性交往", "性交流", "性交友", "同性伴侣", "变态辣", "离开房", "打开房", "推开房", "开房门", "上床睡", "上床休息"],
+            "en": ["virgin mary", "virgin islands", "virgin atlantic", "virgin media", "extra virgin", "virgin olive", "virgin forest",
+                   "virgin territory", "of the virgin", "naked eye", "naked truth", "naked flame", "cum laude", "moby dick", "spotted dick",
+                   "philip k. dick", "such a dick", "being a dick", "be a dick", "a dick about", "a dick to", "total dick", "dick move",
+                   "cock crow", "cock-a-doodle", "cock and bull", "pain in the ass", "pain in my ass", "pain in the butt", "kick ass",
+                   "kicks ass", "kicked ass", "kick your ass", "kick his ass", "kick my ass", "bad ass", "smart ass", "ass off", "got laid off",
+                   "get laid off", "getting laid off", "s. m. s", "s.m.s"]}
+# 12-15：韩语 치한（일치한다、방치한）、정액（월정액、정액 요금）在普通词里太常见，不再当明确说法
+UNAMBIGUOUS = {"th": ["หี", "ตูด"], "ja": ["フェラ", "インポ"], "ko": ["불알", "성병", "애널", "펠라", "리밍"]}
 # 误触发检查（FLEURS 普通句子）里撞车的，强制只作译法不作触发词
 FORCE_AMBIG = {"zh": ["操", "吸", "用力", "主人", "奴"], "ja": ["濡れた", "誘惑", "びしょ濡れ"], "vi": ["bạn tình", "quyến rũ", "sự đồng thuận"],
                "en": ["consent"], "th": ["ความยินยอม", "อนาจาร"]}
@@ -52,6 +72,11 @@ def soften(cid, forms):
 
 # 第二轮：补说法 / 去说法（按翻译失败句）
 ADD = {
+    # 12-15：“上床”“开房”单独出现时日常另有普通意思（上床睡觉、离开房间），改成只在成人语境算数；补上不会撞车的完整说法
+    "sleep_with": {"zh": ["跟我上床", "和我上床", "跟你上床", "和你上床", "和他上床", "和她上床", "上过床"]},
+    "zh:new_get_a_room": {"zh": ["去开房", "开个房", "开间房", "开房吧"]},
+    # 泰语 ขย่ม 日常是“颠、震”（ขย่มขวัญ、รถขย่ม），单独出现只在成人语境算数；补上明确的说法
+    "ride": {"th": ["ขย่มให้", "ขย่มควย"]},
     "sex_slave": {"zh": ["性奴", "性奴隶"], "en": ["sex slave", "sex slaves"], "ja": ["性奴隷"],
                   "vi": ["nô lệ tình dục"], "th": ["ทาสเซ็กส์", "ทาสกาม"], "ko": ["성노예"]},
     "creampie": {"th": ["อยากแตกใน", "จะแตกใน", "แตกในได้", "แตกในเลย", "แตกในนะ"]},
@@ -154,6 +179,40 @@ def merge_phrases(concepts):
     return ctx
 
 
+def everyday_levels(concepts):
+    """按 everyday.json 算出每种语言的话题词（term_only）和撞车词（ctx_only）。"""
+    ev = json.load(open(D / "everyday.json", encoding="utf-8"))
+    cats, ids, keep_ids = set(ev["term_cats"]), set(ev["term_concepts"]), set(ev["explicit_concepts"])
+    ctx_ids = set(ev.get("ctx_concepts", []))
+    have, term, ctx = {}, {}, {}
+    for c in concepts:
+        base = c["id"].split(":", 1)[-1]
+        topical = (c["cat"] in cats or c["id"] in ids or base in ids) and c["id"] not in keep_ids
+        for l, forms in c["forms"].items():
+            for f in forms:
+                if f[:1] in "@~":
+                    continue
+                have.setdefault(l, set()).add(f.lower())
+                if topical:
+                    term.setdefault(l, set()).add(f.lower())
+                if c["id"] in ctx_ids:
+                    ctx.setdefault(l, set()).add(f.lower())
+    for key, dst in (("term_only", term), ("ctx_only", ctx)):
+        for l, forms in ev.get(key, {}).items():
+            miss = [f for f in forms if f.lower() not in have.get(l, ())]
+            if miss:
+                print(f"提示：everyday.json {key}/{l} 里这些说法词表里没有（或已带 @/~）：{miss}")
+            dst.setdefault(l, set()).update(f.lower() for f in forms if f.lower() in have.get(l, ()))
+    for l, forms in ev.get("explicit", {}).items():
+        miss = [f for f in forms if f.lower() not in have.get(l, ())]
+        if miss:
+            print(f"提示：everyday.json explicit/{l} 里这些说法词表里没有：{miss}")
+        term.get(l, set()).difference_update(f.lower() for f in forms)
+    for l in term:
+        term[l] -= ctx.get(l, set())
+    return {l: sorted(v) for l, v in sorted(term.items())}, {l: sorted(v) for l, v in sorted(ctx.items())}
+
+
 def main():
     rows = list(csv.DictReader(open(D / "concepts.tsv", encoding="utf-8"), delimiter="\t"))
     data = {l: json.load(open(D / f"{l}.json", encoding="utf-8")) for l in LANGS}
@@ -176,15 +235,18 @@ def main():
     (D / "split_dropped.txt").write_text("\n".join(dropped) + "\n", encoding="utf-8")
     for l in LANGS:
         for e in data[l].get("extras", []):
-            forms = soften(e["id"], list(dict.fromkeys(e["forms"])))
+            forms = soften(e["id"], list(dict.fromkeys(e["forms"] + ADD.get(f"{l}:{e['id']}", {}).get(l, []))))
             concepts.append({"id": f"{l}:{e['id']}", "cat": "extra", "zh_gloss": e.get("zh", ""), "en_gloss": e.get("en", ""),
                              "forms": {l: forms}, "target": {l: forms[0].lstrip("~")}})
     ctx_exclude = merge_phrases(concepts)
-    out = {"version": 3, "langs": LANGS, "blockers": BLOCKERS, "ctx_exclude": ctx_exclude, "concepts": concepts}
+    term_only, ctx_only = everyday_levels(concepts)
+    out = {"version": 4, "langs": LANGS, "blockers": BLOCKERS, "ctx_exclude": ctx_exclude,
+           "term_only": term_only, "ctx_only": ctx_only, "concepts": concepts}
     (D / "adult_lexicon.json").write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding="utf-8")
     n = sum(len(v) for c in concepts for v in c["forms"].values())
     trig = sum(1 for c in concepts for v in c["forms"].values() for f in v if not f.startswith("~"))
     print(f"{len(concepts)} 个意思，{n} 种说法（可触发 {trig}），语言 {LANGS}；拆掉长说法 {len(dropped)} 条（split_dropped.txt）")
+    print("话题词 " + " ".join(f"{l}:{len(v)}" for l, v in term_only.items()) + "；撞车词 " + " ".join(f"{l}:{len(v)}" for l, v in ctx_only.items()))
 
 
 main()

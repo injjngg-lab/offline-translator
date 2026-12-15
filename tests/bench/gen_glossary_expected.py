@@ -1,6 +1,6 @@
 """重新生成 App 单元测试用的术语表期望值 app/src/test/resources/glossary_expected.json。
 每句给出平时（adult=false）和成人语境（adult=true）两种结果，以及 is_adult；Kotlin 的 TermGlossary 必须逐句一致。
-句子：原有的 107 句 + tests/adult_dialogue 里的对话句（每个方向取前 8 句）。
+句子：原有的 107 句 + tests/adult_dialogue 里的对话句（每个方向取前 8 句）+ 日常句探针。
 用法：python3 tests/bench/gen_glossary_expected.py
 """
 import json
@@ -28,6 +28,13 @@ for p in sorted((ROOT / "tests/adult_dialogue").glob("**/*.jsonl")):
         per_dir[k] = per_dir.get(k, 0) + 1
         items.append((c["src"], *k))
         seen.add((c["src"], *k))
+# 日常句探针（tests/bench/lexicon/everyday_probe.jsonl）：话题词、撞车词、屏蔽词在 App 里也必须同样处理
+for line in (ROOT / "tests/bench/lexicon/everyday_probe.jsonl").read_text(encoding="utf-8").splitlines():
+    c = json.loads(line)
+    k = (c["text"], c["lang"], "en" if c["lang"] == "zh" else "zh")
+    if k not in seen:
+        items.append(k)
+        seen.add(k)
 out = []
 for text, s, t in items:
     out.append({"text": text, "src": s, "tgt": t, "terms": [list(x) for x in a.glossary(text, s, t)]})

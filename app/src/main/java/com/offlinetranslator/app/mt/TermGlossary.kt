@@ -10,7 +10,12 @@ import org.json.JSONObject
  * - 原文小写；先把 blockers[源语言] 的普通词抹成等长空格；
  * - 英语/越南语按整词：非字母数字换空格、两边补空格，查 " 说法 "（说法本身也同样去标点，don't → don t）；
  * - 中日泰韩按子串，其中纯 ASCII 的说法（NTR、AV）要求前后不是 a-z0-9；
- * - 说法分两级：不带前缀的总是触发；带 @ 的，以及带 ~ 的（中日泰韩单字和 ctx_exclude 里的除外）只在“成人语境”触发；
+ * - 说法分三级（降级表 term_only / ctx_only 按语言列出，来源 tests/bench/lexicon/everyday.json）：
+ *   · 明确的床上话（不带前缀、不在两张表里）：总是给译法，并且单凭它就进入成人语境；
+ *   · 话题词 term_only（怀孕、避孕套、同性恋、性骚扰、妓女、阴道、卧槽……看病、买药、报警、聊新闻时也会说）：
+ *     总是给译法，但不单凭它进入成人语境；已经在成人语境里时算一处命中；
+ *   · 撞车词 ctx_only（上床→上床睡觉、快餐、harder、turn on、자기야）、带 @ 的，以及带 ~ 的（中日泰韩单字和 ctx_exclude 里的除外）：
+ *     只在“成人语境”里才给译法；
  * - 最长的说法优先，同一意思只取一次，命中后抹掉那段，最多 [LIMIT]（成人语境 [LIMIT_ADULT]）条；
  * - 译法取 target[目标语言]，没有就跳过。
  */
@@ -24,18 +29,21 @@ class TermGlossary private constructor(
 
     class Concept(val id: String, val target: Map<String, String>)
 
-    /** key：匹配用（已规范化）；display：放进提示词的原文说法；adultOnly：只在成人语境触发 */
-    class Entry(val key: String, val display: String, val concept: Concept, val adultOnly: Boolean)
+    /**
+     * key：匹配用（已规范化）；display：放进提示词的原文说法；adultOnly：只在成人语境触发；
+     * termOnly：话题词，总是给译法，但不单凭它进入成人语境
+     */
+    class Entry(val key: String, val display: String, val concept: Concept, val adultOnly: Boolean, val termOnly: Boolean = false)
 
-    /** 这句话本身有没有明确的成人说法（只看总是触发的说法），用来判断是否进入成人语境 */
+    /** 这句话本身有没有明确的成人说法（只看明确的床上话；话题词、撞车词不算），用来判断是否进入成人语境 */
     fun isAdult(text: String, from: Lang): Boolean {
         val src = from.code
         val t = prep(text, src)
-        return index[src].orEmpty().any { !it.adultOnly && hit(t, it.key, src) }
+        return index[src].orEmpty().any { !it.adultOnly && !it.termOnly && hit(t, it.key, src) }
     }
 
     /**
-     * 这句话里有几处“只在成人语境才算数”的说法（@ / ~，按意思去重，数到 [max] 为止）。
+     * 这句话里有几处“只在成人语境才算数”的说法（@ / ~ / 撞车词 / 话题词，按意思去重，数到 [max] 为止）。
      * 用来判断一句本身没有明确成人说法的话，是否还属于前面那场亲密对话（见 [AdultContext]）。
      * 与 adult_lexicon.py 的 context_hits 一致。
      */
@@ -45,7 +53,7 @@ class TermGlossary private constructor(
         var t = prep(text, src)
         val used = HashSet<String>()
         for (e in index[src] ?: return 0) {
-            if (!e.adultOnly || e.concept.id in used) continue
+            if (!(e.adultOnly || e.termOnly) || e.concept.id in used) continue
             val f = e.key
             if (!wordLang && f.all { it.code < 128 }) {
                 val m = Regex("(?<![a-z0-9])" + Regex.escape(f) + "(?![a-z0-9])").find(t) ?: continue
@@ -155,6 +163,8 @@ class TermGlossary private constructor(
                     ctxExclude[lang] = (0 until arr.length()).map { normForm(arr.getString(it), lang) }.toHashSet()
                 }
             }
+            val termOnly = formSet(root, "term_only")
+            val ctxOnly = formSet(root, "ctx_only")
             val index = HashMap<String, MutableList<Entry>>()
             val hot = HashMap<String, MutableList<String>>()
             val hotSeen = HashMap<String, MutableSet<String>>()
@@ -178,13 +188,27 @@ class TermGlossary private constructor(
                             val ok = (lang in WORD_LANGS || key.length >= 2) && key !in ctxExclude[lang].orEmpty()
                             if (!ok) continue
                         }
-                        index.getOrPut(lang) { ArrayList() } += Entry(key, raw.lowercase(), concept, prefixed)
+                        val ctx = prefixed || key in ctxOnly[lang].orEmpty()
+                        index.getOrPut(lang) { ArrayList() } +=
+                            Entry(key, raw.lowercase(), concept, ctx, !ctx && key in termOnly[lang].orEmpty())
                     }
                 }
             }
             // 稳定排序：同长度保持词表顺序，与 Python sort 一致
             index.values.forEach { list -> list.sortByDescending { it.key.length } }
             return TermGlossary(index, blockers, hot)
+        }
+
+        /** 词表里按语言列出的说法表（term_only / ctx_only），规范化成匹配用的写法；旧词表没有这两张表时为空 */
+        private fun formSet(root: JSONObject, name: String): Map<String, Set<String>> {
+            val out = HashMap<String, Set<String>>()
+            root.optJSONObject(name)?.let { b ->
+                for (lang in b.keys()) {
+                    val arr = b.getJSONArray(lang)
+                    out[lang] = (0 until arr.length()).map { normForm(arr.getString(it), lang) }.toHashSet()
+                }
+            }
+            return out
         }
 
         /** 混元官方术语干预格式；没有命中时返回空串（提示词完全不变） */

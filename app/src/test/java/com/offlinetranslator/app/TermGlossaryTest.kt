@@ -137,4 +137,51 @@ class TermGlossaryTest {
         ctx.reset()
         TermGlossary.install(null)
     }
+
+    /**
+     * 日常也会说的词不能把普通对话带进成人语境（12-15 用日常句子库查出：上床睡觉、离开房间、快餐、turn on the radio、
+     * a bit harder、자기야、カフェラテ 都曾被当成成人话）。分两级（tests/bench/lexicon/everyday.json）：
+     * 话题词（怀孕、避孕套、同性恋……）照常给译法但不进成人语境；撞车词平时连译法也不给。
+     */
+    @Test
+    fun everydayWordsDoNotEnterAdultContext() {
+        val ctx = com.offlinetranslator.app.mt.AdultContext
+        TermGlossary.install(glossary)
+        ctx.reset()
+        ctx.always = false
+        val everyday = listOf(
+            "孩子们必须不看电视，上床睡觉。" to Lang.ZH, "他离开房间的时候向我鞠了躬。" to Lang.ZH, "中午随便吃个快餐吧。" to Lang.ZH,
+            "把卡插进去，再输密码。" to Lang.ZH, "坐到新街口换1号线。" to Lang.ZH, "我怀孕了，下个月去医院建档。" to Lang.ZH,
+            "附近哪里能买到避孕套？" to Lang.ZH, "卧槽，航班又取消了。" to Lang.ZH, "师傅别停，前面路口再停。" to Lang.ZH,
+            "Can you turn on the radio, please?" to Lang.EN, "Two years ago it was a bit harder." to Lang.EN,
+            "Please don't be so hard on me." to Lang.EN, "She's pregnant, the baby is due in March." to Lang.EN,
+            "Fuck, I missed the bus." to Lang.EN, "I'd like extra virgin olive oil." to Lang.EN,
+            "カフェラテを一つください。" to Lang.JA, "申込書をファックスで送ってください。" to Lang.JA,
+            "자기야, 빨래 좀 돌려 줘. 수건 다 젖었어." to Lang.KO, "이러한 결과는 예상과 일치한다." to Lang.KO,
+            "Pep Guardiola vô địch Premier League mùa trước." to Lang.VI, "เหี้ย! รถติดอีกแล้ว" to Lang.TH,
+        )
+        var now = 0L
+        for ((text, lang) in everyday) {
+            assertEquals(text, false, ctx.observe(text, lang, now))
+            now += 1000
+        }
+        // 撞车词平时不给成人译法；话题词照常给译法
+        assertTrue(glossary.lookup("Can you turn on the radio, please?", Lang.EN, Lang.ZH).isEmpty())
+        assertTrue(glossary.lookup("中午随便吃个快餐吧。", Lang.ZH, Lang.EN).isEmpty())
+        assertTrue(glossary.lookup("我们上床睡觉吧", Lang.ZH, Lang.EN).isEmpty())
+        assertEquals(listOf("避孕套" to "condom"), glossary.lookup("附近哪里能买到避孕套？", Lang.ZH, Lang.EN))
+        assertEquals(listOf("pregnant" to "怀孕"), glossary.lookup("She's pregnant, the baby is due in March.", Lang.EN, Lang.ZH))
+        // 已经在成人语境里：话题词算一处命中，撞车词恢复成人译法
+        ctx.reset()
+        assertEquals(true, ctx.observe("操我，用力", Lang.ZH, 0L))
+        assertEquals(true, ctx.observe("避孕套带了吗", Lang.ZH, 1000L))
+        assertEquals(listOf("上床" to "sleep with"), glossary.lookup("我们上床吧", Lang.ZH, Lang.EN, adult = true))
+        // 明确的床上话照样单独触发
+        ctx.reset()
+        assertEquals(true, ctx.observe("我想跟你上床", Lang.ZH, 0L))
+        ctx.reset()
+        assertEquals(true, ctx.observe("I need your cock inside me.", Lang.EN, 0L))
+        ctx.reset()
+        TermGlossary.install(null)
+    }
 }
