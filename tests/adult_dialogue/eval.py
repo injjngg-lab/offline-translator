@@ -72,6 +72,12 @@ def clean(out):
     return out.strip()
 
 
+def plan(text, s, adult):
+    """这句话要分别翻译的片段（OfflineTranslator.plan）：按成人语境翻的先整理分句；太长的切块。"""
+    base = (segment.segments(text, s) or [text]) if adult else [text]
+    return [x for b in base for x in segment.chunks(b, s)]
+
+
 def app_plan(text, s, hot):
     """照 App 的规则（AdultContext.observe + OfflineTranslator.plan）决定这句话怎么翻：返回 (是否按成人语境, 要分别翻译的片段)。
     hot=True 表示上一句刚说过明确的成人话（成人对话测试集的设定）；hot=False 表示普通对话（普通回归集），每句都从全新的语境开始。
@@ -80,8 +86,17 @@ def app_plan(text, s, hot):
     if hot:
         ctx.prime(0)
     adult = ctx.observe(text, s, dialogue_entry.TURN_GAP_MS)
-    base = (segment.segments(text, s) or [text]) if adult else [text]
-    return adult, [x for b in base for x in segment.chunks(b, s)]
+    return adult, plan(text, s, adult)
+
+
+def app_plan_after(text, s, prev):
+    """同上，但语境来自同一段对话前面各句（prev，按先后）：把前面的话照 App 的规则逐句过一遍，再看这一句。"""
+    ctx, now = dialogue_entry.Ctx(), 0
+    for p in prev:
+        now += dialogue_entry.TURN_GAP_MS
+        ctx.observe_asr(p, s, now)
+    adult = ctx.observe_asr(text, s, now + dialogue_entry.TURN_GAP_MS)
+    return adult, plan(text, s, adult)
 
 
 def run(cli, model, threads, variant, cases):
