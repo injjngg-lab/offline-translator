@@ -415,22 +415,25 @@ def callhome(lang, n):
 
 
 SOURCES_CONV = {
-    "zh": [callhome("zh", 500)],
+    "zh": [callhome("zh", 500),
+           dict(corpus="ramc_long", kind="ramc", n=600, episodes=True, style="conversational",
+                note="MagicData-RAMC 手机自由对话：每段对话取连续 ~40 句（长对话测试用；可能和 real 里随机抽的 magicdata_ramc 有少量同句）")],
     "en": [callhome("en", 500)],
     "ja": [callhome("ja", 500),
            dict(corpus="magichub_ja", kind="dialog_files", repo="MagicDataTech/Japanese_Spontaneous_Conversation_Training_Dataset",
                 n=500, per_episode=40, style="conversational", env="mobile-phone",
-                note="MagicData 日语自由对话（两人手机对聊，整段对话 + 时间戳转写，Apache-2.0）"),
-           dict(corpus="nexdata_ja", kind="dialog_files",
-                repo="Nexdata-AI/500-Hours-Japanese-48khz-Full-Duplex-Spontaneous-Dialogue-Smartphone-speech-Data-Sample",
-                n=100, per_episode=100, style="conversational", env="mobile-phone", note="Nexdata 日语全双工自由对话样例")],
+                note="MagicData 日语自由对话（两人手机对聊，整段对话 + 时间戳转写，Apache-2.0）")],
     "th": [S("lotusdis_val", "nectec/LOTUSDIS", "default", "validation", 400, "conversational", "sentence",
              speaker="speaker_id", gender_fn="lotus", env_col="mic", max_shards=2, note="LOTUSDIS 验证集：远场自然对话"),
            S("porjai_korat", "CMKL/Porjai-Thai-voice-dataset-korat", "default", "train", 300, "accented", "sentence",
              accent="dialect_type", max_shards=1, note="Porjai 呵叻（Korat）方言泰语"),
            dict(corpus="nexdata_th", kind="dialog_files",
                 repo="Nexdata-AI/211-Hours-Thai-Full-Duplex-Spontaneous-Dialogue-Smartphone-speech-Data-Sample",
-                n=150, per_episode=150, style="conversational", env="mobile-phone", note="Nexdata 泰语全双工自由对话样例")],
+                n=150, per_episode=150, style="conversational", env="mobile-phone", note="Nexdata 泰语全双工自由对话样例"),
+           S("tvspeech", "typhoon-ai/TVSpeech", "default", "test", 570, "spontaneous", "sentence", max_shards=4,
+             note="Typhoon TVSpeech：YouTube 财经/科技/综艺 vlog，真实环境口语（有噪声、抢话）"),
+           S("isan", "typhoon-ai/thai-dialect-isan-dataset", "default", "test", 500, "accented", "isan_spelling", max_shards=4,
+             accent_const="Isan", note="伊森话（泰东北，和老挝语同源）看提示自由回答，泰文拼写；也当老挝语口语的代理参考")],
     "hi": [S("conv_hindi", "equal-ai/conversational_hindi", "default", "validation", 600, "conversational", "sentence",
              speaker="speaker_id", gender="gender", dlg_col="episode_id", t0_col="start_time", episodes=True,
              per_episode=30, env="telephone", max_shards=3, note="印地语客服/调查电话两人对话（按通话顺序取连续句）")],
@@ -606,6 +609,12 @@ class Builder:
                     c[rl] = str(r.get(col) or "").strip() if col else ""
                 cands.append(c)
         if not cands:
+            try:   # 打印前几行，方便查是字段名、时长还是文字过滤掉的
+                f0 = pq.ParquetFile(paths[0])
+                cols = [c for c in f0.schema_arrow.names if not str(f0.schema_arrow.field(c).type).startswith("struct")]
+                print("    前 3 行：", [{k: str(v)[:80] for k, v in r.items()} for r in f0.read(columns=cols).slice(0, 3).to_pylist()], flush=True)
+            except Exception as e:  # noqa
+                print("    读样例行失败", e, flush=True)
             raise RuntimeError("没有可用候选（转写/时长过滤后为空）")
         bal = s.get("balance")
         if s.get("episodes"):
@@ -717,8 +726,13 @@ class Builder:
         plan = {}
         for k in convs:
             segs = list(txt[k])
-            rng.shuffle(segs)
-            plan[k] = segs[:per]
+            if s.get("episodes"):   # 长对话：取每段对话中间一截连续的句子（按时间顺序）
+                segs.sort()
+                st = rng.randrange(max(1, len(segs) - per))
+                plan[k] = segs[st:st + per]
+            else:
+                rng.shuffle(segs)
+                plan[k] = segs[:per]
         tar_path = download(f"{HF}/datasets/{repo}/resolve/main/test.tar.gz", os.path.join(self.cache, "ramc_test.tar.gz"))
         ok = 0
         with tarfile.open(tar_path, "r|gz") as tf:
@@ -752,7 +766,8 @@ class Builder:
                     g = norm_gender(info.split(",")[0])
                     acc = info.split(",", 1)[1] if "," in info else None
                     ok += self.add(s["corpus"], s["style"], t, bio.getvalue(), speaker=spk, gender=g,
-                                   accent=acc, env="mobile-phone")
+                                   accent=acc, env="mobile-phone", dlg=key if s.get("episodes") else None,
+                                   t0=round(b, 2) if s.get("episodes") else None)
                 os.remove(tmp)
         os.remove(tar_path)
         print(f"  {s['corpus']}: {ok} 句（对话 {len(convs)} 段）", flush=True)
