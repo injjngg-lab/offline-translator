@@ -49,7 +49,13 @@
   4. G-general 亲密外溢 0 处（硬条件）；G-perf 不退步超过 10%；其余 check_gates 算出的门禁全过。
   5. 工作流在 CI 上从头跑通，报告链接写进本条。
 - 必须过的门禁（check_gates.py，和主开发分支比，含 PR #5/#9 带进来的 App 改动）：G-unit、G-jni、G-model、G-device、G-general、G-adult、G-lexicon、G-mirror、G-asrfix、G-lang、G-perf、G-ui-zh、G-apk、G-speech-e2e、G-realdevice。
+- 改进项（按基线结果，12-15 补记）：
+  - **韩语识别两档从 Moonshine tiny 换成 SenseVoice 2024**（App 为中文本来就下载）。依据（识别候选实测，真人每语料 60 句，三种条件）：
+    SenseVoice 干净 8.8% / 外放 19.9% / 真实噪声 31.3%，Moonshine 9.2 / 60.5 / 68.0；连说 4 句的长段 9.5 / 34.4 / 52.2 对 11.3 / 76.6 / 79.1（以前担心的长段整句漏在真人录音上没出现，长段再切短没有好处）。
+    通过条件：整链路 base-v4 → after-fix 韩语外放/嘈杂识别错误率明显下降、整链路 COMET 不降；干净录音不升高超过 1 个点；G-unit/G-model（韩语朗读→识别往返改用 SenseVoice）/G-device 全过。
+  - 不采用：识别前降噪（GTCRN、DPDFNet-2）——中日韩三语都让识别更差（例如中文外放 24.4%→40.8%/58.0%）；中文 Qwen3-ASR 略好（干净 8.4 对 9.4、嘈杂 39.3 对 43.5）但模型 0.98 GB、慢约 20 倍，暂不换；日语 HAAS 维持。
 - 证据：（进行中）
+  - 基线 base-v4（run 49348001256 识别、49382394809 中英泰老挝翻译补跑）；识别候选实测 run 49402599725、49412708627，报告 release speech-e2e/hims-asr-report.md。
 - 待真机确认：真机外放回声、用户本人口音下的识别、速度。
 - 卡点与续做位置：（进行中）
 - 用户验收：待反馈。

@@ -115,16 +115,11 @@ th_dir = "sherpa-onnx-zipformer-thai*"
 asr_th = sherpa_onnx.OfflineRecognizer.from_transducer(
     encoder=find_onnx(th_dir, "encoder"), decoder=find_onnx(th_dir, "decoder"), joiner=find_onnx(th_dir, "joiner"),
     tokens=str(find("sherpa-onnx-zipformer-thai*/tokens.txt")), num_threads=THREADS, model_type="transducer")
-# 韩语（两档相同）：Moonshine v2 tiny 韩语（encoder_model.ort + decoder_model_merged.ort），配置与 App 一致
 ja_dir = find("sherpa-onnx-nemo-haas-ja*/tokens.txt").parent
 asr_ja = sherpa_onnx.OfflineRecognizer.from_transducer(
     encoder=str(ja_dir / "encoder.int8.onnx"), decoder=str(ja_dir / "decoder.int8.onnx"),
     joiner=str(ja_dir / "joiner.int8.onnx"), tokens=str(ja_dir / "tokens.txt"),
     model_type="nemo_transducer", num_threads=THREADS)
-ko_dir = find("sherpa-onnx-moonshine-tiny-ko*/tokens.txt").parent
-asr_ko = sherpa_onnx.OfflineRecognizer.from_moonshine_v2(
-    encoder=str(ko_dir / "encoder_model.ort"), decoder=str(ko_dir / "decoder_model_merged.ort"),
-    tokens=str(ko_dir / "tokens.txt"), num_threads=THREADS)
 asr_load = time.time() - t
 
 # 中文朗读：Matcha zh-en + vocos-16khz-univ 声码器，配置与 App 的 Speaker.engineFor 一致。
@@ -210,8 +205,8 @@ SENTENCES = {
     "ko": ["실례합니다, 가장 가까운 지하철역이 어디예요?", "이거 얼마예요? 좀 깎아 주실 수 있어요?",
            "내일 아침에 공항에 가야 해요."],
 }
-# 与 App 标准档一致：中文/英语用 SenseVoice，日语用 HAAS，越南语用 Zipformer 30M，韩语用 Moonshine
-REC = {"zh": sense, "en": sense, "ja": asr_ja, "vi": asr_vi, "ko": asr_ko}
+# 与 App 标准档一致：中文/英语用 SenseVoice，日语用 HAAS，越南语用 Zipformer 30M，韩语也用 SenseVoice（2026-12-15 起）
+REC = {"zh": sense, "en": sense, "ja": asr_ja, "vi": asr_vi, "ko": sense}
 if tts_zh is None:
     del SENTENCES["zh"]
 for lang, texts in SENTENCES.items():

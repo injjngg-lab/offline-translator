@@ -33,9 +33,9 @@ M_OMNI_1B = "sherpa-onnx-omnilingual-asr-1600-languages-1B-ctc-v2-int8-2026-02-0
 M_WHISPER_LID = "sherpa-onnx-whisper-base"
 
 ASR_PACKS = {
-    "standard": {"zh": M_SENSEVOICE, "en": M_SENSEVOICE, "ja": M_HAAS_JA, "ko": M_MOONSHINE_KO, "vi": M_ZIP_VI,
+    "standard": {"zh": M_SENSEVOICE, "en": M_SENSEVOICE, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
                  "th": M_ZIP_TH, "hi": M_OMNI_300M, "ms": M_OMNI_300M, "lo": M_ZIP_TH},
-    "high": {"zh": M_SENSEVOICE, "en": M_PARAKEET_EN, "ja": M_HAAS_JA, "ko": M_MOONSHINE_KO, "vi": M_ZIP_VI,
+    "high": {"zh": M_SENSEVOICE, "en": M_PARAKEET_EN, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
              "th": M_ZIP_TH, "hi": M_OMNI_1B, "ms": M_OMNI_1B, "lo": M_ZIP_TH},
 }
 SENSEVOICE_LANGS = {"zh", "en", "ja", "ko"}

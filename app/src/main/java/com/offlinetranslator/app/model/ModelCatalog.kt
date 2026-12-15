@@ -86,7 +86,8 @@ object ModelCatalog {
     )
 
     /**
-     * 韩语（两档相同）：Moonshine v2 tiny 韩语（量化版，encoder_model.ort + decoder_model_merged.ort，约 49 MB）。
+     * 已下线（2026-12-15）：韩语改用 SenseVoice，见 [asrPackFor]。留着定义只为认出旧版下载的包并清理。
+     * 原说明：Moonshine v2 tiny 韩语（量化版，encoder_model.ort + decoder_model_merged.ort，约 49 MB）。
      * 日韩泰越专项实测（tests/asian4，按 App 方式切段）：整段快节奏对话字错误率 6.9%（SenseVoice 21.8%——一口气说 25 秒时
      * 会整句漏掉，Qwen3-ASR 8.6%，Whisper turbo 4.7% 但慢 10 倍），FLEURS 真人 7.8%、Zeroth 真人 6.4%；
      * 实时率 0.024（CI 4 核，比 SenseVoice 还快）。sherpa-onnx 1.13.7 的 moonshine（mergedDecoder）可加载。
@@ -233,14 +234,17 @@ object ModelCatalog {
 
     /**
      * 按档位选识别模型（按 FLEURS 真人录音实测结果）：
-     * - STANDARD：中/英 = SenseVoice，日 = HAAS 日语，韩 = Moonshine tiny 韩语，越南语 = Zipformer 30M，泰语 = Zipformer 泰语；
-     * - HIGH：中 = SenseVoice，英 = Parakeet TDT 0.6B v2，日、韩、越南语、泰语同标准档。
+     * - STANDARD：中/英/韩 = SenseVoice，日 = HAAS 日语，越南语 = Zipformer 30M，泰语 = Zipformer 泰语；
+     * - HIGH：中/韩 = SenseVoice，英 = Parakeet TDT 0.6B v2，日、越南语、泰语同标准档。
+     * 韩语 2026-12-15 从 Moonshine tiny 改成 SenseVoice（整链路测试真人录音：干净 8.8% vs 9.2%，手机外放 19.9% vs 60.5%，
+     * 真实噪声 31.3% vs 68.0%；连说 4 句的长段 9.5% vs 11.3%，没有整句漏。Moonshine 一有底噪就大量乱出字）。
+     * SenseVoice 本来就要下载（中文和自动判断语种都用它），韩语不用再多下 49 MB。
      */
     fun asrPackFor(lang: Lang, tier: QualityTier): ModelPack = when (tier) {
         QualityTier.STANDARD -> when (lang) {
             Lang.ZH, Lang.EN -> ASR_SENSEVOICE
             Lang.JA -> ASR_JA_HAAS
-            Lang.KO -> ASR_KO_MOONSHINE
+            Lang.KO -> ASR_SENSEVOICE
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
             Lang.HI, Lang.MS -> ASR_OMNI_300M
@@ -250,7 +254,7 @@ object ModelCatalog {
             Lang.ZH -> ASR_SENSEVOICE
             Lang.EN -> ASR_EN_PARAKEET_06B
             Lang.JA -> ASR_JA_HAAS
-            Lang.KO -> ASR_KO_MOONSHINE
+            Lang.KO -> ASR_SENSEVOICE
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
             Lang.HI, Lang.MS -> ASR_OMNI_1B
@@ -291,7 +295,8 @@ object ModelCatalog {
      * "tts-kokoro-zh" 是上一版中文 Kokoro 多语 v1.1 朗读模型（约 194 MB，实测太慢，已改回 Matcha "tts-zh"）；
      * "asr-vi" 是 2025-04-20 版越南语识别（已换成 30M 版 "asr-vi-30m"）；
      * "asr-en-parakeet-110m"、"asr-zh-firered" 实测不如 SenseVoice，已不再使用；
-     * "asr-ja-parakeet"（Parakeet 0.6B 日语）连续对话里整句漏掉，2026-12-14 换成 HAAS 日语。
+     * "asr-ja-parakeet"（Parakeet 0.6B 日语）连续对话里整句漏掉，2026-12-14 换成 HAAS 日语；
+     * "asr-ko-moonshine"（Moonshine tiny 韩语）外放/底噪下错误率 60–70%，2026-12-15 韩语改用 SenseVoice。
      */
     /** 仓库 Release 里的模型镜像（.github/workflows/mirror-mt-model.yml 上传）。主下载源连续失败时自动改用 */
     const val RELEASE_MIRROR_BASE = "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/"
@@ -301,7 +306,7 @@ object ModelCatalog {
     /** 上一版 App 下载的翻译模型文件名（Hy-MT2）。目录里有它们说明是旧模型，启动时删掉整个目录让用户下载 Hy-MT3 */
     val OBSOLETE_MT_FILES = setOf("hy-mt2-1.8b.gguf", "hy-mt2-7b.gguf")
 
-    val OBSOLETE_PACK_IDS = listOf("tts-kokoro-zh", "asr-vi", "asr-en-parakeet-110m", "asr-zh-firered", "asr-ja-parakeet")
+    val OBSOLETE_PACK_IDS = listOf("tts-kokoro-zh", "asr-vi", "asr-en-parakeet-110m", "asr-zh-firered", "asr-ja-parakeet", "asr-ko-moonshine")
 
     fun packsFor(langs: Collection<Lang>, mtUrl: String): List<ModelPack> =
         packsFor(langs, mtUrl, QualityTier.STANDARD)

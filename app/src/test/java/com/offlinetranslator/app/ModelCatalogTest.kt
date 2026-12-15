@@ -103,10 +103,10 @@ class ModelCatalogTest {
     fun allPacksPerTier() {
         val std = ModelCatalog.allPacks("u", QualityTier.STANDARD).map { it.id }
         assertTrue("标准档不含高质量大模型", std.none { it in setOf("asr-en-parakeet-0.6b", "asr-ko-qwen3") })
-        assertEquals(listOf("asr-sensevoice", "asr-ja-haas", "asr-vi-30m", "asr-th", "asr-ko-moonshine", "asr-omni-300m", "asr-lid-whisper-base"),
+        assertEquals(listOf("asr-sensevoice", "asr-ja-haas", "asr-vi-30m", "asr-th", "asr-omni-300m", "asr-lid-whisper-base"),
             std.filter { it.startsWith("asr-") })
         val high = ModelCatalog.allPacks("u", QualityTier.HIGH).map { it.id }
-        assertEquals(listOf("asr-sensevoice", "asr-en-parakeet-0.6b", "asr-ja-haas", "asr-vi-30m", "asr-th", "asr-ko-moonshine",
+        assertEquals(listOf("asr-sensevoice", "asr-en-parakeet-0.6b", "asr-ja-haas", "asr-vi-30m", "asr-th",
             "asr-omni-1b", "asr-lid-whisper-base").toSet(),
             high.filter { it.startsWith("asr-") }.toSet())
         // 实测不如 SenseVoice 的模型已彻底下线，且在启动清理名单里
@@ -210,10 +210,10 @@ class ModelCatalogTest {
 
     @Test
     fun koreanAsrAndTts() {
-        // 韩语两档都用 Moonshine（日韩泰越专项实测：整段对话 6.9%，SenseVoice 21.8%、Qwen3-ASR 8.6%）
-        assertEquals(ModelCatalog.ASR_KO_MOONSHINE, ModelCatalog.asrPackFor(Lang.KO, com.offlinetranslator.app.core.QualityTier.STANDARD))
-        assertEquals(ModelCatalog.ASR_KO_MOONSHINE, ModelCatalog.asrPackFor(Lang.KO, com.offlinetranslator.app.core.QualityTier.HIGH))
-        assertEquals(ModelCatalog.AsrKind.MOONSHINE_V2, ModelCatalog.asrKind(ModelCatalog.ASR_KO_MOONSHINE))
+        // 韩语两档都用 SenseVoice（2026-12-15 整链路测试：外放/底噪下 Moonshine 60–70%，SenseVoice 20–31%）；Moonshine 包在清理名单里
+        assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.asrPackFor(Lang.KO, com.offlinetranslator.app.core.QualityTier.STANDARD))
+        assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.asrPackFor(Lang.KO, com.offlinetranslator.app.core.QualityTier.HIGH))
+        assertTrue("asr-ko-moonshine" in ModelCatalog.OBSOLETE_PACK_IDS)
         assertEquals(ModelCatalog.AsrKind.QWEN3_ASR, ModelCatalog.asrKind(ModelCatalog.ASR_KO_QWEN3))
         // 自动模式判断语种仍靠 SenseVoice
         assertTrue(ModelCatalog.ASR_SENSEVOICE in ModelCatalog.asrPacksFor(listOf(Lang.ZH, Lang.KO), com.offlinetranslator.app.core.QualityTier.STANDARD))
