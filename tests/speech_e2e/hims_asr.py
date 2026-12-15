@@ -608,7 +608,10 @@ def cmd_bench(a):
         items = [x for x in items if x["corpus"] in a.corpora.split(",")]
     if a.max_items:
         items = items[:a.max_items]
-    conds = a.conds.split(",")
+    import acoustics as _ac
+    conds = []
+    for c in a.conds.split(","):   # matrix = 噪声矩阵（每类噪声 × 每档信噪比，acoustics.matrix_conds）
+        conds += _ac.matrix_conds() if c == "matrix" else [c]
     pool = []
     if conds != ["clean"]:   # 外放/嘈杂：同 e2e_bench asr（真实噪声库 NOISE_BANK，人声嘈杂素材固定挑 40 条真人录音）
         import random
@@ -699,7 +702,7 @@ def cmd_bench(a):
                 dn_s = 0.0
             n += 1
             fo.write(json.dumps(dict(type="row", cand=k, lang=lang, id=it["id"], corpus=it["corpus"], style=it.get("style"),
-                                     text=it["text"], zh=it.get("zh") or "", hyp=hyp, nseg=len(ss), cond=cond, **nmeta, audio_s=round(seg_s, 3), asr_s=round(dt, 4),
+                                     text=it["text"], zh=it.get("zh") or "", en=it.get("en") or "", hyp=hyp, nseg=len(ss), cond=cond, **nmeta, audio_s=round(seg_s, 3), asr_s=round(dt, 4),
                                      dur=it.get("dur")), ensure_ascii=False) + "\n")
             if (i + 1) % 100 == 0:
                 fo.flush()

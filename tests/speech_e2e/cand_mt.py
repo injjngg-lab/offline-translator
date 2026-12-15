@@ -36,8 +36,10 @@ def main():
     for f in a.inputs:
         for l in open(f, encoding="utf-8"):
             r = json.loads(l)
-            if r.get("type") == "row" and r.get("lang") == lang and r.get("zh"):
-                rows.append(r)
+            if r.get("type") == "row" and r.get("lang") == lang:
+                r["ref"] = r.get("en") if lang == "zh" else r.get("zh")   # 中文录音 → 翻成英语（参考 = FLEURS 人工英文）
+                if r["ref"]:
+                    rows.append(r)
     # 同一候选同一句同一条件只留最后一次
     uniq = {}
     for r in rows:
@@ -46,9 +48,10 @@ def main():
     gold = {}
     for r in rows:
         gold.setdefault(r["id"], r)
-    jobs = [prompts.base(r["text"], lang, "zh") for r in gold.values()]
+    tgt = "en" if lang == "zh" else "zh"
+    jobs = [prompts.base(r["text"], lang, tgt) for r in gold.values()]
     hyp_rows = [r for r in rows if r["hyp"].strip()]
-    jobs += [prompts.base(r["hyp"], lang, "zh") for r in hyp_rows]
+    jobs += [prompts.base(r["hyp"], lang, tgt) for r in hyp_rows]
     print(f"== {lang}：{len(gold)} 句有人工中文参考，候选 {sorted({r['cand'] for r in rows})}，翻译 {len(jobs)} 条", flush=True)
     outs = eb.run_cli(a, [j.replace("\n", "\\n") for j in jobs])
     g_out = {}
@@ -59,24 +62,26 @@ def main():
         r["mt_ms"] = o["total_ms"]
     for r in rows:
         r.setdefault("mt", "")
-    trip = [(g["text"], g_out[i], g["zh"]) for i, g in gold.items()] + [(r["hyp"] or " ", r["mt"], r["zh"]) for r in rows]
+    trip = [(g["text"], g_out[i], g["ref"]) for i, g in gold.items()] + [(r["hyp"] or " ", r["mt"], r["ref"]) for r in rows]
     sc = eb.comet_scores(trip) if not a.no_comet else [0.0] * len(trip)
     g_sc = dict(zip(gold.keys(), sc[:len(gold)]))
     for r, c in zip(rows, sc[len(gold):]):
         r["comet"] = 0.0 if not r["mt"] else c   # 没识别出来 = 0 分
-        r["chrf"] = eb.chrf(r["mt"], r["zh"])
+        r["chrf"] = eb.chrf(r["mt"], r["ref"])
     agg = collections.defaultdict(list)
     for r in rows:
         agg[(r["cand"], r.get("cond", "clean"))].append(r)
     conds = [c for c in ("clean", "phone", "noisy") if any(k[1] == c for k in agg)]
     cands = sorted({k[0] for k in agg}, key=lambda c: -sum(x["comet"] for x in agg.get((c, "clean"), [])) / max(len(agg.get((c, "clean"), [])), 1))
     summ = {"gold": {"comet": round(sum(g_sc.values()) / max(len(g_sc), 1), 2), "n": len(g_sc)}}
-    md = [f"## {lang}：识别结果翻成中文（Hy-MT3-1.8B，与 App 同提示词；COMET 参考 = FLEURS 人工中文）", "",
+    md = [f"## {lang}：识别结果翻成{'英文' if lang == 'zh' else '中文'}（Hy-MT3-1.8B，与 App 同提示词；COMET 参考 = FLEURS 人工译文）", "",
           f"正确原文翻译（上限）：COMET **{summ['gold']['comet']}**（{len(g_sc)} 句）", "",
           "| 候选 | " + " | ".join(f"{c} COMET（chrF）" for c in conds) + " | 句数 |", "|---|" + "---|" * (len(conds) + 1)]
+    for (c, cd), rs in agg.items():   # 全部条件（含噪声矩阵）的平均分进 json
+        summ.setdefault(c, {})[cd] = {"comet": round(sum(x["comet"] for x in rs) / len(rs), 2),
+                                      "chrf": round(sum(x["chrf"] for x in rs) / len(rs), 1), "n": len(rs)}
     for c in cands:
         cells = []
-        summ[c] = {}
         n = 0
         for cd in conds:
             rs = agg.get((c, cd), [])
@@ -85,7 +90,6 @@ def main():
                 continue
             m = sum(x["comet"] for x in rs) / len(rs)
             ch = sum(x["chrf"] for x in rs) / len(rs)
-            summ[c][cd] = {"comet": round(m, 2), "chrf": round(ch, 1), "n": len(rs)}
             cells.append(f"{m:.1f}（{ch:.1f}）")
             n = max(n, len(rs))
         md.append(f"| {c} | " + " | ".join(cells) + f" | {n} |")
