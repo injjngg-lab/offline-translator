@@ -70,12 +70,55 @@ jobs:
       - run: pip install -q numpy
       - uses: actions/download-artifact@v4
         with: { name: mtf-data }
+      # 提速候选（自己量化的 1.8B）：q40=Q4_0、iq4nl=IQ4_NL、q4ks=Q4_K_S、q40a=Q4_0 但注意力层保留 Q8_0（同官方 Q4_K_M 的配法）；
+      # 后面加 g = 贪心（q40g…）。官方只发了 Q4_K_M/Q8_0 两个 GGUF，所以从官方 BF16 safetensors 用 llama.cpp 转 BF16 GGUF 再量化；
+      # 转换失败（分词器哈希不认识等）就退回用官方 Q8_0 重新量化（--allow-requantize，日志里会写“来源”）。同一配置的量化结果按 llama.cpp 版本缓存。
+      - name: 量化模型缓存
+        id: qcache
+        if: contains(fromJson('["q40","q40g","iq4nl","iq4nlg","q4ks","q4ksg","q40a","q40ag"]'), matrix.cfg)
+        uses: actions/cache@v4
+        with: { path: qmodel, key: 'hymt3-1.8b-${{ matrix.cfg }}-${{ hashFiles(''scripts/fetch-deps.sh'', ''.github/workflows/mt-fleurs.yml'') }}' }
       - name: 下载翻译模型
         run: |
+          set -o pipefail
+          quant() {   # $1=llama-quantize 类型  其余=额外参数
+            if [ ! -f qmodel/model.gguf ]; then
+              ABIS="" ./scripts/fetch-deps.sh > /dev/null
+              L=app/src/main/cpp/llama.cpp
+              cmake -S $L -B build-q -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_TESTS=OFF \
+                -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_BUILD_TOOLS=ON -DGGML_OPENMP=OFF > /dev/null
+              cmake --build build-q -j$(nproc) --target llama-quantize > /dev/null
+              mkdir -p hf qmodel
+              src=""
+              for f in config.json generation_config.json tokenizer.json tokenizer_config.json special_tokens_map.json chat_template.jinja model.safetensors; do
+                curl -fsSL --retry 5 -o hf/$f https://huggingface.co/tencent/Hy-MT3-1.8B/resolve/main/$f || { [ $f = chat_template.jinja ] || [ $f = special_tokens_map.json ] || break; }
+              done
+              if [ -s hf/model.safetensors ] && pip install -q -r $L/requirements/requirements-convert_hf_to_gguf.txt \
+                 && PYTHONPATH=$L/gguf-py python3 $L/convert_hf_to_gguf.py hf --outtype bf16 --outfile bf16.gguf; then
+                src="BF16 safetensors"
+              else
+                curl -fsSL --retry 5 -o bf16.gguf https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q8_0.gguf
+                src="官方 Q8_0 重新量化"; set -- "$@" --allow-requantize
+              fi
+              rm -rf hf
+              t=$1; shift
+              build-q/bin/llama-quantize "$@" bf16.gguf qmodel/model.gguf $t $(nproc) | tail -3
+              [ -s qmodel/model.gguf ] || { echo "量化失败"; exit 1; }
+              rm -f bf16.gguf
+              echo "$t ← $src" > qmodel/source.txt
+            fi
+            cat qmodel/source.txt; echo "量化来源：$(cat qmodel/source.txt)" >> "$GITHUB_STEP_SUMMARY"
+            cp qmodel/model.gguf model.gguf
+          }
           case "${{ matrix.cfg }}" in
             q4|q4g) gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf ;;
             q8|q8g) curl -fsSL --retry 5 -o model.gguf https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q8_0.gguf ;;
             7b|7bg) curl -fsSL --retry 5 -o model.gguf https://huggingface.co/tencent/Hy-MT3-7B-GGUF/resolve/main/Hy-MT3-7B-Q4_K_M.gguf ;;
+            q40|q40g) quant Q4_0 ;;
+            iq4nl|iq4nlg) quant IQ4_NL ;;
+            q4ks|q4ksg) quant Q4_K_S ;;
+            q40a|q40ag) quant Q4_0 --tensor-type attn_q=q8_0 --tensor-type attn_k=q8_0 --tensor-type attn_v=q8_0 --tensor-type attn_output=q8_0 ;;
+            *) echo "未知模型配置 ${{ matrix.cfg }}"; exit 1 ;;
           esac
           ls -lh model.gguf
       - uses: actions/cache@v4
