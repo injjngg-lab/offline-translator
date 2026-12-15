@@ -45,6 +45,12 @@ class AsrPostMirrorTest {
         ).code
     }
 
+    @Test fun pickLangAssisted() = check("pick_lang_assisted") {
+        it.getString("out") to SpeechRecognizer.pickLangAssisted(
+            it.getString("code"), it.getString("text"), it.getString("whisper"), lang(it.getString("a")), lang(it.getString("b")), langOrNull(it, "last"),
+        ).code
+    }
+
     @Test fun isUnclear() = check("is_unclear") { it.getBoolean("out") to SpeechRecognizer.isUnclear(it.getString("text")) }
 
     @Test fun join() = check("join") { it.getString("out") to SpeechHold.join(it.getString("a"), it.getString("b"), lang(it.getString("lang"))) }

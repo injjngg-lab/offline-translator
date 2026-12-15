@@ -175,7 +175,8 @@ class ModelCatalogTest {
     @Test
     fun packsForPairIncludeEverythingNeeded() {
         val ids = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.TH), "u").map { it.id }
-        assertEquals("泰语默认用系统朗读，中文需要 Matcha", listOf("vad", "asr-sensevoice", "asr-th", "mt", "tts-zh"), ids)
+        assertEquals("泰语默认用系统朗读，中文需要 Matcha；中文+泰语的自动模式要 Whisper 复核语种",
+            listOf("vad", "asr-sensevoice", "asr-th", "asr-lid-whisper-base", "mt", "tts-zh"), ids)
         val zhEn = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u").map { it.id }
         assertTrue(zhEn.containsAll(listOf("vad", "asr-sensevoice", "mt", "tts-supertonic")))
         assertEquals("标准档中英共用 SenseVoice", 1, zhEn.count { it.startsWith("asr-") })
@@ -239,6 +240,12 @@ class ModelCatalogTest {
         val zhMs = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.MS), "u", s).map { it.id }
         assertTrue(zhMs.containsAll(listOf("asr-sensevoice", "asr-omni-300m", "asr-lid-whisper-base", "tts-supertonic")))
         assertFalse(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", s).any { it.id == "asr-lid-whisper-base" })
+        // 越南语/泰语和中英日韩配对：自动模式要 Whisper 复核（SenseVoice 常把它们标成中文）；越南语↔泰语没有自动模式，不下载
+        for (pair in listOf(listOf(Lang.ZH, Lang.VI), listOf(Lang.EN, Lang.TH), listOf(Lang.VI, Lang.JA))) {
+            assertTrue("$pair", ModelCatalog.packsFor(pair, "u", s).any { it.id == "asr-lid-whisper-base" })
+        }
+        assertFalse(ModelCatalog.packsFor(listOf(Lang.VI, Lang.TH), "u", s).any { it.id == "asr-lid-whisper-base" })
+        assertFalse(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.JA), "u", h).any { it.id == "asr-lid-whisper-base" })
         val zhLo = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.LO), "u", h).map { it.id }
         assertTrue(zhLo.containsAll(listOf("asr-th", "asr-lid-whisper-base", "tts-lo-mms")))
         listOf(ModelCatalog.ASR_OMNI_300M, ModelCatalog.ASR_OMNI_1B, ModelCatalog.LID_WHISPER).forEach {

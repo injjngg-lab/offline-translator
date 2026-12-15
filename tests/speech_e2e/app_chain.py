@@ -40,6 +40,7 @@ ASR_PACKS = {
 }
 SENSEVOICE_LANGS = {"zh", "en", "ja", "ko"}
 WHISPER_LID_LANGS = {"lo", "hi", "ms"}
+WHISPER_ASSIST_LANGS = {"vi", "th"}   # SenseVoice 不认识、常被它标成粤语/中文的语言：说是中文时用 Whisper 复核
 
 
 def pack_for(lang, tier="standard"):
@@ -55,6 +56,8 @@ def models_needed(lang, tiers=("standard", "high"), auto=True):
             s.add(M_WHISPER_LID)
         else:
             s.add(M_SENSEVOICE)
+            if lang in WHISPER_ASSIST_LANGS:
+                s.add(M_WHISPER_LID)
         s.add(pack_for(partner, "standard"))
     return sorted(s)
 
@@ -400,6 +403,29 @@ def pick_lang_whisper(code, a, b, last=None):
         if len(rare) == 1:
             return rare[0]
     return b if last == a else a if last == b else b
+
+
+def needs_whisper_assist(a, b):
+    """这一对语言的自动模式要不要用 Whisper 复核：一方是越南语/泰语，另一方是 SenseVoice 能判断的语言"""
+    pair = [a, b]
+    return any(l in WHISPER_ASSIST_LANGS for l in pair) and any(l in SENSEVOICE_LANGS for l in pair)
+
+
+def pick_lang_assisted(code, text, whisper_code, a, b, last=None):
+    """SpeechRecognizer.pickLangAssisted：先按 SenseVoice 的标签判断（pick_lang）；
+    判成越南语/泰语一方就定了；判成中/英/日/韩一方时，Whisper 认出是越南语/泰语（或常和泰语混的老挝/高棉/缅甸语，
+    另一方不是越南语时再加越南语）才改判。"""
+    base = pick_lang(code, text, a, b, last)
+    if not needs_whisper_assist(a, b) or base not in SENSEVOICE_LANGS:
+        return base
+    pair = [a, b]
+    x = next(l for l in pair if l in WHISPER_ASSIST_LANGS)
+    w = (whisper_code or "").strip().lower()
+    if x == "vi":
+        near = {"vi"}
+    else:
+        near = {"th", "lo", "km", "my"} | (set() if "vi" in pair else {"vi"})
+    return x if w in near else base
 
 
 def has_arabic_script(text):

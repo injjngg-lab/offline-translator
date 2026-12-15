@@ -123,6 +123,40 @@ class AutoDetectTest {
         org.junit.Assert.assertFalse(r.hasArabicScript("माफ कीजिए सबसे नज़दीकी स्टेशन"))
     }
 
+    /**
+     * 12-15 整链路测试：自动模式（中文 + 越南语/泰语）下 SenseVoice 把真人越南语 76%、泰语 60% 标成粤语/中文，
+     * App 就按中文识别出一串乱字。SenseVoice 说是中文时用 Whisper 复核。
+     */
+    @Test
+    fun vietnameseThaiNeedWhisperConfirmation() {
+        val r = com.offlinetranslator.app.asr.SpeechRecognizer
+        // SenseVoice 标成粤语/中文，Whisper 认出是越南语 → 越南语
+        assertEquals(Lang.VI, r.pickLangAssisted("<|yue|>", "海行攻单网络。", "vi", Lang.ZH, Lang.VI))
+        assertEquals(Lang.VI, r.pickLangAssisted("<|zh|>", "我恨都想我了。", "vi", Lang.VI, Lang.ZH))
+        // 两个都说是中文，或 Whisper 说的是别的语言（外放、嘈杂的中文常被标成英/日/俄语）→ 仍是中文
+        assertEquals(Lang.ZH, r.pickLangAssisted("<|zh|>", "你好", "zh", Lang.ZH, Lang.VI))
+        assertEquals(Lang.ZH, r.pickLangAssisted("<|zh|>", "你好", "ru", Lang.ZH, Lang.VI))
+        assertEquals(Lang.ZH, r.pickLangAssisted("<|zh|>", "你好", "", Lang.ZH, Lang.VI))
+        // SenseVoice 说不是中文 → 和以前一样算对方语言，不看 Whisper
+        assertEquals(Lang.VI, r.pickLangAssisted("<|en|>", "Nng eye", "zh", Lang.ZH, Lang.VI))
+        assertEquals(Lang.TH, r.pickLangAssisted("<|ko|>", "", "en", Lang.ZH, Lang.TH))
+        // 泰语常被 Whisper 标成老挝/高棉/缅甸/越南语
+        for (w in listOf("th", "lo", "km", "my", "vi")) assertEquals(w, Lang.TH, r.pickLangAssisted("<|yue|>", "系都对", w, Lang.ZH, Lang.TH))
+        assertEquals(Lang.ZH, r.pickLangAssisted("<|zh|>", "你好", "en", Lang.ZH, Lang.TH))
+        // 英/日/韩 + 越南语/泰语同理
+        assertEquals(Lang.VI, r.pickLangAssisted("<|en|>", "but out I will", "vi", Lang.EN, Lang.VI))
+        assertEquals(Lang.EN, r.pickLangAssisted("<|en|>", "hello", "en", Lang.EN, Lang.VI))
+        assertEquals(Lang.TH, r.pickLangAssisted("<|ja|>", "ねえ", "th", Lang.JA, Lang.TH))
+        // 没有越南语/泰语的语言对不受影响
+        assertEquals(Lang.ZH, r.pickLangAssisted("<|zh|>", "你好", "vi", Lang.ZH, Lang.EN))
+        assertEquals(Lang.EN, r.pickLangAssisted("<|en|>", "hello", "th", Lang.ZH, Lang.EN))
+        org.junit.Assert.assertTrue(com.offlinetranslator.app.model.ModelCatalog.needsWhisperAssist(listOf(Lang.ZH, Lang.VI)))
+        org.junit.Assert.assertTrue(com.offlinetranslator.app.model.ModelCatalog.needsWhisperAssist(listOf(Lang.TH, Lang.KO)))
+        org.junit.Assert.assertFalse(com.offlinetranslator.app.model.ModelCatalog.needsWhisperAssist(listOf(Lang.VI, Lang.TH)))
+        org.junit.Assert.assertFalse(com.offlinetranslator.app.model.ModelCatalog.needsWhisperAssist(listOf(Lang.ZH, Lang.EN)))
+        org.junit.Assert.assertFalse(com.offlinetranslator.app.model.ModelCatalog.needsWhisperAssist(listOf(Lang.ZH, Lang.LO)))
+    }
+
     @Test
     fun whisperLanguagePick() {
         val r = com.offlinetranslator.app.asr.SpeechRecognizer

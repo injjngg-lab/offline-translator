@@ -135,13 +135,23 @@ object ModelCatalog {
      * Whisper base 实测（每种 20 句）：印地 100%、马来 100%（标成 ms 或 id）、老挝 100%（标成 th）、中英泰越 100%，每句约 0.5 秒。
      */
     val LID_WHISPER = ModelPack(
-        "asr-lid-whisper-base", "语种判断：老挝语 / 印地语 / 马来语自动模式用（Whisper base）", 208,
+        "asr-lid-whisper-base", "语种判断：越南语 / 泰语 / 老挝语 / 印地语 / 马来语自动模式用（Whisper base）", 208,
         listOf(gh("asr-models", "sherpa-onnx-whisper-base.tar.bz2", true)),
         note = "模型许可 MIT；下载包含未压缩版本，解压后会自动删掉用不到的文件",
     )
 
     /** 新增的三种语言：SenseVoice 不认识，自动模式要靠 [LID_WHISPER] 判断语种 */
     val WHISPER_LID_LANGS = setOf(Lang.LO, Lang.HI, Lang.MS)
+
+    /**
+     * 越南语、泰语：SenseVoice 也不认识，而且常把它们标成粤语/中文（真人录音实测越南语 76%、泰语 60% 被当成中文）。
+     * 和中/英/日/韩配对的自动模式里，SenseVoice 说是中/英/日/韩时用 [LID_WHISPER] 复核（SpeechRecognizer.pickLangAssisted）。
+     */
+    val WHISPER_ASSIST_LANGS = setOf(Lang.VI, Lang.TH)
+
+    /** 这一组语言的自动模式要不要 Whisper 复核：有越南语/泰语，且有 SenseVoice 能判断的语言 */
+    fun needsWhisperAssist(langs: Collection<Lang>): Boolean =
+        langs.any { it in WHISPER_ASSIST_LANGS } && langs.any { it in SENSEVOICE_LANGS }
 
     enum class AsrKind { SENSE_VOICE, NEMO_CTC, NEMO_TRANSDUCER, ZIPFORMER_TRANSDUCER, QWEN3_ASR, OMNILINGUAL_CTC, MOONSHINE_V2 }
 
@@ -265,12 +275,13 @@ object ModelCatalog {
     /**
      * 这组语言要下载的识别模型：每种语言的专用模型；只要含中/英/日之一，还要 SenseVoice
      * （自动模式用它判断语种，专用模型没装好时也用它兜底）。
+     * 含老挝/印地/马来语，或越南语/泰语和中英日韩配对时，还要 Whisper 语种判断模型。
      */
     fun asrPacksFor(langs: Collection<Lang>, tier: QualityTier): List<ModelPack> {
         val list = linkedSetOf<ModelPack>()
         langs.forEach { list += asrPackFor(it, tier) }
         if (langs.any { it in SENSEVOICE_LANGS }) list += ASR_SENSEVOICE
-        if (langs.any { it in WHISPER_LID_LANGS }) list += LID_WHISPER
+        if (langs.any { it in WHISPER_LID_LANGS } || needsWhisperAssist(langs)) list += LID_WHISPER
         return list.toList()
     }
 

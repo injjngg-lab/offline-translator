@@ -71,6 +71,7 @@ class SpeechRecognizer(
      * - 判断出的语言有专用模型（如高质量档的英语/日语 Parakeet）：用专用模型重新识别同一段音频，
      *   专用模型没下载或加载失败时仍用 SenseVoice 的文字；
      * - 判断是越南语/泰语这类 SenseVoice 不支持的语言：用对应模型重新识别。
+     *   有越南语/泰语时，SenseVoice 说是中/英/日/韩还要用 Whisper 复核一次（见 [pickLangAssisted]）。
      * 需要 a、b 至少有一个是中/英/日。
      *
      * @param lastSpeakerLang 上一句（已完成的）说话方的语言；语种标签和文字都判断不了时，
@@ -92,7 +93,15 @@ class SpeechRecognizer(
             return picked to recognize(picked, samples)
         }
         val r = decode(ModelCatalog.ASR_SENSEVOICE, samples)
-        val picked = pickLang(r.lang, r.text, a, b, lastSpeakerLang)
+        var picked = pickLang(r.lang, r.text, a, b, lastSpeakerLang)
+        // 越南语/泰语 + 中英日韩：SenseVoice 不认识越南语/泰语，常把它们标成粤语/中文（真人录音实测越南语 76%、泰语 60%）。
+        // 它说是中/英/日/韩时用 Whisper 复核；语种模型没下载或出错时维持 SenseVoice 的判断
+        if (isSenseVoice(picked) && ModelCatalog.needsWhisperAssist(listOf(a, b)) && models.isInstalled(ModelCatalog.LID_WHISPER)) {
+            val code = runCatching { whisperLang(samples) }
+                .onFailure { android.util.Log.w("SpeechRecognizer", "Whisper 语种复核失败", it) }
+                .getOrDefault("")
+            picked = pickLangAssisted(r.lang, r.text, code, a, b, lastSpeakerLang)
+        }
         // 两种语言都是 SenseVoice 能判断的语言时，它说“没有人声”就不再做别的；
         // 有越南语/泰语时 SenseVoice 的判断不可靠，仍交给对应模型识别
         if (isNoSpeechTag(r.lang) && isSenseVoice(a) && isSenseVoice(b)) return picked to ""
@@ -169,7 +178,13 @@ class SpeechRecognizer(
     fun preloadAuto(a: Lang, b: Lang) {
         if (a in ModelCatalog.WHISPER_LID_LANGS || b in ModelCatalog.WHISPER_LID_LANGS) {
             if (models.isInstalled(ModelCatalog.LID_WHISPER)) runCatching { whisperLang(FloatArray(AudioCapture.SAMPLE_RATE)) }
-        } else if (canAutoDetect(a, b)) runCatching { recognizerFor(ModelCatalog.ASR_SENSEVOICE) }
+        } else if (canAutoDetect(a, b)) {
+            runCatching { recognizerFor(ModelCatalog.ASR_SENSEVOICE) }
+            // 越南语/泰语的复核模型也先加载，免得第一句多等
+            if (ModelCatalog.needsWhisperAssist(listOf(a, b)) && models.isInstalled(ModelCatalog.LID_WHISPER)) {
+                runCatching { whisperLang(FloatArray(AudioCapture.SAMPLE_RATE)) }
+            }
+        }
         preload(a)
         preload(b)
     }
@@ -378,6 +393,27 @@ class SpeechRecognizer(
                 b -> a
                 else -> b
             }
+        }
+
+        /**
+         * 越南语/泰语 + 中英日韩的自动模式：先按 SenseVoice 的标签判断（[pickLang]）。
+         * 判成越南语/泰语一方就定了；判成中/英/日/韩一方时，[whisperCode]（Whisper 的语种代码）认出是越南语/泰语才改判。
+         * 泰语常被 Whisper 标成老挝/高棉/缅甸语（另一方不是越南语时还有越南语），一并算泰语。
+         * 实测（tests/speech_e2e/lid_bench.py，真人为主，干净/外放/嘈杂）：越南语 24/51/56% → 99/96/93%，
+         * 泰语 40/63/73% → 96/89/92%，中文保持 99.6/96/88%；只看 Whisper 的话外放、嘈杂的中文会掉到 86%/82%。
+         */
+        fun pickLangAssisted(code: String, text: String, whisperCode: String, a: Lang, b: Lang, lastSpeakerLang: Lang? = null): Lang {
+            val base = pickLang(code, text, a, b, lastSpeakerLang)
+            val pair = listOf(a, b)
+            if (!ModelCatalog.needsWhisperAssist(pair) || !isSenseVoice(base)) return base
+            val x = pair.first { it in ModelCatalog.WHISPER_ASSIST_LANGS }
+            val w = whisperCode.trim().lowercase()
+            val near = when {
+                x == Lang.VI -> setOf("vi")
+                Lang.VI in pair -> setOf("th", "lo", "km", "my")
+                else -> setOf("th", "lo", "km", "my", "vi")
+            }
+            return if (w in near) x else base
         }
 
         private const val JA_CHARS = "\\u3040-\\u30ff\\u3400-\\u4dbf\\u4e00-\\u9fff\\uff66-\\uff9f々、。？！0-9"

@@ -51,6 +51,13 @@ def main():
         for c in ["hi", "ur", "ms", "id", "jw", "lo", "th", "zh", "yue", "en", "ja", "vi", "ko", "fr", ""]:
             for last in (None, a, b):
                 whisper.append({"code": c, "a": a, "b": b, "last": last, "out": ac.pick_lang_whisper(c, a, b, last)})
+    assisted = []
+    for a, b in [("zh", "vi"), ("zh", "th"), ("vi", "zh"), ("en", "vi"), ("ja", "th"), ("ko", "vi"), ("vi", "th"), ("zh", "en"), ("zh", "lo")]:
+        for c in ["<|zh|>", "<|yue|>", "<|en|>", "<|ja|>", "<|ko|>", "<|nospeech|>", ""]:
+            for w in ["vi", "th", "lo", "km", "my", "zh", "yue", "en", "ja", "ko", "id", "ru", "", " VI "]:
+                for t, last in (("你好", None), ("hello", a), ("", b)):
+                    assisted.append({"code": c, "text": t, "whisper": w, "a": a, "b": b, "last": last,
+                                     "out": ac.pick_lang_assisted(c, t, w, a, b, last)})
     unclear = ["", "。", "嗯", "好", "a", "え", "um uh", "hmm.", "ok", "嗯嗯，啊", "5", "Yes", "ครับ", "ก", "<|en|>"]
     unclear = [{"text": t, "out": ac.is_unclear(t)} for t in unclear]
     joins = []
@@ -60,7 +67,7 @@ def main():
                        ("ms", "Okay lah", "jom"), ("en", "", "x"), ("en", "x", "")]:
         joins.append({"lang": lang, "a": a, "b": b, "out": ac.join_two(a, b, lang)})
     out = {"english_fix": [{"text": t, "out": ac.english_fix(t)} for t in dict.fromkeys(en)], "cleanup": cleanup,
-           "pick_lang": pick, "pick_lang_whisper": whisper, "is_unclear": unclear, "join": joins,
+           "pick_lang": pick, "pick_lang_whisper": whisper, "pick_lang_assisted": assisted, "is_unclear": unclear, "join": joins,
            "arabic": [{"text": t, "out": ac.has_arabic_script(t)} for t in ["یह कितने کا ہै", "यह कितने का है", "سلام", "ی"]]}
     p = ROOT / "app/src/test/resources/asr_post_expected.json"
     p.write_text(json.dumps(out, ensure_ascii=False, indent=0) + "\n", "utf-8")

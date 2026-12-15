@@ -200,6 +200,8 @@ def cmd_asr(a):
             lid = ac.build_lid(models / ac.M_WHISPER_LID, a.threads)
         else:
             sv = recs.get(ac.M_SENSEVOICE) or ac.build_recognizer(models / ac.M_SENSEVOICE, lang, a.threads)
+            if ac.needs_whisper_assist(lang, partner):   # 越南语/泰语：SenseVoice 说是中文时用 Whisper 复核
+                lid = ac.build_lid(models / ac.M_WHISPER_LID, a.threads)
     # 人声嘈杂用的真人录音（固定挑 40 条）
     real_paths = [x["wav_path"] for x in load_items(Path(a.data), lang) if x["source"] == "real"]
     rng = random.Random(7)
@@ -227,13 +229,17 @@ def cmd_asr(a):
             lid_lang, lid_code = None, ""
             if segs and (lid or sv):
                 longest = max(segs, key=len)
-                if lid:
+                if lid and not sv:
                     lid_code = ac.whisper_lang(lid, longest)
                     lid_lang = ac.pick_lang_whisper(lid_code, "zh" if lang != "zh" else "en", lang if lang != "zh" else "zh")
                 else:
                     txt, lid_code = ac.decode(sv, longest)
                     a_, b_ = ("zh", lang) if lang != "zh" else ("zh", "en")
                     lid_lang = ac.pick_lang(lid_code, txt, a_, b_)
+                    if lid and lid_lang in ac.SENSEVOICE_LANGS:
+                        wcode = ac.whisper_lang(lid, longest)
+                        lid_lang = ac.pick_lang_assisted(lid_code, txt, wcode, a_, b_)
+                        lid_code = f"{lid_code}+{wcode}"
             for t in tiers:
                 if (it["id"], cond, t) in done:
                     continue
