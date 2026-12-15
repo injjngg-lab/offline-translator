@@ -1,6 +1,7 @@
 # 推送这个文件触发“噪声/背景声矩阵”工作流（noise-matrix.yml）。runs = 语言:候选（hims_asr.py 的候选名），corpora = 每种语言用哪些真人语料
 # 12-15 用户：测试集扩大——原有朗读/新闻/广播录音保留，再加地道口语对话录音（17:01 更正：不替换，只扩大）；fleurs 带人工参考算翻译分
-label=m1
+# m2：日常口语为主（17:02 用户），加 conv-{lang} 里的电话聊天/两人自由对话；FLEURS 朗读保留作补充
+label=m2
 runs=zh:app-zh,en:sv2024-en,en:app-en,ja:app-ja,th:app-th,lo:zipth,hi:omni300
 limit=30
-corpora=zh:fleurs+wenetspeech_net+magicdata_ramc,en:fleurs+edacc+ami_ihm,ja:fleurs+reazonspeech+hth_casual,th:fleurs+lotusdis+commonvoice,lo:fleurs+lao_stt+lao_thesis,hi:fleurs+indicvoices_conv+mucs_hinglish
+corpora=zh:callhome_zh+magicdata_ramc+wenetspeech_net+fleurs,en:callhome_en+edacc+ami_ihm+fleurs,ja:callhome_ja+magichub_ja+hth_casual+reazonspeech+fleurs,th:lotusdis+lotusdis_val+nexdata_th+porjai_korat+fleurs,lo:lao_stt+lao_thesis+fleurs,hi:conv_hindi+indicvoices_conv+mucs_hinglish+fleurs
