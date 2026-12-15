@@ -1,8 +1,8 @@
 # 推送这个文件触发“识别候选实测”工作流（speech-e2e-hims-asr.yml）
-# 第 2 轮：韩语改用 SenseVoice 的长段问题（每 4 句连成一条、句间停 0.4 秒 → App 切成一个长段），对比长段切短的办法
-langs=ko
-cands=app-ko,sv2024-ko,sv2024-ko-long8,sv2024-ko-long12,sv2024-ko-pause03
+# D-006L（12-15）：增强老挝/泰/英/印地 识别。错误率 + 识别结果翻成中文的 COMET（cand-mt-<语言>.md）+ 实时率，三种条件
+langs=lo th en hi
+cands=zipth,omni300,omni1b,chanpaai-v2,chanpaai-v2-nolm,omni300-laoft,whisper-turbo-lao,app-th,chaophraya-th,sv2024-en,app-en,canary180m-en,parakeet-v3-en,parakeet110m-en,moonshine-base-en,indicconf-hi,indicconf600-hi
 conds=clean,phone,noisy
-concat=4
-limit=60
-budget=110
+concat=0
+limit=100
+budget=120

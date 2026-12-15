@@ -111,7 +111,7 @@ for nm, base in [("base", "base"), ("medium", "medium")]:
 # 日语 HAAS 嘈杂 26%。对比：App 现用 + 降噪前端（GTCRN / DPDFNet）、其他离线模型，全部按 clean/phone/noisy 三种条件测。
 # kind=app：按 App 方式加载（app_chain.build_recognizer，dir 必须是 App 的模型包名）
 for lg, pack, nm in [("ko", ac.M_MOONSHINE_KO, "Moonshine tiny 韩语"), ("zh", ac.M_SENSEVOICE, "SenseVoice 2024"),
-                     ("ja", ac.M_HAAS_JA, "HAAS 日语"), ("en", ac.M_PARAKEET_EN, "Parakeet TDT 0.6B v2"),
+                     ("ja", ac.M_HAAS_JA, "HAAS 日语"), ("en", ac.M_PARAKEET_EN, "Parakeet TDT 0.6B v2（英语是高质量档）"),
                      ("vi", ac.M_ZIP_VI, "Zipformer 越南语"), ("th", ac.M_ZIP_TH, "Zipformer 泰语")]:
     cand(f"app-{lg}", [lg], "app", "k2:" + pack, {lg: lg}, f"App 现用标准档：{nm}", ctrl=True, dir=pack)
     for dn, dnm in [("gtcrn", "GTCRN（0.5 MB）"), ("dpdf", "DPDFNet-2")]:
@@ -135,6 +135,33 @@ cand("paraformer-zh", ["zh"], "paraformer", "k2:sherpa-onnx-paraformer-zh-int8-2
      "Paraformer 中文 int8 2025-10-07（FunASR 大规模中文）")
 cand("firered2-ctc", ["zh"], "fire_red_ctc", "k2:sherpa-onnx-fire-red-asr2-ctc-zh_en-int8-2026-02-25", {"zh": "zh"},
      "FireRedASR2 CTC 中英 int8（520 MB）")
+
+# ---------------- 12-15 D-006L：增强老挝/泰/英/印地 识别（用户：增强老挝语和中文……英语、日语、泰语、印度语的识别和中文互译）
+# 老挝语：直接出老挝文的专用模型（以前只有 Omni 原版：丢声调/元音符号、混出泰文，翻成中文反而不如泰语模型）
+cand("chanpaai-v2", ["lo"], "chanpaai", "hf:xaphdev/chanpaai-lao-asr-noi-v2", {"lo": "lo"},
+     "chanpaai 老挝语 v2（19.4M 参数 CTC，int8 21 MB，作者 FLEURS 字错误率 19.7%）+ 字符级拼写模型（30 MB）束搜索，CC BY 4.0",
+     inc=[r"\.py$", r"tiny_asr\.int8\.onnx$", r"vocab\.json$", r"lm_char\.npz$"], lm=True)
+cand("chanpaai-v2-nolm", ["lo"], "chanpaai", "hf:xaphdev/chanpaai-lao-asr-noi-v2", {"lo": "lo"},
+     "chanpaai 老挝语 v2，不用拼写模型（贪心，最快；作者 FLEURS 23.2%）", dir="chanpaai-v2", lm=False)
+cand("omni300-laoft", ["lo"], "omni", "w2v-hf:Phonepadith/omniASR_CTC_300M_v2_Laos", {"lo": "lo"},
+     "Omnilingual 300M v2 老挝语微调（补了原版缺的 8 个老挝声调/元音符号；作者自测字错误率 8.2%），本工作流转 sherpa int8")
+cand("whisper-turbo-lao", ["lo"], "whisper", "whisper-hf:AIDC-LAOS/whisper-3-large-turbo-lao-finetuned", {"lo": "lo"},
+     "Whisper large-v3-turbo 老挝语微调（AIDC-LAOS，0.8B，慢，只当上限参考），本工作流转换 int8", base="turbo")
+# 泰语：泰语排行榜（thai-asr-leaderboard.visai.ai，12-15 查）上手机能跑的小模型
+cand("chaophraya-th", ["th"], "nemo_ctc", "hf:Mahasamut-Lab/chaophraya-asr-th-edge/ctc", {"th": "th"},
+     "Chao Phraya ASR th-edge（FastConformer 110M CTC，int8 176 MB，作者 FLEURS 6.3% / LOTUSDIS 近讲 18.4%），CC BY-NC-SA",
+     inc=[r"model\.int8\.onnx$", r"tokens\.txt$"])
+# 英语：标准档现用 SenseVoice（真人 16.6%），高质量档 Parakeet v2（12.6%）
+cand("sv2024-en", ["en"], "app", "k2:" + ac.M_SENSEVOICE, {"en": "en"}, "App 现用英语标准档：SenseVoice 2024",
+     ctrl=True, dir=ac.M_SENSEVOICE)
+cand("canary180m-en", ["en"], "canary", "k2:sherpa-onnx-nemo-canary-180m-flash-en-es-de-fr-int8", {"en": "en"},
+     "NVIDIA Canary 180M flash（英/德/西/法，int8）")
+cand("parakeet-v3-en", ["en"], "nemo_tdt", "k2:sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8", {"en": "en"},
+     "NVIDIA Parakeet TDT 0.6B v3（25 种欧洲语言，int8）")
+cand("parakeet110m-en", ["en"], "nemo_tdt", "k2:sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8", {"en": "en"},
+     "NVIDIA Parakeet TDT-CTC 110M（int8，小，以前 FLEURS 不如 SenseVoice）")
+cand("moonshine-base-en", ["en"], "moonshine", "k2:sherpa-onnx-moonshine-base-en-int8", {"en": "en"},
+     "Moonshine base 英语（int8，61M）")
 
 
 # push 触发时用的参数（workflow_dispatch 可以覆盖）：cands 空 = 全部；pack = 测完后打包上传到 release speech-e2e 的候选
@@ -279,6 +306,16 @@ class Rec:
             # sherpa 默认每秒最多 6 个词元、最多 224 个：印地语天城文按字节切词元很费，会被截断（以前 Whisper 印地语只出半句）
             self.stream_opts = {"max_tokens_per_second": "30", "max_context_tokens": "-1"} if lang == "hi" else \
                 {"max_tokens_per_second": "15"}
+        elif k == "nemo_tdt":
+            self.r = so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
+                                                          joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
+                                                          model_type="nemo_transducer")
+        elif k == "canary":
+            self.r = so.OfflineRecognizer.from_nemo_canary(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
+                                                           tokens=tok, src_lang=lang, tgt_lang=lang, num_threads=threads)
+        elif k == "chanpaai":
+            import hims_asr_lao
+            self.r = hims_asr_lao.Chanpaai(d, lm=o.get("lm", False), threads=threads)
         elif k == "online_tdt":
             self.online = True
             self.r = so.OnlineRecognizer.from_transducer(
@@ -288,6 +325,8 @@ class Rec:
             raise ValueError(k)
 
     def decode(self, wav):
+        if self.c["kind"] == "chanpaai":
+            return self.r.decode(wav)
         if self.online:
             s = self.r.create_stream()
             s.accept_waveform(SR, wav)
@@ -537,6 +576,9 @@ def cmd_fetch(a):
                     add_script_bias(d, c["opts"]["bias"])
             elif src.startswith("hf:"):
                 fetch_hf(src[3:], c["opts"]["inc"], d)
+            elif src.startswith("w2v-hf:"):
+                import hims_asr_w2v
+                hims_asr_w2v.convert(src[len("w2v-hf:"):], d)
             elif src.startswith("whisper-hf:"):
                 import hims_asr_whisper
                 hims_asr_whisper.convert(src[len("whisper-hf:"):], c["opts"]["base"], d)
@@ -657,7 +699,7 @@ def cmd_bench(a):
                 dn_s = 0.0
             n += 1
             fo.write(json.dumps(dict(type="row", cand=k, lang=lang, id=it["id"], corpus=it["corpus"], style=it.get("style"),
-                                     text=it["text"], hyp=hyp, nseg=len(ss), cond=cond, **nmeta, audio_s=round(seg_s, 3), asr_s=round(dt, 4),
+                                     text=it["text"], zh=it.get("zh") or "", hyp=hyp, nseg=len(ss), cond=cond, **nmeta, audio_s=round(seg_s, 3), asr_s=round(dt, 4),
                                      dur=it.get("dur")), ensure_ascii=False) + "\n")
             if (i + 1) % 100 == 0:
                 fo.flush()
