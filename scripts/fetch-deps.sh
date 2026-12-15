@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-SHERPA_VERSION="${SHERPA_VERSION:-v1.13.7}"
+SHERPA_VERSION="${SHERPA_VERSION:-v2.0.4}"
 LLAMA_TAG="${LLAMA_TAG:-b13002}"
 
 # 需要的 CPU 架构：真机 arm64-v8a；模拟器测试再加 x86_64

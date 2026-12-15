@@ -1,0 +1,673 @@
+"""整链路测试：真人录音 + 合成补缺 → 声学条件模拟 → App 方式切段 → App 识别模型 + 后处理 → App 翻译（mt_cli，同提示词/上文/成人语境规则）→ 打分。
+
+三步（CI 里分开跑，可分片并行）：
+  asr  ：python3 e2e_bench.py asr --lang en --data data --models models --out asr-en-1.jsonl [--shard 1/4]
+         data/real/{lang}/manifest.jsonl（真人，fetch_real.py 产出）、data/synth/{lang}/manifest.jsonl（合成，synth.py 产出）
+  mt   ：python3 e2e_bench.py mt --lang en --mt-cli build-host/mt_cli --model hy-mt3-1.8b.gguf --out mt-en.jsonl asr-en-*.jsonl
+  score：python3 e2e_bench.py score --out-dir report [--comet] asr-*.jsonl mt-*.jsonl
+指标：
+  识别：字错误率（中日韩泰）/ 词错误率（英越印地马来），整句漏掉的比例，自动模式判断语种的正确率，关键信息词识别出来的比例，实时率；
+  整链路：从录音翻出来的译文 vs 从正确原文翻出来的译文，各自与参考译文的 COMET/chrF（没有参考译文的真人语料用“正确原文的译文”当参考），
+         差值 = 识别造成的损失；关键信息词在译文里的命中率。
+"""
+import argparse
+import collections
+import json
+import os
+import random
+import re
+import subprocess
+import sys
+import time
+import unicodedata
+import zlib
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(HERE))
+import app_chain as ac  # noqa: E402
+import refgrade  # noqa: E402
+
+SR = 16000
+WORD_LANGS = {"en", "vi", "hi", "ms"}
+LANG_ZH = {"zh": "中文", "en": "英语", "ja": "日语", "ko": "韩语", "vi": "越南语", "th": "泰语", "hi": "印地语", "ms": "马来语", "lo": "老挝语"}
+SYNTH_MAX_CHECK_ERR = 0.5   # 合成回听整句没对上的（多半是合成念错了）不算
+
+
+def read_jsonl(p):
+    p = Path(p)
+    if not p.exists():
+        return []
+    return [json.loads(l) for l in p.read_text("utf-8").splitlines() if l.strip()]
+
+
+def target_of(lang, r=None):
+    """翻译方向：外语 → 中文；中文 → 这句指定的外语（refgrade.target_and_ref 按人工参考选），默认英语"""
+    if r is not None and r.get("tgt"):
+        return r["tgt"]
+    return "en" if lang == "zh" else "zh"
+
+
+def ref_of(r, lang):
+    """人工参考译文（没有就是空）"""
+    if "ref_tgt" in r:
+        return r.get("ref_tgt") or ""
+    return refgrade.target_and_ref(r)[1]
+
+
+def annotate(it):
+    """给语料标参考来源/等级和翻译方向（12-14：每条标参考答案来源和质量等级）"""
+    g, src = refgrade.grade(it)
+    tgt, ref = refgrade.target_and_ref(it)
+    it.update(ref_grade=g, ref_src=src, tgt=tgt, ref_tgt=ref)
+    return it
+
+
+# ---------------------------------------------------------------- 文本规范化 / 错误率
+_TH2LO = None
+
+
+def norm_tokens(s, lang):
+    if lang == "lo" and s and re.search(r"[\u0e00-\u0e7f]", s):
+        # App 用泰语模型识别老挝语、输出泰文（见 newlang 选型）：打分前按字母对应换写成老挝文，否则错误率全是 100%
+        global _TH2LO
+        if _TH2LO is None:
+            sys.path.insert(0, str(ROOT / "tests/bench"))
+            from th2lo import th2lo as _f  # noqa
+            _TH2LO = _f
+        s = _TH2LO(s)
+    s = unicodedata.normalize("NFKC", s or "").lower()
+    s = "".join(c if not unicodedata.category(c).startswith(("P", "S")) else " " for c in s)
+    s = re.sub(r"\s+", " ", s).strip()
+    if lang in WORD_LANGS:
+        return s.split()
+    return list(s.replace(" ", ""))
+
+
+def edit_ops(r, h):
+    n, m = len(r), len(h)
+    D = np.zeros((n + 1, m + 1), dtype=np.int32)
+    D[:, 0] = np.arange(n + 1)
+    D[0, :] = np.arange(m + 1)
+    for i in range(1, n + 1):
+        ri = r[i - 1]
+        row, prev = D[i], D[i - 1]
+        for j in range(1, m + 1):
+            row[j] = min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (ri != h[j - 1]))
+    i, j, de, ins, sub = n, m, 0, 0, 0
+    while i > 0 or j > 0:
+        if i > 0 and j > 0 and D[i, j] == D[i - 1, j - 1] + (r[i - 1] != h[j - 1]):
+            sub += r[i - 1] != h[j - 1]
+            i, j = i - 1, j - 1
+        elif i > 0 and D[i, j] == D[i - 1, j] + 1:
+            de += 1
+            i -= 1
+        else:
+            ins += 1
+            j -= 1
+    return de, ins, sub
+
+
+def key_in(fragment, text, lang):
+    """关键信息词是否出现在文本里（规范化后子串；按词的语言两边加空格）"""
+    a, b = norm_tokens(fragment, lang), norm_tokens(text, lang)
+    if not a:
+        return True
+    if lang in WORD_LANGS:
+        return f" {' '.join(a)} " in f" {' '.join(b)} "
+    return "".join(a) in "".join(b)
+
+
+def alt_in(alts, text, lang):
+    t = unicodedata.normalize("NFKC", text or "").lower().replace(" ", "")
+    return any(unicodedata.normalize("NFKC", a).lower().replace(" ", "") in t for a in alts)
+
+
+# ---------------------------------------------------------------- asr
+def load_items(data: Path, lang, limit_real=0, seed=20261214):
+    items = []
+    rdir = data / "real" / lang
+    real = read_jsonl(rdir / "manifest.jsonl")
+    if limit_real:
+        by = collections.defaultdict(list)
+        for r in real:
+            by[r["corpus"]].append(r)
+        rng = random.Random(seed)
+        real = [x for v in by.values() for x in (rng.sample(v, limit_real) if len(v) > limit_real else v)]
+    for r in real:
+        items.append(annotate(dict(r, source="real", group=f"real:{r['corpus']}", wav_path=str(rdir / r["wav"]))))
+    sdir = data / "synth" / lang
+    for r in read_jsonl(sdir / "manifest.jsonl"):
+        if (r.get("check_err") or 0) > SYNTH_MAX_CHECK_ERR:
+            continue
+        items.append(annotate(dict(r, source="synth", group=f"synth:{r.get('style') or r.get('cat')}", wav_path=str(sdir / r["wav"]))))
+    return items
+
+
+def in_shard(key, shard):
+    if not shard:
+        return True
+    k, n = (int(x) for x in shard.split("/"))
+    return zlib.crc32(key.encode()) % n == k - 1
+
+
+def read_wav(p):
+    import soundfile as sf
+    w, sr = sf.read(p, dtype="float32")
+    w = w.mean(axis=1) if w.ndim > 1 else w
+    if sr != SR:
+        w = np.interp(np.linspace(0, len(w) - 1, int(len(w) * SR / sr)), np.arange(len(w)), w).astype(np.float32)
+    return w
+
+
+def cmd_asr(a):
+    import acoustics
+    lang = a.lang
+    items = [x for x in load_items(Path(a.data), lang, a.limit_real) if in_shard(x["id"], a.shard)]
+    # 成人语境窗口（App：AdultContext.windowActive，最近 6 句里有明确成人话）：用同一段对话前面各句的台词原文判断
+    ctx_hot = {}
+    if lang == "zh":
+        sys.path.insert(0, str(ROOT / "tests/bench"))
+        import adult_lexicon
+        dlgs = collections.defaultdict(list)
+        for x in load_items(Path(a.data), lang, a.limit_real):
+            if x.get("dlg"):
+                dlgs[(x["dlg"], x.get("rate"))].append(x)
+        for lst in dlgs.values():
+            lst.sort(key=lambda x: x["id"])
+            flags = [adult_lexicon.is_adult(x["text"], lang) for x in lst]
+            for i, x in enumerate(lst):
+                ctx_hot[x["id"]] = any(flags[max(0, i - 6):i])
+    conds = a.conds.split(",")
+    tiers = [t for t in a.tiers.split(",") if t == "standard" or ac.pack_for(lang, t) != ac.pack_for(lang, "standard")]
+    models = Path(a.models)
+    vad = str(next(models.rglob("silero_vad.onnx")))
+    assets = ROOT / "app/src/main/assets"
+    recs = {}
+    for t in tiers:
+        p = ac.pack_for(lang, t)
+        if p not in recs:
+            t0 = time.time()
+            recs[p] = ac.build_recognizer(models / p, lang, a.threads, assets)
+            print(f"  加载 {p} {time.time() - t0:.0f}s", flush=True)
+    partner = "en" if lang == "zh" else "zh"
+    lid = sv = None
+    if a.auto:
+        if lang in ac.WHISPER_LID_LANGS:
+            lid = ac.build_lid(models / ac.M_WHISPER_LID, a.threads)
+        else:
+            sv = recs.get(ac.M_SENSEVOICE) or ac.build_recognizer(models / ac.M_SENSEVOICE, lang, a.threads)
+            if ac.needs_whisper_assist(lang, partner):   # 越南语/泰语：SenseVoice 说是中文时用 Whisper 复核
+                lid = ac.build_lid(models / ac.M_WHISPER_LID, a.threads)
+    # 人声嘈杂用的真人录音（固定挑 40 条）
+    real_paths = [x["wav_path"] for x in load_items(Path(a.data), lang) if x["source"] == "real"]
+    rng = random.Random(7)
+    pool = [read_wav(p) for p in rng.sample(real_paths, min(40, len(real_paths)))]
+    print(f"== {lang} 分片 {a.shard or '全部'}：{len(items)} 条 × 条件 {conds} × 档位 {tiers}；人声嘈杂素材 {len(pool)} 条；"
+          f"噪声库 {sum(len(v) for v in acoustics.bank().by.values())} 段 {sorted(acoustics.bank().by)}", flush=True)
+    done = set()
+    if os.path.exists(a.out):
+        done = {(r["id"], r["cond"], r["tier"]) for r in read_jsonl(a.out)}
+    fo = open(a.out, "a", encoding="utf-8")
+    t_start, audio_s, asr_s, n = time.time(), 0.0, 0.0, 0
+    for i, it in enumerate(items):
+        try:
+            wav = read_wav(it["wav_path"])
+        except Exception as e:  # noqa
+            print(f"  读不了 {it['wav_path']}：{e}", flush=True)
+            continue
+        for cond in conds:
+            if cond != "clean" and it["source"] == "real" and cond not in a.real_conds.split(","):
+                continue
+            if all((it["id"], cond, t) in done for t in tiers):
+                continue
+            x, nmeta = acoustics.apply_meta(wav, cond, it["id"], pool)
+            segs = ac.vad_segments(x, vad)
+            lid_lang, lid_code = None, ""
+            if segs and (lid or sv):
+                longest = max(segs, key=len)
+                if lid and not sv:
+                    lid_code = ac.whisper_lang(lid, longest)
+                    lid_lang = ac.pick_lang_whisper(lid_code, "zh" if lang != "zh" else "en", lang if lang != "zh" else "zh")
+                else:
+                    txt, lid_code = ac.decode(sv, longest)
+                    a_, b_ = ("zh", lang) if lang != "zh" else ("zh", "en")
+                    lid_lang = ac.pick_lang(lid_code, txt, a_, b_)
+                    if lid and lid_lang in ac.SENSEVOICE_LANGS:
+                        wcode = ac.whisper_lang(lid, longest)
+                        lid_lang = ac.pick_lang_assisted(lid_code, txt, wcode, a_, b_)
+                        lid_code = f"{lid_code}+{wcode}"
+            for t in tiers:
+                if (it["id"], cond, t) in done:
+                    continue
+                pack = ac.pack_for(lang, t)
+                t0 = time.time()
+                raws = [ac.decode(recs[pack], s)[0] for s in segs]
+                texts = [ac.post(x_, lang, pack, ctx_hot.get(it["id"], False)) for x_ in raws]
+                dt = time.time() - t0
+                hyp = ac.join_recognized(texts, lang) if texts else ""
+                asr_s += dt
+                audio_s += sum(len(s) for s in segs) / SR
+                row = {k: it.get(k) for k in ("id", "lang", "source", "group", "corpus", "style", "cat", "topic", "rate", "dlg",
+                                              "spk", "voice", "text", "zh", "en", "refs", "keys", "dur", "check_err",
+                                              "ref_grade", "ref_src", "tgt", "ref_tgt", "speaker", "accent", "gender")}
+                row.update(nmeta)
+                if lang == "zh":   # 同音纠错前的原始识别结果（分析纠错得失用）
+                    row["hyp_raw"] = ac.join_recognized([ac.cleanup(x_, lang) for x_ in raws], lang) if raws else ""
+                row.update(cond=cond, tier=t, pack=pack, hyp=hyp, nseg=len(segs), seg_s=[round(len(s) / SR, 2) for s in segs],
+                           asr_ms=round(dt * 1000), lid=lid_lang, lid_code=lid_code, partner=partner,
+                           urdu=lang == "hi" and ac.has_arabic_script(hyp))
+                fo.write(json.dumps(row, ensure_ascii=False) + "\n")
+                n += 1
+        if (i + 1) % 50 == 0:
+            fo.flush()
+            print(f"  [{i + 1}/{len(items)}] {n} 条结果，用时 {time.time() - t_start:.0f}s，识别实时率 {asr_s / max(audio_s, 1e-9):.3f}", flush=True)
+    fo.close()
+    print(f"== 完成 {n} 条，用时 {time.time() - t_start:.0f}s，识别实时率 {asr_s / max(audio_s, 1e-9):.3f}", flush=True)
+
+
+# ---------------------------------------------------------------- mt
+def cmd_mt(a):
+    sys.path.insert(0, str(ROOT / "tests/adult_dialogue"))
+    sys.path.insert(0, str(ROOT / "tests/asian4"))
+    import prompts  # noqa
+    import segment  # noqa
+    import adult_lexicon  # noqa
+    from eval import app_plan, clean  # noqa
+    from mt_eval import ctx_prompt  # noqa
+    lang = a.lang
+    rows = [r for f in a.inputs for r in read_jsonl(f) if r["lang"] == lang]
+    for r in rows:
+        if "ref_grade" not in r:
+            annotate(r)
+    tiers, conds = set(a.mt_tiers.split(",")), set(a.mt_conds.split(","))
+    rows = [r for r in rows if r["tier"] in tiers and r["cond"] in conds]
+    # 真人语料：只翻有人工参考译文的（A 档，12-14 用户要求翻译打分只用人工参考），最多 mt_ref 句；
+    # 没有人工参考的（B/C 档）只算识别分，除非 --mt-noref > 0（每个语料翻多少句，以正确原文的译文当参考，只看识别带来的偏差）
+    rng = random.Random(11)
+    real_ids = collections.defaultdict(list)
+    for r in rows:
+        if r["source"] == "real" and r["cond"] == "clean" and r["tier"] == "standard":
+            real_ids[(r["corpus"], bool(ref_of(r, lang)) and r.get("ref_grade") == "A")].append(r)
+    keep = set()
+    for (corpus, has_ref), rs in real_ids.items():
+        seen, uniq = set(), []
+        for r in rs:
+            if r["text"] not in seen:
+                seen.add(r["text"])
+                uniq.append(r)
+        cap = a.mt_ref if has_ref else a.mt_noref
+        if not cap:
+            continue
+        keep |= {r["id"] for r in (rng.sample(uniq, cap) if len(uniq) > cap else uniq)}
+    rows = [r for r in rows if r["source"] == "synth" or r["id"] in keep]
+    rows.sort(key=lambda r: (r.get("dlg") or "", r["id"]))
+
+    def tail(s):
+        if segment._len(s, lang) <= 40:
+            return s
+        return s[-40:] if lang in ("zh", "ja", "th") else " ".join(s.split()[-40:])
+
+    def build(text, prev, tgt):
+        """与 App 一致：成人语境判断（同一段对话前 6 句）、分句、术语表、带前 2 句上文（非成人句去掉带成人说法的上文）"""
+        hot = any(adult_lexicon.is_adult(p, lang) for p in prev[-6:])
+        adult, segs = app_plan(text, lang, hot)
+        ctx = prev if adult else [p for p in prev if not adult_lexicon.is_adult(p, lang)]
+        ctx = [tail(p) for p in ctx[-2:]] if a.context else []
+        out = []
+        for x in segs:
+            pre = (prompts.style_prefix(lang, tgt) if adult else "") + prompts.terms_prefix(
+                adult_lexicon.glossary(x, lang, tgt, adult=adult))
+            out.append(ctx_prompt(pre, x, lang, tgt, ctx))
+        return adult, segs, out
+
+    # 印地语被写成乌尔都文：先让翻译模型改写成天城文（App: OfflineTranslator.urduToHindi）
+    urdu = [r for r in rows if r.get("urdu") and r["hyp"]]
+    if urdu:
+        lines = [f"Translate the following segment into Hindi, without additional explanation.\n\n{r['hyp']}".replace("\n", "\\n") for r in urdu]
+        outs = run_cli(a, lines)
+        for r, o in zip(urdu, outs):
+            r["hyp_raw"], r["hyp"] = r["hyp"], (clean(o["out"]) or r["hyp"])
+    jobs, meta = [], []
+    hist = collections.defaultdict(list)
+    gold_cache = {}
+    gold_seen = {}
+    for r in rows:
+        key = (r.get("dlg") or r["id"], r.get("rate"), r["tier"], r["cond"])
+        gkey = (r.get("dlg") or r["id"], r.get("rate"))
+        if r["id"] not in gold_seen:   # 正确原文的上文：同一段对话里前面各句的原文（每句只记一次）
+            gold_seen[r["id"]] = list(hist[("gold",) + gkey])
+            hist[("gold",) + gkey].append(r["text"])
+        prev_g = gold_seen[r["id"]]
+        prev_h = hist[key]
+        gk = (r["text"], tuple(prev_g[-6:]), r["tgt"])
+        if gk not in gold_cache:
+            adult, segs, ps = build(r["text"], prev_g, r["tgt"])
+            gold_cache[gk] = len(meta)
+            jobs.extend(ps)
+            meta.append(("gold", gk, adult, len(ps), r["tgt"]))
+        if r["hyp"].strip() and not ac.is_unclear(r["hyp"]):
+            adult, segs, ps = build(r["hyp"], prev_h, r["tgt"])
+            r["_job"] = len(meta)
+            jobs.extend(ps)
+            meta.append(("hyp", r["id"], adult, len(ps), r["tgt"]))
+        r["_gold"] = gold_cache[gk]
+        prev_h.append(r["hyp"])
+    print(f"== {lang}→{sorted({r['tgt'] for r in rows})}：{len(rows)} 条识别结果，翻译请求 {len(jobs)} 个（正确原文 {len(gold_cache)} 句）", flush=True)
+    outs = run_cli(a, [j.replace("\n", "\\n") for j in jobs])
+    res, k = [], 0
+    for kind, ref, adult, n, tgt in meta:
+        part = outs[k:k + n]
+        k += n
+        res.append(dict(text=segment.join([clean(o["out"]) for o in part], tgt) if n > 1 else clean(part[0]["out"]),
+                        ms=sum(o["total_ms"] for o in part), first_ms=part[0].get("first_ms"), adult=adult))
+    with open(a.out, "w", encoding="utf-8") as fo:
+        for r in rows:
+            g = res[r.pop("_gold")]
+            r["mt_gold"], r["mt_gold_adult"] = g["text"], g["adult"]
+            j = r.pop("_job", None)
+            if j is not None:
+                h = res[j]
+                r.update(mt_hyp=h["text"], mt_ms=h["ms"], mt_first_ms=h["first_ms"], mt_adult=h["adult"])
+            else:
+                r.update(mt_hyp="", mt_ms=0, mt_first_ms=None, mt_adult=False)
+            r["ref_tgt"] = ref_of(r, lang)
+            r["dir"] = f"{lang}→{r['tgt']}"
+            fo.write(json.dumps(r, ensure_ascii=False) + "\n")
+
+
+def run_cli(a, lines):
+    if not lines:
+        return []
+    p = subprocess.run([a.mt_cli, a.model, str(a.threads)], input="\n".join(lines) + "\n", capture_output=True, text=True,
+                       errors="replace", timeout=6 * 3600)
+    raw = [json.loads(l) for l in p.stdout.splitlines() if l.startswith("{\"out\"")]
+    if len(raw) != len(lines):
+        if os.environ.get("MT_DUMP"):
+            open(os.environ["MT_DUMP"], "w", encoding="utf-8").write("\n".join(lines) + "\n")
+        sys.exit(f"输出条数不对：{len(raw)}/{len(lines)}（退出码 {p.returncode}）\n{p.stderr[-2000:]}")
+    return raw
+
+
+# ---------------------------------------------------------------- score
+def chrf(hyp, ref, n=6, beta=2.0):
+    def grams(s, k):
+        s = s.replace(" ", "").lower()
+        return collections.Counter(s[i:i + k] for i in range(len(s) - k + 1))
+    ps, rs = [], []
+    for k in range(1, n + 1):
+        h, r = grams(hyp, k), grams(ref, k)
+        if not h or not r:
+            continue
+        m = sum((h & r).values())
+        ps.append(m / sum(h.values()))
+        rs.append(m / sum(r.values()))
+    if not ps:
+        return 0.0
+    p, r = sum(ps) / len(ps), sum(rs) / len(rs)
+    return 0.0 if p + r == 0 else 100 * (1 + beta ** 2) * p * r / (beta ** 2 * p + r)
+
+
+def comet_scores(triples, batch=32):
+    """triples: [(src, mt, ref)] → 分数列表（Unbabel/wmt22-comet-da，CPU）"""
+    if not triples:
+        return []
+    from comet import download_model, load_from_checkpoint
+    m = load_from_checkpoint(download_model("Unbabel/wmt22-comet-da"))
+    data = [{"src": s, "mt": h or " ", "ref": r} for s, h, r in triples]
+    out = m.predict(data, batch_size=batch, gpus=0, progress_bar=False)
+    return [100 * x for x in out.scores]
+
+
+def agg_asr(rows, lang):
+    e = n = de = ins = sub = 0
+    dropped = 0
+    for r in rows:
+        rt, ht = norm_tokens(r["text"], lang), norm_tokens(r["hyp"], lang)
+        d, i, s = edit_ops(rt, ht)
+        e, n, de, ins, sub = e + d + i + s, n + len(rt), de + d, ins + i, sub + s
+        dropped += (not r["hyp"].strip())
+    return dict(n=len(rows), err=round(100 * e / max(n, 1), 1), dele=round(100 * de / max(n, 1), 1), ins=round(100 * ins / max(n, 1), 1),
+                sub=round(100 * sub / max(n, 1), 1), dropped=round(100 * dropped / max(len(rows), 1), 1))
+
+
+def cmd_score(a):
+    out_dir = Path(a.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    asr_rows, mt_rows = [], []
+    for f in a.inputs:
+        rs = read_jsonl(f)
+        (mt_rows if rs and "mt_hyp" in rs[0] else asr_rows).extend(rs)
+    langs = sorted({r["lang"] for r in asr_rows + mt_rows})
+    # 每条识别结果的错误数（明细里留着，方便找错）
+    for r in asr_rows:
+        rt, ht = norm_tokens(r["text"], r["lang"]), norm_tokens(r["hyp"], r["lang"])
+        d, i, s = edit_ops(rt, ht)
+        r["err"] = round((d + i + s) / max(len(rt), 1), 3)
+        r["keys_asr"] = [key_in(k[0], r["hyp"], r["lang"]) for k in (r.get("keys") or [])]
+    # COMET：参考译文优先；没有参考的用“正确原文的译文”当参考（衡量识别造成的偏差）
+    for r in mt_rows:
+        human = r["ref_tgt"] and (r.get("ref_grade") in ("A", "S") or r["source"] == "synth")
+        r["ref_used"] = r["ref_tgt"] if human else r["mt_gold"]
+        r["ref_kind"] = "ref" if human else "gold"
+    if a.comet:
+        trip, idx = [], []
+        for i, r in enumerate(mt_rows):
+            trip.append((r["text"], r["mt_hyp"], r["ref_used"]))
+            idx.append((i, "c_hyp"))
+            if r["ref_kind"] == "ref":
+                trip.append((r["text"], r["mt_gold"], r["ref_used"]))
+                idx.append((i, "c_gold"))
+        sc = comet_scores(trip)
+        for (i, k), s in zip(idx, sc):
+            mt_rows[i][k] = round(s, 2)
+    for r in mt_rows:
+        r["f_hyp"] = round(chrf(r["mt_hyp"], r["ref_used"]), 1)
+        if r["ref_kind"] == "ref":
+            r["f_gold"] = round(chrf(r["mt_gold"], r["ref_used"]), 1)
+        keys = r.get("keys") or []
+        tl = target_of(r["lang"], r)
+        r["keys_mt"] = [alt_in(k[1], r["mt_hyp"], tl) for k in keys]
+        r["keys_mt_gold"] = [alt_in(k[1], r["mt_gold"], tl) for k in keys]
+
+    summary = {}
+    L = ["# 整链路测试报告（真人录音为主 + 合成补缺，按 App 方式识别 + 翻译）", "",
+         "- 条件：clean = 原样；phone = 另一台手机外放 + 房间混响 + 真实餐厅/室内底噪（SNR 15–22 dB）+ App 朗读回声残留；"
+         "noisy = 真实噪声/背景声库（餐厅、街道、公交地铁、音乐电视、风雨、室内、人群嘈杂）× 信噪比 20/10/5/0 dB 按句轮换，近/远场混响。",
+         "- 参考等级：A = 人工转写 + 人工平行译文（翻译只用这一档打分）；B = 人工转写；C = 弱参考（字幕对齐/众包/来源不明）；S = 合成补缺台词。",
+         "- 识别错误率：中日韩泰按字、英越印地马来按词（去标点、不分大小写；数字写法不同也算错，所以带数字多的语料偏高）。整句漏 = 整句一个字都没识别出来。",
+         "- 语种判断：自动模式下（对方语言 + 中文；中文测试用中文 + 英语）App 判断的说话语种是否正确。",
+         "- 整链路：COMET（wmt22-comet-da）/chrF；“从原文”= 把正确原文喂给翻译，“从录音”= 把识别结果喂给翻译，差值就是识别造成的损失。"
+         "真人语料只有 A 档进翻译打分；合成台词用我们写的中文参考（S 档，只作参考）。", ""]
+    for lang in langs:
+        ar = [r for r in asr_rows if r["lang"] == lang]
+        mr = [r for r in mt_rows if r["lang"] == lang]
+        s = summary.setdefault(lang, {})
+        L += [f"## {LANG_ZH.get(lang, lang)}（{lang}）", ""]
+        tiers = sorted({r["tier"] for r in ar}, key=lambda t: t != "standard")
+        conds = [c for c in ("clean", "phone", "noisy") if any(r["cond"] == c for r in ar)]
+        for t in tiers:
+            rt = [r for r in ar if r["tier"] == t]
+            if not rt:
+                continue
+            pack = rt[0]["pack"]
+            L += [f"### 识别（{'标准档' if t == 'standard' else '高质量档'}：{pack}）", "",
+                  "| 来源 | 句数 | " + " | ".join(f"{c} 错误率（删/插/替，整句漏）" for c in conds) + " |",
+                  "|---|---|" + "---|" * len(conds)]
+            groups = sorted({r["group"] for r in rt})
+            for g in groups + ["real:全部", "synth:全部", "全部"]:
+                sel = [r for r in rt if (r["group"] == g or g == "全部" or (g.endswith(":全部") and r["source"] == g.split(":")[0]))]
+                if not sel:
+                    continue
+                cells = []
+                for c in conds:
+                    x = [r for r in sel if r["cond"] == c]
+                    if not x:
+                        cells.append("—")
+                        continue
+                    m = agg_asr(x, lang)
+                    s.setdefault("asr", {}).setdefault(t, {}).setdefault(g, {})[c] = m
+                    cells.append(f"{m['err']}（{m['dele']}/{m['ins']}/{m['sub']}，{m['dropped']}%）")
+                L.append(f"| {g} | {len([r for r in sel if r['cond'] == conds[0]])} | " + " | ".join(cells) + " |")
+            ms = sum(r["asr_ms"] for r in rt) / 1000
+            au = sum(sum(r["seg_s"]) for r in rt)
+            s.setdefault("rtf", {})[t] = round(ms / max(au, 1e-9), 3)
+            L += ["", f"实时率 {s['rtf'][t]}（CI CPU）。", ""]
+            # 按参考等级
+            L += ["| 参考等级 | 句数 | " + " | ".join(conds) + " |", "|---|---|" + "---|" * len(conds)]
+            for gr in ("A", "B", "C", "S"):
+                sel = [r for r in rt if r.get("ref_grade", "S" if r["source"] == "synth" else "C") == gr]
+                if not sel:
+                    continue
+                cells = []
+                for c in conds:
+                    x = [r for r in sel if r["cond"] == c]
+                    m = agg_asr(x, lang) if x else None
+                    if m:
+                        s.setdefault("asr_grade", {}).setdefault(t, {}).setdefault(gr, {})[c] = m
+                    cells.append(f"{m['err']}" if m else "—")
+                L.append(f"| {refgrade.GRADE_ZH[gr]} | {len([r for r in sel if r['cond'] == conds[0]])} | " + " | ".join(cells) + " |")
+            # 噪声类别 × 信噪比（noisy 条件）
+            nz = [r for r in rt if r["cond"] == "noisy" and r.get("noise")]
+            if nz:
+                import acoustics
+                snrs = sorted({r["snr"] for r in nz if r.get("snr") is not None}, reverse=True)
+                L += ["", f"噪声类别 × 信噪比（noisy，{'真人+合成'}，错误率 %，括号内句数）：", "",
+                      "| 噪声 | " + " | ".join(f"{x} dB" for x in snrs) + " | 合计 |", "|---|" + "---|" * (len(snrs) + 1)]
+                for cat in list(acoustics.NOISE_CATS) + ["synthetic"]:
+                    sel = [r for r in nz if r["noise"] == cat]
+                    if not sel:
+                        continue
+                    cells = []
+                    for x in snrs:
+                        xs = [r for r in sel if r.get("snr") == x]
+                        if xs:
+                            m = agg_asr(xs, lang)
+                            s.setdefault("asr_noise", {}).setdefault(t, {}).setdefault(cat, {})[str(x)] = m["err"]
+                            cells.append(f"{m['err']}（{len(xs)}）")
+                        else:
+                            cells.append("—")
+                    m = agg_asr(sel, lang)
+                    L.append(f"| {acoustics.NOISE_CAT_ZH.get(cat, cat)} | " + " | ".join(cells) + f" | {m['err']}（{len(sel)}） |")
+                L.append("| 全部 | " + " | ".join(f"{agg_asr([r for r in nz if r.get('snr') == x], lang)['err']}" for x in snrs)
+                         + f" | {agg_asr(nz, lang)['err']} |")
+                for x in snrs:
+                    s.setdefault("asr_snr", {}).setdefault(t, {})[str(x)] = agg_asr([r for r in nz if r.get("snr") == x], lang)["err"]
+            L.append("")
+        lid = [r for r in ar if r["tier"] == "standard" and r.get("lid")]
+        if lid:
+            L += ["### 自动模式语种判断（对方语言 vs 中文）", "", "| 来源 | " + " | ".join(conds) + " |", "|---|" + "---|" * len(conds)]
+            for g in ("real", "synth"):
+                cells = []
+                for c in conds:
+                    x = [r for r in lid if r["source"] == g and r["cond"] == c]
+                    ok = sum(r["lid"] == lang for r in x)
+                    if x:
+                        s.setdefault("lid", {}).setdefault(g, {})[c] = round(100 * ok / len(x), 1)
+                    cells.append(f"{100 * ok / len(x):.1f}%（{len(x) - ok} 句判错）" if x else "—")
+                L.append(f"| {g} | " + " | ".join(cells) + " |")
+            L.append("")
+        ks = [(r, k) for r in ar if r["tier"] == "standard" for k in r.get("keys_asr") or []]
+        if ks:
+            L += ["关键信息词识别出来的比例（合成台词，标准档）：" + "，".join(
+                f"{c} {100 * sum(k for r, k in ks if r['cond'] == c) / max(1, sum(1 for r, k in ks if r['cond'] == c)):.1f}%" for c in conds), ""]
+        if mr:
+            L += ["### 整链路翻译（标准档识别 + Hy-MT3-1.8B）", "",
+                  "| 来源 | 条件 | 句数 | COMET 从原文 | COMET 从录音 | 识别损失 | chrF 从原文 / 从录音 | 关键信息命中 从原文 / 从录音 | 每句翻译耗时 |",
+                  "|---|---|---|---|---|---|---|---|---|"]
+            def match(r, g):
+                if g == "全部":
+                    return True
+                if g.startswith("方向 "):
+                    return r.get("dir") == g[3:] and r["source"] == "real"
+                return r["group"] == g
+            dirs = [f"方向 {d}" for d in sorted({r.get("dir") for r in mr if r["source"] == "real" and r.get("dir")})]
+            for g in sorted({r["group"] for r in mr}) + dirs + ["全部"]:
+                for c in conds:
+                    x = [r for r in mr if match(r, g) and r["cond"] == c and r["tier"] == "standard"]
+                    if not x:
+                        continue
+                    xr = [r for r in x if r["ref_kind"] == "ref"]
+                    cg = np.mean([r["c_gold"] for r in xr]) if xr and "c_gold" in xr[0] else None
+                    ch = np.mean([r["c_hyp"] for r in x]) if "c_hyp" in x[0] else None
+                    chr_ = np.mean([r["c_hyp"] for r in xr]) if xr and "c_hyp" in xr[0] else None
+                    fg = np.mean([r["f_gold"] for r in xr]) if xr else None
+                    fh = np.mean([r["f_hyp"] for r in x])
+                    kg = [k for r in x for k in r["keys_mt_gold"]]
+                    kh = [k for r in x for k in r["keys_mt"]]
+                    loss = (cg - chr_) if cg is not None and chr_ is not None else None
+                    ms = np.mean([r["mt_ms"] for r in x if r["mt_ms"]] or [0])
+                    s.setdefault("mt", {}).setdefault(g, {})[c] = dict(n=len(x), comet_gold=cg and round(float(cg), 2),
+                                                                     comet_hyp=ch and round(float(ch), 2), loss=loss and round(float(loss), 2),
+                                                                     chrf_hyp=round(float(fh), 1), key_hyp=kh and round(100 * sum(kh) / len(kh), 1),
+                                                                     key_gold=kg and round(100 * sum(kg) / len(kg), 1), ms=round(float(ms)))
+                    f = lambda v: "—" if v is None else f"{v:.1f}"  # noqa
+                    L.append(f"| {g} | {c} | {len(x)} | {f(cg)} | {f(ch)}{'' if xr else '（以原文译文为参考）'} | {f(loss)} | {f(fg)} / {fh:.1f} | "
+                             f"{(f'{100 * sum(kg) / len(kg):.0f}%' if kg else '—')} / {(f'{100 * sum(kh) / len(kh):.0f}%' if kh else '—')} | {ms:.0f}ms |")
+            norm = [r for r in mr if r["source"] == "synth" and (r.get("style") in ("date", "travel", "daily", "work") or r.get("topic") in ("date", "travel", "daily"))
+                    and r.get("mt_adult")]
+            # 正确原文也被判成人 = 同一段对话前几句是亲密话，按 App 规则沿用亲密语境（设计如此，外溢另由 G-general 管）；
+            # 只有从录音翻时才被判成人 = 识别错字/乱字带出来的，才算外溢
+            leak = [r for r in norm if not r.get("mt_gold_adult")]
+            L += ["", f"普通句（约会/旅行/日常）因识别错误被按成人语境翻的：{len(leak)} 条" +
+                  ("（" + "；".join(f"{r['id']}/{r['cond']}：{r['hyp'][:30]} → {r.get('mt_hyp', '')[:30]}" for r in leak[:10]) + "）" if leak else "") +
+                  f"；另有 {len(norm) - len(leak)} 条是同一段对话前面有亲密话、按规则沿用亲密语境（正确原文也一样）。", ""]
+            s["leak_adult_ctx"] = len(leak)
+        # 最差的例子（识别）
+        worst = sorted([r for r in ar if r["tier"] == "standard" and r["cond"] == "clean"], key=lambda r: -r["err"])[:15]
+        if worst:
+            L += ["<details><summary>识别最差的 15 句（标准档，clean）</summary>", "", "| id | 原文 | 识别 | 错误率 |", "|---|---|---|---|"]
+            for r in worst:
+                L.append(f"| {r['id']} | {r['text'][:80]} | {r['hyp'][:80]} | {100 * r['err']:.0f}% |")
+            L += ["", "</details>", ""]
+    (out_dir / "report.md").write_text("\n".join(L) + "\n", "utf-8")
+    (out_dir / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), "utf-8")
+    with open(out_dir / "detail-asr.jsonl", "w", encoding="utf-8") as f:
+        for r in asr_rows:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    with open(out_dir / "detail-mt.jsonl", "w", encoding="utf-8") as f:
+        for r in mt_rows:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    print("\n".join(L))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    sp = ap.add_subparsers(dest="cmd", required=True)
+    p = sp.add_parser("asr")
+    p.add_argument("--lang", required=True)
+    p.add_argument("--data", required=True)
+    p.add_argument("--models", required=True)
+    p.add_argument("--out", required=True)
+    p.add_argument("--shard", default="")
+    p.add_argument("--conds", default="clean,phone,noisy")
+    p.add_argument("--real-conds", default="clean,phone,noisy", help="真人录音跑哪些条件（12-14 起真人也混真实噪声）")
+    p.add_argument("--tiers", default="standard,high")
+    p.add_argument("--limit-real", type=int, default=0, help="每个真人语料最多多少句（0 = 全部）")
+    p.add_argument("--threads", type=int, default=os.cpu_count() or 4)
+    p.add_argument("--no-auto", dest="auto", action="store_false")
+    p = sp.add_parser("mt")
+    p.add_argument("--lang", required=True)
+    p.add_argument("--mt-cli", required=True)
+    p.add_argument("--model", required=True)
+    p.add_argument("--out", required=True)
+    p.add_argument("--threads", type=int, default=os.cpu_count() or 4)
+    p.add_argument("--mt-tiers", default="standard")
+    p.add_argument("--mt-conds", default="clean,phone,noisy")
+    p.add_argument("--mt-ref", type=int, default=400, help="有参考译文的真人语料最多翻多少句（按原文去重）")
+    p.add_argument("--mt-noref", type=int, default=0, help="没有人工参考译文的真人语料每个语料翻多少句（默认 0：只算识别分）")
+    p.add_argument("--no-context", dest="context", action="store_false")
+    p.add_argument("inputs", nargs="+")
+    p = sp.add_parser("score")
+    p.add_argument("--out-dir", required=True)
+    p.add_argument("--comet", action="store_true")
+    p.add_argument("inputs", nargs="+")
+    a = ap.parse_args()
+    {"asr": cmd_asr, "mt": cmd_mt, "score": cmd_score}[a.cmd](a)
+
+
+if __name__ == "__main__":
+    main()

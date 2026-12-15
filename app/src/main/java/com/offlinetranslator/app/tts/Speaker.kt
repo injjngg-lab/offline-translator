@@ -40,6 +40,9 @@ import java.util.UUID
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.atomic.AtomicLong
 
+/** 解压后的英文发音词典文件名（词典内容变了就改版本号） */
+private const val EN_LEXICON_FILE = "lexicon-en-v1.txt"
+
 /**
  * 朗读：英/日/越用 Supertonic 3、中文用 Matcha zh-en（sherpa-onnx 离线模型）边生成边播放；
  * 离线模型未下载、加载失败时，改用手机系统自带的朗读引擎。
@@ -250,6 +253,22 @@ class Speaker(
         runCatching { systemTts?.stop() }
     }
 
+    /**
+     * 中文朗读的英文发音词典：assets/tts/lexicon-en.txt.gz.dat（scripts/gen_lexicon_en.py 生成，约 5.9 万词）
+     * 解压到应用私有目录，返回文件路径。文件名带版本号，词典更新时改版本号即可重新解压。
+     */
+    private fun englishLexicon(): String {
+        val f = java.io.File(context.filesDir, "tts/$EN_LEXICON_FILE")
+        if (f.length() > 0) return f.path
+        f.parentFile?.mkdirs()
+        val tmp = java.io.File(f.path + ".tmp")
+        java.util.zip.GZIPInputStream(context.assets.open("tts/lexicon-en.txt.gz.dat")).use { input ->
+            tmp.outputStream().use { input.copyTo(it) }
+        }
+        if (!tmp.renameTo(f)) throw IOException("无法写入 ${f.path}")
+        return f.path
+    }
+
     @Synchronized
     private fun engineFor(pack: ModelPack): OfflineTts {
         engines[pack.id]?.let { return it }
@@ -271,9 +290,12 @@ class Speaker(
                         matcha = OfflineTtsMatchaModelConfig(
                             acousticModel = acoustic.path,
                             vocoder = vocoder.path,
-                            lexicon = java.io.File(dir, "lexicon.txt").path,
+                            // 识别库 2.x 没有 eSpeak 了，英文词靠附带的英文发音词典（没有它英文单词会被跳过不念）
+                            lexicon = (listOf(java.io.File(dir, "lexicon.txt").path) +
+                                listOfNotNull(runCatching { englishLexicon() }
+                                    .onFailure { android.util.Log.w("Speaker", "英文发音词典准备失败", it) }.getOrNull())
+                                ).joinToString(","),
                             tokens = java.io.File(dir, "tokens.txt").path,
-                            dataDir = models.findDir(pack, "espeak-ng-data")?.path ?: "",
                         ),
                         numThreads = threads(),
                     ),

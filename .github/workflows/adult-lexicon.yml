@@ -5,7 +5,7 @@ name: 成人词表误触发检查
 on:
   push:
     branches: [ claude/project-thread-v3ymza ]
-    paths: [ 'tests/bench/lexicon/adult_lexicon.json', 'tests/bench/lexicon_check.py', 'tests/bench/zh_correct.py', '.github/workflows/adult-lexicon.yml' ]
+    paths: [ 'tests/bench/lexicon/adult_lexicon.json', 'tests/bench/lexicon/everyday*', 'tests/bench/lexicon_check.py', 'tests/bench/zh_correct.py', '.github/workflows/adult-lexicon.yml' ]
   workflow_dispatch:
 
 jobs:
@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install fsspec aiohttp pyarrow pypinyin jieba
+      - name: 日常句探针
+        run: python3 tests/bench/test_everyday_probe.py | tee -a "$GITHUB_STEP_SUMMARY"
       - run: |
           python3 tests/bench/lexicon_check.py report-lexicon.md
           cat report-lexicon.md >> "$GITHUB_STEP_SUMMARY"

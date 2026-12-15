@@ -66,6 +66,32 @@ class ChineseHomophoneFixerTest {
         assertTrue(changed >= 6)
     }
 
+    /**
+     * 普通对话里（不在成人语境）只在证据足够时才改成成人词，与 zh_correct.py 的 correct(cold=True) 一致。
+     * 整链路测试 12-15：真人普通话转写里“你取票了吗→你去嫖了吗”“新伙伴→性伙伴”“他要→塌腰”“没人要→没人妖”。
+     */
+    @Test
+    fun coldContextKeepsOrdinaryWords() {
+        val bad = mutableListOf<String>()
+        for (i in 0 until cases.length()) {
+            val c = cases.getJSONObject(i)
+            val got = fixer.correct(c.getString("in"), cold = true).first
+            if (got != c.getString("cold_out")) bad += "${c.getString("in")} → 期望 ${c.getString("cold_out")} 实际 $got"
+        }
+        assertTrue("普通语境同音纠错与参考实现不一致：\n" + bad.joinToString("\n"), bad.isEmpty())
+        for (s in listOf("地铁四十分钟吧。你取票了吗？现在刷身份证就能进站。", "给大家介绍一个新伙伴", "他要出去玩呀", "那十块钱一斤都没人要",
+            "找不到人，然后一进寝室", "进菜的时候要进一些新鲜的", "全球好物推荐官惊喜现身", "幺六幺八在走廊尽头，很安静。",
+            "总结好经教学过程中的经验", "营业额儿比上个季度下降了百分之十")) {
+            assertEquals(s, fixer.correct(s, cold = true).first)
+        }
+        // 常见说法即使在成人语境里也不改
+        for (s in listOf("你取票了吗", "他要出去玩呀", "给大家介绍一个新伙伴")) assertEquals(s, fixer.correct(s).first)
+        // 三个字、各自成词的照改；开场一句“我想草你”由平时纠错认出来
+        assertEquals("你是我的小母狗", fixer.correct("你是我的小木狗", cold = true).first)
+        assertEquals("我想操你", ChineseHomophoneFixer.correctCommon(fixer.correct("我想草你", cold = true).first))
+        assertEquals("这棵草你别拔", ChineseHomophoneFixer.correctCommon("这棵草你别拔"))
+    }
+
     @Test
     fun commonFixesNeedClearContext() {
         // 真机 12-14 第四组

@@ -23,3 +23,5 @@ jobs:
           python3 tests/acceptance/check_gates.py --base="$base" --markdown | tee -a "$GITHUB_STEP_SUMMARY"
       - name: 回放历史返工案例（同类改动必须触发对应门禁）
         run: python3 tests/acceptance/test_rework_replay.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 日常句探针（成人词表不能把日常句当成成人话）
+        run: python3 tests/bench/test_everyday_probe.py | tee -a "$GITHUB_STEP_SUMMARY"

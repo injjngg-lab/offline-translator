@@ -701,7 +701,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 chunker.push(partial).forEach { speakOrHold(id, it, from, to, side, gen) }
             }
             var viaOnline = false
-            val offlineRun: suspend ((String) -> Unit) -> String = { cb -> offline.translateStreaming(text, from, to, cb) }
+            val offlineRun: suspend ((String) -> Unit) -> String = { cb -> offline.translateStreaming(text, from, to, history(), cb) }
             val finalText: String = try {
                 if (settings.onlineEnabled && online.isConfigured() && Network.isOnline(appContext)) {
                     // 联网优先，离线在后台同时跑：联网失败马上接上离线译文（见 OnlineFirst）

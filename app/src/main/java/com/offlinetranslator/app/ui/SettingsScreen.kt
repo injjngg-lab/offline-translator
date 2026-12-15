@@ -121,6 +121,7 @@ fun SettingsScreen(
     var intimate by remember { mutableStateOf(s.intimateAlways) }
     var manualStop by remember { mutableStateOf(s.manualStop) }
     var fastShort by remember { mutableStateOf(s.fastShortInHigh) }
+    var useContext by remember { mutableStateOf(s.translateWithContext) }
     var showTiming by remember { mutableStateOf(s.showTiming) }
     var mirror by remember { mutableStateOf(s.githubMirror) }
     var mtUrl by remember { mutableStateOf(s.mtModelUrl) }
@@ -170,6 +171,7 @@ fun SettingsScreen(
         s.intimateAlways = intimate
         s.manualStop = manualStop
         s.fastShortInHigh = fastShort
+        s.translateWithContext = useContext
         s.showTiming = showTiming
         s.githubMirror = mirror
         s.mtModelUrl = mtUrl
@@ -543,6 +545,15 @@ fun SettingsScreen(
                     icon = Icons.Outlined.Speed,
                     checked = fastShort,
                     onCheckedChange = { fastShort = it },
+                )
+                RowDivider()
+                SwitchRow(
+                    title = "翻译时参考前两句",
+                    subtitle = if (useContext) "人名、省略的主语和语气更连贯，每句多花约零点几秒"
+                    else "每句单独翻译，最快",
+                    icon = Icons.Outlined.Speed,
+                    checked = useContext,
+                    onCheckedChange = { useContext = it },
                 )
                 RowDivider()
                 SwitchRow(

@@ -232,6 +232,17 @@ class OfflineTranslator(
     }
 
     /**
+     * 这一段要不要带上文：只在由 1.8B 翻时带（7B 带上文 CI 上每句多约 2 秒，先不开）。
+     * 判断 7B：用的是主模型且文件大于 3GB（用户导入的 GGUF 文件名不固定，按大小判断）。
+     */
+    private fun contextFor(h: Long, history: List<Turn>, from: Lang, to: Lang, adult: Boolean): List<String> {
+        if (history.isEmpty() || !settings.translateWithContext) return emptyList()
+        if (from != Lang.ZH && to != Lang.ZH) return emptyList()
+        val big = h == handle && h != fastHandle && (loadedPath?.let { File(it).length() } ?: 0L) > BIG_MODEL_BYTES
+        return if (big) emptyList() else contextLines(history, from, adult)
+    }
+
+    /**
      * 预热：模型文件是按需读进内存的，加载后第一句要先把几 GB 权重从存储读进来，会多等一两秒。
      * 进入对话页时先用一句很短的话各跑一遍（只生成 1 个 token），顺便把提示词的固定开头留在缓存里。
      */
@@ -259,6 +270,10 @@ class OfflineTranslator(
     }
 
     suspend fun translate(text: String, from: Lang, to: Lang, onPartial: (String) -> Unit): String =
+        translate(text, from, to, emptyList(), onPartial)
+
+    /** [history]：最近几句对话（[Turn]），用来给 1.8B 带上文（见 [contextFor]） */
+    suspend fun translate(text: String, from: Lang, to: Lang, history: List<Turn>, onPartial: (String) -> Unit): String =
         withContext(Dispatchers.Default) {
             ensureLoaded()
             val (adult, pieces) = plan(text, from)
@@ -269,7 +284,8 @@ class OfflineTranslator(
             for (piece in pieces) {
                 val head = if (done.isEmpty()) "" else done.toString() + sep
                 val maxTokens = (piece.length * 3).coerceIn(64, 400)
-                val raw = LlamaBridge.nativeGenerate(pick(piece, from, adult), buildPrompt(piece, from, to, adult), maxTokens) {
+                val h = pick(piece, from, adult)
+                val raw = LlamaBridge.nativeGenerate(h, buildPrompt(piece, from, to, adult, context = contextFor(h, history, from, to, adult)), maxTokens) {
                     val cur = it.trim()
                     if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
                 }.trim()
@@ -302,6 +318,10 @@ class OfflineTranslator(
      * 成人语境下分句翻译：回调里的译文 = 已翻完的各段 + 正在翻的这一段，只会变长（边译边读照常工作）。
      */
     override suspend fun translateStreaming(text: String, from: Lang, to: Lang, onPartial: (String) -> Unit): String =
+        translateStreaming(text, from, to, emptyList(), onPartial)
+
+    /** [history]：最近几句对话（[Turn]），用来给 1.8B 带上文（见 [contextFor]） */
+    suspend fun translateStreaming(text: String, from: Lang, to: Lang, history: List<Turn>, onPartial: (String) -> Unit): String =
         withContext(Dispatchers.Default) {
             ensureLoaded()
             cancelRequested = false
@@ -316,7 +336,8 @@ class OfflineTranslator(
                 val head = if (done.isEmpty()) "" else done.toString() + sep
                 val decoder = Utf8StreamDecoder()
                 val maxTokens = (piece.length * 3).coerceIn(64, 400)
-                val raw = LlamaBridge.nativeGenerateStream(pick(piece, from, adult), buildPrompt(piece, from, to, adult), maxTokens) { bytes ->
+                val h = pick(piece, from, adult)
+                val raw = LlamaBridge.nativeGenerateStream(h, buildPrompt(piece, from, to, adult, context = contextFor(h, history, from, to, adult)), maxTokens) { bytes ->
                     if (decoder.feed(bytes).isNotEmpty()) {
                         // 只去掉开头的空白：末尾的空格是英文/泰语断句的依据，留给 SentenceChunker
                         val part = decoder.text.trimStart()
@@ -375,6 +396,8 @@ class OfflineTranslator(
     companion object {
         /** 高质量档里不超过这么多字/词的普通对话短句交给 1.8B（见 [pick]） */
         const val FAST_MAX_UNITS = 12
+        /** 大于这个的 GGUF 当作 7B（Hy-MT3-7B Q4_K_M 约 4.6GB，1.8B 约 1.35GB） */
+        private const val BIG_MODEL_BYTES = 3L * 1024 * 1024 * 1024
 
         /** 7B 除模型文件外还需要的内存（上下文缓存、计算缓冲、余量） */
         private const val HIGH_TIER_EXTRA_BYTES = 512L * 1024 * 1024
@@ -404,7 +427,47 @@ class OfflineTranslator(
             adult: Boolean = AdultContext.observe(text, from),
             terms: List<Pair<String, String>> = SceneTerms.merge(TermGlossary.current?.lookup(text, from, to, adult).orEmpty(),
                 text, from, to, if (adult) TermGlossary.LIMIT_ADULT else TermGlossary.LIMIT),
-        ): String = (if (adult) AdultContext.stylePrefix(from, to) else "") + TermGlossary.promptPrefix(terms) + basePrompt(text, from, to)
+            context: List<String> = emptyList(),
+        ): String = (if (adult) AdultContext.stylePrefix(from, to) else "") + TermGlossary.promptPrefix(terms) +
+            (if (context.isNotEmpty() && (from == Lang.ZH || to == Lang.ZH)) contextPrompt(text, to, context) else basePrompt(text, from, to))
+
+        /**
+         * 混元官方的“上下文翻译”模板：前几句原文放在前面（不翻译），帮模型认出人名、补出省略的主语、统一人称和语气。
+         * 必须与 tests/asian4/mt_eval.py 的 ctx_prompt 一致。只在涉及中文时用（模板是中文的，其他方向没测过）。
+         * 日韩泰越↔中 920 句实测（COMET）：1.8B 带前 2 句 +0.4～0.7，每句多约 0.3 秒（CI）。
+         */
+        private fun contextPrompt(text: String, to: Lang, context: List<String>): String =
+            context.joinToString("\n") + "\n参考上面的信息，把下面的文本翻译成${to.chineseName}，注意不需要翻译上文，也不要额外解释：\n" + text
+
+        /** 带几句上文 */
+        const val CONTEXT_TURNS = 2
+        /** 每句上文最多多少个字（英文等按 3 个字母算 1），太长的截掉开头，省得读提示词变慢 */
+        const val CONTEXT_MAX_UNITS = 40
+
+        /**
+         * 上文：最近 [CONTEXT_TURNS] 句对话，都用这句原文的语言 [from] 写（对方说的那句取它的译文）。太长的只留结尾 [CONTEXT_MAX_UNITS] 个字。
+         * 这句不按成人语境翻（[adult] 为 false）时，带成人说法的上文不要：免得亲密语气被带进普通对话（真机出过成人对话后念机场广播被译成“情侣们”）。
+         * 同一句话分成几段翻时，每段带同样的上文（不把前面的分段当上文）。
+         */
+        fun contextLines(history: List<Turn>, from: Lang, adult: Boolean): List<String> {
+            val g = TermGlossary.current
+            return history.mapNotNull { t ->
+                val line = when {
+                    t.from == from -> t.source
+                    t.translation.isNotBlank() -> t.translation
+                    else -> null
+                }?.trim()?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+                val isAdult = g != null && (g.isAdult(t.source, t.from) || g.isAdult(line, from))
+                if (!adult && isAdult) null else line
+            }.takeLast(CONTEXT_TURNS).map { tail(it, from) }
+        }
+
+        private fun tail(s: String, lang: Lang): String {
+            if (SpeechSegmenter.units(s, lang.code) <= CONTEXT_MAX_UNITS) return s
+            val cjk = lang == Lang.ZH || lang == Lang.JA || lang == Lang.TH
+            return if (cjk) s.takeLast(CONTEXT_MAX_UNITS)
+            else s.split(Regex("\\s+")).takeLast(CONTEXT_MAX_UNITS).joinToString(" ")
+        }
 
         private fun basePrompt(text: String, from: Lang, to: Lang): String =
             if (from == Lang.ZH || to == Lang.ZH) {

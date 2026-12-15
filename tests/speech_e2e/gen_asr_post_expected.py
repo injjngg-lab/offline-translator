@@ -1,0 +1,78 @@
+"""生成 app/src/test/resources/asr_post_expected.json：app_chain.py（整链路测试用的 Python 对照实现）的识别后处理、
+语种判断、分段拼接结果。Kotlin 单元测试 AsrPostMirrorTest 用 App 的实现逐条核对，两边不一致就失败（G-mirror）。
+
+用法：python3 tests/speech_e2e/gen_asr_post_expected.py
+"""
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(HERE))
+import app_chain as ac  # noqa: E402
+
+
+def rows(p):
+    p = Path(p)
+    return [json.loads(l) for l in p.read_text("utf-8").splitlines() if l.strip()] if p.exists() else []
+
+
+def main():
+    en = [r["asr"] for r in rows(ROOT / "tests/asr_correct/cases.jsonl") if r.get("lang") == "en"]
+    en += [r["text"] for r in rows(HERE / "scripts/en.jsonl")][:400]
+    en += [
+        "Listen, Nate, I'm gonna to call you back", "we land at 640 and the bus leaves after 715.", "Flight 640 is when we board",
+        "Gate 215 at 640 then", "I bought it in both stores", "they buy stuff in both", "Chicago or Hare airport is huge",
+        "oh hare international", "the managerger said exactlyly that", "somewhere where it's warm", "bringing the thing",
+        "pushed back to 1015 tonight", "on the 640 train", "Jo or not?", "Whyd you ask", "maps, apps",
+        "it costs 640 dollars at 640", "Room 1208 at 945 sharp", "until 1260 and", "at 0745",
+    ]
+    cleanup = []
+    for lang in ("zh", "en", "ja", "ko", "vi", "th", "hi", "ms"):
+        src = HERE / f"scripts/{lang}.jsonl"
+        if not src.exists():
+            src = ROOT / f"tests/asian4/scripts/{lang}.jsonl"
+        texts = [r["text"] for r in rows(src)][:60]
+        texts += [t.upper() for t in texts[:20]] + [t.lower() for t in texts[:10]]
+        texts += ["<|en|><|NEUTRAL|>HELLO THERE<unk>", "嘘、 そんな した よ 、 OK sure", "  ", "ab"]
+        cleanup += [{"lang": lang, "text": t, "out": ac.cleanup(t, lang)} for t in texts]
+    pairs = [("zh", "en"), ("zh", "ja"), ("zh", "vi"), ("zh", "th"), ("en", "ko"), ("ja", "ko"), ("zh", "hi"), ("zh", "ms"), ("en", "ms")]
+    codes = ["<|zh|>", "<|en|>", "<|ja|>", "<|ko|>", "<|yue|>", "<|nospeech|>", ""]
+    texts = ["你好", "hello", "こんにちは", "안녕하세요", "Xin chào", "", "123"]
+    pick = []
+    for a, b in pairs:
+        for c in codes:
+            for t in texts:
+                for last in (None, a, b):
+                    pick.append({"code": c, "text": t, "a": a, "b": b, "last": last, "out": ac.pick_lang(c, t, a, b, last)})
+    whisper = []
+    for a, b in [("zh", "hi"), ("zh", "ms"), ("zh", "lo"), ("en", "hi"), ("th", "ms"), ("hi", "ms")]:
+        for c in ["hi", "ur", "ms", "id", "jw", "lo", "th", "zh", "yue", "en", "ja", "vi", "ko", "fr", ""]:
+            for last in (None, a, b):
+                whisper.append({"code": c, "a": a, "b": b, "last": last, "out": ac.pick_lang_whisper(c, a, b, last)})
+    assisted = []
+    for a, b in [("zh", "vi"), ("zh", "th"), ("vi", "zh"), ("en", "vi"), ("ja", "th"), ("ko", "vi"), ("vi", "th"), ("zh", "en"), ("zh", "lo")]:
+        for c in ["<|zh|>", "<|yue|>", "<|en|>", "<|ja|>", "<|ko|>", "<|nospeech|>", ""]:
+            for w in ["vi", "th", "lo", "km", "my", "zh", "yue", "en", "ja", "ko", "id", "ru", "", " VI "]:
+                for t, last in (("你好", None), ("hello", a), ("", b)):
+                    assisted.append({"code": c, "text": t, "whisper": w, "a": a, "b": b, "last": last,
+                                     "out": ac.pick_lang_assisted(c, t, w, a, b, last)})
+    unclear = ["", "。", "嗯", "好", "a", "え", "um uh", "hmm.", "ok", "嗯嗯，啊", "5", "Yes", "ครับ", "ก", "<|en|>"]
+    unclear = [{"text": t, "out": ac.is_unclear(t)} for t in unclear]
+    joins = []
+    for lang, a, b in [("en", "manager", "ger and I left"), ("en", "tonight", "night we go"), ("en", "Hello.", "how are you"),
+                       ("en", "Wait,", "what"), ("zh", "我们走吧。", "现在就走"), ("zh", "你好？", "在吗"), ("ja", "そうだね", "行こう"),
+                       ("th", "สวัสดีครับ", "ไปไหน"), ("vi", "Xin chào.", "bạn khỏe không"), ("hi", "नमस्ते।", "कैसे हो"),
+                       ("ms", "Okay lah", "jom"), ("en", "", "x"), ("en", "x", "")]:
+        joins.append({"lang": lang, "a": a, "b": b, "out": ac.join_two(a, b, lang)})
+    out = {"english_fix": [{"text": t, "out": ac.english_fix(t)} for t in dict.fromkeys(en)], "cleanup": cleanup,
+           "pick_lang": pick, "pick_lang_whisper": whisper, "pick_lang_assisted": assisted, "is_unclear": unclear, "join": joins,
+           "arabic": [{"text": t, "out": ac.has_arabic_script(t)} for t in ["یह कितने کا ہै", "यह कितने का है", "سلام", "ی"]]}
+    p = ROOT / "app/src/test/resources/asr_post_expected.json"
+    p.write_text(json.dumps(out, ensure_ascii=False, indent=0) + "\n", "utf-8")
+    print(f"写入 {p}：" + "，".join(f"{k} {len(v)}" for k, v in out.items()))
+
+
+if __name__ == "__main__":
+    main()

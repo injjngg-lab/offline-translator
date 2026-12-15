@@ -1,6 +1,7 @@
 package com.offlinetranslator.app.asr
 
 import com.k2fsa.sherpa.onnx.OfflineModelConfig
+import com.k2fsa.sherpa.onnx.OfflineMoonshineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineOmnilingualAsrCtcModelConfig
 import com.k2fsa.sherpa.onnx.SpokenLanguageIdentification
 import com.k2fsa.sherpa.onnx.SpokenLanguageIdentificationConfig
@@ -70,6 +71,7 @@ class SpeechRecognizer(
      * - 判断出的语言有专用模型（如高质量档的英语/日语 Parakeet）：用专用模型重新识别同一段音频，
      *   专用模型没下载或加载失败时仍用 SenseVoice 的文字；
      * - 判断是越南语/泰语这类 SenseVoice 不支持的语言：用对应模型重新识别。
+     *   有越南语/泰语时，SenseVoice 说是中/英/日/韩还要用 Whisper 复核一次（见 [pickLangAssisted]）。
      * 需要 a、b 至少有一个是中/英/日。
      *
      * @param lastSpeakerLang 上一句（已完成的）说话方的语言；语种标签和文字都判断不了时，
@@ -91,7 +93,15 @@ class SpeechRecognizer(
             return picked to recognize(picked, samples)
         }
         val r = decode(ModelCatalog.ASR_SENSEVOICE, samples)
-        val picked = pickLang(r.lang, r.text, a, b, lastSpeakerLang)
+        var picked = pickLang(r.lang, r.text, a, b, lastSpeakerLang)
+        // 越南语/泰语 + 中英日韩：SenseVoice 不认识越南语/泰语，常把它们标成粤语/中文（真人录音实测越南语 76%、泰语 60%）。
+        // 它说是中/英/日/韩时用 Whisper 复核；语种模型没下载或出错时维持 SenseVoice 的判断
+        if (isSenseVoice(picked) && ModelCatalog.needsWhisperAssist(listOf(a, b)) && models.isInstalled(ModelCatalog.LID_WHISPER)) {
+            val code = runCatching { whisperLang(samples) }
+                .onFailure { android.util.Log.w("SpeechRecognizer", "Whisper 语种复核失败", it) }
+                .getOrDefault("")
+            picked = pickLangAssisted(r.lang, r.text, code, a, b, lastSpeakerLang)
+        }
         // 两种语言都是 SenseVoice 能判断的语言时，它说“没有人声”就不再做别的；
         // 有越南语/泰语时 SenseVoice 的判断不可靠，仍交给对应模型识别
         if (isNoSpeechTag(r.lang) && isSenseVoice(a) && isSenseVoice(b)) return picked to ""
@@ -168,13 +178,20 @@ class SpeechRecognizer(
     fun preloadAuto(a: Lang, b: Lang) {
         if (a in ModelCatalog.WHISPER_LID_LANGS || b in ModelCatalog.WHISPER_LID_LANGS) {
             if (models.isInstalled(ModelCatalog.LID_WHISPER)) runCatching { whisperLang(FloatArray(AudioCapture.SAMPLE_RATE)) }
-        } else if (canAutoDetect(a, b)) runCatching { recognizerFor(ModelCatalog.ASR_SENSEVOICE) }
+        } else if (canAutoDetect(a, b)) {
+            runCatching { recognizerFor(ModelCatalog.ASR_SENSEVOICE) }
+            // 越南语/泰语的复核模型也先加载，免得第一句多等
+            if (ModelCatalog.needsWhisperAssist(listOf(a, b)) && models.isInstalled(ModelCatalog.LID_WHISPER)) {
+                runCatching { whisperLang(FloatArray(AudioCapture.SAMPLE_RATE)) }
+            }
+        }
         preload(a)
         preload(b)
     }
 
     /**
      * SenseVoice 的中文结果做同音纠错（刚交→肛交 等，见 ChineseHomophoneFixer）；纠错表未加载时原样返回。
+     * 普通对话里（不在成人语境）只在证据足够时才改成成人词。
      * 对话处在成人语境时再做一轮只在这种场合才成立的纠错（玩低了→玩滴蜡、那射→内射）。
      */
     private fun fixZh(text: String, lang: Lang, pack: ModelPack): String {
@@ -183,7 +200,9 @@ class SpeechRecognizer(
         if (lang != Lang.ZH || pack.id != ModelCatalog.ASR_SENSEVOICE.id || text.isEmpty()) return text
         val fixer = ChineseHomophoneFixer.current ?: return text
         return runCatching {
-            val fixed = ChineseHomophoneFixer.correctCommon(fixer.correct(text).first)
+            // 对话不在成人语境、这句自己也没有明确成人说法：按 cold 规则纠错，免得把普通话改成成人词（取票→去嫖）
+            val cold = !AdultContext.peek(text, Lang.ZH)
+            val fixed = ChineseHomophoneFixer.correctCommon(fixer.correct(text, cold).first)
             if (AdultContext.peek(fixed, Lang.ZH)) fixer.correctAdult(fixed) else fixed
         }.getOrDefault(text)
     }
@@ -223,6 +242,16 @@ class SpeechRecognizer(
                         ?: throw IOException("模型文件不完整：${pack.title}"),
                 ),
                 tokens = "", numThreads = threads(),
+            )
+            // Moonshine v2（韩语）：编码器 + 合并解码器，都是 .ort 格式
+            AsrKind.MOONSHINE_V2 -> OfflineModelConfig(
+                moonshine = OfflineMoonshineModelConfig(
+                    encoder = models.findFile(pack) { it.name.startsWith("encoder_model") }?.path
+                        ?: throw IOException("模型文件不完整：${pack.title}"),
+                    mergedDecoder = models.findFile(pack) { it.name.startsWith("decoder_model_merged") }?.path
+                        ?: throw IOException("模型文件不完整：${pack.title}"),
+                ),
+                tokens = tokens, numThreads = threads(),
             )
             AsrKind.OMNILINGUAL_CTC -> OfflineModelConfig(
                 omnilingual = OfflineOmnilingualAsrCtcModelConfig(model = onnx("model")),
@@ -367,11 +396,37 @@ class SpeechRecognizer(
         }
 
         /**
+         * 越南语/泰语 + 中英日韩的自动模式：先按 SenseVoice 的标签判断（[pickLang]）。
+         * 判成越南语/泰语一方就定了；判成中/英/日/韩一方时，[whisperCode]（Whisper 的语种代码）认出是越南语/泰语才改判。
+         * 泰语常被 Whisper 标成老挝/高棉/缅甸语（另一方不是越南语时还有越南语），一并算泰语。
+         * 实测（tests/speech_e2e/lid_bench.py，真人为主，干净/外放/嘈杂）：越南语 24/51/56% → 99/96/93%，
+         * 泰语 40/63/73% → 96/89/92%，中文保持 99.6/96/88%；只看 Whisper 的话外放、嘈杂的中文会掉到 86%/82%。
+         */
+        fun pickLangAssisted(code: String, text: String, whisperCode: String, a: Lang, b: Lang, lastSpeakerLang: Lang? = null): Lang {
+            val base = pickLang(code, text, a, b, lastSpeakerLang)
+            val pair = listOf(a, b)
+            if (!ModelCatalog.needsWhisperAssist(pair) || !isSenseVoice(base)) return base
+            val x = pair.first { it in ModelCatalog.WHISPER_ASSIST_LANGS }
+            val w = whisperCode.trim().lowercase()
+            val near = when {
+                x == Lang.VI -> setOf("vi")
+                Lang.VI in pair -> setOf("th", "lo", "km", "my")
+                else -> setOf("th", "lo", "km", "my", "vi")
+            }
+            return if (w in near) x else base
+        }
+
+        private const val JA_CHARS = "\\u3040-\\u30ff\\u3400-\\u4dbf\\u4e00-\\u9fff\\uff66-\\uff9f々、。？！0-9"
+        private val JA_INNER_SPACE = Regex("(?<=[$JA_CHARS])\\s+(?=[$JA_CHARS])")
+
+        /**
          * 去掉模型输出的标签；越南语等模型输出全大写，翻译模型对全大写文字理解很差（自动化测试已证实），
          * 所以转成正常大小写：整体小写、句首大写。
          */
         fun cleanup(text: String, lang: Lang): String {
             var t = text.replace(Regex("<\\|[^|]*\\|>"), "").replace("<unk>", "").trim()
+            // SenseVoice 的日语结果常在词与词之间夹空格（「嘘、そんな した よ」）：日文字符之间的空格去掉，英文单词之间的保留
+            if (lang == Lang.JA) t = JA_INNER_SPACE.replace(t, "")
             // Omnilingual 输出全小写：马来语句首大写
             if (lang == Lang.MS && t.isNotEmpty() && t[0].isLowerCase()) t = t.replaceFirstChar { it.titlecase(lang.locale) }
             val letters = t.filter { it.isLetter() }

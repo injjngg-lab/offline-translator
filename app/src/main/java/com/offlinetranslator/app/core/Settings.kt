@@ -235,6 +235,14 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("fastShortInHigh", true)
         set(v) = prefs.edit().putBoolean("fastShortInHigh", v).apply()
 
+    /**
+     * 离线翻译带上前两句对话当上下文（只在标准翻译模型翻、且涉及中文时）：人名、省略的主语、人称和语气更连贯。
+     * 日韩泰越↔中实测 COMET +0.4～0.7，每句多约 0.3 秒（CI）。默认开。
+     */
+    var translateWithContext: Boolean
+        get() = prefs.getBoolean("translateWithContext", true)
+        set(v) = prefs.edit().putBoolean("translateWithContext", v).apply()
+
     /** 在每句译文下面显示各步耗时（识别、翻译用了多久、用的哪个模型），排查慢的时候用 */
     var showTiming: Boolean
         get() = prefs.getBoolean("showTiming", false)
