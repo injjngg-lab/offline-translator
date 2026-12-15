@@ -29,7 +29,7 @@ import adult_lexicon  # noqa: E402
 import segment  # noqa: E402
 
 LANGS = ("en", "ja", "vi", "lo", "th", "zh", "ko")  # 重点五语在前（R25）
-FOCUS = LANGS[:5]
+FOCUS = ("en", "ja", "vi", "lo", "th", "zh")  # 用户 12-15 12:29：中文同为重点
 SCRIPT_DIRS = (ROOT / "tests" / "speech_e2e" / "scripts", ROOT / "tests" / "asian4" / "scripts")
 BASELINE = ROOT / "tests" / "acceptance" / "baseline.json"
 TURN_GAP_MS = 8_000  # 模拟时每句话隔 8 秒（真人对话一来一回的节奏）
