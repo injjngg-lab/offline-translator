@@ -55,7 +55,7 @@ jobs:
           conds="${{ inputs.conds }}"; LANGS="${{ inputs.langs }}"; concat="${{ inputs.concat }}"
           if [ "${{ github.event_name }}" = push ]; then
             LANGS="$(get langs)"; cands="$(get cands)"; conds="$(get conds)"; concat="$(get concat)"; longdlg="$(get longdlg)"
-            [ -n "$(get limit)" ] && limit="$(get limit)"; [ -n "$(get budget)" ] && budget="$(get budget)"
+            [ -n "$(get limit)" ] && limit="$(get limit)"; [ -n "$(get budget)" ] && budget="$(get budget)"; [ -n "$(get pack)" ] && pack="$(get pack)"
           fi
           [ -n "$LANGS" ] || LANGS="hi ms"; [ -n "$conds" ] || conds=clean
           echo "conds=$conds" >> $GITHUB_OUTPUT; echo "concat=${concat:-0}" >> $GITHUB_OUTPUT; echo "longdlg=${longdlg:-0}" >> $GITHUB_OUTPUT
