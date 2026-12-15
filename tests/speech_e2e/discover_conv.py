@@ -6,16 +6,20 @@ from pathlib import Path
 _src = (Path(__file__).resolve().parent / "discover.py").read_text("utf-8")
 exec(compile(_src[:_src.index("\nout = [")], "discover.py", "exec"))  # noqa: S102
 
-CANDS = [
-    "Nexdata/Thai_Conversational_Speech_Data_by_Telephone", "Nexdata/Japanese_Conversational_Speech_by_Mobile_Phone",
-    "Nexdata/Japanese_Speech_Data", "CMKL/Porjai-Thai-voice-dataset-korat", "CMKL/Porjai-Thai-voice-dataset-central",
-    "hotdogs/thai-speech-20k", "SiangLao/lao-asr-thesis-dataset", "KitTzk/lao_stt_training_data",
-    "Phonepadith/laos-speech-dataset", "aidctech/laos-speech-dataset", "HTH-inc/japanese-casual-conversational-speech-golden-dataset-preview",
-    "reazon-research/reazonspeech", "japanese-asr/ja_asr.jsut_basic5000", "ai4bharat/IndicVoices", "SPRINGLab/IndicVoices-R_Hindi",
-    "malaysia-ai/malay-conversational-speech-corpus", "speechcolab/gigaspeech2", "Nexdata/Hindi_Conversational_Speech_Data_by_Mobile_Phone",
-    "Nexdata/Lao_Speech_Data", "Nexdata/Thai_Spontaneous_Speech_Data", "nectec/LOTUSDIS",
+CANDS = [  # 第二轮（17:05）：第一轮搜到的口语对话候选，看字段、文件格式、大小
+    "SpeechDataAI/thai-conversational-speech", "Nexdata-AI/211-Hours-Thai-Full-Duplex-Spontaneous-Dialogue-Smartphone-speech-Data-Sample",
+    "Chakron2006/ThaiConversation-V.1", "SpeechDataAI/japanese-conversational-speech",
+    "Nexdata-AI/500-Hours-Japanese-48khz-Full-Duplex-Spontaneous-Dialogue-Smartphone-speech-Data-Sample",
+    "MagicHub/Japanese_Spontaneous_Conversation_Training_Dataset", "MagicDataTech/Japanese_Spontaneous_Conversation_Training_Dataset",
+    "DataoceanAI/Dolphin_Model_Japanese-Conversational-Speech-Recognition-Corpus", "AIxBlock/Human-to-machine-Japanese-audio-call-center-conversations",
+    "ayousanz/callhome-ja-plus", "SpeechDataAI/hindi-conversational-speech", "equal-ai/conversational_hindi", "equal-ai/conversational-hindi-large",
+    "DataoceanAI/Dolphin_Model_Hindi-Conversational-Speech-Recognition-Corpus", "SpeechDataAI/us-english-conversational-speech",
+    "SpeechDataAI/singapore-english-conversational-speech", "model-dataset/call-home-eng", "BrunoHays/callhome-telephony",
+    "SpeechDataAI/taiwanese-mandarin-conversational-speech", "shunyalabs/lao-speech-dataset", "laosweed/lao-data-speech",
+    "superfish1021/lao-speech-dataset", "jbdc1/lao_asr_merged",
 ]
-QUERIES = ["thai conversation", "thai conversational", "thai spontaneous", "isan speech", "isan conversational",
+QUERIES = ["mandarin spontaneous", "chinese dialogue speech", "magicdata", "magichub", "thai dialogue", "lao conversation", "lao voice", "hindi spontaneous", "japanese spontaneous", "english spontaneous dialogue", "podcast speech asr",
+           "thai conversation", "thai conversational", "thai spontaneous", "isan speech", "isan conversational",
            "lao speech", "lao asr", "laos speech", "japanese conversation", "japanese conversational", "japanese dialogue speech",
            "japanese casual", "hindi conversational", "hindi conversation speech", "chinese conversational speech", "mandarin conversation",
            "english conversational speech", "switchboard", "callhome", "dialogue speech asr"]
