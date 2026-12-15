@@ -10,8 +10,10 @@
 #ifdef __ANDROID__
 #include <android/log.h>
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, "TranslatorCore", __VA_ARGS__)
+#define LOGI(...) __android_log_print(ANDROID_LOG_INFO, "TranslatorCore", __VA_ARGS__)
 #else
 #define LOGE(...) (fprintf(stderr, __VA_ARGS__), fprintf(stderr, "\n"))
+#define LOGI(...) (fprintf(stderr, __VA_ARGS__), fprintf(stderr, "\n"))
 #endif
 
 namespace {
@@ -63,6 +65,8 @@ bool TranslatorEngine::load(const std::string &path, int n_threads, int n_ctx, i
     n_ctx_ = n_ctx;
     const char *t = llama_model_chat_template(model_, nullptr);
     if (t) tmpl_ = t;
+    // 记一行实际用上的 CPU 加速（DOTPROD / MATMUL_INT8(i8mm) / REPACK 等）和线程数，真机 logcat 搜 TranslatorCore 就能核对
+    LOGI("loaded %s threads=%d/%d ctx=%d | %s", path.c_str(), cp.n_threads, cp.n_threads_batch, n_ctx, llama_print_system_info());
     return true;
 }
 
