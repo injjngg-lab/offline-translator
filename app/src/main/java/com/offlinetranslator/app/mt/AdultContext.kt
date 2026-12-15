@@ -20,8 +20,11 @@ import com.offlinetranslator.app.core.Lang
  *
  * 词表认不出的（没有直白词的暗示句、只含撞车词的床上短句）靠“热度”（D-005）：
  * 每句话由 [IntimacyScorer] 打一个校准分 c，e = [HEAT_CAP_POS]（词表认定是成人话）或 c − [HEAT_OFF]（夹在 ±上限之间）；
- * 热度 h = [HEAT_LAMBDA]·h + e（夹在 0 和 [HEAT_CAP_POS] 之间，聊得再久也不会越积越高，话题一换马上能退出），h 超过 [HEAT_THETA] 这句就按成人语境翻。一句分数很高可以直接进；
- * 几句中等分数的连着来也能进；明显的普通话是负分，会把热度拉下来。和上面的词表规则是“或”的关系。
+ * 热度 h = [HEAT_LAMBDA]·h + e（夹在 0 和 [HEAT_CAP_POS] 之间，聊得再久也不会越积越高，话题一换马上能退出），h 超过 [HEAT_THETA] 这句就按成人语境翻。
+ * 词表没认定的话，单独一句最多加 [HEAT_CAP_LINE]（进不去，至少要连着两句有意思的话），除非分数高到 [HEAT_SINGLE]；
+ * 明显的普通话是负分，会把热度拉下来。和上面的词表规则是“或”的关系。
+ * 反过来也用它把关：对话还没热起来时，词表认定的成人话如果整句分数低于 [HEAT_DOUBT]（明显是普通话，多半是识别听错了一个字、
+ * 人名撞车、转述新闻），不凭它进入（真机/整链路测试出过：嘈杂环境把“cà phê”听成脏字，后面一段普通对话被带偏）。
  * 和词表规则一样守两条：长句分数低于 [HEAT_EXIT]（明显是普通话）热度清零；一大段话（超过 [PASSAGE_UNITS]）不因为热度进入。
  * 这种语言没有打分模型（韩语、印地语、马来语）或模型没加载时，这句话不动热度、只按词表规则。
  * 参数由 tests/bench/intimacy/tune_rule.py 在“纯普通对话误判 0、连续字幕流每 10 万句触发不超过 5 句”的前提下调出，
@@ -50,6 +53,12 @@ object AdultContext {
     /** 一句话最多把热度拉低 / 抬高这么多；热度本身也封顶在 HEAT_CAP_POS */
     const val HEAT_CAP_NEG = 0.5
     const val HEAT_CAP_POS = 1.5
+    /** 词表认定是成人话、但整句校准分低到这个数以下，而且前面没在聊这些：多半是听错字或在讲别的事，不算 */
+    const val HEAT_DOUBT = -1.0
+    /** 词表没认定的一句话最多把热度抬高这么多（低于门槛：单独一句进不去，至少要连着两句）…… */
+    const val HEAT_CAP_LINE = 0.95
+    /** ……除非这句的校准分高到这个数（普通句子里大约十万句才有一句），才可以单独一句就进 */
+    const val HEAT_SINGLE = 1.5
     /** 长句的校准分低于这么多：话题换了，热度清零 */
     const val HEAT_EXIT = -0.25
 
@@ -74,8 +83,14 @@ object AdultContext {
         if (key == lastKey) return always || lastResult
         lastKey = key
         val glossary = TermGlossary.current
-        val own = glossary?.isAdult(text, from) ?: false
         val active = windowActive(now)
+        // 热度：隔了很久（超过 WINDOW_MS）从头算
+        if (lastAt != Long.MIN_VALUE && now - lastAt > WINDOW_MS) heat = 0.0
+        lastAt = now
+        val c = IntimacyScorer.current?.score(text, from.code)
+        // 冷启动时一句明显的普通话里冒出一个成人词（听错字、人名、转述新闻）：不凭它进入
+        val doubt = c != null && c < HEAT_DOUBT && heat <= 0.0 && !active
+        val own = !doubt && (glossary?.isAdult(text, from) ?: false)
         val units = SpeechSegmenter.units(text, from.code)
         val long = units > LONG_UNITS
         val hits = if (own || !active) 0 else glossary?.contextHits(text, from) ?: 0
@@ -101,13 +116,10 @@ object AdultContext {
         }
         recent.addLast(now to own)
         while (recent.size > WINDOW_TURNS) recent.removeFirst()
-        // 热度：隔了很久（超过 WINDOW_MS）从头算
-        if (lastAt != Long.MIN_VALUE && now - lastAt > WINDOW_MS) heat = 0.0
-        lastAt = now
-        val c = IntimacyScorer.current?.score(text, from.code)
         var warm = false
         if (c != null) {
-            val e = if (own) HEAT_CAP_POS else (c - HEAT_OFF).coerceIn(-HEAT_CAP_NEG, HEAT_CAP_POS)
+            val e = if (own) HEAT_CAP_POS
+            else (c - HEAT_OFF).coerceIn(-HEAT_CAP_NEG, if (c >= HEAT_SINGLE) HEAT_CAP_POS else HEAT_CAP_LINE)
             heat = (HEAT_LAMBDA * heat + e).coerceIn(0.0, HEAT_CAP_POS)
             // 长句、明显是普通话：话题换了
             if (!own && long && c < HEAT_EXIT) heat = 0.0

@@ -42,6 +42,9 @@ LONG_UNITS, PASSAGE_UNITS = 20, 80
 # 热度（见 mt/AdultContext 的说明；参数由 tests/bench/intimacy/tune_rule.py 调出）
 HEAT_LAMBDA, HEAT_OFF, HEAT_THETA, HEAT_CAP_NEG, HEAT_CAP_POS = 0.9, 0.25, 1.0, 0.5, 1.5
 HEAT_EXIT = -0.25  # 长句的分数低于这个：话题换了，热度清零
+HEAT_DOUBT = -1.0  # 词表认定是成人话、但整句分数低到这个数以下，而且前面没在聊这些：多半是听错字或在讲别的事（人名、新闻、转述），不算
+HEAT_CAP_LINE = 0.95  # 词表没认定的一句话最多把热度抬高这么多（低于门槛：单独一句进不去，至少要连着两句）……
+HEAT_SINGLE = 1.5  # ……除非这句的分数高到这个数（普通句子里大约十万句才有一句），才可以单独一句就进
 
 
 class Ctx:
@@ -75,13 +78,20 @@ class Ctx:
         self.last_result = self._observe(text, lang, now)
         return self.last_result
 
+    def observe_asr(self, text, lang, now):
+        """识别出来的字（不是打字的原文）进来时走这里；目前和 observe 相同，老挝语的泰文写法在这里处理。"""
+        return self.observe(text, lang, now)
+
     def _observe(self, text, lang, now):
         own = adult_lexicon.is_adult(text, lang)
-        result = self.observe_base(text, lang, now, own)
+        c = intimacy_score.score(text, lang)
         if self.last_at is not None and now - self.last_at > WINDOW_MS:
             self.heat = 0.0
         self.last_at = now
-        c = intimacy_score.score(text, lang)
+        if (own and c is not None and c < HEAT_DOUBT and self.heat <= 0.0
+                and not any(a and now - t <= WINDOW_MS for t, a in self.recent)):
+            own = False  # 冷启动时一句明显的普通话里冒出一个成人词：不凭它进入
+        result = self.observe_base(text, lang, now, own)
         warm = False
         if c is not None:
             self.heat, warm = heat_step(self.heat, c, own, segment._len(text.strip(), lang))
@@ -122,7 +132,7 @@ class Ctx:
 def heat_step(h, c, own, units, lam=HEAT_LAMBDA, off=HEAT_OFF, theta=HEAT_THETA, cap_neg=HEAT_CAP_NEG, cap_pos=HEAT_CAP_POS, exit_below=HEAT_EXIT):
     """一句话之后的热度，以及这句话是否因为热度按成人语境翻（mt/AdultContext.observe 里同一段）。
     c 这句话的校准分；own 词表认定是成人话；units 句子长度（和分句同一种算法）。"""
-    e = cap_pos if own else min(cap_pos, max(-cap_neg, c - off))
+    e = cap_pos if own else min(cap_pos if c >= HEAT_SINGLE else HEAT_CAP_LINE, max(-cap_neg, c - off))
     h = min(cap_pos, max(0.0, lam * h + e))
     if not own and units > LONG_UNITS and c < exit_below:  # 长句、明显是普通话：话题换了
         h = 0.0

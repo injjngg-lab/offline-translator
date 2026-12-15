@@ -45,7 +45,9 @@ BLOCKERS = {"th": ["หีบ", "สตูดิโอ", "นักท่อง�
                    "ホモサピエンス", "ホモ・サピエンス", "ホモジ", "ソアレズ", "ユニセックス", "処女作", "処女航海", "処女地", "朝立ち寄",
                    "しみだらけ", "みだらけ",
                    # 12-15 影视字幕里撞车的人名/词：洛克菲勒、…フェラック、セイラマー、アクメンラー、表裏一体の関係
-                   "ロックフェラ", "フェラック", "セイラマ", "アクメン", "一体の関係"],
+                   "ロックフェラ", "フェラック", "セイラマ", "アクメン", "一体の関係",
+                   # 12-15（D-005）：人名/地名 费拉拉、克莱蒙费朗
+                   "フェラーラ", "フェラン"],
             "ko": ["불알친구", "부랄친구", "유니섹스", "이성관계", "발기인", "애널리스트", "로터리", "자위대", "정액권", "정액제",
                    "여성병원", "위치한", "처음부터", "다음부터", "아카펠라", "스트리밍", "헌팅캡", "탄핵소추",
                    "재발기", "레즈보스", "농성 노동자", "남성병원", "트리밍", "프리밍",
@@ -63,7 +65,9 @@ BLOCKERS = {"th": ["หีบ", "สตูดิโอ", "นักท่อง�
                    "philip k. dick", "such a dick", "being a dick", "be a dick", "a dick about", "a dick to", "total dick", "dick move",
                    "cock crow", "cock-a-doodle", "cock and bull", "pain in the ass", "pain in my ass", "pain in the butt", "kick ass",
                    "kicks ass", "kicked ass", "kick your ass", "kick his ass", "kick my ass", "bad ass", "smart ass", "ass off", "got laid off",
-                   "get laid off", "getting laid off", "s. m. s", "s.m.s"]}
+                   "get laid off", "getting laid off", "s. m. s", "s.m.s"],
+            # 12-15（D-005）：làm tình nguyện（做志愿者）里碰巧有 làm tình
+            "vi": ["tình nguyện"]}
 # 12-15：韩语 치한（일치한다、방치한）、정액（월정액、정액 요금）在普通词里太常见，不再当明确说法
 UNAMBIGUOUS = {"th": ["หี", "ตูด"], "ja": ["フェラ", "インポ"], "ko": ["불알", "성병", "애널", "펠라", "리밍"]}
 # 误触发检查（FLEURS 普通句子）里撞车的，强制只作译法不作触发词

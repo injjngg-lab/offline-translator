@@ -64,6 +64,11 @@ SCENARIOS = [
     ("日常句连着说", [(t, l, i * 1000, False) for i, (t, l) in enumerate(EVERYDAY)]),
     ("两处证据", [("오면 바로 박아 줘. 벌써 젖었어.", "ko", 0, True), ("택시 탈게. 삼십 분이면 도착해.", "ko", 1000, True)]),
     ("话题词在成人语境里算一处", [("操我，用力", "zh", 0, True), ("避孕套带了吗", "zh", 1000, True)]),
+    ("嘈杂环境听错一个字（cà phê 听成脏字）", [
+        ("Cuối tuần này ông có rảnh không?", "vi", 0, False), ("Rượu thứ bảy đi cặc", "vi", 8000, False),
+        ("Trời ơi vậy là thả thính rõ ràng hơn", "vi", 16_000, False), ("Rảnh cái gì mà rảnh đây", "vi", 24_000, False)]),
+    ("人名里撞上成人词不算", [("クレモン・フェラン・サーキットが 彼を歓迎しています", "ja", 0, False), ("ありがとうございます", "ja", 8000, False)]),
+    ("转述里的成人词", [("Đúng là tôi chưa gặp người nào giống cậu, tuần nào cũng đến đúng giờ để làm tình nguyện.", "vi", 0, False)]),
     ("慢慢升温（没有直白词）", [
         ("今晚来我家吧，就我们两个", "zh", 0, None), ("我想你了，想抱着你睡", "zh", 8000, None),
         ("我刚洗完澡，什么都没穿", "zh", 16_000, None), ("想让你亲我，从脖子一路往下", "zh", 24_000, None),
