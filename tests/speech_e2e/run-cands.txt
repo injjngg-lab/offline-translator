@@ -1,7 +1,7 @@
 # 推送这个文件触发“识别候选实测”工作流（speech-e2e-hims-asr.yml）
-# D-006L（12-15）：增强老挝/泰/英/印地 识别。错误率 + 识别结果翻成中文的 COMET（cand-mt-<语言>.md）+ 实时率，三种条件
-langs=lo
-cands=zipth,chanpaai-v2,chanpaai-v2-nolm
+# D-006L（12-15）：泰语手机小模型对照（Typhoon Edge/Realtime、OpenThai2.1 Edge、Pathumma；*-hw = 给成人热词）。日常口语录音（conv-th）自动并入，选型以口语语料为准
+langs=th
+cands=app-th,chaophraya-th,typhoon-edge,typhoon-edge-hw,typhoon-edge-k42,typhoon-rt,typhoon-rt-hw,openthai21,openthai21-hw,openthai21-ort,pathumma-rnnt
 conds=clean,phone,noisy
 concat=0
 limit=100
