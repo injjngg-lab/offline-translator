@@ -25,6 +25,7 @@
 
 ## 4. 每轮怎么做（Loop）
 
+0. **先搜资料再动手**（用户 12-15 硬要求，R26）：每轮开工前、分析测试结果时、增减测试集前，先搜相关信息和材料（论文、开源模型/工具/数据集、别人的做法），结合项目目标、测试数据和之前各轮迭代，取其精华去其糟粕，**不重复造轮子**。顺序：分析问题 → 搜集资料 → 分析思考 → 筛选 → 不够再循环 → 执行 → 复盘。查到什么、用了什么、为什么没用，写进 `roadmap.md` 的“资料与取舍”一节。
 1. **先写交付物和通过条件**：在 `delivery-log.md` 加一条（模板在文件里）：要交付什么、对应哪些 R 编号、通过条件。通过条件优先用用户给过的原句/截图/原文。
 2. **算门禁**：`python3 tests/acceptance/check_gates.py`（默认和主开发分支比）→ 列出这次必须过的门禁；`--markdown` 可直接贴进 PR。门禁定义在 `tests/acceptance/gates.json`。
 3. 做 → 跑门禁 → 看结果改，直到通过。失败就修，不要换说法。
@@ -44,6 +45,8 @@
 
 - **成人优化不外溢**：改词表、亲密语境、分句、提示词，必须跑普通对话回归（G-general），must_not 命中 0 条。
 - 每轮真机反馈的原文/截图句子，修之前先放进回归集（tests/general、tests/adult_dialogue、tests/asr_correct、tests/asian4），修完用它证明。
+- **用例不许随便减**（用户 12-15 硬要求，R27）：不能因为一条用例总不合格、拖累分数就减掉。能减的只有两种：和别的用例重复的、对应功能已取消的；减掉的只归档不删除（`tests/acceptance/archived_cases.jsonl`，保留原用例、原因、用户同意的原话和日期），而且**要先经用户同意**。`check_gates.py` 会和主开发分支比，用例不见了又没归档就失败。
+- **每条用例每轮结果自动留档**（R28）：测试工具跑完用 `--record <轮次>`（或 `python3 tests/acceptance/case_history.py record <测试集> --round <轮次> --from 结果.json`）记进 `tests/acceptance/history/`；分析趋势用 `case_history.py trend` 看这份记录（一直不过的、由过变不过的），不凭印象。
 - Python 对照实现与 App Kotlin 实现同步（G-mirror，check_gates 会查）。
 - 速度不退步（G-perf）：准确和速度一起看，高质量档也不能让用户等。
 - 界面文字固定中文（G-ui-zh）。

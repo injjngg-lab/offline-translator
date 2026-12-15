@@ -14,7 +14,8 @@ app/src/test/resources/dialogue_entry_expected.json 逐句核对（gen_dialogue_
   python3 tests/bench/dialogue_entry.py -v ja,th        # 列出这些语言没进去的亲密台词和原因
   python3 tests/bench/dialogue_entry.py --json          # 机器可读
   python3 tests/bench/dialogue_entry.py --update        # 把当前结果写进 baseline.json（确认是有意的变化后才用）
-  python3 tests/bench/dialogue_entry.py --strict        # 重点五语没达到目标（直白 98% / 暗示 85% / 合计 90%）也算失败
+  python3 tests/bench/dialogue_entry.py --strict        # 重点语言没达到目标（直白 98% / 暗示 85% / 合计 90%）也算失败
+  python3 tests/bench/dialogue_entry.py --record D-005  # 把每句台词这一轮的结果记进逐条历史（R28，tests/acceptance/history/dialogue_entry.json）
 """
 import collections
 import json
@@ -174,12 +175,36 @@ def stats(lang):
                 by_scene={k: v for k, v in sorted(by_scene.items())}, missed=missed, leaked=leaked)
 
 
+def per_case():
+    """逐条结果（R28）：亲密台词（x≥1）进入成人语境 = 1，没进 = 0；普通台词没被判成人话 = 1，被判了 = 0。
+    亲密对话里的衔接句（x=0）进不进都行，不记。"""
+    out = {}
+    for lang in LANGS:
+        for r, adult in simulate(load(lang), lang):
+            if kind(r) == "intimate":
+                x = r.get("x")
+                if x == 0:
+                    continue
+                out[r["id"]] = int(bool(adult))
+            else:
+                out[r["id"]] = int(not adult)
+    return out
+
+
 def rate(g, keys):
     n = sum(g[k][0] for k in keys)
     return (sum(g[k][1] for k in keys) / n if n else 1.0), n
 
 
 def main(argv):
+    if "--record" in argv:
+        sys.path.insert(0, str(ROOT / "tests" / "acceptance"))
+        import case_history
+        res = per_case()
+        p = case_history.record("dialogue_entry", argv[argv.index("--record") + 1], res,
+                                note=argv[argv.index("--note") + 1] if "--note" in argv else "")
+        print(f"已记入 {p.relative_to(ROOT)}：{sum(res.values())}/{len(res)} 条通过")
+        return 0
     verbose = set()
     if "-v" in argv:
         verbose = set(argv[argv.index("-v") + 1].split(","))
