@@ -107,7 +107,7 @@ jobs:
       - name: 翻译打分
         run: |
           python3 tests/speech_e2e/cand_mt.py --lang ${{ matrix.lang }} --mt-cli build-host/mt_cli --model model.gguf \
-            --out-md m.md --out-json m.json --out-rows nmmt-${{ matrix.lang }}.jsonl in/nm-*.jsonl > /dev/null
+            --silver --out-md m.md --out-json m.json --out-rows nmmt-${{ matrix.lang }}.jsonl in/nm-*.jsonl > /dev/null
       - uses: actions/upload-artifact@v4
         with: { name: 'nmmt-${{ matrix.lang }}', path: 'nmmt-*.jsonl', retention-days: 30 }
 

@@ -33,7 +33,7 @@ def main():
                 asr[(r["lang"], r["cand"], r["id"], r.get("cond", "clean"))] = r
             elif "comet" in r and "cand" in r:
                 mt[(r["cand"], r["id"], r["cond"])] = r
-    cells = collections.defaultdict(lambda: [0, 0, [], 0, 0])   # (lang, cand, cond) → 错字, 参考字数, COMET 列表, 句数, 多写的字
+    cells = collections.defaultdict(lambda: [0, 0, [], 0, 0, []])   # (lang, cand, cond) → 错字, 参考字数, COMET（人工参考）, 句数, 多写的字, COMET（银参考）
     items = []
     for (lang, cand, iid, cond), r in asr.items():
         rt, ht = eb.norm_tokens(r["text"], lang), eb.norm_tokens(r["hyp"], lang)
@@ -45,18 +45,19 @@ def main():
         c[4] += i
         m = mt.get((cand, iid, cond))
         if m is not None:
-            c[2].append(m["comet"])
+            (c[2] if m.get("ref_kind", "human") == "human" else c[5]).append(m["comet"])
         items.append(dict(lang=lang, cand=cand, id=iid, cond=cond, corpus=r.get("corpus"), err=round(100 * (d + i + s) / max(len(rt), 1), 1),
                           ins=round(100 * i / max(len(rt), 1), 1),
                           comet=None if m is None else round(m["comet"], 1), hyp=r["hyp"], mt=None if m is None else m.get("mt")))
     summ = {}
-    for (lang, cand, cond), (e, n, cs, k, ins) in cells.items():
+    for (lang, cand, cond), (e, n, cs, k, ins, ss) in cells.items():
         summ.setdefault(lang, {}).setdefault(cand, {})[cond] = {
             "err": round(100 * e / max(n, 1), 1), "ins": round(100 * ins / max(n, 1), 1),
-            "comet": round(sum(cs) / len(cs), 1) if cs else None, "n": k}
+            "comet": round(sum(cs) / len(cs), 1) if cs else None, "comet_silver": round(sum(ss) / len(ss), 1) if ss else None, "n": k}
     md = ["# 噪声/背景声矩阵（同一批真人句 × 8 类噪声 × 4 档信噪比）", "",
           "场景：一对一对话，主说话人在近处说，背景是环境声、远处人群，或旁边有人插话（12-15 用户：主要是一对一对话，真实场景有噪音、干扰、背景音）。",
-          "每格：识别错误率 % / 多写进来的字 %（被背景人声带偏）/ 翻译 COMET（翻成中文；中文录音翻成英文，只有带人工参考的朗读句）。",
+          "每格：识别错误率 % / 多写进来的字 %（被背景人声带偏）/ 翻译 COMET（翻成中文，中文录音翻成英文；朗读句按人工参考）/ 口语对话句翻译保真度"
+          "（COMET，参考 = 正确原文的译文，量识别错误把翻译带偏多少）。",
           "clean = 原样录音。信噪比越低越吵（0 dB = 噪声和人声一样响）。", ""]
     for lang in sorted(summ):
         for cand in sorted(summ[lang]):
@@ -74,18 +75,19 @@ def main():
                         row.append("")
                         continue
                     es.append(v["err"])
-                    if v["comet"] is not None:
-                        cs.append(v["comet"])
-                    row.append(f"{v['err']} / {v['ins']} / {v['comet'] if v['comet'] is not None else '-'}")
+                    if v["comet_silver"] is not None:
+                        cs.append(v["comet_silver"])
+                    row.append(f"{v['err']} / {v['ins']} / {v['comet'] if v['comet'] is not None else '-'} / "
+                               f"{v['comet_silver'] if v['comet_silver'] is not None else '-'}")
                 if es:
                     tot_e += es
                     tot_c += cs
                     row.append(f"**{sum(es) / len(es):.1f} / {(sum(cs) / len(cs)) if cs else 0:.1f}**")
                     md.append(f"| {acoustics.NOISE_CAT_ZH.get(cat, cat)} | " + " | ".join(row) + " |")
             if tot_e:
-                avg = {"err": round(sum(tot_e) / len(tot_e), 1), "comet": round(sum(tot_c) / len(tot_c), 1) if tot_c else None}
+                avg = {"err": round(sum(tot_e) / len(tot_e), 1), "comet_silver": round(sum(tot_c) / len(tot_c), 1) if tot_c else None}
                 summ[lang][cand]["matrix_avg"] = avg
-                md += ["", f"矩阵平均：错误率 **{avg['err']}**，COMET **{avg['comet']}**", ""]
+                md += ["", f"矩阵平均：错误率 **{avg['err']}**，口语句翻译保真度 **{avg['comet_silver']}**（行末加粗 = 错误率 / 保真度的平均）", ""]
     Path(a.out_md).write_text("\n".join(md) + "\n", "utf-8")
     Path(a.out_json).write_text(json.dumps(summ, ensure_ascii=False, indent=1), "utf-8")
     if a.out_items:

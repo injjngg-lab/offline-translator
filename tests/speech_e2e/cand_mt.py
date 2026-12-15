@@ -26,6 +26,7 @@ def main():
     p.add_argument("--out-json", required=True)
     p.add_argument("--out-rows", default="")
     p.add_argument("--no-comet", action="store_true")
+    p.add_argument("--silver", action="store_true", help="没有人工译文的句子也算（参考 = 正确原文的译文）")
     p.add_argument("inputs", nargs="+")
     a = p.parse_args()
     import prompts
@@ -38,7 +39,8 @@ def main():
             r = json.loads(l)
             if r.get("type") == "row" and r.get("lang") == lang:
                 r["ref"] = r.get("en") if lang == "zh" else r.get("zh")   # 中文录音 → 翻成英语（参考 = FLEURS 人工英文）
-                if r["ref"]:
+                r["ref_kind"] = "human" if r["ref"] else "silver"
+                if r["ref"] or a.silver:
                     rows.append(r)
     # 同一候选同一句同一条件只留最后一次
     uniq = {}
@@ -57,6 +59,13 @@ def main():
     g_out = {}
     for (i, r), o in zip(gold.items(), outs[:len(gold)]):
         g_out[i] = clean(o["out"])
+    # 口语对话录音大多没有人工译文：用“正确原文的译文”当参考（银参考），量的是识别错误把翻译带偏了多少；和人工参考分开报
+    for r in rows:
+        if r["ref_kind"] == "silver":
+            r["ref"] = g_out[r["id"]]
+    for g in gold.values():
+        if g["ref_kind"] == "silver":
+            g["ref"] = g_out[g["id"]]
     for r, o in zip(hyp_rows, outs[len(gold):]):
         r["mt"] = clean(o["out"])
         r["mt_ms"] = o["total_ms"]
@@ -70,12 +79,17 @@ def main():
         r["chrf"] = eb.chrf(r["mt"], r["ref"])
     agg = collections.defaultdict(list)
     for r in rows:
-        agg[(r["cand"], r.get("cond", "clean"))].append(r)
-    conds = [c for c in ("clean", "phone", "noisy") if any(k[1] == c for k in agg)]
+        if r["ref_kind"] == "human":
+            agg[(r["cand"], r.get("cond", "clean"))].append(r)
+        else:
+            agg[(r["cand"], r.get("cond", "clean") + "|silver")].append(r)
+    conds = [c for c in ("clean", "phone", "noisy", "clean|silver", "phone|silver", "noisy|silver") if any(k[1] == c for k in agg)]
     cands = sorted({k[0] for k in agg}, key=lambda c: -sum(x["comet"] for x in agg.get((c, "clean"), [])) / max(len(agg.get((c, "clean"), [])), 1))
-    summ = {"gold": {"comet": round(sum(g_sc.values()) / max(len(g_sc), 1), 2), "n": len(g_sc)}}
+    hum = [v for i, v in g_sc.items() if gold[i]["ref_kind"] == "human"]
+    summ = {"gold": {"comet": round(sum(hum) / max(len(hum), 1), 2), "n": len(hum)}}
     md = [f"## {lang}：识别结果翻成{'英文' if lang == 'zh' else '中文'}（Hy-MT3-1.8B，与 App 同提示词；COMET 参考 = FLEURS 人工译文）", "",
-          f"正确原文翻译（上限）：COMET **{summ['gold']['comet']}**（{len(g_sc)} 句）", "",
+          f"正确原文翻译（上限）：COMET **{summ['gold']['comet']}**（{len(hum)} 句有人工参考）。"
+          "带 |silver 的栏 = 口语对话录音，没有人工译文，参考用“正确原文的译文”（量识别错误把翻译带偏多少，满分附近≈没带偏）", "",
           "| 候选 | " + " | ".join(f"{c} COMET（chrF）" for c in conds) + " | 句数 |", "|---|" + "---|" * (len(conds) + 1)]
     for (c, cd), rs in agg.items():   # 全部条件（含噪声矩阵）的平均分进 json
         summ.setdefault(c, {})[cd] = {"comet": round(sum(x["comet"] for x in rs) / len(rs), 2),
@@ -106,7 +120,7 @@ def main():
     if a.out_rows:
         with open(a.out_rows, "w", encoding="utf-8") as fo:
             for r in rows:
-                fo.write(json.dumps({k: r.get(k) for k in ("cand", "cond", "id", "hyp", "mt", "comet", "chrf")}, ensure_ascii=False) + "\n")
+                fo.write(json.dumps({k: r.get(k) for k in ("cand", "cond", "id", "hyp", "mt", "comet", "chrf", "ref_kind")}, ensure_ascii=False) + "\n")
     print("\n".join(md))
 
 
