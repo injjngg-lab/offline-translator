@@ -9,7 +9,7 @@ import json
 import sys
 from pathlib import Path
 
-LANG_ZH = {"zh": "中文", "en": "英语", "ja": "日语", "ko": "韩语", "vi": "越南语", "th": "泰语", "hi": "印地语", "ms": "马来语"}
+LANG_ZH = {"zh": "中文", "en": "英语", "ja": "日语", "ko": "韩语", "vi": "越南语", "th": "泰语", "hi": "印地语", "ms": "马来语", "lo": "老挝语"}
 TOL = {"asr": 1.0, "lid": 1.0, "comet": 0.8, "key": 2.0}
 
 
