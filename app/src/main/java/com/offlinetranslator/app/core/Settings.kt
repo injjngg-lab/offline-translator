@@ -243,6 +243,15 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("translateWithContext", true)
         set(v) = prefs.edit().putBoolean("translateWithContext", v).apply()
 
+    /**
+     * 停顿时提前识别和翻译（R29 提速，D-005/D-006）：停顿到一半就先在后台识别，说完时音频没变就直接用，结果和原来一模一样；
+     * 识别出字后（离线翻译、前面没有别的句子时）接着在后台先翻译，正式那句文字一样就直接用。
+     * 代价：用户停一下又接着说时白算一次（实测 8%～41% 的提前识别作废），多耗一点电。
+     */
+    var earlyAsr: Boolean
+        get() = prefs.getBoolean("earlyAsr", true)
+        set(v) = prefs.edit().putBoolean("earlyAsr", v).apply()
+
     /** 在每句译文下面显示各步耗时（识别、翻译用了多久、用的哪个模型），排查慢的时候用 */
     var showTiming: Boolean
         get() = prefs.getBoolean("showTiming", false)

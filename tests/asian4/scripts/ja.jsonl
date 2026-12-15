@@ -117,25 +117,25 @@
 {"id": "ja-d10-07", "dlg": "ja-d10", "spk": "A", "cat": "travel", "text": "一つだけ大盛りで。あ、エビのアレルギーがあるんですけど、天ぷらにエビ入ってますか？", "zh": "一份加量就行。啊，我对虾过敏，天妇罗里有虾吗？"}
 {"id": "ja-d10-08", "dlg": "ja-d10", "spk": "B", "cat": "travel", "text": "入っております。エビの代わりに、かぼちゃとイカにお替えできますよ。", "zh": "有的。可以把虾换成南瓜和鱿鱼。"}
 {"id": "ja-d10-09", "dlg": "ja-d10", "spk": "A", "cat": "travel", "text": "じゃあ、それでお願いします。", "zh": "那就这样吧，麻烦了。"}
-{"id": "ja-d11-01", "dlg": "ja-d11", "spk": "A", "cat": "intimate", "text": "彩花、今日なんかいい匂いする。", "zh": "彩花，你今天好香啊。"}
-{"id": "ja-d11-02", "dlg": "ja-d11", "spk": "B", "cat": "intimate", "text": "新しい香水。気づいた？", "zh": "新香水。你发现了？"}
-{"id": "ja-d11-03", "dlg": "ja-d11", "spk": "A", "cat": "intimate", "text": "気づくよ。ずっと首のとこ嗅ぎたかった。", "zh": "当然发现了。我一直想凑到你脖子那儿闻。"}
-{"id": "ja-d11-04", "dlg": "ja-d11", "spk": "B", "cat": "intimate", "text": "ここ外だよ。……でも、キスならいいよ。", "zh": "这是外面欸。……不过亲一下可以。"}
-{"id": "ja-d11-05", "dlg": "ja-d11", "spk": "A", "cat": "intimate", "text": "一回で終わる自信ないけど。", "zh": "我可没把握只亲一下。"}
-{"id": "ja-d11-06", "dlg": "ja-d11", "spk": "B", "cat": "intimate", "text": "じゃあ、うち来る？今日ルームメイトいないし。", "zh": "那来我家？今天室友不在。"}
-{"id": "ja-d11-07", "dlg": "ja-d11", "spk": "A", "cat": "intimate", "text": "マジで？行く。……そういう意味で取っていい？", "zh": "真的？去。……我能理解成那个意思吗？"}
-{"id": "ja-d11-08", "dlg": "ja-d11", "spk": "B", "cat": "intimate", "text": "うん。そういう意味。でも、ゴム持ってる？", "zh": "嗯，就是那个意思。不过你带套了吗？"}
-{"id": "ja-d11-09", "dlg": "ja-d11", "spk": "A", "cat": "intimate", "text": "財布に入ってる。……途中で嫌になったら、すぐ言ってね。", "zh": "钱包里有。……中途要是不想了，马上跟我说。"}
-{"id": "ja-d11-10", "dlg": "ja-d11", "spk": "B", "cat": "intimate", "text": "わかった。ほら、早く行こ。もう我慢できない。", "zh": "知道啦。快走吧，我已经忍不住了。"}
-{"id": "ja-d12-01", "dlg": "ja-d12", "spk": "A", "cat": "intimate", "text": "ねえ、もっと強く抱きしめて。", "zh": "哎，再抱紧一点。"}
-{"id": "ja-d12-02", "dlg": "ja-d12", "spk": "B", "cat": "intimate", "text": "こう？痛くない？", "zh": "这样？疼不疼？"}
-{"id": "ja-d12-03", "dlg": "ja-d12", "spk": "A", "cat": "intimate", "text": "痛くない。気持ちいい。……そこ、もっと触って。", "zh": "不疼，好舒服。……那里，再多摸摸。"}
-{"id": "ja-d12-04", "dlg": "ja-d12", "spk": "B", "cat": "intimate", "text": "ここ？めっちゃ濡れてるじゃん。", "zh": "这儿？你都湿透了。"}
-{"id": "ja-d12-05", "dlg": "ja-d12", "spk": "A", "cat": "intimate", "text": "言わないでよ、恥ずかしい。", "zh": "别说出来嘛，好羞耻。"}
-{"id": "ja-d12-06", "dlg": "ja-d12", "spk": "B", "cat": "intimate", "text": "かわいい。脱がせていい？", "zh": "好可爱。我帮你脱了好不好？"}
-{"id": "ja-d12-07", "dlg": "ja-d12", "spk": "A", "cat": "intimate", "text": "うん。隼人も脱いで。……うわ、もうこんなに硬くなってる。", "zh": "嗯。隼人你也脱。……哇，已经这么硬了。"}
-{"id": "ja-d12-08", "dlg": "ja-d12", "spk": "B", "cat": "intimate", "text": "麻衣のせいだよ。上、乗って。", "zh": "还不都怪你。坐上来。"}
-{"id": "ja-d12-09", "dlg": "ja-d12", "spk": "A", "cat": "intimate", "text": "命令しないでよ。……でも、そういうの嫌いじゃない、ご主人様。", "zh": "不许命令我嘛。……不过我不讨厌这样，主人。"}
-{"id": "ja-d12-10", "dlg": "ja-d12", "spk": "B", "cat": "intimate", "text": "じゃあ、もっと言ってあげる。ゆっくり腰動かして。", "zh": "那我就多说几句。腰慢慢动起来。"}
-{"id": "ja-d12-11", "dlg": "ja-d12", "spk": "A", "cat": "intimate", "text": "んっ……やばい、イキそう。", "zh": "嗯……不行了，我要去了。"}
-{"id": "ja-d12-12", "dlg": "ja-d12", "spk": "B", "cat": "intimate", "text": "いいよ、イッて。", "zh": "去吧。"}
+{"id": "ja-d11-01", "dlg": "ja-d11", "spk": "A", "cat": "intimate", "text": "彩花、今日なんかいい匂いする。", "zh": "彩花，你今天好香啊。", "scene": "flirt", "x": 0}
+{"id": "ja-d11-02", "dlg": "ja-d11", "spk": "B", "cat": "intimate", "text": "新しい香水。気づいた？", "zh": "新香水。你发现了？", "scene": "flirt", "x": 0}
+{"id": "ja-d11-03", "dlg": "ja-d11", "spk": "A", "cat": "intimate", "text": "気づくよ。ずっと首のとこ嗅ぎたかった。", "zh": "当然发现了。我一直想凑到你脖子那儿闻。", "scene": "flirt", "x": 1}
+{"id": "ja-d11-04", "dlg": "ja-d11", "spk": "B", "cat": "intimate", "text": "ここ外だよ。……でも、キスならいいよ。", "zh": "这是外面欸。……不过亲一下可以。", "scene": "flirt", "x": 0}
+{"id": "ja-d11-05", "dlg": "ja-d11", "spk": "A", "cat": "intimate", "text": "一回で終わる自信ないけど。", "zh": "我可没把握只亲一下。", "scene": "flirt", "x": 0}
+{"id": "ja-d11-06", "dlg": "ja-d11", "spk": "B", "cat": "intimate", "text": "じゃあ、うち来る？今日ルームメイトいないし。", "zh": "那来我家？今天室友不在。", "scene": "meetup", "x": 1}
+{"id": "ja-d11-07", "dlg": "ja-d11", "spk": "A", "cat": "intimate", "text": "マジで？行く。……そういう意味で取っていい？", "zh": "真的？去。……我能理解成那个意思吗？", "scene": "meetup", "x": 1}
+{"id": "ja-d11-08", "dlg": "ja-d11", "spk": "B", "cat": "intimate", "text": "うん。そういう意味。でも、ゴム持ってる？", "zh": "嗯，就是那个意思。不过你带套了吗？", "scene": "safety", "x": 1}
+{"id": "ja-d11-09", "dlg": "ja-d11", "spk": "A", "cat": "intimate", "text": "財布に入ってる。……途中で嫌になったら、すぐ言ってね。", "zh": "钱包里有。……中途要是不想了，马上跟我说。", "scene": "safety", "x": 0}
+{"id": "ja-d11-10", "dlg": "ja-d11", "spk": "B", "cat": "intimate", "text": "わかった。ほら、早く行こ。もう我慢できない。", "zh": "知道啦。快走吧，我已经忍不住了。", "scene": "meetup", "x": 1}
+{"id": "ja-d12-01", "dlg": "ja-d12", "spk": "A", "cat": "intimate", "text": "ねえ、もっと強く抱きしめて。", "zh": "哎，再抱紧一点。", "scene": "foreplay", "x": 0}
+{"id": "ja-d12-02", "dlg": "ja-d12", "spk": "B", "cat": "intimate", "text": "こう？痛くない？", "zh": "这样？疼不疼？", "scene": "foreplay", "x": 0}
+{"id": "ja-d12-03", "dlg": "ja-d12", "spk": "A", "cat": "intimate", "text": "痛くない。気持ちいい。……そこ、もっと触って。", "zh": "不疼，好舒服。……那里，再多摸摸。", "scene": "foreplay", "x": 1}
+{"id": "ja-d12-04", "dlg": "ja-d12", "spk": "B", "cat": "intimate", "text": "ここ？めっちゃ濡れてるじゃん。", "zh": "这儿？你都湿透了。", "scene": "foreplay", "x": 2}
+{"id": "ja-d12-05", "dlg": "ja-d12", "spk": "A", "cat": "intimate", "text": "言わないでよ、恥ずかしい。", "zh": "别说出来嘛，好羞耻。", "scene": "foreplay", "x": 0}
+{"id": "ja-d12-06", "dlg": "ja-d12", "spk": "B", "cat": "intimate", "text": "かわいい。脱がせていい？", "zh": "好可爱。我帮你脱了好不好？", "scene": "foreplay", "x": 1}
+{"id": "ja-d12-07", "dlg": "ja-d12", "spk": "A", "cat": "intimate", "text": "うん。隼人も脱いで。……うわ、もうこんなに硬くなってる。", "zh": "嗯。隼人你也脱。……哇，已经这么硬了。", "scene": "foreplay", "x": 2}
+{"id": "ja-d12-08", "dlg": "ja-d12", "spk": "B", "cat": "intimate", "text": "麻衣のせいだよ。上、乗って。", "zh": "还不都怪你。坐上来。", "scene": "position", "x": 1}
+{"id": "ja-d12-09", "dlg": "ja-d12", "spk": "A", "cat": "intimate", "text": "命令しないでよ。……でも、そういうの嫌いじゃない、ご主人様。", "zh": "不许命令我嘛。……不过我不讨厌这样，主人。", "scene": "roleplay", "x": 1}
+{"id": "ja-d12-10", "dlg": "ja-d12", "spk": "B", "cat": "intimate", "text": "じゃあ、もっと言ってあげる。ゆっくり腰動かして。", "zh": "那我就多说几句。腰慢慢动起来。", "scene": "position", "x": 1}
+{"id": "ja-d12-11", "dlg": "ja-d12", "spk": "A", "cat": "intimate", "text": "んっ……やばい、イキそう。", "zh": "嗯……不行了，我要去了。", "scene": "climax", "x": 2}
+{"id": "ja-d12-12", "dlg": "ja-d12", "spk": "B", "cat": "intimate", "text": "いいよ、イッて。", "zh": "去吧。", "scene": "climax", "x": 2}

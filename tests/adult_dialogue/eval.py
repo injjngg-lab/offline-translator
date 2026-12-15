@@ -17,7 +17,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import prompts  # noqa: E402
 import segment  # noqa: E402
-import adult_lexicon  # noqa: E402  （prompts 已把 tests/bench 加进 sys.path）
+import adult_lexicon  # noqa: E402,F401  （prompts 已把 tests/bench 加进 sys.path）
+import dialogue_entry  # noqa: E402
 
 
 def load_cases(only=None, which="cases"):
@@ -71,17 +72,31 @@ def clean(out):
     return out.strip()
 
 
+def plan(text, s, adult):
+    """这句话要分别翻译的片段（OfflineTranslator.plan）：按成人语境翻的先整理分句；太长的切块。"""
+    base = (segment.segments(text, s) or [text]) if adult else [text]
+    return [x for b in base for x in segment.chunks(b, s)]
+
+
 def app_plan(text, s, hot):
     """照 App 的规则（AdultContext.observe + OfflineTranslator.plan）决定这句话怎么翻：返回 (是否按成人语境, 要分别翻译的片段)。
-    hot=True 表示上一句刚说过明确的成人话（成人对话测试集的设定）；hot=False 表示普通对话（普通回归集）。"""
-    own = adult_lexicon.is_adult(text, s)
-    n = segment._len(text.strip(), s)
-    long = n > 20
-    hits = 0 if own or not hot else adult_lexicon.context_hits(text, s)
-    # 一大段话（>80 字，AdultContext.PASSAGE_UNITS）自己没有明确成人说法时不跟着前文算
-    adult = own or (hot and n <= 80 and (hits >= (2 if long else 1) or (hits == 0 and not long)))
-    base = (segment.segments(text, s) or [text]) if adult else [text]
-    return adult, [x for b in base for x in segment.chunks(b, s)]
+    hot=True 表示上一句刚说过明确的成人话（成人对话测试集的设定）；hot=False 表示普通对话（普通回归集），每句都从全新的语境开始。
+    入口判断用的就是对话入口模拟的那份对照实现（tests/bench/dialogue_entry.Ctx：词表规则 + 打分模型的热度）。"""
+    ctx = dialogue_entry.Ctx()
+    if hot:
+        ctx.prime(0)
+    adult = ctx.observe(text, s, dialogue_entry.TURN_GAP_MS)
+    return adult, plan(text, s, adult)
+
+
+def app_plan_after(text, s, prev):
+    """同上，但语境来自同一段对话前面各句（prev，按先后）：把前面的话照 App 的规则逐句过一遍，再看这一句。"""
+    ctx, now = dialogue_entry.Ctx(), 0
+    for p in prev:
+        now += dialogue_entry.TURN_GAP_MS
+        ctx.observe_asr(p, s, now)
+    adult = ctx.observe_asr(text, s, now + dialogue_entry.TURN_GAP_MS)
+    return adult, plan(text, s, adult)
 
 
 def run(cli, model, threads, variant, cases):

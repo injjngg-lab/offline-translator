@@ -28,11 +28,24 @@ else:
     _D = json.loads(Path(os.environ.get("LEX_PATH") or Path(__file__).resolve().parent / "lexicon" / "adult_lexicon.json").read_text(encoding="utf-8"))
     LANGS = tuple(_D["langs"])
     WORD_LANGS = {"en", "vi", "ms"}
-    _BLOCK = {l: sorted((w.lower() for w in ws), key=len, reverse=True) for l, ws in _D.get("blockers", {}).items()}
+    # 老挝文同一个字有两种写法：ຳ 和拆开的 ໍ+າ、ໜ/ໝ/ຫຼ 和 ຫ+ນ/ມ/ລ（网页语料、人工转写多是拆开的，识别模型多是合一的），匹配前统一成合一写法
+    #（拆开写时声调符号可能在 ໍ 前也可能夹在 ໍ 和 າ 中间：ນ້ໍາ、ນໍ້າ → ນ້ຳ）
+    _LO_AM = re.compile("\u0ecd([\u0ec8-\u0ecb]?)\u0eb2")
+    _LO_NORM = (("\u0eab\u0e99", "\u0edc"), ("\u0eab\u0ea1", "\u0edd"), ("\u0eab\u0ea5", "\u0eab\u0ebc"))
+
+    def _lower(s, lang):
+        s = s.lower()
+        if lang == "lo":
+            s = _LO_AM.sub("\\1\u0eb3", s)
+            for a, b in _LO_NORM:
+                s = s.replace(a, b)
+        return s
+
+    _BLOCK = {l: sorted((_lower(w, l) for w in ws), key=len, reverse=True) for l, ws in _D.get("blockers", {}).items()}
     _INDEX = {}  # lang -> [(form_lower, concept, level)] 长的在前；level 0=总是触发，1=只在成人语境触发
     def _norm_form(f, lang):
         """英语/越南语的说法和原文一样去标点（don't → don t），否则带撇号/连字符的说法永远匹配不上"""
-        f = f.lower()
+        f = _lower(f, lang)
         return " ".join(re.sub(r"[^\w]+", " ", f).split()) if lang in WORD_LANGS else f
 
     _CTX_EXCLUDE = {l: {_norm_form(w, l) for w in ws} for l, ws in _D.get("ctx_exclude", {}).items()}
@@ -63,7 +76,7 @@ else:
         _INDEX[_l].sort(key=lambda x: -len(x[0]))
 
     def _prep(text, lang):
-        t = text.lower()
+        t = _lower(text, lang)
         for b in _BLOCK.get(lang, []):
             t = t.replace(b, " " * len(b))
         if lang in WORD_LANGS:
