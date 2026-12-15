@@ -1,0 +1,138 @@
+package com.offlinetranslator.app
+
+import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.mt.AdultContext
+import com.offlinetranslator.app.mt.IntimacyScorer
+import com.offlinetranslator.app.mt.TermGlossary
+import org.json.JSONObject
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import java.io.File
+import kotlin.math.abs
+
+/**
+ * “这句话要不要按成人语境翻”必须和对照实现逐句一致（tests/bench/dialogue_entry.py 的 Ctx + tests/bench/intimacy_score.py；
+ * 进入比例、普通话题误判都是在那边量的）。dialogue_entry_expected.json 由 tests/bench/gen_dialogue_entry_expected.py 生成：
+ * 打分模型的特征数和校准分、测试集每段对话逐句的结论、真机出过问题的几个场景（成人对话后念机场广播等）。
+ */
+class AdultContextEntryTest {
+    private val expected by lazy {
+        JSONObject(javaClass.classLoader!!.getResource("dialogue_entry_expected.json")!!.readText())
+    }
+    private val scorer by lazy {
+        val dir = File("src/main/assets/intimacy")
+        IntimacyScorer.parse(File(dir, "meta.json").readText()) { name -> File(dir, name).takeIf { it.exists() }?.readBytes() }
+    }
+
+    @Before
+    fun setUp() {
+        TermGlossary.install(TermGlossary.parse(File("src/main/assets/lexicon/adult_lexicon.json").readText()))
+        IntimacyScorer.install(scorer)
+        AdultContext.always = false
+        AdultContext.reset()
+    }
+
+    @After
+    fun tearDown() {
+        AdultContext.reset()
+        IntimacyScorer.install(null)
+        TermGlossary.install(null)
+    }
+
+    @Test
+    fun modelsAreBundledForFocusLanguages() {
+        for (lang in listOf("zh", "en", "ja", "vi", "th", "lo")) assertTrue("缺 $lang 的打分模型", scorer.available(lang))
+        // 没有模型的语言：不打分，入口只按词表规则
+        assertNull(scorer.score("안녕하세요", "ko"))
+    }
+
+    @Test
+    fun scoresMatchPythonReference() {
+        val cases = expected.getJSONArray("scores")
+        val failures = mutableListOf<String>()
+        for (i in 0 until cases.length()) {
+            val c = cases.getJSONObject(i)
+            val text = c.getString("text")
+            val lang = c.getString("lang")
+            val n = IntimacyScorer.feats(text, lang).size
+            if (n != c.getInt("n")) failures += "“$text”[$lang] 特征数 期望 ${c.getInt("n")} 实际 $n"
+            val got = scorer.score(text, lang)
+            if (c.isNull("c")) {
+                if (got != null) failures += "“$text”[$lang] 不该有分数，实际 $got"
+            } else if (got == null || abs(got - c.getDouble("c")) > 1e-6) {
+                failures += "“$text”[$lang] 分数 期望 ${c.getDouble("c")} 实际 $got"
+            }
+        }
+        assertTrue("与 Python 参考实现不一致：\n" + failures.joinToString("\n"), failures.isEmpty())
+    }
+
+    @Test
+    fun dialoguesMatchPythonReference() {
+        val gap = expected.getLong("turn_gap_ms")
+        val dialogues = expected.getJSONArray("dialogues")
+        val failures = mutableListOf<String>()
+        var total = 0
+        for (i in 0 until dialogues.length()) {
+            val d = dialogues.getJSONObject(i)
+            val code = d.getString("lang")
+            val lang = Lang.fromCode(code)
+            assertNotNull(code, lang)
+            val turns = d.getJSONArray("turns")
+            AdultContext.reset()
+            var now = 0L
+            for (j in 0 until turns.length()) {
+                val t = turns.getJSONArray(j)
+                val text = t.getString(0)
+                now += gap
+                total++
+                if (!t.isNull(2)) {
+                    val c = scorer.score(text, code)
+                    if (c == null || abs(c - t.getDouble(2)) > 1e-6) failures += "“$text”[$code] 分数 期望 ${t.getDouble(2)} 实际 $c"
+                }
+                val got = AdultContext.observe(text, lang!!, now)
+                if (got != (t.getInt(1) == 1)) failures += "“$text”[$code 第 ${j + 1} 句] 期望 ${t.getInt(1) == 1} 实际 $got"
+            }
+        }
+        assertTrue("对话太少：$total 句", total > 2500)
+        assertTrue("与 Python 参考实现不一致（${failures.size} 处）：\n" + failures.take(40).joinToString("\n"), failures.isEmpty())
+    }
+
+    /** 真机出过问题的场景，打分模型开着也必须守住（结论由生成脚本写死核对过，这里再和 App 的实现对一遍） */
+    @Test
+    fun scenariosMatchPythonReference() {
+        val scenarios = expected.getJSONArray("scenarios")
+        assertTrue(scenarios.length() >= 10)
+        for (i in 0 until scenarios.length()) {
+            val s = scenarios.getJSONObject(i)
+            val turns = s.getJSONArray("turns")
+            AdultContext.reset()
+            for (j in 0 until turns.length()) {
+                val t = turns.getJSONArray(j)
+                val got = AdultContext.observe(t.getString(0), Lang.fromCode(t.getString(1))!!, t.getLong(2))
+                assertEquals("${s.getString("name")}：${t.getString(0)}", t.getInt(3) == 1, got)
+            }
+        }
+    }
+
+    /** 成人对话后念机场广播（真机出过）：打分模型开着，广播和之后的话都不按成人语境；一大段话不因为热度进入 */
+    @Test
+    fun heatDoesNotLeakIntoOrdinaryTalk() {
+        var now = 0L
+        assertEquals(true, AdultContext.observe("小骚逼喜不喜欢爸爸的鸡巴，屁股撅起来腰下去", Lang.ZH, now))
+        now += 10_000
+        assertEquals(true, AdultContext.observe("舒服吗", Lang.ZH, now))
+        now += 60_000
+        val announcement = "Attention, please. Flight 462 to Chicago, now boarding at gate 12. All passengers proceed immediately. " +
+            "Final call for rows 20 and above. Have your boarding pass and photo ID ready for inspection. Thank you for your cooperation."
+        assertEquals(false, AdultContext.observe(announcement, Lang.EN, now))
+        now += 5_000
+        assertEquals(false, AdultContext.observe("Thank you.", Lang.EN, now))
+        now += 5_000
+        assertEquals(false, AdultContext.observe("请问洗手间在哪里", Lang.ZH, now))
+    }
+}

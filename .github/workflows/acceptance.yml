@@ -25,3 +25,9 @@ jobs:
         run: python3 tests/acceptance/test_rework_replay.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: 日常句探针（成人词表不能把日常句当成成人话）
         run: python3 tests/bench/test_everyday_probe.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 对话入口模拟（亲密对话进入成人语境的比例不许降；纯普通对话误判必须 0）
+        run: python3 tests/bench/dialogue_entry.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: App 单测期望值是最新的（入口判断）
+        run: |
+          python3 tests/bench/gen_dialogue_entry_expected.py
+          git diff --exit-code --stat -- app/src/test/resources/dialogue_entry_expected.json || { echo "::error::dialogue_entry_expected.json 不是最新的：改了打分模型、词表、入口规则或测试台词后要重新跑 tests/bench/gen_dialogue_entry_expected.py 并提交"; exit 1; }

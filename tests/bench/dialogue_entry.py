@@ -27,6 +27,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(ROOT / "tests" / "adult_dialogue")]
 import adult_lexicon  # noqa: E402
+import intimacy_score  # noqa: E402
 import segment  # noqa: E402
 
 LANGS = ("en", "ja", "vi", "lo", "th", "zh", "ko")  # 重点五语在前（R25）
@@ -38,10 +39,13 @@ TURN_GAP_MS = 8_000  # 模拟时每句话隔 8 秒（真人对话一来一回的
 WINDOW_TURNS, WINDOW_MS = 6, 20 * 60 * 1000
 HOT_MS, HOT_TURNS = 2 * 60 * 1000, 3
 LONG_UNITS, PASSAGE_UNITS = 20, 80
+# 热度（见 mt/AdultContext 的说明；参数由 tests/bench/intimacy/tune_rule.py 调出）
+HEAT_LAMBDA, HEAT_OFF, HEAT_THETA, HEAT_CAP_NEG, HEAT_CAP_POS = 0.9, 0.25, 1.0, 0.5, 1.5
+HEAT_EXIT = -0.25  # 长句的分数低于这个：话题换了，热度清零
 
 
 class Ctx:
-    """mt/AdultContext 的对照实现（只有 observe；always 开关、重复调用去重不在这里）。"""
+    """mt/AdultContext 的对照实现（observe；always 开关不在这里）。"""
 
     def __init__(self):
         self.reset()
@@ -50,9 +54,43 @@ class Ctx:
         self.recent = collections.deque(maxlen=WINDOW_TURNS)
         self.hot_at = None
         self.neutral = 0
+        self.heat = 0.0
+        self.last_at = None
+        self.last_key = None
+        self.last_result = False
+
+    def prime(self, now=0):
+        """设成“上一句刚说过明确的成人话”的状态（成人对话测试集逐句单独测时的设定）。"""
+        self.recent.append((now, True))
+        self.hot_at, self.neutral = now, 0
+        self.heat, self.last_at = HEAT_CAP_POS, now
+        return self
 
     def observe(self, text, lang, now):
+        """这句话是否按成人语境翻：词表规则（observe_base）或热度超过门槛。
+        同一句紧接着再问一次（App 里流式、重试会这样）只记一次。"""
+        if (lang, text) == self.last_key:
+            return self.last_result
+        self.last_key = (lang, text)
+        self.last_result = self._observe(text, lang, now)
+        return self.last_result
+
+    def _observe(self, text, lang, now):
         own = adult_lexicon.is_adult(text, lang)
+        result = self.observe_base(text, lang, now, own)
+        if self.last_at is not None and now - self.last_at > WINDOW_MS:
+            self.heat = 0.0
+        self.last_at = now
+        c = intimacy_score.score(text, lang)
+        warm = False
+        if c is not None:
+            self.heat, warm = heat_step(self.heat, c, own, segment._len(text.strip(), lang))
+        return result or warm
+
+    def observe_base(self, text, lang, now, own=None):
+        """只按词表规则（D-005 之前的全部规则）。"""
+        if own is None:
+            own = adult_lexicon.is_adult(text, lang)
         active = any(a and now - t <= WINDOW_MS for t, a in self.recent)
         units = segment._len(text.strip(), lang)
         long = units > LONG_UNITS
@@ -79,6 +117,16 @@ class Ctx:
             self.neutral += 1
         self.recent.append((now, own))
         return result
+
+
+def heat_step(h, c, own, units, lam=HEAT_LAMBDA, off=HEAT_OFF, theta=HEAT_THETA, cap_neg=HEAT_CAP_NEG, cap_pos=HEAT_CAP_POS, exit_below=HEAT_EXIT):
+    """一句话之后的热度，以及这句话是否因为热度按成人语境翻（mt/AdultContext.observe 里同一段）。
+    c 这句话的校准分；own 词表认定是成人话；units 句子长度（和分句同一种算法）。"""
+    e = cap_pos if own else min(cap_pos, max(-cap_neg, c - off))
+    h = min(cap_pos, max(0.0, lam * h + e))
+    if not own and units > LONG_UNITS and c < exit_below:  # 长句、明显是普通话：话题换了
+        h = 0.0
+    return h, h > theta and (own or units <= PASSAGE_UNITS)  # 一大段话只看自己有没有明确成人说法
 
 
 def kind(row):
