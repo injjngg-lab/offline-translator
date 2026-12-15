@@ -1,6 +1,6 @@
-langs=zh en ja ko vi th lo
-label=d005
+langs=th lo hi
+label=d006l
 shards=3
 limit_real=600
 comet=true
-# D-005 入口规则定稿（02792e7 之后）重新触发
+# D-006L：泰语换 Chao Phraya、印地换 IndicConformer 后整链路复测（含从录音进成人语境，给 audio_entry.py 用）

@@ -13,7 +13,7 @@ on:
       comet: { description: '算 COMET（慢，约每语半小时）', type: boolean, default: true }
       asr_run: { description: '复用某次运行的识别结果（填 run id，跳过识别，只重跑翻译和打分）', default: '' }
   push:
-    branches: [ claude/project-thread-1ma9h8 ]
+    branches: [ claude/project-thread-1ma9h8, claude/project-thread-t4vosp ]
     paths: [ 'tests/speech_e2e/run-bench.txt' ]
 permissions: { contents: write, actions: read }
 env:
@@ -30,6 +30,7 @@ jobs:
       limit: ${{ steps.p.outputs.limit }}
       comet: ${{ steps.p.outputs.comet }}
       asr_run: ${{ steps.p.outputs.asr_run }}
+      asr_override: ${{ steps.p.outputs.asr_override }}
     steps:
       - uses: actions/checkout@v4
       - id: p
@@ -43,6 +44,7 @@ jobs:
           [ -z "$LIM" ] && LIM="$(get limit_real)"; [ -z "$LIM" ] && LIM=0
           [ -z "$CO" ] && CO="$(get comet)"; [ -z "$CO" ] && CO=true
           AR="${{ inputs.asr_run }}"; [ -z "$AR" ] && AR="$(get asr_run)"; echo "asr_run=$AR" >> $GITHUB_OUTPUT
+          echo "asr_override=$(get asr_override)" >> $GITHUB_OUTPUT   # 实验：如 lo:omni300-laoft（见 app_chain.py E2E_ASR_OVERRIDE）
           python3 - "$LANGS" "$SH" > m.json <<'EOF'
           import json, sys
           langs, n = sys.argv[1].split(), int(sys.argv[2])
@@ -56,6 +58,7 @@ jobs:
   asr:
     needs: plan
     if: needs.plan.outputs.asr_run == ''
+    env: { E2E_ASR_OVERRIDE: '${{ needs.plan.outputs.asr_override }}' }
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:

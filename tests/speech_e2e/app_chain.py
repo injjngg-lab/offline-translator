@@ -10,6 +10,7 @@ app/src/test/resources/asr_post_expected.json 由 gen_asr_post_expected.py 生�
   - join_recognized       ← core/SpeechHold.kt joinRecognized / join
 中文同音纠错用 tests/bench/zh_correct.py（与 ChineseHomophoneFixer 已有镜像核对）。
 """
+import os
 import re
 import sys
 import unicodedata
@@ -40,7 +41,7 @@ K2_ASR = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models"
 
 def model_url(name):
     """模型包下载地址（与 ModelCatalog 一致：k2 官方包 / 本仓库 speech-e2e release 的 asr-<名字>.tar.bz2）"""
-    if name in (M_CHAOPHRAYA_TH, M_INDIC_HI):
+    if name in (M_CHAOPHRAYA_TH, M_INDIC_HI) or name in OMNI_CANDS:
         return f"{E2E_RELEASE}/asr-{name}.tar.bz2"
     return f"{K2_ASR}/{name}.tar.bz2"
 
@@ -51,6 +52,12 @@ ASR_PACKS = {
     "high": {"zh": M_SENSEVOICE, "en": M_PARAKEET_EN, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
              "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": M_ZIP_TH},
 }
+# 实验用：E2E_ASR_OVERRIDE="lo:omni300-laoft,…" 临时把某语言两档识别换成 speech-e2e release 里的候选包
+# （只给整链路测试比较候选用，App 不读；候选包是 hims_asr.py pack 打的 Omnilingual CTC 格式）。
+OMNI_CANDS = {"omni300-laoft", "omni300-laoft-qc", "chanpaai-sherpa"}
+for _kv in filter(None, os.environ.get("E2E_ASR_OVERRIDE", "").split(",")):
+    _l, _m = _kv.split(":", 1)
+    ASR_PACKS["standard"][_l] = ASR_PACKS["high"][_l] = _m
 SENSEVOICE_LANGS = {"zh", "en", "ja", "ko"}
 WHISPER_LID_LANGS = {"lo", "hi", "ms"}
 WHISPER_ASSIST_LANGS = {"vi", "th"}   # SenseVoice 不认识、常被它标成粤语/中文的语言：说是中文时用 Whisper 复核
@@ -102,7 +109,7 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None):
                                                       tokens=tok, num_threads=threads)
     if name in (M_CHAOPHRAYA_TH, M_INDIC_HI):   # NeMo CTC（AsrKind.NEMO_CTC）
         return so.OfflineRecognizer.from_nemo_ctc(model=_f(d, "model*.onnx"), tokens=tok, num_threads=threads)
-    if name in (M_OMNI_300M, M_OMNI_1B):
+    if name in (M_OMNI_300M, M_OMNI_1B) or name in OMNI_CANDS:
         return so.OfflineRecognizer.from_omnilingual_asr_ctc(model=_f(d, "model*.onnx"), tokens=tok, num_threads=threads)
     if name == M_ZIP_VI and assets is not None and (assets / "asr/hotwords-vi.txt").exists():
         return so.OfflineRecognizer.from_transducer(
