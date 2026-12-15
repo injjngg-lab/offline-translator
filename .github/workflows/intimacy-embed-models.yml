@@ -19,39 +19,43 @@ jobs:
       - name: 准备转换工具
         run: |
           git clone --depth 1 --branch b13002 https://github.com/ggml-org/llama.cpp.git /tmp/llama.cpp
-          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
-          pip install --quiet transformers sentencepiece protobuf huggingface_hub safetensors numpy
-          pip install --quiet /tmp/llama.cpp/gguf-py
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          /tmp/venv/bin/pip install --quiet transformers sentencepiece protobuf huggingface_hub safetensors numpy
+          /tmp/venv/bin/pip install --quiet /tmp/llama.cpp/gguf-py
       - name: 下载、转换、上传
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
+          PY=/tmp/venv/bin/python
           gh release view model-mirror >/dev/null 2>&1 || gh release create model-mirror --title "模型镜像" --notes "模型镜像" --prerelease
-          conv() {  # conv <HF 仓库> <输出名>
-            python3 -c "from huggingface_hub import snapshot_download as d; d('$1', local_dir='/tmp/m/$2', allow_patterns=['*.json','*.safetensors','*.model','*.txt','1_Pooling/*','2_Dense/*','3_Dense/*'])" || return 1
-            ls -R /tmp/m/$2 | head -40
+          mkdir -p /tmp/out /tmp/m
+          cat > /tmp/ref.py <<'PY'
+          # 用原版（transformers）算几句参考向量，本地拿 llama.cpp 的结果对一下，确认转换没走样
+          import sys, json, torch
+          from transformers import AutoTokenizer, AutoModel
+          d, out = sys.argv[1], sys.argv[2]
+          S = ["I want you so bad right now.", "今晚来我家吧，室友不在。", "肩を揉んでもらえますか。", "Anh nhớ em quá.", "คิดถึงจัง", "ຂ້ອຍຄິດຮອດເຈົ້າ"]
+          tok, m = AutoTokenizer.from_pretrained(d), AutoModel.from_pretrained(d).eval()
+          b = tok(S, padding=True, return_tensors="pt")
+          with torch.no_grad():
+              h = m(**b).last_hidden_state
+          mask = b["attention_mask"].unsqueeze(-1).float()
+          e = torch.nn.functional.normalize((h * mask).sum(1) / mask.sum(1), dim=-1)
+          json.dump({"sentences": S, "ids": [tok(s)["input_ids"] for s in S], "emb": e.tolist()}, open(out, "w"), ensure_ascii=False)
+          PY
+          conv() {  # conv <HF 仓库> <输出名> [xlmr：BertModel 配 XLM-R 分词器的，按 XLM-R 方式转]
+            $PY -c "from huggingface_hub import snapshot_download as d; d('$1', local_dir='/tmp/m/$2', allow_patterns=['*.json','*.safetensors','*.model','*.txt','1_Pooling/*'])" || return 1
+            $PY /tmp/ref.py /tmp/m/$2 /tmp/out/$2-ref.json || return 1
+            if [ "${3:-}" = xlmr ]; then
+              $PY -c "import json; p='/tmp/m/$2/config.json'; c=json.load(open(p)); print(c); c['architectures']=['XLMRobertaModel']; c.pop('pad_token_id', None); json.dump(c, open(p,'w'))"
+            fi
             for t in q8_0 f16; do
-              python3 /tmp/llama.cpp/convert_hf_to_gguf.py /tmp/m/$2 --outfile /tmp/out/$2-$t.gguf --outtype $t || return 1
+              $PY /tmp/llama.cpp/convert_hf_to_gguf.py /tmp/m/$2 --outfile /tmp/out/$2-$t.gguf --outtype $t || return 1
             done
           }
-          mkdir -p /tmp/out /tmp/m
-          conv intfloat/multilingual-e5-small embed-me5-small || echo "::warning::me5-small 失败"
-          conv sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 embed-pmmini-l12 || echo "::warning::pm-MiniLM 失败"
+          conv intfloat/multilingual-e5-small embed-me5-small xlmr || echo "::warning::me5-small 失败"
+          conv sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 embed-pmmini-l12 xlmr || echo "::warning::pm-MiniLM 失败"
           conv intfloat/multilingual-e5-base embed-me5-base || echo "::warning::me5-base 失败"
-          # EmbeddingGemma 300M（谷歌 2025，面向端侧，100+ 语言）：原仓库要先点同意，取社区转好的 GGUF
-          python3 - <<'PY' || echo "::warning::embeddinggemma 失败"
-          from huggingface_hub import list_repo_files, hf_hub_download
-          import shutil
-          for repo in ("unsloth/embeddinggemma-300m-GGUF", "ggml-org/embeddinggemma-300M-GGUF"):
-              try:
-                  fs = [f for f in list_repo_files(repo) if f.lower().endswith(".gguf")]
-                  print(repo, fs)
-                  pick = [f for f in fs if "q8_0" in f.lower()] or fs
-                  p = hf_hub_download(repo, pick[0])
-                  shutil.copy(p, "/tmp/out/embed-gemma300m-q8_0.gguf")
-                  break
-              except Exception as e:
-                  print("失败", repo, e)
-          PY
           ls -l /tmp/out; sha256sum /tmp/out/* || true
           rm -f /tmp/out/embed-me5-base-f16.gguf
-          for f in /tmp/out/*.gguf; do gh release upload model-mirror "$f" --clobber; done
+          for f in /tmp/out/*; do gh release upload model-mirror "$f" --clobber; done
