@@ -59,8 +59,8 @@ object AdultContext {
     const val HEAT_CAP_LINE = 0.95
     /** ……除非这句的校准分高到这个数（普通句子里大约十万句才有一句），才可以单独一句就进 */
     const val HEAT_SINGLE = 1.5
-    /** 长句的校准分低于这么多：话题换了，热度清零 */
-    const val HEAT_EXIT = -0.25
+    /** 长句的校准分低于这么多（不在普通句子最像的那 1% 里）：话题换了，热度清零 */
+    const val HEAT_EXIT = 0.0
 
     @Volatile var always: Boolean = false
 

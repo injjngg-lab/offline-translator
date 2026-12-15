@@ -51,6 +51,11 @@ SCENARIOS = [
         (ANNOUNCE, "en", 70_000, False), ("Thank you.", "en", 75_000, False),
         ("And if your connection slips under 45 minutes, speak to the transfer desk before you join the security queue.", "en", 80_000, False),
         ("好的，谢谢", "zh", 85_000, False), ("请问洗手间在哪里", "zh", 90_000, False)]),
+    ("成人对话后一句犹犹豫豫的长句（普通话）", [
+        ("Fuck me harder, daddy, I want your cock deep in my tight little pussy.", "en", 0, True),
+        ("Spit on it and shove it in my ass, I've been a bad girl.", "en", 8000, True),
+        ("Um, I kind of, I don't know, I think we should maybe just, like, leave it till tomorrow.", "en", 16_000, False),
+        ("My mate Kieran from Wollongong is crashing at ours till Thursday.", "en", 24_000, False)]),
     ("隔久了的普通短句", [("操我，用力", "zh", 0, True), ("你明天几点上班", "zh", HOT_MS + 1, False)]),
     ("连着几句都没有成人说法", [
         ("操我，用力", "zh", 0, True), ("嗯1", "zh", 1000, True), ("嗯2", "zh", 2000, True), ("嗯3", "zh", 3000, True),

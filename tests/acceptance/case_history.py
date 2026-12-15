@@ -13,7 +13,8 @@ R27：不能因为一条用例总不合格、拖累分数就把它减掉。能�
 
 用法：
   python3 tests/acceptance/case_history.py record <测试集> --round D-005 --from 结果.json [--note 说明]
-        结果.json 是 {用例 id: 结果}；各测试工具也可以直接调 record()（如 dialogue_entry.py --record D-005）
+        结果.json 是 {用例 id: 结果}；也可以给每行一条的 .jsonl（有 id、ok 字段，如 eval.py 的结果文件）；
+        各测试工具也可以直接调 record()（如 dialogue_entry.py --record D-005）
   python3 tests/acceptance/case_history.py trend [测试集] [--last 5]     # 一直不过的、由过变不过的、新过的
   python3 tests/acceptance/case_history.py check-removed [--base=<提交>]  # 有没有用例被删
 """
@@ -54,6 +55,15 @@ def record(suite, round_label, results, note=""):
             c.pop(round_label, None)
     p.write_text(json.dumps(h, ensure_ascii=False, indent=0, sort_keys=True) + "\n", encoding="utf-8")
     return p
+
+
+def load_results(path):
+    """{用例 id: 结果} 的 .json；或每行一条的 .jsonl（有 id 和 ok 字段，如 tests/adult_dialogue/eval.py 的结果文件）。"""
+    text = Path(path).read_text(encoding="utf-8")
+    if str(path).endswith(".jsonl"):
+        rows = [json.loads(l) for l in text.splitlines() if l.strip()]
+        return {r["id"]: int(bool(r["ok"])) for r in rows}
+    return json.loads(text)
 
 
 def trend(suite, last=5):
@@ -154,7 +164,7 @@ def main(argv):
         rnd = argv[argv.index("--round") + 1]
         src = argv[argv.index("--from") + 1]
         note = argv[argv.index("--note") + 1] if "--note" in argv else ""
-        p = record(suite, rnd, json.loads(Path(src).read_text(encoding="utf-8")), note)
+        p = record(suite, rnd, load_results(src), note)
         print(f"已记入 {p.relative_to(ROOT)}")
         return 0
     if argv[0] == "trend":

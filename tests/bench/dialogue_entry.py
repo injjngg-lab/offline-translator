@@ -41,7 +41,7 @@ HOT_MS, HOT_TURNS = 2 * 60 * 1000, 3
 LONG_UNITS, PASSAGE_UNITS = 20, 80
 # 热度（见 mt/AdultContext 的说明；参数由 tests/bench/intimacy/tune_rule.py 调出）
 HEAT_LAMBDA, HEAT_OFF, HEAT_THETA, HEAT_CAP_NEG, HEAT_CAP_POS = 0.9, 0.25, 1.0, 0.5, 1.5
-HEAT_EXIT = -0.25  # 长句的分数低于这个：话题换了，热度清零
+HEAT_EXIT = 0.0  # 长句（超过 LONG_UNITS）的分数低于这个（不在普通句子最像的那 1% 里）：话题换了，热度清零
 HEAT_DOUBT = -1.0  # 词表认定是成人话、但整句分数低到这个数以下，而且前面没在聊这些：多半是听错字或在讲别的事（人名、新闻、转述），不算
 HEAT_CAP_LINE = 0.95  # 词表没认定的一句话最多把热度抬高这么多（低于门槛：单独一句进不去，至少要连着两句）……
 HEAT_SINGLE = 1.5  # ……除非这句的分数高到这个数（普通句子里大约十万句才有一句），才可以单独一句就进
