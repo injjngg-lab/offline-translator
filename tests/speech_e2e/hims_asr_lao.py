@@ -134,12 +134,13 @@ def frontend_model():
         H.make_node("Transpose", ["pw"], ["pwT"], perm=[0, 2, 1]),                        # (1,T,201)
         H.make_node("MatMul", ["pwT", "mel_fb"], ["mel"]),
         H.make_node("Add", ["mel", "eps"], ["mel_e"]), H.make_node("Log", ["mel_e"], ["lm"]),
-        H.make_node("ReduceMean", ["lm"], ["mu"], axes=[1], keepdims=1),
+        H.make_node("ReduceSum", ["lm", "ax1"], ["lsum"], keepdims=1),     # 均值 = 和 / T（ReduceMean 的 axes 写法随算子版本变，避开）
+        H.make_node("Shape", ["lm"], ["shp"]), H.make_node("Gather", ["shp", "ax1"], ["T1"], axis=0),   # (1,) = T
+        H.make_node("Cast", ["T1"], ["Tf"], to=TP.FLOAT),
+        H.make_node("Div", ["lsum", "Tf"], ["mu"]),
         H.make_node("Sub", ["lm", "mu"], ["c"]),
         H.make_node("Mul", ["c", "c"], ["c2"]),
         H.make_node("ReduceSum", ["c2", "ax1"], ["ss"], keepdims=1),
-        H.make_node("Shape", ["lm"], ["shp"]), H.make_node("Gather", ["shp", "ax1"], ["T1"], axis=0),   # (1,) = T
-        H.make_node("Cast", ["T1"], ["Tf"], to=TP.FLOAT),
         H.make_node("Sub", ["Tf", "one"], ["Tm1"]),
         H.make_node("Div", ["ss", "Tm1"], ["var"]), H.make_node("Sqrt", ["var"], ["sd"]),
         H.make_node("Add", ["sd", "eps2"], ["sde"]), H.make_node("Div", ["c", "sde"], ["fn"]),
