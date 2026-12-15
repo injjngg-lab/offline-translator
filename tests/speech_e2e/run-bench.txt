@@ -1,6 +1,7 @@
-langs=th lo hi
-label=d006l
+langs=lo
+label=d006l-laoft
 shards=3
 limit_real=600
 comet=true
-# D-006L：泰语换 Chao Phraya、印地换 IndicConformer 后整链路复测（含从录音进成人语境，给 audio_entry.py 用）
+asr_override=lo:omni300-laoft
+# D-006L：老挝语候选（Omnilingual 300M 老挝微调，输出老挝文）整链路对比，看从录音进成人语境
