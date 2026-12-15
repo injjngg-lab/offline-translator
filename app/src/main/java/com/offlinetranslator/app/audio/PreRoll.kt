@@ -57,6 +57,18 @@ class PreRoll(private val pre: Int, keep: Int = pre * 2) {
         return out
     }
 
+    /**
+     * 不改状态地算出：如果现在用 [extend] 交出起点为 [start]、长 [segLen] 的这段话，补录从哪个采样位置开始
+     * （不补时返回 [start]）。“停顿时提前识别”用它从 [SampleHistory] 里截出和正式那段一模一样的音频。
+     */
+    fun fromFor(start: Long, segLen: Int, minLen: Int = 0): Long {
+        val sn = snap ?: return start
+        val snapStart = snapEnd - sn.size
+        val from = maxOf(prevEnd, start - pre, snapStart)
+        if (segLen < minLen || start > snapEnd || from >= start) return start
+        return from
+    }
+
     fun reset() {
         fed = 0
         snap = null

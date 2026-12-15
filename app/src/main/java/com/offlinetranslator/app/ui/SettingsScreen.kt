@@ -123,6 +123,7 @@ fun SettingsScreen(
     var fastShort by remember { mutableStateOf(s.fastShortInHigh) }
     var useContext by remember { mutableStateOf(s.translateWithContext) }
     var showTiming by remember { mutableStateOf(s.showTiming) }
+    var earlyAsr by remember { mutableStateOf(s.earlyAsr) }
     var mirror by remember { mutableStateOf(s.githubMirror) }
     var mtUrl by remember { mutableStateOf(s.mtModelUrl) }
     var threads by remember { mutableFloatStateOf(s.threads.toFloat()) }
@@ -173,6 +174,7 @@ fun SettingsScreen(
         s.fastShortInHigh = fastShort
         s.translateWithContext = useContext
         s.showTiming = showTiming
+        s.earlyAsr = earlyAsr
         s.githubMirror = mirror
         s.mtModelUrl = mtUrl
         s.threads = threads.toInt()
@@ -554,6 +556,15 @@ fun SettingsScreen(
                     icon = Icons.Outlined.Speed,
                     checked = useContext,
                     onCheckedChange = { useContext = it },
+                )
+                RowDivider()
+                SwitchRow(
+                    title = "停顿时提前识别",
+                    subtitle = if (earlyAsr) "说话停顿到一半就先在后台识别，说完更快出字，识别结果不变；稍微多耗一点电"
+                    else "等确认说完才开始识别",
+                    icon = Icons.Outlined.Speed,
+                    checked = earlyAsr,
+                    onCheckedChange = { earlyAsr = it },
                 )
                 RowDivider()
                 SwitchRow(

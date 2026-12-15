@@ -1,0 +1,102 @@
+{
+ "rounds": [
+  {
+   "round": "D-005-开工",
+   "date": "2026-12-15",
+   "source": "host",
+   "commit": "8aed5cb",
+   "ref": 85.782,
+   "metrics": {
+    "ref_cpu_ms": {
+     "value": 85.782,
+     "unit": "ms"
+    },
+    "vad_ms_per_s": {
+     "value": 3.992,
+     "unit": "ms"
+    },
+    "endpoint_wait_ms": {
+     "value": 1000.0,
+     "unit": "ms"
+    },
+    "asr_zh_ms": {
+     "value": 258.719,
+     "unit": "ms"
+    },
+    "asr_rtf": {
+     "value": 0.041,
+     "unit": "x"
+    },
+    "early_asr_hit": {
+     "value": 0.0,
+     "unit": "ratio"
+    },
+    "mt_first_token_ms": {
+     "value": 112,
+     "unit": "ms"
+    },
+    "mt_short_ms": {
+     "value": 277,
+     "unit": "ms"
+    },
+    "mt_medium_ms": {
+     "value": 779,
+     "unit": "ms"
+    },
+    "text_ready_est_ms": {
+     "value": 1535.719,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-005",
+   "date": "2026-12-15",
+   "source": "host",
+   "commit": "",
+   "ref": 88.911,
+   "metrics": {
+    "ref_cpu_ms": {
+     "value": 88.911,
+     "unit": "ms"
+    },
+    "vad_ms_per_s": {
+     "value": 3.887,
+     "unit": "ms"
+    },
+    "endpoint_wait_ms": {
+     "value": 1000.0,
+     "unit": "ms"
+    },
+    "asr_zh_ms": {
+     "value": 241.599,
+     "unit": "ms"
+    },
+    "asr_rtf": {
+     "value": 0.039,
+     "unit": "x"
+    },
+    "early_asr_hit": {
+     "value": 0.86,
+     "unit": "ratio"
+    },
+    "mt_first_token_ms": {
+     "value": 112,
+     "unit": "ms"
+    },
+    "mt_short_ms": {
+     "value": 268,
+     "unit": "ms"
+    },
+    "mt_medium_ms": {
+     "value": 773,
+     "unit": "ms"
+    },
+    "text_ready_est_ms": {
+     "value": 1301.824,
+     "unit": "ms"
+    }
+   }
+  }
+ ]
+}
