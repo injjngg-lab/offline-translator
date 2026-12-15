@@ -37,7 +37,10 @@
   - G-mirror：词表 Python ↔ Kotlin 期望值重生成（glossary_expected 828 句 1656 条、dialogue_entry_expected 487 段 3184 句 + 15 个场景）；本地 kotlinc 跑 AdultContextEntryTest + TermGlossaryTest（去掉依赖安卓的提示词两条）11/11 通过，含新加的“提前翻译作废后退回亲密语境、逐句结论不变”。
   - G-perf（本机 4 核，同一批录音 zh-covost_zh_en-00000/00002/00005，`perf_history.py compare --source host`，D-005 同批重测 → 本轮）：说话检测、识别、翻译首字、短句、中句各项持平（±6% 内）；**说完到整句译文出完（估算）1304→1118 ms（−14%，变快）**，出第一个字 1146→1068 ms（−7%）。和 D-005 开工时（1536 ms）比累计 −27%。D-005 当时用的录音没记下，这轮重测了 D-005 的设置作对照（perf.json 的“D-005-同批录音重测”），以后每轮固定这批录音。
     - 提前量 0.4→0.5 秒的理由：只提前识别时识别 0.24 秒就做完，多提前没用；连翻译也提前后，识别 + 翻译一般超过 0.5 秒，提前量能用满。按“命中率 × 提前量”算三种语言都是 0.5 更快（中 0.86×0.4=0.34 → 0.81×0.5=0.41 秒，泰 0.37→0.45，越 0.30→0.34），代价是白算多一些（中 22→30%、越 41→50%）。
-  - G-adult：本地跑中。G-unit / G-device / G-ui-zh / G-apk / G-speech-e2e：推送后 CI。
+  - G-adult（本地 1.8B，app_hot）：开发集 328/340（基线 328，容差 4）、盲测 heldout2 149/200（基线 149）→ 通过；盲测逐条和 D-005 比 0 条由过变不过。逐条留档：history/adult-dev-1.8b.json、adult-heldout2-1.8b.json、general-1.8b.json、dialogue_entry.json（`--record D-006`）。
+  - 逐条留档看“由过变不过”（dialogue_entry，11 条）：lo-sposition2-04（见上）；其余 10 条都是混排对话里紧跟亲密话的普通句（en-real16-05～07“I'm starving, wanna order food?”“Can you pick up some milk…”，en-real19-03、en-real26-08，zh-real07-05～07、zh-real25-04/05）——前面的亲密句这轮新进入了，后面几句短的日常话还跟着成人语境（规则：短句不触发退出，连续几句没有成人说法才退）。普通对话回归（纯普通对话）不受影响；“话题一换就更快退出”记入下一轮。由不过变过 75 条。
+  - dialogue_entry 基线用 `--update` 改成本轮数（老挝 115→114，原因见上）。
+  - G-unit / G-device / G-ui-zh / G-apk / G-speech-e2e：推送后 CI。
 - 待真机确认：设置 → 打开“显示每句耗时”，正常说一句、停顿 1 秒：耗时一行出现“（停顿时已提前识别）”“（停顿时已提前翻译）”，翻译耗时接近 0；停一下又接着说时不出这两个标记、译文照常；开关在设置 → “停顿时提前识别和翻译”。
 - 卡点与续做位置：等 D-005（PR #11）合入后把本地提交推上去跑 CI。
 - 用户验收：待反馈。
