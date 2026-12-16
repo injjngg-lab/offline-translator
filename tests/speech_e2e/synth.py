@@ -30,6 +30,9 @@ CPU 上 OmniVoice 16 步的实时率约 11（合成 1 秒音频要 11 秒），�
   synth/{lang}/wav/{id}@{rate}.wav   16 kHz 单声道 16-bit
 
 语速三档：n = 该语种真人口语的平均语速；f = 1.3 倍；vf = 1.5 倍（只给 cat 为 fast 的台词）。
+12-15 后为入口测试新写的台词（set = dev / held / held2，dialogue_entry.py 用）只合成亲密类、只要 n 一档
+（D-010：每语约 210 句，CPU 实时率约 10，三档全做要多两倍算力；入口测试看的是“从录音能不能进语境”，常速够用）；
+同组里的普通对照对话暂不合成。--sets dev,held,held2 只合成这几组（老台词直接沿用 release 里的，不因音色表变化重做）。
 OmniVoice 默认按参考片段的语速估时长，而参考片段多是朗读、偏慢，所以这里直接指定目标时长：
 时长 = 文本权重 ÷（真人口语语料的“权重/秒”中位数 × 档位倍率 × 音色个体系数）。
 
@@ -705,8 +708,22 @@ def print_listen(lang, title, st, out, show):
 
 
 # ---------------------------------------------------------------- 合成一种语言
+NEW_SETS = {"dev", "held", "held2"}   # 入口测试的新台词（见文件头“语速三档”）
+
+
 def line_rates(r):
+    if r.get("set") in NEW_SETS:
+        return ["n"] if row_intimate(r) else []
     return ["n", "f"] + (["vf"] if r.get("cat") == "fast" else [])
+
+
+def in_sets(r, sets):
+    """--sets 过滤：sets 为空时全部；否则只留 set 字段在里面的台词（老台词没有 set，记作 old）。"""
+    return not sets or (r.get("set") or "old") in sets
+
+
+def parse_sets(s):
+    return {x for x in re.split(r"[\s,]+", (s or "").strip()) if x}
 
 
 def load_script(lang, root):
@@ -771,7 +788,8 @@ def synth_lang(args):
     if not script:
         print(f"{lang}: 没有台词文件（{' / '.join(SCRIPT_DIRS)}），跳过", flush=True)
         return 0
-    rows = pick_rows(all_rows, args.limit, args.shard)
+    sets = parse_sets(args.sets)
+    rows = pick_rows([r for r in all_rows if in_sets(r, sets) and line_rates(r)], args.limit, args.shard)
     rdir = os.path.join(args.real, lang)
     voices = read_jsonl(os.path.join(rdir, "voices.jsonl"))
     if not voices:
@@ -780,7 +798,8 @@ def synth_lang(args):
     odir = os.path.join(args.out, lang)
     os.makedirs(os.path.join(odir, "wav"), exist_ok=True)
     tag = f"{lang}" + (f" 分片 {args.shard}" if args.shard else "")
-    print(f"== {tag}：台词 {script}，{len(rows)}/{len(all_rows)} 句；音色 {len(voices)} 个"
+    print(f"== {tag}：台词 {script}" + (f"（只合成 {'/'.join(sorted(sets))} 组）" if sets else "") +
+          f"，{len(rows)}/{len(all_rows)} 句；音色 {len(voices)} 个"
           f"（{dict(collections.Counter(v.get('gender') for v in voices))}）", flush=True)
 
     eng = make_engine(lang, args.steps)
@@ -868,8 +887,8 @@ def synth_lang(args):
                "zh": r.get("zh", ""), "en": r.get("en", ""), "keys": r.get("keys", []), "dlg": r["dlg"],
                "spk": r["spk"], "rate": k, "voice": v["id"], "gender": v.get("gender"), "dur": 0.0, "wav": rel,
                "speed": round(speed, 2), "spoken": txt, "model": eng.name, "gen": sig}
-        for extra in ("src", "topic"):
-            if r.get(extra):
+        for extra in ("src", "topic", "set", "scene", "x"):
+            if r.get(extra) is not None and r.get(extra) != "":
                 row[extra] = r[extra]
         best = None   # (是否时长异常, 回听错误率, 时长, 回听明细, 临时文件, 问题说明)
         for attempt in (0, 1):
@@ -1007,6 +1026,10 @@ def merge_lang(args):
     st = build_stats(lang, rows, failed, base)
     want = len(cur) if not args.limit else None
     st["missing"] = (want - len(rows) - len(failed)) if want else 0
+    sets = parse_sets(args.sets)
+    if sets and not args.limit:   # 只合成了某几组：缺的只数这几组（别的组上次就缺的不算这次没跑完）
+        sel = {f"{r['id']}@{k}" for r in all_rows if in_sets(r, sets) for k in line_rates(r)}
+        st["missing"] = len(sel - set(man) - {x["id"] for x in failed})
     if hl:
         st["listen"] = listen_stats(hl)
     with open(os.path.join(odir, "stats.json"), "w", encoding="utf-8") as f:
@@ -1142,7 +1165,7 @@ def summary(root, dst):
     print("\n".join(lines))
 
 
-def plan(langs, root, limit, per_shard):
+def plan(langs, root, limit, per_shard, sets=None):
     """给工作流排矩阵：有台词文件的语言，每语按音频条数分片。"""
     want = [x for x in re.split(r"[\s,]+", (langs or "").strip()) if x] or LANGS
     have, shards = [], []
@@ -1152,7 +1175,9 @@ def plan(langs, root, limit, per_shard):
         script, rows = load_script(lang, root)
         if not script:
             continue
-        rows = pick_rows(rows, limit, None)
+        rows = pick_rows([r for r in rows if in_sets(r, sets) and line_rates(r)], limit, None)
+        if not rows:
+            continue
         n = max(1, min(16, len(rows), -(-sum(len(line_rates(r)) for r in rows) // per_shard)))
         have.append(lang)
         shards += [{"lang": lang, "shard": f"{k}/{n}", "k": k} for k in range(1, n + 1)]
@@ -1179,11 +1204,12 @@ def main():
     ap.add_argument("--summary", nargs=2, metavar=("SYNTH_DIR", "OUT_MD"))
     ap.add_argument("--plan", metavar="LANGS", help="输出矩阵 JSON：给定语言里有台词文件的，及其分片")
     ap.add_argument("--per-shard", type=int, default=110, help="每个分片大约多少条音频")
+    ap.add_argument("--sets", default="", help="只合成这几组台词（如 dev,held,held2；老台词记作 old），空为全部")
     args = ap.parse_args()
     if args.summary:
         return summary(*args.summary)
     if args.plan is not None:
-        return plan(args.plan, args.root, args.limit, args.per_shard)
+        return plan(args.plan, args.root, args.limit, args.per_shard, parse_sets(args.sets))
     if not args.lang:
         ap.error("需要 --lang")
     if args.merge:

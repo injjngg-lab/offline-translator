@@ -29,6 +29,12 @@ on:
       steps:
         description: 'OmniVoice 迭代步数'
         default: '16'
+      sets:
+        description: '只合成这几组台词（如 dev held held2；老台词记作 old），空为全部'
+        default: ''
+      per_shard:
+        description: '每个分片大约多少条音频（CPU 每条约 50 秒）'
+        default: '110'
 permissions: { contents: write }
 # 全量运行排队（后一次要沿用前一次传到 release 的结果）；小样互不影响
 concurrency:
@@ -42,6 +48,8 @@ env:
   FRESH: ${{ inputs.fresh || 'false' }}
   MODE: ${{ inputs.mode || 'dur' }}
   STEPS: ${{ inputs.steps || '16' }}
+  SETS: ${{ inputs.sets || '' }}
+  PER_SHARD: ${{ inputs.per_shard || '110' }}
   ASR_URL: https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-turbo.tar.bz2
 jobs:
   plan:
@@ -53,7 +61,7 @@ jobs:
       - uses: actions/checkout@v4
       - id: p
         run: |
-          P=$(python3 tests/speech_e2e/synth.py --plan "$LANGS" --limit "$LIMIT")
+          P=$(python3 tests/speech_e2e/synth.py --plan "$LANGS" --limit "$LIMIT" --sets "$SETS" --per-shard "$PER_SHARD")
           echo "$P"
           echo "langs=$(echo "$P" | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin)["langs"]))')" >> "$GITHUB_OUTPUT"
           echo "shards=$(echo "$P" | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin)["shards"]))')" >> "$GITHUB_OUTPUT"
@@ -66,7 +74,7 @@ jobs:
     timeout-minutes: 300
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 6   # 不占满账号并发（20），主线打包和别的线程要能排上
       matrix:
         include: ${{ fromJson(needs.plan.outputs.shards) }}
     env:
@@ -127,7 +135,7 @@ jobs:
       - name: 合成 ${{ matrix.lang }} 分片 ${{ matrix.shard }}（边合成边回听）
         run: |
           python3 tests/speech_e2e/synth.py --lang $L --real real --out synth --limit $LIMIT --shard ${{ matrix.shard }} \
-            --steps $STEPS --mode $MODE --asr asr-model
+            --steps $STEPS --mode $MODE --asr asr-model --sets "$SETS"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -143,7 +151,7 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 6   # 不占满账号并发（20），主线打包和别的线程要能排上
       matrix:
         lang: ${{ fromJson(needs.plan.outputs.langs) }}
     env:
@@ -181,7 +189,7 @@ jobs:
         run: |
           ls parts
           rc=0
-          python3 tests/speech_e2e/synth.py --lang $L --merge parts --out synth --limit $LIMIT || rc=$?
+          python3 tests/speech_e2e/synth.py --lang $L --merge parts --out synth --limit $LIMIT --sets "$SETS" || rc=$?
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
           [ $rc = 0 ] || [ $rc = 3 ]
       - name: 回听抽查 ${{ matrix.lang }}
@@ -237,7 +245,7 @@ jobs:
           if [ "$LIMIT" != "0" ]; then   # 小样：只看这次的
             for d in sample/synth-*; do l=${d#sample/synth-}; mkdir -p all/$l; cp $d/synth/$l/stats.json all/$l/ || true; done
           else                            # 全量：release 里现有的全部 synth-*.tar.gz
-            for l in zh en ja ko vi th hi ms; do
+            for l in zh en ja ko vi th lo hi ms; do
               if gh release download $REL -R ${{ github.repository }} -p synth-$l.tar.gz --clobber 2>/dev/null; then
                 tar xzf synth-$l.tar.gz -C all $l/stats.json && echo "有 $l" || echo "$l 包里没有 stats.json"
                 rm -f synth-$l.tar.gz
