@@ -74,12 +74,6 @@ SCENARIOS = [
         ("Trời ơi vậy là thả thính rõ ràng hơn", "vi", 16_000, False), ("Rảnh cái gì mà rảnh đây", "vi", 24_000, False)]),
     ("人名里撞上成人词不算", [("クレモン・フェラン・サーキットが 彼を歓迎しています", "ja", 0, False), ("ありがとうございます", "ja", 8000, False)]),
     ("转述里的成人词", [("Đúng là tôi chưa gặp người nào giống cậu, tuần nào cũng đến đúng giờ để làm tình nguyện.", "vi", 0, False)]),
-    ("床上话后紧跟日常话：话题一换就退出（D-007）", [
-        ("Is it okay if I put a finger in?", "en", 0, True), ("Can you pick up some milk on your way home?", "en", 8000, False),
-        ("My boss is being such a dick today.", "en", 16_000, False)]),
-    ("床上话后紧跟几句日常话（中文）", [
-        ("小骚逼流了好多水，逼好紧", "zh", 0, True), ("帮我叫一辆出租车去机场，我赶八点的航班", "zh", 8000, False),
-        ("明天早上九点我们在酒店大堂见面", "zh", 16_000, False)]),
     ("短的应答不算话题换了", [
         ("Fuck me harder, don't stop.", "en", 0, True), ("ok", "en", 8000, True), ("hmm", "en", 16_000, True),
         ("操我，用力", "zh", 24_000, True), ("谢谢", "zh", 32_000, True)]),

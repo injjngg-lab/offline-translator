@@ -26,10 +26,6 @@ import com.offlinetranslator.app.core.Lang
  * 反过来也用它把关：对话还没热起来时，词表认定的成人话如果整句分数低于 [HEAT_DOUBT]（明显是普通话，多半是识别听错了一个字、
  * 人名撞车、转述新闻），不凭它进入（真机/整链路测试出过：嘈杂环境把“cà phê”听成脏字，后面一段普通对话被带偏）。
  * 和词表规则一样守两条：长句分数低于 [HEAT_EXIT]（明显是普通话）热度清零；一大段话（超过 [PASSAGE_UNITS]）不因为热度进入。
- * 话题一换更快退出（D-007）：不到长句的一句话，没有任何成人说法、校准分又明显是日常话（[HEAT_LEAVE_UNITS] 个单位以上低于
- * [HEAT_LEAVE_MID]，[HEAT_LEAVE_MIN_UNITS] 到 [HEAT_LEAVE_UNITS] 之间低于 [HEAT_LEAVE_SHORT]：句子越短分数越不稳，门槛越低；
- * 再短的“嗯、ok、うん、ครับ、谢谢”打分普遍很低，不凭分数退出），这句不跟着前文算，后面的短句也不再跟着算
- * （“饿死了，点个外卖吧”“回家路上买瓶牛奶”这类紧跟在床上话后面的日常话）。热度照常算（这么低的分数热度必然掉到门槛以下）。
  * 这种语言没有打分模型（韩语、印地语、马来语）或模型没加载时，这句话不动热度、只按词表规则。
  * 参数由 tests/bench/intimacy/tune_rule.py 在“纯普通对话误判 0、连续字幕流每 10 万句触发不超过 5 句”的前提下调出，
  * 对照实现 tests/bench/dialogue_entry.py 的 Ctx，AdultContextEntryTest 逐句核对。
@@ -65,16 +61,6 @@ object AdultContext {
     const val HEAT_SINGLE = 1.5
     /** 长句的校准分低于这么多（不在普通句子最像的那 1% 里）：话题换了，热度清零 */
     const val HEAT_EXIT = 0.0
-    /** 不到长句的一句话，没有任何成人说法、校准分低于这条线：明显是日常话，话题换了。
-     *  这么多单位以上用 MID；MIN_UNITS 到 UNITS 之间用 SHORT；更短的不凭分数退出 */
-    const val HEAT_LEAVE_UNITS = 10
-    const val HEAT_LEAVE_MID = -0.4
-    const val HEAT_LEAVE_MIN_UNITS = 8
-    const val HEAT_LEAVE_SHORT = -1.0
-
-    /** 这句（不到长句）的分数是不是明显的日常话。没有打分模型或句子太短时不算。 */
-    private fun everyday(c: Double?, units: Int): Boolean =
-        c != null && units >= HEAT_LEAVE_MIN_UNITS && c < (if (units >= HEAT_LEAVE_UNITS) HEAT_LEAVE_MID else HEAT_LEAVE_SHORT)
 
     @Volatile var always: Boolean = false
 
@@ -117,11 +103,6 @@ object AdultContext {
             long -> {
                 // 一长段话里一个成人说法都没有：话题换了，退出成人语境
                 recent.clear()
-                hotAt = Long.MIN_VALUE
-                false
-            }
-            everyday(c, units) -> {
-                // 明显的日常短句：话题换了，这句不跟着算，后面的短句也不再跟着算（要再进得有新的成人说法或热度）
                 hotAt = Long.MIN_VALUE
                 false
             }
