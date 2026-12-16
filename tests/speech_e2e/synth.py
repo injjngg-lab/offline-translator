@@ -65,8 +65,15 @@ SCRIPT_DIRS = ["tests/speech_e2e/scripts", "tests/asian4/scripts"]
 INTIMATE_CATS = {"intimate", "adult", "nsfw", "sexual", "erotic"}
 # 亲密类台词只用能确认是成年人的音色。下列来源是众包或网络/电视抓取，voices.jsonl 里没有年龄，
 # 其中 Common Voice 允许 19 岁以下（teens）投稿，所以这些来源的音色不念亲密类台词。
+# 12-16 补：CoVoST 2（covost_zh_en / covost_en_zh）就是 Common Voice 的录音；lao_stt（KitTzk/lao_stt_training_data）没写来源。
+# 名字里带 covost / common_voice / commonvoice 的来源一律当作核实不了。
 UNVERIFIED_AGE = {"commonvoice", "jsut_jvs_cv", "nigerian_en", "reazonspeech", "wenetspeech_net", "gigaspeech2",
-                  "peoples_speech", "bud500"}
+                  "peoples_speech", "bud500", "covost_zh_en", "covost_en_zh", "lao_stt"}
+
+
+def age_unverified(corpus):
+    c = (corpus or "").lower()
+    return c in UNVERIFIED_AGE or "covost" in c or "common_voice" in c or "commonvoice" in c
 # 亲密类对话里出现这些词（明确指未成年人）的，整段对话不合成，记入 failed.jsonl
 MINOR_RE = {
     "zh": r"未成年|小学生|初中生|中学生|高中生|幼女|萝莉|正太|女童|男童|儿童|幼童|学生妹"
@@ -335,7 +342,7 @@ def assign_voices(rows, voices, lang, log=None):
     if not pools["female"] or not pools["male"]:   # 只有一种性别时两边共用
         both = pools["female"] + pools["male"]
         pools = {"female": both, "male": both}
-    adult = {g: [v for v in vs if v["corpus"] not in UNVERIFIED_AGE] for g, vs in pools.items()}
+    adult = {g: [v for v in vs if not age_unverified(v["corpus"])] for g, vs in pools.items()}
     other = {"female": "male", "male": "female"}
     cnt = collections.Counter()
     dlgs = list(dict.fromkeys(r["dlg"] for r in rows))
