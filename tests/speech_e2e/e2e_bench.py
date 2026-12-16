@@ -193,6 +193,10 @@ def cmd_asr(a):
             t0 = time.time()
             recs[p] = ac.build_recognizer(models / p, lang, a.threads, assets)
             print(f"  加载 {p} {time.time() - t0:.0f}s", flush=True)
+    qp = ac.QUIET_PACKS.get(lang)
+    if qp and (models / qp).exists():   # D-007L：老挝语安静时用老挝文新模型（同 App）
+        recs[qp] = ac.build_recognizer(models / qp, lang, a.threads, assets)
+        print(f"  加载 {qp}（安静时用）", flush=True)
     partner = "en" if lang == "zh" else "zh"
     lid = sv = sv_check = None
     if a.auto:
@@ -253,8 +257,12 @@ def cmd_asr(a):
                     continue
                 pack = ac.pack_for(lang, t)
                 t0 = time.time()
-                raws = [ac.decode(recs[pack], s)[0] for s in segs]
-                texts = [ac.post(x_, lang, pack, ctx_hot.get(it["id"], False)) for x_ in raws]
+                used = []
+                for s in segs:
+                    q = ac.quiet_pack(lang, s)
+                    used.append(q if q in recs else pack)
+                raws = [ac.decode(recs[u], s)[0] for u, s in zip(used, segs)]
+                texts = [ac.post(x_, lang, u, ctx_hot.get(it["id"], False)) for x_, u in zip(raws, used)]
                 dt = time.time() - t0
                 hyp = ac.join_recognized(texts, lang) if texts else ""
                 asr_s += dt
@@ -265,6 +273,8 @@ def cmd_asr(a):
                 row.update(nmeta)
                 if lang == "zh":   # 同音纠错前的原始识别结果（分析纠错得失用）
                     row["hyp_raw"] = ac.join_recognized([ac.cleanup(x_, lang) for x_ in raws], lang) if raws else ""
+                if any(u != pack for u in used):
+                    row["quiet_segs"] = sum(u != pack for u in used)
                 row.update(cond=cond, tier=t, pack=pack, hyp=hyp, nseg=len(segs), seg_s=[round(len(s) / SR, 2) for s in segs],
                            asr_ms=round(dt * 1000), lid=lid_lang, lid_code=lid_code, partner=partner,
                            urdu=lang == "hi" and ac.has_arabic_script(hyp))

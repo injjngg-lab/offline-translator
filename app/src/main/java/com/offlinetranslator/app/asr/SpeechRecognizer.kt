@@ -68,13 +68,24 @@ class SpeechRecognizer(
     }
 
     /**
+     * 老挝语：这段录音安静（AudioSnr 估出 ≥ QUIET_SNR_DB）且已下载老挝文新模型时用它，否则 null（照常用泰语 Zipformer）。
+     * 和 tests/speech_e2e/app_chain.quiet_pack 一致。
+     */
+    private fun quietPackFor(lang: Lang, samples: FloatArray): ModelPack? {
+        val q = ModelCatalog.quietAsrPackFor(lang) ?: return null
+        if (!models.isInstalled(q)) return null
+        val snr = AudioSnr.estimate(samples) ?: return null
+        return if (snr >= ModelCatalog.QUIET_SNR_DB) q else null
+    }
+
+    /**
      * 识别一句话。SenseVoice 判断为“没有人声”时返回空字符串（调用方据此显示“没听清”）。
      */
     @Synchronized
     fun recognize(lang: Lang, samples: FloatArray): String {
-        val pack = effectivePackFor(lang)
+        val pack = quietPackFor(lang, samples) ?: effectivePackFor(lang)
         val r = decode(pack, samples)
-        AsrStatus.set(lang.chineseName, pack.title, if (pack.id != packFor(lang).id) "${packFor(lang).title} 还没下载" else null)
+        AsrStatus.set(lang.chineseName, pack.title, if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && pack.id != packFor(lang).id) "${packFor(lang).title} 还没下载" else null)
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
         return fixZh(cleanup(r.text, lang), lang, pack)
     }

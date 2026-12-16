@@ -107,11 +107,11 @@ class ModelCatalogTest {
     fun allPacksPerTier() {
         val std = ModelCatalog.allPacks("u", QualityTier.STANDARD).map { it.id }
         assertTrue("标准档不含高质量大模型", std.none { it in setOf("asr-en-parakeet-0.6b", "asr-ko-qwen3") })
-        assertEquals(listOf("asr-sensevoice", "asr-ja-haas", "asr-vi-30m", "asr-th-chaophraya", "asr-hi-indicconf", "asr-omni-300m", "asr-th", "asr-lid-whisper-base").toSet(),
+        assertEquals(listOf("asr-sensevoice", "asr-ja-haas", "asr-vi-30m", "asr-th-chaophraya", "asr-hi-indicconf", "asr-omni-300m", "asr-th", "asr-lo-omni300", "asr-lid-whisper-base").toSet(),
             std.filter { it.startsWith("asr-") }.toSet())
         val high = ModelCatalog.allPacks("u", QualityTier.HIGH).map { it.id }
         assertEquals(listOf("asr-sensevoice", "asr-en-parakeet-0.6b", "asr-ja-haas", "asr-vi-30m", "asr-th-chaophraya",
-            "asr-hi-indicconf", "asr-omni-1b", "asr-th", "asr-lid-whisper-base").toSet(),
+            "asr-hi-indicconf", "asr-omni-1b", "asr-th", "asr-lo-omni300", "asr-lid-whisper-base").toSet(),
             high.filter { it.startsWith("asr-") }.toSet())
         // 实测不如 SenseVoice 的模型已彻底下线，且在启动清理名单里
         for (old in listOf("asr-en-parakeet-110m", "asr-zh-firered", "asr-vi", "tts-kokoro-zh", "asr-ja-parakeet")) {
@@ -251,8 +251,13 @@ class ModelCatalogTest {
         assertFalse(ModelCatalog.packsFor(listOf(Lang.VI, Lang.TH), "u", s).any { it.id == "asr-lid-whisper-base" })
         assertFalse(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.JA), "u", h).any { it.id == "asr-lid-whisper-base" })
         val zhLo = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.LO), "u", h).map { it.id }
-        assertTrue(zhLo.containsAll(listOf("asr-th", "asr-lid-whisper-base", "tts-lo-mms")))
-        listOf(ModelCatalog.ASR_OMNI_300M, ModelCatalog.ASR_OMNI_1B, ModelCatalog.LID_WHISPER, ModelCatalog.ASR_TH, ModelCatalog.ASR_HI).forEach {
+        assertTrue(zhLo.containsAll(listOf("asr-th", "asr-lo-omni300", "asr-lid-whisper-base", "tts-lo-mms")))
+        // D-007L：老挝语安静时用老挝文新模型（Omnilingual CTC 格式），其他语言没有“安静时用”的模型
+        assertEquals(ModelCatalog.ASR_LO_QUIET, ModelCatalog.quietAsrPackFor(Lang.LO))
+        Lang.entries.filter { it != Lang.LO }.forEach { assertEquals(null, ModelCatalog.quietAsrPackFor(it)) }
+        assertEquals(ModelCatalog.AsrKind.OMNILINGUAL_CTC, ModelCatalog.asrKind(ModelCatalog.ASR_LO_QUIET))
+        assertFalse(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", s).any { it.id == "asr-lo-omni300" })
+        listOf(ModelCatalog.ASR_OMNI_300M, ModelCatalog.ASR_OMNI_1B, ModelCatalog.LID_WHISPER, ModelCatalog.ASR_TH, ModelCatalog.ASR_HI, ModelCatalog.ASR_LO_QUIET).forEach {
             assertTrue("识别模型包 id 必须以 asr- 开头（解压后清理依赖它）", it.id.startsWith("asr-"))
         }
     }

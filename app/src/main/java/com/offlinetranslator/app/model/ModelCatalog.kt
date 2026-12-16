@@ -160,6 +160,24 @@ object ModelCatalog {
     val ASR_LO = ASR_TH_ZIP
 
     /**
+     * 老挝语安静时用的识别模型（两档，D-007L）：Omni 300M 老挝微调（Phonepadith/omniASR_CTC_300M_v2_Laos，int8，输出老挝文）。
+     * 干净录音准很多（真人 CER 8.8% vs 泰语 Zipformer 28.9%，能从录音进入成人语境），但怕噪声、慢约 4 倍，
+     * 所以只在估出这段录音安静（[QUIET_SNR_DB] 以上，见 AudioSnr）时用，嘈杂/外放仍用 [ASR_LO]。
+     * 实测（FLEURS 老挝 100 句，识别后翻中文 COMET 干净/外放/嘈杂）：71.3/62.5/54.6 → 75.6/62.4/54.1。没下载时只用 [ASR_LO]。
+     */
+    val ASR_LO_QUIET = ModelPack(
+        "asr-lo-omni300", "语音识别：老挝语安静时用（Omni 300M 老挝微调）", 292,
+        listOf(e2e("asr-omni300-laoft.tar.bz2")),
+        note = "模型许可 AIDCTECH（作者自定），仅记录",
+    )
+
+    /** 估出信噪比不低于这个值（dB）才算安静，换用 [quietAsrPackFor] 的模型 */
+    const val QUIET_SNR_DB = 30.0
+
+    /** 这种语言安静时改用的识别模型；没有就 null */
+    fun quietAsrPackFor(lang: Lang): ModelPack? = if (lang == Lang.LO) ASR_LO_QUIET else null
+
+    /**
      * 自动模式的语种判断（只在语言对里有老挝/印地/马来语时用）：Whisper base 的语种识别。
      * SenseVoice 不认识这三种语言，听到印地语、马来语一律标成英语，所以“英语↔印地/马来”分不出来；
      * Whisper base 实测（每种 20 句）：印地 100%、马来 100%（标成 ms 或 id）、老挝 100%（标成 th）、中英泰越 100%，每句约 0.5 秒。
@@ -192,7 +210,7 @@ object ModelCatalog {
         ASR_TH.id, ASR_HI.id -> AsrKind.NEMO_CTC
         ASR_KO_QWEN3.id -> AsrKind.QWEN3_ASR
         ASR_KO_MOONSHINE.id -> AsrKind.MOONSHINE_V2
-        ASR_OMNI_300M.id, ASR_OMNI_1B.id -> AsrKind.OMNILINGUAL_CTC
+        ASR_OMNI_300M.id, ASR_OMNI_1B.id, ASR_LO_QUIET.id -> AsrKind.OMNILINGUAL_CTC
         else -> throw IllegalArgumentException("不是识别模型：${pack.id}")
     }
 
@@ -312,7 +330,7 @@ object ModelCatalog {
      */
     fun asrPacksFor(langs: Collection<Lang>, tier: QualityTier): List<ModelPack> {
         val list = linkedSetOf<ModelPack>()
-        langs.forEach { list += asrPackFor(it, tier) }
+        langs.forEach { list += asrPackFor(it, tier); quietAsrPackFor(it)?.let { q -> list += q } }
         if (langs.any { it in SENSEVOICE_LANGS }) list += ASR_SENSEVOICE
         if (langs.any { it in WHISPER_LID_LANGS } || needsWhisperAssist(langs)) list += LID_WHISPER
         return list.toList()
