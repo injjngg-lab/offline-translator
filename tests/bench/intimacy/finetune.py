@@ -37,6 +37,7 @@
   本地冒烟：--langs zh,en --max-corpus 200 --train-lines 2000 --stream 1000 --gen-per-epoch 200 --max-steps 5
 """
 import argparse
+import subprocess
 import json
 import os
 import random
@@ -203,6 +204,50 @@ class Scorer:
         return o
 
 
+class LlamaScorer:
+    """和 App 同一份推理代码（app/src/main/cpp/intimacy_core.cpp，经 tests/host/intimacy_cli）打分，
+    给“手机上算出来的分”定校准和规则参数；几个进程各占一个核并行跑。"""
+
+    def __init__(self, cli, gguf, head, procs=0):
+        self.cli, self.gguf, self.head = str(cli), str(gguf), str(head)
+        self.procs = procs or (os.cpu_count() or 1)
+
+    @staticmethod
+    def _line(t, c):
+        clean = lambda x: str(x).replace("\t", " ").replace("\r", " ").replace("\n", " ")  # noqa: E731
+        return "\t".join([clean(t)] + [clean(x) for x in c[-CTX_TURNS:]])
+
+    def score(self, items, name=None):
+        o = np.zeros(len(items), np.float32)
+        if not items:
+            return o
+        t0 = time.time()
+        k = min(self.procs, len(items))
+        chunks = [list(range(i, len(items), k)) for i in range(k)]
+        ps = []
+        for ch in chunks:
+            inp = "\n".join(self._line(*items[j]) for j in ch) + "\n"
+            p = subprocess.Popen([self.cli, self.gguf, self.head, "1"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                 stderr=subprocess.DEVNULL, text=True, encoding="utf-8")
+            ps.append((p, ch, inp))
+        # 先把输入全写进去（各进程自己读），再收输出；输入大时分线程写，免得管道塞满互相等
+        import threading
+        ws = [threading.Thread(target=lambda p=p, inp=inp: (p.stdin.write(inp), p.stdin.close())) for p, _, inp in ps]
+        for w in ws:
+            w.start()
+        for p, ch, _ in ps:
+            vals = [l for l in p.stdout.read().splitlines() if not l.startswith("{")]
+            p.wait()
+            if len(vals) != len(ch):
+                raise RuntimeError(f"intimacy_cli 输出 {len(vals)} 行，应为 {len(ch)}")
+            o[ch] = np.array([float(v) for v in vals], np.float32)
+        for w in ws:
+            w.join()
+        if name:
+            print(f"    {name} llama.cpp 打分 {len(items)} 句 用时 {(time.time() - t0) / 60:.1f} 分", flush=True)
+        return o
+
+
 def train(a, out, neg_dir, langs):
     from transformers import AutoModel, AutoTokenizer
     pairs = not a.no_pairs
@@ -357,12 +402,17 @@ def load_trained(out):
     return Scorer(tok, enc, head, hj["pairs"])
 
 
-def score_all(sc, a, out, neg_dir, langs):
+def score_all(sc, a, out, neg_dir, langs, neg=None):
+    """给全部测试台词（带上文）、字幕流、Tatoeba 打分并校准，写 out/sc-<语言>.json、stream-<语言>.npy/.json。
+    sc 是 Scorer（torch）或 LlamaScorer（和 App 同一份 C++ 代码）。返回读好的通用反例，第二遍不用再读。"""
     t_all = time.time()
-    neg = load_general(neg_dir, langs, a.train_lines, a.stream, False)
-    print(f"读字幕流共 {time.time() - t_all:.0f}s", flush=True)
+    out.mkdir(parents=True, exist_ok=True)
+    if neg is None:
+        neg = load_general(neg_dir, langs, a.train_lines, a.stream, False)
+        print(f"读字幕流共 {time.time() - t_all:.0f}s", flush=True)
     d0 = neg[langs[0]]["stream"]
-    sc.pick_threads(sc.ids_many([(t, d0[max(0, i - CTX_TURNS):i]) for i, t in enumerate(d0[:256])]) if d0 else [[sc.bos, sc.eos]], a.threads, False)
+    if isinstance(sc, Scorer):
+        sc.pick_threads(sc.ids_many([(t, d0[max(0, i - CTX_TURNS):i]) for i, t in enumerate(d0[:256])]) if d0 else [[sc.bos, sc.eos]], a.threads, False)
     for lang in langs:
         t0 = time.time()
         d = neg[lang]
@@ -398,6 +448,27 @@ def score_all(sc, a, out, neg_dir, langs):
         print(f"{lang} 台词 {len(with_ctx)} 字幕流 {len(st)} Tatoeba {len(d['tato_te'])} 用时 {time.time() - t0:.0f}s q2={q2:.2f} q4={q4:.2f} | " + " | ".join(
             f"校准分>{t}: " + " ".join(f"{k}:{np.mean(np.array(v) > t):.0%}" for k, v in sorted(g.items())) for t in (0.0, 0.5, 1.0)), flush=True)
     print(f"打分共 {(time.time() - t_all) / 60:.1f} 分", flush=True)
+    return neg
+
+
+def check_llama(sc, ls, out):
+    """torch 和 llama.cpp 在 ref.json 的几句、各语台词上逐句比原始分（手机上算的要和调参用的一致）。"""
+    items = [tuple(x) for x in json.load(open(out / "ref.json"))["items"]]
+    for lang in LANGS:
+        rows = de.load(lang)
+        by = {}
+        for r in rows:
+            by.setdefault(r.get("dlg") or r["id"], []).append(r)
+        for dlg in list(by.values())[:30]:
+            for i, r in enumerate(dlg):
+                items.append((r["text"], [x["text"] for x in dlg[max(0, i - CTX_TURNS):i]]))
+    a, b = sc.score(items), ls.score(items)
+    d = np.abs(a - b)
+    print(f"torch ↔ llama.cpp 原始分（{len(items)} 句）：差的中位数 {np.median(d):.3f}、95% 分位 {np.quantile(d, 0.95):.3f}、"
+          f"最大 {d.max():.3f}；相关系数 {np.corrcoef(a, b)[0, 1]:.4f}", flush=True)
+    for k in np.argsort(-d)[:5]:
+        print(f"    差 {d[k]:.3f}：torch {a[k]:.3f} llama {b[k]:.3f} {items[k][0][:40]!r} 上文 {len(items[k][1])} 句", flush=True)
+    json.dump(dict(items=items, torch=a.tolist(), llama=b.tolist()), open(out / "check-llama.json", "w"), ensure_ascii=False)
 
 
 def main():
@@ -421,6 +492,8 @@ def main():
     ap.add_argument("--stream", type=int, default=60000, help="紧接着多少句字幕当字幕流（查误触发，至少 5 万）")
     ap.add_argument("--threads", type=int, default=0, help="torch 线程数（0 = 试跑后自动选）")
     ap.add_argument("--no-pairs", action="store_true", help="不带上文，只看单句（第一版的做法）")
+    ap.add_argument("--llama-cli", help="tests/host/intimacy_cli：打分阶段再用和 App 同一份 C++ 代码打一遍，结果写到 --out/llama/")
+    ap.add_argument("--gguf", help="和 --llama-cli 一起用：转好的 GGUF")
     a = ap.parse_args()
     if a.threads:
         torch.set_num_threads(a.threads)
@@ -434,7 +507,10 @@ def main():
     print(f"torch {torch.__version__} CPU {os.cpu_count()} 核，阶段 {a.phase}，语言 {','.join(langs)}", flush=True)
     sc = train(a, out, neg_dir, langs) if a.phase in ("all", "train") else None
     if a.phase in ("all", "score"):
-        score_all(sc or load_trained(out), a, out, neg_dir, langs)
+        neg = score_all(sc or load_trained(out), a, out, neg_dir, langs)
+        if a.llama_cli and a.gguf:
+            check_llama(sc or load_trained(out), LlamaScorer(a.llama_cli, a.gguf, out / "head.json"), out)
+            score_all(LlamaScorer(a.llama_cli, a.gguf, out / "head.json"), a, out / "llama", neg_dir, langs, neg)
 
 
 if __name__ == "__main__":
