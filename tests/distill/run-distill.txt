@@ -1,0 +1,15 @@
+# 大模型当老师微调 1.8B（推这个文件触发 .github/workflows/mt-distill.yml）
+# teacher=7b|30b（GGUF，贪心）；langs=中↔这些语言；n_zh2x/n_x2zh=每种语言句数；bt/bt_lo=每种语言回译样本数；
+# minutes=训练限时（GitHub 作业最多 6 小时，留出下载/转换时间）；top=只训最上面几层；rank=LoRA 秩
+label=s1
+# 12-16 06:00 重跑：缓存的 mt_cli 在别的机器上编、这台“非法指令”退出，改成先试跑不行就重编
+teacher=7b
+langs=en,ja,th,ko,hi,lo,vi
+n_zh2x=350
+n_x2zh=250
+bt=100
+bt_lo=350
+minutes=230
+top=8
+rank=16
+lr=2e-4

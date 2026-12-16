@@ -37,11 +37,14 @@ LANG_ZH = {"hi": "印地语", "ms": "马来语", "lo": "老挝语", "zh": "中�
 CHAR_LANGS = ("zh", "ja", "ko", "th", "lo")   # 按字算错误率（同 e2e_bench）
 DENOISE_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/speech-enhancement-models"
 # 降噪前端（sherpa-onnx OfflineSpeechDenoiser，16k）：名字 → 模型文件
-DENOISERS = {"gtcrn": "gtcrn_simple.onnx", "dpdf": "dpdfnet2.onnx", "dpdfb": "dpdfnet_baseline.onnx"}
+DENOISERS = {"gtcrn": "gtcrn_simple.onnx", "dpdf": "dpdfnet2.onnx", "dpdfb": "dpdfnet_baseline.onnx", "voxlock": "voxlock_chunk_int8.onnx"}
+# VoxLock（Apache-2.0，27M）：目标说话人提取，只留主说话人、去掉旁边人说话（作者测 Krisp 集 WER 23.2%→5.0%）；sherpa 2.0.1 起内置
+# 要用 sherpa 转好的包（带 model_type 元数据；HF 上作者原始 onnx 没有，sherpa 会报错）
+VOXLOCK_URL = f"{DENOISE_URL}/sherpa-onnx-voxlock-int8.tar.bz2"
 
 # ---------------------------------------------------------------- 候选模型
-# kind：omni / nemo_ctc / zip_tdt / zip_ctc / whisper / moonshine / online_tdt
-# src：k2:<官方包名> | hf:<repo>[/<子目录>] | whisper-hf:<repo>（转换）
+# kind：omni / nemo_ctc / nemo_tdt / zip_tdt / zip_ctc / whisper / moonshine / online_tdt / chanpaai / openthai_ort
+# src：k2:<官方包名> | hf:<repo>[/<子目录>] | whisper-hf:<repo>（转换）| w2v-hf:<repo>（转换）| nemo-hf:<repo>（NeMo 导出）
 # group：CI 作业组（同组在一个作业里依次跑）
 C = {}
 
@@ -111,11 +114,24 @@ for nm, base in [("base", "base"), ("medium", "medium")]:
 # 日语 HAAS 嘈杂 26%。对比：App 现用 + 降噪前端（GTCRN / DPDFNet）、其他离线模型，全部按 clean/phone/noisy 三种条件测。
 # kind=app：按 App 方式加载（app_chain.build_recognizer，dir 必须是 App 的模型包名）
 for lg, pack, nm in [("ko", ac.M_MOONSHINE_KO, "Moonshine tiny 韩语"), ("zh", ac.M_SENSEVOICE, "SenseVoice 2024"),
-                     ("ja", ac.M_HAAS_JA, "HAAS 日语"), ("en", ac.M_PARAKEET_EN, "Parakeet TDT 0.6B v2"),
+                     ("ja", ac.M_HAAS_JA, "HAAS 日语"), ("en", ac.M_PARAKEET_EN, "Parakeet TDT 0.6B v2（英语是高质量档）"),
                      ("vi", ac.M_ZIP_VI, "Zipformer 越南语"), ("th", ac.M_ZIP_TH, "Zipformer 泰语")]:
     cand(f"app-{lg}", [lg], "app", "k2:" + pack, {lg: lg}, f"App 现用标准档：{nm}", ctrl=True, dir=pack)
     for dn, dnm in [("gtcrn", "GTCRN（0.5 MB）"), ("dpdf", "DPDFNet-2")]:
         cand(f"app-{lg}-{dn}", [lg], "app", "k2:" + pack, {lg: lg}, f"App 现用 {nm} + 识别前降噪 {dnm}", dir=pack, denoise=dn)
+# D-006L（12-16 用户“分数还是太低”）：纯降噪以前试过更差（D-002/D-004），改试降噪声与原声混合，比例 0.3 / 0.6
+for lg, pack, nm in [("zh", ac.M_SENSEVOICE, "SenseVoice 2024"), ("ja", ac.M_HAAS_JA, "HAAS 日语"),
+                     ("en", ac.M_SENSEVOICE, "SenseVoice（英语标准档）"), ("th", ac.M_CHAOPHRAYA_TH, "Chao Phraya 泰语")]:
+    if f"app-{lg}" not in C or lg in ("en", "th"):
+        cand(f"app2-{lg}", [lg], "app", ("k2:" if pack != ac.M_CHAOPHRAYA_TH else "e2e:") + pack, {lg: lg},
+             f"App 现用标准档（D-006L）：{nm}", ctrl=True, dir=pack)
+    base = f"app2-{lg}" if f"app2-{lg}" in C else f"app-{lg}"
+    cand(f"{base}-voxlock", [lg], "app", C[base]["src"], {lg: lg},
+         f"{C[base]['note']} + VoxLock 只留主说话人（去旁人说话）", dir=pack, denoise="voxlock")
+    for dn in ("gtcrn", "dpdf"):
+        for mx in (0.3, 0.6):
+            cand(f"{base}-{dn}m{int(mx * 10)}", [lg], "app", C[base]["src"], {lg: lg},
+                 f"{C[base]['note']} + 降噪 {dn} 与原声混合（降噪占 {mx}）", dir=pack, denoise=dn, mix=mx)
 cand("sv2024-ko", ["ko"], "app", "k2:" + ac.M_SENSEVOICE, {"ko": "ko"}, "SenseVoice 2024 int8（App 中文用的那个）认韩语",
      dir=ac.M_SENSEVOICE)
 # SenseVoice 以前在 25 秒长段（连说多句）里整句漏（asian4：韩语整段 21.8%）→ 长段先切短再认
@@ -135,6 +151,80 @@ cand("paraformer-zh", ["zh"], "paraformer", "k2:sherpa-onnx-paraformer-zh-int8-2
      "Paraformer 中文 int8 2025-10-07（FunASR 大规模中文）")
 cand("firered2-ctc", ["zh"], "fire_red_ctc", "k2:sherpa-onnx-fire-red-asr2-ctc-zh_en-int8-2026-02-25", {"zh": "zh"},
      "FireRedASR2 CTC 中英 int8（520 MB）")
+
+# ---------------- 12-15 D-006L：增强老挝/泰/英/印地 识别（用户：增强老挝语和中文……英语、日语、泰语、印度语的识别和中文互译）
+# 老挝语：直接出老挝文的专用模型（以前只有 Omni 原版：丢声调/元音符号、混出泰文，翻成中文反而不如泰语模型）
+cand("chanpaai-v2", ["lo"], "chanpaai", "hf:xaphdev/chanpaai-lao-asr-noi-v2", {"lo": "lo"},
+     "chanpaai 老挝语 v2（19.4M 参数 CTC，int8 21 MB，作者 FLEURS 字错误率 19.7%）+ 字符级拼写模型（30 MB）束搜索，CC BY 4.0",
+     inc=[r"\.py$", r"tiny_asr\.int8\.onnx$", r"vocab\.json$", r"lm_char\.npz$"], lm=True)
+cand("chanpaai-v2-nolm", ["lo"], "chanpaai", "hf:xaphdev/chanpaai-lao-asr-noi-v2", {"lo": "lo"},
+     "chanpaai 老挝语 v2，不用拼写模型（贪心，最快；作者 FLEURS 23.2%）", dir="chanpaai-v2", lm=False)
+cand("chanpaai-sherpa", ["lo"], "omni", "chanpaai-sherpa:xaphdev/chanpaai-lao-asr-noi-v2", {"lo": "lo"},
+     "chanpaai v2 转成 sherpa omnilingual 格式（作者的梅尔前端写进 ONNX 图，贪心、不带拼写模型）——App 现有识别引擎能直接加载的版本")
+cand("omni300-laoft", ["lo"], "omni", "w2v-hf:Phonepadith/omniASR_CTC_300M_v2_Laos", {"lo": "lo"},
+     "Omnilingual 300M v2 老挝语微调（补了原版缺的 8 个老挝声调/元音符号；作者自测字错误率 8.2%），本工作流转 sherpa int8")
+cand("omni300-laoft-qc", ["lo"], "omni", "w2v-hf:Phonepadith/omniASR_CTC_300M_v2_Laos", {"lo": "lo"},
+     "同上，卷积特征提取层也量化成 int8（提速试验：原版 int8 只量化了矩阵乘）", qops=("MatMul", "Conv"))
+cand("whisper-turbo-lao", ["lo"], "whisper", "whisper-hf:AIDC-LAOS/whisper-3-large-turbo-lao-finetuned", {"lo": "lo"},
+     "Whisper large-v3-turbo 老挝语微调（AIDC-LAOS，0.8B，慢，只当上限参考），本工作流转换 int8", base="turbo")
+# 泰语：泰语排行榜（thai-asr-leaderboard.visai.ai，12-15 查）上手机能跑的小模型
+cand("chaophraya-th", ["th"], "nemo_ctc", "hf:Mahasamut-Lab/chaophraya-asr-th-edge/ctc", {"th": "th"},
+     "Chao Phraya ASR th-edge（FastConformer 110M CTC，int8 176 MB，作者 FLEURS 6.3% / LOTUSDIS 近讲 18.4%），CC BY-NC-SA",
+     inc=[r"model\.int8\.onnx$", r"tokens\.txt$"])
+# 12-15 再加泰语小模型（手机能跑）。nemo-hf: = 本工作流用 NeMo 把 .nemo 导出成 sherpa int8（hims_asr_nemo_export.py，
+# 作业里才装 torch + nemo_toolkit）。转写器候选可加热词：hotwords= 热词来源（见 hotwords_file()），beam= 束宽。
+TY_EDGE = "typhoon-ai/typhoon-asr-edge"
+cand("typhoon-edge", ["th"], "nemo_tdt", "nemo-hf:" + TY_EDGE, {"th": "th"},
+     "Typhoon ASR Edge（SCB10X，FastConformer 33M，TDT+CTC 混合，这里用 TDT 支贪心；本工作流 NeMo 导出 int8），CC BY-SA 4.0",
+     head="tdt")
+cand("typhoon-edge-ctc", ["th"], "nemo_ctc", "nemo-hf:" + TY_EDGE, {"th": "th"},
+     "Typhoon ASR Edge 的辅助 CTC 头（同一个模型，更快更简单），本工作流 NeMo 导出 int8", head="ctc")
+cand("typhoon-edge-beam", ["th"], "nemo_tdt", "nemo-hf:" + TY_EDGE, {"th": "th"},
+     "Typhoon ASR Edge TDT 束搜索（modified_beam_search 束宽 4，不给热词：和下面给热词的对照）", dir="typhoon-edge", beam=4)
+cand("typhoon-edge-hw", ["th"], "nemo_tdt", "nemo-hf:" + TY_EDGE, {"th": "th"},
+     "Typhoon ASR Edge TDT 束搜索 + 热词（默认：泰语成人词表每个意思前两个说法，hotwords_score 1.5）",
+     dir="typhoon-edge", beam=4, hotwords="adult-core", hw_score=1.5)
+cand("typhoon-edge-k42", ["th"], "nemo_ctc", "hf:krut42/voice-typhoon-edge-th-ctc-int8", {"th": "th"},
+     "Typhoon ASR Edge CTC 头的第三方 sherpa int8 转换（krut42，50 MB，不用装 NeMo；和 typhoon-edge-ctc 应该差不多），CC BY-SA 4.0",
+     inc=[r"model\.int8\.onnx$", r"tokens\.txt$"])
+TY_RT = "scb10x/typhoon-asr-realtime"
+cand("typhoon-rt", ["th"], "nemo_tdt", "nemo-hf:" + TY_RT, {"th": "th"},
+     "Typhoon ASR Realtime（SCB10X，FastConformer-Transducer 114M，RNNT 贪心；本工作流 NeMo 导出 int8），CC BY 4.0",
+     head="tdt")
+cand("typhoon-rt-beam", ["th"], "nemo_tdt", "nemo-hf:" + TY_RT, {"th": "th"},
+     "Typhoon ASR Realtime 束搜索（束宽 4，不给热词）", dir="typhoon-rt", beam=4)
+cand("typhoon-rt-hw", ["th"], "nemo_tdt", "nemo-hf:" + TY_RT, {"th": "th"},
+     "Typhoon ASR Realtime 束搜索 + 热词（泰语成人词表核心说法，hotwords_score 1.5）",
+     dir="typhoon-rt", beam=4, hotwords="adult-core", hw_score=1.5)
+OT21 = "iapp/OpenThai2.1-ASR-Edge-20261205"
+cand("openthai21", ["th"], "nemo_tdt", "nemo-hf:" + OT21, {"th": "th"},
+     "OpenThai2.1 ASR Edge（iApp，FastConformer 33M，TDT+CTC 混合，TDT 支；作者榜单 CER 16.5% vs Typhoon Edge 22.7%；"
+     "本工作流 NeMo 导出 int8），OpenThai Community License 1.1（年收入 1000 万美元以下可商用）", head="tdt")
+cand("openthai21-ctc", ["th"], "nemo_ctc", "nemo-hf:" + OT21, {"th": "th"},
+     "OpenThai2.1 ASR Edge 的 CTC 头（作者说快 1.7 倍、略差），本工作流 NeMo 导出 int8", head="ctc")
+cand("openthai21-hw", ["th"], "nemo_tdt", "nemo-hf:" + OT21, {"th": "th"},
+     "OpenThai2.1 ASR Edge TDT 束搜索 + 热词（泰语成人词表核心说法）", dir="openthai21", beam=4, hotwords="adult-core",
+     hw_score=1.5)
+cand("openthai21-sherpa", ["th"], "nemo_tdt", "hf:ohmeet-com/openthai2.1-asr-edge-sherpa-onnx", {"th": "th"},
+     "OpenThai2.1 ASR Edge 第三方 sherpa 转换（OhMeet，fp32 未量化 141 MB；不用装 NeMo），OpenThai Community License 1.1",
+     inc=[r"^encoder.*\.onnx$", r"^decoder.*\.onnx$", r"^joiner.*\.onnx$", r"^tokens\.txt$"], fix_meta=True)
+cand("openthai21-ort", ["th"], "openthai_ort", "hf:" + OT21 + "/onnx", {"th": "th"},
+     "OpenThai2.1 ASR Edge 作者自带 onnx（encoder + decoder_joint，fp32 141 MB）+ 作者 edge_onnx.py 前端/TDT 贪心（onnxruntime 包装）",
+     inc=[r"^encoder\.onnx$", r"^decoder_joint\.onnx$", r"^edge_onnx\.py$", r"^frontend\.npz$", r"^tokenizer\.model$",
+          r"^meta\.json$"], head="tdt")
+cand("pathumma-rnnt", ["th"], "nemo_tdt", "nemo-hf:nectec/Pathumma-stt-th-fastconformer-rnnt-large", {"th": "th"},
+     "Pathumma STT FastConformer-RNNT large（NECTEC，114M，RNNT 贪心；本工作流 NeMo 导出 int8），CC BY 4.0", head="tdt")
+# 英语：标准档现用 SenseVoice（真人 16.6%），高质量档 Parakeet v2（12.6%）
+cand("sv2024-en", ["en"], "app", "k2:" + ac.M_SENSEVOICE, {"en": "en"}, "App 现用英语标准档：SenseVoice 2024",
+     ctrl=True, dir=ac.M_SENSEVOICE)
+cand("canary180m-en", ["en"], "canary", "k2:sherpa-onnx-nemo-canary-180m-flash-en-es-de-fr-int8", {"en": "en"},
+     "NVIDIA Canary 180M flash（英/德/西/法，int8）")
+cand("parakeet-v3-en", ["en"], "nemo_tdt", "k2:sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8", {"en": "en"},
+     "NVIDIA Parakeet TDT 0.6B v3（25 种欧洲语言，int8）")
+cand("parakeet110m-en", ["en"], "nemo_tdt", "k2:sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8", {"en": "en"},
+     "NVIDIA Parakeet TDT-CTC 110M（int8，小，以前 FLEURS 不如 SenseVoice）")
+cand("moonshine-base-en", ["en"], "moonshine", "k2:sherpa-onnx-moonshine-base-en-int8", {"en": "en"},
+     "Moonshine base 英语（int8，61M）")
 
 
 # push 触发时用的参数（workflow_dispatch 可以覆盖）：cands 空 = 全部；pack = 测完后打包上传到 release speech-e2e 的候选
@@ -233,6 +323,36 @@ def _f(d: Path, pattern, required=True):
     return str(hits[0])
 
 
+def hotwords_file(spec, d: Path, lang):
+    """热词文件（sherpa hotwords_file：一行一个词/短语，可在行尾加 “ :2.0” 单独给分）。spec：
+      adult-core  —— tests/bench 成人词表（lexicon/adult_lexicon.json）里该语言每个意思的前两个说法（泰语约 540 个）
+      adult-all   —— 同上，全部可触发说法（泰语约 1000 个）
+      file:<路径> —— 仓库里自己写的热词文件（相对仓库根目录）
+    环境变量 HOTWORDS_FILE 设了就一律用它（临时换热词不用改代码）。
+    注意：泰语不分词，sherpa 用 bpe.vocab 切热词时会在词首加 ▁，只能匹配到“空格后/句首”的切法，句中连写的词可能加不上分。"""
+    env = os.environ.get("HOTWORDS_FILE")
+    if env or spec.startswith("file:"):
+        src = Path(env) if env else HERE.parents[1] / spec[5:]
+        words = [l.strip() for l in src.read_text("utf-8").splitlines() if l.strip() and not l.startswith("#")]
+        spec = "file"
+    else:
+        sys.path.insert(0, str(HERE.parent / "bench"))
+        import adult_lexicon
+        words = adult_lexicon.hotwords(lang, core=(spec == "adult-core"))
+    # sherpa 2.0.4：只要有一个热词切出 <unk>（词表里没有的字，如 ๊），整个热词表都不用 → 先把含词表外字符的词去掉
+    chars = set()
+    for l in (d / "tokens.txt").read_text("utf-8").splitlines():
+        if l.strip():
+            chars.update(l.rsplit(" ", 1)[0].replace("▁", ""))
+    keep = [w for w in words if all(ch in chars or ch.isspace() for ch in w.split(" :")[0])]
+    drop = [w for w in words if w not in keep]
+    out = d / f"hotwords-{spec}-{lang}.txt"
+    out.write_text("\n".join(keep) + "\n", encoding="utf-8")
+    print(f"  热词 {spec}：{len(keep)} 个 → {out.name}，前 10 个 {keep[:10]}；去掉含词表外字符的 {len(drop)} 个 {drop[:10]}",
+          flush=True)
+    return str(out)
+
+
 class Rec:
     """统一接口：decode(wav) -> 文本"""
 
@@ -279,6 +399,25 @@ class Rec:
             # sherpa 默认每秒最多 6 个词元、最多 224 个：印地语天城文按字节切词元很费，会被截断（以前 Whisper 印地语只出半句）
             self.stream_opts = {"max_tokens_per_second": "30", "max_context_tokens": "-1"} if lang == "hi" else \
                 {"max_tokens_per_second": "15"}
+        elif k == "nemo_tdt":
+            kw = {}
+            if o.get("beam") or o.get("hotwords"):   # 束搜索；给热词时要 bpe.vocab（导出时生成）
+                kw = dict(decoding_method="modified_beam_search", max_active_paths=int(o.get("beam") or 4))
+                if o.get("hotwords"):
+                    kw.update(hotwords_file=hotwords_file(o["hotwords"], d, lang), hotwords_score=float(o.get("hw_score", 1.5)),
+                              modeling_unit="bpe", bpe_vocab=_f(d, "bpe.vocab"))
+            self.r = so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
+                                                          joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
+                                                          model_type="nemo_transducer", feature_dim=int(o.get("feat", 80)), **kw)
+        elif k == "openthai_ort":
+            import hims_asr_ort
+            self.r = hims_asr_ort.EdgeOrt(d, head=o.get("head", "tdt"), threads=threads)
+        elif k == "canary":
+            self.r = so.OfflineRecognizer.from_nemo_canary(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
+                                                           tokens=tok, src_lang=lang, tgt_lang=lang, num_threads=threads)
+        elif k == "chanpaai":
+            import hims_asr_lao
+            self.r = hims_asr_lao.Chanpaai(d, lm=o.get("lm", False), threads=threads)
         elif k == "online_tdt":
             self.online = True
             self.r = so.OnlineRecognizer.from_transducer(
@@ -288,6 +427,8 @@ class Rec:
             raise ValueError(k)
 
     def decode(self, wav):
+        if self.c["kind"] in ("chanpaai", "openthai_ort"):
+            return self.r.decode(wav)
         if self.online:
             s = self.r.create_stream()
             s.accept_waveform(SR, wav)
@@ -311,6 +452,9 @@ def build_denoiser(models: Path, name, threads=2):
     mc = so.OfflineSpeechDenoiserModelConfig(num_threads=threads)
     if name == "gtcrn":
         mc.gtcrn = so.OfflineSpeechDenoiserGtcrnModelConfig(model=f)
+    elif name == "voxlock":   # 不给声音样本：模型从这段录音开头自己认主说话人
+        mc.voxlock = so.OfflineSpeechDenoiserVoxLockModelConfig(enroll_model=str(models / "_denoise" / "voxlock_enroll.onnx"),
+                                                                chunk_model=f)
     else:
         mc.dpdfnet = so.OfflineSpeechDenoiserDpdfNetModelConfig(model=f)
     return so.OfflineSpeechDenoiser(so.OfflineSpeechDenoiserConfig(model=mc))
@@ -401,6 +545,35 @@ def concat_items(items, wavs, n, lang, gap=0.4):
             out.append(dict(id=iid, corpus=cp + f"-连说{n}句", text=sep.join(g["text"] for g in grp), style=None,
                             dur=sum(len(wavs[g["id"]]) for g in grp) / SR))
             ow[iid] = np.concatenate([w for g in grp for w in (wavs[g["id"]], z)][:-1])
+    return out, ow
+
+
+def long_dialogs(items, wavs, n, lang, limit, seed=20261215):
+    """长对话（12-15 用户：“日常口语为主，可以加些长对话”）：同一段对话（dlg）里按时间顺序连续 n 句拼成一条，
+    句间停顿按真实对话的样子取 0.3–1.5 秒（固定种子；短于 App 的 1 秒停顿时会被切成一个长段，长于时分开），
+    整条按 App 的收音方式切段识别 → 看长对话里会不会漏句、串句。每个语料最多 limit 条。"""
+    import random
+    rng = random.Random(seed)
+    by = collections.defaultdict(list)
+    for it in items:
+        if it.get("dlg") and it["id"] in wavs:
+            by[(it["corpus"], it["dlg"])].append(it)
+    sep = "" if lang in ("zh", "ja", "th", "lo") else " "
+    out, ow, per = [], {}, collections.Counter()
+    for (cp, dl) in sorted(by, key=str):
+        lst = sorted(by[(cp, dl)], key=lambda r: float(r.get("t0") or 0))
+        for i in range(0, len(lst) - n + 1, n):
+            if limit and per[cp] >= limit:
+                break
+            grp = lst[i:i + n]
+            iid = f"{grp[0]['id']}+长{n}"
+            parts = []
+            for g in grp:
+                parts += [wavs[g["id"]], np.zeros(int(rng.uniform(0.3, 1.5) * SR), np.float32)]
+            ow[iid] = np.concatenate(parts[:-1])
+            out.append(dict(id=iid, corpus=f"{cp}-长对话{n}句", text=sep.join(g["text"] for g in grp), style="long",
+                            dur=len(ow[iid]) / SR, dlg=dl))
+            per[cp] += 1
     return out, ow
 
 
@@ -513,7 +686,12 @@ def cmd_fetch(a):
             if not dfile.exists():
                 dfile.parent.mkdir(parents=True, exist_ok=True)
                 try:
-                    sh(f"curl -fsSL --retry 3 -o '{dfile}' '{DENOISE_URL}/{dfile.name}'")
+                    if c["opts"]["denoise"] == "voxlock":
+                        sh(f"curl -fsSL --retry 3 '{VOXLOCK_URL}' | tar xj -C '{dfile.parent}' && "
+                           f"mv '{dfile.parent}/sherpa-onnx-voxlock-int8/enroll.onnx' '{dfile.parent}/voxlock_enroll.onnx' && "
+                           f"mv '{dfile.parent}/sherpa-onnx-voxlock-int8/chunk_int8.onnx' '{dfile}'")
+                    else:
+                        sh(f"curl -fsSL --retry 3 -o '{dfile}' '{DENOISE_URL}/{dfile.name}'")
                 except Exception as e:  # noqa
                     log.append(dict(cand=c["key"], ok=False, s=0, error=f"降噪模型下载失败：{e}"[:300]))
         k, src = c["opts"].get("dir", c["key"]), c["src"]
@@ -527,7 +705,9 @@ def cmd_fetch(a):
             continue
         print(f"== 获取 {k}：{src}", flush=True)
         try:
-            if src.startswith("k2:"):
+            if src.startswith("e2e:"):   # App 用的、放在本仓库 release speech-e2e 的包（解开就是 <名字>/）
+                sh(f"curl -fsSL --retry 3 '{ac.model_url(src[4:])}' | tar xj -C '{models}'")
+            elif src.startswith("k2:"):
                 name = src[3:]
                 base = models / f"_k2_{name}"
                 if not base.exists():
@@ -537,6 +717,21 @@ def cmd_fetch(a):
                     add_script_bias(d, c["opts"]["bias"])
             elif src.startswith("hf:"):
                 fetch_hf(src[3:], c["opts"]["inc"], d)
+                if c["opts"].get("fix_meta"):   # 第三方 sherpa NeMo 转写器包：没写 is_tdt 时按 RNNT 解，TDT 模型会全乱
+                    import hims_asr_nemo_export
+                    print("  元数据：", hims_asr_nemo_export.fix_meta(d), flush=True)
+            elif src.startswith("nemo-hf:"):
+                import hims_asr_nemo_export
+                hims_asr_nemo_export.convert(src[len("nemo-hf:"):], d, c["opts"].get("head", "tdt"))
+            elif src.startswith("chanpaai-sherpa:"):   # chanpaai 前端拼进图里 → sherpa omnilingual 格式（App 现有引擎可直接读）
+                import hims_asr_lao
+                tmp = models / f"_raw_{k}"
+                fetch_hf(src[len("chanpaai-sherpa:"):], [r"tiny_asr\.int8\.onnx$", r"vocab\.json$"], tmp)
+                hims_asr_lao.to_sherpa(tmp, d)
+                shutil.rmtree(tmp, ignore_errors=True)
+            elif src.startswith("w2v-hf:"):
+                import hims_asr_w2v
+                hims_asr_w2v.convert(src[len("w2v-hf:"):], d, ops=c["opts"].get("qops", ("MatMul",)))
             elif src.startswith("whisper-hf:"):
                 import hims_asr_whisper
                 hims_asr_whisper.convert(src[len("whisper-hf:"):], c["opts"]["base"], d)
@@ -561,12 +756,17 @@ def cmd_bench(a):
     lang = a.lang
     models = Path(a.models)
     vad = a.vad or str(next(models.rglob("silero_vad.onnx")))
-    items = [x for x in eb.load_items(Path(a.data), lang, a.limit) if x["source"] == "real"]
+    items = [x for x in eb.load_items(Path(a.data), lang, 0 if a.long_dlg else a.limit) if x["source"] == "real"]
+    if a.long_dlg:
+        items = [x for x in items if x.get("dlg")]
     if a.corpora:
         items = [x for x in items if x["corpus"] in a.corpora.split(",")]
     if a.max_items:
         items = items[:a.max_items]
-    conds = a.conds.split(",")
+    import acoustics as _ac
+    conds = []
+    for c in a.conds.split(","):   # matrix = 噪声矩阵（每类噪声 × 每档信噪比，acoustics.matrix_conds）
+        conds += _ac.matrix_conds() if c == "matrix" else [c]
     pool = []
     if conds != ["clean"]:   # 外放/嘈杂：同 e2e_bench asr（真实噪声库 NOISE_BANK，人声嘈杂素材固定挑 40 条真人录音）
         import random
@@ -583,6 +783,8 @@ def cmd_bench(a):
     items = [x for x in items if x["id"] in wavs]
     if a.concat > 1:
         items, wavs = concat_items(items, wavs, a.concat, lang)
+    if a.long_dlg:
+        items, wavs = long_dialogs(items, wavs, a.long_dlg, lang, a.limit)
     cnt = collections.Counter(x["corpus"] for x in items)
     print(f"== {lang}：{len(items)} 句 {dict(cnt)} × 条件 {conds}，读取用时 {time.time() - t0:.0f}s", flush=True)
     done = collections.defaultdict(set)
@@ -595,7 +797,7 @@ def cmd_bench(a):
     keys = a.cands.split(",") if a.cands else None
     for c in cands_for(lang, keys, a.group):
         d = models / c["opts"].get("dir", c["key"])
-        k = c["key"] + (f"@连说{a.concat}句" if a.concat > 1 else "")   # 连说结果另记一个名字，不顶掉单句结果
+        k = c["key"] + (f"@连说{a.concat}句" if a.concat > 1 else "") + (f"@长对话{a.long_dlg}句" if a.long_dlg else "")   # 连说结果另记一个名字，不顶掉单句结果
         todo = [(x, cd) for x in items for cd in conds if (x["id"], cd) not in done[k]]
         if not todo:
             print(f"== {k} 已测完", flush=True)
@@ -633,7 +835,12 @@ def cmd_bench(a):
             x, nmeta = acoustics.apply_meta(wavs[it["id"]], cond, it["id"], pool)
             if dn is not None:   # 降噪算进识别耗时（App 里也是每段多这一步）
                 t2 = time.time()
-                x = denoise(dn, x)
+                y = denoise(dn, x)
+                m = c["opts"].get("mix")
+                if m is not None:   # 降噪后的声音和原声按比例混合（Conf-OA 思路：只用降噪声会把语音也削掉）
+                    n = min(len(y), len(x))
+                    y = (m * y[:n] + (1 - m) * x[:n]).astype(np.float32)
+                x = y
                 dn_s += time.time() - t2
             ss = ac.vad_segments(x, vad)
             texts, dt = [], 0.0
@@ -657,7 +864,7 @@ def cmd_bench(a):
                 dn_s = 0.0
             n += 1
             fo.write(json.dumps(dict(type="row", cand=k, lang=lang, id=it["id"], corpus=it["corpus"], style=it.get("style"),
-                                     text=it["text"], hyp=hyp, nseg=len(ss), cond=cond, **nmeta, audio_s=round(seg_s, 3), asr_s=round(dt, 4),
+                                     text=it["text"], zh=it.get("zh") or "", en=it.get("en") or "", hyp=hyp, nseg=len(ss), cond=cond, **nmeta, audio_s=round(seg_s, 3), asr_s=round(dt, 4),
                                      dur=it.get("dur")), ensure_ascii=False) + "\n")
             if (i + 1) % 100 == 0:
                 fo.flush()
@@ -918,6 +1125,7 @@ def main():
     q.add_argument("--threads", type=int, default=4)
     q.add_argument("--budget-min", type=float, default=0)
     q.add_argument("--concat", type=int, default=0, help="每 N 句连成一条（模拟连说多句、长段）")
+    q.add_argument("--long-dlg", type=int, default=0, help="长对话：同一段对话按时间顺序连续 N 句拼成一条（需要 manifest 带 dlg/t0）")
     q.add_argument("--conds", default="clean", help="clean,phone,noisy（非 clean 要设 NOISE_BANK）")
     q.add_argument("--out", required=True)
     q = sp.add_parser("report")

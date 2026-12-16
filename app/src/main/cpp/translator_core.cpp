@@ -119,6 +119,8 @@ bool TranslatorEngine::load(const std::string &path, int n_threads, int n_ctx, i
     n_threads_batch_ = (int) cp.n_threads_batch;
     const char *t = llama_model_chat_template(model_, nullptr);
     if (t) tmpl_ = t;
+    // 记一行实际用上的 CPU 加速（DOTPROD / MATMUL_INT8(i8mm) / REPACK 等）和线程数，真机 logcat 搜 TranslatorCore 就能核对
+    LOGI("loaded %s threads=%d/%d ctx=%d | %s", path.c_str(), cp.n_threads, cp.n_threads_batch, n_ctx, llama_print_system_info());
     return true;
 }
 
@@ -285,7 +287,8 @@ std::string TranslatorEngine::generate_tokens(const std::string &user_prompt, in
     slot.used = ++clock_;
     slot.stable = n_keep;
 
-    // Hy-MT2 官方推荐的采样参数：top_k 20, top_p 0.6, temperature 0.7, repetition_penalty 1.05；temp_<=0 走贪心，重复惩罚照留
+    // Hy-MT2 官方推荐的采样参数：top_k 20, top_p 0.6, temperature 0.7, repetition_penalty 1.05；
+    // 默认 temp_=0 走贪心（D-006L 实测更准、结果稳定），重复惩罚照留
     auto sp = llama_sampler_chain_default_params();
     llama_sampler *smpl = llama_sampler_chain_init(sp);
     llama_sampler_chain_add(smpl, llama_sampler_init_penalties(llama_vocab_n_tokens(vocab_), 64, 1.05f, 0.0f, 0.0f));

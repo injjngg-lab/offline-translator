@@ -194,10 +194,13 @@ def cmd_asr(a):
             recs[p] = ac.build_recognizer(models / p, lang, a.threads, assets)
             print(f"  加载 {p} {time.time() - t0:.0f}s", flush=True)
     partner = "en" if lang == "zh" else "zh"
-    lid = sv = None
+    lid = sv = sv_check = None
     if a.auto:
         if lang in ac.WHISPER_LID_LANGS:
             lid = ac.build_lid(models / ac.M_WHISPER_LID, a.threads)
+            # D-006L：Whisper 说的不是中文也不是对方那一族时，App 再问 SenseVoice（pick_lang_whisper_checked）
+            sv_check = recs.get(ac.M_SENSEVOICE) or (ac.build_recognizer(models / ac.M_SENSEVOICE, "zh", a.threads)
+                                                      if (models / ac.M_SENSEVOICE).exists() else None)
         else:
             sv = recs.get(ac.M_SENSEVOICE) or ac.build_recognizer(models / ac.M_SENSEVOICE, lang, a.threads)
             if ac.needs_whisper_assist(lang, partner):   # 越南语/泰语：SenseVoice 说是中文时用 Whisper 复核
@@ -231,7 +234,12 @@ def cmd_asr(a):
                 longest = max(segs, key=len)
                 if lid and not sv:
                     lid_code = ac.whisper_lang(lid, longest)
-                    lid_lang = ac.pick_lang_whisper(lid_code, "zh" if lang != "zh" else "en", lang if lang != "zh" else "zh")
+                    a_, b_ = ("zh", lang) if lang != "zh" else ("en", "zh")
+                    lid_lang = ac.pick_lang_whisper(lid_code, a_, b_)
+                    if sv_check is not None and ac.needs_sv_check(lid_code, a_, b_):
+                        _, svc = ac.decode(sv_check, longest)
+                        lid_lang = ac.pick_lang_whisper_checked(lid_code, svc, a_, b_)
+                        lid_code = f"{lid_code}+sv{svc}"
                 else:
                     txt, lid_code = ac.decode(sv, longest)
                     a_, b_ = ("zh", lang) if lang != "zh" else ("zh", "en")

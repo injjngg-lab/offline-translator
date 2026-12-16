@@ -5,6 +5,7 @@ import com.offlinetranslator.app.asr.SpeechRecognizer
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.core.SpeechHold
 import org.json.JSONObject
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -42,6 +43,15 @@ class AsrPostMirrorTest {
     @Test fun pickLangWhisper() = check("pick_lang_whisper") {
         it.getString("out") to SpeechRecognizer.pickLangWhisper(
             it.getString("code"), lang(it.getString("a")), lang(it.getString("b")), langOrNull(it, "last"),
+        ).code
+    }
+
+    @Test fun pickLangWhisperChecked() = check("pick_lang_whisper_checked") {
+        val a = lang(it.getString("a"))
+        val b = lang(it.getString("b"))
+        assertEquals(it.toString(), it.getBoolean("need"), SpeechRecognizer.needsSenseVoiceCheck(it.getString("code"), a, b))
+        it.getString("out") to SpeechRecognizer.pickLangWhisperChecked(
+            it.getString("code"), it.getString("sv"), a, b, langOrNull(it, "last"),
         ).code
     }
 

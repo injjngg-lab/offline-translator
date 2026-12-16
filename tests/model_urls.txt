@@ -7,6 +7,8 @@ asr-sensevoice	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-model
 asr-ja-haas	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-haas-ja-v1.0-int8.tar.bz2
 asr-vi-30m	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-zipformer-vi-30M-int8-2026-02-09.tar.bz2
 asr-th	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-zipformer-thai-2024-06-20.tar.bz2
+asr-th-chaophraya	https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/asr-chaophraya-th.tar.bz2
+asr-hi-indicconf	https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/asr-indicconf-hi.tar.bz2
 tts-supertonic	https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2
 tts-zh	https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/matcha-icefall-zh-en.tar.bz2
 tts-zh	https://github.com/k2-fsa/sherpa-onnx/releases/download/vocoder-models/vocos-16khz-univ.onnx

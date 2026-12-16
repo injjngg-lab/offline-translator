@@ -1,0 +1,134 @@
+name: 大模型当老师微调 1.8B 翻译模型（CPU，LoRA）
+# 推送 tests/distill/run-distill.txt 触发。流程：字幕口语句（OPUS OpenSubtitles）→ 老师（Hy-MT3-7B，贪心，和 App 同一套推理代码）翻 →
+# 拼训练样本（含回译）→ CPU 上 LoRA 微调 1.8B 最上面几层（限时）→ 合并、转 GGUF、量化 Q4_K_M →
+# 上传 release speech-e2e：distill-<label>-q4km.gguf（+ 训练数据 distill-<label>-train.jsonl、日志）。
+# 评测：mt-fleurs.yml 配置 dist-<label>g（对照 selfq4g = 同一套工具量化的原版 1.8B Q4_K_M）。
+on:
+  push:
+    branches: [ claude/project-thread-t4vosp ]
+    paths: [ 'tests/distill/run-distill.txt' ]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: 'mt-distill-${{ github.sha }}', cancel-in-progress: true }
+env:
+  GH_TOKEN: ${{ github.token }}
+  REL: speech-e2e
+  RUN: tests/distill/run-distill.txt
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      label: ${{ steps.m.outputs.label }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q opencc-python-reimplemented numpy
+      - name: 选源句（排除日常口语对话测试集）
+        run: |
+          get() { grep -oP "^$1=\K.*" $RUN; }
+          python3 tests/mt_fleurs/mt_fleurs.py dlg --langs $(get langs) --out dlg.jsonl
+          python3 tests/distill/prep.py --langs $(get langs) --n-zh2x $(get n_zh2x) --n-x2zh $(get n_x2zh) --exclude dlg.jsonl --out shards
+      - id: m
+        run: |
+          echo "label=$(grep -oP '^label=\K.*' $RUN)" >> $GITHUB_OUTPUT
+          echo "matrix=$(ls shards | sed 's/\.jsonl$//' | python3 -c 'import json,sys;print(json.dumps({"shard":[l.strip() for l in sys.stdin if l.strip()]}))')" >> $GITHUB_OUTPUT
+          cat $GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v4
+        with: { name: distill-shards, path: shards, retention-days: 30 }
+
+  teacher:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix: ${{ fromJson(needs.prep.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy
+      - uses: actions/download-artifact@v4
+        with: { name: distill-shards, path: shards }
+      - name: 下载老师模型
+        run: |
+          case "$(grep -oP '^teacher=\K.*' $RUN)" in
+            7b) curl -fsSL --retry 5 -o teacher.gguf https://huggingface.co/tencent/Hy-MT3-7B-GGUF/resolve/main/Hy-MT3-7B-Q4_K_M.gguf ;;
+            30b) curl -fsSL --retry 5 -o teacher.gguf https://huggingface.co/tencent/Hy-MT3-30B-A3B-GGUF/resolve/main/Hy-MT3-30B-A3B-Q4_K_M.gguf ;;
+            *) echo "未知老师"; exit 1 ;;
+          esac
+          ls -lh teacher.gguf
+      - uses: actions/cache@v4
+        with: { path: build-host, key: 'mt-cli-${{ runner.arch }}-${{ hashFiles(''app/src/main/cpp/**'', ''tests/host/**'', ''scripts/fetch-deps.sh'') }}' }
+      - name: 编译 mt_cli
+        run: |
+          # 缓存里的 mt_cli 可能是在指令集不同的机器上编的（会“非法指令”退出），先试跑一句，不行就重编
+          ok=$( (echo 'Translate the following segment into Chinese, without additional explanation.\n\nhello' | build-host/mt_cli teacher.gguf 2 2>/dev/null || true) | grep -c '"out"' || true)
+          if [ "$ok" != 1 ]; then
+            rm -rf build-host
+            ABIS="" ./scripts/fetch-deps.sh
+            cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
+            cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
+          fi
+      - name: 老师翻译
+        run: MT_TEMP=0 python3 tests/distill/teacher.py --cli build-host/mt_cli --model teacher.gguf --in shards/${{ matrix.shard }}.jsonl --out t-${{ matrix.shard }}.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'distill-t-${{ matrix.shard }}', path: 't-*.jsonl', retention-days: 30 }
+
+  train:
+    needs: [ prep, teacher ]
+    if: always() && needs.prep.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'distill-t-*', merge-multiple: true, path: teach }
+      - name: 拼训练样本
+        run: |
+          get() { grep -oP "^$1=\K.*" $RUN; }
+          L=${{ needs.prep.outputs.label }}
+          python3 tests/distill/build_train.py --in 'teach/*.jsonl' --bt $(get bt) --bt-lo $(get bt_lo) --out distill-$L-train.jsonl | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 装训练环境、下载 1.8B 原版权重
+        run: |
+          df -h . | tail -1
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q transformers peft safetensors accelerate
+          mkdir -p hf
+          for f in config.json generation_config.json tokenizer.json tokenizer_config.json special_tokens_map.json chat_template.jinja model.safetensors; do
+            curl -fsSL --retry 5 -o hf/$f https://huggingface.co/tencent/Hy-MT3-1.8B/resolve/main/$f || { [ $f = chat_template.jinja ] || [ $f = special_tokens_map.json ] || exit 1; rm -f hf/$f; }
+          done
+          ls -lh hf; free -g
+      - name: 训练（限时）
+        run: |
+          get() { grep -oP "^$1=\K.*" $RUN; }
+          python3 tests/distill/train_lora.py --model hf --data distill-${{ needs.prep.outputs.label }}-train.jsonl --out merged \
+            --minutes $(get minutes) --top-layers $(get top) --rank $(get rank) --lr $(get lr) 2>&1 | tee train.log | grep -v "it/s\]"
+          cat merged/distill_info.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 转 GGUF、量化 Q4_K_M、上传
+        run: |
+          L=${{ needs.prep.outputs.label }}
+          for f in chat_template.jinja special_tokens_map.json generation_config.json; do [ -f merged/$f ] || [ ! -f hf/$f ] || cp hf/$f merged/; done
+          rm -rf hf
+          ABIS="" ./scripts/fetch-deps.sh > /dev/null
+          LC=app/src/main/cpp/llama.cpp
+          cmake -S $LC -B build-q -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_TESTS=OFF \
+            -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_BUILD_TOOLS=ON -DGGML_OPENMP=OFF > /dev/null
+          cmake --build build-q -j$(nproc) --target llama-quantize > /dev/null
+          pip install -q -r $LC/requirements/requirements-convert_hf_to_gguf.txt
+          PYTHONPATH=$LC/gguf-py python3 $LC/convert_hf_to_gguf.py merged --outtype bf16 --outfile bf16.gguf
+          rm -rf merged/*.safetensors
+          build-q/bin/llama-quantize bf16.gguf distill-$L-q4km.gguf Q4_K_M $(nproc) | tail -2
+          rm -f bf16.gguf; ls -lh distill-$L-q4km.gguf
+          cp train.log distill-$L-train.log
+          for i in 1 2 3; do gh release upload $REL distill-$L-q4km.gguf distill-$L-train.jsonl distill-$L-train.log -R ${{ github.repository }} --clobber && break; sleep 20; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: distill-train-log, path: 'train.log', retention-days: 30 }

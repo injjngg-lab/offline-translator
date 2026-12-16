@@ -1,0 +1,5 @@
+# d3k（12-16）：韩语补对照（d2 没测韩语）：1.8B / 7B / 30B-A3B Q3_K_M，贪心+上文，每方向 120 句
+label=d3k
+data=dlg
+langs=ko
+cfgs=q4g:120:ctx,7bg:120:ctx,30bg:120:ctx

@@ -23,8 +23,10 @@ SR = 16000
 CONDITIONS = ("clean", "phone", "noisy")
 NOISE_CATS = ("restaurant", "street", "transport", "music_tv", "wind_rain", "indoor", "babble")
 NOISE_CAT_ZH = {"restaurant": "餐厅人声", "street": "街道车流", "transport": "公交地铁", "music_tv": "音乐电视",
-                "wind_rain": "风声雨声", "indoor": "室内底噪", "babble": "人群嘈杂", "synthetic": "合成噪声"}
+                "wind_rain": "风声雨声", "indoor": "室内底噪", "babble": "人群嘈杂", "talker": "旁边有人说话", "synthetic": "合成噪声"}
 SNRS = (20, 10, 5, 0)
+# 噪声矩阵（D-006L，12-15 用户“增加有噪音、背景声的测试集”）：同一批句子 × 每类噪声 × 每档信噪比都测，每格句数相同
+MATRIX_CATS = NOISE_CATS + ("talker",)
 
 
 class NoiseBank:
@@ -163,14 +165,33 @@ def apply(wav, cond, key, pool=None, lead=0.6, trail=1.2):
 def apply_meta(wav, cond, key, pool=None, lead=0.6, trail=1.2):
     """同 apply，另外返回这句用了什么噪声：{"noise": 类别, "snr": dB, "rt60": 秒}（clean 为空）"""
     nb = bank()
+    if cond.startswith("nz:"):   # 噪声矩阵：指定类别和信噪比（D-006L）
+        _, cat, snr = cond.split(":")
+        return _apply_real(wav, "noisy", key, pool, nb, lead, trail, force=(cat, float(snr)))
     if nb and cond in ("phone", "noisy"):
         return _apply_real(wav, cond, key, pool, nb, lead, trail)
     meta = {} if cond == "clean" else {"noise": "synthetic"}
     return _apply_synth(wav, cond, key, pool, lead, trail), meta
 
 
-def _apply_real(wav, cond, key, pool, nb, lead, trail):
-    rng = _rng(key, cond + "|real")
+def talker(n, pool, rng):
+    """旁边有一个人在说话（同语种另一段真人录音，离得近、听得清，比 babble 难：识别容易把别人的话也写进来）"""
+    if not pool:
+        return pink(n, rng)
+    w = pool[int(rng.integers(len(pool)))]
+    w = np.tile(w, int(np.ceil(n / max(len(w), 1))) + 1)
+    st = int(rng.integers(0, max(len(w) - n, 1)))
+    seg = w[st:st + n].astype(np.float32)
+    return signal.fftconvolve(seg, rir(0.4, rng, direct=0.8))[:n].astype(np.float32)
+
+
+def matrix_conds(cats=MATRIX_CATS, snrs=SNRS):
+    """噪声矩阵的全部条件名：nz:<类别>:<信噪比>"""
+    return [f"nz:{c}:{s}" for c in cats for s in snrs]
+
+
+def _apply_real(wav, cond, key, pool, nb, lead, trail, force=None):
+    rng = _rng(key, cond + "|real" + (f"|{force[0]}|{force[1]}" if force else ""))
     x = wav.astype(np.float32)
     x = x / (np.abs(x).max() + 1e-9) * 0.5
     pre, post = np.zeros(int(lead * SR), np.float32), np.zeros(int(trail * SR), np.float32)
@@ -193,13 +214,15 @@ def _apply_real(wav, cond, key, pool, nb, lead, trail):
             e = signal.fftconvolve(e, rir(0.3, rng, direct=0.5))[: len(y)].astype(np.float32)
             y = _mix(y, e, float(rng.uniform(15, 25)))
         return agc(y, rng), {"noise": cat, "snr": round(snr), "rt60": round(rt, 2)}
-    cat, snr = noise_plan(key)
+    cat, snr = force if force else noise_plan(key)
     y = np.concatenate([pre, x, post])
     far = rng.random() < 0.5
     rt = float(rng.uniform(0.5, 0.8) if far else rng.uniform(0.2, 0.4))
     y = signal.fftconvolve(y, rir(rt, rng, direct=0.4 if far else 1.0))[: len(y)].astype(np.float32)
     if cat == "babble":
         nz = babble(len(y), pool, rng, (5, 8))
+    elif cat == "talker":
+        nz = talker(len(y), pool, rng)
     else:
         nz = nb.clip(cat, len(y), rng)
         if nz is None:

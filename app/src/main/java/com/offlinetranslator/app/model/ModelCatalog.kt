@@ -41,11 +41,41 @@ object ModelCatalog {
         note = "模型许可 CC-BY-NC-ND（禁止商用），仅供个人非商业使用",
     )
 
+    /** 本仓库 release speech-e2e 里打包好的识别模型（tests/speech_e2e/hims_asr.py pack，CI 上传） */
+    private fun e2e(name: String) =
+        RemoteFile("https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/$name", true, name)
+
+    /**
+     * 泰语（两档，2026-12-15 D-006L）：Chao Phraya ASR th-edge（FastConformer 110M CTC，int8）。同一批真人录音对比现用 Zipformer：
+     * 识别结果翻成中文 COMET（FLEURS，干净/外放/嘈杂）83.4/80.1/70.8 vs 83.1/76.0/68.7；口语录音（LOTUSDIS 远场对话）
+     * 字错误率 34.8/59.6/63.6 vs 37.4/63.1/67.4；实时率 0.016 vs 0.033（快一倍）。
+     */
+    val ASR_TH = ModelPack(
+        "asr-th-chaophraya", "语音识别：泰语（Chao Phraya）", 148,
+        listOf(e2e("asr-chaophraya-th.tar.bz2")),
+        note = "模型许可 CC BY-NC-SA 4.0（禁止商用），仅供个人非商业使用",
+    )
+
+    /**
+     * 印地语（两档，2026-12-15 D-006L）：AI4Bharat IndicConformer 印地语 CTC（int8，只留印地语输出层）。
+     * 识别结果翻成中文 COMET（FLEURS，干净/外放/嘈杂）79.3/73.2/58.7，现用 Omnilingual 300M 69.6/57.3/47.9、1B 74.8/65.3/54.6；
+     * 真人 800 句词错误率 21.0%（Omni 300M 39%），实时率 0.061（Omni 300M 0.124），不再混出乌尔都文。
+     */
+    val ASR_HI = ModelPack(
+        "asr-hi-indicconf", "语音识别：印地语（IndicConformer）", 102,
+        listOf(e2e("asr-indicconf-hi.tar.bz2")),
+        note = "模型许可 MIT",
+    )
+
     /** 兼容旧引用：越南语 30M 现在就是 [ASR_VI] */
     val ASR_VI_30M = ASR_VI
 
-    val ASR_TH = ModelPack(
-        "asr-th", "语音识别：泰语（Zipformer）", 160,
+    /**
+     * 老挝语（两档）：泰语 Zipformer 直接识别老挝语（输出泰文）。2026-12-15 起泰语本身改用 [ASR_TH]（Chao Phraya）；
+     * 包 id 沿用 "asr-th"，已下载的用户不用重下。
+     */
+    val ASR_TH_ZIP = ModelPack(
+        "asr-th", "语音识别：老挝语（泰语 Zipformer）", 160,
         listOf(gh("asr-models", "sherpa-onnx-zipformer-thai-2024-06-20.tar.bz2", true)),
         note = "下载包较大（含未压缩版本），解压后会自动删掉用不到的文件",
     )
@@ -122,12 +152,12 @@ object ModelCatalog {
     )
 
     /**
-     * 老挝语（两档相同）：直接用泰语 Zipformer（[ASR_TH]），输出泰文。按“识别后翻译出来对不对”实测（FLEURS 老挝语 20 句，
+     * 老挝语（两档相同）：直接用泰语 Zipformer（[ASR_TH_ZIP]），输出泰文。按“识别后翻译出来对不对”实测（FLEURS 老挝语 20 句，
      * Hy-MT3-1.8B 翻成中/英 COMET）：泰语 Zipformer 66.1/71.3，远好于 Dolphin small 60.5/60.5、Omnilingual 1B 59.0/60.1、
      * Whisper small 47.7/49.4（正确原文上限 80.8/83.2）。泰文换写成老挝文反而变差（51.5/57.6），所以保留泰文。
      * 老挝文和泰文相近，老挝人一般能读泰文。
      */
-    val ASR_LO = ASR_TH
+    val ASR_LO = ASR_TH_ZIP
 
     /**
      * 自动模式的语种判断（只在语言对里有老挝/印地/马来语时用）：Whisper base 的语种识别。
@@ -158,7 +188,8 @@ object ModelCatalog {
     fun asrKind(pack: ModelPack): AsrKind = when (pack.id) {
         ASR_SENSEVOICE.id -> AsrKind.SENSE_VOICE
         ASR_EN_PARAKEET_06B.id, ASR_JA_HAAS.id -> AsrKind.NEMO_TRANSDUCER
-        ASR_VI.id, ASR_TH.id -> AsrKind.ZIPFORMER_TRANSDUCER
+        ASR_VI.id, ASR_TH_ZIP.id -> AsrKind.ZIPFORMER_TRANSDUCER
+        ASR_TH.id, ASR_HI.id -> AsrKind.NEMO_CTC
         ASR_KO_QWEN3.id -> AsrKind.QWEN3_ASR
         ASR_KO_MOONSHINE.id -> AsrKind.MOONSHINE_V2
         ASR_OMNI_300M.id, ASR_OMNI_1B.id -> AsrKind.OMNILINGUAL_CTC
@@ -269,7 +300,8 @@ object ModelCatalog {
             Lang.KO -> ASR_SENSEVOICE
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
-            Lang.HI, Lang.MS -> ASR_OMNI_300M
+            Lang.HI -> ASR_HI
+            Lang.MS -> ASR_OMNI_300M
             Lang.LO -> ASR_LO
         }
         QualityTier.HIGH -> when (lang) {
@@ -279,7 +311,8 @@ object ModelCatalog {
             Lang.KO -> ASR_SENSEVOICE
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
-            Lang.HI, Lang.MS -> ASR_OMNI_1B
+            Lang.HI -> ASR_HI
+            Lang.MS -> ASR_OMNI_1B
             Lang.LO -> ASR_LO
         }
     }
