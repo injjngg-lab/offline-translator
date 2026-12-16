@@ -1,5 +1,5 @@
-# dist1 取消（12-16 14:45）：s1n 训练中途损失变 nan，模型是坏的；等 s1n2 出来再比（label=dist2，cfgs=selfq4g:120:ctx,dist-s1n2g:120:ctx）
-label=dist1
+# dist2（12-16 D-007L）：7B 当老师微调的 1.8B（s1n2：修了 nan，超长样本丢掉 38 条，372 步损失 2.3→0.92）对比同工具量化的原版，口语对话七语两个方向，贪心+上文
+label=dist2
 data=dlg
 langs=en,ja,th,ko,hi,lo,vi
-cfgs=selfq4g:120:ctx,dist-s1ng:120:ctx
+cfgs=selfq4g:120:ctx,dist-s1n2g:120:ctx
