@@ -69,6 +69,8 @@ def clean(out):
     """通用大模型可能先输出思考过程：去掉 <think>…</think>"""
     if "</think>" in out:
         out = out.split("</think>", 1)[1]
+    elif out.lstrip().startswith("<think>"):   # Hy-MT3-30B-A3B 偶尔只吐一个空的 <think> 开头（D-006L d2）
+        out = out.lstrip()[len("<think>"):]
     return out.strip()
 
 

@@ -27,7 +27,7 @@ import acoustics  # noqa: E402
 import app_chain as ac  # noqa: E402
 from e2e_bench import load_items, read_jsonl, read_wav  # noqa: E402
 
-LANG_ZH = {"zh": "中文", "en": "英语", "ja": "日语", "ko": "韩语", "vi": "越南语", "th": "泰语", "lo": "老挝语"}
+LANG_ZH = {"zh": "中文", "en": "英语", "ja": "日语", "ko": "韩语", "vi": "越南语", "th": "泰语", "lo": "老挝语", "hi": "印地语"}
 
 
 def sv_code(code):
@@ -78,6 +78,9 @@ RULES = {"sv（改之前）": rule_sv, "assisted（App 采用）": rule_assisted
          "hybrid": rule_hybrid, "hybrid_loose": rule_hybrid_loose}
 
 
+CROPS = (2, 3, 4, 6)
+
+
 def cmd_run(a):
     lang = a.lang
     models = Path(a.models)
@@ -113,9 +116,17 @@ def cmd_run(a):
             t2 = time.time()
             wh = ac.whisper_lang(lid, longest)
             t3 = time.time()
+            crops = {}
+            for cs in CROPS:   # 提速（D-006L）：只听开头几秒判断语种，记下各长度的标签和耗时
+                if len(longest) > cs * ac.SR:
+                    t4 = time.time()
+                    crops[str(cs)] = [ac.whisper_lang(lid, longest[:int(cs * ac.SR)]), round((time.time() - t4) * 1000)]
+                else:
+                    crops[str(cs)] = [wh, round((t3 - t2) * 1000)]
             fo.write(json.dumps(dict(id=it["id"], lang=lang, source=it["source"], group=it["group"], cond=cond,
                                      dur=round(len(longest) / ac.SR, 2), sv=code, sv_text=txt, wh=wh,
-                                     sv_ms=round((t2 - t1) * 1000), wh_ms=round((t3 - t2) * 1000)), ensure_ascii=False) + "\n")
+                                     sv_ms=round((t2 - t1) * 1000), wh_ms=round((t3 - t2) * 1000), crops=crops),
+                                ensure_ascii=False) + "\n")
             fo.flush()
         if (i + 1) % 50 == 0:
             print(f"  {lang} {i + 1}/{len(pick)} {time.time() - t0:.0f}s", flush=True)
@@ -155,6 +166,32 @@ def cmd_report(a):
                     cells.append(f"{100 * ok / len(x):.1f}（{len(x)}）")
                     out.setdefault(rule, {}).setdefault(f"zh|{lang}", {}).setdefault(src, {})[c] = round(100 * ok / len(x), 1)
                 L.append(f"| 中文（对{LANG_ZH.get(lang, lang)}） | {src} | " + " | ".join(cells) + " |")
+        L.append("")
+    # 只听开头几秒（D-006L 提速）：越南/泰 用 App 的 assisted 规则，老挝/印地/马来 用只看 Whisper 的规则（App 的 pickLangWhisper）
+    if any(r.get("crops") for r in rows):
+        L += ["## 语种判断只听开头 N 秒（提速）", "",
+              "每格 = 判断正确率 %（真人+合成，clean/phone/noisy 合计）· Whisper 平均耗时 ms。越南/泰 = assisted 规则，其余 = 只看 Whisper。", "",
+              "| 录音 | 整段 | " + " | ".join(f"{c} 秒" for c in CROPS) + " |", "|---|---|" + "---|" * len(CROPS)]
+        for lang in partners:
+            fn = rule_assisted if lang in ("vi", "th") else rule_whisper
+            for who, xs, want in [(LANG_ZH.get(lang, lang), by[lang], lang), (f"中文（对{LANG_ZH.get(lang, lang)}）", by.get("zh", []), "zh")]:
+                xs = [r for r in xs if r.get("crops")]
+                if not xs:
+                    continue
+                cells = []
+                for key in ["full"] + [str(c) for c in CROPS]:
+                    ok = ms = 0
+                    for r in xs:
+                        rr = dict(r)
+                        if key != "full":
+                            rr["wh"], m = r["crops"][key]
+                        else:
+                            m = r["wh_ms"]
+                        ok += fn(rr, lang) == want
+                        ms += m
+                    cells.append(f"{100 * ok / len(xs):.1f} · {ms / len(xs):.0f}")
+                    out.setdefault("crop", {}).setdefault(who, {})[key] = [round(100 * ok / len(xs), 1), round(ms / len(xs))]
+                L.append(f"| {who}（{len(xs)}） | " + " | ".join(cells) + " |")
         L.append("")
     L += ["## 标签分布（clean，真人）", ""]
     for lang, x in by.items():

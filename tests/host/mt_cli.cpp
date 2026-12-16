@@ -36,6 +36,8 @@ int main(int argc, char **argv) {
     if (!e.load(argv[1], std::stoi(argv[2]), 1024)) return 1;
     // MT_NO_REUSE=1：每句从头计算提示词（对照公共前缀复用的效果）
     if (const char *v = std::getenv("MT_NO_REUSE"); v && *v == '1') e.set_reuse_prefix(false);
+    // MT_TEMP=0：贪心解码（对照混元推荐的采样参数 temperature 0.7 / top_k 20 / top_p 0.6）
+    if (const char *v = std::getenv("MT_TEMP"); v && *v) e.set_sampling(std::stof(v), 20, 0.6f);
     // MT_SLOTS=1：只留一份提示词缓存（对照按方向留两份的效果）
     if (const char *v = std::getenv("MT_SLOTS"); v && *v) e.set_slots(std::atoi(v));
     double load_ms = std::chrono::duration<double, std::milli>(clk::now() - t0).count();

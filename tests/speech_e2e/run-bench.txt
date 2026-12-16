@@ -1,6 +1,7 @@
-langs=zh en ja ko vi th lo
-label=d005
+langs=lo
+label=d006l-chanpaai
 shards=3
 limit_real=600
 comet=true
-# D-005 入口规则定稿（02792e7 之后）重新触发
+asr_override=lo:chanpaai-sherpa
+# D-006L：老挝语候选（chanpaai 21MB，输出老挝文）整链路对比，看从录音进成人语境
