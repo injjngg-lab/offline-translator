@@ -625,7 +625,7 @@ private fun SoloLayout(
             FallbackBanner(onClick = onRetryMt)
         }
         Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) {
-            Crossfade(state.messages.isEmpty(), animationSpec = tween(AppMotion.ENTER_MS), label = "soloEmpty") { empty ->
+            Crossfade(state.shown.isEmpty(), animationSpec = tween(AppMotion.ENTER_MS), label = "soloEmpty") { empty ->
                 if (empty) {
                     androidx.compose.foundation.layout.BoxWithConstraints(
                         Modifier.fillMaxSize().clipToBounds(), contentAlignment = Alignment.Center,
@@ -638,7 +638,7 @@ private fun SoloLayout(
                     }
                 } else {
                     ConversationList(
-                        messages = state.messages, viewer = Side.ME, lang = myLang, forUser = true,
+                        messages = state.shown, previewId = state.preview?.id, viewer = Side.ME, lang = myLang, forUser = true,
                         reduceMotion = reduceMotion, listenKey = listenKey, verticalPadding = 12.dp,
                         onReplay = onReplay, onShowCard = onShowCard, modifier = Modifier.fillMaxSize(),
                     )
@@ -880,7 +880,7 @@ private fun Pane(
                 Text(lang.nativeName, fontSize = AppType.body, color = AppColors.TextDim, fontWeight = FontWeight.Medium)
             }
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                Crossfade(state.messages.isEmpty(), animationSpec = tween(AppMotion.ENTER_MS), label = "empty") { empty ->
+                Crossfade(state.shown.isEmpty(), animationSpec = tween(AppMotion.ENTER_MS), label = "empty") { empty ->
                     if (empty) {
                         // 小屏或半屏很矮时逐级精简说明，绝不和下方按钮文字重叠
                         androidx.compose.foundation.layout.BoxWithConstraints(
@@ -894,7 +894,7 @@ private fun Pane(
                         }
                     } else {
                         ConversationList(
-                            messages = state.messages, viewer = side, lang = lang, forUser = side == Side.ME,
+                            messages = state.shown, previewId = state.preview?.id, viewer = side, lang = lang, forUser = side == Side.ME,
                             reduceMotion = reduceMotion, listenKey = listenKey, verticalPadding = 8.dp,
                             onReplay = onReplay, onShowCard = onShowCard, modifier = Modifier.fillMaxSize(),
                         )
@@ -1105,6 +1105,8 @@ private fun Bubble(
     onReplay: (Message) -> Unit,
     onShowCard: (Message) -> Unit,
     modifier: Modifier = Modifier,
+    /** 还没确认说完的灰字气泡：变淡、不能点 */
+    provisional: Boolean = false,
 ) {
     // 观看者看到“用自己语言写的那一版”：自己说的看原文，对方说的看大字译文
     val mine = m.side == viewer
@@ -1139,11 +1141,12 @@ private fun Bubble(
             Modifier.widthIn(max = 360.dp)
                 .graphicsLayer {
                     scaleX = scale.value; scaleY = scale.value
+                    alpha = if (provisional) PROVISIONAL_ALPHA else 1f
                     transformOrigin = TransformOrigin(if (mine) 1f else 0f, 1f)
                 }
                 .clip(shape).background(bg)
                 .combinedClickable(
-                    enabled = !problem && (canReplay || m.source.isNotBlank()),
+                    enabled = !provisional && !problem && (canReplay || m.source.isNotBlank()),
                     onClickLabel = "重播",
                     onLongClickLabel = "复制、重播、全屏显示",
                     onLongClick = { haptics.listenStart(); menu = true },
@@ -1247,6 +1250,8 @@ internal fun ConversationList(
     onReplay: (Message) -> Unit,
     onShowCard: (Message) -> Unit,
     modifier: Modifier = Modifier,
+    /** 停顿时先显示的灰字气泡（[com.offlinetranslator.app.core.UiState.preview]）的 id；确认说完后同一 id 变成正式气泡，不闪 */
+    previewId: Long? = null,
 ) {
     val t = remember(lang, forUser) { paneText(lang, forUser) }
     val listState = rememberLazyListState()
@@ -1264,7 +1269,7 @@ internal fun ConversationList(
             items(newestFirst, key = { it.id }) { m ->
                 val isNew = remember(m.id) { seen.add(m.id) }
                 Bubble(
-                    m = m, viewer = viewer, t = t,
+                    m = m, viewer = viewer, t = t, provisional = m.id == previewId,
                     animateIn = isNew && !reduceMotion, reduceMotion = reduceMotion,
                     onReplay = onReplay, onShowCard = onShowCard,
                     modifier = Modifier.animateItem(
@@ -1281,6 +1286,8 @@ internal fun ConversationList(
 }
 
 internal const val TAG_LIST = "conversation-list"
+/** 灰字气泡（停顿时先显示、还没确认说完）的不透明度 */
+internal const val PROVISIONAL_ALPHA = 0.5f
 internal fun bubbleTag(id: Long) = "bubble-$id"
 
 private class FollowLatest(val away: Boolean, val jump: () -> Unit)

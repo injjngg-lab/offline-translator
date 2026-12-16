@@ -252,6 +252,15 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("earlyAsr", true)
         set(v) = prefs.edit().putBoolean("earlyAsr", v).apply()
 
+    /**
+     * 停顿时先用灰字显示（D-010 提速，R29）：提前识别出字就先把原文和正在出的译文用灰字显示，
+     * 用户接着说就换成整句，满停顿判断才变正常字并朗读（不切句、不提前念，见 ConversationController.preview）。
+     * 只在“停顿时提前识别和翻译”开着时有用。
+     */
+    var earlyPreview: Boolean
+        get() = prefs.getBoolean("earlyPreview", true)
+        set(v) = prefs.edit().putBoolean("earlyPreview", v).apply()
+
     /** 在每句译文下面显示各步耗时（识别、翻译用了多久、用的哪个模型），排查慢的时候用 */
     var showTiming: Boolean
         get() = prefs.getBoolean("showTiming", false)

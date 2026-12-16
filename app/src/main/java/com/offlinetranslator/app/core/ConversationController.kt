@@ -70,7 +70,16 @@ data class UiState(
     val busy: Boolean = false,
     val messages: List<Message> = emptyList(),
     val notice: String? = null,
-)
+    /**
+     * 停顿时先显示的灰字气泡（D-010，设置“停顿时先显示灰字”）：提前识别出字、开始提前翻译时出现，
+     * 还没确认说完，不进对话记录、不朗读；确认说完且是同一段录音时，用同一个 id 变成 [messages] 里的正式气泡，
+     * 用户接着说或换了一段就消失。
+     */
+    val preview: Message? = null,
+) {
+    /** 界面要画的气泡：正式的加上灰字那条 */
+    val shown: List<Message> get() = preview?.let { messages + it } ?: messages
+}
 
 /**
  * 对话主流程：收音 →（排队）识别 → 翻译 → （排队）朗读。
@@ -191,6 +200,11 @@ class ConversationController(context: Context, val settings: Settings, val model
         var listener: ((String) -> Unit)? = null
     }
     @Volatile private var specMt: EarlyMt? = null
+
+    /** 灰字气泡对应的提前识别（见 [UiState.preview]）；在 [specLock] 里改 */
+    private class Preview(val id: Long, val early: EarlyAsr)
+    @Volatile private var preview: Preview? = null
+    @Volatile private var previewUiAt = 0L
     private val specLock = Any()
     private val mtLock = Mutex()
     /** 每次打断朗读加一；正在翻译的句子据此不再把后续分句送去朗读 */
@@ -275,6 +289,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             speaker.isSpeaking.collectLatest { speaking ->
                 if (speaking) {
                     capture?.paused = true
+                    clearPreview()
                     _state.update { it.copy(speaking = true) }
                 } else {
                     val gen = speakGeneration
@@ -462,6 +477,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 onSegment = { samples -> if (take != null) onManualSegment(take, samples) else onSegment(side, samples) },
                 earlySilence = if (take == null && settings.earlyAsr) earlySilenceFor(settings.silenceSeconds) else 0f,
                 onEarlySegment = { samples -> if (session == listenSession) onEarlySegment(side, samples) },
+                onEarlyResume = { if (session == listenSession) clearPreview() },
                 onSpeechEnd = { if (session == listenSession) _state.update { it.copy(hearingSpeech = false) } },
                 onError = { msg ->
                     take?.failed = true
@@ -508,6 +524,8 @@ class ConversationController(context: Context, val settings: Settings, val model
     private fun onEarlySegment(side: Side?, samples: FloatArray) {
         if (samples.size < AudioCapture.SAMPLE_RATE * MIN_SEGMENT_SECONDS) return
         if (queued.get() > 0 || processingId != null) return
+        // 新的候选（接着说了又停）：旧的灰字作废，等这段识别出字再出新的
+        clearPreview()
         val hint = if (side == null) autoHint() else null
         val job = scope.async(Dispatchers.Default, start = CoroutineStart.LAZY) {
             if (side != null) {
@@ -549,6 +567,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                         m.partial = p
                         m.listener?.invoke(p)
                     }
+                    previewTranslation(e, p)
                 }
             }
             // 停顿时连朗读的第一段也先合成好（D-007）：正式念的第一段和它一样就直接播，见 Speaker.prefetch
@@ -557,11 +576,51 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
         specMt?.let { dropEarlyMt(it) }
         specMt = m
+        if (settings.earlyPreview) showPreview(e, who, from, to, text)
         m.job.start()
+    }
+
+    /** 出灰字气泡（在 [specLock] 里调） */
+    private fun showPreview(e: EarlyAsr, who: Side, from: Lang, to: Lang, text: String) {
+        val p = Preview(ids.getAndIncrement(), e)
+        preview = p
+        previewUiAt = 0L
+        _state.update { it.copy(preview = Message(p.id, who, from, to, source = text, status = MsgStatus.TRANSLATING)) }
+    }
+
+    /** 提前翻译出了字：灰字气泡跟着更新（和正式气泡一样限刷新频率） */
+    private fun previewTranslation(e: EarlyAsr, partial: String) {
+        val p = preview ?: return
+        if (p.early !== e) return
+        val now = System.nanoTime() / 1_000_000
+        if (now - previewUiAt < PARTIAL_UI_MS) return
+        previewUiAt = now
+        _state.update { st -> st.preview?.takeIf { it.id == p.id }?.let { st.copy(preview = it.copy(translation = partial)) } ?: st }
+    }
+
+    /** 灰字气泡作废（用户接着说、换了一段、停止收音、开始朗读等） */
+    private fun clearPreview() {
+        synchronized(specLock) {
+            if (preview == null) return
+            preview = null
+        }
+        _state.update { if (it.preview == null) it else it.copy(preview = null) }
+    }
+
+    /**
+     * 正式那段切出来了：和灰字气泡是同一段录音就把它交出来（正式气泡沿用它的 id，画面不闪），
+     * 否则灰字气泡作废。
+     */
+    private fun takePreview(side: Side?, samples: FloatArray): Preview? {
+        val p = synchronized(specLock) { preview.also { preview = null } } ?: return null
+        val same = p.early.side == side && p.early.audio.size == samples.size && p.early.audio.contentEquals(samples)
+        if (!same) _state.update { if (it.preview == null) it else it.copy(preview = null) }
+        return p.takeIf { same }
     }
 
     /** 清掉亲密语境；正在跑的提前翻译一并作废（等它停下再清一次，免得它在清完之后又记进一句） */
     private fun resetAdultContext() {
+        clearPreview()
         specMt?.let { specMt = null; it.job.cancel() }
         AdultContext.reset()
         scope.launch(start = CoroutineStart.UNDISPATCHED) { mtLock.withLock { AdultContext.reset() } }
@@ -576,6 +635,7 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /** 作废一份提前翻译：停掉它，并把亲密语境退回它开始之前（在 [mtLock] 里排队做，排在之后的翻译前面） */
     private fun dropEarlyMt(m: EarlyMt) {
+        clearPreview()
         speaker.cancelPrefetch()
         m.job.cancel()
         // UNDISPATCHED：当场排进 mtLock 的队，保证排在之后开始的翻译前面（Mutex 先来先得）
@@ -610,14 +670,23 @@ class ConversationController(context: Context, val settings: Settings, val model
         // 中间没有“既没人说也没排队”的空档（压着的朗读靠这两个状态决定何时放行）；
         // 一口气说太长被硬切成两段时用户其实还在说，状态也保持不变。
         // 太短的多半是咳嗽、碰撞声，直接丢弃
-        if (samples.size < AudioCapture.SAMPLE_RATE * MIN_SEGMENT_SECONDS) return
-        enqueue(side, samples)
+        if (samples.size < AudioCapture.SAMPLE_RATE * MIN_SEGMENT_SECONDS) { clearPreview(); return }
+        enqueue(side, samples, carry = takePreview(side, samples))
     }
 
-    private fun enqueue(side: Side?, samples: FloatArray, more: List<FloatArray> = emptyList()) {
-        val id = ids.getAndIncrement()
+    private fun enqueue(side: Side?, samples: FloatArray, more: List<FloatArray> = emptyList(), carry: Preview? = null) {
+        val id = carry?.id ?: ids.getAndIncrement()
         val s = side ?: Side.ME  // 自动模式先占位，识别后改成真正说话的一方
-        addMessage(Message(id, s, langOf(s), langOf(other(s))))
+        val placeholder = Message(id, s, langOf(s), langOf(other(s)))
+        if (carry != null) {
+            // 灰字气泡原地变成正式气泡（同一 id、同一次界面更新，列表里不会先消失再出现）
+            _state.update { st ->
+                val m = st.preview?.takeIf { it.id == id } ?: placeholder
+                st.copy(preview = null, messages = (st.messages + m).takeLast(200))
+            }
+        } else {
+            addMessage(placeholder)
+        }
         queued.incrementAndGet()
         if (segments.trySend(Segment(id, side, samples, more)).isFailure) queued.decrementAndGet()
     }
@@ -681,6 +750,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             listenSession++
             capture?.stop()
         }
+        clearPreview()
         _state.update { it.copy(activeSide = null, autoListening = false, manualRecording = false, level = 0f, hearingSpeech = false) }
     }
 
@@ -843,9 +913,12 @@ class ConversationController(context: Context, val settings: Settings, val model
                 removeMessage(seg.id)
                 processingId = id
             }
+            // 灰字气泡原地转正、提前翻译也对得上时，已经显示的译文先留着（马上由提前翻译接上），不闪一下空白
+            val keepShown = merged == null && specMt.let { sp -> sp != null && sp.text == text && sp.from == from && sp.to == to }
             updateMessage(id) {
                 it.copy(
-                    side = side, fromLang = from, toLang = to, source = text, translation = "",
+                    side = side, fromLang = from, toLang = to, source = text,
+                    translation = if (keepShown && it.source == text) it.translation else "",
                     status = MsgStatus.TRANSLATING, online = false, error = null,
                 )
             }

@@ -132,6 +132,8 @@ class AudioCapture(private val vadModelPath: String) {
          */
         earlySilence: Float = 0f,
         onEarlySegment: (FloatArray) -> Unit = {},
+        /** 提前那路停下后又听到人声（用户接着说了）：上层收起“停顿时先显示”的灰字 */
+        onEarlyResume: () -> Unit = {},
     ) {
         synchronized(lock) {
             if (released || job?.isActive == true) return
@@ -140,7 +142,7 @@ class AudioCapture(private val vadModelPath: String) {
                 try {
                     // 上一轮可能还在交出最后半句，等它彻底结束，保证 VAD 不被两个循环同时使用
                     prev?.join()
-                    if (isActive) runLoop(silence, onLevel, onSpeechStart, onSegment, onError, onSpeechEnd, earlySilence, onEarlySegment)
+                    if (isActive) runLoop(silence, onLevel, onSpeechStart, onSegment, onError, onSpeechEnd, earlySilence, onEarlySegment, onEarlyResume)
                 } finally {
                     runCatching { onStopped() }
                 }
@@ -160,6 +162,7 @@ class AudioCapture(private val vadModelPath: String) {
         onSpeechEnd: () -> Unit,
         earlySilence: Float,
         onEarlySegment: (FloatArray) -> Unit,
+        onEarlyResume: () -> Unit,
     ) {
         val v = try {
             vadFor(silence).also { it.reset() }
@@ -195,6 +198,7 @@ class AudioCapture(private val vadModelPath: String) {
         val preRoll = PreRoll(PRE_ROLL_SAMPLES)
         var wasPaused = false
         var speaking = false
+        var earlySpeaking = false
         try {
             record.startRecording()
             if (record.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
@@ -227,6 +231,7 @@ class AudioCapture(private val vadModelPath: String) {
                     early.reset()
                     wasPaused = false
                     speaking = false
+                    earlySpeaking = false
                 }
                 var sum = 0.0
                 for (i in 0 until n) {
@@ -243,6 +248,11 @@ class AudioCapture(private val vadModelPath: String) {
                     history.feed(floats, n)
                 }
                 val detected = v.isSpeechDetected()
+                if (ev != null) {
+                    val ed = ev.isSpeechDetected()
+                    if (ed && !earlySpeaking && detected) runCatching { onEarlyResume() }
+                    earlySpeaking = ed
+                }
                 if (detected && !speaking) {
                     preRoll.onSpeechStart()
                     onSpeechStart()
