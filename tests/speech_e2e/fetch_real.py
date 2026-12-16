@@ -422,7 +422,11 @@ SOURCES_CONV = {
     "ja": [callhome("ja", 500),
            dict(corpus="magichub_ja", kind="dialog_files", repo="MagicDataTech/Japanese_Spontaneous_Conversation_Training_Dataset",
                 n=500, per_episode=40, style="conversational", env="mobile-phone",
-                note="MagicData 日语自由对话（两人手机对聊，整段对话 + 时间戳转写，Apache-2.0）")],
+                note="MagicData 日语自由对话（两人手机对聊，整段对话 + 时间戳转写，Apache-2.0）"),
+           # D-007L（用户 12-16 13:53 问）：动画配音只用 SFW 分割——情绪夸张、语速快的口语，HAAS 在这类录音上错 17–25%；
+           # NSFW 分割角色年龄无法核实，不用（见上面“成人向真人语料”）
+           S("anime_sfw", "joujiboi/japanese-anime-speech-v2", "default", "sfw", 400, "spontaneous", "transcription",
+             max_shards=2, note="动画/游戏配音（仅 SFW 分割），情绪夸张的口语")],
     "th": [S("lotusdis_val", "nectec/LOTUSDIS", "default", "validation", 400, "conversational", "sentence",
              speaker="speaker_id", gender_fn="lotus", env_col="mic", max_shards=2, note="LOTUSDIS 验证集：远场自然对话"),
            S("porjai_korat", "CMKL/Porjai-Thai-voice-dataset-korat", "default", "train", 300, "accented", "sentence",
