@@ -38,7 +38,11 @@ import java.io.IOException
 import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /** 解压后的英文发音词典文件名（词典内容变了就改版本号） */
 private const val EN_LEXICON_FILE = "lexicon-en-v1.txt"
@@ -65,6 +69,31 @@ class Speaker(
     private val brokenPacks = java.util.Collections.synchronizedMap(HashMap<String, Long>())
     @Volatile private var stopRequested = false
     @Volatile private var track: AudioTrack? = null
+    /** 离线朗读模型同一时间只合成一句（正式朗读、提前合成、释放模型都在这把锁里；拿着它时不调 [engineFor]） */
+    private val genLock = ReentrantLock()
+
+    /**
+     * 停顿时提前合成（R29，D-007）：对话这边已经提前翻好一句时（停顿还没判定完），先把译文第一段的声音合成好放在这里；
+     * 正式朗读的第一段文字、语言、语速、模型都一样就直接播这份，不一样就扔掉。只留最近一份。
+     * 用的是同一个模型、同样的参数、同一段文字，只是提前合成，念出来的内容不变。
+     */
+    private class Prefetch(val key: String) {
+        val chunks = LinkedBlockingQueue<FloatArray>()
+        val done = CountDownLatch(1)
+        @Volatile var cancelled = false
+        @Volatile var generated = 0L
+    }
+    @Volatile private var prefetched: Prefetch? = null
+    private val prefetchScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** 最近一句离线朗读：从开始念到第一批声音可以播放用了多久（毫秒）、是否用了提前合成的声音（测试和每句耗时用） */
+    @Volatile var lastFirstAudioMs: Long = -1
+        private set
+    @Volatile var lastUsedPrefetch: Boolean = false
+        private set
+    /** 一共用上了几次提前合成的声音 */
+    @Volatile var prefetchHits: Int = 0
+        private set
 
     private var systemTts: TextToSpeech? = null
     private val systemReady = CompletableDeferred<Boolean>()
@@ -130,8 +159,68 @@ class Speaker(
         queue.trySend(QueueItem(text, lang, speed, generation))
     }
 
+    /**
+     * 提前把这一段合成好（见 [Prefetch]）。走联网朗读或系统朗读的语言不做；正在念别的句子时不做（不和它抢）。
+     * 立即返回，在后台合成。
+     */
+    fun prefetch(text: String, lang: Lang, speed: Float = 1.0f) {
+        if (text.isBlank() || onlineVoice?.canSpeak(lang) == true) return
+        val pack = offlinePackFor(lang) ?: return
+        val key = prefetchKey(text, lang, speed, pack)
+        if (prefetched?.key == key) return
+        cancelPrefetch()
+        val p = Prefetch(key)
+        prefetched = p
+        prefetchScope.launch {
+            try {
+                val tts = runCatching { engineFor(pack) }.getOrNull()
+                if (tts == null || p.cancelled || !genLock.tryLock()) {
+                    p.cancelled = true
+                    return@launch
+                }
+                try {
+                    if (p.cancelled) return@launch
+                    val callback = AudioChunkCallback { samples ->
+                        if (p.cancelled) false else {
+                            p.chunks.put(samples)
+                            p.generated += samples.size
+                            true
+                        }
+                    }
+                    tts.generateWithConfigAndCallback(text, generationConfig(pack, lang, speed), callback)
+                } finally {
+                    genLock.unlock()
+                }
+            } catch (e: Throwable) {
+                if (e is CancellationException) throw e
+                p.cancelled = true
+                android.util.Log.w("Speaker", "提前合成失败（正式朗读时照常合成）", e)
+            } finally {
+                p.chunks.put(PREFETCH_END)
+                p.done.countDown()
+            }
+        }
+    }
+
+    /** 扔掉提前合成的声音（译文作废、打断朗读时） */
+    fun cancelPrefetch() {
+        prefetched?.let { it.cancelled = true }
+        prefetched = null
+    }
+
+    private fun prefetchKey(text: String, lang: Lang, speed: Float, pack: ModelPack) = "${pack.id}|${lang.code}|$speed|$text"
+
+    /** 取走和这一段完全一样、没出错的提前合成 */
+    private fun takePrefetch(text: String, lang: Lang, speed: Float, pack: ModelPack): Prefetch? {
+        val p = prefetched ?: return null
+        if (p.key != prefetchKey(text, lang, speed, pack)) return null
+        prefetched = null
+        return p.takeUnless { it.cancelled }
+    }
+
     /** 立即停止正在念的句子并清空队列（任何一方开口时调用） */
     fun stopNow() {
+        cancelPrefetch()
         synchronized(queueLock) {
             generation++
             stopRequested = true
@@ -338,7 +427,7 @@ class Speaker(
     fun synthesize(text: String, lang: Lang): Int {
         val pack = offlinePackFor(lang) ?: throw IOException("该语言没有可用的离线朗读模型")
         val tts = engineFor(pack)
-        return tts.generateWithConfig(text, generationConfig(pack, lang, 1.0f)).samples.size
+        return genLock.withLock { tts.generateWithConfig(text, generationConfig(pack, lang, 1.0f)).samples.size }
     }
 
     /**
@@ -357,6 +446,7 @@ class Speaker(
         }
 
     private fun speakOffline(tts: OfflineTts, pack: ModelPack, text: String, lang: Lang, speed: Float) {
+        val t0 = System.nanoTime()
         val rate = tts.sampleRate()
         val minBuf = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT)
         val t = AudioTrack.Builder()
@@ -377,16 +467,28 @@ class Speaker(
             .setTransferMode(AudioTrack.MODE_STREAM)
             .build()
         track = t
+        // 停顿时已经提前合成（或正在合成）这一段：等它合成完直接播（第一段很短，一般在停顿判定完之前就合成好了）；
+        // 它没合成出来（被打断、模型忙、出错）就照常合成
+        val pre = takePrefetch(text, lang, speed, pack)?.takeIf { p ->
+            while (!p.done.await(20, TimeUnit.MILLISECONDS)) {
+                if (stopRequested) p.cancelled = true
+            }
+            !p.cancelled && p.generated > 0
+        }
+        lastUsedPrefetch = pre != null
+        if (pre != null) prefetchHits++
+        lastFirstAudioMs = -1
         // 生成与播放分开：合成线程把每批音频放进队列马上继续合成下一批，播放线程负责写入 AudioTrack。
         // 合成较慢的模型（如 MMS 泰语，实时率约 0.7）若在回调里阻塞写入，句与句之间会出现明显停顿。
-        val chunks = LinkedBlockingQueue<FloatArray>()
-        val end = FloatArray(0)
+        val chunks = pre?.chunks ?: LinkedBlockingQueue<FloatArray>()
+        val end = PREFETCH_END
         val written = AtomicLong(0)
         val writer = Thread({
             try {
                 while (true) {
                     val c = chunks.take()
                     if (c === end || stopRequested) break
+                    if (lastFirstAudioMs < 0) lastFirstAudioMs = (System.nanoTime() - t0) / 1_000_000
                     var off = 0
                     while (off < c.size && !stopRequested) {
                         val n = t.write(c, off, c.size - off, AudioTrack.WRITE_BLOCKING)
@@ -415,12 +517,16 @@ class Speaker(
                     true
                 }
             }
-            // 边生成边播放：按句子分批生成，每批回调一次
-            val gen = generationConfig(pack, lang, speed)
-            try {
-                tts.generateWithConfigAndCallback(text, gen, callback)
-            } finally {
-                chunks.put(end)
+            if (pre != null) {
+                generated = pre.generated  // 已经合成完、结束标记也在队列里
+            } else {
+                // 边生成边播放：按句子分批生成，每批回调一次
+                val gen = generationConfig(pack, lang, speed)
+                try {
+                    genLock.withLock { tts.generateWithConfigAndCallback(text, gen, callback) }
+                } finally {
+                    chunks.put(end)
+                }
             }
             // 等排队的音频全部写进去（上限：剩余音频时长 + 3 秒，防止异常时卡住队列）
             val pendingMs = (generated - written.get()).coerceAtLeast(0) * 1000 / rate.coerceAtLeast(1)
@@ -433,6 +539,7 @@ class Speaker(
                 }
             }
         } finally {
+            pre?.cancelled = true
             chunks.clear()
             chunks.offer(end)
             runCatching { t.pause(); t.flush() }
@@ -491,7 +598,8 @@ class Speaker(
     @Synchronized
     fun retainOnly(langs: Collection<Lang>) {
         val keep = langs.mapNotNull { offlinePackFor(it)?.id }.toSet()
-        engines.keys.filter { it !in keep }.forEach { engines.remove(it)?.release() }
+        cancelPrefetch()
+        genLock.withLock { engines.keys.filter { it !in keep }.forEach { engines.remove(it)?.release() } }
     }
 
     @Synchronized
@@ -499,9 +607,15 @@ class Speaker(
         stopNow()
         queue.close()
         scope.cancel()
-        engines.values.forEach { it.release() }
+        prefetchScope.cancel()
+        genLock.withLock { engines.values.forEach { it.release() } }
         engines.clear()
         systemTts?.shutdown()
         systemTts = null
+    }
+
+    private companion object {
+        /** 声音队列的结束标记（提前合成和正式合成共用） */
+        val PREFETCH_END = FloatArray(0)
     }
 }

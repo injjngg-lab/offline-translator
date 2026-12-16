@@ -542,7 +542,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         val to = langOf(other(who))
         val m = EarlyMt(text, from, to)
         m.job = scope.async(Dispatchers.Default, start = CoroutineStart.LAZY) {
-            mtLock.withLock {
+            val r = mtLock.withLock {
                 m.before = AdultContext.snapshot()
                 offline.translateStreaming(text, from, to, history()) { p ->
                     synchronized(m) {
@@ -551,6 +551,9 @@ class ConversationController(context: Context, val settings: Settings, val model
                     }
                 }
             }
+            // 停顿时连朗读的第一段也先合成好（D-007）：正式念的第一段和它一样就直接播，见 Speaker.prefetch
+            if (settings.speakEnabled && specMt === m) firstSpokenChunk(r, to)?.let { speaker.prefetch(it, to, settings.ttsSpeed) }
+            r
         }
         specMt?.let { dropEarlyMt(it) }
         specMt = m
@@ -564,8 +567,16 @@ class ConversationController(context: Context, val settings: Settings, val model
         scope.launch(start = CoroutineStart.UNDISPATCHED) { mtLock.withLock { AdultContext.reset() } }
     }
 
+    /** 整句译文按边译边读的切法，第一段念什么（和正式翻译完时 chunker.push + flush 的结果一样） */
+    private fun firstSpokenChunk(translation: String, to: Lang): String? {
+        if (translation.isBlank()) return null
+        val c = SentenceChunker(to)
+        return (c.push(translation) + c.flush(translation)).firstOrNull { it.isNotBlank() }
+    }
+
     /** 作废一份提前翻译：停掉它，并把亲密语境退回它开始之前（在 [mtLock] 里排队做，排在之后的翻译前面） */
     private fun dropEarlyMt(m: EarlyMt) {
+        speaker.cancelPrefetch()
         m.job.cancel()
         // UNDISPATCHED：当场排进 mtLock 的队，保证排在之后开始的翻译前面（Mutex 先来先得）
         scope.launch(start = CoroutineStart.UNDISPATCHED) { mtLock.withLock { m.rollback() } }
@@ -573,6 +584,7 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /** 同上，但等它真的停下、退回完了再返回（正式翻译之前用） */
     private suspend fun dropEarlyMtNow(m: EarlyMt) {
+        speaker.cancelPrefetch()
         m.job.cancel()
         runCatching { m.job.join() }
         mtLock.withLock { m.rollback() }
