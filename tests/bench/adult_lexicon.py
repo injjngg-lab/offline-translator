@@ -32,6 +32,8 @@ else:
     #（拆开写时声调符号可能在 ໍ 前也可能夹在 ໍ 和 າ 中间：ນ້ໍາ、ນໍ້າ → ນ້ຳ）
     _LO_AM = re.compile("\u0ecd([\u0ec8-\u0ecb]?)\u0eb2")
     _LO_NORM = (("\u0eab\u0e99", "\u0edc"), ("\u0eab\u0ea1", "\u0edd"), ("\u0eab\u0ea5", "\u0eab\u0ebc"))
+    # 老挝文按词断开的识别结果（chanpaai 等，“ອ້າຍ ງຽນ ຫຼາຍ”）：老挝字之间的空格去掉再匹配（老挝文书写本来不按词空格）
+    _LO_SP = re.compile(r"(?<=[\u0e80-\u0eff])\s+(?=[\u0e80-\u0eff])")
 
     def _lower(s, lang):
         s = s.lower()
@@ -39,6 +41,7 @@ else:
             s = _LO_AM.sub("\\1\u0eb3", s)
             for a, b in _LO_NORM:
                 s = s.replace(a, b)
+            s = _LO_SP.sub("", s)
         return s
 
     _BLOCK = {l: sorted((_lower(w, l) for w in ws), key=len, reverse=True) for l, ws in _D.get("blockers", {}).items()}

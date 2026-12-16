@@ -174,9 +174,12 @@ class TermGlossary private constructor(
             if (lang == "lo") {
                 t = LO_AM.replace(t, "$1\u0eb3")
                 for ((a, b) in LO_NORM) t = t.replace(a, b)
+                t = LO_SP.replace(t, "")
             }
             return t
         }
+        /** 老挝文按词断开的识别结果（“ອ້າຍ ງຽນ ຫຼາຍ”）：老挝字之间的空格去掉再匹配（老挝文书写本来不按词空格） */
+        private val LO_SP = Regex("(?<=[\u0e80-\u0eff])\\s+(?=[\u0e80-\u0eff])")
         /** 拆开写时声调符号可能在 ໍ 前也可能夹在 ໍ 和 າ 中间：ນ້ໍາ、ນໍ້າ → ນ້ຳ */
         private val LO_AM = Regex("\u0ecd([\u0ec8-\u0ecb]?)\u0eb2")
         private val LO_NORM = listOf("\u0eab\u0e99" to "\u0edc", "\u0eab\u0ea1" to "\u0edd", "\u0eab\u0ea5" to "\u0eab\u0ebc")
