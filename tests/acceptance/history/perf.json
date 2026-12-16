@@ -483,6 +483,74 @@
      "unit": "ms"
     }
    }
+  },
+  {
+   "round": "D-007L-改前",
+   "date": "2026-12-16",
+   "source": "host-asr-threads",
+   "commit": "798589c",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "asr_sensevoice_ms": {
+     "value": 168.1,
+     "unit": "ms"
+    },
+    "asr_chaophraya_ms": {
+     "value": 72.8,
+     "unit": "ms"
+    },
+    "asr_haas_ms": {
+     "value": 334.3,
+     "unit": "ms"
+    },
+    "asr_zip_vi_ms": {
+     "value": 54.2,
+     "unit": "ms"
+    },
+    "asr_zip_th_ms": {
+     "value": 73.3,
+     "unit": "ms"
+    },
+    "asr_whisper_lid_ms": {
+     "value": 161.2,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-007L",
+   "date": "2026-12-16",
+   "source": "host-asr-threads",
+   "commit": "",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "asr_sensevoice_ms": {
+     "value": 113.6,
+     "unit": "ms"
+    },
+    "asr_chaophraya_ms": {
+     "value": 54.0,
+     "unit": "ms"
+    },
+    "asr_haas_ms": {
+     "value": 334.3,
+     "unit": "ms"
+    },
+    "asr_zip_vi_ms": {
+     "value": 54.2,
+     "unit": "ms"
+    },
+    "asr_zip_th_ms": {
+     "value": 73.3,
+     "unit": "ms"
+    },
+    "asr_whisper_lid_ms": {
+     "value": 161.2,
+     "unit": "ms"
+    }
+   }
   }
  ]
 }
