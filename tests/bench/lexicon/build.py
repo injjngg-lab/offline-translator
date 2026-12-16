@@ -15,6 +15,7 @@
 """
 import csv
 import json
+import os
 from pathlib import Path
 
 D = Path(__file__).resolve().parent
@@ -272,6 +273,61 @@ def everyday_levels(concepts):
             weak, dict(sorted(pair.items())))
 
 
+def add_asr_variants(concepts, term_only, ctx_only, weak, pair_terms):
+    """D-008：识别听错变体（asr_variants.json，由 gen_asr_variants.py 生成）。每个变体加到原说法所在的意思里，前缀（@ / ~）
+    和原说法一样；原说法在话题词 / 撞车词 / weak / pair_terms 表里的，变体也加进同一张表，所以级别和原说法完全一样。
+    原说法匹配时按老挝文合一写法、小写比（和 adult_lexicon._norm_form 一样）。返回 {语言: 加了几个}。"""
+    f = D / "asr_variants.json"
+    if not f.exists() or os.environ.get("LEX_NO_ASR_VARIANTS"):
+        return {}
+    av = json.load(open(f, encoding="utf-8"))
+    import re
+    am = re.compile("\u0ecd([\u0ec8-\u0ecb]?)\u0eb2")
+
+    def key(s, l):
+        s = s.lower()
+        if l == "lo":
+            s = am.sub("\\1\u0eb3", s)
+            for a, b in (("\u0eab\u0e99", "\u0edc"), ("\u0eab\u0ea1", "\u0edd"), ("\u0eab\u0ea5", "\u0eab\u0ebc")):
+                s = s.replace(a, b)
+            s = re.sub(r"(?<=[\u0e80-\u0eff])\s+(?=[\u0e80-\u0eff])", "", s)
+        return s
+
+    counts = {}
+    for l, doc in av.items():
+        if l not in LANGS or not isinstance(doc, dict):
+            continue
+        where = {}  # (原说法, 带不带 @/~) -> (意思, 前缀)
+        for c in concepts:
+            for g in c["forms"].get(l, []):
+                pre = g[:1] if g[:1] in "@~" else ""
+                where.setdefault((key(g[len(pre):], l), bool(pre)), (c, pre))
+        have = {k for k, _ in where}
+        tables = [t.setdefault(l, []) for t in (term_only, ctx_only, weak, pair_terms)]
+        n = 0
+        for e in doc["entries"]:
+            of = key(e["of"], l)
+            # 级别 1（证据）的原说法带 @/~ 或在撞车词表里；0 / 2 的不带前缀。同一说法两种都有时按生成时的级别挑
+            got = [where[k] for k in ((of, e.get("lv") == 1), (of, e.get("lv") != 1)) if k in where]
+            if not got:
+                print(f"提示：asr_variants.json {l} 的原说法 {e['of']} 词表里没有了，跳过")
+                continue
+            c, pre = got[0]
+            for v in e["v"]:
+                if key(v, l) in have:
+                    continue
+                c["forms"][l].append(pre + v)
+                have.add(key(v, l))
+                for t in tables:
+                    if of in t:
+                        t.append(v.lower())
+                n += 1
+        for t in tables:
+            t.sort()
+        counts[l] = n
+    return counts
+
+
 def main():
     rows = list(csv.DictReader(open(D / "concepts.tsv", encoding="utf-8"), delimiter="\t"))
     data = {l: json.load(open(D / f"{l}.json", encoding="utf-8")) for l in LANGS}
@@ -314,12 +370,19 @@ def main():
             concepts.append({"id": f"{l}:ev{gi:02d}", "cat": "证据", "zh_gloss": f"证据说法：{g}", "en_gloss": "evidence-only phrases",
                              "forms": {l: ["@" + f for f in dict.fromkeys(forms)]}, "target": {}})
     term_only, ctx_only, weak, pair_terms = everyday_levels(concepts)
-    out = {"version": 5, "langs": LANGS, "blockers": BLOCKERS, "ctx_exclude": ctx_exclude,
+    nvar = add_asr_variants(concepts, term_only, ctx_only, weak, pair_terms)
+    blockers = {l: list(ws) for l, ws in BLOCKERS.items()}
+    if (D / "asr_variants.json").exists() and not os.environ.get("LEX_NO_ASR_VARIANTS"):  # D-008：给识别听错变体让路的普通词（见 gen_asr_variants.py 的 BLOCK）
+        for l, doc in json.load(open(D / "asr_variants.json", encoding="utf-8")).items():
+            if l in LANGS and isinstance(doc, dict):
+                blockers[l] = list(dict.fromkeys(blockers.get(l, []) + doc.get("blockers", [])))
+    out = {"version": 5, "langs": LANGS, "blockers": blockers, "ctx_exclude": ctx_exclude,
            "term_only": term_only, "ctx_only": ctx_only, "weak": weak, "pair_terms": pair_terms, "concepts": concepts}
-    (D / "adult_lexicon.json").write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding="utf-8")
+    (Path(os.environ.get("LEX_OUT") or D / "adult_lexicon.json")).write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding="utf-8")
     n = sum(len(v) for c in concepts for v in c["forms"].values())
     trig = sum(1 for c in concepts for v in c["forms"].values() for f in v if not f.startswith("~"))
     print(f"{len(concepts)} 个意思，{n} 种说法（可触发 {trig}），语言 {LANGS}；拆掉长说法 {len(dropped)} 条（split_dropped.txt）")
+    print("识别听错变体（asr_variants.json）" + " ".join(f"{l}:{n}" for l, n in nvar.items()))
     print("话题词 " + " ".join(f"{l}:{len(v)}" for l, v in term_only.items()) + "；撞车词 " + " ".join(f"{l}:{len(v)}" for l, v in ctx_only.items()))
 
 
