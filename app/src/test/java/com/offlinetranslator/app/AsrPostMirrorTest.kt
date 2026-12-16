@@ -1,5 +1,6 @@
 package com.offlinetranslator.app
 
+import com.offlinetranslator.app.asr.AudioSnr
 import com.offlinetranslator.app.asr.EnglishAsrFixer
 import com.offlinetranslator.app.asr.SpeechRecognizer
 import com.offlinetranslator.app.core.Lang
