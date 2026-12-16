@@ -327,7 +327,7 @@ def cmd_mt(a):
         ctx = [tail(p) for p in ctx[-2:]] if a.context else []
         out = []
         for x in segs:
-            pre = (prompts.style_prefix(lang, tgt) if adult else prompts.talk_prefix(lang, tgt)) + prompts.terms_prefix(
+            pre = (prompts.style_prefix(lang, tgt) if adult else "") + prompts.terms_prefix(
                 adult_lexicon.glossary(x, lang, tgt, adult=adult))
             out.append(ctx_prompt(pre, x, lang, tgt, ctx))
         return adult, segs, out

@@ -17,14 +17,6 @@ def base(text, s, t):
     return f"Translate the following segment into {LANGS[t][1]}, without additional explanation.\n\n{text}"
 
 
-def talk_prefix(s, t):
-    """与 App 的 OfflineTranslator.talkPrefix 一致：外语→中文的普通句子加日常口语引导（成人语境用 style_prefix，不叠加）"""
-    if t == "zh" and s != "zh":
-        return ("这是两个人面对面的日常口语对话。请像中文母语者平时说话那样翻译：自然、口语化、简短，"
-                "该省略的省略，语气词和称呼按目标语言的习惯说法，不要书面腔，不要逐字直译。\n")
-    return ""
-
-
 def terms_prefix(terms):
     if not terms:
         return ""
@@ -47,7 +39,7 @@ def build(variant, text, s, t):
     if variant == "plain":
         return base(text, s, t)
     if variant == "prod":
-        return talk_prefix(s, t) + terms_prefix(terms) + base(text, s, t)
+        return terms_prefix(terms) + base(text, s, t)
     if variant == "style":  # 一律加语气引导
         return style_prefix(s, t) + terms_prefix(terms) + base(text, s, t)
     if variant == "style_hit":  # 命中词表才加

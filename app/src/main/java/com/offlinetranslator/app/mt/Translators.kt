@@ -428,19 +428,8 @@ class OfflineTranslator(
             terms: List<Pair<String, String>> = SceneTerms.merge(TermGlossary.current?.lookup(text, from, to, adult).orEmpty(),
                 text, from, to, if (adult) TermGlossary.LIMIT_ADULT else TermGlossary.LIMIT),
             context: List<String> = emptyList(),
-        ): String = (if (adult) AdultContext.stylePrefix(from, to) else talkPrefix(from, to)) + TermGlossary.promptPrefix(terms) +
+        ): String = (if (adult) AdultContext.stylePrefix(from, to) else "") + TermGlossary.promptPrefix(terms) +
             (if (context.isNotEmpty() && (from == Lang.ZH || to == Lang.ZH)) contextPrompt(text, to, context) else basePrompt(text, from, to))
-
-        /**
-         * 外语→中文的普通句子：前面加一句“日常口语对话、像中文母语者那样说”的引导（成人语境用 [AdultContext.stylePrefix]，不叠加）。
-         * 必须与 tests/adult_dialogue/prompts.py 的 talk_prefix 一致。D-006L 日常口语对话 1173 句（英日泰老挝印地→中，
-         * 人写的口语参考译文）实测 1.8B 贪心：COMET 82.36→83.21（老挝 +1.8、印地 +1.1、日 +0.6、泰 +0.5、英 +0.3），不变慢；
-         * 中→外反而 −0.5（中→老挝会写错文字），所以只用在外语→中文。
-         */
-        fun talkPrefix(from: Lang, to: Lang): String =
-            if (to == Lang.ZH && from != Lang.ZH)
-                "这是两个人面对面的日常口语对话。请像中文母语者平时说话那样翻译：自然、口语化、简短，该省略的省略，语气词和称呼按目标语言的习惯说法，不要书面腔，不要逐字直译。\n"
-            else ""
 
         /**
          * 混元官方的“上下文翻译”模板：前几句原文放在前面（不翻译），帮模型认出人名、补出省略的主语、统一人称和语气。

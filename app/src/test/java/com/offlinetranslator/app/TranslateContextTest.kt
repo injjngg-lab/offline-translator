@@ -11,7 +11,7 @@ class TranslateContextTest {
     @Test
     fun noContextIsUnchanged() {
         assertEquals(
-            "这是两个人面对面的日常口语对话。请像中文母语者平时说话那样翻译：自然、口语化、简短，该省略的省略，语气词和称呼按目标语言的习惯说法，不要书面腔，不要逐字直译。\n将以下文本翻译为中文，注意只需要输出翻译后的结果，不要额外解释：\n\nほな、聞き直してええ？",
+            "将以下文本翻译为中文，注意只需要输出翻译后的结果，不要额外解释：\n\nほな、聞き直してええ？",
             OfflineTranslator.buildPrompt("ほな、聞き直してええ？", Lang.JA, Lang.ZH, adult = false, terms = emptyList()),
         )
     }
@@ -19,21 +19,12 @@ class TranslateContextTest {
     @Test
     fun contextTemplate() {
         assertEquals(
-            "这是两个人面对面的日常口语对话。请像中文母语者平时说话那样翻译：自然、口语化、简短，该省略的省略，语气词和称呼按目标语言的习惯说法，不要书面腔，不要逐字直译。\n早かった。\n見てたんかい。\n参考上面的信息，把下面的文本翻译成中文，注意不需要翻译上文，也不要额外解释：\nほな、聞き直してええ？",
+            "早かった。\n見てたんかい。\n参考上面的信息，把下面的文本翻译成中文，注意不需要翻译上文，也不要额外解释：\nほな、聞き直してええ？",
             OfflineTranslator.buildPrompt(
                 "ほな、聞き直してええ？", Lang.JA, Lang.ZH, adult = false, terms = emptyList(),
                 context = listOf("早かった。", "見てたんかい。"),
             ),
         )
-    }
-
-    @Test
-    fun talkPrefixOnlyForeignToChineseAndNotAdult() {
-        val zh2ja = OfflineTranslator.buildPrompt("你好", Lang.ZH, Lang.JA, adult = false, terms = emptyList())
-        assertEquals("将以下文本翻译为日语，注意只需要输出翻译后的结果，不要额外解释：\n\n你好", zh2ja)
-        val adult = OfflineTranslator.buildPrompt("Hello", Lang.EN, Lang.ZH, adult = true, terms = emptyList())
-        assertEquals(false, adult.contains("日常口语对话"))
-        assertEquals("", OfflineTranslator.talkPrefix(Lang.EN, Lang.JA))
     }
 
     @Test
