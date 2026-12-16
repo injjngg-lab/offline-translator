@@ -37,5 +37,12 @@ object LlamaBridge {
     /** 流式生成：每个 token 回调一次新增字节；返回完整译文。调用前须先 [ensureInit] 并 [nativeLoad] */
     external fun nativeGenerateStream(handle: Long, prompt: String, maxTokens: Int, callback: TokenBytesCallback?): String
     external fun nativeCancel(handle: Long)
+    /**
+     * 投机解码：[handle]（高质量档 7B）借 [draftHandle]（已加载的 1.8B）的模型当草稿，每轮猜 [nDraft] 个词元。
+     * 只在贪心解码时生效（输出和不投机逐字相同），采样时不起作用。词表不一致等返回 false。
+     * 释放 [draftHandle] 之前要先 [nativeDetachDraft]。
+     */
+    external fun nativeAttachDraft(handle: Long, draftHandle: Long, nDraft: Int): Boolean
+    external fun nativeDetachDraft(handle: Long)
     external fun nativeFree(handle: Long)
 }

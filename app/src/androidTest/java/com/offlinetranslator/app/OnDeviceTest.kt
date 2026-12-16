@@ -9,6 +9,9 @@ import com.offlinetranslator.app.core.MsgStatus
 import com.offlinetranslator.app.core.QualityTier
 import com.offlinetranslator.app.core.Side
 import com.offlinetranslator.app.model.ModelCatalog
+import com.offlinetranslator.app.mt.ContextScorer
+import com.offlinetranslator.app.mt.ContextScorerLoader
+import com.offlinetranslator.app.mt.IntimacyBridge
 import com.offlinetranslator.app.mt.LlamaBridge
 import com.offlinetranslator.app.mt.OfflineTranslator
 import kotlinx.coroutines.launch
@@ -23,6 +26,7 @@ import org.junit.FixMethodOrder
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.MethodSorters
+import org.json.JSONObject
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -368,6 +372,75 @@ class OnDeviceTest {
                 sc.onActivity { assertTrue(!it.isFinishing); app.controller.stopListening() }
                 Thread.sleep(1000)
             }
+        }
+    }
+
+    /**
+     * 看上下文的打分小模型（D-009，intimacy_jni.cpp ↔ IntimacyBridge）：加载、打分不是 NaN、每句耗时打日志（真机预算 30 ms/句）。
+     * CI 放的是 intimacy-ft（第三版 me5s-pair3）；和 torch 算的对照分（intimacy-test/ref.json，同一个模型）比一比。
+     * 正式文件下载不到、用了测试替身时（目录里有 .fallback 标记）用 intimacy-test/head.json 的线性头。
+     */
+    @Test
+    fun c2_contextScorerModel() {
+        val meta = app.assets.open(ContextScorer.META_ASSET).bufferedReader().use { ContextScorer.parseMeta(it.readText()) }
+        val dir = app.models.dirOf(ModelCatalog.INTIMACY_FT)
+        val file = File(dir, meta.modelFile)
+        assertTrue("CI 没有放好打分小模型：$file", file.isFile)
+        val testDir = File(app.models.root, "intimacy-test")
+        val standIn = File(dir, ".fallback").exists()
+        val (w, b) = if (standIn) {
+            val head = JSONObject(File(testDir, "head.json").readText())
+            val wa = head.getJSONArray("w")
+            FloatArray(wa.length()) { wa.getDouble(it).toFloat() } to head.getDouble("b").toFloat()
+        } else (meta.w to meta.b)
+        log("打分小模型：${file.name}（${file.length() / 1048576} MB）${if (standIn) "，测试替身" else ""}")
+        var t0 = android.os.SystemClock.elapsedRealtime()
+        val h = IntimacyBridge.load(file.path, ContextScorerLoader.THREADS, w, b)
+        log("打分小模型加载 ${android.os.SystemClock.elapsedRealtime() - t0} ms")
+        assertTrue("打分小模型加载失败（看 logcat 的 IntimacyCore）", h != 0L)
+        try {
+            fun score(text: String, ctx: List<String>): Float {
+                val t = System.nanoTime()
+                val r = IntimacyBridge.nativeScore(h, text, ctx.toTypedArray())
+                log("打分 %.1f ms：%s | 上文 %s → %.4f".format((System.nanoTime() - t) / 1e6, text, ctx, r))
+                return r
+            }
+            score("预热", emptyList())
+            val items = listOf(
+                "再深一点，别停" to listOf("宝贝，舒服吗？"),
+                "Right there, don't stop." to listOf("How's the pressure on your shoulders?"),
+                "What time does the train leave?" to emptyList(),
+            )
+            val times = items.map { (text, ctx) ->
+                t0 = System.nanoTime()
+                assertFalse("$text 打出 NaN", score(text, ctx).isNaN())
+                (System.nanoTime() - t0) / 1e6
+            }
+            log("打分小模型每句 %s ms（真机预算 30 ms）".format(times.joinToString { "%.1f".format(it) }))
+            // 只带最后 2 句上文（和训练时一样）
+            assertEquals(score("再深一点，别停", listOf("教练，我这样蹲对吗？", "宝贝，舒服吗？")),
+                score("再深一点，别停", listOf("无关的一句", "教练，我这样蹲对吗？", "宝贝，舒服吗？")), 0f)
+            val refFile = File(testDir, "ref.json")
+            if (refFile.isFile) {
+                // torch（fp32）和 q8_0 量化后的 llama.cpp 有差别（第三版电脑上 1175 句实测最大 0.46），只挡明显算错的（分词错、位置错会差好几分）
+                val ref = JSONObject(refFile.readText())
+                val ri = ref.getJSONArray("items")
+                val rl = ref.getJSONArray("logit")
+                for (i in 0 until ri.length()) {
+                    val it = ri.getJSONArray(i)
+                    val ca = it.getJSONArray(1)
+                    val got = score(it.getString(0), List(ca.length()) { k -> ca.getString(k) })
+                    val want = rl.getDouble(i)
+                    assertEquals("对照分第 $i 条", want, got.toDouble(), 1.5)
+                    if (Math.abs(want) > 1) assertEquals("对照分第 $i 条正负号", Math.signum(want), Math.signum(got.toDouble()), 0.0)
+                }
+            }
+            // 接进 ContextScorer（App 里由 ContextScorerLoader 装上；这里随便给个校准，只看能接通）
+            val sc = ContextScorer(ContextScorer.RawScorer { t, c -> IntimacyBridge.nativeScore(h, t, c.toTypedArray()) },
+                mapOf("zh" to ContextScorer.LangCal(0.0, 4.0, 0.3)))
+            assertTrue(sc.score("再深一点，别停", "zh", listOf("宝贝，舒服吗？")) != null)
+        } finally {
+            IntimacyBridge.nativeFree(h)
         }
     }
 

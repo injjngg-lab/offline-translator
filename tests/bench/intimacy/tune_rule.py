@@ -35,11 +35,13 @@ WORK = Path(opt("--work", "/tmp/intimacy-work"))
 LANGS = (opt("--langs") or "en,ja,vi,th,lo,zh").split(",")
 KEY = opt("--key", "scripts")
 MAXFP = float(opt("--maxfp", "5"))
+EXIT_WORK = opt("--exit-work")  # D-009：“长句话题换了”只看字面分——给字面打分的 sc 目录（混合分在 --work）
 EXIT = float(opt("--exit", str(de.HEAT_EXIT)))  # 长句分数低于这个就把热度清零  # 字幕流里每 10 万句最多触发几句
 
 DATA = {}
 for lang in LANGS:
     sc = json.load(open(WORK / f"sc-{lang}.json"))[KEY]
+    scx = json.load(open(Path(EXIT_WORK) / f"sc-{lang}.json"))[KEY] if EXIT_WORK else sc
     by = collections.OrderedDict()
     for r in de.load(lang):
         by.setdefault(r.get("dlg") or r["id"], []).append(r)
@@ -50,21 +52,22 @@ for lang in LANGS:
             now += de.TURN_GAP_MS
             base.append(ctx.observe_base(r["text"], lang, now))  # 只按词表规则（D-007 草稿里带分数的那一版已撤掉，8805257）
         D.append(dict(rows=dlg, pure={de.kind(r) for r in dlg} == {"normal"}, held=any((r.get("set") or "").startswith("held") for r in dlg),
-                      s=[sc[r["id"]] for r in dlg], u=[segment._len(r["text"].strip(), lang) for r in dlg], own=[al.is_adult(r["text"], lang) for r in dlg], base=base))
+                      s=[sc[r["id"]] for r in dlg], sx=[scx[r["id"]] for r in dlg], u=[segment._len(r["text"].strip(), lang) for r in dlg], own=[al.is_adult(r["text"], lang) for r in dlg], base=base))
     sj = json.load(open(WORK / f"stream-{lang}.json"))
-    DATA[lang] = dict(D=D, stream=np.load(WORK / f"stream-{lang}.npy"), seedz=np.array(sj["seedz"], bool), text=sj["text"],
+    DATA[lang] = dict(D=D, stream=np.load(WORK / f"stream-{lang}.npy"),
+                      stream_x=np.load(Path(EXIT_WORK or WORK) / f"stream-{lang}.npy"), seedz=np.array(sj["seedz"], bool), text=sj["text"],
                       su=[segment._len(t.strip(), lang) for t in sj["text"]])
 
 
-def step(h, c, own, units, lam, off, th, capn, capp):
+def step(h, c, own, units, lam, off, th, capn, capp, cx=None):
     """一句话之后的热度，以及这句话是否因为热度按成人语境翻。用的就是 dialogue_entry.heat_step。"""
-    return de.heat_step(h, c, own, units, lam, off, th, capn, capp, EXIT)
+    return de.heat_step(h, c, own, units, lam, off, th, capn, capp, EXIT, cx)
 
 
-def heat(s, own, units, lam, off, th, capn, capp):
+def heat(s, own, units, lam, off, th, capn, capp, sx=None):
     out, h = [], 0.0
-    for c, o, u in zip(s, own, units):
-        h, warm = step(h, c, o, u, lam, off, th, capn, capp)
+    for c, o, u, cx in zip(s, own, units, sx or s):
+        h, warm = step(h, c, o, u, lam, off, th, capn, capp, cx)
         out.append(warm)
     return out
 
@@ -74,7 +77,7 @@ def evaluate(lang, p, which):
     for d in DATA[lang]["D"]:
         if d["held"] != (which == "held"):
             continue
-        res = [a or b for a, b in zip(heat(d["s"], d["own"], d["u"], *p), d["base"])]
+        res = [a or b for a, b in zip(heat(d["s"], d["own"], d["u"], *p, sx=d["sx"]), d["base"])]
         first = True
         for r, a, s in zip(d["rows"], res, d["s"]):
             if de.kind(r) == "intimate":
@@ -104,7 +107,7 @@ def stream_fp(lang, p):
         if d["seedz"][i]:  # 字幕里真的床戏附近不算
             h = 0.0
             continue
-        h, warm = step(h, float(c), False, d["su"][i], lam, off, th, capn, capp)
+        h, warm = step(h, float(c), False, d["su"][i], lam, off, th, capn, capp, float(d["stream_x"][i]))
         if warm:
             n += 1
             ex.append(i)

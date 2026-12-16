@@ -28,6 +28,7 @@ ROOT = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(ROOT / "tests" / "adult_dialogue")]
 import adult_lexicon  # noqa: E402
 import intimacy_score  # noqa: E402
+import intimacy_ft  # noqa: E402
 import segment  # noqa: E402
 
 LANGS = ("en", "ja", "vi", "lo", "th", "zh", "ko")  # 重点五语在前（R25）
@@ -44,6 +45,7 @@ HEAT_LAMBDA, HEAT_OFF, HEAT_THETA, HEAT_CAP_NEG, HEAT_CAP_POS = 0.9, 0.25, 1.0, 
 HEAT_EXIT = 0.0  # 长句（超过 LONG_UNITS）的分数低于这个（不在普通句子最像的那 1% 里）：话题换了，热度清零
 HEAT_DOUBT = -1.0  # 词表认定是成人话、但整句分数低到这个数以下，而且前面没在聊这些：多半是听错字或在讲别的事（人名、新闻、转述），不算
 HEAT_CAP_LINE = 0.95  # 词表没认定的一句话最多把热度抬高这么多（低于门槛：单独一句进不去，至少要连着两句）……
+HEAT_EXIT_FT = 0.8  # D-009：看上下文的分到这么高，才拿它（而不是字面分）判“长句话题换了”
 HEAT_SINGLE = 1.5  # ……除非这句的分数高到这个数（普通句子里大约十万句才有一句），才可以单独一句就进
 
 
@@ -61,6 +63,7 @@ class Ctx:
         self.last_at = None
         self.last_key = None
         self.last_result = False
+        self.history = collections.deque(maxlen=intimacy_ft.CTX_TURNS)  # 前面几句原文（看上下文的打分用）
 
     def prime(self, now=0):
         """设成“上一句刚说过明确的成人话”的状态（成人对话测试集逐句单独测时的设定）。"""
@@ -82,19 +85,34 @@ class Ctx:
         """识别出来的字（不是打字的原文）进来时走这里；目前和 observe 相同，老挝语的泰文写法在这里处理。"""
         return self.observe(text, lang, now)
 
+    def scores(self, text, lang):
+        """这句话的 (校准分, 热度扣分, 字面分, 判“话题换了”用的分)：字面分和看上下文的分（这语言接了的话）取较大的，
+        扣分用这语言自己的；“听错字”只看字面分；“长句话题换了”平时看字面分，看上下文的分有把握（≥HEAT_EXIT_FT）时看它——
+        看上下文的分会被前面的亲密话带高，一律用它普通长句退不出来（场景“成人对话后一句犹犹豫豫的长句”，那句 0.69），
+        一律只看字面分泰语的长床上话又老被清零（第二版试算暗示句盲测 72→50%）。"""
+        c = intimacy_score.score(text, lang)
+        cf = intimacy_ft.score(text, lang, list(self.history))
+        if cf is None:
+            return c, HEAT_OFF, c, c
+        if c is None:
+            return cf, intimacy_ft.off(lang), cf, cf
+        return max(c, cf), intimacy_ft.off(lang), c, (cf if cf >= HEAT_EXIT_FT else c)
+
     def _observe(self, text, lang, now):
         own = adult_lexicon.is_adult(text, lang)
-        c = intimacy_score.score(text, lang)
         if self.last_at is not None and now - self.last_at > WINDOW_MS:
             self.heat = 0.0
+            self.history.clear()  # 隔了很久：前面的话和这句没关系了
         self.last_at = now
-        if (own and c is not None and c < HEAT_DOUBT and self.heat <= 0.0
+        c, off, c_lit, c_exit = self.scores(text, lang)
+        self.history.append(text)
+        if (own and c_lit is not None and c_lit < HEAT_DOUBT and self.heat <= 0.0
                 and not any(a and now - t <= WINDOW_MS for t, a in self.recent)):
             own = False  # 冷启动时一句明显的普通话里冒出一个成人词：不凭它进入
         result = self.observe_base(text, lang, now, own)
         warm = False
         if c is not None:
-            self.heat, warm = heat_step(self.heat, c, own, segment._len(text.strip(), lang))
+            self.heat, warm = heat_step(self.heat, c, own, segment._len(text.strip(), lang), off=off, c_exit=c_exit)
         return result or warm
 
     def observe_base(self, text, lang, now, own=None):
@@ -129,12 +147,16 @@ class Ctx:
         return result
 
 
-def heat_step(h, c, own, units, lam=HEAT_LAMBDA, off=HEAT_OFF, theta=HEAT_THETA, cap_neg=HEAT_CAP_NEG, cap_pos=HEAT_CAP_POS, exit_below=HEAT_EXIT):
+def heat_step(h, c, own, units, lam=HEAT_LAMBDA, off=HEAT_OFF, theta=HEAT_THETA, cap_neg=HEAT_CAP_NEG, cap_pos=HEAT_CAP_POS, exit_below=HEAT_EXIT,
+              c_exit=None):
     """一句话之后的热度，以及这句话是否因为热度按成人语境翻（mt/AdultContext.observe 里同一段）。
-    c 这句话的校准分；own 词表认定是成人话；units 句子长度（和分句同一种算法）。"""
+    c 这句话的校准分；own 词表认定是成人话；units 句子长度（和分句同一种算法）。
+    c_exit 判“长句明显是普通话、话题换了”用的分（D-009 见 Ctx.scores），默认同 c。"""
+    if c_exit is None:
+        c_exit = c
     e = cap_pos if own else min(cap_pos if c >= HEAT_SINGLE else HEAT_CAP_LINE, max(-cap_neg, c - off))
     h = min(cap_pos, max(0.0, lam * h + e))
-    if not own and units > LONG_UNITS and c < exit_below:  # 长句、明显是普通话：话题换了
+    if not own and units > LONG_UNITS and c_exit < exit_below:  # 长句、明显是普通话：话题换了
         h = 0.0
     return h, h > theta and (own or units <= PASSAGE_UNITS)  # 一大段话只看自己有没有明确成人说法
 

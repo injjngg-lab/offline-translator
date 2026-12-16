@@ -36,5 +36,7 @@ class TranslatorApp : Application() {
             // 中文同音纠错依赖术语表里的中文说法
             com.offlinetranslator.app.asr.ChineseHomophoneFixer.load(this)
         }, "load-glossary").start()
+        // 看上下文的打分小模型（约 130 MB，下载了才加载；单独一个线程，不拖慢术语表等）
+        Thread({ com.offlinetranslator.app.mt.ContextScorerLoader.loadIfInstalled(this, models) }, "load-context-scorer").start()
     }
 }

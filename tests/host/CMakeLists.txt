@@ -18,3 +18,7 @@ add_subdirectory(${LLAMA_DIR} build-llama)
 add_executable(mt_cli mt_cli.cpp ${CORE_DIR}/translator_core.cpp)
 target_include_directories(mt_cli PRIVATE ${CORE_DIR} ${LLAMA_DIR}/include ${LLAMA_DIR}/ggml/include)
 target_link_libraries(mt_cli PRIVATE llama ggml)
+# 亲密程度打分小模型（和 App 同一份推理代码）
+add_executable(intimacy_cli intimacy_cli.cpp ${CORE_DIR}/intimacy_core.cpp)
+target_include_directories(intimacy_cli PRIVATE ${CORE_DIR} ${LLAMA_DIR}/include ${LLAMA_DIR}/ggml/include)
+target_link_libraries(intimacy_cli PRIVATE llama ggml)

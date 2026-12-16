@@ -39,6 +39,12 @@ class SampleHistory(capacity: Int) {
  * 和正式识别一字不差（100%）；提前切了但用户接着说、白算的 中 22%、泰 13%、越 41%。提前那路取 0.5 秒（提前 0.5 秒）命中率
  * 低一些（81/89/68%）、白算多一些（30/17/50%）。D-005 只提前识别时取 0.6 秒；D-006 连翻译也提前做，提前量能用满，改取 0.5 秒
  * （见 ConversationController.earlySilenceFor）。
+ *
+ * D-009：句中停顿在“提前那路的停顿 ~ 正式停顿”之间（比如 0.6～0.9 秒）时，提前那路会把一句切成两段，正式那路却是一整段。
+ * 原来候选只截最后一段，永远对不上，整句白算。现在候选从“正式那路上次切句以来第一段提前段”的起点截起（[from]），
+ * 正式那段从同一处开始（两路是同一个模型、同样的开始判断），就能对上。实测（同上，real-zh/real-en 各 200 组，提前 0.5 秒）：
+ * 能用提前结果的句子 中 83→96%、英 71→94%，仍 100% 一字不差；白算 中 29→17%、英 45→27%；
+ * 连翻译一起提前时平均每句少等 中 424→493 ms、英 364→484 ms（中句翻译 0.7 秒）。
  */
 class EarlyCut(private val sampleRate: Int) {
     /** 正式段终点 − 提前段终点（采样），自校准 */
@@ -46,24 +52,35 @@ class EarlyCut(private val sampleRate: Int) {
         private set
     private var lastStart = -1L
     private var lastLen = 0
+    /** 正式那路上次切句以来，第一段提前段的起点（没有就是 -1） */
+    private var chainStart = -1L
 
-    /** 提前那路切出一段 [start, start+len)：记下来，返回候选音频的终点（不含） */
+    /** 提前那路切出一段 [start, start+len)：记下来，返回候选音频的终点（不含）；候选的起点用 [from] */
     fun onEarly(start: Long, len: Int): Long {
+        if (chainStart < 0 || start < chainStart) chainStart = start
         lastStart = start
         lastLen = len
         return start + len + shift
     }
 
-    /** 正式那路切出一段：起点和最近一次提前段相同、终点只晚一点点（≤0.1 秒）时，校准 [shift] */
+    /** 最近一次 [onEarly] 之后，候选音频（补录之前）的起点：本句第一段提前段的起点 */
+    fun from(): Long = if (chainStart >= 0) chainStart else lastStart
+
+    /**
+     * 正式那路切出一段：起点和本句第一段提前段相同、终点只比最近一段提前段晚一点点（≤0.1 秒）时，校准 [shift]。
+     * 之后重新开始记下一句。
+     */
     fun onFinal(start: Long, len: Int) {
-        if (start == lastStart) {
+        if (lastStart >= 0 && start == from()) {
             val d = (start + len) - (lastStart + lastLen)
             if (d >= 0 && d <= sampleRate / 10) shift = d.toInt()
         }
         lastStart = -1L
+        chainStart = -1L
     }
 
     fun reset() {
         lastStart = -1L
+        chainStart = -1L
     }
 }

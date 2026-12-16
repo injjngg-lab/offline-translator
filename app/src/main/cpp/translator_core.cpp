@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
+#include <cstring>
 #include <vector>
 
 #include "llama.h"
@@ -17,14 +18,87 @@
 #endif
 
 namespace {
-void batch_set_tokens(llama_batch_ext *batch, llama_seq_id seq, const llama_token *tokens, int32_t n, llama_pos pos0) {
+// all_logits：每个位置都要 logits（投机解码时主模型批量验证用），否则只要最后一个
+void batch_set_tokens(llama_batch_ext *batch, llama_seq_id seq, const llama_token *tokens, int32_t n, llama_pos pos0,
+                      bool all_logits = false) {
     llama_batch_ext_clear(batch);
     for (int32_t i = 0; i < n; ++i) {
         const int32_t idx = llama_batch_ext_add_token(batch, seq, tokens[i]);
         const llama_pos pos = pos0 + i;
         llama_batch_ext_set_pos(batch, idx, &pos);
+        if (all_logits && i < n - 1) llama_batch_ext_set_output_logits(batch, idx, true);
     }
     llama_batch_ext_set_output_logits(batch, n - 1, true);
+}
+
+// 草稿模型取词元：和主模型一样先按最近 last_n 个生成的词元做重复惩罚（llama 的 penalties：正的除、负的乘），
+// 再取最大的。草稿猜得准不准只影响接受率、不影响输出；不做惩罚时 1.8B 自己给自己当草稿接受率只有九成出头。
+// 会改动 logits（草稿上下文自己的输出缓冲，取完就不用了）
+llama_token draft_pick(float *logits, int n_vocab, const llama_token *hist, int n_hist, int last_n, float penalty) {
+    std::vector<llama_token> seen(hist + std::max(0, n_hist - last_n), hist + n_hist);
+    std::sort(seen.begin(), seen.end());
+    seen.erase(std::unique(seen.begin(), seen.end()), seen.end());
+    for (llama_token t : seen) {
+        if (t < 0 || t >= n_vocab) continue;
+        logits[t] = logits[t] <= 0 ? logits[t] * penalty : logits[t] / penalty;
+    }
+    int best = 0;
+    for (int i = 1; i < n_vocab; ++i)
+        if (logits[i] > logits[best]) best = i;
+    return best;
+}
+
+// 两个模型能不能一个当另一个的草稿：词表大小、特殊词元、抽查的词元文本都一样才行
+bool same_vocab(const llama_vocab *a, const llama_vocab *b, std::string &why) {
+    const int n = llama_vocab_n_tokens(a);
+    if (n != llama_vocab_n_tokens(b)) { why = "词表大小不同 " + std::to_string(n) + " vs " + std::to_string(llama_vocab_n_tokens(b)); return false; }
+    if (llama_vocab_type(a) != llama_vocab_type(b)) { why = "分词方式不同"; return false; }
+    if (llama_vocab_bos(a) != llama_vocab_bos(b) || llama_vocab_eos(a) != llama_vocab_eos(b) || llama_vocab_eot(a) != llama_vocab_eot(b)) {
+        why = "BOS/EOS/EOT 不同"; return false;
+    }
+    // 前 512 个（特殊词元、字节）、每隔 97 个抽一个、最后 512 个（后加的特殊词元）
+    auto check = [&](int t) {
+        const char *x = llama_vocab_get_text(a, t), *y = llama_vocab_get_text(b, t);
+        if ((x == nullptr) != (y == nullptr) || (x && std::strcmp(x, y) != 0)) { why = "词元 " + std::to_string(t) + " 文本不同"; return false; }
+        if (llama_vocab_is_eog(a, t) != llama_vocab_is_eog(b, t)) { why = "词元 " + std::to_string(t) + " 是否结束符不同"; return false; }
+        return true;
+    };
+    for (int t = 0; t < n; t += (t < 512 || t >= n - 512) ? 1 : 97)
+        if (!check(t)) return false;
+    return true;
+}
+
+// 把一段文字切成词元（add_special：加 BOS 等；parse_special：把 <|...|> 这类写法认成特殊词元。模型生成的文字两个都不要）
+std::vector<llama_token> tokenize_text(const llama_vocab *v, const std::string &s, bool add_special, bool parse_special) {
+    if (s.empty() && !add_special) return {};
+    int n = llama_tokenize(v, s.c_str(), (int32_t) s.size(), nullptr, 0, add_special, parse_special);
+    if (n >= 0) return {};
+    std::vector<llama_token> out(-n);
+    n = llama_tokenize(v, s.c_str(), (int32_t) s.size(), out.data(), (int32_t) out.size(), add_special, parse_special);
+    if (n < 0) return {};
+    out.resize(n);
+    return out;
+}
+
+// 一个词元的原始字节（特殊词元不出字）
+std::string token_bytes(const llama_vocab *v, llama_token t) {
+    char buf[256];
+    const int n = llama_token_to_piece(v, t, buf, sizeof(buf), 0, false);
+    return n > 0 ? std::string(buf, n) : std::string();
+}
+
+// 整段都是合法 UTF-8（开头不是半个字、结尾不缺字节）
+bool utf8_whole(const std::string &s) {
+    size_t i = 0;
+    while (i < s.size()) {
+        const unsigned char c = (unsigned char) s[i];
+        const int need = (c & 0x80) == 0 ? 1 : (c & 0xE0) == 0xC0 ? 2 : (c & 0xF0) == 0xE0 ? 3 : (c & 0xF8) == 0xF0 ? 4 : 0;
+        if (need == 0 || i + need > s.size()) return false;
+        for (int j = 1; j < need; ++j)
+            if (((unsigned char) s[i + j] & 0xC0) != 0x80) return false;
+        i += need;
+    }
+    return true;
 }
 }  // namespace
 
@@ -42,6 +116,14 @@ size_t complete_utf8_prefix(const std::string &s) {
 
 TranslatorEngine::~TranslatorEngine() {
     cancel_ = true;
+    // 先摘掉自己借来的草稿，再让借了本引擎模型的引擎摘掉草稿（会等它们正在进行的生成结束），最后才释放模型
+    detach_draft();
+    std::vector<TranslatorEngine *> bs;
+    {
+        std::lock_guard<std::mutex> g(reg_mu_);
+        bs.swap(borrowers_);
+    }
+    for (auto *b : bs) b->detach_draft();
     std::lock_guard<std::mutex> lock(mu_);
     if (ctx_) llama_free(ctx_);
     if (model_) llama_model_free(model_);
@@ -66,6 +148,8 @@ bool TranslatorEngine::load(const std::string &path, int n_threads, int n_ctx, i
     if (!ctx_) { LOGE("failed to create context"); return false; }
     vocab_ = llama_model_get_vocab(model_);
     n_ctx_ = n_ctx;
+    n_threads_ = (int) cp.n_threads;
+    n_threads_batch_ = (int) cp.n_threads_batch;
     const char *t = llama_model_chat_template(model_, nullptr);
     if (t) tmpl_ = t;
     // 记一行实际用上的 CPU 加速（DOTPROD / MATMUL_INT8(i8mm) / REPACK 等）和线程数，真机 logcat 搜 TranslatorCore 就能核对
@@ -73,9 +157,77 @@ bool TranslatorEngine::load(const std::string &path, int n_threads, int n_ctx, i
     return true;
 }
 
+bool TranslatorEngine::attach_draft(TranslatorEngine *owner, int n_draft) {
+    if (owner == nullptr || owner == this) return false;
+    detach_draft();
+    std::lock_guard<std::mutex> lock(mu_);
+    if (!ctx_ || !owner->model_) return false;
+    std::string why;
+    const llama_vocab *dv = llama_model_get_vocab(owner->model_);
+    const bool same = same_vocab(vocab_, dv, why);
+    // 词表不一致：两边都是字节级 BPE（任何文字都能切、切出的词元能原样还原成字节）才能按文字转换
+    const bool text_ok = llama_vocab_type(vocab_) == LLAMA_VOCAB_TYPE_BPE && llama_vocab_type(dv) == LLAMA_VOCAB_TYPE_BPE;
+    if (!same && !text_ok) {
+        LOGE("draft model not used: vocab mismatch (%s), not both byte-level BPE", why.c_str());
+        return false;
+    }
+    {
+        std::lock_guard<std::mutex> g(owner->reg_mu_);
+        owner->borrowers_.push_back(this);
+    }
+    draft_owner_ = owner;
+    draft_model_ = owner->model_;
+    draft_vocab_ = dv;
+    draft_ctx_failed_ = false;
+    draft_text_ = !same || force_text_draft_;
+    if (eog_guess_ < 0) eog_guess_ = llama_vocab_eot(vocab_) != LLAMA_TOKEN_NULL ? llama_vocab_eot(vocab_) : llama_vocab_eos(vocab_);
+    set_n_draft(n_draft);
+    LOGI("draft attached: n_draft=%d mode=%s%s%s", n_draft_, draft_text_ ? "text" : "token",
+         same ? "" : " (vocab differs: ", same ? "" : (why + ")").c_str());
+    return true;
+}
+
+bool TranslatorEngine::ensure_draft_ctx_locked() {
+    if (draft_ctx_) return true;
+    if (!draft_model_ || draft_ctx_failed_) return false;
+    llama_context_params cp = llama_context_default_params();
+    cp.n_ctx = (uint32_t) n_ctx_;       // 要装下和主模型一样长的提示词 + 译文
+    cp.n_batch = (uint32_t) n_ctx_;
+    cp.n_threads = n_threads_;
+    cp.n_threads_batch = n_threads_batch_;
+    cp.n_seq_max = 1;
+    draft_ctx_ = llama_init_from_model(draft_model_, cp);
+    if (!draft_ctx_) { LOGE("failed to create draft context, speculation off"); draft_ctx_failed_ = true; return false; }
+    draft_toks_.clear();
+    return true;
+}
+
+void TranslatorEngine::free_draft_locked() {
+    if (draft_ctx_) llama_free(draft_ctx_);
+    draft_ctx_ = nullptr;
+    draft_model_ = nullptr;
+    draft_vocab_ = nullptr;
+    draft_text_ = false;
+    draft_toks_.clear();
+    if (draft_owner_) {
+        // 持有本引擎 mu_ 时出借方不会被析构完（它的析构要先拿到本引擎的 mu_ 来摘草稿），这里访问它是安全的
+        std::lock_guard<std::mutex> g(draft_owner_->reg_mu_);
+        auto &v = draft_owner_->borrowers_;
+        v.erase(std::remove(v.begin(), v.end(), this), v.end());
+    }
+    draft_owner_ = nullptr;
+}
+
+void TranslatorEngine::detach_draft() {
+    std::lock_guard<std::mutex> lock(mu_);
+    free_draft_locked();
+}
+
 void TranslatorEngine::clear_all_slots() {
     if (ctx_) llama_memory_clear(llama_get_memory(ctx_), true);
     for (auto &s : slots_) { s.toks.clear(); s.stable = 0; }
+    if (draft_ctx_) llama_memory_clear(llama_get_memory(draft_ctx_), true);
+    draft_toks_.clear();
 }
 
 std::string TranslatorEngine::formatted_prompt(const std::string &user) const {
@@ -203,6 +355,13 @@ std::string TranslatorEngine::generate_tokens(const std::string &user_prompt, in
     stats_.n_reused = n_keep;
 
     std::string out;
+    // 贪心 + 挂了草稿：走投机解码（只有贪心时输出才和不投机逐字相同，采样时不用）
+    if (draft_model_ && temp_ <= 0.0f && n_draft_ > 0 && ensure_draft_ctx_locked()) {
+        generate_speculative(smpl, batch, s_id, user_prompt, tokens, n_keep, max_tokens, on_token, out);
+        llama_batch_ext_free(batch);
+        llama_sampler_free(smpl);
+        return out.substr(0, complete_utf8_prefix(out));
+    }
     int n_pos = n_keep;
     int n_tokens = n_prompt - n_keep;
     // 送进模型的 token（成功算完后记入这份缓存，之后的句子据此找公共前缀）
@@ -237,4 +396,233 @@ std::string TranslatorEngine::generate_tokens(const std::string &user_prompt, in
     llama_batch_ext_free(batch);
     llama_sampler_free(smpl);
     return out.substr(0, complete_utf8_prefix(out));
+}
+
+// 投机解码（贪心）：
+//   1. 第一步和不投机完全一样：主模型读提示词、取第一个词元、回调（首字时间不变）；
+//   2. 之后每轮：草稿模型先把自己的 KV 追上（复用上一句留下的提示词前缀），再逐个猜 k 个词元；
+//      主模型把 [上一个词元, 猜的 k 个] 一次算完（每个位置都要 logits），
+//      从前往后对每个位置用同一个采样器链（重复惩罚 + 贪心）取词元——链里每次 accept 的就是已接受的历史，
+//      所以每个位置的惩罚和不投机时一模一样；取到的和草稿一致就接着看下一个，不一致就以主模型取到的为准、本轮结束；
+//      全部一致时最后一个位置再白得一个词元；
+//   3. 主模型 KV 里没被接受的位置用 llama_memory_seq_rm 删掉；草稿 KV 下一轮按公共前缀自动回滚。
+// 每个被接受的词元依次回调一次，EOG、max_tokens、cancel 的处理和不投机一致。
+//
+// 词表不一致（draft_text_）时第 2a 步换成按文字转换（arXiv 2502.05202 的 SLEM / HF 的 Universal Assisted Generation），
+// 第 2b、3 步完全不变，所以输出仍然只由主模型自己的取词决定、和不投机逐字相同：
+//   - 草稿用它自己的聊天模板渲染同一条消息，草稿 KV 的内容 = 草稿提示词词元 + 草稿分词(主模型已生成的文字 S)，
+//     每轮重新切一遍 S，和 KV 里已有的按公共前缀复用、多余的删掉；
+//   - 草稿贪心猜 k 个（草稿词表的）词元 → 还原成文字 D，末尾半个字截掉；
+//   - 用主模型分词把 D 切成候选：把主模型最后一个词元的文字拼在 D 前面一起切（D 可能接在一个词的半中间），
+//     切出来第一个就是那个词元就取后面的，否则只切 D；草稿猜到结束符时候选末尾加主模型的结束符；最多 k 个。
+//   - S 末尾是半个字（主模型按字节出词元、还没出完）时这一轮不猜，下一轮再说。
+void TranslatorEngine::generate_speculative(llama_sampler *smpl, llama_batch_ext *batch, int s_id, const std::string &user_prompt,
+                                            const std::vector<llama_token> &tokens, int n_keep, int max_tokens,
+                                            const std::function<bool(const char *, size_t)> &on_token, std::string &out) {
+    using clk = std::chrono::steady_clock;
+    auto ms = [](clk::time_point a, clk::time_point b) { return std::chrono::duration<double, std::milli>(b - a).count(); };
+    const int n_prompt = (int) tokens.size();
+    const int n_vocab = llama_vocab_n_tokens(vocab_);
+    llama_memory_t mem = llama_get_memory(ctx_);
+    llama_memory_t dmem = llama_get_memory(draft_ctx_);
+    Slot &slot = slots_[s_id];
+
+    // 交出一个取到的词元；返回 false = 到此为止（EOG / 调用方要停 / 取消）
+    auto emit = [&](llama_token tok) -> bool {
+        stats_.n_gen++;
+        if (llama_vocab_is_eog(vocab_, tok)) { eog_guess_ = tok; return false; }
+        char buf[256];
+        int n = llama_token_to_piece(vocab_, tok, buf, sizeof(buf), 0, false);
+        if (n < 0) n = 0;
+        if (n > 0) out.append(buf, n);
+        if (on_token && !on_token(buf, (size_t) n)) return false;
+        return !cancel_;
+    };
+
+    if (max_tokens <= 0 || cancel_) return;
+    // 1. 主模型读提示词（batch 里已放好提示词里没复用上的部分）
+    auto t0 = clk::now();
+    if (llama_process(ctx_, LLAMA_PROCESS_TYPE_DECODE, batch)) {
+        LOGE("decode failed");
+        clear_all_slots();
+        return;
+    }
+    slot.toks.insert(slot.toks.end(), tokens.begin() + n_keep, tokens.end());
+    auto t1 = clk::now();
+    stats_.prefill_ms += ms(t0, t1);
+    llama_token tok = llama_sampler_sample(smpl, ctx_, -1);
+    stats_.sample_ms += ms(t1, clk::now());
+    if (!emit(tok)) return;
+
+    // seq：提示词 + 已取到的全部词元；主模型 KV 里是 seq 去掉最后一个（n_pos 个），最后一个下一轮才送进去
+    std::vector<llama_token> seq(tokens);
+    seq.push_back(tok);
+    int n_pos = n_prompt;
+    bool draft_ok = true;
+    llama_batch_ext *dbatch = llama_batch_ext_init(draft_ctx_);
+    std::vector<llama_token> drafts, vb, hist;
+    drafts.reserve(kMaxDraft);
+    vb.reserve(kMaxDraft + 1);
+    // 文字路径：草稿自己的提示词（草稿的聊天模板渲染同一条消息，草稿词表切）
+    std::vector<llama_token> dprompt, dseq, dguess;
+    if (draft_text_) {
+        auto d0 = clk::now();
+        dprompt = tokenize_text(draft_vocab_, draft_owner_->formatted_prompt(user_prompt), true, true);
+        if (dprompt.empty()) draft_ok = false;
+        stats_.draft_ms += ms(d0, clk::now());
+    }
+
+    while (!cancel_ && stats_.n_gen < max_tokens) {
+        // 2a. 草稿：最多猜到 max_tokens 为止（本轮最多取 k+1 个）
+        const int k = std::min(n_draft_, max_tokens - stats_.n_gen - 1);
+        drafts.clear();
+        if (draft_ok && k > 0 && draft_text_) {
+            auto d0 = clk::now();
+            draft_text_round(dbatch, dprompt, out, seq.back(), k, dseq, dguess, drafts, draft_ok);
+            stats_.draft_ms += ms(d0, clk::now());
+        } else if (draft_ok && k > 0) {
+            auto d0 = clk::now();
+            // 草稿 KV 和 seq 的公共前缀（上一句的提示词前缀、本句已接受的部分）留着，其余删掉重算；至少重算最后一个拿 logits
+            const int lim = std::min((int) draft_toks_.size(), (int) seq.size() - 1);
+            int c = 0;
+            while (c < lim && draft_toks_[c] == seq[c]) ++c;
+            if (c == 0 || !llama_memory_seq_rm(dmem, 0, c, -1)) {
+                llama_memory_seq_rm(dmem, 0, -1, -1);
+                c = 0;
+            }
+            draft_toks_.resize(c);
+            batch_set_tokens(dbatch, 0, seq.data() + c, (int) seq.size() - c, c);
+            std::vector<llama_token> fed(seq.begin() + c, seq.end());
+            for (int j = 0; j < k; ++j) {
+                if (llama_process(draft_ctx_, LLAMA_PROCESS_TYPE_DECODE, dbatch)) {
+                    // 草稿出错不影响正确性：本句剩下的部分不再投机，草稿 KV 清空
+                    LOGE("draft decode failed, speculation off for this request");
+                    llama_memory_clear(dmem, true);
+                    draft_toks_.clear();
+                    drafts.clear();
+                    draft_ok = false;
+                    break;
+                }
+                draft_toks_.insert(draft_toks_.end(), fed.begin(), fed.end());
+                // 重复惩罚的历史 = 本句已生成的 + 这一轮已猜的（和主模型采样器链里 accept 过的一样）
+                hist.assign(seq.begin() + n_prompt, seq.end());
+                hist.insert(hist.end(), drafts.begin(), drafts.end());
+                const llama_token d = draft_pick(llama_get_logits_ith(draft_ctx_, -1), n_vocab, hist.data(), (int) hist.size(),
+                                                 kPenaltyLastN, kPenaltyRepeat);
+                drafts.push_back(d);
+                if (llama_vocab_is_eog(vocab_, d) || j + 1 == k) break;  // 猜到结束符就不用再往后猜了
+                batch_set_tokens(dbatch, 0, &d, 1, (int) draft_toks_.size());
+                fed.assign(1, d);
+            }
+            stats_.draft_ms += ms(d0, clk::now());
+        }
+
+        // 2b. 主模型一次验证 [上一个词元, 草稿...]，每个位置都要 logits
+        vb.assign(1, seq.back());
+        vb.insert(vb.end(), drafts.begin(), drafts.end());
+        batch_set_tokens(batch, s_id, vb.data(), (int) vb.size(), n_pos, true);
+        auto v0 = clk::now();
+        if (llama_process(ctx_, LLAMA_PROCESS_TYPE_DECODE, batch)) {
+            LOGE("decode failed");
+            clear_all_slots();
+            break;
+        }
+        auto v1 = clk::now();
+        stats_.decode_ms += ms(v0, v1);
+        stats_.n_verify++;
+        stats_.n_draft += (int) drafts.size();
+
+        int m = 0;          // 被接受的草稿个数
+        bool stop = false;
+        for (int i = 0; i < (int) vb.size(); ++i) {
+            const llama_token t = llama_sampler_sample(smpl, ctx_, i);
+            seq.push_back(t);
+            if (!emit(t) || stats_.n_gen >= max_tokens) { stop = true; if (i < (int) drafts.size() && t == drafts[i]) ++m; break; }
+            if (i < (int) drafts.size() && t == drafts[i]) { ++m; continue; }
+            break;  // 草稿猜错（或全部猜对后白得的那个）：以主模型取到的为准，本轮结束
+        }
+        stats_.sample_ms += ms(v1, clk::now());
+        stats_.n_accept += m;
+
+        // 3. 主模型 KV：[上一个词元, 被接受的 m 个草稿] 有效，后面的删掉
+        slot.toks.insert(slot.toks.end(), vb.begin(), vb.begin() + m + 1);
+        n_pos += m + 1;
+        if (m + 1 < (int) vb.size()) llama_memory_seq_rm(mem, s_id, n_pos, -1);
+        if (stop) break;
+    }
+    llama_batch_ext_free(dbatch);
+}
+
+void TranslatorEngine::draft_text_round(llama_batch_ext *dbatch, const std::vector<llama_token> &dprompt, const std::string &S,
+                                        llama_token last, int k, std::vector<llama_token> &dseq, std::vector<llama_token> &dguess,
+                                        std::vector<llama_token> &cand, bool &draft_ok) {
+    cand.clear();
+    dguess.clear();
+    // S 末尾是半个字（主模型按字节出的词元还没凑齐一个字）：切不出正确的草稿词元，这一轮不猜，下一轮再说
+    if (complete_utf8_prefix(S) != S.size()) return;
+    llama_memory_t dmem = llama_get_memory(draft_ctx_);
+    const int n_dvocab = llama_vocab_n_tokens(draft_vocab_);
+    // 草稿 KV 应有的内容：草稿提示词 + 草稿分词(S)。每轮重切 S（BPE 末尾那个词可能随后面的字变），按公共前缀复用
+    const std::vector<llama_token> dgen = tokenize_text(draft_vocab_, S, false, false);
+    dseq.assign(dprompt.begin(), dprompt.end());
+    dseq.insert(dseq.end(), dgen.begin(), dgen.end());
+    if ((int) dseq.size() + k > n_ctx_) return;  // 草稿上下文装不下（草稿词表切得更碎的极端情况）：这一轮不猜
+    const int lim = std::min((int) draft_toks_.size(), (int) dseq.size() - 1);
+    int c = 0;
+    while (c < lim && draft_toks_[c] == dseq[c]) ++c;
+    if (c == 0 || !llama_memory_seq_rm(dmem, 0, c, -1)) {
+        llama_memory_seq_rm(dmem, 0, -1, -1);
+        c = 0;
+    }
+    draft_toks_.resize(c);
+    batch_set_tokens(dbatch, 0, dseq.data() + c, (int) dseq.size() - c, c);
+    std::vector<llama_token> fed(dseq.begin() + c, dseq.end()), hist;
+    bool deog = false;
+    for (int j = 0; j < k; ++j) {
+        if (llama_process(draft_ctx_, LLAMA_PROCESS_TYPE_DECODE, dbatch)) {
+            // 草稿出错不影响正确性：本句剩下的部分不再投机，草稿 KV 清空
+            LOGE("draft decode failed, speculation off for this request");
+            llama_memory_clear(dmem, true);
+            draft_toks_.clear();
+            dguess.clear();
+            draft_ok = false;
+            return;
+        }
+        draft_toks_.insert(draft_toks_.end(), fed.begin(), fed.end());
+        // 重复惩罚的历史 = 草稿分词的已生成部分 + 这一轮已猜的（草稿词表里和主模型采样器链对应的那段）
+        hist.assign(dgen.begin(), dgen.end());
+        hist.insert(hist.end(), dguess.begin(), dguess.end());
+        const llama_token d = draft_pick(llama_get_logits_ith(draft_ctx_, -1), n_dvocab, hist.data(), (int) hist.size(),
+                                         kPenaltyLastN, kPenaltyRepeat);
+        if (llama_vocab_is_eog(draft_vocab_, d)) { deog = true; break; }  // 猜到结束符就不用再往后猜了
+        dguess.push_back(d);
+        if (j + 1 == k) break;
+        batch_set_tokens(dbatch, 0, &d, 1, (int) draft_toks_.size());
+        fed.assign(1, d);
+    }
+
+    // 草稿词元 → 文字 D：末尾半个字截掉；中间有坏字节（草稿乱出字节词元）就不给候选
+    std::string D;
+    for (llama_token d : dguess) D += token_bytes(draft_vocab_, d);
+    const size_t full = D.size();
+    D.resize(complete_utf8_prefix(D));
+    if (!D.empty() && utf8_whole(D)) {
+        // D 可能接在主模型最后一个词元的半个词后面：把那个词元的文字拼在前面一起切，第一个切出来还是它就取后面的；
+        // 否则（拼起来后边界变了）只切 D
+        const std::string lt = token_bytes(vocab_, last);
+        bool done = false;
+        if (!lt.empty() && utf8_whole(lt)) {
+            std::vector<llama_token> t = tokenize_text(vocab_, lt + D, false, false);
+            if (t.size() >= 2 && t[0] == last) {
+                cand.assign(t.begin() + 1, t.end());
+                done = true;
+            }
+        }
+        if (!done) cand = tokenize_text(vocab_, D, false, false);
+    } else if (!D.empty()) {
+        return;
+    }
+    // 草稿说到这里结束（而且 D 没被截掉字节）：候选末尾加主模型的结束符（主模型上次真正出的那个）
+    if (deog && D.size() == full && (int) cand.size() < k && eog_guess_ >= 0) cand.push_back(eog_guess_);
+    if ((int) cand.size() > k) cand.resize(k);
 }

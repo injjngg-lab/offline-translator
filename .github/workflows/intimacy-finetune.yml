@@ -15,7 +15,7 @@ permissions: { contents: write }
 
 env:
   BASE: intfloat/multilingual-e5-small
-  TAG: me5s-pair2   # D-008：2 轮、只冻底下 2 层（me5s-pair 是 1 轮、冻 4 层）
+  TAG: me5s-pair3   # D-009：同第二版（2 轮、只冻底下 2 层），修好转 GGUF 的位置表，加 llama.cpp（和 App 同一份代码）打分
   EPOCHS: '2'
   TRAIN_MIN: '75'   # 训练时间预算（分钟），到了按降到 0 的学习率收尾，不会再跑满被取消
   PY: /tmp/venv/bin/python
@@ -23,7 +23,7 @@ env:
 jobs:
   finetune:
     runs-on: ubuntu-latest
-    timeout-minutes: 170
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
       - name: 准备环境
@@ -56,6 +56,11 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
         run: |
           cd /tmp/ft
+          # 先把训练好的原始权重和输出头传上去：转换出错也不用重训（D-009 第三版就是转换报错、权重丢了重训的）
+          tar czf head-$TAG.tar.gz head.json ref.json
+          tar czf model-$TAG.tar.gz model
+          gh release view intimacy-exp >/dev/null 2>&1 || gh release create intimacy-exp --title "亲密程度打分模型实验" --notes "D-005 实验产物：微调后的小模型（GGUF）和测试分数，调试用" --prerelease
+          gh release upload intimacy-exp head-$TAG.tar.gz model-$TAG.tar.gz --clobber
           # 在副本上改（打分那一步还要用原样的 model/ 读回模型）
           rm -rf gguf-src && cp -r model gguf-src
           # 句向量的池化方式（平均）写进 GGUF：照 sentence-transformers 的目录格式放一个 1_Pooling
@@ -63,17 +68,44 @@ jobs:
           echo '{"word_embedding_dimension": 384, "pooling_mode_cls_token": false, "pooling_mode_mean_tokens": true, "pooling_mode_max_tokens": false}' > gguf-src/1_Pooling/config.json
           echo '[{"idx":0,"name":"0","path":"","type":"sentence_transformers.models.Transformer"},{"idx":1,"name":"1","path":"1_Pooling","type":"sentence_transformers.models.Pooling"}]' > gguf-src/modules.json
           $PY -c "from huggingface_hub import hf_hub_download as d; import shutil; shutil.copy(d('$BASE','sentencepiece.bpe.model'), 'gguf-src/sentencepiece.bpe.model')" || true
-          $PY -c "import json; p='gguf-src/config.json'; c=json.load(open(p)); print(c); c['architectures']=['XLMRobertaModel']; c.pop('pad_token_id', None); json.dump(c, open(p,'w'))"
+          # 按 XLMRobertaModel 转是为了用 sentencepiece 分词；但 e5-small 本身是 BERT（位置从 0 起），
+          # 转换脚本会按 pad_token_id 裁掉位置表前几行（XLM-R 的做法，D-008 第二版因此裁错 1 行，分数偏 0.3–1.4）。
+          # pad_token_id 不能改成 -1（写特殊词时报错），改成给转换脚本打补丁：XLMRobertaModel 初始化后不裁、位置表长度还原。
+          $PY -c "import json; p='gguf-src/config.json'; c=json.load(open(p)); print(c); c['architectures']=['XLMRobertaModel']; json.dump(c, open(p,'w'))"
+          $PY - <<'PYEOF'
+          p = '/tmp/llama.cpp/conversion/bert.py'
+          s = open(p).read()
+          a = "        super().__init__(dir_model, ftype, fname_out, hparams=hparams, **kwargs)\n        self._xlmroberta_tokenizer_init()\n"
+          assert s.count(a) == 1, 'XLMRobertaModel 初始化代码变了，补丁要改'
+          b = a + ("        # 补丁（本项目 intimacy-finetune.yml）：e5-small 是 BERT 位置，从 0 起，不裁位置表\n"
+                   "        if self._position_offset and 'max_position_embeddings' in self.hparams:\n"
+                   "            self.hparams['max_position_embeddings'] += self._position_offset\n"
+                   "        self._position_offset = None\n")
+          open(p, 'w').write(s.replace(a, b))
+          print('已打补丁：不裁位置表')
+          PYEOF
           ls -l gguf-src
           $PY /tmp/llama.cpp/convert_hf_to_gguf.py gguf-src --outfile intimacy-$TAG-q8_0.gguf --outtype q8_0
-          tar czf head-$TAG.tar.gz head.json ref.json
+          # 核对：位置表必须是完整 512 行
+          $PY -c "
+          import sys; sys.path.insert(0, '/tmp/llama.cpp/gguf-py')
+          from gguf import GGUFReader
+          r = GGUFReader('intimacy-$TAG-q8_0.gguf')
+          t = [x for x in r.tensors if x.name == 'position_embd.weight'][0]
+          print('position_embd', list(t.shape)); assert int(t.shape[1]) == 512, '位置表被裁了'
+          "
           ls -l
-          gh release view intimacy-exp >/dev/null 2>&1 || gh release create intimacy-exp --title "亲密程度打分模型实验" --notes "D-005 实验产物：微调后的小模型（GGUF）和测试分数，调试用" --prerelease
-          gh release upload intimacy-exp intimacy-$TAG-q8_0.gguf head-$TAG.tar.gz --clobber
-      - name: 打分（测试台词、各语 6 万句字幕流、Tatoeba）
-        timeout-minutes: 75
+          gh release upload intimacy-exp intimacy-$TAG-q8_0.gguf --clobber
+      - name: 编译和 App 同一份打分代码（intimacy_cli）
         run: |
-          $PY tests/bench/intimacy/finetune.py --phase score --base "$BASE" --neg /tmp/neg --out /tmp/ft
+          ABIS="" ./scripts/fetch-deps.sh
+          cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-host -j$(nproc) --target intimacy_cli
+      - name: 打分（测试台词、各语 6 万句字幕流、Tatoeba）
+        timeout-minutes: 150
+        run: |
+          $PY tests/bench/intimacy/finetune.py --phase score --base "$BASE" --neg /tmp/neg --out /tmp/ft \
+            --llama-cli "$PWD/build-host/intimacy_cli" --gguf /tmp/ft/intimacy-$TAG-q8_0.gguf
       - name: 上传分数（打分中途出错也把已打完的语言传上去）
         if: always()
         env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
@@ -81,6 +113,6 @@ jobs:
           cd /tmp/ft 2>/dev/null || { echo "没有训练产物"; exit 0; }
           ls sc-*.json >/dev/null 2>&1 || { echo "还没有任何语言打完分"; exit 0; }
           ls sc-*.json
-          tar czf scores-$TAG.tar.gz head.json ref.json sc-*.json stream-*.npy stream-*.json
+          tar czf scores-$TAG.tar.gz head.json ref.json sc-*.json stream-*.npy stream-*.json $(ls -d llama check-llama.json 2>/dev/null)
           gh release view intimacy-exp >/dev/null 2>&1 || gh release create intimacy-exp --title "亲密程度打分模型实验" --notes "D-005 实验产物：微调后的小模型（GGUF）和测试分数，调试用" --prerelease
           gh release upload intimacy-exp scores-$TAG.tar.gz --clobber

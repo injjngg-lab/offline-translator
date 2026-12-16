@@ -47,6 +47,10 @@ class DownloadCenter(private val context: Context, private val models: ModelMana
                         progress[pack.id] = p
                         DownloadService.refresh(context)
                     }
+                    // 看上下文的打分小模型：下载完马上在后台装上（不用重启 App；另起协程，不拖住下载状态的收尾）
+                    if (pack.id == ModelCatalog.INTIMACY_FT.id) {
+                        scope.launch { com.offlinetranslator.app.mt.ContextScorerLoader.loadIfInstalled(context, models) }
+                    }
                 } catch (e: CancellationException) {
                     paused[pack.id] = progress[pack.id] ?: 0f
                 } catch (e: Exception) {
