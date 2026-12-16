@@ -177,7 +177,10 @@ def cmd_gen(a):
 # ---------------------------------------------------------------- score
 def cmd_score(a):
     from e2e_bench import chrf, comet_scores  # noqa
+    from eval import clean  # noqa
     rows = [r for f in a.inputs for r in read_jsonl(f)]
+    for r in rows:   # 打分前再清一次（旧结果里可能留着 <think> 开头）
+        r["hyp"] = clean(r["hyp"])
     sc = comet_scores([(r["src"], r["hyp"], r["ref"]) for r in rows]) if not a.no_comet else [None] * len(rows)
     for r, c in zip(rows, sc):
         r["comet"] = None if c is None else round(c, 2)
