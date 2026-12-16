@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tests/bench"))
 import dialogue_entry as de  # noqa: E402
 import intimacy_score as sc  # noqa: E402
+import intimacy_ft  # noqa: E402
 
 OUT = ROOT / "app/src/test/resources/dialogue_entry_expected.json"
 HOT_MS, WINDOW_MS = de.HOT_MS, de.WINDOW_MS
@@ -121,6 +122,7 @@ def main():
         sys.exit("场景结论不对，没有生成：\n" + "\n".join(bad))
     OUT.write_text(json.dumps({"turn_gap_ms": de.TURN_GAP_MS, "scores": scores, "dialogues": dialogues, "scenarios": scenarios},
                               ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    intimacy_ft.save_cache()  # 场景句等缓存里原来没有、这次现算的分数写回 ft_cache.json（App 侧测试从这里读）
     n = sum(len(d["turns"]) for d in dialogues)
     print(f"{len(scores)} 句打分、{len(dialogues)} 段对话 {n} 句、{len(scenarios)} 个场景 → {OUT.relative_to(ROOT)}（{OUT.stat().st_size // 1024} KB）")
 

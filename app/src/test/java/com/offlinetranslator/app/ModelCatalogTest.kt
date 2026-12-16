@@ -180,7 +180,7 @@ class ModelCatalogTest {
     fun packsForPairIncludeEverythingNeeded() {
         val ids = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.TH), "u").map { it.id }
         assertEquals("泰语默认用系统朗读，中文需要 Matcha；中文+泰语的自动模式要 Whisper 复核语种",
-            listOf("vad", "asr-sensevoice", "asr-th-chaophraya", "asr-lid-whisper-base", "mt", "tts-zh"), ids)
+            listOf("vad", "asr-sensevoice", "asr-th-chaophraya", "asr-lid-whisper-base", "mt", "intimacy-ft", "tts-zh"), ids)
         val zhEn = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u").map { it.id }
         assertTrue(zhEn.containsAll(listOf("vad", "asr-sensevoice", "mt", "tts-supertonic")))
         assertEquals("标准档中英共用 SenseVoice", 1, zhEn.count { it.startsWith("asr-") })
@@ -188,6 +188,30 @@ class ModelCatalogTest {
         val zhJa = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.JA), "u").map { it.id }
         assertEquals("标准档日语用 HAAS，中文和语种判断用 SenseVoice", listOf("asr-ja-haas", "asr-sensevoice"),
             zhJa.filter { it.startsWith("asr-") }.sorted())
+    }
+
+    @Test
+    fun contextScorerPackForEveryPair() {
+        // 看上下文的打分小模型（D-009）：一份文件，所有语言组合、两个档位都要下载；放在识别/翻译之后、朗读之前
+        val p = ModelCatalog.INTIMACY_FT
+        assertEquals("intimacy-ft", p.id)
+        val f = p.files.single()
+        assertEquals(ModelCatalog.RELEASE_MIRROR_BASE + "intimacy-ft-q8_0.gguf", f.url)
+        assertFalse("单个 .gguf，不解压", f.archive)
+        assertEquals("intimacy-ft-q8_0.gguf", f.fileName)
+        assertTrue(p.id !in ModelCatalog.OBSOLETE_PACK_IDS)
+        assertFalse("不能被当成翻译模型（翻译模型目录会删掉别的 .gguf）", ModelCatalog.isMtPack(p))
+        for (t in QualityTier.entries) {
+            assertEquals(1, ModelCatalog.allPacks("u", t).count { it.id == p.id })
+            for (a in Lang.entries) for (b in Lang.entries) {
+                if (a == b) continue
+                val ids = ModelCatalog.packsFor(listOf(a, b), "u", t).map { it.id }
+                val i = ids.indexOf(p.id)
+                assertTrue("$a-$b $t 缺少 ${p.id}", i >= 0)
+                assertTrue("$a-$b $t：应排在翻译模型之后", i > ids.indexOfFirst { it == "mt" || it == "mt-7b" })
+                assertTrue("$a-$b $t：应排在朗读之前", ids.withIndex().filter { it.value.startsWith("tts") }.all { it.index > i })
+            }
+        }
     }
 
     @Test

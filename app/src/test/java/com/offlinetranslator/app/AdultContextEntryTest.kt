@@ -2,6 +2,7 @@ package com.offlinetranslator.app
 
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.mt.AdultContext
+import com.offlinetranslator.app.mt.ContextScorer
 import com.offlinetranslator.app.mt.IntimacyScorer
 import com.offlinetranslator.app.mt.TermGlossary
 import org.json.JSONObject
@@ -29,10 +30,35 @@ class AdultContextEntryTest {
         IntimacyScorer.parse(File(dir, "meta.json").readText()) { name -> File(dir, name).takeIf { it.exists() }?.readBytes() }
     }
 
+    /**
+     * 看上下文的打分（D-009）：模型要 llama.cpp 跑，单元测试里用对照实现的分数缓存
+     * （tests/bench/intimacy/ft_cache.json，和 App 同一份 C++ 代码算的原始分）代替，键的拼法和 tests/bench/intimacy_ft.key 一样；
+     * 缓存里没有的句子当没分（NaN），对照实现那边同样。
+     */
+    private val contextScorer by lazy {
+        val meta = ContextScorer.parseMeta(File("src/main/assets/${ContextScorer.META_ASSET}").readText())
+        val f = File("../tests/bench/intimacy/ft_cache.json")
+        val cache = HashMap<String, Map<String, Double>>()
+        if (f.exists()) {
+            val o = JSONObject(f.readText())
+            for (lang in o.keys()) {
+                val m = o.getJSONObject(lang)
+                cache[lang] = m.keys().asSequence().associateWith { m.getDouble(it) }
+            }
+        }
+        fun clean(x: String) = x.replace('\t', ' ').replace('\r', ' ').replace('\n', ' ')
+        val all = cache.values.fold(HashMap<String, Double>()) { acc, m -> acc.putAll(m); acc }
+        ContextScorer(ContextScorer.RawScorer { text, ctx ->
+            val key = (listOf(clean(text)) + ctx.takeLast(ContextScorer.CTX_TURNS).map(::clean)).joinToString("\t")
+            all[key]?.toFloat() ?: Float.NaN
+        }, meta.langs)
+    }
+
     @Before
     fun setUp() {
         TermGlossary.install(TermGlossary.parse(File("src/main/assets/lexicon/adult_lexicon.json").readText()))
         IntimacyScorer.install(scorer)
+        ContextScorer.install(contextScorer)
         AdultContext.always = false
         AdultContext.reset()
     }
@@ -41,6 +67,7 @@ class AdultContextEntryTest {
     fun tearDown() {
         AdultContext.reset()
         IntimacyScorer.install(null)
+        ContextScorer.install(null)
         TermGlossary.install(null)
     }
 

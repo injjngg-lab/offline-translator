@@ -267,7 +267,9 @@ class AudioCapture(private val vadModelPath: String) {
                         if (!detected || len <= SAMPLE_RATE / 4) continue
                         val start = front.start.toLong()
                         val end = early.onEarly(start, len)
-                        val from = preRoll.fromFor(start, len, PRE_ROLL_MIN_SEGMENT)
+                        // 从本句第一段提前段起截（句中停顿把一句切成了几段时，正式那路是一整段）
+                        val head = early.from()
+                        val from = preRoll.fromFor(head, (start + len - head).toInt(), PRE_ROLL_MIN_SEGMENT)
                         history.slice(from, end)?.let { runCatching { onEarlySegment(it) } }
                     }
                 }

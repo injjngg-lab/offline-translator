@@ -1,5 +1,6 @@
 // 用法：mt_cli 模型.gguf 线程数 < 输入
 // 输入每行一个提示词（换行写成 \n），输出每行一个 JSON：译文、首字耗时、总耗时
+// 投机解码对照：MT_TEMP=0 MT_DRAFT=草稿模型.gguf MT_NDRAFT=5（只在贪心时生效）；MT_DRAFT_FORCE_TEXT=1 词表一致也按文字转换（测试用）
 #include <chrono>
 #include <cstdlib>
 #include <cstdio>
@@ -40,25 +41,46 @@ int main(int argc, char **argv) {
     if (const char *v = std::getenv("MT_TEMP"); v && *v) e.set_sampling(std::stof(v), 20, 0.6f);
     // MT_SLOTS=1：只留一份提示词缓存（对照按方向留两份的效果）
     if (const char *v = std::getenv("MT_SLOTS"); v && *v) e.set_slots(std::atoi(v));
+    // MT_DRAFT=草稿模型.gguf：投机解码（App 里是高质量档 7B 借已加载的 1.8B 当草稿）；MT_NDRAFT=每轮猜几个词元（默认 5）
+    TranslatorEngine draft;
+    if (const char *v = std::getenv("MT_DRAFT"); v && *v) {
+        const char *nd = std::getenv("MT_NDRAFT");
+        const int k = nd && *nd ? std::atoi(nd) : 5;
+        // MT_DRAFT_FORCE_TEXT=1（只用于测试）：词表一致也按文字转换草稿（本地只有 1.8B，用它自己当草稿核对异构词表那条路径）
+        if (const char *f = std::getenv("MT_DRAFT_FORCE_TEXT"); f && *f == '1') e.set_force_text_draft(true);
+        if (!draft.load(v, std::stoi(argv[2]), 1024) || !e.attach_draft(&draft, k)) {
+            fprintf(stderr, "draft not attached: %s\n", v);
+            return 1;
+        }
+    }
     double load_ms = std::chrono::duration<double, std::milli>(clk::now() - t0).count();
     fprintf(stderr, "system_info: %s\n", llama_print_system_info());
     printf("{\"load_ms\":%.0f}\n", load_ms);
     fflush(stdout);
+    // 核对投机解码的边界（和不投机比）：MT_MAX_TOKENS=最多生成几个词元（默认 256）、MT_STOP_AFTER=第几次回调后要求停下
+    const char *mx = std::getenv("MT_MAX_TOKENS");
+    const int max_tokens = mx && *mx ? std::atoi(mx) : 256;
+    const char *sa = std::getenv("MT_STOP_AFTER");
+    const int stop_after = sa && *sa ? std::atoi(sa) : 0;
     std::string line;
     while (std::getline(std::cin, line)) {
         if (line.empty()) continue;
         const std::string prompt = unescape(line);
         auto start = clk::now();
         double first_ms = -1;
-        std::string out = e.generate(prompt, 256, [&](const std::string &) {
+        int n_cb = 0;
+        std::string out = e.generate(prompt, max_tokens, [&](const std::string &) {
             if (first_ms < 0) first_ms = std::chrono::duration<double, std::milli>(clk::now() - start).count();
-            return true;
+            ++n_cb;
+            return stop_after <= 0 || n_cb < stop_after;
         });
         double total_ms = std::chrono::duration<double, std::milli>(clk::now() - start).count();
         auto st = e.last_stats();
         printf("{\"out\":\"%s\",\"first_ms\":%.0f,\"total_ms\":%.0f,\"slot\":%d,\"n_prompt\":%d,\"n_reused\":%d,\"n_gen\":%d,"
-               "\"prefill_ms\":%.0f,\"decode_ms\":%.0f,\"sample_ms\":%.0f}\n",
-               json_escape(out).c_str(), first_ms, total_ms, st.slot, st.n_prompt, st.n_reused, st.n_gen, st.prefill_ms, st.decode_ms, st.sample_ms);
+               "\"prefill_ms\":%.0f,\"decode_ms\":%.0f,\"sample_ms\":%.0f,"
+               "\"n_cb\":%d,\"n_draft\":%d,\"n_accept\":%d,\"accept_rate\":%.3f,\"n_verify\":%d,\"draft_ms\":%.0f}\n",
+               json_escape(out).c_str(), first_ms, total_ms, st.slot, st.n_prompt, st.n_reused, st.n_gen, st.prefill_ms, st.decode_ms, st.sample_ms,
+               n_cb, st.n_draft, st.n_accept, st.n_draft > 0 ? (double) st.n_accept / st.n_draft : 0.0, st.n_verify, st.draft_ms);
         fflush(stdout);
     }
     return 0;
