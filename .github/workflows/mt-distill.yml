@@ -95,7 +95,7 @@ jobs:
         run: |
           get() { grep -oP "^$1=\K.*" $RUN; }
           L=${{ needs.prep.outputs.label }}
-          python3 tests/distill/build_train.py --in 'teach/*.jsonl' --bt $(get bt) --bt-lo $(get bt_lo) --out distill-$L-train.jsonl | tee -a "$GITHUB_STEP_SUMMARY"
+          N=$(get noise || true); python3 tests/distill/build_train.py --in 'teach/*.jsonl' --bt $(get bt) --bt-lo $(get bt_lo) --noise ${N:-0} --out distill-$L-train.jsonl | tee -a "$GITHUB_STEP_SUMMARY"
       - name: 装训练环境、下载 1.8B 原版权重
         run: |
           df -h . | tail -1
