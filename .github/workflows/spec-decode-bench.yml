@@ -41,6 +41,16 @@ jobs:
           get tencent/Hy-MT3-7B-GGUF m7b.gguf
           get tencent/Hy-MT3-1.8B-GGUF m18.gguf
           ls -lh *.gguf
+      - name: 比较两个模型的词表（投机解码要求一致；不一致时看能否按文字转换）
+        run: |
+          pip install --quiet numpy
+          python3 -I tests/perf/vocab_compare.py m7b.gguf m18.gguf --gguf-py app/src/main/cpp/llama.cpp/gguf-py | tee vocab.txt
+          { echo "## 词表比较（主 7B / 草稿 1.8B）"; echo '```'; cat vocab.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: 7B 贪心 无草稿（基线，词表不一致时也有数）
+        run: |
+          python3 tests/perf/spec_decode_bench.py --mt-cli build-host/mt_cli --model m7b.gguf --draft m18.gguf \
+            --threads $(nproc) --ks "" --out spec-7b-base.json --md spec-7b-base.md
+          { echo "## 7B 无草稿"; cat spec-7b-base.md; } >> "$GITHUB_STEP_SUMMARY"
       - name: 本机 CPU
         run: lscpu | grep -E 'Model name|^CPU\(s\)|Flags' | cut -c1-300; free -g
       - name: 先自检：1.8B 自己当草稿（接受率应接近 100%，输出逐字相同）
@@ -56,7 +66,7 @@ jobs:
           { echo "## 7B + 1.8B 草稿"; cat spec-7b.md; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: spec-decode-bench, path: "spec-*.json\nspec-*.md\nmodels.txt" }
+        with: { name: spec-decode-bench, path: "spec-*.json\nspec-*.md\nmodels.txt\nvocab.txt" }
       - name: 核对：投机解码的输出必须和无草稿逐字相同
         run: |
           python3 - <<'EOF'
