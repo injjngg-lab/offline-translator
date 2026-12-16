@@ -1,7 +1,10 @@
 name: 微调亲密程度打分小模型（实验）
 
 # D-005：用 tests/bench/intimacy/corpus 微调多语言小编码器，转成 llama.cpp 能跑的 GGUF，
-# 连同测试台词分数、字幕流分数一起传到 release intimacy-exp，本地拿来调对话规则。
+# 连同测试台词分数、字幕流分数一起传到 release intimacy-exp，本地拿来调对话规则（tune_rule.py --work）。
+# D-007：前两次（run 49552726057、49564953364）在“微调并打分”里跑满被取消（每步 2.3 秒 × 8456 步 ≈ 5.4 小时，还没算打分）。
+# 现在冻住词嵌入和底下 4 层、按长度分桶、只训 1 轮并有时间预算，读数据并行；训练、打分拆成两步，训练完先传模型。
+# 预计：准备 2 分 + 下载 1 分 + 读数据 3 分 + 训练约 45 分（最多 TRAIN_MIN）+ 转 GGUF 3 分 + 打分约 50 分 ≈ 1 小时 45 分。
 on:
   push:
     branches: [ claude/project-thread-1ma9h8 ]
@@ -13,12 +16,14 @@ permissions: { contents: write }
 env:
   BASE: intfloat/multilingual-e5-small
   TAG: me5s-pair
-  EPOCHS: '2'
+  EPOCHS: '1'
+  TRAIN_MIN: '60'   # 训练时间预算（分钟），到了按降到 0 的学习率收尾，不会再跑满被取消
+  PY: /tmp/venv/bin/python
 
 jobs:
   finetune:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 170
     steps:
       - uses: actions/checkout@v4
       - name: 准备环境
@@ -28,7 +33,7 @@ jobs:
           /tmp/venv/bin/pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
           /tmp/venv/bin/pip install --quiet transformers sentencepiece protobuf huggingface_hub safetensors numpy
           /tmp/venv/bin/pip install --quiet /tmp/llama.cpp/gguf-py
-          nproc; free -g | head -2
+          nproc; free -g | head -2; lscpu | grep -E "Model name|Thread|Core"
       - name: 下载通用反例（字幕、Tatoeba；老挝语用 NLLB 单语）
         run: |
           mkdir -p /tmp/neg/osub /tmp/neg/tato
@@ -43,23 +48,39 @@ jobs:
             (curl -sL --retry 3 https://downloads.tatoeba.org/exports/per_language/$s/${s}_sentences.tsv.bz2 | bzip2 -dc > /tmp/neg/tato/$l.tsv) || true
           done
           wc -l /tmp/neg/osub/* /tmp/neg/tato/*
-      - name: 微调并打分
+      - name: 微调（每 100 步打印进度和预计剩余时间）
+        timeout-minutes: 85
         run: |
-          /tmp/venv/bin/python tests/bench/intimacy/finetune.py --base "$BASE" --neg /tmp/neg --out /tmp/ft --epochs "$EPOCHS"
-      - name: 转 GGUF 并上传
+          $PY tests/bench/intimacy/finetune.py --phase train --base "$BASE" --neg /tmp/neg --out /tmp/ft --epochs "$EPOCHS" --train-minutes "$TRAIN_MIN"
+      - name: 转 GGUF 并先上传模型
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          PY=/tmp/venv/bin/python
           cd /tmp/ft
+          # 在副本上改（打分那一步还要用原样的 model/ 读回模型）
+          rm -rf gguf-src && cp -r model gguf-src
           # 句向量的池化方式（平均）写进 GGUF：照 sentence-transformers 的目录格式放一个 1_Pooling
-          mkdir -p model/1_Pooling
-          echo '{"word_embedding_dimension": 384, "pooling_mode_cls_token": false, "pooling_mode_mean_tokens": true, "pooling_mode_max_tokens": false}' > model/1_Pooling/config.json
-          echo '[{"idx":0,"name":"0","path":"","type":"sentence_transformers.models.Transformer"},{"idx":1,"name":"1","path":"1_Pooling","type":"sentence_transformers.models.Pooling"}]' > model/modules.json
-          $PY -c "from huggingface_hub import hf_hub_download as d; import shutil; shutil.copy(d('$BASE','sentencepiece.bpe.model'), 'model/sentencepiece.bpe.model')" || true
-          $PY -c "import json; p='model/config.json'; c=json.load(open(p)); print(c); c['architectures']=['XLMRobertaModel']; c.pop('pad_token_id', None); json.dump(c, open(p,'w'))"
-          ls -l model
-          $PY /tmp/llama.cpp/convert_hf_to_gguf.py model --outfile intimacy-$TAG-q8_0.gguf --outtype q8_0
-          tar czf scores-$TAG.tar.gz head.json ref.json sc-*.json stream-*.npy stream-*.json
+          mkdir -p gguf-src/1_Pooling
+          echo '{"word_embedding_dimension": 384, "pooling_mode_cls_token": false, "pooling_mode_mean_tokens": true, "pooling_mode_max_tokens": false}' > gguf-src/1_Pooling/config.json
+          echo '[{"idx":0,"name":"0","path":"","type":"sentence_transformers.models.Transformer"},{"idx":1,"name":"1","path":"1_Pooling","type":"sentence_transformers.models.Pooling"}]' > gguf-src/modules.json
+          $PY -c "from huggingface_hub import hf_hub_download as d; import shutil; shutil.copy(d('$BASE','sentencepiece.bpe.model'), 'gguf-src/sentencepiece.bpe.model')" || true
+          $PY -c "import json; p='gguf-src/config.json'; c=json.load(open(p)); print(c); c['architectures']=['XLMRobertaModel']; c.pop('pad_token_id', None); json.dump(c, open(p,'w'))"
+          ls -l gguf-src
+          $PY /tmp/llama.cpp/convert_hf_to_gguf.py gguf-src --outfile intimacy-$TAG-q8_0.gguf --outtype q8_0
+          tar czf head-$TAG.tar.gz head.json ref.json
           ls -l
           gh release view intimacy-exp >/dev/null 2>&1 || gh release create intimacy-exp --title "亲密程度打分模型实验" --notes "D-005 实验产物：微调后的小模型（GGUF）和测试分数，调试用" --prerelease
-          gh release upload intimacy-exp intimacy-$TAG-q8_0.gguf scores-$TAG.tar.gz --clobber
+          gh release upload intimacy-exp intimacy-$TAG-q8_0.gguf head-$TAG.tar.gz --clobber
+      - name: 打分（测试台词、各语 6 万句字幕流、Tatoeba）
+        timeout-minutes: 75
+        run: |
+          $PY tests/bench/intimacy/finetune.py --phase score --base "$BASE" --neg /tmp/neg --out /tmp/ft
+      - name: 上传分数（打分中途出错也把已打完的语言传上去）
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cd /tmp/ft 2>/dev/null || { echo "没有训练产物"; exit 0; }
+          ls sc-*.json >/dev/null 2>&1 || { echo "还没有任何语言打完分"; exit 0; }
+          ls sc-*.json
+          tar czf scores-$TAG.tar.gz head.json ref.json sc-*.json stream-*.npy stream-*.json
+          gh release view intimacy-exp >/dev/null 2>&1 || gh release create intimacy-exp --title "亲密程度打分模型实验" --notes "D-005 实验产物：微调后的小模型（GGUF）和测试分数，调试用" --prerelease
+          gh release upload intimacy-exp scores-$TAG.tar.gz --clobber

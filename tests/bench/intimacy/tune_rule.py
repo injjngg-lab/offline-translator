@@ -48,8 +48,8 @@ for lang in LANGS:
         base, ctx, now = [], de.Ctx(), 0
         for r in dlg:
             now += de.TURN_GAP_MS
-            base.append(ctx.observe_base(r["text"], lang, now) if hasattr(ctx, "observe_base") else ctx.observe(r["text"], lang, now))
-        D.append(dict(rows=dlg, pure={de.kind(r) for r in dlg} == {"normal"}, held=any(r.get("set") == "held" for r in dlg),
+            base.append(ctx.observe_base(r["text"], lang, now))  # 只按词表规则（D-007 草稿里带分数的那一版已撤掉，8805257）
+        D.append(dict(rows=dlg, pure={de.kind(r) for r in dlg} == {"normal"}, held=any((r.get("set") or "").startswith("held") for r in dlg),
                       s=[sc[r["id"]] for r in dlg], u=[segment._len(r["text"].strip(), lang) for r in dlg], own=[al.is_adult(r["text"], lang) for r in dlg], base=base))
     sj = json.load(open(WORK / f"stream-{lang}.json"))
     DATA[lang] = dict(D=D, stream=np.load(WORK / f"stream-{lang}.npy"), seedz=np.array(sj["seedz"], bool), text=sj["text"],

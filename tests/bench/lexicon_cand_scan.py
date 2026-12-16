@@ -93,7 +93,7 @@ def main():
         print(f"- 句子库里 0 次的触发说法 {len(quiet)} 条：" + "、".join(quiet[:60]))
 
     # 调规则用的亲密台词（旧台词 + 新台词里调规则用的；封存的盲测台词不看，免得照着它补）按整段对话重新模拟
-    rows = [r for r in de.load(lang) if (r.get("set") or "old") != "held"]
+    rows = [r for r in de.load(lang) if not (r.get("set") or "old").startswith("held")]
     if not rows:
         return
     before = de.simulate(rows, lang)

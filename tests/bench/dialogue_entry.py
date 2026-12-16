@@ -188,7 +188,7 @@ TARGET = dict(x2=0.98, x1=0.85, all=0.90)  # 用户 12-15 定的目标（R25）�
 def stats(lang):
     """x：台词单看的露骨程度（0 衔接句 / 1 含蓄暗示 / 2 直白）；没标 x 的旧台词按“自己够不够成人话”粗分。
     暗示句（x=1）如果是这场对话里第一句有性意味的话，允许晚一句进入，不计入分母（first1）。
-    set：old 旧台词 / dev 调规则用的新台词 / held 封存的盲测台词。"""
+    set：old 旧台词 / dev 调规则用的新台词 / held、held2 封存的盲测台词（held2 = D-007 新写的一批，含三类普通对照对话）。"""
     res = simulate(load(lang), lang)
     dlg_kinds = collections.defaultdict(set)
     for r, _ in res:
@@ -284,7 +284,7 @@ def main(argv):
     print("直白 = 明确的床上话（x=2），目标 ≥98%；暗示 = 含蓄的（x=1，一场对话里第一句暗示不计），目标 ≥85%；合计目标 ≥90%。\n")
     print("| 语言 | 台词 | 直白进入 | 暗示进入 | 合计 | 达标 |")
     print("| --- | --- | --- | --- | --- | --- |")
-    names = dict(old="旧台词", dev="新台词（调规则用）", held="新台词（盲测）")
+    names = dict(old="旧台词", dev="新台词（调规则用）", held="新台词（盲测）", held2="第二批盲测（D-007 封存）")
     for l, s in all_stats.items():
         for gk, g in s["groups"].items():
             r2, n2 = rate(g, ["x2"])
