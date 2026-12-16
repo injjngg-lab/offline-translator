@@ -377,8 +377,8 @@ class OnDeviceTest {
 
     /**
      * 看上下文的打分小模型（D-009，intimacy_jni.cpp ↔ IntimacyBridge）：加载、打分不是 NaN、每句耗时打日志（真机预算 30 ms/句）。
-     * CI 放的是 intimacy-ft；正式文件传到 model-mirror 之前是测试替身 intimacy-me5s-pair2（目录里有 .fallback 标记），
-     * 这时用配套的线性头（intimacy-test/head.json），再和 torch 算的对照分（intimacy-test/ref.json）比一比。
+     * CI 放的是 intimacy-ft（第三版 me5s-pair3）；和 torch 算的对照分（intimacy-test/ref.json，同一个模型）比一比。
+     * 正式文件下载不到、用了测试替身时（目录里有 .fallback 标记）用 intimacy-test/head.json 的线性头。
      */
     @Test
     fun c2_contextScorerModel() {
@@ -421,8 +421,8 @@ class OnDeviceTest {
             assertEquals(score("再深一点，别停", listOf("教练，我这样蹲对吗？", "宝贝，舒服吗？")),
                 score("再深一点，别停", listOf("无关的一句", "教练，我这样蹲对吗？", "宝贝，舒服吗？")), 0f)
             val refFile = File(testDir, "ref.json")
-            if (standIn && refFile.isFile) {
-                // torch（fp32）和 q8_0 量化后的 llama.cpp 有差别（电脑上实测最大 0.82），只挡明显算错的（分词错、位置错会差好几分）
+            if (refFile.isFile) {
+                // torch（fp32）和 q8_0 量化后的 llama.cpp 有差别（第三版电脑上 1175 句实测最大 0.46），只挡明显算错的（分词错、位置错会差好几分）
                 val ref = JSONObject(refFile.readText())
                 val ri = ref.getJSONArray("items")
                 val rl = ref.getJSONArray("logit")

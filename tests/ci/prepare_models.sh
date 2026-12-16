@@ -28,11 +28,11 @@ for f in "$OUT"/*/.fallback; do
   echo "::warning::模型包 $(basename "$(dirname "$f")") 用的是测试替身 $(cat "$f")（正式文件传好后删掉 tests/model_urls.txt 的第三列）"
 done
 
-# 看上下文的打分小模型（intimacy-ft）在模拟器测试里用的线性头和对照分：和测试替身 intimacy-me5s-pair2 配套。
-# 正式模型的线性头在 App 的 assets/intimacy/ft-meta.json 里，不用这个
+# 看上下文的打分小模型（intimacy-ft = 第三版 intimacy-me5s-pair3）在模拟器测试里用的对照分（torch 算的 ref.json）和线性头：
+# 线性头和 App 的 assets/intimacy/ft-meta.json 里的相同（D-009 起正式文件已在 model-mirror，不再用测试替身）
 mkdir -p "$OUT/intimacy-test"
 if [ ! -s "$OUT/intimacy-test/head.json" ]; then
-  curl -fsSL "https://github.com/injjngg-lab/offline-translator/releases/download/intimacy-exp/head-me5s-pair2.tar.gz" | tar xz -C "$OUT/intimacy-test"
+  curl -fsSL "https://github.com/injjngg-lab/offline-translator/releases/download/intimacy-exp/head-me5s-pair3.tar.gz" | tar xz -C "$OUT/intimacy-test"
 fi
 
 # 离线翻译模型
