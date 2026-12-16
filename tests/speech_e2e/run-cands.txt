@@ -1,9 +1,8 @@
-# 推送这个文件触发“识别候选实测”工作流（speech-e2e-hims-asr.yml）
-# D-006L（12-15 22:15）：印地语 IndicConformer 打包（准备接 App；识别结果翻中文 79.3/73.2/58.7，现用 Omni 300M 69.6/57.3/47.9、1B 74.8/65.3/54.6）
-langs=hi
-cands=indicconf-hi
-pack=indicconf-hi
-conds=clean
+# D-006L 12-16：识别抗噪——降噪声与原声混合（纯降噪以前试过更差），中日英泰 × gtcrn（手机最省）× 降噪占 0.3/0.6；口语录音银参考
+langs=zh ja en th
+cands=app-zh,app-zh-gtcrnm3,app-zh-gtcrnm6,app-ja,app-ja-gtcrnm3,app-ja-gtcrnm6,app2-en,app2-en-gtcrnm3,app2-en-gtcrnm6,app2-th,app2-th-gtcrnm3,app2-th-gtcrnm6
+silver=1
+conds=clean,phone,noisy
 concat=0
-limit=5
-budget=20
+limit=40
+budget=150

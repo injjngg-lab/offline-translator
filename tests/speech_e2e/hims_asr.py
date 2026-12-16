@@ -116,6 +116,17 @@ for lg, pack, nm in [("ko", ac.M_MOONSHINE_KO, "Moonshine tiny 韩语"), ("zh", 
     cand(f"app-{lg}", [lg], "app", "k2:" + pack, {lg: lg}, f"App 现用标准档：{nm}", ctrl=True, dir=pack)
     for dn, dnm in [("gtcrn", "GTCRN（0.5 MB）"), ("dpdf", "DPDFNet-2")]:
         cand(f"app-{lg}-{dn}", [lg], "app", "k2:" + pack, {lg: lg}, f"App 现用 {nm} + 识别前降噪 {dnm}", dir=pack, denoise=dn)
+# D-006L（12-16 用户“分数还是太低”）：纯降噪以前试过更差（D-002/D-004），改试降噪声与原声混合，比例 0.3 / 0.6
+for lg, pack, nm in [("zh", ac.M_SENSEVOICE, "SenseVoice 2024"), ("ja", ac.M_HAAS_JA, "HAAS 日语"),
+                     ("en", ac.M_SENSEVOICE, "SenseVoice（英语标准档）"), ("th", ac.M_CHAOPHRAYA_TH, "Chao Phraya 泰语")]:
+    if f"app-{lg}" not in C or lg in ("en", "th"):
+        cand(f"app2-{lg}", [lg], "app", ("k2:" if pack != ac.M_CHAOPHRAYA_TH else "e2e:") + pack, {lg: lg},
+             f"App 现用标准档（D-006L）：{nm}", ctrl=True, dir=pack)
+    base = f"app2-{lg}" if f"app2-{lg}" in C else f"app-{lg}"
+    for dn in ("gtcrn", "dpdf"):
+        for mx in (0.3, 0.6):
+            cand(f"{base}-{dn}m{int(mx * 10)}", [lg], "app", C[base]["src"], {lg: lg},
+                 f"{C[base]['note']} + 降噪 {dn} 与原声混合（降噪占 {mx}）", dir=pack, denoise=dn, mix=mx)
 cand("sv2024-ko", ["ko"], "app", "k2:" + ac.M_SENSEVOICE, {"ko": "ko"}, "SenseVoice 2024 int8（App 中文用的那个）认韩语",
      dir=ac.M_SENSEVOICE)
 # SenseVoice 以前在 25 秒长段（连说多句）里整句漏（asian4：韩语整段 21.8%）→ 长段先切短再认
@@ -681,7 +692,9 @@ def cmd_fetch(a):
             continue
         print(f"== 获取 {k}：{src}", flush=True)
         try:
-            if src.startswith("k2:"):
+            if src.startswith("e2e:"):   # App 用的、放在本仓库 release speech-e2e 的包（解开就是 <名字>/）
+                sh(f"curl -fsSL --retry 3 '{ac.model_url(src[4:])}' | tar xj -C '{models}'")
+            elif src.startswith("k2:"):
                 name = src[3:]
                 base = models / f"_k2_{name}"
                 if not base.exists():
@@ -809,7 +822,12 @@ def cmd_bench(a):
             x, nmeta = acoustics.apply_meta(wavs[it["id"]], cond, it["id"], pool)
             if dn is not None:   # 降噪算进识别耗时（App 里也是每段多这一步）
                 t2 = time.time()
-                x = denoise(dn, x)
+                y = denoise(dn, x)
+                m = c["opts"].get("mix")
+                if m is not None:   # 降噪后的声音和原声按比例混合（Conf-OA 思路：只用降噪声会把语音也削掉）
+                    n = min(len(y), len(x))
+                    y = (m * y[:n] + (1 - m) * x[:n]).astype(np.float32)
+                x = y
                 dn_s += time.time() - t2
             ss = ac.vad_segments(x, vad)
             texts, dt = [], 0.0
