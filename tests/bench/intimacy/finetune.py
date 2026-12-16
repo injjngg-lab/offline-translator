@@ -255,6 +255,18 @@ def train(a, out, neg_dir, langs):
     t_all = time.time()
     neg = load_general(neg_dir, langs, a.train_lines, a.stream, True)
     data = {}
+    # D-010：--ctx-langs 的语料只当上文来源（不训练、不打分）。只训日越时，上文仍有四成换成别的语言（真实使用里对方多半说中文）
+    ctx_langs = [l for l in (a.ctx_langs.split(",") if a.ctx_langs else []) if l and l not in langs]
+    pools = {}
+    for lang in ctx_langs:
+        pos, hard = load_corpus(lang, a.max_corpus)
+        bs, bn = {}, {}
+        for p in pos:
+            bs.setdefault(p.get("scene") or "?", []).append(p["text"])
+        for h in hard:
+            bn.setdefault(h.get("near") or "?", []).append(h["text"])
+        pools[lang] = dict(pos=pos, by_scene=bs, by_near=bn)
+        print(f"{lang}: 只当上文 正例 {len(pos)} 硬反例 {len(hard)}", flush=True)
     for lang in langs:
         pos, hard = load_corpus(lang, a.max_corpus)
         g = neg[lang]
@@ -265,6 +277,7 @@ def train(a, out, neg_dir, langs):
             by_near.setdefault(h.get("near") or "?", []).append(h["text"])
         data[lang] = dict(pos=pos, neg=hard, by_scene=by_scene, by_near=by_near, gen=g["gen"], tato_tr=g["tato_tr"],
                           plain=[h["text"] for h in hard if h.get("near") in PLAIN_NEAR])
+        pools[lang] = data[lang]
         print(f"{lang}: 正例 {len(pos)} 硬反例 {len(hard)} 通用反例 {len(g['gen'])}+{len(g['tato_tr'])}（读字幕查词表 {g['secs']:.0f}s）", flush=True)
     print(f"读数据共 {time.time() - t_all:.0f}s", flush=True)
 
@@ -284,22 +297,43 @@ def train(a, out, neg_dir, langs):
           f"（冻住词嵌入 + 底下 {a.freeze_layers} 层）", flush=True)
 
     def other_lang(lang):
-        return rng.choice([l for l in langs if l != lang]) if len(langs) > 1 else lang
+        others = [l for l in pools if l != lang]
+        return rng.choice(others) if others else lang
 
     def scene_ctx(lang, scene):
         """亲密上文：同场景（七成）或任意场景的 1–2 句；四成换成另一种语言的。"""
         l = other_lang(lang) if rng.random() < 0.4 else lang
-        pool = data[l]["by_scene"].get(scene) if rng.random() < 0.7 else None
-        pool = pool or [p["text"] for p in data[l]["pos"]]
+        pool = pools[l]["by_scene"].get(scene) if rng.random() < 0.7 else None
+        pool = pool or [p["text"] for p in pools[l]["pos"]]
         return rng.sample(pool, min(len(pool), rng.choice((1, 2))))
 
     def near_ctx(lang, near):
         l = other_lang(lang) if rng.random() < 0.4 else lang
-        pool = data[l]["by_near"].get(near) or data[lang]["by_near"].get(near) or [near]
+        pool = pools[l]["by_near"].get(near) or data[lang]["by_near"].get(near) or [near]
         return rng.sample(pool, min(len(pool), rng.choice((1, 2))))
 
-    def epoch_items():
-        items = []
+    def mined(ep):
+        """D-010 难反例：第 2 轮起，用当前模型给每语随机 --mine-pool 句训练区字幕（离床戏远的）打分，最高的 --mine 句加进这一轮当反例。
+        针对的就是“字幕每十万句误触发”卡住 OFF 的那一小撮最像亲密话的普通台词（日语第三版要 OFF 0.6 才压得住）。"""
+        out = []
+        if not a.mine or ep == 0:
+            return out
+        enc.eval()
+        for lang, d in data.items():
+            t0 = time.time()
+            r = random.Random(f"mine-{lang}-{ep}")
+            cand = r.sample(d["gen"], min(a.mine_pool, len(d["gen"])))
+            cand = [(t, c if pairs else []) for t, c in cand]
+            s = sc.score(cand)
+            top = np.argsort(-s)[:a.mine]
+            out += [(cand[k][0], cand[k][1], 0.0) for k in top]
+            print(f"难反例 第 {ep + 1} 轮 {lang}：{len(cand)} 句字幕打分 {time.time() - t0:.0f}s，取最高 {len(top)} 句（分数 {s[top[0]]:.2f}…{s[top[-1]]:.2f}，"
+                  f"中位 {np.median(s):.2f}）例：" + " / ".join(cand[k][0][:30] for k in top[:5]), flush=True)
+        enc.train()
+        return out
+
+    def epoch_items(ep=0):
+        items = mined(ep)
         for lang, d in data.items():
             for _ in range(a.rep):
                 for p in d["pos"]:
@@ -348,7 +382,7 @@ def train(a, out, neg_dir, langs):
     t0 = time.time()
     enc.train()
     for ep in range(a.epochs):
-        for xb, yb in (first if ep == 0 else batches(epoch_items())):
+        for xb, yb in (first if ep == 0 else batches(epoch_items(ep))):
             # 进度 = 步数进度和时间进度里大的那个：前 6% 预热，之后线性降到 0；进度到 1 就停（时间不够时也能平稳收尾）
             prog = max(step / steps_total, (time.time() - t0) / budget)
             if prog >= 1:
@@ -451,10 +485,10 @@ def score_all(sc, a, out, neg_dir, langs, neg=None):
     return neg
 
 
-def check_llama(sc, ls, out):
+def check_llama(sc, ls, out, langs=LANGS):
     """torch 和 llama.cpp 在 ref.json 的几句、各语台词上逐句比原始分（手机上算的要和调参用的一致）。"""
     items = [tuple(x) for x in json.load(open(out / "ref.json"))["items"]]
-    for lang in LANGS:
+    for lang in langs:
         rows = de.load(lang)
         by = {}
         for r in rows:
@@ -492,6 +526,10 @@ def main():
     ap.add_argument("--stream", type=int, default=60000, help="紧接着多少句字幕当字幕流（查误触发，至少 5 万）")
     ap.add_argument("--threads", type=int, default=0, help="torch 线程数（0 = 试跑后自动选）")
     ap.add_argument("--no-pairs", action="store_true", help="不带上文，只看单句（第一版的做法）")
+    ap.add_argument("--ctx-langs", default="", help="只当上文来源的语言（逗号分隔；不训练、不打分）")
+    ap.add_argument("--mine", type=int, default=0, help="第 2 轮起每语加多少句难反例（当前模型打分最高的训练区字幕）")
+    ap.add_argument("--mine-pool", type=int, default=12000, help="挑难反例时每语打分多少句训练区字幕")
+    ap.add_argument("--llama-check-only", action="store_true", help="llama.cpp 只做和 torch 的逐句核对，不全量打分（大模型在云端打太慢，本机补打）")
     ap.add_argument("--llama-cli", help="tests/host/intimacy_cli：打分阶段再用和 App 同一份 C++ 代码打一遍，结果写到 --out/llama/")
     ap.add_argument("--gguf", help="和 --llama-cli 一起用：转好的 GGUF")
     a = ap.parse_args()
@@ -509,8 +547,9 @@ def main():
     if a.phase in ("all", "score"):
         neg = score_all(sc or load_trained(out), a, out, neg_dir, langs)
         if a.llama_cli and a.gguf:
-            check_llama(sc or load_trained(out), LlamaScorer(a.llama_cli, a.gguf, out / "head.json"), out)
-            score_all(LlamaScorer(a.llama_cli, a.gguf, out / "head.json"), a, out / "llama", neg_dir, langs, neg)
+            check_llama(sc or load_trained(out), LlamaScorer(a.llama_cli, a.gguf, out / "head.json"), out, langs)
+            if not a.llama_check_only:
+                score_all(LlamaScorer(a.llama_cli, a.gguf, out / "head.json"), a, out / "llama", neg_dir, langs, neg)
 
 
 if __name__ == "__main__":
