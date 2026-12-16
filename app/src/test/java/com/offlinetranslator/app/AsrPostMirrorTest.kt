@@ -1,5 +1,6 @@
 package com.offlinetranslator.app
 
+import com.offlinetranslator.app.asr.AudioSnr
 import com.offlinetranslator.app.asr.EnglishAsrFixer
 import com.offlinetranslator.app.asr.SpeechRecognizer
 import com.offlinetranslator.app.core.Lang
@@ -64,6 +65,25 @@ class AsrPostMirrorTest {
     @Test fun isUnclear() = check("is_unclear") { it.getBoolean("out") to SpeechRecognizer.isUnclear(it.getString("text")) }
 
     @Test fun join() = check("join") { it.getString("out") to SpeechHold.join(it.getString("a"), it.getString("b"), lang(it.getString("lang"))) }
+
+    /** 和 gen_asr_post_expected.snr_sample 同一公式造的确定性信号（float32） */
+    private fun snrSample(i: Int, seed: Int, amps: List<Int>, frame: Int = 400): Float {
+        val v = ((i.toLong() * 7919 + seed.toLong() * 104729) % 2001 - 1000).toDouble()
+        return (v * amps[(i / frame) % amps.size] / 1000.0 / 32768.0).toFloat()
+    }
+
+    @Test fun snr() {
+        val arr = root.getJSONArray("snr")
+        assertTrue(arr.length() > 0)
+        for (k in 0 until arr.length()) {
+            val o = arr.getJSONObject(k)
+            val amps = o.getJSONArray("amps").let { a -> List(a.length()) { a.getInt(it) } }
+            val x = FloatArray(o.getInt("n")) { snrSample(it, o.getInt("seed"), amps) }
+            val got = AudioSnr.estimate(x)
+            if (o.isNull("out")) assertEquals("第 $k 条", null, got)
+            else assertEquals("第 $k 条", o.getDouble("out"), got!!, 0.011)
+        }
+    }
 
     @Test fun arabicScript() = check("arabic") { it.getBoolean("out") to SpeechRecognizer.hasArabicScript(it.getString("text")) }
 }

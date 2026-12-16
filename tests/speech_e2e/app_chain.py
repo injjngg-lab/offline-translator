@@ -58,6 +58,12 @@ OMNI_CANDS = {"omni300-laoft", "omni300-laoft-qc", "chanpaai-sherpa"}
 for _kv in filter(None, os.environ.get("E2E_ASR_OVERRIDE", "").split(",")):
     _l, _m = _kv.split(":", 1)
     ASR_PACKS["standard"][_l] = ASR_PACKS["high"][_l] = _m
+# D-007L：老挝语安静时改用老挝文识别新模型（Omni 300M 老挝微调，输出老挝文），估出信噪比低于门槛仍用泰语 Zipformer。
+# 实测（run 49774363862，FLEURS 老挝 100 句 × 三条件，识别后翻中文 COMET）：71.3/62.5/54.6 → 75.6/62.4/54.1（门槛 30 dB）。
+# App 同款：ModelCatalog.ASR_LO_QUIET + SpeechRecognizer.recognize（AudioSnr.estimate）。E2E_LO_QUIET=0 关掉（对照用）。
+M_OMNI_LO = "omni300-laoft"
+QUIET_PACKS = {"lo": M_OMNI_LO} if os.environ.get("E2E_LO_QUIET", "1") != "0" else {}
+QUIET_SNR_DB = 30.0
 SENSEVOICE_LANGS = {"zh", "en", "ja", "ko"}
 WHISPER_LID_LANGS = {"lo", "hi", "ms"}
 WHISPER_ASSIST_LANGS = {"vi", "th"}   # SenseVoice 不认识、常被它标成粤语/中文的语言：说是中文时用 Whisper 复核
@@ -70,6 +76,8 @@ def pack_for(lang, tier="standard"):
 def models_needed(lang, tiers=("standard", "high"), auto=True):
     """这个语种整链路测试要下载的模型（含自动模式判断语种用的 SenseVoice / Whisper base）"""
     s = {pack_for(lang, t) for t in tiers}
+    if lang in QUIET_PACKS:
+        s.add(QUIET_PACKS[lang])
     if auto:
         partner = "en" if lang == "zh" else "zh"
         if lang in WHISPER_LID_LANGS:
@@ -144,6 +152,27 @@ def whisper_lang(lid, wav):
     s = lid.create_stream()
     s.accept_waveform(SR, wav)
     return lid.compute(s)
+
+
+def estimate_snr(x, frame=400):
+    """粗估一段录音的信噪比（dB）：25 ms 一帧算能量，说话电平 = 第 90 百分位，底噪 = 第 10 百分位。
+    D-007L 实验：安静时用准但怕噪声的识别模型、嘈杂时换抗噪的（老挝语）。手机上也能算（只要帧能量排序）。"""
+    import numpy as np
+    n = len(x) // frame
+    if n < 5:
+        return None
+    e = (np.asarray(x[:n * frame], dtype=np.float64).reshape(n, frame) ** 2).mean(axis=1) + 1e-10
+    lo, hi = np.percentile(e, 10), np.percentile(e, 90)
+    return round(float(10 * np.log10(hi / lo)), 2)
+
+
+def quiet_pack(lang, x):
+    """这一段录音安静（估出信噪比 ≥ QUIET_SNR_DB）且这种语言有“安静时用”的模型时返回它，否则 None（同 App）"""
+    q = QUIET_PACKS.get(lang)
+    if q is None:
+        return None
+    snr = estimate_snr(x)
+    return q if snr is not None and snr >= QUIET_SNR_DB else None
 
 
 # ---------------------------------------------------------------- 收音切段（AudioCapture + PreRoll）

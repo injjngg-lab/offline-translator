@@ -422,7 +422,11 @@ SOURCES_CONV = {
     "ja": [callhome("ja", 500),
            dict(corpus="magichub_ja", kind="dialog_files", repo="MagicDataTech/Japanese_Spontaneous_Conversation_Training_Dataset",
                 n=500, per_episode=40, style="conversational", env="mobile-phone",
-                note="MagicData 日语自由对话（两人手机对聊，整段对话 + 时间戳转写，Apache-2.0）")],
+                note="MagicData 日语自由对话（两人手机对聊，整段对话 + 时间戳转写，Apache-2.0）"),
+           # D-007L（用户 12-16 13:53 问）：动画配音只用 SFW 分割——情绪夸张、语速快的口语，HAAS 在这类录音上错 17–25%；
+           # NSFW 分割角色年龄无法核实，不用（见上面“成人向真人语料”）
+           S("anime_sfw", "joujiboi/japanese-anime-speech-v2", "default", "sfw", 400, "spontaneous", "transcription",
+             max_shards=2, note="动画/游戏配音（仅 SFW 分割），情绪夸张的口语")],
     "th": [S("lotusdis_val", "nectec/LOTUSDIS", "default", "validation", 400, "conversational", "sentence",
              speaker="speaker_id", gender_fn="lotus", env_col="mic", max_shards=2, note="LOTUSDIS 验证集：远场自然对话"),
            S("porjai_korat", "CMKL/Porjai-Thai-voice-dataset-korat", "default", "train", 300, "accented", "sentence",
@@ -434,6 +438,10 @@ SOURCES_CONV = {
              note="Typhoon TVSpeech：YouTube 财经/科技/综艺 vlog，真实环境口语（有噪声、抢话）"),
            S("isan", "typhoon-ai/thai-dialect-isan-dataset", "default", "test", 500, "accented", "isan_spelling", max_shards=4,
              accent_const="Isan", note="伊森话（泰东北，和老挝语同源）看提示自由回答，泰文拼写；也当老挝语口语的代理参考")],
+    # D-007L（12-16）：用户最终目标纳入韩语，补韩语日常口语对话（原来 real-ko 只有 zeroth 朗读、Common Voice）
+    "ko": [dict(corpus="magichub_ko", kind="dialog_files", repo="MagicHub/korean-conversational-speech-corpus",
+                n=500, per_episode=40, style="conversational", env="mobile-phone",
+                note="MagicHub 韩语自由对话（两人手机对聊，22 段 5.2 小时，时间戳转写；仅限学术研究）")],
     "hi": [S("conv_hindi", "equal-ai/conversational_hindi", "default", "validation", 600, "conversational", "sentence",
              speaker="speaker_id", gender="gender", dlg_col="episode_id", t0_col="start_time", episodes=True,
              per_episode=30, env="telephone", max_shards=3, note="印地语客服/调查电话两人对话（按通话顺序取连续句）")],
@@ -807,7 +815,10 @@ class Builder:
         for k in keys:
             if ok >= s["n"]:
                 break
-            tp = download(f"{HF}/datasets/{repo}/resolve/main/{txts[k]}", os.path.join(self.cache, "dlg.txt"))
+            # 每段对话的转写各自一个文件名：以前固定叫 dlg.txt，download() 见文件已存在就不再下载，
+            # 结果第 2 段起全用第 1 段的转写配别的录音（D-007L 发现：MagicHub 韩/日语句子和录音对不上，识别错 92%）
+            tp = download(f"{HF}/datasets/{repo}/resolve/main/{txts[k]}",
+                          os.path.join(self.cache, "dlg-" + re.sub(r"[^\w.-]", "_", k) + ".txt"))
             segs = []
             for line in open(tp, encoding="utf-8", errors="replace"):
                 line = line.rstrip("\n")
@@ -816,9 +827,13 @@ class Builder:
                     b, e, spk, info, t = float(m[1]), float(m[2]), m[3], m[4], m[5]
                 else:
                     m = re.match(r"([\d.]+)\t([\d.]+)\t(\S+)\t(.*)$", line)
-                    if not m:
+                    m2 = re.match(r"\[([\d.]+),([\d.]+)\]\s+(\S+)\s+(\S+)\s+(.*)$", line)   # 空格分隔的 MagicHub 版
+                    if m:
+                        b, e, spk, info, t = float(m[1]), float(m[2]), m[3], "", m[4]
+                    elif m2:
+                        b, e, spk, info, t = float(m2[1]), float(m2[2]), m2[3], m2[4], m2[5]
+                    else:
                         continue
-                    b, e, spk, info, t = float(m[1]), float(m[2]), m[3], "", m[4]
                 if "[*]" in t or "[UNK]" in t.upper():
                     continue
                 t = clean_text(tag.sub("", t), self.lang)
