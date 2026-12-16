@@ -1,9 +1,9 @@
 # 推送这个文件触发“识别候选实测”工作流（speech-e2e-hims-asr.yml）
-# D-007L（12-16）：老挝“按环境噪声选模型”实验——每句记下粗估信噪比 snr_est（app_chain.estimate_snr），
-# 现用泰语 Zipformer 和老挝微调模型同一批句子三条件都跑，事后按 snr_est 阈值拼出“安静用新模型、嘈杂用旧模型”的结果算分
-langs=lo
-cands=zipth,omni300-laoft
+# D-007L（12-16）：韩语纳入最终目标（R31 错误率 ≤3%）。韩语补了两人手机自由对话录音（conv-ko，MagicHub 500 句），
+# 现用 SenseVoice 2024 对比 SenseVoice 2025、Qwen3-ASR 0.6B，三条件，看日常口语上谁最准、多慢
+langs=ko
+cands=sv2024-ko,sv2025,qwen3-asr
 conds=clean,phone,noisy
 concat=0
-limit=100
-budget=120
+limit=150
+budget=150
