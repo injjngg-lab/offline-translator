@@ -39,8 +39,8 @@ DENOISE_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/speech-en
 # 降噪前端（sherpa-onnx OfflineSpeechDenoiser，16k）：名字 → 模型文件
 DENOISERS = {"gtcrn": "gtcrn_simple.onnx", "dpdf": "dpdfnet2.onnx", "dpdfb": "dpdfnet_baseline.onnx", "voxlock": "voxlock_chunk_int8.onnx"}
 # VoxLock（Apache-2.0，27M）：目标说话人提取，只留主说话人、去掉旁边人说话（作者测 Krisp 集 WER 23.2%→5.0%）；sherpa 2.0.1 起内置
-VOXLOCK_URL = "https://huggingface.co/arbazsiddiqui/voxlock/resolve/main/onnx/v2"
-VOXLOCK_FILES = {"voxlock_enroll.onnx": "enroll.onnx", "voxlock_chunk_int8.onnx": "chunk_int8.onnx"}
+# 要用 sherpa 转好的包（带 model_type 元数据；HF 上作者原始 onnx 没有，sherpa 会报错）
+VOXLOCK_URL = f"{DENOISE_URL}/sherpa-onnx-voxlock-int8.tar.bz2"
 
 # ---------------------------------------------------------------- 候选模型
 # kind：omni / nemo_ctc / nemo_tdt / zip_tdt / zip_ctc / whisper / moonshine / online_tdt / chanpaai / openthai_ort
@@ -687,8 +687,9 @@ def cmd_fetch(a):
                 dfile.parent.mkdir(parents=True, exist_ok=True)
                 try:
                     if c["opts"]["denoise"] == "voxlock":
-                        for local, remote in VOXLOCK_FILES.items():
-                            sh(f"curl -fsSL --retry 3 -o '{dfile.parent / local}' '{VOXLOCK_URL}/{remote}'")
+                        sh(f"curl -fsSL --retry 3 '{VOXLOCK_URL}' | tar xj -C '{dfile.parent}' && "
+                           f"mv '{dfile.parent}/sherpa-onnx-voxlock-int8/enroll.onnx' '{dfile.parent}/voxlock_enroll.onnx' && "
+                           f"mv '{dfile.parent}/sherpa-onnx-voxlock-int8/chunk_int8.onnx' '{dfile}'")
                     else:
                         sh(f"curl -fsSL --retry 3 -o '{dfile}' '{DENOISE_URL}/{dfile.name}'")
                 except Exception as e:  # noqa

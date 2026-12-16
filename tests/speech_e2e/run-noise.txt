@@ -2,7 +2,7 @@
 # 12-15 用户：测试集扩大——原有朗读/新闻/广播录音保留，再加地道口语对话录音（17:01 更正：不替换，只扩大）；fleurs 带人工参考算翻译分
 # m2：日常口语为主（17:02 用户），加 conv-{lang} 里的电话聊天/两人自由对话；FLEURS 朗读保留作补充
 # m3（12-16）：m2 里“旁边有人说话”最伤（10 dB 时错 57–75%），试 VoxLock 只留主说话人；泰语补现行 Chao Phraya 基线
-label=m3
+label=m3b
 runs=zh:app-zh-voxlock,ja:app-ja-voxlock,en:app2-en-voxlock,th:app2-th,th:app2-th-voxlock
 limit=30
 corpora=zh:ramc_long+magicdata_ramc+wenetspeech_net+fleurs,en:edacc+ami_ihm+chime6+fleurs,ja:callhome_ja+magichub_ja+hth_casual+reazonspeech+fleurs,th:lotusdis+lotusdis_val+tvspeech+nexdata_th+isan+fleurs,lo:lao_stt+lao_thesis+fleurs,hi:conv_hindi+indicvoices_conv+mucs_hinglish+fleurs
