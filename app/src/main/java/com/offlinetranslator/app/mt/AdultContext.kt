@@ -27,6 +27,8 @@ import com.offlinetranslator.app.core.Lang
  * 人名撞车、转述新闻），不凭它进入（真机/整链路测试出过：嘈杂环境把“cà phê”听成脏字，后面一段普通对话被带偏）。
  * 和词表规则一样守两条：长句分数低于 [HEAT_EXIT]（明显是普通话）热度清零；一大段话（超过 [PASSAGE_UNITS]）不因为热度进入。
  * 这种语言没有打分模型（韩语、印地语、马来语）或模型没加载时，这句话不动热度、只按词表规则。
+ * D-009：接了“看上下文的打分”（[ContextScorer]，连前两句一起看，认得出单看字面像普通话的床上短句）的语言，
+ * c 取两个分里大的那个，扣分用这语言自己的 off（ft-meta.json）；那个模型没下载时和以前完全一样。
  * 参数由 tests/bench/intimacy/tune_rule.py 在“纯普通对话误判 0、连续字幕流每 10 万句触发不超过 5 句”的前提下调出，
  * 对照实现 tests/bench/dialogue_entry.py 的 Ctx，AdultContextEntryTest 逐句核对。
  */
@@ -57,6 +59,8 @@ object AdultContext {
     const val HEAT_DOUBT = -1.0
     /** 词表没认定的一句话最多把热度抬高这么多（低于门槛：单独一句进不去，至少要连着两句）…… */
     const val HEAT_CAP_LINE = 0.95
+    /** D-009：看上下文的分到这么高，才拿它（而不是字面分）判“长句话题换了” */
+    const val HEAT_EXIT_FT = 0.8
     /** ……除非这句的校准分高到这个数（普通句子里大约十万句才有一句），才可以单独一句就进 */
     const val HEAT_SINGLE = 1.5
     /** 长句的校准分低于这么多（不在普通句子最像的那 1% 里）：话题换了，热度清零 */
@@ -73,6 +77,8 @@ object AdultContext {
     private var neutralStreak = 0
     private var heat = 0.0
     private var lastAt = Long.MIN_VALUE
+    /** 前面几句原文（看上下文的打分 [ContextScorer] 用），按先后 */
+    private val history = ArrayDeque<String>()
 
     private fun windowActive(now: Long) = recent.any { (t, adult) -> adult && now - t <= WINDOW_MS }
 
@@ -84,12 +90,26 @@ object AdultContext {
         lastKey = key
         val glossary = TermGlossary.current
         val active = windowActive(now)
-        // 热度：隔了很久（超过 WINDOW_MS）从头算
-        if (lastAt != Long.MIN_VALUE && now - lastAt > WINDOW_MS) heat = 0.0
+        // 热度：隔了很久（超过 WINDOW_MS）从头算，前面的话也和这句没关系了
+        if (lastAt != Long.MIN_VALUE && now - lastAt > WINDOW_MS) {
+            heat = 0.0
+            history.clear()
+        }
         lastAt = now
-        val c = IntimacyScorer.current?.score(text, from.code)
+        // 字面分和看上下文的分（这语言接了的话）取较大的；接了的语言热度扣分用它自己的
+        val cn = IntimacyScorer.current?.score(text, from.code)
+        val scorer = ContextScorer.current
+        val cf = scorer?.score(text, from.code, history.toList())
+        val c = if (cf == null) cn else if (cn == null) cf else maxOf(cn, cf)
+        // “听错字”只看字面分；“长句话题换了”平时看字面分，看上下文的分有把握（≥ HEAT_EXIT_FT）时看它：
+        // 一律用它，前面的亲密话把普通长句的分也带高，退不出来；一律只看字面分，泰语的长床上话又老被清零（对照实现 Ctx.scores 同）
+        val cLit = cn ?: cf
+        val cExit = if (cn != null && cf != null) (if (cf >= HEAT_EXIT_FT) cf else cn) else cLit
+        val off = if (cf != null) scorer?.off(from.code) ?: HEAT_OFF else HEAT_OFF
+        history.addLast(text)
+        while (history.size > ContextScorer.CTX_TURNS) history.removeFirst()
         // 冷启动时一句明显的普通话里冒出一个成人词（听错字、人名、转述新闻）：不凭它进入
-        val doubt = c != null && c < HEAT_DOUBT && heat <= 0.0 && !active
+        val doubt = cLit != null && cLit < HEAT_DOUBT && heat <= 0.0 && !active
         val own = !doubt && (glossary?.isAdult(text, from) ?: false)
         val units = SpeechSegmenter.units(text, from.code)
         val long = units > LONG_UNITS
@@ -119,10 +139,10 @@ object AdultContext {
         var warm = false
         if (c != null) {
             val e = if (own) HEAT_CAP_POS
-            else (c - HEAT_OFF).coerceIn(-HEAT_CAP_NEG, if (c >= HEAT_SINGLE) HEAT_CAP_POS else HEAT_CAP_LINE)
+            else (c - off).coerceIn(-HEAT_CAP_NEG, if (c >= HEAT_SINGLE) HEAT_CAP_POS else HEAT_CAP_LINE)
             heat = (HEAT_LAMBDA * heat + e).coerceIn(0.0, HEAT_CAP_POS)
             // 长句、明显是普通话：话题换了
-            if (!own && long && c < HEAT_EXIT) heat = 0.0
+            if (!own && long && (cExit ?: c) < HEAT_EXIT) heat = 0.0
             // 一大段话只看自己有没有明确成人说法
             warm = heat > HEAT_THETA && (own || units <= PASSAGE_UNITS)
         }
@@ -139,10 +159,11 @@ object AdultContext {
     class Snapshot internal constructor(
         internal val recent: List<Pair<Long, Boolean>>, internal val lastKey: String?, internal val lastResult: Boolean,
         internal val hotAt: Long, internal val neutralStreak: Int, internal val heat: Double, internal val lastAt: Long,
+        internal val history: List<String>,
     )
 
     @Synchronized
-    fun snapshot(): Snapshot = Snapshot(recent.toList(), lastKey, lastResult, hotAt, neutralStreak, heat, lastAt)
+    fun snapshot(): Snapshot = Snapshot(recent.toList(), lastKey, lastResult, hotAt, neutralStreak, heat, lastAt, history.toList())
 
     @Synchronized
     fun restore(s: Snapshot) {
@@ -154,6 +175,8 @@ object AdultContext {
         neutralStreak = s.neutralStreak
         heat = s.heat
         lastAt = s.lastAt
+        history.clear()
+        history.addAll(s.history)
     }
 
     @Synchronized
@@ -165,6 +188,7 @@ object AdultContext {
         neutralStreak = 0
         heat = 0.0
         lastAt = Long.MIN_VALUE
+        history.clear()
     }
 
     /** 语气引导（必须与 tests/adult_dialogue/prompts.py 的 style_prefix 一致） */

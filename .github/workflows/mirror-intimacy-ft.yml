@@ -1,0 +1,32 @@
+name: 把定稿的打分小模型放进模型镜像（App 下载地址）
+
+# 改 tests/bench/intimacy/run-mirror.txt 第一行（写微调的 TAG，如 me5s-pair3）并推送就会跑。
+# 从 release intimacy-exp 取 intimacy-<TAG>-q8_0.gguf，存成 model-mirror/intimacy-ft-q8_0.gguf（App 的 ModelCatalog.INTIMACY_FT 下这个）。
+on:
+  push:
+    branches: ['claude/**', 'main']
+    paths: ['tests/bench/intimacy/run-mirror.txt', '.github/workflows/mirror-intimacy-ft.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 复制到 model-mirror
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=$(head -1 tests/bench/intimacy/run-mirror.txt | tr -d '[:space:]')
+          test -n "$TAG"
+          gh release download intimacy-exp -p "intimacy-$TAG-q8_0.gguf" -O intimacy-ft-q8_0.gguf --clobber
+          ls -l intimacy-ft-q8_0.gguf
+          # GGUF 文件头魔数检查，防止传错东西
+          test "$(head -c 4 intimacy-ft-q8_0.gguf)" = "GGUF"
+          sha256sum intimacy-ft-q8_0.gguf | tee sha.txt
+          gh release upload model-mirror intimacy-ft-q8_0.gguf --clobber
+          echo "已放进 model-mirror：intimacy-ft-q8_0.gguf（来自 $TAG）" >> $GITHUB_STEP_SUMMARY
+          cat sha.txt >> $GITHUB_STEP_SUMMARY

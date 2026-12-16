@@ -1,0 +1,2 @@
+me5s-pair3
+# 第一行是要放进 model-mirror 的微调 TAG（.github/workflows/mirror-intimacy-ft.yml）。D-009：第三版，转换已修，手机同款分数和电脑版一致

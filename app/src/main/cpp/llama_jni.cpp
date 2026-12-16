@@ -128,6 +128,22 @@ Java_com_offlinetranslator_app_mt_LlamaBridge_nativeCancel(JNIEnv *, jobject, jl
     if (e) e->cancel();
 }
 
+// 投机解码：handle（7B）借 draftHandle（已加载的 1.8B）的模型当草稿，新建自己的草稿上下文；只在贪心解码时生效。
+// 词表不一致或建上下文失败返回 false。draftHandle 释放前要先 nativeDetachDraft（C++ 里也会自动摘，双保险）
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_offlinetranslator_app_mt_LlamaBridge_nativeAttachDraft(JNIEnv *, jobject, jlong handle, jlong draftHandle, jint nDraft) {
+    auto *e = reinterpret_cast<TranslatorEngine *>(handle);
+    auto *d = reinterpret_cast<TranslatorEngine *>(draftHandle);
+    if (!e || !d) return JNI_FALSE;
+    return e->attach_draft(d, nDraft) ? JNI_TRUE : JNI_FALSE;
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_offlinetranslator_app_mt_LlamaBridge_nativeDetachDraft(JNIEnv *, jobject, jlong handle) {
+    auto *e = reinterpret_cast<TranslatorEngine *>(handle);
+    if (e) e->detach_draft();
+}
+
 extern "C" JNIEXPORT void JNICALL
 Java_com_offlinetranslator_app_mt_LlamaBridge_nativeFree(JNIEnv *, jobject, jlong handle) {
     delete reinterpret_cast<TranslatorEngine *>(handle);
