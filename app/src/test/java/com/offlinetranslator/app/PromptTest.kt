@@ -18,7 +18,8 @@ class PromptTest {
             OfflineTranslator.buildPrompt("你好", Lang.ZH, Lang.EN),
         )
         assertEquals(
-            "将以下文本翻译为中文，注意只需要输出翻译后的结果，不要额外解释：\n\nสวัสดี",
+            // 外语→中文的普通句子带日常口语引导（D-006L，与 tests/host/mt_test.py TALK_ZH 一致）
+            "这是两个人面对面的日常口语对话。请像中文母语者平时说话那样翻译：自然、口语化、简短，该省略的省略，语气词和称呼按目标语言的习惯说法，不要书面腔，不要逐字直译。\n将以下文本翻译为中文，注意只需要输出翻译后的结果，不要额外解释：\n\nสวัสดี",
             OfflineTranslator.buildPrompt("สวัสดี", Lang.TH, Lang.ZH),
         )
     }

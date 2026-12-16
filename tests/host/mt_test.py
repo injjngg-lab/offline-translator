@@ -22,9 +22,13 @@ SOURCE = {
 }
 
 
+TALK_ZH = ("这是两个人面对面的日常口语对话。请像中文母语者平时说话那样翻译：自然、口语化、简短，"
+           "该省略的省略，语气词和称呼按目标语言的习惯说法，不要书面腔，不要逐字直译。\n")  # = App OfflineTranslator.talkPrefix（外语→中文）
+
+
 def build_prompt(text: str, src: str, tgt: str) -> str:
     if src == "zh" or tgt == "zh":
-        return f"将以下文本翻译为{LANGS[tgt][0]}，注意只需要输出翻译后的结果，不要额外解释：\n\n{text}"
+        return (TALK_ZH if tgt == "zh" else "") + f"将以下文本翻译为{LANGS[tgt][0]}，注意只需要输出翻译后的结果，不要额外解释：\n\n{text}"
     return f"Translate the following segment into {LANGS[tgt][1]}, without additional explanation.\n\n{text}"
 
 

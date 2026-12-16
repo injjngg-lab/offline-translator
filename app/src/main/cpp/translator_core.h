@@ -48,7 +48,9 @@ private:
     // 当前 KV 缓存里依次存着哪些 token（位置 0 起）
     std::vector<llama_token> cached_;
     bool reuse_prefix_ = true;
-    float temp_ = 0.7f;
+    // D-006L：默认贪心解码（temperature 0）。FLEURS 十个方向 + 日常口语对话 1173 句实测 1.8B：
+    // 外→中 COMET +0.27～0.45、中→外 +0.19～0.38，不变慢，而且同一句每次结果一样（原来 0.7 采样单条会波动）。
+    float temp_ = 0.0f;
     int top_k_ = 20;
     float top_p_ = 0.6f;
 };

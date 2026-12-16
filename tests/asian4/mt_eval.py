@@ -59,7 +59,7 @@ def gen(cli, model, threads, lang, variants, out):
         for ci, c in enumerate(cases):
             adult, segs = c["adult"], c["segs"]
             for k, x in enumerate(segs):
-                pre = (prompts.style_prefix(c["s"], c["t"]) if adult else "") + prompts.terms_prefix(
+                pre = (prompts.style_prefix(c["s"], c["t"]) if adult else prompts.talk_prefix(c["s"], c["t"])) + prompts.terms_prefix(
                     adult_lexicon.glossary(x, c["s"], c["t"], adult=adult))
                 # 与 App 一致（OfflineTranslator.contextLines）：分句的各段带同样的上文；这句不按成人语境翻时去掉带成人说法的上文
                 prev = c["prev"] if adult else [p for p in c["prev"] if not adult_lexicon.is_adult(p, c["s"])]
