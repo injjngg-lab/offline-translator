@@ -36,6 +36,7 @@ import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Mic
@@ -430,6 +431,7 @@ private fun iconFor(pack: ModelPack): ImageVector = when {
     pack.id.startsWith("asr") -> Icons.Outlined.Mic
     ModelCatalog.isMtPack(pack) -> Icons.Outlined.Translate
     pack.id.startsWith("tts") -> Icons.Outlined.RecordVoiceOver
+    pack.id == ModelCatalog.INTIMACY_FT.id -> Icons.Outlined.Forum
     else -> Icons.Outlined.Download
 }
 

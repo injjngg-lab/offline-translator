@@ -54,7 +54,7 @@ for f in $(adb shell run-as $PKG ls files/ci/shots 2>/dev/null | tr -d '\r'); do
   adb exec-out run-as $PKG cat "files/ci/shots/$f" > "shots/$f"
 done
 ls -la shots
-adb logcat -d -s OnDeviceTest:I TranslatorCore:E AndroidRuntime:E DEBUG:F libc:F > device-log.txt
+adb logcat -d -s OnDeviceTest:I TranslatorCore:E IntimacyCore:E ContextScorer:I AndroidRuntime:E DEBUG:F libc:F > device-log.txt
 cat device-log.txt
 grep -q "FAILURES!!!\|INSTRUMENTATION_FAILED\|Process crashed" device-test.txt && exit 1
 [ "$(grep -c "OK (" device-test.txt)" -ge 2 ]

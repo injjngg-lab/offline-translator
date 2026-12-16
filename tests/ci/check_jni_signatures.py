@@ -13,6 +13,12 @@ REQUIRED = {
     "Lcom/offlinetranslator/app/mt/TokenBytesCallback;": [("onBytes", "([B)Z")],
     "Lcom/offlinetranslator/app/mt/TokenCallback;": [("onPartial", "(Ljava/lang/String;)V")],
     "Lcom/k2fsa/sherpa/onnx/GeneratedAudio;": [("<init>", None)],
+    # 看上下文的打分小模型（intimacy_jni.cpp 按 Java_com_offlinetranslator_app_mt_IntimacyBridge_* 找）
+    "Lcom/offlinetranslator/app/mt/IntimacyBridge;": [
+        ("nativeLoad", "(Ljava/lang/String;I[FF)J"),
+        ("nativeScore", "(JLjava/lang/String;[Ljava/lang/String;)F"),
+        ("nativeFree", "(J)V"),
+    ],
 }
 
 def dexdump_path():

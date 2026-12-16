@@ -209,6 +209,18 @@ object ModelCatalog {
         note = "模型许可 CC-BY-NC 4.0（禁止商用），仅供个人非商业使用",
     )
 
+    /**
+     * 成人语境判断用的“看上下文”打分小模型（D-009）：微调过的 multilingual-e5-small（GGUF q8_0，约 130 MB），
+     * 把这句话和前面一两句一起看，补字面打分认不出的暗示句。推理用 llama.cpp（IntimacyBridge），
+     * 加载见 mt/ContextScorerLoader。所有语言组合都下载这一份，但只在 assets/intimacy/ft-meta.json 列出的语言起作用。
+     * 文件放在仓库 Release 的模型镜像里（单个 .gguf，不解压）。
+     */
+    val INTIMACY_FT = ModelPack(
+        "intimacy-ft", "成人语境判断：看上下文的小模型", 130,
+        listOf(RemoteFile(RELEASE_MIRROR_BASE + "intimacy-ft-q8_0.gguf", false, "intimacy-ft-q8_0.gguf")),
+        note = "基础模型 multilingual-e5-small，许可 MIT",
+    )
+
     /** 两个档位的翻译模型包 id：放在不同目录、不同文件名，切换档位不用删另一个 */
     const val MT_ID = "mt"
     const val MT_HIGH_ID = "mt-7b"
@@ -326,6 +338,7 @@ object ModelCatalog {
         val list = linkedSetOf(VAD)
         list += asrPacksFor(langs, tier)
         list += mtPackFor(tier, mtUrl)
+        list += INTIMACY_FT
         langs.forEach { l -> ttsPackFor(l)?.let { list += it } }
         return list.toList()
     }
@@ -334,5 +347,5 @@ object ModelCatalog {
 
     /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS] 是可选下载 */
     fun allPacks(mtUrl: String, tier: QualityTier): List<ModelPack> =
-        listOf(VAD) + allAsrPacks(tier) + listOf(mtPackFor(tier, mtUrl), TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS)
+        listOf(VAD) + allAsrPacks(tier) + listOf(mtPackFor(tier, mtUrl), INTIMACY_FT, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS)
 }

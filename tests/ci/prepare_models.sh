@@ -5,7 +5,7 @@ set -euo pipefail
 OUT="${1:?用法：prepare_models.sh 输出目录}"
 cd "$(dirname "$0")/../.."
 mkdir -p "$OUT"
-grep -v '^#' tests/model_urls.txt | while IFS=$'\t' read -r id url; do
+grep -v '^#' tests/model_urls.txt | while IFS=$'\t' read -r id url fallback; do
   [ -z "$id" ] && continue
   mkdir -p "$OUT/$id"
   name=$(basename "$url")
@@ -14,11 +14,26 @@ grep -v '^#' tests/model_urls.txt | while IFS=$'\t' read -r id url; do
   echo "下载 $id: $name"
   if [[ "$name" == *.tar.bz2 ]]; then
     curl -fsSL "$url" | tar xj -C "$OUT/$id"
-  else
-    curl -fsSL -o "$OUT/$id/$name" "$url"
+  elif ! curl -fsSL -o "$OUT/$id/$name" "$url"; then
+    # 第三列：正式文件还没传上去时用的测试替身（同结构的模型），存成正式文件名，留标记方便看出来
+    [ -n "${fallback:-}" ] || { echo "下载失败：$url"; exit 1; }
+    echo "$id 的正式文件还下载不到，先用测试替身：$fallback"
+    curl -fsSL -o "$OUT/$id/$name" "$fallback"
+    echo "$fallback" > "$OUT/$id/.fallback"
   fi
   touch "$marker"
 done
+for f in "$OUT"/*/.fallback; do
+  [ -f "$f" ] || continue
+  echo "::warning::模型包 $(basename "$(dirname "$f")") 用的是测试替身 $(cat "$f")（正式文件传好后删掉 tests/model_urls.txt 的第三列）"
+done
+
+# 看上下文的打分小模型（intimacy-ft）在模拟器测试里用的线性头和对照分：和测试替身 intimacy-me5s-pair2 配套。
+# 正式模型的线性头在 App 的 assets/intimacy/ft-meta.json 里，不用这个
+mkdir -p "$OUT/intimacy-test"
+if [ ! -s "$OUT/intimacy-test/head.json" ]; then
+  curl -fsSL "https://github.com/injjngg-lab/offline-translator/releases/download/intimacy-exp/head-me5s-pair2.tar.gz" | tar xz -C "$OUT/intimacy-test"
+fi
 
 # 离线翻译模型
 mkdir -p "$OUT/mt"

@@ -34,7 +34,8 @@ endif()
 
 add_subdirectory(${LLAMA_DIR} build-llama)
 
-add_library(translator_jni SHARED llama_jni.cpp translator_core.cpp)
+# 看上下文的亲密程度打分小模型（intimacy_*）编进同一个库，共用同一份 llama.cpp，不再另链一份
+add_library(translator_jni SHARED llama_jni.cpp translator_core.cpp intimacy_jni.cpp intimacy_core.cpp)
 target_include_directories(translator_jni PRIVATE ${LLAMA_DIR}/include ${LLAMA_DIR}/ggml/include)
 target_link_libraries(translator_jni PRIVATE llama ggml android log)
 target_compile_options(translator_jni PRIVATE -O3)
