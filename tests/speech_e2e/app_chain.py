@@ -146,6 +146,18 @@ def whisper_lang(lid, wav):
     return lid.compute(s)
 
 
+def estimate_snr(x, frame=400):
+    """粗估一段录音的信噪比（dB）：25 ms 一帧算能量，说话电平 = 第 90 百分位，底噪 = 第 10 百分位。
+    D-007L 实验：安静时用准但怕噪声的识别模型、嘈杂时换抗噪的（老挝语）。手机上也能算（只要帧能量排序）。"""
+    import numpy as np
+    n = len(x) // frame
+    if n < 5:
+        return None
+    e = (np.asarray(x[:n * frame], dtype=np.float64).reshape(n, frame) ** 2).mean(axis=1) + 1e-10
+    lo, hi = np.percentile(e, 10), np.percentile(e, 90)
+    return round(float(10 * np.log10(hi / lo)), 2)
+
+
 # ---------------------------------------------------------------- 收音切段（AudioCapture + PreRoll）
 VAD_THRESHOLD = 0.5
 VAD_SILENCE = 1.0          # Settings.DEFAULT_SILENCE

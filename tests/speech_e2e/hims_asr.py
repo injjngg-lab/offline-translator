@@ -833,6 +833,7 @@ def cmd_bench(a):
                 fo.write(json.dumps(dict(type="meta", cand=k, lang=lang, truncated=i), ensure_ascii=False) + "\n")
                 break
             x, nmeta = acoustics.apply_meta(wavs[it["id"]], cond, it["id"], pool)
+            snr_est = ac.estimate_snr(x)   # D-007L：按环境噪声选识别模型的实验用（App 能算的粗估）
             if dn is not None:   # 降噪算进识别耗时（App 里也是每段多这一步）
                 t2 = time.time()
                 y = denoise(dn, x)
@@ -864,7 +865,7 @@ def cmd_bench(a):
                 dn_s = 0.0
             n += 1
             fo.write(json.dumps(dict(type="row", cand=k, lang=lang, id=it["id"], corpus=it["corpus"], style=it.get("style"),
-                                     text=it["text"], zh=it.get("zh") or "", en=it.get("en") or "", hyp=hyp, nseg=len(ss), cond=cond, **nmeta, audio_s=round(seg_s, 3), asr_s=round(dt, 4),
+                                     text=it["text"], zh=it.get("zh") or "", en=it.get("en") or "", hyp=hyp, nseg=len(ss), cond=cond, **nmeta, snr_est=snr_est, audio_s=round(seg_s, 3), asr_s=round(dt, 4),
                                      dur=it.get("dur")), ensure_ascii=False) + "\n")
             if (i + 1) % 100 == 0:
                 fo.flush()

@@ -1,9 +1,8 @@
 # 推送这个文件触发“识别候选实测”工作流（speech-e2e-hims-asr.yml）
-# D-007L（12-16）：老挝识别新模型提速——omni300-laoft（只量化矩阵乘）vs -qc（卷积特征提取层也 int8），看实时率和识别后翻中文；
-# 目标实时率 ≤0.08（现 0.20）、干净 COMET 不降 >0.5。zipth（现用）作对照。qc 版打包上传供整链路 override。
+# D-007L（12-16）：老挝“按环境噪声选模型”实验——每句记下粗估信噪比 snr_est（app_chain.estimate_snr），
+# 现用泰语 Zipformer 和老挝微调模型同一批句子三条件都跑，事后按 snr_est 阈值拼出“安静用新模型、嘈杂用旧模型”的结果算分
 langs=lo
-cands=zipth,omni300-laoft,omni300-laoft-qc
-pack=omni300-laoft-qc
+cands=zipth,omni300-laoft
 conds=clean,phone,noisy
 concat=0
 limit=100
