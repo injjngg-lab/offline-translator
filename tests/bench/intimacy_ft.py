@@ -79,8 +79,16 @@ def raw(text, lang, ctx):
     if v is None:
         v = _run_cli(k)
         if v is not None:
+            v = round(v, 5)  # 和 ft_cache.json 里存的精度一样，存回去之后两边算出来一样
             cache().setdefault(lang, {})[k] = v
     return v
+
+
+def save_cache():
+    """把现算的分数（缓存里原来没有的句子，比如 App 侧核对用的场景句）写回 ft_cache.json，App 侧测试和 CI 才能用同一份分数"""
+    if _cache is not None:
+        out = {l: {k: round(float(v), 5) for k, v in d.items()} for l, d in _cache.items()}
+        CACHE.write_text(json.dumps(out, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
 
 
 def enabled(lang):
