@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       max-parallel: 5
       matrix:
-        lang: [ th ]   # r3 只补泰语伊森话（采样数组格式）
+        lang: [ ko ]   # r4（D-007L）补韩语 MagicHub 自由对话
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

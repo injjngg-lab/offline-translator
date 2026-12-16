@@ -434,6 +434,10 @@ SOURCES_CONV = {
              note="Typhoon TVSpeech：YouTube 财经/科技/综艺 vlog，真实环境口语（有噪声、抢话）"),
            S("isan", "typhoon-ai/thai-dialect-isan-dataset", "default", "test", 500, "accented", "isan_spelling", max_shards=4,
              accent_const="Isan", note="伊森话（泰东北，和老挝语同源）看提示自由回答，泰文拼写；也当老挝语口语的代理参考")],
+    # D-007L（12-16）：用户最终目标纳入韩语，补韩语日常口语对话（原来 real-ko 只有 zeroth 朗读、Common Voice）
+    "ko": [dict(corpus="magichub_ko", kind="dialog_files", repo="MagicHub/korean-conversational-speech-corpus",
+                n=500, per_episode=40, style="conversational", env="mobile-phone",
+                note="MagicHub 韩语自由对话（两人手机对聊，22 段 5.2 小时，时间戳转写；仅限学术研究）")],
     "hi": [S("conv_hindi", "equal-ai/conversational_hindi", "default", "validation", 600, "conversational", "sentence",
              speaker="speaker_id", gender="gender", dlg_col="episode_id", t0_col="start_time", episodes=True,
              per_episode=30, env="telephone", max_shards=3, note="印地语客服/调查电话两人对话（按通话顺序取连续句）")],
@@ -816,9 +820,13 @@ class Builder:
                     b, e, spk, info, t = float(m[1]), float(m[2]), m[3], m[4], m[5]
                 else:
                     m = re.match(r"([\d.]+)\t([\d.]+)\t(\S+)\t(.*)$", line)
-                    if not m:
+                    m2 = re.match(r"\[([\d.]+),([\d.]+)\]\s+(\S+)\s+(\S+)\s+(.*)$", line)   # 空格分隔的 MagicHub 版
+                    if m:
+                        b, e, spk, info, t = float(m[1]), float(m[2]), m[3], "", m[4]
+                    elif m2:
+                        b, e, spk, info, t = float(m2[1]), float(m2[2]), m2[3], m2[4], m2[5]
+                    else:
                         continue
-                    b, e, spk, info, t = float(m[1]), float(m[2]), m[3], "", m[4]
                 if "[*]" in t or "[UNK]" in t.upper():
                     continue
                 t = clean_text(tag.sub("", t), self.lang)
