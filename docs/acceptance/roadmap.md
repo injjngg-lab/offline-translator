@@ -330,8 +330,34 @@ D-005 做完后的缺口分三块，排序按它们来：
 - Hunyuan-MT 技术报告（arXiv 2509.05209）、WMT25 初步排名（arXiv 2508.14909）：中↔外翻译最好系统的水平；COMET 接近饱和，所以目标里加人工盲评。
 - sherpa-onnx 2.0.4 自带 OfflineSpeechDenoiser（GTCRN、DPDFNet、VoxLock 目标说话人提取）：纯降噪以前试过更差，改试降噪与原声混合；VoxLock 留给“旁边有人说话”。
 
+### 成人/亲密场景语音语料调研（12-16 查，线程“查找成人内容语音训练语料”）
+
+> 用户要在 Hugging Face、GitHub 等处找带转写的成人/亲密语音语料（训练/微调识别、测翻译）。**硬条件：能确认全部说话人和角色都是成年人；核实不了的一律排除**。另外看：转写、语种（重点 中英日越老挝泰）、许可、云端 CI 能否拉取（HF 门控/要人工批准的 CI 用不了）。
+
+| 候选 | 语种 / 规模 / 转写 | 成年核实 | 许可 / CI 拉取 | 结论 |
+| --- | --- | --- | --- | --- |
+| [OmniAICreator/ASMR-Archive-Processed](https://huggingface.co/datasets/OmniAICreator/ASMR-Archive-Processed)（及上游 [DeliberatorArchiver/asmr-archive-data-01/02](https://huggingface.co/datasets/DeliberatorArchiver/asmr-archive-data-01)，>64 TiB；SFW 子集 [noxwano/…-SFW](https://huggingface.co/datasets/noxwano/ASMR-Archive-Processed-SFW)） | 日语；上千小时；anime-whisper 机器转写（未校对） | 来源是日本同人 R18 音声作品，角色设定年龄无从核实，常见学生/妹系设定 | AGPL 标注，但原作品是转载、未获授权；公开可拉 | **排除**（年龄核实不了；版权来路也不正）。SFW 子集不含成人内容，对本项目无用 |
+| [AkitoP/Hscene-Speech](https://huggingface.co/datasets/AkitoP/Hscene-Speech)（另有 kadirnar 镜像） | 日语；83.6 万条 2236 小时，其中 NSFW 42 万条 1329 小时；有转写 | 同人配音“角色扮演”，卡片对年龄只字未提 | 无正式许可，仅限“数据分析”；门控，CI 不能拉 | **排除** |
+| [litagin/Galgame_Speech_ASR_16kHz](https://huggingface.co/datasets/litagin/Galgame_Speech_ASR_16kHz)、[joujiboi/Galgame-VisualNovel-Reupload](https://huggingface.co/datasets/joujiboi/Galgame-VisualNovel-Reupload)、[litagin/moe-speech](https://huggingface.co/datasets/litagin/moe-speech) 系列 | 日语；数百万条，有剧本转写 | 视觉小说/动画角色，和之前排除的 anime-speech 同类 | GPL+禁商用、部分门控 | **排除**（与 anime-speech nsfw 同一理由） |
+| [jasonfan/asmr-zh-r18](https://huggingface.co/datasets/jasonfan/asmr-zh-r18) | 中文；5876 部作品约 1.1 TB；**无转写** | 抓自 asmr.one“中文 R18”分类，角色年龄无从核实 | 无许可；公开 | **排除** |
+| [DownFlow/ASMR](https://huggingface.co/datasets/DownFlow/ASMR)（= WebAMSR 换 Qwen3-ASR 转写） | 中文为主；19803 段×30 秒约 165 小时；机器转写（作者自评人工复核 86% 对） | 我们读了第一个分片的元数据：主播网名、标签多为接吻/喘息声，**场景描述里出现 “young girl”**；没有任何年龄核实 | 卡片自称 CC-BY-4.0 但承认来源是第三方上传、无法核实；公开可拉 | **排除**（年龄核实不了；且有效说话内容少，大多是口腔音/喘息） |
+| [OOPPEENN/ASMR_Dataset](https://huggingface.co/datasets/OOPPEENN/ASMR_Dataset) | 日语音频+中文字幕（字幕是翻译，可当日→中语音翻译对） | 同上，日本同人音声，年龄核实不了 | GPL 标注、来路同上 | **排除**（日→中语音翻译对本来很有用，可惜过不了年龄关） |
+| [DMC-ykfx33/nsfw_tts_dataset](https://huggingface.co/datasets/DMC-ykfx33/nsfw_tts_dataset)、[…_30speakers](https://huggingface.co/datasets/DMC-ykfx33/nsfw_tts_dataset_30speakers) | 英语；1 万–10 万条；看音色名（Aoede 等）像是 Gemini 合成 | 卡片没说文本来源和角色年龄 | Apache-2.0 标注；**门控要作者手动批**，讨论区多人申请未批；CI 不能拉 | **排除**（核实不了、也拿不到） |
+| [MuTox](https://github.com/facebookresearch/seamless_communication/tree/main/src/seamless_communication/cli/toxicity/mutox)（Meta，[论文](https://arxiv.org/abs/2401.05060)，[TSV](https://dl.fbaipublicfiles.com/seamless/datasets/mutox.tsv)） | 30 语约 10.5 万条，带人工核过的转写和毒性标签；我们下载统计“色情用语”类：英 423、越 35、印地 20、中 15，**日泰老挝韩为 0**；音频只给网上原始链接+时间段（播客/电台，很多已失效） | 真实网民/播客说话人，年龄没有记录 | 代码 MIT；TSV 公开可拉，音频要逐个去原站拉 | **排除**（核实不了；数量也太少，且是谈论/骂人，不是亲密对话） |
+| [ADIMA](https://arxiv.org/abs/2202.07991)（ShareChat 语音聊天室辱骂语音） | 10 种印度语言约 65 小时（含印地）；**无转写**，只有“辱骂/非辱骂”标签 | 聊天室用户，年龄不明 | 申请获取 | **排除** |
+| Pornography-800（[论文 2209.03711](https://arxiv.org/abs/2209.03711) 用的） | 800 个视频的声音；**无转写**，只是声音分类 | 没有任何年龄/同意说明 | 不清楚 | **排除**（也对识别翻译没用） |
+| [nvidia/Nemotron-Content-Safety-Audio-Dataset](https://huggingface.co/datasets/nvidia/Nemotron-Content-Safety-Audio-Dataset) | 英语（美/西/法口音合成音色）；1928 条，其中“Sexual”类 96 条约 35 分钟（另有 11 条“Sexual (minor)”单列）；文字即转写 | 全是 TTS 合成音色，不涉及真人；文本经人工标注，涉未成年的单独标成 Sexual (minor) 可整类剔除 | CC-BY-4.0，可商用；**不门控，CI 可直接拉** metadata.csv 和音频 | **有条件可小用（低优先）**：只取 Sexual 且剔除 Sexual (minor)、再人工过一遍；用途是“带口音英语、从录音进入成人语境”的少量探针和“谈论性话题但不是亲密对话”的外溢探针。内容是对聊天机器人的提问，不是床上对话，不能当训练主料 |
+| 文字侧（已有）：OpenSubtitles 大句子库；HF 上大量成人小说/角色扮演文本（如 ystemsrx/Erotic_Literature_Collection、Aratako/Synthetic-Japanese-Roleplay-NSFW） | 文本 | 小说/角色扮演角色年龄同样多数核实不了 | — | 文本侧照旧只用我们自己写、设定为成年人的台词；网上成人小说不引入 |
+
+**结论和取舍**：
+1. 公开渠道里**找不到一份同时满足“全部说话人/角色确认成年 + 有转写 + 覆盖我们语种”的成人语音语料**。量大的几份（日语 ASMR 存档、Hscene、Galgame、中文 R18 ASMR、WebASMR）全是转载的同人音声/游戏/主播内容，角色年龄核实不了，部分元数据直接写着 “young girl”，按硬条件全部排除；越南/泰/老挝语一份都没有。
+2. 继续以**自己写的成年人设定台词 + OmniVoice 合成**为主（已有九语 1164 条亲密语音，另有每语约 210 句台词还没合成——补合成是最便宜的增量）。
+3. 真人录音只有一条干净的路：**自己找核实过年龄、签了同意书的成年配音员朗读我们的台词**（自由职业平台或 Nexdata/Datatang 等数据商定制采集，都能做身份证件核验）。这要花钱，等用户决定，暂不做。
+4. Nemotron 那 96 条只当英语少量探针，优先级低；MuTox 等不用。
+
 ## 五、更新记录
 
+- 2026-12-16（成人语音语料调研）：第六节加“成人/亲密场景语音语料调研”：公开渠道没有能确认全员成年、带转写的成人语音语料，候选逐条排除理由、可小用的 Nemotron 英语探针、下一步（补合成、真人配音需用户定）。
 - 2026-12-16（D-008 收尾）：“已覆盖到”改 D-008；第一节加 D-008 从录音进入和中英轮流首字；第三节开头加 D-008 做了什么/没做什么和 D-009 先后；第四节加 3 条（忽略声调、微调第一版、多份缓存挑槽）；第六节加 D-008 查的资料。
 - 2026-12-16（D-007 收尾）：“已覆盖到”改 D-007；第三节开头加 D-007 做了什么/没做什么和 D-008 先后；第四节加 2 条（0b 退出规则、0d 收紧入口）；第六节加 D-007 查的资料。
 - 2026-12-15（D-006 收尾）：“已覆盖到”改 D-006；第一节加 D-006 入口数字和各段耗时；第三节开头加 D-006 做了什么/没做什么和 D-007 先后，新增 0a（提速候选）、0b（话题一换更快退出）、0c（老挝语证据规则）；第四节加 2 条；第六节加 D-006 收尾查的资料。排第一却没做的第 1 组（量尺）放在 D-007 最前，不删。
