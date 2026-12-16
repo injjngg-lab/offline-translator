@@ -46,10 +46,10 @@ class ContextScorerTest {
     fun calibration() {
         // c = (原始分 − q2) / (q4 − q2)
         val s = scorer { _, _ -> 2.0f }
-        assertEquals(0.5, s.score("x", "zh", emptyList())!!, 1e-9)
+        assertEquals(0.5, s.score("这句", "zh", emptyList())!!, 1e-9)
         assertEquals(1.0, s.score("x", "en", emptyList())!!, 1e-9)
-        assertEquals(0.0, scorer { _, _ -> 1.0f }.score("x", "zh", emptyList())!!, 1e-9)
-        assertEquals(-0.5, scorer { _, _ -> 0.0f }.score("x", "zh", emptyList())!!, 1e-9)
+        assertEquals(0.0, scorer { _, _ -> 1.0f }.score("这句", "zh", emptyList())!!, 1e-9)
+        assertEquals(-0.5, scorer { _, _ -> 0.0f }.score("这句", "zh", emptyList())!!, 1e-9)
         assertEquals(0.4, s.off("zh")!!, 0.0)
         assertTrue(s.enabled("zh"))
     }
@@ -70,10 +70,25 @@ class ContextScorerTest {
     }
 
     @Test
+    fun otherScriptGivesNull() {
+        // D-009：老挝语还用泰语识别模型（出泰文），老挝的校准不能套在泰文上；和 intimacy_ft.py 的 script_ok 一致
+        assertTrue(ContextScorer.scriptOk("ຂ້ອຍຄິດຮອດເຈົ້າ", "lo"))
+        assertFalse("泰文当老挝语", ContextScorer.scriptOk("ฉันคิดถึงเธอ", "lo"))
+        assertTrue(ContextScorer.scriptOk("ฉันคิดถึงเธอ", "th"))
+        assertTrue("中文夹一个英文词", ContextScorer.scriptOk("我们去 KTV 唱歌吧", "zh"))
+        assertFalse("没有字母", ContextScorer.scriptOk("123 ？！", "zh"))
+        assertTrue(ContextScorer.scriptOk("Right there, don't stop.", "en"))
+        assertTrue("没登记文字的语言不拦", ContextScorer.scriptOk("नमस्ते", "hi"))
+        val s = ContextScorer({ _, _ -> 2.0f }, mapOf("lo" to ContextScorer.LangCal(1.0, 3.0, 0.3)))
+        assertNull("识别结果是泰文：不用老挝的分", s.score("ฉันคิดถึงเธอ", "lo", emptyList()))
+        assertEquals(0.5, s.score("ຂ້ອຍຄິດຮອດເຈົ້າ", "lo", emptyList())!!, 1e-9)
+    }
+
+    @Test
     fun errorsGiveNull() {
-        assertNull("原始分 NaN（C++ 出错）", scorer { _, _ -> Float.NaN }.score("x", "zh", emptyList()))
-        assertNull("原始分抛异常", scorer { _, _ -> throw IllegalStateException("坏了") }.score("x", "zh", emptyList()))
-        assertNull("原生库出错", scorer { _, _ -> throw UnsatisfiedLinkError("没有库") }.score("x", "zh", emptyList()))
+        assertNull("原始分 NaN（C++ 出错）", scorer { _, _ -> Float.NaN }.score("这句", "zh", emptyList()))
+        assertNull("原始分抛异常", scorer { _, _ -> throw IllegalStateException("坏了") }.score("这句", "zh", emptyList()))
+        assertNull("原生库出错", scorer { _, _ -> throw UnsatisfiedLinkError("没有库") }.score("这句", "zh", emptyList()))
     }
 
     @Test

@@ -30,6 +30,7 @@ class ContextScorer(private val raw: RawScorer, private val langs: Map<String, L
     /** 校准分 c（0≈普通句里最像的 1%，1≈万分之一）；这语言没接或出错返回 null */
     fun score(text: String, lang: String, ctx: List<String>): Double? {
         val cal = langs[lang] ?: return null
+        if (!scriptOk(text, lang)) return null
         val r = runCatching { raw.logit(text, ctx.takeLast(CTX_TURNS)) }.getOrNull() ?: return null
         if (r.isNaN()) return null
         return (r - cal.q2) / (cal.q4 - cal.q2)
@@ -39,6 +40,37 @@ class ContextScorer(private val raw: RawScorer, private val langs: Map<String, L
     class Meta(val modelFile: String, val w: FloatArray, val b: Float, val langs: Map<String, LangCal>)
 
     companion object {
+        /**
+         * 每种语言自己的文字（码位范围）。打分模型按这语言的文字训练和校准；识别结果是别的文字时不用它的分
+         * （D-009：老挝语还用泰语识别模型、出泰文，老挝的校准套在泰文上，嘈杂录音的纯普通对话被判成人话 0→3/301）。
+         * 和 tests/bench/intimacy_ft.py 的 SCRIPTS / script_ok 一致。
+         */
+        private val SCRIPTS: Map<String, List<IntRange>> = mapOf(
+            "lo" to listOf(0x0E80..0x0EFF),
+            "th" to listOf(0x0E00..0x0E7F),
+            "zh" to listOf(0x4E00..0x9FFF, 0x3400..0x4DBF, 0xF900..0xFAFF),
+            "ja" to listOf(0x3040..0x30FF, 0x4E00..0x9FFF, 0x3400..0x4DBF),
+            "ko" to listOf(0xAC00..0xD7AF, 0x1100..0x11FF, 0x3130..0x318F),
+            "en" to listOf(0x41..0x5A, 0x61..0x7A, 0xC0..0x24F),
+            "vi" to listOf(0x41..0x5A, 0x61..0x7A, 0xC0..0x24F, 0x1E00..0x1EFF),
+        )
+
+        /** 这句话的字母里至少一半是这语言的文字（没有字母算不符；这语言没登记文字算符合） */
+        fun scriptOk(text: String, lang: String): Boolean {
+            val rs = SCRIPTS[lang] ?: return true
+            var letters = 0
+            var hit = 0
+            var i = 0
+            while (i < text.length) {
+                val cp = text.codePointAt(i)
+                i += Character.charCount(cp)
+                if (!Character.isLetter(cp)) continue
+                letters++
+                if (rs.any { cp in it }) hit++
+            }
+            return letters > 0 && hit * 2 >= letters
+        }
+
         /** 带前面几句（和训练时一样） */
         const val CTX_TURNS = 2
         const val META_ASSET = "intimacy/ft-meta.json"

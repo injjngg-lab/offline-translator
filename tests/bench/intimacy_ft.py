@@ -101,10 +101,37 @@ def off(lang):
     return c["off"] if c else None
 
 
+# 每种语言自己的文字（码位范围）。打分模型按这语言的文字训练和校准；识别结果是别的文字时不用它的分（D-009：
+# App 里老挝语还用泰语识别模型，出来的是泰文，老挝的校准套在泰文上，嘈杂录音的纯普通对话被判成人话 0→3/301）
+SCRIPTS = {
+    "lo": ((0x0E80, 0x0EFF),),
+    "th": ((0x0E00, 0x0E7F),),
+    "zh": ((0x4E00, 0x9FFF), (0x3400, 0x4DBF), (0xF900, 0xFAFF)),
+    "ja": ((0x3040, 0x30FF), (0x4E00, 0x9FFF), (0x3400, 0x4DBF)),
+    "ko": ((0xAC00, 0xD7AF), (0x1100, 0x11FF), (0x3130, 0x318F)),
+    "en": ((0x41, 0x5A), (0x61, 0x7A), (0xC0, 0x24F)),
+    "vi": ((0x41, 0x5A), (0x61, 0x7A), (0xC0, 0x24F), (0x1E00, 0x1EFF)),
+}
+
+
+def script_ok(text, lang):
+    """这句话的字母里至少一半是这语言的文字（没有字母、或这语言没登记文字时算不符/算符合）"""
+    rs = SCRIPTS.get(lang)
+    if not rs:
+        return True
+    letters = [ord(ch) for ch in text if ch.isalpha()]
+    if not letters:
+        return False
+    hit = sum(1 for cp in letters if any(a <= cp <= b for a, b in rs))
+    return hit * 2 >= len(letters)
+
+
 def score(text, lang, ctx):
-    """校准分 c；这语言没接、没有分数时返回 None"""
+    """校准分 c；这语言没接、没有分数、或这句不是这语言的文字时返回 None"""
     cal = meta().get("langs", {}).get(lang)
     if not cal:
+        return None
+    if not script_ok(text, lang):
         return None
     r = raw(text, lang, ctx)
     if r is None:
