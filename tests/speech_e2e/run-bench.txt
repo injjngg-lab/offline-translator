@@ -1,7 +1,7 @@
 langs=lo
-label=d006l-chanpaai
+label=d007l-loquiet
 shards=3
 limit_real=600
 comet=true
-asr_override=lo:chanpaai-sherpa
-# D-006L：老挝语候选（chanpaai 21MB，输出老挝文）整链路对比，看从录音进成人语境
+# D-007L（12-16 用户选定）：老挝语安静时（估出信噪比 ≥30 dB）用老挝文新模型、否则泰语 Zipformer，按 App 方式整链路复测（G-speech-e2e），
+# 对照 final-jtvl（只用泰语 Zipformer）和 d006l-laoft（只用新模型），看识别、翻译、关键信息、从录音进成人语境
