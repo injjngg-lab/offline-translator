@@ -116,11 +116,18 @@ def main():
         if time.time() > deadline:
             print(f"到时间，停在第 {step}/{total} 步", flush=True)
             break
+    model.save_pretrained(a.out + "-lora")   # 先存 LoRA 本身（几十 MB），后面合并/转换出错也不用重训
     model = model.merge_and_unload()
     model = model.to(torch.bfloat16)
     Path(a.out).mkdir(parents=True, exist_ok=True)
     model.save_pretrained(a.out, safe_serialization=True)
-    tok.save_pretrained(a.out)
+    # 不用 tok.save_pretrained：新版 transformers 存出来的分词器类名（TokenizersBackend）llama.cpp 转换脚本不认；
+    # 分词器、配置一律拷原版文件（权重名和结构没变）
+    import shutil
+    for f in ("config.json", "generation_config.json", "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json",
+              "chat_template.jinja"):
+        if (Path(a.model) / f).exists():
+            shutil.copy(Path(a.model) / f, Path(a.out) / f)
     json.dump({"steps": step, "total": total, "loss_ema": ema, "minutes": (time.time() - t0) / 60, "samples": len(data),
                "top_layers": a.top_layers, "rank": a.rank, "lr": a.lr}, open(Path(a.out) / "distill_info.json", "w"),
               ensure_ascii=False)

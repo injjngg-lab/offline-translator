@@ -1,7 +1,11 @@
 # 大模型当老师微调 1.8B（推这个文件触发 .github/workflows/mt-distill.yml）
 # teacher=7b|30b（GGUF，贪心）；langs=中↔这些语言；n_zh2x/n_x2zh=每种语言句数；bt/bt_lo=每种语言回译样本数；
 # minutes=训练限时（GitHub 作业最多 6 小时，留出下载/转换时间）；top=只训最上面几层；rank=LoRA 秩
-label=s1
+label=s1n
+# 12-16 11:40：s1 训练跑完（363 步、损失 2.5→0.85、196 分钟）但转 GGUF 失败（新版 transformers 存的分词器类名转换脚本不认）、模型没留下；
+# 这次复用 s1 的老师译文（teacher_run），分词器改拷原版文件，先存 LoRA；老挝/泰语回译再加一份识别式噪声（noise）
+teacher_run=49728603513
+noise=0.5
 # 12-16 06:00 重跑：缓存的 mt_cli 在别的机器上编、这台“非法指令”退出，改成先试跑不行就重编
 teacher=7b
 langs=en,ja,th,ko,hi,lo,vi
