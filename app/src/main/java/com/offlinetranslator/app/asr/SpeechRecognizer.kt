@@ -360,11 +360,14 @@ class SpeechRecognizer(
             return c.isNotEmpty() && c != "zh" && c != "yue" && c !in whisperFamily(other)
         }
 
-        /** [needsSenseVoiceCheck] 为真时的判断：SenseVoice 标中文（含粤语）→ 中文，否则按 [pickLangWhisper] */
+        /**
+         * [needsSenseVoiceCheck] 为真时的判断：SenseVoice 标中文 → 中文，否则按 [pickLangWhisper]。
+         * 不认“粤语”标签：老挝语录音 Whisper 判偏时 SenseVoice 大多标成粤语（lid_bench：老挝外放/嘈杂 91.5/88.3 → 93.1/91.4，中文只差 0–0.4）。
+         */
         fun pickLangWhisperChecked(whisperCode: String, svCode: String, a: Lang, b: Lang, lastSpeakerLang: Lang? = null): Lang {
             if (needsSenseVoiceCheck(whisperCode, a, b)) {
                 val sv = svCode.replace("<", "").replace(">", "").replace("|", "").trim().lowercase()
-                if (sv == "zh" || sv == "yue") return Lang.ZH
+                if (sv == "zh") return Lang.ZH
             }
             return pickLangWhisper(whisperCode, a, b, lastSpeakerLang)
         }

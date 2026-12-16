@@ -443,10 +443,11 @@ def needs_sv_check(whisper_code, a, b):
 
 
 def pick_lang_whisper_checked(whisper_code, sv_code, a, b, last=None):
-    """SpeechRecognizer.pickLangWhisperChecked（D-006L）"""
+    """SpeechRecognizer.pickLangWhisperChecked（D-006L）。只认 SenseVoice 标“中文”，不认“粤语”：
+    老挝语录音 Whisper 判偏时 SenseVoice 大多标成粤语（lid_bench：老挝 外放/嘈杂 91.5/88.3 → 93.1/91.4，中文只差 0–0.4）"""
     if needs_sv_check(whisper_code, a, b):
         sv = re.sub(r"[<|>]", "", sv_code or "").strip().lower()
-        if sv in ("zh", "yue"):
+        if sv == "zh":
             return "zh"
     return pick_lang_whisper(whisper_code, a, b, last)
 
