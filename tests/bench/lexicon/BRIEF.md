@@ -46,3 +46,13 @@ App 会在翻译前查词表：原文里出现某个说法 → 告诉翻译模�
 - 定级依据：`python3 tests/bench/lexicon_everyday_scan.py 句子库目录 zh,en,ja,ko,vi,th,lo 80 0`（Tatoeba 日常句子库 + 一行一句的 `<语言>.txt`，如 OpenSubtitles 影视字幕；逐条看命中的例句）；
   改完必须过 `python3 tests/bench/test_everyday_probe.py`（`everyday_probe.jsonl`：日常句不进成人语境、撞车词不塞成人译法、明确床上话照样触发），
   并重新生成 `gen_glossary_expected.py`（App 的 TermGlossary 逐句比对）。新发现的误触发句先加进探针再改。
+
+## 识别听错变体（D-008，asr_variants.json）
+
+亲密台词从录音进不了成人语境，常是识别把成人说法写歪了（老挝 ງ່ຽນ→ງຽນ、ຄວຍ→ຂວຍ；泰 เงี่ยน→เงียน、ชักว่าว→ชักว่าบ）。
+`gen_asr_variants.py` 从识别明细的真人单句学单字错误比例，给入口说法（明确说法、只触发、证据、pair_terms）生成听错写法，
+在普通语料（老挝 60 万句网页、泰 48 万句字幕）里多判成人话必须 0 句、测试集普通台词里不能出现、核心短词听错后成了常用词的
+（ສີ້→ສີ、ເຍັດ→ເນັດ、ປ໋າ→ປາ）不要；几个最常用词的写法人工看过，撞车的普通词进 `BLOCK`（ຂົນຂວຍ、ຫງຽນ、ยัดเยียด）。
+`build.py` 把变体加进原说法所在的意思，级别和原说法完全一样（前缀、话题词/撞车词/weak/pair 表同步），挡词并进 blockers。
+不改匹配规则，App 不用改代码。改了词表定级后要重新生成：
+`python3 -I tests/bench/lexicon/gen_asr_variants.py lo --neg 老挝语料.txt --asr 识别明细.jsonl --asr-neg 其他明细.jsonl`（泰语同理），再跑 build.py。

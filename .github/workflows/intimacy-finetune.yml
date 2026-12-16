@@ -15,9 +15,9 @@ permissions: { contents: write }
 
 env:
   BASE: intfloat/multilingual-e5-small
-  TAG: me5s-pair
-  EPOCHS: '1'
-  TRAIN_MIN: '60'   # 训练时间预算（分钟），到了按降到 0 的学习率收尾，不会再跑满被取消
+  TAG: me5s-pair2   # D-008：2 轮、只冻底下 2 层（me5s-pair 是 1 轮、冻 4 层）
+  EPOCHS: '2'
+  TRAIN_MIN: '75'   # 训练时间预算（分钟），到了按降到 0 的学习率收尾，不会再跑满被取消
   PY: /tmp/venv/bin/python
 
 jobs:
@@ -51,9 +51,9 @@ jobs:
       - name: 微调（每 100 步打印进度和预计剩余时间）
         timeout-minutes: 85
         run: |
-          $PY tests/bench/intimacy/finetune.py --phase train --base "$BASE" --neg /tmp/neg --out /tmp/ft --epochs "$EPOCHS" --train-minutes "$TRAIN_MIN"
+          $PY tests/bench/intimacy/finetune.py --phase train --base "$BASE" --neg /tmp/neg --out /tmp/ft --epochs "$EPOCHS" --train-minutes "$TRAIN_MIN" --freeze-layers 2
       - name: 转 GGUF 并先上传模型
-        env: { GH_TOKEN: '${{ github.token }}' }
+        env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
         run: |
           cd /tmp/ft
           # 在副本上改（打分那一步还要用原样的 model/ 读回模型）
@@ -76,7 +76,7 @@ jobs:
           $PY tests/bench/intimacy/finetune.py --phase score --base "$BASE" --neg /tmp/neg --out /tmp/ft
       - name: 上传分数（打分中途出错也把已打完的语言传上去）
         if: always()
-        env: { GH_TOKEN: '${{ github.token }}' }
+        env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
         run: |
           cd /tmp/ft 2>/dev/null || { echo "没有训练产物"; exit 0; }
           ls sc-*.json >/dev/null 2>&1 || { echo "还没有任何语言打完分"; exit 0; }
