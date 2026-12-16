@@ -1,7 +1,5 @@
-# 推送这个文件触发 mt-fleurs.yml。cfgs = 模型配置:每方向句数[:提示词方案]，模型配置 q4/q8/7b，加 g = 贪心（MT_TEMP=0）；
-# 提示词方案 base=单句、ctx=带前 2 句上文（App 现在的做法）、talk=ctx+“日常口语、像母语者平时说话”引导。data = fleurs / dlg / both
-# d1（12-15 17:10）：用户要“语音表达要地道、日常口语为主”→ 日常口语对话上比提示词、贪心、提速量化（q40/q40a/q4ks/iq4nl），选口语分最高且更快的
-label=d1
+# d2（12-16，第三版目标）：找更强的离线翻译模型——Hy-MT3-30B-A3B（MoE，每词只算 3B）、7B 贪心+上文，和现行 1.8B 贪心+上文比，日常口语对话
+label=d2
 data=dlg
 langs=en,ja,th,lo,hi
-cfgs=q4:250:base,q4:250:ctx,q4:250:talk,q4g:250:ctx,q4g:250:talk,q40:250:ctx,q40a:250:ctx,q4ks:250:ctx,iq4nl:250:ctx,7b:120:talk
+cfgs=30bg:120:ctx,7bg:120:ctx,q4g:120:ctx
