@@ -307,6 +307,50 @@
      "unit": "ms"
     }
    }
+  },
+  {
+   "round": "D-006L-开工",
+   "date": "2026-12-16",
+   "source": "host-asr-th",
+   "commit": "604a183",
+   "ref": 114.936,
+   "wavs": null,
+   "metrics": {
+    "ref_cpu_ms": {
+     "value": 114.936,
+     "unit": "ms"
+    },
+    "asr_th_ms": {
+     "value": 99.2,
+     "unit": "ms"
+    },
+    "asr_th_rtf": {
+     "value": 0.0418,
+     "unit": "x"
+    }
+   }
+  },
+  {
+   "round": "D-006L",
+   "date": "2026-12-16",
+   "source": "host-asr-th",
+   "commit": "a2005c6",
+   "ref": 114.936,
+   "wavs": null,
+   "metrics": {
+    "ref_cpu_ms": {
+     "value": 114.936,
+     "unit": "ms"
+    },
+    "asr_th_ms": {
+     "value": 35.8,
+     "unit": "ms"
+    },
+    "asr_th_rtf": {
+     "value": 0.0151,
+     "unit": "x"
+    }
+   }
   }
  ]
 }
