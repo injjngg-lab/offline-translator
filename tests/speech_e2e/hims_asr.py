@@ -103,6 +103,9 @@ cand("mswhisper-small-v3-pad30", ["ms"], "whisper", "whisper-hf:mesolitica/malay
      "同 mswhisper-small-v3，但每段补静音到 30 秒再识别", base="small", dir="mswhisper-small-v3", tail=3000)
 
 # 老挝语（12-14 用户：老挝语用真人+合成测试优化）。App 现在用泰语 Zipformer 识别老挝语（输出泰文，打分时换写成老挝文）
+# D-007L（12-16 用户：体积不限、各语言可用专用模型）：韩语专用 Zipformer（KsponSpeech 韩语自发口语训练，k2 官方 sherpa 包）
+cand("zip-ko", ["ko"], "zip_tdt", "k2:sherpa-onnx-zipformer-korean-2024-06-24", {"ko": "ko"},
+     "Zipformer 韩语（KsponSpeech 自发口语 965 小时，k2 官方）")
 cand("zipth", ["lo"], "zip_tdt", "k2:" + ac.M_ZIP_TH, {"lo": "lo"},
      "App 现用：泰语 Zipformer 转写器直接识别老挝语（输出泰文）", ctrl=True)
 for nm, base in [("base", "base"), ("medium", "medium")]:
