@@ -71,6 +71,40 @@ class EarlyCutTest {
     }
 
     @Test
+    fun midSentencePauseSplitsEarlyButCandidateStillMatchesTheWholeFinalSegment() {
+        // D-009：句中停顿 0.7 秒——提前那路（0.5 秒）切成两段，正式那路（1.0 秒）是一整段；候选从第一段起点截，就能对上
+        val p = PreRoll(pre = sr, keep = 2 * sr)
+        val h = SampleHistory(28 * sr)
+        val cut = EarlyCut(sr)
+        // 先用一句普通的话把终点差校准成 192
+        feed(p, h, 0, 24000)
+        p.onSpeechStart()
+        feed(p, h, 24000, 80000)
+        cut.onEarly(19200, 44800)
+        cut.onFinal(19200, 44800 + 192)
+        assertEquals(192, cut.shift)
+        // 第二句：5.0 秒开始说，前半句 2 秒，停 0.7 秒，后半句 2 秒
+        feed(p, h, 80000, 104000)
+        p.onSpeechStart()
+        feed(p, h, 104000, 150000)
+        cut.onEarly(80000, 32000)  // 前半句被提前那路切出（白算一次）
+        assertEquals(80000L, cut.from())
+        feed(p, h, 150000, 220000)
+        val end = cut.onEarly(123200, 32000)  // 后半句
+        assertEquals("候选从本句第一段提前段起截", 80000L, cut.from())
+        val head = cut.from()
+        val cand = h.slice(p.fromFor(head, (123200 + 32000 - head).toInt(), sr * 2 / 5), end)!!
+        val finalLen = 123200 + 32000 + 192 - 80000
+        cut.onFinal(80000, finalLen)
+        val fin = p.extend(80000, seg(80000, finalLen), sr * 2 / 5)
+        assertArrayEquals("整句和候选逐个采样一样，直接用提前识别的结果", fin, cand, 0f)
+        assertEquals("校准不受影响", 192, cut.shift)
+        // 切句之后重新开始：下一句的候选从它自己的起点截
+        cut.onEarly(240000, 16000)
+        assertEquals(240000L, cut.from())
+    }
+
+    @Test
     fun speakerContinuingMakesADifferentFinalSegmentAndKeepsShift() {
         val p = PreRoll(pre = sr, keep = 2 * sr)
         val h = SampleHistory(28 * sr)

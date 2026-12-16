@@ -84,6 +84,7 @@ def main():
     ap.add_argument("--langs", default="zh")
     ap.add_argument("--n", type=int, default=120, help="每种语言多少条测试流")
     ap.add_argument("--early", default="0.4,0.5,0.6")
+    ap.add_argument("--chain", action="store_true", help="候选音频从本句第一段提前段起点截起（D-009 App 做法）")
     ap.add_argument("--silence", type=float, default=1.0)
     ap.add_argument("--threads", type=int, default=2)
     ap.add_argument("--no-asr", dest="asr", action="store_false", help="只看说话检测（命中率、白算），不跑识别")
@@ -138,10 +139,17 @@ def main():
                 # 终点按提前那路的终点 + END_SHIFT；正式切出时候选音频和正式音频逐个采样完全一样才用（识别结果因此必然一样）。
                 cands = []
                 shift = s.setdefault("shift", 0)
-                for es, seg, eat in ear:
+                for i, (es, seg, eat) in enumerate(ear):
                     prev_main = max([st + len(sg) for st, sg, at in main if at <= eat and st + len(sg) <= es] or [0])
-                    frm = max(prev_main, es - PRE, 0) if len(seg) >= SR * 2 // 5 else es
-                    cands.append((stream[frm:es + len(seg) + shift], eat, es, len(seg)))
+                    # D-009：--chain 时候选音频从“正式那路上次切句以来第一段提前段”的起点截起（句中停顿 0.5～1.0 秒时，
+                    # 提前那路会切成两段，正式那路是一整段；只截最后一段永远对不上）。正式那路最近一次切句的时刻按 at ≤ eat 算。
+                    cs = es
+                    if a.chain:
+                        last_cut = max([at for st, sg, at in main if at <= eat] or [-1])
+                        cs = min([es2 for es2, sg2, eat2 in ear[:i + 1] if eat2 > last_cut and es2 >= prev_main] or [es])
+                    n_all = es + len(seg) - cs
+                    frm = max(prev_main, cs - PRE, 0) if n_all >= SR * 2 // 5 else cs
+                    cands.append((stream[frm:es + len(seg) + shift], eat, cs, n_all))
                 for st, full, at, n in main_full:
                     s["final"] += 1
                     # 自校准（App 同样做）：正式那段和提前那段起点相同、终点只差一点点时，记下终点差，下一句起按它截候选音频。

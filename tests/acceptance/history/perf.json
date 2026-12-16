@@ -483,6 +483,138 @@
      "unit": "ms"
     }
    }
+  },
+  {
+   "round": "D-008-同批重测2",
+   "date": "2026-12-16",
+   "source": "host",
+   "commit": "15732e0",
+   "ref": 84.273,
+   "wavs": [
+    "zh-covost_zh_en-00000.wav",
+    "zh-covost_zh_en-00002.wav",
+    "zh-covost_zh_en-00005.wav"
+   ],
+   "metrics": {
+    "ref_cpu_ms": {
+     "value": 84.273,
+     "unit": "ms"
+    },
+    "vad_ms_per_s": {
+     "value": 3.769,
+     "unit": "ms"
+    },
+    "endpoint_wait_ms": {
+     "value": 1000.0,
+     "unit": "ms"
+    },
+    "asr_zh_ms": {
+     "value": 236.871,
+     "unit": "ms"
+    },
+    "asr_rtf": {
+     "value": 0.04,
+     "unit": "x"
+    },
+    "early_asr_hit": {
+     "value": 0.83,
+     "unit": "ratio"
+    },
+    "mt_first_token_ms": {
+     "value": 82,
+     "unit": "ms"
+    },
+    "mt_short_ms": {
+     "value": 255,
+     "unit": "ms"
+    },
+    "mt_medium_ms": {
+     "value": 663,
+     "unit": "ms"
+    },
+    "mt_alt_first_ms": {
+     "value": 97.0,
+     "unit": "ms"
+    },
+    "mt_alt_reused_tokens": {
+     "value": 67.0,
+     "unit": "tok"
+    },
+    "text_ready_est_ms": {
+     "value": 1083.6,
+     "unit": "ms"
+    },
+    "first_ready_est_ms": {
+     "value": 1054.2,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-009",
+   "date": "2026-12-16",
+   "source": "host",
+   "commit": "56f5eab",
+   "ref": 84.724,
+   "wavs": [
+    "zh-covost_zh_en-00000.wav",
+    "zh-covost_zh_en-00002.wav",
+    "zh-covost_zh_en-00005.wav"
+   ],
+   "metrics": {
+    "ref_cpu_ms": {
+     "value": 84.724,
+     "unit": "ms"
+    },
+    "vad_ms_per_s": {
+     "value": 3.692,
+     "unit": "ms"
+    },
+    "endpoint_wait_ms": {
+     "value": 1000.0,
+     "unit": "ms"
+    },
+    "asr_zh_ms": {
+     "value": 255.363,
+     "unit": "ms"
+    },
+    "asr_rtf": {
+     "value": 0.042,
+     "unit": "x"
+    },
+    "early_asr_hit": {
+     "value": 0.96,
+     "unit": "ratio"
+    },
+    "mt_first_token_ms": {
+     "value": 81,
+     "unit": "ms"
+    },
+    "mt_short_ms": {
+     "value": 250,
+     "unit": "ms"
+    },
+    "mt_medium_ms": {
+     "value": 685,
+     "unit": "ms"
+    },
+    "mt_alt_first_ms": {
+     "value": 97.5,
+     "unit": "ms"
+    },
+    "mt_alt_reused_tokens": {
+     "value": 67.0,
+     "unit": "tok"
+    },
+    "text_ready_est_ms": {
+     "value": 1025.4,
+     "unit": "ms"
+    },
+    "first_ready_est_ms": {
+     "value": 1013.5,
+     "unit": "ms"
+    }
+   }
   }
  ]
 }
