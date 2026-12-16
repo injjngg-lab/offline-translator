@@ -114,6 +114,30 @@ jobs:
             q4|q4g) gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf ;;
             q8|q8g) curl -fsSL --retry 5 -o model.gguf https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q8_0.gguf ;;
             7b|7bg) curl -fsSL --retry 5 -o model.gguf https://huggingface.co/tencent/Hy-MT3-7B-GGUF/resolve/main/Hy-MT3-7B-Q4_K_M.gguf ;;
+            30b|30bg)   # Hy-MT3-30B-A3B（MoE，每个词只算 3B）：挑能放进runner 内存/磁盘的最小可用量化（Q3 优先，手机 16GB 也要装得下）
+              df -h . | tail -1
+              f=$(python3 - <<'PY'
+          import json, urllib.request
+          pref = ["Q3_K_M", "IQ3_M", "Q3_K_S", "IQ3_XS", "Q3_K_L", "Q4_K_S", "IQ4_XS", "Q4_K_M", "Q2_K"]
+          best = None
+          for repo in ["tencent/Hy-MT3-30B-A3B-GGUF", "bartowski/tencent_Hy-MT3-30B-A3B-GGUF", "unsloth/Hy-MT3-30B-A3B-GGUF",
+                       "mradermacher/Hy-MT3-30B-A3B-GGUF"]:
+              try:
+                  files = json.load(urllib.request.urlopen(f"https://huggingface.co/api/models/{repo}/tree/main", timeout=30))
+              except Exception as e:
+                  print(f"# {repo}: {e}", file=__import__("sys").stderr); continue
+              names = [x["path"] for x in files if x["path"].endswith(".gguf") and "-of-" not in x["path"]]
+              print(f"# {repo}: {names}", file=__import__("sys").stderr)
+              for q in pref:
+                  hit = [n for n in names if q.lower() in n.lower()]
+                  if hit and (best is None or pref.index(q) < best[0]):
+                      best = (pref.index(q), repo, hit[0])
+          print(f"{best[1]}/resolve/main/{best[2]}" if best else "")
+          PY
+              )
+              [ -n "$f" ] || { echo "找不到 30B-A3B 的单文件 GGUF"; exit 1; }
+              echo "30B-A3B 用：$f" | tee -a "$GITHUB_STEP_SUMMARY"
+              curl -fsSL --retry 5 -o model.gguf "https://huggingface.co/$f" ;;
             q40|q40g) quant Q4_0 ;;
             iq4nl|iq4nlg) quant IQ4_NL ;;
             q4ks|q4ksg) quant Q4_K_S ;;
@@ -133,7 +157,8 @@ jobs:
           fi
       - name: 翻译
         run: |
-          case "${{ matrix.cfg }}" in *g) export MT_TEMP=0 ;; esac
+          # App 12-16 起默认贪心（translator_core temp_=0）；不带 g 的配置仍按混元推荐采样 0.7，保持和以前的报告可比
+          case "${{ matrix.cfg }}" in *g) export MT_TEMP=0 ;; *) export MT_TEMP=0.7 ;; esac
           python3 tests/mt_fleurs/mt_fleurs.py gen --data data.jsonl --cli build-host/mt_cli --model model.gguf \
             --cfg ${{ matrix.name }} --variant ${{ matrix.variant }} --dirs ${{ matrix.dirs }} --n ${{ matrix.n }} --out gen-${{ matrix.name }}-${{ matrix.lang }}.jsonl
       - uses: actions/upload-artifact@v4
