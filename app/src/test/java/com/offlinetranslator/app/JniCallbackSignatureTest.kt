@@ -30,6 +30,17 @@ class JniCallbackSignatureTest {
     }
 
     @Test
+    fun llamaBridgeDraftMatchesJni() {
+        // llama_jni.cpp：nativeAttachDraft (JJI)Z、nativeDetachDraft (J)V（7B 投机解码借 1.8B 当草稿）
+        val c = Class.forName("com.offlinetranslator.app.mt.LlamaBridge", false, javaClass.classLoader)
+        val attach = c.getMethod("nativeAttachDraft", java.lang.Long.TYPE, java.lang.Long.TYPE, Integer.TYPE)
+        assertEquals(java.lang.Boolean.TYPE, attach.returnType)
+        val detach = c.getMethod("nativeDetachDraft", java.lang.Long.TYPE)
+        assertEquals(Void.TYPE, detach.returnType)
+        for (m in listOf(attach, detach)) assertTrue("${m.name} 要是 native", java.lang.reflect.Modifier.isNative(m.modifiers))
+    }
+
+    @Test
     fun intimacyBridgeMatchesJni() {
         // intimacy_jni.cpp：nativeLoad (Ljava/lang/String;I[FF)J、nativeScore (JLjava/lang/String;[Ljava/lang/String;)F、nativeFree (J)V
         // 不初始化类（初始化会去加载原生库，电脑上没有）

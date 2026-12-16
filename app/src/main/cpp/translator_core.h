@@ -10,6 +10,8 @@
 struct llama_model;
 struct llama_context;
 struct llama_vocab;
+struct llama_sampler;
+struct llama_batch_ext;
 typedef int32_t llama_token;
 
 class TranslatorEngine {
@@ -30,12 +32,27 @@ public:
     std::string formatted_prompt(const std::string &user_prompt) const;
 
     // 最近一次生成的耗时统计（用于性能测试）
-    struct Stats { int slot = 0; int n_prompt = 0; int n_reused = 0; int n_gen = 0; double prefill_ms = 0; double decode_ms = 0; double sample_ms = 0; };
+    struct Stats { int slot = 0; int n_prompt = 0; int n_reused = 0; int n_gen = 0; double prefill_ms = 0; double decode_ms = 0; double sample_ms = 0;
+                   // 投机解码：草稿一共猜了几个词元、主模型接受了几个（接受率 = n_accept / n_draft）、
+                   // 主模型批量验证了几次、草稿模型花的时间（含草稿读提示词）
+                   int n_draft = 0; int n_accept = 0; int n_verify = 0; double draft_ms = 0; };
     Stats last_stats() const { return stats_; }
     // 关掉后每句都从头计算提示词（对照测试用）
     void set_reuse_prefix(bool on) { reuse_prefix_ = on; }
+    // 采样方式（对照测试用；App 默认用混元官方推荐参数）：temperature<=0 = 贪心（每步取概率最大的词，结果固定）
+    void set_sampling(float temperature, int top_k, float top_p) { temp_ = temperature; top_k_ = top_k; top_p_ = top_p; }
     // 只用前 n 份提示词缓存（对照测试用：1 = 只留一份的老做法）
     void set_slots(int n) { n_slots_ = std::max(1, std::min(n, kSlots)); clear_all_slots(); }
+
+    // 投机解码（只在贪心 temperature<=0 时生效，输出和不投机逐字相同）：借用另一个引擎已加载的小模型
+    // （高质量档里给短句用的 1.8B）当草稿，用它的模型新建一个本引擎自己的草稿上下文（不碰对方的上下文、KV、锁，
+    // 对方可以同时翻别的句子）；草稿上下文到第一次贪心生成时才建，采样时不多占内存。小模型一次猜 n_draft 个词元，主模型一次批量验证、接受和自己贪心结果一致的前缀。
+    // 两个模型词表不一致时不启用（打日志）返回 false。对方引擎被释放前会自动先把草稿摘掉，不会留下悬空指针；
+    // 调用方也应在释放对方之前先调 detach_draft()。会等本引擎正在进行的生成结束。
+    bool attach_draft(TranslatorEngine *draft_owner, int n_draft);
+    void detach_draft();
+    // 每轮让草稿猜几个词元（<=0 = 不投机，对照测试用）
+    void set_n_draft(int n) { n_draft_ = std::max(0, std::min(n, kMaxDraft)); }
 
 private:
     llama_model *model_ = nullptr;
@@ -58,7 +75,34 @@ private:
     uint64_t clock_ = 0;
     int n_slots_ = kSlots;
     bool reuse_prefix_ = true;
+    // 默认仍是混元官方推荐的 0.7 采样（改不改默认由“贪心解码”那一轮决定）；temp_<=0 走贪心
+    float temp_ = 0.7f;
+    int top_k_ = 20;
+    float top_p_ = 0.6f;
     void clear_all_slots();
+
+    // ---- 投机解码（草稿模型） ----
+    static constexpr int kMaxDraft = 16;
+    // 草稿取词元用的重复惩罚，必须和 generate_tokens 里采样器链的 penalties（64、1.05）一致
+    static constexpr int kPenaltyLastN = 64;
+    static constexpr float kPenaltyRepeat = 1.05f;
+    int n_threads_ = 1, n_threads_batch_ = 1;
+    llama_model *draft_model_ = nullptr;       // 借来的草稿模型（属于 draft_owner_）
+    llama_context *draft_ctx_ = nullptr;        // 本引擎自己的草稿上下文（第一次贪心生成时才建）
+    bool draft_ctx_failed_ = false;             // 建草稿上下文失败过：不再每句重试
+    TranslatorEngine *draft_owner_ = nullptr;   // 借谁的模型
+    std::vector<llama_token> draft_toks_;       // 草稿 KV 里依次存着哪些 token（只用序列 0，跨句复用提示词前缀）
+    int n_draft_ = 5;
+    // 谁借了本引擎的模型当草稿：本引擎析构前先让它们摘掉。只在交换/增删列表时短暂持有 reg_mu_，
+    // 持有 reg_mu_ 时从不去拿任何引擎的 mu_（加锁顺序：借用方 mu_ → 出借方 reg_mu_），不会死锁
+    std::mutex reg_mu_;
+    std::vector<TranslatorEngine *> borrowers_;
+    void free_draft_locked();  // 调用方已持有 mu_
+    bool ensure_draft_ctx_locked();
+    // 贪心 + 草稿：从读提示词开始的整个生成循环（generate_tokens 里调用，已持有 mu_）
+    void generate_speculative(llama_sampler *smpl, llama_batch_ext *batch, int s_id,
+                              const std::vector<llama_token> &tokens, int n_keep, int max_tokens,
+                              const std::function<bool(const char *, size_t)> &on_token, std::string &out);
 };
 
 size_t complete_utf8_prefix(const std::string &s);

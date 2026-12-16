@@ -1,0 +1,72 @@
+name: 7B 投机解码测速（1.8B 当草稿）
+
+# 高质量档 7B 贪心解码：有无 1.8B 草稿（k=3/5/8）的每句耗时、首字、接受率，并逐句核对输出逐字相同。
+# 触发：改 tests/perf/run-spec.txt（随便改一行）推送，或在 Actions 页手动运行。
+on:
+  push:
+    branches: [ 'claude/**', main ]
+    paths:
+      - '.github/workflows/spec-decode-bench.yml'
+      - 'tests/perf/run-spec.txt'
+  workflow_dispatch:
+    inputs:
+      ks:
+        description: '每轮草稿猜几个词元（逗号分隔）'
+        default: '3,5,8'
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - name: 释放磁盘空间
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift; df -h /
+      - name: 编译 mt_cli（与 App 相同的推理代码）
+        run: |
+          ABIS="" ./scripts/fetch-deps.sh
+          cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
+      - name: 下载模型（Hy-MT3-7B、Hy-MT3-1.8B，Q4_K_M）
+        run: |
+          H=https://huggingface.co
+          get() {  # $1 = 仓库，$2 = 保存成
+            F=$(curl -fsSL $H/api/models/$1 | python3 -c "import sys,json;fs=[s['rfilename'] for s in json.load(sys.stdin)['siblings'] if 'q4_k_m' in s['rfilename'].lower() and s['rfilename'].endswith('.gguf')];print(sorted(fs,key=len)[0])")
+            echo "$1 / $F" | tee -a models.txt
+            curl -fsSL -o "$2" "$H/$1/resolve/main/$F"
+          }
+          get tencent/Hy-MT3-7B-GGUF m7b.gguf
+          get tencent/Hy-MT3-1.8B-GGUF m18.gguf
+          ls -lh *.gguf
+      - name: 本机 CPU
+        run: lscpu | grep -E 'Model name|^CPU\(s\)|Flags' | cut -c1-300; free -g
+      - name: 先自检：1.8B 自己当草稿（接受率应接近 100%，输出逐字相同）
+        run: |
+          python3 tests/perf/spec_decode_bench.py --mt-cli build-host/mt_cli --model m18.gguf --draft m18.gguf \
+            --threads $(nproc) --ks 5 --out spec-self-18b.json --md spec-self-18b.md
+          { echo "## 自检：1.8B + 1.8B 草稿"; cat models.txt; echo; cat spec-self-18b.md; } >> "$GITHUB_STEP_SUMMARY"
+      - name: 7B 贪心 无草稿 vs 1.8B 草稿
+        env: { KS: "${{ github.event.inputs.ks || '3,5,8' }}" }
+        run: |
+          python3 tests/perf/spec_decode_bench.py --mt-cli build-host/mt_cli --model m7b.gguf --draft m18.gguf \
+            --threads $(nproc) --ks "$KS" --out spec-7b.json --md spec-7b.md
+          { echo "## 7B + 1.8B 草稿"; cat spec-7b.md; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: spec-decode-bench, path: "spec-*.json\nspec-*.md\nmodels.txt" }
+      - name: 核对：投机解码的输出必须和无草稿逐字相同
+        run: |
+          python3 - <<'EOF'
+          import json, sys
+          bad = []
+          for f in ("spec-self-18b.json", "spec-7b.json"):
+              d = json.load(open(f))
+              for name, m in d["modes"].items():
+                  if m["summary"].get("mismatch_idx"):
+                      bad.append(f"{f} {name}: 第 {m['summary']['mismatch_idx']} 句不同")
+          print("\n".join(bad) or "全部逐字相同")
+          sys.exit(1 if bad else 0)
+          EOF

@@ -68,6 +68,11 @@ class OfflineTranslator(
      */
     private var fastHandle = 0L
     private var fastPath: String? = null
+    /**
+     * 7B 是否借了 [fastHandle] 的 1.8B 当投机解码草稿（只在贪心解码时起作用，输出和不投机逐字相同；
+     * 现在 App 用 0.7 采样，挂上也不生效，改成贪心后自动提速）。放掉 1.8B 之前一定要先摘掉。
+     */
+    private var draftAttached = false
     /** 最近一句（最后一段）实际用的模型名，给“每句耗时”显示 */
     @Volatile var lastModel: String? = null
         private set
@@ -206,14 +211,24 @@ class OfflineTranslator(
         val want = settings.fastShortInHigh && std != null &&
             (ctx == null || (DeviceProfile.totalMemBytes(ctx) >= DeviceProfile.HIGH_TIER_MIN_TOTAL_BYTES && !DeviceProfile.lowMemory(ctx)))
         if (!want) { releaseFast(); return }
-        if (fastHandle != 0L && fastPath == std!!.path) return
+        if (fastHandle != 0L && fastPath == std!!.path) { attachDraft(); return }
         releaseFast()
         val h = LlamaBridge.nativeLoad(std!!.path, settings.threads, promptThreads(), 1024)
         if (h != 0L) { fastHandle = h; fastPath = std.path }
+        attachDraft()
+    }
+
+    /** 7B 和 1.8B 都在时，让 7B 借 1.8B 当投机解码草稿（失败就算了，照常逐个生成） */
+    private fun attachDraft() {
+        if (draftAttached || handle == 0L || fastHandle == 0L || handle == fastHandle) return
+        draftAttached = LlamaBridge.nativeAttachDraft(handle, fastHandle, SPEC_DRAFT_TOKENS)
     }
 
     @Synchronized
     private fun releaseFast() {
+        // 先让 7B 摘掉借来的草稿，再放 1.8B，免得 7B 留着指向已释放模型的指针
+        if (draftAttached && handle != 0L) LlamaBridge.nativeDetachDraft(handle)
+        draftAttached = false
         if (fastHandle != 0L) LlamaBridge.nativeFree(fastHandle)
         fastHandle = 0L
         fastPath = null
@@ -374,6 +389,9 @@ class OfflineTranslator(
 
     @Synchronized
     fun release() {
+        // 7B 马上就要放掉：先叫停它正在进行的生成，免得下面摘草稿时要等它把整句翻完
+        // （nativeFree 本来也会先叫停再等，这里只是提前到摘草稿之前）
+        if (handle != 0L) LlamaBridge.nativeCancel(handle)
         releaseFast()
         if (handle != 0L) LlamaBridge.nativeFree(handle)
         handle = 0L
@@ -396,6 +414,8 @@ class OfflineTranslator(
     companion object {
         /** 高质量档里不超过这么多字/词的普通对话短句交给 1.8B（见 [pick]） */
         const val FAST_MAX_UNITS = 12
+        /** 7B 投机解码每轮让 1.8B 草稿猜几个词元（云端 7B 测速 k=3/5/8 后再定） */
+        const val SPEC_DRAFT_TOKENS = 5
         /** 大于这个的 GGUF 当作 7B（Hy-MT3-7B Q4_K_M 约 4.6GB，1.8B 约 1.35GB） */
         private const val BIG_MODEL_BYTES = 3L * 1024 * 1024 * 1024
 
