@@ -1,8 +1,10 @@
-# D-006L 12-16：识别抗噪——降噪声与原声混合（纯降噪以前试过更差），中日英泰 × gtcrn（手机最省）× 降噪占 0.3/0.6；口语录音银参考
-langs=zh ja en th
-cands=app-zh,app-zh-gtcrnm3,app-zh-gtcrnm6,app-ja,app-ja-gtcrnm3,app-ja-gtcrnm6,app2-en,app2-en-gtcrnm3,app2-en-gtcrnm6,app2-th,app2-th-gtcrnm3,app2-th-gtcrnm6
-silver=1
+# 推送这个文件触发“识别候选实测”工作流（speech-e2e-hims-asr.yml）
+# D-007L（12-16）：老挝识别新模型提速——omni300-laoft（只量化矩阵乘）vs -qc（卷积特征提取层也 int8），看实时率和识别后翻中文；
+# 目标实时率 ≤0.08（现 0.20）、干净 COMET 不降 >0.5。zipth（现用）作对照。qc 版打包上传供整链路 override。
+langs=lo
+cands=zipth,omni300-laoft,omni300-laoft-qc
+pack=omni300-laoft-qc
 conds=clean,phone,noisy
 concat=0
-limit=40
-budget=150
+limit=100
+budget=120
