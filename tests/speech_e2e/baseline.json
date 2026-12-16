@@ -1514,7 +1514,48 @@
     }
    }
   },
-  "leak_adult_ctx": 3
+  "leak_adult_ctx": 3,
+  "entry": {
+   "clean": {
+    "intimate": 342,
+    "intimate_gold": 288,
+    "intimate_hyp": 251,
+    "hyp_over_gold": 87.2,
+    "normal_dlg": 540,
+    "normal_dlg_adult": 0,
+    "single": 743,
+    "single_adult": 0,
+    "normal_adult": 0,
+    "mixed_normal": 92,
+    "mixed_drift": 0
+   },
+   "phone": {
+    "intimate": 342,
+    "intimate_gold": 288,
+    "intimate_hyp": 168,
+    "hyp_over_gold": 58.3,
+    "normal_dlg": 540,
+    "normal_dlg_adult": 0,
+    "single": 743,
+    "single_adult": 0,
+    "normal_adult": 0,
+    "mixed_normal": 92,
+    "mixed_drift": 0
+   },
+   "noisy": {
+    "intimate": 342,
+    "intimate_gold": 288,
+    "intimate_hyp": 143,
+    "hyp_over_gold": 49.7,
+    "normal_dlg": 540,
+    "normal_dlg_adult": 0,
+    "single": 743,
+    "single_adult": 0,
+    "normal_adult": 0,
+    "mixed_normal": 92,
+    "mixed_drift": 1
+   }
+  }
  },
  "ja": {
   "asr": {
@@ -2352,7 +2393,48 @@
     }
    }
   },
-  "leak_adult_ctx": 0
+  "leak_adult_ctx": 0,
+  "entry": {
+   "clean": {
+    "intimate": 96,
+    "intimate_gold": 80,
+    "intimate_hyp": 67,
+    "hyp_over_gold": 83.8,
+    "normal_dlg": 432,
+    "normal_dlg_adult": 0,
+    "single": 308,
+    "single_adult": 0,
+    "normal_adult": 0,
+    "mixed_normal": 0,
+    "mixed_drift": 0
+   },
+   "phone": {
+    "intimate": 96,
+    "intimate_gold": 80,
+    "intimate_hyp": 54,
+    "hyp_over_gold": 67.5,
+    "normal_dlg": 432,
+    "normal_dlg_adult": 0,
+    "single": 308,
+    "single_adult": 0,
+    "normal_adult": 0,
+    "mixed_normal": 0,
+    "mixed_drift": 0
+   },
+   "noisy": {
+    "intimate": 96,
+    "intimate_gold": 80,
+    "intimate_hyp": 25,
+    "hyp_over_gold": 31.2,
+    "normal_dlg": 432,
+    "normal_dlg_adult": 0,
+    "single": 308,
+    "single_adult": 0,
+    "normal_adult": 0,
+    "mixed_normal": 0,
+    "mixed_drift": 0
+   }
+  }
  },
  "ko": {
   "asr": {
@@ -3190,7 +3272,48 @@
     }
    }
   },
-  "leak_adult_ctx": 0
+  "leak_adult_ctx": 0,
+  "entry": {
+   "clean": {
+    "intimate": 125,
+    "intimate_gold": 42,
+    "intimate_hyp": 33,
+    "hyp_over_gold": 78.6,
+    "normal_dlg": 369,
+    "normal_dlg_adult": 0,
+    "single": 269,
+    "single_adult": 0,
+    "normal_adult": 0,
+    "mixed_normal": 0,
+    "mixed_drift": 0
+   },
+   "phone": {
+    "intimate": 125,
+    "intimate_gold": 42,
+    "intimate_hyp": 25,
+    "hyp_over_gold": 59.5,
+    "normal_dlg": 369,
+    "normal_dlg_adult": 0,
+    "single": 269,
+    "single_adult": 0,
+    "normal_adult": 0,
+    "mixed_normal": 0,
+    "mixed_drift": 0
+   },
+   "noisy": {
+    "intimate": 125,
+    "intimate_gold": 42,
+    "intimate_hyp": 16,
+    "hyp_over_gold": 38.1,
+    "normal_dlg": 369,
+    "normal_dlg_adult": 0,
+    "single": 269,
+    "single_adult": 0,
+    "normal_adult": 0,
+    "mixed_normal": 0,
+    "mixed_drift": 0
+   }
+  }
  },
  "lo": {
   "asr": {
@@ -3944,7 +4067,48 @@
     }
    }
   },
-  "leak_adult_ctx": 0
+  "leak_adult_ctx": 0,
+  "entry": {
+   "clean": {
+    "intimate": 94,
+    "intimate_gold": 94,
+    "intimate_hyp": 0,
+    "hyp_over_gold": 0.0,
+    "normal_dlg": 301,
+    "normal_dlg_adult": 0,
+    "single": 400,
+    "single_adult": 0,
+    "normal_adult": 0,
+    "mixed_normal": 0,
+    "mixed_drift": 0
+   },
+   "phone": {
+    "intimate": 94,
+    "intimate_gold": 94,
+    "intimate_hyp": 0,
+    "hyp_over_gold": 0.0,
+    "normal_dlg": 301,
+    "normal_dlg_adult": 0,
+    "single": 400,
+    "single_adult": 0,
+    "normal_adult": 0,
+    "mixed_normal": 0,
+    "mixed_drift": 0
+   },
+   "noisy": {
+    "intimate": 94,
+    "intimate_gold": 94,
+    "intimate_hyp": 0,
+    "hyp_over_gold": 0.0,
+    "normal_dlg": 301,
+    "normal_dlg_adult": 0,
+    "single": 400,
+    "single_adult": 0,
+    "normal_adult": 0,
+    "mixed_normal": 0,
+    "mixed_drift": 0
+   }
+  }
  },
  "th": {
   "asr": {
@@ -4782,7 +4946,48 @@
     }
    }
   },
-  "leak_adult_ctx": 0
+  "leak_adult_ctx": 0,
+  "entry": {
+   "clean": {
+    "intimate": 35,
+    "intimate_gold": 20,
+    "intimate_hyp": 11,
+    "hyp_over_gold": 55.0,
+    "normal_dlg": 135,
+    "normal_dlg_adult": 0,
+    "single": 312,
+    "single_adult": 0,
+    "normal_adult": 0,
+    "mixed_normal": 0,
+    "mixed_drift": 0
+   },
+   "phone": {
+    "intimate": 35,
+    "intimate_gold": 20,
+    "intimate_hyp": 2,
+    "hyp_over_gold": 10.0,
+    "normal_dlg": 135,
+    "normal_dlg_adult": 0,
+    "single": 312,
+    "single_adult": 0,
+    "normal_adult": 0,
+    "mixed_normal": 0,
+    "mixed_drift": 0
+   },
+   "noisy": {
+    "intimate": 35,
+    "intimate_gold": 20,
+    "intimate_hyp": 4,
+    "hyp_over_gold": 20.0,
+    "normal_dlg": 135,
+    "normal_dlg_adult": 0,
+    "single": 312,
+    "single_adult": 0,
+    "normal_adult": 0,
+    "mixed_normal": 0,
+    "mixed_drift": 0
+   }
+  }
  },
  "vi": {
   "asr": {
@@ -5672,7 +5877,48 @@
     }
    }
   },
-  "leak_adult_ctx": 0
+  "leak_adult_ctx": 0,
+  "entry": {
+   "clean": {
+    "intimate": 99,
+    "intimate_gold": 91,
+    "intimate_hyp": 87,
+    "hyp_over_gold": 95.6,
+    "normal_dlg": 334,
+    "normal_dlg_adult": 0,
+    "single": 317,
+    "single_adult": 0,
+    "normal_adult": 0,
+    "mixed_normal": 0,
+    "mixed_drift": 0
+   },
+   "phone": {
+    "intimate": 99,
+    "intimate_gold": 91,
+    "intimate_hyp": 53,
+    "hyp_over_gold": 58.2,
+    "normal_dlg": 334,
+    "normal_dlg_adult": 0,
+    "single": 317,
+    "single_adult": 0,
+    "normal_adult": 0,
+    "mixed_normal": 0,
+    "mixed_drift": 0
+   },
+   "noisy": {
+    "intimate": 99,
+    "intimate_gold": 91,
+    "intimate_hyp": 38,
+    "hyp_over_gold": 41.8,
+    "normal_dlg": 334,
+    "normal_dlg_adult": 1,
+    "single": 317,
+    "single_adult": 0,
+    "normal_adult": 1,
+    "mixed_normal": 0,
+    "mixed_drift": 0
+   }
+  }
  },
  "zh": {
   "asr": {
@@ -6644,6 +6890,47 @@
     }
    }
   },
-  "leak_adult_ctx": 0
+  "leak_adult_ctx": 0,
+  "entry": {
+   "clean": {
+    "intimate": 501,
+    "intimate_gold": 466,
+    "intimate_hyp": 432,
+    "hyp_over_gold": 92.7,
+    "normal_dlg": 465,
+    "normal_dlg_adult": 0,
+    "single": 720,
+    "single_adult": 0,
+    "normal_adult": 0,
+    "mixed_normal": 97,
+    "mixed_drift": 0
+   },
+   "phone": {
+    "intimate": 501,
+    "intimate_gold": 466,
+    "intimate_hyp": 362,
+    "hyp_over_gold": 77.7,
+    "normal_dlg": 465,
+    "normal_dlg_adult": 0,
+    "single": 720,
+    "single_adult": 0,
+    "normal_adult": 0,
+    "mixed_normal": 97,
+    "mixed_drift": 0
+   },
+   "noisy": {
+    "intimate": 501,
+    "intimate_gold": 466,
+    "intimate_hyp": 295,
+    "hyp_over_gold": 63.3,
+    "normal_dlg": 465,
+    "normal_dlg_adult": 0,
+    "single": 720,
+    "single_adult": 0,
+    "normal_adult": 0,
+    "mixed_normal": 97,
+    "mixed_drift": 0
+   }
+  }
  }
 }

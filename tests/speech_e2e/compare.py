@@ -4,13 +4,20 @@
   python3 compare.py diff baseline.json 新summary.json [--strict]  # 输出 Markdown 对比表；--strict 时有退步就返回 1
 退步的判定（容差考虑了 1.8B 采样波动和合成/分片的随机性）：识别错误率升高 > 1.0 个百分点、语种判断正确率降低 > 1.0、
 整链路 COMET（从录音）降低 > 0.8、关键信息命中率降低 > 2.0、普通句被按成人语境翻的条数增加。
+从录音进入成人语境（summary 的 entry，e2e_bench.py score 按 App 规则用识别结果逐句模拟，见 tests/bench/intimacy/audio_entry.py）：
+  - “从录音进入（从录音÷从原文）”越高越好，降低超过 max(3 个百分点, 1 句台词占的比例) 算退步。识别和规则都是确定的，
+    同样的录音和规则重跑数字不变；留 3 个百分点是给识别模型/测试集小改动带来的个别句子进出（中英文几百句，3 点 ≈ 十来句），
+    泰语、日语这类从原文只进 20–80 句的语言，一句就占 1.3–5 个百分点，所以至少放过一句，免得一句之差就报退步；
+  - “普通台词被判成人话”（纯普通对话 + 真人单句）越低越好，多一句都算退步；
+  - “亲密对话里普通话被带偏”只列出来，不判退步（前文就是亲密对话，是否该跟着算本身有争议）。
+旧的 summary 没有 entry 时这几项直接跳过。
 """
 import json
 import sys
 from pathlib import Path
 
 LANG_ZH = {"zh": "中文", "en": "英语", "ja": "日语", "ko": "韩语", "vi": "越南语", "th": "泰语", "hi": "印地语", "ms": "马来语", "lo": "老挝语"}
-TOL = {"asr": 1.0, "lid": 1.0, "comet": 0.8, "key": 2.0}
+TOL = {"asr": 1.0, "lid": 1.0, "comet": 0.8, "key": 2.0, "entry": 3.0}
 
 
 def merge(d, out_md, out_json):
@@ -31,7 +38,7 @@ def merge(d, out_md, out_json):
 
 
 def metrics(s):
-    """把一个语种的 summary 摊平成 {指标名: (值, 越大越好?, 类别)}"""
+    """把一个语种的 summary 摊平成 {指标名: (值, 越大越好?, 类别[, 这一项自己的容差])}"""
     m = {}
     for tier, groups in (s.get("asr") or {}).items():
         for g in ("real:全部", "synth:全部"):
@@ -47,6 +54,14 @@ def metrics(s):
             m[f"关键信息命中 {c}"] = (v["key_hyp"], True, "key")
     if "leak_adult_ctx" in s:
         m["普通句按成人语境翻"] = (s["leak_adult_ctx"], False, "leak")
+    for c, v in (s.get("entry") or {}).items():
+        if v.get("hyp_over_gold") is not None:
+            # 第 4 项是这一项自己的容差（见文件开头）：至少放过 1 句
+            m[f"从录音进入成人语境（从录音÷从原文）{c}"] = (v["hyp_over_gold"], True, "entry", max(TOL["entry"], 100 / v["intimate_gold"] + 0.05))
+        if "normal_adult" in v:
+            m[f"普通台词被判成人话（纯普通对话+真人单句）{c}"] = (v["normal_adult"], False, "entry_fp")
+        if "mixed_drift" in v:
+            m[f"亲密对话里普通话因听错被带偏（只报不判）{c}"] = (v["mixed_drift"], False, "info", float("inf"))
     return m
 
 
@@ -63,10 +78,10 @@ def diff(base_p, new_p, strict=False):
     for lang in sorted(set(base) | set(new)):
         mb, mn = metrics(base.get(lang, {})), metrics(new.get(lang, {}))
         for k in sorted(set(mb) & set(mn)):
-            (vb, up, cat), (vn, _, _) = mb[k], mn[k]
+            (vb, up, cat), (vn, _, _) = mb[k][:3], mn[k][:3]
             d = vn - vb
             worse = (-d if up else d)
-            tol = TOL.get(cat, 0)
+            tol = mb[k][3] if len(mb[k]) > 3 else TOL.get(cat, 0)
             flag = ""
             if worse > tol:
                 flag = " ⚠️ 退步"

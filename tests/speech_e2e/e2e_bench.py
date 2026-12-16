@@ -434,6 +434,35 @@ def agg_asr(rows, lang):
                 sub=round(100 * sub / max(n, 1), 1), dropped=round(100 * dropped / max(len(rows), 1), 1))
 
 
+def entry_section(lang, mt_rows, s):
+    """从录音进入成人语境（tests/bench/intimacy/audio_entry.py 的同一套计算，规则在 dialogue_entry）：
+    用识别结果逐句按 App 规则模拟，结果写进 s["entry"]，返回报告里的一节。算不了（语言不支持等）就跳过，不让打分失败。"""
+    try:
+        sys.path.insert(0, str(ROOT / "tests/bench/intimacy"))
+        import audio_entry as ae
+        res = ae.run(lang, mt_rows)
+    except Exception as e:  # noqa: BLE001
+        print(f"[entry] {lang} 跳过：{type(e).__name__}: {e}", file=sys.stderr)
+        return []
+    if not res:
+        return []
+    agg, notes = res
+    ent = ae.summarize(agg)
+    if not ent:
+        return []
+    s["entry"] = ent
+    L = ["### 从录音进入成人语境（识别结果按 App 规则逐句模拟）", "",
+         "从原文 = 正确文字能进成人语境的亲密台词；从录音 = 识别出来的字还能进的；从录音÷从原文越高越好。"
+         "纯普通对话、真人单句被判成人话必须是 0；亲密对话里的普通话只数“从原文不算、因为听错才算”的。", ""]
+    L += ae.HEADER + ae.table_rows(lang, agg) + [""]
+    if notes:
+        notes = sorted(notes, key=lambda n: n.lstrip().startswith("没进"))  # 误判、带偏的排前面
+        L += [f"<details><summary>被误判/带偏的普通话，和从原文能进、从录音没进的亲密台词（干净条件）（前 30 条，共 {len(notes)} 条）</summary>", ""]
+        L += ["- " + n.strip().replace("|", "／") for n in notes[:30]]
+        L += ["", "</details>", ""]
+    return L
+
+
 def cmd_score(a):
     out_dir = Path(a.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -616,6 +645,7 @@ def cmd_score(a):
                   ("（" + "；".join(f"{r['id']}/{r['cond']}：{r['hyp'][:30]} → {r.get('mt_hyp', '')[:30]}" for r in leak[:10]) + "）" if leak else "") +
                   f"；另有 {len(norm) - len(leak)} 条是同一段对话前面有亲密话、按规则沿用亲密语境（正确原文也一样）。", ""]
             s["leak_adult_ctx"] = len(leak)
+            L += entry_section(lang, mr, s)
         # 最差的例子（识别）
         worst = sorted([r for r in ar if r["tier"] == "standard" and r["cond"] == "clean"], key=lambda r: -r["err"])[:15]
         if worst:
