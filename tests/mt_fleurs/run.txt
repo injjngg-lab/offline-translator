@@ -1,5 +1,5 @@
-# d3（12-16）：30B-A3B 官方 Q4_K_M 和官方最小档 IQ2（手机能装）对比 d2 的 Q3_K_M；加韩语；7B/1.8B 韩语对照
-label=d3
+# d3k（12-16）：韩语补对照（d2 没测韩语）：1.8B / 7B / 30B-A3B Q3_K_M，贪心+上文，每方向 120 句
+label=d3k
 data=dlg
-langs=en,ja,th,lo,hi,ko
-cfgs=30q4g:120:ctx,30iq2g:120:ctx
+langs=ko
+cfgs=q4g:120:ctx,7bg:120:ctx,30bg:120:ctx
