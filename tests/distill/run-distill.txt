@@ -1,20 +1,17 @@
 # 大模型当老师微调 1.8B（推这个文件触发 .github/workflows/mt-distill.yml）
 # teacher=7b|30b（GGUF，贪心）；langs=中↔这些语言；n_zh2x/n_x2zh=每种语言句数；bt/bt_lo=每种语言回译样本数；
 # minutes=训练限时（GitHub 作业最多 6 小时，留出下载/转换时间）；top=只训最上面几层；rank=LoRA 秩
-label=s1n2
-# 12-16 14:45：s1n 第 ~105 步起损失变 nan（超长样本被截断后译文全切掉，整批没有要学的词，0/0），出来的模型是坏的 → 超长样本丢掉、坏批次跳过，重训 s1n2
-# 12-16 11:40：s1 训练跑完（363 步、损失 2.5→0.85、196 分钟）但转 GGUF 失败（新版 transformers 存的分词器类名转换脚本不认）、模型没留下；
-# 这次复用 s1 的老师译文（teacher_run），分词器改拷原版文件，先存 LoRA；老挝/泰语回译再加一份识别式噪声（noise）
-teacher_run=49728603513
+# s2lo（12-16 D-007L）：七语混训第一版 s1n2 两方向持平（只有中→老挝 chrF +8 涨）→ 按用户“各语言可用专用模型”做老挝专用：
+# 只训中↔老挝，老师 7B 新翻 2500 句（中→老挝），全部拿来回译成老挝→中，带识别式声调噪声；训更多层、秩更大
+label=s2lo
 noise=0.5
-# 12-16 06:00 重跑：缓存的 mt_cli 在别的机器上编、这台“非法指令”退出，改成先试跑不行就重编
 teacher=7b
-langs=en,ja,th,ko,hi,lo,vi
-n_zh2x=350
-n_x2zh=250
-bt=100
-bt_lo=350
-minutes=230
-top=8
-rank=16
+langs=lo
+n_zh2x=2500
+n_x2zh=0
+bt=0
+bt_lo=2000
+minutes=300
+top=16
+rank=32
 lr=2e-4
