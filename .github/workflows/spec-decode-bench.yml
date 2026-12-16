@@ -44,7 +44,7 @@ jobs:
       - name: 比较两个模型的词表（投机解码要求一致；不一致时看能否按文字转换）
         run: |
           pip install --quiet numpy
-          python3 -I tests/perf/vocab_compare.py m7b.gguf m18.gguf --gguf-py app/src/main/cpp/llama.cpp/gguf-py | tee vocab.txt
+          python3 tests/perf/vocab_compare.py m7b.gguf m18.gguf --gguf-py app/src/main/cpp/llama.cpp/gguf-py | tee vocab.txt
           { echo "## 词表比较（主 7B / 草稿 1.8B）"; echo '```'; cat vocab.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: 7B 贪心 无草稿（基线，词表不一致时也有数）
         run: |
