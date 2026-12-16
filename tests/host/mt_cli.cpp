@@ -1,6 +1,6 @@
 // 用法：mt_cli 模型.gguf 线程数 < 输入
 // 输入每行一个提示词（换行写成 \n），输出每行一个 JSON：译文、首字耗时、总耗时
-// 投机解码对照：MT_TEMP=0 MT_DRAFT=草稿模型.gguf MT_NDRAFT=5（只在贪心时生效）
+// 投机解码对照：MT_TEMP=0 MT_DRAFT=草稿模型.gguf MT_NDRAFT=5（只在贪心时生效）；MT_DRAFT_FORCE_TEXT=1 词表一致也按文字转换（测试用）
 #include <chrono>
 #include <cstdlib>
 #include <cstdio>
@@ -46,6 +46,8 @@ int main(int argc, char **argv) {
     if (const char *v = std::getenv("MT_DRAFT"); v && *v) {
         const char *nd = std::getenv("MT_NDRAFT");
         const int k = nd && *nd ? std::atoi(nd) : 5;
+        // MT_DRAFT_FORCE_TEXT=1（只用于测试）：词表一致也按文字转换草稿（本地只有 1.8B，用它自己当草稿核对异构词表那条路径）
+        if (const char *f = std::getenv("MT_DRAFT_FORCE_TEXT"); f && *f == '1') e.set_force_text_draft(true);
         if (!draft.load(v, std::stoi(argv[2]), 1024) || !e.attach_draft(&draft, k)) {
             fprintf(stderr, "draft not attached: %s\n", v);
             return 1;

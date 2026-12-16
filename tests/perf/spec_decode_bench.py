@@ -9,6 +9,7 @@
   python3 tests/perf/spec_decode_bench.py --mt-cli build-host3/mt_cli --model 主模型.gguf --draft 草稿模型.gguf \\
       [--threads 4] [--ks 3,5,8] [--limit N] [--out spec.json] [--md spec.md] [--strict]
   本地正确性自测可以用 1.8B 当主模型、1.8B 自己当草稿（接受率接近 100%，只看逐字相同）。
+  加 --env MT_DRAFT_FORCE_TEXT=1 时自草稿也走“按文字转换”的路径（7B 和 1.8B 词表不同时用的就是它）。
 输出：每种方式（无草稿 / k=3 / k=5 / k=8）每句的总耗时、首字、生成词元数、接受率、验证批次数，
 以及和无草稿的输出是否逐字相同；--strict 时有任何一句不同就以退出码 1 结束。
 """

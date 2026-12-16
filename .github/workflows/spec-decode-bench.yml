@@ -58,7 +58,12 @@ jobs:
           python3 tests/perf/spec_decode_bench.py --mt-cli build-host/mt_cli --model m18.gguf --draft m18.gguf \
             --threads $(nproc) --ks 5 --out spec-self-18b.json --md spec-self-18b.md
           { echo "## 自检：1.8B + 1.8B 草稿"; cat models.txt; echo; cat spec-self-18b.md; } >> "$GITHUB_STEP_SUMMARY"
-      - name: 7B 贪心 无草稿 vs 1.8B 草稿
+      - name: 自检：1.8B 自己当草稿，强制走“按文字转换”（7B 和 1.8B 词表不同时走的就是这条路径）
+        run: |
+          python3 tests/perf/spec_decode_bench.py --mt-cli build-host/mt_cli --model m18.gguf --draft m18.gguf \
+            --threads $(nproc) --ks 5 --env MT_DRAFT_FORCE_TEXT=1 --out spec-self-18b-text.json --md spec-self-18b-text.md
+          { echo "## 自检：1.8B + 1.8B 草稿（按文字转换）"; cat spec-self-18b-text.md; } >> "$GITHUB_STEP_SUMMARY"
+      - name: 7B 贪心 无草稿 vs 1.8B 草稿（词表不同，自动按文字转换草稿）
         env: { KS: "${{ github.event.inputs.ks || '3,5,8' }}" }
         run: |
           python3 tests/perf/spec_decode_bench.py --mt-cli build-host/mt_cli --model m7b.gguf --draft m18.gguf \
@@ -72,7 +77,7 @@ jobs:
           python3 - <<'EOF'
           import json, sys
           bad = []
-          for f in ("spec-self-18b.json", "spec-7b.json"):
+          for f in ("spec-self-18b.json", "spec-self-18b-text.json", "spec-7b.json"):
               d = json.load(open(f))
               for name, m in d["modes"].items():
                   if m["summary"].get("mismatch_idx"):
