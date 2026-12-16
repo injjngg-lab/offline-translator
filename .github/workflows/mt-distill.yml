@@ -66,7 +66,10 @@ jobs:
         with: { path: build-host, key: 'mt-cli-${{ runner.arch }}-${{ hashFiles(''app/src/main/cpp/**'', ''tests/host/**'', ''scripts/fetch-deps.sh'') }}' }
       - name: 编译 mt_cli
         run: |
-          if [ ! -x build-host/mt_cli ]; then
+          # 缓存里的 mt_cli 可能是在指令集不同的机器上编的（会“非法指令”退出），先试跑一句，不行就重编
+          ok=$( (echo 'Translate the following segment into Chinese, without additional explanation.\n\nhello' | build-host/mt_cli teacher.gguf 2 2>/dev/null || true) | grep -c '"out"' || true)
+          if [ "$ok" != 1 ]; then
+            rm -rf build-host
             ABIS="" ./scripts/fetch-deps.sh
             cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
             cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
