@@ -218,8 +218,13 @@ class OfflineTranslator(
         attachDraft()
     }
 
-    /** 7B 和 1.8B 都在时，让 7B 借 1.8B 当投机解码草稿（失败就算了，照常逐个生成） */
+    /**
+     * 7B 和 1.8B 都在时，让 7B 借 1.8B 当投机解码草稿（失败就算了，照常逐个生成）。
+     * D-009 云端实测不划算：两模型词表不同，按文字转换草稿后接受率只有 44–65%，7B 整体反而慢 27–42%，
+     * 而且批量验证和逐个算的数值有细微差别，个别句子不再逐字相同 → 先关掉（[SPEC_DRAFT_TOKENS] = 0），代码留着。
+     */
     private fun attachDraft() {
+        if (SPEC_DRAFT_TOKENS <= 0) return
         if (draftAttached || handle == 0L || fastHandle == 0L || handle == fastHandle) return
         draftAttached = LlamaBridge.nativeAttachDraft(handle, fastHandle, SPEC_DRAFT_TOKENS)
     }
@@ -414,8 +419,8 @@ class OfflineTranslator(
     companion object {
         /** 高质量档里不超过这么多字/词的普通对话短句交给 1.8B（见 [pick]） */
         const val FAST_MAX_UNITS = 12
-        /** 7B 投机解码每轮让 1.8B 草稿猜几个词元（云端 7B 测速 k=3/5/8 后再定） */
-        const val SPEC_DRAFT_TOKENS = 5
+        /** 7B 投机解码每轮让 1.8B 草稿猜几个词元；0 = 不用（D-009 云端 k=3/5/8 都比不投机慢，见 roadmap 第四节） */
+        const val SPEC_DRAFT_TOKENS = 0
         /** 大于这个的 GGUF 当作 7B（Hy-MT3-7B Q4_K_M 约 4.6GB，1.8B 约 1.35GB） */
         private const val BIG_MODEL_BYTES = 3L * 1024 * 1024 * 1024
 
