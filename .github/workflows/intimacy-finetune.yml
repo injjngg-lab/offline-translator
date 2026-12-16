@@ -56,6 +56,11 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
         run: |
           cd /tmp/ft
+          # 先把训练好的原始权重和输出头传上去：转换出错也不用重训（D-009 第三版就是转换报错、权重丢了重训的）
+          tar czf head-$TAG.tar.gz head.json ref.json
+          tar czf model-$TAG.tar.gz model
+          gh release view intimacy-exp >/dev/null 2>&1 || gh release create intimacy-exp --title "亲密程度打分模型实验" --notes "D-005 实验产物：微调后的小模型（GGUF）和测试分数，调试用" --prerelease
+          gh release upload intimacy-exp head-$TAG.tar.gz model-$TAG.tar.gz --clobber
           # 在副本上改（打分那一步还要用原样的 model/ 读回模型）
           rm -rf gguf-src && cp -r model gguf-src
           # 句向量的池化方式（平均）写进 GGUF：照 sentence-transformers 的目录格式放一个 1_Pooling
@@ -64,16 +69,33 @@ jobs:
           echo '[{"idx":0,"name":"0","path":"","type":"sentence_transformers.models.Transformer"},{"idx":1,"name":"1","path":"1_Pooling","type":"sentence_transformers.models.Pooling"}]' > gguf-src/modules.json
           $PY -c "from huggingface_hub import hf_hub_download as d; import shutil; shutil.copy(d('$BASE','sentencepiece.bpe.model'), 'gguf-src/sentencepiece.bpe.model')" || true
           # 按 XLMRobertaModel 转是为了用 sentencepiece 分词；但 e5-small 本身是 BERT（位置从 0 起），
-          # 转换脚本会按 pad_token_id 裁掉位置表前几行（XLM-R 的做法）——设成 -1 让它一行都不裁（D-008 第二版裁错了 1 行，分数偏 0.3–1.4）
-          $PY -c "import json; p='gguf-src/config.json'; c=json.load(open(p)); print(c); c['architectures']=['XLMRobertaModel']; c['pad_token_id']=-1; json.dump(c, open(p,'w'))"
+          # 转换脚本会按 pad_token_id 裁掉位置表前几行（XLM-R 的做法，D-008 第二版因此裁错 1 行，分数偏 0.3–1.4）。
+          # pad_token_id 不能改成 -1（写特殊词时报错），改成给转换脚本打补丁：XLMRobertaModel 初始化后不裁、位置表长度还原。
+          $PY -c "import json; p='gguf-src/config.json'; c=json.load(open(p)); print(c); c['architectures']=['XLMRobertaModel']; json.dump(c, open(p,'w'))"
+          $PY - <<'PYEOF'
+          p = '/tmp/llama.cpp/conversion/bert.py'
+          s = open(p).read()
+          a = "        super().__init__(dir_model, ftype, fname_out, hparams=hparams, **kwargs)\n        self._xlmroberta_tokenizer_init()\n"
+          assert s.count(a) == 1, 'XLMRobertaModel 初始化代码变了，补丁要改'
+          b = a + ("        # 补丁（本项目 intimacy-finetune.yml）：e5-small 是 BERT 位置，从 0 起，不裁位置表\n"
+                   "        if self._position_offset and 'max_position_embeddings' in self.hparams:\n"
+                   "            self.hparams['max_position_embeddings'] += self._position_offset\n"
+                   "        self._position_offset = None\n")
+          open(p, 'w').write(s.replace(a, b))
+          print('已打补丁：不裁位置表')
+          PYEOF
           ls -l gguf-src
           $PY /tmp/llama.cpp/convert_hf_to_gguf.py gguf-src --outfile intimacy-$TAG-q8_0.gguf --outtype q8_0
-          tar czf head-$TAG.tar.gz head.json ref.json
-          # 训练好的原始权重也存一份，以后改转换方式不用重训
-          tar czf model-$TAG.tar.gz model
+          # 核对：位置表必须是完整 512 行
+          $PY -c "
+          import sys; sys.path.insert(0, '/tmp/llama.cpp/gguf-py')
+          from gguf import GGUFReader
+          r = GGUFReader('intimacy-$TAG-q8_0.gguf')
+          t = [x for x in r.tensors if x.name == 'position_embd.weight'][0]
+          print('position_embd', list(t.shape)); assert int(t.shape[1]) == 512, '位置表被裁了'
+          "
           ls -l
-          gh release view intimacy-exp >/dev/null 2>&1 || gh release create intimacy-exp --title "亲密程度打分模型实验" --notes "D-005 实验产物：微调后的小模型（GGUF）和测试分数，调试用" --prerelease
-          gh release upload intimacy-exp intimacy-$TAG-q8_0.gguf head-$TAG.tar.gz model-$TAG.tar.gz --clobber
+          gh release upload intimacy-exp intimacy-$TAG-q8_0.gguf --clobber
       - name: 编译和 App 同一份打分代码（intimacy_cli）
         run: |
           ABIS="" ./scripts/fetch-deps.sh
