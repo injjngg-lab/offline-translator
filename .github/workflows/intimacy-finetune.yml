@@ -7,7 +7,7 @@ name: 微调亲密程度打分小模型（实验）
 # 预计：准备 2 分 + 下载 1 分 + 读数据 3 分 + 训练约 45 分（最多 TRAIN_MIN）+ 转 GGUF 3 分 + 打分约 50 分 ≈ 1 小时 45 分。
 on:
   push:
-    branches: [ claude/project-thread-1ma9h8, d007-ft ]
+    branches: [ claude/project-thread-1ma9h8 ]
     paths: [ '.github/workflows/intimacy-finetune.yml', 'tests/bench/intimacy/finetune.py' ]
   workflow_dispatch:
 
