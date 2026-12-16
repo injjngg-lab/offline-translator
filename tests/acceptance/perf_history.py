@@ -23,6 +23,9 @@ REF = "ref_cpu_ms"
 # 规则定的等待、比例：不按参照计算折算
 NO_NORM = {"endpoint_wait_ms", "text_ready_est_ms", "first_ready_est_ms"}
 WORSE = 0.10
+# 越大越好的指标（命中率、接上缓存的 token 数）
+def higher_is_better(k):
+    return k.endswith("_hit") or k.endswith("_reused_tokens")
 
 
 def load():
@@ -89,11 +92,11 @@ def compare(a):
         if cur.get("ref") and prev.get("ref") and k not in NO_NORM and v.get("unit") == "ms":
             norm = (v["value"] / cur["ref"]) / (pv["value"] / prev["ref"]) - 1
         basis = norm if norm is not None else ch
-        higher_better = k.endswith("_hit")
+        higher_better = higher_is_better(k)
         bad = (basis < -WORSE) if higher_better else (basis > WORSE)
         good = (basis > WORSE) if higher_better else (basis < -WORSE)
         verdict = "变慢" if bad else ("变快" if good else "持平")
-        if k.endswith("_hit"):
+        if higher_better:
             verdict = "变差" if bad else ("变好" if good else "持平")
         if bad:
             worse.append(k)
