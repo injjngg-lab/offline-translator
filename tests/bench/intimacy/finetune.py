@@ -12,21 +12,37 @@
 上文怎么造：语料是单句，没有成段对话，训练时从同一场景/同一题材里随机抽句子当上文（一部分换成另一种语言的同场景句子，
 模拟两个人各说各的语言）；字幕用真实的前两句。
 
+为什么这么省（D-007，前两次云端运行 49552726057 / 49564953364 都跑满被取消）：
+  GitHub 免费机 4 核 CPU 上原来的做法每步 2.3 秒、一轮 4228 步，两轮光训练就要 5.4 小时。现在：
+  - 词嵌入（25 万词 × 384 = 9600 万参数，占整个模型八成）冻住不训：原来每步都要对它做一遍 AdamW 更新，
+    这一项就占一步的一半以上；底下 --freeze-layers 层也冻住，只训上面几层和线性头；
+  - 按长度分桶组批（打乱后每 64 批一组按长度排），补齐的空位从平均 47 个词元降到 22 个；
+  - 默认只训 1 轮（每句语料在这一轮里配两种不同的上文出现两次，--rep 2），并且有时间预算 --train-minutes：
+    学习率按“步数进度、时间进度里大的那个”线性降到 0，时间到了就收尾，不会再跑满被取消；
+  - 字幕训练区只读前 --train-lines 句（训练只抽几千句），字幕流取后面紧接的 --stream 句（默认 6 万，
+    “字幕每十万句误触发”至少要 5 万句才估得准）；六种语言的读数据、查词表并行做；
+  - 打分用 inference_mode、先整批分词、按词元长度排序后大批推理；
+  - 分两个阶段（--phase train / score），流水线里训练完先转 GGUF 上传，再打分，打分出问题模型也不丢。
+
 产出（--out 目录）：
   model/           微调后的编码器（给 llama.cpp 的 convert_hf_to_gguf.py 转 GGUF）
   head.json        线性头和输入格式参数
   ref.json         几组（上文，这句话）的词元 id 和分数，给手机端实现对答案
   sc-<lang>.json   测试集每句台词的分数：scripts = 带上文、校准后；scripts0 = 不带上文、校准后；raw / raw0 = 原始分
   stream-<lang>.npy / stream-<lang>.json   一段连续字幕流的分数（带真实上文）和原文，查普通对话误触发
+  （tune_rule.py --work 读的就是 sc-*.json 和 stream-*；格式和之前一样）
 
-用法：finetune.py --base intfloat/multilingual-e5-small --neg /tmp/neg --out /tmp/ft [--epochs 2] [--no-pairs]
+用法：finetune.py --base intfloat/multilingual-e5-small --neg /tmp/neg --out /tmp/ft [--phase all|train|score]
   --neg 目录里要有 osub/<lang>.txt（字幕，一行一句；老挝语放 NLLB 单语）和 tato/<lang>.tsv（Tatoeba 导出）。
+  本地冒烟：--langs zh,en --max-corpus 200 --train-lines 2000 --stream 1000 --gen-per-epoch 200 --max-steps 5
 """
 import argparse
 import json
+import os
 import random
 import sys
 import time
+from multiprocessing import Pool
 from pathlib import Path
 
 import numpy as np
@@ -43,25 +59,32 @@ CUR_LEN, CTX_LEN = 40, 32
 CTX_TURNS = 2
 CTX_SEP = " | "
 PLAIN_NEAR = ("date", "daily", "general")  # 这些题材的普通话可以接在亲密上文后面当反例（“做完聊早饭”）
+NEAR_SEED = 30  # 字幕里词表认定的床戏句前后这么多句都不当通用反例、不算字幕流误触发
 
 
 def load_jsonl(p):
     return [json.loads(l) for l in open(p, encoding="utf-8") if l.strip()]
 
 
-def load_corpus(lang):
+def load_corpus(lang, cap=0):
     c = HERE / "corpus"
     pos, neg = [], []
     for f in sorted(c.glob(f"{lang}.pos*.jsonl")):
         pos += load_jsonl(f)
     for f in sorted(list(c.glob(f"{lang}.neg*.jsonl")) + list(c.glob(f"{lang}.gen*.jsonl"))):
         neg += load_jsonl(f)
+    if cap:  # 只在冒烟测试时用：每语最多取这么多条
+        r = random.Random(f"cap-{lang}")
+        pos, neg = r.sample(pos, min(cap, len(pos))), r.sample(neg, min(cap, len(neg)))
     return pos, neg
 
 
-def general_negatives(neg_dir, lang, n_lines, n_stream, rng):
-    """字幕按位置切：前 60% 里离床戏（词表认定的句子前后 30 句）远的当训练反例，后面一段连续的当“字幕流”。
-    返回 训练用 [(这句, [前两句])], Tatoeba 训练/测试, 字幕流, 字幕流里床戏附近的标记。"""
+def general_negatives(neg_dir, lang, train_lines, n_stream, need_train=True):
+    """字幕按位置切：前 train_lines 句里离床戏（词表认定的句子前后 30 句）远的当训练反例，后面紧接的 n_stream 句当“字幕流”。
+    Tatoeba 用按语言固定的随机种子打乱后对半分（训练阶段、打分阶段各自重算，切出来的两半一样，测试那半不会进训练）。
+    返回 dict：gen 训练用 [(这句, [前两句])]、tato_tr / tato_te、stream、seedz（字幕流里床戏附近的标记）、real_ctx。"""
+    t0 = time.time()
+    rng = random.Random(f"neg-{lang}")
     p = neg_dir / "osub" / f"{lang}.txt"
     subs = []
     if p.exists():
@@ -73,15 +96,17 @@ def general_negatives(neg_dir, lang, n_lines, n_stream, rng):
                 if lang == "lo" and not (4 <= len(l) <= 120 and sum("຀" <= c <= "໿" for c in l) > len(l) * 0.6):
                     continue
                 subs.append(l)
-                if len(subs) >= n_lines:
+                if len(subs) >= train_lines + n_stream:
                     break
-    seed = np.fromiter((al.is_adult(t, lang) for t in subs), bool, len(subs))
+    cut = max(0, min(train_lines, len(subs) - n_stream))
+    lo = 0 if need_train else max(0, cut - NEAR_SEED)  # 只打分时，只要查字幕流和它前面 30 句
+    seed = np.zeros(len(subs), bool)
+    seed[lo:] = np.fromiter((al.is_adult(t, lang) for t in subs[lo:]), bool, len(subs) - lo)
     far = np.ones(len(subs), bool)
     for i in np.flatnonzero(seed):
-        far[max(0, i - 30):i + 31] = False
-    cut = int(len(subs) * 0.6)
+        far[max(0, i - NEAR_SEED):i + NEAR_SEED + 1] = False
     real_ctx = lang != "lo"  # 老挝语的通用反例是网页单句，前后句没关系
-    train = [(subs[i], subs[max(0, i - CTX_TURNS):i] if real_ctx else []) for i in range(cut) if far[i]]
+    train = [(subs[i], subs[max(0, i - CTX_TURNS):i] if real_ctx else []) for i in range(cut) if far[i]] if need_train else []
     stream = subs[cut:cut + n_stream]
     seedz = (~far[cut:cut + n_stream]).tolist()
     tato = []
@@ -93,70 +118,128 @@ def general_negatives(neg_dir, lang, n_lines, n_stream, rng):
                 tato.append(c[2])
     rng.shuffle(tato)
     half = len(tato) // 2
-    return train, tato[:half][:60000], tato[half:][:20000], stream, seedz, real_ctx
+    return dict(lang=lang, gen=train, tato_tr=tato[:half][:60000] if need_train else [], tato_te=tato[half:][:20000],
+                stream=stream, seedz=seedz, real_ctx=real_ctx, secs=time.time() - t0)
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--base", default="intfloat/multilingual-e5-small")
-    ap.add_argument("--neg", required=True)
-    ap.add_argument("--out", required=True)
-    ap.add_argument("--epochs", type=int, default=2)
-    ap.add_argument("--gen-per-epoch", type=int, default=8000)
-    ap.add_argument("--rep", type=int, default=2, help="每轮里语料正例/硬反例各出现几次（每次随机配不同的上文）")
-    ap.add_argument("--lr", type=float, default=4e-5)
-    ap.add_argument("--batch", type=int, default=32)
-    ap.add_argument("--lines", type=int, default=250000)
-    ap.add_argument("--stream", type=int, default=60000)
-    ap.add_argument("--no-pairs", action="store_true", help="不带上文，只看单句（第一版的做法）")
-    a = ap.parse_args()
-    pairs = not a.no_pairs
+def load_general(neg_dir, langs, train_lines, n_stream, need_train):
+    """六种语言并行读字幕、查词表（这一步单线程要 10 分钟，大头是对每句字幕跑 is_adult）。"""
+    jobs = [(neg_dir, l, train_lines, n_stream, need_train) for l in langs]
+    with Pool(min(len(jobs), os.cpu_count() or 1)) as pool:
+        return {d["lang"]: d for d in pool.starmap(general_negatives, jobs)}
+
+
+class Scorer:
+    """分词 + 编码器 + 线性头。训练、打分两个阶段共用，保证输入格式完全一样。"""
+
+    def __init__(self, tok, enc, head, pairs):
+        self.tok, self.enc, self.head, self.pairs = tok, enc, head, pairs
+        self.bos, self.eos, self.pad = tok.cls_token_id, tok.sep_token_id, tok.pad_token_id
+
+    def ids_many(self, items):
+        """[(这句, [上文…])] → 每条的词元 id：<s> 上文 </s></s> 这句话 </s>；上文取最后 CTX_LEN 个词元，这句话取前 CUR_LEN 个。"""
+        cur = self.tok([t for t, _ in items], add_special_tokens=False)["input_ids"] if items else []
+        has = [k for k, (_, c) in enumerate(items) if self.pairs and c]
+        ctx = dict(zip(has, self.tok([CTX_SEP.join(items[k][1][-CTX_TURNS:]) for k in has], add_special_tokens=False)["input_ids"])) if has else {}
+        out = []
+        for k, c in enumerate(cur):
+            c = c[:CUR_LEN]
+            if k in ctx:
+                out.append([self.bos] + ctx[k][-CTX_LEN:] + [self.eos, self.eos] + c + [self.eos])
+            else:
+                out.append([self.bos] + c + [self.eos])
+        return out
+
+    def logits(self, seqs):
+        n = max(len(s) for s in seqs)
+        ids = torch.tensor([s + [self.pad] * (n - len(s)) for s in seqs])
+        mask = torch.tensor([[1] * len(s) + [0] * (n - len(s)) for s in seqs])
+        h = self.enc(input_ids=ids, attention_mask=mask).last_hidden_state
+        m = mask.unsqueeze(-1).float()
+        v = torch.nn.functional.normalize((h * m).sum(1) / m.sum(1), dim=-1)
+        return self.head(v).squeeze(-1)
+
+    def pick_threads(self, seqs, fixed, train):
+        """选 torch 线程数：--threads 给了就用它；否则 CPU 核数、一半、1 各试一下取最快的。
+        （本机实测：别的进程抢 CPU 时 4 线程比 1 线程慢 4 倍；GitHub 的 4 核是超线程出来的，不一定 4 线程最快。）
+        只做前向（训练时加反向，梯度随后清掉、不更新参数），不影响结果。"""
+        if fixed:
+            torch.set_num_threads(fixed)
+            return
+        cpu = os.cpu_count() or 1
+        res = {}
+        for n in sorted({cpu, max(1, cpu // 2), 1}, reverse=True):
+            torch.set_num_threads(n)
+            ts = []
+            for _ in range(3):
+                t = time.time()
+                if train:
+                    self.logits(seqs).sum().backward()
+                    self.enc.zero_grad(set_to_none=True)
+                    self.head.zero_grad(set_to_none=True)
+                else:
+                    with torch.inference_mode():
+                        self.logits(seqs)
+                ts.append(time.time() - t)
+            res[n] = min(ts[1:])
+        best = min(res, key=res.get)
+        torch.set_num_threads(best)
+        print("线程数试跑（" + ("训练" if train else "打分") + "一批）：" + " ".join(f"{n} 线程 {t:.2f}s" for n, t in res.items()) + f" → 用 {best}", flush=True)
+
+    @torch.inference_mode()
+    def score(self, items, bs=256, name=None):
+        o = np.zeros(len(items), np.float32)
+        if not items:
+            return o
+        seqs = self.ids_many(items)
+        order = np.argsort([len(s) for s in seqs], kind="stable")
+        t0, nb = time.time(), (len(order) + bs - 1) // bs
+        for b, i in enumerate(range(0, len(order), bs)):
+            idx = order[i:i + bs]
+            o[idx] = self.logits([seqs[j] for j in idx]).numpy()
+            if name and (b + 1) % 50 == 0:
+                el = time.time() - t0
+                print(f"    {name} 打分 {i + len(idx)}/{len(items)} 已用 {el / 60:.1f} 分 预计还要 {el / (b + 1) * (nb - b - 1) / 60:.1f} 分", flush=True)
+        return o
+
+
+def train(a, out, neg_dir, langs):
     from transformers import AutoModel, AutoTokenizer
-    torch.manual_seed(0)
+    pairs = not a.no_pairs
     rng = random.Random(0)
-    out = Path(a.out)
-    out.mkdir(parents=True, exist_ok=True)
-    neg_dir = Path(a.neg)
+    t_all = time.time()
+    neg = load_general(neg_dir, langs, a.train_lines, a.stream, True)
     data = {}
-    for lang in LANGS:
-        pos, neg = load_corpus(lang)
-        t0 = time.time()
-        gen, tato_tr, tato_te, stream, seedz, real_ctx = general_negatives(neg_dir, lang, a.lines, a.stream, rng)
+    for lang in langs:
+        pos, hard = load_corpus(lang, a.max_corpus)
+        g = neg[lang]
         by_scene, by_near = {}, {}
         for p in pos:
             by_scene.setdefault(p.get("scene") or "?", []).append(p["text"])
-        for h in neg:
+        for h in hard:
             by_near.setdefault(h.get("near") or "?", []).append(h["text"])
-        data[lang] = dict(pos=pos, neg=neg, by_scene=by_scene, by_near=by_near, gen=gen, tato_tr=tato_tr, tato_te=tato_te,
-                          stream=stream, seedz=seedz, real_ctx=real_ctx,
-                          plain=[h["text"] for h in neg if h.get("near") in PLAIN_NEAR])
-        print(f"{lang}: 正例 {len(pos)} 硬反例 {len(neg)} 通用反例 {len(gen)}+{len(tato_tr)} 字幕流 {len(stream)}（{time.time() - t0:.0f}s）", flush=True)
+        data[lang] = dict(pos=pos, neg=hard, by_scene=by_scene, by_near=by_near, gen=g["gen"], tato_tr=g["tato_tr"],
+                          plain=[h["text"] for h in hard if h.get("near") in PLAIN_NEAR])
+        print(f"{lang}: 正例 {len(pos)} 硬反例 {len(hard)} 通用反例 {len(g['gen'])}+{len(g['tato_tr'])}（读字幕查词表 {g['secs']:.0f}s）", flush=True)
+    print(f"读数据共 {time.time() - t_all:.0f}s", flush=True)
 
     tok = AutoTokenizer.from_pretrained(a.base)
     enc = AutoModel.from_pretrained(a.base)
     head = torch.nn.Linear(enc.config.hidden_size, 1)
     torch.nn.init.normal_(head.weight, std=0.5)
-    bos, eos, pad = tok.cls_token_id, tok.sep_token_id, tok.pad_token_id
-
-    def ids_of(cur, ctx):
-        """<s> 上文 </s></s> 这句话 </s>；上文取最后 CTX_LEN 个词元，这句话取前 CUR_LEN 个。"""
-        c = tok(cur, add_special_tokens=False)["input_ids"][:CUR_LEN]
-        if pairs and ctx:
-            x = tok(CTX_SEP.join(ctx[-CTX_TURNS:]), add_special_tokens=False)["input_ids"][-CTX_LEN:]
-            return [bos] + x + [eos, eos] + c + [eos]
-        return [bos] + c + [eos]
-
-    def embed(items):
-        seqs = [ids_of(cur, ctx) for cur, ctx in items]
-        n = max(len(s) for s in seqs)
-        ids = torch.tensor([s + [pad] * (n - len(s)) for s in seqs])
-        mask = torch.tensor([[1] * len(s) + [0] * (n - len(s)) for s in seqs])
-        h = enc(input_ids=ids, attention_mask=mask).last_hidden_state
-        m = mask.unsqueeze(-1).float()
-        return torch.nn.functional.normalize((h * m).sum(1) / m.sum(1), dim=-1)
+    sc = Scorer(tok, enc, head, pairs)
+    # 冻住词嵌入和底下几层：词嵌入 9600 万参数，每步对它做 AdamW 更新是原来最大的开销；小语料微调冻住它也不容易把没见过的词带歪
+    for p in enc.embeddings.parameters():
+        p.requires_grad_(False)
+    for layer in enc.encoder.layer[:a.freeze_layers]:
+        for p in layer.parameters():
+            p.requires_grad_(False)
+    params = [p for p in enc.parameters() if p.requires_grad]
+    print(f"训练参数 {sum(p.numel() for p in params) / 1e6:.1f}M / 共 {sum(p.numel() for p in enc.parameters()) / 1e6:.1f}M"
+          f"（冻住词嵌入 + 底下 {a.freeze_layers} 层）", flush=True)
 
     def other_lang(lang):
-        return rng.choice([l for l in LANGS if l != lang])
+        return rng.choice([l for l in langs if l != lang]) if len(langs) > 1 else lang
 
     def scene_ctx(lang, scene):
         """亲密上文：同场景（七成）或任意场景的 1–2 句；四成换成另一种语言的。"""
@@ -195,55 +278,94 @@ def main():
         rng.shuffle(items)
         return items
 
-    n_ep = len(epoch_items())
-    steps_total = n_ep // a.batch * a.epochs
-    print(f"每轮 {n_ep} 条，共 {steps_total} 步", flush=True)
-    opt = torch.optim.AdamW([{"params": enc.parameters(), "lr": a.lr}, {"params": head.parameters(), "lr": 2e-3}], weight_decay=0.01)
-    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=[a.lr, 2e-3], total_steps=steps_total + 10, pct_start=0.06, anneal_strategy="linear")
+    def batches(items):
+        """按长度分桶组批：打乱后每 64 批一组按词元长度排序再切批，批次顺序再打乱。补齐少一半，算得快一倍。"""
+        seqs = sc.ids_many([(t, c) for t, c, _ in items])
+        ys = [y for _, _, y in items]
+        out, grp = [], a.batch * 64
+        for g0 in range(0, len(seqs), grp):
+            k = sorted(range(g0, min(g0 + grp, len(seqs))), key=lambda j: len(seqs[j]))
+            out += [([seqs[j] for j in k[i:i + a.batch]], [ys[j] for j in k[i:i + a.batch]]) for i in range(0, len(k) - a.batch + 1, a.batch)]
+        rng.shuffle(out)
+        return out
+
+    first = batches(epoch_items())
+    sc.pick_threads(sorted(first, key=lambda b: max(map(len, b[0])))[len(first) // 2][0], a.threads, True)
+    steps_total = len(first) * a.epochs
+    if a.max_steps:
+        steps_total = min(steps_total, a.max_steps)
+    budget = a.train_minutes * 60
+    print(f"每轮 {len(first) * a.batch} 条 {len(first)} 步，计划共 {steps_total} 步；时间预算 {a.train_minutes} 分钟（到了就收尾）", flush=True)
+    opt = torch.optim.AdamW([{"params": params, "lr": a.lr}, {"params": head.parameters(), "lr": 2e-3}], weight_decay=0.01)
+    base_lr = (a.lr, 2e-3)
     lossf = torch.nn.BCEWithLogitsLoss()
-    step = 0
+    step, run, nrun, done = 0, 0.0, 0, False
     t0 = time.time()
     enc.train()
     for ep in range(a.epochs):
-        items = epoch_items()
-        run = 0.0
-        for i in range(0, len(items) - a.batch + 1, a.batch):
-            chunk = items[i:i + a.batch]
-            logit = head(embed([(t, c) for t, c, _ in chunk])).squeeze(-1)
-            loss = lossf(logit, torch.tensor([y for _, _, y in chunk]))
+        for xb, yb in (first if ep == 0 else batches(epoch_items())):
+            # 进度 = 步数进度和时间进度里大的那个：前 6% 预热，之后线性降到 0；进度到 1 就停（时间不够时也能平稳收尾）
+            prog = max(step / steps_total, (time.time() - t0) / budget)
+            if prog >= 1:
+                done = True
+                break
+            f = prog / 0.06 if prog < 0.06 else (1 - prog) / 0.94
+            for grp, lr in zip(opt.param_groups, base_lr):
+                grp["lr"] = lr * f
+            loss = lossf(sc.logits(xb), torch.tensor(yb))
             loss.backward()
-            torch.nn.utils.clip_grad_norm_(list(enc.parameters()) + list(head.parameters()), 1.0)
+            torch.nn.utils.clip_grad_norm_(params + list(head.parameters()), 1.0)
             opt.step()
-            if step < steps_total + 9:
-                sched.step()
             opt.zero_grad()
             run += loss.item()
+            nrun += 1
             step += 1
-            if step % 200 == 0:
-                print(f"第 {ep + 1} 轮 {i // a.batch}/{len(items) // a.batch} 损失 {run / 200:.4f} 已用 {time.time() - t0:.0f}s", flush=True)
-                run = 0.0
+            if step % a.log_every == 0 or step == 10:
+                el = time.time() - t0
+                sps = el / step
+                eta = min((steps_total - step) * sps, budget - el)
+                print(f"第 {ep + 1} 轮 第 {step}/{steps_total} 步 损失 {run / nrun:.4f} 每步 {sps:.2f}s 已用 {el / 60:.1f} 分 预计还要 {eta / 60:.1f} 分", flush=True)
+                run, nrun = 0.0, 0
+        if done:
+            break
+    el = time.time() - t0
+    print(f"训练结束：{step}/{steps_total} 步（{'时间预算到了，提前收尾' if step < steps_total else '跑完'}），用时 {el / 60:.1f} 分，每步 {el / max(1, step):.2f}s", flush=True)
     enc.eval()
-
-    @torch.no_grad()
-    def score(items, bs=128):
-        o = np.zeros(len(items), np.float32)
-        order = sorted(range(len(items)), key=lambda i: len(items[i][0]) + sum(len(c) for c in items[i][1]))
-        for i in range(0, len(order), bs):
-            idx = order[i:i + bs]
-            o[idx] = head(embed([items[j] for j in idx])).squeeze(-1).numpy()
-        return o
-
     enc.save_pretrained(out / "model")
     tok.save_pretrained(out / "model")
-    json.dump(dict(w=head.weight[0].tolist(), b=float(head.bias[0]), base=a.base, pooling="mean", normalize=True, pairs=pairs,
-                   cur_len=CUR_LEN, ctx_len=CTX_LEN, ctx_turns=CTX_TURNS, ctx_sep=CTX_SEP, bos=bos, eos=eos),
+    json.dump(dict(w=head.weight[0].detach().tolist(), b=float(head.bias.detach()[0]), base=a.base, pooling="mean", normalize=True, pairs=pairs,
+                   cur_len=CUR_LEN, ctx_len=CTX_LEN, ctx_turns=CTX_TURNS, ctx_sep=CTX_SEP, bos=sc.bos, eos=sc.eos,
+                   steps=step, steps_planned=steps_total, freeze_layers=a.freeze_layers),
               open(out / "head.json", "w"), ensure_ascii=False)
     probe = [("I want you so bad right now.", []), ("再深一点，别停", []), ("再深一点，别停", ["教练，我这样蹲对吗？"]),
              ("再深一点，别停", ["宝贝，舒服吗？"]), ("Right there, don't stop.", ["How's the pressure on your shoulders?"]),
              ("Right there, don't stop.", ["ชอบแบบนี้ไหมคะ ที่รัก"]), ("肩を揉んでもらえますか。", []), ("ຂ້ອຍຄິດຮອດເຈົ້າ", []),
              ("What time does the train leave?", ["I miss you."]), ("Anh nhớ em quá.", [])]
-    json.dump(dict(items=probe, ids=[ids_of(t, c) for t, c in probe], logit=score(probe).tolist()), open(out / "ref.json", "w"), ensure_ascii=False)
-    for lang, d in data.items():
+    json.dump(dict(items=probe, ids=sc.ids_many(probe), logit=sc.score(probe).tolist()), open(out / "ref.json", "w"), ensure_ascii=False)
+    return sc
+
+
+def load_trained(out):
+    from transformers import AutoModel, AutoTokenizer
+    hj = json.load(open(out / "head.json"))
+    tok = AutoTokenizer.from_pretrained(out / "model")
+    enc = AutoModel.from_pretrained(out / "model").eval()
+    head = torch.nn.Linear(len(hj["w"]), 1)
+    with torch.no_grad():
+        head.weight[0] = torch.tensor(hj["w"])
+        head.bias[0] = hj["b"]
+    return Scorer(tok, enc, head, hj["pairs"])
+
+
+def score_all(sc, a, out, neg_dir, langs):
+    t_all = time.time()
+    neg = load_general(neg_dir, langs, a.train_lines, a.stream, False)
+    print(f"读字幕流共 {time.time() - t_all:.0f}s", flush=True)
+    d0 = neg[langs[0]]["stream"]
+    sc.pick_threads(sc.ids_many([(t, d0[max(0, i - CTX_TURNS):i]) for i, t in enumerate(d0[:256])]) if d0 else [[sc.bos, sc.eos]], a.threads, False)
+    for lang in langs:
+        t0 = time.time()
+        d = neg[lang]
         rows = de.load(lang)
         by = {}
         for r in rows:
@@ -252,11 +374,11 @@ def main():
         for dlg in by.values():
             for i, r in enumerate(dlg):
                 with_ctx.append((r["id"], r["text"], [x["text"] for x in dlg[max(0, i - CTX_TURNS):i]]))
-        s_ctx = score([(t, c) for _, t, c in with_ctx])
-        s_no = score([(t, []) for _, t, _ in with_ctx])
+        s_ctx = sc.score([(t, c) for _, t, c in with_ctx])
+        s_no = sc.score([(t, []) for _, t, _ in with_ctx])
         st = d["stream"]
-        s_stream = score([(t, st[max(0, i - CTX_TURNS):i] if d["real_ctx"] else []) for i, t in enumerate(st)]) if st else np.zeros(0, np.float32)
-        s_tato = score([(t, []) for t in d["tato_te"]]) if d["tato_te"] else np.zeros(0, np.float32)
+        s_stream = sc.score([(t, st[max(0, i - CTX_TURNS):i] if d["real_ctx"] else []) for i, t in enumerate(st)], name=f"{lang} 字幕流")
+        s_tato = sc.score([(t, []) for t in d["tato_te"]], name=f"{lang} Tatoeba")
         ref = np.sort(np.r_[s_stream[~np.array(d["seedz"], bool)] if len(s_stream) else [], s_tato])[::-1]
         q2, q4 = float(ref[int(len(ref) * 1e-2)]), float(ref[int(len(ref) * 1e-4)])
         cal = lambda s: (s - q2) / (q4 - q2)  # noqa: E731
@@ -269,12 +391,50 @@ def main():
         g = {}
         for i, s in zip(ids, cal(s_ctx)):
             r = rid[i]
-            if (r.get("set") or "").startswith("held"):
+            if (r.get("set") or "").startswith("held"):  # 封存盲测台词不参与调参
                 continue
             k = ("对照" if r.get("scene") == "lookalike" else "普通") if de.kind(r) == "normal" else f"x{r.get('x', '?')}"
             g.setdefault(k, []).append(s)
-        print(f"{lang} q2={q2:.2f} q4={q4:.2f} | " + " | ".join(
+        print(f"{lang} 台词 {len(with_ctx)} 字幕流 {len(st)} Tatoeba {len(d['tato_te'])} 用时 {time.time() - t0:.0f}s q2={q2:.2f} q4={q4:.2f} | " + " | ".join(
             f"校准分>{t}: " + " ".join(f"{k}:{np.mean(np.array(v) > t):.0%}" for k, v in sorted(g.items())) for t in (0.0, 0.5, 1.0)), flush=True)
+    print(f"打分共 {(time.time() - t_all) / 60:.1f} 分", flush=True)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base", default="intfloat/multilingual-e5-small")
+    ap.add_argument("--neg", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--phase", choices=("all", "train", "score"), default="all")
+    ap.add_argument("--langs", default=",".join(LANGS))
+    ap.add_argument("--epochs", type=int, default=1)
+    ap.add_argument("--gen-per-epoch", type=int, default=8000)
+    ap.add_argument("--rep", type=int, default=2, help="每轮里语料正例/硬反例各出现几次（每次随机配不同的上文）")
+    ap.add_argument("--max-corpus", type=int, default=0, help="每语最多取多少条正例/硬反例（0 = 全部；冒烟测试用）")
+    ap.add_argument("--lr", type=float, default=4e-5)
+    ap.add_argument("--batch", type=int, default=32)
+    ap.add_argument("--freeze-layers", type=int, default=4, help="底下冻住几层（词嵌入总是冻住）")
+    ap.add_argument("--train-minutes", type=float, default=60, help="训练时间预算（分钟），到了按已降到 0 的学习率收尾")
+    ap.add_argument("--max-steps", type=int, default=0, help="最多训练几步（0 = 不限；冒烟测试用）")
+    ap.add_argument("--log-every", type=int, default=100)
+    ap.add_argument("--train-lines", type=int, default=40000, help="字幕前多少句当训练反例的来源（训练每轮只抽几千句）")
+    ap.add_argument("--stream", type=int, default=60000, help="紧接着多少句字幕当字幕流（查误触发，至少 5 万）")
+    ap.add_argument("--threads", type=int, default=0, help="torch 线程数（0 = 试跑后自动选）")
+    ap.add_argument("--no-pairs", action="store_true", help="不带上文，只看单句（第一版的做法）")
+    a = ap.parse_args()
+    if a.threads:
+        torch.set_num_threads(a.threads)
+    torch.manual_seed(0)
+    langs = tuple(a.langs.split(","))
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    neg_dir = Path(a.neg)
+    if a.stream < 50000:
+        print(f"注意：字幕流只有 {a.stream} 句（不到 5 万），“字幕每十万句误触发”估不准，只能当冒烟测试", flush=True)
+    print(f"torch {torch.__version__} CPU {os.cpu_count()} 核，阶段 {a.phase}，语言 {','.join(langs)}", flush=True)
+    sc = train(a, out, neg_dir, langs) if a.phase in ("all", "train") else None
+    if a.phase in ("all", "score"):
+        score_all(sc or load_trained(out), a, out, neg_dir, langs)
 
 
 if __name__ == "__main__":
