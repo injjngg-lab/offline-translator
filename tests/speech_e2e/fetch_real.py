@@ -815,7 +815,10 @@ class Builder:
         for k in keys:
             if ok >= s["n"]:
                 break
-            tp = download(f"{HF}/datasets/{repo}/resolve/main/{txts[k]}", os.path.join(self.cache, "dlg.txt"))
+            # 每段对话的转写各自一个文件名：以前固定叫 dlg.txt，download() 见文件已存在就不再下载，
+            # 结果第 2 段起全用第 1 段的转写配别的录音（D-007L 发现：MagicHub 韩/日语句子和录音对不上，识别错 92%）
+            tp = download(f"{HF}/datasets/{repo}/resolve/main/{txts[k]}",
+                          os.path.join(self.cache, "dlg-" + re.sub(r"[^\w.-]", "_", k) + ".txt"))
             segs = []
             for line in open(tp, encoding="utf-8", errors="replace"):
                 line = line.rstrip("\n")

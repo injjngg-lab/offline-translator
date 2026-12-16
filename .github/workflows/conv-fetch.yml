@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       max-parallel: 5
       matrix:
-        lang: [ ja ]   # r5（D-007L）日语加动画配音 SFW
+        lang: [ ja, ko ]   # r6（D-007L）修对话转写缓存 bug 后重取 MagicHub 日/韩
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
