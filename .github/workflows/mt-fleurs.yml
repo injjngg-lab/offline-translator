@@ -114,6 +114,8 @@ jobs:
             q4|q4g) gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf ;;
             q8|q8g) curl -fsSL --retry 5 -o model.gguf https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q8_0.gguf ;;
             7b|7bg) curl -fsSL --retry 5 -o model.gguf https://huggingface.co/tencent/Hy-MT3-7B-GGUF/resolve/main/Hy-MT3-7B-Q4_K_M.gguf ;;
+            30q4|30q4g) curl -fsSL --retry 5 -o model.gguf https://huggingface.co/tencent/Hy-MT3-30B-A3B-GGUF/resolve/main/Hy-MT3-30B-A3B-Q4_K_M.gguf ;;
+            30iq2|30iq2g) curl -fsSL --retry 5 -o model.gguf https://huggingface.co/tencent/Hy-MT3-30B-A3B-GGUF/resolve/main/Hy-MT3-30B-A3B-IQ2.gguf ;;   # 官方给的最小档（手机用）
             30b|30bg)   # Hy-MT3-30B-A3B（MoE，每个词只算 3B）：挑能放进runner 内存/磁盘的最小可用量化（Q3 优先，手机 16GB 也要装得下）
               df -h . | tail -1
               f=$(python3 - <<'PY'
@@ -144,7 +146,7 @@ jobs:
             q40a|q40ag) quant Q4_0 --tensor-type attn_q=q8_0 --tensor-type attn_k=q8_0 --tensor-type attn_v=q8_0 --tensor-type attn_output=q8_0 ;;
             *) echo "未知模型配置 ${{ matrix.cfg }}"; exit 1 ;;
           esac
-          ls -lh model.gguf
+          df -h . | tail -1; ls -lh model.gguf
       - uses: actions/cache@v4
         with: { path: build-host, key: 'mt-cli-${{ runner.arch }}-${{ hashFiles(''app/src/main/cpp/**'', ''tests/host/**'', ''scripts/fetch-deps.sh'') }}' }
       - name: 编译 mt_cli（与 App 相同的推理代码）
