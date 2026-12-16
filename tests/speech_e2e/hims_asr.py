@@ -37,7 +37,10 @@ LANG_ZH = {"hi": "印地语", "ms": "马来语", "lo": "老挝语", "zh": "中�
 CHAR_LANGS = ("zh", "ja", "ko", "th", "lo")   # 按字算错误率（同 e2e_bench）
 DENOISE_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/speech-enhancement-models"
 # 降噪前端（sherpa-onnx OfflineSpeechDenoiser，16k）：名字 → 模型文件
-DENOISERS = {"gtcrn": "gtcrn_simple.onnx", "dpdf": "dpdfnet2.onnx", "dpdfb": "dpdfnet_baseline.onnx"}
+DENOISERS = {"gtcrn": "gtcrn_simple.onnx", "dpdf": "dpdfnet2.onnx", "dpdfb": "dpdfnet_baseline.onnx", "voxlock": "voxlock_chunk_int8.onnx"}
+# VoxLock（Apache-2.0，27M）：目标说话人提取，只留主说话人、去掉旁边人说话（作者测 Krisp 集 WER 23.2%→5.0%）；sherpa 2.0.1 起内置
+VOXLOCK_URL = "https://huggingface.co/arbazsiddiqui/voxlock/resolve/main/onnx/v2"
+VOXLOCK_FILES = {"voxlock_enroll.onnx": "enroll.onnx", "voxlock_chunk_int8.onnx": "chunk_int8.onnx"}
 
 # ---------------------------------------------------------------- 候选模型
 # kind：omni / nemo_ctc / nemo_tdt / zip_tdt / zip_ctc / whisper / moonshine / online_tdt / chanpaai / openthai_ort
@@ -123,6 +126,8 @@ for lg, pack, nm in [("zh", ac.M_SENSEVOICE, "SenseVoice 2024"), ("ja", ac.M_HAA
         cand(f"app2-{lg}", [lg], "app", ("k2:" if pack != ac.M_CHAOPHRAYA_TH else "e2e:") + pack, {lg: lg},
              f"App 现用标准档（D-006L）：{nm}", ctrl=True, dir=pack)
     base = f"app2-{lg}" if f"app2-{lg}" in C else f"app-{lg}"
+    cand(f"{base}-voxlock", [lg], "app", C[base]["src"], {lg: lg},
+         f"{C[base]['note']} + VoxLock 只留主说话人（去旁人说话）", dir=pack, denoise="voxlock")
     for dn in ("gtcrn", "dpdf"):
         for mx in (0.3, 0.6):
             cand(f"{base}-{dn}m{int(mx * 10)}", [lg], "app", C[base]["src"], {lg: lg},
@@ -447,6 +452,9 @@ def build_denoiser(models: Path, name, threads=2):
     mc = so.OfflineSpeechDenoiserModelConfig(num_threads=threads)
     if name == "gtcrn":
         mc.gtcrn = so.OfflineSpeechDenoiserGtcrnModelConfig(model=f)
+    elif name == "voxlock":   # 不给声音样本：模型从这段录音开头自己认主说话人
+        mc.voxlock = so.OfflineSpeechDenoiserVoxLockModelConfig(enroll_model=str(models / "_denoise" / "voxlock_enroll.onnx"),
+                                                                chunk_model=f)
     else:
         mc.dpdfnet = so.OfflineSpeechDenoiserDpdfNetModelConfig(model=f)
     return so.OfflineSpeechDenoiser(so.OfflineSpeechDenoiserConfig(model=mc))
@@ -678,7 +686,11 @@ def cmd_fetch(a):
             if not dfile.exists():
                 dfile.parent.mkdir(parents=True, exist_ok=True)
                 try:
-                    sh(f"curl -fsSL --retry 3 -o '{dfile}' '{DENOISE_URL}/{dfile.name}'")
+                    if c["opts"]["denoise"] == "voxlock":
+                        for local, remote in VOXLOCK_FILES.items():
+                            sh(f"curl -fsSL --retry 3 -o '{dfile.parent / local}' '{VOXLOCK_URL}/{remote}'")
+                    else:
+                        sh(f"curl -fsSL --retry 3 -o '{dfile}' '{DENOISE_URL}/{dfile.name}'")
                 except Exception as e:  # noqa
                     log.append(dict(cand=c["key"], ok=False, s=0, error=f"降噪模型下载失败：{e}"[:300]))
         k, src = c["opts"].get("dir", c["key"]), c["src"]
