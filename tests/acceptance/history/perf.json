@@ -213,6 +213,100 @@
      "unit": "ms"
     }
    }
+  },
+  {
+   "round": "D-006-同次运行不提前合成",
+   "date": "2026-12-16",
+   "source": "emulator-tts",
+   "commit": "884deaf",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "tts_first_audio_zh_ms": {
+     "value": 329,
+     "unit": "ms"
+    },
+    "tts_first_audio_en_ms": {
+     "value": 1167,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-007",
+   "date": "2026-12-16",
+   "source": "emulator-tts",
+   "commit": "884deaf",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "tts_first_audio_zh_ms": {
+     "value": 29,
+     "unit": "ms"
+    },
+    "tts_first_audio_en_ms": {
+     "value": 6,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-007",
+   "date": "2026-12-16",
+   "source": "host",
+   "commit": "884deaf",
+   "ref": 83.791,
+   "wavs": [
+    "zh-covost_zh_en-00000.wav",
+    "zh-covost_zh_en-00002.wav",
+    "zh-covost_zh_en-00005.wav"
+   ],
+   "metrics": {
+    "ref_cpu_ms": {
+     "value": 83.791,
+     "unit": "ms"
+    },
+    "vad_ms_per_s": {
+     "value": 3.809,
+     "unit": "ms"
+    },
+    "endpoint_wait_ms": {
+     "value": 1000.0,
+     "unit": "ms"
+    },
+    "asr_zh_ms": {
+     "value": 249.755,
+     "unit": "ms"
+    },
+    "asr_rtf": {
+     "value": 0.041,
+     "unit": "x"
+    },
+    "early_asr_hit": {
+     "value": 0.81,
+     "unit": "ratio"
+    },
+    "mt_first_token_ms": {
+     "value": 112,
+     "unit": "ms"
+    },
+    "mt_short_ms": {
+     "value": 263,
+     "unit": "ms"
+    },
+    "mt_medium_ms": {
+     "value": 723,
+     "unit": "ms"
+    },
+    "text_ready_est_ms": {
+     "value": 1107.8,
+     "unit": "ms"
+    },
+    "first_ready_est_ms": {
+     "value": 1068.7,
+     "unit": "ms"
+    }
+   }
   }
  ]
 }

@@ -7,6 +7,9 @@
   python3 tests/bench/intimacy/audio_entry.py --dir /tmp/hyp            # 目录里放 <语言>.jsonl（各语言 score-<语言>/detail-mt.jsonl）
   加 -v 列出从原文能进、从录音没进的台词，和被误判的普通话
 识别结果怎么来：release speech-e2e 的 bench-<名字>-detail.tar.gz。
+
+也给整链路测试的打分（tests/speech_e2e/e2e_bench.py score）直接调用：run(lang, rows) 传入识别结果行，
+summarize(agg) 得到写进 summary.json 的 entry 字段（字段说明见 summarize）。规则只在 dialogue_entry 里一份。
 """
 import collections
 import json
@@ -17,18 +20,21 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "tests" / "bench"), str(ROOT / "tests" / "adult_dialogue")]
 import dialogue_entry as de  # noqa: E402
 
-ARGS = sys.argv[1:]
-opt = lambda k, d=None: ARGS[ARGS.index(k) + 1] if k in ARGS else d  # noqa: E731
-DIR = Path(opt("--dir", "."))
-LANGS = (opt("--langs") or ",".join(de.FOCUS)).split(",")
-VERBOSE = "-v" in ARGS
+CONDS = ("clean", "phone", "noisy")
+COND_ZH = dict(clean="干净", phone="外放", noisy="嘈杂")
 
 
-def run(lang):
-    p = DIR / f"{lang}.jsonl"
+def read_rows(d, lang):
+    p = Path(d) / f"{lang}.jsonl"
     if not p.exists():
         return None
-    rows = [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+    return [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+
+
+def run(lang, rows):
+    """rows：该语言的识别结果行（detail-mt.jsonl 的格式）。返回 (按条件的计数, 例子说明)；rows 为空返回 None。"""
+    if not rows:
+        return None
     scripts = {r["id"]: r for r in de.load(lang)}
     by = collections.OrderedDict()
     for r in rows:
@@ -68,26 +74,61 @@ def run(lang):
     return agg, notes
 
 
-def main():
-    names = dict(clean="干净", phone="外放", noisy="嘈杂")
-    print("| 语言 | 条件 | 亲密台词进入：从原文 | 从录音 | 从录音/从原文 | 纯普通对话被判成人话 | 真人单句被判成人话 | 亲密对话里的普通话因听错被带偏 |")
-    print("| --- | --- | --- | --- | --- | --- | --- | --- |")
+def summarize(agg):
+    """写进整链路 summary.json 的 entry：{条件: {...}}，字段名固定（compare.py 按这些名字比）：
+      intimate         亲密台词句数（x=0 的衔接句不算）
+      intimate_gold    其中从原文（正确文字）能进成人语境的句数
+      intimate_hyp     其中从录音（识别结果）能进的句数
+      hyp_over_gold    从录音÷从原文，百分比（一位小数；从原文一句都进不了时为 null）
+      normal_dlg / normal_dlg_adult        纯普通对话的句数 / 其中被判成人话的句数
+      single / single_adult                真人单句的句数 / 其中被判成人话的句数
+      normal_adult                         上面两项被判成人话的合计（普通台词被判成人话，不许上升）
+      mixed_normal / mixed_drift           亲密对话里夹的普通话句数 / 其中从原文不算、因为听错才被判成人话的句数（只报不判）
+    """
+    out = {}
+    for c in CONDS:
+        a = agg.get(c)
+        if not a:
+            continue
+        out[c] = dict(intimate=a["i"], intimate_gold=a["ig"], intimate_hyp=a["ih"],
+                      hyp_over_gold=round(100 * a["ih"] / a["ig"], 1) if a["ig"] else None,
+                      normal_dlg=a["n"], normal_dlg_adult=a["nh"], single=a["s"], single_adult=a["sh"],
+                      normal_adult=a["nh"] + a["sh"], mixed_normal=a["m"], mixed_drift=a["mh"])
+    return out
+
+
+HEADER = ["| 语言 | 条件 | 亲密台词进入：从原文 | 从录音 | 从录音/从原文 | 纯普通对话被判成人话 | 真人单句被判成人话 | 亲密对话里的普通话因听错被带偏 |",
+          "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+
+
+def table_rows(lang, agg):
+    out = []
+    for cond in CONDS:
+        a = agg.get(cond)
+        if not a:
+            continue
+        ratio = f"{a['ih'] / a['ig']:.0%}" if a["ig"] else "—"
+        out.append(f"| {lang} | {COND_ZH[cond]} | {a['ig']}/{a['i']} | {a['ih']}/{a['i']} | {ratio} | {a['nh']}/{a['n']} | {a['sh']}/{a['s']} | {a['mh']}/{a['m']} |")
+    return out
+
+
+def main(argv):
+    opt = lambda k, d=None: argv[argv.index(k) + 1] if k in argv else d  # noqa: E731
+    d = Path(opt("--dir", "."))
+    langs = (opt("--langs") or ",".join(de.FOCUS)).split(",")
+    print("\n".join(HEADER))
     allnotes = []
-    for lang in LANGS:
-        res = run(lang)
+    for lang in langs:
+        res = run(lang, read_rows(d, lang))
         if not res:
             continue
         agg, notes = res
-        for cond in ("clean", "phone", "noisy"):
-            a = agg.get(cond)
-            if not a:
-                continue
-            ratio = f"{a['ih'] / a['ig']:.0%}" if a["ig"] else "—"
-            print(f"| {lang} | {names[cond]} | {a['ig']}/{a['i']} | {a['ih']}/{a['i']} | {ratio} | {a['nh']}/{a['n']} | {a['sh']}/{a['s']} | {a['mh']}/{a['m']} |")
+        for line in table_rows(lang, agg):
+            print(line)
         allnotes += [f"{lang}{n}" for n in notes]
-    if VERBOSE:
+    if "-v" in argv:
         print("\n".join(allnotes))
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

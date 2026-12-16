@@ -16,6 +16,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.delay
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.BeforeClass
 import org.junit.FixMethodOrder
@@ -180,6 +181,32 @@ class OnDeviceTest {
     }
 
     @Test
+    fun d3_prefetchSpeech() = runBlocking {
+        // 停顿时提前合成第一段（D-007，R29）：同一段文字先 prefetch 再念，应直接用上提前合成的声音、出声更快；
+        // 文字不一样就不用（照常合成）。耗时在日志 PREFETCH 行（每轮提速对比用）。
+        val sp = app.controller.speaker
+        for ((lang, text) in listOf(Lang.ZH to "好的，我们明天早上九点在酒店大堂见面吧。", Lang.EN to "Sure, let's meet in the hotel lobby at nine tomorrow.")) {
+            assertTrue("应有离线朗读：$lang", sp.hasOfflineVoice(lang))
+            sp.speak(text, lang, 1.0f)
+            val cold = sp.lastFirstAudioMs
+            assertFalse(sp.lastUsedPrefetch)
+            sp.prefetch(text, lang, 1.0f)
+            delay(8_000)  // 模拟器上合成一小段的时间之内足够（真机是停顿判定那不到一秒里做完）
+            sp.speak(text, lang, 1.0f)
+            val warm = sp.lastFirstAudioMs
+            val used = sp.lastUsedPrefetch
+            sp.prefetch(text + "。", lang, 1.0f)
+            delay(3_000)
+            sp.speak(text, lang, 1.0f)
+            val other = sp.lastUsedPrefetch
+            log("PREFETCH $lang 不提前 首声 ${cold}ms · 提前合成 首声 ${warm}ms（用上=$used）· 文字不同用上=$other")
+            assertTrue("提前合成没用上：$lang", used)
+            assertFalse("文字不同也用了提前合成：$lang", other)
+            assertTrue("提前合成后首声没变快：$lang cold=$cold warm=$warm", warm in 0 until cold)
+        }
+    }
+
+    @Test
     fun e_offlineTranslation() = runBlocking {
         val mt = OfflineTranslator(app.models, app.settings)
         var t = System.currentTimeMillis()
@@ -260,6 +287,7 @@ class OnDeviceTest {
         val oldTiming = s.showTiming
         s.showTiming = true
         s.earlyAsr = true
+        s.speakEnabled = true  // 看停顿时有没有连朗读第一段也提前合成好（D-007）
         try {
             val audio = readWav16k(wav)
             suspend fun waitDone() = withTimeout(180_000) {
@@ -267,6 +295,7 @@ class OnDeviceTest {
             }
             // 1) 对得上：提前那段 = 正式那段
             c.clear()
+            val hitsBeforeHit = c.speaker.prefetchHits
             c.submitEarlyAudio(Side.PARTNER, audio)
             delay(20_000)  // 模拟器上识别 + 翻译一句的时间之内足够
             val t = System.currentTimeMillis()
@@ -278,8 +307,13 @@ class OnDeviceTest {
             assertEquals(hit.error, MsgStatus.DONE, hit.status)
             assertTrue(hit.translation.any { it in '一'..'鿿' })
             assertTrue("没用上提前翻译：${hit.timing}", hit.timing?.contains("停顿时已提前翻译") == true)
+            val hitsBefore = hitsBeforeHit
+            withTimeout(60_000) { while (c.speaker.isSpeaking.value) delay(50) }
+            log("EARLY hit 朗读 最后一段首声 ${c.speaker.lastFirstAudioMs}ms 用上提前合成 ${c.speaker.prefetchHits - hitsBefore} 段")
+            assertTrue("停顿时提前合成的第一段没用上", c.speaker.prefetchHits > hitsBefore)
             // 2) 对不上：提前那段只有前一半（用户停一下又接着说）
             c.clear()
+            val hitsBeforeMiss = c.speaker.prefetchHits
             c.submitEarlyAudio(Side.PARTNER, audio.copyOf(audio.size / 2))
             delay(3_000)
             val t2 = System.currentTimeMillis()
@@ -290,9 +324,14 @@ class OnDeviceTest {
             assertEquals(miss.error, MsgStatus.DONE, miss.status)
             assertTrue(miss.translation.any { it in '一'..'鿿' })
             assertTrue("对不上的提前结果不该用：${miss.timing}", miss.timing?.contains("停顿时已提前") != true)
+            withTimeout(60_000) { while (c.speaker.isSpeaking.value) delay(50) }
+            log("EARLY miss 朗读 最后一段首声 ${c.speaker.lastFirstAudioMs}ms 用上提前合成 ${c.speaker.prefetchHits - hitsBeforeMiss} 段")
+            assertEquals("对不上的提前合成不该用", hitsBeforeMiss, c.speaker.prefetchHits)
             assertEquals(hit.source, miss.source)
         } finally {
             s.showTiming = oldTiming
+            s.speakEnabled = false
+            c.speaker.stopNow()
         }
     }
 
