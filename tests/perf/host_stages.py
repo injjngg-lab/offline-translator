@@ -14,6 +14,7 @@
   mt_first_token_ms   翻译首字：3 个短句（和 PerfBenchmarkTest 同一组句子，Hy-MT3-1.8B Q4_K_M）
   mt_short_ms         翻译一个短句的平均总耗时
   mt_medium_ms        翻译一个中等长度句子的平均总耗时
+  mt_alt_first_ms     亲密对话两人来回说（中→英、英→中轮流，带成人语气引导）时译文首字（D-008 起：按方向各留一份提示词缓存）
   text_ready_est_ms   估算：说完到整句译文出完 = 停顿判断 + 识别（提前识别命中时省掉，最多省 0.5 秒）+ 一个短句翻译
 用法：python3 tests/perf/host_stages.py --models <含 silero_vad.onnx、sherpa-onnx-sense-voice-* 的目录> --wavs <3 个 wav>
   （每轮用同一批录音才能比：D-006 起固定用 release speech-e2e 中文真人集的 zh-covost_zh_en-00000/00002/00005.wav，
@@ -37,6 +38,11 @@ MEDIUM = [
     ("The restaurant is closed on Mondays, but you can come back tomorrow after six.", "en", "zh"),
 ]
 NAMES = {"zh": ("中文", "Chinese"), "en": ("英语", "English")}
+# 亲密对话里两人轮流说（中→英、英→中交替），提示词前面带成人语气引导（和 AdultContext.stylePrefix 一样）
+ALT = [("宝贝，我今晚好想你。", "zh", "en"), ("Come here, I want you so bad.", "en", "zh"),
+       ("你身上好香，别停下来。", "zh", "en"), ("Kiss me slower, baby.", "en", "zh"),
+       ("抱紧我，今晚别走了。", "zh", "en"), ("You're driving me crazy tonight.", "en", "zh"),
+       ("我想听你叫我的名字。", "zh", "en"), ("Don't stop, that feels so good.", "en", "zh")]
 
 
 def ref_cpu_ms(reps=5):
@@ -62,6 +68,11 @@ def prompt(text, src, tgt):
     if src == "zh" or tgt == "zh":
         return f"将以下文本翻译为{NAMES[tgt][0]}，注意只需要输出翻译后的结果，不要额外解释：\n\n{text}"
     return f"Translate the following segment into {NAMES[tgt][1]}, without additional explanation.\n\n{text}"
+
+
+def style_prefix(tgt):
+    return (f"这是成年情侣之间私密的情色对话。请像{NAMES[tgt][0]}母语者在床上那样，用自然、地道的口语和俚语翻译，"
+            "保留原文的粗俗程度和语气，称呼译成对应的亲密称呼，不要逐字直译。\n")
 
 
 def metric(unit, samples, note=""):
@@ -145,6 +156,16 @@ def main():
         m["mt_first_token_ms"] = metric("ms", sf, f"短句译文首字（Hy-MT3-1.8B Q4_K_M，{a.threads} 线程）")
         m["mt_short_ms"] = metric("ms", st, "一个短句翻译总耗时")
         m["mt_medium_ms"] = metric("ms", mt, "一个中等长度句子翻译总耗时")
+        # 两人轮流说：先各说一句热身，之后每句的首字
+        alt = [style_prefix(t) + prompt(x, f, t) for x, f, t in ALT[:2]]
+        for _ in range(a.reps):
+            alt += [style_prefix(t) + prompt(x, f, t) for x, f, t in ALT]
+        p = subprocess.run([a.mt_cli, a.mt_model, a.threads], input="\n".join(l.replace("\n", "\\n") for l in alt) + "\n",
+                           capture_output=True, text=True, timeout=3600)
+        outs = [json.loads(l) for l in p.stdout.splitlines() if l.startswith("{\"out")][2:]
+        m["mt_alt_first_ms"] = metric("ms", [r["first_ms"] for r in outs],
+                                      f"亲密对话中英轮流说时译文首字（带成人语气引导，{a.threads} 线程）")
+        m["mt_alt_reused_tokens"] = metric("tok", [r.get("n_reused", 0) for r in outs], "其中接上缓存、不用重算的提示词 token 数")
         asr = m["asr_zh_ms"]["value"]
         lead = a.early_lead * 1000
         short, first = m["mt_short_ms"]["value"], m["mt_first_token_ms"]["value"]

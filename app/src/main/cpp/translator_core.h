@@ -1,5 +1,6 @@
 // 离线翻译推理核心（与安卓无关，便于在电脑上做自动化测试）
 #pragma once
+#include <algorithm>
 #include <atomic>
 #include <functional>
 #include <mutex>
@@ -29,10 +30,12 @@ public:
     std::string formatted_prompt(const std::string &user_prompt) const;
 
     // 最近一次生成的耗时统计（用于性能测试）
-    struct Stats { int n_prompt = 0; int n_reused = 0; int n_gen = 0; double prefill_ms = 0; double decode_ms = 0; double sample_ms = 0; };
+    struct Stats { int slot = 0; int n_prompt = 0; int n_reused = 0; int n_gen = 0; double prefill_ms = 0; double decode_ms = 0; double sample_ms = 0; };
     Stats last_stats() const { return stats_; }
     // 关掉后每句都从头计算提示词（对照测试用）
     void set_reuse_prefix(bool on) { reuse_prefix_ = on; }
+    // 只用前 n 份提示词缓存（对照测试用：1 = 只留一份的老做法）
+    void set_slots(int n) { n_slots_ = std::max(1, std::min(n, kSlots)); clear_all_slots(); }
 
 private:
     llama_model *model_ = nullptr;
@@ -43,9 +46,19 @@ private:
     std::atomic<bool> cancel_{false};
     std::mutex mu_;
     Stats stats_;
-    // 当前 KV 缓存里依次存着哪些 token（位置 0 起）
-    std::vector<llama_token> cached_;
+    // KV 缓存里留几份提示词：对话里两个人来回说，中→外、外→中的提示词开头（成人语气引导、说明）不一样，
+    // 只留一份时每换一次方向前缀就作废；按“谁的公共前缀最长、平手用最久没用的”在几份里挑一份接着用。
+    static constexpr int kSlots = 2;
+    struct Slot {
+        std::vector<llama_token> toks;  // 这份缓存里依次存着哪些 token（位置 0 起，序列号 = 下标）
+        uint64_t used = 0;              // 最近一次使用的序号（越小越久没用）
+        int stable = 0;                 // 上次用它时接上了多长的公共前缀（这份缓存“值多少”）
+    };
+    Slot slots_[kSlots];
+    uint64_t clock_ = 0;
+    int n_slots_ = kSlots;
     bool reuse_prefix_ = true;
+    void clear_all_slots();
 };
 
 size_t complete_utf8_prefix(const std::string &s);

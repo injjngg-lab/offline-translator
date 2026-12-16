@@ -15,10 +15,10 @@
 #endif
 
 namespace {
-void batch_set_tokens(llama_batch_ext *batch, const llama_token *tokens, int32_t n, llama_pos pos0) {
+void batch_set_tokens(llama_batch_ext *batch, llama_seq_id seq, const llama_token *tokens, int32_t n, llama_pos pos0) {
     llama_batch_ext_clear(batch);
     for (int32_t i = 0; i < n; ++i) {
-        const int32_t idx = llama_batch_ext_add_token(batch, 0, tokens[i]);
+        const int32_t idx = llama_batch_ext_add_token(batch, seq, tokens[i]);
         const llama_pos pos = pos0 + i;
         llama_batch_ext_set_pos(batch, idx, &pos);
     }
@@ -57,6 +57,9 @@ bool TranslatorEngine::load(const std::string &path, int n_threads, int n_ctx, i
     cp.n_batch = (uint32_t) n_ctx;
     cp.n_threads = n_threads;
     cp.n_threads_batch = n_threads_batch > 0 ? n_threads_batch : n_threads;
+    // 几份提示词缓存共用同一块 n_ctx 大小的 KV（不多占内存，7B 在手机上本来就紧）；放不下时丢掉最久没用的那份
+    cp.n_seq_max = kSlots;
+    cp.kv_unified = true;
     ctx_ = llama_init_from_model(model_, cp);
     if (!ctx_) { LOGE("failed to create context"); return false; }
     vocab_ = llama_model_get_vocab(model_);
@@ -64,6 +67,11 @@ bool TranslatorEngine::load(const std::string &path, int n_threads, int n_ctx, i
     const char *t = llama_model_chat_template(model_, nullptr);
     if (t) tmpl_ = t;
     return true;
+}
+
+void TranslatorEngine::clear_all_slots() {
+    if (ctx_) llama_memory_clear(llama_get_memory(ctx_), true);
+    for (auto &s : slots_) { s.toks.clear(); s.stable = 0; }
 }
 
 std::string TranslatorEngine::formatted_prompt(const std::string &user) const {
@@ -115,20 +123,56 @@ std::string TranslatorEngine::generate_tokens(const std::string &user_prompt, in
     std::vector<llama_token> tokens(n_prompt);
     llama_tokenize(vocab_, prompt.c_str(), (int32_t) prompt.size(), tokens.data(), n_prompt, true, true);
 
-    // 复用上一次留在 KV 缓存里的公共前缀（聊天模板 + “将以下文本翻译为…”说明 + 语气引导，每句都一样），
+    // 复用留在 KV 缓存里的公共前缀（聊天模板 + 成人语气引导 + “将以下文本翻译为…”说明，同方向每句都一样），
     // 只计算后面不同的部分：短句的提示词有一大半是这段固定前缀，7B 读提示词的时间能省一半以上。
     // 至少留最后一个 token 重新计算，才能拿到下一个 token 的概率。
     llama_memory_t mem = llama_get_memory(ctx_);
-    int n_keep = 0;
+    int s_id = 0, n_keep = 0;
     if (reuse_prefix_) {
-        const int lim = std::min((int) cached_.size(), n_prompt - 1);
-        while (n_keep < lim && cached_[n_keep] == tokens[n_keep]) ++n_keep;
+        // 公共前缀够长（占这句提示词三分之一以上，同方向的语气引导和说明都接上了）就接着用那一份；
+        // 只接上聊天模板开头那几个 token 时，说明换了方向或换了上文：改用最不值钱的一份（接上的最少、最久没用），
+        // 把另一个方向的缓存留着，下次换回来还能接上
+        int k_of[kSlots] = {0};
+        int best = 0;
+        for (int s = 0; s < n_slots_; ++s) {
+            const auto &c = slots_[s].toks;
+            const int lim = std::min((int) c.size(), n_prompt - 1);
+            int k = 0;
+            while (k < lim && c[k] == tokens[k]) ++k;
+            k_of[s] = k;
+            if (k > k_of[best]) best = s;
+        }
+        s_id = best;
+        if (k_of[best] * 3 < n_prompt) {
+            for (int s = 0; s < n_slots_; ++s) {
+                const Slot &a = slots_[s], &b = slots_[s_id];
+                if (a.stable < b.stable || (a.stable == b.stable && a.used < b.used)) s_id = s;
+            }
+        }
+        best = k_of[s_id];
+        n_keep = best;
+        // 共用的 KV 放不下这一句（提示词 + 最多生成的 token）时，从最久没用的开始丢别的缓存
+        auto others = [&] { int t = 0; for (int s = 0; s < kSlots; ++s) if (s != s_id) t += (int) slots_[s].toks.size(); return t; };
+        while (others() + n_prompt + max_tokens > n_ctx_) {
+            int victim = -1;
+            for (int s = 0; s < kSlots; ++s)
+                if (s != s_id && !slots_[s].toks.empty() && (victim < 0 || slots_[s].used < slots_[victim].used)) victim = s;
+            if (victim < 0) break;
+            llama_memory_seq_rm(mem, victim, -1, -1);
+            slots_[victim].toks.clear();
+            slots_[victim].stable = 0;
+        }
+        if (n_keep == 0 || !llama_memory_seq_rm(mem, s_id, n_keep, -1)) {
+            llama_memory_seq_rm(mem, s_id, -1, -1);
+            n_keep = 0;
+        }
+    } else {
+        clear_all_slots();
     }
-    if (n_keep == 0 || !llama_memory_seq_rm(mem, 0, n_keep, -1)) {
-        llama_memory_clear(mem, true);
-        n_keep = 0;
-    }
-    cached_.assign(tokens.begin(), tokens.begin() + n_keep);
+    Slot &slot = slots_[s_id];
+    slot.toks.assign(tokens.begin(), tokens.begin() + n_keep);
+    slot.used = ++clock_;
+    slot.stable = n_keep;
 
     // Hy-MT2 官方推荐的采样参数：top_k 20, top_p 0.6, temperature 0.7, repetition_penalty 1.05
     auto sp = llama_sampler_chain_default_params();
@@ -140,29 +184,29 @@ std::string TranslatorEngine::generate_tokens(const std::string &user_prompt, in
     llama_sampler_chain_add(smpl, llama_sampler_init_dist(1234));
 
     llama_batch_ext *batch = llama_batch_ext_init(ctx_);
-    batch_set_tokens(batch, tokens.data() + n_keep, n_prompt - n_keep, n_keep);
+    batch_set_tokens(batch, s_id, tokens.data() + n_keep, n_prompt - n_keep, n_keep);
 
     using clk = std::chrono::steady_clock;
     auto ms = [](clk::time_point a, clk::time_point b) { return std::chrono::duration<double, std::milli>(b - a).count(); };
     stats_ = Stats();
+    stats_.slot = s_id;
     stats_.n_prompt = n_prompt;
     stats_.n_reused = n_keep;
 
     std::string out;
     int n_pos = n_keep;
     int n_tokens = n_prompt - n_keep;
-    // 送进模型的 token（成功算完后记入 cached_，下一句据此找公共前缀）
+    // 送进模型的 token（成功算完后记入这份缓存，之后的句子据此找公共前缀）
     std::vector<llama_token> pending(tokens.begin() + n_keep, tokens.end());
     for (int i = 0; i < max_tokens && !cancel_; ++i) {
         auto t0 = clk::now();
         if (llama_process(ctx_, LLAMA_PROCESS_TYPE_DECODE, batch)) {
             LOGE("decode failed");
             // 缓存状态不确定：下次从头算
-            llama_memory_clear(mem, true);
-            cached_.clear();
+            clear_all_slots();
             break;
         }
-        cached_.insert(cached_.end(), pending.begin(), pending.end());
+        slot.toks.insert(slot.toks.end(), pending.begin(), pending.end());
         auto t1 = clk::now();
         if (i == 0) stats_.prefill_ms += ms(t0, t1); else stats_.decode_ms += ms(t0, t1);
         n_pos += n_tokens;
@@ -177,7 +221,7 @@ std::string TranslatorEngine::generate_tokens(const std::string &user_prompt, in
         // 每个 token 都回调一次（即使没有新字节），让调用方有机会及时取消
         if (on_token && !on_token(buf, (size_t) n)) break;
         if (cancel_) break;
-        batch_set_tokens(batch, &tok, 1, n_pos);
+        batch_set_tokens(batch, s_id, &tok, 1, n_pos);
         pending.assign(1, tok);
         n_tokens = 1;
     }
