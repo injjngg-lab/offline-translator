@@ -75,7 +75,7 @@ jobs:
       # 转换失败（分词器哈希不认识等）就退回用官方 Q8_0 重新量化（--allow-requantize，日志里会写“来源”）。同一配置的量化结果按 llama.cpp 版本缓存。
       - name: 量化模型缓存
         id: qcache
-        if: contains(fromJson('["q40","q40g","iq4nl","iq4nlg","q4ks","q4ksg","q40a","q40ag"]'), matrix.cfg)
+        if: contains(fromJson('["q40","q40g","iq4nl","iq4nlg","q4ks","q4ksg","q40a","q40ag","selfq4","selfq4g"]'), matrix.cfg)
         uses: actions/cache@v4
         with: { path: qmodel, key: 'hymt3-1.8b-${{ matrix.cfg }}-${{ hashFiles(''scripts/fetch-deps.sh'', ''.github/workflows/mt-fleurs.yml'') }}' }
       - name: 下载翻译模型
@@ -141,6 +141,10 @@ jobs:
               echo "30B-A3B 用：$f" | tee -a "$GITHUB_STEP_SUMMARY"
               curl -fsSL --retry 5 -o model.gguf "https://huggingface.co/$f" ;;
             q40|q40g) quant Q4_0 ;;
+            selfq4|selfq4g) quant Q4_K_M ;;   # 和微调模型同一套工具从 BF16 量化的原版 1.8B（公平对照 dist-*）
+            dist-*)   # 大模型当老师微调的 1.8B（mt-distill.yml 产出）：dist-<label>g → release 的 distill-<label>-q4km.gguf
+              L=${{ matrix.cfg }}; L=${L#dist-}; L=${L%g}
+              gh release download $REL -R ${{ github.repository }} -p distill-$L-q4km.gguf -O model.gguf ;;
             iq4nl|iq4nlg) quant IQ4_NL ;;
             q4ks|q4ksg) quant Q4_K_S ;;
             q40a|q40ag) quant Q4_0 --tensor-type attn_q=q8_0 --tensor-type attn_k=q8_0 --tensor-type attn_v=q8_0 --tensor-type attn_output=q8_0 ;;
