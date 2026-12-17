@@ -2,8 +2,16 @@
 # D-009L（12-17 R35 英语先攻，用户定语言顺序 英>越>泰>老挝>日>韩>印地）：英语日常口语换更强模型——
 # Cohere Transcribe 2B / Qwen3-ASR 0.6B / Whisper turbo / FunASR-Nano 对 App 现用 Parakeet v2（高质量）和 SenseVoice（标准）。
 # 这次起英语多报“统一写法后”的错误率（relaxed_wer：口头禅、半截词、数字、英美拼写、复合词）。上一组普通话/日语在 0e773da。
-langs=en
-cands=app-en,sv2024-en,cohere14,qwen3-asr-x,whisper-turbo-en,funasr-nano-en
+# langs=en
+# cands=app-en,sv2024-en,cohere14,qwen3-asr-x,whisper-turbo-en,funasr-nano-en
+# conds=clean,phone,noisy
+# concat=0
+# limit=100
+# budget=150
+
+# D-009L 候选短名单（12-17 15:00，手机能跑的）：越/泰/印地/韩 对 Qwen3-ASR 0.6B、Cohere 14 语（越/韩），日常口语栏为准
+langs=vi th hi ko
+cands=app-vi,app-th,indicconf-hi,app-ko,qwen3-asr-x,cohere14
 conds=clean,phone,noisy
 concat=0
 limit=100
