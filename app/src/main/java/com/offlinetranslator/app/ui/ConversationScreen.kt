@@ -638,7 +638,7 @@ private fun SoloLayout(
                     }
                 } else {
                     ConversationList(
-                        messages = state.shown, previewId = state.preview?.id, viewer = Side.ME, lang = myLang, forUser = true,
+                        messages = state.shown, viewer = Side.ME, lang = myLang, forUser = true,
                         reduceMotion = reduceMotion, listenKey = listenKey, verticalPadding = 12.dp,
                         onReplay = onReplay, onShowCard = onShowCard, modifier = Modifier.fillMaxSize(),
                     )
@@ -894,7 +894,7 @@ private fun Pane(
                         }
                     } else {
                         ConversationList(
-                            messages = state.shown, previewId = state.preview?.id, viewer = side, lang = lang, forUser = side == Side.ME,
+                            messages = state.shown, viewer = side, lang = lang, forUser = side == Side.ME,
                             reduceMotion = reduceMotion, listenKey = listenKey, verticalPadding = 8.dp,
                             onReplay = onReplay, onShowCard = onShowCard, modifier = Modifier.fillMaxSize(),
                         )
@@ -1105,12 +1105,16 @@ private fun Bubble(
     onReplay: (Message) -> Unit,
     onShowCard: (Message) -> Unit,
     modifier: Modifier = Modifier,
-    /** 还没确认说完的灰字气泡：变淡、不能点 */
-    provisional: Boolean = false,
 ) {
     // 观看者看到“用自己语言写的那一版”：自己说的看原文，对方说的看大字译文
     val mine = m.side == viewer
     val status = m.status.name
+    // 灰字（停顿时先显示、还没确认说完，见 Message.draft）：变淡、不能点；转正式时同一个气泡慢慢加深，不换气泡、不闪
+    val provisional = m.draft && (status == "TRANSLATING" || status == "RECOGNIZING")
+    val drawAlpha by androidx.compose.animation.core.animateFloatAsState(
+        if (provisional) PROVISIONAL_ALPHA else 1f,
+        animationSpec = tween(if (reduceMotion) 0 else PROVISIONAL_FADE_MS), label = "draftAlpha",
+    )
     val dark = LocalPalette.current.dark
     val speakerColor = if (m.side == Side.ME) AppColors.Me else AppColors.Partner
     val problem = status == "FAILED" || status == "UNCLEAR"
@@ -1141,7 +1145,7 @@ private fun Bubble(
             Modifier.widthIn(max = 360.dp)
                 .graphicsLayer {
                     scaleX = scale.value; scaleY = scale.value
-                    alpha = if (provisional) PROVISIONAL_ALPHA else 1f
+                    alpha = drawAlpha
                     transformOrigin = TransformOrigin(if (mine) 1f else 0f, 1f)
                 }
                 .clip(shape).background(bg)
@@ -1250,8 +1254,6 @@ internal fun ConversationList(
     onReplay: (Message) -> Unit,
     onShowCard: (Message) -> Unit,
     modifier: Modifier = Modifier,
-    /** 停顿时先显示的灰字气泡（[com.offlinetranslator.app.core.UiState.preview]）的 id；确认说完后同一 id 变成正式气泡，不闪 */
-    previewId: Long? = null,
 ) {
     val t = remember(lang, forUser) { paneText(lang, forUser) }
     val listState = rememberLazyListState()
@@ -1269,7 +1271,7 @@ internal fun ConversationList(
             items(newestFirst, key = { it.id }) { m ->
                 val isNew = remember(m.id) { seen.add(m.id) }
                 Bubble(
-                    m = m, viewer = viewer, t = t, provisional = m.id == previewId,
+                    m = m, viewer = viewer, t = t,
                     animateIn = isNew && !reduceMotion, reduceMotion = reduceMotion,
                     onReplay = onReplay, onShowCard = onShowCard,
                     modifier = Modifier.animateItem(
@@ -1288,6 +1290,8 @@ internal fun ConversationList(
 internal const val TAG_LIST = "conversation-list"
 /** 灰字气泡（停顿时先显示、还没确认说完）的不透明度 */
 internal const val PROVISIONAL_ALPHA = 0.5f
+/** 灰字变正式时加深用多久（毫秒）：够慢才不像闪了一下，又不拖沓 */
+internal const val PROVISIONAL_FADE_MS = 280
 internal fun bubbleTag(id: Long) = "bubble-$id"
 
 private class FollowLatest(val away: Boolean, val jump: () -> Unit)
