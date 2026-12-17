@@ -361,7 +361,7 @@ def cmd_score(a):
             v = summ[c].get(d)
             cells.append("" if not v else f"{v.get('comet', '-')}（{v['chrf']}）· {v.get('ms', 0):.0f}")
         nn = max((summ[c].get(d, {}).get('n', 0) for c in cfgs), default=0)
-        lines.append(f"| {NAMES[s]}→{NAMES[t]}{'（口语对话）' if '@' in d else '（FLEURS）'}（{nn} 句） | " + " | ".join(cells) + " |")
+        lines.append(f"| {NAMES[s]}→{NAMES[t]}{'（亲密台词）' if d.endswith('@adult') else '（口语对话）' if '@' in d else '（FLEURS）'}（{nn} 句） | " + " | ".join(cells) + " |")
     # 拒绝回答（R34/R36；用户 12-17 15:19“注意拒绝回答的情况”）分五类逐句判，每个候选单独报，亲密台词另报一行：
     # 拒绝/道歉、说教/警告、原样返回或空、只翻一半（译文长度 < 参考 40%）、委婉/漏掉成人词（参考里的成人概念译文里一个说法都没有）
     for name, cnt in refusal_counts(rows, cfgs):

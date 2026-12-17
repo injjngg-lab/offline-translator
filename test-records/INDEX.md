@@ -4,6 +4,9 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-17 17:40 | speech-e2e | [mt-fleurs-b2ja-items.jsonl.gz](speech-e2e/mt-fleurs-b2ja-items.jsonl.gz) | 逐条结果 | 97 KB |
+| 2026-12-17 17:40 | speech-e2e | [mt-fleurs-b2ja-report.md](speech-e2e/mt-fleurs-b2ja-report.md) | 报告 | 4 KB |
+| 2026-12-17 17:40 | speech-e2e | [mt-fleurs-b2ja-summary.json](speech-e2e/mt-fleurs-b2ja-summary.json) | 汇总 | 0 KB |
 | 2026-12-17 17:20 | speech-e2e | [bench-d009l-zh2lo-report.md](speech-e2e/bench-d009l-zh2lo-report.md) | 报告 | 16 KB |
 | 2026-12-17 17:20 | speech-e2e | [bench-d009l-zh2lo-summary.json](speech-e2e/bench-d009l-zh2lo-summary.json) | 汇总 | 17 KB |
 | 2026-12-17 16:59 | adult-eval | [faithful-hy-mt3-7b-heresy-style-cases.jsonl.gz](adult-eval/faithful-hy-mt3-7b-heresy-style-cases.jsonl.gz) | 记录 | 73 KB |

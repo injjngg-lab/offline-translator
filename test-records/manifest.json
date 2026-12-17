@@ -1036,6 +1036,21 @@
   "superseded": true,
   "updated_at": "2026-12-17T14:44:25Z"
  },
+ "speech-e2e/mt-fleurs-b2ja-items.jsonl": {
+  "file": "mt-fleurs-b2ja-items.jsonl.gz",
+  "size": 97663,
+  "updated_at": "2026-12-17T17:40:51Z"
+ },
+ "speech-e2e/mt-fleurs-b2ja-report.md": {
+  "file": "mt-fleurs-b2ja-report.md",
+  "size": 4700,
+  "updated_at": "2026-12-17T17:40:51Z"
+ },
+ "speech-e2e/mt-fleurs-b2ja-summary.json": {
+  "file": "mt-fleurs-b2ja-summary.json",
+  "size": 773,
+  "updated_at": "2026-12-17T17:40:51Z"
+ },
  "speech-e2e/mt-fleurs-d1-items.jsonl": {
   "file": "mt-fleurs-d1-items.jsonl.gz",
   "size": 4021734,
