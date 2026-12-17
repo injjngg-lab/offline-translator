@@ -442,6 +442,13 @@ SOURCES_CONV = {
     "ko": [dict(corpus="magichub_ko", kind="dialog_files", repo="MagicHub/korean-conversational-speech-corpus",
                 n=500, per_episode=40, style="conversational", env="mobile-phone",
                 note="MagicHub 韩语自由对话（两人手机对聊，22 段 5.2 小时，时间戳转写；仅限学术研究）")],
+    # D-009L（12-17 用户“老挝语再找”）：YODAS3 老挝语 YouTube 长视频（96 段，带分段时间戳字幕，CC-BY-4.0）——
+    # 目前唯一能免登录拿到的老挝语真人非朗读录音；字幕可能是上传者手打也可能是自动的，算弱参考（R35 交叉清洗后再定）。
+    # 有些行 locale 标错（sr/hu 等），按字幕里老挝文字符比例过滤。shunyalabs 测试集是朗读句子，补说话人。
+    "lo": [dict(corpus="yodas3_lo", kind="yodas3", repo="espnet/yodas3", cfg="lo_metadata", n=900, per_episode=30,
+                style="spontaneous", note="YODAS3 老挝语 YouTube 视频（vlog/访谈/广播类，按字幕时间戳切句，弱参考）"),
+           S("shunya_lo", "shunyalabs/lao-speech-dataset", "default", "test", 405, "read", "text",
+             note="shunyalabs 老挝语语音测试集（朗读句子，补说话人；来源未写明）")],
     "hi": [S("conv_hindi", "equal-ai/conversational_hindi", "default", "validation", 600, "conversational", "sentence",
              speaker="speaker_id", gender="gender", dlg_col="episode_id", t0_col="start_time", episodes=True,
              per_episode=30, env="telephone", max_shards=3, note="印地语客服/调查电话两人对话（按通话顺序取连续句）")],
@@ -793,6 +800,77 @@ class Builder:
         if ok == 0:
             raise RuntimeError("RAMC 没切出句子")
 
+    # ---------------- YODAS3：一行一整段 YouTube 视频 + JSON 分段字幕（start/duration 毫秒）
+    def yodas3(self, s):
+        """按字幕时间戳切句；每段视频取中间一截连续句子（dlg=视频 id、t0=开始秒），老挝文字符占比不够的视频/句子丢掉。"""
+        import io
+        import numpy as np
+        import pyarrow.parquet as pq
+        rng = rng_for(f"{self.lang}/{s['corpus']}")
+        script = {"lo": (0x0E80, 0x0EFF)}.get(self.lang)
+        def ratio(t):
+            letters = [c for c in t if c.isalpha()]
+            if not letters or not script:
+                return 1.0 if letters else 0.0
+            return sum(script[0] <= ord(c) <= script[1] for c in letters) / len(letters)
+        ok, vids = 0, 0
+        for i, u in enumerate(shard_urls(s["repo"], s["cfg"], "train")):
+            if ok >= s["n"]:
+                break
+            pth = download(u, os.path.join(self.cache, f"{s['corpus']}_{i}.parquet"))
+            f = pq.ParquetFile(pth)
+            names = f.schema_arrow.names
+            meta_cols = [c for c in ("id", "transcript", "locale_lang", "transcript_lang") if c in names]
+            meta = f.read(columns=meta_cols).to_pylist()
+            for ri, r in enumerate(meta):
+                if ok >= s["n"]:
+                    break
+                try:
+                    segs = json.loads(r.get("transcript") or "[]")
+                except (TypeError, ValueError):
+                    continue
+                good = []
+                for g in segs:
+                    t = clean_text(g.get("text", ""), self.lang)
+                    b, d = (g.get("start") or 0) / 1000, (g.get("duration") or 0) / 1000
+                    if text_ok(t, self.lang) and ratio(t) >= 0.8 and MIN_DUR <= d <= MAX_DUR:
+                        good.append((b, b + d, t))
+                if len(good) < 5 or len(good) < 0.5 * max(1, len(segs)):
+                    continue   # 这段视频大半不是老挝文字幕（locale 标错），整段不要
+                good.sort()
+                st = rng.randrange(max(1, len(good) - s["per_episode"]))
+                pick = good[st:st + s["per_episode"]]
+                # 只读这一行所在的行组（整片视频音频很大，别一次全读进内存）
+                rg, base = 0, 0
+                while rg < f.num_row_groups - 1 and base + f.metadata.row_group(rg).num_rows <= ri:
+                    base += f.metadata.row_group(rg).num_rows
+                    rg += 1
+                a = f.read_row_group(rg, columns=["audio"]).column("audio")[ri - base].as_py()
+                raw = a.get("bytes") if isinstance(a, dict) else a
+                if not raw:
+                    continue
+                full = os.path.join(self.cache, "yodas3_full.wav")
+                if to_wav16k(raw, full) is None:
+                    continue
+                with wave.open(full) as w:
+                    x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16)
+                vid = str(r.get("id") or f"{i}-{ri}")
+                vids += 1
+                for b, e, t in pick:
+                    seg = x[int(b * 16000): int(e * 16000)]
+                    bio = io.BytesIO()
+                    with wave.open(bio, "wb") as wo:
+                        wo.setnchannels(1)
+                        wo.setsampwidth(2)
+                        wo.setframerate(16000)
+                        wo.writeframes(seg.tobytes())
+                    ok += self.add(s["corpus"], s["style"], t, bio.getvalue(), speaker=vid, env="youtube",
+                                   dlg=vid, t0=round(b, 2))
+                os.remove(full)
+        print(f"  {s['corpus']}: {ok} 句（视频 {vids} 段）", flush=True)
+        if ok == 0:
+            raise RuntimeError("YODAS3 没切出句子")
+
     # ---------------- 整段对话录音 + 带时间戳转写（MagicHub/Nexdata 样例：仓库里直接放 wav + txt）
     def dialog_files(self, s):
         """每段对话一个 wav + 一个同名 txt（每行 “[起,止]\t说话人\t信息\t文本” 或 “起\t止\t说话人\t文本”）。
@@ -932,6 +1010,8 @@ class Builder:
                     self.ramc(s)
                 elif s.get("kind") == "dialog_files":
                     self.dialog_files(s)
+                elif s.get("kind") == "yodas3":
+                    self.yodas3(s)
                 else:
                     self.parquet_source(s)
             except Exception as e:  # noqa  一个来源失败不影响其他来源
