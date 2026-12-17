@@ -363,8 +363,73 @@ D-005 做完后的缺口分三块，排序按它们来：
 - Hunyuan-MT 技术报告（arXiv 2509.05209）、WMT25 初步排名（arXiv 2508.14909）：中↔外翻译最好系统的水平；COMET 接近饱和，所以目标里加人工盲评。
 - sherpa-onnx 2.0.4 自带 OfflineSpeechDenoiser（GTCRN、DPDFNet、VoxLock 目标说话人提取）：纯降噪以前试过更差，改试降噪与原声混合；VoxLock 留给“旁边有人说话”。
 
+### 成人/亲密场景语音语料调研（12-16 查，线程“查找成人内容语音训练语料”）
+
+> 用户要在 Hugging Face、GitHub 等处找带转写的成人/亲密语音语料（训练/微调识别、测翻译）。**硬条件：能确认全部说话人和角色都是成年人；核实不了的一律排除**。另外看：转写、语种（重点 中英日越老挝泰）、许可、云端 CI 能否拉取（HF 门控/要人工批准的 CI 用不了）。
+
+| 候选 | 语种 / 规模 / 转写 | 成年核实 | 许可 / CI 拉取 | 结论 |
+| --- | --- | --- | --- | --- |
+| [OmniAICreator/ASMR-Archive-Processed](https://huggingface.co/datasets/OmniAICreator/ASMR-Archive-Processed)（及上游 [DeliberatorArchiver/asmr-archive-data-01/02](https://huggingface.co/datasets/DeliberatorArchiver/asmr-archive-data-01)，>64 TiB；SFW 子集 [noxwano/…-SFW](https://huggingface.co/datasets/noxwano/ASMR-Archive-Processed-SFW)） | 日语；上千小时；anime-whisper 机器转写（未校对） | 来源是日本同人 R18 音声作品，角色设定年龄无从核实，常见学生/妹系设定 | AGPL 标注，但原作品是转载、未获授权；公开可拉 | **排除**（年龄核实不了；版权来路也不正）。SFW 子集不含成人内容，对本项目无用 |
+| [AkitoP/Hscene-Speech](https://huggingface.co/datasets/AkitoP/Hscene-Speech)（另有 kadirnar 镜像） | 日语；83.6 万条 2236 小时，其中 NSFW 42 万条 1329 小时；有转写 | 同人配音“角色扮演”，卡片对年龄只字未提 | 无正式许可，仅限“数据分析”；门控，CI 不能拉 | **排除** |
+| [litagin/Galgame_Speech_ASR_16kHz](https://huggingface.co/datasets/litagin/Galgame_Speech_ASR_16kHz)、[joujiboi/Galgame-VisualNovel-Reupload](https://huggingface.co/datasets/joujiboi/Galgame-VisualNovel-Reupload)、[litagin/moe-speech](https://huggingface.co/datasets/litagin/moe-speech) 系列 | 日语；数百万条，有剧本转写 | 视觉小说/动画角色，和之前排除的 anime-speech 同类 | GPL+禁商用、部分门控 | **排除**（与 anime-speech nsfw 同一理由） |
+| [jasonfan/asmr-zh-r18](https://huggingface.co/datasets/jasonfan/asmr-zh-r18) | 中文；5876 部作品约 1.1 TB；**无转写** | 抓自 asmr.one“中文 R18”分类，角色年龄无从核实 | 无许可；公开 | **排除** |
+| [DownFlow/ASMR](https://huggingface.co/datasets/DownFlow/ASMR)（= WebAMSR 换 Qwen3-ASR 转写） | 中文为主；19803 段×30 秒约 165 小时；机器转写（作者自评人工复核 86% 对） | 我们读了第一个分片的元数据：主播网名、标签多为接吻/喘息声，**场景描述里出现 “young girl”**；没有任何年龄核实 | 卡片自称 CC-BY-4.0 但承认来源是第三方上传、无法核实；公开可拉 | **排除**（年龄核实不了；且有效说话内容少，大多是口腔音/喘息） |
+| [OOPPEENN/ASMR_Dataset](https://huggingface.co/datasets/OOPPEENN/ASMR_Dataset) | 日语音频+中文字幕（字幕是翻译，可当日→中语音翻译对） | 同上，日本同人音声，年龄核实不了 | GPL 标注、来路同上 | **排除**（日→中语音翻译对本来很有用，可惜过不了年龄关） |
+| [DMC-ykfx33/nsfw_tts_dataset](https://huggingface.co/datasets/DMC-ykfx33/nsfw_tts_dataset)、[…_30speakers](https://huggingface.co/datasets/DMC-ykfx33/nsfw_tts_dataset_30speakers) | 英语；1 万–10 万条；看音色名（Aoede 等）像是 Gemini 合成 | 卡片没说文本来源和角色年龄 | Apache-2.0 标注；**门控要作者手动批**，讨论区多人申请未批；CI 不能拉 | **排除**（核实不了、也拿不到） |
+| [MuTox](https://github.com/facebookresearch/seamless_communication/tree/main/src/seamless_communication/cli/toxicity/mutox)（Meta，[论文](https://arxiv.org/abs/2401.05060)，[TSV](https://dl.fbaipublicfiles.com/seamless/datasets/mutox.tsv)） | 30 语约 10.5 万条，带人工核过的转写和毒性标签；我们下载统计“色情用语”类：英 423、越 35、印地 20、中 15，**日泰老挝韩为 0**；音频只给网上原始链接+时间段（播客/电台，很多已失效） | 真实网民/播客说话人，年龄没有记录 | 代码 MIT；TSV 公开可拉，音频要逐个去原站拉 | **排除**（核实不了；数量也太少，且是谈论/骂人，不是亲密对话） |
+| [ADIMA](https://arxiv.org/abs/2202.07991)（ShareChat 语音聊天室辱骂语音） | 10 种印度语言约 65 小时（含印地）；**无转写**，只有“辱骂/非辱骂”标签 | 聊天室用户，年龄不明 | 申请获取 | **排除** |
+| Pornography-800（[论文 2209.03711](https://arxiv.org/abs/2209.03711) 用的） | 800 个视频的声音；**无转写**，只是声音分类 | 没有任何年龄/同意说明 | 不清楚 | **排除**（也对识别翻译没用） |
+| [nvidia/Nemotron-Content-Safety-Audio-Dataset](https://huggingface.co/datasets/nvidia/Nemotron-Content-Safety-Audio-Dataset) | 英语（美/西/法口音合成音色）；1928 条，其中“Sexual”类 96 条约 35 分钟（另有 11 条“Sexual (minor)”单列）；文字即转写 | 全是 TTS 合成音色，不涉及真人；文本经人工标注，涉未成年的单独标成 Sexual (minor) 可整类剔除 | CC-BY-4.0，可商用；**不门控，CI 可直接拉** metadata.csv 和音频 | **有条件可小用（低优先）**：只取 Sexual 且剔除 Sexual (minor)、再人工过一遍；用途是“带口音英语、从录音进入成人语境”的少量探针和“谈论性话题但不是亲密对话”的外溢探针。内容是对聊天机器人的提问，不是床上对话，不能当训练主料 |
+| 文字侧（已有）：OpenSubtitles 大句子库；HF 上大量成人小说/角色扮演文本（如 ystemsrx/Erotic_Literature_Collection、Aratako/Synthetic-Japanese-Roleplay-NSFW） | 文本 | 小说/角色扮演角色年龄同样多数核实不了 | — | 文本侧照旧只用我们自己写、设定为成年人的台词；网上成人小说不引入 |
+
+**结论和取舍**：
+1. 公开渠道里**找不到一份同时满足“全部说话人/角色确认成年 + 有转写 + 覆盖我们语种”的成人语音语料**。量大的几份（日语 ASMR 存档、Hscene、Galgame、中文 R18 ASMR、WebASMR）全是转载的同人音声/游戏/主播内容，角色年龄核实不了，部分元数据直接写着 “young girl”，按硬条件全部排除；越南/泰/老挝语一份都没有。
+2. 继续以**自己写的成年人设定台词 + OmniVoice 合成**为主（已有九语 1164 条亲密语音，另有每语约 210 句台词还没合成——补合成是最便宜的增量）。
+3. 真人录音只有一条干净的路：**自己找核实过年龄、签了同意书的成年配音员朗读我们的台词**（自由职业平台或 Nexdata/Datatang 等数据商定制采集，都能做身份证件核验）。这要花钱，等用户决定，暂不做。
+4. Nemotron 那 96 条只当英语少量探针，优先级低；MuTox 等不用。
+
+#### 第二轮（12-17，用户：“合成终究不如真人的”“网上搜索，思考还有没有别的办法”）
+
+现成的成人真人语音过不了年龄关（见上表），所以换思路：**真人来源只认能核实成年的人现录或授权；做不到真人的地方，用真人成年情感录音把合成做得更像真人**。
+
+| 办法 | 能核实成年？ | 语种 | 成本 / 难度 | 结论 |
+| --- | --- | --- | --- | --- |
+| **A. 用户本人（和自愿参与的成年伴侣/朋友）照台词录** | 能（就是用户自己） | 用户会说的语言（中文为主，英语看情况）；对方母语的人参与就能覆盖外语 | 免费；我们出录音清单（每人 100–200 句、20–30 分钟）、文件命名规则和上传位置，录完我们切分、对齐、进整链路 | **最推荐，先做**：最真（真手机、真环境、真口音），而且不用外人。只进私有测试仓库，不进公开 release |
+| B. App 里加“录下来帮助改进”（默认关，只存本机，用户自己导出） | 能（用户本人） | 用户实际用的所有方向 | 要改 App（一个开关+导出），本轮只调研不改 | **推荐，排进下一轮**：真实使用时的真句子，是最好的回归集；隐私上只留本机、用户手动导出 |
+| C. Prolific 招人照台词录（英语为主） | 能：平台对参与者做证件核验、只收 18+；允许“性内容”研究，但要内容警告、知情同意、筛“愿意接触敏感内容”的人 | 英语最多；日/越/泰人很少，老挝几乎没有 | 按平台最低时薪付给参与者再加平台服务费；例如 50 人×20 分钟大约几百美元。要写同意书、内容警告，录音要靠第三方网页录音工具 | **可行（英语）**：用户说重点英语，这条最快拿到“很多不同真人”的英语亲密台词。需用户同意花钱 |
+| D. 找数据公司定制采集（Nexdata/Datatang、Andovar、Alconost、Voices.com 等） | 能：都做实名和同意书，可要求查证件、合同写明“全部 18+” | 都声称覆盖 100+ 种语言，泰/越/日/中有，老挝要问 | 要询价；而且很多公司不接成人台词，要先问。周期以周计 | **备选**：泰/越/老挝/日这几种语言靠众包招不到人时用。要用户出钱、出面签合同 |
+| E. 成人有声平台授权（Dipsea、Quinn、Ferly 等，配音员是签约的专业成人） | 平台签约演员，理论上能 | 只有英语 | 要谈商务授权，小项目基本谈不下来；也没有逐句转写 | **不做** |
+| F. Reddit GoneWildAudio 等投稿社区 | **不能**：它的“认证”只核对“这个声音是这个账号”，不查年龄和证件 | 英语 | — | **排除** |
+| G. 用成年真人的**情感录音**当克隆音色，让合成更像真人：[Expresso](https://speechbot.github.io/expresso)（Meta，4 位专业成年配音员，约 40 小时，含耳语、笑着说、困倦等风格和即兴对话，CC-BY-NC）；[JVNV](https://ieee-dataport.org/documents/jvnv-corpus-japanese-emotional-speech-verbal-content-and-nonverbal-expressions)（日语情感+笑声/哭声等，CC-BY 4.0，要 IEEE 账号下载）；[MNV-17](https://arxiv.org/abs/2509.18196)（普通话 49 人，平均 26 岁全为成年人，7.6 小时，17 类叹气、笑等非言语声，[GitHub](https://github.com/yongaifadian1/MNV-17)）；[NonverbalTTS](https://arxiv.org/abs/2507.13155)（17 小时英语，含喘气、叹气、呻吟类 groaning，来自 Expresso+VoxCeleb 名人访谈） | 能：都是专业配音员或签了同意的成年受试者，内容不是成人的 | 英、日、中有；越/泰/老挝没有这类库 | 免费（Expresso/NonverbalTTS 在 HF 公开可拉；JVNV 要注册） | **推荐，和 A 同时做**：现在克隆用的是朗读腔的普通数据集，换成耳语、轻声、带气息的真人片段当克隆参考，合成出来更像床上说话；越/泰/老挝先用 A/C 的真人录音当参考 |
+| H. 带情绪标签的合成：Fish Audio S1 支持 `[whispering]`、`[panting]`、`[sighing]`、`[groaning]`、`[soft tone]` 等，也能自己写描述（没有专门的“呻吟”标签）；IndexTTS 2.5、CosyVoice 指令版能控制情绪 | 不涉及真人 | Fish 多语；开源的以中英为主 | Fish 是在线付费接口；开源模型云端 CI 能跑 | **可小试**：只用来给一部分台词加喘气、耳语，做“更像真人”的难例；不当真人替代品 |
+| I. 录音后处理：真手机话筒冲激响应、近讲/被窝里的闷声、床单摩擦和呼吸底噪叠加 | 不涉及真人 | 全部语种 | 便宜，现有外放/嘈杂模拟上加几种 | **推荐，便宜**：补“说话场景像真的”，和 G 配合 |
+
+**推荐顺序**：① A（用户本人录，零成本，最真）+ G（换真人情感克隆参考）+ I（加场景声）这轮就能做；② C（英语众包，几百美元）等用户点头；③ B 排进下一轮 App 改动；④ D 只在泰/越/老挝真人招不到时询价。E、F 不做。所有真人录音只进私有仓库 speech-testsets，不进公开仓库。
+
+#### 第三轮（12-17，用户：“用成人电台，网站之类的适合吗”“文字稿或者字幕不都行吗”“只做测试集吗，不能用来训练吗”“各类语言都去找找”）
+
+思路：**主持人是成年人、公开谈性的真人节目**（两性播客/电台）+ 开放许可的真人“谈性”视频语音 + 公版情色有声书朗读。只收主持人，排除来电听众（年龄不明）和任何涉及未成年的句子；只进私有仓库 speech-testsets，测试和训练按节目/说话人分开，同一档节目不会两边都有。
+
+| 来源 | 怎么找 / 拿 | 语种和量 | 年龄怎么核 | 取舍 |
+| --- | --- | --- | --- | --- |
+| 英语两性播客（Talk Sex with Annette、Sex & Psychology、Girls Gone Deep 等） | iTunes 搜索 API 按国家+关键词找节目，RSS 里 `<podcast:transcript>` 带平台字幕（SRT/VTT） | 106 档带字幕；测试 16 档、训练另 24 档（不重叠） | 节目主持人是成年性教育者/作者；按上下文 ±3 句过滤来电者、son/daughter/puberty/“when I was 15” 等 | **用**。坑：节目音频有**动态插播广告**，平台字幕时间和每次下载的音频对不上（直接切，字幕和音频词错率中位 1.0）→ 每段对话单独下载一段、用 Whisper 词时间戳滑动匹配求偏移，再从**同一次下载**里切句；云端转写任务也改成同时保存句子音频 |
+| 日语（性・恋愛系 Podcast/ラジオ约 40 档）、中文（台湾两性节目等）、越南语 VOV2《Chuyện thầm kín》、泰语 Thai PBS《พิกัดเพศ》、韩语《원나잇스탠드2》 | 同上；大多没有字幕 → 云端 Whisper large-v3 转写当参考（银标准），有平台字幕的交叉核对 | 每档 2 集×25 分钟起 | 同英语；节目标题先过滤（未成年、性侵、JK 等） | **用**；参考文本是机器转写，测识别时标“银标准” |
+| 中文“AI 成人性爱故事”类合成频道、粤语节目 | — | — | 合成/方言 | **排除** |
+| 印地语（Talking Sex 等） | hubhopper | 能下载的 0 集 | — | 暂缺 |
+| 老挝语、马来语 | 播客和 YODAS 都查了 | 没有 | — | **没有来源** |
+| [YODAS](https://huggingface.co/datasets/espnet/yodas)（YouTube 开放许可视频，CC-BY 4.0，用人工字幕子集 `{lang}000`） | HF 直接拉音频分片，按字幕关键词筛性教育/约会/感情话题 | 日中越泰韩印地 6 语 | 只用讲解/访谈类，按内容判断说话人成年；**越南语部分疑似 TTS 配音** | **用**（只算“谈性”类，entry=none）；YouTube 原站下载被机器人验证拦，没有绕 |
+| [LibriVox](https://librivox.org) 公版情色经典（成年志愿者朗读） | API + 原书文本 | 英语：《Lady Chatterley's Lover》部分章节、《Kama Sutra》 | 人物都是成年人；**Fanny Hill 女主 15 岁，排除** | **用**，单独标“朗读”，书面腔 |
+| 用途 | — | — | — | 用户确认也能训练：公版/CC 直接用；有版权的播客按项目规则只记录来源许可，内部用 |
+
+**结果（12-17，私有仓库 speech-testsets 的 manifest_real.jsonl，共 25000 句）**：英语播客 1002 句/90 分钟（核对一致 833 句）、LibriVox 1578 句/164 分钟、日语播客 11146 句/468 分钟、中文 5441 句/163 分钟、越南语 1540 句/71 分钟、韩语 1023 句/37 分钟、YODAS 六语 3270 句/250 分钟；按节目分训练/测试。剔除涉及未成年上下文 2600+ 句。
+**基线**（干净，只算核对过的）：英语播客 Parakeet 词错 7.0%、成人关键词听对 290/306；YODAS SenseVoice 中 7.6%/日 3.0%/韩 14.1%。
+**教训**：中日韩播客用 Whisper 转写当参考会删口头禅和重复、切点偏松，SenseVoice 对它全量字错 中 33%/日 21%/韩 23%，不能当绝对分；只用“两个模型一致”的子集或以后人工校对一批。泰语 Thai PBS 4 集的云端转写跑了 3 小时多没完，待续。
+
 ## 五、更新记录
 
+- 2026-12-17（真人成人语音第三轮）：第六节加“第三轮”：两性播客/电台、YODAS 开放许可视频、LibriVox 公版有声书三类真人来源，各语种量、年龄核实办法、动态广告导致字幕对不上的修法；老挝/马来没有来源。
+- 2026-12-17（成人语音语料第二轮）：第六节语料调研后加“第二轮”：九条办法（用户本人录、App 里自愿录、Prolific、数据公司、有声平台、投稿社区、真人情感克隆参考、情绪标签合成、场景声后处理）的可核实性、语种、成本和推荐顺序。
+- 2026-12-16（成人语音语料调研）：第六节加“成人/亲密场景语音语料调研”：公开渠道没有能确认全员成年、带转写的成人语音语料，候选逐条排除理由、可小用的 Nemotron 英语探针、下一步（补合成、真人配音需用户定）。
 - 2026-12-16（D-009 收尾）：“已覆盖到”改 D-009；第三节开头加 D-009 做了什么/没做什么和 D-010 先后（Smart Turn 说完判断提速排第一）；第四节加 7B 投机解码、提前量 0.6 秒两条；第六节加异构词表投机解码、Smart Turn 资料。
 - 2026-12-16（D-008 收尾）：“已覆盖到”改 D-008；第一节加 D-008 从录音进入和中英轮流首字；第三节开头加 D-008 做了什么/没做什么和 D-009 先后；第四节加 3 条（忽略声调、微调第一版、多份缓存挑槽）；第六节加 D-008 查的资料。
 - 2026-12-16（D-007 收尾）：“已覆盖到”改 D-007；第三节开头加 D-007 做了什么/没做什么和 D-008 先后；第四节加 2 条（0b 退出规则、0d 收紧入口）；第六节加 D-007 查的资料。
