@@ -5,6 +5,7 @@
 #include <functional>
 #include <mutex>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 struct llama_model;
@@ -59,6 +60,15 @@ public:
     // 只用于测试：词表一致也强制走“按文字转换”的路径（本地只有 1.8B，用它自己当草稿核对新路径）。要在 attach_draft 之前设
     void set_force_text_draft(bool on) { force_text_draft_ = on; }
 
+    // 查表投机（D-008L）：老挝文在本模型词表里几乎全按字节切（一个老挝字 2–3 个词元，同样意思的中文只要七分之一），
+    // 中→老挝每句要多生成好几倍词元，所以特别慢。给一段目标语言文字（每行一句），建“前 1–max_order 个词元 → 最常见的下一个”的表；
+    // 贪心生成、没挂草稿模型时，用这张表接着猜几个词元，主模型一次批量验证（和投机解码同一套验证，输出和不查表逐字相同）。
+    // 只收至少含一个“字节碎片”词元（单独不成完整字的）的上下文：中文、英文等正常切词的输出几乎查不到，不多算。
+    // 返回表里的条目数；传空串 = 关掉。要在 load 之后调。
+    int set_lookup_corpus(const std::string &lines, int max_order = 6);
+    // 查表每轮最多猜几个词元（<=0 = 不查表，对照测试用）
+    void set_lookup_draft(int n) { ng_draft_ = std::max(0, std::min(n, kMaxDraft)); }
+
 private:
     llama_model *model_ = nullptr;
     llama_context *ctx_ = nullptr;
@@ -102,7 +112,14 @@ private:
     int n_draft_ = 5;
     bool draft_text_ = false;        // 按文字转换草稿（两个词表不一致时）
     bool force_text_draft_ = false;  // 测试用：词表一致也按文字转换
-    llama_token eog_guess_ = -1;     // 文字路径里草稿说“结束了”时给主模型的候选结束符：主模型上次真正出的那个结束符
+    llama_token eog_guess_ = -1;
+    // ---- 查表投机 ----
+    std::unordered_map<uint64_t, llama_token> ng_;  // 键 = (阶数, 前几个词元) 的哈希
+    std::vector<char> frag_;                        // 每个词元是不是字节碎片
+    int ng_order_ = 0;
+    int ng_draft_ = 4;
+    // 从 seq 末尾起查表连猜最多 k 个，放进 out（清空后追加）
+    void lookup_drafts(const std::vector<llama_token> &seq, int k, std::vector<llama_token> &out) const;     // 文字路径里草稿说“结束了”时给主模型的候选结束符：主模型上次真正出的那个结束符
     // 谁借了本引擎的模型当草稿：本引擎析构前先让它们摘掉。只在交换/增删列表时短暂持有 reg_mu_，
     // 持有 reg_mu_ 时从不去拿任何引擎的 mu_（加锁顺序：借用方 mu_ → 出借方 reg_mu_），不会死锁
     std::mutex reg_mu_;

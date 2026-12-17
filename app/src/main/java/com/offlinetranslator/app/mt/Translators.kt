@@ -197,7 +197,22 @@ class OfflineTranslator(
         handle = LlamaBridge.nativeLoad(file.path, settings.threads, promptThreads(), 1024)
         if (handle == 0L) return false
         loadedPath = file.path
+        setLookup(handle)
         return true
+    }
+
+    /**
+     * 查表投机（D-008L）：老挝文一个字要 2–3 个词元，中→老挝每句生成的词元是同样意思中文的 7 倍左右。
+     * 用一段老挝文（assets/mt/lookup-lo.txt）建表，生成老挝文时一次猜 [LOOKUP_DRAFT_TOKENS] 个、主模型一次验证；
+     * 本机 1.8B 中→老挝 40 句译文一字不差、总耗时 −27~30%；别的语言几乎查不到表，不多算。读不到文件就算了。
+     */
+    private fun setLookup(h: Long) {
+        val text = lookupText ?: return
+        if (text.isNotEmpty()) LlamaBridge.nativeSetLookupCorpus(h, text, LOOKUP_DRAFT_TOKENS)
+    }
+
+    private val lookupText: String? by lazy {
+        runCatching { context?.assets?.open(LOOKUP_ASSET)?.use { it.readBytes().toString(Charsets.UTF_8) } }.getOrNull()
     }
 
     private fun promptThreads(): Int = maxOf(settings.threads, DeviceProfile.fastCores())
@@ -214,7 +229,7 @@ class OfflineTranslator(
         if (fastHandle != 0L && fastPath == std!!.path) { attachDraft(); return }
         releaseFast()
         val h = LlamaBridge.nativeLoad(std!!.path, settings.threads, promptThreads(), 1024)
-        if (h != 0L) { fastHandle = h; fastPath = std.path }
+        if (h != 0L) { fastHandle = h; fastPath = std.path; setLookup(h) }
         attachDraft()
     }
 
@@ -421,6 +436,9 @@ class OfflineTranslator(
         const val FAST_MAX_UNITS = 12
         /** 7B 投机解码每轮让 1.8B 草稿猜几个词元；0 = 不用（D-009 云端 k=3/5/8 都比不投机慢，见 roadmap 第四节） */
         const val SPEC_DRAFT_TOKENS = 0
+        /** 查表投机每轮最多猜几个词元（本机 1.8B 中→老挝：2 个 −27%、3 个 −30%、4 个 −27%、6 个 −22%） */
+        const val LOOKUP_DRAFT_TOKENS = 3
+        const val LOOKUP_ASSET = "mt/lookup-lo.txt"
         /** 大于这个的 GGUF 当作 7B（Hy-MT3-7B Q4_K_M 约 4.6GB，1.8B 约 1.35GB） */
         private const val BIG_MODEL_BYTES = 3L * 1024 * 1024 * 1024
 

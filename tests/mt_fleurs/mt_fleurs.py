@@ -136,7 +136,7 @@ def talk_prefix(t):
 def make_prompt(variant, src, s, t, ctx):
     """base/ctx 与 App 的 OfflineTranslator.buildPrompt 一致（ctx = contextPrompt，只在涉及中文时带上文）"""
     import prompts
-    use_ctx = variant in ("ctx", "talk") and ctx and (s == "zh" or t == "zh")
+    use_ctx = variant in ("ctx", "talk", "ctxlk") and ctx and (s == "zh" or t == "zh")
     body = ("\n".join(ctx) + f"\n参考上面的信息，把下面的文本翻译成{prompts.LANGS[t][0]}，注意不需要翻译上文，也不要额外解释：\n" + src) \
         if use_ctx else prompts.base(src, s, t)
     return (talk_prefix(t) if variant == "talk" else "") + body
@@ -161,6 +161,10 @@ def cmd_gen(a):
             meta.append(dict(id=r["id"], dir=d, src=src, ref=ref, set=r.get("set", "fleurs"), cat=r.get("cat")))
     print(f"== {a.cfg}：{len(jobs)} 句（{a.dirs}）", flush=True)
     t0 = time.time()
+
+    if a.variant.endswith("lk"):  # 查表投机（D-008L）：和 App 同一份老挝文表，输出应和不查表逐字相同，只看快多少
+        os.environ["MT_LOOKUP"] = str(Path(__file__).resolve().parents[2] / "app/src/main/assets/mt/lookup-lo.txt")
+        os.environ.setdefault("MT_LOOKUP_K", "3")
 
     class A:  # run_cli 要的参数
         mt_cli, model, threads = a.cli, a.model, a.threads
@@ -257,7 +261,7 @@ def main():
     g.add_argument("--dirs", required=True)
     g.add_argument("--out", required=True)
     g.add_argument("--n", type=int, default=300)
-    g.add_argument("--variant", default="base", choices=["base", "ctx", "talk"])
+    g.add_argument("--variant", default="base", choices=["base", "ctx", "talk", "ctxlk"])
     g.add_argument("--threads", type=int, default=os.cpu_count() or 4)
     s = sp.add_parser("score")
     s.add_argument("--out-md", required=True)

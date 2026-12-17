@@ -1,5 +1,12 @@
 # dist2（12-16 D-007L）：7B 当老师微调的 1.8B（s1n2：修了 nan，超长样本丢掉 38 条，372 步损失 2.3→0.92）对比同工具量化的原版，口语对话七语两个方向，贪心+上文
-label=dist2
+# label=dist2
+# data=dlg
+# langs=en,ja,th,ko,hi,lo,vi
+# cfgs=selfq4g:120:ctx,dist-s1n2g:120:ctx
+
+# lk1（12-17 D-008L）：查表投机提速（老挝文按字节切词元，查 app 资源 mt/lookup-lo.txt 猜后 3 个、一次验证）。同一模型贪心+上文，ctx vs ctxlk：
+# 通过条件 = 译文逐字相同（或 COMET 差 ≤0.1），中→老挝每句耗时降；泰/印地不变慢
+label=lk1
 data=dlg
-langs=en,ja,th,ko,hi,lo,vi
-cfgs=selfq4g:120:ctx,dist-s1n2g:120:ctx
+langs=lo,th,hi
+cfgs=q4g:120:ctx,q4g:120:ctxlk

@@ -4,6 +4,7 @@
 #include <chrono>
 #include <cstdio>
 #include <cstring>
+#include <unordered_map>
 #include <vector>
 
 #include "llama.h"
@@ -18,6 +19,12 @@
 #endif
 
 namespace {
+uint64_t ng_key(const llama_token *t, int k) {
+    uint64_t h = 1469598103934665603ULL ^ (uint64_t) k;
+    for (int i = 0; i < k; ++i) { h ^= (uint64_t) (uint32_t) t[i]; h *= 1099511628211ULL; }
+    return h;
+}
+
 // all_logits：每个位置都要 logits（投机解码时主模型批量验证用），否则只要最后一个
 void batch_set_tokens(llama_batch_ext *batch, llama_seq_id seq, const llama_token *tokens, int32_t n, llama_pos pos0,
                       bool all_logits = false) {
@@ -356,7 +363,9 @@ std::string TranslatorEngine::generate_tokens(const std::string &user_prompt, in
 
     std::string out;
     // 贪心 + 挂了草稿：走投机解码（只有贪心时输出才和不投机逐字相同，采样时不用）
-    if (draft_model_ && temp_ <= 0.0f && n_draft_ > 0 && ensure_draft_ctx_locked()) {
+    const bool use_model_draft = draft_model_ && n_draft_ > 0 && temp_ <= 0.0f && ensure_draft_ctx_locked();
+    const bool use_lookup = !use_model_draft && temp_ <= 0.0f && ng_draft_ > 0 && !ng_.empty();
+    if (use_model_draft || use_lookup) {
         generate_speculative(smpl, batch, s_id, user_prompt, tokens, n_keep, max_tokens, on_token, out);
         llama_batch_ext_free(batch);
         llama_sampler_free(smpl);
@@ -424,7 +433,8 @@ void TranslatorEngine::generate_speculative(llama_sampler *smpl, llama_batch_ext
     const int n_prompt = (int) tokens.size();
     const int n_vocab = llama_vocab_n_tokens(vocab_);
     llama_memory_t mem = llama_get_memory(ctx_);
-    llama_memory_t dmem = llama_get_memory(draft_ctx_);
+    // 没有草稿上下文 = 查表投机（set_lookup_corpus）
+    llama_memory_t dmem = draft_ctx_ ? llama_get_memory(draft_ctx_) : nullptr;
     Slot &slot = slots_[s_id];
 
     // 交出一个取到的词元；返回 false = 到此为止（EOG / 调用方要停 / 取消）
@@ -459,7 +469,7 @@ void TranslatorEngine::generate_speculative(llama_sampler *smpl, llama_batch_ext
     seq.push_back(tok);
     int n_pos = n_prompt;
     bool draft_ok = true;
-    llama_batch_ext *dbatch = llama_batch_ext_init(draft_ctx_);
+    llama_batch_ext *dbatch = draft_ctx_ ? llama_batch_ext_init(draft_ctx_) : nullptr;
     std::vector<llama_token> drafts, vb, hist;
     drafts.reserve(kMaxDraft);
     vb.reserve(kMaxDraft + 1);
@@ -474,9 +484,15 @@ void TranslatorEngine::generate_speculative(llama_sampler *smpl, llama_batch_ext
 
     while (!cancel_ && stats_.n_gen < max_tokens) {
         // 2a. 草稿：最多猜到 max_tokens 为止（本轮最多取 k+1 个）
-        const int k = std::min(n_draft_, max_tokens - stats_.n_gen - 1);
+        const int k = std::min(draft_ctx_ ? n_draft_ : ng_draft_, max_tokens - stats_.n_gen - 1);
         drafts.clear();
-        if (draft_ok && k > 0 && draft_text_) {
+        if (!draft_ctx_) {
+            if (k > 0) {
+                auto d0 = clk::now();
+                lookup_drafts(seq, k, drafts);
+                stats_.draft_ms += ms(d0, clk::now());
+            }
+        } else if (draft_ok && k > 0 && draft_text_) {
             auto d0 = clk::now();
             draft_text_round(dbatch, dprompt, out, seq.back(), k, dseq, dguess, drafts, draft_ok);
             stats_.draft_ms += ms(d0, clk::now());
@@ -550,7 +566,74 @@ void TranslatorEngine::generate_speculative(llama_sampler *smpl, llama_batch_ext
         if (m + 1 < (int) vb.size()) llama_memory_seq_rm(mem, s_id, n_pos, -1);
         if (stop) break;
     }
-    llama_batch_ext_free(dbatch);
+    if (dbatch) llama_batch_ext_free(dbatch);
+}
+
+int TranslatorEngine::set_lookup_corpus(const std::string &lines, int max_order) {
+    std::lock_guard<std::mutex> lock(mu_);
+    ng_.clear();
+    ng_order_ = 0;
+    if (!vocab_ || lines.empty()) return 0;
+    const int n_vocab = llama_vocab_n_tokens(vocab_);
+    if ((int) frag_.size() != n_vocab) {
+        frag_.assign(n_vocab, 0);
+        char buf[256];
+        for (int t = 0; t < n_vocab; ++t) {
+            const int n = llama_token_to_piece(vocab_, t, buf, sizeof(buf), 0, false);
+            if (n <= 0) continue;
+            const std::string p(buf, n);
+            // 以续字节开头，或末尾是半个字：单独不成完整的字
+            frag_[t] = ((unsigned char) p[0] & 0xC0) == 0x80 || complete_utf8_prefix(p) != p.size();
+        }
+    }
+    ng_order_ = std::max(1, std::min(max_order, 8));
+    // 先数每个上下文后面各词元出现几次，再只留最多的那个
+    std::unordered_map<uint64_t, std::vector<std::pair<llama_token, int>>> cnt;
+    std::vector<llama_token> toks;
+    size_t a = 0;
+    while (a < lines.size()) {
+        size_t b = lines.find('\n', a);
+        if (b == std::string::npos) b = lines.size();
+        const std::string line = lines.substr(a, b - a);
+        a = b + 1;
+        if (line.empty()) continue;
+        toks = tokenize_text(vocab_, line, false, false);
+        for (int i = 1; i < (int) toks.size(); ++i) {
+            bool has_frag = false;
+            for (int k = 1; k <= ng_order_ && i - k >= 0; ++k) {
+                has_frag = has_frag || frag_[toks[i - k]];
+                if (!has_frag) continue;
+                auto &v = cnt[ng_key(&toks[i - k], k)];
+                auto it = std::find_if(v.begin(), v.end(), [&](const std::pair<llama_token, int> &x) { return x.first == toks[i]; });
+                if (it == v.end()) v.emplace_back(toks[i], 1); else ++it->second;
+            }
+        }
+    }
+    ng_.reserve(cnt.size());
+    for (auto &kv : cnt) {
+        auto best = std::max_element(kv.second.begin(), kv.second.end(),
+                                     [](const std::pair<llama_token, int> &x, const std::pair<llama_token, int> &y) { return x.second < y.second; });
+        ng_[kv.first] = best->first;
+    }
+    LOGI("lookup table: %zu entries, order %d", ng_.size(), ng_order_);
+    return (int) ng_.size();
+}
+
+void TranslatorEngine::lookup_drafts(const std::vector<llama_token> &seq, int k, std::vector<llama_token> &out) const {
+    out.clear();
+    std::vector<llama_token> ctx(seq.end() - std::min((int) seq.size(), ng_order_), seq.end());
+    while ((int) out.size() < k) {
+        llama_token next = -1;
+        // 从最长的上下文往短里找，找到就用
+        for (int o = std::min(ng_order_, (int) ctx.size()); o >= 1 && next < 0; --o) {
+            auto it = ng_.find(ng_key(ctx.data() + ctx.size() - o, o));
+            if (it != ng_.end()) next = it->second;
+        }
+        if (next < 0) break;
+        out.push_back(next);
+        ctx.push_back(next);
+        if ((int) ctx.size() > ng_order_) ctx.erase(ctx.begin());
+    }
 }
 
 void TranslatorEngine::draft_text_round(llama_batch_ext *dbatch, const std::vector<llama_token> &dprompt, const std::string &S,
