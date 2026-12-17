@@ -23,6 +23,7 @@ jobs:
     outputs:
       engines: ${{ steps.p.outputs.engines }}
       n: ${{ steps.p.outputs.n }}
+      prev: ${{ steps.p.outputs.prev }}
     steps:
       - uses: actions/checkout@v4
       - id: p
@@ -32,6 +33,7 @@ jobs:
           N="${{ inputs.n }}"; [ -z "$N" ] && N="$(get n)"; [ -z "$N" ] && N=0
           echo "engines=$(python3 -c "import json,sys;print(json.dumps(sys.argv[1].split()))" "$E")" >> $GITHUB_OUTPUT
           echo "n=$N" >> $GITHUB_OUTPUT
+          echo "prev=$(get prev_run)" >> $GITHUB_OUTPUT   # 评测时并入这次没重跑的引擎（取那次运行的 blind-* 结果）
 
   refs:
     runs-on: ubuntu-latest
@@ -103,9 +105,20 @@ jobs:
               pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url $TORCH_CPU
               pip install -q snac
               mkdir -p llama && cd llama
-              gh release download -R ggml-org/llama.cpp -p '*bin-ubuntu-x64.zip'
-              unzip -q *.zip
-              S=$(find "$PWD" -name llama-server -type f | head -1); echo "LLAMA_SERVER=$S" >> $GITHUB_ENV
+              # 先找官方预编译包（资产名会变，按关键字挑），没有就从源码编（约 5 分钟）
+              A=$(gh release view -R ggml-org/llama.cpp --json assets --jq '.assets[].name' | grep -iE '(ubuntu|linux).*(x64|x86_64)' | grep -viE 'vulkan|cuda|rocm|sycl|hip|openvino|s390|arm' | head -1 || true)
+              echo "预编译包：$A"
+              if [ -n "$A" ] && gh release download -R ggml-org/llama.cpp -p "$A"; then
+                case "$A" in *.zip) unzip -q "$A" ;; *) tar xf "$A" ;; esac
+              fi
+              S=$(find "$PWD" -name llama-server -type f | head -1)
+              if [ -z "$S" ]; then
+                git clone -q --depth 1 https://github.com/ggml-org/llama.cpp src
+                cmake -S src -B build -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF -DGGML_NATIVE=ON -DLLAMA_BUILD_TESTS=OFF > /dev/null
+                cmake --build build -j$(nproc) --target llama-server > /dev/null
+                S=$(find "$PWD/build" -name llama-server -type f | head -1)
+              fi
+              echo "LLAMA_SERVER=$S" >> $GITHUB_ENV
               echo "LD_LIBRARY_PATH=$(dirname $S):$LD_LIBRARY_PATH" >> $GITHUB_ENV
               cd ..
               python3 - "$E" >> $GITHUB_ENV <<'EOF'
@@ -156,10 +169,14 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: blind-refs, path: . }
       - uses: actions/download-artifact@v4
+        if: needs.plan.outputs.prev != ''
+        with: { pattern: 'blind-*', path: dlprev, run-id: '${{ needs.plan.outputs.prev }}', github-token: '${{ github.token }}' }
+      - uses: actions/download-artifact@v4
         with: { pattern: 'blind-*', path: dl }
       - name: 合并各引擎结果
         run: |
-          mkdir -p out
+          mkdir -p out dlprev
+          for d in dlprev/blind-*; do case "$d" in */blind-refs|*/blind-report) continue ;; esac; cp -r $d/* out/ 2>/dev/null || true; done
           for d in dl/blind-*; do [ "$d" = dl/blind-refs ] && continue; cp -r $d/* out/ 2>/dev/null || true; done
           ls out
       - name: 模型缓存（回听用 Whisper）

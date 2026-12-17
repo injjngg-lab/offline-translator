@@ -81,6 +81,7 @@ def omni_expresso_engine(steps):
 
     class OmniExpresso(synth.OmniVoiceEngine):
         """同一个 OmniVoice，参考片段按这句的说法换成同一位演员的耳语/笑着说/正常说，句首加 [laughter]/[sigh]。"""
+        styled = True
 
         def __init__(self, steps):
             super().__init__(steps)
@@ -108,6 +109,8 @@ def _styled_ref(voice, wav_path, style):
 
 # ---------------------------------------------------------------- Chatterbox Turbo（Resemble AI，MIT，350M）
 class ChatterboxTurboEngine(_WordWeight):
+    styled = True
+
     def __init__(self, steps=None):
         import torch
         torch.set_num_threads(os.cpu_count() or 4)
@@ -180,6 +183,7 @@ CODE0 = 128266
 class LlamaSnacEngine(_WordWeight):
     """kind = maya1（文字描述音色，Apache-2.0）或 orpheus（预置音色 tara/leo…，Llama 3.2 许可）。
     环境变量 TTS_GGUF = gguf 路径，LLAMA_SERVER = llama-server 可执行文件。"""
+    styled = True
 
     def __init__(self, kind, steps=None):
         import torch

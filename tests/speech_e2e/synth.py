@@ -541,7 +541,17 @@ def make_engine(lang, steps):
         return DummyEngine(steps)
     if kind == "omnivoice":
         return OmniVoiceEngine(steps)
-    raise RuntimeError(f"未知引擎 {kind}")
+    # D-011：其他引擎（Chatterbox / Kokoro / Maya1 …，见 tts_engines.py 和盲比 tts_blind.py）
+    import tts_engines
+    return tts_engines.make(kind, steps)
+
+
+def style_kw(eng, row):
+    """能表现语气的引擎（eng.styled）：按台词场景给说法（耳语/喘/叹气/调情带笑），换参考片段、加非语言标签。"""
+    if not getattr(eng, "styled", False):
+        return {}
+    import tts_engines
+    return {"style": tts_engines.line_style(row)}
 
 
 def save_wav16k(audio, sr, path):
@@ -719,6 +729,15 @@ NEW_SETS = {"dev", "held", "held2"}   # 入口测试的新台词（见文件头�
 
 
 def line_rates(r):
+    # D-011：SYNTH_CATS / SYNTH_RATES 只合成这几类台词、这几档语速（换引擎重合成一批对比用，如 intimate,date,daily + n）
+    cats, rates = os.environ.get("SYNTH_CATS"), os.environ.get("SYNTH_RATES")
+    if cats:
+        return [k for k in rates.split(",") if k in RATE_MULT] if (r.get("cat") or "") in cats.split(",") and rates \
+            else ([] if (r.get("cat") or "") not in cats.split(",") else _line_rates(r))
+    return _line_rates(r)
+
+
+def _line_rates(r):
     if r.get("set") in NEW_SETS:
         return ["n"] if row_intimate(r) else []
     return ["n", "f"] + (["vf"] if r.get("cat") == "fast" else [])
@@ -799,6 +818,9 @@ def synth_lang(args):
     rows = pick_rows([r for r in all_rows if in_sets(r, sets) and line_rates(r)], args.limit, args.shard)
     rdir = os.path.join(args.real, lang)
     voices = read_jsonl(os.path.join(rdir, "voices.jsonl"))
+    if os.environ.get("SYNTH_VOICES") == "preset":   # D-011：预置音色/文字描述音色的引擎（不克隆真人）
+        import tts_engines
+        voices = tts_engines.preset_voices(os.environ.get("SYNTH_ENGINE", ""))
     if not voices:
         raise RuntimeError(f"{rdir}/voices.jsonl 不存在或为空")
     real_rows = read_jsonl(os.path.join(rdir, "manifest.jsonl"))
@@ -894,6 +916,8 @@ def synth_lang(args):
                "zh": r.get("zh", ""), "en": r.get("en", ""), "keys": r.get("keys", []), "dlg": r["dlg"],
                "spk": r["spk"], "rate": k, "voice": v["id"], "gender": v.get("gender"), "dur": 0.0, "wav": rel,
                "speed": round(speed, 2), "spoken": txt, "model": eng.name, "gen": sig}
+        if style_kw(eng, r):
+            row["say"] = style_kw(eng, r)["style"]
         for extra in ("src", "topic", "set", "scene", "x"):
             if r.get(extra) is not None and r.get(extra) != "":
                 row[extra] = r[extra]
@@ -903,9 +927,9 @@ def synth_lang(args):
             tmp = path + f".try{attempt}.wav"
             try:
                 if args.mode == "dur":
-                    audio, sr = eng.synth(txt, lang, v, ref_wav, seed, duration=exp)
+                    audio, sr = eng.synth(txt, lang, v, ref_wav, seed, duration=exp, **style_kw(eng, r))
                 else:   # speed：按参考片段语速估时长（OmniVoice 默认做法）
-                    audio, sr = eng.synth(txt, lang, v, ref_wav, seed, speed=RATE_MULT[k])
+                    audio, sr = eng.synth(txt, lang, v, ref_wav, seed, speed=RATE_MULT[k], **style_kw(eng, r))
                 dur = save_wav16k(audio, sr, tmp)
             except Exception as e:  # noqa
                 print(f"    !! {oid} 第 {attempt + 1} 次：{type(e).__name__}: {str(e)[:200]}", flush=True)

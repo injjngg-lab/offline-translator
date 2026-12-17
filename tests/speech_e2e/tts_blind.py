@@ -43,6 +43,9 @@ BLIND_IDS = [
 PACK_IDS = ["en-i02-04", "en-i06-02", "en-i07-08", "en-sforeplay1-03", "en-soral1-04", "en-sdirty1-04",
             "en-sdomsub1-05", "en-safter1-01", "en-slook1-04", "en-slook3-04"]
 EXPRESSO_STYLES = ["default", "whisper", "laughing", "happy"]
+# Expresso 四位演员的性别：Parler-TTS Expresso 版给的名字 ex01 Jerry、ex02 Elisabeth、ex03 Thomas、ex04 Talia
+# （ylacombe/expresso-tagged-v2 的描述里 Talia 用 her）。用音高猜不可靠：ex01 笑着读、默认风格中位 197 Hz 会被当成女声。
+EXPRESSO_GENDER = {"ex01": "male", "ex02": "female", "ex03": "male", "ex04": "female"}
 CONV_CORPORA = ("edacc", "ami")   # real-en 里的自然对话来源（EdAcc 对话、AMI 会议近讲；都能确认成年）
 
 
@@ -149,7 +152,7 @@ def refs(args):
             continue
         x, _ = sf.read(os.path.join(odir, styles["default"]["wav"]), dtype="float32")
         f0 = _f0_median(x, 24000)
-        g = "male" if 0 < f0 < 160 else "female"
+        g = EXPRESSO_GENDER.get(spk) or ("male" if 0 < f0 < 160 else "female")
         voices.append({"id": spk, "gender": g, "f0": round(f0, 1), "corpus": "expresso",
                        "wav": styles["default"]["wav"], "text": styles["default"]["text"], "styles": styles})
         print(f"  {spk}：{g}（F0 中位 {f0:.0f} Hz），风格 {sorted(styles)}", flush=True)
