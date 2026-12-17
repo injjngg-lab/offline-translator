@@ -415,6 +415,12 @@ def callhome(lang, n):
 
 
 SOURCES_CONV = {
+    # D-009L（12-17 用户：软件主要是日常交流，包括成人场景/话题，“不是用来学术，论文之类的”）：英语日常对聊以前只有
+    # CHiME-6 聚会 + EDACC → 加 Santa Barbara 美式英语口语语料（60 段真实生活录音：家里聊天、打电话、吃饭、吵架、
+    # 讲故事；MIT 许可；分句时间来自 mmaciej2/sbcsae_preparation 的 STM，Apache-2.0）
+    "en": [dict(corpus="sbcsae", kind="stm_parquet", repo="dklement/SBCSAE", cfg="default", split="test",
+                stm_git="https://github.com/mmaciej2/sbcsae_preparation", stm_dir="ASR", n=900, per_episode=15,
+                style="conversational", note="Santa Barbara 美式英语日常口语（家里/电话/饭桌真实对话，按 STM 分句）")],
     # CallHome 中/英的转存是 5–10 分钟一整段、没有分句时间，切不出句子（12-15 实测），只留日语（日语那份是短段）
     "zh": [
            dict(corpus="ramc_long", kind="ramc", n=600, episodes=True, style="conversational",
@@ -447,7 +453,7 @@ SOURCES_CONV = {
     # 有些行 locale 标错（sr/hu 等），按字幕里老挝文字符比例过滤。shunyalabs 测试集是朗读句子，补说话人。
     "lo": [dict(corpus="yodas3_lo", kind="yodas3", repo="espnet/yodas3", cfg="lo_metadata", n=900, per_episode=30,
                 style="spontaneous", note="YODAS3 老挝语 YouTube 视频（vlog/访谈/广播类，按字幕时间戳切句，弱参考）"),
-           S("shunya_lo", "shunyalabs/lao-speech-dataset", "default", "test", 405, "read", "text",
+           S("shunya_lo", "shunyalabs/lao-speech-dataset", "default", "test", 405, "read", "transcript",
              note="shunyalabs 老挝语语音测试集（朗读句子，补说话人；来源未写明）")],
     "hi": [S("conv_hindi", "equal-ai/conversational_hindi", "default", "validation", 600, "conversational", "sentence",
              speaker="speaker_id", gender="gender", dlg_col="episode_id", t0_col="start_time", episodes=True,
@@ -800,6 +806,243 @@ class Builder:
         if ok == 0:
             raise RuntimeError("RAMC 没切出句子")
 
+    # ---------------- 整段录音在 parquet、分句时间在另一个 git 仓库的 STM 里（SBCSAE）
+    def stm_parquet(self, s):
+        """STM 行：文件 声道 说话人 起 止 [<标签>] 文本。按录音取中间一截连续句子（dlg=录音名、t0=开始秒）。
+        转写里的 <LAUGH>/<YELL> 去掉；含 <UNK>、<L2 外语、#（匿名化听不清）的句子整句不要；~/$ 匿名名字前缀去掉。"""
+        import glob
+        import io
+        import numpy as np
+        import pyarrow.parquet as pq
+        rng = rng_for(f"{self.lang}/{s['corpus']}")
+        gdir = os.path.join(self.cache, s["corpus"] + "_stm")
+        if not os.path.isdir(gdir):
+            subprocess.run(["git", "clone", "--depth", "1", s["stm_git"], gdir], check=True)
+        segs = collections.defaultdict(list)
+        stm_files = glob.glob(os.path.join(gdir, s.get("stm_dir", ""), "**", "*.stm"), recursive=True)
+        for fn in stm_files:
+            for line in open(fn, encoding="utf-8", errors="replace"):
+                if line.startswith(";;") or not line.strip():
+                    continue
+                parts = line.split(None, 5)
+                if len(parts) < 6:
+                    continue
+                rec, _ch, spk, b, e, rest = parts
+                rest = re.sub(r"^<[^>]*>\s*", "", rest.strip())   # 可选的 <o,f0,male> 标签
+                if re.search(r"<UNK>|<L2|#", rest):
+                    continue
+                t = re.sub(r"<[A-Z]+>", " ", rest).replace("~", "").replace("$", "")
+                t = clean_text(t, self.lang)
+                try:
+                    b, e = float(b), float(e)
+                except ValueError:
+                    continue
+                if text_ok(t, self.lang) and len(t.split()) >= 3 and MIN_DUR <= e - b <= MAX_DUR:
+                    segs[os.path.splitext(os.path.basename(rec))[0]].append((b, e, spk, t))
+        print(f"  STM {len(stm_files)} 个文件，{len(segs)} 段录音有可用句子", flush=True)
+        if not segs:
+            raise RuntimeError("STM 里没读到句子")
+        ok, recs = 0, 0
+        for i, u in enumerate(shard_urls(s["repo"], s["cfg"], s["split"])):
+            if ok >= s["n"]:
+                break
+            pth = download(u, os.path.join(self.cache, f"{s['corpus']}_{i}.parquet"))
+            f = pq.ParquetFile(pth)
+            base = 0
+            for rg in range(f.num_row_groups):
+                tab = f.read_row_group(rg)
+                for row in tab.to_pylist():
+                    a = row.get("audio") or {}
+                    cand_ids = [str(v) for k, v in row.items() if k != "audio" and isinstance(v, str)]
+                    if isinstance(a, dict) and a.get("path"):
+                        cand_ids.append(os.path.splitext(os.path.basename(a["path"]))[0])
+                    key = next((c for c in cand_ids if c in segs), None)
+                    if key is None:
+                        key = next((k for k in segs for c in cand_ids if k.lower() in c.lower()), None)
+                    if key is None or ok >= s["n"]:
+                        continue
+                    raw = a.get("bytes") if isinstance(a, dict) else None
+                    if not raw:
+                        continue
+                    full = os.path.join(self.cache, "stm_full.wav")
+                    if to_wav16k(raw, full) is None:
+                        continue
+                    with wave.open(full) as w:
+                        x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16)
+                    lst = sorted(segs[key])
+                    st = rng.randrange(max(1, len(lst) - s["per_episode"]))
+                    recs += 1
+                    for b, e, spk, t in lst[st:st + s["per_episode"]]:
+                        bio = io.BytesIO()
+                        with wave.open(bio, "wb") as wo:
+                            wo.setnchannels(1)
+                            wo.setsampwidth(2)
+                            wo.setframerate(16000)
+                            wo.writeframes(x[int(b * 16000): int(e * 16000)].tobytes())
+                        ok += self.add(s["corpus"], s["style"], t, bio.getvalue(), speaker=f"{key}-{spk}",
+                                       dlg=key, t0=round(b, 2))
+                    os.remove(full)
+                base += tab.num_rows
+            os.remove(pth)
+        print(f"  {s['corpus']}: {ok} 句（录音 {recs} 段）", flush=True)
+        if ok == 0:
+            raise RuntimeError("STM+parquet 没切出句子（录音名对不上？）")
+
+    # ---------------- YODAS3：一行一整段 YouTube 视频 + JSON 分段字幕（start/duration 毫秒）
+    def yodas3(self, s):
+        """元数据 data/<lang>/metadata/NNNN.parquet（一行一段视频：id、分段字幕 JSON），音频在同号 data/<lang>/audio/NNNN.tar
+        （成员 <id>.webm）。按字幕时间戳切句；每段视频取中间一截连续句子（dlg=视频 id、t0=开始秒）；
+        老挝文字符占比不够的视频/句子丢掉（有些视频 locale 标错）。"""
+        import io
+        import numpy as np
+        import pyarrow.parquet as pq
+        rng = rng_for(f"{self.lang}/{s['corpus']}")
+        script = {"lo": (0x0E80, 0x0EFF)}.get(self.lang)
+
+        def ratio(t):
+            letters = [c for c in t if c.isalpha()]
+            if not letters or not script:
+                return 1.0 if letters else 0.0
+            return sum(script[0] <= ord(c) <= script[1] for c in letters) / len(letters)
+        plan = collections.defaultdict(dict)   # 分片号 → {视频 id: 句子列表}
+        for i, u in enumerate(shard_urls(s["repo"], s["cfg"], "train")):
+            pth = download(u, os.path.join(self.cache, f"{s['corpus']}_meta_{i}.parquet"))
+            f = pq.ParquetFile(pth)
+            cols = [c for c in ("id", "shard", "transcript") if c in f.schema_arrow.names]
+            for r in f.read(columns=cols).to_pylist():
+                try:
+                    segs = json.loads(r.get("transcript") or "[]")
+                except (TypeError, ValueError):
+                    continue
+                good = []
+                for g in segs:
+                    t = clean_text(g.get("text", ""), self.lang)
+                    b, d = (g.get("start") or 0) / 1000, (g.get("duration") or 0) / 1000
+                    if text_ok(t, self.lang) and ratio(t) >= 0.8 and MIN_DUR <= d <= MAX_DUR:
+                        good.append((b, b + d, t))
+                if len(good) < 5 or len(good) < 0.5 * max(1, len(segs)):
+                    continue   # 这段视频大半不是老挝文字幕，整段不要
+                good.sort()
+                st = rng.randrange(max(1, len(good) - s["per_episode"]))
+                sh = r.get("shard")
+                sh = f"{int(sh):04d}" if str(sh).isdigit() else str(sh or "0000")
+                plan[sh][str(r["id"])] = good[st:st + s["per_episode"]]
+        print(f"  字幕可用的视频 {sum(len(v) for v in plan.values())} 段，分片 {sorted(plan)}", flush=True)
+        ok, vids = 0, 0
+        lang_dir = s["cfg"].replace("_metadata", "")
+        for sh in sorted(plan):
+            if ok >= s["n"]:
+                break
+            url = f"{HF}/datasets/{s['repo']}/resolve/main/data/{lang_dir}/audio/{sh}.tar"
+            proc = subprocess.Popen(["curl", "-fsSL", "--retry", "5", url], stdout=subprocess.PIPE)
+            with tarfile.open(fileobj=proc.stdout, mode="r|") as tf:
+                for m in tf:
+                    vid = os.path.splitext(os.path.basename(m.name))[0]
+                    if not m.isfile() or vid not in plan[sh] or ok >= s["n"]:
+                        continue
+                    full = os.path.join(self.cache, "yodas3_full.wav")
+                    if to_wav16k(tf.extractfile(m).read(), full) is None:
+                        continue
+                    with wave.open(full) as w:
+                        x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16)
+                    vids += 1
+                    for b, e, t in plan[sh][vid]:
+                        bio = io.BytesIO()
+                        with wave.open(bio, "wb") as wo:
+                            wo.setnchannels(1)
+                            wo.setsampwidth(2)
+                            wo.setframerate(16000)
+                            wo.writeframes(x[int(b * 16000): int(e * 16000)].tobytes())
+                        ok += self.add(s["corpus"], s["style"], t, bio.getvalue(), speaker=vid, env="youtube",
+                                       dlg=vid, t0=round(b, 2))
+                    os.remove(full)
+            proc.kill()
+        print(f"  {s['corpus']}: {ok} 句（视频 {vids} 段）", flush=True)
+        if ok == 0:
+            raise RuntimeError("YODAS3 没切出句子")
+
+    # ---------------- 整段录音在 parquet、分句时间在另一个 git 仓库的 STM 里（SBCSAE）
+    def stm_parquet(self, s):
+        """STM 行：文件 声道 说话人 起 止 [<标签>] 文本。按录音取中间一截连续句子（dlg=录音名、t0=开始秒）。
+        转写里的 <LAUGH>/<YELL> 去掉；含 <UNK>、<L2 外语、#（匿名化听不清）的句子整句不要；~/$ 匿名名字前缀去掉。"""
+        import glob
+        import io
+        import numpy as np
+        import pyarrow.parquet as pq
+        rng = rng_for(f"{self.lang}/{s['corpus']}")
+        gdir = os.path.join(self.cache, s["corpus"] + "_stm")
+        if not os.path.isdir(gdir):
+            subprocess.run(["git", "clone", "--depth", "1", s["stm_git"], gdir], check=True)
+        segs = collections.defaultdict(list)
+        stm_files = glob.glob(os.path.join(gdir, s.get("stm_dir", ""), "**", "*.stm"), recursive=True)
+        for fn in stm_files:
+            for line in open(fn, encoding="utf-8", errors="replace"):
+                if line.startswith(";;") or not line.strip():
+                    continue
+                parts = line.split(None, 5)
+                if len(parts) < 6:
+                    continue
+                rec, _ch, spk, b, e, rest = parts
+                rest = re.sub(r"^<[^>]*>\s*", "", rest.strip())   # 可选的 <o,f0,male> 标签
+                if re.search(r"<UNK>|<L2|#", rest):
+                    continue
+                t = re.sub(r"<[A-Z]+>", " ", rest).replace("~", "").replace("$", "")
+                t = clean_text(t, self.lang)
+                try:
+                    b, e = float(b), float(e)
+                except ValueError:
+                    continue
+                if text_ok(t, self.lang) and len(t.split()) >= 3 and MIN_DUR <= e - b <= MAX_DUR:
+                    segs[os.path.splitext(os.path.basename(rec))[0]].append((b, e, spk, t))
+        print(f"  STM {len(stm_files)} 个文件，{len(segs)} 段录音有可用句子", flush=True)
+        if not segs:
+            raise RuntimeError("STM 里没读到句子")
+        ok, recs = 0, 0
+        for i, u in enumerate(shard_urls(s["repo"], s["cfg"], s["split"])):
+            if ok >= s["n"]:
+                break
+            pth = download(u, os.path.join(self.cache, f"{s['corpus']}_{i}.parquet"))
+            f = pq.ParquetFile(pth)
+            base = 0
+            for rg in range(f.num_row_groups):
+                tab = f.read_row_group(rg)
+                for row in tab.to_pylist():
+                    a = row.get("audio") or {}
+                    cand_ids = [str(v) for k, v in row.items() if k != "audio" and isinstance(v, str)]
+                    if isinstance(a, dict) and a.get("path"):
+                        cand_ids.append(os.path.splitext(os.path.basename(a["path"]))[0])
+                    key = next((c for c in cand_ids if c in segs), None)
+                    if key is None:
+                        key = next((k for k in segs for c in cand_ids if k.lower() in c.lower()), None)
+                    if key is None or ok >= s["n"]:
+                        continue
+                    raw = a.get("bytes") if isinstance(a, dict) else None
+                    if not raw:
+                        continue
+                    full = os.path.join(self.cache, "stm_full.wav")
+                    if to_wav16k(raw, full) is None:
+                        continue
+                    with wave.open(full) as w:
+                        x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16)
+                    lst = sorted(segs[key])
+                    st = rng.randrange(max(1, len(lst) - s["per_episode"]))
+                    recs += 1
+                    for b, e, spk, t in lst[st:st + s["per_episode"]]:
+                        bio = io.BytesIO()
+                        with wave.open(bio, "wb") as wo:
+                            wo.setnchannels(1)
+                            wo.setsampwidth(2)
+                            wo.setframerate(16000)
+                            wo.writeframes(x[int(b * 16000): int(e * 16000)].tobytes())
+                        ok += self.add(s["corpus"], s["style"], t, bio.getvalue(), speaker=f"{key}-{spk}",
+                                       dlg=key, t0=round(b, 2))
+                    os.remove(full)
+                base += tab.num_rows
+            os.remove(pth)
+        print(f"  {s['corpus']}: {ok} 句（录音 {recs} 段）", flush=True)
+        if ok == 0:
+            raise RuntimeError("STM+parquet 没切出句子（录音名对不上？）")
+
     # ---------------- YODAS3：一行一整段 YouTube 视频 + JSON 分段字幕（start/duration 毫秒）
     def yodas3(self, s):
         """按字幕时间戳切句；每段视频取中间一截连续句子（dlg=视频 id、t0=开始秒），老挝文字符占比不够的视频/句子丢掉。"""
@@ -1012,6 +1255,8 @@ class Builder:
                     self.dialog_files(s)
                 elif s.get("kind") == "yodas3":
                     self.yodas3(s)
+                elif s.get("kind") == "stm_parquet":
+                    self.stm_parquet(s)
                 else:
                     self.parquet_source(s)
             except Exception as e:  # noqa  一个来源失败不影响其他来源

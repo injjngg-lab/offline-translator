@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       max-parallel: 5
       matrix:
-        lang: [ lo ]   # r7（D-009L）老挝语 YODAS3 YouTube + shunyalabs（r6 是重取 MagicHub 日/韩）
+        lang: [ lo, en ]   # r8（D-009L）老挝语 YODAS3（改读 tar 音频）+ shunyalabs；英语 Santa Barbara 日常口语
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

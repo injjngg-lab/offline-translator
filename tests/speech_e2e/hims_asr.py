@@ -963,6 +963,17 @@ def cmd_bench(a):
 
 
 # ---------------------------------------------------------------- report
+# 12-17 用户：“别忘了软件主要是日常交流（包括成人场景，内容，话题等）所用”→ 选型主看“日常口语”这一栏：
+# 两人对聊、自由说话、电话、聚会、成人话题；会议、财报电话会、新闻/朗读、广播类只作补充，不左右选型。
+DAILY_STYLES = {"conversational", "spontaneous", "noisy", "phone", "adult"}
+NOT_DAILY = {"earnings22", "ami_ihm", "ami_sdm", "wenetspeech_meeting", "peoples_speech"}
+DAILY_EXTRA = {"edacc"}   # 风格标成“口音”但内容是两人日常对聊
+
+
+def is_daily(r):
+    return r.get("corpus") in DAILY_EXTRA or (r.get("style") in DAILY_STYLES and r.get("corpus") not in NOT_DAILY)
+
+
 def score_rows(rows, lang):
     E = collections.Counter()
     by = collections.defaultdict(collections.Counter)
@@ -1059,7 +1070,7 @@ def cmd_report(a):
             res[k] = score_rows(rs, lang) if rs else {}
         # 只按所有候选都测完的句子算（被时间预算截断的候选单独标出）
         md += [f"## {LANG_ZH[lang]}（{lang}）", ""]
-        head = "| 候选 | 总 WER（CER） | 语料平均 WER | " + " | ".join(corpora) + " | 实时率 | 大小 MB | 句数 |"
+        head = "| 候选 | 日常口语 | 总 WER（CER） | 语料平均 WER | " + " | ".join(corpora) + " | 实时率 | 大小 MB | 句数 |"
         md += [head, "|" + "---|" * (head.count("|") - 1)]
         order = sorted(cands, key=lambda k: pct(res[k]["_all"]["w_err"], res[k]["_all"]["w_ref"]) if res[k] else 1e9)
         summary[lang] = {}
@@ -1077,12 +1088,17 @@ def cmd_report(a):
             per = {cp: (pct(res[k][cp]["w_err"], res[k][cp]["w_ref"]), pct(res[k][cp]["c_err"], res[k][cp]["c_ref"]))
                    for cp in corpora if cp in res[k]}
             macro = sum(v[0] for v in per.values()) / max(len(per), 1)
+            dcp = sorted({r["corpus"] for r in lrows if r["cand"] == k and is_daily(r)} & set(per))
+            rel = lang in ("ms", "en")
+            dval = [pct(res[k][cp]["x_err"], res[k][cp]["x_ref"]) if rel else per[cp][0] for cp in dcp]
+            daily = sum(dval) / len(dval) if dval else None
             rtf = b["asr_s"] / max(b["audio_s"], 1e-9)
             cells = [f"{per[cp][0]:.1f}（{per[cp][1]:.1f}）" if cp in per else "—" for cp in corpora]
             trunc = f"（截断 {m['truncated']}）" if m.get("truncated") is not None else ""
-            md.append(f"| {name} | {wer:.1f}（{cer:.1f}） | {macro:.1f} | " + " | ".join(cells) +
+            md.append(f"| {name} | {'—' if daily is None else f'{daily:.1f}'} | {wer:.1f}（{cer:.1f}） | {macro:.1f} | " + " | ".join(cells) +
                       f" | {rtf:.3f} | {m.get('size_mb', '—')} | {b['n']}{trunc} |")
-            summary[lang][k] = dict(wer=round(wer, 2), cer=round(cer, 2), macro_wer=round(macro, 2), rtf=round(rtf, 4),
+            summary[lang][k] = dict(daily=None if daily is None else round(daily, 2), daily_corpora=dcp,
+                                    wer=round(wer, 2), cer=round(cer, 2), macro_wer=round(macro, 2), rtf=round(rtf, 4),
                                     size_mb=m.get("size_mb"), load_s=m.get("load_s"), n=b["n"],
                                     per_corpus={cp: dict(wer=round(v[0], 2), cer=round(v[1], 2)) for cp, v in per.items()},
                                     relaxed_wer=round(pct(b["x_err"], b["x_ref"]), 2) if lang in ("ms", "en") else None,
@@ -1091,7 +1107,9 @@ def cmd_report(a):
                                     empty=b["empty"], del_rate=round(pct(b["w_del"], b["w_ref"]), 2),
                                     ins_rate=round(pct(b["w_ins"], b["w_ref"]), 2),
                                     wrong_script=b["ws"], wrong_script_detail={kk[3:]: v for kk, v in b.items() if kk.startswith("ws:")})
-        md += ["", "每格：词错误率（字错误率），%（中日韩泰老挝两栏都按字）。干净录音。加粗 = App 现用（对照）。", ""]
+        md += ["", "每格：词错误率（字错误率），%（中日韩泰老挝两栏都按字）。干净录音。加粗 = App 现用（对照）。"
+               "“日常口语” = 两人对聊/自由说话/电话/聚会/成人话题各语料的平均（英语、马来语按统一写法后算），"
+               "**选型主看这一栏**；会议、财报电话会、新闻朗读类只作补充。", ""]
         crow = [r for r in all_rows if r["lang"] == lang]
         conds = [cd for cd in ("clean", "phone", "noisy") if any(r.get("cond", "clean") == cd for r in crow)]
         if len(conds) > 1:
