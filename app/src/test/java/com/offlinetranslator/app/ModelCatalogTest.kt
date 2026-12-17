@@ -22,9 +22,9 @@ class ModelCatalogTest {
     @Test
     fun catalogUrlsMatchTestedList() {
         val tested = urlList()
-        // 可选的泰语 MMS 朗读包不进 CI（约 100 MB，默认不下载），不在清单里
+        // 可选的泰语 MMS 朗读包不进 CI（约 100 MB，默认不下载），不在清单里；中译老挝专用翻译模型（1.1 GB）同翻译模型一样不进清单
         val packs = ModelCatalog.allPacks("https://example.com/m.gguf")
-            .filter { !ModelCatalog.isMtPack(it) && it.id != ModelCatalog.TTS_TH_MMS.id }
+            .filter { !ModelCatalog.isMtPack(it) && it.id != ModelCatalog.TTS_TH_MMS.id && it.id != ModelCatalog.MT_ZH2LO.id }
         assertEquals(tested.keys, packs.map { it.id }.toSet())
         for (p in packs) {
             assertEquals("模型包 ${p.id} 的地址与自动化测试使用的不一致", tested[p.id], p.files.map { it.url })

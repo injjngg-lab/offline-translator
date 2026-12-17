@@ -73,6 +73,12 @@ class OfflineTranslator(
      * 现在 App 用 0.7 采样，挂上也不生效，改成贪心后自动提速）。放掉 1.8B 之前一定要先摘掉。
      */
     private var draftAttached = false
+    /**
+     * 中译老挝专用 1.8B（[ModelCatalog.MT_ZH2LO]，D-009L）：第一次要翻中→老挝时加载，只替代 1.8B 翻中→老挝的普通对话（见 [pick]）。
+     * 没下载、内存紧张或加载失败时为 0，照旧用原版。
+     */
+    private var loHandle = 0L
+    private var loPath: String? = null
     /** 最近一句（最后一段）实际用的模型名，给“每句耗时”显示 */
     @Volatile var lastModel: String? = null
         private set
@@ -258,12 +264,43 @@ class OfflineTranslator(
      * 这一段用哪个模型翻：高质量档里普通对话的短句（不超过 [FAST_MAX_UNITS] 个字/词）交给 1.8B，
      * 亲密对话（7B 在没调过的句子上高 5～12 个点）和长句仍用 7B。
      */
-    private fun pick(piece: String, from: Lang, adult: Boolean): Long {
+    private fun pick(piece: String, from: Lang, to: Lang, adult: Boolean): Long {
         val fast = fastHandle
         val useFast = fast != 0L && !adult && SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS
+        // 中→老挝的普通对话，本来就由 1.8B 翻（标准档，或高质量档里的短句）时，换成中译老挝专用模型（D-009L）
+        val small = useFast || (loadedPath?.let { File(it).length() } ?: 0L) <= BIG_MODEL_BYTES
+        if (from == Lang.ZH && to == Lang.LO && !adult && small) {
+            val lo = zh2lo()
+            if (lo != 0L) {
+                lastModel = loPath?.let { File(it).name.removeSuffix(".gguf") }
+                return lo
+            }
+        }
         val path = if (useFast) fastPath else loadedPath
         lastModel = path?.let { File(it).name.removeSuffix(".gguf") }
         return if (useFast) fast else handle
+    }
+
+    /** 中译老挝专用模型的句柄：已下载就加载（只试一次同一个文件），内存紧张时不加载；拿不到为 0 */
+    @Synchronized
+    private fun zh2lo(): Long {
+        val f = ggufOf(ModelCatalog.MT_ZH2LO) ?: return 0L
+        if (loHandle != 0L && loPath == f.path) return loHandle
+        if (loPath == f.path) return 0L   // 这个文件加载失败过，不再反复试
+        releaseLo()
+        loPath = f.path
+        if (context?.let { DeviceProfile.lowMemory(it) } == true) { loPath = null; return 0L }
+        LlamaBridge.ensureInit()
+        val h = LlamaBridge.nativeLoad(f.path, settings.threads, promptThreads(), 1024)
+        if (h != 0L) { loHandle = h; setLookup(h) }
+        return loHandle
+    }
+
+    @Synchronized
+    private fun releaseLo() {
+        if (loHandle != 0L) LlamaBridge.nativeFree(loHandle)
+        loHandle = 0L
+        loPath = null
     }
 
     /**
@@ -286,6 +323,11 @@ class OfflineTranslator(
         val sample = if (from == Lang.ZH) "你好" else "Hello"
         val prompt = buildPrompt(sample, from, to, adult = false, terms = emptyList())
         for (h in listOf(handle, fastHandle)) if (h != 0L) LlamaBridge.nativeGenerate(h, prompt, 1, null)
+        // 中文↔老挝语对话：把中译老挝专用模型也先加载、预热（没下载就跳过）
+        if ((from == Lang.ZH && to == Lang.LO) || (from == Lang.LO && to == Lang.ZH)) {
+            val lo = zh2lo()
+            if (lo != 0L) LlamaBridge.nativeGenerate(lo, buildPrompt("你好", Lang.ZH, Lang.LO, adult = false, terms = emptyList()), 1, null)
+        }
     }
 
     private fun loadOrThrow(file: File) {
@@ -319,7 +361,7 @@ class OfflineTranslator(
             for (piece in pieces) {
                 val head = if (done.isEmpty()) "" else done.toString() + sep
                 val maxTokens = (piece.length * 3).coerceIn(64, 400)
-                val h = pick(piece, from, adult)
+                val h = pick(piece, from, to, adult)
                 val raw = LlamaBridge.nativeGenerate(h, buildPrompt(piece, from, to, adult, context = contextFor(h, history, from, to, adult)), maxTokens) {
                     val cur = it.trim()
                     if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
@@ -371,7 +413,7 @@ class OfflineTranslator(
                 val head = if (done.isEmpty()) "" else done.toString() + sep
                 val decoder = Utf8StreamDecoder()
                 val maxTokens = (piece.length * 3).coerceIn(64, 400)
-                val h = pick(piece, from, adult)
+                val h = pick(piece, from, to, adult)
                 val raw = LlamaBridge.nativeGenerateStream(h, buildPrompt(piece, from, to, adult, context = contextFor(h, history, from, to, adult)), maxTokens) { bytes ->
                     if (decoder.feed(bytes).isNotEmpty()) {
                         // 只去掉开头的空白：末尾的空格是英文/泰语断句的依据，留给 SentenceChunker
@@ -405,6 +447,7 @@ class OfflineTranslator(
         cancelRequested = true
         if (handle != 0L) LlamaBridge.nativeCancel(handle)
         if (fastHandle != 0L) LlamaBridge.nativeCancel(fastHandle)
+        if (loHandle != 0L) LlamaBridge.nativeCancel(loHandle)
     }
 
     @Synchronized
@@ -413,6 +456,8 @@ class OfflineTranslator(
         // （nativeFree 本来也会先叫停再等，这里只是提前到摘草稿之前）
         if (handle != 0L) LlamaBridge.nativeCancel(handle)
         releaseFast()
+        if (loHandle != 0L) LlamaBridge.nativeCancel(loHandle)
+        releaseLo()
         if (handle != 0L) LlamaBridge.nativeFree(handle)
         handle = 0L
         loadedPath = null

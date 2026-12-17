@@ -270,6 +270,21 @@ object ModelCatalog {
         note = "基础模型 multilingual-e5-small，许可 MIT",
     )
 
+    /**
+     * 中译老挝专用翻译模型（D-009L）：Hy-MT3-1.8B 用 7B 当老师、只拿中→老挝口语对话译文微调（tests/distill，mt-distill.yml），
+     * 再量化成 Q4_K_M。口语对话 120 句中→老挝 COMET 61.2→65.1（s2lo2）、还快约 10%；老挝→中会变差，所以**只用在中→老挝**，
+     * 而且只在普通对话、本来就由 1.8B 翻的时候用（高质量档的 7B 中→老挝 83.8 分，比它好，长句/亲密句照旧给 7B）。
+     * 选了老挝语才下载；没下载时一切照旧。见 OfflineTranslator.pick。
+     */
+    val MT_ZH2LO = ModelPack(
+        "mt-zh2lo", "离线翻译：中译老挝专用（Hy-MT3-1.8B 老挝微调）", 1130,
+        listOf(RemoteFile("https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/distill-s2lo2-q4km.gguf", false, "mt-zh2lo-s2lo2.gguf")),
+        note = "基础模型腾讯混元 Hy-MT3-1.8B（Apache-2.0），本项目微调",
+    )
+
+    /** 这组语言额外要下载的专用翻译模型（现在只有老挝语） */
+    fun mtExtraPacksFor(langs: Collection<Lang>): List<ModelPack> = if (Lang.LO in langs) listOf(MT_ZH2LO) else emptyList()
+
     /** 两个档位的翻译模型包 id：放在不同目录、不同文件名，切换档位不用删另一个 */
     const val MT_ID = "mt"
     const val MT_HIGH_ID = "mt-7b"
@@ -389,6 +404,7 @@ object ModelCatalog {
         val list = linkedSetOf(VAD)
         list += asrPacksFor(langs, tier)
         list += mtPackFor(tier, mtUrl)
+        list += mtExtraPacksFor(langs)
         list += INTIMACY_FT
         langs.forEach { l -> ttsPackFor(l)?.let { list += it } }
         return list.toList()
@@ -396,7 +412,7 @@ object ModelCatalog {
 
     fun allPacks(mtUrl: String) = allPacks(mtUrl, QualityTier.STANDARD)
 
-    /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS] 是可选下载 */
+    /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS] 是可选下载；[MT_ZH2LO] 约 1.1 GB 不进 CI 模型清单 */
     fun allPacks(mtUrl: String, tier: QualityTier): List<ModelPack> =
-        listOf(VAD) + allAsrPacks(tier) + listOf(mtPackFor(tier, mtUrl), INTIMACY_FT, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS)
+        listOf(VAD) + allAsrPacks(tier) + listOf(mtPackFor(tier, mtUrl), MT_ZH2LO, INTIMACY_FT, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS)
 }

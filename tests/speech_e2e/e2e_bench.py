@@ -338,10 +338,12 @@ def cmd_mt(a):
         ctx = prev if adult else [p for p in prev if not adult_lexicon.is_adult(p, lang)]
         ctx = [tail(p) for p in ctx[-2:]] if a.context else []
         out = []
+        # App 同款（OfflineTranslator.pick）：中→老挝的普通对话交给中译老挝专用模型（--model-zh2lo，没给就不分）
+        lo = bool(a.model_zh2lo) and lang == "zh" and tgt == "lo" and not adult
         for x in segs:
             pre = (prompts.style_prefix(lang, tgt) if adult else "") + prompts.terms_prefix(
                 adult_lexicon.glossary(x, lang, tgt, adult=adult))
-            out.append(ctx_prompt(pre, x, lang, tgt, ctx))
+            out.append((ctx_prompt(pre, x, lang, tgt, ctx), lo))
         return adult, segs, out
 
     # 印地语被写成乌尔都文：先让翻译模型改写成天城文（App: OfflineTranslator.urduToHindi）
@@ -377,7 +379,12 @@ def cmd_mt(a):
         r["_gold"] = gold_cache[gk]
         prev_h.append(r["hyp"])
     print(f"== {lang}→{sorted({r['tgt'] for r in rows})}：{len(rows)} 条识别结果，翻译请求 {len(jobs)} 个（正确原文 {len(gold_cache)} 句）", flush=True)
-    outs = run_cli(a, [j.replace("\n", "\\n") for j in jobs])
+    outs = [None] * len(jobs)
+    for use_lo in (False, True):
+        idx = [i for i, (_, lo) in enumerate(jobs) if lo == use_lo]
+        got = run_cli(a, [jobs[i][0].replace("\n", "\\n") for i in idx], a.model_zh2lo if use_lo else None)
+        for i, o in zip(idx, got):
+            outs[i] = o
     res, k = [], 0
     for kind, ref, adult, n, tgt in meta:
         part = outs[k:k + n]
@@ -399,10 +406,10 @@ def cmd_mt(a):
             fo.write(json.dumps(r, ensure_ascii=False) + "\n")
 
 
-def run_cli(a, lines):
+def run_cli(a, lines, model=None):
     if not lines:
         return []
-    p = subprocess.run([a.mt_cli, a.model, str(a.threads)], input="\n".join(lines) + "\n", capture_output=True, text=True,
+    p = subprocess.run([a.mt_cli, model or a.model, str(a.threads)], input="\n".join(lines) + "\n", capture_output=True, text=True,
                        errors="replace", timeout=6 * 3600)
     raw = [json.loads(l) for l in p.stdout.splitlines() if l.startswith("{\"out\"")]
     if len(raw) != len(lines):
@@ -703,6 +710,7 @@ def main():
     p.add_argument("--lang", required=True)
     p.add_argument("--mt-cli", required=True)
     p.add_argument("--model", required=True)
+    p.add_argument("--model-zh2lo", default="", help="中译老挝专用模型（App 的 ModelCatalog.MT_ZH2LO）：中→老挝普通对话用它翻")
     p.add_argument("--out", required=True)
     p.add_argument("--threads", type=int, default=os.cpu_count() or 4)
     p.add_argument("--mt-tiers", default="standard")

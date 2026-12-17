@@ -73,6 +73,12 @@ class ModelManager(private val context: Context, private val settings: Settings)
             val dir = File(root, id)
             if (dir.listFiles()?.any { it.name in ModelCatalog.OBSOLETE_MT_FILES } == true) dir.deleteRecursively()
         }
+        // 中译老挝专用翻译模型换了新版本（文件名带版本号）：旧版本整目录删掉，模型页会提示下载新版
+        File(root, ModelCatalog.MT_ZH2LO.id).let { dir ->
+            val want = ModelCatalog.MT_ZH2LO.files.first().fileName
+            val ggufs = dir.listFiles()?.filter { it.name.endsWith(".gguf") }.orEmpty()
+            if (ggufs.isNotEmpty() && ggufs.none { it.name == want }) dir.deleteRecursively()
+        }
     }
 
     private fun resolveUrl(url: String): String {
@@ -268,7 +274,8 @@ class ModelManager(private val context: Context, private val settings: Settings)
     /** 删掉测试音频和已有压缩版本时的未压缩大文件，节省空间 */
     private fun cleanup(pack: ModelPack, dir: File) {
         dir.walkTopDown().filter { it.isDirectory && it.name == "test_wavs" }.toList().forEach { it.deleteRecursively() }
-        if (ModelCatalog.isMtPack(pack)) {
+        // 翻译模型换版本时文件名不同（如中译老挝专用的 mt-zh2lo-<版本>.gguf），装好新的就删掉旧的
+        if (ModelCatalog.isMtPack(pack) || pack.id == ModelCatalog.MT_ZH2LO.id) {
             pack.files.firstOrNull()?.let { removeOtherGguf(dir, it.fileName) }
         }
         if (pack.id.startsWith("asr-")) {

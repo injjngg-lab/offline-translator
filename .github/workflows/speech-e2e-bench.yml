@@ -122,6 +122,13 @@ jobs:
         with: { pattern: 'asr-${{ matrix.lang }}-*', merge-multiple: true, path: asr, run-id: '${{ needs.plan.outputs.asr_run || github.run_id }}', github-token: '${{ github.token }}' }
       - name: 下载翻译模型（Hy-MT3-1.8B Q4_K_M，与 App 标准档相同）
         run: gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf && ls -lh model.gguf
+      - name: 中文：下载中译老挝专用翻译模型（App 的 ModelCatalog.MT_ZH2LO，中→老挝普通对话用它；run-bench.txt 写 zh2lo=0 关掉做对照）
+        if: matrix.lang == 'zh'
+        run: |
+          [ "$(grep -oP '^zh2lo=\K.*' tests/speech_e2e/run-bench.txt 2>/dev/null)" = 0 ] && { echo "关掉"; exit 0; }
+          N=$(grep -oP 'releases/download/speech-e2e/\Kdistill-[^"]+\.gguf' app/src/main/java/com/offlinetranslator/app/model/ModelCatalog.kt | head -1)
+          echo "中译老挝专用：$N"
+          gh release download speech-e2e -R ${{ github.repository }} -p "$N" -O zh2lo.gguf && ls -lh zh2lo.gguf
       - uses: actions/cache@v4
         with: { path: build-host, key: 'mt-cli-${{ runner.arch }}-${{ hashFiles(''app/src/main/cpp/**'', ''tests/host/**'', ''scripts/fetch-deps.sh'') }}' }
       - name: 编译 mt_cli（与 App 相同的推理代码）
@@ -135,7 +142,7 @@ jobs:
             cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
           fi
       - name: 翻译
-        run: python3 tests/speech_e2e/e2e_bench.py mt --lang ${{ matrix.lang }} --mt-cli build-host/mt_cli --model model.gguf --out mt-${{ matrix.lang }}.jsonl asr/*.jsonl
+        run: python3 tests/speech_e2e/e2e_bench.py mt --lang ${{ matrix.lang }} --mt-cli build-host/mt_cli --model model.gguf $([ -f zh2lo.gguf ] && echo --model-zh2lo zh2lo.gguf) --out mt-${{ matrix.lang }}.jsonl asr/*.jsonl
       - uses: actions/upload-artifact@v4
         with: { name: 'mt-${{ matrix.lang }}', path: 'mt-${{ matrix.lang }}.jsonl', retention-days: 14 }
 
