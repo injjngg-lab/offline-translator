@@ -458,6 +458,8 @@ class Rec:
             s.set_option(kk, v)
         s.accept_waveform(SR, wav)
         self.r.decode_stream(s)
+        lp = list(getattr(s.result, "ys_log_probs", None) or [])
+        self.last_lp = (sum(lp), len(lp))   # D-009L：每个输出词元的对数概率（换模型挑一个时当置信度）
         return s.result.text
 
 
@@ -861,12 +863,15 @@ def cmd_bench(a):
             ss = ac.vad_segments(x, vad)
             if c["opts"].get("gate"):   # D-008L：按音量切掉段首尾/整段的旁人说话
                 ss = ac.loudness_gate(ss)
-            texts, dt = [], 0.0
+            texts, dt, lps, lpn = [], 0.0, 0.0, 0
             for s0 in ss:
                 t2 = time.time()
                 for s in split_seg(s0, c, vad):
                     try:
+                        rec.last_lp = (0.0, 0)
                         txt = rec.decode(s)
+                        lps += rec.last_lp[0]
+                        lpn += rec.last_lp[1]
                     except Exception as e:  # noqa
                         txt = ""
                         print(f"  {it['id']} 识别出错：{e}", flush=True)
@@ -883,6 +888,7 @@ def cmd_bench(a):
             n += 1
             fo.write(json.dumps(dict(type="row", cand=k, lang=lang, id=it["id"], corpus=it["corpus"], style=it.get("style"),
                                      text=it["text"], zh=it.get("zh") or "", en=it.get("en") or "", hyp=hyp, nseg=len(ss), cond=cond, **nmeta, snr_est=snr_est, audio_s=round(seg_s, 3), asr_s=round(dt, 4),
+                                     lp=round(lps, 3), lpn=lpn,
                                      dur=it.get("dur")), ensure_ascii=False) + "\n")
             if (i + 1) % 100 == 0:
                 fo.flush()
