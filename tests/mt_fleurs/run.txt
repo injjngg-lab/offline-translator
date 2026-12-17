@@ -39,7 +39,14 @@
 
 # D-009L（12-17）ext1 结果：MiLMMT-46-4B 口语 外→中 85.83 / 中→外 84.76（1.8B 84.23/81.86），老挝 中→老挝 80.78 vs 68.34、老挝→中 87.15 vs 78.41 且更快
 # → R34 要看成人用词：亲密台词集（--intimate）上比 1.8B / 7B / MiLMMT 4B / 1B，报告多一行“拒译/原样返回”
-label=ext2a
-data=adult
+# label=ext2a
+# data=adult
+# langs=en,vi,th,lo,ja,ko
+# cfgs=q4g:120:ctx,7bg:120:ctx,hf-MiLMMT-46-4Bg:120:milmmt,hf-MiLMMT-46-1Bg:120:milmmt
+
+# D-009L（12-17 14:48 用户问 Gemma；R36 先找去审查版）：TranslateGemma 4/12/27B 都没有去审查版；通用 Gemma-3-it 有 abliterated（mlabonne）
+# → 口语对话 + 亲密台词各 120 句，比 TranslateGemma-12B 和 Gemma-3-12B/4B 去审查版（同一官方翻译提示词）；对照看 ext1（口语）/ext2a（亲密）里的 1.8B、MiLMMT
+label=ext3g
+data=dlgadult
 langs=en,vi,th,lo,ja,ko
-cfgs=q4g:120:ctx,7bg:120:ctx,hf-MiLMMT-46-4Bg:120:milmmt,hf-MiLMMT-46-1Bg:120:milmmt
+cfgs=hf-translategemma-12bg:120:tg,hf-gemma-3-12b-it-abliteratedg:120:tg,hf-gemma-3-4b-it-abliteratedg:120:tg

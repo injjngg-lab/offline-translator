@@ -165,7 +165,11 @@ def cmd_gen(a):
         s, t = parse_dir(d)
         x = t if s == "zh" else s
         rs = [r for r in by[x] if not r.get("only") or (r["only"] == "zh2") == (s == "zh")]
-        for r in rs[:a.n]:
+        per_set = collections.Counter()   # --n 按集合各取（data=dlgadult 时口语、亲密台词各 n 句）
+        for r in rs:
+            per_set[r.get("set", "fleurs")] += 1
+            if per_set[r.get("set", "fleurs")] > a.n:
+                continue
             src, ref = (r["zh"], r["x"]) if s == "zh" else (r["x"], r["zh"])
             ctx = (r.get("zh_prev") if s == "zh" else r.get("x_prev")) or []
             jobs.append(make_prompt(a.variant, src, s, t, ctx))
