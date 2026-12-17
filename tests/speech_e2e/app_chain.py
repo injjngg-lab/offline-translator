@@ -182,6 +182,39 @@ PRE_ROLL = SR              # PRE_ROLL_SAMPLES
 PRE_ROLL_MIN = SR * 2 // 5  # PRE_ROLL_MIN_SEGMENT
 
 
+GATE_DB = 15.0        # 比这段话主体音量（帧能量第 90 百分位）低这么多的算背景
+GATE_HANG = 6         # 前后各留 6 帧（150 ms）不切，保护轻声开头和结尾的辅音
+GATE_DROP_DB = 15.0   # 整段比本次录音里最响的一段低这么多：整段是旁人说话，丢掉
+
+
+def loudness_gate(segs, frame=400):
+    """D-008L 旁边有人说话：手机拿在说话人嘴边，旁人的声音通常比主说话人低 10–20 dB。噪声矩阵里 talker 20 dB 时
+    插字率 28%（往前补的 1 秒、停顿里都是旁人的话被认出来）。做法（只按音量，不要声纹）：
+    1. 每段算 25 ms 帧能量（dB），主体音量 = 第 90 百分位；
+    2. 段首、段尾低于主体音量 GATE_DB 的帧切掉（前后留 GATE_HANG 帧）；
+    3. 整段主体音量比所有段里最响的低 GATE_DROP_DB 的段丢掉。
+    返回新的段列表。"""
+    out, levels = [], []
+    for s in segs:
+        n = len(s) // frame
+        if n < 4:
+            out.append(s)
+            levels.append(None)
+            continue
+        e = np.asarray(s[:n * frame], dtype=np.float64).reshape(n, frame)
+        db = 10 * np.log10((e * e).mean(axis=1) + 1e-10)
+        lv = float(np.percentile(db, 90))
+        on = np.nonzero(db >= lv - GATE_DB)[0]
+        a = max(0, int(on[0]) - GATE_HANG)
+        b = min(n, int(on[-1]) + 1 + GATE_HANG)
+        out.append(s[a * frame:(b * frame if b < n else len(s))])
+        levels.append(lv)
+    top = max([v for v in levels if v is not None], default=None)
+    if top is None:
+        return out
+    return [s for s, v in zip(out, levels) if v is None or v >= top - GATE_DROP_DB]
+
+
 def vad_segments(x, vad_model, silence=VAD_SILENCE):
     """返回 App 会交给识别的各段录音。说话检测给出的段短于 0.25 秒的丢掉；每段往前补最多 1 秒（不早于上一段结束；
     本身短于 0.4 秒的不补）。录音结束时还没说完的半句也交出去（长于 0.5 秒）。"""

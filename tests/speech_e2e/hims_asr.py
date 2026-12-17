@@ -143,6 +143,9 @@ for lg, pack, nm in [("zh", ac.M_SENSEVOICE, "SenseVoice 2024"), ("ja", ac.M_HAA
         for mx in (0.3, 0.6):
             cand(f"{base}-{dn}m{int(mx * 10)}", [lg], "app", C[base]["src"], {lg: lg},
                  f"{C[base]['note']} + 降噪 {dn} 与原声混合（降噪占 {mx}）", dir=pack, denoise=dn, mix=mx)
+    # D-008L：旁边有人说话（噪声矩阵 talker 插字多）→ 按音量切掉段首尾和整段的旁人说话
+    cand(f"{base}-gate", [lg], "app", C[base]["src"], {lg: lg},
+         f"{C[base]['note']} + 按音量切掉段首尾/整段的旁人说话（比主体低 15 dB）", dir=pack, gate=True)
 cand("sv2024-ko", ["ko"], "app", "k2:" + ac.M_SENSEVOICE, {"ko": "ko"}, "SenseVoice 2024 int8（App 中文用的那个）认韩语",
      dir=ac.M_SENSEVOICE)
 # SenseVoice 以前在 25 秒长段（连说多句）里整句漏（asian4：韩语整段 21.8%）→ 长段先切短再认
@@ -856,6 +859,8 @@ def cmd_bench(a):
                 x = y
                 dn_s += time.time() - t2
             ss = ac.vad_segments(x, vad)
+            if c["opts"].get("gate"):   # D-008L：按音量切掉段首尾/整段的旁人说话
+                ss = ac.loudness_gate(ss)
             texts, dt = [], 0.0
             for s0 in ss:
                 t2 = time.time()
