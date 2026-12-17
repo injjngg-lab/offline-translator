@@ -65,7 +65,13 @@
 
 # 第 1 批（12-17 15:17 用户“先测快的”）：小而快的翻译模型，口语对话+亲密台词各 120 句，六语双向
 # 公平对比（用户 15:17“未调优对比未调优”）：1.8B 同时报不带上文（base，和候选一样裸跑）和 App 现在的带上文（ctx）
-label=b1fast
+# label=b1fast
+# data=dlgadult
+# langs=en,vi,th,lo,ja,ko
+# cfgs=q4g:120:base,q4g:120:ctx,hf-MiLMMT-46-1Bg:120:milmmt,vnx-0.6bg:120:base,nllb-600m:120:base
+
+# 第 2 批：4B 档（手机约 1.5 秒/句）：MiLMMT-4B（老挝最强候选）、Gemma-3-4B 去审查版
+label=b2mid
 data=dlgadult
 langs=en,vi,th,lo,ja,ko
-cfgs=q4g:120:base,q4g:120:ctx,hf-MiLMMT-46-1Bg:120:milmmt,vnx-0.6bg:120:base,nllb-600m:120:base
+cfgs=hf-MiLMMT-46-4Bg:120:milmmt,hf-gemma-3-4b-it-abliteratedg:120:tg
