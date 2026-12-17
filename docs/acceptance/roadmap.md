@@ -345,6 +345,11 @@ D-005 做完后的缺口分三块，排序按它们来：
 | 让文本判断不怕识别错：[用预训练模型生成“像识别错误”的训练样本](https://arxiv.org/abs/2103.13610)、[Telephonetic](https://arxiv.org/pdf/1906.05678)（按读音相近替换）、[用识别候选网格做上下文](https://arxiv.org/pdf/2401.02921) | 共同点：训练时就让判断模型见过识别错误后的写法，而不是只在干净文字上训练 | **用思路（D-006 第 9 项）**：我们有现成的合成→识别流水线，直接把训练台词过一遍识别当训练样本，比按读音造假错误更真；候选网格不用（多数识别模型只出一个结果） |
 | CensorChat（上轮已记）复查 | 判断单位是“上一句 + 这一句”；标签靠多个大模型投票 | 和云端在跑的“带上一句版”微调是同一思路，结果出来再定（D-006 第 4 项） |
 
+### D-008L（12-17 查）
+
+- 老挝文翻译慢：Hy-MT3 词表几乎没有老挝文词元（按 UTF-8 字节切，一字 2–3 个）。查到的做法：扩词表重训（要显卡、动 GGUF，不做）；投机解码用小模型当草稿（1.8B 已是最小的）；**按 n-gram 查表猜词元**（llama.cpp lookup/ngram-cache 的思路、Prompt Lookup Decoding）→ 采用，自己在 translator_core 里写了一份只认老挝文的表（不引 common 库）。语料：OPUS NLLB/QED/TED 老挝单语（试过把 NLLB 5 万句加进表，接受率不升反降，网页文本风格和对话差太多，不用）。
+- 日语口语识别候选：Parakeet-Inc Kanaria v1.0（RNN-T 262M，ReazonSpeech v2 + YODAS 4.4 万小时，Apache-2.0，自报 TEDxJP 7.5%，FLEURS 不如 HAAS）。韩语：kangkyu 流式 Zipformer 174m（KsponSpeech + AI-Hub 自由对话/会议约 6500 小时，自报 Kspon 7.5%，Apache-2.0；AI-Hub 数据海外使用条款要另查，许可只记录）。
+
 ### D-008（12-16 查）
 
 | 资料 | 要点 | 取舍 |

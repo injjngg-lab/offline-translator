@@ -683,6 +683,50 @@
      "unit": "ms"
     }
    }
+  },
+  {
+   "round": "D-008L-改前",
+   "date": "2026-12-17",
+   "source": "host-mt-zh2lo",
+   "commit": "2cbcb59",
+   "ref": null,
+   "note": "本机 4 线程 Hy-MT3-1.8B Q4_K_M 贪心+上文，口语对话中→老挝 120 句（tests/mt_fleurs dlg），同一台机器先后跑；译文 120/120 相同",
+   "metrics": {
+    "mt_zh2lo_sentence_ms": {
+     "value": 5598.4,
+     "unit": "ms"
+    },
+    "mt_zh2lo_first_ms": {
+     "value": 351.7,
+     "unit": "ms"
+    },
+    "mt_tokens_per_step": {
+     "value": 1.0,
+     "unit": "x"
+    }
+   }
+  },
+  {
+   "round": "D-008L",
+   "date": "2026-12-17",
+   "source": "host-mt-zh2lo",
+   "commit": "c2d30ed",
+   "ref": null,
+   "note": "本机 4 线程 Hy-MT3-1.8B Q4_K_M 贪心+上文，口语对话中→老挝 120 句（tests/mt_fleurs dlg），同一台机器先后跑；译文 120/120 相同",
+   "metrics": {
+    "mt_zh2lo_sentence_ms": {
+     "value": 4362.7,
+     "unit": "ms"
+    },
+    "mt_zh2lo_first_ms": {
+     "value": 369.0,
+     "unit": "ms"
+    },
+    "mt_tokens_per_step": {
+     "value": 2.028,
+     "unit": "x"
+    }
+   }
   }
  ]
 }
