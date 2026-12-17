@@ -309,6 +309,9 @@ def cmd_mt(a):
             annotate(r)
     tiers, conds = set(a.mt_tiers.split(",")), set(a.mt_conds.split(","))
     rows = [r for r in rows if r["tier"] in tiers and r["cond"] in conds]
+    if a.mt_rates:   # 只翻合成台词的这几档语速（台词多、条件多时省时间；真人录音没有语速档，不受影响）
+        rates = set(a.mt_rates.split(","))
+        rows = [r for r in rows if r["source"] != "synth" or r.get("rate") in rates]
     # 真人语料：只翻有人工参考译文的（A 档，12-14 用户要求翻译打分只用人工参考），最多 mt_ref 句；
     # 没有人工参考的（B/C 档）只算识别分，除非 --mt-noref > 0（每个语料翻多少句，以正确原文的译文当参考，只看识别带来的偏差）
     rng = random.Random(11)
@@ -713,6 +716,7 @@ def main():
     p.add_argument("--threads", type=int, default=os.cpu_count() or 4)
     p.add_argument("--mt-tiers", default="standard")
     p.add_argument("--mt-conds", default=",".join(ALL_CONDS))
+    p.add_argument("--mt-rates", default="", help="只翻合成台词的这几档语速（如 n；空 = 全部）")
     p.add_argument("--mt-ref", type=int, default=400, help="有参考译文的真人语料最多翻多少句（按原文去重）")
     p.add_argument("--mt-noref", type=int, default=0, help="没有人工参考译文的真人语料每个语料翻多少句（默认 0：只算识别分）")
     p.add_argument("--no-context", dest="context", action="store_false")
