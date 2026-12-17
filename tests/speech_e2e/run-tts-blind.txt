@@ -1,0 +1,4 @@
+engines=omni-real omni-expresso chatterbox kokoro phonon maya1 orpheus
+n=0
+# D-011 英语合成语音盲比（用户 12-17：“合成终究不如真人的”）：各引擎念同样 24 句（20 句亲密 + 4 句像亲密的普通话），
+# 比 UTMOS / DNSMOS / 回听错误率 / 语速，真人口语（EdAcc、AMI）当参照；改这个文件推送就重跑
