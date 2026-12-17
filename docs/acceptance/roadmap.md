@@ -310,6 +310,19 @@ D-005 做完后的缺口分三块，排序按它们来：
 | 让文本判断不怕识别错：[用预训练模型生成“像识别错误”的训练样本](https://arxiv.org/abs/2103.13610)、[Telephonetic](https://arxiv.org/pdf/1906.05678)（按读音相近替换）、[用识别候选网格做上下文](https://arxiv.org/pdf/2401.02921) | 共同点：训练时就让判断模型见过识别错误后的写法，而不是只在干净文字上训练 | **用思路（D-006 第 9 项）**：我们有现成的合成→识别流水线，直接把训练台词过一遍识别当训练样本，比按读音造假错误更真；候选网格不用（多数识别模型只出一个结果） |
 | CensorChat（上轮已记）复查 | 判断单位是“上一句 + 这一句”；标签靠多个大模型投票 | 和云端在跑的“带上一句版”微调是同一思路，结果出来再定（D-006 第 4 项） |
 
+### D-010 第 ③ 项：日/越暗示句的专用打分模型（12-16 查）
+
+| 资料 | 要点 | 取舍 |
+| --- | --- | --- |
+| llama.cpp（App 用的 b13002）能转、能跑的编码器结构：`conversion/bert.py` 里登记了 BERT、DistilBERT、RoBERTa、XLM-RoBERTa、NomicBERT、NeoBERT、EuroBERT、JinaBERT、ModernBERT（含 mmBERT 分词） | 手机上复用现有 llama.cpp，不加新运行库，底模只能从这些结构里挑；RoBERTa 只认 tokenizer.json 的 BPE 分词 | **决定候选范围** |
+| [multilingual-e5-base](https://huggingface.co/intfloat/multilingual-e5-base)（XLM-R base，12 层 768 维，2.8 亿参数，Q8 约 290 MB） | 和现在的 e5-small 同一套分词（XLM-R 词表，有日文、越南文、老挝文），计算量约 4 倍，手机每句估计 20–30 ms（e5-small 5–7 ms），在 50 ms 以内；注意它是真 XLM-R，位置从 2 起，**转 GGUF 不能打 e5-small 那个“不裁位置表”补丁** | **用（第一方案 me5b-javi1）**：最稳的升级，转换和推理代码都不用改 |
+| [mmBERT](https://huggingface.co/blog/mmbert)（ModernBERT 多语版，small 1.4 亿 / base 3.07 亿，Gemma 2 分词，2025） | 论文说 XNLI 等多语分类明显好过 XLM-R base；llama.cpp 已登记 mmbert 分词 | **待试（第二方案）**：分词、开头结尾符和 XLM-R 不同，torch 和 llama.cpp 的输入要逐句核对（check_llama 就是干这个的）；e5-base 不够再试 |
+| 日语专用：[ruri-v3](https://huggingface.co/cl-nagoya/ruri-v3-130m)（ModernBERT-Ja，30M–310M，SentencePiece 分词，Apache-2.0，JMTEB 74.5–77.2） | 日语检索最强的一档小模型；但 llama.cpp 的 ModernBERT 只走 BPE 分词，ruri 的 SentencePiece（Unigram）分词大概率转不了；只懂日语，上文里的中文对方话看不太懂 | **暂不用**：要改转换脚本，风险大；多语底模不够时再试 |
+| 越南语专用：PhoBERT（[VinAI](https://huggingface.co/vinai/phobert-base-v2)） | 要先用 VnCoreNLP 分词（Java），fastBPE 词表，llama.cpp 转不了，手机上也不想多一个 Java 分词器 | **不用** |
+| 越南语：[halong_embedding](https://huggingface.co/hiieu/halong_embedding)（由 multilingual-e5-base 在 10 万越南语问答上续训） | 结构和 e5-base 完全一样（可以直接换底模），但续训的是检索，不是口语/亲密语境 | **备选**：只在越南语单独训一版时换它当底模 |
+| 委婉/暗示说法识别（[FigLang 2024 多语委婉语检测](https://aclanthology.org/2024.figlang-1.10.pdf)：XLM-R 微调 + 相关任务集成） | 开发集 91–96%，测试集掉到 69%，主要因为测试里全是没见过的委婉说法——和我们“调规则台词 ↔ 封存盲测”差距同一个原因 | **用思路**：多补不同说法的暗示台词（数据多样性比模型更要紧），所以第二版补了日/越暗示正例 ja/vi.pos3 |
+| 难反例挖掘（训练中用当前模型找分最高的普通句当反例，检索、分类里通用做法） | 正对“字幕每十万句 ≤1”卡住扣分的那一小撮像亲密话的普通字幕 | **用**：finetune.py `--mine`，第 2 轮起每语加 1200 句；风险是字幕里真的调情句也被当反例（看过：字幕流误触发里一半本来就是情色台词，如“愛撫のプロさ”“Quần của em sẽ được cởi bỏ từng phần một”） |
+
 ### D-010 第 ④ 项：入口测试新台词合成语音（12-16 查）
 
 | 资料 | 要点 | 取舍 |
