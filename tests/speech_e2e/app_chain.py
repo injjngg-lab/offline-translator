@@ -190,35 +190,46 @@ GATE_HANG = 6         # 前后各留 6 帧（150 ms）不切，保护轻声开�
 GATE_DROP_DB = None
 
 
+def gate_bounds(s, frame=400):
+    """一段录音按音量切旁人说话后保留的 [起, 止)（采样点）。规则见 loudness_gate；和 App 的 AudioGate.bounds 一致（AsrPostMirrorTest 核对）。
+    不到 4 帧返回 None（不切）。百分位按 numpy 默认的线性插值。"""
+    n = len(s) // frame
+    if n < 4:
+        return None
+    e = np.asarray(s[:n * frame], dtype=np.float64).reshape(n, frame)
+    db = 10 * np.log10((e * e).mean(axis=1) + 1e-10)
+    lv = float(np.percentile(db, 90))
+    on = np.nonzero(db >= lv - GATE_DB)[0]
+    a = max(0, int(on[0]) - GATE_HANG)
+    b = min(n, int(on[-1]) + 1 + GATE_HANG)
+    # 要切掉的那头里真有声音（比整段底噪高 GATE_BG_DB）才切；安静录音前后是静音，不动（m6gate2：干净中文切静音也会让识别结果变 ±0.7）
+    floor = float(np.percentile(db, 10))
+
+    def busy(seg):
+        return len(seg) > 0 and float(np.percentile(seg, 90)) >= floor + GATE_BG_DB
+    if not busy(db[:a]):
+        a = 0
+    if not busy(db[b:]):
+        b = n
+    return a * frame, (b * frame if b < n else len(s)), lv
+
+
 def loudness_gate(segs, frame=400):
     """D-008L 旁边有人说话：手机拿在说话人嘴边，旁人的声音通常比主说话人低 10–20 dB。噪声矩阵里 talker 20 dB 时
-    插字率 28%（往前补的 1 秒、停顿里都是旁人的话被认出来）。做法（只按音量，不要声纹）：
+    插字率 12–19%（往前补的 1 秒、段尾里旁人的话被认出来）。做法（只按音量，不要声纹）：
     1. 每段算 25 ms 帧能量（dB），主体音量 = 第 90 百分位；
-    2. 段首、段尾低于主体音量 GATE_DB 的帧切掉（前后留 GATE_HANG 帧）；
+    2. 段首、段尾低于主体音量 GATE_DB 的帧切掉（前后留 GATE_HANG 帧），而且只在切掉的那头真有声音时才切；
     3. （默认关）整段主体音量比所有段里最响的低 GATE_DROP_DB 的段丢掉——多人对话时会丢掉第三个人的话，所以不开。
     返回新的段列表。"""
     out, levels = [], []
     for s in segs:
-        n = len(s) // frame
-        if n < 4:
+        g = gate_bounds(s, frame)
+        if g is None:
             out.append(s)
             levels.append(None)
             continue
-        e = np.asarray(s[:n * frame], dtype=np.float64).reshape(n, frame)
-        db = 10 * np.log10((e * e).mean(axis=1) + 1e-10)
-        lv = float(np.percentile(db, 90))
-        on = np.nonzero(db >= lv - GATE_DB)[0]
-        a = max(0, int(on[0]) - GATE_HANG)
-        b = min(n, int(on[-1]) + 1 + GATE_HANG)
-        # 要切掉的那头里真有声音（比整段底噪高 GATE_BG_DB）才切；安静录音前后是静音，不动（m6gate2：干净中文切静音也会让识别结果变 ±0.7）
-        floor = float(np.percentile(db, 10))
-        busy = lambda seg: len(seg) > 0 and float(np.percentile(seg, 90)) >= floor + GATE_BG_DB
-        if not busy(db[:a]):
-            a = 0
-        if not busy(db[b:]):
-            b = n
-        out.append(s[a * frame:(b * frame if b < n else len(s))])
-        levels.append(lv)
+        out.append(s[g[0]:g[1]])
+        levels.append(g[2])
     top = max([v for v in levels if v is not None], default=None)
     if top is None or GATE_DROP_DB is None:
         return out

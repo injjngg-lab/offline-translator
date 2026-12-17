@@ -1,5 +1,6 @@
 package com.offlinetranslator.app
 
+import com.offlinetranslator.app.asr.AudioGate
 import com.offlinetranslator.app.asr.AudioSnr
 import com.offlinetranslator.app.asr.EnglishAsrFixer
 import com.offlinetranslator.app.asr.SpeechRecognizer
@@ -82,6 +83,22 @@ class AsrPostMirrorTest {
             val got = AudioSnr.estimate(x)
             if (o.isNull("out")) assertEquals("第 $k 条", null, got)
             else assertEquals("第 $k 条", o.getDouble("out"), got!!, 0.011)
+        }
+    }
+
+    @Test fun gate() {
+        val arr = root.getJSONArray("gate")
+        assertTrue(arr.length() > 0)
+        for (k in 0 until arr.length()) {
+            val o = arr.getJSONObject(k)
+            val amps = o.getJSONArray("amps").let { a -> List(a.length()) { a.getInt(it) } }
+            val x = FloatArray(o.getInt("n")) { snrSample(it, o.getInt("seed"), amps) }
+            val got = AudioGate.bounds(x)
+            if (o.isNull("out")) assertEquals("第 $k 条", null, got)
+            else {
+                val e = o.getJSONArray("out")
+                assertEquals("第 $k 条", listOf(e.getInt(0), e.getInt(1)), got!!.toList())
+            }
         }
     }
 

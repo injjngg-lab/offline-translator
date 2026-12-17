@@ -86,7 +86,19 @@ def main():
                           (5, [1000, 1500, 2000], 6000), (6, [5000], 1999), (7, [25000, 10, 25000, 10, 25000], 20000)]:
         x = np.array([snr_sample(i, seed, amps) for i in range(n)], dtype=np.float32)
         snr.append({"seed": seed, "amps": amps, "n": n, "out": ac.estimate_snr(x)})
-    out = {"snr": snr, "english_fix": [{"text": t, "out": ac.english_fix(t)} for t in dict.fromkeys(en)], "cleanup": cleanup,
+    # D-008L：旁人说话按音量切段首尾（gate_bounds）。每帧幅度一个数，帧数 = len(amps)，n = 帧数 × 400 + 余数
+    gate = []
+    for seed, amps, extra in [(11, [800, 40] * 6 + [20000] * 20 + [800, 40] * 6, 0),          # 两头有旁人声音：切
+                              (12, [10] * 8 + [20000] * 20 + [10] * 8, 123),                       # 两头静音：不切
+                              (13, [20000] * 30, 0),                                               # 全是说话：不切
+                              (14, [3000, 200] * 6 + [20000] * 16 + [10] * 10, 50),                      # 头有声、尾静音：只切头
+                              (15, [20000] * 3, 0),                                                # 不到 4 帧
+                              (16, [500, 500, 6000, 30000, 30000, 2500, 30000, 30000, 900, 900, 900, 900, 900, 900, 900, 900], 7)]:
+        n = len(amps) * 400 + extra
+        x = np.array([snr_sample(i, seed, amps) for i in range(n)], dtype=np.float32)
+        g = ac.gate_bounds(x)
+        gate.append({"seed": seed, "amps": amps, "n": n, "out": None if g is None else [g[0], g[1]]})
+    out = {"snr": snr, "gate": gate, "english_fix": [{"text": t, "out": ac.english_fix(t)} for t in dict.fromkeys(en)], "cleanup": cleanup,
            "pick_lang": pick, "pick_lang_whisper": whisper, "pick_lang_whisper_checked": checked, "pick_lang_assisted": assisted, "is_unclear": unclear, "join": joins,
            "arabic": [{"text": t, "out": ac.has_arabic_script(t)} for t in ["یह कितने کا ہै", "यह कितने का है", "سلام", "ی"]]}
     p = ROOT / "app/src/test/resources/asr_post_expected.json"
