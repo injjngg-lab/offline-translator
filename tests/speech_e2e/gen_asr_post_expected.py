@@ -18,6 +18,12 @@ def rows(p):
     return [json.loads(l) for l in p.read_text("utf-8").splitlines() if l.strip()] if p.exists() else []
 
 
+def snr_sample(i, seed, amps, frame=400):
+    """测信噪比用的确定性信号：整数伪随机 × 每帧幅度（和 AsrPostMirrorTest.snrSample 一致）"""
+    v = (i * 7919 + seed * 104729) % 2001 - 1000
+    return v * amps[(i // frame) % len(amps)] / 1000.0 / 32768.0
+
+
 def main():
     en = [r["asr"] for r in rows(ROOT / "tests/asr_correct/cases.jsonl") if r.get("lang") == "en"]
     en += [r["text"] for r in rows(HERE / "scripts/en.jsonl")][:400]
@@ -73,7 +79,14 @@ def main():
                        ("th", "สวัสดีครับ", "ไปไหน"), ("vi", "Xin chào.", "bạn khỏe không"), ("hi", "नमस्ते।", "कैसे हो"),
                        ("ms", "Okay lah", "jom"), ("en", "", "x"), ("en", "x", "")]:
         joins.append({"lang": lang, "a": a, "b": b, "out": ac.join_two(a, b, lang)})
-    out = {"english_fix": [{"text": t, "out": ac.english_fix(t)} for t in dict.fromkeys(en)], "cleanup": cleanup,
+    # D-007L：粗估信噪比（老挝语安静时换模型）。信号按公式生成，Kotlin 测试用同一公式造同样的数（float32）
+    import numpy as np
+    snr = []
+    for seed, amps, n in [(1, [3000], 8000), (2, [20000, 200], 12000), (3, [8000, 8000, 50], 16000), (4, [100, 30000, 30000, 30000], 16400),
+                          (5, [1000, 1500, 2000], 6000), (6, [5000], 1999), (7, [25000, 10, 25000, 10, 25000], 20000)]:
+        x = np.array([snr_sample(i, seed, amps) for i in range(n)], dtype=np.float32)
+        snr.append({"seed": seed, "amps": amps, "n": n, "out": ac.estimate_snr(x)})
+    out = {"snr": snr, "english_fix": [{"text": t, "out": ac.english_fix(t)} for t in dict.fromkeys(en)], "cleanup": cleanup,
            "pick_lang": pick, "pick_lang_whisper": whisper, "pick_lang_whisper_checked": checked, "pick_lang_assisted": assisted, "is_unclear": unclear, "join": joins,
            "arabic": [{"text": t, "out": ac.has_arabic_script(t)} for t in ["یह कितने کا ہै", "यह कितने का है", "سلام", "ی"]]}
     p = ROOT / "app/src/test/resources/asr_post_expected.json"

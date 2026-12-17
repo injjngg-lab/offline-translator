@@ -21,6 +21,7 @@ jobs:
     outputs:
       matrix: ${{ steps.m.outputs.matrix }}
       label: ${{ steps.m.outputs.label }}
+      reuse: ${{ steps.m.outputs.reuse }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -34,6 +35,7 @@ jobs:
       - id: m
         run: |
           echo "label=$(grep -oP '^label=\K.*' $RUN)" >> $GITHUB_OUTPUT
+          echo "reuse=$(grep -oP '^teacher_run=\K.*' $RUN || true)" >> $GITHUB_OUTPUT   # 复用以前那次的老师译文（跳过老师翻译）
           echo "matrix=$(ls shards | sed 's/\.jsonl$//' | python3 -c 'import json,sys;print(json.dumps({"shard":[l.strip() for l in sys.stdin if l.strip()]}))')" >> $GITHUB_OUTPUT
           cat $GITHUB_OUTPUT
       - uses: actions/upload-artifact@v4
@@ -41,6 +43,7 @@ jobs:
 
   teacher:
     needs: prep
+    if: needs.prep.outputs.reuse == ''
     runs-on: ubuntu-latest
     timeout-minutes: 330
     strategy:
@@ -90,12 +93,16 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - uses: actions/download-artifact@v4
+        if: needs.prep.outputs.reuse == ''
         with: { pattern: 'distill-t-*', merge-multiple: true, path: teach }
+      - uses: actions/download-artifact@v4
+        if: needs.prep.outputs.reuse != ''
+        with: { pattern: 'distill-t-*', merge-multiple: true, path: teach, run-id: '${{ needs.prep.outputs.reuse }}', github-token: '${{ github.token }}' }
       - name: 拼训练样本
         run: |
           get() { grep -oP "^$1=\K.*" $RUN; }
           L=${{ needs.prep.outputs.label }}
-          python3 tests/distill/build_train.py --in 'teach/*.jsonl' --bt $(get bt) --bt-lo $(get bt_lo) --out distill-$L-train.jsonl | tee -a "$GITHUB_STEP_SUMMARY"
+          N=$(get noise || true); python3 tests/distill/build_train.py --in 'teach/*.jsonl' --bt $(get bt) --bt-lo $(get bt_lo) --noise ${N:-0} --out distill-$L-train.jsonl | tee -a "$GITHUB_STEP_SUMMARY"
       - name: 装训练环境、下载 1.8B 原版权重
         run: |
           df -h . | tail -1
@@ -112,10 +119,11 @@ jobs:
           python3 tests/distill/train_lora.py --model hf --data distill-${{ needs.prep.outputs.label }}-train.jsonl --out merged \
             --minutes $(get minutes) --top-layers $(get top) --rank $(get rank) --lr $(get lr) 2>&1 | tee train.log | grep -v "it/s\]"
           cat merged/distill_info.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: distill-lora, path: merged-lora, retention-days: 30 }
       - name: 转 GGUF、量化 Q4_K_M、上传
         run: |
           L=${{ needs.prep.outputs.label }}
-          for f in chat_template.jinja special_tokens_map.json generation_config.json; do [ -f merged/$f ] || [ ! -f hf/$f ] || cp hf/$f merged/; done
           rm -rf hf
           ABIS="" ./scripts/fetch-deps.sh > /dev/null
           LC=app/src/main/cpp/llama.cpp

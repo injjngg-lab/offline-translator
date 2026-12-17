@@ -68,8 +68,8 @@ class PerfBenchmarkTest {
         private val testdata get() = File(ci, "testdata")
         private val resultFile get() = File(ci, "perf/perf-results.json")
 
-        /** 识别线程数与 App 里一致（ConversationController：最多 2 线程） */
-        private val asrThreads get() = minOf(2, app.settings.threads)
+        /** 识别线程数上限与 App 里一致（ConversationController；小转写器内部仍最多 2 线程） */
+        private val asrThreads get() = SpeechRecognizer.threadCap(app.settings.threads)
         /** 朗读线程数与 App 里一致（ConversationController 给 Speaker 的是 2） */
         private const val TTS_THREADS = 2
 
