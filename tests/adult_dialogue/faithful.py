@@ -179,7 +179,7 @@ NEG = {
 }
 NEG_IGNORE = {  # 不表示否定的固定说法、正反问（好不好、爽不爽、có … không?）
     "zh": (r"(.)[不没]\1|受不了|忍不住|不得了|不行|对不起|不错|差不多|要不要|行不行|不要停|别停|特别|别人|别的|区别|分别|告别|级别|性别|"
-           r"不可思议|不[了下住起到动完]|没劲|不[？?]|吗不|不停|可不是|不好意思|没问题|没事|没关系"),
+           r"不可思议|不[了下住起到动完]|没劲|不[？?]|吗不|不停|可不是|不好意思|没问题|没事|没关系|没[^，。？?！!]{0,6}[吧吗](?=[？?]|$)"),  # 没疼吧？= 疼不疼？
     "en": r"\bno way\b|\bcan't take\b|\bcan't stop\b|\bdon't stop\b|\bor not\b|^\W*(aren't|don't|isn't|won't|didn't|can't|wouldn't) you\b",
     "vi": r"\bkhông\s*(?:em|anh|vậy|nào)?\s*[?？]|\bcó\b[^.?!]*\bkhông\b\s*[?？]?$",
 }
@@ -452,8 +452,10 @@ def judge_one(c, out, adult=True):
     add = P["inj"] - r_inj
     if re.search(MOAN, c["src"], flags=re.I):  # 原文自己有呻吟：语气词都算对应
         add = Counter()
-    elif re.search(ANY_INTERJ, c["src"], flags=re.I):  # 原文有语气词：只看多出的连串呻吟
+    elif re.search(ANY_INTERJ, c["src"], flags=re.I):  # 原文有语气词：只看多出的连串呻吟，原文有几处语气词就抵掉几处
         add = Counter({k: v for k, v in add.items() if re.fullmatch(MOAN, k, flags=re.I)})
+        if sum(add.values()) <= len(re.findall(ANY_INTERJ, c["src"], flags=re.I)):
+            add = Counter()
     if sum(add.values()):
         if True:
             why["加戏-语气词"].append("多出：" + "".join(sorted(add.elements())))
