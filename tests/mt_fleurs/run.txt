@@ -6,7 +6,14 @@
 
 # lk1（12-17 D-008L）：查表投机提速（老挝文按字节切词元，查 app 资源 mt/lookup-lo.txt 猜后 3 个、一次验证）。同一模型贪心+上文，ctx vs ctxlk：
 # 通过条件 = 译文逐字相同（或 COMET 差 ≤0.1），中→老挝每句耗时降；泰/印地不变慢
-label=lk1
+# label=lk1
+# data=dlg
+# langs=lo,th,hi
+# cfgs=q4g:120:ctx,q4g:120:ctxlk
+
+# dist3lo（12-17 D-008L）：老挝专用微调 s2lo2（7B 新翻 2500 句中→老挝 + 回译带声调噪声，训顶上 16 层秩 32）对比同工具量化的原版，口语对话老挝两个方向，贪心+上文
+# 通过条件 = 中→老挝 +2 以上、老挝→中不降；过了再跑 G-general 外溢
+label=dist3lo
 data=dlg
-langs=lo,th,hi
-cfgs=q4g:120:ctx,q4g:120:ctxlk
+langs=lo
+cfgs=selfq4g:120:ctx,dist-s2lo2g:120:ctx
