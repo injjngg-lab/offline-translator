@@ -86,7 +86,8 @@ class Ctx:
         return self.observe(text, lang, now)
 
     def scores(self, text, lang):
-        """这句话的 (校准分, 热度扣分, 字面分, 判“话题换了”用的分)：字面分和看上下文的分（这语言接了的话）取较大的，
+        """这句话的 (校准分, 热度扣分, 字面分, 判“话题换了”用的分)：字面分和看上下文的分（这语言接了的话）取较大的
+        （设了 veto 的语言上下文分低于 veto 时只用上下文分），
         扣分用这语言自己的；“听错字”只看字面分；“长句话题换了”平时看字面分，看上下文的分有把握（≥HEAT_EXIT_FT）时看它——
         看上下文的分会被前面的亲密话带高，一律用它普通长句退不出来（场景“成人对话后一句犹犹豫豫的长句”，那句 0.69），
         一律只看字面分泰语的长床上话又老被清零（第二版试算暗示句盲测 72→50%）。"""
@@ -96,7 +97,11 @@ class Ctx:
             return c, HEAT_OFF, c, c
         if c is None:
             return cf, intimacy_ft.off(lang), cf, cf
-        return max(c, cf), intimacy_ft.off(lang), c, (cf if cf >= HEAT_EXIT_FT else c)
+        # D-010 veto（越南语）：看上下文的分很低（这句在这上文里明显不像亲密话）时用它、不用字面分——
+        # 字幕里“松绑”“老兄”这类字面撞车词靠它压住；“听错字”“长句话题换了”照旧看字面分
+        v = intimacy_ft.veto(lang)
+        cc = cf if (v is not None and cf < v) else max(c, cf)
+        return cc, intimacy_ft.off(lang), c, (cf if cf >= HEAT_EXIT_FT else c)
 
     def _observe(self, text, lang, now):
         own = adult_lexicon.is_adult(text, lang)
