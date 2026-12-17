@@ -310,14 +310,17 @@ def do_eval(args):
                 err = (d_ + i_ + s_, len(rt))
             td = trimmed_dur(x, sr)
             rows.append({"engine": e, "id": m["id"], "cat": m.get("cat"), "style": m.get("style"), "voice": m.get("voice"),
-                         "utmos": round(u, 3), "ovrl": round(dn["ovrl_mos"], 3), "sig": round(dn["sig_mos"], 3),
-                         "bak": round(dn["bak_mos"], 3), "p808": round(dn["p808_mos"], 3), "hyp": hyp,
+                         "utmos": round(float(u), 3), "ovrl": round(float(dn["ovrl_mos"]), 3),
+                         "sig": round(float(dn["sig_mos"]), 3), "bak": round(float(dn["bak_mos"]), 3),
+                         "p808": round(float(dn["p808_mos"]), 3), "hyp": hyp,
                          "err_n": err[0] if err else None, "ref_n": err[1] if err else None,
-                         "words": te.words(m["text"]), "tdur": round(td, 2), "wps": round(te.words(m["text"]) / max(td, .1), 2),
+                         "words": te.words(m["text"]), "tdur": round(float(td), 2), "wps": round(te.words(m["text"]) / max(float(td), .1), 2),
                          "rtf": m.get("rtf")})
         print(f"  {e}：{len(lst)} 条已评", flush=True)
     os.makedirs(args.report, exist_ok=True)
-    synth.write_jsonl(os.path.join(args.report, "rows.jsonl"), rows)
+    with open(os.path.join(args.report, "rows.jsonl"), "w", encoding="utf-8") as f:
+        for r in rows:
+            f.write(json.dumps(r, ensure_ascii=False, default=float) + "\n")
     stats = {}
     for e in sets:
         for sub, f in (("all", lambda r: True), ("intimate", lambda r: r["cat"] == "intimate"),
@@ -341,7 +344,7 @@ def do_eval(args):
             with open(sp) as f:
                 stats.setdefault(e, {})["synth"] = json.load(f)
     with open(os.path.join(args.report, "stats.json"), "w", encoding="utf-8") as f:
-        json.dump(stats, f, ensure_ascii=False, indent=1)
+        json.dump(stats, f, ensure_ascii=False, indent=1, default=float)
     md = ["# 英语合成语音盲比（客观代理指标）", "",
           "| 引擎 | 句数 | UTMOS | DNSMOS 总分 | DNSMOS 语音 | P.808 | 回听词错误率 | 语速 词/秒 | 实时率(CPU) |",
           "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
