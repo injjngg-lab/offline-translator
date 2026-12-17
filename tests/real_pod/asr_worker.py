@@ -43,9 +43,19 @@ with open(out + ".jsonl", "w", encoding="utf-8") as f, tempfile.TemporaryDirecto
                     continue
                 segs, _ = m.transcribe(load(wav), language=j["lang"], beam_size=5, vad_filter=True,
                                        word_timestamps=True, condition_on_previous_text=False)
+                audio = load(wav)
                 res = [{"t0": round(s.start, 2), "t1": round(s.end, 2), "text": s.text.strip(),
                         "words": [[round(w.start, 2), round(w.end, 2), w.word, round(w.probability, 3)] for w in (s.words or [])]}
                        for s in segs]
+                if j.get("keep_audio"):  # 训练用：按分段存句子音频（随结果一起加密）
+                    os.makedirs(out + "_wav", exist_ok=True)
+                    for k, r in enumerate(res):
+                        if 1.0 <= r["t1"] - r["t0"] <= 25:
+                            seg = audio[int(max(0, r["t0"] - 0.15) * 16000):int((r["t1"] + 0.25) * 16000)]
+                            r["wav"] = f"{j['id']}-{k:04d}.wav"
+                            with wave.open(os.path.join(out + "_wav", r["wav"]), "wb") as wf:
+                                wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(16000)
+                                wf.writeframes((np.clip(seg, -1, 1) * 32767).astype(np.int16).tobytes())
                 f.write(json.dumps({"id": j["id"], "segments": res}, ensure_ascii=False) + "\n")
             else:
                 s0 = max(0.0, j["t0"] - 0.2)
@@ -59,6 +69,8 @@ with open(out + ".jsonl", "w", encoding="utf-8") as f, tempfile.TemporaryDirecto
             print("fail", j["id"], type(e).__name__, file=sys.stderr)
 print(f"shard {shard}: {ok}/{len(jobs)} done")
 # 加密：随机对称密钥加密结果，再用公钥加密对称密钥
+if os.path.isdir(out + "_wav"):
+    subprocess.run(f"tar cf {out}.tar {out}.jsonl {out}_wav && rm -rf {out}_wav && mv {out}.tar {out}.jsonl", shell=True, check=True)
 subprocess.run(f"openssl rand -hex 32 > {out}.k && openssl enc -aes-256-cbc -pbkdf2 -salt -in {out}.jsonl -out {out}.enc -pass file:{out}.k "
                f"&& openssl pkeyutl -encrypt -pubin -inkey tests/real_pod/result_pub.pem -in {out}.k -out {out}.k.enc && rm {out}.jsonl {out}.k",
                shell=True, check=True)
