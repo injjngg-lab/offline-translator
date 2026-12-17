@@ -369,6 +369,46 @@ D-005 做完后的缺口分三块，排序按它们来：
 | 本项目 12-14 全量合成（synth-*.tar.gz，n/f/vf 三档） | CPU 实时率约 10，每条约 50 秒；12-14 全量 46 分片约 4 小时、占满并发让主线打包排队 | **用、但省算力**：新台词只合成常速 n 一档（入口测试看“从录音能不能进语境”，快语速档留给老台词）；--sets 只合成新三组、老台词沿用；矩阵 max-parallel 6 |
 | 合成工作流多个分片同时启动 | huggingface.co 查模型版本被限流 429（zh 分片因此失败；HF 缓存键实际没命中，每个分片都要现下 OmniVoice） | 加自动重试；模型以后可考虑放进 model-mirror 免得每次连 HF |
 
+### D-011：英语测试语音换更像真人的合成引擎（12-17 查；用户：“合成终究不如真人的”“用最拟人的英语语音快速读出来，然后测试”）
+
+查了什么：2026 年 12 月的开源合成排行（Artificial Analysis 开源权重榜、TTS Arena、offlinetts 月度汇总）、各候选的模型卡（许可、大小、CPU 能不能跑、有没有笑/叹气/耳语/喘这类标签、能不能克隆）、成年真人情感录音（PR #17 第二轮调研推荐的 Expresso）、不靠人耳的自然度打分（UTMOS、DNSMOS）。
+
+| 候选 | 要点（许可 / 大小 / 语气控制 / CPU） | 取舍 |
+| --- | --- | --- |
+| OmniVoice（现用，k2-fsa） | Apache-2.0；克隆真人音色；支持 `[laughter]` `[sigh]` 和 whisper 风格；CPU 实时率 6–22 | **对照组**（现用真人音色）+ **变体**：克隆 Expresso 成年演员的耳语/笑着说片段、句首加标签 |
+| [Chatterbox Turbo](https://huggingface.co/ResembleAI/chatterbox-turbo)（Resemble AI，2025-12） | MIT；350M；10 秒参考克隆；`[laugh]` `[chuckle]` `[sigh]` `[gasp]` 等；输出带听不见的水印；CPU 能跑 | **进盲比**：克隆 Expresso 参考 + 标签 |
+| [Kokoro 82M](https://huggingface.co/hexgrad/Kokoro-82M) | Apache-2.0；开源榜前十（ELO 1060）；CPU 极快；只有预置音色，没有语气标签、不能克隆 | **进盲比**（“干净自然”的代表） |
+| [Phonon 31M](https://huggingface.co/gradium/phonon-31m-en)（Gradium，2026-10） | Apache-2.0；开源榜第 5（ELO 1104，高过 Kokoro）；CPU 很快；约 100 个预置音色；开源版不能克隆、没有语气标签 | **进盲比** |
+| [Maya1](https://huggingface.co/maya-research/maya1)（3.3B Llama + SNAC） | Apache-2.0；20 种标签含 `<whisper>` `<giggle>` `<sigh>` `<exhale>`；用文字描述音色（描述里写明 20 多岁/30 出头）；官方要 16 GB 显卡，CPU 只能用社区 GGUF + llama.cpp | **进盲比**（小样，看 CPU 慢多少） |
+| Orpheus 3B | Llama 3.2 许可；预置音色 tara/leo 等；`<laugh>` `<sigh>` `<gasp>` `<groan>`；和 Maya1 同一套解码 | **进盲比**（顺带，代码同 Maya1） |
+| Fish Audio S2 Pro（5B）/ Fish Audio Drama 3（35B） | 表现力最强一档（S2 有 `[moaning]` `[panting]` `[whisper]` 等上万种自由描述标签，Drama 3 排开源榜第一）；Fish 研究许可（非商用）；只有显卡数据 | **不测**：CPU 跑不动 5B/35B，Actions 没显卡；用户不让用付费接口 |
+| Breeze TTS 2 | 开源榜第 2–3；要 12 GB 以上 N 卡；权重非商用 | **不测**（没显卡） |
+| Higgs Audio v2/v3、Step Audio EditX、VibeVoice 1.5B、IndexTTS2、Kyutai TTS 1.6B | 都是 1.5B–6B、按显卡设计；VibeVoice 原仓库因滥用被微软撤下；IndexTTS2 / CosyVoice 以中文为主 | **不测**（CPU 太慢；有显卡再试 Higgs/IndexTTS2） |
+| Dia / Dia2（Nari Labs，1–2B，Apache-2.0） | 双人对话、英语；Dia2 文档没写非语言标签，靠前缀音频定音色；CPU 能跑但慢 | **本轮不测**：同类里 Maya1 标签更全；下一轮有余力再加 |
+| Zonos v0.1 | Apache-2.0；情绪向量 + 耳语；hybrid 版要显卡，transformer 版 CPU 慢；排名低于 Kokoro | **不测** |
+| 参考音色：[Expresso](https://speechbot.github.io/expresso)（Meta，CC BY-NC 4.0） | 4 位职业演员在录音棚录的，读稿部分有正常/耳语/笑着说/开心等风格；签约演员可确认成年 | **用**：ex01–ex04 各拼 9–15 秒的正常/耳语/笑着说/开心片段当克隆参考；性别按 Parler-TTS Expresso 版的名字（ex01 Jerry、ex02 Elisabeth、ex03 Thomas、ex04 Talia），音高猜不准（ex01 笑着读 197 Hz） |
+| 自然度打分：UTMOS22 strong（SpeechMOS）、DNSMOS（speechmos 包，P.835 + P.808） | 都在朗读/干净语音上训练，**会压低耳语、喘、笑这种有意为之的声音**；所以只当参考，必须和回听错误率、语速、真人口语参照一起看 | **用**（另用 Whisper turbo 回听、词/秒语速；真人口语 EdAcc/AMI 24 句用同一把尺量） |
+| 近讲、被窝闷声、呼吸底噪（PR #17 方案 I） | 不是合成引擎的事，是声学条件 | 本轮不做；整链路现在有干净/外放/嘈杂三种，下一轮可加“近讲闷声”第四种 |
+
+**盲比结果**（tts-blind.yml，run 50010050511 + 50013061885 + 评测 50043950240；同样 24 句 = 20 句亲密 + 4 句像亲密的普通话；CPU 4 核；真人口语参照 = real-en 里 EdAcc/AMI 24 句）：
+
+| 引擎 | UTMOS | DNSMOS 总分 | 回听错误率 | 语速 词/秒 | 实时率 | 亲密句 / 普通句 UTMOS |
+| --- | --- | --- | --- | --- | --- | --- |
+| Phonon 31M | 4.35 | 3.33 | 2.0% | 3.26 | 0.15 | 4.35 / 4.37 |
+| Kokoro 82M | 4.31 | 3.35 | 1.3% | 4.06 | 0.47 | 4.31 / 4.34 |
+| Orpheus 3B（Q8） | 3.65 | 3.31 | 4.3% | 2.45 | 10.8 | 3.69 / 3.43 |
+| Maya1 3B（Q6） | 3.55 | 3.31 | 3.0% | 1.89 | 12.0 | 3.40 / 4.28 |
+| **Chatterbox Turbo + Expresso** | 3.30 | 2.83 | 4.7% | 2.85 | 3.6 | **3.08 / 4.42** |
+| OmniVoice + 真人音色（现用） | 3.22 | 3.10 | 4.7% | 3.19 | 5.8 | 3.21 / 3.31 |
+| OmniVoice + Expresso | 2.95 | 2.54 | 2.0% | 3.19 | 19.4 | 2.74 / 3.95 |
+| **真人口语（参照）** | **2.57** | 2.84 | 17.9% | 3.02 | — | — |
+
+怎么读：自然度预测分是在干净朗读上训练的，**真人口语反而最低（2.57）**，Kokoro/Phonon 拿最高分是因为念得像播音、亲密句和普通句一个腔调（两栏几乎一样）——“分高”≠“像真人在床上说话”。所以按四条选：① 念得对（回听错误率低）；② 语速接近真人口语（3.0 词/秒左右，偏快）；③ 有语气：亲密句明显换了说法（耳语、喘、笑），普通句又自然；④ CPU 跑得动。
+
+**选 Chatterbox Turbo + Expresso 成年演员参考**：普通句 UTMOS 4.42 是所有引擎里最高（正常说话最自然），亲密句降到 3.08（耳语/喘/笑起作用，往真人口语那头靠）；回听 4.7%（念对了）；语速 2.85 和真人 3.02 最接近；实时率 3.6，比现用 OmniVoice 快 1.6 倍；MIT 许可，克隆对象是可确认成年的职业演员。Maya1 语气最丰富但语速太慢（1.89）、CPU 慢 3 倍；Orpheus 不能克隆、语速偏慢、念错略多；Kokoro/Phonon 快而准但像播音、没有语气；OmniVoice + Expresso 语气有但太慢（实时率 19）。小样包（每款同 10 句，每句文件名重新打乱）在共享文件夹 tts-blind/，对照表另存 tts-blind-key/。
+
+结果和选择（批量合成、整链路对比）见本节末尾“D-011 结果”。
+
 ### D-008（12-16 查）
 
 | 资料 | 要点 | 取舍 |
