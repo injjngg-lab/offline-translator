@@ -4,6 +4,9 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-17 15:32 | speech-e2e | [cand-mt-rows-ja.jsonl.gz](speech-e2e/cand-mt-rows-ja.jsonl.gz) | 记录 | 381 KB |
+| 2026-12-17 15:32 | speech-e2e | [cand-mt-ja.json](speech-e2e/cand-mt-ja.json) | 记录 | 0 KB |
+| 2026-12-17 15:32 | speech-e2e | [cand-mt-ja.md](speech-e2e/cand-mt-ja.md) | 记录 | 4 KB |
 | 2026-12-17 15:02 | speech-e2e | [bench-d011-synth2-en-report.md](speech-e2e/bench-d011-synth2-en-report.md) | 报告 | 21 KB |
 | 2026-12-17 15:02 | speech-e2e | [bench-d011-synth2-en-summary.json](speech-e2e/bench-d011-synth2-en-summary.json) | 汇总 | 23 KB |
 | 2026-12-17 14:52 | speech-e2e | [mt-fleurs-dist4lo-items.jsonl.gz](speech-e2e/mt-fleurs-dist4lo-items.jsonl.gz) | 逐条结果 | 155 KB |
@@ -41,9 +44,9 @@
 | 2026-12-17 06:30 | speech-e2e | [real-stats-en.json](speech-e2e/real-stats-en.json) | 记录 | 2 KB |
 | 2026-12-17 02:22 | speech-e2e | [bench-d010-newlines-report.md](speech-e2e/bench-d010-newlines-report.md) | 报告 | 86 KB |
 | 2026-12-17 02:22 | speech-e2e | [bench-d010-newlines-summary.json](speech-e2e/bench-d010-newlines-summary.json) | 汇总 | 90 KB |
-| 2026-12-17 02:19 | speech-e2e | [cand-mt-ja.json](speech-e2e/cand-mt-ja.json) | 记录 | 0 KB |
-| 2026-12-17 02:19 | speech-e2e | [cand-mt-ja.md](speech-e2e/cand-mt-ja.md) | 记录 | 4 KB |
-| 2026-12-17 02:19 | speech-e2e | [cand-mt-rows-ja.jsonl.gz](speech-e2e/cand-mt-rows-ja.jsonl.gz) | 记录 | 381 KB |
+| 2026-12-17 02:19 | speech-e2e | [cand-mt-ja.json@20261217T0219](speech-e2e/cand-mt-ja.json@20261217T0219)（旧版本） | 记录 | 0 KB |
+| 2026-12-17 02:19 | speech-e2e | [cand-mt-ja.md@20261217T0219](speech-e2e/cand-mt-ja.md@20261217T0219)（旧版本） | 记录 | 4 KB |
+| 2026-12-17 02:19 | speech-e2e | [cand-mt-rows-ja.jsonl.gz@20261217T0219](speech-e2e/cand-mt-rows-ja.jsonl.gz@20261217T0219)（旧版本） | 记录 | 381 KB |
 | 2026-12-17 02:12 | speech-e2e | [bench-d010-newlines-lo-report.md](speech-e2e/bench-d010-newlines-lo-report.md) | 报告 | 23 KB |
 | 2026-12-17 02:12 | speech-e2e | [bench-d010-newlines-lo-summary.json](speech-e2e/bench-d010-newlines-lo-summary.json) | 汇总 | 13 KB |
 | 2026-12-17 00:37 | speech-e2e | [mt-fleurs-lk1-items.jsonl.gz](speech-e2e/mt-fleurs-lk1-items.jsonl.gz) | 逐条结果 | 338 KB |

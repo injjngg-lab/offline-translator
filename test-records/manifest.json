@@ -726,12 +726,24 @@
  },
  "speech-e2e/cand-mt-ja.json": {
   "file": "cand-mt-ja.json",
+  "size": 478,
+  "updated_at": "2026-12-17T15:32:47Z"
+ },
+ "speech-e2e/cand-mt-ja.json@20261217T0219": {
+  "file": "cand-mt-ja.json@20261217T0219",
   "size": 476,
+  "superseded": true,
   "updated_at": "2026-12-17T02:19:23Z"
  },
  "speech-e2e/cand-mt-ja.md": {
   "file": "cand-mt-ja.md",
+  "size": 4952,
+  "updated_at": "2026-12-17T15:32:47Z"
+ },
+ "speech-e2e/cand-mt-ja.md@20261217T0219": {
+  "file": "cand-mt-ja.md@20261217T0219",
   "size": 4985,
+  "superseded": true,
   "updated_at": "2026-12-17T02:19:23Z"
  },
  "speech-e2e/cand-mt-ko.json": {
@@ -766,7 +778,13 @@
  },
  "speech-e2e/cand-mt-rows-ja.jsonl": {
   "file": "cand-mt-rows-ja.jsonl.gz",
+  "size": 381451,
+  "updated_at": "2026-12-17T15:32:48Z"
+ },
+ "speech-e2e/cand-mt-rows-ja.jsonl@20261217T0219": {
+  "file": "cand-mt-rows-ja.jsonl.gz@20261217T0219",
   "size": 381117,
+  "superseded": true,
   "updated_at": "2026-12-17T02:19:23Z"
  },
  "speech-e2e/cand-mt-rows-ko.jsonl": {
