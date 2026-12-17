@@ -232,7 +232,9 @@ def cmd_asr(a):
             if all((it["id"], cond, t) in done for t in tiers):
                 continue
             x, nmeta = acoustics.apply_meta(wav, cond, it["id"], pool)
-            segs = ac.vad_segments(x, vad)
+            segs_raw = ac.vad_segments(x, vad)
+            # App 同款：识别前切段首段尾旁人说话（AudioGate.trim），老挝安静判断仍按原段（SpeechRecognizer.quietPackFor）
+            segs = ac.loudness_gate(segs_raw) if ac.GATE_ON else segs_raw
             lid_lang, lid_code = None, ""
             if segs and (lid or sv):
                 longest = max(segs, key=len)
@@ -258,7 +260,7 @@ def cmd_asr(a):
                 pack = ac.pack_for(lang, t)
                 t0 = time.time()
                 used = []
-                for s in segs:
+                for s in segs_raw:
                     q = ac.quiet_pack(lang, s)
                     used.append(q if q in recs else pack)
                 raws = [ac.decode(recs[u], s)[0] for u, s in zip(used, segs)]

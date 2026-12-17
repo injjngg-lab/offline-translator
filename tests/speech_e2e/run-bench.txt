@@ -1,7 +1,7 @@
-langs=lo
-label=d007l-loquiet
+langs=zh en ja ko vi th lo
+label=d008l-gate
 shards=3
 limit_real=600
 comet=true
-# D-007L（12-16 用户选定）：老挝语安静时（估出信噪比 ≥30 dB）用老挝文新模型、否则泰语 Zipformer，按 App 方式整链路复测（G-speech-e2e），
-# 对照 final-jtvl（只用泰语 Zipformer）和 d006l-laoft（只用新模型），看识别、翻译、关键信息、从录音进成人语境
+# D-008L：识别前切段首段尾旁人说话（AudioGate / app_chain.loudness_gate，默认开）后七语整链路复测（G-speech-e2e）。
+# 噪声矩阵 m6gate3：talker 20 dB 中 34.4→31.0、英 41.4→39.1、泰 29.6→28.2，干净不变。这里看真人录音干净/外放/嘈杂是否不退。

@@ -3,6 +3,7 @@
 逐条对应 App 的 Kotlin 代码（改了一边必须改另一边，check_gates.py 的 G-mirror 会查；
 app/src/test/resources/asr_post_expected.json 由 gen_asr_post_expected.py 生成，AsrPostMirrorTest 核对）：
   - vad_segments          ← audio/AudioCapture.kt（Silero 门槛 0.5、停顿 1.0 秒、最短 0.25 秒、最长 25 秒）+ audio/PreRoll.kt（往前补 1 秒）
+  - gate_bounds / loudness_gate ← asr/AudioGate.kt（识别前切段首段尾的旁人说话；SpeechRecognizer 识别和语种判断都用切过的，信噪比用原段）
   - ASR_PACKS / pack_for  ← model/ModelCatalog.kt asrPackFor（标准档 / 高质量档）
   - cleanup               ← asr/SpeechRecognizer.kt cleanup
   - english_fix           ← asr/EnglishAsrFixer.kt
@@ -188,6 +189,8 @@ GATE_HANG = 6         # 前后各留 6 帧（150 ms）不切，保护轻声开�
 # 整段比本次录音里最响的一段低这么多才丢（None = 不丢整段）。用户 12-17：“也不用这么严格，因为可能存在多人对话的情况”
 # → 默认不丢整段：第三个人自己说的一段话音量是他自己的，只切同一段里首尾明显更轻的部分
 GATE_DROP_DB = None
+# App 默认开（D-008L，SpeechRecognizer 识别前 AudioGate.trim）；E2E_GATE=0 关掉做对照
+GATE_ON = os.environ.get("E2E_GATE", "1") != "0"
 
 
 def gate_bounds(s, frame=400):
