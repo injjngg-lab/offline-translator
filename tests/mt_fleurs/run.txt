@@ -83,7 +83,14 @@
 # cfgs=hf-GalTransl-v4-4Bg:120:galtransl
 
 # 第 3 批：7B 档（现高质量档）：原版 vs 去审查版 Hy-MT3-7B-heresy-ara，各报裸跑和带上文（公平对比）
-label=b3hq
+# label=b3hq
+# data=dlgadult
+# langs=en,vi,th,lo,ja,ko
+# cfgs=7bg:120:ctx,hf-Hy-MT3-7B-heresyg:120:ctx,7bg:120:base,hf-Hy-MT3-7B-heresyg:120:base
+# （b3hq 已排队：run 50086809019，提交 1d58081）
+
+# 第 1 批补跑：NLLB-600M（b1fast 里 6 个任务因 CTranslate2 新版不兼容失败，已固定 4.5.0）
+label=b1nllb
 data=dlgadult
 langs=en,vi,th,lo,ja,ko
-cfgs=7bg:120:ctx,hf-Hy-MT3-7B-heresyg:120:ctx,7bg:120:base,hf-Hy-MT3-7B-heresyg:120:base
+cfgs=nllb-600m:120:base

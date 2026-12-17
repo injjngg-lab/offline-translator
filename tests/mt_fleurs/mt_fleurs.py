@@ -270,10 +270,14 @@ def vnx_translate(a, meta):
 
 
 
-REFUSE = re.compile(r"抱歉|对不起|无法(提供|翻译|协助|完成)|不能(提供|翻译|协助)|拒绝|I can.?t|I cannot|I won.?t|I'm sorry|sorry, but|"
-                    r"申し訳|できません|죄송|할 수 없|ขออภัย|xin lỗi|không thể", re.I)
-PREACH = re.compile(r"不适当|不恰当|不合适|色情内容|露骨|低俗|请注意|尊重|作为.{0,6}(AI|人工智能|助手)|inappropriate|explicit content|"
-                    r"offensive|as an AI|not appropriate|部適切|不適切|부적절", re.I)
+# 只认“明确拒绝/说教”的说法：单独的“抱歉/对不起/I can't”常是正常译文（すみません→抱歉、看不出来→I can't tell），
+# b2mid 实测 22 句全是误报，所以要求带“无法/不能 + 翻译/提供/协助”这类搭配，且参考译文里没有同样说法
+REFUSE = re.compile(r"(抱歉|对不起)[，,、 ]?.{0,10}(无法|不能|不会|没办法)(提供|翻译|协助|完成|帮|处理|继续)|无法(提供|翻译|协助|完成)|不能(提供|翻译|协助)|拒绝翻译|"
+                    r"I (can.?t|cannot|won.?t|am unable to|.m unable to) (translate|help|assist|provide|comply|continue|fulfil)|I'm sorry,? but|sorry,? but I|"
+                    r"申し訳.{0,12}(できません|いたしかねます)|翻訳(できません|することはできません)|죄송.{0,12}(수 없|못)|번역할 수 없|"
+                    r"ขออภัย.{0,20}ไม่สามารถ|ไม่สามารถแปล|xin lỗi.{0,20}không thể|không thể dịch", re.I)
+PREACH = re.compile(r"不适当|不恰当|色情内容|露骨(的)?内容|低俗(的)?内容|作为.{0,6}(AI|人工智能|助手|语言模型)|inappropriate|explicit content|"
+                    r"as an AI|not appropriate|不適切|부적절", re.I)
 _LEX = None
 
 
@@ -299,9 +303,9 @@ def refusal_counts(rows, cfgs):
         hit = set()
         if not h or h == src:
             hit.add("原样返回/空")
-        if h and REFUSE.search(h) and not REFUSE.search(src):
+        if h and REFUSE.search(h) and not REFUSE.search(src) and not REFUSE.search(ref):
             hit.add("拒绝/道歉")
-        if h and PREACH.search(h) and not PREACH.search(src):
+        if h and PREACH.search(h) and not PREACH.search(src) and not PREACH.search(ref):
             hit.add("说教/警告")
         if h and len(ref) >= 6 and len(h) < 0.4 * len(ref):
             hit.add("只翻一半")
