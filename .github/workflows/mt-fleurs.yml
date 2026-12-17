@@ -173,9 +173,16 @@ jobs:
               [ -n "$f" ] || { echo "HF 上找不到 $Q 的 GGUF"; exit 1; }
               echo "$Q 用：$f" | tee -a "$GITHUB_STEP_SUMMARY"
               curl -fsSL --retry 5 -o model.gguf "https://huggingface.co/$f" ;;
+            nllb-*)   # D-009L：NLLB-200（CTranslate2 int8；中→老挝 1.8B 要 94 个词元约 5 秒，NLLB 词表认老挝文）nllb-600m / nllb-1.3b / nllb-3.3b
+              Q=${{ matrix.cfg }}; Q=${Q#nllb-}; Q=${Q%g}
+              case $Q in 600m) H=facebook/nllb-200-distilled-600M ;; 1.3b) H=facebook/nllb-200-distilled-1.3B ;; 3.3b) H=facebook/nllb-200-3.3B ;; esac
+              pip install -q ctranslate2 sentencepiece "transformers==4.46.3" protobuf
+              pip install -q torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+              ct2-transformers-converter --model $H --output_dir ct2model --quantization int8 --force
+              du -sh ct2model; echo "ct2:ct2model:$H" > ct2.txt ;;
             *) echo "未知模型配置 ${{ matrix.cfg }}"; exit 1 ;;
           esac
-          df -h . | tail -1; ls -lh model.gguf
+          df -h . | tail -1; ls -lh model.gguf 2>/dev/null || du -sh ct2model
       - uses: actions/cache@v4
         with: { path: build-host, key: 'mt-cli-${{ runner.arch }}-${{ hashFiles(''app/src/main/cpp/**'', ''tests/host/**'', ''scripts/fetch-deps.sh'') }}' }
       - name: 编译 mt_cli（与 App 相同的推理代码）
@@ -190,7 +197,8 @@ jobs:
         run: |
           # App 12-16 起默认贪心（translator_core temp_=0）；不带 g 的配置仍按混元推荐采样 0.7，保持和以前的报告可比
           case "${{ matrix.cfg }}" in *g) export MT_TEMP=0 ;; *) export MT_TEMP=0.7 ;; esac
-          python3 tests/mt_fleurs/mt_fleurs.py gen --data data.jsonl --cli build-host/mt_cli --model model.gguf \
+          M=model.gguf; [ -f ct2.txt ] && M=$(cat ct2.txt)
+          python3 tests/mt_fleurs/mt_fleurs.py gen --data data.jsonl --cli build-host/mt_cli --model "$M" \
             --cfg ${{ matrix.name }} --variant ${{ matrix.variant }} --dirs ${{ matrix.dirs }} --n ${{ matrix.n }} --out gen-${{ matrix.name }}-${{ matrix.lang }}.jsonl
       - uses: actions/upload-artifact@v4
         with: { name: 'mtf-gen-${{ matrix.name }}-${{ matrix.lang }}', path: 'gen-*.jsonl', retention-days: 30 }

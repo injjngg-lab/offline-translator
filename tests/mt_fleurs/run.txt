@@ -26,7 +26,13 @@
 # cfgs=q4g:120:ctx,hf-MiLMMT-46-4Bg:120:milmmt,hf-translategemma-4bg:120:tg
 
 # dist4lo（12-17 D-009L 第 1 项）：第三版 s3lo 只训中→老挝（复用 s2lo2 老师译文、不要回译），对 s2lo2 和原版；App 只在中→老挝用
-label=dist4lo
+# label=dist4lo
+# data=dlg
+# langs=lo
+# cfgs=selfq4g:120:ctx,dist-s2lo2g:120:ctx,dist-s3log:120:ctx
+
+# D-009L（12-17）：中→老挝 1.8B 要 94 个词元、整句 5 秒（中文一侧最慢）→ 试 NLLB-200（词表认老挝文），对话集中↔老挝，对照 1.8B 和老挝专用 s2lo2
+label=nllblo
 data=dlg
 langs=lo
-cfgs=selfq4g:120:ctx,dist-s2lo2g:120:ctx,dist-s3log:120:ctx
+cfgs=selfq4g:120:ctx,dist-s2lo2g:120:ctx,nllb-600m:120:ctx,nllb-1.3b:120:ctx

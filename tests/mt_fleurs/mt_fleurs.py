@@ -171,6 +171,16 @@ def cmd_gen(a):
     print(f"== {a.cfg}：{len(jobs)} 句（{a.dirs}）", flush=True)
     t0 = time.time()
 
+    if a.model.startswith("ct2:"):   # D-009L：NLLB 等 CTranslate2 模型（中→老挝 1.8B 要 94 个词元、5 秒；NLLB 的词表认老挝文）
+        outs = ct2_translate(a, meta)
+        from eval import clean  # noqa
+        with open(a.out, "w", encoding="utf-8") as fo:
+            for m, o in zip(meta, outs):
+                fo.write(json.dumps(dict(m, cfg=a.cfg, hyp=clean(o["out"]), ms=o["total_ms"], first_ms=None,
+                                         n_gen=o["n_gen"]), ensure_ascii=False) + "\n")
+        print(f"== {a.cfg} 完成，用时 {time.time() - t0:.0f}s", flush=True)
+        return
+
     if a.variant.endswith("lk"):  # 查表投机（D-008L）：和 App 同一份老挝文表，输出应和不查表逐字相同，只看快多少
         os.environ["MT_LOOKUP"] = str(Path(__file__).resolve().parents[2] / "app/src/main/assets/mt/lookup-lo.txt")
         os.environ.setdefault("MT_LOOKUP_K", "3")
@@ -185,6 +195,32 @@ def cmd_gen(a):
                                      n_gen=o.get("n_gen"), prefill_ms=o.get("prefill_ms"), decode_ms=o.get("decode_ms")),
                                 ensure_ascii=False) + "\n")
     print(f"== {a.cfg} 完成，用时 {time.time() - t0:.0f}s", flush=True)
+
+
+NLLB_CODE = {"zh": "zho_Hans", "en": "eng_Latn", "ja": "jpn_Jpan", "vi": "vie_Latn", "th": "tha_Thai", "lo": "lao_Laoo",
+             "hi": "hin_Deva", "ko": "kor_Hang", "ms": "zsm_Latn"}
+
+
+def ct2_translate(a, meta):
+    """--model ct2:<转换好的目录>:<HF 分词器名>；一句一句翻（batch 1，和 App 一样），记每句耗时和生成词元数。"""
+    import ctranslate2
+    from transformers import AutoTokenizer
+    _, d, tok_name = a.model.split(":", 2)
+    tr = ctranslate2.Translator(d, device="cpu", compute_type="int8", intra_threads=a.threads)
+    toks = {}
+    outs = []
+    for m in meta:
+        s, t = parse_dir(m["dir"])
+        if s not in toks:
+            toks[s] = AutoTokenizer.from_pretrained(tok_name, src_lang=NLLB_CODE[s])
+        tk = toks[s]
+        src = tk.convert_ids_to_tokens(tk.encode(m["src"]))
+        t0 = time.time()
+        r = tr.translate_batch([src], target_prefix=[[NLLB_CODE[t]]], beam_size=1, max_decoding_length=256)
+        hyp = r[0].hypotheses[0][1:]
+        outs.append(dict(out=tk.decode(tk.convert_tokens_to_ids(hyp), skip_special_tokens=True),
+                         total_ms=round((time.time() - t0) * 1000), n_gen=len(hyp)))
+    return outs
 
 
 # ---------------------------------------------------------------- score
