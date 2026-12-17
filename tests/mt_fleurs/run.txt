@@ -32,7 +32,14 @@
 # cfgs=selfq4g:120:ctx,dist-s2lo2g:120:ctx,dist-s3log:120:ctx
 
 # D-009L（12-17）：中→老挝 1.8B 要 94 个词元、整句 5 秒（中文一侧最慢）→ 试 NLLB-200（词表认老挝文），对话集中↔老挝，对照 1.8B 和老挝专用 s2lo2
-label=nllblo
-data=dlg
-langs=lo
-cfgs=selfq4g:120:ctx,dist-s2lo2g:120:ctx,nllb-600m:120:ctx,nllb-1.3b:120:ctx
+# label=nllblo
+# data=dlg
+# langs=lo
+# cfgs=selfq4g:120:ctx,dist-s2lo2g:120:ctx,nllb-600m:120:ctx,nllb-1.3b:120:ctx
+
+# D-009L（12-17）ext1 结果：MiLMMT-46-4B 口语 外→中 85.83 / 中→外 84.76（1.8B 84.23/81.86），老挝 中→老挝 80.78 vs 68.34、老挝→中 87.15 vs 78.41 且更快
+# → R34 要看成人用词：亲密台词集（--intimate）上比 1.8B / 7B / MiLMMT 4B / 1B，报告多一行“拒译/原样返回”
+label=ext2a
+data=adult
+langs=en,vi,th,lo,ja,ko
+cfgs=q4g:120:ctx,7bg:120:ctx,hf-MiLMMT-46-4Bg:120:milmmt,hf-MiLMMT-46-1Bg:120:milmmt

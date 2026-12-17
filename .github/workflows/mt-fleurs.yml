@@ -49,8 +49,9 @@ jobs:
         run: |
           D=$(grep -oP "^data=\K.*" tests/mt_fleurs/run.txt || echo fleurs)
           : > data.jsonl
-          if [ "$D" != dlg ]; then python3 tests/mt_fleurs/mt_fleurs.py fetch --langs ${{ needs.plan.outputs.langs }} --out f.jsonl && cat f.jsonl >> data.jsonl; fi
-          if [ "$D" != fleurs ]; then python3 tests/mt_fleurs/mt_fleurs.py dlg --langs ${{ needs.plan.outputs.langs }} --out d.jsonl && cat d.jsonl >> data.jsonl; fi
+          if [ "$D" != dlg ] && [ "$D" != adult ] && [ "$D" != dlgadult ]; then python3 tests/mt_fleurs/mt_fleurs.py fetch --langs ${{ needs.plan.outputs.langs }} --out f.jsonl && cat f.jsonl >> data.jsonl; fi
+          if [ "$D" != fleurs ] && [ "$D" != adult ]; then python3 tests/mt_fleurs/mt_fleurs.py dlg --langs ${{ needs.plan.outputs.langs }} --out d.jsonl && cat d.jsonl >> data.jsonl; fi
+          if [ "$D" = adult ] || [ "$D" = dlgadult ]; then python3 tests/mt_fleurs/mt_fleurs.py dlg --intimate --langs ${{ needs.plan.outputs.langs }} --out a.jsonl && cat a.jsonl >> data.jsonl; fi
           wc -l data.jsonl
       - uses: actions/upload-artifact@v4
         with: { name: mtf-data, path: data.jsonl, retention-days: 30 }

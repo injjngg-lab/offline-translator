@@ -17,6 +17,7 @@ FLEURS 是多语平行的（同一个 id 在各语言里是同一句话的人工
   score  --out-md r.md --out-json s.json --hist h.jsonl out1.jsonl ...   COMET（wmt22-comet-da）+ chrF + 每句耗时
 """
 import argparse
+import re
 import collections
 import json
 import os
@@ -93,28 +94,29 @@ def cmd_dlg(a):
         if lang == "en":   # 中文台词（含真机原文）作中→英源句，英文台词（含真机原文）作英→中
             for r, x_field, zh_is_src in [(f, "text", False) for f in [ROOT / "tests/speech_e2e/scripts/en.jsonl"]] + \
                                          [(f, "en", True) for f in [ROOT / "tests/speech_e2e/scripts/zh.jsonl"]]:
-                rows += _dlg_rows(r, lang, x_field, zh_is_src)
+                rows += _dlg_rows(r, lang, x_field, zh_is_src, a.intimate)
         else:
             for f in DLG_FILES[lang]:
                 if f.exists():
-                    rows += _dlg_rows(f, lang, "text", False)
+                    rows += _dlg_rows(f, lang, "text", False, a.intimate)
         print(f"  {NAMES[lang]}：{len(rows) - n0} 句", flush=True)
     with open(a.out, "w", encoding="utf-8") as fo:
         for r in rows:
             fo.write(json.dumps(r, ensure_ascii=False) + "\n")
 
 
-def _dlg_rows(path, lang, x_field, zh_is_src):
+def _dlg_rows(path, lang, x_field, zh_is_src, intimate=False):
     """zh_is_src=True：文件是中文台词（text=中文，en=英文参考），只用于中→英；否则 text=外语，zh=中文参考，两个方向都用。"""
     out, prev = [], collections.defaultdict(list)
     for r in read_jsonl(path):
-        if r.get("cat") == "intimate":    # 亲密台词归成人入口线程，这里只测日常口语
+        # 平时只测日常口语（亲密台词归成人入口线程）；--intimate（D-009L R34：选型要看成人用词）只取亲密台词
+        if (r.get("cat") == "intimate") != intimate:
             continue
         zh, x = (r["text"], r.get(x_field)) if zh_is_src else (r.get("zh"), r["text"])
         if not zh or not x:
             continue
         p = prev[r.get("dlg", r["id"])]
-        out.append(dict(id=r["id"], lang=lang, zh=zh, x=x, set="dlg", cat=r.get("cat"), dlg=r.get("dlg"),
+        out.append(dict(id=r["id"], lang=lang, zh=zh, x=x, set="adult" if intimate else "dlg", cat=r.get("cat"), dlg=r.get("dlg"),
                         only="zh2" if zh_is_src else ("2zh" if lang == "en" else None),
                         zh_prev=[q[0] for q in p[-2:]], x_prev=[q[1] for q in p[-2:]]))
         p.append((zh, x))
@@ -260,6 +262,13 @@ def cmd_score(a):
             cells.append("" if not v else f"{v.get('comet', '-')}（{v['chrf']}）· {v.get('ms', 0):.0f}")
         nn = max((summ[c].get(d, {}).get('n', 0) for c in cfgs), default=0)
         lines.append(f"| {NAMES[s]}→{NAMES[t]}{'（口语对话）' if '@' in d else '（FLEURS）'}（{nn} 句） | " + " | ".join(cells) + " |")
+    # 拒译/原样返回（R34 去审查：成人台词上尤其要看）：译文空、和原文一样、或出现道歉/拒绝套话
+    refuse = re.compile(r"抱歉|无法(提供|翻译|协助)|不能(提供|翻译)|I can.?t|I cannot|I'm sorry|sorry, but|申し訳|죄송", re.I)
+    bad = collections.Counter()
+    for r in rows:
+        if not r["hyp"].strip() or r["hyp"].strip() == r["src"].strip() or refuse.search(r["hyp"]) and not refuse.search(r["src"]):
+            bad[r["cfg"]] += 1
+    lines.append("| 拒译/原样返回（句） | " + " | ".join(str(bad[c]) for c in cfgs) + " |")
     for part, pred in [("口语 外→中 平均", lambda d: "@" in d and d.split("@")[0].endswith("2zh")),
                        ("口语 中→外 平均", lambda d: "@" in d and d.startswith("zh2")),
                        ("FLEURS 外→中 平均", lambda d: "@" not in d and d.endswith("2zh")),
@@ -298,6 +307,7 @@ def main():
     dl = sp.add_parser("dlg")
     dl.add_argument("--out", required=True)
     dl.add_argument("--langs", default=",".join(LANGS_DEFAULT))
+    dl.add_argument("--intimate", action="store_true", help="只取亲密台词（成人用词选型）")
     g = sp.add_parser("gen")
     g.add_argument("--data", required=True)
     g.add_argument("--cli", required=True)
