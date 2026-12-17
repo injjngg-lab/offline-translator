@@ -145,7 +145,7 @@ for lg, pack, nm in [("zh", ac.M_SENSEVOICE, "SenseVoice 2024"), ("ja", ac.M_HAA
                  f"{C[base]['note']} + 降噪 {dn} 与原声混合（降噪占 {mx}）", dir=pack, denoise=dn, mix=mx)
     # D-008L：旁边有人说话（噪声矩阵 talker 插字多）→ 按音量切掉段首尾和整段的旁人说话
     cand(f"{base}-gate", [lg], "app", C[base]["src"], {lg: lg},
-         f"{C[base]['note']} + 按音量切掉段首尾/整段的旁人说话（比主体低 15 dB）", dir=pack, gate=True)
+         f"{C[base]['note']} + 按音量切掉每段首尾比主体轻 15 dB 的旁人说话（不丢整段，多人对话照认）", dir=pack, gate=True)
 cand("sv2024-ko", ["ko"], "app", "k2:" + ac.M_SENSEVOICE, {"ko": "ko"}, "SenseVoice 2024 int8（App 中文用的那个）认韩语",
      dir=ac.M_SENSEVOICE)
 # SenseVoice 以前在 25 秒长段（连说多句）里整句漏（asian4：韩语整段 21.8%）→ 长段先切短再认

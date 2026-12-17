@@ -184,7 +184,9 @@ PRE_ROLL_MIN = SR * 2 // 5  # PRE_ROLL_MIN_SEGMENT
 
 GATE_DB = 15.0        # 比这段话主体音量（帧能量第 90 百分位）低这么多的算背景
 GATE_HANG = 6         # 前后各留 6 帧（150 ms）不切，保护轻声开头和结尾的辅音
-GATE_DROP_DB = 15.0   # 整段比本次录音里最响的一段低这么多：整段是旁人说话，丢掉
+# 整段比本次录音里最响的一段低这么多才丢（None = 不丢整段）。用户 12-17：“也不用这么严格，因为可能存在多人对话的情况”
+# → 默认不丢整段：第三个人自己说的一段话音量是他自己的，只切同一段里首尾明显更轻的部分
+GATE_DROP_DB = None
 
 
 def loudness_gate(segs, frame=400):
@@ -192,7 +194,7 @@ def loudness_gate(segs, frame=400):
     插字率 28%（往前补的 1 秒、停顿里都是旁人的话被认出来）。做法（只按音量，不要声纹）：
     1. 每段算 25 ms 帧能量（dB），主体音量 = 第 90 百分位；
     2. 段首、段尾低于主体音量 GATE_DB 的帧切掉（前后留 GATE_HANG 帧）；
-    3. 整段主体音量比所有段里最响的低 GATE_DROP_DB 的段丢掉。
+    3. （默认关）整段主体音量比所有段里最响的低 GATE_DROP_DB 的段丢掉——多人对话时会丢掉第三个人的话，所以不开。
     返回新的段列表。"""
     out, levels = [], []
     for s in segs:
@@ -210,7 +212,7 @@ def loudness_gate(segs, frame=400):
         out.append(s[a * frame:(b * frame if b < n else len(s))])
         levels.append(lv)
     top = max([v for v in levels if v is not None], default=None)
-    if top is None:
+    if top is None or GATE_DROP_DB is None:
         return out
     return [s for s, v in zip(out, levels) if v is None or v >= top - GATE_DROP_DB]
 
