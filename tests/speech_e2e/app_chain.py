@@ -183,6 +183,7 @@ PRE_ROLL_MIN = SR * 2 // 5  # PRE_ROLL_MIN_SEGMENT
 
 
 GATE_DB = 15.0        # 比这段话主体音量（帧能量第 90 百分位）低这么多的算背景
+GATE_BG_DB = 10.0     # 切掉的部分里最响的帧要比整段底噪高这么多（=真有旁人声音），否则不切
 GATE_HANG = 6         # 前后各留 6 帧（150 ms）不切，保护轻声开头和结尾的辅音
 # 整段比本次录音里最响的一段低这么多才丢（None = 不丢整段）。用户 12-17：“也不用这么严格，因为可能存在多人对话的情况”
 # → 默认不丢整段：第三个人自己说的一段话音量是他自己的，只切同一段里首尾明显更轻的部分
@@ -209,6 +210,13 @@ def loudness_gate(segs, frame=400):
         on = np.nonzero(db >= lv - GATE_DB)[0]
         a = max(0, int(on[0]) - GATE_HANG)
         b = min(n, int(on[-1]) + 1 + GATE_HANG)
+        # 要切掉的那头里真有声音（比整段底噪高 GATE_BG_DB）才切；安静录音前后是静音，不动（m6gate2：干净中文切静音也会让识别结果变 ±0.7）
+        floor = float(np.percentile(db, 10))
+        busy = lambda seg: len(seg) > 0 and float(np.percentile(seg, 90)) >= floor + GATE_BG_DB
+        if not busy(db[:a]):
+            a = 0
+        if not busy(db[b:]):
+            b = n
         out.append(s[a * frame:(b * frame if b < n else len(s))])
         levels.append(lv)
     top = max([v for v in levels if v is not None], default=None)
