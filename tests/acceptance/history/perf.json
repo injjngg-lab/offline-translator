@@ -727,6 +727,87 @@
      "unit": "x"
     }
    }
+  },
+  {
+   "round": "D-009L-中文一侧基线",
+   "date": "2026-12-17",
+   "source": "host-mt-zh2x",
+   "commit": "cab22c0",
+   "note": "R33：60 句中文日常/约会口语 → 英日越泰韩老挝，Hy-MT3-1.8B Q4_K_M，贪心，4 线程 x86；老挝开查表投机；中位数",
+   "metrics": {
+    "mt_zh2en_first_ms": {
+     "value": 125,
+     "unit": "ms"
+    },
+    "mt_zh2en_total_ms": {
+     "value": 982,
+     "unit": "ms"
+    },
+    "mt_zh2en_tokens": {
+     "value": 13.5,
+     "unit": "tok"
+    },
+    "mt_zh2ja_first_ms": {
+     "value": 139,
+     "unit": "ms"
+    },
+    "mt_zh2ja_total_ms": {
+     "value": 1448,
+     "unit": "ms"
+    },
+    "mt_zh2ja_tokens": {
+     "value": 18.8,
+     "unit": "tok"
+    },
+    "mt_zh2vi_first_ms": {
+     "value": 134,
+     "unit": "ms"
+    },
+    "mt_zh2vi_total_ms": {
+     "value": 1501,
+     "unit": "ms"
+    },
+    "mt_zh2vi_tokens": {
+     "value": 19.9,
+     "unit": "tok"
+    },
+    "mt_zh2th_first_ms": {
+     "value": 129,
+     "unit": "ms"
+    },
+    "mt_zh2th_total_ms": {
+     "value": 1666,
+     "unit": "ms"
+    },
+    "mt_zh2th_tokens": {
+     "value": 23.1,
+     "unit": "tok"
+    },
+    "mt_zh2ko_first_ms": {
+     "value": 144,
+     "unit": "ms"
+    },
+    "mt_zh2ko_total_ms": {
+     "value": 1482,
+     "unit": "ms"
+    },
+    "mt_zh2ko_tokens": {
+     "value": 20.2,
+     "unit": "tok"
+    },
+    "mt_zh2lo_first_ms": {
+     "value": 282,
+     "unit": "ms"
+    },
+    "mt_zh2lo_total_ms": {
+     "value": 5064,
+     "unit": "ms"
+    },
+    "mt_zh2lo_tokens": {
+     "value": 93.9,
+     "unit": "tok"
+    }
+   }
   }
  ]
 }
