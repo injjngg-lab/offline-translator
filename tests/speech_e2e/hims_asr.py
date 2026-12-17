@@ -106,6 +106,14 @@ cand("mswhisper-small-v3-pad30", ["ms"], "whisper", "whisper-hf:mesolitica/malay
 # D-007L（12-16 用户：体积不限、各语言可用专用模型）：韩语专用 Zipformer（KsponSpeech 韩语自发口语训练，k2 官方 sherpa 包）
 cand("zip-ko", ["ko"], "zip_tdt", "k2:sherpa-onnx-zipformer-korean-2024-06-24", {"ko": "ko"},
      "Zipformer 韩语（KsponSpeech 自发口语 965 小时，k2 官方）")
+# D-008L（12-17）：日韩日常口语（MagicHub/HTH/CallHome 17–48%）。资料见 roadmap 第六节 D-008L
+cand("zipko174", ["ko"], "online_zip", "hf:kangkyu/icefall-asr-ko-streaming-zipformer-174m", {"ko": "ko"},
+     "流式 Zipformer 韩语 156M（KsponSpeech + AI-Hub 自由对话 + 会议 约 6500 小时，自报 Kspon 7.5%，chunk-64 int8，Apache-2.0）",
+     inc=[r"^encoder-.*chunk-64-.*\.int8\.onnx$", r"^decoder-.*chunk-64-.*\.int8\.onnx$",
+          r"^joiner-.*chunk-64-.*\.int8\.onnx$", r"^tokens\.txt$"])
+cand("kanaria-ja", ["ja"], "zip_tdt", "hf:Parakeet-Inc/kanaria/onnx/v1_0", {"ja": "ja"},
+     "Kanaria v1.0 日语 RNN-T 262M（ReazonSpeech v2 + YODAS 约 4.4 万小时，自报 TEDxJP 7.5%，int8 编码器，Apache-2.0）",
+     inc=[r"^encoder\.q8\.onnx$", r"^decoder\.onnx$", r"^joiner\.onnx$", r"^tokens\.txt$", r"^model\.json$"])
 cand("zipth", ["lo"], "zip_tdt", "k2:" + ac.M_ZIP_TH, {"lo": "lo"},
      "App 现用：泰语 Zipformer 转写器直接识别老挝语（输出泰文）", ctrl=True)
 for nm, base in [("base", "base"), ("medium", "medium")]:
@@ -421,11 +429,12 @@ class Rec:
         elif k == "chanpaai":
             import hims_asr_lao
             self.r = hims_asr_lao.Chanpaai(d, lm=o.get("lm", False), threads=threads)
-        elif k == "online_tdt":
+        elif k in ("online_tdt", "online_zip"):
             self.online = True
             self.r = so.OnlineRecognizer.from_transducer(
                 tokens=tok, encoder=_f(d, "encoder*.onnx"), decoder=_f(d, "decoder*.onnx"),
-                joiner=_f(d, f"joiner-{lang}*.onnx"), num_threads=threads, decoding_method="greedy_search")
+                joiner=_f(d, f"joiner-{lang}*.onnx" if k == "online_tdt" else "joiner*.onnx"),
+                num_threads=threads, decoding_method="greedy_search")
         else:
             raise ValueError(k)
 
