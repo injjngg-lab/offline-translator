@@ -26,8 +26,17 @@
 # budget=150
 
 # 第 3 批（慢，高质量档候选）：Whisper large-v3 家族里手机能跑的——turbo 原版和各语言本土微调/蒸馏（用户 12-17 17:41 问 large-v3）
-langs=zh ja vi th ko
-cands=whisper-turbo-x,kotoba-ja,distil-th,belle-zh,turbo-ko-ft,phowhisper-small,phowhisper-medium
+# langs=zh ja vi th ko
+# cands=whisper-turbo-x,kotoba-ja,distil-th,belle-zh,turbo-ko-ft,phowhisper-small,phowhisper-medium
+# conds=clean,phone,noisy
+# concat=0
+# limit=100
+# budget=150
+# （Whisper 家族已排队：run 50117009913，提交 8da1373）
+
+# 英语同集复核：Parakeet v3 上次没跑 Santa Barbara 日常对话（sbcsae），同集 900 句日常只有 200 句，补齐后再和现用 v2 比
+langs=en
+cands=parakeet-v3-en
 conds=clean,phone,noisy
 concat=0
 limit=100
