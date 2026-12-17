@@ -30,6 +30,9 @@ CPU 上 OmniVoice 16 步的实时率约 11（合成 1 秒音频要 11 秒），�
   synth/{lang}/wav/{id}@{rate}.wav   16 kHz 单声道 16-bit
 
 语速三档：n = 该语种真人口语的平均语速；f = 1.3 倍；vf = 1.5 倍（只给 cat 为 fast 的台词）。
+12-15 后为入口测试新写的台词（set = dev / held / held2，dialogue_entry.py 用）只合成亲密类、只要 n 一档
+（D-010：每语约 210 句，CPU 实时率约 10，三档全做要多两倍算力；入口测试看的是“从录音能不能进语境”，常速够用）；
+同组里的普通对照对话暂不合成。--sets dev,held,held2 只合成这几组（老台词直接沿用 release 里的，不因音色表变化重做）。
 OmniVoice 默认按参考片段的语速估时长，而参考片段多是朗读、偏慢，所以这里直接指定目标时长：
 时长 = 文本权重 ÷（真人口语语料的“权重/秒”中位数 × 档位倍率 × 音色个体系数）。
 
@@ -62,8 +65,15 @@ SCRIPT_DIRS = ["tests/speech_e2e/scripts", "tests/asian4/scripts"]
 INTIMATE_CATS = {"intimate", "adult", "nsfw", "sexual", "erotic"}
 # 亲密类台词只用能确认是成年人的音色。下列来源是众包或网络/电视抓取，voices.jsonl 里没有年龄，
 # 其中 Common Voice 允许 19 岁以下（teens）投稿，所以这些来源的音色不念亲密类台词。
+# 12-16 补：CoVoST 2（covost_zh_en / covost_en_zh）就是 Common Voice 的录音；lao_stt（KitTzk/lao_stt_training_data）没写来源。
+# 名字里带 covost / common_voice / commonvoice 的来源一律当作核实不了。
 UNVERIFIED_AGE = {"commonvoice", "jsut_jvs_cv", "nigerian_en", "reazonspeech", "wenetspeech_net", "gigaspeech2",
-                  "peoples_speech", "bud500"}
+                  "peoples_speech", "bud500", "covost_zh_en", "covost_en_zh", "lao_stt"}
+
+
+def age_unverified(corpus):
+    c = (corpus or "").lower()
+    return c in UNVERIFIED_AGE or "covost" in c or "common_voice" in c or "commonvoice" in c
 # 亲密类对话里出现这些词（明确指未成年人）的，整段对话不合成，记入 failed.jsonl
 MINOR_RE = {
     "zh": r"未成年|小学生|初中生|中学生|高中生|幼女|萝莉|正太|女童|男童|儿童|幼童|学生妹"
@@ -332,7 +342,7 @@ def assign_voices(rows, voices, lang, log=None):
     if not pools["female"] or not pools["male"]:   # 只有一种性别时两边共用
         both = pools["female"] + pools["male"]
         pools = {"female": both, "male": both}
-    adult = {g: [v for v in vs if v["corpus"] not in UNVERIFIED_AGE] for g, vs in pools.items()}
+    adult = {g: [v for v in vs if not age_unverified(v["corpus"])] for g, vs in pools.items()}
     other = {"female": "male", "male": "female"}
     cnt = collections.Counter()
     dlgs = list(dict.fromkeys(r["dlg"] for r in rows))
@@ -531,7 +541,17 @@ def make_engine(lang, steps):
         return DummyEngine(steps)
     if kind == "omnivoice":
         return OmniVoiceEngine(steps)
-    raise RuntimeError(f"未知引擎 {kind}")
+    # D-011：其他引擎（Chatterbox / Kokoro / Maya1 …，见 tts_engines.py 和盲比 tts_blind.py）
+    import tts_engines
+    return tts_engines.make(kind, steps)
+
+
+def style_kw(eng, row):
+    """能表现语气的引擎（eng.styled）：按台词场景给说法（耳语/喘/叹气/调情带笑），换参考片段、加非语言标签。"""
+    if not getattr(eng, "styled", False):
+        return {}
+    import tts_engines
+    return {"style": tts_engines.line_style(row)}
 
 
 def save_wav16k(audio, sr, path):
@@ -705,8 +725,31 @@ def print_listen(lang, title, st, out, show):
 
 
 # ---------------------------------------------------------------- 合成一种语言
+NEW_SETS = {"dev", "held", "held2"}   # 入口测试的新台词（见文件头“语速三档”）
+
+
 def line_rates(r):
+    # D-011：SYNTH_CATS / SYNTH_RATES 只合成这几类台词、这几档语速（换引擎重合成一批对比用，如 intimate,date,daily + n）
+    cats, rates = os.environ.get("SYNTH_CATS"), os.environ.get("SYNTH_RATES")
+    if cats:
+        return [k for k in rates.split(",") if k in RATE_MULT] if (r.get("cat") or "") in cats.split(",") and rates \
+            else ([] if (r.get("cat") or "") not in cats.split(",") else _line_rates(r))
+    return _line_rates(r)
+
+
+def _line_rates(r):
+    if r.get("set") in NEW_SETS:
+        return ["n"] if row_intimate(r) else []
     return ["n", "f"] + (["vf"] if r.get("cat") == "fast" else [])
+
+
+def in_sets(r, sets):
+    """--sets 过滤：sets 为空时全部；否则只留 set 字段在里面的台词（老台词没有 set，记作 old）。"""
+    return not sets or (r.get("set") or "old") in sets
+
+
+def parse_sets(s):
+    return {x for x in re.split(r"[\s,]+", (s or "").strip()) if x}
 
 
 def load_script(lang, root):
@@ -771,16 +814,21 @@ def synth_lang(args):
     if not script:
         print(f"{lang}: 没有台词文件（{' / '.join(SCRIPT_DIRS)}），跳过", flush=True)
         return 0
-    rows = pick_rows(all_rows, args.limit, args.shard)
+    sets = parse_sets(args.sets)
+    rows = pick_rows([r for r in all_rows if in_sets(r, sets) and line_rates(r)], args.limit, args.shard)
     rdir = os.path.join(args.real, lang)
     voices = read_jsonl(os.path.join(rdir, "voices.jsonl"))
+    if os.environ.get("SYNTH_VOICES") == "preset":   # D-011：预置音色/文字描述音色的引擎（不克隆真人）
+        import tts_engines
+        voices = tts_engines.preset_voices(os.environ.get("SYNTH_ENGINE", ""))
     if not voices:
         raise RuntimeError(f"{rdir}/voices.jsonl 不存在或为空")
     real_rows = read_jsonl(os.path.join(rdir, "manifest.jsonl"))
     odir = os.path.join(args.out, lang)
     os.makedirs(os.path.join(odir, "wav"), exist_ok=True)
     tag = f"{lang}" + (f" 分片 {args.shard}" if args.shard else "")
-    print(f"== {tag}：台词 {script}，{len(rows)}/{len(all_rows)} 句；音色 {len(voices)} 个"
+    print(f"== {tag}：台词 {script}" + (f"（只合成 {'/'.join(sorted(sets))} 组）" if sets else "") +
+          f"，{len(rows)}/{len(all_rows)} 句；音色 {len(voices)} 个"
           f"（{dict(collections.Counter(v.get('gender') for v in voices))}）", flush=True)
 
     eng = make_engine(lang, args.steps)
@@ -868,8 +916,10 @@ def synth_lang(args):
                "zh": r.get("zh", ""), "en": r.get("en", ""), "keys": r.get("keys", []), "dlg": r["dlg"],
                "spk": r["spk"], "rate": k, "voice": v["id"], "gender": v.get("gender"), "dur": 0.0, "wav": rel,
                "speed": round(speed, 2), "spoken": txt, "model": eng.name, "gen": sig}
-        for extra in ("src", "topic"):
-            if r.get(extra):
+        if style_kw(eng, r):
+            row["say"] = style_kw(eng, r)["style"]
+        for extra in ("src", "topic", "set", "scene", "x"):
+            if r.get(extra) is not None and r.get(extra) != "":
                 row[extra] = r[extra]
         best = None   # (是否时长异常, 回听错误率, 时长, 回听明细, 临时文件, 问题说明)
         for attempt in (0, 1):
@@ -877,9 +927,9 @@ def synth_lang(args):
             tmp = path + f".try{attempt}.wav"
             try:
                 if args.mode == "dur":
-                    audio, sr = eng.synth(txt, lang, v, ref_wav, seed, duration=exp)
+                    audio, sr = eng.synth(txt, lang, v, ref_wav, seed, duration=exp, **style_kw(eng, r))
                 else:   # speed：按参考片段语速估时长（OmniVoice 默认做法）
-                    audio, sr = eng.synth(txt, lang, v, ref_wav, seed, speed=RATE_MULT[k])
+                    audio, sr = eng.synth(txt, lang, v, ref_wav, seed, speed=RATE_MULT[k], **style_kw(eng, r))
                 dur = save_wav16k(audio, sr, tmp)
             except Exception as e:  # noqa
                 print(f"    !! {oid} 第 {attempt + 1} 次：{type(e).__name__}: {str(e)[:200]}", flush=True)
@@ -1007,6 +1057,10 @@ def merge_lang(args):
     st = build_stats(lang, rows, failed, base)
     want = len(cur) if not args.limit else None
     st["missing"] = (want - len(rows) - len(failed)) if want else 0
+    sets = parse_sets(args.sets)
+    if sets and not args.limit:   # 只合成了某几组：缺的只数这几组（别的组上次就缺的不算这次没跑完）
+        sel = {f"{r['id']}@{k}" for r in all_rows if in_sets(r, sets) for k in line_rates(r)}
+        st["missing"] = len(sel - set(man) - {x["id"] for x in failed})
     if hl:
         st["listen"] = listen_stats(hl)
     with open(os.path.join(odir, "stats.json"), "w", encoding="utf-8") as f:
@@ -1142,7 +1196,7 @@ def summary(root, dst):
     print("\n".join(lines))
 
 
-def plan(langs, root, limit, per_shard):
+def plan(langs, root, limit, per_shard, sets=None):
     """给工作流排矩阵：有台词文件的语言，每语按音频条数分片。"""
     want = [x for x in re.split(r"[\s,]+", (langs or "").strip()) if x] or LANGS
     have, shards = [], []
@@ -1152,7 +1206,9 @@ def plan(langs, root, limit, per_shard):
         script, rows = load_script(lang, root)
         if not script:
             continue
-        rows = pick_rows(rows, limit, None)
+        rows = pick_rows([r for r in rows if in_sets(r, sets) and line_rates(r)], limit, None)
+        if not rows:
+            continue
         n = max(1, min(16, len(rows), -(-sum(len(line_rates(r)) for r in rows) // per_shard)))
         have.append(lang)
         shards += [{"lang": lang, "shard": f"{k}/{n}", "k": k} for k in range(1, n + 1)]
@@ -1179,11 +1235,12 @@ def main():
     ap.add_argument("--summary", nargs=2, metavar=("SYNTH_DIR", "OUT_MD"))
     ap.add_argument("--plan", metavar="LANGS", help="输出矩阵 JSON：给定语言里有台词文件的，及其分片")
     ap.add_argument("--per-shard", type=int, default=110, help="每个分片大约多少条音频")
+    ap.add_argument("--sets", default="", help="只合成这几组台词（如 dev,held,held2；老台词记作 old），空为全部")
     args = ap.parse_args()
     if args.summary:
         return summary(*args.summary)
     if args.plan is not None:
-        return plan(args.plan, args.root, args.limit, args.per_shard)
+        return plan(args.plan, args.root, args.limit, args.per_shard, parse_sets(args.sets))
     if not args.lang:
         ap.error("需要 --lang")
     if args.merge:

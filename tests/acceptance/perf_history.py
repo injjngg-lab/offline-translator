@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FILE = ROOT / "tests" / "acceptance" / "history" / "perf.json"
 REF = "ref_cpu_ms"
 # 规则定的等待、比例：不按参照计算折算
-NO_NORM = {"endpoint_wait_ms", "text_ready_est_ms", "first_ready_est_ms"}
+NO_NORM = {"endpoint_wait_ms", "text_ready_est_ms", "first_ready_est_ms", "source_shown_est_ms", "first_shown_est_ms"}
 WORSE = 0.10
 # 越大越好的指标（命中率、接上缓存的 token 数）
 def higher_is_better(k):

@@ -270,6 +270,25 @@ object ModelCatalog {
         note = "基础模型 multilingual-e5-small，许可 MIT",
     )
 
+    /**
+     * 越南语专用的“看上下文”打分小模型（D-010）：微调过的 multilingual-e5-base（GGUF q8_0，约 300 MB，768 维），
+     * 只训日越；越南语盲测暗示句进入 70→85%、直白不变，普通误判 0，字幕误触发 0（日语没过线不接）。
+     * 只在语言组合含越南语时下载；用哪个模型、校准和 veto 写在 assets/intimacy/ft-meta.json（models.javi、langs.vi）。
+     * 没下载时越南语照旧只用字面打分。文件由 mirror-intimacy-ft.yml 放进模型镜像。
+     */
+    val INTIMACY_FT_JAVI = ModelPack(
+        "intimacy-ft-javi", "成人语境判断：越南语专用小模型", 300,
+        listOf(RemoteFile(RELEASE_MIRROR_BASE + "intimacy-ft-javi-q8_0.gguf", false, "intimacy-ft-javi-q8_0.gguf")),
+        note = "基础模型 multilingual-e5-base，许可 MIT",
+    )
+
+    /** 全部打分模型包（ContextScorerLoader 按 GGUF 文件名找包；DownloadCenter 下载完后触发加载） */
+    val INTIMACY_PACKS get() = listOf(INTIMACY_FT, INTIMACY_FT_JAVI)
+
+    /** 这组语言要下载的打分模型包：默认那份所有组合都要；越南语专用那份只在含越南语时要 */
+    fun intimacyPacksFor(langs: Collection<Lang>): List<ModelPack> =
+        if (Lang.VI in langs) listOf(INTIMACY_FT, INTIMACY_FT_JAVI) else listOf(INTIMACY_FT)
+
     /** 两个档位的翻译模型包 id：放在不同目录、不同文件名，切换档位不用删另一个 */
     const val MT_ID = "mt"
     const val MT_HIGH_ID = "mt-7b"
@@ -389,7 +408,7 @@ object ModelCatalog {
         val list = linkedSetOf(VAD)
         list += asrPacksFor(langs, tier)
         list += mtPackFor(tier, mtUrl)
-        list += INTIMACY_FT
+        list += intimacyPacksFor(langs)
         langs.forEach { l -> ttsPackFor(l)?.let { list += it } }
         return list.toList()
     }
@@ -398,5 +417,5 @@ object ModelCatalog {
 
     /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS] 是可选下载 */
     fun allPacks(mtUrl: String, tier: QualityTier): List<ModelPack> =
-        listOf(VAD) + allAsrPacks(tier) + listOf(mtPackFor(tier, mtUrl), INTIMACY_FT, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS)
+        listOf(VAD) + allAsrPacks(tier) + listOf(mtPackFor(tier, mtUrl), INTIMACY_FT, INTIMACY_FT_JAVI, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS)
 }

@@ -29,6 +29,15 @@ on:
       steps:
         description: 'OmniVoice 迭代步数'
         default: '16'
+      sets:
+        description: '只合成这几组台词（如 dev held held2；老台词记作 old），空为全部'
+        default: ''
+      per_shard:
+        description: '每个分片大约多少条音频（CPU 每条约 50 秒）'
+        default: '110'
+      extra:
+        description: 'D-011 换引擎：engine=chatterbox voices=expresso|preset pkg=synth2 cats=intimate,date,daily rates=n（空 = 现有 OmniVoice 全量）'
+        default: ''
 permissions: { contents: write }
 # 全量运行排队（后一次要沿用前一次传到 release 的结果）；小样互不影响
 concurrency:
@@ -42,6 +51,9 @@ env:
   FRESH: ${{ inputs.fresh || 'false' }}
   MODE: ${{ inputs.mode || 'dur' }}
   STEPS: ${{ inputs.steps || '16' }}
+  SETS: ${{ inputs.sets || '' }}
+  PER_SHARD: ${{ inputs.per_shard || '110' }}
+  EXTRA: ${{ inputs.extra || '' }}
   ASR_URL: https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-turbo.tar.bz2
 jobs:
   plan:
@@ -49,28 +61,66 @@ jobs:
     outputs:
       langs: ${{ steps.p.outputs.langs }}
       shards: ${{ steps.p.outputs.shards }}
+      engine: ${{ steps.x.outputs.engine }}
+      voices: ${{ steps.x.outputs.voices }}
+      pkg: ${{ steps.x.outputs.pkg }}
+      cats: ${{ steps.x.outputs.cats }}
+      rates: ${{ steps.x.outputs.rates }}
     steps:
       - uses: actions/checkout@v4
-      - id: p
+      - id: x
         run: |
-          P=$(python3 tests/speech_e2e/synth.py --plan "$LANGS" --limit "$LIMIT")
+          # extra 里 key=value：engine（默认 omnivoice）、voices（expresso = Expresso 成年演员参考；preset = 引擎自带音色）、
+          # pkg（包名前缀，默认 synth；换引擎的一律用新名字，不覆盖 synth-*）、cats / rates（只合成这几类台词、这几档语速）
+          g() { echo " $EXTRA " | grep -oP " $1=\K[^ ]*" || true; }
+          E=$(g engine); P=$(g pkg)
+          echo "engine=${E:-omnivoice}" >> $GITHUB_OUTPUT; echo "voices=$(g voices)" >> $GITHUB_OUTPUT
+          echo "pkg=${P:-synth}" >> $GITHUB_OUTPUT; echo "cats=$(g cats)" >> $GITHUB_OUTPUT; echo "rates=$(g rates)" >> $GITHUB_OUTPUT
+          if [ -n "$E" ] && [ "$E" != omnivoice ] && [ "${P:-synth}" = synth ]; then echo "::error::换了引擎就要换包名（pkg=synth2 之类），不能覆盖 synth-*"; exit 1; fi
+          cat $GITHUB_OUTPUT
+      - id: p
+        env: { SYNTH_CATS: '${{ steps.x.outputs.cats }}', SYNTH_RATES: '${{ steps.x.outputs.rates }}' }
+        run: |
+          P=$(python3 tests/speech_e2e/synth.py --plan "$LANGS" --limit "$LIMIT" --sets "$SETS" --per-shard "$PER_SHARD")
           echo "$P"
           echo "langs=$(echo "$P" | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin)["langs"]))')" >> "$GITHUB_OUTPUT"
           echo "shards=$(echo "$P" | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin)["shards"]))')" >> "$GITHUB_OUTPUT"
 
+  refs:
+    name: Expresso 参考片段
+    needs: plan
+    if: needs.plan.outputs.voices == 'expresso'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: |
+          pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q huggingface_hub pyarrow soundfile numpy librosa
+          python3 tests/speech_e2e/tts_blind.py refs --real real --out refs
+      - uses: actions/upload-artifact@v4
+        with: { name: expresso-refs, path: refs, retention-days: 7 }
+
   synth:
     name: 合成 ${{ matrix.lang }} ${{ matrix.shard }}
-    needs: plan
-    if: needs.plan.outputs.langs != '[]'
+    needs: [ plan, refs ]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.langs != '[]' && needs.refs.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 300
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 6   # 不占满账号并发（20），主线打包和别的线程要能排上
       matrix:
         include: ${{ fromJson(needs.plan.outputs.shards) }}
     env:
       L: ${{ matrix.lang }}
+      SYNTH_ENGINE: ${{ needs.plan.outputs.engine }}
+      SYNTH_VOICES: ${{ needs.plan.outputs.voices }}
+      SYNTH_CATS: ${{ needs.plan.outputs.cats }}
+      SYNTH_RATES: ${{ needs.plan.outputs.rates }}
+      PKG: ${{ needs.plan.outputs.pkg }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -90,8 +140,19 @@ jobs:
           key: sherpa-whisper-turbo-v1
       - name: 安装依赖
         run: |
-          pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
-          pip install -q omnivoice num2words sherpa-onnx==2.0.4 pykakasi zhconv
+          case "$SYNTH_ENGINE" in
+            chatterbox)
+              pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu || true
+              pip install -q chatterbox-tts ;;
+            kokoro)
+              sudo apt-get install -y -qq espeak-ng > /dev/null
+              pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+              pip install -q "kokoro>=0.9" ;;
+            *)
+              pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+              pip install -q omnivoice ;;
+          esac
+          pip install -q num2words sherpa-onnx==2.0.4 pykakasi zhconv soundfile huggingface_hub
           pip list 2>/dev/null | grep -iE "^(torch|torchaudio|omnivoice|transformers|sherpa-onnx|num2words) "
           nproc; free -g | head -2; df -h / | tail -1
       - name: 取音色参考（real-${{ matrix.lang }}.tar.gz 里的 voices.jsonl 和对应片段）
@@ -106,15 +167,23 @@ jobs:
           tar xzf real-$L.tar.gz -C real -T voice-wavs.txt
           rm real-$L.tar.gz
           wc -l real/$L/voices.jsonl real/$L/manifest.jsonl; du -sh real
+      - uses: actions/download-artifact@v4
+        if: needs.plan.outputs.voices == 'expresso'
+        with: { name: expresso-refs, path: refs }
+      - name: 换成 Expresso 成年演员的参考片段
+        if: needs.plan.outputs.voices == 'expresso'
+        run: |
+          cp -r refs/en/expresso real/$L/ && cp refs/en/voices.jsonl real/$L/voices.jsonl
+          cat real/$L/voices.jsonl | cut -c1-200
       - name: 取已有合成结果（续跑）
         if: env.FRESH != 'true' && env.LIMIT == '0'
         run: |
           mkdir -p synth
-          if gh release download $REL -R ${{ github.repository }} -p synth-$L.tar.gz --clobber; then
-            tar xzf synth-$L.tar.gz -C synth && rm synth-$L.tar.gz
+          if gh release download $REL -R ${{ github.repository }} -p $PKG-$L.tar.gz --clobber; then
+            tar xzf $PKG-$L.tar.gz -C synth && rm $PKG-$L.tar.gz
             echo "已有 $(wc -l < synth/$L/manifest.jsonl) 条"
           else
-            echo "release 里还没有 synth-$L.tar.gz，从头合成"
+            echo "release 里还没有 $PKG-$L.tar.gz，从头合成"
           fi
       - name: 下载回听模型
         run: |
@@ -126,8 +195,18 @@ jobs:
           ls -lh asr-model
       - name: 合成 ${{ matrix.lang }} 分片 ${{ matrix.shard }}（边合成边回听）
         run: |
-          python3 tests/speech_e2e/synth.py --lang $L --real real --out synth --limit $LIMIT --shard ${{ matrix.shard }} \
-            --steps $STEPS --mode $MODE --asr asr-model
+          # 模型已在缓存里就不再连 huggingface.co（多个分片同时启动会被限流 429，12-16 zh 分片因此失败）
+          case "$SYNTH_ENGINE" in omnivoice|omni-*)
+            if ls ~/.cache/huggingface/hub/models--k2-fsa--OmniVoice/snapshots/*/ > /dev/null 2>&1; then export HF_HUB_OFFLINE=1; echo "OmniVoice 用缓存（离线）"; fi ;;
+          esac
+          for i in 1 2 3; do
+            python3 tests/speech_e2e/synth.py --lang $L --real real --out synth --limit $LIMIT --shard ${{ matrix.shard }} \
+              --steps $STEPS --mode $MODE --asr asr-model --sets "$SETS" && exit 0
+            rc=$?
+            # 已合成的句子写在 synth/ 里，重跑会沿用；只在启动阶段出错（比如限流）时有意义
+            echo "合成退出码 $rc，第 $i 次；等一会儿重试（改回联网取模型，防缓存不全）"; unset HF_HUB_OFFLINE; sleep $((i * 60))
+          done
+          exit $rc
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -143,11 +222,14 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 6   # 不占满账号并发（20），主线打包和别的线程要能排上
       matrix:
         lang: ${{ fromJson(needs.plan.outputs.langs) }}
     env:
       L: ${{ matrix.lang }}
+      SYNTH_CATS: ${{ needs.plan.outputs.cats }}
+      SYNTH_RATES: ${{ needs.plan.outputs.rates }}
+      PKG: ${{ needs.plan.outputs.pkg }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -173,15 +255,15 @@ jobs:
         if: env.FRESH != 'true' && env.LIMIT == '0'
         run: |
           mkdir -p parts/part-00-old
-          if gh release download $REL -R ${{ github.repository }} -p synth-$L.tar.gz --clobber 2>/dev/null; then
-            tar xzf synth-$L.tar.gz -C parts/part-00-old && rm synth-$L.tar.gz
+          if gh release download $REL -R ${{ github.repository }} -p $PKG-$L.tar.gz --clobber 2>/dev/null; then
+            tar xzf $PKG-$L.tar.gz -C parts/part-00-old && rm $PKG-$L.tar.gz
           fi
       - name: 合并分片
         id: merge
         run: |
           ls parts
           rc=0
-          python3 tests/speech_e2e/synth.py --lang $L --merge parts --out synth --limit $LIMIT || rc=$?
+          python3 tests/speech_e2e/synth.py --lang $L --merge parts --out synth --limit $LIMIT --sets "$SETS" || rc=$?
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
           [ $rc = 0 ] || [ $rc = 3 ]
       - name: 回听抽查 ${{ matrix.lang }}
@@ -190,8 +272,8 @@ jobs:
           cat synth/$L/stats.json
       - name: 打包
         run: |
-          tar czf synth-$L.tar.gz -C synth $L
-          ls -lh synth-$L.tar.gz
+          tar czf $PKG-$L.tar.gz -C synth $L
+          ls -lh $PKG-$L.tar.gz
       - name: 上传到 release ${{ env.REL }}
         if: env.LIMIT == '0'
         run: |
@@ -200,7 +282,7 @@ jobs:
               --notes "整链路（语音→识别→翻译→合成）测试用数据与报告。" || true
           ok=0
           for i in 1 2 3 4 5; do
-            gh release upload $REL synth-$L.tar.gz -R ${{ github.repository }} --clobber && ok=1 && break
+            gh release upload $REL $PKG-$L.tar.gz -R ${{ github.repository }} --clobber && ok=1 && break
             echo "上传失败，重试 $i"; sleep $((i * 20))
           done
           [ $ok = 1 ]
@@ -211,7 +293,7 @@ jobs:
           path: |
             synth/${{ matrix.lang }}/*.json
             synth/${{ matrix.lang }}/*.jsonl
-            synth-${{ matrix.lang }}.tar.gz
+            ${{ needs.plan.outputs.pkg }}-${{ matrix.lang }}.tar.gz
           retention-days: 14
       - name: 有分片没跑完
         if: steps.merge.outputs.rc == '3'
@@ -221,8 +303,8 @@ jobs:
 
   summary:
     name: 汇总
-    needs: finish
-    if: always() && needs.finish.result != 'skipped'
+    needs: [ plan, finish ]
+    if: always() && needs.finish.result != 'skipped' && needs.plan.outputs.pkg == 'synth'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -237,7 +319,7 @@ jobs:
           if [ "$LIMIT" != "0" ]; then   # 小样：只看这次的
             for d in sample/synth-*; do l=${d#sample/synth-}; mkdir -p all/$l; cp $d/synth/$l/stats.json all/$l/ || true; done
           else                            # 全量：release 里现有的全部 synth-*.tar.gz
-            for l in zh en ja ko vi th hi ms; do
+            for l in zh en ja ko vi th lo hi ms; do
               if gh release download $REL -R ${{ github.repository }} -p synth-$l.tar.gz --clobber 2>/dev/null; then
                 tar xzf synth-$l.tar.gz -C all $l/stats.json && echo "有 $l" || echo "$l 包里没有 stats.json"
                 rm -f synth-$l.tar.gz

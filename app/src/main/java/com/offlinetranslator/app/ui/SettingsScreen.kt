@@ -124,6 +124,7 @@ fun SettingsScreen(
     var useContext by remember { mutableStateOf(s.translateWithContext) }
     var showTiming by remember { mutableStateOf(s.showTiming) }
     var earlyAsr by remember { mutableStateOf(s.earlyAsr) }
+    var earlyPreview by remember { mutableStateOf(s.earlyPreview) }
     var mirror by remember { mutableStateOf(s.githubMirror) }
     var mtUrl by remember { mutableStateOf(s.mtModelUrl) }
     var threads by remember { mutableFloatStateOf(s.threads.toFloat()) }
@@ -175,6 +176,7 @@ fun SettingsScreen(
         s.translateWithContext = useContext
         s.showTiming = showTiming
         s.earlyAsr = earlyAsr
+        s.earlyPreview = earlyPreview
         s.githubMirror = mirror
         s.mtModelUrl = mtUrl
         s.threads = threads.toInt()
@@ -566,6 +568,17 @@ fun SettingsScreen(
                     checked = earlyAsr,
                     onCheckedChange = { earlyAsr = it },
                 )
+                if (earlyAsr) {
+                    RowDivider()
+                    SwitchRow(
+                        title = "停顿时先显示灰字",
+                        subtitle = if (earlyPreview) "后台一识别出字就先用灰字显示原文和译文，接着说会换成整句，确认说完才变正常字并朗读"
+                        else "确认说完才显示",
+                        icon = Icons.Outlined.Speed,
+                        checked = earlyPreview,
+                        onCheckedChange = { earlyPreview = it },
+                    )
+                }
                 RowDivider()
                 SwitchRow(
                     title = "显示每句耗时",

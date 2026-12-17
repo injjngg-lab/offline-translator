@@ -34,6 +34,11 @@ mkdir -p "$OUT/intimacy-test"
 if [ ! -s "$OUT/intimacy-test/head.json" ]; then
   curl -fsSL "https://github.com/injjngg-lab/offline-translator/releases/download/intimacy-exp/head-me5s-pair3.tar.gz" | tar xz -C "$OUT/intimacy-test"
 fi
+# D-010：越南语专用那份（intimacy-ft-javi = intimacy-me5b-javi1，e5-base 768 维）的对照分和线性头
+mkdir -p "$OUT/intimacy-test-javi"
+if [ ! -s "$OUT/intimacy-test-javi/head.json" ]; then
+  curl -fsSL "https://github.com/injjngg-lab/offline-translator/releases/download/intimacy-exp/head-me5b-javi1.tar.gz" | tar xz -C "$OUT/intimacy-test-javi"
+fi
 
 # 离线翻译模型
 mkdir -p "$OUT/mt"

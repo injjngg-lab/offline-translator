@@ -29,6 +29,7 @@ import com.offlinetranslator.app.core.Lang
  * 这种语言没有打分模型（韩语、印地语、马来语）或模型没加载时，这句话不动热度、只按词表规则。
  * D-009：接了“看上下文的打分”（[ContextScorer]，连前两句一起看，认得出单看字面像普通话的床上短句）的语言，
  * c 取两个分里大的那个，扣分用这语言自己的 off（ft-meta.json）；那个模型没下载时和以前完全一样。
+ * D-010：设了 veto 的语言（越南语，用越南语专用模型），看上下文的分低于 veto 时 c 只取它（“听错字”“长句话题换了”用的分不变）。
  * 参数由 tests/bench/intimacy/tune_rule.py 在“纯普通对话误判 0、连续字幕流每 10 万句触发不超过 5 句”的前提下调出，
  * 对照实现 tests/bench/dialogue_entry.py 的 Ctx，AdultContextEntryTest 逐句核对。
  */
@@ -96,11 +97,13 @@ object AdultContext {
             history.clear()
         }
         lastAt = now
-        // 字面分和看上下文的分（这语言接了的话）取较大的；接了的语言热度扣分用它自己的
+        // 字面分和看上下文的分（这语言接了的话）取较大的；接了的语言热度扣分用它自己的。
+        // D-010 veto（越南语）：看上下文的分低于 veto（这句在这上文里明显不像亲密话）时只用它——字幕里“松绑”“老兄”这类字面撞车词靠它压住
         val cn = IntimacyScorer.current?.score(text, from.code)
         val scorer = ContextScorer.current
         val cf = scorer?.score(text, from.code, history.toList())
-        val c = if (cf == null) cn else if (cn == null) cf else maxOf(cn, cf)
+        val veto = if (cf != null) scorer?.veto(from.code) else null
+        val c = if (cf == null) cn else if (cn == null) cf else if (veto != null && cf < veto) cf else maxOf(cn, cf)
         // “听错字”只看字面分；“长句话题换了”平时看字面分，看上下文的分有把握（≥ HEAT_EXIT_FT）时看它：
         // 一律用它，前面的亲密话把普通长句的分也带高，退不出来；一律只看字面分，泰语的长床上话又老被清零（对照实现 Ctx.scores 同）
         val cLit = cn ?: cf

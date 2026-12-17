@@ -17,3 +17,4 @@ asr-lid-whisper-base	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr
 tts-lo-mms	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/vits-mms-lao.tar.bz2
 asr-lo-omni300	https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/asr-omni300-laoft.tar.bz2
 intimacy-ft	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/intimacy-ft-q8_0.gguf
+intimacy-ft-javi	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/intimacy-ft-javi-q8_0.gguf

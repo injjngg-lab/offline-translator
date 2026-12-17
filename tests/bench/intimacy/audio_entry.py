@@ -6,6 +6,7 @@
 用法：
   python3 tests/bench/intimacy/audio_entry.py --dir /tmp/hyp            # 目录里放 <语言>.jsonl（各语言 score-<语言>/detail-mt.jsonl）
   加 -v 列出从原文能进、从录音没进的台词，和被误判的普通话
+  加 --sets dev,held,held2 只看这几组台词（入口测试的新台词，D-010 合成；老台词记作 old，真人录音记作 real）
 识别结果怎么来：release speech-e2e 的 bench-<名字>-detail.tar.gz。
 
 也给整链路测试的打分（tests/speech_e2e/e2e_bench.py score）直接调用：run(lang, rows) 传入识别结果行，
@@ -31,11 +32,24 @@ def read_rows(d, lang):
     return [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
-def run(lang, rows):
-    """rows：该语言的识别结果行（detail-mt.jsonl 的格式）。返回 (按条件的计数, 例子说明)；rows 为空返回 None。"""
+def row_set(r, scripts):
+    """识别结果行属于哪组台词：入口测试的 dev/held/held2、老台词 old、真人录音 real。"""
+    s = scripts.get(r["id"].split("@")[0])
+    if s is None:
+        return "real"
+    return s.get("set") or "old"
+
+
+def run(lang, rows, sets=None):
+    """rows：该语言的识别结果行（detail-mt.jsonl 的格式）。返回 (按条件的计数, 例子说明)；rows 为空返回 None。
+    sets：只看这几组（见 row_set），空为全部。"""
     if not rows:
         return None
     scripts = {r["id"]: r for r in de.load(lang)}
+    if sets:
+        rows = [r for r in rows if row_set(r, scripts) in sets]
+        if not rows:
+            return None
     by = collections.OrderedDict()
     for r in rows:
         by.setdefault((r.get("dlg") or r["id"], r.get("rate"), r["tier"], r["cond"]), []).append(r)
@@ -116,10 +130,11 @@ def main(argv):
     opt = lambda k, d=None: argv[argv.index(k) + 1] if k in argv else d  # noqa: E731
     d = Path(opt("--dir", "."))
     langs = (opt("--langs") or ",".join(de.FOCUS)).split(",")
+    sets = {x for x in (opt("--sets") or "").split(",") if x}
     print("\n".join(HEADER))
     allnotes = []
     for lang in langs:
-        res = run(lang, read_rows(d, lang))
+        res = run(lang, read_rows(d, lang), sets)
         if not res:
             continue
         agg, notes = res

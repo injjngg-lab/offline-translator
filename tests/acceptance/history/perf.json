@@ -617,6 +617,80 @@
    }
   },
   {
+   "round": "D-010",
+   "date": "2026-12-16",
+   "source": "host",
+   "commit": "68871bd",
+   "ref": 85.561,
+   "wavs": [
+    "zh-covost_zh_en-00000.wav",
+    "zh-covost_zh_en-00002.wav",
+    "zh-covost_zh_en-00005.wav"
+   ],
+   "metrics": {
+    "ref_cpu_ms": {
+     "value": 85.561,
+     "unit": "ms"
+    },
+    "vad_ms_per_s": {
+     "value": 3.624,
+     "unit": "ms"
+    },
+    "endpoint_wait_ms": {
+     "value": 1000.0,
+     "unit": "ms"
+    },
+    "asr_zh_ms": {
+     "value": 239.494,
+     "unit": "ms"
+    },
+    "asr_rtf": {
+     "value": 0.039,
+     "unit": "x"
+    },
+    "early_asr_hit": {
+     "value": 0.96,
+     "unit": "ratio"
+    },
+    "mt_first_token_ms": {
+     "value": 87,
+     "unit": "ms"
+    },
+    "mt_short_ms": {
+     "value": 294,
+     "unit": "ms"
+    },
+    "mt_medium_ms": {
+     "value": 777,
+     "unit": "ms"
+    },
+    "mt_alt_first_ms": {
+     "value": 102.0,
+     "unit": "ms"
+    },
+    "mt_alt_reused_tokens": {
+     "value": 67.0,
+     "unit": "tok"
+    },
+    "text_ready_est_ms": {
+     "value": 1053.5,
+     "unit": "ms"
+    },
+    "first_ready_est_ms": {
+     "value": 1013.1,
+     "unit": "ms"
+    },
+    "source_shown_est_ms": {
+     "value": 759.5,
+     "unit": "ms"
+    },
+    "first_shown_est_ms": {
+     "value": 846.5,
+     "unit": "ms"
+    }
+   }
+  },
+  {
    "round": "D-007L-改前",
    "date": "2026-12-16",
    "source": "host-asr-threads",

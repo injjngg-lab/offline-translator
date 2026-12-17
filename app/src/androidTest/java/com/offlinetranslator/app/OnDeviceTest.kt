@@ -444,6 +444,68 @@ class OnDeviceTest {
         }
     }
 
+    /**
+     * 越南语专用的打分小模型（D-010，intimacy-ft-javi = me5b-javi1，multilingual-e5-base，768 维，约 300 MB）：
+     * 用 ft-meta.json 里 models.javi 的线性头加载、和 torch 算的对照分（intimacy-test-javi/ref.json）比，每句耗时打日志
+     * （手机按 e5-small 推约 12–16 ms，预算 50 ms）；再按 App 的方式（ContextScorer，越南语统一写法、veto）接通。
+     */
+    @Test
+    fun c3_contextScorerJaviModel() {
+        val meta = app.assets.open(ContextScorer.META_ASSET).bufferedReader().use { ContextScorer.parseMeta(it.readText()) }
+        val vi = meta.langs.getValue("vi")
+        val spec = meta.models.getValue(vi.model)
+        val file = File(app.models.dirOf(ModelCatalog.INTIMACY_FT_JAVI), spec.file)
+        assertTrue("CI 没有放好越南语打分模型：$file", file.isFile)
+        log("越南语打分模型：${file.name}（${file.length() / 1048576} MB），线性头 ${spec.w.size} 维")
+        var t0 = android.os.SystemClock.elapsedRealtime()
+        val h = IntimacyBridge.load(file.path, ContextScorerLoader.THREADS, spec.w, spec.b)
+        log("越南语打分模型加载 ${android.os.SystemClock.elapsedRealtime() - t0} ms")
+        assertTrue("越南语打分模型加载失败（看 logcat 的 IntimacyCore）", h != 0L)
+        try {
+            fun score(text: String, ctx: List<String>): Float {
+                val t = System.nanoTime()
+                val r = IntimacyBridge.nativeScore(h, text, ctx.toTypedArray())
+                log("javi 打分 %.1f ms：%s | 上文 %s → %.4f".format((System.nanoTime() - t) / 1e6, text, ctx, r))
+                return r
+            }
+            score("chào", emptyList())
+            val times = listOf(
+                "nhanh lên anh đừng dừng lại" to listOf("anh ơi em sướng quá"),
+                "cho em hỏi ga tàu ở đâu" to emptyList(),
+                "em mới mua hôm qua đó" to listOf("bữa nay em mặc đầm đỏ dễ thương quá trời"),
+            ).map { (text, ctx) ->
+                t0 = System.nanoTime()
+                assertFalse("$text 打出 NaN", score(text, ctx).isNaN())
+                (System.nanoTime() - t0) / 1e6
+            }
+            log("越南语打分模型每句 %s ms（手机预算 50 ms）".format(times.joinToString { "%.1f".format(it) }))
+            val refFile = File(File(app.models.root, "intimacy-test-javi"), "ref.json")
+            assertTrue("CI 没有放好越南语打分模型的对照分：$refFile", refFile.isFile)
+            // torch（fp32）对 q8_0 的 llama.cpp：电脑上 360 句原始分差中位 0.043；只挡明显算错的（维数、分词、位置错会差好几分）
+            val ref = JSONObject(refFile.readText())
+            val ri = ref.getJSONArray("items")
+            val rl = ref.getJSONArray("logit")
+            for (i in 0 until ri.length()) {
+                val it = ri.getJSONArray(i)
+                val ca = it.getJSONArray(1)
+                val got = score(it.getString(0), List(ca.length()) { k -> ca.getString(k) })
+                val want = rl.getDouble(i)
+                assertEquals("javi 对照分第 $i 条", want, got.toDouble(), 1.5)
+                if (Math.abs(want) > 1) assertEquals("javi 对照分第 $i 条正负号", Math.signum(want), Math.signum(got.toDouble()), 0.0)
+            }
+            // 按 App 的方式接通：越南语走 javi，其他语言没装默认那份时当没接
+            val sc = ContextScorer(mapOf(vi.model to ContextScorer.RawScorer { t, c -> IntimacyBridge.nativeScore(h, t, c.toTypedArray()) }), meta.langs)
+            assertTrue(sc.enabled("vi"))
+            assertFalse(sc.enabled("en"))
+            val a = sc.score("Thiệt hông? Em mới mua hôm qua đó.", "vi", listOf("Bữa nay em mặc đầm đỏ dễ thương quá trời."))
+            val b = sc.score("thiệt hông em mới mua hôm qua đó", "vi", listOf("bữa nay em mặc đầm đỏ dễ thương quá trời"))
+            assertTrue(a != null)
+            if (vi.norm) assertEquals("越南语统一写法后打分：有没有标点分数一样", b!!, a!!, 1e-9)
+        } finally {
+            IntimacyBridge.nativeFree(h)
+        }
+    }
+
     /** 各种界面状态截图，CI 收集后上传，用来检查界面效果 */
     @Test
     fun i_screenshots() {
