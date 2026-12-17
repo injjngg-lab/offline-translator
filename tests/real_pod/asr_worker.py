@@ -6,6 +6,7 @@
 输出：结果 jsonl 用 result_pub.pem 加密（音频不上传、日志不打印内容），只有持有私钥的人能解开。
 用法：python3 asr_worker.py jobs.jsonl 分片号 分片数 模型名 输出前缀
 """
+import time
 import json, os, subprocess, sys, tempfile, wave
 import numpy as np
 from faster_whisper import WhisperModel
@@ -34,9 +35,16 @@ def load(p):
 
 
 ok = 0
+T0 = time.time()
+BUDGET = float(os.environ.get('BUDGET_MIN', '270')) * 60   # 整个分片最多跑多久，超了剩下的集跳过，已有结果照样加密上传
+JOB_LIMIT = float(os.environ.get('JOB_LIMIT_MIN', '75')) * 60  # 单集上限（泰语等偶尔陷入重复输出，跑几小时不结束）
 with open(out + ".jsonl", "w", encoding="utf-8") as f, tempfile.TemporaryDirectory() as td:
     for j in jobs:
         wav = os.path.join(td, "a.wav")
+        if time.time() - T0 > BUDGET:
+            print("skip (budget)", j["id"], file=sys.stderr)
+            continue
+        tj = time.time()
         try:
             if j.get("mode") == "episode":
                 if not fetch(j["url"], j.get("start", 0), j.get("max_min", 25) * 60, wav):
@@ -44,9 +52,13 @@ with open(out + ".jsonl", "w", encoding="utf-8") as f, tempfile.TemporaryDirecto
                 segs, _ = m.transcribe(load(wav), language=j["lang"], beam_size=5, vad_filter=True,
                                        word_timestamps=True, condition_on_previous_text=False)
                 audio = load(wav)
-                res = [{"t0": round(s.start, 2), "t1": round(s.end, 2), "text": s.text.strip(),
-                        "words": [[round(w.start, 2), round(w.end, 2), w.word, round(w.probability, 3)] for w in (s.words or [])]}
-                       for s in segs]
+                res = []
+                for s in segs:
+                    res.append({"t0": round(s.start, 2), "t1": round(s.end, 2), "text": s.text.strip(),
+                                "words": [[round(w.start, 2), round(w.end, 2), w.word, round(w.probability, 3)] for w in (s.words or [])]})
+                    if time.time() - tj > JOB_LIMIT:
+                        print("cut (job limit)", j["id"], len(res), file=sys.stderr)
+                        break
                 if j.get("keep_audio"):  # 训练用：按分段存句子音频（随结果一起加密）
                     os.makedirs(out + "_wav", exist_ok=True)
                     for k, r in enumerate(res):
