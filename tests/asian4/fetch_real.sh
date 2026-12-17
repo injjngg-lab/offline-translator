@@ -7,7 +7,7 @@ get() { # 语言 名称 数据集 config split
 }
 get ja reazonspeech japanese-asr/ja_asr.reazonspeech_test default test   # 日本电视节目真人语音（接近自然口语）
 get ja commonvoice japanese-asr/ja_asr.common_voice_8_0 default test
-get ja anime_nsfw joujiboi/japanese-anime-speech-v2 default nsfw        # 动画/游戏配音，含成人场景台词，语气夸张
+# anime_nsfw 不再下载（D-007L 12-16）：动画/游戏配音角色年龄无法核实，按“拿不准宁可不用”排除；SFW 分割保留
 get ja anime_sfw joujiboi/japanese-anime-speech-v2 default sfw
 get ko zeroth kresnik/zeroth_korean default test
 get vi bud500 linhtran92/viet_bud500 default test                     # 播客/视频真人语音

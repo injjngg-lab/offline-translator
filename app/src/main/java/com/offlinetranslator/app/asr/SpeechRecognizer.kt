@@ -38,6 +38,20 @@ class SpeechRecognizer(
     private val cache = HashMap<String, OfflineRecognizer>()
     private var lid: SpokenLanguageIdentification? = null
 
+    /**
+     * 每种模型用几个线程（D-007L 提速）：一次算整句的 CTC 类编码器（SenseVoice、NeMo CTC 的 Chao Phraya / IndicConformer、
+     * Omnilingual）多开线程明显快——本机 4 核 2→4 线程 SenseVoice 每句 168→114 ms、Chao Phraya 73→54 ms，结果逐字相同
+     * （tests/speech_e2e/asr_threads_bench.py）；转写器（越南语 / 泰语 Zipformer、HAAS）线程一多反而更慢（越南语 54→114 ms），
+     * Whisper 判语种两次测 −9% / +8% 等于没变，这些仍用最多 2 个。threads() 是允许的上限。
+     */
+    private fun threadsFor(kind: AsrKind?): Int {
+        val cap = threads().coerceAtLeast(1)
+        return when (kind) {
+            AsrKind.SENSE_VOICE, AsrKind.NEMO_CTC, AsrKind.OMNILINGUAL_CTC -> cap
+            else -> minOf(2, cap)
+        }
+    }
+
     /** 当前档位下这种语言的专用识别模型 */
     private fun packFor(lang: Lang): ModelPack = ModelCatalog.asrPackFor(lang, tier())
 
@@ -54,13 +68,24 @@ class SpeechRecognizer(
     }
 
     /**
+     * 老挝语：这段录音安静（AudioSnr 估出 ≥ QUIET_SNR_DB）且已下载老挝文新模型时用它，否则 null（照常用泰语 Zipformer）。
+     * 和 tests/speech_e2e/app_chain.quiet_pack 一致。
+     */
+    private fun quietPackFor(lang: Lang, samples: FloatArray): ModelPack? {
+        val q = ModelCatalog.quietAsrPackFor(lang) ?: return null
+        if (!models.isInstalled(q)) return null
+        val snr = AudioSnr.estimate(samples) ?: return null
+        return if (snr >= ModelCatalog.QUIET_SNR_DB) q else null
+    }
+
+    /**
      * 识别一句话。SenseVoice 判断为“没有人声”时返回空字符串（调用方据此显示“没听清”）。
      */
     @Synchronized
     fun recognize(lang: Lang, samples: FloatArray): String {
-        val pack = effectivePackFor(lang)
+        val pack = quietPackFor(lang, samples) ?: effectivePackFor(lang)
         val r = decode(pack, samples)
-        AsrStatus.set(lang.chineseName, pack.title, if (pack.id != packFor(lang).id) "${packFor(lang).title} 还没下载" else null)
+        AsrStatus.set(lang.chineseName, pack.title, if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && pack.id != packFor(lang).id) "${packFor(lang).title} 还没下载" else null)
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
         return fixZh(cleanup(r.text, lang), lang, pack)
     }
@@ -166,7 +191,7 @@ class SpeechRecognizer(
                 assetManager = null,
                 config = SpokenLanguageIdentificationConfig(
                     whisper = SpokenLanguageIdentificationWhisperConfig(encoder = onnx("base-encoder"), decoder = onnx("base-decoder")),
-                    numThreads = threads(),
+                    numThreads = threadsFor(null),
                 ),
             ).also { lid = it }
         }
@@ -227,21 +252,23 @@ class SpeechRecognizer(
         }
         fun onnx(prefix: String) = models.findOnnx(pack, prefix)?.path
             ?: throw IOException("模型文件不完整：${pack.title}")
-        val modelConfig = when (ModelCatalog.asrKind(pack)) {
+        val kind = ModelCatalog.asrKind(pack)
+        val nThreads = threadsFor(kind)
+        val modelConfig = when (kind) {
             AsrKind.SENSE_VOICE -> OfflineModelConfig(
                 // 语种设为 auto：一个实例同时服务中英日，模型自己判断语种，准确度几乎不受影响
                 senseVoice = OfflineSenseVoiceModelConfig(model = onnx("model"), language = "auto", useInverseTextNormalization = true),
-                tokens = tokens, numThreads = threads(),
+                tokens = tokens, numThreads = nThreads,
             )
             // Parakeet TDT-CTC 混合模型：官方示例按 NeMo CTC 加载，不填 modelType
             AsrKind.NEMO_CTC -> OfflineModelConfig(
                 nemo = OfflineNemoEncDecCtcModelConfig(model = onnx("model")),
-                tokens = tokens, numThreads = threads(),
+                tokens = tokens, numThreads = nThreads,
             )
             // Parakeet TDT：官方示例 modelType = "nemo_transducer"（是否 TDT 由原生库读模型元数据判断）
             AsrKind.NEMO_TRANSDUCER -> OfflineModelConfig(
                 transducer = OfflineTransducerModelConfig(encoder = onnx("encoder"), decoder = onnx("decoder"), joiner = onnx("joiner")),
-                tokens = tokens, numThreads = threads(), modelType = "nemo_transducer",
+                tokens = tokens, numThreads = nThreads, modelType = "nemo_transducer",
             )
             AsrKind.QWEN3_ASR -> OfflineModelConfig(
                 qwen3Asr = OfflineQwen3AsrModelConfig(
@@ -252,7 +279,7 @@ class SpeechRecognizer(
                     tokenizer = models.dirOf(pack).walkTopDown().firstOrNull { it.isDirectory && it.name == "tokenizer" }?.path
                         ?: throw IOException("模型文件不完整：${pack.title}"),
                 ),
-                tokens = "", numThreads = threads(),
+                tokens = "", numThreads = nThreads,
             )
             // Moonshine v2（韩语）：编码器 + 合并解码器，都是 .ort 格式
             AsrKind.MOONSHINE_V2 -> OfflineModelConfig(
@@ -262,15 +289,15 @@ class SpeechRecognizer(
                     mergedDecoder = models.findFile(pack) { it.name.startsWith("decoder_model_merged") }?.path
                         ?: throw IOException("模型文件不完整：${pack.title}"),
                 ),
-                tokens = tokens, numThreads = threads(),
+                tokens = tokens, numThreads = nThreads,
             )
             AsrKind.OMNILINGUAL_CTC -> OfflineModelConfig(
                 omnilingual = OfflineOmnilingualAsrCtcModelConfig(model = onnx("model")),
-                tokens = tokens, numThreads = threads(),
+                tokens = tokens, numThreads = nThreads,
             )
             AsrKind.ZIPFORMER_TRANSDUCER -> OfflineModelConfig(
                 transducer = OfflineTransducerModelConfig(encoder = onnx("encoder"), decoder = onnx("decoder"), joiner = onnx("joiner")),
-                tokens = tokens, numThreads = threads(), modelType = "transducer",
+                tokens = tokens, numThreads = nThreads, modelType = "transducer",
             )
         }
         val config = OfflineRecognizerConfig(modelConfig = modelConfig)
@@ -294,6 +321,9 @@ class SpeechRecognizer(
     }
 
     companion object {
+        /** 识别允许的最多线程数：翻译默认 4 线程，手机 8 核，识别和上一句的翻译同时跑也不抢核（原来一律 2） */
+        fun threadCap(settingsThreads: Int): Int = minOf(4, settingsThreads)
+
         /**
          * SenseVoice 能否识别并判断这种语言（中/英/日）。与档位无关：
          * 即使当前档位该语言用的是专用模型，自动模式仍靠 SenseVoice 判断语种。

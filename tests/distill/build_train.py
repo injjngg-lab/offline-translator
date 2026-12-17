@@ -13,6 +13,24 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "tests" / "mt_fleurs"), str(ROOT / "tests" / "adult_dialogue")]
 WIDE = {"zh", "ja", "th", "lo", "ko"}
+# 识别式噪声（D-007L）：1.8B 对老挝文少一个声调符号就翻偏（chrF 22.4→11.2），识别结果又常有零散错字；
+# 给回译样本的源句加“换/丢声调、去空格”的噪声，目标仍是原中文，让小模型学会容错
+TONES = {"lo": "\u0EC8\u0EC9\u0ECA\u0ECB", "th": "\u0E48\u0E49\u0E4A\u0E4B"}
+
+
+def asr_noise(s, lang, rng, p=0.15):
+    t = TONES.get(lang)
+    if not t:
+        return s
+    out = []
+    for ch in s:
+        if ch in t and rng.random() < p:
+            if rng.random() < 0.5:
+                continue
+            ch = rng.choice(t)
+        out.append(ch)
+    s = "".join(out)
+    return s.replace(" ", "") if rng.random() < 0.5 else s
 
 
 def units(s, lang):
@@ -32,6 +50,7 @@ def main():
     ap.add_argument("--in", dest="inp", nargs="+", required=True)
     ap.add_argument("--bt", type=int, default=100, help="每种语言回译样本数（老挝以外）")
     ap.add_argument("--bt-lo", type=int, default=350)
+    ap.add_argument("--noise", type=float, default=0.0, help="老挝/泰语回译样本再加一份带识别式噪声的副本的比例（0=不加）")
     ap.add_argument("--out", required=True)
     ap.add_argument("--seed", type=int, default=16)
     a = ap.parse_args()
@@ -57,6 +76,17 @@ def main():
             k = a.bt_lo if rows[0]["t"] == "lo" else a.bt
             ex += bt[:k]
             stat[bt[0]["dir"]] = min(k, len(bt))
+            lang = rows[0]["t"]
+            if a.noise > 0 and lang in TONES:
+                nz = []
+                for b in bt[:int(k * a.noise)]:
+                    src = next(r["hyp"] for r in rows if r["id"] + "-bt" == b["id"])
+                    noisy = asr_noise(src, lang, rng)
+                    if noisy != src:
+                        nz.append(dict(b, id=b["id"] + "-nz", dir=f"{lang}2zh(回译+噪声)",
+                                       user=make_prompt("base", noisy, lang, "zh", [])))
+                ex += nz
+                stat[f"{lang}2zh(回译+噪声)"] = len(nz)
     rng.shuffle(ex)
     with open(a.out, "w", encoding="utf-8") as fo:
         for e in ex:

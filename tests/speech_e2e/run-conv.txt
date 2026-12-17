@@ -1,3 +1,6 @@
 # 推这个文件触发 conv-fetch.yml（补充日常口语对话录音）。r1 12-15
 # r2 12-15：修 CallHome 中英、加泰语 TVSpeech/伊森话、中文 RAMC 长对话
 # r3 12-15：泰语伊森话（采样数组格式）补取
+# r4 12-16（D-007L）：韩语 MagicHub 自由对话（最终目标纳入韩语）
+# r5 12-16（D-007L）：日语加动画配音 SFW 分割（anime_sfw，情绪夸张口语）
+# r6 12-16（D-007L）：修 dialog_files 转写缓存 bug（第 2 段起全用第 1 段转写），重取 MagicHub 日语/韩语

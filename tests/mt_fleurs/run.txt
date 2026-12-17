@@ -1,5 +1,5 @@
-# d3k（12-16）：韩语补对照（d2 没测韩语）：1.8B / 7B / 30B-A3B Q3_K_M，贪心+上文，每方向 120 句
-label=d3k
+# dist2（12-16 D-007L）：7B 当老师微调的 1.8B（s1n2：修了 nan，超长样本丢掉 38 条，372 步损失 2.3→0.92）对比同工具量化的原版，口语对话七语两个方向，贪心+上文
+label=dist2
 data=dlg
-langs=ko
-cfgs=q4g:120:ctx,7bg:120:ctx,30bg:120:ctx
+langs=en,ja,th,ko,hi,lo,vi
+cfgs=selfq4g:120:ctx,dist-s1n2g:120:ctx

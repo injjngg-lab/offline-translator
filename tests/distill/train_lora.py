@@ -51,14 +51,17 @@ def main():
         print(f"注意：带回答的模板前缀和推理提示词不一致\n{full!r}\n{head!r}", flush=True)
     print(f"结束标记：{eos!r}", flush=True)
     rows = [json.loads(l) for l in open(a.data, encoding="utf-8")]
-    data = []
+    data, dropped = [], 0
     for r in rows:
         p = tok.apply_chat_template([{"role": "user", "content": r["user"]}], tokenize=False, add_generation_prompt=True)
         pi = tok(p, add_special_tokens=False)["input_ids"]
         ti = tok(r["target"] + eos, add_special_tokens=False)["input_ids"]
-        ids = (pi + ti)[:256]
-        lab = ([-100] * len(pi) + ti)[:256]
-        data.append((ids, lab))
+        # 超过 256 词元的整条不要：以前截断后译文全被切掉，一批里全是 -100，损失 0/0=nan，权重随之全坏（s1n 第 ~105 步）
+        if len(pi) + len(ti) > 256:
+            dropped += 1
+            continue
+        data.append((pi + ti, [-100] * len(pi) + ti))
+    print(f"超长丢掉 {dropped} 条", flush=True)
     print(f"样本 {len(data)}，平均 {sum(len(d[0]) for d in data) / max(1, len(data)):.0f} 词元；示例：\n{p}{rows[-1]['target']}{eos}", flush=True)
 
     rng = random.Random(a.seed)
@@ -102,6 +105,12 @@ def main():
             lab[k, :len(y)] = torch.tensor(y)
             att[k, :len(x)] = 1
         loss = model(input_ids=ids, attention_mask=att, labels=lab).loss
+        if not torch.isfinite(loss):   # 保险：坏批次跳过，不让 nan 进权重
+            opt.zero_grad(set_to_none=True)
+            print(f"步 {step + 1} 损失非有限值，跳过这一批", flush=True)
+            step += 1
+            sched.step()
+            continue
         loss.backward()
         torch.nn.utils.clip_grad_norm_([p for p in model.parameters() if p.requires_grad], 1.0)
         opt.step()
@@ -116,11 +125,18 @@ def main():
         if time.time() > deadline:
             print(f"到时间，停在第 {step}/{total} 步", flush=True)
             break
+    model.save_pretrained(a.out + "-lora")   # 先存 LoRA 本身（几十 MB），后面合并/转换出错也不用重训
     model = model.merge_and_unload()
     model = model.to(torch.bfloat16)
     Path(a.out).mkdir(parents=True, exist_ok=True)
     model.save_pretrained(a.out, safe_serialization=True)
-    tok.save_pretrained(a.out)
+    # 不用 tok.save_pretrained：新版 transformers 存出来的分词器类名（TokenizersBackend）llama.cpp 转换脚本不认；
+    # 分词器、配置一律拷原版文件（权重名和结构没变）
+    import shutil
+    for f in ("config.json", "generation_config.json", "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json",
+              "chat_template.jinja"):
+        if (Path(a.model) / f).exists():
+            shutil.copy(Path(a.model) / f, Path(a.out) / f)
     json.dump({"steps": step, "total": total, "loss_ema": ema, "minutes": (time.time() - t0) / 60, "samples": len(data),
                "top_layers": a.top_layers, "rank": a.rank, "lr": a.lr}, open(Path(a.out) / "distill_info.json", "w"),
               ensure_ascii=False)

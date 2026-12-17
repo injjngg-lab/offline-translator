@@ -1,4 +1,74 @@
 {
+"snr": [
+{
+"seed": 1,
+"amps": [
+3000
+],
+"n": 8000,
+"out": 0.0
+},
+{
+"seed": 2,
+"amps": [
+20000,
+200
+],
+"n": 12000,
+"out": 40.0
+},
+{
+"seed": 3,
+"amps": [
+8000,
+8000,
+50
+],
+"n": 16000,
+"out": 44.08
+},
+{
+"seed": 4,
+"amps": [
+100,
+30000,
+30000,
+30000
+],
+"n": 16400,
+"out": 49.54
+},
+{
+"seed": 5,
+"amps": [
+1000,
+1500,
+2000
+],
+"n": 6000,
+"out": 6.02
+},
+{
+"seed": 6,
+"amps": [
+5000
+],
+"n": 1999,
+"out": null
+},
+{
+"seed": 7,
+"amps": [
+25000,
+10,
+25000,
+10,
+25000
+],
+"n": 20000,
+"out": 67.95
+}
+],
 "english_fix": [
 {
 "text": "Alright, here we go. Listen, Nate, I'm going to give it to you quick and messy like real life.",

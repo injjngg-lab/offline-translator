@@ -1,8 +1,8 @@
-# D-006L 12-16：识别抗噪——降噪声与原声混合（纯降噪以前试过更差），中日英泰 × gtcrn（手机最省）× 降噪占 0.3/0.6；口语录音银参考
-langs=zh ja en th
-cands=app-zh,app-zh-gtcrnm3,app-zh-gtcrnm6,app-ja,app-ja-gtcrnm3,app-ja-gtcrnm6,app2-en,app2-en-gtcrnm3,app2-en-gtcrnm6,app2-th,app2-th-gtcrnm3,app2-th-gtcrnm6
-silver=1
+# 推送这个文件触发“识别候选实测”工作流（speech-e2e-hims-asr.yml）
+# D-007L（12-16）：韩语专用 Zipformer（KsponSpeech 自发口语训练）对比现用 SenseVoice 2024，三条件，日常口语（conv-ko）+ FLEURS
+langs=ko
+cands=sv2024-ko,zip-ko
 conds=clean,phone,noisy
 concat=0
-limit=40
+limit=150
 budget=150
