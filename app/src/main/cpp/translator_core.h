@@ -96,6 +96,8 @@ private:
     int top_k_ = 20;
     float top_p_ = 0.6f;
     void clear_all_slots();
+    // 第一个词元就是结束符（译文为空）时，改取概率最高的非结束符词元（MiLMMT-4B 中→老挝 240 句里 43 句首词元即结束）
+    llama_token first_non_eog(llama_token tok, int idx);
 
     // ---- 投机解码（草稿模型） ----
     static constexpr int kMaxDraft = 16;

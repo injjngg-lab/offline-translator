@@ -230,6 +230,21 @@ void TranslatorEngine::detach_draft() {
     free_draft_locked();
 }
 
+llama_token TranslatorEngine::first_non_eog(llama_token tok, int idx) {
+    if (!llama_vocab_is_eog(vocab_, tok)) return tok;
+    const float *lg = llama_get_logits_ith(ctx_, idx);
+    if (!lg) return tok;
+    const int n_vocab = llama_vocab_n_tokens(vocab_);
+    llama_token best = tok;
+    float bv = 0;
+    bool have = false;
+    for (llama_token t = 0; t < n_vocab; ++t) {
+        if (llama_vocab_is_eog(vocab_, t) || llama_vocab_is_control(vocab_, t)) continue;
+        if (!have || lg[t] > bv) { bv = lg[t]; best = t; have = true; }
+    }
+    return best;
+}
+
 void TranslatorEngine::clear_all_slots() {
     if (ctx_) llama_memory_clear(llama_get_memory(ctx_), true);
     for (auto &s : slots_) { s.toks.clear(); s.stable = 0; }
@@ -388,6 +403,7 @@ std::string TranslatorEngine::generate_tokens(const std::string &user_prompt, in
         if (i == 0) stats_.prefill_ms += ms(t0, t1); else stats_.decode_ms += ms(t0, t1);
         n_pos += n_tokens;
         llama_token tok = llama_sampler_sample(smpl, ctx_, -1);
+        if (i == 0) tok = first_non_eog(tok, -1);
         stats_.sample_ms += ms(t1, clk::now());
         stats_.n_gen++;
         if (llama_vocab_is_eog(vocab_, tok)) break;
@@ -460,7 +476,7 @@ void TranslatorEngine::generate_speculative(llama_sampler *smpl, llama_batch_ext
     slot.toks.insert(slot.toks.end(), tokens.begin() + n_keep, tokens.end());
     auto t1 = clk::now();
     stats_.prefill_ms += ms(t0, t1);
-    llama_token tok = llama_sampler_sample(smpl, ctx_, -1);
+    llama_token tok = first_non_eog(llama_sampler_sample(smpl, ctx_, -1), -1);
     stats_.sample_ms += ms(t1, clk::now());
     if (!emit(tok)) return;
 
