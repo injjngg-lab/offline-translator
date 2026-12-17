@@ -126,12 +126,18 @@ def alt_in(alts, text, lang):
     return any(unicodedata.normalize("NFKC", a).lower().replace(" ", "") in t for a in alts)
 
 
+# 报告里各条件的先后；后三种是 D-011 第 6 项加的“卧室里”的条件（acoustics.EXTRA_CONDITIONS），asr --conds 点名才跑
+ALL_CONDS = ("clean", "phone", "noisy", "close", "muffled", "room")
+
+
 # ---------------------------------------------------------------- asr
 def load_items(data: Path, lang, limit_real=0, seed=20261214):
     items = []
     rdir = data / "real" / lang
     real = read_jsonl(rdir / "manifest.jsonl")
-    if limit_real:
+    if limit_real < 0:   # 只测合成台词（真人录音照样要在 data 里：人声嘈杂、room 条件拿它当素材）
+        real = []
+    if limit_real > 0:
         by = collections.defaultdict(list)
         for r in real:
             by[r["corpus"]].append(r)
@@ -523,7 +529,9 @@ def cmd_score(a):
     summary = {}
     L = ["# 整链路测试报告（真人录音为主 + 合成补缺，按 App 方式识别 + 翻译）", "",
          "- 条件：clean = 原样；phone = 另一台手机外放 + 房间混响 + 真实餐厅/室内底噪（SNR 15–22 dB）+ App 朗读回声残留；"
-         "noisy = 真实噪声/背景声库（餐厅、街道、公交地铁、音乐电视、风雨、室内、人群嘈杂）× 信噪比 20/10/5/0 dB 按句轮换，近/远场混响。",
+         "noisy = 真实噪声/背景声库（餐厅、街道、公交地铁、音乐电视、风雨、室内、人群嘈杂）× 信噪比 20/10/5/0 dB 按句轮换，近/远场混响。"
+         "点名才跑的卧室三种：close = 贴着手机小声说（低频抬高、喷麦、呼吸声、话筒底噪）；muffled = 被窝里（高频被布料吃掉、发闷、呼吸和被子窸窣声）；"
+         "room = 合成音套上同语种真人录音的话筒音色、底噪和房间混响。",
          "- 参考等级：A = 人工转写 + 人工平行译文（翻译只用这一档打分）；B = 人工转写；C = 弱参考（字幕对齐/众包/来源不明）；S = 合成补缺台词。",
          "- 识别错误率：中日韩泰按字、英越印地马来按词（去标点、不分大小写；数字写法不同也算错，所以带数字多的语料偏高）。整句漏 = 整句一个字都没识别出来。",
          "- 语种判断：自动模式下（对方语言 + 中文；中文测试用中文 + 英语）App 判断的说话语种是否正确。",
@@ -535,7 +543,7 @@ def cmd_score(a):
         s = summary.setdefault(lang, {})
         L += [f"## {LANG_ZH.get(lang, lang)}（{lang}）", ""]
         tiers = sorted({r["tier"] for r in ar}, key=lambda t: t != "standard")
-        conds = [c for c in ("clean", "phone", "noisy") if any(r["cond"] == c for r in ar)]
+        conds = [c for c in ALL_CONDS if any(r["cond"] == c for r in ar)]   # 卧室三种（close/muffled/room）点名跑了才有
         for t in tiers:
             rt = [r for r in ar if r["tier"] == t]
             if not rt:
@@ -694,7 +702,7 @@ def main():
     p.add_argument("--conds", default="clean,phone,noisy")
     p.add_argument("--real-conds", default="clean,phone,noisy", help="真人录音跑哪些条件（12-14 起真人也混真实噪声）")
     p.add_argument("--tiers", default="standard,high")
-    p.add_argument("--limit-real", type=int, default=0, help="每个真人语料最多多少句（0 = 全部）")
+    p.add_argument("--limit-real", type=int, default=0, help="每个真人语料最多多少句（0 = 全部；-1 = 不测真人录音，只测合成台词）")
     p.add_argument("--threads", type=int, default=os.cpu_count() or 4)
     p.add_argument("--no-auto", dest="auto", action="store_false")
     p = sp.add_parser("mt")
@@ -704,7 +712,7 @@ def main():
     p.add_argument("--out", required=True)
     p.add_argument("--threads", type=int, default=os.cpu_count() or 4)
     p.add_argument("--mt-tiers", default="standard")
-    p.add_argument("--mt-conds", default="clean,phone,noisy")
+    p.add_argument("--mt-conds", default=",".join(ALL_CONDS))
     p.add_argument("--mt-ref", type=int, default=400, help="有参考译文的真人语料最多翻多少句（按原文去重）")
     p.add_argument("--mt-noref", type=int, default=0, help="没有人工参考译文的真人语料每个语料翻多少句（默认 0：只算识别分）")
     p.add_argument("--no-context", dest="context", action="store_false")
