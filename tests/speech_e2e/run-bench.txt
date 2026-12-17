@@ -1,7 +1,8 @@
-langs=zh en ja ko vi th lo
-label=d008l-gate
+langs=zh
+label=d009l-zh2lo
 shards=3
 limit_real=600
 comet=true
-# D-008L：识别前切段首段尾旁人说话（AudioGate / app_chain.loudness_gate，默认开）后七语整链路复测（G-speech-e2e）。
-# 噪声矩阵 m6gate3：talker 20 dB 中 34.4→31.0、英 41.4→39.1、泰 29.6→28.2，干净不变。这里看真人录音干净/外放/嘈杂是否不退。
+asr_run=49979011486
+# D-009L：中译老挝专用翻译模型（s2lo2）接进 App 后，中文整链路只重跑翻译+打分（识别复用 d008l-gate），
+# 对照 d008l-gate 的 zh→lo 162 句：COMET/关键信息涨、其他方向逐字不变
