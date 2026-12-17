@@ -36,7 +36,7 @@ on:
         description: '每个分片大约多少条音频（CPU 每条约 50 秒）'
         default: '110'
       extra:
-        description: 'D-011 换引擎：engine=chatterbox voices=expresso|preset pkg=synth2 cats=intimate,date,daily rates=n,f（f = 偏快 1.3 倍，Chatterbox 合成后变速）nobatch=d011-6（不合成这批台词；空 = 现有 OmniVoice 全量）'
+        description: 'D-011 换引擎：engine=chatterbox|chatterbox-mtl|omni-expresso voices=expresso|preset pkg=synth2 cats=intimate,date,daily rates=n,f（f = 偏快 1.3 倍，Chatterbox 合成后变速）nobatch=d011-6（不合成这批台词；空 = 现有 OmniVoice 全量）'
         default: ''
 permissions: { contents: write }
 # 全量运行排队（后一次要沿用前一次传到 release 的结果）；小样互不影响
@@ -144,7 +144,7 @@ jobs:
       - name: 安装依赖
         run: |
           case "$SYNTH_ENGINE" in
-            chatterbox)
+            chatterbox|chatterbox-mtl)
               pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu || true
               pip install -q chatterbox-tts ;;
             kokoro)
@@ -274,6 +274,13 @@ jobs:
         run: |
           python3 tests/speech_e2e/synth.py --lang $L --out synth --check --asr asr-model
           cat synth/$L/stats.json
+      - name: 小样打自然度代理分（UTMOS / DNSMOS，只在小样时做）
+        if: env.LIMIT != '0'
+        continue-on-error: true
+        run: |
+          pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q soundfile librosa speechmos onnxruntime
+          python3 tests/speech_e2e/tts_blind.py score --dir synth/$L
       - name: 打包
         run: |
           tar czf $PKG-$L.tar.gz -C synth $L

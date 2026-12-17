@@ -172,6 +172,61 @@ class ChatterboxTurboEngine(_WordWeight):
         return wav, self.sr
 
 
+# ---------------------------------------------------------------- Chatterbox Multilingual（Resemble AI，MIT，500M，23 种语言）
+class ChatterboxMTLEngine:
+    """D-011 第 6 项：多语言版 Chatterbox（含中/日/韩/印地/马来，不含越/泰/老挝），能克隆参考片段的音色和说法。
+    没有时长控制（f 档合成后变速），不认 [laugh] 这类标签（只靠换参考片段带语气）。
+    参考片段和目标语言不同（比如英语演员念韩语）时按官方说明把 cfg_weight 设 0，减轻带口音。"""
+    styled = True
+    tempo_post = True
+    LANGS = {"zh", "ja", "ko", "hi", "en", "ms"}
+
+    def __init__(self, steps=None):
+        import torch
+        torch.set_num_threads(os.cpu_count() or 4)
+        from chatterbox.mtl_tts import ChatterboxMultilingualTTS
+        t0 = time.time()
+        orig = torch.load
+
+        def cpu_load(*a, **kw):   # 有的版本权重存的是 GPU 张量，CPU 机器上要指明 map_location
+            kw.setdefault("map_location", "cpu")
+            return orig(*a, **kw)
+
+        torch.load = cpu_load
+        try:
+            try:
+                self.model, ver = ChatterboxMultilingualTTS.from_pretrained(device="cpu", t3_model="v3"), "v3"
+            except TypeError:
+                self.model, ver = ChatterboxMultilingualTTS.from_pretrained(device="cpu"), "default"
+        finally:
+            torch.load = orig
+        self.torch = torch
+        self.sr = int(self.model.sr)
+        self.name = f"ResembleAI/chatterbox-multilingual:{ver}"
+        print(f"  Chatterbox Multilingual（{ver}）加载 {time.time() - t0:.0f}s，采样率 {self.sr}", flush=True)
+
+    def weight(self, text):
+        cjk = sum(1 for c in text or "" if ord(c) > 0x2E80)
+        return float(max(cjk or len((text or "").split()), 1))
+
+    def prompt(self, voice, wav_path):
+        return None, 2.5
+
+    def synth(self, text, lang, voice, wav_path, seed, duration=None, speed=None, style=None, tempo=None, **_):
+        if lang not in self.LANGS:
+            raise RuntimeError(f"Chatterbox Multilingual 不支持 {lang}")
+        v, wp = _styled_ref(voice, wav_path, style)
+        cross = (v.get("lang") or ("en" if v.get("corpus") == "expresso" else lang)) != lang
+        self.torch.manual_seed(seed)
+        with self.torch.inference_mode():
+            wav = self.model.generate(text, language_id=lang, audio_prompt_path=wp,
+                                      cfg_weight=0.0 if cross else 0.5)
+        wav = _np_audio(wav)
+        if tempo and tempo != 1.0:
+            wav = wsola(wav, tempo, self.sr)
+        return wav, self.sr
+
+
 # ---------------------------------------------------------------- Kokoro 82M（Apache-2.0，预置音色）
 class KokoroEngine(_WordWeight):
     def __init__(self, steps=None):
@@ -311,7 +366,7 @@ class LlamaSnacEngine(_WordWeight):
             pass
 
 
-ENGINES = ["omni-real", "omni-expresso", "chatterbox", "kokoro", "phonon", "maya1", "orpheus"]
+ENGINES = ["omni-real", "omni-expresso", "chatterbox", "chatterbox-mtl", "kokoro", "phonon", "maya1", "orpheus"]
 
 
 def make(kind, steps=16):
@@ -322,6 +377,8 @@ def make(kind, steps=16):
         return omni_expresso_engine(steps)
     if kind == "chatterbox":
         return ChatterboxTurboEngine()
+    if kind == "chatterbox-mtl":
+        return ChatterboxMTLEngine()
     if kind == "kokoro":
         return KokoroEngine()
     if kind == "phonon":

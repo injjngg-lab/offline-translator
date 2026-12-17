@@ -71,8 +71,9 @@ INTIMATE_CATS = {"intimate", "adult", "nsfw", "sexual", "erotic"}
 # 其中 Common Voice 允许 19 岁以下（teens）投稿，所以这些来源的音色不念亲密类台词。
 # 12-16 补：CoVoST 2（covost_zh_en / covost_en_zh）就是 Common Voice 的录音；lao_stt（KitTzk/lao_stt_training_data）没写来源。
 # 名字里带 covost / common_voice / commonvoice 的来源一律当作核实不了。
+# 12-17 补：Zeroth-Korean 是用手机 App（MoreCoin）向大众征集的捐献录音，数据说明里没有年龄，和 Common Voice 同类。
 UNVERIFIED_AGE = {"commonvoice", "jsut_jvs_cv", "nigerian_en", "reazonspeech", "wenetspeech_net", "gigaspeech2",
-                  "peoples_speech", "bud500", "covost_zh_en", "covost_en_zh", "lao_stt"}
+                  "peoples_speech", "bud500", "covost_zh_en", "covost_en_zh", "lao_stt", "zeroth"}
 
 
 def age_unverified(corpus):
@@ -380,6 +381,12 @@ def assign_voices(rows, voices, lang, log=None):
             key = (g, intimate)
             if intimate and not pool:   # 该性别没有可确认成年的音色：用另一性别里可确认成年的
                 pool, key = adult[other[g]], (other[g], True)
+            if not pool and intimate:   # 没有可确认成年的音色：这段不合成（合成时记进 failed.jsonl），不拿核实不了的顶
+                out[(d, s)] = None
+                if log is not None and not cnt[("none", lang)]:
+                    log.append(f"{lang} 没有可确认成年的音色，亲密类对话不合成（换 voices=expresso 等成年演员参考再跑）")
+                cnt[("none", lang)] += 1
+                continue
             if not pool:
                 raise RuntimeError(f"{lang}: 对话 {d} 没有可用音色（亲密类={intimate}）")
             for _ in range(len(pool)):
@@ -874,8 +881,8 @@ def synth_lang(args):
         print(f"  边合成边回听：{ASR_NAME}；整句没对上（错一半以上）的换随机种子重做一次，取错得少的", flush=True)
 
     if hasattr(eng, "selfcheck") and rows:
-        r0 = rows[len(rows) // 2]
-        v0 = amap[(r0["dlg"], r0["spk"])]
+        r0 = next((r for r in rows[len(rows) // 2:] + rows if amap[(r["dlg"], r["spk"])]), rows[0])
+        v0 = amap[(r0["dlg"], r0["spk"])] or voices[0]
         t0 = spoken(r0["text"], lang)
         eng.selfcheck(t0, lang, v0, os.path.join(rdir, v0["wav"]), SEED, target_seconds(eng.weight(t0), target))
 
@@ -902,6 +909,9 @@ def synth_lang(args):
     for ji, (r, k) in enumerate(jobs, 1):
         oid = f"{r['id']}@{k}"
         v = amap[(r["dlg"], r["spk"])]
+        if v is None:
+            failed.append({"id": oid, "text": r["text"], "voice": "", "error": "没有可确认成年的音色，不合成"})
+            continue
         rel = f"wav/{oid}.wav"
         path = os.path.join(odir, rel)
         ref_wav = os.path.join(rdir, v["wav"])
