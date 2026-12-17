@@ -50,7 +50,8 @@ with open(out + ".jsonl", "w", encoding="utf-8") as f, tempfile.TemporaryDirecto
                 if not fetch(j["url"], j.get("start", 0), j.get("max_min", 25) * 60, wav):
                     continue
                 segs, _ = m.transcribe(load(wav), language=j["lang"], beam_size=5, vad_filter=True,
-                                       word_timestamps=True, condition_on_previous_text=False)
+                                       word_timestamps=True, condition_on_previous_text=False,
+                                       **j.get("opts", {}))  # opts：重复惩罚等，泰语防止陷入重复输出
                 audio = load(wav)
                 res = []
                 for s in segs:
