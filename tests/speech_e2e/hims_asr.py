@@ -330,17 +330,20 @@ def relax_en(text):
 def relax_en_pair(r, h):
     """两边规整后，再把“一边连写、一边分开”的复合词对齐（photocopy ↔ photo copy）：按另一边的词表合并相邻两词。"""
     rw, hw = relax_en(r).split(), relax_en(h).split()
-    def merge(a, vocab):
-        out, i = [], 0
-        while i < len(a):
-            if i + 1 < len(a) and a[i] + a[i + 1] in vocab and a[i] not in vocab:
-                out.append(a[i] + a[i + 1]); i += 2
-            elif i + 1 < len(a) and a[i] + a[i + 1] in vocab and a[i + 1] not in vocab:
-                out.append(a[i] + a[i + 1]); i += 2
-            else:
-                out.append(a[i]); i += 1
-        return out
-    return merge(rw, set(hw)), merge(hw, set(rw))
+    return merge_compound(rw, hw), merge_compound(hw, rw)
+
+
+def merge_compound(a, b):
+    """把 a 里相邻两词合并成 b 里有的一个词（dragon flies ↔ dragonflies），b 不变。"""
+    vocab, out, i = set(b), [], 0
+    while i < len(a):
+        if i + 1 < len(a) and a[i] + a[i + 1] in vocab and (a[i] not in vocab or a[i + 1] not in vocab):
+            out.append(a[i] + a[i + 1])
+            i += 2
+        else:
+            out.append(a[i])
+            i += 1
+    return out
 
 
 def ops(r, h):
