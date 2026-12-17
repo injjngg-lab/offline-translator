@@ -1,8 +1,8 @@
 # 推送这个文件触发“识别候选实测”工作流（speech-e2e-hims-asr.yml）
-# D-009L（12-17）：日语 HAAS 和 Kanaria 错的地方不同（逐句挑对的那个上限 32.0→28.1%），这次记下每句的词元对数概率（lp/lpn），
-# 看按置信度挑一个能拿到多少。同上次：三条件，日常口语 + 朗读，每语料 150 句
-langs=ja
-cands=app-ja,kanaria-ja
+# D-009L（12-17 用户：每种语言挑最好的识别模型、中文一侧同等重要）：普通话 现用 SenseVoice 2024 vs Qwen3-ASR 0.6B vs FunASR-Nano；
+# 日语顺带测 FunASR-Nano（HAAS/Kanaria 置信度那次在前一个提交 fd3129d 上跑）。三条件，日常口语 + 朗读，每语料 150 句
+langs=zh ja
+cands=app-zh,qwen3-asr,funasr-nano
 conds=clean,phone,noisy
 concat=0
 limit=150

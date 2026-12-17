@@ -163,6 +163,10 @@ cand("dolphin-base", ["ko", "zh"], "dolphin_ctc", "k2:sherpa-onnx-dolphin-base-c
      {"ko": "ko", "zh": "zh"}, "Dolphin base CTC int8（东方 40 语 + 中文方言）")
 cand("paraformer-zh", ["zh"], "paraformer", "k2:sherpa-onnx-paraformer-zh-int8-2025-10-07", {"zh": "zh"},
      "Paraformer 中文 int8 2025-10-07（FunASR 大规模中文）")
+# D-009L（12-17 用户：每种语言挑最好的识别模型，中文一侧同等重要）：FunASR-Nano（通义 Fun-ASR 的 0.8B 端侧版，
+# 编码器+适配器 + Qwen3-0.6B 解码，中英日 + 7 种方言 26 种口音，sherpa 自带 Kotlin 接口）
+cand("funasr-nano", ["zh", "ja"], "funasr_nano", "k2:sherpa-onnx-funasr-nano-int8-2025-12-30", {"zh": "zh", "ja": "ja"},
+     "FunASR-Nano int8 2025-12-30（842 MB，LLM 解码）")
 cand("firered2-ctc", ["zh"], "fire_red_ctc", "k2:sherpa-onnx-fire-red-asr2-ctc-zh_en-int8-2026-02-25", {"zh": "zh"},
      "FireRedASR2 CTC 中英 int8（520 MB）")
 
@@ -385,6 +389,11 @@ class Rec:
             tz = _f(d, "*tokenizer*.json", required=False) or _f(d, "*vocab.json")
             self.r = so.OfflineRecognizer.from_qwen3_asr(
                 conv_frontend=_f(d, "*conv*frontend*.onnx"), encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
+                tokenizer=str(Path(tz).parent), num_threads=threads)
+        elif k == "funasr_nano":
+            tz = _f(d, "*tokenizer.json")
+            self.r = so.OfflineRecognizer.from_funasr_nano(
+                encoder_adaptor=_f(d, "encoder_adaptor*.onnx"), llm=_f(d, "llm*.onnx"), embedding=_f(d, "embedding*.onnx"),
                 tokenizer=str(Path(tz).parent), num_threads=threads)
         elif k == "dolphin_ctc":
             self.r = so.OfflineRecognizer.from_dolphin_ctc(model=_f(d, "model*.onnx"), tokens=tok, num_threads=threads)
