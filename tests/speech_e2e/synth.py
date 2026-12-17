@@ -738,6 +738,10 @@ NEW_SETS = {"dev", "held", "held2"}   # 入口测试的新台词（见文件头�
 
 def line_rates(r):
     # D-011：SYNTH_CATS / SYNTH_RATES 只合成这几类台词、这几档语速（换引擎重合成一批对比用，如 intimate,date,daily + n）
+    # SYNTH_NOBATCH：不合成这几批台词（台词行的 batch 字段，如 d011-6 = scripts_pending 里只打算用新引擎合成的英语扩充）
+    nb = os.environ.get("SYNTH_NOBATCH")
+    if nb and (r.get("batch") or "") in nb.split(","):
+        return []
     cats, rates = os.environ.get("SYNTH_CATS"), os.environ.get("SYNTH_RATES")
     if cats:
         return [k for k in rates.split(",") if k in RATE_MULT] if (r.get("cat") or "") in cats.split(",") and rates \
