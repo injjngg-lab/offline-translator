@@ -1,6 +1,6 @@
-engines=omni-expresso chatterbox maya1 orpheus
+engines=kokoro
 n=0
-prev_run=50010050511
+prev_run=50010050511 50013061885
 # D-011 英语合成语音盲比（用户 12-17：“合成终究不如真人的”）：各引擎念同样 24 句（20 句亲密 + 4 句像亲密的普通话），
 # 比 UTMOS / DNSMOS / 回听错误率 / 语速，真人口语（EdAcc、AMI）当参照；改这个文件推送就重跑
-# 第 3 次：Expresso 性别改用 Parler 版的名字（ex01 男）重跑两款克隆的；Maya1/Orpheus 修 llama.cpp；其余三款并入第 2 次（prev_run）的结果
+# 第 4 次：评测修 SpeechMOS 和 pip speechmos 同名冲突；七款并入第 2、3 次结果（Expresso 两款和 Maya1/Orpheus 用第 3 次的），只重跑最快的 Kokoro

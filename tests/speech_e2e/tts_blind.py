@@ -274,9 +274,13 @@ def do_eval(args):
     import numpy as np
     import soundfile as sf
     import torch
-    from speechmos import dnsmos
     torch.set_num_threads(os.cpu_count() or 4)
     utmos = torch.hub.load("tarepan/SpeechMOS:v1.2.0", "utmos22_strong", trust_repo=True)
+    # torch.hub 的 SpeechMOS 仓库和 pip 的 speechmos（DNSMOS）同名：先加载 UTMOS，再把同名模块清掉、换回 pip 那个
+    for k in [k for k in sys.modules if k == "speechmos" or k.startswith("speechmos.")]:
+        del sys.modules[k]
+    sys.path[:] = [p for p in sys.path if "SpeechMOS" not in p]
+    from speechmos import dnsmos
     rec = synth.load_asr(args.asr, "en", os.cpu_count() or 4) if args.asr else None
     sets = {}
     for e in sorted(os.listdir(args.indir)):

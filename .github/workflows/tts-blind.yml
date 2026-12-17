@@ -168,15 +168,21 @@ jobs:
         with: { python-version: '3.12' }
       - uses: actions/download-artifact@v4
         with: { name: blind-refs, path: . }
-      - uses: actions/download-artifact@v4
+      - name: 取之前几次运行的结果（prev_run，空格分隔，早的在前）
         if: needs.plan.outputs.prev != ''
-        with: { pattern: 'blind-*', path: dlprev, run-id: '${{ needs.plan.outputs.prev }}', github-token: '${{ github.token }}' }
+        run: |
+          for id in ${{ needs.plan.outputs.prev }}; do
+            for a in $(gh api "repos/${{ github.repository }}/actions/runs/$id/artifacts?per_page=100" --jq '.artifacts[] | select(.expired == false) | .name' | grep '^blind-' | grep -vE '^blind-(refs|report)$'); do
+              mkdir -p dlprev/$id-$a && gh run download $id -R ${{ github.repository }} -n $a -D dlprev/$id-$a
+            done
+          done
+          ls dlprev || true
       - uses: actions/download-artifact@v4
         with: { pattern: 'blind-*', path: dl }
       - name: 合并各引擎结果
         run: |
           mkdir -p out dlprev
-          for d in dlprev/blind-*; do case "$d" in */blind-refs|*/blind-report) continue ;; esac; cp -r $d/* out/ 2>/dev/null || true; done
+          for d in dlprev/*; do cp -r $d/* out/ 2>/dev/null || true; done
           for d in dl/blind-*; do [ "$d" = dl/blind-refs ] && continue; cp -r $d/* out/ 2>/dev/null || true; done
           ls out
       - name: 模型缓存（回听用 Whisper）
