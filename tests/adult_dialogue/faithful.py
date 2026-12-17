@@ -33,8 +33,9 @@
       --cold：按普通对话判是否成人语境（默认按成人对话测试集的设定 hot）。--show 列出某维度不通过的句子。
   python3 faithful.py compare A.jsonl B.jsonl [--labels=带引导,不带引导] [--set=…] [--show=维度]
       同一批台词两种译法逐维度对比，并数“A 不通过而 B 通过”的条数（例如语气引导造成的夸大/加戏）。
-  python3 faithful.py run [--no-style] <eval.py 的参数…>
-      照 eval.py 跑翻译；--no-style 时成人语境照样用成人术语表，只去掉提示词里的语气引导（对照用，不改 App、不改 prompts.py）。
+  python3 faithful.py run [--no-style | --style=bed|none|faithful|inline] <eval.py 的参数…>
+      照 eval.py 跑翻译；成人语境照样用成人术语表，只换提示词里的语气引导（对照用，不改 App；各种写法见 prompts.py 的 STYLE）。
+      --no-style 等于 --style=none。
 """
 import json
 import re
@@ -617,8 +618,12 @@ def main():
     if cmd == "run":
         import eval as ev  # noqa: E402
         if "--no-style" in sys.argv:
-            prompts.style_prefix = lambda s, t: ""
-        sys.argv = [sys.argv[0]] + [a for a in sys.argv[2:] if a != "--no-style"]
+            prompts.STYLE = "none"
+        if opt("style"):
+            if opt("style") not in ("bed", "none", "faithful", "inline"):
+                sys.exit("--style 只能是 bed / none / faithful / inline（见 prompts.py）")
+            prompts.STYLE = opt("style")
+        sys.argv = [sys.argv[0]] + [a for a in sys.argv[2:] if a != "--no-style" and not a.startswith("--style=")]
         ev.main()
         return
     if cmd == "judge":
