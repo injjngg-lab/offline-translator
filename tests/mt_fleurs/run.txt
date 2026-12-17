@@ -13,7 +13,14 @@
 
 # dist3lo（12-17 D-008L）：老挝专用微调 s2lo2（7B 新翻 2500 句中→老挝 + 回译带声调噪声，训顶上 16 层秩 32）对比同工具量化的原版，口语对话老挝两个方向，贪心+上文
 # 通过条件 = 中→老挝 +2 以上、老挝→中不降；过了再跑 G-general 外溢
-label=dist3lo
+# label=dist3lo
+# data=dlg
+# langs=lo
+# cfgs=selfq4g:120:ctx,dist-s2lo2g:120:ctx
+
+# ext1（12-17 D-009L，用户 R34：每种语言挑最好的翻译模型，本土/别家模型也算）：小米 MiLMMT-46-4B（Gemma3 底座 46 语含老挝，论文 WMT24++ 超 Hy-MT1.5-7B）、
+# Google TranslateGemma-4B，对现用 Hy-MT3-1.8B（贪心+上文），口语对话五个重点语言两个方向。都用各自官方提示词、贪心
+label=ext1
 data=dlg
-langs=lo
-cfgs=selfq4g:120:ctx,dist-s2lo2g:120:ctx
+langs=en,ja,vi,th,lo
+cfgs=q4g:120:ctx,hf-MiLMMT-46-4Bg:120:milmmt,hf-translategemma-4bg:120:tg

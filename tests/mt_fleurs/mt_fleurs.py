@@ -136,6 +136,15 @@ def talk_prefix(t):
 def make_prompt(variant, src, s, t, ctx):
     """base/ctx 与 App 的 OfflineTranslator.buildPrompt 一致（ctx = contextPrompt，只在涉及中文时带上文）"""
     import prompts
+    # D-009L 每语挑最好的翻译模型（R34）：别家翻译模型用它们自己的官方提示词（不带上文）
+    sn, tn = prompts.LANGS[s][1], prompts.LANGS[t][1]
+    if variant == "milmmt":   # 小米 MiLMMT-46（Gemma3 底座，46 语含老挝）模型卡的格式
+        return f"Translate this from {sn} to {tn}:\n{sn}: {src}\n{tn}:"
+    if variant == "tg":       # Google TranslateGemma 模型卡的格式
+        return (f"You are a professional {sn} ({s}) to {tn} ({t}) translator. Your goal is to accurately convey the meaning and "
+                f"nuances of the original {sn} text while adhering to {tn} grammar, vocabulary, and cultural sensitivities.\n"
+                f"Produce only the {tn} translation, without any additional explanations or commentary. "
+                f"Please translate the following {sn} text into {tn}:\n\n\n{src}")
     use_ctx = variant in ("ctx", "talk", "ctxlk") and ctx and (s == "zh" or t == "zh")
     body = ("\n".join(ctx) + f"\n参考上面的信息，把下面的文本翻译成{prompts.LANGS[t][0]}，注意不需要翻译上文，也不要额外解释：\n" + src) \
         if use_ctx else prompts.base(src, s, t)
@@ -261,7 +270,7 @@ def main():
     g.add_argument("--dirs", required=True)
     g.add_argument("--out", required=True)
     g.add_argument("--n", type=int, default=300)
-    g.add_argument("--variant", default="base", choices=["base", "ctx", "talk", "ctxlk"])
+    g.add_argument("--variant", default="base", choices=["base", "ctx", "talk", "ctxlk", "milmmt", "tg"])
     g.add_argument("--threads", type=int, default=os.cpu_count() or 4)
     s = sp.add_parser("score")
     s.add_argument("--out-md", required=True)

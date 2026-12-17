@@ -148,6 +148,31 @@ jobs:
             iq4nl|iq4nlg) quant IQ4_NL ;;
             q4ks|q4ksg) quant Q4_K_S ;;
             q40a|q40ag) quant Q4_0 --tensor-type attn_q=q8_0 --tensor-type attn_k=q8_0 --tensor-type attn_v=q8_0 --tensor-type attn_output=q8_0 ;;
+            hf-*)   # D-009L 别家翻译模型（R34）：hf-<搜索词> → 在 HF 搜 GGUF 仓库，取 Q4_K_M 单文件（如 hf-MiLMMT-46-4B、hf-translategemma-4b）
+              Q=${{ matrix.cfg }}; Q=${Q#hf-}; Q=${Q%g}
+              f=$(python3 - "$Q" <<'PY'
+          import json, sys, urllib.request, urllib.parse
+          q = sys.argv[1]
+          pref = ["Q4_K_M", "Q4_K_S", "Q5_K_M", "Q4_0", "Q8_0"]
+          repos = json.load(urllib.request.urlopen("https://huggingface.co/api/models?" + urllib.parse.urlencode(
+              {"search": q, "filter": "gguf", "sort": "downloads", "limit": 20}), timeout=30))
+          for m in repos:
+              repo = m["id"]
+              try:
+                  files = json.load(urllib.request.urlopen(f"https://huggingface.co/api/models/{repo}/tree/main", timeout=30))
+              except Exception as e:
+                  print(f"# {repo}: {e}", file=sys.stderr); continue
+              names = [x["path"] for x in files if x["path"].endswith(".gguf") and "-of-" not in x["path"] and "mmproj" not in x["path"].lower()]
+              print(f"# {repo}: {names}", file=sys.stderr)
+              for qq in pref:
+                  hit = [n for n in names if qq.lower() in n.lower()]
+                  if hit:
+                      print(f"{repo}/resolve/main/{hit[0]}"); sys.exit(0)
+          PY
+              )
+              [ -n "$f" ] || { echo "HF 上找不到 $Q 的 GGUF"; exit 1; }
+              echo "$Q 用：$f" | tee -a "$GITHUB_STEP_SUMMARY"
+              curl -fsSL --retry 5 -o model.gguf "https://huggingface.co/$f" ;;
             *) echo "未知模型配置 ${{ matrix.cfg }}"; exit 1 ;;
           esac
           df -h . | tail -1; ls -lh model.gguf
