@@ -49,8 +49,9 @@ jobs:
           mkdir -p real
           tar xzf real-en.tar.gz -C real en/voices.jsonl en/manifest.jsonl
           python3 -c "import json; [print('en/' + json.loads(l)['wav']) for l in open('real/en/voices.jsonl') if l.strip()]" > want.txt
-          python3 tests/speech_e2e/tts_blind.py pick-real --real real >> want.txt
           tar xzf real-en.tar.gz -C real -T want.txt
+          tar xzf real-en.tar.gz -C real --wildcards 'en/wav/edacc/*' 'en/wav/ami_ihm/*'
+          python3 tests/speech_e2e/tts_blind.py pick-real --real real
           rm real-en.tar.gz; wc -l want.txt; du -sh real
       - name: Expresso 参考片段（成年职业演员，正常/耳语/笑着说/开心）
         run: python3 tests/speech_e2e/tts_blind.py refs --real real --out refs

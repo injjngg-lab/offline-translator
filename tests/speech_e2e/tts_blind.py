@@ -9,7 +9,7 @@
 再导出一个给人听的小样包：每款同 10 句，每句里各款的文件名随机打乱成 A/B/C…，对照表另存。
 
 只在 GitHub Actions 里跑（.github/workflows/tts-blind.yml）：
-  python3 tests/speech_e2e/tts_blind.py pick-real --real real > realref.txt        # 挑真人口语参照（要解出来的 wav）
+  python3 tests/speech_e2e/tts_blind.py pick-real --real real                      # 挑真人口语参照（EdAcc/AMI 已解出来）
   python3 tests/speech_e2e/tts_blind.py refs --real real --out refs                # Expresso 参考片段 + 真人参照
   python3 tests/speech_e2e/tts_blind.py synth --engine chatterbox --refs refs --real real --out out
   python3 tests/speech_e2e/tts_blind.py eval --in out --asr asr-model --report report --pack pack
@@ -63,7 +63,7 @@ def pick_real(args):
     man = synth.read_jsonl(os.path.join(args.real, "en", "manifest.jsonl"))
     cand = [r for r in man if any(c in (r.get("corpus") or "").lower() for c in CONV_CORPORA)
             and not synth.age_unverified(r.get("corpus")) and 2.5 <= (r.get("dur") or 0) <= 9.0
-            and te.words(r.get("text")) >= 6]
+            and te.words(r.get("text")) >= 6 and os.path.exists(os.path.join(args.real, "en", r["wav"]))]
     rng = random.Random(SEED)
     rng.shuffle(cand)
     by = collections.defaultdict(list)
@@ -75,8 +75,7 @@ def pick_real(args):
             if by[k] and len(pick) < args.n:
                 pick.append(by[k].pop())
     synth.write_jsonl(os.path.join(args.real, "en", "realref.jsonl"), pick)
-    for r in pick:
-        print(f"en/{r['wav']}")
+    print(f"真人口语参照 {len(pick)} 条：{dict(collections.Counter(r['corpus'] for r in pick))}")
 
 
 def _f0_median(x, sr):
