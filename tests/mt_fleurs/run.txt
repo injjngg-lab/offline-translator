@@ -71,7 +71,13 @@
 # cfgs=q4g:120:base,q4g:120:ctx,hf-MiLMMT-46-1Bg:120:milmmt,vnx-0.6bg:120:base,nllb-600m:120:base
 
 # 第 2 批：4B 档（手机约 1.5 秒/句）：MiLMMT-4B（老挝最强候选）、Gemma-3-4B 去审查版
-label=b2mid
+# label=b2mid
+# data=dlgadult
+# langs=en,vi,th,lo,ja,ko
+# cfgs=hf-MiLMMT-46-4Bg:120:milmmt,hf-gemma-3-4b-it-abliteratedg:120:tg
+
+# 第 2 批（日语）：GalTransl-v4-4B（galgame/轻小说日→中，成人向题材），只看日→中
+label=b2ja
 data=dlgadult
-langs=en,vi,th,lo,ja,ko
-cfgs=hf-MiLMMT-46-4Bg:120:milmmt,hf-gemma-3-4b-it-abliteratedg:120:tg
+langs=ja
+cfgs=hf-GalTransl-v4-4Bg:120:galtransl
