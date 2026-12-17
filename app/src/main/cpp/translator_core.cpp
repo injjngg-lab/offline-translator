@@ -587,6 +587,19 @@ int TranslatorEngine::set_lookup_corpus(const std::string &lines, int max_order)
         }
     }
     ng_order_ = std::max(1, std::min(max_order, 8));
+    // 这段文字用的是哪种文字：数三字节字（泰、老挝、天城文等）的前两个字节，占 5% 以上的留下。
+    // 只在最近几个词元里出现这几种前缀时才查表，不然印地语等同样按字节切的输出会被表里通用的续字节上下文误猜（本机中→印地慢 7%）
+    {
+        std::unordered_map<std::string, int> lead;
+        int n3 = 0;
+        for (size_t i = 0; i + 2 < lines.size(); ++i) {
+            const unsigned char c = (unsigned char) lines[i];
+            if (c >= 0xE0 && c <= 0xEF) { ++lead[lines.substr(i, 2)]; ++n3; i += 2; }
+        }
+        ng_leads_.clear();
+        for (auto &kv : lead)
+            if (kv.second * 20 >= n3) ng_leads_.push_back(kv.first);
+    }
     // 先数每个上下文后面各词元出现几次，再只留最多的那个
     std::unordered_map<uint64_t, std::vector<std::pair<llama_token, int>>> cnt;
     std::vector<llama_token> toks;
@@ -622,6 +635,18 @@ int TranslatorEngine::set_lookup_corpus(const std::string &lines, int max_order)
 void TranslatorEngine::lookup_drafts(const std::vector<llama_token> &seq, int k, std::vector<llama_token> &out) const {
     out.clear();
     std::vector<llama_token> ctx(seq.end() - std::min((int) seq.size(), ng_order_), seq.end());
+    // 最近几个词元拼起来的字节里要有表里那种文字的前缀（见 set_lookup_corpus）
+    {
+        std::string recent;
+        char buf[256];
+        for (llama_token t : ctx) {
+            const int n = llama_token_to_piece(vocab_, t, buf, sizeof(buf), 0, false);
+            if (n > 0) recent.append(buf, n);
+        }
+        bool hit = false;
+        for (const auto &l : ng_leads_) hit = hit || recent.find(l) != std::string::npos;
+        if (!hit) return;
+    }
     while ((int) out.size() < k) {
         llama_token next = -1;
         // 从最长的上下文往短里找，找到就用

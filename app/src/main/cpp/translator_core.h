@@ -116,6 +116,7 @@ private:
     // ---- 查表投机 ----
     std::unordered_map<uint64_t, llama_token> ng_;  // 键 = (阶数, 前几个词元) 的哈希
     std::vector<char> frag_;                        // 每个词元是不是字节碎片
+    std::vector<std::string> ng_leads_;             // 表里文字的三字节字常见的前两个字节（老挝文 E0BA/E0BB）：最近几个词元里有才查表
     int ng_order_ = 0;
     int ng_draft_ = 4;
     // 从 seq 末尾起查表连猜最多 k 个，放进 out（清空后追加）
