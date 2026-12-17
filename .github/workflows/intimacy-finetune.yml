@@ -17,8 +17,9 @@ env:
   # D-010 第 ③ 项：日/越专用打分模型。底模换 multilingual-e5-base（XLM-R base，12 层 768 维，2.8 亿参数，Q8 约 290 MB；
   # 手机每句估计 20–30 ms），只训日越（中英当上文来源），3 轮、冻底下 4 层，第 2 轮起加字幕难反例。
   # 历史：me5s-pair3（D-009，e5-small、六语、2 轮、冻 2 层）——接进 App 的就是它，产物别覆盖。
+  # me5b-javi1（run 49929706036）：日语盲测暗示 37→41（OFF 0.4），不够；javi2 = 同样设置 + 补的日/越训练台词（pos3/neg3）。
   BASE: intfloat/multilingual-e5-base
-  TAG: me5b-javi1
+  TAG: me5b-javi2
   LANGS: ja,vi
   CTX_LANGS: zh,en
   EPOCHS: '3'
