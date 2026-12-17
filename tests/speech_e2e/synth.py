@@ -58,7 +58,8 @@ OUT_SR = 16000
 GEN_VER = 3                                 # 改了生成方式就加一，旧结果会重做
 MODEL_ID = "k2-fsa/OmniVoice"
 ENGINE = {lang: "omnivoice" for lang in LANGS}   # 每语用哪个模型；某语种质量不行时在这里换
-SCRIPT_DIRS = ["tests/speech_e2e/scripts", "tests/asian4/scripts"]
+SCRIPT_DIRS = os.environ["SYNTH_SCRIPTS"].split(",") if os.environ.get("SYNTH_SCRIPTS") else \
+    ["tests/speech_e2e/scripts", "tests/asian4/scripts"]   # 场景播报集用 SYNTH_SCRIPTS 换台词目录
 INTIMATE_CATS = {"intimate", "adult", "nsfw", "sexual", "erotic"}
 # 亲密类台词只用能确认是成年人的音色。下列来源是众包或网络/电视抓取，voices.jsonl 里没有年龄，
 # 其中 Common Voice 允许 19 岁以下（teens）投稿，所以这些来源的音色不念亲密类台词。
