@@ -97,7 +97,14 @@
 # （b1nllb 已排队：run 50148179131，提交 1ed53fc）
 
 # 第 2 批复测：MiLMMT-4B 首词元即结束符导致空译文（b2mid 中→老挝 240 句空 43 句）→ translator_core 首词元不许是结束符后重跑
-label=b2fix
+# label=b2fix
+# data=dlgadult
+# langs=en,vi,th,lo,ja,ko
+# cfgs=hf-MiLMMT-46-4Bg:120:milmmt
+# （b2fix 已排队：run 50148584300，提交 ce3c438）
+
+# 第 1 批补跑 NLLB-600M 第二次：CTranslate2 4.5.0 在新运行机上加载失败（executable stack），改 4.6.0
+label=b1nllb
 data=dlgadult
 langs=en,vi,th,lo,ja,ko
-cfgs=hf-MiLMMT-46-4Bg:120:milmmt
+cfgs=nllb-600m:120:base
