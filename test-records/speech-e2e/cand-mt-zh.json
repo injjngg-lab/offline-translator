@@ -1,102 +1,57 @@
 {
  "gold": {
-  "comet": 84.07,
-  "n": 80
- },
- "app-zh-gtcrnm3": {
-  "clean": {
-   "comet": 79.52,
-   "chrf": 51.9,
-   "n": 80
-  },
-  "phone": {
-   "comet": 70.14,
-   "chrf": 45.3,
-   "n": 80
-  },
-  "noisy": {
-   "comet": 65.83,
-   "chrf": 39.2,
-   "n": 80
-  },
-  "clean|silver": {
-   "comet": 80.39,
-   "chrf": 64.7,
-   "n": 180
-  },
-  "phone|silver": {
-   "comet": 70.73,
-   "chrf": 52.5,
-   "n": 180
-  },
-  "noisy|silver": {
-   "comet": 64.23,
-   "chrf": 42.3,
-   "n": 180
-  }
- },
- "app-zh-gtcrnm6": {
-  "clean": {
-   "comet": 79.04,
-   "chrf": 52.0,
-   "n": 80
-  },
-  "phone": {
-   "comet": 68.51,
-   "chrf": 44.8,
-   "n": 80
-  },
-  "noisy": {
-   "comet": 66.26,
-   "chrf": 40.5,
-   "n": 80
-  },
-  "clean|silver": {
-   "comet": 80.77,
-   "chrf": 65.1,
-   "n": 200
-  },
-  "phone|silver": {
-   "comet": 69.35,
-   "chrf": 49.4,
-   "n": 200
-  },
-  "noisy|silver": {
-   "comet": 63.97,
-   "chrf": 40.7,
-   "n": 200
-  }
+  "comet": 84.52,
+  "n": 300
  },
  "app-zh": {
   "clean": {
-   "comet": 79.44,
-   "chrf": 52.3,
-   "n": 80
+   "comet": 79.59,
+   "chrf": 53.7,
+   "n": 300
   },
   "phone": {
-   "comet": 70.77,
-   "chrf": 46.6,
-   "n": 80
+   "comet": 70.66,
+   "chrf": 47.3,
+   "n": 300
   },
   "noisy": {
-   "comet": 65.74,
-   "chrf": 39.0,
-   "n": 80
+   "comet": 63.12,
+   "chrf": 37.6,
+   "n": 300
+  }
+ },
+ "funasr-nano": {
+  "clean": {
+   "comet": 7.74,
+   "chrf": 0.6,
+   "n": 300
   },
-  "clean|silver": {
-   "comet": 80.19,
-   "chrf": 64.8,
-   "n": 200
+  "phone": {
+   "comet": 11.64,
+   "chrf": 1.4,
+   "n": 300
   },
-  "phone|silver": {
-   "comet": 70.23,
-   "chrf": 51.5,
-   "n": 200
+  "noisy": {
+   "comet": 10.04,
+   "chrf": 1.5,
+   "n": 300
+  }
+ },
+ "qwen3-asr": {
+  "clean": {
+   "comet": 80.61,
+   "chrf": 54.6,
+   "n": 300
   },
-  "noisy|silver": {
-   "comet": 63.18,
-   "chrf": 40.6,
-   "n": 200
+  "phone": {
+   "comet": 74.45,
+   "chrf": 50.5,
+   "n": 300
+  },
+  "noisy": {
+   "comet": 67.02,
+   "chrf": 40.7,
+   "n": 300
   }
  }
 }

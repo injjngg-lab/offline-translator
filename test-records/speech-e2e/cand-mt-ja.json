@@ -1,39 +1,22 @@
 {
  "gold": {
-  "comet": 86.97,
+  "comet": 86.96,
   "n": 149
  },
- "app-ja": {
+ "funasr-nano": {
   "clean": {
-   "comet": 84.73,
-   "chrf": 24.6,
+   "comet": 82.4,
+   "chrf": 23.0,
    "n": 149
   },
   "phone": {
-   "comet": 79.82,
-   "chrf": 21.7,
+   "comet": 73.52,
+   "chrf": 18.8,
    "n": 149
   },
   "noisy": {
-   "comet": 73.69,
-   "chrf": 18.1,
-   "n": 149
-  }
- },
- "kanaria-ja": {
-  "clean": {
-   "comet": 84.29,
-   "chrf": 23.2,
-   "n": 149
-  },
-  "phone": {
-   "comet": 77.81,
-   "chrf": 20.6,
-   "n": 149
-  },
-  "noisy": {
-   "comet": 72.73,
-   "chrf": 16.9,
+   "comet": 68.98,
+   "chrf": 16.3,
    "n": 149
   }
  }
