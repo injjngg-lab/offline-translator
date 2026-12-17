@@ -1,8 +1,8 @@
 name: 成人翻译忠实度：带/不带语气引导（7B 及去审查版）
 
-# D-011 第 3 项（R36）：同一批台词按 App 规则翻（app_hot），一份带语气引导、一份只去掉语气引导（成人术语表照用），
+# D-011 第 3 项（R37）：同一批台词按 App 规则翻（app_hot），一份带语气引导、一份只去掉语气引导（成人术语表照用），
 # 再用 tests/adult_dialogue/faithful.py 逐维度判（拒译/漏译/夸大/语气偏弱/加戏/称呼关系/施受方向/俚语）。
-# 1.8B 本机就能跑；这里只跑 7B（本机 CPU 太慢）。R37：7B 有去审查版 kalle07/Hy-MT3-7B-heresy-ara-GGUF，一起测带引导的那份。
+# 1.8B 本机就能跑；这里只跑 7B（本机 CPU 太慢）。R36：7B 有去审查版 kalle07/Hy-MT3-7B-heresy-ara-GGUF，一起测带引导的那份。
 # 改 tests/adult_dialogue/run-ci-faithful.txt 并推送到本分支即触发；结果上传到 release adult-eval（文件名前缀 faithful-）。
 on:
   push:
