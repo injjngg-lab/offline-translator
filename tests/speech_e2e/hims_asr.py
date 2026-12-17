@@ -171,6 +171,22 @@ cand("funasr-nano", ["zh", "ja"], "funasr_nano", "k2:sherpa-onnx-funasr-nano-int
 # Cohere Transcribe（2B，FastConformer 编码 + Transformer 解码，14 语含中英日韩越，Apache-2.0，sherpa 2.0.4 自带接口）
 cand("cohere14", ["en", "zh", "ja", "ko", "vi"], "cohere", "k2:sherpa-onnx-cohere-transcribe-14-lang-int8-2026-04-01",
      {"en": "en", "zh": "zh", "ja": "ja", "ko": "ko", "vi": "vi"}, "Cohere Transcribe 03-2026 int8（2B，14 语，2.6 GB）")
+# D-009L（12-17 17:41 用户问“large-v3 适合这个项目的版本有吗”）：完整 large-v3（1.55B、32 层解码）手机上太慢不测；
+# 测手机能跑的 turbo / 蒸馏（large-v3 编码器 + 2~4 层解码，int8 约 1 GB，以前量过云端实时率约 0.4，只够高质量档）和各语言本土微调
+cand("whisper-turbo-x", ["zh", "ja", "vi", "th"], "whisper", "k2:sherpa-onnx-whisper-turbo", {"zh": "zh", "ja": "ja", "vi": "vi", "th": "th"},
+     "Whisper large-v3-turbo int8（原版，对照）", dir="whisper-turbo")
+cand("kotoba-ja", ["ja"], "whisper", "whisper-hf:kotoba-tech/kotoba-whisper-v2.0", {"ja": "ja"},
+     "kotoba-whisper v2.0（large-v3 蒸馏，2 层解码，日语 ReazonSpeech 训练），本工作流转换 int8", base="turbo")
+cand("distil-th", ["th"], "whisper", "whisper-hf:biodatlab/distill-whisper-th-large-v3", {"th": "th"},
+     "biodatlab 泰语 distil-large-v3（Thonburian Whisper 蒸馏），本工作流转换 int8", base="turbo")
+cand("belle-zh", ["zh"], "whisper", "whisper-hf:BELLE-2/Belle-whisper-large-v3-turbo-zh", {"zh": "zh"},
+     "Belle-whisper large-v3-turbo 中文微调，本工作流转换 int8", base="turbo")
+cand("turbo-ko-ft", ["ko"], "whisper", "whisper-hf:ghost613/whisper-large-v3-turbo-korean", {"ko": "ko"},
+     "ghost613 large-v3-turbo 韩语微调，本工作流转换 int8", base="turbo")
+cand("phowhisper-small", ["vi"], "whisper", "whisper-hf:vinai/PhoWhisper-small", {"vi": "vi"},
+     "VinAI PhoWhisper small（244M，越南语 844 小时微调），本工作流转换 int8", base="small")
+cand("phowhisper-medium", ["vi"], "whisper", "whisper-hf:vinai/PhoWhisper-medium", {"vi": "vi"},
+     "VinAI PhoWhisper medium（769M），本工作流转换 int8", base="medium")
 # D-009L（12-17，用户“先测快的”）：VoxNexus 小模型（HF 门控，CI 用 HF_TOKEN；Zipformer2 转写器，离线 int8）
 # arXiv 2612.14803：中文 28M 口语 CER 11.35%、英语 24M Open ASR 7 集 8.03%，手机 RTF 0.02 级
 cand("voxnexus-zh", ["zh"], "zip_tdt", "hf:voxnexusai/VoxNexus-ASR-zh-28M-v1/offline-int8",

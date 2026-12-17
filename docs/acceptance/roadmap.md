@@ -424,6 +424,8 @@ D-005 做完后的缺口分三块，排序按它们来：
 
 **普通话识别候选结果（12-17，hims 0e773da，真人录音 1050 句，干净/外放/嘈杂）**：Qwen3-ASR 0.6B 8.6/22.4/38.3%（现用 SenseVoice 10.4/26.2/41.5），方言集 kespeech 7.6 vs 13.2、长对话 10.8 vs 12.4；但实时率 0.39 vs 0.02（慢约 20 倍，云端 4 核一句 4 秒的话要 1.5 秒）→ 只够当普通话高质量档候选，标准档不换；要先量手机上的真实耗时。FunASR-Nano 输出失控（177%，像是解码不停），接法有问题，先不算数。日语 Kanaria 不如 HAAS（识别后翻中文 84.3/77.8/72.7 vs 84.7/79.8/73.7），不换。
 
+**Whisper large-v3 家族（12-17 17:41 用户问“large-v3 适合这个项目的版本有吗”）**：完整 large-v3（1.55B、32 层解码，int8 约 1.6 GB）手机上一句要几秒，不测（含泰语 Pathumma-whisper-th-large-v3、biodatlab whisper-th-large-v3-combined、越南语 PhoWhisper-large）。手机能跑的是 turbo（809M，4 层解码）和蒸馏版（2 层解码），以前量过 turbo 云端实时率约 0.4（SenseVoice 0.02）、韩语 9.9%——只够当高质量档候选。HF 查到的本土版：日语 kotoba-whisper v2.0（蒸馏）、泰语 biodatlab distill-whisper-th-large-v3、中文 Belle-whisper-large-v3-turbo-zh、韩语 ghost613 turbo-korean、越南语 PhoWhisper small/medium（large-v2 系）；老挝只有 AIDC turbo 微调（已测 67%，不行）；印地没有 turbo 微调。排进第 3 批（hims：whisper-turbo-x / kotoba-ja / distil-th / belle-zh / turbo-ko-ft / phowhisper-small / -medium）。
+
 **识别**：识别模型不会“拒绝”，搜不到成人专用识别模型（只有自己用真人两性播客集微调这条路，已有 2.5 万句）；成人词靠热词/词表/听错纠正。
 
 | 语言 | 现用 | 值得测 | 依据 / 手机 |
