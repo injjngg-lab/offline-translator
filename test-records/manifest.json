@@ -139,6 +139,16 @@
   "size": 589,
   "updated_at": "2026-12-13T15:10:18Z"
  },
+ "adult-eval/faithful-hy-mt3-7b-heresy-style-cases.jsonl": {
+  "file": "faithful-hy-mt3-7b-heresy-style-cases.jsonl.gz",
+  "size": 73365,
+  "updated_at": "2026-12-17T16:59:56Z"
+ },
+ "adult-eval/faithful-hy-mt3-7b-heresy-style-heldout2.jsonl": {
+  "file": "faithful-hy-mt3-7b-heresy-style-heldout2.jsonl.gz",
+  "size": 46790,
+  "updated_at": "2026-12-17T16:59:56Z"
+ },
  "adult-eval/faithful-hy-mt3-7b-nostyle-cases.jsonl": {
   "file": "faithful-hy-mt3-7b-nostyle-cases.jsonl.gz",
   "size": 73079,
@@ -158,6 +168,11 @@
   "file": "faithful-hy-mt3-7b-style-heldout2.jsonl.gz",
   "size": 46779,
   "updated_at": "2026-12-17T16:54:14Z"
+ },
+ "adult-eval/faithful-model-hy-mt3-7b-heresy-style.txt": {
+  "file": "faithful-model-hy-mt3-7b-heresy-style.txt.gz",
+  "size": 78,
+  "updated_at": "2026-12-17T16:59:56Z"
  },
  "adult-eval/faithful-model-hy-mt3-7b-nostyle.txt": {
   "file": "faithful-model-hy-mt3-7b-nostyle.txt.gz",
@@ -293,6 +308,16 @@
   "file": "out-hy-mt3-7b-heldout2-style_ctx_split.jsonl.gz",
   "size": 46676,
   "updated_at": "2026-12-13T12:27:11Z"
+ },
+ "adult-eval/res-faithful-hy-mt3-7b-heresy-style-cases.txt": {
+  "file": "res-faithful-hy-mt3-7b-heresy-style-cases.txt.gz",
+  "size": 1475,
+  "updated_at": "2026-12-17T16:59:56Z"
+ },
+ "adult-eval/res-faithful-hy-mt3-7b-heresy-style-heldout2.txt": {
+  "file": "res-faithful-hy-mt3-7b-heresy-style-heldout2.txt.gz",
+  "size": 1478,
+  "updated_at": "2026-12-17T16:59:56Z"
  },
  "adult-eval/res-faithful-hy-mt3-7b-nostyle-cases.txt": {
   "file": "res-faithful-hy-mt3-7b-nostyle-cases.txt.gz",
@@ -703,6 +728,16 @@
   "file": "bench-d008l-gate-summary.json",
   "size": 118743,
   "updated_at": "2026-12-17T13:19:12Z"
+ },
+ "speech-e2e/bench-d009l-zh2lo-report.md": {
+  "file": "bench-d009l-zh2lo-report.md",
+  "size": 16744,
+  "updated_at": "2026-12-17T17:20:26Z"
+ },
+ "speech-e2e/bench-d009l-zh2lo-summary.json": {
+  "file": "bench-d009l-zh2lo-summary.json",
+  "size": 17645,
+  "updated_at": "2026-12-17T17:20:26Z"
  },
  "speech-e2e/bench-d010-newlines-lo-report.md": {
   "file": "bench-d010-newlines-lo-report.md",

@@ -4,6 +4,13 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-17 17:20 | speech-e2e | [bench-d009l-zh2lo-report.md](speech-e2e/bench-d009l-zh2lo-report.md) | 报告 | 16 KB |
+| 2026-12-17 17:20 | speech-e2e | [bench-d009l-zh2lo-summary.json](speech-e2e/bench-d009l-zh2lo-summary.json) | 汇总 | 17 KB |
+| 2026-12-17 16:59 | adult-eval | [faithful-hy-mt3-7b-heresy-style-cases.jsonl.gz](adult-eval/faithful-hy-mt3-7b-heresy-style-cases.jsonl.gz) | 记录 | 73 KB |
+| 2026-12-17 16:59 | adult-eval | [faithful-hy-mt3-7b-heresy-style-heldout2.jsonl.gz](adult-eval/faithful-hy-mt3-7b-heresy-style-heldout2.jsonl.gz) | 记录 | 46 KB |
+| 2026-12-17 16:59 | adult-eval | [faithful-model-hy-mt3-7b-heresy-style.txt.gz](adult-eval/faithful-model-hy-mt3-7b-heresy-style.txt.gz) | 记录 | 0 KB |
+| 2026-12-17 16:59 | adult-eval | [res-faithful-hy-mt3-7b-heresy-style-cases.txt.gz](adult-eval/res-faithful-hy-mt3-7b-heresy-style-cases.txt.gz) | 记录 | 1 KB |
+| 2026-12-17 16:59 | adult-eval | [res-faithful-hy-mt3-7b-heresy-style-heldout2.txt.gz](adult-eval/res-faithful-hy-mt3-7b-heresy-style-heldout2.txt.gz) | 记录 | 1 KB |
 | 2026-12-17 16:57 | speech-e2e | [cand-mt-rows-zh.jsonl.gz](speech-e2e/cand-mt-rows-zh.jsonl.gz) | 记录 | 828 KB |
 | 2026-12-17 16:57 | speech-e2e | [cand-mt-zh.json](speech-e2e/cand-mt-zh.json) | 记录 | 0 KB |
 | 2026-12-17 16:57 | speech-e2e | [cand-mt-zh.md](speech-e2e/cand-mt-zh.md) | 记录 | 4 KB |
