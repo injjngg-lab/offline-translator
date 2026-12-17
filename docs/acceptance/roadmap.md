@@ -367,6 +367,11 @@ D-005 做完后的缺口分三块，排序按它们来：
 | 让文本判断不怕识别错：[用预训练模型生成“像识别错误”的训练样本](https://arxiv.org/abs/2103.13610)、[Telephonetic](https://arxiv.org/pdf/1906.05678)（按读音相近替换）、[用识别候选网格做上下文](https://arxiv.org/pdf/2401.02921) | 共同点：训练时就让判断模型见过识别错误后的写法，而不是只在干净文字上训练 | **用思路（D-006 第 9 项）**：我们有现成的合成→识别流水线，直接把训练台词过一遍识别当训练样本，比按读音造假错误更真；候选网格不用（多数识别模型只出一个结果） |
 | CensorChat（上轮已记）复查 | 判断单位是“上一句 + 这一句”；标签靠多个大模型投票 | 和云端在跑的“带上一句版”微调是同一思路，结果出来再定（D-006 第 4 项） |
 
+### D-009L（12-17 查，用户 R32–R34：每语挑最好的识别/翻译模型，中文一侧同等重要）
+- 普通话识别：FunASR-Nano（k2 sherpa-onnx-funasr-nano-int8-2025-12-30，842 MB，编码器+适配器+Qwen3-0.6B 解码，中英日+7 种方言 26 种口音，sherpa 自带 Kotlin 接口；本机 4 线程实时率约 0.25，比 SenseVoice 慢约 10 倍）→ 实测中（run-cands 0e773da）。以前比过：Qwen3-ASR 0.6B 中文 8.4% vs SenseVoice 10.2%（实时率 0.39）、FireRedASR2-CTC 11.4、Paraformer 12.2、SenseVoice 2025 11.2。
+- 翻译：小米 MiLMMT-46（Gemma3 底座 1B/4B/12B，46 语含老挝/泰/越，arXiv 2602.11961：WMT24++ 英→外 12B 86.3 vs Hunyuan-MT-7B 85.9、HY-MT1.5-7B 85.8，超 Seed-X-PPO-7B；许可 gemma）；Google TranslateGemma 4B/12B（55 语）；Seed-X-PPO-7B（太大，先不测）。都有社区 GGUF → mt-fleurs 加 hf-<名字> 配置（CI 在 HF 搜 GGUF 取 Q4_K_M）和各自官方提示词，ext1 实测五个重点语言口语对话双向。成人用词表现下一步用成人台词集比。
+- 日语两个识别模型挑一个：sherpa Python 结果带 ys_log_probs（按词元对数概率当置信度），但 App 用的 Kotlin 结果类没有这个字段 → 先云端量值不值得，值得再看 JNI。
+
 ### D-008L（12-17 查）
 
 - 老挝文翻译慢：Hy-MT3 词表几乎没有老挝文词元（按 UTF-8 字节切，一字 2–3 个）。查到的做法：扩词表重训（要显卡、动 GGUF，不做）；投机解码用小模型当草稿（1.8B 已是最小的）；**按 n-gram 查表猜词元**（llama.cpp lookup/ngram-cache 的思路、Prompt Lookup Decoding）→ 采用，自己在 translator_core 里写了一份只认老挝文的表（不引 common 库）。语料：OPUS NLLB/QED/TED 老挝单语（试过把 NLLB 5 万句加进表，接受率不升反降，网页文本风格和对话差太多，不用）。
