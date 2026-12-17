@@ -12,6 +12,7 @@ on:
       limit_real: { description: '每个真人语料最多多少句（0 = 全部）', default: '0' }
       comet: { description: '算 COMET（慢，约每语半小时）', type: boolean, default: true }
       asr_run: { description: '复用某次运行的识别结果（填 run id，跳过识别，只重跑翻译和打分）', default: '' }
+      synth_pkg: { description: '合成包前缀（synth = 现有 OmniVoice；synth2 = D-011 换引擎合成的）', default: '' }
   push:
     branches: [ claude/project-thread-1ma9h8, claude/project-thread-t4vosp ]
     paths: [ 'tests/speech_e2e/run-bench.txt' ]
@@ -46,7 +47,7 @@ jobs:
           [ -z "$CO" ] && CO="$(get comet)"; [ -z "$CO" ] && CO=true
           AR="${{ inputs.asr_run }}"; [ -z "$AR" ] && AR="$(get asr_run)"; echo "asr_run=$AR" >> $GITHUB_OUTPUT
           echo "asr_override=$(get asr_override)" >> $GITHUB_OUTPUT
-          SP="$(get synth_pkg)"; echo "synth_pkg=${SP:-synth}" >> $GITHUB_OUTPUT   # D-011：换一套合成包（如 synth2 = 新引擎合成的英语）   # 实验：如 lo:omni300-laoft（见 app_chain.py E2E_ASR_OVERRIDE）
+          SP="${{ inputs.synth_pkg }}"; [ -z "$SP" ] && SP="$(get synth_pkg)"; echo "synth_pkg=${SP:-synth}" >> $GITHUB_OUTPUT   # D-011：换一套合成包（如 synth2 = 新引擎合成的英语）   # 实验：如 lo:omni300-laoft（见 app_chain.py E2E_ASR_OVERRIDE）
           python3 - "$LANGS" "$SH" > m.json <<'EOF'
           import json, sys
           langs, n = sys.argv[1].split(), int(sys.argv[2])
