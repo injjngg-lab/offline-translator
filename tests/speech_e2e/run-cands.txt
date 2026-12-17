@@ -1,9 +1,10 @@
 # 推送这个文件触发“识别候选实测”工作流（speech-e2e-hims-asr.yml）
-# D-009L（12-17 用户：每种语言挑最好的识别模型、中文一侧同等重要）：普通话 现用 SenseVoice 2024 vs Qwen3-ASR 0.6B vs FunASR-Nano；
-# 日语顺带测 FunASR-Nano（HAAS/Kanaria 置信度那次在前一个提交 fd3129d 上跑）。三条件，日常口语 + 朗读，每语料 150 句
-langs=zh ja
-cands=app-zh,qwen3-asr,funasr-nano
+# D-009L（12-17 R35 英语先攻，用户定语言顺序 英>越>泰>老挝>日>韩>印地）：英语日常口语换更强模型——
+# Cohere Transcribe 2B / Qwen3-ASR 0.6B / Whisper turbo / FunASR-Nano 对 App 现用 Parakeet v2（高质量）和 SenseVoice（标准）。
+# 这次起英语多报“统一写法后”的错误率（relaxed_wer：口头禅、半截词、数字、英美拼写、复合词）。上一组普通话/日语在 0e773da。
+langs=en
+cands=app-en,sv2024-en,cohere14,qwen3-asr-x,whisper-turbo-en,funasr-nano-en
 conds=clean,phone,noisy
 concat=0
-limit=150
+limit=100
 budget=150

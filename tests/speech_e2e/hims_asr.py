@@ -167,6 +167,16 @@ cand("paraformer-zh", ["zh"], "paraformer", "k2:sherpa-onnx-paraformer-zh-int8-2
 # 编码器+适配器 + Qwen3-0.6B 解码，中英日 + 7 种方言 26 种口音，sherpa 自带 Kotlin 接口）
 cand("funasr-nano", ["zh", "ja"], "funasr_nano", "k2:sherpa-onnx-funasr-nano-int8-2025-12-30", {"zh": "zh", "ja": "ja"},
      "FunASR-Nano int8 2025-12-30（842 MB，LLM 解码）")
+# D-009L（12-17 R35：英语日常口语先攻 1%，用户定语言顺序 英>越>泰>老挝>日>韩>印地）：英语再找更强的离线模型，
+# Cohere Transcribe（2B，FastConformer 编码 + Transformer 解码，14 语含中英日韩越，Apache-2.0，sherpa 2.0.4 自带接口）
+cand("cohere14", ["en", "zh", "ja", "ko", "vi"], "cohere", "k2:sherpa-onnx-cohere-transcribe-14-lang-int8-2026-04-01",
+     {"en": "en", "zh": "zh", "ja": "ja", "ko": "ko", "vi": "vi"}, "Cohere Transcribe 03-2026 int8（2B，14 语，2.6 GB）")
+cand("qwen3-asr-x", ["en", "vi", "th", "ja", "hi"], "qwen3", "k2:sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25",
+     {"en": "en", "vi": "vi", "th": "th", "ja": "ja", "hi": "hi1"}, "Qwen3-ASR 0.6B int8（中文上 8.4% 最好，试其他语言）", dir="qwen3-asr")
+cand("whisper-turbo-en", ["en"], "whisper", "k2:sherpa-onnx-whisper-turbo", {"en": "en"},
+     "Whisper large-v3-turbo int8（英语）", dir="whisper-turbo")
+cand("funasr-nano-en", ["en"], "funasr_nano", "k2:sherpa-onnx-funasr-nano-int8-2025-12-30", {"en": "en"},
+     "FunASR-Nano int8（英语）", dir="funasr-nano")
 cand("firered2-ctc", ["zh"], "fire_red_ctc", "k2:sherpa-onnx-fire-red-asr2-ctc-zh_en-int8-2026-02-25", {"zh": "zh"},
      "FireRedASR2 CTC 中英 int8（520 MB）")
 
@@ -296,6 +306,43 @@ def relax_ms(words):
     return out
 
 
+# 英语统一写法（R35，12-17 用户同意“算分前统一口头禅、标点和写法”）：Whisper 的英语规整（口头禅 um/uh/hmm、缩写、
+# 数字读法、英美拼写）+ 去掉说半截的词（a- e-）和连字符拆合（photo copy / photocopy）。没装 whisper-normalizer 时退回简单版。
+EN_FILLERS = {"um", "uh", "umm", "uhm", "er", "erm", "ah", "hmm", "hm", "mm", "mhm", "uhhuh", "eh", "ahh", "huh"}
+_EN_NORM = None
+
+
+def relax_en(text):
+    global _EN_NORM
+    t = re.sub(r"\b[A-Za-z]+-(?=\s|$)", " ", unicodedata.normalize("NFKC", text or ""))   # 说半截的词 a- e- expan-
+    t = t.replace("(", " ").replace(")", " ")   # Whisper 规整会删掉圆括号里的内容（当成注释），FLEURS 参考里括号是正文
+    if _EN_NORM is None:
+        try:
+            from whisper_normalizer.english import EnglishTextNormalizer
+            _EN_NORM = EnglishTextNormalizer()
+        except Exception:  # noqa
+            _EN_NORM = False
+    t = _EN_NORM(t) if _EN_NORM else norm_text(t, "en")
+    words = [w for w in t.split() if w not in EN_FILLERS]
+    return " ".join(words)
+
+
+def relax_en_pair(r, h):
+    """两边规整后，再把“一边连写、一边分开”的复合词对齐（photocopy ↔ photo copy）：按另一边的词表合并相邻两词。"""
+    rw, hw = relax_en(r).split(), relax_en(h).split()
+    def merge(a, vocab):
+        out, i = [], 0
+        while i < len(a):
+            if i + 1 < len(a) and a[i] + a[i + 1] in vocab and a[i] not in vocab:
+                out.append(a[i] + a[i + 1]); i += 2
+            elif i + 1 < len(a) and a[i] + a[i + 1] in vocab and a[i + 1] not in vocab:
+                out.append(a[i] + a[i + 1]); i += 2
+            else:
+                out.append(a[i]); i += 1
+        return out
+    return merge(rw, set(hw)), merge(hw, set(rw))
+
+
 def ops(r, h):
     """返回 (删, 插, 替)"""
     try:
@@ -395,6 +442,10 @@ class Rec:
             self.r = so.OfflineRecognizer.from_funasr_nano(
                 encoder_adaptor=_f(d, "encoder_adaptor*.onnx"), llm=_f(d, "llm*.onnx"), embedding=_f(d, "embedding*.onnx"),
                 tokenizer=str(Path(tz).parent), num_threads=threads)
+        elif k == "cohere":
+            self.r = so.OfflineRecognizer.from_cohere_transcribe(
+                encoder=_f(d, "encoder*.onnx"), decoder=_f(d, "decoder*.onnx"), tokens=tok, language=lang,
+                use_punct=True, use_itn=True, num_threads=threads)
         elif k == "dolphin_ctc":
             self.r = so.OfflineRecognizer.from_dolphin_ctc(model=_f(d, "model*.onnx"), tokens=tok, num_threads=threads)
         elif k == "paraformer":
@@ -921,8 +972,8 @@ def score_rows(rows, lang):
         d, i, s = ops(rw, hw)
         cd, ci, cs = ops(rc, hc)
         ws = wrong_script(r["hyp"]) if lang == "hi" else ""
-        if lang == "ms":
-            rr, hh = relax_ms(rw), relax_ms(hw)
+        if lang in ("ms", "en"):
+            rr, hh = (relax_ms(rw), relax_ms(hw)) if lang == "ms" else relax_en_pair(r["text"], r["hyp"])
             xd, xi, xs = ops(rr, hh)
             rx_ref, rx_err = len(rr), xd + xi + xs
         else:
@@ -1031,9 +1082,9 @@ def cmd_report(a):
             summary[lang][k] = dict(wer=round(wer, 2), cer=round(cer, 2), macro_wer=round(macro, 2), rtf=round(rtf, 4),
                                     size_mb=m.get("size_mb"), load_s=m.get("load_s"), n=b["n"],
                                     per_corpus={cp: dict(wer=round(v[0], 2), cer=round(v[1], 2)) for cp, v in per.items()},
-                                    relaxed_wer=round(pct(b["x_err"], b["x_ref"]), 2) if lang == "ms" else None,
+                                    relaxed_wer=round(pct(b["x_err"], b["x_ref"]), 2) if lang in ("ms", "en") else None,
                                     relaxed_per_corpus={cp: round(pct(res[k][cp]["x_err"], res[k][cp]["x_ref"]), 2)
-                                                        for cp in per} if lang == "ms" else None,
+                                                        for cp in per} if lang in ("ms", "en") else None,
                                     empty=b["empty"], del_rate=round(pct(b["w_del"], b["w_ref"]), 2),
                                     ins_rate=round(pct(b["w_ins"], b["w_ref"]), 2),
                                     wrong_script=b["ws"], wrong_script_detail={kk[3:]: v for kk, v in b.items() if kk.startswith("ws:")})
