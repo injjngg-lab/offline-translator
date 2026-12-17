@@ -77,7 +77,13 @@
 # cfgs=hf-MiLMMT-46-4Bg:120:milmmt,hf-gemma-3-4b-it-abliteratedg:120:tg
 
 # 第 2 批（日语）：GalTransl-v4-4B（galgame/轻小说日→中，成人向题材），只看日→中
-label=b2ja
+# label=b2ja
+# data=dlgadult
+# langs=ja
+# cfgs=hf-GalTransl-v4-4Bg:120:galtransl
+
+# 第 3 批：7B 档（现高质量档）：原版 vs 去审查版 Hy-MT3-7B-heresy-ara，各报裸跑和带上文（公平对比）
+label=b3hq
 data=dlgadult
-langs=ja
-cfgs=hf-GalTransl-v4-4Bg:120:galtransl
+langs=en,vi,th,lo,ja,ko
+cfgs=7bg:120:ctx,hf-Hy-MT3-7B-heresyg:120:ctx,7bg:120:base,hf-Hy-MT3-7B-heresyg:120:base
