@@ -390,6 +390,37 @@ D-005 做完后的缺口分三块，排序按它们来：
 | 让文本判断不怕识别错：[用预训练模型生成“像识别错误”的训练样本](https://arxiv.org/abs/2103.13610)、[Telephonetic](https://arxiv.org/pdf/1906.05678)（按读音相近替换）、[用识别候选网格做上下文](https://arxiv.org/pdf/2401.02921) | 共同点：训练时就让判断模型见过识别错误后的写法，而不是只在干净文字上训练 | **用思路（D-006 第 9 项）**：我们有现成的合成→识别流水线，直接把训练台词过一遍识别当训练样本，比按读音造假错误更真；候选网格不用（多数识别模型只出一个结果） |
 | CensorChat（上轮已记）复查 | 判断单位是“上一句 + 这一句”；标签靠多个大模型投票 | 和云端在跑的“带上一句版”微调是同一思路，结果出来再定（D-006 第 4 项） |
 
+### D-009L 候选短名单（12-17 15:00 用户：“手机上运行不了的就不要测试了”“优先去查去审核版本，成人内容可以找找有没有针对成人优化的版本或者参数”“再去搜集资料对比，认真思考哪些模型值得测试”）
+
+手机能否跑的标准（用户手机 16 GB、骁龙 8 至尊版；App 还要同时放识别、朗读和成人打分模型）：翻译模型权重 ≤ 约 5 GB，标准档每句 ≤ 约 1 秒、高质量档 ≤ 约 2.5 秒（现 7B 已在上限）；识别模型每句 ≤ 约 0.3 秒。12B 及以上（TranslateGemma-12B、Gemma-3-12B 去审查版、MiLMMT-12B、Sakura-14B、Hy-MT3-30B-A3B 及其去审查版）一律不测；已排上的 ext3g 里 12B 两项已撤（run 50080616876 取消）。
+
+**翻译（按 英>越>泰>老挝>日>韩>印地，中文一侧两个方向都测）**
+
+| 候选 | 依据 | 手机 | 去审查/成人版 | 测不测 |
+|---|---|---|---|---|
+| Hy-MT3-7B-heresy-ara（kalle07，Q4_K_M 4.6 GB） | 就是现在高质量档 7B 的去审查版（Heretic） | 和现 7B 一样 | 本身就是 | **测**：口语+亲密台词对 7B 原版，普通句不掉分就替换高质量档 |
+| MiLMMT-46-4B v1.0（小米，Gemma3 底座，2.5 GB） | arXiv 2602.11961；ext1 口语 外→中 85.83/中→外 84.76，老挝两向 +9～12 且更快 | 约 1.5 秒/句（估） | 没有（57 个仓库查过）→ 拒译/委婉就自己 Heretic | **测**（ext2a 亲密台词在跑） |
+| MiLMMT-46-1B v1.0（约 0.8 GB） | 同上，作者 FLORES COMETKiwi 74.1 > Hy-MT3-1.8B 73.8 | 快于 1.8B | 没有 | **测**（ext2a） |
+| VoxNexus-MT-0.6B（T5Gemma2 编解码，Q4_0 346 MB） | arXiv 2612.13263：FLORES 32 语 COMETKiwi 75.2 > Hy-MT3-1.8B 73.8；手机单线程 98 词元/秒（1.8B 13） | 快 7 倍 | 没有（编解码翻译模型一般不拒译，要实测） | **想测，但模型要登录 HF 同意条款才能下**；不含老挝；要自带运行库 voxnexus-mt.cpp |
+| Gemma-3-4B-it 去审查版（mlabonne abliterated，2.5 GB） | 通用聊天模型去审查，看成人台词忠实度 | 约 1.5 秒/句 | 本身就是 | **测**（只当成人方向对照；TranslateGemma-4B 普通翻译已输 1.8B） |
+| GalTransl-v4-4B（SakuraLLM，Qwen3-4B，日→中） | 专门翻 galgame/轻小说（含成人台词）的日→中模型 | 约 1.5 秒/句 | 训练题材就是成人向 | **测**日→中（另配它自己的提示词） |
+| Hy-MT2-1.8B / HY-MT1.5-1.8B 去审查版 | 旧一代 1.8B 的去审查版（Hy-MT3-1.8B 没有） | 同 1.8B | 本身就是 | 先看 ext2a 里 Hy-MT3-1.8B 有没有拒译/委婉；有才测 |
+| NLLB-200 600M/1.3B | 词表认老挝文，中→老挝快 | 快 | — | nllblo 在跑，只看老挝提速 |
+| 不测 | TranslateGemma-4B（ext1 全输）、Seed-X-PPO-7B（无去审查版、7B 速度、不含老挝/印地）、12B 以上全部 | | | |
+
+**识别**：识别模型不会“拒绝”，搜不到成人专用识别模型（只有自己用真人两性播客集微调这条路，已有 2.5 万句）；成人词靠热词/词表/听错纠正。
+
+| 语言 | 现用 | 值得测 | 依据 / 手机 |
+|---|---|---|---|
+| 英 | SenseVoice / Parakeet v2 | Cohere Transcribe 14 语 int8（2.6 GB，偏慢）、Qwen3-ASR-0.6B、Whisper turbo（809M）、FunASR-Nano、**VoxNexus-ASR-en-24M**（Open ASR 7 集 8.0%，24M 流式，极快） | 在跑（cands）；VoxNexus 补测速度档 |
+| 中 | SenseVoice | **Qwen3-ASR-0.6B**（FLEURS 2.88/CommonVoice 6.89 vs Whisper 12.9，含 22 种方言）、FunASR-Nano、FireRedASR2、**VoxNexus-ASR-zh-28M**（口语 11.4%，极快） | 0e773da 在跑一部分 |
+| 越 | Zipformer 30M | Qwen3-ASR-0.6B/1.7B、Cohere 14 语 | VietASR（68M，GigaSpeech2 7.7%）还没开源 |
+| 泰 | Chao Phraya | Qwen3-ASR-0.6B/1.7B（hi/th/vi FLEURS 平均 10.4/6.6） | 1.7B 手机约 1 秒/句（估）只当高质量档 |
+| 老挝 | Omni300 微调 / 泰语 Zipformer | 带噪微调（缺显卡） | 没有新的公开模型 |
+| 日 | HAAS | Cohere 14 语、Qwen3-ASR | Kanaria 已试不换 |
+| 韩 | SenseVoice | Cohere 14 语 | Qwen3-ASR 嘈杂更差、Moonshine/Zipformer 已试 |
+| 印地 | IndicConformer | Qwen3-ASR-0.6B | |
+
 ### D-009L（12-17 查，用户 R32–R34：每语挑最好的识别/翻译模型，中文一侧同等重要）
 - 普通话识别：FunASR-Nano（k2 sherpa-onnx-funasr-nano-int8-2025-12-30，842 MB，编码器+适配器+Qwen3-0.6B 解码，中英日+7 种方言 26 种口音，sherpa 自带 Kotlin 接口；本机 4 线程实时率约 0.25，比 SenseVoice 慢约 10 倍）→ 实测中（run-cands 0e773da）。以前比过：Qwen3-ASR 0.6B 中文 8.4% vs SenseVoice 10.2%（实时率 0.39）、FireRedASR2-CTC 11.4、Paraformer 12.2、SenseVoice 2025 11.2。
 - 翻译：小米 MiLMMT-46（Gemma3 底座 1B/4B/12B，46 语含老挝/泰/越，arXiv 2602.11961：WMT24++ 英→外 12B 86.3 vs Hunyuan-MT-7B 85.9、HY-MT1.5-7B 85.8，超 Seed-X-PPO-7B；许可 gemma）；Google TranslateGemma 4B/12B（55 语）；Seed-X-PPO-7B（太大，先不测）。都有社区 GGUF → mt-fleurs 加 hf-<名字> 配置（CI 在 HF 搜 GGUF 取 Q4_K_M）和各自官方提示词，ext1 实测五个重点语言口语对话双向。成人用词表现下一步用成人台词集比。

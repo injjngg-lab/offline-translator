@@ -46,7 +46,13 @@
 
 # D-009L（12-17 14:48 用户问 Gemma；R36 先找去审查版）：TranslateGemma 4/12/27B 都没有去审查版；通用 Gemma-3-it 有 abliterated（mlabonne）
 # → 口语对话 + 亲密台词各 120 句，比 TranslateGemma-12B 和 Gemma-3-12B/4B 去审查版（同一官方翻译提示词）；对照看 ext1（口语）/ext2a（亲密）里的 1.8B、MiLMMT
-label=ext3g
+# label=ext3g
+# data=dlgadult
+# langs=en,vi,th,lo,ja,ko
+# cfgs=hf-translategemma-12bg:120:tg,hf-gemma-3-12b-it-abliteratedg:120:tg,hf-gemma-3-4b-it-abliteratedg:120:tg
+
+# 12-17 15:00 用户：手机跑不了的不测、先找去审查/成人优化版 → 撤掉 12B；ext4 测现高质量档 7B 的去审查版 Hy-MT3-7B-heresy-ara（kalle07）和 Gemma-3-4B 去审查版
+label=ext4
 data=dlgadult
 langs=en,vi,th,lo,ja,ko
-cfgs=hf-translategemma-12bg:120:tg,hf-gemma-3-12b-it-abliteratedg:120:tg,hf-gemma-3-4b-it-abliteratedg:120:tg
+cfgs=7bg:120:ctx,hf-Hy-MT3-7B-heresyg:120:ctx,hf-gemma-3-4b-it-abliteratedg:120:tg
