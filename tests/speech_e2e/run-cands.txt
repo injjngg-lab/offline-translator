@@ -1,7 +1,7 @@
 # 推送这个文件触发“识别候选实测”工作流（speech-e2e-hims-asr.yml）
 # D-008L（12-17）：日韩日常口语。日语 Kanaria（ReazonSpeech+YODAS 4.4 万小时 RNN-T）vs 现用 HAAS；
 # 韩语 AI-Hub 自由对话/会议训练的流式 Zipformer 174m vs 现用 SenseVoice 2024。三条件，日常口语（conv，转写已修）+ FLEURS
-langs=ja,ko
+langs=ja ko
 cands=app-ja,kanaria-ja,sv2024-ko,zipko174
 conds=clean,phone,noisy
 concat=0
