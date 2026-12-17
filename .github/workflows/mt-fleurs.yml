@@ -10,6 +10,7 @@ permissions: { contents: write }
 concurrency: { group: 'mt-fleurs-${{ github.sha }}', cancel-in-progress: true }
 env:
   GH_TOKEN: ${{ github.token }}
+  HF_TOKEN: ${{ secrets.HF_TOKEN }}
   REL: speech-e2e
 jobs:
   plan:
@@ -174,6 +175,14 @@ jobs:
               [ -n "$f" ] || { echo "HF 上找不到 $Q 的 GGUF"; exit 1; }
               echo "$Q 用：$f" | tee -a "$GITHUB_STEP_SUMMARY"
               curl -fsSL --retry 5 -o model.gguf "https://huggingface.co/$f" ;;
+            vnx-*)   # D-009L：VoxNexus-MT-0.6B（HF 门控，用仓库 secret HF_TOKEN 下载；用户 12-17 已同意条款）+ 自带运行库 voxnexus-mt.cpp
+              curl -fsSL --retry 5 -H "Authorization: Bearer $HF_TOKEN" -o model.gguf \
+                https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF/resolve/main/VoxNexus-MT-0.6B-Q4_0.gguf
+              git clone -q --depth 1 https://github.com/VoxNexusAI/voxnexus-mt.cpp.git vnx
+              cmake -S vnx -B vnx/build -DCMAKE_BUILD_TYPE=Release > /dev/null
+              cmake --build vnx/build --target voxnexus-mt-cli -j$(nproc) > /dev/null
+              CLI=$(find vnx/build -name voxnexus-mt-cli -type f | head -1); "$CLI" --help 2>&1 | head -30 || true
+              echo "vnx:$PWD/$CLI:$PWD/model.gguf" > ct2.txt ;;
             nllb-*)   # D-009L：NLLB-200（CTranslate2 int8；中→老挝 1.8B 要 94 个词元约 5 秒，NLLB 词表认老挝文）nllb-600m / nllb-1.3b / nllb-3.3b
               Q=${{ matrix.cfg }}; Q=${Q#nllb-}; Q=${Q%g}
               case $Q in 600m) H=facebook/nllb-200-distilled-600M ;; 1.3b) H=facebook/nllb-200-distilled-1.3B ;; 3.3b) H=facebook/nllb-200-3.3B ;; esac

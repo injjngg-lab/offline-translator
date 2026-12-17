@@ -171,6 +171,12 @@ cand("funasr-nano", ["zh", "ja"], "funasr_nano", "k2:sherpa-onnx-funasr-nano-int
 # Cohere Transcribe（2B，FastConformer 编码 + Transformer 解码，14 语含中英日韩越，Apache-2.0，sherpa 2.0.4 自带接口）
 cand("cohere14", ["en", "zh", "ja", "ko", "vi"], "cohere", "k2:sherpa-onnx-cohere-transcribe-14-lang-int8-2026-04-01",
      {"en": "en", "zh": "zh", "ja": "ja", "ko": "ko", "vi": "vi"}, "Cohere Transcribe 03-2026 int8（2B，14 语，2.6 GB）")
+# D-009L（12-17，用户“先测快的”）：VoxNexus 小模型（HF 门控，CI 用 HF_TOKEN；Zipformer2 转写器，离线 int8）
+# arXiv 2612.14803：中文 28M 口语 CER 11.35%、英语 24M Open ASR 7 集 8.03%，手机 RTF 0.02 级
+cand("voxnexus-zh", ["zh"], "zip_tdt", "hf:voxnexusai/VoxNexus-ASR-zh-28M-v1/offline-int8",
+     {"zh": "zh"}, "VoxNexus-ASR-zh-28M v1 离线 int8（极快）", inc=[r"^encoder.*\.onnx$", r"^decoder.*\.onnx$", r"^joiner.*\.onnx$", r"tokens\.txt$"])
+cand("voxnexus-en", ["en"], "zip_tdt", "hf:voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8",
+     {"en": "en"}, "VoxNexus-ASR-en-24M v1 离线 int8（极快）", inc=[r"^encoder.*\.onnx$", r"^decoder.*\.onnx$", r"^joiner.*\.onnx$", r"tokens\.txt$"])
 cand("qwen3-asr-x", ["en", "vi", "th", "ja", "hi"], "qwen3", "k2:sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25",
      {"en": "en", "vi": "vi", "th": "th", "ja": "ja", "hi": "hi1"}, "Qwen3-ASR 0.6B int8（中文上 8.4% 最好，试其他语言）", dir="qwen3-asr")
 cand("whisper-turbo-en", ["en"], "whisper", "k2:sherpa-onnx-whisper-turbo", {"en": "en"},

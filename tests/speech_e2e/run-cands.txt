@@ -10,8 +10,16 @@
 # budget=150
 
 # D-009L 候选短名单（12-17 15:00，手机能跑的）：越/泰/印地/韩 对 Qwen3-ASR 0.6B、Cohere 14 语（越/韩），日常口语栏为准
-langs=vi th hi ko
-cands=app-vi,app-th,indicconf-hi,app-ko,qwen3-asr-x,cohere14
+# langs=vi th hi ko
+# cands=app-vi,app-th,indicconf-hi,app-ko,qwen3-asr-x,cohere14
+# conds=clean,phone,noisy
+# concat=0
+# limit=100
+# budget=150
+
+# 第 1 批（12-17 用户“先测快的”）：小而快的识别模型，七语，原始模型对原始模型（都不加 App 的热词/纠错）
+langs=zh en vi th ja ko hi
+cands=app-zh,sv2024-en,app-vi,app2-th,app-ja,sv2024-ko,indicconf-hi,voxnexus-zh,voxnexus-en,qwen3-asr,qwen3-asr-x
 conds=clean,phone,noisy
 concat=0
 limit=100

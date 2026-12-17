@@ -181,6 +181,16 @@ def cmd_gen(a):
     print(f"== {a.cfg}：{len(jobs)} 句（{a.dirs}）", flush=True)
     t0 = time.time()
 
+    if a.model.startswith("vnx:"):   # D-009L：VoxNexus-MT-0.6B（T5Gemma2 编解码，自带运行库 voxnexus-mt.cpp；不含老挝）
+        outs = vnx_translate(a, meta)
+        from eval import clean  # noqa
+        with open(a.out, "w", encoding="utf-8") as fo:
+            for m, o in zip(meta, outs):
+                fo.write(json.dumps(dict(m, cfg=a.cfg, hyp=clean(o["out"]), ms=o["total_ms"], first_ms=None, n_gen=None,
+                                         raw=o.get("raw")), ensure_ascii=False) + "\n")
+        print(f"== {a.cfg} 完成，用时 {time.time() - t0:.0f}s", flush=True)
+        return
+
     if a.model.startswith("ct2:"):   # D-009L：NLLB 等 CTranslate2 模型（中→老挝 1.8B 要 94 个词元、5 秒；NLLB 的词表认老挝文）
         outs = ct2_translate(a, meta)
         from eval import clean  # noqa
@@ -230,6 +240,32 @@ def ct2_translate(a, meta):
         hyp = r[0].hypotheses[0][1:]
         outs.append(dict(out=tk.decode(tk.convert_tokens_to_ids(hyp), skip_special_tokens=True),
                          total_ms=round((time.time() - t0) * 1000), n_gen=len(hyp)))
+    return outs
+
+
+def vnx_translate(a, meta):
+    """--model vnx:<voxnexus-mt-cli 路径>:<gguf>；一句调一次命令行（含加载模型的时间，耗时偏大；另记一次空跑加载时间扣掉）。"""
+    import subprocess
+    _, cli, gguf = a.model.split(":", 2)
+
+    def run(s, t, text):
+        t0 = time.time()
+        r = subprocess.run([cli, "--model", gguf, "--source", NLLB_CODE[s], "--target", NLLB_CODE[t],
+                            "--repetition-penalty", "1.0", "--text", text],
+                           capture_output=True, text=True, timeout=300)
+        lines = [x for x in r.stdout.strip().splitlines() if x.strip()]
+        return (lines[-1] if lines else ""), (time.time() - t0) * 1000, r
+
+    _, load_ms, r0 = run("en", "zh", ".")
+    print(f"  空跑（主要是加载）{load_ms:.0f} ms；stdout={r0.stdout[-300:]!r} stderr={r0.stderr[-300:]!r}", flush=True)
+    outs = []
+    for m in meta:
+        s, t = parse_dir(m["dir"])
+        if s == "lo" or t == "lo":
+            outs.append(dict(out="", total_ms=None, raw="不支持老挝语"))
+            continue
+        out, ms, r = run(s, t, m["src"])
+        outs.append(dict(out=out, total_ms=round(max(ms - load_ms, 0)), raw=r.stdout[-500:] if not out else None))
     return outs
 
 

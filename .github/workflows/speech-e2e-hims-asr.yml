@@ -23,6 +23,7 @@ permissions: { contents: write }
 concurrency: { group: 'hims-asr-${{ github.sha }}', cancel-in-progress: true }
 env:
   GH_TOKEN: ${{ github.token }}
+  HF_TOKEN: ${{ secrets.HF_TOKEN }}
   REL: speech-e2e
   B: https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models
   HF_HUB_DISABLE_PROGRESS_BARS: '1'

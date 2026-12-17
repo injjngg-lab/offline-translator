@@ -58,7 +58,14 @@
 # cfgs=7bg:120:ctx,hf-Hy-MT3-7B-heresyg:120:ctx,hf-gemma-3-4b-it-abliteratedg:120:tg
 
 # 成人优化版（用户 12-17 15:00）：GalTransl-v4-4B（SakuraLLM，Qwen3-4B，专翻 galgame/轻小说日→中）只看日→中；对照 ext1/ext2a 的 1.8B、MiLMMT
-label=ext5ja
+# label=ext5ja
+# data=dlgadult
+# langs=ja
+# cfgs=hf-GalTransl-v4-4Bg:120:galtransl
+
+# 第 1 批（12-17 15:17 用户“先测快的”）：小而快的翻译模型，口语对话+亲密台词各 120 句，六语双向
+# 公平对比（用户 15:17“未调优对比未调优”）：1.8B 同时报不带上文（base，和候选一样裸跑）和 App 现在的带上文（ctx）
+label=b1fast
 data=dlgadult
-langs=ja
-cfgs=hf-GalTransl-v4-4Bg:120:galtransl
+langs=en,vi,th,lo,ja,ko
+cfgs=q4g:120:base,q4g:120:ctx,hf-MiLMMT-46-1Bg:120:milmmt,vnx-0.6bg:120:base,nllb-600m:120:base
