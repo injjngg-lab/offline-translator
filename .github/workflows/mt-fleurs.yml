@@ -186,7 +186,7 @@ jobs:
             nllb-*)   # D-009L：NLLB-200（CTranslate2 int8；中→老挝 1.8B 要 94 个词元约 5 秒，NLLB 词表认老挝文）nllb-600m / nllb-1.3b / nllb-3.3b
               Q=${{ matrix.cfg }}; Q=${Q#nllb-}; Q=${Q%g}
               case $Q in 600m) H=facebook/nllb-200-distilled-600M ;; 1.3b) H=facebook/nllb-200-distilled-1.3B ;; 3.3b) H=facebook/nllb-200-3.3B ;; esac
-              pip install -q ctranslate2 sentencepiece "transformers==4.46.3" protobuf
+              pip install -q "ctranslate2==4.5.0" sentencepiece "transformers==4.46.3" protobuf
               pip install -q torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
               ct2-transformers-converter --model $H --output_dir ct2model --quantization int8 --force
               du -sh ct2model; echo "ct2:ct2model:$H" > ct2.txt ;;

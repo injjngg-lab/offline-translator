@@ -4,6 +4,25 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-17 20:12 | speech-e2e | [cand-mt-en.json](speech-e2e/cand-mt-en.json) | 记录 | 1 KB |
+| 2026-12-17 20:12 | speech-e2e | [cand-mt-en.md](speech-e2e/cand-mt-en.md) | 记录 | 7 KB |
+| 2026-12-17 20:12 | speech-e2e | [cand-mt-rows-en.jsonl.gz](speech-e2e/cand-mt-rows-en.jsonl.gz) | 记录 | 1125 KB |
+| 2026-12-17 19:02 | speech-e2e | [hims-asr-detail.jsonl.gz](speech-e2e/hims-asr-detail.jsonl.gz) | 逐条结果 | 69496 KB |
+| 2026-12-17 19:02 | speech-e2e | [hims-asr-report.md](speech-e2e/hims-asr-report.md) | 报告 | 98 KB |
+| 2026-12-17 19:02 | speech-e2e | [hims-asr-summary.json](speech-e2e/hims-asr-summary.json) | 汇总 | 80 KB |
+| 2026-12-17 18:47 | speech-e2e | [mt-fleurs-b2mid-summary.json](speech-e2e/mt-fleurs-b2mid-summary.json) | 汇总 | 8 KB |
+| 2026-12-17 18:47 | speech-e2e | [mt-fleurs-b2mid-items.jsonl.gz](speech-e2e/mt-fleurs-b2mid-items.jsonl.gz) | 逐条结果 | 1249 KB |
+| 2026-12-17 18:47 | speech-e2e | [mt-fleurs-b2mid-report.md](speech-e2e/mt-fleurs-b2mid-report.md) | 报告 | 27 KB |
+| 2026-12-17 18:16 | adult-eval | [faithful-model-hy-mt3-7b-inline.txt.gz](adult-eval/faithful-model-hy-mt3-7b-inline.txt.gz) | 记录 | 0 KB |
+| 2026-12-17 18:16 | adult-eval | [faithful-hy-mt3-7b-inline-cases.jsonl.gz](adult-eval/faithful-hy-mt3-7b-inline-cases.jsonl.gz) | 记录 | 72 KB |
+| 2026-12-17 18:16 | adult-eval | [faithful-hy-mt3-7b-inline-heldout2.jsonl.gz](adult-eval/faithful-hy-mt3-7b-inline-heldout2.jsonl.gz) | 记录 | 46 KB |
+| 2026-12-17 18:16 | adult-eval | [res-faithful-hy-mt3-7b-inline-cases.txt.gz](adult-eval/res-faithful-hy-mt3-7b-inline-cases.txt.gz) | 记录 | 1 KB |
+| 2026-12-17 18:16 | adult-eval | [res-faithful-hy-mt3-7b-inline-heldout2.txt.gz](adult-eval/res-faithful-hy-mt3-7b-inline-heldout2.txt.gz) | 记录 | 1 KB |
+| 2026-12-17 18:08 | adult-eval | [faithful-hy-mt3-7b-faithful-cases.jsonl.gz](adult-eval/faithful-hy-mt3-7b-faithful-cases.jsonl.gz) | 记录 | 72 KB |
+| 2026-12-17 18:08 | adult-eval | [faithful-hy-mt3-7b-faithful-heldout2.jsonl.gz](adult-eval/faithful-hy-mt3-7b-faithful-heldout2.jsonl.gz) | 记录 | 46 KB |
+| 2026-12-17 18:08 | adult-eval | [faithful-model-hy-mt3-7b-faithful.txt.gz](adult-eval/faithful-model-hy-mt3-7b-faithful.txt.gz) | 记录 | 0 KB |
+| 2026-12-17 18:08 | adult-eval | [res-faithful-hy-mt3-7b-faithful-cases.txt.gz](adult-eval/res-faithful-hy-mt3-7b-faithful-cases.txt.gz) | 记录 | 1 KB |
+| 2026-12-17 18:08 | adult-eval | [res-faithful-hy-mt3-7b-faithful-heldout2.txt.gz](adult-eval/res-faithful-hy-mt3-7b-faithful-heldout2.txt.gz) | 记录 | 1 KB |
 | 2026-12-17 17:40 | speech-e2e | [mt-fleurs-b2ja-items.jsonl.gz](speech-e2e/mt-fleurs-b2ja-items.jsonl.gz) | 逐条结果 | 97 KB |
 | 2026-12-17 17:40 | speech-e2e | [mt-fleurs-b2ja-report.md](speech-e2e/mt-fleurs-b2ja-report.md) | 报告 | 4 KB |
 | 2026-12-17 17:40 | speech-e2e | [mt-fleurs-b2ja-summary.json](speech-e2e/mt-fleurs-b2ja-summary.json) | 汇总 | 0 KB |
@@ -31,9 +50,9 @@
 | 2026-12-17 16:30 | speech-e2e | [cand-mt-ja.md](speech-e2e/cand-mt-ja.md) | 记录 | 3 KB |
 | 2026-12-17 16:30 | speech-e2e | [cand-mt-rows-ja.jsonl.gz](speech-e2e/cand-mt-rows-ja.jsonl.gz) | 记录 | 203 KB |
 | 2026-12-17 16:28 | speech-e2e | [synth-ann-summary.md](speech-e2e/synth-ann-summary.md) | 汇总 | 10 KB |
-| 2026-12-17 15:55 | speech-e2e | [hims-asr-detail.jsonl.gz](speech-e2e/hims-asr-detail.jsonl.gz) | 逐条结果 | 63101 KB |
-| 2026-12-17 15:55 | speech-e2e | [hims-asr-report.md](speech-e2e/hims-asr-report.md) | 报告 | 92 KB |
-| 2026-12-17 15:55 | speech-e2e | [hims-asr-summary.json](speech-e2e/hims-asr-summary.json) | 汇总 | 66 KB |
+| 2026-12-17 15:55 | speech-e2e | [hims-asr-detail.jsonl.gz@20261217T1555](speech-e2e/hims-asr-detail.jsonl.gz@20261217T1555)（旧版本） | 逐条结果 | 63101 KB |
+| 2026-12-17 15:55 | speech-e2e | [hims-asr-report.md@20261217T1555](speech-e2e/hims-asr-report.md@20261217T1555)（旧版本） | 报告 | 92 KB |
+| 2026-12-17 15:55 | speech-e2e | [hims-asr-summary.json@20261217T1555](speech-e2e/hims-asr-summary.json@20261217T1555)（旧版本） | 汇总 | 66 KB |
 | 2026-12-17 15:32 | speech-e2e | [cand-mt-rows-ja.jsonl.gz@20261217T1532](speech-e2e/cand-mt-rows-ja.jsonl.gz@20261217T1532)（旧版本） | 记录 | 381 KB |
 | 2026-12-17 15:32 | speech-e2e | [cand-mt-ja.json@20261217T1532](speech-e2e/cand-mt-ja.json@20261217T1532)（旧版本） | 记录 | 0 KB |
 | 2026-12-17 15:32 | speech-e2e | [cand-mt-ja.md@20261217T1532](speech-e2e/cand-mt-ja.md@20261217T1532)（旧版本） | 记录 | 4 KB |
@@ -118,9 +137,9 @@
 | 2026-12-16 05:21 | speech-e2e | [mt-fleurs-d3k-summary.json](speech-e2e/mt-fleurs-d3k-summary.json) | 汇总 | 1 KB |
 | 2026-12-16 05:12 | speech-e2e | [bench-d006l-laoft-report.md](speech-e2e/bench-d006l-laoft-report.md) | 报告 | 12 KB |
 | 2026-12-16 05:12 | speech-e2e | [bench-d006l-laoft-summary.json](speech-e2e/bench-d006l-laoft-summary.json) | 汇总 | 12 KB |
-| 2026-12-16 04:00 | speech-e2e | [cand-mt-rows-en.jsonl.gz](speech-e2e/cand-mt-rows-en.jsonl.gz) | 记录 | 1021 KB |
-| 2026-12-16 04:00 | speech-e2e | [cand-mt-en.json](speech-e2e/cand-mt-en.json) | 记录 | 1 KB |
-| 2026-12-16 04:00 | speech-e2e | [cand-mt-en.md](speech-e2e/cand-mt-en.md) | 记录 | 5 KB |
+| 2026-12-16 04:00 | speech-e2e | [cand-mt-rows-en.jsonl.gz@20261216T0400](speech-e2e/cand-mt-rows-en.jsonl.gz@20261216T0400)（旧版本） | 记录 | 1021 KB |
+| 2026-12-16 04:00 | speech-e2e | [cand-mt-en.json@20261216T0400](speech-e2e/cand-mt-en.json@20261216T0400)（旧版本） | 记录 | 1 KB |
+| 2026-12-16 04:00 | speech-e2e | [cand-mt-en.md@20261216T0400](speech-e2e/cand-mt-en.md@20261216T0400)（旧版本） | 记录 | 5 KB |
 | 2026-12-16 03:49 | speech-e2e | [bench-d006l-report.md](speech-e2e/bench-d006l-report.md) | 报告 | 33 KB |
 | 2026-12-16 03:49 | speech-e2e | [bench-d006l-summary.json](speech-e2e/bench-d006l-summary.json) | 汇总 | 41 KB |
 | 2026-12-16 03:25 | speech-e2e | [mt-fleurs-d2-items.jsonl.gz](speech-e2e/mt-fleurs-d2-items.jsonl.gz) | 逐条结果 | 784 KB |

@@ -1,16 +1,16 @@
 # 离线识别候选实测（sherpa-onnx 2.0.4，App 方式切段）
 
-数据：release speech-e2e 的 real-{lang} 真人录音，每个语料最多 150 句（固定种子），干净录音（另测外放/嘈杂时单列一表），Silero 切段（门槛 0.5、停顿 1 秒、往前补 1 秒，同 App）后逐段识别、清理、拼接。
+数据：release speech-e2e 的 real-{lang} 真人录音，每个语料最多 100 句（固定种子），干净录音（另测外放/嘈杂时单列一表），Silero 切段（门槛 0.5、停顿 1 秒、往前补 1 秒，同 App）后逐段识别、清理、拼接。
 指标：词错误率 WER（字错误率 CER，去空格按字符）；印地语两边都去 nukta、ँ→ं、去 ZWJ/ZWNJ；去标点、小写。实时率 = 识别耗时 / 切出的录音时长（CI 4 线程 CPU）。大小 = 模型文件合计（int8）。
 
 ## 印地语（hi）
 
-| 候选 | 总 WER（CER） | 语料平均 WER | fleurs | commonvoice | conv_hindi | csfleurs_hineng | indicvoices_conv | indicvoices_r | lahaja | mucs_hinglish | shrutilipi | 实时率 | 大小 MB | 句数 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| indicconf600-hi | 20.8（17.5） | 21.7 | 12.9（6.4） | 11.4（3.7） | — | 33.5（44.0） | 15.3（6.1） | 13.0（4.8） | 10.8（4.1） | 60.8（59.3） | 15.9（7.8） | 0.080 | 675.7 | 800 |
-| indicconf-hi | 22.7（21.0） | 22.7 | 8.9（4.7） | 5.6（1.5） | 54.3（57.7） | 29.8（41.4） | 17.4（7.3） | 5.9（2.5） | 16.0（7.6） | 62.7（59.2） | 3.7（0.0） | 0.072 | 137.5 | 45 |
-| **omni1b** | 33.5（25.0） | 35.1 | 23.8（12.7） | 33.5（20.2） | — | 35.2（43.3） | 30.3（15.8） | 24.1（8.1） | 24.6（9.6） | 66.2（62.8） | 43.3（29.3） | 0.179 | 1032.3 | 800 |
-| **omni300** | 46.7（32.9） | 48.4 | 44.1（27.9） | 48.1（29.5） | — | 40.2（45.0） | 46.6（22.3） | 36.1（14.3） | 39.4（21.5） | 72.9（64.9） | 59.5（38.9） | 0.151 | 365.9 | 800 |
+| 候选 | 日常口语 | 总 WER（CER） | 语料平均 WER | fleurs | commonvoice | conv_hindi | csfleurs_hineng | indicvoices_conv | indicvoices_r | lahaja | mucs_hinglish | shrutilipi | 实时率 | 大小 MB | 句数 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| indicconf600-hi | 29.7 | 20.8（17.5） | 21.7 | 12.9（6.4） | 11.4（3.7） | — | 33.5（44.0） | 15.3（6.1） | 13.0（4.8） | 10.8（4.1） | 60.8（59.3） | 15.9（7.8） | 0.080 | 675.7 | 800 |
+| indicconf-hi | 35.1 | 22.7（21.0） | 22.7 | 8.9（4.7） | 5.6（1.5） | 54.3（57.7） | 29.8（41.4） | 17.4（7.3） | 5.9（2.5） | 16.0（7.6） | 62.7（59.2） | 3.7（0.0） | 0.072 | 137.5 | 45 |
+| **omni1b** | 40.2 | 33.5（25.0） | 35.1 | 23.8（12.7） | 33.5（20.2） | — | 35.2（43.3） | 30.3（15.8） | 24.1（8.1） | 24.6（9.6） | 66.2（62.8） | 43.3（29.3） | 0.179 | 1032.3 | 800 |
+| **omni300** | 51.9 | 46.7（32.9） | 48.4 | 44.1（27.9） | 48.1（29.5） | — | 40.2（45.0） | 46.6（22.3） | 36.1（14.3） | 39.4（21.5） | 72.9（64.9） | 59.5（38.9） | 0.151 | 365.9 | 800 |
 | omni300-deva | 失败：没有结果 | | | | | | | | | | | | | |
 | omni1b-deva | 失败：没有结果 | | | | | | | | | | | | | |
 | shruti-hi | 失败：没有结果 | | | | | | | | | | | | | |
@@ -21,7 +21,7 @@ If this is a private r | | | | | | | | | | | | | |
 | whisper-hi-small | 失败：没有结果 | | | | | | | | | | | | | |
 | whisper-hi-medium | 失败：没有结果 | | | | | | | | | | | | | |
 
-每格：词错误率（字错误率），%（中日韩泰老挝两栏都按字）。干净录音。加粗 = App 现用（对照）。
+每格：词错误率（字错误率），%（中日韩泰老挝两栏都按字）。干净录音。加粗 = App 现用（对照）。“日常口语” = 两人对聊/自由说话/电话/聚会/成人话题各语料的平均（英语、马来语按统一写法后算），**选型主看这一栏**；会议、财报电话会、新闻朗读类只作补充。
 
 ### 三种条件（clean = 原样；phone = 外放+混响+底噪+回声；noisy = 真实噪声库 × 信噪比轮换）
 
@@ -114,22 +114,22 @@ If this is a private r | | | | | | | | | | | | | |
 
 ## 老挝语（lo）
 
-| 候选 | 总 WER（CER） | 语料平均 WER | fleurs | lao_stt | lao_thesis | lao_thesis_dev | 实时率 | 大小 MB | 句数 |
-|---|---|---|---|---|---|---|---|---|---|
-| omni300-laoft | 8.4（8.4） | 7.9 | 11.4（11.4） | 6.0（6.0） | 7.8（7.8） | 6.5（6.5） | 0.130 | 366.0 | 380 |
-| omni300-laoft-qc | 8.7（8.7） | 8.3 | 11.7（11.7） | 6.2（6.2） | 8.2（8.2） | 6.9（6.9） | 0.242 | 328.2 | 380 |
-| chanpaai-sherpa | 12.3（12.3） | 12.1 | 12.8（12.8） | 11.1（11.1） | 12.7（12.7） | 12.0（12.0） | 0.015 | 21.8 | 380 |
-| **omni1b** | 20.9（20.9） | 21.0 | 24.2（24.2） | 24.6（24.6） | 17.6（17.6） | 17.7（17.7） | 0.387 | 1032.3 | 380 |
-| **omni300** | 23.3（23.3） | 23.3 | 26.4（26.4） | 26.4（26.4） | 20.8（20.8） | 19.6（19.6） | 0.124 | 365.9 | 380 |
-| **zipth** | 29.0（29.0） | 28.8 | 31.3（31.3） | 28.3（28.3） | 28.7（28.7） | 26.7（26.7） | 0.030 | 759.0 | 380 |
-| whisper-turbo-lao | 67.2（67.2） | 67.0 | 67.4（67.4） | — | 67.7（67.7） | 65.8（65.8） | 0.815 | 1036.5 | 256（截断 768） |
-| whisper-turbo | 90.2（90.2） | 88.3 | 109.2（109.2） | 89.9（89.9） | 73.8（73.8） | 80.2（80.2） | 0.426 | 1036.6 | 530 |
+| 候选 | 日常口语 | 总 WER（CER） | 语料平均 WER | fleurs | lao_stt | lao_thesis | lao_thesis_dev | 实时率 | 大小 MB | 句数 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| omni300-laoft | 6.0 | 8.4（8.4） | 7.9 | 11.4（11.4） | 6.0（6.0） | 7.8（7.8） | 6.5（6.5） | 0.130 | 366.0 | 380 |
+| omni300-laoft-qc | 6.2 | 8.7（8.7） | 8.3 | 11.7（11.7） | 6.2（6.2） | 8.2（8.2） | 6.9（6.9） | 0.242 | 328.2 | 380 |
+| chanpaai-sherpa | 11.1 | 12.3（12.3） | 12.1 | 12.8（12.8） | 11.1（11.1） | 12.7（12.7） | 12.0（12.0） | 0.015 | 21.8 | 380 |
+| **omni1b** | 24.6 | 20.9（20.9） | 21.0 | 24.2（24.2） | 24.6（24.6） | 17.6（17.6） | 17.7（17.7） | 0.387 | 1032.3 | 380 |
+| **omni300** | 26.4 | 23.3（23.3） | 23.3 | 26.4（26.4） | 26.4（26.4） | 20.8（20.8） | 19.6（19.6） | 0.124 | 365.9 | 380 |
+| **zipth** | 28.3 | 29.0（29.0） | 28.8 | 31.3（31.3） | 28.3（28.3） | 28.7（28.7） | 26.7（26.7） | 0.030 | 759.0 | 380 |
+| whisper-turbo-lao | — | 67.2（67.2） | 67.0 | 67.4（67.4） | — | 67.7（67.7） | 65.8（65.8） | 0.815 | 1036.5 | 256（截断 768） |
+| whisper-turbo | 89.9 | 90.2（90.2） | 88.3 | 109.2（109.2） | 89.9（89.9） | 73.8（73.8） | 80.2（80.2） | 0.426 | 1036.6 | 530 |
 | whisper-lo-base | 失败：模型没有下载/转换成功（看 fetch 日志） | | | | | | | | |
 | whisper-lo-medium | 失败：模型没有下载/转换成功（看 fetch 日志） | | | | | | | | |
 | chanpaai-v2-nolm | 失败：模型没有下载/转换成功（看 fetch 日志） | | | | | | | | |
 | chanpaai-v2 | 失败：sherpa-onnx 2.0.4 加载失败：ModuleNotFoundError: No module named 'lao_asr' | | | | | | | | |
 
-每格：词错误率（字错误率），%（中日韩泰老挝两栏都按字）。干净录音。加粗 = App 现用（对照）。
+每格：词错误率（字错误率），%（中日韩泰老挝两栏都按字）。干净录音。加粗 = App 现用（对照）。“日常口语” = 两人对聊/自由说话/电话/聚会/成人话题各语料的平均（英语、马来语按统一写法后算），**选型主看这一栏**；会议、财报电话会、新闻朗读类只作补充。
 
 ### 三种条件（clean = 原样；phone = 外放+混响+底噪+回声；noisy = 真实噪声库 × 信噪比轮换）
 
@@ -190,22 +190,22 @@ If this is a private r | | | | | | | | | | | | | |
 
 ## 中文（zh）
 
-| 候选 | 总 WER（CER） | 语料平均 WER | fleurs | covost_zh_en | kespeech | magicdata_ramc | ramc_long | wenetspeech_meeting | wenetspeech_net | 实时率 | 大小 MB | 句数 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| qwen3-asr | 8.6（8.6） | 8.7 | 8.1（8.1） | 9.4（9.4） | 7.6（7.6） | 10.5（10.5） | 10.8（10.8） | 7.4（7.4） | 7.2（7.2） | 0.394 | 984.2 | 1050 |
-| app-zh-gtcrnm3 | 10.0（10.0） | 11.2 | 7.0（7.0） | 12.8（12.8） | 13.0（13.0） | 10.0（10.0） | 17.5（17.5） | 11.5（11.5） | 6.3（6.3） | 0.165 | 239.5 | 260 |
-| app-zh-gtcrnm6 | 10.1（10.1） | 10.8 | 7.1（7.1） | 13.2（13.2） | 13.4（13.4） | 10.0（10.0） | 15.4（15.4） | 10.1（10.1） | 6.5（6.5） | 0.126 | 239.5 | 280 |
-| app-zh-gtcrn | 10.2（10.2） | 10.8 | 7.7（7.7） | 12.5（12.5） | 15.1（15.1） | 11.7（11.7） | — | 11.0（11.0） | 6.9（6.9） | 0.075 | 239.5 | 360 |
-| **app-zh** | 10.4（10.4） | 11.0 | 8.0（8.0） | 14.1（14.1） | 13.2（13.2） | 11.3（11.3） | 12.4（12.4） | 8.7（8.7） | 9.6（9.6） | 0.020 | 239.5 | 1050 |
-| app-zh-dpdf | 11.0（11.0） | 11.6 | 8.1（8.1） | 12.5（12.5） | 14.4（14.4） | 12.9（12.9） | — | 12.0（12.0） | 9.5（9.5） | 0.361 | 239.5 | 360 |
-| sv2025 | 11.2（11.2） | 11.4 | 10.4（10.4） | 11.2（11.2） | 15.5（15.5） | 12.8（12.8） | — | 11.2（11.2） | 7.4（7.4） | 0.045 | 237.4 | 360 |
-| firered2-ctc | 11.4（11.4） | 11.4 | 12.1（12.1） | 12.8（12.8） | 13.5（13.5） | 12.3（12.3） | — | 9.9（9.9） | 8.1（8.1） | 0.252 | 775.9 | 360 |
-| paraformer-zh | 12.2（12.2） | 12.6 | 10.7（10.7） | 10.7（10.7） | 20.2（20.2） | 13.2（13.2） | — | 12.6（12.6） | 8.4（8.4） | 0.030 | 238.5 | 360 |
-| dolphin-base | 18.3（18.3） | 18.9 | 15.2（15.2） | 18.9（18.9） | 23.7（23.7） | 21.7（21.7） | — | 19.4（19.4） | 14.6（14.6） | 0.016 | 104.2 | 360 |
-| funasr-nano | 177.7（177.7） | 189.6 | 119.0（119.0） | 173.4（173.4） | 118.0（118.0） | 197.9（197.9） | 290.9（290.9） | 117.7（117.7） | 310.4（310.4） | 0.249 | 995.9 | 1050 |
+| 候选 | 日常口语 | 总 WER（CER） | 语料平均 WER | fleurs | covost_zh_en | kespeech | magicdata_ramc | ramc_long | wenetspeech_meeting | wenetspeech_net | 实时率 | 大小 MB | 句数 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| qwen3-asr | 9.5 | 8.6（8.6） | 8.7 | 8.1（8.1） | 9.4（9.4） | 7.6（7.6） | 10.5（10.5） | 10.8（10.8） | 7.4（7.4） | 7.2（7.2） | 0.394 | 984.2 | 1050 |
+| app-zh-gtcrnm3 | 11.3 | 10.0（10.0） | 11.2 | 7.0（7.0） | 12.8（12.8） | 13.0（13.0） | 10.0（10.0） | 17.5（17.5） | 11.5（11.5） | 6.3（6.3） | 0.165 | 239.5 | 260 |
+| app-zh-gtcrnm6 | 10.6 | 10.1（10.1） | 10.8 | 7.1（7.1） | 13.2（13.2） | 13.4（13.4） | 10.0（10.0） | 15.4（15.4） | 10.1（10.1） | 6.5（6.5） | 0.126 | 239.5 | 280 |
+| app-zh-gtcrn | 9.3 | 10.2（10.2） | 10.8 | 7.7（7.7） | 12.5（12.5） | 15.1（15.1） | 11.7（11.7） | — | 11.0（11.0） | 6.9（6.9） | 0.075 | 239.5 | 360 |
+| **app-zh** | 11.1 | 10.4（10.4） | 11.0 | 8.0（8.0） | 14.1（14.1） | 13.2（13.2） | 11.3（11.3） | 12.4（12.4） | 8.7（8.7） | 9.6（9.6） | 0.020 | 239.5 | 1050 |
+| app-zh-dpdf | 11.2 | 11.0（11.0） | 11.6 | 8.1（8.1） | 12.5（12.5） | 14.4（14.4） | 12.9（12.9） | — | 12.0（12.0） | 9.5（9.5） | 0.361 | 239.5 | 360 |
+| sv2025 | 10.1 | 11.2（11.2） | 11.4 | 10.4（10.4） | 11.2（11.2） | 15.5（15.5） | 12.8（12.8） | — | 11.2（11.2） | 7.4（7.4） | 0.045 | 237.4 | 360 |
+| firered2-ctc | 10.2 | 11.4（11.4） | 11.4 | 12.1（12.1） | 12.8（12.8） | 13.5（13.5） | 12.3（12.3） | — | 9.9（9.9） | 8.1（8.1） | 0.252 | 775.9 | 360 |
+| paraformer-zh | 10.8 | 12.2（12.2） | 12.6 | 10.7（10.7） | 10.7（10.7） | 20.2（20.2） | 13.2（13.2） | — | 12.6（12.6） | 8.4（8.4） | 0.030 | 238.5 | 360 |
+| dolphin-base | 18.1 | 18.3（18.3） | 18.9 | 15.2（15.2） | 18.9（18.9） | 23.7（23.7） | 21.7（21.7） | — | 19.4（19.4） | 14.6（14.6） | 0.016 | 104.2 | 360 |
+| funasr-nano | 266.4 | 177.7（177.7） | 189.6 | 119.0（119.0） | 173.4（173.4） | 118.0（118.0） | 197.9（197.9） | 290.9（290.9） | 117.7（117.7） | 310.4（310.4） | 0.249 | 995.9 | 1050 |
 | sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17 | 失败：没有结果 | | | | | | | | | | | |
 
-每格：词错误率（字错误率），%（中日韩泰老挝两栏都按字）。干净录音。加粗 = App 现用（对照）。
+每格：词错误率（字错误率），%（中日韩泰老挝两栏都按字）。干净录音。加粗 = App 现用（对照）。“日常口语” = 两人对聊/自由说话/电话/聚会/成人话题各语料的平均（英语、马来语按统一写法后算），**选型主看这一栏**；会议、财报电话会、新闻朗读类只作补充。
 
 ### 三种条件（clean = 原样；phone = 外放+混响+底噪+回声；noisy = 真实噪声库 × 信噪比轮换）
 
@@ -284,116 +284,154 @@ If this is a private r | | | | | | | | | | | | | |
 
 ## 英语（en）
 
-| 候选 | 总 WER（CER） | 语料平均 WER | fleurs | ami_ihm | chime6 | covost_en_zh | earnings22 | edacc | nigerian_en | peoples_speech | svarah | 实时率 | 大小 MB | 句数 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **app-en** | 16.4（11.3） | 16.0 | 5.0（2.6） | 11.7（6.3） | 20.4（16.1） | 9.0（6.0） | 22.6（18.2） | 22.5（18.0） | 20.8（13.2） | 15.7（11.0） | 16.1（9.1） | 0.082 | 661.3 | 900 |
-| parakeet-v3-en | 16.8（11.3） | 16.5 | 4.9（2.5） | 16.6（11.5） | 18.2（13.9） | 8.8（5.8） | 20.2（14.8） | 19.1（14.5） | 20.9（12.8） | 22.2（16.1） | 17.1（9.9） | 0.078 | 671.7 | 900 |
-| canary180m-en | 18.8（12.3） | 18.8 | 6.8（3.9） | 20.4（11.6） | 25.5（19.0） | 10.5（6.7） | 21.9（16.2） | 24.8（18.3） | 24.0（15.1） | 15.8（10.4） | 19.3（12.2） | 0.110 | 207.2 | 900 |
-| **sv2024-en** | 20.0（12.1） | 20.0 | 7.4（3.8） | 19.2（11.3） | 26.8（19.7） | 14.2（9.0） | 19.3（11.1） | 25.9（19.7） | 30.8（20.1） | 16.9（11.3） | 19.9（7.3） | 0.046 | 239.5 | 900 |
-| **app2-en** | 20.8（13.2） | 20.3 | 7.6（3.6） | 17.3（10.2） | 27.0（18.9） | 13.6（6.3） | 18.3（11.6） | 37.8（30.9） | 30.2（19.6） | 16.7（11.5） | 14.0（6.9） | 0.019 | 239.5 | 360 |
-| app2-en-gtcrnm3 | 20.9（13.3） | 20.3 | 7.5（3.8） | 17.3（10.2） | 26.3（18.8） | 13.4（6.1） | 19.0（12.1） | 37.3（30.8） | 31.0（20.0） | 16.8（11.5） | 14.2（7.0） | 0.153 | 239.5 | 360 |
-| app2-en-gtcrnm6 | 21.4（13.8） | 20.7 | 7.8（4.2） | 17.5（10.7） | 28.5（21.0） | 12.6（5.5） | 18.8（12.9） | 37.8（31.5） | 31.2（20.5） | 17.5（11.8） | 15.0（7.1） | 0.171 | 239.5 | 360 |
-| moonshine-base-en | 23.8（15.9） | 24.2 | 10.4（6.0） | 17.4（10.0） | 42.4（33.7） | 20.3（13.3） | 22.0（13.8） | 31.4（25.0） | 35.5（25.4） | 20.9（14.2） | 17.5（9.4） | 0.122 | 286.9 | 900 |
-| parakeet110m-en | 失败：sherpa-onnx 2.0.4 加载失败：FileNotFoundError: parakeet110m-en/*encoder*.onnx | | | | | | | | | | | | | |
-| sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8 | 失败：没有结果 | | | | | | | | | | | | | |
-| sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17 | 失败：没有结果 | | | | | | | | | | | | | |
+| 候选 | 日常口语 | 总 WER（CER） | 语料平均 WER | fleurs | ami_ihm | chime6 | covost_en_zh | earnings22 | edacc | nigerian_en | peoples_speech | sbcsae | svarah | 实时率 | 大小 MB | 句数 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| cohere14 | 21.2 | 16.0（10.5） | 16.3 | 4.9（2.5） | 14.2（9.0） | 18.8（14.4） | 8.2（5.3） | 19.7（13.8） | 23.4（18.2） | 20.1（12.7） | 13.7（9.3） | 28.3（18.6） | 11.8（6.5） | 0.288 | 2888.1 | 1000 |
+| parakeet-v3-en | 17.8 | 16.8（11.3） | 16.5 | 4.9（2.5） | 16.6（11.5） | 18.2（13.9） | 8.8（5.8） | 20.2（14.8） | 19.1（14.5） | 20.9（12.8） | 22.2（16.1） | — | 17.1（9.9） | 0.078 | 671.7 | 900 |
+| **app-en** | 22.2 | 16.8（11.4） | 17.2 | 5.0（2.6） | 12.0（6.5） | 20.0（15.7） | 9.1（6.1） | 21.6（17.2） | 21.7（16.6） | 21.4（13.5） | 15.3（10.8） | 30.1（20.6） | 16.0（9.1） | 0.105 | 661.3 | 1000 |
+| whisper-turbo-en | 25.1 | 17.9（11.5） | 18.7 | 5.0（2.4） | 22.6（14.3） | 27.3（20.5） | 11.7（8.0） | 15.2（9.9） | 26.3（20.1） | 24.1（15.8） | 16.7（11.6） | 27.6（18.3） | 10.4（5.1） | 0.246 | 1036.6 | 1000 |
+| qwen3-asr-x | 21.4 | 18.3（11.9） | 18.7 | 6.2（3.4） | 19.9（11.4） | 20.1（16.2） | 10.3（6.8） | 19.6（12.9） | 24.0（17.8） | 22.5（14.1） | 17.9（11.4） | 26.2（18.8） | 20.1（13.8） | 0.383 | 984.2 | 1000 |
+| canary180m-en | 23.6 | 18.8（12.3） | 18.8 | 6.8（3.9） | 20.4（11.6） | 25.5（19.0） | 10.5（6.7） | 21.9（16.2） | 24.8（18.3） | 24.0（15.1） | 15.8（10.4） | — | 19.3（12.2） | 0.110 | 207.2 | 900 |
+| **sv2024-en** | 24.7 | 20.3（12.5） | 20.9 | 7.4（3.8） | 19.2（11.3） | 26.8（19.7） | 14.2（9.0） | 19.3（11.1） | 25.9（19.7） | 30.8（20.1） | 16.9（11.3） | 28.3（20.5） | 19.9（7.3） | 0.046 | 239.5 | 1000 |
+| **app2-en** | 29.1 | 20.8（13.2） | 20.3 | 7.6（3.6） | 17.3（10.2） | 27.0（18.9） | 13.6（6.3） | 18.3（11.6） | 37.8（30.9） | 30.2（19.6） | 16.7（11.5） | — | 14.0（6.9） | 0.019 | 239.5 | 360 |
+| app2-en-gtcrnm3 | 28.8 | 20.9（13.3） | 20.3 | 7.5（3.8） | 17.3（10.2） | 26.3（18.8） | 13.4（6.1） | 19.0（12.1） | 37.3（30.8） | 31.0（20.0） | 16.8（11.5） | — | 14.2（7.0） | 0.153 | 239.5 | 360 |
+| app2-en-gtcrnm6 | 29.8 | 21.4（13.8） | 20.7 | 7.8（4.2） | 17.5（10.7） | 28.5（21.0） | 12.6（5.5） | 18.8（12.9） | 37.8（31.5） | 31.2（20.5） | 17.5（11.8） | — | 15.0（7.1） | 0.171 | 239.5 | 360 |
+| moonshine-base-en | 33.9 | 23.8（15.9） | 24.2 | 10.4（6.0） | 17.4（10.0） | 42.4（33.7） | 20.3（13.3） | 22.0（13.8） | 31.4（25.0） | 35.5（25.4） | 20.9（14.2） | — | 17.5（9.4） | 0.122 | 286.9 | 900 |
+| funasr-nano-en | 154.9 | 117.1（124.9） | 125.0 | 104.0（105.2） | 112.9（135.6） | 128.7（176.6） | 135.9（125.6） | 103.2（105.0） | 119.5（130.6） | 100.0（112.0） | 120.7（121.2） | 214.5（258.4） | 110.2（113.7） | 0.242 | 995.9 | 1000 |
+| parakeet110m-en | 失败：sherpa-onnx 2.0.4 加载失败：FileNotFoundError: parakeet110m-en/*encoder*.onnx | | | | | | | | | | | | | | |
+| sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8 | 失败：没有结果 | | | | | | | | | | | | | | |
+| sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17 | 失败：没有结果 | | | | | | | | | | | | | | |
+| funasr-nano | 失败：没有结果 | | | | | | | | | | | | | | |
+| qwen3-asr | 失败：没有结果 | | | | | | | | | | | | | | |
+| whisper-turbo | 失败：没有结果 | | | | | | | | | | | | | | |
 
-每格：词错误率（字错误率），%（中日韩泰老挝两栏都按字）。干净录音。加粗 = App 现用（对照）。
+每格：词错误率（字错误率），%（中日韩泰老挝两栏都按字）。干净录音。加粗 = App 现用（对照）。“日常口语” = 两人对聊/自由说话/电话/聚会/成人话题各语料的平均（英语、马来语按统一写法后算），**选型主看这一栏**；会议、财报电话会、新闻朗读类只作补充。
 
 ### 三种条件（clean = 原样；phone = 外放+混响+底噪+回声；noisy = 真实噪声库 × 信噪比轮换）
 
 | 候选 | clean | phone | noisy | noisy 20 dB | noisy 10 dB | noisy 5 dB | noisy 0 dB | 实时率（含降噪） |
 |---|---|---|---|---|---|---|---|---|
-| **app-en** | 16.4（900） | 31.2（900） | 42.7（900） | 22.1 | 37.7 | 45.6 | 66.9 | 0.082 |
+| cohere14 | 16.0（1000） | 27.7（1000） | 41.7（1000） | 21.4 | 37.5 | 45.8 | 63.6 | 0.280 |
 | parakeet-v3-en | 16.8（900） | 31.7（900） | 41.1（900） | 21.6 | 35.0 | 44.6 | 64.8 | 0.078 |
+| **app-en** | 16.8（1000） | 31.1（1000） | 44.2（1000） | 23.3 | 39.8 | 47.2 | 68.2 | 0.104 |
+| whisper-turbo-en | 17.9（1000） | 33.4（1000） | 53.6（1000） | 27.0 | 46.7 | 63.7 | 79.6 | 0.237 |
+| qwen3-asr-x | 18.3（1000） | 33.9（1000） | 47.1（1000） | 25.4 | 40.7 | 50.8 | 73.3 | 0.360 |
 | canary180m-en | 18.8（900） | 37.9（900） | 54.5（900） | 29.1 | 43.3 | 57.2 | 90.4 | 0.105 |
-| **sv2024-en** | 20.0（900） | 35.2（900） | 46.3（900） | 28.0 | 42.1 | 50.6 | 66.0 | 0.046 |
+| **sv2024-en** | 20.3（1000） | 35.5（1000） | 46.9（1000） | 29.0 | 43.3 | 50.6 | 66.3 | 0.046 |
 | **app2-en** | 20.8（360） | 37.5（360） | 46.2（360） | 29.8 | 43.8 | 52.9 | 62.0 | 0.019 |
 | app2-en-gtcrnm3 | 20.9（360） | 37.5（360） | 45.4（360） | 30.2 | 43.0 | 51.5 | 60.6 | 0.145 |
 | app2-en-gtcrnm6 | 21.4（360） | 38.4（360） | 46.1（360） | 31.1 | 44.6 | 52.3 | 59.8 | 0.163 |
 | moonshine-base-en | 23.8（900） | 58.8（900） | 69.0（900） | 46.3 | 66.8 | 72.8 | 91.7 | 0.110 |
+| funasr-nano-en | 117.1（1000） | 124.6（1000） | 124.0（1000） | 118.2 | 129.4 | 133.8 | 116.0 | 0.261 |
 
 | 候选 | 删字率 | 插字率 | 空结果 | 宽松 WER（总 / 各语料） | 加载 s | 说明 |
 |---|---|---|---|---|---|---|
-| app-en | 5.8% | 3.7% | 8 | 0 | 1.94 | App 现用标准档：Parakeet TDT 0.6B v2（英语是高质量档） |
+| cohere14 | 6.6% | 3.1% | 3 | 0 | 5.44 | Cohere Transcribe 03-2026 int8（2B，14 语，2.6 GB） |
 | parakeet-v3-en | 5.5% | 4.7% | 19 | 0 | 2.25 | NVIDIA Parakeet TDT 0.6B v3（25 种欧洲语言，int8） |
+| app-en | 5.8% | 3.8% | 9 | 0 | 2.56 | App 现用标准档：Parakeet TDT 0.6B v2（英语是高质量档） |
+| whisper-turbo-en | 8.1% | 2.6% | 3 | 0 | 1.99 | Whisper large-v3-turbo int8（英语） |
+| qwen3-asr-x | 6.8% | 3.7% | 9 | 0 | 4.19 | Qwen3-ASR 0.6B int8（中文上 8.4% 最好，试其他语言） |
 | canary180m-en | 5.7% | 4.3% | 3 | 0 | 0.89 | NVIDIA Canary 180M flash（英/德/西/法，int8） |
-| sv2024-en | 7.9% | 2.8% | 2 | 0 | 1.05 | App 现用英语标准档：SenseVoice 2024 |
+| sv2024-en | 8.2% | 2.7% | 6 | 0 | 0.96 | App 现用英语标准档：SenseVoice 2024 |
 | app2-en | 8.0% | 3.0% | 0 | 0 | 0.57 | App 现用标准档（D-006L）：SenseVoice（英语标准档） |
 | app2-en-gtcrnm3 | 8.2% | 3.0% | 0 | 0 | 1.08 | App 现用标准档（D-006L）：SenseVoice（英语标准档） + 降噪 gtcrn 与原声混合（降噪占 0.3） |
 | app2-en-gtcrnm6 | 8.4% | 3.2% | 0 | 0 | 0.88 | App 现用标准档（D-006L）：SenseVoice（英语标准档） + 降噪 gtcrn 与原声混合（降噪占 0.6） |
 | moonshine-base-en | 9.8% | 4.0% | 47 | 0 | 1.51 | Moonshine base 英语（int8，61M） |
+| funasr-nano-en | 96.5% | 17.1% | 798 | 0 | 4.78 | FunASR-Nano int8（英语） |
 
 <details><summary>示例（每个语料前 2 句）</summary>
 
 - **fleurs** 参考：Cochamó Valley - Chile's premier climbing destination, known as the Yosemite of South America, with a variety of granite big walls and crags.
-  - app-en（9%）：Cachimo Valley, Chile's premier climbing destination, known as the yosmite of South America, with a variety of granite big walls and crags.
+  - cohere14（13%）：Cochemo Valley – Chile's premier climbing destination, known as the yozumi of South America, with a variety of granite brick, big walls and crags.
   - parakeet-v3-en（4%）：Cachemo Valley, Chile's premier climbing destination, known as the Yosemite of South America, with a variety of granite big walls and crags.
+  - app-en（9%）：Cachimo Valley, Chile's premier climbing destination, known as the yosmite of South America, with a variety of granite big walls and crags.
   - sv2024-en（17%）：Cachimo Valley, Chile's premier climbing destination, known as the Yosite of South America, with a variety ofn big walls and crags.
 - **fleurs** 参考：Be careful not to allow fabric to become too hot (which can cause shrinkage, or in extreme cases, scorch).
-  - app-en（0%）：Be careful not to allow fabric to become too hot, which can cause shrinkage or in extreme cases scorch.
+  - cohere14（0%）：Be careful not to allow fabric to become too hot, which can cause shrinkage or, in extreme cases, scorch.
   - parakeet-v3-en（0%）：Be careful not to allow fabric to become too hot, which can cause shrinkage or in extreme cases scorch.
+  - app-en（0%）：Be careful not to allow fabric to become too hot, which can cause shrinkage or in extreme cases scorch.
   - sv2024-en（0%）：Be careful not to allow fabric to become too hot, which can cause shrinkage or in extreme cases, scorch.
   - app2-en（5%）：Be careful not to allow fabric to become too high, which can cause shrinkage or in extreme cases, scorch.
 - **ami_ihm** 参考：It's probably best and do as you said
-  - app-en（22%）：It's probably best in two, as you said.
+  - cohere14（11%）：It's probably best to do, as you said.
   - parakeet-v3-en（11%）：It's probably best to do, as you said.
+  - app-en（22%）：It's probably best in two, as you said.
   - sv2024-en（11%）：It's probably best to do, as you said.
 - **ami_ihm** 参考：So so the remote control have to um lay in your hand
-  - app-en（25%）：So so the remote control I have to uh lay in your hands.
+  - cohere14（17%）：So, so the remote control have to uh lay in your hands.
   - parakeet-v3-en（17%）：So so the remote control I have to uh lay in your hand.
+  - app-en（25%）：So so the remote control I have to uh lay in your hands.
   - sv2024-en（17%）：So, so the remote control have to lay in your hands.
 - **chime6** 参考：I have a bag going.
-  - app-en（80%）：How's your bike going?
+  - cohere14（80%）：How do bad going?
   - parakeet-v3-en（80%）：How about going?
+  - app-en（80%）：How's your bike going?
   - sv2024-en（80%）：How about going.
   - app2-en（80%）：How about going.
 - **chime6** 参考：Yeah I guess this is, yeah sure.
-  - app-en（29%）：Yeah, I guess. Yeah, sure.
+  - cohere14（71%）：Yeah, sure.
   - parakeet-v3-en（57%）：Yeah. Yeah, sure.
+  - app-en（29%）：Yeah, I guess. Yeah, sure.
   - sv2024-en（57%）：Yeah, you could yeah, sure.
 - **covost_en_zh** 参考：You guys wanna play some more poker?
   - app2-en（86%）：You guys want to place for more book her.
 - **covost_en_zh** 参考：May I ask any questions?
   - app2-en（0%）：May I ask any questions?
 - **earnings22** 参考：At this time, we'll pause momentarily to assemble our roster.
-  - app-en（18%）：At this time we'll pausearily to assemble our roster.
+  - cohere14（9%）：At this time, we will pause momentarily to assemble our roster.
   - parakeet-v3-en（0%）：At this time we'll pause momentarily to assemble our roster.
+  - app-en（0%）：At this time we'll pause momentarily to assemble our roster.
   - sv2024-en（27%）：At this time, well pause momentarily dis assemble our roster.
 - **earnings22** 参考：When can we expect next milestone there?
-  - app-en（43%）：What can we expect the next milestone then?
+  - cohere14（43%）：Can we expect the next milestone then?
   - parakeet-v3-en（57%）：What can we expect the next uh milestone then?
+  - app-en（43%）：What can we expect the next milestone then?
   - sv2024-en（29%）：Where can we expect next milestone day?
 - **edacc** 参考：Wow that's nice
   - app2-en（100%）：No, I preferred both.
 - **edacc** 参考：Mm hmm I think pottery is more like my thing working with soil earth and a spinning that's very it looks very magnificent too
-  - app-en（24%）：I think pottery is more like my thing. Working with soil, earth, And the spinning that's like it looks very much pretty too.
+  - cohere14（28%）：I think pottery is more like my thing. Working with soil, earth, And the spinning, I think, it looks very meditative, too.
   - parakeet-v3-en（32%）：Mm. I think pottery is more like my thing. Working with soil, earth, And the spinning as a it pretty too.
+  - app-en（28%）：I think pottery is more like my thing. Working with soil, earth, And a spinning it looks very much pretty too.
   - sv2024-en（28%）：I think pot is more like my thing, working with soil, earth, And the spinning, let's say, it looks very me too.
 - **nigerian_en** 参考：Calls to emergency services are not available.
-  - app-en（29%）：Cost emergency services are not available.
+  - cohere14（29%）：Cost emergency services are not available.
   - parakeet-v3-en（29%）：Cost emergency services are not available.
+  - app-en（29%）：Cost emergency services are not available.
   - sv2024-en（29%）：Cost emergency services are not available.
 - **nigerian_en** 参考：Ndidi Dike first became interested in art as a very young child taking art classes in primary school.
-  - app-en（11%）：Indiddy Cave first became interested in art as a very young child taking art classes in primary school.
+  - cohere14（17%）：Indidike first became interested in arts as a very young child taking art classes in primary school.
   - parakeet-v3-en（11%）：In Dickey first became interested in art as a very young child, taking art classes in primary school.
+  - app-en（11%）：Indiddy Cave first became interested in art as a very young child taking art classes in primary school.
   - sv2024-en（22%）：Indeeddi Di first became interested in arts as a very young child taking arts classes in primary school.
   - app2-en（22%）：Indeeddi Di first became interested in arts as a very young child taking arts classes in primary school.
 - **peoples_speech** 参考：if i moved what out of the track moved the pole vaulting and that on the other side of that track that would be an independent system out there which would not then in the future potentially affect the football field
-  - app-en（24%）：If you move the pole vaulting on the other side of that track, that would be an independent system out there which would not then in the future potentially affect the football field.
+  - cohere14（24%）：Move the pole vaulting that on the other side of that track that would be an independent system out there which would not then in the future potentially affect the football field
   - parakeet-v3-en（51%）：That would be an independent system out there which would not then in the future potentially affect the football field.
+  - app-en（24%）：If you move the pole vaulting on the other side of that track, that would be an independent system out there which would not then in the future potentially affect the football field.
   - sv2024-en（24%）：move the pole vaulting in that on the other side of that track, that would be an independent system out there which would not then in the future potentially affect the football field.
 - **peoples_speech** 参考：in due time we will respond appropriately
-  - app-en（0%）：In due time, we will respond appropriately.
+  - cohere14（0%）：In due time, we will respond appropriately.
   - parakeet-v3-en（0%）：In due time we will respond appropriately.
+  - app-en（0%）：In due time, we will respond appropriately.
   - sv2024-en（0%）：In due time, we will respond appropriately.
+- **sbcsae** 参考：i- if they make an issue out of it,
+  - cohere14（11%）：If they make an issue out of it.
+  - app-en（22%）：If they make an issue out of the
+  - sv2024-en（11%）：If they make an issue out of it.
+- **sbcsae** 参考：a tower of Babel type of thing,
+  - cohere14（0%）：a Tower of Babel type of thing.
+  - app-en（0%）：A Tower of Babel type of thing.
+  - sv2024-en（0%）：A tower of babel type of thing.
 - **svarah** 参考：disable autopay for my broadband
-  - app-en（0%）：Disable autopay for my broadband
+  - cohere14（0%）：Disable AutoPay for my broadband.
   - parakeet-v3-en（0%）：Disable autopay for my broadband.
+  - app-en（0%）：Disable autopay for my broadband
   - sv2024-en（20%）：Disable autoy for my broadband.
 - **svarah** 参考：and as a means of emphasis on the issues
-  - app-en（11%）：As a means of emphasis on the issues.
+  - cohere14（11%）：As a means of emphasis on the issues.
   - parakeet-v3-en（22%）：As a means of emphasis on the uh issues.
+  - app-en（11%）：As a means of emphasis on the issues.
   - sv2024-en（11%）：As a means of emphasis on the issues.
   - app2-en（11%）：As a means of emphasis on the issues.
 
@@ -401,18 +439,18 @@ If this is a private r | | | | | | | | | | | | | |
 
 ## 日语（ja）
 
-| 候选 | 总 WER（CER） | 语料平均 WER | fleurs | anime_sfw | callhome_ja | commonvoice | hth_casual | jsut_jvs_cv | magichub_ja | reazonspeech | 实时率 | 大小 MB | 句数 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| app-ja-gtcrn | 8.0（8.0） | 8.2 | 6.6（6.6） | — | — | 1.8（1.8） | 16.3（16.3） | 3.4（3.4） | — | 13.2（13.2） | 0.114 | 659.4 | 289 |
-| app-ja-gtcrnm3 | 8.5（8.5） | 8.5 | 8.5（8.5） | — | — | — | — | — | — | — | 0.115 | 659.4 | 11 |
-| app-ja-dpdf | 8.7（8.7） | 9.2 | 5.8（5.8） | — | — | 1.6（1.6） | 18.2（18.2） | 5.9（5.9） | — | 14.6（14.6） | 0.390 | 659.4 | 289 |
-| **app-ja** | 18.9（18.9） | 14.1 | 5.5（5.5） | 16.7（16.7） | 39.9（39.9） | 2.8（2.8） | 15.0（15.0） | 2.8（2.8） | 17.1（17.1） | 13.1（13.1） | 0.099 | 659.4 | 1099 |
-| kanaria-ja | 20.2（20.2） | 16.5 | 8.7（8.7） | 20.5（20.5） | 37.0（37.0） | 6.8（6.8） | 18.5（18.5） | 6.4（6.4） | 14.1（14.1） | 20.4（20.4） | 0.093 | 287.0 | 1099 |
-| app-ja-gtcrnm6 | 26.7（26.7） | 23.4 | 6.2（6.2） | — | 38.3（38.3） | 1.3（1.3） | 16.9（16.9） | 2.4（2.4） | 87.6（87.6） | 11.2（11.2） | 0.323 | 659.4 | 280 |
-| funasr-nano | 28.5（28.5） | 25.0 | 9.0（9.0） | 30.3（30.3） | 49.7（49.7） | 8.1（8.1） | 35.6（35.6） | 9.0（9.0） | 15.5（15.5） | 43.1（43.1） | 0.289 | 995.9 | 1099 |
+| 候选 | 日常口语 | 总 WER（CER） | 语料平均 WER | fleurs | anime_sfw | callhome_ja | commonvoice | hth_casual | jsut_jvs_cv | magichub_ja | reazonspeech | 实时率 | 大小 MB | 句数 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| app-ja-gtcrn | 14.7 | 8.0（8.0） | 8.2 | 6.6（6.6） | — | — | 1.8（1.8） | 16.3（16.3） | 3.4（3.4） | — | 13.2（13.2） | 0.114 | 659.4 | 289 |
+| app-ja-gtcrnm3 | — | 8.5（8.5） | 8.5 | 8.5（8.5） | — | — | — | — | — | — | — | 0.115 | 659.4 | 11 |
+| app-ja-dpdf | 16.4 | 8.7（8.7） | 9.2 | 5.8（5.8） | — | — | 1.6（1.6） | 18.2（18.2） | 5.9（5.9） | — | 14.6（14.6） | 0.390 | 659.4 | 289 |
+| **app-ja** | 20.4 | 18.9（18.9） | 14.1 | 5.5（5.5） | 16.7（16.7） | 39.9（39.9） | 2.8（2.8） | 15.0（15.0） | 2.8（2.8） | 17.1（17.1） | 13.1（13.1） | 0.099 | 659.4 | 1099 |
+| kanaria-ja | 22.1 | 20.2（20.2） | 16.5 | 8.7（8.7） | 20.5（20.5） | 37.0（37.0） | 6.8（6.8） | 18.5（18.5） | 6.4（6.4） | 14.1（14.1） | 20.4（20.4） | 0.093 | 287.0 | 1099 |
+| app-ja-gtcrnm6 | 38.5 | 26.7（26.7） | 23.4 | 6.2（6.2） | — | 38.3（38.3） | 1.3（1.3） | 16.9（16.9） | 2.4（2.4） | 87.6（87.6） | 11.2（11.2） | 0.323 | 659.4 | 280 |
+| funasr-nano | 34.8 | 28.5（28.5） | 25.0 | 9.0（9.0） | 30.3（30.3） | 49.7（49.7） | 8.1（8.1） | 35.6（35.6） | 9.0（9.0） | 15.5（15.5） | 43.1（43.1） | 0.289 | 995.9 | 1099 |
 | sherpa-onnx-nemo-haas-ja-v1.0-int8 | 失败：没有结果 | | | | | | | | | | | | |
 
-每格：词错误率（字错误率），%（中日韩泰老挝两栏都按字）。干净录音。加粗 = App 现用（对照）。
+每格：词错误率（字错误率），%（中日韩泰老挝两栏都按字）。干净录音。加粗 = App 现用（对照）。“日常口语” = 两人对聊/自由说话/电话/聚会/成人话题各语料的平均（英语、马来语按统一写法后算），**选型主看这一栏**；会议、财报电话会、新闻朗读类只作补充。
 
 ### 三种条件（clean = 原样；phone = 外放+混响+底噪+回声；noisy = 真实噪声库 × 信噪比轮换）
 
@@ -477,28 +515,28 @@ If this is a private r | | | | | | | | | | | | | |
 
 ## 韩语（ko）
 
-| 候选 | 总 WER（CER） | 语料平均 WER | fleurs | commonvoice | commonvoice-连说4句 | fleurs-连说4句 | ksponspeech_clean | ksponspeech_clean-连说4句 | ksponspeech_other | ksponspeech_other-连说4句 | magichub_ko | zeroth | zeroth-连说4句 | 实时率 | 大小 MB | 句数 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **app-ko** | 9.2（9.2） | 10.3 | 6.1（6.1） | 12.5（12.5） | — | — | 13.4（13.4） | — | 14.1（14.1） | — | — | 5.4（5.4） | — | 0.023 | 72.1 | 300 |
-| sv2024-ko | 9.3（9.3） | 10.6 | 7.5（7.5） | 9.5（9.5） | — | — | 15.2（15.2） | — | 15.7（15.7） | — | 13.5（13.5） | 2.2（2.2） | — | 0.043 | 239.5 | 874 |
-| sv2024-ko-long12@连说4句 | 9.4（9.4） | 10.4 | — | — | 9.3（9.3） | 7.6（7.6） | — | 14.9（14.9） | — | 17.1（17.1） | — | — | 3.3（3.3） | 0.045 | 239.5 | 75 |
-| sv2024-ko@连说4句 | 9.5（9.5） | 10.6 | — | — | 9.8（9.8） | 7.6（7.6） | — | 15.8（15.8） | — | 16.6（16.6） | — | — | 3.1（3.1） | 0.034 | 239.5 | 75 |
-| sv2024-ko-long8@连说4句 | 9.6（9.6） | 10.5 | — | — | 9.8（9.8） | 8.0（8.0） | — | 15.0（15.0） | — | 15.5（15.5） | — | — | 4.2（4.2） | 0.020 | 239.5 | 75 |
-| sv2024-ko-pause03@连说4句 | 9.7（9.7） | 10.8 | — | — | 9.5（9.5） | 7.7（7.7） | — | 17.3（17.3） | — | 15.8（15.8） | — | — | 3.7（3.7） | 0.042 | 239.5 | 75 |
-| whisper-turbo-ko | 9.9（9.9） | 10.5 | 7.7（7.7） | 6.1（6.1） | — | — | 16.9（16.9） | — | 13.4（13.4） | — | — | 8.3（8.3） | — | 0.433 | 1036.6 | 300 |
-| app-ko-dpdf | 10.7（10.7） | 12.0 | 6.8（6.8） | 14.6（14.6） | — | — | 15.1（15.1） | — | 16.9（16.9） | — | — | 6.4（6.4） | — | 0.220 | 72.1 | 300 |
-| app-ko-gtcrn | 10.8（10.8） | 12.2 | 6.7（6.7） | 15.0（15.0） | — | — | 14.3（14.3） | — | 18.9（18.9） | — | — | 5.9（5.9） | — | 0.169 | 72.1 | 300 |
-| app-ko@连说4句 | 11.3（11.3） | 12.6 | — | — | 12.4（12.4） | 7.3（7.3） | — | 18.5（18.5） | — | 18.9（18.9） | — | — | 6.0（6.0） | 0.033 | 72.1 | 75 |
-| dolphin-base | 14.1（14.1） | 14.8 | 14.6（14.6） | 15.3（15.3） | — | — | 15.8（15.8） | — | 20.2（20.2） | — | — | 7.8（7.8） | — | 0.016 | 104.2 | 300 |
-| zipko174 | 15.5（15.5） | 17.1 | 11.8（11.8） | 15.6（15.6） | — | — | 20.8（20.8） | — | 18.8（18.8） | — | 24.7（24.7） | 11.1（11.1） | — | 0.050 | 159.7 | 874 |
-| qwen3-asr | 16.4（16.4） | 23.5 | 6.3（6.3） | 10.6（10.6） | — | — | 13.8（13.8） | — | 13.4（13.4） | — | 91.4（91.4） | 5.5（5.5） | — | 0.308 | 984.2 | 874 |
-| zip-ko | 22.7（22.7） | 22.6 | 16.6（16.6） | 45.3（45.3） | — | — | 9.9（9.9） | — | 10.9（10.9） | — | 16.7（16.7） | 35.9（35.9） | — | 0.027 | 359.1 | 874 |
-| sv2025 | 84.1（84.1） | 87.5 | 78.4（78.4） | 87.5（87.5） | — | — | 93.5（93.5） | — | 94.8（94.8） | — | 99.1（99.1） | 71.4（71.4） | — | 0.045 | 237.4 | 874 |
+| 候选 | 日常口语 | 总 WER（CER） | 语料平均 WER | fleurs | commonvoice | commonvoice-连说4句 | fleurs-连说4句 | ksponspeech_clean | ksponspeech_clean-连说4句 | ksponspeech_other | ksponspeech_other-连说4句 | magichub_ko | zeroth | zeroth-连说4句 | 实时率 | 大小 MB | 句数 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **app-ko** | 13.8 | 9.2（9.2） | 10.3 | 6.1（6.1） | 12.5（12.5） | — | — | 13.4（13.4） | — | 14.1（14.1） | — | — | 5.4（5.4） | — | 0.023 | 72.1 | 300 |
+| sv2024-ko | 14.8 | 9.3（9.3） | 10.6 | 7.5（7.5） | 9.5（9.5） | — | — | 15.2（15.2） | — | 15.7（15.7） | — | 13.5（13.5） | 2.2（2.2） | — | 0.043 | 239.5 | 874 |
+| sv2024-ko-long12@连说4句 | — | 9.4（9.4） | 10.4 | — | — | 9.3（9.3） | 7.6（7.6） | — | 14.9（14.9） | — | 17.1（17.1） | — | — | 3.3（3.3） | 0.045 | 239.5 | 75 |
+| sv2024-ko@连说4句 | — | 9.5（9.5） | 10.6 | — | — | 9.8（9.8） | 7.6（7.6） | — | 15.8（15.8） | — | 16.6（16.6） | — | — | 3.1（3.1） | 0.034 | 239.5 | 75 |
+| sv2024-ko-long8@连说4句 | — | 9.6（9.6） | 10.5 | — | — | 9.8（9.8） | 8.0（8.0） | — | 15.0（15.0） | — | 15.5（15.5） | — | — | 4.2（4.2） | 0.020 | 239.5 | 75 |
+| sv2024-ko-pause03@连说4句 | — | 9.7（9.7） | 10.8 | — | — | 9.5（9.5） | 7.7（7.7） | — | 17.3（17.3） | — | 15.8（15.8） | — | — | 3.7（3.7） | 0.042 | 239.5 | 75 |
+| whisper-turbo-ko | 15.2 | 9.9（9.9） | 10.5 | 7.7（7.7） | 6.1（6.1） | — | — | 16.9（16.9） | — | 13.4（13.4） | — | — | 8.3（8.3） | — | 0.433 | 1036.6 | 300 |
+| app-ko-dpdf | 16.0 | 10.7（10.7） | 12.0 | 6.8（6.8） | 14.6（14.6） | — | — | 15.1（15.1） | — | 16.9（16.9） | — | — | 6.4（6.4） | — | 0.220 | 72.1 | 300 |
+| app-ko-gtcrn | 16.6 | 10.8（10.8） | 12.2 | 6.7（6.7） | 15.0（15.0） | — | — | 14.3（14.3） | — | 18.9（18.9） | — | — | 5.9（5.9） | — | 0.169 | 72.1 | 300 |
+| app-ko@连说4句 | — | 11.3（11.3） | 12.6 | — | — | 12.4（12.4） | 7.3（7.3） | — | 18.5（18.5） | — | 18.9（18.9） | — | — | 6.0（6.0） | 0.033 | 72.1 | 75 |
+| dolphin-base | 18.0 | 14.1（14.1） | 14.8 | 14.6（14.6） | 15.3（15.3） | — | — | 15.8（15.8） | — | 20.2（20.2） | — | — | 7.8（7.8） | — | 0.016 | 104.2 | 300 |
+| zipko174 | 21.4 | 15.5（15.5） | 17.1 | 11.8（11.8） | 15.6（15.6） | — | — | 20.8（20.8） | — | 18.8（18.8） | — | 24.7（24.7） | 11.1（11.1） | — | 0.050 | 159.7 | 874 |
+| qwen3-asr | 39.5 | 16.4（16.4） | 23.5 | 6.3（6.3） | 10.6（10.6） | — | — | 13.8（13.8） | — | 13.4（13.4） | — | 91.4（91.4） | 5.5（5.5） | — | 0.308 | 984.2 | 874 |
+| zip-ko | 12.5 | 22.7（22.7） | 22.6 | 16.6（16.6） | 45.3（45.3） | — | — | 9.9（9.9） | — | 10.9（10.9） | — | 16.7（16.7） | 35.9（35.9） | — | 0.027 | 359.1 | 874 |
+| sv2025 | 95.8 | 84.1（84.1） | 87.5 | 78.4（78.4） | 87.5（87.5） | — | — | 93.5（93.5） | — | 94.8（94.8） | — | 99.1（99.1） | 71.4（71.4） | — | 0.045 | 237.4 | 874 |
 | sherpa-onnx-moonshine-tiny-ko-quantized-2026-02-27 | 失败：没有结果 | | | | | | | | | | | | | | | |
 | sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17 | 失败：没有结果 | | | | | | | | | | | | | | | |
 | whisper-turbo | 失败：没有结果 | | | | | | | | | | | | | | | |
 
-每格：词错误率（字错误率），%（中日韩泰老挝两栏都按字）。干净录音。加粗 = App 现用（对照）。
+每格：词错误率（字错误率），%（中日韩泰老挝两栏都按字）。干净录音。加粗 = App 现用（对照）。“日常口语” = 两人对聊/自由说话/电话/聚会/成人话题各语料的平均（英语、马来语按统一写法后算），**选型主看这一栏**；会议、财报电话会、新闻朗读类只作补充。
 
 ### 三种条件（clean = 原样；phone = 外放+混响+底噪+回声；noisy = 真实噪声库 × 信噪比轮换）
 
@@ -582,25 +620,25 @@ If this is a private r | | | | | | | | | | | | | |
 
 ## 泰语（th）
 
-| 候选 | 总 WER（CER） | 语料平均 WER | fleurs | commonvoice | gowajee | isan | lotusdis | lotusdis_val | nexdata_th | porjai_korat | thai_elderly | tvspeech | 实时率 | 大小 MB | 句数 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **app2-th** | 17.1（17.1） | 29.9 | 9.3（9.3） | 2.6（2.6） | 66.3（66.3） | 7.5（7.5） | 32.6（32.6） | 30.4（30.4） | 29.4（29.4） | 21.1（21.1） | 93.6（93.6） | 6.3（6.3） | 0.015 | 176.0 | 400 |
-| chaophraya-th | 17.2（17.2） | 30.0 | 9.5（9.5） | 2.9（2.9） | 66.3（66.3） | 7.6（7.6） | 32.5（32.5） | 30.3（30.3） | 30.1（30.1） | 21.0（21.0） | 93.6（93.6） | 6.3（6.3） | 0.022 | 176.0 | 400 |
-| app2-th-gtcrnm3 | 17.2（17.2） | 29.8 | 9.5（9.5） | 2.4（2.4） | 66.3（66.3） | 7.8（7.8） | 31.1（31.1） | 31.7（31.7） | 28.6（28.6） | 20.8（20.8） | 93.6（93.6） | 6.4（6.4） | 0.127 | 176.0 | 400 |
-| app2-th-gtcrnm6 | 17.2（17.2） | 29.7 | 9.9（9.9） | 2.5（2.5） | 66.3（66.3） | 8.0（8.0） | 31.7（31.7） | 30.6（30.6） | 27.5（27.5） | 20.8（20.8） | 93.4（93.4） | 6.5（6.5） | 0.097 | 176.0 | 400 |
-| openthai21-hw | 18.9（18.9） | 30.7 | 10.4（10.4） | 3.9（3.9） | 55.5（55.5） | 8.3（8.3） | 39.6（39.6） | 32.5（32.5） | 31.7（31.7） | 27.4（27.4） | 88.3（88.3） | 9.1（9.1） | 0.032 | 44.4 | 1000 |
-| openthai21 | 20.0（20.0） | 33.1 | 11.4（11.4） | 2.0（2.0） | 64.5（64.5） | 10.5（10.5） | 38.5（38.5） | 35.5（35.5） | 30.5（30.5） | 35.7（35.7） | 93.4（93.4） | 9.1（9.1） | 0.018 | 44.4 | 400 |
-| typhoon-edge | 21.2（21.2） | 33.9 | 12.6（12.6） | 6.0（6.0） | 57.0（57.0） | — | 43.9（43.9） | 37.8（37.8） | 31.0（31.0） | 19.1（19.1） | 88.2（88.2） | 9.3（9.3） | 0.016 | 44.4 | 900 |
-| typhoon-rt-hw | 21.2（21.2） | 34.7 | 12.0（12.0） | 5.2（5.2） | 57.2（57.2） | — | 43.4（43.4） | 38.7（38.7） | 29.0（29.0） | 29.8（29.8） | 88.1（88.1） | 8.7（8.7） | 0.163 | 137.9 | 900 |
-| typhoon-edge-hw | 21.2（21.2） | 33.9 | 12.1（12.1） | 5.1（5.1） | 57.1（57.1） | — | 44.3（44.3） | 38.5（38.5） | 32.1（32.1） | 18.4（18.4） | 88.2（88.2） | 9.4（9.4） | 0.021 | 44.4 | 900 |
-| **app-th** | 21.9（21.9） | 33.8 | 9.1（9.1） | 3.3（3.3） | 64.0（64.0） | 23.5（23.5） | 35.6（35.6） | 40.1（40.1） | 22.5（22.5） | 35.4（35.4） | 92.5（92.5） | 11.6（11.6） | 0.050 | 759.0 | 400 |
-| typhoon-rt | 22.1（22.1） | 35.6 | 12.0（12.0） | 5.4（5.4） | 57.5（57.5） | — | 44.7（44.7） | 40.5（40.5） | 31.3（31.3） | 30.8（30.8） | 88.1（88.1） | 9.8（9.8） | 0.028 | 137.9 | 900 |
-| typhoon-edge-k42 | 22.2（22.2） | 35.0 | 13.2（13.2） | 7.2（7.2） | 59.2（59.2） | — | 43.2（43.2） | 38.3（38.3） | 33.0（33.0） | 23.3（23.3） | 87.6（87.6） | 10.3（10.3） | 0.006 | 49.7 | 900 |
-| pathumma-rnnt | 24.8（24.8） | 34.5 | 11.9（11.9） | 4.8（4.8） | 55.6（55.6） | 19.4（19.4） | 50.2（50.2） | 39.7（39.7） | 37.1（37.1） | 21.1（21.1） | 87.7（87.7） | 17.7（17.7） | 0.035 | 137.9 | 1000 |
+| 候选 | 日常口语 | 总 WER（CER） | 语料平均 WER | fleurs | commonvoice | gowajee | isan | lotusdis | lotusdis_val | nexdata_th | porjai_korat | thai_elderly | tvspeech | 实时率 | 大小 MB | 句数 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **app2-th** | 24.6 | 17.1（17.1） | 29.9 | 9.3（9.3） | 2.6（2.6） | 66.3（66.3） | 7.5（7.5） | 32.6（32.6） | 30.4（30.4） | 29.4（29.4） | 21.1（21.1） | 93.6（93.6） | 6.3（6.3） | 0.015 | 176.0 | 400 |
+| chaophraya-th | 24.8 | 17.2（17.2） | 30.0 | 9.5（9.5） | 2.9（2.9） | 66.3（66.3） | 7.6（7.6） | 32.5（32.5） | 30.3（30.3） | 30.1（30.1） | 21.0（21.0） | 93.6（93.6） | 6.3（6.3） | 0.022 | 176.0 | 400 |
+| app2-th-gtcrnm3 | 24.4 | 17.2（17.2） | 29.8 | 9.5（9.5） | 2.4（2.4） | 66.3（66.3） | 7.8（7.8） | 31.1（31.1） | 31.7（31.7） | 28.6（28.6） | 20.8（20.8） | 93.6（93.6） | 6.4（6.4） | 0.127 | 176.0 | 400 |
+| app2-th-gtcrnm6 | 24.0 | 17.2（17.2） | 29.7 | 9.9（9.9） | 2.5（2.5） | 66.3（66.3） | 8.0（8.0） | 31.7（31.7） | 30.6（30.6） | 27.5（27.5） | 20.8（20.8） | 93.4（93.4） | 6.5（6.5） | 0.097 | 176.0 | 400 |
+| openthai21-hw | 28.2 | 18.9（18.9） | 30.7 | 10.4（10.4） | 3.9（3.9） | 55.5（55.5） | 8.3（8.3） | 39.6（39.6） | 32.5（32.5） | 31.7（31.7） | 27.4（27.4） | 88.3（88.3） | 9.1（9.1） | 0.032 | 44.4 | 1000 |
+| openthai21 | 28.4 | 20.0（20.0） | 33.1 | 11.4（11.4） | 2.0（2.0） | 64.5（64.5） | 10.5（10.5） | 38.5（38.5） | 35.5（35.5） | 30.5（30.5） | 35.7（35.7） | 93.4（93.4） | 9.1（9.1） | 0.018 | 44.4 | 400 |
+| typhoon-edge | 30.5 | 21.2（21.2） | 33.9 | 12.6（12.6） | 6.0（6.0） | 57.0（57.0） | — | 43.9（43.9） | 37.8（37.8） | 31.0（31.0） | 19.1（19.1） | 88.2（88.2） | 9.3（9.3） | 0.016 | 44.4 | 900 |
+| typhoon-rt-hw | 29.9 | 21.2（21.2） | 34.7 | 12.0（12.0） | 5.2（5.2） | 57.2（57.2） | — | 43.4（43.4） | 38.7（38.7） | 29.0（29.0） | 29.8（29.8） | 88.1（88.1） | 8.7（8.7） | 0.163 | 137.9 | 900 |
+| typhoon-edge-hw | 31.1 | 21.2（21.2） | 33.9 | 12.1（12.1） | 5.1（5.1） | 57.1（57.1） | — | 44.3（44.3） | 38.5（38.5） | 32.1（32.1） | 18.4（18.4） | 88.2（88.2） | 9.4（9.4） | 0.021 | 44.4 | 900 |
+| **app-th** | 27.4 | 21.9（21.9） | 33.8 | 9.1（9.1） | 3.3（3.3） | 64.0（64.0） | 23.5（23.5） | 35.6（35.6） | 40.1（40.1） | 22.5（22.5） | 35.4（35.4） | 92.5（92.5） | 11.6（11.6） | 0.050 | 759.0 | 400 |
+| typhoon-rt | 31.6 | 22.1（22.1） | 35.6 | 12.0（12.0） | 5.4（5.4） | 57.5（57.5） | — | 44.7（44.7） | 40.5（40.5） | 31.3（31.3） | 30.8（30.8） | 88.1（88.1） | 9.8（9.8） | 0.028 | 137.9 | 900 |
+| typhoon-edge-k42 | 31.2 | 22.2（22.2） | 35.0 | 13.2（13.2） | 7.2（7.2） | 59.2（59.2） | — | 43.2（43.2） | 38.3（38.3） | 33.0（33.0） | 23.3（23.3） | 87.6（87.6） | 10.3（10.3） | 0.006 | 49.7 | 900 |
+| pathumma-rnnt | 36.2 | 24.8（24.8） | 34.5 | 11.9（11.9） | 4.8（4.8） | 55.6（55.6） | 19.4（19.4） | 50.2（50.2） | 39.7（39.7） | 37.1（37.1） | 21.1（21.1） | 87.7（87.7） | 17.7（17.7） | 0.035 | 137.9 | 1000 |
 | openthai21-ort | 失败：sherpa-onnx 2.0.4 加载失败：ModuleNotFoundError: No module named 'sentencepiece' | | | | | | | | | | | | | | |
 | sherpa-onnx-zipformer-thai-2024-06-20 | 失败：没有结果 | | | | | | | | | | | | | | |
 
-每格：词错误率（字错误率），%（中日韩泰老挝两栏都按字）。干净录音。加粗 = App 现用（对照）。
+每格：词错误率（字错误率），%（中日韩泰老挝两栏都按字）。干净录音。加粗 = App 现用（对照）。“日常口语” = 两人对聊/自由说话/电话/聚会/成人话题各语料的平均（英语、马来语按统一写法后算），**选型主看这一栏**；会议、财报电话会、新闻朗读类只作补充。
 
 ### 三种条件（clean = 原样；phone = 外放+混响+底噪+回声；noisy = 真实噪声库 × 信噪比轮换）
 
@@ -680,4 +718,4 @@ If this is a private r | | | | | | | | | | | | | |
 </details>
 
 
-工作流运行：https://github.com/injjngg-lab/offline-translator/actions/runs/50051251518（提交 0e773da）
+工作流运行：https://github.com/injjngg-lab/offline-translator/actions/runs/50074836042（提交 cab22c0）
