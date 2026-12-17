@@ -52,7 +52,13 @@
 # cfgs=hf-translategemma-12bg:120:tg,hf-gemma-3-12b-it-abliteratedg:120:tg,hf-gemma-3-4b-it-abliteratedg:120:tg
 
 # 12-17 15:00 用户：手机跑不了的不测、先找去审查/成人优化版 → 撤掉 12B；ext4 测现高质量档 7B 的去审查版 Hy-MT3-7B-heresy-ara（kalle07）和 Gemma-3-4B 去审查版
-label=ext4
+# label=ext4
+# data=dlgadult
+# langs=en,vi,th,lo,ja,ko
+# cfgs=7bg:120:ctx,hf-Hy-MT3-7B-heresyg:120:ctx,hf-gemma-3-4b-it-abliteratedg:120:tg
+
+# 成人优化版（用户 12-17 15:00）：GalTransl-v4-4B（SakuraLLM，Qwen3-4B，专翻 galgame/轻小说日→中）只看日→中；对照 ext1/ext2a 的 1.8B、MiLMMT
+label=ext5ja
 data=dlgadult
-langs=en,vi,th,lo,ja,ko
-cfgs=7bg:120:ctx,hf-Hy-MT3-7B-heresyg:120:ctx,hf-gemma-3-4b-it-abliteratedg:120:tg
+langs=ja
+cfgs=hf-GalTransl-v4-4Bg:120:galtransl

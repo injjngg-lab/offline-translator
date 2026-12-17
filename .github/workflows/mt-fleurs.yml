@@ -154,7 +154,7 @@ jobs:
               f=$(python3 - "$Q" <<'PY'
           import json, sys, urllib.request, urllib.parse
           q = sys.argv[1]
-          pref = ["Q4_K_M", "Q4_K_S", "Q5_K_M", "Q4_0", "Q8_0"]
+          pref = ["Q4_K_M", "Q4_K_S", "Q5_K_M", "Q5_K_S", "Q4_0", "Q6_K", "Q8_0"]
           repos = json.load(urllib.request.urlopen("https://huggingface.co/api/models?" + urllib.parse.urlencode(
               {"search": q, "filter": "gguf", "sort": "downloads", "limit": 20}), timeout=30))
           for m in repos:

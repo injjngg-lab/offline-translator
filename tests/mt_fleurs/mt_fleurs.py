@@ -147,6 +147,10 @@ def make_prompt(variant, src, s, t, ctx):
                 f"nuances of the original {sn} text while adhering to {tn} grammar, vocabulary, and cultural sensitivities.\n"
                 f"Produce only the {tn} translation, without any additional explanations or commentary. "
                 f"Please translate the following {sn} text into {tn}:\n\n\n{src}")
+    if variant == "galtransl":   # SakuraLLM GalTransl（galgame/轻小说日→中，题材含成人台词）模型卡提示词的意思（只用于日→中）
+        return ("你是一个视觉小说翻译模型，可以通顺地使用给定的术语表以指定的风格将日文翻译成简体中文，并联系上下文正确使用人称代词，"
+                "注意不要混淆使役态和被动态的主语和宾语，不要擅自添加原文中没有的特殊符号，也不要擅自增加或减少换行。\n"
+                + f"根据以上术语表的对应关系和备注，结合历史剧情和上下文，将下面的文本从{prompts.LANGS[s][0]}翻译成{prompts.LANGS[t][0]}：\n{src}")
     use_ctx = variant in ("ctx", "talk", "ctxlk") and ctx and (s == "zh" or t == "zh")
     body = ("\n".join(ctx) + f"\n参考上面的信息，把下面的文本翻译成{prompts.LANGS[t][0]}，注意不需要翻译上文，也不要额外解释：\n" + src) \
         if use_ctx else prompts.base(src, s, t)
@@ -320,7 +324,7 @@ def main():
     g.add_argument("--dirs", required=True)
     g.add_argument("--out", required=True)
     g.add_argument("--n", type=int, default=300)
-    g.add_argument("--variant", default="base", choices=["base", "ctx", "talk", "ctxlk", "milmmt", "tg"])
+    g.add_argument("--variant", default="base", choices=["base", "ctx", "talk", "ctxlk", "milmmt", "tg", "galtransl"])
     g.add_argument("--threads", type=int, default=os.cpu_count() or 4)
     s = sp.add_parser("score")
     s.add_argument("--out-md", required=True)
