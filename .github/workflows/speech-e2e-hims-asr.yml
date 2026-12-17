@@ -202,3 +202,6 @@ jobs:
           { echo; echo "工作流运行：${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}（提交 ${GITHUB_SHA::7}）"; } >> hims-asr-report.md
           cat hims-asr-report.md >> "$GITHUB_STEP_SUMMARY"
           for i in 1 2 3; do gh release upload $REL hims-asr-report.md hims-asr-summary.json hims-asr-detail.jsonl -R ${{ github.repository }} --clobber && break; sleep 15; done
+          # 每次运行的报告另存一份带运行号的（用户 12-17：所有测试记录都要留，tests/acceptance/sync_records.py 同步进仓库 test-records/）
+          cp hims-asr-report.md hims-asr-r${{ github.run_id }}-report.md; cp hims-asr-summary.json hims-asr-r${{ github.run_id }}-summary.json
+          gh release upload $REL hims-asr-r${{ github.run_id }}-report.md hims-asr-r${{ github.run_id }}-summary.json -R ${{ github.repository }} --clobber || true
