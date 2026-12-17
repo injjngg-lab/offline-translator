@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       max-parallel: 5
       matrix:
-        lang: [ lo, en ]   # r8（D-009L）老挝语 YODAS3（改读 tar 音频）+ shunyalabs；英语 Santa Barbara 日常口语
+        lang: [ lo ]   # r9（D-009L）老挝语 YODAS3 重取（r8 跑的是旧代码，函数重复定义已删）；r8 英语 SBCSAE 900 句已取到
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
