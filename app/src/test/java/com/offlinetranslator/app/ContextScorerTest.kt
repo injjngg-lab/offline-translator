@@ -49,13 +49,19 @@ class ContextScorerTest {
         assertEquals(0.2, vi.veto!!, 0.0)
         assertEquals(0.55, vi.off, 0.0)
         assertTrue("越南语识别结果没有标点：打分前统一写法", vi.norm)
+        // D-013 第 6 项：中文、泰语用识别听错容错版（asr1，同为 e5-small、384 维）；英语、老挝语仍用默认那份；都没有 veto、不统一写法
+        for (l in listOf("en", "lo")) assertEquals(l, ContextScorer.DEFAULT_MODEL, m.langs.getValue(l).model)
+        for (l in listOf("zh", "th")) assertEquals(l, "asr1", m.langs.getValue(l).model)
+        val asr1 = m.models.getValue("asr1")
+        assertEquals(ModelCatalog.INTIMACY_FT_ASR.files.single().fileName, asr1.file)
+        assertEquals(384, asr1.w.size)
+        assertEquals(0.55, m.langs.getValue("zh").off, 0.0)
         for (l in listOf("en", "th", "lo", "zh")) {
-            assertEquals(l, ContextScorer.DEFAULT_MODEL, m.langs.getValue(l).model)
             assertNull(l, m.langs.getValue(l).veto)
             assertFalse(l, m.langs.getValue(l).norm)
         }
         assertFalse("日语没过线，不接", "ja" in m.langs)
-        assertEquals(setOf(ContextScorer.DEFAULT_MODEL, "javi"), m.usedModels)
+        assertEquals(setOf(ContextScorer.DEFAULT_MODEL, "javi", "asr1"), m.usedModels)
     }
 
     private val meta2 = """
