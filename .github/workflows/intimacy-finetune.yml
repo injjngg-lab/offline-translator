@@ -19,7 +19,7 @@ env:
   # 英中泰老挝四语的语料和 pair3 时一样（日越 D-010 补过），所以比 pair3 就是比“加不加识别听错增强”。
   # 历史：me5b-javi1/javi2（D-010，e5-base 只训日越，越南语接进 App 的是 javi1）——产物别覆盖。
   BASE: intfloat/multilingual-e5-small
-  TAG: me5s-asr1
+  TAG: me5s-asr2   # D-014：只加识别结果、不改语料（asr1 = 30% 语料按混淆表改，英语变差；中/泰接进 App 的是 asr1，产物别覆盖）
   LANGS: zh,en,ja,vi,th,lo
   CTX_LANGS: ''
   EPOCHS: '2'
@@ -28,7 +28,7 @@ env:
   GEN: '8000'
   TRAIN_MIN: '75'
   ASR_DIR: tests/bench/intimacy/corpus/asr
-  ASR_NOISE: '0.3'
+  ASR_NOISE: '0'
   LLAMA_FULL: '1'   # e5-small 云端全量打分来得及（pair3 就是这样）
   PY: /tmp/venv/bin/python
 
