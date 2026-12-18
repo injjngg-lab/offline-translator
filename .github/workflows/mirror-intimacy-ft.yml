@@ -1,7 +1,9 @@
 name: 把定稿的打分小模型放进模型镜像（App 下载地址）
 
-# 改 tests/bench/intimacy/run-mirror.txt 第一行（写微调的 TAG，如 me5s-pair3）并推送就会跑。
-# 从 release intimacy-exp 取 intimacy-<TAG>-q8_0.gguf，存成 model-mirror/intimacy-ft-q8_0.gguf（App 的 ModelCatalog.INTIMACY_FT 下这个）。
+# 改 tests/bench/intimacy/run-mirror.txt 并推送就会跑。文件里每行（# 开头的是说明）：<微调 TAG> [<镜像里的文件名>]
+#   第二列不写 = intimacy-ft-q8_0.gguf（App 的 ModelCatalog.INTIMACY_FT，英泰老挝中共用）；
+#   D-010 起越南语专用：me5b-javi1 intimacy-ft-javi-q8_0.gguf（ModelCatalog.INTIMACY_FT_JAVI）。
+# 从 release intimacy-exp 取 intimacy-<TAG>-q8_0.gguf，存进 model-mirror。镜像里已有同名、内容相同（sha256 一样）的就跳过，不重传。
 on:
   push:
     branches: ['claude/**', 'main']
@@ -19,14 +21,28 @@ jobs:
       - name: 复制到 model-mirror
         env:
           GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
-          TAG=$(head -1 tests/bench/intimacy/run-mirror.txt | tr -d '[:space:]')
-          test -n "$TAG"
-          gh release download intimacy-exp -p "intimacy-$TAG-q8_0.gguf" -O intimacy-ft-q8_0.gguf --clobber
-          ls -l intimacy-ft-q8_0.gguf
-          # GGUF 文件头魔数检查，防止传错东西
-          test "$(head -c 4 intimacy-ft-q8_0.gguf)" = "GGUF"
-          sha256sum intimacy-ft-q8_0.gguf | tee sha.txt
-          gh release upload model-mirror intimacy-ft-q8_0.gguf --clobber
-          echo "已放进 model-mirror：intimacy-ft-q8_0.gguf（来自 $TAG）" >> $GITHUB_STEP_SUMMARY
-          cat sha.txt >> $GITHUB_STEP_SUMMARY
+          set -euo pipefail
+          n=0
+          grep -v '^[[:space:]]*#' tests/bench/intimacy/run-mirror.txt | while read -r TAG DEST _; do
+            [ -n "${TAG:-}" ] || continue
+            DEST=${DEST:-intimacy-ft-q8_0.gguf}
+            SRC="intimacy-$TAG-q8_0.gguf"
+            want=$(gh api "repos/$REPO/releases/tags/intimacy-exp" --jq ".assets[] | select(.name==\"$SRC\") | .digest")
+            test -n "$want" || { echo "intimacy-exp 里没有 $SRC"; exit 1; }
+            have=$(gh api "repos/$REPO/releases/tags/model-mirror" --jq ".assets[] | select(.name==\"$DEST\") | .digest")
+            if [ "$have" = "$want" ]; then
+              echo "model-mirror/$DEST 已是 $TAG（$want），跳过" | tee -a $GITHUB_STEP_SUMMARY
+              continue
+            fi
+            gh release download intimacy-exp -p "$SRC" -O "$DEST" --clobber
+            ls -l "$DEST"
+            # GGUF 文件头魔数检查，防止传错东西；sha256 要和 intimacy-exp 里登记的一致
+            test "$(head -c 4 "$DEST")" = "GGUF"
+            got="sha256:$(sha256sum "$DEST" | cut -d' ' -f1)"
+            test "$got" = "$want" || { echo "sha256 不符：$got ≠ $want"; exit 1; }
+            gh release upload model-mirror "$DEST" --clobber
+            echo "已放进 model-mirror：$DEST（来自 $TAG，$(stat -c %s "$DEST") 字节，$got）" | tee -a $GITHUB_STEP_SUMMARY
+            rm -f "$DEST"
+          done

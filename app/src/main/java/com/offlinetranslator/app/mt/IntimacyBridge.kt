@@ -32,46 +32,66 @@ object IntimacyBridge {
 }
 
 /**
- * 把下载好的打分小模型装进 [ContextScorer]（App 启动时、这个模型包下载完成时各调一次，都在后台线程）。
- * - 模型没下载（或文件不在）：什么都不做；
+ * 把下载好的打分小模型装进 [ContextScorer]（App 启动时、任何一个打分模型包下载完成时各调一次，都在后台线程）。
+ * D-010 起可能有几个模型（ft-meta.json 的 models：默认那份英泰老挝中共用，"javi" 越南语专用），每个用到的模型各加载一次：
+ * - 模型包没下载（或文件不在）：那个模型不加载，用它的语言入口照旧只用字面打分；
  * - ft-meta.json 没接任何语言：不加载（省内存，反正不起作用）；
- * - 加载失败：只记日志，入口照旧只用字面打分，不影响其他功能。
+ * - 加载失败：只记日志，不影响其他功能；
+ * - 已加载的不重复加载；之后再下载完另一个包，再调一次就把它补上，重新装一份 [ContextScorer]。
  */
 object ContextScorerLoader {
     private const val TAG = "ContextScorer"
     const val THREADS = 2
 
-    @Volatile private var handle = 0L
+    /** 模型名 → 句柄 */
+    private val handles = LinkedHashMap<String, Long>()
 
-    val loaded: Boolean get() = handle != 0L
+    val loaded: Boolean get() = synchronized(this) { handles.isNotEmpty() }
+
+    /** 模型的 GGUF 文件名 → 它所在的模型包（和 ModelCatalog 里的 fileName 一致） */
+    fun packFor(file: String): com.offlinetranslator.app.model.ModelPack? =
+        ModelCatalog.INTIMACY_PACKS.firstOrNull { p -> p.files.any { it.fileName == file } }
 
     @Synchronized
     fun loadIfInstalled(context: Context, models: ModelManager) {
-        if (handle != 0L) return
         try {
-            val pack = ModelCatalog.INTIMACY_FT
-            if (!models.isInstalled(pack)) return
             val meta = context.assets.open(ContextScorer.META_ASSET).bufferedReader().use { ContextScorer.parseMeta(it.readText()) }
-            val file = models.findFile(pack) { it.name == meta.modelFile }
-            if (file == null) {
-                Log.w(TAG, "模型目录里没有 ${meta.modelFile}，不加载")
-                return
-            }
             if (meta.langs.isEmpty()) {
                 Log.i(TAG, "ft-meta.json 没接任何语言，不加载")
                 return
             }
-            val t0 = SystemClock.elapsedRealtime()
-            val h = IntimacyBridge.load(file.path, THREADS, meta.w, meta.b)
-            if (h == 0L) {
-                Log.w(TAG, "加载失败：${file.path}")
-                return
+            var added = false
+            for (name in meta.usedModels) {
+                if (name in handles) continue
+                val spec = meta.models.getValue(name)
+                val pack = packFor(spec.file)
+                if (pack == null) {
+                    Log.w(TAG, "${spec.file} 不属于任何模型包，不加载")
+                    continue
+                }
+                if (!models.isInstalled(pack)) continue
+                val file = models.findFile(pack) { it.name == spec.file }
+                if (file == null) {
+                    Log.w(TAG, "模型目录里没有 ${spec.file}，不加载")
+                    continue
+                }
+                val t0 = SystemClock.elapsedRealtime()
+                val h = IntimacyBridge.load(file.path, THREADS, spec.w, spec.b)
+                if (h == 0L) {
+                    Log.w(TAG, "加载失败：${file.path}")
+                    continue
+                }
+                handles[name] = h
+                added = true
+                Log.i(TAG, "已加载 ${file.name}（${SystemClock.elapsedRealtime() - t0} ms），用它的语言：" +
+                    meta.langs.filterValues { it.model == name }.keys.sorted())
             }
-            handle = h
-            ContextScorer.install(
-                ContextScorer(ContextScorer.RawScorer { t, c -> IntimacyBridge.nativeScore(h, t, c.toTypedArray()) }, meta.langs),
-            )
-            Log.i(TAG, "已加载 ${file.name}（${SystemClock.elapsedRealtime() - t0} ms），接的语言：${meta.langs.keys.sorted()}")
+            if (!added) return
+            val raws = handles.mapValues { (_, h) ->
+                ContextScorer.RawScorer { t, c -> IntimacyBridge.nativeScore(h, t, c.toTypedArray()) }
+            }
+            ContextScorer.install(ContextScorer(raws, meta.langs))
+            Log.i(TAG, "接上的语言：${meta.langs.filterValues { it.model in raws }.keys.sorted()}")
         } catch (t: Throwable) {
             // 包括 UnsatisfiedLinkError：原生库有问题也不能拖垮 App
             Log.w(TAG, "加载出错，入口只用字面打分", t)

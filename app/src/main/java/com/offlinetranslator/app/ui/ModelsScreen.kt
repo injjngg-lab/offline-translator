@@ -431,7 +431,7 @@ private fun iconFor(pack: ModelPack): ImageVector = when {
     pack.id.startsWith("asr") -> Icons.Outlined.Mic
     ModelCatalog.isMtPack(pack) -> Icons.Outlined.Translate
     pack.id.startsWith("tts") -> Icons.Outlined.RecordVoiceOver
-    pack.id == ModelCatalog.INTIMACY_FT.id -> Icons.Outlined.Forum
+    ModelCatalog.INTIMACY_PACKS.any { it.id == pack.id } -> Icons.Outlined.Forum
     else -> Icons.Outlined.Download
 }
 

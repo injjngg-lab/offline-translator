@@ -47,11 +47,16 @@ class AdultContextEntryTest {
             }
         }
         fun clean(x: String) = x.replace('\t', ' ').replace('\r', ' ').replace('\n', ' ')
-        val all = cache.values.fold(HashMap<String, Double>()) { acc, m -> acc.putAll(m); acc }
-        ContextScorer(ContextScorer.RawScorer { text, ctx ->
-            val key = (listOf(clean(text)) + ctx.takeLast(ContextScorer.CTX_TURNS).map(::clean)).joinToString("\t")
-            all[key]?.toFloat() ?: Float.NaN
-        }, meta.langs)
+        // D-010：缓存按语言分，每个模型只查用它的那些语言的缓存（越南语用 javi，分数和默认那份不同）
+        val raws = meta.usedModels.associateWith { model ->
+            val all = meta.langs.filterValues { it.model == model }.keys
+                .fold(HashMap<String, Double>()) { acc, l -> cache[l]?.let { acc.putAll(it) }; acc }
+            ContextScorer.RawScorer { text, ctx ->
+                val key = (listOf(clean(text)) + ctx.takeLast(ContextScorer.CTX_TURNS).map(::clean)).joinToString("\t")
+                all[key]?.toFloat() ?: Float.NaN
+            }
+        }
+        ContextScorer(raws, meta.langs)
     }
 
     @Before
@@ -69,6 +74,21 @@ class AdultContextEntryTest {
         IntimacyScorer.install(null)
         ContextScorer.install(null)
         TermGlossary.install(null)
+    }
+
+    @Test
+    fun vetoUsesLowContextScore() {
+        // D-010 veto（越南语）：看上下文的分低于 veto 时只用它，字面分再高也不凭它进入；不设 veto 时照旧取较大的。
+        // 对照实现 dialogue_entry.Ctx.scores 同；这句字面分 2.01（≥ HEAT_SINGLE，单独一句就能进），词表不认定
+        val text = "Hai tiếng đi. Em qua khách sạn anh hay anh tới chỗ em?"
+        val low = ContextScorer.RawScorer { _, _ -> -100f }
+        fun enters(veto: Double?): Boolean {
+            ContextScorer.install(ContextScorer(mapOf("javi" to low), mapOf("vi" to ContextScorer.LangCal(0.0, 1.0, 0.55, "javi", veto))))
+            AdultContext.reset()
+            return AdultContext.observe(text, Lang.VI, 1_000L)
+        }
+        assertTrue("没有 veto：字面分高，单独一句就进", enters(null))
+        assertTrue("上下文分很低（< veto）：只用上下文分，不进", !enters(0.2))
     }
 
     @Test

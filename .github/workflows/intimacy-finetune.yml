@@ -14,16 +14,26 @@ on:
 permissions: { contents: write }
 
 env:
-  BASE: intfloat/multilingual-e5-small
-  TAG: me5s-pair3   # D-009：同第二版（2 轮、只冻底下 2 层），修好转 GGUF 的位置表，加 llama.cpp（和 App 同一份代码）打分
-  EPOCHS: '2'
-  TRAIN_MIN: '75'   # 训练时间预算（分钟），到了按降到 0 的学习率收尾，不会再跑满被取消
+  # D-010 第 ③ 项：日/越专用打分模型。底模换 multilingual-e5-base（XLM-R base，12 层 768 维，2.8 亿参数，Q8 约 290 MB；
+  # 手机每句估计 20–30 ms），只训日越（中英当上文来源），3 轮、冻底下 4 层，第 2 轮起加字幕难反例。
+  # 历史：me5s-pair3（D-009，e5-small、六语、2 轮、冻 2 层）——接进 App 的就是它，产物别覆盖。
+  # me5b-javi1（run 49929706036）：日语盲测暗示 37→41（OFF 0.4），不够；javi2 = 同样设置 + 补的日/越训练台词（pos3/neg3）。
+  BASE: intfloat/multilingual-e5-base
+  TAG: me5b-javi2
+  LANGS: ja,vi
+  CTX_LANGS: zh,en
+  EPOCHS: '3'
+  FREEZE: '4'
+  MINE: '1200'      # 第 2 轮起每语加多少句难反例（当前模型打分最高的训练区字幕）
+  GEN: '12000'      # 每轮每语通用反例（字幕 2/3 + Tatoeba 1/3）
+  TRAIN_MIN: '150'  # 训练时间预算（分钟），到了按降到 0 的学习率收尾，不会再跑满被取消
+  LLAMA_FULL: '0'   # 1 = 云端用 llama.cpp 全量打分（e5-base 在云端每语要 1 小时以上，默认只做逐句核对，全量在本机补打）
   PY: /tmp/venv/bin/python
 
 jobs:
   finetune:
     runs-on: ubuntu-latest
-    timeout-minutes: 330
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - name: 准备环境
@@ -48,10 +58,17 @@ jobs:
             (curl -sL --retry 3 https://downloads.tatoeba.org/exports/per_language/$s/${s}_sentences.tsv.bz2 | bzip2 -dc > /tmp/neg/tato/$l.tsv) || true
           done
           wc -l /tmp/neg/osub/* /tmp/neg/tato/*
-      - name: 微调（每 100 步打印进度和预计剩余时间）
-        timeout-minutes: 85
+      - name: 冒烟（小数据跑通训练和难反例，免得几小时后才发现程序错）
+        timeout-minutes: 20
         run: |
-          $PY tests/bench/intimacy/finetune.py --phase train --base "$BASE" --neg /tmp/neg --out /tmp/ft --epochs "$EPOCHS" --train-minutes "$TRAIN_MIN" --freeze-layers 2
+          $PY tests/bench/intimacy/finetune.py --phase train --base "$BASE" --neg /tmp/neg --out /tmp/smoke --langs "$LANGS" --ctx-langs "$CTX_LANGS" \
+            --epochs 2 --max-corpus 8 --train-lines 3000 --stream 500 --gen-per-epoch 30 --max-steps 12 --log-every 2 --mine 8 --mine-pool 64 --freeze-layers "$FREEZE"
+          rm -rf /tmp/smoke
+      - name: 微调（每 100 步打印进度和预计剩余时间）
+        timeout-minutes: 200
+        run: |
+          $PY tests/bench/intimacy/finetune.py --phase train --base "$BASE" --neg /tmp/neg --out /tmp/ft --langs "$LANGS" --ctx-langs "$CTX_LANGS" \
+            --epochs "$EPOCHS" --train-minutes "$TRAIN_MIN" --freeze-layers "$FREEZE" --mine "$MINE" --gen-per-epoch "$GEN"
       - name: 转 GGUF 并先上传模型
         env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
         run: |
@@ -65,14 +82,18 @@ jobs:
           rm -rf gguf-src && cp -r model gguf-src
           # 句向量的池化方式（平均）写进 GGUF：照 sentence-transformers 的目录格式放一个 1_Pooling
           mkdir -p gguf-src/1_Pooling
-          echo '{"word_embedding_dimension": 384, "pooling_mode_cls_token": false, "pooling_mode_mean_tokens": true, "pooling_mode_max_tokens": false}' > gguf-src/1_Pooling/config.json
+          DIM=$($PY -c "import json; print(json.load(open('gguf-src/config.json'))['hidden_size'])")
+          echo '{"word_embedding_dimension": '$DIM', "pooling_mode_cls_token": false, "pooling_mode_mean_tokens": true, "pooling_mode_max_tokens": false}' > gguf-src/1_Pooling/config.json
           echo '[{"idx":0,"name":"0","path":"","type":"sentence_transformers.models.Transformer"},{"idx":1,"name":"1","path":"1_Pooling","type":"sentence_transformers.models.Pooling"}]' > gguf-src/modules.json
           $PY -c "from huggingface_hub import hf_hub_download as d; import shutil; shutil.copy(d('$BASE','sentencepiece.bpe.model'), 'gguf-src/sentencepiece.bpe.model')" || true
           # 按 XLMRobertaModel 转是为了用 sentencepiece 分词；但 e5-small 本身是 BERT（位置从 0 起），
           # 转换脚本会按 pad_token_id 裁掉位置表前几行（XLM-R 的做法，D-008 第二版因此裁错 1 行，分数偏 0.3–1.4）。
           # pad_token_id 不能改成 -1（写特殊词时报错），改成给转换脚本打补丁：XLMRobertaModel 初始化后不裁、位置表长度还原。
+          # 只有 BERT 结构的底模（e5-small）要打补丁；e5-base 本身就是 XLM-R（位置从 pad+1=2 起，裁前 2 行是对的），不能打
+          ARCH=$($PY -c "import json; print(json.load(open('gguf-src/config.json'))['architectures'][0])")
+          echo "底模结构 $ARCH"
           $PY -c "import json; p='gguf-src/config.json'; c=json.load(open(p)); print(c); c['architectures']=['XLMRobertaModel']; json.dump(c, open(p,'w'))"
-          $PY - <<'PYEOF'
+          if [ "$ARCH" = "BertModel" ]; then $PY - <<'PYEOF'
           p = '/tmp/llama.cpp/conversion/bert.py'
           s = open(p).read()
           a = "        super().__init__(dir_model, ftype, fname_out, hparams=hparams, **kwargs)\n        self._xlmroberta_tokenizer_init()\n"
@@ -84,6 +105,7 @@ jobs:
           open(p, 'w').write(s.replace(a, b))
           print('已打补丁：不裁位置表')
           PYEOF
+          fi
           ls -l gguf-src
           $PY /tmp/llama.cpp/convert_hf_to_gguf.py gguf-src --outfile intimacy-$TAG-q8_0.gguf --outtype q8_0
           # 核对：位置表必须是完整 512 行
@@ -102,10 +124,10 @@ jobs:
           cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release
           cmake --build build-host -j$(nproc) --target intimacy_cli
       - name: 打分（测试台词、各语 6 万句字幕流、Tatoeba）
-        timeout-minutes: 150
+        timeout-minutes: 120
         run: |
-          $PY tests/bench/intimacy/finetune.py --phase score --base "$BASE" --neg /tmp/neg --out /tmp/ft \
-            --llama-cli "$PWD/build-host/intimacy_cli" --gguf /tmp/ft/intimacy-$TAG-q8_0.gguf
+          $PY tests/bench/intimacy/finetune.py --phase score --base "$BASE" --neg /tmp/neg --out /tmp/ft --langs "$LANGS" \
+            --llama-cli "$PWD/build-host/intimacy_cli" --gguf /tmp/ft/intimacy-$TAG-q8_0.gguf $([ "$LLAMA_FULL" = 1 ] || echo --llama-check-only)
       - name: 上传分数（打分中途出错也把已打完的语言传上去）
         if: always()
         env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }

@@ -122,4 +122,86 @@ class StreamingFlickerTest {
         }
         assertTrue("测试本身没量到文字", prev > 500)
     }
+
+    /** 亮部的总亮度（灰字是半透明的白字，亮度约一半；变正式时应一路变亮，不能有一帧变暗或消失） */
+    private fun brightSum(b: Bitmap): Long {
+        val px = IntArray(b.width * b.height)
+        b.getPixels(px, 0, b.width, 0, 0, b.width, b.height)
+        var n = 0L
+        for (c in px) {
+            val r = (c shr 16) and 0xFF
+            val g = (c shr 8) and 0xFF
+            val bl = c and 0xFF
+            if (minOf(r, g, bl) > 90) n += r + g + bl
+        }
+        return n
+    }
+
+    /**
+     * D-010 停顿时先显示灰字（用户 12-17：“尽量不要闪，实在没办法过渡要自然，舒适”）：
+     * 灰字出现 → 用户接着说、原文变长但译文先不缩短 → 确认说完原地变正式、译文接着出。
+     * 每一帧：气泡都在（不先消失再出现）、在列表可见范围内、亮度不往下掉（变正式是慢慢加深，不是闪一下）。
+     */
+    @Test
+    fun draftBubbleTurnsFormalInPlaceWithoutBlink() {
+        val id = 200L
+        val tr1 = "好的，我们明天早上九点"
+        val tr2 = "好的，我们明天早上九点在酒店门口见面，然后一起去机场。"
+        val draft = Message(
+            id, Side.PARTNER, Lang.EN, Lang.ZH,
+            source = "OK, see you tomorrow at nine", translation = tr1,
+            status = MsgStatus.TRANSLATING, draft = true,
+        )
+        var messages by mutableStateOf(filler)
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            AppTheme(dark = true) {
+                Box(Modifier.size(360.dp, 420.dp)) {
+                    ConversationList(
+                        messages = messages, viewer = Side.ME, lang = Lang.ZH, forUser = true,
+                        reduceMotion = false, listenKey = null, verticalPadding = 12.dp,
+                        onReplay = {}, onShowCard = {}, modifier = Modifier.size(360.dp, 420.dp),
+                    )
+                }
+            }
+        }
+        rule.mainClock.advanceTimeBy(1_000)
+        messages = filler + draft
+        rule.mainClock.advanceTimeByFrame()
+        assertInsideList(bubbleTag(id), "灰字第一帧")
+        rule.mainClock.advanceTimeBy(1_000)
+
+        fun frames(what: String, n: Int, monotonic: Boolean) {
+            var prev = -1L
+            repeat(n) { f ->
+                rule.mainClock.advanceTimeByFrame()
+                assertInsideList(bubbleTag(id), "$what 第 ${f + 1} 帧")
+                val v = brightSum(bitmapOf(bubbleTag(id)))
+                assertTrue("$what 第 ${f + 1} 帧：气泡几乎看不见（亮度 $v）", v > 0)
+                if (monotonic && prev >= 0) {
+                    assertTrue("$what 第 ${f + 1} 帧：亮度从 $prev 掉到 $v（闪了一下）", v >= prev - maxOf(200L, prev / 100))
+                }
+                prev = v
+            }
+        }
+
+        // 用户接着说：原文变长，译文先保持（控制器只在新译文不比旧的短时才换）
+        messages = filler + draft.copy(source = "OK, see you tomorrow at nine at the hotel entrance")
+        frames("接着说、灰字原文变长", 12, monotonic = true)
+
+        // 确认说完：同一个气泡变正式，译文接着出
+        val dim = brightSum(bitmapOf(bubbleTag(id)))
+        var shown = tr1.length
+        messages = filler + draft.copy(source = "OK, see you tomorrow at nine at the hotel entrance", draft = false)
+        frames("灰字变正式", 24, monotonic = true)
+        while (shown < tr2.length) {
+            shown = minOf(tr2.length, shown + 3)
+            messages = filler + draft.copy(
+                source = "OK, see you tomorrow at nine at the hotel entrance", translation = tr2.substring(0, shown), draft = false,
+            )
+            frames("正式译文出到第 $shown 字", 3, monotonic = true)
+        }
+        val bright = brightSum(bitmapOf(bubbleTag(id)))
+        assertTrue("变正式后没有明显变亮（灰字 $dim → 正式 $bright）", bright > dim * 1.3)
+    }
 }

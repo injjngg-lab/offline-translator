@@ -56,6 +56,11 @@ data class Message(
     val error: String? = null,
     /** 各步耗时（设置里打开“显示每句耗时”时才有），显示在译文下面 */
     val timing: String? = null,
+    /**
+     * 灰字：还没确认说完（停顿时先显示，见 [UiState.preview]），或已确认说完但显示的还是灰字时的旧内容、新译文还没跟上。
+     * 界面上变淡、不能点；变成正式时同一个气泡慢慢加深（不换气泡、不闪）。
+     */
+    val draft: Boolean = false,
 )
 
 data class UiState(
@@ -70,7 +75,17 @@ data class UiState(
     val busy: Boolean = false,
     val messages: List<Message> = emptyList(),
     val notice: String? = null,
-)
+    /**
+     * 停顿时先显示的灰字气泡（D-010，设置“停顿时先显示灰字”）：提前识别出字、开始提前翻译时出现，
+     * 还没确认说完，不进对话记录、不朗读。为了不闪（用户 12-17 要求“尽量不要闪，实在没办法过渡要自然”）：
+     * 用户接着说时灰字不先消失，下次停顿识别出新内容时原地换掉（译文只在新译文不比旧的短、或译完时才换，不会先缩短再变长）；
+     * 正式那路切出这句时，用同一个 id 进 [messages]，灰字内容留着，等识别、翻译跟上再原地变成正式的。
+     */
+    val preview: Message? = null,
+) {
+    /** 界面要画的气泡：正式的加上灰字那条 */
+    val shown: List<Message> get() = preview?.let { messages + it } ?: messages
+}
 
 /**
  * 对话主流程：收音 →（排队）识别 → 翻译 → （排队）朗读。
@@ -191,6 +206,15 @@ class ConversationController(context: Context, val settings: Settings, val model
         var listener: ((String) -> Unit)? = null
     }
     @Volatile private var specMt: EarlyMt? = null
+
+    /** 灰字气泡对应的提前识别（见 [UiState.preview]）；在 [specLock] 里改 */
+    private class Preview(val id: Long, val side: Side?, val who: Side) {
+        @Volatile var early: EarlyAsr? = null
+        /** 显示的译文是上一次提前识别的（用户又接着说了）：新译文不比它短或译完才换上 */
+        @Volatile var stale = false
+    }
+    @Volatile private var preview: Preview? = null
+    @Volatile private var previewUiAt = 0L
     private val specLock = Any()
     private val mtLock = Mutex()
     /** 每次打断朗读加一；正在翻译的句子据此不再把后续分句送去朗读 */
@@ -275,6 +299,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             speaker.isSpeaking.collectLatest { speaking ->
                 if (speaking) {
                     capture?.paused = true
+                    clearPreview()
                     _state.update { it.copy(speaking = true) }
                 } else {
                     val gen = speakGeneration
@@ -472,7 +497,8 @@ class ConversationController(context: Context, val settings: Settings, val model
                         }
                     }
                 },
-                onStopped = { if (take != null) finishManual(take) },
+                // 收音结束时还没说完的半句会作为最后一段交出（在这之前）；没有交出的灰字到这里收起
+                onStopped = { if (take != null) finishManual(take) else clearPreview() },
             )
         }
         // 提前加载识别模型，第一句话不用等
@@ -549,19 +575,72 @@ class ConversationController(context: Context, val settings: Settings, val model
                         m.partial = p
                         m.listener?.invoke(p)
                     }
+                    previewTranslation(e, p, done = false)
                 }
             }
+            previewTranslation(e, r, done = true)
             // 停顿时连朗读的第一段也先合成好（D-007）：正式念的第一段和它一样就直接播，见 Speaker.prefetch
             if (settings.speakEnabled && specMt === m) firstSpokenChunk(r, to)?.let { speaker.prefetch(it, to, settings.ttsSpeed) }
             r
         }
         specMt?.let { dropEarlyMt(it) }
         specMt = m
+        if (settings.earlyPreview) showPreview(e, side, who, from, to, text)
         m.job.start()
+    }
+
+    /** 出灰字气泡，或原地更新已有的灰字（在 [specLock] 里调） */
+    private fun showPreview(e: EarlyAsr, side: Side?, who: Side, from: Lang, to: Lang, text: String) {
+        val old = preview?.takeIf { it.side == side && it.who == who }
+        val p = old ?: Preview(ids.getAndIncrement(), side, who)
+        p.early = e
+        p.stale = old != null
+        preview = p
+        previewUiAt = 0L
+        _state.update { st ->
+            val prev = st.preview?.takeIf { it.id == p.id }
+            st.copy(preview = (prev ?: Message(p.id, who, from, to, status = MsgStatus.TRANSLATING, draft = true))
+                .copy(source = text, fromLang = from, toLang = to))
+        }
+    }
+
+    /** 提前翻译出了字：灰字跟着更新（限刷新频率；接着说过的旧译文不先缩短，见 [Preview.stale]） */
+    private fun previewTranslation(e: EarlyAsr, partial: String, done: Boolean) {
+        val p = preview ?: return
+        if (p.early !== e) return
+        val now = System.nanoTime() / 1_000_000
+        if (!done && now - previewUiAt < PARTIAL_UI_MS) return
+        _state.update { st ->
+            val m = st.preview?.takeIf { it.id == p.id } ?: return@update st
+            if (p.stale && !done && partial.length < m.translation.length) return@update st
+            p.stale = false
+            previewUiAt = now
+            st.copy(preview = m.copy(translation = partial))
+        }
+    }
+
+    /** 灰字作废（这段太短被丢掉、收音结束没有正式的句子、开始朗读等）：淡出 */
+    private fun clearPreview() {
+        synchronized(specLock) {
+            if (preview == null) return
+            preview = null
+        }
+        _state.update { if (it.preview == null) it else it.copy(preview = null) }
+    }
+
+    /** 正式那段切出来了：同一方有灰字就交出来，正式气泡沿用它的 id 和内容（之后识别、翻译跟上再原地变正式） */
+    private fun takePreview(side: Side?): Long? {
+        val p = synchronized(specLock) { preview.also { preview = null } } ?: return null
+        if (p.side != side) {
+            _state.update { if (it.preview == null) it else it.copy(preview = null) }
+            return null
+        }
+        return p.id
     }
 
     /** 清掉亲密语境；正在跑的提前翻译一并作废（等它停下再清一次，免得它在清完之后又记进一句） */
     private fun resetAdultContext() {
+        clearPreview()
         specMt?.let { specMt = null; it.job.cancel() }
         AdultContext.reset()
         scope.launch(start = CoroutineStart.UNDISPATCHED) { mtLock.withLock { AdultContext.reset() } }
@@ -610,14 +689,23 @@ class ConversationController(context: Context, val settings: Settings, val model
         // 中间没有“既没人说也没排队”的空档（压着的朗读靠这两个状态决定何时放行）；
         // 一口气说太长被硬切成两段时用户其实还在说，状态也保持不变。
         // 太短的多半是咳嗽、碰撞声，直接丢弃
-        if (samples.size < AudioCapture.SAMPLE_RATE * MIN_SEGMENT_SECONDS) return
-        enqueue(side, samples)
+        if (samples.size < AudioCapture.SAMPLE_RATE * MIN_SEGMENT_SECONDS) { clearPreview(); return }
+        enqueue(side, samples, carry = takePreview(side))
     }
 
-    private fun enqueue(side: Side?, samples: FloatArray, more: List<FloatArray> = emptyList()) {
-        val id = ids.getAndIncrement()
+    private fun enqueue(side: Side?, samples: FloatArray, more: List<FloatArray> = emptyList(), carry: Long? = null) {
+        val id = carry ?: ids.getAndIncrement()
         val s = side ?: Side.ME  // 自动模式先占位，识别后改成真正说话的一方
-        addMessage(Message(id, s, langOf(s), langOf(other(s))))
+        val placeholder = Message(id, s, langOf(s), langOf(other(s)))
+        if (carry != null) {
+            // 灰字气泡原地进对话（同一 id、同一次界面更新，列表里不会先消失再出现；内容先留着，仍是灰字）
+            _state.update { st ->
+                val m = st.preview?.takeIf { it.id == id } ?: placeholder
+                st.copy(preview = null, messages = (st.messages + m).takeLast(200))
+            }
+        } else {
+            addMessage(placeholder)
+        }
         queued.incrementAndGet()
         if (segments.trySend(Segment(id, side, samples, more)).isFailure) queued.decrementAndGet()
     }
@@ -843,10 +931,19 @@ class ConversationController(context: Context, val settings: Settings, val model
                 removeMessage(seg.id)
                 processingId = id
             }
+            // 灰字原地转正（D-010，不闪）：提前翻译对得上时已显示的译文就是它的开头，直接变正式；
+            // 对不上（用户接着说过）时旧译文先留着当灰字，新译文不比它短时再换上，不会先缩短再变长、也不闪一下空白
+            val keepShown = merged == null && specMt.let { sp -> sp != null && sp.text == text && sp.from == from && sp.to == to }
+            var staleLen = 0
             updateMessage(id) {
+                val sameText = it.source == text
+                val keep = it.draft && it.translation.isNotEmpty()
+                staleLen = if (keep && !(keepShown && sameText)) it.translation.length else 0
                 it.copy(
-                    side = side, fromLang = from, toLang = to, source = text, translation = "",
+                    side = side, fromLang = from, toLang = to, source = text,
+                    translation = if (keep) it.translation else "",
                     status = MsgStatus.TRANSLATING, online = false, error = null,
+                    draft = it.draft && staleLen > 0,
                 )
             }
 
@@ -859,9 +956,12 @@ class ConversationController(context: Context, val settings: Settings, val model
             val onPartial: (String) -> Unit = { partial ->
                 if (tFirst == 0L && partial.isNotBlank()) tFirst = System.nanoTime()
                 val now = System.nanoTime() / 1_000_000
-                if (partial.isEmpty() || now - lastUi >= PARTIAL_UI_MS) {
+                if (staleLen > 0 && partial.length < staleLen) {
+                    // 灰字的旧译文还比新译文长：先不换（见上）
+                } else if (partial.isEmpty() || now - lastUi >= PARTIAL_UI_MS) {
                     lastUi = now
-                    updateMessage(id) { it.copy(translation = partial) }
+                    staleLen = 0
+                    updateMessage(id) { it.copy(translation = partial, draft = false) }
                 }
                 chunker.push(partial).forEach { speakOrHold(id, it, from, to, side, gen) }
             }
@@ -920,7 +1020,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             val timing = if (settings.showTiming) {
                 timingLine(seg.queuedAt, tStart, tAsr, tMt, tFirst, System.nanoTime(), if (viaOnline) "联网" else offline.lastModel, earlyUsed, earlyMtUsed)
             } else null
-            updateMessage(id) { it.copy(translation = finalText, status = MsgStatus.DONE, online = viaOnline, timing = timing) }
+            updateMessage(id) { it.copy(translation = finalText, status = MsgStatus.DONE, online = viaOnline, timing = timing, draft = false) }
             chunker.flush(finalText).forEach { speakOrHold(id, it, from, to, side, gen) }
             // 这句的朗读还压着（可能马上被后半句合并）：对话记录等放行时再存，合并了就只存合并后的整句
             val held = synchronized(holdLock) {

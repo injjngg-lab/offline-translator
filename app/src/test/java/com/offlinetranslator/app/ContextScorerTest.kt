@@ -40,6 +40,115 @@ class ContextScorerTest {
         assertEquals(ModelCatalog.INTIMACY_FT.files.single().fileName, m.modelFile)
         assertEquals(384, m.w.size)
         for ((lang, cal) in m.langs) assertTrue("$lang 的 q4 要大于 q2", cal.q4 > cal.q2)
+        // D-010：越南语用越南语专用模型（e5-base，768 维）+ veto 0.2、扣分 0.55、统一写法；英泰老挝中仍用默认那份、没有 veto；日语不接
+        val vi = m.langs.getValue("vi")
+        assertEquals("javi", vi.model)
+        val javi = m.models.getValue("javi")
+        assertEquals(ModelCatalog.INTIMACY_FT_JAVI.files.single().fileName, javi.file)
+        assertEquals(768, javi.w.size)
+        assertEquals(0.2, vi.veto!!, 0.0)
+        assertEquals(0.55, vi.off, 0.0)
+        assertTrue("越南语识别结果没有标点：打分前统一写法", vi.norm)
+        for (l in listOf("en", "th", "lo", "zh")) {
+            assertEquals(l, ContextScorer.DEFAULT_MODEL, m.langs.getValue(l).model)
+            assertNull(l, m.langs.getValue(l).veto)
+            assertFalse(l, m.langs.getValue(l).norm)
+        }
+        assertFalse("日语没过线，不接", "ja" in m.langs)
+        assertEquals(setOf(ContextScorer.DEFAULT_MODEL, "javi"), m.usedModels)
+    }
+
+    private val meta2 = """
+        {"model": "intimacy-ft-q8_0.gguf",
+         "head": {"w": [0.5, -1.25, 2.0], "b": 0.125},
+         "models": {"javi": {"file": "intimacy-ft-javi-q8_0.gguf", "head": {"w": [1.0, 2.0, 3.0, 4.0], "b": -0.5}}},
+         "langs": {"zh": {"q2": 1.0, "q4": 3.0, "off": 0.4},
+                   "vi": {"model": "javi", "q2": -2.0, "q4": 2.0, "off": 0.35, "veto": 0.2}}}
+    """.trimIndent()
+
+    @Test
+    fun parseMetaWithModelsAndVeto() {
+        val m = ContextScorer.parseMeta(meta2)
+        assertEquals("intimacy-ft-q8_0.gguf", m.modelFile)
+        assertEquals(setOf(ContextScorer.DEFAULT_MODEL, "javi"), m.models.keys)
+        val j = m.models.getValue("javi")
+        assertEquals("intimacy-ft-javi-q8_0.gguf", j.file)
+        assertArrayEquals(floatArrayOf(1f, 2f, 3f, 4f), j.w, 0f)
+        assertEquals(-0.5f, j.b, 0f)
+        assertEquals(ContextScorer.LangCal(-2.0, 2.0, 0.35, "javi", 0.2), m.langs["vi"])
+        assertEquals(ContextScorer.LangCal(1.0, 3.0, 0.4, ContextScorer.DEFAULT_MODEL, null), m.langs["zh"])
+        // 用了没登记的模型：读的时候就报错（不能悄悄当成没接）
+        val bad = meta2.replace("\"model\": \"javi\", \"q2\"", "\"model\": \"nope\", \"q2\"")
+        assertTrue(runCatching { ContextScorer.parseMeta(bad) }.isFailure)
+    }
+
+    @Test
+    fun picksModelByLanguage() {
+        // 越南语走 javi 那份、中文走默认那份；每个模型各算各的
+        val calls = ArrayList<String>()
+        val m = ContextScorer.parseMeta(meta2)
+        val s = ContextScorer(mapOf(
+            ContextScorer.DEFAULT_MODEL to ContextScorer.RawScorer { _, _ -> calls += "默认"; 2.0f },
+            "javi" to ContextScorer.RawScorer { _, _ -> calls += "javi"; 1.0f },
+        ), m.langs)
+        assertEquals(0.5, s.score("这句", "zh", emptyList())!!, 1e-9)
+        assertEquals(0.75, s.score("anh muốn em", "vi", emptyList())!!, 1e-9)
+        assertEquals(listOf("默认", "javi"), calls)
+        assertEquals(0.2, s.veto("vi")!!, 0.0)
+        assertNull("中文没设 veto", s.veto("zh"))
+        assertEquals(0.35, s.off("vi")!!, 0.0)
+    }
+
+    @Test
+    fun normalizeMatchesPython() {
+        // 和 tests/bench/intimacy_ft.normalize 的输出逐字相同（期望值由 Python 算出）
+        val cases = listOf(
+            "Thiệt hông? Em mới mua hôm qua đó." to "Thiệt hông em mới mua hôm qua đó.",
+            "thiệt hông em mới mua hôm qua đó" to "Thiệt hông em mới mua hôm qua đó.",
+            "  Anh… “yêu” em — nhiều!!  " to "Anh yêu em nhiều.",
+            "Đ\u00a0ẸP\tquá\n(thật)" to "Đ ẹp quá thật.",
+            "don't STOP, baby..." to "Don t stop baby.",
+            "¿Qué? ¡Sí!" to "Qué sí.",
+            "「好き」、だよ。" to "好き だよ.",
+            "???" to "",
+            "A-B_c 50% #1 @x \$5 1+1=2" to "A b c 50 1 x \$5 1+1=2.",
+            "ßtraße" to "SStraße.",
+            "đi đâu" to "Đi đâu.",
+        )
+        for ((x, want) in cases) assertEquals(x, want, ContextScorer.normalize(x))
+    }
+
+    @Test
+    fun normLanguageScoresNormalizedText() {
+        // norm=true 的语言（越南语：识别结果没有标点）：这句和上文都统一写法再打分；没设的语言原样
+        val seen = ArrayList<Pair<String, List<String>>>()
+        val langs = mapOf(
+            "vi" to ContextScorer.LangCal(-2.0, 2.0, 0.35, ContextScorer.DEFAULT_MODEL, 0.2, norm = true),
+            "en" to ContextScorer.LangCal(-2.0, 2.0, 0.4),
+        )
+        val s = ContextScorer({ t, c -> seen += t to c; 0f }, langs)
+        s.score("Thiệt hông? Em mới mua hôm qua đó.", "vi", listOf("Bữa nay em mặc đầm đỏ dễ thương quá trời."))
+        s.score("Right there, don't stop.", "en", listOf("How's that?"))
+        assertEquals("Thiệt hông em mới mua hôm qua đó." to listOf("Bữa nay em mặc đầm đỏ dễ thương quá trời."), seen[0])
+        assertEquals("Right there, don't stop." to listOf("How's that?"), seen[1])
+        val m = ContextScorer.parseMeta(meta2.replace("\"veto\": 0.2}", "\"veto\": 0.2, \"norm\": true}"))
+        assertTrue(m.langs.getValue("vi").norm)
+        assertFalse(m.langs.getValue("zh").norm)
+    }
+
+    @Test
+    fun languageWhoseModelIsMissingIsOff() {
+        // 越南语专用模型没下载（只装上了默认那份）：越南语当没接，入口照旧只用字面打分；中文不受影响
+        var called = false
+        val m = ContextScorer.parseMeta(meta2)
+        val s = ContextScorer(ContextScorer.RawScorer { _, _ -> called = true; 2.0f }, m.langs)
+        assertFalse(s.enabled("vi"))
+        assertNull(s.score("anh muốn em", "vi", emptyList()))
+        assertNull(s.off("vi"))
+        assertNull(s.veto("vi"))
+        assertFalse("没装上的模型不该被别的模型顶替", called)
+        assertTrue(s.enabled("zh"))
+        assertEquals(0.5, s.score("这句", "zh", emptyList())!!, 1e-9)
     }
 
     @Test

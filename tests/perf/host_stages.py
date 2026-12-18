@@ -16,6 +16,8 @@
   mt_medium_ms        翻译一个中等长度句子的平均总耗时
   mt_alt_first_ms     亲密对话两人来回说（中→英、英→中轮流，带成人语气引导）时译文首字（D-008 起：按方向各留一份提示词缓存）
   text_ready_est_ms   估算：说完到整句译文出完 = 停顿判断 + 识别（提前识别命中时省掉，最多省 0.5 秒）+ 一个短句翻译
+  source_shown_est_ms 估算：说完到屏幕上出现原文（D-010 起：提前识别命中时“停顿时先显示灰字”，提前那路切出 + 识别就显示）
+  first_shown_est_ms  估算：说完到屏幕上出现译文第一个字（同上，灰字也算；--no-preview 是关掉灰字时的口径）
 用法：python3 tests/perf/host_stages.py --models <含 silero_vad.onnx、sherpa-onnx-sense-voice-* 的目录> --wavs <3 个 wav>
   （每轮用同一批录音才能比：D-006 起固定用 release speech-e2e 中文真人集的 zh-covost_zh_en-00000/00002/00005.wav，
    录音名记在结果的 wavs 里，perf_history.py 留档时一起记下，换了录音 compare 会提示不可比）
@@ -90,6 +92,8 @@ def main():
     ap.add_argument("--early-hit", type=float, default=0.0, help="提前识别命中率（0 = 没有这个功能）")
     ap.add_argument("--early-lead", type=float, default=0.5, help="提前那路比正式的停顿判断早多少秒（App 里 EARLY_ASR_LEAD_SECONDS：D-005 0.4，D-006 起 0.5）")
     ap.add_argument("--early-mt", action="store_true", help="提前识别命中后连翻译也提前做（D-006 起）")
+    ap.add_argument("--no-preview", dest="preview", action="store_false",
+                    help="关掉“停顿时先显示灰字”（D-010 前的口径：确认说完才显示）")
     ap.add_argument("--reps", type=int, default=3)
     ap.add_argument("--out", default="perf-host.json")
     a = ap.parse_args()
@@ -177,6 +181,19 @@ def main():
                                         f"估算：说完到整句译文出完 = 停顿判断 + 识别 + 一个短句翻译（扣掉停顿时提前{what}省下的）")
         m["first_ready_est_ms"] = metric("ms", [round(a.silence * 1000 + asr + first - saved_first, 1)],
                                          f"估算：说完到译文出第一个字 = 停顿判断 + 识别 + 译文首字（扣掉停顿时提前{what}省下的）")
+        # 屏幕上什么时候看得到（D-010 灰字）：命中时提前那路切出（停顿 silence−lead）+ 识别 就出原文、再加译文首字出译文；
+        # 没命中（用户接着说了）照旧等正式那路。关掉灰字时看得到 = 整句准备好（同上两项的口径）
+        if a.preview and a.early_hit > 0 and a.early_mt:
+            pre = (a.silence - a.early_lead) * 1000
+            src = a.early_hit * (pre + asr) + (1 - a.early_hit) * (a.silence * 1000 + asr)
+            fst = a.early_hit * (pre + asr + first) + (1 - a.early_hit) * (a.silence * 1000 + asr + first)
+            how = "停顿时先显示灰字"
+        else:
+            src = a.silence * 1000 + asr - a.early_hit * min(asr, lead)
+            fst = a.silence * 1000 + asr + first - saved_first
+            how = "确认说完才显示"
+        m["source_shown_est_ms"] = metric("ms", [round(src, 1)], f"估算：说完到屏幕出现原文（{how}）")
+        m["first_shown_est_ms"] = metric("ms", [round(fst, 1)], f"估算：说完到屏幕出现译文第一个字（{how}）")
     res = {"schema": 1, "source": "host_stages", "timestamp_ms": int(time.time() * 1000),
            "device": {"model": platform.processor() or platform.machine(), "cpus": __import__("os").cpu_count(), "is_emulator": False,
                       "host": True},
