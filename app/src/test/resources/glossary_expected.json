@@ -7779,19 +7779,14 @@
   "text": "Arch your back.",
   "src": "en",
   "tgt": "zh",
-  "terms": [
-   [
-    "arch your back",
-    "腰塌下去"
-   ]
-  ]
+  "terms": []
  },
  {
   "text": "Arch your back.",
   "src": "en",
   "tgt": "zh",
   "adult": true,
-  "is_adult": true,
+  "is_adult": false,
   "terms": [
    [
     "arch your back",
@@ -8856,10 +8851,6 @@
    [
     "get on all fours",
     "四つん這いになって"
-   ],
-   [
-    "arch your back",
-    "腰反らして"
    ]
   ]
  },
