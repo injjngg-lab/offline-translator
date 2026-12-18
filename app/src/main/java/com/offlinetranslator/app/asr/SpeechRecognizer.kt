@@ -35,6 +35,9 @@ class SpeechRecognizer(
     /** 兼容旧写法：SpeechRecognizer(models) { 线程数 }，固定用标准档 */
     constructor(models: ModelManager, threads: () -> Int) : this(models, { QualityTier.STANDARD }, threads)
 
+    /** 英语标准档识别选法（设置里的开关，ConversationController 接上；默认自动按噪声切） */
+    var enAsrMode: () -> ModelCatalog.EnAsrMode = { ModelCatalog.EnAsrMode.AUTO }
+
     private val cache = HashMap<String, OfflineRecognizer>()
     private var lid: SpokenLanguageIdentification? = null
 
@@ -89,8 +92,20 @@ class SpeechRecognizer(
      * D-008L：噪声矩阵 talker 20 dB 中 34.4→31.0、英 41.4→39.1、泰 29.6→28.2，干净不变；
      * 只切同一段里首尾明显更轻且真有声音的部分，不丢整段（用户 12-17：可能有多人对话）。和 app_chain.loudness_gate 一致。
      */
+    /**
+     * 英语标准档：按设置和这段录音的噪声，专用模型（VoxNexus）和 SenseVoice 二选一（D-010L）。
+     * 不是英语标准档、或 SenseVoice 没下载时原样返回 [pack]。
+     */
+    private fun enRouted(lang: Lang, orig: FloatArray, pack: ModelPack): ModelPack {
+        if (lang != Lang.EN || tier() != QualityTier.STANDARD || pack.id != ModelCatalog.ASR_EN_VNX.id) return pack
+        if (!models.isInstalled(ModelCatalog.ASR_SENSEVOICE)) return pack
+        val mode = enAsrMode()
+        val snr = if (mode == ModelCatalog.EnAsrMode.AUTO) AudioSnr.estimate(orig) else null
+        return if (ModelCatalog.useEnFast(mode, snr)) pack else ModelCatalog.ASR_SENSEVOICE
+    }
+
     private fun recognizeGated(lang: Lang, orig: FloatArray, x: FloatArray): String {
-        val pack = quietPackFor(lang, orig) ?: effectivePackFor(lang)
+        val pack = quietPackFor(lang, orig) ?: enRouted(lang, orig, effectivePackFor(lang))
         val r = decode(pack, x)
         AsrStatus.set(lang.chineseName, pack.title, if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && pack.id != packFor(lang).id) "${packFor(lang).title} 还没下载" else null)
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
@@ -150,7 +165,7 @@ class SpeechRecognizer(
         // 有越南语/泰语时 SenseVoice 的判断不可靠，仍交给对应模型识别
         if (isNoSpeechTag(r.lang) && isSenseVoice(a) && isSenseVoice(b)) return picked to ""
         if (!isSenseVoice(picked)) return picked to recognizeGated(picked, samples, x)
-        val pack = packFor(picked)
+        val pack = packFor(picked).let { if (models.isInstalled(it)) enRouted(picked, samples, it) else it }
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id || !models.isInstalled(pack)) {
             AsrStatus.set(
                 picked.chineseName, ModelCatalog.ASR_SENSEVOICE.title,

@@ -199,10 +199,10 @@ def cmd_asr(a):
             t0 = time.time()
             recs[p] = ac.build_recognizer(models / p, lang, a.threads, assets)
             print(f"  加载 {p} {time.time() - t0:.0f}s", flush=True)
-    qp = ac.QUIET_PACKS.get(lang)
-    if qp and (models / qp).exists():   # D-007L：老挝语安静时用老挝文新模型（同 App）
-        recs[qp] = ac.build_recognizer(models / qp, lang, a.threads, assets)
-        print(f"  加载 {qp}（安静时用）", flush=True)
+    for (ql, qt), (qp, qdb) in ac.QUIET_TIER.items():   # D-007L 老挝语 / D-010L 按档位：安静时换模型（同 App）
+        if ql == lang and qt in tiers and qp not in recs and (models / qp).exists():
+            recs[qp] = ac.build_recognizer(models / qp, lang, a.threads, assets)
+            print(f"  加载 {qp}（{qt} 档安静时用，≥{qdb} dB）", flush=True)
     partner = "en" if lang == "zh" else "zh"
     lid = sv = sv_check = None
     if a.auto:
@@ -267,11 +267,18 @@ def cmd_asr(a):
                 t0 = time.time()
                 used = []
                 for s in segs_raw:
-                    q = ac.quiet_pack(lang, s)
+                    q = ac.quiet_pack(lang, s, t)
                     used.append(q if q in recs else pack)
                 raws = [ac.decode(recs[u], s)[0] for u, s in zip(used, segs)]
+                qcfg = ac.QUIET_TIER.get((lang, t))
+                sweep, ts = None, time.time()
+                if qcfg and qcfg[0] in recs and os.environ.get("E2E_QUIET_SWEEP") == "1":
+                    # 找门槛用：每段两个模型都识别一遍，记下信噪比，事后离线扫门槛（不计入识别耗时）
+                    sweep = {"snr": [ac.estimate_snr(s) for s in segs_raw],
+                             "base": [ac.post(ac.decode(recs[pack], s)[0], lang, pack, ctx_hot.get(it["id"], False)) for s in segs],
+                             "quiet": [ac.post(ac.decode(recs[qcfg[0]], s)[0], lang, qcfg[0], ctx_hot.get(it["id"], False)) for s in segs]}
                 texts = [ac.post(x_, lang, u, ctx_hot.get(it["id"], False)) for x_, u in zip(raws, used)]
-                dt = time.time() - t0
+                dt = time.time() - t0 - (time.time() - ts if sweep else 0)
                 hyp = ac.join_recognized(texts, lang) if texts else ""
                 asr_s += dt
                 audio_s += sum(len(s) for s in segs) / SR
@@ -283,6 +290,8 @@ def cmd_asr(a):
                     row["hyp_raw"] = ac.join_recognized([ac.cleanup(x_, lang) for x_ in raws], lang) if raws else ""
                 if any(u != pack for u in used):
                     row["quiet_segs"] = sum(u != pack for u in used)
+                if sweep:
+                    row["quiet_sweep"] = sweep
                 row.update(cond=cond, tier=t, pack=pack, hyp=hyp, nseg=len(segs), seg_s=[round(len(s) / SR, 2) for s in segs],
                            asr_ms=round(dt * 1000), lid=lid_lang, lid_code=lid_code, partner=partner,
                            urdu=lang == "hi" and ac.has_arabic_script(hyp))
