@@ -130,6 +130,17 @@ class OnDeviceTest {
             assertTrue("识别结果为空：$name", text.isNotBlank())
             if (lang == Lang.EN) assertTrue("英语识别结果不像英文：$text", text.count { it in 'a'..'z' || it in 'A'..'Z' } >= 5)
         }
+        // 设置里的英语识别开关（D-010L）：一律快速模型 / 一律抗噪模型都要能用
+        val en = File(src, "en.wav")
+        if (en.exists()) {
+            for (mode in listOf(ModelCatalog.EnAsrMode.FAST, ModelCatalog.EnAsrMode.SENSEVOICE)) {
+                rec.enAsrMode = { mode }
+                val t = System.currentTimeMillis()
+                val text = rec.recognize(Lang.EN, readWav16k(en))
+                log("ASR en.wav 模式 $mode (${System.currentTimeMillis() - t} ms): $text")
+                assertTrue("英语识别（$mode）结果不像英文：$text", text.count { it in 'a'..'z' || it in 'A'..'Z' } >= 5)
+            }
+        }
         rec.release()
     }
 
