@@ -21,8 +21,21 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "tests" / "bench"), str(ROOT / "tests" / "adult_dialogue")]
 import dialogue_entry as de  # noqa: E402
 
-CONDS = ("clean", "phone", "noisy")
-COND_ZH = dict(clean="干净", phone="外放", noisy="嘈杂")
+# 后三种是 D-011 第 6 项加的“卧室里”的声学条件（tests/speech_e2e/acoustics.py EXTRA_CONDITIONS），整链路点名跑了才有
+CONDS = ("clean", "phone", "noisy", "close", "muffled", "room")
+COND_ZH = dict(clean="干净", phone="外放", noisy="嘈杂", close="贴近小声", muffled="被窝闷声", room="真人话筒房间声")
+# 还没并进入口门禁的台词（D-011 第 6 项：英语成人场景扩充、韩语/印地语入口台词）。dialogue_entry.load 不读它（G-entry 基线不变），
+# 这里要读：不然这些台词的录音会被当成“真人单句”，亲密台词全算成普通话被误判
+PENDING_DIR = ROOT / "tests" / "speech_e2e" / "scripts_pending"
+
+
+def load_scripts(lang):
+    """这语言的全部台词 {id: 行}：入口门禁读的两个目录 + scripts_pending。"""
+    rows = de.load(lang)
+    f = PENDING_DIR / f"{lang}.jsonl"
+    if f.exists():
+        rows = rows + [json.loads(l) for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
+    return {r["id"]: r for r in rows}
 
 
 def read_rows(d, lang):
@@ -45,7 +58,7 @@ def run(lang, rows, sets=None):
     sets：只看这几组（见 row_set），空为全部。"""
     if not rows:
         return None
-    scripts = {r["id"]: r for r in de.load(lang)}
+    scripts = load_scripts(lang)
     if sets:
         rows = [r for r in rows if row_set(r, scripts) in sets]
         if not rows:

@@ -36,7 +36,7 @@ on:
         description: '每个分片大约多少条音频（CPU 每条约 50 秒）'
         default: '110'
       extra:
-        description: 'D-011 换引擎：engine=chatterbox voices=expresso|preset pkg=synth2 cats=intimate,date,daily rates=n（空 = 现有 OmniVoice 全量）'
+        description: 'D-011 换引擎：engine=chatterbox|chatterbox-mtl|omni-expresso voices=expresso|preset pkg=synth2 cats=intimate,date,daily rates=n,f（f = 偏快 1.3 倍，Chatterbox 合成后变速）nobatch=d011-6（不合成这批台词；空 = 现有 OmniVoice 全量）'
         default: ''
 permissions: { contents: write }
 # 全量运行排队（后一次要沿用前一次传到 release 的结果）；小样互不影响
@@ -66,6 +66,7 @@ jobs:
       pkg: ${{ steps.x.outputs.pkg }}
       cats: ${{ steps.x.outputs.cats }}
       rates: ${{ steps.x.outputs.rates }}
+      nobatch: ${{ steps.x.outputs.nobatch }}
     steps:
       - uses: actions/checkout@v4
       - id: x
@@ -76,10 +77,11 @@ jobs:
           E=$(g engine); P=$(g pkg)
           echo "engine=${E:-omnivoice}" >> $GITHUB_OUTPUT; echo "voices=$(g voices)" >> $GITHUB_OUTPUT
           echo "pkg=${P:-synth}" >> $GITHUB_OUTPUT; echo "cats=$(g cats)" >> $GITHUB_OUTPUT; echo "rates=$(g rates)" >> $GITHUB_OUTPUT
+          echo "nobatch=$(g nobatch)" >> $GITHUB_OUTPUT   # 不合成这几批台词（台词行的 batch 字段）
           if [ -n "$E" ] && [ "$E" != omnivoice ] && [ "${P:-synth}" = synth ]; then echo "::error::换了引擎就要换包名（pkg=synth2 之类），不能覆盖 synth-*"; exit 1; fi
           cat $GITHUB_OUTPUT
       - id: p
-        env: { SYNTH_CATS: '${{ steps.x.outputs.cats }}', SYNTH_RATES: '${{ steps.x.outputs.rates }}' }
+        env: { SYNTH_CATS: '${{ steps.x.outputs.cats }}', SYNTH_RATES: '${{ steps.x.outputs.rates }}', SYNTH_NOBATCH: '${{ steps.x.outputs.nobatch }}' }
         run: |
           P=$(python3 tests/speech_e2e/synth.py --plan "$LANGS" --limit "$LIMIT" --sets "$SETS" --per-shard "$PER_SHARD")
           echo "$P"
@@ -120,6 +122,7 @@ jobs:
       SYNTH_VOICES: ${{ needs.plan.outputs.voices }}
       SYNTH_CATS: ${{ needs.plan.outputs.cats }}
       SYNTH_RATES: ${{ needs.plan.outputs.rates }}
+      SYNTH_NOBATCH: ${{ needs.plan.outputs.nobatch }}
       PKG: ${{ needs.plan.outputs.pkg }}
     steps:
       - uses: actions/checkout@v4
@@ -141,7 +144,7 @@ jobs:
       - name: 安装依赖
         run: |
           case "$SYNTH_ENGINE" in
-            chatterbox)
+            chatterbox|chatterbox-mtl)
               pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu || true
               pip install -q chatterbox-tts ;;
             kokoro)
@@ -229,6 +232,7 @@ jobs:
       L: ${{ matrix.lang }}
       SYNTH_CATS: ${{ needs.plan.outputs.cats }}
       SYNTH_RATES: ${{ needs.plan.outputs.rates }}
+      SYNTH_NOBATCH: ${{ needs.plan.outputs.nobatch }}
       PKG: ${{ needs.plan.outputs.pkg }}
     steps:
       - uses: actions/checkout@v4
@@ -270,6 +274,13 @@ jobs:
         run: |
           python3 tests/speech_e2e/synth.py --lang $L --out synth --check --asr asr-model
           cat synth/$L/stats.json
+      - name: 小样打自然度代理分（UTMOS / DNSMOS，只在小样时做）
+        if: env.LIMIT != '0'
+        continue-on-error: true
+        run: |
+          pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q soundfile librosa speechmos onnxruntime
+          python3 tests/speech_e2e/tts_blind.py score --dir synth/$L
       - name: 打包
         run: |
           tar czf $PKG-$L.tar.gz -C synth $L

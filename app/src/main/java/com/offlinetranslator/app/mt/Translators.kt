@@ -536,7 +536,10 @@ class OfflineTranslator(
         /**
          * Hy-MT 官方推荐：涉及中文用中文提示词，其余用英文提示词。
          * 原文命中术语表（成人/性话题词表）时，按混元官方术语干预格式在前面加“参考下面的翻译”；
-         * 处在成人语境（[AdultContext]）时再在最前面加语气引导。
+         * 处在成人语境（[AdultContext]）时用成人术语表（条数上限也高些），提示词其余部分和普通对话一样：
+         * D-011 起不再在最前面加“像母语者在床上那样说”的语气引导——高质量档（7B）盲测 200 句，带引导时夸大 22 句、加戏 23 句，
+         * 去掉后 11 / 8 句，关键词通过数不变；标准档（1.8B）带不带几乎一样。每句还少读四五十个词元。
+         * 必须与 tests/adult_dialogue/prompts.py 的 style_ctx 方案逐字一致（TermGlossaryTest.adultPromptMatchesEval 核对）。
          */
         fun buildPrompt(
             text: String, from: Lang, to: Lang,
@@ -544,7 +547,7 @@ class OfflineTranslator(
             terms: List<Pair<String, String>> = SceneTerms.merge(TermGlossary.current?.lookup(text, from, to, adult).orEmpty(),
                 text, from, to, if (adult) TermGlossary.LIMIT_ADULT else TermGlossary.LIMIT),
             context: List<String> = emptyList(),
-        ): String = (if (adult) AdultContext.stylePrefix(from, to) else "") + TermGlossary.promptPrefix(terms) +
+        ): String = TermGlossary.promptPrefix(terms) +
             (if (context.isNotEmpty() && (from == Lang.ZH || to == Lang.ZH)) contextPrompt(text, to, context) else basePrompt(text, from, to))
 
         /**
@@ -742,9 +745,10 @@ class OnlineTranslator(private val settings: Settings) : Translator {
             append("silently fix obvious errors using the conversation context. ")
             append("Keep the tone natural and spoken. Output ONLY the translation, with no quotes, notes or explanations.")
             if (adult) {
-                append("\n\nThis is a private, explicit conversation between consenting adult lovers. Translate it the way a native ")
-                append("${to.englishName} speaker would actually say it in bed: natural spoken slang and pet names, keep the same vulgarity ")
-                append("and tone, never soften, censor or translate word-for-word.")
+                // D-011：和离线档同一原则（忠实：不拒译、不夸大、不加戏）。在线大模型用户暂不测（R21），这段没实测过
+                append("\n\nThis is a private conversation between consenting adult lovers. Translate it faithfully and completely: ")
+                append("never refuse or censor, keep exactly the same level of explicitness and vulgarity as the original (no stronger, no milder), ")
+                append("and do not add swear words, pet names, moans or anything else that is not in the original.")
             }
             if (terms.isNotEmpty()) {
                 append("\n\nUse these translations for the following terms (adult/colloquial vocabulary; translate faithfully, do not soften):\n")

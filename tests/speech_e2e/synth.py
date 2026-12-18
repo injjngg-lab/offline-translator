@@ -30,9 +30,10 @@ CPU 上 OmniVoice 16 步的实时率约 11（合成 1 秒音频要 11 秒），�
   synth/{lang}/wav/{id}@{rate}.wav   16 kHz 单声道 16-bit
 
 语速三档：n = 该语种真人口语的平均语速；f = 1.3 倍；vf = 1.5 倍（只给 cat 为 fast 的台词）。
-12-15 后为入口测试新写的台词（set = dev / held / held2，dialogue_entry.py 用）只合成亲密类、只要 n 一档
+12-15 后为入口测试新写的台词（set = dev / held / held2，dialogue_entry.py 用）只要 n 一档
 （D-010：每语约 210 句，CPU 实时率约 10，三档全做要多两倍算力；入口测试看的是“从录音能不能进语境”，常速够用）；
-同组里的普通对照对话暂不合成。--sets dev,held,held2 只合成这几组（老台词直接沿用 release 里的，不因音色表变化重做）。
+同组里的普通对照对话 D-011 第 6 项起也合成。--sets dev,held,held2 只合成这几组（老台词直接沿用 release 里的，不因音色表变化重做）。
+没有时长控制的引擎（Chatterbox 等，eng.tempo_post）：n 档原样，f / vf 档合成后用保持音高的变速（WSOLA）加快到 1.3 / 1.5 倍。
 OmniVoice 默认按参考片段的语速估时长，而参考片段多是朗读、偏慢，所以这里直接指定目标时长：
 时长 = 文本权重 ÷（真人口语语料的“权重/秒”中位数 × 档位倍率 × 音色个体系数）。
 
@@ -62,14 +63,18 @@ GEN_VER = 3                                 # 改了生成方式就加一，旧�
 MODEL_ID = "k2-fsa/OmniVoice"
 ENGINE = {lang: "omnivoice" for lang in LANGS}   # 每语用哪个模型；某语种质量不行时在这里换
 SCRIPT_DIRS = os.environ["SYNTH_SCRIPTS"].split(",") if os.environ.get("SYNTH_SCRIPTS") else \
-    ["tests/speech_e2e/scripts", "tests/asian4/scripts"]   # 场景播报集用 SYNTH_SCRIPTS 换台词目录
+    ["tests/speech_e2e/scripts", "tests/asian4/scripts", "tests/speech_e2e/scripts_pending"]   # 场景播报集用 SYNTH_SCRIPTS 换台词目录
+# scripts_pending：D-011 第 6 项新写、还没并进入口门禁（G-entry，tests/bench/dialogue_entry.py 只读前两个目录）的台词——
+# 英语成人场景扩充、韩语/印地语入口台词。合成、整链路、从录音进入（audio_entry.py）都读得到；并进门禁由入口线程做
+# （把文件内容接到 scripts/{lang}.jsonl 后面、补 ft_cache、dialogue_entry.py --update）。
 INTIMATE_CATS = {"intimate", "adult", "nsfw", "sexual", "erotic"}
 # 亲密类台词只用能确认是成年人的音色。下列来源是众包或网络/电视抓取，voices.jsonl 里没有年龄，
 # 其中 Common Voice 允许 19 岁以下（teens）投稿，所以这些来源的音色不念亲密类台词。
 # 12-16 补：CoVoST 2（covost_zh_en / covost_en_zh）就是 Common Voice 的录音；lao_stt（KitTzk/lao_stt_training_data）没写来源。
 # 名字里带 covost / common_voice / commonvoice 的来源一律当作核实不了。
+# 12-17 补：Zeroth-Korean 是用手机 App（MoreCoin）向大众征集的捐献录音，数据说明里没有年龄，和 Common Voice 同类。
 UNVERIFIED_AGE = {"commonvoice", "jsut_jvs_cv", "nigerian_en", "reazonspeech", "wenetspeech_net", "gigaspeech2",
-                  "peoples_speech", "bud500", "covost_zh_en", "covost_en_zh", "lao_stt"}
+                  "peoples_speech", "bud500", "covost_zh_en", "covost_en_zh", "lao_stt", "zeroth"}
 
 
 def age_unverified(corpus):
@@ -377,6 +382,12 @@ def assign_voices(rows, voices, lang, log=None):
             key = (g, intimate)
             if intimate and not pool:   # 该性别没有可确认成年的音色：用另一性别里可确认成年的
                 pool, key = adult[other[g]], (other[g], True)
+            if not pool and intimate:   # 没有可确认成年的音色：这段不合成（合成时记进 failed.jsonl），不拿核实不了的顶
+                out[(d, s)] = None
+                if log is not None and not cnt[("none", lang)]:
+                    log.append(f"{lang} 没有可确认成年的音色，亲密类对话不合成（换 voices=expresso 等成年演员参考再跑）")
+                cnt[("none", lang)] += 1
+                continue
             if not pool:
                 raise RuntimeError(f"{lang}: 对话 {d} 没有可用音色（亲密类={intimate}）")
             for _ in range(len(pool)):
@@ -547,12 +558,16 @@ def make_engine(lang, steps):
     return tts_engines.make(kind, steps)
 
 
-def style_kw(eng, row):
-    """能表现语气的引擎（eng.styled）：按台词场景给说法（耳语/喘/叹气/调情带笑），换参考片段、加非语言标签。"""
-    if not getattr(eng, "styled", False):
-        return {}
-    import tts_engines
-    return {"style": tts_engines.line_style(row)}
+def style_kw(eng, row, rate=None):
+    """能表现语气的引擎（eng.styled）：按台词场景给说法（耳语/喘/叹气/调情带笑），换参考片段、加非语言标签。
+    没有时长控制的引擎（eng.tempo_post）：把语速档的倍率传进去，由引擎合成后变速（n 档 1.0 不动）。"""
+    kw = {}
+    if getattr(eng, "styled", False):
+        import tts_engines
+        kw["style"] = tts_engines.line_style(row)
+    if rate and getattr(eng, "tempo_post", False) and RATE_MULT[rate] != 1.0:
+        kw["tempo"] = RATE_MULT[rate]
+    return kw
 
 
 def save_wav16k(audio, sr, path):
@@ -731,6 +746,10 @@ NEW_SETS = {"dev", "held", "held2"}   # 入口测试的新台词（见文件头�
 
 def line_rates(r):
     # D-011：SYNTH_CATS / SYNTH_RATES 只合成这几类台词、这几档语速（换引擎重合成一批对比用，如 intimate,date,daily + n）
+    # SYNTH_NOBATCH：不合成这几批台词（台词行的 batch 字段，如 d011-6 = scripts_pending 里只打算用新引擎合成的英语扩充）
+    nb = os.environ.get("SYNTH_NOBATCH")
+    if nb and (r.get("batch") or "") in nb.split(","):
+        return []
     cats, rates = os.environ.get("SYNTH_CATS"), os.environ.get("SYNTH_RATES")
     if cats:
         return [k for k in rates.split(",") if k in RATE_MULT] if (r.get("cat") or "") in cats.split(",") and rates \
@@ -740,7 +759,7 @@ def line_rates(r):
 
 def _line_rates(r):
     if r.get("set") in NEW_SETS:
-        return ["n"] if row_intimate(r) else []
+        return ["n"]   # D-011 第 6 项：同组里的普通对照对话也合成（量“纯普通对话被判成人话”要有录音），仍只常速一档
     return ["n", "f"] + (["vf"] if r.get("cat") == "fast" else [])
 
 
@@ -863,8 +882,8 @@ def synth_lang(args):
         print(f"  边合成边回听：{ASR_NAME}；整句没对上（错一半以上）的换随机种子重做一次，取错得少的", flush=True)
 
     if hasattr(eng, "selfcheck") and rows:
-        r0 = rows[len(rows) // 2]
-        v0 = amap[(r0["dlg"], r0["spk"])]
+        r0 = next((r for r in rows[len(rows) // 2:] + rows if amap[(r["dlg"], r["spk"])]), rows[0])
+        v0 = amap[(r0["dlg"], r0["spk"])] or voices[0]
         t0 = spoken(r0["text"], lang)
         eng.selfcheck(t0, lang, v0, os.path.join(rdir, v0["wav"]), SEED, target_seconds(eng.weight(t0), target))
 
@@ -891,6 +910,9 @@ def synth_lang(args):
     for ji, (r, k) in enumerate(jobs, 1):
         oid = f"{r['id']}@{k}"
         v = amap[(r["dlg"], r["spk"])]
+        if v is None:
+            failed.append({"id": oid, "text": r["text"], "voice": "", "error": "没有可确认成年的音色，不合成"})
+            continue
         rel = f"wav/{oid}.wav"
         path = os.path.join(odir, rel)
         ref_wav = os.path.join(rdir, v["wav"])
@@ -917,7 +939,7 @@ def synth_lang(args):
                "zh": r.get("zh", ""), "en": r.get("en", ""), "keys": r.get("keys", []), "dlg": r["dlg"],
                "spk": r["spk"], "rate": k, "voice": v["id"], "gender": v.get("gender"), "dur": 0.0, "wav": rel,
                "speed": round(speed, 2), "spoken": txt, "model": eng.name, "gen": sig}
-        if style_kw(eng, r):
+        if style_kw(eng, r).get("style"):
             row["say"] = style_kw(eng, r)["style"]
         for extra in ("src", "topic", "set", "scene", "x"):
             if r.get(extra) is not None and r.get(extra) != "":
@@ -928,9 +950,9 @@ def synth_lang(args):
             tmp = path + f".try{attempt}.wav"
             try:
                 if args.mode == "dur":
-                    audio, sr = eng.synth(txt, lang, v, ref_wav, seed, duration=exp, **style_kw(eng, r))
+                    audio, sr = eng.synth(txt, lang, v, ref_wav, seed, duration=exp, **style_kw(eng, r, k))
                 else:   # speed：按参考片段语速估时长（OmniVoice 默认做法）
-                    audio, sr = eng.synth(txt, lang, v, ref_wav, seed, speed=RATE_MULT[k], **style_kw(eng, r))
+                    audio, sr = eng.synth(txt, lang, v, ref_wav, seed, speed=RATE_MULT[k], **style_kw(eng, r, k))
                 dur = save_wav16k(audio, sr, tmp)
             except Exception as e:  # noqa
                 print(f"    !! {oid} 第 {attempt + 1} 次：{type(e).__name__}: {str(e)[:200]}", flush=True)

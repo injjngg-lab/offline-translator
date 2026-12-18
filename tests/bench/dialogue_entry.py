@@ -31,7 +31,7 @@ import intimacy_score  # noqa: E402
 import intimacy_ft  # noqa: E402
 import segment  # noqa: E402
 
-LANGS = ("en", "ja", "vi", "lo", "th", "zh", "ko")  # 重点五语在前（R25）
+LANGS = ("en", "ja", "vi", "lo", "th", "zh", "ko", "hi")  # 重点五语在前（R25）；D-011 第 6 项加印地语入口台词
 FOCUS = ("en", "ja", "vi", "lo", "th", "zh")  # 用户 12-15 12:29：中文同为重点
 SCRIPT_DIRS = (ROOT / "tests" / "speech_e2e" / "scripts", ROOT / "tests" / "asian4" / "scripts")
 BASELINE = ROOT / "tests" / "acceptance" / "baseline.json"

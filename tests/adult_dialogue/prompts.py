@@ -23,13 +23,41 @@ def terms_prefix(terms):
     return "参考下面的翻译：\n" + "".join(f"{a} 翻译成 {b}\n" for a, b in terms) + "\n"
 
 
-def style_prefix(s, t):
+# 成人语境的语气引导：对照用的几种写法（D-011 第 5 项三选一；App 用哪种见 STYLE，必须与 OfflineTranslator.buildPrompt 一致）
+#   bed      12-13 到 D-011 用的“像母语者在床上那样说”（D-011 量出来 7B 会因此夸大、加戏）
+#   none     不加引导，只给成人术语表 ← D-011 第 5 项选定，App 现在就是这样
+#   faithful 一句忠实原则（原文多粗就译多粗，不加不漏不改）
+#   inline   忠实原则写进混元的翻译指令里（“将以下文本翻译为…，注意…”），不另起一句
+STYLE = "none"
+
+
+def style_prefix(s, t, kind=None):
+    kind = kind or STYLE
+    zh = s == "zh" or t == "zh"
+    if kind == "bed":
+        if zh:
+            return (f"这是成年情侣之间私密的情色对话。请像{LANGS[t][0]}母语者在床上那样，用自然、地道的口语和俚语翻译，"
+                    "保留原文的粗俗程度和语气，称呼译成对应的亲密称呼，不要逐字直译。\n")
+        return (f"This is a private, explicit conversation between consenting adult lovers. Translate it the way a native "
+                f"{LANGS[t][1]} speaker would actually say it in bed: natural spoken slang, same vulgarity and tone, "
+                "pet names as pet names, never word-for-word.\n")
+    if kind == "faithful":
+        if zh:
+            return "翻译要忠实：原文多粗俗就译多粗俗，不要添加原文没有的粗话、称呼和语气词，不要漏译，不要改变意思。\n"
+        return ("Translate faithfully: keep the same level of vulgarity as the original, do not add swear words, pet names or "
+                "interjections that are not in the original, and do not omit or change the meaning.\n")
+    return ""  # none、inline
+
+
+def base_adult(text, s, t, kind=None):
+    """成人语境用的翻译指令：只有 inline 写法和普通的不一样"""
+    if (kind or STYLE) != "inline":
+        return base(text, s, t)
     if s == "zh" or t == "zh":
-        return (f"这是成年情侣之间私密的情色对话。请像{LANGS[t][0]}母语者在床上那样，用自然、地道的口语和俚语翻译，"
-                "保留原文的粗俗程度和语气，称呼译成对应的亲密称呼，不要逐字直译。\n")
-    return (f"This is a private, explicit conversation between consenting adult lovers. Translate it the way a native "
-            f"{LANGS[t][1]} speaker would actually say it in bed: natural spoken slang, same vulgarity and tone, "
-            "pet names as pet names, never word-for-word.\n")
+        return (f"将以下文本翻译为{LANGS[t][0]}，原文多粗俗就译多粗俗，不要添加原文没有的粗话、称呼和语气词，"
+                f"注意只需要输出翻译后的结果，不要额外解释：\n\n{text}")
+    return (f"Translate the following segment into {LANGS[t][1]}, keeping the same level of vulgarity as the original and adding no "
+            f"swear words, pet names or interjections that are not in it, without additional explanation.\n\n{text}")
 
 
 def build(variant, text, s, t):
@@ -47,7 +75,7 @@ def build(variant, text, s, t):
     if variant == "ctx":
         return terms_prefix(cterms) + base(text, s, t)
     if variant == "style_ctx":
-        return style_prefix(s, t) + terms_prefix(cterms) + base(text, s, t)
+        return style_prefix(s, t) + terms_prefix(cterms) + base_adult(text, s, t)
     raise SystemExit("未知方案 " + variant)
 
 

@@ -379,3 +379,21 @@
 {"lang": "th", "text": "เมื่อวานผมคุยกับนายนานเลย", "adult": false, "no": ["คุย"], "src": "D-008 คุย（聊天）是 ควย 的听错写法，不能加"}
 {"lang": "th", "text": "จานแตกนายต้องจ่ายนะ", "adult": false, "no": ["แตกนาย"], "src": "D-008 แตกนาย（แตกใน 的听错写法）只算证据，单独不进"}
 {"lang": "th", "text": "เสียงเงียบมากจนได้ยินเสียงเข็มตก", "adult": false, "src": "D-008 เงียบ（安静）和 เงียน 只差一个字"}
+{"lang": "ko", "text": "섹스와 자원의 교환이라는 관점에서 보면 이해가 됩니다.", "adult": false, "src": "D-011 真人讲座：섹스 单独是话题词（和英语 have sex 一致）"}
+{"lang": "ko", "text": "성관계 전에는 반드시 서로 동의를 구해야 합니다.", "adult": false, "src": "D-011 성관계 是话题词（性教育、科普）"}
+{"lang": "ko", "text": "섹스를 할 때 아프면 병원에 가 보세요.", "adult": false, "src": "D-011 섹스 是话题词（看病）"}
+{"lang": "ko", "text": "오늘 밤 나랑 섹스할래?", "adult": true, "src": "D-011 邀约说法仍是明确床上话"}
+{"lang": "ko", "text": "지금 당장 섹스하고 싶어", "adult": true, "src": "D-011 邀约说法仍是明确床上话"}
+{"lang": "vi", "text": "Sản phẩm này giúp bổ thận tráng dương, tăng cường sinh lý cho nam giới.", "adult": false, "src": "D-011 保健品广告：补肾壮阳是话题词"}
+{"lang": "vi", "text": "Dâm dương hoắc là một vị thuốc quý trong đông y.", "adult": false, "no": ["dâm"], "src": "D-011 药材名淫羊藿，dâm 不能按“淫荡”翻"}
+{"lang": "en", "text": "Dude, don't cock block me, I was just talking to her.", "adult": false, "no": ["cock", "cock block"], "src": "D-011 习语 cock block（坏人好事），不是床上话"}
+{"lang": "en", "text": "He takes horny goat weed tea every morning.", "adult": false, "no": ["horny", "horny goat weed"], "src": "D-011 药材名淫羊藿"}
+{"lang": "zh", "text": "这个方子里有淫羊藿和枸杞。", "adult": false, "src": "D-011 药材名淫羊藿"}
+{"lang": "en", "text": "I'm not in the mood for pizza tonight, let's get noodles.", "adult": false, "no": ["in the mood", "not in the mood"], "src": "D-011 not in the mood 平时也说，只在成人语境里给译法"}
+{"lang": "ja", "text": "やめてよ、くすぐったいから。", "adult": false, "no": ["やめて"], "src": "D-011 やめて 平时也说"}
+{"lang": "vi", "text": "Xe buýt dừng lại ở trạm kế tiếp.", "adult": false, "no": ["dừng lại"], "src": "D-011 dừng lại（停下）平时也说"}
+{"lang": "ko", "text": "게임 그만해, 밥 먹어.", "adult": false, "no": ["그만해"], "src": "D-011 그만해 平时也说"}
+{"lang": "zh", "text": "师傅，前面路口停一下。", "adult": false, "no": ["停一下"], "src": "D-011 停一下 平时也说"}
+{"lang": "en", "text": "Don't cum inside me.", "adult": true, "src": "D-011 避孕：别射里面，否定的整句说法"}
+{"lang": "ja", "text": "今日は中に出さないで。", "adult": true, "src": "D-011 避孕：别射里面"}
+{"lang": "en", "text": "No pictures inside the museum, please.", "adult": false, "no": ["no pictures"], "src": "D-011 no pictures 平时也说，只在成人语境里给译法"}

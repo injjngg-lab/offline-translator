@@ -301,13 +301,13 @@ std::string TranslatorEngine::generate_tokens(const std::string &user_prompt, in
     std::vector<llama_token> tokens(n_prompt);
     llama_tokenize(vocab_, prompt.c_str(), (int32_t) prompt.size(), tokens.data(), n_prompt, true, true);
 
-    // 复用留在 KV 缓存里的公共前缀（聊天模板 + 成人语气引导 + “将以下文本翻译为…”说明，同方向每句都一样），
+    // 复用留在 KV 缓存里的公共前缀（聊天模板 + “将以下文本翻译为…”说明，同方向每句都一样；D-011 前成人语境还多一段语气引导），
     // 只计算后面不同的部分：短句的提示词有一大半是这段固定前缀，7B 读提示词的时间能省一半以上。
     // 至少留最后一个 token 重新计算，才能拿到下一个 token 的概率。
     llama_memory_t mem = llama_get_memory(ctx_);
     int s_id = 0, n_keep = 0;
     if (reuse_prefix_) {
-        // 公共前缀够长（占这句提示词三分之一以上，同方向的语气引导和说明都接上了）就接着用那一份；
+        // 公共前缀够长（占这句提示词三分之一以上，同方向的说明接上了）就接着用那一份；
         // 只接上聊天模板开头那几个 token 时，说明换了方向或换了上文：改用最不值钱的一份（接上的最少、最久没用），
         // 把另一个方向的缓存留着，下次换回来还能接上
         int k_of[kSlots] = {0};

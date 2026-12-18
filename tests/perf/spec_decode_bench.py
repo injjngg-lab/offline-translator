@@ -23,7 +23,7 @@ import time
 
 NAMES = {"zh": ("中文", "Chinese"), "en": ("英语", "English")}
 
-# (原文, 源语言, 目标语言, 长度档, 是否带成人语气引导)
+# (原文, 源语言, 目标语言, 长度档, 是否成人语境——D-011 前成人语境多一段语气引导，现在提示词一样)
 CASES = [
     # 短句
     ("Where is the restroom?", "en", "zh", "short", False),
@@ -75,9 +75,8 @@ CASES = [
 
 
 def style_prefix(tgt):
-    # 和 App 的 AdultContext.stylePrefix（中文提示词那一版）一致
-    return (f"这是成年情侣之间私密的情色对话。请像{NAMES[tgt][0]}母语者在床上那样，用自然、地道的口语和俚语翻译，"
-            "保留原文的粗俗程度和语气，称呼译成对应的亲密称呼，不要逐字直译。\n")
+    # D-011 第 5 项起 App 在成人语境不再加语气引导（提示词和普通对话一样，只多成人术语表），这里跟着不加
+    return ""
 
 
 def prompt(text, src, tgt, adult):

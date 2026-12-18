@@ -14,7 +14,12 @@
   mt_first_token_ms   翻译首字：3 个短句（和 PerfBenchmarkTest 同一组句子，Hy-MT3-1.8B Q4_K_M）
   mt_short_ms         翻译一个短句的平均总耗时
   mt_medium_ms        翻译一个中等长度句子的平均总耗时
-  mt_alt_first_ms     亲密对话两人来回说（中→英、英→中轮流，带成人语气引导）时译文首字（D-008 起：按方向各留一份提示词缓存）
+  mt_alt_first_ms     亲密对话两人来回说（中→英、英→中轮流）时译文首字（D-008 起：按方向各留一份提示词缓存；
+                      D-011 第 5 项起成人语境不再加语气引导，--adult-style 按原来带引导的提示词量，用来前后对比）
+  mt_adult_prompt_tokens 亲密对话每句提示词的词元数（去掉语气引导后每句少读多少）
+  mt_alt_fresh_tokens 其中接不上缓存、要现读的词元数（越少越快；mt_alt_reused_tokens 随提示词长短变，只作参考）
+  mt_adult_enter_first_ms 普通对话说着说着进入亲密对话：进入后头两句（两个方向各一句）的译文首字
+                      （带引导时这两句要先把引导读一遍；不带时提示词开头和普通对话一样，直接接上缓存）
   text_ready_est_ms   估算：说完到整句译文出完 = 停顿判断 + 识别（提前识别命中时省掉，最多省 0.5 秒）+ 一个短句翻译
   source_shown_est_ms 估算：说完到屏幕上出现原文（D-010 起：提前识别命中时“停顿时先显示灰字”，提前那路切出 + 识别就显示）
   first_shown_est_ms  估算：说完到屏幕上出现译文第一个字（同上，灰字也算；--no-preview 是关掉灰字时的口径）
@@ -40,7 +45,7 @@ MEDIUM = [
     ("The restaurant is closed on Mondays, but you can come back tomorrow after six.", "en", "zh"),
 ]
 NAMES = {"zh": ("中文", "Chinese"), "en": ("英语", "English")}
-# 亲密对话里两人轮流说（中→英、英→中交替），提示词前面带成人语气引导（和 AdultContext.stylePrefix 一样）
+# 亲密对话里两人轮流说（中→英、英→中交替）。D-011 第 5 项起 App 不加语气引导；--adult-style 时前面带原来那段引导
 ALT = [("宝贝，我今晚好想你。", "zh", "en"), ("Come here, I want you so bad.", "en", "zh"),
        ("你身上好香，别停下来。", "zh", "en"), ("Kiss me slower, baby.", "en", "zh"),
        ("抱紧我，今晚别走了。", "zh", "en"), ("You're driving me crazy tonight.", "en", "zh"),
@@ -72,7 +77,12 @@ def prompt(text, src, tgt):
     return f"Translate the following segment into {NAMES[tgt][1]}, without additional explanation.\n\n{text}"
 
 
+ADULT_STYLE = False  # --adult-style：按 D-011 第 5 项之前的提示词量（成人语境前面多一段语气引导）
+
+
 def style_prefix(tgt):
+    if not ADULT_STYLE:
+        return ""
     return (f"这是成年情侣之间私密的情色对话。请像{NAMES[tgt][0]}母语者在床上那样，用自然、地道的口语和俚语翻译，"
             "保留原文的粗俗程度和语气，称呼译成对应的亲密称呼，不要逐字直译。\n")
 
@@ -94,9 +104,12 @@ def main():
     ap.add_argument("--early-mt", action="store_true", help="提前识别命中后连翻译也提前做（D-006 起）")
     ap.add_argument("--no-preview", dest="preview", action="store_false",
                     help="关掉“停顿时先显示灰字”（D-010 前的口径：确认说完才显示）")
+    ap.add_argument("--adult-style", action="store_true", help="成人语境按原来带语气引导的提示词量（D-011 第 5 项前的口径，对比用）")
     ap.add_argument("--reps", type=int, default=3)
     ap.add_argument("--out", default="perf-host.json")
     a = ap.parse_args()
+    global ADULT_STYLE
+    ADULT_STYLE = a.adult_style
     import sherpa_onnx
     m = {}
     m["ref_cpu_ms"] = metric("ms", ref_cpu_ms(), "固定参照计算（单核纯 Python）；比较时各项除以它")
@@ -167,9 +180,22 @@ def main():
         p = subprocess.run([a.mt_cli, a.mt_model, a.threads], input="\n".join(l.replace("\n", "\\n") for l in alt) + "\n",
                            capture_output=True, text=True, timeout=3600)
         outs = [json.loads(l) for l in p.stdout.splitlines() if l.startswith("{\"out")][2:]
-        m["mt_alt_first_ms"] = metric("ms", [r["first_ms"] for r in outs],
-                                      f"亲密对话中英轮流说时译文首字（带成人语气引导，{a.threads} 线程）")
+        how = "带原来的成人语气引导" if ADULT_STYLE else "不加语气引导"
+        m["mt_alt_first_ms"] = metric("ms", [r["first_ms"] for r in outs], f"亲密对话中英轮流说时译文首字（{how}，{a.threads} 线程）")
         m["mt_alt_reused_tokens"] = metric("tok", [r.get("n_reused", 0) for r in outs], "其中接上缓存、不用重算的提示词 token 数")
+        m["mt_adult_prompt_tokens"] = metric("tok", [r.get("n_prompt", 0) for r in outs], f"亲密对话每句提示词的词元数（{how}）")
+        m["mt_alt_fresh_tokens"] = metric("tok", [r.get("n_prompt", 0) - r.get("n_reused", 0) for r in outs],
+                                          "亲密对话每句接不上缓存、要现读的提示词词元数（越少越快）")
+        # 普通对话 → 进入亲密对话：每轮先各方向说一句普通话（缓存里是普通提示词），再各方向说一句亲密话，量后两句的首字
+        seq = [prompt(*SHORT[1]), prompt(*SHORT[0])]
+        for i in range(a.reps):
+            seq += [prompt(*SHORT[1]), prompt(*SHORT[0])]
+            seq += [style_prefix(t) + prompt(x, f, t) for x, f, t in ALT[2 * i % len(ALT):2 * i % len(ALT) + 2]]
+        p = subprocess.run([a.mt_cli, a.mt_model, a.threads], input="\n".join(l.replace("\n", "\\n") for l in seq) + "\n",
+                           capture_output=True, text=True, timeout=3600)
+        outs = [json.loads(l) for l in p.stdout.splitlines() if l.startswith("{\"out")][2:]
+        m["mt_adult_enter_first_ms"] = metric("ms", [r["first_ms"] for i, r in enumerate(outs) if i % 4 >= 2],
+                                              f"普通对话进入亲密对话后头两句的译文首字（{how}）")
         asr = m["asr_zh_ms"]["value"]
         lead = a.early_lead * 1000
         short, first = m["mt_short_ms"]["value"], m["mt_first_token_ms"]["value"]

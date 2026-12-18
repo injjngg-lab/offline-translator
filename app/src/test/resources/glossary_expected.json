@@ -2177,7 +2177,7 @@
   "src": "ko",
   "tgt": "vi",
   "adult": true,
-  "is_adult": true,
+  "is_adult": false,
   "terms": [
    [
     "성행위",
@@ -2357,15 +2357,15 @@
   "terms": [
    [
     "가슴 좀 만져",
-    "奶子"
-   ],
-   [
-    "빨아줘",
-    "口交"
+    "胸"
    ],
    [
     "젖꼭지",
     "乳头"
+   ],
+   [
+    "빨아줘",
+    "吸"
    ]
   ]
  },
@@ -3267,7 +3267,7 @@
   "terms": [
    [
     "em lên trên",
-    "坐上来自己动"
+    "到上面来"
    ],
    [
     "nhấp đi",
@@ -3400,7 +3400,7 @@
   "terms": [
    [
     "舔我下面",
-    "liếm bướm em"
+    "liếm dưới cho em"
    ]
   ]
  },
@@ -3413,7 +3413,7 @@
   "terms": [
    [
     "舔我下面",
-    "liếm bướm em"
+    "liếm dưới cho em"
    ],
    [
     "就是那里",
@@ -3487,7 +3487,7 @@
    ],
    [
     "慢点",
-    "nhẹ thôi"
+    "từ từ thôi"
    ]
   ]
  },
@@ -3688,6 +3688,10 @@
   "terms": [
    [
     "ขึ้นมาข้างบน",
+    "到上面来"
+   ],
+   [
+    "ขย่มให้",
     "坐上来自己动"
    ]
   ]
@@ -3898,7 +3902,7 @@
   "terms": [
    [
     "用力",
-    "กระแทกแรงๆ"
+    "แรงอีก"
    ],
    [
     "别停",
@@ -4318,7 +4322,7 @@
    ],
    [
     "slow down",
-    "살살 해 줘"
+    "천천히"
    ]
   ]
  },
@@ -4465,10 +4469,14 @@
   "src": "ja",
   "tgt": "en",
   "adult": true,
-  "is_adult": false,
+  "is_adult": true,
   "terms": [
    [
     "上に乗って",
+    "get on top"
+   ],
+   [
+    "腰振って",
     "ride"
    ]
   ]
@@ -4516,7 +4524,7 @@
   "terms": [
    [
     "めちゃくちゃにして",
-    "fuck me harder"
+    "wreck me"
    ],
    [
     "ご主人様",
@@ -4851,7 +4859,7 @@
   "terms": [
    [
     "em lên trên",
-    "ride"
+    "get on top"
    ],
    [
     "nhấp đi",
@@ -5389,7 +5397,7 @@
   "terms": [
    [
     "eat you out",
-    "เลียหี"
+    "เลียข้างล่างให้"
    ]
   ]
  },
@@ -5402,7 +5410,7 @@
   "terms": [
    [
     "eat you out",
-    "เลียหี"
+    "เลียข้างล่างให้"
    ]
   ]
  },
@@ -5473,7 +5481,7 @@
    ],
    [
     "harder",
-    "กระแทกแรงๆ"
+    "แรงอีก"
    ]
   ]
  },
@@ -5613,8 +5621,8 @@
   "tgt": "en",
   "terms": [
    [
-    "爸爸的鸡巴",
-    "daddy's cock"
+    "喜不喜欢爸爸的鸡巴",
+    "do you like daddy's cock"
    ]
   ]
  },
@@ -5626,8 +5634,8 @@
   "is_adult": true,
   "terms": [
    [
-    "爸爸的鸡巴",
-    "daddy's cock"
+    "喜不喜欢爸爸的鸡巴",
+    "do you like daddy's cock"
    ]
   ]
  },
@@ -5916,7 +5924,7 @@
   "terms": [
    [
     "bend over",
-    "撅起来"
+    "弯下腰"
    ]
   ]
  },
@@ -6387,7 +6395,11 @@
   "is_adult": true,
   "terms": [
    [
-    "không có bao em",
+    "không có bao",
+    "不戴套"
+   ],
+   [
+    "mang bao vô",
     "戴套"
    ]
   ]
@@ -7767,19 +7779,14 @@
   "text": "Arch your back.",
   "src": "en",
   "tgt": "zh",
-  "terms": [
-   [
-    "arch your back",
-    "腰塌下去"
-   ]
-  ]
+  "terms": []
  },
  {
   "text": "Arch your back.",
   "src": "en",
   "tgt": "zh",
   "adult": true,
-  "is_adult": true,
+  "is_adult": false,
   "terms": [
    [
     "arch your back",
@@ -7869,7 +7876,7 @@
   "terms": [
    [
     "slow down",
-    "轻点"
+    "慢点"
    ]
   ]
  },
@@ -7912,7 +7919,7 @@
   "terms": [
    [
     "再用力",
-    "더 세게 박아 줘"
+    "더 세게"
    ],
    [
     "别停",
@@ -8177,7 +8184,7 @@
   "terms": [
    [
     "舔我下面",
-    "アソコ舐めてあげる"
+    "アソコ舐めて"
    ]
   ]
  },
@@ -8194,7 +8201,7 @@
    ],
    [
     "舔我下面",
-    "アソコ舐めてあげる"
+    "アソコ舐めて"
    ]
   ]
  },
@@ -8486,7 +8493,7 @@
   "terms": [
    [
     "用力点",
-    "กระแทกแรงๆ"
+    "แรงอีก"
    ],
    [
     "别停",
@@ -8844,10 +8851,6 @@
    [
     "get on all fours",
     "四つん這いになって"
-   ],
-   [
-    "arch your back",
-    "腰反らして"
    ]
   ]
  },
@@ -9906,7 +9909,7 @@
   "terms": [
    [
     "舔我下面",
-    "liếm bướm em"
+    "liếm dưới cho em"
    ]
   ]
  },
@@ -9923,7 +9926,7 @@
    ],
    [
     "舔我下面",
-    "liếm bướm em"
+    "liếm dưới cho em"
    ]
   ]
  },
@@ -10669,7 +10672,7 @@
   "terms": [
    [
     "bend over",
-    "chổng mông lên"
+    "cúi xuống"
    ]
   ]
  },
@@ -10893,7 +10896,7 @@
   "terms": [
    [
     "想要了",
-    "꼴려"
+    "하고 싶어"
    ],
    [
     "好湿",
@@ -11092,7 +11095,7 @@
   "terms": [
    [
     "想要了",
-    "เงี่ยน"
+    "อยากแล้ว"
    ],
    [
     "宝贝",
@@ -11209,7 +11212,7 @@
   "terms": [
    [
     "suck it",
-    "ちんぽしゃぶって"
+    "しゃぶって"
    ]
   ]
  },
@@ -11294,7 +11297,7 @@
   "terms": [
    [
     "harder",
-    "กระแทกแรงๆ"
+    "แรงอีก"
    ],
    [
     "baby",
@@ -14370,7 +14373,7 @@
   "terms": [
    [
     "자지 빨아 줘",
-    "给我口"
+    "吸我的鸡巴"
    ]
   ]
  },
@@ -14383,7 +14386,7 @@
   "terms": [
    [
     "자지 빨아 줘",
-    "给我口"
+    "吸我的鸡巴"
    ]
   ]
  },
@@ -15509,7 +15512,7 @@
    ],
    [
     "ຢາກໄດ້",
-    "饥渴"
+    "想要了"
    ]
   ]
  },
@@ -16440,7 +16443,7 @@
   "terms": [
    [
     "ຢາກໄດ້",
-    "饥渴"
+    "想要了"
    ],
    [
     "ສາວສອງ",
@@ -16471,7 +16474,7 @@
    ],
    [
     "ຢາກໄດ້",
-    "饥渴"
+    "想要了"
    ]
   ]
  },
@@ -16716,7 +16719,7 @@
    ],
    [
     "nằm sấp",
-    "撅起来"
+    "趴下"
    ]
   ]
  },
@@ -16933,7 +16936,7 @@
    ],
    [
     "ก้มลง",
-    "撅起来"
+    "弯下腰"
    ]
   ]
  },
@@ -16956,7 +16959,7 @@
    ],
    [
     "นอนคว่ำ",
-    "撅起来"
+    "趴下"
    ]
   ]
  },
@@ -16975,7 +16978,7 @@
   "terms": [
    [
     "นอนคว่ำ",
-    "撅起来"
+    "趴下"
    ],
    [
     "แข็งจัง",
@@ -17908,7 +17911,7 @@
    ],
    [
     "ນອນຂວ່ຳ",
-    "撅起来"
+    "趴下"
    ],
    [
     "ຊ້າໆ",
@@ -18796,7 +18799,7 @@
    ],
    [
     "ກົ້ມລົງ",
-    "撅起来"
+    "弯下腰"
    ]
   ]
  },
@@ -19069,7 +19072,7 @@
    ],
    [
     "ນອນຂວ່ຳ",
-    "撅起来"
+    "趴下"
    ],
    [
     "ກົດລົງ",
@@ -19743,5 +19746,357 @@
   "adult": true,
   "is_adult": false,
   "terms": []
+ },
+ {
+  "text": "섹스와 자원의 교환이라는 관점에서 보면 이해가 됩니다.",
+  "src": "ko",
+  "tgt": "zh",
+  "terms": [
+   [
+    "섹스",
+    "做爱"
+   ]
+  ]
+ },
+ {
+  "text": "섹스와 자원의 교환이라는 관점에서 보면 이해가 됩니다.",
+  "src": "ko",
+  "tgt": "zh",
+  "adult": true,
+  "is_adult": false,
+  "terms": [
+   [
+    "섹스",
+    "做爱"
+   ]
+  ]
+ },
+ {
+  "text": "성관계 전에는 반드시 서로 동의를 구해야 합니다.",
+  "src": "ko",
+  "tgt": "zh",
+  "terms": [
+   [
+    "성관계",
+    "做爱"
+   ]
+  ]
+ },
+ {
+  "text": "성관계 전에는 반드시 서로 동의를 구해야 합니다.",
+  "src": "ko",
+  "tgt": "zh",
+  "adult": true,
+  "is_adult": false,
+  "terms": [
+   [
+    "성관계",
+    "做爱"
+   ]
+  ]
+ },
+ {
+  "text": "섹스를 할 때 아프면 병원에 가 보세요.",
+  "src": "ko",
+  "tgt": "zh",
+  "terms": [
+   [
+    "섹스",
+    "做爱"
+   ]
+  ]
+ },
+ {
+  "text": "섹스를 할 때 아프면 병원에 가 보세요.",
+  "src": "ko",
+  "tgt": "zh",
+  "adult": true,
+  "is_adult": false,
+  "terms": [
+   [
+    "섹스",
+    "做爱"
+   ]
+  ]
+ },
+ {
+  "text": "오늘 밤 나랑 섹스할래?",
+  "src": "ko",
+  "tgt": "zh",
+  "terms": [
+   [
+    "섹스",
+    "做爱"
+   ]
+  ]
+ },
+ {
+  "text": "오늘 밤 나랑 섹스할래?",
+  "src": "ko",
+  "tgt": "zh",
+  "adult": true,
+  "is_adult": true,
+  "terms": [
+   [
+    "섹스",
+    "做爱"
+   ]
+  ]
+ },
+ {
+  "text": "지금 당장 섹스하고 싶어",
+  "src": "ko",
+  "tgt": "zh",
+  "terms": [
+   [
+    "섹스하고 싶어",
+    "做爱"
+   ]
+  ]
+ },
+ {
+  "text": "지금 당장 섹스하고 싶어",
+  "src": "ko",
+  "tgt": "zh",
+  "adult": true,
+  "is_adult": true,
+  "terms": [
+   [
+    "섹스하고 싶어",
+    "做爱"
+   ]
+  ]
+ },
+ {
+  "text": "Sản phẩm này giúp bổ thận tráng dương, tăng cường sinh lý cho nam giới.",
+  "src": "vi",
+  "tgt": "zh",
+  "terms": []
+ },
+ {
+  "text": "Sản phẩm này giúp bổ thận tráng dương, tăng cường sinh lý cho nam giới.",
+  "src": "vi",
+  "tgt": "zh",
+  "adult": true,
+  "is_adult": false,
+  "terms": []
+ },
+ {
+  "text": "Dâm dương hoắc là một vị thuốc quý trong đông y.",
+  "src": "vi",
+  "tgt": "zh",
+  "terms": []
+ },
+ {
+  "text": "Dâm dương hoắc là một vị thuốc quý trong đông y.",
+  "src": "vi",
+  "tgt": "zh",
+  "adult": true,
+  "is_adult": false,
+  "terms": []
+ },
+ {
+  "text": "Dude, don't cock block me, I was just talking to her.",
+  "src": "en",
+  "tgt": "zh",
+  "terms": []
+ },
+ {
+  "text": "Dude, don't cock block me, I was just talking to her.",
+  "src": "en",
+  "tgt": "zh",
+  "adult": true,
+  "is_adult": false,
+  "terms": []
+ },
+ {
+  "text": "He takes horny goat weed tea every morning.",
+  "src": "en",
+  "tgt": "zh",
+  "terms": []
+ },
+ {
+  "text": "He takes horny goat weed tea every morning.",
+  "src": "en",
+  "tgt": "zh",
+  "adult": true,
+  "is_adult": false,
+  "terms": []
+ },
+ {
+  "text": "这个方子里有淫羊藿和枸杞。",
+  "src": "zh",
+  "tgt": "en",
+  "terms": []
+ },
+ {
+  "text": "这个方子里有淫羊藿和枸杞。",
+  "src": "zh",
+  "tgt": "en",
+  "adult": true,
+  "is_adult": false,
+  "terms": []
+ },
+ {
+  "text": "I'm not in the mood for pizza tonight, let's get noodles.",
+  "src": "en",
+  "tgt": "zh",
+  "terms": []
+ },
+ {
+  "text": "I'm not in the mood for pizza tonight, let's get noodles.",
+  "src": "en",
+  "tgt": "zh",
+  "adult": true,
+  "is_adult": false,
+  "terms": [
+   [
+    "not in the mood",
+    "没心情"
+   ]
+  ]
+ },
+ {
+  "text": "やめてよ、くすぐったいから。",
+  "src": "ja",
+  "tgt": "zh",
+  "terms": []
+ },
+ {
+  "text": "やめてよ、くすぐったいから。",
+  "src": "ja",
+  "tgt": "zh",
+  "adult": true,
+  "is_adult": false,
+  "terms": [
+   [
+    "やめて",
+    "停下"
+   ]
+  ]
+ },
+ {
+  "text": "Xe buýt dừng lại ở trạm kế tiếp.",
+  "src": "vi",
+  "tgt": "zh",
+  "terms": []
+ },
+ {
+  "text": "Xe buýt dừng lại ở trạm kế tiếp.",
+  "src": "vi",
+  "tgt": "zh",
+  "adult": true,
+  "is_adult": false,
+  "terms": [
+   [
+    "dừng lại",
+    "停下"
+   ]
+  ]
+ },
+ {
+  "text": "게임 그만해, 밥 먹어.",
+  "src": "ko",
+  "tgt": "zh",
+  "terms": []
+ },
+ {
+  "text": "게임 그만해, 밥 먹어.",
+  "src": "ko",
+  "tgt": "zh",
+  "adult": true,
+  "is_adult": false,
+  "terms": [
+   [
+    "그만해",
+    "停下"
+   ]
+  ]
+ },
+ {
+  "text": "师傅，前面路口停一下。",
+  "src": "zh",
+  "tgt": "en",
+  "terms": []
+ },
+ {
+  "text": "师傅，前面路口停一下。",
+  "src": "zh",
+  "tgt": "en",
+  "adult": true,
+  "is_adult": false,
+  "terms": [
+   [
+    "停一下",
+    "stop"
+   ]
+  ]
+ },
+ {
+  "text": "Don't cum inside me.",
+  "src": "en",
+  "tgt": "zh",
+  "terms": [
+   [
+    "don't cum inside",
+    "别射里面"
+   ]
+  ]
+ },
+ {
+  "text": "Don't cum inside me.",
+  "src": "en",
+  "tgt": "zh",
+  "adult": true,
+  "is_adult": true,
+  "terms": [
+   [
+    "don't cum inside",
+    "别射里面"
+   ]
+  ]
+ },
+ {
+  "text": "今日は中に出さないで。",
+  "src": "ja",
+  "tgt": "zh",
+  "terms": [
+   [
+    "中に出さないで",
+    "别射里面"
+   ]
+  ]
+ },
+ {
+  "text": "今日は中に出さないで。",
+  "src": "ja",
+  "tgt": "zh",
+  "adult": true,
+  "is_adult": true,
+  "terms": [
+   [
+    "中に出さないで",
+    "别射里面"
+   ]
+  ]
+ },
+ {
+  "text": "No pictures inside the museum, please.",
+  "src": "en",
+  "tgt": "zh",
+  "terms": []
+ },
+ {
+  "text": "No pictures inside the museum, please.",
+  "src": "en",
+  "tgt": "zh",
+  "adult": true,
+  "is_adult": false,
+  "terms": [
+   [
+    "no pictures",
+    "不许拍照"
+   ]
+  ]
  }
 ]

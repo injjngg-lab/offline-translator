@@ -1,2 +1,4 @@
-改动这个文件并推送到 claude/project-thread-1ma9h8 就会触发“成人翻译忠实度：带/不带语气引导（7B 及去审查版）”（.github/workflows/adult-faithful.yml，结果上传 release adult-eval，文件名前缀 faithful-）。
+改动这个文件并推送到 claude/project-thread-1ma9h8 就会触发“成人翻译忠实度：语气引导几种写法对照（7B）”（.github/workflows/adult-faithful.yml，结果上传 release adult-eval，文件名前缀 faithful-）。
 2026-12-17 D-011 第 3 项：Hy-MT3-7B 带/不带语气引导 + 7B 去审查版（heresy）带引导，开发集 cases + 盲测 heldout2。
+2026-12-17 D-011 第 5 项：Hy-MT3-7B 语气引导换成一句忠实原则（faithful）/ 写进翻译指令（inline），和现行（bed）、去掉（none，上一次已跑）对照。
+D-011 第 5 项：选定不加语气引导 + 强度对齐后的术语表，7B 跑 safety / cases / heldout2 / general（12-17）
