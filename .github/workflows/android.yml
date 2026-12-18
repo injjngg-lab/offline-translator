@@ -173,7 +173,7 @@ jobs:
           arch: x86_64
           cores: 4
           ram-size: 6144M
-          disk-size: 9G  # 模型推到 /data/local/tmp 再复制进 App 目录，要放两份（日语 HAAS 约 660MB）
+          disk-size: 12G  # 模型推到 /data/local/tmp 再复制进 App 目录，要放两份（日语 HAAS 约 660MB；D-010L 加了 VoxNexus 翻译+英语识别后 9G 不够）
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
