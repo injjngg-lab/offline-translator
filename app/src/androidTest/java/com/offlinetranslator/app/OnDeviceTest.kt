@@ -14,6 +14,7 @@ import com.offlinetranslator.app.mt.ContextScorerLoader
 import com.offlinetranslator.app.mt.IntimacyBridge
 import com.offlinetranslator.app.mt.LlamaBridge
 import com.offlinetranslator.app.mt.OfflineTranslator
+import com.offlinetranslator.app.mt.VnxBridge
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -227,6 +228,9 @@ class OnDeviceTest {
             log("MT $from->$to (${System.currentTimeMillis() - t} ms, partial updates=$partials): $out")
             assertTrue("译文为空：$from->$to", out.isNotBlank())
             assertTrue("译文应逐字显示", partials > 0)
+            // D-010L：这三个方向（普通对话）由 VoxNexus 小模型翻（CI 放好了 mt-vnx 包，模拟器上是不用 AVX 的通用版本）
+            log("MT $from->$to 用的模型：${mt.lastModel}（VoxNexus 可用=${VnxBridge.available}）")
+            if (VnxBridge.available) assertTrue("应由 VoxNexus 翻：${mt.lastModel}", mt.lastModel?.let { it.contains("vnx", true) || it.contains("voxnexus", true) } == true)
         }
 
         // 流式接口：逐 token 回调（含多字节汉字拼接）、首字耗时
