@@ -314,6 +314,8 @@ D-005 做完后的缺口分三块，排序按它们来：
 | 自动模式只看 Whisper | 越南语/泰语好了，中文外放/嘈杂掉 10 个点 | D-004 |
 | 老挝语：Omni 原版、Dolphin、Whisper 原版；泰文换写成老挝文；提示词加“老挝语” | 字错误率低的译文反而差；换写更差；提示无提升 | newlang、speech-e2e 记录 |
 | 老挝语按泰语类推启用“两处证据” | 普通句仍被凑成两处 | D-004 |
+| 英语识别把 cum 写成 come：给 come inside / gonna come / come in my / come on face 等短说法加变体 | 字幕+Tatoeba 254 万句里日常命中几十到几百句（come with me 431、going to come 306、come inside 84），只能加长说法 | D-013 第 3 项 |
+| 英语 clit 听成 clip：加 clip 变体 | 词表只有单词 clit，单个 clip 是日常词（视频、夹子），不加 | D-013 第 3 项 |
 | 日语 Parakeet、SenseVoice、reazon zipformer；Cohere nano、funasr-nano（日韩越输出全错） | 都不如 HAAS | asian4 记录 |
 | 用 ADD 给降级词补长说法 | 长说法配短译法会丢信息，改用“只触发不给译法” | D-004 |
 | 手机装 Hy-MT3-30B-A3B | 2026-11 官方新出的大模型，量化后也远超手机内存，只适合联网/电脑端 | [Hy-MT3](https://github.com/Tencent-Hunyuan/Hy-MT3)，12-15 查 |
@@ -422,6 +424,16 @@ D-005 做完后的缺口分三块，排序按它们来：
 - **不用低比特量化**：我们不是拿向量做检索排名，而是线性头读出一个分、再卡 off/veto 两个阈值——向量一变，阈值附近的句子就翻（实测 10–31 句），和“检索名次不变”是两回事；而且本机一点不快。
 - **用：打分线程 2 → 大核数（2–4）**：打分时翻译在等它（成人语境决定提示词），大核空着；线程数不改分数（2/4 线程原始分逐句相同）。
 - 没用：截短输入（会改分数，要重新校准）；只在拿不准时算（off 和 veto 两头都要这个分，见交付记录 D-012）。
+
+### D-013 第 3 项：英语从录音进入的识别听错容错（12-18 查）
+
+查了什么：OpenAI Whisper 的英语评测标准化（whisper/normalizers/english.py 的 EnglishTextNormalizer，第 477–479 行把 wanna/gotta/gonna 统一成 want to/got to/going to 再算错误率）——说明英语识别训练和评测文字都按标准拼写，识别出来的就是标准拼写；我们老挝/泰语已有的识别听错变体机制（gen_asr_variants.py：从明细学错误规律、生成候选、在普通语料上多触发 0 才加）；项目记忆 adult-entry-asr-tolerance.md；d011-synth2-en、d010-newlines、d011-synth3 三批 SenseVoice 英语明细按词对齐。
+
+取舍：
+- **用**：英语按“整词写法”学（英语按词匹配，没有声调类单字错），只学成人说法里的口语缩写和成人词，规则从别的两批明细学、synth3 只拿来评，规则门槛 ≥10% 且 ≥6 次、截断（di、lu）不算；变体至少两个词，普通语料（字幕 50 万 + Tatoeba 204 万）多触发 0 句，测试集普通台词命中一次就不加。写进同一份 asr_variants.json（en），只加数据，Python/App 不改代码。
+- **用**：先修量尺——识别结果没有现成的看上下文的分，本机和 CI 不设 INTIMACY_CLI 时“从录音进入”被系统性算低（干净 59% vs 手机口径 87%），audio_entry.py 加提醒；CI 装打分模型列为下一步。
+- **不用**：匹配前把 wanna/gonna 统一写法（要 Python+Kotlin 两边改、改原文一侧的判定，收益和加变体一样）；cum→come 的短说法（come inside、gonna come、come in my：字幕里几十到几百句日常话）；clit→clip（只有单词说法，clip 是日常词）；fuck→F（3%，不稳定）；lube→loop（5 次，loop up 有日常义）。
+- **结论**：词表能补的不多（贴近小声 +5 句），英语从录音没进的大头是前面几句听歪、热度没攒起来（干净 29/50），要靠识别本身或打分模型对口语写法/数字更稳。
 
 ### D-013 第 2 项：讨论句只因前文进入时要不要不给成人译法（12-18 查）
 
