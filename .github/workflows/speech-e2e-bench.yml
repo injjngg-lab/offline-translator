@@ -179,6 +179,22 @@ jobs:
       - uses: actions/download-artifact@v4
         continue-on-error: true
         with: { pattern: 'mt-${{ matrix.lang }}*', merge-multiple: true, path: in }   # 翻译分组并行时有 mt-<语言>-1、-2…
+      - name: 准备手机同款的看上下文打分模型（从录音进入要用；只给 ft-meta.json 接了打分模型的语言）
+        # D-013：不设 INTIMACY_CLI 时识别结果只有字面分，“从录音进入”比手机偏低（英语干净 59% vs 手机同款 87%）
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          FILES=$(python3 -c "
+          import json; m=json.load(open('app/src/main/assets/intimacy/ft-meta.json')); l=m.get('langs',{}).get('${{ matrix.lang }}')
+          print('' if l is None else (m['models'][l['model']]['file'] if l.get('model') else m['model']))")
+          if [ -z "$FILES" ]; then echo "这个语言没接打分模型，跳过"; exit 0; fi
+          mkdir -p /tmp/ftm
+          for f in $FILES; do gh release download model-mirror -R ${{ github.repository }} -p "$f" -D /tmp/ftm; done
+          ABIS="" ./scripts/fetch-deps.sh > /dev/null
+          cmake -S tests/host -B build-ft -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build build-ft -j$(nproc) --target intimacy_cli > /dev/null
+          ls -lh /tmp/ftm build-ft/intimacy_cli
+          echo "INTIMACY_CLI=$PWD/build-ft/intimacy_cli" >> "$GITHUB_ENV"
+          echo "INTIMACY_MODELS_DIR=/tmp/ftm" >> "$GITHUB_ENV"
       - name: 打分
         run: |
           python3 tests/speech_e2e/e2e_bench.py score --out-dir out-${{ matrix.lang }} $([ "${{ needs.plan.outputs.comet }}" = true ] && echo --comet) in/*.jsonl > /dev/null
