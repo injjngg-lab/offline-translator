@@ -28,9 +28,7 @@ adb shell rm -rf $TMP
 adb shell mkdir -p $TMP/models $TMP/testdata
 adb shell df -h /data
 # 老挝/印地/马来语的模型（约 1 GB）模拟器存储放不下，整机测试也用不到；它们在“真实模型测试”里用电脑版验证
-# intimacy-ft-asr1（中文/泰语的打分模型，D-013，130 MB）和 intimacy-ft 同结构同推理代码，整机测试只测 intimacy-ft 和越南语那份；
-# 多推它模拟器 9G 放不下（PR #27 推到 tts-zh 时 No space left on device）
-SKIP=" asr-lid-whisper-base asr-omni-300m tts-lo-mms intimacy-ft-asr1 "
+SKIP=" asr-lid-whisper-base asr-omni-300m tts-lo-mms "
 for d in "$MODELS"/*/; do
   id=$(basename "$d")
   [[ "$SKIP" == *" $id "* ]] && { echo "跳过模型 $id"; continue; }
