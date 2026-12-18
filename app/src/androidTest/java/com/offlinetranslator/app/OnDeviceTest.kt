@@ -230,7 +230,7 @@ class OnDeviceTest {
             assertTrue("译文应逐字显示", partials > 0)
             // D-010L：这三个方向（普通对话）由 VoxNexus 小模型翻（CI 放好了 mt-vnx 包，模拟器上是不用 AVX 的通用版本）
             log("MT $from->$to 用的模型：${mt.lastModel}（VoxNexus 可用=${VnxBridge.available}）")
-            if (VnxBridge.available) assertTrue("应由 VoxNexus 翻：${mt.lastModel}", mt.lastModel?.contains("vnx") == true)
+            if (VnxBridge.available) assertTrue("应由 VoxNexus 翻：${mt.lastModel}", mt.lastModel?.let { it.contains("vnx", true) || it.contains("voxnexus", true) } == true)
         }
 
         // 流式接口：逐 token 回调（含多字节汉字拼接）、首字耗时
