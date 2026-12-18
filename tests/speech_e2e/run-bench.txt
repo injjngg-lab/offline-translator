@@ -1,9 +1,10 @@
-langs=en
-label=d010l-vnx-en
+langs=zh
+label=d010l-qwen3-zh
 shards=3
 limit_real=600
 comet=true
-asr_override=en:standard=voxnexus-en
-# D-010L ①：英语标准档识别换 VoxNexus-ASR-en-24M（hims 同 1000 句日常 22.0 vs SenseVoice 24.4，RTF 0.017 vs 0.036）
-# 进整链路：真人+合成 × 干净/外放/嘈杂，标准档识别→翻译中文，和 d008l-gate 的英语标准档（SenseVoice）比
-# 识别错误率、COMET、关键信息、从录音进成人语境、识别耗时；高质量档（Parakeet v2）不变，顺带对照。
+asr_override=zh:high=sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25
+# D-010L ④：普通话高质量档识别候选 Qwen3-ASR 0.6B int8（hims 日常 9.0 vs SenseVoice 11.2，但实时率 0.29 vs 0.02）
+# 进整链路：真人+合成 × 干净/外放/嘈杂，高质量档识别→翻译（中→英为主），和同一次的标准档 SenseVoice（不变）同机比
+# 识别错误率、COMET、关键信息、从录音进成人语境、识别耗时（同机同线程，R38 公平比速度）；过了再看手机高质量档 ≤2.5 秒/句能不能守住。
+# （上一次 d010l-vnx-en：run 50231194235，已接 App 英语标准档）

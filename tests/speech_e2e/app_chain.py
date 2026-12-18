@@ -140,6 +140,11 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None):
             num_threads=threads, model_type="transducer", decoding_method="modified_beam_search", max_active_paths=4,
             hotwords_file=str(assets / "asr/hotwords-vi.txt"), hotwords_score=2.0, modeling_unit="bpe",
             bpe_vocab=str(assets / "asr/zipformer-vi-30M.bpe.vocab"))
+    if name.startswith("sherpa-onnx-qwen3-asr"):   # D-010L 候选：普通话高质量档 Qwen3-ASR 0.6B（App 已有同一包 ModelCatalog.ASR_KO_QWEN3）
+        tz = _f(d, "*tokenizer*.json", required=False) or _f(d, "*vocab.json")
+        return so.OfflineRecognizer.from_qwen3_asr(
+            conv_frontend=_f(d, "*conv*frontend*.onnx"), encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
+            tokenizer=str(Path(tz).parent), num_threads=threads)
     if name in (M_ZIP_VI, M_ZIP_TH) or name in HF_CANDS:
         return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                     joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
