@@ -6,7 +6,8 @@ import com.offlinetranslator.app.core.Lang
  * 成人语境：一句话本身有明确的成人说法，或紧接在这样的话后面、看上去仍是同一场亲密对话，才按成人场景翻译。
  * 这时翻译会：
  * - 启用词表里只在成人语境才可靠的说法（爸爸→daddy、套→condom、好深、张嘴……，见 TermGlossary）；
- * - 在提示词前加语气引导，让模型按母语者床上的真实口语翻，不逐字直译、不委婉化。
+ * 提示词本身和普通对话一样（D-011 起不再加“像母语者在床上那样说”的语气引导：实测它让高质量档夸大、加戏——
+ * 普通句加 fucking/卧槽、句末加“啊”、凭空加 babe——地道的说法其实来自术语表；用户 12-17：“成人内容要忠实：不拒译、不夸大、不加戏”）。
  *
  * 普通对话绝不能被带偏（真机上出过：成人对话后念机场广播，被翻成“20岁及以上的情侣们”）。所以“跟着前文算”有严格条件：
  * - 这句有只在成人语境才算数的说法（@ / ~）：最近 [WINDOW_TURNS] 句、[WINDOW_MS] 内出现过明确成人说法才算；
@@ -193,15 +194,4 @@ object AdultContext {
         lastAt = Long.MIN_VALUE
         history.clear()
     }
-
-    /** 语气引导（必须与 tests/adult_dialogue/prompts.py 的 style_prefix 一致） */
-    fun stylePrefix(from: Lang, to: Lang): String =
-        if (from == Lang.ZH || to == Lang.ZH) {
-            "这是成年情侣之间私密的情色对话。请像${to.chineseName}母语者在床上那样，用自然、地道的口语和俚语翻译，" +
-                "保留原文的粗俗程度和语气，称呼译成对应的亲密称呼，不要逐字直译。\n"
-        } else {
-            "This is a private, explicit conversation between consenting adult lovers. Translate it the way a native " +
-                "${to.englishName} speaker would actually say it in bed: natural spoken slang, same vulgarity and tone, " +
-                "pet names as pet names, never word-for-word.\n"
-        }
 }

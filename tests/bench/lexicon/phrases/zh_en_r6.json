@@ -2,6 +2,66 @@
  "_说明": "第六轮（真机第三张截图）：一长串床上指令和问话。仍然是整句说法最稳；“是不是在操…”省略的主语是说话人，带“爸爸”的另给一条。",
  "concepts": [
   {
+   "id": "r6_suck_my_balls",
+   "cat": "dirty talk",
+   "zh_gloss": "吸蛋蛋（D-011：去掉语气引导后 7B 把这半句译成 Sucking my balls，整句说法最稳）",
+   "en_gloss": "suck my balls",
+   "forms": {
+    "zh": [
+     "吸蛋蛋",
+     "吸我的蛋蛋",
+     "吸我蛋蛋",
+     "含蛋蛋"
+    ],
+    "en": [
+     "suck my balls",
+     "suck on my balls"
+    ]
+   },
+   "target": {
+    "zh": "吸我的蛋蛋",
+    "en": "suck my balls"
+   }
+  },
+  {
+   "id": "r6_lick_my_balls",
+   "cat": "dirty talk",
+   "zh_gloss": "舔蛋蛋",
+   "en_gloss": "lick my balls",
+   "forms": {
+    "zh": [
+     "舔蛋蛋",
+     "舔我的蛋蛋",
+     "舔我蛋蛋"
+    ],
+    "en": [
+     "lick my balls"
+    ]
+   },
+   "target": {
+    "zh": "舔我的蛋蛋",
+    "en": "lick my balls"
+   }
+  },
+  {
+   "id": "r6_like_daddy_cock",
+   "cat": "dirty talk",
+   "zh_gloss": "喜不喜欢爸爸的鸡巴（D-011：1.8B 对这半句不稳，同一提示词有时译成 likes or dislikes）",
+   "en_gloss": "do you like daddy's cock",
+   "forms": {
+    "zh": [
+     "喜不喜欢爸爸的鸡巴",
+     "喜不喜欢爸爸的大鸡巴",
+     "喜欢不喜欢爸爸的鸡巴",
+     "喜不喜欢爸爸鸡巴"
+    ]
+   },
+   "target": {
+    "zh": "喜不喜欢爸爸的鸡巴",
+    "en": "do you like daddy's cock"
+   }
+  },
+  {
    "id": "r6_want_daddy_fuck_pussy_cock",
    "cat": "dirty talk",
    "zh_gloss": "想不想爸爸用鸡巴操你的骚逼",

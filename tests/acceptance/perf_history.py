@@ -23,9 +23,15 @@ REF = "ref_cpu_ms"
 # 规则定的等待、比例：不按参照计算折算
 NO_NORM = {"endpoint_wait_ms", "text_ready_est_ms", "first_ready_est_ms", "source_shown_est_ms", "first_shown_est_ms"}
 WORSE = 0.10
-# 越大越好的指标（命中率、接上缓存的 token 数）
+# 越大越好的指标（命中率）
 def higher_is_better(k):
-    return k.endswith("_hit") or k.endswith("_reused_tokens")
+    return k.endswith("_hit")
+
+
+# 只作参考、不判快慢的：接上缓存的 token 数随提示词长短变（D-011 去掉成人语气引导后提示词短了，接上的自然少），
+# 真正影响速度的是“要现读的”（mt_alt_fresh_tokens）
+def info_only(k):
+    return k.endswith("_reused_tokens")
 
 
 def load():
@@ -98,6 +104,8 @@ def compare(a):
         verdict = "变慢" if bad else ("变快" if good else "持平")
         if higher_better:
             verdict = "变差" if bad else ("变好" if good else "持平")
+        if info_only(k):
+            bad, verdict = False, "只作参考"
         if bad:
             worse.append(k)
         lines.append(f"| {k} | {cell} | {pv['value']} {pv.get('unit', '')} | {ch:+.0%} | {'' if norm is None else f'{norm:+.0%}'} | {verdict} |")

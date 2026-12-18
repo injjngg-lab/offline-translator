@@ -64,15 +64,18 @@ BLOCKERS = {"th": ["หีบ", "สตูดิโอ", "นักท่อง�
             "zh": ["处女作", "处女座", "处女航", "处女地", "处女秀", "包皮薄", "小笼包皮", "面包皮", "带套餐", "带套装", "带套房", "带套间", "戴套袖",
                    "插我队", "插我的队", "操他妈", "操他媽", "操他娘", "操他大爷", "操他奶奶", "屌丝", "不屌", "很屌", "好屌", "太屌", "真屌", "屌爆",
                    "性交往", "性交流", "性交友", "同性伴侣", "变态辣", "离开房", "打开房", "推开房", "开房门", "上床睡", "上床休息",
-                   "水乳交融", "口活动"],
+                   "水乳交融", "口活动", "淫羊藿"],
             "en": ["virgin mary", "virgin islands", "virgin atlantic", "virgin media", "extra virgin", "virgin olive", "virgin forest",
                    "virgin territory", "of the virgin", "naked eye", "naked truth", "naked flame", "cum laude", "moby dick", "spotted dick",
                    "philip k. dick", "such a dick", "being a dick", "be a dick", "a dick about", "a dick to", "total dick", "dick move",
                    "cock crow", "cock-a-doodle", "cock and bull", "pain in the ass", "pain in my ass", "pain in the butt", "kick ass",
                    "kicks ass", "kicked ass", "kick your ass", "kick his ass", "kick my ass", "bad ass", "smart ass", "ass off", "got laid off",
-                   "get laid off", "getting laid off", "s. m. s", "s.m.s"],
+                   "get laid off", "getting laid off", "s. m. s", "s.m.s",
+                   # D-011（真人播客）：习语 cock block（坏人好事）不是床上话，进了成人语境会译成“鸡巴拦路”；horny goat weed 是药材淫羊藿
+                   "cock block", "cock-block", "cockblock", "horny goat weed"],
             # 12-15（D-005）：làm tình nguyện（做志愿者）里碰巧有 làm tình
-            "vi": ["tình nguyện"],
+            # D-011（真人播客）：药材名 dâm dương hoắc（淫羊藿）里的 dâm 被当成“淫荡”
+            "vi": ["tình nguyện", "dâm dương hoắc"],
             # 12-15（D-005）：ສີ້ນ…（ສິ້ນ 的另一种写法：结束、部分、浪费、商品……）里碰巧有 ສີ້
             "lo": ["ສີ້ນສຸດ", "ສີ້ນສ່ວນ", "ສີ້ນເປືອງ", "ສີ້ນຄ້າ", "ສີ້ນເຊີງ", "ສີ້ນໄຫມ", "ສີ້ນໄໝ", "ສີ້ນຝ້າ", "ສີ້ນຜືນ", "ສີ້ນປີ", "ສີ້ນລົມ", "ສີ້ງ",
                    # 12-15（D-006）：绝望（ສີ້ນຫວັງ/ສິ້ນຫວັງ）、钾（ໂປແຕດຊຽມ 里有 ແຕດ）、石头/水坝名/箱子（ຫີນ、ຫີບ 里有 ຫີ）、
@@ -112,7 +115,9 @@ TRIGGER_ONLY = {
            "harder harder"],
     # 越南语 địt / đụ 单独常是骂人感叹
     "vi": ["địt em", "địt anh", "địt nhau", "địt cho", "muốn địt", "đụ em", "đụ anh", "đụ nhau", "muốn đụ"],
-    "ko": ["음란한 년", "음탕한 년"],
+    # D-011：섹스 单独降成话题词（讲座、科普里每隔几行一个）后，“想做、来做”的说法单凭它进入（和英语 let's have sex 一样）；
+    # 46 万句韩语影视字幕里一共 9 句，都是真的邀约
+    "ko": ["음란한 년", "음탕한 년", "섹스할래", "섹스할까", "섹스해줘", "섹스해 줘", "나랑 섹스", "너랑 섹스"],
     # 12-15（D-005）：老挝语最常用的几个粗口（ສີ້ 操、ຫີ 屄、ແຕກ 射）单独出现会撞日常词（ສີ້ນສຸດ 结束、ຫີນ 石头、ແຕກ 破裂），
     # 只能靠连着说的完整说法。每条都在 60 万句普通老挝语文本 + 语料里的普通对话里查过：0 次（或只出现在成人网站标题里）。
     "lo": ["ສີ້ນ້ອງ", "ສີ້ອ້າຍ", "ຢາກສີ້", "ສີ້ສົດ", "ສີ້ແຮງ", "ສີ້ຕູດ", "ຖືກສີ້", "ໂດນສີ້", "ສີ້ຫີ", "ສີ້ກົ້ນ", "ຊິສີ້",
@@ -230,6 +235,55 @@ def merge_phrases(concepts):
     return ctx
 
 
+SIBLING_OF = {}  # intensity.json 拆出来的新意思 → 原意思（分级跟原意思走）
+
+
+def apply_intensity(concepts):
+    """首选译法按原文强度对齐（intensity.json，说明见文件开头）：remove → split → retarget。返回 (拆出几个意思, 改了几条译法)。"""
+    f = D / "intensity.json"
+    if not f.exists() or os.environ.get("LEX_NO_INTENSITY"):
+        return 0, 0
+    doc = json.load(open(f, encoding="utf-8"))
+    by_id = {c["id"]: c for c in concepts}
+    for cid, langs in doc.get("remove", {}).items():
+        for l, forms in langs.items():
+            miss = [x for x in forms if x not in by_id[cid]["forms"].get(l, [])]
+            if miss:
+                raise SystemExit(f"intensity.json remove：{cid}/{l} 里没有 {miss}")
+            by_id[cid]["forms"][l] = [x for x in by_id[cid]["forms"][l] if x not in forms]
+    for sp in doc.get("split", []):
+        src = by_id[sp["from"]]
+        if sp["id"] in by_id:
+            raise SystemExit(f"intensity.json split：意思 id 重复 {sp['id']}")
+        moved = {}
+        for l, forms in sp["forms"].items():
+            if l not in LANGS:
+                continue
+            miss = [x for x in forms if x not in src["forms"].get(l, [])]
+            if miss:
+                raise SystemExit(f"intensity.json split：{sp['from']}/{l} 里没有 {miss}")
+            src["forms"][l] = [x for x in src["forms"][l] if x not in forms]
+            moved[l] = list(forms)
+        target = dict(src["target"]) if sp.get("inherit", True) else {}
+        for l in moved:  # 这种语言的说法全挪走了：原意思不再有这种语言
+            if not src["forms"][l]:
+                del src["forms"][l]
+                src["target"].pop(l, None)
+        target.update({l: t for l, t in sp.get("target", {}).items() if l in LANGS})
+        nc = {"id": sp["id"], "cat": src["cat"], "zh_gloss": sp.get("zh_gloss", ""), "en_gloss": sp.get("en_gloss", ""),
+              "forms": moved, "target": target}
+        concepts.insert(concepts.index(src) + 1, nc)
+        by_id[nc["id"]] = nc
+        SIBLING_OF[nc["id"]] = SIBLING_OF.get(src["id"], src["id"])
+    n = 0
+    for cid, langs in doc.get("retarget", {}).items():
+        for l, t in langs.items():
+            if l in LANGS and l in by_id[cid]["target"]:
+                by_id[cid]["target"][l] = t
+                n += 1
+    return len(doc.get("split", [])), n
+
+
 def everyday_levels(concepts):
     """按 everyday.json 算出每种语言的话题词（term_only）和撞车词（ctx_only）。"""
     ev = json.load(open(D / "everyday.json", encoding="utf-8"))
@@ -237,8 +291,9 @@ def everyday_levels(concepts):
     ctx_ids = set(ev.get("ctx_concepts", []))
     have, term, ctx = {}, {}, {}
     for c in concepts:
-        base = c["id"].split(":", 1)[-1]
-        topical = (c["cat"] in cats or c["id"] in ids or base in ids) and c["id"] not in keep_ids
+        cid = SIBLING_OF.get(c["id"], c["id"])  # 拆出来的意思和原意思同级
+        base = cid.split(":", 1)[-1]
+        topical = (c["cat"] in cats or cid in ids or base in ids) and cid not in keep_ids
         for l, forms in c["forms"].items():
             for f in forms:
                 if f[:1] in "@~":
@@ -246,7 +301,7 @@ def everyday_levels(concepts):
                 have.setdefault(l, set()).add(f.lower())
                 if topical:
                     term.setdefault(l, set()).add(f.lower())
-                if c["id"] in ctx_ids:
+                if cid in ctx_ids:
                     ctx.setdefault(l, set()).add(f.lower())
     for key, dst in (("term_only", term), ("ctx_only", ctx)):
         for l, forms in ev.get(key, {}).items():
@@ -354,6 +409,7 @@ def main():
             concepts.append({"id": f"{l}:{e['id']}", "cat": "extra", "zh_gloss": e.get("zh", ""), "en_gloss": e.get("en", ""),
                              "forms": {l: forms}, "target": {l: forms[0].lstrip("~")}})
     ctx_exclude = merge_phrases(concepts)
+    n_split, n_retarget = apply_intensity(concepts)  # R37：首选译法按原文强度对齐（intensity.json）
     # 放在 merge_phrases 之后：那一步会给缺译法的意思补上译法，这个意思必须保持没有译法
     # D-006：按场景补的完整说法（entry_phrases.json，见文件里的说明）：trigger 并进“只触发”，evidence 每组一个只在成人语境算数的意思
     ep = json.load(open(D / "entry_phrases.json", encoding="utf-8"))
@@ -382,6 +438,7 @@ def main():
     n = sum(len(v) for c in concepts for v in c["forms"].values())
     trig = sum(1 for c in concepts for v in c["forms"].values() for f in v if not f.startswith("~"))
     print(f"{len(concepts)} 个意思，{n} 种说法（可触发 {trig}），语言 {LANGS}；拆掉长说法 {len(dropped)} 条（split_dropped.txt）")
+    print(f"强度对齐（intensity.json）：拆出 {n_split} 个意思，改首选译法 {n_retarget} 条")
     print("识别听错变体（asr_variants.json）" + " ".join(f"{l}:{n}" for l, n in nvar.items()))
     print("话题词 " + " ".join(f"{l}:{len(v)}" for l, v in term_only.items()) + "；撞车词 " + " ".join(f"{l}:{len(v)}" for l, v in ctx_only.items()))
 

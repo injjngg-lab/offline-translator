@@ -26,6 +26,9 @@ STYLE_OF_SCENE = {
     "foreplay": "whisper", "dirty": "whisper", "domsub": "whisper",
     "oral": "breathy", "position": "breathy", "climax": "breathy",
     "after": "sigh",
+    # D-011 第 6 项新场景：远程（电话/视频/文爱）贴着话筒小声说；约炮协商、开房带笑；确认意愿时轻声。
+    # 叫停（stop）、吵架和好（makeup）、安全/付费/情趣用品照常说（default）
+    "remote": "whisper", "consent": "whisper", "hookup": "playful", "hotel": "playful",
 }
 
 
@@ -63,6 +66,34 @@ def _np_audio(x):
     if hasattr(x, "detach"):
         x = x.detach().cpu().float().numpy()
     return np.asarray(x, dtype=np.float32).reshape(-1)
+
+
+def wsola(x, rate, sr, win_ms=25.0, tol_ms=8.0):
+    """保持音高的变速（WSOLA，波形相似叠加）：rate > 1 说得更快。只用 numpy。
+    给没有时长控制的引擎做“偏快”一档：真人说快了音高不变、每个音都短一点，直接重采样会变尖。"""
+    import numpy as np
+    x = np.asarray(x, dtype=np.float32).reshape(-1)
+    if abs(rate - 1.0) < 0.02 or len(x) < sr // 5:
+        return x
+    n = int(sr * win_ms / 1000) // 2 * 2
+    hop, tol = n // 2, int(sr * tol_ms / 1000)
+    win = np.hanning(n + 1)[:n].astype(np.float32)   # 周期汉宁窗：半窗步长叠加恒为 1
+    off = tol + n
+    xp = np.concatenate([np.zeros(off, np.float32), x, np.zeros(tol + 2 * n, np.float32)])
+    n_out = int(len(x) / rate)
+    out = np.zeros(n_out + 2 * n, np.float32)
+    out[:n] += xp[off:off + n] * win
+    prev, k = off, 1
+    while k * hop + n <= len(out):
+        lo = off + int(round(k * hop * rate)) - tol
+        if lo + 2 * tol + n > len(xp) or prev + hop + n > len(xp):
+            break
+        want = xp[prev + hop: prev + hop + n]          # 上一帧自然接下去的样子
+        corr = np.correlate(xp[lo: lo + 2 * tol + n], want, mode="valid")
+        best = lo + int(np.argmax(corr))
+        out[k * hop: k * hop + n] += xp[best: best + n] * win
+        prev, k = best, k + 1
+    return out[:n_out]
 
 
 class _WordWeight:
@@ -110,6 +141,7 @@ def _styled_ref(voice, wav_path, style):
 # ---------------------------------------------------------------- Chatterbox Turbo（Resemble AI，MIT，350M）
 class ChatterboxTurboEngine(_WordWeight):
     styled = True
+    tempo_post = True   # 没有时长控制：f / vf 档合成后变速（synth.style_kw 传 tempo）
 
     def __init__(self, steps=None):
         import torch
@@ -129,12 +161,70 @@ class ChatterboxTurboEngine(_WordWeight):
         self.name = "ResembleAI/chatterbox-turbo"
         print(f"  Chatterbox Turbo 加载 {time.time() - t0:.0f}s，采样率 {self.sr}", flush=True)
 
-    def synth(self, text, lang, voice, wav_path, seed, duration=None, speed=None, style=None, **_):
+    def synth(self, text, lang, voice, wav_path, seed, duration=None, speed=None, style=None, tempo=None, **_):
         _, wp = _styled_ref(voice, wav_path, style)
         self.torch.manual_seed(seed)
         with self.torch.inference_mode():
             wav = self.model.generate(tagged(text, "chatterbox", style), audio_prompt_path=wp)
-        return _np_audio(wav), self.sr
+        wav = _np_audio(wav)
+        if tempo and tempo != 1.0:
+            wav = wsola(wav, tempo, self.sr)
+        return wav, self.sr
+
+
+# ---------------------------------------------------------------- Chatterbox Multilingual（Resemble AI，MIT，500M，23 种语言）
+class ChatterboxMTLEngine:
+    """D-011 第 6 项：多语言版 Chatterbox（含中/日/韩/印地/马来，不含越/泰/老挝），能克隆参考片段的音色和说法。
+    没有时长控制（f 档合成后变速），不认 [laugh] 这类标签（只靠换参考片段带语气）。
+    参考片段和目标语言不同（比如英语演员念韩语）时按官方说明把 cfg_weight 设 0，减轻带口音。"""
+    styled = True
+    tempo_post = True
+    LANGS = {"zh", "ja", "ko", "hi", "en", "ms"}
+
+    def __init__(self, steps=None):
+        import torch
+        torch.set_num_threads(os.cpu_count() or 4)
+        from chatterbox.mtl_tts import ChatterboxMultilingualTTS
+        t0 = time.time()
+        orig = torch.load
+
+        def cpu_load(*a, **kw):   # 有的版本权重存的是 GPU 张量，CPU 机器上要指明 map_location
+            kw.setdefault("map_location", "cpu")
+            return orig(*a, **kw)
+
+        torch.load = cpu_load
+        try:
+            try:
+                self.model, ver = ChatterboxMultilingualTTS.from_pretrained(device="cpu", t3_model="v3"), "v3"
+            except TypeError:
+                self.model, ver = ChatterboxMultilingualTTS.from_pretrained(device="cpu"), "default"
+        finally:
+            torch.load = orig
+        self.torch = torch
+        self.sr = int(self.model.sr)
+        self.name = f"ResembleAI/chatterbox-multilingual:{ver}"
+        print(f"  Chatterbox Multilingual（{ver}）加载 {time.time() - t0:.0f}s，采样率 {self.sr}", flush=True)
+
+    def weight(self, text):
+        cjk = sum(1 for c in text or "" if ord(c) > 0x2E80)
+        return float(max(cjk or len((text or "").split()), 1))
+
+    def prompt(self, voice, wav_path):
+        return None, 2.5
+
+    def synth(self, text, lang, voice, wav_path, seed, duration=None, speed=None, style=None, tempo=None, **_):
+        if lang not in self.LANGS:
+            raise RuntimeError(f"Chatterbox Multilingual 不支持 {lang}")
+        v, wp = _styled_ref(voice, wav_path, style)
+        cross = (v.get("lang") or ("en" if v.get("corpus") == "expresso" else lang)) != lang
+        self.torch.manual_seed(seed)
+        with self.torch.inference_mode():
+            wav = self.model.generate(text, language_id=lang, audio_prompt_path=wp,
+                                      cfg_weight=0.0 if cross else 0.5)
+        wav = _np_audio(wav)
+        if tempo and tempo != 1.0:
+            wav = wsola(wav, tempo, self.sr)
+        return wav, self.sr
 
 
 # ---------------------------------------------------------------- Kokoro 82M（Apache-2.0，预置音色）
@@ -276,7 +366,7 @@ class LlamaSnacEngine(_WordWeight):
             pass
 
 
-ENGINES = ["omni-real", "omni-expresso", "chatterbox", "kokoro", "phonon", "maya1", "orpheus"]
+ENGINES = ["omni-real", "omni-expresso", "chatterbox", "chatterbox-mtl", "kokoro", "phonon", "maya1", "orpheus"]
 
 
 def make(kind, steps=16):
@@ -287,6 +377,8 @@ def make(kind, steps=16):
         return omni_expresso_engine(steps)
     if kind == "chatterbox":
         return ChatterboxTurboEngine()
+    if kind == "chatterbox-mtl":
+        return ChatterboxMTLEngine()
     if kind == "kokoro":
         return KokoroEngine()
     if kind == "phonon":

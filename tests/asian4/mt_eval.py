@@ -2,7 +2,7 @@
 
 数据：tests/asian4/scripts/{lang}.jsonl 的对话台词，两个方向都测：X→中（参考 zh 字段）、中→X（参考 text 字段）。
 方案：
-  prod：与 App 当前完全相同（AdultContext 规则：本句或同一段对话前 6 句里有明确成人说法 → 语气引导 + 成人词表；
+  prod：与 App 当前完全相同（AdultContext 规则：本句或同一段对话前 6 句里有明确成人说法 → 成人词表（D-011 起不加语气引导，prompts.STYLE）；
         长句照 App 分句）；
   ctx ：在 prod 基础上，按混元官方“上下文翻译”格式带上同一段对话的前 2 句原文（不翻译），看能否改善人名、人称、省略主语；
   ctx4：同上，带前 4 句。

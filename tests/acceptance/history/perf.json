@@ -757,6 +757,92 @@
      "unit": "ms"
     }
    }
+  },
+  {
+   "round": "D-011",
+   "date": "2026-12-18",
+   "source": "host",
+   "commit": "pending",
+   "ref": 84.198,
+   "wavs": [
+    "zh-covost_zh_en-00000.wav",
+    "zh-covost_zh_en-00002.wav",
+    "zh-covost_zh_en-00005.wav"
+   ],
+   "metrics": {
+    "ref_cpu_ms": {
+     "value": 84.198,
+     "unit": "ms"
+    },
+    "vad_ms_per_s": {
+     "value": 3.775,
+     "unit": "ms"
+    },
+    "endpoint_wait_ms": {
+     "value": 1000.0,
+     "unit": "ms"
+    },
+    "asr_zh_ms": {
+     "value": 236.807,
+     "unit": "ms"
+    },
+    "asr_rtf": {
+     "value": 0.039,
+     "unit": "x"
+    },
+    "early_asr_hit": {
+     "value": 0.9,
+     "unit": "ratio"
+    },
+    "mt_first_token_ms": {
+     "value": 80,
+     "unit": "ms"
+    },
+    "mt_short_ms": {
+     "value": 251,
+     "unit": "ms"
+    },
+    "mt_medium_ms": {
+     "value": 677,
+     "unit": "ms"
+    },
+    "mt_alt_first_ms": {
+     "value": 89.0,
+     "unit": "ms"
+    },
+    "mt_alt_reused_tokens": {
+     "value": 18.0,
+     "unit": "tok"
+    },
+    "mt_adult_prompt_tokens": {
+     "value": 27.0,
+     "unit": "tok"
+    },
+    "mt_alt_fresh_tokens": {
+     "value": 9.0,
+     "unit": "tok"
+    },
+    "mt_adult_enter_first_ms": {
+     "value": 92.5,
+     "unit": "ms"
+    },
+    "text_ready_est_ms": {
+     "value": 1048.8,
+     "unit": "ms"
+    },
+    "first_ready_est_ms": {
+     "value": 1031.7,
+     "unit": "ms"
+    },
+    "source_shown_est_ms": {
+     "value": 786.8,
+     "unit": "ms"
+    },
+    "first_shown_est_ms": {
+     "value": 866.8,
+     "unit": "ms"
+    }
+   }
   }
  ]
 }

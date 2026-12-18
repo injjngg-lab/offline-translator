@@ -11,6 +11,16 @@
   phone 也改用真实底噪（餐厅/室内），并叠一点 App 自己朗读漏进麦克风的回声（回声抑制没消干净的残留）。
 人声嘈杂用同语种其他真人录音叠出来（4–8 个人同时说，听得出是人声但听不清内容）。
 没有 noise-bank 时退回原来的合成噪声（类别记为 synthetic）。
+
+D-011 第 6 项加的三种“卧室里”的条件（EXTRA_CONDITIONS；默认不跑，e2e_bench.py asr --conds 里点名才跑，
+所以原来三种条件的结果和 baseline 一个数都不变）：
+  close   ：贴着手机小声说（近讲）：低频抬高（近讲效应）、爆破音喷麦、句首吸气/句中换气/句尾呼气声、几乎没有混响，
+            小声说话所以话筒本底噪声相对更响（SNR 22–30 dB）；
+  muffled ：被窝里/隔着被子、脸埋在枕头里：高频被布料吃掉（1.2–2.5 kHz 以上每倍频程掉 12 dB，再整体压一档）、
+            200–400 Hz 发闷的共振、呼吸声更响、被子窸窣声（一阵一阵）、话筒本底噪声（SNR 18–26 dB）；
+  room    ：录音棚干净的合成音套上真人对话录音的“话筒和房间”：从同语种真人录音里随机挑一条，把长时频谱（话筒音色）
+            对过去（±12 dB 以内）、把那条录音安静处的底噪按原来的响度垫在下面，再过一遍普通房间混响（RT60 0.3–0.6 秒）。
+            起因：D-011 换的英语合成参考音色是录音棚录的，比真人录音干净，整链路反而比旧包好认。
 """
 import json
 import os
@@ -21,6 +31,9 @@ from scipy import signal
 
 SR = 16000
 CONDITIONS = ("clean", "phone", "noisy")
+EXTRA_CONDITIONS = ("close", "muffled", "room")   # D-011 第 6 项：卧室里的三种（默认不跑）
+ALL_CONDITIONS = CONDITIONS + EXTRA_CONDITIONS
+COND_ZH = {"clean": "干净", "phone": "外放", "noisy": "嘈杂", "close": "贴近小声", "muffled": "被窝闷声", "room": "真人话筒房间声"}
 NOISE_CATS = ("restaurant", "street", "transport", "music_tv", "wind_rain", "indoor", "babble")
 NOISE_CAT_ZH = {"restaurant": "餐厅人声", "street": "街道车流", "transport": "公交地铁", "music_tv": "音乐电视",
                 "wind_rain": "风声雨声", "indoor": "室内底噪", "babble": "人群嘈杂", "talker": "旁边有人说话", "synthetic": "合成噪声"}
@@ -168,10 +181,225 @@ def apply_meta(wav, cond, key, pool=None, lead=0.6, trail=1.2):
     if cond.startswith("nz:"):   # 噪声矩阵：指定类别和信噪比（D-006L）
         _, cat, snr = cond.split(":")
         return _apply_real(wav, "noisy", key, pool, nb, lead, trail, force=(cat, float(snr)))
+    if cond in EXTRA_CONDITIONS:
+        return _apply_bedroom(wav, cond, key, pool, lead, trail)
     if nb and cond in ("phone", "noisy"):
         return _apply_real(wav, cond, key, pool, nb, lead, trail)
     meta = {} if cond == "clean" else {"noise": "synthetic"}
     return _apply_synth(wav, cond, key, pool, lead, trail), meta
+
+
+# ---------------------------------------------------------------- D-011 第 6 项：卧室里的三种条件
+def _env(n, attack, release):
+    """一口气的响度包络：升 attack、降 release（余弦），n 个采样点"""
+    a = max(int(n * attack), 1)
+    r = max(int(n * release), 1)
+    e = np.ones(n, np.float32)
+    e[:a] = 0.5 - 0.5 * np.cos(np.pi * np.arange(a) / a)
+    e[n - r:] *= (0.5 + 0.5 * np.cos(np.pi * np.arange(r) / r)).astype(np.float32)
+    return e
+
+
+def breath(sec, rng, kind="in"):
+    """一口呼吸声：吸气偏亮（1–5 kHz）、起得慢收得快；呼气偏暗（0.3–2.5 kHz）、起得快拖得长。"""
+    n = int(sec * SR)
+    w = rng.standard_normal(n).astype(np.float32)
+    lo, hi = ((1000, 5000) if kind == "in" else (300, 2500))
+    lo, hi = lo * rng.uniform(0.8, 1.2), hi * rng.uniform(0.85, 1.15)
+    sos = signal.butter(2, [lo, min(hi, 7600)], btype="band", fs=SR, output="sos")
+    w = signal.sosfilt(sos, w).astype(np.float32)
+    w *= _env(n, 0.55, 0.25) if kind == "in" else _env(n, 0.15, 0.6)
+    # 气流不稳：慢抖动
+    w *= (1.0 + 0.25 * np.sin(2 * np.pi * rng.uniform(6, 14) * np.arange(n) / SR + rng.uniform(0, 6.28))).astype(np.float32)
+    return w / (np.sqrt(np.mean(w ** 2)) + 1e-9)
+
+
+def speech_gaps(x, min_ms=220, frame_ms=20):
+    """句子里的停顿（响度低于句子响度 −30 dB、持续 min_ms 以上）：返回 [(起点, 终点)]（采样点）"""
+    f = int(SR * frame_ms / 1000)
+    k = len(x) // f
+    if k < 3:
+        return []
+    e = np.sqrt(np.mean(x[: k * f].reshape(k, f) ** 2, axis=1) + 1e-12)
+    quiet = e < np.percentile(e, 90) * 0.03
+    gaps, st = [], None
+    for i, q in enumerate(list(quiet) + [False]):
+        if q and st is None:
+            st = i
+        elif not q and st is not None:
+            if 0 < st and i < k and (i - st) * frame_ms >= min_ms:
+                gaps.append((st * f, i * f))
+            st = None
+    return gaps
+
+
+def add_breaths(y, x_start, x, rng, level_db, lowpass=None):
+    """在句首前（吸气）、句中停顿（换气）、句尾后（呼气）加呼吸声。y：前后补了静音的整段；x_start：句子在 y 里的起点。
+    level_db：呼吸声比句子响度低多少 dB（负数）。返回加了几口。"""
+    sp = np.sqrt(np.mean(x[np.abs(x) > 0.02 * np.abs(x).max()] ** 2)) if np.abs(x).max() > 0 else 1e-3
+    spots = []
+    if rng.random() < 0.85:   # 句首吸气：停在开口前 40–120 ms
+        sec = rng.uniform(0.25, 0.5)
+        spots.append((x_start - int(rng.uniform(0.04, 0.12) * SR) - int(sec * SR), sec, "in"))
+    for a, b in speech_gaps(x):   # 句中换气：放在停顿中间，不超过停顿长度
+        if rng.random() < 0.7:
+            sec = min((b - a) / SR * 0.9, rng.uniform(0.2, 0.4))
+            spots.append((x_start + (a + b) // 2 - int(sec * SR / 2), sec, "in"))
+    if rng.random() < 0.7:    # 句尾呼气
+        sec = rng.uniform(0.3, 0.7)
+        spots.append((x_start + len(x) + int(rng.uniform(0.05, 0.25) * SR), sec, "out"))
+    n = 0
+    for st, sec, kind in spots:
+        b = breath(sec, rng, kind) * sp * 10 ** ((level_db + rng.uniform(-4, 4)) / 20)
+        if lowpass is not None:
+            b = signal.sosfilt(lowpass, b).astype(np.float32)
+        st = max(st, 0)
+        b = b[: max(len(y) - st, 0)]
+        y[st:st + len(b)] += b
+        n += 1
+    return n
+
+
+def plosive_pops(x, rng, prob=0.35):
+    """喷麦：响度突然起来的地方（爆破音）有一定概率带一下 50–150 Hz 的气流冲击（20–40 ms）"""
+    f = int(0.01 * SR)
+    k = len(x) // f
+    if k < 5:
+        return x
+    e = np.sqrt(np.mean(x[: k * f].reshape(k, f) ** 2, axis=1) + 1e-12)
+    peak = np.percentile(e, 95)
+    y = x.copy()
+    last = -99
+    for i in range(2, k):
+        if e[i] > 0.35 * peak and e[i] > 4 * e[i - 2] and i - last > 15 and rng.random() < prob:
+            n = int(rng.uniform(0.02, 0.04) * SR)
+            t = np.arange(n) / SR
+            pop = np.sin(2 * np.pi * rng.uniform(50, 150) * t) * np.exp(-t / rng.uniform(0.006, 0.012))
+            st = i * f
+            n = min(n, len(y) - st)
+            y[st:st + n] += (pop[:n] * peak * rng.uniform(1.5, 3.5)).astype(np.float32)
+            last = i
+    return y
+
+
+def rustle(n, rng):
+    """被子/床单窸窣声：一阵一阵的宽带噪声（低通 3 kHz），每阵 0.1–0.5 秒，响度乱抖"""
+    out = np.zeros(n, np.float32)
+    sos = signal.butter(2, [200, 3000], btype="band", fs=SR, output="sos")
+    for _ in range(int(rng.integers(1, 2 + max(1, n // (2 * SR))))):
+        m = int(rng.uniform(0.1, 0.5) * SR)
+        st = int(rng.integers(0, max(n - m, 1)))
+        w = signal.sosfilt(sos, rng.standard_normal(m)).astype(np.float32)
+        jit = np.abs(signal.lfilter([1], [1, -0.97], rng.standard_normal(m))).astype(np.float32)
+        w *= _env(m, 0.3, 0.4) * jit / (jit.max() + 1e-9)
+        m = min(m, n - st)
+        out[st:st + m] += w[:m] / (np.sqrt(np.mean(w ** 2)) + 1e-9) * rng.uniform(0.4, 1.0)
+    return out
+
+
+def mic_noise(n, rng):
+    """手机话筒本底噪声：白噪声略带高频（小声说话、增益拉高时听得见的“沙沙”）"""
+    w = rng.standard_normal(n).astype(np.float32)
+    return (0.7 * w + 0.3 * pink(n, rng) * 20).astype(np.float32)
+
+
+def ltas(x, nfft=512):
+    """长时平均频谱（功率），只算有声音的帧"""
+    f, t, z = signal.stft(x, fs=SR, nperseg=nfft, noverlap=nfft // 2)
+    p = np.abs(z) ** 2
+    e = p.sum(axis=0)
+    keep = e > np.percentile(e, 60) if p.shape[1] > 5 else np.ones(p.shape[1], bool)
+    return f, p[:, keep].mean(axis=1) + 1e-12
+
+
+def noise_floor(x, nfft=512):
+    """一条真人录音里安静处的底噪频谱（功率，取最安静的 10% 帧）和它相对有声帧的响度差（dB）"""
+    f, t, z = signal.stft(x, fs=SR, nperseg=nfft, noverlap=nfft // 2)
+    p = np.abs(z) ** 2
+    e = p.sum(axis=0)
+    if p.shape[1] < 10:
+        return None, None
+    q = p[:, e <= np.percentile(e, 10)].mean(axis=1) + 1e-14
+    loud = p[:, e > np.percentile(e, 60)].mean(axis=1).sum()
+    return q, 10 * np.log10(loud / (q.sum() + 1e-14))
+
+
+def shaped_noise(n, spec, rng, nfft=512):
+    """按给定功率谱（rfft 的 nfft/2+1 个点）造一段平稳噪声"""
+    w = rng.standard_normal(n + nfft).astype(np.float32)
+    h = np.fft.irfft(np.sqrt(spec))
+    h = np.roll(h, nfft // 2) * np.hanning(nfft)
+    return signal.fftconvolve(w, h, mode="same")[:n].astype(np.float32)
+
+
+def match_mic(x, ref, max_db=12.0, nfft=512):
+    """把 x 的长时频谱对到 ref（一条真人录音）上：按 1/3 倍频程平滑、限幅 ±max_db 的线性相位均衡"""
+    _, px = ltas(x, nfft)
+    f, pr = ltas(ref, nfft)
+    g = 10 * np.log10(pr / px)
+    g -= np.median(g[(f > 300) & (f < 3400)])            # 只改音色，不改响度
+    sm = np.empty_like(g)
+    for i, fi in enumerate(f):                             # 1/3 倍频程平滑
+        sel = (f >= fi / 1.12) & (f <= fi * 1.12 + 1)
+        sm[i] = g[sel].mean()
+    sm = np.clip(sm, -max_db, max_db)
+    h = np.fft.irfft(10 ** (sm / 20))
+    h = np.roll(h, nfft // 2) * np.hanning(nfft)
+    return signal.fftconvolve(x, h, mode="same").astype(np.float32)
+
+
+def _apply_bedroom(wav, cond, key, pool, lead, trail):
+    rng = _rng(key, cond + "|bed")
+    x = wav.astype(np.float32)
+    x = x / (np.abs(x).max() + 1e-9) * 0.5
+    n_lead = int(lead * SR)
+    pre, post = np.zeros(n_lead, np.float32), np.zeros(int(trail * SR), np.float32)
+    meta = {}
+    if cond == "close":
+        x = plosive_pops(x, rng)
+        # 近讲效应：200 Hz 以下抬 6–10 dB（一阶低架）
+        gain = 10 ** (rng.uniform(6, 10) / 20)
+        sos = signal.butter(1, rng.uniform(160, 260), btype="low", fs=SR, output="sos")
+        x = (x + (gain - 1) * signal.sosfilt(sos, x)).astype(np.float32)
+        y = np.concatenate([pre, x, post])
+        y = signal.fftconvolve(y, rir(0.12, rng, direct=1.0))[: len(y)].astype(np.float32)   # 贴着话筒：几乎只有直达声
+        nb = add_breaths(y, n_lead, x, rng, level_db=rng.uniform(-16, -8))
+        snr = float(rng.uniform(22, 30))
+        y = _mix(y, mic_noise(len(y), rng), snr)
+        meta = {"noise": "close", "snr": round(snr), "breaths": nb}
+    elif cond == "muffled":
+        fc = float(rng.uniform(1200, 2500))
+        sos = signal.butter(2, fc, btype="low", fs=SR, output="sos")       # 布料吃高频
+        x = signal.sosfilt(sos, x).astype(np.float32)
+        b, a = signal.iirpeak(rng.uniform(200, 400), 1.5, fs=SR)            # 被窝里发闷的共振
+        x = (x + rng.uniform(0.5, 1.2) * signal.lfilter(b, a, x)).astype(np.float32)
+        y = np.concatenate([pre, x, post])
+        y = signal.fftconvolve(y, rir(0.1, rng, direct=1.0))[: len(y)].astype(np.float32)
+        lp = signal.butter(2, fc * 1.5, btype="low", fs=SR, output="sos")
+        nb = add_breaths(y, n_lead, x, rng, level_db=rng.uniform(-12, -5), lowpass=lp)
+        sp = np.sqrt(np.mean(x[np.abs(x) > 0.02 * np.abs(x).max()] ** 2))
+        y = y + rustle(len(y), rng) * sp * 10 ** (rng.uniform(-18, -8) / 20)
+        snr = float(rng.uniform(18, 26))
+        y = _mix(y, mic_noise(len(y), rng), snr)
+        meta = {"noise": "muffled", "snr": round(snr), "lowpass": round(fc), "breaths": nb}
+    else:   # room：真人录音的话筒音色 + 那条录音的底噪 + 普通房间混响
+        ref = pool[int(rng.integers(len(pool)))] if pool else None
+        if ref is not None and len(ref) > SR:
+            x = match_mic(x, ref)
+        y = np.concatenate([pre, x, post])
+        rt = float(rng.uniform(0.3, 0.6))
+        y = signal.fftconvolve(y, rir(rt, rng, direct=rng.uniform(0.5, 1.0)))[: len(y)].astype(np.float32)
+        snr = None
+        if ref is not None and len(ref) > SR:
+            spec, snr = noise_floor(ref)
+            if spec is not None:
+                snr = float(np.clip(snr, 12, 40))
+                y = _mix(y, shaped_noise(len(y), spec, rng), snr)
+        if snr is None:
+            snr = 30.0
+            y = _mix(y, pink(len(y), rng), snr)
+        meta = {"noise": "room", "snr": round(snr), "rt60": round(rt, 2)}
+    return agc(y, rng), meta
 
 
 def talker(n, pool, rng):
