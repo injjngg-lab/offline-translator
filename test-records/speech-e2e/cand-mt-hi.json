@@ -1,13 +1,23 @@
 {
  "gold": {
-  "comet": 88.45,
-  "n": 5
+  "comet": 83.82,
+  "n": 100
  },
- "indicconf-hi": {
+ "qwen3-asr-x": {
   "clean": {
-   "comet": 87.98,
-   "chrf": 23.4,
-   "n": 5
+   "comet": 74.48,
+   "chrf": 18.0,
+   "n": 100
+  },
+  "phone": {
+   "comet": 64.7,
+   "chrf": 13.3,
+   "n": 100
+  },
+  "noisy": {
+   "comet": 51.46,
+   "chrf": 9.7,
+   "n": 100
   }
  }
 }

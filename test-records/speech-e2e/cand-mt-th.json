@@ -1,102 +1,40 @@
 {
  "gold": {
-  "comet": 87.08,
-  "n": 40
+  "comet": 87.52,
+  "n": 100
  },
- "app2-th-gtcrnm3": {
+ "distil-th": {
   "clean": {
-   "comet": 82.78,
-   "chrf": 20.8,
-   "n": 40
+   "comet": 82.63,
+   "chrf": 23.3,
+   "n": 100
   },
   "phone": {
-   "comet": 80.16,
-   "chrf": 19.6,
-   "n": 40
+   "comet": 76.43,
+   "chrf": 19.5,
+   "n": 100
   },
   "noisy": {
-   "comet": 72.29,
-   "chrf": 16.7,
-   "n": 40
-  },
-  "clean|silver": {
-   "comet": 73.98,
-   "chrf": 36.4,
-   "n": 360
-  },
-  "phone|silver": {
-   "comet": 64.13,
-   "chrf": 23.1,
-   "n": 360
-  },
-  "noisy|silver": {
-   "comet": 60.85,
-   "chrf": 18.8,
-   "n": 360
+   "comet": 65.88,
+   "chrf": 14.3,
+   "n": 100
   }
  },
- "app2-th-gtcrnm6": {
+ "whisper-turbo-x": {
   "clean": {
-   "comet": 82.73,
-   "chrf": 21.1,
-   "n": 40
+   "comet": 40.08,
+   "chrf": 4.4,
+   "n": 100
   },
   "phone": {
-   "comet": 80.59,
-   "chrf": 19.7,
-   "n": 40
+   "comet": 30.61,
+   "chrf": 1.8,
+   "n": 100
   },
   "noisy": {
-   "comet": 70.77,
-   "chrf": 16.3,
-   "n": 40
-  },
-  "clean|silver": {
-   "comet": 73.5,
-   "chrf": 36.1,
-   "n": 360
-  },
-  "phone|silver": {
-   "comet": 63.78,
-   "chrf": 22.4,
-   "n": 360
-  },
-  "noisy|silver": {
-   "comet": 60.29,
-   "chrf": 19.0,
-   "n": 360
-  }
- },
- "app2-th": {
-  "clean": {
-   "comet": 82.65,
-   "chrf": 21.2,
-   "n": 40
-  },
-  "phone": {
-   "comet": 80.83,
-   "chrf": 20.2,
-   "n": 40
-  },
-  "noisy": {
-   "comet": 71.13,
-   "chrf": 17.5,
-   "n": 40
-  },
-  "clean|silver": {
-   "comet": 74.26,
-   "chrf": 35.8,
-   "n": 360
-  },
-  "phone|silver": {
-   "comet": 64.49,
-   "chrf": 23.8,
-   "n": 360
-  },
-  "noisy|silver": {
-   "comet": 58.85,
-   "chrf": 18.0,
-   "n": 360
+   "comet": 32.42,
+   "chrf": 1.8,
+   "n": 100
   }
  }
 }

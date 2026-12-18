@@ -1,23 +1,40 @@
 {
  "gold": {
-  "comet": 86.96,
-  "n": 149
+  "comet": 87.38,
+  "n": 100
  },
- "funasr-nano": {
+ "kotoba-ja": {
   "clean": {
-   "comet": 82.4,
+   "comet": 79.2,
    "chrf": 23.0,
-   "n": 149
+   "n": 100
   },
   "phone": {
-   "comet": 73.52,
-   "chrf": 18.8,
-   "n": 149
+   "comet": 71.49,
+   "chrf": 19.0,
+   "n": 100
   },
   "noisy": {
-   "comet": 68.98,
-   "chrf": 16.3,
-   "n": 149
+   "comet": 64.91,
+   "chrf": 15.1,
+   "n": 100
+  }
+ },
+ "whisper-turbo-x": {
+  "clean": {
+   "comet": 83.56,
+   "chrf": 24.5,
+   "n": 100
+  },
+  "phone": {
+   "comet": 74.84,
+   "chrf": 20.4,
+   "n": 100
+  },
+  "noisy": {
+   "comet": 69.95,
+   "chrf": 16.6,
+   "n": 100
   }
  }
 }

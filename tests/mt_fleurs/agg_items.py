@@ -7,8 +7,15 @@ import sys, gzip, json, collections
 sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 import mt_fleurs as M
 rows=[]
+seen = {}
 for f in sys.argv[1:]:
-    rows+= [json.loads(l) for l in gzip.open(f,'rt')]
+    lab = f.split('mt-fleurs-')[-1].split('-items')[0]
+    for l in gzip.open(f, 'rt'):
+        r = json.loads(l)
+        seen.setdefault(r['cfg'], lab)
+        if seen[r['cfg']] != lab:   # 同一配置在两批里出现（复测）：配置名后加批次标签区分
+            r['cfg'] += '@' + lab
+        rows.append(r)
 look={}
 for f in ('/tmp/an/d.jsonl','/tmp/an/a.jsonl'):
     for l in open(f):
@@ -24,7 +31,7 @@ def grp(r):
 agg=collections.defaultdict(list); ms=collections.defaultdict(list); per=collections.defaultdict(list)
 for r in rows:
     if r.get('comet') is None: continue
-    agg[(r['cfg'],)+grp(r)].append(r['comet']); ms[r['cfg']].append(r.get('ms',0))
+    agg[(r['cfg'],)+grp(r)].append(r['comet']); ms[r['cfg']].append(r.get('ms') or 0)
     per[(r['cfg'],r['dir'].split('@')[0],r.get('set'))].append(r['comet'])
 import statistics as S
 print('cfg | 外→中 dlg | 中→外 dlg | 外→中 adult | 中→外 adult | 中位ms | n')

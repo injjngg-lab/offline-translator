@@ -1,0 +1,23 @@
+{
+ "gold": {
+  "comet": 87.64,
+  "n": 100
+ },
+ "whisper-turbo-x": {
+  "clean": {
+   "comet": 80.92,
+   "chrf": 23.2,
+   "n": 100
+  },
+  "phone": {
+   "comet": 69.86,
+   "chrf": 17.2,
+   "n": 100
+  },
+  "noisy": {
+   "comet": 57.89,
+   "chrf": 13.0,
+   "n": 100
+  }
+ }
+}
