@@ -41,7 +41,10 @@ K2_ASR = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models"
 
 
 def model_url(name):
-    """模型包下载地址（与 ModelCatalog 一致：k2 官方包 / 本仓库 speech-e2e release 的 asr-<名字>.tar.bz2）"""
+    """模型包下载地址（与 ModelCatalog 一致：k2 官方包 / 本仓库 speech-e2e release 的 asr-<名字>.tar.bz2）；
+    HF 候选返回 hf:<仓库/子目录>（工作流用 hims_asr.fetch_hf 带 HF_TOKEN 下载）"""
+    if name in HF_CANDS:
+        return "hf:" + HF_CANDS[name]
     if name in (M_CHAOPHRAYA_TH, M_INDIC_HI) or name in OMNI_CANDS:
         return f"{E2E_RELEASE}/asr-{name}.tar.bz2"
     return f"{K2_ASR}/{name}.tar.bz2"
@@ -56,9 +59,19 @@ ASR_PACKS = {
 # 实验用：E2E_ASR_OVERRIDE="lo:omni300-laoft,…" 临时把某语言两档识别换成 speech-e2e release 里的候选包
 # （只给整链路测试比较候选用，App 不读；候选包是 hims_asr.py pack 打的 Omnilingual CTC 格式）。
 OMNI_CANDS = {"omni300-laoft", "omni300-laoft-qc", "chanpaai-sherpa"}
+# D-010L：HF 上的 Zipformer 转写器候选（VoxNexus，门控，CI 用 HF_TOKEN），按普通 transducer 加载。
+# hims_asr 同 1000 句英语：VoxNexus-en 日常 22.0 / RTF 0.017 vs 标准档 SenseVoice 24.4 / 0.036 → 进整链路比。
+HF_CANDS = {"voxnexus-en": "voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8",
+            "voxnexus-zh": "voxnexusai/VoxNexus-ASR-zh-28M-v1/offline-int8"}
+HF_INC = [r"^encoder.*\.onnx$", r"^decoder.*\.onnx$", r"^joiner.*\.onnx$", r"tokens\.txt$"]
+# 写法：lo:omni300-laoft（两档都换）或 en:standard=voxnexus-en（只换一档）
 for _kv in filter(None, os.environ.get("E2E_ASR_OVERRIDE", "").split(",")):
     _l, _m = _kv.split(":", 1)
-    ASR_PACKS["standard"][_l] = ASR_PACKS["high"][_l] = _m
+    if "=" in _m:
+        _t, _m = _m.split("=", 1)
+        ASR_PACKS[_t][_l] = _m
+    else:
+        ASR_PACKS["standard"][_l] = ASR_PACKS["high"][_l] = _m
 # D-007L：老挝语安静时改用老挝文识别新模型（Omni 300M 老挝微调，输出老挝文），估出信噪比低于门槛仍用泰语 Zipformer。
 # 实测（run 49774363862，FLEURS 老挝 100 句 × 三条件，识别后翻中文 COMET）：71.3/62.5/54.6 → 75.6/62.4/54.1（门槛 30 dB）。
 # App 同款：ModelCatalog.ASR_LO_QUIET + SpeechRecognizer.recognize（AudioSnr.estimate）。E2E_LO_QUIET=0 关掉（对照用）。
@@ -126,7 +139,7 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None):
             num_threads=threads, model_type="transducer", decoding_method="modified_beam_search", max_active_paths=4,
             hotwords_file=str(assets / "asr/hotwords-vi.txt"), hotwords_score=2.0, modeling_unit="bpe",
             bpe_vocab=str(assets / "asr/zipformer-vi-30M.bpe.vocab"))
-    if name in (M_ZIP_VI, M_ZIP_TH):
+    if name in (M_ZIP_VI, M_ZIP_TH) or name in HF_CANDS:
         return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                     joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
                                                     model_type="transducer")

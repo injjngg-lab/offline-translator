@@ -1,8 +1,9 @@
-langs=zh
-label=d009l-zh2lo
+langs=en
+label=d010l-vnx-en
 shards=3
 limit_real=600
 comet=true
-asr_run=49979011486
-# D-009L：中译老挝专用翻译模型（s2lo2）接进 App 后，中文整链路只重跑翻译+打分（识别复用 d008l-gate），
-# 对照 d008l-gate 的 zh→lo 162 句：COMET/关键信息涨、其他方向逐字不变
+asr_override=en:standard=voxnexus-en
+# D-010L ①：英语标准档识别换 VoxNexus-ASR-en-24M（hims 同 1000 句日常 22.0 vs SenseVoice 24.4，RTF 0.017 vs 0.036）
+# 进整链路：真人+合成 × 干净/外放/嘈杂，标准档识别→翻译中文，和 d008l-gate 的英语标准档（SenseVoice）比
+# 识别错误率、COMET、关键信息、从录音进成人语境、识别耗时；高质量档（Parakeet v2）不变，顺带对照。
