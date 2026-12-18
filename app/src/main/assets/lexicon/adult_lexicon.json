@@ -13,6 +13,10 @@
 ],
 "blockers": {
 "th": [
+"อย่างเงี้ย",
+"อะไรเงี้ย",
+"แบบเงี้ย",
+"ยังเงี้ย",
 "หีบ",
 "สตูดิโอ",
 "นักท่องเที่ยวผู้หญิง",
@@ -195,7 +199,12 @@
 "cock block",
 "cock-block",
 "cockblock",
-"horny goat weed"
+"horny goat weed",
+"fucking me over",
+"fucking you over",
+"fucking us over",
+"fucking him over",
+"fucking her over"
 ],
 "vi": [
 "tình nguyện",
@@ -7422,6 +7431,7 @@
 "massage full",
 "massage kích dục",
 "mua dâm",
+"màn dạo đầu",
 "màng trinh",
 "má mì",
 "mát xa kích dục",
@@ -7728,6 +7738,7 @@
 "tú ông",
 "túi bìu",
 "tăng cường sinh lý",
+"tư thế 69",
 "tư thế làm tình",
 "tư thế quan hệ",
 "tư thế quan hệ tình dục",
@@ -7806,6 +7817,8 @@
 "đi săn gái",
 "điều trị dự phòng sau phơi nhiễm",
 "điều trị dự phòng trước phơi nhiễm",
+"điểm g",
+"điểm gờ",
 "điểm kích thích",
 "điểm nhạy cảm",
 "đái vào người",
@@ -7828,6 +7841,7 @@
 "đĩ điếm",
 "được bao nuôi",
 "đại gia bao nuôi",
+"đạt cực khoái",
 "đầu dương vật",
 "đầu khấc",
 "đầu ti",
@@ -51945,7 +51959,30 @@
 "spread your legs for me",
 "legs for me",
 "bring condoms",
-"love hotel"
+"love hotel",
+"take you from behind",
+"taking you from behind",
+"you're so fucking wet",
+"i'm so fucking wet",
+"whose pussy",
+"about fucking me",
+"about fucking you",
+"not fucking me without",
+"fucking you in that",
+"fucking you in the shower",
+"want my load",
+"came so hard",
+"cuff me to the bed",
+"take my panties off",
+"undress for you",
+"kiss every inch of you",
+"skirt pushed up",
+"not wearing anything under",
+"better be naked",
+"tongue between your legs",
+"tongue between my legs",
+"talk you through it till you come",
+"dripping all over my fingers"
 ],
 "vi": [
 "địt em",
@@ -52197,7 +52234,12 @@
 "dit em di",
 "chich em di",
 "lam tinh",
-"thu dam"
+"thu dam",
+"xuất vào đâu",
+"muốn anh xuất vào",
+"anh xuất trong",
+"anh sắp bắn",
+"cho anh xuất trong"
 ],
 "ko": [
 "음란한 년",
@@ -52207,7 +52249,17 @@
 "섹스해줘",
 "섹스해 줘",
 "나랑 섹스",
-"너랑 섹스"
+"너랑 섹스",
+"내 자지",
+"자지 입에",
+"보지 누구",
+"야한 년",
+"마음대로 박아",
+"밑에부터 빨아",
+"젖꼭지 선 게",
+"젖꼭지 섰",
+"위에 올라타고 싶",
+"클리에 대고"
 ],
 "lo": [
 "ສີ້ນ້ອງ",
@@ -53296,7 +53348,9 @@
 "しゃぶらせてほしい",
 "しゃぶらせて欲しい",
 "しゃぶらせてよ",
-"しゃぶらせてあげ"
+"しゃぶらせてあげ",
+"想像しただけでガチガチ",
+"考えただけでガチガチ"
 ],
 "th": [
 "ช่วยอมให้",
@@ -54083,7 +54137,20 @@
 "半套多少錢",
 "包不包射",
 "包射吗",
-"包射嗎"
+"包射嗎",
+"你好湿啊",
+"你下面好湿",
+"你好紧啊",
+"夹得好紧",
+"顶到头了",
+"插得真深",
+"插得好深"
+],
+"hi": [
+"तुम्हारे ऊपर चढ़ना",
+"तुम्हारे निप्पल",
+"झड़ जाओ मेरे लिए",
+"मेरे लिए झड़"
 ]
 },
 "target": {}
@@ -54482,6 +54549,19 @@
 "ja": [
 "@固くなってる",
 "@固くなってきた"
+]
+},
+"target": {}
+},
+{
+"id": "ja:ev11",
+"cat": "证据",
+"zh_gloss": "证据说法：濡れ",
+"en_gloss": "evidence-only phrases",
+"forms": {
+"ja": [
+"@びしょびしょ",
+"@ぐしょぐしょ"
 ]
 },
 "target": {}

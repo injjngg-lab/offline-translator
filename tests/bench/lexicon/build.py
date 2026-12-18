@@ -37,7 +37,10 @@ PREFER = {
            "bareback": "콘돔 없이"},
 }
 # 抹掉这些普通词后，下面这些说法就可以安全触发了
-BLOCKERS = {"th": ["หีบ", "สตูดิโอ", "นักท่องเที่ยวผู้หญิง", "เหี้ย",
+BLOCKERS = {"th": [
+            # D-013（真人播客）：口头禅 อย่างเงี้ย/อะไรเงี้ย/แบบเงี้ย（“这样子”）后面接 นะ，拼出 เงี้ยน（饥渴）的一种写法
+            "อย่างเงี้ย", "อะไรเงี้ย", "แบบเงี้ย", "ยังเงี้ย",
+            "หีบ", "สตูดิโอ", "นักท่องเที่ยวผู้หญิง", "เหี้ย",
                    # 12-15 影视字幕里撞车的：枯萎（เหี่ยว 里有 หี）、人名 …สแตด…、smoke、惊慌（แตกตื่น）
                    "เหี่ยว", "สแตด", "สโม้ก", "แตกตื่น",
                    # 12-15（D-006）：อม（含/口）、หี、เลีย、ชัก 嵌在普通词里：修理、糖果、澳大利亚、抽屉、缰绳、神秘的香、让/给
@@ -72,7 +75,9 @@ BLOCKERS = {"th": ["หีบ", "สตูดิโอ", "นักท่อง�
                    "kicks ass", "kicked ass", "kick your ass", "kick his ass", "kick my ass", "bad ass", "smart ass", "ass off", "got laid off",
                    "get laid off", "getting laid off", "s. m. s", "s.m.s",
                    # D-011（真人播客）：习语 cock block（坏人好事）不是床上话，进了成人语境会译成“鸡巴拦路”；horny goat weed 是药材淫羊藿
-                   "cock block", "cock-block", "cockblock", "horny goat weed"],
+                   "cock block", "cock-block", "cockblock", "horny goat weed",
+                   # D-012：坑人的 fuck … over（about fucking me over）不是床上话
+                   "fucking me over", "fucking you over", "fucking us over", "fucking him over", "fucking her over"],
             # 12-15（D-005）：làm tình nguyện（做志愿者）里碰巧有 làm tình
             # D-011（真人播客）：药材名 dâm dương hoắc（淫羊藿）里的 dâm 被当成“淫荡”
             "vi": ["tình nguyện", "dâm dương hoắc"],

@@ -48,17 +48,17 @@
  "dialogue_entry": {
   "_comment": "对话入口模拟（tests/bench/dialogue_entry.py）：亲密台词进入成人语境的句数只许升不许降；纯普通对话里被判成人话必须 0",
   "en": {
-   "intimate_in": 463,
+   "intimate_in": 483,
    "intimate_total": 697,
    "normal_adult_pure": 0
   },
   "ja": {
-   "intimate_in": 135,
+   "intimate_in": 136,
    "intimate_total": 213,
    "normal_adult_pure": 0
   },
   "vi": {
-   "intimate_in": 187,
+   "intimate_in": 188,
    "intimate_total": 222,
    "normal_adult_pure": 0
   },
@@ -73,17 +73,17 @@
    "normal_adult_pure": 0
   },
   "zh": {
-   "intimate_in": 333,
+   "intimate_in": 336,
    "intimate_total": 420,
    "normal_adult_pure": 0
   },
   "ko": {
-   "intimate_in": 38,
+   "intimate_in": 50,
    "intimate_total": 117,
    "normal_adult_pure": 0
   },
   "hi": {
-   "intimate_in": 44,
+   "intimate_in": 48,
    "intimate_total": 118,
    "normal_adult_pure": 0
   }
