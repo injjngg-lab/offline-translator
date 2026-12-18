@@ -106,6 +106,14 @@ cand("mswhisper-small-v3-pad30", ["ms"], "whisper", "whisper-hf:mesolitica/malay
 # D-007L（12-16 用户：体积不限、各语言可用专用模型）：韩语专用 Zipformer（KsponSpeech 韩语自发口语训练，k2 官方 sherpa 包）
 cand("zip-ko", ["ko"], "zip_tdt", "k2:sherpa-onnx-zipformer-korean-2024-06-24", {"ko": "ko"},
      "Zipformer 韩语（KsponSpeech 自发口语 965 小时，k2 官方）")
+# D-008L（12-17）：日韩日常口语（MagicHub/HTH/CallHome 17–48%）。资料见 roadmap 第六节 D-008L
+cand("zipko174", ["ko"], "online_zip", "hf:kangkyu/icefall-asr-ko-streaming-zipformer-174m", {"ko": "ko"},
+     "流式 Zipformer 韩语 156M（KsponSpeech + AI-Hub 自由对话 + 会议 约 6500 小时，自报 Kspon 7.5%，chunk-64 int8，Apache-2.0）",
+     inc=[r"^encoder-.*chunk-64-.*\.int8\.onnx$", r"^decoder-.*chunk-64-.*\.int8\.onnx$",
+          r"^joiner-.*chunk-64-.*\.int8\.onnx$", r"^tokens\.txt$"])
+cand("kanaria-ja", ["ja"], "zip_tdt", "hf:Parakeet-Inc/kanaria/onnx/v1_0", {"ja": "ja"},
+     "Kanaria v1.0 日语 RNN-T 262M（ReazonSpeech v2 + YODAS 约 4.4 万小时，自报 TEDxJP 7.5%，int8 编码器，Apache-2.0）",
+     inc=[r"^encoder\.q8\.onnx$", r"^decoder\.onnx$", r"^joiner\.onnx$", r"^tokens\.txt$", r"^model\.json$"])
 cand("zipth", ["lo"], "zip_tdt", "k2:" + ac.M_ZIP_TH, {"lo": "lo"},
      "App 现用：泰语 Zipformer 转写器直接识别老挝语（输出泰文）", ctrl=True)
 for nm, base in [("base", "base"), ("medium", "medium")]:
@@ -135,6 +143,9 @@ for lg, pack, nm in [("zh", ac.M_SENSEVOICE, "SenseVoice 2024"), ("ja", ac.M_HAA
         for mx in (0.3, 0.6):
             cand(f"{base}-{dn}m{int(mx * 10)}", [lg], "app", C[base]["src"], {lg: lg},
                  f"{C[base]['note']} + 降噪 {dn} 与原声混合（降噪占 {mx}）", dir=pack, denoise=dn, mix=mx)
+    # D-008L：旁边有人说话（噪声矩阵 talker 插字多）→ 按音量切掉段首尾和整段的旁人说话
+    cand(f"{base}-gate", [lg], "app", C[base]["src"], {lg: lg},
+         f"{C[base]['note']} + 按音量切掉每段首尾比主体轻 15 dB 的旁人说话（不丢整段，多人对话照认）", dir=pack, gate=True)
 cand("sv2024-ko", ["ko"], "app", "k2:" + ac.M_SENSEVOICE, {"ko": "ko"}, "SenseVoice 2024 int8（App 中文用的那个）认韩语",
      dir=ac.M_SENSEVOICE)
 # SenseVoice 以前在 25 秒长段（连说多句）里整句漏（asian4：韩语整段 21.8%）→ 长段先切短再认
@@ -152,6 +163,42 @@ cand("dolphin-base", ["ko", "zh"], "dolphin_ctc", "k2:sherpa-onnx-dolphin-base-c
      {"ko": "ko", "zh": "zh"}, "Dolphin base CTC int8（东方 40 语 + 中文方言）")
 cand("paraformer-zh", ["zh"], "paraformer", "k2:sherpa-onnx-paraformer-zh-int8-2025-10-07", {"zh": "zh"},
      "Paraformer 中文 int8 2025-10-07（FunASR 大规模中文）")
+# D-009L（12-17 用户：每种语言挑最好的识别模型，中文一侧同等重要）：FunASR-Nano（通义 Fun-ASR 的 0.8B 端侧版，
+# 编码器+适配器 + Qwen3-0.6B 解码，中英日 + 7 种方言 26 种口音，sherpa 自带 Kotlin 接口）
+cand("funasr-nano", ["zh", "ja"], "funasr_nano", "k2:sherpa-onnx-funasr-nano-int8-2025-12-30", {"zh": "zh", "ja": "ja"},
+     "FunASR-Nano int8 2025-12-30（842 MB，LLM 解码）")
+# D-009L（12-17 R35：英语日常口语先攻 1%，用户定语言顺序 英>越>泰>老挝>日>韩>印地）：英语再找更强的离线模型，
+# Cohere Transcribe（2B，FastConformer 编码 + Transformer 解码，14 语含中英日韩越，Apache-2.0，sherpa 2.0.4 自带接口）
+cand("cohere14", ["en", "zh", "ja", "ko", "vi"], "cohere", "k2:sherpa-onnx-cohere-transcribe-14-lang-int8-2026-04-01",
+     {"en": "en", "zh": "zh", "ja": "ja", "ko": "ko", "vi": "vi"}, "Cohere Transcribe 03-2026 int8（2B，14 语，2.6 GB）")
+# D-009L（12-17 17:41 用户问“large-v3 适合这个项目的版本有吗”）：完整 large-v3（1.55B、32 层解码）手机上太慢不测；
+# 测手机能跑的 turbo / 蒸馏（large-v3 编码器 + 2~4 层解码，int8 约 1 GB，以前量过云端实时率约 0.4，只够高质量档）和各语言本土微调
+cand("whisper-turbo-x", ["zh", "ja", "vi", "th"], "whisper", "k2:sherpa-onnx-whisper-turbo", {"zh": "zh", "ja": "ja", "vi": "vi", "th": "th"},
+     "Whisper large-v3-turbo int8（原版，对照）", dir="whisper-turbo")
+cand("kotoba-ja", ["ja"], "whisper", "whisper-hf:kotoba-tech/kotoba-whisper-v2.0", {"ja": "ja"},
+     "kotoba-whisper v2.0（large-v3 蒸馏，2 层解码，日语 ReazonSpeech 训练），本工作流转换 int8", base="turbo")
+cand("distil-th", ["th"], "whisper", "whisper-hf:biodatlab/distill-whisper-th-large-v3", {"th": "th"},
+     "biodatlab 泰语 distil-large-v3（Thonburian Whisper 蒸馏），本工作流转换 int8", base="turbo")
+cand("belle-zh", ["zh"], "whisper", "whisper-hf:BELLE-2/Belle-whisper-large-v3-turbo-zh", {"zh": "zh"},
+     "Belle-whisper large-v3-turbo 中文微调，本工作流转换 int8", base="turbo")
+cand("turbo-ko-ft", ["ko"], "whisper", "whisper-hf:ghost613/whisper-large-v3-turbo-korean", {"ko": "ko"},
+     "ghost613 large-v3-turbo 韩语微调，本工作流转换 int8", base="turbo")
+cand("phowhisper-small", ["vi"], "whisper", "whisper-hf:vinai/PhoWhisper-small", {"vi": "vi"},
+     "VinAI PhoWhisper small（244M，越南语 844 小时微调），本工作流转换 int8", base="small")
+cand("phowhisper-medium", ["vi"], "whisper", "whisper-hf:vinai/PhoWhisper-medium", {"vi": "vi"},
+     "VinAI PhoWhisper medium（769M），本工作流转换 int8", base="medium")
+# D-009L（12-17，用户“先测快的”）：VoxNexus 小模型（HF 门控，CI 用 HF_TOKEN；Zipformer2 转写器，离线 int8）
+# arXiv 2612.14803：中文 28M 口语 CER 11.35%、英语 24M Open ASR 7 集 8.03%，手机 RTF 0.02 级
+cand("voxnexus-zh", ["zh"], "zip_tdt", "hf:voxnexusai/VoxNexus-ASR-zh-28M-v1/offline-int8",
+     {"zh": "zh"}, "VoxNexus-ASR-zh-28M v1 离线 int8（极快）", inc=[r"^encoder.*\.onnx$", r"^decoder.*\.onnx$", r"^joiner.*\.onnx$", r"tokens\.txt$"])
+cand("voxnexus-en", ["en"], "zip_tdt", "hf:voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8",
+     {"en": "en"}, "VoxNexus-ASR-en-24M v1 离线 int8（极快）", inc=[r"^encoder.*\.onnx$", r"^decoder.*\.onnx$", r"^joiner.*\.onnx$", r"tokens\.txt$"])
+cand("qwen3-asr-x", ["en", "vi", "th", "ja", "hi"], "qwen3", "k2:sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25",
+     {"en": "en", "vi": "vi", "th": "th", "ja": "ja", "hi": "hi1"}, "Qwen3-ASR 0.6B int8（中文上 8.4% 最好，试其他语言）", dir="qwen3-asr")
+cand("whisper-turbo-en", ["en"], "whisper", "k2:sherpa-onnx-whisper-turbo", {"en": "en"},
+     "Whisper large-v3-turbo int8（英语）", dir="whisper-turbo")
+cand("funasr-nano-en", ["en"], "funasr_nano", "k2:sherpa-onnx-funasr-nano-int8-2025-12-30", {"en": "en"},
+     "FunASR-Nano int8（英语）", dir="funasr-nano")
 cand("firered2-ctc", ["zh"], "fire_red_ctc", "k2:sherpa-onnx-fire-red-asr2-ctc-zh_en-int8-2026-02-25", {"zh": "zh"},
      "FireRedASR2 CTC 中英 int8（520 MB）")
 
@@ -281,6 +328,46 @@ def relax_ms(words):
     return out
 
 
+# 英语统一写法（R35，12-17 用户同意“算分前统一口头禅、标点和写法”）：Whisper 的英语规整（口头禅 um/uh/hmm、缩写、
+# 数字读法、英美拼写）+ 去掉说半截的词（a- e-）和连字符拆合（photo copy / photocopy）。没装 whisper-normalizer 时退回简单版。
+EN_FILLERS = {"um", "uh", "umm", "uhm", "er", "erm", "ah", "hmm", "hm", "mm", "mhm", "uhhuh", "eh", "ahh", "huh"}
+_EN_NORM = None
+
+
+def relax_en(text):
+    global _EN_NORM
+    t = re.sub(r"\b[A-Za-z]+-(?=\s|$)", " ", unicodedata.normalize("NFKC", text or ""))   # 说半截的词 a- e- expan-
+    t = t.replace("(", " ").replace(")", " ")   # Whisper 规整会删掉圆括号里的内容（当成注释），FLEURS 参考里括号是正文
+    if _EN_NORM is None:
+        try:
+            from whisper_normalizer.english import EnglishTextNormalizer
+            _EN_NORM = EnglishTextNormalizer()
+        except Exception:  # noqa
+            _EN_NORM = False
+    t = _EN_NORM(t) if _EN_NORM else norm_text(t, "en")
+    words = [w for w in t.split() if w not in EN_FILLERS]
+    return " ".join(words)
+
+
+def relax_en_pair(r, h):
+    """两边规整后，再把“一边连写、一边分开”的复合词对齐（photocopy ↔ photo copy）：按另一边的词表合并相邻两词。"""
+    rw, hw = relax_en(r).split(), relax_en(h).split()
+    return merge_compound(rw, hw), merge_compound(hw, rw)
+
+
+def merge_compound(a, b):
+    """把 a 里相邻两词合并成 b 里有的一个词（dragon flies ↔ dragonflies），b 不变。"""
+    vocab, out, i = set(b), [], 0
+    while i < len(a):
+        if i + 1 < len(a) and a[i] + a[i + 1] in vocab and (a[i] not in vocab or a[i + 1] not in vocab):
+            out.append(a[i] + a[i + 1])
+            i += 2
+        else:
+            out.append(a[i])
+            i += 1
+    return out
+
+
 def ops(r, h):
     """返回 (删, 插, 替)"""
     try:
@@ -375,6 +462,15 @@ class Rec:
             self.r = so.OfflineRecognizer.from_qwen3_asr(
                 conv_frontend=_f(d, "*conv*frontend*.onnx"), encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                 tokenizer=str(Path(tz).parent), num_threads=threads)
+        elif k == "funasr_nano":
+            tz = _f(d, "*tokenizer.json")
+            self.r = so.OfflineRecognizer.from_funasr_nano(
+                encoder_adaptor=_f(d, "encoder_adaptor*.onnx"), llm=_f(d, "llm*.onnx"), embedding=_f(d, "embedding*.onnx"),
+                tokenizer=str(Path(tz).parent), num_threads=threads)
+        elif k == "cohere":
+            self.r = so.OfflineRecognizer.from_cohere_transcribe(
+                encoder=_f(d, "encoder*.onnx"), decoder=_f(d, "decoder*.onnx"), tokens=tok, language=lang,
+                use_punct=True, use_itn=True, num_threads=threads)
         elif k == "dolphin_ctc":
             self.r = so.OfflineRecognizer.from_dolphin_ctc(model=_f(d, "model*.onnx"), tokens=tok, num_threads=threads)
         elif k == "paraformer":
@@ -421,11 +517,12 @@ class Rec:
         elif k == "chanpaai":
             import hims_asr_lao
             self.r = hims_asr_lao.Chanpaai(d, lm=o.get("lm", False), threads=threads)
-        elif k == "online_tdt":
+        elif k in ("online_tdt", "online_zip"):
             self.online = True
             self.r = so.OnlineRecognizer.from_transducer(
                 tokens=tok, encoder=_f(d, "encoder*.onnx"), decoder=_f(d, "decoder*.onnx"),
-                joiner=_f(d, f"joiner-{lang}*.onnx"), num_threads=threads, decoding_method="greedy_search")
+                joiner=_f(d, f"joiner-{lang}*.onnx" if k == "online_tdt" else "joiner*.onnx"),
+                num_threads=threads, decoding_method="greedy_search")
         else:
             raise ValueError(k)
 
@@ -446,6 +543,8 @@ class Rec:
             s.set_option(kk, v)
         s.accept_waveform(SR, wav)
         self.r.decode_stream(s)
+        lp = list(getattr(s.result, "ys_log_probs", None) or [])
+        self.last_lp = (sum(lp), len(lp))   # D-009L：每个输出词元的对数概率（换模型挑一个时当置信度）
         return s.result.text
 
 
@@ -847,12 +946,17 @@ def cmd_bench(a):
                 x = y
                 dn_s += time.time() - t2
             ss = ac.vad_segments(x, vad)
-            texts, dt = [], 0.0
+            if c["opts"].get("gate"):   # D-008L：按音量切掉段首尾/整段的旁人说话
+                ss = ac.loudness_gate(ss)
+            texts, dt, lps, lpn = [], 0.0, 0.0, 0
             for s0 in ss:
                 t2 = time.time()
                 for s in split_seg(s0, c, vad):
                     try:
+                        rec.last_lp = (0.0, 0)
                         txt = rec.decode(s)
+                        lps += rec.last_lp[0]
+                        lpn += rec.last_lp[1]
                     except Exception as e:  # noqa
                         txt = ""
                         print(f"  {it['id']} 识别出错：{e}", flush=True)
@@ -869,6 +973,7 @@ def cmd_bench(a):
             n += 1
             fo.write(json.dumps(dict(type="row", cand=k, lang=lang, id=it["id"], corpus=it["corpus"], style=it.get("style"),
                                      text=it["text"], zh=it.get("zh") or "", en=it.get("en") or "", hyp=hyp, nseg=len(ss), cond=cond, **nmeta, snr_est=snr_est, audio_s=round(seg_s, 3), asr_s=round(dt, 4),
+                                     lp=round(lps, 3), lpn=lpn,
                                      dur=it.get("dur")), ensure_ascii=False) + "\n")
             if (i + 1) % 100 == 0:
                 fo.flush()
@@ -880,6 +985,17 @@ def cmd_bench(a):
 
 
 # ---------------------------------------------------------------- report
+# 12-17 用户：“别忘了软件主要是日常交流（包括成人场景，内容，话题等）所用”→ 选型主看“日常口语”这一栏：
+# 两人对聊、自由说话、电话、聚会、成人话题；会议、财报电话会、新闻/朗读、广播类只作补充，不左右选型。
+DAILY_STYLES = {"conversational", "spontaneous", "noisy", "phone", "adult"}
+NOT_DAILY = {"earnings22", "ami_ihm", "ami_sdm", "wenetspeech_meeting", "peoples_speech"}
+DAILY_EXTRA = {"edacc"}   # 风格标成“口音”但内容是两人日常对聊
+
+
+def is_daily(r):
+    return r.get("corpus") in DAILY_EXTRA or (r.get("style") in DAILY_STYLES and r.get("corpus") not in NOT_DAILY)
+
+
 def score_rows(rows, lang):
     E = collections.Counter()
     by = collections.defaultdict(collections.Counter)
@@ -892,8 +1008,8 @@ def score_rows(rows, lang):
         d, i, s = ops(rw, hw)
         cd, ci, cs = ops(rc, hc)
         ws = wrong_script(r["hyp"]) if lang == "hi" else ""
-        if lang == "ms":
-            rr, hh = relax_ms(rw), relax_ms(hw)
+        if lang in ("ms", "en"):
+            rr, hh = (relax_ms(rw), relax_ms(hw)) if lang == "ms" else relax_en_pair(r["text"], r["hyp"])
             xd, xi, xs = ops(rr, hh)
             rx_ref, rx_err = len(rr), xd + xi + xs
         else:
@@ -976,7 +1092,7 @@ def cmd_report(a):
             res[k] = score_rows(rs, lang) if rs else {}
         # 只按所有候选都测完的句子算（被时间预算截断的候选单独标出）
         md += [f"## {LANG_ZH[lang]}（{lang}）", ""]
-        head = "| 候选 | 总 WER（CER） | 语料平均 WER | " + " | ".join(corpora) + " | 实时率 | 大小 MB | 句数 |"
+        head = "| 候选 | 日常口语 | 总 WER（CER） | 语料平均 WER | " + " | ".join(corpora) + " | 实时率 | 大小 MB | 句数 |"
         md += [head, "|" + "---|" * (head.count("|") - 1)]
         order = sorted(cands, key=lambda k: pct(res[k]["_all"]["w_err"], res[k]["_all"]["w_ref"]) if res[k] else 1e9)
         summary[lang] = {}
@@ -994,21 +1110,28 @@ def cmd_report(a):
             per = {cp: (pct(res[k][cp]["w_err"], res[k][cp]["w_ref"]), pct(res[k][cp]["c_err"], res[k][cp]["c_ref"]))
                    for cp in corpora if cp in res[k]}
             macro = sum(v[0] for v in per.values()) / max(len(per), 1)
+            dcp = sorted({r["corpus"] for r in lrows if r["cand"] == k and is_daily(r)} & set(per))
+            rel = lang in ("ms", "en")
+            dval = [pct(res[k][cp]["x_err"], res[k][cp]["x_ref"]) if rel else per[cp][0] for cp in dcp]
+            daily = sum(dval) / len(dval) if dval else None
             rtf = b["asr_s"] / max(b["audio_s"], 1e-9)
             cells = [f"{per[cp][0]:.1f}（{per[cp][1]:.1f}）" if cp in per else "—" for cp in corpora]
             trunc = f"（截断 {m['truncated']}）" if m.get("truncated") is not None else ""
-            md.append(f"| {name} | {wer:.1f}（{cer:.1f}） | {macro:.1f} | " + " | ".join(cells) +
+            md.append(f"| {name} | {'—' if daily is None else f'{daily:.1f}'} | {wer:.1f}（{cer:.1f}） | {macro:.1f} | " + " | ".join(cells) +
                       f" | {rtf:.3f} | {m.get('size_mb', '—')} | {b['n']}{trunc} |")
-            summary[lang][k] = dict(wer=round(wer, 2), cer=round(cer, 2), macro_wer=round(macro, 2), rtf=round(rtf, 4),
+            summary[lang][k] = dict(daily=None if daily is None else round(daily, 2), daily_corpora=dcp,
+                                    wer=round(wer, 2), cer=round(cer, 2), macro_wer=round(macro, 2), rtf=round(rtf, 4),
                                     size_mb=m.get("size_mb"), load_s=m.get("load_s"), n=b["n"],
                                     per_corpus={cp: dict(wer=round(v[0], 2), cer=round(v[1], 2)) for cp, v in per.items()},
-                                    relaxed_wer=round(pct(b["x_err"], b["x_ref"]), 2) if lang == "ms" else None,
+                                    relaxed_wer=round(pct(b["x_err"], b["x_ref"]), 2) if lang in ("ms", "en") else None,
                                     relaxed_per_corpus={cp: round(pct(res[k][cp]["x_err"], res[k][cp]["x_ref"]), 2)
-                                                        for cp in per} if lang == "ms" else None,
+                                                        for cp in per} if lang in ("ms", "en") else None,
                                     empty=b["empty"], del_rate=round(pct(b["w_del"], b["w_ref"]), 2),
                                     ins_rate=round(pct(b["w_ins"], b["w_ref"]), 2),
                                     wrong_script=b["ws"], wrong_script_detail={kk[3:]: v for kk, v in b.items() if kk.startswith("ws:")})
-        md += ["", "每格：词错误率（字错误率），%（中日韩泰老挝两栏都按字）。干净录音。加粗 = App 现用（对照）。", ""]
+        md += ["", "每格：词错误率（字错误率），%（中日韩泰老挝两栏都按字）。干净录音。加粗 = App 现用（对照）。"
+               "“日常口语” = 两人对聊/自由说话/电话/聚会/成人话题各语料的平均（英语、马来语按统一写法后算），"
+               "**选型主看这一栏**；会议、财报电话会、新闻朗读类只作补充。", ""]
         crow = [r for r in all_rows if r["lang"] == lang]
         conds = [cd for cd in ("clean", "phone", "noisy") if any(r.get("cond", "clean") == cd for r in crow)]
         if len(conds) > 1:

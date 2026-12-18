@@ -271,6 +271,47 @@ object ModelCatalog {
     )
 
     /**
+     * 老挝语专用翻译模型（D-009L）：小米 MiLMMT-46-4B（Gemma3 底座，46 语含老挝），mradermacher 的 Q4_K_M 量化（约 2.5 GB）。
+     * 第 2 批实测（口语对话 120 句/方向 + 亲密台词，COMET，裸跑）：老挝→中 87.2（1.8B 77.0、7B 82.9），中→老挝 83.4（1.8B 69.5、7B 84.4），
+     * 每句约 2.1 秒（1.8B 翻老挝 4–5 秒）。老挝→中一律用它；中→老挝在本来由 1.8B 翻时用它，7B 照旧。没有去审查版，实测不拒译。
+     * 选了老挝语才下载；没下载时一切照旧。见 OfflineTranslator.pick。取代 12-17 的中译老挝微调 1.8B（s2lo2，65.1 分）。
+     */
+    val MT_LO = ModelPack(
+        "mt-lo", "离线翻译：老挝语专用（小米 MiLMMT-46-4B）", 2490,
+        listOf(RemoteFile("https://huggingface.co/mradermacher/MiLMMT-46-4B-v1.0-GGUF/resolve/main/MiLMMT-46-4B-v1.0.Q4_K_M.gguf", false, "mt-lo-milmmt46-4b-q4km.gguf")),
+        note = "小米 MiLMMT-46-4B（Gemma 3 许可），量化 mradermacher",
+    )
+
+    /** 已不用的老挝语专用模型目录（12-17 的中译老挝微调 1.8B），启动时删掉 */
+    const val OBSOLETE_MT_ZH2LO_ID = "mt-zh2lo"
+
+    /**
+     * 标准档提速用的翻译小模型（D-010L）：VoxNexus-MT-0.6B（T5Gemma 2 编解码，Q4_0 量化感知训练，346 MiB，33 种语言，不含老挝）。
+     * 第 1 批实测（口语对话 120 句/方向，COMET，对照现用 1.8B 带上文）：英→中 82.5/82.1、中→英 79.8/79.9、中→泰 86.6/84.9、
+     * 越→中 86.7/86.9；每句 0.13–0.24 秒（1.8B 1.0–2.0 秒）。日、韩低 1–2 分不用。只翻普通对话（成人语境要术语表，仍用混元），
+     * 见 OfflineTranslator.vnxEligible。运行库 voxnexus-mt.cpp 静态编进 libvnx_jni.so（见 VnxBridge）。
+     * 原模型在 Hugging Face 要登录同意条款才能下（VoxNexus MT 社区许可 + Gemma 条款，只记录），App 从本仓库 model-mirror 转存下载；
+     * 转存要用户同意，[VNX_PUBLISHED] 为 false 时不下载、不用，一切照旧。
+     */
+    val MT_VNX = ModelPack(
+        "mt-vnx", "离线翻译：普通对话加速（VoxNexus-MT-0.6B）", 346,
+        listOf(RemoteFile(RELEASE_MIRROR_BASE + "VoxNexus-MT-0.6B-Q4_0.gguf", false, "mt-vnx-0.6b-q4_0.gguf")),
+        note = "VoxNexus-MT-0.6B（VoxNexus MT 社区许可 1.0 + Gemma 条款）",
+    )
+
+    /** 转存到 model-mirror 之后改成 true（要用户同意转存，D-010L） */
+    const val VNX_PUBLISHED = false
+
+    /** VoxNexus 翻译小模型用于哪些方向（“源-目标”）：和现用 1.8B 带上文比不低于 0.5 分的（见 [MT_VNX]） */
+    val VNX_DIRECTIONS = setOf("en-zh", "zh-en", "zh-th", "vi-zh")
+
+    /** 这组语言额外要下载的专用翻译模型：老挝语专用；有 VoxNexus 能翻的方向时加它 */
+    fun mtExtraPacksFor(langs: Collection<Lang>): List<ModelPack> = buildList {
+        if (Lang.LO in langs) add(MT_LO)
+        if (VNX_PUBLISHED && langs.any { a -> langs.any { b -> "${a.code}-${b.code}" in VNX_DIRECTIONS } }) add(MT_VNX)
+    }
+
+    /**
      * 越南语专用的“看上下文”打分小模型（D-010）：微调过的 multilingual-e5-base（GGUF q8_0，约 300 MB，768 维），
      * 只训日越；越南语盲测暗示句进入 70→85%、直白不变，普通误判 0，字幕误触发 0（日语没过线不接）。
      * 只在语言组合含越南语时下载；用哪个模型、校准和 veto 写在 assets/intimacy/ft-meta.json（models.javi、langs.vi）。
@@ -301,7 +342,7 @@ object ModelCatalog {
     /**
      * 指定档位的离线翻译模型包，url 来自设置（Settings.mtModelUrlFor(tier)：用户自定义优先，否则该档位默认地址）。
      * - STANDARD：Hy-MT3-1.8B Q4_K_M（约 1.35 GB）；
-     * - HIGH：Hy-MT3-7B Q4_K_M（约 4.6 GB），加载前会检查可用内存，不足时退回标准档。
+     * - HIGH：Hy-MT3-7B 去审查版 heresy Q4_K_M（约 4.4 GB，12-18 起；之前是官方版 4.8 GB），加载前会检查可用内存，不足时退回标准档。
      * 目录里任意 .gguf 都可用（兼容旧版下载的 translator.gguf 和“从手机导入”的文件）。
      */
     fun mtPackFor(tier: QualityTier, url: String): ModelPack = when (tier) {
@@ -311,11 +352,14 @@ object ModelCatalog {
             note = MT_NOTE,
         )
         QualityTier.HIGH -> ModelPack(
-            MT_HIGH_ID, "离线翻译·高质量（腾讯混元 Hy-MT3-7B）", 4620,
+            MT_HIGH_ID, "离线翻译·高质量（腾讯混元 Hy-MT3-7B 去审查版）", 4410,
             listOf(RemoteFile(url, false, "hy-mt3-7b.gguf")),
             note = "需要较大内存（建议 12GB 及以上的手机），内存不足时自动改用标准档翻译模型。$MT_NOTE",
         )
     }
+
+    /** 官方版 Hy-MT3-7B Q4_K_M 的确切字节数：高质量档换成去审查版后，按它认出旧下载并删掉重下（用户自己导入的其他文件不动） */
+    const val OFFICIAL_7B_BYTES = 5_145_531_232L
 
     /** 标准档离线翻译模型（保留旧接口，供未区分档位的调用方使用） */
     fun mtPack(url: String) = mtPackFor(QualityTier.STANDARD, url)
@@ -408,6 +452,7 @@ object ModelCatalog {
         val list = linkedSetOf(VAD)
         list += asrPacksFor(langs, tier)
         list += mtPackFor(tier, mtUrl)
+        list += mtExtraPacksFor(langs)
         list += intimacyPacksFor(langs)
         langs.forEach { l -> ttsPackFor(l)?.let { list += it } }
         return list.toList()
@@ -415,7 +460,7 @@ object ModelCatalog {
 
     fun allPacks(mtUrl: String) = allPacks(mtUrl, QualityTier.STANDARD)
 
-    /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS] 是可选下载 */
+    /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS] 是可选下载；[MT_LO] 约 2.5 GB、[MT_VNX] 门控转存，都不进 CI 模型清单 */
     fun allPacks(mtUrl: String, tier: QualityTier): List<ModelPack> =
-        listOf(VAD) + allAsrPacks(tier) + listOf(mtPackFor(tier, mtUrl), INTIMACY_FT, INTIMACY_FT_JAVI, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS)
+        listOf(VAD) + allAsrPacks(tier) + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_VNX, INTIMACY_FT, INTIMACY_FT_JAVI, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS)
 }

@@ -1,7 +1,9 @@
-langs=lo
-label=d007l-loquiet
+langs=en
+label=d010l-vnx-en
 shards=3
 limit_real=600
 comet=true
-# D-007L（12-16 用户选定）：老挝语安静时（估出信噪比 ≥30 dB）用老挝文新模型、否则泰语 Zipformer，按 App 方式整链路复测（G-speech-e2e），
-# 对照 final-jtvl（只用泰语 Zipformer）和 d006l-laoft（只用新模型），看识别、翻译、关键信息、从录音进成人语境
+asr_override=en:standard=voxnexus-en
+# D-010L ①：英语标准档识别换 VoxNexus-ASR-en-24M（hims 同 1000 句日常 22.0 vs SenseVoice 24.4，RTF 0.017 vs 0.036）
+# 进整链路：真人+合成 × 干净/外放/嘈杂，标准档识别→翻译中文，和 d008l-gate 的英语标准档（SenseVoice）比
+# 识别错误率、COMET、关键信息、从录音进成人语境、识别耗时；高质量档（Parakeet v2）不变，顺带对照。

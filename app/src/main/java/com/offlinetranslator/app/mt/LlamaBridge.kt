@@ -44,5 +44,10 @@ object LlamaBridge {
      */
     external fun nativeAttachDraft(handle: Long, draftHandle: Long, nDraft: Int): Boolean
     external fun nativeDetachDraft(handle: Long)
+    /**
+     * 查表投机（D-008L）：[text] 是目标语言文字（每行一句）。老挝文在模型词表里几乎按字节切、一个字要 2–3 个词元，
+     * 用这张表接着猜几个词元、主模型一次批量验证，输出和不查表逐字相同（只在贪心解码时生效）。返回表里条目数。
+     */
+    external fun nativeSetLookupCorpus(handle: Long, text: String, nDraft: Int): Int
     external fun nativeFree(handle: Long)
 }

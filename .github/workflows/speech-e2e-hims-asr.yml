@@ -23,6 +23,7 @@ permissions: { contents: write }
 concurrency: { group: 'hims-asr-${{ github.sha }}', cancel-in-progress: true }
 env:
   GH_TOKEN: ${{ github.token }}
+  HF_TOKEN: ${{ secrets.HF_TOKEN }}
   REL: speech-e2e
   B: https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models
   HF_HUB_DISABLE_PROGRESS_BARS: '1'
@@ -86,7 +87,7 @@ jobs:
       - name: 释放磁盘、安装依赖
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
-          pip install -q sherpa-onnx==2.0.4 numpy scipy soundfile huggingface_hub rapidfuzz onnx onnxruntime pypinyin jieba
+          pip install -q sherpa-onnx==2.0.4 numpy scipy soundfile huggingface_hub rapidfuzz onnx onnxruntime pypinyin jieba whisper-normalizer
           NEED=$(python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import hims_asr as h;k='$CANDS'.split(',') if '$CANDS' else None;print(int(any(c['src'].startswith(('whisper-hf:','w2v-hf:')) for c in h.cands_for('$L',k,'$G'))))")
           if [ "$NEED" = 1 ]; then
             echo "要转换 Whisper：装 torch 等；加 16 GB 交换空间（medium/turbo 全精度导出内存紧，上次作业被系统杀掉）"
@@ -189,7 +190,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install -q numpy rapidfuzz
+      - run: pip install -q numpy rapidfuzz whisper-normalizer
       - uses: actions/download-artifact@v4
         with: { pattern: 'hims-*', merge-multiple: true, path: in }
       - name: 合并报告（和 release 里上次的明细合并：这次重跑的候选用新结果）、上传
@@ -202,3 +203,6 @@ jobs:
           { echo; echo "工作流运行：${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}（提交 ${GITHUB_SHA::7}）"; } >> hims-asr-report.md
           cat hims-asr-report.md >> "$GITHUB_STEP_SUMMARY"
           for i in 1 2 3; do gh release upload $REL hims-asr-report.md hims-asr-summary.json hims-asr-detail.jsonl -R ${{ github.repository }} --clobber && break; sleep 15; done
+          # 每次运行的报告另存一份带运行号的（用户 12-17：所有测试记录都要留，tests/acceptance/sync_records.py 同步进仓库 test-records/）
+          cp hims-asr-report.md hims-asr-r${{ github.run_id }}-report.md; cp hims-asr-summary.json hims-asr-r${{ github.run_id }}-summary.json
+          gh release upload $REL hims-asr-r${{ github.run_id }}-report.md hims-asr-r${{ github.run_id }}-summary.json -R ${{ github.repository }} --clobber || true

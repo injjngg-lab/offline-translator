@@ -1,0 +1,30 @@
+{
+ "lang": "ko",
+ "total": 500,
+ "hours": 0.39,
+ "voices": 0,
+ "voice_genders": {},
+ "errors": {},
+ "corpora": {
+  "magichub_ko": {
+   "n": 500,
+   "minutes": 23.6,
+   "styles": {
+    "conversational": 500
+   },
+   "speakers": 14,
+   "genders": {
+    "male": 419,
+    "female": 80,
+    "?": 1
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
+  }
+ },
+ "notes": {
+  "fleurs": "google/fleurs — FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）",
+  "magichub_ko": "MagicHub/korean-conversational-speech-corpus — MagicHub 韩语自由对话（两人手机对聊，22 段 5.2 小时，时间戳转写；仅限学术研究）"
+ }
+}

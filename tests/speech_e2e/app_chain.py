@@ -3,6 +3,7 @@
 逐条对应 App 的 Kotlin 代码（改了一边必须改另一边，check_gates.py 的 G-mirror 会查；
 app/src/test/resources/asr_post_expected.json 由 gen_asr_post_expected.py 生成，AsrPostMirrorTest 核对）：
   - vad_segments          ← audio/AudioCapture.kt（Silero 门槛 0.5、停顿 1.0 秒、最短 0.25 秒、最长 25 秒）+ audio/PreRoll.kt（往前补 1 秒）
+  - gate_bounds / loudness_gate ← asr/AudioGate.kt（识别前切段首段尾的旁人说话；SpeechRecognizer 识别和语种判断都用切过的，信噪比用原段）
   - ASR_PACKS / pack_for  ← model/ModelCatalog.kt asrPackFor（标准档 / 高质量档）
   - cleanup               ← asr/SpeechRecognizer.kt cleanup
   - english_fix           ← asr/EnglishAsrFixer.kt
@@ -40,7 +41,10 @@ K2_ASR = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models"
 
 
 def model_url(name):
-    """模型包下载地址（与 ModelCatalog 一致：k2 官方包 / 本仓库 speech-e2e release 的 asr-<名字>.tar.bz2）"""
+    """模型包下载地址（与 ModelCatalog 一致：k2 官方包 / 本仓库 speech-e2e release 的 asr-<名字>.tar.bz2）；
+    HF 候选返回 hf:<仓库/子目录>（工作流用 hims_asr.fetch_hf 带 HF_TOKEN 下载）"""
+    if name in HF_CANDS:
+        return "hf:" + HF_CANDS[name]
     if name in (M_CHAOPHRAYA_TH, M_INDIC_HI) or name in OMNI_CANDS:
         return f"{E2E_RELEASE}/asr-{name}.tar.bz2"
     return f"{K2_ASR}/{name}.tar.bz2"
@@ -55,9 +59,19 @@ ASR_PACKS = {
 # 实验用：E2E_ASR_OVERRIDE="lo:omni300-laoft,…" 临时把某语言两档识别换成 speech-e2e release 里的候选包
 # （只给整链路测试比较候选用，App 不读；候选包是 hims_asr.py pack 打的 Omnilingual CTC 格式）。
 OMNI_CANDS = {"omni300-laoft", "omni300-laoft-qc", "chanpaai-sherpa"}
+# D-010L：HF 上的 Zipformer 转写器候选（VoxNexus，门控，CI 用 HF_TOKEN），按普通 transducer 加载。
+# hims_asr 同 1000 句英语：VoxNexus-en 日常 22.0 / RTF 0.017 vs 标准档 SenseVoice 24.4 / 0.036 → 进整链路比。
+HF_CANDS = {"voxnexus-en": "voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8",
+            "voxnexus-zh": "voxnexusai/VoxNexus-ASR-zh-28M-v1/offline-int8"}
+HF_INC = [r"^encoder.*\.onnx$", r"^decoder.*\.onnx$", r"^joiner.*\.onnx$", r"tokens\.txt$"]
+# 写法：lo:omni300-laoft（两档都换）或 en:standard=voxnexus-en（只换一档）
 for _kv in filter(None, os.environ.get("E2E_ASR_OVERRIDE", "").split(",")):
     _l, _m = _kv.split(":", 1)
-    ASR_PACKS["standard"][_l] = ASR_PACKS["high"][_l] = _m
+    if "=" in _m:
+        _t, _m = _m.split("=", 1)
+        ASR_PACKS[_t][_l] = _m
+    else:
+        ASR_PACKS["standard"][_l] = ASR_PACKS["high"][_l] = _m
 # D-007L：老挝语安静时改用老挝文识别新模型（Omni 300M 老挝微调，输出老挝文），估出信噪比低于门槛仍用泰语 Zipformer。
 # 实测（run 49774363862，FLEURS 老挝 100 句 × 三条件，识别后翻中文 COMET）：71.3/62.5/54.6 → 75.6/62.4/54.1（门槛 30 dB）。
 # App 同款：ModelCatalog.ASR_LO_QUIET + SpeechRecognizer.recognize（AudioSnr.estimate）。E2E_LO_QUIET=0 关掉（对照用）。
@@ -125,7 +139,7 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None):
             num_threads=threads, model_type="transducer", decoding_method="modified_beam_search", max_active_paths=4,
             hotwords_file=str(assets / "asr/hotwords-vi.txt"), hotwords_score=2.0, modeling_unit="bpe",
             bpe_vocab=str(assets / "asr/zipformer-vi-30M.bpe.vocab"))
-    if name in (M_ZIP_VI, M_ZIP_TH):
+    if name in (M_ZIP_VI, M_ZIP_TH) or name in HF_CANDS:
         return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                     joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
                                                     model_type="transducer")
@@ -180,6 +194,62 @@ VAD_THRESHOLD = 0.5
 VAD_SILENCE = 1.0          # Settings.DEFAULT_SILENCE
 PRE_ROLL = SR              # PRE_ROLL_SAMPLES
 PRE_ROLL_MIN = SR * 2 // 5  # PRE_ROLL_MIN_SEGMENT
+
+
+GATE_DB = 15.0        # 比这段话主体音量（帧能量第 90 百分位）低这么多的算背景
+GATE_BG_DB = 10.0     # 切掉的部分里最响的帧要比整段底噪高这么多（=真有旁人声音），否则不切
+GATE_HANG = 6         # 前后各留 6 帧（150 ms）不切，保护轻声开头和结尾的辅音
+# 整段比本次录音里最响的一段低这么多才丢（None = 不丢整段）。用户 12-17：“也不用这么严格，因为可能存在多人对话的情况”
+# → 默认不丢整段：第三个人自己说的一段话音量是他自己的，只切同一段里首尾明显更轻的部分
+GATE_DROP_DB = None
+# App 默认开（D-008L，SpeechRecognizer 识别前 AudioGate.trim）；E2E_GATE=0 关掉做对照
+GATE_ON = os.environ.get("E2E_GATE", "1") != "0"
+
+
+def gate_bounds(s, frame=400):
+    """一段录音按音量切旁人说话后保留的 [起, 止)（采样点）。规则见 loudness_gate；和 App 的 AudioGate.bounds 一致（AsrPostMirrorTest 核对）。
+    不到 4 帧返回 None（不切）。百分位按 numpy 默认的线性插值。"""
+    n = len(s) // frame
+    if n < 4:
+        return None
+    e = np.asarray(s[:n * frame], dtype=np.float64).reshape(n, frame)
+    db = 10 * np.log10((e * e).mean(axis=1) + 1e-10)
+    lv = float(np.percentile(db, 90))
+    on = np.nonzero(db >= lv - GATE_DB)[0]
+    a = max(0, int(on[0]) - GATE_HANG)
+    b = min(n, int(on[-1]) + 1 + GATE_HANG)
+    # 要切掉的那头里真有声音（比整段底噪高 GATE_BG_DB）才切；安静录音前后是静音，不动（m6gate2：干净中文切静音也会让识别结果变 ±0.7）
+    floor = float(np.percentile(db, 10))
+
+    def busy(seg):
+        return len(seg) > 0 and float(np.percentile(seg, 90)) >= floor + GATE_BG_DB
+    if not busy(db[:a]):
+        a = 0
+    if not busy(db[b:]):
+        b = n
+    return a * frame, (b * frame if b < n else len(s)), lv
+
+
+def loudness_gate(segs, frame=400):
+    """D-008L 旁边有人说话：手机拿在说话人嘴边，旁人的声音通常比主说话人低 10–20 dB。噪声矩阵里 talker 20 dB 时
+    插字率 12–19%（往前补的 1 秒、段尾里旁人的话被认出来）。做法（只按音量，不要声纹）：
+    1. 每段算 25 ms 帧能量（dB），主体音量 = 第 90 百分位；
+    2. 段首、段尾低于主体音量 GATE_DB 的帧切掉（前后留 GATE_HANG 帧），而且只在切掉的那头真有声音时才切；
+    3. （默认关）整段主体音量比所有段里最响的低 GATE_DROP_DB 的段丢掉——多人对话时会丢掉第三个人的话，所以不开。
+    返回新的段列表。"""
+    out, levels = [], []
+    for s in segs:
+        g = gate_bounds(s, frame)
+        if g is None:
+            out.append(s)
+            levels.append(None)
+            continue
+        out.append(s[g[0]:g[1]])
+        levels.append(g[2])
+    top = max([v for v in levels if v is not None], default=None)
+    if top is None or GATE_DROP_DB is None:
+        return out
+    return [s for s, v in zip(out, levels) if v is None or v >= top - GATE_DROP_DB]
 
 
 def vad_segments(x, vad_model, silence=VAD_SILENCE):

@@ -101,12 +101,19 @@ jobs:
           gh release download $REL -R ${{ github.repository }} -p noise-bank.tar.gz -D . && tar xzf noise-bank.tar.gz && rm noise-bank.tar.gz
           wc -l noise/manifest.jsonl
       - name: 下载 App 用的识别模型
+        env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
         run: |
           mkdir -p models && cd models
           curl -fsSL -o silero_vad.onnx "$B/silero_vad.onnx"
           for m in $(cd .. && python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import app_chain as a;print(' '.join(a.models_needed('${{ matrix.lang }}')))"); do
             u=$(cd .. && python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import app_chain as a;print(a.model_url('$m'))")
-            echo "下载 $m ← $u"; curl -fsSL "$u" | tar xj
+            echo "下载 $m ← $u"
+            case "$u" in
+              hf:*)   # D-010L：HF 门控候选（VoxNexus），用仓库 secret HF_TOKEN
+                pip install -q huggingface_hub
+                (cd .. && python3 -c "import sys;from pathlib import Path;sys.path.insert(0,'tests/speech_e2e');import app_chain as a,hims_asr as h;h.fetch_hf('${u#hf:}',a.HF_INC,Path('models/$m'))") ;;
+              *) curl -fsSL "$u" | tar xj ;;
+            esac
           done
           find . -name test_wavs -type d -exec rm -rf {} + ; du -sh *
       - name: 识别
@@ -139,6 +146,13 @@ jobs:
         with: { pattern: 'asr-${{ matrix.lang }}-*', merge-multiple: true, path: asr, run-id: '${{ needs.plan.outputs.asr_run || github.run_id }}', github-token: '${{ github.token }}' }
       - name: 下载翻译模型（Hy-MT3-1.8B Q4_K_M，与 App 标准档相同）
         run: gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf && ls -lh model.gguf
+      - name: 中文/老挝语：下载老挝语专用翻译模型（App 的 ModelCatalog.MT_LO，MiLMMT-46-4B；老挝→中、1.8B 档中→老挝用它；run-bench.txt 写 molo=0 关掉做对照）
+        if: matrix.lang == 'zh' || matrix.lang == 'lo'
+        run: |
+          [ "$(grep -oP '^molo=\K.*' tests/speech_e2e/run-bench.txt 2>/dev/null)" = 0 ] && { echo "关掉"; exit 0; }
+          U=$(grep -oP 'https://huggingface\.co/[^"]*MiLMMT[^"]*\.gguf' app/src/main/java/com/offlinetranslator/app/model/ModelCatalog.kt | head -1)
+          echo "老挝语专用：$U"
+          curl -fsSL --retry 5 -o lo.gguf "$U" && ls -lh lo.gguf
       - uses: actions/cache@v4
         with: { path: build-host, key: 'mt-cli-${{ runner.arch }}-${{ hashFiles(''app/src/main/cpp/**'', ''tests/host/**'', ''scripts/fetch-deps.sh'') }}' }
       - name: 编译 mt_cli（与 App 相同的推理代码）
@@ -154,6 +168,7 @@ jobs:
       - name: 翻译
         run: |
           python3 tests/speech_e2e/e2e_bench.py mt --lang ${{ matrix.lang }} --mt-cli build-host/mt_cli --model model.gguf \
+            $([ -f lo.gguf ] && echo --model-lo lo.gguf) \
             $([ -n "${{ matrix.mtg.conds }}" ] && echo --mt-conds "${{ matrix.mtg.conds }}") $([ -n "${{ needs.plan.outputs.mt_rates }}" ] && echo --mt-rates "${{ needs.plan.outputs.mt_rates }}") \
             --out mt-${{ matrix.lang }}${{ matrix.mtg.g }}.jsonl asr/*.jsonl
       - uses: actions/upload-artifact@v4

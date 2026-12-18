@@ -10,6 +10,8 @@
 4. **滚动规划** `docs/acceptance/roadmap.md`：下一轮先做什么、为什么这么排、哪些路试过不行。**开工不问用户优先级**，直接从第三节最前面没做的开始。
 5. 进行中的线程（`list_threads` / `read_thread`）：别和正在做同一块的线程撞车。
 
+**不只开工读一次（R39，用户 12-17 写死）**：每个对话开始前、每轮开工前、工作中每隔几小时、收到规则更新通知时，都要重读最新的项目使用场景、目标、说明、要求（项目记忆 `MEMORY.md`、`user-rules-2026-12-17.md`、需求台账、本文件），用户的规则一直在加，按最新的做。
+
 ## 2. 工具与环境限制（已核实，别再试）
 
 - 安卓编译、模拟器只能靠 GitHub Actions；本地只能跑纯 Python / C++（mt_cli）/ 纯 Kotlin 小工程。
@@ -48,10 +50,12 @@
 - 每轮真机反馈的原文/截图句子，修之前先放进回归集（tests/general、tests/adult_dialogue、tests/asr_correct、tests/asian4），修完用它证明。
 - **用例不许随便减**（用户 12-15 硬要求，R27）：不能因为一条用例总不合格、拖累分数就减掉。能减的只有两种：和别的用例重复的、对应功能已取消的；减掉的只归档不删除（`tests/acceptance/archived_cases.jsonl`，保留原用例、原因、用户同意的原话和日期），而且**要先经用户同意**。`check_gates.py` 会和主开发分支比，用例不见了又没归档就失败。
 - **每条用例每轮结果自动留档**（R28）：测试工具跑完用 `--record <轮次>`（或 `python3 tests/acceptance/case_history.py record <测试集> --round <轮次> --from 结果.json`）记进 `tests/acceptance/history/`；分析趋势用 `case_history.py trend` 看这份记录（一直不过的、由过变不过的），不凭印象。
+- **所有测试记录进 GitHub**（用户 12-17 15:04）：云端各工作流的报告、汇总、逐条结果跑完后用 `python3 tests/acceptance/sync_records.py` 同步进 `test-records/`（索引 `test-records/INDEX.md`，同名被覆盖的旧版本自动保留），随本轮提交；真人成人语音的转写只放私有仓库 speech-testsets。
 - Python 对照实现与 App Kotlin 实现同步（G-mirror，check_gates 会查）。
 - 速度不退步（G-perf）：准确和速度一起看，高质量档也不能让用户等。
 - 界面文字固定中文（G-ui-zh）。
 - 有无审查版本的模型同等条件下用无审查版；许可只记录。
+- **★不是所有语言必须用同一模型（R32，用户 12-17 写死）**：识别、翻译都按语言对×方向×场景分别选，差距大时就用最适合那个语言/方向的模型，App 自动切换；不许为统一或省事凑合用明显更差的模型。
 
 ## 7. 收尾
 

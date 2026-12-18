@@ -6,6 +6,7 @@ local.properties
 .cxx/
 app/src/main/jniLibs/
 app/src/main/cpp/llama.cpp
+app/src/main/cpp/voxnexus-mt.cpp
 *.keystore
 *.jks
 

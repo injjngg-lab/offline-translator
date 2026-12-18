@@ -144,6 +144,18 @@ Java_com_offlinetranslator_app_mt_LlamaBridge_nativeDetachDraft(JNIEnv *, jobjec
     if (e) e->detach_draft();
 }
 
+// 查表投机（D-008L）：给目标语言文字（每行一句，现在是老挝文），建“前几个词元 → 下一个”的表；返回条目数，空串 = 关掉
+extern "C" JNIEXPORT jint JNICALL
+Java_com_offlinetranslator_app_mt_LlamaBridge_nativeSetLookupCorpus(JNIEnv *env, jobject, jlong handle, jstring text, jint nDraft) {
+    auto *e = reinterpret_cast<TranslatorEngine *>(handle);
+    if (!e || !text) return 0;
+    const char *c = env->GetStringUTFChars(text, nullptr);
+    std::string s = c ? c : "";
+    if (c) env->ReleaseStringUTFChars(text, c);
+    e->set_lookup_draft(nDraft);
+    return e->set_lookup_corpus(s);
+}
+
 extern "C" JNIEXPORT void JNICALL
 Java_com_offlinetranslator_app_mt_LlamaBridge_nativeFree(JNIEnv *, jobject, jlong handle) {
     delete reinterpret_cast<TranslatorEngine *>(handle);

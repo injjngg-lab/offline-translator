@@ -82,9 +82,16 @@ class SpeechRecognizer(
      * 识别一句话。SenseVoice 判断为“没有人声”时返回空字符串（调用方据此显示“没听清”）。
      */
     @Synchronized
-    fun recognize(lang: Lang, samples: FloatArray): String {
-        val pack = quietPackFor(lang, samples) ?: effectivePackFor(lang)
-        val r = decode(pack, samples)
+    fun recognize(lang: Lang, samples: FloatArray): String = recognizeGated(lang, samples, AudioGate.trim(samples))
+
+    /**
+     * [orig] 是原段（老挝语安静判断看它的信噪比），[x] 是 [AudioGate.trim] 切掉首尾旁人说话后的段（交给识别）。
+     * D-008L：噪声矩阵 talker 20 dB 中 34.4→31.0、英 41.4→39.1、泰 29.6→28.2，干净不变；
+     * 只切同一段里首尾明显更轻且真有声音的部分，不丢整段（用户 12-17：可能有多人对话）。和 app_chain.loudness_gate 一致。
+     */
+    private fun recognizeGated(lang: Lang, orig: FloatArray, x: FloatArray): String {
+        val pack = quietPackFor(lang, orig) ?: effectivePackFor(lang)
+        val r = decode(pack, x)
         AsrStatus.set(lang.chineseName, pack.title, if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && pack.id != packFor(lang).id) "${packFor(lang).title} 还没下载" else null)
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
         return fixZh(cleanup(r.text, lang), lang, pack)
@@ -106,19 +113,20 @@ class SpeechRecognizer(
     @Synchronized
     fun recognizeAuto(a: Lang, b: Lang, samples: FloatArray, lastSpeakerLang: Lang? = null): Pair<Lang, String> {
         if (!canAutoDetect(a, b)) throw IOException("自动识别需要其中一种语言是中文、英语、日语或韩语（泰语和老挝语之间分不出来）")
+        val x = AudioGate.trim(samples)   // 切掉段首段尾旁人说话；语种判断和识别都用它，老挝安静判断用原段
         // 有老挝/印地/马来语：SenseVoice 不认识它们（印地、马来一律标成英语），改用 Whisper 判断语种，再用该语言的模型识别。
         // Whisper 语种模型没下载时，若另一种是 SenseVoice 能判断的语言（中/日/韩），仍按原来的办法判断
         if ((a in ModelCatalog.WHISPER_LID_LANGS || b in ModelCatalog.WHISPER_LID_LANGS) &&
             (models.isInstalled(ModelCatalog.LID_WHISPER) || !(isSenseVoice(a) || isSenseVoice(b)))
         ) {
-            val code = runCatching { whisperLang(samples) }
+            val code = runCatching { whisperLang(x) }
                 .onFailure { android.util.Log.w("SpeechRecognizer", "Whisper 语种判断失败", it) }
                 .getOrDefault("")
             // 中文 + 老挝/印地/马来：Whisper 把中文（尤其外放、嘈杂时）听成英语/日语等别的语言时，以前一律算对方语言，
             // 真人录音实测 12.5% 的中文被当成老挝/印地语。Whisper 说的既不是中文、也不是对方那一族语言时，
             // 再看 SenseVoice（它认中文很准）：说是中文就按中文（D-006L，lid-speed 报告：中文判对 87.5%→96%）
             if (needsSenseVoiceCheck(code, a, b) && models.isInstalled(ModelCatalog.ASR_SENSEVOICE)) {
-                val r = runCatching { decode(ModelCatalog.ASR_SENSEVOICE, samples) }.getOrNull()
+                val r = runCatching { decode(ModelCatalog.ASR_SENSEVOICE, x) }.getOrNull()
                 if (r != null && pickLangWhisperChecked(code, r.lang, a, b, lastSpeakerLang) == Lang.ZH) {
                     AsrStatus.set(Lang.ZH.chineseName, ModelCatalog.ASR_SENSEVOICE.title)
                     if (isNoSpeechTag(r.lang)) return Lang.ZH to ""
@@ -126,14 +134,14 @@ class SpeechRecognizer(
                 }
             }
             val picked = pickLangWhisper(code, a, b, lastSpeakerLang)
-            return picked to recognize(picked, samples)
+            return picked to recognizeGated(picked, samples, x)
         }
-        val r = decode(ModelCatalog.ASR_SENSEVOICE, samples)
+        val r = decode(ModelCatalog.ASR_SENSEVOICE, x)
         var picked = pickLang(r.lang, r.text, a, b, lastSpeakerLang)
         // 越南语/泰语 + 中英日韩：SenseVoice 不认识越南语/泰语，常把它们标成粤语/中文（真人录音实测越南语 76%、泰语 60%）。
         // 它说是中/英/日/韩时用 Whisper 复核；语种模型没下载或出错时维持 SenseVoice 的判断
         if (isSenseVoice(picked) && ModelCatalog.needsWhisperAssist(listOf(a, b)) && models.isInstalled(ModelCatalog.LID_WHISPER)) {
-            val code = runCatching { whisperLang(samples) }
+            val code = runCatching { whisperLang(x) }
                 .onFailure { android.util.Log.w("SpeechRecognizer", "Whisper 语种复核失败", it) }
                 .getOrDefault("")
             picked = pickLangAssisted(r.lang, r.text, code, a, b, lastSpeakerLang)
@@ -141,7 +149,7 @@ class SpeechRecognizer(
         // 两种语言都是 SenseVoice 能判断的语言时，它说“没有人声”就不再做别的；
         // 有越南语/泰语时 SenseVoice 的判断不可靠，仍交给对应模型识别
         if (isNoSpeechTag(r.lang) && isSenseVoice(a) && isSenseVoice(b)) return picked to ""
-        if (!isSenseVoice(picked)) return picked to recognize(picked, samples)
+        if (!isSenseVoice(picked)) return picked to recognizeGated(picked, samples, x)
         val pack = packFor(picked)
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id || !models.isInstalled(pack)) {
             AsrStatus.set(
@@ -153,7 +161,7 @@ class SpeechRecognizer(
         // 专用模型加载或识别出错（如内存不足）时不让这句话失败，退回 SenseVoice 的结果
         // 专用模型的结果同样要过后处理（英语的口语钟点、常见听错）：以前这条路漏了，高质量档自动模式下英语后处理不生效
         val text = try {
-            fixZh(cleanup(decode(pack, samples).text, picked), picked, pack).also { AsrStatus.set(picked.chineseName, pack.title) }
+            fixZh(cleanup(decode(pack, x).text, picked), picked, pack).also { AsrStatus.set(picked.chineseName, pack.title) }
         } catch (e: Exception) {
             android.util.Log.w("SpeechRecognizer", "专用识别模型出错，退回 SenseVoice", e)
             AsrStatus.set(picked.chineseName, ModelCatalog.ASR_SENSEVOICE.title, "${pack.title} 加载或识别出错（${e.message ?: e.javaClass.simpleName}）")

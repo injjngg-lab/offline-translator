@@ -1,3 +1,5 @@
+#include <fstream>
+#include <sstream>
 // 用法：mt_cli 模型.gguf 线程数 < 输入
 // 输入每行一个提示词（换行写成 \n），输出每行一个 JSON：译文、首字耗时、总耗时
 // 投机解码对照：MT_TEMP=0 MT_DRAFT=草稿模型.gguf MT_NDRAFT=5（只在贪心时生效）；MT_DRAFT_FORCE_TEXT=1 词表一致也按文字转换（测试用）
@@ -41,6 +43,14 @@ int main(int argc, char **argv) {
     if (const char *v = std::getenv("MT_TEMP"); v && *v) e.set_sampling(std::stof(v), 20, 0.6f);
     // MT_SLOTS=1：只留一份提示词缓存（对照按方向留两份的效果）
     if (const char *v = std::getenv("MT_SLOTS"); v && *v) e.set_slots(std::atoi(v));
+    // 查表投机：MT_LOOKUP=目标语言文字文件（每行一句），MT_LOOKUP_K=每轮最多猜几个（默认 4）
+    if (const char *v = std::getenv("MT_LOOKUP"); v && *v) {
+        std::ifstream f(v);
+        std::stringstream ss;
+        ss << f.rdbuf();
+        if (const char *k = std::getenv("MT_LOOKUP_K"); k && *k) e.set_lookup_draft(std::atoi(k));
+        fprintf(stderr, "lookup entries: %d\n", e.set_lookup_corpus(ss.str()));
+    }
     // MT_DRAFT=草稿模型.gguf：投机解码（App 里是高质量档 7B 借已加载的 1.8B 当草稿）；MT_NDRAFT=每轮猜几个词元（默认 5）
     TranslatorEngine draft;
     if (const char *v = std::getenv("MT_DRAFT"); v && *v) {

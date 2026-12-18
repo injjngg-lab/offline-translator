@@ -73,6 +73,18 @@ class OfflineTranslator(
      * 现在 App 用 0.7 采样，挂上也不生效，改成贪心后自动提速）。放掉 1.8B 之前一定要先摘掉。
      */
     private var draftAttached = false
+    /**
+     * 老挝语专用翻译模型（[ModelCatalog.MT_LO]，小米 MiLMMT-46-4B，D-009L）：第一次要翻中↔老挝时加载。
+     * 老挝→中一律用它，中→老挝在本来由 1.8B 翻时用它（见 [pick]）。没下载、内存紧张或加载失败时为 0，照旧用混元。
+     */
+    private var loHandle = 0L
+    private var loPath: String? = null
+    /**
+     * 普通对话加速用的翻译小模型（[ModelCatalog.MT_VNX]，VoxNexus-MT-0.6B，D-010L）：本来由 1.8B 翻的普通句、
+     * 方向在 [ModelCatalog.VNX_DIRECTIONS] 里时用它（快约 7 倍、分数持平）。没下载、CPU 不支持或加载失败时为 0。
+     */
+    private var vnxHandle = 0L
+    private var vnxPath: String? = null
     /** 最近一句（最后一段）实际用的模型名，给“每句耗时”显示 */
     @Volatile var lastModel: String? = null
         private set
@@ -197,7 +209,22 @@ class OfflineTranslator(
         handle = LlamaBridge.nativeLoad(file.path, settings.threads, promptThreads(), 1024)
         if (handle == 0L) return false
         loadedPath = file.path
+        setLookup(handle)
         return true
+    }
+
+    /**
+     * 查表投机（D-008L）：老挝文一个字要 2–3 个词元，中→老挝每句生成的词元是同样意思中文的 7 倍左右。
+     * 用一段老挝文（assets/mt/lookup-lo.txt）建表，生成老挝文时一次猜 [LOOKUP_DRAFT_TOKENS] 个、主模型一次验证；
+     * 本机 1.8B 口语对话中→老挝 120 句译文 120/120 一字不差、每句 5.6→4.4 秒（−22%）；只在刚输出老挝文时查表，泰语/印地语不猜。读不到文件就算了。
+     */
+    private fun setLookup(h: Long) {
+        val text = lookupText ?: return
+        if (text.isNotEmpty()) LlamaBridge.nativeSetLookupCorpus(h, text, LOOKUP_DRAFT_TOKENS)
+    }
+
+    private val lookupText: String? by lazy {
+        runCatching { context?.assets?.open(LOOKUP_ASSET)?.use { it.readBytes().toString(Charsets.UTF_8) } }.getOrNull()
     }
 
     private fun promptThreads(): Int = maxOf(settings.threads, DeviceProfile.fastCores())
@@ -214,7 +241,7 @@ class OfflineTranslator(
         if (fastHandle != 0L && fastPath == std!!.path) { attachDraft(); return }
         releaseFast()
         val h = LlamaBridge.nativeLoad(std!!.path, settings.threads, promptThreads(), 1024)
-        if (h != 0L) { fastHandle = h; fastPath = std.path }
+        if (h != 0L) { fastHandle = h; fastPath = std.path; setLookup(h) }
         attachDraft()
     }
 
@@ -243,12 +270,100 @@ class OfflineTranslator(
      * 这一段用哪个模型翻：高质量档里普通对话的短句（不超过 [FAST_MAX_UNITS] 个字/词）交给 1.8B，
      * 亲密对话（7B 在没调过的句子上高 5～12 个点）和长句仍用 7B。
      */
-    private fun pick(piece: String, from: Lang, adult: Boolean): Long {
+    private fun pick(piece: String, from: Lang, to: Lang, adult: Boolean): Long {
         val fast = fastHandle
         val useFast = fast != 0L && !adult && SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS
+        // 老挝语专用模型（D-009L 第 2 批实测，口语对话 COMET，裸跑）：
+        // 老挝→中 MiLMMT-4B 87.2 / 1.8B 77.0 / 7B 82.9（亲密台词 77.0 / 67.3 / 72.1）→ 不分档位、不分语境都用它；
+        // 中→老挝 MiLMMT-4B 83.4 / 1.8B 69.5 / 7B 84.4（亲密 75.2 / 64.0 / 77.6）→ 本来由 1.8B 翻时（标准档、高质量档的短句）用它，7B 照旧
+        val small = useFast || (loadedPath?.let { File(it).length() } ?: 0L) <= BIG_MODEL_BYTES
+        if ((from == Lang.LO && to == Lang.ZH) || (from == Lang.ZH && to == Lang.LO && small)) {
+            val lo = loModel()
+            if (lo != 0L) {
+                lastModel = loPath?.let { File(it).name.removeSuffix(".gguf") }
+                return lo
+            }
+        }
         val path = if (useFast) fastPath else loadedPath
         lastModel = path?.let { File(it).name.removeSuffix(".gguf") }
         return if (useFast) fast else handle
+    }
+
+    /** 不按老挝语专用模型时本来该用的混元模型（高质量档短句给 1.8B，其余给主模型） */
+    private fun mainFor(piece: String, from: Lang, adult: Boolean): Long {
+        val fast = fastHandle
+        val useFast = fast != 0L && !adult && SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS
+        lastModel = (if (useFast) fastPath else loadedPath)?.let { File(it).name.removeSuffix(".gguf") }
+        return if (useFast) fast else handle
+    }
+
+    /** 这个模型用哪种提示词：老挝语专用模型（MiLMMT）用它模型卡的格式，不带术语表和上文；其余用混元的 */
+    private fun promptFor(h: Long, piece: String, from: Lang, to: Lang, adult: Boolean, history: List<Turn>): String =
+        if (h != 0L && h == loHandle) milmmtPrompt(piece, from, to)
+        else buildPrompt(piece, from, to, adult, context = contextFor(h, history, from, to, adult))
+
+    /** 老挝语专用模型的句柄：已下载就加载（只试一次同一个文件），内存紧张时不加载；拿不到为 0 */
+    @Synchronized
+    private fun loModel(): Long {
+        val f = ggufOf(ModelCatalog.MT_LO) ?: return 0L
+        if (loHandle != 0L && loPath == f.path) return loHandle
+        if (loPath == f.path) return 0L   // 这个文件加载失败过，不再反复试
+        releaseLo()
+        loPath = f.path
+        if (context?.let { DeviceProfile.lowMemory(it) } == true) { loPath = null; return 0L }
+        LlamaBridge.ensureInit()
+        val h = LlamaBridge.nativeLoad(f.path, settings.threads, promptThreads(), 1024)
+        if (h != 0L) loHandle = h   // 查表投机的表是按混元词表做的，MiLMMT（Gemma 词表）不挂
+        return loHandle
+    }
+
+    @Synchronized
+    private fun releaseLo() {
+        if (loHandle != 0L) LlamaBridge.nativeFree(loHandle)
+        loHandle = 0L
+        loPath = null
+    }
+
+    /** VoxNexus 小模型的句柄：已下载、CPU 支持就加载（同一个文件只试一次）；拿不到为 0 */
+    @Synchronized
+    private fun vnxModel(): Long {
+        val f = ggufOf(ModelCatalog.MT_VNX) ?: return 0L
+        if (vnxHandle != 0L && vnxPath == f.path) return vnxHandle
+        if (vnxPath == f.path) return 0L
+        releaseVnx()
+        vnxPath = f.path
+        if (!VnxBridge.available) return 0L
+        val h = VnxBridge.nativeLoad(f.path, settings.threads, promptThreads())
+        if (h != 0L) vnxHandle = h
+        return vnxHandle
+    }
+
+    @Synchronized
+    private fun releaseVnx() {
+        if (vnxHandle != 0L) VnxBridge.nativeFree(vnxHandle)
+        vnxHandle = 0L
+        vnxPath = null
+    }
+
+    /**
+     * 这一段交不交给 VoxNexus 小模型：普通对话（成人语境要术语表，只有混元能带）、方向在 [ModelCatalog.VNX_DIRECTIONS] 里、
+     * 本来就由 1.8B 翻（标准档，或高质量档的普通短句；7B 翻的照旧给 7B）。
+     */
+    private fun vnxEligible(piece: String, from: Lang, to: Lang, adult: Boolean): Boolean {
+        if (adult || "${from.code}-${to.code}" !in ModelCatalog.VNX_DIRECTIONS) return false
+        val useFast = fastHandle != 0L && SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS
+        return useFast || (loadedPath?.let { File(it).length() } ?: 0L) <= BIG_MODEL_BYTES
+    }
+
+    /** 用 VoxNexus 翻这一段；不适用、没加载或失败返回 null（调用方照旧用混元） */
+    private fun vnxTranslate(piece: String, from: Lang, to: Lang, adult: Boolean, onText: (String) -> Boolean): String? {
+        if (!vnxEligible(piece, from, to, adult)) return null
+        val v = vnxModel()
+        if (v == 0L) return null
+        val out = VnxBridge.nativeTranslate(v, piece, from.code, to.code) { onText(it) }?.trim()
+        if (out == null || unusable(out, piece)) return null
+        lastModel = vnxPath?.let { File(it).name.removeSuffix(".gguf") }
+        return out
     }
 
     /**
@@ -257,6 +372,7 @@ class OfflineTranslator(
      */
     private fun contextFor(h: Long, history: List<Turn>, from: Lang, to: Lang, adult: Boolean): List<String> {
         if (history.isEmpty() || !settings.translateWithContext) return emptyList()
+        if (h != 0L && h == loHandle) return emptyList()   // MiLMMT 只按模型卡的格式测过，不带上文
         if (from != Lang.ZH && to != Lang.ZH) return emptyList()
         val big = h == handle && h != fastHandle && (loadedPath?.let { File(it).length() } ?: 0L) > BIG_MODEL_BYTES
         return if (big) emptyList() else contextLines(history, from, adult)
@@ -271,6 +387,17 @@ class OfflineTranslator(
         val sample = if (from == Lang.ZH) "你好" else "Hello"
         val prompt = buildPrompt(sample, from, to, adult = false, terms = emptyList())
         for (h in listOf(handle, fastHandle)) if (h != 0L) LlamaBridge.nativeGenerate(h, prompt, 1, null)
+        // 中文↔老挝语对话：把老挝语专用模型也先加载、预热（没下载就跳过）
+        if ((from == Lang.ZH && to == Lang.LO) || (from == Lang.LO && to == Lang.ZH)) {
+            val lo = loModel()
+            if (lo != 0L) LlamaBridge.nativeGenerate(lo, milmmtPrompt("你好", Lang.ZH, Lang.LO), 1, null)
+        }
+        // 有 VoxNexus 小模型能翻的方向：先加载、预热（没下载/CPU 不支持就跳过）
+        val dirs = listOf(from to to, to to from).filter { (a, b) -> "${a.code}-${b.code}" in ModelCatalog.VNX_DIRECTIONS }
+        if (dirs.isNotEmpty()) {
+            val v = vnxModel()
+            if (v != 0L) for ((a, b) in dirs) VnxBridge.nativeTranslate(v, if (a == Lang.ZH) "你好" else "Hello", a.code, b.code, null)
+        }
     }
 
     private fun loadOrThrow(file: File) {
@@ -304,11 +431,23 @@ class OfflineTranslator(
             for (piece in pieces) {
                 val head = if (done.isEmpty()) "" else done.toString() + sep
                 val maxTokens = (piece.length * 3).coerceIn(64, 400)
-                val h = pick(piece, from, adult)
-                val raw = LlamaBridge.nativeGenerate(h, buildPrompt(piece, from, to, adult, context = contextFor(h, history, from, to, adult)), maxTokens) {
+                val fastOut = vnxTranslate(piece, from, to, adult) {
+                    val cur = it.trim()
+                    if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
+                    true
+                }
+                var h = if (fastOut != null) 0L else pick(piece, from, to, adult)
+                var raw = fastOut ?: LlamaBridge.nativeGenerate(h, promptFor(h, piece, from, to, adult, history), maxTokens) {
                     val cur = it.trim()
                     if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
                 }.trim()
+                if (h != 0L && h == loHandle && unusable(raw, piece)) {   // 老挝语专用模型偶尔给空/原样返回：换混元重翻
+                    h = mainFor(piece, from, adult)
+                    raw = LlamaBridge.nativeGenerate(h, promptFor(h, piece, from, to, adult, history), maxTokens) {
+                        val cur = it.trim()
+                        if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
+                    }.trim()
+                }
                 ensureActive()
                 val out = if (tidyOut) SpeechSegmenter.polish(raw, piece, from.code, to.code, sole = pieces.size == 1) else raw
                 if (out.isNotEmpty()) {
@@ -354,23 +493,40 @@ class OfflineTranslator(
             var lastSent = ""
             for (piece in pieces) {
                 val head = if (done.isEmpty()) "" else done.toString() + sep
-                val decoder = Utf8StreamDecoder()
                 val maxTokens = (piece.length * 3).coerceIn(64, 400)
-                val h = pick(piece, from, adult)
-                val raw = LlamaBridge.nativeGenerateStream(h, buildPrompt(piece, from, to, adult, context = contextFor(h, history, from, to, adult)), maxTokens) { bytes ->
-                    if (decoder.feed(bytes).isNotEmpty()) {
-                        // 只去掉开头的空白：末尾的空格是英文/泰语断句的依据，留给 SentenceChunker
-                        val part = decoder.text.trimStart()
-                        if (part.isNotEmpty()) {
-                            val cur = head + if (tidyOut) SpeechSegmenter.capitalize(part, to.code) else part
-                            if (cur != lastSent) {
-                                lastSent = cur
-                                onPartial(cur)
+                fun stream(h: Long): String {
+                    val decoder = Utf8StreamDecoder()
+                    return LlamaBridge.nativeGenerateStream(h, promptFor(h, piece, from, to, adult, history), maxTokens) { bytes ->
+                        if (decoder.feed(bytes).isNotEmpty()) {
+                            // 只去掉开头的空白：末尾的空格是英文/泰语断句的依据，留给 SentenceChunker
+                            val part = decoder.text.trimStart()
+                            if (part.isNotEmpty()) {
+                                val cur = head + if (tidyOut) SpeechSegmenter.capitalize(part, to.code) else part
+                                if (cur != lastSent) {
+                                    lastSent = cur
+                                    onPartial(cur)
+                                }
                             }
+                        }
+                        job?.isActive != false && !cancelRequested
+                    }.trim()
+                }
+                // 普通对话、合适的方向先给 VoxNexus 小模型（D-010L 提速）；不适用/失败才用混元
+                val fastOut = vnxTranslate(piece, from, to, adult) { part0 ->
+                    val part = part0.trimStart()
+                    if (part.isNotEmpty()) {
+                        val cur = head + if (tidyOut) SpeechSegmenter.capitalize(part, to.code) else part
+                        if (cur != lastSent) {
+                            lastSent = cur
+                            onPartial(cur)
                         }
                     }
                     job?.isActive != false && !cancelRequested
-                }.trim()
+                }
+                val h = if (fastOut != null) 0L else pick(piece, from, to, adult)
+                var raw = fastOut ?: stream(h)
+                // 老挝语专用模型偶尔给空/原样返回（第 2 批复测 2766 句里 5 句）：换混元重翻
+                if (h != 0L && h == loHandle && !cancelRequested && unusable(raw, piece)) raw = stream(mainFor(piece, from, adult))
                 ensureActive()
                 val out = if (tidyOut) SpeechSegmenter.polish(raw, piece, from.code, to.code, sole = pieces.size == 1) else raw
                 if (out.isNotEmpty()) {
@@ -390,6 +546,8 @@ class OfflineTranslator(
         cancelRequested = true
         if (handle != 0L) LlamaBridge.nativeCancel(handle)
         if (fastHandle != 0L) LlamaBridge.nativeCancel(fastHandle)
+        if (loHandle != 0L) LlamaBridge.nativeCancel(loHandle)
+        if (vnxHandle != 0L) VnxBridge.nativeCancel(vnxHandle)
     }
 
     @Synchronized
@@ -398,6 +556,10 @@ class OfflineTranslator(
         // （nativeFree 本来也会先叫停再等，这里只是提前到摘草稿之前）
         if (handle != 0L) LlamaBridge.nativeCancel(handle)
         releaseFast()
+        if (loHandle != 0L) LlamaBridge.nativeCancel(loHandle)
+        releaseLo()
+        if (vnxHandle != 0L) VnxBridge.nativeCancel(vnxHandle)
+        releaseVnx()
         if (handle != 0L) LlamaBridge.nativeFree(handle)
         handle = 0L
         loadedPath = null
@@ -421,6 +583,9 @@ class OfflineTranslator(
         const val FAST_MAX_UNITS = 12
         /** 7B 投机解码每轮让 1.8B 草稿猜几个词元；0 = 不用（D-009 云端 k=3/5/8 都比不投机慢，见 roadmap 第四节） */
         const val SPEC_DRAFT_TOKENS = 0
+        /** 查表投机每轮最多猜几个词元（本机 1.8B 中→老挝：2 个 −27%、3 个 −30%、4 个 −27%、6 个 −22%） */
+        const val LOOKUP_DRAFT_TOKENS = 3
+        const val LOOKUP_ASSET = "mt/lookup-lo.txt"
         /** 大于这个的 GGUF 当作 7B（Hy-MT3-7B Q4_K_M 约 4.6GB，1.8B 约 1.35GB） */
         private const val BIG_MODEL_BYTES = 3L * 1024 * 1024 * 1024
 
@@ -496,6 +661,16 @@ class OfflineTranslator(
             return if (cjk) s.takeLast(CONTEXT_MAX_UNITS)
             else s.split(Regex("\\s+")).takeLast(CONTEXT_MAX_UNITS).joinToString(" ")
         }
+
+        /**
+         * 小米 MiLMMT-46（老挝语专用模型）模型卡的提示词格式，和 tests/adult_dialogue/prompts.py 的 milmmt_prompt 逐字一致。
+         * 外面再由翻译核心套模型自带的对话模板（Gemma 格式）。
+         */
+        fun milmmtPrompt(text: String, from: Lang, to: Lang): String =
+            "Translate this from ${from.englishName} to ${to.englishName}:\n${from.englishName}: $text\n${to.englishName}:"
+
+        /** 译文不能用：空的，或者和原文一样（没翻） */
+        fun unusable(out: String, src: String): Boolean = out.isBlank() || out.trim() == src.trim()
 
         private fun basePrompt(text: String, from: Lang, to: Lang): String =
             if (from == Lang.ZH || to == Lang.ZH) {

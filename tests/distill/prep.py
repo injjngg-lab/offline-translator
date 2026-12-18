@@ -100,6 +100,8 @@ def main():
     ap.add_argument("--cache", default="opus")
     ap.add_argument("--out", default="shards")
     ap.add_argument("--seed", type=int, default=16)
+    ap.add_argument("--max-shard", type=int, default=400,
+                    help="每个分片最多几句（老师 7B 在 CI 上每句约 4 秒，一个作业最多 5.5 小时；s2lo 2500 句一片超时）")
     a = ap.parse_args()
     import opencc
     t2s = opencc.OpenCC("t2s")
@@ -140,6 +142,13 @@ def main():
                 fo.write(json.dumps(dict(id=f"{x}2zh-{k}", dir=f"{x}2zh", s=x, t="zh", src=s, ctx=ctx,
                                          prompt=make_prompt("ctx", s, x, "zh", ctx)), ensure_ascii=False) + "\n")
         print(f"{x}：中→X {len(part)}，X→中 {len(got)}", flush=True)
+    for p in sorted(out.glob("*.jsonl")):
+        lines = open(p, encoding="utf-8").readlines()
+        if len(lines) > a.max_shard:
+            p.unlink()
+            for i in range(0, len(lines), a.max_shard):
+                with open(out / f"{p.stem}-p{i // a.max_shard}.jsonl", "w", encoding="utf-8") as fo:
+                    fo.writelines(lines[i:i + a.max_shard])
     for p in sorted(out.glob("*.jsonl")):
         print(p.name, sum(1 for _ in open(p, encoding="utf-8")))
 
