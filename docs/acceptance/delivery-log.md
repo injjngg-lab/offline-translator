@@ -34,6 +34,7 @@
        - 修正：第一次提交时老挝语也误配成 asr1（校准命令多写了 lo），PR #27 单测查出（ModelCatalogTest 期望 en/lo 用默认那份）→ 老挝语退回默认那份和原缓存，dialogue_entry 老挝各组和改前逐项相同。
        - App：ModelCatalog.INTIMACY_FT_ASR（intimacy-ft-asr1-q8_0.gguf，约 130 MB，语言组合含中文或泰语时下载）；run-mirror.txt 加一行，CI 放进 model-mirror；ModelCatalogTest 加用例。G-entry 基线 --update、逐条历史 --record D-013、App 单测期望值重生成。
        - 注意：老台词（old）的识别结果进了训练，老台词上的进入数偏乐观（中 旧台词暗示 87→91），只当参考。
+  - **G-apk**：PR #27 合并 4f3daba；apk-latest 发布说明提交 b0edb72（2026-12-18 13:58 UTC，主开发分支，之后合了六语线 PR #28），git merge-base 确认含 4f3daba。待真机确认：设置→模型里中英/中泰组合会多下一个“成人语境判断：中文/泰语听错容错小模型”（约 130 MB）；logcat IntimacyCore 每句耗时出现次数在亲密对话里变少。
   7. **提速（R29）：词表已认定是成人话的句子不再跑看上下文的打分小模型**（AdultContext.observe ↔ dialogue_entry.Ctx._observe）：这种句子热度直接到顶、“听错字”只看字面分，打分小模型的分不影响结果。通过条件：dialogue_entry 各语言逐句结果和 App 单测期望值不变；d011-synth3 英语从录音进入六种条件逐项不变；亲密对话里每句平均打分时间下降，记进 perf.json。
      - 证据：dialogue_entry.py 输出改前改后逐字相同；gen_dialogue_entry_expected.py 重生成无变化；audio_entry（设了打分模型）322/294/227/309/274/311、误判 0/0/0/0/0/2 不变，打分调用 11657 → 10387 次。亲密对话里省掉的打分 英 23%、中 40%、泰 27%、老挝 27%、越 27%；本机每句平均打分时间 英 8.0 → 6.1 ms、中 8.0 → 4.8、泰/老挝 8.0 → 5.9/5.8、越 17.1 → 12.5（perf.json D-013 host-scorer）。手机上省的是和翻译抢大核的 15–30 ms，待真机确认（logcat IntimacyCore 每句耗时出现次数变少）。G-general：成人语境判定逐句不变，翻译输入不变，不用重跑。
 - 证据：
