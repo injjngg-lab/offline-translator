@@ -41,7 +41,12 @@ object IntimacyBridge {
  */
 object ContextScorerLoader {
     private const val TAG = "ContextScorer"
-    const val THREADS = 2
+    /**
+     * 打分线程数（D-012 提速）：原来固定 2；打分时翻译还在等它的结果（成人语境决定提示词），大核空着，
+     * 改成大核数、2 到 4 个。线程数不改分数（本机 491 句越南台词 2/4 线程原始分完全一样）；
+     * 本机同程序裸跑每句：越南 e5-base 26.6→17.1 ms（−36%），默认 e5-small 11.2→8.0 ms（−29%）。
+     */
+    val THREADS: Int by lazy { com.offlinetranslator.app.core.DeviceProfile.fastCores().coerceIn(2, 4) }
 
     /** 模型名 → 句柄 */
     private val handles = LinkedHashMap<String, Long>()

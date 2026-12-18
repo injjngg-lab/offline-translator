@@ -843,6 +843,42 @@
      "unit": "ms"
     }
    }
+  },
+  {
+   "round": "D-011",
+   "date": "2026-12-18",
+   "source": "host-scorer",
+   "commit": "",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "scorer_vi_e5base_ms": {
+     "value": 26.6,
+     "unit": "ms"
+    },
+    "scorer_e5small_ms": {
+     "value": 11.2,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-012",
+   "date": "2026-12-18",
+   "source": "host-scorer",
+   "commit": "",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "scorer_vi_e5base_ms": {
+     "value": 17.1,
+     "unit": "ms"
+    },
+    "scorer_e5small_ms": {
+     "value": 8.0,
+     "unit": "ms"
+    }
+   }
   }
  ]
 }
