@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       max-parallel: 5
       matrix:
-        lang: [ lo ]   # r9（D-009L）老挝语 YODAS3 重取（r8 跑的是旧代码，函数重复定义已删）；r8 英语 SBCSAE 900 句已取到
+        lang: [ zh ]   # r10（D-009L 语料线第四轮）：中文加 AISHELL-5 车内多人对话 400 句（zip_csv）；r9 老挝 YODAS3 已取到
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

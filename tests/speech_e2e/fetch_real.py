@@ -424,7 +424,12 @@ SOURCES_CONV = {
     # CallHome 中/英的转存是 5–10 分钟一整段、没有分句时间，切不出句子（12-15 实测），只留日语（日语那份是短段）
     "zh": [
            dict(corpus="ramc_long", kind="ramc", n=600, episodes=True, style="conversational",
-                note="MagicData-RAMC 手机自由对话：每段对话取连续 ~40 句（长对话测试用；可能和 real 里随机抽的 magicdata_ramc 有少量同句）")],
+                note="MagicData-RAMC 手机自由对话：每段对话取连续 ~40 句（长对话测试用；可能和 real 里随机抽的 magicdata_ramc 有少量同句）"),
+           # D-009L 语料线第四轮（12-17 20:31）：车内多人自由对话（AISHELL-5 开发集转存，按 LJSpeech 格式切好的短句 + train.csv），
+           # 车内噪声/多人抢话，补中文噪声环境（用户 R35 噪声范围含中文）；原句很碎，只要 ≥4 个字的，按顺序每段取连续 40 句
+           dict(corpus="aishell5_dev", kind="zip_csv", url="https://huggingface.co/datasets/gitpull/AISHELL-5-Dev/resolve/main/Dev.zip",
+                csv="Dev/train.csv", wav_dir="Dev/", n=400, per_episode=40, style="conversational", env="car",
+                note="AISHELL-5 开发集：车内多人自由对话（噪声、抢话），按文件顺序取连续句")],
     "ja": [callhome("ja", 500),
            dict(corpus="magichub_ja", kind="dialog_files", repo="MagicDataTech/Japanese_Spontaneous_Conversation_Training_Dataset",
                 n=500, per_episode=40, style="conversational", env="mobile-phone",
@@ -807,6 +812,37 @@ class Builder:
             raise RuntimeError("RAMC 没切出句子")
 
     # ---------------- 整段录音在 parquet、分句时间在另一个 git 仓库的 STM 里（SBCSAE）
+    def zip_csv(self, s):
+        """整包 zip：里面一个 csv（audio,text）+ 切好的短句 wav（LJSpeech 格式）。文件按录音顺序编号，
+        每 per_episode 句连成一段（dlg=第几段），各段从文件里均匀取开头位置。"""
+        import csv
+        import io
+        import zipfile
+        rng = rng_for(f"{self.lang}/{s['corpus']}")
+        pth = download(s["url"], os.path.join(self.cache, s["corpus"] + ".zip"))
+        z = zipfile.ZipFile(pth)
+        rows = list(csv.DictReader(io.StringIO(z.read(s["csv"]).decode("utf-8-sig"))))
+        rows = [r for r in rows if text_ok(clean_text(r.get("text", ""), self.lang), self.lang)]
+        per = s.get("per_episode", 40)
+        n_ep = max(1, s["n"] // per)
+        step = max(per, len(rows) // n_ep)
+        cands = list(range(0, max(1, len(rows) - per + 1), step))
+        starts = sorted(rng.sample(cands, min(n_ep, len(cands))))
+        ok = 0
+        for ei, st in enumerate(starts):
+            for k, r in enumerate(rows[st:st + per]):
+                if ok >= s["n"]:
+                    break
+                name = s["wav_dir"] + r["audio"].replace("\\", "/")
+                try:
+                    data = z.read(name)
+                except KeyError:
+                    continue
+                if self.add(s["corpus"], s["style"], clean_text(r["text"], self.lang), data,
+                            env=s.get("env"), dlg=f"{s['corpus']}-{ei:03d}", t0=k):
+                    ok += 1
+        print(f"  {s['corpus']}：{len(rows)} 句可用，取 {ok} 句（{len(starts)} 段）", flush=True)
+
     def stm_parquet(self, s):
         """STM 行：文件 声道 说话人 起 止 [<标签>] 文本。按录音取中间一截连续句子（dlg=录音名、t0=开始秒）。
         转写里的 <LAUGH>/<YELL> 去掉；含 <UNK>、<L2 外语、#（匿名化听不清）的句子整句不要；~/$ 匿名名字前缀去掉。"""
@@ -1104,6 +1140,8 @@ class Builder:
                     self.yodas3(s)
                 elif s.get("kind") == "stm_parquet":
                     self.stm_parquet(s)
+                elif s.get("kind") == "zip_csv":
+                    self.zip_csv(s)
                 else:
                     self.parquet_source(s)
             except Exception as e:  # noqa  一个来源失败不影响其他来源
