@@ -83,7 +83,7 @@ QUIET_SNR_DB = 30.0
 # D-010L：安静时换模型按档位、按语言给门槛。QUIET_TIER[(语言, 档位)] = (安静时用的包, 门槛 dB)；
 # 老挝语两档都按上面的 QUIET_PACKS（30 dB）；实验用 E2E_QUIET="en:standard=voxnexus-en@25"（只换这一档，录音安静时才用）。
 QUIET_TIER = {(l, t): (p, QUIET_SNR_DB) for l, p in QUIET_PACKS.items() for t in ("standard", "high")}
-EN_FAST_MIN_SNR_DB = 15.0   # App: ModelCatalog.EN_FAST_MIN_SNR_DB
+EN_FAST_MIN_SNR_DB = 12.0   # App: ModelCatalog.EN_FAST_MIN_SNR_DB（d010l-en-auto 扫门槛定）
 if os.environ.get("E2E_EN_FAST", "auto") == "auto":
     QUIET_TIER[("en", "standard")] = ("voxnexus-en", EN_FAST_MIN_SNR_DB)
 for _kv in filter(None, os.environ.get("E2E_QUIET", "").split(",")):

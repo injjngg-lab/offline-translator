@@ -194,8 +194,12 @@ object ModelCatalog {
      */
     enum class EnAsrMode { AUTO, FAST, SENSEVOICE }
 
-    /** 自动模式下英语标准档用 VoxNexus 的最低信噪比（dB），整链路扫门槛定（见 delivery-log D-010L） */
-    const val EN_FAST_MIN_SNR_DB = 15.0
+    /**
+     * 自动模式下英语标准档用 VoxNexus 的最低信噪比（dB）。整链路 d010l-en-auto（每段两个模型都识别、记信噪比）扫 0–30 dB：
+     * 12 dB 时 真人 干净/外放/嘈杂 14.9/30.8/41.0%、合成 10.0/22.8/36.4%，每种条件都不比“全用 VoxNexus”（14.9/30.8/42.2、10.0/22.8/36.3）
+     * 和“全用 SenseVoice”（16.4/30.7/41.7、11.4/25.8/39.1）差。录音信噪比中位数：干净 42、外放 21、嘈杂 14 dB。
+     */
+    const val EN_FAST_MIN_SNR_DB = 12.0
 
     /** 英语标准档这段录音用不用 VoxNexus（false = 用 SenseVoice） */
     fun useEnFast(mode: EnAsrMode, snr: Double?): Boolean = when (mode) {
