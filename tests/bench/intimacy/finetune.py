@@ -54,6 +54,8 @@ ROOT = HERE.parents[2]
 sys.path[:0] = [str(ROOT / "tests" / "bench"), str(ROOT / "tests" / "adult_dialogue")]
 import adult_lexicon as al  # noqa: E402
 import dialogue_entry as de  # noqa: E402
+sys.path.insert(0, str(HERE))
+import asr_aug  # noqa: E402
 
 LANGS = ("zh", "en", "ja", "vi", "th", "lo")
 CUR_LEN, CTX_LEN = 40, 32
@@ -332,9 +334,22 @@ def train(a, out, neg_dir, langs):
         enc.train()
         return out
 
+    asr_pairs, asr_conf = asr_aug.load(a.asr_dir) if a.asr_dir else ({}, {})
+    if a.asr_dir:
+        print("识别听错增强：" + "，".join(f"{l} 识别结果 {len(asr_pairs.get(l, []))} 句、混淆表 {len(asr_conf.get(l, {}))} 条" for l in data)
+              + f"；语料按 {a.asr_noise:.0%} 的机会改成听歪的样子", flush=True)
+
+    def noisy(t, lang):
+        """D-013 第 6 项：按识别混淆表随机把一句改成听歪的样子（正例、反例一样改，模型学的是“听歪了也认得出/也不乱认”）。"""
+        if a.asr_noise and rng.random() < a.asr_noise:
+            return asr_aug.corrupt(t, lang, asr_conf, rng)
+        return t
+
     def epoch_items(ep=0):
         items = mined(ep)
         for lang, d in data.items():
+            for _ in range(a.asr_rep):  # 老台词录音的识别结果，上文是同一段对话前两句的识别结果
+                items += [(it["text"], it["ctx"] if pairs else [], it["y"]) for it in asr_pairs.get(lang, [])]
             for _ in range(a.rep):
                 for p in d["pos"]:
                     r = rng.random()
@@ -344,15 +359,15 @@ def train(a, out, neg_dir, langs):
                         ctx = scene_ctx(lang, p.get("scene"))
                     else:  # 普通话后面接亲密话：刚进入的那一句
                         ctx = [rng.choice(d["plain"])] if d["plain"] else []
-                    items.append((p["text"], ctx, 1.0))
+                    items.append((noisy(p["text"], lang), [noisy(c, lang) for c in ctx], 1.0))
                 for h in d["neg"]:
                     ctx = near_ctx(lang, h.get("near")) if pairs and rng.random() < 0.6 else []
-                    items.append((h["text"], ctx, 0.0))
+                    items.append((noisy(h["text"], lang), [noisy(c, lang) for c in ctx], 0.0))
             if pairs and d["plain"]:  # 亲密话后面接明显的普通话：这一句不算
                 for t in rng.sample(d["plain"], min(len(d["plain"]), 1500)):
-                    items.append((t, scene_ctx(lang, None), 0.0))
+                    items.append((noisy(t, lang), [noisy(c, lang) for c in scene_ctx(lang, None)], 0.0))
             g = rng.sample(d["gen"], min(a.gen_per_epoch * 2 // 3, len(d["gen"])))
-            items += [(t, (c if pairs and rng.random() < 0.7 else []), 0.0) for t, c in g]
+            items += [(noisy(t, lang), (c if pairs and rng.random() < 0.7 else []), 0.0) for t, c in g]
             items += [(t, [], 0.0) for t in rng.sample(d["tato_tr"], min(a.gen_per_epoch // 3, len(d["tato_tr"])))]
         rng.shuffle(items)
         return items
@@ -529,6 +544,9 @@ def main():
     ap.add_argument("--ctx-langs", default="", help="只当上文来源的语言（逗号分隔；不训练、不打分）")
     ap.add_argument("--mine", type=int, default=0, help="第 2 轮起每语加多少句难反例（当前模型打分最高的训练区字幕）")
     ap.add_argument("--mine-pool", type=int, default=12000, help="挑难反例时每语打分多少句训练区字幕")
+    ap.add_argument("--asr-dir", default="", help="识别听错增强数据目录（asr_aug.py build 的输出：<语言>.pairs.jsonl、conf.json；空 = 不用）")
+    ap.add_argument("--asr-noise", type=float, default=0.0, help="语料每句按这个机会用混淆表改成听歪的样子（0 = 不改）")
+    ap.add_argument("--asr-rep", type=int, default=1, help="每轮里老台词识别结果出现几次")
     ap.add_argument("--llama-check-only", action="store_true", help="llama.cpp 只做和 torch 的逐句核对，不全量打分（大模型在云端打太慢，本机补打）")
     ap.add_argument("--llama-cli", help="tests/host/intimacy_cli：打分阶段再用和 App 同一份 C++ 代码打一遍，结果写到 --out/llama/")
     ap.add_argument("--gguf", help="和 --llama-cli 一起用：转好的 GGUF")

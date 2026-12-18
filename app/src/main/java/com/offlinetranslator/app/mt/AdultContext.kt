@@ -102,14 +102,17 @@ object AdultContext {
         // D-010 veto（越南语）：看上下文的分低于 veto（这句在这上文里明显不像亲密话）时只用它——字幕里“松绑”“老兄”这类字面撞车词靠它压住
         val cn = IntimacyScorer.current?.score(text, from.code)
         val scorer = ContextScorer.current
-        val cf = scorer?.score(text, from.code, history.toList())
+        // D-013 提速：这句词表已认定是成人话、又有字面分时，看上下文的分不影响结果（热度直接到顶、“听错字”只看字面分、
+        // 话题换了只在不是成人话时才判），省掉一次打分小模型（手机每句 15–30 ms，和翻译抢大核）。对照实现 Ctx._observe 同
+        val ownLit = cn != null && !(cn < HEAT_DOUBT && heat <= 0.0 && !active) && (glossary?.isAdult(text, from) ?: false)
+        val cf = if (ownLit) null else scorer?.score(text, from.code, history.toList())
         val veto = if (cf != null) scorer?.veto(from.code) else null
         val c = if (cf == null) cn else if (cn == null) cf else if (veto != null && cf < veto) cf else maxOf(cn, cf)
         // “听错字”只看字面分；“长句话题换了”平时看字面分，看上下文的分有把握（≥ HEAT_EXIT_FT）时看它：
         // 一律用它，前面的亲密话把普通长句的分也带高，退不出来；一律只看字面分，泰语的长床上话又老被清零（对照实现 Ctx.scores 同）
         val cLit = cn ?: cf
         val cExit = if (cn != null && cf != null) (if (cf >= HEAT_EXIT_FT) cf else cn) else cLit
-        val off = if (cf != null) scorer?.off(from.code) ?: HEAT_OFF else HEAT_OFF
+        val off = if (cf != null) scorer?.off(from.code) ?: HEAT_OFF else HEAT_OFF  // ownLit 时用不到（成人话热度直接到顶）
         history.addLast(text)
         while (history.size > ContextScorer.CTX_TURNS) history.removeFirst()
         // 冷启动时一句明显的普通话里冒出一个成人词（听错字、人名、转述新闻）：不凭它进入
