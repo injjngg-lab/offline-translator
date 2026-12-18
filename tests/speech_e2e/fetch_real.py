@@ -449,6 +449,13 @@ SOURCES_CONV = {
              note="Typhoon TVSpeech：YouTube 财经/科技/综艺 vlog，真实环境口语（有噪声、抢话）"),
            S("isan", "typhoon-ai/thai-dialect-isan-dataset", "default", "test", 500, "accented", "isan_spelling", max_shards=4,
              accent_const="Isan", note="伊森话（泰东北，和老挝语同源）看提示自由回答，泰文拼写；也当老挝语口语的代理参考")],
+    # D-010L（12-18，语料线第四轮候选表 search2/vi-th-lo.md）：越南语是第二优先语言，conv 集原来空着。
+    # ViMD（EMNLP 2024）：63 个省电视台新闻/采访，人工转写，按省份轮转抽样 → 补口音和播报类（用户 12-17：广播/新闻也可以）；
+    # 测试集 14 个分片随机取 4 个（约 1.7 GB）。0 = 女、1 = 男。CC-BY-NC-ND-4.0（只记录）。
+    # 没收：VietSuperSpeech（伪标签是 Zipformer 打的，和现用越南识别同源，量不出真错）；vi-conversation-300h 无转写（要先清洗）。
+    "vi": [S("vimd", "nguyendv02/ViMD_Dataset", "default", "test", 400, "accented", "text",
+             speaker="speakerID", gender="gender", gender_map={0: "female", 1: "male"}, accent="province_name",
+             balance="province_name", max_shards=4, note="ViMD：63 省电视台新闻/采访（各省口音，人工转写）")],
     # D-007L（12-16）：用户最终目标纳入韩语，补韩语日常口语对话（原来 real-ko 只有 zeroth 朗读、Common Voice）
     "ko": [dict(corpus="magichub_ko", kind="dialog_files", repo="MagicHub/korean-conversational-speech-corpus",
                 n=500, per_episode=40, style="conversational", env="mobile-phone",
