@@ -401,6 +401,15 @@ D-005 做完后的缺口分三块，排序按它们来：
 | 本项目 12-14 全量合成（synth-*.tar.gz，n/f/vf 三档） | CPU 实时率约 10，每条约 50 秒；12-14 全量 46 分片约 4 小时、占满并发让主线打包排队 | **用、但省算力**：新台词只合成常速 n 一档（入口测试看“从录音能不能进语境”，快语速档留给老台词）；--sets 只合成新三组、老台词沿用；矩阵 max-parallel 6 |
 | 合成工作流多个分片同时启动 | huggingface.co 查模型版本被限流 429（zh 分片因此失败；HF 缓存键实际没命中，每个分片都要现下 OmniVoice） | 加自动重试；模型以后可考虑放进 model-mirror 免得每次连 HF |
 
+### D-012 第 1 项：新场景亲密说法补词表（12-18 查）
+
+查了什么：韩语粗口资料（[Korean profanity](https://en.wikipedia.org/wiki/Korean_profanity)、[Wiktionary 보지](https://en.wiktionary.com/wiki/%EB%B3%B4%EC%A7%80)、韩语粗口检测论文 [Profane or Not](https://www.koreascience.or.kr/article/JAKO202209059043673.page?lang=en)）、印地语粗口资料（[Hindustani profanity](https://en.wikipedia.org/wiki/Hindustani_profanity)、印地-英混写仇恨言论语料 [ICON 2024](https://aclanthology.org/2024.icon-1.9)、[LDNOOBW V2](https://huggingface.co/datasets/PeterGraebner/LDNOOBW_V2) 多语粗口词表）；误触发查法沿用 lexicon_cand_scan.py：OpenSubtitles 英 50 万、韩 46 万句 + Tatoeba 英 204 万、韩 1.6 万句；**印地语以前没有句子库，这次下了 OpenSubtitles v2018 印地语 14.4 万句 + Tatoeba 印地语 1.6 万句**（只在 /tmp，不进仓库）。
+
+取舍：
+- **用**：粗口词表只能当“话题词”来源（讲座、骂人也用），进入要靠“第二人称/命令/邀约 + 性词”的完整说法——和 D-006 的做法一样，逐条在句子库里扫，0 次（或只在真床上话里出现）才加。
+- **不加（查出来会撞日常的）**：韩语 보지 也是“看”的变形（보지 못했다、보지 마），“이 보지/내 보지/자기 보지”在字幕里就撞了 2 句；자지 也是“睡”的变形（오빠 자지 마=哥别睡），“오빠/자기/니 자지”不加；빨아 줄게（洗给你）、싸 줘（包起来）、쌀 것 같아（想上厕所）、박아 줘（钉钉子）都撞日常。英语 strap-on 在 Tatoeba 撞 “the strap on one of my geta”；my load（洗衣、货物）、hard already / been hard since（“最近很难”）、you're too tight（小气）、not gonna last much longer / can't hold it much longer（病危、憋尿、电池）、rode me on（小时候骑在肩上）、take your underwear off（看病）都不加。
+- **用不了的**：LDNOOBW 这类粗口表是单词，不是“床上话”说法，正好是我们要避免的“话题词整体升级”。
+
 ### D-011 第 2 项：真人谈性录音里“讨论”和“露骨”怎么分（12-17 查）
 
 查了什么：SexTok（ACL Findings 2023，[arXiv 2307.03274](https://arxiv.org/abs/2307.03274)）——TikTok 视频按“性暗示 / 性教育 / 无关”三类标注，指出只看有没有性词分不开科普和挑逗，要看说话方式和用途。
