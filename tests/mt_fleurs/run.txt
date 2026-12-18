@@ -112,7 +112,12 @@
 # lo-q（12-18 D-010L 提速）：MiLMMT-4B 老挝→中长句比 1.8B 慢约 1.6 倍 → 比量化档：Q4_K_M（现用）/ Q4_K_S / IQ4_XS / Q4_0。
 # Q4_0 在手机 arm64 上 llama.cpp 会在线重排成 4x8/8x8 块、读提示词快很多（云端 x86 看不出这点，速度要真机确认），这里主要看准确度掉多少。
 # 通过条件 = 两个方向 COMET 比 Q4_K_M 掉 ≤0.3、亲密台词不掉、拒绝/说教/原样返回 0；过了再在 App 里换文件
-label=lo-q
+# label=lo-q
+# data=dlgadult
+# langs=lo
+# cfgs=hf-MiLMMT-46-4Bg:120:milmmt,hf-MiLMMT-46-4B~Q4_K_Sg:120:milmmt,hf-MiLMMT-46-4B~IQ4_XSg:120:milmmt,hf-MiLMMT-46-4B~Q4_0g:120:milmmt
+# （lo-q 已排队：run 50280177567；Q4_0 那组错拿了别家 v0.1 的文件下载失败 → 指定量化档只认同一仓库，没有就从它的 F16 自己量化，单独补跑）
+label=lo-q0
 data=dlgadult
 langs=lo
-cfgs=hf-MiLMMT-46-4Bg:120:milmmt,hf-MiLMMT-46-4B~Q4_K_Sg:120:milmmt,hf-MiLMMT-46-4B~IQ4_XSg:120:milmmt,hf-MiLMMT-46-4B~Q4_0g:120:milmmt
+cfgs=hf-MiLMMT-46-4B~Q4_0g:120:milmmt

@@ -168,15 +168,36 @@ jobs:
                   print(f"# {repo}: {e}", file=sys.stderr); continue
               names = [x["path"] for x in files if x["path"].endswith(".gguf") and "-of-" not in x["path"] and "mmproj" not in x["path"].lower()]
               print(f"# {repo}: {names}", file=sys.stderr)
+              if len(pref) == 1 and not any("q4_k_m" in n.lower() for n in names):
+                  continue   # 指定量化档时只认和默认配置同一个仓库（有 Q4_K_M 的那个），免得换成别的版本
               for qq in pref:
                   hit = [n for n in names if qq.lower() in n.lower()]
                   if hit:
                       print(f"{repo}/resolve/main/{hit[0]}"); sys.exit(0)
+              if len(pref) == 1:   # 同一仓库没有这个量化档：拿它的 F16/BF16/Q8_0 自己量化
+                  for qq in ["f16", "bf16", "q8_0"]:
+                      hit = [n for n in names if f".{qq}." in n.lower() or f"-{qq}." in n.lower()]
+                      if hit:
+                          print(f"REQ {qq} {repo}/resolve/main/{hit[0]}"); sys.exit(0)
           PY
               )
               [ -n "$f" ] || { echo "HF 上找不到 $Q 的 GGUF"; exit 1; }
-              echo "$Q 用：$f" | tee -a "$GITHUB_STEP_SUMMARY"
-              curl -fsSL --retry 5 -o model.gguf "https://huggingface.co/$f" ;;
+              echo "$Q${QT:+ $QT} 用：$f" | tee -a "$GITHUB_STEP_SUMMARY"
+              case "$f" in
+                REQ*)
+                  set -- $f; from=$2; url=$3
+                  ABIS="" ./scripts/fetch-deps.sh > /dev/null
+                  L=app/src/main/cpp/llama.cpp
+                  cmake -S $L -B build-q -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_TESTS=OFF \
+                    -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_BUILD_TOOLS=ON -DGGML_OPENMP=OFF > /dev/null
+                  cmake --build build-q -j$(nproc) --target llama-quantize > /dev/null
+                  curl -fsSL --retry 5 -o src.gguf "https://huggingface.co/$url"
+                  extra=""; [ $from = q8_0 ] && extra=--allow-requantize
+                  build-q/bin/llama-quantize $extra src.gguf model.gguf $QT $(nproc) | tail -3
+                  rm -f src.gguf; [ -s model.gguf ] || { echo "量化失败"; exit 1; }
+                  echo "量化来源：$QT ← $from（$url）" >> "$GITHUB_STEP_SUMMARY" ;;
+                *) curl -fsSL --retry 5 -o model.gguf "https://huggingface.co/$f" ;;
+              esac ;;
             vnx-*)   # D-009L：VoxNexus-MT-0.6B（HF 门控，用仓库 secret HF_TOKEN 下载；用户 12-17 已同意条款）+ 自带运行库 voxnexus-mt.cpp
               curl -fsSL --retry 5 -H "Authorization: Bearer $HF_TOKEN" -o model.gguf \
                 https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF/resolve/main/VoxNexus-MT-0.6B-Q4_0.gguf
