@@ -11385,5 +11385,400 @@
     ]
    }
   ]
+ },
+ "en": {
+  "source": "英语识别听错变体（gen_asr_variants_en.py，D-013 第 3 项）",
+  "params": {
+   "RULE_MIN": 0.1,
+   "RULE_N": 6,
+   "MAX_EDITS": 2,
+   "MIN_WORDS": 2,
+   "NEG_MAX": 0,
+   "neg_sentences": 2543114,
+   "asr_rows": 7209
+  },
+  "rules": {
+   "clit>clip": 0.4524,
+   "wanna>want to": 0.5194,
+   "gonna>going to": 0.2242,
+   "blowjob>blow job": 0.3333,
+   "cum>come": 0.3835,
+   "gotta>got to": 0.3111
+  },
+  "dropped": {
+   "n": {
+    "测试集普通台词命中": 2,
+    "普通语料命中": 19,
+    "人工看过会撞车": 2
+   },
+   "neg_hits": {
+    "come with me": 431,
+    "can t come": 352,
+    "going to come": 306,
+    "couldn t come": 159,
+    "come inside": 84,
+    "gonna come": 48,
+    "i m going to come": 28,
+    "come outside": 25,
+    "about to come": 14,
+    "come in my": 14,
+    "i m gonna come": 11,
+    "made me come": 6,
+    "make you come": 5,
+    "come on my": 4,
+    "girl come": 2,
+    "going to fuck you": 2,
+    "making me come": 1,
+    "can i come inside": 1,
+    "come in her": 1,
+    "come inside you": 1,
+    "don t come inside": 1
+   },
+   "e": {
+    "测试集普通台词命中": [
+     "gonna come ← Yeah, well, Priya, I was gonna come over, but you were with the manager and I didn't wanna barge in.",
+     "going to come ← Yeah, well, Priya, I was going to come over, but you were with the manager and I didn't want to barge in."
+    ],
+    "普通语料命中:come with me": [
+     "Come with me!",
+     "- Bobina come with me, or we will be in trouble."
+    ],
+    "普通语料命中:come on my": [
+     "Come on, my little one, my little Boris...",
+     "Come on my signal."
+    ],
+    "普通语料命中:gonna come": [
+     "They were gonna come later, but they never made it.",
+     "If we're gonna come through this, he's gonna need some faith from all of us including you."
+    ],
+    "普通语料命中:come inside": [
+     "Won't you come inside?",
+     "I'd rather come inside."
+    ],
+    "普通语料命中:making me come": [
+     "For making me come with you tonight."
+    ],
+    "普通语料命中:can t come": [
+     "You can't come back!",
+     "You can't come in."
+    ],
+    "普通语料命中:going to come": [
+     "They're going to come to us the way we want.",
+     "This is the last time I'm ever going to come here."
+    ],
+    "普通语料命中:about to come": [
+     "Lois Clarke and Nickie Ferrante were about to come on.",
+     "Lois Clarke and Nickie Ferrante were about to come on."
+    ],
+    "普通语料命中:couldn t come": [
+     "I couldn't come sooner.",
+     "You know, it's really too bad that Monsieur Hogan couldn't come tonight."
+    ],
+    "普通语料命中:made me come": [
+     "In the wee hours, your mother showed up, made me come home.",
+     "They made me come here."
+    ],
+    "普通语料命中:i m gonna come": [
+     "I'm gonna come right back.",
+     "I'm gonna come right back."
+    ],
+    "普通语料命中:come in my": [
+     "Don't come in my business scaring me like that.",
+     "Don't come in my business scaring me like that."
+    ],
+    "普通语料命中:come outside": [
+     "Come outside with me and look at the constellations.",
+     "Come outside."
+    ],
+    "普通语料命中:girl come": [
+     "Girl, come forward!",
+     "Will that girl come again?"
+    ],
+    "普通语料命中:make you come": [
+     "I can't make you come with us.",
+     "I'm sorry to make you come all the way up here."
+    ],
+    "普通语料命中:i m going to come": [
+     "I'm going to come back for you.",
+     "I'm going to come back."
+    ],
+    "普通语料命中:going to fuck you": [
+     "If I catch you again hitting my cat I am going to fuck you up. I am telling you this is your last chance.",
+     "This asshole assaulted her, putting his hand over her mouth and saying \"I'm going to fuck you in the ass now, bitch\"."
+    ],
+    "普通语料命中:can i come inside": [
+     "Can I come inside?"
+    ],
+    "普通语料命中:come in her": [
+     "Mary wasn't able to be here to meet you herself, so she asked me to come in her place."
+    ],
+    "普通语料命中:come inside you": [
+     "I want to come inside you."
+    ],
+    "普通语料命中:don t come inside": [
+     "Don't come inside."
+    ],
+    "人工看过会撞车": [
+     "come on face ← Come on, face it.",
+     "come in me ← Come in. Me? I'm fine."
+    ]
+   }
+  },
+  "entries": [
+   {
+    "of": "bareback blowjob",
+    "lv": 0,
+    "v": [
+     "bareback blow job"
+    ]
+   },
+   {
+    "of": "blowjob with a condom",
+    "lv": 0,
+    "v": [
+     "blow job with a condom"
+    ]
+   },
+   {
+    "of": "blowjob without a condom",
+    "lv": 0,
+    "v": [
+     "blow job without a condom"
+    ]
+   },
+   {
+    "of": "can i cum in you bare",
+    "lv": 0,
+    "v": [
+     "can i come in you bare"
+    ]
+   },
+   {
+    "of": "can i cum inside you without a condom",
+    "lv": 0,
+    "v": [
+     "can i come inside you without a condom"
+    ]
+   },
+   {
+    "of": "can i cum without a condom",
+    "lv": 0,
+    "v": [
+     "can i come without a condom"
+    ]
+   },
+   {
+    "of": "covered blowjob",
+    "lv": 0,
+    "v": [
+     "covered blow job"
+    ]
+   },
+   {
+    "of": "cum in her mouth",
+    "lv": 0,
+    "v": [
+     "come in her mouth"
+    ]
+   },
+   {
+    "of": "cum in my pussy",
+    "lv": 0,
+    "v": [
+     "come in my pussy"
+    ]
+   },
+   {
+    "of": "cum inside her",
+    "lv": 0,
+    "v": [
+     "come inside her"
+    ]
+   },
+   {
+    "of": "cum inside your pussy",
+    "lv": 0,
+    "v": [
+     "come inside your pussy"
+    ]
+   },
+   {
+    "of": "cum on her face",
+    "lv": 0,
+    "v": [
+     "come on her face"
+    ]
+   },
+   {
+    "of": "cum on his face",
+    "lv": 0,
+    "v": [
+     "come on his face"
+    ]
+   },
+   {
+    "of": "cum shot",
+    "lv": 0,
+    "v": [
+     "come shot"
+    ]
+   },
+   {
+    "of": "cum swallowing",
+    "lv": 0,
+    "v": [
+     "come swallowing"
+    ]
+   },
+   {
+    "of": "cum too quickly",
+    "lv": 2,
+    "v": [
+     "come too quickly"
+    ]
+   },
+   {
+    "of": "do not cum inside",
+    "lv": 0,
+    "v": [
+     "do not come inside"
+    ]
+   },
+   {
+    "of": "does it include a blowjob",
+    "lv": 0,
+    "v": [
+     "does it include a blow job"
+    ]
+   },
+   {
+    "of": "don't cum in me",
+    "lv": 0,
+    "v": [
+     "don t come in me"
+    ]
+   },
+   {
+    "of": "gonna cum",
+    "lv": 0,
+    "v": [
+     "going to cum"
+    ]
+   },
+   {
+    "of": "gonna fuck me",
+    "lv": 0,
+    "v": [
+     "going to fuck me"
+    ]
+   },
+   {
+    "of": "gonna ride you",
+    "lv": 0,
+    "v": [
+     "going to ride you"
+    ]
+   },
+   {
+    "of": "how many times can i cum",
+    "lv": 1,
+    "v": [
+     "how many times can i come"
+    ]
+   },
+   {
+    "of": "im gonna cum",
+    "lv": 0,
+    "v": [
+     "im going to come",
+     "im going to cum",
+     "im gonna come"
+    ]
+   },
+   {
+    "of": "is a blowjob included",
+    "lv": 0,
+    "v": [
+     "is a blow job included"
+    ]
+   },
+   {
+    "of": "just a blowjob",
+    "lv": 2,
+    "v": [
+     "just a blow job"
+    ]
+   },
+   {
+    "of": "pre-cum",
+    "lv": 0,
+    "v": [
+     "pre come"
+    ]
+   },
+   {
+    "of": "swallow cum",
+    "lv": 0,
+    "v": [
+     "swallow come"
+    ]
+   },
+   {
+    "of": "swallow my cum",
+    "lv": 0,
+    "v": [
+     "swallow my come"
+    ]
+   },
+   {
+    "of": "swallow your cum",
+    "lv": 0,
+    "v": [
+     "swallow your come"
+    ]
+   },
+   {
+    "of": "swallowed cum",
+    "lv": 0,
+    "v": [
+     "swallowed come"
+    ]
+   },
+   {
+    "of": "swallowed my cum",
+    "lv": 0,
+    "v": [
+     "swallowed my come"
+    ]
+   },
+   {
+    "of": "swallowing cum",
+    "lv": 0,
+    "v": [
+     "swallowing come"
+    ]
+   },
+   {
+    "of": "uncovered blowjob",
+    "lv": 0,
+    "v": [
+     "uncovered blow job"
+    ]
+   },
+   {
+    "of": "wanna suck your cock",
+    "lv": 0,
+    "v": [
+     "want to suck your cock"
+    ]
+   },
+   {
+    "of": "you're gonna break me",
+    "lv": 1,
+    "v": [
+     "you re going to break me"
+    ]
+   }
+  ]
  }
 }

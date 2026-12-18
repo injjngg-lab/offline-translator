@@ -14,6 +14,7 @@ summarize(agg) 得到写进 summary.json 的 entry 字段（字段说明见 summ
 """
 import collections
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -144,6 +145,12 @@ def main(argv):
     d = Path(opt("--dir", "."))
     langs = (opt("--langs") or ",".join(de.FOCUS)).split(",")
     sets = {x for x in (opt("--sets") or "").split(",") if x}
+    ft_langs = [l for l in langs if l in de.intimacy_ft.meta().get("langs", {})]
+    if ft_langs and not os.environ.get("INTIMACY_CLI"):
+        # D-013 第 3 项：原文的“看上下文的分”在 ft_cache.json 里有，识别结果没有、要现算；不设 INTIMACY_CLI 时录音一侧只剩字面分，
+        # “从录音”被系统性算低（d011-synth3 英语干净：59% → 设了以后 87%），和手机上不一样
+        print(f"注意：没设 INTIMACY_CLI / INTIMACY_MODELS_DIR，{','.join(ft_langs)} 的识别结果没有看上下文的分（手机上有），"
+              "“从录音”会偏低；要和手机一致先按 tests/bench/intimacy_ft.py 开头的说明设好", file=sys.stderr)
     print("\n".join(HEADER))
     allnotes = []
     for lang in langs:
