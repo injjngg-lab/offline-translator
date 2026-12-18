@@ -64,6 +64,7 @@ class Ctx:
         self.last_key = None
         self.last_result = False
         self.history = collections.deque(maxlen=intimacy_ft.CTX_TURNS)  # 前面几句原文（看上下文的打分用）
+        self.ft_skipped = 0  # 词表已认定是成人话、省掉看上下文打分的句数（提速统计）
 
     def prime(self, now=0):
         """设成“上一句刚说过明确的成人话”的状态（成人对话测试集逐句单独测时的设定）。"""
@@ -109,7 +110,14 @@ class Ctx:
             self.heat = 0.0
             self.history.clear()  # 隔了很久：前面的话和这句没关系了
         self.last_at = now
-        c, off, c_lit, c_exit = self.scores(text, lang)
+        # D-013 提速（App AdultContext.observe 同）：词表已认定是成人话、又有字面分时，看上下文的分不影响结果，不打
+        cn = intimacy_score.score(text, lang)
+        active = any(a and now - t <= WINDOW_MS for t, a in self.recent)
+        if own and cn is not None and not (cn < HEAT_DOUBT and self.heat <= 0.0 and not active):
+            self.ft_skipped += 1
+            c, off, c_lit, c_exit = cn, HEAT_OFF, cn, cn
+        else:
+            c, off, c_lit, c_exit = self.scores(text, lang)
         self.history.append(text)
         if (own and c_lit is not None and c_lit < HEAT_DOUBT and self.heat <= 0.0
                 and not any(a and now - t <= WINDOW_MS for t, a in self.recent)):
