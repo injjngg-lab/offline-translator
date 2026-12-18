@@ -3,20 +3,37 @@
   "comet": 87.64,
   "n": 100
  },
- "whisper-turbo-x": {
+ "app-vi": {
   "clean": {
-   "comet": 80.92,
-   "chrf": 23.2,
+   "comet": 81.82,
+   "chrf": 22.5,
    "n": 100
   },
   "phone": {
-   "comet": 69.86,
-   "chrf": 17.2,
+   "comet": 75.46,
+   "chrf": 19.2,
    "n": 100
   },
   "noisy": {
-   "comet": 57.89,
-   "chrf": 13.0,
+   "comet": 64.34,
+   "chrf": 15.1,
+   "n": 100
+  }
+ },
+ "qwen3-asr-x": {
+  "clean": {
+   "comet": 78.51,
+   "chrf": 21.4,
+   "n": 100
+  },
+  "phone": {
+   "comet": 69.39,
+   "chrf": 15.6,
+   "n": 100
+  },
+  "noisy": {
+   "comet": 56.79,
+   "chrf": 11.7,
    "n": 100
   }
  }

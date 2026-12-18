@@ -1,12 +1,10 @@
 {
  "lang": "zh",
- "total": 600,
- "hours": 0.6,
+ "total": 972,
+ "hours": 0.95,
  "voices": 0,
  "voice_genders": {},
- "errors": {
-  "callhome_zh": "没有可用候选（转写/时长过滤后为空）"
- },
+ "errors": {},
  "corpora": {
   "ramc_long": {
    "n": 600,
@@ -22,11 +20,25 @@
    "accents": 1,
    "with_zh": 0,
    "with_en": 0
+  },
+  "aishell5_dev": {
+   "n": 372,
+   "minutes": 20.9,
+   "styles": {
+    "conversational": 372
+   },
+   "speakers": 0,
+   "genders": {
+    "?": 372
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
   }
  },
  "notes": {
   "fleurs": "google/fleurs — FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）",
-  "callhome_zh": "BrunoHays/callhome-telephony — CallHome：亲友之间的国际长途电话自由聊天（LDC，CC BY-NC-SA 转存）",
-  "ramc_long": "EaseZh/magicdata_ramc — MagicData-RAMC 手机自由对话：每段对话取连续 ~40 句（长对话测试用；可能和 real 里随机抽的 magicdata_ramc 有少量同句）"
+  "ramc_long": "EaseZh/magicdata_ramc — MagicData-RAMC 手机自由对话：每段对话取连续 ~40 句（长对话测试用；可能和 real 里随机抽的 magicdata_ramc 有少量同句）",
+  "aishell5_dev": "EaseZh/magicdata_ramc — AISHELL-5 开发集：车内多人自由对话（噪声、抢话），按文件顺序取连续句"
  }
 }

@@ -8,7 +8,7 @@
 | 候选 | 日常口语 | 总 WER（CER） | 语料平均 WER | fleurs | commonvoice | conv_hindi | csfleurs_hineng | indicvoices_conv | indicvoices_r | lahaja | mucs_hinglish | shrutilipi | 实时率 | 大小 MB | 句数 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | indicconf600-hi | 29.7 | 20.8（17.5） | 21.7 | 12.9（6.4） | 11.4（3.7） | — | 33.5（44.0） | 15.3（6.1） | 13.0（4.8） | 10.8（4.1） | 60.8（59.3） | 15.9（7.8） | 0.080 | 675.7 | 800 |
-| indicconf-hi | 35.1 | 22.7（21.0） | 22.7 | 8.9（4.7） | 5.6（1.5） | 54.3（57.7） | 29.8（41.4） | 17.4（7.3） | 5.9（2.5） | 16.0（7.6） | 62.7（59.2） | 3.7（0.0） | 0.072 | 137.5 | 45 |
+| indicconf-hi | 34.9 | 24.0（20.6） | 24.9 | 13.4（6.4） | 12.9（4.7） | 46.1（46.8） | 32.2（42.8） | 20.3（8.3） | 13.0（5.2） | 16.1（6.7） | 60.4（58.1） | 10.0（4.9） | 0.071 | 137.5 | 900 |
 | **omni1b** | 40.2 | 33.5（25.0） | 35.1 | 23.8（12.7） | 33.5（20.2） | — | 35.2（43.3） | 30.3（15.8） | 24.1（8.1） | 24.6（9.6） | 66.2（62.8） | 43.3（29.3） | 0.179 | 1032.3 | 800 |
 | qwen3-asr-x | 44.8 | 37.2（30.6） | 38.8 | 27.4（18.9） | — | — | 40.7（47.0） | 35.5（23.9） | 38.6（26.5） | 30.3（19.6） | 60.4（55.9） | — | 0.594 | 984.2 | 570（截断 1710） |
 | **omni300** | 51.9 | 46.7（32.9） | 48.4 | 44.1（27.9） | 48.1（29.5） | — | 40.2（45.0） | 46.6（22.3） | 36.1（14.3） | 39.4（21.5） | 72.9（64.9） | 59.5（38.9） | 0.151 | 365.9 | 800 |
@@ -30,7 +30,7 @@ If this is a private r | | | | | | | | | | | | | |
 | 候选 | clean | phone | noisy | noisy 20 dB | noisy 10 dB | noisy 5 dB | noisy 0 dB | 实时率（含降噪） |
 |---|---|---|---|---|---|---|---|---|
 | indicconf600-hi | 20.8（800） | 41.0（800） | 61.1（800） | 37.3 | 54.9 | 67.4 | 82.7 | 0.080 |
-| indicconf-hi | 22.7（45） | nan（0） | nan（0） | nan | nan | nan | nan | 0.072 |
+| indicconf-hi | 24.0（900） | 35.9（900） | 51.6（900） | 30.8 | 44.8 | 54.3 | 75.2 | 0.071 |
 | **omni1b** | 33.5（800） | 47.9（800） | 63.2（800） | 46.9 | 55.5 | 63.2 | 85.7 | 0.180 |
 | qwen3-asr-x | 37.2（570） | 53.5（570） | 65.7（570） | 46.2 | 59.7 | 68.1 | 85.3 | 0.550 |
 | **omni300** | 46.7（800） | 67.1（800） | 78.7（800） | 64.3 | 75.4 | 81.3 | 92.7 | 0.151 |
@@ -38,7 +38,7 @@ If this is a private r | | | | | | | | | | | | | |
 | 候选 | 删字率 | 插字率 | 空结果 | 错文字 | 加载 s | 说明 |
 |---|---|---|---|---|---|---|
 | indicconf600-hi | 2.1% | 3.4% | 0 | 0 | 2.19 | AI4Bharat IndicConformer 600M 多语 CTC 支（第三方 sherpa 转换，印地语词表掩码，int8），MIT |
-| indicconf-hi | 3.9% | 2.6% | 1 | 0 | 0.84 | AI4Bharat IndicConformer 印地语 CTC（第三方 sherpa 转换，只留印地语输出层，int8），MIT |
+| indicconf-hi | 5.4% | 1.9% | 6 | 0 | 0.93 | AI4Bharat IndicConformer 印地语 CTC（第三方 sherpa 转换，只留印地语输出层，int8），MIT |
 | omni1b | 3.7% | 3.1% | 0 | 乌尔都/阿拉伯文 55、孟加拉文 7、古吉拉特文 7、泰卢固文 2、古木基文 5 | 1.95 | App 现用高质量档：Omnilingual 1B CTC v2 int8 |
 | qwen3-asr-x | 12.7% | 3.4% | 0 | 汉字 7 | 4.07 | Qwen3-ASR 0.6B int8（中文上 8.4% 最好，试其他语言） |
 | omni300 | 5.3% | 3.3% | 0 | 乌尔都/阿拉伯文 99、古吉拉特文 15、孟加拉文 8、泰卢固文 2、卡纳达文 2、古木基文 3 | 0.89 | App 现用标准档：Meta Omnilingual ASR 300M CTC v2 int8（1600 语） |
@@ -47,70 +47,86 @@ If this is a private r | | | | | | | | | | | | | |
 
 - **fleurs** 参考：यह कहते हुए कि वे चीन के आर्थिक उत्पादन के आधार पर बनाए जाएँगे, उन्होंने कटौती के लिए कोई आँकड़ा निर्धारित नहीं किया.
   - indicconf600-hi（0%）：यह कहते हुए कि वे चीन के आर्थिक उत्पादन के आधार पर बनाए जाएंगे उन्होंने कटौती के लिए कोई आंकड़ा निर्धारित नहीं किया
+  - indicconf-hi（0%）：यह कहते हुए कि वे चीन के आर्थिक उत्पादन के आधार पर बनाए जाएंगे उन्होंने कटौती के लिए कोई आंकड़ा निर्धारित नहीं किया
   - omni1b（0%）：यह कहते हुए कि वे चीन के आर्थिक उत्पादन के आधार पर बनाए जाएंगे उन्होंने कटौती के लिए कोई आंकड़ा निर्धारित नहीं किया
   - omni300（0%）：यह कहते हुए कि वे चीन के आर्थिक उत्पादन के आधार पर बनाए जाएंगे उन्होंने कटौती के लिए कोई आँकड़ा निर्धारित नहीं किया
 - **fleurs** 参考：पुलिस अधीक्षक चंद्र शेखर सोलंकी ने कहा कि आरोपी ढके हुए चेहरे के साथ अदालत में पेश हुए थे.
   - indicconf600-hi（11%）：पुलिस अधीक्षक चंद्रशेखर सोलंकी ने कहा कि आरोपी ढके हुए चेहरे के साथ अदालत में पेश हुए थे
+  - indicconf-hi（11%）：पुलिस अधीक्षक चंद्रशेखर सोलंकी ने कहा कि आरोपी ढके हुए चेहरे के साथ अदालत में पेश हुए थे
   - omni1b（5%）：पुलिस अधीक्षक चंद्र शेखर सोलंकी ने कहा कि आरोपी ढके हुए चहरे के साथ अदालत में पेश हुए थे
   - omni300（100%）：پولیس ادیشک چندر شیکھر سولنکی نے کہا کہ آروپی ڈھکے ہوئے چہرے کے ساتھ عدالت میں پیش ہوئے تھے
 - **commonvoice** 参考：महाराष्ट्र: पंकजा मुंडे समेत फडणवीस सरकार के कई मंत्री चुनाव हारे
   - indicconf600-hi（0%）：महाराष्ट्र पंकजा मुंडे समेत फडणवीस सरकार के कई मंत्री चुनाव हारे
+  - indicconf-hi（0%）：महाराष्ट्र पंकजा मुंडे समेत फडणवीस सरकार के कई मंत्री चुनाव हारे
   - omni1b（27%）：महाराष्ट्र पंकजा मुंडे समेत फडनवी सरकारके कई मंत्री चुनाव हारे
   - omni300（9%）：महाराष्ट्र पंकजा मुंडे समेत फडनवीस सरकार के कई मंत्री चुनाव हारे
 - **commonvoice** 参考：मैंने तुम्हारी चिट्ठी का जवाब नहीं दिया क्योंकि मैं बहुत बिज़ी था।
   - indicconf600-hi（0%）：मैंने तुम्हारी चिट्ठी का जवाब नहीं दिया क्योंकि मैं बहुत बिजी था
+  - indicconf-hi（8%）：मैंने तुम्हारी चिट्ठी का जवाब नहीं दिया क्योंकि मैं बहुत बसी था
   - omni1b（17%）：मैंने तुम्हारी चिट्टी का जवाब नहीं दिया क्योंकि मैं बहुत बीजी था
   - omni300（92%）：مینे तुम्ہारी چिटٹی کा जवاब نہیں दیयا क्यوंकि मैں बहुत بीसی थھا
-- **conv_hindi** 参考：और यहाँ आप अगर management का बात भी अगर बोलेंगे mam की यहाँ पे mamREIT में आपका जो भी आप करेंगे mam बहुत professional होता है mam वहाँ पे बहुत अच्छे से लोग यहाँ पे काम करते हैं। किन भाई अगर आप directlyकरने जाएंगे तो वहाँ पे क्या होगा?
-  - indicconf-hi（55%）：और यहा पेप मैनेजमेंट का बात भी बोलेंगे माम की यहा पे ट में आप जो भी आप करेंगे माम बोहोत प्रोोफेश्नली होता है माम वहा पे बहोत अच्छे से लोग यहाँ पे काम करते है
-- **conv_hindi** 参考：हाँ, तो sir actually हमारा जो insurance company है, वो home insurance में जो,
-  - indicconf-hi（57%）：हा तो सिर एक्टुअली हमारा जो इंश्योरेंस कम्पनी है वो होम इंश्योरेंस में जो अ
+- **conv_hindi** 参考：की आपका XYZ bank का credit card payment due है। मैं आपको एक friendly reminder देना चाहती हूँ कि आपका outstanding balance of payment due date अभी तक clear नहीं हुई है। क्या आप इसपे बात करना चाहेंगी?
+  - indicconf-hi（95%）：जी आपका एक्सपस बैंक का क्रेडिट कार्ड पाय्मेंट दो आ
+- **conv_hindi** 参考：okay ठीक है। ma'am payment की planning तो है पर क्या मुझे कोई specific charges के बारे में पता चलेगा? मुझे थोड़ा और time लग सकता है ma'am, next week तक कर सकती हूँ payment क्या कोई extension मिल सकती है?
+  - indicconf-hi（67%）：ठीक है माम पाय्मेंट की प्लानिंग तो है पर क्या मुझे कोई स्पेसिफिक चार्गास के बारे में पता चलेगा
 - **csfleurs_hineng** 参考：Vatican City की population लगभग 800 है. यह world का सबसे कम population वाला सबसे छोटा independent nation है.
   - indicconf600-hi（47%）：वैटिकन सिटी की पॉपुलेशन लगभग एट हंड्रेड है यह वर्ल्ड का सबसे कम पॉपुलेशन वाला सबसे छोटा इंडिपेंडेंट नेशन है
+  - indicconf-hi（47%）：वैटिकिन सिटी की पॉपुलेशन लगभग एकठ हंड्रेड है यह वर्ल्ड का सबसे कम पॉपुलेशन वाला सबसे छोटा इंडिपेंडेंट नेशन है
   - omni1b（47%）：वैटिकन सिटी की पॉप्ुलेशन लगभग एठ हंड्रेड है यह वर्ल्ड का सबसे कम पॉप्युलेशन वाला सबसे छोटा इंडिपेंडेंट नेशन है
   - omni300（47%）：वैटिकन सिटी की पॉपुलेशन लगभग ए हंडड है यह वर्ल्ड का सबसे कम पॉपुलेशन वाला सबसे छोटा इंडिपेंडेंट नेशन है
 - **csfleurs_hineng** 参考：वर्तमान senator और अर्जेंटीना की प्रथम महिला क्रिस्टीना Fernandez de Kirchner ने कल शाम ब्यूनस आयर्स से 50 किलोमीटर (31 मील) दूर शहर ला प्लाटा में अपने presidential candidacy की घोषणा की।
   - indicconf600-hi（44%）：वर्तमान सेनेटर और अर्जेंटीना की प्रथम महिला क्रिस्टीना फर्नेंडेज ड कर्शनर ने कल शाम ब्योनस एरिस से फिफ्टी किलोमीटर थर्टी वन माइल दूर शहर लाप्लाटा में अपने प्रेसिडेंशियल कैंडिडेसी की घोषणा की
+  - indicconf-hi（41%）：वर्तमान सनेटर और अर्जेंटीना की प्रथम महिला क्रिस्टीना फ़र्नाडेज डीकर्शनर ने कल शाम ब्योनोस एरीस से फ किलोमीटर थन माइल दूर शहर लाप्लाटा में अपने प्रेसिडेंशियल कैंडिडेसी की घोषणा की
   - omni1b（56%）：वर्तमान सेनेटर और आर्जेंटीना की प्रथम महिला क्रिस्टीना फर्नैंडेज डिकर्शनर नेकलशम बयोनोस एरिस से फिफ्टी किलोमीटर थरटी वन माइल दूर शहर लाप्लाटा में अपने प्रेसिडेंशल कैंडिडेसी की घोषणा की
   - omni300（62%）：वर्तमान सेनेटर और आर्जेंटीना की प्रथम महिला क्रिस्टिना फर्नांडेस डिकर्शनर निकल्शम ब्योनोसएरिस से फिफटी किलॉमीटर थटीवन माइल दूर शहर लाप्लाटा में आपने प्रेसिडेंशियल कॅंडिडसी की घोषणा की
 - **indicvoices_conv** 参考：हैलो हाँ कौन
   - indicconf600-hi（100%）：ह कन
+  - indicconf-hi（100%）：कन
   - omni1b（100%）：lo con
   - omni300（100%）：con
 - **indicvoices_conv** 参考：हाँ जी अपने नया सैलून खोला है क्या
   - indicconf600-hi（25%）：हा जी आपने नया सैलून खोला है क्या
+  - indicconf-hi（25%）：हा जी आपने नया सैलून खोला है क्या
   - omni1b（25%）：हाँ जी आपने नया सेलून खोला है क्या
   - omni300（62%）：हाँ जी आपने नया सेलून खोलाए ग्या
 - **indicvoices_r** 参考：मुंबई में कल मौसम कैसा रहेगा
   - indicconf600-hi（0%）：मुंबई में कल मौसम कैसा रहेगा
+  - indicconf-hi（0%）：मुंबई में कल मौसम कैसा रहेगा
   - omni1b（33%）：मुंबई में कल मौसम कैसा रहे गा
   - omni300（0%）：मुंबई में कल मौसम कैसा रहेगा
 - **indicvoices_r** 参考：हमारे देश में मूर्ति पूजा बहुत ही प्रचलित है हम नवरात्री के समय गणेश पूजन के समय मूर्ति को मूर्ति का स्थापन करते हैं और उसी की पूजा करते हैं जो विभिन्न प्रकार के
   - indicconf600-hi（21%）：हमारे देश में मूर्ति पूजा बहुत ही प्रचलित है हम अ नवरात्रि के समय गणेश पूजा के समय अः मूर्ति को अ मूर्ति का स्थापन करते हैं और उससे पूजा करते हैं जो विभिन्न प्रकार के
+  - indicconf-hi（21%）：हमारे देश में मूर्ति पूजा बहुत ही प्रचलित है हम नवरात्रि के समय या गणेश पूजा के समय मूर्ति को मूर्ति का स्थापन करते हैं और पूजा करते हैं जोभिन्न प्रकार के
   - omni1b（18%）：हमारे देश में मूर्ति पूजा बहुत ही प्रचलित है हम नवरात्री के समय या गरीश पूजं के समय मूर्ति को मूर्ति का स्थापन करते हैं और ि पूजा करते हैं जो वभिननत प्रकार के
   - omni300（35%）：हमारे देश में मूर्ती पूजा बहुत ही प्रचलित है हमह नवरात्री के समय या गरीश पूजा ंके समय ह मूर्ती को मूर्ती का स्थापन करते हैं और क्सिक पूजा करते हैं जो वभिन प्रकार के
 - **lahaja** 参考：मेरा ए पी वाई पेंशन राशि दिखाएँ मेरा पी आर ए एन नम्बर फ़ाइव नाइन फ़ोर फ़ाइव सिक्स थ्री एट सिक्स नाइन नाइन फ़ाइव सिक्स है
   - indicconf600-hi（4%）：मेरा ए पी वाई पेंशन राशि दिखाएँ मेरा पी आर ए एन नंबर फाइव नाइन फोर फाइव सिक्स थ्री एट सिक्स नाइन नाइन फाइव सिक्स है
+  - indicconf-hi（8%）：मेरा ए पी वाई पेंशन राशि दिखाएँ मेरा पी आर ए एन नंबर फाइव नाइन फोर फाइव सिक्स थ्री ट सिक्स नाइन नाइन फाइव सिक्स है
   - omni1b（31%）：मेरा ए पीवाई पेंशन राशी दिखाएँ मेरा पीआर एएन नंबर फाइव नाइन फोर फाइव सिक्स थ्री एट सिक्स नाइन नाइन फाइव सिक्स है
   - omni300（54%）：मेरा ए पी वाई पेंशन राषी दिखाए मेरा पी आरए एन नंबर फा नाइन फर फ सकस थरी ए सकस नाइन नाइन फाइ सिकस है
 - **lahaja** 参考：इकोप झील वर्तमान में कई मछली पकड़ने वाले सहकारी
   - indicconf600-hi（22%）：कोप झील वर्तमान में कई मछली पकड़ने वाले शहाकारी
+  - indicconf-hi（11%）：विकोप झील वर्तमान में कई मछली पकड़ने वाले सहकारी
   - omni1b（44%）：इकोप झील वर्तमान मे की मछली पकनने वाली सहकारी
   - omni300（100%）：ఇకోబ్ జీల్ వర్తమాన్మె కయి మచ్లీ పకణనేవాలి సహకారి
 - **mucs_hinglish** 参考：ऊपरी आधा भाग सम्पर्कों को दर्शाता है
   - indicconf600-hi（29%）：ऊपरी आधा भाग संपर्कों को दर्शाता है ब
+  - indicconf-hi（14%）：ऊपरी आधा भाग संपर्कों को दर्शाता है
   - omni1b（14%）：ऊपरी आधा भाग संपर्कों को दर्शाता है
   - omni300（43%）：ऊपरी आधाभाग संपर्कों को दर्शाता है
 - **mucs_hinglish** 参考：अब एक उदाहरण देखते हैं
   - indicconf600-hi（20%）：अब एक उदाहरण देखते हैं म
+  - indicconf-hi（100%）：
   - omni1b（0%）：अब एक उदाहरण देखते हैं
   - omni300（60%）：आबेक उधाहरण देखते हैं
 - **shrutilipi** 参考：हालांकि कोरोना वायरस के संक्रमण को देखते हुए इंदौर में निकलने वाली वैष्विक ख्याति प्राप्त गेर को इस वर्ष निरस्त कर दिया गया है
   - indicconf600-hi（17%）：को हालांकि कोरोना वायरस के संक्रमण को देखते हुए इंदौर में निकलने वाली वैश्विक ख्याति प्राप्त गैर को इस वर्ष निरस्त कर दिया गया
+  - indicconf-hi（8%）：हालांकि कोरोना वायरस के संक्रमण को देखते हुए इंदौर में निकलने वाली वैश्विक ख्याति प्राप्त गैर को इस वर्ष निरस्त कर दिया गया है
   - omni1b（25%）：हालाँकि कोरोना वायरस के संक्रमण को देखते हुए इन दौर में निकलने वाली वैश्वयख्याती प्राप्त गैर को इस वर्ष निरस् कर दिया गया है
   - omni300（33%）：हालाकि कोरोना वाइरस के संक्रमण को देखते हुए इनदॉर मे निकरने वाली वैश्विक ख्याति प्राप्त गैर को इस वर्ष निरस् कर दिया गया है
 - **shrutilipi** 参考：नगर निकाय अध्यक्ष के लिये अधिसूचना एक फरवरी को जारी की जायेगी और मतदान सात फरवरी को होगा
   - indicconf600-hi（11%）：नगर निकाय अध्यक्ष के लिए अधिसूचना एक फरवरी को जारी की जाएगी और मतदान सात फरवरी को होगा
+  - indicconf-hi（17%）：श नगर निकाय अध्यक्ष के लिए अधिसूचना एक फरवरी को जारी की जाएगी और मतदान सात फरवरी को होगा
   - omni1b（106%）：نگر نکاے ادھیکش کیلئے ادھی سوچنا ایک فروری کو جاری کی جائے گی اور متدان سات فروری کو ہوگا
   - omni300（100%）：نگر نکاے اधھیکش کےلئے ادی سوچنا ایک فروری کو جاری کی جائےگی اور متدان ساتھ فروری کو ہوگا
 
@@ -246,9 +262,9 @@ If this is a private r | | | | | | | | | | | | | |
 | firered2-ctc | 4.2% | 1.1% | 0 | 0 | 1.83 | FireRedASR2 CTC 中英 int8（520 MB） |
 | voxnexus-zh | 3.2% | 0.7% | 0 | 0 | 1.08 | VoxNexus-ASR-zh-28M v1 离线 int8（极快） |
 | paraformer-zh | 3.2% | 0.9% | 0 | 0 | 1.68 | Paraformer 中文 int8 2025-10-07（FunASR 大规模中文） |
-| belle-zh | 4.1% | 1.1% | 0 | 0 | 3.29 | Belle-whisper large-v3-turbo 中文微调，本工作流转换 int8 |
+| belle-zh | 4.1% | 1.1% | 0 | 0 | 3.29 |  |
 | dolphin-base | 4.7% | 3.3% | 2 | 0 | 0.3 | Dolphin base CTC int8（东方 40 语 + 中文方言） |
-| whisper-turbo-x | 5.1% | 1.7% | 0 | 0 | 3.46 | Whisper large-v3-turbo int8（原版，对照） |
+| whisper-turbo-x | 5.1% | 1.7% | 0 | 0 | 3.46 |  |
 | funasr-nano | 95.6% | 77.9% | 872 | 0 | 4.46 | FunASR-Nano int8 2025-12-30（842 MB，LLM 解码） |
 
 <details><summary>示例（每个语料前 2 句）</summary>
@@ -469,8 +485,8 @@ If this is a private r | | | | | | | | | | | | | |
 | app-ja-dpdf | 3.7% | 1.7% | 3 | 0 | 2.92 | App 现用 HAAS 日语 + 识别前降噪 DPDFNet-2 |
 | app-ja | 9.2% | 4.4% | 10 | 0 | 2.21 | App 现用标准档：HAAS 日语 |
 | kanaria-ja | 7.7% | 5.3% | 14 | 0 | 0.85 | Kanaria v1.0 日语 RNN-T 262M（ReazonSpeech v2 + YODAS 约 4.4 万小时，自报 TEDxJP 7.5%，int8 编码器，Apache-2.0） |
-| kotoba-ja | 9.5% | 6.3% | 2 | 0 | 5.39 | kotoba-whisper v2.0（large-v3 蒸馏，2 层解码，日语 ReazonSpeech 训练），本工作流转换 int8 |
-| whisper-turbo-x | 10.9% | 5.8% | 10 | 0 | 2.46 | Whisper large-v3-turbo int8（原版，对照） |
+| kotoba-ja | 9.5% | 6.3% | 2 | 0 | 5.39 |  |
+| whisper-turbo-x | 10.9% | 5.8% | 10 | 0 | 2.46 |  |
 | app-ja-gtcrnm6 | 12.6% | 4.1% | 7 | 0 | 2.26 | App 现用标准档：HAAS 日语 + 降噪 gtcrn 与原声混合（降噪占 0.6） |
 | funasr-nano | 9.0% | 9.6% | 14 | 0 | 4.73 | FunASR-Nano int8 2025-12-30（842 MB，LLM 解码） |
 | qwen3-asr-x | 10.0% | 6.5% | 11 | 0 | 4.1 | Qwen3-ASR 0.6B int8（中文上 8.4% 最好，试其他语言） |
@@ -571,7 +587,7 @@ If this is a private r | | | | | | | | | | | | | |
 | app-ko@连说4句 | 3.3% | 1.2% | 0 | 0 | 0.32 |  |
 | dolphin-base | 5.2% | 1.5% | 0 | 0 | 0.31 | Dolphin base CTC int8（东方 40 语 + 中文方言） |
 | zipko174 | 9.6% | 0.5% | 4 | 0 | 1.69 | 流式 Zipformer 韩语 156M（KsponSpeech + AI-Hub 自由对话 + 会议 约 6500 小时，自报 Kspon 7.5%，chunk-64 int8，Apache-2.0） |
-| turbo-ko-ft | 3.0% | 5.7% | 0 | 0 | 3.57 | ghost613 large-v3-turbo 韩语微调，本工作流转换 int8 |
+| turbo-ko-ft | 3.0% | 5.7% | 0 | 0 | 3.57 |  |
 | zip-ko | 10.1% | 0.7% | 8 | 0 | 0.95 | Zipformer 韩语（KsponSpeech 自发口语 965 小时，k2 官方） |
 | sv2025 | 57.8% | 0.4% | 70 | 0 | 0.92 | SenseVoice 2025-09-09 int8（新版） |
 
@@ -627,11 +643,13 @@ If this is a private r | | | | | | | | | | | | | |
 | 候选 | 日常口语 | 总 WER（CER） | 语料平均 WER | fleurs | bud500 | fpt_fosd | gigaspeech2 | lsvsc | vietmed | vivos | 实时率 | 大小 MB | 句数 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | **app-vi** | 10.8 | 10.5（8.3） | 9.5 | 9.4（7.4） | 3.2（2.7） | 9.4（7.1） | 10.5（7.4） | 9.4（7.3） | 20.0（17.6） | 4.3（2.4） | 0.033 | 34.2 | 700 |
+| qwen3-asr-x | 18.8 | 16.9（11.8） | 16.6 | 13.8（8.8） | 11.0（7.0） | 20.8（13.6） | 17.1（11.2） | 13.9（9.9） | 26.4（22.2） | 13.2（7.2） | 0.275 | 984.2 | 700 |
 | whisper-turbo-x | 29.4 | 21.0（15.9） | 21.7 | 10.1（6.2） | 29.7（24.4） | 19.2（13.2） | 21.8（16.5） | 11.3（7.9） | 46.7（39.8） | 13.1（8.4） | 0.539 | 1036.6 | 700 |
 | phowhisper-medium | 失败：模型没有下载/转换成功（看 fetch 日志） | | | | | | | | | | | |
 | phowhisper-small | 失败：模型没有下载/转换成功（看 fetch 日志） | | | | | | | | | | | |
 | sherpa-onnx-zipformer-vi-30M-int8-2026-02-09 | 失败：没有结果 | | | | | | | | | | | |
 | whisper-turbo | 失败：没有结果 | | | | | | | | | | | |
+| qwen3-asr | 失败：没有结果 | | | | | | | | | | | |
 
 每格：词错误率（字错误率），%（中日韩泰老挝两栏都按字）。干净录音。加粗 = App 现用（对照）。“日常口语” = 两人对聊/自由说话/电话/聚会/成人话题各语料的平均（英语、马来语按统一写法后算），**选型主看这一栏**；会议、财报电话会、新闻朗读类只作补充。
 
@@ -640,57 +658,59 @@ If this is a private r | | | | | | | | | | | | | |
 | 候选 | clean | phone | noisy | noisy 20 dB | noisy 10 dB | noisy 5 dB | noisy 0 dB | 实时率（含降噪） |
 |---|---|---|---|---|---|---|---|---|
 | **app-vi** | 10.5（700） | 20.4（700） | 32.8（700） | 16.6 | 23.5 | 36.4 | 55.6 | 0.033 |
+| qwen3-asr-x | 16.9（700） | 34.9（700） | 48.8（700） | 29.5 | 41.5 | 52.9 | 72.5 | 0.265 |
 | whisper-turbo-x | 21.0（700） | 37.7（700） | 55.7（700） | 30.9 | 44.5 | 64.7 | 84.4 | 0.519 |
 
 | 候选 | 删字率 | 插字率 | 空结果 | 宽松 WER（总 / 各语料） | 加载 s | 说明 |
 |---|---|---|---|---|---|---|
 | app-vi | 3.6% | 2.8% | 2 | 0 | 0.93 | App 现用标准档：Zipformer 越南语 |
-| whisper-turbo-x | 6.2% | 4.6% | 2 | 0 | 3.61 | Whisper large-v3-turbo int8（原版，对照） |
+| qwen3-asr-x | 3.0% | 2.9% | 2 | 0 | 3.12 | Qwen3-ASR 0.6B int8（中文上 8.4% 最好，试其他语言） |
+| whisper-turbo-x | 6.2% | 4.6% | 2 | 0 | 3.61 |  |
 
 <details><summary>示例（每个语料前 2 句）</summary>
 
 - **fleurs** 参考：Về cơ bản, hợp kim là hỗn hợp của hai kim loại trở lên. Đừng quên rằng có nhiều nguyên tố trên bảng tuần hoàn.
   - app-vi（4%）：Về cơ bản hợp kim là hỗn hợp của hai kim loại cháy lên đừng quên rằng có nhiều nguyên tố trên bảng tuần hoàn
-  - whisper-turbo-x（16%）：Về cơ bản, hợp kim là hỗn hợp của 2 kim lội trở lên. Đừng quên rằng, có nhiều nguyên tố trên bản tuần hoàng.
+  - qwen3-asr-x（12%）：Về cơ bản, hợp kim là hỗn hợp của hai kim loại trái lên, đừng quên rằng có nhiều nguyên tố trên bản tinh hoàn.
 - **fleurs** 参考：Chỉ huy cảnh sát Chandra Shekhar Solanki nói rằng những bị cáo đã xuất hiện tại tòa với khuôn mặt bị che kín.
   - app-vi（13%）：Chỉ huy cảnh sát janra seka solaki nói rằng những bị cáo đã xuất hiện tại tòa với khuôn mặt bị che kín
-  - whisper-turbo-x（26%）：Chỉ huy cảnh sát Chan Ra Sekar Solaki nói rằng những bị cáo đã xuất hiện tại tòa với khuôn mặt bị chê kính.
+  - qwen3-asr-x（9%）：Chỉ huy cảnh sát Chandra Sekhar Solaki nói rằng những bị cáo đã xuất hiện tại tòa với khuôn mặt bị che kín.
 - **bud500** 参考：nhưng cậu thay tôi chọn một phần quà đi
   - app-vi（0%）：Nhưng cậu thay tôi chọn một phần quà đi
-  - whisper-turbo-x（0%）：Nhưng cậu thay tôi chọn một phần quà đi.
+  - qwen3-asr-x（0%）：nhưng cậu thay tôi chọn một phần quà đi
 - **bud500** 参考：thăm con nhưng ăn không cho anh vào nhà
   - app-vi（11%）：Thăm con nhưng an không cho anh vào nhà
-  - whisper-turbo-x（11%）：Thăm con nhưng An không cho anh vào nhà
+  - qwen3-asr-x（22%）：tham con nhưng anh không cho anh vào nhà
 - **fpt_fosd** 参考：vâng anh ấy có thể yêu cầu phục vụ phòng bây giờ không
   - app-vi（0%）：Vâng anh ấy có thể yêu cầu phục vụ phòng bây giờ không
-  - whisper-turbo-x（0%）：Vâng, anh ấy có thể yêu cầu phục vụ phòng bây giờ không?
+  - qwen3-asr-x（0%）：Vâng, anh ấy có thể yêu cầu phục vụ phòng bây giờ không?
 - **fpt_fosd** 参考：buổi tiệc của bạn như thế nào
   - app-vi（0%）：Buổi tiệc của bạn như thế nào
-  - whisper-turbo-x（0%）：Buổi tiệc của bạn như thế nào?
+  - qwen3-asr-x（29%）：Bồi tịc của bạn như thế nào
 - **gigaspeech2** 参考：số hóa để nhà đầu tư có thể mở tài khoản online hay là thuận tiện cho việc rút hoặc là nộp tiền á thì nó cũng sẽ là những cái yếu tố mà nên cân nhắc
   - app-vi（3%）：Số hóa để nhà đầu tư có thể mở tài khoản online hay là thuận tiện cho việc rút hoặc là nộp tiền thì nó cũng sẽ là những cái yếu tố mà nên cân nhắc
-  - whisper-turbo-x（14%）：Số hóa để nhà tư có thể mở tài khoản online hay là thuận tiện cho việc trút hoặc là nộp tiền thì nó cũng sẽ là những yếu tố mình nên cân nhắc.
+  - qwen3-asr-x（8%）：Số hóa để nhà tư có thể mở tài khoản online hay là thuận tiện cho việc trút hoặc là nộp tiền thì nó cũng sẽ là những cái yếu tố mà nên cân nhắc.
 - **gigaspeech2** 参考：hệ thống nuôi trồng thủy sản tuần hoàn trong nuôi tôm gồm nhiều bể nuôi lót bạc và có mái che
   - app-vi（0%）：Hệ thống nuôi trồng thủy sản tuần hoàn trong nuôi tôm gồm nhiều bể nuôi lót bạc và có mái che
-  - whisper-turbo-x（10%）：Hệ thống nuôi trồng thủy sản tuần hoàng trong nuôi tôm gồm nhiều bể nuôi lóc bạc và có mái che.
+  - qwen3-asr-x（10%）：hệ thống nuôi trồng thủy sản tinh hoàn trong nuôi tôm gồm nhiều bể nuôi lóc bạc và có mái che
 - **lsvsc** 参考：Với chủ đề vì một thế hệ trẻ em cao lớn chuẩn BMI đồng hành dinh dưỡng cùng con trong mùa dịch
   - app-vi（0%）：Với chủ đề vì một thế hệ trẻ em cao lớn chuẩn bmi đồng hành dinh dưỡng cùng con trong mùa dịch
-  - whisper-turbo-x（0%）：Với chủ đề Vì một thế hệ trẻ em cao lớn chuẩn BMI đồng hành dinh dưỡng cùng con trong mùa dịch.
+  - qwen3-asr-x（5%）：Với chủ đề vì một thế hệ trẻ em cao lớn chuẩn BME, đồng hành dinh dưỡng cùng con trong mùa dịch.
 - **lsvsc** 参考：Đừng tưởng kì kèo vài thứ lặt vặt là bần tiện nghe chẳng qua là đánh lạc hướng để bà chủ không chú ý tới pho tượng mà Tâm An thích.
   - app-vi（3%）：Đừng tưởng kỳ kèo vài thứ lặt vặt là bần tiện nghe chẳng qua là đánh lạc hướng để bà chủ không chú ý tới pho tượng mà tâm an thích
-  - whisper-turbo-x（10%）：Đừng tưởng kỳ kèo vài thứ lạc vật là bần tiện nghe, chẳng qua là đánh lạc hướng, để bà chủ không chú ý tới pho tượng mà tâm an thích.
+  - qwen3-asr-x（13%）：đường tường kỳ kệo, vài thứ lặt vặt là bần tiện nghe, chẳng qua là đánh lạc hướng, để bà chủ không chú ý tới pho tượng mà tâm an thích.
 - **vietmed** 参考：đối với trẻ mười lăm tháng tuổi thì nó nằm trong cái độ tuổi cho phép cấy ốc tai
   - app-vi（21%）：Thì đối với trẻ mười lăm tháng tuổi thì nó nằm trong cái độ tuổi cho phép
-  - whisper-turbo-x（32%）：Thì đối với trẻ 15 tháng tuổi thì nó nằm trong cái độ tuổi cho phép.
+  - qwen3-asr-x（21%）：thì đối với trẻ mười lăm tháng tuổi thì nó nằm trong cái độ tuổi cho phép
 - **vietmed** 参考：một vùng lãnh thổ một quốc gia nào đó để có thể được trải nghiệm những dịch vụ chăm sóc sức khỏe nhất định và hiện tại
   - app-vi（19%）：Đến với một vùng lãnh thổ một quốc gia nào đó để có thể được trải nghiệm những dịch vụ chăm sóc sức khỏe nhất định
-  - whisper-turbo-x（19%）：Đến với một vùng lãnh thổ, một quốc gia nào đó để có thể được trải nghiệm những dịch vụ chăm sóc sức khỏe nhất định.
+  - qwen3-asr-x（15%）：tính với một vùng lãnh thổ một quốc gia nào đó để có thể được trải nghiệm những dịch vụ chăm sóc sức khỏe nhất định và
 - **vivos** 参考：cả đời chưa bao giờ tôi có cảm giác sung sướng như vậy
   - app-vi（0%）：Cả đời chưa bao giờ tôi có cảm giác sung sướng như vậy
-  - whisper-turbo-x（0%）：Cả đời chưa bao giờ tôi có cảm giác sung sướng như vậy
+  - qwen3-asr-x（0%）：Cả đời chưa bao giờ tôi có cảm giác sung sướng như vậy.
 - **vivos** 参考：tôi đã nhiều lần phản đối quyết liệt việc nước thải tuồn ra ngoài
   - app-vi（0%）：Tôi đã nhiều lần phản đối quyết liệt việc nước thải tuồn ra ngoài
-  - whisper-turbo-x（7%）：Tôi đã nhiều lần phản đối quyết liệt việc nước thải tuôn ra ngoài.
+  - qwen3-asr-x（14%）：Tôi đã nhiều lần phản đối quyết liệt việc nước Thái Tun ra ngoài.
 
 </details>
 
@@ -757,9 +777,9 @@ If this is a private r | | | | | | | | | | | | | |
 | typhoon-rt | 10.0% | 4.1% | 24 | 0 | 0.82 | Typhoon ASR Realtime（SCB10X，FastConformer-Transducer 114M，RNNT 贪心；本工作流 NeMo 导出 int8），CC BY 4.0 |
 | typhoon-edge-k42 | 9.2% | 4.5% | 8 | 0 | 0.43 | Typhoon ASR Edge CTC 头的第三方 sherpa int8 转换（krut42，50 MB，不用装 NeMo；和 typhoon-edge-ctc 应该差不多），CC BY-SA 4.0 |
 | pathumma-rnnt | 16.9% | 2.2% | 12 | 0 | 1.06 | Pathumma STT FastConformer-RNNT large（NECTEC，114M，RNNT 贪心；本工作流 NeMo 导出 int8），CC BY 4.0 |
-| distil-th | 12.7% | 4.8% | 3 | 0 | 3.5 | biodatlab 泰语 distil-large-v3（Thonburian Whisper 蒸馏），本工作流转换 int8 |
+| distil-th | 12.7% | 4.8% | 3 | 0 | 3.5 |  |
 | qwen3-asr-x | 21.8% | 4.2% | 10 | 0 | 3.09 | Qwen3-ASR 0.6B int8（中文上 8.4% 最好，试其他语言） |
-| whisper-turbo-x | 10.5% | 27.1% | 1 | 0 | 5.71 | Whisper large-v3-turbo int8（原版，对照） |
+| whisper-turbo-x | 10.5% | 27.1% | 1 | 0 | 5.71 |  |
 
 <details><summary>示例（每个语料前 2 句）</summary>
 
@@ -816,4 +836,4 @@ If this is a private r | | | | | | | | | | | | | |
 </details>
 
 
-工作流运行：https://github.com/injjngg-lab/offline-translator/actions/runs/50117009913（提交 8da1373）
+工作流运行：https://github.com/injjngg-lab/offline-translator/actions/runs/50086597706（提交 cfb5947）

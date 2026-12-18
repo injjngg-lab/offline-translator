@@ -82,7 +82,7 @@ def main():
             if old and old["updated_at"] == x["updated_at"]:
                 continue
             store = name + (".gz" if name.endswith(GZ_EXT) else "")
-            if old and (d / old["file"]).exists():   # 同名附件被覆盖过：旧版本留着，改名带上旧时间
+            if old and old.get("file") and (d / old["file"]).exists():   # 同名附件被覆盖过：旧版本留着，改名带上旧时间
                 stamp = old["updated_at"].replace(":", "").replace("-", "")[:13]
                 keep = f"{old['file']}@{stamp}"
                 os.replace(d / old["file"], d / keep)
