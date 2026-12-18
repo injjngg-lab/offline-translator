@@ -299,8 +299,8 @@ object ModelCatalog {
         note = "VoxNexus-MT-0.6B（VoxNexus MT 社区许可 1.0 + Gemma 条款）",
     )
 
-    /** 转存到 model-mirror 之后改成 true（要用户同意转存，D-010L） */
-    const val VNX_PUBLISHED = false
+    /** 已转存到 model-mirror（用户 12-18 卡片同意“转存并启用”，run 50254817868） */
+    const val VNX_PUBLISHED = true
 
     /** VoxNexus 翻译小模型用于哪些方向（“源-目标”）：和现用 1.8B 带上文比不低于 0.5 分的（见 [MT_VNX]） */
     val VNX_DIRECTIONS = setOf("en-zh", "zh-en", "zh-th", "vi-zh")
