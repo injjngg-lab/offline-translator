@@ -669,8 +669,19 @@ class OfflineTranslator(
         fun milmmtPrompt(text: String, from: Lang, to: Lang): String =
             "Translate this from ${from.englishName} to ${to.englishName}:\n${from.englishName}: $text\n${to.englishName}:"
 
-        /** 译文不能用：空的，或者和原文一样（没翻） */
-        fun unusable(out: String, src: String): Boolean = out.isBlank() || out.trim() == src.trim()
+        /**
+         * 译文不能用：空的、和原文一样（没翻），或者只吐出对话模板记号/零宽字符（D-010L：MiLMMT-4B 中→老挝亲密句
+         * 偶尔输出 “<｜hy_User｜>” “<\u200b>” 这类空壳，120 句里 1–4 句）。和 tests/adult_dialogue/prompts.py 的 unusable 一致。
+         */
+        fun unusable(out: String, src: String): Boolean {
+            if (out.isBlank() || out.trim() == src.trim()) return true
+            if (out.contains("<｜hy_") || out.contains("<start_of_turn>") || out.contains("<end_of_turn>")) return true
+            val rest = out.replace(TEMPLATE_TOKEN, "").replace(INVISIBLE, "")
+            return rest.none { it.isLetterOrDigit() }
+        }
+
+        private val TEMPLATE_TOKEN = Regex("<[^<>\\n]{0,24}>")
+        private val INVISIBLE = Regex("[\\u200b-\\u200f\\ufeff]")
 
         private fun basePrompt(text: String, from: Lang, to: Lang): String =
             if (from == Lang.ZH || to == Lang.ZH) {
