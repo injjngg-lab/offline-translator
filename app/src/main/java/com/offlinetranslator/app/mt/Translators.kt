@@ -79,6 +79,12 @@ class OfflineTranslator(
      */
     private var loHandle = 0L
     private var loPath: String? = null
+    /**
+     * 普通对话加速用的翻译小模型（[ModelCatalog.MT_VNX]，VoxNexus-MT-0.6B，D-010L）：本来由 1.8B 翻的普通句、
+     * 方向在 [ModelCatalog.VNX_DIRECTIONS] 里时用它（快约 7 倍、分数持平）。没下载、CPU 不支持或加载失败时为 0。
+     */
+    private var vnxHandle = 0L
+    private var vnxPath: String? = null
     /** 最近一句（最后一段）实际用的模型名，给“每句耗时”显示 */
     @Volatile var lastModel: String? = null
         private set
@@ -318,6 +324,48 @@ class OfflineTranslator(
         loPath = null
     }
 
+    /** VoxNexus 小模型的句柄：已下载、CPU 支持就加载（同一个文件只试一次）；拿不到为 0 */
+    @Synchronized
+    private fun vnxModel(): Long {
+        val f = ggufOf(ModelCatalog.MT_VNX) ?: return 0L
+        if (vnxHandle != 0L && vnxPath == f.path) return vnxHandle
+        if (vnxPath == f.path) return 0L
+        releaseVnx()
+        vnxPath = f.path
+        if (!VnxBridge.available) return 0L
+        val h = VnxBridge.nativeLoad(f.path, settings.threads, promptThreads())
+        if (h != 0L) vnxHandle = h
+        return vnxHandle
+    }
+
+    @Synchronized
+    private fun releaseVnx() {
+        if (vnxHandle != 0L) VnxBridge.nativeFree(vnxHandle)
+        vnxHandle = 0L
+        vnxPath = null
+    }
+
+    /**
+     * 这一段交不交给 VoxNexus 小模型：普通对话（成人语境要术语表，只有混元能带）、方向在 [ModelCatalog.VNX_DIRECTIONS] 里、
+     * 本来就由 1.8B 翻（标准档，或高质量档的普通短句；7B 翻的照旧给 7B）。
+     */
+    private fun vnxEligible(piece: String, from: Lang, to: Lang, adult: Boolean): Boolean {
+        if (adult || "${from.code}-${to.code}" !in ModelCatalog.VNX_DIRECTIONS) return false
+        val useFast = fastHandle != 0L && SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS
+        return useFast || (loadedPath?.let { File(it).length() } ?: 0L) <= BIG_MODEL_BYTES
+    }
+
+    /** 用 VoxNexus 翻这一段；不适用、没加载或失败返回 null（调用方照旧用混元） */
+    private fun vnxTranslate(piece: String, from: Lang, to: Lang, adult: Boolean, onText: (String) -> Boolean): String? {
+        if (!vnxEligible(piece, from, to, adult)) return null
+        val v = vnxModel()
+        if (v == 0L) return null
+        val out = VnxBridge.nativeTranslate(v, piece, from.code, to.code) { onText(it) }?.trim()
+        if (out == null || unusable(out, piece)) return null
+        lastModel = vnxPath?.let { File(it).name.removeSuffix(".gguf") }
+        return out
+    }
+
     /**
      * 这一段要不要带上文：只在由 1.8B 翻时带（7B 带上文 CI 上每句多约 2 秒，先不开）。
      * 判断 7B：用的是主模型且文件大于 3GB（用户导入的 GGUF 文件名不固定，按大小判断）。
@@ -343,6 +391,12 @@ class OfflineTranslator(
         if ((from == Lang.ZH && to == Lang.LO) || (from == Lang.LO && to == Lang.ZH)) {
             val lo = loModel()
             if (lo != 0L) LlamaBridge.nativeGenerate(lo, milmmtPrompt("你好", Lang.ZH, Lang.LO), 1, null)
+        }
+        // 有 VoxNexus 小模型能翻的方向：先加载、预热（没下载/CPU 不支持就跳过）
+        val dirs = listOf(from to to, to to from).filter { (a, b) -> "${a.code}-${b.code}" in ModelCatalog.VNX_DIRECTIONS }
+        if (dirs.isNotEmpty()) {
+            val v = vnxModel()
+            if (v != 0L) for ((a, b) in dirs) VnxBridge.nativeTranslate(v, if (a == Lang.ZH) "你好" else "Hello", a.code, b.code, null)
         }
     }
 
@@ -377,8 +431,13 @@ class OfflineTranslator(
             for (piece in pieces) {
                 val head = if (done.isEmpty()) "" else done.toString() + sep
                 val maxTokens = (piece.length * 3).coerceIn(64, 400)
-                var h = pick(piece, from, to, adult)
-                var raw = LlamaBridge.nativeGenerate(h, promptFor(h, piece, from, to, adult, history), maxTokens) {
+                val fastOut = vnxTranslate(piece, from, to, adult) {
+                    val cur = it.trim()
+                    if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
+                    true
+                }
+                var h = if (fastOut != null) 0L else pick(piece, from, to, adult)
+                var raw = fastOut ?: LlamaBridge.nativeGenerate(h, promptFor(h, piece, from, to, adult, history), maxTokens) {
                     val cur = it.trim()
                     if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
                 }.trim()
@@ -452,8 +511,20 @@ class OfflineTranslator(
                         job?.isActive != false && !cancelRequested
                     }.trim()
                 }
-                val h = pick(piece, from, to, adult)
-                var raw = stream(h)
+                // 普通对话、合适的方向先给 VoxNexus 小模型（D-010L 提速）；不适用/失败才用混元
+                val fastOut = vnxTranslate(piece, from, to, adult) { part0 ->
+                    val part = part0.trimStart()
+                    if (part.isNotEmpty()) {
+                        val cur = head + if (tidyOut) SpeechSegmenter.capitalize(part, to.code) else part
+                        if (cur != lastSent) {
+                            lastSent = cur
+                            onPartial(cur)
+                        }
+                    }
+                    job?.isActive != false && !cancelRequested
+                }
+                val h = if (fastOut != null) 0L else pick(piece, from, to, adult)
+                var raw = fastOut ?: stream(h)
                 // 老挝语专用模型偶尔给空/原样返回（第 2 批复测 2766 句里 5 句）：换混元重翻
                 if (h != 0L && h == loHandle && !cancelRequested && unusable(raw, piece)) raw = stream(mainFor(piece, from, adult))
                 ensureActive()
@@ -476,6 +547,7 @@ class OfflineTranslator(
         if (handle != 0L) LlamaBridge.nativeCancel(handle)
         if (fastHandle != 0L) LlamaBridge.nativeCancel(fastHandle)
         if (loHandle != 0L) LlamaBridge.nativeCancel(loHandle)
+        if (vnxHandle != 0L) VnxBridge.nativeCancel(vnxHandle)
     }
 
     @Synchronized
@@ -486,6 +558,8 @@ class OfflineTranslator(
         releaseFast()
         if (loHandle != 0L) LlamaBridge.nativeCancel(loHandle)
         releaseLo()
+        if (vnxHandle != 0L) VnxBridge.nativeCancel(vnxHandle)
+        releaseVnx()
         if (handle != 0L) LlamaBridge.nativeFree(handle)
         handle = 0L
         loadedPath = null

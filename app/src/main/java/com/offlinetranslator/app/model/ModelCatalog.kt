@@ -285,8 +285,31 @@ object ModelCatalog {
     /** 已不用的老挝语专用模型目录（12-17 的中译老挝微调 1.8B），启动时删掉 */
     const val OBSOLETE_MT_ZH2LO_ID = "mt-zh2lo"
 
-    /** 这组语言额外要下载的专用翻译模型（现在只有老挝语） */
-    fun mtExtraPacksFor(langs: Collection<Lang>): List<ModelPack> = if (Lang.LO in langs) listOf(MT_LO) else emptyList()
+    /**
+     * 标准档提速用的翻译小模型（D-010L）：VoxNexus-MT-0.6B（T5Gemma 2 编解码，Q4_0 量化感知训练，346 MiB，33 种语言，不含老挝）。
+     * 第 1 批实测（口语对话 120 句/方向，COMET，对照现用 1.8B 带上文）：英→中 82.5/82.1、中→英 79.8/79.9、中→泰 86.6/84.9、
+     * 越→中 86.7/86.9；每句 0.13–0.24 秒（1.8B 1.0–2.0 秒）。日、韩低 1–2 分不用。只翻普通对话（成人语境要术语表，仍用混元），
+     * 见 OfflineTranslator.vnxEligible。运行库 voxnexus-mt.cpp 静态编进 libvnx_jni.so（见 VnxBridge）。
+     * 原模型在 Hugging Face 要登录同意条款才能下（VoxNexus MT 社区许可 + Gemma 条款，只记录），App 从本仓库 model-mirror 转存下载；
+     * 转存要用户同意，[VNX_PUBLISHED] 为 false 时不下载、不用，一切照旧。
+     */
+    val MT_VNX = ModelPack(
+        "mt-vnx", "离线翻译：普通对话加速（VoxNexus-MT-0.6B）", 346,
+        listOf(RemoteFile(RELEASE_MIRROR_BASE + "VoxNexus-MT-0.6B-Q4_0.gguf", false, "mt-vnx-0.6b-q4_0.gguf")),
+        note = "VoxNexus-MT-0.6B（VoxNexus MT 社区许可 1.0 + Gemma 条款）",
+    )
+
+    /** 转存到 model-mirror 之后改成 true（要用户同意转存，D-010L） */
+    const val VNX_PUBLISHED = false
+
+    /** VoxNexus 翻译小模型用于哪些方向（“源-目标”）：和现用 1.8B 带上文比不低于 0.5 分的（见 [MT_VNX]） */
+    val VNX_DIRECTIONS = setOf("en-zh", "zh-en", "zh-th", "vi-zh")
+
+    /** 这组语言额外要下载的专用翻译模型：老挝语专用；有 VoxNexus 能翻的方向时加它 */
+    fun mtExtraPacksFor(langs: Collection<Lang>): List<ModelPack> = buildList {
+        if (Lang.LO in langs) add(MT_LO)
+        if (VNX_PUBLISHED && langs.any { a -> langs.any { b -> "${a.code}-${b.code}" in VNX_DIRECTIONS } }) add(MT_VNX)
+    }
 
     /**
      * 越南语专用的“看上下文”打分小模型（D-010）：微调过的 multilingual-e5-base（GGUF q8_0，约 300 MB，768 维），
@@ -434,7 +457,7 @@ object ModelCatalog {
 
     fun allPacks(mtUrl: String) = allPacks(mtUrl, QualityTier.STANDARD)
 
-    /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS] 是可选下载；[MT_LO] 约 2.5 GB 不进 CI 模型清单 */
+    /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS] 是可选下载；[MT_LO] 约 2.5 GB、[MT_VNX] 门控转存，都不进 CI 模型清单 */
     fun allPacks(mtUrl: String, tier: QualityTier): List<ModelPack> =
-        listOf(VAD) + allAsrPacks(tier) + listOf(mtPackFor(tier, mtUrl), MT_LO, INTIMACY_FT, INTIMACY_FT_JAVI, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS)
+        listOf(VAD) + allAsrPacks(tier) + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_VNX, INTIMACY_FT, INTIMACY_FT_JAVI, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS)
 }

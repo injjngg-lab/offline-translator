@@ -1,0 +1,31 @@
+package com.offlinetranslator.app
+
+import com.offlinetranslator.app.model.ModelCatalog
+import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.mt.VnxBridge
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** D-010L：VoxNexus 翻译小模型只在支持 dotprod 的 CPU 上加载；只翻表里的方向；没转存前不下载 */
+class VnxBridgeTest {
+    @Test
+    fun dotprodDetectedFromCpuinfo() {
+        val sd8 = "processor\t: 0\nFeatures\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp\n"
+        val old = "processor\t: 0\nFeatures\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 cpuid\n"
+        assertTrue(VnxBridge.cpuHasDotprod(sd8))
+        assertFalse(VnxBridge.cpuHasDotprod(old))
+        assertFalse(VnxBridge.cpuHasDotprod(null))
+    }
+
+    @Test
+    fun directionsAndPacks() {
+        assertTrue("en-zh" in ModelCatalog.VNX_DIRECTIONS)
+        assertFalse("ja-zh" in ModelCatalog.VNX_DIRECTIONS)   // 日、韩比 1.8B 低 1–2 分
+        assertFalse(ModelCatalog.VNX_DIRECTIONS.any { "lo" in it })   // 不含老挝语
+        val packs = ModelCatalog.mtExtraPacksFor(listOf(Lang.ZH, Lang.EN)).map { it.id }
+        assertEquals(ModelCatalog.VNX_PUBLISHED, ModelCatalog.MT_VNX.id in packs)
+        assertFalse(ModelCatalog.MT_VNX.id in ModelCatalog.mtExtraPacksFor(listOf(Lang.ZH, Lang.JA)).map { it.id })
+    }
+}

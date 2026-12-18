@@ -1,0 +1,38 @@
+package com.offlinetranslator.app.mt
+
+import java.io.File
+
+/** 译文变长时回调（完整字符）；返回 false 停止这次翻译 */
+fun interface TextCallback {
+    fun onText(textSoFar: String): Boolean
+}
+
+/**
+ * VoxNexus-MT-0.6B 翻译小模型的 JNI 接口（见 app/src/main/cpp/vnx_jni.cpp，D-010L 标准档提速）。
+ * 运行库整套静态编进 libvnx_jni.so、符号隐藏，和混元用的 llama.cpp 互不干扰。
+ * 计算部分只编了一个 arm64 版本（要求 dotprod 指令），老芯片上 [available] 为 false，不加载本库，照旧全用混元。
+ */
+object VnxBridge {
+    /** 能不能用：库在、CPU 支持（第一次访问时判断并加载库） */
+    val available: Boolean by lazy {
+        val abi = android.os.Build.SUPPORTED_ABIS.firstOrNull().orEmpty()
+        val cpuOk = when {
+            abi.startsWith("arm64") -> cpuHasDotprod()
+            abi.startsWith("x86") -> true   // 模拟器：编的是不用 AVX 的通用版本
+            else -> false
+        }
+        cpuOk && runCatching { System.loadLibrary("vnx_jni") }.isSuccess
+    }
+
+    /** /proc/cpuinfo 的 Features 里有 asimddp（ARMv8.2 dotprod）才行 */
+    internal fun cpuHasDotprod(cpuinfo: String? = runCatching { File("/proc/cpuinfo").readText() }.getOrNull()): Boolean =
+        cpuinfo?.lineSequence()?.filter { it.startsWith("Features") }?.any { "asimddp" in it.split(Regex("\\s+")) } == true
+
+    external fun nativeVersion(): String
+    /** 返回句柄，失败为 0 */
+    external fun nativeLoad(path: String, nThreads: Int, nThreadsBatch: Int): Long
+    /** 返回译文；失败或被取消为 null。语言用两字母代码（zh/en/th/vi …） */
+    external fun nativeTranslate(handle: Long, text: String, source: String, target: String, callback: TextCallback?): String?
+    external fun nativeCancel(handle: Long)
+    external fun nativeFree(handle: Long)
+}
