@@ -282,12 +282,27 @@ object ModelCatalog {
         note = "基础模型 multilingual-e5-base，许可 MIT",
     )
 
-    /** 全部打分模型包（ContextScorerLoader 按 GGUF 文件名找包；DownloadCenter 下载完后触发加载） */
-    val INTIMACY_PACKS get() = listOf(INTIMACY_FT, INTIMACY_FT_JAVI)
+    /**
+     * 中文、泰语用的“看上下文”打分小模型（D-013 第 6 项，me5s-asr1）：和默认那份同底模同设置，多训了“识别听错”的样子
+     * （老台词录音的识别结果 + 识别混淆表改语料）。没进训练的台词上，中文从录音进入 干净/外放/嘈杂 86/66/65→94/75/70、
+     * 泰语 31/15/16→32/20/18，普通误判 0、字幕误触发 0；英语、老挝语没变好，还用默认那份。
+     * 只在语言组合含中文或泰语时下载；没下载时这两种语言入口照旧只用字面打分（和越南语那份一样）。用哪个模型写在 ft-meta.json（models.asr1、langs.zh/th）。
+     */
+    val INTIMACY_FT_ASR = ModelPack(
+        "intimacy-ft-asr1", "成人语境判断：中文/泰语听错容错小模型", 130,
+        listOf(RemoteFile(RELEASE_MIRROR_BASE + "intimacy-ft-asr1-q8_0.gguf", false, "intimacy-ft-asr1-q8_0.gguf")),
+        note = "基础模型 multilingual-e5-small，许可 MIT",
+    )
 
-    /** 这组语言要下载的打分模型包：默认那份所有组合都要；越南语专用那份只在含越南语时要 */
-    fun intimacyPacksFor(langs: Collection<Lang>): List<ModelPack> =
-        if (Lang.VI in langs) listOf(INTIMACY_FT, INTIMACY_FT_JAVI) else listOf(INTIMACY_FT)
+    /** 全部打分模型包（ContextScorerLoader 按 GGUF 文件名找包；DownloadCenter 下载完后触发加载） */
+    val INTIMACY_PACKS get() = listOf(INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR)
+
+    /** 这组语言要下载的打分模型包：默认那份所有组合都要；越南语专用那份只在含越南语时要；中文/泰语那份只在含中文或泰语时要 */
+    fun intimacyPacksFor(langs: Collection<Lang>): List<ModelPack> = buildList {
+        add(INTIMACY_FT)
+        if (Lang.VI in langs) add(INTIMACY_FT_JAVI)
+        if (Lang.ZH in langs || Lang.TH in langs) add(INTIMACY_FT_ASR)
+    }
 
     /** 两个档位的翻译模型包 id：放在不同目录、不同文件名，切换档位不用删另一个 */
     const val MT_ID = "mt"
@@ -417,5 +432,5 @@ object ModelCatalog {
 
     /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS] 是可选下载 */
     fun allPacks(mtUrl: String, tier: QualityTier): List<ModelPack> =
-        listOf(VAD) + allAsrPacks(tier) + listOf(mtPackFor(tier, mtUrl), INTIMACY_FT, INTIMACY_FT_JAVI, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS)
+        listOf(VAD) + allAsrPacks(tier) + listOf(mtPackFor(tier, mtUrl), INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS)
 }

@@ -224,7 +224,7 @@ class ModelCatalogTest {
         assertFalse("单个 .gguf，不解压", f.archive)
         assertFalse(ModelCatalog.isMtPack(p))
         assertTrue(p.id !in ModelCatalog.OBSOLETE_PACK_IDS)
-        assertEquals(listOf("intimacy-ft", "intimacy-ft-javi"), ModelCatalog.INTIMACY_PACKS.map { it.id })
+        assertEquals(listOf("intimacy-ft", "intimacy-ft-javi", "intimacy-ft-asr1"), ModelCatalog.INTIMACY_PACKS.map { it.id })
         for (t in QualityTier.entries) {
             assertEquals(1, ModelCatalog.allPacks("u", t).count { it.id == p.id })
             for (a in Lang.entries) for (b in Lang.entries) {
@@ -247,6 +247,35 @@ class ModelCatalogTest {
             assertTrue("ft-meta.json 的模型 $file 不在任何打分模型包里", ModelCatalog.INTIMACY_PACKS.any { pk -> pk.files.any { it.fileName == file } })
         }
         assertEquals("intimacy-ft-javi-q8_0.gguf", meta.models.getValue(meta.langs.getValue("vi").model).file)
+    }
+
+    @Test
+    fun asrRobustContextScorerOnlyWithChineseOrThai() {
+        // D-013 第 6 项：中文/泰语用的“识别听错容错”打分模型（me5s-asr1，约 130 MB），只在语言组合含中文或泰语时下载，排在朗读之前
+        val p = ModelCatalog.INTIMACY_FT_ASR
+        assertEquals("intimacy-ft-asr1", p.id)
+        val f = p.files.single()
+        assertEquals(ModelCatalog.RELEASE_MIRROR_BASE + "intimacy-ft-asr1-q8_0.gguf", f.url)
+        assertFalse("单个 .gguf，不解压", f.archive)
+        assertFalse(ModelCatalog.isMtPack(p))
+        for (t in QualityTier.entries) {
+            assertEquals(1, ModelCatalog.allPacks("u", t).count { it.id == p.id })
+            for (a in Lang.entries) for (b in Lang.entries) {
+                if (a == b) continue
+                val ids = ModelCatalog.packsFor(listOf(a, b), "u", t).map { it.id }
+                assertEquals("$a-$b $t", a in listOf(Lang.ZH, Lang.TH) || b in listOf(Lang.ZH, Lang.TH), p.id in ids)
+                if (p.id in ids) {
+                    val i = ids.indexOf(p.id)
+                    assertTrue("$a-$b $t：应排在默认那份之后", i > ids.indexOf(ModelCatalog.INTIMACY_FT.id))
+                    assertTrue("$a-$b $t：应排在朗读之前", ids.withIndex().filter { it.value.startsWith("tts") }.all { it.index > i })
+                }
+            }
+        }
+        val metaFile = listOf(java.io.File("src/main/assets/intimacy/ft-meta.json"), java.io.File("app/src/main/assets/intimacy/ft-meta.json"))
+            .first { it.exists() }
+        val meta = com.offlinetranslator.app.mt.ContextScorer.parseMeta(metaFile.readText())
+        for (l in listOf("zh", "th")) assertEquals("intimacy-ft-asr1-q8_0.gguf", meta.models.getValue(meta.langs.getValue(l).model).file)
+        for (l in listOf("en", "lo")) assertEquals("intimacy-ft-q8_0.gguf", meta.models.getValue(meta.langs.getValue(l).model).file)
     }
 
     @Test
