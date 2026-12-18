@@ -50,8 +50,9 @@ def model_url(name):
     return f"{K2_ASR}/{name}.tar.bz2"
 
 
+# 英语标准档 D-010L 起用 VoxNexus-en（App: ModelCatalog.ASR_EN_VNX，model-mirror 转存；这里照旧从 HF 带 HF_TOKEN 下，同一份文件）
 ASR_PACKS = {
-    "standard": {"zh": M_SENSEVOICE, "en": M_SENSEVOICE, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
+    "standard": {"zh": M_SENSEVOICE, "en": "voxnexus-en", "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
                  "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": M_ZIP_TH},
     "high": {"zh": M_SENSEVOICE, "en": M_PARAKEET_EN, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
              "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": M_ZIP_TH},

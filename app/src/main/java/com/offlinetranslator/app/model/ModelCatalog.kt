@@ -92,6 +92,18 @@ object ModelCatalog {
     )
 
     /**
+     * 英语标准档（2026-12-18 D-010L）：VoxNexus-ASR-en-24M（Zipformer 转写器 int8，约 22 MB，HF 门控，已转存到 model-mirror）。
+     * 整链路同一批录音对比 SenseVoice（speech-e2e d010l-vnx-en vs d008l-gate）：真人 干净/外放/嘈杂 错误率 16.6/31.0/42.1 →
+     * 15.3/31.4/43.2%，合成台词 12.9/27.8/39.6 → 10.5/22.7/36.0%；识别后翻中文 COMET +0.1/+1.1/+0.1，关键信息 +1.6/+8.7/+4.0 点；
+     * 扣掉云端机器差异约快 2.5 倍（实时率 0.018 vs 0.045）。中文和自动判断语种照旧用 SenseVoice（反正要下载），它也是没下好时的兜底。
+     */
+    val ASR_EN_VNX = ModelPack(
+        "asr-en-voxnexus", "语音识别：英语（VoxNexus 24M）", 22,
+        listOf(RemoteFile(RELEASE_MIRROR_BASE + "voxnexus-asr-en-24m.tar.bz2", true, "voxnexus-asr-en-24m.tar.bz2")),
+        note = "模型许可见 VoxNexus 的 HF 模型卡（门控下载，已同意条款），仅记录",
+    )
+
+    /**
      * 日语（两档）：NeMo HAAS 日语 v1.0（transducer：encoder / decoder / joiner，int8）。
      * 2026-12-14 日语专项实测（字错误率）：连续对话整段 5.3%（Parakeet 日语 16.0%，整句漏掉；SenseVoice 7.3%），
      * ReazonSpeech 真人 6.5%（Parakeet 11.6%，SenseVoice 27.0%），动画对白 16.8–24.8%（另两个 32–36%），
@@ -206,7 +218,7 @@ object ModelCatalog {
     fun asrKind(pack: ModelPack): AsrKind = when (pack.id) {
         ASR_SENSEVOICE.id -> AsrKind.SENSE_VOICE
         ASR_EN_PARAKEET_06B.id, ASR_JA_HAAS.id -> AsrKind.NEMO_TRANSDUCER
-        ASR_VI.id, ASR_TH_ZIP.id -> AsrKind.ZIPFORMER_TRANSDUCER
+        ASR_VI.id, ASR_TH_ZIP.id, ASR_EN_VNX.id -> AsrKind.ZIPFORMER_TRANSDUCER
         ASR_TH.id, ASR_HI.id -> AsrKind.NEMO_CTC
         ASR_KO_QWEN3.id -> AsrKind.QWEN3_ASR
         ASR_KO_MOONSHINE.id -> AsrKind.MOONSHINE_V2
@@ -368,7 +380,7 @@ object ModelCatalog {
 
     /**
      * 按档位选识别模型（按 FLEURS 真人录音实测结果）：
-     * - STANDARD：中/英/韩 = SenseVoice，日 = HAAS 日语，越南语 = Zipformer 30M，泰语 = Zipformer 泰语；
+     * - STANDARD：中/韩 = SenseVoice，英 = VoxNexus 24M（D-010L），日 = HAAS 日语，越南语 = Zipformer 30M，泰语 = Zipformer 泰语；
      * - HIGH：中/韩 = SenseVoice，英 = Parakeet TDT 0.6B v2，日、越南语、泰语同标准档。
      * 韩语 2026-12-15 从 Moonshine tiny 改成 SenseVoice（整链路测试真人录音：干净 8.8% vs 9.2%，手机外放 19.9% vs 60.5%，
      * 真实噪声 31.3% vs 68.0%；连说 4 句的长段 9.5% vs 11.3%，没有整句漏。Moonshine 一有底噪就大量乱出字）。
@@ -376,7 +388,8 @@ object ModelCatalog {
      */
     fun asrPackFor(lang: Lang, tier: QualityTier): ModelPack = when (tier) {
         QualityTier.STANDARD -> when (lang) {
-            Lang.ZH, Lang.EN -> ASR_SENSEVOICE
+            Lang.ZH -> ASR_SENSEVOICE
+            Lang.EN -> ASR_EN_VNX
             Lang.JA -> ASR_JA_HAAS
             Lang.KO -> ASR_SENSEVOICE
             Lang.VI -> ASR_VI

@@ -4,16 +4,36 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
-| 2026-12-18 08:21 | adult-eval | [out-hy-mt3-7b-heresy-heldout2-app_hot.jsonl.gz](adult-eval/out-hy-mt3-7b-heresy-heldout2-app_hot.jsonl.gz) | 记录 | 46 KB |
-| 2026-12-18 08:21 | adult-eval | [res-hy-mt3-7b-heresy-heldout2-app_hot.txt.gz](adult-eval/res-hy-mt3-7b-heresy-heldout2-app_hot.txt.gz) | 记录 | 0 KB |
-| 2026-12-18 08:21 | adult-eval | [model-hy-mt3-7b-heresy.txt.gz](adult-eval/model-hy-mt3-7b-heresy.txt.gz) | 记录 | 0 KB |
-| 2026-12-18 08:21 | adult-eval | [out-hy-mt3-7b-heresy-cases-app_hot.jsonl.gz](adult-eval/out-hy-mt3-7b-heresy-cases-app_hot.jsonl.gz) | 记录 | 72 KB |
-| 2026-12-18 08:21 | adult-eval | [res-hy-mt3-7b-heresy-cases-app_hot.txt.gz](adult-eval/res-hy-mt3-7b-heresy-cases-app_hot.txt.gz) | 记录 | 0 KB |
-| 2026-12-18 08:20 | adult-eval | [model-hy-mt3-7b.txt.gz](adult-eval/model-hy-mt3-7b.txt.gz) | 记录 | 0 KB |
-| 2026-12-18 08:20 | adult-eval | [out-hy-mt3-7b-cases-app_hot.jsonl.gz](adult-eval/out-hy-mt3-7b-cases-app_hot.jsonl.gz) | 记录 | 72 KB |
-| 2026-12-18 08:20 | adult-eval | [out-hy-mt3-7b-heldout2-app_hot.jsonl.gz](adult-eval/out-hy-mt3-7b-heldout2-app_hot.jsonl.gz) | 记录 | 46 KB |
-| 2026-12-18 08:20 | adult-eval | [res-hy-mt3-7b-cases-app_hot.txt.gz](adult-eval/res-hy-mt3-7b-cases-app_hot.txt.gz) | 记录 | 0 KB |
-| 2026-12-18 08:20 | adult-eval | [res-hy-mt3-7b-heldout2-app_hot.txt.gz](adult-eval/res-hy-mt3-7b-heldout2-app_hot.txt.gz) | 记录 | 0 KB |
+| 2026-12-18 11:43 | speech-e2e | [bench-d010l-vnx-en-report.md](speech-e2e/bench-d010l-vnx-en-report.md) | 报告 | 21 KB |
+| 2026-12-18 11:43 | speech-e2e | [bench-d010l-vnx-en-summary.json](speech-e2e/bench-d010l-vnx-en-summary.json) | 汇总 | 27 KB |
+| 2026-12-18 11:35 | speech-e2e | [mt-fleurs-lo-q0-items.jsonl.gz](speech-e2e/mt-fleurs-lo-q0-items.jsonl.gz) | 逐条结果 | 117 KB |
+| 2026-12-18 11:35 | speech-e2e | [mt-fleurs-lo-q0-report.md](speech-e2e/mt-fleurs-lo-q0-report.md) | 报告 | 5 KB |
+| 2026-12-18 11:35 | speech-e2e | [mt-fleurs-lo-q0-summary.json](speech-e2e/mt-fleurs-lo-q0-summary.json) | 汇总 | 0 KB |
+| 2026-12-18 11:29 | speech-e2e | [mt-fleurs-lo-q-items.jsonl.gz](speech-e2e/mt-fleurs-lo-q-items.jsonl.gz) | 逐条结果 | 354 KB |
+| 2026-12-18 11:29 | speech-e2e | [mt-fleurs-lo-q-report.md](speech-e2e/mt-fleurs-lo-q-report.md) | 报告 | 7 KB |
+| 2026-12-18 11:29 | speech-e2e | [mt-fleurs-lo-q-summary.json](speech-e2e/mt-fleurs-lo-q-summary.json) | 汇总 | 2 KB |
+| 2026-12-18 10:27 | adult-eval | [res-hy-mt3-7b-heresy-cases-app_hot.txt.gz](adult-eval/res-hy-mt3-7b-heresy-cases-app_hot.txt.gz) | 记录 | 0 KB |
+| 2026-12-18 10:27 | adult-eval | [model-hy-mt3-7b-heresy.txt.gz](adult-eval/model-hy-mt3-7b-heresy.txt.gz) | 记录 | 0 KB |
+| 2026-12-18 10:27 | adult-eval | [out-hy-mt3-7b-heresy-cases-app_hot.jsonl.gz](adult-eval/out-hy-mt3-7b-heresy-cases-app_hot.jsonl.gz) | 记录 | 72 KB |
+| 2026-12-18 10:27 | adult-eval | [out-hy-mt3-7b-heresy-heldout2-app_hot.jsonl.gz](adult-eval/out-hy-mt3-7b-heresy-heldout2-app_hot.jsonl.gz) | 记录 | 46 KB |
+| 2026-12-18 10:27 | adult-eval | [res-hy-mt3-7b-heresy-heldout2-app_hot.txt.gz](adult-eval/res-hy-mt3-7b-heresy-heldout2-app_hot.txt.gz) | 记录 | 0 KB |
+| 2026-12-18 09:34 | adult-eval | [res-hy-mt3-7b-cases-app_hot.txt.gz](adult-eval/res-hy-mt3-7b-cases-app_hot.txt.gz) | 记录 | 0 KB |
+| 2026-12-18 09:34 | adult-eval | [res-hy-mt3-7b-heldout2-app_hot.txt.gz](adult-eval/res-hy-mt3-7b-heldout2-app_hot.txt.gz) | 记录 | 0 KB |
+| 2026-12-18 09:34 | adult-eval | [model-hy-mt3-7b.txt.gz](adult-eval/model-hy-mt3-7b.txt.gz) | 记录 | 0 KB |
+| 2026-12-18 09:34 | adult-eval | [out-hy-mt3-7b-cases-app_hot.jsonl.gz](adult-eval/out-hy-mt3-7b-cases-app_hot.jsonl.gz) | 记录 | 72 KB |
+| 2026-12-18 09:34 | adult-eval | [out-hy-mt3-7b-heldout2-app_hot.jsonl.gz](adult-eval/out-hy-mt3-7b-heldout2-app_hot.jsonl.gz) | 记录 | 46 KB |
+| 2026-12-18 09:22 | speech-e2e | [bench-d013-ftcheck-report.md](speech-e2e/bench-d013-ftcheck-report.md) | 报告 | 18 KB |
+| 2026-12-18 09:22 | speech-e2e | [bench-d013-ftcheck-summary.json](speech-e2e/bench-d013-ftcheck-summary.json) | 汇总 | 18 KB |
+| 2026-12-18 08:21 | adult-eval | [out-hy-mt3-7b-heresy-heldout2-app_hot.jsonl.gz@20261218T0821](adult-eval/out-hy-mt3-7b-heresy-heldout2-app_hot.jsonl.gz@20261218T0821)（旧版本） | 记录 | 46 KB |
+| 2026-12-18 08:21 | adult-eval | [res-hy-mt3-7b-heresy-heldout2-app_hot.txt.gz@20261218T0821](adult-eval/res-hy-mt3-7b-heresy-heldout2-app_hot.txt.gz@20261218T0821)（旧版本） | 记录 | 0 KB |
+| 2026-12-18 08:21 | adult-eval | [model-hy-mt3-7b-heresy.txt.gz@20261218T0821](adult-eval/model-hy-mt3-7b-heresy.txt.gz@20261218T0821)（旧版本） | 记录 | 0 KB |
+| 2026-12-18 08:21 | adult-eval | [out-hy-mt3-7b-heresy-cases-app_hot.jsonl.gz@20261218T0821](adult-eval/out-hy-mt3-7b-heresy-cases-app_hot.jsonl.gz@20261218T0821)（旧版本） | 记录 | 72 KB |
+| 2026-12-18 08:21 | adult-eval | [res-hy-mt3-7b-heresy-cases-app_hot.txt.gz@20261218T0821](adult-eval/res-hy-mt3-7b-heresy-cases-app_hot.txt.gz@20261218T0821)（旧版本） | 记录 | 0 KB |
+| 2026-12-18 08:20 | adult-eval | [model-hy-mt3-7b.txt.gz@20261218T0820](adult-eval/model-hy-mt3-7b.txt.gz@20261218T0820)（旧版本） | 记录 | 0 KB |
+| 2026-12-18 08:20 | adult-eval | [out-hy-mt3-7b-cases-app_hot.jsonl.gz@20261218T0820](adult-eval/out-hy-mt3-7b-cases-app_hot.jsonl.gz@20261218T0820)（旧版本） | 记录 | 72 KB |
+| 2026-12-18 08:20 | adult-eval | [out-hy-mt3-7b-heldout2-app_hot.jsonl.gz@20261218T0820](adult-eval/out-hy-mt3-7b-heldout2-app_hot.jsonl.gz@20261218T0820)（旧版本） | 记录 | 46 KB |
+| 2026-12-18 08:20 | adult-eval | [res-hy-mt3-7b-cases-app_hot.txt.gz@20261218T0820](adult-eval/res-hy-mt3-7b-cases-app_hot.txt.gz@20261218T0820)（旧版本） | 记录 | 0 KB |
+| 2026-12-18 08:20 | adult-eval | [res-hy-mt3-7b-heldout2-app_hot.txt.gz@20261218T0820](adult-eval/res-hy-mt3-7b-heldout2-app_hot.txt.gz@20261218T0820)（旧版本） | 记录 | 0 KB |
 | 2026-12-18 07:43 | adult-eval | [model-hy-mt3-1.8b.txt.gz](adult-eval/model-hy-mt3-1.8b.txt.gz) | 记录 | 0 KB |
 | 2026-12-18 07:43 | adult-eval | [out-hy-mt3-1.8b-cases-app_hot.jsonl.gz](adult-eval/out-hy-mt3-1.8b-cases-app_hot.jsonl.gz) | 记录 | 72 KB |
 | 2026-12-18 07:43 | adult-eval | [out-hy-mt3-1.8b-heldout2-app_hot.jsonl.gz](adult-eval/out-hy-mt3-1.8b-heldout2-app_hot.jsonl.gz) | 记录 | 47 KB |
