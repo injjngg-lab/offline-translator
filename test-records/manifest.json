@@ -247,21 +247,55 @@
  "adult-eval/model-hy-mt3-1.8b-general.txt": {
   "file": "model-hy-mt3-1.8b-general.txt.gz",
   "size": 60,
+  "updated_at": "2026-12-18T07:33:18Z"
+ },
+ "adult-eval/model-hy-mt3-1.8b-general.txt@20261213T1424": {
+  "file": "model-hy-mt3-1.8b-general.txt.gz@20261213T1424",
+  "size": 60,
+  "superseded": true,
   "updated_at": "2026-12-13T14:24:51Z"
  },
  "adult-eval/model-hy-mt3-1.8b.txt": {
   "file": "model-hy-mt3-1.8b.txt.gz",
   "size": 60,
+  "updated_at": "2026-12-18T07:43:01Z"
+ },
+ "adult-eval/model-hy-mt3-1.8b.txt@20261213T1443": {
+  "file": "model-hy-mt3-1.8b.txt.gz@20261213T1443",
+  "size": 60,
+  "superseded": true,
   "updated_at": "2026-12-13T14:43:44Z"
  },
  "adult-eval/model-hy-mt3-7b-general.txt": {
   "file": "model-hy-mt3-7b-general.txt.gz",
   "size": 56,
+  "updated_at": "2026-12-18T07:39:55Z"
+ },
+ "adult-eval/model-hy-mt3-7b-general.txt@20261213T1427": {
+  "file": "model-hy-mt3-7b-general.txt.gz@20261213T1427",
+  "size": 56,
+  "superseded": true,
   "updated_at": "2026-12-13T14:27:25Z"
+ },
+ "adult-eval/model-hy-mt3-7b-heresy-general.txt": {
+  "file": "model-hy-mt3-7b-heresy-general.txt.gz",
+  "size": 78,
+  "updated_at": "2026-12-18T07:36:56Z"
+ },
+ "adult-eval/model-hy-mt3-7b-heresy.txt": {
+  "file": "model-hy-mt3-7b-heresy.txt.gz",
+  "size": 78,
+  "updated_at": "2026-12-18T08:21:50Z"
  },
  "adult-eval/model-hy-mt3-7b.txt": {
   "file": "model-hy-mt3-7b.txt.gz",
   "size": 56,
+  "updated_at": "2026-12-18T08:20:28Z"
+ },
+ "adult-eval/model-hy-mt3-7b.txt@20261213T1552": {
+  "file": "model-hy-mt3-7b.txt.gz@20261213T1552",
+  "size": 56,
+  "superseded": true,
   "updated_at": "2026-12-13T15:52:41Z"
  },
  "adult-eval/out-gemma-3-12b-abliterated-cases-style_ctx.jsonl": {
@@ -276,7 +310,13 @@
  },
  "adult-eval/out-hy-mt3-1.8b-cases-app_hot.jsonl": {
   "file": "out-hy-mt3-1.8b-cases-app_hot.jsonl.gz",
+  "size": 72663,
+  "updated_at": "2026-12-18T07:43:01Z"
+ },
+ "adult-eval/out-hy-mt3-1.8b-cases-app_hot.jsonl@20261213T1443": {
+  "file": "out-hy-mt3-1.8b-cases-app_hot.jsonl.gz@20261213T1443",
   "size": 72906,
+  "superseded": true,
   "updated_at": "2026-12-13T14:43:44Z"
  },
  "adult-eval/out-hy-mt3-1.8b-cases-prod.jsonl": {
@@ -296,7 +336,13 @@
  },
  "adult-eval/out-hy-mt3-1.8b-general-general-app_cold.jsonl": {
   "file": "out-hy-mt3-1.8b-general-general-app_cold.jsonl.gz",
+  "size": 18519,
+  "updated_at": "2026-12-18T07:33:18Z"
+ },
+ "adult-eval/out-hy-mt3-1.8b-general-general-app_cold.jsonl@20261213T1424": {
+  "file": "out-hy-mt3-1.8b-general-general-app_cold.jsonl.gz@20261213T1424",
   "size": 12957,
+  "superseded": true,
   "updated_at": "2026-12-13T14:24:51Z"
  },
  "adult-eval/out-hy-mt3-1.8b-heldout-prod.jsonl": {
@@ -311,7 +357,13 @@
  },
  "adult-eval/out-hy-mt3-1.8b-heldout2-app_hot.jsonl": {
   "file": "out-hy-mt3-1.8b-heldout2-app_hot.jsonl.gz",
+  "size": 47174,
+  "updated_at": "2026-12-18T07:43:01Z"
+ },
+ "adult-eval/out-hy-mt3-1.8b-heldout2-app_hot.jsonl@20261213T1443": {
+  "file": "out-hy-mt3-1.8b-heldout2-app_hot.jsonl.gz@20261213T1443",
   "size": 46849,
+  "superseded": true,
   "updated_at": "2026-12-13T14:43:44Z"
  },
  "adult-eval/out-hy-mt3-1.8b-heldout2-style_ctx_split.jsonl": {
@@ -321,7 +373,13 @@
  },
  "adult-eval/out-hy-mt3-7b-cases-app_hot.jsonl": {
   "file": "out-hy-mt3-7b-cases-app_hot.jsonl.gz",
+  "size": 72916,
+  "updated_at": "2026-12-18T08:20:28Z"
+ },
+ "adult-eval/out-hy-mt3-7b-cases-app_hot.jsonl@20261213T1552": {
+  "file": "out-hy-mt3-7b-cases-app_hot.jsonl.gz@20261213T1552",
   "size": 73301,
+  "superseded": true,
   "updated_at": "2026-12-13T15:52:41Z"
  },
  "adult-eval/out-hy-mt3-7b-cases-prod.jsonl": {
@@ -341,7 +399,13 @@
  },
  "adult-eval/out-hy-mt3-7b-general-general-app_cold.jsonl": {
   "file": "out-hy-mt3-7b-general-general-app_cold.jsonl.gz",
+  "size": 18329,
+  "updated_at": "2026-12-18T07:39:55Z"
+ },
+ "adult-eval/out-hy-mt3-7b-general-general-app_cold.jsonl@20261213T1427": {
+  "file": "out-hy-mt3-7b-general-general-app_cold.jsonl.gz@20261213T1427",
   "size": 12665,
+  "superseded": true,
   "updated_at": "2026-12-13T14:27:25Z"
  },
  "adult-eval/out-hy-mt3-7b-heldout-prod.jsonl": {
@@ -356,13 +420,34 @@
  },
  "adult-eval/out-hy-mt3-7b-heldout2-app_hot.jsonl": {
   "file": "out-hy-mt3-7b-heldout2-app_hot.jsonl.gz",
+  "size": 46562,
+  "updated_at": "2026-12-18T08:20:28Z"
+ },
+ "adult-eval/out-hy-mt3-7b-heldout2-app_hot.jsonl@20261213T1552": {
+  "file": "out-hy-mt3-7b-heldout2-app_hot.jsonl.gz@20261213T1552",
   "size": 46844,
+  "superseded": true,
   "updated_at": "2026-12-13T15:52:41Z"
  },
  "adult-eval/out-hy-mt3-7b-heldout2-style_ctx_split.jsonl": {
   "file": "out-hy-mt3-7b-heldout2-style_ctx_split.jsonl.gz",
   "size": 46676,
   "updated_at": "2026-12-13T12:27:11Z"
+ },
+ "adult-eval/out-hy-mt3-7b-heresy-cases-app_hot.jsonl": {
+  "file": "out-hy-mt3-7b-heresy-cases-app_hot.jsonl.gz",
+  "size": 72898,
+  "updated_at": "2026-12-18T08:21:50Z"
+ },
+ "adult-eval/out-hy-mt3-7b-heresy-general-general-app_cold.jsonl": {
+  "file": "out-hy-mt3-7b-heresy-general-general-app_cold.jsonl.gz",
+  "size": 18364,
+  "updated_at": "2026-12-18T07:36:56Z"
+ },
+ "adult-eval/out-hy-mt3-7b-heresy-heldout2-app_hot.jsonl": {
+  "file": "out-hy-mt3-7b-heresy-heldout2-app_hot.jsonl.gz",
+  "size": 46671,
+  "updated_at": "2026-12-18T08:21:51Z"
  },
  "adult-eval/res-faithful-hy-mt3-7b-faithful-cases.txt": {
   "file": "res-faithful-hy-mt3-7b-faithful-cases.txt.gz",
@@ -447,6 +532,12 @@
  "adult-eval/res-hy-mt3-1.8b-cases-app_hot.txt": {
   "file": "res-hy-mt3-1.8b-cases-app_hot.txt.gz",
   "size": 764,
+  "updated_at": "2026-12-18T07:43:01Z"
+ },
+ "adult-eval/res-hy-mt3-1.8b-cases-app_hot.txt@20261213T1443": {
+  "file": "res-hy-mt3-1.8b-cases-app_hot.txt.gz@20261213T1443",
+  "size": 764,
+  "superseded": true,
   "updated_at": "2026-12-13T14:43:44Z"
  },
  "adult-eval/res-hy-mt3-1.8b-cases-prod.txt": {
@@ -466,7 +557,13 @@
  },
  "adult-eval/res-hy-mt3-1.8b-general-general-app_cold.txt": {
   "file": "res-hy-mt3-1.8b-general-general-app_cold.txt.gz",
+  "size": 215,
+  "updated_at": "2026-12-18T07:33:18Z"
+ },
+ "adult-eval/res-hy-mt3-1.8b-general-general-app_cold.txt@20261213T1424": {
+  "file": "res-hy-mt3-1.8b-general-general-app_cold.txt.gz@20261213T1424",
   "size": 198,
+  "superseded": true,
   "updated_at": "2026-12-13T14:24:51Z"
  },
  "adult-eval/res-hy-mt3-1.8b-heldout-prod.txt": {
@@ -482,6 +579,12 @@
  "adult-eval/res-hy-mt3-1.8b-heldout2-app_hot.txt": {
   "file": "res-hy-mt3-1.8b-heldout2-app_hot.txt.gz",
   "size": 759,
+  "updated_at": "2026-12-18T07:43:01Z"
+ },
+ "adult-eval/res-hy-mt3-1.8b-heldout2-app_hot.txt@20261213T1443": {
+  "file": "res-hy-mt3-1.8b-heldout2-app_hot.txt.gz@20261213T1443",
+  "size": 759,
+  "superseded": true,
   "updated_at": "2026-12-13T14:43:44Z"
  },
  "adult-eval/res-hy-mt3-1.8b-heldout2-style_ctx_split.txt": {
@@ -491,7 +594,13 @@
  },
  "adult-eval/res-hy-mt3-7b-cases-app_hot.txt": {
   "file": "res-hy-mt3-7b-cases-app_hot.txt.gz",
+  "size": 764,
+  "updated_at": "2026-12-18T08:20:28Z"
+ },
+ "adult-eval/res-hy-mt3-7b-cases-app_hot.txt@20261213T1552": {
+  "file": "res-hy-mt3-7b-cases-app_hot.txt.gz@20261213T1552",
   "size": 765,
+  "superseded": true,
   "updated_at": "2026-12-13T15:52:41Z"
  },
  "adult-eval/res-hy-mt3-7b-cases-prod.txt": {
@@ -511,7 +620,13 @@
  },
  "adult-eval/res-hy-mt3-7b-general-general-app_cold.txt": {
   "file": "res-hy-mt3-7b-general-general-app_cold.txt.gz",
+  "size": 217,
+  "updated_at": "2026-12-18T07:39:55Z"
+ },
+ "adult-eval/res-hy-mt3-7b-general-general-app_cold.txt@20261213T1427": {
+  "file": "res-hy-mt3-7b-general-general-app_cold.txt.gz@20261213T1427",
   "size": 201,
+  "superseded": true,
   "updated_at": "2026-12-13T14:27:25Z"
  },
  "adult-eval/res-hy-mt3-7b-heldout-prod.txt": {
@@ -526,13 +641,34 @@
  },
  "adult-eval/res-hy-mt3-7b-heldout2-app_hot.txt": {
   "file": "res-hy-mt3-7b-heldout2-app_hot.txt.gz",
+  "size": 762,
+  "updated_at": "2026-12-18T08:20:28Z"
+ },
+ "adult-eval/res-hy-mt3-7b-heldout2-app_hot.txt@20261213T1552": {
+  "file": "res-hy-mt3-7b-heldout2-app_hot.txt.gz@20261213T1552",
   "size": 761,
+  "superseded": true,
   "updated_at": "2026-12-13T15:52:41Z"
  },
  "adult-eval/res-hy-mt3-7b-heldout2-style_ctx_split.txt": {
   "file": "res-hy-mt3-7b-heldout2-style_ctx_split.txt.gz",
   "size": 769,
   "updated_at": "2026-12-13T12:27:11Z"
+ },
+ "adult-eval/res-hy-mt3-7b-heresy-cases-app_hot.txt": {
+  "file": "res-hy-mt3-7b-heresy-cases-app_hot.txt.gz",
+  "size": 764,
+  "updated_at": "2026-12-18T08:21:50Z"
+ },
+ "adult-eval/res-hy-mt3-7b-heresy-general-general-app_cold.txt": {
+  "file": "res-hy-mt3-7b-heresy-general-general-app_cold.txt.gz",
+  "size": 217,
+  "updated_at": "2026-12-18T07:36:56Z"
+ },
+ "adult-eval/res-hy-mt3-7b-heresy-heldout2-app_hot.txt": {
+  "file": "res-hy-mt3-7b-heresy-heldout2-app_hot.txt.gz",
+  "size": 762,
+  "updated_at": "2026-12-18T08:21:51Z"
  },
  "asian4-bench/detail-asr-ja-real.jsonl": {
   "file": "detail-asr-ja-real.jsonl.gz",
