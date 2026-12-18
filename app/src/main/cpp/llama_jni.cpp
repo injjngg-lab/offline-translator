@@ -63,9 +63,10 @@ Java_com_offlinetranslator_app_mt_LlamaBridge_nativeInit(JNIEnv *env, jobject, j
 }
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_com_offlinetranslator_app_mt_LlamaBridge_nativeLoad(JNIEnv *env, jobject, jstring jpath, jint nThreads, jint nCtx) {
+Java_com_offlinetranslator_app_mt_LlamaBridge_nativeLoad(JNIEnv *env, jobject, jstring jpath, jint nThreads, jint nThreadsBatch,
+                                                         jint nCtx) {
     auto *e = new TranslatorEngine();
-    if (!e->load(from_jstring(env, jpath), nThreads, nCtx)) {
+    if (!e->load(from_jstring(env, jpath), nThreads, nCtx, nThreadsBatch)) {
         delete e;
         return 0;
     }
@@ -94,10 +95,65 @@ Java_com_offlinetranslator_app_mt_LlamaBridge_nativeGenerate(JNIEnv *env, jobjec
     return to_jstring(env, result);
 }
 
+// 逐 token 流式生成：每个 token 把新增的原始字节以 byte[] 交给 callback.onBytes（可能是半个 UTF-8 字符，
+// 由 Kotlin 侧的增量解码器拼接），onBytes 返回 false 表示取消。返回值是完整译文。
+extern "C" JNIEXPORT jstring JNICALL
+Java_com_offlinetranslator_app_mt_LlamaBridge_nativeGenerateStream(JNIEnv *env, jobject, jlong handle, jstring jprompt,
+                                                                   jint maxTokens, jobject callback) {
+    auto *e = reinterpret_cast<TranslatorEngine *>(handle);
+    if (!e) return to_jstring(env, "");
+    jmethodID onBytes = nullptr;
+    if (callback) {
+        jclass cbCls = env->GetObjectClass(callback);
+        onBytes = env->GetMethodID(cbCls, "onBytes", "([B)Z");
+        env->DeleteLocalRef(cbCls);
+        if (!onBytes) { env->ExceptionClear(); }
+    }
+    std::string result = e->generate_tokens(from_jstring(env, jprompt), maxTokens, [&](const char *data, size_t len) {
+        if (!onBytes) return true;
+        jbyteArray arr = env->NewByteArray((jsize) len);
+        if (!arr) { env->ExceptionClear(); return false; }
+        if (len > 0) env->SetByteArrayRegion(arr, 0, (jsize) len, reinterpret_cast<const jbyte *>(data));
+        jboolean keep = env->CallBooleanMethod(callback, onBytes, arr);
+        env->DeleteLocalRef(arr);
+        if (env->ExceptionCheck()) { env->ExceptionClear(); return false; }
+        return keep == JNI_TRUE;
+    });
+    return to_jstring(env, result);
+}
+
 extern "C" JNIEXPORT void JNICALL
 Java_com_offlinetranslator_app_mt_LlamaBridge_nativeCancel(JNIEnv *, jobject, jlong handle) {
     auto *e = reinterpret_cast<TranslatorEngine *>(handle);
     if (e) e->cancel();
+}
+
+// 投机解码：handle（7B）借 draftHandle（已加载的 1.8B）的模型当草稿，新建自己的草稿上下文；只在贪心解码时生效。
+// 词表不一致或建上下文失败返回 false。draftHandle 释放前要先 nativeDetachDraft（C++ 里也会自动摘，双保险）
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_offlinetranslator_app_mt_LlamaBridge_nativeAttachDraft(JNIEnv *, jobject, jlong handle, jlong draftHandle, jint nDraft) {
+    auto *e = reinterpret_cast<TranslatorEngine *>(handle);
+    auto *d = reinterpret_cast<TranslatorEngine *>(draftHandle);
+    if (!e || !d) return JNI_FALSE;
+    return e->attach_draft(d, nDraft) ? JNI_TRUE : JNI_FALSE;
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_offlinetranslator_app_mt_LlamaBridge_nativeDetachDraft(JNIEnv *, jobject, jlong handle) {
+    auto *e = reinterpret_cast<TranslatorEngine *>(handle);
+    if (e) e->detach_draft();
+}
+
+// 查表投机（D-008L）：给目标语言文字（每行一句，现在是老挝文），建“前几个词元 → 下一个”的表；返回条目数，空串 = 关掉
+extern "C" JNIEXPORT jint JNICALL
+Java_com_offlinetranslator_app_mt_LlamaBridge_nativeSetLookupCorpus(JNIEnv *env, jobject, jlong handle, jstring text, jint nDraft) {
+    auto *e = reinterpret_cast<TranslatorEngine *>(handle);
+    if (!e || !text) return 0;
+    const char *c = env->GetStringUTFChars(text, nullptr);
+    std::string s = c ? c : "";
+    if (c) env->ReleaseStringUTFChars(text, c);
+    e->set_lookup_draft(nDraft);
+    return e->set_lookup_corpus(s);
 }
 
 extern "C" JNIEXPORT void JNICALL

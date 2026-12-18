@@ -1,0 +1,23 @@
+Meta MMS 泰语朗读模型（MMS-TTS tha，VITS）
+========================================
+模型：Massively Multilingual Speech（MMS）文本转语音 · 泰语（作者 Meta AI / Facebook AI Research）
+出处：https://huggingface.co/facebook/mms-tts/tree/main/models/tha
+      （另见 https://huggingface.co/facebook/mms-tts-tha 与论文 “Scaling Speech Technology to 1,000+ Languages”）
+本 App 使用的版本：sherpa-onnx 项目转换为 ONNX 格式的 vits-mms-tha.tar.bz2
+              https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-mms-tha.tar.bz2
+用途：泰语朗读（可选下载；仅在手机没有泰语系统语音时使用）
+许可：知识共享 署名-非商业性使用 4.0 国际（CC BY-NC 4.0）
+========================================
+
+重要提示：本模型的许可禁止商业使用。本 App 不默认下载该模型，仅在用户自行选择下载后、
+供个人非商业用途使用；若将本 App 用于商业用途，请勿下载或使用泰语离线朗读模型（泰语会使用手机系统朗读）。
+
+许可要点（以官方许可原文为准）：
+- 署名（BY）：使用时须保留原作者署名及许可信息；
+- 非商业性使用（NC）：不得将本模型用于商业目的。
+
+署名：MMS-TTS model © Meta Platforms, Inc. and affiliates，按 CC BY-NC 4.0 许可提供。
+本 App 未修改模型权重（仅使用 sherpa-onnx 转换后的 ONNX 文件）。
+
+许可原文：https://creativecommons.org/licenses/by-nc/4.0/legalcode
+（许可版本以上游模型页标注为准。）

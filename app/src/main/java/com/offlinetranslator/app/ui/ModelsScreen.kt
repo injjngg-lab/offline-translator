@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,6 +36,7 @@ import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Mic
@@ -44,6 +46,7 @@ import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -54,6 +57,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -72,6 +76,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.offlinetranslator.app.core.ConversationController
+import com.offlinetranslator.app.core.QualityTier
 import com.offlinetranslator.app.model.ModelCatalog
 import com.offlinetranslator.app.model.ModelPack
 import kotlinx.coroutines.CancellationException
@@ -81,44 +86,64 @@ import kotlinx.coroutines.launch
 @Composable
 fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
     val settings = controller.settings
+    val context = androidx.compose.ui.platform.LocalContext.current
     val models = controller.models
     val scope = rememberCoroutineScope()
-    val progress = remember { mutableStateMapOf<String, Float>() }
-    val errors = remember { mutableStateMapOf<String, String>() }
+    // 下载由全 App 共用的 DownloadCenter 管理：离开本页、切后台、锁屏都继续下载（通知栏显示进度）
+    val center = (context.applicationContext as com.offlinetranslator.app.TranslatorApp).downloads
+    val progress = center.progress
+    val errors = center.errors
     /** 用户点了“暂停”的模型，记住暂停时的进度；再点下载会断点续传 */
-    val paused = remember { mutableStateMapOf<String, Float>() }
-    val jobs = remember { HashMap<String, Job>() }
-    var refresh by remember { mutableIntStateOf(0) }
+    val paused = center.paused
+    val statusText = center.status
+    /** 导入翻译模型仍在本页进行 */
+    val importJobs = remember { HashMap<String, Job>() }
+    var localRefresh by remember { mutableIntStateOf(0) }
+    val refresh = localRefresh + center.finished.intValue
+    // Android 13+ 需要通知权限才能在通知栏显示下载进度（拒绝也不影响下载）
+    val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    fun askNotificationOnce() {
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            val prefs = context.getSharedPreferences("ui_hints", android.content.Context.MODE_PRIVATE)
+            if (!prefs.getBoolean("asked_notif", false)) {
+                prefs.edit().putBoolean("asked_notif", true).apply()
+                notifPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+    var tier by remember { mutableStateOf(settings.qualityTier) }
+    val mtStatus by com.offlinetranslator.app.mt.MtStatus.state.collectAsState()
+    val recommended = remember { com.offlinetranslator.app.core.recommendedTier(context) }
     var importing by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf<ModelPack?>(null) }
 
     val needed = remember(refresh) {
-        ModelCatalog.packsFor(listOf(settings.myLang, settings.partnerLang), settings.mtModelUrl).map { it.id }.toSet()
+        ModelCatalog.packsFor(listOf(settings.myLang, settings.partnerLang), settings.mtModelUrl, settings.qualityTier)
+            .map { it.id }.toSet()
     }
-    val all = remember(refresh) { ModelCatalog.allPacks(settings.mtModelUrl) }
-    val mtPack = all.first { it.id == "mt" }
+    // 当前档位的全部模型，加上另一档位已下载的识别模型（方便删除腾空间）
+    val all = remember(refresh) {
+        val tier = settings.qualityTier
+        val current = ModelCatalog.allPacks(settings.mtModelUrl, tier)
+        val others = QualityTier.entries.filter { it != tier }
+            .flatMap { ModelCatalog.allAsrPacks(it) + ModelCatalog.mtPackFor(it, settings.mtModelUrlFor(it)) }
+            .filter { p -> current.none { it.id == p.id } && models.isInstalled(p) }
+        (current + others).distinctBy { it.id }
+    }
+    val mtPack = all.first { ModelCatalog.isMtPack(it) }
     val installedIds = remember(refresh) { all.filter { models.isInstalled(it) }.map { it.id }.toSet() }
     val neededPacks = all.filter { it.id in needed }
     val optionalPacks = all.filter { it.id !in needed }
 
     fun start(pack: ModelPack) {
-        if (jobs[pack.id]?.isActive == true) return
-        errors.remove(pack.id)
-        progress[pack.id] = paused.remove(pack.id) ?: 0f
-        jobs[pack.id] = scope.launch {
-            try {
-                models.install(pack) { p -> progress[pack.id] = p }
-            } catch (e: CancellationException) {
-                // 用户暂停（或离开页面）：不是错误，记住进度，下次断点续传
-                paused[pack.id] = progress[pack.id] ?: 0f
-                throw e
-            } catch (e: Exception) {
-                errors[pack.id] = e.message ?: "下载失败"
-            } finally {
-                progress.remove(pack.id)
-                refresh++
-            }
-        }
+        askNotificationOnce()
+        center.start(pack)
+    }
+    fun pause(id: String) {
+        importJobs[id]?.takeIf { it.isActive }?.cancel() ?: center.pause(id)
     }
 
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -127,7 +152,7 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
             paused.remove(mtPack.id)
             progress[mtPack.id] = 0f
             importing = true
-            jobs[mtPack.id] = scope.launch {
+            importJobs[mtPack.id] = scope.launch {
                 try {
                     models.importMtModel(uri, mtPack) { p -> progress[mtPack.id] = p }
                 } catch (e: CancellationException) {
@@ -136,7 +161,7 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                     errors[mtPack.id] = e.message ?: "导入失败"
                 } finally {
                     importing = false
-                    progress.remove(mtPack.id); refresh++
+                    progress.remove(mtPack.id); localRefresh++
                 }
             }
         }
@@ -162,8 +187,25 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                     inFlight = downloadingNeeded.sumOf { (progress[it.id] ?: 0f).toDouble() }.toFloat(),
                     downloading = downloadingNeeded.isNotEmpty(),
                     onDownloadAll = { missingNeeded.forEach { start(it) } },
-                    onPauseAll = { downloadingNeeded.forEach { jobs[it.id]?.cancel() } },
+                    onPauseAll = { downloadingNeeded.forEach { pause(it.id) } },
                     onDone = onBack,
+                )
+            }
+
+            item(key = "tier") {
+                TierPicker(
+                    current = tier,
+                    recommended = recommended,
+                    status = mtStatus,
+                    onRetry = { controller.retryHighTier() },
+                    onPick = { t ->
+                        if (t != tier) {
+                            settings.qualityTier = t
+                            tier = t
+                            controller.onQualityTierChanged()
+                            localRefresh++
+                        }
+                    },
                 )
             }
 
@@ -177,9 +219,10 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                     progress = progress[pack.id],
                     pausedAt = paused[pack.id],
                     error = errors[pack.id],
+                    statusText = statusText[pack.id],
                     importing = importing && pack.id == mtPack.id,
                     onDownload = { start(pack) },
-                    onPause = { jobs[pack.id]?.cancel() },
+                    onPause = { pause(pack.id) },
                     onDelete = { confirmDelete = pack },
                     onImport = { importer.launch(arrayOf("*/*")) },
                 )
@@ -196,9 +239,10 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                         progress = progress[pack.id],
                         pausedAt = paused[pack.id],
                         error = errors[pack.id],
+                    statusText = statusText[pack.id],
                         importing = importing && pack.id == mtPack.id,
                         onDownload = { start(pack) },
-                        onPause = { jobs[pack.id]?.cancel() },
+                        onPause = { pause(pack.id) },
                         onDelete = { confirmDelete = pack },
                         onImport = { importer.launch(arrayOf("*/*")) },
                     )
@@ -238,10 +282,9 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
             confirmButton = {
                 TextButton(onClick = {
                     models.delete(pack)
-                    errors.remove(pack.id)
-                    paused.remove(pack.id)
+                    center.clear(pack.id)
                     confirmDelete = null
-                    refresh++
+                    localRefresh++
                 }) { Text("删除", color = AppColors.Danger, fontWeight = FontWeight.SemiBold) }
             },
             dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("取消") } },
@@ -386,8 +429,9 @@ private fun ListHeader(text: String) {
 private fun iconFor(pack: ModelPack): ImageVector = when {
     pack.id == "vad" -> Icons.Outlined.GraphicEq
     pack.id.startsWith("asr") -> Icons.Outlined.Mic
-    pack.id == "mt" -> Icons.Outlined.Translate
+    ModelCatalog.isMtPack(pack) -> Icons.Outlined.Translate
     pack.id.startsWith("tts") -> Icons.Outlined.RecordVoiceOver
+    ModelCatalog.INTIMACY_PACKS.any { it.id == pack.id } -> Icons.Outlined.Forum
     else -> Icons.Outlined.Download
 }
 
@@ -400,6 +444,7 @@ private fun ModelCard(
     progress: Float?,
     pausedAt: Float?,
     error: String?,
+    statusText: String? = null,
     importing: Boolean,
     onDownload: () -> Unit,
     onPause: () -> Unit,
@@ -470,10 +515,15 @@ private fun ModelCard(
                     Spacer(Modifier.height(6.dp))
                     Row {
                         Text(
-                            (if (active) (if (importing) "导入中 " else "下载中 ") else "已暂停 ") + "${(p * 100).toInt()}%",
+                            if (active && statusText != null) statusText
+                            else (if (active) (if (importing) "导入中 " else "下载中 ") else "已暂停 ") + "${(p * 100).toInt()}%",
                             fontSize = AppType.caption,
                             fontWeight = FontWeight.Medium,
-                            color = if (active) AppColors.Primary else AppColors.TextDim,
+                            color = when {
+                                active && statusText != null -> AppColors.Warning
+                                active -> AppColors.Primary
+                                else -> AppColors.TextDim
+                            },
                             modifier = Modifier.weight(1f),
                         )
                         Text(
@@ -524,7 +574,7 @@ private fun ModelCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (pack.id == "mt" && !active && !installed) {
+                if (ModelCatalog.isMtPack(pack) && !active && !installed) {
                     OutlinedButton(onClick = onImport, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
                         Icon(Icons.Outlined.FolderOpen, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
@@ -574,6 +624,118 @@ private fun InfoNote(text: String) {
             Icon(Icons.Outlined.Info, null, Modifier.size(18.dp))
             Spacer(Modifier.width(12.dp))
             Text(text, fontSize = AppType.caption, lineHeight = 18.sp)
+        }
+    }
+}
+
+
+/** 离线模型档位选择：标准（小而快）/ 高质量（更大更准） */
+@Composable
+private fun TierPicker(
+    current: QualityTier,
+    recommended: QualityTier,
+    status: com.offlinetranslator.app.mt.MtStatus.State,
+    onRetry: () -> Unit,
+    onPick: (QualityTier) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ListHeader("模型档位")
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            TierOption(
+                Modifier.weight(1f), "标准", "体积小、速度快\n翻译约 1.5GB",
+                selected = current == QualityTier.STANDARD,
+                recommended = recommended == QualityTier.STANDARD,
+            ) { onPick(QualityTier.STANDARD) }
+            TierOption(
+                Modifier.weight(1f), "高质量", "识别、翻译更准\n翻译约 4.6GB，需 12GB 内存",
+                selected = current == QualityTier.HIGH,
+                recommended = recommended == QualityTier.HIGH,
+            ) { onPick(QualityTier.HIGH) }
+        }
+        // 正在使用的模型：固定显示在档位下面。高质量档可能因为内存不够退回标准翻译模型、
+        // 专用识别模型出错会退回 SenseVoice，这里说清楚；这次打开后还没用过时显示上一次的
+        val asr by com.offlinetranslator.app.asr.AsrStatus.state.collectAsState()
+        val lastMt = remember(status) { com.offlinetranslator.app.diag.LastUsed.get(com.offlinetranslator.app.diag.LastUsed.MT) }
+        val lastAsr = remember(asr) { com.offlinetranslator.app.diag.LastUsed.get(com.offlinetranslator.app.diag.LastUsed.ASR) }
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+            shape = MaterialTheme.shapes.medium,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("正在使用的模型", style = MaterialTheme.typography.labelLarge)
+                val name = status.model
+                val fallback = status.fallback
+                when {
+                    name != null && fallback != null -> Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "翻译：$name。高质量翻译没启用：$fallback",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = AppColors.Warning,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = onRetry) { Text("重试") }
+                    }
+                    name != null -> StatusLine("翻译：$name")
+                    else -> StatusLine(
+                        "翻译：这次打开后还没翻译过" +
+                            (lastMt?.let { (t, at) -> "；上次（$at）用的是 $t" } ?: "，翻译第一句时加载"),
+                    )
+                }
+                val m = asr.model
+                if (m != null) {
+                    Text(
+                        "识别（${asr.lang}）：$m" + (asr.fallback?.let { "。专用模型未启用：$it" } ?: ""),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (asr.fallback != null) AppColors.Warning else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    StatusLine(
+                        "识别：这次打开后还没识别过" + (lastAsr?.let { (t, at) -> "；上次（$at）$t" } ?: ""),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatusLine(text: String) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@Composable
+private fun TierOption(
+    modifier: Modifier,
+    title: String,
+    desc: String,
+    selected: Boolean,
+    recommended: Boolean,
+    onClick: () -> Unit,
+) {
+    val accent = MaterialTheme.colorScheme.primary
+    Surface(
+        onClick = onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(16.dp),
+        color = if (selected) accent.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surface,
+        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) accent else MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                if (recommended) {
+                    Text(
+                        "推荐",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = accent,
+                        modifier = Modifier
+                            .background(accent.copy(alpha = 0.12f), RoundedCornerShape(8.dp))
+                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                    )
+                }
+            }
+            Text(desc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

@@ -27,8 +27,13 @@ TMP=/data/local/tmp/ot
 adb shell rm -rf $TMP
 adb shell mkdir -p $TMP/models $TMP/testdata
 adb shell df -h /data
+# 老挝/印地/马来语的模型（约 1 GB）模拟器存储放不下，整机测试也用不到；它们在“真实模型测试”里用电脑版验证
+SKIP=" asr-lid-whisper-base asr-omni-300m tts-lo-mms "
 for d in "$MODELS"/*/; do
   id=$(basename "$d")
+  [[ "$SKIP" == *" $id "* ]] && { echo "跳过模型 $id"; continue; }
+  # 模型包目录都以包 id 命名；sherpa-onnx-* 是别的检查顺手放进缓存的整包模型（如 1GB 的 Qwen3-ASR），App 用不到
+  [[ "$id" == sherpa-onnx-* ]] && { echo "跳过多余目录 $id"; continue; }
   echo "推送模型 $id"
   push_dir "$d" "$TMP/models/" || { echo "模型 $id 推送失败"; exit 1; }
 done
@@ -41,13 +46,21 @@ adb shell rm -rf $TMP
 adb shell run-as $PKG ls -la files/ci/models
 adb logcat -c
 adb shell am instrument -w -r -e class $PKG.OnDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee device-test.txt
+# 界面逐帧测试：译文逐字出来时不能闪、不能掉出屏幕（结果并入 device-test.txt 一起判定）
+adb shell am instrument -w -r -e class $PKG.StreamingFlickerTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
 # 取回界面截图
 mkdir -p shots
 for f in $(adb shell run-as $PKG ls files/ci/shots 2>/dev/null | tr -d '\r'); do
   adb exec-out run-as $PKG cat "files/ci/shots/$f" > "shots/$f"
 done
 ls -la shots
-adb logcat -d -s OnDeviceTest:I TranslatorCore:E AndroidRuntime:E DEBUG:F libc:F > device-log.txt
+adb logcat -d -s OnDeviceTest:I TranslatorCore:E IntimacyCore:E ContextScorer:I AndroidRuntime:E DEBUG:F libc:F > device-log.txt
 cat device-log.txt
 grep -q "FAILURES!!!\|INSTRUMENTATION_FAILED\|Process crashed" device-test.txt && exit 1
-grep -q "OK (" device-test.txt
+[ "$(grep -c "OK (" device-test.txt)" -ge 2 ]
+DEVICE_RC=$?
+# 性能基准：结果只供报告（tests/ci/perf_report.py），不影响上面整机测试的结论
+if [ "$DEVICE_RC" -eq 0 ]; then
+  ./tests/ci/run_perf_tests.sh || echo "性能基准未完整完成（不影响整机测试结果）"
+fi
+exit $DEVICE_RC

@@ -3,19 +3,40 @@ package com.offlinetranslator.app
 import android.app.Application
 import com.offlinetranslator.app.core.ConversationController
 import com.offlinetranslator.app.core.Settings
+import com.offlinetranslator.app.core.recommendedTier
+import com.offlinetranslator.app.model.DownloadCenter
 import com.offlinetranslator.app.model.ModelManager
 
 class TranslatorApp : Application() {
     lateinit var settings: Settings
     lateinit var models: ModelManager
     lateinit var controller: ConversationController
+    lateinit var downloads: DownloadCenter
 
     override fun onCreate() {
         super.onCreate()
         com.offlinetranslator.app.diag.CrashLog.install(this)
+        com.offlinetranslator.app.diag.LastUsed.init(this)
         com.offlinetranslator.app.mt.LlamaBridge.nativeLibDir = applicationInfo.nativeLibraryDir
         settings = Settings(this)
+        com.offlinetranslator.app.mt.AdultContext.always = settings.intimateAlways
+        // 首次启动、用户还没手动选过档位时，按手机内存定一次（之后以用户选择为准）
+        if (!settings.qualityTierChosen) settings.qualityTier = recommendedTier(this)
         models = ModelManager(this, settings)
+        downloads = DownloadCenter(this, models)
         controller = ConversationController(this, settings, models)
+        // 清理旧版本下载、现已不用的模型（后台进行，不拖慢启动）
+        Thread({ runCatching { models.removeObsoletePacks() } }, "cleanup-models").start()
+        // 翻译术语表（约 300KB JSON），后台加载
+        Thread({
+            com.offlinetranslator.app.mt.TermGlossary.load(this)
+            com.offlinetranslator.app.mt.SceneTerms.load(this)
+            // 亲密程度打分小模型（六语各 256KB 权重表）
+            com.offlinetranslator.app.mt.IntimacyScorer.load(this)
+            // 中文同音纠错依赖术语表里的中文说法
+            com.offlinetranslator.app.asr.ChineseHomophoneFixer.load(this)
+        }, "load-glossary").start()
+        // 看上下文的打分小模型（约 130 MB，下载了才加载；单独一个线程，不拖慢术语表等）
+        Thread({ com.offlinetranslator.app.mt.ContextScorerLoader.loadIfInstalled(this, models) }, "load-context-scorer").start()
     }
 }

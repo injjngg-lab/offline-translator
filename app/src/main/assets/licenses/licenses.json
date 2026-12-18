@@ -1,0 +1,128 @@
+[
+  {
+    "name": "SenseVoice Small",
+    "usage": "语音识别：中文、英语、日语",
+    "license": "FunASR Model Open Source License v1.1",
+    "url": "https://github.com/FunAudioLLM/SenseVoice",
+    "file": "sensevoice-small.txt"
+  },
+  {
+    "name": "越南语识别模型（Zipformer 30M RNNT）",
+    "usage": "语音识别：越南语（仅限个人非商业使用）",
+    "license": "CC BY-NC-ND（禁止商用）",
+    "url": "https://huggingface.co/hynt/Zipformer-30M-RNNT-6000h",
+    "file": "zipformer-vi.txt"
+  },
+  {
+    "name": "GigaSpeech 2 泰语识别模型（Zipformer）",
+    "usage": "语音识别：泰语",
+    "license": "Apache License 2.0",
+    "url": "https://huggingface.co/yfyeung/icefall-asr-gigaspeech2-th-zipformer-2024-06-20",
+    "file": "zipformer-th.txt"
+  },
+  {
+    "name": "Silero VAD",
+    "usage": "说话检测（判断何时开始、停止说话）",
+    "license": "MIT License",
+    "url": "https://github.com/snakers4/silero-vad",
+    "file": "silero-vad.txt"
+  },
+  {
+    "name": "Hy-MT3-1.8B / Hy-MT3-7B（腾讯混元翻译模型）",
+    "usage": "离线翻译（标准档 1.8B，高质量档 7B）",
+    "license": "Apache License 2.0",
+    "url": "https://github.com/Tencent-Hunyuan/Hy-MT3",
+    "file": "hy-mt3.txt"
+  },
+  {
+    "name": "Supertonic 3",
+    "usage": "朗读：英语、日语、越南语",
+    "license": "BigScience OpenRAIL-M",
+    "url": "https://huggingface.co/Supertone/supertonic-3",
+    "file": "supertonic-3.txt"
+  },
+  {
+    "name": "Matcha-TTS 中英文朗读模型（matcha-icefall-zh-en）+ Vocos 声码器",
+    "usage": "朗读：中文",
+    "license": "上游未声明许可",
+    "url": "https://modelscope.cn/models/dengcunqin/matcha_tts_zh_en_20251010",
+    "file": "matcha-zh-en.txt"
+  },
+  {
+    "name": "Meta MMS 泰语朗读模型（MMS-TTS tha）",
+    "usage": "朗读：泰语（可选下载，仅限个人非商业使用）",
+    "license": "CC BY-NC 4.0（禁止商用）",
+    "url": "https://huggingface.co/facebook/mms-tts",
+    "file": "mms-tts-tha.txt"
+  },
+  {
+    "name": "sherpa-onnx（新一代 Kaldi）",
+    "usage": "语音识别、说话检测、朗读的运行引擎（含 Kotlin 接口代码）",
+    "license": "Apache License 2.0",
+    "url": "https://github.com/k2-fsa/sherpa-onnx",
+    "file": "sherpa-onnx.txt"
+  },
+  {
+    "name": "Kaldi Native Fbank / kaldi-decoder / OpenFst / simple-sentencepiece",
+    "usage": "sherpa-onnx 原生库内置的音频特征、解码与分词组件",
+    "license": "Apache License 2.0",
+    "url": "https://github.com/k2-fsa/sherpa-onnx",
+    "file": "sherpa-onnx-deps.txt"
+  },
+  {
+    "name": "eSpeak NG / piper-phonemize",
+    "usage": "sherpa-onnx 原生库内置的发音转换组件",
+    "license": "GNU GPL v3.0",
+    "url": "https://github.com/csukuangfj/espeak-ng",
+    "file": "espeak-ng.txt"
+  },
+  {
+    "name": "ONNX Runtime",
+    "usage": "神经网络推理运行库",
+    "license": "MIT License",
+    "url": "https://github.com/microsoft/onnxruntime",
+    "file": "onnxruntime.txt"
+  },
+  {
+    "name": "llama.cpp / ggml",
+    "usage": "离线翻译模型的推理引擎",
+    "license": "MIT License",
+    "url": "https://github.com/ggml-org/llama.cpp",
+    "file": "llama-cpp.txt"
+  },
+  {
+    "name": "Jetpack Compose 与 AndroidX",
+    "usage": "界面框架与安卓基础库",
+    "license": "Apache License 2.0",
+    "url": "https://developer.android.com/jetpack/androidx",
+    "file": "androidx.txt"
+  },
+  {
+    "name": "Google Tink",
+    "usage": "本机加密保存服务商密钥（经 AndroidX Security 引入）",
+    "license": "Apache License 2.0",
+    "url": "https://github.com/tink-crypto/tink-java",
+    "file": "tink.txt"
+  },
+  {
+    "name": "Kotlin 标准库与 kotlinx.coroutines",
+    "usage": "编程语言运行库",
+    "license": "Apache License 2.0",
+    "url": "https://github.com/JetBrains/kotlin",
+    "file": "kotlin.txt"
+  },
+  {
+    "name": "OkHttp / Okio",
+    "usage": "下载模型、联网增强时的网络请求",
+    "license": "Apache License 2.0",
+    "url": "https://square.github.io/okhttp/",
+    "file": "okhttp.txt"
+  },
+  {
+    "name": "Apache Commons Compress",
+    "usage": "解压下载的模型包",
+    "license": "Apache License 2.0",
+    "url": "https://commons.apache.org/proper/commons-compress/",
+    "file": "commons-compress.txt"
+  }
+]

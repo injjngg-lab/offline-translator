@@ -1,0 +1,552 @@
+package com.offlinetranslator.app
+
+import android.app.Activity
+import android.app.ActivityManager
+import android.app.Application
+import android.content.Context
+import android.os.Build
+import android.os.Bundle
+import android.os.Debug
+import android.view.ViewTreeObserver
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.k2fsa.sherpa.onnx.GenerationConfig
+import com.k2fsa.sherpa.onnx.OfflineTts
+import com.k2fsa.sherpa.onnx.OfflineTtsConfig
+import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
+import com.k2fsa.sherpa.onnx.OfflineTtsSupertonicModelConfig
+import com.k2fsa.sherpa.onnx.SileroVadModelConfig
+import com.k2fsa.sherpa.onnx.Vad
+import com.k2fsa.sherpa.onnx.VadModelConfig
+import com.offlinetranslator.app.asr.SpeechRecognizer
+import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.core.QualityTier
+import com.offlinetranslator.app.model.ModelCatalog
+import com.offlinetranslator.app.mt.LlamaBridge
+import com.offlinetranslator.app.mt.OfflineTranslator
+import kotlinx.coroutines.runBlocking
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.AfterClass
+import org.junit.Assert.assertTrue
+import org.junit.BeforeClass
+import org.junit.FixMethodOrder
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.junit.runners.MethodSorters
+import java.io.File
+import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicLong
+
+/**
+ * 性能基准：用真实模型多次测量取中位数，结果写成 JSON（files/ci/perf/perf-results.json），
+ * 每项指标同时打到 logcat（标签 PERF）。CI 取回后由 tests/ci/perf_report.py 对照 tests/perf/budgets.json 出报告。
+ *
+ * 测的是 App 自己的类（SpeechRecognizer / OfflineTranslator / sherpa-onnx 朗读引擎），不改 App 主代码。
+ * 模型准备方式与 OnDeviceTest 相同：CI 先放进 files/ci/models，这里搬进 App 的模型目录（已搬过则跳过）。
+ *
+ * 指标名与 budgets.json 的键一一对应，改名要两边一起改。
+ */
+@RunWith(AndroidJUnit4::class)
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+class PerfBenchmarkTest {
+    companion object {
+        private const val TAG = "PERF"
+        /** 一般项目重复次数 */
+        private const val REPEATS = 5
+        /** 翻译模型加载、翻译各轮比较慢，少测几次 */
+        private const val MT_REPEATS = 3
+        /** App 启动次数 */
+        private const val LAUNCH_REPEATS = 5
+
+        private val app get() = ApplicationProvider.getApplicationContext<TranslatorApp>()
+        private val ci get() = File(app.filesDir, "ci")
+        private val testdata get() = File(ci, "testdata")
+        private val resultFile get() = File(ci, "perf/perf-results.json")
+
+        /** 识别线程数上限与 App 里一致（ConversationController；小转写器内部仍最多 2 线程） */
+        private val asrThreads get() = SpeechRecognizer.threadCap(app.settings.threads)
+        /** 朗读线程数与 App 里一致（ConversationController 给 Speaker 的是 2） */
+        private const val TTS_THREADS = 2
+
+        private val metrics = LinkedHashMap<String, JSONObject>()
+        private val notes = ArrayList<String>()
+        private var pss: PssSampler? = null
+
+        private fun log(msg: String) = android.util.Log.i(TAG, msg)
+
+        /** 逐个文件搬（复制后删源文件），与 OnDeviceTest 相同 */
+        private fun moveTree(from: File, to: File) {
+            if (from.isDirectory) {
+                to.mkdirs()
+                from.listFiles()?.forEach { moveTree(it, File(to, it.name)) }
+                from.delete()
+            } else if (!from.renameTo(to)) {
+                from.copyTo(to, overwrite = true); from.delete()
+            }
+        }
+
+        @BeforeClass @JvmStatic
+        fun setUp() {
+            val s = app.settings
+            s.myLang = Lang.ZH
+            s.partnerLang = Lang.EN
+            s.speakEnabled = false
+            s.onlineEnabled = false
+            s.threads = 4
+            // CI 只准备标准档模型（高质量档的大模型不进 CI）
+            s.qualityTier = QualityTier.STANDARD
+            // 单独运行本类时模型还在 files/ci/models；先跑过 OnDeviceTest 的话已经搬好了
+            File(ci, "models").listFiles()?.forEach { moveTree(it, File(app.models.root, it.name)) }
+            listOf(ModelCatalog.VAD, ModelCatalog.ASR_SENSEVOICE,
+                ModelCatalog.TTS_SUPERTONIC, ModelCatalog.mtPack(s.mtModelUrl)).forEach {
+                assertTrue("CI 没有放好模型：${it.id}", app.models.isInstalled(it))
+            }
+            resultFile.parentFile?.mkdirs()
+            resultFile.delete()
+            pss = PssSampler(300).also { it.start() }
+            log("开始性能基准：threads=${s.threads} asrThreads=$asrThreads cpus=${Runtime.getRuntime().availableProcessors()}")
+        }
+
+        @AfterClass @JvmStatic
+        fun tearDown() {
+            pss?.let { p ->
+                p.stop()
+                record("pss_peak_mb", "MB", listOf(p.peakKb / 1024.0), "整个基准过程中本进程 PSS 峰值（含测试代码本身）")
+                p.phasePeaksKb.forEach { (phase, kb) -> metricExtra("pss_peak_mb", "phase_$phase", round1(kb / 1024.0)) }
+            }
+            writeResults()
+            log("性能基准结束，结果：${resultFile.path}")
+        }
+
+        // ---------- 计时与记录 ----------
+
+        private fun <T> timed(block: () -> T): Pair<T, Double> {
+            val t = System.nanoTime()
+            val r = block()
+            return r to (System.nanoTime() - t) / 1e6
+        }
+
+        private fun round1(x: Double) = Math.round(x * 10.0) / 10.0
+        private fun round3(x: Double) = Math.round(x * 1000.0) / 1000.0
+
+        fun median(xs: List<Double>): Double {
+            require(xs.isNotEmpty())
+            val s = xs.sorted()
+            val m = s.size / 2
+            return if (s.size % 2 == 1) s[m] else (s[m - 1] + s[m]) / 2
+        }
+
+        /** 记一项指标：value 为中位数，同时保留每次的原始值和第一次的值（第一次通常最慢，反映首次使用体验） */
+        private fun record(name: String, unit: String, samples: List<Double>, note: String = "") {
+            val r: (Double) -> Double = if (unit == "x") { x -> round3(x) } else { x -> round1(x) }
+            val o = JSONObject()
+                .put("value", r(median(samples)))
+                .put("unit", unit)
+                .put("samples", JSONArray(samples.map(r)))
+                .put("first", r(samples.first()))
+            if (note.isNotEmpty()) o.put("note", note)
+            synchronized(metrics) { metrics[name] = o }
+            log("metric $name=${o.get("value")}$unit samples=${o.get("samples")}")
+        }
+
+        private fun metricExtra(name: String, key: String, value: Any) {
+            synchronized(metrics) { metrics[name]?.put(key, value) }
+        }
+
+        private fun note(msg: String) {
+            synchronized(notes) { notes += msg }
+            log("note $msg")
+        }
+
+        private fun isEmulator(): Boolean =
+            Build.FINGERPRINT.startsWith("generic") || Build.FINGERPRINT.contains("emulator") ||
+                Build.HARDWARE.contains("ranchu") || Build.HARDWARE.contains("goldfish") ||
+                Build.PRODUCT.contains("sdk") || Build.MODEL.contains("Emulator") || Build.MODEL.contains("SDK built for")
+
+        private fun deviceInfo(): JSONObject {
+            val am = app.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+            val mi = ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+            return JSONObject()
+                .put("model", Build.MODEL)
+                .put("manufacturer", Build.MANUFACTURER)
+                .put("sdk", Build.VERSION.SDK_INT)
+                .put("abi", Build.SUPPORTED_ABIS.firstOrNull() ?: "")
+                .put("cpus", Runtime.getRuntime().availableProcessors())
+                .put("total_ram_mb", mi.totalMem / (1024 * 1024))
+                .put("is_emulator", isEmulator())
+                .put("mt_threads", app.settings.threads)
+                .put("asr_threads", asrThreads)
+                .put("llama_backend", LlamaBridge.backendInfo)
+        }
+
+        /** 每个测试结束都写一次，中途崩溃也能拿到已测的部分 */
+        @Synchronized
+        private fun writeResults() {
+            val m = JSONObject()
+            synchronized(metrics) { metrics.forEach { (k, v) -> m.put(k, v) } }
+            val json = JSONObject()
+                .put("schema", 1)
+                .put("source", "PerfBenchmarkTest")
+                .put("timestamp_ms", System.currentTimeMillis())
+                .put("device", deviceInfo())
+                .put("metrics", m)
+                .put("notes", JSONArray(synchronized(notes) { notes.toList() }))
+            val text = json.toString()
+            resultFile.parentFile?.mkdirs()
+            resultFile.writeText(text)
+            // logcat 单条有长度上限，分段输出；CI 取不到文件时可以从日志拼回来
+            val chunks = text.chunked(3000)
+            chunks.forEachIndexed { i, c -> log("json ${i + 1}/${chunks.size} $c") }
+        }
+
+        // ---------- 模型构建（与 App 里的配置一致） ----------
+
+        private fun buildVad(): Vad {
+            val f = app.models.findFile(ModelCatalog.VAD) { it.name.endsWith(".onnx") }
+                ?: throw IOException("缺少 VAD 模型文件")
+            val cfg = VadModelConfig(
+                sileroVadModelConfig = SileroVadModelConfig(model = f.path, threshold = 0.5f,
+                    minSilenceDuration = 0.7f, minSpeechDuration = 0.25f, windowSize = 512, maxSpeechDuration = 25f),
+                sampleRate = 16000,
+                numThreads = 1,
+            )
+            return Vad(assetManager = null, config = cfg)
+        }
+
+        /** 英/日/越朗读引擎（Supertonic），配置照抄 Speaker；Speaker.engineFor 是私有的，这里自己建 */
+        private fun buildSupertonic(): OfflineTts {
+            val pack = ModelCatalog.TTS_SUPERTONIC
+            fun f(name: String) = app.models.findFile(pack) { it.name == name }?.path ?: throw IOException("朗读模型缺少 $name")
+            fun onnx(prefix: String) = app.models.findOnnx(pack, prefix)?.path ?: throw IOException("朗读模型缺少 $prefix")
+            val cfg = OfflineTtsConfig(
+                model = OfflineTtsModelConfig(
+                    supertonic = OfflineTtsSupertonicModelConfig(
+                        durationPredictor = onnx("duration_predictor"),
+                        textEncoder = onnx("text_encoder"),
+                        vectorEstimator = onnx("vector_estimator"),
+                        vocoder = onnx("vocoder"),
+                        ttsJson = f("tts.json"),
+                        unicodeIndexer = f("unicode_indexer.bin"),
+                        voiceStyle = f("voice.bin"),
+                    ),
+                    numThreads = TTS_THREADS,
+                ),
+            )
+            return OfflineTts(assetManager = null, config = cfg)
+        }
+
+        /** 读测试录音为 16kHz 单声道浮点（复用 OnDeviceTest 的实现） */
+        private fun wav(name: String): FloatArray? =
+            File(testdata, name).takeIf { it.exists() }?.let { OnDeviceTest.readWav16k(it) }
+    }
+
+    /** 后台定时采样本进程 PSS，记录总峰值和各阶段峰值 */
+    private class PssSampler(private val intervalMs: Long) {
+        @Volatile var peakKb = 0L
+            private set
+        @Volatile var phase = "setup"
+        val phasePeaksKb = ConcurrentHashMap<String, Long>()
+        @Volatile private var running = true
+        private val thread = Thread({
+            while (running) {
+                sample()
+                try { Thread.sleep(intervalMs) } catch (e: InterruptedException) { break }
+            }
+        }, "perf-pss").apply { isDaemon = true }
+
+        fun start() = thread.start()
+
+        @Synchronized
+        fun sample(): Long {
+            val kb = Debug.getPss()
+            if (kb > peakKb) peakKb = kb
+            val p = phase
+            if (kb > (phasePeaksKb[p] ?: 0L)) phasePeaksKb[p] = kb
+            return kb
+        }
+
+        fun stop() {
+            running = false
+            thread.interrupt()
+            thread.join(3000)
+            sample()
+        }
+    }
+
+    private fun phase(name: String) {
+        pss?.let { it.sample(); it.phase = name; it.sample() }
+    }
+
+    // ---------- 测试 ----------
+
+    /** 各模型加载时间：每次新建再释放，取中位数 */
+    /** 固定用标准档（CI 只有标准档模型）：中文/英语/日语都走 SenseVoice */
+    private fun newRecognizer() = SpeechRecognizer(app.models, { QualityTier.STANDARD }) { asrThreads }
+
+    @Test
+    fun a_modelLoadTimes() {
+        phase("load")
+        // VAD
+        val vad = (1..REPEATS).map {
+            val (v, ms) = timed { buildVad() }
+            v.release(); ms
+        }
+        record("load_vad_ms", "ms", vad, "Silero VAD 新建耗时")
+
+        // 识别：SenseVoice（标准档中文/英语/日语，以及自动模式的语种判断）
+        val sv = (1..REPEATS).map { i ->
+            val rec = newRecognizer()
+            val (_, ms) = timed { rec.preload(Lang.ZH) }
+            pss?.sample()
+            // preload 会吞掉异常，最后一次用 1 秒静音确认确实加载成功（失败会抛异常）
+            if (i == REPEATS) rec.recognize(Lang.ZH, FloatArray(16000))
+            rec.release(); ms
+        }
+        record("load_asr_sensevoice_ms", "ms", sv, "SenseVoice 识别模型加载耗时")
+
+        // 识别：越南语（CI 有就测）
+        if (app.models.isInstalled(ModelCatalog.ASR_VI)) {
+            val vi = (1..REPEATS).map { i ->
+                val rec = newRecognizer()
+                val (_, ms) = timed { rec.preload(Lang.VI) }
+                if (i == REPEATS) rec.recognize(Lang.VI, FloatArray(16000))
+                rec.release(); ms
+            }
+            record("load_asr_vi_ms", "ms", vi, "越南语识别模型加载耗时")
+        } else note("没有越南语识别模型，跳过 load_asr_vi_ms")
+
+        // 朗读：Supertonic（英日越）
+        val tts = (1..REPEATS).map {
+            val (t, ms) = timed { buildSupertonic() }
+            pss?.sample()
+            t.release(); ms
+        }
+        record("load_tts_en_ms", "ms", tts, "Supertonic 朗读模型加载耗时（英语等）")
+
+        // 翻译：llama.cpp 加载 Hy-MT2 gguf。计算库初始化只发生一次，单独记
+        val (_, initMs) = timed { LlamaBridge.ensureInit() }
+        log("llama 计算库初始化 ${round1(initMs)} ms：${LlamaBridge.backendInfo}")
+        val mt = OfflineTranslator(app.models, app.settings)
+        val mtLoad = (1..MT_REPEATS).map {
+            val (_, ms) = timed { mt.ensureLoaded() }
+            pss?.sample()
+            mt.release(); ms
+        }
+        record("load_mt_ms", "ms", mtLoad, "翻译模型加载耗时（第二次起文件已在系统缓存里，first 字段更接近开机后首次）")
+        writeResults()
+    }
+
+    /** 识别一段测试录音的耗时与实时率（耗时 ÷ 录音时长，越小越好） */
+    @Test
+    fun b_recognition() {
+        phase("asr")
+        val rec = newRecognizer()
+        rec.preload(Lang.EN)
+        rec.preload(Lang.ZH)
+        try {
+            var any = false
+            for ((name, lang) in listOf("en.wav" to Lang.EN, "zh.wav" to Lang.ZH, "ja.wav" to Lang.JA)) {
+                val samples = wav(name) ?: continue
+                any = true
+                val audioMs = samples.size / 16.0
+                val first = rec.recognize(lang, samples)  // 预热一次，不计入
+                assertTrue("识别结果为空：$name", first.isNotBlank())
+                val times = (1..REPEATS).map { timed { rec.recognize(lang, samples) }.second }
+                val tag = name.removeSuffix(".wav")
+                if (lang == Lang.EN) {
+                    record("asr_decode_ms", "ms", times, "识别 en.wav（${round1(audioMs)} ms 录音）耗时，即说完到出字")
+                    metricExtra("asr_decode_ms", "audio_ms", round1(audioMs))
+                    record("asr_rtf", "x", times.map { it / audioMs }, "识别实时率 = 耗时 ÷ 录音时长（en.wav）")
+                } else {
+                    record("asr_decode_${tag}_ms", "ms", times, "识别 $name（${round1(audioMs)} ms 录音）耗时")
+                }
+                log("ASR $name -> $first")
+            }
+            assertTrue("没有找到测试录音", any)
+        } finally {
+            rec.release()
+        }
+        writeResults()
+    }
+
+    /** 翻译：短句、中等句各 3 句，每轮记总耗时；同时用逐字回调记首字时间 */
+    @Test
+    fun c_translation() = runBlocking {
+        phase("mt")
+        val short = listOf(
+            Triple("Where is the restroom?", Lang.EN, Lang.ZH),
+            Triple("这个多少钱？", Lang.ZH, Lang.EN),
+            Triple("Thank you very much.", Lang.EN, Lang.ZH),
+        )
+        val medium = listOf(
+            Triple("Excuse me, could you tell me how to get to the train station from here?", Lang.EN, Lang.ZH),
+            Triple("我想订一间今晚的双人房，最好能看到海景，含早餐。", Lang.ZH, Lang.EN),
+            Triple("The restaurant is closed on Mondays, but you can come back tomorrow after six.", Lang.EN, Lang.ZH),
+        )
+        val mt = OfflineTranslator(app.models, app.settings)
+        mt.ensureLoaded()
+        try {
+            // 一句话的耗时与首字时间（首字 = 第一次收到非空的部分译文）
+            suspend fun one(text: String, from: Lang, to: Lang): Pair<Double, Double?> {
+                val t0 = System.nanoTime()
+                val firstAt = AtomicLong(0L)
+                // TODO: translateStreaming 合并后改用它的首字回调测首字时间，这里暂用 translate 的逐字回调
+                val out = mt.translate(text, from, to) { if (it.isNotBlank()) firstAt.compareAndSet(0L, System.nanoTime()) }
+                val total = (System.nanoTime() - t0) / 1e6
+                assertTrue("译文为空：$from->$to $text", out.isNotBlank())
+                log("MT $from->$to ${round1(total)} ms: $text => $out")
+                val f = firstAt.get().takeIf { it != 0L }?.let { (it - t0) / 1e6 }
+                return total to f
+            }
+
+            // 模型刚加载完的第一句（含首次计算的额外开销），单独记录，不计入中位数
+            val (warm, warmFirst) = one("Good morning.", Lang.EN, Lang.ZH)
+            record("mt_first_call_ms", "ms", listOf(warm), "模型加载后第一句（短句）翻译耗时，含首次计算开销")
+            warmFirst?.let { metricExtra("mt_first_call_ms", "first_token_ms", round1(it)) }
+
+            val shortTotals = ArrayList<Double>()
+            val mediumTotals = ArrayList<Double>()
+            val shortFirst = ArrayList<Double>()
+            val mediumFirst = ArrayList<Double>()
+            repeat(MT_REPEATS) {
+                var sum = 0.0
+                for ((text, from, to) in short) {
+                    val (t, f) = one(text, from, to); sum += t; f?.let { shortFirst += it }
+                }
+                shortTotals += sum
+                sum = 0.0
+                for ((text, from, to) in medium) {
+                    val (t, f) = one(text, from, to); sum += t; f?.let { mediumFirst += it }
+                }
+                mediumTotals += sum
+                pss?.sample()
+            }
+            record("mt_short_total_ms", "ms", shortTotals, "3 个短句翻译总耗时（每轮一个样本）")
+            record("mt_medium_total_ms", "ms", mediumTotals, "3 个中等长度句子翻译总耗时（每轮一个样本）")
+            if (shortFirst.isNotEmpty()) {
+                record("mt_first_token_ms", "ms", shortFirst, "短句译文首字时间（逐字回调第一次出字）")
+            } else note("翻译没有触发逐字回调，未测到首字时间")
+            if (mediumFirst.isNotEmpty()) {
+                record("mt_first_token_medium_ms", "ms", mediumFirst, "中等句子译文首字时间")
+            }
+        } finally {
+            mt.release()
+        }
+        writeResults()
+    }
+
+    /** 朗读：英语（Supertonic）生成第一段音频的耗时、整句耗时与实时率（中文 Matcha 的回听错误率与实时率由主机端 speech_test 覆盖） */
+    @Test
+    fun d_speechSynthesis() {
+        phase("tts")
+        val text = "Go straight and turn left at the second corner. It's about five minutes on foot."
+        val tts = buildSupertonic()
+        try {
+            val gen = GenerationConfig(sid = 0, speed = 1f, extra = mapOf("lang" to Lang.EN.code))
+            val warm = timed { tts.generateWithConfig("Hello, welcome.", gen) }
+            assertTrue("朗读没有生成声音", warm.first.samples.size > 8000)
+            record("tts_first_call_ms", "ms", listOf(warm.second), "朗读引擎加载后第一次合成（短句）耗时")
+
+            val firstAudio = ArrayList<Double>()
+            val full = ArrayList<Double>()
+            val rtf = ArrayList<Double>()
+            var callbackSeen = false
+            repeat(REPEATS) {
+                val t0 = System.nanoTime()
+                val firstAt = AtomicLong(0L)
+                val audio = tts.generateWithConfigAndCallback(text, gen) { samples ->
+                    if (samples.isNotEmpty()) firstAt.compareAndSet(0L, System.nanoTime())
+                    1  // 继续生成
+                }
+                val total = (System.nanoTime() - t0) / 1e6
+                assertTrue("朗读没有生成声音", audio.samples.size > 8000)
+                val f = firstAt.get()
+                if (f != 0L) callbackSeen = true
+                firstAudio += if (f != 0L) (f - t0) / 1e6 else total
+                full += total
+                rtf += total / (audio.samples.size * 1000.0 / audio.sampleRate)
+            }
+            record("tts_first_audio_ms", "ms", firstAudio, "英语朗读从开始合成到拿到第一段音频的耗时（即开始出声的等待）")
+            record("tts_full_ms", "ms", full, "英语整句（两小句）合成总耗时")
+            record("tts_rtf", "x", rtf, "朗读实时率 = 合成耗时 ÷ 音频时长")
+            if (!callbackSeen) note("朗读回调没有触发，tts_first_audio_ms 按整句耗时计")
+        } finally {
+            tts.release()
+        }
+        // 估算整条链路（不含 VAD 判定句末的静音等待）：句末→译文首字、句末→开始朗读
+        val asr = metrics["asr_decode_ms"]?.optDouble("value")
+        val mtFirst = metrics["mt_first_token_ms"]?.optDouble("value")
+        val mtShort = metrics["mt_short_total_ms"]?.optDouble("value")
+        val ttsFirst = metrics["tts_first_audio_ms"]?.optDouble("value")
+        if (asr != null && mtFirst != null) {
+            record("e2e_first_translation_est_ms", "ms", listOf(asr + mtFirst), "估算：句末到译文首字 = 识别耗时 + 翻译首字")
+        }
+        if (asr != null && mtShort != null && ttsFirst != null) {
+            record("e2e_speak_start_est_ms", "ms", listOf(asr + mtShort / 3 + ttsFirst),
+                "估算：句末到开始朗读 = 识别耗时 + 一个短句翻译耗时 + 朗读首段音频")
+        }
+        writeResults()
+    }
+
+    /**
+     * App 启动到首帧：ActivityScenario 启动 MainActivity，从调用 launch 计到界面第一次绘制（OnPreDraw）。
+     * 进程已在运行（测试进程即 App 进程），所以不是严格的冷启动；第一次（first 字段）最接近冷启动。
+     * 严格冷启动由 CI 脚本用 am start -W 另测（cold_start_ms）。
+     * 放在最后：打开对话页会触发 App 预加载模型，影响其他项目的测量。
+     */
+    @Test
+    fun e_appLaunch() {
+        phase("launch")
+        val firstFrame = ArrayList<Double>()
+        val resumed = ArrayList<Double>()
+        repeat(LAUNCH_REPEATS) {
+            val drawn = CountDownLatch(1)
+            val drawAt = AtomicLong(0L)
+            val cb = object : Application.ActivityLifecycleCallbacks {
+                override fun onActivityStarted(activity: Activity) {
+                    if (activity !is MainActivity) return
+                    val decor = activity.window.decorView
+                    decor.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+                        override fun onPreDraw(): Boolean {
+                            if (drawAt.compareAndSet(0L, System.nanoTime())) drawn.countDown()
+                            val vto = decor.viewTreeObserver
+                            if (vto.isAlive) vto.removeOnPreDrawListener(this)
+                            return true
+                        }
+                    })
+                }
+                override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
+                override fun onActivityResumed(activity: Activity) {}
+                override fun onActivityPaused(activity: Activity) {}
+                override fun onActivityStopped(activity: Activity) {}
+                override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
+                override fun onActivityDestroyed(activity: Activity) {}
+            }
+            app.registerActivityLifecycleCallbacks(cb)
+            try {
+                val t0 = System.nanoTime()
+                ActivityScenario.launch(MainActivity::class.java).use { sc ->
+                    resumed += (System.nanoTime() - t0) / 1e6
+                    assertTrue("15 秒内界面没有绘制", drawn.await(15, TimeUnit.SECONDS))
+                    firstFrame += (drawAt.get() - t0) / 1e6
+                    sc.onActivity { assertTrue(!it.isFinishing) }
+                    Thread.sleep(1500)  // 让界面稳定下来再关
+                }
+            } finally {
+                app.unregisterActivityLifecycleCallbacks(cb)
+            }
+            Thread.sleep(1000)
+        }
+        record("app_launch_first_frame_ms", "ms", firstFrame, "ActivityScenario 启动 MainActivity 到首帧（进程已在，first 为本进程首次）")
+        record("app_launch_resumed_ms", "ms", resumed, "ActivityScenario 启动 MainActivity 到 RESUMED")
+        // 打开对话页会在后台预加载识别和翻译模型，等一会儿让内存峰值体现 App 正常使用时的占用
+        Thread.sleep(8000)
+        pss?.sample()
+        writeResults()
+    }
+}

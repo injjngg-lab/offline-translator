@@ -1,0 +1,1040 @@
+{
+ "rounds": [
+  {
+   "round": "D-005-开工",
+   "date": "2026-12-15",
+   "source": "host",
+   "commit": "8aed5cb",
+   "ref": 85.782,
+   "metrics": {
+    "ref_cpu_ms": {
+     "value": 85.782,
+     "unit": "ms"
+    },
+    "vad_ms_per_s": {
+     "value": 3.992,
+     "unit": "ms"
+    },
+    "endpoint_wait_ms": {
+     "value": 1000.0,
+     "unit": "ms"
+    },
+    "asr_zh_ms": {
+     "value": 258.719,
+     "unit": "ms"
+    },
+    "asr_rtf": {
+     "value": 0.041,
+     "unit": "x"
+    },
+    "early_asr_hit": {
+     "value": 0.0,
+     "unit": "ratio"
+    },
+    "mt_first_token_ms": {
+     "value": 112,
+     "unit": "ms"
+    },
+    "mt_short_ms": {
+     "value": 277,
+     "unit": "ms"
+    },
+    "mt_medium_ms": {
+     "value": 779,
+     "unit": "ms"
+    },
+    "text_ready_est_ms": {
+     "value": 1535.719,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-005",
+   "date": "2026-12-15",
+   "source": "host",
+   "commit": "",
+   "ref": 88.911,
+   "metrics": {
+    "ref_cpu_ms": {
+     "value": 88.911,
+     "unit": "ms"
+    },
+    "vad_ms_per_s": {
+     "value": 3.887,
+     "unit": "ms"
+    },
+    "endpoint_wait_ms": {
+     "value": 1000.0,
+     "unit": "ms"
+    },
+    "asr_zh_ms": {
+     "value": 241.599,
+     "unit": "ms"
+    },
+    "asr_rtf": {
+     "value": 0.039,
+     "unit": "x"
+    },
+    "early_asr_hit": {
+     "value": 0.86,
+     "unit": "ratio"
+    },
+    "mt_first_token_ms": {
+     "value": 112,
+     "unit": "ms"
+    },
+    "mt_short_ms": {
+     "value": 268,
+     "unit": "ms"
+    },
+    "mt_medium_ms": {
+     "value": 773,
+     "unit": "ms"
+    },
+    "text_ready_est_ms": {
+     "value": 1301.824,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-005-同批录音重测",
+   "date": "2026-12-15",
+   "source": "host",
+   "commit": "cf796c2",
+   "ref": 84.618,
+   "wavs": [
+    "zh-covost_zh_en-00000.wav",
+    "zh-covost_zh_en-00002.wav",
+    "zh-covost_zh_en-00005.wav"
+   ],
+   "metrics": {
+    "ref_cpu_ms": {
+     "value": 84.618,
+     "unit": "ms"
+    },
+    "vad_ms_per_s": {
+     "value": 3.781,
+     "unit": "ms"
+    },
+    "endpoint_wait_ms": {
+     "value": 1000.0,
+     "unit": "ms"
+    },
+    "asr_zh_ms": {
+     "value": 239.384,
+     "unit": "ms"
+    },
+    "asr_rtf": {
+     "value": 0.04,
+     "unit": "x"
+    },
+    "early_asr_hit": {
+     "value": 0.86,
+     "unit": "ratio"
+    },
+    "mt_first_token_ms": {
+     "value": 112,
+     "unit": "ms"
+    },
+    "mt_short_ms": {
+     "value": 271,
+     "unit": "ms"
+    },
+    "mt_medium_ms": {
+     "value": 744,
+     "unit": "ms"
+    },
+    "text_ready_est_ms": {
+     "value": 1304.5,
+     "unit": "ms"
+    },
+    "first_ready_est_ms": {
+     "value": 1145.5,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-006",
+   "date": "2026-12-15",
+   "source": "host",
+   "commit": "",
+   "ref": 88.793,
+   "wavs": [
+    "zh-covost_zh_en-00000.wav",
+    "zh-covost_zh_en-00002.wav",
+    "zh-covost_zh_en-00005.wav"
+   ],
+   "metrics": {
+    "ref_cpu_ms": {
+     "value": 88.793,
+     "unit": "ms"
+    },
+    "vad_ms_per_s": {
+     "value": 3.94,
+     "unit": "ms"
+    },
+    "endpoint_wait_ms": {
+     "value": 1000.0,
+     "unit": "ms"
+    },
+    "asr_zh_ms": {
+     "value": 248.095,
+     "unit": "ms"
+    },
+    "asr_rtf": {
+     "value": 0.041,
+     "unit": "x"
+    },
+    "early_asr_hit": {
+     "value": 0.81,
+     "unit": "ratio"
+    },
+    "mt_first_token_ms": {
+     "value": 110,
+     "unit": "ms"
+    },
+    "mt_short_ms": {
+     "value": 275,
+     "unit": "ms"
+    },
+    "mt_medium_ms": {
+     "value": 748,
+     "unit": "ms"
+    },
+    "text_ready_est_ms": {
+     "value": 1118.1,
+     "unit": "ms"
+    },
+    "first_ready_est_ms": {
+     "value": 1068.0,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-006-同次运行不提前合成",
+   "date": "2026-12-16",
+   "source": "emulator-tts",
+   "commit": "884deaf",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "tts_first_audio_zh_ms": {
+     "value": 329,
+     "unit": "ms"
+    },
+    "tts_first_audio_en_ms": {
+     "value": 1167,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-007",
+   "date": "2026-12-16",
+   "source": "emulator-tts",
+   "commit": "884deaf",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "tts_first_audio_zh_ms": {
+     "value": 29,
+     "unit": "ms"
+    },
+    "tts_first_audio_en_ms": {
+     "value": 6,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-007",
+   "date": "2026-12-16",
+   "source": "host",
+   "commit": "884deaf",
+   "ref": 83.791,
+   "wavs": [
+    "zh-covost_zh_en-00000.wav",
+    "zh-covost_zh_en-00002.wav",
+    "zh-covost_zh_en-00005.wav"
+   ],
+   "metrics": {
+    "ref_cpu_ms": {
+     "value": 83.791,
+     "unit": "ms"
+    },
+    "vad_ms_per_s": {
+     "value": 3.809,
+     "unit": "ms"
+    },
+    "endpoint_wait_ms": {
+     "value": 1000.0,
+     "unit": "ms"
+    },
+    "asr_zh_ms": {
+     "value": 249.755,
+     "unit": "ms"
+    },
+    "asr_rtf": {
+     "value": 0.041,
+     "unit": "x"
+    },
+    "early_asr_hit": {
+     "value": 0.81,
+     "unit": "ratio"
+    },
+    "mt_first_token_ms": {
+     "value": 112,
+     "unit": "ms"
+    },
+    "mt_short_ms": {
+     "value": 263,
+     "unit": "ms"
+    },
+    "mt_medium_ms": {
+     "value": 723,
+     "unit": "ms"
+    },
+    "text_ready_est_ms": {
+     "value": 1107.8,
+     "unit": "ms"
+    },
+    "first_ready_est_ms": {
+     "value": 1068.7,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-006L-开工",
+   "date": "2026-12-16",
+   "source": "host-asr-th",
+   "commit": "604a183",
+   "ref": 114.936,
+   "wavs": null,
+   "metrics": {
+    "ref_cpu_ms": {
+     "value": 114.936,
+     "unit": "ms"
+    },
+    "asr_th_ms": {
+     "value": 99.2,
+     "unit": "ms"
+    },
+    "asr_th_rtf": {
+     "value": 0.0418,
+     "unit": "x"
+    }
+   }
+  },
+  {
+   "round": "D-006L",
+   "date": "2026-12-16",
+   "source": "host-asr-th",
+   "commit": "a2005c6",
+   "ref": 114.936,
+   "wavs": null,
+   "metrics": {
+    "ref_cpu_ms": {
+     "value": 114.936,
+     "unit": "ms"
+    },
+    "asr_th_ms": {
+     "value": 35.8,
+     "unit": "ms"
+    },
+    "asr_th_rtf": {
+     "value": 0.0151,
+     "unit": "x"
+    }
+   }
+  },
+  {
+   "round": "D-007-同批重测",
+   "date": "2026-12-16",
+   "source": "host",
+   "commit": "604a183",
+   "ref": 83.319,
+   "wavs": [
+    "zh-covost_zh_en-00000.wav",
+    "zh-covost_zh_en-00002.wav",
+    "zh-covost_zh_en-00005.wav"
+   ],
+   "metrics": {
+    "ref_cpu_ms": {
+     "value": 83.319,
+     "unit": "ms"
+    },
+    "vad_ms_per_s": {
+     "value": 3.626,
+     "unit": "ms"
+    },
+    "endpoint_wait_ms": {
+     "value": 1000.0,
+     "unit": "ms"
+    },
+    "asr_zh_ms": {
+     "value": 246.255,
+     "unit": "ms"
+    },
+    "asr_rtf": {
+     "value": 0.04,
+     "unit": "x"
+    },
+    "early_asr_hit": {
+     "value": 0.81,
+     "unit": "ratio"
+    },
+    "mt_first_token_ms": {
+     "value": 111,
+     "unit": "ms"
+    },
+    "mt_short_ms": {
+     "value": 262,
+     "unit": "ms"
+    },
+    "mt_medium_ms": {
+     "value": 736,
+     "unit": "ms"
+    },
+    "mt_alt_first_ms": {
+     "value": 271.0,
+     "unit": "ms"
+    },
+    "mt_alt_reused_tokens": {
+     "value": 13.0,
+     "unit": "tok"
+    },
+    "text_ready_est_ms": {
+     "value": 1103.3,
+     "unit": "ms"
+    },
+    "first_ready_est_ms": {
+     "value": 1067.9,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-008",
+   "date": "2026-12-16",
+   "source": "host",
+   "commit": "80222b0",
+   "ref": 84.746,
+   "wavs": [
+    "zh-covost_zh_en-00000.wav",
+    "zh-covost_zh_en-00002.wav",
+    "zh-covost_zh_en-00005.wav"
+   ],
+   "metrics": {
+    "ref_cpu_ms": {
+     "value": 84.746,
+     "unit": "ms"
+    },
+    "vad_ms_per_s": {
+     "value": 3.788,
+     "unit": "ms"
+    },
+    "endpoint_wait_ms": {
+     "value": 1000.0,
+     "unit": "ms"
+    },
+    "asr_zh_ms": {
+     "value": 247.842,
+     "unit": "ms"
+    },
+    "asr_rtf": {
+     "value": 0.041,
+     "unit": "x"
+    },
+    "early_asr_hit": {
+     "value": 0.81,
+     "unit": "ratio"
+    },
+    "mt_first_token_ms": {
+     "value": 79,
+     "unit": "ms"
+    },
+    "mt_short_ms": {
+     "value": 262,
+     "unit": "ms"
+    },
+    "mt_medium_ms": {
+     "value": 692,
+     "unit": "ms"
+    },
+    "mt_alt_first_ms": {
+     "value": 92.0,
+     "unit": "ms"
+    },
+    "mt_alt_reused_tokens": {
+     "value": 67.0,
+     "unit": "tok"
+    },
+    "text_ready_est_ms": {
+     "value": 1104.8,
+     "unit": "ms"
+    },
+    "first_ready_est_ms": {
+     "value": 1062.1,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-008-同批重测2",
+   "date": "2026-12-16",
+   "source": "host",
+   "commit": "15732e0",
+   "ref": 84.273,
+   "wavs": [
+    "zh-covost_zh_en-00000.wav",
+    "zh-covost_zh_en-00002.wav",
+    "zh-covost_zh_en-00005.wav"
+   ],
+   "metrics": {
+    "ref_cpu_ms": {
+     "value": 84.273,
+     "unit": "ms"
+    },
+    "vad_ms_per_s": {
+     "value": 3.769,
+     "unit": "ms"
+    },
+    "endpoint_wait_ms": {
+     "value": 1000.0,
+     "unit": "ms"
+    },
+    "asr_zh_ms": {
+     "value": 236.871,
+     "unit": "ms"
+    },
+    "asr_rtf": {
+     "value": 0.04,
+     "unit": "x"
+    },
+    "early_asr_hit": {
+     "value": 0.83,
+     "unit": "ratio"
+    },
+    "mt_first_token_ms": {
+     "value": 82,
+     "unit": "ms"
+    },
+    "mt_short_ms": {
+     "value": 255,
+     "unit": "ms"
+    },
+    "mt_medium_ms": {
+     "value": 663,
+     "unit": "ms"
+    },
+    "mt_alt_first_ms": {
+     "value": 97.0,
+     "unit": "ms"
+    },
+    "mt_alt_reused_tokens": {
+     "value": 67.0,
+     "unit": "tok"
+    },
+    "text_ready_est_ms": {
+     "value": 1083.6,
+     "unit": "ms"
+    },
+    "first_ready_est_ms": {
+     "value": 1054.2,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-009",
+   "date": "2026-12-16",
+   "source": "host",
+   "commit": "56f5eab",
+   "ref": 84.724,
+   "wavs": [
+    "zh-covost_zh_en-00000.wav",
+    "zh-covost_zh_en-00002.wav",
+    "zh-covost_zh_en-00005.wav"
+   ],
+   "metrics": {
+    "ref_cpu_ms": {
+     "value": 84.724,
+     "unit": "ms"
+    },
+    "vad_ms_per_s": {
+     "value": 3.692,
+     "unit": "ms"
+    },
+    "endpoint_wait_ms": {
+     "value": 1000.0,
+     "unit": "ms"
+    },
+    "asr_zh_ms": {
+     "value": 255.363,
+     "unit": "ms"
+    },
+    "asr_rtf": {
+     "value": 0.042,
+     "unit": "x"
+    },
+    "early_asr_hit": {
+     "value": 0.96,
+     "unit": "ratio"
+    },
+    "mt_first_token_ms": {
+     "value": 81,
+     "unit": "ms"
+    },
+    "mt_short_ms": {
+     "value": 250,
+     "unit": "ms"
+    },
+    "mt_medium_ms": {
+     "value": 685,
+     "unit": "ms"
+    },
+    "mt_alt_first_ms": {
+     "value": 97.5,
+     "unit": "ms"
+    },
+    "mt_alt_reused_tokens": {
+     "value": 67.0,
+     "unit": "tok"
+    },
+    "text_ready_est_ms": {
+     "value": 1025.4,
+     "unit": "ms"
+    },
+    "first_ready_est_ms": {
+     "value": 1013.5,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-010",
+   "date": "2026-12-16",
+   "source": "host",
+   "commit": "68871bd",
+   "ref": 85.561,
+   "wavs": [
+    "zh-covost_zh_en-00000.wav",
+    "zh-covost_zh_en-00002.wav",
+    "zh-covost_zh_en-00005.wav"
+   ],
+   "metrics": {
+    "ref_cpu_ms": {
+     "value": 85.561,
+     "unit": "ms"
+    },
+    "vad_ms_per_s": {
+     "value": 3.624,
+     "unit": "ms"
+    },
+    "endpoint_wait_ms": {
+     "value": 1000.0,
+     "unit": "ms"
+    },
+    "asr_zh_ms": {
+     "value": 239.494,
+     "unit": "ms"
+    },
+    "asr_rtf": {
+     "value": 0.039,
+     "unit": "x"
+    },
+    "early_asr_hit": {
+     "value": 0.96,
+     "unit": "ratio"
+    },
+    "mt_first_token_ms": {
+     "value": 87,
+     "unit": "ms"
+    },
+    "mt_short_ms": {
+     "value": 294,
+     "unit": "ms"
+    },
+    "mt_medium_ms": {
+     "value": 777,
+     "unit": "ms"
+    },
+    "mt_alt_first_ms": {
+     "value": 102.0,
+     "unit": "ms"
+    },
+    "mt_alt_reused_tokens": {
+     "value": 67.0,
+     "unit": "tok"
+    },
+    "text_ready_est_ms": {
+     "value": 1053.5,
+     "unit": "ms"
+    },
+    "first_ready_est_ms": {
+     "value": 1013.1,
+     "unit": "ms"
+    },
+    "source_shown_est_ms": {
+     "value": 759.5,
+     "unit": "ms"
+    },
+    "first_shown_est_ms": {
+     "value": 846.5,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-007L-改前",
+   "date": "2026-12-16",
+   "source": "host-asr-threads",
+   "commit": "798589c",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "asr_sensevoice_ms": {
+     "value": 168.1,
+     "unit": "ms"
+    },
+    "asr_chaophraya_ms": {
+     "value": 72.8,
+     "unit": "ms"
+    },
+    "asr_haas_ms": {
+     "value": 334.3,
+     "unit": "ms"
+    },
+    "asr_zip_vi_ms": {
+     "value": 54.2,
+     "unit": "ms"
+    },
+    "asr_zip_th_ms": {
+     "value": 73.3,
+     "unit": "ms"
+    },
+    "asr_whisper_lid_ms": {
+     "value": 161.2,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-007L",
+   "date": "2026-12-16",
+   "source": "host-asr-threads",
+   "commit": "",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "asr_sensevoice_ms": {
+     "value": 113.6,
+     "unit": "ms"
+    },
+    "asr_chaophraya_ms": {
+     "value": 54.0,
+     "unit": "ms"
+    },
+    "asr_haas_ms": {
+     "value": 334.3,
+     "unit": "ms"
+    },
+    "asr_zip_vi_ms": {
+     "value": 54.2,
+     "unit": "ms"
+    },
+    "asr_zip_th_ms": {
+     "value": 73.3,
+     "unit": "ms"
+    },
+    "asr_whisper_lid_ms": {
+     "value": 161.2,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-008L-改前",
+   "date": "2026-12-17",
+   "source": "host-mt-zh2lo",
+   "commit": "2cbcb59",
+   "ref": null,
+   "note": "本机 4 线程 Hy-MT3-1.8B Q4_K_M 贪心+上文，口语对话中→老挝 120 句（tests/mt_fleurs dlg），同一台机器先后跑；译文 120/120 相同",
+   "metrics": {
+    "mt_zh2lo_sentence_ms": {
+     "value": 5598.4,
+     "unit": "ms"
+    },
+    "mt_zh2lo_first_ms": {
+     "value": 351.7,
+     "unit": "ms"
+    },
+    "mt_tokens_per_step": {
+     "value": 1.0,
+     "unit": "x"
+    }
+   }
+  },
+  {
+   "round": "D-008L",
+   "date": "2026-12-17",
+   "source": "host-mt-zh2lo",
+   "commit": "c2d30ed",
+   "ref": null,
+   "note": "本机 4 线程 Hy-MT3-1.8B Q4_K_M 贪心+上文，口语对话中→老挝 120 句（tests/mt_fleurs dlg），同一台机器先后跑；译文 120/120 相同",
+   "metrics": {
+    "mt_zh2lo_sentence_ms": {
+     "value": 4362.7,
+     "unit": "ms"
+    },
+    "mt_zh2lo_first_ms": {
+     "value": 369.0,
+     "unit": "ms"
+    },
+    "mt_tokens_per_step": {
+     "value": 2.028,
+     "unit": "x"
+    }
+   }
+  },
+  {
+   "round": "D-009L-中文一侧基线",
+   "date": "2026-12-17",
+   "source": "host-mt-zh2x",
+   "commit": "cab22c0",
+   "note": "R33：60 句中文日常/约会口语 → 英日越泰韩老挝，Hy-MT3-1.8B Q4_K_M，贪心，4 线程 x86；老挝开查表投机；中位数",
+   "metrics": {
+    "mt_zh2en_first_ms": {
+     "value": 125,
+     "unit": "ms"
+    },
+    "mt_zh2en_total_ms": {
+     "value": 982,
+     "unit": "ms"
+    },
+    "mt_zh2en_tokens": {
+     "value": 13.5,
+     "unit": "tok"
+    },
+    "mt_zh2ja_first_ms": {
+     "value": 139,
+     "unit": "ms"
+    },
+    "mt_zh2ja_total_ms": {
+     "value": 1448,
+     "unit": "ms"
+    },
+    "mt_zh2ja_tokens": {
+     "value": 18.8,
+     "unit": "tok"
+    },
+    "mt_zh2vi_first_ms": {
+     "value": 134,
+     "unit": "ms"
+    },
+    "mt_zh2vi_total_ms": {
+     "value": 1501,
+     "unit": "ms"
+    },
+    "mt_zh2vi_tokens": {
+     "value": 19.9,
+     "unit": "tok"
+    },
+    "mt_zh2th_first_ms": {
+     "value": 129,
+     "unit": "ms"
+    },
+    "mt_zh2th_total_ms": {
+     "value": 1666,
+     "unit": "ms"
+    },
+    "mt_zh2th_tokens": {
+     "value": 23.1,
+     "unit": "tok"
+    },
+    "mt_zh2ko_first_ms": {
+     "value": 144,
+     "unit": "ms"
+    },
+    "mt_zh2ko_total_ms": {
+     "value": 1482,
+     "unit": "ms"
+    },
+    "mt_zh2ko_tokens": {
+     "value": 20.2,
+     "unit": "tok"
+    },
+    "mt_zh2lo_first_ms": {
+     "value": 282,
+     "unit": "ms"
+    },
+    "mt_zh2lo_total_ms": {
+     "value": 5064,
+     "unit": "ms"
+    },
+    "mt_zh2lo_tokens": {
+     "value": 93.9,
+     "unit": "tok"
+    }
+   }
+  },
+  {
+   "round": "D-011",
+   "date": "2026-12-18",
+   "source": "host",
+   "commit": "pending",
+   "ref": 84.198,
+   "wavs": [
+    "zh-covost_zh_en-00000.wav",
+    "zh-covost_zh_en-00002.wav",
+    "zh-covost_zh_en-00005.wav"
+   ],
+   "metrics": {
+    "ref_cpu_ms": {
+     "value": 84.198,
+     "unit": "ms"
+    },
+    "vad_ms_per_s": {
+     "value": 3.775,
+     "unit": "ms"
+    },
+    "endpoint_wait_ms": {
+     "value": 1000.0,
+     "unit": "ms"
+    },
+    "asr_zh_ms": {
+     "value": 236.807,
+     "unit": "ms"
+    },
+    "asr_rtf": {
+     "value": 0.039,
+     "unit": "x"
+    },
+    "early_asr_hit": {
+     "value": 0.9,
+     "unit": "ratio"
+    },
+    "mt_first_token_ms": {
+     "value": 80,
+     "unit": "ms"
+    },
+    "mt_short_ms": {
+     "value": 251,
+     "unit": "ms"
+    },
+    "mt_medium_ms": {
+     "value": 677,
+     "unit": "ms"
+    },
+    "mt_alt_first_ms": {
+     "value": 89.0,
+     "unit": "ms"
+    },
+    "mt_alt_reused_tokens": {
+     "value": 18.0,
+     "unit": "tok"
+    },
+    "mt_adult_prompt_tokens": {
+     "value": 27.0,
+     "unit": "tok"
+    },
+    "mt_alt_fresh_tokens": {
+     "value": 9.0,
+     "unit": "tok"
+    },
+    "mt_adult_enter_first_ms": {
+     "value": 92.5,
+     "unit": "ms"
+    },
+    "text_ready_est_ms": {
+     "value": 1048.8,
+     "unit": "ms"
+    },
+    "first_ready_est_ms": {
+     "value": 1031.7,
+     "unit": "ms"
+    },
+    "source_shown_est_ms": {
+     "value": 786.8,
+     "unit": "ms"
+    },
+    "first_shown_est_ms": {
+     "value": 866.8,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-011",
+   "date": "2026-12-18",
+   "source": "host-scorer",
+   "commit": "",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "scorer_vi_e5base_ms": {
+     "value": 26.6,
+     "unit": "ms"
+    },
+    "scorer_e5small_ms": {
+     "value": 11.2,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-012",
+   "date": "2026-12-18",
+   "source": "host-scorer",
+   "commit": "",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "scorer_vi_e5base_ms": {
+     "value": 17.1,
+     "unit": "ms"
+    },
+    "scorer_e5small_ms": {
+     "value": 8.0,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-013",
+   "date": "2026-12-18",
+   "source": "host-scorer",
+   "commit": "",
+   "ref": null,
+   "wavs": null,
+   "note": "亲密对话里每句平均花在看上下文打分上的时间（本机同程序，D-012 每句 e5-small 8.0 ms / 越南 e5-base 17.1 ms，改前每句都打）：词表已认定是成人话的句子不再打分，亲密对话里省掉 英 23%、中 40%、泰 27%、老挝 27%、越 27% 的打分；入口结果逐句不变",
+   "metrics": {
+    "scorer_intimate_dlg_avg_ms_en": {
+     "value": 6.1,
+     "unit": "ms"
+    },
+    "scorer_intimate_dlg_avg_ms_zh": {
+     "value": 4.8,
+     "unit": "ms"
+    },
+    "scorer_intimate_dlg_avg_ms_th": {
+     "value": 5.9,
+     "unit": "ms"
+    },
+    "scorer_intimate_dlg_avg_ms_lo": {
+     "value": 5.8,
+     "unit": "ms"
+    },
+    "scorer_intimate_dlg_avg_ms_vi": {
+     "value": 12.5,
+     "unit": "ms"
+    }
+   }
+  }
+ ]
+}

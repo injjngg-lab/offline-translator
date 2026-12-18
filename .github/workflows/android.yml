@@ -6,11 +6,21 @@ on:
   pull_request:
   workflow_dispatch:
 
+# 同一个分支/PR 连续推送时只跑最新的一次：旧的还在跑会和新的同时往 apk-latest 传安装包，互相顶掉（上传 404）
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: 编译安装包 + 单元测试
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      # 写进 App 版本号（设置 → 版本、闪退记录），用来核对手机装的是哪个提交。PR 用分支最新提交，不用 GitHub 的临时合并提交
+      APP_BUILD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -29,12 +39,33 @@ jobs:
         run: ./gradlew --no-daemon testDebugUnitTest
       - name: 编译 APK（真机用，arm64）
         run: ./gradlew --no-daemon assembleRelease
+      - name: 检查发布版 JNI 回调签名（防止 R8 改坏导致真机闪退）
+        run: python3 tests/ci/check_jni_signatures.py "$(ls app/build/outputs/apk/release/*.apk | head -1)"
       - name: 上传 APK
         uses: actions/upload-artifact@v4
         with:
           name: offline-translator-apk
           path: app/build/outputs/apk/release/*.apk
           retention-days: 30
+      - name: 发布 APK 直链（主开发分支/main → apk-latest；其他分支 → apk-<分支名>，不再互相覆盖）
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          apk=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          cp "$apk" offline-translator.apk
+          ref="${{ github.head_ref || github.ref_name }}"
+          case "$ref" in
+            claude/project-thread-v3ymza|main) tag=apk-latest; title="最新安装包" ;;
+            *) tag="apk-$(echo "$ref" | tr '/' '-')"; title="分支预览包 $ref" ;;
+          esac
+          notes="分支 $ref，提交 ${APP_BUILD_SHA::7}（App 设置 → 版本里显示同一个提交号），$(date -u '+%Y-%m-%d %H:%M UTC')。每次打包覆盖。"
+          gh release view "$tag" > /dev/null 2>&1 || \
+            gh release create "$tag" --prerelease --title "$title" --notes "$notes"
+          gh release upload "$tag" offline-translator.apk --clobber
+          gh release edit "$tag" --notes "$notes"
+          echo "安装包：https://github.com/${{ github.repository }}/releases/download/$tag/offline-translator.apk（提交 ${APP_BUILD_SHA::7}）" >> "$GITHUB_STEP_SUMMARY"
 
   model-tests:
     name: 真实模型测试（识别 / 翻译 / 朗读 / 整条流程）
@@ -44,7 +75,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install sherpa-onnx==1.13.7 numpy
+      - run: pip install sherpa-onnx==2.0.4 numpy
       - name: 缓存模型
         uses: actions/cache@v4
         with:
@@ -78,7 +109,7 @@ jobs:
             echo "== $t 线程"
             printf '%s\n' '将以下文本翻译为中文，注意只需要输出翻译后的结果，不要额外解释：\n\nWhere is the nearest subway station?' | build-host/mt_cli models/mt/translator.gguf $t 2>/dev/null | tail -1
           done
-      - name: 离线翻译测试（20 个方向）
+      - name: 离线翻译测试（30 个方向）
         if: always()
         run: python3 tests/host/mt_test.py build-host/mt_cli models/mt/translator.gguf $(nproc) report-mt.md
       - name: 整条流程测试
@@ -142,7 +173,7 @@ jobs:
           arch: x86_64
           cores: 4
           ram-size: 6144M
-          disk-size: 6G
+          disk-size: 12G  # 模型推到 /data/local/tmp 再复制进 App 目录，要放两份（日语 HAAS 约 660MB；D-010L 加了 VoxNexus 翻译+英语识别后 9G 不够；1ma9h8 又加中文/泰语打分模型 130 MB）
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
@@ -164,3 +195,24 @@ jobs:
           gh release view ci-screenshots > /dev/null 2>&1 || \
             gh release create ci-screenshots --prerelease --title "CI 界面截图" --notes "模拟器自动截图，每次测试覆盖"
           gh release upload ci-screenshots shots/*.png --clobber
+      - name: 性能报告脚本自测
+        if: always()
+        run: python3 tests/ci/test_perf_report.py
+      - name: 性能报告（对照 tests/perf/budgets.json，默认只警告；仓库变量 PERF_STRICT=1 时超标或退步超 10% 判失败）
+        if: always()
+        env:
+          PERF_STRICT: ${{ vars.PERF_STRICT || '0' }}
+        run: |
+          python3 tests/ci/perf_report.py --budgets tests/perf/budgets.json \
+            --results perf-results.json perf-coldstart.json --output perf-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf-results
+          path: |
+            perf-results.json
+            perf-coldstart.json
+            perf-report.json
+            perf-test.txt
+            perf-log.txt
+          if-no-files-found: ignore

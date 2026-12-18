@@ -1,0 +1,26 @@
+name: 成人词表误触发检查
+
+# 词表或中文同音纠错改动后，在普通句子（FLEURS 六种语言测试句 + 日常歧义句）上检查：
+# 有多少普通句子被塞进成人术语、中文纠错改动了多少普通句子（都应接近 0）。
+on:
+  push:
+    branches: [ claude/project-thread-v3ymza ]
+    paths: [ 'tests/bench/lexicon/adult_lexicon.json', 'tests/bench/lexicon/everyday*', 'tests/bench/lexicon_check.py', 'tests/bench/zh_correct.py', '.github/workflows/adult-lexicon.yml' ]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install fsspec aiohttp pyarrow pypinyin jieba
+      - name: 日常句探针
+        run: python3 tests/bench/test_everyday_probe.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: |
+          python3 tests/bench/lexicon_check.py report-lexicon.md
+          cat report-lexicon.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: lexicon-report, path: report-lexicon.md }

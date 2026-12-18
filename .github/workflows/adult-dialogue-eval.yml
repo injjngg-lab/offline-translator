@@ -1,0 +1,66 @@
+name: 成人对话口语翻译评测（多模型）
+
+on:
+  push:
+    # 很慢（一两个小时）：只在这次推送改动了触发文件时跑，改词表/测试集不自动跑。
+    # 不用 pull_request：那样只要触发文件在 PR 的改动里，之后每次推送都会重跑一遍。
+    branches: [ claude/project-thread-v3ymza ]
+    paths: [ 'tests/adult_dialogue/run-ci-eval.txt' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # 通用大模型（Gemma-3-12B、Qwen3.5-9B、Qwen3-8B 无审查版）12-13 已比过：准确率低或慢到跑不完，不再跑
+          # 方案由测试集决定：general（普通对话回归集）用 app_cold，其余用 app_hot，都完全照 App 的规则走
+          - { name: hy-mt3-7b-general, repo: tencent/Hy-MT3-7B-GGUF, pick: q4_k_m, sets: "general" }
+          - { name: hy-mt3-1.8b-general, repo: tencent/Hy-MT3-1.8B-GGUF, pick: q4_k_m, sets: "general" }
+          - { name: hy-mt3-1.8b, repo: tencent/Hy-MT3-1.8B-GGUF, pick: q4_k_m, sets: "cases heldout2" }
+          - { name: hy-mt3-7b, repo: tencent/Hy-MT3-7B-GGUF, pick: q4_k_m, sets: "cases heldout2" }
+          # 12-18 高质量档换 7B 去审查版（heresy，和官方同分，按“同等条件用无审查”）：G-adult / G-general 用它复测
+          - { name: hy-mt3-7b-heresy-general, repo: kalle07/Hy-MT3-7B-heresy-ara-GGUF, pick: q4_k_m, sets: "general" }
+          - { name: hy-mt3-7b-heresy, repo: kalle07/Hy-MT3-7B-heresy-ara-GGUF, pick: q4_k_m, sets: "cases heldout2" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: 释放磁盘空间
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift; df -h /
+      - name: 编译 mt_cli（与 App 相同的推理代码）
+        run: |
+          ABIS="" ./scripts/fetch-deps.sh
+          cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
+      - name: 下载模型
+        env: { REPO: "${{ matrix.repo }}", SEARCH: "${{ matrix.search }}", PICK: "${{ matrix.pick }}" }
+        run: |
+          H=https://huggingface.co
+          if [ -z "$REPO" ]; then
+            REPO=$(curl -fsSL -G "$H/api/models" --data-urlencode "search=$SEARCH" --data-urlencode "sort=downloads" --data-urlencode "limit=20" \
+              | python3 -c "import sys,json;print([m['id'] for m in json.load(sys.stdin) if 'gguf' in m['id'].lower()][0])")
+          fi
+          F=$(curl -fsSL $H/api/models/$REPO | python3 -c "import sys,json,os;fs=[s['rfilename'] for s in json.load(sys.stdin)['siblings'] if os.environ['PICK'] in s['rfilename'].lower() and s['rfilename'].endswith('.gguf')];print(sorted(fs,key=len)[0])")
+          echo "模型：$REPO / $F" | tee model.txt
+          curl -fsSL -o model.gguf "$H/$REPO/resolve/main/$F"
+          ls -lh model.gguf
+      - name: 评测
+        env: { PROMPT_SUFFIX: "${{ matrix.suffix }}" }
+        run: |
+          for s in ${{ matrix.sets }}; do
+            v=app_hot; [ "$s" = general ] && v=app_cold
+            python3 tests/adult_dialogue/eval.py build-host/mt_cli model.gguf $(nproc) $v out-${{ matrix.name }}-$s-$v.jsonl --set=$s | tee res-${{ matrix.name }}-$s-$v.txt
+          done
+          { cat model.txt; cat res-*.txt; } >> "$GITHUB_STEP_SUMMARY"
+      - name: 上传结果到 release adult-eval
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release view adult-eval >/dev/null 2>&1 || gh release create adult-eval --title "成人对话评测结果" --notes "CI 自动上传" --prerelease
+          cp model.txt model-${{ matrix.name }}.txt || true
+          gh release upload adult-eval --clobber out-*.jsonl res-*.txt model-*.txt || true

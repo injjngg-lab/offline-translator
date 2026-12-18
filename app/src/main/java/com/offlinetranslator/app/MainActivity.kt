@@ -25,11 +25,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import com.offlinetranslator.app.ui.ConversationScreen
+import com.offlinetranslator.app.ui.HistoryScreen
+import com.offlinetranslator.app.ui.LicensesScreen
 import com.offlinetranslator.app.ui.ModelsScreen
 import com.offlinetranslator.app.ui.OnboardingScreen
 import com.offlinetranslator.app.ui.SettingsScreen
 
-enum class Screen { ONBOARDING, CONVERSATION, MODELS, SETTINGS }
+enum class Screen { ONBOARDING, CONVERSATION, MODELS, SETTINGS, HISTORY, LICENSES }
 
 class MainActivity : ComponentActivity() {
     private val requestMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
@@ -68,7 +70,7 @@ class MainActivity : ComponentActivity() {
                     val pageInsets = Modifier.fillMaxSize().safeDrawingPadding()
                     // 引导页自己处理返回（回上一页 / 第一页时退出 App）
                     BackHandler(enabled = screen != Screen.CONVERSATION && screen != Screen.ONBOARDING) {
-                        screen = Screen.CONVERSATION
+                        screen = if (screen == Screen.LICENSES) Screen.SETTINGS else Screen.CONVERSATION
                     }
                     when (screen) {
                         Screen.ONBOARDING -> OnboardingScreen(app.controller, onFinish = {
@@ -82,6 +84,7 @@ class MainActivity : ComponentActivity() {
                             app.controller,
                             onOpenModels = { app.controller.stopListening(); screen = Screen.MODELS },
                             onOpenSettings = { app.controller.stopListening(); screen = Screen.SETTINGS },
+                            onOpenHistory = { app.controller.stopListening(); screen = Screen.HISTORY },
                         )
                         Screen.MODELS -> Box(pageInsets) {
                             ModelsScreen(app.controller, onBack = {
@@ -89,7 +92,21 @@ class MainActivity : ComponentActivity() {
                             })
                         }
                         Screen.SETTINGS -> Box(pageInsets) {
-                            SettingsScreen(app.controller, onBack = { screen = Screen.CONVERSATION })
+                            SettingsScreen(
+                                app.controller,
+                                onBack = { screen = Screen.CONVERSATION },
+                                onOpenLicenses = { screen = Screen.LICENSES },
+                            )
+                        }
+                        Screen.HISTORY -> Box(pageInsets) {
+                            HistoryScreen(
+                                store = app.controller.historyStore,
+                                onBack = { screen = Screen.CONVERSATION },
+                                onReplay = { u -> app.controller.replayText(u.dstText, u.dstLang, u.side) },
+                            )
+                        }
+                        Screen.LICENSES -> Box(pageInsets) {
+                            LicensesScreen(onBack = { screen = Screen.SETTINGS })
                         }
                     }
                 }

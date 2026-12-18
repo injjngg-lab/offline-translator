@@ -1,0 +1,261 @@
+name: 中文↔五语文本翻译基准（FLEURS 人工参考）
+# 中↔英/日/泰/老挝/印地 两个方向，用与 App 相同的推理代码（mt_cli），比较量化（Q4_K_M/Q8_0）、采样/贪心、1.8B/7B。
+# 推送 tests/mt_fleurs/run.txt 触发；报告上传 release speech-e2e：mt-fleurs-<label>-report.md / -summary.json / -items.jsonl（逐条）
+on:
+  push:
+    branches: [ claude/project-thread-t4vosp ]
+    paths: [ 'tests/mt_fleurs/run.txt' ]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: 'mt-fleurs-${{ github.sha }}', cancel-in-progress: true }
+env:
+  GH_TOKEN: ${{ github.token }}
+  HF_TOKEN: ${{ secrets.HF_TOKEN }}
+  REL: speech-e2e
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+      label: ${{ steps.p.outputs.label }}
+      langs: ${{ steps.p.outputs.langs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          get() { grep -oP "^$1=\K.*" tests/mt_fleurs/run.txt; }
+          echo "label=$(get label)" >> $GITHUB_OUTPUT; echo "langs=$(get langs)" >> $GITHUB_OUTPUT
+          python3 - "$(get cfgs)" "$(get langs)" >> $GITHUB_OUTPUT <<'PY'
+          import json, sys
+          cfgs = [(c.split(":") + ["base"])[:3] for c in sys.argv[1].split(",")]   # 模型配置:句数[:提示词方案 base/ctx/talk]
+          langs = sys.argv[2].split(",")
+          inc = []
+          for c, n, v in cfgs:
+              for l in langs:   # 每个外语一个作业：X→中 + 中→X
+                  inc.append({"cfg": c, "n": int(n), "variant": v, "name": c if v == "base" else f"{c}-{v}",
+                              "lang": l, "dirs": f"{l}2zh,zh2{l}"})
+          print("matrix=" + json.dumps({"include": inc}))
+          PY
+          cat $GITHUB_OUTPUT
+
+  fetch:
+    needs: plan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q "pyarrow<17" numpy
+      - name: 取数据（data=fleurs / dlg 日常口语对话 / both）
+        run: |
+          D=$(grep -oP "^data=\K.*" tests/mt_fleurs/run.txt || echo fleurs)
+          : > data.jsonl
+          if [ "$D" != dlg ] && [ "$D" != adult ] && [ "$D" != dlgadult ]; then python3 tests/mt_fleurs/mt_fleurs.py fetch --langs ${{ needs.plan.outputs.langs }} --out f.jsonl && cat f.jsonl >> data.jsonl; fi
+          if [ "$D" != fleurs ] && [ "$D" != adult ]; then python3 tests/mt_fleurs/mt_fleurs.py dlg --langs ${{ needs.plan.outputs.langs }} --out d.jsonl && cat d.jsonl >> data.jsonl; fi
+          if [ "$D" = adult ] || [ "$D" = dlgadult ]; then python3 tests/mt_fleurs/mt_fleurs.py dlg --intimate --langs ${{ needs.plan.outputs.langs }} --out a.jsonl && cat a.jsonl >> data.jsonl; fi
+          wc -l data.jsonl
+      - uses: actions/upload-artifact@v4
+        with: { name: mtf-data, path: data.jsonl, retention-days: 30 }
+
+  gen:
+    needs: [ plan, fetch ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy
+      - uses: actions/download-artifact@v4
+        with: { name: mtf-data }
+      # 提速候选（自己量化的 1.8B）：q40=Q4_0、iq4nl=IQ4_NL、q4ks=Q4_K_S、q40a=Q4_0 但注意力层保留 Q8_0（同官方 Q4_K_M 的配法）；
+      # 后面加 g = 贪心（q40g…）。官方只发了 Q4_K_M/Q8_0 两个 GGUF，所以从官方 BF16 safetensors 用 llama.cpp 转 BF16 GGUF 再量化；
+      # 转换失败（分词器哈希不认识等）就退回用官方 Q8_0 重新量化（--allow-requantize，日志里会写“来源”）。同一配置的量化结果按 llama.cpp 版本缓存。
+      - name: 量化模型缓存
+        id: qcache
+        if: contains(fromJson('["q40","q40g","iq4nl","iq4nlg","q4ks","q4ksg","q40a","q40ag","selfq4","selfq4g"]'), matrix.cfg)
+        uses: actions/cache@v4
+        with: { path: qmodel, key: 'hymt3-1.8b-${{ matrix.cfg }}-${{ hashFiles(''scripts/fetch-deps.sh'', ''.github/workflows/mt-fleurs.yml'') }}' }
+      - name: 下载翻译模型
+        run: |
+          set -o pipefail
+          quant() {   # $1=llama-quantize 类型  其余=额外参数
+            if [ ! -f qmodel/model.gguf ]; then
+              ABIS="" ./scripts/fetch-deps.sh > /dev/null
+              L=app/src/main/cpp/llama.cpp
+              cmake -S $L -B build-q -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_TESTS=OFF \
+                -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_BUILD_TOOLS=ON -DGGML_OPENMP=OFF > /dev/null
+              cmake --build build-q -j$(nproc) --target llama-quantize > /dev/null
+              mkdir -p hf qmodel
+              src=""
+              for f in config.json generation_config.json tokenizer.json tokenizer_config.json special_tokens_map.json chat_template.jinja model.safetensors; do
+                curl -fsSL --retry 5 -o hf/$f https://huggingface.co/tencent/Hy-MT3-1.8B/resolve/main/$f || { [ $f = chat_template.jinja ] || [ $f = special_tokens_map.json ] || break; }
+              done
+              if [ -s hf/model.safetensors ] && pip install -q -r $L/requirements/requirements-convert_hf_to_gguf.txt \
+                 && PYTHONPATH=$L/gguf-py python3 $L/convert_hf_to_gguf.py hf --outtype bf16 --outfile bf16.gguf; then
+                src="BF16 safetensors"
+              else
+                curl -fsSL --retry 5 -o bf16.gguf https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q8_0.gguf
+                src="官方 Q8_0 重新量化"; set -- "$@" --allow-requantize
+              fi
+              rm -rf hf
+              t=$1; shift
+              build-q/bin/llama-quantize "$@" bf16.gguf qmodel/model.gguf $t $(nproc) | tail -3
+              [ -s qmodel/model.gguf ] || { echo "量化失败"; exit 1; }
+              rm -f bf16.gguf
+              echo "$t ← $src" > qmodel/source.txt
+            fi
+            cat qmodel/source.txt; echo "量化来源：$(cat qmodel/source.txt)" >> "$GITHUB_STEP_SUMMARY"
+            cp qmodel/model.gguf model.gguf
+          }
+          case "${{ matrix.cfg }}" in
+            q4|q4g) gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf ;;
+            q8|q8g) curl -fsSL --retry 5 -o model.gguf https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q8_0.gguf ;;
+            7b|7bg) curl -fsSL --retry 5 -o model.gguf https://huggingface.co/tencent/Hy-MT3-7B-GGUF/resolve/main/Hy-MT3-7B-Q4_K_M.gguf ;;
+            30q4|30q4g) curl -fsSL --retry 5 -o model.gguf https://huggingface.co/tencent/Hy-MT3-30B-A3B-GGUF/resolve/main/Hy-MT3-30B-A3B-Q4_K_M.gguf ;;
+            30iq2|30iq2g) curl -fsSL --retry 5 -o model.gguf https://huggingface.co/tencent/Hy-MT3-30B-A3B-GGUF/resolve/main/Hy-MT3-30B-A3B-IQ2.gguf ;;   # 官方给的最小档（手机用）
+            30b|30bg)   # Hy-MT3-30B-A3B（MoE，每个词只算 3B）：挑能放进runner 内存/磁盘的最小可用量化（Q3 优先，手机 16GB 也要装得下）
+              df -h . | tail -1
+              f=$(python3 - <<'PY'
+          import json, urllib.request
+          pref = ["Q3_K_M", "IQ3_M", "Q3_K_S", "IQ3_XS", "Q3_K_L", "Q4_K_S", "IQ4_XS", "Q4_K_M", "Q2_K"]
+          best = None
+          for repo in ["tencent/Hy-MT3-30B-A3B-GGUF", "bartowski/tencent_Hy-MT3-30B-A3B-GGUF", "unsloth/Hy-MT3-30B-A3B-GGUF",
+                       "mradermacher/Hy-MT3-30B-A3B-GGUF"]:
+              try:
+                  files = json.load(urllib.request.urlopen(f"https://huggingface.co/api/models/{repo}/tree/main", timeout=30))
+              except Exception as e:
+                  print(f"# {repo}: {e}", file=__import__("sys").stderr); continue
+              names = [x["path"] for x in files if x["path"].endswith(".gguf") and "-of-" not in x["path"]]
+              print(f"# {repo}: {names}", file=__import__("sys").stderr)
+              for q in pref:
+                  hit = [n for n in names if q.lower() in n.lower()]
+                  if hit and (best is None or pref.index(q) < best[0]):
+                      best = (pref.index(q), repo, hit[0])
+          print(f"{best[1]}/resolve/main/{best[2]}" if best else "")
+          PY
+              )
+              [ -n "$f" ] || { echo "找不到 30B-A3B 的单文件 GGUF"; exit 1; }
+              echo "30B-A3B 用：$f" | tee -a "$GITHUB_STEP_SUMMARY"
+              curl -fsSL --retry 5 -o model.gguf "https://huggingface.co/$f" ;;
+            q40|q40g) quant Q4_0 ;;
+            selfq4|selfq4g) quant Q4_K_M ;;   # 和微调模型同一套工具从 BF16 量化的原版 1.8B（公平对照 dist-*）
+            dist-*)   # 大模型当老师微调的 1.8B（mt-distill.yml 产出）：dist-<label>g → release 的 distill-<label>-q4km.gguf
+              L=${{ matrix.cfg }}; L=${L#dist-}; L=${L%g}
+              gh release download $REL -R ${{ github.repository }} -p distill-$L-q4km.gguf -O model.gguf ;;
+            iq4nl|iq4nlg) quant IQ4_NL ;;
+            q4ks|q4ksg) quant Q4_K_S ;;
+            q40a|q40ag) quant Q4_0 --tensor-type attn_q=q8_0 --tensor-type attn_k=q8_0 --tensor-type attn_v=q8_0 --tensor-type attn_output=q8_0 ;;
+            hf-*)   # D-009L 别家翻译模型（R34）：hf-<搜索词> → 在 HF 搜 GGUF 仓库，取 Q4_K_M 单文件（如 hf-MiLMMT-46-4B、hf-translategemma-4b）
+              # hf-<搜索词>~<量化>g 指定量化档（如 hf-MiLMMT-46-4B~Q4_0g，D-010L 老挝→中提速：比 Q4_K_M/Q4_0/IQ4_XS）
+              Q=${{ matrix.cfg }}; Q=${Q#hf-}; Q=${Q%g}
+              QT=""; case "$Q" in *~*) QT=${Q#*~}; Q=${Q%%~*} ;; esac
+              f=$(python3 - "$Q" "$QT" <<'PY'
+          import json, sys, urllib.request, urllib.parse
+          q = sys.argv[1]
+          pref = [sys.argv[2]] if len(sys.argv) > 2 and sys.argv[2] else ["Q4_K_M", "Q4_K_S", "Q5_K_M", "Q5_K_S", "Q4_0", "Q6_K", "Q8_0"]
+          repos = json.load(urllib.request.urlopen("https://huggingface.co/api/models?" + urllib.parse.urlencode(
+              {"search": q, "filter": "gguf", "sort": "downloads", "limit": 20}), timeout=30))
+          for m in repos:
+              repo = m["id"]
+              try:
+                  files = json.load(urllib.request.urlopen(f"https://huggingface.co/api/models/{repo}/tree/main", timeout=30))
+              except Exception as e:
+                  print(f"# {repo}: {e}", file=sys.stderr); continue
+              names = [x["path"] for x in files if x["path"].endswith(".gguf") and "-of-" not in x["path"] and "mmproj" not in x["path"].lower()]
+              print(f"# {repo}: {names}", file=sys.stderr)
+              if len(pref) == 1 and not any("q4_k_m" in n.lower() for n in names):
+                  continue   # 指定量化档时只认和默认配置同一个仓库（有 Q4_K_M 的那个），免得换成别的版本
+              for qq in pref:
+                  hit = [n for n in names if qq.lower() in n.lower()]
+                  if hit:
+                      print(f"{repo}/resolve/main/{hit[0]}"); sys.exit(0)
+              if len(pref) == 1:   # 同一仓库没有这个量化档：拿它的 F16/BF16/Q8_0 自己量化
+                  for qq in ["f16", "bf16", "q8_0"]:
+                      hit = [n for n in names if f".{qq}." in n.lower() or f"-{qq}." in n.lower()]
+                      if hit:
+                          print(f"REQ {qq} {repo}/resolve/main/{hit[0]}"); sys.exit(0)
+          PY
+              )
+              [ -n "$f" ] || { echo "HF 上找不到 $Q 的 GGUF"; exit 1; }
+              echo "$Q${QT:+ $QT} 用：$f" | tee -a "$GITHUB_STEP_SUMMARY"
+              case "$f" in
+                REQ*)
+                  set -- $f; from=$2; url=$3
+                  ABIS="" ./scripts/fetch-deps.sh > /dev/null
+                  L=app/src/main/cpp/llama.cpp
+                  cmake -S $L -B build-q -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_TESTS=OFF \
+                    -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_BUILD_TOOLS=ON -DGGML_OPENMP=OFF > /dev/null
+                  cmake --build build-q -j$(nproc) --target llama-quantize > /dev/null
+                  curl -fsSL --retry 5 -o src.gguf "https://huggingface.co/$url"
+                  extra=""; [ $from = q8_0 ] && extra=--allow-requantize
+                  build-q/bin/llama-quantize $extra src.gguf model.gguf $QT $(nproc) | tail -3
+                  rm -f src.gguf; [ -s model.gguf ] || { echo "量化失败"; exit 1; }
+                  echo "量化来源：$QT ← $from（$url）" >> "$GITHUB_STEP_SUMMARY" ;;
+                *) curl -fsSL --retry 5 -o model.gguf "https://huggingface.co/$f" ;;
+              esac ;;
+            vnx-*)   # D-009L：VoxNexus-MT-0.6B（HF 门控，用仓库 secret HF_TOKEN 下载；用户 12-17 已同意条款）+ 自带运行库 voxnexus-mt.cpp
+              curl -fsSL --retry 5 -H "Authorization: Bearer $HF_TOKEN" -o model.gguf \
+                https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF/resolve/main/VoxNexus-MT-0.6B-Q4_0.gguf
+              git clone -q --depth 1 https://github.com/VoxNexusAI/voxnexus-mt.cpp.git vnx
+              cmake -S vnx -B vnx/build -DCMAKE_BUILD_TYPE=Release > /dev/null
+              cmake --build vnx/build --target voxnexus-mt-cli -j$(nproc) > /dev/null
+              CLI=$(find vnx/build -name voxnexus-mt-cli -type f | head -1); "$CLI" --help 2>&1 | head -30 || true
+              echo "vnx:$PWD/$CLI:$PWD/model.gguf" > ct2.txt ;;
+            nllb-*)   # D-009L：NLLB-200（CTranslate2 int8；中→老挝 1.8B 要 94 个词元约 5 秒，NLLB 词表认老挝文）nllb-600m / nllb-1.3b / nllb-3.3b
+              Q=${{ matrix.cfg }}; Q=${Q#nllb-}; Q=${Q%g}
+              case $Q in 600m) H=facebook/nllb-200-distilled-600M ;; 1.3b) H=facebook/nllb-200-distilled-1.3B ;; 3.3b) H=facebook/nllb-200-3.3B ;; esac
+              pip install -q "ctranslate2==4.6.0" sentencepiece "transformers==4.46.3" protobuf
+              pip install -q torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+              ct2-transformers-converter --model $H --output_dir ct2model --quantization int8 --force
+              du -sh ct2model; echo "ct2:ct2model:$H" > ct2.txt ;;
+            *) echo "未知模型配置 ${{ matrix.cfg }}"; exit 1 ;;
+          esac
+          df -h . | tail -1; ls -lh model.gguf 2>/dev/null || du -sh ct2model
+      - uses: actions/cache@v4
+        with: { path: build-host, key: 'mt-cli-${{ runner.arch }}-${{ hashFiles(''app/src/main/cpp/**'', ''tests/host/**'', ''scripts/fetch-deps.sh'') }}' }
+      - name: 编译 mt_cli（与 App 相同的推理代码）
+        run: |
+          ok=$( (echo 'Translate the following segment into Chinese, without additional explanation.\n\nhello' | build-host/mt_cli model.gguf 2 2>/dev/null || true) | grep -c '"out"' || true)
+          if [ "$ok" != 1 ]; then
+            rm -rf build-host; ABIS="" ./scripts/fetch-deps.sh
+            cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
+            cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
+          fi
+      - name: 翻译
+        run: |
+          # App 12-16 起默认贪心（translator_core temp_=0）；不带 g 的配置仍按混元推荐采样 0.7，保持和以前的报告可比
+          case "${{ matrix.cfg }}" in *g) export MT_TEMP=0 ;; *) export MT_TEMP=0.7 ;; esac
+          M=model.gguf; [ -f ct2.txt ] && M=$(cat ct2.txt)
+          python3 tests/mt_fleurs/mt_fleurs.py gen --data data.jsonl --cli build-host/mt_cli --model "$M" \
+            --cfg ${{ matrix.name }} --variant ${{ matrix.variant }} --dirs ${{ matrix.dirs }} --n ${{ matrix.n }} --out gen-${{ matrix.name }}-${{ matrix.lang }}.jsonl
+      - uses: actions/upload-artifact@v4
+        with: { name: 'mtf-gen-${{ matrix.name }}-${{ matrix.lang }}', path: 'gen-*.jsonl', retention-days: 30 }
+
+  score:
+    needs: [ plan, gen ]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy "setuptools<70" "pyarrow<17" unbabel-comet --extra-index-url https://download.pytorch.org/whl/cpu
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'mtf-gen-*', merge-multiple: true, path: in }
+      - name: 打分、上传
+        run: |
+          L=${{ needs.plan.outputs.label }}
+          python3 tests/mt_fleurs/mt_fleurs.py score --out-md mt-fleurs-$L-report.md --out-json mt-fleurs-$L-summary.json \
+            --hist mt-fleurs-$L-items.jsonl in/*.jsonl > /dev/null
+          { echo; echo "工作流运行：${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}（提交 ${GITHUB_SHA::7}）"; } >> mt-fleurs-$L-report.md
+          cat mt-fleurs-$L-report.md >> "$GITHUB_STEP_SUMMARY"
+          for i in 1 2 3; do gh release upload $REL mt-fleurs-$L-report.md mt-fleurs-$L-summary.json mt-fleurs-$L-items.jsonl -R ${{ github.repository }} --clobber && break; sleep 15; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'mtf-score', path: 'mt-fleurs-*', retention-days: 30 }

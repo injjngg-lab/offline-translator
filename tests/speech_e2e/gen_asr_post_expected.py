@@ -1,0 +1,110 @@
+"""生成 app/src/test/resources/asr_post_expected.json：app_chain.py（整链路测试用的 Python 对照实现）的识别后处理、
+语种判断、分段拼接结果。Kotlin 单元测试 AsrPostMirrorTest 用 App 的实现逐条核对，两边不一致就失败（G-mirror）。
+
+用法：python3 tests/speech_e2e/gen_asr_post_expected.py
+"""
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(HERE))
+import app_chain as ac  # noqa: E402
+
+
+def rows(p):
+    p = Path(p)
+    return [json.loads(l) for l in p.read_text("utf-8").splitlines() if l.strip()] if p.exists() else []
+
+
+def snr_sample(i, seed, amps, frame=400):
+    """测信噪比用的确定性信号：整数伪随机 × 每帧幅度（和 AsrPostMirrorTest.snrSample 一致）"""
+    v = (i * 7919 + seed * 104729) % 2001 - 1000
+    return v * amps[(i // frame) % len(amps)] / 1000.0 / 32768.0
+
+
+def main():
+    en = [r["asr"] for r in rows(ROOT / "tests/asr_correct/cases.jsonl") if r.get("lang") == "en"]
+    en += [r["text"] for r in rows(HERE / "scripts/en.jsonl")][:400]
+    en += [
+        "Listen, Nate, I'm gonna to call you back", "we land at 640 and the bus leaves after 715.", "Flight 640 is when we board",
+        "Gate 215 at 640 then", "I bought it in both stores", "they buy stuff in both", "Chicago or Hare airport is huge",
+        "oh hare international", "the managerger said exactlyly that", "somewhere where it's warm", "bringing the thing",
+        "pushed back to 1015 tonight", "on the 640 train", "Jo or not?", "Whyd you ask", "maps, apps",
+        "it costs 640 dollars at 640", "Room 1208 at 945 sharp", "until 1260 and", "at 0745",
+    ]
+    cleanup = []
+    for lang in ("zh", "en", "ja", "ko", "vi", "th", "hi", "ms"):
+        src = HERE / f"scripts/{lang}.jsonl"
+        if not src.exists():
+            src = ROOT / f"tests/asian4/scripts/{lang}.jsonl"
+        texts = [r["text"] for r in rows(src)][:60]
+        texts += [t.upper() for t in texts[:20]] + [t.lower() for t in texts[:10]]
+        texts += ["<|en|><|NEUTRAL|>HELLO THERE<unk>", "嘘、 そんな した よ 、 OK sure", "  ", "ab"]
+        cleanup += [{"lang": lang, "text": t, "out": ac.cleanup(t, lang)} for t in texts]
+    pairs = [("zh", "en"), ("zh", "ja"), ("zh", "vi"), ("zh", "th"), ("en", "ko"), ("ja", "ko"), ("zh", "hi"), ("zh", "ms"), ("en", "ms")]
+    codes = ["<|zh|>", "<|en|>", "<|ja|>", "<|ko|>", "<|yue|>", "<|nospeech|>", ""]
+    texts = ["你好", "hello", "こんにちは", "안녕하세요", "Xin chào", "", "123"]
+    pick = []
+    for a, b in pairs:
+        for c in codes:
+            for t in texts:
+                for last in (None, a, b):
+                    pick.append({"code": c, "text": t, "a": a, "b": b, "last": last, "out": ac.pick_lang(c, t, a, b, last)})
+    whisper = []
+    for a, b in [("zh", "hi"), ("zh", "ms"), ("zh", "lo"), ("en", "hi"), ("th", "ms"), ("hi", "ms")]:
+        for c in ["hi", "ur", "ms", "id", "jw", "lo", "th", "zh", "yue", "en", "ja", "vi", "ko", "fr", ""]:
+            for last in (None, a, b):
+                whisper.append({"code": c, "a": a, "b": b, "last": last, "out": ac.pick_lang_whisper(c, a, b, last)})
+    checked = []   # D-006L：中文 + 老挝/印地/马来，Whisper 说别的语言时再问 SenseVoice
+    for a, b in [("zh", "hi"), ("zh", "lo"), ("lo", "zh"), ("zh", "ms"), ("en", "hi"), ("zh", "th"), ("hi", "ms")]:
+        for c in ["hi", "ur", "lo", "th", "km", "vi", "ms", "id", "zh", "yue", "en", "ja", "ko", "fr", ""]:
+            for sv in ["<|zh|>", "<|yue|>", "<|en|>", "<|ko|>", "<|nospeech|>", ""]:
+                for last in (None, a):
+                    checked.append({"code": c, "sv": sv, "a": a, "b": b, "last": last, "need": ac.needs_sv_check(c, a, b),
+                                    "out": ac.pick_lang_whisper_checked(c, sv, a, b, last)})
+    assisted = []
+    for a, b in [("zh", "vi"), ("zh", "th"), ("vi", "zh"), ("en", "vi"), ("ja", "th"), ("ko", "vi"), ("vi", "th"), ("zh", "en"), ("zh", "lo")]:
+        for c in ["<|zh|>", "<|yue|>", "<|en|>", "<|ja|>", "<|ko|>", "<|nospeech|>", ""]:
+            for w in ["vi", "th", "lo", "km", "my", "zh", "yue", "en", "ja", "ko", "id", "ru", "", " VI "]:
+                for t, last in (("你好", None), ("hello", a), ("", b)):
+                    assisted.append({"code": c, "text": t, "whisper": w, "a": a, "b": b, "last": last,
+                                     "out": ac.pick_lang_assisted(c, t, w, a, b, last)})
+    unclear = ["", "。", "嗯", "好", "a", "え", "um uh", "hmm.", "ok", "嗯嗯，啊", "5", "Yes", "ครับ", "ก", "<|en|>"]
+    unclear = [{"text": t, "out": ac.is_unclear(t)} for t in unclear]
+    joins = []
+    for lang, a, b in [("en", "manager", "ger and I left"), ("en", "tonight", "night we go"), ("en", "Hello.", "how are you"),
+                       ("en", "Wait,", "what"), ("zh", "我们走吧。", "现在就走"), ("zh", "你好？", "在吗"), ("ja", "そうだね", "行こう"),
+                       ("th", "สวัสดีครับ", "ไปไหน"), ("vi", "Xin chào.", "bạn khỏe không"), ("hi", "नमस्ते।", "कैसे हो"),
+                       ("ms", "Okay lah", "jom"), ("en", "", "x"), ("en", "x", "")]:
+        joins.append({"lang": lang, "a": a, "b": b, "out": ac.join_two(a, b, lang)})
+    # D-007L：粗估信噪比（老挝语安静时换模型）。信号按公式生成，Kotlin 测试用同一公式造同样的数（float32）
+    import numpy as np
+    snr = []
+    for seed, amps, n in [(1, [3000], 8000), (2, [20000, 200], 12000), (3, [8000, 8000, 50], 16000), (4, [100, 30000, 30000, 30000], 16400),
+                          (5, [1000, 1500, 2000], 6000), (6, [5000], 1999), (7, [25000, 10, 25000, 10, 25000], 20000)]:
+        x = np.array([snr_sample(i, seed, amps) for i in range(n)], dtype=np.float32)
+        snr.append({"seed": seed, "amps": amps, "n": n, "out": ac.estimate_snr(x)})
+    # D-008L：旁人说话按音量切段首尾（gate_bounds）。每帧幅度一个数，帧数 = len(amps)，n = 帧数 × 400 + 余数
+    gate = []
+    for seed, amps, extra in [(11, [800, 40] * 6 + [20000] * 20 + [800, 40] * 6, 0),          # 两头有旁人声音：切
+                              (12, [10] * 8 + [20000] * 20 + [10] * 8, 123),                       # 两头静音：不切
+                              (13, [20000] * 30, 0),                                               # 全是说话：不切
+                              (14, [3000, 200] * 6 + [20000] * 16 + [10] * 10, 50),                      # 头有声、尾静音：只切头
+                              (15, [20000] * 3, 0),                                                # 不到 4 帧
+                              (16, [500, 500, 6000, 30000, 30000, 2500, 30000, 30000, 900, 900, 900, 900, 900, 900, 900, 900], 7)]:
+        n = len(amps) * 400 + extra
+        x = np.array([snr_sample(i, seed, amps) for i in range(n)], dtype=np.float32)
+        g = ac.gate_bounds(x)
+        gate.append({"seed": seed, "amps": amps, "n": n, "out": None if g is None else [g[0], g[1]]})
+    out = {"snr": snr, "gate": gate, "english_fix": [{"text": t, "out": ac.english_fix(t)} for t in dict.fromkeys(en)], "cleanup": cleanup,
+           "pick_lang": pick, "pick_lang_whisper": whisper, "pick_lang_whisper_checked": checked, "pick_lang_assisted": assisted, "is_unclear": unclear, "join": joins,
+           "arabic": [{"text": t, "out": ac.has_arabic_script(t)} for t in ["یह कितने کا ہै", "यह कितने का है", "سلام", "ی"]]}
+    p = ROOT / "app/src/test/resources/asr_post_expected.json"
+    p.write_text(json.dumps(out, ensure_ascii=False, indent=0) + "\n", "utf-8")
+    print(f"写入 {p}：" + "，".join(f"{k} {len(v)}" for k, v in out.items()))
+
+
+if __name__ == "__main__":
+    main()

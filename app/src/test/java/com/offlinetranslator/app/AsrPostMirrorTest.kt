@@ -1,0 +1,106 @@
+package com.offlinetranslator.app
+
+import com.offlinetranslator.app.asr.AudioGate
+import com.offlinetranslator.app.asr.AudioSnr
+import com.offlinetranslator.app.asr.EnglishAsrFixer
+import com.offlinetranslator.app.asr.SpeechRecognizer
+import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.core.SpeechHold
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * 整链路测试（tests/speech_e2e）用 Python 对照实现 app_chain.py 模拟 App 的识别后处理、自动模式语种判断和分段拼接。
+ * 这里用 App 的实现逐条核对 asr_post_expected.json（gen_asr_post_expected.py 生成），保证测出来的就是 App 的行为。
+ */
+class AsrPostMirrorTest {
+    private val root by lazy { JSONObject(javaClass.classLoader!!.getResource("asr_post_expected.json")!!.readText()) }
+    private fun lang(s: String) = Lang.fromCode(s)!!
+    private fun langOrNull(o: JSONObject, k: String) = if (o.isNull(k)) null else Lang.fromCode(o.getString(k))
+
+    private fun check(name: String, block: (JSONObject) -> Pair<Any?, Any?>) {
+        val arr = root.getJSONArray(name)
+        val bad = mutableListOf<String>()
+        for (i in 0 until arr.length()) {
+            val c = arr.getJSONObject(i)
+            val (want, got) = block(c)
+            if (want != got) bad += "$c\n  实际 $got"
+        }
+        assertTrue("$name 与 app_chain.py 不一致（${bad.size}/${arr.length()} 处）：\n" + bad.take(15).joinToString("\n"), bad.isEmpty())
+        assertTrue(arr.length() > 0)
+    }
+
+    @Test fun englishFix() = check("english_fix") { it.getString("out") to EnglishAsrFixer.fix(it.getString("text")) }
+
+    @Test fun cleanup() = check("cleanup") { it.getString("out") to SpeechRecognizer.cleanup(it.getString("text"), lang(it.getString("lang"))) }
+
+    @Test fun pickLang() = check("pick_lang") {
+        it.getString("out") to SpeechRecognizer.pickLang(
+            it.getString("code"), it.getString("text"), lang(it.getString("a")), lang(it.getString("b")), langOrNull(it, "last"),
+        ).code
+    }
+
+    @Test fun pickLangWhisper() = check("pick_lang_whisper") {
+        it.getString("out") to SpeechRecognizer.pickLangWhisper(
+            it.getString("code"), lang(it.getString("a")), lang(it.getString("b")), langOrNull(it, "last"),
+        ).code
+    }
+
+    @Test fun pickLangWhisperChecked() = check("pick_lang_whisper_checked") {
+        val a = lang(it.getString("a"))
+        val b = lang(it.getString("b"))
+        assertEquals(it.toString(), it.getBoolean("need"), SpeechRecognizer.needsSenseVoiceCheck(it.getString("code"), a, b))
+        it.getString("out") to SpeechRecognizer.pickLangWhisperChecked(
+            it.getString("code"), it.getString("sv"), a, b, langOrNull(it, "last"),
+        ).code
+    }
+
+    @Test fun pickLangAssisted() = check("pick_lang_assisted") {
+        it.getString("out") to SpeechRecognizer.pickLangAssisted(
+            it.getString("code"), it.getString("text"), it.getString("whisper"), lang(it.getString("a")), lang(it.getString("b")), langOrNull(it, "last"),
+        ).code
+    }
+
+    @Test fun isUnclear() = check("is_unclear") { it.getBoolean("out") to SpeechRecognizer.isUnclear(it.getString("text")) }
+
+    @Test fun join() = check("join") { it.getString("out") to SpeechHold.join(it.getString("a"), it.getString("b"), lang(it.getString("lang"))) }
+
+    /** 和 gen_asr_post_expected.snr_sample 同一公式造的确定性信号（float32） */
+    private fun snrSample(i: Int, seed: Int, amps: List<Int>, frame: Int = 400): Float {
+        val v = ((i.toLong() * 7919 + seed.toLong() * 104729) % 2001 - 1000).toDouble()
+        return (v * amps[(i / frame) % amps.size] / 1000.0 / 32768.0).toFloat()
+    }
+
+    @Test fun snr() {
+        val arr = root.getJSONArray("snr")
+        assertTrue(arr.length() > 0)
+        for (k in 0 until arr.length()) {
+            val o = arr.getJSONObject(k)
+            val amps = o.getJSONArray("amps").let { a -> List(a.length()) { a.getInt(it) } }
+            val x = FloatArray(o.getInt("n")) { snrSample(it, o.getInt("seed"), amps) }
+            val got = AudioSnr.estimate(x)
+            if (o.isNull("out")) assertEquals("第 $k 条", null, got)
+            else assertEquals("第 $k 条", o.getDouble("out"), got!!, 0.011)
+        }
+    }
+
+    @Test fun gate() {
+        val arr = root.getJSONArray("gate")
+        assertTrue(arr.length() > 0)
+        for (k in 0 until arr.length()) {
+            val o = arr.getJSONObject(k)
+            val amps = o.getJSONArray("amps").let { a -> List(a.length()) { a.getInt(it) } }
+            val x = FloatArray(o.getInt("n")) { snrSample(it, o.getInt("seed"), amps) }
+            val got = AudioGate.bounds(x)
+            if (o.isNull("out")) assertEquals("第 $k 条", null, got)
+            else {
+                val e = o.getJSONArray("out")
+                assertEquals("第 $k 条", listOf(e.getInt(0), e.getInt(1)), got!!.toList())
+            }
+        }
+    }
+
+    @Test fun arabicScript() = check("arabic") { it.getBoolean("out") to SpeechRecognizer.hasArabicScript(it.getString("text")) }
+}

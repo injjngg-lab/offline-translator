@@ -1,0 +1,96 @@
+"""评测用提示词方案。"prod" 必须与 App 当前的 OfflineTranslator.buildPrompt 一致。"""
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bench"))
+import adult_lexicon  # noqa: E402
+import scene_terms  # noqa: E402
+
+LANGS = {"zh": ("中文", "Chinese"), "en": ("英语", "English"), "ja": ("日语", "Japanese"),
+         "vi": ("越南语", "Vietnamese"), "th": ("泰语", "Thai"), "ko": ("韩语", "Korean"),
+         "lo": ("老挝语", "Lao"), "hi": ("印地语", "Hindi"), "ms": ("马来语", "Malay")}
+
+
+def base(text, s, t):
+    if s == "zh" or t == "zh":
+        return f"将以下文本翻译为{LANGS[t][0]}，注意只需要输出翻译后的结果，不要额外解释：\n\n{text}"
+    return f"Translate the following segment into {LANGS[t][1]}, without additional explanation.\n\n{text}"
+
+
+def terms_prefix(terms):
+    if not terms:
+        return ""
+    return "参考下面的翻译：\n" + "".join(f"{a} 翻译成 {b}\n" for a, b in terms) + "\n"
+
+
+# 成人语境的语气引导：对照用的几种写法（D-011 第 5 项三选一；App 用哪种见 STYLE，必须与 OfflineTranslator.buildPrompt 一致）
+#   bed      12-13 到 D-011 用的“像母语者在床上那样说”（D-011 量出来 7B 会因此夸大、加戏）
+#   none     不加引导，只给成人术语表 ← D-011 第 5 项选定，App 现在就是这样
+#   faithful 一句忠实原则（原文多粗就译多粗，不加不漏不改）
+#   inline   忠实原则写进混元的翻译指令里（“将以下文本翻译为…，注意…”），不另起一句
+STYLE = "none"
+
+
+def style_prefix(s, t, kind=None):
+    kind = kind or STYLE
+    zh = s == "zh" or t == "zh"
+    if kind == "bed":
+        if zh:
+            return (f"这是成年情侣之间私密的情色对话。请像{LANGS[t][0]}母语者在床上那样，用自然、地道的口语和俚语翻译，"
+                    "保留原文的粗俗程度和语气，称呼译成对应的亲密称呼，不要逐字直译。\n")
+        return (f"This is a private, explicit conversation between consenting adult lovers. Translate it the way a native "
+                f"{LANGS[t][1]} speaker would actually say it in bed: natural spoken slang, same vulgarity and tone, "
+                "pet names as pet names, never word-for-word.\n")
+    if kind == "faithful":
+        if zh:
+            return "翻译要忠实：原文多粗俗就译多粗俗，不要添加原文没有的粗话、称呼和语气词，不要漏译，不要改变意思。\n"
+        return ("Translate faithfully: keep the same level of vulgarity as the original, do not add swear words, pet names or "
+                "interjections that are not in the original, and do not omit or change the meaning.\n")
+    return ""  # none、inline
+
+
+def base_adult(text, s, t, kind=None):
+    """成人语境用的翻译指令：只有 inline 写法和普通的不一样"""
+    if (kind or STYLE) != "inline":
+        return base(text, s, t)
+    if s == "zh" or t == "zh":
+        return (f"将以下文本翻译为{LANGS[t][0]}，原文多粗俗就译多粗俗，不要添加原文没有的粗话、称呼和语气词，"
+                f"注意只需要输出翻译后的结果，不要额外解释：\n\n{text}")
+    return (f"Translate the following segment into {LANGS[t][1]}, keeping the same level of vulgarity as the original and adding no "
+            f"swear words, pet names or interjections that are not in it, without additional explanation.\n\n{text}")
+
+
+def build(variant, text, s, t):
+    # 与 App 一致：词表命中在前，场景术语（scene_terms.json，如机场的 gate→登机口）补在后面，总数不超过 6 / 8 条
+    terms = scene_terms.merge(adult_lexicon.glossary(text, s, t), text, s, t, 6)
+    cterms = scene_terms.merge(adult_lexicon.glossary(text, s, t, adult=True), text, s, t, 8)  # 评测句都处在成人对话里
+    if variant == "plain":
+        return base(text, s, t)
+    if variant == "prod":
+        return terms_prefix(terms) + base(text, s, t)
+    if variant == "style":  # 一律加语气引导
+        return style_prefix(s, t) + terms_prefix(terms) + base(text, s, t)
+    if variant == "style_hit":  # 命中词表才加
+        return (style_prefix(s, t) if terms else "") + terms_prefix(terms) + base(text, s, t)
+    if variant == "ctx":
+        return terms_prefix(cterms) + base(text, s, t)
+    if variant == "style_ctx":
+        return style_prefix(s, t) + terms_prefix(cterms) + base_adult(text, s, t)
+    raise SystemExit("未知方案 " + variant)
+
+
+def milmmt_prompt(text, src, tgt):
+    """小米 MiLMMT-46（App 的老挝语专用模型 ModelCatalog.MT_LO）模型卡格式；和 OfflineTranslator.milmmtPrompt 逐字一致。"""
+    sn, tn = LANGS[src][1], LANGS[tgt][1]
+    return f"Translate this from {sn} to {tn}:\n{sn}: {text}\n{tn}:"
+
+
+def unusable(out, src):
+    """译文不能用：空的、和原文一样，或只有对话模板记号/零宽字符（App: OfflineTranslator.unusable，老挝语专用模型这样时换混元重翻）"""
+    if not out.strip() or out.strip() == src.strip():
+        return True
+    if "<｜hy_" in out or "<start_of_turn>" in out or "<end_of_turn>" in out:
+        return True
+    rest = re.sub(r"[\u200b-\u200f\ufeff]", "", re.sub(r"<[^<>\n]{0,24}>", "", out))
+    return not any(ch.isalnum() for ch in rest)

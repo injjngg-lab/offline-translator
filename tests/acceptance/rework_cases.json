@@ -1,0 +1,12 @@
+[
+  {"id": "RW01", "gate": "G-general",   "commit": "952e742", "note": "引入 AdultContext：改成人语境规则必须跑普通对话回归"},
+  {"id": "RW02", "gate": "G-device",    "commit": "01e3551", "note": "引入逐字流式：改对话页必须跑模拟器逐帧闪烁回归"},
+  {"id": "RW03", "gate": "G-realdevice","commit": "457042f", "note": "上 7B 高质量档：改模型加载必须让用户核对实际在用的模型"},
+  {"id": "RW04", "gate": "G-perf",      "commit": "457042f", "note": "上 7B 高质量档：改翻译引擎必须对比耗时"},
+  {"id": "RW05", "gate": "G-jni",       "commit": "01e3551", "note": "朗读回调改动：必须查发布版 JNI 签名"},
+  {"id": "RW06", "gate": "G-apk",       "commit": "7e755cb", "note": "图标：宣布前核对改动在 apk-latest 的提交里"},
+  {"id": "RW07", "gate": "G-apk",       "files": [".github/workflows/android.yml"], "note": "出包流程：每次交付都核对包的提交"},
+  {"id": "RW08", "gate": "G-ui-zh",     "commit": "d5655ae", "note": "改对话页提示：界面文字固定中文"},
+  {"id": "RW09", "gate": "G-adult",     "commit": "952e742", "note": "改词表/语境：成人口语回归（含用户截图原句）"},
+  {"id": "RW10", "gate": "G-asrfix",    "commit": "2fae9a0", "note": "改识别后处理：单测 + 不误改没错的句子"}
+]

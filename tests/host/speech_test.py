@@ -106,6 +106,7 @@ t = time.time()
 sense = sherpa_onnx.OfflineRecognizer.from_sense_voice(
     model=find_onnx("sherpa-onnx-sense-voice*", "model"), tokens=str(find("sherpa-onnx-sense-voice*/tokens.txt")),
     language="auto", use_itn=True, num_threads=THREADS)
+# 越南语（两档相同）：Zipformer 30M；其 decoder 只有 decoder.onnx（非 int8），find_onnx 会回退
 vi_dir = "sherpa-onnx-zipformer-vi*"
 asr_vi = sherpa_onnx.OfflineRecognizer.from_transducer(
     encoder=find_onnx(vi_dir, "encoder"), decoder=find_onnx(vi_dir, "decoder"), joiner=find_onnx(vi_dir, "joiner"),
@@ -114,17 +115,33 @@ th_dir = "sherpa-onnx-zipformer-thai*"
 asr_th = sherpa_onnx.OfflineRecognizer.from_transducer(
     encoder=find_onnx(th_dir, "encoder"), decoder=find_onnx(th_dir, "decoder"), joiner=find_onnx(th_dir, "joiner"),
     tokens=str(find("sherpa-onnx-zipformer-thai*/tokens.txt")), num_threads=THREADS, model_type="transducer")
+ja_dir = find("sherpa-onnx-nemo-haas-ja*/tokens.txt").parent
+asr_ja = sherpa_onnx.OfflineRecognizer.from_transducer(
+    encoder=str(ja_dir / "encoder.int8.onnx"), decoder=str(ja_dir / "decoder.int8.onnx"),
+    joiner=str(ja_dir / "joiner.int8.onnx"), tokens=str(ja_dir / "tokens.txt"),
+    model_type="nemo_transducer", num_threads=THREADS)
 asr_load = time.time() - t
 
-mdir = find("matcha-icefall-zh-en/lexicon.txt").parent
+# 中文朗读：Matcha zh-en + vocos-16khz-univ 声码器，配置与 App 的 Speaker.engineFor 一致。
+# 若模型目录里没有 Matcha（例如只准备了部分模型），跳过中文朗读相关测试。
 t = time.time()
-tts_zh = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(
-    model=sherpa_onnx.OfflineTtsModelConfig(
-        matcha=sherpa_onnx.OfflineTtsMatchaModelConfig(
-            acoustic_model=str(mdir / "model-steps-3.onnx"), vocoder=str(find("vocos-16khz-univ.onnx")),
-            lexicon=str(mdir / "lexicon.txt"), tokens=str(mdir / "tokens.txt"), data_dir=str(mdir / "espeak-ng-data")),
-        num_threads=THREADS),
-    rule_fsts=",".join(str(mdir / f) for f in ["phone-zh.fst", "date-zh.fst", "number-zh.fst"])))
+tts_zh = None
+try:
+    mdir = find("matcha-icefall-zh-en/lexicon.txt").parent
+    # 识别库 2.x 没有 eSpeak：英文词靠 App 附带的英文发音词典（assets/tts/lexicon-en.txt.gz.dat）
+    import gzip, tempfile
+    en_lex = Path(tempfile.gettempdir()) / "lexicon-en.txt"
+    en_lex.write_bytes(gzip.decompress((Path(__file__).resolve().parents[2] /
+                                        "app/src/main/assets/tts/lexicon-en.txt.gz.dat").read_bytes()))
+    tts_zh = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(
+        model=sherpa_onnx.OfflineTtsModelConfig(
+            matcha=sherpa_onnx.OfflineTtsMatchaModelConfig(
+                acoustic_model=str(mdir / "model-steps-3.onnx"), vocoder=str(find("vocos-16khz-univ.onnx")),
+                lexicon=f"{mdir / 'lexicon.txt'},{en_lex}", tokens=str(mdir / "tokens.txt")),
+            num_threads=THREADS),
+        rule_fsts=",".join(str(mdir / f) for f in ["phone-zh.fst", "date-zh.fst", "number-zh.fst"])))
+except FileNotFoundError:
+    pass
 sdir = "sherpa-onnx-supertonic-3*"
 tts_st = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(
     model=sherpa_onnx.OfflineTtsModelConfig(
@@ -137,9 +154,19 @@ tts_st = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(
 tts_load = time.time() - t
 
 
+def load_wav16k(path) -> np.ndarray:
+    import wave
+    with wave.open(str(path)) as f:
+        sr = f.getframerate()
+        x = np.frombuffer(f.readframes(f.getnframes()), dtype=np.int16).astype(np.float32) / 32768
+    return resample(x, sr)
+
+
 def speak(lang: str, text: str):
     t = time.time()
     if lang == "zh":
+        if tts_zh is None:
+            raise RuntimeError("电脑上没有中文离线朗读模型（Matcha）")
         audio = tts_zh.generate(text, sid=0, speed=1.0)
     else:
         cfg = sherpa_onnx.GenerationConfig()
@@ -174,8 +201,14 @@ SENTENCES = {
     "ja": ["すみません、一番近い駅はどこですか。", "これはいくらですか。少し安くなりますか。", "明日の朝十時に空港へ行きます。"],
     "vi": ["Xin lỗi, ga tàu điện ngầm gần nhất ở đâu?", "Cái này bao nhiêu tiền? Có thể bớt một chút không?",
            "Tôi cần đến sân bay lúc mười giờ sáng mai."],
+    # 韩语句子不含数字（避免“열 시/10시”写法差异）
+    "ko": ["실례합니다, 가장 가까운 지하철역이 어디예요?", "이거 얼마예요? 좀 깎아 주실 수 있어요?",
+           "내일 아침에 공항에 가야 해요."],
 }
-REC = {"zh": sense, "en": sense, "ja": sense, "vi": asr_vi}
+# 与 App 标准档一致：中文/英语用 SenseVoice，日语用 HAAS，越南语用 Zipformer 30M，韩语也用 SenseVoice（2026-12-15 起）
+REC = {"zh": sense, "en": sense, "ja": asr_ja, "vi": asr_vi, "ko": sense}
+if tts_zh is None:
+    del SENTENCES["zh"]
 for lang, texts in SENTENCES.items():
     errs = []
     for text in texts:
@@ -195,6 +228,29 @@ for lang, texts in SENTENCES.items():
     if avg >= 0.25:
         failures.append(f"{lang} 往返平均误差 {avg:.2f}")
 
+# ---------- 1a. 中文朗读里夹英文单词（识别库 2.x 去掉 eSpeak 后靠英文发音词典，以前英文词会被跳过不念） ----------
+if tts_zh is not None:
+    for text, words in [("我今天去了Starbucks，买了一杯coffee。", ["starbucks", "coffee"]),
+                        ("帮我打开WiFi，然后发一个message给他。", ["wifi", "message"])]:
+        wav, sr, _ = speak("zh", text)
+        hyp, _ = recognize(sense, resample(wav, sr))
+        flat = re.sub(r"[^a-z]", "", hyp.lower())
+        got = [w for w in words if w in flat]
+        ok = len(got) >= 1
+        results.append(dict(test="中文朗读夹英文单词", ok=ok, ref=text, hyp=hyp, english_heard=got))
+        if not ok:
+            failures.append(f"中文朗读没念出英文单词：{text}")
+
+# ---------- 1b. 中文识别（中文没有离线朗读，用 SenseVoice 自带的测试录音） ----------
+if tts_zh is None:
+    zh_wav = find("sherpa-onnx-sense-voice*/test_wavs/zh.wav")
+    x16 = load_wav16k(zh_wav)
+    hyp, dt = recognize(sense, x16)
+    ok = len(norm(hyp)) > 3 and any("\u4e00" <= c <= "\u9fff" for c in hyp)
+    results.append(dict(test="中文识别 zh.wav（自带录音）", ok=ok, hyp=hyp, audio_s=round(len(x16) / 16000, 2), asr_s=round(dt, 2)))
+    if not ok:
+        failures.append("中文识别 zh.wav")
+
 # ---------- 2. 泰语识别（没有离线朗读，用模型自带的测试录音） ----------
 import wave
 for w in sorted(next(p for p in ROOT.rglob(th_dir) if p.is_dir()).rglob("test_wavs/*.wav"))[:2]:
@@ -206,6 +262,100 @@ for w in sorted(next(p for p in ROOT.rglob(th_dir) if p.is_dir()).rglob("test_wa
     results.append(dict(test=f"泰语识别 {w.name}", ok=ok, hyp=hyp, audio_s=round(len(x) / sr, 2), asr_s=round(dt, 2)))
     if not ok:
         failures.append(f"泰语识别 {w.name}")
+
+# ---------- 2b. 老挝语 / 印地语 / 马来语（与 App 标准档一致）：朗读 → 识别往返 + Whisper 语种判断 ----------
+# 印地语、马来语：Supertonic 3 朗读（马来语按印尼语 id 念）→ Omnilingual 300M 识别；
+# 老挝语：MMS 老挝语朗读 → 泰语 Zipformer 识别（App 同款，输出泰文）；比较时把泰文换写成老挝文（th2lo）只为算错误率。
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bench"))
+from th2lo import th2lo  # noqa: E402
+
+
+def cer_m(ref: str, hyp: str) -> float:
+    """与 cer 相同，但保留组合符号（印地语元音符号、老挝语元音/声调符号是 M 类字符）"""
+    k = lambda s: "".join(ch for ch in unicodedata.normalize("NFKC", s).lower() if unicodedata.category(ch)[0] in "LNM")  # noqa: E731
+    r, h = k(ref), k(hyp)
+    if not r:
+        return 0.0
+    d = list(range(len(h) + 1))
+    for i, rc in enumerate(r, 1):
+        prev, d[0] = d[0], i
+        for j, hc in enumerate(h, 1):
+            prev, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, prev + (rc != hc))
+    return d[len(h)] / len(r)
+
+
+NEW_SENT = {
+    "hi": ["माफ़ कीजिए, सबसे नज़दीकी मेट्रो स्टेशन कहाँ है?", "यह कितने का है? क्या थोड़ा सस्ता कर सकते हैं?"],
+    "ms": ["Maaf, di manakah stesen kereta api yang paling dekat?", "Berapa harga ini? Boleh kurang sedikit?"],
+    "lo": ["ຂໍໂທດ, ສະຖານີລົດໄຟທີ່ໃກ້ທີ່ສຸດຢູ່ໃສ?", "ອັນນີ້ລາຄາເທົ່າໃດ? ຫຼຸດໄດ້ບໍ່?"],
+}
+# 印地语：Omnilingual 不能指定语种，有时把印地语写成乌尔都文（口语相同、文字不同）。App 遇到这种结果会用翻译模型
+# 改写成天城文（OfflineTranslator.urduToHindi，整条流程测试 e2e_test.py 覆盖），所以这里单独记录、不计入字错误率
+NEW_LIMIT = {"hi": 0.3, "ms": 0.3, "lo": 0.6}
+try:
+    t = time.time()
+    omni = sherpa_onnx.OfflineRecognizer.from_omnilingual_asr_ctc(
+        model=find_onnx("sherpa-onnx-omnilingual-asr-1600-languages-300M*", "model"),
+        tokens=str(find("sherpa-onnx-omnilingual-asr-1600-languages-300M*/tokens.txt")), num_threads=THREADS)
+    mms_lo = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(
+        vits=sherpa_onnx.OfflineTtsVitsModelConfig(model=str(find("vits-mms-lao/model.onnx")), tokens=str(find("vits-mms-lao/tokens.txt"))),
+        num_threads=THREADS)))
+    wd = next(p for p in ROOT.rglob("sherpa-onnx-whisper-base") if p.is_dir())
+    slid = sherpa_onnx.SpokenLanguageIdentification(sherpa_onnx.SpokenLanguageIdentificationConfig(
+        whisper=sherpa_onnx.SpokenLanguageIdentificationWhisperConfig(
+            encoder=str(sorted(wd.glob("base-encoder*.onnx"), key=lambda p: ".int8." not in p.name)[0]),
+            decoder=str(sorted(wd.glob("base-decoder*.onnx"), key=lambda p: ".int8." not in p.name)[0])),
+        num_threads=THREADS))
+    results.append(dict(test="新语言模型加载（Omnilingual 300M / MMS 老挝语 / Whisper base 语种）", ok=True,
+                        load_s=round(time.time() - t, 1)))
+    # 老挝语偶尔被判成缅甸语（my，CI 9342289）：App 的 pickLangWhisper 把不在这一对里的结果归给这一对里的新语言，照样对
+    # 老挝语也被判成过越南语（vi，PR #16 run 49805534583，MMS 朗读每次不同）：App 的 WHISPER_FAMILY 里老挝一族本来就含 th/km/vi
+    LID_OK = {"hi": {"hi", "ur"}, "ms": {"ms", "id", "jw"}, "lo": {"lo", "th", "km", "vi", "my"}, "en": {"en"}}
+    for lang, texts in NEW_SENT.items():
+        errs = []
+        for text in texts:
+            t = time.time()
+            if lang == "lo":
+                audio = mms_lo.generate(text, sherpa_onnx.GenerationConfig())
+            else:
+                cfg = sherpa_onnx.GenerationConfig()
+                cfg.extra["lang"] = "id" if lang == "ms" else lang
+                cfg.extra["seed"] = "20260101"
+                audio = tts_st.generate(text, cfg)
+            tts_dt = time.time() - t
+            x16 = resample(np.array(audio.samples, dtype=np.float32), audio.sample_rate)
+            hyp, asr_dt = recognize(asr_th if lang == "lo" else omni, x16)
+            hyp = hyp.replace("<unk>", "")
+            if lang == "lo":
+                hyp = th2lo(hyp)
+            # 整句或部分写成乌尔都文（两种文字混着出也见过）：App 都会改写成天城文（SpeechRecognizer.hasArabicScript）
+            urdu = lang == "hi" and sum("\u0600" <= c <= "\u06ff" for c in hyp) >= 2
+            e = cer_m(text, hyp)
+            if not urdu:
+                errs.append(e)
+            st = slid.create_stream()
+            st.accept_waveform(16000, x16)
+            got = slid.compute(st)
+            results.append(dict(test=f"朗读→识别 {lang}", ok=urdu or e < 0.7, ref=text, hyp=hyp, cer=round(e, 3),
+                                tts_s=round(tts_dt, 2), asr_s=round(asr_dt, 2), whisper_lang=got))
+            results.append(dict(test=f"Whisper 语种判断 {lang}", ok=got in LID_OK[lang], got=got))
+            if urdu:
+                results.append(dict(test="印地语（部分）被写成乌尔都文（App 会用翻译模型改写成天城文，见 e2e）", ok=True, hyp=hyp))
+            if got not in LID_OK[lang]:
+                failures.append(f"Whisper 把 {lang} 判成 {got}")
+        avg = sum(errs) / len(errs) if errs else 0.0
+        # 印地语两句都被写成乌尔都文时没有可算的句子：这种情况 App 会改写成天城文（e2e 覆盖），不算失败
+        all_urdu = not errs and lang == "hi"
+        ok = all_urdu or (bool(errs) and avg < NEW_LIMIT[lang])
+        results.append(dict(test=f"朗读→识别 {lang} 平均字错误率", ok=ok, cer=round(avg, 3),
+                            note="全部被写成乌尔都文，未计入" if all_urdu else ""))
+        if not ok:
+            failures.append(f"{lang} 往返平均误差 {avg:.2f}")
+except Exception as ex:  # noqa: BLE001
+    import traceback
+    traceback.print_exc()
+    results.append(dict(test="新语言（老挝/印地/马来）", ok=False, error=f"{type(ex).__name__}: {ex}"))
+    failures.append(f"新语言测试出错：{ex}")
 
 # ---------- 3. 断句测试：句内短停顿不应切开，句间长停顿应切开 ----------
 def vad_segments(samples16: np.ndarray, silence: float):

@@ -1,0 +1,43 @@
+# 推送这个文件触发“识别候选实测”工作流（speech-e2e-hims-asr.yml）
+# D-009L（12-17 R35 英语先攻，用户定语言顺序 英>越>泰>老挝>日>韩>印地）：英语日常口语换更强模型——
+# Cohere Transcribe 2B / Qwen3-ASR 0.6B / Whisper turbo / FunASR-Nano 对 App 现用 Parakeet v2（高质量）和 SenseVoice（标准）。
+# 这次起英语多报“统一写法后”的错误率（relaxed_wer：口头禅、半截词、数字、英美拼写、复合词）。上一组普通话/日语在 0e773da。
+# langs=en
+# cands=app-en,sv2024-en,cohere14,qwen3-asr-x,whisper-turbo-en,funasr-nano-en
+# conds=clean,phone,noisy
+# concat=0
+# limit=100
+# budget=150
+
+# D-009L 候选短名单（12-17 15:00，手机能跑的）：越/泰/印地/韩 对 Qwen3-ASR 0.6B、Cohere 14 语（越/韩），日常口语栏为准
+# langs=vi th hi ko
+# cands=app-vi,app-th,indicconf-hi,app-ko,qwen3-asr-x,cohere14
+# conds=clean,phone,noisy
+# concat=0
+# limit=100
+# budget=150
+
+# 第 1 批（12-17 用户“先测快的”）：小而快的识别模型，七语，原始模型对原始模型（都不加 App 的热词/纠错）
+# langs=zh en vi th ja ko hi
+# cands=app-zh,sv2024-en,app-vi,app2-th,app-ja,sv2024-ko,indicconf-hi,voxnexus-zh,voxnexus-en,qwen3-asr,qwen3-asr-x
+# conds=clean,phone,noisy
+# concat=0
+# limit=100
+# budget=150
+
+# 第 3 批（慢，高质量档候选）：Whisper large-v3 家族里手机能跑的——turbo 原版和各语言本土微调/蒸馏（用户 12-17 17:41 问 large-v3）
+# langs=zh ja vi th ko
+# cands=whisper-turbo-x,kotoba-ja,distil-th,belle-zh,turbo-ko-ft,phowhisper-small,phowhisper-medium
+# conds=clean,phone,noisy
+# concat=0
+# limit=100
+# budget=150
+# （Whisper 家族已排队：run 50117009913，提交 8da1373）
+
+# 英语同集复核：Parakeet v3 上次没跑 Santa Barbara 日常对话（sbcsae），同集 900 句日常只有 200 句，补齐后再和现用 v2 比
+langs=en
+cands=parakeet-v3-en
+conds=clean,phone,noisy
+concat=0
+limit=100
+budget=150

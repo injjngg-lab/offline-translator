@@ -1,8 +1,11 @@
 package com.offlinetranslator.app
 
 import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.core.QualityTier
+import com.offlinetranslator.app.core.Settings
 import com.offlinetranslator.app.model.ModelCatalog
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,7 +22,9 @@ class ModelCatalogTest {
     @Test
     fun catalogUrlsMatchTestedList() {
         val tested = urlList()
-        val packs = ModelCatalog.allPacks("https://example.com/m.gguf").filter { it.id != "mt" }
+        // 可选的泰语 MMS 朗读包不进 CI（约 100 MB，默认不下载），不在清单里；中译老挝专用翻译模型（1.1 GB）同翻译模型一样不进清单
+        val packs = ModelCatalog.allPacks("https://example.com/m.gguf")
+            .filter { !ModelCatalog.isMtPack(it) && it.id != ModelCatalog.TTS_TH_MMS.id && it.id != ModelCatalog.MT_LO.id }
         assertEquals(tested.keys, packs.map { it.id }.toSet())
         for (p in packs) {
             assertEquals("模型包 ${p.id} 的地址与自动化测试使用的不一致", tested[p.id], p.files.map { it.url })
@@ -28,32 +33,326 @@ class ModelCatalogTest {
 
     @Test
     fun everyLanguageHasRecognizer() {
+        // 单参数版本 = 标准档：中文用 SenseVoice，英语用 VoxNexus 24M（D-010L 整链路更准更快），日语用 HAAS（日语专项实测最准）
         assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.asrPackFor(Lang.ZH))
-        assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.asrPackFor(Lang.EN))
-        assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.asrPackFor(Lang.JA))
+        assertEquals(ModelCatalog.ASR_EN_VNX, ModelCatalog.asrPackFor(Lang.EN))
+        assertEquals(ModelCatalog.ASR_JA_HAAS, ModelCatalog.asrPackFor(Lang.JA))
         assertEquals(ModelCatalog.ASR_VI, ModelCatalog.asrPackFor(Lang.VI))
         assertEquals(ModelCatalog.ASR_TH, ModelCatalog.asrPackFor(Lang.TH))
+        Lang.entries.forEach { assertEquals(ModelCatalog.asrPackFor(it), ModelCatalog.asrPackFor(it, QualityTier.STANDARD)) }
+    }
+
+    @Test
+    fun highTierRecognizers() {
+        val h = QualityTier.HIGH
+        assertEquals("中文高质量档也用 SenseVoice（FLEURS 实测优于 FireRedASR2）", ModelCatalog.ASR_SENSEVOICE, ModelCatalog.asrPackFor(Lang.ZH, h))
+        assertEquals(ModelCatalog.ASR_EN_PARAKEET_06B, ModelCatalog.asrPackFor(Lang.EN, h))
+        assertEquals("日语两档都用 HAAS", ModelCatalog.ASR_JA_HAAS, ModelCatalog.asrPackFor(Lang.JA, h))
+        assertEquals("越南语两档都用 Zipformer 30M", ModelCatalog.ASR_VI, ModelCatalog.asrPackFor(Lang.VI, h))
+        assertEquals("泰语两档都用 Chao Phraya", ModelCatalog.ASR_TH, ModelCatalog.asrPackFor(Lang.TH, h))
+        assertTrue("越南语 30M 是 CC-BY-NC-ND，要在说明里注明", ModelCatalog.ASR_VI.note.contains("CC-BY-NC-ND"))
+        assertEquals("asr-vi-30m", ModelCatalog.ASR_VI.id)
+        assertEquals(ModelCatalog.ASR_VI, ModelCatalog.ASR_VI_30M)
+    }
+
+    @Test
+    fun asrPackFilesAndKinds() {
+        val expect = mapOf(
+            ModelCatalog.ASR_EN_PARAKEET_06B to "sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2",
+            ModelCatalog.ASR_JA_HAAS to "sherpa-onnx-nemo-haas-ja-v1.0-int8.tar.bz2",
+            ModelCatalog.ASR_VI to "sherpa-onnx-zipformer-vi-30M-int8-2026-02-09.tar.bz2",
+        )
+        for ((pack, name) in expect) {
+            val f = pack.files.single()
+            assertEquals("https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$name", f.url)
+            assertTrue(f.archive)
+            assertTrue("识别模型包 id 必须以 asr- 开头（解压后清理依赖它）", pack.id.startsWith("asr-"))
+        }
+        val k = ModelCatalog.AsrKind.entries
+        assertEquals(k.size, k.toSet().size)
+        assertEquals(ModelCatalog.AsrKind.SENSE_VOICE, ModelCatalog.asrKind(ModelCatalog.ASR_SENSEVOICE))
+        assertEquals(ModelCatalog.AsrKind.NEMO_TRANSDUCER, ModelCatalog.asrKind(ModelCatalog.ASR_JA_HAAS))
+        assertEquals(ModelCatalog.AsrKind.NEMO_TRANSDUCER, ModelCatalog.asrKind(ModelCatalog.ASR_EN_PARAKEET_06B))
+        assertEquals(ModelCatalog.AsrKind.ZIPFORMER_TRANSDUCER, ModelCatalog.asrKind(ModelCatalog.ASR_VI))
+        assertEquals(ModelCatalog.AsrKind.NEMO_CTC, ModelCatalog.asrKind(ModelCatalog.ASR_TH))
+        assertEquals(ModelCatalog.AsrKind.NEMO_CTC, ModelCatalog.asrKind(ModelCatalog.ASR_HI))
+        assertEquals(ModelCatalog.AsrKind.ZIPFORMER_TRANSDUCER, ModelCatalog.asrKind(ModelCatalog.ASR_TH_ZIP))
+        assertEquals(ModelCatalog.AsrKind.ZIPFORMER_TRANSDUCER, ModelCatalog.asrKind(ModelCatalog.ASR_EN_VNX))
+        assertEquals(ModelCatalog.RELEASE_MIRROR_BASE + "voxnexus-asr-en-24m.tar.bz2", ModelCatalog.ASR_EN_VNX.files.single().url)
+        assertTrue(ModelCatalog.ASR_EN_VNX.files.single().archive)
+        // 两档用到的每个识别模型都有对应的加载方式
+        // （Whisper 语种判断包不是识别模型，单独加载）
+        QualityTier.entries.forEach { t -> ModelCatalog.allAsrPacks(t).filter { it != ModelCatalog.LID_WHISPER }.forEach { ModelCatalog.asrKind(it) } }
+    }
+
+    @Test
+    fun senseVoiceIncludedForAutoDetect() {
+        // 只要含中/英/日之一就要 SenseVoice（自动模式用它判断语种）
+        for (t in QualityTier.entries) {
+            assertTrue(ModelCatalog.packsFor(listOf(Lang.EN, Lang.VI), "u", t).any { it.id == "asr-sensevoice" })
+            assertTrue(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", t).any { it.id == "asr-sensevoice" })
+            assertFalse("越南语+泰语用不到 SenseVoice",
+                ModelCatalog.packsFor(listOf(Lang.VI, Lang.TH), "u", t).any { it.id == "asr-sensevoice" })
+        }
+        val high = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", QualityTier.HIGH).map { it.id }
+        assertTrue(high.containsAll(listOf("vad", "asr-sensevoice", "asr-en-parakeet-0.6b", "mt-7b", "tts-supertonic")))
+        assertEquals(high.size, high.toSet().size)
+        val highJaVi = ModelCatalog.packsFor(listOf(Lang.JA, Lang.VI), "u", QualityTier.HIGH).map { it.id }
+        // 日语+越南语的自动模式：SenseVoice 判断语种，说是日语时再用 Whisper 复核（越南语常被它标成别的语言）
+        assertEquals(listOf("vad", "asr-ja-haas", "asr-vi-30m", "asr-sensevoice", "asr-lid-whisper-base"),
+            highJaVi.filter { it.startsWith("vad") || it.startsWith("asr") })
+        // 旧签名 = 标准档
+        assertEquals(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u"), ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", QualityTier.STANDARD))
+        assertEquals(ModelCatalog.allPacks("u"), ModelCatalog.allPacks("u", QualityTier.STANDARD))
+    }
+
+    @Test
+    fun allPacksPerTier() {
+        val std = ModelCatalog.allPacks("u", QualityTier.STANDARD).map { it.id }
+        assertTrue("标准档不含高质量大模型", std.none { it in setOf("asr-en-parakeet-0.6b", "asr-ko-qwen3") })
+        assertEquals(listOf("asr-sensevoice", "asr-en-voxnexus", "asr-ja-haas", "asr-vi-30m", "asr-th-chaophraya", "asr-hi-indicconf", "asr-omni-300m", "asr-th", "asr-lo-omni300", "asr-lid-whisper-base").toSet(),
+            std.filter { it.startsWith("asr-") }.toSet())
+        val high = ModelCatalog.allPacks("u", QualityTier.HIGH).map { it.id }
+        assertEquals(listOf("asr-sensevoice", "asr-en-parakeet-0.6b", "asr-ja-haas", "asr-vi-30m", "asr-th-chaophraya",
+            "asr-hi-indicconf", "asr-omni-1b", "asr-th", "asr-lo-omni300", "asr-lid-whisper-base").toSet(),
+            high.filter { it.startsWith("asr-") }.toSet())
+        // 实测不如 SenseVoice 的模型已彻底下线，且在启动清理名单里
+        for (old in listOf("asr-en-parakeet-110m", "asr-zh-firered", "asr-vi", "tts-kokoro-zh", "asr-ja-parakeet")) {
+            assertFalse(old in std || old in high)
+            assertTrue(old in ModelCatalog.OBSOLETE_PACK_IDS)
+        }
+        // 清理名单不能误删在用的模型包
+        QualityTier.entries.forEach { t ->
+            assertTrue(ModelCatalog.allPacks("u", t).none { it.id in ModelCatalog.OBSOLETE_PACK_IDS })
+        }
+        assertEquals(high.size, high.toSet().size)
     }
 
     @Test
     fun ttsMapping() {
-        assertEquals(ModelCatalog.TTS_ZH, ModelCatalog.ttsPackFor(Lang.ZH))
-        listOf(Lang.EN, Lang.JA, Lang.VI).forEach { assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(it)) }
-        assertNull("泰语用系统朗读", ModelCatalog.ttsPackFor(Lang.TH))
+        assertEquals("中文用 Matcha zh-en", ModelCatalog.TTS_ZH, ModelCatalog.ttsPackFor(Lang.ZH))
+        listOf(Lang.EN, Lang.JA, Lang.VI, Lang.KO).forEach { assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(it)) }
+        assertNull("泰语默认用系统朗读", ModelCatalog.ttsPackFor(Lang.TH))
+    }
+
+    @Test
+    fun chineseMatchaPack() {
+        val p = ModelCatalog.TTS_ZH
+        // 沿用旧版包 id，旧用户已下载的目录可直接复用；不能出现在启动清理名单里
+        assertEquals("tts-zh", p.id)
+        assertTrue(p.id !in ModelCatalog.OBSOLETE_PACK_IDS)
+        assertEquals(
+            listOf(
+                "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/matcha-icefall-zh-en.tar.bz2",
+                "https://github.com/k2-fsa/sherpa-onnx/releases/download/vocoder-models/vocos-16khz-univ.onnx",
+            ),
+            p.files.map { it.url },
+        )
+        assertEquals("压缩包要解压，声码器是单个 .onnx 不解压", listOf(true, false), p.files.map { it.archive })
+        assertEquals("vocos-16khz-univ.onnx", p.files[1].fileName)
+        assertEquals("两档相同", listOf("tts-zh"),
+            QualityTier.entries.flatMap { t -> ModelCatalog.packsFor(listOf(Lang.ZH), "u", t) }.filter { it.id.startsWith("tts") }.map { it.id }.distinct())
+    }
+
+    @Test
+    fun noKokoroDownload() {
+        // Kokoro v1.1 实测太慢（实时率约 2），已下线：任何档位都不再下载，旧目录启动时清理
+        QualityTier.entries.forEach { t ->
+            assertTrue(ModelCatalog.allPacks("u", t).flatMap { it.files }.none { it.url.contains("kokoro", ignoreCase = true) })
+        }
+        assertTrue("tts-kokoro-zh" in ModelCatalog.OBSOLETE_PACK_IDS)
+    }
+
+    @Test
+    fun thaiMmsIsOptional() {
+        val p = ModelCatalog.TTS_TH_MMS
+        assertEquals("https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-mms-tha.tar.bz2", p.files.single().url)
+        assertTrue(p.files.single().archive)
+        assertTrue("MMS 是 CC-BY-NC 4.0，要在说明里注明", p.note.contains("CC-BY-NC"))
+        assertTrue(p.id !in ModelCatalog.OBSOLETE_PACK_IDS)
+        for (t in QualityTier.entries) {
+            // 只作为可选包出现在“全部模型”里，任何语言组合都不要求下载
+            assertTrue(ModelCatalog.allPacks("u", t).any { it.id == p.id })
+            for (a in Lang.entries) for (b in Lang.entries) {
+                assertFalse(ModelCatalog.packsFor(listOf(a, b), "u", t).any { it.id == p.id })
+            }
+        }
     }
 
     @Test
     fun packsForPairIncludeEverythingNeeded() {
         val ids = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.TH), "u").map { it.id }
-        assertEquals(listOf("vad", "asr-sensevoice", "asr-th", "mt", "tts-zh"), ids)
+        assertEquals("泰语默认用系统朗读，中文需要 Matcha；中文+泰语的自动模式要 Whisper 复核语种；中→泰普通对话用 VoxNexus（D-010L）",
+            listOf("vad", "asr-sensevoice", "asr-th-chaophraya", "asr-lid-whisper-base", "mt", "mt-vnx", "intimacy-ft", "intimacy-ft-asr1", "tts-zh"), ids)
         val zhEn = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u").map { it.id }
-        assertTrue(zhEn.containsAll(listOf("vad", "asr-sensevoice", "mt", "tts-zh", "tts-supertonic")))
-        assertEquals("中英共用一个识别模型，不应重复", zhEn.size, zhEn.toSet().size)
+        assertTrue(zhEn.containsAll(listOf("vad", "asr-sensevoice", "mt", "tts-supertonic")))
+        assertEquals("标准档中文 SenseVoice（也管自动判断语种）+ 英语 VoxNexus", listOf("asr-en-voxnexus", "asr-sensevoice"),
+            zhEn.filter { it.startsWith("asr-") }.sorted())
+        assertEquals("模型包不应重复", zhEn.size, zhEn.toSet().size)
+        val zhJa = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.JA), "u").map { it.id }
+        assertEquals("标准档日语用 HAAS，中文和语种判断用 SenseVoice", listOf("asr-ja-haas", "asr-sensevoice"),
+            zhJa.filter { it.startsWith("asr-") }.sorted())
+    }
+
+    @Test
+    fun contextScorerPackForEveryPair() {
+        // 看上下文的打分小模型（D-009）：一份文件，所有语言组合、两个档位都要下载；放在识别/翻译之后、朗读之前
+        val p = ModelCatalog.INTIMACY_FT
+        assertEquals("intimacy-ft", p.id)
+        val f = p.files.single()
+        assertEquals(ModelCatalog.RELEASE_MIRROR_BASE + "intimacy-ft-q8_0.gguf", f.url)
+        assertFalse("单个 .gguf，不解压", f.archive)
+        assertEquals("intimacy-ft-q8_0.gguf", f.fileName)
+        assertTrue(p.id !in ModelCatalog.OBSOLETE_PACK_IDS)
+        assertFalse("不能被当成翻译模型（翻译模型目录会删掉别的 .gguf）", ModelCatalog.isMtPack(p))
+        for (t in QualityTier.entries) {
+            assertEquals(1, ModelCatalog.allPacks("u", t).count { it.id == p.id })
+            for (a in Lang.entries) for (b in Lang.entries) {
+                if (a == b) continue
+                val ids = ModelCatalog.packsFor(listOf(a, b), "u", t).map { it.id }
+                val i = ids.indexOf(p.id)
+                assertTrue("$a-$b $t 缺少 ${p.id}", i >= 0)
+                assertTrue("$a-$b $t：应排在翻译模型之后", i > ids.indexOfFirst { it == "mt" || it == "mt-7b" })
+                assertTrue("$a-$b $t：应排在朗读之前", ids.withIndex().filter { it.value.startsWith("tts") }.all { it.index > i })
+            }
+        }
+    }
+
+    @Test
+    fun vietnameseContextScorerOnlyWithVietnamese() {
+        // 越南语专用打分模型（D-010，e5-base 约 300 MB）：只在语言组合含越南语时下载，排在默认那份后面、朗读之前
+        val p = ModelCatalog.INTIMACY_FT_JAVI
+        assertEquals("intimacy-ft-javi", p.id)
+        val f = p.files.single()
+        assertEquals(ModelCatalog.RELEASE_MIRROR_BASE + "intimacy-ft-javi-q8_0.gguf", f.url)
+        assertFalse("单个 .gguf，不解压", f.archive)
+        assertFalse(ModelCatalog.isMtPack(p))
+        assertTrue(p.id !in ModelCatalog.OBSOLETE_PACK_IDS)
+        assertEquals(listOf("intimacy-ft", "intimacy-ft-javi", "intimacy-ft-asr1"), ModelCatalog.INTIMACY_PACKS.map { it.id })
+        for (t in QualityTier.entries) {
+            assertEquals(1, ModelCatalog.allPacks("u", t).count { it.id == p.id })
+            for (a in Lang.entries) for (b in Lang.entries) {
+                if (a == b) continue
+                val ids = ModelCatalog.packsFor(listOf(a, b), "u", t).map { it.id }
+                assertEquals("$a-$b $t", Lang.VI == a || Lang.VI == b, p.id in ids)
+                if (p.id in ids) {
+                    val i = ids.indexOf(p.id)
+                    assertEquals("$a-$b $t：紧跟在默认那份后面", ids.indexOf(ModelCatalog.INTIMACY_FT.id) + 1, i)
+                    assertTrue("$a-$b $t：应排在朗读之前", ids.withIndex().filter { it.value.startsWith("tts") }.all { it.index > i })
+                }
+            }
+        }
+        // ft-meta.json 里越南语用的模型文件名要和这个包的文件名一致（不然下载了也加载不上）
+        val metaFile = listOf(java.io.File("src/main/assets/intimacy/ft-meta.json"), java.io.File("app/src/main/assets/intimacy/ft-meta.json"))
+            .first { it.exists() }
+        val meta = com.offlinetranslator.app.mt.ContextScorer.parseMeta(metaFile.readText())
+        for (name in meta.usedModels) {
+            val file = meta.models.getValue(name).file
+            assertTrue("ft-meta.json 的模型 $file 不在任何打分模型包里", ModelCatalog.INTIMACY_PACKS.any { pk -> pk.files.any { it.fileName == file } })
+        }
+        assertEquals("intimacy-ft-javi-q8_0.gguf", meta.models.getValue(meta.langs.getValue("vi").model).file)
+    }
+
+    @Test
+    fun asrRobustContextScorerOnlyWithChineseOrThai() {
+        // D-013 第 6 项：中文/泰语用的“识别听错容错”打分模型（me5s-asr1，约 130 MB），只在语言组合含中文或泰语时下载，排在朗读之前
+        val p = ModelCatalog.INTIMACY_FT_ASR
+        assertEquals("intimacy-ft-asr1", p.id)
+        val f = p.files.single()
+        assertEquals(ModelCatalog.RELEASE_MIRROR_BASE + "intimacy-ft-asr1-q8_0.gguf", f.url)
+        assertFalse("单个 .gguf，不解压", f.archive)
+        assertFalse(ModelCatalog.isMtPack(p))
+        for (t in QualityTier.entries) {
+            assertEquals(1, ModelCatalog.allPacks("u", t).count { it.id == p.id })
+            for (a in Lang.entries) for (b in Lang.entries) {
+                if (a == b) continue
+                val ids = ModelCatalog.packsFor(listOf(a, b), "u", t).map { it.id }
+                assertEquals("$a-$b $t", a in listOf(Lang.ZH, Lang.TH) || b in listOf(Lang.ZH, Lang.TH), p.id in ids)
+                if (p.id in ids) {
+                    val i = ids.indexOf(p.id)
+                    assertTrue("$a-$b $t：应排在默认那份之后", i > ids.indexOf(ModelCatalog.INTIMACY_FT.id))
+                    assertTrue("$a-$b $t：应排在朗读之前", ids.withIndex().filter { it.value.startsWith("tts") }.all { it.index > i })
+                }
+            }
+        }
+        val metaFile = listOf(java.io.File("src/main/assets/intimacy/ft-meta.json"), java.io.File("app/src/main/assets/intimacy/ft-meta.json"))
+            .first { it.exists() }
+        val meta = com.offlinetranslator.app.mt.ContextScorer.parseMeta(metaFile.readText())
+        for (l in listOf("zh", "th")) assertEquals("intimacy-ft-asr1-q8_0.gguf", meta.models.getValue(meta.langs.getValue(l).model).file)
+        for (l in listOf("en", "lo")) assertEquals("intimacy-ft-q8_0.gguf", meta.models.getValue(meta.langs.getValue(l).model).file)
+    }
+
+    @Test
+    fun mtPacksPerTier() {
+        val std = ModelCatalog.mtPackFor(QualityTier.STANDARD, Settings.DEFAULT_MT_URL)
+        val high = ModelCatalog.mtPackFor(QualityTier.HIGH, Settings.DEFAULT_MT_URL_HIGH)
+        assertEquals("mt", std.id)
+        assertTrue("两档放在不同目录", std.id != high.id)
+        assertTrue("两档用不同文件名", std.files.single().fileName != high.files.single().fileName)
+        assertTrue(ModelCatalog.isMtPack(std) && ModelCatalog.isMtPack(high))
+        assertTrue(Settings.DEFAULT_MT_URL.endsWith("/Hy-MT3-1.8B-Q4_K_M.gguf"))
+        // 12-18 起高质量档用 7B 去审查版（同分，按“同等条件用无审查”）；官方版地址仍按“未自定义”处理
+        assertTrue(Settings.DEFAULT_MT_URL_HIGH.endsWith("/Hy-MT3-7B-heresy-ara-Q4_K_M.gguf"))
+        assertTrue(Settings.OFFICIAL_MT_URL_HIGH in Settings.BUILTIN_MT_URLS)
+        assertEquals(Settings.DEFAULT_MT_URL_HIGH, high.files.single().url)
+        // 旧接口仍是标准档
+        assertEquals(std, ModelCatalog.mtPack(Settings.DEFAULT_MT_URL))
+        assertEquals(Settings.DEFAULT_MT_URL, Settings.defaultMtUrl(QualityTier.STANDARD))
+        assertTrue(Settings.LEGACY_DEFAULT_MT_URL in Settings.BUILTIN_MT_URLS)
     }
 
     @Test
     fun multilingualSenseVoiceModelIsUsed() {
         // 2025-09-09 版是粤语专用模型，日语/英语识别会出错（自动化测试已证实），必须用 2024-07-17 多语言版
         assertTrue(ModelCatalog.ASR_SENSEVOICE.files.single().url.contains("2024-07-17"))
+    }
+
+    @Test
+    fun koreanAsrAndTts() {
+        // 韩语两档都用 SenseVoice（2026-12-15 整链路测试：外放/底噪下 Moonshine 60–70%，SenseVoice 20–31%）；Moonshine 包在清理名单里
+        assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.asrPackFor(Lang.KO, com.offlinetranslator.app.core.QualityTier.STANDARD))
+        assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.asrPackFor(Lang.KO, com.offlinetranslator.app.core.QualityTier.HIGH))
+        assertTrue("asr-ko-moonshine" in ModelCatalog.OBSOLETE_PACK_IDS)
+        assertEquals(ModelCatalog.AsrKind.QWEN3_ASR, ModelCatalog.asrKind(ModelCatalog.ASR_KO_QWEN3))
+        // 自动模式判断语种仍靠 SenseVoice
+        assertTrue(ModelCatalog.ASR_SENSEVOICE in ModelCatalog.asrPacksFor(listOf(Lang.ZH, Lang.KO), com.offlinetranslator.app.core.QualityTier.STANDARD))
+        assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(Lang.KO))
+    }
+
+    @Test
+    fun newLanguagesLaoHindiMalay() {
+        val s = QualityTier.STANDARD
+        val h = QualityTier.HIGH
+        assertEquals("印地语两档都用 IndicConformer（D-006L）", ModelCatalog.ASR_HI, ModelCatalog.asrPackFor(Lang.HI, s))
+        assertEquals(ModelCatalog.ASR_OMNI_300M, ModelCatalog.asrPackFor(Lang.MS, s))
+        assertEquals(ModelCatalog.ASR_HI, ModelCatalog.asrPackFor(Lang.HI, h))
+        assertEquals(ModelCatalog.ASR_OMNI_1B, ModelCatalog.asrPackFor(Lang.MS, h))
+        assertEquals(ModelCatalog.ASR_LO, ModelCatalog.asrPackFor(Lang.LO, s))
+        assertEquals(ModelCatalog.ASR_LO, ModelCatalog.asrPackFor(Lang.LO, h))
+        assertEquals(ModelCatalog.AsrKind.OMNILINGUAL_CTC, ModelCatalog.asrKind(ModelCatalog.ASR_OMNI_300M))
+        assertEquals("老挝语用泰语 Zipformer（按翻译 COMET 实测最好）", ModelCatalog.ASR_TH_ZIP, ModelCatalog.asrPackFor(Lang.LO, s))
+        assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(Lang.HI))
+        assertEquals(ModelCatalog.TTS_SUPERTONIC, ModelCatalog.ttsPackFor(Lang.MS))
+        assertEquals(ModelCatalog.TTS_LO_MMS, ModelCatalog.ttsPackFor(Lang.LO))
+        // 有新语言的语言对要下载 Whisper 语种判断模型，没有的不下载
+        val zhMs = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.MS), "u", s).map { it.id }
+        assertTrue(zhMs.containsAll(listOf("asr-sensevoice", "asr-omni-300m", "asr-lid-whisper-base", "tts-supertonic")))
+        assertFalse(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", s).any { it.id == "asr-lid-whisper-base" })
+        // 越南语/泰语和中英日韩配对：自动模式要 Whisper 复核（SenseVoice 常把它们标成中文）；越南语↔泰语没有自动模式，不下载
+        for (pair in listOf(listOf(Lang.ZH, Lang.VI), listOf(Lang.EN, Lang.TH), listOf(Lang.VI, Lang.JA))) {
+            assertTrue("$pair", ModelCatalog.packsFor(pair, "u", s).any { it.id == "asr-lid-whisper-base" })
+        }
+        assertFalse(ModelCatalog.packsFor(listOf(Lang.VI, Lang.TH), "u", s).any { it.id == "asr-lid-whisper-base" })
+        assertFalse(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.JA), "u", h).any { it.id == "asr-lid-whisper-base" })
+        val zhLo = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.LO), "u", h).map { it.id }
+        assertTrue(zhLo.containsAll(listOf("asr-th", "asr-lo-omni300", "asr-lid-whisper-base", "tts-lo-mms")))
+        // D-007L：老挝语安静时用老挝文新模型（Omnilingual CTC 格式），其他语言没有“安静时用”的模型
+        assertEquals(ModelCatalog.ASR_LO_QUIET, ModelCatalog.quietAsrPackFor(Lang.LO))
+        Lang.entries.filter { it != Lang.LO }.forEach { assertEquals(null, ModelCatalog.quietAsrPackFor(it)) }
+        assertEquals(ModelCatalog.AsrKind.OMNILINGUAL_CTC, ModelCatalog.asrKind(ModelCatalog.ASR_LO_QUIET))
+        assertFalse(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", s).any { it.id == "asr-lo-omni300" })
+        listOf(ModelCatalog.ASR_OMNI_300M, ModelCatalog.ASR_OMNI_1B, ModelCatalog.LID_WHISPER, ModelCatalog.ASR_TH, ModelCatalog.ASR_HI, ModelCatalog.ASR_LO_QUIET).forEach {
+            assertTrue("识别模型包 id 必须以 asr- 开头（解压后清理依赖它）", it.id.startsWith("asr-"))
+        }
     }
 }

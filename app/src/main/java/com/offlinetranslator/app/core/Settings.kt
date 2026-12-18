@@ -5,30 +5,77 @@ import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 
-/** 联网大模型预设。地址和模型名都可在设置里改；预设值上线前需再核对。 */
+/**
+ * 联网大模型预设。地址和模型名都可在设置里改。
+ * 2026-12-14 选型（标准：免费、反应快、好用、少拒译）：默认 Google Gemini 免费档 gemini-3.5-flash-lite
+ * （官方定位“翻译、高并发”，免费档不绑卡；走原生接口才能把安全过滤关到 BLOCK_NONE，成人口语不被拦）。
+ */
 data class LlmProvider(
     val id: String,
     val name: String,
-    val region: String, // "国内" / "国外" / "自定义"
+    val region: String, // "推荐" / "国内" / "国外" / "自定义"
     val baseUrl: String,
     val defaultModel: String,
+    /** 一句话说明（免费额度、注册方式），设置页显示 */
+    val note: String = "",
+    /** 申请密钥的网址 */
+    val keyUrl: String = "",
 )
 
 object LlmProviders {
     val all = listOf(
+        LlmProvider(
+            "gemini", "Google Gemini（免费）", "推荐", "https://generativelanguage.googleapis.com/v1beta", "gemini-3.5-flash-lite",
+            note = "免费、不绑卡，九种语言都好；免费档每天约几百句，谷歌会用内容改进产品",
+            keyUrl = "https://aistudio.google.com/apikey",
+        ),
+        LlmProvider(
+            "groq", "Groq（免费、极快）", "国外", "https://api.groq.com/openai/v1", "qwen/qwen3.8-27b",
+            note = "免费档每天约 1000 句，出字极快；小语种略弱于 Gemini",
+            keyUrl = "https://console.groq.com/keys",
+        ),
         LlmProvider("deepseek", "DeepSeek", "国内", "https://api.deepseek.com/v1", "deepseek-chat"),
         LlmProvider("qwen", "通义千问", "国内", "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen-plus"),
         LlmProvider("doubao", "豆包（火山方舟）", "国内", "https://ark.cn-beijing.volces.com/api/v3", ""),
         LlmProvider("kimi", "Kimi", "国内", "https://api.moonshot.cn/v1", ""),
         LlmProvider("zhipu", "智谱 GLM", "国内", "https://open.bigmodel.cn/api/paas/v4", "glm-4-flash"),
         LlmProvider("openai", "OpenAI", "国外", "https://api.openai.com/v1", ""),
-        LlmProvider("gemini", "Google Gemini", "国外", "https://generativelanguage.googleapis.com/v1beta/openai", ""),
         LlmProvider("claude", "Anthropic Claude", "国外", "https://api.anthropic.com/v1", "claude-haiku-5-5"),
         LlmProvider("custom", "自定义（OpenAI 兼容）", "自定义", "", ""),
     )
 
     fun byId(id: String) = all.firstOrNull { it.id == id } ?: all.first()
+
+    /** 按密钥长相认出是哪家（傻瓜式：粘贴密钥就自动切到对应服务商）；认不出返回 null */
+    fun detectByKey(key: String): LlmProvider? {
+        val k = key.trim()
+        return when {
+            k.startsWith("AIza") -> byId("gemini")
+            k.startsWith("gsk_") -> byId("groq")
+            k.startsWith("sk-ant-") -> byId("claude")
+            else -> null
+        }
+    }
+
+    /** 默认服务商 */
+    const val DEFAULT_ID = "gemini"
+
+    /** 旧版 Gemini 预设用的是 OpenAI 兼容地址且没填模型：读到这个地址按“未自定义”处理，换成原生接口 */
+    const val OLD_GEMINI_COMPAT_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
 }
+
+/** 联网朗读（小米 MiMo-V2.5-TTS，限时免费，只有中文、英文音色） */
+object OnlineVoices {
+    const val BASE_URL = "https://api.xiaomimimo.com/v1"
+    const val MODEL = "mimo-v2.5-tts"
+    const val KEY_URL = "https://platform.xiaomimimo.com"
+    /** 音色 id → 显示名 */
+    val ZH = listOf("冰糖" to "冰糖（活泼女声）", "茉莉" to "茉莉（知性女声）", "苏打" to "苏打（阳光男声）", "白桦" to "白桦（成熟男声）")
+    val EN = listOf("Mia" to "Mia（活泼女声）", "Chloe" to "Chloe（甜美女声）", "Milo" to "Milo（阳光男声）", "Dean" to "Dean（沉稳男声）")
+}
+
+/** 离线模型档位 */
+enum class QualityTier { STANDARD, HIGH }
 
 /** 普通设置存在 SharedPreferences，API 密钥单独加密保存。 */
 class Settings(context: Context) {
@@ -52,36 +99,102 @@ class Settings(context: Context) {
         get() = Lang.fromCode(prefs.getString("partnerLang", null)) ?: Lang.EN
         set(v) = prefs.edit().putString("partnerLang", v.code).apply()
 
+    /**
+     * 离线模型档位：STANDARD 体积小、速度快；HIGH 用更大更准的模型（识别、翻译、朗读按语种各自选择）。
+     * 默认按手机内存自动选择（≥ 12GB 用高质量）。
+     */
+    var qualityTier: QualityTier
+        get() = prefs.getString("qualityTier", null)?.let { runCatching { QualityTier.valueOf(it) }.getOrNull() }
+            ?: QualityTier.STANDARD
+        set(v) = prefs.edit().putString("qualityTier", v.name).apply()
+
+    /** 用户是否手动选过档位；没选过时由 App 首次启动按内存决定 */
+    val qualityTierChosen: Boolean get() = prefs.contains("qualityTier")
+
     var onlineEnabled: Boolean
         get() = prefs.getBoolean("onlineEnabled", false)
         set(v) = prefs.edit().putBoolean("onlineEnabled", v).apply()
 
+    /**
+     * 当前联网服务商。旧版设置页每次关闭都会把当时的服务商（默认 DeepSeek）写回，并不是用户选的：
+     * 12-14 起默认改为 Gemini，升级时若存着的服务商没填过密钥，就清掉，跟着新默认走（只做一次）。
+     */
     var providerId: String
-        get() = prefs.getString("providerId", "deepseek")!!
-        set(v) = prefs.edit().putString("providerId", v).apply()
+        get() {
+            if (!prefs.getBoolean(PROVIDER_MIGRATED_KEY, false)) {
+                val e = prefs.edit().putBoolean(PROVIDER_MIGRATED_KEY, true)
+                val old = prefs.getString("providerId", null)
+                if (old != null && apiKey(old).isBlank()) e.remove("providerId")
+                if (prefs.getLong("onlineTimeoutMs", -1L) == OLD_DEFAULT_ONLINE_TIMEOUT_MS) e.remove("onlineTimeoutMs")
+                e.apply()
+            }
+            return prefs.getString("providerId", null) ?: LlmProviders.DEFAULT_ID
+        }
+        set(v) = prefs.edit().putString("providerId", v).putBoolean(PROVIDER_MIGRATED_KEY, true).apply()
 
     fun baseUrl(providerId: String = this.providerId): String =
-        prefs.getString("baseUrl_$providerId", null) ?: LlmProviders.byId(providerId).baseUrl
+        prefs.getString("baseUrl_$providerId", null)?.takeIf { it != LlmProviders.OLD_GEMINI_COMPAT_URL }
+            ?: LlmProviders.byId(providerId).baseUrl
 
     fun setBaseUrl(providerId: String, v: String) = prefs.edit().putString("baseUrl_$providerId", v.trim()).apply()
 
     fun model(providerId: String = this.providerId): String =
-        prefs.getString("model_$providerId", null) ?: LlmProviders.byId(providerId).defaultModel
+        prefs.getString("model_$providerId", null)?.takeIf { it.isNotBlank() } ?: LlmProviders.byId(providerId).defaultModel
 
     fun setModel(providerId: String, v: String) = prefs.edit().putString("model_$providerId", v.trim()).apply()
 
     fun apiKey(providerId: String = this.providerId): String = secure.getString("key_$providerId", "") ?: ""
     fun setApiKey(providerId: String, v: String) = secure.edit().putString("key_$providerId", v.trim()).apply()
 
-    /** 联网翻译超过这个时间没返回，就改用离线译文 */
+    /**
+     * 联网翻译超过这个时间还没出第一个字，就改用离线译文（离线在后台同时开跑，所以最多多等这么久）。
+     * 默认 1.5 秒：Gemini flash-lite 首字一般在 1 秒内；再长对面就觉得卡了。
+     */
     var onlineTimeoutMs: Long
-        get() = prefs.getLong("onlineTimeoutMs", 2500L)
+        get() {
+            providerId // 触发一次性迁移（旧默认 2.5 秒清掉）
+            return prefs.getLong("onlineTimeoutMs", DEFAULT_ONLINE_TIMEOUT_MS)
+        }
         set(v) = prefs.edit().putLong("onlineTimeoutMs", v).apply()
 
-    /** 停顿多久算一句话说完（秒） */
+    /** 联网朗读：中文、英文用小米 MiMo 在线音色（更自然）；其他语言、没网或出错时照旧用离线朗读 */
+    var onlineTtsEnabled: Boolean
+        get() = prefs.getBoolean("onlineTtsEnabled", false)
+        set(v) = prefs.edit().putBoolean("onlineTtsEnabled", v).apply()
+
+    var mimoKey: String
+        get() = secure.getString("key_mimo_tts", "") ?: ""
+        set(v) = secure.edit().putString("key_mimo_tts", v.trim()).apply()
+
+    var mimoVoiceZh: String
+        get() = prefs.getString("mimoVoiceZh", null) ?: OnlineVoices.ZH.first().first
+        set(v) = prefs.edit().putString("mimoVoiceZh", v).apply()
+
+    var mimoVoiceEn: String
+        get() = prefs.getString("mimoVoiceEn", null) ?: OnlineVoices.EN.first().first
+        set(v) = prefs.edit().putString("mimoVoiceEn", v).apply()
+
+    /** 联网朗读超过这个时间还没出声，就改用离线朗读 */
+    var onlineTtsWaitMs: Long
+        get() = prefs.getLong("onlineTtsWaitMs", 1500L)
+        set(v) = prefs.edit().putLong("onlineTtsWaitMs", v).apply()
+
+    /**
+     * 停顿多久算一句话说完（秒）。默认 1.0 秒（原来 0.7 秒，说话中间换口气就被切断、还没说完就开始朗读）。
+     * 旧版设置页每次关闭都会把当时的值写回，所以存着的 0.7 只是旧默认值而不是用户选的：升级后清掉一次。
+     */
     var silenceSeconds: Float
-        get() = prefs.getFloat("silenceSeconds", 0.7f)
-        set(v) = prefs.edit().putFloat("silenceSeconds", v).apply()
+        get() {
+            if (!prefs.getBoolean(SILENCE_MIGRATED_KEY, false)) {
+                val e = prefs.edit().putBoolean(SILENCE_MIGRATED_KEY, true)
+                if (prefs.contains("silenceSeconds") && prefs.getFloat("silenceSeconds", OLD_DEFAULT_SILENCE) == OLD_DEFAULT_SILENCE) {
+                    e.remove("silenceSeconds")
+                }
+                e.apply()
+            }
+            return prefs.getFloat("silenceSeconds", DEFAULT_SILENCE)
+        }
+        set(v) = prefs.edit().putFloat("silenceSeconds", v).putBoolean(SILENCE_MIGRATED_KEY, true).apply()
 
     var ttsSpeed: Float
         get() = prefs.getFloat("ttsSpeed", 1.0f)
@@ -106,15 +219,95 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("autoSwitch", false)
         set(v) = prefs.edit().putBoolean("autoSwitch", v).apply()
 
+    /**
+     * 手动结束录音：点一下开始录，中间怎么停顿都不断句，再点一下才结束，然后整段识别、翻译、朗读。
+     * 关闭时（默认）停顿一下就自动断句。
+     */
+    var manualStop: Boolean
+        get() = prefs.getBoolean("manualStop", false)
+        set(v) = prefs.edit().putBoolean("manualStop", v).apply()
+
+    /**
+     * 高质量档里，普通对话的短句用标准翻译模型（1.8B）翻，速度快三四倍；长句和亲密对话仍用 7B。
+     * 默认开：短句两个模型译文差别不大，7B 一句要等两三秒，体验差得多。
+     */
+    var fastShortInHigh: Boolean
+        get() = prefs.getBoolean("fastShortInHigh", true)
+        set(v) = prefs.edit().putBoolean("fastShortInHigh", v).apply()
+
+    /**
+     * 离线翻译带上前两句对话当上下文（只在标准翻译模型翻、且涉及中文时）：人名、省略的主语、人称和语气更连贯。
+     * 日韩泰越↔中实测 COMET +0.4～0.7，每句多约 0.3 秒（CI）。默认开。
+     */
+    var translateWithContext: Boolean
+        get() = prefs.getBoolean("translateWithContext", true)
+        set(v) = prefs.edit().putBoolean("translateWithContext", v).apply()
+
+    /**
+     * 停顿时提前识别和翻译（R29 提速，D-005/D-006）：停顿到一半就先在后台识别，说完时音频没变就直接用，结果和原来一模一样；
+     * 识别出字后（离线翻译、前面没有别的句子时）接着在后台先翻译，正式那句文字一样就直接用。
+     * 代价：用户停一下又接着说时白算一次（实测 8%～41% 的提前识别作废），多耗一点电。
+     */
+    var earlyAsr: Boolean
+        get() = prefs.getBoolean("earlyAsr", true)
+        set(v) = prefs.edit().putBoolean("earlyAsr", v).apply()
+
+    /**
+     * 停顿时先用灰字显示（D-010 提速，R29）：提前识别出字就先把原文和正在出的译文用灰字显示，
+     * 用户接着说就换成整句，满停顿判断才变正常字并朗读（不切句、不提前念，见 ConversationController.preview）。
+     * 只在“停顿时提前识别和翻译”开着时有用。
+     */
+    var earlyPreview: Boolean
+        get() = prefs.getBoolean("earlyPreview", true)
+        set(v) = prefs.edit().putBoolean("earlyPreview", v).apply()
+
+    /** 在每句译文下面显示各步耗时（识别、翻译用了多久、用的哪个模型），排查慢的时候用 */
+    var showTiming: Boolean
+        get() = prefs.getBoolean("showTiming", false)
+        set(v) = prefs.edit().putBoolean("showTiming", v).apply()
+
+    /** 始终按亲密/成人对话翻译（关闭时自动判断：出现成人说法后的一段时间内才按亲密口语翻） */
+    var intimateAlways: Boolean
+        get() = prefs.getBoolean("intimateAlways", false)
+        set(v) {
+            prefs.edit().putBoolean("intimateAlways", v).apply()
+            com.offlinetranslator.app.mt.AdultContext.always = v
+        }
+
     /** GitHub 下载加速前缀，例如 https://ghfast.top/ ，留空表示直连 */
     var githubMirror: String
         get() = prefs.getString("githubMirror", "")!!
         set(v) = prefs.edit().putString("githubMirror", v.trim()).apply()
 
-    /** 离线翻译模型（GGUF）的下载地址 */
+    /**
+     * 当前档位的离线翻译模型（GGUF）下载地址：用户自定义过就用用户的地址，否则用该档位的默认地址。
+     * 写入时：留空或等于任一内置默认地址，视为“没有自定义”（不保存），这样设置页原样保存不会把默认地址固化下来，
+     * 以后默认地址或档位变化时仍能跟着走。
+     */
     var mtModelUrl: String
-        get() = prefs.getString("mtModelUrl", null) ?: DEFAULT_MT_URL
-        set(v) = prefs.edit().putString("mtModelUrl", v.trim()).apply()
+        get() = mtModelUrlFor(qualityTier)
+        set(v) = setMtModelUrlFor(qualityTier, v)
+
+    /** 指定档位的翻译模型下载地址（自定义优先） */
+    fun mtModelUrlFor(tier: QualityTier): String = customMtModelUrl(tier) ?: defaultMtUrl(tier)
+
+    /** 指定档位用户自定义的地址；没有自定义返回 null */
+    fun customMtModelUrl(tier: QualityTier): String? {
+        // 标准档兼容旧版本的键 "mtModelUrl"（旧版只有一个 1.8B 模型）
+        val raw = prefs.getString(mtUrlKey(tier), null)
+            ?: if (tier == QualityTier.STANDARD) prefs.getString(LEGACY_MT_URL_KEY, null) else null
+        return raw?.trim()?.takeIf { it.isNotEmpty() && it !in BUILTIN_MT_URLS }
+    }
+
+    fun setMtModelUrlFor(tier: QualityTier, v: String) {
+        val url = v.trim()
+        prefs.edit().apply {
+            if (tier == QualityTier.STANDARD) remove(LEGACY_MT_URL_KEY)
+            if (url.isEmpty() || url in BUILTIN_MT_URLS) remove(mtUrlKey(tier)) else putString(mtUrlKey(tier), url)
+        }.apply()
+    }
+
+    private fun mtUrlKey(tier: QualityTier) = "mtModelUrl_${tier.name}"
 
     /** 翻译计算线程数。不能超过 CPU 核数：线程多于核数时 llama.cpp 会慢十几倍（CI 上实测）。 */
     var threads: Int
@@ -127,8 +320,48 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putBoolean("onboarded", v).apply()
 
     companion object {
-        // 文件名以 Hugging Face 页面为准；国内可改成 ModelScope 地址，或在“模型管理”里从手机本地导入
+        // 文件名以 Hugging Face 页面为准（腾讯官方仓库，2026-12 核对）；
+        // 国内可改成 ModelScope 地址，或在“模型管理”里从手机本地导入。
+        const val DEFAULT_ONLINE_TIMEOUT_MS = 1500L
+        private const val OLD_DEFAULT_ONLINE_TIMEOUT_MS = 2500L
+        private const val PROVIDER_MIGRATED_KEY = "onlineDefaultsMigrated1214"
+
+        /** “停顿多久算说完”的默认值（秒） */
+        const val DEFAULT_SILENCE = 1.0f
+        private const val OLD_DEFAULT_SILENCE = 0.7f
+        private const val SILENCE_MIGRATED_KEY = "silenceDefaultMigrated"
+
+        // 2026-12 实测（FLoRes 20 个方向，COMET wmt22-da）：Hy-MT3-1.8B Q4_K_M 87.2，优于 Hy-MT2-1.8B Q4 86.7、
+        // Q8_0 87.1 不值得；Hy-MT3-7B Q4_K_M 87.8，但速度慢 4–5 倍。
+        /** 标准档：Hy-MT3-1.8B，Q4_K_M 量化（约 1.35 GB） */
         const val DEFAULT_MT_URL =
+            "https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q4_K_M.gguf"
+        /**
+         * 高质量档：Hy-MT3-7B 去审查版（heresy，kalle07 量化 Q4_K_M，约 4.4 GB）。D-009L 第 3 批实测和官方版同分
+         * （口语对话带上文 外→中 88.0 / 中→外 87.5，亲密台词不拒译），按“同等条件用无审查”（项目规则第 3 条）换用，12-18。
+         */
+        const val DEFAULT_MT_URL_HIGH =
+            "https://huggingface.co/kalle07/Hy-MT3-7B-heresy-ara-GGUF/resolve/main/Hy-MT3-7B-heresy-ara-Q4_K_M.gguf"
+        /** 12-18 之前的高质量档默认地址（官方 7B） */
+        const val OFFICIAL_MT_URL_HIGH =
+            "https://huggingface.co/tencent/Hy-MT3-7B-GGUF/resolve/main/Hy-MT3-7B-Q4_K_M.gguf"
+        /** 上一版（Hy-MT2）的默认地址，用户设置里存着这些地址时按“未自定义”处理，自动升级到 Hy-MT3 */
+        private val PREVIOUS_DEFAULT_MT_URLS = setOf(
+            "https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF/resolve/main/Hy-MT2-1.8B-Q6_K.gguf",
+            "https://huggingface.co/tencent/Hy-MT2-7B-GGUF/resolve/main/Hy-MT2-7B-Q4_K_M.gguf",
+            OFFICIAL_MT_URL_HIGH,
+        )
+        /** 旧版本的默认地址（1.8B Q4_K_M）。旧版设置页会把它原样存下，读取时按“未自定义”处理 */
+        const val LEGACY_DEFAULT_MT_URL =
             "https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF/resolve/main/Hy-MT2-1.8B-Q4_K_M.gguf"
+        private const val LEGACY_MT_URL_KEY = "mtModelUrl"
+
+        /** 内置的默认地址：用户“保存”这些地址不算自定义 */
+        val BUILTIN_MT_URLS = setOf(DEFAULT_MT_URL, DEFAULT_MT_URL_HIGH, LEGACY_DEFAULT_MT_URL) + PREVIOUS_DEFAULT_MT_URLS
+
+        fun defaultMtUrl(tier: QualityTier): String = when (tier) {
+            QualityTier.STANDARD -> DEFAULT_MT_URL
+            QualityTier.HIGH -> DEFAULT_MT_URL_HIGH
+        }
     }
 }

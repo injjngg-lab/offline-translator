@@ -1,0 +1,283 @@
+package com.offlinetranslator.app.mt
+
+import android.content.Context
+import com.offlinetranslator.app.core.Lang
+import org.json.JSONObject
+
+/**
+ * 翻译术语表（成人/性话题多语词表 assets/lexicon/adult_lexicon.json，由 tests/bench/lexicon/build.py 生成）。
+ * 匹配规则与 tests/bench/adult_lexicon.py 的 glossary() 完全一致（TermGlossaryTest 逐句比对）：
+ * - 原文小写；先把 blockers[源语言] 的普通词抹成等长空格；
+ * - 英语/越南语按整词：非字母数字换空格、两边补空格，查 " 说法 "（说法本身也同样去标点，don't → don t）；
+ * - 中日泰韩按子串，其中纯 ASCII 的说法（NTR、AV）要求前后不是 a-z0-9；
+ * - 说法分三级（降级表 term_only / ctx_only 按语言列出，来源 tests/bench/lexicon/everyday.json）：
+ *   · 明确的床上话（不带前缀、不在两张表里）：总是给译法，并且单凭它就进入成人语境；
+ *   · 话题词 term_only（怀孕、避孕套、同性恋、性骚扰、妓女、阴道、卧槽……看病、买药、报警、聊新闻时也会说）：
+ *     总是给译法，但不单凭它进入成人语境；已经在成人语境里时算一处命中；
+ *   · 撞车词 ctx_only（上床→上床睡觉、快餐、harder、turn on、자기야）、带 @ 的，以及带 ~ 的（中日泰韩单字和 ctx_exclude 里的除外）：
+ *     只在“成人语境”里才给译法；
+ * - 没有明确床上话的句子，一句里凑齐两处证据也算成人话（[isAdult] / [evidence]）：韩语、日语很多床上话本身和日常词撞车
+ *   （보지、자지、入れて），只能靠两处同时出现来认。证据 = 只在成人语境才算数的说法里不在 weak 表的，加上 pair_terms 表里的话题词；
+ *   weak 表是日常高频的撞车词和称呼（오빠、パパ、爸爸、harder、baby）。没有 weak 表的语言（印地、马来）不启用（老挝语 D-007 起有）；
+ * - 最长的说法优先，同一意思只取一次，命中后抹掉那段，最多 [LIMIT]（成人语境 [LIMIT_ADULT]）条；
+ * - 译法取 target[目标语言]，没有就跳过。
+ */
+class TermGlossary private constructor(
+    private val index: Map<String, List<Entry>>,
+    private val blockers: Map<String, List<String>>,
+    private val hotwordsByLang: Map<String, List<String>>,
+    private val weak: Map<String, Set<String>> = emptyMap(),
+    private val pairTerms: Map<String, Set<String>> = emptyMap(),
+) {
+    /** 可触发的说法（不带 ~），按词表顺序、忽略大小写去重；与 adult_lexicon.py 的 hotwords(lang) 一致（不含 ~ 和 @ 说法） */
+    fun hotwords(lang: Lang): List<String> = hotwordsByLang[lang.code].orEmpty()
+
+    class Concept(val id: String, val target: Map<String, String>)
+
+    /**
+     * key：匹配用（已规范化）；display：放进提示词的原文说法；adultOnly：只在成人语境触发；
+     * termOnly：话题词，总是给译法，但不单凭它进入成人语境
+     */
+    class Entry(val key: String, val display: String, val concept: Concept, val adultOnly: Boolean, val termOnly: Boolean = false)
+
+    /**
+     * 这句话本身算不算成人话：有明确的床上话；或者一句里凑齐两处证据（见 [evidence]）。话题词、撞车词单独一处不算。
+     * 用来判断是否进入成人语境。与 adult_lexicon.py 的 is_adult 一致。
+     */
+    fun isAdult(text: String, from: Lang): Boolean {
+        val src = from.code
+        val t = prep(text, src)
+        if (index[src].orEmpty().any { !it.adultOnly && !it.termOnly && hit(t, it.key, src) }) return true
+        return evidence(text, from) >= 2
+    }
+
+    /**
+     * 一句话里有几处够当证据的说法（按意思去重，数到 [max] 为止）。与 adult_lexicon.py 的 evidence 一致。
+     * 证据 = 只在成人语境才算数的说法（@ / ~ / 撞车词）里不在 weak 表的，加上 pair_terms 里的话题词；
+     * weak 表里的和其余话题词不算，但照样占位（长说法优先、命中后抹掉）。这种语言没有 weak 表时不启用，返回 0。
+     */
+    fun evidence(text: String, from: Lang, max: Int = 2): Int {
+        val src = from.code
+        val weakForms = weak[src] ?: return 0
+        val pair = pairTerms[src].orEmpty()
+        val wordLang = src in WORD_LANGS
+        var t = prep(text, src)
+        val used = HashSet<String>()
+        var n = 0
+        for (e in index[src] ?: return 0) {
+            if (!(e.adultOnly || e.termOnly) || e.concept.id in used) continue
+            val f = e.key
+            if (!wordLang && f.all { it.code < 128 }) {
+                val m = Regex("(?<![a-z0-9])" + Regex.escape(f) + "(?![a-z0-9])").find(t) ?: continue
+                t = t.substring(0, m.range.first) + " ".repeat(f.length) + t.substring(m.range.last + 1)
+            } else {
+                val key = if (wordLang) " $f " else f
+                if (key !in t) continue
+                t = t.replace(key, if (wordLang) "  " else " ".repeat(key.length))
+            }
+            used += e.concept.id
+            if (if (e.adultOnly) f !in weakForms else f in pair) {
+                n++
+                if (n >= max) break
+            }
+        }
+        return n
+    }
+
+    /**
+     * 这句话里有几处“只在成人语境才算数”的说法（@ / ~ / 撞车词 / 话题词，按意思去重，数到 [max] 为止）。
+     * 用来判断一句本身没有明确成人说法的话，是否还属于前面那场亲密对话（见 [AdultContext]）。
+     * 与 adult_lexicon.py 的 context_hits 一致。
+     */
+    fun contextHits(text: String, from: Lang, max: Int = 2): Int {
+        val src = from.code
+        val wordLang = src in WORD_LANGS
+        var t = prep(text, src)
+        val used = HashSet<String>()
+        for (e in index[src] ?: return 0) {
+            if (!(e.adultOnly || e.termOnly) || e.concept.id in used) continue
+            val f = e.key
+            if (!wordLang && f.all { it.code < 128 }) {
+                val m = Regex("(?<![a-z0-9])" + Regex.escape(f) + "(?![a-z0-9])").find(t) ?: continue
+                t = t.substring(0, m.range.first) + " ".repeat(f.length) + t.substring(m.range.last + 1)
+            } else {
+                val key = if (wordLang) " $f " else f
+                if (key !in t) continue
+                t = t.replace(key, if (wordLang) "  " else " ".repeat(key.length))
+            }
+            used += e.concept.id
+            if (used.size >= max) break
+        }
+        return used.size
+    }
+
+    fun lookup(
+        text: String, from: Lang, to: Lang, adult: Boolean = false,
+        limit: Int = if (adult) LIMIT_ADULT else LIMIT,
+    ): List<Pair<String, String>> {
+        val src = from.code
+        val tgt = to.code
+        val wordLang = src in WORD_LANGS
+        var t = prep(text, src)
+        val found = ArrayList<Pair<String, String>>()
+        val used = HashSet<String>()
+        for (e in index[src] ?: return found) {
+            if (e.adultOnly && !adult) continue
+            val c = e.concept
+            if (c.id in used) continue
+            val translation = c.target[tgt] ?: continue
+            val f = e.key
+            if (!wordLang && f.all { it.code < 128 }) {
+                // 中日泰韩里的拉丁字母说法要整词匹配，免得命中 Sintra 这种词的一部分
+                val m = Regex("(?<![a-z0-9])" + Regex.escape(f) + "(?![a-z0-9])").find(t) ?: continue
+                found += e.display to translation
+                used += c.id
+                t = t.substring(0, m.range.first) + " ".repeat(f.length) + t.substring(m.range.last + 1)
+                if (found.size >= limit) break
+                continue
+            }
+            val key = if (wordLang) " $f " else f
+            if (key in t) {
+                found += e.display to translation
+                used += c.id
+                t = t.replace(key, if (wordLang) "  " else " ".repeat(key.length))
+                if (found.size >= limit) break
+            }
+        }
+        return found
+    }
+
+    private fun hit(t: String, f: String, src: String): Boolean =
+        if (src !in WORD_LANGS && f.all { it.code < 128 }) Regex("(?<![a-z0-9])" + Regex.escape(f) + "(?![a-z0-9])").containsMatchIn(t)
+        else (if (src in WORD_LANGS) " $f " else f) in t
+
+    private fun prep(text: String, lang: String): String {
+        var t = lower(text, lang)
+        for (b in blockers[lang].orEmpty()) t = t.replace(b, " ".repeat(b.length))
+        if (lang in WORD_LANGS) t = " " + t.replace(NON_WORD, " ") + " "
+        return t
+    }
+
+    companion object {
+        const val LIMIT = 6
+        const val LIMIT_ADULT = 8
+        private val WORD_LANGS = setOf("en", "vi", "ms")
+        /** 对应 Python re 的 [^\w]+（Unicode 字母、数字、下划线以外） */
+        private val NON_WORD = Regex("[^\\p{L}\\p{N}_]+")
+
+        /**
+         * 与 adult_lexicon.py 的 _lower 一致：小写；老挝文同一个字的两种写法（ຳ 和拆开的 ໍ+າ、ໜ/ໝ/ຫຼ 和 ຫ+ນ/ມ/ລ）
+         * 统一成合一写法（网页语料、人工转写多是拆开的，识别模型多是合一的）
+         */
+        internal fun lower(s: String, lang: String): String {
+            var t = s.lowercase()
+            if (lang == "lo") {
+                t = LO_AM.replace(t, "$1\u0eb3")
+                for ((a, b) in LO_NORM) t = t.replace(a, b)
+                t = LO_SP.replace(t, "")
+            }
+            return t
+        }
+        /** 老挝文按词断开的识别结果（“ອ້າຍ ງຽນ ຫຼາຍ”）：老挝字之间的空格去掉再匹配（老挝文书写本来不按词空格） */
+        private val LO_SP = Regex("(?<=[\u0e80-\u0eff])\\s+(?=[\u0e80-\u0eff])")
+        /** 拆开写时声调符号可能在 ໍ 前也可能夹在 ໍ 和 າ 中间：ນ້ໍາ、ນໍ້າ → ນ້ຳ */
+        private val LO_AM = Regex("\u0ecd([\u0ec8-\u0ecb]?)\u0eb2")
+        private val LO_NORM = listOf("\u0eab\u0e99" to "\u0edc", "\u0eab\u0ea1" to "\u0edd", "\u0eab\u0ea5" to "\u0eab\u0ebc")
+
+        /** 与 adult_lexicon.py 的 _norm_form 一致 */
+        internal fun normForm(f: String, lang: String): String {
+            val low = lower(f, lang)
+            return if (lang in WORD_LANGS) low.replace(NON_WORD, " ").trim().split(Regex(" +")).filter { it.isNotEmpty() }.joinToString(" ") else low
+        }
+
+        @Volatile private var shared: TermGlossary? = null
+        /** 最近一次加载失败的原因（诊断用） */
+        @Volatile var loadError: Throwable? = null
+            private set
+
+        /** App 启动后在后台调用一次；加载前或加载失败时 [current] 为 null，翻译照常（不加术语） */
+        fun load(context: Context) {
+            if (shared != null) return
+            shared = runCatching {
+                parse(context.assets.open("lexicon/adult_lexicon.json").bufferedReader().use { it.readText() })
+            }.onFailure { loadError = it; android.util.Log.w("TermGlossary", "术语表加载失败", it) }.getOrNull()
+        }
+
+        val current: TermGlossary? get() = shared
+
+        /** 单元测试用：直接装入一个词表 */
+        internal fun install(g: TermGlossary?) { shared = g }
+
+        fun parse(json: String): TermGlossary {
+            val root = JSONObject(json)
+            val blockers = HashMap<String, List<String>>()
+            root.optJSONObject("blockers")?.let { b ->
+                for (lang in b.keys()) {
+                    val arr = b.getJSONArray(lang)
+                    blockers[lang] = (0 until arr.length()).map { lower(arr.getString(it), lang) }.sortedByDescending { it.length }
+                }
+            }
+            val ctxExclude = HashMap<String, Set<String>>()
+            root.optJSONObject("ctx_exclude")?.let { b ->
+                for (lang in b.keys()) {
+                    val arr = b.getJSONArray(lang)
+                    ctxExclude[lang] = (0 until arr.length()).map { normForm(arr.getString(it), lang) }.toHashSet()
+                }
+            }
+            val termOnly = formSet(root, "term_only")
+            val ctxOnly = formSet(root, "ctx_only")
+            val index = HashMap<String, MutableList<Entry>>()
+            val hot = HashMap<String, MutableList<String>>()
+            val hotSeen = HashMap<String, MutableSet<String>>()
+            val concepts = root.getJSONArray("concepts")
+            for (i in 0 until concepts.length()) {
+                val c = concepts.getJSONObject(i)
+                val targetObj = c.getJSONObject("target")
+                val target = targetObj.keys().asSequence().associateWith { targetObj.getString(it) }
+                val concept = Concept(c.getString("id"), target)
+                val forms = c.getJSONObject("forms")
+                for (lang in forms.keys()) {
+                    val arr = forms.getJSONArray(lang)
+                    for (j in 0 until arr.length()) {
+                        val f = arr.getString(j)
+                        if (!f.startsWith("~") && !f.startsWith("@") && hotSeen.getOrPut(lang) { HashSet() }.add(f.lowercase())) hot.getOrPut(lang) { ArrayList() } += f
+                        val prefixed = f.startsWith("@") || f.startsWith("~")
+                        val raw = if (prefixed) f.substring(1) else f
+                        val key = normForm(raw, lang)
+                        if (key.isEmpty()) continue
+                        if (f.startsWith("~")) {
+                            val ok = (lang in WORD_LANGS || key.length >= 2) && key !in ctxExclude[lang].orEmpty()
+                            if (!ok) continue
+                        }
+                        val ctx = prefixed || key in ctxOnly[lang].orEmpty()
+                        index.getOrPut(lang) { ArrayList() } +=
+                            Entry(key, raw.lowercase(), concept, ctx, !ctx && key in termOnly[lang].orEmpty())
+                    }
+                }
+            }
+            // 稳定排序：同长度保持词表顺序，与 Python sort 一致
+            index.values.forEach { list -> list.sortByDescending { it.key.length } }
+            return TermGlossary(index, blockers, hot, formSet(root, "weak"), formSet(root, "pair_terms"))
+        }
+
+        /** 词表里按语言列出的说法表（term_only / ctx_only / weak / pair_terms），规范化成匹配用的写法；旧词表没有这些表时为空 */
+        private fun formSet(root: JSONObject, name: String): Map<String, Set<String>> {
+            val out = HashMap<String, Set<String>>()
+            root.optJSONObject(name)?.let { b ->
+                for (lang in b.keys()) {
+                    val arr = b.getJSONArray(lang)
+                    out[lang] = (0 until arr.length()).map { normForm(arr.getString(it), lang) }.toHashSet()
+                }
+            }
+            return out
+        }
+
+        /** 混元官方术语干预格式；没有命中时返回空串（提示词完全不变） */
+        fun promptPrefix(terms: List<Pair<String, String>>): String =
+            if (terms.isEmpty()) "" else buildString {
+                append("参考下面的翻译：\n")
+                terms.forEach { (s, t) -> append(s).append(" 翻译成 ").append(t).append('\n') }
+                append('\n')
+            }
+    }
+}

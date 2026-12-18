@@ -1,0 +1,84 @@
+name: 整链路测试：真人录音数据集
+# 八种语言母语者真人录音（人工转写）→ 16 kHz wav + manifest.jsonl / voices.jsonl，
+# 每语打包 real-{lang}.tar.gz 上传到 release speech-e2e；汇总 real-summary.md。
+on:
+  push:
+    branches: [ claude/project-thread-1ma9h8 ]
+    paths: [ '.github/workflows/speech-e2e-real.yml', 'tests/speech_e2e/fetch_real*' ]
+  workflow_dispatch:
+    inputs:
+      langs: { description: '语言 JSON 数组', default: '["zh","en","lo"]' }
+permissions: { contents: write }
+env:
+  GH_TOKEN: ${{ github.token }}
+  REL: speech-e2e
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        # 12-14：七语（马来/印地暂停）；这次只重下改了来源的中文（CoVoST 中→英、FLEURS 各语参考）、英语（CoVoST 英→中）、新加的老挝语
+        lang: ${{ fromJson(inputs.langs || '["zh","en","lo"]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 安装依赖、释放磁盘
+        run: |
+          pip install -q pyarrow numpy
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
+      - name: 下载并转换 ${{ matrix.lang }}
+        run: python3 tests/speech_e2e/fetch_real.py --lang ${{ matrix.lang }} --out real --cache hf-cache
+      - name: 打包
+        run: |
+          tar czf real-${{ matrix.lang }}.tar.gz -C real ${{ matrix.lang }}
+          ls -lh real-${{ matrix.lang }}.tar.gz; df -h /
+      - name: 上传到 release ${{ env.REL }}
+        run: |
+          gh release view $REL -R ${{ github.repository }} > /dev/null 2>&1 || \
+            gh release create $REL -R ${{ github.repository }} --prerelease --title "整链路语音测试数据与报告" \
+              --notes "整链路（语音→识别→翻译→合成）测试用数据与报告。real-{lang}.tar.gz：各语母语者真人录音+人工转写（16 kHz wav，manifest.jsonl/voices.jsonl）；real-summary.md：各来源句数/时长/风格/说话人统计。由 .github/workflows/speech-e2e-real.yml 生成。" || true
+          cp real/${{ matrix.lang }}/stats.json real-stats-${{ matrix.lang }}.json
+          for i in 1 2 3 4 5; do
+            gh release upload $REL real-${{ matrix.lang }}.tar.gz real-stats-${{ matrix.lang }}.json -R ${{ github.repository }} --clobber && break
+            echo "上传失败，重试 $i"; sleep $((i * 20))
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stats-${{ matrix.lang }}
+          path: |
+            real/${{ matrix.lang }}/stats.json
+            real/${{ matrix.lang }}/voices.jsonl
+          retention-days: 30
+
+  summary:
+    needs: fetch
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'stats-*', path: stats }
+      - name: 取其他语言上次的统计（这次没重下的）
+        run: |
+          for l in zh en ja vi th ko lo hi ms; do
+            [ -f stats/stats-$l/stats.json ] && continue
+            mkdir -p stats/stats-$l
+            gh release download $REL -R ${{ github.repository }} -p real-stats-$l.json -O stats/stats-$l/stats.json 2>/dev/null || \
+              (gh release download $REL -R ${{ github.repository }} -p real-$l.tar.gz -O - 2>/dev/null | tar xzf - -C /tmp $l/stats.json 2>/dev/null && cp /tmp/$l/stats.json stats/stats-$l/) || rmdir stats/stats-$l
+          done
+      - name: 汇总
+        run: |
+          ls -R stats | head -50
+          python3 tests/speech_e2e/fetch_real.py --summary stats real-summary.md
+          cat real-summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: 上传 real-summary.md
+        run: |
+          gh release view $REL -R ${{ github.repository }} > /dev/null 2>&1 || \
+            gh release create $REL -R ${{ github.repository }} --prerelease --title "整链路语音测试数据与报告" --notes "整链路语音测试数据与报告" || true
+          for i in 1 2 3; do gh release upload $REL real-summary.md -R ${{ github.repository }} --clobber && break; sleep 20; done

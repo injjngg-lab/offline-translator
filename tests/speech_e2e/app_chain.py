@@ -1,0 +1,633 @@
+"""App 识别链路的 Python 对照实现（整链路测试用）：收音切段、各语种/档位用哪个识别模型、识别后处理、自动模式判断语种。
+
+逐条对应 App 的 Kotlin 代码（改了一边必须改另一边，check_gates.py 的 G-mirror 会查；
+app/src/test/resources/asr_post_expected.json 由 gen_asr_post_expected.py 生成，AsrPostMirrorTest 核对）：
+  - vad_segments          ← audio/AudioCapture.kt（Silero 门槛 0.5、停顿 1.0 秒、最短 0.25 秒、最长 25 秒）+ audio/PreRoll.kt（往前补 1 秒）
+  - gate_bounds / loudness_gate ← asr/AudioGate.kt（识别前切段首段尾的旁人说话；SpeechRecognizer 识别和语种判断都用切过的，信噪比用原段）
+  - ASR_PACKS / pack_for  ← model/ModelCatalog.kt asrPackFor（标准档 / 高质量档）
+  - cleanup               ← asr/SpeechRecognizer.kt cleanup
+  - english_fix           ← asr/EnglishAsrFixer.kt
+  - pick_lang / pick_lang_whisper / is_unclear / has_arabic_script ← asr/SpeechRecognizer.kt
+  - join_recognized       ← core/SpeechHold.kt joinRecognized / join
+中文同音纠错用 tests/bench/zh_correct.py（与 ChineseHomophoneFixer 已有镜像核对）。
+"""
+import os
+import re
+import sys
+import unicodedata
+from pathlib import Path
+
+import numpy as np
+
+SR = 16000
+HERE = Path(__file__).resolve().parent
+
+# ---------------------------------------------------------------- 识别模型（ModelCatalog.asrPackFor）
+# 目录名 = k2-fsa/sherpa-onnx releases asr-models 下的压缩包名（去掉 .tar.bz2）
+M_SENSEVOICE = "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17"
+M_PARAKEET_EN = "sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8"
+M_HAAS_JA = "sherpa-onnx-nemo-haas-ja-v1.0-int8"
+M_MOONSHINE_KO = "sherpa-onnx-moonshine-tiny-ko-quantized-2026-02-27"
+M_ZIP_VI = "sherpa-onnx-zipformer-vi-30M-int8-2026-02-09"
+M_ZIP_TH = "sherpa-onnx-zipformer-thai-2024-06-20"
+M_OMNI_300M = "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05"
+M_OMNI_1B = "sherpa-onnx-omnilingual-asr-1600-languages-1B-ctc-v2-int8-2026-02-05"
+M_WHISPER_LID = "sherpa-onnx-whisper-base"
+# 本仓库 release speech-e2e 里打包的（hims_asr.py pack）：解开的目录名 = 下面的名字（D-006L，12-15）
+M_CHAOPHRAYA_TH = "chaophraya-th"
+M_INDIC_HI = "indicconf-hi"
+E2E_RELEASE = "https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e"
+K2_ASR = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models"
+
+
+def model_url(name):
+    """模型包下载地址（与 ModelCatalog 一致：k2 官方包 / 本仓库 speech-e2e release 的 asr-<名字>.tar.bz2）；
+    HF 候选返回 hf:<仓库/子目录>（工作流用 hims_asr.fetch_hf 带 HF_TOKEN 下载）"""
+    if name in HF_CANDS:
+        return "hf:" + HF_CANDS[name]
+    if name in (M_CHAOPHRAYA_TH, M_INDIC_HI) or name in OMNI_CANDS:
+        return f"{E2E_RELEASE}/asr-{name}.tar.bz2"
+    return f"{K2_ASR}/{name}.tar.bz2"
+
+
+# 英语标准档 D-010L 起用 VoxNexus-en（App: ModelCatalog.ASR_EN_VNX，model-mirror 转存；这里照旧从 HF 带 HF_TOKEN 下，同一份文件）
+ASR_PACKS = {
+    "standard": {"zh": M_SENSEVOICE, "en": "voxnexus-en", "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
+                 "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": M_ZIP_TH},
+    "high": {"zh": M_SENSEVOICE, "en": M_PARAKEET_EN, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
+             "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": M_ZIP_TH},
+}
+# 实验用：E2E_ASR_OVERRIDE="lo:omni300-laoft,…" 临时把某语言两档识别换成 speech-e2e release 里的候选包
+# （只给整链路测试比较候选用，App 不读；候选包是 hims_asr.py pack 打的 Omnilingual CTC 格式）。
+OMNI_CANDS = {"omni300-laoft", "omni300-laoft-qc", "chanpaai-sherpa"}
+# D-010L：HF 上的 Zipformer 转写器候选（VoxNexus，门控，CI 用 HF_TOKEN），按普通 transducer 加载。
+# hims_asr 同 1000 句英语：VoxNexus-en 日常 22.0 / RTF 0.017 vs 标准档 SenseVoice 24.4 / 0.036 → 进整链路比。
+HF_CANDS = {"voxnexus-en": "voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8",
+            "voxnexus-zh": "voxnexusai/VoxNexus-ASR-zh-28M-v1/offline-int8"}
+HF_INC = [r"^encoder.*\.onnx$", r"^decoder.*\.onnx$", r"^joiner.*\.onnx$", r"tokens\.txt$"]
+# 写法：lo:omni300-laoft（两档都换）或 en:standard=voxnexus-en（只换一档）
+for _kv in filter(None, os.environ.get("E2E_ASR_OVERRIDE", "").split(",")):
+    _l, _m = _kv.split(":", 1)
+    if "=" in _m:
+        _t, _m = _m.split("=", 1)
+        ASR_PACKS[_t][_l] = _m
+    else:
+        ASR_PACKS["standard"][_l] = ASR_PACKS["high"][_l] = _m
+# D-007L：老挝语安静时改用老挝文识别新模型（Omni 300M 老挝微调，输出老挝文），估出信噪比低于门槛仍用泰语 Zipformer。
+# 实测（run 49774363862，FLEURS 老挝 100 句 × 三条件，识别后翻中文 COMET）：71.3/62.5/54.6 → 75.6/62.4/54.1（门槛 30 dB）。
+# App 同款：ModelCatalog.ASR_LO_QUIET + SpeechRecognizer.recognize（AudioSnr.estimate）。E2E_LO_QUIET=0 关掉（对照用）。
+M_OMNI_LO = "omni300-laoft"
+QUIET_PACKS = {"lo": M_OMNI_LO} if os.environ.get("E2E_LO_QUIET", "1") != "0" else {}
+QUIET_SNR_DB = 30.0
+SENSEVOICE_LANGS = {"zh", "en", "ja", "ko"}
+WHISPER_LID_LANGS = {"lo", "hi", "ms"}
+WHISPER_ASSIST_LANGS = {"vi", "th"}   # SenseVoice 不认识、常被它标成粤语/中文的语言：说是中文时用 Whisper 复核
+
+
+def pack_for(lang, tier="standard"):
+    return ASR_PACKS[tier][lang]
+
+
+def models_needed(lang, tiers=("standard", "high"), auto=True):
+    """这个语种整链路测试要下载的模型（含自动模式判断语种用的 SenseVoice / Whisper base）"""
+    s = {pack_for(lang, t) for t in tiers}
+    if lang in QUIET_PACKS:
+        s.add(QUIET_PACKS[lang])
+    if auto:
+        partner = "en" if lang == "zh" else "zh"
+        if lang in WHISPER_LID_LANGS:
+            s.add(M_WHISPER_LID)
+        else:
+            s.add(M_SENSEVOICE)
+            if lang in WHISPER_ASSIST_LANGS:
+                s.add(M_WHISPER_LID)
+        s.add(pack_for(partner, "standard"))
+    return sorted(s)
+
+
+# ---------------------------------------------------------------- 识别器
+def _f(d: Path, pattern, required=True):
+    hits = sorted(d.rglob(pattern), key=lambda p: (".int8." not in p.name, len(str(p))))
+    if not hits:
+        if required:
+            raise FileNotFoundError(f"{d.name}/{pattern}")
+        return None
+    return str(hits[0])
+
+
+def build_recognizer(d: Path, lang, threads=4, assets: Path = None):
+    """按 App 的方式加载（SpeechRecognizer.recognizerFor）：越南语带成人词热词（modified_beam_search）"""
+    import sherpa_onnx as so
+    name = d.name
+    tok = _f(d, "tokens.txt", required=False)
+    if name == M_SENSEVOICE:
+        return so.OfflineRecognizer.from_sense_voice(model=_f(d, "model*.onnx"), tokens=tok, language="auto",
+                                                     use_itn=True, num_threads=threads)
+    if name in (M_PARAKEET_EN, M_HAAS_JA):
+        return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
+                                                    joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
+                                                    model_type="nemo_transducer")
+    if name == M_MOONSHINE_KO:
+        return so.OfflineRecognizer.from_moonshine_v2(encoder=_f(d, "encoder_model*"), decoder=_f(d, "decoder_model_merged*"),
+                                                      tokens=tok, num_threads=threads)
+    if name in (M_CHAOPHRAYA_TH, M_INDIC_HI):   # NeMo CTC（AsrKind.NEMO_CTC）
+        return so.OfflineRecognizer.from_nemo_ctc(model=_f(d, "model*.onnx"), tokens=tok, num_threads=threads)
+    if name in (M_OMNI_300M, M_OMNI_1B) or name in OMNI_CANDS:
+        return so.OfflineRecognizer.from_omnilingual_asr_ctc(model=_f(d, "model*.onnx"), tokens=tok, num_threads=threads)
+    if name == M_ZIP_VI and assets is not None and (assets / "asr/hotwords-vi.txt").exists():
+        return so.OfflineRecognizer.from_transducer(
+            encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"), joiner=_f(d, "*joiner*.onnx"), tokens=tok,
+            num_threads=threads, model_type="transducer", decoding_method="modified_beam_search", max_active_paths=4,
+            hotwords_file=str(assets / "asr/hotwords-vi.txt"), hotwords_score=2.0, modeling_unit="bpe",
+            bpe_vocab=str(assets / "asr/zipformer-vi-30M.bpe.vocab"))
+    if name.startswith("sherpa-onnx-qwen3-asr"):   # D-010L 候选：普通话高质量档 Qwen3-ASR 0.6B（App 已有同一包 ModelCatalog.ASR_KO_QWEN3）
+        tz = _f(d, "*tokenizer*.json", required=False) or _f(d, "*vocab.json")
+        return so.OfflineRecognizer.from_qwen3_asr(
+            conv_frontend=_f(d, "*conv*frontend*.onnx"), encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
+            tokenizer=str(Path(tz).parent), num_threads=threads)
+    if name in (M_ZIP_VI, M_ZIP_TH) or name in HF_CANDS:
+        return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
+                                                    joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
+                                                    model_type="transducer")
+    raise RuntimeError(f"不是 App 用的识别模型：{name}")
+
+
+def build_lid(d: Path, threads=4):
+    import sherpa_onnx as so
+    cfg = so.SpokenLanguageIdentificationConfig(
+        whisper=so.SpokenLanguageIdentificationWhisperConfig(encoder=_f(d, "base-encoder*.onnx"), decoder=_f(d, "base-decoder*.onnx")),
+        num_threads=threads)
+    return so.SpokenLanguageIdentification(cfg)
+
+
+def decode(rec, wav):
+    s = rec.create_stream()
+    s.accept_waveform(SR, wav)
+    rec.decode_stream(s)
+    r = s.result
+    return r.text, getattr(r, "lang", "")
+
+
+def whisper_lang(lid, wav):
+    s = lid.create_stream()
+    s.accept_waveform(SR, wav)
+    return lid.compute(s)
+
+
+def estimate_snr(x, frame=400):
+    """粗估一段录音的信噪比（dB）：25 ms 一帧算能量，说话电平 = 第 90 百分位，底噪 = 第 10 百分位。
+    D-007L 实验：安静时用准但怕噪声的识别模型、嘈杂时换抗噪的（老挝语）。手机上也能算（只要帧能量排序）。"""
+    import numpy as np
+    n = len(x) // frame
+    if n < 5:
+        return None
+    e = (np.asarray(x[:n * frame], dtype=np.float64).reshape(n, frame) ** 2).mean(axis=1) + 1e-10
+    lo, hi = np.percentile(e, 10), np.percentile(e, 90)
+    return round(float(10 * np.log10(hi / lo)), 2)
+
+
+def quiet_pack(lang, x):
+    """这一段录音安静（估出信噪比 ≥ QUIET_SNR_DB）且这种语言有“安静时用”的模型时返回它，否则 None（同 App）"""
+    q = QUIET_PACKS.get(lang)
+    if q is None:
+        return None
+    snr = estimate_snr(x)
+    return q if snr is not None and snr >= QUIET_SNR_DB else None
+
+
+# ---------------------------------------------------------------- 收音切段（AudioCapture + PreRoll）
+VAD_THRESHOLD = 0.5
+VAD_SILENCE = 1.0          # Settings.DEFAULT_SILENCE
+PRE_ROLL = SR              # PRE_ROLL_SAMPLES
+PRE_ROLL_MIN = SR * 2 // 5  # PRE_ROLL_MIN_SEGMENT
+
+
+GATE_DB = 15.0        # 比这段话主体音量（帧能量第 90 百分位）低这么多的算背景
+GATE_BG_DB = 10.0     # 切掉的部分里最响的帧要比整段底噪高这么多（=真有旁人声音），否则不切
+GATE_HANG = 6         # 前后各留 6 帧（150 ms）不切，保护轻声开头和结尾的辅音
+# 整段比本次录音里最响的一段低这么多才丢（None = 不丢整段）。用户 12-17：“也不用这么严格，因为可能存在多人对话的情况”
+# → 默认不丢整段：第三个人自己说的一段话音量是他自己的，只切同一段里首尾明显更轻的部分
+GATE_DROP_DB = None
+# App 默认开（D-008L，SpeechRecognizer 识别前 AudioGate.trim）；E2E_GATE=0 关掉做对照
+GATE_ON = os.environ.get("E2E_GATE", "1") != "0"
+
+
+def gate_bounds(s, frame=400):
+    """一段录音按音量切旁人说话后保留的 [起, 止)（采样点）。规则见 loudness_gate；和 App 的 AudioGate.bounds 一致（AsrPostMirrorTest 核对）。
+    不到 4 帧返回 None（不切）。百分位按 numpy 默认的线性插值。"""
+    n = len(s) // frame
+    if n < 4:
+        return None
+    e = np.asarray(s[:n * frame], dtype=np.float64).reshape(n, frame)
+    db = 10 * np.log10((e * e).mean(axis=1) + 1e-10)
+    lv = float(np.percentile(db, 90))
+    on = np.nonzero(db >= lv - GATE_DB)[0]
+    a = max(0, int(on[0]) - GATE_HANG)
+    b = min(n, int(on[-1]) + 1 + GATE_HANG)
+    # 要切掉的那头里真有声音（比整段底噪高 GATE_BG_DB）才切；安静录音前后是静音，不动（m6gate2：干净中文切静音也会让识别结果变 ±0.7）
+    floor = float(np.percentile(db, 10))
+
+    def busy(seg):
+        return len(seg) > 0 and float(np.percentile(seg, 90)) >= floor + GATE_BG_DB
+    if not busy(db[:a]):
+        a = 0
+    if not busy(db[b:]):
+        b = n
+    return a * frame, (b * frame if b < n else len(s)), lv
+
+
+def loudness_gate(segs, frame=400):
+    """D-008L 旁边有人说话：手机拿在说话人嘴边，旁人的声音通常比主说话人低 10–20 dB。噪声矩阵里 talker 20 dB 时
+    插字率 12–19%（往前补的 1 秒、段尾里旁人的话被认出来）。做法（只按音量，不要声纹）：
+    1. 每段算 25 ms 帧能量（dB），主体音量 = 第 90 百分位；
+    2. 段首、段尾低于主体音量 GATE_DB 的帧切掉（前后留 GATE_HANG 帧），而且只在切掉的那头真有声音时才切；
+    3. （默认关）整段主体音量比所有段里最响的低 GATE_DROP_DB 的段丢掉——多人对话时会丢掉第三个人的话，所以不开。
+    返回新的段列表。"""
+    out, levels = [], []
+    for s in segs:
+        g = gate_bounds(s, frame)
+        if g is None:
+            out.append(s)
+            levels.append(None)
+            continue
+        out.append(s[g[0]:g[1]])
+        levels.append(g[2])
+    top = max([v for v in levels if v is not None], default=None)
+    if top is None or GATE_DROP_DB is None:
+        return out
+    return [s for s, v in zip(out, levels) if v is None or v >= top - GATE_DROP_DB]
+
+
+def vad_segments(x, vad_model, silence=VAD_SILENCE):
+    """返回 App 会交给识别的各段录音。说话检测给出的段短于 0.25 秒的丢掉；每段往前补最多 1 秒（不早于上一段结束；
+    本身短于 0.4 秒的不补）。录音结束时还没说完的半句也交出去（长于 0.5 秒）。"""
+    import sherpa_onnx as so
+    cfg = so.VadModelConfig()
+    cfg.silero_vad.model = vad_model
+    cfg.silero_vad.threshold = VAD_THRESHOLD
+    cfg.silero_vad.min_silence_duration = silence
+    cfg.silero_vad.min_speech_duration = 0.25
+    cfg.silero_vad.window_size = 512
+    cfg.silero_vad.max_speech_duration = 25
+    cfg.sample_rate = SR
+    cfg.num_threads = 1
+    vad = so.VoiceActivityDetector(cfg, buffer_size_in_seconds=180)
+    segs, prev_end = [], 0
+
+    def extend(st, sm):
+        nonlocal prev_end
+        last = prev_end
+        prev_end = st + len(sm)
+        fr = max(last, st - PRE_ROLL, 0)
+        if len(sm) < PRE_ROLL_MIN or fr >= st:
+            return sm
+        return np.concatenate([x[fr:st], sm])
+
+    def take(min_len):
+        while not vad.empty():
+            st, sm = vad.front.start, np.asarray(vad.front.samples, dtype=np.float32)
+            vad.pop()
+            full = extend(st, sm)
+            if len(sm) > min_len:
+                segs.append(full)
+
+    for i in range(0, len(x) - 511, 512):
+        vad.accept_waveform(x[i:i + 512])
+        take(SR // 4)
+    vad.flush()
+    take(SR // 2)
+    return segs
+
+
+# ---------------------------------------------------------------- 识别后处理（SpeechRecognizer.cleanup）
+_TAG = re.compile(r"<\|[^|]*\|>")
+_JA_CHARS = "぀-ヿ㐀-䶿一-鿿ｦ-ﾟ々、。？！0-9"
+_JA_INNER_SPACE = re.compile(f"(?<=[{_JA_CHARS}])\\s+(?=[{_JA_CHARS}])")
+
+
+def cleanup(text, lang):
+    t = _TAG.sub("", text).replace("<unk>", "").strip()
+    if lang == "ja":
+        t = _JA_INNER_SPACE.sub("", t)
+    if lang == "ms" and t and t[0].islower():
+        t = t[0].upper() + t[1:]
+    letters = [c for c in t if c.isalpha()]
+    mostly_upper = len(letters) >= 3 and sum(c.isupper() for c in letters) > len(letters) * 0.8
+    if not mostly_upper or lang in ("zh", "ja", "th", "ko", "lo", "hi"):
+        return t
+    low = t.lower()
+    return low[:1].upper() + low[1:]
+
+
+# ---------------------------------------------------------------- 英语后处理（EnglishAsrFixer）
+_I = re.I
+_NUM = r"(\d{3,4})"
+_AFTER = (r"(?=\s*(?:$|[.,;:!?)]|(?:a\.?m\.?|p\.?m\.?|and|but|or|so|then|if|when|is|was|tomorrow|today|tonight|sharp|"
+          r"instead|now|at|on|from|for|this|because)\b))")
+_TIME_RULES = [
+    re.compile(rf"\b(by|until|till|at|before|after)\s+{_NUM}\b{_AFTER}", _I),
+    re.compile(rf"\b(pushed back to|pushed to|moved to|delayed to|delayed until|delayed till|rescheduled to|rescheduled for|"
+               rf"brought forward to)\s+{_NUM}\b{_AFTER}", _I),
+    re.compile(rf"\b(on the)\s+{_NUM}\b(?=\s*(?:$|[.,;:!?)]|(?:flight|train|bus|ferry|one|and|but|or|so|if)\b))", _I),
+]
+_TIME_IS_WHEN = re.compile(rf"\b{_NUM}\b(?=\s+is when\b)", _I)
+_LABEL_BEFORE = re.compile(r"(?:flight|gate|room|number|no\.|row|seat|platform|track|bus|route|page|code|pin|extension|"
+                           r"ext\.|[#$€£¥])\s*$", _I)
+_UNIT_AFTER = re.compile(r"^\s*(?:%|percent|dollars?|bucks|euros?|pounds?|yuan|people|persons?|passengers?|miles?|"
+                         r"kilometers?|km|meters?|metres?|feet|foot|degrees?|times|years?|months?|weeks?|days?|hours?|"
+                         r"minutes?|seconds?|points?|pages?|grams?|kilos?|kg|lbs?|calories|[.:/-]?\d)", _I)
+_NAME_RULES = [
+    (re.compile(r"\bChicago('s)?,? (?:or|oh|o|a|all|of) ?hare\b", _I), r"Chicago\1 O'Hare"),
+    (re.compile(r"\b(?:oh|o) ?hare (airport|international)\b", _I), r"O'Hare \1"),
+]
+_MISHEARD = [
+    (re.compile(r"\b(listen|look|cheers|sorry|oi|g'day|no worries|nah|come on|see ya|alright|all right|right),? Nate\b", _I),
+     r"\1, mate"),
+    (re.compile(r"\b(buy|buys|buying|bought|purchase|purchases|purchased|purchasing|order|orders|ordered|ordering|sell|sells|"
+                r"selling|sold)( it| them| stuff| things)? in both\b(?!\s+(?:of\b|the\b|these\b|those\b|\w+s\b))", _I),
+     r"\1\2 in bulk"),
+    (re.compile(r"\b(maps?), (apps?)\b", _I), r"\1 \2"),
+    (re.compile(r"\bJo,? or not\b", _I), "joke or not"),
+    (re.compile(r"\b(gonna|wanna|gotta) to (?=[a-z])", _I), r"\1 "),
+    (re.compile(r"\bWhyd\b", _I), "Why'd"),
+]
+_ECHO_SUFFIX = re.compile(r"\b([A-Za-z]{2,}?)(ly|ing|[bcdgklmnpstvz]er)\2\b", _I)
+_ECHO_WORD = re.compile(r"\b([A-Za-z]{5,}) ([A-Za-z]{4,})\b")
+_ECHO_KEEP = {"where", "here", "there", "ever", "more"}
+_ING_WORDS = {"bring", "sting", "swing", "cling", "fling", "sling", "string", "spring", "wring", "thing", "sing", "ring",
+              "king", "wing", "ping", "ding", "zing"}
+
+
+def _drop_echoes(text):
+    def suf(m):
+        stem, tail = m.group(1), m.group(2)
+        word = (stem + tail).lower()
+        if tail.lower() == "ing" and any(word.endswith(w) for w in _ING_WORDS):
+            return m.group(0)
+        return stem + tail
+
+    def wd(m):
+        a, b = m.group(1), m.group(2)
+        if len(a) > len(b) and a.lower().endswith(b.lower()) and b.lower() not in _ECHO_KEEP:
+            return a
+        return m.group(0)
+
+    return _ECHO_WORD.sub(wd, _ECHO_SUFFIX.sub(suf, text))
+
+
+def _as_time(digits):
+    try:
+        n = int(digits)
+    except ValueError:
+        return None
+    h, m = n // 100, n % 100
+    if not (1 <= h <= 12 and 1 <= m <= 59):
+        return None
+    return f"{h}:{m:02d}"
+
+
+def english_fix(text):
+    if not text:
+        return text
+    t = text
+    for rx, rep in _NAME_RULES:
+        t = rx.sub(rep, t)
+    for rx, rep in _MISHEARD:
+        t = rx.sub(rep, t)
+    t = _drop_echoes(t)
+    if not any(c.isdigit() for c in t):
+        return t
+    times = []
+    for rx in _TIME_RULES:
+        def rep(m):
+            tm = _as_time(m.group(2))
+            if tm is None:
+                return m.group(0)
+            if m.group(2) not in times:
+                times.append(m.group(2))
+            return m.group(0)[:m.start(2) - m.start()] + tm
+        t = rx.sub(rep, t)
+    cur = t
+
+    def when(m):
+        tm = _as_time(m.group(1))
+        if tm is None or _LABEL_BEFORE.search(cur[:m.start()]):
+            return m.group(0)
+        if m.group(1) not in times:
+            times.append(m.group(1))
+        return tm
+    t = _TIME_IS_WHEN.sub(when, t)
+    for d in times:
+        tm = _as_time(d)
+        if tm is None:
+            continue
+        cur = t
+
+        def again(m, tm=tm, cur=cur):
+            before, after = cur[:m.start()], cur[m.end():]
+            if _LABEL_BEFORE.search(before) or _UNIT_AFTER.search(after):
+                return m.group(0)
+            return tm
+        t = re.sub(rf"(?<![\d:.]){d}(?![\d:])", again, t)
+    return t
+
+
+# ---------------------------------------------------------------- 中文同音纠错（ChineseHomophoneFixer，只对 SenseVoice 的中文结果）
+_zh = None
+
+
+def zh_fix(text, ctx_hot=False):
+    """SpeechRecognizer.fixZh：对话不在成人语境、这句自己也没有明确成人说法时（AdultContext.peek 为假）按 cold 规则纠错；
+    纠完若在成人语境，再做成人语境专用纠错。ctx_hot = 最近几句里有明确的成人话（AdultContext.windowActive）。"""
+    global _zh
+    if _zh is None:
+        sys.path.insert(0, str(HERE.parent / "bench"))
+        try:
+            import zh_correct  # noqa
+            _zh = zh_correct
+        except Exception as e:  # 依赖没装（pypinyin/jieba）：不纠错，报告里注明
+            print(f"  !! 中文同音纠错没加载（{e}），中文结果不纠错", flush=True)
+            _zh = False
+    if not _zh or not text:
+        return text
+    import adult_lexicon
+    hot = ctx_hot or adult_lexicon.is_adult(text, "zh")
+    fixed = _zh.correct_common(_zh.correct(text, cold=not hot)[0])
+    return _zh.correct_ctx(fixed) if (ctx_hot or adult_lexicon.is_adult(fixed, "zh")) else fixed
+
+
+def post(text, lang, pack, ctx_hot=False):
+    """SpeechRecognizer.recognize 里的后处理：cleanup → 英语规则 / 中文同音纠错（只对 SenseVoice）"""
+    t = cleanup(text, lang)
+    if lang == "en":
+        return english_fix(t)
+    if lang == "zh" and pack == M_SENSEVOICE and t:
+        return zh_fix(t, ctx_hot)
+    return t
+
+
+# ---------------------------------------------------------------- 自动模式判断语种
+def is_no_speech(code):
+    return re.sub(r"[<|>]", "", code or "").strip().lower() == "nospeech"
+
+
+_FILLERS = {"嗯", "呃", "额", "唔", "恩", "啊", "哼", "嗯嗯", "啊啊", "呃呃", "え", "あ", "ん", "う", "えー", "あー", "うー", "んー",
+            "ええと", "um", "uh", "hmm", "hm", "mm", "mhm", "erm", "er", "ah"}
+
+
+def is_unclear(text):
+    t = _TAG.sub("", text or "")
+    meaningful = [c for c in t if c.isalnum()]
+    if not meaningful:
+        return True
+    if len(meaningful) == 1:
+        c = meaningful[0]
+        han = "CJK UNIFIED" in unicodedata.name(c, "")
+        if not han or c in _FILLERS:
+            return True
+    words = [w for w in re.split(r"[^\w\u30fc]+", t.lower()) if w]
+    return bool(words) and all(w in _FILLERS for w in words)
+
+
+def pick_lang(code, text, a, b, last=None):
+    c = re.sub(r"[<|>]", "", code or "").strip().lower()
+    c = "zh" if c == "yue" else c
+    pair = [a, b]
+    for l in pair:
+        if l in SENSEVOICE_LANGS and l == c:
+            return l
+    for l in pair:
+        if l not in SENSEVOICE_LANGS:
+            return l
+    if any("぀" <= ch <= "ヿ" for ch in text):
+        by = "ja"
+    elif any("가" <= ch <= "힣" or "ᄀ" <= ch <= "ᇿ" or "㄰" <= ch <= "㆏" for ch in text):
+        by = "ko"
+    elif any("CJK UNIFIED" in unicodedata.name(ch, "") for ch in text):
+        by = "zh"
+    elif any(ch.isascii() and ch.isalpha() for ch in text):
+        by = "en"
+    else:
+        by = None
+    if by in pair:
+        return by
+    return b if last == a else a if last == b else b
+
+
+def pick_lang_whisper(code, a, b, last=None):
+    pair = [a, b]
+    c = (code or "").strip().lower()
+    mapped = {"hi": "hi", "ur": "hi", "ms": "ms", "id": "ms", "jw": "ms", "jv": "ms", "su": "ms", "lo": "lo",
+              "yue": "zh", "zh": "zh"}.get(c)
+    if c == "th":
+        mapped = "th" if "th" in pair else "lo"
+    if mapped is None and c in ("en", "ja", "vi", "ko"):
+        mapped = c
+    if mapped in pair:
+        return mapped
+    if c:
+        rare = [l for l in pair if l in WHISPER_LID_LANGS]
+        if len(rare) == 1:
+            return rare[0]
+    return b if last == a else a if last == b else b
+
+
+WHISPER_FAMILY = {"hi": {"hi", "ur"}, "lo": {"lo", "th", "km", "vi"}, "ms": {"ms", "id", "jw", "jv", "su"}}
+
+
+def needs_sv_check(whisper_code, a, b):
+    """SpeechRecognizer.needsSenseVoiceCheck：中文 + 老挝/印地/马来，Whisper 说的既不是中文也不是对方那一族 → 再问 SenseVoice"""
+    pair = [a, b]
+    if "zh" not in pair:
+        return False
+    other = next(l for l in pair if l != "zh")
+    if other not in WHISPER_LID_LANGS:
+        return False
+    c = (whisper_code or "").strip().lower()
+    return bool(c) and c not in ("zh", "yue") and c not in WHISPER_FAMILY.get(other, {other})
+
+
+def pick_lang_whisper_checked(whisper_code, sv_code, a, b, last=None):
+    """SpeechRecognizer.pickLangWhisperChecked（D-006L）。只认 SenseVoice 标“中文”，不认“粤语”：
+    老挝语录音 Whisper 判偏时 SenseVoice 大多标成粤语（lid_bench：老挝 外放/嘈杂 91.5/88.3 → 93.1/91.4，中文只差 0–0.4）"""
+    if needs_sv_check(whisper_code, a, b):
+        sv = re.sub(r"[<|>]", "", sv_code or "").strip().lower()
+        if sv == "zh":
+            return "zh"
+    return pick_lang_whisper(whisper_code, a, b, last)
+
+
+def needs_whisper_assist(a, b):
+    """这一对语言的自动模式要不要用 Whisper 复核：一方是越南语/泰语，另一方是 SenseVoice 能判断的语言"""
+    pair = [a, b]
+    return any(l in WHISPER_ASSIST_LANGS for l in pair) and any(l in SENSEVOICE_LANGS for l in pair)
+
+
+def pick_lang_assisted(code, text, whisper_code, a, b, last=None):
+    """SpeechRecognizer.pickLangAssisted：先按 SenseVoice 的标签判断（pick_lang）；
+    判成越南语/泰语一方就定了；判成中/英/日/韩一方时，Whisper 认出是越南语/泰语（或常和泰语混的老挝/高棉/缅甸语，
+    另一方不是越南语时再加越南语）才改判。"""
+    base = pick_lang(code, text, a, b, last)
+    if not needs_whisper_assist(a, b) or base not in SENSEVOICE_LANGS:
+        return base
+    pair = [a, b]
+    x = next(l for l in pair if l in WHISPER_ASSIST_LANGS)
+    w = (whisper_code or "").strip().lower()
+    if x == "vi":
+        near = {"vi"}
+    else:
+        near = {"th", "lo", "km", "my"} | (set() if "vi" in pair else {"vi"})
+    return x if w in near else base
+
+
+def has_arabic_script(text):
+    return sum("؀" <= c <= "ۿ" or "ݐ" <= c <= "ݿ" for c in text or "") >= 2
+
+
+# ---------------------------------------------------------------- 一轮说话里几段识别结果拼接（SpeechHold.join）
+_KEEP_END = "？！?!，、,;；:：…—-"
+_FULL_STOPS = "。.．｡।"
+
+
+def _broken_tail(head, b):
+    ml = re.search(r"([A-Za-zÀ-˿']+)$", head)
+    mf = re.match(r"([A-Za-zÀ-˿']+)", b)
+    if not ml or not mf:
+        return 0
+    last, first = ml.group(1), mf.group(1)
+    if len(first) < 2 or len(first) >= len(last) or len(first) > 12:
+        return 0
+    return len(first) if last.lower().endswith(first.lower()) else 0
+
+
+def join_two(a, b, lang):
+    a, b = a.strip(), b.strip()
+    if not a:
+        return b
+    if not b:
+        return a
+    head = a.rstrip(_FULL_STOPS + " \t\n")
+    if not head:
+        return b
+    cut = _broken_tail(head, b)
+    if cut > 0:
+        b = b[cut:].lstrip(" \t\n,.")
+        return a if not b else f"{head} {b}"
+    keep = head[-1] in _KEEP_END
+    if lang == "zh":
+        return head + ("" if keep else "，") + b
+    if lang == "ja":
+        return head + ("" if keep else "、") + b
+    if lang in ("th", "lo"):
+        return f"{head} {b}"
+    return head + (" " if keep else ", ") + b
+
+
+def join_recognized(texts, lang):
+    good = [t for t in texts if not is_unclear(t)]
+    if not good:
+        return texts[0] if texts else ""
+    out = good[0]
+    for t in good[1:]:
+        out = join_two(out, t, lang)
+    return out

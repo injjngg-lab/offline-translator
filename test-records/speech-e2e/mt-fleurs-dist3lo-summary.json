@@ -1,0 +1,46 @@
+{
+ "dist-s2lo2g-ctx": {
+  "lo2zh@dlg": {
+   "comet": 73.82,
+   "chrf": 17.2,
+   "ms": 2205.61,
+   "n_gen": 9.93,
+   "decode_ms": 337.48,
+   "prefill_ms": 1863.04,
+   "n": 120,
+   "ms_per_tok": 34.0
+  },
+  "zh2lo@dlg": {
+   "comet": 65.05,
+   "chrf": 31.44,
+   "ms": 3876.97,
+   "n_gen": 94.54,
+   "decode_ms": 3347.9,
+   "prefill_ms": 476.95,
+   "n": 120,
+   "ms_per_tok": 35.4
+  }
+ },
+ "selfq4g-ctx": {
+  "lo2zh@dlg": {
+   "comet": 77.71,
+   "chrf": 23.55,
+   "ms": 3681.64,
+   "n_gen": 11.78,
+   "decode_ms": 460.18,
+   "prefill_ms": 3214.13,
+   "n": 120,
+   "ms_per_tok": 39.1
+  },
+  "zh2lo@dlg": {
+   "comet": 61.24,
+   "chrf": 19.87,
+   "ms": 4327.74,
+   "n_gen": 85.61,
+   "decode_ms": 3492.3,
+   "prefill_ms": 779.25,
+   "n": 120,
+   "ms_per_tok": 40.8
+  }
+ }
+}
