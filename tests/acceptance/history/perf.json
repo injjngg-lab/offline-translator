@@ -879,6 +879,37 @@
      "unit": "ms"
     }
    }
+  },
+  {
+   "round": "D-013",
+   "date": "2026-12-18",
+   "source": "host-scorer",
+   "commit": "",
+   "ref": null,
+   "wavs": null,
+   "note": "亲密对话里每句平均花在看上下文打分上的时间（本机同程序，D-012 每句 e5-small 8.0 ms / 越南 e5-base 17.1 ms，改前每句都打）：词表已认定是成人话的句子不再打分，亲密对话里省掉 英 23%、中 40%、泰 27%、老挝 27%、越 27% 的打分；入口结果逐句不变",
+   "metrics": {
+    "scorer_intimate_dlg_avg_ms_en": {
+     "value": 6.1,
+     "unit": "ms"
+    },
+    "scorer_intimate_dlg_avg_ms_zh": {
+     "value": 4.8,
+     "unit": "ms"
+    },
+    "scorer_intimate_dlg_avg_ms_th": {
+     "value": 5.9,
+     "unit": "ms"
+    },
+    "scorer_intimate_dlg_avg_ms_lo": {
+     "value": 5.8,
+     "unit": "ms"
+    },
+    "scorer_intimate_dlg_avg_ms_vi": {
+     "value": 12.5,
+     "unit": "ms"
+    }
+   }
   }
  ]
 }
