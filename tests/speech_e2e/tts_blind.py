@@ -366,6 +366,61 @@ def do_eval(args):
         make_pack(args, sets)
 
 
+def do_score(args):
+    """给合成流程的小样打自然度代理分（UTMOS、DNSMOS）：读 {dir}/manifest.jsonl，写 {dir}/quality.json。
+    D-011 第 6 项：比较中/日/韩/印地几种“引擎 × 参考音色”组合用；回听错误率、语速、实时率在 stats.json 里已有。
+    UTMOS 是拿英语/日语评分数据训的，别的语言只能横向比同一语言里的几种组合，不能跨语言比。"""
+    import numpy as np
+    import soundfile as sf
+    import torch
+    torch.set_num_threads(os.cpu_count() or 4)
+    utmos = torch.hub.load("tarepan/SpeechMOS:v1.2.0", "utmos22_strong", trust_repo=True)
+    for k in [k for k in sys.modules if k == "speechmos" or k.startswith("speechmos.")]:
+        del sys.modules[k]
+    sys.path[:] = [p for p in sys.path if "SpeechMOS" not in p]
+    from speechmos import dnsmos
+    man = synth.read_jsonl(os.path.join(args.dir, "manifest.jsonl"))
+    listen = {r["id"]: r for r in synth.read_jsonl(os.path.join(args.dir, "listen.jsonl"))}
+    rows = []
+    for m in man:
+        x, sr = sf.read(os.path.join(args.dir, m["wav"]), dtype="float32", always_2d=True)
+        x = x.mean(axis=1)
+        if sr != 16000:
+            x, sr = synth_resample(x, sr, 16000), 16000
+        with torch.inference_mode():
+            u = float(utmos(torch.from_numpy(x).unsqueeze(0), sr)[0])
+        dn = dnsmos.run(np.clip(x, -1, 1), sr=16000)
+        h = listen.get(m["id"]) or {}
+        rows.append({"id": m["id"], "style": m.get("style"), "say": m.get("say"), "voice": m.get("voice"),
+                     "rate": m.get("rate"), "dur": m.get("dur"), "tdur": round(float(trimmed_dur(x, sr)), 2),
+                     "utmos": round(u, 3), "ovrl": round(float(dn["ovrl_mos"]), 3), "sig": round(float(dn["sig_mos"]), 3),
+                     "p808": round(float(dn["p808_mos"]), 3), "err": h.get("err"), "n": h.get("n"), "hyp": h.get("hyp"),
+                     "text": m.get("text")})
+
+    def agg(rs):
+        if not rs:
+            return None
+        en_ = sum((r["err"] or 0) * (r["n"] or 0) for r in rs)
+        n_ = sum(r["n"] or 0 for r in rs)
+        return {"n": len(rs), "utmos": round(float(np.mean([r["utmos"] for r in rs])), 2),
+                "ovrl": round(float(np.mean([r["ovrl"] for r in rs])), 2),
+                "sig": round(float(np.mean([r["sig"] for r in rs])), 2),
+                "p808": round(float(np.mean([r["p808"] for r in rs])), 2),
+                "listen_err": round(100.0 * en_ / n_, 1) if n_ else None,
+                "sec": round(sum(r["tdur"] for r in rs), 1)}
+
+    out = {"all": agg(rows), "intimate": agg([r for r in rows if r["style"] in synth.INTIMATE_CATS]),
+           "other": agg([r for r in rows if r["style"] not in synth.INTIMATE_CATS]), "rows": rows}
+    sp = os.path.join(args.dir, "stats.json")
+    if os.path.exists(sp):
+        with open(sp, encoding="utf-8") as f:
+            st = json.load(f)
+        out["model"], out["rtf"] = st.get("model"), st.get("rtf")
+    with open(os.path.join(args.dir, "quality.json"), "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=1, default=float)
+    print("小样自然度代理分：" + json.dumps({k: v for k, v in out.items() if k != "rows"}, ensure_ascii=False), flush=True)
+
+
 def make_pack(args, sets):
     """小样包：pack/句子NN/{A,B,…}.wav，每句各款顺序独立打乱；对照表放 pack-key/（另存，别先看）。"""
     rng = random.Random(SEED)
@@ -408,6 +463,8 @@ def main():
     p.add_argument("--out", default="out")
     p.add_argument("--n", type=int, default=0)
     p.add_argument("--steps", type=int, default=16)
+    p = sub.add_parser("score")
+    p.add_argument("--dir", required=True)
     p = sub.add_parser("eval")
     p.add_argument("--in", dest="indir", default="out")
     p.add_argument("--refs", default="refs")
@@ -421,6 +478,8 @@ def main():
         return refs(a)
     if a.cmd == "synth":
         return do_synth(a)
+    if a.cmd == "score":
+        return do_score(a)
     return do_eval(a)
 
 
