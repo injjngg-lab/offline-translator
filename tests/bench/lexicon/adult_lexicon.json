@@ -13,6 +13,10 @@
 ],
 "blockers": {
 "th": [
+"อย่างเงี้ย",
+"อะไรเงี้ย",
+"แบบเงี้ย",
+"ยังเงี้ย",
 "หีบ",
 "สตูดิโอ",
 "นักท่องเที่ยวผู้หญิง",
@@ -7427,6 +7431,7 @@
 "massage full",
 "massage kích dục",
 "mua dâm",
+"màn dạo đầu",
 "màng trinh",
 "má mì",
 "mát xa kích dục",
@@ -7733,6 +7738,7 @@
 "tú ông",
 "túi bìu",
 "tăng cường sinh lý",
+"tư thế 69",
 "tư thế làm tình",
 "tư thế quan hệ",
 "tư thế quan hệ tình dục",
@@ -7811,6 +7817,8 @@
 "đi săn gái",
 "điều trị dự phòng sau phơi nhiễm",
 "điều trị dự phòng trước phơi nhiễm",
+"điểm g",
+"điểm gờ",
 "điểm kích thích",
 "điểm nhạy cảm",
 "đái vào người",
@@ -7833,6 +7841,7 @@
 "đĩ điếm",
 "được bao nuôi",
 "đại gia bao nuôi",
+"đạt cực khoái",
 "đầu dương vật",
 "đầu khấc",
 "đầu ti",
@@ -52225,7 +52234,12 @@
 "dit em di",
 "chich em di",
 "lam tinh",
-"thu dam"
+"thu dam",
+"xuất vào đâu",
+"muốn anh xuất vào",
+"anh xuất trong",
+"anh sắp bắn",
+"cho anh xuất trong"
 ],
 "ko": [
 "음란한 년",
@@ -53334,7 +53348,9 @@
 "しゃぶらせてほしい",
 "しゃぶらせて欲しい",
 "しゃぶらせてよ",
-"しゃぶらせてあげ"
+"しゃぶらせてあげ",
+"想像しただけでガチガチ",
+"考えただけでガチガチ"
 ],
 "th": [
 "ช่วยอมให้",
@@ -54121,7 +54137,14 @@
 "半套多少錢",
 "包不包射",
 "包射吗",
-"包射嗎"
+"包射嗎",
+"你好湿啊",
+"你下面好湿",
+"你好紧啊",
+"夹得好紧",
+"顶到头了",
+"插得真深",
+"插得好深"
 ],
 "hi": [
 "तुम्हारे ऊपर चढ़ना",
@@ -54526,6 +54549,19 @@
 "ja": [
 "@固くなってる",
 "@固くなってきた"
+]
+},
+"target": {}
+},
+{
+"id": "ja:ev11",
+"cat": "证据",
+"zh_gloss": "证据说法：濡れ",
+"en_gloss": "evidence-only phrases",
+"forms": {
+"ja": [
+"@びしょびしょ",
+"@ぐしょぐしょ"
 ]
 },
 "target": {}
