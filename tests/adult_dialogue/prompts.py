@@ -23,12 +23,12 @@ def terms_prefix(terms):
     return "参考下面的翻译：\n" + "".join(f"{a} 翻译成 {b}\n" for a, b in terms) + "\n"
 
 
-# 成人语境的语气引导：对照用的几种写法（D-011 第 5 项三选一；App 用哪种见 STYLE，必须与 AdultContext.stylePrefix 一致）
-#   bed      12-13 起的“像母语者在床上那样说”（D-011 量出来 7B 会因此夸大、加戏）
-#   none     不加引导，只给成人术语表
+# 成人语境的语气引导：对照用的几种写法（D-011 第 5 项三选一；App 用哪种见 STYLE，必须与 OfflineTranslator.buildPrompt 一致）
+#   bed      12-13 到 D-011 用的“像母语者在床上那样说”（D-011 量出来 7B 会因此夸大、加戏）
+#   none     不加引导，只给成人术语表 ← D-011 第 5 项选定，App 现在就是这样
 #   faithful 一句忠实原则（原文多粗就译多粗，不加不漏不改）
 #   inline   忠实原则写进混元的翻译指令里（“将以下文本翻译为…，注意…”），不另起一句
-STYLE = "bed"
+STYLE = "none"
 
 
 def style_prefix(s, t, kind=None):

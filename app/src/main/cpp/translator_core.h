@@ -68,7 +68,7 @@ private:
     std::atomic<bool> cancel_{false};
     std::mutex mu_;
     Stats stats_;
-    // KV 缓存里留几份提示词：对话里两个人来回说，中→外、外→中的提示词开头（成人语气引导、说明）不一样，
+    // KV 缓存里留几份提示词：对话里两个人来回说，中→外、外→中的提示词开头（译成哪种语言的说明）不一样，
     // 只留一份时每换一次方向前缀就作废；按“谁的公共前缀最长、平手用最久没用的”在几份里挑一份接着用。
     static constexpr int kSlots = 2;
     struct Slot {

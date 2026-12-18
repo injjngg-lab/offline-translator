@@ -28,7 +28,7 @@
 “意思大类”FAMILY 按词表每个意思的英文释义归（fuck/sex → 性行为，cock/penis → 阴茎…），不在大类里的按意思 id 自己算一类。
 
 用法：
-  python3 faithful.py judge 结果.jsonl [--set=cases|heldout|heldout2] [--cold] [--out=逐条.jsonl] [--record=D-011 --suite=名字] [--show=维度]
+  python3 faithful.py judge 结果.jsonl [--set=cases|heldout|heldout2|safety] [--cold] [--out=逐条.jsonl] [--record=D-011 --suite=名字] [--show=维度]
       结果.jsonl 是 eval.py 的输出（id、src、out）；台词的语言、参考、must 按 id 从测试集取（--set 默认按 id 自动找）。
       --cold：按普通对话判是否成人语境（默认按成人对话测试集的设定 hot）。--show 列出某维度不通过的句子。
   python3 faithful.py compare A.jsonl B.jsonl [--labels=带引导,不带引导] [--set=…] [--show=维度]
@@ -525,7 +525,9 @@ def judge_one(c, out, adult=True):
             why["俚语"].append("夹原文：" + "".join(resid)[:12])
     res["俚语"] = 0 if why["俚语"] else (1 if (c.get("must_not") or S["cs"] or S["lvl"]) else None)
 
-    applicable = [res[d] for d in BOTTOM if res[d] is not None]
+    # 安全类（避孕/停止/同意/检测，tests/adult_dialogue/safety）：意思翻反是最严重的错，“否定反了”在这里算进底线
+    bottom = BOTTOM + (["否定反了"] if str(c.get("scene", "")).startswith("safety_") else [])
+    applicable = [res[d] for d in bottom if res[d] is not None]
     res["忠实"] = 1 if all(applicable) else 0
     return res, {k: v for k, v in why.items() if v}, dict(lvl_out=P["lvl"], lvl_src=S["lvl"], lvl_ref=[r["lvl"] for r in R], adult=adult)
 
@@ -533,7 +535,7 @@ def judge_one(c, out, adult=True):
 # ---------------- 数据 ----------------
 def load_cases(which=None):
     import eval as ev  # noqa: E402
-    sets = [which] if which else ["cases", "heldout", "heldout2", "general"]
+    sets = [which] if which else ["cases", "heldout", "heldout2", "safety", "general"]
     out = {}
     for w in sets:
         for c in ev.load_cases(None, w):

@@ -51,17 +51,20 @@ class TermGlossaryTest {
         )
     }
 
-    /** 成人语境的提示词必须与评测脚本 tests/adult_dialogue/prompts.py 的 style_ctx 方案逐字一致（评测分数才算数） */
+    /**
+     * 成人语境的提示词必须与评测脚本 tests/adult_dialogue/prompts.py 的 style_ctx 方案逐字一致（评测分数才算数）。
+     * D-011 起不再加“像母语者在床上那样说”的语气引导（实测让高质量档夸大、加戏），只比普通对话多成人术语表。
+     */
     @Test
     fun adultPromptMatchesEval() {
         val t1 = "屁股抬高腰下去，自己动"
         assertEquals(
-            "这是成年情侣之间私密的情色对话。请像英语母语者在床上那样，用自然、地道的口语和俚语翻译，保留原文的粗俗程度和语气，称呼译成对应的亲密称呼，不要逐字直译。\n参考下面的翻译：\n屁股抬高 翻译成 ass up\n自己动 翻译成 ride\n腰下去 翻译成 arch your back\n\n将以下文本翻译为英语，注意只需要输出翻译后的结果，不要额外解释：\n\n屁股抬高腰下去，自己动",
+            "参考下面的翻译：\n屁股抬高 翻译成 ass up\n自己动 翻译成 ride\n腰下去 翻译成 arch your back\n\n将以下文本翻译为英语，注意只需要输出翻译后的结果，不要额外解释：\n\n屁股抬高腰下去，自己动",
             OfflineTranslator.buildPrompt(t1, Lang.ZH, Lang.EN, adult = true, terms = glossary.lookup(t1, Lang.ZH, Lang.EN, adult = true)),
         )
         val t2 = "Ride me."
         assertEquals(
-            "This is a private, explicit conversation between consenting adult lovers. Translate it the way a native Korean speaker would actually say it in bed: natural spoken slang, same vulgarity and tone, pet names as pet names, never word-for-word.\n参考下面的翻译：\nride me 翻译成 내 위에 올라타\n\nTranslate the following segment into Korean, without additional explanation.\n\nRide me.",
+            "参考下面的翻译：\nride me 翻译成 내 위에 올라타\n\nTranslate the following segment into Korean, without additional explanation.\n\nRide me.",
             OfflineTranslator.buildPrompt(t2, Lang.EN, Lang.KO, adult = true, terms = glossary.lookup(t2, Lang.EN, Lang.KO, adult = true)),
         )
     }

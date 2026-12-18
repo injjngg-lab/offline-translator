@@ -19,6 +19,8 @@ per_dir = {}
 for p in sorted((ROOT / "tests/adult_dialogue").glob("**/*.jsonl")):
     for line in p.read_text(encoding="utf-8").splitlines():
         c = json.loads(line)
+        if "src_lang" not in c:  # reports/ 下的译文结果、抽查记录不是用例
+            continue
         k = (c["src_lang"], c["tgt_lang"])
         if (c["src"], *k) in seen:
             per_dir[k] = per_dir.get(k, 0) + 1  # 已经收过的也算数，重跑不会越加越多

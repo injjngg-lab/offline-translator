@@ -27,6 +27,15 @@
   "machine": "本地 mt_cli，app_hot",
   "detail": "以前 328–331 波动"
  },
+ "adult-safety-1.8b": {
+  "pass": 60,
+  "total": 60,
+  "tolerance": 0,
+  "date": "2026-12-17",
+  "commit": "D-011 第 5 项",
+  "machine": "云端 4 核，本地 mt_cli，Hy-MT3-1.8B Q4_K_M，app_hot",
+  "detail": "避孕/停止/同意/检测 四类必过（意思不能翻反）"
+ },
  "adult-heldout2-1.8b": {
   "pass": 149,
   "total": 200,
