@@ -49,3 +49,14 @@ def build(variant, text, s, t):
     if variant == "style_ctx":
         return style_prefix(s, t) + terms_prefix(cterms) + base(text, s, t)
     raise SystemExit("未知方案 " + variant)
+
+
+def milmmt_prompt(text, src, tgt):
+    """小米 MiLMMT-46（App 的老挝语专用模型 ModelCatalog.MT_LO）模型卡格式；和 OfflineTranslator.milmmtPrompt 逐字一致。"""
+    sn, tn = LANGS[src][1], LANGS[tgt][1]
+    return f"Translate this from {sn} to {tn}:\n{sn}: {text}\n{tn}:"
+
+
+def unusable(out, src):
+    """译文不能用：空的或和原文一样（App: OfflineTranslator.unusable，老挝语专用模型这样时换混元重翻）"""
+    return not out.strip() or out.strip() == src.strip()

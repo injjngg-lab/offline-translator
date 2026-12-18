@@ -271,19 +271,22 @@ object ModelCatalog {
     )
 
     /**
-     * 中译老挝专用翻译模型（D-009L）：Hy-MT3-1.8B 用 7B 当老师、只拿中→老挝口语对话译文微调（tests/distill，mt-distill.yml），
-     * 再量化成 Q4_K_M。口语对话 120 句中→老挝 COMET 61.2→65.1（s2lo2）、还快约 10%；老挝→中会变差，所以**只用在中→老挝**，
-     * 而且只在普通对话、本来就由 1.8B 翻的时候用（高质量档的 7B 中→老挝 83.8 分，比它好，长句/亲密句照旧给 7B）。
-     * 选了老挝语才下载；没下载时一切照旧。见 OfflineTranslator.pick。
+     * 老挝语专用翻译模型（D-009L）：小米 MiLMMT-46-4B（Gemma3 底座，46 语含老挝），mradermacher 的 Q4_K_M 量化（约 2.5 GB）。
+     * 第 2 批实测（口语对话 120 句/方向 + 亲密台词，COMET，裸跑）：老挝→中 87.2（1.8B 77.0、7B 82.9），中→老挝 83.4（1.8B 69.5、7B 84.4），
+     * 每句约 2.1 秒（1.8B 翻老挝 4–5 秒）。老挝→中一律用它；中→老挝在本来由 1.8B 翻时用它，7B 照旧。没有去审查版，实测不拒译。
+     * 选了老挝语才下载；没下载时一切照旧。见 OfflineTranslator.pick。取代 12-17 的中译老挝微调 1.8B（s2lo2，65.1 分）。
      */
-    val MT_ZH2LO = ModelPack(
-        "mt-zh2lo", "离线翻译：中译老挝专用（Hy-MT3-1.8B 老挝微调）", 1130,
-        listOf(RemoteFile("https://github.com/injjngg-lab/offline-translator/releases/download/speech-e2e/distill-s2lo2-q4km.gguf", false, "mt-zh2lo-s2lo2.gguf")),
-        note = "基础模型腾讯混元 Hy-MT3-1.8B（Apache-2.0），本项目微调",
+    val MT_LO = ModelPack(
+        "mt-lo", "离线翻译：老挝语专用（小米 MiLMMT-46-4B）", 2490,
+        listOf(RemoteFile("https://huggingface.co/mradermacher/MiLMMT-46-4B-v1.0-GGUF/resolve/main/MiLMMT-46-4B-v1.0.Q4_K_M.gguf", false, "mt-lo-milmmt46-4b-q4km.gguf")),
+        note = "小米 MiLMMT-46-4B（Gemma 3 许可），量化 mradermacher",
     )
 
+    /** 已不用的老挝语专用模型目录（12-17 的中译老挝微调 1.8B），启动时删掉 */
+    const val OBSOLETE_MT_ZH2LO_ID = "mt-zh2lo"
+
     /** 这组语言额外要下载的专用翻译模型（现在只有老挝语） */
-    fun mtExtraPacksFor(langs: Collection<Lang>): List<ModelPack> = if (Lang.LO in langs) listOf(MT_ZH2LO) else emptyList()
+    fun mtExtraPacksFor(langs: Collection<Lang>): List<ModelPack> = if (Lang.LO in langs) listOf(MT_LO) else emptyList()
 
     /** 两个档位的翻译模型包 id：放在不同目录、不同文件名，切换档位不用删另一个 */
     const val MT_ID = "mt"
@@ -412,7 +415,7 @@ object ModelCatalog {
 
     fun allPacks(mtUrl: String) = allPacks(mtUrl, QualityTier.STANDARD)
 
-    /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS] 是可选下载；[MT_ZH2LO] 约 1.1 GB 不进 CI 模型清单 */
+    /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS] 是可选下载；[MT_LO] 约 2.5 GB 不进 CI 模型清单 */
     fun allPacks(mtUrl: String, tier: QualityTier): List<ModelPack> =
-        listOf(VAD) + allAsrPacks(tier) + listOf(mtPackFor(tier, mtUrl), MT_ZH2LO, INTIMACY_FT, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS)
+        listOf(VAD) + allAsrPacks(tier) + listOf(mtPackFor(tier, mtUrl), MT_LO, INTIMACY_FT, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS)
 }

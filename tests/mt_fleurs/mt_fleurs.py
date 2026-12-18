@@ -141,7 +141,7 @@ def make_prompt(variant, src, s, t, ctx):
     # D-009L 每语挑最好的翻译模型（R34）：别家翻译模型用它们自己的官方提示词（不带上文）
     sn, tn = prompts.LANGS[s][1], prompts.LANGS[t][1]
     if variant == "milmmt":   # 小米 MiLMMT-46（Gemma3 底座，46 语含老挝）模型卡的格式
-        return f"Translate this from {sn} to {tn}:\n{sn}: {src}\n{tn}:"
+        return prompts.milmmt_prompt(src, s, t)
     if variant == "tg":       # Google TranslateGemma 模型卡的格式
         return (f"You are a professional {sn} ({s}) to {tn} ({t}) translator. Your goal is to accurately convey the meaning and "
                 f"nuances of the original {sn} text while adhering to {tn} grammar, vocabulary, and cultural sensitivities.\n"

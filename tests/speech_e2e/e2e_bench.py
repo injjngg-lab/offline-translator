@@ -338,12 +338,14 @@ def cmd_mt(a):
         ctx = prev if adult else [p for p in prev if not adult_lexicon.is_adult(p, lang)]
         ctx = [tail(p) for p in ctx[-2:]] if a.context else []
         out = []
-        # App 同款（OfflineTranslator.pick）：中→老挝的普通对话交给中译老挝专用模型（--model-zh2lo，没给就不分）
-        lo = bool(a.model_zh2lo) and lang == "zh" and tgt == "lo" and not adult
+        # App 同款（OfflineTranslator.pick）：老挝语专用模型（--model-lo，没给就不分）——老挝→中一律用它，
+        # 中→老挝在主模型是 1.8B（不大于 3GB）时用它；用它时按 MiLMMT 模型卡格式、不带术语表和上文
+        small = os.path.getsize(a.model) <= 3 * 1024 ** 3
+        lo = bool(a.model_lo) and ((lang == "lo" and tgt == "zh") or (lang == "zh" and tgt == "lo" and small))
         for x in segs:
             pre = (prompts.style_prefix(lang, tgt) if adult else "") + prompts.terms_prefix(
                 adult_lexicon.glossary(x, lang, tgt, adult=adult))
-            out.append((ctx_prompt(pre, x, lang, tgt, ctx), lo))
+            out.append((ctx_prompt(pre, x, lang, tgt, ctx), lo, prompts.milmmt_prompt(x, lang, tgt) if lo else None, x))
         return adult, segs, out
 
     # 印地语被写成乌尔都文：先让翻译模型改写成天城文（App: OfflineTranslator.urduToHindi）
@@ -381,9 +383,16 @@ def cmd_mt(a):
     print(f"== {lang}→{sorted({r['tgt'] for r in rows})}：{len(rows)} 条识别结果，翻译请求 {len(jobs)} 个（正确原文 {len(gold_cache)} 句）", flush=True)
     outs = [None] * len(jobs)
     for use_lo in (False, True):
-        idx = [i for i, (_, lo) in enumerate(jobs) if lo == use_lo]
-        got = run_cli(a, [jobs[i][0].replace("\n", "\\n") for i in idx], a.model_zh2lo if use_lo else None)
+        idx = [i for i, j in enumerate(jobs) if j[1] == use_lo]
+        got = run_cli(a, [jobs[i][2 if use_lo else 0].replace("\n", "\\n") for i in idx], a.model_lo if use_lo else None)
         for i, o in zip(idx, got):
+            outs[i] = o
+    # 老挝语专用模型给空/原样返回的，换主模型重翻（App: OfflineTranslator.unusable）
+    redo = [i for i, j in enumerate(jobs) if j[1] and prompts.unusable(clean(outs[i]["out"]), j[3])]
+    if redo:
+        print(f"  老挝语专用模型不能用的 {len(redo)} 段换主模型重翻", flush=True)
+        for i, o in zip(redo, run_cli(a, [jobs[i][0].replace("\n", "\\n") for i in redo])):
+            o["total_ms"] += outs[i]["total_ms"]
             outs[i] = o
     res, k = [], 0
     for kind, ref, adult, n, tgt in meta:
@@ -710,7 +719,8 @@ def main():
     p.add_argument("--lang", required=True)
     p.add_argument("--mt-cli", required=True)
     p.add_argument("--model", required=True)
-    p.add_argument("--model-zh2lo", default="", help="中译老挝专用模型（App 的 ModelCatalog.MT_ZH2LO）：中→老挝普通对话用它翻")
+    p.add_argument("--model-lo", "--model-zh2lo", dest="model_lo", default="",
+                   help="老挝语专用翻译模型（App 的 ModelCatalog.MT_LO，MiLMMT-46-4B）：老挝→中、以及 1.8B 档的中→老挝用它翻")
     p.add_argument("--out", required=True)
     p.add_argument("--threads", type=int, default=os.cpu_count() or 4)
     p.add_argument("--mt-tiers", default="standard")
