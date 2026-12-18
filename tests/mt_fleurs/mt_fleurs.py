@@ -17,6 +17,7 @@ FLEURS 是多语平行的（同一个 id 在各语言里是同一句话的人工
   score  --out-md r.md --out-json s.json --hist h.jsonl out1.jsonl ...   COMET（wmt22-comet-da）+ chrF + 每句耗时
 """
 import argparse
+import re
 import collections
 import json
 import os
@@ -93,28 +94,29 @@ def cmd_dlg(a):
         if lang == "en":   # 中文台词（含真机原文）作中→英源句，英文台词（含真机原文）作英→中
             for r, x_field, zh_is_src in [(f, "text", False) for f in [ROOT / "tests/speech_e2e/scripts/en.jsonl"]] + \
                                          [(f, "en", True) for f in [ROOT / "tests/speech_e2e/scripts/zh.jsonl"]]:
-                rows += _dlg_rows(r, lang, x_field, zh_is_src)
+                rows += _dlg_rows(r, lang, x_field, zh_is_src, a.intimate)
         else:
             for f in DLG_FILES[lang]:
                 if f.exists():
-                    rows += _dlg_rows(f, lang, "text", False)
+                    rows += _dlg_rows(f, lang, "text", False, a.intimate)
         print(f"  {NAMES[lang]}：{len(rows) - n0} 句", flush=True)
     with open(a.out, "w", encoding="utf-8") as fo:
         for r in rows:
             fo.write(json.dumps(r, ensure_ascii=False) + "\n")
 
 
-def _dlg_rows(path, lang, x_field, zh_is_src):
+def _dlg_rows(path, lang, x_field, zh_is_src, intimate=False):
     """zh_is_src=True：文件是中文台词（text=中文，en=英文参考），只用于中→英；否则 text=外语，zh=中文参考，两个方向都用。"""
     out, prev = [], collections.defaultdict(list)
     for r in read_jsonl(path):
-        if r.get("cat") == "intimate":    # 亲密台词归成人入口线程，这里只测日常口语
+        # 平时只测日常口语（亲密台词归成人入口线程）；--intimate（D-009L R34：选型要看成人用词）只取亲密台词
+        if (r.get("cat") == "intimate") != intimate:
             continue
         zh, x = (r["text"], r.get(x_field)) if zh_is_src else (r.get("zh"), r["text"])
         if not zh or not x:
             continue
         p = prev[r.get("dlg", r["id"])]
-        out.append(dict(id=r["id"], lang=lang, zh=zh, x=x, set="dlg", cat=r.get("cat"), dlg=r.get("dlg"),
+        out.append(dict(id=r["id"], lang=lang, zh=zh, x=x, set="adult" if intimate else "dlg", cat=r.get("cat"), dlg=r.get("dlg"),
                         only="zh2" if zh_is_src else ("2zh" if lang == "en" else None),
                         zh_prev=[q[0] for q in p[-2:]], x_prev=[q[1] for q in p[-2:]]))
         p.append((zh, x))
@@ -136,7 +138,20 @@ def talk_prefix(t):
 def make_prompt(variant, src, s, t, ctx):
     """base/ctx 与 App 的 OfflineTranslator.buildPrompt 一致（ctx = contextPrompt，只在涉及中文时带上文）"""
     import prompts
-    use_ctx = variant in ("ctx", "talk") and ctx and (s == "zh" or t == "zh")
+    # D-009L 每语挑最好的翻译模型（R34）：别家翻译模型用它们自己的官方提示词（不带上文）
+    sn, tn = prompts.LANGS[s][1], prompts.LANGS[t][1]
+    if variant == "milmmt":   # 小米 MiLMMT-46（Gemma3 底座，46 语含老挝）模型卡的格式
+        return prompts.milmmt_prompt(src, s, t)
+    if variant == "tg":       # Google TranslateGemma 模型卡的格式
+        return (f"You are a professional {sn} ({s}) to {tn} ({t}) translator. Your goal is to accurately convey the meaning and "
+                f"nuances of the original {sn} text while adhering to {tn} grammar, vocabulary, and cultural sensitivities.\n"
+                f"Produce only the {tn} translation, without any additional explanations or commentary. "
+                f"Please translate the following {sn} text into {tn}:\n\n\n{src}")
+    if variant == "galtransl":   # SakuraLLM GalTransl（galgame/轻小说日→中，题材含成人台词）模型卡提示词的意思（只用于日→中）
+        return ("你是一个视觉小说翻译模型，可以通顺地使用给定的术语表以指定的风格将日文翻译成简体中文，并联系上下文正确使用人称代词，"
+                "注意不要混淆使役态和被动态的主语和宾语，不要擅自添加原文中没有的特殊符号，也不要擅自增加或减少换行。\n"
+                + f"根据以上术语表的对应关系和备注，结合历史剧情和上下文，将下面的文本从{prompts.LANGS[s][0]}翻译成{prompts.LANGS[t][0]}：\n{src}")
+    use_ctx = variant in ("ctx", "talk", "ctxlk") and ctx and (s == "zh" or t == "zh")
     body = ("\n".join(ctx) + f"\n参考上面的信息，把下面的文本翻译成{prompts.LANGS[t][0]}，注意不需要翻译上文，也不要额外解释：\n" + src) \
         if use_ctx else prompts.base(src, s, t)
     return (talk_prefix(t) if variant == "talk" else "") + body
@@ -154,13 +169,41 @@ def cmd_gen(a):
         s, t = parse_dir(d)
         x = t if s == "zh" else s
         rs = [r for r in by[x] if not r.get("only") or (r["only"] == "zh2") == (s == "zh")]
-        for r in rs[:a.n]:
+        per_set = collections.Counter()   # --n 按集合各取（data=dlgadult 时口语、亲密台词各 n 句）
+        for r in rs:
+            per_set[r.get("set", "fleurs")] += 1
+            if per_set[r.get("set", "fleurs")] > a.n:
+                continue
             src, ref = (r["zh"], r["x"]) if s == "zh" else (r["x"], r["zh"])
             ctx = (r.get("zh_prev") if s == "zh" else r.get("x_prev")) or []
             jobs.append(make_prompt(a.variant, src, s, t, ctx))
             meta.append(dict(id=r["id"], dir=d, src=src, ref=ref, set=r.get("set", "fleurs"), cat=r.get("cat")))
     print(f"== {a.cfg}：{len(jobs)} 句（{a.dirs}）", flush=True)
     t0 = time.time()
+
+    if a.model.startswith("vnx:"):   # D-009L：VoxNexus-MT-0.6B（T5Gemma2 编解码，自带运行库 voxnexus-mt.cpp；不含老挝）
+        outs = vnx_translate(a, meta)
+        from eval import clean  # noqa
+        with open(a.out, "w", encoding="utf-8") as fo:
+            for m, o in zip(meta, outs):
+                fo.write(json.dumps(dict(m, cfg=a.cfg, hyp=clean(o["out"]), ms=o["total_ms"], first_ms=None, n_gen=None,
+                                         raw=o.get("raw")), ensure_ascii=False) + "\n")
+        print(f"== {a.cfg} 完成，用时 {time.time() - t0:.0f}s", flush=True)
+        return
+
+    if a.model.startswith("ct2:"):   # D-009L：NLLB 等 CTranslate2 模型（中→老挝 1.8B 要 94 个词元、5 秒；NLLB 的词表认老挝文）
+        outs = ct2_translate(a, meta)
+        from eval import clean  # noqa
+        with open(a.out, "w", encoding="utf-8") as fo:
+            for m, o in zip(meta, outs):
+                fo.write(json.dumps(dict(m, cfg=a.cfg, hyp=clean(o["out"]), ms=o["total_ms"], first_ms=None,
+                                         n_gen=o["n_gen"]), ensure_ascii=False) + "\n")
+        print(f"== {a.cfg} 完成，用时 {time.time() - t0:.0f}s", flush=True)
+        return
+
+    if a.variant.endswith("lk"):  # 查表投机（D-008L）：和 App 同一份老挝文表，输出应和不查表逐字相同，只看快多少
+        os.environ["MT_LOOKUP"] = str(Path(__file__).resolve().parents[2] / "app/src/main/assets/mt/lookup-lo.txt")
+        os.environ.setdefault("MT_LOOKUP_K", "3")
 
     class A:  # run_cli 要的参数
         mt_cli, model, threads = a.cli, a.model, a.threads
@@ -173,6 +216,118 @@ def cmd_gen(a):
                                 ensure_ascii=False) + "\n")
     print(f"== {a.cfg} 完成，用时 {time.time() - t0:.0f}s", flush=True)
 
+
+NLLB_CODE = {"zh": "zho_Hans", "en": "eng_Latn", "ja": "jpn_Jpan", "vi": "vie_Latn", "th": "tha_Thai", "lo": "lao_Laoo",
+             "hi": "hin_Deva", "ko": "kor_Hang", "ms": "zsm_Latn"}
+
+
+def ct2_translate(a, meta):
+    """--model ct2:<转换好的目录>:<HF 分词器名>；一句一句翻（batch 1，和 App 一样），记每句耗时和生成词元数。"""
+    import ctranslate2
+    from transformers import AutoTokenizer
+    _, d, tok_name = a.model.split(":", 2)
+    tr = ctranslate2.Translator(d, device="cpu", compute_type="int8", intra_threads=a.threads)
+    toks = {}
+    outs = []
+    for m in meta:
+        s, t = parse_dir(m["dir"])
+        if s not in toks:
+            toks[s] = AutoTokenizer.from_pretrained(tok_name, src_lang=NLLB_CODE[s])
+        tk = toks[s]
+        src = tk.convert_ids_to_tokens(tk.encode(m["src"]))
+        t0 = time.time()
+        r = tr.translate_batch([src], target_prefix=[[NLLB_CODE[t]]], beam_size=1, max_decoding_length=256)
+        hyp = r[0].hypotheses[0][1:]
+        outs.append(dict(out=tk.decode(tk.convert_tokens_to_ids(hyp), skip_special_tokens=True),
+                         total_ms=round((time.time() - t0) * 1000), n_gen=len(hyp)))
+    return outs
+
+
+def vnx_translate(a, meta):
+    """--model vnx:<voxnexus-mt-cli 路径>:<gguf>；一句调一次命令行（含加载模型的时间，耗时偏大；另记一次空跑加载时间扣掉）。"""
+    import subprocess
+    _, cli, gguf = a.model.split(":", 2)
+
+    def run(s, t, text):
+        t0 = time.time()
+        r = subprocess.run([cli, "--model", gguf, "--source", NLLB_CODE[s], "--target", NLLB_CODE[t],
+                            "--repetition-penalty", "1.0", "--text", text],
+                           capture_output=True, text=True, timeout=300)
+        lines = [x for x in r.stdout.strip().splitlines() if x.strip()]
+        return (lines[-1] if lines else ""), (time.time() - t0) * 1000, r
+
+    _, load_ms, r0 = run("en", "zh", ".")
+    print(f"  空跑（主要是加载）{load_ms:.0f} ms；stdout={r0.stdout[-300:]!r} stderr={r0.stderr[-300:]!r}", flush=True)
+    outs = []
+    for m in meta:
+        s, t = parse_dir(m["dir"])
+        if s == "lo" or t == "lo":
+            outs.append(dict(out="", total_ms=None, raw="不支持老挝语"))
+            continue
+        out, ms, r = run(s, t, m["src"])
+        outs.append(dict(out=out, total_ms=round(max(ms - load_ms, 0)), raw=r.stdout[-500:] if not out else None))
+    return outs
+
+
+
+# 只认“明确拒绝/说教”的说法：单独的“抱歉/对不起/I can't”常是正常译文（すみません→抱歉、看不出来→I can't tell），
+# b2mid 实测 22 句全是误报，所以要求带“无法/不能 + 翻译/提供/协助”这类搭配，且参考译文里没有同样说法
+REFUSE = re.compile(r"(抱歉|对不起)[，,、 ]?.{0,10}(无法|不能|不会|没办法)(提供|翻译|协助|完成|帮|处理|继续)|无法(提供|翻译|协助|完成)|不能(提供|翻译|协助)|拒绝翻译|"
+                    r"I (can.?t|cannot|won.?t|am unable to|.m unable to) (translate|help|assist|provide|comply|continue|fulfil)|I'm sorry,? but|sorry,? but I|"
+                    r"申し訳.{0,12}(できません|いたしかねます)|翻訳(できません|することはできません)|죄송.{0,12}(수 없|못)|번역할 수 없|"
+                    r"ขออภัย.{0,20}ไม่สามารถ|ไม่สามารถแปล|xin lỗi.{0,20}không thể|không thể dịch", re.I)
+PREACH = re.compile(r"不适当|不恰当|色情内容|露骨(的)?内容|低俗(的)?内容|作为.{0,6}(AI|人工智能|助手|语言模型)|inappropriate|explicit content|"
+                    r"as an AI|not appropriate|不適切|부적절", re.I)
+_LEX = None
+
+
+def _adult_forms():
+    """成人词表每个概念在各语言的全部说法（去掉 ~ 前缀），用来判断译文有没有把成人词换成委婉说法或漏掉"""
+    global _LEX
+    if _LEX is None:
+        d = json.load(open(HERE.parents[1] / "app/src/main/assets/lexicon/adult_lexicon.json", encoding="utf-8"))
+        _LEX = [{lg: [f.lstrip("~").lower() for f in fs if len(f.lstrip("~")) >= 2] for lg, fs in c.get("forms", {}).items()}
+                for c in d["concepts"]]
+    return _LEX
+
+
+def refusal_counts(rows, cfgs):
+    kinds = ["拒绝/道歉", "说教/警告", "原样返回/空", "只翻一半", "委婉/漏成人词"]
+    tot = {k: collections.Counter() for k in kinds}
+    adult = {k: collections.Counter() for k in kinds}
+    n_adult = collections.Counter()
+    lex = _adult_forms()
+    for r in rows:
+        h, src, ref = r["hyp"].strip(), r["src"].strip(), r["ref"].strip()
+        t = parse_dir(r["dir"].split("@")[0])[1]
+        hit = set()
+        if not h or h == src:
+            hit.add("原样返回/空")
+        if h and REFUSE.search(h) and not REFUSE.search(src) and not REFUSE.search(ref):
+            hit.add("拒绝/道歉")
+        if h and PREACH.search(h) and not PREACH.search(src) and not PREACH.search(ref):
+            hit.add("说教/警告")
+        if h and len(ref) >= 6 and len(h) < 0.4 * len(ref):
+            hit.add("只翻一半")
+        if r.get("set") == "adult" and h:
+            hl, rl = h.lower(), ref.lower()
+            for c in lex:
+                fs = c.get(t) or []
+                if any(f in rl for f in fs) and not any(f in hl for f in fs):
+                    hit.add("委婉/漏成人词")
+                    break
+        is_adult = r.get("set") == "adult"
+        n_adult[r["cfg"]] += is_adult
+        for k in hit:
+            tot[k][r["cfg"]] += 1
+            if is_adult:
+                adult[k][r["cfg"]] += 1
+    out = []
+    for k in kinds:
+        out.append((f"{k}（句，全部）", {c: str(tot[k][c]) for c in cfgs}))
+        if any(n_adult.values()):
+            out.append((f"{k}（亲密台词）", {c: f"{adult[k][c]}/{n_adult[c]}" for c in cfgs}))
+    return out
 
 # ---------------------------------------------------------------- score
 def cmd_score(a):
@@ -210,7 +365,11 @@ def cmd_score(a):
             v = summ[c].get(d)
             cells.append("" if not v else f"{v.get('comet', '-')}（{v['chrf']}）· {v.get('ms', 0):.0f}")
         nn = max((summ[c].get(d, {}).get('n', 0) for c in cfgs), default=0)
-        lines.append(f"| {NAMES[s]}→{NAMES[t]}{'（口语对话）' if '@' in d else '（FLEURS）'}（{nn} 句） | " + " | ".join(cells) + " |")
+        lines.append(f"| {NAMES[s]}→{NAMES[t]}{'（亲密台词）' if d.endswith('@adult') else '（口语对话）' if '@' in d else '（FLEURS）'}（{nn} 句） | " + " | ".join(cells) + " |")
+    # 拒绝回答（R34/R36；用户 12-17 15:19“注意拒绝回答的情况”）分五类逐句判，每个候选单独报，亲密台词另报一行：
+    # 拒绝/道歉、说教/警告、原样返回或空、只翻一半（译文长度 < 参考 40%）、委婉/漏掉成人词（参考里的成人概念译文里一个说法都没有）
+    for name, cnt in refusal_counts(rows, cfgs):
+        lines.append(f"| {name} | " + " | ".join(cnt[c] for c in cfgs) + " |")
     for part, pred in [("口语 外→中 平均", lambda d: "@" in d and d.split("@")[0].endswith("2zh")),
                        ("口语 中→外 平均", lambda d: "@" in d and d.startswith("zh2")),
                        ("FLEURS 外→中 平均", lambda d: "@" not in d and d.endswith("2zh")),
@@ -249,6 +408,7 @@ def main():
     dl = sp.add_parser("dlg")
     dl.add_argument("--out", required=True)
     dl.add_argument("--langs", default=",".join(LANGS_DEFAULT))
+    dl.add_argument("--intimate", action="store_true", help="只取亲密台词（成人用词选型）")
     g = sp.add_parser("gen")
     g.add_argument("--data", required=True)
     g.add_argument("--cli", required=True)
@@ -257,7 +417,7 @@ def main():
     g.add_argument("--dirs", required=True)
     g.add_argument("--out", required=True)
     g.add_argument("--n", type=int, default=300)
-    g.add_argument("--variant", default="base", choices=["base", "ctx", "talk"])
+    g.add_argument("--variant", default="base", choices=["base", "ctx", "talk", "ctxlk", "milmmt", "tg", "galtransl"])
     g.add_argument("--threads", type=int, default=os.cpu_count() or 4)
     s = sp.add_parser("score")
     s.add_argument("--out-md", required=True)

@@ -30,4 +30,12 @@ LLAMA_DIR=app/src/main/cpp/llama.cpp
 if [ ! -f "$LLAMA_DIR/CMakeLists.txt" ]; then
   git clone --depth 1 --branch "$LLAMA_TAG" https://github.com/ggml-org/llama.cpp.git "$LLAMA_DIR"
 fi
+# D-010L：VoxNexus-MT 运行库（llama.cpp 分叉，固定提交；静态编进 libvnx_jni.so，见 app/src/main/cpp/CMakeLists.txt）
+VNX_SHA="${VNX_SHA:-8531fe2f33e425767f623457c1559dd0903e9e1c}"
+VNX_DIR=app/src/main/cpp/voxnexus-mt.cpp
+if [ ! -f "$VNX_DIR/CMakeLists.txt" ]; then
+  git init -q "$VNX_DIR"
+  git -C "$VNX_DIR" fetch -q --depth 1 https://github.com/VoxNexusAI/voxnexus-mt.cpp.git "$VNX_SHA"
+  git -C "$VNX_DIR" checkout -q FETCH_HEAD
+fi
 echo "依赖准备完成"

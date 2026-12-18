@@ -139,6 +139,32 @@ def small_speaker(x, rng):
     return (np.tanh(drive * y) / np.tanh(drive)).astype(np.float32)
 
 
+def pa_speaker(x, rng):
+    """公共广播喇叭（12-17 用户：机场/公交广播、导游扩音）：带通 300–4500 Hz、2 kHz 附近突出、压缩削波更重，
+    远处第二只喇叭晚 40–120 ms 再来一遍（分布式广播常见的“重影”）。"""
+    sos = signal.butter(4, [300, 4500], btype="band", fs=SR, output="sos")
+    y = signal.sosfilt(sos, x).astype(np.float32)
+    b, a = signal.iirpeak(rng.uniform(1600, 2600), 1.5, fs=SR)
+    y = (0.6 * y + 0.4 * signal.lfilter(b, a, y)).astype(np.float32)
+    drive = rng.uniform(2.5, 4.5)
+    y = y / (np.abs(y).max() + 1e-9)
+    y = (np.tanh(drive * y) / np.tanh(drive)).astype(np.float32)
+    d = int(SR * rng.uniform(0.04, 0.12))
+    y2 = np.zeros_like(y)
+    y2[d:] = y[:-d] * rng.uniform(0.35, 0.6)
+    return (y + y2).astype(np.float32)
+
+
+def hall_rir(rt60, rng):
+    """大厅（航站楼、车站、商场）长混响：衰减尾巴最长 2.5 秒，直达声弱。"""
+    n = int(SR * min(rt60 * 1.1, 2.5))
+    t = np.arange(n) / SR
+    h = rng.standard_normal(n).astype(np.float32) * np.exp(-6.9 * t / rt60).astype(np.float32) * 0.3
+    h[: int(0.01 * SR)] = 0
+    h[0] += 0.5
+    return h / (np.abs(h).sum() ** 0.5 + 1e-9)
+
+
 def babble(n, pool, rng, k=(4, 6)):
     if not pool:
         return pink(n, rng)
@@ -181,6 +207,8 @@ def apply_meta(wav, cond, key, pool=None, lead=0.6, trail=1.2):
     if cond.startswith("nz:"):   # 噪声矩阵：指定类别和信噪比（D-006L）
         _, cat, snr = cond.split(":")
         return _apply_real(wav, "noisy", key, pool, nb, lead, trail, force=(cat, float(snr)))
+    if cond == "pa":
+        return _apply_pa(wav, key, pool, nb, lead, trail)
     if cond in EXTRA_CONDITIONS:
         return _apply_bedroom(wav, cond, key, pool, lead, trail)
     if nb and cond in ("phone", "noisy"):
@@ -462,6 +490,22 @@ def _apply_real(wav, cond, key, pool, nb, lead, trail, force=None):
             tv = small_speaker(tv, rng)
             nz = nz / (np.sqrt(np.mean(nz ** 2)) + 1e-9) + 0.8 * tv / (np.sqrt(np.mean(tv ** 2)) + 1e-9)
     return agc(_mix(y, nz, snr), rng), {"noise": cat, "snr": snr, "rt60": round(rt, 2), "far": far}
+
+
+def _apply_pa(wav, key, pool, nb, lead, trail):
+    """广播条件：广播喇叭 + 大厅混响 RT60 1.2–2.2 秒 + 车站/人声嘈杂/室内底噪，信噪比 8–15 dB。"""
+    rng = _rng(key, "pa")
+    x = wav.astype(np.float32)
+    x = pa_speaker(x / (np.abs(x).max() + 1e-9) * 0.5, rng)
+    y = np.concatenate([np.zeros(int(lead * SR), np.float32), x, np.zeros(int(trail * SR), np.float32)])
+    rt = float(rng.uniform(1.2, 2.2))
+    y = signal.fftconvolve(y, hall_rir(rt, rng))[: len(y)].astype(np.float32)
+    cat = ("transport", "babble", "indoor")[int(rng.integers(3))]
+    nz = None if cat == "babble" or not nb else nb.clip(cat, len(y), rng)
+    if nz is None:
+        nz, cat = babble(len(y), pool, rng, (6, 10)), "babble"
+    snr = float(rng.uniform(8, 15))
+    return agc(_mix(y, nz, snr), rng), {"noise": cat, "snr": round(snr), "rt60": round(rt, 2), "pa": True}
 
 
 def _apply_synth(wav, cond, key, pool=None, lead=0.6, trail=1.2):

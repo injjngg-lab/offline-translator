@@ -238,7 +238,9 @@ def cmd_asr(a):
             if all((it["id"], cond, t) in done for t in tiers):
                 continue
             x, nmeta = acoustics.apply_meta(wav, cond, it["id"], pool)
-            segs = ac.vad_segments(x, vad)
+            segs_raw = ac.vad_segments(x, vad)
+            # App 同款：识别前切段首段尾旁人说话（AudioGate.trim），老挝安静判断仍按原段（SpeechRecognizer.quietPackFor）
+            segs = ac.loudness_gate(segs_raw) if ac.GATE_ON else segs_raw
             lid_lang, lid_code = None, ""
             if segs and (lid or sv):
                 longest = max(segs, key=len)
@@ -264,7 +266,7 @@ def cmd_asr(a):
                 pack = ac.pack_for(lang, t)
                 t0 = time.time()
                 used = []
-                for s in segs:
+                for s in segs_raw:
                     q = ac.quiet_pack(lang, s)
                     used.append(q if q in recs else pack)
                 raws = [ac.decode(recs[u], s)[0] for u, s in zip(used, segs)]
@@ -345,10 +347,14 @@ def cmd_mt(a):
         ctx = prev if adult else [p for p in prev if not adult_lexicon.is_adult(p, lang)]
         ctx = [tail(p) for p in ctx[-2:]] if a.context else []
         out = []
+        # App 同款（OfflineTranslator.pick）：老挝语专用模型（--model-lo，没给就不分）——老挝→中一律用它，
+        # 中→老挝在主模型是 1.8B（不大于 3GB）时用它；用它时按 MiLMMT 模型卡格式、不带术语表和上文
+        small = os.path.getsize(a.model) <= 3 * 1024 ** 3
+        lo = bool(a.model_lo) and ((lang == "lo" and tgt == "zh") or (lang == "zh" and tgt == "lo" and small))
         for x in segs:
             pre = (prompts.style_prefix(lang, tgt) if adult else "") + prompts.terms_prefix(
                 adult_lexicon.glossary(x, lang, tgt, adult=adult))
-            out.append(ctx_prompt(pre, x, lang, tgt, ctx))
+            out.append((ctx_prompt(pre, x, lang, tgt, ctx), lo, prompts.milmmt_prompt(x, lang, tgt) if lo else None, x))
         return adult, segs, out
 
     # 印地语被写成乌尔都文：先让翻译模型改写成天城文（App: OfflineTranslator.urduToHindi）
@@ -384,7 +390,19 @@ def cmd_mt(a):
         r["_gold"] = gold_cache[gk]
         prev_h.append(r["hyp"])
     print(f"== {lang}→{sorted({r['tgt'] for r in rows})}：{len(rows)} 条识别结果，翻译请求 {len(jobs)} 个（正确原文 {len(gold_cache)} 句）", flush=True)
-    outs = run_cli(a, [j.replace("\n", "\\n") for j in jobs])
+    outs = [None] * len(jobs)
+    for use_lo in (False, True):
+        idx = [i for i, j in enumerate(jobs) if j[1] == use_lo]
+        got = run_cli(a, [jobs[i][2 if use_lo else 0].replace("\n", "\\n") for i in idx], a.model_lo if use_lo else None)
+        for i, o in zip(idx, got):
+            outs[i] = o
+    # 老挝语专用模型给空/原样返回的，换主模型重翻（App: OfflineTranslator.unusable）
+    redo = [i for i, j in enumerate(jobs) if j[1] and prompts.unusable(clean(outs[i]["out"]), j[3])]
+    if redo:
+        print(f"  老挝语专用模型不能用的 {len(redo)} 段换主模型重翻", flush=True)
+        for i, o in zip(redo, run_cli(a, [jobs[i][0].replace("\n", "\\n") for i in redo])):
+            o["total_ms"] += outs[i]["total_ms"]
+            outs[i] = o
     res, k = [], 0
     for kind, ref, adult, n, tgt in meta:
         part = outs[k:k + n]
@@ -406,10 +424,10 @@ def cmd_mt(a):
             fo.write(json.dumps(r, ensure_ascii=False) + "\n")
 
 
-def run_cli(a, lines):
+def run_cli(a, lines, model=None):
     if not lines:
         return []
-    p = subprocess.run([a.mt_cli, a.model, str(a.threads)], input="\n".join(lines) + "\n", capture_output=True, text=True,
+    p = subprocess.run([a.mt_cli, model or a.model, str(a.threads)], input="\n".join(lines) + "\n", capture_output=True, text=True,
                        errors="replace", timeout=6 * 3600)
     raw = [json.loads(l) for l in p.stdout.splitlines() if l.startswith("{\"out\"")]
     if len(raw) != len(lines):
@@ -712,6 +730,8 @@ def main():
     p.add_argument("--lang", required=True)
     p.add_argument("--mt-cli", required=True)
     p.add_argument("--model", required=True)
+    p.add_argument("--model-lo", "--model-zh2lo", dest="model_lo", default="",
+                   help="老挝语专用翻译模型（App 的 ModelCatalog.MT_LO，MiLMMT-46-4B）：老挝→中、以及 1.8B 档的中→老挝用它翻")
     p.add_argument("--out", required=True)
     p.add_argument("--threads", type=int, default=os.cpu_count() or 4)
     p.add_argument("--mt-tiers", default="standard")

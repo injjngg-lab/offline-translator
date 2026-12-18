@@ -1,0 +1,44 @@
+{
+ "lang": "zh",
+ "total": 972,
+ "hours": 0.95,
+ "voices": 0,
+ "voice_genders": {},
+ "errors": {},
+ "corpora": {
+  "ramc_long": {
+   "n": 600,
+   "minutes": 36.3,
+   "styles": {
+    "conversational": 600
+   },
+   "speakers": 81,
+   "genders": {
+    "male": 360,
+    "female": 240
+   },
+   "accents": 1,
+   "with_zh": 0,
+   "with_en": 0
+  },
+  "aishell5_dev": {
+   "n": 372,
+   "minutes": 20.9,
+   "styles": {
+    "conversational": 372
+   },
+   "speakers": 0,
+   "genders": {
+    "?": 372
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
+  }
+ },
+ "notes": {
+  "fleurs": "google/fleurs — FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）",
+  "ramc_long": "EaseZh/magicdata_ramc — MagicData-RAMC 手机自由对话：每段对话取连续 ~40 句（长对话测试用；可能和 real 里随机抽的 magicdata_ramc 有少量同句）",
+  "aishell5_dev": "EaseZh/magicdata_ramc — AISHELL-5 开发集：车内多人自由对话（噪声、抢话），按文件顺序取连续句"
+ }
+}

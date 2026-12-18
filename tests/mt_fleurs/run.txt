@@ -1,5 +1,110 @@
 # dist2（12-16 D-007L）：7B 当老师微调的 1.8B（s1n2：修了 nan，超长样本丢掉 38 条，372 步损失 2.3→0.92）对比同工具量化的原版，口语对话七语两个方向，贪心+上文
-label=dist2
-data=dlg
-langs=en,ja,th,ko,hi,lo,vi
-cfgs=selfq4g:120:ctx,dist-s1n2g:120:ctx
+# label=dist2
+# data=dlg
+# langs=en,ja,th,ko,hi,lo,vi
+# cfgs=selfq4g:120:ctx,dist-s1n2g:120:ctx
+
+# lk1（12-17 D-008L）：查表投机提速（老挝文按字节切词元，查 app 资源 mt/lookup-lo.txt 猜后 3 个、一次验证）。同一模型贪心+上文，ctx vs ctxlk：
+# 通过条件 = 译文逐字相同（或 COMET 差 ≤0.1），中→老挝每句耗时降；泰/印地不变慢
+# label=lk1
+# data=dlg
+# langs=lo,th,hi
+# cfgs=q4g:120:ctx,q4g:120:ctxlk
+
+# dist3lo（12-17 D-008L）：老挝专用微调 s2lo2（7B 新翻 2500 句中→老挝 + 回译带声调噪声，训顶上 16 层秩 32）对比同工具量化的原版，口语对话老挝两个方向，贪心+上文
+# 通过条件 = 中→老挝 +2 以上、老挝→中不降；过了再跑 G-general 外溢
+# label=dist3lo
+# data=dlg
+# langs=lo
+# cfgs=selfq4g:120:ctx,dist-s2lo2g:120:ctx
+
+# ext1（12-17 D-009L，用户 R34：每种语言挑最好的翻译模型，本土/别家模型也算）：小米 MiLMMT-46-4B（Gemma3 底座 46 语含老挝，论文 WMT24++ 超 Hy-MT1.5-7B）、
+# Google TranslateGemma-4B，对现用 Hy-MT3-1.8B（贪心+上文），口语对话五个重点语言两个方向。都用各自官方提示词、贪心
+# label=ext1
+# data=dlg
+# langs=en,ja,vi,th,lo
+# cfgs=q4g:120:ctx,hf-MiLMMT-46-4Bg:120:milmmt,hf-translategemma-4bg:120:tg
+
+# dist4lo（12-17 D-009L 第 1 项）：第三版 s3lo 只训中→老挝（复用 s2lo2 老师译文、不要回译），对 s2lo2 和原版；App 只在中→老挝用
+# label=dist4lo
+# data=dlg
+# langs=lo
+# cfgs=selfq4g:120:ctx,dist-s2lo2g:120:ctx,dist-s3log:120:ctx
+
+# D-009L（12-17）：中→老挝 1.8B 要 94 个词元、整句 5 秒（中文一侧最慢）→ 试 NLLB-200（词表认老挝文），对话集中↔老挝，对照 1.8B 和老挝专用 s2lo2
+# label=nllblo
+# data=dlg
+# langs=lo
+# cfgs=selfq4g:120:ctx,dist-s2lo2g:120:ctx,nllb-600m:120:ctx,nllb-1.3b:120:ctx
+
+# D-009L（12-17）ext1 结果：MiLMMT-46-4B 口语 外→中 85.83 / 中→外 84.76（1.8B 84.23/81.86），老挝 中→老挝 80.78 vs 68.34、老挝→中 87.15 vs 78.41 且更快
+# → R34 要看成人用词：亲密台词集（--intimate）上比 1.8B / 7B / MiLMMT 4B / 1B，报告多一行“拒译/原样返回”
+# label=ext2a
+# data=adult
+# langs=en,vi,th,lo,ja,ko
+# cfgs=q4g:120:ctx,7bg:120:ctx,hf-MiLMMT-46-4Bg:120:milmmt,hf-MiLMMT-46-1Bg:120:milmmt
+
+# D-009L（12-17 14:48 用户问 Gemma；R36 先找去审查版）：TranslateGemma 4/12/27B 都没有去审查版；通用 Gemma-3-it 有 abliterated（mlabonne）
+# → 口语对话 + 亲密台词各 120 句，比 TranslateGemma-12B 和 Gemma-3-12B/4B 去审查版（同一官方翻译提示词）；对照看 ext1（口语）/ext2a（亲密）里的 1.8B、MiLMMT
+# label=ext3g
+# data=dlgadult
+# langs=en,vi,th,lo,ja,ko
+# cfgs=hf-translategemma-12bg:120:tg,hf-gemma-3-12b-it-abliteratedg:120:tg,hf-gemma-3-4b-it-abliteratedg:120:tg
+
+# 12-17 15:00 用户：手机跑不了的不测、先找去审查/成人优化版 → 撤掉 12B；ext4 测现高质量档 7B 的去审查版 Hy-MT3-7B-heresy-ara（kalle07）和 Gemma-3-4B 去审查版
+# label=ext4
+# data=dlgadult
+# langs=en,vi,th,lo,ja,ko
+# cfgs=7bg:120:ctx,hf-Hy-MT3-7B-heresyg:120:ctx,hf-gemma-3-4b-it-abliteratedg:120:tg
+
+# 成人优化版（用户 12-17 15:00）：GalTransl-v4-4B（SakuraLLM，Qwen3-4B，专翻 galgame/轻小说日→中）只看日→中；对照 ext1/ext2a 的 1.8B、MiLMMT
+# label=ext5ja
+# data=dlgadult
+# langs=ja
+# cfgs=hf-GalTransl-v4-4Bg:120:galtransl
+
+# 第 1 批（12-17 15:17 用户“先测快的”）：小而快的翻译模型，口语对话+亲密台词各 120 句，六语双向
+# 公平对比（用户 15:17“未调优对比未调优”）：1.8B 同时报不带上文（base，和候选一样裸跑）和 App 现在的带上文（ctx）
+# label=b1fast
+# data=dlgadult
+# langs=en,vi,th,lo,ja,ko
+# cfgs=q4g:120:base,q4g:120:ctx,hf-MiLMMT-46-1Bg:120:milmmt,vnx-0.6bg:120:base,nllb-600m:120:base
+
+# 第 2 批：4B 档（手机约 1.5 秒/句）：MiLMMT-4B（老挝最强候选）、Gemma-3-4B 去审查版
+# label=b2mid
+# data=dlgadult
+# langs=en,vi,th,lo,ja,ko
+# cfgs=hf-MiLMMT-46-4Bg:120:milmmt,hf-gemma-3-4b-it-abliteratedg:120:tg
+
+# 第 2 批（日语）：GalTransl-v4-4B（galgame/轻小说日→中，成人向题材），只看日→中
+# label=b2ja
+# data=dlgadult
+# langs=ja
+# cfgs=hf-GalTransl-v4-4Bg:120:galtransl
+
+# 第 3 批：7B 档（现高质量档）：原版 vs 去审查版 Hy-MT3-7B-heresy-ara，各报裸跑和带上文（公平对比）
+# label=b3hq
+# data=dlgadult
+# langs=en,vi,th,lo,ja,ko
+# cfgs=7bg:120:ctx,hf-Hy-MT3-7B-heresyg:120:ctx,7bg:120:base,hf-Hy-MT3-7B-heresyg:120:base
+# （b3hq 已排队：run 50086809019，提交 1d58081）
+
+# 第 1 批补跑：NLLB-600M（b1fast 里 6 个任务因 CTranslate2 新版不兼容失败，已固定 4.5.0）
+# label=b1nllb
+# data=dlgadult
+# langs=en,vi,th,lo,ja,ko
+# cfgs=nllb-600m:120:base
+# （b1nllb 已排队：run 50148179131，提交 1ed53fc）
+
+# 第 2 批复测：MiLMMT-4B 首词元即结束符导致空译文（b2mid 中→老挝 240 句空 43 句）→ translator_core 首词元不许是结束符后重跑
+# label=b2fix
+# data=dlgadult
+# langs=en,vi,th,lo,ja,ko
+# cfgs=hf-MiLMMT-46-4Bg:120:milmmt
+# （b2fix 已排队：run 50148584300，提交 ce3c438）
+
+# 第 1 批补跑 NLLB-600M 第二次：CTranslate2 4.5.0 在新运行机上加载失败（executable stack），改 4.6.0
+label=b1nllb
+data=dlgadult
+langs=en,vi,th,lo,ja,ko
+cfgs=nllb-600m:120:base

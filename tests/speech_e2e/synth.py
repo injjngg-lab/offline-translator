@@ -62,7 +62,8 @@ OUT_SR = 16000
 GEN_VER = 3                                 # 改了生成方式就加一，旧结果会重做
 MODEL_ID = "k2-fsa/OmniVoice"
 ENGINE = {lang: "omnivoice" for lang in LANGS}   # 每语用哪个模型；某语种质量不行时在这里换
-SCRIPT_DIRS = ["tests/speech_e2e/scripts", "tests/asian4/scripts", "tests/speech_e2e/scripts_pending"]
+SCRIPT_DIRS = os.environ["SYNTH_SCRIPTS"].split(",") if os.environ.get("SYNTH_SCRIPTS") else \
+    ["tests/speech_e2e/scripts", "tests/asian4/scripts", "tests/speech_e2e/scripts_pending"]   # 场景播报集用 SYNTH_SCRIPTS 换台词目录
 # scripts_pending：D-011 第 6 项新写、还没并进入口门禁（G-entry，tests/bench/dialogue_entry.py 只读前两个目录）的台词——
 # 英语成人场景扩充、韩语/印地语入口台词。合成、整链路、从录音进入（audio_entry.py）都读得到；并进门禁由入口线程做
 # （把文件内容接到 scripts/{lang}.jsonl 后面、补 ft_cache、dialogue_entry.py --update）。
