@@ -3,6 +3,7 @@ package com.offlinetranslator.app.model
 import android.content.Context
 import android.net.Uri
 import com.offlinetranslator.app.core.Settings
+import com.offlinetranslator.app.core.QualityTier
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -72,6 +73,12 @@ class ModelManager(private val context: Context, private val settings: Settings)
         for (id in listOf(ModelCatalog.MT_ID, ModelCatalog.MT_HIGH_ID)) {
             val dir = File(root, id)
             if (dir.listFiles()?.any { it.name in ModelCatalog.OBSOLETE_MT_FILES } == true) dir.deleteRecursively()
+        }
+        // 高质量档 12-18 换成 7B 去审查版：没自定义地址、目录里是官方版原文件（按确切字节数认）的，删掉让模型页提示重新下载
+        if (settings.customMtModelUrl(QualityTier.HIGH) == null) {
+            File(root, ModelCatalog.MT_HIGH_ID).let { dir ->
+                if (dir.listFiles()?.any { it.name.endsWith(".gguf") && it.length() == ModelCatalog.OFFICIAL_7B_BYTES } == true) dir.deleteRecursively()
+            }
         }
         // 老挝语专用翻译模型：12-17 的中译老挝微调 1.8B 已换成 MiLMMT-4B，旧目录整个删掉；以后换版本（文件名带版本号）同样删旧的
         File(root, ModelCatalog.OBSOLETE_MT_ZH2LO_ID).let { if (it.exists()) it.deleteRecursively() }

@@ -258,7 +258,9 @@ class ModelCatalogTest {
         assertTrue("两档用不同文件名", std.files.single().fileName != high.files.single().fileName)
         assertTrue(ModelCatalog.isMtPack(std) && ModelCatalog.isMtPack(high))
         assertTrue(Settings.DEFAULT_MT_URL.endsWith("/Hy-MT3-1.8B-Q4_K_M.gguf"))
-        assertTrue(Settings.DEFAULT_MT_URL_HIGH.endsWith("/Hy-MT3-7B-Q4_K_M.gguf"))
+        // 12-18 起高质量档用 7B 去审查版（同分，按“同等条件用无审查”）；官方版地址仍按“未自定义”处理
+        assertTrue(Settings.DEFAULT_MT_URL_HIGH.endsWith("/Hy-MT3-7B-heresy-ara-Q4_K_M.gguf"))
+        assertTrue(Settings.OFFICIAL_MT_URL_HIGH in Settings.BUILTIN_MT_URLS)
         assertEquals(Settings.DEFAULT_MT_URL_HIGH, high.files.single().url)
         // 旧接口仍是标准档
         assertEquals(std, ModelCatalog.mtPack(Settings.DEFAULT_MT_URL))

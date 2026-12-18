@@ -336,13 +336,20 @@ class Settings(context: Context) {
         /** 标准档：Hy-MT3-1.8B，Q4_K_M 量化（约 1.35 GB） */
         const val DEFAULT_MT_URL =
             "https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/main/Hy-MT3-1.8B-Q4_K_M.gguf"
-        /** 高质量档：Hy-MT3-7B，Q4_K_M 量化（约 4.6 GB） */
+        /**
+         * 高质量档：Hy-MT3-7B 去审查版（heresy，kalle07 量化 Q4_K_M，约 4.4 GB）。D-009L 第 3 批实测和官方版同分
+         * （口语对话带上文 外→中 88.0 / 中→外 87.5，亲密台词不拒译），按“同等条件用无审查”（项目规则第 3 条）换用，12-18。
+         */
         const val DEFAULT_MT_URL_HIGH =
+            "https://huggingface.co/kalle07/Hy-MT3-7B-heresy-ara-GGUF/resolve/main/Hy-MT3-7B-heresy-ara-Q4_K_M.gguf"
+        /** 12-18 之前的高质量档默认地址（官方 7B） */
+        const val OFFICIAL_MT_URL_HIGH =
             "https://huggingface.co/tencent/Hy-MT3-7B-GGUF/resolve/main/Hy-MT3-7B-Q4_K_M.gguf"
         /** 上一版（Hy-MT2）的默认地址，用户设置里存着这些地址时按“未自定义”处理，自动升级到 Hy-MT3 */
         private val PREVIOUS_DEFAULT_MT_URLS = setOf(
             "https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF/resolve/main/Hy-MT2-1.8B-Q6_K.gguf",
             "https://huggingface.co/tencent/Hy-MT2-7B-GGUF/resolve/main/Hy-MT2-7B-Q4_K_M.gguf",
+            OFFICIAL_MT_URL_HIGH,
         )
         /** 旧版本的默认地址（1.8B Q4_K_M）。旧版设置页会把它原样存下，读取时按“未自定义”处理 */
         const val LEGACY_DEFAULT_MT_URL =

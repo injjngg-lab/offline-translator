@@ -25,6 +25,9 @@ jobs:
           - { name: hy-mt3-1.8b-general, repo: tencent/Hy-MT3-1.8B-GGUF, pick: q4_k_m, sets: "general" }
           - { name: hy-mt3-1.8b, repo: tencent/Hy-MT3-1.8B-GGUF, pick: q4_k_m, sets: "cases heldout2" }
           - { name: hy-mt3-7b, repo: tencent/Hy-MT3-7B-GGUF, pick: q4_k_m, sets: "cases heldout2" }
+          # 12-18 高质量档换 7B 去审查版（heresy，和官方同分，按“同等条件用无审查”）：G-adult / G-general 用它复测
+          - { name: hy-mt3-7b-heresy-general, repo: kalle07/Hy-MT3-7B-heresy-ara-GGUF, pick: q4_k_m, sets: "general" }
+          - { name: hy-mt3-7b-heresy, repo: kalle07/Hy-MT3-7B-heresy-ara-GGUF, pick: q4_k_m, sets: "cases heldout2" }
     steps:
       - uses: actions/checkout@v4
       - name: 释放磁盘空间

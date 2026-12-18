@@ -342,7 +342,7 @@ object ModelCatalog {
     /**
      * 指定档位的离线翻译模型包，url 来自设置（Settings.mtModelUrlFor(tier)：用户自定义优先，否则该档位默认地址）。
      * - STANDARD：Hy-MT3-1.8B Q4_K_M（约 1.35 GB）；
-     * - HIGH：Hy-MT3-7B Q4_K_M（约 4.6 GB），加载前会检查可用内存，不足时退回标准档。
+     * - HIGH：Hy-MT3-7B 去审查版 heresy Q4_K_M（约 4.4 GB，12-18 起；之前是官方版 4.8 GB），加载前会检查可用内存，不足时退回标准档。
      * 目录里任意 .gguf 都可用（兼容旧版下载的 translator.gguf 和“从手机导入”的文件）。
      */
     fun mtPackFor(tier: QualityTier, url: String): ModelPack = when (tier) {
@@ -352,11 +352,14 @@ object ModelCatalog {
             note = MT_NOTE,
         )
         QualityTier.HIGH -> ModelPack(
-            MT_HIGH_ID, "离线翻译·高质量（腾讯混元 Hy-MT3-7B）", 4620,
+            MT_HIGH_ID, "离线翻译·高质量（腾讯混元 Hy-MT3-7B 去审查版）", 4410,
             listOf(RemoteFile(url, false, "hy-mt3-7b.gguf")),
             note = "需要较大内存（建议 12GB 及以上的手机），内存不足时自动改用标准档翻译模型。$MT_NOTE",
         )
     }
+
+    /** 官方版 Hy-MT3-7B Q4_K_M 的确切字节数：高质量档换成去审查版后，按它认出旧下载并删掉重下（用户自己导入的其他文件不动） */
+    const val OFFICIAL_7B_BYTES = 5_145_531_232L
 
     /** 标准档离线翻译模型（保留旧接口，供未区分档位的调用方使用） */
     fun mtPack(url: String) = mtPackFor(QualityTier.STANDARD, url)
