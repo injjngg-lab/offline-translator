@@ -363,7 +363,9 @@ def cmd_mt(a):
         for x in segs:
             pre = (prompts.style_prefix(lang, tgt) if adult else "") + prompts.terms_prefix(
                 adult_lexicon.glossary(x, lang, tgt, adult=adult))
-            out.append((ctx_prompt(pre, x, lang, tgt, ctx), lo, prompts.milmmt_prompt(x, lang, tgt) if lo else None, x))
+            # App 同款（buildPrompt / milmmtPrompt）：泰语民间计时、越南语数字词先改成阿拉伯数字；术语表按原文查
+            out.append((ctx_prompt(pre, prompts.spoken_numbers.normalize(x, lang), lang, tgt, ctx), lo,
+                        prompts.milmmt_prompt(x, lang, tgt) if lo else None, x))
         return adult, segs, out
 
     # 印地语被写成乌尔都文：先让翻译模型改写成天城文（App: OfflineTranslator.urduToHindi）
