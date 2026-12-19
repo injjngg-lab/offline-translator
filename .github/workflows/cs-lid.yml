@@ -35,4 +35,4 @@ jobs:
           cat cs-lid.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: cs-lid, path: 'cs-lid.*', retention-days: 30 }
+        with: { name: cs-lid, path: 'cs-*', retention-days: 30 }

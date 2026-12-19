@@ -1,4 +1,4 @@
 # D-011L J9：中英夹杂语种判断（CS-Dialogue），推送本文件触发 .github/workflows/cs-lid.yml
 # cs=1 时下载 CS-Dialogue 测试集（约 12 GB）；英语母语者对照每次都跑
-run=4
+run=5
 cs=0
