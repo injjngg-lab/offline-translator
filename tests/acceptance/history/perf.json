@@ -1035,6 +1035,54 @@
      "unit": "ms"
     }
    }
+  },
+  {
+   "round": "D-015-改前",
+   "date": "2026-12-19",
+   "source": "host-longform",
+   "commit": "cb158c9",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "asr_last_ms": {
+     "value": 411.5,
+     "unit": "ms"
+    },
+    "mt_turn_last_ms": {
+     "value": 3345.3,
+     "unit": "ms"
+    },
+    "mt_turn_total_ms": {
+     "value": 12684.7,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-015",
+   "date": "2026-12-19",
+   "source": "host-longform",
+   "commit": "5748c22",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "asr_last_ms": {
+     "value": 671.1,
+     "unit": "ms"
+    },
+    "mt_turn_last_ms": {
+     "value": 2370.5,
+     "unit": "ms"
+    },
+    "mt_turn_total_ms": {
+     "value": 9517.8,
+     "unit": "ms"
+    },
+    "aec_ms_per_s": {
+     "value": 80.8,
+     "unit": "ms"
+    }
+   }
   }
  ]
 }
