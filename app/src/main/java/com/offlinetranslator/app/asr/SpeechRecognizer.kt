@@ -475,6 +475,9 @@ class SpeechRecognizer(
         fun pickLang(code: String, text: String, a: Lang, b: Lang, lastSpeakerLang: Lang? = null): Lang {
             val c = code.replace(Regex("[<|>]"), "").trim().lowercase().let { if (it == "yue") "zh" else it }
             val pair = listOf(a, b)
+            // D-011L J9：中文 + 英语时，SenseVoice 常把“中文夹英文词”标成英语（CS-Dialogue 干净/外放/嘈杂 7/15/27% 被判成英语、交给英语模型、
+            // 中文全丢）；它写出来的文字里有 2 个以上汉字就按中文（夹杂句判对 93/86/74%→98/95/87%，英语母语者真人录音判成中文 ≤0.4%）
+            if (c == "en" && Lang.ZH in pair && Lang.EN in pair && text.count { it in '\u4e00'..'\u9fff' } >= 2) return Lang.ZH
             pair.firstOrNull { isSenseVoice(it) && it.code == c }?.let { return it }
             // 判断出的语种不是这一对里 SenseVoice 能识别的那种：如果另一种是越南语/泰语，那就是它
             pair.firstOrNull { !isSenseVoice(it) }?.let { return it }

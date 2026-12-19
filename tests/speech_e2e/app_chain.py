@@ -506,6 +506,10 @@ def pick_lang(code, text, a, b, last=None):
     c = re.sub(r"[<|>]", "", code or "").strip().lower()
     c = "zh" if c == "yue" else c
     pair = [a, b]
+    # D-011L J9：中文 + 英语时，SenseVoice 常把“中文夹英文词”标成英语（CS-Dialogue 干净/外放/嘈杂 7/15/27% 被判成英语、交给英语模型、
+    # 中文全丢）；它写出来的文字里有 2 个以上汉字就按中文（夹杂句判对 93/86/74%→98/95/87%，英语母语者真人录音判成中文 ≤0.4%）
+    if c == "en" and "zh" in pair and "en" in pair and sum(1 for ch in text if "\u4e00" <= ch <= "\u9fff") >= 2:
+        return "zh"
     for l in pair:
         if l in SENSEVOICE_LANGS and l == c:
             return l
