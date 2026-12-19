@@ -27,7 +27,13 @@ HAN = re.compile(r"[\u4e00-\u9fff]")
 ENW = re.compile(r"[A-Za-z][A-Za-z']*")
 
 
+TAGS = re.compile(r"<[^>]*>|\*\*|\[[^\]]*\]")   # 参考里的 <FIL/> <SPK/>（语气词、杂音）和 **（听不清）不算字
+
+
 def kind_of(text):
+    text = TAGS.sub(" ", text)
+    if len(HAN.findall(text)) + len(ENW.findall(text)) <= 2:
+        return "short"   # 嗯/哦/对/OK 这类短应答单独算（全是语气词，判成哪边都没多大关系）
     han, en = len(HAN.findall(text)), len(ENW.findall(text))
     if en == 0:
         return "zh"
@@ -38,7 +44,7 @@ def kind_of(text):
 
 def tokens(s):
     """混合打分：汉字一个一个算，英文按词算（大小写、标点不计）"""
-    s = unicodedata.normalize("NFKC", s or "").lower()
+    s = unicodedata.normalize("NFKC", TAGS.sub(" ", s or "")).lower()
     s = "".join(c if not unicodedata.category(c).startswith(("P", "S")) else " " for c in s)
     return re.findall(r"[\u4e00-\u9fff]|[a-z0-9']+", s)
 
@@ -89,14 +95,42 @@ def cmd_run(a):
     fo.close()
 
 
+def cmd_native(a):
+    """对照：英语母语者的真人录音（speech-e2e 的 real-en，非朗读）在“中文 + 英语”自动模式下被判成中文的比例，
+    看“SenseVoice 说英语但文字里有汉字就改判中文”这类规则会不会把外国人的话错当成中文。"""
+    import acoustics
+    import app_chain as ac
+    from e2e_bench import load_items, read_wav
+    items = [x for x in load_items(Path(a.data), "en", 0) if x["source"] == "real" and x.get("style") != "read"]
+    rng = random.Random(20261219)
+    pick = rng.sample(items, min(a.n, len(items)))
+    sv = ac.build_recognizer(Path(a.models) / ac.M_SENSEVOICE, "zh", a.threads)
+    pool = [read_wav(x["wav_path"]) for x in pick[:40]]
+    with open(a.out, "w", encoding="utf-8") as fo:
+        for it in pick:
+            wav = read_wav(it["wav_path"])
+            for cond in a.conds.split(","):
+                x, _ = acoustics.apply_meta(wav, cond, it["id"], pool)
+                txt, code = ac.decode(sv, x)
+                fo.write(json.dumps(dict(id=it["id"], kind="native_en", corpus=it.get("corpus"), cond=cond, ref=it["text"], hyp=txt, code=code,
+                                         picked=ac.pick_lang(code, txt, "zh", "en"), n=0, err=0), ensure_ascii=False) + "\n")
+
+
 def cmd_report(a):
     rows = [json.loads(l) for p in a.inputs for l in open(p, encoding="utf-8")]
+    for r in rows:   # 按现在的规则重新分类、重算错误率（旧结果里 <FIL/> 被当成英文词）
+        from e2e_bench import edit_ops
+        if r["kind"] == "native_en":
+            continue
+        r["kind"] = kind_of(r["ref"])
+        rt, ht = tokens(r["ref"]), tokens(r["hyp"])
+        r["n"], r["err"] = len(rt), (sum(edit_ops(rt, ht)) if rt else len(ht))
     L = ["# 中英夹杂在“中文 + 英语”自动模式下的语种判断（CS-Dialogue 测试集，SenseVoice + App pick_lang）", "",
          "每格 = 判成中文的比例 %（句数）· SenseVoice 混合错误率 %（汉字按字、英文按词）。",
-         "zh = 只有中文，mix = 中文为主夹英文词（重点），en = 英文为主（判成英语才对）。", "",
+         "native_en = 英语母语者真人录音（对照，判成中文就是错）；zh = 只有中文，mix = 中文为主夹英文词（重点），en = 英文为主（判成英语才对），short = 两个字/词以内的应答（嗯、哦、对、OK）。", "",
          "| 类别 | clean | phone | noisy |", "|---|---|---|---|"]
     out = {}
-    for kd in ("zh", "mix", "en"):
+    for kd in ("zh", "mix", "en", "short", "native_en"):
         cells = []
         for c in ("clean", "phone", "noisy"):
             x = [r for r in rows if r["kind"] == kd and r["cond"] == c]
@@ -129,11 +163,18 @@ def main():
     r.add_argument("--conds", default="clean,phone,noisy")
     r.add_argument("--threads", type=int, default=os.cpu_count() or 4)
     r.add_argument("--out", required=True)
+    nv = sp.add_parser("native")
+    nv.add_argument("--data", required=True)
+    nv.add_argument("--models", required=True)
+    nv.add_argument("--n", type=int, default=500)
+    nv.add_argument("--conds", default="clean,phone,noisy")
+    nv.add_argument("--threads", type=int, default=os.cpu_count() or 4)
+    nv.add_argument("--out", required=True)
     s = sp.add_parser("report")
     s.add_argument("--json")
     s.add_argument("inputs", nargs="+")
     a = p.parse_args()
-    {"run": cmd_run, "report": cmd_report}[a.cmd](a)
+    {"run": cmd_run, "native": cmd_native, "report": cmd_report}[a.cmd](a)
 
 
 if __name__ == "__main__":

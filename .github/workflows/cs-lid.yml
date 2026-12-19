@@ -21,15 +21,17 @@ jobs:
       - name: 数据、噪声库、模型
         env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
         run: |
-          python3 tests/speech_e2e/cs_fetch.py cs 19
+          if grep -q "^cs=1" tests/speech_e2e/run-cslid.txt; then python3 tests/speech_e2e/cs_fetch.py cs 19; fi
+          mkdir -p data/real data/synth && gh release download speech-e2e -R ${{ github.repository }} -p "real-en.tar.gz" -D data && tar xzf data/real-en.tar.gz -C data/real && rm data/real-en.tar.gz
           gh release download speech-e2e -R ${{ github.repository }} -p noise-bank.tar.gz -D . && tar xzf noise-bank.tar.gz && rm noise-bank.tar.gz
           mkdir -p models && curl -fsSL --retry 3 "$B/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2" | tar xj -C models
           df -h . | tail -1
       - name: 跑
         env: { NOISE_BANK: noise }
         run: |
-          python3 tests/speech_e2e/cs_lid.py run --index cs/index --wavs cs/wavs --models models --n 600 --out cs-lid.jsonl
-          python3 tests/speech_e2e/cs_lid.py report --json cs-lid.json cs-lid.jsonl > cs-lid.md
+          if [ -d cs/index ]; then python3 tests/speech_e2e/cs_lid.py run --index cs/index --wavs cs/wavs --models models --n 600 --out cs-lid.jsonl; fi
+          python3 tests/speech_e2e/cs_lid.py native --data data --models models --n 500 --out cs-native-en.jsonl
+          python3 tests/speech_e2e/cs_lid.py report --json cs-lid.json cs-*.jsonl > cs-lid.md
           cat cs-lid.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
