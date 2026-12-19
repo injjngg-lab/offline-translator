@@ -549,4 +549,59 @@ class PerfBenchmarkTest {
         pss?.sample()
         writeResults()
     }
+
+    /**
+     * D-011L J10：连续使用 N 分钟（instrumentation 参数 long_session_min，run_perf_tests.sh 从 tests/perf/long_session.txt 读；0 = 不跑）。
+     * 模拟两人轮流说：每轮识别一段录音 + 带上文翻译一句（上文按 App 一样累积），每分钟记识别/翻译耗时中位数和 PSS，
+     * 看越用越慢（上文、缓存、内存碎片）。模拟器没有发热降频，发热要真机。
+     */
+    @Test
+    fun f_longSession() = runBlocking {
+        val minutes = androidx.test.platform.app.InstrumentationRegistry.getArguments().getString("long_session_min")?.toIntOrNull() ?: 0
+        if (minutes <= 0) { note("连续使用测试没开（long_session_min=0）"); return@runBlocking }
+        phase("long")
+        val lines = listOf(
+            "Hi, sorry I'm late, the traffic was terrible." to Lang.EN, "没事，我也刚到。你想喝点什么？" to Lang.ZH,
+            "Just a coffee, thanks. How was your weekend?" to Lang.EN, "挺好的，周六去爬山了，周日在家睡了一天。" to Lang.ZH,
+            "That sounds nice. Which mountain did you go to?" to Lang.EN, "就在城北那座，开车四十分钟，风景很不错。" to Lang.ZH,
+            "Maybe we can go together next time." to Lang.EN, "好啊，下个月天气凉快一点我们约一下。" to Lang.ZH,
+        )
+        val rec = newRecognizer()
+        val mt = OfflineTranslator(app.models, app.settings)
+        val audio = listOfNotNull(wav("en.wav")?.let { it to Lang.EN }, wav("zh.wav")?.let { it to Lang.ZH })
+        try {
+            mt.ensureLoaded()
+            audio.forEach { (a, l) -> rec.recognize(l, a) }
+            val history = ArrayList<com.offlinetranslator.app.mt.Turn>()
+            val perMinAsr = ArrayList<Double>(); val perMinMt = ArrayList<Double>(); val perMinPss = ArrayList<Double>()
+            val t0 = System.nanoTime()
+            var i = 0
+            for (m in 0 until minutes) {
+                val asr = ArrayList<Double>(); val mtt = ArrayList<Double>()
+                val end = t0 + (m + 1) * 60_000_000_000L
+                while (System.nanoTime() < end) {
+                    if (audio.isNotEmpty()) { val (a, l) = audio[i % audio.size]; asr += timed { rec.recognize(l, a) }.second }
+                    val (text, from) = lines[i % lines.size]
+                    val to = if (from == Lang.EN) Lang.ZH else Lang.EN
+                    val tm = System.nanoTime()
+                    val out = mt.translate(text, from, to, history.toList()) { }
+                    mtt += (System.nanoTime() - tm) / 1e6
+                    history += com.offlinetranslator.app.mt.Turn(from, text, out)
+                    i++
+                }
+                perMinAsr += median(asr.ifEmpty { listOf(0.0) }); perMinMt += median(mtt); perMinPss += (pss?.sample() ?: 0L) / 1024.0
+                log("long minute ${m + 1}: asr ${round1(perMinAsr.last())} ms, mt ${round1(perMinMt.last())} ms, pss ${round1(perMinPss.last())} MB, turns $i")
+            }
+            record("long_asr_ms_by_minute", "ms", perMinAsr, "连续使用每分钟识别耗时中位数（$minutes 分钟，共 $i 轮）")
+            record("long_mt_ms_by_minute", "ms", perMinMt, "连续使用每分钟翻译耗时中位数（带累积上文）")
+            record("long_pss_mb_by_minute", "MB", perMinPss, "连续使用每分钟 PSS")
+            val k = maxOf(1, minutes / 4)
+            fun ratio(x: List<Double>) = x.takeLast(k).average() / x.take(k).average().coerceAtLeast(1e-6)
+            record("long_mt_slowdown", "x", listOf(ratio(perMinMt)), "最后 1/4 时间 ÷ 最前 1/4 时间的翻译耗时（>1 = 越用越慢）")
+            record("long_asr_slowdown", "x", listOf(ratio(perMinAsr)), "同上，识别")
+        } finally {
+            rec.release(); mt.release()
+        }
+        writeResults()
+    }
 }
