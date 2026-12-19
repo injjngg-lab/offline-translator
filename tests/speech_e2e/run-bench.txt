@@ -1,9 +1,14 @@
 langs=zh
-label=d010l-qwen3-zh-mt
-asr_run=50297710041
-mt_tiers=high
+label=d011l-zh-noisy
+shards=3
+limit_real=600
 comet=true
-# D-010L：普通话高质量档候选 Qwen3-ASR 0.6B 的翻译分数——复用 d010l-qwen3-zh（run 50297710041）的识别结果，
-# 只把高质量档（Qwen3-ASR）识别出的字拿去翻（同一个 Hy-MT3-1.8B、同一批句子），和同次运行标准档（SenseVoice）的翻译表直接比，
-# 看识别更准能不能带来 COMET / 关键信息 / 从录音进入成人语境的提升。
-# （上一次 d010l-en-auto：run 50309017284，英语标准档自动切换扫门槛）
+asr_override=zh:high=sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25
+quiet=zh:high=sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17@25
+quiet_sweep=1
+mt_tiers=standard,high
+# D-011L 第 1 项：普通话高质量档“吵时才用 Qwen3-ASR”。d010l-qwen3-zh-mt 显示 Qwen3 外放/嘈杂更好（COMET +2.3/+1.4、进成人 +7/+9 点）、
+# 干净略差且慢 6.5 倍 → 高质量档基础用 Qwen3，录音安静（信噪比 ≥门槛）时换回 SenseVoice。这次先按 25 dB 跑，
+# quiet_sweep=1 每段两个模型都识别并记信噪比，用 tests/speech_e2e/quiet_sweep.py --lang zh --tier high 离线扫门槛；
+# mt_tiers=standard,high：两档识别结果都用同一个 1.8B 翻（真人 A 档也进），直接比翻译和进成人语境。
+# （上一次 d010l-qwen3-zh-mt：run 50515036586）
