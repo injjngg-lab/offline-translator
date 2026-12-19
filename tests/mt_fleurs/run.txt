@@ -130,3 +130,4 @@ label=lo-spec
 data=dlgadult
 langs=lo
 cfgs=hf-MiLMMT-46-4Bg:120:milmmt,hf-MiLMMT-46-4B@MiLMMT-46-1B-v1.0.3g:120:milmmt,hf-MiLMMT-46-4B@MiLMMT-46-1B-v1.0.5g:120:milmmt
+# （lo-spec 第一次 run 50515359892：4B 词表 262208、1B 262144，大小不同被当成不一致没挂上草稿 → translator_core 允许末尾差几个占位词元，重跑）
