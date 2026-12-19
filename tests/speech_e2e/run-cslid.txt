@@ -1,2 +1,2 @@
 # D-011L J9：中英夹杂语种判断（CS-Dialogue），推送本文件触发 .github/workflows/cs-lid.yml
-run=1
+run=2

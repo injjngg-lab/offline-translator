@@ -2,6 +2,7 @@
 用法：python3 cs_fetch.py <输出目录> [最多下几个包]
 """
 import os
+import re
 import sys
 import tarfile
 from pathlib import Path
@@ -13,7 +14,7 @@ out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 max_tars = int(sys.argv[2]) if len(sys.argv) > 2 else 12
 tok = os.environ.get("HF_TOKEN") or None
 files = list_repo_files(REPO, repo_type="dataset", token=tok)
-print(f"仓库共 {len(files)} 个文件；index：", [f for f in files if "/index/" in f][:20], flush=True)
+print(f"仓库共 {len(files)} 个文件：", [f for f in files if "/index/" not in f], flush=True)
 idx = out / "index"; idx.mkdir(exist_ok=True)
 for name in ("text", "wav.scp"):
     src = next(f for f in files if f.endswith(f"index/short_wav/test/{name}"))
@@ -21,10 +22,10 @@ for name in ("text", "wav.scp"):
     (idx / name).write_bytes(Path(p).read_bytes())
 scp = (idx / "wav.scp").read_text(encoding="utf-8").splitlines()
 print("wav.scp 前 3 行：", scp[:3], f"共 {len(scp)} 行", flush=True)
-tars = sorted(f for f in files if "short_wav/" in f and f.endswith((".tar.gz", ".tgz", ".tar")))
+tars = sorted(f for f in files if "short" in f.lower() and re.search(r"\.(tar\.gz|tgz|tar)$", f))
 print(f"短段音频包 {len(tars)} 个，前几个：", tars[:8], flush=True)
-paths = " ".join(l.split(maxsplit=1)[-1] for l in scp)
-want = [t for t in tars if Path(t).name.split(".")[0] in paths] or [t for t in tars if "test" in t]
+parts = {c for l in scp for c in Path(l.split(maxsplit=1)[-1]).parts}
+want = [t for t in tars if Path(t).name.split(".")[0] in parts] or [t for t in tars if "test" in t]
 print(f"按名字匹配到测试集用的包 {len(want)} 个", flush=True)
 if not want:
     want = tars
