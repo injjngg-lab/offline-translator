@@ -112,7 +112,8 @@ def load(d):
     d = Path(d)
     pairs = {}
     for f in sorted(d.glob("*.pairs.jsonl")):
-        pairs[f.name.split(".")[0]] = [json.loads(l) for l in open(f, encoding="utf-8") if l.strip()]
+        # <语言>.pairs.jsonl = 识别结果；<语言>.<别的>.pairs.jsonl = 同一语言另加的（如 D-014 难反例 en.negd），合并进同一语言
+        pairs.setdefault(f.name.split(".")[0], []).extend(json.loads(l) for l in open(f, encoding="utf-8") if l.strip())
     conf = json.loads((d / "conf.json").read_text(encoding="utf-8")) if (d / "conf.json").exists() else {}
     return pairs, conf
 
