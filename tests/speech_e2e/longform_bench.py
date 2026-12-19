@@ -445,6 +445,135 @@ def run_m3(mt, steps, src, tgt, ctx_n=2):
     return displays, step_ms
 
 
+def split_like(full, parts, lang):
+    """把整轮重识别的文字 full 按逐段识别的分段 parts 切开（字级对齐，D-015 M4）：返回和 parts 一样多的片段"""
+    import difflib
+    a = "".join(parts)
+    bounds, acc = [], 0
+    for p in parts[:-1]:
+        acc += len(p)
+        bounds.append(acc)
+    sm = difflib.SequenceMatcher(None, a, full, autojunk=False)
+    amap = [None] * (len(a) + 1)
+    for i, j, n in sm.get_matching_blocks():
+        for k in range(n + 1):
+            if i + k <= len(a):
+                amap[i + k] = j + k
+    cuts = []
+    for b in bounds:
+        k = b
+        while k <= len(a) and amap[k] is None:
+            k += 1
+        c = amap[k] if k <= len(a) else len(full)
+        # 切点挪到词边界（用空格分词的语言）
+        if lang not in ("zh", "ja", "th", "lo"):
+            while 0 < c < len(full) and not full[c - 1].isspace() and not full[c].isspace():
+                c += 1
+        cuts.append(max(c, cuts[-1] if cuts else 0))
+    pieces, prev = [], 0
+    for c in cuts + [len(full)]:
+        pieces.append(full[prev:c].strip(" ，,、"))
+        prev = c
+    return pieces
+
+
+def run_m4(mt, steps, seg_texts, src, tgt, ctx_n=2):
+    """M4 整轮重识别 + 按段增量翻译：未定稿部分的重识别文字按停顿分段切开，每段带前 2 段（已改正的）原文当上文单独翻；
+    某段原文和上文都没变就沿用译文。每步通常只翻最新一段（前面被重识别改了字的那段也重翻）"""
+    sep = "" if tgt in ("zh", "ja", "th") else " "
+    memo, displays, step_ms = {}, [], []
+    frozen_units = []
+    prev_committed = 0
+    last_units = []
+    for committed, open_text, _, ids in steps:
+        if len(committed) > prev_committed:
+            frozen_units += last_units
+            prev_committed = len(committed)
+        parts = [seg_texts[j] for j in ids]
+        units_now = split_like(open_text, parts, src) if len(parts) > 1 else [open_text.strip()]
+        last_units = units_now
+        allu = [u for u in frozen_units + units_now if u]
+        outs, ms = [], 0.0
+        for i, u in enumerate(allu):
+            ctx = tuple(tail(x, src, 60) for x in allu[max(0, i - ctx_n):i])
+            key = (u, ctx)
+            if key not in memo:
+                o, m = translate(mt, u, src, tgt, list(ctx))
+                memo[key] = o
+                ms += m
+            outs.append(memo[key])
+        displays.append(sep.join(outs))
+        step_ms.append(ms)
+    return displays, step_ms
+
+
+def split_prev(full, prev, lang):
+    """App 同款（TurnWindow.splitLike）：按上一次切好的几段 prev 对齐切 full，返回 len(prev)+1 段"""
+    if not prev:
+        return [full.strip()]
+    a = "".join(prev)
+    n, m = len(a), len(full)
+    dp = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(n - 1, -1, -1):
+        for j in range(m - 1, -1, -1):
+            dp[i][j] = dp[i + 1][j + 1] + 1 if a[i] == full[j] else max(dp[i + 1][j], dp[i][j + 1])
+    amap = [-1] * n
+    i = j = 0
+    while i < n and j < m:
+        if a[i] == full[j] and dp[i][j] == dp[i + 1][j + 1] + 1:
+            amap[i] = j
+            i += 1
+            j += 1
+        elif dp[i + 1][j] >= dp[i][j + 1]:
+            i += 1
+        else:
+            j += 1
+    cuts, end = [], 0
+    for p in prev:
+        end += len(p)
+        k = end - 1
+        while k >= 0 and amap[k] < 0:
+            k -= 1
+        c = amap[k] + 1 if k >= 0 else 0
+        if lang not in ("zh", "ja", "th", "lo"):
+            while 0 < c < m and not full[c - 1].isspace() and not full[c].isspace():
+                c += 1
+        cuts.append(max(c, cuts[-1] if cuts else 0))
+    out, fr = [], 0
+    for c in cuts + [m]:
+        out.append(full[fr:c].strip().strip("，,、").strip())
+        fr = c
+    return out
+
+
+def run_m4p(mt, steps, src, tgt, ctx_n=2):
+    """M4p = App 实际做法：不另外逐段识别，用上一次切好的段对齐切新的整轮识别结果（TurnWindow.splitOpen）"""
+    sep = "" if tgt in ("zh", "ja", "th") else " "
+    memo, displays, step_ms = {}, [], []
+    frozen, prev_committed, pieces = [], 0, []
+    for committed, open_text, _, ids in steps:
+        if len(committed) > prev_committed:
+            frozen += [p for p in pieces if p]
+            prev_committed = len(committed)
+            pieces = []
+        new = [x for x in split_prev(open_text, pieces, src) if x] if pieces and len(ids) > 1 else [open_text.strip()]
+        new = new or [open_text.strip()]
+        pieces = new
+        allu = frozen + pieces
+        outs, ms = [], 0.0
+        for i, u in enumerate(allu):
+            ctx = tuple(tail(x, src, 60) for x in allu[max(0, i - ctx_n):i])
+            key = (u, ctx)
+            if key not in memo:
+                o, m = translate(mt, u, src, tgt, list(ctx))
+                memo[key] = o
+                ms += m
+            outs.append(memo[key])
+        displays.append(sep.join(outs))
+        step_ms.append(ms)
+    return displays, step_ms
+
+
 def chrf(hyp, ref):
     import sacrebleu
     return sacrebleu.sentence_chrf(hyp, [ref]).score
@@ -531,6 +660,8 @@ def main():
                         **({"M2c": run_m2(mt, win_steps[20], lang, tgt, chain=True),
                             "M3-A0": run_m3(mt, regroup(win_steps[20], seg_texts, lang), lang, tgt)} if a.full else {}),
                         "M3": run_m3(mt, win_steps[20], lang, tgt),
+                        "M4": run_m4(mt, win_steps[20], seg_texts, lang, tgt),
+                        "M4p": run_m4p(mt, win_steps[20], lang, tgt),
                     }.items():
                         res[name] = {"chrf": chrf(disp[-1], zref), "erasure": erasure(disp), "last_ms": ms[-1],
                                      "total_ms": sum(ms), "final": disp[-1]}

@@ -99,6 +99,9 @@ data class UiState(
  */
 class ConversationController(context: Context, val settings: Settings, val models: ModelManager) {
     companion object {
+        /** 念过的译文记多久（J1 回声文字过滤用） */
+        const val SPOKEN_KEEP_NS = 20_000_000_000L
+
         /** “没听清”的消息显示多久后自动移除 */
         const val UNCLEAR_DISMISS_MS = 4000L
 
@@ -146,7 +149,11 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /** side 为 null 表示自动模式，识别时再判断是谁在说 */
     /** more：手动结束方式下一轮录音的后续几块（samples 是第一块），识别后接成一整段 */
-    private class Segment(val id: Long, val side: Side?, val samples: FloatArray, val more: List<FloatArray> = emptyList()) {
+    private class Segment(
+        val id: Long, val side: Side?, val samples: FloatArray, val more: List<FloatArray> = emptyList(),
+        /** 朗读期间（或刚念完）收进来的（J1：可能混着没消干净的朗读回声） */
+        val duringTts: Boolean = false,
+    ) {
         /** 排进队列的时刻（说话检测判断这句说完的时刻），算“每句耗时”用 */
         val queuedAt: Long = System.nanoTime()
     }
@@ -324,8 +331,11 @@ class ConversationController(context: Context, val settings: Settings, val model
         scope.launch {
             speaker.isSpeaking.collectLatest { speaking ->
                 if (speaking) {
-                    capture?.paused = true
-                    clearPreview()
+                    // J1：能消回声时朗读期间照常听（系统朗读另见下面）；不能时照旧暂停、清掉灰字（暂停会丢掉说到一半的话）
+                    val keep = keepListeningWhileSpeaking() && !speaker.systemSpeaking.value
+                    capture?.cancelEcho = keep
+                    capture?.paused = !keep
+                    if (!keep) clearPreview()
                     _state.update { it.copy(speaking = true) }
                 } else {
                     val gen = speakGeneration
@@ -341,6 +351,15 @@ class ConversationController(context: Context, val settings: Settings, val model
                 }
             }
         }
+        // 系统朗读引擎拿不到声音数据，消不了回声：它念的时候暂停收音
+        scope.launch {
+            speaker.systemSpeaking.collect { sys ->
+                if (!_state.value.speaking && !sys) return@collect
+                val keep = keepListeningWhileSpeaking() && !sys
+                capture?.cancelEcho = keep
+                if (sys) capture?.paused = true else if (keep && speaker.isSpeaking.value) capture?.paused = false
+            }
+        }
         scope.launch { speaker.errors.collect { notice(it) } }
     }
 
@@ -348,11 +367,30 @@ class ConversationController(context: Context, val settings: Settings, val model
     private fun newTracker() =
         SpeechHold.QuietTracker(quietMs = if (settings.speakEnabled) SpeechHold.RELEASE_QUIET_MS else SpeechHold.RELEASE_QUIET_SILENT_MS)
 
+    /**
+     * 朗读时继续听（J1）：设置打开，而且不是“自动切换说话方”的按钮模式（那种模式念完就换另一方听，
+     * 念的时候还按这一方的语言听会认错人）。
+     */
+    private fun keepListeningWhileSpeaking(): Boolean = settings.listenWhileSpeaking && (autoMode || !settings.autoSwitch)
+
     /** 把一段译文送去朗读（边译边读时每个分句调用一次） */
     private fun speak(text: String, lang: Lang, side: Side, gen: Int = speakGeneration) {
         if (!settings.speakEnabled || text.isBlank() || gen != speakGeneration) return
         lastSpokenSide = side
+        synchronized(spokenRecent) {
+            val now = System.nanoTime()
+            spokenRecent.addLast(now to text)
+            while (spokenRecent.isNotEmpty() && now - spokenRecent.first().first > SPOKEN_KEEP_NS) spokenRecent.removeFirst()
+        }
         speaker.enqueue(text, lang, settings.ttsSpeed)
+    }
+
+    /** 最近念过的译文分句（J1：朗读期间收进来的话和它们几乎一样就当回声扔掉，见 [EchoText]） */
+    private val spokenRecent = ArrayDeque<Pair<Long, String>>()
+
+    private fun recentlySpoken(): List<String> = synchronized(spokenRecent) {
+        val now = System.nanoTime()
+        spokenRecent.filter { now - it.first <= SPOKEN_KEEP_NS }.map { it.second }
     }
 
     /** 用户此刻是不是正在说话（收音开着、没有因朗读暂停、说话检测认为有人在说） */
@@ -505,7 +543,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         val c = synchronized(listenLock) {
             capture ?: run {
                 val vadFile = models.findFile(vadPack) { it.name.endsWith(".onnx") }
-                if (vadFile == null) null else AudioCapture(vadFile.path).also { capture = it }
+                if (vadFile == null) null else AudioCapture(vadFile.path).also { capture = it; it.echo = speaker.echo }
             }
         }
         if (c == null) {
@@ -768,7 +806,8 @@ class ConversationController(context: Context, val settings: Settings, val model
             addMessage(placeholder)
         }
         queued.incrementAndGet()
-        if (segments.trySend(Segment(id, side, samples, more)).isFailure) queued.decrementAndGet()
+        val tts = capture?.cancelEcho == true && speaker.echo.active()
+        if (segments.trySend(Segment(id, side, samples, more, duringTts = tts)).isFailure) queued.decrementAndGet()
     }
 
     /** 手动结束方式的收音回调：先攒着；录得太久就自动结束，免得占满内存 */
@@ -1061,6 +1100,12 @@ class ConversationController(context: Context, val settings: Settings, val model
             val heard = names.apply(heardHi, from)
             val unclear = SpeechRecognizer.isUnclear(heard)
             val merged = merge
+            if (seg.duringTts && EchoText.looksLikeEcho(heard, recentlySpoken())) {
+                // 朗读回声没消干净、被当成有人在说（J1）：悄悄扔掉，上一句照常
+                if (merged != null) restoreHold(merged, side, from, to)
+                removeMessage(seg.id)
+                return
+            }
             if (unclear) {
                 // 并进来的整轮反而没听清（几乎不会）：上一句照常放行
                 if (merged != null) restoreHold(merged, side, from, to)
@@ -1137,8 +1182,10 @@ class ConversationController(context: Context, val settings: Settings, val model
                 chunker.push(partial).forEach { speakOrHold(id, it, from, to, side, gen) }
             }
             var viaOnline = false
+            // 离线按段增量翻（D-015 M4，见 TurnWindow）：每段带前 2 段原文当上文，没变的段直接用上次的译文
+            val pieces = turn.splitOpen(text)
             val offlineRun: suspend ((String) -> Unit) -> String = { cb ->
-                mtLock.withLock { offline.translateStreaming(text, from, to, history(), lead = lead, onPartial = cb) }
+                mtLock.withLock { translatePieces(turn, pieces, from, to, cb) }
             }
             // 联网翻译把已定稿部分当作上一句对话带上
             val onlineHistory = { history() + listOfNotNull(lead?.let { Turn(from, turn.committedSource, turn.committedTranslation) }) }
@@ -1157,6 +1204,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 dropEarlyMtNow(spec)
             }
             val earlyMtUsed = specText != null
+            if (specText != null && pieces.size == 1) turn.remember(pieces[0], turn.contextFor(pieces, 0), specText)
             val finalText: String = if (specText != null) specText else try {
                 if (onlineActive()) {
                     // 联网优先，离线在后台同时跑：联网失败马上接上离线译文（见 OnlineFirst）
@@ -1193,6 +1241,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 return
             }
             turn.openTranslation = finalText
+            turn.openPieces = pieces
             val fullSource = turn.source()
             val fullTranslation = turn.translation()
             if (seg.more.isEmpty()) synchronized(holdLock) { turns[id] = turn }
@@ -1268,6 +1317,30 @@ class ConversationController(context: Context, val settings: Settings, val model
     private fun friendly(e: Throwable, fallback: String): String {
         val msg = e.message
         return if (e is IOException && !msg.isNullOrBlank() && msg.any { it.code > 0x2E80 }) msg else fallback
+    }
+
+    /**
+     * 一轮话未定稿部分按段翻（D-015 M4）：逐段翻、逐段显示（[onPartial] 收到的是未定稿部分到目前为止的整段译文，只会变长）。
+     * 每段带前 [TurnWindow.CONTEXT_PIECES] 段原文当上文；上文不够两段时再带最近几句对话（原来的上文规则）。
+     */
+    private suspend fun translatePieces(turn: TurnWindow, pieces: List<String>, from: Lang, to: Lang, onPartial: (String) -> Unit): String {
+        fun joined(parts: List<String>) = parts.fold("") { acc, t -> TurnWindow.joinTranslation(acc, t, to) }
+        val outs = ArrayList<String>()
+        for (i in pieces.indices) {
+            val piece = pieces[i]
+            val ctx = turn.contextFor(pieces, i)
+            val hit = turn.cached(piece, ctx)
+            val t = hit ?: run {
+                val hist = if (ctx.size >= TurnWindow.CONTEXT_PIECES) emptyList() else history()
+                offline.translateStreaming(piece, from, to, hist, lead = ctx.joinToString("\n").ifEmpty { null }) { p ->
+                    onPartial(joined(outs + p))
+                }
+            }
+            if (hit == null && t.isNotBlank()) turn.remember(piece, ctx, t)
+            outs.add(t)
+            onPartial(joined(outs))
+        }
+        return joined(outs)
     }
 
     private fun history(): List<Turn> = _state.value.messages

@@ -50,7 +50,11 @@ class OnlineVoice(private val settings: Settings, private val context: Context) 
      * 念一句（阻塞到念完）。返回 true = 出过声（这句算念了）；false = 一点声音都没出（调用方改用离线）。
      * [stopped] 为 true 时尽快停下；[register] 把正在用的 AudioTrack 交给 Speaker，插话时由它暂停清空。
      */
-    fun speak(text: String, lang: Lang, speed: Float, stopped: () -> Boolean, register: (AudioTrack?) -> Unit): Boolean {
+    fun speak(
+        text: String, lang: Lang, speed: Float, stopped: () -> Boolean,
+        echo: com.offlinetranslator.app.audio.EchoReference? = null, register: (AudioTrack?) -> Unit,
+    ): Boolean {
+        val echoStream = echo?.open(SAMPLE_RATE)
         val voice = voiceFor(lang) ?: return false
         val req = Request.Builder()
             .url(OnlineVoices.BASE_URL + "/chat/completions")
@@ -78,6 +82,8 @@ class OnlineVoice(private val settings: Settings, private val context: Context) 
                         gotAudio.set(true)
                     }
                     var off = 0
+                    // 朗读声记一份给收音那边消回声（J1）
+                    echoStream?.let { es -> es.write(FloatArray(pcm.size / 2) { i -> ((pcm[2 * i].toInt() and 0xFF) or (pcm[2 * i + 1].toInt() shl 8)).toShort() / 32768f }) }
                     while (off < pcm.size && !stopped()) {
                         val n = t.write(pcm, off, minOf(4800, pcm.size - off), AudioTrack.WRITE_BLOCKING)
                         if (n <= 0) break

@@ -76,4 +76,40 @@ class TurnWindowTest {
         assertEquals("Hello", TurnWindow.joinTranslation("Hello", " ", Lang.EN))
         assertEquals("สวัสดีครับ", TurnWindow.joinTranslation("สวัสดี", "ครับ", Lang.TH))
     }
+
+    @Test
+    fun splitLikeFollowsPreviousPiecesAndFixesWords() {
+        // 中文：重识别改了一个字（工园→公园），切点仍落在原来的停顿处
+        assertEquals(
+            listOf("我们今天去公园", "然后吃饭", "再回家"),
+            TurnWindow.splitLike("我们今天去公园，然后吃饭，再回家", listOf("我们今天去工园", "然后吃饭"), Lang.ZH),
+        )
+        // 英语：被停顿切开的词连起来了，切点挪到词边界
+        assertEquals(
+            listOf("so the thing is we", "never booked", "the hotel and then"),
+            TurnWindow.splitLike("so the thing is we never booked the hotel and then", listOf("so the thing is we", "never book"), Lang.EN),
+        )
+        assertEquals(listOf("hello there"), TurnWindow.splitLike(" hello there ", emptyList(), Lang.EN))
+    }
+
+    @Test
+    fun piecesReuseCachedTranslationAndCarryContext() {
+        val t = TurnWindow(Lang.ZH, Lang.EN)
+        t.admit(sec(3f))
+        assertEquals(listOf("我们今天去公园"), t.splitOpen("我们今天去公园"))
+        t.openPieces = listOf("我们今天去工园")
+        t.admit(sec(3f))
+        val p = t.splitOpen("我们今天去公园然后吃饭")
+        assertEquals(listOf("我们今天去公园", "然后吃饭"), p)
+        assertEquals(emptyList<String>(), t.contextFor(p, 0))
+        assertEquals(listOf("我们今天去公园"), t.contextFor(p, 1))
+        t.remember("然后吃饭", listOf("我们今天去公园"), "and then eat")
+        assertEquals("and then eat", t.cached("然后吃饭", listOf("我们今天去公园")))
+        assertNull(t.cached("然后吃饭", emptyList()))
+        // 定稿后，定稿部分最后两段给后面的段当上文
+        t.openPieces = p
+        t.openSource = "我们今天去公园然后吃饭"
+        t.commit()
+        assertEquals(listOf("我们今天去公园", "然后吃饭"), t.contextFor(listOf("再回家"), 0))
+    }
 }
