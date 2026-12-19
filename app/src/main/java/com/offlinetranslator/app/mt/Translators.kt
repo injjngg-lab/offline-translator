@@ -276,8 +276,9 @@ class OfflineTranslator(
         // 老挝语专用模型（D-009L 第 2 批实测，口语对话 COMET，裸跑）：
         // 老挝→中 MiLMMT-4B 87.2 / 1.8B 77.0 / 7B 82.9（亲密台词 77.0 / 67.3 / 72.1）→ 不分档位、不分语境都用它；
         // 中→老挝 MiLMMT-4B 83.4 / 1.8B 69.5 / 7B 84.4（亲密 75.2 / 64.0 / 77.6）→ 本来由 1.8B 翻时（标准档、高质量档的短句）用它，7B 照旧
+        // 中→印地同样（D-011L：MiLMMT-4B 73.3 / 1.8B 71.2 / 7B 74.7，见 ModelCatalog.MILMMT_ZH_TARGETS）
         val small = useFast || (loadedPath?.let { File(it).length() } ?: 0L) <= BIG_MODEL_BYTES
-        if ((from == Lang.LO && to == Lang.ZH) || (from == Lang.ZH && to == Lang.LO && small)) {
+        if ((from == Lang.LO && to == Lang.ZH) || (from == Lang.ZH && to in ModelCatalog.MILMMT_ZH_TARGETS && small)) {
             val lo = loModel()
             if (lo != 0L) {
                 lastModel = loPath?.let { File(it).name.removeSuffix(".gguf") }

@@ -309,12 +309,20 @@ object ModelCatalog {
      * 第 2 批实测（口语对话 120 句/方向 + 亲密台词，COMET，裸跑）：老挝→中 87.2（1.8B 77.0、7B 82.9），中→老挝 83.4（1.8B 69.5、7B 84.4），
      * 每句约 2.1 秒（1.8B 翻老挝 4–5 秒）。老挝→中一律用它；中→老挝在本来由 1.8B 翻时用它，7B 照旧。没有去审查版，实测不拒译。
      * 选了老挝语才下载；没下载时一切照旧。见 OfflineTranslator.pick。取代 12-17 的中译老挝微调 1.8B（s2lo2，65.1 分）。
+     * D-011L 起中→印地也用它（[MILMMT_ZH_TARGETS]），选了印地语同样下载。
      */
     val MT_LO = ModelPack(
-        "mt-lo", "离线翻译：老挝语专用（小米 MiLMMT-46-4B）", 2490,
+        "mt-lo", "离线翻译：老挝语、印地语专用（小米 MiLMMT-46-4B）", 2490,
         listOf(RemoteFile("https://huggingface.co/mradermacher/MiLMMT-46-4B-v1.0-GGUF/resolve/main/MiLMMT-46-4B-v1.0.Q4_K_M.gguf", false, "mt-lo-milmmt46-4b-q4km.gguf")),
         note = "小米 MiLMMT-46-4B（Gemma 3 许可），量化 mradermacher",
     )
+
+    /**
+     * 中→这些语言在本来由 1.8B 翻时改用 [MT_LO]（MiLMMT-46-4B）。老挝见上；印地（D-011L，mt-fleurs hi-ext run 50532305416，
+     * 口语对话+亲密台词各 120 句，COMET，裸跑）：中→印地 MiLMMT-4B 73.3/72.2 vs 1.8B 71.2/71.6（7B 74.7/74.3），每句 2.5 vs 3.3 秒（云端）；
+     * 印地→中 82.6/81.2 vs 82.0/81.4 分不开（R40 待复测），照旧用混元。
+     */
+    val MILMMT_ZH_TARGETS = setOf(Lang.LO, Lang.HI)
 
     /** 已不用的老挝语专用模型目录（12-17 的中译老挝微调 1.8B），启动时删掉 */
     const val OBSOLETE_MT_ZH2LO_ID = "mt-zh2lo"
@@ -339,9 +347,9 @@ object ModelCatalog {
     /** VoxNexus 翻译小模型用于哪些方向（“源-目标”）：和现用 1.8B 带上文比不低于 0.5 分的（见 [MT_VNX]） */
     val VNX_DIRECTIONS = setOf("en-zh", "zh-en", "zh-th", "vi-zh")
 
-    /** 这组语言额外要下载的专用翻译模型：老挝语专用；有 VoxNexus 能翻的方向时加它 */
+    /** 这组语言额外要下载的专用翻译模型：有老挝语/印地语时加 MiLMMT；有 VoxNexus 能翻的方向时加它 */
     fun mtExtraPacksFor(langs: Collection<Lang>): List<ModelPack> = buildList {
-        if (Lang.LO in langs) add(MT_LO)
+        if (langs.any { it in MILMMT_ZH_TARGETS }) add(MT_LO)
         if (VNX_PUBLISHED && langs.any { a -> langs.any { b -> "${a.code}-${b.code}" in VNX_DIRECTIONS } }) add(MT_VNX)
     }
 
