@@ -28,14 +28,16 @@ COND_ZH = dict(clean="干净", phone="外放", noisy="嘈杂", close="贴近小�
 # 还没并进入口门禁的台词（D-011 第 6 项：英语成人场景扩充、韩语/印地语入口台词）。dialogue_entry.load 不读它（G-entry 基线不变），
 # 这里要读：不然这些台词的录音会被当成“真人单句”，亲密台词全算成普通话被误判
 PENDING_DIR = ROOT / "tests" / "speech_e2e" / "scripts_pending"
+# D-014：打分模型训练语料抽出来合成的台词（set=train），只拿识别结果当训练句，不算评测
+TRAIN_DIR = ROOT / "tests" / "speech_e2e" / "scripts_train"
 
 
 def load_scripts(lang):
-    """这语言的全部台词 {id: 行}：入口门禁读的两个目录 + scripts_pending。"""
+    """这语言的全部台词 {id: 行}：入口门禁读的两个目录 + scripts_pending + scripts_train。"""
     rows = de.load(lang)
-    f = PENDING_DIR / f"{lang}.jsonl"
-    if f.exists():
-        rows = rows + [json.loads(l) for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
+    for f in (PENDING_DIR / f"{lang}.jsonl", TRAIN_DIR / f"{lang}.jsonl"):
+        if f.exists():
+            rows = rows + [json.loads(l) for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
     return {r["id"]: r for r in rows}
 
 

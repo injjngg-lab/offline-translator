@@ -28,7 +28,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SPACE_LANGS = ("en", "vi", "ko", "hi", "ms")
-TRAIN_SETS = ("old",)  # 只用老台词；dev/held/held2 的录音留着评测
+TRAIN_SETS = ("old", "train")  # 老台词 + D-014 训练语料合成的台词；dev/held/held2 的录音留着评测
 PUNCT = re.compile(r"[\s\.,!?;:\"“”‘’'…、，。！？；：·\-—~()（）]+")
 
 
