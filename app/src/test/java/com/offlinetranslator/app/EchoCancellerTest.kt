@@ -138,4 +138,23 @@ class EchoCancellerTest {
         val l = exp.getJSONArray("last")
         for (i in last.indices) assertEquals(l.getDouble(i), last[i].toDouble(), 1e-6)
     }
+
+    @Test
+    fun savedFilterWorksFromFirstBlock() {
+        val (mic, ref) = echoScene(8, 4)
+        val ec = EchoCanceller()
+        var i = 0
+        while (i + 256 <= mic.size) { ec.push(mic.copyOfRange(i, i + 256), ref.copyOfRange(i, i + 256)); i += 256 }
+        val saved = ec.saveState()!!
+        // 新的一次：接着用存下的滤波器，第 1 秒就压掉 20 dB 以上（从零学要好几秒）
+        val ec2 = EchoCanceller()
+        assertTrue(ec2.loadState(saved))
+        val out = FloatArray(mic.size)
+        i = 0
+        while (i + 256 <= mic.size) { ec2.push(mic.copyOfRange(i, i + 256), ref.copyOfRange(i, i + 256)).copyInto(out, i); i += 256 }
+        val a = 4000; val b = 16000
+        assertTrue("压掉 ${db(mic, a, b) - db(out, a, b)} dB", db(mic, a, b) - db(out, a, b) > 20)
+        assertFalse(EchoCanceller().loadState(ByteArray(10)))
+        assertEquals(null, EchoCanceller().saveState())
+    }
 }

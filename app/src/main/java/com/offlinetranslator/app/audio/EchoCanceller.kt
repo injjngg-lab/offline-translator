@@ -36,6 +36,7 @@ class EchoCanceller {
         const val GATE_FLOOR = 0.03
         const val RES_OVER = 2.0
         private const val HIST = SR * 2
+        private const val STATE_MAGIC = 0x45434631  // "ECF1"
     }
 
     private val n = BLOCK
@@ -84,6 +85,33 @@ class EchoCanceller {
     private val fIm = DoubleArray(nb)
 
     init { resetFilter() }
+
+    /**
+     * 存下学好的滤波器和延迟（AudioCapture 停止收音时写文件，下次开对话直接用，第一句朗读就不用从零学）。
+     * 还没找到延迟（没朗读过）时返回 null。和 Python EchoPipeline.state/load 同样只存滤波器和延迟。
+     */
+    fun saveState(): ByteArray? {
+        val d = delay ?: return null
+        val buf = java.nio.ByteBuffer.allocate(12 + m * nb * 16)
+        buf.putInt(STATE_MAGIC).putInt(d).putInt(m * nb)
+        for (k in 0 until m) for (j in 0 until nb) { buf.putDouble(wRe[k][j]); buf.putDouble(wIm[k][j]) }
+        return buf.array()
+    }
+
+    /** 接着用存下的滤波器；格式不对（版本变了、文件坏了）返回 false，照常从零学 */
+    fun loadState(bytes: ByteArray): Boolean {
+        if (bytes.size != 12 + m * nb * 16) return false
+        val buf = java.nio.ByteBuffer.wrap(bytes)
+        if (buf.int != STATE_MAGIC) return false
+        val d = buf.int
+        if (buf.int != m * nb || d !in 0 until MAX_DELAY) return false
+        resetFilter()
+        for (k in 0 until m) for (j in 0 until nb) { wRe[k][j] = buf.double; wIm[k][j] = buf.double }
+        delay = d
+        adapted = true
+        sumAdapt = m * 3 + 1.0
+        return true
+    }
 
     /** 滤波器、压制状态全部清零（延迟变了时用）；粗对齐的历史不清 */
     fun resetFilter() {

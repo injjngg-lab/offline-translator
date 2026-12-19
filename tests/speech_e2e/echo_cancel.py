@@ -218,6 +218,18 @@ class EchoPipeline:
         self.t = 0
         self.ref_buf = np.zeros(MAX_DELAY + BLOCK * 2, np.float32)
 
+    def state(self):
+        """存下学好的滤波器和延迟（App 存到文件，下次开对话直接用，第一句朗读就不用从零学）"""
+        return {"W": self.ec.W.copy(), "delay": self.delay}
+
+    def load(self, st):
+        """接着用存下的滤波器（实测第一句朗读时插话错字 71/94/110% → 40/57/76%，只朗读误识别字 170 → 26；
+        连“只有回声时的比值”一起存反而变差，不存）"""
+        self.delay = st["delay"]
+        self.ec.W = st["W"].copy()
+        self.ec.adapted = True
+        self.ec.sum_adapt = self.ec.m * 3 + 1
+
     def push(self, mic, ref):
         self.ref_buf = np.concatenate([self.ref_buf[BLOCK:], ref])
         self.ref_hist = np.concatenate([self.ref_hist, ref])[-SR * 2:]

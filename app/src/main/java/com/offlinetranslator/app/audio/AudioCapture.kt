@@ -61,6 +61,9 @@ class AudioCapture(private val vadModelPath: String) {
     @Volatile var cancelEcho = false
     /** 回声消除器跟着本对象，换说话方、重新开始收音都接着用（回声路径基本不变，学好了就一直好） */
     private val canceller = EchoCanceller()
+    /** 学好的回声滤波器存在这里，下次开 App 第一句朗读就能用（null 不存） */
+    @Volatile var echoStore: java.io.File? = null
+    private var echoLoaded = false
 
     private val lock = Any()
     /** 当前这一轮收音（stop 后置空） */
@@ -198,6 +201,10 @@ class AudioCapture(private val vadModelPath: String) {
             onError("无法打开麦克风，请在系统设置里允许本应用使用麦克风")
             return
         }
+        if (!echoLoaded) {
+            echoLoaded = true
+            echoStore?.takeIf { it.exists() }?.let { f -> runCatching { canceller.loadState(f.readBytes()) } }
+        }
         val buf = ShortArray(WINDOW)
         val floats = FloatArray(WINDOW)
         val ecMic = FloatArray(EchoCanceller.BLOCK)
@@ -300,6 +307,7 @@ class AudioCapture(private val vadModelPath: String) {
         } catch (e: Exception) {
             onError("麦克风读取出错，请再点一次说话")
         } finally {
+            echoStore?.let { f -> canceller.saveState()?.let { b -> runCatching { f.writeBytes(b) } } }
             runCatching { record.stop() }
             runCatching { record.release() }
             // 停止收音时，把还没说完的半句也交出去，不丢话

@@ -102,6 +102,20 @@ def clip_streams(root: Path, lang, min_sec=18, limit=40):
     return out
 
 
+def edacc_streams(root: Path, min_sec=12, limit=80):
+    """英语补充（D-016，R40）：EDACC 带口音的自由对话录音（real-en，一条 12–30 秒、中间有自然停顿），单条就是一条测试流"""
+    d = root / "real-en" / "en"
+    if not d.exists():
+        return []
+    rows = [json.loads(x) for x in open(d / "manifest.jsonl")]
+    rows = [r for r in rows if r.get("corpus") == "edacc" and r["dur"] >= min_sec][:limit]
+    out = []
+    for r in rows:
+        x = np.concatenate([read_wav(d / r["wav"]), np.zeros(2 * SR, dtype=np.float32)])
+        out.append({"id": r["id"], "kind": "edacc", "audio": x, "ref": [r["text"]], "zh": None})
+    return out
+
+
 def conv_streams(root: Path, lang, min_sec=15, max_sec=120, limit=40):
     """conv：同一段对话里同一个人连着说（间隔 <3 秒）的几句，按原始间隔（夹在 0.25–2 秒）拼起来"""
     d = root / f"conv-{lang}" / lang
@@ -599,6 +613,9 @@ def main():
     ap.add_argument("--refs", help="参考译文 json：{测试流 id: 译文}（没有人工参考的真人录音用，见 --make-refs）")
     ap.add_argument("--make-refs", help="只生成参考译文：用 --mt-model（建议 7B）把人工转写按句带前两句上文翻好，写到这个文件")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--en-extra", action="store_true", help="英语补样本（D-016）：SBCSAE 同一人连续 ≥8 秒 + EDACC ≥12 秒，只跑这两类")
+    ap.add_argument("--list-only", action="store_true", help="只列出有 ≥2 段的测试流和人工转写（写参考译文用）")
+    ap.add_argument("--packs", help="只用这些识别模型（逗号分隔）")
     a = ap.parse_args()
     root, models = Path(a.data), Path(a.models)
     vad_model = str(models / "silero_vad.onnx")
@@ -611,9 +628,23 @@ def main():
         return
     rows = []
     for lang in a.langs.split(","):
-        streams = (synth_streams(root, lang) + conv_streams(root, lang, min_sec=10 if lang == "en" else 15, limit=a.conv_limit)
-                   + clip_streams(root, lang, limit=a.conv_limit))
+        if a.en_extra and lang == "en":
+            streams = conv_streams(root, lang, min_sec=8, limit=200) + edacc_streams(root)
+        else:
+            streams = (synth_streams(root, lang) + conv_streams(root, lang, min_sec=10 if lang == "en" else 15, limit=a.conv_limit)
+                       + clip_streams(root, lang, limit=a.conv_limit))
+        if a.list_only:
+            lst = []
+            for st in streams:
+                n = len(ac.vad_segments(st["audio"], vad_model))
+                if n >= 2:
+                    lst.append({"id": st["id"], "kind": st["kind"], "n_seg": n, "src": join_all(st["ref"], lang)})
+            Path(a.out).write_text(json.dumps(lst, ensure_ascii=False, indent=1))
+            print(len(lst), "条有 ≥2 段")
+            return
         for pack in ASR_FOR[lang]:
+            if a.packs and pack not in a.packs.split(","):
+                continue
             if not (models / pack).exists():
                 print("缺模型", pack, file=sys.stderr)
                 continue

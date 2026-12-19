@@ -543,7 +543,11 @@ class ConversationController(context: Context, val settings: Settings, val model
         val c = synchronized(listenLock) {
             capture ?: run {
                 val vadFile = models.findFile(vadPack) { it.name.endsWith(".onnx") }
-                if (vadFile == null) null else AudioCapture(vadFile.path).also { capture = it; it.echo = speaker.echo }
+                if (vadFile == null) null else AudioCapture(vadFile.path).also {
+                    capture = it
+                    it.echo = speaker.echo
+                    it.echoStore = java.io.File(appContext.filesDir, "echo_filter.bin")
+                }
             }
         }
         if (c == null) {
