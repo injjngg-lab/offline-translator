@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        model: [ pcs47, xlmr47 ]
+        model: [ pcs47, pcs47nfd ]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -24,7 +24,7 @@ jobs:
         run: python3 tests/mt_fleurs/mt_fleurs.py dlg --langs vi,lo,th --out dlg.jsonl
       - name: 补标点并打分
         run: |
-          grep -q "${{ matrix.model }}" tests/punct/run.txt || { echo "run.txt 没点名，跳过"; exit 0; }
+          grep -qw "${{ matrix.model }}" tests/punct/run.txt || { echo "run.txt 没点名，跳过"; exit 0; }
           python3 tests/punct/punct_test.py dlg.jsonl ${{ matrix.model }} out | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()

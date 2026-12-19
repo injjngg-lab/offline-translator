@@ -2,12 +2,13 @@
 输入：mt_fleurs dlg 口语对话（带人写的标点）→ 去标点、小写（仿识别结果）→ 各模型补标点 → 和原文比：
 句末（. ? !）位置 F1、问号 F1；输出补好标点的 dlg 数据（mt_fleurs gen 能直接拿去翻，x / x_prev 换成补好的）。
 用法：python3 punct_test.py <dlg.jsonl> <模型名> <输出目录>
-模型名：pcs47（1-800-BAD-CODE/punct_cap_seg_47_language）、xlmr47（1-800-BAD-CODE/xlm-roberta_punctuation_fullstop_truecase）
+模型名：pcs47（1-800-BAD-CODE/punct_cap_seg_47_language）、pcs47nfd（同一模型，越南语先拆声调再送入）。xlmr47 不在 punctuators 包里，已去掉
 """
 import json
 import re
 import sys
 import time
+import unicodedata
 from pathlib import Path
 
 END = re.compile(r"[.?!。？！]")
@@ -43,7 +44,9 @@ def main():
     data, name, out = sys.argv[1], sys.argv[2], Path(sys.argv[3])
     out.mkdir(parents=True, exist_ok=True)
     from punctuators.models import PunctCapSegModelONNX
-    m = PunctCapSegModelONNX.from_pretrained({"pcs47": "pcs_47lang", "xlmr47": "xlm-roberta_punctuation_fullstop_truecase"}.get(name, name))
+    # pcs47nfd：12-19 第一次跑 pcs47 越南语带声调的字母全成了 <UNK>（词表只有拆开写法），改成先拆成基本字母+声调符号再送进去，出来再合回
+    nfd = name.endswith("nfd")
+    m = PunctCapSegModelONNX.from_pretrained({"pcs47": "pcs_47lang", "pcs47nfd": "pcs_47lang"}.get(name, name))
     rows = [json.loads(l) for l in open(data, encoding="utf-8")]
     rows = [r for r in rows if r["lang"] in ("vi", "lo", "th")]
     cache = {}
@@ -51,8 +54,9 @@ def main():
     def punct(s):
         if s not in cache:
             t0 = time.time()
-            res = m.infer([s], apply_sbd=True)[0]
-            cache[s] = (" ".join(res) if isinstance(res, list) else str(res), time.time() - t0)
+            res = m.infer([unicodedata.normalize("NFD", s) if nfd else s], apply_sbd=True)[0]
+            txt = " ".join(res) if isinstance(res, list) else str(res)
+            cache[s] = (unicodedata.normalize("NFC", txt), time.time() - t0)
         return cache[s][0]
 
     stats, fo = {}, open(out / f"dlg-{name}.jsonl", "w", encoding="utf-8")
