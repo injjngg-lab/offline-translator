@@ -19,7 +19,7 @@ env:
   # 英中泰老挝四语的语料和 pair3 时一样（日越 D-010 补过），所以比 pair3 就是比“加不加识别听错增强”。
   # 历史：me5b-javi1/javi2（D-010，e5-base 只训日越，越南语接进 App 的是 javi1）——产物别覆盖。
   BASE: intfloat/multilingual-e5-small
-  TAG: me5s-asr4   # D-014：asr3 + 长得像成人话的普通多轮对话难反例（corpus/asr/en.negd，167 段 911 句，另加小写无标点写法）；asr1 是中/泰在用的，asr2/asr3 英语不接
+  TAG: me5s-asr5   # D-014：asr4 + 俚语歧义词普通用法多轮对话（corpus/asr/en.negs，255 段，剔除与测试台词/字幕流撞句 22 句）；asr1 是中/泰在用的，asr2–asr4 英语未接
   LANGS: zh,en,ja,vi,th,lo
   CTX_LANGS: ''
   EPOCHS: '2'
