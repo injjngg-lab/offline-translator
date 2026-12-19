@@ -21,7 +21,7 @@ jobs:
       - name: 数据、噪声库、模型
         env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
         run: |
-          python3 tests/speech_e2e/cs_fetch.py cs 12
+          python3 tests/speech_e2e/cs_fetch.py cs 19
           gh release download speech-e2e -R ${{ github.repository }} -p noise-bank.tar.gz -D . && tar xzf noise-bank.tar.gz && rm noise-bank.tar.gz
           mkdir -p models && curl -fsSL --retry 3 "$B/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2" | tar xj -C models
           df -h . | tail -1
