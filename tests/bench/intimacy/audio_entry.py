@@ -23,8 +23,8 @@ sys.path[:0] = [str(ROOT / "tests" / "bench"), str(ROOT / "tests" / "adult_dialo
 import dialogue_entry as de  # noqa: E402
 
 # 后三种是 D-011 第 6 项加的“卧室里”的声学条件（tests/speech_e2e/acoustics.py EXTRA_CONDITIONS），整链路点名跑了才有
-CONDS = ("clean", "phone", "noisy", "close", "muffled", "room")
-COND_ZH = dict(clean="干净", phone="外放", noisy="嘈杂", close="贴近小声", muffled="被窝闷声", room="真人话筒房间声")
+CONDS = ("clean", "phone", "noisy", "close", "muffled", "room", "whisper")
+COND_ZH = dict(clean="干净", phone="外放", noisy="嘈杂", close="贴近小声", muffled="被窝闷声", room="真人话筒房间声", whisper="贴近耳语")
 # 还没并进入口门禁的台词（D-011 第 6 项：英语成人场景扩充、韩语/印地语入口台词）。dialogue_entry.load 不读它（G-entry 基线不变），
 # 这里要读：不然这些台词的录音会被当成“真人单句”，亲密台词全算成普通话被误判
 PENDING_DIR = ROOT / "tests" / "speech_e2e" / "scripts_pending"
