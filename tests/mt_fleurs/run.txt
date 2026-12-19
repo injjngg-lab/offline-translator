@@ -117,7 +117,16 @@
 # langs=lo
 # cfgs=hf-MiLMMT-46-4Bg:120:milmmt,hf-MiLMMT-46-4B~Q4_K_Sg:120:milmmt,hf-MiLMMT-46-4B~IQ4_XSg:120:milmmt,hf-MiLMMT-46-4B~Q4_0g:120:milmmt
 # （lo-q 已排队：run 50280177567；Q4_0 那组错拿了别家 v0.1 的文件下载失败 → 指定量化档只认同一仓库，没有就从它的 F16 自己量化，单独补跑）
-label=lo-q0
+# label=lo-q0
+# data=dlgadult
+# langs=lo
+# cfgs=hf-MiLMMT-46-4B~Q4_0g:120:milmmt
+# （lo-q / lo-q0 结论：Q4_K_S/IQ4_XS/Q4_0 都掉 0.3–3.5，不换）
+
+# lo-spec（12-19 D-010L 老挝→中提速第二条路）：降量化不行 → 投机解码：同为 Gemma3 词表的 MiLMMT-46-1B 当草稿，
+# 4B 一次批量验证草稿猜的几个词元，贪心下输出和不投机逐字相同，只看快多少（手机内存带宽受限，批量验证更划算；云端 x86 只作参考，要真机确认）。
+# 配置写法 hf-<主模型>@<草稿模型>.<每轮猜几个>g。通过条件 = 译文逐字相同（或 COMET 差 ≤0.1）、老挝→中每句耗时降
+label=lo-spec
 data=dlgadult
 langs=lo
-cfgs=hf-MiLMMT-46-4B~Q4_0g:120:milmmt
+cfgs=hf-MiLMMT-46-4Bg:120:milmmt,hf-MiLMMT-46-4B@MiLMMT-46-1B-v1.0.3g:120:milmmt,hf-MiLMMT-46-4B@MiLMMT-46-1B-v1.0.5g:120:milmmt

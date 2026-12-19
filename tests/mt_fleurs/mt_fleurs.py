@@ -212,7 +212,8 @@ def cmd_gen(a):
     with open(a.out, "w", encoding="utf-8") as fo:
         for m, o in zip(meta, outs):
             fo.write(json.dumps(dict(m, cfg=a.cfg, hyp=clean(o["out"]), ms=o["total_ms"], first_ms=o.get("first_ms"),
-                                     n_gen=o.get("n_gen"), prefill_ms=o.get("prefill_ms"), decode_ms=o.get("decode_ms")),
+                                     n_gen=o.get("n_gen"), prefill_ms=o.get("prefill_ms"), decode_ms=o.get("decode_ms"),
+                                     n_draft=o.get("n_draft"), n_accept=o.get("n_accept")),
                                 ensure_ascii=False) + "\n")
     print(f"== {a.cfg} 完成，用时 {time.time() - t0:.0f}s", flush=True)
 
