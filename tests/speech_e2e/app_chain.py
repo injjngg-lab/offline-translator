@@ -50,9 +50,10 @@ def model_url(name):
     return f"{K2_ASR}/{name}.tar.bz2"
 
 
-# 英语标准档 D-010L 起用 VoxNexus-en（App: ModelCatalog.ASR_EN_VNX，model-mirror 转存；这里照旧从 HF 带 HF_TOKEN 下，同一份文件）
+# 英语标准档 D-010L：默认“自动”= 够安静用 VoxNexus-en（App: ModelCatalog.ASR_EN_VNX，model-mirror 转存；这里从 HF 带 HF_TOKEN 下，
+# 同一份文件），很吵用 SenseVoice（见下面 QUIET_TIER 的 ("en", "standard")，App: ModelCatalog.useEnFast / EN_FAST_MIN_SNR_DB）
 ASR_PACKS = {
-    "standard": {"zh": M_SENSEVOICE, "en": "voxnexus-en", "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
+    "standard": {"zh": M_SENSEVOICE, "en": M_SENSEVOICE, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
                  "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": M_ZIP_TH},
     "high": {"zh": M_SENSEVOICE, "en": M_PARAKEET_EN, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
              "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": M_ZIP_TH},
@@ -79,6 +80,17 @@ for _kv in filter(None, os.environ.get("E2E_ASR_OVERRIDE", "").split(",")):
 M_OMNI_LO = "omni300-laoft"
 QUIET_PACKS = {"lo": M_OMNI_LO} if os.environ.get("E2E_LO_QUIET", "1") != "0" else {}
 QUIET_SNR_DB = 30.0
+# D-010L：安静时换模型按档位、按语言给门槛。QUIET_TIER[(语言, 档位)] = (安静时用的包, 门槛 dB)；
+# 老挝语两档都按上面的 QUIET_PACKS（30 dB）；实验用 E2E_QUIET="en:standard=voxnexus-en@25"（只换这一档，录音安静时才用）。
+QUIET_TIER = {(l, t): (p, QUIET_SNR_DB) for l, p in QUIET_PACKS.items() for t in ("standard", "high")}
+EN_FAST_MIN_SNR_DB = 12.0   # App: ModelCatalog.EN_FAST_MIN_SNR_DB（d010l-en-auto 扫门槛定）
+if os.environ.get("E2E_EN_FAST", "auto") == "auto":
+    QUIET_TIER[("en", "standard")] = ("voxnexus-en", EN_FAST_MIN_SNR_DB)
+for _kv in filter(None, os.environ.get("E2E_QUIET", "").split(",")):
+    _l, _m = _kv.split(":", 1)
+    _t, _m = _m.split("=", 1)
+    _p, _db = (_m.split("@", 1) + [str(QUIET_SNR_DB)])[:2]
+    QUIET_TIER[(_l, _t)] = (_p, float(_db))
 SENSEVOICE_LANGS = {"zh", "en", "ja", "ko"}
 WHISPER_LID_LANGS = {"lo", "hi", "ms"}
 WHISPER_ASSIST_LANGS = {"vi", "th"}   # SenseVoice 不认识、常被它标成粤语/中文的语言：说是中文时用 Whisper 复核
@@ -91,8 +103,9 @@ def pack_for(lang, tier="standard"):
 def models_needed(lang, tiers=("standard", "high"), auto=True):
     """这个语种整链路测试要下载的模型（含自动模式判断语种用的 SenseVoice / Whisper base）"""
     s = {pack_for(lang, t) for t in tiers}
-    if lang in QUIET_PACKS:
-        s.add(QUIET_PACKS[lang])
+    for (l, t), (p, _) in QUIET_TIER.items():
+        if l == lang and t in tiers:
+            s.add(p)
     if auto:
         partner = "en" if lang == "zh" else "zh"
         if lang in WHISPER_LID_LANGS:
@@ -186,13 +199,13 @@ def estimate_snr(x, frame=400):
     return round(float(10 * np.log10(hi / lo)), 2)
 
 
-def quiet_pack(lang, x):
-    """这一段录音安静（估出信噪比 ≥ QUIET_SNR_DB）且这种语言有“安静时用”的模型时返回它，否则 None（同 App）"""
-    q = QUIET_PACKS.get(lang)
+def quiet_pack(lang, x, tier="standard"):
+    """这一段录音安静（估出信噪比 ≥ 门槛）且这种语言这一档有“安静时用”的模型时返回它，否则 None（同 App）"""
+    q = QUIET_TIER.get((lang, tier))
     if q is None:
         return None
     snr = estimate_snr(x)
-    return q if snr is not None and snr >= QUIET_SNR_DB else None
+    return q[0] if snr is not None and snr >= q[1] else None
 
 
 # ---------------------------------------------------------------- 收音切段（AudioCapture + PreRoll）

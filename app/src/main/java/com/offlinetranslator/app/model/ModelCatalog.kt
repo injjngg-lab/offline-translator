@@ -186,6 +186,28 @@ object ModelCatalog {
     /** 估出信噪比不低于这个值（dB）才算安静，换用 [quietAsrPackFor] 的模型 */
     const val QUIET_SNR_DB = 30.0
 
+    /**
+     * 英语标准档识别的选法（用户 12-18：“做成可选的，或者自动切换”，设置里也要手动开关）：
+     * AUTO（默认）= 这段录音估出信噪比不低于 [EN_FAST_MIN_SNR_DB] 用 VoxNexus（安静/外放更准更快），更吵或估不出用 SenseVoice；
+     * FAST = 一律 VoxNexus；SENSEVOICE = 一律 SenseVoice。高质量档英语照旧 Parakeet，不受影响。
+     * 和 tests/speech_e2e/app_chain.QUIET_TIER（("en", "standard")）一致。
+     */
+    enum class EnAsrMode { AUTO, FAST, SENSEVOICE }
+
+    /**
+     * 自动模式下英语标准档用 VoxNexus 的最低信噪比（dB）。整链路 d010l-en-auto（每段两个模型都识别、记信噪比）扫 0–30 dB：
+     * 12 dB 时 真人 干净/外放/嘈杂 14.9/30.8/41.0%、合成 10.0/22.8/36.4%，每种条件都不比“全用 VoxNexus”（14.9/30.8/42.2、10.0/22.8/36.3）
+     * 和“全用 SenseVoice”（16.4/30.7/41.7、11.4/25.8/39.1）差。录音信噪比中位数：干净 42、外放 21、嘈杂 14 dB。
+     */
+    const val EN_FAST_MIN_SNR_DB = 12.0
+
+    /** 英语标准档这段录音用不用 VoxNexus（false = 用 SenseVoice） */
+    fun useEnFast(mode: EnAsrMode, snr: Double?): Boolean = when (mode) {
+        EnAsrMode.FAST -> true
+        EnAsrMode.SENSEVOICE -> false
+        EnAsrMode.AUTO -> snr != null && snr >= EN_FAST_MIN_SNR_DB
+    }
+
     /** 这种语言安静时改用的识别模型；没有就 null */
     fun quietAsrPackFor(lang: Lang): ModelPack? = if (lang == Lang.LO) ASR_LO_QUIET else null
 

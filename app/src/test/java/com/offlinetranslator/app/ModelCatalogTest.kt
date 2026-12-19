@@ -355,4 +355,20 @@ class ModelCatalogTest {
             assertTrue("识别模型包 id 必须以 asr- 开头（解压后清理依赖它）", it.id.startsWith("asr-"))
         }
     }
+
+    @Test
+    fun englishStandardAsrModes() {
+        // 用户 12-18：英语识别做成可选 + 自动切换（默认自动：够安静用 VoxNexus，很吵或估不出用 SenseVoice）
+        val th = ModelCatalog.EN_FAST_MIN_SNR_DB
+        assertTrue(ModelCatalog.useEnFast(ModelCatalog.EnAsrMode.AUTO, th))
+        assertTrue(ModelCatalog.useEnFast(ModelCatalog.EnAsrMode.AUTO, th + 20))
+        assertFalse(ModelCatalog.useEnFast(ModelCatalog.EnAsrMode.AUTO, th - 0.1))
+        assertFalse(ModelCatalog.useEnFast(ModelCatalog.EnAsrMode.AUTO, null))
+        assertTrue(ModelCatalog.useEnFast(ModelCatalog.EnAsrMode.FAST, null))
+        assertTrue(ModelCatalog.useEnFast(ModelCatalog.EnAsrMode.FAST, 0.0))
+        assertFalse(ModelCatalog.useEnFast(ModelCatalog.EnAsrMode.SENSEVOICE, 60.0))
+        // 两个模型都要下载：VoxNexus 是英语标准档的专用模型，SenseVoice 中文/判语种本来就要
+        val ids = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", QualityTier.STANDARD).map { it.id }
+        assertTrue(ids.containsAll(listOf("asr-en-voxnexus", "asr-sensevoice")))
+    }
 }

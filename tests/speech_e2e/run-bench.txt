@@ -1,10 +1,9 @@
 langs=zh
-label=d010l-qwen3-zh
-shards=3
-limit_real=600
+label=d010l-qwen3-zh-mt
+asr_run=50297710041
+mt_tiers=high
 comet=true
-asr_override=zh:high=sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25
-# D-010L ④：普通话高质量档识别候选 Qwen3-ASR 0.6B int8（hims 日常 9.0 vs SenseVoice 11.2，但实时率 0.29 vs 0.02）
-# 进整链路：真人+合成 × 干净/外放/嘈杂，高质量档识别→翻译（中→英为主），和同一次的标准档 SenseVoice（不变）同机比
-# 识别错误率、COMET、关键信息、从录音进成人语境、识别耗时（同机同线程，R38 公平比速度）；过了再看手机高质量档 ≤2.5 秒/句能不能守住。
-# （上一次 d010l-vnx-en：run 50231194235，已接 App 英语标准档）
+# D-010L：普通话高质量档候选 Qwen3-ASR 0.6B 的翻译分数——复用 d010l-qwen3-zh（run 50297710041）的识别结果，
+# 只把高质量档（Qwen3-ASR）识别出的字拿去翻（同一个 Hy-MT3-1.8B、同一批句子），和同次运行标准档（SenseVoice）的翻译表直接比，
+# 看识别更准能不能带来 COMET / 关键信息 / 从录音进入成人语境的提升。
+# （上一次 d010l-en-auto：run 50309017284，英语标准档自动切换扫门槛）
