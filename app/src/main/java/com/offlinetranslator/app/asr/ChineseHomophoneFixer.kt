@@ -34,6 +34,9 @@ class ChineseHomophoneFixer(
     private fun charPy(c: Char): String = pinyin[c] ?: c.toString()
     private fun syl(s: String): List<String> = s.map { charPy(it) }
 
+    /** 每个字的拼音（不带声调；查不到的字原样）：本次对话专名表认同音写法用（J6，[com.offlinetranslator.app.core.SessionNames]） */
+    fun syllables(s: String): List<String> = syl(s)
+
     private class Fix(val start: Int, val count: Int, val from: String, val to: String)
 
     /**

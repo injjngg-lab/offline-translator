@@ -298,9 +298,9 @@ class OfflineTranslator(
     }
 
     /** 这个模型用哪种提示词：老挝语专用模型（MiLMMT）用它模型卡的格式，不带术语表和上文；其余用混元的 */
-    private fun promptFor(h: Long, piece: String, from: Lang, to: Lang, adult: Boolean, history: List<Turn>): String =
+    private fun promptFor(h: Long, piece: String, from: Lang, to: Lang, adult: Boolean, history: List<Turn>, lead: String? = null): String =
         if (h != 0L && h == loHandle) milmmtPrompt(piece, from, to)
-        else buildPrompt(piece, from, to, adult, context = contextFor(h, history, from, to, adult))
+        else buildPrompt(piece, from, to, adult, context = contextFor(h, history, from, to, adult, lead))
 
     /** 老挝语专用模型的句柄：已下载就加载（只试一次同一个文件），内存紧张时不加载；拿不到为 0 */
     @Synchronized
@@ -370,12 +370,14 @@ class OfflineTranslator(
      * 这一段要不要带上文：只在由 1.8B 翻时带（7B 带上文 CI 上每句多约 2 秒，先不开）。
      * 判断 7B：用的是主模型且文件大于 3GB（用户导入的 GGUF 文件名不固定，按大小判断）。
      */
-    private fun contextFor(h: Long, history: List<Turn>, from: Lang, to: Lang, adult: Boolean): List<String> {
-        if (history.isEmpty() || !settings.translateWithContext) return emptyList()
+    private fun contextFor(h: Long, history: List<Turn>, from: Lang, to: Lang, adult: Boolean, lead: String? = null): List<String> {
+        if (!settings.translateWithContext) return emptyList()
         if (h != 0L && h == loHandle) return emptyList()   // MiLMMT 只按模型卡的格式测过，不带上文
         if (from != Lang.ZH && to != Lang.ZH) return emptyList()
         val big = h == handle && h != fastHandle && (loadedPath?.let { File(it).length() } ?: 0L) > BIG_MODEL_BYTES
-        return if (big) emptyList() else contextLines(history, from, adult)
+        val lines = if (big || history.isEmpty()) emptyList() else contextLines(history, from, adult)
+        // 同一轮话前面已定稿的部分（D-015，见 TurnWindow）：7B 也带——这句话的前半截，不带就是把半句话单独翻
+        return lines + leadLines(lead, from, adult)
     }
 
     /**
@@ -477,10 +479,15 @@ class OfflineTranslator(
      * 成人语境下分句翻译：回调里的译文 = 已翻完的各段 + 正在翻的这一段，只会变长（边译边读照常工作）。
      */
     override suspend fun translateStreaming(text: String, from: Lang, to: Lang, onPartial: (String) -> Unit): String =
-        translateStreaming(text, from, to, emptyList(), onPartial)
+        translateStreaming(text, from, to, emptyList(), onPartial = onPartial)
 
-    /** [history]：最近几句对话（[Turn]），用来给 1.8B 带上文（见 [contextFor]） */
-    suspend fun translateStreaming(text: String, from: Lang, to: Lang, history: List<Turn>, onPartial: (String) -> Unit): String =
+    /**
+     * [history]：最近几句对话（[Turn]），用来给 1.8B 带上文（见 [contextFor]）；
+     * [lead]：同一轮话里已定稿的前半截原文（D-015，[com.offlinetranslator.app.core.TurnWindow.contextLine]），1.8B、7B 都带。
+     */
+    suspend fun translateStreaming(
+        text: String, from: Lang, to: Lang, history: List<Turn>, lead: String? = null, onPartial: (String) -> Unit,
+    ): String =
         withContext(Dispatchers.Default) {
             ensureLoaded()
             cancelRequested = false
@@ -496,7 +503,7 @@ class OfflineTranslator(
                 val maxTokens = (piece.length * 3).coerceIn(64, 400)
                 fun stream(h: Long): String {
                     val decoder = Utf8StreamDecoder()
-                    return LlamaBridge.nativeGenerateStream(h, promptFor(h, piece, from, to, adult, history), maxTokens) { bytes ->
+                    return LlamaBridge.nativeGenerateStream(h, promptFor(h, piece, from, to, adult, history, lead), maxTokens) { bytes ->
                         if (decoder.feed(bytes).isNotEmpty()) {
                             // 只去掉开头的空白：末尾的空格是英文/泰语断句的依据，留给 SentenceChunker
                             val part = decoder.text.trimStart()
@@ -653,6 +660,14 @@ class OfflineTranslator(
                 val isAdult = g != null && (g.isAdult(t.source, t.from) || g.isAdult(line, from))
                 if (!adult && isAdult) null else line
             }.takeLast(CONTEXT_TURNS).map { tail(it, from) }
+        }
+
+        /** 同一轮话已定稿部分当上文：普通对话里不带成人说法的（同 [contextLines] 的规则），空的不带 */
+        fun leadLines(lead: String?, from: Lang, adult: Boolean): List<String> {
+            val t = lead?.trim()?.takeIf { it.isNotEmpty() } ?: return emptyList()
+            val g = TermGlossary.current
+            if (!adult && g != null && g.isAdult(t, from)) return emptyList()
+            return listOf(t)
         }
 
         private fun tail(s: String, lang: Lang): String {

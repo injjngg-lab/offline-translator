@@ -65,6 +65,7 @@ import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.HearingDisabled
 import androidx.compose.material.icons.filled.Mic
@@ -75,13 +76,18 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
@@ -155,6 +161,7 @@ fun ConversationScreen(
     var autoOn by remember { mutableStateOf(controller.autoMode) }
     var toast by remember { mutableStateOf<String?>(null) }
     var cardFor by remember { mutableStateOf<Message?>(null) }
+    var editFor by remember { mutableStateOf<Message?>(null) }
     val missing = remember(myLang, partnerLang) { controller.missingPacks() }
     // 选了高质量档却在用标准翻译模型：挂一条提示，点一下重试
     val mtStatus by com.offlinetranslator.app.mt.MtStatus.state.collectAsState()
@@ -251,6 +258,7 @@ fun ConversationScreen(
         )
     }
 
+    CompositionLocalProvider(LocalEditSource provides { m: Message -> editFor = m }) {
     Box(Modifier.fillMaxSize().background(AppColors.Background)) {
         if (!flip) {
             // 自己用：对话记录占满整屏，底部一条操作栏（自动模式一个按钮，轮流模式两个并排按钮）
@@ -331,6 +339,47 @@ fun ConversationScreen(
             onDismiss = { cardFor = null },
         )
     }
+    editFor?.let { m ->
+        EditSourceDialog(
+            message = m,
+            onConfirm = { text -> editFor = null; controller.editSource(m.id, text) },
+            onDismiss = { editFor = null },
+        )
+    }
+    }
+}
+
+/** 气泡长按菜单里“改原文”用（J6）：由对话页顶层提供，打开改字对话框 */
+private val LocalEditSource = compositionLocalOf<((Message) -> Unit)?> { null }
+
+/**
+ * 改原文（J6）：识别错的字（多半是人名地名）改掉后马上重新翻译；这次对话后面再听到同样（中文还包括同音）的写法自动换成改过的。
+ */
+@Composable
+private fun EditSourceDialog(message: Message, onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
+    var text by remember(message.id) { mutableStateOf(message.source) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = AppColors.SurfaceHigh,
+        shape = RoundedCornerShape(24.dp),
+        title = { Text("改原文", fontSize = 18.sp, fontWeight = FontWeight.SemiBold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    "把听错的字改对（比如人名、地名），改完马上重新翻译；这次对话后面再听到同样的写法会自动改过来。",
+                    fontSize = 14.sp, lineHeight = 21.sp, color = AppColors.TextDim,
+                )
+                OutlinedTextField(value = text, onValueChange = { text = it }, modifier = Modifier.fillMaxWidth())
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onConfirm(text.trim()) },
+                enabled = text.isNotBlank() && text.trim() != message.source.trim(),
+            ) { Text("重新翻译", fontWeight = FontWeight.SemiBold) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+    )
 }
 
 private const val HINT_AUTO_COACH = "conversation_auto_coach_shown"
@@ -1152,7 +1201,7 @@ private fun Bubble(
                 .combinedClickable(
                     enabled = !provisional && !problem && (canReplay || m.source.isNotBlank()),
                     onClickLabel = "重播",
-                    onLongClickLabel = "复制、重播、全屏显示",
+                    onLongClickLabel = "复制、重播、全屏显示、改原文",
                     onLongClick = { haptics.listenStart(); menu = true },
                     onClick = { if (canReplay) onReplay(m) },
                 )
@@ -1220,6 +1269,11 @@ private fun Bubble(
             if (canShow) DropdownMenuItem(
                 text = { Text("全屏给对方看") }, leadingIcon = { Icon(Icons.Filled.Fullscreen, null) },
                 onClick = { menu = false; onShowCard(m) },
+            )
+            val onEdit = LocalEditSource.current
+            if (onEdit != null && status == "DONE" && m.source.isNotBlank()) DropdownMenuItem(
+                text = { Text("改原文（人名等）") }, leadingIcon = { Icon(Icons.Filled.Edit, null) },
+                onClick = { menu = false; onEdit(m) },
             )
         }
     }
