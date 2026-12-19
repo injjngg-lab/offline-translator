@@ -1,10 +1,9 @@
-langs=en
-label=d010l-en-auto
-shards=3
-limit_real=600
+langs=zh
+label=d010l-qwen3-zh-mt
+asr_run=50297710041
+mt_tiers=high
 comet=true
-quiet_sweep=1
-# D-010L（用户 12-18“做成可选的，或者自动切换”）：英语标准档自动切换——估出信噪比 ≥15 dB 用 VoxNexus-en，更吵用 SenseVoice
-# 同一批录音（和 d010l-vnx-en / d008l-gate 同集），quiet_sweep=1：每段两个模型都识别并记信噪比，离线扫门槛（错误率、关键信息、进成人语境），
-# 再把定下来的门槛写进 ModelCatalog.EN_FAST_MIN_SNR_DB 和 app_chain.EN_FAST_MIN_SNR_DB。
-# （上一次 d010l-qwen3-zh：run 50297710041，普通话高质量档 Qwen3-ASR 候选）
+# D-010L：普通话高质量档候选 Qwen3-ASR 0.6B 的翻译分数——复用 d010l-qwen3-zh（run 50297710041）的识别结果，
+# 只把高质量档（Qwen3-ASR）识别出的字拿去翻（同一个 Hy-MT3-1.8B、同一批句子），和同次运行标准档（SenseVoice）的翻译表直接比，
+# 看识别更准能不能带来 COMET / 关键信息 / 从录音进入成人语境的提升。
+# （上一次 d010l-en-auto：run 50309017284，英语标准档自动切换扫门槛）

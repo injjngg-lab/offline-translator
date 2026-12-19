@@ -40,6 +40,7 @@ jobs:
       conds: ${{ steps.p.outputs.conds }}
       mt_matrix: ${{ steps.p.outputs.mt_matrix }}
       mt_rates: ${{ steps.p.outputs.mt_rates }}
+      mt_tiers: ${{ steps.p.outputs.mt_tiers }}
     steps:
       - uses: actions/checkout@v4
       - id: p
@@ -60,6 +61,7 @@ jobs:
           # D-011 第 6 项：台词多、条件多时翻译一个作业跑不完（6 小时上限），按声学条件分组并行；语速只翻点名的几档
           MG="${{ inputs.mt_groups }}"; [ -z "$MG" ] && MG="$(get mt_groups)"
           MR="${{ inputs.mt_rates }}"; [ -z "$MR" ] && MR="$(get mt_rates)"; echo "mt_rates=$MR" >> $GITHUB_OUTPUT
+          echo "mt_tiers=$(get mt_tiers)" >> $GITHUB_OUTPUT   # D-010L：如 high 或 standard,high——高质量档识别结果也拿去翻（同一个 1.8B），比识别带来的差别
           echo "mt_matrix=$(python3 -c "import json,sys;g=sys.argv[1].split();print(json.dumps([{'g':'-'+str(i+1),'conds':c} for i,c in enumerate(g)] if g else [{'g':'','conds':''}]))" "$MG")" >> $GITHUB_OUTPUT
           python3 - "$LANGS" "$SH" > m.json <<'EOF'
           import json, sys
@@ -171,7 +173,7 @@ jobs:
         run: |
           python3 tests/speech_e2e/e2e_bench.py mt --lang ${{ matrix.lang }} --mt-cli build-host/mt_cli --model model.gguf \
             $([ -f lo.gguf ] && echo --model-lo lo.gguf) \
-            $([ -n "${{ matrix.mtg.conds }}" ] && echo --mt-conds "${{ matrix.mtg.conds }}") $([ -n "${{ needs.plan.outputs.mt_rates }}" ] && echo --mt-rates "${{ needs.plan.outputs.mt_rates }}") \
+            $([ -n "${{ matrix.mtg.conds }}" ] && echo --mt-conds "${{ matrix.mtg.conds }}") $([ -n "${{ needs.plan.outputs.mt_rates }}" ] && echo --mt-rates "${{ needs.plan.outputs.mt_rates }}") $([ -n "${{ needs.plan.outputs.mt_tiers }}" ] && echo --mt-tiers "${{ needs.plan.outputs.mt_tiers }}") \
             --out mt-${{ matrix.lang }}${{ matrix.mtg.g }}.jsonl asr/*.jsonl
       - uses: actions/upload-artifact@v4
         with: { name: 'mt-${{ matrix.lang }}${{ matrix.mtg.g }}', path: 'mt-${{ matrix.lang }}${{ matrix.mtg.g }}.jsonl', retention-days: 14 }
