@@ -29,6 +29,7 @@ jobs:
           - { id: sporer-nano-int8, only: "Sporer 包成 v1 接口，int8", sherpa: "2.0.4" }
           - { id: sporer-nano-int4, only: "Sporer 包成 v1 接口，int4", sherpa: "2.0.4" }
           - { id: cohere2-full-204, only: "sakurasui 包成 v1 接口", sherpa: "2.0.4" }
+          - { id: sirocco-greedy, only: "Sirocco-ASR-v1 只用注意力", sherpa: "2.0.4" }
           - { id: lemura-lite, only: "Lemura Arabic ASR Lite", sherpa: "2.0.4" }
     steps:
       - uses: actions/checkout@v4
@@ -44,7 +45,7 @@ jobs:
           pip install -q numpy soundfile pyarrow
           if [ ${{ matrix.sherpa }} = master ]; then pip install -q wh/*.whl; else pip install -q sherpa-onnx==2.0.4; fi
           case ${{ matrix.id }} in
-            sirocco) pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q "transformers==5.14.1" librosa julius huggingface_hub ;;
+            sirocco|sirocco-greedy) pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q "transformers==5.14.1" librosa julius huggingface_hub ;;
             lemura-lite) pip install -q "torch==2.6.0" --index-url https://download.pytorch.org/whl/cpu && pip install -q "nemo_toolkit[asr]" "torch==2.6.0" --extra-index-url https://download.pytorch.org/whl/cpu ;;
           esac
           python3 -c "import sherpa_onnx; print('sherpa-onnx', sherpa_onnx.__version__)" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -60,7 +61,7 @@ jobs:
             sporer-nano-int4) get Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int4 sporer-nano-int4 encoder.onnx encoder.onnx.data decoder.onnx decoder.onnx.data tokens.txt ;;
             cohere-ar-master) get alkaoudabdullah/sherpa-onnx-cohere-transcribe-arabic-int8 cohere-ar encoder.int8.onnx encoder.int8.onnx.data decoder.int8.onnx tokens.txt ;;
             audar-flash) get dmouayad/Audar-ASR-V1-Flash-sherpa-onnx audar-flash conv_frontend.onnx encoder.int8.onnx decoder.int8.onnx tokenizer.json tokenizer_config.json vocab.json config.json special_tokens_map.json ;;
-            sirocco) python3 -c "from huggingface_hub import snapshot_download as s; s('AI71ai/Sirocco-ASR-v1', local_dir='sirocco', ignore_patterns=['assets/*'])" ;;
+            sirocco|sirocco-greedy) python3 -c "from huggingface_hub import snapshot_download as s; s('AI71ai/Sirocco-ASR-v1', local_dir='sirocco', ignore_patterns=['assets/*'])" ;;
             lemura-lite) get lemuralabs/lemura-arabic-asr-lite lemura-lite asr_final.nemo ;;
           esac
           du -sh *; df -h /

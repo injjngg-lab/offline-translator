@@ -185,15 +185,25 @@ def cohere(d):
 class _Sirocco:
     """AI71 Sirocco-ASR-v1（Cohere Transcribe Arabic 再训方言，自带 CTC 头的混合解码，要 trust_remote_code）：
     只用来比准确率（transformers fp32 CPU，速度不代表手机 int8）"""
+    greedy = False
+
     def __init__(self, d):
         import torch
         from transformers import pipeline
         torch.set_num_threads(T)
         self.p = pipeline("automatic-speech-recognition", model=str(d), trust_remote_code=True, device="cpu")
+        if self.greedy:   # 只用注意力解码器、贪心、不用 CTC 重打分 = 转成 sherpa（Cohere v1 接口）后能做到的样子
+            self.p.model.config.hybrid_decode = dict(self.p.model.config.hybrid_decode, beams=1)
 
     def transcribe_wav(self, wav):
+        if self.greedy:
+            return str(self.p.model.transcribe(wav, rescore=False, processor=self.p.processor))
         out = self.p({"array": wav, "sampling_rate": 16000})
         return out["text"] if isinstance(out, dict) else str(out)
+
+
+class _SiroccoGreedy(_Sirocco):
+    greedy = True
 
 
 class _Nemo:
@@ -230,6 +240,7 @@ SYSTEMS = [
     ("Cohere Transcribe 2.0 Nano（Sporer 包成 v1 接口，int4）", "sporer-nano-int4", cohere),
     ("Cohere Transcribe 2.0（2B，sakurasui 包成 v1 接口，sherpa 2.0.4）", "cohere2-full", cohere),
     ("Sirocco-ASR-v1（AI71，2.1B，transformers fp32 只比准确率）", "sirocco", _Sirocco),
+    ("Sirocco-ASR-v1 只用注意力解码器贪心（转 sherpa 后的样子，fp32）", "sirocco", _SiroccoGreedy),
     ("Lemura Arabic ASR Lite（115M CTC，NeMo 只比准确率）", "lemura-lite", _Nemo),
 ]
 
