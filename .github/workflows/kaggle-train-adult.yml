@@ -2,7 +2,7 @@ name: Kaggle 显卡训练（成人入口线）
 
 # 成人入口线专用触发文件（不和英语线 run-train.txt、六语线 run-train-zh.txt 抢改同一个文件）。改 tests/kaggle/run-train-adult.txt 触发。
 # 键：mode=run|fetch  script=要推的脚本  slug=笔记本名  datasets=挂载的 Kaggle 数据集  args=JSON 参数  tag=产物名  wait=等几分钟
-#   run：推笔记本跑；fetch：上次等超时了，跑完后再来取输出。权重数据集由 kaggle-prep-adult.yml 先传好（不占显卡，不进并发组）
+#   run：推笔记本跑；fetch：上次等超时了，跑完后再来取输出。起点模型直接从 model-mirror 的 Q4_0 下（args.gguf），不用数据集
 # 日志/报告传 release kaggle-ft（前缀 <tag>-）；GGUF 模型文件只放本次工作流的附件（VoxNexus 门控模型的微调版，不进公开 release）。
 # 三条线共用 Kaggle 每周约 30 小时（12-20 对齐：英语 8、六语 16、成人入口 6），并发组同为 kaggle-train：同时只跑一个，
 # 同组排队只能留一个、后推的会挤掉还在排队的——推之前先看有没有别人在排队，开跑和跑完在对方线程说一声。

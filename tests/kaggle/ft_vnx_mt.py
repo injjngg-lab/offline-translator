@@ -1,14 +1,18 @@
 # D-021（成人入口线）：在 Kaggle 显卡上微调 VoxNexus-MT-0.6B（T5Gemma 2 编解码），学成人说法，产出手机用的 Q4_0 GGUF。
 #
+# 起点是 App 正在用的那份 Q4_0（model-mirror 公开附件），不是 HF 上的 BF16：
+#   官方 Q4_0 是量化感知训练出来的，BF16 直接转 Q4_0 每个张量都对不上；而且 BF16 仓库另有门控。
+#   这里把 Q4_0 反量化成 transformers 的 T5Gemma2（本机核对：分词 8404 句逐个一致，贪心译文和 voxnexus-mt-cli 逐字相同），
+#   训练时每步投回 Q4_0 格点（直通估计），训完按原 GGUF 的元数据和张量顺序直接写回 Q4_0 / Q8_0（不经转换脚本）。
+#
 # 参数 FT_ARGS（run_kernel.py 插在文件头）：
-#   weights   挂载的私有数据集目录（BF16 原始权重，kaggle-train-adult.yml mode=prep 从 HF 下好传上来）
+#   gguf      起点 Q4_0 的下载地址（model-mirror/VoxNexus-MT-0.6B-Q4_0.gguf）
 #   data      训练/验证语料的网址前缀（tests/kaggle/vnx/{train,val}.jsonl.gz，指定提交的 raw 地址）
-#   smoke     True 只跑几十步、验证整条流程（含转 GGUF）
-#   epochs / lr / batch_tokens / qat
-#   qat       True：每步把权重投到 Q4_0 格点上做前向/反向，梯度加回原权重（直通估计）。
-#             官方 Q4_0 是量化感知训练出来的，公开的 BF16 直接转 Q4_0 每个张量都对不上，会掉分（官方 README）
-# 输出（/kaggle/working → 工作流取回 kout/）：vnx-base-q4_0.gguf（原版 BF16 直接转，对照）、vnx-ft-q4_0.gguf、
-#   vnx-ft-q8_0.gguf、train.log、report.json（验证集 chrF：原版 / 微调，分成人与普通）
+#   smoke     True 只跑几十步、验证整条流程（含写回 GGUF）
+#   epochs / lr / batch_tokens / max_hours / val_n（验证集最多几句，0=全部）
+#   qat       True：每步把权重投到 Q4_0 格点上做前向/反向，梯度加回原权重
+# 输出（FT_WORK，默认 /kaggle/working → 工作流取回 kout/）：vnx-ft-q4_0.gguf、vnx-ft-q8_0.gguf、vnx-same-q4_0.gguf（不训直接写回，
+#   核对写回程序：应和起点逐字节相同的张量数）、train.log、report.json（验证集 chrF：原版 / 微调，分成人与普通）
 import gzip
 import json
 import math
@@ -21,7 +25,10 @@ import urllib.request
 from pathlib import Path
 
 A = FT_ARGS  # noqa: F821  （run_kernel.py 注入）
-W = Path("/kaggle/working")
+W = Path(os.environ.get("FT_WORK", "/kaggle/working"))
+TMP = Path(os.environ.get("FT_TMP", "/kaggle/tmp"))
+W.mkdir(parents=True, exist_ok=True)
+TMP.mkdir(parents=True, exist_ok=True)
 LOG = open(W / "train.log", "a", buffering=1)
 
 
@@ -41,52 +48,136 @@ def sh(cmd, **kw):
 
 
 T0 = time.time()
-sh("pip install -q 'transformers==5.12.1' 'safetensors>=0.5' sacrebleu sentencepiece")
-VNX = Path("/kaggle/tmp/vnx")
-if not VNX.exists():
-    sh(f"git init -q {VNX} && git -C {VNX} fetch -q --depth 1 https://github.com/VoxNexusAI/voxnexus-mt.cpp.git "
-       "8531fe2f33e425767f623457c1559dd0903e9e1c && git -C {VNX} checkout -q FETCH_HEAD")
-sh(f"pip install -q -e {VNX}/gguf-py")
+VNX = Path(os.environ.get("VNX_SRC", TMP / "vnx"))
+if not os.environ.get("FT_LOCAL"):
+    sh("pip install -q 'transformers==5.27.1' sacrebleu 'tokenizers>=0.22'")
+    if not VNX.exists():
+        sh(f"git init -q {VNX} && git -C {VNX} fetch -q --depth 1 https://github.com/VoxNexusAI/voxnexus-mt.cpp.git "
+           f"8531fe2f33e425767f623457c1559dd0903e9e1c && git -C {VNX} checkout -q FETCH_HEAD")
+sys.path.insert(0, str(VNX / "gguf-py"))
 
-import importlib.util  # noqa: E402
-
+import numpy as np  # noqa: E402
 import torch  # noqa: E402
-from safetensors.torch import load_file, save_file  # noqa: E402
+import gguf  # noqa: E402
+from gguf import GGUFReader  # noqa: E402
+from gguf.quants import dequantize, quantize  # noqa: E402
+from tokenizers import AddedToken, Tokenizer, decoders, models, normalizers  # noqa: E402
+from transformers import T5Gemma2Config, T5Gemma2ForConditionalGeneration  # noqa: E402
 
-wdir = Path(A["weights"])
-if not (wdir / "config.json").exists():
-    cands = [p.parent for p in Path("/kaggle/input").rglob("config.json")]
-    log("权重目录里没有 config.json，找到：", cands)
-    wdir = cands[0]
-log("权重", wdir, sorted(p.name for p in wdir.iterdir()))
-spec = importlib.util.spec_from_file_location("voxnexus_textonly", wdir / "hf_textonly.py")
-mod = importlib.util.module_from_spec(spec)
-sys.modules["voxnexus_textonly"] = mod
-spec.loader.exec_module(mod)
-mod.register_t5gemma2_text_only()
-from transformers import AutoModelForSeq2SeqLM, AutoTokenizer  # noqa: E402
+src_gguf = TMP / "vnx-base-q4_0.gguf"
+if not src_gguf.exists():
+    if str(A["gguf"]).startswith("/"):
+        src_gguf = Path(A["gguf"])
+    else:
+        log("下载", A["gguf"])
+        urllib.request.urlretrieve(A["gguf"], src_gguf)
+R = GGUFReader(src_gguf)
+F = R.fields
 
-dev = "cuda"
-tok = AutoTokenizer.from_pretrained(wdir, local_files_only=True)
-model, audit = AutoModelForSeq2SeqLM.from_pretrained(wdir, dtype=torch.float32, local_files_only=True,
-                                                     attn_implementation="sdpa", output_loading_info=True)
-log("加载检查", {k: v for k, v in audit.items() if v})
+
+def _strs(k):
+    fld = F[k]
+    return [bytes(fld.parts[i]).decode("utf-8") for i in fld.data]
+
+
+# ---------------- 分词：用 GGUF 里的词表和合并规则搭一个同样的 BPE（Gemma 式：空格换 ▁、不加前缀空格、字节兜底）
+_toks = _strs("tokenizer.ggml.tokens")
+_tt = [int(F["tokenizer.ggml.token_type"].parts[i][0]) for i in F["tokenizer.ggml.token_type"].data]
+tk = Tokenizer(models.BPE(vocab={t: i for i, t in enumerate(_toks)}, merges=[tuple(m.split(" ", 1)) for m in _strs("tokenizer.ggml.merges")],
+                          byte_fallback=True, unk_token=_toks[3], fuse_unk=False))
+tk.normalizer = normalizers.Replace(" ", "\u2581")
+tk.decoder = decoders.Sequence([decoders.Replace("\u2581", " "), decoders.ByteFallback(), decoders.Fuse()])
+tk.add_special_tokens([AddedToken(t, special=True, normalized=False) for t, ty in zip(_toks, _tt) if ty == 3])
+
+
+def encode(text):
+    return tk.encode(text, add_special_tokens=False).ids
+
+
+def decode(ids):
+    return tk.decode(ids, skip_special_tokens=True).strip()
+
+
+# ---------------- 模型：按 GGUF 的超参数搭 T5Gemma2（视觉塔只是配置要求，给一个最小的、不用、不训）
+def g(k):
+    return F["t5gemma2." + k].contents()
+
+
+n_enc, n_dec = g("block_count"), g("decoder_block_count")
+rope = {"full_attention": {"rope_type": "linear", "factor": g("rope.scaling.factor"), "rope_theta": g("rope.freq_base")},
+        "sliding_attention": {"rope_type": "default", "rope_theta": g("rope.freq_base_swa")}}
+common = dict(vocab_size=len(_toks), hidden_size=g("embedding_length"), intermediate_size=g("feed_forward_length"),
+              num_attention_heads=g("attention.head_count"), num_key_value_heads=g("attention.head_count_kv"),
+              head_dim=g("attention.key_length"), rms_norm_eps=g("attention.layer_norm_rms_epsilon"),
+              sliding_window=g("attention.sliding_window"), query_pre_attn_scalar=g("attention.key_length"),
+              max_position_embeddings=g("context_length"), rope_parameters=rope, hidden_activation="gelu_pytorch_tanh",
+              pad_token_id=0, eos_token_id=1, bos_token_id=2)
+lt = lambda pat: ["sliding_attention" if x else "full_attention" for x in pat]  # noqa: E731
+cfg = T5Gemma2Config(
+    encoder=dict(text_config=dict(common, num_hidden_layers=n_enc, layer_types=lt(g("attention.sliding_window_pattern"))),
+                 vision_config=dict(model_type="siglip_vision_model", hidden_size=32, intermediate_size=64, num_hidden_layers=1,
+                                    num_attention_heads=2, image_size=28, patch_size=14), mm_tokens_per_image=4),
+    decoder=dict(common, num_hidden_layers=n_dec, layer_types=lt(g("decoder.attention.sliding_window_pattern"))),
+    tie_word_embeddings=True, decoder_start_token_id=g("decoder_start_token_id"))
+model = T5Gemma2ForConditionalGeneration(cfg)
+LAY = {"self_attn.q_proj": "attn_q", "self_attn.k_proj": "attn_k", "self_attn.v_proj": "attn_v", "self_attn.o_proj": "attn_o",
+       "self_attn.q_norm": "attn_q_norm", "self_attn.k_norm": "attn_k_norm", "pre_self_attn_layernorm": "attn_norm",
+       "post_self_attn_layernorm": "post_attention_norm", "mlp.gate_proj": "ffn_gate", "mlp.up_proj": "ffn_up",
+       "mlp.down_proj": "ffn_down", "pre_feedforward_layernorm": "ffn_norm", "post_feedforward_layernorm": "post_ffw_norm"}
+
+
+def gname(k):
+    """transformers 参数名 → GGUF 张量名（词嵌入、解码器词嵌入、输出层三者共用 token_embd）"""
+    if k in ("model.encoder.text_model.embed_tokens.weight", "model.decoder.embed_tokens.weight", "lm_head.out_proj.weight"):
+        return "token_embd.weight"
+    if k == "model.encoder.text_model.norm.weight":
+        return "enc.output_norm.weight"
+    if k == "model.decoder.norm.weight":
+        return "dec.output_norm.weight"
+    for pre, gp in (("model.encoder.text_model.layers.", "enc.blk."), ("model.decoder.layers.", "dec.blk.")):
+        if k.startswith(pre):
+            i, rest = k[len(pre):].split(".", 1)
+            return f"{gp}{i}.{LAY[rest.rsplit('.', 1)[0]]}.weight"
+    return None
+
+
+GT = {t.name: t for t in R.tensors}
+SKIP = lambda k: ".vision_tower." in k or "multi_modal_projector" in k or k.endswith("eoi_embedding")  # noqa: E731
+used, missing = set(), []
+with torch.no_grad():
+    for k, p in model.state_dict().items():
+        if SKIP(k):
+            continue
+        gk = gname(k)
+        if gk not in GT:
+            missing.append(k)
+            continue
+        t = GT[gk]
+        a = np.asarray(t.data) if t.tensor_type in (0, 1) else dequantize(t.data, t.tensor_type)
+        a = torch.from_numpy(np.array(a, dtype=np.float32)).reshape(p.shape)
+        p.copy_(a - 1.0 if k.endswith("norm.weight") else a)   # Gemma 的 RMSNorm 乘 (1+w)，GGUF 里存的是 1+w
+        used.add(gk)
+assert not missing and used == set(GT), (missing[:5], sorted(set(GT) - used)[:5])
+for n, p in model.named_parameters():
+    if SKIP(n):
+        p.requires_grad_(False)
+dev = "cuda" if torch.cuda.is_available() else "cpu"
 model.to(dev)
 emb = model.get_input_embeddings().weight
-outw = model.get_output_embeddings().weight
-log("参数量", sum(p.numel() for p in model.parameters()), "词嵌入与输出层共用：", emb.data_ptr() == outw.data_ptr())
+log("参数量", sum(p.numel() for p in model.parameters()), "词嵌入/解码器词嵌入/输出层共用：",
+    emb.data_ptr() == model.model.decoder.embed_tokens.weight.data_ptr() == model.get_output_embeddings().weight.data_ptr(), "设备", dev)
 
 CODE = {"zh": "zho_Hans", "en": "eng_Latn", "th": "tha_Thai", "vi": "vie_Latn", "ja": "jpn_Jpan", "ko": "kor_Hang"}
 
 
 def tag(role, lang):
-    i = tok.convert_tokens_to_ids(f"<{role}={CODE[lang]}>")
-    assert i not in (None, tok.unk_token_id), (role, lang)
+    i = tk.token_to_id(f"<{role}={CODE[lang]}>")
+    assert i is not None, (role, lang)
     return i
 
 
 def enc_src(r):
-    return [2, tag("src", r["s"]), tag("tgt", r["t"]), *tok.encode(r["src"], add_special_tokens=False)[:400], 1]
+    return [2, tag("src", r["s"]), tag("tgt", r["t"]), *encode(r["src"])[:400], 1]
 
 
 def fetch(name):
@@ -97,9 +188,12 @@ def fetch(name):
 
 
 train, val = fetch("train.jsonl.gz"), fetch("val.jsonl.gz")
-if A.get("smoke"):
+vn = int(A.get("val_n", 60 if A.get("smoke") else 0))
+if vn:
     random.Random(0).shuffle(val)
-    val = val[:60]
+    val = val[:vn]
+if A.get("train_n"):
+    train = train[:int(A["train_n"])]
 log("训练", len(train), "验证", len(val))
 
 
@@ -115,7 +209,7 @@ def q4_0(w):
     return ((q - 8.0) * d.half().float()).reshape(shp)
 
 
-QPARAMS = [p for n, p in model.named_parameters() if p.dim() == 2 and p.shape[-1] % 32 == 0]
+QPARAMS = [p for n, p in model.named_parameters() if p.requires_grad and p.dim() == 2 and p.shape[-1] % 32 == 0]
 log("Q4_0 投影的矩阵", len(QPARAMS), "个，共", sum(p.numel() for p in QPARAMS))
 
 
@@ -154,7 +248,7 @@ def translate(rows, bs=32):
         g = model.generate(input_ids=x, attention_mask=m, do_sample=False, num_beams=1, max_new_tokens=160,
                            bos_token_id=2, eos_token_id=1, pad_token_id=0, decoder_start_token_id=2)
         for i, t in zip(ids, g.tolist()):
-            out[i] = tok.decode(t, skip_special_tokens=True)
+            out[i] = decode(t)
     return out
 
 
@@ -177,8 +271,55 @@ def chrf_report(name, grid):
 
 
 report = {"args": A}
-report["base_bf16"], _ = chrf_report("原版（不投格点）", False)
-report["base_q4grid"], _ = chrf_report("原版投 Q4_0 格点（≈公开 BF16 直接转 Q4_0）", True)
+report["base"], _ = chrf_report("原版（App 现用的 Q4_0）", False)
+
+# ---------------- 写回 GGUF：元数据、张量顺序照抄起点，Q4_0 张量换成新权重重新量化（Q8_0 版全部 Q4_0 张量改 Q8_0），F32 范数写 1+w
+def export(path, grid, qtype):
+    with OnGrid(grid), torch.no_grad():
+        sd = {k: v.detach().float().cpu() for k, v in model.state_dict().items() if not SKIP(k)}
+    by_g = {}
+    for k, v in sd.items():
+        by_g.setdefault(gname(k), (k, v))
+    wr = gguf.GGUFWriter(str(path), arch=F["general.architecture"].contents())
+    for fld in R.fields.values():
+        if fld.name == gguf.Keys.General.ARCHITECTURE or fld.name.startswith("GGUF."):
+            continue
+        vt = fld.types[0]
+        val = fld.contents()
+        if fld.name == "general.file_type" and qtype == gguf.GGMLQuantizationType.Q8_0:
+            val = int(gguf.LlamaFileType.MOSTLY_Q8_0)
+        wr.add_key_value(fld.name, val, vt, sub_type=fld.types[-1] if vt == gguf.GGUFValueType.ARRAY else None)
+    datas = []
+    for t in R.tensors:
+        k, v = by_g[t.name]
+        a = v.numpy().astype(np.float32)
+        if t.tensor_type == gguf.GGMLQuantizationType.F32:
+            d = (a + 1.0 if k.endswith("norm.weight") else a).reshape(np.asarray(t.data).shape).astype(np.float32)
+            wr.add_tensor_info(t.name, d.shape, d.dtype, d.nbytes, gguf.GGMLQuantizationType.F32)
+        else:
+            d = quantize(a.reshape(-1, a.shape[-1]), qtype)
+            wr.add_tensor_info(t.name, d.shape, d.dtype, d.nbytes, qtype)
+        datas.append(d)
+    wr.write_header_to_file()
+    wr.write_kv_data_to_file()
+    wr.write_ti_data_to_file()
+    for d in datas:
+        wr.write_tensor_data(d)
+    wr.close()
+    log("写好", path, round(path.stat().st_size / 2**20, 1), "MiB")
+
+
+def same_bytes(path):
+    r2 = GGUFReader(path)
+    a = {t.name: bytes(np.asarray(t.data).tobytes()) for t in R.tensors}
+    n = sum(a[t.name] == bytes(np.asarray(t.data).tobytes()) for t in r2.tensors)
+    return n, len(R.tensors)
+
+
+Q4, Q8 = gguf.GGMLQuantizationType.Q4_0, gguf.GGMLQuantizationType.Q8_0
+export(W / "vnx-same-q4_0.gguf", False, Q4)
+report["same_bytes"] = same_bytes(W / "vnx-same-q4_0.gguf")
+log("不训直接写回：和起点逐字节相同的张量", report["same_bytes"])
 
 # ---------------- 训练
 qat = A.get("qat", True)
@@ -188,7 +329,7 @@ btok = int(A.get("batch_tokens", 3000))
 data = []
 for r in train:
     src = enc_src(r)
-    tgt = tok.encode(r["tgt"], add_special_tokens=False)[:300] + [1]
+    tgt = encode(r["tgt"])[:300] + [1]
     data.append((src, tgt))
 
 
@@ -212,16 +353,23 @@ def batches(seed):
 
 
 steps_per_epoch = len(batches(0))
-total = 30 if A.get("smoke") else int(math.ceil(steps_per_epoch * epochs))
+total = int(A.get("steps") or (30 if A.get("smoke") else math.ceil(steps_per_epoch * epochs)))
 log("每轮", steps_per_epoch, "步，共", total, "步；lr", lr, "qat", qat)
 try:   # 8 位 Adam 省约 3.7 GB 显存（T4 15 GB：fp32 权重 2.5 + 梯度 2.5 + 格点备份 2.5 + 词表 12.8 万的输出层）
-    sh("pip install -q bitsandbytes")
+    if dev != "cuda":
+        raise RuntimeError("没有显卡")
+    if not os.environ.get("FT_LOCAL"):
+        sh("pip install -q bitsandbytes")
     import bitsandbytes as bnb
     opt = bnb.optim.AdamW8bit([p for p in model.parameters() if p.requires_grad], lr=lr, weight_decay=0.0, betas=(0.9, 0.98))
     log("优化器 AdamW8bit")
 except Exception as e:  # noqa: BLE001
-    log("bitsandbytes 不可用，用 torch AdamW：", e)
-    opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=lr, weight_decay=0.0, betas=(0.9, 0.98))
+    log("bitsandbytes 不可用：", e)
+    if dev != "cuda":   # 本机核对流程用，省内存
+        opt = torch.optim.SGD([p for p in model.parameters() if p.requires_grad], lr=lr)
+        log("优化器 SGD（只用于本机核对流程）")
+    else:
+        opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=lr, weight_decay=0.0, betas=(0.9, 0.98))
 warm = max(1, int(total * 0.05))
 sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / warm) * max(0.0, (total - s) / max(1, total - warm)))
 model.train()
@@ -260,41 +408,8 @@ report["ft_bf16"], _ = chrf_report("微调后（不投格点）", False)
 report["ft_q4grid"], _ = chrf_report("微调后投 Q4_0 格点（≈手机）", True)
 
 
-# ---------------- 转 GGUF：按原 safetensors 的张量名写回（转换脚本认原始布局），再 --pure 量化
-def export(name, grid):
-    d = Path(f"/kaggle/tmp/{name}")
-    d.mkdir(parents=True, exist_ok=True)
-    orig = load_file(wdir / "model.safetensors")
-    with OnGrid(grid), torch.no_grad():
-        sd = {k: v.detach().float().cpu().clone() for k, v in model.state_dict().items()}
-    miss = [k for k in orig if k not in sd]
-    log(name, "写回张量", len(orig), "缺", miss[:5])
-    out = {k: (sd[k] if k in sd else v.float()).contiguous() for k, v in orig.items()}
-    save_file(out, d / "model.safetensors")
-    for f in wdir.iterdir():
-        if f.name != "model.safetensors" and f.is_file():
-            (d / f.name).write_bytes(f.read_bytes())
-    return d
-
-
-qbin = VNX / "build/bin/llama-quantize"
-if not qbin.exists():
-    sh(f"cmake -S {VNX} -B {VNX}/build -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF -DGGML_CUDA=OFF "
-       f"-DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=OFF > /dev/null && "
-       f"cmake --build {VNX}/build --target llama-quantize -j4 > /dev/null")
-
-
-def to_gguf(src_dir, stem, types):
-    f32 = Path(f"/kaggle/tmp/{stem}-f32.gguf")
-    sh(f"python3 {VNX}/convert_hf_to_gguf.py {src_dir} --outtype f32 --outfile {f32} --model-name VoxNexus-MT-0.6B-{stem}")
-    for t in types:
-        sh(f"{qbin} --pure {f32} {W}/vnx-{stem}-{t.lower()}.gguf {t}")
-    f32.unlink()
-
-
-to_gguf(wdir, "base", ["Q4_0"])
-ft_dir = export("ft", grid=qat)
-to_gguf(ft_dir, "ft", ["Q4_0", "Q8_0"])
+export(W / "vnx-ft-q4_0.gguf", qat, Q4)
+export(W / "vnx-ft-q8_0.gguf", False, Q8)
 report["minutes"] = round((time.time() - T0) / 60, 1)
 (W / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1))
 log("完成", report["minutes"], "分钟")

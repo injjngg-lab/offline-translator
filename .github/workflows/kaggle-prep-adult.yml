@@ -1,6 +1,6 @@
 name: Kaggle 数据集准备（成人入口线）
 
-# D-021：在 GitHub 上用 HF_TOKEN 下 VoxNexus-MT-0.6B 的 BF16 原始权重（门控，用户 12-17 已同意条款），传成 Kaggle 私有数据集，
+# D-021（备用，现在不用：训练改从 model-mirror 的 Q4_0 起步，见 ft_vnx_mt.py 开头）：在 GitHub 上用 HF_TOKEN 下 VoxNexus-MT-0.6B 的 BF16 原始权重（门控，用户 12-17 已同意条款），传成 Kaggle 私有数据集，
 # 训练笔记本挂载（HF 令牌不进笔记本）。改 tests/kaggle/run-prep-adult.txt（dataset=数据集名）触发。不占显卡，不进 kaggle-train 并发组。
 on:
   push:
