@@ -401,10 +401,10 @@ object ModelCatalog {
      * 中文、泰语用的“看上下文”打分小模型（D-013 第 6 项，me5s-asr1）：和默认那份同底模同设置，多训了“识别听错”的样子
      * （老台词录音的识别结果 + 识别混淆表改语料）。没进训练的台词上，中文从录音进入 干净/外放/嘈杂 86/66/65→94/75/70、
      * 泰语 31/15/16→32/20/18，普通误判 0、字幕误触发 0；英语、老挝语没变好，还用默认那份。
-     * 只在语言组合含中文或泰语时下载；没下载时这两种语言入口照旧只用字面打分（和越南语那份一样）。用哪个模型写在 ft-meta.json（models.asr1、langs.zh/th）。
+     * 只在语言组合含中文、泰语或老挝语时下载（老挝语 D-021 起也用它：贴近小声听乱的老挝文不再被打高分）；没下载时这几种语言入口照旧只用字面打分（和越南语那份一样）。用哪个模型写在 ft-meta.json（models.asr1、langs.zh/th/lo）。
      */
     val INTIMACY_FT_ASR = ModelPack(
-        "intimacy-ft-asr1", "成人语境判断：中文/泰语听错容错小模型", 130,
+        "intimacy-ft-asr1", "成人语境判断：中文/泰语/老挝语听错容错小模型", 130,
         listOf(RemoteFile(RELEASE_MIRROR_BASE + "intimacy-ft-asr1-q8_0.gguf", false, "intimacy-ft-asr1-q8_0.gguf")),
         note = "基础模型 multilingual-e5-small，许可 MIT",
     )
@@ -416,7 +416,7 @@ object ModelCatalog {
     fun intimacyPacksFor(langs: Collection<Lang>): List<ModelPack> = buildList {
         add(INTIMACY_FT)
         if (Lang.VI in langs) add(INTIMACY_FT_JAVI)
-        if (Lang.ZH in langs || Lang.TH in langs) add(INTIMACY_FT_ASR)
+        if (Lang.ZH in langs || Lang.TH in langs || Lang.LO in langs) add(INTIMACY_FT_ASR)
     }
 
     // ---------------- 拍照翻译（D-001P）：文字检测 + 各文字的识别模型 ----------------

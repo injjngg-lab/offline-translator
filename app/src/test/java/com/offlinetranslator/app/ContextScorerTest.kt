@@ -50,8 +50,9 @@ class ContextScorerTest {
         assertEquals(0.55, vi.off, 0.0)
         assertTrue("越南语识别结果没有标点：打分前统一写法", vi.norm)
         // D-013 第 6 项：中文、泰语用识别听错容错版（asr1，同为 e5-small、384 维）；英语、老挝语仍用默认那份；都没有 veto、不统一写法
-        for (l in listOf("en", "lo")) assertEquals(l, ContextScorer.DEFAULT_MODEL, m.langs.getValue(l).model)
-        for (l in listOf("zh", "th")) assertEquals(l, "asr1", m.langs.getValue(l).model)
+        // D-021：老挝语也换 asr1（贴近小声听乱的识别结果在默认那份上打分偏高，普通误判 2/346→0）
+        assertEquals("en", ContextScorer.DEFAULT_MODEL, m.langs.getValue("en").model)
+        for (l in listOf("zh", "th", "lo")) assertEquals(l, "asr1", m.langs.getValue(l).model)
         val asr1 = m.models.getValue("asr1")
         assertEquals(ModelCatalog.INTIMACY_FT_ASR.files.single().fileName, asr1.file)
         assertEquals(384, asr1.w.size)

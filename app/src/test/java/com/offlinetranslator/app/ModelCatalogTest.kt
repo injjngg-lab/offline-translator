@@ -265,8 +265,8 @@ class ModelCatalogTest {
     }
 
     @Test
-    fun asrRobustContextScorerOnlyWithChineseOrThai() {
-        // D-013 第 6 项：中文/泰语用的“识别听错容错”打分模型（me5s-asr1，约 130 MB），只在语言组合含中文或泰语时下载，排在朗读之前
+    fun asrRobustContextScorerOnlyWithChineseThaiOrLao() {
+        // D-013 第 6 项：中文/泰语用的“识别听错容错”打分模型（me5s-asr1，约 130 MB），只在语言组合含中文或泰语时下载，排在朗读之前；D-021 老挝语也用它
         val p = ModelCatalog.INTIMACY_FT_ASR
         assertEquals("intimacy-ft-asr1", p.id)
         val f = p.files.single()
@@ -278,7 +278,7 @@ class ModelCatalogTest {
             for (a in Lang.entries) for (b in Lang.entries) {
                 if (a == b) continue
                 val ids = ModelCatalog.packsFor(listOf(a, b), "u", t).map { it.id }
-                assertEquals("$a-$b $t", a in listOf(Lang.ZH, Lang.TH) || b in listOf(Lang.ZH, Lang.TH), p.id in ids)
+                assertEquals("$a-$b $t", a in listOf(Lang.ZH, Lang.TH, Lang.LO) || b in listOf(Lang.ZH, Lang.TH, Lang.LO), p.id in ids)
                 if (p.id in ids) {
                     val i = ids.indexOf(p.id)
                     assertTrue("$a-$b $t：应排在默认那份之后", i > ids.indexOf(ModelCatalog.INTIMACY_FT.id))
