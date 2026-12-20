@@ -277,7 +277,12 @@ def concepts(text, lang, loose=False):
     t = AL._prep(text, lang)
     out = []
     for f, cid in _index(lang, loose):
-        if lang in AL.WORD_LANGS:
+        if lang in AL.AFFIX_LANGS:  # 阿拉伯语：整词但允许连写前缀、代词后缀（和词表匹配一样，见 adult_lexicon._affix_rx）
+            rx = AL._affix_rx(f)
+            if rx.search(t):
+                out.append(cid)
+                t = rx.sub(" ", t)
+        elif lang in AL.WORD_LANGS:
             key = f" {f} "
             if key in t:
                 out.append(cid)

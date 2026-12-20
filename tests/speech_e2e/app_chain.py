@@ -97,7 +97,7 @@ for _kv in filter(None, os.environ.get("E2E_QUIET", "").split(",")):
     _p, _db = (_m.split("@", 1) + [str(QUIET_SNR_DB)])[:2]
     QUIET_TIER[(_l, _t)] = (_p, float(_db))
 SENSEVOICE_LANGS = {"zh", "en", "ja", "ko"}
-WHISPER_LID_LANGS = {"lo", "hi", "ms"}
+WHISPER_LID_LANGS = {"lo", "hi", "ms", "ar"}
 WHISPER_ASSIST_LANGS = {"vi", "th"}   # SenseVoice 不认识、常被它标成粤语/中文的语言：说是中文时用 Whisper 复核
 
 
@@ -543,7 +543,7 @@ def pick_lang_whisper(code, a, b, last=None):
               "yue": "zh", "zh": "zh"}.get(c)
     if c == "th":
         mapped = "th" if "th" in pair else "lo"
-    if mapped is None and c in ("en", "ja", "vi", "ko"):
+    if mapped is None and c in ("en", "ja", "vi", "ko", "ar"):
         mapped = c
     if mapped in pair:
         return mapped
@@ -607,7 +607,7 @@ def has_arabic_script(text):
 
 
 # ---------------------------------------------------------------- 一轮说话里几段识别结果拼接（SpeechHold.join）
-_KEEP_END = "？！?!，、,;；:：…—-"
+_KEEP_END = "？！?!，、,;；:：…—-؟،؛"
 _FULL_STOPS = "。.．｡।"
 
 
@@ -642,6 +642,8 @@ def join_two(a, b, lang):
         return head + ("" if keep else "、") + b
     if lang in ("th", "lo"):
         return f"{head} {b}"
+    if lang == "ar":   # 阿拉伯语用阿拉伯逗号
+        return head + (" " if keep else "، ") + b
     return head + (" " if keep else ", ") + b
 
 

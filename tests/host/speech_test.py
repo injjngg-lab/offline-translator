@@ -288,10 +288,13 @@ NEW_SENT = {
     "hi": ["माफ़ कीजिए, सबसे नज़दीकी मेट्रो स्टेशन कहाँ है?", "यह कितने का है? क्या थोड़ा सस्ता कर सकते हैं?"],
     "ms": ["Maaf, di manakah stesen kereta api yang paling dekat?", "Berapa harga ini? Boleh kurang sedikit?"],
     "lo": ["ຂໍໂທດ, ສະຖານີລົດໄຟທີ່ໃກ້ທີ່ສຸດຢູ່ໃສ?", "ອັນນີ້ລາຄາເທົ່າໃດ? ຫຼຸດໄດ້ບໍ່?"],
+    # 阿拉伯语（D-001A）：Supertonic 3 原生 ar 朗读；App 识别用 Cohere Transcribe Arabic（2.9 GB，超过 CI 模型缓存，不进清单，
+    # 已在 arabic-bench 用同版本 sherpa-onnx 实测），这里用清单里有的 Omnilingual 300M 代替，只验证朗读清楚、语种判断对
+    "ar": ["عفواً، أين أقرب محطة مترو؟", "كم سعر هذا؟ هل يمكن أن تخفض السعر قليلاً؟"],
 }
 # 印地语：Omnilingual 不能指定语种，有时把印地语写成乌尔都文（口语相同、文字不同）。App 遇到这种结果会用翻译模型
 # 改写成天城文（OfflineTranslator.urduToHindi，整条流程测试 e2e_test.py 覆盖），所以这里单独记录、不计入字错误率
-NEW_LIMIT = {"hi": 0.3, "ms": 0.3, "lo": 0.6}
+NEW_LIMIT = {"hi": 0.3, "ms": 0.3, "lo": 0.6, "ar": 0.3}
 try:
     t = time.time()
     omni = sherpa_onnx.OfflineRecognizer.from_omnilingual_asr_ctc(
@@ -310,7 +313,7 @@ try:
                         load_s=round(time.time() - t, 1)))
     # 老挝语偶尔被判成缅甸语（my，CI 9342289）：App 的 pickLangWhisper 把不在这一对里的结果归给这一对里的新语言，照样对
     # 老挝语也被判成过越南语（vi，PR #16 run 49805534583，MMS 朗读每次不同）：App 的 WHISPER_FAMILY 里老挝一族本来就含 th/km/vi
-    LID_OK = {"hi": {"hi", "ur"}, "ms": {"ms", "id", "jw"}, "lo": {"lo", "th", "km", "vi", "my"}, "en": {"en"}}
+    LID_OK = {"hi": {"hi", "ur"}, "ms": {"ms", "id", "jw"}, "lo": {"lo", "th", "km", "vi", "my"}, "ar": {"ar"}, "en": {"en"}}
     for lang, texts in NEW_SENT.items():
         errs = []
         for text in texts:

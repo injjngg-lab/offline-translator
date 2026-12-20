@@ -43,7 +43,7 @@ object SpeechHold {
         else -> MAX_MERGED_CHARS_OTHER
     }
 
-    private const val KEEP_END = "？！?!，、,;；:：…—-"
+    private const val KEEP_END = "？！?!，、,;；:：…—-؟،؛"
     private const val FULL_STOPS = "。.．｡।"
 
     /** 把被停顿切开的两段原文接成一句：去掉前半段句末的句号，用逗号接上后半段 */
@@ -68,6 +68,8 @@ object SpeechHold {
             Lang.JA -> head + (if (keep) "" else "、") + b
             // 泰语、老挝语不用逗号，分句之间空一格
             Lang.TH, Lang.LO -> "$head $b"
+            // 阿拉伯语用阿拉伯逗号
+            Lang.AR -> head + (if (keep) " " else "، ") + b
             else -> head + (if (keep) " " else ", ") + b
         }
     }

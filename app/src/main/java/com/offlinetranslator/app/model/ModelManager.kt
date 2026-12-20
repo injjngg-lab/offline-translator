@@ -135,6 +135,11 @@ class ModelManager(private val context: Context, private val settings: Settings)
                 onStatus(null)
             }
         }
+        if (pack.files.any { PartJoiner.isPart(it.fileName) }) {
+            onStatus("正在合并文件…")
+            PartJoiner.joinParts(dir)
+            onStatus(null)
+        }
         cleanup(pack, dir)
         dir.listFiles()?.filter { it.name.endsWith(".got") }?.forEach { it.delete() }
         File(dir, ".done").writeText(System.currentTimeMillis().toString())
