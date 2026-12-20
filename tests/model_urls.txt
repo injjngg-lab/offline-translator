@@ -21,3 +21,4 @@ intimacy-ft	https://github.com/injjngg-lab/offline-translator/releases/download/
 intimacy-ft-javi	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/intimacy-ft-javi-q8_0.gguf
 intimacy-ft-asr1	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/intimacy-ft-asr1-q8_0.gguf
 mt-vnx	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/VoxNexus-MT-0.6B-Q4_0.gguf
+speaker-campplus	https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx

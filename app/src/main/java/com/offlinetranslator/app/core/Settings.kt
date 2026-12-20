@@ -256,6 +256,29 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("listenWhileSpeaking", true)
         set(v) = prefs.edit().putBoolean("listenWhileSpeaking", v).apply()
 
+    /**
+     * 旁听模式（D-016S，用户 12-20：“只是想知道对方外国人在说什么，自己并不说话”）：只按对方语言听（不判断语种，
+     * 每句省 0.1–0.4 秒，越南语/泰语也不会被认成中文），整屏字幕式显示中文译文，屏幕常亮。
+     */
+    var listenMode: Boolean
+        get() = prefs.getBoolean("listenMode", false)
+        set(v) = prefs.edit().putBoolean("listenMode", v).apply()
+
+    /** 旁听时朗读译文（默认关：旁听多半不想出声；戴耳机时可打开） */
+    var listenSpeak: Boolean
+        get() = prefs.getBoolean("listenSpeak", false)
+        set(v) = prefs.edit().putBoolean("listenSpeak", v).apply()
+
+    /** 旁听时按声音区分说话人（说话人 1/2/3，需要 28 MB 声纹模型） */
+    var listenDiarize: Boolean
+        get() = prefs.getBoolean("listenDiarize", true)
+        set(v) = prefs.edit().putBoolean("listenDiarize", v).apply()
+
+    /** 旁听时大约最多几个人说话（区分说话人的人数上限；实测给上限比不限少错约四分之一） */
+    var listenSpeakers: Int
+        get() = prefs.getInt("listenSpeakers", SpeakerTracker.DEFAULT_MAX_SPEAKERS).coerceIn(2, 6)
+        set(v) = prefs.edit().putInt("listenSpeakers", v.coerceIn(2, 6)).apply()
+
     var earlyAsr: Boolean
         get() = prefs.getBoolean("earlyAsr", true)
         set(v) = prefs.edit().putBoolean("earlyAsr", v).apply()

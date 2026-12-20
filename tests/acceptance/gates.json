@@ -47,6 +47,7 @@
     {"id": "scene",    "label": "场景术语（scene_terms.py ↔ SceneTerms）", "python": ["tests/bench/scene_terms.py"], "kotlin": ["app/src/main/java/com/offlinetranslator/app/mt/SceneTerms.kt"], "expected": "app/src/test/resources/scene_terms_expected.json（tests/bench/gen_scene_terms_expected.py 生成）"},
     {"id": "echo",     "label": "朗读期间消回声（echo_cancel.py ↔ EchoCanceller，J1/D-015）", "python": ["tests/speech_e2e/echo_cancel.py"], "kotlin": ["app/src/main/java/com/offlinetranslator/app/audio/EchoCanceller.kt"], "expected": "app/src/test/resources/echo_expected.json（tests/speech_e2e/gen_echo_expected.py 生成，EchoCancellerTest.matchesPythonMirror 逐块核对）"},
     {"id": "turnsplit", "label": "长段按段增量翻译的切段（longform_bench.split_prev ↔ TurnWindow.splitLike，D-015）", "python": ["tests/speech_e2e/longform_bench.py"], "kotlin": ["app/src/main/java/com/offlinetranslator/app/core/TurnWindow.kt"], "expected": "TurnWindowTest.splitLikeFollowsPreviousPiecesAndFixesWords（例子和 Python 同）"},
+    {"id": "speaker", "label": "旁听区分说话人的在线分人（speaker_tracker.py ↔ SpeakerTracker，D-016S）", "python": ["tests/speaker/speaker_tracker.py"], "kotlin": ["app/src/main/java/com/offlinetranslator/app/core/SpeakerTracker.kt"], "expected": "app/src/test/resources/speaker_tracker_expected.json（speaker_tracker.py gen-expected 生成，SpeakerTrackerTest 逐条核对）"},
     {"id": "lexicon-copy", "label": "词表 App 副本必须与源一致", "same_file": ["tests/bench/lexicon/adult_lexicon.json", "app/src/main/assets/lexicon/adult_lexicon.json"]}
   ]
 }
