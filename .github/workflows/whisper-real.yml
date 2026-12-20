@@ -1,0 +1,69 @@
+name: 真耳语量尺（真人耳语 vs 伪耳语 × App 识别模型）
+# D-012L W1：公开真人耳语录音（英 EARS/Expresso、普通话 AISHELL6-Whisper 若有权限）量 App 识别模型耳语错误率，
+# 和整链路 whisper 条件的伪耳语比，看合成条件像不像；顺带比各模型抗耳语（W4）、只放大音量（W2）。
+# 推送 tests/speech_e2e/run-whisper.txt 触发；报告在产物 whisper-real，逐句在 wr-*。
+on:
+  push:
+    branches: [ claude/project-thread-t4vosp ]
+    paths: [ 'tests/speech_e2e/run-whisper.txt' ]
+  workflow_dispatch:
+permissions: { contents: read }
+env:
+  GH_TOKEN: ${{ github.token }}
+  B: https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { lang: en, srcs: 'ears expresso' }
+          - { lang: zh, srcs: 'aishell6' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q sherpa-onnx==2.0.4 numpy scipy soundfile pypinyin jieba huggingface_hub "datasets<4" librosa
+      - name: 下载真耳语数据
+        env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
+        run: |
+          N=$(grep -oP '^n=\K\d+' tests/speech_e2e/run-whisper.txt || echo 20)
+          for s in ${{ matrix.srcs }}; do n=$N; [ $s = expresso ] && n=150; python3 tests/speech_e2e/whisper_real.py fetch --src $s --n $n --out data; done
+          du -sh data; ls data
+      - name: 下载识别模型
+        env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
+        run: |
+          mkdir -p models
+          for m in $(python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import whisper_real as w;print(' '.join(w.MODELS['${{ matrix.lang }}']))"); do
+            u=$(python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import app_chain as a;print(a.model_url('$m'))")
+            echo "下载 $m ← $u"
+            case "$u" in
+              hf:*) python3 -c "import sys;from pathlib import Path;sys.path.insert(0,'tests/speech_e2e');import app_chain as a,hims_asr as h;h.fetch_hf('${u#hf:}',a.HF_INC,Path('models/$m'))" ;;
+              *) curl -fsSL --retry 3 "$u" | tar xj -C models ;;
+            esac
+          done
+          find models -name test_wavs -type d -exec rm -rf {} + ; du -sh models/*
+      - name: 识别
+        run: |
+          L=$(grep -oP '^limit=\K\d+' tests/speech_e2e/run-whisper.txt || echo 0)
+          python3 tests/speech_e2e/whisper_real.py run --data data --models models --lang ${{ matrix.lang }} --limit $L --out wr-${{ matrix.lang }}.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'wr-${{ matrix.lang }}', path: 'wr-${{ matrix.lang }}.jsonl', retention-days: 30, if-no-files-found: ignore }
+  report:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'wr-*', merge-multiple: true, path: in }
+      - run: |
+          pip install -q numpy
+          ls in
+          python3 tests/speech_e2e/whisper_real.py report --json whisper-real.json in/*.jsonl > whisper-real.md
+          cat whisper-real.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: whisper-real, path: 'whisper-real.*', retention-days: 30 }
