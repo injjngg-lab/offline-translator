@@ -13,7 +13,9 @@ langs=en
 # cands=vnx-beam2-en,vnx-beam8-en,vnx-beam-span-en（run 50634926670）
 # 第 1e 批：阈值 0.35 让 VoxNexus 嘈杂 47.1→44.2（不费时间），束宽 4 是 44.8 → 叠加并扫阈值；SenseVoice / Parakeet Unified 也试 0.35
 # 1e（th30/th40 名字写错没跑）：cands=vnx-beam-th30-en,vnx-beam-th35-en,vnx-beam-th40-en,sv-th35-en,pk-unified-th35-en
-cands=vnx-beam-th30-en,vnx-beam-th40-en
+# 1e 补跑（run 50641386249）：cands=vnx-beam-th30-en,vnx-beam-th40-en
+# Kaggle 冒烟模型走一遍导出+评测通道（冒烟只训 237 句，分数不作数），原版同一套导出作对照
+cands=pk110m-nemo-en,pk110m-ft-smoke6-en
 par=2
 conds=clean,phone,noisy
 concat=0

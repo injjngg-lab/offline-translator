@@ -33,7 +33,7 @@ BASE = A.get("base", "nvidia/parakeet-tdt_ctc-110m")
 HOURS = A.get("hours", {"ami": 20, "ps": 20, "vp": 12})   # 约 50 小时：三个数据集并行流式读约 1 小时，训练 3 小时左右
 TRAIN_MIN = float(A.get("train_minutes", 200))
 SMOKE = bool(A.get("smoke", False))
-LR = float(A.get("lr", 1e-4))
+LR = float(A.get("lr", 5e-5))   # 小学习率 + 余弦退火，少忘原来的本事
 BATCH = int(A.get("batch", 16))
 OUT = Path("/kaggle/working")
 W = Path("/kaggle/tmp" if os.path.isdir("/kaggle") else "/tmp/ftw")
@@ -324,19 +324,19 @@ with open_dict(model.cfg):
         c.tarred_audio_filepaths = None
         c.use_lhotse = False if "use_lhotse" in c else c.get("use_lhotse", False)
     model.cfg.optim.lr = LR
-    model.cfg.optim.sched.warmup_steps = 300 if not SMOKE else 10
-    model.cfg.optim.sched.min_lr = LR / 20
-    if "max_steps" in model.cfg.optim.sched:
-        model.cfg.optim.sched.max_steps = 100000
+    # 按限时估总步数（12-20 冒烟：T4 32 位每批约 2 秒，累积 2 批一步）；必须写 max_steps，否则 NeMo 不建学习率调度
+    est = max(50, int((TRAIN_MIN if not SMOKE else 6) * 60 / (2.1 * int(A.get("accum", 2)))))
+    model.cfg.optim.sched = {"name": "CosineAnnealing", "warmup_steps": min(300, est // 10), "min_lr": LR / 20, "max_steps": est}
 model.setup_training_data(model.cfg.train_ds)
 model.setup_validation_data(model.cfg.validation_ds)
-model.setup_optimization(model.cfg.optim)
 left = TRAIN_MIN if not SMOKE else 6
 trainer = pl.Trainer(accelerator="gpu", devices=1, precision=str(A.get("precision", "32")), max_steps=-1 if not SMOKE else 60,
                      max_time={"minutes": left}, val_check_interval=max(1, min(1000, len(tr) // (BATCH * int(A.get("accum", 2))) - 1, len(tr) // BATCH - 1)), limit_val_batches=20,
                      logger=False, enable_checkpointing=False, log_every_n_steps=100, gradient_clip_val=1.0,
                      accumulate_grad_batches=int(A.get("accum", 2)))
 model.set_trainer(trainer)
+model.setup_optimization(model.cfg.optim)   # 要在 set_trainer 之后：没有 trainer 时 NeMo 不建调度（冒烟日志 Scheduler will not be instantiated）
+log("学习率调度", model._scheduler is not None if hasattr(model, "_scheduler") else "?")
 # 诊断（12-20 第 3–5 次冒烟；放在 set_trainer 之后，training_step 要用 trainer.global_step：混合精度下报 No inf checks = 优化器里没有一个参数拿到梯度）：手动跑一批看梯度
 try:
     model.cuda().train()
