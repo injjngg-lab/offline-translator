@@ -204,6 +204,19 @@ def estimate_snr(x, frame=400):
     return round(float(10 * np.log10(hi / lo)), 2)
 
 
+def estimate_levels(x, frame=400):
+    """D-012L（W2/1b）：分开估说话电平和底噪（dBFS，帧能量第 90 / 第 10 百分位）。
+    贴着手机小声说时信噪比只有 22–30 dB（话轻），但底噪本身很低，和外放/嘈杂（底噪高）不是一回事；
+    扫“按底噪判断安静”的规则用。返回 (说话电平, 底噪)，帧不够返回 None。"""
+    import numpy as np
+    n = len(x) // frame
+    if n < 5:
+        return None
+    e = (np.asarray(x[:n * frame], dtype=np.float64).reshape(n, frame) ** 2).mean(axis=1) + 1e-10
+    lo, hi = np.percentile(e, 10), np.percentile(e, 90)
+    return round(float(10 * np.log10(hi)), 2), round(float(10 * np.log10(lo)), 2)
+
+
 def quiet_pack(lang, x, tier="standard"):
     """这一段录音安静（估出信噪比 ≥ 门槛）且这种语言这一档有“安静时用”的模型时返回它，否则 None（同 App）"""
     q = QUIET_TIER.get((lang, tier))

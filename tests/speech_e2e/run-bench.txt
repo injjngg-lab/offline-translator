@@ -1,9 +1,12 @@
-langs=zh
-label=d011l-zh-noisy2
-asr_run=50530871979
-comet=true
-quiet=zh:high=sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17@25
-mt_tiers=standard,high
-mt_groups=clean phone noisy
-# D-011L 第 1 项补跑：d011l-zh-noisy（run 50530871979）的翻译一个作业 5 小时没翻完（7341 段 × 两档）。
-# 复用它第 2、3 片识别结果，按声学条件分 3 个作业并行翻，比 高质量档（25 dB 切换）vs 标准档 的 COMET / 关键信息 / 进成人。
+langs=lo
+label=d012l-lo-close
+shards=6
+limit_real=300
+comet=false
+conds=clean,phone,noisy,close,whisper
+quiet_sweep=1
+mt_groups=clean,phone noisy,close whisper
+# D-012L 第 0 项（W2 / 1b）：老挝“贴近小声”信噪比 22–30 dB 低于老挝文模型门槛 30 dB，走了泰语 Zipformer（成人线首测进成人 74→10%）。
+# 每段两个模型（泰语 Zipformer / 老挝文 Omni300）都识别，记信噪比 + 说话电平/底噪（quiet_sweep.lv），
+# 离线扫“信噪比门槛”和“底噪低就算安静”两种规则：干净/外放/嘈杂不能变差，贴近小声/耳语要拿到老挝文模型的好处。
+# （上一次 d011l-zh-noisy2：run 50588099584，普通话高质量档 25 dB 切换的翻译补跑）
