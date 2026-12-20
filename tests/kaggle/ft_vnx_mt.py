@@ -109,10 +109,10 @@ def q4_0(w):
     x = w.reshape(-1, 32)
     idx = x.abs().argmax(dim=1, keepdim=True)
     mx = x.gather(1, idx)
-    d = (mx / -8.0).half().float()
-    inv = torch.where(d != 0, 1.0 / d, torch.zeros_like(d))
+    d = mx / -8.0
+    inv = torch.where(d != 0, 1.0 / d, torch.zeros_like(d))   # 取整用 fp32 的比例，存和还原用 fp16 的（同 C 参考实现）
     q = torch.clamp(torch.trunc(x * inv + 8.5), max=15.0)
-    return ((q - 8.0) * d).reshape(shp)
+    return ((q - 8.0) * d.half().float()).reshape(shp)
 
 
 QPARAMS = [p for n, p in model.named_parameters() if p.dim() == 2 and p.shape[-1] % 32 == 0]
