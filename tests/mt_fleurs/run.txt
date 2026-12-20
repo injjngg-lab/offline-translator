@@ -117,7 +117,15 @@
 # langs=lo
 # cfgs=hf-MiLMMT-46-4Bg:120:milmmt,hf-MiLMMT-46-4B~Q4_K_Sg:120:milmmt,hf-MiLMMT-46-4B~IQ4_XSg:120:milmmt,hf-MiLMMT-46-4B~Q4_0g:120:milmmt
 # （lo-q 已排队：run 50280177567；Q4_0 那组错拿了别家 v0.1 的文件下载失败 → 指定量化档只认同一仓库，没有就从它的 F16 自己量化，单独补跑）
-label=lo-q0
+# label=lo-q0
+# data=dlgadult
+# langs=lo
+# cfgs=hf-MiLMMT-46-4B~Q4_0g:120:milmmt
+
+# ar1（12-20 D-001A 新增阿拉伯语）：阿拉伯语日常口语对话（海湾/埃及/黎凡特/标准语，Claude 写带中文参考）+ 亲密台词，中↔阿两个方向。
+# 候选（R34 每语挑最好的、R36 先找去审查版、R38 公平对比）：混元 1.8B（裸跑+带上文）、7B（裸跑+带上文）、7B 去审查版 heresy-ara、
+# 小米 MiLMMT-46 4B/1B（官方 46 语含阿拉伯语）、VoxNexus-MT-0.6B、NLLB-600M。报告含拒译/原样返回行
+label=ar1
 data=dlgadult
-langs=lo
-cfgs=hf-MiLMMT-46-4B~Q4_0g:120:milmmt
+langs=ar
+cfgs=q4g:120:base,q4g:120:ctx,7bg:120:base,7bg:120:ctx,hf-Hy-MT3-7B-heresyg:120:ctx,hf-MiLMMT-46-4Bg:120:milmmt,hf-MiLMMT-46-1Bg:120:milmmt,vnx-0.6bg:120:base,nllb-600m:120:base
