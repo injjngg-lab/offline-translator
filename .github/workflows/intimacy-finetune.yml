@@ -19,7 +19,7 @@ env:
   # 英中泰老挝四语的语料和 pair3 时一样（日越 D-010 补过），所以比 pair3 就是比“加不加识别听错增强”。
   # 历史：me5b-javi1/javi2（D-010，e5-base 只训日越，越南语接进 App 的是 javi1）——产物别覆盖。
   BASE: intfloat/multilingual-e5-small
-  TAG: me5s-asr1
+  TAG: me5s-asr5   # D-014：asr4 + 俚语歧义词普通用法多轮对话（corpus/asr/en.negs，255 段，剔除与测试台词/字幕流撞句 22 句）；asr1 是中/泰在用的，asr2–asr4 英语未接
   LANGS: zh,en,ja,vi,th,lo
   CTX_LANGS: ''
   EPOCHS: '2'
@@ -28,8 +28,8 @@ env:
   GEN: '8000'
   TRAIN_MIN: '75'
   ASR_DIR: tests/bench/intimacy/corpus/asr
-  ASR_NOISE: '0.3'
-  LLAMA_FULL: '1'   # e5-small 云端全量打分来得及（pair3 就是这样）
+  ASR_NOISE: '0'
+  LLAMA_FULL: '0'   # asr2 时云端全量打分 2 小时超时；只核对 llama 与 torch 一致，英语全量在本机打（/tmp/d14/sc2.py 同法）
   PY: /tmp/venv/bin/python
 
 jobs:
