@@ -50,8 +50,9 @@ def model_url(name):
     return f"{K2_ASR}/{name}.tar.bz2"
 
 
+# 英语标准档 D-010L 起用 VoxNexus-en（App: ModelCatalog.ASR_EN_VNX，model-mirror 转存；这里照旧从 HF 带 HF_TOKEN 下，同一份文件）
 ASR_PACKS = {
-    "standard": {"zh": M_SENSEVOICE, "en": M_SENSEVOICE, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
+    "standard": {"zh": M_SENSEVOICE, "en": "voxnexus-en", "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
                  "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": M_ZIP_TH},
     "high": {"zh": M_SENSEVOICE, "en": M_PARAKEET_EN, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
              "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": M_ZIP_TH},
@@ -139,6 +140,11 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None):
             num_threads=threads, model_type="transducer", decoding_method="modified_beam_search", max_active_paths=4,
             hotwords_file=str(assets / "asr/hotwords-vi.txt"), hotwords_score=2.0, modeling_unit="bpe",
             bpe_vocab=str(assets / "asr/zipformer-vi-30M.bpe.vocab"))
+    if name.startswith("sherpa-onnx-qwen3-asr"):   # D-010L 候选：普通话高质量档 Qwen3-ASR 0.6B（App 已有同一包 ModelCatalog.ASR_KO_QWEN3）
+        tz = _f(d, "*tokenizer*.json", required=False) or _f(d, "*vocab.json")
+        return so.OfflineRecognizer.from_qwen3_asr(
+            conv_frontend=_f(d, "*conv*frontend*.onnx"), encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
+            tokenizer=str(Path(tz).parent), num_threads=threads)
     if name in (M_ZIP_VI, M_ZIP_TH) or name in HF_CANDS:
         return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                     joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,

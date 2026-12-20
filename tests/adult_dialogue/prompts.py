@@ -1,4 +1,5 @@
 """评测用提示词方案。"prod" 必须与 App 当前的 OfflineTranslator.buildPrompt 一致。"""
+import re
 import sys
 from pathlib import Path
 
@@ -86,5 +87,10 @@ def milmmt_prompt(text, src, tgt):
 
 
 def unusable(out, src):
-    """译文不能用：空的或和原文一样（App: OfflineTranslator.unusable，老挝语专用模型这样时换混元重翻）"""
-    return not out.strip() or out.strip() == src.strip()
+    """译文不能用：空的、和原文一样，或只有对话模板记号/零宽字符（App: OfflineTranslator.unusable，老挝语专用模型这样时换混元重翻）"""
+    if not out.strip() or out.strip() == src.strip():
+        return True
+    if "<｜hy_" in out or "<start_of_turn>" in out or "<end_of_turn>" in out:
+        return True
+    rest = re.sub(r"[\u200b-\u200f\ufeff]", "", re.sub(r"<[^<>\n]{0,24}>", "", out))
+    return not any(ch.isalnum() for ch in rest)

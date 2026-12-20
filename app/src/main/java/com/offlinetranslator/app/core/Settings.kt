@@ -248,6 +248,14 @@ class Settings(context: Context) {
      * 识别出字后（离线翻译、前面没有别的句子时）接着在后台先翻译，正式那句文字一样就直接用。
      * 代价：用户停一下又接着说时白算一次（实测 8%～41% 的提前识别作废），多耗一点电。
      */
+    /**
+     * 朗读时继续听（J1，D-015）：朗读期间不再暂停收音，用朗读声当参考消掉回声，对方在朗读时开口也不丢话。
+     * 系统朗读引擎（拿不到声音数据）和“自动切换说话方”打开的按钮模式下仍然暂停。
+     */
+    var listenWhileSpeaking: Boolean
+        get() = prefs.getBoolean("listenWhileSpeaking", true)
+        set(v) = prefs.edit().putBoolean("listenWhileSpeaking", v).apply()
+
     var earlyAsr: Boolean
         get() = prefs.getBoolean("earlyAsr", true)
         set(v) = prefs.edit().putBoolean("earlyAsr", v).apply()

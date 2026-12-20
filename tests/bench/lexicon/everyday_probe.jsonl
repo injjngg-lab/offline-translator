@@ -397,3 +397,6 @@
 {"lang": "en", "text": "Don't cum inside me.", "adult": true, "src": "D-011 避孕：别射里面，否定的整句说法"}
 {"lang": "ja", "text": "今日は中に出さないで。", "adult": true, "src": "D-011 避孕：别射里面"}
 {"lang": "en", "text": "No pictures inside the museum, please.", "adult": false, "no": ["no pictures"], "src": "D-011 no pictures 平时也说，只在成人语境里给译法"}
+{"lang": "en", "text": "Some atoms have a single new there, which means that they tend to break apart with little or no edging.", "adult": false, "src": "D-010L VoxNexus-en 把 FLEURS 的 nudging 听成 edging（外放条件），edging 单独出现不算成人话"}
+{"lang": "en", "text": "We're edging closer to the deadline.", "adult": false, "src": "D-010L edging 日常义（慢慢靠近）"}
+{"lang": "en", "text": "I love edging, it makes me cum so hard.", "adult": true, "src": "D-010L edging 配上第二处证据照样触发"}

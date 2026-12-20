@@ -113,6 +113,14 @@ class Speaker(
     private val queueLock = Any()
     @Volatile private var generation = 0
 
+    /**
+     * 朗读声的时间轴（J1，D-015）：离线模型、联网朗读写进喇叭的每批声音都记一份，收音那边拿来消回声。
+     * 系统朗读引擎拿不到声音数据，念的时候 [systemSpeaking] 为 true（收音照旧暂停）。
+     */
+    val echo = com.offlinetranslator.app.audio.EchoReference()
+    private val _systemSpeaking = MutableStateFlow(false)
+    val systemSpeaking: StateFlow<Boolean> = _systemSpeaking.asStateFlow()
+
     private val _isSpeaking = MutableStateFlow(false)
     /** 播放队列正在念，或还有排队待念的句子 */
     val isSpeaking: StateFlow<Boolean> = _isSpeaking.asStateFlow()
@@ -291,13 +299,14 @@ class Speaker(
         onlineVoice?.takeIf { it.canSpeak(lang) }?.let { v ->
             // 规定时间内没出声或出错就当这句没念，往下改用离线朗读（同一句不会念两遍：出过声就算念了）
             val spoke = withContext(Dispatchers.IO) {
-                v.speak(text, lang, speed, stopped = { stopRequested }) { track = it }
+                v.speak(text, lang, speed, stopped = { stopRequested }, echo = echo) { track = it }
             }
             if (spoke || stopRequested) return
         }
         if (speakOfflineOrNull(text, lang, speed)) return
         try {
-            speakSystem(text, lang, speed)
+            _systemSpeaking.value = true
+            try { speakSystem(text, lang, speed) } finally { _systemSpeaking.value = false }
         } catch (e: IOException) {
             // 系统刚发现没有该语言的语音（例如泰语）：若因此可以改用离线模型（MMS 泰语），这句当场改用它念
             if (stopRequested || !speakOfflineOrNull(text, lang, speed)) throw e
@@ -483,6 +492,7 @@ class Speaker(
         val chunks = pre?.chunks ?: LinkedBlockingQueue<FloatArray>()
         val end = PREFETCH_END
         val written = AtomicLong(0)
+        val echoStream = echo.open(rate)
         val writer = Thread({
             try {
                 while (true) {
@@ -490,6 +500,7 @@ class Speaker(
                     if (c === end || stopRequested) break
                     if (lastFirstAudioMs < 0) lastFirstAudioMs = (System.nanoTime() - t0) / 1_000_000
                     var off = 0
+                    echoStream.write(c)
                     while (off < c.size && !stopRequested) {
                         val n = t.write(c, off, c.size - off, AudioTrack.WRITE_BLOCKING)
                         if (n <= 0) break // 出错或已释放
