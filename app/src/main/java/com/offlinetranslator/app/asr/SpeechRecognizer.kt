@@ -195,6 +195,14 @@ class SpeechRecognizer(
 
     private fun decode(pack: ModelPack, samples: FloatArray): OfflineRecognizerResult {
         val rec = recognizerFor(pack)
+        // Cohere 类模型 sherpa 每秒最多出 6 个词元，阿拉伯语说得密会被截掉后半句：被截就补底噪重解（CohereCap）
+        if (ModelCatalog.asrKind(pack) == AsrKind.COHERE_TRANSCRIBE) {
+            return CohereCap.decode(samples, { it.tokens.size }) { decodeOnce(rec, it) }
+        }
+        return decodeOnce(rec, samples)
+    }
+
+    private fun decodeOnce(rec: OfflineRecognizer, samples: FloatArray): OfflineRecognizerResult {
         val stream = rec.createStream()
         try {
             stream.acceptWaveform(samples, AudioCapture.SAMPLE_RATE)
