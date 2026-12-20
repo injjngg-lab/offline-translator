@@ -289,8 +289,8 @@ class ModelCatalogTest {
         val metaFile = listOf(java.io.File("src/main/assets/intimacy/ft-meta.json"), java.io.File("app/src/main/assets/intimacy/ft-meta.json"))
             .first { it.exists() }
         val meta = com.offlinetranslator.app.mt.ContextScorer.parseMeta(metaFile.readText())
-        for (l in listOf("zh", "th")) assertEquals("intimacy-ft-asr1-q8_0.gguf", meta.models.getValue(meta.langs.getValue(l).model).file)
-        for (l in listOf("en", "lo")) assertEquals("intimacy-ft-q8_0.gguf", meta.models.getValue(meta.langs.getValue(l).model).file)
+        for (l in listOf("zh", "th", "lo")) assertEquals("intimacy-ft-asr1-q8_0.gguf", meta.models.getValue(meta.langs.getValue(l).model).file)
+        assertEquals("intimacy-ft-q8_0.gguf", meta.models.getValue(meta.langs.getValue("en").model).file)
     }
 
     @Test
