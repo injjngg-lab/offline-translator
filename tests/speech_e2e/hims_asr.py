@@ -316,6 +316,12 @@ cand("sv-th35-en", ["en"], "app", "k2:" + ac.M_SENSEVOICE, {"en": "en"},
      "SenseVoice（英语）+ 说话检测阈值 0.35", dir=ac.M_SENSEVOICE, vadth=0.35)
 cand("pk-unified-th35-en", ["en"], "nemo_tdt", "hf:csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming", {"en": "en"},
      "Parakeet Unified 0.6B + 说话检测阈值 0.35", dir="pk-unified-en", inc=ZIP_INC, vadth=0.35)
+# D-001E Kaggle 带噪微调（tests/kaggle/ft_nemo_en.py → release kaggle-ft）：基座和微调后都用同一套 NeMo 导出，公平比
+cand("pk110m-nemo-en", ["en"], "nemo_tdt", "nemo-hf:nvidia/parakeet-tdt_ctc-110m", {"en": "en"},
+     "Parakeet TDT-CTC 110M 原版（本工作流 NeMo 导出 int8，和微调版同一套导出，作对照）", head="tdt")
+for _t in ("smoke4", "r1"):
+    cand(f"pk110m-ft-{_t}-en", ["en"], "nemo_tdt", f"nemo-rel:kaggle-ft/en110-{_t}-en110-{_t}.nemo", {"en": "en"},
+         f"Parakeet 110M Kaggle 带噪+口语微调（{_t}）", head="tdt")
 cand("pk-ultra-en", ["en"], "nemo_tdt", "hf:csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-ultra-int8", {"en": "en"},
      "Parakeet Ultra（moondream 在 v3 上继续训，作者说每个集都比原版好，0.6B int8；参照：比标准档慢）", inc=ZIP_INC)
 cand("pk-unified-en", ["en"], "nemo_tdt", "hf:csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming", {"en": "en"},
@@ -922,6 +928,13 @@ def cmd_fetch(a):
                 if c["opts"].get("fix_meta"):   # 第三方 sherpa NeMo 转写器包：没写 is_tdt 时按 RNNT 解，TDT 模型会全乱
                     import hims_asr_nemo_export
                     print("  元数据：", hims_asr_nemo_export.fix_meta(d), flush=True)
+            elif src.startswith("nemo-rel:"):   # nemo-rel:<release>/<文件名>：本仓库 release 里的 .nemo（Kaggle 微调产物）
+                rel, asset = src[len("nemo-rel:"):].split("/", 1)
+                tmp = models / f"_nemo_{k}.nemo"
+                subprocess.run(["gh", "release", "download", rel, "-p", asset, "-O", str(tmp), "--clobber"], check=True)
+                import hims_asr_nemo_export
+                hims_asr_nemo_export.convert(str(tmp), d, c["opts"].get("head", "tdt"))
+                tmp.unlink(missing_ok=True)
             elif src.startswith("nemo-hf:"):
                 import hims_asr_nemo_export
                 hims_asr_nemo_export.convert(src[len("nemo-hf:"):], d, c["opts"].get("head", "tdt"))

@@ -100,7 +100,7 @@ jobs:
           fi
           MOON=$(python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import hims_asr as h;k='$CANDS'.split(',') if '$CANDS' else None;print(int(any(c['src'].startswith('moonshine:') for c in h.cands_for('$L',k,'$G'))))")
           [ "$MOON" = 1 ] && pip install -q moonshine-voice
-          NEMO=$(python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import hims_asr as h;k='$CANDS'.split(',') if '$CANDS' else None;print(int(any(c['src'].startswith('nemo-hf:') for c in h.cands_for('$L',k,'$G'))))")
+          NEMO=$(python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import hims_asr as h;k='$CANDS'.split(',') if '$CANDS' else None;print(int(any(c['src'].startswith(('nemo-hf:','nemo-rel:')) for c in h.cands_for('$L',k,'$G'))))")
           if [ "$NEMO" = 1 ]; then
             echo "要用 NeMo 把 .nemo 导出成 sherpa（Typhoon / OpenThai / Pathumma）：装 CPU 版 torch + nemo_toolkit[asr]"
             pip install -q torch==2.7.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cpu
