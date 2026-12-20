@@ -297,6 +297,12 @@ cand("vnx-novad-en", ["en"], "zip_tdt", "hf:voxnexusai/VoxNexus-ASR-en-24M-v1/of
      "VoxNexus-en 不经说话检测、整条录音直接识别（量切段损失，不是 App 用法）", dir="voxnexus-en", inc=ZIP_INC, novad=1)
 cand("sv-novad-en", ["en"], "app", "k2:" + ac.M_SENSEVOICE, {"en": "en"},
      "SenseVoice（英语）不经说话检测、整条录音直接识别（量切段损失）", dir=ac.M_SENSEVOICE, novad=1)
+cand("vnx-span-en", ["en"], "zip_tdt", "hf:voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8", {"en": "en"},
+     "VoxNexus-en：说话检测只定首尾，首尾之间整块识别（往后补 0.3 秒）", dir="voxnexus-en", inc=ZIP_INC, span=1)
+cand("vnx-th35-en", ["en"], "zip_tdt", "hf:voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8", {"en": "en"},
+     "VoxNexus-en：说话检测阈值 0.5→0.35（嘈杂时少丢话）", dir="voxnexus-en", inc=ZIP_INC, vadth=0.35)
+cand("sv-span-en", ["en"], "app", "k2:" + ac.M_SENSEVOICE, {"en": "en"},
+     "SenseVoice（英语）：说话检测只定首尾，中间整块识别", dir=ac.M_SENSEVOICE, span=1)
 cand("pk-ultra-en", ["en"], "nemo_tdt", "hf:csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-ultra-int8", {"en": "en"},
      "Parakeet Ultra（moondream 在 v3 上继续训，作者说每个集都比原版好，0.6B int8；参照：比标准档慢）", inc=ZIP_INC)
 cand("pk-unified-en", ["en"], "nemo_tdt", "hf:csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming", {"en": "en"},
@@ -659,6 +665,45 @@ def split_pauses(x, vad_model, sil):
     return out
 
 
+def vad_spans(x, vad_model, o):
+    """D-001E 实验：说话检测阈值 vadth（App 0.5）；span=1 时把第一段开头（往前补 1 秒）到最后一段结尾（往后补 tail 秒）
+    连同中间被判成静音的部分整块交给识别（模拟“整轮按原始录音重识别”，中间没被说话检测收进来的话也能认出来）。"""
+    import sherpa_onnx as so
+    cfg = so.VadModelConfig()
+    cfg.silero_vad.model = vad_model
+    cfg.silero_vad.threshold = float(o.get("vadth", ac.VAD_THRESHOLD))
+    cfg.silero_vad.min_silence_duration = ac.VAD_SILENCE
+    cfg.silero_vad.min_speech_duration = 0.25
+    cfg.silero_vad.window_size = 512
+    cfg.silero_vad.max_speech_duration = 25
+    cfg.sample_rate = SR
+    cfg.num_threads = 1
+    v = so.VoiceActivityDetector(cfg, buffer_size_in_seconds=180)
+    spans = []
+    for i in range(0, len(x) - 511, 512):
+        v.accept_waveform(x[i:i + 512])
+        while not v.empty():
+            spans.append((v.front.start, v.front.start + len(v.front.samples)))
+            v.pop()
+    v.flush()
+    while not v.empty():
+        spans.append((v.front.start, v.front.start + len(v.front.samples)))
+        v.pop()
+    spans = [(a, b) for a, b in spans if b - a > SR // 4]
+    if not spans:
+        return []
+    if o.get("span"):
+        a = max(spans[0][0] - ac.PRE_ROLL, 0)
+        b = min(spans[-1][1] + int(float(o.get("tail", 0.3)) * SR), len(x))
+        return [x[a:b]]
+    out, prev = [], 0
+    for a, b in spans:
+        fr = max(prev, a - ac.PRE_ROLL, 0) if b - a >= ac.PRE_ROLL_MIN else a
+        out.append(x[fr:b])
+        prev = b
+    return out
+
+
 def split_seg(x, c, vad_model):
     sp = c["opts"].get("split")
     if not sp:
@@ -988,7 +1033,12 @@ def cmd_bench(a):
                 x = y
                 dn_s += time.time() - t2
             # D-001E：novad=1 不用说话检测、整条录音直接识别（量 App 切段丢了多少字：差值 = 说话检测/切段造成的损失）
-            ss = [x] if c["opts"].get("novad") else ac.vad_segments(x, vad)
+            if c["opts"].get("novad"):
+                ss = [x]
+            elif c["opts"].get("span") or c["opts"].get("vadth"):
+                ss = vad_spans(x, vad, c["opts"])
+            else:
+                ss = ac.vad_segments(x, vad)
             if c["opts"].get("gate"):   # D-008L：按音量切掉段首尾/整段的旁人说话
                 ss = ac.loudness_gate(ss)
             texts, dt, lps, lpn = [], 0.0, 0.0, 0

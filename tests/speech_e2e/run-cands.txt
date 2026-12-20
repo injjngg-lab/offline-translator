@@ -5,9 +5,11 @@ langs=en
 # （第 1 批 run 50628845327）cands=voxnexus-en,sv2024-en,app-en,vnx-beam-en,pk110m-ctc-en,pk110m-tdt-en,zip-giga-en,moon2-base-en,moon-small-en,moon-medium-en,pk-ultra-en,pk-unified-en
 # 第 1b 批（run 50629021254）：不经说话检测整条识别，量切段丢字（嘈杂时删字占一半）
 # cands=vnx-novad-en,sv-novad-en
-# 第 1 批重跑（同时跑 6 个作业）
-cands=voxnexus-en,sv2024-en,app-en,vnx-beam-en,pk110m-ctc-en,pk110m-tdt-en,zip-giga-en,moon2-base-en,moon-small-en,moon-medium-en,pk-ultra-en,pk-unified-en
-par=6
+# 第 1 批重跑（run 50629134635，同时跑 6 个作业）
+# cands=voxnexus-en,sv2024-en,app-en,vnx-beam-en,pk110m-ctc-en,pk110m-tdt-en,zip-giga-en,moon2-base-en,moon-small-en,moon-medium-en,pk-ultra-en,pk-unified-en
+# 第 1c 批：1b 发现整条不切段 VoxNexus 嘈杂 47.1→43.8（说话检测在噪声里丢整块话）→ 试只定首尾整块识别、降阈值
+cands=vnx-span-en,vnx-th35-en,sv-span-en
+par=3
 conds=clean,phone,noisy
 concat=0
 limit=100
