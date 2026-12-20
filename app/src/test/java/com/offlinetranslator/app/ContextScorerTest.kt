@@ -220,6 +220,29 @@ class ContextScorerTest {
     }
 
     @Test
+    fun memoSameTextAndContextRunsOnce() {
+        // D-018：同一句 + 同一份上文只跑一次模型，分数逐位一样；上文、句子、模型不同都重算；出错（NaN）不缓存
+        var n = 0
+        val s = scorer { t, c -> n++; (t.length + 10 * c.size).toFloat() }
+        val a = s.score("这句", "zh", listOf("一", "二"))
+        val b = s.score("这句", "zh", listOf("零", "一", "二"))  // 只带最后 2 句：上文其实一样
+        assertEquals(1, n)
+        assertEquals(a!!, b!!, 0.0)
+        s.score("这句", "zh", listOf("二"))
+        s.score("另一句", "zh", listOf("一", "二"))
+        assertEquals(3, n)
+        assertEquals(3, s.calls)
+        s.clearMemo()
+        assertEquals(a, s.score("这句", "zh", listOf("一", "二"))!!, 0.0)
+        assertEquals(4, n)
+        var m = 0
+        val bad = scorer { _, _ -> m++; Float.NaN }
+        assertNull(bad.score("x", "en", emptyList()))
+        assertNull(bad.score("x", "en", emptyList()))
+        assertEquals(2, m)
+    }
+
+    @Test
     fun installAndCurrent() {
         val before = ContextScorer.current
         try {

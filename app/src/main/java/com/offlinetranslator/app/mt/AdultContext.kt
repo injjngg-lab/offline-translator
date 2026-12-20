@@ -104,7 +104,9 @@ object AdultContext {
         val scorer = ContextScorer.current
         // D-013 提速：这句词表已认定是成人话、又有字面分时，看上下文的分不影响结果（热度直接到顶、“听错字”只看字面分、
         // 话题换了只在不是成人话时才判），省掉一次打分小模型（手机每句 15–30 ms，和翻译抢大核）。对照实现 Ctx._observe 同
-        val ownLit = cn != null && !(cn < HEAT_DOUBT && heat <= 0.0 && !active) && (glossary?.isAdult(text, from) ?: false)
+        // D-018：这句是不是词表认定的成人话只查一次（下面 own 也用它）
+        val litAdult = glossary?.isAdult(text, from) ?: false
+        val ownLit = cn != null && !(cn < HEAT_DOUBT && heat <= 0.0 && !active) && litAdult
         val cf = if (ownLit) null else scorer?.score(text, from.code, history.toList())
         val veto = if (cf != null) scorer?.veto(from.code) else null
         val c = if (cf == null) cn else if (cn == null) cf else if (veto != null && cf < veto) cf else maxOf(cn, cf)
@@ -117,7 +119,7 @@ object AdultContext {
         while (history.size > ContextScorer.CTX_TURNS) history.removeFirst()
         // 冷启动时一句明显的普通话里冒出一个成人词（听错字、人名、转述新闻）：不凭它进入
         val doubt = cLit != null && cLit < HEAT_DOUBT && heat <= 0.0 && !active
-        val own = !doubt && (glossary?.isAdult(text, from) ?: false)
+        val own = !doubt && litAdult
         val units = SpeechSegmenter.units(text, from.code)
         val long = units > LONG_UNITS
         val hits = if (own || !active) 0 else glossary?.contextHits(text, from) ?: 0
@@ -155,6 +157,27 @@ object AdultContext {
         }
         lastResult = result || warm
         return always || lastResult
+    }
+
+    /**
+     * D-018 提速：停顿时提前识别出了字、但提前翻译没启动（联网翻译、有压着的话等）时，按现在的上文先把看上下文的分算好，
+     * 存进 [ContextScorer] 的缓存；正式那句文字和上文都一样时 [observe] 直接拿到结果，不再让翻译等打分。
+     * 不改任何状态（热度、窗口、上文都不动），算的分和 [observe] 里那次完全一样；词表已认定是成人话的句子 observe 多半不打分，这里也不打。
+     */
+    fun prescore(text: String, from: Lang, now: Long = System.currentTimeMillis()) {
+        val scorer = ContextScorer.current ?: return
+        if (always || text.isBlank() || !scorer.enabled(from.code)) return
+        val litAdult = TermGlossary.current?.isAdult(text, from) ?: false
+        val cn = if (litAdult) IntimacyScorer.current?.score(text, from.code) else null
+        val ctx = synchronized(this) {
+            val stale = lastAt != Long.MIN_VALUE && now - lastAt > WINDOW_MS
+            // 和 observe 里 ownLit 同一个判断：那时不打分，这里也不打
+            val h = if (stale) 0.0 else heat
+            val active = !stale && windowActive(now)
+            if (cn != null && !(cn < HEAT_DOUBT && h <= 0.0 && !active)) return
+            if (stale) emptyList() else history.toList()
+        }
+        scorer.score(text, from.code, ctx)
     }
 
     /** 不登记，只看：现在是否还在一场成人对话里（识别结果纠错用，这时还没到翻译那一步） */
