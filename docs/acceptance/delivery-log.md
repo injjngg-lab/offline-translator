@@ -30,8 +30,19 @@
   1. SpeakerTrackerTest：Kotlin 分人和 Python 对照（speaker_tracker.py）在 6 段真人对话 100 句上逐条一致；Python 对照在 1945 句上复算分错率 = D-016S 评估值（6.3%）。
   2. 模拟器：真模型 CAM++ 能算声纹，同一人前后两半比不同人更像、分到同一人（OnDeviceTest.c4_speakerTagging）；旁听空页和带说话人字幕截图（8-listen-empty、9-listen-chat）界面全中文；原有 OnDeviceTest、StreamingFlickerTest 全过。
   3. 单元测试、打包全绿；check_gates 镜像检查通过。
-- 必须过的门禁：见下方证据（check_gates.py）。
-- 证据：（CI 跑完补）
+- 必须过的门禁（check_gates）：G-unit、G-jni、G-model、G-device、G-mirror、G-asrfix、G-lang、G-perf、G-ui-zh、G-apk、G-speech-e2e、G-realdevice。
+- 证据（提交 49c04d6，[CI run 50566380799](https://github.com/injjngg-lab/offline-translator/actions/runs/50566380799)）：
+  - G-unit：打包与单元测试 success；SpeakerTrackerTest 本地 kotlinc 5/5，和 Python 100 句逐条一致；Python 在 1945 句复算 6.27% = D-016S 评估值。
+  - G-jni：发布版 JNI 签名检查在打包任务里通过（新加的 Speaker/OnlineStream 原样取自 sherpa-onnx v2.0.4，proguard 已 keep 整个 com.k2fsa.sherpa.onnx）。
+  - G-model：真实模型测试 success（model_urls.txt 新增 speaker-campplus，地址可下载）。
+  - G-device：模拟器 OnDeviceTest 17/17、StreamingFlickerTest 2/2 通过；c4_speakerTagging：192 维声纹，同一人前后两半相似 0.717、中-英 0.061、中-日 0.072，分人 [0,1,0]；首次调用含加载模型 1028 ms（2.8 秒录音）。
+  - G-ui-zh：截图 [8-listen-empty](https://github.com/injjngg-lab/offline-translator/releases/download/ci-screenshots/8-listen-empty.png)、[9-listen-chat](https://github.com/injjngg-lab/offline-translator/releases/download/ci-screenshots/9-listen-chat.png) 全中文。
+  - G-mirror：check_gates 新增镜像对 speaker，自动检查通过。
+  - G-perf：旁听每句省语种判断 SenseVoice 123 ms（p90 222）、越/泰再省 Whisper 111 ms（tests/speaker/results/listen_speed.json，120 句真人对话，云端）；声纹排队时后台算，不在出字路径上。非旁听路径代码逐行等价（speakAllowed 在非旁听时 = speakEnabled；takeMergeable 不传说话人时条件不变），耗时不变。
+  - G-asrfix / G-lang：识别模型和后处理没改（SpeakerTagger 只算声纹），无需重跑。
+  - G-speech-e2e：非旁听路径行为不变，沿用上一轮结果；旁听走的是轮流模式固定语言那条已测路径。
+  - G-apk：预览包 apk-claude-project-thread-q3fvgd（不覆盖 apk-latest，PR 合入主开发分支后才进正式包）。
+  - G-realdevice：无法验证（要真机）。
 - 待真机确认：工具条点“旁听” → 底部大按钮开始 → 听外国人说话，看字幕是否连续不断、屏幕不灭；两三个人轮流说时“说话人 1/2/3”是否分对；设置里打开“显示每句耗时”对比自动模式。
 - 卡点与续做位置：无。
 - 用户验收：待反馈。
