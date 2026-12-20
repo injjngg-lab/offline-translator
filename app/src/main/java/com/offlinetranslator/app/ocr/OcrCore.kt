@@ -236,9 +236,9 @@ object Ctc {
  * 印地文天城文数字→阿拉伯数字、र 紧跟数字→₹。
  */
 object OcrFix {
-    private val LEAD = Regex("(?U)^[.:·…‥_]+(?=\\w)")
-    private val DOLLAR_NUM = Regex("(?U)\\$(?=\\d)")
-    private val RA_NUM = Regex("(?U)र(?=\\d)")
+    private val LEAD = Regex("^[.:·…‥_]+(?=[\\p{L}\\p{M}\\p{N}_])")
+    private val DOLLAR_NUM = Regex("\\$(?=\\p{Nd})")
+    private val RA_NUM = Regex("र(?=\\p{Nd})")
 
     private val PUNCT_ONLY = Regex("^[\\s.:·…‥_\\-]+$")
 
@@ -315,12 +315,12 @@ data class OcrBlock(
 
 object OcrLayout {
     private val LEADER = Regex("[.·…‥・_]{2,}|(?:[.·] ){2,}")
-    private val EDGE = Regex("(?U)^[\\s.·…]+|[\\s.·…]+$")
-    private val SPACES = Regex("(?U)\\s{2,}")
+    private val EDGE = Regex("^[\\s\\p{Z}.·…]+|[\\s\\p{Z}.·…]+$")
+    private val SPACES = Regex("[\\s\\p{Z}]{2,}")
     private val CURRENCY = Regex("RM|Rp|VND|vnd|บาท|ກີບ|[Kk]ip|[$€£¥￥₩₫₭฿₹đĐ円元원]")
-    private val NON_PRICE = Regex("(?U)[\\p{Nd}\\s.,:/\\-~～+%()（）×*]")
+    private val NON_PRICE = Regex("[\\p{Nd}\\s\\p{Z}.,:/\\-~～+%()（）×*]")
     private val LIST_START = Regex(
-        "(?U)^\\s*(?:[0-9０-９]{1,2}[.)、．）]|[(（][0-9一二三四五六七八九十]{1,3}[)）]|第[一二三四五六七八九十百0-9]+[条章款]|" +
+        "^[\\s\\p{Z}]*(?:[0-9０-９]{1,2}[.)、．）]|[(（][0-9一二三四五六七八九十]{1,3}[)）]|第[一二三四五六七八九十百0-9]+[条章款]|" +
             "[一二三四五六七八九十]{1,3}、|Điều\\s*\\p{Nd}|ข้อ\\s*\\p{Nd}|ມາດຕາ\\s*\\p{Nd}|Article\\s*\\p{Nd}|Section\\s*\\p{Nd}|Clause\\s*\\p{Nd}|" +
             "제\\s*\\p{Nd}+\\s*조|第\\p{Nd}+条|Fasal\\s*\\p{Nd}|धारा\\s*\\p{Nd}|[•·\\-–—*]\\s)"
     )
