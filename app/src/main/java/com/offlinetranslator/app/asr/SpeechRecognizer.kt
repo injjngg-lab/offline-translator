@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.asr
 
+import com.k2fsa.sherpa.onnx.OfflineCohereTranscribeModelConfig
 import com.k2fsa.sherpa.onnx.OfflineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineMoonshineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineOmnilingualAsrCtcModelConfig
@@ -47,7 +48,7 @@ class SpeechRecognizer(
     private fun threadsFor(kind: AsrKind?): Int {
         val cap = threads().coerceAtLeast(1)
         return when (kind) {
-            AsrKind.SENSE_VOICE, AsrKind.NEMO_CTC, AsrKind.OMNILINGUAL_CTC -> cap
+            AsrKind.SENSE_VOICE, AsrKind.NEMO_CTC, AsrKind.OMNILINGUAL_CTC, AsrKind.COHERE_TRANSCRIBE -> cap
             else -> minOf(2, cap)
         }
     }
@@ -306,6 +307,11 @@ class SpeechRecognizer(
             AsrKind.ZIPFORMER_TRANSDUCER -> OfflineModelConfig(
                 transducer = OfflineTransducerModelConfig(encoder = onnx("encoder"), decoder = onnx("decoder"), joiner = onnx("joiner")),
                 tokens = tokens, numThreads = nThreads, modelType = "transducer",
+            )
+            // Cohere Transcribe（阿拉伯语）：指定 ar，免得夹英语单词时整句被转成英语；编码器外置权重 encoder.int8.onnx.data 要在同一目录
+            AsrKind.COHERE_TRANSCRIBE -> OfflineModelConfig(
+                cohereTranscribe = OfflineCohereTranscribeModelConfig(encoder = onnx("encoder"), decoder = onnx("decoder"), language = "ar"),
+                tokens = tokens, numThreads = nThreads,
             )
         }
         val config = OfflineRecognizerConfig(modelConfig = modelConfig)

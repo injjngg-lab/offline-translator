@@ -164,6 +164,23 @@ object ModelCatalog {
     )
 
     /**
+     * 阿拉伯语（两档相同，D-001A 12-20）：Cohere Transcribe Arabic 07-2026（2B，FastConformer 编码器 + 轻量解码器，Apache-2.0），
+     * sherpa-onnx 的 Cohere Transcribe 格式 int8（社区转换 alkaoudabdullah/sherpa-onnx-cohere-transcribe-arabic-int8，
+     * 编码器权重在外置的 encoder.int8.onnx.data 里，文件名必须原样）。真人录音实测（arabic-bench，每集 60 句，CI 4 线程）：
+     * 方言对白（Casablanca 埃及/约旦/巴勒斯坦/阿联酋/摩洛哥 + SADA 沙特）按词错误率 51.1%、标准语朗读 FLEURS 11.0%，
+     * 都是候选里最低（Cohere 14 语 57.7/13.8、Omnilingual 1B 64.8/14.8、Whisper turbo 69.3/15.2、Qwen3 72.2/29.3、
+     * Omnilingual 300M 74.3/24.5）；实时率 0.37，只比 Omnilingual 1B（0.30）慢约 20%，所以两档都用它（R32：差距大就用最合适的）。
+     * 单个文件超过 GitHub release 2 GB 上限，不能转存到 model-mirror，直接从 Hugging Face 下载（同老挝语翻译模型）。
+     */
+    private const val HF_COHERE_AR = "https://huggingface.co/alkaoudabdullah/sherpa-onnx-cohere-transcribe-arabic-int8/resolve/main/"
+    val ASR_AR_COHERE = ModelPack(
+        "asr-ar-cohere", "语音识别：阿拉伯语（Cohere Transcribe Arabic 2B）", 2890,
+        listOf("encoder.int8.onnx", "encoder.int8.onnx.data", "decoder.int8.onnx", "tokens.txt")
+            .map { RemoteFile(HF_COHERE_AR + it, false, it) },
+        note = "模型许可 Apache-2.0（CohereLabs/cohere-transcribe-arabic-07-2026）",
+    )
+
+    /**
      * 老挝语（两档相同）：直接用泰语 Zipformer（[ASR_TH_ZIP]），输出泰文。按“识别后翻译出来对不对”实测（FLEURS 老挝语 20 句，
      * Hy-MT3-1.8B 翻成中/英 COMET）：泰语 Zipformer 66.1/71.3，远好于 Dolphin small 60.5/60.5、Omnilingual 1B 59.0/60.1、
      * Whisper small 47.7/49.4（正确原文上限 80.8/83.2）。泰文换写成老挝文反而变差（51.5/57.6），所以保留泰文。
@@ -213,7 +230,7 @@ object ModelCatalog {
     fun needsWhisperAssist(langs: Collection<Lang>): Boolean =
         langs.any { it in WHISPER_ASSIST_LANGS } && langs.any { it in SENSEVOICE_LANGS }
 
-    enum class AsrKind { SENSE_VOICE, NEMO_CTC, NEMO_TRANSDUCER, ZIPFORMER_TRANSDUCER, QWEN3_ASR, OMNILINGUAL_CTC, MOONSHINE_V2 }
+    enum class AsrKind { SENSE_VOICE, NEMO_CTC, NEMO_TRANSDUCER, ZIPFORMER_TRANSDUCER, QWEN3_ASR, OMNILINGUAL_CTC, MOONSHINE_V2, COHERE_TRANSCRIBE }
 
     fun asrKind(pack: ModelPack): AsrKind = when (pack.id) {
         ASR_SENSEVOICE.id -> AsrKind.SENSE_VOICE
@@ -223,6 +240,7 @@ object ModelCatalog {
         ASR_KO_QWEN3.id -> AsrKind.QWEN3_ASR
         ASR_KO_MOONSHINE.id -> AsrKind.MOONSHINE_V2
         ASR_OMNI_300M.id, ASR_OMNI_1B.id, ASR_LO_QUIET.id -> AsrKind.OMNILINGUAL_CTC
+        ASR_AR_COHERE.id -> AsrKind.COHERE_TRANSCRIBE
         else -> throw IllegalArgumentException("不是识别模型：${pack.id}")
     }
 
@@ -230,7 +248,7 @@ object ModelCatalog {
     val SENSEVOICE_LANGS = setOf(Lang.ZH, Lang.EN, Lang.JA, Lang.KO)
 
     val TTS_SUPERTONIC = ModelPack(
-        "tts-supertonic", "朗读：英语 / 日语 / 越南语 / 韩语 / 印地语 / 马来语（Supertonic 3）", 100,
+        "tts-supertonic", "朗读：英语 / 日语 / 越南语 / 韩语 / 印地语 / 马来语 / 阿拉伯语（Supertonic 3）", 100,
         listOf(gh("tts-models", "sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2", true)),
     )
 
@@ -397,6 +415,7 @@ object ModelCatalog {
      * 按档位选识别模型（按 FLEURS 真人录音实测结果）：
      * - STANDARD：中/韩 = SenseVoice，英 = VoxNexus 24M（D-010L），日 = HAAS 日语，越南语 = Zipformer 30M，泰语 = Zipformer 泰语；
      * - HIGH：中/韩 = SenseVoice，英 = Parakeet TDT 0.6B v2，日、越南语、泰语同标准档。
+     * - 阿拉伯语两档都用 Cohere Transcribe Arabic（[ASR_AR_COHERE]）。
      * 韩语 2026-12-15 从 Moonshine tiny 改成 SenseVoice（整链路测试真人录音：干净 8.8% vs 9.2%，手机外放 19.9% vs 60.5%，
      * 真实噪声 31.3% vs 68.0%；连说 4 句的长段 9.5% vs 11.3%，没有整句漏。Moonshine 一有底噪就大量乱出字）。
      * SenseVoice 本来就要下载（中文和自动判断语种都用它），韩语不用再多下 49 MB。
@@ -412,7 +431,7 @@ object ModelCatalog {
             Lang.HI -> ASR_HI
             Lang.MS -> ASR_OMNI_300M
             Lang.LO -> ASR_LO
-            Lang.AR -> ASR_OMNI_300M
+            Lang.AR -> ASR_AR_COHERE
         }
         QualityTier.HIGH -> when (lang) {
             Lang.ZH -> ASR_SENSEVOICE
@@ -424,7 +443,7 @@ object ModelCatalog {
             Lang.HI -> ASR_HI
             Lang.MS -> ASR_OMNI_1B
             Lang.LO -> ASR_LO
-            Lang.AR -> ASR_OMNI_1B
+            Lang.AR -> ASR_AR_COHERE
         }
     }
 

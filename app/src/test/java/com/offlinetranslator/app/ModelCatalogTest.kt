@@ -22,9 +22,10 @@ class ModelCatalogTest {
     @Test
     fun catalogUrlsMatchTestedList() {
         val tested = urlList()
-        // 可选的泰语 MMS 朗读包不进 CI（约 100 MB，默认不下载），不在清单里；中译老挝专用翻译模型（1.1 GB）同翻译模型一样不进清单
+        // 可选的泰语 MMS 朗读包不进 CI（约 100 MB，默认不下载），不在清单里；中译老挝专用翻译模型（1.1 GB）同翻译模型一样不进清单；
+        // 阿拉伯语识别 Cohere（2.9 GB）也不进（模拟器存储放不下，已在 arabic-bench 实测）
         val packs = ModelCatalog.allPacks("https://example.com/m.gguf")
-            .filter { !ModelCatalog.isMtPack(it) && it.id != ModelCatalog.TTS_TH_MMS.id && it.id != ModelCatalog.MT_LO.id }
+            .filter { !ModelCatalog.isMtPack(it) && it.id != ModelCatalog.TTS_TH_MMS.id && it.id != ModelCatalog.MT_LO.id && it.id != ModelCatalog.ASR_AR_COHERE.id }
         assertEquals(tested.keys, packs.map { it.id }.toSet())
         for (p in packs) {
             assertEquals("模型包 ${p.id} 的地址与自动化测试使用的不一致", tested[p.id], p.files.map { it.url })
@@ -40,6 +41,12 @@ class ModelCatalogTest {
         assertEquals(ModelCatalog.ASR_VI, ModelCatalog.asrPackFor(Lang.VI))
         assertEquals(ModelCatalog.ASR_TH, ModelCatalog.asrPackFor(Lang.TH))
         Lang.entries.forEach { assertEquals(ModelCatalog.asrPackFor(it), ModelCatalog.asrPackFor(it, QualityTier.STANDARD)) }
+        // 阿拉伯语两档都用 Cohere Transcribe Arabic（方言对白、标准语朗读都最准，D-001A）
+        assertEquals(ModelCatalog.ASR_AR_COHERE, ModelCatalog.asrPackFor(Lang.AR, QualityTier.STANDARD))
+        assertEquals(ModelCatalog.ASR_AR_COHERE, ModelCatalog.asrPackFor(Lang.AR, QualityTier.HIGH))
+        assertEquals(ModelCatalog.AsrKind.COHERE_TRANSCRIBE, ModelCatalog.asrKind(ModelCatalog.ASR_AR_COHERE))
+        assertEquals(listOf("encoder.int8.onnx", "encoder.int8.onnx.data", "decoder.int8.onnx", "tokens.txt"),
+            ModelCatalog.ASR_AR_COHERE.files.map { it.fileName })
     }
 
     @Test
