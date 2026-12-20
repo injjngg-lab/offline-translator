@@ -499,6 +499,71 @@ class PerfBenchmarkTest {
     }
 
     /** 朗读：英语（Supertonic）生成第一段音频的耗时、整句耗时与实时率（中文 Matcha 的回听错误率与实时率由主机端 speech_test 覆盖） */
+    /**
+     * D-018：每句成人判断耗时（AdultContext.observe：词表 + 字面打分 + 看上下文的打分小模型），翻译要等它出结果才开始。
+     * 冷 = 缓存清空、正式那句自己打分；提前打过分 = 停顿时 AdultContext.prescore 先算好（不计入），正式那句直接拿结果。
+     * 两种情况逐句结论必须一样。
+     */
+    @Test
+    fun c3_adultJudge() {
+        phase("adult-judge")
+        com.offlinetranslator.app.mt.ContextScorerLoader.loadIfInstalled(app, app.models)
+        if (com.offlinetranslator.app.mt.TermGlossary.current == null) com.offlinetranslator.app.mt.TermGlossary.load(app)
+        if (com.offlinetranslator.app.mt.IntimacyScorer.current == null) com.offlinetranslator.app.mt.IntimacyScorer.load(app)
+        val scorer = com.offlinetranslator.app.mt.ContextScorer.current
+        if (scorer?.enabled("en") != true) {
+            note("打分小模型没装上，不测成人判断耗时")
+            writeResults()
+            return
+        }
+        val lines = listOf(
+            "Hey, sorry I'm late, the traffic on the bridge was insane.",
+            "No worries, I just got here myself. Want to grab a table outside?",
+            "You look amazing tonight, that dress is something else.",
+            "Thanks, I wore it for you. Want to get out of here?",
+            "My place is close. I've been thinking about you all day.",
+            "Come here, closer. I want to feel you.",
+            "Slow down, take it off slowly.",
+            "Right there, don't stop.",
+            "That was incredible. Do you want some water?",
+            "Where did you park the car?",
+        )
+        val AC = com.offlinetranslator.app.mt.AdultContext
+        val cold = ArrayList<Double>()
+        val pre = ArrayList<Double>()
+        val preCost = ArrayList<Double>()
+        var coldRes: List<Boolean>? = null
+        try {
+            repeat(3) {
+                for (mode in listOf(false, true)) {
+                    AC.reset()
+                    scorer.clearMemo()
+                    var now = 1_000_000L
+                    val res = lines.map { line ->
+                        now += 5_000
+                        if (mode) {
+                            val t0 = System.nanoTime()
+                            AC.prescore(line, Lang.EN, now)
+                            preCost.add((System.nanoTime() - t0) / 1e6)
+                        }
+                        val t0 = System.nanoTime()
+                        val r = AC.observe(line, Lang.EN, now)
+                        (if (mode) pre else cold).add((System.nanoTime() - t0) / 1e6)
+                        r
+                    }
+                    if (coldRes == null) coldRes = res
+                    assertTrue("提前打分改变了成人判断：$coldRes vs $res", res == coldRes)
+                }
+            }
+            record("adult_judge_cold_ms", "ms", cold, "每句成人判断耗时（英语 10 句约会到亲密对话，打分小模型现算）")
+            record("adult_judge_prescored_ms", "ms", pre, "每句成人判断耗时（停顿时已提前打分，正式那句直接用）")
+            record("adult_prescore_ms", "ms", preCost, "停顿时提前打分本身的耗时（在说话停顿里跑，不计入出译文）")
+        } finally {
+            AC.reset()
+        }
+        writeResults()
+    }
+
     @Test
     fun d_speechSynthesis() {
         phase("tts")
