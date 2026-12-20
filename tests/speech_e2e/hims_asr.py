@@ -309,6 +309,14 @@ cand("vnx-beam8-en", ["en"], "zip_tdt", "hf:voxnexusai/VoxNexus-ASR-en-24M-v1/of
      "VoxNexus-en 束宽 8", dir="voxnexus-en", inc=ZIP_INC, beam=8)
 cand("vnx-beam-span-en", ["en"], "zip_tdt", "hf:voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8", {"en": "en"},
      "VoxNexus-en 束宽 4 + 说话检测只定首尾、中间整块识别", dir="voxnexus-en", inc=ZIP_INC, beam=4, span=1)
+for th in ("0.3", "0.35", "0.4"):
+    t2 = th.replace("0.", "")
+    cand(f"vnx-beam-th{t2}-en", ["en"], "zip_tdt", "hf:voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8", {"en": "en"},
+         f"VoxNexus-en 束宽 4 + 说话检测阈值 {th}", dir="voxnexus-en", inc=ZIP_INC, beam=4, vadth=float(th))
+cand("sv-th35-en", ["en"], "app", "k2:" + ac.M_SENSEVOICE, {"en": "en"},
+     "SenseVoice（英语）+ 说话检测阈值 0.35", dir=ac.M_SENSEVOICE, vadth=0.35)
+cand("pk-unified-th35-en", ["en"], "nemo_tdt", "hf:csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming", {"en": "en"},
+     "Parakeet Unified 0.6B + 说话检测阈值 0.35", dir="pk-unified-en", inc=ZIP_INC, vadth=0.35)
 cand("pk-ultra-en", ["en"], "nemo_tdt", "hf:csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-ultra-int8", {"en": "en"},
      "Parakeet Ultra（moondream 在 v3 上继续训，作者说每个集都比原版好，0.6B int8；参照：比标准档慢）", inc=ZIP_INC)
 cand("pk-unified-en", ["en"], "nemo_tdt", "hf:csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming", {"en": "en"},
