@@ -30,7 +30,7 @@ for p in ("/kaggle/src/ft_args.json", "ft_args.json"):
     if not A and os.path.exists(p):
         A = json.load(open(p))
 BASE = A.get("base", "nvidia/parakeet-tdt_ctc-110m")
-HOURS = A.get("hours", {"ami": 25, "ps": 25, "vp": 15})   # 约 65 小时：Kaggle 盘和 3–4 小时训练都够用
+HOURS = A.get("hours", {"ami": 20, "ps": 20, "vp": 12})   # 约 50 小时：三个数据集并行流式读约 1 小时，训练 3 小时左右
 TRAIN_MIN = float(A.get("train_minutes", 200))
 SMOKE = bool(A.get("smoke", False))
 LR = float(A.get("lr", 1e-4))
@@ -54,6 +54,8 @@ def sh(cmd):
 log("参数", json.dumps(A, ensure_ascii=False))
 sh("nvidia-smi --query-gpu=name,memory.total --format=csv")
 sh("pip install -q 'nemo_toolkit[asr]==2.7.3' soundfile librosa 'datasets>=3' 2>&1 | tail -3")
+# 12-20 冒烟踩坑：装 NeMo 会把 protobuf 降到 5.x，Kaggle 自带的 google-cloud 包要 ≥6.33.5，transcribe 时 smart_open 导入它就崩
+sh("pip install -q -U 'protobuf>=6.33.5' 2>&1 | tail -2")
 
 import numpy as np  # noqa: E402
 import soundfile as sf  # noqa: E402
@@ -89,16 +91,23 @@ def take(name, repo, cfg, split, text_key, hours, min_s=1.5, max_s=18.0):
     return rows
 
 
-data = []
-for args in (("ami", "edinburghcstr/ami", "ihm", "train", "text"),
-             ("ps", "MLCommons/peoples_speech", "clean", "train", "text"),
-             ("vp", "facebook/voxpopuli", "en", "train", "raw_text")):
-    if HOURS.get(args[0], 0) <= 0:
-        continue
+def take_safe(args):
     try:   # 某个数据集读不了（下线、改格式）不拖垮整次训练
-        data += take(*args, HOURS[args[0]])
+        return take(*args, HOURS[args[0]])
     except Exception as e:
         log(f"{args[0]} 读取失败：{type(e).__name__}: {str(e)[:300]}")
+        return []
+
+
+from concurrent.futures import ThreadPoolExecutor  # noqa: E402
+
+SRCS = [a for a in (("ami", "edinburghcstr/ami", "ihm", "train", "text"),
+                    ("ps", "MLCommons/peoples_speech", "clean", "train", "text"),
+                    ("vp", "facebook/voxpopuli", "en", "train", "raw_text")) if HOURS.get(a[0], 0) > 0]
+data = []
+with ThreadPoolExecutor(len(SRCS)) as ex:   # 冒烟时串行读 0.9 小时用了 2.1 分钟，三个并行读省时间
+    for rows in ex.map(take_safe, SRCS):
+        data += rows
 if len(data) < 50:
     sys.exit("训练语音太少，停")
 random.shuffle(data)
