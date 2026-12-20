@@ -3,20 +3,37 @@
   "comet": 88.73,
   "n": 200
  },
- "parakeet-v3-en": {
+ "pk110m-ft-smoke6-en": {
   "clean": {
-   "comet": 85.28,
-   "chrf": 35.1,
+   "comet": 82.76,
+   "chrf": 32.8,
    "n": 200
   },
   "phone": {
-   "comet": 77.24,
-   "chrf": 29.3,
+   "comet": 70.75,
+   "chrf": 24.2,
    "n": 200
   },
   "noisy": {
-   "comet": 72.64,
-   "chrf": 25.4,
+   "comet": 63.81,
+   "chrf": 18.7,
+   "n": 200
+  }
+ },
+ "pk110m-nemo-en": {
+  "clean": {
+   "comet": 84.79,
+   "chrf": 35.0,
+   "n": 200
+  },
+  "phone": {
+   "comet": 76.32,
+   "chrf": 27.8,
+   "n": 200
+  },
+  "noisy": {
+   "comet": 67.53,
+   "chrf": 22.5,
    "n": 200
   }
  }
