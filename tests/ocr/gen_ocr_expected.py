@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""生成 App 拍照翻译纯计算部分的对照期望值：app/src/test/resources/ocr_expected.json（OcrCoreMirrorTest 核对）。
+
+  layout：测试集若干张图的标准行（四边形 + 文字）→ layout.blocks 的结果
+  dbpost：几张合成概率图 → Detector.boxes 的框
+  ctc   ：几组随机概率 → ctc 解码
+用法：python3 tests/ocr/gen_ocr_expected.py [--set /tmp/ocrset]
+测试集不在时只更新 dbpost/ctc，layout 用文件里原有的输入重算。
+"""
+import argparse
+import json
+import os
+import sys
+
+import cv2
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import layout  # noqa: E402
+import ocr_engine as E  # noqa: E402
+
+OUT = os.path.join(HERE, "..", "..", "app", "src", "test", "resources", "ocr_expected.json")
+PICK = ["zh-menu-1-p1-photo", "zh-contract-1-p1-photo", "en-menu-2-p1-photo", "en-contract-1-p1-hard", "ja-menu-4-p1-photo",
+        "vi-doc-2-p1-photo", "th-menu-2-p1-photo", "th-contract-1-p1-photo", "lo-contract-1-p1-photo", "lo-menu-4-p1-hard",
+        "ko-menu-1-p1-photo", "hi-contract-1-p1-photo", "ms-menu-3-p1-scan", "en-menu-3-p1-photo"]
+
+
+class _Det(E.Detector):
+    def __init__(self, thresh, box_thresh, unclip):  # 不加载模型，只用后处理
+        self.thresh, self.box_thresh, self.unclip = thresh, box_thresh, unclip
+
+
+def synth_prob(seed, w=128, h=96):
+    rng = np.random.default_rng(seed)
+    img = np.zeros((h, w), np.float32)
+    for _ in range(rng.integers(3, 7)):
+        cx, cy = rng.uniform(10, w - 10), rng.uniform(8, h - 8)
+        rw, rh = rng.uniform(8, 60), rng.uniform(3, 12)
+        ang = rng.uniform(-20, 20)
+        box = cv2.boxPoints(((cx, cy), (rw, rh), ang)).astype(np.int32)
+        cv2.fillPoly(img, [box], float(rng.uniform(0.5, 0.95)))
+    img += rng.normal(0, 0.05, img.shape).astype(np.float32)
+    return np.clip(img, 0, 1).round(3)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--set", default="/tmp/ocrset")
+    a = ap.parse_args()
+    old = json.load(open(OUT, encoding="utf-8")) if os.path.exists(OUT) else {}
+    cases = []
+    if os.path.isdir(a.set):
+        for n in PICK:
+            g = json.load(open(os.path.join(a.set, n + ".json"), encoding="utf-8"))
+            cases.append({"name": n, "quads": [[[round(x, 1), round(y, 1)] for x, y in l["quad"]] for l in g["lines"]],
+                          "texts": [l["text"] for l in g["lines"]]})
+    else:
+        cases = [{k: c[k] for k in ("name", "quads", "texts")} for c in old.get("layout", [])]
+    for c in cases:
+        bl = layout.blocks([{"quad": q, "text": t} for q, t in zip(c["quads"], c["texts"])])
+        c["blocks"] = [{"lines": b["lines"], "text": b["text"], "price": b["price"], "label_of": b["label_of"]} for b in bl]
+    clean = ["加蛋......", "……58元", "...3元", "Fish & Chips .......... £14.50", "  · 2. 入住时间  ", "ข้าวผัด . . . . ฿60"]
+    prices = ["58元", "฿180", "45.000đ", "¥1,200", "$2.75 / $3.25 / $3.75", "RM 8.50", "25.000 ກີບ", "1 ชม. ฿300", "Aタイプ",
+              "15元/份", "₹15 / ₹25", "M 45.000đ / L 55.000đ", "300 บาท", "10:00-22:00", "第3条"]
+    db = []
+    for seed in range(4):
+        p = synth_prob(seed)
+        det = _Det(0.3, 0.6, 1.5) if seed % 2 == 0 else _Det(0.2, 0.45, 1.4)
+        boxes = det.boxes(p, 1.7, 1.6)
+        db.append({"w": p.shape[1], "h": p.shape[0], "thresh": det.thresh, "box_thresh": det.box_thresh, "unclip": det.unclip,
+                   "sx": 1.7, "sy": 1.6, "prob": p.flatten().tolist(),
+                   "boxes": [[[round(float(x), 2), round(float(y), 2)] for x, y in q] for q in boxes]})
+    ctc = []
+    rng = np.random.default_rng(5)
+    chars = ["<blank>", "a", "b", "中", "文", "ก", "ີ", " "]
+    for _ in range(4):
+        t = int(rng.integers(5, 14))
+        x = rng.random((t, len(chars))).astype(np.float32)
+        x[rng.random(t) < 0.4, 0] += 1.0  # 多一些空白
+        p = (x / x.sum(1, keepdims=True)).round(4)
+        txt, sc = E.ctc(p, chars)
+        ctc.append({"t": t, "c": len(chars), "data": p.flatten().tolist(), "text": txt, "score": round(sc, 4)})
+    out = {"layout": cases, "clean": [{"in": s, "out": layout.clean(s)} for s in clean],
+           "price": [{"in": s, "out": layout.is_price(s)} for s in prices], "dbpost": db, "ctc_chars": chars, "ctc": ctc}
+    with open(OUT, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False)
+    print("写入", os.path.normpath(OUT), "layout", len(cases), "dbpost", len(db))
+
+
+if __name__ == "__main__":
+    main()

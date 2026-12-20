@@ -1,0 +1,170 @@
+package com.offlinetranslator.app.ocr
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Matrix
+import android.graphics.Paint
+import com.offlinetranslator.app.core.Lang
+import org.json.JSONObject
+import java.io.File
+import kotlin.math.ceil
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+
+/**
+ * 拍照翻译的离线文字识别（D-001P），步骤与 tests/ocr/ocr_engine.py 一致：
+ *   缩放到长边 side → PP-OCR 检测（DB）→ 按四边形裁出每行（竖的转正）→ 识别（CTC）→ 行列表。
+ * 模型目录（下载包解压后）里有：
+ *   det/model.onnx + det/meta.json（thresh/box_thresh/unclip）
+ *   rec/model.onnx + rec/keys.txt（一行一个字，第 0 个是空白之后的第一个字）+ rec/meta.json（kind=pp|lao，min_w）
+ */
+class OcrEngine(private val detDir: File, private val recDir: File, private val threads: Int, private val side: Int = 1280) : AutoCloseable {
+    private val det = OrtModel(File(detDir, "model.onnx").path, threads)
+    private val rec = OrtModel(File(recDir, "model.onnx").path, threads)
+    private val detMeta = runCatching { JSONObject(File(detDir, "meta.json").readText()) }.getOrDefault(JSONObject())
+    private val recMeta = runCatching { JSONObject(File(recDir, "meta.json").readText()) }.getOrDefault(JSONObject())
+    private val lao = recMeta.optString("kind") == "lao"
+    private val minW = recMeta.optInt("min_w", 320)
+    private val chars: List<String> = buildList {
+        add("<blank>")
+        File(recDir, "keys.txt").readLines().forEach { add(it) }
+        if (!lao) add(" ")
+    }
+
+    val ok: Boolean get() = det.ok && rec.ok
+
+    data class Timing(val detMs: Long, val recMs: Long, val lines: Int)
+
+    var lastTiming: Timing? = null
+        private set
+
+    /** 识别一张图；onLines 每识别完一批行回调一次（界面先把框画出来） */
+    fun recognize(src: Bitmap, onProgress: ((Int, Int) -> Unit)? = null): List<OcrLine> {
+        val t0 = System.nanoTime()
+        val quads = detect(src)
+        val t1 = System.nanoTime()
+        val texts = recognizeLines(src, quads, onProgress)
+        val t2 = System.nanoTime()
+        lastTiming = Timing((t1 - t0) / 1_000_000, (t2 - t1) / 1_000_000, quads.size)
+        return quads.indices.mapNotNull { i -> texts[i].takeIf { it.first.isNotBlank() }?.let { OcrLine(quads[i], it.first, it.second) } }
+    }
+
+    fun detect(src: Bitmap): List<Quad> {
+        val s = side.toFloat() / max(src.width, src.height)
+        val nh = max(32, (src.height * s / 32f).roundToInt() * 32)
+        val nw = max(32, (src.width * s / 32f).roundToInt() * 32)
+        val bmp = Bitmap.createScaledBitmap(src, nw, nh, true)
+        val px = IntArray(nw * nh)
+        bmp.getPixels(px, 0, nw, 0, 0, nw, nh)
+        if (bmp !== src) bmp.recycle()
+        val plane = nw * nh
+        val x = FloatArray(3 * plane)
+        val mean = floatArrayOf(0.485f, 0.456f, 0.406f)
+        val std = floatArrayOf(0.229f, 0.224f, 0.225f)
+        for (i in 0 until plane) {
+            val c = px[i]
+            x[i] = (((c shr 16) and 0xFF) / 255f - mean[0]) / std[0]
+            x[plane + i] = (((c shr 8) and 0xFF) / 255f - mean[1]) / std[1]
+            x[2 * plane + i] = ((c and 0xFF) / 255f - mean[2]) / std[2]
+        }
+        val (prob, shape) = det.run(x, longArrayOf(1, 3, nh.toLong(), nw.toLong())) ?: return emptyList()
+        val ph = shape[2].toInt()
+        val pw = shape[3].toInt()
+        return DbPost.boxes(
+            prob, pw, ph,
+            detMeta.optDouble("thresh", 0.3).toFloat(), detMeta.optDouble("box_thresh", 0.6).toFloat(),
+            detMeta.optDouble("unclip", 1.5).toFloat(),
+            src.width.toFloat() / pw, src.height.toFloat() / ph,
+        )
+    }
+
+    /** 把一行裁成高 48 的图（透视拉正；竖排的转 90°），返回像素和宽 */
+    private fun crop(src: Bitmap, q: Quad): Pair<IntArray, Int> {
+        val w = max(q.width, Quad.dist(q.pts[3], q.pts[2])).coerceAtLeast(2f)
+        val h = max(q.height, Quad.dist(q.pts[1], q.pts[2])).coerceAtLeast(2f)
+        val vertical = h / w >= 1.5f
+        val outW = if (vertical) max(16, ceil(48f * h / w).toInt()) else max(16, ceil(48f * w / h).toInt())
+        val dst = if (!vertical) floatArrayOf(0f, 0f, outW.toFloat(), 0f, outW.toFloat(), 48f, 0f, 48f)
+        // 竖排：和 numpy rot90（逆时针）一样，原来的右上角到左上
+        else floatArrayOf(0f, 48f, 0f, 0f, outW.toFloat(), 0f, outW.toFloat(), 48f)
+        val srcPts = floatArrayOf(q.pts[0].first, q.pts[0].second, q.pts[1].first, q.pts[1].second,
+            q.pts[2].first, q.pts[2].second, q.pts[3].first, q.pts[3].second)
+        val m = Matrix()
+        m.setPolyToPoly(srcPts, 0, dst, 0, 4)
+        val out = Bitmap.createBitmap(outW, 48, Bitmap.Config.ARGB_8888)
+        Canvas(out).drawBitmap(src, m, Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
+        val px = IntArray(outW * 48)
+        out.getPixels(px, 0, outW, 0, 0, outW, 48)
+        out.recycle()
+        return px to outW
+    }
+
+    fun recognizeLines(src: Bitmap, quads: List<Quad>, onProgress: ((Int, Int) -> Unit)? = null): List<Pair<String, Float>> {
+        val crops = quads.map { crop(src, it) }
+        val res = Array(crops.size) { "" to 0f }
+        if (lao) {
+            crops.forEachIndexed { i, (px, w) ->
+                val a = FloatArray(48 * w)
+                for (k in a.indices) {
+                    val c = px[k]
+                    a[k] = (0.299f * ((c shr 16) and 0xFF) + 0.587f * ((c shr 8) and 0xFF) + 0.114f * (c and 0xFF)) / 255f
+                }
+                val med = a.copyOf().also { it.sort() }[(a.size - 1) / 2]
+                for (k in a.indices) a[k] = (a[k] - med).coerceIn(-1f, 1f)
+                val r = rec.run(a, longArrayOf(1, 1, 48, w.toLong()))
+                if (r != null) res[i] = Ctc.decode(r.first, 0, r.second[1].toInt(), r.second[2].toInt(), chars, logits = true)
+                onProgress?.invoke(i + 1, crops.size)
+            }
+            return res.toList()
+        }
+        val order = crops.indices.sortedBy { crops[it].second }
+        var done = 0
+        for (b in order.indices step BATCH) {
+            val idx = order.subList(b, min(order.size, b + BATCH))
+            val maxW = max(idx.maxOf { crops[it].second }, minW)
+            val n = idx.size
+            val plane = 48 * maxW
+            val x = FloatArray(n * 3 * plane)
+            idx.forEachIndexed { k, i ->
+                val (px, w) = crops[i]
+                val base = k * 3 * plane
+                for (yy in 0 until 48) for (xx in 0 until w) {
+                    val c = px[yy * w + xx]
+                    val o = yy * maxW + xx
+                    x[base + o] = (((c shr 16) and 0xFF) / 255f - 0.5f) / 0.5f
+                    x[base + plane + o] = (((c shr 8) and 0xFF) / 255f - 0.5f) / 0.5f
+                    x[base + 2 * plane + o] = ((c and 0xFF) / 255f - 0.5f) / 0.5f
+                }
+            }
+            val r = rec.run(x, longArrayOf(n.toLong(), 3, 48, maxW.toLong())) ?: continue
+            val t = r.second[1].toInt()
+            val c = r.second[2].toInt()
+            idx.forEachIndexed { k, i -> res[i] = Ctc.decode(r.first, k * t * c, t, c, chars) }
+            done += n
+            onProgress?.invoke(done, crops.size)
+        }
+        return res.toList()
+    }
+
+    override fun close() {
+        det.close()
+        rec.close()
+    }
+
+    companion object {
+        const val BATCH = 8
+
+        /**
+         * 每种文字用哪个识别模型（D-001P 实测选定，见 docs/acceptance/roadmap.md 第六节“拍照翻译”）。
+         * 包 id 见 ModelCatalog.OCR_*。
+         */
+        fun recPackFor(lang: Lang): String = when (lang) {
+            Lang.TH -> "ocr-rec-th"
+            Lang.KO -> "ocr-rec-ko"
+            Lang.HI -> "ocr-rec-hi"
+            Lang.LO -> "ocr-rec-lo"
+            else -> "ocr-rec-v6"   // 中、日、英、越、马来：PP-OCRv6 多语一体
+        }
+    }
+}

@@ -1,0 +1,67 @@
+name: 镜像拍照翻译的文字识别模型到 model-mirror（D-001P）
+
+# 从 Hugging Face 取 PaddleOCR（PP-OCRv6/v5，Apache-2.0）和 champaai 老挝文识别（Apache-2.0）的 ONNX，
+# 转成 App 用的格式：model.onnx + keys.txt（字表，一行一个字）+ meta.json（后处理参数），每个包一个 .tar.bz2。
+on:
+  push:
+    branches: [ claude/project-thread-knq6fa ]
+    paths: [ '.github/workflows/mirror-ocr-models.yml' ]
+  workflow_dispatch:
+
+permissions: { contents: write }
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 下载、转换、打包、上传
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          set -euo pipefail
+          pip install -q pyyaml
+          HF=https://huggingface.co
+          pp() {  # pp <包名> <PaddlePaddle 仓库> <det|rec>
+            mkdir -p "$1"
+            curl -fsSL --retry 5 -o "$1/model.onnx" "$HF/PaddlePaddle/$2/resolve/main/inference.onnx"
+            curl -fsSL --retry 5 -o "$1/inference.yml" "$HF/PaddlePaddle/$2/resolve/main/inference.yml"
+            python3 - "$1" "$3" <<'PY'
+          import json, sys, yaml
+          d, kind = sys.argv[1], sys.argv[2]
+          y = yaml.safe_load(open(f"{d}/inference.yml", encoding="utf-8"))
+          pp = y.get("PostProcess", {})
+          if kind == "det":
+              meta = {"kind": "det", "thresh": pp.get("thresh", 0.3), "box_thresh": pp.get("box_thresh", 0.6), "unclip": pp.get("unclip_ratio", 1.5)}
+          else:
+              chars = [str(c) for c in pp["character_dict"]]
+              assert all("\n" not in c for c in chars)
+              open(f"{d}/keys.txt", "w", encoding="utf-8").write("\n".join(chars) + "\n")
+              min_w = 320
+              for op in y["PreProcess"]["transform_ops"]:
+                  if "RecResizeImg" in op:
+                      min_w = op["RecResizeImg"]["image_shape"][2]
+              meta = {"kind": "pp", "min_w": min_w, "chars": len(chars)}
+          meta["source"] = y.get("Global", {}).get("model_name", "")
+          json.dump(meta, open(f"{d}/meta.json", "w"), ensure_ascii=False)
+          print(d, meta)
+          PY
+            rm "$1/inference.yml"
+          }
+          pp ocr-det-v6s PP-OCRv6_small_det_onnx det
+          pp ocr-det-v6m PP-OCRv6_medium_det_onnx det
+          pp ocr-rec-v6  PP-OCRv6_small_rec_onnx rec
+          pp ocr-rec-v6m PP-OCRv6_medium_rec_onnx rec
+          pp ocr-rec-th  th_PP-OCRv5_mobile_rec_onnx rec
+          pp ocr-rec-ko  korean_PP-OCRv5_mobile_rec_onnx rec
+          pp ocr-rec-hi  devanagari_PP-OCRv5_mobile_rec_onnx rec
+          # 老挝文：champaai-lao-ocr（灰度、高 48、减中位数，输出未归一化）
+          mkdir -p ocr-rec-lo
+          curl -fsSL --retry 5 -o ocr-rec-lo/model.onnx "$HF/xaphdev/champaai-lao-ocr/resolve/main/reader.int8.onnx"
+          curl -fsSL --retry 5 -o chars.json "$HF/xaphdev/champaai-lao-ocr/resolve/main/chars.json"
+          python3 -c "import json;c=json.load(open('chars.json',encoding='utf-8'));assert all('\n' not in x for x in c);open('ocr-rec-lo/keys.txt','w',encoding='utf-8').write('\n'.join(c)+'\n');json.dump({'kind':'lao','chars':len(c),'source':'champaai-lao-ocr int8'},open('ocr-rec-lo/meta.json','w'))"
+          gh release view model-mirror >/dev/null 2>&1 || gh release create model-mirror --title "模型镜像" --notes "模型镜像" --prerelease
+          for p in ocr-det-v6s ocr-det-v6m ocr-rec-v6 ocr-rec-v6m ocr-rec-th ocr-rec-ko ocr-rec-hi ocr-rec-lo; do
+            tar cjf "$p.tar.bz2" -C "$p" .
+            ls -l "$p.tar.bz2"; sha256sum "$p.tar.bz2"
+            gh release upload model-mirror "$p.tar.bz2" --clobber
+          done

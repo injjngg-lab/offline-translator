@@ -29,9 +29,10 @@ import com.offlinetranslator.app.ui.HistoryScreen
 import com.offlinetranslator.app.ui.LicensesScreen
 import com.offlinetranslator.app.ui.ModelsScreen
 import com.offlinetranslator.app.ui.OnboardingScreen
+import com.offlinetranslator.app.ui.PhotoScreen
 import com.offlinetranslator.app.ui.SettingsScreen
 
-enum class Screen { ONBOARDING, CONVERSATION, MODELS, SETTINGS, HISTORY, LICENSES }
+enum class Screen { ONBOARDING, CONVERSATION, MODELS, SETTINGS, HISTORY, LICENSES, PHOTO }
 
 class MainActivity : ComponentActivity() {
     private val requestMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
@@ -85,6 +86,7 @@ class MainActivity : ComponentActivity() {
                             onOpenModels = { app.controller.stopListening(); screen = Screen.MODELS },
                             onOpenSettings = { app.controller.stopListening(); screen = Screen.SETTINGS },
                             onOpenHistory = { app.controller.stopListening(); screen = Screen.HISTORY },
+                            onOpenPhoto = { app.controller.stopListening(); screen = Screen.PHOTO },
                         )
                         Screen.MODELS -> Box(pageInsets) {
                             ModelsScreen(app.controller, onBack = {
@@ -104,6 +106,9 @@ class MainActivity : ComponentActivity() {
                                 onBack = { screen = Screen.CONVERSATION },
                                 onReplay = { u -> app.controller.replayText(u.dstText, u.dstLang, u.side) },
                             )
+                        }
+                        Screen.PHOTO -> Box(pageInsets) {
+                            PhotoScreen(app.controller, app.models, app.downloads, onBack = { screen = Screen.CONVERSATION })
                         }
                         Screen.LICENSES -> Box(pageInsets) {
                             LicensesScreen(onBack = { screen = Screen.SETTINGS })

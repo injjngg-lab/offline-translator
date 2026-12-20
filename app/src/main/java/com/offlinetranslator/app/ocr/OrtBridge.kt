@@ -1,0 +1,36 @@
+package com.offlinetranslator.app.ocr
+
+/**
+ * 拍照翻译（D-001P）跑 ONNX 文字检测/识别模型的 JNI 接口（app/src/main/cpp/ocr_jni.cpp）。
+ * 用 sherpa-onnx 自带的 libonnxruntime.so，不另带一份。只支持单输入单输出的 float 模型（PP-OCR 检测/识别、老挝识别都是）。
+ */
+object OrtBridge {
+    val available: Boolean by lazy { runCatching { System.loadLibrary("ocr_jni") }.isSuccess }
+
+    /** 返回会话句柄，失败为 0 */
+    external fun nativeCreate(path: String, threads: Int): Long
+
+    /** 跑一次：输入数据 + 形状；输出形状写进 outShape（长度 4，不足补 0）；失败返回 null */
+    external fun nativeRun(handle: Long, input: FloatArray, shape: LongArray, outShape: LongArray): FloatArray?
+
+    external fun nativeRelease(handle: Long)
+}
+
+/** 一个 ONNX 会话（线程安全由原生层加锁保证） */
+class OrtModel(path: String, threads: Int) : AutoCloseable {
+    private var h: Long = OrtBridge.nativeCreate(path, threads)
+    val ok: Boolean get() = h != 0L
+
+    /** 返回 (数据, 形状) */
+    fun run(input: FloatArray, shape: LongArray): Pair<FloatArray, LongArray>? {
+        if (h == 0L) return null
+        val os = LongArray(4)
+        val out = OrtBridge.nativeRun(h, input, shape, os) ?: return null
+        return out to os
+    }
+
+    override fun close() {
+        if (h != 0L) OrtBridge.nativeRelease(h)
+        h = 0L
+    }
+}

@@ -651,6 +651,31 @@ class ConversationController(context: Context, val settings: Settings, val model
     }
 
     /** 联网翻译开着（会走联网）时不提前翻：联网每句都要花对方的额度，也不占离线模型 */
+    /**
+     * 拍照翻译（D-001P）翻一块文字（菜名/段落/条款）：有网且开了联网增强时联网优先、离线同时跑兜底（[OnlineFirst]）；
+     * 离线和对话共用一把翻译锁、同一套按语言方向自动挑模型（[OfflineTranslator.translate]）。
+     * [context]：同一页前几块的（原文, 译文），当上文带给模型。返回 (译文, 是否联网译的)。
+     * 亲密语境：调用方用 [AdultContext.snapshot]/[AdultContext.restore] 隔开，拍照内容不影响对话（见 PhotoSession）。
+     */
+    suspend fun translateBlock(text: String, from: Lang, to: Lang, context: List<Pair<String, String>>, onPartial: (String) -> Unit): Pair<String, Boolean> {
+        val history = context.map { Turn(from, it.first, it.second) }
+        val offlineRun: suspend ((String) -> Unit) -> String = { cb -> mtLock.withLock { offline.translate(text, from, to, history, cb) } }
+        if (onlineActive()) {
+            val r = OnlineFirst().run(
+                online = { cb -> online.translateStreaming(text, from, to, history, cb) },
+                offline = offlineRun,
+                onPartial = onPartial,
+                onSwitch = { onPartial("") },
+            )
+            r.error?.let { lastOnlineError = it.message }
+            return r.text to r.viaOnline
+        }
+        return offlineRun(onPartial) to false
+    }
+
+    /** 拍照翻译用：联网翻译现在能不能用（界面显示“联网翻译”标记） */
+    fun onlineAvailable(): Boolean = onlineActive()
+
     private fun onlineActive(): Boolean = settings.onlineEnabled && online.isConfigured() && Network.isOnline(appContext)
 
     /** 提前识别出字以后，条件都满足就在后台先翻译（见 [EarlyMt]） */

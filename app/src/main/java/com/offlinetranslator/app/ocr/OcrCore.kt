@@ -1,0 +1,382 @@
+package com.offlinetranslator.app.ocr
+
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+/**
+ * 拍照翻译（D-001P）的纯计算部分，不碰安卓 API，单元测试直接跑。
+ * 与 Python 对照实现一一对应（G-mirror）：
+ *   DbPost.boxes ↔ tests/ocr/ocr_engine.py Detector.boxes
+ *   Ctc.decode   ↔ tests/ocr/ocr_engine.py ctc
+ *   OcrLayout    ↔ tests/ocr/layout.py
+ */
+
+/** 四个角（左上、右上、右下、左下），原图坐标 */
+data class Quad(val pts: List<Pair<Float, Float>>) {
+    val cx: Float get() = pts.sumOf { it.first.toDouble() }.toFloat() / 4
+    val cy: Float get() = pts.sumOf { it.second.toDouble() }.toFloat() / 4
+    val minX: Float get() = pts.minOf { it.first }
+    val maxX: Float get() = pts.maxOf { it.first }
+    val minY: Float get() = pts.minOf { it.second }
+    val maxY: Float get() = pts.maxOf { it.second }
+    /** 上边的长度（行宽）、左边的长度（行高） */
+    val width: Float get() = dist(pts[0], pts[1])
+    val height: Float get() = dist(pts[0], pts[3])
+
+    companion object {
+        fun dist(a: Pair<Float, Float>, b: Pair<Float, Float>): Float {
+            val dx = a.first - b.first
+            val dy = a.second - b.second
+            return sqrt(dx * dx + dy * dy)
+        }
+
+        /** 和 Python order_points 一样：按 x 排，左边两个按 y 分上下，右边两个按 y 分上下 */
+        fun ordered(p: List<Pair<Float, Float>>): Quad {
+            val xs = p.sortedBy { it.first }
+            val left = xs.take(2).sortedBy { it.second }
+            val right = xs.drop(2).sortedBy { it.second }
+            return Quad(listOf(left[0], right[0], right[1], left[1]))
+        }
+    }
+}
+
+/** 识别出的一行 */
+data class OcrLine(val quad: Quad, val text: String, val score: Float)
+
+object DbPost {
+    /**
+     * DB 检测后处理：二值化 → 8 连通块 → 块内平均概率 ≥ boxThresh → 凸包最小外接矩形 → 按 面积×unclip/周长 向外扩 → 换回原图坐标。
+     * prob 是 h×w 的概率图（行优先）；sx、sy 是概率图到原图的缩放。
+     */
+    fun boxes(prob: FloatArray, w: Int, h: Int, thresh: Float, boxThresh: Float, unclip: Float, sx: Float, sy: Float): List<Quad> {
+        val label = IntArray(w * h)
+        val out = ArrayList<Pair<Quad, Float>>()
+        var next = 0
+        val stack = IntArray(w * h)
+        val rowMin = IntArray(h)
+        val rowMax = IntArray(h)
+        for (start in 0 until w * h) {
+            if (label[start] != 0 || prob[start] <= thresh) continue
+            next++
+            if (next > 3000) break
+            // 泛洪填充（8 连通），记下每行最左、最右的像素
+            var sp = 0
+            stack[sp++] = start
+            label[start] = next
+            var count = 0
+            var sum = 0.0
+            var y0 = h
+            var y1 = -1
+            while (sp > 0) {
+                val p = stack[--sp]
+                val x = p % w
+                val y = p / w
+                count++
+                sum += prob[p]
+                if (y < y0) { for (r in y until min(y0, h)) { rowMin[r] = Int.MAX_VALUE; rowMax[r] = Int.MIN_VALUE }; y0 = y }
+                if (y > y1) { for (r in max(y1 + 1, y0)..y) { rowMin[r] = Int.MAX_VALUE; rowMax[r] = Int.MIN_VALUE }; y1 = y }
+                if (x < rowMin[y]) rowMin[y] = x
+                if (x > rowMax[y]) rowMax[y] = x
+                for (dy in -1..1) {
+                    val ny = y + dy
+                    if (ny < 0 || ny >= h) continue
+                    for (dx in -1..1) {
+                        val nx = x + dx
+                        if (nx < 0 || nx >= w || (dx == 0 && dy == 0)) continue
+                        val q = ny * w + nx
+                        if (label[q] == 0 && prob[q] > thresh) {
+                            label[q] = next
+                            stack[sp++] = q
+                        }
+                    }
+                }
+            }
+            if (count < 4) continue
+            val score = (sum / count).toFloat()
+            if (score < boxThresh) continue
+            val pts = ArrayList<Pair<Float, Float>>()
+            for (r in y0..y1) {
+                if (rowMin[r] == Int.MAX_VALUE) continue
+                pts.add(rowMin[r].toFloat() to r.toFloat())
+                if (rowMax[r] != rowMin[r]) pts.add(rowMax[r].toFloat() to r.toFloat())
+            }
+            val rect = minAreaRect(pts) ?: continue
+            var rw = rect.w + 1f
+            var rh = rect.h + 1f
+            if (min(rw, rh) < 3f) continue
+            val d = rw * rh * unclip / (2f * (rw + rh))
+            rw += 2 * d
+            rh += 2 * d
+            if (min(rw, rh) < 5f) continue
+            val corners = rect.copy(w = rw, h = rh).corners()
+            val q = Quad.ordered(corners.map { ((it.first + 0.5f) * sx) to ((it.second + 0.5f) * sy) })
+            out.add(q to score)
+        }
+        return out.sortedWith(compareBy<Pair<Quad, Float>> { it.first.cy }.thenBy { it.first.minX }).map { it.first }
+    }
+
+    /** 旋转矩形：中心、沿 (ux,uy) 方向的宽 w、垂直方向的高 h */
+    data class RRect(val cx: Float, val cy: Float, val w: Float, val h: Float, val ux: Float, val uy: Float) {
+        fun corners(): List<Pair<Float, Float>> {
+            val vx = -uy
+            val vy = ux
+            val hw = w / 2
+            val hh = h / 2
+            return listOf(
+                (cx - ux * hw - vx * hh) to (cy - uy * hw - vy * hh),
+                (cx + ux * hw - vx * hh) to (cy + uy * hw - vy * hh),
+                (cx + ux * hw + vx * hh) to (cy + uy * hw + vy * hh),
+                (cx - ux * hw + vx * hh) to (cy - uy * hw + vy * hh),
+            )
+        }
+    }
+
+    /** 点集的最小面积外接矩形（凸包 + 旋转卡壳），和 OpenCV minAreaRect 结果相同（同面积时方向可能不同，角点集合一样） */
+    fun minAreaRect(pts: List<Pair<Float, Float>>): RRect? {
+        if (pts.isEmpty()) return null
+        val hull = convexHull(pts)
+        if (hull.size == 1) return RRect(hull[0].first, hull[0].second, 0f, 0f, 1f, 0f)
+        if (hull.size == 2) {
+            val (a, b) = hull
+            val len = Quad.dist(a, b)
+            val ux = (b.first - a.first) / len
+            val uy = (b.second - a.second) / len
+            return RRect((a.first + b.first) / 2, (a.second + b.second) / 2, len, 0f, ux, uy)
+        }
+        var best: RRect? = null
+        var bestArea = Float.MAX_VALUE
+        for (i in hull.indices) {
+            val a = hull[i]
+            val b = hull[(i + 1) % hull.size]
+            val len = Quad.dist(a, b)
+            if (len == 0f) continue
+            val ux = (b.first - a.first) / len
+            val uy = (b.second - a.second) / len
+            var minU = Float.MAX_VALUE; var maxU = -Float.MAX_VALUE; var minV = Float.MAX_VALUE; var maxV = -Float.MAX_VALUE
+            for (p in hull) {
+                val u = p.first * ux + p.second * uy
+                val v = -p.first * uy + p.second * ux
+                if (u < minU) minU = u; if (u > maxU) maxU = u
+                if (v < minV) minV = v; if (v > maxV) maxV = v
+            }
+            val area = (maxU - minU) * (maxV - minV)
+            if (area < bestArea - 1e-3f) {
+                bestArea = area
+                val cu = (minU + maxU) / 2
+                val cv = (minV + maxV) / 2
+                // (u,v) → (x,y)：x = u*ux - v*uy，y = u*uy + v*ux
+                best = RRect(cu * ux - cv * uy, cu * uy + cv * ux, maxU - minU, maxV - minV, ux, uy)
+            }
+        }
+        return best
+    }
+
+    /** Andrew 单调链凸包（逆时针，不含共线点） */
+    fun convexHull(points: List<Pair<Float, Float>>): List<Pair<Float, Float>> {
+        val p = points.distinct().sortedWith(compareBy<Pair<Float, Float>> { it.first }.thenBy { it.second })
+        if (p.size <= 2) return p
+        fun cross(o: Pair<Float, Float>, a: Pair<Float, Float>, b: Pair<Float, Float>) =
+            (a.first - o.first) * (b.second - o.second) - (a.second - o.second) * (b.first - o.first)
+        val lower = ArrayList<Pair<Float, Float>>()
+        for (pt in p) {
+            while (lower.size >= 2 && cross(lower[lower.size - 2], lower[lower.size - 1], pt) <= 0) lower.removeAt(lower.size - 1)
+            lower.add(pt)
+        }
+        val upper = ArrayList<Pair<Float, Float>>()
+        for (pt in p.asReversed()) {
+            while (upper.size >= 2 && cross(upper[upper.size - 2], upper[upper.size - 1], pt) <= 0) upper.removeAt(upper.size - 1)
+            upper.add(pt)
+        }
+        lower.removeAt(lower.size - 1)
+        upper.removeAt(upper.size - 1)
+        return lower + upper
+    }
+}
+
+object Ctc {
+    /**
+     * CTC 贪心解码：每一步取最大，去重复、去空白（下标 0）。data 是 [T, C] 行优先，从 base 开始。
+     * 返回 (文字, 输出字的平均最大概率)。logits=true 时先做 softmax（老挝识别模型输出未归一化）。
+     */
+    fun decode(data: FloatArray, base: Int, t: Int, c: Int, chars: List<String>, logits: Boolean = false): Pair<String, Float> {
+        val sb = StringBuilder()
+        var sum = 0.0
+        var n = 0
+        var last = 0
+        for (step in 0 until t) {
+            val off = base + step * c
+            var arg = 0
+            var mx = data[off]
+            for (k in 1 until c) if (data[off + k] > mx) { mx = data[off + k]; arg = k }
+            if (arg != last && arg != 0) {
+                sb.append(if (arg < chars.size) chars[arg] else "")
+                val conf = if (logits) {
+                    var z = 0.0
+                    for (k in 0 until c) z += kotlin.math.exp((data[off + k] - mx).toDouble())
+                    1.0 / z
+                } else mx.toDouble()
+                sum += conf
+                n++
+            }
+            last = arg
+        }
+        return sb.toString() to if (n > 0) (sum / n).toFloat() else 0f
+    }
+}
+
+/** 翻译用的一块：一段话 / 一个菜名 / 一个价格 */
+data class OcrBlock(
+    val lines: List<Int>,
+    val text: String,
+    val price: Boolean,
+    /** 转正后的外框（只用于排序、合并判断） */
+    val box: List<Float>,
+    /** 价格块：同一行左边最近的文字块下标 */
+    val labelOf: Int?,
+    val row: Int,
+)
+
+object OcrLayout {
+    private val LEADER = Regex("[.·…‥・_]{2,}|(?:[.·] ){2,}")
+    private val EDGE = Regex("(?U)^[\\s.·…]+|[\\s.·…]+$")
+    private val SPACES = Regex("(?U)\\s{2,}")
+    private val CURRENCY = Regex("RM|Rp|VND|vnd|บาท|ກີບ|[Kk]ip|[$€£¥￥₩₫₭฿₹đĐ円元원]")
+    private val NON_PRICE = Regex("(?U)[\\p{Nd}\\s.,:/\\-~～+%()（）×*]")
+    private val LIST_START = Regex(
+        "(?U)^\\s*(?:[0-9０-９]{1,2}[.)、．）]|[(（][0-9一二三四五六七八九十]{1,3}[)）]|第[一二三四五六七八九十百0-9]+[条章款]|" +
+            "[一二三四五六七八九十]{1,3}、|Điều\\s*\\p{Nd}|ข้อ\\s*\\p{Nd}|ມາດຕາ\\s*\\p{Nd}|Article\\s*\\p{Nd}|Section\\s*\\p{Nd}|Clause\\s*\\p{Nd}|" +
+            "제\\s*\\p{Nd}+\\s*조|第\\p{Nd}+条|Fasal\\s*\\p{Nd}|धारा\\s*\\p{Nd}|[•·\\-–—*]\\s)"
+    )
+
+    fun clean(text: String): String {
+        var t = LEADER.replace(text, " ")
+        t = EDGE.replace(t, "")
+        return SPACES.replace(t, " ").trim()
+    }
+
+    fun isPrice(text: String): Boolean {
+        val t = text.trim()
+        if (t.isEmpty() || t.none { it.isDigit() }) return false
+        val rest = NON_PRICE.replace(CURRENCY.replace(t, ""), "")
+        return rest.length <= 1
+    }
+
+    /** 文字行的中位倾角（弧度） */
+    fun pageAngle(quads: List<Quad>): Double {
+        val angs = ArrayList<Double>()
+        for (q in quads) {
+            val dx = (q.pts[1].first - q.pts[0].first).toDouble()
+            val dy = (q.pts[1].second - q.pts[0].second).toDouble()
+            if (dx > 0 && abs(dx) > 2 * abs(dy)) angs.add(atan2(dy, dx))
+        }
+        if (angs.isEmpty()) return 0.0
+        angs.sort()
+        return angs[angs.size / 2]
+    }
+
+    private class Item(val i: Int, val text: String, val x0: Double, val y0: Double, val x1: Double, val y1: Double, val price: Boolean) {
+        val h get() = y1 - y0
+    }
+
+    private class Blk(val lines: MutableList<Int>, var text: String, val price: Boolean, var box: DoubleArray, var last: Item, val row: Int) {
+        var labelOf: Int? = null
+    }
+
+    private class Row(var y0: Double, var y1: Double, val items: MutableList<Item>)
+
+    fun blocks(quads: List<Quad>, texts: List<String>): List<OcrBlock> {
+        val a = pageAngle(quads)
+        val ca = cos(-a)
+        val sa = sin(-a)
+        val items = ArrayList<Item>()
+        for (i in quads.indices) {
+            val t = clean(texts[i])
+            if (t.isEmpty()) continue
+            val q = quads[i].pts.map { (x, y) -> (x * ca - y * sa) to (x * sa + y * ca) }
+            items.add(Item(i, t, q.minOf { it.first }, q.minOf { it.second }, q.maxOf { it.first }, q.maxOf { it.second }, isPrice(t)))
+        }
+        if (items.isEmpty()) return emptyList()
+        val rows = ArrayList<Row>()
+        for (it in items.sortedBy { it.y0 }) {
+            var placed = false
+            for (r in rows) {
+                val ov = min(it.y1, r.y1) - max(it.y0, r.y0)
+                if (ov >= 0.5 * min(it.h, r.y1 - r.y0)) {
+                    r.items.add(it)
+                    r.y0 = min(r.y0, it.y0)
+                    r.y1 = max(r.y1, it.y1)
+                    placed = true
+                    break
+                }
+            }
+            if (!placed) rows.add(Row(it.y0, it.y1, mutableListOf(it)))
+        }
+        val sortedRows = rows.sortedBy { it.y0 }
+        val order = sortedRows.flatMap { r -> r.items.sortedBy { it.x0 } }
+        val rowOf = HashMap<Int, Int>()
+        sortedRows.forEachIndexed { ri, r -> r.items.forEach { rowOf[it.i] = ri } }
+        val pricedRows = order.filter { it.price }.map { rowOf[it.i]!! }.toSet()
+        fun pricedRow(it: Item) = rowOf[it.i] in pricedRows && !it.price
+        fun colWidth(it: Item): Double {
+            val right = order.filter { o -> abs(o.x0 - it.x0) <= 1.5 * it.h && !o.price }.maxOfOrNull { o -> o.x1 } ?: it.x1
+            return max(1.0, right - it.x0)
+        }
+
+        val out = ArrayList<Blk>()
+        var open = ArrayList<Blk>()
+        for (it in order) {
+            var merged = false
+            if (!it.price && !LIST_START.containsMatchIn(it.text)) {
+                for (b in open) {
+                    val last = b.last
+                    val gap = it.y0 - last.y1
+                    if (abs(it.x0 - last.x0) <= 1.5 * last.h && gap >= -0.3 * last.h && gap <= 0.8 * last.h &&
+                        max(it.h, last.h) / max(1.0, min(it.h, last.h)) <= 1.25 &&
+                        (last.x1 - last.x0) >= 0.75 * colWidth(last) &&
+                        !pricedRow(last) && !pricedRow(it) &&
+                        !last.text.trimEnd().endsWith(":") && !last.text.trimEnd().endsWith("：") &&
+                        rowOf[it.i] != rowOf[last.i]
+                    ) {
+                        val joiner = if (cjkEnd(last.text) && cjkStart(it.text)) "" else " "
+                        b.text += joiner + it.text
+                        b.lines.add(it.i)
+                        b.last = it
+                        b.box = doubleArrayOf(min(b.box[0], it.x0), b.box[1], max(b.box[2], it.x1), it.y1)
+                        merged = true
+                        break
+                    }
+                }
+            }
+            if (merged) continue
+            val b = Blk(mutableListOf(it.i), it.text, it.price, doubleArrayOf(it.x0, it.y0, it.x1, it.y1), it, rowOf[it.i]!!)
+            out.add(b)
+            open = ArrayList(open.filter { o -> abs(o.last.x0 - it.x0) > 1.5 * it.h })
+            if (!it.price) open.add(b)
+        }
+        for (b in out) {
+            if (!b.price) continue
+            var best: Int? = null
+            for ((j, c) in out.withIndex()) {
+                if (c.price || c.box[2] > b.box[0] + 2) continue
+                if (rowOf[c.last.i] == b.row || rowOf[c.lines[0]] == b.row) {
+                    if (best == null || c.box[2] > out[best].box[2]) best = j
+                }
+            }
+            b.labelOf = best
+        }
+        return out.map { OcrBlock(it.lines.toList(), it.text, it.price, it.box.map { v -> v.toFloat() }, it.labelOf, it.row) }
+    }
+
+    private fun cjk(c: Char): Boolean {
+        val o = c.code
+        return o in 0x3000..0x9FFF || o in 0xF900..0xFAFF || o in 0xFF00..0xFFEF || o in 0x0E00..0x0EFF
+    }
+
+    private fun cjkEnd(t: String) = t.isNotEmpty() && cjk(t.last())
+    private fun cjkStart(t: String) = t.isNotEmpty() && cjk(t.first())
+}

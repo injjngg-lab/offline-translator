@@ -38,4 +38,12 @@ if [ ! -f "$VNX_DIR/CMakeLists.txt" ]; then
   git -C "$VNX_DIR" fetch -q --depth 1 https://github.com/VoxNexusAI/voxnexus-mt.cpp.git "$VNX_SHA"
   git -C "$VNX_DIR" checkout -q FETCH_HEAD
 fi
+# D-001P 拍照翻译：onnxruntime C API 头文件（和 sherpa-onnx 附带的 libonnxruntime.so 同版本 1.28.2）
+ORT_VER="${ORT_VER:-1.28.2}"
+ORT_INC=app/src/main/cpp/ort
+mkdir -p "$ORT_INC"
+for f in onnxruntime_c_api.h onnxruntime_error_code.h onnxruntime_ep_c_api.h; do
+  [ -f "$ORT_INC/$f" ] || curl -fsSL -o "$ORT_INC/$f" \
+    "https://raw.githubusercontent.com/microsoft/onnxruntime/v${ORT_VER}/include/onnxruntime/core/session/$f"
+done
 echo "依赖准备完成"
