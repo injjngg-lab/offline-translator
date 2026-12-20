@@ -1,4 +1,6 @@
-langs=zh
-n=20
-limit=400
-# D-012L W1 真耳语量尺：普通话 AISHELL6-Whisper（test 集，按 text_sentence / w2n.txt 解析耳语与正常）；英语见上一次 run 50592426017
+langs=en
+n=12
+limit=150
+noise=15,10
+loud=0
+# D-012L W2/W7：真耳语（EARS/Expresso）叠话筒底噪到 15/10 dB（真机耳语难在轻声+底噪，W1 结论），比各模型和 GTCRN 降噪全量/混 30%；正常说话也叠同样底噪看降噪伤不伤

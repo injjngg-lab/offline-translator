@@ -52,11 +52,14 @@ jobs:
               *) curl -fsSL --retry 3 "$u" | tar xj -C models ;;
             esac
           done
+          mkdir -p models/_denoise && curl -fsSL --retry 3 -o models/_denoise/gtcrn_simple.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/speech-enhancement-models/gtcrn_simple.onnx
           find models -name test_wavs -type d -exec rm -rf {} + ; du -sh models/*
       - name: 识别
         if: steps.c.outputs.go == '1'
         run: |
           L=$(grep -oP '^limit=\K\d+' tests/speech_e2e/run-whisper.txt || echo 0)
+          export WR_NOISE=$(grep -oP '^noise=\K.*' tests/speech_e2e/run-whisper.txt || true)
+          export WR_LOUD=$(grep -oP '^loud=\K.*' tests/speech_e2e/run-whisper.txt || echo 1)
           python3 tests/speech_e2e/whisper_real.py run --data data --models models --lang ${{ matrix.lang }} --limit $L --out wr-${{ matrix.lang }}.jsonl
       - uses: actions/upload-artifact@v4
         if: always()

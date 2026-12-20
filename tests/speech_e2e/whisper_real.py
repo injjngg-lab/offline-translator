@@ -258,14 +258,36 @@ def cmd_run(a):
     print(f"{len(rows)} 条，模型 {names}", flush=True)
     recs = {m: ac.build_recognizer(Path(a.models) / m, a.lang) for m in names}
     rng = np.random.default_rng(12)
+    # 第二轮（W2/W7）：真机耳语难在“轻声 + 话筒底噪”。WR_NOISE="15,10" 给每句叠话筒底噪（整链路 whisper 条件同款 mic_noise）
+    # 到这些信噪比，再比降噪：GTCRN 全量 / 只混 30%（调研：降噪强度约 25–30% 才不伤识别）
+    snrs = [float(v) for v in os.environ.get("WR_NOISE", "").split(",") if v]
+    loud = os.environ.get("WR_LOUD", "1") != "0"
+    dn = None
+    if snrs and (Path(a.models) / "_denoise" / "gtcrn_simple.onnx").exists():
+        import hims_asr
+        dn = hims_asr.build_denoiser(Path(a.models), "gtcrn")
     with open(a.out, "w", encoding="utf-8") as fo:
         for i, r in enumerate(rows):
             x, _ = sf.read(str(data / r["wav"]), dtype="float32")
-            variants = {"orig": x, "loudnorm": loudnorm(x)}
-            if r["style"] == "normal":   # 正常说话版 → 伪耳语（整链路 whisper 条件同算法，不加底噪，和安静录音棚的真耳语对齐）
+            variants = {"orig": x}
+            if loud:
+                variants["loudnorm"] = loudnorm(x)
+            if r["style"] == "normal" and not snrs:   # 正常说话版 → 伪耳语（整链路 whisper 条件同算法，不加底噪，和安静录音棚的真耳语对齐）
                 w = acoustics.whisperize(x / (np.abs(x).max() + 1e-9) * 0.5, rng).astype(np.float32)
                 variants["pseudo"] = w
-                variants["pseudo_loudnorm"] = loudnorm(w)
+                if loud:
+                    variants["pseudo_loudnorm"] = loudnorm(w)
+            for db in snrs:
+                y = acoustics._mix(x, acoustics.mic_noise(len(x), rng), db).astype(np.float32)
+                tag = f"n{int(db)}"
+                variants[tag] = y
+                if dn is not None:
+                    import hims_asr
+                    z = hims_asr.denoise(dn, y)[:len(y)]
+                    z = np.pad(z, (0, len(y) - len(z)))
+                    variants[tag + "_g30"] = (0.3 * z + 0.7 * y).astype(np.float32)
+                    if r["style"] == "whisper":
+                        variants[tag + "_g100"] = z
             lv = ac.estimate_levels(x)
             out = {k: r[k] for k in ("id", "src", "spk", "style", "pair", "text")}
             out.update(lang=a.lang, dur=round(len(x) / SR, 2), snr=ac.estimate_snr(x), lv=lv, res={})
@@ -298,8 +320,18 @@ def cmd_report(a):
         models = sorted({k.split("|")[0] for r in R for k in r["res"]}, key=lambda m: list(SHORT).index(m) if m in SHORT else 9)
         for src in sorted({r["src"] for r in R}):
             S = [r for r in R if r["src"] == src]
-            cols = [("真耳语", "whisper", "orig"), ("真耳语+响度归一", "whisper", "loudnorm"),
-                    ("正常", "normal", "orig"), ("伪耳语", "normal", "pseudo"), ("伪耳语+响度归一", "normal", "pseudo_loudnorm")]
+            NAME = {"orig": "", "loudnorm": "+响度归一", "pseudo": "→伪耳语", "pseudo_loudnorm": "→伪耳语+响度归一"}
+
+            def vname(v):
+                if v in NAME:
+                    return NAME[v]
+                m_ = re.match(r"n(\d+)(?:_g(\d+))?$", v)
+                return f"+底噪{m_.group(1)}dB" + (f"+降噪{m_.group(2)}%" if m_.group(2) else "") if m_ else v
+            order = lambda v: (0 if v in NAME else 1, list(NAME).index(v) if v in NAME else -int(re.sub(r"\D.*", "", v[1:]) or 0), v)
+            cols = []
+            for st, lab in (("whisper", "真耳语"), ("normal", "正常")):
+                vs = sorted({k.split("|")[1] for r in S if r["style"] == st for k in r["res"]}, key=order)
+                cols += [(lab + vname(v), st, v) for v in vs]
             nw, nn = sum(r["style"] == "whisper" for r in S), sum(r["style"] == "normal" for r in S)
             L += [f"## {lang} · {src}（真耳语 {nw} 句、正常 {nn} 句）", "",
                   "| 模型 | " + " | ".join(c[0] for c in cols) + " |", "|---|" + "---|" * len(cols)]
