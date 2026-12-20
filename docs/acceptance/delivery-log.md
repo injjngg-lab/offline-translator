@@ -39,7 +39,7 @@
   - G-device：**通过**。安卓模拟器测试 success（https://github.com/injjngg-lab/offline-translator/actions/runs/50592071163/job/156107972372 ）。BackgroundListenDeviceTest 2/2 OK：真按 Home 5 秒后 activeSide=PARTNER、服务在跑；dumpsys `isForeground=true foregroundId=43 types=00000080`（microphone）、通知渠道 conversation-live、1 个“停止”按钮；activeRecordingConfigurations 1 个会话、**静音=false**（没有前台服务时系统会把后台录音静音）；后台送英文录音识别+翻译成功（“部落首领叫来了那个男孩……”）；停止后服务自动结束；设置关掉时按 Home 即停。原有 OnDeviceTest 16/16、StreamingFlickerTest 2/2 照过。
   - G-model：真实模型测试 success（同一 run）。
   - G-unit：第一轮“编译安装包 + 单元测试”失败，原因是 Maven 中央仓库限流（429 Too Many Requests，下 kotlin-stdlib 失败），和代码无关；同一 run 的模拟器作业用同一份代码编译通过。合并主线后（提交 5a7fde8，run 50611400792）重跑 **success**（含 BackgroundListenTest）；同一 run 模拟器测试再次 success，BackgroundListenDeviceTest 结果同上（types=00000080、静音=false、后台整句 1.5 秒）。
-  - G-apk：分支预览包 release apk-claude-project-thread-125kyy，说明写提交 5a7fde8（= 本次交付代码）；未合进主开发分支，apk-latest 还不是这版。
+  - G-apk：分支预览包 release apk-claude-project-thread-125kyy，说明写提交 5a7fde8（= 本次交付代码）；12-20 用户批准后合入主开发分支（8c73dbd）；apk-latest 发布说明提交 dd0dab2（10:58 UTC 打包，包含 8c73dbd 及 ListenService）→ **通过**。
   - G-perf：识别/翻译/朗读主流程代码没动。模拟器上同一句英文：前台 19.4 秒（这次 instrument 新进程、模型冷加载）、后台 1.46 秒（模型已加载）——这组数不能当前后台对比，只说明后台翻译不慢、没有被降到不可用；公平对比要真机先热身再比。
   - G-ui-zh：新增设置项、通知文字全中文。
   - G-speech-e2e：识别/切段/后处理/翻译都没改，只在 startListening 加回调、音量条后台不刷，不影响识别结果 → 按代码不变推定通过，不另跑。
