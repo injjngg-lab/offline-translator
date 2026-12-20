@@ -212,6 +212,36 @@ class AdultContextEntryTest {
     }
 
     /**
+     * D-020 并句时提前打分：整轮未定稿的几段按先后一起提前打分（第 2 段起上文带上前面几段），
+     * 正式翻译逐段 observe 时一次模型也不再跑，逐段结论和没提前打分时一样；和上一句一模一样的段跳过。
+     */
+    @Test
+    fun prescoreAllMatchesPieceByPieceObserve() {
+        var n = 0
+        val counting = ContextScorer({ _, _ -> n++; 1.5f }, mapOf("en" to ContextScorer.LangCal(0.0, 1.0, 0.4)))
+        ContextScorer.install(counting)
+        val head = listOf("Hey, how was work today?", "I missed you all day.")
+        val pieces = listOf("I missed you all day.", "Come here, closer.", "Right there, don't stop.", "Where is the train station?")
+        fun run(pre: Boolean): List<Boolean> {
+            AdultContext.reset()
+            counting.clearMemo()
+            var now = 0L
+            head.forEach { now += 5_000; AdultContext.observe(it, Lang.EN, now) }
+            now += 2_000
+            if (pre) AdultContext.prescoreAll(pieces, Lang.EN, now)
+            val before = n
+            val r = pieces.map { AdultContext.observe(it, Lang.EN, now) }
+            if (pre) assertEquals("整轮各段都提前打过分，正式逐段不该再跑模型", before, n)
+            return r
+        }
+        val plain = run(false)
+        n = 0
+        val pre = run(true)
+        assertEquals(plain, pre)
+        assertEquals("和上一句一样的第 1 段 observe 不打分，提前也不该打：3 段各 1 次 + 开头 2 句", 5, n)
+    }
+
+    /**
      * 停顿时提前翻译（R29）：提前翻的那句最后没用上时要把亲密语境退回去（AdultContext.snapshot/restore），
      * 退回后逐句结论必须和“从没提前翻过”完全一样。
      */

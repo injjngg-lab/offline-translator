@@ -111,8 +111,11 @@ def run(cli, model, threads, variant, cases):
     if app:
         plans = [app_plan(c["src"], c["src_lang"], variant == "app_hot") for c in cases]
         segs = [p[1] for p in plans]
-        lines = [(prompts.build("style_ctx" if adult else "prod", x, c["src_lang"], c["tgt_lang"]) + suffix).replace("\n", "\\n")
-                 for c, (adult, sg) in zip(cases, plans) for x in sg]
+        # D-019：成人语境分段翻译时各段共用一份术语（App 同）；SHARED_TERMS=0 关掉（比较用）
+        share = os.environ.get("SHARED_TERMS", "1") != "0"
+        shared = [prompts.shared_terms(sg, c["src_lang"], c["tgt_lang"]) if adult and share else None for c, (adult, sg) in zip(cases, plans)]
+        lines = [(prompts.build("style_ctx" if adult else "prod", x, c["src_lang"], c["tgt_lang"], shared=sh if k > 0 else None) + suffix).replace("\n", "\\n")
+                 for c, (adult, sg), sh in zip(cases, plans, shared) for k, x in enumerate(sg)]
         tidy_out = [adult or len(sg) > 1 for adult, sg in plans]
     else:
         segs = [segment.segments(c["src"], c["src_lang"]) if do_split else [c["src"]] for c in cases]
@@ -131,7 +134,9 @@ def run(cli, model, threads, variant, cases):
             text = segment.join([segment.polish(clean(o["out"]), x, c["src_lang"], c["tgt_lang"], sole=len(sg) == 1) for o, x in zip(part, sg)], c["tgt_lang"])
         else:
             text = clean(part[0]["out"])
-        outs.append(dict(out=text, total_ms=sum(o["total_ms"] for o in part), pieces=len(sg)))
+        outs.append(dict(out=text, total_ms=sum(o["total_ms"] for o in part), pieces=len(sg),
+                         reused=sum(o.get("n_reused", 0) for o in part), prompt=sum(o.get("n_prompt", 0) for o in part),
+                         prefill_ms=sum(o.get("prefill_ms", 0) for o in part)))
     return outs
 
 
