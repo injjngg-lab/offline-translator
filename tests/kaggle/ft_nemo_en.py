@@ -149,7 +149,14 @@ def transfer_pnc(ref, hyp):
     return s
 
 
-need = [r for r in data if not (re.search(r"[A-Z]", r["text"]) and re.search(r"[.,?!]", r["text"]))]
+# label=self（12-20 r1 教训）：r1 用人工参考训，AMI 大幅变好（20.9→12.7）但其他来源全变差（covost 10.8→14.1、
+# svarah 20.0→26.6），是被 AMI 的说法/口头禅带偏 + 忘了原来的本事。改成“自蒸馏”：标签 = 原模型在干净音频上的识别结果，
+# 只让模型学“吵了也照样认出干净时认得出的字”，不改它的说话风格和写法。
+LABEL = A.get("label", "ref")
+if LABEL == "self":
+    need = list(data)
+else:
+    need = [r for r in data if not (re.search(r"[A-Z]", r["text"]) and re.search(r"[.,?!]", r["text"]))]
 log(f"要补标点大小写 {len(need)} 句")
 with torch.no_grad():
     for i in range(0, len(need), 64):
@@ -157,7 +164,9 @@ with torch.no_grad():
         hy = model.transcribe([r["audio_filepath"] for r in b], batch_size=32, verbose=False)
         hy = [h.text if hasattr(h, "text") else str(h) for h in (hy[0] if isinstance(hy, tuple) else hy)]
         for r, h in zip(b, hy):
-            r["text"] = transfer_pnc(r["text"], h)
+            r["text"] = h.strip() if LABEL == "self" else transfer_pnc(r["text"], h)
+if LABEL == "self":
+    data = [r for r in data if len(r["text"].split()) >= 2]   # 原模型几乎没认出字的句子不要
 log("示例：", [r["text"] for r in need[:5]])
 
 # ---------------------------------------------------------------- 3. 加噪声 / 外放 / 混响
