@@ -371,7 +371,37 @@ class PerfBenchmarkTest {
         } finally {
             rec.release()
         }
+        enNoisyFirstSentence()
         writeResults()
+    }
+
+    /**
+     * D-001E 提速：英语标准档只预加载 VoxNexus 时，第一句吵的英语（信噪比 < 12 dB 走 SenseVoice）要现场加载 SenseVoice。
+     * 现在 preload(EN) 把 SenseVoice 一起加载。这里量“新建识别器 → preload(EN) → 第一句加噪英语”的识别耗时；
+     * 改前这一句还要再加上 load_asr_sensevoice_ms。
+     */
+    private fun enNoisyFirstSentence() {
+        val clean = wav("en.wav") ?: return
+        if (!app.models.isInstalled(ModelCatalog.ASR_EN_VNX) || !app.models.isInstalled(ModelCatalog.ASR_SENSEVOICE)) {
+            note("没有 VoxNexus 或 SenseVoice，跳过 asr_en_noisy_first_ms"); return
+        }
+        val rnd = java.util.Random(20261220)
+        var p = 0.0
+        for (v in clean) p += v * v
+        val amp = Math.sqrt(p / clean.size / Math.pow(10.0, 0.5))   // 约 5 dB 白噪声
+        val noisy = FloatArray(clean.size + 16000) { i ->
+            val s = if (i >= 16000) clean[i - 16000] else 0f       // 前面 1 秒只有底噪（App 也往前补 1 秒）
+            (s + amp * rnd.nextGaussian()).toFloat()
+        }
+        val snr = com.offlinetranslator.app.asr.AudioSnr.estimate(noisy)
+        val times = (1..REPEATS).map {
+            val rec = newRecognizer()
+            rec.preload(Lang.EN)
+            val ms = timed { rec.recognize(Lang.EN, noisy) }.second
+            rec.release(); ms
+        }
+        record("asr_en_noisy_first_ms", "ms", times,
+            "新建识别器并 preload(EN) 后第一句加噪英语（估计信噪比 $snr dB，走 SenseVoice）的识别耗时；D-001E 前要再加一次 SenseVoice 加载")
     }
 
     /** 翻译：短句、中等句各 3 句，每轮记总耗时；同时用逐字回调记首字时间 */
