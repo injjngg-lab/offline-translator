@@ -1,0 +1,2 @@
+# D-011L J2：补标点模型测试（越/老/泰），推送本文件触发 .github/workflows/punct-test.yml
+models=pcs47nfd

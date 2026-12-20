@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import com.offlinetranslator.app.model.ModelCatalog
 
 /**
  * 联网大模型预设。地址和模型名都可在设置里改。
@@ -226,6 +227,12 @@ class Settings(context: Context) {
     var manualStop: Boolean
         get() = prefs.getBoolean("manualStop", false)
         set(v) = prefs.edit().putBoolean("manualStop", v).apply()
+
+    /** 英语识别（标准档）：自动 / 一律 VoxNexus / 一律 SenseVoice，见 [ModelCatalog.EnAsrMode]。默认自动 */
+    var enAsrMode: ModelCatalog.EnAsrMode
+        get() = prefs.getString("enAsrMode", null)?.let { runCatching { ModelCatalog.EnAsrMode.valueOf(it) }.getOrNull() }
+            ?: ModelCatalog.EnAsrMode.AUTO
+        set(v) = prefs.edit().putString("enAsrMode", v.name).apply()
 
     /**
      * 高质量档里，普通对话的短句用标准翻译模型（1.8B）翻，速度快三四倍；长句和亲密对话仍用 7B。

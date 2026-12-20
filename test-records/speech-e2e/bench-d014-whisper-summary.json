@@ -1,0 +1,511 @@
+{
+ "en": {
+  "asr": {
+   "standard": {
+    "synth:daily": {
+     "clean": {
+      "n": 459,
+      "err": 3.4,
+      "dele": 1.1,
+      "ins": 0.2,
+      "sub": 2.1,
+      "dropped": 0.2
+     },
+     "close": {
+      "n": 459,
+      "err": 2.9,
+      "dele": 0.6,
+      "ins": 0.2,
+      "sub": 2.1,
+      "dropped": 0.2
+     },
+     "whisper": {
+      "n": 459,
+      "err": 17.9,
+      "dele": 7.6,
+      "ins": 0.6,
+      "sub": 9.8,
+      "dropped": 2.0
+     }
+    },
+    "synth:date": {
+     "clean": {
+      "n": 74,
+      "err": 3.9,
+      "dele": 0.9,
+      "ins": 0.5,
+      "sub": 2.5,
+      "dropped": 0.0
+     },
+     "close": {
+      "n": 74,
+      "err": 4.7,
+      "dele": 0.9,
+      "ins": 0.5,
+      "sub": 3.3,
+      "dropped": 0.0
+     },
+     "whisper": {
+      "n": 74,
+      "err": 15.4,
+      "dele": 5.9,
+      "ins": 0.9,
+      "sub": 8.6,
+      "dropped": 1.4
+     }
+    },
+    "synth:intimate": {
+     "clean": {
+      "n": 1417,
+      "err": 5.8,
+      "dele": 2.4,
+      "ins": 0.7,
+      "sub": 2.8,
+      "dropped": 0.5
+     },
+     "close": {
+      "n": 1417,
+      "err": 7.6,
+      "dele": 3.7,
+      "ins": 0.8,
+      "sub": 3.1,
+      "dropped": 1.8
+     },
+     "whisper": {
+      "n": 1417,
+      "err": 25.4,
+      "dele": 16.4,
+      "ins": 0.9,
+      "sub": 8.1,
+      "dropped": 8.5
+     }
+    },
+    "synth:全部": {
+     "clean": {
+      "n": 1950,
+      "err": 5.2,
+      "dele": 2.0,
+      "ins": 0.6,
+      "sub": 2.6,
+      "dropped": 0.4
+     },
+     "close": {
+      "n": 1950,
+      "err": 6.4,
+      "dele": 2.8,
+      "ins": 0.6,
+      "sub": 2.9,
+      "dropped": 1.3
+     },
+     "whisper": {
+      "n": 1950,
+      "err": 23.2,
+      "dele": 13.9,
+      "ins": 0.8,
+      "sub": 8.5,
+      "dropped": 6.7
+     }
+    },
+    "全部": {
+     "clean": {
+      "n": 1950,
+      "err": 5.2,
+      "dele": 2.0,
+      "ins": 0.6,
+      "sub": 2.6,
+      "dropped": 0.4
+     },
+     "close": {
+      "n": 1950,
+      "err": 6.4,
+      "dele": 2.8,
+      "ins": 0.6,
+      "sub": 2.9,
+      "dropped": 1.3
+     },
+     "whisper": {
+      "n": 1950,
+      "err": 23.2,
+      "dele": 13.9,
+      "ins": 0.8,
+      "sub": 8.5,
+      "dropped": 6.7
+     }
+    }
+   },
+   "high": {
+    "synth:daily": {
+     "clean": {
+      "n": 459,
+      "err": 1.9,
+      "dele": 0.3,
+      "ins": 0.2,
+      "sub": 1.4,
+      "dropped": 0.2
+     },
+     "close": {
+      "n": 459,
+      "err": 2.6,
+      "dele": 0.3,
+      "ins": 0.2,
+      "sub": 2.0,
+      "dropped": 0.0
+     },
+     "whisper": {
+      "n": 459,
+      "err": 13.9,
+      "dele": 5.9,
+      "ins": 0.6,
+      "sub": 7.4,
+      "dropped": 1.5
+     }
+    },
+    "synth:date": {
+     "clean": {
+      "n": 74,
+      "err": 2.8,
+      "dele": 0.2,
+      "ins": 0.6,
+      "sub": 2.0,
+      "dropped": 0.0
+     },
+     "close": {
+      "n": 74,
+      "err": 4.1,
+      "dele": 0.8,
+      "ins": 0.7,
+      "sub": 2.6,
+      "dropped": 0.0
+     },
+     "whisper": {
+      "n": 74,
+      "err": 14.7,
+      "dele": 4.8,
+      "ins": 1.6,
+      "sub": 8.3,
+      "dropped": 2.7
+     }
+    },
+    "synth:intimate": {
+     "clean": {
+      "n": 1417,
+      "err": 5.8,
+      "dele": 2.0,
+      "ins": 1.5,
+      "sub": 2.3,
+      "dropped": 0.7
+     },
+     "close": {
+      "n": 1417,
+      "err": 6.9,
+      "dele": 3.3,
+      "ins": 1.0,
+      "sub": 2.6,
+      "dropped": 1.8
+     },
+     "whisper": {
+      "n": 1417,
+      "err": 24.3,
+      "dele": 15.0,
+      "ins": 1.4,
+      "sub": 7.9,
+      "dropped": 9.2
+     }
+    },
+    "synth:全部": {
+     "clean": {
+      "n": 1950,
+      "err": 4.7,
+      "dele": 1.6,
+      "ins": 1.1,
+      "sub": 2.1,
+      "dropped": 0.6
+     },
+     "close": {
+      "n": 1950,
+      "err": 5.8,
+      "dele": 2.5,
+      "ins": 0.8,
+      "sub": 2.4,
+      "dropped": 1.3
+     },
+     "whisper": {
+      "n": 1950,
+      "err": 21.4,
+      "dele": 12.4,
+      "ins": 1.2,
+      "sub": 7.8,
+      "dropped": 7.1
+     }
+    },
+    "全部": {
+     "clean": {
+      "n": 1950,
+      "err": 4.7,
+      "dele": 1.6,
+      "ins": 1.1,
+      "sub": 2.1,
+      "dropped": 0.6
+     },
+     "close": {
+      "n": 1950,
+      "err": 5.8,
+      "dele": 2.5,
+      "ins": 0.8,
+      "sub": 2.4,
+      "dropped": 1.3
+     },
+     "whisper": {
+      "n": 1950,
+      "err": 21.4,
+      "dele": 12.4,
+      "ins": 1.2,
+      "sub": 7.8,
+      "dropped": 7.1
+     }
+    }
+   }
+  },
+  "rtf": {
+   "standard": 0.022,
+   "high": 0.093
+  },
+  "asr_grade": {
+   "standard": {
+    "S": {
+     "clean": {
+      "n": 1950,
+      "err": 5.2,
+      "dele": 2.0,
+      "ins": 0.6,
+      "sub": 2.6,
+      "dropped": 0.4
+     },
+     "close": {
+      "n": 1950,
+      "err": 6.4,
+      "dele": 2.8,
+      "ins": 0.6,
+      "sub": 2.9,
+      "dropped": 1.3
+     },
+     "whisper": {
+      "n": 1950,
+      "err": 23.2,
+      "dele": 13.9,
+      "ins": 0.8,
+      "sub": 8.5,
+      "dropped": 6.7
+     }
+    }
+   },
+   "high": {
+    "S": {
+     "clean": {
+      "n": 1950,
+      "err": 4.7,
+      "dele": 1.6,
+      "ins": 1.1,
+      "sub": 2.1,
+      "dropped": 0.6
+     },
+     "close": {
+      "n": 1950,
+      "err": 5.8,
+      "dele": 2.5,
+      "ins": 0.8,
+      "sub": 2.4,
+      "dropped": 1.3
+     },
+     "whisper": {
+      "n": 1950,
+      "err": 21.4,
+      "dele": 12.4,
+      "ins": 1.2,
+      "sub": 7.8,
+      "dropped": 7.1
+     }
+    }
+   }
+  },
+  "lid": {
+   "synth": {
+    "clean": 100.0,
+    "close": 99.9,
+    "whisper": 99.8
+   }
+  },
+  "mt": {
+   "synth:daily": {
+    "clean": {
+     "n": 230,
+     "comet_gold": null,
+     "comet_hyp": null,
+     "loss": null,
+     "chrf_hyp": 24.2,
+     "key_hyp": 83.1,
+     "key_gold": 86.3,
+     "ms": 980
+    },
+    "close": {
+     "n": 230,
+     "comet_gold": null,
+     "comet_hyp": null,
+     "loss": null,
+     "chrf_hyp": 24.8,
+     "key_hyp": 83.3,
+     "key_gold": 86.3,
+     "ms": 806
+    },
+    "whisper": {
+     "n": 230,
+     "comet_gold": null,
+     "comet_hyp": null,
+     "loss": null,
+     "chrf_hyp": 20.4,
+     "key_hyp": 69.1,
+     "key_gold": 86.3,
+     "ms": 1003
+    }
+   },
+   "synth:date": {
+    "clean": {
+     "n": 37,
+     "comet_gold": null,
+     "comet_hyp": null,
+     "loss": null,
+     "chrf_hyp": 26.5,
+     "key_hyp": 92.3,
+     "key_gold": 96.2,
+     "ms": 1058
+    },
+    "close": {
+     "n": 37,
+     "comet_gold": null,
+     "comet_hyp": null,
+     "loss": null,
+     "chrf_hyp": 26.7,
+     "key_hyp": 92.3,
+     "key_gold": 96.2,
+     "ms": 898
+    },
+    "whisper": {
+     "n": 37,
+     "comet_gold": null,
+     "comet_hyp": null,
+     "loss": null,
+     "chrf_hyp": 22.5,
+     "key_hyp": 73.1,
+     "key_gold": 96.2,
+     "ms": 991
+    }
+   },
+   "synth:intimate": {
+    "clean": {
+     "n": 708,
+     "comet_gold": null,
+     "comet_hyp": null,
+     "loss": null,
+     "chrf_hyp": 24.0,
+     "key_hyp": 79.8,
+     "key_gold": 85.5,
+     "ms": 1086
+    },
+    "close": {
+     "n": 708,
+     "comet_gold": null,
+     "comet_hyp": null,
+     "loss": null,
+     "chrf_hyp": 23.7,
+     "key_hyp": 78.8,
+     "key_gold": 85.5,
+     "ms": 939
+    },
+    "whisper": {
+     "n": 708,
+     "comet_gold": null,
+     "comet_hyp": null,
+     "loss": null,
+     "chrf_hyp": 19.0,
+     "key_hyp": 62.2,
+     "key_gold": 85.5,
+     "ms": 990
+    }
+   },
+   "全部": {
+    "clean": {
+     "n": 975,
+     "comet_gold": null,
+     "comet_hyp": null,
+     "loss": null,
+     "chrf_hyp": 24.1,
+     "key_hyp": 81.1,
+     "key_gold": 86.1,
+     "ms": 1060
+    },
+    "close": {
+     "n": 975,
+     "comet_gold": null,
+     "comet_hyp": null,
+     "loss": null,
+     "chrf_hyp": 24.0,
+     "key_hyp": 80.4,
+     "key_gold": 86.1,
+     "ms": 905
+    },
+    "whisper": {
+     "n": 975,
+     "comet_gold": null,
+     "comet_hyp": null,
+     "loss": null,
+     "chrf_hyp": 19.5,
+     "key_hyp": 64.3,
+     "key_gold": 86.1,
+     "ms": 993
+    }
+   }
+  },
+  "leak_adult_ctx": 0,
+  "entry": {
+   "clean": {
+    "intimate": 577,
+    "intimate_gold": 369,
+    "intimate_hyp": 331,
+    "hyp_over_gold": 89.7,
+    "normal_dlg": 267,
+    "normal_dlg_adult": 0,
+    "single": 0,
+    "single_adult": 0,
+    "normal_adult": 0,
+    "mixed_normal": 0,
+    "mixed_drift": 0
+   },
+   "close": {
+    "intimate": 577,
+    "intimate_gold": 369,
+    "intimate_hyp": 324,
+    "hyp_over_gold": 87.8,
+    "normal_dlg": 267,
+    "normal_dlg_adult": 0,
+    "single": 0,
+    "single_adult": 0,
+    "normal_adult": 0,
+    "mixed_normal": 0,
+    "mixed_drift": 0
+   },
+   "whisper": {
+    "intimate": 577,
+    "intimate_gold": 369,
+    "intimate_hyp": 262,
+    "hyp_over_gold": 71.0,
+    "normal_dlg": 267,
+    "normal_dlg_adult": 1,
+    "single": 0,
+    "single_adult": 0,
+    "normal_adult": 1,
+    "mixed_normal": 0,
+    "mixed_drift": 0
+   }
+  }
+ }
+}

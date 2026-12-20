@@ -105,6 +105,10 @@ def cmd_dlg(a):
             fo.write(json.dumps(r, ensure_ascii=False) + "\n")
 
 
+# D-011L J7：上文带几句（App CONTEXT_TURNS=2），MTF_CTX_N=4/6 量多带上文的效果
+CTX_N = int(os.environ.get("MTF_CTX_N", "2"))
+
+
 def _dlg_rows(path, lang, x_field, zh_is_src, intimate=False):
     """zh_is_src=True：文件是中文台词（text=中文，en=英文参考），只用于中→英；否则 text=外语，zh=中文参考，两个方向都用。"""
     out, prev = [], collections.defaultdict(list)
@@ -118,7 +122,7 @@ def _dlg_rows(path, lang, x_field, zh_is_src, intimate=False):
         p = prev[r.get("dlg", r["id"])]
         out.append(dict(id=r["id"], lang=lang, zh=zh, x=x, set="adult" if intimate else "dlg", cat=r.get("cat"), dlg=r.get("dlg"),
                         only="zh2" if zh_is_src else ("2zh" if lang == "en" else None),
-                        zh_prev=[q[0] for q in p[-2:]], x_prev=[q[1] for q in p[-2:]]))
+                        zh_prev=[q[0] for q in p[-CTX_N:]], x_prev=[q[1] for q in p[-CTX_N:]]))
         p.append((zh, x))
     return out
 
@@ -212,7 +216,8 @@ def cmd_gen(a):
     with open(a.out, "w", encoding="utf-8") as fo:
         for m, o in zip(meta, outs):
             fo.write(json.dumps(dict(m, cfg=a.cfg, hyp=clean(o["out"]), ms=o["total_ms"], first_ms=o.get("first_ms"),
-                                     n_gen=o.get("n_gen"), prefill_ms=o.get("prefill_ms"), decode_ms=o.get("decode_ms")),
+                                     n_gen=o.get("n_gen"), prefill_ms=o.get("prefill_ms"), decode_ms=o.get("decode_ms"),
+                                     n_draft=o.get("n_draft"), n_accept=o.get("n_accept")),
                                 ensure_ascii=False) + "\n")
     print(f"== {a.cfg} 完成，用时 {time.time() - t0:.0f}s", flush=True)
 
