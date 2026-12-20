@@ -69,7 +69,7 @@ class TermGlossaryTest {
         )
     }
 
-    /** D-019：成人长句分段翻译时各段共用一份术语（和 tests/adult_dialogue/prompts.py 的 shared_terms 逐条一致） */
+    /** D-019：成人长句分 3 段以上翻译时第 2 段起共用一份术语（和 tests/adult_dialogue/prompts.py 的 shared_terms 逐条一致） */
     @Test
     fun sharedTermsForAdultPieces() {
         TermGlossary.install(glossary)
@@ -80,8 +80,9 @@ class TermGlossaryTest {
                     "能不能射到逼里" to "can I cum in your pussy", "能不能不带套射" to "can I cum without a condom"),
                 OfflineTranslator.sharedTerms(pieces, Lang.ZH, Lang.EN),
             )
-            // 只有一段：照旧
+            // 不到 3 段：照旧（第 1 段本来就不共用，2 段时共用没好处）
             assertEquals(null, OfflineTranslator.sharedTerms(listOf("滴蜡能不能用鞭子抽"), Lang.ZH, Lang.EN))
+            assertEquals(null, OfflineTranslator.sharedTerms(pieces.take(2), Lang.ZH, Lang.EN))
             // 合起来超过 8 条（真机原句 12 段 18 条）：照旧每段自己的，不能为了快把术语挤掉
             val long = listOf("小骚逼喜不喜欢爸爸的鸡巴", "想不想爸爸用鸡巴操你的骚逼", "屁股撅起来腰下去", "坐上来自己动", "是不是爸爸的小母狗？",
                 "嘴张开，爸爸在干嘛？", "是不是在操小母狗的小骚逼？", "哎，舔爸爸的乳头", "吃进去", "深一点", "龟头，舔蛋蛋", "吸蛋蛋。")

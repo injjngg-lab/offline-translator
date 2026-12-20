@@ -64,12 +64,14 @@ def base_adult(text, s, t, kind=None):
 
 
 LIMIT_ADULT = 8
+SHARED_MIN_PIECES = 3
 
 
 def shared_terms(pieces, s, t):
-    """D-019（App: OfflineTranslator.sharedTerms）：成人语境下一句分成几段翻时，各段术语按先后合起来去重（不分大小写），
-    不超过 LIMIT_ADULT 条时每段都用这同一份（提示词开头一样，翻译模型接着用读过的部分）；超过或只有一段返回 None（照旧每段自己的）。"""
-    if len(pieces) < 2:
+    """D-019（App: OfflineTranslator.sharedTerms）：成人语境下一句分成 3 段以上翻时，各段术语按先后合起来去重（不分大小写），
+    不超过 LIMIT_ADULT 条时第 2 段起都用这同一份（提示词开头一样，翻译模型接着用读过的部分；第 1 段照旧，首字不变慢）；
+    超过或不到 3 段返回 None（照旧每段自己的）。"""
+    if len(pieces) < SHARED_MIN_PIECES:
         return None
     seen, out = set(), []
     for p in pieces:

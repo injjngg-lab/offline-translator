@@ -458,7 +458,7 @@ class OfflineTranslator(
             val sep = SpeechSegmenter.joiner(to.code)
             val done = StringBuilder()
             val shared = if (adult && extra == null) sharedTerms(pieces, from, to) else null
-            for (piece in pieces) {
+            for ((index, piece) in pieces.withIndex()) {
                 val head = if (done.isEmpty()) "" else done.toString() + sep
                 val maxTokens = (piece.length * 3).coerceIn(64, 400)
                 val fastOut = if (extra != null) null else vnxTranslate(piece, from, to, adult) {
@@ -467,7 +467,7 @@ class OfflineTranslator(
                     true
                 }
                 var h = if (fastOut != null) 0L else pick(piece, from, to, adult, menu = extra != null)
-                var raw = fastOut ?: LlamaBridge.nativeGenerate(h, promptFor(h, piece, from, to, adult, history, extra = extra, shared = shared), maxTokens) {
+                var raw = fastOut ?: LlamaBridge.nativeGenerate(h, promptFor(h, piece, from, to, adult, history, extra = extra, shared = shared.takeIf { index > 0 }), maxTokens) {
                     val cur = it.trim()
                     if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
                 }.trim()
@@ -602,7 +602,7 @@ class OfflineTranslator(
                 val maxTokens = (piece.length * 3).coerceIn(64, 400)
                 fun stream(h: Long): String {
                     val decoder = Utf8StreamDecoder()
-                    return LlamaBridge.nativeGenerateStream(h, promptFor(h, piece, from, to, adult, history, lead, shared = shared), maxTokens) { bytes ->
+                    return LlamaBridge.nativeGenerateStream(h, promptFor(h, piece, from, to, adult, history, lead, shared = shared.takeIf { index > 0 }), maxTokens) { bytes ->
                         if (decoder.feed(bytes).isNotEmpty()) {
                             // 只去掉开头的空白：末尾的空格是英文/泰语断句的依据，留给 SentenceChunker
                             val part = decoder.text.trimStart()
@@ -731,15 +731,17 @@ class OfflineTranslator(
          */
         /** D-019 提速开关（模拟器测速比较开/关用），默认开 */
         @Volatile var SHARED_TERMS = true
+        /** 分成这么多段以上才共用（第 1 段不共用，2 段时共用没好处） */
+        const val SHARED_MIN_PIECES = 3
 
         /**
-         * D-019 提速：成人语境下一句话分成几段翻时，各段的术语合在一起（按段的先后、去重），总数不超过 [TermGlossary.LIMIT_ADULT]
-         * 时每段都用这同一份——提示词从开头到上文都一样，翻译模型能接着用 KV 缓存里读过的部分，只读每段不同的那几个字
-         * （本机 1.8B：分段的成人长句读提示词时间少约 22%，评测 must 全过）。合起来超过上限就照旧每段用自己的（不能为了快把术语挤掉）。
-         * 只有一段时返回 null（照旧）。对照实现 tests/adult_dialogue/prompts.py 的 shared_terms。
+         * D-019 提速：成人语境下一句话分成 3 段以上翻时，第 2 段起的各段共用一份术语（各段术语按先后合并去重），
+         * 总数不超过 [TermGlossary.LIMIT_ADULT] 时用——提示词从开头到上文都一样，翻译模型从第 3 段起接着用 KV 缓存里读过的部分，
+         * 只读每段不同的那几个字。第 1 段照旧只带自己的术语：提示词短、首字不变慢（模拟器上第 1 段也共用时首字 1.6→3.1 秒）。
+         * 合起来超过上限、或不到 3 段，返回 null（照旧每段自己的）。对照实现 tests/adult_dialogue/prompts.py 的 shared_terms。
          */
         fun sharedTerms(pieces: List<String>, from: Lang, to: Lang): List<Pair<String, String>>? {
-            if (!SHARED_TERMS || pieces.size < 2) return null
+            if (!SHARED_TERMS || pieces.size < SHARED_MIN_PIECES) return null
             val g = TermGlossary.current
             val seen = HashSet<String>()
             val out = ArrayList<Pair<String, String>>()

@@ -114,8 +114,8 @@ def run(cli, model, threads, variant, cases):
         # D-019：成人语境分段翻译时各段共用一份术语（App 同）；SHARED_TERMS=0 关掉（比较用）
         share = os.environ.get("SHARED_TERMS", "1") != "0"
         shared = [prompts.shared_terms(sg, c["src_lang"], c["tgt_lang"]) if adult and share else None for c, (adult, sg) in zip(cases, plans)]
-        lines = [(prompts.build("style_ctx" if adult else "prod", x, c["src_lang"], c["tgt_lang"], shared=sh) + suffix).replace("\n", "\\n")
-                 for c, (adult, sg), sh in zip(cases, plans, shared) for x in sg]
+        lines = [(prompts.build("style_ctx" if adult else "prod", x, c["src_lang"], c["tgt_lang"], shared=sh if k > 0 else None) + suffix).replace("\n", "\\n")
+                 for c, (adult, sg), sh in zip(cases, plans, shared) for k, x in enumerate(sg)]
         tidy_out = [adult or len(sg) > 1 for adult, sg in plans]
     else:
         segs = [segment.segments(c["src"], c["src_lang"]) if do_split else [c["src"]] for c in cases]
