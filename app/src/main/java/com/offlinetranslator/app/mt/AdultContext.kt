@@ -1,6 +1,8 @@
 package com.offlinetranslator.app.mt
 
 import com.offlinetranslator.app.core.Lang
+import kotlinx.coroutines.asContextElement
+import kotlinx.coroutines.withContext
 
 /**
  * 成人语境：一句话本身有明确的成人说法，或紧接在这样的话后面、看上去仍是同一场亲密对话，才按成人场景翻译。
@@ -81,6 +83,28 @@ object AdultContext {
      */
     @Volatile var mode: Boolean = true
 
+    /**
+     * 拍照翻译、文件翻译、别的 App 里选中文字翻译（菜单、合同、文档、网页）不是两个人的对话：不管亲密模式开没开，
+     * 都按“关”的规则（只认这句自己的明确成人说法），免得开着亲密模式拍一张菜单，“套餐”“鸡”被往成人方向翻。
+     * 用协程上下文带着（[document]），只影响这次翻译，同时进行的对话照旧按设置走。
+     */
+    private val documentTl = ThreadLocal<Boolean>()
+    private val inDocument get() = documentTl.get() == true
+    /** 现在这句是否“始终按成人语境”：亲密模式开、且不在拍照/文件/选中文字翻译里 */
+    val forced: Boolean get() = always && !inDocument
+    /** 现在是否用自动进入的规则（热度、窗口、打分）：mode 开、且不在文档翻译里 */
+    private val auto: Boolean get() = mode && !inDocument
+
+    /** 在“文档翻译”范围里跑 [block]（协程版，跨线程也带着） */
+    suspend fun <T> document(block: suspend () -> T): T = withContext(documentTl.asContextElement(true)) { block() }
+
+    /** 同上，不在协程里时用（单元测试等） */
+    fun <T> documentBlocking(block: () -> T): T {
+        val old = documentTl.get()
+        documentTl.set(true)
+        try { return block() } finally { if (old == null) documentTl.remove() else documentTl.set(old) }
+    }
+
     private val recent = ArrayDeque<Pair<Long, Boolean>>()
     private var lastKey: String? = null
     private var lastResult = false
@@ -99,22 +123,19 @@ object AdultContext {
     @Synchronized
     fun observe(text: String, from: Lang, now: Long = System.currentTimeMillis()): Boolean {
         val key = from.code + "\u0000" + text
-        if (key == lastKey) return always || lastResult
+        // 文档翻译不用“上一句”的结论（那可能是对话里按亲密模式得出的）
+        if (key == lastKey && !inDocument) return forced || lastResult
         lastKey = key
-        if (always) {
+        if (forced) {
             // 亲密模式开（始终按成人语境）：结论已定，不查词表、不跑打分小模型（每句省 15–30 ms 的打分）
             lastResult = true
             return true
         }
         val glossary = TermGlossary.current
-        if (!mode) {
-            // 亲密模式关：不记前文、不算热度（对照实现 Ctx._observe 同）
+        if (!auto) {
+            // 亲密模式关（或文档翻译）：不记前文、不算热度（对照实现 Ctx._observe 同）
             clearState()
-            var own = glossary?.isAdult(text, from) ?: false
-            if (own) {
-                val cn = IntimacyScorer.current?.score(text, from.code)
-                if (cn != null && cn < HEAT_DOUBT) own = false
-            }
+            val own = (glossary?.isAdult(text, from) ?: false) && !doubtful(text, from)
             lastResult = own
             return own
         }
@@ -183,7 +204,7 @@ object AdultContext {
             warm = heat > HEAT_THETA && (own || units <= PASSAGE_UNITS)
         }
         lastResult = result || warm
-        return always || lastResult
+        return lastResult
     }
 
     /**
@@ -201,7 +222,7 @@ object AdultContext {
      */
     fun prescoreAll(texts: List<String>, from: Lang, now: Long = System.currentTimeMillis()) {
         val scorer = ContextScorer.current ?: return
-        if (!mode || always || texts.isEmpty() || !scorer.enabled(from.code)) return
+        if (!auto || forced || texts.isEmpty() || !scorer.enabled(from.code)) return
         var h = 0.0
         var active = false
         var prev: String? = null
@@ -227,10 +248,22 @@ object AdultContext {
         }
     }
 
-    /** 不登记，只看：现在是否还在一场成人对话里（识别结果纠错用，这时还没到翻译那一步） */
+    /**
+     * 不登记，只看：现在是否还在一场成人对话里（识别结果纠错用，这时还没到翻译那一步）。
+     * 亲密模式关时和 [observe] 的结论一致：只认这句自己的明确成人说法，冷启动听错字（整句明显是普通话）不算——
+     * 免得一句普通话里听错一个字，同音纠错就按成人方向改别的字。
+     */
     @Synchronized
-    fun peek(text: String, from: Lang, now: Long = System.currentTimeMillis()): Boolean =
-        always || (TermGlossary.current?.isAdult(text, from) ?: false) || (mode && windowActive(now))
+    fun peek(text: String, from: Lang, now: Long = System.currentTimeMillis()): Boolean {
+        if (forced) return true
+        val lit = TermGlossary.current?.isAdult(text, from) ?: false
+        if (!auto) return lit && !doubtful(text, from)
+        return lit || windowActive(now)
+    }
+
+    /** 词表认定是成人话、但整句字面分低于 [HEAT_DOUBT]：明显是普通话，多半听错字或人名撞车（亲密模式关时不凭它算成人话） */
+    private fun doubtful(text: String, from: Lang): Boolean =
+        IntimacyScorer.current?.score(text, from.code)?.let { it < HEAT_DOUBT } ?: false
 
     /** 当前状态的一份拷贝（停顿时提前翻译用：提前翻的那句最后没用上时，用 [restore] 退回去，免得同一句话算两次热度） */
     class Snapshot internal constructor(

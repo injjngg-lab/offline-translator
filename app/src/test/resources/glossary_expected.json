@@ -11574,7 +11574,7 @@
   "src": "zh",
   "tgt": "ms",
   "adult": true,
-  "is_adult": false,
+  "is_adult": true,
   "terms": [
    [
     "操你",
@@ -11598,7 +11598,7 @@
   "src": "zh",
   "tgt": "lo",
   "adult": true,
-  "is_adult": false,
+  "is_adult": true,
   "terms": [
    [
     "操你",

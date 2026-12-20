@@ -541,7 +541,7 @@ class OfflineTranslator(
      */
     private fun speculativePlan(text: String, from: Lang): Pair<Boolean, List<String>>? {
         if (!SPECULATE_PLAN || ContextScorer.current?.enabled(from.code) != true) return null
-        if (AdultContext.always || AdultContext.peek(text, from)) return null
+        if (AdultContext.forced || AdultContext.peek(text, from)) return null
         return false to SpeechSegmenter.chunks(text, from.code)
     }
 

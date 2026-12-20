@@ -111,6 +111,9 @@
 "임펠라"
 ],
 "zh": [
+"操你的心",
+"操他的心",
+"操心",
 "处女作",
 "处女座",
 "处女航",
@@ -54679,6 +54682,33 @@
 "en": "tell daddy what daddy's doing",
 "hi": "बता डैडी क्या कर रहे",
 "lo": "ບອກປ໋າວ່າປ໋າເຮັດຫຍັງຢູ່"
+}
+},
+{
+"id": "dt_want_fuck_you",
+"cat": "dirty talk",
+"zh_gloss": "（想/要）操你",
+"en_gloss": "want to / gonna fuck you",
+"forms": {
+"en": [
+"want to fuck you",
+"wanna fuck you",
+"gonna fuck you",
+"going to fuck you",
+"need to fuck you",
+"let me fuck you",
+"love to fuck you",
+"dying to fuck you",
+"can't wait to fuck you"
+],
+"zh": [
+"想操你",
+"好想操你"
+]
+},
+"target": {
+"zh": "操你",
+"en": "want to fuck you"
 }
 },
 {

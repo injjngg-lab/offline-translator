@@ -117,6 +117,56 @@ class OnDeviceTest {
         }
     }
 
+    /**
+     * 亲密模式设置（R52★）：默认关；以前开过“始终按亲密对话翻译”的升级后算开；改设置立刻写进成人语境判断；
+     * 关着时普通句不进成人语境、明说的成人话照样认；开着时第一句就进；拍照/文件翻译范围里不管开关都按关。
+     * 测完把手机上的设置原样放回去。
+     */
+    @Test
+    fun b2_intimateModeSetting() {
+        val prefs = app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
+        val keys = listOf("intimateMode", "intimateAlways")
+        val saved = keys.associateWith { if (prefs.contains(it)) prefs.getBoolean(it, false) else null }
+        val ctx = com.offlinetranslator.app.mt.AdultContext
+        val savedMode = ctx.mode
+        val savedAlways = ctx.always
+        try {
+            // 术语表是启动时后台加载的
+            val t0 = System.currentTimeMillis()
+            while (com.offlinetranslator.app.mt.TermGlossary.current == null && System.currentTimeMillis() - t0 < 30_000) Thread.sleep(100)
+            prefs.edit().remove("intimateMode").remove("intimateAlways").commit()
+            val s = com.offlinetranslator.app.core.Settings(app)
+            assertFalse("新装默认关", s.intimateMode)
+            s.applyIntimate()
+            assertFalse(ctx.mode); assertFalse(ctx.always)
+            assertFalse(ctx.observe("Can you turn on the radio, please?", Lang.EN))
+            assertFalse(ctx.observe("两人套餐加一份鸡", Lang.ZH))
+            assertTrue("明说的成人话照样认", ctx.observe("Fuck me harder, don't stop.", Lang.EN))
+            assertFalse("关着时不跟着前一句", ctx.observe("Harder.", Lang.EN))
+            // 旧版开过“始终按亲密对话翻译”
+            prefs.edit().putBoolean("intimateAlways", true).commit()
+            assertTrue("旧开关开过的升级后算开", com.offlinetranslator.app.core.Settings(app).intimateMode)
+            // 用户在设置里关掉
+            s.intimateMode = false
+            assertFalse(com.offlinetranslator.app.core.Settings(app).intimateMode)
+            assertFalse(ctx.observe("Good morning", Lang.EN))
+            // 打开：第一句就按成人语境
+            s.intimateMode = true
+            assertTrue(ctx.mode); assertTrue(ctx.always)
+            assertTrue(ctx.observe("Good morning", Lang.EN))
+            // 拍照、文件、选中文字翻译不管开关
+            runBlocking { assertFalse(ctx.document { ctx.observe("两人套餐加一份鸡", Lang.ZH) }) }
+            assertTrue(ctx.observe("Good evening", Lang.EN))
+        } finally {
+            val e = prefs.edit()
+            for ((k, v) in saved) if (v == null) e.remove(k) else e.putBoolean(k, v)
+            e.commit()
+            ctx.mode = savedMode
+            ctx.always = savedAlways
+            ctx.reset()
+        }
+    }
+
     @Test
     fun c_recognizeRealSpeech() {
         // 标准档：中文/英语/日语都走 SenseVoice
