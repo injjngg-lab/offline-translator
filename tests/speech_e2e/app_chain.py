@@ -80,7 +80,7 @@ for _kv in filter(None, os.environ.get("E2E_ASR_OVERRIDE", "").split(",")):
 # App 同款：ModelCatalog.ASR_LO_QUIET + SpeechRecognizer.recognize（AudioSnr.estimate）。E2E_LO_QUIET=0 关掉（对照用）。
 M_OMNI_LO = "omni300-laoft"
 QUIET_PACKS = {"lo": M_OMNI_LO} if os.environ.get("E2E_LO_QUIET", "1") != "0" else {}
-QUIET_SNR_DB = 30.0
+QUIET_SNR_DB = 22.0   # D-012L 30→22（贴近小声 22–30 dB 以前走错模型；App: ModelCatalog.QUIET_SNR_DB）
 # D-010L：安静时换模型按档位、按语言给门槛。QUIET_TIER[(语言, 档位)] = (安静时用的包, 门槛 dB)；
 # 老挝语两档都按上面的 QUIET_PACKS（30 dB）；实验用 E2E_QUIET="en:standard=voxnexus-en@25"（只换这一档，录音安静时才用）。
 QUIET_TIER = {(l, t): (p, QUIET_SNR_DB) for l, p in QUIET_PACKS.items() for t in ("standard", "high")}
