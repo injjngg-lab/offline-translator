@@ -172,6 +172,7 @@ D-008 之后（老挝/泰从录音的识别容错）：亲密台词从录音进�
 
 D-001A 结果：识别 Cohere Arabic 方言对白 51.1%（FLEURS 朗读 11.0%），离 ≤1% 目标最远；翻译 阿→中 口语 7B 去审查 88.7 / 标准档 VoxNexus 84.0，中→阿 81–82；拒译 0；朗读 Supertonic 回听 19.6%。排序（提升大、云端能验证的先做）：
 
+0. **（第二批后补）** 识别已换 Cohere 2.0 + 截断重解（方言 39.4%、FLEURS 4.4%）。下一步：① 真机确认重解不让长句太慢；评测按真实词元数重解（现评测几乎每句重解，实时率偏高）；② 2.0 Nano（0.28）当标准档快档要不要分档（R32：差 5 点，看真机速度再定）；③ 拍照翻译没有阿拉伯文识别（OcrEngine 阿拉伯语落到 PP-OCRv6，不认阿拉伯字母）→ 查 PP-OCRv5 arabic 识别模型，通知拍照线；④ Jais-2-8B 翻译结果出来后决定要不要进高质量档。
 1. **识别量尺先干净**（量尺影响后面所有判断，最先）：方言对白参考本身拼写不统一（同一个词海湾/埃及几种写法、有没有 ال、ة/ه、ى/ي），按词错误率被放大。先统一写法（已有 _norm）再用 ref_clean.py 三模型交叉 + Claude 裁判清出干净子集，同时报全集和干净子集。
 2. **方言识别**：① Omni 1B 按字错误率 28.3% 比 Cohere 30.9% 低、按词更高 → 看是不是分词/拼写差异，必要时按场景两档分开（R32★）；② 搜新出的阿拉伯方言识别模型（Lahajati 类、ArTST、MMS-ar 微调、Cohere 2.0 Nano 等 sherpa 升级后复测）；③ Cohere Arabic / Omni 1B 用 SADA+Casablanca 训练集做方言微调（需 GPU，先查有无现成方言微调权重）。
 3. **整链路语音**：ar.jsonl 126 句合成（Supertonic ar / OmniVoice）+ FLEURS 真人进 speech-e2e（干净/外放/嘈杂），按 App 方式识别+翻译，进 baseline；dialogue_entry 加 ar 并定入口基线（现在亲密对话模拟进入 14/31，偏低）。
@@ -470,6 +471,10 @@ D-005 做完后的缺口分三块，排序按它们来：
 |---|---|---|
 | 老挝 MiLMMT-46-4B 用同词表的 MiLMMT-46-1B 当草稿投机解码（D-010L 老挝→中提速，mt-fleurs lo-spec run 50515683167，translator_core 允许草稿词表少末尾 64 个占位词元） | 草稿接受率只有 老挝→中 43%、中→老挝 54%；云端每句 老挝→中 1389→2650 ms（猜 3 个）/ 4356 ms（猜 5 个），中→老挝 2310→3746 / 6207 ms，慢 1.6–2.7 倍；COMET ±0.5 内（批量验证的数值差让个别句子不逐字相同） | 不用。1B 的 26 万词输出层很重、接受率又低，手机上带宽受限也补不回来；要重试得有接受率 ≥70% 的更小草稿（如自训 0.3B 同词表）或主模型自带多词元预测头 |
 | 阿拉伯语识别 Cohere Transcribe 2.0 Nano（sherpa 2.0.4，D-001A） | 输出全空（100% 错误率），v2 导出格式不被支持 | sherpa 升级后复测 |
+| 阿拉伯语识别 Sirocco-ASR-v1 自己转 sherpa int8（D-001A 第二批） | 加截断重解 42.0%，不如 Cohere 2.0（39.4%），实时率 1.03 慢一倍多，萨德沙特集 63.7% 偏差 | 不用；导出脚本留着，以后有更强的 Cohere v1 微调可复用 |
+| 阿拉伯语识别 Audar-ASR V1 Flash / Lemura Lite（D-001A 第二批） | 方言 77.3% / 55.2% | 不用（Lemura 115M 很快，以后做超轻档再看） |
+| 阿拉伯语翻译 Gemma 4 E4B 原版 / heretic（D-001A 第二批） | 阿→中 86.4 但原样返回 10、只翻一半 9；中→阿 74.7；heretic 更差 | 不用 |
+| 阿拉伯语朗读 FastPitch / MixerTTS + CATT 加元音（D-001A 第二批） | 回听 21.4% / 23.2%，Supertonic 19.6% | 不换 |
 | 阿拉伯语识别 Whisper turbo / 阿拉伯方言微调版（D-001A） | 方言 69.3% / 63.4%，实时率 0.59 / 1.20，都比 Cohere Arabic（51.1%、0.365）差且慢 | 不用 |
 | 阿拉伯语朗读 MMS ara / Piper ar_JO（D-001A） | MMS 回听 39.3%（Supertonic 19.6%）；Piper 合成没出结果 | 不用 |
 | 阿拉伯语翻译 NLLB-600M / MiLMMT-46-4B（D-001A） | NLLB 阿→中 69.5、中→阿 73.6；MiLMMT-4B 85.1 / 79.8，都不如 7B 去审查（88.7 / 81.8），标准档又不如 VoxNexus 快 | 不用 |
@@ -557,6 +562,7 @@ D-005 做完后的缺口分三块，排序按它们来：
 - **第二批（12-20 用户“阿拉伯语搜索资料选取最合适的模型”，补搜）**：
   - 识别，Open Universal Arabic ASR Leaderboard（六个测试集平均 WER，含 SADA、Casablanca 方言）：Sirocco-ASR-v1 19.34%（AI71，Cohere Arabic 再训 3.6 万小时方言，2.1B，CC BY-NC，自带 CTC 头的混合解码，没有现成 sherpa 包）、Cohere Transcribe 2.0 19.96%（2B，Apache-2.0，社区 sherpa int8 包 sakurasui/…）、Cohere Transcribe 2.0 Nano 22.29%（450M，sherpa 官方 int8 包）、Jais-ASR 22.82%（IFM，bf16 11.4 GB，手机跑不动，不测）、Audar-ASR V1 Turbo 23.17%（2.35B，Qwen3-ASR 结构，社区许可）、现用 Cohere Arabic 24.19%、Lemura Lite 25.08%（115M FastConformer CTC，CC-BY，最适合当快档）、Audar Flash 32.04%（0.78B，有 sherpa 包）、Nawah 60M（基础版 29.7%）、Nemotron-3.5 阿拉伯方言微调（作者自测 42%，不测）。**sherpa-onnx 2.0.4 不支持 Cohere v2 结构，主线已支持**（offline-cohere-transcribe-model.cc 认 cohere_asr_v2），所以 v2 要用就得把 App 的 sherpa 换成主线自编版。实测工作流 arabic-asr2.yml（同测试集同算分）。
   - 翻译：方言阿拉伯语翻译评测（arXiv 2611.02271，16 个模型，只测阿↔英）小模型里 Jais-2-8B-Chat 最好（chrF 41.6，Gemma-3-4B 32.7、Qwen3-4B 27.8）；作者说 COMET 偏向标准语、多数模型能译成标准语但译不出方言。没找到阿↔中专门的评测，所以拿 Jais-2-8B（无去审查版）和 Gemma 4 E4B（原版 + llmfan46 heretic 去审查版）在 ar1 同题测（mt-fleurs ar3）。
+  - **第二批实测结论（12-20）**：sherpa-onnx Cohere v1 解码“每秒最多 6 个词元”会截掉阿拉伯语后半句（阿拉伯语分词细），第一批所有 Cohere 数字都被拉高；App 加 CohereCap（被截就补底噪重解）。加重解后 方言 · FLEURS · 实时率：Cohere 2.0 39.4 · 4.4 · 0.43（**取**，两档）、Cohere Arabic 41.0 · 5.9 · 0.65、Sirocco 自转 int8 42.0 · 6.7 · 1.03（准确率不比 Cohere 2.0 好、慢一倍多、CC BY-NC → 不取，导出脚本 tests/bench/sirocco_export.py 留着）、2.0 Nano 44.4 · 6.3 · 0.28（**快档候选**：D-002A 提速项）。sherpa 主线原生 v2 Nano 46.5（未加重解，v2 上限 12/秒），要换主线库才能用，暂不。
   - 朗读：Habibi（F5-TTS 结构，12 种方言，要参考音频，方言模型多为 CC-BY-NC；扩散式多步推理，手机慢，先记下不测）；nipponjo tts_arabic（FastPitch 4630 万 / MixerTTS 290 万参数 + CATT 自动加元音，ONNX，手机很轻）→ 和 Supertonic 同句回听比（arabic-asr2.yml tts2）。
 
 ### D-017F 拓展功能第一批落地时查的（12-20，线程“开发拓展功能第一批”）
