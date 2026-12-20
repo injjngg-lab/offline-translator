@@ -14,6 +14,10 @@
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
+        <!-- 拍照翻译：调用系统相机 -->
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
     </queries>
 
     <application
@@ -46,6 +50,16 @@
             <!-- F4 长按图标的快捷方式 -->
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
+        <!-- 拍照翻译（D-001P）：给系统相机一个存照片的地址（不申请相机权限） -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.photos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/photo_paths" />
+        </provider>
         <!-- F2 别的 App 里选中文字 → “离线翻译”，或分享文字进来 -->
         <activity
             android:name=".TextTranslateActivity"

@@ -32,11 +32,17 @@ import com.offlinetranslator.app.ui.HistoryScreen
 import com.offlinetranslator.app.ui.LicensesScreen
 import com.offlinetranslator.app.ui.ModelsScreen
 import com.offlinetranslator.app.ui.OnboardingScreen
+import com.offlinetranslator.app.ui.PhotoScreen
 import com.offlinetranslator.app.ui.SettingsScreen
 
-enum class Screen { ONBOARDING, CONVERSATION, MODELS, SETTINGS, HISTORY, LICENSES, FILE }
+enum class Screen { ONBOARDING, CONVERSATION, MODELS, SETTINGS, HISTORY, LICENSES, PHOTO, FILE }
 
 class MainActivity : ComponentActivity() {
+    companion object {
+        /** 启动时直接打开某一页：photo = 拍照翻译 */
+        const val EXTRA_OPEN = "open"
+    }
+
     private val requestMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
     /** F4：小组件/快捷开关/快捷方式/通知栏带进来、还没处理的动作 */
     private var pendingLaunch by mutableStateOf<LaunchAction?>(null)
@@ -62,6 +68,8 @@ class MainActivity : ComponentActivity() {
         }
         val startScreen = when {
             !onboarded -> Screen.ONBOARDING
+            // 直接打开拍照翻译（桌面快捷方式/自动化测试截图用）
+            intent?.getStringExtra(EXTRA_OPEN) == "photo" -> Screen.PHOTO
             app.controller.missingPacks().isEmpty() -> Screen.CONVERSATION
             else -> Screen.MODELS
         }
@@ -109,6 +117,7 @@ class MainActivity : ComponentActivity() {
                             onOpenModels = { app.controller.stopListening(); screen = Screen.MODELS },
                             onOpenSettings = { app.controller.stopListening(); screen = Screen.SETTINGS },
                             onOpenHistory = { app.controller.stopListening(); screen = Screen.HISTORY },
+                            onOpenPhoto = { app.controller.stopListening(); screen = Screen.PHOTO },
                             launch = pendingLaunch,
                             onLaunchConsumed = { pendingLaunch = null },
                             onOpenFile = { app.controller.stopListening(); fileUri = null; screen = Screen.FILE },
@@ -131,6 +140,9 @@ class MainActivity : ComponentActivity() {
                                 onBack = { screen = Screen.CONVERSATION },
                                 onReplay = { u -> app.controller.replayText(u.dstText, u.dstLang, u.side) },
                             )
+                        }
+                        Screen.PHOTO -> Box(pageInsets) {
+                            PhotoScreen(app.controller, app.models, app.downloads, onBack = { screen = Screen.CONVERSATION })
                         }
                         Screen.FILE -> Box(pageInsets) {
                             FileTranslateScreen(app.controller, initialUri = fileUri, onBack = { screen = Screen.CONVERSATION })

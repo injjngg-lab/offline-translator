@@ -70,6 +70,7 @@ import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.HearingDisabled
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
@@ -155,6 +156,7 @@ fun ConversationScreen(
     onOpenModels: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenHistory: () -> Unit = {},
+    onOpenPhoto: () -> Unit = {},
     launch: com.offlinetranslator.app.launch.LaunchAction? = null,
     onLaunchConsumed: () -> Unit = {},
     onOpenFile: () -> Unit = {},
@@ -283,6 +285,7 @@ fun ConversationScreen(
             onOpenModels = onOpenModels,
             onOpenSettings = onOpenSettings,
             onOpenHistory = onOpenHistory,
+            onOpenPhoto = onOpenPhoto,
         )
     }
 
@@ -487,6 +490,7 @@ private fun ControlBar(
     onOpenModels: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenHistory: () -> Unit = {},
+    onOpenPhoto: () -> Unit = {},
 ) {
     var menu by remember { mutableStateOf(false) }
     val compact = LocalConfiguration.current.screenWidthDp < 400
@@ -520,6 +524,10 @@ private fun ControlBar(
             description = if (flip) "当前面对面模式，点按切换到自己用" else "当前自己用模式，点按切换到面对面",
             onClick = onFlip,
         )
+        // 拍照翻译（D-001P）：菜单、文档、合同
+        IconButton(onClick = onOpenPhoto, Modifier.size(40.dp)) {
+            Icon(Icons.Filled.PhotoCamera, "拍照翻译", tint = AppColors.TextDim)
+        }
         Box {
             IconButton(onClick = { menu = true }, Modifier.size(40.dp)) {
                 Icon(Icons.Filled.MoreVert, "更多", tint = AppColors.TextDim)
@@ -537,6 +545,8 @@ private fun ControlBar(
                     onClick = { menu = false; onClear() })
                 DropdownMenuItem(text = { Text("对话记录") }, leadingIcon = { Icon(Icons.Filled.History, null) },
                     onClick = { menu = false; onOpenHistory() })
+                DropdownMenuItem(text = { Text("拍照翻译") }, leadingIcon = { Icon(Icons.Filled.PhotoCamera, null) },
+                    onClick = { menu = false; onOpenPhoto() })
                 DropdownMenuItem(text = { Text("对话摘要") }, leadingIcon = { Icon(Icons.Filled.Summarize, null) },
                     onClick = { menu = false; onSummary() })
                 DropdownMenuItem(text = { Text("翻译录音/视频") }, leadingIcon = { Icon(Icons.Filled.AudioFile, null) },
