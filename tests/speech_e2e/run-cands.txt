@@ -8,7 +8,9 @@ langs=en
 # 第 1 批重跑（run 50629134635，同时跑 6 个作业）
 # cands=voxnexus-en,sv2024-en,app-en,vnx-beam-en,pk110m-ctc-en,pk110m-tdt-en,zip-giga-en,moon2-base-en,moon-small-en,moon-medium-en,pk-ultra-en,pk-unified-en
 # 第 1c 批：1b 发现整条不切段 VoxNexus 嘈杂 47.1→43.8（说话检测在噪声里丢整块话）→ 试只定首尾整块识别、降阈值
-cands=vnx-span-en,vnx-th35-en,sv-span-en
+# cands=vnx-span-en,vnx-th35-en,sv-span-en（run 50632928669）
+# 第 1d 批：第 1 批里 VoxNexus 束宽 4 嘈杂 47.1→44.8、日常 22.3→21.0 → 扫束宽、和整块识别叠加
+cands=vnx-beam2-en,vnx-beam8-en,vnx-beam-span-en
 par=3
 conds=clean,phone,noisy
 concat=0
