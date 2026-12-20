@@ -590,6 +590,13 @@ D-005 做完后的缺口分三块，排序按它们来：
 
 ## 六、资料与取舍（R26：先搜资料再动手；每轮开工前、分析结果时、增减测试集前都补）
 
+### D-001E 英语专项（快速档 = 标准档）开工查的（12-20，线程“专项提升英语识别与翻译”）
+
+- **候选识别模型**（Open ASR Leaderboard、各模型卡、sherpa-onnx 发布页）：Moonshine v2 Small/Medium Streaming（官方 moonshine-voice 库，排行榜 7.8/6.7%，有关键词/上下文偏置和 LoRA）、Moonshine v2 base（sherpa from_moonshine_v2）、Parakeet TDT-CTC 110M（k2 包只有 CTC 头，TDT 头用第三方 punitd 包）、Zipformer GigaSpeech（icefall 有可微调权重）、Parakeet Ultra / Unified 0.6B、Cohere Transcribe 2.0 Nano（要 sherpa 主线，阿拉伯语线量过 RTF 0.23）。**取**：VoxNexus 改束搜索（束宽 4，真人嘈杂 47.1→44.8，日常 23.5→22.2）。**不取**：Moonshine v2 各档（外放/嘈杂 62–76%，排行榜分数是干净朗读）、Zipformer Giga（嘈杂 55%）、Parakeet Ultra（嘈杂 52.8%）、Cohere Nano（慢）。Parakeet Unified 0.6B 每种条件都好过高质量档现用的 Parakeet v2（16.1/27.8/41.2 vs 17.0/30.9/44.0）→ 记作高质量档换模型候选（交给下一轮/高质量档）。
+- **说话检测阈值**：耳语/小声调研（W 系列）建议降阈值少丢话；实测 0.35 时 VoxNexus 嘈杂 47.1→44.2，但叠加束搜索后 0.35/0.4 反而 45.5/45.6、0.3 是 43.7，不单调，且纯噪声里出字（noise-bank 餐厅 10→16%、音乐电视 29→36%）→ 这轮不改；“只用说话检测定首尾、中间整块识别”（span）束宽 4 时 43.4 最好，但和 App 边说边切段的结构不一样，记作下一轮候选。
+- **带噪微调**（论文 SASC arXiv 2602.04776、多条件训练综述、rasr-parakeet 社区微调）：低信噪比相对降 20–70%、干净退约 1 点；VoxNexus-en 只发 ONNX 没法微调 → 选能导出 sherpa、比 SenseVoice 快的 Parakeet 110M 做基座，目标是吵时替换 SenseVoice。训练语音用 AMI 近讲/People's Speech/VoxPopuli 的训练集，噪声排除测试集 noise-bank 用过的整库（tests/kaggle/noise_exclude.txt），用 OpenSLR 28 冲激响应和点声源噪声、叠人声、外放模拟；标点大小写用原模型识别结果搬到参考上（不然训没标点，翻译断句要靠它）。
+- **算力**：Kaggle 免费 T4（R50 C1，用户 12-20 选），每周约 30 小时，三条线共用；T4 上 NeMo 混合精度 16 位报 No inf checks，32 位每批约 2 秒。
+
 ### 为什么各项指标看起来差、别人怎么解决（12-20 查，线程“调研同类产品如何提升识别翻译”；只调研不改代码）
 
 用户看到“真人日常录音识别错误率：安静 日 6、韩 9、越 10、中 10、英 15、泰 16、老挝约 21%，嘈杂 33–42%；耳语 22–58%；口语翻译 COMET 83–88；暗示类成人说法进入语境 35–66%”后问：“为什么表现这么差，别人都是怎么解决的”。需求 R50。
