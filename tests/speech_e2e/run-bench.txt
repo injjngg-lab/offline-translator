@@ -1,7 +1,9 @@
 langs=lo
-label=d012l-lo-30db-comet
-asr_run=50591698268
+label=d012l-lo-22db
+shards=6
+limit_real=300
 comet=true
 conds=clean,phone,noisy,close,whisper
 mt_groups=clean,phone noisy,close whisper
-# D-012L 1b：d012l-lo-close（30 dB 现行规则）当时 comet=false，没有 COMET；复用它的识别结果补翻译打分，和 d012l-lo-omni0（run 50600825822，门槛 0）同口径比。
+# D-012L 1b 实测确认：App 老挝安静门槛改成 22 dB（4e92ddd）后整链路真跑一遍，核对离线拼出来的数字
+# （30 dB：run 50591698268 + 补 COMET run 50623295924；门槛 0：run 50600825822）。
