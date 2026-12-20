@@ -37,7 +37,7 @@ jobs:
         env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
         run: |
           N=$(grep -oP '^n=\K\d+' tests/speech_e2e/run-whisper.txt || echo 20)
-          for s in ${{ matrix.srcs }}; do n=$N; [ $s = expresso ] && n=150; python3 tests/speech_e2e/whisper_real.py fetch --src $s --n $n --out data; done
+          for s in ${{ matrix.srcs }}; do n=$N; [ $s = expresso ] && n=150; python3 tests/speech_e2e/whisper_real.py fetch --src $s --n $n --out data || echo "$s 退出异常"; done
           du -sh data; ls data
       - name: 下载识别模型
         if: steps.c.outputs.go == '1'
