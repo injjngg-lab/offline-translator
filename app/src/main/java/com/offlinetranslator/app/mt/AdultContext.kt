@@ -164,20 +164,40 @@ object AdultContext {
      * 存进 [ContextScorer] 的缓存；正式那句文字和上文都一样时 [observe] 直接拿到结果，不再让翻译等打分。
      * 不改任何状态（热度、窗口、上文都不动），算的分和 [observe] 里那次完全一样；词表已认定是成人话的句子 observe 多半不打分，这里也不打。
      */
-    fun prescore(text: String, from: Lang, now: Long = System.currentTimeMillis()) {
+    fun prescore(text: String, from: Lang, now: Long = System.currentTimeMillis()) = prescoreAll(listOf(text), from, now)
+
+    /**
+     * D-020：一串话按先后提前打分（并句时整轮未定稿的几段，正式翻译时 [observe] 会按这个顺序逐段登记）：
+     * 第 2 段起的上文要带上前面几段（observe 每段都会把自己加进上文），打的分才和正式那次的缓存键一样。
+     * 和紧挨着的上一句（或刚登记过的那句）一模一样的段 observe 直接返回、不打分，这里也跳过。
+     * 同样不改任何状态；判“词表已认定、不用打分”时用的是现在的热度（正式时前几段可能已把热度抬高，最多白算一次，结果照旧一样）。
+     */
+    fun prescoreAll(texts: List<String>, from: Lang, now: Long = System.currentTimeMillis()) {
         val scorer = ContextScorer.current ?: return
-        if (always || text.isBlank() || !scorer.enabled(from.code)) return
-        val litAdult = TermGlossary.current?.isAdult(text, from) ?: false
-        val cn = if (litAdult) IntimacyScorer.current?.score(text, from.code) else null
-        val ctx = synchronized(this) {
+        if (always || texts.isEmpty() || !scorer.enabled(from.code)) return
+        var h = 0.0
+        var active = false
+        var prev: String? = null
+        val ctx = ArrayDeque<String>()
+        synchronized(this) {
             val stale = lastAt != Long.MIN_VALUE && now - lastAt > WINDOW_MS
-            // 和 observe 里 ownLit 同一个判断：那时不打分，这里也不打
-            val h = if (stale) 0.0 else heat
-            val active = !stale && windowActive(now)
-            if (cn != null && !(cn < HEAT_DOUBT && h <= 0.0 && !active)) return
-            if (stale) emptyList() else history.toList()
+            h = if (stale) 0.0 else heat
+            active = !stale && windowActive(now)
+            prev = lastKey
+            if (!stale) ctx.addAll(history)
         }
-        scorer.score(text, from.code, ctx)
+        for (text in texts) {
+            if (text.isBlank()) continue
+            val key = from.code + "\u0000" + text
+            if (key == prev) continue
+            prev = key
+            val litAdult = TermGlossary.current?.isAdult(text, from) ?: false
+            val cn = if (litAdult) IntimacyScorer.current?.score(text, from.code) else null
+            // 和 observe 里 ownLit 同一个判断：那时不打分，这里也不打
+            if (cn == null || (cn < HEAT_DOUBT && h <= 0.0 && !active)) scorer.score(text, from.code, ctx.toList())
+            ctx.addLast(text)
+            while (ctx.size > ContextScorer.CTX_TURNS) ctx.removeFirst()
+        }
     }
 
     /** 不登记，只看：现在是否还在一场成人对话里（识别结果纠错用，这时还没到翻译那一步） */
