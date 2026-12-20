@@ -83,9 +83,15 @@ for t in sorted(DS.glob("*.tar")):
     with tarfile.open(t) as tf:
         tf.extractall(DATA)
 rows = [json.loads(l) for l in open(man[0], encoding="utf-8")]
+# 12-20 冒烟踩坑：Kaggle 收到 .tar 会自动解开（数据集里是 w5-000/wav/... 目录，不是 .tar 文件）→ 按 “split/style/文件名” 在整个挂载目录里找
+found = {}
+for root in (DATA, Path("/kaggle/input")):
+    for f in root.rglob("*.flac"):
+        found.setdefault("/".join(f.parts[-3:]), str(f))
 for r in rows:
-    r["abs"] = str(DATA / r["path"])
-rows = [r for r in rows if os.path.exists(r["abs"])]
+    r["abs"] = found.get("/".join(Path(r["path"]).parts[-3:]), "")
+log("音频找到", sum(bool(r["abs"]) for r in rows), "/", len(rows))
+rows = [r for r in rows if r["abs"]]
 # 12-20 数据准备的坑：耳语和正常说法文件名不同（不是同名），耳语句没配上正常说法的识别结果，只在末尾补了句号 →
 # 按参考文字配：同一句话的正常说法有带标点结果就拿来用
 pbr = {r["text_ref"]: r["text_punc"] for r in rows if r["style"] == "normal" and r["text_punc"] != r["text_ref"] + "。"}
@@ -237,9 +243,9 @@ LOG["train_log_tail"] = tail[-40:]
 print("\n".join(tail[-60:]))
 cks = sorted(glob.glob(str(EXP / "model.pt*")), key=os.path.getmtime)
 log("检查点", [os.path.basename(c) for c in cks])
-if not cks:
+if not cks or not items:
     save_log()
-    sys.exit("没有检查点（训练没跑起来，看 train.log）")
+    sys.exit("没有训练数据或检查点（看日志 音频找到 / train.log）")
 best = [c for c in cks if c.endswith("model.pt.best")]
 ck = best[-1] if best else cks[-1]
 LOG["checkpoint"] = os.path.basename(ck)

@@ -1,8 +1,9 @@
 # 六语线 Kaggle 训练触发（kaggle-train-zh.yml，只认每个键最后一行）；和英语线/成人线共用 kaggle-train 并发组，一次只跑一个
-# 第 1 次：W5 普通话 SenseVoice 耳语微调冒烟（600 句、训 15 分钟、导出 int8、valid 上和原版比）
+# 第 1 次（run 50664976814）：流程通了（装包、训练、导出 int8 239 MB、产物上传），但 0 条训练数据——Kaggle 把上传的 .tar 自动解开了，脚本还在找 .tar → 改成在挂载目录里按文件名找
+# 第 2 次：W5 普通话 SenseVoice 耳语微调冒烟（600 句、训 15 分钟、导出 int8、valid 上和原版比）
 script=tests/kaggle/ft_sensevoice_zh.py
 slug=ot-ft-zh
-tag=svzh-smoke1
+tag=svzh-smoke2
 datasets=ot-aishell6-w5
 mode=run
 wait=120
