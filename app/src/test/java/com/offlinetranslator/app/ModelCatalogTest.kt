@@ -45,7 +45,9 @@ class ModelCatalogTest {
     @Test
     fun highTierRecognizers() {
         val h = QualityTier.HIGH
-        assertEquals("中文高质量档也用 SenseVoice（FLEURS 实测优于 FireRedASR2）", ModelCatalog.ASR_SENSEVOICE, ModelCatalog.asrPackFor(Lang.ZH, h))
+        // D-011L：普通话高质量档 Qwen3-ASR（吵时用，安静时 SpeechRecognizer 换 SenseVoice，门槛 25 dB）
+        assertEquals(ModelCatalog.ASR_KO_QWEN3, ModelCatalog.asrPackFor(Lang.ZH, h))
+        assertEquals(25.0, ModelCatalog.ZH_HIGH_QUIET_SNR_DB, 0.0)
         assertEquals(ModelCatalog.ASR_EN_PARAKEET_06B, ModelCatalog.asrPackFor(Lang.EN, h))
         assertEquals("日语两档都用 HAAS", ModelCatalog.ASR_JA_HAAS, ModelCatalog.asrPackFor(Lang.JA, h))
         assertEquals("越南语两档都用 Zipformer 30M", ModelCatalog.ASR_VI, ModelCatalog.asrPackFor(Lang.VI, h))
