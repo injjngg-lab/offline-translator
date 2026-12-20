@@ -4,8 +4,42 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
-| 2026-12-18 11:43 | speech-e2e | [bench-d010l-vnx-en-report.md](speech-e2e/bench-d010l-vnx-en-report.md) | 报告 | 21 KB |
-| 2026-12-18 11:43 | speech-e2e | [bench-d010l-vnx-en-summary.json](speech-e2e/bench-d010l-vnx-en-summary.json) | 汇总 | 27 KB |
+| 2026-12-20 03:53 | speech-e2e | [bench-d011l-zh2hi-report.md](speech-e2e/bench-d011l-zh2hi-report.md) | 报告 | 20 KB |
+| 2026-12-20 03:53 | speech-e2e | [bench-d011l-zh2hi-summary.json](speech-e2e/bench-d011l-zh2hi-summary.json) | 汇总 | 27 KB |
+| 2026-12-20 03:10 | speech-e2e | [bench-d014-whisper5-report.md](speech-e2e/bench-d014-whisper5-report.md) | 报告 | 61 KB |
+| 2026-12-20 03:10 | speech-e2e | [bench-d014-whisper5-summary.json](speech-e2e/bench-d014-whisper5-summary.json) | 汇总 | 44 KB |
+| 2026-12-19 22:51 | speech-e2e | [bench-d014-whisper-report.md](speech-e2e/bench-d014-whisper-report.md) | 报告 | 12 KB |
+| 2026-12-19 22:51 | speech-e2e | [bench-d014-whisper-summary.json](speech-e2e/bench-d014-whisper-summary.json) | 汇总 | 8 KB |
+| 2026-12-19 21:37 | speech-e2e | [mt-fleurs-hi-ext-items.jsonl.gz](speech-e2e/mt-fleurs-hi-ext-items.jsonl.gz) | 逐条结果 | 391 KB |
+| 2026-12-19 21:37 | speech-e2e | [mt-fleurs-hi-ext-report.md](speech-e2e/mt-fleurs-hi-ext-report.md) | 报告 | 9 KB |
+| 2026-12-19 21:37 | speech-e2e | [mt-fleurs-hi-ext-summary.json](speech-e2e/mt-fleurs-hi-ext-summary.json) | 汇总 | 2 KB |
+| 2026-12-19 21:36 | speech-e2e | [bench-d014-trn-report.md](speech-e2e/bench-d014-trn-report.md) | 报告 | 16 KB |
+| 2026-12-19 21:36 | speech-e2e | [bench-d014-trn-summary.json](speech-e2e/bench-d014-trn-summary.json) | 汇总 | 15 KB |
+| 2026-12-19 19:16 | speech-e2e | [bench-d010l-qwen3-zh-mt-report.md](speech-e2e/bench-d010l-qwen3-zh-mt-report.md) | 报告 | 17 KB |
+| 2026-12-19 19:16 | speech-e2e | [bench-d010l-qwen3-zh-mt-summary.json](speech-e2e/bench-d010l-qwen3-zh-mt-summary.json) | 汇总 | 22 KB |
+| 2026-12-19 18:10 | speech-e2e | [mt-fleurs-lo-spec-items.jsonl.gz](speech-e2e/mt-fleurs-lo-spec-items.jsonl.gz) | 逐条结果 | 367 KB |
+| 2026-12-19 18:10 | speech-e2e | [mt-fleurs-lo-spec-report.md](speech-e2e/mt-fleurs-lo-spec-report.md) | 报告 | 6 KB |
+| 2026-12-19 18:10 | speech-e2e | [mt-fleurs-lo-spec-summary.json](speech-e2e/mt-fleurs-lo-spec-summary.json) | 汇总 | 2 KB |
+| 2026-12-18 21:25 | speech-e2e | [bench-d010l-en-auto-report.md](speech-e2e/bench-d010l-en-auto-report.md) | 报告 | 22 KB |
+| 2026-12-18 21:25 | speech-e2e | [bench-d010l-en-auto-summary.json](speech-e2e/bench-d010l-en-auto-summary.json) | 汇总 | 27 KB |
+| 2026-12-18 19:43 | speech-e2e | [bench-d010l-qwen3-zh-report.md](speech-e2e/bench-d010l-qwen3-zh-report.md) | 报告 | 20 KB |
+| 2026-12-18 19:43 | speech-e2e | [bench-d010l-qwen3-zh-summary.json](speech-e2e/bench-d010l-qwen3-zh-summary.json) | 汇总 | 27 KB |
+| 2026-12-18 17:47 | speech-e2e | [bench-d010l-vnx-en-summary.json](speech-e2e/bench-d010l-vnx-en-summary.json) | 汇总 | 27 KB |
+| 2026-12-18 17:47 | speech-e2e | [bench-d010l-vnx-en-report.md](speech-e2e/bench-d010l-vnx-en-report.md) | 报告 | 22 KB |
+| 2026-12-18 12:59 | speech-e2e | [cand-mt-en.json](speech-e2e/cand-mt-en.json) | 记录 | 0 KB |
+| 2026-12-18 12:59 | speech-e2e | [cand-mt-en.md](speech-e2e/cand-mt-en.md) | 记录 | 3 KB |
+| 2026-12-18 12:59 | speech-e2e | [cand-mt-rows-en.jsonl.gz](speech-e2e/cand-mt-rows-en.jsonl.gz) | 记录 | 198 KB |
+| 2026-12-18 12:41 | speech-e2e | [hims-asr-r50294254157-report.md](speech-e2e/hims-asr-r50294254157-report.md) | 报告 | 113 KB |
+| 2026-12-18 12:41 | speech-e2e | [hims-asr-r50294254157-summary.json](speech-e2e/hims-asr-r50294254157-summary.json) | 汇总 | 97 KB |
+| 2026-12-18 12:41 | speech-e2e | hims-asr-detail.jsonl（太大没下载，见 release） | 逐条结果 | 89419 KB |
+| 2026-12-18 12:41 | speech-e2e | [hims-asr-report.md](speech-e2e/hims-asr-report.md) | 报告 | 113 KB |
+| 2026-12-18 12:41 | speech-e2e | [hims-asr-summary.json](speech-e2e/hims-asr-summary.json) | 汇总 | 97 KB |
+| 2026-12-18 12:31 | speech-e2e | [real-summary.md](speech-e2e/real-summary.md) | 汇总 | 12 KB |
+| 2026-12-18 12:27 | speech-e2e | [real-stats-lo.json](speech-e2e/real-stats-lo.json) | 记录 | 1 KB |
+| 2026-12-18 12:27 | speech-e2e | [real-stats-zh.json](speech-e2e/real-stats-zh.json) | 记录 | 2 KB |
+| 2026-12-18 12:25 | speech-e2e | [real-stats-en.json](speech-e2e/real-stats-en.json) | 记录 | 2 KB |
+| 2026-12-18 11:43 | speech-e2e | [bench-d010l-vnx-en-report.md@20261218T1143](speech-e2e/bench-d010l-vnx-en-report.md@20261218T1143)（旧版本） | 报告 | 21 KB |
+| 2026-12-18 11:43 | speech-e2e | [bench-d010l-vnx-en-summary.json@20261218T1143](speech-e2e/bench-d010l-vnx-en-summary.json@20261218T1143)（旧版本） | 汇总 | 27 KB |
 | 2026-12-18 11:35 | speech-e2e | [mt-fleurs-lo-q0-items.jsonl.gz](speech-e2e/mt-fleurs-lo-q0-items.jsonl.gz) | 逐条结果 | 117 KB |
 | 2026-12-18 11:35 | speech-e2e | [mt-fleurs-lo-q0-report.md](speech-e2e/mt-fleurs-lo-q0-report.md) | 报告 | 5 KB |
 | 2026-12-18 11:35 | speech-e2e | [mt-fleurs-lo-q0-summary.json](speech-e2e/mt-fleurs-lo-q0-summary.json) | 汇总 | 0 KB |
@@ -69,9 +103,9 @@
 | 2026-12-18 03:56 | speech-e2e | [cand-mt-rows-zh.jsonl.gz](speech-e2e/cand-mt-rows-zh.jsonl.gz) | 记录 | 640 KB |
 | 2026-12-18 03:56 | speech-e2e | [cand-mt-zh.json](speech-e2e/cand-mt-zh.json) | 记录 | 0 KB |
 | 2026-12-18 03:56 | speech-e2e | [cand-mt-zh.md](speech-e2e/cand-mt-zh.md) | 记录 | 5 KB |
-| 2026-12-18 03:48 | speech-e2e | [cand-mt-en.json](speech-e2e/cand-mt-en.json) | 记录 | 0 KB |
-| 2026-12-18 03:48 | speech-e2e | [cand-mt-en.md](speech-e2e/cand-mt-en.md) | 记录 | 5 KB |
-| 2026-12-18 03:48 | speech-e2e | [cand-mt-rows-en.jsonl.gz](speech-e2e/cand-mt-rows-en.jsonl.gz) | 记录 | 583 KB |
+| 2026-12-18 03:48 | speech-e2e | [cand-mt-en.json@20261218T0348](speech-e2e/cand-mt-en.json@20261218T0348)（旧版本） | 记录 | 0 KB |
+| 2026-12-18 03:48 | speech-e2e | [cand-mt-en.md@20261218T0348](speech-e2e/cand-mt-en.md@20261218T0348)（旧版本） | 记录 | 5 KB |
+| 2026-12-18 03:48 | speech-e2e | [cand-mt-rows-en.jsonl.gz@20261218T0348](speech-e2e/cand-mt-rows-en.jsonl.gz@20261218T0348)（旧版本） | 记录 | 583 KB |
 | 2026-12-18 03:47 | speech-e2e | [synth-summary.md](speech-e2e/synth-summary.md) | 汇总 | 10 KB |
 | 2026-12-18 03:38 | speech-e2e | [cand-mt-rows-vi.jsonl.gz](speech-e2e/cand-mt-rows-vi.jsonl.gz) | 记录 | 272 KB |
 | 2026-12-18 03:38 | speech-e2e | [cand-mt-vi.json](speech-e2e/cand-mt-vi.json) | 记录 | 0 KB |
@@ -87,9 +121,8 @@
 | 2026-12-18 03:18 | adult-eval | [res-faithful-hy-mt3-7b-final-cases.txt.gz](adult-eval/res-faithful-hy-mt3-7b-final-cases.txt.gz) | 记录 | 1 KB |
 | 2026-12-18 03:14 | speech-e2e | [hims-asr-r50086597706-report.md](speech-e2e/hims-asr-r50086597706-report.md) | 报告 | 113 KB |
 | 2026-12-18 03:14 | speech-e2e | [hims-asr-r50086597706-summary.json](speech-e2e/hims-asr-r50086597706-summary.json) | 汇总 | 97 KB |
-| 2026-12-18 03:14 | speech-e2e | hims-asr-detail.jsonl（太大没下载，见 release） | 逐条结果 | 89419 KB |
-| 2026-12-18 03:14 | speech-e2e | [hims-asr-report.md](speech-e2e/hims-asr-report.md) | 报告 | 113 KB |
-| 2026-12-18 03:14 | speech-e2e | [hims-asr-summary.json](speech-e2e/hims-asr-summary.json) | 汇总 | 97 KB |
+| 2026-12-18 03:14 | speech-e2e | [hims-asr-report.md@20261218T0314](speech-e2e/hims-asr-report.md@20261218T0314)（旧版本） | 报告 | 113 KB |
+| 2026-12-18 03:14 | speech-e2e | [hims-asr-summary.json@20261218T0314](speech-e2e/hims-asr-summary.json@20261218T0314)（旧版本） | 汇总 | 97 KB |
 | 2026-12-18 01:48 | speech-e2e | [cand-mt-rows-th.jsonl.gz@20261218T0148](speech-e2e/cand-mt-rows-th.jsonl.gz@20261218T0148)（旧版本） | 记录 | 428 KB |
 | 2026-12-18 01:48 | speech-e2e | [cand-mt-th.json@20261218T0148](speech-e2e/cand-mt-th.json@20261218T0148)（旧版本） | 记录 | 0 KB |
 | 2026-12-18 01:48 | speech-e2e | [cand-mt-th.md@20261218T0148](speech-e2e/cand-mt-th.md@20261218T0148)（旧版本） | 记录 | 6 KB |
@@ -215,10 +248,10 @@
 | 2026-12-17 07:12 | speech-e2e | [cand-mt-ko.json@20261217T0712](speech-e2e/cand-mt-ko.json@20261217T0712)（旧版本） | 记录 | 0 KB |
 | 2026-12-17 07:12 | speech-e2e | [cand-mt-ko.md@20261217T0712](speech-e2e/cand-mt-ko.md@20261217T0712)（旧版本） | 记录 | 6 KB |
 | 2026-12-17 07:12 | speech-e2e | [cand-mt-rows-ko.jsonl.gz@20261217T0712](speech-e2e/cand-mt-rows-ko.jsonl.gz@20261217T0712)（旧版本） | 记录 | 317 KB |
-| 2026-12-17 06:33 | speech-e2e | [real-summary.md](speech-e2e/real-summary.md) | 汇总 | 12 KB |
-| 2026-12-17 06:32 | speech-e2e | [real-stats-zh.json](speech-e2e/real-stats-zh.json) | 记录 | 2 KB |
-| 2026-12-17 06:31 | speech-e2e | [real-stats-lo.json](speech-e2e/real-stats-lo.json) | 记录 | 1 KB |
-| 2026-12-17 06:30 | speech-e2e | [real-stats-en.json](speech-e2e/real-stats-en.json) | 记录 | 2 KB |
+| 2026-12-17 06:33 | speech-e2e | [real-summary.md@20261217T0633](speech-e2e/real-summary.md@20261217T0633)（旧版本） | 汇总 | 12 KB |
+| 2026-12-17 06:32 | speech-e2e | [real-stats-zh.json@20261217T0632](speech-e2e/real-stats-zh.json@20261217T0632)（旧版本） | 记录 | 2 KB |
+| 2026-12-17 06:31 | speech-e2e | [real-stats-lo.json@20261217T0631](speech-e2e/real-stats-lo.json@20261217T0631)（旧版本） | 记录 | 1 KB |
+| 2026-12-17 06:30 | speech-e2e | [real-stats-en.json@20261217T0630](speech-e2e/real-stats-en.json@20261217T0630)（旧版本） | 记录 | 2 KB |
 | 2026-12-17 02:22 | speech-e2e | [bench-d010-newlines-report.md](speech-e2e/bench-d010-newlines-report.md) | 报告 | 86 KB |
 | 2026-12-17 02:22 | speech-e2e | [bench-d010-newlines-summary.json](speech-e2e/bench-d010-newlines-summary.json) | 汇总 | 90 KB |
 | 2026-12-17 02:19 | speech-e2e | [cand-mt-ja.json@20261217T0219](speech-e2e/cand-mt-ja.json@20261217T0219)（旧版本） | 记录 | 0 KB |

@@ -1775,9 +1775,9 @@
    "wer": 17.37,
    "cer": 11.73,
    "macro_wer": 17.9,
-   "rtf": 0.164,
+   "rtf": 0.0375,
    "size_mb": 671.7,
-   "load_s": 1.96,
+   "load_s": 1.34,
    "n": 1000,
    "per_corpus": {
     "fleurs": {
@@ -2608,7 +2608,7 @@
    "noisy_10": 36.05,
    "noisy_5": 46.36,
    "noisy_0": 64.77,
-   "rtf": 0.161
+   "rtf": 0.0367
   },
   "whisper-turbo-en": {
    "clean": 17.86,
