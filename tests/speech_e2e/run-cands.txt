@@ -1,4 +1,14 @@
 # 推送这个文件触发“识别候选实测”工作流（speech-e2e-hims-asr.yml）
+# D-001E 第 1 批（12-20 用户“提升英语，尤其快速档”）：英语标准档（快速档）候选 × 安静/外放/嘈杂 × 实时率。
+# 对照 = 现用 VoxNexus 24M（安静）、SenseVoice（吵）、高质量档 Parakeet v2；候选见 hims_asr.py “D-001E” 一段。
+langs=en
+cands=voxnexus-en,sv2024-en,app-en,vnx-beam-en,pk110m-ctc-en,pk110m-tdt-en,zip-giga-en,moon2-base-en,moon-small-en,moon-medium-en,pk-ultra-en,pk-unified-en
+conds=clean,phone,noisy
+concat=0
+limit=100
+budget=150
+
+# 推送这个文件触发“识别候选实测”工作流（speech-e2e-hims-asr.yml）
 # D-009L（12-17 R35 英语先攻，用户定语言顺序 英>越>泰>老挝>日>韩>印地）：英语日常口语换更强模型——
 # Cohere Transcribe 2B / Qwen3-ASR 0.6B / Whisper turbo / FunASR-Nano 对 App 现用 Parakeet v2（高质量）和 SenseVoice（标准）。
 # 这次起英语多报“统一写法后”的错误率（relaxed_wer：口头禅、半截词、数字、英美拼写、复合词）。上一组普通话/日语在 0e773da。
@@ -35,9 +45,9 @@
 # （Whisper 家族已排队：run 50117009913，提交 8da1373）
 
 # 英语同集复核：Parakeet v3 上次没跑 Santa Barbara 日常对话（sbcsae），同集 900 句日常只有 200 句，补齐后再和现用 v2 比
-langs=en
-cands=parakeet-v3-en
-conds=clean,phone,noisy
-concat=0
-limit=100
-budget=150
+# langs=en
+# cands=parakeet-v3-en
+# conds=clean,phone,noisy
+# concat=0
+# limit=100
+# budget=150

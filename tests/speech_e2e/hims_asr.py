@@ -43,7 +43,7 @@ DENOISERS = {"gtcrn": "gtcrn_simple.onnx", "dpdf": "dpdfnet2.onnx", "dpdfb": "dp
 VOXLOCK_URL = f"{DENOISE_URL}/sherpa-onnx-voxlock-int8.tar.bz2"
 
 # ---------------------------------------------------------------- 候选模型
-# kind：omni / nemo_ctc / nemo_tdt / zip_tdt / zip_ctc / whisper / moonshine / online_tdt / chanpaai / openthai_ort
+# kind：omni / nemo_ctc / nemo_tdt / zip_tdt / zip_ctc / whisper / moonshine / moonshine_v2 / moonshine_voice / online_tdt / chanpaai / openthai_ort
 # src：k2:<官方包名> | hf:<repo>[/<子目录>] | whisper-hf:<repo>（转换）| w2v-hf:<repo>（转换）| nemo-hf:<repo>（NeMo 导出）
 # group：CI 作业组（同组在一个作业里依次跑）
 C = {}
@@ -275,6 +275,28 @@ cand("parakeet110m-en", ["en"], "nemo_tdt", "k2:sherpa-onnx-nemo-parakeet_tdt_ct
      "NVIDIA Parakeet TDT-CTC 110M（int8，小，以前 FLEURS 不如 SenseVoice）")
 cand("moonshine-base-en", ["en"], "moonshine", "k2:sherpa-onnx-moonshine-base-en-int8", {"en": "en"},
      "Moonshine base 英语（int8，61M）")
+# D-001E（12-20 用户“提升英语，尤其快速档”）：标准档（快速档）英语候选——要和现用 VoxNexus 24M（RTF 0.018）/ SenseVoice（0.046）
+# 一样快或稍慢，安静/外放/嘈杂都要比。Parakeet 0.6B 一族（RTF 约 0.1）只作“更吵时换它”的参照。
+ZIP_INC = [r"^encoder.*\.onnx$", r"^decoder.*\.onnx$", r"^joiner.*\.onnx$", r"tokens\.txt$"]
+cand("vnx-beam-en", ["en"], "zip_tdt", "hf:voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8", {"en": "en"},
+     "VoxNexus-en 24M 改束搜索（modified_beam_search 束宽 4；现用是贪心）", dir="voxnexus-en", inc=ZIP_INC, beam=4)
+cand("pk110m-ctc-en", ["en"], "nemo_ctc", "k2:sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8", {"en": "en"},
+     "NVIDIA Parakeet TDT-CTC 110M 的 CTC 头（k2 包只有 CTC，int8 约 126 MB）")
+cand("pk110m-tdt-en", ["en"], "nemo_tdt", "hf:punitd/sherpa-onnx-nemo-parakeet_tdt_transducer_110m-en-36000-int8", {"en": "en"},
+     "NVIDIA Parakeet TDT-CTC 110M 的 TDT 头（第三方 sherpa 转换 int8）", inc=ZIP_INC, fix_meta=True)
+cand("zip-giga-en", ["en"], "zip_tdt", "hf:k2-fsa/sherpa-onnx-zipformer-gigaspeech-2023-12-12", {"en": "en"},
+     "icefall Zipformer GigaSpeech 1 万小时（播客/YouTube 口语，65M，int8 约 73 MB；icefall 有 PyTorch 权重可微调）",
+     inc=[r"^encoder.*\.int8\.onnx$", r"^decoder.*\.int8\.onnx$", r"^joiner.*\.int8\.onnx$", r"tokens\.txt$"])
+cand("moon2-base-en", ["en"], "moonshine_v2", "hf:csukuangfj2/sherpa-onnx-moonshine-base-en-quantized-2026-02-27", {"en": "en"},
+     "Moonshine v2 base 英语（sherpa 2026-02-27 量化版，约 140 MB）", inc=[r"encoder.*\.ort$", r"decoder.*\.ort$", r"tokens\.txt$"])
+cand("moon-small-en", ["en"], "moonshine_voice", "moonshine:small-streaming", {"en": "en"},
+     "Moonshine v2 Small Streaming 英语（官方库 moonshine-voice，约 140 MB；Open ASR 7.84%；支持关键词/上下文偏置、LoRA 微调、有安卓库）")
+cand("moon-medium-en", ["en"], "moonshine_voice", "moonshine:medium-streaming", {"en": "en"},
+     "Moonshine v2 Medium Streaming 英语（官方库，约 270 MB；Open ASR 6.65%）")
+cand("pk-ultra-en", ["en"], "nemo_tdt", "hf:csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-ultra-int8", {"en": "en"},
+     "Parakeet Ultra（moondream 在 v3 上继续训，作者说每个集都比原版好，0.6B int8；参照：比标准档慢）", inc=ZIP_INC)
+cand("pk-unified-en", ["en"], "nemo_tdt", "hf:csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming", {"en": "en"},
+     "NVIDIA Parakeet Unified 英语 0.6B（非流式用法，int8；参照）", inc=ZIP_INC)
 
 
 # push 触发时用的参数（workflow_dispatch 可以覆盖）：cands 空 = 全部；pack = 测完后打包上传到 release speech-e2e 的候选
@@ -484,8 +506,16 @@ class Rec:
         elif k == "zip_ctc":
             self.r = so.OfflineRecognizer.from_zipformer_ctc(model=_f(d, "*.onnx"), tokens=tok, num_threads=threads)
         elif k == "zip_tdt":
+            kw = dict(decoding_method="modified_beam_search", max_active_paths=int(o["beam"])) if o.get("beam") else {}
             self.r = so.OfflineRecognizer.from_transducer(encoder=_f(d, "encoder*.onnx"), decoder=_f(d, "decoder*.onnx"),
-                                                          joiner=_f(d, "joiner*.onnx"), tokens=tok, num_threads=threads)
+                                                          joiner=_f(d, "joiner*.onnx"), tokens=tok, num_threads=threads, **kw)
+        elif k == "moonshine_v2":
+            self.r = so.OfflineRecognizer.from_moonshine_v2(encoder=_f(d, "encoder*.ort"), decoder=_f(d, "decoder*.ort"),
+                                                            tokens=tok, num_threads=threads)
+        elif k == "moonshine_voice":   # 官方 moonshine-voice 库（不是 sherpa）；d 里放 get_model_for_language 下好的文件
+            import moonshine_voice as mv
+            arch = mv.string_to_model_arch(c["src"].split(":", 1)[1])
+            self.r = mv.Transcriber(str(d), arch)   # 库自己定线程数（没有线程选项）
         elif k == "moonshine":
             self.r = so.OfflineRecognizer.from_moonshine(
                 preprocessor=_f(d, "preprocess*.onnx"), encoder=_f(d, "encode*.onnx"),
@@ -529,6 +559,10 @@ class Rec:
     def decode(self, wav):
         if self.c["kind"] in ("chanpaai", "openthai_ort"):
             return self.r.decode(wav)
+        if self.c["kind"] == "moonshine_voice":
+            tr = self.r.transcribe_without_streaming(np.asarray(wav, dtype=np.float32).tolist(), SR)
+            self.last_lp = (0.0, 0)
+            return " ".join(l.text.strip() for l in tr.lines if l.text.strip())
         if self.online:
             s = self.r.create_stream()
             s.accept_waveform(SR, wav)
@@ -817,6 +851,10 @@ def cmd_fetch(a):
                 shutil.copytree(base, d)
                 if c["opts"].get("bias"):
                     add_script_bias(d, c["opts"]["bias"])
+            elif src.startswith("moonshine:"):   # 官方库从 download.moonshine.ai 下载量化模型
+                import moonshine_voice as mv
+                p, _ = mv.get_model_for_language("en", mv.string_to_model_arch(src.split(":", 1)[1]))
+                shutil.copytree(p, d)
             elif src.startswith("hf:"):
                 fetch_hf(src[3:], c["opts"]["inc"], d)
                 if c["opts"].get("fix_meta"):   # 第三方 sherpa NeMo 转写器包：没写 is_tdt 时按 RNNT 解，TDT 模型会全乱

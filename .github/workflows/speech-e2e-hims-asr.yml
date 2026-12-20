@@ -8,7 +8,7 @@ name: 识别候选实测（sherpa-onnx 2.0.4，可测外放/嘈杂）
 # 12-14 用户：印地语/马来语暂时不管。push 触发只看 tests/speech_e2e/run-cands.txt（langs=… cands=… conds=… limit=… budget=…）
 on:
   push:
-    branches: [ claude/project-thread-1ma9h8, claude/project-thread-t4vosp ]
+    branches: [ claude/project-thread-1ma9h8, claude/project-thread-t4vosp, claude/project-thread-cqnfm0 ]
     paths: [ 'tests/speech_e2e/run-cands.txt' ]
   workflow_dispatch:
     inputs:
@@ -96,6 +96,8 @@ jobs:
             pip install -q torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
             pip install -q "transformers==4.46.3" openai-whisper "onnxruntime==1.20.1" safetensors sentencepiece
           fi
+          MOON=$(python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import hims_asr as h;k='$CANDS'.split(',') if '$CANDS' else None;print(int(any(c['src'].startswith('moonshine:') for c in h.cands_for('$L',k,'$G'))))")
+          [ "$MOON" = 1 ] && pip install -q moonshine-voice
           NEMO=$(python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import hims_asr as h;k='$CANDS'.split(',') if '$CANDS' else None;print(int(any(c['src'].startswith('nemo-hf:') for c in h.cands_for('$L',k,'$G'))))")
           if [ "$NEMO" = 1 ]; then
             echo "要用 NeMo 把 .nemo 导出成 sherpa（Typhoon / OpenThai / Pathumma）：装 CPU 版 torch + nemo_toolkit[asr]"
