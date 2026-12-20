@@ -1,0 +1,492 @@
+{
+  "lang": "zh",
+  "menus": [
+    {
+      "id": "zh-b2menu-1",
+      "scene": "restaurant",
+      "title": "滇味小馆·云南菜",
+      "refs": {
+        "en": "Dian Flavors – Yunnan Cuisine"
+      },
+      "sections": [
+        {
+          "name": "招牌菜",
+          "refs": {
+            "en": "Signature Dishes"
+          },
+          "items": [
+            {
+              "name": "汽锅鸡",
+              "price": "¥88",
+              "refs": {
+                "en": "Steam-pot Chicken Soup (Yunnan clay-pot steamed chicken)"
+              }
+            },
+            {
+              "name": "过桥米线",
+              "price": "¥38",
+              "desc": "鸡汤、鹌鹑蛋、生肉片、菊花瓣",
+              "refs": {
+                "en": "Crossing-the-Bridge Rice Noodles"
+              },
+              "desc_refs": {
+                "en": "chicken broth, quail egg, thin-sliced raw pork, chrysanthemum petals"
+              }
+            },
+            {
+              "name": "宣威火腿炒饭",
+              "price": "¥32",
+              "refs": {
+                "en": "Fried Rice with Xuanwei Ham"
+              }
+            },
+            {
+              "name": "傣味香茅草烤鱼",
+              "price": "¥78",
+              "refs": {
+                "en": "Dai-style Lemongrass Grilled Fish"
+              }
+            },
+            {
+              "name": "野生菌火锅",
+              "price": "时价",
+              "refs": {
+                "en": "Wild Mushroom Hot Pot (market price)"
+              }
+            },
+            {
+              "name": "鸡枞炒肉",
+              "price": "¥68",
+              "refs": {
+                "en": "Stir-fried Pork with Termite Mushroom (Jizong)"
+              }
+            }
+          ]
+        },
+        {
+          "name": "凉菜",
+          "refs": {
+            "en": "Cold Dishes"
+          },
+          "items": [
+            {
+              "name": "凉拌折耳根",
+              "price": "¥18",
+              "refs": {
+                "en": "Houttuynia Root Salad (fish-mint root, zhe'ergen)"
+              }
+            },
+            {
+              "name": "牛撒撇",
+              "price": "¥36",
+              "refs": {
+                "en": "Dai-style Beef Sapie (raw/cooked beef with bitter herbal dipping sauce)"
+              }
+            },
+            {
+              "name": "炸乳扇",
+              "price": "¥22",
+              "refs": {
+                "en": "Fried Rushan (Dali milk-fan cheese)"
+              }
+            },
+            {
+              "name": "油炸竹虫",
+              "price": "¥48",
+              "refs": {
+                "en": "Deep-fried Bamboo Worms"
+              }
+            }
+          ]
+        },
+        {
+          "name": "主食小吃",
+          "refs": {
+            "en": "Staples & Snacks"
+          },
+          "items": [
+            {
+              "name": "烧饵块",
+              "price": "¥12",
+              "refs": {
+                "en": "Grilled Erkuai Rice Cake with Sauce"
+              }
+            },
+            {
+              "name": "小锅米线",
+              "price": "¥18",
+              "refs": {
+                "en": "Small-pot Rice Noodles (Kunming style)"
+              }
+            },
+            {
+              "name": "豆花米线",
+              "price": "¥16",
+              "refs": {
+                "en": "Rice Noodles with Tofu Pudding"
+              }
+            },
+            {
+              "name": "鲜花饼",
+              "price": "¥6/个",
+              "refs": {
+                "en": "Rose Flower Cake (each)"
+              }
+            },
+            {
+              "name": "破酥包子",
+              "price": "¥4/个",
+              "refs": {
+                "en": "Flaky Pastry Steamed Bun (each)"
+              }
+            }
+          ]
+        },
+        {
+          "name": "饮品",
+          "refs": {
+            "en": "Drinks"
+          },
+          "items": [
+            {
+              "name": "木瓜水",
+              "price": "¥10",
+              "refs": {
+                "en": "Muguashui (fig-seed jelly drink with brown sugar syrup)"
+              }
+            },
+            {
+              "name": "普洱茶（壶）",
+              "price": "¥28/壶",
+              "refs": {
+                "en": "Pu'er Tea (per pot)"
+              }
+            },
+            {
+              "name": "甜白酒",
+              "price": "¥15",
+              "refs": {
+                "en": "Sweet Fermented Rice Wine"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "地区：云南昆明/大理；店型：滇菜馆"
+    },
+    {
+      "id": "zh-b2menu-2",
+      "scene": "street",
+      "title": "阿凡提烧烤·夜市",
+      "refs": {
+        "en": "Afanti BBQ – Night Market (Xinjiang)"
+      },
+      "sections": [
+        {
+          "name": "烤串",
+          "refs": {
+            "en": "Grilled Skewers"
+          },
+          "items": [
+            {
+              "name": "红柳大串",
+              "price": "¥15/串",
+              "refs": {
+                "en": "Big Lamb Skewer on Red Willow Branch"
+              }
+            },
+            {
+              "name": "羊肉串",
+              "price": "¥5/串",
+              "refs": {
+                "en": "Lamb Skewer"
+              }
+            },
+            {
+              "name": "烤羊腰",
+              "price": "¥12/串",
+              "refs": {
+                "en": "Grilled Lamb Kidney Skewer"
+              }
+            },
+            {
+              "name": "烤羊排",
+              "price": "¥58/斤",
+              "refs": {
+                "en": "Grilled Lamb Ribs (per 500 g)"
+              }
+            },
+            {
+              "name": "馕坑肉",
+              "price": "¥68/份",
+              "refs": {
+                "en": "Tandoor-roasted Lamb (naan-pit lamb)"
+              }
+            },
+            {
+              "name": "烤鸽子",
+              "price": "¥25/只",
+              "refs": {
+                "en": "Roast Pigeon (whole)"
+              }
+            },
+            {
+              "name": "烤包子",
+              "price": "¥6/个",
+              "refs": {
+                "en": "Samsa (baked lamb bun, each)"
+              }
+            },
+            {
+              "name": "烤馕",
+              "price": "¥5",
+              "refs": {
+                "en": "Baked Naan Bread"
+              }
+            }
+          ]
+        },
+        {
+          "name": "主食",
+          "refs": {
+            "en": "Mains"
+          },
+          "items": [
+            {
+              "name": "大盘鸡",
+              "price": "大¥98/小¥68",
+              "refs": {
+                "en": "Big Plate Chicken (large / small)"
+              }
+            },
+            {
+              "name": "加皮带面",
+              "price": "+¥5",
+              "refs": {
+                "en": "Add Wide Belt Noodles"
+              }
+            },
+            {
+              "name": "手抓饭",
+              "price": "¥35",
+              "refs": {
+                "en": "Uyghur Lamb Pilaf (polo, hand-pilaf)"
+              }
+            },
+            {
+              "name": "过油肉拌面",
+              "price": "¥28",
+              "refs": {
+                "en": "Laghman Pulled Noodles with Stir-fried Lamb (guoyourou)"
+              }
+            },
+            {
+              "name": "丁丁炒面",
+              "price": "¥26",
+              "refs": {
+                "en": "Stir-fried Diced Noodles (dingding chaomian)"
+              }
+            },
+            {
+              "name": "揪片子",
+              "price": "¥24",
+              "refs": {
+                "en": "Hand-torn Noodle Pieces in Soup (jiupianzi)"
+              }
+            }
+          ]
+        },
+        {
+          "name": "饮料",
+          "refs": {
+            "en": "Drinks"
+          },
+          "items": [
+            {
+              "name": "卡瓦斯",
+              "price": "¥8",
+              "refs": {
+                "en": "Kvass (honey-fermented soft drink)"
+              }
+            },
+            {
+              "name": "大绿乌苏",
+              "price": "¥10/瓶",
+              "refs": {
+                "en": "Wusu Beer (big green bottle)"
+              }
+            },
+            {
+              "name": "新疆老酸奶",
+              "price": "¥12",
+              "refs": {
+                "en": "Traditional Xinjiang Set Yogurt"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "地区：新疆乌鲁木齐；店型：夜市烧烤摊"
+    },
+    {
+      "id": "zh-b2menu-3",
+      "scene": "cafe",
+      "title": "茶语·鲜茶饮品",
+      "refs": {
+        "en": "Tea Talk – Fresh Tea Drinks"
+      },
+      "sections": [
+        {
+          "name": "招牌奶茶",
+          "refs": {
+            "en": "Signature Milk Teas"
+          },
+          "items": [
+            {
+              "name": "珍珠奶茶",
+              "price": "¥12",
+              "refs": {
+                "en": "Bubble Milk Tea (pearl milk tea)"
+              }
+            },
+            {
+              "name": "黑糖波波鲜奶",
+              "price": "¥17",
+              "refs": {
+                "en": "Brown Sugar Boba Fresh Milk"
+              }
+            },
+            {
+              "name": "芝士奶盖四季春",
+              "price": "¥16",
+              "refs": {
+                "en": "Four Seasons Oolong with Cheese Foam"
+              }
+            },
+            {
+              "name": "烧仙草",
+              "price": "¥14",
+              "refs": {
+                "en": "Grass Jelly Milk Tea (shaoxiancao)"
+              }
+            },
+            {
+              "name": "杨枝甘露",
+              "price": "¥18",
+              "refs": {
+                "en": "Mango Pomelo Sago"
+              }
+            },
+            {
+              "name": "生椰拿铁",
+              "price": "¥19",
+              "refs": {
+                "en": "Fresh Coconut Milk Latte"
+              }
+            }
+          ]
+        },
+        {
+          "name": "鲜果茶",
+          "refs": {
+            "en": "Fresh Fruit Teas"
+          },
+          "items": [
+            {
+              "name": "满杯百香果",
+              "price": "¥13",
+              "refs": {
+                "en": "Passion Fruit Green Tea (full cup)"
+              }
+            },
+            {
+              "name": "霸气橙子",
+              "price": "¥18",
+              "refs": {
+                "en": "Fresh Orange Fruit Tea (loaded)"
+              }
+            },
+            {
+              "name": "手打柠檬茶",
+              "price": "¥15",
+              "refs": {
+                "en": "Hand-pounded Lemon Tea"
+              }
+            },
+            {
+              "name": "多肉葡萄",
+              "price": "¥22",
+              "refs": {
+                "en": "Fresh Grape Tea with Cheese Foam"
+              }
+            }
+          ]
+        },
+        {
+          "name": "加料",
+          "refs": {
+            "en": "Toppings"
+          },
+          "items": [
+            {
+              "name": "加珍珠",
+              "price": "+¥2",
+              "refs": {
+                "en": "Add Tapioca Pearls"
+              }
+            },
+            {
+              "name": "加椰果",
+              "price": "+¥2",
+              "refs": {
+                "en": "Add Coconut Jelly"
+              }
+            },
+            {
+              "name": "加芋圆",
+              "price": "+¥3",
+              "refs": {
+                "en": "Add Taro Balls"
+              }
+            },
+            {
+              "name": "加奶盖",
+              "price": "+¥4",
+              "refs": {
+                "en": "Add Cheese Foam"
+              }
+            }
+          ]
+        },
+        {
+          "name": "规格",
+          "refs": {
+            "en": "Options"
+          },
+          "items": [
+            {
+              "name": "大杯",
+              "price": "+¥3",
+              "refs": {
+                "en": "Large Size"
+              }
+            },
+            {
+              "name": "三分糖",
+              "refs": {
+                "en": "30% Sugar"
+              }
+            },
+            {
+              "name": "去冰",
+              "refs": {
+                "en": "No Ice"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "地区：华南城市；店型：现制奶茶/果茶店"
+    }
+  ]
+}

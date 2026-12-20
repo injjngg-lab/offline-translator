@@ -6045,12 +6045,84 @@
 "out": "zh"
 },
 {
+"code": "<|zh|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "en",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "en",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "en",
+"last": "en",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "en",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "en",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "en",
+"last": "en",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "en",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "en",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "en",
+"last": "en",
+"out": "zh"
+},
+{
 "code": "<|en|>",
 "text": "你好",
 "a": "zh",
 "b": "en",
 "last": null,
-"out": "en"
+"out": "zh"
 },
 {
 "code": "<|en|>",
@@ -6058,7 +6130,7 @@
 "a": "zh",
 "b": "en",
 "last": "zh",
-"out": "en"
+"out": "zh"
 },
 {
 "code": "<|en|>",
@@ -6066,7 +6138,7 @@
 "a": "zh",
 "b": "en",
 "last": "en",
-"out": "en"
+"out": "zh"
 },
 {
 "code": "<|en|>",
@@ -6213,6 +6285,78 @@
 "out": "en"
 },
 {
+"code": "<|en|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "en",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|en|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "en",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|en|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "en",
+"last": "en",
+"out": "zh"
+},
+{
+"code": "<|en|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "en",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|en|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "en",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|en|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "en",
+"last": "en",
+"out": "zh"
+},
+{
+"code": "<|en|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "en",
+"last": null,
+"out": "en"
+},
+{
+"code": "<|en|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "en",
+"last": "zh",
+"out": "en"
+},
+{
+"code": "<|en|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "en",
+"last": "en",
+"out": "en"
+},
+{
 "code": "<|ja|>",
 "text": "你好",
 "a": "zh",
@@ -6381,6 +6525,78 @@
 "out": "zh"
 },
 {
+"code": "<|ja|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "en",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|ja|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "en",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|ja|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "en",
+"last": "en",
+"out": "zh"
+},
+{
+"code": "<|ja|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "en",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|ja|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "en",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|ja|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "en",
+"last": "en",
+"out": "zh"
+},
+{
+"code": "<|ja|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "en",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|ja|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "en",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|ja|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "en",
+"last": "en",
+"out": "zh"
+},
+{
 "code": "<|ko|>",
 "text": "你好",
 "a": "zh",
@@ -6549,6 +6765,78 @@
 "out": "zh"
 },
 {
+"code": "<|ko|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "en",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|ko|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "en",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|ko|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "en",
+"last": "en",
+"out": "zh"
+},
+{
+"code": "<|ko|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "en",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|ko|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "en",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|ko|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "en",
+"last": "en",
+"out": "zh"
+},
+{
+"code": "<|ko|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "en",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|ko|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "en",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|ko|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "en",
+"last": "en",
+"out": "zh"
+},
+{
 "code": "<|yue|>",
 "text": "你好",
 "a": "zh",
@@ -6717,6 +7005,78 @@
 "out": "zh"
 },
 {
+"code": "<|yue|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "en",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "en",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "en",
+"last": "en",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "en",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "en",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "en",
+"last": "en",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "en",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "en",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "en",
+"last": "en",
+"out": "zh"
+},
+{
 "code": "<|nospeech|>",
 "text": "你好",
 "a": "zh",
@@ -6885,6 +7245,78 @@
 "out": "zh"
 },
 {
+"code": "<|nospeech|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "en",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|nospeech|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "en",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|nospeech|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "en",
+"last": "en",
+"out": "zh"
+},
+{
+"code": "<|nospeech|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "en",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|nospeech|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "en",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|nospeech|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "en",
+"last": "en",
+"out": "zh"
+},
+{
+"code": "<|nospeech|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "en",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|nospeech|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "en",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|nospeech|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "en",
+"last": "en",
+"out": "zh"
+},
+{
 "code": "",
 "text": "你好",
 "a": "zh",
@@ -7047,6 +7479,78 @@
 {
 "code": "",
 "text": "123",
+"a": "zh",
+"b": "en",
+"last": "en",
+"out": "zh"
+},
+{
+"code": "",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "en",
+"last": null,
+"out": "zh"
+},
+{
+"code": "",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "en",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "en",
+"last": "en",
+"out": "zh"
+},
+{
+"code": "",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "en",
+"last": null,
+"out": "zh"
+},
+{
+"code": "",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "en",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "en",
+"last": "en",
+"out": "zh"
+},
+{
+"code": "",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "en",
+"last": null,
+"out": "zh"
+},
+{
+"code": "",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "en",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "",
+"text": "I think 他 is ok",
 "a": "zh",
 "b": "en",
 "last": "en",
@@ -7221,6 +7725,78 @@
 "out": "zh"
 },
 {
+"code": "<|zh|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ja",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ja",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ja",
+"last": "ja",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ja",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ja",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ja",
+"last": "ja",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ja",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ja",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ja",
+"last": "ja",
+"out": "zh"
+},
+{
 "code": "<|en|>",
 "text": "你好",
 "a": "zh",
@@ -7389,6 +7965,78 @@
 "out": "zh"
 },
 {
+"code": "<|en|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ja",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|en|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ja",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|en|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ja",
+"last": "ja",
+"out": "zh"
+},
+{
+"code": "<|en|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ja",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|en|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ja",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|en|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ja",
+"last": "ja",
+"out": "zh"
+},
+{
+"code": "<|en|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ja",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|en|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ja",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|en|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ja",
+"last": "ja",
+"out": "zh"
+},
+{
 "code": "<|ja|>",
 "text": "你好",
 "a": "zh",
@@ -7557,6 +8205,78 @@
 "out": "ja"
 },
 {
+"code": "<|ja|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ja",
+"last": null,
+"out": "ja"
+},
+{
+"code": "<|ja|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ja",
+"last": "zh",
+"out": "ja"
+},
+{
+"code": "<|ja|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ja",
+"last": "ja",
+"out": "ja"
+},
+{
+"code": "<|ja|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ja",
+"last": null,
+"out": "ja"
+},
+{
+"code": "<|ja|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ja",
+"last": "zh",
+"out": "ja"
+},
+{
+"code": "<|ja|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ja",
+"last": "ja",
+"out": "ja"
+},
+{
+"code": "<|ja|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ja",
+"last": null,
+"out": "ja"
+},
+{
+"code": "<|ja|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ja",
+"last": "zh",
+"out": "ja"
+},
+{
+"code": "<|ja|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ja",
+"last": "ja",
+"out": "ja"
+},
+{
 "code": "<|ko|>",
 "text": "你好",
 "a": "zh",
@@ -7725,6 +8445,78 @@
 "out": "zh"
 },
 {
+"code": "<|ko|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ja",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|ko|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ja",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|ko|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ja",
+"last": "ja",
+"out": "zh"
+},
+{
+"code": "<|ko|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ja",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|ko|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ja",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|ko|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ja",
+"last": "ja",
+"out": "zh"
+},
+{
+"code": "<|ko|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ja",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|ko|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ja",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|ko|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ja",
+"last": "ja",
+"out": "zh"
+},
+{
 "code": "<|yue|>",
 "text": "你好",
 "a": "zh",
@@ -7893,6 +8685,78 @@
 "out": "zh"
 },
 {
+"code": "<|yue|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ja",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ja",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ja",
+"last": "ja",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ja",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ja",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ja",
+"last": "ja",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ja",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ja",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ja",
+"last": "ja",
+"out": "zh"
+},
+{
 "code": "<|nospeech|>",
 "text": "你好",
 "a": "zh",
@@ -8061,6 +8925,78 @@
 "out": "zh"
 },
 {
+"code": "<|nospeech|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ja",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|nospeech|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ja",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|nospeech|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ja",
+"last": "ja",
+"out": "zh"
+},
+{
+"code": "<|nospeech|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ja",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|nospeech|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ja",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|nospeech|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ja",
+"last": "ja",
+"out": "zh"
+},
+{
+"code": "<|nospeech|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ja",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|nospeech|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ja",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|nospeech|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ja",
+"last": "ja",
+"out": "zh"
+},
+{
 "code": "",
 "text": "你好",
 "a": "zh",
@@ -8223,6 +9159,78 @@
 {
 "code": "",
 "text": "123",
+"a": "zh",
+"b": "ja",
+"last": "ja",
+"out": "zh"
+},
+{
+"code": "",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ja",
+"last": null,
+"out": "zh"
+},
+{
+"code": "",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ja",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ja",
+"last": "ja",
+"out": "zh"
+},
+{
+"code": "",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ja",
+"last": null,
+"out": "zh"
+},
+{
+"code": "",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ja",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ja",
+"last": "ja",
+"out": "zh"
+},
+{
+"code": "",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ja",
+"last": null,
+"out": "zh"
+},
+{
+"code": "",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ja",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "",
+"text": "I think 他 is ok",
 "a": "zh",
 "b": "ja",
 "last": "ja",
@@ -8397,6 +9405,78 @@
 "out": "zh"
 },
 {
+"code": "<|zh|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "vi",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "vi",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "vi",
+"last": "vi",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "vi",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "vi",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "vi",
+"last": "vi",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "vi",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "vi",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "vi",
+"last": "vi",
+"out": "zh"
+},
+{
 "code": "<|en|>",
 "text": "你好",
 "a": "zh",
@@ -8565,6 +9645,78 @@
 "out": "vi"
 },
 {
+"code": "<|en|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "vi",
+"last": null,
+"out": "vi"
+},
+{
+"code": "<|en|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "vi",
+"last": "zh",
+"out": "vi"
+},
+{
+"code": "<|en|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "vi",
+"last": "vi",
+"out": "vi"
+},
+{
+"code": "<|en|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "vi",
+"last": null,
+"out": "vi"
+},
+{
+"code": "<|en|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "vi",
+"last": "zh",
+"out": "vi"
+},
+{
+"code": "<|en|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "vi",
+"last": "vi",
+"out": "vi"
+},
+{
+"code": "<|en|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "vi",
+"last": null,
+"out": "vi"
+},
+{
+"code": "<|en|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "vi",
+"last": "zh",
+"out": "vi"
+},
+{
+"code": "<|en|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "vi",
+"last": "vi",
+"out": "vi"
+},
+{
 "code": "<|ja|>",
 "text": "你好",
 "a": "zh",
@@ -8733,6 +9885,78 @@
 "out": "vi"
 },
 {
+"code": "<|ja|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "vi",
+"last": null,
+"out": "vi"
+},
+{
+"code": "<|ja|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "vi",
+"last": "zh",
+"out": "vi"
+},
+{
+"code": "<|ja|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "vi",
+"last": "vi",
+"out": "vi"
+},
+{
+"code": "<|ja|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "vi",
+"last": null,
+"out": "vi"
+},
+{
+"code": "<|ja|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "vi",
+"last": "zh",
+"out": "vi"
+},
+{
+"code": "<|ja|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "vi",
+"last": "vi",
+"out": "vi"
+},
+{
+"code": "<|ja|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "vi",
+"last": null,
+"out": "vi"
+},
+{
+"code": "<|ja|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "vi",
+"last": "zh",
+"out": "vi"
+},
+{
+"code": "<|ja|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "vi",
+"last": "vi",
+"out": "vi"
+},
+{
 "code": "<|ko|>",
 "text": "你好",
 "a": "zh",
@@ -8901,6 +10125,78 @@
 "out": "vi"
 },
 {
+"code": "<|ko|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "vi",
+"last": null,
+"out": "vi"
+},
+{
+"code": "<|ko|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "vi",
+"last": "zh",
+"out": "vi"
+},
+{
+"code": "<|ko|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "vi",
+"last": "vi",
+"out": "vi"
+},
+{
+"code": "<|ko|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "vi",
+"last": null,
+"out": "vi"
+},
+{
+"code": "<|ko|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "vi",
+"last": "zh",
+"out": "vi"
+},
+{
+"code": "<|ko|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "vi",
+"last": "vi",
+"out": "vi"
+},
+{
+"code": "<|ko|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "vi",
+"last": null,
+"out": "vi"
+},
+{
+"code": "<|ko|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "vi",
+"last": "zh",
+"out": "vi"
+},
+{
+"code": "<|ko|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "vi",
+"last": "vi",
+"out": "vi"
+},
+{
 "code": "<|yue|>",
 "text": "你好",
 "a": "zh",
@@ -9069,6 +10365,78 @@
 "out": "zh"
 },
 {
+"code": "<|yue|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "vi",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "vi",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "vi",
+"last": "vi",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "vi",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "vi",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "vi",
+"last": "vi",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "vi",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "vi",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "vi",
+"last": "vi",
+"out": "zh"
+},
+{
 "code": "<|nospeech|>",
 "text": "你好",
 "a": "zh",
@@ -9237,6 +10605,78 @@
 "out": "vi"
 },
 {
+"code": "<|nospeech|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "vi",
+"last": null,
+"out": "vi"
+},
+{
+"code": "<|nospeech|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "vi",
+"last": "zh",
+"out": "vi"
+},
+{
+"code": "<|nospeech|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "vi",
+"last": "vi",
+"out": "vi"
+},
+{
+"code": "<|nospeech|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "vi",
+"last": null,
+"out": "vi"
+},
+{
+"code": "<|nospeech|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "vi",
+"last": "zh",
+"out": "vi"
+},
+{
+"code": "<|nospeech|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "vi",
+"last": "vi",
+"out": "vi"
+},
+{
+"code": "<|nospeech|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "vi",
+"last": null,
+"out": "vi"
+},
+{
+"code": "<|nospeech|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "vi",
+"last": "zh",
+"out": "vi"
+},
+{
+"code": "<|nospeech|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "vi",
+"last": "vi",
+"out": "vi"
+},
+{
 "code": "",
 "text": "你好",
 "a": "zh",
@@ -9405,6 +10845,78 @@
 "out": "vi"
 },
 {
+"code": "",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "vi",
+"last": null,
+"out": "vi"
+},
+{
+"code": "",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "vi",
+"last": "zh",
+"out": "vi"
+},
+{
+"code": "",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "vi",
+"last": "vi",
+"out": "vi"
+},
+{
+"code": "",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "vi",
+"last": null,
+"out": "vi"
+},
+{
+"code": "",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "vi",
+"last": "zh",
+"out": "vi"
+},
+{
+"code": "",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "vi",
+"last": "vi",
+"out": "vi"
+},
+{
+"code": "",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "vi",
+"last": null,
+"out": "vi"
+},
+{
+"code": "",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "vi",
+"last": "zh",
+"out": "vi"
+},
+{
+"code": "",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "vi",
+"last": "vi",
+"out": "vi"
+},
+{
 "code": "<|zh|>",
 "text": "你好",
 "a": "zh",
@@ -9567,6 +11079,78 @@
 {
 "code": "<|zh|>",
 "text": "123",
+"a": "zh",
+"b": "th",
+"last": "th",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "th",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "th",
+"last": "th",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "th",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "th",
+"last": "th",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "th",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "I think 他 is ok",
 "a": "zh",
 "b": "th",
 "last": "th",
@@ -9741,6 +11325,78 @@
 "out": "th"
 },
 {
+"code": "<|en|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "th",
+"last": null,
+"out": "th"
+},
+{
+"code": "<|en|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"out": "th"
+},
+{
+"code": "<|en|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "th",
+"last": "th",
+"out": "th"
+},
+{
+"code": "<|en|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "th",
+"last": null,
+"out": "th"
+},
+{
+"code": "<|en|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"out": "th"
+},
+{
+"code": "<|en|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "th",
+"last": "th",
+"out": "th"
+},
+{
+"code": "<|en|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "th",
+"last": null,
+"out": "th"
+},
+{
+"code": "<|en|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"out": "th"
+},
+{
+"code": "<|en|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "th",
+"last": "th",
+"out": "th"
+},
+{
 "code": "<|ja|>",
 "text": "你好",
 "a": "zh",
@@ -9909,6 +11565,78 @@
 "out": "th"
 },
 {
+"code": "<|ja|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "th",
+"last": null,
+"out": "th"
+},
+{
+"code": "<|ja|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"out": "th"
+},
+{
+"code": "<|ja|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "th",
+"last": "th",
+"out": "th"
+},
+{
+"code": "<|ja|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "th",
+"last": null,
+"out": "th"
+},
+{
+"code": "<|ja|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"out": "th"
+},
+{
+"code": "<|ja|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "th",
+"last": "th",
+"out": "th"
+},
+{
+"code": "<|ja|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "th",
+"last": null,
+"out": "th"
+},
+{
+"code": "<|ja|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"out": "th"
+},
+{
+"code": "<|ja|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "th",
+"last": "th",
+"out": "th"
+},
+{
 "code": "<|ko|>",
 "text": "你好",
 "a": "zh",
@@ -10071,6 +11799,78 @@
 {
 "code": "<|ko|>",
 "text": "123",
+"a": "zh",
+"b": "th",
+"last": "th",
+"out": "th"
+},
+{
+"code": "<|ko|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "th",
+"last": null,
+"out": "th"
+},
+{
+"code": "<|ko|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"out": "th"
+},
+{
+"code": "<|ko|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "th",
+"last": "th",
+"out": "th"
+},
+{
+"code": "<|ko|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "th",
+"last": null,
+"out": "th"
+},
+{
+"code": "<|ko|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"out": "th"
+},
+{
+"code": "<|ko|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "th",
+"last": "th",
+"out": "th"
+},
+{
+"code": "<|ko|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "th",
+"last": null,
+"out": "th"
+},
+{
+"code": "<|ko|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"out": "th"
+},
+{
+"code": "<|ko|>",
+"text": "I think 他 is ok",
 "a": "zh",
 "b": "th",
 "last": "th",
@@ -10245,6 +12045,78 @@
 "out": "zh"
 },
 {
+"code": "<|yue|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "th",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "th",
+"last": "th",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "th",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "th",
+"last": "th",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "th",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "th",
+"last": "th",
+"out": "zh"
+},
+{
 "code": "<|nospeech|>",
 "text": "你好",
 "a": "zh",
@@ -10413,6 +12285,78 @@
 "out": "th"
 },
 {
+"code": "<|nospeech|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "th",
+"last": null,
+"out": "th"
+},
+{
+"code": "<|nospeech|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"out": "th"
+},
+{
+"code": "<|nospeech|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "th",
+"last": "th",
+"out": "th"
+},
+{
+"code": "<|nospeech|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "th",
+"last": null,
+"out": "th"
+},
+{
+"code": "<|nospeech|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"out": "th"
+},
+{
+"code": "<|nospeech|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "th",
+"last": "th",
+"out": "th"
+},
+{
+"code": "<|nospeech|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "th",
+"last": null,
+"out": "th"
+},
+{
+"code": "<|nospeech|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"out": "th"
+},
+{
+"code": "<|nospeech|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "th",
+"last": "th",
+"out": "th"
+},
+{
 "code": "",
 "text": "你好",
 "a": "zh",
@@ -10581,6 +12525,78 @@
 "out": "th"
 },
 {
+"code": "",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "th",
+"last": null,
+"out": "th"
+},
+{
+"code": "",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"out": "th"
+},
+{
+"code": "",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "th",
+"last": "th",
+"out": "th"
+},
+{
+"code": "",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "th",
+"last": null,
+"out": "th"
+},
+{
+"code": "",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"out": "th"
+},
+{
+"code": "",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "th",
+"last": "th",
+"out": "th"
+},
+{
+"code": "",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "th",
+"last": null,
+"out": "th"
+},
+{
+"code": "",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "th",
+"last": "zh",
+"out": "th"
+},
+{
+"code": "",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "th",
+"last": "th",
+"out": "th"
+},
+{
 "code": "<|zh|>",
 "text": "你好",
 "a": "en",
@@ -10743,6 +12759,78 @@
 {
 "code": "<|zh|>",
 "text": "123",
+"a": "en",
+"b": "ko",
+"last": "ko",
+"out": "en"
+},
+{
+"code": "<|zh|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|zh|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ko",
+"last": "en",
+"out": "ko"
+},
+{
+"code": "<|zh|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ko",
+"last": "ko",
+"out": "en"
+},
+{
+"code": "<|zh|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|zh|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ko",
+"last": "en",
+"out": "ko"
+},
+{
+"code": "<|zh|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ko",
+"last": "ko",
+"out": "en"
+},
+{
+"code": "<|zh|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|zh|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ko",
+"last": "en",
+"out": "ko"
+},
+{
+"code": "<|zh|>",
+"text": "I think 他 is ok",
 "a": "en",
 "b": "ko",
 "last": "ko",
@@ -10917,6 +13005,78 @@
 "out": "en"
 },
 {
+"code": "<|en|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ko",
+"last": null,
+"out": "en"
+},
+{
+"code": "<|en|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ko",
+"last": "en",
+"out": "en"
+},
+{
+"code": "<|en|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ko",
+"last": "ko",
+"out": "en"
+},
+{
+"code": "<|en|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ko",
+"last": null,
+"out": "en"
+},
+{
+"code": "<|en|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ko",
+"last": "en",
+"out": "en"
+},
+{
+"code": "<|en|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ko",
+"last": "ko",
+"out": "en"
+},
+{
+"code": "<|en|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ko",
+"last": null,
+"out": "en"
+},
+{
+"code": "<|en|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ko",
+"last": "en",
+"out": "en"
+},
+{
+"code": "<|en|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ko",
+"last": "ko",
+"out": "en"
+},
+{
 "code": "<|ja|>",
 "text": "你好",
 "a": "en",
@@ -11085,6 +13245,78 @@
 "out": "en"
 },
 {
+"code": "<|ja|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|ja|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ko",
+"last": "en",
+"out": "ko"
+},
+{
+"code": "<|ja|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ko",
+"last": "ko",
+"out": "en"
+},
+{
+"code": "<|ja|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|ja|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ko",
+"last": "en",
+"out": "ko"
+},
+{
+"code": "<|ja|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ko",
+"last": "ko",
+"out": "en"
+},
+{
+"code": "<|ja|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|ja|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ko",
+"last": "en",
+"out": "ko"
+},
+{
+"code": "<|ja|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ko",
+"last": "ko",
+"out": "en"
+},
+{
 "code": "<|ko|>",
 "text": "你好",
 "a": "en",
@@ -11253,6 +13485,78 @@
 "out": "ko"
 },
 {
+"code": "<|ko|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|ko|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ko",
+"last": "en",
+"out": "ko"
+},
+{
+"code": "<|ko|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ko",
+"last": "ko",
+"out": "ko"
+},
+{
+"code": "<|ko|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|ko|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ko",
+"last": "en",
+"out": "ko"
+},
+{
+"code": "<|ko|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ko",
+"last": "ko",
+"out": "ko"
+},
+{
+"code": "<|ko|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|ko|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ko",
+"last": "en",
+"out": "ko"
+},
+{
+"code": "<|ko|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ko",
+"last": "ko",
+"out": "ko"
+},
+{
 "code": "<|yue|>",
 "text": "你好",
 "a": "en",
@@ -11421,6 +13725,78 @@
 "out": "en"
 },
 {
+"code": "<|yue|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|yue|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ko",
+"last": "en",
+"out": "ko"
+},
+{
+"code": "<|yue|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ko",
+"last": "ko",
+"out": "en"
+},
+{
+"code": "<|yue|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|yue|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ko",
+"last": "en",
+"out": "ko"
+},
+{
+"code": "<|yue|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ko",
+"last": "ko",
+"out": "en"
+},
+{
+"code": "<|yue|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|yue|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ko",
+"last": "en",
+"out": "ko"
+},
+{
+"code": "<|yue|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ko",
+"last": "ko",
+"out": "en"
+},
+{
 "code": "<|nospeech|>",
 "text": "你好",
 "a": "en",
@@ -11589,6 +13965,78 @@
 "out": "en"
 },
 {
+"code": "<|nospeech|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|nospeech|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ko",
+"last": "en",
+"out": "ko"
+},
+{
+"code": "<|nospeech|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ko",
+"last": "ko",
+"out": "en"
+},
+{
+"code": "<|nospeech|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|nospeech|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ko",
+"last": "en",
+"out": "ko"
+},
+{
+"code": "<|nospeech|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ko",
+"last": "ko",
+"out": "en"
+},
+{
+"code": "<|nospeech|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|nospeech|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ko",
+"last": "en",
+"out": "ko"
+},
+{
+"code": "<|nospeech|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ko",
+"last": "ko",
+"out": "en"
+},
+{
 "code": "",
 "text": "你好",
 "a": "en",
@@ -11751,6 +14199,78 @@
 {
 "code": "",
 "text": "123",
+"a": "en",
+"b": "ko",
+"last": "ko",
+"out": "en"
+},
+{
+"code": "",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ko",
+"last": "en",
+"out": "ko"
+},
+{
+"code": "",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ko",
+"last": "ko",
+"out": "en"
+},
+{
+"code": "",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ko",
+"last": "en",
+"out": "ko"
+},
+{
+"code": "",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ko",
+"last": "ko",
+"out": "en"
+},
+{
+"code": "",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ko",
+"last": "en",
+"out": "ko"
+},
+{
+"code": "",
+"text": "I think 他 is ok",
 "a": "en",
 "b": "ko",
 "last": "ko",
@@ -11925,6 +14445,78 @@
 "out": "ja"
 },
 {
+"code": "<|zh|>",
+"text": "我觉得这个 presentation 不错",
+"a": "ja",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|zh|>",
+"text": "我觉得这个 presentation 不错",
+"a": "ja",
+"b": "ko",
+"last": "ja",
+"out": "ko"
+},
+{
+"code": "<|zh|>",
+"text": "我觉得这个 presentation 不错",
+"a": "ja",
+"b": "ko",
+"last": "ko",
+"out": "ja"
+},
+{
+"code": "<|zh|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "ja",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|zh|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "ja",
+"b": "ko",
+"last": "ja",
+"out": "ko"
+},
+{
+"code": "<|zh|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "ja",
+"b": "ko",
+"last": "ko",
+"out": "ja"
+},
+{
+"code": "<|zh|>",
+"text": "I think 他 is ok",
+"a": "ja",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|zh|>",
+"text": "I think 他 is ok",
+"a": "ja",
+"b": "ko",
+"last": "ja",
+"out": "ko"
+},
+{
+"code": "<|zh|>",
+"text": "I think 他 is ok",
+"a": "ja",
+"b": "ko",
+"last": "ko",
+"out": "ja"
+},
+{
 "code": "<|en|>",
 "text": "你好",
 "a": "ja",
@@ -12093,6 +14685,78 @@
 "out": "ja"
 },
 {
+"code": "<|en|>",
+"text": "我觉得这个 presentation 不错",
+"a": "ja",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|en|>",
+"text": "我觉得这个 presentation 不错",
+"a": "ja",
+"b": "ko",
+"last": "ja",
+"out": "ko"
+},
+{
+"code": "<|en|>",
+"text": "我觉得这个 presentation 不错",
+"a": "ja",
+"b": "ko",
+"last": "ko",
+"out": "ja"
+},
+{
+"code": "<|en|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "ja",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|en|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "ja",
+"b": "ko",
+"last": "ja",
+"out": "ko"
+},
+{
+"code": "<|en|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "ja",
+"b": "ko",
+"last": "ko",
+"out": "ja"
+},
+{
+"code": "<|en|>",
+"text": "I think 他 is ok",
+"a": "ja",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|en|>",
+"text": "I think 他 is ok",
+"a": "ja",
+"b": "ko",
+"last": "ja",
+"out": "ko"
+},
+{
+"code": "<|en|>",
+"text": "I think 他 is ok",
+"a": "ja",
+"b": "ko",
+"last": "ko",
+"out": "ja"
+},
+{
 "code": "<|ja|>",
 "text": "你好",
 "a": "ja",
@@ -12261,6 +14925,78 @@
 "out": "ja"
 },
 {
+"code": "<|ja|>",
+"text": "我觉得这个 presentation 不错",
+"a": "ja",
+"b": "ko",
+"last": null,
+"out": "ja"
+},
+{
+"code": "<|ja|>",
+"text": "我觉得这个 presentation 不错",
+"a": "ja",
+"b": "ko",
+"last": "ja",
+"out": "ja"
+},
+{
+"code": "<|ja|>",
+"text": "我觉得这个 presentation 不错",
+"a": "ja",
+"b": "ko",
+"last": "ko",
+"out": "ja"
+},
+{
+"code": "<|ja|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "ja",
+"b": "ko",
+"last": null,
+"out": "ja"
+},
+{
+"code": "<|ja|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "ja",
+"b": "ko",
+"last": "ja",
+"out": "ja"
+},
+{
+"code": "<|ja|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "ja",
+"b": "ko",
+"last": "ko",
+"out": "ja"
+},
+{
+"code": "<|ja|>",
+"text": "I think 他 is ok",
+"a": "ja",
+"b": "ko",
+"last": null,
+"out": "ja"
+},
+{
+"code": "<|ja|>",
+"text": "I think 他 is ok",
+"a": "ja",
+"b": "ko",
+"last": "ja",
+"out": "ja"
+},
+{
+"code": "<|ja|>",
+"text": "I think 他 is ok",
+"a": "ja",
+"b": "ko",
+"last": "ko",
+"out": "ja"
+},
+{
 "code": "<|ko|>",
 "text": "你好",
 "a": "ja",
@@ -12429,6 +15165,78 @@
 "out": "ko"
 },
 {
+"code": "<|ko|>",
+"text": "我觉得这个 presentation 不错",
+"a": "ja",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|ko|>",
+"text": "我觉得这个 presentation 不错",
+"a": "ja",
+"b": "ko",
+"last": "ja",
+"out": "ko"
+},
+{
+"code": "<|ko|>",
+"text": "我觉得这个 presentation 不错",
+"a": "ja",
+"b": "ko",
+"last": "ko",
+"out": "ko"
+},
+{
+"code": "<|ko|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "ja",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|ko|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "ja",
+"b": "ko",
+"last": "ja",
+"out": "ko"
+},
+{
+"code": "<|ko|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "ja",
+"b": "ko",
+"last": "ko",
+"out": "ko"
+},
+{
+"code": "<|ko|>",
+"text": "I think 他 is ok",
+"a": "ja",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|ko|>",
+"text": "I think 他 is ok",
+"a": "ja",
+"b": "ko",
+"last": "ja",
+"out": "ko"
+},
+{
+"code": "<|ko|>",
+"text": "I think 他 is ok",
+"a": "ja",
+"b": "ko",
+"last": "ko",
+"out": "ko"
+},
+{
 "code": "<|yue|>",
 "text": "你好",
 "a": "ja",
@@ -12597,6 +15405,78 @@
 "out": "ja"
 },
 {
+"code": "<|yue|>",
+"text": "我觉得这个 presentation 不错",
+"a": "ja",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|yue|>",
+"text": "我觉得这个 presentation 不错",
+"a": "ja",
+"b": "ko",
+"last": "ja",
+"out": "ko"
+},
+{
+"code": "<|yue|>",
+"text": "我觉得这个 presentation 不错",
+"a": "ja",
+"b": "ko",
+"last": "ko",
+"out": "ja"
+},
+{
+"code": "<|yue|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "ja",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|yue|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "ja",
+"b": "ko",
+"last": "ja",
+"out": "ko"
+},
+{
+"code": "<|yue|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "ja",
+"b": "ko",
+"last": "ko",
+"out": "ja"
+},
+{
+"code": "<|yue|>",
+"text": "I think 他 is ok",
+"a": "ja",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|yue|>",
+"text": "I think 他 is ok",
+"a": "ja",
+"b": "ko",
+"last": "ja",
+"out": "ko"
+},
+{
+"code": "<|yue|>",
+"text": "I think 他 is ok",
+"a": "ja",
+"b": "ko",
+"last": "ko",
+"out": "ja"
+},
+{
 "code": "<|nospeech|>",
 "text": "你好",
 "a": "ja",
@@ -12765,6 +15645,78 @@
 "out": "ja"
 },
 {
+"code": "<|nospeech|>",
+"text": "我觉得这个 presentation 不错",
+"a": "ja",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|nospeech|>",
+"text": "我觉得这个 presentation 不错",
+"a": "ja",
+"b": "ko",
+"last": "ja",
+"out": "ko"
+},
+{
+"code": "<|nospeech|>",
+"text": "我觉得这个 presentation 不错",
+"a": "ja",
+"b": "ko",
+"last": "ko",
+"out": "ja"
+},
+{
+"code": "<|nospeech|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "ja",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|nospeech|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "ja",
+"b": "ko",
+"last": "ja",
+"out": "ko"
+},
+{
+"code": "<|nospeech|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "ja",
+"b": "ko",
+"last": "ko",
+"out": "ja"
+},
+{
+"code": "<|nospeech|>",
+"text": "I think 他 is ok",
+"a": "ja",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "<|nospeech|>",
+"text": "I think 他 is ok",
+"a": "ja",
+"b": "ko",
+"last": "ja",
+"out": "ko"
+},
+{
+"code": "<|nospeech|>",
+"text": "I think 他 is ok",
+"a": "ja",
+"b": "ko",
+"last": "ko",
+"out": "ja"
+},
+{
 "code": "",
 "text": "你好",
 "a": "ja",
@@ -12927,6 +15879,78 @@
 {
 "code": "",
 "text": "123",
+"a": "ja",
+"b": "ko",
+"last": "ko",
+"out": "ja"
+},
+{
+"code": "",
+"text": "我觉得这个 presentation 不错",
+"a": "ja",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "",
+"text": "我觉得这个 presentation 不错",
+"a": "ja",
+"b": "ko",
+"last": "ja",
+"out": "ko"
+},
+{
+"code": "",
+"text": "我觉得这个 presentation 不错",
+"a": "ja",
+"b": "ko",
+"last": "ko",
+"out": "ja"
+},
+{
+"code": "",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "ja",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "ja",
+"b": "ko",
+"last": "ja",
+"out": "ko"
+},
+{
+"code": "",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "ja",
+"b": "ko",
+"last": "ko",
+"out": "ja"
+},
+{
+"code": "",
+"text": "I think 他 is ok",
+"a": "ja",
+"b": "ko",
+"last": null,
+"out": "ko"
+},
+{
+"code": "",
+"text": "I think 他 is ok",
+"a": "ja",
+"b": "ko",
+"last": "ja",
+"out": "ko"
+},
+{
+"code": "",
+"text": "I think 他 is ok",
 "a": "ja",
 "b": "ko",
 "last": "ko",
@@ -13101,6 +16125,78 @@
 "out": "zh"
 },
 {
+"code": "<|zh|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "hi",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "hi",
+"last": "hi",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "hi",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "hi",
+"last": "hi",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "hi",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "hi",
+"last": "hi",
+"out": "zh"
+},
+{
 "code": "<|en|>",
 "text": "你好",
 "a": "zh",
@@ -13269,6 +16365,78 @@
 "out": "hi"
 },
 {
+"code": "<|en|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "hi",
+"last": null,
+"out": "hi"
+},
+{
+"code": "<|en|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"out": "hi"
+},
+{
+"code": "<|en|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "hi",
+"last": "hi",
+"out": "hi"
+},
+{
+"code": "<|en|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "hi",
+"last": null,
+"out": "hi"
+},
+{
+"code": "<|en|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"out": "hi"
+},
+{
+"code": "<|en|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "hi",
+"last": "hi",
+"out": "hi"
+},
+{
+"code": "<|en|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "hi",
+"last": null,
+"out": "hi"
+},
+{
+"code": "<|en|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"out": "hi"
+},
+{
+"code": "<|en|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "hi",
+"last": "hi",
+"out": "hi"
+},
+{
 "code": "<|ja|>",
 "text": "你好",
 "a": "zh",
@@ -13437,6 +16605,78 @@
 "out": "hi"
 },
 {
+"code": "<|ja|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "hi",
+"last": null,
+"out": "hi"
+},
+{
+"code": "<|ja|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"out": "hi"
+},
+{
+"code": "<|ja|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "hi",
+"last": "hi",
+"out": "hi"
+},
+{
+"code": "<|ja|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "hi",
+"last": null,
+"out": "hi"
+},
+{
+"code": "<|ja|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"out": "hi"
+},
+{
+"code": "<|ja|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "hi",
+"last": "hi",
+"out": "hi"
+},
+{
+"code": "<|ja|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "hi",
+"last": null,
+"out": "hi"
+},
+{
+"code": "<|ja|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"out": "hi"
+},
+{
+"code": "<|ja|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "hi",
+"last": "hi",
+"out": "hi"
+},
+{
 "code": "<|ko|>",
 "text": "你好",
 "a": "zh",
@@ -13605,6 +16845,78 @@
 "out": "hi"
 },
 {
+"code": "<|ko|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "hi",
+"last": null,
+"out": "hi"
+},
+{
+"code": "<|ko|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"out": "hi"
+},
+{
+"code": "<|ko|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "hi",
+"last": "hi",
+"out": "hi"
+},
+{
+"code": "<|ko|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "hi",
+"last": null,
+"out": "hi"
+},
+{
+"code": "<|ko|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"out": "hi"
+},
+{
+"code": "<|ko|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "hi",
+"last": "hi",
+"out": "hi"
+},
+{
+"code": "<|ko|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "hi",
+"last": null,
+"out": "hi"
+},
+{
+"code": "<|ko|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"out": "hi"
+},
+{
+"code": "<|ko|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "hi",
+"last": "hi",
+"out": "hi"
+},
+{
 "code": "<|yue|>",
 "text": "你好",
 "a": "zh",
@@ -13773,6 +17085,78 @@
 "out": "zh"
 },
 {
+"code": "<|yue|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "hi",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "hi",
+"last": "hi",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "hi",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "hi",
+"last": "hi",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "hi",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "hi",
+"last": "hi",
+"out": "zh"
+},
+{
 "code": "<|nospeech|>",
 "text": "你好",
 "a": "zh",
@@ -13941,6 +17325,78 @@
 "out": "hi"
 },
 {
+"code": "<|nospeech|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "hi",
+"last": null,
+"out": "hi"
+},
+{
+"code": "<|nospeech|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"out": "hi"
+},
+{
+"code": "<|nospeech|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "hi",
+"last": "hi",
+"out": "hi"
+},
+{
+"code": "<|nospeech|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "hi",
+"last": null,
+"out": "hi"
+},
+{
+"code": "<|nospeech|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"out": "hi"
+},
+{
+"code": "<|nospeech|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "hi",
+"last": "hi",
+"out": "hi"
+},
+{
+"code": "<|nospeech|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "hi",
+"last": null,
+"out": "hi"
+},
+{
+"code": "<|nospeech|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"out": "hi"
+},
+{
+"code": "<|nospeech|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "hi",
+"last": "hi",
+"out": "hi"
+},
+{
 "code": "",
 "text": "你好",
 "a": "zh",
@@ -14103,6 +17559,78 @@
 {
 "code": "",
 "text": "123",
+"a": "zh",
+"b": "hi",
+"last": "hi",
+"out": "hi"
+},
+{
+"code": "",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "hi",
+"last": null,
+"out": "hi"
+},
+{
+"code": "",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"out": "hi"
+},
+{
+"code": "",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "hi",
+"last": "hi",
+"out": "hi"
+},
+{
+"code": "",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "hi",
+"last": null,
+"out": "hi"
+},
+{
+"code": "",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"out": "hi"
+},
+{
+"code": "",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "hi",
+"last": "hi",
+"out": "hi"
+},
+{
+"code": "",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "hi",
+"last": null,
+"out": "hi"
+},
+{
+"code": "",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "hi",
+"last": "zh",
+"out": "hi"
+},
+{
+"code": "",
+"text": "I think 他 is ok",
 "a": "zh",
 "b": "hi",
 "last": "hi",
@@ -14277,6 +17805,78 @@
 "out": "zh"
 },
 {
+"code": "<|zh|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ms",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ms",
+"last": "ms",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ms",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ms",
+"last": "ms",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ms",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|zh|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ms",
+"last": "ms",
+"out": "zh"
+},
+{
 "code": "<|en|>",
 "text": "你好",
 "a": "zh",
@@ -14445,6 +18045,78 @@
 "out": "ms"
 },
 {
+"code": "<|en|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "<|en|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"out": "ms"
+},
+{
+"code": "<|en|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
+"code": "<|en|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "<|en|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"out": "ms"
+},
+{
+"code": "<|en|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
+"code": "<|en|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "<|en|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"out": "ms"
+},
+{
+"code": "<|en|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
 "code": "<|ja|>",
 "text": "你好",
 "a": "zh",
@@ -14613,6 +18285,78 @@
 "out": "ms"
 },
 {
+"code": "<|ja|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "<|ja|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"out": "ms"
+},
+{
+"code": "<|ja|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
+"code": "<|ja|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "<|ja|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"out": "ms"
+},
+{
+"code": "<|ja|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
+"code": "<|ja|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "<|ja|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"out": "ms"
+},
+{
+"code": "<|ja|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
 "code": "<|ko|>",
 "text": "你好",
 "a": "zh",
@@ -14781,6 +18525,78 @@
 "out": "ms"
 },
 {
+"code": "<|ko|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "<|ko|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"out": "ms"
+},
+{
+"code": "<|ko|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
+"code": "<|ko|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "<|ko|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"out": "ms"
+},
+{
+"code": "<|ko|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
+"code": "<|ko|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "<|ko|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"out": "ms"
+},
+{
+"code": "<|ko|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
 "code": "<|yue|>",
 "text": "你好",
 "a": "zh",
@@ -14949,6 +18765,78 @@
 "out": "zh"
 },
 {
+"code": "<|yue|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ms",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ms",
+"last": "ms",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ms",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ms",
+"last": "ms",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ms",
+"last": null,
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"out": "zh"
+},
+{
+"code": "<|yue|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ms",
+"last": "ms",
+"out": "zh"
+},
+{
 "code": "<|nospeech|>",
 "text": "你好",
 "a": "zh",
@@ -15117,6 +19005,78 @@
 "out": "ms"
 },
 {
+"code": "<|nospeech|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "<|nospeech|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"out": "ms"
+},
+{
+"code": "<|nospeech|>",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
+"code": "<|nospeech|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "<|nospeech|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"out": "ms"
+},
+{
+"code": "<|nospeech|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
+"code": "<|nospeech|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "<|nospeech|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"out": "ms"
+},
+{
+"code": "<|nospeech|>",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
 "code": "",
 "text": "你好",
 "a": "zh",
@@ -15279,6 +19239,78 @@
 {
 "code": "",
 "text": "123",
+"a": "zh",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
+"code": "",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"out": "ms"
+},
+{
+"code": "",
+"text": "我觉得这个 presentation 不错",
+"a": "zh",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
+"code": "",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"out": "ms"
+},
+{
+"code": "",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "zh",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
+"code": "",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "",
+"text": "I think 他 is ok",
+"a": "zh",
+"b": "ms",
+"last": "zh",
+"out": "ms"
+},
+{
+"code": "",
+"text": "I think 他 is ok",
 "a": "zh",
 "b": "ms",
 "last": "ms",
@@ -15447,6 +19479,78 @@
 {
 "code": "<|zh|>",
 "text": "123",
+"a": "en",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
+"code": "<|zh|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "<|zh|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ms",
+"last": "en",
+"out": "ms"
+},
+{
+"code": "<|zh|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
+"code": "<|zh|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "<|zh|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ms",
+"last": "en",
+"out": "ms"
+},
+{
+"code": "<|zh|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
+"code": "<|zh|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "<|zh|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ms",
+"last": "en",
+"out": "ms"
+},
+{
+"code": "<|zh|>",
+"text": "I think 他 is ok",
 "a": "en",
 "b": "ms",
 "last": "ms",
@@ -15621,6 +19725,78 @@
 "out": "en"
 },
 {
+"code": "<|en|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ms",
+"last": null,
+"out": "en"
+},
+{
+"code": "<|en|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ms",
+"last": "en",
+"out": "en"
+},
+{
+"code": "<|en|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ms",
+"last": "ms",
+"out": "en"
+},
+{
+"code": "<|en|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ms",
+"last": null,
+"out": "en"
+},
+{
+"code": "<|en|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ms",
+"last": "en",
+"out": "en"
+},
+{
+"code": "<|en|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ms",
+"last": "ms",
+"out": "en"
+},
+{
+"code": "<|en|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ms",
+"last": null,
+"out": "en"
+},
+{
+"code": "<|en|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ms",
+"last": "en",
+"out": "en"
+},
+{
+"code": "<|en|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ms",
+"last": "ms",
+"out": "en"
+},
+{
 "code": "<|ja|>",
 "text": "你好",
 "a": "en",
@@ -15789,6 +19965,78 @@
 "out": "ms"
 },
 {
+"code": "<|ja|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "<|ja|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ms",
+"last": "en",
+"out": "ms"
+},
+{
+"code": "<|ja|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
+"code": "<|ja|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "<|ja|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ms",
+"last": "en",
+"out": "ms"
+},
+{
+"code": "<|ja|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
+"code": "<|ja|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "<|ja|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ms",
+"last": "en",
+"out": "ms"
+},
+{
+"code": "<|ja|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
 "code": "<|ko|>",
 "text": "你好",
 "a": "en",
@@ -15957,6 +20205,78 @@
 "out": "ms"
 },
 {
+"code": "<|ko|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "<|ko|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ms",
+"last": "en",
+"out": "ms"
+},
+{
+"code": "<|ko|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
+"code": "<|ko|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "<|ko|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ms",
+"last": "en",
+"out": "ms"
+},
+{
+"code": "<|ko|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
+"code": "<|ko|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "<|ko|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ms",
+"last": "en",
+"out": "ms"
+},
+{
+"code": "<|ko|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
 "code": "<|yue|>",
 "text": "你好",
 "a": "en",
@@ -16125,6 +20445,78 @@
 "out": "ms"
 },
 {
+"code": "<|yue|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "<|yue|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ms",
+"last": "en",
+"out": "ms"
+},
+{
+"code": "<|yue|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
+"code": "<|yue|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "<|yue|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ms",
+"last": "en",
+"out": "ms"
+},
+{
+"code": "<|yue|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
+"code": "<|yue|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "<|yue|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ms",
+"last": "en",
+"out": "ms"
+},
+{
+"code": "<|yue|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
 "code": "<|nospeech|>",
 "text": "你好",
 "a": "en",
@@ -16293,6 +20685,78 @@
 "out": "ms"
 },
 {
+"code": "<|nospeech|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "<|nospeech|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ms",
+"last": "en",
+"out": "ms"
+},
+{
+"code": "<|nospeech|>",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
+"code": "<|nospeech|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "<|nospeech|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ms",
+"last": "en",
+"out": "ms"
+},
+{
+"code": "<|nospeech|>",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
+"code": "<|nospeech|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "<|nospeech|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ms",
+"last": "en",
+"out": "ms"
+},
+{
+"code": "<|nospeech|>",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
 "code": "",
 "text": "你好",
 "a": "en",
@@ -16455,6 +20919,78 @@
 {
 "code": "",
 "text": "123",
+"a": "en",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
+"code": "",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ms",
+"last": "en",
+"out": "ms"
+},
+{
+"code": "",
+"text": "我觉得这个 presentation 不错",
+"a": "en",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
+"code": "",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ms",
+"last": "en",
+"out": "ms"
+},
+{
+"code": "",
+"text": "You have sister 有兄弟姐妹吗",
+"a": "en",
+"b": "ms",
+"last": "ms",
+"out": "ms"
+},
+{
+"code": "",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ms",
+"last": null,
+"out": "ms"
+},
+{
+"code": "",
+"text": "I think 他 is ok",
+"a": "en",
+"b": "ms",
+"last": "en",
+"out": "ms"
+},
+{
+"code": "",
+"text": "I think 他 is ok",
 "a": "en",
 "b": "ms",
 "last": "ms",
@@ -48981,7 +53517,7 @@
 "a": "zh",
 "b": "en",
 "last": null,
-"out": "en"
+"out": "zh"
 },
 {
 "code": "<|en|>",
@@ -49008,7 +53544,7 @@
 "a": "zh",
 "b": "en",
 "last": null,
-"out": "en"
+"out": "zh"
 },
 {
 "code": "<|en|>",
@@ -49035,7 +53571,7 @@
 "a": "zh",
 "b": "en",
 "last": null,
-"out": "en"
+"out": "zh"
 },
 {
 "code": "<|en|>",
@@ -49062,7 +53598,7 @@
 "a": "zh",
 "b": "en",
 "last": null,
-"out": "en"
+"out": "zh"
 },
 {
 "code": "<|en|>",
@@ -49089,7 +53625,7 @@
 "a": "zh",
 "b": "en",
 "last": null,
-"out": "en"
+"out": "zh"
 },
 {
 "code": "<|en|>",
@@ -49116,7 +53652,7 @@
 "a": "zh",
 "b": "en",
 "last": null,
-"out": "en"
+"out": "zh"
 },
 {
 "code": "<|en|>",
@@ -49143,7 +53679,7 @@
 "a": "zh",
 "b": "en",
 "last": null,
-"out": "en"
+"out": "zh"
 },
 {
 "code": "<|en|>",
@@ -49170,7 +53706,7 @@
 "a": "zh",
 "b": "en",
 "last": null,
-"out": "en"
+"out": "zh"
 },
 {
 "code": "<|en|>",
@@ -49197,7 +53733,7 @@
 "a": "zh",
 "b": "en",
 "last": null,
-"out": "en"
+"out": "zh"
 },
 {
 "code": "<|en|>",
@@ -49224,7 +53760,7 @@
 "a": "zh",
 "b": "en",
 "last": null,
-"out": "en"
+"out": "zh"
 },
 {
 "code": "<|en|>",
@@ -49251,7 +53787,7 @@
 "a": "zh",
 "b": "en",
 "last": null,
-"out": "en"
+"out": "zh"
 },
 {
 "code": "<|en|>",
@@ -49278,7 +53814,7 @@
 "a": "zh",
 "b": "en",
 "last": null,
-"out": "en"
+"out": "zh"
 },
 {
 "code": "<|en|>",
@@ -49305,7 +53841,7 @@
 "a": "zh",
 "b": "en",
 "last": null,
-"out": "en"
+"out": "zh"
 },
 {
 "code": "<|en|>",
@@ -49332,7 +53868,7 @@
 "a": "zh",
 "b": "en",
 "last": null,
-"out": "en"
+"out": "zh"
 },
 {
 "code": "<|en|>",

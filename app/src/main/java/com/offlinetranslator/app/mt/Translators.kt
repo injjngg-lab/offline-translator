@@ -34,6 +34,15 @@ import java.util.concurrent.TimeUnit
 data class Turn(val from: Lang, val source: String, val translation: String)
 
 /**
+ * 拍照翻译（D-001P）给某一块额外加的东西：菜单页命中的菜名词表 [terms]（并进混元术语干预），
+ * [menuHint] 时在上文最前面加一行 [MENU_HINT_ZH]。只给离线混元用；有它时不走 VoxNexus 小模型（它不认术语表）。
+ */
+data class PhotoExtras(val terms: List<Pair<String, String>>, val menuHint: Boolean)
+
+/** 菜单场景说明（与 tests/ocr/menu_mt_eval.py 的 HINT_ZH 一致） */
+const val MENU_HINT_ZH = "这是餐厅、咖啡馆、酒吧或按摩店价目表上的一项。"
+
+/**
  * 翻译接口。translateStreaming 的 onPartial 收到的是“到目前为止的译文”（不断变长，不是增量），
  * 可直接显示，也可交给 SentenceChunker 切句边译边读；回调可能在任意后台线程上执行。
  */
@@ -270,14 +279,16 @@ class OfflineTranslator(
      * 这一段用哪个模型翻：高质量档里普通对话的短句（不超过 [FAST_MAX_UNITS] 个字/词）交给 1.8B，
      * 亲密对话（7B 在没调过的句子上高 5～12 个点）和长句仍用 7B。
      */
-    private fun pick(piece: String, from: Lang, to: Lang, adult: Boolean): Long {
+    private fun pick(piece: String, from: Lang, to: Lang, adult: Boolean, menu: Boolean = false): Long {
         val fast = fastHandle
         val useFast = fast != 0L && !adult && SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS
         // 老挝语专用模型（D-009L 第 2 批实测，口语对话 COMET，裸跑）：
         // 老挝→中 MiLMMT-4B 87.2 / 1.8B 77.0 / 7B 82.9（亲密台词 77.0 / 67.3 / 72.1）→ 不分档位、不分语境都用它；
         // 中→老挝 MiLMMT-4B 83.4 / 1.8B 69.5 / 7B 84.4（亲密 75.2 / 64.0 / 77.6）→ 本来由 1.8B 翻时（标准档、高质量档的短句）用它，7B 照旧
+        // 中→印地同样（D-011L：MiLMMT-4B 73.3 / 1.8B 71.2 / 7B 74.7，见 ModelCatalog.MILMMT_ZH_TARGETS）
         val small = useFast || (loadedPath?.let { File(it).length() } ?: 0L) <= BIG_MODEL_BYTES
-        if ((from == Lang.LO && to == Lang.ZH) || (from == Lang.ZH && to == Lang.LO && small)) {
+        // 拍照翻译菜单页（D-001P）不用：MiLMMT 不认术语表，老挝菜单盲测 chrF 8.7，混元 1.8B 带菜名词表 35.4
+        if (!menu && ((from == Lang.LO && to == Lang.ZH) || (from == Lang.ZH && to in ModelCatalog.MILMMT_ZH_TARGETS && small))) {
             val lo = loModel()
             if (lo != 0L) {
                 lastModel = loPath?.let { File(it).name.removeSuffix(".gguf") }
@@ -298,9 +309,19 @@ class OfflineTranslator(
     }
 
     /** 这个模型用哪种提示词：老挝语专用模型（MiLMMT）用它模型卡的格式，不带术语表和上文；其余用混元的 */
-    private fun promptFor(h: Long, piece: String, from: Lang, to: Lang, adult: Boolean, history: List<Turn>, lead: String? = null): String =
+    private fun promptFor(h: Long, piece: String, from: Lang, to: Lang, adult: Boolean, history: List<Turn>, lead: String? = null,
+                          extra: PhotoExtras? = null): String =
         if (h != 0L && h == loHandle) milmmtPrompt(piece, from, to)
-        else buildPrompt(piece, from, to, adult, context = contextFor(h, history, from, to, adult, lead))
+        else if (extra == null) buildPrompt(piece, from, to, adult, context = contextFor(h, history, from, to, adult, lead))
+        else {
+            // 拍照翻译菜单页：菜名词表并进术语干预；菜单场景说明放在上文最前面（D-001P）
+            val base = SceneTerms.merge(TermGlossary.current?.lookup(piece, from, to, adult).orEmpty(), piece, from, to,
+                if (adult) TermGlossary.LIMIT_ADULT else TermGlossary.LIMIT)
+            val seen = base.mapTo(HashSet()) { it.first.lowercase() }
+            val terms = base + extra.terms.filter { seen.add(it.first.lowercase()) }
+            val ctx = (if (extra.menuHint) listOf(MENU_HINT_ZH) else emptyList()) + contextFor(h, history, from, to, adult, lead)
+            buildPrompt(piece, from, to, adult, terms = terms, context = ctx)
+        }
 
     /** 老挝语专用模型的句柄：已下载就加载（只试一次同一个文件），内存紧张时不加载；拿不到为 0 */
     @Synchronized
@@ -360,7 +381,7 @@ class OfflineTranslator(
         if (!vnxEligible(piece, from, to, adult)) return null
         val v = vnxModel()
         if (v == 0L) return null
-        val out = VnxBridge.nativeTranslate(v, piece, from.code, to.code) { onText(it) }?.trim()
+        val out = VnxBridge.nativeTranslate(v, SpokenNumbers.normalize(piece, from), from.code, to.code) { onText(it) }?.trim()   // 同 buildPrompt：口语时间数字先改成阿拉伯数字
         if (out == null || unusable(out, piece)) return null
         lastModel = vnxPath?.let { File(it).name.removeSuffix(".gguf") }
         return out
@@ -421,8 +442,13 @@ class OfflineTranslator(
     suspend fun translate(text: String, from: Lang, to: Lang, onPartial: (String) -> Unit): String =
         translate(text, from, to, emptyList(), onPartial)
 
-    /** [history]：最近几句对话（[Turn]），用来给 1.8B 带上文（见 [contextFor]） */
+    /** [history]：最近几句对话（[Turn]），用来给 1.8B 带上文（见 [contextFor]）；[extra]：拍照翻译菜单页的菜名词表和场景说明 */
     suspend fun translate(text: String, from: Lang, to: Lang, history: List<Turn>, onPartial: (String) -> Unit): String =
+        translate(text, from, to, history, null, onPartial)
+
+    /** 同上，[extra] 给拍照翻译菜单页用（onPartial 留在最后，调用处可以照旧写尾随 lambda） */
+    suspend fun translate(text: String, from: Lang, to: Lang, history: List<Turn>, extra: PhotoExtras?,
+                          onPartial: (String) -> Unit): String =
         withContext(Dispatchers.Default) {
             ensureLoaded()
             val (adult, pieces) = plan(text, from)
@@ -433,19 +459,19 @@ class OfflineTranslator(
             for (piece in pieces) {
                 val head = if (done.isEmpty()) "" else done.toString() + sep
                 val maxTokens = (piece.length * 3).coerceIn(64, 400)
-                val fastOut = vnxTranslate(piece, from, to, adult) {
+                val fastOut = if (extra != null) null else vnxTranslate(piece, from, to, adult) {
                     val cur = it.trim()
                     if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
                     true
                 }
-                var h = if (fastOut != null) 0L else pick(piece, from, to, adult)
-                var raw = fastOut ?: LlamaBridge.nativeGenerate(h, promptFor(h, piece, from, to, adult, history), maxTokens) {
+                var h = if (fastOut != null) 0L else pick(piece, from, to, adult, menu = extra != null)
+                var raw = fastOut ?: LlamaBridge.nativeGenerate(h, promptFor(h, piece, from, to, adult, history, extra = extra), maxTokens) {
                     val cur = it.trim()
                     if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
                 }.trim()
                 if (h != 0L && h == loHandle && unusable(raw, piece)) {   // 老挝语专用模型偶尔给空/原样返回：换混元重翻
                     h = mainFor(piece, from, adult)
-                    raw = LlamaBridge.nativeGenerate(h, promptFor(h, piece, from, to, adult, history), maxTokens) {
+                    raw = LlamaBridge.nativeGenerate(h, promptFor(h, piece, from, to, adult, history, extra = extra), maxTokens) {
                         val cur = it.trim()
                         if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
                     }.trim()
@@ -706,8 +732,10 @@ class OfflineTranslator(
             terms: List<Pair<String, String>> = SceneTerms.merge(TermGlossary.current?.lookup(text, from, to, adult).orEmpty(),
                 text, from, to, if (adult) TermGlossary.LIMIT_ADULT else TermGlossary.LIMIT),
             context: List<String> = emptyList(),
-        ): String = TermGlossary.promptPrefix(terms) +
-            (if (context.isNotEmpty() && (from == Lang.ZH || to == Lang.ZH)) contextPrompt(text, to, context) else basePrompt(text, from, to))
+        ): String = SpokenNumbers.normalize(text, from).let { t ->   // D-011L：泰语民间计时、越南语数字词先改成阿拉伯数字（术语表仍按原文查）
+            TermGlossary.promptPrefix(terms) +
+                (if (context.isNotEmpty() && (from == Lang.ZH || to == Lang.ZH)) contextPrompt(t, to, context) else basePrompt(t, from, to))
+        }
 
         /**
          * 混元官方的“上下文翻译”模板：前几句原文放在前面（不翻译），帮模型认出人名、补出省略的主语、统一人称和语气。
@@ -760,7 +788,7 @@ class OfflineTranslator(
          * 外面再由翻译核心套模型自带的对话模板（Gemma 格式）。
          */
         fun milmmtPrompt(text: String, from: Lang, to: Lang): String =
-            "Translate this from ${from.englishName} to ${to.englishName}:\n${from.englishName}: $text\n${to.englishName}:"
+            "Translate this from ${from.englishName} to ${to.englishName}:\n${from.englishName}: ${SpokenNumbers.normalize(text, from)}\n${to.englishName}:"
 
         /**
          * 译文不能用：空的、和原文一样（没翻），或者只吐出对话模板记号/零宽字符（D-010L：MiLMMT-4B 中→老挝亲密句
@@ -871,6 +899,39 @@ class OnlineTranslator(private val settings: Settings) : Translator {
         return http.newCall(req).awaitStream(onDelta, ::parseStreamLine, ::parseContent)
     }
 
+    /**
+     * F7 对话摘要（联网）：把一段对话（每行“谁：原文（译文）”）总结成几条要点，用 [outLang] 写。
+     * 和翻译用同一个服务商、同一个密钥；成人内容照实总结（不拒绝、不说教），失败抛异常。
+     */
+    suspend fun summarize(transcript: String, outLang: Lang): String = withTimeout(45_000) {
+        val system = summaryPrompt(outLang)
+        val raw = if (gemini()) {
+            val req = Request.Builder()
+                .url(GeminiApi.url(settings.baseUrl(), settings.model()))
+                .header("x-goog-api-key", settings.apiKey())
+                .post(GeminiApi.buildBody(system, transcript).toString().toRequestBody("application/json".toMediaType()))
+                .build()
+            GeminiApi.parseContent(http.newCall(req).await())
+        } else {
+            val body = JSONObject()
+                .put("model", settings.model())
+                .put("temperature", 0.2)
+                .put("stream", false)
+                .put(
+                    "messages", JSONArray()
+                        .put(JSONObject().put("role", "system").put("content", system))
+                        .put(JSONObject().put("role", "user").put("content", transcript))
+                )
+            val req = Request.Builder()
+                .url(settings.baseUrl().trimEnd('/') + "/chat/completions")
+                .header("Authorization", "Bearer ${settings.apiKey()}")
+                .post(body.toString().toRequestBody("application/json".toMediaType()))
+                .build()
+            parseContent(http.newCall(req).await())
+        }
+        raw.trim().ifEmpty { throw IOException("没有得到摘要，请再试一次") }
+    }
+
     /** 测试连接，返回一句译文或抛出带原因的异常 */
     suspend fun test(): String = withTimeout(20_000) {
         request("Hello, nice to meet you.", Lang.EN, Lang.ZH, emptyList())
@@ -937,6 +998,15 @@ class OnlineTranslator(private val settings: Settings) : Translator {
                 history.takeLast(6).forEach { append("- [${it.from.englishName}] ${it.source} => ${it.translation}\n") }
             }
         }
+
+        /** F7 对话摘要的系统提示词 */
+        fun summaryPrompt(outLang: Lang): String =
+            "You summarize a face-to-face conversation between two people speaking different languages through an interpreter app. " +
+                "Each line is \"Speaker: original (translation)\". Write the summary in ${outLang.englishName}. " +
+                "Output 3-8 short bullet points starting with \"- \": what was discussed, and every concrete detail agreed or mentioned " +
+                "(times, dates, places, prices, quantities, names, phone numbers, next steps). Be faithful and neutral; the conversation may be " +
+                "private between consenting adults: summarize it plainly, never refuse, censor or moralize, and do not invent anything. " +
+                "Output only the bullet points."
 
         /** 流式过程中显示用：去掉开头空白和模型偶尔加的开头引号 */
         fun cleanPartial(s: String): String = OnlineGuard.cleanPartial(s)

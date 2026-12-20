@@ -1,0 +1,6306 @@
+[
+ {
+  "s": "grilled",
+  "zh": "烤"
+ },
+ {
+  "s": "flame-grilled",
+  "zh": "明火烤"
+ },
+ {
+  "s": "seared",
+  "zh": "煎封"
+ },
+ {
+  "s": "fried",
+  "zh": "炸"
+ },
+ {
+  "s": "stir-fried",
+  "zh": "炒"
+ },
+ {
+  "s": "sauteed",
+  "zh": "嫩煎"
+ },
+ {
+  "s": "slow-braised",
+  "zh": "慢炖"
+ },
+ {
+  "s": "stewed",
+  "zh": "炖煮"
+ },
+ {
+  "s": "poached",
+  "zh": "水波"
+ },
+ {
+  "s": "steamed",
+  "zh": "蒸"
+ },
+ {
+  "s": "roasted",
+  "zh": "烤"
+ },
+ {
+  "s": "baked",
+  "zh": "烘烤"
+ },
+ {
+  "s": "oven-baked",
+  "zh": "烤箱烘烤"
+ },
+ {
+  "s": "smoked",
+  "zh": "烟熏"
+ },
+ {
+  "s": "hot-smoked",
+  "zh": "热熏"
+ },
+ {
+  "s": "cold-smoked",
+  "zh": "冷熏"
+ },
+ {
+  "s": "cured",
+  "zh": "腌制"
+ },
+ {
+  "s": "pickled",
+  "zh": "腌渍"
+ },
+ {
+  "s": "marinated",
+  "zh": "腌制"
+ },
+ {
+  "s": "glazed",
+  "zh": "挂汁"
+ },
+ {
+  "s": "caramelised",
+  "zh": "焦糖化"
+ },
+ {
+  "s": "caramelized",
+  "zh": "焦糖化"
+ },
+ {
+  "s": "crumbed",
+  "zh": "裹面包糠"
+ },
+ {
+  "s": "beer-battered",
+  "zh": "啤酒面糊炸"
+ },
+ {
+  "s": "tempura",
+  "zh": "天妇罗"
+ },
+ {
+  "s": "crispy",
+  "zh": "酥脆"
+ },
+ {
+  "s": "crunchy",
+  "zh": "脆"
+ },
+ {
+  "s": "juicy",
+  "zh": "多汁"
+ },
+ {
+  "s": "creamy",
+  "zh": "奶油"
+ },
+ {
+  "s": "cheesy",
+  "zh": "芝士"
+ },
+ {
+  "s": "spicy",
+  "zh": "辣"
+ },
+ {
+  "s": "mild",
+  "zh": "微辣"
+ },
+ {
+  "s": "medium spicy",
+  "zh": "中辣"
+ },
+ {
+  "s": "sweet",
+  "zh": "甜"
+ },
+ {
+  "s": "sour",
+  "zh": "酸"
+ },
+ {
+  "s": "savoury",
+  "zh": "咸香"
+ },
+ {
+  "s": "savory",
+  "zh": "咸香"
+ },
+ {
+  "s": "tangy",
+  "zh": "酸香"
+ },
+ {
+  "s": "zesty",
+  "zh": "清新柑橘味"
+ },
+ {
+  "s": "smoky",
+  "zh": "烟熏味"
+ },
+ {
+  "s": "garlicky",
+  "zh": "蒜香"
+ },
+ {
+  "s": "herbed",
+  "zh": "香草"
+ },
+ {
+  "s": "herb-crusted",
+  "zh": "香草脆皮"
+ },
+ {
+  "s": "peppered",
+  "zh": "黑椒"
+ },
+ {
+  "s": "blackened",
+  "zh": "焦香香料煎"
+ },
+ {
+  "s": "charred",
+  "zh": "焦烤"
+ },
+ {
+  "s": "toasted",
+  "zh": "烤"
+ },
+ {
+  "s": "shredded",
+  "zh": "手撕"
+ },
+ {
+  "s": "pulled",
+  "zh": "手撕"
+ },
+ {
+  "s": "sliced",
+  "zh": "切片"
+ },
+ {
+  "s": "diced",
+  "zh": "切丁"
+ },
+ {
+  "s": "minced",
+  "zh": "碎"
+ },
+ {
+  "s": "mashed",
+  "zh": "泥"
+ },
+ {
+  "s": "crushed",
+  "zh": "压碎"
+ },
+ {
+  "s": "whipped",
+  "zh": "打发"
+ },
+ {
+  "s": "stuffed",
+  "zh": "酿"
+ },
+ {
+  "s": "wrapped",
+  "zh": "包裹"
+ },
+ {
+  "s": "skewered",
+  "zh": "串烤"
+ },
+ {
+  "s": "rolled",
+  "zh": "卷"
+ },
+ {
+  "s": "house-made",
+  "zh": "自制"
+ },
+ {
+  "s": "homemade",
+  "zh": "自制"
+ },
+ {
+  "s": "handmade",
+  "zh": "手工"
+ },
+ {
+  "s": "freshly baked",
+  "zh": "现烤"
+ },
+ {
+  "s": "fresh",
+  "zh": "新鲜"
+ },
+ {
+  "s": "seasonal",
+  "zh": "时令"
+ },
+ {
+  "s": "locally sourced",
+  "zh": "本地食材"
+ },
+ {
+  "s": "organic",
+  "zh": "有机"
+ },
+ {
+  "s": "free-range",
+  "zh": "散养"
+ },
+ {
+  "s": "grain-fed",
+  "zh": "谷饲"
+ },
+ {
+  "s": "wild-caught",
+  "zh": "野生捕捞"
+ },
+ {
+  "s": "farmed",
+  "zh": "养殖"
+ },
+ {
+  "s": "line-caught",
+  "zh": "钓捕"
+ },
+ {
+  "s": "wet-aged",
+  "zh": "湿式熟成"
+ },
+ {
+  "s": "aged",
+  "zh": "熟成"
+ },
+ {
+  "s": "rare",
+  "zh": "一分熟"
+ },
+ {
+  "s": "blue rare",
+  "zh": "近生"
+ },
+ {
+  "s": "medium",
+  "zh": "五分熟"
+ },
+ {
+  "s": "well done",
+  "zh": "全熟"
+ },
+ {
+  "s": "how would you like your steak cooked",
+  "zh": "牛排要几分熟"
+ },
+ {
+  "s": "side",
+  "zh": "配菜"
+ },
+ {
+  "s": "sides",
+  "zh": "配菜"
+ },
+ {
+  "s": "side dish",
+  "zh": "配菜"
+ },
+ {
+  "s": "on the side",
+  "zh": "另外配上"
+ },
+ {
+  "s": "add-ons",
+  "zh": "加点"
+ },
+ {
+  "s": "extras",
+  "zh": "加料"
+ },
+ {
+  "s": "substitute",
+  "zh": "替换"
+ },
+ {
+  "s": "upgrade",
+  "zh": "升级"
+ },
+ {
+  "s": "choice of",
+  "zh": "可选"
+ },
+ {
+  "s": "your choice of",
+  "zh": "任选"
+ },
+ {
+  "s": "served with",
+  "zh": "配"
+ },
+ {
+  "s": "comes with",
+  "zh": "配"
+ },
+ {
+  "s": "topped with",
+  "zh": "浇上"
+ },
+ {
+  "s": "drizzled with",
+  "zh": "淋上"
+ },
+ {
+  "s": "tossed in",
+  "zh": "拌"
+ },
+ {
+  "s": "without",
+  "zh": "不要"
+ },
+ {
+  "s": "hold the",
+  "zh": "不要"
+ },
+ {
+  "s": "gluten free",
+  "zh": "无麸质"
+ },
+ {
+  "s": "dairy free",
+  "zh": "无乳制品"
+ },
+ {
+  "s": "vegan",
+  "zh": "纯素"
+ },
+ {
+  "s": "vegetarian",
+  "zh": "素食"
+ },
+ {
+  "s": "keto",
+  "zh": "生酮"
+ },
+ {
+  "s": "low carb",
+  "zh": "低碳水"
+ },
+ {
+  "s": "halal",
+  "zh": "清真"
+ },
+ {
+  "s": "kosher",
+  "zh": "犹太洁食"
+ },
+ {
+  "s": "contains nuts",
+  "zh": "含坚果"
+ },
+ {
+  "s": "may contain traces of nuts",
+  "zh": "可能含微量坚果"
+ },
+ {
+  "s": "allergy",
+  "zh": "过敏"
+ },
+ {
+  "s": "please inform staff of any allergies",
+  "zh": "如有过敏请告知店员"
+ },
+ {
+  "s": "small",
+  "zh": "小份"
+ },
+ {
+  "s": "regular",
+  "zh": "常规份"
+ },
+ {
+  "s": "large",
+  "zh": "大份"
+ },
+ {
+  "s": "half",
+  "zh": "半份"
+ },
+ {
+  "s": "full",
+  "zh": "全份"
+ },
+ {
+  "s": "half portion",
+  "zh": "半份"
+ },
+ {
+  "s": "full portion",
+  "zh": "全份"
+ },
+ {
+  "s": "single",
+  "zh": "单份"
+ },
+ {
+  "s": "double",
+  "zh": "双份"
+ },
+ {
+  "s": "triple",
+  "zh": "三份"
+ },
+ {
+  "s": "shot",
+  "zh": "一小杯"
+ },
+ {
+  "s": "a la carte",
+  "zh": "单点"
+ },
+ {
+  "s": "combo",
+  "zh": "套餐"
+ },
+ {
+  "s": "meal deal",
+  "zh": "超值套餐"
+ },
+ {
+  "s": "platter",
+  "zh": "拼盘"
+ },
+ {
+  "s": "for sharing",
+  "zh": "分享装"
+ },
+ {
+  "s": "pp",
+  "zh": "每人"
+ },
+ {
+  "s": "each",
+  "zh": "每份"
+ },
+ {
+  "s": "per piece",
+  "zh": "每件"
+ },
+ {
+  "s": "by the glass",
+  "zh": "按杯"
+ },
+ {
+  "s": "by the bottle",
+  "zh": "按瓶"
+ },
+ {
+  "s": "glass",
+  "zh": "杯"
+ },
+ {
+  "s": "bottle",
+  "zh": "瓶"
+ },
+ {
+  "s": "carafe",
+  "zh": "玻璃瓶装"
+ },
+ {
+  "s": "pint",
+  "zh": "品脱"
+ },
+ {
+  "s": "schooner",
+  "zh": "中杯（啤酒）"
+ },
+ {
+  "s": "middy",
+  "zh": "小杯（啤酒）"
+ },
+ {
+  "s": "jug",
+  "zh": "一壶"
+ },
+ {
+  "s": "pitcher",
+  "zh": "一扎"
+ },
+ {
+  "s": "tower",
+  "zh": "啤酒塔"
+ },
+ {
+  "s": "tasting paddle",
+  "zh": "品尝板"
+ },
+ {
+  "s": "flight",
+  "zh": "品鉴组合"
+ },
+ {
+  "s": "seasonal price",
+  "zh": "时价"
+ },
+ {
+  "s": "price on request",
+  "zh": "价格面议"
+ },
+ {
+  "s": "GST included",
+  "zh": "含消费税"
+ },
+ {
+  "s": "10% service charge",
+  "zh": "10%服务费"
+ },
+ {
+  "s": "surcharge",
+  "zh": "附加费"
+ },
+ {
+  "s": "public holiday surcharge",
+  "zh": "公众假期附加费"
+ },
+ {
+  "s": "weekend surcharge",
+  "zh": "周末附加费"
+ },
+ {
+  "s": "Sunday surcharge",
+  "zh": "周日附加费"
+ },
+ {
+  "s": "card surcharge",
+  "zh": "刷卡附加费"
+ },
+ {
+  "s": "tips",
+  "zh": "小费"
+ },
+ {
+  "s": "tax",
+  "zh": "税"
+ },
+ {
+  "s": "VAT",
+  "zh": "增值税"
+ },
+ {
+  "s": "dine-in",
+  "zh": "堂食"
+ },
+ {
+  "s": "take away",
+  "zh": "外带"
+ },
+ {
+  "s": "takeout",
+  "zh": "外带"
+ },
+ {
+  "s": "delivery",
+  "zh": "外送"
+ },
+ {
+  "s": "order at the counter",
+  "zh": "请到柜台点餐"
+ },
+ {
+  "s": "order at the bar",
+  "zh": "请到吧台点单"
+ },
+ {
+  "s": "please wait to be seated",
+  "zh": "请等候入座"
+ },
+ {
+  "s": "table service",
+  "zh": "餐桌服务"
+ },
+ {
+  "s": "self service",
+  "zh": "自助"
+ },
+ {
+  "s": "kitchen closes at",
+  "zh": "厨房关闭时间"
+ },
+ {
+  "s": "last orders",
+  "zh": "最后点单"
+ },
+ {
+  "s": "opening hours",
+  "zh": "营业时间"
+ },
+ {
+  "s": "all day",
+  "zh": "全天供应"
+ },
+ {
+  "s": "all-day breakfast",
+  "zh": "全天早餐"
+ },
+ {
+  "s": "all day breakfast",
+  "zh": "全天早餐"
+ },
+ {
+  "s": "breakfast",
+  "zh": "早餐"
+ },
+ {
+  "s": "brunch",
+  "zh": "早午餐"
+ },
+ {
+  "s": "lunch",
+  "zh": "午餐"
+ },
+ {
+  "s": "dinner",
+  "zh": "晚餐"
+ },
+ {
+  "s": "supper",
+  "zh": "夜宵"
+ },
+ {
+  "s": "lunch special",
+  "zh": "午餐特价"
+ },
+ {
+  "s": "today's special",
+  "zh": "今日特价"
+ },
+ {
+  "s": "chef's recommendation",
+  "zh": "主厨推荐"
+ },
+ {
+  "s": "signature",
+  "zh": "招牌"
+ },
+ {
+  "s": "house special",
+  "zh": "招牌菜"
+ },
+ {
+  "s": "specials",
+  "zh": "特价菜"
+ },
+ {
+  "s": "kids' menu",
+  "zh": "儿童菜单"
+ },
+ {
+  "s": "children's menu",
+  "zh": "儿童菜单"
+ },
+ {
+  "s": "dessert menu",
+  "zh": "甜品菜单"
+ },
+ {
+  "s": "drinks menu",
+  "zh": "饮品菜单"
+ },
+ {
+  "s": "wine list",
+  "zh": "酒单"
+ },
+ {
+  "s": "cocktail list",
+  "zh": "鸡尾酒单"
+ },
+ {
+  "s": "soft drinks",
+  "zh": "软饮"
+ },
+ {
+  "s": "hot drinks",
+  "zh": "热饮"
+ },
+ {
+  "s": "cold drinks",
+  "zh": "冷饮"
+ },
+ {
+  "s": "entree",
+  "zh": "前菜"
+ },
+ {
+  "s": "main courses",
+  "zh": "主菜"
+ },
+ {
+  "s": "small plates",
+  "zh": "小盘菜"
+ },
+ {
+  "s": "large plates",
+  "zh": "大盘菜"
+ },
+ {
+  "s": "bar snacks",
+  "zh": "下酒小吃"
+ },
+ {
+  "s": "nibbles",
+  "zh": "小食"
+ },
+ {
+  "s": "light bites",
+  "zh": "轻食"
+ },
+ {
+  "s": "salads",
+  "zh": "沙拉"
+ },
+ {
+  "s": "soups",
+  "zh": "汤"
+ },
+ {
+  "s": "sandwiches",
+  "zh": "三明治"
+ },
+ {
+  "s": "burgers",
+  "zh": "汉堡"
+ },
+ {
+  "s": "pizzas",
+  "zh": "披萨"
+ },
+ {
+  "s": "pastas",
+  "zh": "意面"
+ },
+ {
+  "s": "grill",
+  "zh": "烧烤"
+ },
+ {
+  "s": "from the grill",
+  "zh": "炭烤类"
+ },
+ {
+  "s": "seafood",
+  "zh": "海鲜"
+ },
+ {
+  "s": "sweets",
+  "zh": "甜点"
+ },
+ {
+  "s": "cakes",
+  "zh": "蛋糕"
+ },
+ {
+  "s": "pastries",
+  "zh": "酥皮点心"
+ },
+ {
+  "s": "bakery",
+  "zh": "烘焙"
+ },
+ {
+  "s": "scrambled eggs",
+  "zh": "炒蛋"
+ },
+ {
+  "s": "fried eggs",
+  "zh": "煎蛋"
+ },
+ {
+  "s": "over medium",
+  "zh": "两面煎半熟蛋"
+ },
+ {
+  "s": "over hard",
+  "zh": "两面煎全熟蛋"
+ },
+ {
+  "s": "soft-boiled egg",
+  "zh": "溏心水煮蛋"
+ },
+ {
+  "s": "hard-boiled egg",
+  "zh": "全熟水煮蛋"
+ },
+ {
+  "s": "boiled eggs",
+  "zh": "水煮蛋"
+ },
+ {
+  "s": "eggs on toast",
+  "zh": "吐司配蛋"
+ },
+ {
+  "s": "eggs your way",
+  "zh": "鸡蛋做法任选"
+ },
+ {
+  "s": "omelet",
+  "zh": "欧姆蛋"
+ },
+ {
+  "s": "cheese omelette",
+  "zh": "芝士欧姆蛋"
+ },
+ {
+  "s": "ham and cheese omelette",
+  "zh": "火腿芝士欧姆蛋"
+ },
+ {
+  "s": "Spanish omelette",
+  "zh": "西班牙土豆蛋饼"
+ },
+ {
+  "s": "frittata",
+  "zh": "意式烘蛋"
+ },
+ {
+  "s": "huevos rancheros",
+  "zh": "墨西哥牧场煎蛋"
+ },
+ {
+  "s": "smashed avo",
+  "zh": "牛油果泥吐司"
+ },
+ {
+  "s": "avo toast",
+  "zh": "牛油果吐司"
+ },
+ {
+  "s": "big breakfast",
+  "zh": "大份早餐"
+ },
+ {
+  "s": "fry-up",
+  "zh": "英式煎炸早餐"
+ },
+ {
+  "s": "big brekkie",
+  "zh": "大份早餐"
+ },
+ {
+  "s": "brekkie",
+  "zh": "早餐"
+ },
+ {
+  "s": "bacon",
+  "zh": "培根"
+ },
+ {
+  "s": "streaky bacon",
+  "zh": "五花培根"
+ },
+ {
+  "s": "back bacon",
+  "zh": "里脊培根"
+ },
+ {
+  "s": "crispy bacon",
+  "zh": "脆培根"
+ },
+ {
+  "s": "sausage",
+  "zh": "香肠"
+ },
+ {
+  "s": "pork sausage",
+  "zh": "猪肉香肠"
+ },
+ {
+  "s": "chipolata",
+  "zh": "小香肠"
+ },
+ {
+  "s": "grilled tomato",
+  "zh": "烤番茄"
+ },
+ {
+  "s": "sautéed mushrooms",
+  "zh": "炒蘑菇"
+ },
+ {
+  "s": "mushrooms",
+  "zh": "蘑菇"
+ },
+ {
+  "s": "wilted spinach",
+  "zh": "炒菠菜"
+ },
+ {
+  "s": "halloumi",
+  "zh": "哈罗米烤奶酪"
+ },
+ {
+  "s": "grilled halloumi",
+  "zh": "烤哈罗米奶酪"
+ },
+ {
+  "s": "toast",
+  "zh": "吐司"
+ },
+ {
+  "s": "sourdough",
+  "zh": "酸种面包"
+ },
+ {
+  "s": "multigrain",
+  "zh": "多谷物面包"
+ },
+ {
+  "s": "wholemeal",
+  "zh": "全麦面包"
+ },
+ {
+  "s": "rye",
+  "zh": "黑麦面包"
+ },
+ {
+  "s": "white bread",
+  "zh": "白面包"
+ },
+ {
+  "s": "gluten-free bread",
+  "zh": "无麸质面包"
+ },
+ {
+  "s": "English muffin",
+  "zh": "英式松饼"
+ },
+ {
+  "s": "bagel",
+  "zh": "贝果"
+ },
+ {
+  "s": "cream cheese bagel",
+  "zh": "奶油奶酪贝果"
+ },
+ {
+  "s": "croissant",
+  "zh": "可颂"
+ },
+ {
+  "s": "ham and cheese croissant",
+  "zh": "火腿芝士可颂"
+ },
+ {
+  "s": "danish",
+  "zh": "丹麦酥"
+ },
+ {
+  "s": "cinnamon scroll",
+  "zh": "肉桂卷"
+ },
+ {
+  "s": "cinnamon roll",
+  "zh": "肉桂卷"
+ },
+ {
+  "s": "banana bread",
+  "zh": "香蕉面包"
+ },
+ {
+  "s": "raisin toast",
+  "zh": "葡萄干吐司"
+ },
+ {
+  "s": "fruit toast",
+  "zh": "水果干吐司"
+ },
+ {
+  "s": "crumpet",
+  "zh": "英式煎饼"
+ },
+ {
+  "s": "scone",
+  "zh": "司康"
+ },
+ {
+  "s": "jam and cream",
+  "zh": "果酱和奶油"
+ },
+ {
+  "s": "pancakes",
+  "zh": "松饼"
+ },
+ {
+  "s": "hotcakes",
+  "zh": "热香饼"
+ },
+ {
+  "s": "stack of pancakes",
+  "zh": "一叠松饼"
+ },
+ {
+  "s": "brioche French toast",
+  "zh": "布里欧修法式吐司"
+ },
+ {
+  "s": "waffles",
+  "zh": "华夫饼"
+ },
+ {
+  "s": "Belgian waffle",
+  "zh": "比利时华夫饼"
+ },
+ {
+  "s": "maple syrup",
+  "zh": "枫糖浆"
+ },
+ {
+  "s": "granola",
+  "zh": "格兰诺拉麦片"
+ },
+ {
+  "s": "muesli",
+  "zh": "什锦麦片"
+ },
+ {
+  "s": "porridge",
+  "zh": "燕麦粥"
+ },
+ {
+  "s": "oatmeal",
+  "zh": "燕麦粥"
+ },
+ {
+  "s": "smoothie bowl",
+  "zh": "思慕雪碗"
+ },
+ {
+  "s": "yoghurt",
+  "zh": "酸奶"
+ },
+ {
+  "s": "yogurt",
+  "zh": "酸奶"
+ },
+ {
+  "s": "Greek yoghurt",
+  "zh": "希腊酸奶"
+ },
+ {
+  "s": "fruit salad",
+  "zh": "水果沙拉"
+ },
+ {
+  "s": "fresh fruit",
+  "zh": "新鲜水果"
+ },
+ {
+  "s": "corn fritters",
+  "zh": "玉米煎饼"
+ },
+ {
+  "s": "zucchini fritters",
+  "zh": "西葫芦煎饼"
+ },
+ {
+  "s": "breakfast roll",
+  "zh": "早餐卷"
+ },
+ {
+  "s": "bacon and egg roll",
+  "zh": "培根鸡蛋卷"
+ },
+ {
+  "s": "bacon roll",
+  "zh": "培根面包卷"
+ },
+ {
+  "s": "bacon sandwich",
+  "zh": "培根三明治"
+ },
+ {
+  "s": "egg and bacon muffin",
+  "zh": "培根鸡蛋松饼"
+ },
+ {
+  "s": "breakfast bowl",
+  "zh": "早餐碗"
+ },
+ {
+  "s": "toastie",
+  "zh": "烤三明治"
+ },
+ {
+  "s": "jaffle",
+  "zh": "烤三明治"
+ },
+ {
+  "s": "ham and cheese toastie",
+  "zh": "火腿芝士烤三明治"
+ },
+ {
+  "s": "cheese toastie",
+  "zh": "芝士烤三明治"
+ },
+ {
+  "s": "grilled cheese",
+  "zh": "烤芝士三明治"
+ },
+ {
+  "s": "Reuben",
+  "zh": "鲁宾三明治（咸牛肉）"
+ },
+ {
+  "s": "Cuban sandwich",
+  "zh": "古巴三明治"
+ },
+ {
+  "s": "cheesesteak",
+  "zh": "芝士牛肉三明治"
+ },
+ {
+  "s": "pastrami on rye",
+  "zh": "黑麦面包熏牛肉三明治"
+ },
+ {
+  "s": "pastrami",
+  "zh": "熏牛肉"
+ },
+ {
+  "s": "corned beef",
+  "zh": "咸牛肉"
+ },
+ {
+  "s": "roast beef sandwich",
+  "zh": "烤牛肉三明治"
+ },
+ {
+  "s": "steak sandwich",
+  "zh": "牛排三明治"
+ },
+ {
+  "s": "chicken sandwich",
+  "zh": "鸡肉三明治"
+ },
+ {
+  "s": "fried chicken sandwich",
+  "zh": "炸鸡三明治"
+ },
+ {
+  "s": "egg salad sandwich",
+  "zh": "鸡蛋沙拉三明治"
+ },
+ {
+  "s": "egg mayo sandwich",
+  "zh": "蛋黄酱鸡蛋三明治"
+ },
+ {
+  "s": "chicken salad sandwich",
+  "zh": "鸡肉沙拉三明治"
+ },
+ {
+  "s": "turkey sandwich",
+  "zh": "火鸡三明治"
+ },
+ {
+  "s": "panini",
+  "zh": "帕尼尼"
+ },
+ {
+  "s": "wrap",
+  "zh": "卷饼"
+ },
+ {
+  "s": "chicken wrap",
+  "zh": "鸡肉卷饼"
+ },
+ {
+  "s": "falafel wrap",
+  "zh": "炸鹰嘴豆丸子卷"
+ },
+ {
+  "s": "hoagie",
+  "zh": "长条三明治"
+ },
+ {
+  "s": "po boy",
+  "zh": "新奥尔良长条三明治"
+ },
+ {
+  "s": "open sandwich",
+  "zh": "开放式三明治"
+ },
+ {
+  "s": "baguette",
+  "zh": "法棍"
+ },
+ {
+  "s": "ciabatta",
+  "zh": "夏巴塔"
+ },
+ {
+  "s": "burger",
+  "zh": "汉堡"
+ },
+ {
+  "s": "cheeseburger",
+  "zh": "芝士汉堡"
+ },
+ {
+  "s": "double cheeseburger",
+  "zh": "双层芝士汉堡"
+ },
+ {
+  "s": "bacon cheeseburger",
+  "zh": "培根芝士汉堡"
+ },
+ {
+  "s": "beef burger",
+  "zh": "牛肉汉堡"
+ },
+ {
+  "s": "wagyu burger",
+  "zh": "和牛汉堡"
+ },
+ {
+  "s": "chicken burger",
+  "zh": "鸡肉汉堡"
+ },
+ {
+  "s": "crispy chicken burger",
+  "zh": "脆皮鸡肉汉堡"
+ },
+ {
+  "s": "fish burger",
+  "zh": "鱼排汉堡"
+ },
+ {
+  "s": "lamb burger",
+  "zh": "羊肉汉堡"
+ },
+ {
+  "s": "veggie burger",
+  "zh": "素食汉堡"
+ },
+ {
+  "s": "vegan burger",
+  "zh": "纯素汉堡"
+ },
+ {
+  "s": "mushroom burger",
+  "zh": "蘑菇汉堡"
+ },
+ {
+  "s": "smashburger",
+  "zh": "压扁汉堡"
+ },
+ {
+  "s": "slider",
+  "zh": "迷你汉堡"
+ },
+ {
+  "s": "sliders",
+  "zh": "迷你汉堡"
+ },
+ {
+  "s": "patty",
+  "zh": "肉饼"
+ },
+ {
+  "s": "beef patty",
+  "zh": "牛肉饼"
+ },
+ {
+  "s": "double patty",
+  "zh": "双层肉饼"
+ },
+ {
+  "s": "extra patty",
+  "zh": "加肉饼"
+ },
+ {
+  "s": "brioche bun",
+  "zh": "布里欧修面包"
+ },
+ {
+  "s": "bun",
+  "zh": "面包"
+ },
+ {
+  "s": "lettuce wrap",
+  "zh": "生菜包（不要面包）"
+ },
+ {
+  "s": "pickles",
+  "zh": "酸黄瓜"
+ },
+ {
+  "s": "gherkin",
+  "zh": "酸黄瓜"
+ },
+ {
+  "s": "onion rings",
+  "zh": "洋葱圈"
+ },
+ {
+  "s": "fries",
+  "zh": "薯条"
+ },
+ {
+  "s": "French fries",
+  "zh": "薯条"
+ },
+ {
+  "s": "chips",
+  "zh": "薯条"
+ },
+ {
+  "s": "hot chips",
+  "zh": "热薯条"
+ },
+ {
+  "s": "shoestring fries",
+  "zh": "细薯条"
+ },
+ {
+  "s": "steak fries",
+  "zh": "粗薯条"
+ },
+ {
+  "s": "thick-cut chips",
+  "zh": "粗薯条"
+ },
+ {
+  "s": "curly fries",
+  "zh": "卷薯条"
+ },
+ {
+  "s": "waffle fries",
+  "zh": "华夫薯条"
+ },
+ {
+  "s": "truffle fries",
+  "zh": "松露薯条"
+ },
+ {
+  "s": "cheese fries",
+  "zh": "芝士薯条"
+ },
+ {
+  "s": "chilli cheese fries",
+  "zh": "辣肉酱芝士薯条"
+ },
+ {
+  "s": "poutine",
+  "zh": "肉汁奶酪薯条"
+ },
+ {
+  "s": "wedges",
+  "zh": "薯角"
+ },
+ {
+  "s": "potato wedges",
+  "zh": "薯角"
+ },
+ {
+  "s": "tater tots",
+  "zh": "炸薯球"
+ },
+ {
+  "s": "mashed potato",
+  "zh": "土豆泥"
+ },
+ {
+  "s": "mash",
+  "zh": "土豆泥"
+ },
+ {
+  "s": "baked potato",
+  "zh": "烤土豆"
+ },
+ {
+  "s": "loaded potato",
+  "zh": "满料烤土豆"
+ },
+ {
+  "s": "slaw",
+  "zh": "凉拌卷心菜"
+ },
+ {
+  "s": "green salad",
+  "zh": "蔬菜沙拉"
+ },
+ {
+  "s": "mixed leaves",
+  "zh": "混合沙拉叶"
+ },
+ {
+  "s": "rocket salad",
+  "zh": "芝麻菜沙拉"
+ },
+ {
+  "s": "mac n cheese",
+  "zh": "芝士通心粉"
+ },
+ {
+  "s": "corn on the cob",
+  "zh": "烤玉米棒"
+ },
+ {
+  "s": "grilled vegetables",
+  "zh": "烤蔬菜"
+ },
+ {
+  "s": "roast vegetables",
+  "zh": "烤蔬菜"
+ },
+ {
+  "s": "steamed vegetables",
+  "zh": "蒸蔬菜"
+ },
+ {
+  "s": "broccolini",
+  "zh": "西兰苔"
+ },
+ {
+  "s": "green beans",
+  "zh": "四季豆"
+ },
+ {
+  "s": "garlic bread",
+  "zh": "蒜蓉面包"
+ },
+ {
+  "s": "bread roll",
+  "zh": "小面包"
+ },
+ {
+  "s": "dinner roll",
+  "zh": "小面包"
+ },
+ {
+  "s": "bread and butter",
+  "zh": "面包配黄油"
+ },
+ {
+  "s": "steak",
+  "zh": "牛排"
+ },
+ {
+  "s": "rib eye",
+  "zh": "肉眼牛排"
+ },
+ {
+  "s": "scotch fillet",
+  "zh": "肉眼牛排"
+ },
+ {
+  "s": "sirloin",
+  "zh": "西冷牛排"
+ },
+ {
+  "s": "T-bone",
+  "zh": "丁骨牛排"
+ },
+ {
+  "s": "tomahawk",
+  "zh": "战斧牛排"
+ },
+ {
+  "s": "eye fillet",
+  "zh": "菲力牛排"
+ },
+ {
+  "s": "tenderloin",
+  "zh": "里脊"
+ },
+ {
+  "s": "strip steak",
+  "zh": "纽约客牛排"
+ },
+ {
+  "s": "rump",
+  "zh": "臀肉牛排"
+ },
+ {
+  "s": "rump steak",
+  "zh": "臀肉牛排"
+ },
+ {
+  "s": "flank steak",
+  "zh": "侧腹牛排"
+ },
+ {
+  "s": "prime rib",
+  "zh": "上等肋排"
+ },
+ {
+  "s": "wagyu",
+  "zh": "和牛"
+ },
+ {
+  "s": "Angus",
+  "zh": "安格斯牛"
+ },
+ {
+  "s": "Black Angus",
+  "zh": "黑安格斯牛"
+ },
+ {
+  "s": "marble score",
+  "zh": "大理石纹等级"
+ },
+ {
+  "s": "steak and chips",
+  "zh": "牛排配薯条"
+ },
+ {
+  "s": "beef Wellington",
+  "zh": "威灵顿牛排"
+ },
+ {
+  "s": "steak Diane",
+  "zh": "黛安牛排"
+ },
+ {
+  "s": "pepper sauce",
+  "zh": "黑椒汁"
+ },
+ {
+  "s": "mushroom sauce",
+  "zh": "蘑菇汁"
+ },
+ {
+  "s": "jus",
+  "zh": "肉汁"
+ },
+ {
+  "s": "gravy",
+  "zh": "肉汁"
+ },
+ {
+  "s": "béarnaise",
+  "zh": "贝亚恩酱"
+ },
+ {
+  "s": "bearnaise",
+  "zh": "贝亚恩酱"
+ },
+ {
+  "s": "hollandaise",
+  "zh": "荷兰酱"
+ },
+ {
+  "s": "garlic butter",
+  "zh": "蒜香黄油"
+ },
+ {
+  "s": "herb butter",
+  "zh": "香草黄油"
+ },
+ {
+  "s": "Diane sauce",
+  "zh": "黛安酱"
+ },
+ {
+  "s": "blue cheese sauce",
+  "zh": "蓝纹奶酪酱"
+ },
+ {
+  "s": "horseradish",
+  "zh": "辣根"
+ },
+ {
+  "s": "mustard",
+  "zh": "芥末酱"
+ },
+ {
+  "s": "English mustard",
+  "zh": "英式芥末"
+ },
+ {
+  "s": "Dijon mustard",
+  "zh": "第戎芥末酱"
+ },
+ {
+  "s": "wholegrain mustard",
+  "zh": "颗粒芥末酱"
+ },
+ {
+  "s": "ketchup",
+  "zh": "番茄酱"
+ },
+ {
+  "s": "tomato sauce",
+  "zh": "番茄酱"
+ },
+ {
+  "s": "BBQ sauce",
+  "zh": "烧烤酱"
+ },
+ {
+  "s": "barbecue sauce",
+  "zh": "烧烤酱"
+ },
+ {
+  "s": "mayo",
+  "zh": "蛋黄酱"
+ },
+ {
+  "s": "mayonnaise",
+  "zh": "蛋黄酱"
+ },
+ {
+  "s": "aioli",
+  "zh": "蒜泥蛋黄酱"
+ },
+ {
+  "s": "garlic aioli",
+  "zh": "蒜泥蛋黄酱"
+ },
+ {
+  "s": "chipotle mayo",
+  "zh": "墨西哥烟熏辣椒蛋黄酱"
+ },
+ {
+  "s": "sriracha mayo",
+  "zh": "是拉差辣蛋黄酱"
+ },
+ {
+  "s": "ranch",
+  "zh": "田园酱"
+ },
+ {
+  "s": "ranch dressing",
+  "zh": "田园酱"
+ },
+ {
+  "s": "blue cheese dressing",
+  "zh": "蓝纹奶酪酱"
+ },
+ {
+  "s": "honey mustard",
+  "zh": "蜂蜜芥末酱"
+ },
+ {
+  "s": "thousand island",
+  "zh": "千岛酱"
+ },
+ {
+  "s": "vinaigrette",
+  "zh": "油醋汁"
+ },
+ {
+  "s": "balsamic",
+  "zh": "意大利黑醋"
+ },
+ {
+  "s": "balsamic glaze",
+  "zh": "黑醋汁"
+ },
+ {
+  "s": "Caesar dressing",
+  "zh": "凯撒酱"
+ },
+ {
+  "s": "salsa",
+  "zh": "莎莎酱"
+ },
+ {
+  "s": "guacamole",
+  "zh": "牛油果酱"
+ },
+ {
+  "s": "sour cream",
+  "zh": "酸奶油"
+ },
+ {
+  "s": "hot sauce",
+  "zh": "辣酱"
+ },
+ {
+  "s": "sweet chilli sauce",
+  "zh": "甜辣酱"
+ },
+ {
+  "s": "pesto",
+  "zh": "青酱"
+ },
+ {
+  "s": "lamb chops",
+  "zh": "羊排"
+ },
+ {
+  "s": "lamb cutlets",
+  "zh": "羊排"
+ },
+ {
+  "s": "lamb rack",
+  "zh": "法式羊排"
+ },
+ {
+  "s": "rack of lamb",
+  "zh": "法式羊排"
+ },
+ {
+  "s": "lamb shank",
+  "zh": "羊腿"
+ },
+ {
+  "s": "slow-cooked lamb shoulder",
+  "zh": "慢炖羊肩"
+ },
+ {
+  "s": "roast lamb",
+  "zh": "烤羊肉"
+ },
+ {
+  "s": "pork chop",
+  "zh": "猪排"
+ },
+ {
+  "s": "pork cutlet",
+  "zh": "猪排"
+ },
+ {
+  "s": "pork ribs",
+  "zh": "猪肋排"
+ },
+ {
+  "s": "spare ribs",
+  "zh": "猪肋排"
+ },
+ {
+  "s": "beef ribs",
+  "zh": "牛肋排"
+ },
+ {
+  "s": "short ribs",
+  "zh": "牛小排"
+ },
+ {
+  "s": "pulled pork",
+  "zh": "手撕猪肉"
+ },
+ {
+  "s": "roast chicken",
+  "zh": "烤鸡"
+ },
+ {
+  "s": "rotisserie chicken",
+  "zh": "旋转烤鸡"
+ },
+ {
+  "s": "half chicken",
+  "zh": "半只鸡"
+ },
+ {
+  "s": "whole chicken",
+  "zh": "整只鸡"
+ },
+ {
+  "s": "chicken breast",
+  "zh": "鸡胸肉"
+ },
+ {
+  "s": "chicken thigh",
+  "zh": "鸡腿肉"
+ },
+ {
+  "s": "drumsticks",
+  "zh": "鸡腿"
+ },
+ {
+  "s": "chicken wings",
+  "zh": "鸡翅"
+ },
+ {
+  "s": "hot wings",
+  "zh": "辣鸡翅"
+ },
+ {
+  "s": "chicken strips",
+  "zh": "鸡柳"
+ },
+ {
+  "s": "chicken nuggets",
+  "zh": "鸡块"
+ },
+ {
+  "s": "fried chicken",
+  "zh": "炸鸡"
+ },
+ {
+  "s": "popcorn chicken",
+  "zh": "鸡米花"
+ },
+ {
+  "s": "chicken parma",
+  "zh": "帕尔马芝士焗鸡排"
+ },
+ {
+  "s": "chicken parmi",
+  "zh": "帕尔马芝士焗鸡排"
+ },
+ {
+  "s": "parmi",
+  "zh": "芝士焗鸡排"
+ },
+ {
+  "s": "chicken schnitzel",
+  "zh": "炸鸡排"
+ },
+ {
+  "s": "schnitzel",
+  "zh": "炸肉排"
+ },
+ {
+  "s": "Wiener schnitzel",
+  "zh": "维也纳炸小牛排"
+ },
+ {
+  "s": "chicken Kiev",
+  "zh": "基辅黄油鸡排"
+ },
+ {
+  "s": "chicken Caesar",
+  "zh": "鸡肉凯撒沙拉"
+ },
+ {
+  "s": "chicken pot pie",
+  "zh": "鸡肉派"
+ },
+ {
+  "s": "duck breast",
+  "zh": "鸭胸"
+ },
+ {
+  "s": "confit duck",
+  "zh": "油封鸭腿"
+ },
+ {
+  "s": "roast duck",
+  "zh": "烤鸭"
+ },
+ {
+  "s": "turkey",
+  "zh": "火鸡"
+ },
+ {
+  "s": "roast turkey",
+  "zh": "烤火鸡"
+ },
+ {
+  "s": "veal",
+  "zh": "小牛肉"
+ },
+ {
+  "s": "veal cutlet",
+  "zh": "小牛排"
+ },
+ {
+  "s": "venison",
+  "zh": "鹿肉"
+ },
+ {
+  "s": "kangaroo",
+  "zh": "袋鼠肉"
+ },
+ {
+  "s": "kangaroo fillet",
+  "zh": "袋鼠里脊"
+ },
+ {
+  "s": "emu",
+  "zh": "鸸鹋肉"
+ },
+ {
+  "s": "crocodile",
+  "zh": "鳄鱼肉"
+ },
+ {
+  "s": "rabbit",
+  "zh": "兔肉"
+ },
+ {
+  "s": "quail",
+  "zh": "鹌鹑"
+ },
+ {
+  "s": "pork",
+  "zh": "猪肉"
+ },
+ {
+  "s": "beef",
+  "zh": "牛肉"
+ },
+ {
+  "s": "lamb",
+  "zh": "羊肉"
+ },
+ {
+  "s": "mutton",
+  "zh": "羊肉"
+ },
+ {
+  "s": "chicken",
+  "zh": "鸡肉"
+ },
+ {
+  "s": "duck",
+  "zh": "鸭肉"
+ },
+ {
+  "s": "goat",
+  "zh": "山羊肉"
+ },
+ {
+  "s": "ham",
+  "zh": "火腿"
+ },
+ {
+  "s": "gammon",
+  "zh": "熏火腿排"
+ },
+ {
+  "s": "prosciutto",
+  "zh": "意大利生火腿"
+ },
+ {
+  "s": "salami",
+  "zh": "萨拉米"
+ },
+ {
+  "s": "chorizo",
+  "zh": "西班牙辣香肠"
+ },
+ {
+  "s": "pepperoni",
+  "zh": "意式辣香肠"
+ },
+ {
+  "s": "pancetta",
+  "zh": "意式培根"
+ },
+ {
+  "s": "nduja",
+  "zh": "意大利辣肉酱"
+ },
+ {
+  "s": "hot dog",
+  "zh": "热狗"
+ },
+ {
+  "s": "chilli dog",
+  "zh": "辣肉酱热狗"
+ },
+ {
+  "s": "bangers",
+  "zh": "香肠"
+ },
+ {
+  "s": "pie and mash",
+  "zh": "肉派配土豆泥"
+ },
+ {
+  "s": "pie of the day",
+  "zh": "今日肉派"
+ },
+ {
+  "s": "meat pie",
+  "zh": "肉派"
+ },
+ {
+  "s": "pie",
+  "zh": "派"
+ },
+ {
+  "s": "pasty",
+  "zh": "肉馅饼"
+ },
+ {
+  "s": "roast dinner",
+  "zh": "烤肉大餐"
+ },
+ {
+  "s": "roast beef",
+  "zh": "烤牛肉"
+ },
+ {
+  "s": "Yorkshire puddings",
+  "zh": "约克郡布丁"
+ },
+ {
+  "s": "peas",
+  "zh": "豌豆"
+ },
+ {
+  "s": "neeps and tatties",
+  "zh": "芜菁和土豆泥"
+ },
+ {
+  "s": "Lancashire hotpot",
+  "zh": "兰开夏炖羊肉"
+ },
+ {
+  "s": "beef stew",
+  "zh": "炖牛肉"
+ },
+ {
+  "s": "Irish stew",
+  "zh": "爱尔兰炖羊肉"
+ },
+ {
+  "s": "goulash",
+  "zh": "匈牙利炖牛肉"
+ },
+ {
+  "s": "beef bourguignon",
+  "zh": "勃艮第红酒炖牛肉"
+ },
+ {
+  "s": "coq au vin",
+  "zh": "红酒烩鸡"
+ },
+ {
+  "s": "cassoulet",
+  "zh": "法式白豆炖肉"
+ },
+ {
+  "s": "ratatouille",
+  "zh": "普罗旺斯炖菜"
+ },
+ {
+  "s": "chilli con carne",
+  "zh": "墨西哥辣肉酱"
+ },
+ {
+  "s": "chili",
+  "zh": "辣肉酱"
+ },
+ {
+  "s": "meatballs",
+  "zh": "肉丸"
+ },
+ {
+  "s": "Swedish meatballs",
+  "zh": "瑞典肉丸"
+ },
+ {
+  "s": "pot roast",
+  "zh": "炖牛肉"
+ },
+ {
+  "s": "grits",
+  "zh": "玉米粥"
+ },
+ {
+  "s": "shrimp and grits",
+  "zh": "鲜虾玉米粥"
+ },
+ {
+  "s": "cornbread",
+  "zh": "玉米面包"
+ },
+ {
+  "s": "jambalaya",
+  "zh": "什锦饭（卡真风味）"
+ },
+ {
+  "s": "gumbo",
+  "zh": "秋葵浓汤"
+ },
+ {
+  "s": "Cajun",
+  "zh": "卡真风味"
+ },
+ {
+  "s": "Southern fried",
+  "zh": "南方炸法"
+ },
+ {
+  "s": "Nashville hot chicken",
+  "zh": "纳什维尔辣炸鸡"
+ },
+ {
+  "s": "mac and cheese bites",
+  "zh": "芝士通心粉球"
+ },
+ {
+  "s": "jalapeno poppers",
+  "zh": "炸酿墨西哥辣椒"
+ },
+ {
+  "s": "nachos",
+  "zh": "玉米片"
+ },
+ {
+  "s": "loaded nachos",
+  "zh": "满料玉米片"
+ },
+ {
+  "s": "tacos",
+  "zh": "塔可"
+ },
+ {
+  "s": "taco",
+  "zh": "塔可"
+ },
+ {
+  "s": "fish tacos",
+  "zh": "鱼肉塔可"
+ },
+ {
+  "s": "burrito",
+  "zh": "墨西哥卷饼"
+ },
+ {
+  "s": "burrito bowl",
+  "zh": "墨西哥饭碗"
+ },
+ {
+  "s": "enchiladas",
+  "zh": "墨西哥焗卷饼"
+ },
+ {
+  "s": "fajitas",
+  "zh": "墨西哥铁板肉卷"
+ },
+ {
+  "s": "chimichanga",
+  "zh": "炸墨西哥卷饼"
+ },
+ {
+  "s": "tortilla chips",
+  "zh": "玉米片"
+ },
+ {
+  "s": "chips and salsa",
+  "zh": "玉米片配莎莎酱"
+ },
+ {
+  "s": "chips and guac",
+  "zh": "玉米片配牛油果酱"
+ },
+ {
+  "s": "pico de gallo",
+  "zh": "墨西哥鲜番茄莎莎"
+ },
+ {
+  "s": "elote",
+  "zh": "墨西哥烤玉米"
+ },
+ {
+  "s": "churros",
+  "zh": "西班牙油条"
+ },
+ {
+  "s": "spaghetti",
+  "zh": "意大利细面"
+ },
+ {
+  "s": "bolognese",
+  "zh": "肉酱"
+ },
+ {
+  "s": "carbonara",
+  "zh": "培根蛋汁意面"
+ },
+ {
+  "s": "spaghetti marinara",
+  "zh": "海鲜番茄意面"
+ },
+ {
+  "s": "marinara",
+  "zh": "番茄海鲜酱"
+ },
+ {
+  "s": "spaghetti aglio olio",
+  "zh": "蒜香橄榄油意面"
+ },
+ {
+  "s": "amatriciana",
+  "zh": "番茄培根意面"
+ },
+ {
+  "s": "arrabbiata",
+  "zh": "香辣番茄意面"
+ },
+ {
+  "s": "puttanesca",
+  "zh": "橄榄刺山柑番茄意面"
+ },
+ {
+  "s": "alfredo",
+  "zh": "奶油白酱"
+ },
+ {
+  "s": "fettuccine",
+  "zh": "意式宽面"
+ },
+ {
+  "s": "linguine",
+  "zh": "扁意面"
+ },
+ {
+  "s": "linguine vongole",
+  "zh": "蛤蜊扁意面"
+ },
+ {
+  "s": "penne",
+  "zh": "笔管面"
+ },
+ {
+  "s": "rigatoni",
+  "zh": "水管面"
+ },
+ {
+  "s": "fusilli",
+  "zh": "螺旋面"
+ },
+ {
+  "s": "farfalle",
+  "zh": "蝴蝶面"
+ },
+ {
+  "s": "orecchiette",
+  "zh": "猫耳朵面"
+ },
+ {
+  "s": "pappardelle",
+  "zh": "宽带面"
+ },
+ {
+  "s": "tagliatelle",
+  "zh": "意式扁宽面"
+ },
+ {
+  "s": "macaroni",
+  "zh": "通心粉"
+ },
+ {
+  "s": "ravioli",
+  "zh": "意式饺子"
+ },
+ {
+  "s": "tortellini",
+  "zh": "意式小馄饨"
+ },
+ {
+  "s": "potato gnocchi",
+  "zh": "土豆团子"
+ },
+ {
+  "s": "lasagna",
+  "zh": "千层面"
+ },
+ {
+  "s": "cannelloni",
+  "zh": "意式焗面卷"
+ },
+ {
+  "s": "pasta bake",
+  "zh": "焗意面"
+ },
+ {
+  "s": "pasta of the day",
+  "zh": "今日意面"
+ },
+ {
+  "s": "seafood pasta",
+  "zh": "海鲜意面"
+ },
+ {
+  "s": "prawn linguine",
+  "zh": "大虾扁意面"
+ },
+ {
+  "s": "risotto",
+  "zh": "意式烩饭"
+ },
+ {
+  "s": "antipasto",
+  "zh": "意式前菜拼盘"
+ },
+ {
+  "s": "caprese",
+  "zh": "卡布里沙拉"
+ },
+ {
+  "s": "vitello tonnato",
+  "zh": "金枪鱼酱小牛肉"
+ },
+ {
+  "s": "parmigiana",
+  "zh": "帕尔马芝士焗茄子"
+ },
+ {
+  "s": "eggplant parmigiana",
+  "zh": "帕尔马芝士焗茄子"
+ },
+ {
+  "s": "minestrone",
+  "zh": "意式蔬菜汤"
+ },
+ {
+  "s": "polenta",
+  "zh": "玉米糊"
+ },
+ {
+  "s": "calamari",
+  "zh": "鱿鱼圈"
+ },
+ {
+  "s": "salt and pepper calamari",
+  "zh": "椒盐鱿鱼"
+ },
+ {
+  "s": "pizza",
+  "zh": "披萨"
+ },
+ {
+  "s": "margherita",
+  "zh": "玛格丽特披萨"
+ },
+ {
+  "s": "pepperoni pizza",
+  "zh": "意式辣香肠披萨"
+ },
+ {
+  "s": "Hawaiian pizza",
+  "zh": "夏威夷披萨"
+ },
+ {
+  "s": "Hawaiian",
+  "zh": "夏威夷"
+ },
+ {
+  "s": "meat lovers",
+  "zh": "肉食爱好者"
+ },
+ {
+  "s": "supreme",
+  "zh": "至尊"
+ },
+ {
+  "s": "vegetarian pizza",
+  "zh": "素食披萨"
+ },
+ {
+  "s": "four cheese",
+  "zh": "四种奶酪"
+ },
+ {
+  "s": "capricciosa",
+  "zh": "卡布里乔莎披萨（火腿蘑菇洋蓟）"
+ },
+ {
+  "s": "marinara pizza",
+  "zh": "番茄蒜香披萨"
+ },
+ {
+  "s": "BBQ chicken pizza",
+  "zh": "烧烤鸡肉披萨"
+ },
+ {
+  "s": "garlic pizza",
+  "zh": "蒜香披萨"
+ },
+ {
+  "s": "white pizza",
+  "zh": "白披萨（无番茄酱）"
+ },
+ {
+  "s": "thin crust",
+  "zh": "薄饼底"
+ },
+ {
+  "s": "thick crust",
+  "zh": "厚饼底"
+ },
+ {
+  "s": "deep dish",
+  "zh": "深盘披萨"
+ },
+ {
+  "s": "stuffed crust",
+  "zh": "芝心饼底"
+ },
+ {
+  "s": "wood-fired",
+  "zh": "柴火烤"
+ },
+ {
+  "s": "wood fired",
+  "zh": "柴火烤"
+ },
+ {
+  "s": "stone-baked",
+  "zh": "石板烤"
+ },
+ {
+  "s": "gluten-free base",
+  "zh": "无麸质饼底"
+ },
+ {
+  "s": "extra cheese",
+  "zh": "加芝士"
+ },
+ {
+  "s": "toppings",
+  "zh": "配料"
+ },
+ {
+  "s": "mozzarella",
+  "zh": "马苏里拉奶酪"
+ },
+ {
+  "s": "buffalo mozzarella",
+  "zh": "水牛马苏里拉奶酪"
+ },
+ {
+  "s": "parmesan",
+  "zh": "帕尔马干酪"
+ },
+ {
+  "s": "pecorino",
+  "zh": "佩克里诺羊奶酪"
+ },
+ {
+  "s": "ricotta",
+  "zh": "里科塔奶酪"
+ },
+ {
+  "s": "mascarpone",
+  "zh": "马斯卡彭奶酪"
+ },
+ {
+  "s": "gorgonzola",
+  "zh": "戈贡佐拉蓝纹奶酪"
+ },
+ {
+  "s": "feta",
+  "zh": "菲达奶酪"
+ },
+ {
+  "s": "goat's cheese",
+  "zh": "山羊奶酪"
+ },
+ {
+  "s": "goat cheese",
+  "zh": "山羊奶酪"
+ },
+ {
+  "s": "cheddar",
+  "zh": "切达奶酪"
+ },
+ {
+  "s": "brie",
+  "zh": "布里奶酪"
+ },
+ {
+  "s": "camembert",
+  "zh": "卡芒贝尔奶酪"
+ },
+ {
+  "s": "blue cheese",
+  "zh": "蓝纹奶酪"
+ },
+ {
+  "s": "Swiss cheese",
+  "zh": "瑞士奶酪"
+ },
+ {
+  "s": "gruyère",
+  "zh": "格吕耶尔奶酪"
+ },
+ {
+  "s": "gruyere",
+  "zh": "格吕耶尔奶酪"
+ },
+ {
+  "s": "American cheese",
+  "zh": "美式奶酪片"
+ },
+ {
+  "s": "charcuterie",
+  "zh": "冷切肉"
+ },
+ {
+  "s": "grazing board",
+  "zh": "拼盘"
+ },
+ {
+  "s": "olives",
+  "zh": "橄榄"
+ },
+ {
+  "s": "marinated olives",
+  "zh": "腌橄榄"
+ },
+ {
+  "s": "anchovies",
+  "zh": "鳀鱼"
+ },
+ {
+  "s": "capers",
+  "zh": "刺山柑"
+ },
+ {
+  "s": "sun-dried tomatoes",
+  "zh": "油浸番茄干"
+ },
+ {
+  "s": "artichoke",
+  "zh": "洋蓟"
+ },
+ {
+  "s": "roasted capsicum",
+  "zh": "烤甜椒"
+ },
+ {
+  "s": "capsicum",
+  "zh": "甜椒"
+ },
+ {
+  "s": "bell pepper",
+  "zh": "甜椒"
+ },
+ {
+  "s": "jalapeños",
+  "zh": "墨西哥辣椒"
+ },
+ {
+  "s": "jalapenos",
+  "zh": "墨西哥辣椒"
+ },
+ {
+  "s": "rocket",
+  "zh": "芝麻菜"
+ },
+ {
+  "s": "arugula",
+  "zh": "芝麻菜"
+ },
+ {
+  "s": "spinach",
+  "zh": "菠菜"
+ },
+ {
+  "s": "kale",
+  "zh": "羽衣甘蓝"
+ },
+ {
+  "s": "lettuce",
+  "zh": "生菜"
+ },
+ {
+  "s": "cos lettuce",
+  "zh": "罗马生菜"
+ },
+ {
+  "s": "iceberg",
+  "zh": "球生菜"
+ },
+ {
+  "s": "cucumber",
+  "zh": "黄瓜"
+ },
+ {
+  "s": "tomato",
+  "zh": "番茄"
+ },
+ {
+  "s": "cherry tomatoes",
+  "zh": "小番茄"
+ },
+ {
+  "s": "heirloom tomatoes",
+  "zh": "传家宝番茄"
+ },
+ {
+  "s": "onion",
+  "zh": "洋葱"
+ },
+ {
+  "s": "red onion",
+  "zh": "红洋葱"
+ },
+ {
+  "s": "spring onion",
+  "zh": "葱"
+ },
+ {
+  "s": "shallots",
+  "zh": "红葱头"
+ },
+ {
+  "s": "caramelised onion",
+  "zh": "焦糖洋葱"
+ },
+ {
+  "s": "garlic",
+  "zh": "大蒜"
+ },
+ {
+  "s": "ginger",
+  "zh": "姜"
+ },
+ {
+  "s": "chilli",
+  "zh": "辣椒"
+ },
+ {
+  "s": "basil",
+  "zh": "罗勒"
+ },
+ {
+  "s": "coriander",
+  "zh": "香菜"
+ },
+ {
+  "s": "cilantro",
+  "zh": "香菜"
+ },
+ {
+  "s": "parsley",
+  "zh": "欧芹"
+ },
+ {
+  "s": "mint",
+  "zh": "薄荷"
+ },
+ {
+  "s": "rosemary",
+  "zh": "迷迭香"
+ },
+ {
+  "s": "thyme",
+  "zh": "百里香"
+ },
+ {
+  "s": "dill",
+  "zh": "莳萝"
+ },
+ {
+  "s": "sage",
+  "zh": "鼠尾草"
+ },
+ {
+  "s": "truffle",
+  "zh": "松露"
+ },
+ {
+  "s": "truffle oil",
+  "zh": "松露油"
+ },
+ {
+  "s": "beetroot",
+  "zh": "甜菜根"
+ },
+ {
+  "s": "pumpkin",
+  "zh": "南瓜"
+ },
+ {
+  "s": "butternut squash",
+  "zh": "胡桃南瓜"
+ },
+ {
+  "s": "sweet potato",
+  "zh": "红薯"
+ },
+ {
+  "s": "potato",
+  "zh": "土豆"
+ },
+ {
+  "s": "carrot",
+  "zh": "胡萝卜"
+ },
+ {
+  "s": "zucchini",
+  "zh": "西葫芦"
+ },
+ {
+  "s": "courgette",
+  "zh": "西葫芦"
+ },
+ {
+  "s": "eggplant",
+  "zh": "茄子"
+ },
+ {
+  "s": "aubergine",
+  "zh": "茄子"
+ },
+ {
+  "s": "asparagus",
+  "zh": "芦笋"
+ },
+ {
+  "s": "broccoli",
+  "zh": "西兰花"
+ },
+ {
+  "s": "cauliflower",
+  "zh": "花椰菜"
+ },
+ {
+  "s": "cabbage",
+  "zh": "卷心菜"
+ },
+ {
+  "s": "Brussels sprouts",
+  "zh": "抱子甘蓝"
+ },
+ {
+  "s": "corn",
+  "zh": "玉米"
+ },
+ {
+  "s": "sweetcorn",
+  "zh": "甜玉米"
+ },
+ {
+  "s": "mushroom",
+  "zh": "蘑菇"
+ },
+ {
+  "s": "portobello mushroom",
+  "zh": "波特菇"
+ },
+ {
+  "s": "wild mushrooms",
+  "zh": "野生菌菇"
+ },
+ {
+  "s": "avocado",
+  "zh": "牛油果"
+ },
+ {
+  "s": "quinoa",
+  "zh": "藜麦"
+ },
+ {
+  "s": "couscous",
+  "zh": "蒸粗麦粉"
+ },
+ {
+  "s": "lentils",
+  "zh": "扁豆"
+ },
+ {
+  "s": "chickpeas",
+  "zh": "鹰嘴豆"
+ },
+ {
+  "s": "hummus",
+  "zh": "鹰嘴豆泥"
+ },
+ {
+  "s": "falafel",
+  "zh": "炸鹰嘴豆丸子"
+ },
+ {
+  "s": "tabbouleh",
+  "zh": "塔布勒沙拉"
+ },
+ {
+  "s": "tzatziki",
+  "zh": "希腊酸奶黄瓜酱"
+ },
+ {
+  "s": "baba ganoush",
+  "zh": "茄子泥"
+ },
+ {
+  "s": "pita",
+  "zh": "皮塔饼"
+ },
+ {
+  "s": "pita bread",
+  "zh": "皮塔饼"
+ },
+ {
+  "s": "flatbread",
+  "zh": "薄饼"
+ },
+ {
+  "s": "naan",
+  "zh": "馕"
+ },
+ {
+  "s": "souvlaki",
+  "zh": "希腊烤肉串"
+ },
+ {
+  "s": "gyros",
+  "zh": "希腊旋转烤肉"
+ },
+ {
+  "s": "gyro",
+  "zh": "希腊旋转烤肉"
+ },
+ {
+  "s": "kebab",
+  "zh": "烤肉串"
+ },
+ {
+  "s": "doner kebab",
+  "zh": "旋转烤肉卷"
+ },
+ {
+  "s": "HSP",
+  "zh": "满料烤肉薯条盒（HSP）"
+ },
+ {
+  "s": "halal snack pack",
+  "zh": "满料烤肉薯条盒（HSP）"
+ },
+ {
+  "s": "moussaka",
+  "zh": "希腊茄子肉酱千层"
+ },
+ {
+  "s": "spanakopita",
+  "zh": "希腊菠菜派"
+ },
+ {
+  "s": "Greek salad",
+  "zh": "希腊沙拉"
+ },
+ {
+  "s": "Waldorf salad",
+  "zh": "华尔道夫沙拉"
+ },
+ {
+  "s": "Niçoise salad",
+  "zh": "尼斯沙拉"
+ },
+ {
+  "s": "nicoise salad",
+  "zh": "尼斯沙拉"
+ },
+ {
+  "s": "chicken salad",
+  "zh": "鸡肉沙拉"
+ },
+ {
+  "s": "warm salad",
+  "zh": "温沙拉"
+ },
+ {
+  "s": "superfood salad",
+  "zh": "超级食物沙拉"
+ },
+ {
+  "s": "poke bowl",
+  "zh": "夏威夷拌饭碗"
+ },
+ {
+  "s": "poke",
+  "zh": "夏威夷生鱼拌饭"
+ },
+ {
+  "s": "Buddha bowl",
+  "zh": "佛陀碗（素食拼碗）"
+ },
+ {
+  "s": "grain bowl",
+  "zh": "谷物碗"
+ },
+ {
+  "s": "rice bowl",
+  "zh": "盖饭"
+ },
+ {
+  "s": "French onion soup",
+  "zh": "法式洋葱汤"
+ },
+ {
+  "s": "tomato soup",
+  "zh": "番茄汤"
+ },
+ {
+  "s": "pumpkin soup",
+  "zh": "南瓜汤"
+ },
+ {
+  "s": "mushroom soup",
+  "zh": "蘑菇汤"
+ },
+ {
+  "s": "cream of mushroom",
+  "zh": "奶油蘑菇汤"
+ },
+ {
+  "s": "chicken soup",
+  "zh": "鸡汤"
+ },
+ {
+  "s": "chicken noodle soup",
+  "zh": "鸡肉面汤"
+ },
+ {
+  "s": "chowder",
+  "zh": "海鲜浓汤"
+ },
+ {
+  "s": "seafood chowder",
+  "zh": "海鲜浓汤"
+ },
+ {
+  "s": "bisque",
+  "zh": "海鲜浓汤"
+ },
+ {
+  "s": "lobster bisque",
+  "zh": "龙虾浓汤"
+ },
+ {
+  "s": "gazpacho",
+  "zh": "西班牙冷汤"
+ },
+ {
+  "s": "broth",
+  "zh": "清汤"
+ },
+ {
+  "s": "bread bowl",
+  "zh": "面包碗"
+ },
+ {
+  "s": "oysters",
+  "zh": "生蚝"
+ },
+ {
+  "s": "natural oysters",
+  "zh": "原味生蚝"
+ },
+ {
+  "s": "fresh oysters",
+  "zh": "新鲜生蚝"
+ },
+ {
+  "s": "oysters Kilpatrick",
+  "zh": "培根烧汁焗生蚝"
+ },
+ {
+  "s": "Kilpatrick",
+  "zh": "培根烧汁焗"
+ },
+ {
+  "s": "oysters Rockefeller",
+  "zh": "洛克菲勒焗生蚝"
+ },
+ {
+  "s": "Sydney rock oysters",
+  "zh": "悉尼岩蚝"
+ },
+ {
+  "s": "Pacific oysters",
+  "zh": "太平洋生蚝"
+ },
+ {
+  "s": "half dozen",
+  "zh": "半打"
+ },
+ {
+  "s": "dozen",
+  "zh": "一打"
+ },
+ {
+  "s": "prawns",
+  "zh": "大虾"
+ },
+ {
+  "s": "king prawns",
+  "zh": "大虾"
+ },
+ {
+  "s": "tiger prawns",
+  "zh": "虎虾"
+ },
+ {
+  "s": "garlic prawns",
+  "zh": "蒜蓉大虾"
+ },
+ {
+  "s": "grilled prawns",
+  "zh": "烤大虾"
+ },
+ {
+  "s": "shrimp cocktail",
+  "zh": "鲜虾鸡尾酒杯"
+ },
+ {
+  "s": "shrimp",
+  "zh": "虾"
+ },
+ {
+  "s": "popcorn shrimp",
+  "zh": "炸虾球"
+ },
+ {
+  "s": "coconut shrimp",
+  "zh": "椰丝炸虾"
+ },
+ {
+  "s": "scampi",
+  "zh": "海螯虾"
+ },
+ {
+  "s": "Moreton Bay bugs",
+  "zh": "摩顿湾虾（扇虾）"
+ },
+ {
+  "s": "Balmain bugs",
+  "zh": "巴尔曼虾（扇虾）"
+ },
+ {
+  "s": "lobster",
+  "zh": "龙虾"
+ },
+ {
+  "s": "rock lobster",
+  "zh": "岩龙虾"
+ },
+ {
+  "s": "crayfish",
+  "zh": "小龙虾"
+ },
+ {
+  "s": "crawfish",
+  "zh": "小龙虾"
+ },
+ {
+  "s": "yabbies",
+  "zh": "澳洲淡水小龙虾"
+ },
+ {
+  "s": "marron",
+  "zh": "澳洲淡水大龙虾"
+ },
+ {
+  "s": "crab",
+  "zh": "螃蟹"
+ },
+ {
+  "s": "mud crab",
+  "zh": "青蟹"
+ },
+ {
+  "s": "blue swimmer crab",
+  "zh": "蓝花蟹"
+ },
+ {
+  "s": "soft shell crab",
+  "zh": "软壳蟹"
+ },
+ {
+  "s": "crab cakes",
+  "zh": "蟹肉饼"
+ },
+ {
+  "s": "king crab",
+  "zh": "帝王蟹"
+ },
+ {
+  "s": "snow crab",
+  "zh": "雪蟹"
+ },
+ {
+  "s": "mussels",
+  "zh": "青口"
+ },
+ {
+  "s": "moules frites",
+  "zh": "青口配薯条"
+ },
+ {
+  "s": "clams",
+  "zh": "蛤蜊"
+ },
+ {
+  "s": "pipis",
+  "zh": "澳洲蛤蜊"
+ },
+ {
+  "s": "scallops",
+  "zh": "扇贝"
+ },
+ {
+  "s": "seared scallops",
+  "zh": "香煎扇贝"
+ },
+ {
+  "s": "squid",
+  "zh": "鱿鱼"
+ },
+ {
+  "s": "octopus",
+  "zh": "章鱼"
+ },
+ {
+  "s": "grilled octopus",
+  "zh": "烤章鱼"
+ },
+ {
+  "s": "baby octopus",
+  "zh": "小章鱼"
+ },
+ {
+  "s": "cuttlefish",
+  "zh": "墨鱼"
+ },
+ {
+  "s": "abalone",
+  "zh": "鲍鱼"
+ },
+ {
+  "s": "sea urchin",
+  "zh": "海胆"
+ },
+ {
+  "s": "fish of the day",
+  "zh": "今日鲜鱼"
+ },
+ {
+  "s": "catch of the day",
+  "zh": "今日鲜鱼"
+ },
+ {
+  "s": "fish",
+  "zh": "鱼"
+ },
+ {
+  "s": "salmon",
+  "zh": "三文鱼"
+ },
+ {
+  "s": "smoked salmon",
+  "zh": "烟熏三文鱼"
+ },
+ {
+  "s": "Atlantic salmon",
+  "zh": "大西洋三文鱼"
+ },
+ {
+  "s": "salmon fillet",
+  "zh": "三文鱼柳"
+ },
+ {
+  "s": "crispy skin salmon",
+  "zh": "脆皮三文鱼"
+ },
+ {
+  "s": "tuna",
+  "zh": "金枪鱼"
+ },
+ {
+  "s": "tuna steak",
+  "zh": "金枪鱼排"
+ },
+ {
+  "s": "seared tuna",
+  "zh": "香煎金枪鱼"
+ },
+ {
+  "s": "tuna tartare",
+  "zh": "金枪鱼塔塔"
+ },
+ {
+  "s": "ceviche",
+  "zh": "酸橘汁腌鱼"
+ },
+ {
+  "s": "cod",
+  "zh": "鳕鱼"
+ },
+ {
+  "s": "haddock",
+  "zh": "黑线鳕"
+ },
+ {
+  "s": "hake",
+  "zh": "无须鳕"
+ },
+ {
+  "s": "pollock",
+  "zh": "狭鳕"
+ },
+ {
+  "s": "plaice",
+  "zh": "鲽鱼"
+ },
+ {
+  "s": "sole",
+  "zh": "鳎鱼"
+ },
+ {
+  "s": "Dover sole",
+  "zh": "多佛鳎鱼"
+ },
+ {
+  "s": "halibut",
+  "zh": "大比目鱼"
+ },
+ {
+  "s": "sea bass",
+  "zh": "鲈鱼"
+ },
+ {
+  "s": "seabass",
+  "zh": "鲈鱼"
+ },
+ {
+  "s": "barramundi",
+  "zh": "澳洲肺鱼（尖吻鲈）"
+ },
+ {
+  "s": "snapper",
+  "zh": "鲷鱼"
+ },
+ {
+  "s": "red snapper",
+  "zh": "红鲷鱼"
+ },
+ {
+  "s": "flathead",
+  "zh": "牛尾鱼"
+ },
+ {
+  "s": "whiting",
+  "zh": "沙尾鱼"
+ },
+ {
+  "s": "John Dory",
+  "zh": "多利鱼"
+ },
+ {
+  "s": "dory",
+  "zh": "多利鱼"
+ },
+ {
+  "s": "mahi mahi",
+  "zh": "鬼头刀鱼"
+ },
+ {
+  "s": "swordfish",
+  "zh": "剑鱼"
+ },
+ {
+  "s": "trout",
+  "zh": "鳟鱼"
+ },
+ {
+  "s": "rainbow trout",
+  "zh": "虹鳟"
+ },
+ {
+  "s": "mackerel",
+  "zh": "鲭鱼"
+ },
+ {
+  "s": "sardines",
+  "zh": "沙丁鱼"
+ },
+ {
+  "s": "kingfish",
+  "zh": "黄尾鱼"
+ },
+ {
+  "s": "yellowtail",
+  "zh": "黄尾鱼"
+ },
+ {
+  "s": "monkfish",
+  "zh": "鮟鱇鱼"
+ },
+ {
+  "s": "eel",
+  "zh": "鳗鱼"
+ },
+ {
+  "s": "caviar",
+  "zh": "鱼子酱"
+ },
+ {
+  "s": "roe",
+  "zh": "鱼子"
+ },
+ {
+  "s": "salmon roe",
+  "zh": "三文鱼子"
+ },
+ {
+  "s": "fish and chips of the day",
+  "zh": "今日炸鱼薯条"
+ },
+ {
+  "s": "fish cakes",
+  "zh": "鱼饼"
+ },
+ {
+  "s": "fish fingers",
+  "zh": "鱼柳条"
+ },
+ {
+  "s": "seafood platter",
+  "zh": "海鲜拼盘"
+ },
+ {
+  "s": "seafood basket",
+  "zh": "炸海鲜篮"
+ },
+ {
+  "s": "fisherman's basket",
+  "zh": "渔夫炸海鲜篮"
+ },
+ {
+  "s": "grilled fish",
+  "zh": "烤鱼"
+ },
+ {
+  "s": "battered fish",
+  "zh": "炸鱼"
+ },
+ {
+  "s": "crumbed fish",
+  "zh": "面包糠炸鱼"
+ },
+ {
+  "s": "grilled or battered",
+  "zh": "烤或炸"
+ },
+ {
+  "s": "steamed fish",
+  "zh": "蒸鱼"
+ },
+ {
+  "s": "paella",
+  "zh": "西班牙海鲜饭"
+ },
+ {
+  "s": "seafood paella",
+  "zh": "西班牙海鲜饭"
+ },
+ {
+  "s": "bouillabaisse",
+  "zh": "马赛鱼汤"
+ },
+ {
+  "s": "cioppino",
+  "zh": "旧金山海鲜番茄汤"
+ },
+ {
+  "s": "tapas",
+  "zh": "西班牙小吃"
+ },
+ {
+  "s": "patatas bravas",
+  "zh": "辣酱炸土豆"
+ },
+ {
+  "s": "croquetas",
+  "zh": "西班牙炸丸子"
+ },
+ {
+  "s": "croquettes",
+  "zh": "可乐饼"
+ },
+ {
+  "s": "gambas al ajillo",
+  "zh": "蒜香虾"
+ },
+ {
+  "s": "jamón",
+  "zh": "西班牙火腿"
+ },
+ {
+  "s": "jamon",
+  "zh": "西班牙火腿"
+ },
+ {
+  "s": "pintxos",
+  "zh": "巴斯克小吃"
+ },
+ {
+  "s": "sushi",
+  "zh": "寿司"
+ },
+ {
+  "s": "sashimi",
+  "zh": "刺身"
+ },
+ {
+  "s": "gyoza",
+  "zh": "日式煎饺"
+ },
+ {
+  "s": "ramen",
+  "zh": "拉面"
+ },
+ {
+  "s": "edamame",
+  "zh": "毛豆"
+ },
+ {
+  "s": "spring rolls",
+  "zh": "春卷"
+ },
+ {
+  "s": "dumplings",
+  "zh": "饺子"
+ },
+ {
+  "s": "bao",
+  "zh": "包子"
+ },
+ {
+  "s": "bao buns",
+  "zh": "刈包"
+ },
+ {
+  "s": "pork bao",
+  "zh": "猪肉刈包"
+ },
+ {
+  "s": "fried rice",
+  "zh": "炒饭"
+ },
+ {
+  "s": "pad thai",
+  "zh": "泰式炒河粉"
+ },
+ {
+  "s": "green curry",
+  "zh": "绿咖喱"
+ },
+ {
+  "s": "red curry",
+  "zh": "红咖喱"
+ },
+ {
+  "s": "butter chicken",
+  "zh": "黄油鸡"
+ },
+ {
+  "s": "curry",
+  "zh": "咖喱"
+ },
+ {
+  "s": "tikka masala",
+  "zh": "玛莎拉烤鸡咖喱"
+ },
+ {
+  "s": "chicken tikka masala",
+  "zh": "玛莎拉烤鸡咖喱"
+ },
+ {
+  "s": "korma",
+  "zh": "奶油咖喱"
+ },
+ {
+  "s": "vindaloo",
+  "zh": "香辣咖喱（温达卢）"
+ },
+ {
+  "s": "biryani",
+  "zh": "印度香饭"
+ },
+ {
+  "s": "samosa",
+  "zh": "印度咖喱角"
+ },
+ {
+  "s": "bhaji",
+  "zh": "印度蔬菜炸饼"
+ },
+ {
+  "s": "onion bhaji",
+  "zh": "炸洋葱饼"
+ },
+ {
+  "s": "pappadums",
+  "zh": "印度薄脆饼"
+ },
+ {
+  "s": "poppadoms",
+  "zh": "印度薄脆饼"
+ },
+ {
+  "s": "raita",
+  "zh": "印度酸奶黄瓜酱"
+ },
+ {
+  "s": "mango chutney",
+  "zh": "芒果酸辣酱"
+ },
+ {
+  "s": "dessert",
+  "zh": "甜品"
+ },
+ {
+  "s": "pudding",
+  "zh": "布丁/甜品"
+ },
+ {
+  "s": "rice pudding",
+  "zh": "米布丁"
+ },
+ {
+  "s": "crumble",
+  "zh": "酥粒烤水果"
+ },
+ {
+  "s": "apple pie",
+  "zh": "苹果派"
+ },
+ {
+  "s": "cherry pie",
+  "zh": "樱桃派"
+ },
+ {
+  "s": "pecan pie",
+  "zh": "山核桃派"
+ },
+ {
+  "s": "lemon meringue pie",
+  "zh": "柠檬蛋白霜派"
+ },
+ {
+  "s": "lemon tart",
+  "zh": "柠檬挞"
+ },
+ {
+  "s": "tart",
+  "zh": "挞"
+ },
+ {
+  "s": "custard tart",
+  "zh": "蛋挞"
+ },
+ {
+  "s": "Portuguese tart",
+  "zh": "葡式蛋挞"
+ },
+ {
+  "s": "pastel de nata",
+  "zh": "葡式蛋挞"
+ },
+ {
+  "s": "custard",
+  "zh": "蛋奶酱"
+ },
+ {
+  "s": "creme brulee",
+  "zh": "焦糖布丁"
+ },
+ {
+  "s": "crème caramel",
+  "zh": "焦糖布丁"
+ },
+ {
+  "s": "tiramisu",
+  "zh": "提拉米苏"
+ },
+ {
+  "s": "gelato",
+  "zh": "意式冰淇淋"
+ },
+ {
+  "s": "sorbet",
+  "zh": "雪葩"
+ },
+ {
+  "s": "ice cream",
+  "zh": "冰淇淋"
+ },
+ {
+  "s": "scoop",
+  "zh": "球"
+ },
+ {
+  "s": "one scoop",
+  "zh": "一球"
+ },
+ {
+  "s": "two scoops",
+  "zh": "两球"
+ },
+ {
+  "s": "vanilla ice cream",
+  "zh": "香草冰淇淋"
+ },
+ {
+  "s": "sundae",
+  "zh": "圣代"
+ },
+ {
+  "s": "milkshake",
+  "zh": "奶昔"
+ },
+ {
+  "s": "thickshake",
+  "zh": "浓奶昔"
+ },
+ {
+  "s": "float",
+  "zh": "冰淇淋汽水"
+ },
+ {
+  "s": "spider",
+  "zh": "冰淇淋汽水"
+ },
+ {
+  "s": "brownie",
+  "zh": "布朗尼"
+ },
+ {
+  "s": "chocolate fudge cake",
+  "zh": "巧克力软糖蛋糕"
+ },
+ {
+  "s": "lava cake",
+  "zh": "熔岩蛋糕"
+ },
+ {
+  "s": "molten chocolate cake",
+  "zh": "熔岩巧克力蛋糕"
+ },
+ {
+  "s": "chocolate mousse",
+  "zh": "巧克力慕斯"
+ },
+ {
+  "s": "mousse",
+  "zh": "慕斯"
+ },
+ {
+  "s": "cheesecake",
+  "zh": "芝士蛋糕"
+ },
+ {
+  "s": "baked cheesecake",
+  "zh": "烤芝士蛋糕"
+ },
+ {
+  "s": "carrot cake",
+  "zh": "胡萝卜蛋糕"
+ },
+ {
+  "s": "red velvet cake",
+  "zh": "红丝绒蛋糕"
+ },
+ {
+  "s": "sponge cake",
+  "zh": "海绵蛋糕"
+ },
+ {
+  "s": "cake of the day",
+  "zh": "今日蛋糕"
+ },
+ {
+  "s": "cake slice",
+  "zh": "蛋糕切块"
+ },
+ {
+  "s": "cupcake",
+  "zh": "纸杯蛋糕"
+ },
+ {
+  "s": "muffin",
+  "zh": "玛芬"
+ },
+ {
+  "s": "blueberry muffin",
+  "zh": "蓝莓玛芬"
+ },
+ {
+  "s": "lamington",
+  "zh": "澳洲椰丝方块蛋糕"
+ },
+ {
+  "s": "lamingtons",
+  "zh": "澳洲椰丝方块蛋糕"
+ },
+ {
+  "s": "Anzac biscuits",
+  "zh": "澳新军团饼干"
+ },
+ {
+  "s": "Tim Tam",
+  "zh": "Tim Tam巧克力饼干"
+ },
+ {
+  "s": "caramel slice",
+  "zh": "焦糖酥块"
+ },
+ {
+  "s": "vanilla slice",
+  "zh": "香草奶油酥"
+ },
+ {
+  "s": "slice",
+  "zh": "甜点切块"
+ },
+ {
+  "s": "cookie",
+  "zh": "曲奇"
+ },
+ {
+  "s": "cookies",
+  "zh": "曲奇"
+ },
+ {
+  "s": "biscuit",
+  "zh": "饼干"
+ },
+ {
+  "s": "shortbread",
+  "zh": "黄油酥饼"
+ },
+ {
+  "s": "macarons",
+  "zh": "马卡龙"
+ },
+ {
+  "s": "eclair",
+  "zh": "闪电泡芙"
+ },
+ {
+  "s": "profiteroles",
+  "zh": "泡芙"
+ },
+ {
+  "s": "doughnut",
+  "zh": "甜甜圈"
+ },
+ {
+  "s": "donut",
+  "zh": "甜甜圈"
+ },
+ {
+  "s": "fritters",
+  "zh": "炸饼"
+ },
+ {
+  "s": "apple fritter",
+  "zh": "苹果炸饼"
+ },
+ {
+  "s": "cobbler",
+  "zh": "水果馅饼"
+ },
+ {
+  "s": "sticky date pudding",
+  "zh": "椰枣太妃布丁"
+ },
+ {
+  "s": "fondant",
+  "zh": "熔岩蛋糕"
+ },
+ {
+  "s": "soufflé",
+  "zh": "舒芙蕾"
+ },
+ {
+  "s": "souffle",
+  "zh": "舒芙蕾"
+ },
+ {
+  "s": "crêpes",
+  "zh": "可丽饼"
+ },
+ {
+  "s": "crepes",
+  "zh": "可丽饼"
+ },
+ {
+  "s": "crepe",
+  "zh": "可丽饼"
+ },
+ {
+  "s": "Nutella",
+  "zh": "能多益榛子酱"
+ },
+ {
+  "s": "s'mores",
+  "zh": "烤棉花糖夹心饼"
+ },
+ {
+  "s": "whipped cream",
+  "zh": "打发奶油"
+ },
+ {
+  "s": "cream",
+  "zh": "奶油"
+ },
+ {
+  "s": "double cream",
+  "zh": "浓奶油"
+ },
+ {
+  "s": "chocolate sauce",
+  "zh": "巧克力酱"
+ },
+ {
+  "s": "caramel sauce",
+  "zh": "焦糖酱"
+ },
+ {
+  "s": "salted caramel",
+  "zh": "海盐焦糖"
+ },
+ {
+  "s": "butterscotch",
+  "zh": "奶油糖"
+ },
+ {
+  "s": "honeycomb",
+  "zh": "蜂巢糖"
+ },
+ {
+  "s": "berries",
+  "zh": "莓果"
+ },
+ {
+  "s": "mixed berries",
+  "zh": "什锦莓果"
+ },
+ {
+  "s": "strawberries",
+  "zh": "草莓"
+ },
+ {
+  "s": "passionfruit",
+  "zh": "百香果"
+ },
+ {
+  "s": "mango",
+  "zh": "芒果"
+ },
+ {
+  "s": "coconut",
+  "zh": "椰子"
+ },
+ {
+  "s": "pistachio",
+  "zh": "开心果"
+ },
+ {
+  "s": "hazelnut",
+  "zh": "榛子"
+ },
+ {
+  "s": "almond",
+  "zh": "杏仁"
+ },
+ {
+  "s": "walnut",
+  "zh": "核桃"
+ },
+ {
+  "s": "pecan",
+  "zh": "山核桃"
+ },
+ {
+  "s": "peanut",
+  "zh": "花生"
+ },
+ {
+  "s": "peanut butter",
+  "zh": "花生酱"
+ },
+ {
+  "s": "short black",
+  "zh": "浓缩咖啡"
+ },
+ {
+  "s": "espresso",
+  "zh": "浓缩咖啡"
+ },
+ {
+  "s": "doppio",
+  "zh": "双份浓缩"
+ },
+ {
+  "s": "lungo",
+  "zh": "长萃浓缩"
+ },
+ {
+  "s": "macchiato",
+  "zh": "玛奇朵"
+ },
+ {
+  "s": "long macchiato",
+  "zh": "长玛奇朵"
+ },
+ {
+  "s": "piccolo latte",
+  "zh": "短笛拿铁"
+ },
+ {
+  "s": "cappuccino",
+  "zh": "卡布奇诺"
+ },
+ {
+  "s": "latte",
+  "zh": "拿铁"
+ },
+ {
+  "s": "caffè latte",
+  "zh": "拿铁"
+ },
+ {
+  "s": "café latte",
+  "zh": "拿铁"
+ },
+ {
+  "s": "mocha",
+  "zh": "摩卡"
+ },
+ {
+  "s": "americano",
+  "zh": "美式咖啡"
+ },
+ {
+  "s": "magic",
+  "zh": "魔力咖啡（双份浓缩澳白）"
+ },
+ {
+  "s": "iced coffee",
+  "zh": "冰咖啡"
+ },
+ {
+  "s": "iced latte",
+  "zh": "冰拿铁"
+ },
+ {
+  "s": "iced long black",
+  "zh": "冰长黑"
+ },
+ {
+  "s": "iced chocolate",
+  "zh": "冰巧克力"
+ },
+ {
+  "s": "iced tea",
+  "zh": "冰茶"
+ },
+ {
+  "s": "batch brew",
+  "zh": "滴滤批量冲煮咖啡"
+ },
+ {
+  "s": "drip coffee",
+  "zh": "滴滤咖啡"
+ },
+ {
+  "s": "single origin",
+  "zh": "单一产地"
+ },
+ {
+  "s": "house blend",
+  "zh": "店内拼配"
+ },
+ {
+  "s": "decaffeinated",
+  "zh": "低因"
+ },
+ {
+  "s": "double shot",
+  "zh": "双份浓缩"
+ },
+ {
+  "s": "half strength",
+  "zh": "半浓度"
+ },
+ {
+  "s": "babycino",
+  "zh": "宝宝奇诺（奶泡）"
+ },
+ {
+  "s": "turmeric latte",
+  "zh": "姜黄拿铁"
+ },
+ {
+  "s": "golden latte",
+  "zh": "姜黄拿铁"
+ },
+ {
+  "s": "beetroot latte",
+  "zh": "甜菜根拿铁"
+ },
+ {
+  "s": "hot chocolate",
+  "zh": "热巧克力"
+ },
+ {
+  "s": "milo",
+  "zh": "美禄"
+ },
+ {
+  "s": "full cream",
+  "zh": "全脂奶"
+ },
+ {
+  "s": "full cream milk",
+  "zh": "全脂奶"
+ },
+ {
+  "s": "skim",
+  "zh": "脱脂奶"
+ },
+ {
+  "s": "skinny",
+  "zh": "脱脂"
+ },
+ {
+  "s": "low fat",
+  "zh": "低脂"
+ },
+ {
+  "s": "lactose free",
+  "zh": "无乳糖"
+ },
+ {
+  "s": "soy",
+  "zh": "豆奶"
+ },
+ {
+  "s": "soy milk",
+  "zh": "豆奶"
+ },
+ {
+  "s": "coconut milk",
+  "zh": "椰奶"
+ },
+ {
+  "s": "alternative milk",
+  "zh": "替代奶"
+ },
+ {
+  "s": "plant milk",
+  "zh": "植物奶"
+ },
+ {
+  "s": "syrup",
+  "zh": "糖浆"
+ },
+ {
+  "s": "vanilla syrup",
+  "zh": "香草糖浆"
+ },
+ {
+  "s": "caramel syrup",
+  "zh": "焦糖糖浆"
+ },
+ {
+  "s": "hazelnut syrup",
+  "zh": "榛子糖浆"
+ },
+ {
+  "s": "sugar",
+  "zh": "糖"
+ },
+ {
+  "s": "no sugar",
+  "zh": "无糖"
+ },
+ {
+  "s": "one sugar",
+  "zh": "加一份糖"
+ },
+ {
+  "s": "sweetener",
+  "zh": "代糖"
+ },
+ {
+  "s": "honey",
+  "zh": "蜂蜜"
+ },
+ {
+  "s": "keep cup",
+  "zh": "自带杯"
+ },
+ {
+  "s": "tea",
+  "zh": "茶"
+ },
+ {
+  "s": "pot of tea",
+  "zh": "一壶茶"
+ },
+ {
+  "s": "Earl Grey",
+  "zh": "伯爵茶"
+ },
+ {
+  "s": "green tea",
+  "zh": "绿茶"
+ },
+ {
+  "s": "peppermint tea",
+  "zh": "薄荷茶"
+ },
+ {
+  "s": "chamomile",
+  "zh": "洋甘菊茶"
+ },
+ {
+  "s": "jasmine tea",
+  "zh": "茉莉花茶"
+ },
+ {
+  "s": "herbal tea",
+  "zh": "花草茶"
+ },
+ {
+  "s": "loose leaf tea",
+  "zh": "散装茶叶"
+ },
+ {
+  "s": "tea with milk",
+  "zh": "奶茶"
+ },
+ {
+  "s": "lemon tea",
+  "zh": "柠檬茶"
+ },
+ {
+  "s": "fresh juice",
+  "zh": "鲜榨果汁"
+ },
+ {
+  "s": "freshly squeezed orange juice",
+  "zh": "鲜榨橙汁"
+ },
+ {
+  "s": "orange juice",
+  "zh": "橙汁"
+ },
+ {
+  "s": "OJ",
+  "zh": "橙汁"
+ },
+ {
+  "s": "apple juice",
+  "zh": "苹果汁"
+ },
+ {
+  "s": "pineapple juice",
+  "zh": "菠萝汁"
+ },
+ {
+  "s": "cranberry juice",
+  "zh": "蔓越莓汁"
+ },
+ {
+  "s": "tomato juice",
+  "zh": "番茄汁"
+ },
+ {
+  "s": "green juice",
+  "zh": "绿色蔬果汁"
+ },
+ {
+  "s": "smoothie",
+  "zh": "思慕雪"
+ },
+ {
+  "s": "banana smoothie",
+  "zh": "香蕉思慕雪"
+ },
+ {
+  "s": "berry smoothie",
+  "zh": "莓果思慕雪"
+ },
+ {
+  "s": "lemonade",
+  "zh": "柠檬汽水"
+ },
+ {
+  "s": "homemade lemonade",
+  "zh": "自制柠檬水"
+ },
+ {
+  "s": "pink lemonade",
+  "zh": "粉红柠檬水"
+ },
+ {
+  "s": "lemon lime and bitters",
+  "zh": "柠檬青柠苦精汽水"
+ },
+ {
+  "s": "LLB",
+  "zh": "柠檬青柠苦精汽水"
+ },
+ {
+  "s": "soda water",
+  "zh": "苏打水"
+ },
+ {
+  "s": "mineral water",
+  "zh": "矿泉水"
+ },
+ {
+  "s": "kombucha",
+  "zh": "康普茶"
+ },
+ {
+  "s": "ginger ale",
+  "zh": "干姜水"
+ },
+ {
+  "s": "tonic water",
+  "zh": "汤力水"
+ },
+ {
+  "s": "tonic",
+  "zh": "汤力水"
+ },
+ {
+  "s": "cola",
+  "zh": "可乐"
+ },
+ {
+  "s": "Coke",
+  "zh": "可口可乐"
+ },
+ {
+  "s": "Diet Coke",
+  "zh": "健怡可乐"
+ },
+ {
+  "s": "Coke Zero",
+  "zh": "零度可乐"
+ },
+ {
+  "s": "Sprite",
+  "zh": "雪碧"
+ },
+ {
+  "s": "lemon squash",
+  "zh": "柠檬汽水"
+ },
+ {
+  "s": "cordial",
+  "zh": "浓缩果汁饮料"
+ },
+ {
+  "s": "mocktails",
+  "zh": "无酒精鸡尾酒"
+ },
+ {
+  "s": "non-alcoholic",
+  "zh": "无酒精"
+ },
+ {
+  "s": "alcohol-free",
+  "zh": "无酒精"
+ },
+ {
+  "s": "zero alcohol",
+  "zh": "零酒精"
+ },
+ {
+  "s": "low alcohol",
+  "zh": "低酒精"
+ },
+ {
+  "s": "energy drink",
+  "zh": "能量饮料"
+ },
+ {
+  "s": "cocktail",
+  "zh": "鸡尾酒"
+ },
+ {
+  "s": "cocktails",
+  "zh": "鸡尾酒"
+ },
+ {
+  "s": "signature cocktails",
+  "zh": "招牌鸡尾酒"
+ },
+ {
+  "s": "classic cocktails",
+  "zh": "经典鸡尾酒"
+ },
+ {
+  "s": "Mojito",
+  "zh": "莫吉托"
+ },
+ {
+  "s": "Margarita",
+  "zh": "玛格丽特"
+ },
+ {
+  "s": "frozen margarita",
+  "zh": "冰沙玛格丽特"
+ },
+ {
+  "s": "Spicy Margarita",
+  "zh": "辣味玛格丽特"
+ },
+ {
+  "s": "Tommy's Margarita",
+  "zh": "汤米玛格丽特"
+ },
+ {
+  "s": "Daiquiri",
+  "zh": "代基里"
+ },
+ {
+  "s": "strawberry daiquiri",
+  "zh": "草莓代基里"
+ },
+ {
+  "s": "Pina Colada",
+  "zh": "椰林飘香"
+ },
+ {
+  "s": "Cosmopolitan",
+  "zh": "大都会"
+ },
+ {
+  "s": "Martini",
+  "zh": "马天尼"
+ },
+ {
+  "s": "dry martini",
+  "zh": "干马天尼"
+ },
+ {
+  "s": "French Martini",
+  "zh": "法式马天尼"
+ },
+ {
+  "s": "Lychee Martini",
+  "zh": "荔枝马天尼"
+ },
+ {
+  "s": "Negroni Sbagliato",
+  "zh": "错误的尼格罗尼"
+ },
+ {
+  "s": "Hugo Spritz",
+  "zh": "雨果接骨木花气泡酒"
+ },
+ {
+  "s": "bottomless mimosas",
+  "zh": "无限续杯含羞草"
+ },
+ {
+  "s": "Manhattan",
+  "zh": "曼哈顿"
+ },
+ {
+  "s": "Whisky Sour",
+  "zh": "威士忌酸"
+ },
+ {
+  "s": "Gin Fizz",
+  "zh": "金菲士"
+ },
+ {
+  "s": "G&T",
+  "zh": "金汤力"
+ },
+ {
+  "s": "Vodka Tonic",
+  "zh": "伏特加汤力"
+ },
+ {
+  "s": "Vodka Soda",
+  "zh": "伏特加苏打"
+ },
+ {
+  "s": "Vodka Martini",
+  "zh": "伏特加马天尼"
+ },
+ {
+  "s": "Dark and Stormy",
+  "zh": "黑暗风暴"
+ },
+ {
+  "s": "Caesar",
+  "zh": "凯撒鸡尾酒（蛤蜊番茄汁）"
+ },
+ {
+  "s": "Screwdriver",
+  "zh": "螺丝刀（伏特加橙汁）"
+ },
+ {
+  "s": "Sidecar",
+  "zh": "边车"
+ },
+ {
+  "s": "Aviation",
+  "zh": "飞行"
+ },
+ {
+  "s": "Paper Plane",
+  "zh": "纸飞机"
+ },
+ {
+  "s": "Penicillin",
+  "zh": "盘尼西林"
+ },
+ {
+  "s": "Rum and Coke",
+  "zh": "朗姆可乐"
+ },
+ {
+  "s": "Jack and Coke",
+  "zh": "杰克丹尼可乐"
+ },
+ {
+  "s": "Hurricane",
+  "zh": "飓风"
+ },
+ {
+  "s": "Zombie",
+  "zh": "僵尸"
+ },
+ {
+  "s": "Mudslide",
+  "zh": "泥石流"
+ },
+ {
+  "s": "Grasshopper",
+  "zh": "绿色蚱蜢"
+ },
+ {
+  "s": "Pimm's",
+  "zh": "飘仙一号"
+ },
+ {
+  "s": "Pimm's Cup",
+  "zh": "飘仙杯"
+ },
+ {
+  "s": "jug of Pimm's",
+  "zh": "一壶飘仙"
+ },
+ {
+  "s": "jug of sangria",
+  "zh": "一壶桑格利亚"
+ },
+ {
+  "s": "Jägerbomb",
+  "zh": "野格炸弹"
+ },
+ {
+  "s": "Jagerbomb",
+  "zh": "野格炸弹"
+ },
+ {
+  "s": "shots",
+  "zh": "一口酒"
+ },
+ {
+  "s": "shooter",
+  "zh": "一口酒"
+ },
+ {
+  "s": "B-52",
+  "zh": "B-52轰炸机"
+ },
+ {
+  "s": "Baby Guinness",
+  "zh": "小吉尼斯（咖啡利口酒）"
+ },
+ {
+  "s": "Lemon Drop",
+  "zh": "柠檬滴"
+ },
+ {
+  "s": "Kamikaze",
+  "zh": "神风特攻队"
+ },
+ {
+  "s": "spirits",
+  "zh": "烈酒"
+ },
+ {
+  "s": "spirit",
+  "zh": "烈酒"
+ },
+ {
+  "s": "house spirits",
+  "zh": "店内基酒"
+ },
+ {
+  "s": "top shelf",
+  "zh": "顶级酒"
+ },
+ {
+  "s": "premium spirits",
+  "zh": "高级烈酒"
+ },
+ {
+  "s": "well drinks",
+  "zh": "基础调酒"
+ },
+ {
+  "s": "rail drinks",
+  "zh": "基础调酒"
+ },
+ {
+  "s": "mixer",
+  "zh": "调配饮料"
+ },
+ {
+  "s": "mixers",
+  "zh": "调配饮料"
+ },
+ {
+  "s": "neat",
+  "zh": "纯饮"
+ },
+ {
+  "s": "straight up",
+  "zh": "纯饮（冰镇不加冰）"
+ },
+ {
+  "s": "on the rocks",
+  "zh": "加冰"
+ },
+ {
+  "s": "with ice",
+  "zh": "加冰"
+ },
+ {
+  "s": "no ice",
+  "zh": "去冰"
+ },
+ {
+  "s": "garnish",
+  "zh": "装饰"
+ },
+ {
+  "s": "salt rim",
+  "zh": "杯口盐边"
+ },
+ {
+  "s": "sugar rim",
+  "zh": "杯口糖边"
+ },
+ {
+  "s": "shaken",
+  "zh": "摇和"
+ },
+ {
+  "s": "stirred",
+  "zh": "搅拌"
+ },
+ {
+  "s": "muddled",
+  "zh": "捣压"
+ },
+ {
+  "s": "frozen",
+  "zh": "冰沙"
+ },
+ {
+  "s": "standard drink",
+  "zh": "标准杯"
+ },
+ {
+  "s": "nip",
+  "zh": "一小杯（30毫升）"
+ },
+ {
+  "s": "whisky",
+  "zh": "威士忌"
+ },
+ {
+  "s": "whiskey",
+  "zh": "威士忌"
+ },
+ {
+  "s": "Scotch",
+  "zh": "苏格兰威士忌"
+ },
+ {
+  "s": "single malt",
+  "zh": "单一麦芽威士忌"
+ },
+ {
+  "s": "blended whisky",
+  "zh": "调和威士忌"
+ },
+ {
+  "s": "bourbon",
+  "zh": "波本威士忌"
+ },
+ {
+  "s": "rye whiskey",
+  "zh": "黑麦威士忌"
+ },
+ {
+  "s": "Irish whiskey",
+  "zh": "爱尔兰威士忌"
+ },
+ {
+  "s": "Japanese whisky",
+  "zh": "日本威士忌"
+ },
+ {
+  "s": "vodka",
+  "zh": "伏特加"
+ },
+ {
+  "s": "gin",
+  "zh": "金酒"
+ },
+ {
+  "s": "rum",
+  "zh": "朗姆酒"
+ },
+ {
+  "s": "white rum",
+  "zh": "白朗姆"
+ },
+ {
+  "s": "dark rum",
+  "zh": "黑朗姆"
+ },
+ {
+  "s": "spiced rum",
+  "zh": "香料朗姆"
+ },
+ {
+  "s": "tequila",
+  "zh": "龙舌兰"
+ },
+ {
+  "s": "mezcal",
+  "zh": "梅斯卡尔"
+ },
+ {
+  "s": "brandy",
+  "zh": "白兰地"
+ },
+ {
+  "s": "cognac",
+  "zh": "干邑"
+ },
+ {
+  "s": "liqueur",
+  "zh": "利口酒"
+ },
+ {
+  "s": "liqueurs",
+  "zh": "利口酒"
+ },
+ {
+  "s": "amaretto",
+  "zh": "杏仁利口酒"
+ },
+ {
+  "s": "Baileys",
+  "zh": "百利甜"
+ },
+ {
+  "s": "Kahlúa",
+  "zh": "甘露咖啡酒"
+ },
+ {
+  "s": "Kahlua",
+  "zh": "甘露咖啡酒"
+ },
+ {
+  "s": "Cointreau",
+  "zh": "君度"
+ },
+ {
+  "s": "triple sec",
+  "zh": "橙味利口酒"
+ },
+ {
+  "s": "Aperol",
+  "zh": "阿佩罗"
+ },
+ {
+  "s": "Campari",
+  "zh": "金巴利"
+ },
+ {
+  "s": "vermouth",
+  "zh": "味美思"
+ },
+ {
+  "s": "sambuca",
+  "zh": "桑布卡"
+ },
+ {
+  "s": "limoncello",
+  "zh": "柠檬甜酒"
+ },
+ {
+  "s": "absinthe",
+  "zh": "苦艾酒"
+ },
+ {
+  "s": "port",
+  "zh": "波特酒"
+ },
+ {
+  "s": "sherry",
+  "zh": "雪利酒"
+ },
+ {
+  "s": "sake",
+  "zh": "清酒"
+ },
+ {
+  "s": "soju",
+  "zh": "烧酒"
+ },
+ {
+  "s": "digestif",
+  "zh": "餐后酒"
+ },
+ {
+  "s": "aperitif",
+  "zh": "开胃酒"
+ },
+ {
+  "s": "beer",
+  "zh": "啤酒"
+ },
+ {
+  "s": "beers",
+  "zh": "啤酒"
+ },
+ {
+  "s": "tap beer",
+  "zh": "扎啤"
+ },
+ {
+  "s": "on tap",
+  "zh": "生啤"
+ },
+ {
+  "s": "draught",
+  "zh": "生啤"
+ },
+ {
+  "s": "draft beer",
+  "zh": "生啤"
+ },
+ {
+  "s": "bottled beer",
+  "zh": "瓶装啤酒"
+ },
+ {
+  "s": "canned beer",
+  "zh": "罐装啤酒"
+ },
+ {
+  "s": "craft beer",
+  "zh": "精酿啤酒"
+ },
+ {
+  "s": "local beer",
+  "zh": "本地啤酒"
+ },
+ {
+  "s": "imported beer",
+  "zh": "进口啤酒"
+ },
+ {
+  "s": "lager",
+  "zh": "拉格"
+ },
+ {
+  "s": "pale lager",
+  "zh": "淡色拉格"
+ },
+ {
+  "s": "pilsner",
+  "zh": "皮尔森"
+ },
+ {
+  "s": "pale ale",
+  "zh": "淡色艾尔"
+ },
+ {
+  "s": "hazy IPA",
+  "zh": "浑浊IPA"
+ },
+ {
+  "s": "double IPA",
+  "zh": "双倍IPA"
+ },
+ {
+  "s": "XPA",
+  "zh": "特淡艾尔（XPA）"
+ },
+ {
+  "s": "ale",
+  "zh": "艾尔"
+ },
+ {
+  "s": "amber ale",
+  "zh": "琥珀艾尔"
+ },
+ {
+  "s": "red ale",
+  "zh": "红色艾尔"
+ },
+ {
+  "s": "brown ale",
+  "zh": "棕色艾尔"
+ },
+ {
+  "s": "golden ale",
+  "zh": "金色艾尔"
+ },
+ {
+  "s": "bitter",
+  "zh": "苦啤"
+ },
+ {
+  "s": "best bitter",
+  "zh": "优质苦啤"
+ },
+ {
+  "s": "oatmeal stout",
+  "zh": "燕麦世涛"
+ },
+ {
+  "s": "imperial stout",
+  "zh": "帝国世涛"
+ },
+ {
+  "s": "porter",
+  "zh": "波特啤酒"
+ },
+ {
+  "s": "wheat beer",
+  "zh": "小麦啤酒"
+ },
+ {
+  "s": "witbier",
+  "zh": "比利时白啤"
+ },
+ {
+  "s": "gose",
+  "zh": "古斯酸啤"
+ },
+ {
+  "s": "Belgian ale",
+  "zh": "比利时艾尔"
+ },
+ {
+  "s": "Trappist",
+  "zh": "修道院啤酒"
+ },
+ {
+  "s": "dark beer",
+  "zh": "黑啤"
+ },
+ {
+  "s": "light beer",
+  "zh": "低度啤酒"
+ },
+ {
+  "s": "mid-strength",
+  "zh": "中度啤酒"
+ },
+ {
+  "s": "full strength",
+  "zh": "全度数"
+ },
+ {
+  "s": "alcohol by volume",
+  "zh": "酒精度"
+ },
+ {
+  "s": "ABV",
+  "zh": "酒精度"
+ },
+ {
+  "s": "cider",
+  "zh": "苹果酒"
+ },
+ {
+  "s": "apple cider",
+  "zh": "苹果酒"
+ },
+ {
+  "s": "pear cider",
+  "zh": "梨酒"
+ },
+ {
+  "s": "perry",
+  "zh": "梨酒"
+ },
+ {
+  "s": "seltzer",
+  "zh": "气泡酒精水"
+ },
+ {
+  "s": "hard seltzer",
+  "zh": "硬苏打"
+ },
+ {
+  "s": "alcoholic ginger beer",
+  "zh": "含酒精姜汁啤酒"
+ },
+ {
+  "s": "bucket of beers",
+  "zh": "一桶啤酒"
+ },
+ {
+  "s": "beer bucket",
+  "zh": "啤酒桶"
+ },
+ {
+  "s": "wine",
+  "zh": "葡萄酒"
+ },
+ {
+  "s": "red wine",
+  "zh": "红葡萄酒"
+ },
+ {
+  "s": "white wine",
+  "zh": "白葡萄酒"
+ },
+ {
+  "s": "rose",
+  "zh": "桃红葡萄酒"
+ },
+ {
+  "s": "sparkling wine",
+  "zh": "起泡酒"
+ },
+ {
+  "s": "sparkling",
+  "zh": "起泡酒"
+ },
+ {
+  "s": "champagne",
+  "zh": "香槟"
+ },
+ {
+  "s": "prosecco",
+  "zh": "普罗塞克起泡酒"
+ },
+ {
+  "s": "cava",
+  "zh": "卡瓦起泡酒"
+ },
+ {
+  "s": "moscato",
+  "zh": "莫斯卡托"
+ },
+ {
+  "s": "dessert wine",
+  "zh": "甜酒"
+ },
+ {
+  "s": "sweet wine",
+  "zh": "甜酒"
+ },
+ {
+  "s": "fortified wine",
+  "zh": "加强型葡萄酒"
+ },
+ {
+  "s": "house red",
+  "zh": "店内红酒"
+ },
+ {
+  "s": "house white",
+  "zh": "店内白酒"
+ },
+ {
+  "s": "house sparkling",
+  "zh": "店内起泡酒"
+ },
+ {
+  "s": "orange wine",
+  "zh": "橙酒"
+ },
+ {
+  "s": "natural wine",
+  "zh": "自然酒"
+ },
+ {
+  "s": "biodynamic",
+  "zh": "生物动力法"
+ },
+ {
+  "s": "organic wine",
+  "zh": "有机葡萄酒"
+ },
+ {
+  "s": "Shiraz",
+  "zh": "设拉子"
+ },
+ {
+  "s": "Syrah",
+  "zh": "西拉"
+ },
+ {
+  "s": "Cabernet Sauvignon",
+  "zh": "赤霞珠"
+ },
+ {
+  "s": "Cabernet",
+  "zh": "赤霞珠"
+ },
+ {
+  "s": "Merlot",
+  "zh": "梅洛"
+ },
+ {
+  "s": "Pinot Noir",
+  "zh": "黑皮诺"
+ },
+ {
+  "s": "Pinot Grigio",
+  "zh": "灰皮诺"
+ },
+ {
+  "s": "Pinot Gris",
+  "zh": "灰皮诺"
+ },
+ {
+  "s": "Sauvignon Blanc",
+  "zh": "长相思"
+ },
+ {
+  "s": "Chardonnay",
+  "zh": "霞多丽"
+ },
+ {
+  "s": "Riesling",
+  "zh": "雷司令"
+ },
+ {
+  "s": "Grenache",
+  "zh": "歌海娜"
+ },
+ {
+  "s": "Tempranillo",
+  "zh": "丹魄"
+ },
+ {
+  "s": "Malbec",
+  "zh": "马尔贝克"
+ },
+ {
+  "s": "Sangiovese",
+  "zh": "桑娇维塞"
+ },
+ {
+  "s": "Nebbiolo",
+  "zh": "内比奥罗"
+ },
+ {
+  "s": "Zinfandel",
+  "zh": "仙粉黛"
+ },
+ {
+  "s": "Gewürztraminer",
+  "zh": "琼瑶浆"
+ },
+ {
+  "s": "Semillon",
+  "zh": "赛美蓉"
+ },
+ {
+  "s": "Chenin Blanc",
+  "zh": "白诗南"
+ },
+ {
+  "s": "Viognier",
+  "zh": "维欧尼"
+ },
+ {
+  "s": "Grüner Veltliner",
+  "zh": "绿维特利纳"
+ },
+ {
+  "s": "Rioja",
+  "zh": "里奥哈"
+ },
+ {
+  "s": "Chianti",
+  "zh": "基安蒂"
+ },
+ {
+  "s": "Bordeaux",
+  "zh": "波尔多"
+ },
+ {
+  "s": "Burgundy",
+  "zh": "勃艮第"
+ },
+ {
+  "s": "Barossa",
+  "zh": "巴罗萨"
+ },
+ {
+  "s": "Margaret River",
+  "zh": "玛格丽特河"
+ },
+ {
+  "s": "Marlborough",
+  "zh": "马尔堡"
+ },
+ {
+  "s": "Yarra Valley",
+  "zh": "雅拉谷"
+ },
+ {
+  "s": "Hunter Valley",
+  "zh": "猎人谷"
+ },
+ {
+  "s": "vintage",
+  "zh": "年份"
+ },
+ {
+  "s": "NV",
+  "zh": "无年份"
+ },
+ {
+  "s": "non-vintage",
+  "zh": "无年份"
+ },
+ {
+  "s": "blend",
+  "zh": "混酿"
+ },
+ {
+  "s": "varietal",
+  "zh": "单一品种"
+ },
+ {
+  "s": "full-bodied",
+  "zh": "酒体饱满"
+ },
+ {
+  "s": "medium-bodied",
+  "zh": "酒体中等"
+ },
+ {
+  "s": "light-bodied",
+  "zh": "酒体轻盈"
+ },
+ {
+  "s": "crisp",
+  "zh": "清爽"
+ },
+ {
+  "s": "oaked",
+  "zh": "橡木桶陈酿"
+ },
+ {
+  "s": "unoaked",
+  "zh": "未经橡木桶"
+ },
+ {
+  "s": "fruity",
+  "zh": "果香"
+ },
+ {
+  "s": "tannic",
+  "zh": "单宁感强"
+ },
+ {
+  "s": "brut",
+  "zh": "干型（起泡酒）"
+ },
+ {
+  "s": "extra brut",
+  "zh": "超干型"
+ },
+ {
+  "s": "demi-sec",
+  "zh": "半干型"
+ },
+ {
+  "s": "semi-sweet",
+  "zh": "半甜"
+ },
+ {
+  "s": "off-dry",
+  "zh": "微甜"
+ },
+ {
+  "s": "glass of wine",
+  "zh": "一杯葡萄酒"
+ },
+ {
+  "s": "bottle of wine",
+  "zh": "一瓶葡萄酒"
+ },
+ {
+  "s": "half bottle",
+  "zh": "半瓶"
+ },
+ {
+  "s": "magnum",
+  "zh": "大瓶（1.5升）"
+ },
+ {
+  "s": "sommelier",
+  "zh": "侍酒师"
+ },
+ {
+  "s": "wine pairing",
+  "zh": "配酒"
+ },
+ {
+  "s": "wine pairing available",
+  "zh": "可提供配酒"
+ },
+ {
+  "s": "matching wines",
+  "zh": "配酒"
+ },
+ {
+  "s": "degustation",
+  "zh": "品鉴套餐"
+ },
+ {
+  "s": "degustation menu",
+  "zh": "品鉴菜单"
+ },
+ {
+  "s": "chef's tasting menu",
+  "zh": "主厨品鉴菜单"
+ },
+ {
+  "s": "corkage",
+  "zh": "开瓶费"
+ },
+ {
+  "s": "corkage fee",
+  "zh": "开瓶费"
+ },
+ {
+  "s": "corkage per bottle",
+  "zh": "每瓶开瓶费"
+ },
+ {
+  "s": "corkage per person",
+  "zh": "每人开瓶费"
+ },
+ {
+  "s": "BYO",
+  "zh": "自带酒水"
+ },
+ {
+  "s": "BYOB",
+  "zh": "自带酒水"
+ },
+ {
+  "s": "BYO wine only",
+  "zh": "仅可自带葡萄酒"
+ },
+ {
+  "s": "fully licensed",
+  "zh": "有酒牌"
+ },
+ {
+  "s": "licensed",
+  "zh": "有酒牌"
+ },
+ {
+  "s": "unlicensed",
+  "zh": "无酒牌"
+ },
+ {
+  "s": "happy hour specials",
+  "zh": "欢乐时光特价"
+ },
+ {
+  "s": "cover charge",
+  "zh": "入场费"
+ },
+ {
+  "s": "entry fee",
+  "zh": "入场费"
+ },
+ {
+  "s": "door charge",
+  "zh": "入场费"
+ },
+ {
+  "s": "minimum spend",
+  "zh": "最低消费"
+ },
+ {
+  "s": "minimum charge",
+  "zh": "最低消费"
+ },
+ {
+  "s": "bar tab",
+  "zh": "酒吧账单"
+ },
+ {
+  "s": "open a tab",
+  "zh": "开账单"
+ },
+ {
+  "s": "start a tab",
+  "zh": "开账单"
+ },
+ {
+  "s": "close tab",
+  "zh": "结账"
+ },
+ {
+  "s": "cash only",
+  "zh": "仅收现金"
+ },
+ {
+  "s": "card only",
+  "zh": "仅可刷卡"
+ },
+ {
+  "s": "cashless",
+  "zh": "不收现金"
+ },
+ {
+  "s": "EFTPOS",
+  "zh": "刷卡支付"
+ },
+ {
+  "s": "split bill",
+  "zh": "分开结账"
+ },
+ {
+  "s": "no split bills",
+  "zh": "不分单结账"
+ },
+ {
+  "s": "ID required",
+  "zh": "需出示身份证件"
+ },
+ {
+  "s": "18+",
+  "zh": "18岁以上"
+ },
+ {
+  "s": "over 18s only",
+  "zh": "仅限18岁以上"
+ },
+ {
+  "s": "no minors",
+  "zh": "未成年人禁止入内"
+ },
+ {
+  "s": "we do not serve alcohol to minors",
+  "zh": "不向未成年人售酒"
+ },
+ {
+  "s": "responsible service of alcohol",
+  "zh": "负责任售酒"
+ },
+ {
+  "s": "RSA",
+  "zh": "负责任售酒"
+ },
+ {
+  "s": "dress code",
+  "zh": "着装要求"
+ },
+ {
+  "s": "smart casual",
+  "zh": "商务休闲着装"
+ },
+ {
+  "s": "no thongs",
+  "zh": "禁穿人字拖"
+ },
+ {
+  "s": "no singlets",
+  "zh": "禁穿背心"
+ },
+ {
+  "s": "last drinks",
+  "zh": "最后一轮酒水"
+ },
+ {
+  "s": "last call",
+  "zh": "最后点单"
+ },
+ {
+  "s": "refill",
+  "zh": "续杯"
+ },
+ {
+  "s": "buy one get one free",
+  "zh": "买一送一"
+ },
+ {
+  "s": "two for one",
+  "zh": "买一送一"
+ },
+ {
+  "s": "2 for 1",
+  "zh": "买一送一"
+ },
+ {
+  "s": "half price",
+  "zh": "半价"
+ },
+ {
+  "s": "discount",
+  "zh": "折扣"
+ },
+ {
+  "s": "members price",
+  "zh": "会员价"
+ },
+ {
+  "s": "trivia night",
+  "zh": "问答之夜"
+ },
+ {
+  "s": "quiz night",
+  "zh": "问答之夜"
+ },
+ {
+  "s": "live music",
+  "zh": "现场音乐"
+ },
+ {
+  "s": "karaoke",
+  "zh": "卡拉OK"
+ },
+ {
+  "s": "pool table",
+  "zh": "台球桌"
+ },
+ {
+  "s": "sports bar",
+  "zh": "体育酒吧"
+ },
+ {
+  "s": "beer garden",
+  "zh": "啤酒花园"
+ },
+ {
+  "s": "rooftop bar",
+  "zh": "屋顶酒吧"
+ },
+ {
+  "s": "wine bar",
+  "zh": "葡萄酒吧"
+ },
+ {
+  "s": "pub",
+  "zh": "酒馆"
+ },
+ {
+  "s": "bistro",
+  "zh": "小餐馆"
+ },
+ {
+  "s": "brasserie",
+  "zh": "餐酒馆"
+ },
+ {
+  "s": "tavern",
+  "zh": "酒馆"
+ },
+ {
+  "s": "gastropub",
+  "zh": "美食酒吧"
+ },
+ {
+  "s": "bottle shop",
+  "zh": "酒类商店"
+ },
+ {
+  "s": "bottle-o",
+  "zh": "酒类商店"
+ },
+ {
+  "s": "takeaway alcohol",
+  "zh": "外带酒水"
+ },
+ {
+  "s": "reservations",
+  "zh": "预订"
+ },
+ {
+  "s": "bookings",
+  "zh": "预订"
+ },
+ {
+  "s": "walk-ins welcome",
+  "zh": "欢迎直接到店"
+ },
+ {
+  "s": "reserved",
+  "zh": "已预订"
+ },
+ {
+  "s": "private dining",
+  "zh": "私人包间"
+ },
+ {
+  "s": "function room",
+  "zh": "宴会厅"
+ },
+ {
+  "s": "group bookings",
+  "zh": "团体预订"
+ },
+ {
+  "s": "outdoor seating",
+  "zh": "户外座位"
+ },
+ {
+  "s": "smoking area",
+  "zh": "吸烟区"
+ },
+ {
+  "s": "no smoking",
+  "zh": "禁止吸烟"
+ },
+ {
+  "s": "toilets",
+  "zh": "洗手间"
+ },
+ {
+  "s": "restrooms",
+  "zh": "洗手间"
+ },
+ {
+  "s": "massage",
+  "zh": "按摩"
+ },
+ {
+  "s": "body massage",
+  "zh": "身体按摩"
+ },
+ {
+  "s": "relaxation massage",
+  "zh": "放松按摩"
+ },
+ {
+  "s": "deep tissue",
+  "zh": "深层组织按摩"
+ },
+ {
+  "s": "remedial massage",
+  "zh": "理疗按摩"
+ },
+ {
+  "s": "hot stones",
+  "zh": "热石"
+ },
+ {
+  "s": "aromatherapy",
+  "zh": "芳香疗法"
+ },
+ {
+  "s": "essential oils",
+  "zh": "精油"
+ },
+ {
+  "s": "oil massage",
+  "zh": "精油按摩"
+ },
+ {
+  "s": "traditional Thai massage",
+  "zh": "传统泰式按摩"
+ },
+ {
+  "s": "Balinese massage",
+  "zh": "巴厘岛按摩"
+ },
+ {
+  "s": "Shiatsu",
+  "zh": "指压按摩"
+ },
+ {
+  "s": "shiatsu massage",
+  "zh": "指压按摩"
+ },
+ {
+  "s": "Lomi Lomi",
+  "zh": "夏威夷洛米按摩"
+ },
+ {
+  "s": "lymphatic drainage",
+  "zh": "淋巴引流"
+ },
+ {
+  "s": "pregnancy massage",
+  "zh": "孕妇按摩"
+ },
+ {
+  "s": "prenatal massage",
+  "zh": "孕妇按摩"
+ },
+ {
+  "s": "four hands massage",
+  "zh": "四手按摩"
+ },
+ {
+  "s": "head massage",
+  "zh": "头部按摩"
+ },
+ {
+  "s": "scalp massage",
+  "zh": "头皮按摩"
+ },
+ {
+  "s": "neck and shoulder massage",
+  "zh": "肩颈按摩"
+ },
+ {
+  "s": "neck and shoulders",
+  "zh": "肩颈"
+ },
+ {
+  "s": "back massage",
+  "zh": "背部按摩"
+ },
+ {
+  "s": "back, neck and shoulders",
+  "zh": "背部肩颈"
+ },
+ {
+  "s": "reflexology",
+  "zh": "足底反射疗法"
+ },
+ {
+  "s": "hand massage",
+  "zh": "手部按摩"
+ },
+ {
+  "s": "face massage",
+  "zh": "面部按摩"
+ },
+ {
+  "s": "cupping",
+  "zh": "拔罐"
+ },
+ {
+  "s": "acupressure",
+  "zh": "穴位按压"
+ },
+ {
+  "s": "acupuncture",
+  "zh": "针灸"
+ },
+ {
+  "s": "trigger point",
+  "zh": "激痛点"
+ },
+ {
+  "s": "stretching",
+  "zh": "拉伸"
+ },
+ {
+  "s": "pressure",
+  "zh": "力度"
+ },
+ {
+  "s": "light pressure",
+  "zh": "轻力度"
+ },
+ {
+  "s": "medium pressure",
+  "zh": "中等力度"
+ },
+ {
+  "s": "firm pressure",
+  "zh": "重力度"
+ },
+ {
+  "s": "strong pressure",
+  "zh": "重力度"
+ },
+ {
+  "s": "30 minutes",
+  "zh": "30分钟"
+ },
+ {
+  "s": "60 minutes",
+  "zh": "60分钟"
+ },
+ {
+  "s": "90 minutes",
+  "zh": "90分钟"
+ },
+ {
+  "s": "120 minutes",
+  "zh": "120分钟"
+ },
+ {
+  "s": "30 mins",
+  "zh": "30分钟"
+ },
+ {
+  "s": "60 mins",
+  "zh": "60分钟"
+ },
+ {
+  "s": "90 mins",
+  "zh": "90分钟"
+ },
+ {
+  "s": "1 hour",
+  "zh": "1小时"
+ },
+ {
+  "s": "1.5 hours",
+  "zh": "1.5小时"
+ },
+ {
+  "s": "2 hours",
+  "zh": "2小时"
+ },
+ {
+  "s": "half hour",
+  "zh": "半小时"
+ },
+ {
+  "s": "session",
+  "zh": "一节"
+ },
+ {
+  "s": "per session",
+  "zh": "每节"
+ },
+ {
+  "s": "treatment",
+  "zh": "护理项目"
+ },
+ {
+  "s": "treatments",
+  "zh": "护理项目"
+ },
+ {
+  "s": "spa",
+  "zh": "水疗"
+ },
+ {
+  "s": "day spa",
+  "zh": "日间水疗"
+ },
+ {
+  "s": "spa menu",
+  "zh": "水疗项目单"
+ },
+ {
+  "s": "pamper package",
+  "zh": "宠爱套餐"
+ },
+ {
+  "s": "facial",
+  "zh": "面部护理"
+ },
+ {
+  "s": "deep cleansing facial",
+  "zh": "深层清洁面部护理"
+ },
+ {
+  "s": "hydrating facial",
+  "zh": "补水面部护理"
+ },
+ {
+  "s": "anti-ageing facial",
+  "zh": "抗衰老面部护理"
+ },
+ {
+  "s": "anti-aging facial",
+  "zh": "抗衰老面部护理"
+ },
+ {
+  "s": "express facial",
+  "zh": "快速面部护理"
+ },
+ {
+  "s": "microdermabrasion",
+  "zh": "微晶磨皮"
+ },
+ {
+  "s": "chemical peel",
+  "zh": "化学焕肤"
+ },
+ {
+  "s": "peel",
+  "zh": "焕肤"
+ },
+ {
+  "s": "LED light therapy",
+  "zh": "LED光疗"
+ },
+ {
+  "s": "eye treatment",
+  "zh": "眼部护理"
+ },
+ {
+  "s": "salt scrub",
+  "zh": "盐磨砂"
+ },
+ {
+  "s": "sugar scrub",
+  "zh": "糖磨砂"
+ },
+ {
+  "s": "mud wrap",
+  "zh": "泥浆裹敷"
+ },
+ {
+  "s": "seaweed wrap",
+  "zh": "海藻裹敷"
+ },
+ {
+  "s": "exfoliation",
+  "zh": "去角质"
+ },
+ {
+  "s": "sauna",
+  "zh": "桑拿"
+ },
+ {
+  "s": "steam room",
+  "zh": "蒸汽房"
+ },
+ {
+  "s": "infrared sauna",
+  "zh": "红外桑拿"
+ },
+ {
+  "s": "jacuzzi",
+  "zh": "按摩浴缸"
+ },
+ {
+  "s": "hot tub",
+  "zh": "热水浴缸"
+ },
+ {
+  "s": "spa bath",
+  "zh": "水疗浴"
+ },
+ {
+  "s": "float tank",
+  "zh": "漂浮舱"
+ },
+ {
+  "s": "plunge pool",
+  "zh": "冷水池"
+ },
+ {
+  "s": "waxing",
+  "zh": "蜜蜡脱毛"
+ },
+ {
+  "s": "full leg wax",
+  "zh": "全腿脱毛"
+ },
+ {
+  "s": "half leg wax",
+  "zh": "半腿脱毛"
+ },
+ {
+  "s": "underarm wax",
+  "zh": "腋下脱毛"
+ },
+ {
+  "s": "bikini wax",
+  "zh": "比基尼线脱毛"
+ },
+ {
+  "s": "Brazilian wax",
+  "zh": "巴西式脱毛"
+ },
+ {
+  "s": "eyebrow wax",
+  "zh": "眉毛蜜蜡修型"
+ },
+ {
+  "s": "lip wax",
+  "zh": "唇毛脱毛"
+ },
+ {
+  "s": "threading",
+  "zh": "线面脱毛"
+ },
+ {
+  "s": "eyebrow threading",
+  "zh": "线绞修眉"
+ },
+ {
+  "s": "eyebrow shaping",
+  "zh": "修眉"
+ },
+ {
+  "s": "brow lamination",
+  "zh": "眉毛定型"
+ },
+ {
+  "s": "brow tint",
+  "zh": "染眉"
+ },
+ {
+  "s": "lash tint",
+  "zh": "染睫毛"
+ },
+ {
+  "s": "lash lift",
+  "zh": "睫毛翘睫"
+ },
+ {
+  "s": "lash extensions",
+  "zh": "嫁接睫毛"
+ },
+ {
+  "s": "eyelash extensions",
+  "zh": "嫁接睫毛"
+ },
+ {
+  "s": "infill",
+  "zh": "补睫"
+ },
+ {
+  "s": "spray tan",
+  "zh": "喷雾美黑"
+ },
+ {
+  "s": "tanning",
+  "zh": "美黑"
+ },
+ {
+  "s": "makeup",
+  "zh": "化妆"
+ },
+ {
+  "s": "hair removal",
+  "zh": "脱毛"
+ },
+ {
+  "s": "laser hair removal",
+  "zh": "激光脱毛"
+ },
+ {
+  "s": "manicure",
+  "zh": "美甲（手部护理）"
+ },
+ {
+  "s": "mani pedi",
+  "zh": "手足护理套餐"
+ },
+ {
+  "s": "mani-pedi",
+  "zh": "手足护理套餐"
+ },
+ {
+  "s": "spa pedicure",
+  "zh": "水疗足部护理"
+ },
+ {
+  "s": "gel pedicure",
+  "zh": "凝胶足部美甲"
+ },
+ {
+  "s": "gel nails",
+  "zh": "凝胶指甲"
+ },
+ {
+  "s": "gel polish",
+  "zh": "凝胶甲油"
+ },
+ {
+  "s": "shellac",
+  "zh": "甲油胶（Shellac）"
+ },
+ {
+  "s": "SNS",
+  "zh": "蘸粉美甲（SNS）"
+ },
+ {
+  "s": "dip powder",
+  "zh": "蘸粉美甲"
+ },
+ {
+  "s": "acrylic nails",
+  "zh": "水晶指甲"
+ },
+ {
+  "s": "acrylics",
+  "zh": "水晶指甲"
+ },
+ {
+  "s": "full set",
+  "zh": "整套"
+ },
+ {
+  "s": "full set acrylic",
+  "zh": "整套水晶甲"
+ },
+ {
+  "s": "refill acrylic",
+  "zh": "水晶甲补甲"
+ },
+ {
+  "s": "nail extensions",
+  "zh": "延长甲"
+ },
+ {
+  "s": "builder gel",
+  "zh": "建构凝胶"
+ },
+ {
+  "s": "BIAB",
+  "zh": "建构凝胶甲（BIAB）"
+ },
+ {
+  "s": "French tips",
+  "zh": "法式指甲"
+ },
+ {
+  "s": "French manicure",
+  "zh": "法式美甲"
+ },
+ {
+  "s": "nail art",
+  "zh": "美甲彩绘"
+ },
+ {
+  "s": "nail art per nail",
+  "zh": "每指彩绘"
+ },
+ {
+  "s": "chrome nails",
+  "zh": "镜面甲"
+ },
+ {
+  "s": "ombre",
+  "zh": "渐变"
+ },
+ {
+  "s": "polish change",
+  "zh": "换甲油"
+ },
+ {
+  "s": "nail polish",
+  "zh": "指甲油"
+ },
+ {
+  "s": "regular polish",
+  "zh": "普通甲油"
+ },
+ {
+  "s": "removal",
+  "zh": "卸甲"
+ },
+ {
+  "s": "gel removal",
+  "zh": "卸凝胶甲"
+ },
+ {
+  "s": "soak off",
+  "zh": "浸泡卸甲"
+ },
+ {
+  "s": "nail repair",
+  "zh": "补甲"
+ },
+ {
+  "s": "cuticle care",
+  "zh": "死皮护理"
+ },
+ {
+  "s": "nail shape",
+  "zh": "甲型"
+ },
+ {
+  "s": "almond shape",
+  "zh": "杏仁形"
+ },
+ {
+  "s": "short nails",
+  "zh": "短甲"
+ },
+ {
+  "s": "long nails",
+  "zh": "长甲"
+ },
+ {
+  "s": "callus removal",
+  "zh": "去脚茧"
+ },
+ {
+  "s": "foot scrub",
+  "zh": "足部磨砂"
+ },
+ {
+  "s": "paraffin wax treatment",
+  "zh": "石蜡护理"
+ },
+ {
+  "s": "paraffin",
+  "zh": "石蜡护理"
+ },
+ {
+  "s": "hair salon",
+  "zh": "美发店"
+ },
+ {
+  "s": "haircut",
+  "zh": "理发"
+ },
+ {
+  "s": "men's haircut",
+  "zh": "男士理发"
+ },
+ {
+  "s": "women's haircut",
+  "zh": "女士理发"
+ },
+ {
+  "s": "wash and cut",
+  "zh": "洗剪"
+ },
+ {
+  "s": "cut and blow dry",
+  "zh": "剪发吹干"
+ },
+ {
+  "s": "blow dry",
+  "zh": "吹干造型"
+ },
+ {
+  "s": "blowout",
+  "zh": "吹发造型"
+ },
+ {
+  "s": "hair colour",
+  "zh": "染发"
+ },
+ {
+  "s": "hair color",
+  "zh": "染发"
+ },
+ {
+  "s": "highlights",
+  "zh": "挑染"
+ },
+ {
+  "s": "balayage",
+  "zh": "手刷挑染"
+ },
+ {
+  "s": "root touch up",
+  "zh": "补染发根"
+ },
+ {
+  "s": "toner",
+  "zh": "调色"
+ },
+ {
+  "s": "keratin treatment",
+  "zh": "角蛋白护理"
+ },
+ {
+  "s": "perm",
+  "zh": "烫发"
+ },
+ {
+  "s": "beard trim",
+  "zh": "修胡子"
+ },
+ {
+  "s": "hot towel shave",
+  "zh": "热毛巾剃须"
+ },
+ {
+  "s": "shave",
+  "zh": "剃须"
+ },
+ {
+  "s": "kids cut",
+  "zh": "儿童理发"
+ },
+ {
+  "s": "walk-ins",
+  "zh": "无需预约"
+ },
+ {
+  "s": "appointment only",
+  "zh": "仅限预约"
+ },
+ {
+  "s": "by appointment",
+  "zh": "需预约"
+ },
+ {
+  "s": "book online",
+  "zh": "网上预约"
+ },
+ {
+  "s": "cancellation policy",
+  "zh": "取消政策"
+ },
+ {
+  "s": "deposit required",
+  "zh": "需付订金"
+ },
+ {
+  "s": "gift voucher",
+  "zh": "礼品券"
+ },
+ {
+  "s": "gift vouchers available",
+  "zh": "有礼品券出售"
+ },
+ {
+  "s": "health fund rebates",
+  "zh": "可用医保报销"
+ },
+ {
+  "s": "HICAPS available",
+  "zh": "可刷医保（HICAPS）"
+ },
+ {
+  "s": "consultation",
+  "zh": "咨询"
+ },
+ {
+  "s": "complimentary",
+  "zh": "免费赠送"
+ }
+]

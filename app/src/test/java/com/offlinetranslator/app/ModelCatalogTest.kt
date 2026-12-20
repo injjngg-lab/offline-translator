@@ -24,7 +24,9 @@ class ModelCatalogTest {
         val tested = urlList()
         // 可选的泰语 MMS 朗读包不进 CI（约 100 MB，默认不下载），不在清单里；中译老挝专用翻译模型（1.1 GB）同翻译模型一样不进清单
         val packs = ModelCatalog.allPacks("https://example.com/m.gguf")
-            .filter { !ModelCatalog.isMtPack(it) && it.id != ModelCatalog.TTS_TH_MMS.id && it.id != ModelCatalog.MT_LO.id }
+            .filter { !ModelCatalog.isMtPack(it) && it.id != ModelCatalog.TTS_TH_MMS.id && it.id != ModelCatalog.MT_LO.id } +
+            // 拍照翻译的文字识别包（D-001P）不在对话用的 allPacks 里，但也进 CI 清单
+            listOf(ModelCatalog.OCR_DET) + ModelCatalog.OCR_REC_PACKS
         assertEquals(tested.keys, packs.map { it.id }.toSet())
         for (p in packs) {
             assertEquals("模型包 ${p.id} 的地址与自动化测试使用的不一致", tested[p.id], p.files.map { it.url })
@@ -45,7 +47,9 @@ class ModelCatalogTest {
     @Test
     fun highTierRecognizers() {
         val h = QualityTier.HIGH
-        assertEquals("中文高质量档也用 SenseVoice（FLEURS 实测优于 FireRedASR2）", ModelCatalog.ASR_SENSEVOICE, ModelCatalog.asrPackFor(Lang.ZH, h))
+        // D-011L：普通话高质量档 Qwen3-ASR（吵时用，安静时 SpeechRecognizer 换 SenseVoice，门槛 25 dB）
+        assertEquals(ModelCatalog.ASR_KO_QWEN3, ModelCatalog.asrPackFor(Lang.ZH, h))
+        assertEquals(25.0, ModelCatalog.ZH_HIGH_QUIET_SNR_DB, 0.0)
         assertEquals(ModelCatalog.ASR_EN_PARAKEET_06B, ModelCatalog.asrPackFor(Lang.EN, h))
         assertEquals("日语两档都用 HAAS", ModelCatalog.ASR_JA_HAAS, ModelCatalog.asrPackFor(Lang.JA, h))
         assertEquals("越南语两档都用 Zipformer 30M", ModelCatalog.ASR_VI, ModelCatalog.asrPackFor(Lang.VI, h))
@@ -114,7 +118,7 @@ class ModelCatalogTest {
             std.filter { it.startsWith("asr-") }.toSet())
         val high = ModelCatalog.allPacks("u", QualityTier.HIGH).map { it.id }
         assertEquals(listOf("asr-sensevoice", "asr-en-parakeet-0.6b", "asr-ja-haas", "asr-vi-30m", "asr-th-chaophraya",
-            "asr-hi-indicconf", "asr-omni-1b", "asr-th", "asr-lo-omni300", "asr-lid-whisper-base").toSet(),
+            "asr-hi-indicconf", "asr-omni-1b", "asr-th", "asr-lo-omni300", "asr-lid-whisper-base", "asr-ko-qwen3").toSet(),
             high.filter { it.startsWith("asr-") }.toSet())
         // 实测不如 SenseVoice 的模型已彻底下线，且在启动清理名单里
         for (old in listOf("asr-en-parakeet-110m", "asr-zh-firered", "asr-vi", "tts-kokoro-zh", "asr-ja-parakeet")) {
@@ -354,5 +358,21 @@ class ModelCatalogTest {
         listOf(ModelCatalog.ASR_OMNI_300M, ModelCatalog.ASR_OMNI_1B, ModelCatalog.LID_WHISPER, ModelCatalog.ASR_TH, ModelCatalog.ASR_HI, ModelCatalog.ASR_LO_QUIET).forEach {
             assertTrue("识别模型包 id 必须以 asr- 开头（解压后清理依赖它）", it.id.startsWith("asr-"))
         }
+    }
+
+    @Test
+    fun englishStandardAsrModes() {
+        // 用户 12-18：英语识别做成可选 + 自动切换（默认自动：够安静用 VoxNexus，很吵或估不出用 SenseVoice）
+        val th = ModelCatalog.EN_FAST_MIN_SNR_DB
+        assertTrue(ModelCatalog.useEnFast(ModelCatalog.EnAsrMode.AUTO, th))
+        assertTrue(ModelCatalog.useEnFast(ModelCatalog.EnAsrMode.AUTO, th + 20))
+        assertFalse(ModelCatalog.useEnFast(ModelCatalog.EnAsrMode.AUTO, th - 0.1))
+        assertFalse(ModelCatalog.useEnFast(ModelCatalog.EnAsrMode.AUTO, null))
+        assertTrue(ModelCatalog.useEnFast(ModelCatalog.EnAsrMode.FAST, null))
+        assertTrue(ModelCatalog.useEnFast(ModelCatalog.EnAsrMode.FAST, 0.0))
+        assertFalse(ModelCatalog.useEnFast(ModelCatalog.EnAsrMode.SENSEVOICE, 60.0))
+        // 两个模型都要下载：VoxNexus 是英语标准档的专用模型，SenseVoice 中文/判语种本来就要
+        val ids = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", QualityTier.STANDARD).map { it.id }
+        assertTrue(ids.containsAll(listOf("asr-en-voxnexus", "asr-sensevoice")))
     }
 }
