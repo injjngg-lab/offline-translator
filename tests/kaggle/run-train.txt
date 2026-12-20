@@ -1,9 +1,10 @@
 # 改这里触发 kaggle-train.yml（只认每个键最后一行）
 # 第 1 次冒烟（run 50641189095）：数据读得到，transcribe 时 protobuf 版本冲突崩 → 补装 protobuf≥6.33.5 再冒烟
+# 第 2 次冒烟（run 50644347669）：数据、标点搬运（dev 训练前 16.3%）都通；OpenSLR 28 主站下载 25 分钟、val_check_interval 大于训练批数崩 → 后台走镜像下载、按批数定验证间隔
 # 第 1 次：冒烟（每个数据集 0.3 小时、训 60 步），确认数据读得到、标点搬运、训练和保存都通
 script=tests/kaggle/ft_nemo_en.py
 slug=ot-ft-en
-tag=en110-smoke2
+tag=en110-smoke3
 mode=run
 wait=120
-args={"smoke": true, "name": "en110-smoke2"}
+args={"smoke": true, "name": "en110-smoke3"}

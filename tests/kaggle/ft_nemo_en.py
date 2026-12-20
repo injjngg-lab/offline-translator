@@ -52,6 +52,12 @@ def sh(cmd):
 
 
 log("参数", json.dumps(A, ensure_ascii=False))
+# OpenSLR 28（1.3 GB）从主站下要 25 分钟（12-20 冒烟），开头就在后台下，和装包、读数据同时进行；先试镜像
+RIR_ZIP = W / "rirs.zip"
+RIR_DL = subprocess.Popen(
+    f"cd {W} && for u in https://us.openslr.org https://openslr.elda.org https://www.openslr.org; do "
+    f"curl -fsSL --retry 2 --connect-timeout 20 -o rirs.zip.part $u/resources/28/rirs_noises.zip && mv rirs.zip.part rirs.zip && break; done",
+    shell=True)
 sh("nvidia-smi --query-gpu=name,memory.total --format=csv")
 sh("pip install -q 'nemo_toolkit[asr]==2.7.3' soundfile librosa 'datasets>=3' 2>&1 | tail -3")
 # 12-20 冒烟踩坑：装 NeMo 会把 protobuf 降到 5.x，Kaggle 自带的 google-cloud 包要 ≥6.33.5，transcribe 时 smart_open 导入它就崩
@@ -158,7 +164,10 @@ log("示例：", [r["text"] for r in need[:5]])
 def fetch_openslr28():
     d = W / "RIRS_NOISES"
     if not d.exists():
-        sh(f"cd {W} && curl -fsSL --retry 3 -o rirs.zip https://www.openslr.org/resources/28/rirs_noises.zip && unzip -q rirs.zip && rm rirs.zip")
+        RIR_DL.wait()
+        log("OpenSLR 28 下载结束", RIR_ZIP.exists())
+        if RIR_ZIP.exists():
+            sh(f"cd {W} && unzip -q rirs.zip && rm rirs.zip")
     rirs = glob.glob(str(d / "simulated_rirs/*/*/*.wav")) + glob.glob(str(d / "real_rirs_isotropic_noises/*rir*.wav"))
     noises = glob.glob(str(d / "pointsource_noises/*.wav"))
     log(f"OpenSLR 28：冲激响应 {len(rirs)}，点声源噪声 {len(noises)}")
@@ -320,7 +329,7 @@ model.setup_validation_data(model.cfg.validation_ds)
 model.setup_optimization(model.cfg.optim)
 left = TRAIN_MIN if not SMOKE else 6
 trainer = pl.Trainer(accelerator="gpu", devices=1, precision="16-mixed", max_steps=-1 if not SMOKE else 60,
-                     max_time={"minutes": left}, val_check_interval=1000 if not SMOKE else 30, limit_val_batches=20,
+                     max_time={"minutes": left}, val_check_interval=max(1, min(1000, len(tr) // (BATCH * int(A.get("accum", 2))) - 1, len(tr) // BATCH - 1)), limit_val_batches=20,
                      logger=False, enable_checkpointing=False, log_every_n_steps=100, gradient_clip_val=1.0,
                      accumulate_grad_batches=int(A.get("accum", 2)))
 model.set_trainer(trainer)
