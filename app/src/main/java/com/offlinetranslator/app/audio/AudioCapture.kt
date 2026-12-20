@@ -18,6 +18,8 @@ import kotlin.math.sqrt
 /**
  * 持续收音 + 说话检测。每检测到“一句话说完”，回调一次整句音频（16kHz 单声道 float）。
  * paused=true 时丢弃麦克风数据（朗读期间用，避免把自己的声音当成新的一句）。
+ * J1（D-015）：设了 [echo] 且 [cancelEcho] 为 true 时，朗读期间不再丢数据，而是用朗读声当参考消掉回声（[EchoCanceller]）后照常
+ * 说话检测，朗读时有人开口也不丢话；只有系统朗读引擎（拿不到声音数据）时才回到 paused。
  *
  * 线程模型：start/stop/release 都不阻塞调用线程（可以在主线程调用）。
  * 每一轮收音是一个后台协程，新一轮先在后台等上一轮完全结束（包括交出最后半句）再开始，
@@ -53,6 +55,15 @@ class AudioCapture(private val vadModelPath: String) {
     }
 
     @Volatile var paused = false
+    /** App 朗读声的时间轴（[EchoReference]）；null 时不做回声消除 */
+    @Volatile var echo: EchoReference? = null
+    /** 朗读期间继续收音、消回声（设置“朗读时继续听”打开且朗读能拿到声音数据时为 true） */
+    @Volatile var cancelEcho = false
+    /** 回声消除器跟着本对象，换说话方、重新开始收音都接着用（回声路径基本不变，学好了就一直好） */
+    private val canceller = EchoCanceller()
+    /** 学好的回声滤波器存在这里，下次开 App 第一句朗读就能用（null 不存） */
+    @Volatile var echoStore: java.io.File? = null
+    private var echoLoaded = false
 
     private val lock = Any()
     /** 当前这一轮收音（stop 后置空） */
@@ -190,8 +201,14 @@ class AudioCapture(private val vadModelPath: String) {
             onError("无法打开麦克风，请在系统设置里允许本应用使用麦克风")
             return
         }
+        if (!echoLoaded) {
+            echoLoaded = true
+            echoStore?.takeIf { it.exists() }?.let { f -> runCatching { canceller.loadState(f.readBytes()) } }
+        }
         val buf = ShortArray(WINDOW)
         val floats = FloatArray(WINDOW)
+        val ecMic = FloatArray(EchoCanceller.BLOCK)
+        val ecRef = FloatArray(WINDOW)
         val preRoll = PreRoll(PRE_ROLL_SAMPLES)
         var wasPaused = false
         var speaking = false
@@ -228,12 +245,21 @@ class AudioCapture(private val vadModelPath: String) {
                     wasPaused = false
                     speaking = false
                 }
-                var sum = 0.0
-                for (i in 0 until n) {
-                    val f = buf[i] / 32768f
-                    floats[i] = f
-                    sum += f * f
+                for (i in 0 until n) floats[i] = buf[i] / 32768f
+                val ref = echo
+                if (cancelEcho && ref != null && n == WINDOW && ref.active()) {
+                    // 朗读期间：取同一时刻的朗读声当参考，两块 16 ms 消回声（输出比输入晚 16 ms）
+                    ref.read(System.nanoTime(), ecRef)
+                    var b = 0
+                    while (b < WINDOW) {
+                        System.arraycopy(floats, b, ecMic, 0, EchoCanceller.BLOCK)
+                        val out = canceller.push(ecMic, ecRef.copyOfRange(b, b + EchoCanceller.BLOCK))
+                        System.arraycopy(out, 0, floats, b, EchoCanceller.BLOCK)
+                        b += EchoCanceller.BLOCK
+                    }
                 }
+                var sum = 0.0
+                for (i in 0 until n) sum += floats[i] * floats[i]
                 onLevel(sqrt(sum / n).toFloat())
                 val chunk = if (n == WINDOW) floats else floats.copyOf(n)
                 v.acceptWaveform(chunk)
@@ -281,6 +307,7 @@ class AudioCapture(private val vadModelPath: String) {
         } catch (e: Exception) {
             onError("麦克风读取出错，请再点一次说话")
         } finally {
+            echoStore?.let { f -> canceller.saveState()?.let { b -> runCatching { f.writeBytes(b) } } }
             runCatching { record.stop() }
             runCatching { record.release() }
             // 停止收音时，把还没说完的半句也交出去，不丢话
