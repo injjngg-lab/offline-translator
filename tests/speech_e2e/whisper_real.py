@@ -272,7 +272,7 @@ def cmd_run(a):
             variants = {"orig": x}
             if loud:
                 variants["loudnorm"] = loudnorm(x)
-            if r["style"] == "normal" and not snrs:   # 正常说话版 → 伪耳语（整链路 whisper 条件同算法，不加底噪，和安静录音棚的真耳语对齐）
+            if r["style"] == "normal":   # 正常说话版 → 伪耳语（整链路 whisper 条件同算法，不加底噪，和安静录音棚的真耳语对齐）
                 w = acoustics.whisperize(x / (np.abs(x).max() + 1e-9) * 0.5, rng).astype(np.float32)
                 variants["pseudo"] = w
                 if loud:
