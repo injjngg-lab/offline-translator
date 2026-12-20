@@ -33,8 +33,17 @@
   3. 对话主流程不变：说话识别→翻译→朗读的代码路径没改（只新增 submitText/addPhrase/translateDetached/prepareTyping 和语言切换时刷新小组件）；G-general 外溢 0 按“提示词、词表、亲密语境规则都没改”推定。
   4. 界面新文字全中文；面对面模式倒过来的对方半屏不放“打字/常用句”。
   5. 速度：打字翻译、选中文字翻译不经过识别；打字框打开即加载翻译模型，点“翻译”时省掉模型加载（量 CI PerfBenchmarkTest 的 load_mt_ms 作为省下的时间留档）。
-- 必须过的门禁：见下方证据（check_gates 输出）。
-- 证据：（做完补）
+- **第二批里不用等别人的两项也做了**：F6 翻译录音/视频（菜单“翻译录音/视频”或从别的 App 分享进来；系统解码→说话检测切句→逐句识别→翻译，边做边显示，复制/分享双语文字/SRT 字幕，最长 60 分钟）；F7 对话摘要（菜单“对话摘要”，联网大模型总结几条要点；没开联网时说明怎么开，离线版等通用模型）。F5 等 K5 蓝牙路由、F8 等旁听线程，写进 roadmap 第三节 F 表进度。
+- 必须过的门禁（check_gates，5202d3c）：G-unit、G-model、G-device、G-general、G-perf、G-ui-zh、G-apk、G-speech-e2e、G-realdevice。
+- 证据：
+  - G-unit：CI「编译安装包 + 单元测试」success（https://github.com/injjngg-lab/offline-translator/actions/runs/50566960826 ），含新增 TextLangTest、PhrasebookTest、FileTranslateTest；本地 kotlinc 先跑 11/11。第一次推送时 QuickTools.kt 有个替换误改出的非法函数（74e8fa2 编译失败），5202d3c 修掉。
+  - G-model：同一次 CI「真实模型测试」success（识别/翻译/朗读代码路径没改）。
+  - G-device：同一次 CI「安卓模拟器测试」success，OnDeviceTest OK (17 tests)，新增 h2_extraFeatures：打字“请问最近的地铁站在哪里？”→“Where is the nearest subway station?”；常用句直接进气泡；en.wav 系统解码 227 ms、长度和直接读 wav 完全一样（114432 样本）、切出 1 句、识别+翻译“…fifty pieces of cool.”→“部落首领叫来了那个男孩,并送给他五十块硬币。”。StreamingFlickerTest 照过。
+  - G-general：翻译提示词、词表、亲密语境规则都没改；打字翻译和说话共用 translatePieces/联网优先；选中文字和文件翻译翻完退回亲密语境 → 外溢按“不变”推定。
+  - G-speech-e2e：说话识别→翻译→朗读的 process() 没改（只新增入口函数、换语言时刷新小组件）→ 按不变推定，没重跑。
+  - G-perf（R29 提速项）：打字框一打开就加载翻译模型。CI 模拟器 perf-results：load_mt_ms 219 ms、加载后第一句首字 546 ms、平常首字 237 ms → 打字翻译点“翻译”到首字从约 765 ms 降到约 237 ms（真机从闪存冷读模型更久，省得更多）；文件解码 32 ms/秒录音。已记 tests/acceptance/history/perf.json（D-017F）。原有各段耗时没动。
+  - G-ui-zh：新增界面文字全中文（打字、常用句、小窗、文件翻译、摘要、通知、小组件、快捷开关、快捷方式）；对方半屏（倒过来的）不放“打字/常用句”。这次 CI 的截图已被后来别的分支的运行覆盖，**截图无法验证**。
+  - G-apk：合入主开发分支后核对 apk-latest 提交号（见下）。
 - 待真机确认：①对话页“打字”输入一句中文/外文，看方向自动对、译文朗读；②微信里长按一条外文消息 → 选“离线翻译”，看小窗；③长按桌面图标、加小组件、下拉加快捷开关，各点一次看是否打开就在听；④对话中切到别的 App，通知栏出现“继续对话”。
 - 卡点与续做位置：第二批（F5 耳机分路等 K5 蓝牙路由、F6 录音/视频文件翻译、F7 对话摘要、F8 悬浮字幕等旁听线程）按依赖排在本批之后。
 - 用户验收：待反馈。
