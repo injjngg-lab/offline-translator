@@ -3,8 +3,11 @@
 # 对照 = 现用 VoxNexus 24M（安静）、SenseVoice（吵）、高质量档 Parakeet v2；候选见 hims_asr.py “D-001E” 一段。
 langs=en
 # （第 1 批 run 50628845327）cands=voxnexus-en,sv2024-en,app-en,vnx-beam-en,pk110m-ctc-en,pk110m-tdt-en,zip-giga-en,moon2-base-en,moon-small-en,moon-medium-en,pk-ultra-en,pk-unified-en
-# 第 1b 批：不经说话检测整条识别，量切段丢字（嘈杂时删字占一半）
-cands=vnx-novad-en,sv-novad-en
+# 第 1b 批（run 50629021254）：不经说话检测整条识别，量切段丢字（嘈杂时删字占一半）
+# cands=vnx-novad-en,sv-novad-en
+# 第 1 批重跑（同时跑 6 个作业）
+cands=voxnexus-en,sv2024-en,app-en,vnx-beam-en,pk110m-ctc-en,pk110m-tdt-en,zip-giga-en,moon2-base-en,moon-small-en,moon-medium-en,pk-ultra-en,pk-unified-en
+par=6
 conds=clean,phone,noisy
 concat=0
 limit=100
