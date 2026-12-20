@@ -34,7 +34,21 @@ import com.offlinetranslator.app.ui.SettingsScreen
 enum class Screen { ONBOARDING, CONVERSATION, MODELS, SETTINGS, HISTORY, LICENSES }
 
 class MainActivity : ComponentActivity() {
-    private val requestMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    private val requestNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    private val requestMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { maybeAskNotifications() }
+
+    /**
+     * 切到其他应用时通知栏显示最新译文和“停止”（R48）：安卓 13 起要通知权限。只问一次，拒绝了也照常后台翻译
+     * （前台服务照样跑，只是通知栏看不到）。
+     */
+    private fun maybeAskNotifications() {
+        if (android.os.Build.VERSION.SDK_INT < 33) return
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return
+        val prefs = getSharedPreferences("permission-asks", MODE_PRIVATE)
+        if (prefs.getBoolean("notifAsked", false)) return
+        prefs.edit().putBoolean("notifAsked", true).apply()
+        requestNotif.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // 内容铺满全屏（targetSdk 35+ 系统强制如此），各页面自己避开状态栏、导航栏
@@ -52,6 +66,8 @@ class MainActivity : ComponentActivity() {
             ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
         ) {
             requestMic.launch(Manifest.permission.RECORD_AUDIO)
+        } else if (onboarded && savedInstanceState == null) {
+            maybeAskNotifications()
         }
         val startScreen = when {
             !onboarded -> Screen.ONBOARDING
@@ -114,9 +130,19 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        (application as TranslatorApp).controller.uiVisible = true
+    }
+
     override fun onStop() {
         super.onStop()
-        // 切到后台时停止收音，回来再点按钮继续
-        (application as TranslatorApp).controller.stopListening()
+        val app = application as TranslatorApp
+        app.controller.uiVisible = false
+        // R48：设置里“切到其他应用时继续听”打开、且对话前台服务在跑，就接着听和翻译（通知栏能停）；
+        // 否则照旧：切到后台时停止收音，回来再点按钮继续
+        if (!(app.settings.backgroundListen && com.offlinetranslator.app.bg.ListenService.running)) {
+            app.controller.stopListening()
+        }
     }
 }

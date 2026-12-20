@@ -27,7 +27,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.BatterySaver
 import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.FavoriteBorder
@@ -119,6 +121,7 @@ fun SettingsScreen(
     var speak by remember { mutableStateOf(s.speakEnabled) }
     var autoSwitch by remember { mutableStateOf(s.autoSwitch) }
     var listenWhileSpeaking by remember { mutableStateOf(s.listenWhileSpeaking) }
+    var backgroundListen by remember { mutableStateOf(s.backgroundListen) }
     var intimate by remember { mutableStateOf(s.intimateAlways) }
     var manualStop by remember { mutableStateOf(s.manualStop) }
     var fastShort by remember { mutableStateOf(s.fastShortInHigh) }
@@ -172,6 +175,7 @@ fun SettingsScreen(
         s.speakEnabled = speak
         s.autoSwitch = autoSwitch
         s.listenWhileSpeaking = listenWhileSpeaking
+        s.backgroundListen = backgroundListen
         s.intimateAlways = intimate
         s.manualStop = manualStop
         s.fastShortInHigh = fastShort
@@ -229,6 +233,32 @@ fun SettingsScreen(
                     checked = listenWhileSpeaking,
                     onCheckedChange = { listenWhileSpeaking = it },
                 )
+                RowDivider()
+                SwitchRow(
+                    title = "切到其他应用时继续听",
+                    subtitle = if (backgroundListen) "切到微信、地图等或锁屏后照样听、翻译、朗读，通知栏显示最新一句译文，可在通知栏停止"
+                    else "离开对话页就停止收音，回来再点按钮继续",
+                    icon = Icons.Outlined.Layers,
+                    checked = backgroundListen,
+                    onCheckedChange = { backgroundListen = it },
+                )
+                if (backgroundListen) {
+                    RowDivider()
+                    SettingRow(
+                        title = "后台被系统停掉？",
+                        subtitle = "小米、华为、OPPO、vivo 等手机省电会停掉后台应用：点这里进入本应用设置，把“省电策略”设为“无限制”（小米：应用详情 → 省电策略 → 无限制）",
+                        icon = Icons.Outlined.BatterySaver,
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                        .setData(android.net.Uri.fromParts("package", context.packageName, null))
+                                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                                )
+                            }
+                        },
+                    )
+                }
                 RowDivider()
                 SwitchRow(
                     title = "始终按亲密对话翻译",
