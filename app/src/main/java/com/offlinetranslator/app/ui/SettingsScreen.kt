@@ -124,6 +124,11 @@ fun SettingsScreen(
     var fastShort by remember { mutableStateOf(s.fastShortInHigh) }
     var useContext by remember { mutableStateOf(s.translateWithContext) }
     var showTiming by remember { mutableStateOf(s.showTiming) }
+    var continueNotice by remember { mutableStateOf(s.continueNotice) }
+    val notifyPermission = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) {}
+    val settingsContext = androidx.compose.ui.platform.LocalContext.current
     var earlyAsr by remember { mutableStateOf(s.earlyAsr) }
     var earlyPreview by remember { mutableStateOf(s.earlyPreview) }
     var mirror by remember { mutableStateOf(s.githubMirror) }
@@ -177,6 +182,7 @@ fun SettingsScreen(
         s.fastShortInHigh = fastShort
         s.translateWithContext = useContext
         s.showTiming = showTiming
+        s.continueNotice = continueNotice
         s.earlyAsr = earlyAsr
         s.earlyPreview = earlyPreview
         s.githubMirror = mirror
@@ -228,6 +234,22 @@ fun SettingsScreen(
                     icon = Icons.Outlined.SwapHoriz,
                     checked = listenWhileSpeaking,
                     onCheckedChange = { listenWhileSpeaking = it },
+                )
+                RowDivider()
+                SwitchRow(
+                    title = "通知栏“继续对话”",
+                    subtitle = "对话中切到别的应用时，通知栏留一个入口，点一下回来马上接着听；也能打字翻译、打开常用句",
+                    icon = Icons.Outlined.TouchApp,
+                    checked = continueNotice,
+                    onCheckedChange = { on ->
+                        continueNotice = on
+                        // 安卓 13 起要先允许通知
+                        if (on && android.os.Build.VERSION.SDK_INT >= 33 &&
+                            androidx.core.content.ContextCompat.checkSelfPermission(
+                                settingsContext, android.Manifest.permission.POST_NOTIFICATIONS,
+                            ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                        ) notifyPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                    },
                 )
                 RowDivider()
                 SwitchRow(

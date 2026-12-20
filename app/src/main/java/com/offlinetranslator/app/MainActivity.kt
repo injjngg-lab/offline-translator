@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
 import com.offlinetranslator.app.diag.CrashLog
+import com.offlinetranslator.app.launch.ContinueNotice
+import com.offlinetranslator.app.launch.LaunchAction
 import com.offlinetranslator.app.ui.AppTheme
 import com.offlinetranslator.app.ui.CrashDialog
 import androidx.compose.runtime.getValue
@@ -35,6 +37,8 @@ enum class Screen { ONBOARDING, CONVERSATION, MODELS, SETTINGS, HISTORY, LICENSE
 
 class MainActivity : ComponentActivity() {
     private val requestMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    /** F4：小组件/快捷开关/快捷方式/通知栏带进来、还没处理的动作 */
+    private var pendingLaunch by mutableStateOf<LaunchAction?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // 内容铺满全屏（targetSdk 35+ 系统强制如此），各页面自己避开状态栏、导航栏
@@ -60,12 +64,20 @@ class MainActivity : ComponentActivity() {
         }
         if (startScreen == Screen.CONVERSATION) app.controller.warmUp()
         val crashReport = CrashLog.pendingReport(this)
+        if (savedInstanceState == null) pendingLaunch = LaunchAction.of(intent)
 
         setContent {
             AppTheme {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     var screen by remember { mutableStateOf(startScreen) }
                     var report by remember { mutableStateOf(crashReport) }
+                    // 带着动作进来时在别的页（设置、记录…）：回到对话页再做；引导页、缺模型时不跳
+                    val launchNow = pendingLaunch
+                    if (launchNow != null && screen != Screen.CONVERSATION && screen != Screen.ONBOARDING &&
+                        screen != Screen.MODELS
+                    ) {
+                        app.controller.stopListening(); screen = Screen.CONVERSATION
+                    }
                     report?.let { CrashDialog(it) { report = null } }
                     val pageInsets = Modifier.fillMaxSize().safeDrawingPadding()
                     // 引导页自己处理返回（回上一页 / 第一页时退出 App）
@@ -85,6 +97,8 @@ class MainActivity : ComponentActivity() {
                             onOpenModels = { app.controller.stopListening(); screen = Screen.MODELS },
                             onOpenSettings = { app.controller.stopListening(); screen = Screen.SETTINGS },
                             onOpenHistory = { app.controller.stopListening(); screen = Screen.HISTORY },
+                            launch = pendingLaunch,
+                            onLaunchConsumed = { pendingLaunch = null },
                         )
                         Screen.MODELS -> Box(pageInsets) {
                             ModelsScreen(app.controller, onBack = {
@@ -114,9 +128,26 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        LaunchAction.of(intent)?.let { pendingLaunch = it }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        ContinueNotice.cancel(this)
+    }
+
     override fun onStop() {
         super.onStop()
+        val controller = (application as TranslatorApp).controller
         // 切到后台时停止收音，回来再点按钮继续
-        (application as TranslatorApp).controller.stopListening()
+        controller.stopListening()
+        // F4：对话进行中切走（不是关掉 App），通知栏留一个“继续对话”，一点回来接着说
+        if (!isFinishing && !isChangingConfigurations && controller.settings.continueNotice &&
+            controller.state.value.messages.isNotEmpty()
+        ) {
+            ContinueNotice.show(this, controller.settings.myLang, controller.settings.partnerLang)
+        }
     }
 }
