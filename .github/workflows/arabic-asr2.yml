@@ -7,7 +7,7 @@ name: 阿拉伯语识别第二批候选（排行榜前列）
 on:
   push:
     branches: [ claude/project-thread-nozz0h ]
-    paths: [ '.github/workflows/arabic-asr2.yml', 'tests/bench/arabic_asr.py', 'tests/bench/arabic_tts.py' ]
+    paths: [ '.github/workflows/arabic-asr2.yml' ]
   workflow_dispatch:
 
 permissions: { contents: write }
