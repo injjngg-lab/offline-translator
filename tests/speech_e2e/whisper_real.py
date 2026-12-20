@@ -224,7 +224,8 @@ def cmd_fetch(a):
 MODELS = {   # 语言 → App 里这种语言会用到的识别模型（标准档/高质量档/安静时/候选）
     "en": ["sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17", "voxnexus-en",
            "sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8", "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25"],
-    "zh": ["sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17", "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25"],
+    "zh": ["sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17", "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25",
+           "sv-zh-w5"],   # sv-zh-w5：W5 Kaggle 微调的 SenseVoice（run-whisper.txt 写 ft=<产物名> 时才下，目录不在就跳过）
 }
 
 

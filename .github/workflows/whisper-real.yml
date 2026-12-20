@@ -44,7 +44,9 @@ jobs:
         env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
         run: |
           mkdir -p models
-          for m in $(python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import whisper_real as w;print(' '.join(w.MODELS['${{ matrix.lang }}']))"); do
+          FT=$(grep -oP '^ft=\K.*' tests/speech_e2e/run-whisper.txt || true)   # W5 微调模型（release kaggle-ft 里 <产物名>-sv-*.tar.bz2）
+          if [ -n "$FT" ]; then gh release download kaggle-ft -p "$FT-sv-*.tar.bz2" -D ftdl && for f in ftdl/*.tar.bz2; do tar xjf "$f" -C models; done; fi
+          for m in $(python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import whisper_real as w;print(' '.join(m for m in w.MODELS['${{ matrix.lang }}'] if not m.startswith('sv-')))"); do
             u=$(python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import app_chain as a;print(a.model_url('$m'))")
             echo "下载 $m ← $u"
             case "$u" in

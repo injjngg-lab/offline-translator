@@ -138,7 +138,7 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None):
     import sherpa_onnx as so
     name = d.name
     tok = _f(d, "tokens.txt", required=False)
-    if name == M_SENSEVOICE:
+    if name == M_SENSEVOICE or name.startswith("sv-"):   # sv-*：自己微调的 SenseVoice（W5），加载方式同原版
         return so.OfflineRecognizer.from_sense_voice(model=_f(d, "model*.onnx"), tokens=tok, language="auto",
                                                      use_itn=True, num_threads=threads)
     if name in (M_PARAKEET_EN, M_HAAS_JA):
