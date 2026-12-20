@@ -153,7 +153,14 @@
 
 # ar2（12-20 D-001A）：FLEURS 人工参考（标准阿拉伯语书面句）中↔阿两个方向，补 ar1 的口语句数不足（R40 差距分不开要扩大语料）。
 # 和 ar1 同一批候选（FLEURS 不带上文，都裸跑）
-label=ar2
-data=fleurs
+# label=ar2
+# data=fleurs
+# langs=ar
+# cfgs=q4g:120:base,hf-Hy-MT3-7B-heresyg:120:base,7bg:120:base,hf-MiLMMT-46-4Bg:120:milmmt,hf-MiLMMT-46-1Bg:120:milmmt,vnx-0.6bg:120:base
+
+# ar3（12-20 D-001A 第二批，用户“阿拉伯语搜索资料选取最合适的模型”）：阿拉伯本土 Jais-2-8B（方言翻译评测小模型第一，arXiv 2611.02271）
+# 和 Gemma 4 E4B（原版 + heretic 去审查版），同 ar1 口语+亲密台词，通用指令提示词（tg），和 ar1 的混元 7B 去审查比
+label=ar3
+data=dlgadult
 langs=ar
-cfgs=q4g:120:base,hf-Hy-MT3-7B-heresyg:120:base,7bg:120:base,hf-MiLMMT-46-4Bg:120:milmmt,hf-MiLMMT-46-1Bg:120:milmmt,vnx-0.6bg:120:base
+cfgs=hf-Jais-2-8B-Chatg:120:tg,hf-gemma-4-E4B-it-GGUFg:120:tg,hf-gemma-4-E4B-it-hereticg:120:tg
