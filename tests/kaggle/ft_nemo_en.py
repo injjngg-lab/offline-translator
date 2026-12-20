@@ -305,7 +305,11 @@ WER0 = dev_wer("训练前")
 import lightning.pytorch as pl  # noqa: E402
 from omegaconf import open_dict  # noqa: E402
 
+model.unfreeze()   # 12-20 第 3 次冒烟：transcribe 会把编码器/解码器冻住，不解冻训练时报 “No inf checks were recorded”
+for prm in model.parameters():
+    prm.requires_grad_(True)
 model.train()
+log("可训练参数", sum(p_.numel() for p_ in model.parameters() if p_.requires_grad))
 with open_dict(model.cfg):
     for k, mf, sh_ in (("train_ds", W / "train.json", True), ("validation_ds", W / "dev.json", False)):
         c = model.cfg[k]
