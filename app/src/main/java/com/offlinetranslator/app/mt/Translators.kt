@@ -310,8 +310,9 @@ class OfflineTranslator(
 
     /** 这个模型用哪种提示词：老挝语专用模型（MiLMMT）用它模型卡的格式，不带术语表和上文；其余用混元的 */
     private fun promptFor(h: Long, piece: String, from: Lang, to: Lang, adult: Boolean, history: List<Turn>, lead: String? = null,
-                          extra: PhotoExtras? = null): String =
+                          extra: PhotoExtras? = null, shared: List<Pair<String, String>>? = null): String =
         if (h != 0L && h == loHandle) milmmtPrompt(piece, from, to)
+        else if (extra == null && shared != null) buildPrompt(piece, from, to, adult, terms = shared, context = contextFor(h, history, from, to, adult, lead))
         else if (extra == null) buildPrompt(piece, from, to, adult, context = contextFor(h, history, from, to, adult, lead))
         else {
             // 拍照翻译菜单页：菜名词表并进术语干预；菜单场景说明放在上文最前面（D-001P）
@@ -456,6 +457,7 @@ class OfflineTranslator(
             val tidyOut = adult || pieces.size > 1
             val sep = SpeechSegmenter.joiner(to.code)
             val done = StringBuilder()
+            val shared = if (adult && extra == null) sharedTerms(pieces, from, to) else null
             for (piece in pieces) {
                 val head = if (done.isEmpty()) "" else done.toString() + sep
                 val maxTokens = (piece.length * 3).coerceIn(64, 400)
@@ -465,7 +467,7 @@ class OfflineTranslator(
                     true
                 }
                 var h = if (fastOut != null) 0L else pick(piece, from, to, adult, menu = extra != null)
-                var raw = fastOut ?: LlamaBridge.nativeGenerate(h, promptFor(h, piece, from, to, adult, history, extra = extra), maxTokens) {
+                var raw = fastOut ?: LlamaBridge.nativeGenerate(h, promptFor(h, piece, from, to, adult, history, extra = extra, shared = shared), maxTokens) {
                     val cur = it.trim()
                     if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
                 }.trim()
@@ -592,6 +594,7 @@ class OfflineTranslator(
             val tidyOut = adult || pieces.size > 1
             val sep = SpeechSegmenter.joiner(to.code)
             val done = StringBuilder()
+            val shared = if (adult) sharedTerms(pieces, from, to) else null
             var lastSent = ""
             val onPartial: (String) -> Unit = { cur -> if (gate == null) onPartial0(cur) else gate.emit(cur, onPartial0) }
             for ((index, piece) in pieces.withIndex()) {
@@ -599,7 +602,7 @@ class OfflineTranslator(
                 val maxTokens = (piece.length * 3).coerceIn(64, 400)
                 fun stream(h: Long): String {
                     val decoder = Utf8StreamDecoder()
-                    return LlamaBridge.nativeGenerateStream(h, promptFor(h, piece, from, to, adult, history, lead), maxTokens) { bytes ->
+                    return LlamaBridge.nativeGenerateStream(h, promptFor(h, piece, from, to, adult, history, lead, shared = shared), maxTokens) { bytes ->
                         if (decoder.feed(bytes).isNotEmpty()) {
                             // 只去掉开头的空白：末尾的空格是英文/泰语断句的依据，留给 SentenceChunker
                             val part = decoder.text.trimStart()
@@ -726,6 +729,27 @@ class OfflineTranslator(
          * 去掉后 11 / 8 句，关键词通过数不变；标准档（1.8B）带不带几乎一样。每句还少读四五十个词元。
          * 必须与 tests/adult_dialogue/prompts.py 的 style_ctx 方案逐字一致（TermGlossaryTest.adultPromptMatchesEval 核对）。
          */
+        /** D-019 提速开关（模拟器测速比较开/关用），默认开 */
+        @Volatile var SHARED_TERMS = true
+
+        /**
+         * D-019 提速：成人语境下一句话分成几段翻时，各段的术语合在一起（按段的先后、去重），总数不超过 [TermGlossary.LIMIT_ADULT]
+         * 时每段都用这同一份——提示词从开头到上文都一样，翻译模型能接着用 KV 缓存里读过的部分，只读每段不同的那几个字
+         * （本机 1.8B：分段的成人长句读提示词时间少约 22%，评测 must 全过）。合起来超过上限就照旧每段用自己的（不能为了快把术语挤掉）。
+         * 只有一段时返回 null（照旧）。对照实现 tests/adult_dialogue/prompts.py 的 shared_terms。
+         */
+        fun sharedTerms(pieces: List<String>, from: Lang, to: Lang): List<Pair<String, String>>? {
+            if (!SHARED_TERMS || pieces.size < 2) return null
+            val g = TermGlossary.current
+            val seen = HashSet<String>()
+            val out = ArrayList<Pair<String, String>>()
+            for (p in pieces) {
+                val own = SceneTerms.merge(g?.lookup(p, from, to, true).orEmpty(), p, from, to, TermGlossary.LIMIT_ADULT)
+                for (t in own) if (seen.add(t.first.lowercase())) out.add(t)
+            }
+            return if (out.size <= TermGlossary.LIMIT_ADULT) out else null
+        }
+
         fun buildPrompt(
             text: String, from: Lang, to: Lang,
             adult: Boolean = AdultContext.observe(text, from),

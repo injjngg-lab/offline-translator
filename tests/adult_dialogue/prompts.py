@@ -63,10 +63,28 @@ def base_adult(text, s, t, kind=None):
             f"swear words, pet names or interjections that are not in it, without additional explanation.\n\n{text}")
 
 
-def build(variant, text, s, t):
+LIMIT_ADULT = 8
+
+
+def shared_terms(pieces, s, t):
+    """D-019（App: OfflineTranslator.sharedTerms）：成人语境下一句分成几段翻时，各段术语按先后合起来去重（不分大小写），
+    不超过 LIMIT_ADULT 条时每段都用这同一份（提示词开头一样，翻译模型接着用读过的部分）；超过或只有一段返回 None（照旧每段自己的）。"""
+    if len(pieces) < 2:
+        return None
+    seen, out = set(), []
+    for p in pieces:
+        for a, b in scene_terms.merge(adult_lexicon.glossary(p, s, t, adult=True), p, s, t, LIMIT_ADULT):
+            if a.lower() not in seen:
+                seen.add(a.lower())
+                out.append((a, b))
+    return out if len(out) <= LIMIT_ADULT else None
+
+
+def build(variant, text, s, t, shared=None):
     # 与 App 一致：词表命中在前，场景术语（scene_terms.json，如机场的 gate→登机口）补在后面，总数不超过 6 / 8 条
+    # shared：成人语境分段翻译时各段共用的术语（shared_terms，D-019），只用于成人方案
     terms = scene_terms.merge(adult_lexicon.glossary(text, s, t), text, s, t, 6)
-    cterms = scene_terms.merge(adult_lexicon.glossary(text, s, t, adult=True), text, s, t, 8)  # 评测句都处在成人对话里
+    cterms = shared if shared is not None else scene_terms.merge(adult_lexicon.glossary(text, s, t, adult=True), text, s, t, 8)  # 评测句都处在成人对话里
     # D-011L（App: buildPrompt）：泰语民间计时、越南语数字词先改成阿拉伯数字再放进提示词；术语表仍按原文查
     text = spoken_numbers.normalize(text, s)
     if variant == "plain":
