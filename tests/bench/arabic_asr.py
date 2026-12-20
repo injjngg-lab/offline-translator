@@ -182,6 +182,36 @@ def cohere(d):
         language="ar", num_threads=T)
 
 
+class _Sirocco:
+    """AI71 Sirocco-ASR-v1（Cohere Transcribe Arabic 再训方言，自带 CTC 头的混合解码，要 trust_remote_code）：
+    只用来比准确率（transformers fp32 CPU，速度不代表手机 int8）"""
+    def __init__(self, d):
+        import torch
+        from transformers import pipeline
+        torch.set_num_threads(T)
+        self.p = pipeline("automatic-speech-recognition", model=str(d), trust_remote_code=True, device="cpu")
+
+    def transcribe_wav(self, wav):
+        out = self.p({"array": wav, "sampling_rate": 16000})
+        return out["text"] if isinstance(out, dict) else str(out)
+
+
+class _Nemo:
+    """NeMo .nemo 模型（Lemura Arabic ASR Lite，FastConformer CTC 1.15 亿参数）：只用来比准确率，过关再导出成 sherpa int8"""
+    def __init__(self, d):
+        import torch
+        import nemo.collections.asr as nemo_asr
+        torch.set_num_threads(T)
+        self.m = nemo_asr.models.ASRModel.restore_from(f(d, "*.nemo"), map_location="cpu")
+        self.m.eval()
+
+    def transcribe_wav(self, wav):
+        out = self.m.transcribe([wav], batch_size=1, verbose=False)
+        out = out[0] if isinstance(out, tuple) else out
+        h = out[0]
+        return getattr(h, "text", h) if not isinstance(h, str) else h
+
+
 # (显示名, 包目录通配, 构造函数, 去审查版说明)
 SYSTEMS = [
     ("Omnilingual 300M v2 CTC（int8，App 已有）", "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8*", omni),
@@ -192,10 +222,18 @@ SYSTEMS = [
     ("Cohere Transcribe 14 语（2B int8）", "sherpa-onnx-cohere-transcribe-14-lang-int8*", cohere),
     ("Cohere Transcribe Arabic 07-2026（2B int8）", "cohere-ar", cohere),
     ("Cohere Transcribe 2.0 Nano（int8）", "cohere-nano", cohere),
+    # D-001A 第二批（12-20 用户“阿拉伯语搜索资料选取最合适的模型”）：Open Universal Arabic ASR Leaderboard 前列、手机能跑的
+    ("Cohere Transcribe 2.0 Nano（450M int8，sherpa 主线）", "cohere2-nano", cohere),
+    ("Cohere Transcribe 2.0（2B int8，sherpa 主线）", "cohere2-full", cohere),
+    ("Audar-ASR V1 Flash（0.78B int8，阿拉伯本土）", "audar-flash", qwen3),
+    ("Sirocco-ASR-v1（AI71，2.1B，transformers fp32 只比准确率）", "sirocco", _Sirocco),
+    ("Lemura Arabic ASR Lite（115M CTC，NeMo 只比准确率）", "lemura-lite", _Nemo),
 ]
 
 
 def decode(rec, wav):
+    if hasattr(rec, "transcribe_wav"):
+        return rec.transcribe_wav(wav).strip(), ""
     s = rec.create_stream()
     s.accept_waveform(16000, wav)
     rec.decode_stream(s)

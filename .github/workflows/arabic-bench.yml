@@ -5,7 +5,7 @@ name: 阿拉伯语实测（识别、语种判断、朗读）
 on:
   push:
     branches: [ claude/project-thread-nozz0h ]
-    paths: [ '.github/workflows/arabic-bench.yml', 'tests/bench/arabic_asr.py', 'tests/bench/arabic_tts.py' ]
+    paths: [ '.github/workflows/arabic-bench.yml', 'tests/bench/arabic_tts.py' ]   # 第二批识别候选在 arabic-asr2.yml
   workflow_dispatch:
 
 permissions: { contents: write }
