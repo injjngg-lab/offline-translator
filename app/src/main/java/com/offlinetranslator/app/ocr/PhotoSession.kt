@@ -130,7 +130,11 @@ class PhotoSession(private val context: Context, private val controller: Convers
         val lang = from
         val (lines, timing) = ocrLock.withLock {
             val eng = engineFor(lang) ?: throw IllegalStateException("文字识别模型还没下载好")
-            withContext(Dispatchers.Default) { eng.recognize(page.bitmap) to eng.lastTiming }
+            withContext(Dispatchers.Default) {
+                eng.recognize(page.bitmap).mapNotNull { l ->
+                    OcrFix.apply(l.text, lang.code).takeIf { it.isNotBlank() }?.let { l.copy(text = it) }
+                } to eng.lastTiming
+            }
         }
         page.detMs = timing?.detMs ?: 0
         page.recMs = timing?.recMs ?: 0

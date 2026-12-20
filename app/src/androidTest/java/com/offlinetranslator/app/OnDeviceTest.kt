@@ -576,6 +576,9 @@ class OnDeviceTest {
         app.settings.onboarded = false
         ActivityScenario.launch(MainActivity::class.java).use { shot("5-onboarding") }
         app.settings.onboarded = true
+        // 拍照翻译页（D-001P，看界面全中文）
+        val photo = android.content.Intent(app, MainActivity::class.java).putExtra(MainActivity.EXTRA_OPEN, "photo")
+        ActivityScenario.launch<MainActivity>(photo).use { shot("8-photo-empty") }
         log("截图完成：" + dir.list()?.joinToString())
     }
 }

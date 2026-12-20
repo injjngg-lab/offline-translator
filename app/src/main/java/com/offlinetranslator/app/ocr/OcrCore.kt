@@ -13,6 +13,8 @@ import kotlin.math.sqrt
  * 与 Python 对照实现一一对应（G-mirror）：
  *   DbPost.boxes ↔ tests/ocr/ocr_engine.py Detector.boxes
  *   Ctc.decode   ↔ tests/ocr/ocr_engine.py ctc
+ *   AsterPrep    ↔ tests/ocr/ocr_engine.py percentile / aster_should_invert / aster_cuts
+ *   OcrFix       ↔ tests/ocr/ocr_engine.py post_fix
  *   OcrLayout    ↔ tests/ocr/layout.py
  */
 
@@ -226,6 +228,76 @@ object Ctc {
             last = arg
         }
         return sb.toString() to if (n > 0) (sum / n).toFloat() else 0f
+    }
+}
+
+/**
+ * 识别后的小修正：行首点线残留；泰文 $→฿；泰/印地字母后的单个句点（点线残留；老挝文句末常用句点，不动）；
+ * 印地文天城文数字→阿拉伯数字、र 紧跟数字→₹。
+ */
+object OcrFix {
+    private val LEAD = Regex("(?U)^[.:·…‥_]+(?=\\w)")
+    private val DOLLAR_NUM = Regex("(?U)\\$(?=\\d)")
+    private val RA_NUM = Regex("(?U)र(?=\\d)")
+
+    private val PUNCT_ONLY = Regex("^[\\s.:·…‥_\\-]+$")
+
+    fun apply(text: String, lang: String): String {
+        if (PUNCT_ONLY.matches(text)) return ""  // 整行只有点线碎片
+        var t = LEAD.replace(text, "")
+        if (lang == "th") t = DOLLAR_NUM.replace(t, "฿")
+        if (lang == "hi") {
+            t = buildString { t.forEach { c -> append(if (c in '०'..'९') '0' + (c - '०') else c) } }
+            t = RA_NUM.replace(t, "₹")
+        }
+        val range = when (lang) { "th" -> 0x0E00..0x0E7F; "hi" -> 0x0900..0x097F; else -> null }
+        if (range != null && t.length >= 2 && t.last() == '.' && t[t.length - 2].code in range) t = t.dropLast(1)
+        return t
+    }
+}
+
+/** 越南文识别模型 AsterNet 的前处理：深底浅字反色、超长行切段（模型最长 1024 像素） */
+object AsterPrep {
+    const val HEIGHT = 32
+    const val MAX_W = 1024
+
+    /** 和 numpy.percentile 默认（线性插值）一样 */
+    fun percentile(vals: FloatArray, q: Double): Double {
+        if (vals.isEmpty()) return 0.0
+        val a = vals.copyOf().also { it.sort() }
+        val pos = q / 100.0 * (a.size - 1)
+        val lo = kotlin.math.floor(pos).toInt()
+        val hi = min(lo + 1, a.size - 1)
+        return a[lo] + (a[hi] - a[lo]) * (pos - lo)
+    }
+
+    /** gray：h 行 w 列的 0..255 灰度（行优先）。深底浅字返回 true */
+    fun shouldInvert(gray: FloatArray, w: Int, h: Int): Boolean {
+        val b = max(1, h / 6)
+        val border = FloatArray(2 * b * w)
+        for (y in 0 until b) for (x in 0 until w) {
+            border[y * w + x] = gray[y * w + x]
+            border[(b + y) * w + x] = gray[(h - b + y) * w + x]
+        }
+        val center = if (h > 2 * b) gray.copyOfRange(b * w, (h - b) * w) else gray
+        val m = percentile(border, 50.0)
+        val dBright = percentile(center, 90.0) - m
+        val dDark = m - percentile(center, 10.0)
+        return dBright > dDark && dBright > 20
+    }
+
+    /** 超长行切段：每段在 [start+lo, start+hi) 里找墨最少的列（同样少取最左）切开；返回 [起, 止) 列表 */
+    fun cuts(ink: FloatArray, maxW: Int = MAX_W, lo: Int = 512, hi: Int = 1000): List<Pair<Int, Int>> {
+        val out = ArrayList<Pair<Int, Int>>()
+        var st = 0
+        while (ink.size - st > maxW) {
+            var best = st + lo
+            for (i in st + lo until min(st + hi, ink.size)) if (ink[i] < ink[best]) best = i
+            out.add(st to best)
+            st = best
+        }
+        out.add(st to ink.size)
+        return out
     }
 }
 

@@ -37,6 +37,7 @@ REC = {
     "th5": ("pp", "th_PP-OCRv5_mobile_rec_onnx"), "ko5": ("pp", "korean_PP-OCRv5_mobile_rec_onnx"),
     "hi5": ("pp", "devanagari_PP-OCRv5_mobile_rec_onnx"), "lat5": ("pp", "latin_PP-OCRv5_mobile_rec_onnx"),
     "lao": ("lao", "lao"), "lao32": ("lao32", "lao"),
+    "aster": ("aster", "asternet"), "asterq": ("aster", "asternetq"), "v6mvi": ("pp", "pp-ocrv6-medium-rec-vietnamese"),
 }
 LEADER = re.compile(r"[.·…‥]{3,}|(?:[.·] ){3,}")
 
@@ -144,6 +145,8 @@ def build(cfg, models, side, threads):
     kind, d = REC[rec_k]
     if kind == "pp":
         rec = E.PPRecognizer(os.path.join(models, d), threads=threads)
+    elif kind == "aster":
+        rec = E.AsterRecognizer(os.path.join(models, d), threads=threads)
     else:
         rec = E.LaoRecognizer(os.path.join(models, d), threads=threads, int8=(kind == "lao"))
     return E.Pipeline(det, rec, cfg)
@@ -160,6 +163,7 @@ def main():
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--out", default="/tmp/ocr_bench")
+    ap.add_argument("--nofix", action="store_true", help="不做识别后小修正（post_fix），看模型原始输出")
     ap.add_argument("--rescore", action="store_true", help="不跑模型，用 --out/pred 里存的识别结果重算")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
@@ -195,6 +199,9 @@ def main():
                 pred, tm = pipe(img)
                 ms = (time.perf_counter() - t0) * 1000
                 json.dump({"lines": pred, "tm": tm, "ms": ms}, open(pf, "w", encoding="utf-8"), ensure_ascii=False)
+            if not a.nofix:
+                pred = [{**l, "text": E.post_fix(l["text"], m["lang"])} for l in pred]
+                pred = [l for l in pred if l["text"].strip()]
             tot, det = evaluate(gt, pred, m["lang"])
             for key in [(m["lang"], "all"), (m["lang"], m["scene"]), (m["lang"], m["level"])]:
                 g = agg[key]

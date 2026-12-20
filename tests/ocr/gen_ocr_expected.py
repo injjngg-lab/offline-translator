@@ -81,7 +81,25 @@ def main():
         p = (x / x.sum(1, keepdims=True)).round(4)
         txt, sc = E.ctc(p, chars)
         ctc.append({"t": t, "c": len(chars), "data": p.flatten().tolist(), "text": txt, "score": round(sc, 4)})
-    out = {"layout": cases, "clean": [{"in": s, "out": layout.clean(s)} for s in clean],
+    # AsterNet 前处理：反色判断（各种深浅底）和超长行切段
+    aster_inv, aster_cut = [], []
+    for k in range(8):
+        h, w = 32, int(rng.integers(20, 90))
+        bg, fg = [(240, 30), (30, 240), (128, 140), (200, 60), (50, 90), (90, 50), (255, 255), (10, 250)][k]
+        g = np.full((h, w), bg, np.float32)
+        g[8:24, 3:w - 3:4] = fg
+        g += rng.normal(0, 6, g.shape).round()
+        g = g.clip(0, 255)
+        aster_inv.append({"w": w, "h": h, "gray": g.flatten().tolist(), "out": E.aster_should_invert(g.tolist())})
+    for w in (300, 1024, 1025, 1800, 2600, 3333):
+        ink = rng.integers(0, 50, w).astype(float)
+        ink[rng.random(w) < 0.05] = 0
+        aster_cut.append({"ink": ink.tolist(), "out": [list(c) for c in E.aster_cuts(ink.tolist())]})
+    fixes = [("lo", ".35.000ກີບ"), ("lo", ":25.000ກີບ"), ("lo", "ເຂົ້າ."), ("th", "$180"), ("th", ".$90"), ("th", "ปลา."),
+             ("th", "ราคา $1,200 บาท"), ("hi", "र2१०"), ("hi", "₹१५/₹२५"), ("hi", "नीर."), ("hi", "होगा।"), ("ko", "부담한다."),
+             ("ko", ".500원"), ("en", "Hello."), ("en", "..."), ("en", "$5.50"), ("zh", "…宫保鸡丁"), ("ja", "・ラーメン"),
+             ("vi", "_Phở bò"), ("ms", "."), ("th", "ก."), ("en", " .. "), ("zh", "……"), ("en", "- -"), ("en", ""), ("lo", "ເຂົ້າ.")]
+    out = {"post_fix": [{"lang": l, "in": t, "out": E.post_fix(t, l)} for l, t in fixes], "aster_invert": aster_inv, "aster_cuts": aster_cut, "layout": cases, "clean": [{"in": s, "out": layout.clean(s)} for s in clean],
            "price": [{"in": s, "out": layout.is_price(s)} for s in prices], "dbpost": db, "ctc_chars": chars, "ctc": ctc}
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False)

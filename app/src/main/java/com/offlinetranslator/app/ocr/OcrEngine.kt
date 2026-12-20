@@ -17,7 +17,7 @@ import kotlin.math.roundToInt
  *   缩放到长边 side → PP-OCR 检测（DB）→ 按四边形裁出每行（竖的转正）→ 识别（CTC）→ 行列表。
  * 模型目录（下载包解压后）里有：
  *   det/model.onnx + det/meta.json（thresh/box_thresh/unclip）
- *   rec/model.onnx + rec/keys.txt（一行一个字，第 0 个是空白之后的第一个字）+ rec/meta.json（kind=pp|lao，min_w）
+ *   rec/model.onnx + rec/keys.txt（一行一个字，第 0 个是空白之后的第一个字）+ rec/meta.json（kind=pp|lao|aster，min_w）
  */
 class OcrEngine(private val detDir: File, private val recDir: File, private val threads: Int, private val side: Int = 1280) : AutoCloseable {
     private val det = OrtModel(File(detDir, "model.onnx").path, threads)
@@ -25,11 +25,12 @@ class OcrEngine(private val detDir: File, private val recDir: File, private val 
     private val detMeta = runCatching { JSONObject(File(detDir, "meta.json").readText()) }.getOrDefault(JSONObject())
     private val recMeta = runCatching { JSONObject(File(recDir, "meta.json").readText()) }.getOrDefault(JSONObject())
     private val lao = recMeta.optString("kind") == "lao"
+    private val aster = recMeta.optString("kind") == "aster"
     private val minW = recMeta.optInt("min_w", 320)
     private val chars: List<String> = buildList {
         add("<blank>")
         File(recDir, "keys.txt").readLines().forEach { add(it) }
-        if (!lao) add(" ")
+        if (!lao && !aster) add(" ")
     }
 
     val ok: Boolean get() = det.ok && rec.ok
@@ -79,28 +80,29 @@ class OcrEngine(private val detDir: File, private val recDir: File, private val 
         )
     }
 
-    /** 把一行裁成高 48 的图（透视拉正；竖排的转 90°），返回像素和宽 */
-    private fun crop(src: Bitmap, q: Quad): Pair<IntArray, Int> {
+    /** 把一行裁成高 hh（PP-OCR/老挝 48，越南 AsterNet 32）的图（透视拉正；竖排的转 90°），返回像素和宽 */
+    private fun crop(src: Bitmap, q: Quad, hh: Int = 48): Pair<IntArray, Int> {
         val w = max(q.width, Quad.dist(q.pts[3], q.pts[2])).coerceAtLeast(2f)
         val h = max(q.height, Quad.dist(q.pts[1], q.pts[2])).coerceAtLeast(2f)
         val vertical = h / w >= 1.5f
-        val outW = if (vertical) max(16, ceil(48f * h / w).toInt()) else max(16, ceil(48f * w / h).toInt())
-        val dst = if (!vertical) floatArrayOf(0f, 0f, outW.toFloat(), 0f, outW.toFloat(), 48f, 0f, 48f)
+        val outW = if (vertical) max(16, ceil(hh.toFloat() * h / w).toInt()) else max(16, ceil(hh.toFloat() * w / h).toInt())
+        val dst = if (!vertical) floatArrayOf(0f, 0f, outW.toFloat(), 0f, outW.toFloat(), hh.toFloat(), 0f, hh.toFloat())
         // 竖排：和 numpy rot90（逆时针）一样，原来的右上角到左上
-        else floatArrayOf(0f, 48f, 0f, 0f, outW.toFloat(), 0f, outW.toFloat(), 48f)
+        else floatArrayOf(0f, hh.toFloat(), 0f, 0f, outW.toFloat(), 0f, outW.toFloat(), hh.toFloat())
         val srcPts = floatArrayOf(q.pts[0].first, q.pts[0].second, q.pts[1].first, q.pts[1].second,
             q.pts[2].first, q.pts[2].second, q.pts[3].first, q.pts[3].second)
         val m = Matrix()
         m.setPolyToPoly(srcPts, 0, dst, 0, 4)
-        val out = Bitmap.createBitmap(outW, 48, Bitmap.Config.ARGB_8888)
+        val out = Bitmap.createBitmap(outW, hh, Bitmap.Config.ARGB_8888)
         Canvas(out).drawBitmap(src, m, Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
-        val px = IntArray(outW * 48)
-        out.getPixels(px, 0, outW, 0, 0, outW, 48)
+        val px = IntArray(outW * hh)
+        out.getPixels(px, 0, outW, 0, 0, outW, hh)
         out.recycle()
         return px to outW
     }
 
     fun recognizeLines(src: Bitmap, quads: List<Quad>, onProgress: ((Int, Int) -> Unit)? = null): List<Pair<String, Float>> {
+        if (aster) return recognizeAster(src, quads, onProgress)
         val crops = quads.map { crop(src, it) }
         val res = Array(crops.size) { "" to 0f }
         if (lao) {
@@ -147,6 +149,43 @@ class OcrEngine(private val detDir: File, private val recDir: File, private val 
         return res.toList()
     }
 
+    /** 越南文 AsterNet：一行一行认（高 32、0..1），深底先反色，超长行切段后用空格接起来 */
+    private fun recognizeAster(src: Bitmap, quads: List<Quad>, onProgress: ((Int, Int) -> Unit)?): List<Pair<String, Float>> {
+        val hh = AsterPrep.HEIGHT
+        return quads.mapIndexed { i, q ->
+            val (px, w) = crop(src, q, hh)
+            val gray = FloatArray(px.size) { k ->
+                val c = px[k]
+                (0.299f * ((c shr 16) and 0xFF) + 0.587f * ((c shr 8) and 0xFF) + 0.114f * (c and 0xFF)).roundToInt().toFloat()
+            }
+            val inv = AsterPrep.shouldInvert(gray, w, hh)
+            val ink = FloatArray(w)
+            for (y in 0 until hh) for (x in 0 until w) ink[x] += 255f - (if (inv) 255f - gray[y * w + x] else gray[y * w + x])
+            val texts = ArrayList<String>()
+            var scoreSum = 0f
+            val parts = AsterPrep.cuts(ink)
+            for ((a, b) in parts) {
+                val sw = b - a
+                val plane = hh * sw
+                val x = FloatArray(3 * plane)
+                for (y in 0 until hh) for (xx in 0 until sw) {
+                    val c = px[y * w + a + xx]
+                    var r = ((c shr 16) and 0xFF).toFloat(); var g = ((c shr 8) and 0xFF).toFloat(); var bl = (c and 0xFF).toFloat()
+                    if (inv) { r = 255f - r; g = 255f - g; bl = 255f - bl }
+                    val o = y * sw + xx
+                    x[o] = r / 255f; x[plane + o] = g / 255f; x[2 * plane + o] = bl / 255f
+                }
+                // 输出 [T, 1, C] 的对数概率：logits=true 做 softmax 正好还原成概率
+                val r = rec.run(x, longArrayOf(1, 3, hh.toLong(), sw.toLong())) ?: continue
+                val (t, sc) = Ctc.decode(r.first, 0, r.second[0].toInt(), r.second[2].toInt(), chars, logits = true)
+                if (t.isNotEmpty()) texts.add(t)
+                scoreSum += sc
+            }
+            onProgress?.invoke(i + 1, quads.size)
+            texts.joinToString(" ").replace("  ", " ") to (if (parts.isNotEmpty()) scoreSum / parts.size else 0f)
+        }
+    }
+
     override fun close() {
         det.close()
         rec.close()
@@ -164,7 +203,8 @@ class OcrEngine(private val detDir: File, private val recDir: File, private val 
             Lang.KO -> "ocr-rec-ko"
             Lang.HI -> "ocr-rec-hi"
             Lang.LO -> "ocr-rec-lo"
-            else -> "ocr-rec-v6"   // 中、日、英、越、马来：PP-OCRv6 多语一体
+            Lang.VI -> "ocr-rec-vi"  // 越南文：AsterNet（PP-OCRv6 字表缺一半带声调的越南字母）
+            else -> "ocr-rec-v6"   // 中、日、英、马来：PP-OCRv6 多语一体
         }
     }
 }

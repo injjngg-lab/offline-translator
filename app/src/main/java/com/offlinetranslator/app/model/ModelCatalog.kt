@@ -366,14 +366,16 @@ object ModelCatalog {
 
     /** 文字检测：PP-OCRv6 small（各种文字通用） */
     val OCR_DET = ocr("ocr-det-v6s", "拍照翻译：找文字（PP-OCRv6）", 9, "百度飞桨 PP-OCRv6，许可 Apache-2.0")
-    /** 中文、日文、英文、越南文、马来文：PP-OCRv6 small 多语一体识别 */
-    val OCR_REC_V6 = ocr("ocr-rec-v6", "拍照翻译：认字·中日英越马来（PP-OCRv6）", 20, "百度飞桨 PP-OCRv6，许可 Apache-2.0")
+    /** 中文、日文、英文、马来文：PP-OCRv6 small 多语一体识别 */
+    val OCR_REC_V6 = ocr("ocr-rec-v6", "拍照翻译：认字·中日英马来（PP-OCRv6）", 20, "百度飞桨 PP-OCRv6，许可 Apache-2.0")
     val OCR_REC_TH = ocr("ocr-rec-th", "拍照翻译：认字·泰文（PP-OCRv5）", 7, "百度飞桨 PP-OCRv5 泰文，许可 Apache-2.0")
     val OCR_REC_KO = ocr("ocr-rec-ko", "拍照翻译：认字·韩文（PP-OCRv5）", 12, "百度飞桨 PP-OCRv5 韩文，许可 Apache-2.0")
     val OCR_REC_HI = ocr("ocr-rec-hi", "拍照翻译：认字·印地文（PP-OCRv5）", 7, "百度飞桨 PP-OCRv5 天城文，许可 Apache-2.0")
     val OCR_REC_LO = ocr("ocr-rec-lo", "拍照翻译：认字·老挝文（champaai）", 9, "champaai-lao-ocr，许可 Apache-2.0")
+    /** 越南文：AsterNet（PP-OCRv6 字表缺一半带声调的越南字母，越南文字错率 13%→不到 1%） */
+    val OCR_REC_VI = ocr("ocr-rec-vi", "拍照翻译：认字·越南文（AsterNet）", 40, "AsterNet 越南文识别，许可 MIT")
 
-    val OCR_REC_PACKS get() = listOf(OCR_REC_V6, OCR_REC_TH, OCR_REC_KO, OCR_REC_HI, OCR_REC_LO)
+    val OCR_REC_PACKS get() = listOf(OCR_REC_V6, OCR_REC_VI, OCR_REC_TH, OCR_REC_KO, OCR_REC_HI, OCR_REC_LO)
 
     /** 拍某种语言的文字要哪两个包（找文字 + 认这种字） */
     fun ocrPacksFor(lang: Lang): List<ModelPack> =

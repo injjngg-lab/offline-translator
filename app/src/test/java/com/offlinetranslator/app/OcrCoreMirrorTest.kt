@@ -1,7 +1,9 @@
 package com.offlinetranslator.app
 
+import com.offlinetranslator.app.ocr.AsterPrep
 import com.offlinetranslator.app.ocr.Ctc
 import com.offlinetranslator.app.ocr.DbPost
+import com.offlinetranslator.app.ocr.OcrFix
 import com.offlinetranslator.app.ocr.OcrLayout
 import com.offlinetranslator.app.ocr.Quad
 import org.json.JSONArray
@@ -86,6 +88,34 @@ class OcrCoreMirrorTest {
             val (t, s) = Ctc.decode(data, 0, c.getInt("t"), c.getInt("c"), chars)
             assertEquals(c.getString("text"), t)
             assertEquals(c.getDouble("score"), s.toDouble(), 1e-3)
+        }
+    }
+
+    @Test
+    fun asterPrepMatchesPython() {
+        val inv = exp.getJSONArray("aster_invert")
+        for (k in 0 until inv.length()) {
+            val c = inv.getJSONObject(k)
+            val g = c.getJSONArray("gray")
+            val gray = FloatArray(g.length()) { g.getDouble(it).toFloat() }
+            assertEquals("反色判断第 $k 组", c.getBoolean("out"), AsterPrep.shouldInvert(gray, c.getInt("w"), c.getInt("h")))
+        }
+        val cuts = exp.getJSONArray("aster_cuts")
+        for (k in 0 until cuts.length()) {
+            val c = cuts.getJSONObject(k)
+            val a = c.getJSONArray("ink")
+            val ink = FloatArray(a.length()) { a.getDouble(it).toFloat() }
+            val want = c.getJSONArray("out").let { o -> (0 until o.length()).map { o.getJSONArray(it).let { p -> p.getInt(0) to p.getInt(1) } } }
+            assertEquals("切段第 $k 组", want, AsterPrep.cuts(ink))
+        }
+    }
+
+    @Test
+    fun postFixMatchesPython() {
+        val cs = exp.getJSONArray("post_fix")
+        for (k in 0 until cs.length()) {
+            val c = cs.getJSONObject(k)
+            assertEquals("${c.getString("lang")} ${c.getString("in")}", c.getString("out"), OcrFix.apply(c.getString("in"), c.getString("lang")))
         }
     }
 }

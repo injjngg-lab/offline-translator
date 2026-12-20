@@ -1,6 +1,6 @@
 name: 镜像拍照翻译的文字识别模型到 model-mirror（D-001P）
 
-# 从 Hugging Face 取 PaddleOCR（PP-OCRv6/v5，Apache-2.0）和 champaai 老挝文识别（Apache-2.0）的 ONNX，
+# 从 Hugging Face 取 PaddleOCR（PP-OCRv6/v5，Apache-2.0）、champaai 老挝文识别（Apache-2.0）、AsterNet 越南文识别（MIT）的 ONNX，
 # 转成 App 用的格式：model.onnx + keys.txt（字表，一行一个字）+ meta.json（后处理参数），每个包一个 .tar.bz2。
 on:
   push:
@@ -60,7 +60,12 @@ jobs:
           curl -fsSL --retry 5 -o chars.json "$HF/xaphdev/champaai-lao-ocr/resolve/main/chars.json"
           python3 -c "import json;c=json.load(open('chars.json',encoding='utf-8'));assert all('\n' not in x for x in c);open('ocr-rec-lo/keys.txt','w',encoding='utf-8').write('\n'.join(c)+'\n');json.dump({'kind':'lao','chars':len(c),'source':'champaai-lao-ocr int8'},open('ocr-rec-lo/meta.json','w'))"
           gh release view model-mirror >/dev/null 2>&1 || gh release create model-mirror --title "模型镜像" --notes "模型镜像" --prerelease
-          for p in ocr-det-v6s ocr-det-v6m ocr-rec-v6 ocr-rec-v6m ocr-rec-th ocr-rec-ko ocr-rec-hi ocr-rec-lo; do
+          # 越南文：AsterNet（高 32、0..1 彩色、输出 [T,1,C] 对数概率；PP-OCRv6 字表缺 88 个带声调越南字母）
+          mkdir -p ocr-rec-vi
+          curl -fsSL --retry 5 -o ocr-rec-vi/model.onnx "$HF/asterxlabs/asternet-vietnamese-ocr/resolve/main/asternet.onnx"
+          curl -fsSL --retry 5 -o vocab.json "$HF/asterxlabs/asternet-vietnamese-ocr/resolve/main/vocab.json"
+          python3 -c "import json;c=json.load(open('vocab.json',encoding='utf-8'))['chars'];assert c[0]=='<blank>' and all('\n' not in x for x in c);open('ocr-rec-vi/keys.txt','w',encoding='utf-8').write('\n'.join(c[1:])+'\n');json.dump({'kind':'aster','chars':len(c)-1,'source':'asterxlabs/asternet-vietnamese-ocr fp32'},open('ocr-rec-vi/meta.json','w'))"
+          for p in ocr-det-v6s ocr-det-v6m ocr-rec-v6 ocr-rec-v6m ocr-rec-th ocr-rec-ko ocr-rec-hi ocr-rec-lo ocr-rec-vi; do
             tar cjf "$p.tar.bz2" -C "$p" .
             ls -l "$p.tar.bz2"; sha256sum "$p.tar.bz2"
             gh release upload model-mirror "$p.tar.bz2" --clobber

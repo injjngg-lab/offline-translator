@@ -35,6 +35,11 @@ import com.offlinetranslator.app.ui.SettingsScreen
 enum class Screen { ONBOARDING, CONVERSATION, MODELS, SETTINGS, HISTORY, LICENSES, PHOTO }
 
 class MainActivity : ComponentActivity() {
+    companion object {
+        /** 启动时直接打开某一页：photo = 拍照翻译 */
+        const val EXTRA_OPEN = "open"
+    }
+
     private val requestMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,6 +61,8 @@ class MainActivity : ComponentActivity() {
         }
         val startScreen = when {
             !onboarded -> Screen.ONBOARDING
+            // 直接打开拍照翻译（桌面快捷方式/自动化测试截图用）
+            intent?.getStringExtra(EXTRA_OPEN) == "photo" -> Screen.PHOTO
             app.controller.missingPacks().isEmpty() -> Screen.CONVERSATION
             else -> Screen.MODELS
         }

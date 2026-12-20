@@ -27,3 +27,4 @@ ocr-rec-th	https://github.com/injjngg-lab/offline-translator/releases/download/m
 ocr-rec-ko	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/ocr-rec-ko.tar.bz2
 ocr-rec-hi	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/ocr-rec-hi.tar.bz2
 ocr-rec-lo	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/ocr-rec-lo.tar.bz2
+ocr-rec-vi	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/ocr-rec-vi.tar.bz2

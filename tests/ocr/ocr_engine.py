@@ -4,8 +4,10 @@
 识别模型：
   ppocr    —— PaddleOCR 的识别模型（v5 各文字版、v6 多语一体版），inference.yml 里带字表
   lao      —— champaai-lao-ocr（老挝文专用，灰度、高 48、减中位数）
+  aster    —— AsterNet 越南文专用（高 32、0..1、彩色；深底浅字先反色；最长 1024 像素，超长行在最空的列切开分段认）
 """
 import math
+import re
 import os
 import time
 
@@ -158,6 +160,102 @@ class LaoRecognizer:
             lg = self.sess.run(None, {"x": a[None, None]})[0][0]
             e = np.exp(lg - lg.max(-1, keepdims=True))
             out.append(ctc(e / e.sum(-1, keepdims=True), self.chars))
+        return out
+
+
+PUNCT_ONLY = re.compile(r"^[\s.:·…‥_\-]+$")
+LEAD_RESIDUE = re.compile(r"^[.:·…‥_]+(?=\w)")
+DEVA_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
+
+
+def post_fix(text, lang):
+    """识别后的小修正（App 里 OcrFix.apply 照抄）：
+    - 整行只有点线/冒号/短横的碎片去掉（返回空，调用方丢掉这一行）；
+    - 行首残留的点线/冒号（菜单点线被切开后粘在价格或菜名前）去掉；
+    - 泰文：识别模型把 ฿ 认成 $（$ 紧跟数字时改回 ฿）；泰文、印地文不用英文句点（印地用 ।），字母后单个句点是点线残留，去掉（老挝文句末常用句点，不动）；
+    - 印地文：天城文数字统一成阿拉伯数字（菜单价格实际多用阿拉伯数字，模型常混着出），र 紧跟数字是 ₹。"""
+    if PUNCT_ONLY.match(text):
+        return ""  # 整行只有点线/冒号：点线被单独框出来的碎片
+    t = LEAD_RESIDUE.sub("", text)
+    if lang == "th":
+        t = re.sub(r"\$(?=\d)", "฿", t)
+    if lang == "hi":
+        t = t.translate(DEVA_DIGITS)
+        t = re.sub(r"र(?=\d)", "₹", t)
+    if lang in ("th", "hi"):
+        lo, hi = {"th": (0x0E00, 0x0E7F), "hi": (0x0900, 0x097F)}[lang]
+        if len(t) >= 2 and t[-1] == "." and lo <= ord(t[-2]) <= hi:
+            t = t[:-1]
+    return t
+
+
+def percentile(vals, q):
+    """和 numpy.percentile 默认（线性插值）一样；Kotlin 版照抄。"""
+    a = sorted(vals)
+    if not a:
+        return 0.0
+    pos = q / 100.0 * (len(a) - 1)
+    lo = int(math.floor(pos))
+    hi = min(lo + 1, len(a) - 1)
+    return float(a[lo] + (a[hi] - a[lo]) * (pos - lo))
+
+
+def aster_should_invert(gray):
+    """gray: H×W 的 0..255 灰度（已缩到高 32）。深底浅字返回 True（AsterNet 说明里的极性判断）。"""
+    h = len(gray)
+    b = max(1, h // 6)
+    border = [float(v) for r in list(gray[:b]) + list(gray[h - b:]) for v in r]
+    center = [float(v) for r in (gray[b:h - b] if h > 2 * b else gray) for v in r]
+    m = percentile(border, 50)
+    d_bright = percentile(center, 90) - m
+    d_dark = m - percentile(center, 10)
+    return d_bright > d_dark and d_bright > 20
+
+
+ASTER_MAX_W = 1024
+
+
+def aster_cuts(ink, max_w=ASTER_MAX_W, lo=512, hi=1000):
+    """超长行切段：每段从 start 起，在 [start+lo, start+hi) 里找墨最少的列（同样少取最左）切开。ink = 每列墨量。"""
+    w = len(ink)
+    parts, st = [], 0
+    while w - st > max_w:
+        win = ink[st + lo:st + hi]
+        best = min(range(len(win)), key=lambda i: (win[i], i))
+        cut = st + lo + best
+        parts.append((st, cut))
+        st = cut
+    parts.append((st, w))
+    return parts
+
+
+class AsterRecognizer:
+    def __init__(self, model_dir, threads=4):
+        import json
+        self.sess = session(os.path.join(model_dir, "asternet.onnx"), threads)
+        self.chars = json.load(open(os.path.join(model_dir, "vocab.json"), encoding="utf-8"))["chars"]
+
+    def _run(self, c):
+        x = (c.astype(np.float32) / 255.0).transpose(2, 0, 1)[None]
+        lp = self.sess.run(None, {"images": x})[0][:, 0]
+        return ctc(np.exp(lp), self.chars)
+
+    def __call__(self, crops):
+        out = []
+        for c in crops:
+            nw = max(16, round(c.shape[1] * 32 / c.shape[0]))
+            c = cv2.resize(c, (nw, 32), interpolation=cv2.INTER_LINEAR)
+            g = cv2.cvtColor(c, cv2.COLOR_RGB2GRAY)
+            if aster_should_invert(g.astype(np.float32).tolist()):
+                c = 255 - c
+                g = 255 - g
+            ink = (255.0 - g.astype(np.float32)).sum(0).tolist()
+            texts, scores = [], []
+            for a, b in aster_cuts(ink):
+                t, s = self._run(c[:, a:b])
+                texts.append(t)
+                scores.append(s)
+            out.append((" ".join(t for t in texts if t).replace("  ", " "), float(np.mean(scores))))
         return out
 
 
