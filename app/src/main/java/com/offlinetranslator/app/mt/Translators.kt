@@ -662,8 +662,12 @@ class OfflineTranslator(
         const val FAST_MAX_UNITS = 12
         /** 7B 投机解码每轮让 1.8B 草稿猜几个词元；0 = 不用（D-009 云端 k=3/5/8 都比不投机慢，见 roadmap 第四节） */
         const val SPEC_DRAFT_TOKENS = 0
-        /** D-014：打分小模型和翻译第一段并行（见 translateStreaming）；测速测试里开关对比 */
-        @Volatile var SPECULATE_PLAN = true
+        /**
+         * D-014：打分小模型和翻译第一段并行（见 translateStreaming）；测速测试里开关对比。
+         * 默认关：CI 模拟器上开了反而慢（8 句英语普通对话首字中位 409 → 1043 ms、整句 674 → 1302 ms，PR #37 perf-results）——
+         * 翻译的计算线程占满核时打分线程抢不到 CPU，译文要等打分出结果才放行。真机大核多，可能不同，待真机量过再决定。
+         */
+        @Volatile var SPECULATE_PLAN = false
         /** 查表投机每轮最多猜几个词元（本机 1.8B 中→老挝：2 个 −27%、3 个 −30%、4 个 −27%、6 个 −22%） */
         const val LOOKUP_DRAFT_TOKENS = 3
         const val LOOKUP_ASSET = "mt/lookup-lo.txt"
