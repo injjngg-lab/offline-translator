@@ -1132,6 +1132,16 @@
   "size": 18274,
   "updated_at": "2026-12-18T06:20:15Z"
  },
+ "speech-e2e/bench-d011l-zh2hi-report.md": {
+  "file": "bench-d011l-zh2hi-report.md",
+  "size": 20041,
+  "updated_at": "2026-12-20T03:53:53Z"
+ },
+ "speech-e2e/bench-d011l-zh2hi-summary.json": {
+  "file": "bench-d011l-zh2hi-summary.json",
+  "size": 27258,
+  "updated_at": "2026-12-20T03:53:53Z"
+ },
  "speech-e2e/bench-d013-ftcheck-report.md": {
   "file": "bench-d013-ftcheck-report.md",
   "size": 18631,
@@ -1141,6 +1151,36 @@
   "file": "bench-d013-ftcheck-summary.json",
   "size": 18227,
   "updated_at": "2026-12-18T09:22:34Z"
+ },
+ "speech-e2e/bench-d014-trn-report.md": {
+  "file": "bench-d014-trn-report.md",
+  "size": 16586,
+  "updated_at": "2026-12-19T21:36:56Z"
+ },
+ "speech-e2e/bench-d014-trn-summary.json": {
+  "file": "bench-d014-trn-summary.json",
+  "size": 15345,
+  "updated_at": "2026-12-19T21:36:56Z"
+ },
+ "speech-e2e/bench-d014-whisper-report.md": {
+  "file": "bench-d014-whisper-report.md",
+  "size": 12785,
+  "updated_at": "2026-12-19T22:51:17Z"
+ },
+ "speech-e2e/bench-d014-whisper-summary.json": {
+  "file": "bench-d014-whisper-summary.json",
+  "size": 8711,
+  "updated_at": "2026-12-19T22:51:17Z"
+ },
+ "speech-e2e/bench-d014-whisper5-report.md": {
+  "file": "bench-d014-whisper5-report.md",
+  "size": 61198,
+  "updated_at": "2026-12-20T03:10:45Z"
+ },
+ "speech-e2e/bench-d014-whisper5-summary.json": {
+  "file": "bench-d014-whisper5-summary.json",
+  "size": 44548,
+  "updated_at": "2026-12-20T03:10:45Z"
  },
  "speech-e2e/bench-final-jtvl-report.md": {
   "file": "bench-final-jtvl-report.md",
@@ -2027,6 +2067,21 @@
   "file": "mt-fleurs-ext1-summary.json",
   "size": 5492,
   "updated_at": "2026-12-17T14:34:01Z"
+ },
+ "speech-e2e/mt-fleurs-hi-ext-items.jsonl": {
+  "file": "mt-fleurs-hi-ext-items.jsonl.gz",
+  "size": 391395,
+  "updated_at": "2026-12-19T21:37:16Z"
+ },
+ "speech-e2e/mt-fleurs-hi-ext-report.md": {
+  "file": "mt-fleurs-hi-ext-report.md",
+  "size": 9399,
+  "updated_at": "2026-12-19T21:37:15Z"
+ },
+ "speech-e2e/mt-fleurs-hi-ext-summary.json": {
+  "file": "mt-fleurs-hi-ext-summary.json",
+  "size": 2279,
+  "updated_at": "2026-12-19T21:37:15Z"
  },
  "speech-e2e/mt-fleurs-lk1-items.jsonl": {
   "file": "mt-fleurs-lk1-items.jsonl.gz",

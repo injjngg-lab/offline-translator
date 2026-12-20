@@ -4,6 +4,17 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-20 03:53 | speech-e2e | [bench-d011l-zh2hi-report.md](speech-e2e/bench-d011l-zh2hi-report.md) | 报告 | 20 KB |
+| 2026-12-20 03:53 | speech-e2e | [bench-d011l-zh2hi-summary.json](speech-e2e/bench-d011l-zh2hi-summary.json) | 汇总 | 27 KB |
+| 2026-12-20 03:10 | speech-e2e | [bench-d014-whisper5-report.md](speech-e2e/bench-d014-whisper5-report.md) | 报告 | 61 KB |
+| 2026-12-20 03:10 | speech-e2e | [bench-d014-whisper5-summary.json](speech-e2e/bench-d014-whisper5-summary.json) | 汇总 | 44 KB |
+| 2026-12-19 22:51 | speech-e2e | [bench-d014-whisper-report.md](speech-e2e/bench-d014-whisper-report.md) | 报告 | 12 KB |
+| 2026-12-19 22:51 | speech-e2e | [bench-d014-whisper-summary.json](speech-e2e/bench-d014-whisper-summary.json) | 汇总 | 8 KB |
+| 2026-12-19 21:37 | speech-e2e | [mt-fleurs-hi-ext-items.jsonl.gz](speech-e2e/mt-fleurs-hi-ext-items.jsonl.gz) | 逐条结果 | 391 KB |
+| 2026-12-19 21:37 | speech-e2e | [mt-fleurs-hi-ext-report.md](speech-e2e/mt-fleurs-hi-ext-report.md) | 报告 | 9 KB |
+| 2026-12-19 21:37 | speech-e2e | [mt-fleurs-hi-ext-summary.json](speech-e2e/mt-fleurs-hi-ext-summary.json) | 汇总 | 2 KB |
+| 2026-12-19 21:36 | speech-e2e | [bench-d014-trn-report.md](speech-e2e/bench-d014-trn-report.md) | 报告 | 16 KB |
+| 2026-12-19 21:36 | speech-e2e | [bench-d014-trn-summary.json](speech-e2e/bench-d014-trn-summary.json) | 汇总 | 15 KB |
 | 2026-12-19 19:16 | speech-e2e | [bench-d010l-qwen3-zh-mt-report.md](speech-e2e/bench-d010l-qwen3-zh-mt-report.md) | 报告 | 17 KB |
 | 2026-12-19 19:16 | speech-e2e | [bench-d010l-qwen3-zh-mt-summary.json](speech-e2e/bench-d010l-qwen3-zh-mt-summary.json) | 汇总 | 22 KB |
 | 2026-12-19 18:10 | speech-e2e | [mt-fleurs-lo-spec-items.jsonl.gz](speech-e2e/mt-fleurs-lo-spec-items.jsonl.gz) | 逐条结果 | 367 KB |
