@@ -303,6 +303,13 @@ def cmd_run(a):
                 print(f"  {i}/{len(rows)}", flush=True)
 
 
+FEATS = {"vr": {}, "vr_lp400": {"lp": 400}, "vr_lp600": {"lp": 600}, "band300": {"lp": 300, "band": True}}
+
+
+def feats(ac, y):
+    return {k: ac.voiced_ratio(y, **kw) for k, kw in FEATS.items()}
+
+
 def cmd_feat(a):
     """W3：只算“有音高帧占比”（app_chain.voiced_ratio），不识别——真耳语/正常（含叠底噪）+ 整链路录音各声学条件，
     看能不能把耳语和正常说话（尤其外放/嘈杂）分开。"""
@@ -326,7 +333,7 @@ def cmd_feat(a):
             if st == "normal":
                 vs["pseudo"] = acoustics.whisperize(x / (np.abs(x).max() + 1e-9) * 0.5, rng)
             for v, y in vs.items():
-                out.write(json.dumps({"set": f"{src}:{st}", "var": v, "lang": r["lang"], "vr": ac.voiced_ratio(y)}) + "\n")
+                out.write(json.dumps({"set": f"{src}:{st}", "var": v, "lang": r["lang"], **feats(ac, y)}) + "\n")
     if a.e2e and Path(a.e2e).exists():
         for lang in a.e2e_langs.split(","):
             items = load_items(Path(a.e2e), lang, 0)
@@ -339,25 +346,27 @@ def cmd_feat(a):
                     if cond in ("close", "muffled", "whisper") and it["source"] != "synth":
                         continue
                     x, _ = acoustics.apply_meta(wav, cond, it["id"], pool)
-                    out.write(json.dumps({"set": f"e2e-{lang}:{it['source']}", "var": cond, "lang": lang,
-                                          "vr": ac.voiced_ratio(x)}) + "\n")
+                    out.write(json.dumps({"set": f"e2e-{lang}:{it['source']}", "var": cond, "lang": lang, **feats(ac, x)}) + "\n")
             print(f"  e2e {lang} {len(items)} 句", flush=True)
     out.close()
 
 
 def cmd_feat_report(a):
     rows = [json.loads(l) for f in a.files for l in open(f, encoding="utf-8")]
-    rows = [r for r in rows if r["vr"] is not None]
-    g = collections.defaultdict(list)
-    for r in rows:
-        g[(r["set"], r["var"])].append(r["vr"])
-    ths = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4]
-    L = ["# 有音高帧占比：耳语判断（D-012L W3）", "", "每组：句数、占比中位数/10%/90% 分位、低于各门槛（=判成耳语）的比例 %。", "",
-         "| 组 | 条件 | 句数 | 中位 | 10% | 90% | " + " | ".join(f"<{t}" for t in ths) + " |", "|---|---|---|---|---|---|" + "---|" * len(ths)]
-    for (st, v), xs in sorted(g.items()):
-        xs = np.array(xs)
-        L.append(f"| {st} | {v} | {len(xs)} | {np.median(xs):.2f} | {np.percentile(xs, 10):.2f} | {np.percentile(xs, 90):.2f} | "
-                 + " | ".join(f"{100 * (xs < t).mean():.1f}" for t in ths) + " |")
+    L = ["# 有音高帧占比：耳语判断（D-012L W3）", "", "每组：句数、特征中位数/10%/90% 分位、低于各门槛（=判成耳语）的比例 %。"]
+    for fk in [k for k in FEATS if any(k in r for r in rows)]:
+        g = collections.defaultdict(list)
+        for r in rows:
+            if r.get(fk) is not None:
+                g[(r["set"], r["var"])].append(r[fk])
+        allv = np.array([v for xs in g.values() for v in xs])
+        ths = [round(float(t), 4) for t in np.unique(np.percentile(allv, [5, 10, 15, 20, 25, 30, 40]))]
+        L += ["", f"## {fk}", "", "| 组 | 条件 | 句数 | 中位 | 10% | 90% | " + " | ".join(f"<{t}" for t in ths) + " |",
+              "|---|---|---|---|---|---|" + "---|" * len(ths)]
+        for (st, v), xs in sorted(g.items()):
+            xs = np.array(xs)
+            L.append(f"| {st} | {v} | {len(xs)} | {np.median(xs):.3f} | {np.percentile(xs, 10):.3f} | {np.percentile(xs, 90):.3f} | "
+                     + " | ".join(f"{100 * (xs < t).mean():.1f}" for t in ths) + " |")
     print("\n".join(L))
 
 

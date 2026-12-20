@@ -217,23 +217,32 @@ def estimate_levels(x, frame=400):
     return round(float(10 * np.log10(hi)), 2), round(float(10 * np.log10(lo)), 2)
 
 
-def voiced_ratio(x, frame=512, hop=256, lo_lag=40, hi_lag=200, rel_db=25.0, thr=0.45):
+def voiced_ratio(x, frame=512, hop=256, lo_lag=40, hi_lag=200, rel_db=25.0, thr=0.45, lp=None, band=False):
     """D-012L（W3）：说话部分里有音高（声带振动）的帧占比。耳语声带不振动，占比很低；正常说话（含外放/嘈杂）高。
     帧 32 ms、跳 16 ms；说话帧 = 帧能量不低于最响 10% 帧能量减 rel_db；有音高 = 去均值后归一化自相关
     在 80–400 Hz（滞后 40–200 点）的最大值 ≥ thr。说话帧不到 5 个返回 None。"""
     import numpy as np
     x = np.asarray(x, dtype=np.float64)
+    xf = x
+    if lp:   # 真耳语共振峰窄、自相关在 80–400 Hz 滞后上也会有峰（误当成有音高）→ 先低通到基频带再算
+        from scipy import signal
+        xf = signal.sosfilt(signal.butter(4, lp, btype="low", fs=SR, output="sos"), x)
     n = 1 + (len(x) - frame) // hop if len(x) >= frame else 0
     if n < 5:
         return None
     idx = np.arange(frame)[None, :] + hop * np.arange(n)[:, None]
-    F = x[idx]
-    F = F - F.mean(axis=1, keepdims=True)
-    e = (F ** 2).mean(axis=1) + 1e-12
+    F0 = x[idx]
+    F0 = F0 - F0.mean(axis=1, keepdims=True)
+    e = (F0 ** 2).mean(axis=1) + 1e-12
     top = np.percentile(e, 90)
-    sp = e >= top * 10 ** (-rel_db / 10)
+    sp = e >= top * 10 ** (-rel_db / 10)   # 说话帧按全频带能量选
     if sp.sum() < 5:
         return None
+    F = xf[idx]
+    F = F - F.mean(axis=1, keepdims=True)
+    if band:   # 只看基频带能量占全频带的比例（耳语没有基频，低频能量少）
+        eb = (F[sp] ** 2).mean(axis=1) / e[sp]
+        return round(float(np.median(eb)), 4)
     voiced = 0
     for f in F[sp]:
         r0 = float(f @ f) + 1e-12
