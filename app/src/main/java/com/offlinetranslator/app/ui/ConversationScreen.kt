@@ -84,6 +84,8 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.filled.AudioFile
+import androidx.compose.material.icons.filled.Summarize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -155,6 +157,7 @@ fun ConversationScreen(
     onOpenHistory: () -> Unit = {},
     launch: com.offlinetranslator.app.launch.LaunchAction? = null,
     onLaunchConsumed: () -> Unit = {},
+    onOpenFile: () -> Unit = {},
 ) {
     val state by controller.state.collectAsState()
     var myLang by remember { mutableStateOf(controller.settings.myLang) }
@@ -167,6 +170,7 @@ fun ConversationScreen(
     // F1 打字翻译 / F3 常用句（null = 没打开；打字框的字符串是预填内容）
     var typeWith by remember { mutableStateOf<String?>(null) }
     var phrasesOpen by remember { mutableStateOf(false) }
+    var summaryOpen by remember { mutableStateOf(false) }
     val missing = remember(myLang, partnerLang) { controller.missingPacks() }
     // 选了高质量档却在用标准翻译模型：挂一条提示，点一下重试
     val mtStatus by com.offlinetranslator.app.mt.MtStatus.state.collectAsState()
@@ -274,6 +278,8 @@ fun ConversationScreen(
                 toast = if (flip) "面对面模式：上半屏倒过来给对方看" else "自己用模式：对话占满整屏，按钮在底部"
             },
             onClear = { controller.clear() },
+            onOpenFile = onOpenFile,
+            onSummary = { summaryOpen = true },
             onOpenModels = onOpenModels,
             onOpenSettings = onOpenSettings,
             onOpenHistory = onOpenHistory,
@@ -369,6 +375,9 @@ fun ConversationScreen(
             onSend = { side, text -> typeWith = null; controller.submitText(side, text) },
             onDismiss = { typeWith = null },
         )
+    }
+    if (summaryOpen) {
+        SummaryDialog(controller, onDismiss = { summaryOpen = false })
     }
     if (phrasesOpen) {
         PhrasebookDialog(
@@ -473,6 +482,8 @@ private fun ControlBar(
     onAuto: (Boolean) -> Unit,
     onFlip: () -> Unit,
     onClear: () -> Unit,
+    onOpenFile: () -> Unit = {},
+    onSummary: () -> Unit = {},
     onOpenModels: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenHistory: () -> Unit = {},
@@ -526,6 +537,10 @@ private fun ControlBar(
                     onClick = { menu = false; onClear() })
                 DropdownMenuItem(text = { Text("对话记录") }, leadingIcon = { Icon(Icons.Filled.History, null) },
                     onClick = { menu = false; onOpenHistory() })
+                DropdownMenuItem(text = { Text("对话摘要") }, leadingIcon = { Icon(Icons.Filled.Summarize, null) },
+                    onClick = { menu = false; onSummary() })
+                DropdownMenuItem(text = { Text("翻译录音/视频") }, leadingIcon = { Icon(Icons.Filled.AudioFile, null) },
+                    onClick = { menu = false; onOpenFile() })
                 DropdownMenuItem(text = { Text("模型管理") }, leadingIcon = { Icon(Icons.Filled.Download, null) },
                     onClick = { menu = false; onOpenModels() })
                 DropdownMenuItem(text = { Text("设置") }, leadingIcon = { Icon(Icons.Filled.Settings, null) },

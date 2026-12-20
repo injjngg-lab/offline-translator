@@ -1090,6 +1090,38 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
     }
 
+    /** F7 对话摘要能不能用（要联网增强填了密钥、且现在有网） */
+    fun canSummarize(): Boolean = settings.onlineEnabled && online.isConfigured() && Network.isOnline(appContext)
+
+    /**
+     * F7 对话摘要（联网）：把这次对话（屏幕上已完成的句子）交给联网大模型总结成几条要点，用“我”的语言写。
+     * 离线版要另加通用模型（翻译模型不会总结），后续再做。
+     */
+    suspend fun summarize(): String {
+        val done = _state.value.messages.filter { it.status == MsgStatus.DONE && it.source.isNotBlank() }
+        if (done.isEmpty()) throw IOException("还没有对话内容")
+        val transcript = done.joinToString("\n") { m ->
+            val who = if (m.side == Side.ME) "我" else "对方"
+            "$who: ${m.source} (${m.translation})"
+        }
+        return online.summarize(transcript, settings.myLang)
+    }
+
+    /** F6 文件翻译：说话检测模型文件（没下载返回 null） */
+    fun vadModelPath(): String? =
+        models.findFile(ModelCatalog.VAD) { it.name.endsWith(".onnx") }?.path
+
+    /**
+     * F6 文件翻译的一句识别：[lang] 给定就按它识别；null 表示两种语言都可能，自动判断（和对话自动模式一样）。
+     * 文件翻译时不收音，识别模型和对话共用。
+     */
+    fun recognizeClip(lang: Lang?, samples: FloatArray): Pair<Lang, String> {
+        val r = if (lang != null) lang to recognizer.recognize(lang, samples)
+        else recognizer.recognizeAuto(settings.myLang, settings.partnerLang, samples, null)
+        val heard = if (SpeechRecognizer.isUnclear(r.second)) "" else r.second
+        return r.first to heard
+    }
+
     /** 离线翻译主模型下载了没有（选中文字翻译只要它；老挝等专用小模型没下时自动用主模型） */
     fun canTranslateOffline(): Boolean =
         models.isInstalled(ModelCatalog.mtPackFor(settings.qualityTier, settings.mtModelUrl)) ||

@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -328,3 +329,53 @@ private fun PhraseRow(mine: String, theirs: String, favorite: Boolean, onClick: 
         }
     }
 }
+
+// ============================== F7 对话摘要 ==============================
+
+/** 对话摘要（联网）：几条中文要点，能复制。没开联网增强时说明怎么开。 */
+@Composable
+internal fun SummaryDialog(controller: com.offlinetranslator.app.core.ConversationController, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val can = remember { controller.canSummarize() }
+    val empty = controller.state.value.messages.none { it.status == com.offlinetranslator.app.core.MsgStatus.DONE }
+    var result by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) {
+        if (!can || empty) return@LaunchedEffect
+        try { result = controller.summarize() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) {
+            error = "没总结成功：" + (e.message ?: "请再试一次")
+        }
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = AppColors.SurfaceHigh,
+        shape = RoundedCornerShape(24.dp),
+        title = { Text("对话摘要", fontSize = 18.sp, fontWeight = FontWeight.SemiBold) },
+        text = {
+            val msg = when {
+                empty -> "还没有对话内容。"
+                !can -> "对话摘要要用联网大模型：到“设置 → 联网增强”打开并填好密钥，有网时就能用。离线摘要需要另加通用模型，以后再做。"
+                error != null -> error!!
+                result == null -> "正在总结…"
+                else -> result!!
+            }
+            Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                androidx.compose.foundation.text.selection.SelectionContainer {
+                    Text(msg, fontSize = 15.sp, lineHeight = 23.sp, color = if (error != null) AppColors.Danger else AppColors.Text)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text("关闭") }
+        },
+        dismissButton = {
+            if (result != null) TextButton(onClick = {
+                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("对话摘要", result))
+            }) { Text("复制") }
+        },
+    )
+}
+
+@Composable
+private fun Modifier.verticalScroll(rememberScrollState()): Modifier = this.then(Modifier.verticalScroll(rememberScrollState()))
