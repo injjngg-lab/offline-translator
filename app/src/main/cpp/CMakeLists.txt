@@ -80,3 +80,18 @@ if(EXISTS ${VNX_DIR}/CMakeLists.txt)
 else()
     message(WARNING "没有 voxnexus-mt.cpp 源码（scripts/fetch-deps.sh），不编 VoxNexus 翻译小模型，标准档照旧全用混元 1.8B")
 endif()
+
+# ---------------------------------------------------------------------------------------------------------------
+# D-001P 拍照翻译：文字检测/识别模型用 sherpa-onnx 自带的 libonnxruntime.so 跑（不另带一份 onnxruntime）。
+# 头文件由 scripts/fetch-deps.sh 下载到 ort/（版本与 sherpa 附带的 1.28.2 一致）。
+set(ORT_SO ${CMAKE_CURRENT_LIST_DIR}/../jniLibs/${ANDROID_ABI}/libonnxruntime.so)
+if(EXISTS ${ORT_SO} AND EXISTS ${CMAKE_CURRENT_LIST_DIR}/ort/onnxruntime_c_api.h)
+    add_library(ort_shared SHARED IMPORTED)
+    set_target_properties(ort_shared PROPERTIES IMPORTED_LOCATION ${ORT_SO})
+    add_library(ocr_jni SHARED ocr_jni.cpp)
+    target_include_directories(ocr_jni PRIVATE ${CMAKE_CURRENT_LIST_DIR}/ort)
+    target_compile_options(ocr_jni PRIVATE -O2)
+    target_link_libraries(ocr_jni PRIVATE ort_shared android log)
+else()
+    message(WARNING "没有 libonnxruntime.so 或 ort/ 头文件（scripts/fetch-deps.sh），不编拍照翻译的文字识别")
+endif()

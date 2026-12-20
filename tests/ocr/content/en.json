@@ -1,0 +1,1278 @@
+{
+ "lang": "en",
+ "menus": [
+  {
+   "id": "en-menu-1",
+   "scene": "street",
+   "title": "Sal's Famous Hot Dogs & Halal Cart",
+   "refs": {
+    "zh": "萨尔老牌热狗与清真餐车"
+   },
+   "sections": [
+    {
+     "name": "Hot Dogs & Snacks",
+     "refs": {
+      "zh": "热狗与小吃"
+     },
+     "items": [
+      {
+       "name": "All-Beef Hot Dog",
+       "price": "$4.00",
+       "refs": {
+        "zh": "纯牛肉热狗"
+       }
+      },
+      {
+       "name": "2 Dogs + Soda",
+       "price": "$9.50",
+       "refs": {
+        "zh": "两个热狗＋汽水"
+       }
+      },
+      {
+       "name": "Chili Cheese Dog",
+       "price": "$6.00",
+       "refs": {
+        "zh": "辣肉酱芝士热狗"
+       }
+      },
+      {
+       "name": "Polish Sausage",
+       "price": "$6.50",
+       "refs": {
+        "zh": "波兰香肠"
+       }
+      },
+      {
+       "name": "Potato Knish",
+       "price": "$4.50",
+       "refs": {
+        "zh": "土豆馅饼（犹太式烤饼）"
+       }
+      },
+      {
+       "name": "Jumbo Soft Pretzel",
+       "price": "$3.50",
+       "refs": {
+        "zh": "大号软椒盐卷饼"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Platters & Sandwiches",
+     "refs": {
+      "zh": "盖饭与三明治"
+     },
+     "items": [
+      {
+       "name": "Chicken over Rice",
+       "price": "$10.00",
+       "refs": {
+        "zh": "鸡肉盖饭"
+       }
+      },
+      {
+       "name": "Lamb Gyro",
+       "price": "$10.00",
+       "refs": {
+        "zh": "羊肉皮塔卷（Gyro）"
+       }
+      },
+      {
+       "name": "Combo over Rice",
+       "price": "$11.00",
+       "refs": {
+        "zh": "鸡肉羊肉双拼盖饭"
+       }
+      },
+      {
+       "name": "Falafel Sandwich",
+       "price": "$8.00",
+       "refs": {
+        "zh": "炸鹰嘴豆丸子三明治"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Drinks",
+     "refs": {
+      "zh": "饮料"
+     },
+     "items": [
+      {
+       "name": "Canned Soda",
+       "price": "$2.00",
+       "refs": {
+        "zh": "罐装汽水"
+       }
+      },
+      {
+       "name": "Bottled Water",
+       "price": "$1.50",
+       "refs": {
+        "zh": "瓶装水"
+       }
+      }
+     ]
+    }
+   ],
+   "notes": [
+    {
+     "text": "FREE toppings: mustard, ketchup, onions, sauerkraut, relish",
+     "refs": {
+      "zh": "免费配料：芥末酱、番茄酱、洋葱、酸菜、甜酸黄瓜酱"
+     }
+    },
+    {
+     "text": "White sauce & hot sauce on request",
+     "refs": {
+      "zh": "白酱和辣酱可按需添加"
+     }
+    },
+    {
+     "text": "CASH ONLY - No bills over $20",
+     "refs": {
+      "zh": "仅收现金——不收20美元以上面额纸币"
+     }
+    }
+   ]
+  },
+  {
+   "id": "en-menu-2",
+   "scene": "restaurant",
+   "title": "The Red Lion - Pub & Dining",
+   "refs": {
+    "zh": "红狮酒馆餐厅"
+   },
+   "sections": [
+    {
+     "name": "Starters",
+     "refs": {
+      "zh": "前菜"
+     },
+     "items": [
+      {
+       "name": "Soup of the Day",
+       "desc": "crusty bread & butter",
+       "price": "£6.50",
+       "refs": {
+        "zh": "例汤"
+       },
+       "desc_refs": {
+        "zh": "配脆皮面包和黄油"
+       }
+      },
+      {
+       "name": "Prawn Cocktail",
+       "desc": "Marie Rose sauce, brown bread",
+       "price": "£8.95",
+       "refs": {
+        "zh": "鲜虾鸡尾酒杯"
+       },
+       "desc_refs": {
+        "zh": "玛丽玫瑰酱，配全麦面包"
+       }
+      },
+      {
+       "name": "Scotch Egg",
+       "desc": "piccalilli",
+       "price": "£7.50",
+       "refs": {
+        "zh": "苏格兰蛋（香肠肉裹蛋炸）"
+       },
+       "desc_refs": {
+        "zh": "配英式芥末腌菜"
+       }
+      },
+      {
+       "name": "Chicken Liver Pâté",
+       "desc": "red onion chutney, toasted sourdough",
+       "price": "£8.50",
+       "refs": {
+        "zh": "鸡肝酱"
+       },
+       "desc_refs": {
+        "zh": "红洋葱酸甜酱，烤酸种面包"
+       }
+      },
+      {
+       "name": "Whitebait",
+       "desc": "tartare sauce, lemon",
+       "price": "£7.95",
+       "refs": {
+        "zh": "炸小银鱼"
+       },
+       "desc_refs": {
+        "zh": "塔塔酱，柠檬"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Mains",
+     "refs": {
+      "zh": "主菜"
+     },
+     "items": [
+      {
+       "name": "Beer-Battered Fish & Chips",
+       "desc": "mushy peas, tartare sauce",
+       "price": "£17.50",
+       "refs": {
+        "zh": "啤酒面糊炸鱼配薯条"
+       },
+       "desc_refs": {
+        "zh": "豌豆泥，塔塔酱"
+       }
+      },
+      {
+       "name": "Steak & Ale Pie",
+       "desc": "mash, seasonal greens, gravy",
+       "price": "£18.95",
+       "refs": {
+        "zh": "牛肉艾尔啤酒派"
+       },
+       "desc_refs": {
+        "zh": "土豆泥，时令青菜，肉汁"
+       }
+      },
+      {
+       "name": "Bangers & Mash",
+       "desc": "onion gravy",
+       "price": "£15.95",
+       "refs": {
+        "zh": "英式香肠配土豆泥"
+       },
+       "desc_refs": {
+        "zh": "洋葱肉汁"
+       }
+      },
+      {
+       "name": "Shepherd's Pie",
+       "price": "£16.50",
+       "refs": {
+        "zh": "牧羊人派（羊肉末土豆泥焗）"
+       }
+      },
+      {
+       "name": "Chicken Tikka Masala",
+       "desc": "pilau rice, naan bread",
+       "price": "£16.95",
+       "refs": {
+        "zh": "印度奶油咖喱烤鸡"
+       },
+       "desc_refs": {
+        "zh": "香料饭，馕"
+       }
+      },
+      {
+       "name": "Wild Mushroom Risotto (V)",
+       "price": "£15.50",
+       "refs": {
+        "zh": "野生蘑菇烩饭（素）"
+       }
+      },
+      {
+       "name": "Pan-Roasted Sea Bass",
+       "desc": "crushed new potatoes, salsa verde",
+       "price": "£21.00",
+       "refs": {
+        "zh": "香煎海鲈鱼"
+       },
+       "desc_refs": {
+        "zh": "压碎小土豆，意式青酱"
+       }
+      },
+      {
+       "name": "Chunky Chips",
+       "price": "£4.50",
+       "refs": {
+        "zh": "粗薯条"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Sunday Roast (Sundays from 12pm)",
+     "refs": {
+      "zh": "周日烤肉（周日12点起供应）"
+     },
+     "items": [
+      {
+       "name": "Roast Sirloin of Beef",
+       "desc": "Yorkshire pudding",
+       "price": "£22.95",
+       "refs": {
+        "zh": "烤西冷牛肉"
+       },
+       "desc_refs": {
+        "zh": "配约克郡布丁"
+       }
+      },
+      {
+       "name": "Roast Half Chicken",
+       "price": "£19.50",
+       "refs": {
+        "zh": "烤半只鸡"
+       }
+      },
+      {
+       "name": "Nut Roast (VG)",
+       "price": "£17.50",
+       "refs": {
+        "zh": "坚果烤饼（纯素）"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Puddings",
+     "refs": {
+      "zh": "甜点"
+     },
+     "items": [
+      {
+       "name": "Sticky Toffee Pudding",
+       "desc": "vanilla ice cream",
+       "price": "£7.50",
+       "refs": {
+        "zh": "太妃糖布丁"
+       },
+       "desc_refs": {
+        "zh": "配香草冰淇淋"
+       }
+      },
+      {
+       "name": "Apple & Blackberry Crumble",
+       "desc": "custard",
+       "price": "£7.50",
+       "refs": {
+        "zh": "苹果黑莓酥粒"
+       },
+       "desc_refs": {
+        "zh": "配蛋奶酱"
+       }
+      },
+      {
+       "name": "Eton Mess",
+       "price": "£6.95",
+       "refs": {
+        "zh": "伊顿麦斯（蛋白霜、草莓、奶油）"
+       }
+      },
+      {
+       "name": "British Cheese Board",
+       "desc": "crackers, chutney, grapes",
+       "price": "£10.50",
+       "refs": {
+        "zh": "英国奶酪拼盘"
+       },
+       "desc_refs": {
+        "zh": "饼干，酸甜酱，葡萄"
+       }
+      }
+     ]
+    }
+   ],
+   "notes": [
+    {
+     "text": "All roasts served with roast potatoes, seasonal veg & gravy",
+     "refs": {
+      "zh": "所有烤肉均配烤土豆、时令蔬菜和肉汁"
+     }
+    },
+    {
+     "text": "(V) Vegetarian  (VG) Vegan",
+     "refs": {
+      "zh": "(V) 素食　(VG) 纯素"
+     }
+    },
+    {
+     "text": "Please inform a member of staff of any allergies before ordering.",
+     "refs": {
+      "zh": "如有任何过敏，请在点餐前告知工作人员。"
+     }
+    },
+    {
+     "text": "A discretionary 12.5% service charge will be added to tables of 6 or more.",
+     "refs": {
+      "zh": "6人及以上餐桌将加收12.5%的自愿服务费。"
+     }
+    }
+   ]
+  },
+  {
+   "id": "en-menu-3",
+   "scene": "cafe",
+   "title": "Bluebird Coffee Co.",
+   "refs": {
+    "zh": "蓝鸟咖啡"
+   },
+   "sections": [
+    {
+     "name": "Espresso & Coffee (S / M / L)",
+     "refs": {
+      "zh": "意式浓缩与咖啡（小/中/大）"
+     },
+     "items": [
+      {
+       "name": "Drip Coffee",
+       "price": "$2.75 / $3.25 / $3.75",
+       "refs": {
+        "zh": "美式滴滤咖啡"
+       }
+      },
+      {
+       "name": "Cold Brew",
+       "price": "$4.25 / $4.75 / $5.25",
+       "refs": {
+        "zh": "冷萃咖啡"
+       }
+      },
+      {
+       "name": "Latte",
+       "price": "$4.50 / $5.00 / $5.50",
+       "refs": {
+        "zh": "拿铁"
+       }
+      },
+      {
+       "name": "Caramel Macchiato",
+       "price": "$5.00 / $5.50 / $6.00",
+       "refs": {
+        "zh": "焦糖玛奇朵"
+       }
+      },
+      {
+       "name": "Mocha",
+       "price": "$5.00 / $5.50 / $6.00",
+       "refs": {
+        "zh": "摩卡"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Tea (S / M / L)",
+     "refs": {
+      "zh": "茶饮（小/中/大）"
+     },
+     "items": [
+      {
+       "name": "Chai Latte",
+       "price": "$4.50 / $5.00 / $5.50",
+       "refs": {
+        "zh": "印度香料茶拿铁"
+       }
+      },
+      {
+       "name": "Matcha Latte",
+       "price": "$5.00 / $5.50 / $6.00",
+       "refs": {
+        "zh": "抹茶拿铁"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Bakery",
+     "refs": {
+      "zh": "烘焙"
+     },
+     "items": [
+      {
+       "name": "Blueberry Muffin",
+       "price": "$3.50",
+       "refs": {
+        "zh": "蓝莓玛芬"
+       }
+      },
+      {
+       "name": "Butter Croissant",
+       "price": "$3.75",
+       "refs": {
+        "zh": "黄油可颂"
+       }
+      },
+      {
+       "name": "Cinnamon Roll",
+       "price": "$4.25",
+       "refs": {
+        "zh": "肉桂卷"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Add-Ons",
+     "refs": {
+      "zh": "加料"
+     },
+     "items": [
+      {
+       "name": "Oat or Almond Milk",
+       "price": "+$0.75",
+       "refs": {
+        "zh": "燕麦奶或杏仁奶"
+       }
+      },
+      {
+       "name": "Extra Shot",
+       "price": "+$1.00",
+       "refs": {
+        "zh": "加一份浓缩"
+       }
+      },
+      {
+       "name": "Flavor Syrup (vanilla, caramel, hazelnut)",
+       "price": "+$0.60",
+       "refs": {
+        "zh": "风味糖浆（香草、焦糖、榛果）"
+       }
+      },
+      {
+       "name": "Whipped Cream",
+       "price": "+$0.50",
+       "refs": {
+        "zh": "鲜奶油"
+       }
+      }
+     ]
+    }
+   ],
+   "notes": [
+    {
+     "text": "Sizes: Small 12 oz - Medium 16 oz - Large 20 oz",
+     "refs": {
+      "zh": "规格：小杯12盎司，中杯16盎司，大杯20盎司"
+     }
+    },
+    {
+     "text": "Any drink can be made iced at no extra charge",
+     "refs": {
+      "zh": "所有饮品均可做冰饮，不另收费"
+     }
+    },
+    {
+     "text": "Free Wi-Fi - ask your barista for the password",
+     "refs": {
+      "zh": "免费无线网络——密码请询问咖啡师"
+     }
+    }
+   ]
+  },
+  {
+   "id": "en-menu-4",
+   "scene": "nightlife",
+   "title": "The Velvet Room - Cocktail Lounge",
+   "refs": {
+    "zh": "丝绒屋鸡尾酒廊"
+   },
+   "sections": [
+    {
+     "name": "Signature Cocktails",
+     "refs": {
+      "zh": "招牌鸡尾酒"
+     },
+     "items": [
+      {
+       "name": "Velvet Kiss",
+       "desc": "gin, raspberry, lemon, rose, egg white",
+       "price": "$15",
+       "refs": {
+        "zh": "天鹅绒之吻"
+       },
+       "desc_refs": {
+        "zh": "金酒、覆盆子、柠檬、玫瑰、蛋清"
+       }
+      },
+      {
+       "name": "Midnight Temptation",
+       "desc": "bourbon, black cherry, chocolate bitters",
+       "price": "$16",
+       "refs": {
+        "zh": "午夜诱惑"
+       },
+       "desc_refs": {
+        "zh": "波本威士忌、黑樱桃、巧克力苦精"
+       }
+      },
+      {
+       "name": "Pornstar Martini",
+       "desc": "vanilla vodka, passion fruit, prosecco on the side",
+       "price": "$15",
+       "refs": {
+        "zh": "艳星马天尼"
+       },
+       "desc_refs": {
+        "zh": "香草伏特加、百香果，另配普罗塞克起泡酒"
+       }
+      },
+      {
+       "name": "Sex on the Beach",
+       "desc": "vodka, peach schnapps, cranberry, orange",
+       "price": "$14",
+       "refs": {
+        "zh": "性感沙滩"
+       },
+       "desc_refs": {
+        "zh": "伏特加、桃子利口酒、蔓越莓汁、橙汁"
+       }
+      },
+      {
+       "name": "Between the Sheets",
+       "desc": "cognac, white rum, triple sec, lemon",
+       "price": "$15",
+       "refs": {
+        "zh": "床笫之间"
+       },
+       "desc_refs": {
+        "zh": "干邑、白朗姆、橙味利口酒、柠檬"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Classics",
+     "refs": {
+      "zh": "经典鸡尾酒"
+     },
+     "items": [
+      {
+       "name": "Old Fashioned",
+       "price": "$14",
+       "refs": {
+        "zh": "古典鸡尾酒"
+       }
+      },
+      {
+       "name": "Margarita",
+       "price": "$13",
+       "refs": {
+        "zh": "玛格丽特"
+       }
+      },
+      {
+       "name": "Espresso Martini",
+       "price": "$15",
+       "refs": {
+        "zh": "浓缩咖啡马天尼"
+       }
+      },
+      {
+       "name": "Negroni",
+       "price": "$14",
+       "refs": {
+        "zh": "尼格罗尼"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Beer & Wine",
+     "refs": {
+      "zh": "啤酒与葡萄酒"
+     },
+     "items": [
+      {
+       "name": "Draft Beer (16 oz)",
+       "price": "$8",
+       "refs": {
+        "zh": "生啤（16盎司）"
+       }
+      },
+      {
+       "name": "House Red / White (glass)",
+       "price": "$11",
+       "refs": {
+        "zh": "餐厅红/白葡萄酒（杯）"
+       }
+      },
+      {
+       "name": "Prosecco (bottle)",
+       "price": "$48",
+       "refs": {
+        "zh": "普罗塞克起泡酒（整瓶）"
+       }
+      }
+     ]
+    }
+   ],
+   "notes": [
+    {
+     "text": "Happy Hour Mon-Thu 5-7 PM: $2 off all drafts & classic cocktails",
+     "refs": {
+      "zh": "欢乐时光周一至周四17:00–19:00：所有生啤和经典鸡尾酒减2美元"
+     }
+    },
+    {
+     "text": "Must be 21+ with valid ID",
+     "refs": {
+      "zh": "须年满21岁并出示有效证件"
+     }
+    },
+    {
+     "text": "20% gratuity added to parties of 6 or more",
+     "refs": {
+      "zh": "6人及以上加收20%小费"
+     }
+    }
+   ]
+  }
+ ],
+ "docs": [
+  {
+   "id": "en-doc-1",
+   "kind": "notice",
+   "pages": [
+    [
+     {
+      "type": "heading",
+      "text": "NOTICE TO ALL RESIDENTS: Elevator Modernization",
+      "refs": {
+       "zh": "致全体住户通知：电梯改造"
+      }
+     },
+     {
+      "type": "para",
+      "text": "Please be advised that the east elevator will be out of service from Monday, January 11 through Friday, January 22, 2027, for scheduled modernization work.",
+      "refs": {
+       "zh": "特此通知：东侧电梯将于2027年1月11日（星期一）至1月22日（星期五）停运，进行预定的改造工程。"
+      }
+     },
+     {
+      "type": "list",
+      "text": "The west elevator will remain in operation. Expect longer wait times during peak hours (7-9 AM and 5-7 PM).",
+      "refs": {
+       "zh": "西侧电梯照常运行。高峰时段（早7–9点和晚5–7点）候梯时间会较长。"
+      }
+     },
+     {
+      "type": "list",
+      "text": "Move-ins, move-outs and large deliveries must be rescheduled. No exceptions will be made.",
+      "refs": {
+       "zh": "搬入、搬出及大件送货须改期，概无例外。"
+      }
+     },
+     {
+      "type": "list",
+      "text": "Residents who need mobility assistance should contact the management office so that accommodations can be arranged.",
+      "refs": {
+       "zh": "需要行动协助的住户请联系管理处，以便安排相应帮助。"
+      }
+     },
+     {
+      "type": "para",
+      "text": "We apologize for the inconvenience. Questions? Call the Management Office at (617) 555-0142, Mon-Fri 9 AM-5 PM. - Harbor View Apartments Management",
+      "refs": {
+       "zh": "给您带来不便，敬请谅解。如有疑问，请致电管理处 (617) 555-0142，周一至周五上午9点至下午5点。——海港景观公寓管理处"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "id": "en-doc-2",
+   "kind": "manual",
+   "pages": [
+    [
+     {
+      "type": "heading",
+      "text": "Cordless Electric Kettle - Model KT-1700 - Owner's Manual",
+      "refs": {
+       "zh": "无绳电热水壶 型号KT-1700 使用说明书"
+      }
+     },
+     {
+      "type": "heading",
+      "text": "IMPORTANT SAFEGUARDS",
+      "refs": {
+       "zh": "重要安全事项"
+      }
+     },
+     {
+      "type": "list",
+      "text": "1. Read all instructions before use. Save these instructions.",
+      "refs": {
+       "zh": "1. 使用前请阅读全部说明，并妥善保存本说明书。"
+      }
+     },
+     {
+      "type": "list",
+      "text": "2. Do not touch hot surfaces. Use the handle.",
+      "refs": {
+       "zh": "2. 请勿触摸高温表面，请握持把手。"
+      }
+     },
+     {
+      "type": "list",
+      "text": "3. To protect against electric shock, do not immerse the cord, plug or base in water or other liquid.",
+      "refs": {
+       "zh": "3. 为防止触电，请勿将电源线、插头或底座浸入水或其他液体中。"
+      }
+     },
+     {
+      "type": "list",
+      "text": "4. Close supervision is necessary when the appliance is used by or near children.",
+      "refs": {
+       "zh": "4. 儿童使用本产品或在儿童附近使用时，必须有人密切看护。"
+      }
+     },
+     {
+      "type": "list",
+      "text": "5. Unplug from the outlet when not in use and before cleaning. Allow to cool before cleaning.",
+      "refs": {
+       "zh": "5. 不使用时及清洁前请拔下插头，待冷却后再清洁。"
+      }
+     },
+     {
+      "type": "list",
+      "text": "6. Use the kettle only with the base supplied. Do not operate on an incline.",
+      "refs": {
+       "zh": "6. 本水壶只能配合原装底座使用，请勿在倾斜表面上使用。"
+      }
+     },
+     {
+      "type": "para",
+      "text": "WARNING: Do not fill above the MAX line (1.7 L / 57 fl oz). Boiling water may spill out and cause scalding.",
+      "refs": {
+       "zh": "警告：注水请勿超过MAX刻度线（1.7升/57液量盎司），否则沸水可能溢出造成烫伤。"
+      }
+     }
+    ],
+    [
+     {
+      "type": "heading",
+      "text": "OPERATING INSTRUCTIONS",
+      "refs": {
+       "zh": "操作说明"
+      }
+     },
+     {
+      "type": "list",
+      "text": "1. Before first use, fill to MAX, boil, and discard the water. Repeat twice.",
+      "refs": {
+       "zh": "1. 首次使用前，加水至MAX刻度，煮沸后倒掉，重复两次。"
+      }
+     },
+     {
+      "type": "list",
+      "text": "2. Fill with water between the MIN (0.5 L) and MAX (1.7 L) marks and close the lid firmly.",
+      "refs": {
+       "zh": "2. 注水量在MIN（0.5升）与MAX（1.7升）刻度之间，并盖紧壶盖。"
+      }
+     },
+     {
+      "type": "list",
+      "text": "3. Place the kettle on the base and press the switch down. The indicator light will turn on.",
+      "refs": {
+       "zh": "3. 将水壶放在底座上，按下开关，指示灯亮起。"
+      }
+     },
+     {
+      "type": "list",
+      "text": "4. The kettle shuts off automatically when the water boils. Lift it from the base to pour.",
+      "refs": {
+       "zh": "4. 水沸腾后水壶自动断电。从底座上取下即可倒水。"
+      }
+     },
+     {
+      "type": "heading",
+      "text": "CLEANING AND DESCALING",
+      "refs": {
+       "zh": "清洁与除垢"
+      }
+     },
+     {
+      "type": "para",
+      "text": "Wipe the outside with a damp cloth. To descale, fill with equal parts white vinegar and water, let stand for 1 hour, then boil and rinse thoroughly.",
+      "refs": {
+       "zh": "用湿布擦拭外壳。除垢时，按1:1注入白醋和水，静置1小时后煮沸，再彻底冲洗干净。"
+      }
+     },
+     {
+      "type": "heading",
+      "text": "LIMITED ONE-YEAR WARRANTY",
+      "refs": {
+       "zh": "一年有限保修"
+      }
+     },
+     {
+      "type": "para",
+      "text": "This product is warranted against defects in materials and workmanship for one (1) year from the date of purchase. Keep your receipt. For service, call 1-800-555-0199.",
+      "refs": {
+       "zh": "本产品自购买之日起一（1）年内对材料和工艺缺陷提供保修。请保留购物凭证。如需售后服务，请拨打1-800-555-0199。"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "id": "en-doc-3",
+   "kind": "letter",
+   "pages": [
+    [
+     {
+      "type": "para",
+      "text": "Riverside Medical Center - Department of Gastroenterology - 2400 Lakeview Ave, Suite 310, Columbus, OH 43215",
+      "refs": {
+       "zh": "河滨医疗中心 消化内科 俄亥俄州哥伦布市湖景大道2400号310室，邮编43215"
+      }
+     },
+     {
+      "type": "para",
+      "text": "December 14, 2026",
+      "refs": {
+       "zh": "2026年12月14日"
+      }
+     },
+     {
+      "type": "para",
+      "text": "Dear Ms. Thompson,",
+      "refs": {
+       "zh": "汤普森女士：您好！"
+      }
+     },
+     {
+      "type": "para",
+      "text": "This letter confirms your colonoscopy appointment with Dr. Alan Brooks on Thursday, January 7, 2027, at 8:30 AM. Please arrive 45 minutes early to complete registration.",
+      "refs": {
+       "zh": "特此确认，您已预约于2027年1月7日（星期四）上午8:30由艾伦·布鲁克斯医生为您做结肠镜检查。请提前45分钟到达办理登记手续。"
+      }
+     },
+     {
+      "type": "para",
+      "text": "Begin a clear liquid diet the day before your procedure and follow the enclosed bowel preparation instructions. Do not eat or drink anything after midnight.",
+      "refs": {
+       "zh": "请于检查前一天开始只进食清流质，并按照随附的肠道准备说明操作。午夜后请勿进食或饮水。"
+      }
+     },
+     {
+      "type": "para",
+      "text": "Because you will receive sedation, you must have an adult drive you home. Your procedure will be canceled if you do not have a ride.",
+      "refs": {
+       "zh": "由于检查需要镇静，您必须由一名成年人开车送您回家。若无人接送，检查将被取消。"
+      }
+     },
+     {
+      "type": "para",
+      "text": "Please bring your photo ID, insurance card and a list of current medications. To cancel or reschedule, call (614) 555-0178 at least 72 hours in advance.",
+      "refs": {
+       "zh": "请携带带照片的身份证件、保险卡及目前用药清单。如需取消或改期，请至少提前72小时致电 (614) 555-0178。"
+      }
+     },
+     {
+      "type": "para",
+      "text": "Sincerely, Patient Scheduling Office",
+      "refs": {
+       "zh": "此致，患者预约办公室"
+      }
+     }
+    ]
+   ]
+  }
+ ],
+ "contracts": [
+  {
+   "id": "en-contract-1",
+   "kind": "lease",
+   "pages": [
+    [
+     {
+      "type": "title",
+      "text": "RESIDENTIAL LEASE AGREEMENT",
+      "refs": {
+       "zh": "住宅租赁协议"
+      }
+     },
+     {
+      "type": "para",
+      "text": "This Residential Lease Agreement (\"Agreement\") is made on December 18, 2026, between Margaret L. Hayes (\"Landlord\") and Daniel R. Kim (\"Tenant\").",
+      "refs": {
+       "zh": "本住宅租赁协议（“本协议”）由玛格丽特·L·海斯（“房东”）与丹尼尔·R·金（“租户”）于2026年12月18日签订。"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "1.",
+      "text": "PREMISES. Landlord leases to Tenant the residential unit located at 1458 Alder Street, Apt. 3B, Portland, OR 97205, together with one assigned parking space (No. 12).",
+      "refs": {
+       "zh": "房屋。房东将位于俄勒冈州波特兰市阿尔德街1458号3B公寓（邮编97205）的住宅单元连同一个指定车位（12号）出租给租户。"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "2.",
+      "text": "TERM. The lease shall begin on January 1, 2027, and end on December 31, 2027. Thereafter, it shall continue on a month-to-month basis unless either party gives 30 days' written notice.",
+      "refs": {
+       "zh": "租期。租期自2027年1月1日起至2027年12月31日止。此后除非任何一方提前30天书面通知，本租约按月自动续期。"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "3.",
+      "text": "RENT. Tenant shall pay monthly rent of $2,150.00, due in advance on the first (1st) day of each month, by check or electronic transfer to Landlord.",
+      "refs": {
+       "zh": "租金。租户应每月预付租金2,150.00美元，于每月一（1）日以支票或电子转账方式支付给房东。"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "4.",
+      "text": "LATE CHARGE. If rent is not received by 5:00 PM on the fifth (5th) day of the month, Tenant shall pay a late fee of $75.00. A $35.00 fee will be charged for any returned check.",
+      "refs": {
+       "zh": "滞纳金。如房东在当月五（5）日下午5:00前未收到租金，租户应支付75.00美元滞纳金。任何退票收取35.00美元手续费。"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "5.",
+      "text": "SECURITY DEPOSIT. Upon signing, Tenant shall pay a security deposit of $2,150.00. Landlord may deduct unpaid rent and the cost of repairing damage beyond normal wear and tear.",
+      "refs": {
+       "zh": "押金。签约时租户应支付押金2,150.00美元。房东可从中扣除未付租金以及超出正常损耗的损坏修复费用。"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "5.",
+      "text": "The balance of the deposit, with an itemized statement of deductions, shall be returned to Tenant within 31 days after Tenant vacates the Premises.",
+      "refs": {
+       "zh": "押金余额连同扣款明细，应于租户迁出房屋后31天内退还租户。"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "6.",
+      "text": "UTILITIES. Tenant shall pay for electricity, gas, internet and cable. Landlord shall pay for water, sewer and garbage collection.",
+      "refs": {
+       "zh": "水电杂费。电费、燃气费、网络费和有线电视费由租户支付；水费、排污费和垃圾清运费由房东支付。"
+      }
+     }
+    ],
+    [
+     {
+      "type": "clause",
+      "num": "7.",
+      "text": "USE AND OCCUPANCY. The Premises shall be used only as a private residence for Tenant and no more than one (1) additional occupant. Subletting is prohibited without Landlord's prior written consent.",
+      "refs": {
+       "zh": "用途与居住。本房屋仅可作为租户及不超过一（1）名其他居住者的私人住宅使用。未经房东事先书面同意，禁止转租。"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "8.",
+      "text": "PETS AND SMOKING. No pets are permitted without written approval. Smoking of any substance is prohibited inside the unit and on the balcony.",
+      "refs": {
+       "zh": "宠物与吸烟。未经书面批准不得饲养宠物。单元内及阳台上禁止吸食任何物质。"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "9.",
+      "text": "MAINTENANCE AND ENTRY. Tenant shall promptly report any needed repairs. Landlord may enter the Premises upon at least 24 hours' notice, except in an emergency.",
+      "refs": {
+       "zh": "维修与进入。租户须及时报告任何需要维修的情况。除紧急情况外，房东须至少提前24小时通知方可进入房屋。"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "10.",
+      "text": "DEFAULT. If Tenant fails to pay rent or breaches any term of this Agreement, Landlord may terminate the tenancy as permitted by Oregon law and recover possession of the Premises.",
+      "refs": {
+       "zh": "违约。如租户未支付租金或违反本协议任何条款，房东可依俄勒冈州法律允许的方式终止租赁并收回房屋。"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "10.",
+      "text": "Tenant shall be liable for all unpaid rent, damages and reasonable attorney's fees incurred by Landlord in enforcing this Agreement.",
+      "refs": {
+       "zh": "租户应承担所有未付租金、损害赔偿以及房东为执行本协议而产生的合理律师费。"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "11.",
+      "text": "EARLY TERMINATION. Tenant may terminate this lease before the end of the term by giving 60 days' written notice and paying an early termination fee equal to one month's rent.",
+      "refs": {
+       "zh": "提前解约。租户如在租期届满前解约，须提前60天书面通知并支付相当于一个月租金的提前解约费。"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "12.",
+      "text": "ENTIRE AGREEMENT. This Agreement constitutes the entire agreement between the parties and may be modified only in writing signed by both parties.",
+      "refs": {
+       "zh": "完整协议。本协议构成双方之间的完整协议，只能以双方签署的书面形式修改。"
+      }
+     },
+     {
+      "type": "sign",
+      "text": "LANDLORD: ______________________  Date: ____________",
+      "refs": {
+       "zh": "房东：______________________　日期：____________"
+      }
+     },
+     {
+      "type": "sign",
+      "text": "TENANT: ______________________  Date: ____________",
+      "refs": {
+       "zh": "租户：______________________　日期：____________"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "id": "en-contract-2",
+   "kind": "service",
+   "pages": [
+    [
+     {
+      "type": "title",
+      "text": "INDEPENDENT CONTRACTOR SERVICES AGREEMENT",
+      "refs": {
+       "zh": "独立承包人服务协议"
+      }
+     },
+     {
+      "type": "para",
+      "text": "This Agreement is entered into as of February 1, 2027 (the \"Effective Date\") by and between Northwind Outdoor Gear, LLC, a Colorado limited liability company (\"Client\"), and Priya Shah (\"Contractor\").",
+      "refs": {
+       "zh": "本协议由科罗拉多州有限责任公司北风户外装备有限责任公司（“客户”）与普丽娅·沙阿（“承包人”）于2027年2月1日（“生效日期”）签订。"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "1.",
+      "text": "SERVICES. Contractor shall design and build a responsive e-commerce website for Client as described in Exhibit A (the \"Services\").",
+      "refs": {
+       "zh": "服务。承包人应按照附件A的描述为客户设计并搭建一个响应式电子商务网站（“服务”）。"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "2.",
+      "text": "TERM. This Agreement shall commence on the Effective Date and continue until June 30, 2027, unless terminated earlier in accordance with Section 8.",
+      "refs": {
+       "zh": "期限。本协议自生效日期起开始，至2027年6月30日止，除非依第8条提前终止。"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "3.",
+      "text": "COMPENSATION. Client shall pay Contractor a total fixed fee of $24,000.00, payable in three installments as set out below.",
+      "refs": {
+       "zh": "报酬。客户应向承包人支付固定总费用24,000.00美元，按下列方式分三期支付。"
+      }
+     },
+     {
+      "type": "list",
+      "num": "3.",
+      "text": "(a) $8,000.00 upon signing; (b) $8,000.00 upon approval of the design mockups; (c) $8,000.00 upon final launch of the website.",
+      "refs": {
+       "zh": "(a) 签约时支付8,000.00美元；(b) 设计样稿获批准后支付8,000.00美元；(c) 网站正式上线后支付8,000.00美元。"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "4.",
+      "text": "INVOICES. Contractor shall submit an invoice for each installment. Client shall pay each invoice within fifteen (15) days of receipt.",
+      "refs": {
+       "zh": "发票。承包人应就每期款项开具发票。客户应在收到发票后十五（15）日内付款。"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "4.",
+      "text": "Any amount not paid when due shall accrue interest at 1.5% per month until paid in full.",
+      "refs": {
+       "zh": "任何逾期未付款项按每月1.5%计息，直至全部付清。"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "5.",
+      "text": "INDEPENDENT CONTRACTOR STATUS. Contractor is an independent contractor, not an employee of Client. Contractor is solely responsible for all taxes on compensation received.",
+      "refs": {
+       "zh": "独立承包人身份。承包人为独立承包人，并非客户的雇员。承包人自行承担所获报酬的全部税款。"
+      }
+     }
+    ],
+    [
+     {
+      "type": "clause",
+      "num": "6.",
+      "text": "INTELLECTUAL PROPERTY. Upon receipt of full payment, all rights, title and interest in the deliverables shall transfer to Client.",
+      "refs": {
+       "zh": "知识产权。在收到全部款项后，交付成果的一切权利、所有权和权益均转让给客户。"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "7.",
+      "text": "CONFIDENTIALITY. Contractor shall not disclose any confidential information of Client during the term of this Agreement or for two (2) years thereafter.",
+      "refs": {
+       "zh": "保密。在本协议期限内及其后两（2）年内，承包人不得披露客户的任何保密信息。"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "8.",
+      "text": "TERMINATION. Either party may terminate this Agreement upon fourteen (14) days' written notice. Client shall pay for all Services performed through the termination date.",
+      "refs": {
+       "zh": "终止。任何一方均可提前十四（14）天书面通知终止本协议。客户应支付截至终止日已完成的全部服务费用。"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "8.",
+      "text": "Either party may terminate immediately if the other party materially breaches this Agreement and fails to cure the breach within ten (10) days after written notice.",
+      "refs": {
+       "zh": "如一方严重违反本协议且在收到书面通知后十（10）日内未予纠正，另一方可立即终止本协议。"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "9.",
+      "text": "LIMITATION OF LIABILITY. Neither party shall be liable for indirect or consequential damages. Contractor's total liability shall not exceed the fees paid under this Agreement.",
+      "refs": {
+       "zh": "责任限制。任何一方均不对间接或后果性损失承担责任。承包人的总责任不超过根据本协议已支付的费用。"
+      }
+     },
+     {
+      "type": "clause",
+      "num": "10.",
+      "text": "GOVERNING LAW. This Agreement shall be governed by the laws of the State of Colorado. Any dispute shall be resolved in the state courts of Denver County.",
+      "refs": {
+       "zh": "适用法律。本协议受科罗拉多州法律管辖。任何争议应由丹佛县州法院解决。"
+      }
+     },
+     {
+      "type": "para",
+      "text": "IN WITNESS WHEREOF, the parties have executed this Agreement as of the Effective Date.",
+      "refs": {
+       "zh": "双方于生效日期签署本协议，特此为证。"
+      }
+     },
+     {
+      "type": "sign",
+      "text": "CLIENT: Northwind Outdoor Gear, LLC  By: ____________________  Name/Title: ____________________",
+      "refs": {
+       "zh": "客户：北风户外装备有限责任公司　签字：____________________　姓名/职务：____________________"
+      }
+     },
+     {
+      "type": "sign",
+      "text": "CONTRACTOR: ____________________  Priya Shah  Date: ____________",
+      "refs": {
+       "zh": "承包人：____________________　普丽娅·沙阿　日期：____________"
+      }
+     }
+    ]
+   ]
+  }
+ ]
+}

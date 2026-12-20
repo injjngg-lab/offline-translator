@@ -1,0 +1,191 @@
+{
+ "1.8B-词表v3-zh": {
+  "items": 46,
+  "exact": 15,
+  "chrf_base": 31.26,
+  "chrf_terms": 38.85,
+  "chrf_app": 38.85
+ },
+ "1.8B-词表v3-en": {
+  "items": 44,
+  "exact": 23,
+  "chrf_base": 14.92,
+  "chrf_terms": 31.11,
+  "chrf_app": 35.03
+ },
+ "1.8B-词表v3-ja": {
+  "items": 45,
+  "exact": 16,
+  "chrf_base": 24.3,
+  "chrf_terms": 32.66,
+  "chrf_app": 36.65
+ },
+ "1.8B-词表v3-vi": {
+  "items": 46,
+  "exact": 24,
+  "chrf_base": 23.4,
+  "chrf_terms": 37.41,
+  "chrf_app": 37.8
+ },
+ "1.8B-词表v3-th": {
+  "items": 47,
+  "exact": 17,
+  "chrf_base": 12.63,
+  "chrf_terms": 31.34,
+  "chrf_app": 32.29
+ },
+ "1.8B-词表v3-lo": {
+  "items": 42,
+  "exact": 11,
+  "chrf_base": 12.3,
+  "chrf_terms": 35.91,
+  "chrf_app": 35.72
+ },
+ "1.8B-词表v3-ko": {
+  "items": 47,
+  "exact": 16,
+  "chrf_base": 28.51,
+  "chrf_terms": 47.8,
+  "chrf_app": 47.64
+ },
+ "1.8B-词表v3-hi": {
+  "items": 44,
+  "exact": 14,
+  "chrf_base": 23.71,
+  "chrf_terms": 39.28,
+  "chrf_app": 41.26
+ },
+ "1.8B-词表v3-ms": {
+  "items": 42,
+  "exact": 21,
+  "chrf_base": 25.55,
+  "chrf_terms": 36.93,
+  "chrf_app": 36.85
+ },
+ "1.8B-词表v2-zh": {
+  "items": 46,
+  "exact": 15,
+  "chrf_base": 31.26,
+  "chrf_terms": 35.47,
+  "chrf_app": 37.57
+ },
+ "1.8B-词表v2-en": {
+  "items": 44,
+  "exact": 23,
+  "chrf_base": 14.92,
+  "chrf_terms": 21.33,
+  "chrf_app": 32.4
+ },
+ "1.8B-词表v2-ja": {
+  "items": 45,
+  "exact": 16,
+  "chrf_base": 24.3,
+  "chrf_terms": 25.87,
+  "chrf_app": 32.24
+ },
+ "1.8B-词表v2-vi": {
+  "items": 46,
+  "exact": 24,
+  "chrf_base": 23.4,
+  "chrf_terms": 36.97,
+  "chrf_app": 37.8
+ },
+ "1.8B-词表v2-th": {
+  "items": 47,
+  "exact": 17,
+  "chrf_base": 12.63,
+  "chrf_terms": 30.83,
+  "chrf_app": 31.77
+ },
+ "1.8B-词表v2-lo": {
+  "items": 42,
+  "exact": 11,
+  "chrf_base": 12.3,
+  "chrf_terms": 35.6,
+  "chrf_app": 35.52
+ },
+ "1.8B-词表v2-ko": {
+  "items": 47,
+  "exact": 16,
+  "chrf_base": 28.51,
+  "chrf_terms": 44.57,
+  "chrf_app": 44.88
+ },
+ "1.8B-词表v2-hi": {
+  "items": 44,
+  "exact": 14,
+  "chrf_base": 23.71,
+  "chrf_terms": 39.21,
+  "chrf_app": 42.16
+ },
+ "1.8B-词表v2-ms": {
+  "items": 42,
+  "exact": 21,
+  "chrf_base": 25.55,
+  "chrf_terms": 33.93,
+  "chrf_app": 36.58
+ },
+ "7B-词表v2-zh": {
+  "items": 46,
+  "exact": 15,
+  "chrf_base": 36.39,
+  "chrf_terms": 40.65,
+  "chrf_app": 41.69
+ },
+ "7B-词表v2-en": {
+  "items": 44,
+  "exact": 23,
+  "chrf_base": 18.36,
+  "chrf_terms": 24.77,
+  "chrf_app": 34.64
+ },
+ "7B-词表v2-ja": {
+  "items": 45,
+  "exact": 16,
+  "chrf_base": 27.85,
+  "chrf_terms": 28.38,
+  "chrf_app": 34.0
+ },
+ "7B-词表v2-vi": {
+  "items": 46,
+  "exact": 24,
+  "chrf_base": 30.07,
+  "chrf_terms": 39.9,
+  "chrf_app": 40.77
+ },
+ "7B-词表v2-th": {
+  "items": 47,
+  "exact": 17,
+  "chrf_base": 12.86,
+  "chrf_terms": 31.82,
+  "chrf_app": 32.42
+ },
+ "7B-词表v2-lo": {
+  "items": 42,
+  "exact": 11,
+  "chrf_base": 16.52,
+  "chrf_terms": 36.11,
+  "chrf_app": 36.12
+ },
+ "7B-词表v2-ko": {
+  "items": 47,
+  "exact": 16,
+  "chrf_base": 30.62,
+  "chrf_terms": 38.87,
+  "chrf_app": 38.73
+ },
+ "7B-词表v2-hi": {
+  "items": 44,
+  "exact": 14,
+  "chrf_base": 30.27,
+  "chrf_terms": 41.14,
+  "chrf_app": 42.05
+ },
+ "7B-词表v2-ms": {
+  "items": 42,
+  "exact": 21,
+  "chrf_base": 28.47,
+  "chrf_terms": 37.74,
+  "chrf_app": 39.64
+ }
+}

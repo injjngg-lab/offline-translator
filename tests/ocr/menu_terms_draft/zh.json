@@ -1,0 +1,1646 @@
+[
+ {
+  "s": "宫保鸡丁",
+  "en": "Kung Pao chicken"
+ },
+ {
+  "s": "宮保雞丁",
+  "en": "Kung Pao chicken"
+ },
+ {
+  "s": "麻婆豆腐",
+  "en": "Mapo tofu"
+ },
+ {
+  "s": "回锅肉",
+  "en": "Twice-cooked pork"
+ },
+ {
+  "s": "回鍋肉",
+  "en": "Twice-cooked pork"
+ },
+ {
+  "s": "鱼香肉丝",
+  "en": "Yu Xiang shredded pork (garlic sauce)"
+ },
+ {
+  "s": "魚香肉絲",
+  "en": "Yu Xiang shredded pork (garlic sauce)"
+ },
+ {
+  "s": "鱼香茄子",
+  "en": "Eggplant in garlic sauce"
+ },
+ {
+  "s": "水煮鱼",
+  "en": "Sichuan boiled fish in chili oil"
+ },
+ {
+  "s": "水煮牛肉",
+  "en": "Sichuan boiled beef in chili oil"
+ },
+ {
+  "s": "酸菜鱼",
+  "en": "Fish with pickled mustard greens"
+ },
+ {
+  "s": "口水鸡",
+  "en": "Mouthwatering chicken (chili oil)"
+ },
+ {
+  "s": "夫妻肺片",
+  "en": "Sliced beef and tripe in chili sauce"
+ },
+ {
+  "s": "辣子鸡",
+  "en": "Chongqing spicy chicken"
+ },
+ {
+  "s": "毛血旺",
+  "en": "Spicy blood curd and offal stew"
+ },
+ {
+  "s": "干煸四季豆",
+  "en": "Dry-fried green beans"
+ },
+ {
+  "s": "担担面",
+  "en": "Dan dan noodles"
+ },
+ {
+  "s": "红油抄手",
+  "en": "Wontons in chili oil"
+ },
+ {
+  "s": "酸辣粉",
+  "en": "Hot and sour glass noodles"
+ },
+ {
+  "s": "冒菜",
+  "en": "Mao cai (spicy hot pot stew)"
+ },
+ {
+  "s": "串串香",
+  "en": "Chuan chuan (hot pot skewers)"
+ },
+ {
+  "s": "剁椒鱼头",
+  "en": "Steamed fish head with chopped chili"
+ },
+ {
+  "s": "小炒肉",
+  "en": "Hunan stir-fried pork with chili"
+ },
+ {
+  "s": "红烧肉",
+  "en": "Braised pork belly"
+ },
+ {
+  "s": "紅燒肉",
+  "en": "Braised pork belly"
+ },
+ {
+  "s": "臭豆腐",
+  "en": "Stinky tofu"
+ },
+ {
+  "s": "腊肉",
+  "en": "Chinese cured pork"
+ },
+ {
+  "s": "白切鸡",
+  "en": "Poached chicken (white cut)"
+ },
+ {
+  "s": "豉油鸡",
+  "en": "Soy sauce chicken"
+ },
+ {
+  "s": "烧鹅",
+  "en": "Roast goose"
+ },
+ {
+  "s": "叉烧",
+  "en": "Char siu (BBQ pork)"
+ },
+ {
+  "s": "叉燒",
+  "en": "Char siu (BBQ pork)"
+ },
+ {
+  "s": "烧肉",
+  "en": "Crispy roast pork"
+ },
+ {
+  "s": "烧味",
+  "en": "Cantonese roast meats"
+ },
+ {
+  "s": "叉烧饭",
+  "en": "Char siu rice"
+ },
+ {
+  "s": "白灼虾",
+  "en": "Poached prawns"
+ },
+ {
+  "s": "清蒸鱼",
+  "en": "Steamed fish"
+ },
+ {
+  "s": "蚝油生菜",
+  "en": "Lettuce in oyster sauce"
+ },
+ {
+  "s": "咕噜肉",
+  "en": "Sweet and sour pork"
+ },
+ {
+  "s": "糖醋里脊",
+  "en": "Sweet and sour pork tenderloin"
+ },
+ {
+  "s": "椒盐虾",
+  "en": "Salt and pepper shrimp"
+ },
+ {
+  "s": "干炒牛河",
+  "en": "Beef chow fun"
+ },
+ {
+  "s": "炒河粉",
+  "en": "Stir-fried rice noodles"
+ },
+ {
+  "s": "云吞面",
+  "en": "Wonton noodle soup"
+ },
+ {
+  "s": "馄饨",
+  "en": "Wontons"
+ },
+ {
+  "s": "煲仔饭",
+  "en": "Clay pot rice"
+ },
+ {
+  "s": "皮蛋瘦肉粥",
+  "en": "Century egg and pork congee"
+ },
+ {
+  "s": "例汤",
+  "en": "Soup of the day"
+ },
+ {
+  "s": "早茶",
+  "en": "Dim sum"
+ },
+ {
+  "s": "點心",
+  "en": "Dim sum"
+ },
+ {
+  "s": "虾饺",
+  "en": "Har gow (shrimp dumplings)"
+ },
+ {
+  "s": "蝦餃",
+  "en": "Har gow (shrimp dumplings)"
+ },
+ {
+  "s": "烧卖",
+  "en": "Siu mai"
+ },
+ {
+  "s": "叉烧包",
+  "en": "Char siu bao (BBQ pork bun)"
+ },
+ {
+  "s": "肠粉",
+  "en": "Rice noodle rolls (cheung fun)"
+ },
+ {
+  "s": "腸粉",
+  "en": "Rice noodle rolls (cheung fun)"
+ },
+ {
+  "s": "凤爪",
+  "en": "Chicken feet"
+ },
+ {
+  "s": "流沙包",
+  "en": "Salted egg custard bun"
+ },
+ {
+  "s": "奶黄包",
+  "en": "Custard bun"
+ },
+ {
+  "s": "蛋挞",
+  "en": "Egg tart"
+ },
+ {
+  "s": "葡挞",
+  "en": "Portuguese egg tart"
+ },
+ {
+  "s": "糯米鸡",
+  "en": "Sticky rice in lotus leaf"
+ },
+ {
+  "s": "萝卜糕",
+  "en": "Turnip cake"
+ },
+ {
+  "s": "春卷",
+  "en": "Spring rolls"
+ },
+ {
+  "s": "菠萝包",
+  "en": "Pineapple bun"
+ },
+ {
+  "s": "糖醋鲤鱼",
+  "en": "Sweet and sour carp"
+ },
+ {
+  "s": "松鼠鳜鱼",
+  "en": "Squirrel-shaped mandarin fish"
+ },
+ {
+  "s": "狮子头",
+  "en": "Lion's head meatballs"
+ },
+ {
+  "s": "东坡肉",
+  "en": "Dongpo pork (braised pork belly)"
+ },
+ {
+  "s": "北京烤鸭",
+  "en": "Peking duck"
+ },
+ {
+  "s": "烤鸭",
+  "en": "Roast duck"
+ },
+ {
+  "s": "京酱肉丝",
+  "en": "Shredded pork in sweet bean sauce"
+ },
+ {
+  "s": "炸酱面",
+  "en": "Zhajiang noodles (noodles with soybean paste)"
+ },
+ {
+  "s": "锅包肉",
+  "en": "Guo bao rou (sweet and sour crispy pork)"
+ },
+ {
+  "s": "地三鲜",
+  "en": "Stir-fried potato, eggplant and pepper"
+ },
+ {
+  "s": "大盘鸡",
+  "en": "Big plate chicken"
+ },
+ {
+  "s": "兰州拉面",
+  "en": "Lanzhou beef noodles"
+ },
+ {
+  "s": "牛肉面",
+  "en": "Beef noodle soup"
+ },
+ {
+  "s": "刀削面",
+  "en": "Knife-cut noodles"
+ },
+ {
+  "s": "肉夹馍",
+  "en": "Roujiamo (Chinese burger)"
+ },
+ {
+  "s": "凉皮",
+  "en": "Liangpi (cold skin noodles)"
+ },
+ {
+  "s": "热干面",
+  "en": "Hot dry noodles"
+ },
+ {
+  "s": "螺蛳粉",
+  "en": "Luosifen (river snail rice noodles)"
+ },
+ {
+  "s": "过桥米线",
+  "en": "Crossing-the-bridge rice noodles"
+ },
+ {
+  "s": "米粉",
+  "en": "Rice noodles"
+ },
+ {
+  "s": "番茄炒蛋",
+  "en": "Stir-fried tomato and egg"
+ },
+ {
+  "s": "西红柿炒鸡蛋",
+  "en": "Stir-fried tomato and egg"
+ },
+ {
+  "s": "青椒肉丝",
+  "en": "Shredded pork with green pepper"
+ },
+ {
+  "s": "酸辣土豆丝",
+  "en": "Hot and sour shredded potato"
+ },
+ {
+  "s": "蒜蓉西兰花",
+  "en": "Broccoli with garlic"
+ },
+ {
+  "s": "炒青菜",
+  "en": "Stir-fried greens"
+ },
+ {
+  "s": "糖醋排骨",
+  "en": "Sweet and sour spare ribs"
+ },
+ {
+  "s": "木须肉",
+  "en": "Moo shu pork"
+ },
+ {
+  "s": "蚂蚁上树",
+  "en": "Ants climbing a tree (vermicelli with minced pork)"
+ },
+ {
+  "s": "皮蛋豆腐",
+  "en": "Century egg with silken tofu"
+ },
+ {
+  "s": "拍黄瓜",
+  "en": "Smashed cucumber salad"
+ },
+ {
+  "s": "凉拌黄瓜",
+  "en": "Cucumber salad"
+ },
+ {
+  "s": "酸辣汤",
+  "en": "Hot and sour soup"
+ },
+ {
+  "s": "蛋花汤",
+  "en": "Egg drop soup"
+ },
+ {
+  "s": "扬州炒饭",
+  "en": "Yangzhou fried rice"
+ },
+ {
+  "s": "蛋炒饭",
+  "en": "Egg fried rice"
+ },
+ {
+  "s": "炒饭",
+  "en": "Fried rice"
+ },
+ {
+  "s": "炒面",
+  "en": "Chow mein (fried noodles)"
+ },
+ {
+  "s": "盖浇饭",
+  "en": "Rice with toppings"
+ },
+ {
+  "s": "盖饭",
+  "en": "Rice with toppings"
+ },
+ {
+  "s": "米饭",
+  "en": "Steamed rice"
+ },
+ {
+  "s": "小笼包",
+  "en": "Xiaolongbao (soup dumplings)"
+ },
+ {
+  "s": "灌汤包",
+  "en": "Soup dumplings"
+ },
+ {
+  "s": "生煎包",
+  "en": "Pan-fried buns (shengjian)"
+ },
+ {
+  "s": "包子",
+  "en": "Steamed buns (baozi)"
+ },
+ {
+  "s": "馒头",
+  "en": "Steamed bun (mantou)"
+ },
+ {
+  "s": "饺子",
+  "en": "Dumplings"
+ },
+ {
+  "s": "餃子",
+  "en": "Dumplings"
+ },
+ {
+  "s": "水饺",
+  "en": "Boiled dumplings"
+ },
+ {
+  "s": "蒸饺",
+  "en": "Steamed dumplings"
+ },
+ {
+  "s": "煎饺",
+  "en": "Pan-fried dumplings (potstickers)"
+ },
+ {
+  "s": "油条",
+  "en": "Youtiao (fried dough stick)"
+ },
+ {
+  "s": "豆浆",
+  "en": "Soy milk"
+ },
+ {
+  "s": "豆花",
+  "en": "Tofu pudding (douhua)"
+ },
+ {
+  "s": "煎饼果子",
+  "en": "Jianbing (Chinese crepe)"
+ },
+ {
+  "s": "煎饼",
+  "en": "Jianbing (Chinese crepe)"
+ },
+ {
+  "s": "葱油饼",
+  "en": "Scallion pancake"
+ },
+ {
+  "s": "白粥",
+  "en": "Plain congee"
+ },
+ {
+  "s": "茶叶蛋",
+  "en": "Tea egg"
+ },
+ {
+  "s": "卤蛋",
+  "en": "Braised egg"
+ },
+ {
+  "s": "卤肉饭",
+  "en": "Braised pork rice"
+ },
+ {
+  "s": "鸡排",
+  "en": "Fried chicken cutlet"
+ },
+ {
+  "s": "盐酥鸡",
+  "en": "Taiwanese popcorn chicken"
+ },
+ {
+  "s": "蚵仔煎",
+  "en": "Oyster omelette"
+ },
+ {
+  "s": "麻辣烫",
+  "en": "Malatang (spicy hot pot soup)"
+ },
+ {
+  "s": "麻辣香锅",
+  "en": "Spicy stir-fry pot (mala xiang guo)"
+ },
+ {
+  "s": "炸鸡",
+  "en": "Fried chicken"
+ },
+ {
+  "s": "小龙虾",
+  "en": "Crayfish"
+ },
+ {
+  "s": "麻辣小龙虾",
+  "en": "Spicy crayfish"
+ },
+ {
+  "s": "火锅",
+  "en": "Hot pot"
+ },
+ {
+  "s": "重庆火锅",
+  "en": "Chongqing hot pot"
+ },
+ {
+  "s": "麻辣火锅",
+  "en": "Spicy Sichuan hot pot"
+ },
+ {
+  "s": "鸳鸯锅",
+  "en": "Split hot pot (spicy and mild)"
+ },
+ {
+  "s": "锅底",
+  "en": "Soup base"
+ },
+ {
+  "s": "红汤",
+  "en": "Spicy broth"
+ },
+ {
+  "s": "清汤",
+  "en": "Clear broth"
+ },
+ {
+  "s": "涮羊肉",
+  "en": "Mongolian lamb hot pot"
+ },
+ {
+  "s": "肥牛",
+  "en": "Sliced fatty beef"
+ },
+ {
+  "s": "毛肚",
+  "en": "Beef tripe"
+ },
+ {
+  "s": "黄喉",
+  "en": "Beef aorta"
+ },
+ {
+  "s": "鸭肠",
+  "en": "Duck intestines"
+ },
+ {
+  "s": "鸭血",
+  "en": "Duck blood curd"
+ },
+ {
+  "s": "虾滑",
+  "en": "Shrimp paste"
+ },
+ {
+  "s": "午餐肉",
+  "en": "Luncheon meat (Spam)"
+ },
+ {
+  "s": "粉丝",
+  "en": "Glass noodles"
+ },
+ {
+  "s": "腐竹",
+  "en": "Tofu skin sticks"
+ },
+ {
+  "s": "豆皮",
+  "en": "Tofu skin"
+ },
+ {
+  "s": "蘸料",
+  "en": "Dipping sauce"
+ },
+ {
+  "s": "麻酱",
+  "en": "Sesame paste"
+ },
+ {
+  "s": "烧烤",
+  "en": "BBQ skewers"
+ },
+ {
+  "s": "烤串",
+  "en": "Grilled skewers"
+ },
+ {
+  "s": "羊肉串",
+  "en": "Lamb skewers"
+ },
+ {
+  "s": "烤生蚝",
+  "en": "Grilled oysters"
+ },
+ {
+  "s": "烤鱼",
+  "en": "Grilled fish"
+ },
+ {
+  "s": "微辣",
+  "en": "Mild spicy"
+ },
+ {
+  "s": "中辣",
+  "en": "Medium spicy"
+ },
+ {
+  "s": "特辣",
+  "en": "Extra spicy"
+ },
+ {
+  "s": "不辣",
+  "en": "Not spicy"
+ },
+ {
+  "s": "免辣",
+  "en": "No chili"
+ },
+ {
+  "s": "麻辣",
+  "en": "Mala (numbing and spicy)"
+ },
+ {
+  "s": "香辣",
+  "en": "Spicy"
+ },
+ {
+  "s": "甜品",
+  "en": "Desserts"
+ },
+ {
+  "s": "杨枝甘露",
+  "en": "Mango pomelo sago"
+ },
+ {
+  "s": "双皮奶",
+  "en": "Double-skin milk pudding"
+ },
+ {
+  "s": "芒果布丁",
+  "en": "Mango pudding"
+ },
+ {
+  "s": "西米露",
+  "en": "Sago dessert"
+ },
+ {
+  "s": "龟苓膏",
+  "en": "Herbal jelly"
+ },
+ {
+  "s": "烧仙草",
+  "en": "Grass jelly dessert"
+ },
+ {
+  "s": "芋圆",
+  "en": "Taro balls"
+ },
+ {
+  "s": "汤圆",
+  "en": "Tangyuan (glutinous rice balls)"
+ },
+ {
+  "s": "红豆沙",
+  "en": "Red bean soup"
+ },
+ {
+  "s": "绿豆汤",
+  "en": "Mung bean soup"
+ },
+ {
+  "s": "冰粉",
+  "en": "Ice jelly (bingfen)"
+ },
+ {
+  "s": "刨冰",
+  "en": "Shaved ice"
+ },
+ {
+  "s": "月饼",
+  "en": "Mooncake"
+ },
+ {
+  "s": "凤梨酥",
+  "en": "Pineapple cake"
+ },
+ {
+  "s": "奶茶",
+  "en": "Milk tea"
+ },
+ {
+  "s": "珍珠奶茶",
+  "en": "Bubble tea"
+ },
+ {
+  "s": "波霸奶茶",
+  "en": "Bubble tea (large pearls)"
+ },
+ {
+  "s": "奶盖",
+  "en": "Cheese foam"
+ },
+ {
+  "s": "芝士奶盖",
+  "en": "Cheese foam"
+ },
+ {
+  "s": "奶绿",
+  "en": "Green milk tea"
+ },
+ {
+  "s": "黑糖珍珠",
+  "en": "Brown sugar boba"
+ },
+ {
+  "s": "水果茶",
+  "en": "Fruit tea"
+ },
+ {
+  "s": "柠檬茶",
+  "en": "Lemon tea"
+ },
+ {
+  "s": "港式奶茶",
+  "en": "Hong Kong milk tea"
+ },
+ {
+  "s": "冻柠茶",
+  "en": "Iced lemon tea"
+ },
+ {
+  "s": "加珍珠",
+  "en": "Add boba"
+ },
+ {
+  "s": "加椰果",
+  "en": "Add coconut jelly"
+ },
+ {
+  "s": "加料",
+  "en": "Add toppings"
+ },
+ {
+  "s": "珍珠",
+  "en": "Boba (tapioca pearls)"
+ },
+ {
+  "s": "椰果",
+  "en": "Coconut jelly"
+ },
+ {
+  "s": "大杯",
+  "en": "Large"
+ },
+ {
+  "s": "中杯",
+  "en": "Medium"
+ },
+ {
+  "s": "小杯",
+  "en": "Small"
+ },
+ {
+  "s": "超大杯",
+  "en": "Extra large"
+ },
+ {
+  "s": "正常冰",
+  "en": "Regular ice"
+ },
+ {
+  "s": "少冰",
+  "en": "Less ice"
+ },
+ {
+  "s": "去冰",
+  "en": "No ice"
+ },
+ {
+  "s": "常温",
+  "en": "Room temperature"
+ },
+ {
+  "s": "热饮",
+  "en": "Hot drinks"
+ },
+ {
+  "s": "冷饮",
+  "en": "Cold drinks"
+ },
+ {
+  "s": "全糖",
+  "en": "Full sugar"
+ },
+ {
+  "s": "七分糖",
+  "en": "70% sugar"
+ },
+ {
+  "s": "半糖",
+  "en": "Half sugar"
+ },
+ {
+  "s": "三分糖",
+  "en": "30% sugar"
+ },
+ {
+  "s": "少糖",
+  "en": "Less sugar"
+ },
+ {
+  "s": "无糖",
+  "en": "No sugar"
+ },
+ {
+  "s": "咖啡",
+  "en": "Coffee"
+ },
+ {
+  "s": "美式咖啡",
+  "en": "Americano"
+ },
+ {
+  "s": "美式",
+  "en": "Americano"
+ },
+ {
+  "s": "冰美式",
+  "en": "Iced Americano"
+ },
+ {
+  "s": "拿铁",
+  "en": "Latte"
+ },
+ {
+  "s": "生椰拿铁",
+  "en": "Coconut latte"
+ },
+ {
+  "s": "燕麦拿铁",
+  "en": "Oat latte"
+ },
+ {
+  "s": "卡布奇诺",
+  "en": "Cappuccino"
+ },
+ {
+  "s": "摩卡",
+  "en": "Mocha"
+ },
+ {
+  "s": "浓缩咖啡",
+  "en": "Espresso"
+ },
+ {
+  "s": "意式浓缩",
+  "en": "Espresso"
+ },
+ {
+  "s": "馥芮白",
+  "en": "Flat white"
+ },
+ {
+  "s": "焦糖玛奇朵",
+  "en": "Caramel macchiato"
+ },
+ {
+  "s": "冷萃",
+  "en": "Cold brew"
+ },
+ {
+  "s": "手冲咖啡",
+  "en": "Pour-over coffee"
+ },
+ {
+  "s": "加浓",
+  "en": "Extra shot"
+ },
+ {
+  "s": "燕麦奶",
+  "en": "Oat milk"
+ },
+ {
+  "s": "绿茶",
+  "en": "Green tea"
+ },
+ {
+  "s": "红茶",
+  "en": "Black tea"
+ },
+ {
+  "s": "乌龙茶",
+  "en": "Oolong tea"
+ },
+ {
+  "s": "普洱",
+  "en": "Pu'er tea"
+ },
+ {
+  "s": "铁观音",
+  "en": "Tieguanyin oolong"
+ },
+ {
+  "s": "龙井",
+  "en": "Longjing (Dragon Well) tea"
+ },
+ {
+  "s": "茉莉花茶",
+  "en": "Jasmine tea"
+ },
+ {
+  "s": "大麦茶",
+  "en": "Barley tea"
+ },
+ {
+  "s": "茶位费",
+  "en": "Tea charge"
+ },
+ {
+  "s": "酸梅汤",
+  "en": "Sour plum drink"
+ },
+ {
+  "s": "凉茶",
+  "en": "Herbal tea"
+ },
+ {
+  "s": "椰汁",
+  "en": "Coconut milk drink"
+ },
+ {
+  "s": "鲜榨果汁",
+  "en": "Fresh juice"
+ },
+ {
+  "s": "橙汁",
+  "en": "Orange juice"
+ },
+ {
+  "s": "柠檬水",
+  "en": "Lemonade"
+ },
+ {
+  "s": "可乐",
+  "en": "Coke"
+ },
+ {
+  "s": "雪碧",
+  "en": "Sprite"
+ },
+ {
+  "s": "矿泉水",
+  "en": "Mineral water"
+ },
+ {
+  "s": "苏打水",
+  "en": "Soda water"
+ },
+ {
+  "s": "酒水",
+  "en": "Drinks"
+ },
+ {
+  "s": "啤酒",
+  "en": "Beer"
+ },
+ {
+  "s": "扎啤",
+  "en": "Draft beer"
+ },
+ {
+  "s": "生啤",
+  "en": "Draft beer"
+ },
+ {
+  "s": "精酿啤酒",
+  "en": "Craft beer"
+ },
+ {
+  "s": "青岛啤酒",
+  "en": "Tsingtao beer"
+ },
+ {
+  "s": "白酒",
+  "en": "Baijiu (Chinese liquor)"
+ },
+ {
+  "s": "茅台",
+  "en": "Moutai"
+ },
+ {
+  "s": "二锅头",
+  "en": "Erguotou"
+ },
+ {
+  "s": "黄酒",
+  "en": "Yellow rice wine"
+ },
+ {
+  "s": "绍兴酒",
+  "en": "Shaoxing wine"
+ },
+ {
+  "s": "米酒",
+  "en": "Rice wine"
+ },
+ {
+  "s": "梅子酒",
+  "en": "Plum wine"
+ },
+ {
+  "s": "红酒",
+  "en": "Red wine"
+ },
+ {
+  "s": "白葡萄酒",
+  "en": "White wine"
+ },
+ {
+  "s": "鸡尾酒",
+  "en": "Cocktails"
+ },
+ {
+  "s": "长岛冰茶",
+  "en": "Long Island iced tea"
+ },
+ {
+  "s": "威士忌",
+  "en": "Whisky"
+ },
+ {
+  "s": "高球",
+  "en": "Highball"
+ },
+ {
+  "s": "洋酒",
+  "en": "Spirits"
+ },
+ {
+  "s": "开瓶费",
+  "en": "Corkage fee"
+ },
+ {
+  "s": "红烧",
+  "en": "Braised in soy sauce"
+ },
+ {
+  "s": "清蒸",
+  "en": "Steamed"
+ },
+ {
+  "s": "干煸",
+  "en": "Dry-fried"
+ },
+ {
+  "s": "干锅",
+  "en": "Dry pot"
+ },
+ {
+  "s": "爆炒",
+  "en": "Stir-fried"
+ },
+ {
+  "s": "凉拌",
+  "en": "Cold dish (salad)"
+ },
+ {
+  "s": "卤味",
+  "en": "Braised snacks (lu wei)"
+ },
+ {
+  "s": "蒜蓉",
+  "en": "Garlic"
+ },
+ {
+  "s": "椒盐",
+  "en": "Salt and pepper"
+ },
+ {
+  "s": "糖醋",
+  "en": "Sweet and sour"
+ },
+ {
+  "s": "鱼香",
+  "en": "Yu Xiang (garlic sauce)"
+ },
+ {
+  "s": "石锅",
+  "en": "Stone pot"
+ },
+ {
+  "s": "铁板",
+  "en": "Sizzling plate"
+ },
+ {
+  "s": "砂锅",
+  "en": "Clay pot"
+ },
+ {
+  "s": "猪肉",
+  "en": "Pork"
+ },
+ {
+  "s": "牛肉",
+  "en": "Beef"
+ },
+ {
+  "s": "羊肉",
+  "en": "Lamb"
+ },
+ {
+  "s": "鸡肉",
+  "en": "Chicken"
+ },
+ {
+  "s": "鸭肉",
+  "en": "Duck"
+ },
+ {
+  "s": "鱼片",
+  "en": "Fish fillet"
+ },
+ {
+  "s": "虾仁",
+  "en": "Shrimp"
+ },
+ {
+  "s": "海鲜",
+  "en": "Seafood"
+ },
+ {
+  "s": "牛腩",
+  "en": "Beef brisket"
+ },
+ {
+  "s": "牛筋",
+  "en": "Beef tendon"
+ },
+ {
+  "s": "排骨",
+  "en": "Spare ribs"
+ },
+ {
+  "s": "五花肉",
+  "en": "Pork belly"
+ },
+ {
+  "s": "肥肠",
+  "en": "Pork intestines"
+ },
+ {
+  "s": "鸡翅",
+  "en": "Chicken wings"
+ },
+ {
+  "s": "鸡爪",
+  "en": "Chicken feet"
+ },
+ {
+  "s": "猪蹄",
+  "en": "Pig trotters"
+ },
+ {
+  "s": "鱿鱼",
+  "en": "Squid"
+ },
+ {
+  "s": "生蚝",
+  "en": "Oysters"
+ },
+ {
+  "s": "扇贝",
+  "en": "Scallops"
+ },
+ {
+  "s": "牛蛙",
+  "en": "Bullfrog"
+ },
+ {
+  "s": "豆腐",
+  "en": "Tofu"
+ },
+ {
+  "s": "皮蛋",
+  "en": "Century egg"
+ },
+ {
+  "s": "茄子",
+  "en": "Eggplant"
+ },
+ {
+  "s": "木耳",
+  "en": "Wood ear mushroom"
+ },
+ {
+  "s": "香菜",
+  "en": "Cilantro"
+ },
+ {
+  "s": "不要香菜",
+  "en": "No cilantro"
+ },
+ {
+  "s": "菜单",
+  "en": "Menu"
+ },
+ {
+  "s": "招牌",
+  "en": "Signature"
+ },
+ {
+  "s": "招牌菜",
+  "en": "Signature dishes"
+ },
+ {
+  "s": "特色菜",
+  "en": "Specialties"
+ },
+ {
+  "s": "推荐",
+  "en": "Recommended"
+ },
+ {
+  "s": "店长推荐",
+  "en": "Chef's recommendation"
+ },
+ {
+  "s": "人气",
+  "en": "Popular"
+ },
+ {
+  "s": "热销",
+  "en": "Best seller"
+ },
+ {
+  "s": "必点",
+  "en": "Must-try"
+ },
+ {
+  "s": "新品",
+  "en": "New"
+ },
+ {
+  "s": "限定",
+  "en": "Limited"
+ },
+ {
+  "s": "限时",
+  "en": "Limited time"
+ },
+ {
+  "s": "限量",
+  "en": "Limited quantity"
+ },
+ {
+  "s": "季节限定",
+  "en": "Seasonal"
+ },
+ {
+  "s": "套餐",
+  "en": "Set meal"
+ },
+ {
+  "s": "双人套餐",
+  "en": "Set meal for two"
+ },
+ {
+  "s": "单人套餐",
+  "en": "Set meal for one"
+ },
+ {
+  "s": "午市套餐",
+  "en": "Lunch set"
+ },
+ {
+  "s": "单点",
+  "en": "À la carte"
+ },
+ {
+  "s": "小份",
+  "en": "Small portion"
+ },
+ {
+  "s": "中份",
+  "en": "Medium portion"
+ },
+ {
+  "s": "大份",
+  "en": "Large portion"
+ },
+ {
+  "s": "半份",
+  "en": "Half portion"
+ },
+ {
+  "s": "一份",
+  "en": "One portion"
+ },
+ {
+  "s": "例牌",
+  "en": "Regular portion"
+ },
+ {
+  "s": "每位",
+  "en": "Per person"
+ },
+ {
+  "s": "/位",
+  "en": "Per person"
+ },
+ {
+  "s": "/份",
+  "en": "Per portion"
+ },
+ {
+  "s": "/斤",
+  "en": "Per jin (500 g)"
+ },
+ {
+  "s": "/两",
+  "en": "Per liang (50 g)"
+ },
+ {
+  "s": "人份",
+  "en": "Servings"
+ },
+ {
+  "s": "2-3人份",
+  "en": "For 2-3 people"
+ },
+ {
+  "s": "加饭",
+  "en": "Extra rice"
+ },
+ {
+  "s": "加面",
+  "en": "Extra noodles"
+ },
+ {
+  "s": "加蛋",
+  "en": "Add egg"
+ },
+ {
+  "s": "免费续杯",
+  "en": "Free refill"
+ },
+ {
+  "s": "时价",
+  "en": "Market price"
+ },
+ {
+  "s": "价格",
+  "en": "Price"
+ },
+ {
+  "s": "价目表",
+  "en": "Price list"
+ },
+ {
+  "s": "服务费",
+  "en": "Service charge"
+ },
+ {
+  "s": "加一服务费",
+  "en": "10% service charge"
+ },
+ {
+  "s": "餐位费",
+  "en": "Cover charge"
+ },
+ {
+  "s": "餐具费",
+  "en": "Tableware fee"
+ },
+ {
+  "s": "打包",
+  "en": "Takeaway"
+ },
+ {
+  "s": "外带",
+  "en": "Takeaway"
+ },
+ {
+  "s": "外卖",
+  "en": "Delivery"
+ },
+ {
+  "s": "堂食",
+  "en": "Dine in"
+ },
+ {
+  "s": "内用",
+  "en": "Dine in"
+ },
+ {
+  "s": "售罄",
+  "en": "Sold out"
+ },
+ {
+  "s": "沽清",
+  "en": "Sold out"
+ },
+ {
+  "s": "扫码点餐",
+  "en": "Scan to order"
+ },
+ {
+  "s": "营业时间",
+  "en": "Opening hours"
+ },
+ {
+  "s": "早餐",
+  "en": "Breakfast"
+ },
+ {
+  "s": "午餐",
+  "en": "Lunch"
+ },
+ {
+  "s": "晚餐",
+  "en": "Dinner"
+ },
+ {
+  "s": "宵夜",
+  "en": "Late-night snacks"
+ },
+ {
+  "s": "素食",
+  "en": "Vegetarian"
+ },
+ {
+  "s": "清真",
+  "en": "Halal"
+ },
+ {
+  "s": "儿童餐",
+  "en": "Kids' meal"
+ },
+ {
+  "s": "会员价",
+  "en": "Member price"
+ },
+ {
+  "s": "特价",
+  "en": "Special price"
+ },
+ {
+  "s": "优惠",
+  "en": "Discount"
+ },
+ {
+  "s": "买一送一",
+  "en": "Buy one get one free"
+ },
+ {
+  "s": "第二杯半价",
+  "en": "Second cup half price"
+ },
+ {
+  "s": "含税",
+  "en": "Tax included"
+ },
+ {
+  "s": "足疗",
+  "en": "Foot massage"
+ },
+ {
+  "s": "足底按摩",
+  "en": "Foot reflexology"
+ },
+ {
+  "s": "按摩",
+  "en": "Massage"
+ },
+ {
+  "s": "推拿",
+  "en": "Tui na massage"
+ },
+ {
+  "s": "全身按摩",
+  "en": "Full body massage"
+ },
+ {
+  "s": "中式按摩",
+  "en": "Chinese massage"
+ },
+ {
+  "s": "泰式按摩",
+  "en": "Thai massage"
+ },
+ {
+  "s": "精油SPA",
+  "en": "Aromatherapy oil spa"
+ },
+ {
+  "s": "精油按摩",
+  "en": "Oil massage"
+ },
+ {
+  "s": "肩颈按摩",
+  "en": "Neck and shoulder massage"
+ },
+ {
+  "s": "拔罐",
+  "en": "Cupping"
+ },
+ {
+  "s": "刮痧",
+  "en": "Gua sha (scraping)"
+ },
+ {
+  "s": "采耳",
+  "en": "Ear cleaning"
+ },
+ {
+  "s": "搓澡",
+  "en": "Body scrub"
+ },
+ {
+  "s": "洗浴",
+  "en": "Bathhouse"
+ },
+ {
+  "s": "洗浴中心",
+  "en": "Bathhouse"
+ },
+ {
+  "s": "汗蒸",
+  "en": "Sauna (sweat room)"
+ },
+ {
+  "s": "桑拿",
+  "en": "Sauna"
+ },
+ {
+  "s": "蒸汽房",
+  "en": "Steam room"
+ },
+ {
+  "s": "休息大厅",
+  "en": "Lounge"
+ },
+ {
+  "s": "过夜",
+  "en": "Overnight"
+ },
+ {
+  "s": "钟点房",
+  "en": "Hourly room"
+ },
+ {
+  "s": "休息",
+  "en": "Rest"
+ },
+ {
+  "s": "加钟",
+  "en": "Extra time"
+ },
+ {
+  "s": "点钟",
+  "en": "Therapist request fee"
+ },
+ {
+  "s": "技师",
+  "en": "Therapist"
+ },
+ {
+  "s": "60分钟",
+  "en": "60 minutes"
+ },
+ {
+  "s": "包间",
+  "en": "Private room"
+ },
+ {
+  "s": "包厢",
+  "en": "Private room"
+ },
+ {
+  "s": "KTV",
+  "en": "KTV (karaoke)"
+ },
+ {
+  "s": "酒吧",
+  "en": "Bar"
+ },
+ {
+  "s": "清吧",
+  "en": "Lounge bar"
+ },
+ {
+  "s": "夜店",
+  "en": "Nightclub"
+ },
+ {
+  "s": "低消",
+  "en": "Minimum spend"
+ },
+ {
+  "s": "最低消费",
+  "en": "Minimum spend"
+ },
+ {
+  "s": "卡座",
+  "en": "Booth"
+ }
+]

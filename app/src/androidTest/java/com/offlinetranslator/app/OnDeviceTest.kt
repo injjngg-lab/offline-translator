@@ -521,6 +521,36 @@ class OnDeviceTest {
         }
     }
 
+    /** 拍照翻译（D-001P）：画一张菜单图，真模型找文字+认字+版面分组 */
+    @Test
+    fun c4_photoOcr() {
+        fun page(lines: List<String>): android.graphics.Bitmap {
+            val bmp = android.graphics.Bitmap.createBitmap(1200, 160 + 110 * lines.size, android.graphics.Bitmap.Config.ARGB_8888)
+            val cv = android.graphics.Canvas(bmp)
+            cv.drawColor(android.graphics.Color.WHITE)
+            val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.BLACK; textSize = 56f }
+            lines.forEachIndexed { i, t -> cv.drawText(t, 80f, 140f + 110f * i, p) }
+            return bmp
+        }
+        fun run(lang: Lang, lines: List<String>, want: List<String>) {
+            val det = ModelCatalog.OCR_DET
+            val rec = ModelCatalog.OCR_REC_PACKS.first { it.id == com.offlinetranslator.app.ocr.OcrEngine.recPackFor(lang) }
+            assertTrue("CI 没有放好拍照翻译模型 ${det.id}/${rec.id}", app.models.isInstalled(det) && app.models.isInstalled(rec))
+            com.offlinetranslator.app.ocr.OcrEngine(app.models.dirOf(det), app.models.dirOf(rec), 4).use { eng ->
+                assertTrue("文字识别模型加载失败", eng.ok)
+                val out = eng.recognize(page(lines))
+                val blocks = com.offlinetranslator.app.ocr.OcrLayout.blocks(out.map { it.quad }, out.map { it.text })
+                val all = out.joinToString(" | ") { it.text }
+                log("OCR $lang ${eng.lastTiming}: $all ；分块 ${blocks.size}")
+                val flat = all.replace(" ", "")
+                want.forEach { assertTrue("$lang 没认出「$it」：$all", flat.contains(it.replace(" ", ""))) }
+            }
+        }
+        run(Lang.ZH, listOf("宫保鸡丁 38元", "麻婆豆腐 26元", "本合同自双方签字之日起生效"), listOf("宫保鸡丁", "麻婆豆腐", "38", "合同"))
+        run(Lang.EN, listOf("Grilled Salmon  $24.50", "Caesar Salad  $12.00", "This Agreement is effective"), listOf("Grilled Salmon", "24.50", "Agreement"))
+        run(Lang.TH, listOf("ข้าวผัดกุ้ง 60 บาท", "ต้มยำกุ้ง 120 บาท"), listOf("ข้าวผัดกุ้ง", "120"))
+    }
+
     /** 各种界面状态截图，CI 收集后上传，用来检查界面效果 */
     /**
      * 拓展功能第一批/第二批（D-017F）：打字翻译走完整翻译链路进气泡；常用句直接进气泡；
@@ -599,6 +629,9 @@ class OnDeviceTest {
         app.settings.onboarded = false
         ActivityScenario.launch(MainActivity::class.java).use { shot("5-onboarding") }
         app.settings.onboarded = true
+        // 拍照翻译页（D-001P，看界面全中文）
+        val photo = android.content.Intent(app, MainActivity::class.java).putExtra(MainActivity.EXTRA_OPEN, "photo")
+        ActivityScenario.launch<MainActivity>(photo).use { shot("8-photo-empty") }
         log("截图完成：" + dir.list()?.joinToString())
     }
 }
