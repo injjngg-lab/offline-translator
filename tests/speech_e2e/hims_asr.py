@@ -293,6 +293,10 @@ cand("moon-small-en", ["en"], "moonshine_voice", "moonshine:small-streaming", {"
      "Moonshine v2 Small Streaming 英语（官方库 moonshine-voice，约 140 MB；Open ASR 7.84%；支持关键词/上下文偏置、LoRA 微调、有安卓库）")
 cand("moon-medium-en", ["en"], "moonshine_voice", "moonshine:medium-streaming", {"en": "en"},
      "Moonshine v2 Medium Streaming 英语（官方库，约 270 MB；Open ASR 6.65%）")
+cand("vnx-novad-en", ["en"], "zip_tdt", "hf:voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8", {"en": "en"},
+     "VoxNexus-en 不经说话检测、整条录音直接识别（量切段损失，不是 App 用法）", dir="voxnexus-en", inc=ZIP_INC, novad=1)
+cand("sv-novad-en", ["en"], "app", "k2:" + ac.M_SENSEVOICE, {"en": "en"},
+     "SenseVoice（英语）不经说话检测、整条录音直接识别（量切段损失）", dir=ac.M_SENSEVOICE, novad=1)
 cand("pk-ultra-en", ["en"], "nemo_tdt", "hf:csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-ultra-int8", {"en": "en"},
      "Parakeet Ultra（moondream 在 v3 上继续训，作者说每个集都比原版好，0.6B int8；参照：比标准档慢）", inc=ZIP_INC)
 cand("pk-unified-en", ["en"], "nemo_tdt", "hf:csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming", {"en": "en"},
@@ -983,7 +987,8 @@ def cmd_bench(a):
                     y = (m * y[:n] + (1 - m) * x[:n]).astype(np.float32)
                 x = y
                 dn_s += time.time() - t2
-            ss = ac.vad_segments(x, vad)
+            # D-001E：novad=1 不用说话检测、整条录音直接识别（量 App 切段丢了多少字：差值 = 说话检测/切段造成的损失）
+            ss = [x] if c["opts"].get("novad") else ac.vad_segments(x, vad)
             if c["opts"].get("gate"):   # D-008L：按音量切掉段首尾/整段的旁人说话
                 ss = ac.loudness_gate(ss)
             texts, dt, lps, lpn = [], 0.0, 0.0, 0
