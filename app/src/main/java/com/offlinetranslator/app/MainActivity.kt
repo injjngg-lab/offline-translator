@@ -38,12 +38,27 @@ import com.offlinetranslator.app.ui.SettingsScreen
 enum class Screen { ONBOARDING, CONVERSATION, MODELS, SETTINGS, HISTORY, LICENSES, PHOTO, FILE }
 
 class MainActivity : ComponentActivity() {
+    private val requestNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    private val requestMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { maybeAskNotifications() }
+
+    /**
+     * 切到其他应用时通知栏显示最新译文和“停止”（R48）：安卓 13 起要通知权限。只问一次，拒绝了也照常后台翻译
+     * （前台服务照样跑，只是通知栏看不到）。
+     */
+    private fun maybeAskNotifications() {
+        if (android.os.Build.VERSION.SDK_INT < 33) return
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return
+        val prefs = getSharedPreferences("permission-asks", MODE_PRIVATE)
+        if (prefs.getBoolean("notifAsked", false)) return
+        prefs.edit().putBoolean("notifAsked", true).apply()
+        requestNotif.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
     companion object {
         /** 启动时直接打开某一页：photo = 拍照翻译 */
         const val EXTRA_OPEN = "open"
     }
 
-    private val requestMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
     /** F4：小组件/快捷开关/快捷方式/通知栏带进来、还没处理的动作 */
     private var pendingLaunch by mutableStateOf<LaunchAction?>(null)
     /** F6：从别的 App 分享进来的录音/视频（null = 没有） */
@@ -65,6 +80,8 @@ class MainActivity : ComponentActivity() {
             ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
         ) {
             requestMic.launch(Manifest.permission.RECORD_AUDIO)
+        } else if (onboarded && savedInstanceState == null) {
+            maybeAskNotifications()
         }
         val startScreen = when {
             !onboarded -> Screen.ONBOARDING
@@ -174,14 +191,19 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         ContinueNotice.cancel(this)
+        (application as TranslatorApp).controller.uiVisible = true
     }
 
     override fun onStop() {
         super.onStop()
-        val controller = (application as TranslatorApp).controller
-        // 切到后台时停止收音，回来再点按钮继续
+        val app = application as TranslatorApp
+        val controller = app.controller
+        controller.uiVisible = false
+        // R48：设置里“切到其他应用时继续听”打开、且对话前台服务在跑，就接着听和翻译（通知栏能看译文、能停）；
+        // 否则照旧：切到后台时停止收音，回来再点按钮继续
+        if (app.settings.backgroundListen && com.offlinetranslator.app.bg.ListenService.running) return
         controller.stopListening()
-        // F4：对话进行中切走（不是关掉 App），通知栏留一个“继续对话”，一点回来接着说
+        // F4：对话进行中切走（不是关掉 App），通知栏留一个“继续对话”，一点回来接着说（后台还在听时不显示，免得写“已暂停”误导）
         if (!isFinishing && !isChangingConfigurations && controller.settings.continueNotice &&
             controller.state.value.messages.isNotEmpty()
         ) {

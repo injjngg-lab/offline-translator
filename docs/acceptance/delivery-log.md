@@ -50,6 +50,35 @@
 - 卡点与续做位置：无
 - 用户验收：待反馈
 
+## D-001B 2026-12-20 · 切到别的软件、锁屏时继续录音识别翻译朗读（切到后台继续录音翻译 / claude/project-thread-125kyy）
+- 用户原话（12-20 14:27 布里斯班）：“还有切到其他软件，后台依旧能录音识别翻译等”。
+- 对应要求：R48（新）、★R02 不随意中断、R43 的 K3（锁屏/省电不打断）、R01 界面中文、R29（每轮提速）。
+- 现状原因（查代码）：MainActivity.onStop 直接 stopListening；清单只有下载用的 dataSync 前台服务，对话靠 FLAG_KEEP_SCREEN_ON，切走或锁屏就停；安卓 9 起后台没有前台服务的 App 录音只能收到静音，安卓 14 起麦克风前台服务只能在界面可见时启动；安卓 17（用户手机 API 37）起所有 App 在后台播放声音都要有可见界面或非 shortService 的前台服务，否则朗读会被系统静默吞掉。
+- 交付物：
+  1. 开始听时（界面可见、用户刚点按钮）启动“对话进行中”前台服务（类型 microphone），持有部分唤醒锁；切到别的软件、锁屏时继续收音、识别、翻译、朗读，自动切换说话方也照常。
+  2. 通知栏实时显示最新一句“原文 → 译文”和正在听哪一方；按钮“停止”；点通知回到对话。
+  3. 麦克风被别的软件占用（通话、微信语音等，安卓 10 起后开麦的一方优先）时通知栏写明“暂时听不到”，对方放开后自动恢复，不用重新点。
+  4. 停止收音且没在朗读/处理时，几秒后服务自动结束、通知消失；设置里“切到其他应用时继续听”默认开，关掉就恢复原来的切走即停；设置里给出小米等手机“省电策略设为无限制”的入口。
+  5. 提速项（R29）：界面不可见（切到后台）时不再刷音量条——原来收音时每秒几十次状态更新、触发重组，后台白占 CPU，现在后台时跳过，识别/翻译少被抢；通知栏 0.7 秒看一次、文字变了才更新。
+- 通过条件：
+  1. 模拟器（API 34）整机测试 BackgroundListenTest：点开始后按 Home 键回到桌面，5 秒后 ①收音仍在进行（activeSide 不变）②前台服务在跑且类型含 microphone（dumpsys）③ 后台时送进一段英文录音能识别+翻译出结果；④停止后服务 8 秒内结束；⑤设置关掉后按 Home 即停（原行为）。
+  2. 单元测试 BackgroundListenTest（纯逻辑：何时保持/结束服务、通知文字截断、被占用提示）全过；原有整机测试、逐帧不闪测试照过。
+  3. 界面和通知文字全中文（G-ui-zh）。
+  4. 对话主流程代码（识别、翻译、朗读）不改，G-perf 不退步。
+- 必须过的门禁：check_gates.py 算（见证据）。
+- 证据（PR #40 第一轮 CI，提交 b6c6cb0，run 50592071163）：
+  - G-device：**通过**。安卓模拟器测试 success（https://github.com/injjngg-lab/offline-translator/actions/runs/50592071163/job/156107972372 ）。BackgroundListenDeviceTest 2/2 OK：真按 Home 5 秒后 activeSide=PARTNER、服务在跑；dumpsys `isForeground=true foregroundId=43 types=00000080`（microphone）、通知渠道 conversation-live、1 个“停止”按钮；activeRecordingConfigurations 1 个会话、**静音=false**（没有前台服务时系统会把后台录音静音）；后台送英文录音识别+翻译成功（“部落首领叫来了那个男孩……”）；停止后服务自动结束；设置关掉时按 Home 即停。原有 OnDeviceTest 16/16、StreamingFlickerTest 2/2 照过。
+  - G-model：真实模型测试 success（同一 run）。
+  - G-unit：第一轮“编译安装包 + 单元测试”失败，原因是 Maven 中央仓库限流（429 Too Many Requests，下 kotlin-stdlib 失败），和代码无关；同一 run 的模拟器作业用同一份代码编译通过。合并主线后（提交 5a7fde8，run 50611400792）重跑 **success**（含 BackgroundListenTest）；同一 run 模拟器测试再次 success，BackgroundListenDeviceTest 结果同上（types=00000080、静音=false、后台整句 1.5 秒）。
+  - G-apk：分支预览包 release apk-claude-project-thread-125kyy，说明写提交 5a7fde8（= 本次交付代码）；未合进主开发分支，apk-latest 还不是这版。
+  - G-perf：识别/翻译/朗读主流程代码没动。模拟器上同一句英文：前台 19.4 秒（这次 instrument 新进程、模型冷加载）、后台 1.46 秒（模型已加载）——这组数不能当前后台对比，只说明后台翻译不慢、没有被降到不可用；公平对比要真机先热身再比。
+  - G-ui-zh：新增设置项、通知文字全中文。
+  - G-speech-e2e：识别/切段/后处理/翻译都没改，只在 startListening 加回调、音量条后台不刷，不影响识别结果 → 按代码不变推定通过，不另跑。
+- 待真机确认：开始对话 → 切到微信/地图/浏览器或锁屏 → 对方说话，听得到朗读、通知栏出现最新译文；从通知点回来对话里也有这几句。小米 HyperOS 如果几分钟后被停：设置 → 应用 → 本应用 → 省电策略 → 无限制。
+- 卡点与续做位置：无（等用户批准合并 PR #40、真机确认）。
+- 用户验收：待反馈。
+- 下一轮规划：已更新 roadmap.md 第三之〇〇B 节、第六节 D-001B 资料与取舍。
+
 ## D-001P 2026-12-20 · 离线拍照翻译第一版：菜单、文档、合同（新增离线拍照翻译 / claude/project-thread-knq6fa）
 - 已重读（12-20 00:55 UTC）：MEMORY.md、user-rules-2026-12-17.md、workflow-harness.md、roadmap-next-round.md、AGENTS.md、需求台账、本记录 D-015。
 - 用户原话（12-20）：“拍照翻译这项也可以加，尤其菜单，文档，合同等”。
