@@ -101,7 +101,7 @@
   - G-general / G-adult / G-faithful / G-lexicon：词表、提示词、语境判定、翻译输入都没改（改的是测试工具读台词目录、asr_aug 读多文件、并行开关默认关），不需要重跑；无法验证项：无。
   - G-mirror：check_gates 自动检查通过（Translators 只改调度，提交说明写了镜像无需同步）。
   - G-speech-e2e：默认声学条件（clean/phone/noisy）和基线没动；新加的 whisper 只在点名时跑，首测数字见第 4 项。
-  - G-apk：合并后核对（见下）。
+  - G-apk：PR #37 合并提交 d7ce8ae；apk-latest 发布说明提交号 d7ce8ae（2026-12-20 04:12 UTC，主开发分支）。App 行为和上一版相同（并行开关默认关、英语打分模型没换），这包没有需要真机确认的新功能。
 
 
 ## D-013 2026-12-18 · 越/日/中直白句补说法、泰语口头禅挡词、越南科普说法降为话题词（提升五语成人内容进入与覆盖 / claude/project-thread-1ma9h8，工作树分支 d013-lex）
