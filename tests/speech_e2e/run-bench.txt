@@ -1,12 +1,11 @@
 langs=lo
-label=d012l-lo-close
+label=d012l-lo-omni0
 shards=6
 limit_real=300
-comet=false
+comet=true
 conds=clean,phone,noisy,close,whisper
-quiet_sweep=1
+quiet=lo:standard=omni300-laoft@0,lo:high=omni300-laoft@0
 mt_groups=clean,phone noisy,close whisper
-# D-012L 第 0 项（W2 / 1b）：老挝“贴近小声”信噪比 22–30 dB 低于老挝文模型门槛 30 dB，走了泰语 Zipformer（成人线首测进成人 74→10%）。
-# 每段两个模型（泰语 Zipformer / 老挝文 Omni300）都识别，记信噪比 + 说话电平/底噪（quiet_sweep.lv），
-# 离线扫“信噪比门槛”和“底噪低就算安静”两种规则：干净/外放/嘈杂不能变差，贴近小声/耳语要拿到老挝文模型的好处。
-# （上一次 d011l-zh-noisy2：run 50588099584，普通话高质量档 25 dB 切换的翻译补跑）
+# D-012L 第 0 项（W2 / 1b）续：d012l-lo-close（run 50591698268）每段两模型对照，按识别错误率老挝文模型（Omni300 老挝微调）
+# 在每种条件下都比泰语 Zipformer 准（真人 干净/外放/嘈杂 28.9/40.1/50.4→8.7/27.4/41.8，合成贴近小声 41.0→26.8、耳语 58.0→47.1），
+# 现行 30 dB 门槛反而让外放/嘈杂/小声走了差的。这次门槛设 0（一律老挝文模型）跑完整链路含翻译，和 d012l-lo-close（30 dB）比 COMET/关键信息/进成人和耗时。
