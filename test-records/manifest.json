@@ -733,13 +733,19 @@
  "arabic-bench/items-asr-audar-flash.jsonl": {
   "file": "items-asr-audar-flash.jsonl.gz",
   "size": 173837,
-  "updated_at": "2026-12-20T09:00:05Z"
+  "updated_at": "2026-12-20T10:07:57Z"
  },
  "arabic-bench/items-asr-audar-flash.jsonl@20261220T0816": {
   "file": "items-asr-audar-flash.jsonl.gz@20261220T0816",
   "size": 173837,
   "superseded": true,
   "updated_at": "2026-12-20T08:16:27Z"
+ },
+ "arabic-bench/items-asr-audar-flash.jsonl@20261220T0900": {
+  "file": "items-asr-audar-flash.jsonl.gz@20261220T0900",
+  "size": 173837,
+  "superseded": true,
+  "updated_at": "2026-12-20T09:00:05Z"
  },
  "arabic-bench/items-asr-cohere-ar-master.jsonl": {
   "file": "items-asr-cohere-ar-master.jsonl.gz",
@@ -801,16 +807,32 @@
   "size": 187715,
   "updated_at": "2026-12-20T08:58:22Z"
  },
+ "arabic-bench/items-asr-sirocco-onnx-fp32.jsonl": {
+  "file": "items-asr-sirocco-onnx-fp32.jsonl.gz",
+  "size": 160835,
+  "updated_at": "2026-12-20T10:08:50Z"
+ },
+ "arabic-bench/items-asr-sirocco-onnx-int8.jsonl": {
+  "file": "items-asr-sirocco-onnx-int8.jsonl.gz",
+  "size": 167277,
+  "updated_at": "2026-12-20T10:08:50Z"
+ },
  "arabic-bench/items-asr-sirocco.jsonl": {
   "file": "items-asr-sirocco.jsonl.gz",
-  "size": 181384,
-  "updated_at": "2026-12-20T09:00:28Z"
+  "size": 369052,
+  "updated_at": "2026-12-20T09:51:39Z"
  },
  "arabic-bench/items-asr-sirocco.jsonl@20261220T0813": {
   "file": "items-asr-sirocco.jsonl.gz@20261220T0813",
   "size": 181384,
   "superseded": true,
   "updated_at": "2026-12-20T08:13:51Z"
+ },
+ "arabic-bench/items-asr-sirocco.jsonl@20261220T0900": {
+  "file": "items-asr-sirocco.jsonl.gz@20261220T0900",
+  "size": 181384,
+  "superseded": true,
+  "updated_at": "2026-12-20T09:00:28Z"
  },
  "arabic-bench/items-asr-sporer-nano-int4.jsonl": {
   "file": "items-asr-sporer-nano-int4.jsonl.gz",
@@ -835,13 +857,19 @@
  "arabic-bench/report-asr-audar-flash.md": {
   "file": "report-asr-audar-flash.md",
   "size": 3845,
-  "updated_at": "2026-12-20T09:00:05Z"
+  "updated_at": "2026-12-20T10:07:57Z"
  },
  "arabic-bench/report-asr-audar-flash.md@20261220T0816": {
   "file": "report-asr-audar-flash.md@20261220T0816",
   "size": 3845,
   "superseded": true,
   "updated_at": "2026-12-20T08:16:27Z"
+ },
+ "arabic-bench/report-asr-audar-flash.md@20261220T0900": {
+  "file": "report-asr-audar-flash.md@20261220T0900",
+  "size": 3845,
+  "superseded": true,
+  "updated_at": "2026-12-20T09:00:05Z"
  },
  "arabic-bench/report-asr-cohere-ar-master.md": {
   "file": "report-asr-cohere-ar-master.md",
@@ -903,16 +931,32 @@
   "size": 4440,
   "updated_at": "2026-12-20T08:58:22Z"
  },
+ "arabic-bench/report-asr-sirocco-onnx-fp32.md": {
+  "file": "report-asr-sirocco-onnx-fp32.md",
+  "size": 3741,
+  "updated_at": "2026-12-20T10:08:50Z"
+ },
+ "arabic-bench/report-asr-sirocco-onnx-int8.md": {
+  "file": "report-asr-sirocco-onnx-int8.md",
+  "size": 3899,
+  "updated_at": "2026-12-20T10:08:50Z"
+ },
  "arabic-bench/report-asr-sirocco.md": {
   "file": "report-asr-sirocco.md",
-  "size": 4316,
-  "updated_at": "2026-12-20T09:00:27Z"
+  "size": 6965,
+  "updated_at": "2026-12-20T09:51:39Z"
  },
  "arabic-bench/report-asr-sirocco.md@20261220T0813": {
   "file": "report-asr-sirocco.md@20261220T0813",
   "size": 4316,
   "superseded": true,
   "updated_at": "2026-12-20T08:13:51Z"
+ },
+ "arabic-bench/report-asr-sirocco.md@20261220T0900": {
+  "file": "report-asr-sirocco.md@20261220T0900",
+  "size": 4316,
+  "superseded": true,
+  "updated_at": "2026-12-20T09:00:27Z"
  },
  "arabic-bench/report-asr-sporer-nano-int4.md": {
   "file": "report-asr-sporer-nano-int4.md",
@@ -947,6 +991,12 @@
  "arabic-bench/report-tts2.md": {
   "file": "report-tts2.md",
   "size": 4058,
+  "updated_at": "2026-12-20T09:53:56Z"
+ },
+ "arabic-bench/report-tts2.md@20261220T0755": {
+  "file": "report-tts2.md@20261220T0755",
+  "size": 4058,
+  "superseded": true,
   "updated_at": "2026-12-20T07:55:21Z"
  },
  "asian4-bench/detail-asr-ja-real.jsonl": {
@@ -1392,6 +1442,16 @@
   "file": "bench-d011l-zh2hi-summary.json",
   "size": 27258,
   "updated_at": "2026-12-20T03:53:53Z"
+ },
+ "speech-e2e/bench-d012l-lo-close-report.md": {
+  "file": "bench-d012l-lo-close-report.md",
+  "size": 24490,
+  "updated_at": "2026-12-20T09:28:44Z"
+ },
+ "speech-e2e/bench-d012l-lo-close-summary.json": {
+  "file": "bench-d012l-lo-close-summary.json",
+  "size": 18254,
+  "updated_at": "2026-12-20T09:28:44Z"
  },
  "speech-e2e/bench-d013-ftcheck-report.md": {
   "file": "bench-d013-ftcheck-report.md",

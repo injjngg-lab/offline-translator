@@ -182,6 +182,37 @@ def cohere(d):
         language="ar", num_threads=T)
 
 
+class _CoherePad:
+    """sherpa-onnx Cohere v1 解码最多出“每秒音频 6 个词元”（offline-cohere-transcribe-greedy-search-decoder.cc，
+    v2 才放到 12），阿拉伯语方言说得密，近一半句子后半截被截掉。sherpa 没开关，App 用的 2.0.4 也一样。
+    办法：出满上限（=被截）就在音频后面补一段极轻的底噪重解，补到上限翻倍（再截再翻倍，最多 4 倍长），
+    没被截的句子不多花时间。App 的 SpeechRecognizer 用同一规则（COHERE_RETRY）。"""
+
+    def __init__(self, d):
+        self.r = cohere(d)
+        self.retries = 0
+        self.n = 0
+
+    def _run(self, wav):
+        s = self.r.create_stream()
+        s.accept_waveform(16000, wav)
+        self.r.decode_stream(s)
+        return s.result
+
+    def transcribe_wav(self, wav):
+        self.n += 1
+        res = self._run(wav)
+        cap = int(len(wav) / 160 / 100.0 * 6)
+        k = 1
+        while len(res.tokens) >= cap - 1 and k < 4:
+            k *= 2
+            pad = (np.random.RandomState(0).randn(len(wav) * (k - 1)) * 1e-4).astype(np.float32)
+            res = self._run(np.concatenate([wav, pad]))
+            cap = int(len(wav) * k / 160 / 100.0 * 6)
+            self.retries += 1
+        return res.text
+
+
 class _Sirocco:
     """AI71 Sirocco-ASR-v1（Cohere Transcribe Arabic 再训方言，自带 CTC 头的混合解码，要 trust_remote_code）：
     只用来比准确率（transformers fp32 CPU，速度不代表手机 int8）"""
@@ -245,6 +276,11 @@ SYSTEMS = [
     # Sirocco 自己导出成 sherpa Cohere v1 接口（tests/bench/sirocco_export.py），App 现有 sherpa 2.0.4 直接能跑
     ("Sirocco-ASR-v1 转 sherpa（fp32）", "sirocco-onnx-fp32", cohere),
     ("Sirocco-ASR-v1 转 sherpa（int8，手机格式）", "sirocco-onnx-int8", cohere),
+    # 同上几个 Cohere v1 接口包，被“每秒 6 词元”截断的句子补底噪重解（_CoherePad）
+    ("Cohere Transcribe Arabic（int8）+ 截断重解", "cohere-ar", _CoherePad),
+    ("Sirocco-ASR-v1 转 sherpa（int8）+ 截断重解", "sirocco-onnx-int8", _CoherePad),
+    ("Cohere Transcribe 2.0（sakurasui v1 接口）+ 截断重解", "cohere2-full", _CoherePad),
+    ("Cohere 2.0 Nano（Sporer v1 接口 int8）+ 截断重解", "sporer-nano-int8", _CoherePad),
 ]
 
 
@@ -302,6 +338,8 @@ def main():
             except Exception as e:  # noqa: BLE001
                 traceback.print_exc()
                 notes.append(f"{name} {k} 失败：{type(e).__name__}: {str(e)[:200]}")
+        if getattr(rec, "n", 0):
+            notes.append(f"{name}：被截断重解 {rec.retries} 次 / {rec.n} 句")
         del rec
         gc.collect()
 

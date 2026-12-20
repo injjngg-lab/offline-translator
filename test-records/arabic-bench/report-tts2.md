@@ -4,8 +4,8 @@
 
 | 语言 | 模型 | 回听错误率 | 每句耗时 | 实时率 |
 |---|---|---|---|---|
-| ar | FastPitch + HiFiGAN + CATT 自动加元音（tts_arabic） | 21.4% | 0.57s | 0.18 |
-| ar | MixerTTS-128 + Vocos + CATT 自动加元音（tts_arabic，290 万参数） | 23.2% | 0.07s | 0.02 |
+| ar | FastPitch + HiFiGAN + CATT 自动加元音（tts_arabic） | 21.4% | 1.09s | 0.34 |
+| ar | MixerTTS-128 + Vocos + CATT 自动加元音（tts_arabic，290 万参数） | 23.2% | 0.20s | 0.06 |
 
 ## 回听结果
 
@@ -25,4 +25,4 @@
 - ar MixerTTS-128 + Vocos + CATT 自动加元音（tts_arabic，290 万参数）：الغرفة حلوة كثير، بس المكيف ما يشتغل. → الغرفة حلوة كثير بص المكيّف ما يش
 - ar MixerTTS-128 + Vocos + CATT 自动加元音（tts_arabic，290 万参数）：تعالي نامي جنبي الليلة، اشتقت لك كثير. → تعالي نامي جنب الليلة اشتقت ل
 - ar MixerTTS-128 + Vocos + CATT 自动加元音（tts_arabic，290 万参数）：يرجى من جميع المسافرين التوجه إلى بوابة الصعود فوراً. → يرجى من جميع المسافرين التوجه إلى بوابة السعود فورا
-运行 https://github.com/injjngg-lab/offline-translator/actions/runs/50598748496（提交 298e7f9）；Supertonic/MMS 对照见 report-tts.md（同句子同回听模型）
+运行 https://github.com/injjngg-lab/offline-translator/actions/runs/50607825744（提交 b1bee14）；Supertonic/MMS 对照见 report-tts.md（同句子同回听模型）
