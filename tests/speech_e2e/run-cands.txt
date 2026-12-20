@@ -15,8 +15,10 @@ langs=en
 # 1e（th30/th40 名字写错没跑）：cands=vnx-beam-th30-en,vnx-beam-th35-en,vnx-beam-th40-en,sv-th35-en,pk-unified-th35-en
 # 1e 补跑（run 50641386249）：cands=vnx-beam-th30-en,vnx-beam-th40-en
 # Kaggle 冒烟模型走一遍导出+评测通道（冒烟只训 237 句，分数不作数），原版同一套导出作对照
-cands=pk110m-nemo-en,pk110m-ft-smoke6-en
-par=2
+# 冒烟模型通道检查（run 50662566787）：cands=pk110m-nemo-en,pk110m-ft-smoke6-en
+# 正式第 1 次 en110-r1（训练前后 dev 17.1→13.3）
+cands=pk110m-ft-r1-en
+par=1
 conds=clean,phone,noisy
 concat=0
 limit=100
