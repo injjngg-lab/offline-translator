@@ -36,6 +36,7 @@ N_AUG = int(A.get("n_aug", 2))
 MAX_EPOCH = int(A.get("max_epoch", 1 if SMOKE else 20))
 SAVE_EVERY = int(A.get("save_every", 20 if SMOKE else 400))
 BATCH_TOK = int(A.get("batch_tokens", 6000))
+WARMUP = int(A.get("warmup", 50 if SMOKE else 1000))   # 原配置 25000 步：冒烟 20 步时学习率才 8e-8，全量 4 小时也到不了峰值
 OUT = Path("/kaggle/working")
 W = Path("/kaggle/tmp" if os.path.isdir("/kaggle") else "/tmp/ftw")
 W.mkdir(parents=True, exist_ok=True)
@@ -103,6 +104,7 @@ for r in rows:
 LOG["punc_fixed_by_text"] = fixed
 train = [r for r in rows if r["split"] == "train"]
 valid = [r for r in rows if r["split"] == "valid"]
+random.Random(1).shuffle(valid)   # manifest 里 valid 先正常后耳语，打乱后两种说法都有（冒烟第 2 次只评到正常说法）
 if SMOKE:
     random.shuffle(train)
     train = train[:600]
@@ -221,7 +223,7 @@ cmd = (f"torchrun --nnodes 1 --nproc_per_node {ngpu} --master_port 26669 {tool} 
        f"++train_conf.max_epoch={MAX_EPOCH} ++train_conf.log_interval=10 ++train_conf.resume=true "
        f"++train_conf.validate_interval={SAVE_EVERY} ++train_conf.save_checkpoint_interval={SAVE_EVERY} "
        f"++train_conf.keep_nbest_models=3 ++train_conf.avg_nbest_model=1 ++train_conf.use_deepspeed=false "
-       f"++optim_conf.lr={LR} ++output_dir={EXP}")
+       f"++optim_conf.lr={LR} ++scheduler_conf.warmup_steps={WARMUP} ++output_dir={EXP}")
 log("$", cmd)
 t_train = time.time()
 with open(OUT / f"{NAME}-train.log", "w") as lf:
