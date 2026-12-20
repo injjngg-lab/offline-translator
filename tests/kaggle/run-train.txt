@@ -4,10 +4,11 @@
 # 第 3 次冒烟（run 50650305251）：镜像下载 1 分钟内好；训练第 1 步报 No inf checks（transcribe 冻住了参数）→ 训练前 unfreeze
 # 第 4 次冒烟（run 50653551554）：解冻后仍报 No inf checks → 训练前手动跑一批打印梯度诊断，精度先用 32 位（不走 GradScaler）
 # 第 5 次冒烟（run 50656685098）：诊断里 training_step 要 trainer → 挪到 set_trainer 之后、出错不影响训练
+# 第 6 次冒烟（run 50659397827）：通了（32 位，每批约 2 秒；dev 16.3→19.0 是 237 句训 8 轮、没调度的过拟合）→ 第 7 次验证余弦调度
 # 第 1 次：冒烟（每个数据集 0.3 小时、训 60 步），确认数据读得到、标点搬运、训练和保存都通
 script=tests/kaggle/ft_nemo_en.py
 slug=ot-ft-en
-tag=en110-smoke6
+tag=en110-smoke7
 mode=run
 wait=120
-args={"smoke": true, "name": "en110-smoke6"}
+args={"smoke": true, "name": "en110-smoke7"}
