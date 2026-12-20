@@ -376,6 +376,3 @@ internal fun SummaryDialog(controller: com.offlinetranslator.app.core.Conversati
         },
     )
 }
-
-@Composable
-private fun Modifier.verticalScroll(rememberScrollState()): Modifier = this.then(Modifier.verticalScroll(rememberScrollState()))
