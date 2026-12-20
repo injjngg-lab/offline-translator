@@ -221,7 +221,8 @@ class OnGrid:
 
     def __enter__(self):
         if self.on:
-            self.keep = [p.data.clone() for p in QPARAMS]
+            # 原值备份放内存不放显存（T4 只有 15 GB，D-021 第一次冒烟就在这里爆显存）
+            self.keep = [p.data.to("cpu", copy=True).pin_memory() if p.is_cuda else p.data.clone() for p in QPARAMS]
             with torch.no_grad():
                 for p in QPARAMS:
                     p.data.copy_(q4_0(p.data))
@@ -230,7 +231,9 @@ class OnGrid:
         if self.on:
             with torch.no_grad():
                 for p, k in zip(QPARAMS, self.keep):
-                    p.data.copy_(k)
+                    p.data.copy_(k, non_blocking=True)
+                if dev == "cuda":
+                    torch.cuda.synchronize()
             self.keep = None
 
 
@@ -246,7 +249,7 @@ def translate(rows, bs=32):
         x = torch.tensor([s + [0] * (wd - len(s)) for s in e], device=dev)
         m = torch.tensor([[1] * len(s) + [0] * (wd - len(s)) for s in e], device=dev)
         g = model.generate(input_ids=x, attention_mask=m, do_sample=False, num_beams=1, max_new_tokens=160,
-                           bos_token_id=2, eos_token_id=1, pad_token_id=0, decoder_start_token_id=2)
+                           bos_token_id=2, eos_token_id=1, pad_token_id=0, decoder_start_token_id=2, use_cache=True)
         for i, t in zip(ids, g.tolist()):
             out[i] = decode(t)
     return out
@@ -326,6 +329,10 @@ qat = A.get("qat", True)
 lr = float(A.get("lr", 1e-5))
 epochs = float(A.get("epochs", 2))
 btok = int(A.get("batch_tokens", 3000))
+micro = int(A.get("micro_tokens", 800))   # 每小份最多 长度×句数
+if dev == "cuda":
+    model.gradient_checkpointing_enable()
+    model.config.use_cache = False
 data = []
 for r in train:
     src = enc_src(r)
@@ -378,18 +385,34 @@ while step < total:
     for b in batches(ep):
         if step >= total:
             break
-        src = [data[i][0] for i in b]
-        tgt = [data[i][1] for i in b]
-        ws, wt = max(map(len, src)), max(map(len, tgt))
-        x = torch.tensor([s + [0] * (ws - len(s)) for s in src], device=dev)
-        m = torch.tensor([[1] * len(s) + [0] * (ws - len(s)) for s in src], device=dev)
-        din = torch.tensor([[2] + t[:-1] + [0] * (wt - len(t)) for t in tgt], device=dev)
-        dm = torch.tensor([[1] * len(t) + [0] * (wt - len(t)) for t in tgt], device=dev)
-        lab = torch.tensor([t + [-100] * (wt - len(t)) for t in tgt], device=dev)
+        # 一步的样本按目标长度切成几小份分别反向（梯度累加）：词表 12.8 万，输出层的 logits 最占显存
+        ntok = sum(len(data[i][1]) for i in b)
+        parts, cur, mx = [], [], 0
+        for i in sorted(b, key=lambda i: len(data[i][1])):
+            L = max(len(data[i][0]), len(data[i][1]))
+            if cur and max(mx, L) * (len(cur) + 1) > micro:
+                parts.append(cur)
+                cur, mx = [], 0
+            cur.append(i)
+            mx = max(mx, L)
+        parts.append(cur)
+        tot = 0.0
         with OnGrid(qat):
-            logits = model(input_ids=x, attention_mask=m, decoder_input_ids=din, decoder_attention_mask=dm).logits
-            loss = torch.nn.functional.cross_entropy(logits.float().view(-1, logits.size(-1)), lab.view(-1), ignore_index=-100)
-            loss.backward()
+            for pb in parts:
+                src = [data[i][0] for i in pb]
+                tgt = [data[i][1] for i in pb]
+                ws, wt = max(map(len, src)), max(map(len, tgt))
+                x = torch.tensor([s + [0] * (ws - len(s)) for s in src], device=dev)
+                m = torch.tensor([[1] * len(s) + [0] * (ws - len(s)) for s in src], device=dev)
+                din = torch.tensor([[2] + t[:-1] + [0] * (wt - len(t)) for t in tgt], device=dev)
+                dm = torch.tensor([[1] * len(t) + [0] * (wt - len(t)) for t in tgt], device=dev)
+                lab = torch.tensor([t + [-100] * (wt - len(t)) for t in tgt], device=dev)
+                logits = model(input_ids=x, attention_mask=m, decoder_input_ids=din, decoder_attention_mask=dm).logits
+                ls = torch.nn.functional.cross_entropy(logits.float().view(-1, logits.size(-1)), lab.view(-1), ignore_index=-100, reduction="sum")
+                (ls / ntok).backward()
+                tot += ls.item()
+                del logits, ls
+        loss = torch.tensor(tot / ntok)
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         opt.step()
         sched.step()

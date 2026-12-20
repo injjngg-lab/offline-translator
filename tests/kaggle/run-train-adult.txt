@@ -2,7 +2,7 @@
 mode=run
 script=tests/kaggle/ft_vnx_mt.py
 slug=ot-vnx-adult
-tag=vnxadult-smoke
+tag=vnxadult-smoke2
 wait=60
 datasets=
 args={"gguf": "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/VoxNexus-MT-0.6B-Q4_0.gguf", "data": "https://raw.githubusercontent.com/injjngg-lab/offline-translator/5a61bf18df806dd581fd79e8688254aab6983cc5/tests/kaggle/vnx", "smoke": true}
