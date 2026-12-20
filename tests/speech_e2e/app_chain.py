@@ -46,6 +46,8 @@ def model_url(name):
     HF 候选返回 hf:<仓库/子目录>（工作流用 hims_asr.fetch_hf 带 HF_TOKEN 下载）"""
     if name in HF_CANDS:
         return "hf:" + HF_CANDS[name]
+    if name.startswith("sv-"):   # D-012L W5：Kaggle 微调的 SenseVoice（kaggle-train-zh.yml 传到 release kaggle-ft，文件名 <产物名>-<包名>）
+        return f"{E2E_RELEASE.rsplit('/', 1)[0]}/kaggle-ft/{os.environ.get('E2E_FT_TAG', 'svzh-ft1')}-{name}.tar.bz2"
     if name in (M_CHAOPHRAYA_TH, M_INDIC_HI) or name in OMNI_CANDS:
         return f"{E2E_RELEASE}/asr-{name}.tar.bz2"
     return f"{K2_ASR}/{name}.tar.bz2"
