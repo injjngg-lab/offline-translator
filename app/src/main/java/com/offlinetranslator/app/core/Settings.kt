@@ -277,6 +277,11 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putBoolean("earlyPreview", v).apply()
 
     /** 在每句译文下面显示各步耗时（识别、翻译用了多久、用的哪个模型），排查慢的时候用 */
+    /** F4：对话中切到后台时，通知栏留一个“继续对话”入口（默认开） */
+    var continueNotice: Boolean
+        get() = prefs.getBoolean("continueNotice", true)
+        set(v) = prefs.edit().putBoolean("continueNotice", v).apply()
+
     var showTiming: Boolean
         get() = prefs.getBoolean("showTiming", false)
         set(v) = prefs.edit().putBoolean("showTiming", v).apply()
