@@ -537,6 +537,10 @@ D-005 做完后的缺口分三块，排序按它们来：
 - **朗读**：Supertonic 3 原生支持 ar；MMS ara、Piper ar_JO 作对照。**取** Supertonic；数字/字母念错用自写展开（ArabicSpoken）而不是换模型；**待查** 加元音符号（CATT/Mishkal）。
 - **翻译**：Hy-MT3 官方支持阿拉伯语；7B 有去审查版 kalle07 heresy（现高质量档）；MiLMMT-46（小米，46 语含 ar）、VoxNexus-MT-0.6B（NLLB 语言码含 arb_Arab）、NLLB-600M。去审查：MiLMMT/VoxNexus 无去审查版，实测拒译 0。**取** 高质量档 7B 去审查、普通对话 VoxNexus；**不取** MiLMMT（阿拉伯两向都不如 7B，标准档又不如 VoxNexus 快）、NLLB（低 10 分以上）。
 - **成人词表**：海湾/埃及/黎凡特口语说法 + 标准语，整词 + 常见前后缀匹配；字幕里人名（ألكس 等）和“السيل الزبى”等成语放挡词表。
+- **第二批（12-20 用户“阿拉伯语搜索资料选取最合适的模型”，补搜）**：
+  - 识别，Open Universal Arabic ASR Leaderboard（六个测试集平均 WER，含 SADA、Casablanca 方言）：Sirocco-ASR-v1 19.34%（AI71，Cohere Arabic 再训 3.6 万小时方言，2.1B，CC BY-NC，自带 CTC 头的混合解码，没有现成 sherpa 包）、Cohere Transcribe 2.0 19.96%（2B，Apache-2.0，社区 sherpa int8 包 sakurasui/…）、Cohere Transcribe 2.0 Nano 22.29%（450M，sherpa 官方 int8 包）、Jais-ASR 22.82%（IFM，bf16 11.4 GB，手机跑不动，不测）、Audar-ASR V1 Turbo 23.17%（2.35B，Qwen3-ASR 结构，社区许可）、现用 Cohere Arabic 24.19%、Lemura Lite 25.08%（115M FastConformer CTC，CC-BY，最适合当快档）、Audar Flash 32.04%（0.78B，有 sherpa 包）、Nawah 60M（基础版 29.7%）、Nemotron-3.5 阿拉伯方言微调（作者自测 42%，不测）。**sherpa-onnx 2.0.4 不支持 Cohere v2 结构，主线已支持**（offline-cohere-transcribe-model.cc 认 cohere_asr_v2），所以 v2 要用就得把 App 的 sherpa 换成主线自编版。实测工作流 arabic-asr2.yml（同测试集同算分）。
+  - 翻译：方言阿拉伯语翻译评测（arXiv 2611.02271，16 个模型，只测阿↔英）小模型里 Jais-2-8B-Chat 最好（chrF 41.6，Gemma-3-4B 32.7、Qwen3-4B 27.8）；作者说 COMET 偏向标准语、多数模型能译成标准语但译不出方言。没找到阿↔中专门的评测，所以拿 Jais-2-8B（无去审查版）和 Gemma 4 E4B（原版 + llmfan46 heretic 去审查版）在 ar1 同题测（mt-fleurs ar3）。
+  - 朗读：Habibi（F5-TTS 结构，12 种方言，要参考音频，方言模型多为 CC-BY-NC；扩散式多步推理，手机慢，先记下不测）；nipponjo tts_arabic（FastPitch 4630 万 / MixerTTS 290 万参数 + CATT 自动加元音，ONNX，手机很轻）→ 和 Supertonic 同句回听比（arabic-asr2.yml tts2）。
 
 ### D-017F 拓展功能第一批落地时查的（12-20，线程“开发拓展功能第一批”）
 
