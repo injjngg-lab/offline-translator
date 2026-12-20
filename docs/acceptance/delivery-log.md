@@ -32,10 +32,19 @@
   2. 翻译：同一内容“识别后再翻”的译文分数（chrF + Claude 裁判抽查）比“原文直接翻”掉分 ≤3 分；菜名不直译成怪话（裁判抽查菜单可懂率 ≥90%）。
   3. 速度：云端 4 核单张菜单/文档页识别 ≤1.5 秒（手机待真机确认，目标识别 ≤2 秒、第一条译文 ≤3 秒出现，后续边译边显示）；耗时留档 perf.json（ocr-*）。
   4. 单元测试（行归并、版面分块、文字类型判断）全过；打包与模拟器测试全绿；界面无英文（G-ui-zh）；普通对话、语音链路不受影响（G-general、G-model 照常过）。
-- 必须过的门禁：开工时 check_gates 结果见下，做完补。
-- 证据：（做完补）
-- 待真机确认：（做完补）
-- 卡点与续做位置：无（进行中）。
+- 必须过的门禁（check_gates，改动 40+ 个文件）：G-unit、G-jni、G-model、G-device、G-general、G-photo、G-mirror、G-lang、G-perf、G-ui-zh、G-apk、G-speech-e2e、G-realdevice。
+- 证据：
+  - **G-photo（拍照识别评测）**：tests/ocr/make_testset.py 九语 97 页 × 扫描/普通拍照/难拍 3 档 = 291 张；App 选定组合字错率（扫描 / 普通拍照 / 难拍）：中 0.49/0.67/6.82、英 0.17/0.37/9.97、日 0.56/0.28/9.69、越 0.55/0.68/15.45（AsterNet）、泰 3.55/1.70/22.29、老挝 1.65/0.47/5.59、韩 1.98/2.32/11.46、印地 2.35/2.66/18.62、马来 0.33/0.88/6.25（%）。**扫描和普通拍照九语全部达标（≤3%，泰 ≤4%，老挝 ≤6%）；难拍档全部没达标**。按场景、逐张结果：test-records/ocr-bench/D-001P-summary.json、D-001P-details.jsonl.gz；逐条历史 tests/acceptance/history/ocr-bench.json（291 条，值 = 1 − 字错率）。真实拍照小集：**没有**（没有真照片和参考，列为下一轮第一项）。
+  - **选型对比**（同一测试集、同程序 4 线程，R38 公平）：检测 PP-OCRv6 small vs v5 mobile：中 2.7 vs 6.4%、英 3.5 vs 6.7%，每页 530–630 vs 700–940 ms；越南 AsterNet 5.6% vs PP-OCRv6 16.7% / v6 medium 越南微调 20.3%；中日英马来 v6 medium 更准（中 1.9、英 1.0）但每页 2–4 秒，没接（高质量档候选）。细节见 roadmap 第六节“D-001P 拍照翻译”、第四节三条试过不行的。
+  - **翻译（通过条件 2）**：tests/ocr/ocr_mt_eval.py，普通拍照档，App 同款 Hy-MT3-1.8B Q4_K_M + 提示词，识别后翻译比直接翻原文掉 chrF：中→英 0.06、英 0.53、日 0.23、越 1.22、泰 1.98、老挝 0.01、韩 0.01、印地 1.71、马来 0.56（目标 ≤3，**达标**）；结果 test-records/ocr-bench/D-001P-ocr-mt-summary.json、逐块 D-001P-ocr-mt-rows.jsonl.gz。**菜单可懂率没达标**：抽查 60 条菜名译文约 21 条译错或只音译（如 Quẩy→狂欢、라볶이→炒饭、杨枝甘露→Yang Ziganlu），主要是 1.8B 不认识菜名，不是认字错；试了“菜单场景”提示词（495 条菜名，chrF 越 26→34、英 24→28、中 24→27、印地 11→13，但日/韩/泰略降），差距不够一致，按 R40 待复测，这轮 App 提示词没改，列下一轮（菜名词表 + 场景提示 + 菜单优先走高质量档/在线）。
+  - **速度（R29）**：电脑 4 线程每页 检测 366 ms + 识别 746 ms（九语平均；最慢韩 1.56 秒、印地 1.17 秒、越 0.92 秒）；perf.json 新增 host-ocr（ocr_det_ms / ocr_rec_ms / ocr_mt_block_ms 1.0 秒每块）。落地的提速：检测从 v5 mobile 换 v6 small（每页快 25–33% 且更准）；识别按行宽分批（8 行一批）；下一页识别和当前页翻译并行；价格块不送翻译（菜单 38% 的块是价格，翻译调用少 38%）；同页同句只翻一次（按方向+原文缓存）。手机耗时**待真机确认**。
+  - **G-mirror**：Python ↔ Kotlin（DbPost 检测后处理、Ctc、AsterPrep、OcrFix、OcrLayout）期望值 app/src/test/resources/ocr_expected.json，本机 kotlinc + junit 跑 OcrCoreMirrorTest 6/6 通过；check_gates 自动检查通过。
+  - **G-unit / G-jni / G-model**：CI「打包与测试」run 50569426642 编译+单元测试 ✓、真实模型测试 ✓（第一次 50565786697 失败是 Maven 限流 429，不是代码问题）。
+  - **G-device**：run 50569426642 模拟器失败：新加的 c4_photoOcr 报 UnsatisfiedLinkError——OrtModel 没先加载 libocr_jni 就调原生函数；c42626f 修好（没编进去时 ok=false，不闪退），重跑结果补在下面。
+  - **G-ui-zh**：拍照翻译页文字全中文；模拟器截图新增 8-photo-empty（CI 产物 shots）。
+  - **G-general / G-speech-e2e / G-lang / G-perf（对话部分）**：对话链路没改行为（ConversationController 只新增 translateBlock 给拍照用；CMake 只追加 ocr_jni 目标），CI 真实模型测试照常过；没另跑整链路语音和分语种工作流（理由：改动不碰识别、断句、翻译提示词）。
+- 待真机确认：拍照/相册选图流程、相机权限（用系统相机，不要相机权限）、识别和第一条译文的手机耗时（目标 ≤2 秒 / ≤3 秒）、译文盖在原图上的观感和缩放手感、首次下载拍照模型（每种语言约 30–50 MB）。看哪：主界面右上相机按钮 → 拍照翻译；设置里打开“显示耗时”可看每页 找字/认字/翻译 毫秒。
+- 卡点与续做位置：难拍档和菜名翻译没达标（见 roadmap 第三节 D-002P 候选）；没有真实照片测试集。
 - 用户验收：待反馈。
 
 ---
