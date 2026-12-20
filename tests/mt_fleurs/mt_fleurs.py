@@ -32,9 +32,9 @@ sys.path.insert(0, str(HERE.parent / "adult_dialogue"))
 sys.path.insert(0, str(HERE.parent / "speech_e2e"))
 
 FLEURS = {"zh": "cmn_hans_cn", "en": "en_us", "ja": "ja_jp", "th": "th_th", "lo": "lo_la", "hi": "hi_in",
-          "vi": "vi_vn", "ko": "ko_kr", "ms": "ms_my"}
+          "vi": "vi_vn", "ko": "ko_kr", "ms": "ms_my", "ar": "ar_eg"}
 LANGS_DEFAULT = ["en", "ja", "th", "lo", "hi"]
-NAMES = {"zh": "中", "en": "英", "ja": "日", "th": "泰", "lo": "老挝", "hi": "印地", "vi": "越", "ko": "韩", "ms": "马来"}
+NAMES = {"zh": "中", "en": "英", "ja": "日", "th": "泰", "lo": "老挝", "hi": "印地", "vi": "越", "ko": "韩", "ms": "马来", "ar": "阿拉伯"}
 
 
 def read_jsonl(p):
@@ -84,7 +84,7 @@ def cmd_fetch(a):
 # ---------------------------------------------------------------- dlg（日常口语对话）
 ROOT = HERE.parents[1]
 DLG_FILES = {l: [ROOT / f"tests/speech_e2e/scripts/{l}.jsonl", ROOT / f"tests/asian4/scripts/{l}.jsonl"]
-             for l in ["en", "ja", "th", "lo", "hi", "vi", "ko"]}
+             for l in ["en", "ja", "th", "lo", "hi", "vi", "ko", "ar"]}
 
 
 def cmd_dlg(a):
@@ -223,7 +223,7 @@ def cmd_gen(a):
 
 
 NLLB_CODE = {"zh": "zho_Hans", "en": "eng_Latn", "ja": "jpn_Jpan", "vi": "vie_Latn", "th": "tha_Thai", "lo": "lao_Laoo",
-             "hi": "hin_Deva", "ko": "kor_Hang", "ms": "zsm_Latn"}
+             "hi": "hin_Deva", "ko": "kor_Hang", "ms": "zsm_Latn", "ar": "arb_Arab"}
 
 
 def ct2_translate(a, meta):

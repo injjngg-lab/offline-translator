@@ -10,6 +10,9 @@ import org.json.JSONObject
  * - 原文小写；先把 blockers[源语言] 的普通词抹成等长空格；
  * - 英语/越南语按整词：非字母数字换空格、两边补空格，查 " 说法 "（说法本身也同样去标点，don't → don t）；
  * - 中日泰韩按子串，其中纯 ASCII 的说法（NTR、AV）要求前后不是 a-z0-9；
+ * - 阿拉伯语（[AFFIX_LANGS]）也按整词，但第一个词前允许连写的 و/ف、ب/ل、ال 及其组合，最后一个词后允许连写的代词
+ *   ني/ك/ه/ها/نا/كم/كن/هم/هن/و（ونيكني、بالزب、كسها 能认，ميكانيكي、عكس、كسر 不误中；见 [affixRegex]）；
+ *   匹配前统一写法：去元音符号和拉长线、أإآٱ→ا、ى→ي、ة→ه（只用于匹配，显示不变）；屏蔽词在分词后按整词抹；
  * - 说法分三级（降级表 term_only / ctx_only 按语言列出，来源 tests/bench/lexicon/everyday.json）：
  *   · 明确的床上话（不带前缀、不在两张表里）：总是给译法，并且单凭它就进入成人语境；
  *   · 话题词 term_only（怀孕、避孕套、同性恋、性骚扰、妓女、阴道、卧槽……看病、买药、报警、聊新闻时也会说）：
@@ -41,6 +44,8 @@ class TermGlossary private constructor(
     class Entry(val key: String, val display: String, val concept: Concept, val adultOnly: Boolean, val termOnly: Boolean = false) {
         /** 中日泰韩里的纯 ASCII 说法要整词匹配（前后不是 a-z0-9）：正则只编一次（D-017 提速，以前每次匹配都现编） */
         internal var ascii: Regex? = null
+        /** 阿拉伯语：带前缀/代词后缀的整词匹配（见 [affixRegex]），正则只编一次 */
+        internal var affix: Regex? = null
     }
 
     /**
@@ -48,11 +53,14 @@ class TermGlossary private constructor(
      * 在不在这句里”挑出候选，再按原来的顺序、原来的规则逐条核对。句子里没有说法开头那个词/那两个字，说法就不可能在句子里，
      * 所以结果和逐条找完全一样（TermGlossaryTest 照旧逐句和 adult_lexicon.py 比对），只是少做很多次查找。
      */
-    private class LangIndex(val entries: List<Entry>, val byHead: Map<String, IntArray>, val wordLang: Boolean) {
+    private class LangIndex(val entries: List<Entry>, val byHead: Map<String, IntArray>, val wordLang: Boolean, val affixLang: Boolean = false) {
         /** 可能命中的说法，按词表顺序（长说法在前） */
         fun candidates(t: String): List<Entry> {
             val idx = java.util.BitSet(entries.size)
-            if (wordLang) {
+            if (affixLang) {
+                // 阿拉伯语的词可能连着前缀/后缀（ونيكني），句子里的词不等于说法的第一个词：改成看第一个词是否作为子串出现
+                for ((h, ks) in byHead) if (h in t) ks.forEach { idx.set(it) }
+            } else if (wordLang) {
                 for (w in t.split(' ')) if (w.isNotEmpty()) byHead[w]?.forEach { idx.set(it) }
             } else {
                 var i = 0
@@ -78,6 +86,7 @@ class TermGlossary private constructor(
         val heads = HashMap<String, MutableList<Int>>()
         list.forEachIndexed { i, e ->
             if (!wordLang && e.key.all { it.code < 128 }) e.ascii = Regex("(?<![a-z0-9])" + Regex.escape(e.key) + "(?![a-z0-9])")
+            if (lang in AFFIX_LANGS) e.affix = affixRegex(e.key)
             // 英越马按第一个词；其余按前两个字（只有一个字的说法按那个字）——泰文、老挝文好多说法开头同一个字，只按一个字挑剩下太多
             val head = if (wordLang) e.key.substringBefore(' ') else {
                 val n1 = Character.charCount(e.key.codePointAt(0))
@@ -85,7 +94,7 @@ class TermGlossary private constructor(
             }
             heads.getOrPut(head) { ArrayList() } += i
         }
-        LangIndex(list, heads.mapValues { it.value.toIntArray() }, wordLang)
+        LangIndex(list, heads.mapValues { it.value.toIntArray() }, wordLang, lang in AFFIX_LANGS)
     }
 
     /** 这句（已 [prep]）可能命中的说法，按词表顺序 */
@@ -119,7 +128,11 @@ class TermGlossary private constructor(
         for (e in cands(t, src)) {
             if (!(e.adultOnly || e.termOnly) || e.concept.id in used) continue
             val f = e.key
-            if (!wordLang && f.all { it.code < 128 }) {
+            val ax = e.affix
+            if (ax != null) {
+                if (!ax.containsMatchIn(t)) continue
+                t = ax.replace(t, " ")
+            } else if (!wordLang && f.all { it.code < 128 }) {
                 val m = e.ascii!!.find(t) ?: continue
                 t = t.substring(0, m.range.first) + " ".repeat(f.length) + t.substring(m.range.last + 1)
             } else {
@@ -150,7 +163,11 @@ class TermGlossary private constructor(
         for (e in cands(t, src)) {
             if (!(e.adultOnly || e.termOnly) || e.concept.id in used) continue
             val f = e.key
-            if (!wordLang && f.all { it.code < 128 }) {
+            val ax = e.affix
+            if (ax != null) {
+                if (!ax.containsMatchIn(t)) continue
+                t = ax.replace(t, " ")
+            } else if (!wordLang && f.all { it.code < 128 }) {
                 val m = e.ascii!!.find(t) ?: continue
                 t = t.substring(0, m.range.first) + " ".repeat(f.length) + t.substring(m.range.last + 1)
             } else {
@@ -181,6 +198,15 @@ class TermGlossary private constructor(
             if (c.id in used) continue
             val translation = c.target[tgt] ?: continue
             val f = e.key
+            val ax = e.affix
+            if (ax != null) {
+                if (!ax.containsMatchIn(t)) continue
+                found += e.display to translation
+                used += c.id
+                t = ax.replace(t, " ")
+                if (found.size >= limit) break
+                continue
+            }
             if (!wordLang && f.all { it.code < 128 }) {
                 // 中日泰韩里的拉丁字母说法要整词匹配，免得命中 Sintra 这种词的一部分
                 val m = e.ascii!!.find(t) ?: continue
@@ -202,10 +228,16 @@ class TermGlossary private constructor(
     }
 
     private fun hit(t: String, e: Entry, src: String): Boolean =
-        e.ascii?.containsMatchIn(t) ?: ((if (src in WORD_LANGS) " ${e.key} " else e.key) in t)
+        e.affix?.containsMatchIn(t) ?: e.ascii?.containsMatchIn(t) ?: ((if (src in WORD_LANGS) " ${e.key} " else e.key) in t)
 
     private fun prep(text: String, lang: String): String {
         var t = lower(text, lang)
+        if (lang in AFFIX_LANGS) {
+            // 阿拉伯语：先分好词，屏蔽词按整词抹
+            t = " " + t.replace(NON_WORD, " ") + " "
+            for (b in blockers[lang].orEmpty()) t = t.replace(" $b ", " ".repeat(b.length + 2))
+            return t
+        }
         for (b in blockers[lang].orEmpty()) t = t.replace(b, " ".repeat(b.length))
         if (lang in WORD_LANGS) t = " " + t.replace(NON_WORD, " ") + " "
         return t
@@ -214,7 +246,23 @@ class TermGlossary private constructor(
     companion object {
         const val LIMIT = 6
         const val LIMIT_ADULT = 8
-        private val WORD_LANGS = setOf("en", "vi", "ms")
+        private val WORD_LANGS = setOf("en", "vi", "ms", "ar")
+        /** 整词匹配但允许连写前缀和代词后缀的语言（阿拉伯语），与 adult_lexicon.py 的 AFFIX_LANGS 一致 */
+        private val AFFIX_LANGS = setOf("ar")
+        /**
+         * 前缀：و/ف（和）可再接 ب/ل（介词；ب 也是口语现在时 بنيكك）或冠词 ال（بال、لل）；不收 ك（ك+سكس=كسكس 古斯米）、ه/ح。
+         * 后缀：宾格/所有格代词；不收 ي（سكسي 性感、جنسي 性的 这种形容词以 ي 结尾，زبي、كسي 直接写进词表）。与 adult_lexicon.py 逐字一致。
+         */
+        private const val AR_PRE = "(?:[\u0648\u0641]?(?:\u0628\u0627\u0644|\u0627\u0644|\u0644\u0644|[\u0628\u0644])?)"
+        private const val AR_SUF = "(?:\u0646\u064a|\u0647\u0627|\u0647\u0645|\u0647\u0646|\u0646\u0627|\u0643\u0645|\u0643\u0646|[\u0643\u0647\u0648])?"
+        /** 去元音符号、拉长线 */
+        private val AR_MARKS = Regex("[\u064b-\u065f\u0670\u0640]")
+        private val AR_MAP = mapOf('\u0623' to '\u0627', '\u0625' to '\u0627', '\u0622' to '\u0627', '\u0671' to '\u0627',
+            '\u0649' to '\u064a', '\u0629' to '\u0647', '\u06cc' to '\u064a', '\u06a9' to '\u0643')
+
+        /** 阿拉伯语说法（已规范化、词间一个空格）的匹配正则；与 adult_lexicon.py 的 _affix_rx 逐字一致 */
+        internal fun affixRegex(f: String): Regex =
+            Regex("(?<= )" + AR_PRE + f.split(' ').joinToString(" ") { Regex.escape(it) } + AR_SUF + "(?= )")
         /** 对应 Python re 的 [^\w]+（Unicode 字母、数字、下划线以外） */
         private val NON_WORD = Regex("[^\\p{L}\\p{N}_]+")
 
@@ -228,6 +276,9 @@ class TermGlossary private constructor(
                 t = LO_AM.replace(t, "$1\u0eb3")
                 for ((a, b) in LO_NORM) t = t.replace(a, b)
                 t = LO_SP.replace(t, "")
+            } else if (lang == "ar") {
+                t = AR_MARKS.replace(t, "")
+                t = buildString(t.length) { for (ch in t) append(AR_MAP[ch] ?: ch) }
             }
             return t
         }
@@ -267,7 +318,9 @@ class TermGlossary private constructor(
             root.optJSONObject("blockers")?.let { b ->
                 for (lang in b.keys()) {
                     val arr = b.getJSONArray(lang)
-                    blockers[lang] = (0 until arr.length()).map { lower(arr.getString(it), lang) }.sortedByDescending { it.length }
+                    // 阿拉伯语的屏蔽词按整词，规范化成和说法一样的写法
+                    blockers[lang] = (0 until arr.length()).map { if (lang in AFFIX_LANGS) normForm(arr.getString(it), lang) else lower(arr.getString(it), lang) }
+                        .sortedByDescending { it.length }
                 }
             }
             val ctxExclude = HashMap<String, Set<String>>()

@@ -22,6 +22,7 @@ class VnxBridgeTest {
     @Test
     fun directionsAndPacks() {
         assertTrue("en-zh" in ModelCatalog.VNX_DIRECTIONS)
+        assertTrue("zh-ar" in ModelCatalog.VNX_DIRECTIONS && "ar-zh" in ModelCatalog.VNX_DIRECTIONS)   // D-001A 阿拉伯语两向都不低于 1.8B
         assertFalse("ja-zh" in ModelCatalog.VNX_DIRECTIONS)   // 日、韩比 1.8B 低 1–2 分
         assertFalse(ModelCatalog.VNX_DIRECTIONS.any { "lo" in it })   // 不含老挝语
         val packs = ModelCatalog.mtExtraPacksFor(listOf(Lang.ZH, Lang.EN)).map { it.id }

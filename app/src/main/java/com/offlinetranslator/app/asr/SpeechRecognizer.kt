@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.asr
 
+import com.k2fsa.sherpa.onnx.OfflineCohereTranscribeModelConfig
 import com.k2fsa.sherpa.onnx.OfflineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineMoonshineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineOmnilingualAsrCtcModelConfig
@@ -51,7 +52,7 @@ class SpeechRecognizer(
     private fun threadsFor(kind: AsrKind?): Int {
         val cap = threads().coerceAtLeast(1)
         return when (kind) {
-            AsrKind.SENSE_VOICE, AsrKind.NEMO_CTC, AsrKind.OMNILINGUAL_CTC, AsrKind.QWEN3_ASR -> cap
+            AsrKind.SENSE_VOICE, AsrKind.NEMO_CTC, AsrKind.OMNILINGUAL_CTC, AsrKind.QWEN3_ASR, AsrKind.COHERE_TRANSCRIBE -> cap
             else -> minOf(2, cap)
         }
     }
@@ -194,6 +195,14 @@ class SpeechRecognizer(
 
     private fun decode(pack: ModelPack, samples: FloatArray): OfflineRecognizerResult {
         val rec = recognizerFor(pack)
+        // Cohere 类模型 sherpa 每秒最多出 6 个词元，阿拉伯语说得密会被截掉后半句：被截就补底噪重解（CohereCap）
+        if (ModelCatalog.asrKind(pack) == AsrKind.COHERE_TRANSCRIBE) {
+            return CohereCap.decode(samples, { it.tokens.size }) { decodeOnce(rec, it) }
+        }
+        return decodeOnce(rec, samples)
+    }
+
+    private fun decodeOnce(rec: OfflineRecognizer, samples: FloatArray): OfflineRecognizerResult {
         val stream = rec.createStream()
         try {
             stream.acceptWaveform(samples, AudioCapture.SAMPLE_RATE)
@@ -328,6 +337,11 @@ class SpeechRecognizer(
             AsrKind.ZIPFORMER_TRANSDUCER -> OfflineModelConfig(
                 transducer = OfflineTransducerModelConfig(encoder = onnx("encoder"), decoder = onnx("decoder"), joiner = onnx("joiner")),
                 tokens = tokens, numThreads = nThreads, modelType = "transducer",
+            )
+            // Cohere Transcribe（阿拉伯语）：指定 ar，免得夹英语单词时整句被转成英语；编码器外置权重 encoder.int8.onnx.data 要在同一目录
+            AsrKind.COHERE_TRANSCRIBE -> OfflineModelConfig(
+                cohereTranscribe = OfflineCohereTranscribeModelConfig(encoder = onnx("encoder"), decoder = onnx("decoder"), language = "ar"),
+                tokens = tokens, numThreads = nThreads,
             )
         }
         val config = OfflineRecognizerConfig(modelConfig = modelConfig)

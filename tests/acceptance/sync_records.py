@@ -24,7 +24,7 @@ OUT = ROOT / "test-records"
 REPO = "injjngg-lab/offline-translator"
 TEXT_EXT = (".md", ".json", ".jsonl", ".txt", ".csv", ".tsv")
 GZ_EXT = (".jsonl", ".txt", ".csv", ".tsv")
-DEFAULT_RELEASES = "speech-e2e,adult-eval,asian4-bench,newlang-bench,intimacy-exp"
+DEFAULT_RELEASES = "speech-e2e,adult-eval,asian4-bench,newlang-bench,intimacy-exp,arabic-bench"
 MAX_BYTES = 80_000_000   # 单个附件上限（压缩前）；更大的只登记不下载
 
 

@@ -6,6 +6,9 @@ q = sys.argv[1]
 pref = [sys.argv[2]] if len(sys.argv) > 2 and sys.argv[2] else ["Q4_K_M", "Q4_K_S", "Q5_K_M", "Q5_K_S", "Q4_0", "Q6_K", "Q8_0"]
 repos = json.load(urllib.request.urlopen("https://huggingface.co/api/models?" + urllib.parse.urlencode(
     {"search": q, "filter": "gguf", "sort": "downloads", "limit": 20}), timeout=30))
+# 仓库名正好等于搜索词（或 搜索词-GGUF）的排最前：免得按下载量先拿到同名微调版（如 gemma-4-E4B-it-GGUF 搜到 …-Artemis-GGUF）
+_q = q.lower()
+repos.sort(key=lambda m: m["id"].split("/")[-1].lower() not in (_q, _q + "-gguf"))
 for m in repos:
     repo = m["id"]
     try:

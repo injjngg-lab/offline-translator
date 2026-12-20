@@ -19,6 +19,37 @@
 
 ---
 
+## D-001A 2026-12-20 · 新增阿拉伯语（第十种语言）：逐项选型识别/翻译/朗读/语种判断并接入 App（新增阿拉伯语 / claude/project-thread-nozz0h）
+- 用户原话（12-20 14:23 布里斯班）：“再加个阿拉伯语”。按项目一贯理解：和其他语言一样以 **阿拉伯语 ↔ 中文** 互译为主，两人对话场景，日常口语（含成人场景）为主、播报为辅；阿拉伯语口语方言差别大，测试集覆盖海湾、埃及、黎凡特和标准语（马格里布方言只作参考）。
+- 对应要求：R03（语言清单，新增 R49）、R20 可扩展、R26 先查资料、R32★/R34 按语言单独选最好的模型、R36 先找去审查版、R38★ 公平对比、R33 中文一侧同等重要、R13★ 成人不外溢、R01★ 界面固定中文、R29 速度。
+- 交付物：
+  1. 实测选型（工作流 arabic-bench.yml、mt-fleurs ar1/ar2，报告进 release arabic-bench / speech-e2e 并同步 test-records/）：
+     - 识别：真人录音 FLEURS ar_eg 朗读 + Casablanca 电视对白（埃及/约旦/巴勒斯坦/阿联酋/摩洛哥）+ SADA 沙特对白；候选 Omnilingual 300M/1B（App 已有）、Qwen3-ASR 0.6B、Whisper turbo、Whisper turbo 阿拉伯方言微调、Cohere Transcribe 14 语 / 阿拉伯语版（07-2026）/ 2.0 Nano（都有 sherpa-onnx int8 包）。识别模型没有“审查”问题，不需找去审查版。
+     - 语种判断：Whisper tiny/base/small 判阿拉伯语、会不会把中/英/印地/马来/老挝等误判成阿拉伯语；SenseVoice 听阿拉伯语给什么标签。
+     - 朗读：Supertonic 3（App 已有包，原生支持 ar）、MMS ara、Piper ar_JO kareem，回听错误率 + 实时率。
+     - 翻译：阿拉伯语日常对话 95 句 + 亲密台词 31 句（tests/speech_e2e/scripts/ar.jsonl，Claude 写带中文参考）+ FLEURS 人工参考，中↔阿两个方向；候选混元 1.8B/7B、7B 去审查版（Hy-MT3-7B-heresy-ara）、MiLMMT-46 4B/1B、VoxNexus-MT-0.6B、NLLB-600M。
+  2. App 接入：Lang.AR（界面提示固定中文，对方半屏用阿拉伯语）、两档识别按实测选、自动模式语种判断（Whisper）、翻译按方向选模型、朗读、阿拉伯文右到左显示、成人词表阿拉伯语（话题词/撞车词分级）、阿拉伯字母文字不再被当成“印地语写成乌尔都文”误改。
+- 通过条件：
+  1. 选型：每项写数字和取舍理由（roadmap 资料与取舍）；日常口语方言一栏为识别主栏；翻译按 COMET（口语+亲密分开）、拒译/原样返回 = 0；标准档速度不慢于同档其他语言。
+  2. App：单元测试（LangTest、ModelCatalogTest 等）、打包与测试、模拟器测试全绿；阿拉伯语朗读→识别往返（e2e）通过；G-general 外溢 0（中↔阿普通句不触发成人语境）；G-ui-zh 界面文字固定中文。
+  3. G-apk：出包后核对提交号（本分支包发 apk-claude/project-thread-nozz0h，合入主开发分支后才覆盖 apk-latest）。
+- 必须过的门禁：开工时 check_gates.py 算（见证据）。
+- 证据（12-20）：
+  - **识别选型（第一批，数字被 sherpa 截断拉高，以下方“第二批”为准）**（arabic-bench run 50591403740，60 句/集，CI 4 线程；日常口语=Casablanca 五地 + SADA 沙特对白加权；报告 test-records/arabic-bench/）：日常口语 按词/按字错误率 · 实时率 · FLEURS 按词——**Cohere Transcribe Arabic 51.1% / 30.9% · 0.365 · 11.0%**；Cohere 14 语 57.7/33.1 · 0.354 · 13.8；Omni 1B 64.8/28.3 · 0.300 · 14.8；Whisper turbo 方言微调 63.4/35.6 · 1.196 · 17.7；Whisper turbo 69.3/39.5 · 0.594 · 15.2；Qwen3-ASR 0.6B 72.2/34.5 · 0.249 · 29.3；Omni 300M 74.3/30.8 · 0.151 · 24.5；Cohere 2.0 Nano 输出为空（sherpa 2.0.4 不支持 v2 导出）。→ 两档都用 Cohere Arabic（ModelCatalog.ASR_AR_COHERE，2.9 GB，>2 GB 放不进 model-mirror，从 HF 直接下）。
+  - **语种判断**：Whisper base 判阿拉伯语 96%，其他九语没有一句被判成阿拉伯语；SenseVoice 把阿拉伯语标成 en 71%/ja 18% → 阿拉伯语走 Whisper 复核（WHISPER_LID_LANGS 加 AR）。
+  - **朗读**：Supertonic 3 回听 19.6%、实时率 0.14；MMS ara 39.3%；Piper ar_JO 没出结果 → 用 Supertonic（已有包，不用新下载）。Supertonic 念阿拉伯数字/拉丁字母几乎全错 → 新增 ArabicSpoken 念之前展开（航班号、登机口、时间、价格、小数、电话），屏幕译文不变（ArabicSpokenTest）。
+  - **翻译选型**（mt-fleurs ar1 run 50591704221，口语对话 95 句 + 亲密台词 31 句/方向，裸跑同机，COMET · 每句秒）：阿→中 口语 7B 带上文 88.40 · 5.1、7B 去审查 88.71 · 3.9、MiLMMT-4B 85.11 · 2.2、VoxNexus 0.6B 84.03 · 0.14、1.8B 带上文 83.77 · 1.5、NLLB 69.51；中→阿 口语 7B 81.62–81.83、VoxNexus 81.38 · 0.17、1.8B 带上文 80.38 · 1.7、MiLMMT-4B 79.78、NLLB 73.62。九个配置 拒绝/说教/原样返回 全是 0，委婉/漏成人词 7B 去审查最少（8/62）。→ 高质量档照旧 7B 去审查（长句、成人语境）；标准档和高质量档普通短句两向改用 VoxNexus（R40 门槛：不低于 1.8B 0.5 分），成人语境照旧混元（它亲密台词阿→中低 1.8 分）。
+  - **提速（R29）**：阿↔中普通对话每句翻译 1.53→0.14 秒、1.66→0.17 秒（同机裸跑，perf.json D-001A 条），准确率 +0.26 / +1.00 COMET。真机耗时待确认。
+  - **成人词表**：阿拉伯语 1396 条（直白 374 / 话题 627 / 只在语境里 395），整词匹配 + 常见前后缀；日常句探针 487 句 0 误判；Tatoeba 6.9 万句直白命中 0.01%、OpenSubtitles 30 万句 0.04%；ar.jsonl 普通 95 句进入 0，亲密 31 句单句进入 6、对话模拟 14。G-general/G-adult：非阿拉伯语条目和期望值没变（glossary_expected 原 1814 条逐条相同），现有回归结果不受影响。
+  - **G-mirror**：分句（segment.py↔SpeechSegmenter，第一次 CI 抓到 Python split 少了阿拉伯问号，已修，本地 Kotlin 对 739 条 0 处不一致）、识别后处理拼接（app_chain↔SpeechHold）、词表（adult_lexicon↔TermGlossary，本地 Kotlin 2.6 万句 0 处不一致）。
+  - **第二批识别选型（12-20 用户“阿拉伯语搜索资料选取最合适的模型”）**：按 Open Universal Arabic ASR Leaderboard 补测 Cohere Transcribe 2.0 / 2.0 Nano（社区包成 v1 接口，sherpa 2.0.4 能跑；原生 v2 要 sherpa 主线）、Sirocco-ASR-v1（自己写 tests/bench/sirocco_export.py 转成 sherpa Cohere v1 接口，本地小模型核对 ONNX 和 torch 差 <1e-7）、Audar Flash、Lemura Lite。**过程中查出 sherpa-onnx Cohere v1 解码一句最多出“音频秒数×6”个词元**（offline-cohere-transcribe-greedy-search-decoder.cc，没有开关），阿拉伯语分词细（常一个字母一个词元），现用 Cohere Arabic 420 句里 195 句结果不到参考八成，第一批 51.1% 主要是被截。修法 asr/CohereCap.kt（评测 _CoherePad 同规则）：出满上限就在音频后补 -80 dB 底噪把上限翻倍重解（最多 4 倍长）。**加重解后同测试集**（arabic-cohere-cap run 50613525771；方言加权 · FLEURS · 实时率）：**Cohere 2.0 39.4% · 4.4% · 0.43**、Cohere Arabic 41.0% · 5.9% · 0.65、Sirocco 自转 int8 42.0% · 6.7% · 1.03（不重解 49.3%，transformers 贪心 38.8%）、2.0 Nano 44.4% · 6.3% · 0.28；Lemura 55.2%（NeMo fp32）、Audar Flash 77.3% 不用。→ **两档改用 Cohere 2.0**（ModelCatalog.ASR_AR_COHERE，包 id asr-ar-cohere2，2.2 GB，Apache-2.0）。单元测试 CohereCapTest、PartJoinerTest（release 大文件切块下载，留给以后 >2 GB 的包）本地编译跑过。
+  - **翻译第二批**：mt-fleurs ar3 Gemma 4 E4B 阿→中 86.4 但原样返回 10 句、只翻一半 9 句，中→阿 74.7，heretic 版更差 → 不用；Jais-2-8B（阿拉伯本土，用户 12-20 20:41 在 HF 同意条款后 ar3j 重跑）口语 阿→中 63.7、中→阿 64.6，常夹拼音/解释，每句 6–8 秒 → 不用。
+  - **G-unit / G-model / G-device**：PR #41 打包与测试 run 50618226880（提交 06ffd1a，含 Cohere 2.0 + 截断重解 + 切块下载）编译+单元测试、真实模型测试、安卓模拟器测试全过；验收门禁清单通过。分支包 release apk-claude-project-thread-nozz0h。
+  - check_gates 唯一问题“roadmap 只覆盖到 D-015（D-016 没写下一轮）”是长句线的遗留，不是本轮引入。
+- 待真机确认：设置里能选阿拉伯语、对方半屏阿拉伯文右对齐、朗读声音是否自然、识别和翻译耗时。
+- 卡点与续做位置：无
+- 用户验收：待反馈
+
 ## D-001B 2026-12-20 · 切到别的软件、锁屏时继续录音识别翻译朗读（切到后台继续录音翻译 / claude/project-thread-125kyy）
 - 用户原话（12-20 14:27 布里斯班）：“还有切到其他软件，后台依旧能录音识别翻译等”。
 - 对应要求：R48（新）、★R02 不随意中断、R43 的 K3（锁屏/省电不打断）、R01 界面中文、R29（每轮提速）。
