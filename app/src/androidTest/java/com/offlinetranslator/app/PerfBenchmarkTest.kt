@@ -440,6 +440,64 @@ class PerfBenchmarkTest {
         writeResults()
     }
 
+    /**
+     * D-014 提速：看上下文的打分小模型和翻译第一段并行（OfflineTranslator.SPECULATE_PLAN）开/关各跑一遍同样 8 句英语普通对话，
+     * 记流式译文首字时间和整句时间。两遍之间清掉成人语境状态，保证每句的打分输入一样。打分小模型没装上就只记一条说明。
+     */
+    @Test
+    fun c2_scorerOverlap() = runBlocking {
+        phase("mt-spec")
+        com.offlinetranslator.app.mt.ContextScorerLoader.loadIfInstalled(app, app.models)
+        if (com.offlinetranslator.app.mt.ContextScorer.current?.enabled("en") != true) {
+            note("打分小模型没装上，不测并行提速")
+            writeResults()
+            return@runBlocking
+        }
+        val lines = listOf(
+            "Hey, sorry I'm late, the traffic on the bridge was insane.",
+            "No worries, I just got here myself. Want to grab a table outside?",
+            "Sure, it's such a nice evening. Did you end up taking that job?",
+            "I did, I start next Monday. I'm kind of nervous, honestly.",
+            "You'll be great. Let's order some wine to celebrate.",
+            "Good idea. Do they have anything from Portugal?",
+            "I think so. Oh, and the grilled fish here is amazing.",
+            "Perfect, I'm starving. Let's get two of those.",
+        )
+        val mt = OfflineTranslator(app.models, app.settings)
+        mt.ensureLoaded()
+        val saved = OfflineTranslator.SPECULATE_PLAN
+        try {
+            mt.translateStreaming("Good morning.", Lang.EN, Lang.ZH) {}
+            val res = HashMap<Boolean, Pair<ArrayList<Double>, ArrayList<Double>>>()
+            repeat(2) {
+                for (on in listOf(false, true)) {
+                    OfflineTranslator.SPECULATE_PLAN = on
+                    com.offlinetranslator.app.mt.AdultContext.reset()
+                    val (firsts, totals) = res.getOrPut(on) { ArrayList<Double>() to ArrayList() }
+                    for (line in lines) {
+                        val t0 = System.nanoTime()
+                        val firstAt = AtomicLong(0L)
+                        val out = mt.translateStreaming(line, Lang.EN, Lang.ZH) { if (it.isNotBlank()) firstAt.compareAndSet(0L, System.nanoTime()) }
+                        totals += (System.nanoTime() - t0) / 1e6
+                        firstAt.get().takeIf { it != 0L }?.let { firsts += (it - t0) / 1e6 }
+                        assertTrue("译文为空：$line", out.isNotBlank())
+                    }
+                }
+            }
+            for (on in listOf(false, true)) {
+                val (firsts, totals) = res.getValue(on)
+                val tag = if (on) "on" else "off"
+                if (firsts.isNotEmpty()) record("mt_spec_${tag}_first_token_ms", "ms", firsts, "打分与翻译并行${if (on) "开" else "关"}：8 句英语普通对话流式首字")
+                record("mt_spec_${tag}_total_ms", "ms", totals, "打分与翻译并行${if (on) "开" else "关"}：8 句英语普通对话整句")
+            }
+        } finally {
+            OfflineTranslator.SPECULATE_PLAN = saved
+            com.offlinetranslator.app.mt.AdultContext.reset()
+            mt.release()
+        }
+        writeResults()
+    }
+
     /** 朗读：英语（Supertonic）生成第一段音频的耗时、整句耗时与实时率（中文 Matcha 的回听错误率与实时率由主机端 speech_test 覆盖） */
     @Test
     fun d_speechSynthesis() {
