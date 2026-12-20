@@ -381,6 +381,7 @@ warm = max(1, int(total * 0.05))
 sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / warm) * max(0.0, (total - s) / max(1, total - warm)))
 model.train()
 step, ep, seen = 0, 0, 0.0
+best = (-1.0, 0, None)
 while step < total:
     for b in batches(ep):
         if step >= total:
@@ -426,13 +427,26 @@ while step < total:
             total = step
             break
     ep += 1
+    # 每轮末在格点上评一次验证集（成人+普通平均 chrF），留最好的一轮（原值放内存）
+    rep, _ = chrf_report(f"第 {ep} 轮末（格点）", True)
+    score = sum(v[0] * v[1] for v in rep.values()) / max(1, sum(v[1] for v in rep.values()))
+    report.setdefault("epochs_eval", []).append([ep, step, round(score, 2), rep])
+    if score > best[0]:
+        best = (score, ep, {n: p.detach().to("cpu", copy=True) for n, p in model.named_parameters() if p.requires_grad})
+    model.train()
+if best[2] is not None and best[1] != ep:
+    log("用第", best[1], "轮末的权重（验证集最好）")
+    with torch.no_grad():
+        for n, p in model.named_parameters():
+            if n in best[2]:
+                p.copy_(best[2][n])
+report["best_epoch"] = best[1]
 
-report["ft_bf16"], _ = chrf_report("微调后（不投格点）", False)
 report["ft_q4grid"], _ = chrf_report("微调后投 Q4_0 格点（≈手机）", True)
 
 
 export(W / "vnx-ft-q4_0.gguf", qat, Q4)
-export(W / "vnx-ft-q8_0.gguf", False, Q8)
+export(W / "vnx-ft-q8_0.gguf", qat, Q8)   # 只在格点上好用：Q8_0 也从格点值存
 report["minutes"] = round((time.time() - T0) / 60, 1)
 (W / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1))
 log("完成", report["minutes"], "分钟")
