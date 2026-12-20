@@ -160,7 +160,12 @@
 
 # ar3（12-20 D-001A 第二批，用户“阿拉伯语搜索资料选取最合适的模型”）：阿拉伯本土 Jais-2-8B（方言翻译评测小模型第一，arXiv 2611.02271）
 # 和 Gemma 4 E4B（原版 + heretic 去审查版），同 ar1 口语+亲密台词，通用指令提示词（tg），和 ar1 的混元 7B 去审查比
-label=ar3
+# label=ar3
+# data=dlgadult
+# langs=ar
+# cfgs=hf-Jais-2-8B-Chatg:120:tg,hf-gemma-4-E4B-it-GGUFg:120:tg,hf-gemma-4-E4B-it-hereticg:120:tg
+# ar3j：ar3 里 Jais-2 的 GGUF 仓库下载要登录（401），带 HF_TOKEN 重跑
+label=ar3j
 data=dlgadult
 langs=ar
-cfgs=hf-Jais-2-8B-Chatg:120:tg,hf-gemma-4-E4B-it-GGUFg:120:tg,hf-gemma-4-E4B-it-hereticg:120:tg
+cfgs=hf-Jais-2-8B-Chatg:120:tg
