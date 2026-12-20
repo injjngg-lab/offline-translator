@@ -1211,6 +1211,28 @@
      "unit": "ms"
     }
    }
+  },
+  {
+   "round": "D-001P-菜名",
+   "date": "2026-12-20",
+   "source": "host-ocr-menu",
+   "commit": "be4c24b",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "menu_item_mt_ms_base": {
+     "value": 601,
+     "unit": "ms"
+    },
+    "menu_item_mt_ms_terms": {
+     "value": 781,
+     "unit": "ms"
+    },
+    "menu_item_mt_ms_app": {
+     "value": 434,
+     "unit": "ms"
+    }
+   }
   }
  ]
 }
