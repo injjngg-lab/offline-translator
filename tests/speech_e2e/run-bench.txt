@@ -1,11 +1,7 @@
 langs=lo
-label=d012l-lo-omni0
-shards=6
-limit_real=300
+label=d012l-lo-30db-comet
+asr_run=50591698268
 comet=true
 conds=clean,phone,noisy,close,whisper
-quiet=lo:standard=omni300-laoft@0,lo:high=omni300-laoft@0
 mt_groups=clean,phone noisy,close whisper
-# D-012L 第 0 项（W2 / 1b）续：d012l-lo-close（run 50591698268）每段两模型对照，按识别错误率老挝文模型（Omni300 老挝微调）
-# 在每种条件下都比泰语 Zipformer 准（真人 干净/外放/嘈杂 28.9/40.1/50.4→8.7/27.4/41.8，合成贴近小声 41.0→26.8、耳语 58.0→47.1），
-# 现行 30 dB 门槛反而让外放/嘈杂/小声走了差的。这次门槛设 0（一律老挝文模型）跑完整链路含翻译，和 d012l-lo-close（30 dB）比 COMET/关键信息/进成人和耗时。
+# D-012L 1b：d012l-lo-close（30 dB 现行规则）当时 comet=false，没有 COMET；复用它的识别结果补翻译打分，和 d012l-lo-omni0（run 50600825822，门槛 0）同口径比。
