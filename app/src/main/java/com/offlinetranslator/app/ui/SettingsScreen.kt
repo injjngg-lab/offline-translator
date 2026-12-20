@@ -28,7 +28,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.BatterySaver
 import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.FavoriteBorder
@@ -120,6 +122,7 @@ fun SettingsScreen(
     var speak by remember { mutableStateOf(s.speakEnabled) }
     var autoSwitch by remember { mutableStateOf(s.autoSwitch) }
     var listenWhileSpeaking by remember { mutableStateOf(s.listenWhileSpeaking) }
+    var backgroundListen by remember { mutableStateOf(s.backgroundListen) }
     var intimate by remember { mutableStateOf(s.intimateAlways) }
     var manualStop by remember { mutableStateOf(s.manualStop) }
     var fastShort by remember { mutableStateOf(s.fastShortInHigh) }
@@ -127,6 +130,11 @@ fun SettingsScreen(
     var enAsrMenu by remember { mutableStateOf(false) }
     var useContext by remember { mutableStateOf(s.translateWithContext) }
     var showTiming by remember { mutableStateOf(s.showTiming) }
+    var continueNotice by remember { mutableStateOf(s.continueNotice) }
+    val notifyPermission = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) {}
+    val settingsContext = androidx.compose.ui.platform.LocalContext.current
     var earlyAsr by remember { mutableStateOf(s.earlyAsr) }
     var earlyPreview by remember { mutableStateOf(s.earlyPreview) }
     var mirror by remember { mutableStateOf(s.githubMirror) }
@@ -175,12 +183,14 @@ fun SettingsScreen(
         s.speakEnabled = speak
         s.autoSwitch = autoSwitch
         s.listenWhileSpeaking = listenWhileSpeaking
+        s.backgroundListen = backgroundListen
         s.intimateAlways = intimate
         s.manualStop = manualStop
         s.fastShortInHigh = fastShort
         s.enAsrMode = enAsr
         s.translateWithContext = useContext
         s.showTiming = showTiming
+        s.continueNotice = continueNotice
         s.earlyAsr = earlyAsr
         s.earlyPreview = earlyPreview
         s.githubMirror = mirror
@@ -232,6 +242,48 @@ fun SettingsScreen(
                     icon = Icons.Outlined.SwapHoriz,
                     checked = listenWhileSpeaking,
                     onCheckedChange = { listenWhileSpeaking = it },
+                )
+                RowDivider()
+                SwitchRow(
+                    title = "切到其他应用时继续听",
+                    subtitle = if (backgroundListen) "切到微信、地图等或锁屏后照样听、翻译、朗读，通知栏显示最新一句译文，可在通知栏停止"
+                    else "离开对话页就停止收音，回来再点按钮继续",
+                    icon = Icons.Outlined.Layers,
+                    checked = backgroundListen,
+                    onCheckedChange = { backgroundListen = it },
+                )
+                if (backgroundListen) {
+                    RowDivider()
+                    SettingRow(
+                        title = "后台被系统停掉？",
+                        subtitle = "小米、华为、OPPO、vivo 等手机省电会停掉后台应用：点这里进入本应用设置，把“省电策略”设为“无限制”（小米：应用详情 → 省电策略 → 无限制）",
+                        icon = Icons.Outlined.BatterySaver,
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                        .setData(android.net.Uri.fromParts("package", context.packageName, null))
+                                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                                )
+                            }
+                        },
+                    )
+                }
+                RowDivider()
+                SwitchRow(
+                    title = "通知栏“继续对话”",
+                    subtitle = "停止收音后切到别的应用时（或关了“切到其他应用时继续听”），通知栏留一个入口，点一下回来马上接着听；也能打字翻译、打开常用句",
+                    icon = Icons.Outlined.TouchApp,
+                    checked = continueNotice,
+                    onCheckedChange = { on ->
+                        continueNotice = on
+                        // 安卓 13 起要先允许通知
+                        if (on && android.os.Build.VERSION.SDK_INT >= 33 &&
+                            androidx.core.content.ContextCompat.checkSelfPermission(
+                                settingsContext, android.Manifest.permission.POST_NOTIFICATIONS,
+                            ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                        ) notifyPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                    },
                 )
                 RowDivider()
                 SwitchRow(

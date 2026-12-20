@@ -1167,6 +1167,251 @@
      "unit": "us"
     }
    }
+  },
+  {
+   "round": "D-017F",
+   "date": "2026-12-20",
+   "source": "ci-emulator",
+   "commit": "5202d3c",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "typed_first_token_cold_ms": {
+     "value": 764.9,
+     "unit": "ms"
+    },
+    "typed_first_token_prepared_ms": {
+     "value": 236.9,
+     "unit": "ms"
+    },
+    "file_decode_ms_per_s": {
+     "value": 31.8,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-001P",
+   "date": "2026-12-20",
+   "source": "host-ocr",
+   "commit": "5a4b7f5",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "ocr_det_ms": {
+     "value": 366,
+     "unit": "ms"
+    },
+    "ocr_rec_ms": {
+     "value": 746,
+     "unit": "ms"
+    },
+    "ocr_mt_block_ms": {
+     "value": 984,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-001P-菜名",
+   "date": "2026-12-20",
+   "source": "host-ocr-menu",
+   "commit": "be4c24b",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "menu_item_mt_ms_base": {
+     "value": 601,
+     "unit": "ms"
+    },
+    "menu_item_mt_ms_terms": {
+     "value": 781,
+     "unit": "ms"
+    },
+    "menu_item_mt_ms_app": {
+     "value": 434,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-001A",
+   "date": "2026-12-20",
+   "source": "mt-fleurs-ar1（CI 4 线程，口语对话 95 句/方向，裸跑同机）",
+   "commit": "pending",
+   "ref": "release speech-e2e mt-fleurs-ar1-report.md",
+   "wavs": null,
+   "metrics": {
+    "mt_ar2zh_before_ms": {
+     "value": 1528,
+     "unit": "ms",
+     "note": "1.8B Q4 带上文（标准档原路由）"
+    },
+    "mt_ar2zh_after_ms": {
+     "value": 139,
+     "unit": "ms",
+     "note": "VoxNexus-MT-0.6B，COMET 84.03 vs 83.77"
+    },
+    "mt_zh2ar_before_ms": {
+     "value": 1655,
+     "unit": "ms",
+     "note": "1.8B Q4 带上文"
+    },
+    "mt_zh2ar_after_ms": {
+     "value": 165,
+     "unit": "ms",
+     "note": "VoxNexus-MT-0.6B，COMET 81.38 vs 80.38"
+    },
+    "asr_ar_rtf": {
+     "value": 0.365,
+     "unit": "rtf",
+     "note": "Cohere Transcribe Arabic int8 不加截断重解（被截掉后半句，方言 51.1%），arabic-bench 方言集"
+    },
+    "lid_ar_whisper_base_acc": {
+     "value": 96,
+     "unit": "%"
+    },
+    "asr_ar_rtf_fixed_old": {
+     "value": 0.651,
+     "unit": "rtf",
+     "note": "Cohere Transcribe Arabic 加截断重解（方言 41.0%）"
+    },
+    "asr_ar_rtf_after": {
+     "value": 0.431,
+     "unit": "rtf",
+     "note": "换 Cohere Transcribe 2.0 + 截断重解（方言 39.4%、FLEURS 4.4%）；评测里几乎每句都重解，App 按真词元数只在被截时重解"
+    }
+   }
+  },
+  {
+   "round": "D-018",
+   "date": "2026-12-20",
+   "source": "emulator",
+   "commit": "ebbbc50",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "load_vad_ms": {
+     "value": 15.1,
+     "unit": "ms"
+    },
+    "load_asr_sensevoice_ms": {
+     "value": 1544.3,
+     "unit": "ms"
+    },
+    "load_asr_vi_ms": {
+     "value": 1337.9,
+     "unit": "ms"
+    },
+    "load_tts_en_ms": {
+     "value": 918.2,
+     "unit": "ms"
+    },
+    "load_mt_ms": {
+     "value": 335.5,
+     "unit": "ms"
+    },
+    "asr_decode_ms": {
+     "value": 226.2,
+     "unit": "ms"
+    },
+    "asr_rtf": {
+     "value": 0.032,
+     "unit": "x"
+    },
+    "asr_decode_zh_ms": {
+     "value": 653.7,
+     "unit": "ms"
+    },
+    "asr_decode_ja_ms": {
+     "value": 1649.4,
+     "unit": "ms"
+    },
+    "mt_spec_off_first_token_ms": {
+     "value": 374.5,
+     "unit": "ms"
+    },
+    "mt_spec_off_total_ms": {
+     "value": 630.3,
+     "unit": "ms"
+    },
+    "mt_spec_on_first_token_ms": {
+     "value": 356.4,
+     "unit": "ms"
+    },
+    "mt_spec_on_total_ms": {
+     "value": 595.1,
+     "unit": "ms"
+    },
+    "adult_judge_cold_ms": {
+     "value": 40.7,
+     "unit": "ms"
+    },
+    "adult_judge_prescored_ms": {
+     "value": 4,
+     "unit": "ms"
+    },
+    "adult_prescore_ms": {
+     "value": 36.7,
+     "unit": "ms"
+    },
+    "mt_first_call_ms": {
+     "value": 612.6,
+     "unit": "ms"
+    },
+    "mt_short_total_ms": {
+     "value": 787.9,
+     "unit": "ms"
+    },
+    "mt_medium_total_ms": {
+     "value": 2015.9,
+     "unit": "ms"
+    },
+    "mt_first_token_ms": {
+     "value": 170.6,
+     "unit": "ms"
+    },
+    "mt_first_token_medium_ms": {
+     "value": 384.9,
+     "unit": "ms"
+    },
+    "tts_first_call_ms": {
+     "value": 729.7,
+     "unit": "ms"
+    },
+    "tts_first_audio_ms": {
+     "value": 1982.4,
+     "unit": "ms"
+    },
+    "tts_full_ms": {
+     "value": 1989.2,
+     "unit": "ms"
+    },
+    "tts_rtf": {
+     "value": 0.347,
+     "unit": "x"
+    },
+    "e2e_first_translation_est_ms": {
+     "value": 396.8,
+     "unit": "ms"
+    },
+    "e2e_speak_start_est_ms": {
+     "value": 2471.2,
+     "unit": "ms"
+    },
+    "app_launch_first_frame_ms": {
+     "value": 1046.5,
+     "unit": "ms"
+    },
+    "app_launch_resumed_ms": {
+     "value": 1164.7,
+     "unit": "ms"
+    },
+    "pss_peak_mb": {
+     "value": 3513.9,
+     "unit": "MB"
+    }
+   }
   }
  ]
 }

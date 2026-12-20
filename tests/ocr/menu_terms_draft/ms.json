@@ -1,0 +1,1758 @@
+[
+ {
+  "s": "Nasi Lemak",
+  "zh": "椰浆饭"
+ },
+ {
+  "s": "Nasi Lemak Ayam Goreng",
+  "zh": "炸鸡椰浆饭"
+ },
+ {
+  "s": "Nasi Lemak Rendang",
+  "zh": "仁当椰浆饭"
+ },
+ {
+  "s": "Nasi Lemak Biasa",
+  "zh": "普通椰浆饭"
+ },
+ {
+  "s": "Nasi Lemak Bungkus",
+  "zh": "打包椰浆饭"
+ },
+ {
+  "s": "Nasi Goreng",
+  "zh": "炒饭"
+ },
+ {
+  "s": "Nasi Goreng Kampung",
+  "zh": "乡村炒饭"
+ },
+ {
+  "s": "Nasi Goreng Pattaya",
+  "zh": "泰式蛋包炒饭"
+ },
+ {
+  "s": "Nasi Goreng USA",
+  "zh": "美式炒饭（酸甜炸鸡）"
+ },
+ {
+  "s": "Nasi Goreng Cina",
+  "zh": "中式炒饭"
+ },
+ {
+  "s": "Nasi Goreng Ayam",
+  "zh": "鸡肉炒饭"
+ },
+ {
+  "s": "Nasi Goreng Seafood",
+  "zh": "海鲜炒饭"
+ },
+ {
+  "s": "Nasi Goreng Udang",
+  "zh": "虾仁炒饭"
+ },
+ {
+  "s": "Nasi Goreng Daging",
+  "zh": "牛肉炒饭"
+ },
+ {
+  "s": "Nasi Goreng Ikan Masin",
+  "zh": "咸鱼炒饭"
+ },
+ {
+  "s": "Nasi Goreng Tomyam",
+  "zh": "冬阴功炒饭"
+ },
+ {
+  "s": "Nasi Goreng Paprik",
+  "zh": "泰式辣炒饭"
+ },
+ {
+  "s": "Nasi Goreng Belacan",
+  "zh": "峇拉煎炒饭"
+ },
+ {
+  "s": "Nasi Ayam",
+  "zh": "鸡饭"
+ },
+ {
+  "s": "Nasi Ayam Hainan",
+  "zh": "海南鸡饭"
+ },
+ {
+  "s": "Nasi Ayam Penyet",
+  "zh": "压扁炸鸡饭"
+ },
+ {
+  "s": "Ayam Penyet",
+  "zh": "压扁炸鸡"
+ },
+ {
+  "s": "Nasi Kandar",
+  "zh": "槟城扁担饭"
+ },
+ {
+  "s": "Nasi Campur",
+  "zh": "经济饭（杂饭）"
+ },
+ {
+  "s": "Nasi Campur Pilih Sendiri",
+  "zh": "自选杂饭"
+ },
+ {
+  "s": "Nasi Kerabu",
+  "zh": "蓝花饭"
+ },
+ {
+  "s": "Nasi Dagang",
+  "zh": "丁加奴椰浆鱼饭"
+ },
+ {
+  "s": "Nasi Minyak",
+  "zh": "酥油饭"
+ },
+ {
+  "s": "Nasi Briyani",
+  "zh": "印度香饭"
+ },
+ {
+  "s": "Nasi Beriani",
+  "zh": "印度香饭"
+ },
+ {
+  "s": "Nasi Biryani",
+  "zh": "印度香饭"
+ },
+ {
+  "s": "Nasi Kukus",
+  "zh": "蒸饭配炸鸡"
+ },
+ {
+  "s": "Nasi Putih",
+  "zh": "白饭"
+ },
+ {
+  "s": "Nasi Tambah",
+  "zh": "加饭"
+ },
+ {
+  "s": "Nasi Impit",
+  "zh": "压缩饭糕"
+ },
+ {
+  "s": "Ketupat",
+  "zh": "椰叶饭包"
+ },
+ {
+  "s": "Lemang",
+  "zh": "竹筒饭"
+ },
+ {
+  "s": "Mee Goreng",
+  "zh": "炒面"
+ },
+ {
+  "s": "Mee Goreng Mamak",
+  "zh": "嘛嘛炒面"
+ },
+ {
+  "s": "Maggi Goreng",
+  "zh": "炒美极面"
+ },
+ {
+  "s": "Mi Goreng",
+  "zh": "炒面"
+ },
+ {
+  "s": "Mee Rebus",
+  "zh": "卤汁面"
+ },
+ {
+  "s": "Mee Bandung",
+  "zh": "万隆面"
+ },
+ {
+  "s": "Mee Kari",
+  "zh": "咖喱面"
+ },
+ {
+  "s": "Kari Mee",
+  "zh": "咖喱面"
+ },
+ {
+  "s": "Curry Mee",
+  "zh": "咖喱面"
+ },
+ {
+  "s": "Mee Hoon Goreng",
+  "zh": "炒米粉"
+ },
+ {
+  "s": "Bihun Goreng",
+  "zh": "炒米粉"
+ },
+ {
+  "s": "Meehoon Goreng",
+  "zh": "炒米粉"
+ },
+ {
+  "s": "Bihun Sup",
+  "zh": "米粉汤"
+ },
+ {
+  "s": "Mee Sup",
+  "zh": "汤面"
+ },
+ {
+  "s": "Kuey Teow Goreng",
+  "zh": "炒粿条"
+ },
+ {
+  "s": "Char Kuey Teow",
+  "zh": "炒粿条"
+ },
+ {
+  "s": "Char Kway Teow",
+  "zh": "炒粿条"
+ },
+ {
+  "s": "Kuey Teow Sup",
+  "zh": "粿条汤"
+ },
+ {
+  "s": "Kuey Teow Kungfu",
+  "zh": "滑蛋河粉"
+ },
+ {
+  "s": "Laksa",
+  "zh": "叻沙"
+ },
+ {
+  "s": "Laksa Penang",
+  "zh": "槟城叻沙（亚参叻沙）"
+ },
+ {
+  "s": "Penang Laksa",
+  "zh": "槟城叻沙（亚参叻沙）"
+ },
+ {
+  "s": "Asam Laksa",
+  "zh": "亚参叻沙"
+ },
+ {
+  "s": "Laksa Johor",
+  "zh": "柔佛叻沙"
+ },
+ {
+  "s": "Laksam",
+  "zh": "吉兰丹卷粉叻沙"
+ },
+ {
+  "s": "Curry Laksa",
+  "zh": "咖喱叻沙"
+ },
+ {
+  "s": "Mee Siam",
+  "zh": "暹罗米粉"
+ },
+ {
+  "s": "Mee Kolok",
+  "zh": "干捞面"
+ },
+ {
+  "s": "Kolo Mee",
+  "zh": "干捞面"
+ },
+ {
+  "s": "Wantan Mee",
+  "zh": "云吞面"
+ },
+ {
+  "s": "Wan Tan Mee",
+  "zh": "云吞面"
+ },
+ {
+  "s": "Pan Mee",
+  "zh": "板面"
+ },
+ {
+  "s": "Chilli Pan Mee",
+  "zh": "辣椒板面"
+ },
+ {
+  "s": "Hokkien Mee",
+  "zh": "福建面"
+ },
+ {
+  "s": "Loh Mee",
+  "zh": "卤面"
+ },
+ {
+  "s": "Yong Tau Foo",
+  "zh": "酿豆腐"
+ },
+ {
+  "s": "Bak Kut Teh",
+  "zh": "肉骨茶"
+ },
+ {
+  "s": "Chicken Rice",
+  "zh": "鸡饭"
+ },
+ {
+  "s": "Hainanese Chicken Rice",
+  "zh": "海南鸡饭"
+ },
+ {
+  "s": "Roast Pork Rice",
+  "zh": "烧肉饭"
+ },
+ {
+  "s": "Char Siew Rice",
+  "zh": "叉烧饭"
+ },
+ {
+  "s": "Char Siu Rice",
+  "zh": "叉烧饭"
+ },
+ {
+  "s": "Claypot Chicken Rice",
+  "zh": "瓦煲鸡饭"
+ },
+ {
+  "s": "Economy Rice",
+  "zh": "经济饭"
+ },
+ {
+  "s": "Chee Cheong Fun",
+  "zh": "猪肠粉"
+ },
+ {
+  "s": "Popiah",
+  "zh": "薄饼（春卷）"
+ },
+ {
+  "s": "Lor Bak",
+  "zh": "卤肉卷"
+ },
+ {
+  "s": "Oyster Omelette",
+  "zh": "蚝煎"
+ },
+ {
+  "s": "Fried Carrot Cake",
+  "zh": "炒萝卜糕"
+ },
+ {
+  "s": "Tau Sar Pau",
+  "zh": "豆沙包"
+ },
+ {
+  "s": "Roti Canai",
+  "zh": "印度煎饼"
+ },
+ {
+  "s": "Roti Canai Kosong",
+  "zh": "原味印度煎饼"
+ },
+ {
+  "s": "Roti Kosong",
+  "zh": "原味印度煎饼"
+ },
+ {
+  "s": "Roti Telur",
+  "zh": "鸡蛋煎饼"
+ },
+ {
+  "s": "Roti Telur Bawang",
+  "zh": "洋葱鸡蛋煎饼"
+ },
+ {
+  "s": "Roti Bawang",
+  "zh": "洋葱煎饼"
+ },
+ {
+  "s": "Roti Planta",
+  "zh": "植物黄油煎饼"
+ },
+ {
+  "s": "Roti Sardin",
+  "zh": "沙丁鱼煎饼"
+ },
+ {
+  "s": "Roti Pisang",
+  "zh": "香蕉煎饼"
+ },
+ {
+  "s": "Roti Tisu",
+  "zh": "纸塔煎饼"
+ },
+ {
+  "s": "Roti Tissue",
+  "zh": "纸塔煎饼"
+ },
+ {
+  "s": "Roti Bom",
+  "zh": "炸弹煎饼（厚甜煎饼）"
+ },
+ {
+  "s": "Roti Boom",
+  "zh": "炸弹煎饼（厚甜煎饼）"
+ },
+ {
+  "s": "Roti Jala",
+  "zh": "网饼"
+ },
+ {
+  "s": "Roti John",
+  "zh": "约翰面包（蛋肉法棍）"
+ },
+ {
+  "s": "Roti Bakar",
+  "zh": "烤面包"
+ },
+ {
+  "s": "Roti Bakar Kaya",
+  "zh": "咖椰烤面包"
+ },
+ {
+  "s": "Roti Kaya",
+  "zh": "咖椰面包"
+ },
+ {
+  "s": "Kaya Toast",
+  "zh": "咖椰吐司"
+ },
+ {
+  "s": "Roti Bakar Kaya Butter",
+  "zh": "咖椰黄油烤面包"
+ },
+ {
+  "s": "Roti Nan",
+  "zh": "馕"
+ },
+ {
+  "s": "Naan",
+  "zh": "馕"
+ },
+ {
+  "s": "Naan Cheese",
+  "zh": "芝士馕"
+ },
+ {
+  "s": "Cheese Naan",
+  "zh": "芝士馕"
+ },
+ {
+  "s": "Garlic Naan",
+  "zh": "蒜蓉馕"
+ },
+ {
+  "s": "Butter Naan",
+  "zh": "黄油馕"
+ },
+ {
+  "s": "Tosai",
+  "zh": "多萨薄饼"
+ },
+ {
+  "s": "Thosai",
+  "zh": "多萨薄饼"
+ },
+ {
+  "s": "Dosa",
+  "zh": "多萨薄饼"
+ },
+ {
+  "s": "Tosai Masala",
+  "zh": "马萨拉多萨"
+ },
+ {
+  "s": "Thosai Masala",
+  "zh": "马萨拉多萨"
+ },
+ {
+  "s": "Thosai Telur",
+  "zh": "鸡蛋多萨"
+ },
+ {
+  "s": "Capati",
+  "zh": "恰巴提薄饼"
+ },
+ {
+  "s": "Chapati",
+  "zh": "恰巴提薄饼"
+ },
+ {
+  "s": "Murtabak",
+  "zh": "煎馅饼（马打巴）"
+ },
+ {
+  "s": "Martabak",
+  "zh": "煎馅饼（马打巴）"
+ },
+ {
+  "s": "Murtabak Ayam",
+  "zh": "鸡肉馅煎饼"
+ },
+ {
+  "s": "Murtabak Daging",
+  "zh": "牛肉馅煎饼"
+ },
+ {
+  "s": "Murtabak Kambing",
+  "zh": "羊肉馅煎饼"
+ },
+ {
+  "s": "Idli",
+  "zh": "蒸米糕"
+ },
+ {
+  "s": "Vadai",
+  "zh": "炸豆饼"
+ },
+ {
+  "s": "Thairu Vadai",
+  "zh": "酸奶炸豆饼"
+ },
+ {
+  "s": "Ayam Goreng",
+  "zh": "炸鸡"
+ },
+ {
+  "s": "Ayam Goreng Berempah",
+  "zh": "香料炸鸡"
+ },
+ {
+  "s": "Ayam Goreng Kunyit",
+  "zh": "黄姜炸鸡"
+ },
+ {
+  "s": "Ayam Masak Merah",
+  "zh": "红酱鸡"
+ },
+ {
+  "s": "Ayam Masak Kicap",
+  "zh": "酱油鸡"
+ },
+ {
+  "s": "Ayam Bakar",
+  "zh": "烤鸡"
+ },
+ {
+  "s": "Ayam Percik",
+  "zh": "辣椰浆烤鸡"
+ },
+ {
+  "s": "Ayam Golek",
+  "zh": "烤全鸡"
+ },
+ {
+  "s": "Ayam Masak Lemak",
+  "zh": "椰浆鸡"
+ },
+ {
+  "s": "Ayam Masak Lemak Cili Api",
+  "zh": "椰浆辣椒鸡"
+ },
+ {
+  "s": "Ayam Kampung",
+  "zh": "走地鸡"
+ },
+ {
+  "s": "Kari Ayam",
+  "zh": "咖喱鸡"
+ },
+ {
+  "s": "Ayam Tandoori",
+  "zh": "坦都里烤鸡"
+ },
+ {
+  "s": "Ayam Butter",
+  "zh": "黄油鸡"
+ },
+ {
+  "s": "Butter Chicken",
+  "zh": "黄油鸡"
+ },
+ {
+  "s": "Ayam Madu",
+  "zh": "蜜汁鸡"
+ },
+ {
+  "s": "Ayam Paprik",
+  "zh": "泰式辣炒鸡"
+ },
+ {
+  "s": "Ayam Kunyit",
+  "zh": "黄姜鸡"
+ },
+ {
+  "s": "Rendang",
+  "zh": "仁当"
+ },
+ {
+  "s": "Rendang Daging",
+  "zh": "仁当牛肉"
+ },
+ {
+  "s": "Rendang Ayam",
+  "zh": "仁当鸡"
+ },
+ {
+  "s": "Daging Rendang",
+  "zh": "仁当牛肉"
+ },
+ {
+  "s": "Rendang Tok",
+  "zh": "霹雳仁当牛肉"
+ },
+ {
+  "s": "Kari Daging",
+  "zh": "咖喱牛肉"
+ },
+ {
+  "s": "Daging Masak Hitam",
+  "zh": "黑酱牛肉"
+ },
+ {
+  "s": "Daging Bakar",
+  "zh": "烤牛肉"
+ },
+ {
+  "s": "Daging Salai",
+  "zh": "烟熏牛肉"
+ },
+ {
+  "s": "Daging Salai Masak Lemak",
+  "zh": "椰浆烟熏牛肉"
+ },
+ {
+  "s": "Kari Kambing",
+  "zh": "咖喱羊肉"
+ },
+ {
+  "s": "Kambing Bakar",
+  "zh": "烤羊肉"
+ },
+ {
+  "s": "Sup Kambing",
+  "zh": "羊肉汤"
+ },
+ {
+  "s": "Sup Tulang",
+  "zh": "骨头汤"
+ },
+ {
+  "s": "Sup Ekor",
+  "zh": "牛尾汤"
+ },
+ {
+  "s": "Sup Ayam",
+  "zh": "鸡汤"
+ },
+ {
+  "s": "Sup Daging",
+  "zh": "牛肉汤"
+ },
+ {
+  "s": "Sup Sayur",
+  "zh": "蔬菜汤"
+ },
+ {
+  "s": "Soto Ayam",
+  "zh": "鸡肉米糕汤"
+ },
+ {
+  "s": "Soto",
+  "zh": "米糕汤"
+ },
+ {
+  "s": "Tom Yam",
+  "zh": "冬阴功"
+ },
+ {
+  "s": "Tomyam",
+  "zh": "冬阴功"
+ },
+ {
+  "s": "Tom Yum",
+  "zh": "冬阴功"
+ },
+ {
+  "s": "Tomyam Seafood",
+  "zh": "海鲜冬阴功"
+ },
+ {
+  "s": "Tomyam Campur",
+  "zh": "什锦冬阴功"
+ },
+ {
+  "s": "Satay",
+  "zh": "沙爹"
+ },
+ {
+  "s": "Sate",
+  "zh": "沙爹"
+ },
+ {
+  "s": "Satay Ayam",
+  "zh": "鸡肉沙爹"
+ },
+ {
+  "s": "Sate Ayam",
+  "zh": "鸡肉沙爹"
+ },
+ {
+  "s": "Satay Daging",
+  "zh": "牛肉沙爹"
+ },
+ {
+  "s": "Satay Kambing",
+  "zh": "羊肉沙爹"
+ },
+ {
+  "s": "Kuah Kacang",
+  "zh": "花生酱"
+ },
+ {
+  "s": "Sambal",
+  "zh": "参巴辣酱"
+ },
+ {
+  "s": "Sambal Belacan",
+  "zh": "峇拉煎参巴辣酱"
+ },
+ {
+  "s": "Sambal Sotong",
+  "zh": "参巴鱿鱼"
+ },
+ {
+  "s": "Sambal Udang",
+  "zh": "参巴虾"
+ },
+ {
+  "s": "Sambal Petai",
+  "zh": "参巴臭豆"
+ },
+ {
+  "s": "Sambal Ikan Bilis",
+  "zh": "参巴江鱼仔"
+ },
+ {
+  "s": "Ikan Bilis",
+  "zh": "江鱼仔（小鱼干）"
+ },
+ {
+  "s": "Belacan",
+  "zh": "峇拉煎（虾酱）"
+ },
+ {
+  "s": "Budu",
+  "zh": "鱼露（布杜）"
+ },
+ {
+  "s": "Cencaluk",
+  "zh": "腌小虾酱"
+ },
+ {
+  "s": "Ulam",
+  "zh": "生菜拼（马来生食香草）"
+ },
+ {
+  "s": "Ikan Bakar",
+  "zh": "烤鱼"
+ },
+ {
+  "s": "Ikan Goreng",
+  "zh": "炸鱼"
+ },
+ {
+  "s": "Ikan Keli",
+  "zh": "鲶鱼"
+ },
+ {
+  "s": "Ikan Keli Goreng",
+  "zh": "炸鲶鱼"
+ },
+ {
+  "s": "Ikan Siakap",
+  "zh": "金目鲈"
+ },
+ {
+  "s": "Siakap Tiga Rasa",
+  "zh": "三味金目鲈"
+ },
+ {
+  "s": "Siakap Stim Limau",
+  "zh": "柠檬蒸金目鲈"
+ },
+ {
+  "s": "Ikan Tiga Rasa",
+  "zh": "三味鱼"
+ },
+ {
+  "s": "Ikan Masak Asam Pedas",
+  "zh": "酸辣鱼"
+ },
+ {
+  "s": "Asam Pedas",
+  "zh": "酸辣鱼汤"
+ },
+ {
+  "s": "Asam Pedas Ikan Pari",
+  "zh": "酸辣魔鬼鱼"
+ },
+ {
+  "s": "Ikan Pari Bakar",
+  "zh": "烤魔鬼鱼"
+ },
+ {
+  "s": "Kari Kepala Ikan",
+  "zh": "咖喱鱼头"
+ },
+ {
+  "s": "Fish Head Curry",
+  "zh": "咖喱鱼头"
+ },
+ {
+  "s": "Gulai Ikan",
+  "zh": "椰浆咖喱鱼"
+ },
+ {
+  "s": "Gulai Kawah",
+  "zh": "大锅咖喱牛肉"
+ },
+ {
+  "s": "Gulai",
+  "zh": "椰浆咖喱"
+ },
+ {
+  "s": "Ikan Masin",
+  "zh": "咸鱼"
+ },
+ {
+  "s": "Udang Goreng",
+  "zh": "炸虾"
+ },
+ {
+  "s": "Udang Galah",
+  "zh": "淡水大头虾"
+ },
+ {
+  "s": "Udang Masak Lemak",
+  "zh": "椰浆虾"
+ },
+ {
+  "s": "Sotong Goreng Tepung",
+  "zh": "炸鱿鱼圈"
+ },
+ {
+  "s": "Sotong Celup Tepung",
+  "zh": "炸鱿鱼圈"
+ },
+ {
+  "s": "Sotong Goreng",
+  "zh": "炸鱿鱼"
+ },
+ {
+  "s": "Sotong Bakar",
+  "zh": "烤鱿鱼"
+ },
+ {
+  "s": "Ketam",
+  "zh": "螃蟹"
+ },
+ {
+  "s": "Ketam Masak Cili",
+  "zh": "辣椒螃蟹"
+ },
+ {
+  "s": "Chilli Crab",
+  "zh": "辣椒螃蟹"
+ },
+ {
+  "s": "Lala",
+  "zh": "啦啦（花蛤）"
+ },
+ {
+  "s": "Lala Masak Halia",
+  "zh": "姜葱啦啦"
+ },
+ {
+  "s": "Kerang Rebus",
+  "zh": "白灼血蚶"
+ },
+ {
+  "s": "Siput Sedut",
+  "zh": "吸螺"
+ },
+ {
+  "s": "Telur Dadar",
+  "zh": "煎蛋饼"
+ },
+ {
+  "s": "Telur Mata",
+  "zh": "荷包蛋"
+ },
+ {
+  "s": "Telur Mata Kerbau",
+  "zh": "荷包蛋"
+ },
+ {
+  "s": "Telur Goreng",
+  "zh": "煎蛋"
+ },
+ {
+  "s": "Telur Rebus",
+  "zh": "水煮蛋"
+ },
+ {
+  "s": "Telur Separuh Masak",
+  "zh": "半熟蛋"
+ },
+ {
+  "s": "Half Boiled Egg",
+  "zh": "半熟蛋"
+ },
+ {
+  "s": "Telur Masin",
+  "zh": "咸蛋"
+ },
+ {
+  "s": "Sayur Campur",
+  "zh": "什锦蔬菜"
+ },
+ {
+  "s": "Sayur Goreng",
+  "zh": "炒青菜"
+ },
+ {
+  "s": "Kangkung Belacan",
+  "zh": "峇拉煎炒空心菜"
+ },
+ {
+  "s": "Kangkung Goreng Belacan",
+  "zh": "峇拉煎炒空心菜"
+ },
+ {
+  "s": "Sayur Lodeh",
+  "zh": "椰浆蔬菜汤"
+ },
+ {
+  "s": "Sayur Masak Lemak",
+  "zh": "椰浆蔬菜"
+ },
+ {
+  "s": "Kobis Goreng",
+  "zh": "炒包菜"
+ },
+ {
+  "s": "Taugeh Goreng",
+  "zh": "炒豆芽"
+ },
+ {
+  "s": "Tauge Goreng",
+  "zh": "炒豆芽"
+ },
+ {
+  "s": "Terung Sambal",
+  "zh": "参巴茄子"
+ },
+ {
+  "s": "Bendi Goreng",
+  "zh": "炒秋葵"
+ },
+ {
+  "s": "Petai",
+  "zh": "臭豆"
+ },
+ {
+  "s": "Tahu Goreng",
+  "zh": "炸豆腐"
+ },
+ {
+  "s": "Tauhu Goreng",
+  "zh": "炸豆腐"
+ },
+ {
+  "s": "Tauhu Sumbat",
+  "zh": "酿豆腐"
+ },
+ {
+  "s": "Tempe Goreng",
+  "zh": "炸天贝"
+ },
+ {
+  "s": "Pecal",
+  "zh": "拌杂菜（花生酱）"
+ },
+ {
+  "s": "Rojak",
+  "zh": "啰惹"
+ },
+ {
+  "s": "Rojak Buah",
+  "zh": "水果啰惹"
+ },
+ {
+  "s": "Pasembur",
+  "zh": "槟城啰惹"
+ },
+ {
+  "s": "Rojak Mamak",
+  "zh": "嘛嘛啰惹"
+ },
+ {
+  "s": "Kerabu Mangga",
+  "zh": "青芒果沙拉"
+ },
+ {
+  "s": "Acar",
+  "zh": "腌菜"
+ },
+ {
+  "s": "Acar Buah",
+  "zh": "腌水果"
+ },
+ {
+  "s": "Keropok",
+  "zh": "鱼饼脆片"
+ },
+ {
+  "s": "Keropok Lekor",
+  "zh": "鱼条"
+ },
+ {
+  "s": "Cucur Udang",
+  "zh": "炸虾饼"
+ },
+ {
+  "s": "Pisang Goreng",
+  "zh": "炸香蕉"
+ },
+ {
+  "s": "Cekodok",
+  "zh": "香蕉小炸球"
+ },
+ {
+  "s": "Karipap",
+  "zh": "咖喱角"
+ },
+ {
+  "s": "Curry Puff",
+  "zh": "咖喱角"
+ },
+ {
+  "s": "Popia",
+  "zh": "春卷"
+ },
+ {
+  "s": "Popia Basah",
+  "zh": "湿春卷"
+ },
+ {
+  "s": "Popia Goreng",
+  "zh": "炸春卷"
+ },
+ {
+  "s": "Samosa",
+  "zh": "萨莫萨（咖喱角）"
+ },
+ {
+  "s": "Kuih",
+  "zh": "娘惹糕点"
+ },
+ {
+  "s": "Kuih Muih",
+  "zh": "传统糕点"
+ },
+ {
+  "s": "Kuih Lapis",
+  "zh": "千层糕"
+ },
+ {
+  "s": "Kuih Seri Muka",
+  "zh": "班兰糯米糕"
+ },
+ {
+  "s": "Seri Muka",
+  "zh": "班兰糯米糕"
+ },
+ {
+  "s": "Kuih Talam",
+  "zh": "双层椰浆糕"
+ },
+ {
+  "s": "Onde-Onde",
+  "zh": "椰丝椰糖球"
+ },
+ {
+  "s": "Ondeh-Ondeh",
+  "zh": "椰丝椰糖球"
+ },
+ {
+  "s": "Kuih Ketayap",
+  "zh": "椰丝班兰卷"
+ },
+ {
+  "s": "Kuih Dadar",
+  "zh": "椰丝班兰卷"
+ },
+ {
+  "s": "Kuih Bahulu",
+  "zh": "鸡蛋小蛋糕"
+ },
+ {
+  "s": "Kuih Koci",
+  "zh": "椰糖糯米包"
+ },
+ {
+  "s": "Kuih Lopes",
+  "zh": "椰糖糯米糕"
+ },
+ {
+  "s": "Apam Balik",
+  "zh": "曼煎糕"
+ },
+ {
+  "s": "Kuih Cara",
+  "zh": "小鸡蛋糕"
+ },
+ {
+  "s": "Pulut Inti",
+  "zh": "椰丝糯米饭"
+ },
+ {
+  "s": "Pulut Panggang",
+  "zh": "烤糯米卷"
+ },
+ {
+  "s": "Pulut Hitam",
+  "zh": "黑糯米粥"
+ },
+ {
+  "s": "Bubur Pulut Hitam",
+  "zh": "黑糯米粥"
+ },
+ {
+  "s": "Pulut Mangga",
+  "zh": "芒果糯米饭"
+ },
+ {
+  "s": "Bubur Cha Cha",
+  "zh": "摩摩喳喳"
+ },
+ {
+  "s": "Bubur Caca",
+  "zh": "摩摩喳喳"
+ },
+ {
+  "s": "Bubur Kacang Hijau",
+  "zh": "绿豆粥（甜）"
+ },
+ {
+  "s": "Bubur Lambuk",
+  "zh": "斋月香料粥"
+ },
+ {
+  "s": "Bubur Ayam",
+  "zh": "鸡肉粥"
+ },
+ {
+  "s": "Bubur",
+  "zh": "粥"
+ },
+ {
+  "s": "Cendol",
+  "zh": "煎蕊（椰奶椰糖绿粉条冰）"
+ },
+ {
+  "s": "Chendol",
+  "zh": "煎蕊（椰奶椰糖绿粉条冰）"
+ },
+ {
+  "s": "Cendol Pulut",
+  "zh": "糯米煎蕊"
+ },
+ {
+  "s": "Cendol Durian",
+  "zh": "榴莲煎蕊"
+ },
+ {
+  "s": "Ais Kacang",
+  "zh": "红豆冰"
+ },
+ {
+  "s": "ABC",
+  "zh": "红豆冰（ABC 冰）"
+ },
+ {
+  "s": "Air Batu Campur",
+  "zh": "红豆冰（ABC 冰）"
+ },
+ {
+  "s": "Ais Batu Campur",
+  "zh": "红豆冰（ABC 冰）"
+ },
+ {
+  "s": "Ais Krim",
+  "zh": "冰淇淋"
+ },
+ {
+  "s": "Aiskrim",
+  "zh": "冰淇淋"
+ },
+ {
+  "s": "Ais Krim Goreng",
+  "zh": "炸冰淇淋"
+ },
+ {
+  "s": "Sago Gula Melaka",
+  "zh": "椰糖西米"
+ },
+ {
+  "s": "Gula Melaka",
+  "zh": "椰糖"
+ },
+ {
+  "s": "Pengat Pisang",
+  "zh": "椰浆香蕉糖水"
+ },
+ {
+  "s": "Bingka Ubi",
+  "zh": "木薯糕"
+ },
+ {
+  "s": "Tapai",
+  "zh": "发酵糯米（酒酿）"
+ },
+ {
+  "s": "Dodol",
+  "zh": "榴莲糕（椰糖糕）"
+ },
+ {
+  "s": "Durian",
+  "zh": "榴莲"
+ },
+ {
+  "s": "Teh Tarik",
+  "zh": "拉茶"
+ },
+ {
+  "s": "Teh Tarik Kurang Manis",
+  "zh": "少糖拉茶"
+ },
+ {
+  "s": "Teh Tarik Ais",
+  "zh": "冰拉茶"
+ },
+ {
+  "s": "Teh",
+  "zh": "奶茶"
+ },
+ {
+  "s": "Teh O",
+  "zh": "红茶（加糖不加奶）"
+ },
+ {
+  "s": "Teh O Ais",
+  "zh": "冰红茶"
+ },
+ {
+  "s": "Teh O Ais Limau",
+  "zh": "冰柠檬红茶"
+ },
+ {
+  "s": "Teh O Limau",
+  "zh": "柠檬红茶"
+ },
+ {
+  "s": "Teh O Kosong",
+  "zh": "红茶（无糖无奶）"
+ },
+ {
+  "s": "Teh C",
+  "zh": "淡奶茶（加淡奶）"
+ },
+ {
+  "s": "Teh C Peng",
+  "zh": "冰淡奶茶"
+ },
+ {
+  "s": "Teh Ais",
+  "zh": "冰奶茶"
+ },
+ {
+  "s": "Teh Peng",
+  "zh": "冰奶茶"
+ },
+ {
+  "s": "Teh Halia",
+  "zh": "姜茶（奶茶）"
+ },
+ {
+  "s": "Teh Halia Tarik",
+  "zh": "姜汁拉茶"
+ },
+ {
+  "s": "Teh Madu",
+  "zh": "蜂蜜茶"
+ },
+ {
+  "s": "Teh Susu",
+  "zh": "奶茶"
+ },
+ {
+  "s": "Teh Hijau",
+  "zh": "绿茶"
+ },
+ {
+  "s": "Teh Kosong",
+  "zh": "无糖茶"
+ },
+ {
+  "s": "Kopi",
+  "zh": "咖啡（加炼乳）"
+ },
+ {
+  "s": "Kopi O",
+  "zh": "黑咖啡（加糖）"
+ },
+ {
+  "s": "Kopi-O",
+  "zh": "黑咖啡（加糖）"
+ },
+ {
+  "s": "Kopi O Kosong",
+  "zh": "黑咖啡（无糖）"
+ },
+ {
+  "s": "Kopi-O Kosong",
+  "zh": "黑咖啡（无糖）"
+ },
+ {
+  "s": "Kopi O Ais",
+  "zh": "冰黑咖啡"
+ },
+ {
+  "s": "Kopi C",
+  "zh": "咖啡（加淡奶）"
+ },
+ {
+  "s": "Kopi C Kosong",
+  "zh": "咖啡（加淡奶无糖）"
+ },
+ {
+  "s": "Kopi Ais",
+  "zh": "冰咖啡"
+ },
+ {
+  "s": "Kopi Peng",
+  "zh": "冰咖啡"
+ },
+ {
+  "s": "Kopi Tarik",
+  "zh": "拉咖啡"
+ },
+ {
+  "s": "Kopi Susu",
+  "zh": "奶咖啡"
+ },
+ {
+  "s": "Kopi Putih",
+  "zh": "白咖啡"
+ },
+ {
+  "s": "Ipoh White Coffee",
+  "zh": "怡保白咖啡"
+ },
+ {
+  "s": "White Coffee",
+  "zh": "白咖啡"
+ },
+ {
+  "s": "Kopi Kosong",
+  "zh": "无糖咖啡"
+ },
+ {
+  "s": "Kopi Tongkat Ali",
+  "zh": "东革阿里咖啡"
+ },
+ {
+  "s": "Neslo",
+  "zh": "雀巢美禄混合饮"
+ },
+ {
+  "s": "Milo",
+  "zh": "美禄"
+ },
+ {
+  "s": "Milo Ais",
+  "zh": "冰美禄"
+ },
+ {
+  "s": "Milo Panas",
+  "zh": "热美禄"
+ },
+ {
+  "s": "Milo Dinosaur",
+  "zh": "美禄恐龙（加粉冰美禄）"
+ },
+ {
+  "s": "Milo Godzilla",
+  "zh": "美禄哥斯拉（冰淇淋美禄）"
+ },
+ {
+  "s": "Nescafe Ais",
+  "zh": "冰雀巢咖啡"
+ },
+ {
+  "s": "Nescafe Tarik",
+  "zh": "拉雀巢咖啡"
+ },
+ {
+  "s": "Horlicks",
+  "zh": "好立克"
+ },
+ {
+  "s": "Horlicks Ais",
+  "zh": "冰好立克"
+ },
+ {
+  "s": "Kopi Cham",
+  "zh": "鸳鸯（咖啡奶茶）"
+ },
+ {
+  "s": "Yuan Yang",
+  "zh": "鸳鸯（咖啡奶茶）"
+ },
+ {
+  "s": "Sirap",
+  "zh": "玫瑰糖浆水"
+ },
+ {
+  "s": "Sirap Bandung",
+  "zh": "玫瑰奶露（万隆）"
+ },
+ {
+  "s": "Air Bandung",
+  "zh": "玫瑰奶露（万隆）"
+ },
+ {
+  "s": "Sirap Limau",
+  "zh": "玫瑰糖浆青柠水"
+ },
+ {
+  "s": "Air Sirap",
+  "zh": "玫瑰糖浆水"
+ },
+ {
+  "s": "Air Limau",
+  "zh": "青柠水"
+ },
+ {
+  "s": "Limau Ais",
+  "zh": "冰青柠水"
+ },
+ {
+  "s": "Limau Nipis",
+  "zh": "青柠"
+ },
+ {
+  "s": "Air Kelapa",
+  "zh": "椰子水"
+ },
+ {
+  "s": "Kelapa Muda",
+  "zh": "嫩椰子"
+ },
+ {
+  "s": "Air Tebu",
+  "zh": "甘蔗水"
+ },
+ {
+  "s": "Air Mata Kucing",
+  "zh": "罗汉果龙眼水（猫眼水）"
+ },
+ {
+  "s": "Air Barli",
+  "zh": "薏米水"
+ },
+ {
+  "s": "Barli Ais",
+  "zh": "冰薏米水"
+ },
+ {
+  "s": "Air Soya",
+  "zh": "豆浆"
+ },
+ {
+  "s": "Soya Cincau",
+  "zh": "豆浆仙草"
+ },
+ {
+  "s": "Cincau",
+  "zh": "仙草"
+ },
+ {
+  "s": "Air Cincau",
+  "zh": "仙草水"
+ },
+ {
+  "s": "Air Kosong",
+  "zh": "白开水"
+ },
+ {
+  "s": "Air Suam",
+  "zh": "温开水"
+ },
+ {
+  "s": "Air Panas",
+  "zh": "热水"
+ },
+ {
+  "s": "Air Mineral",
+  "zh": "矿泉水"
+ },
+ {
+  "s": "Jus Tembikai",
+  "zh": "西瓜汁"
+ },
+ {
+  "s": "Jus Oren",
+  "zh": "橙汁"
+ },
+ {
+  "s": "Jus Epal",
+  "zh": "苹果汁"
+ },
+ {
+  "s": "Jus Mangga",
+  "zh": "芒果汁"
+ },
+ {
+  "s": "Jus Buah",
+  "zh": "果汁"
+ },
+ {
+  "s": "Jus Lobak Merah",
+  "zh": "胡萝卜汁"
+ },
+ {
+  "s": "Ais",
+  "zh": "冰"
+ },
+ {
+  "s": "Kurang Manis",
+  "zh": "少糖"
+ },
+ {
+  "s": "Kurang Gula",
+  "zh": "少糖"
+ },
+ {
+  "s": "Kurang Ais",
+  "zh": "少冰"
+ },
+ {
+  "s": "Tak Nak Ais",
+  "zh": "不要冰"
+ },
+ {
+  "s": "Tanpa Gula",
+  "zh": "无糖"
+ },
+ {
+  "s": "Lebih Manis",
+  "zh": "多糖"
+ },
+ {
+  "s": "Tambah Ais",
+  "zh": "加冰"
+ },
+ {
+  "s": "Pedas",
+  "zh": "辣"
+ },
+ {
+  "s": "Kurang Pedas",
+  "zh": "少辣"
+ },
+ {
+  "s": "Tak Pedas",
+  "zh": "不辣"
+ },
+ {
+  "s": "Tidak Pedas",
+  "zh": "不辣"
+ },
+ {
+  "s": "Extra Pedas",
+  "zh": "特辣"
+ },
+ {
+  "s": "Bungkus",
+  "zh": "打包"
+ },
+ {
+  "s": "Tapau",
+  "zh": "打包"
+ },
+ {
+  "s": "Ta Pau",
+  "zh": "打包"
+ },
+ {
+  "s": "Makan Sini",
+  "zh": "堂食"
+ },
+ {
+  "s": "Makan di Sini",
+  "zh": "堂食"
+ },
+ {
+  "s": "Bawa Balik",
+  "zh": "外带"
+ },
+ {
+  "s": "Tambah Telur",
+  "zh": "加蛋"
+ },
+ {
+  "s": "Tambah Nasi",
+  "zh": "加饭"
+ },
+ {
+  "s": "Tambah Keju",
+  "zh": "加芝士"
+ },
+ {
+  "s": "Set Nasi",
+  "zh": "饭类套餐"
+ },
+ {
+  "s": "Set Makan Tengah Hari",
+  "zh": "午餐套餐"
+ },
+ {
+  "s": "Set Sarapan",
+  "zh": "早餐套餐"
+ },
+ {
+  "s": "Sarapan",
+  "zh": "早餐"
+ },
+ {
+  "s": "Makan Tengah Hari",
+  "zh": "午餐"
+ },
+ {
+  "s": "Makan Malam",
+  "zh": "晚餐"
+ },
+ {
+  "s": "Minuman",
+  "zh": "饮料"
+ },
+ {
+  "s": "Minuman Panas",
+  "zh": "热饮"
+ },
+ {
+  "s": "Minuman Sejuk",
+  "zh": "冷饮"
+ },
+ {
+  "s": "Pencuci Mulut",
+  "zh": "甜品"
+ },
+ {
+  "s": "Hidangan Utama",
+  "zh": "主菜"
+ },
+ {
+  "s": "Pembuka Selera",
+  "zh": "开胃菜"
+ },
+ {
+  "s": "Lauk Pauk",
+  "zh": "配菜"
+ },
+ {
+  "s": "Menu Hari Ini",
+  "zh": "今日菜单"
+ },
+ {
+  "s": "Hidangan Istimewa",
+  "zh": "招牌菜"
+ },
+ {
+  "s": "Menu Istimewa",
+  "zh": "特色菜单"
+ },
+ {
+  "s": "Halal",
+  "zh": "清真"
+ },
+ {
+  "s": "Ditanggung Halal",
+  "zh": "保证清真"
+ },
+ {
+  "s": "Caj Perkhidmatan",
+  "zh": "服务费"
+ },
+ {
+  "s": "Cukai Perkhidmatan",
+  "zh": "服务税"
+ },
+ {
+  "s": "SST",
+  "zh": "销售服务税（SST）"
+ },
+ {
+  "s": "Harga Termasuk Cukai",
+  "zh": "价格含税"
+ },
+ {
+  "s": "Harga Pasaran",
+  "zh": "时价"
+ },
+ {
+  "s": "Per Orang",
+  "zh": "每人"
+ },
+ {
+  "s": "Untuk 2 Orang",
+  "zh": "两人份"
+ },
+ {
+  "s": "Ayam",
+  "zh": "鸡肉"
+ },
+ {
+  "s": "Daging",
+  "zh": "牛肉"
+ },
+ {
+  "s": "Kambing",
+  "zh": "羊肉"
+ },
+ {
+  "s": "Ikan",
+  "zh": "鱼"
+ },
+ {
+  "s": "Udang",
+  "zh": "虾"
+ },
+ {
+  "s": "Sotong",
+  "zh": "鱿鱼"
+ },
+ {
+  "s": "Telur",
+  "zh": "鸡蛋"
+ }
+]

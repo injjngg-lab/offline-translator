@@ -263,6 +263,14 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("listenWhileSpeaking", true)
         set(v) = prefs.edit().putBoolean("listenWhileSpeaking", v).apply()
 
+    /**
+     * 切到其他应用、锁屏时继续听和翻译（R48，D-001B）：开始听时启动“对话进行中”前台服务（通知栏显示最新译文）。
+     * 关掉就恢复原来的：一离开对话页就停止收音。
+     */
+    var backgroundListen: Boolean
+        get() = prefs.getBoolean("backgroundListen", true)
+        set(v) = prefs.edit().putBoolean("backgroundListen", v).apply()
+
     var earlyAsr: Boolean
         get() = prefs.getBoolean("earlyAsr", true)
         set(v) = prefs.edit().putBoolean("earlyAsr", v).apply()
@@ -277,6 +285,11 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putBoolean("earlyPreview", v).apply()
 
     /** 在每句译文下面显示各步耗时（识别、翻译用了多久、用的哪个模型），排查慢的时候用 */
+    /** F4：对话中切到后台时，通知栏留一个“继续对话”入口（默认开） */
+    var continueNotice: Boolean
+        get() = prefs.getBoolean("continueNotice", true)
+        set(v) = prefs.edit().putBoolean("continueNotice", v).apply()
+
     var showTiming: Boolean
         get() = prefs.getBoolean("showTiming", false)
         set(v) = prefs.edit().putBoolean("showTiming", v).apply()

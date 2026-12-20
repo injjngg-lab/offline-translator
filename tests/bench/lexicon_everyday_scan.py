@@ -23,7 +23,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import adult_lexicon as L  # noqa: E402
 
-FILES = {"zh": "cmn", "en": "eng", "ja": "jpn", "ko": "kor", "vi": "vie", "th": "tha", "lo": "lao", "hi": "hin", "ms": "zsm"}
+FILES = {"zh": "cmn", "en": "eng", "ja": "jpn", "ko": "kor", "vi": "vie", "th": "tha", "lo": "lao", "hi": "hin", "ms": "zsm", "ar": "ara"}
+# 阿拉伯语：词前可带的连写前缀、最后一个词后可带的代词后缀（和 adult_lexicon._AR_PRE / _AR_SUF 一样，下面开头会核对）
+AR_PREFIXES = [a + b for a in ("", "\u0648", "\u0641") for b in ("", "\u0628", "\u0644", "\u0627\u0644", "\u0628\u0627\u0644", "\u0644\u0644")]
+AR_SUFFIXES = ["", "\u0646\u064a", "\u0647\u0627", "\u0647\u0645", "\u0647\u0646", "\u0646\u0627", "\u0643\u0645", "\u0643\u0646", "\u0643", "\u0647", "\u0648"]
 
 
 def load(corpus, lang):
@@ -41,7 +44,25 @@ def load(corpus, lang):
 def raw_hits(sents, lang, forms):
     """每句粗匹配到的说法（不去重叠），只返回有命中的 [(句子, [说法…])]"""
     out = []
-    if lang in L.WORD_LANGS:
+    if lang in L.AFFIX_LANGS:
+        # 阿拉伯语：每段连续的词去掉可能的前缀/后缀后查表（和 _affix_rx 一样：前缀只在第一个词前，后缀只在最后一个词后）
+        import re
+        assert all(re.fullmatch(L._AR_PRE, p) for p in AR_PREFIXES) and all(re.fullmatch(L._AR_SUF, x) for x in AR_SUFFIXES)
+        maxn = max((len(f.split()) for f in forms), default=1)
+        for s in sents:
+            toks, h = L._prep(s, lang).split(), []
+            for i in range(len(toks)):
+                for n in range(1, min(maxn, len(toks) - i) + 1):
+                    g = " ".join(toks[i:i + n])
+                    for p in AR_PREFIXES:
+                        if not g.startswith(p):
+                            continue
+                        for x in AR_SUFFIXES:
+                            if g.endswith(x) and len(g) > len(p) + len(x) and g[len(p):len(g) - len(x)] in forms:
+                                h.append(g[len(p):len(g) - len(x)])
+            if h:
+                out.append((s, h))
+    elif lang in L.WORD_LANGS:
         maxn = max((len(f.split()) for f in forms), default=1)
         for s in sents:
             toks, h = L._prep(s, lang).split(), []

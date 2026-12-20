@@ -3,7 +3,7 @@ name: 中文↔五语文本翻译基准（FLEURS 人工参考）
 # 推送 tests/mt_fleurs/run.txt 触发；报告上传 release speech-e2e：mt-fleurs-<label>-report.md / -summary.json / -items.jsonl（逐条）
 on:
   push:
-    branches: [ claude/project-thread-t4vosp ]
+    branches: [ claude/project-thread-t4vosp, claude/project-thread-nozz0h ]
     paths: [ 'tests/mt_fleurs/run.txt' ]
   workflow_dispatch:
 permissions: { contents: write }
@@ -171,7 +171,7 @@ jobs:
                   build-q/bin/llama-quantize $extra src.gguf model.gguf $QT $(nproc) | tail -3
                   rm -f src.gguf; [ -s model.gguf ] || { echo "量化失败"; exit 1; }
                   echo "量化来源：$QT ← $from（$url）" >> "$GITHUB_STEP_SUMMARY" ;;
-                *) curl -fsSL --retry 5 -o model.gguf "https://huggingface.co/$f" ;;
+                *) { curl -fsSL --retry 5 -o model.gguf "https://huggingface.co/$f" || curl -fsSL --retry 5 -H "Authorization: Bearer $HF_TOKEN" -o model.gguf "https://huggingface.co/$f"; } ;;
               esac
               if [ -n "$DR" ]; then
                 ND=${DR##*.}; DQ=${DR%.*}; [ "$ND" = "$DR" ] && { ND=3; DQ=$DR; }
