@@ -1169,6 +1169,28 @@
    }
   },
   {
+   "round": "D-017F",
+   "date": "2026-12-20",
+   "source": "ci-emulator",
+   "commit": "5202d3c",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "typed_first_token_cold_ms": {
+     "value": 764.9,
+     "unit": "ms"
+    },
+    "typed_first_token_prepared_ms": {
+     "value": 236.9,
+     "unit": "ms"
+    },
+    "file_decode_ms_per_s": {
+     "value": 31.8,
+     "unit": "ms"
+    }
+   }
+  },
+  {
    "round": "D-001P",
    "date": "2026-12-20",
    "source": "host-ocr",

@@ -85,6 +85,8 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.filled.AudioFile
+import androidx.compose.material.icons.filled.Summarize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -155,6 +157,9 @@ fun ConversationScreen(
     onOpenSettings: () -> Unit,
     onOpenHistory: () -> Unit = {},
     onOpenPhoto: () -> Unit = {},
+    launch: com.offlinetranslator.app.launch.LaunchAction? = null,
+    onLaunchConsumed: () -> Unit = {},
+    onOpenFile: () -> Unit = {},
 ) {
     val state by controller.state.collectAsState()
     var myLang by remember { mutableStateOf(controller.settings.myLang) }
@@ -164,6 +169,10 @@ fun ConversationScreen(
     var toast by remember { mutableStateOf<String?>(null) }
     var cardFor by remember { mutableStateOf<Message?>(null) }
     var editFor by remember { mutableStateOf<Message?>(null) }
+    // F1 打字翻译 / F3 常用句（null = 没打开；打字框的字符串是预填内容）
+    var typeWith by remember { mutableStateOf<String?>(null) }
+    var phrasesOpen by remember { mutableStateOf(false) }
+    var summaryOpen by remember { mutableStateOf(false) }
     val missing = remember(myLang, partnerLang) { controller.missingPacks() }
     // 选了高质量档却在用标准翻译模型：挂一条提示，点一下重试
     val mtStatus by com.offlinetranslator.app.mt.MtStatus.state.collectAsState()
@@ -177,6 +186,23 @@ fun ConversationScreen(
         controller.settings.partnerLang = partnerLang
         controller.onLanguagesChanged()
         autoOn = controller.autoMode
+    }
+
+    // F4 一键开始：桌面小组件、快捷开关、长按图标、通知栏带进来的动作（App 已在前台，可以直接开麦）
+    LaunchedEffect(launch) {
+        val a = launch ?: return@LaunchedEffect
+        onLaunchConsumed()
+        when (a) {
+            com.offlinetranslator.app.launch.LaunchAction.LISTEN -> {
+                val listening = state.autoListening || state.activeSide != null
+                if (!listening) {
+                    if (missing.isNotEmpty()) onOpenModels() else controller.startListening(if (controller.autoMode) null else Side.ME)
+                }
+            }
+            com.offlinetranslator.app.launch.LaunchAction.TYPE -> typeWith = ""
+            com.offlinetranslator.app.launch.LaunchAction.PHRASES -> phrasesOpen = true
+            com.offlinetranslator.app.launch.LaunchAction.OPEN -> {}
+        }
     }
 
     LaunchedEffect(state.notice) {
@@ -254,6 +280,8 @@ fun ConversationScreen(
                 toast = if (flip) "面对面模式：上半屏倒过来给对方看" else "自己用模式：对话占满整屏，按钮在底部"
             },
             onClear = { controller.clear() },
+            onOpenFile = onOpenFile,
+            onSummary = { summaryOpen = true },
             onOpenModels = onOpenModels,
             onOpenSettings = onOpenSettings,
             onOpenHistory = onOpenHistory,
@@ -261,7 +289,8 @@ fun ConversationScreen(
         )
     }
 
-    CompositionLocalProvider(LocalEditSource provides { m: Message -> editFor = m }) {
+    val quickTools = remember { QuickTools(onType = { typeWith = "" }, onPhrases = { phrasesOpen = true }) }
+    CompositionLocalProvider(LocalEditSource provides { m: Message -> editFor = m }, LocalQuickTools provides quickTools) {
     Box(Modifier.fillMaxSize().background(AppColors.Background)) {
         if (!flip) {
             // 自己用：对话记录占满整屏，底部一条操作栏（自动模式一个按钮，轮流模式两个并排按钮）
@@ -340,6 +369,25 @@ fun ConversationScreen(
             message = live, flip = flip,
             onReplay = { controller.replay(live) },
             onDismiss = { cardFor = null },
+        )
+    }
+    typeWith?.let { initial ->
+        LaunchedEffect(Unit) { controller.prepareTyping() }
+        TextInputDialog(
+            myLang = myLang, partnerLang = partnerLang, initial = initial,
+            onSend = { side, text -> typeWith = null; controller.submitText(side, text) },
+            onDismiss = { typeWith = null },
+        )
+    }
+    if (summaryOpen) {
+        SummaryDialog(controller, onDismiss = { summaryOpen = false })
+    }
+    if (phrasesOpen) {
+        PhrasebookDialog(
+            myLang = myLang, partnerLang = partnerLang, history = controller.historyStore,
+            onPick = { src, dst -> phrasesOpen = false; controller.addPhrase(Side.ME, src, dst) },
+            onReplayHistory = { text, lang -> controller.replayText(text, lang, Side.ME) },
+            onDismiss = { phrasesOpen = false },
         )
     }
     editFor?.let { m ->
@@ -437,6 +485,8 @@ private fun ControlBar(
     onAuto: (Boolean) -> Unit,
     onFlip: () -> Unit,
     onClear: () -> Unit,
+    onOpenFile: () -> Unit = {},
+    onSummary: () -> Unit = {},
     onOpenModels: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenHistory: () -> Unit = {},
@@ -497,6 +547,10 @@ private fun ControlBar(
                     onClick = { menu = false; onOpenHistory() })
                 DropdownMenuItem(text = { Text("拍照翻译") }, leadingIcon = { Icon(Icons.Filled.PhotoCamera, null) },
                     onClick = { menu = false; onOpenPhoto() })
+                DropdownMenuItem(text = { Text("对话摘要") }, leadingIcon = { Icon(Icons.Filled.Summarize, null) },
+                    onClick = { menu = false; onSummary() })
+                DropdownMenuItem(text = { Text("翻译录音/视频") }, leadingIcon = { Icon(Icons.Filled.AudioFile, null) },
+                    onClick = { menu = false; onOpenFile() })
                 DropdownMenuItem(text = { Text("模型管理") }, leadingIcon = { Icon(Icons.Filled.Download, null) },
                     onClick = { menu = false; onOpenModels() })
                 DropdownMenuItem(text = { Text("设置") }, leadingIcon = { Icon(Icons.Filled.Settings, null) },
@@ -736,16 +790,18 @@ private fun SoloLayout(
                         color = if (micState == MicState.IDLE) AppColors.TextDim else AppColors.Me,
                     )
                 }
-                MicButton(
-                    state = micState, hearing = state.hearingSpeech, level = state.level,
-                    accent = AppColors.Me, reduceMotion = reduceMotion,
-                    description = when (micState) {
-                        MicState.SPEAKING -> "停止朗读并开始说话"
-                        MicState.LISTENING -> "停止聆听"
-                        MicState.IDLE -> "开始自动翻译"
-                    },
-                    onClick = { onMic(Side.ME) },
-                )
+                MicWithTools(show = true) {
+                    MicButton(
+                        state = micState, hearing = state.hearingSpeech, level = state.level,
+                        accent = AppColors.Me, reduceMotion = reduceMotion,
+                        description = when (micState) {
+                            MicState.SPEAKING -> "停止朗读并开始说话"
+                            MicState.LISTENING -> "停止聆听"
+                            MicState.IDLE -> "开始自动翻译"
+                        },
+                        onClick = { onMic(Side.ME) },
+                    )
+                }
                 AnimatedVisibility(visible = micState == MicState.SPEAKING) {
                     Text(
                         "只停止朗读", fontSize = AppType.caption, color = AppColors.TextDim,
@@ -771,6 +827,7 @@ private fun SoloLayout(
                         reduceMotion = reduceMotion, onClick = { onMic(Side.ME) },
                     )
                 }
+                ToolRow()
             }
         }
     }
@@ -985,16 +1042,19 @@ private fun Pane(
                         textAlign = TextAlign.Center, maxLines = 2,
                     )
                 }
-                MicButton(
-                    state = micState, hearing = state.hearingSpeech, level = state.level,
-                    accent = accent, reduceMotion = reduceMotion,
-                    description = when (micState) {
-                        MicState.SPEAKING -> "停止朗读并开始说话"
-                        MicState.LISTENING -> "停止聆听"
-                        MicState.IDLE -> if (auto) "开始自动翻译" else "开始说话"
-                    },
-                    onClick = onMic,
-                )
+                // 我这半屏的大按钮两边是“打字”“常用句”；倒过来给对方看的那半屏不放
+                MicWithTools(show = side == Side.ME && !rotated) {
+                    MicButton(
+                        state = micState, hearing = state.hearingSpeech, level = state.level,
+                        accent = accent, reduceMotion = reduceMotion,
+                        description = when (micState) {
+                            MicState.SPEAKING -> "停止朗读并开始说话"
+                            MicState.LISTENING -> "停止聆听"
+                            MicState.IDLE -> if (auto) "开始自动翻译" else "开始说话"
+                        },
+                        onClick = onMic,
+                    )
+                }
             }
         }
     }

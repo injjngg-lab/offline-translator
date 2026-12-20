@@ -552,6 +552,48 @@ class OnDeviceTest {
     }
 
     /** 各种界面状态截图，CI 收集后上传，用来检查界面效果 */
+    /**
+     * 拓展功能第一批/第二批（D-017F）：打字翻译走完整翻译链路进气泡；常用句直接进气泡；
+     * 录音文件翻译：系统解码 wav → 说话检测切句 → 识别 → 翻译（选中文字翻译用的同一个 translateDetached）。
+     */
+    @Test
+    fun h2_extraFeatures() = runBlocking {
+        val c = app.controller
+        c.clear()
+        c.submitText(Side.ME, "请问最近的地铁站在哪里？")
+        withTimeout(180_000) {
+            while (c.state.value.messages.lastOrNull()?.status.let { it != MsgStatus.DONE && it != MsgStatus.FAILED }) delay(100)
+        }
+        val typed = c.state.value.messages.last()
+        log("TYPED '${typed.source}' -> '${typed.translation}' error=${typed.error}")
+        assertEquals(typed.error, MsgStatus.DONE, typed.status)
+        assertEquals(Lang.ZH, typed.fromLang)
+        assertTrue(typed.translation.any { it in 'a'..'z' })
+
+        c.addPhrase(Side.ME, "谢谢", "Thank you.")
+        val phrase = c.state.value.messages.last()
+        assertEquals("Thank you.", phrase.translation)
+        assertEquals(MsgStatus.DONE, phrase.status)
+
+        val wav = File(src, "en.wav")
+        if (!wav.exists()) return@runBlocking
+        val copy = File(app.cacheDir, "file-test.wav").also { wav.copyTo(it, overwrite = true) }
+        val t0 = System.currentTimeMillis()
+        val decoded = com.offlinetranslator.app.file.AudioFileDecoder.decode(app, android.net.Uri.fromFile(copy))
+        val ref = readWav16k(wav)
+        log("FILE decode ${System.currentTimeMillis() - t0} ms: ${decoded.samples.size} vs wav ${ref.size}")
+        assertTrue("解码长度对不上", kotlin.math.abs(decoded.samples.size - ref.size) < 1600)
+        val pieces = com.offlinetranslator.app.file.FileSegmenter.segment(c.vadModelPath()!!, decoded.samples)
+        assertTrue("没切出句子", pieces.isNotEmpty())
+        val (lang, heard) = c.recognizeClip(Lang.EN, pieces.maxByOrNull { it.samples.size }!!.samples)
+        val zh = c.translateDetached(heard, lang, Lang.ZH) {}
+        log("FILE ${pieces.size} 句，'$heard' -> '$zh'，共 ${System.currentTimeMillis() - t0} ms")
+        assertTrue(heard.isNotBlank())
+        assertTrue(zh.any { it in '一'..'鿿' })
+        copy.delete()
+        c.clear()
+    }
+
     @Test
     fun i_screenshots() {
         val dir = File(ci, "shots").apply { mkdirs() }
