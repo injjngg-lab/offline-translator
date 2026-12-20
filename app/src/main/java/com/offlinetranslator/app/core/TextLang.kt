@@ -2,7 +2,7 @@ package com.offlinetranslator.app.core
 
 /**
  * 打字/粘贴/选中文字时猜是哪种语言（F1、F2，12-20）。只看文字用的字母表，不跑模型，瞬间出结果：
- * - 泰文、老挝文、天城文（印地）、韩文各有自己的字母，一看就知道；
+ * - 泰文、老挝文、天城文（印地）、韩文、阿拉伯文各有自己的字母，一看就知道；
  * - 有假名的是日语；只有汉字的是中文（日语纯汉字短句会当成中文，界面上可以一点改方向）；
  * - 拉丁字母：带越南语特有声调字母的是越南语；英语和马来语分不开，按 [prefer] 里排在前面的那个（通常是当前对方语言）。
  * 猜不出（全是数字、符号）返回 null。
@@ -19,7 +19,7 @@ object TextLang {
     )
 
     fun guess(text: String, prefer: List<Lang> = emptyList()): Lang? {
-        var han = 0; var kana = 0; var hangul = 0; var thai = 0; var lao = 0; var deva = 0; var latin = 0
+        var han = 0; var kana = 0; var hangul = 0; var thai = 0; var lao = 0; var deva = 0; var arab = 0; var latin = 0
         for (ch in text) {
             val c = ch.code
             when {
@@ -29,17 +29,18 @@ object TextLang {
                 c in 0x0E00..0x0E7F -> thai++
                 c in 0x0E80..0x0EFF -> lao++
                 c in 0x0900..0x097F -> deva++
+                c in 0x0600..0x06FF || c in 0x0750..0x077F || c in 0x08A0..0x08FF || c in 0xFB50..0xFDFF || c in 0xFE70..0xFEFF -> arab++
                 ch.isLetter() && c < 0x2000 -> latin++
             }
         }
         val scripts = listOf(
-            Lang.TH to thai, Lang.LO to lao, Lang.HI to deva, Lang.KO to hangul,
+            Lang.TH to thai, Lang.LO to lao, Lang.HI to deva, Lang.KO to hangul, Lang.AR to arab,
         )
         val best = scripts.maxByOrNull { it.second }!!
-        val nonLatin = thai + lao + deva + hangul + han + kana
+        val nonLatin = thai + lao + deva + hangul + arab + han + kana
         if (nonLatin == 0 && latin == 0) return null
         // 一个汉字/假名/泰文字母大致抵一个拉丁单词：日语里夹 WeChat、中文里夹 Hilton 时按非拉丁那种算
-        val latinWords = if (latin == 0) 0 else Regex("[\\p{L}&&[^\\u0E00-\\u0EFF\\u0900-\\u097F\\u3040-\\u30FF\\u4E00-\\u9FFF\\uAC00-\\uD7AF]]+")
+        val latinWords = if (latin == 0) 0 else Regex("[\\p{L}&&[^\\u0E00-\\u0EFF\\u0900-\\u097F\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\u3040-\\u30FF\\u4E00-\\u9FFF\\uAC00-\\uD7AF]]+")
             .findAll(text).count()
         if (nonLatin > 0 && nonLatin >= latinWords) {
             if (kana > 0 && kana * 10 >= (han + kana)) return Lang.JA

@@ -28,7 +28,7 @@ class PhrasebookTest {
 
     @Test fun scriptMatchesLanguage() {
         // 有独立字母的语言：每句都要被认成那种语言（防止老挝语混进泰文字母、印地语写成拉丁字母等）
-        val strict = listOf(Lang.ZH, Lang.JA, Lang.KO, Lang.TH, Lang.LO, Lang.HI)
+        val strict = listOf(Lang.ZH, Lang.JA, Lang.KO, Lang.TH, Lang.LO, Lang.HI, Lang.AR)
         val bad = mutableListOf<String>()
         for (p in cats.flatMap { it.items }) for (l in strict) {
             val g = TextLang.guess(p.text(l), listOf(l))
