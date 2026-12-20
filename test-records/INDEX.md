@@ -4,6 +4,9 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-20 11:25 | speech-e2e | [mt-fleurs-ar3j-items.jsonl.gz](speech-e2e/mt-fleurs-ar3j-items.jsonl.gz) | 逐条结果 | 79 KB |
+| 2026-12-20 11:25 | speech-e2e | [mt-fleurs-ar3j-report.md](speech-e2e/mt-fleurs-ar3j-report.md) | 报告 | 6 KB |
+| 2026-12-20 11:25 | speech-e2e | [mt-fleurs-ar3j-summary.json](speech-e2e/mt-fleurs-ar3j-summary.json) | 汇总 | 0 KB |
 | 2026-12-20 11:07 | arabic-bench | [items-asr-sirocco-int8-pad.jsonl.gz](arabic-bench/items-asr-sirocco-int8-pad.jsonl.gz) | 逐条结果 | 174 KB |
 | 2026-12-20 11:07 | arabic-bench | [report-asr-sirocco-int8-pad.md](arabic-bench/report-asr-sirocco-int8-pad.md) | 报告 | 4 KB |
 | 2026-12-20 10:55 | arabic-bench | [items-asr-cohere-ar-pad.jsonl.gz](arabic-bench/items-asr-cohere-ar-pad.jsonl.gz) | 逐条结果 | 172 KB |

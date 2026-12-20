@@ -2302,6 +2302,21 @@
   "size": 1522,
   "updated_at": "2026-12-20T08:04:54Z"
  },
+ "speech-e2e/mt-fleurs-ar3j-items.jsonl": {
+  "file": "mt-fleurs-ar3j-items.jsonl.gz",
+  "size": 79130,
+  "updated_at": "2026-12-20T11:25:28Z"
+ },
+ "speech-e2e/mt-fleurs-ar3j-report.md": {
+  "file": "mt-fleurs-ar3j-report.md",
+  "size": 6759,
+  "updated_at": "2026-12-20T11:25:28Z"
+ },
+ "speech-e2e/mt-fleurs-ar3j-summary.json": {
+  "file": "mt-fleurs-ar3j-summary.json",
+  "size": 756,
+  "updated_at": "2026-12-20T11:25:28Z"
+ },
  "speech-e2e/mt-fleurs-b1fast-items.jsonl": {
   "file": "mt-fleurs-b1fast-items.jsonl.gz",
   "size": 2262666,
