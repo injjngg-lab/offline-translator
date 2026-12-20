@@ -44,7 +44,11 @@ slug = "ot-gpu-check"
     "id": f"{user}/{slug}", "title": slug, "code_file": "gpu_hello.py", "language": "python",
     "kernel_type": "script", "is_private": True, "enable_gpu": True, "enable_internet": True,
     "dataset_sources": [], "competition_sources": [], "kernel_sources": []}))
-if run("kaggle", "kernels", "push", "-p", str(kd)).returncode != 0:
+r = run("kaggle", "kernels", "push", "-p", str(kd))
+out = (r.stdout + r.stderr).lower()
+if r.returncode != 0 or "error" in out:  # 新版命令行推失败时退出码也是 0
+    if "too new" in out:
+        sys.exit("登录成功，但 Kaggle 说账号太新、暂时不让跑笔记本：过一段时间再试")
     sys.exit("推笔记本失败")
 for i in range(60):
     time.sleep(20)
