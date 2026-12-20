@@ -185,32 +185,55 @@ def cohere(d):
 class _CoherePad:
     """sherpa-onnx Cohere v1 解码最多出“每秒音频 6 个词元”（offline-cohere-transcribe-greedy-search-decoder.cc，
     v2 才放到 12），阿拉伯语方言说得密，近一半句子后半截被截掉。sherpa 没开关，App 用的 2.0.4 也一样。
-    办法：出满上限（=被截）就在音频后面补一段极轻的底噪重解，补到上限翻倍（再截再翻倍，最多 4 倍长），
-    没被截的句子不多花时间。App 的 SpeechRecognizer 用同一规则（COHERE_RETRY）。"""
+    办法：估计出满上限（=被截）就在音频后面补一段极轻的底噪重解，补到上限翻倍（再截再翻倍，最多 4 倍长），
+    没被截的句子不多花时间。result.tokens 拿不到（阿拉伯字被拆成半个字节的词元，Python/JNI 转字符串会出错），
+    所以按 tokens.txt 对识别文字做最长匹配数词元。App 的 asr/CohereCap.kt 用同一规则。"""
 
     def __init__(self, d):
         self.r = cohere(d)
+        self.vocab = set()
+        for line in open(f(d, "tokens.txt"), encoding="utf-8"):
+            parts = line.rstrip("\n").rsplit(" ", 1)
+            if len(parts) == 2 and parts[0]:
+                self.vocab.add(parts[0])
+        self.maxlen = max(len(v) for v in self.vocab)
         self.retries = 0
         self.n = 0
+
+    def count(self, text):
+        t = "\u2581" + "\u2581".join(text.split())
+        i = n = 0
+        while i < len(t):
+            for L in range(min(self.maxlen, len(t) - i), 0, -1):
+                if t[i:i + L] in self.vocab:
+                    i += L
+                    n += 1
+                    break
+            else:
+                n += len(t[i].encode("utf-8"))
+                i += 1
+        return n
+
+    @staticmethod
+    def truncated(tokens, samples):
+        return tokens >= int(samples / 160 / 100.0 * 6) * 0.85 - 1
 
     def _run(self, wav):
         s = self.r.create_stream()
         s.accept_waveform(16000, wav)
         self.r.decode_stream(s)
-        return s.result
+        return s.result.text
 
     def transcribe_wav(self, wav):
         self.n += 1
-        res = self._run(wav)
-        cap = int(len(wav) / 160 / 100.0 * 6)
+        text = self._run(wav)
         k = 1
-        while len(res.tokens) >= cap - 1 and k < 4:
+        while self.truncated(self.count(text), len(wav) * k) and k < 4:
             k *= 2
             pad = (np.random.RandomState(0).randn(len(wav) * (k - 1)) * 1e-4).astype(np.float32)
-            res = self._run(np.concatenate([wav, pad]))
-            cap = int(len(wav) * k / 160 / 100.0 * 6)
+            text = self._run(np.concatenate([wav, pad]))
             self.retries += 1
-        return res.text
+        return text
 
 
 class _Sirocco:

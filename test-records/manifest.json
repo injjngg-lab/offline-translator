@@ -752,6 +752,11 @@
   "size": 164192,
   "updated_at": "2026-12-20T08:34:21Z"
  },
+ "arabic-bench/items-asr-cohere-ar-pad.jsonl": {
+  "file": "items-asr-cohere-ar-pad.jsonl.gz",
+  "size": 59230,
+  "updated_at": "2026-12-20T10:25:13Z"
+ },
  "arabic-bench/items-asr-cohere-ar.jsonl": {
   "file": "items-asr-cohere-ar.jsonl.gz",
   "size": 164106,
@@ -771,6 +776,11 @@
   "file": "items-asr-cohere2-full-204.jsonl.gz",
   "size": 176688,
   "updated_at": "2026-12-20T08:57:47Z"
+ },
+ "arabic-bench/items-asr-cohere2-full-pad.jsonl": {
+  "file": "items-asr-cohere2-full-pad.jsonl.gz",
+  "size": 29242,
+  "updated_at": "2026-12-20T10:19:58Z"
  },
  "arabic-bench/items-asr-cohere2-full.jsonl": {
   "file": "items-asr-cohere2-full.jsonl.gz",
@@ -806,6 +816,11 @@
   "file": "items-asr-sirocco-greedy.jsonl.gz",
   "size": 187715,
   "updated_at": "2026-12-20T08:58:22Z"
+ },
+ "arabic-bench/items-asr-sirocco-int8-pad.jsonl": {
+  "file": "items-asr-sirocco-int8-pad.jsonl.gz",
+  "size": 30384,
+  "updated_at": "2026-12-20T10:24:21Z"
  },
  "arabic-bench/items-asr-sirocco-onnx-fp32.jsonl": {
   "file": "items-asr-sirocco-onnx-fp32.jsonl.gz",
@@ -844,6 +859,11 @@
   "size": 181138,
   "updated_at": "2026-12-20T08:51:24Z"
  },
+ "arabic-bench/items-asr-sporer-nano-pad.jsonl": {
+  "file": "items-asr-sporer-nano-pad.jsonl.gz",
+  "size": 29030,
+  "updated_at": "2026-12-20T10:18:20Z"
+ },
  "arabic-bench/items-asr-wturbo-ar.jsonl": {
   "file": "items-asr-wturbo-ar.jsonl.gz",
   "size": 172004,
@@ -876,6 +896,11 @@
   "size": 3782,
   "updated_at": "2026-12-20T08:34:21Z"
  },
+ "arabic-bench/report-asr-cohere-ar-pad.md": {
+  "file": "report-asr-cohere-ar-pad.md",
+  "size": 4820,
+  "updated_at": "2026-12-20T10:25:13Z"
+ },
  "arabic-bench/report-asr-cohere-ar.md": {
   "file": "report-asr-cohere-ar.md",
   "size": 3772,
@@ -895,6 +920,11 @@
   "file": "report-asr-cohere2-full-204.md",
   "size": 4188,
   "updated_at": "2026-12-20T08:57:47Z"
+ },
+ "arabic-bench/report-asr-cohere2-full-pad.md": {
+  "file": "report-asr-cohere2-full-pad.md",
+  "size": 5234,
+  "updated_at": "2026-12-20T10:19:58Z"
  },
  "arabic-bench/report-asr-cohere2-full.md": {
   "file": "report-asr-cohere2-full.md",
@@ -930,6 +960,11 @@
   "file": "report-asr-sirocco-greedy.md",
   "size": 4440,
   "updated_at": "2026-12-20T08:58:22Z"
+ },
+ "arabic-bench/report-asr-sirocco-int8-pad.md": {
+  "file": "report-asr-sirocco-int8-pad.md",
+  "size": 5047,
+  "updated_at": "2026-12-20T10:24:21Z"
  },
  "arabic-bench/report-asr-sirocco-onnx-fp32.md": {
   "file": "report-asr-sirocco-onnx-fp32.md",
@@ -967,6 +1002,11 @@
   "file": "report-asr-sporer-nano-int8.md",
   "size": 4274,
   "updated_at": "2026-12-20T08:51:23Z"
+ },
+ "arabic-bench/report-asr-sporer-nano-pad.md": {
+  "file": "report-asr-sporer-nano-pad.md",
+  "size": 5165,
+  "updated_at": "2026-12-20T10:18:20Z"
  },
  "arabic-bench/report-asr-wturbo-ar.md": {
   "file": "report-asr-wturbo-ar.md",
