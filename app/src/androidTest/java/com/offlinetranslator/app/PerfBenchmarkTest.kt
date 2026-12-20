@@ -564,6 +564,57 @@ class PerfBenchmarkTest {
         writeResults()
     }
 
+    /**
+     * D-019：成人语境里分成几段翻的长句（真机反馈过的中文原句），各段共用一份术语（提示词开头一样、接着用 KV 缓存）开/关比较。
+     * 开和关的区别只在术语怎么放，翻译模型、分段都一样。
+     */
+    @Test
+    fun c4_adultPieces() = runBlocking {
+        phase("mt-adult-pieces")
+        if (com.offlinetranslator.app.mt.TermGlossary.current == null) com.offlinetranslator.app.mt.TermGlossary.load(app)
+        val lines = listOf(
+            "是不是爸爸的小母狗，你个小骚货啊，爽不爽，爸爸操了你这骚逼操的爽不爽嗯，想不想要想不想要爸爸的大鸡巴，爸爸的鸡巴爽不爽啊。",
+            "30分钟的套餐包含什么服务，能不能操你的逼有口交吗？是裸口还是带套口能口爆吗？",
+            "滴蜡能不能用鞭子抽，能不能无套内射，能不能射到逼里能不能不带套射？",
+        )
+        val mt = OfflineTranslator(app.models, app.settings)
+        mt.ensureLoaded()
+        val AC = com.offlinetranslator.app.mt.AdultContext
+        val saved = OfflineTranslator.SHARED_TERMS
+        val savedAlways = AC.always
+        try {
+            AC.always = true
+            mt.translateStreaming("你好。", Lang.ZH, Lang.EN) {}
+            val res = HashMap<Boolean, Pair<ArrayList<Double>, ArrayList<Double>>>()
+            repeat(2) {
+                for (on in listOf(false, true)) {
+                    OfflineTranslator.SHARED_TERMS = on
+                    val (firsts, totals) = res.getOrPut(on) { ArrayList<Double>() to ArrayList() }
+                    for (line in lines) {
+                        val t0 = System.nanoTime()
+                        val firstAt = AtomicLong(0L)
+                        val out = mt.translateStreaming(line, Lang.ZH, Lang.EN) { if (it.isNotBlank()) firstAt.compareAndSet(0L, System.nanoTime()) }
+                        totals.add((System.nanoTime() - t0) / 1e6)
+                        firstAt.get().takeIf { it != 0L }?.let { firsts.add((it - t0) / 1e6) }
+                        assertTrue("译文为空：$line", out.isNotBlank())
+                    }
+                }
+            }
+            for (on in listOf(false, true)) {
+                val (firsts, totals) = res.getValue(on)
+                val tag = if (on) "on" else "off"
+                if (firsts.isNotEmpty()) record("mt_adult_pieces_${tag}_first_token_ms", "ms", firsts, "成人长句分段翻译、各段共用术语${if (on) "开" else "关"}：首字")
+                record("mt_adult_pieces_${tag}_total_ms", "ms", totals, "成人长句分段翻译、各段共用术语${if (on) "开" else "关"}：整句（3 句真机反馈原句）")
+            }
+        } finally {
+            OfflineTranslator.SHARED_TERMS = saved
+            AC.always = savedAlways
+            AC.reset()
+            mt.release()
+        }
+        writeResults()
+    }
+
     @Test
     fun d_speechSynthesis() {
         phase("tts")
