@@ -1,0 +1,22 @@
+name: Kaggle 显卡自检
+
+on:
+  push:
+    paths: [ 'tests/kaggle/run-check.txt' ]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q -U kaggle
+      - name: 登录并在 Kaggle 跑 GPU 小笔记本
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_JSON: ${{ secrets.KAGGLE_JSON }}
+          KAGGLE_USERNAME: ${{ vars.KAGGLE_USERNAME }}
+        run: python3 tests/kaggle/check.py
