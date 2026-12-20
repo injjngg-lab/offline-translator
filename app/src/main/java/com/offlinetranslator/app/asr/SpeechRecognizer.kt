@@ -245,7 +245,22 @@ class SpeechRecognizer(
 
     @Synchronized
     fun preload(lang: Lang) {
-        runCatching { recognizerFor(effectivePackFor(lang)) }
+        // D-012L 提速：主模型 + 按信噪比/档位会切到的备用模型都先加载，并各识别半秒静音预热——
+        // 模型权重是用到才从存储读进内存的，以前备用模型（老挝文模型、普通话高质量档的 SenseVoice、英语抗噪档）
+        // 第一次被切到的那句要多等加载+首次推理（老挝文模型 292 MB）。
+        (listOf(effectivePackFor(lang)) + alternatesFor(lang)).distinctBy { it.id }.forEach { p ->
+            runCatching { decode(p, FloatArray(AudioCapture.SAMPLE_RATE / 2)) }
+        }
+    }
+
+    /** 这种语言在当前档位可能被切到的备用识别模型（见 [quietPackFor]、[routed]），只列已下载的 */
+    private fun alternatesFor(lang: Lang): List<ModelPack> {
+        val out = mutableListOf<ModelPack>()
+        ModelCatalog.quietAsrPackFor(lang)?.let { out += it }
+        val p = effectivePackFor(lang)
+        if (lang == Lang.ZH && tier() == QualityTier.HIGH && p.id == ModelCatalog.ASR_KO_QWEN3.id) out += ModelCatalog.ASR_SENSEVOICE
+        if (lang == Lang.EN && tier() == QualityTier.STANDARD && p.id == ModelCatalog.ASR_EN_VNX.id) out += ModelCatalog.ASR_SENSEVOICE
+        return out.filter { models.isInstalled(it) }
     }
 
     /** 自动模式预加载：除两种语言各自的模型外，还要加载负责判断语种的 SenseVoice */
