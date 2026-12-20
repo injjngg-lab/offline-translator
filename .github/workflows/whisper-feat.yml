@@ -1,0 +1,50 @@
+name: 耳语判断特征（有音高帧占比）
+# D-012L W3：真耳语（EARS/Expresso/AISHELL6）和整链路录音各声学条件上算“有音高帧占比”，定耳语判断门槛、看正常说话误判。
+# 推送 tests/speech_e2e/run-wfeat.txt 触发；报告在产物 whisper-feat。
+on:
+  push:
+    branches: [ claude/project-thread-t4vosp ]
+    paths: [ 'tests/speech_e2e/run-wfeat.txt' ]
+  workflow_dispatch:
+permissions: { contents: read }
+env:
+  GH_TOKEN: ${{ github.token }}
+  REL: speech-e2e
+jobs:
+  feat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy scipy soundfile pypinyin jieba huggingface_hub "datasets<4" librosa
+      - name: 真耳语数据
+        env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
+        run: |
+          python3 tests/speech_e2e/whisper_real.py fetch --src ears --n 12 --out data
+          python3 tests/speech_e2e/whisper_real.py fetch --src expresso --n 100 --out data
+          python3 tests/speech_e2e/whisper_real.py fetch --src aishell6 --n 10 --out data
+      - name: 整链路录音和噪声库
+        run: |
+          mkdir -p e2e/real e2e/synth
+          for L in zh en; do
+            gh release download $REL -R ${{ github.repository }} -p "real-$L.tar.gz" -D e2e && tar xzf e2e/real-$L.tar.gz -C e2e/real && rm e2e/real-$L.tar.gz
+            if gh release download $REL -R ${{ github.repository }} -p "synth-$L.tar.gz" -D e2e; then tar xzf e2e/synth-$L.tar.gz -C e2e/synth && rm e2e/synth-$L.tar.gz; fi
+          done
+          gh release download $REL -R ${{ github.repository }} -p noise-bank.tar.gz -D . && tar xzf noise-bank.tar.gz && rm noise-bank.tar.gz
+      - name: 算特征
+        env: { NOISE_BANK: noise }
+        run: |
+          python3 tests/speech_e2e/whisper_real.py feat --data data --limit 400 --e2e e2e --e2e-n 300 --out wfeat.jsonl
+          python3 tests/speech_e2e/whisper_real.py feat_report wfeat.jsonl > whisper-feat.md
+          cat whisper-feat.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: whisper-feat
+          path: |
+            wfeat.jsonl
+            whisper-feat.md
+          retention-days: 30
+          if-no-files-found: ignore

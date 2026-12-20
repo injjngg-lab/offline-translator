@@ -217,6 +217,36 @@ def estimate_levels(x, frame=400):
     return round(float(10 * np.log10(hi)), 2), round(float(10 * np.log10(lo)), 2)
 
 
+def voiced_ratio(x, frame=512, hop=256, lo_lag=40, hi_lag=200, rel_db=25.0, thr=0.45):
+    """D-012L（W3）：说话部分里有音高（声带振动）的帧占比。耳语声带不振动，占比很低；正常说话（含外放/嘈杂）高。
+    帧 32 ms、跳 16 ms；说话帧 = 帧能量不低于最响 10% 帧能量减 rel_db；有音高 = 去均值后归一化自相关
+    在 80–400 Hz（滞后 40–200 点）的最大值 ≥ thr。说话帧不到 5 个返回 None。"""
+    import numpy as np
+    x = np.asarray(x, dtype=np.float64)
+    n = 1 + (len(x) - frame) // hop if len(x) >= frame else 0
+    if n < 5:
+        return None
+    idx = np.arange(frame)[None, :] + hop * np.arange(n)[:, None]
+    F = x[idx]
+    F = F - F.mean(axis=1, keepdims=True)
+    e = (F ** 2).mean(axis=1) + 1e-12
+    top = np.percentile(e, 90)
+    sp = e >= top * 10 ** (-rel_db / 10)
+    if sp.sum() < 5:
+        return None
+    voiced = 0
+    for f in F[sp]:
+        r0 = float(f @ f) + 1e-12
+        best = 0.0
+        for L in range(lo_lag, hi_lag + 1):
+            a, b = f[:-L], f[L:]
+            c = float(a @ b) / (np.sqrt(float(a @ a) * float(b @ b)) + 1e-12)
+            if c > best:
+                best = c
+        voiced += best >= thr
+    return round(voiced / int(sp.sum()), 3)
+
+
 def quiet_pack(lang, x, tier="standard"):
     """这一段录音安静（估出信噪比 ≥ 门槛）且这种语言这一档有“安静时用”的模型时返回它，否则 None（同 App）"""
     q = QUIET_TIER.get((lang, tier))

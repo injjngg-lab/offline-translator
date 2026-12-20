@@ -303,6 +303,64 @@ def cmd_run(a):
                 print(f"  {i}/{len(rows)}", flush=True)
 
 
+def cmd_feat(a):
+    """W3：只算“有音高帧占比”（app_chain.voiced_ratio），不识别——真耳语/正常（含叠底噪）+ 整链路录音各声学条件，
+    看能不能把耳语和正常说话（尤其外放/嘈杂）分开。"""
+    import random
+    import soundfile as sf
+    import app_chain as ac
+    import acoustics
+    from e2e_bench import load_items, read_wav
+    rng = np.random.default_rng(7)
+    out = open(a.out, "w", encoding="utf-8")
+    data = Path(a.data)
+    rows = [json.loads(l) for f in sorted(data.glob("manifest-*.jsonl")) for l in open(f, encoding="utf-8")]
+    g = collections.defaultdict(list)
+    for r in rows:
+        g[(r["src"], r["style"])].append(r)
+    for (src, st), lst in g.items():
+        for r in lst[:a.limit or None]:
+            x, _ = sf.read(str(data / r["wav"]), dtype="float32")
+            vs = {"orig": x, "n15": acoustics._mix(x, acoustics.mic_noise(len(x), rng), 15),
+                  "n10": acoustics._mix(x, acoustics.mic_noise(len(x), rng), 10)}
+            if st == "normal":
+                vs["pseudo"] = acoustics.whisperize(x / (np.abs(x).max() + 1e-9) * 0.5, rng)
+            for v, y in vs.items():
+                out.write(json.dumps({"set": f"{src}:{st}", "var": v, "lang": r["lang"], "vr": ac.voiced_ratio(y)}) + "\n")
+    if a.e2e and Path(a.e2e).exists():
+        for lang in a.e2e_langs.split(","):
+            items = load_items(Path(a.e2e), lang, 0)
+            random.Random(3).shuffle(items)
+            items = items[:a.e2e_n]
+            pool = [read_wav(x["wav_path"]) for x in items[:40]]
+            for it in items:
+                wav = read_wav(it["wav_path"])
+                for cond in ("clean", "phone", "noisy", "close", "muffled", "whisper"):
+                    if cond in ("close", "muffled", "whisper") and it["source"] != "synth":
+                        continue
+                    x, _ = acoustics.apply_meta(wav, cond, it["id"], pool)
+                    out.write(json.dumps({"set": f"e2e-{lang}:{it['source']}", "var": cond, "lang": lang,
+                                          "vr": ac.voiced_ratio(x)}) + "\n")
+            print(f"  e2e {lang} {len(items)} 句", flush=True)
+    out.close()
+
+
+def cmd_feat_report(a):
+    rows = [json.loads(l) for f in a.files for l in open(f, encoding="utf-8")]
+    rows = [r for r in rows if r["vr"] is not None]
+    g = collections.defaultdict(list)
+    for r in rows:
+        g[(r["set"], r["var"])].append(r["vr"])
+    ths = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4]
+    L = ["# 有音高帧占比：耳语判断（D-012L W3）", "", "每组：句数、占比中位数/10%/90% 分位、低于各门槛（=判成耳语）的比例 %。", "",
+         "| 组 | 条件 | 句数 | 中位 | 10% | 90% | " + " | ".join(f"<{t}" for t in ths) + " |", "|---|---|---|---|---|---|" + "---|" * len(ths)]
+    for (st, v), xs in sorted(g.items()):
+        xs = np.array(xs)
+        L.append(f"| {st} | {v} | {len(xs)} | {np.median(xs):.2f} | {np.percentile(xs, 10):.2f} | {np.percentile(xs, 90):.2f} | "
+                 + " | ".join(f"{100 * (xs < t).mean():.1f}" for t in ths) + " |")
+    print("\n".join(L))
+
+
 # ---------------------------------------------------------------- 报告
 SHORT = {"sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17": "SenseVoice", "voxnexus-en": "VoxNexus-en",
          "sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8": "Parakeet", "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25": "Qwen3-ASR"}
@@ -374,11 +432,20 @@ def main():
     r.add_argument("--lang", default="en")
     r.add_argument("--limit", type=int, default=0)
     r.add_argument("--out", required=True)
+    fe = sp.add_parser("feat")
+    fe.add_argument("--data", default="data")
+    fe.add_argument("--limit", type=int, default=0)
+    fe.add_argument("--e2e", default="")
+    fe.add_argument("--e2e-langs", default="zh,en")
+    fe.add_argument("--e2e-n", type=int, default=300)
+    fe.add_argument("--out", required=True)
+    fr = sp.add_parser("feat_report")
+    fr.add_argument("files", nargs="+")
     rp = sp.add_parser("report")
     rp.add_argument("files", nargs="+")
     rp.add_argument("--json")
     a = p.parse_args()
-    {"fetch": cmd_fetch, "run": cmd_run, "report": cmd_report}[a.cmd](a)
+    {"fetch": cmd_fetch, "run": cmd_run, "report": cmd_report, "feat": cmd_feat, "feat_report": cmd_feat_report}[a.cmd](a)
 
 
 if __name__ == "__main__":
