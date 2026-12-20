@@ -243,22 +243,9 @@ class SpeechRecognizer(
         }
     }
 
-    /**
-     * 预加载这种语言会用到的识别模型。D-001E 提速：按录音噪声切换的备用模型也一起加载——
-     * 英语标准档吵时用 SenseVoice、普通话高质量档安静时用 SenseVoice、老挝语安静时用老挝文模型；
-     * 以前只加载主模型，第一句走到备用模型时要现场加载（模拟器 SenseVoice 加载 1544 ms，D-018 perf），这句就多等这么久。
-     */
     @Synchronized
     fun preload(lang: Lang) {
-        val main = effectivePackFor(lang)
-        runCatching { recognizerFor(main) }
-        val alt = when {
-            lang == Lang.EN && tier() == QualityTier.STANDARD && main.id == ModelCatalog.ASR_EN_VNX.id &&
-                enAsrMode() != ModelCatalog.EnAsrMode.FAST -> ModelCatalog.ASR_SENSEVOICE
-            lang == Lang.ZH && tier() == QualityTier.HIGH && main.id == ModelCatalog.ASR_KO_QWEN3.id -> ModelCatalog.ASR_SENSEVOICE
-            else -> ModelCatalog.quietAsrPackFor(lang)
-        }
-        if (alt != null && alt.id != main.id && models.isInstalled(alt)) runCatching { recognizerFor(alt) }
+        runCatching { recognizerFor(effectivePackFor(lang)) }
     }
 
     /** 自动模式预加载：除两种语言各自的模型外，还要加载负责判断语种的 SenseVoice */

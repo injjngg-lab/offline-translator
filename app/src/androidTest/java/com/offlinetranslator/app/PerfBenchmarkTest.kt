@@ -377,7 +377,7 @@ class PerfBenchmarkTest {
 
     /**
      * D-001E 提速：英语标准档只预加载 VoxNexus 时，第一句吵的英语（信噪比 < 12 dB 走 SenseVoice）要现场加载 SenseVoice。
-     * 现在 preload(EN) 把 SenseVoice 一起加载。这里量“新建识别器 → preload(EN) → 第一句加噪英语”的识别耗时；
+     * 六语线 D-012L（PR #48）让 preload 把备用模型一起加载并预热。这里量“新建识别器 → preload(EN) → 第一句加噪英语”的识别耗时；
      * 改前这一句还要再加上 load_asr_sensevoice_ms。
      */
     private fun enNoisyFirstSentence() {
@@ -401,7 +401,7 @@ class PerfBenchmarkTest {
             rec.release(); ms
         }
         record("asr_en_noisy_first_ms", "ms", times,
-            "新建识别器并 preload(EN) 后第一句加噪英语（估计信噪比 $snr dB，走 SenseVoice）的识别耗时；D-001E 前要再加一次 SenseVoice 加载")
+            "新建识别器并 preload(EN) 后第一句加噪英语（估计信噪比 $snr dB，走 SenseVoice）的识别耗时；备用模型不预加载时这句还要再加一次 SenseVoice 加载")
     }
 
     /** 翻译：短句、中等句各 3 句，每轮记总耗时；同时用逐字回调记首字时间 */
