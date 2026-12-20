@@ -38,7 +38,58 @@ class TermGlossary private constructor(
      * key：匹配用（已规范化）；display：放进提示词的原文说法；adultOnly：只在成人语境触发；
      * termOnly：话题词，总是给译法，但不单凭它进入成人语境
      */
-    class Entry(val key: String, val display: String, val concept: Concept, val adultOnly: Boolean, val termOnly: Boolean = false)
+    class Entry(val key: String, val display: String, val concept: Concept, val adultOnly: Boolean, val termOnly: Boolean = false) {
+        /** 中日泰韩里的纯 ASCII 说法要整词匹配（前后不是 a-z0-9）：正则只编一次（D-017 提速，以前每次匹配都现编） */
+        internal var ascii: Regex? = null
+    }
+
+    /**
+     * D-017 提速：每次匹配不再把这语言几千条说法挨个在句子里找一遍，先按“说法的第一个词（英越马）/ 开头两个字（其余）
+     * 在不在这句里”挑出候选，再按原来的顺序、原来的规则逐条核对。句子里没有说法开头那个词/那两个字，说法就不可能在句子里，
+     * 所以结果和逐条找完全一样（TermGlossaryTest 照旧逐句和 adult_lexicon.py 比对），只是少做很多次查找。
+     */
+    private class LangIndex(val entries: List<Entry>, val byHead: Map<String, IntArray>, val wordLang: Boolean) {
+        /** 可能命中的说法，按词表顺序（长说法在前） */
+        fun candidates(t: String): List<Entry> {
+            val idx = java.util.BitSet(entries.size)
+            if (wordLang) {
+                for (w in t.split(' ')) if (w.isNotEmpty()) byHead[w]?.forEach { idx.set(it) }
+            } else {
+                var i = 0
+                while (i < t.length) {
+                    val n = Character.charCount(t.codePointAt(i))
+                    byHead[t.substring(i, i + n)]?.forEach { idx.set(it) }
+                    if (i + n < t.length) {
+                        val n2 = n + Character.charCount(t.codePointAt(i + n))
+                        byHead[t.substring(i, i + n2)]?.forEach { idx.set(it) }
+                    }
+                    i += n
+                }
+            }
+            val out = ArrayList<Entry>(idx.cardinality())
+            var k = idx.nextSetBit(0)
+            while (k >= 0) { out += entries[k]; k = idx.nextSetBit(k + 1) }
+            return out
+        }
+    }
+
+    private val langIndex: Map<String, LangIndex> = index.mapValues { (lang, list) ->
+        val wordLang = lang in WORD_LANGS
+        val heads = HashMap<String, MutableList<Int>>()
+        list.forEachIndexed { i, e ->
+            if (!wordLang && e.key.all { it.code < 128 }) e.ascii = Regex("(?<![a-z0-9])" + Regex.escape(e.key) + "(?![a-z0-9])")
+            // 英越马按第一个词；其余按前两个字（只有一个字的说法按那个字）——泰文、老挝文好多说法开头同一个字，只按一个字挑剩下太多
+            val head = if (wordLang) e.key.substringBefore(' ') else {
+                val n1 = Character.charCount(e.key.codePointAt(0))
+                if (n1 >= e.key.length) e.key else e.key.substring(0, n1 + Character.charCount(e.key.codePointAt(n1)))
+            }
+            heads.getOrPut(head) { ArrayList() } += i
+        }
+        LangIndex(list, heads.mapValues { it.value.toIntArray() }, wordLang)
+    }
+
+    /** 这句（已 [prep]）可能命中的说法，按词表顺序 */
+    private fun cands(t: String, src: String): List<Entry> = langIndex[src]?.candidates(t).orEmpty()
 
     /**
      * 这句话本身算不算成人话：有明确的床上话；或者一句里凑齐两处证据（见 [evidence]）。话题词、撞车词单独一处不算。
@@ -47,7 +98,7 @@ class TermGlossary private constructor(
     fun isAdult(text: String, from: Lang): Boolean {
         val src = from.code
         val t = prep(text, src)
-        if (index[src].orEmpty().any { !it.adultOnly && !it.termOnly && hit(t, it.key, src) }) return true
+        if (cands(t, src).any { !it.adultOnly && !it.termOnly && hit(t, it, src) }) return true
         return evidence(text, from) >= 2
     }
 
@@ -64,11 +115,12 @@ class TermGlossary private constructor(
         var t = prep(text, src)
         val used = HashSet<String>()
         var n = 0
-        for (e in index[src] ?: return 0) {
+        if (src !in index) return 0
+        for (e in cands(t, src)) {
             if (!(e.adultOnly || e.termOnly) || e.concept.id in used) continue
             val f = e.key
             if (!wordLang && f.all { it.code < 128 }) {
-                val m = Regex("(?<![a-z0-9])" + Regex.escape(f) + "(?![a-z0-9])").find(t) ?: continue
+                val m = e.ascii!!.find(t) ?: continue
                 t = t.substring(0, m.range.first) + " ".repeat(f.length) + t.substring(m.range.last + 1)
             } else {
                 val key = if (wordLang) " $f " else f
@@ -94,11 +146,12 @@ class TermGlossary private constructor(
         val wordLang = src in WORD_LANGS
         var t = prep(text, src)
         val used = HashSet<String>()
-        for (e in index[src] ?: return 0) {
+        if (src !in index) return 0
+        for (e in cands(t, src)) {
             if (!(e.adultOnly || e.termOnly) || e.concept.id in used) continue
             val f = e.key
             if (!wordLang && f.all { it.code < 128 }) {
-                val m = Regex("(?<![a-z0-9])" + Regex.escape(f) + "(?![a-z0-9])").find(t) ?: continue
+                val m = e.ascii!!.find(t) ?: continue
                 t = t.substring(0, m.range.first) + " ".repeat(f.length) + t.substring(m.range.last + 1)
             } else {
                 val key = if (wordLang) " $f " else f
@@ -121,7 +174,8 @@ class TermGlossary private constructor(
         var t = prep(text, src)
         val found = ArrayList<Pair<String, String>>()
         val used = HashSet<String>()
-        for (e in index[src] ?: return found) {
+        if (src !in index) return found
+        for (e in cands(t, src)) {
             if (e.adultOnly && !adult) continue
             val c = e.concept
             if (c.id in used) continue
@@ -129,7 +183,7 @@ class TermGlossary private constructor(
             val f = e.key
             if (!wordLang && f.all { it.code < 128 }) {
                 // 中日泰韩里的拉丁字母说法要整词匹配，免得命中 Sintra 这种词的一部分
-                val m = Regex("(?<![a-z0-9])" + Regex.escape(f) + "(?![a-z0-9])").find(t) ?: continue
+                val m = e.ascii!!.find(t) ?: continue
                 found += e.display to translation
                 used += c.id
                 t = t.substring(0, m.range.first) + " ".repeat(f.length) + t.substring(m.range.last + 1)
@@ -147,9 +201,8 @@ class TermGlossary private constructor(
         return found
     }
 
-    private fun hit(t: String, f: String, src: String): Boolean =
-        if (src !in WORD_LANGS && f.all { it.code < 128 }) Regex("(?<![a-z0-9])" + Regex.escape(f) + "(?![a-z0-9])").containsMatchIn(t)
-        else (if (src in WORD_LANGS) " $f " else f) in t
+    private fun hit(t: String, e: Entry, src: String): Boolean =
+        e.ascii?.containsMatchIn(t) ?: ((if (src in WORD_LANGS) " ${e.key} " else e.key) in t)
 
     private fun prep(text: String, lang: String): String {
         var t = lower(text, lang)
