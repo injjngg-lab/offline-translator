@@ -1,0 +1,112 @@
+name: 阿拉伯语识别第二批：Cohere v2（sherpa 主线自编）
+
+# D-001A 第二批（12-20 用户“阿拉伯语搜索资料选取最合适的模型”）。候选按 Open Universal Arabic ASR Leaderboard
+# 和手机能跑筛：Cohere Transcribe 2.0 / 2.0 Nano（sherpa 主线才支持 v2，现场编 sherpa-onnx 主线 Python 包）、
+# Audar-ASR V1 Flash（sherpa int8）、Sirocco-ASR-v1（transformers 只比准确率）、Lemura Lite（NeMo 只比准确率）。
+# 测试集、算分和第一批 arabic-bench.yml 完全一样；报告上传 release arabic-bench：report-asr-<id>.md / items-asr-<id>.jsonl
+on:
+  push:
+    branches: [ claude/project-thread-nozz0h ]
+    paths: [ '.github/workflows/arabic-asr2b.yml' ]
+  workflow_dispatch:
+
+permissions: { contents: write }
+concurrency: { group: arabic-asr2b, cancel-in-progress: true }
+
+env:
+  H: https://huggingface.co
+  GH_TOKEN: ${{ github.token }}
+  REL: arabic-bench
+
+jobs:
+  sherpa-master:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 编 sherpa-onnx 主线 Python 模块（2.0.4 还不支持 Cohere Transcribe v2；按官方“从源码编”做法，用 PYTHONPATH 加载）
+        run: |
+          git clone -q --depth 1 https://github.com/k2-fsa/sherpa-onnx.git s
+          git -C s log -1 --format='sherpa-onnx 主线 %H %cd' | tee -a "$GITHUB_STEP_SUMMARY"
+          pip install -q numpy
+          mkdir -p s/build && cd s/build
+          cmake -DSHERPA_ONNX_ENABLE_PYTHON=ON -DBUILD_SHARED_LIBS=ON -DSHERPA_ONNX_ENABLE_TESTS=OFF -DSHERPA_ONNX_ENABLE_BINARY=OFF \
+            -DSHERPA_ONNX_ENABLE_CHECK=OFF -DSHERPA_ONNX_ENABLE_PORTAUDIO=OFF -DSHERPA_ONNX_ENABLE_WEBSOCKET=OFF -DCMAKE_BUILD_TYPE=Release .. > ../../cmake.log 2>&1 || { tail -80 ../../cmake.log; exit 1; }
+          make -j$(nproc) > ../../make.log 2>&1 || { grep -n "error" ../../make.log | head -40; tail -60 ../../make.log; exit 1; }
+          cd ../..
+          ls s/build/lib
+          tar czf sherpa-master.tgz s/build/lib s/sherpa-onnx/python
+          PYTHONPATH=$PWD/s/build/lib:$PWD/s/sherpa-onnx/python python3 -c "import sherpa_onnx; print(sherpa_onnx.__file__, hasattr(sherpa_onnx.OfflineRecognizer,'from_cohere_transcribe'))"
+      - uses: actions/upload-artifact@v4
+        with: { name: sherpa-master, path: sherpa-master.tgz, retention-days: 3 }
+
+  asr:
+    needs: sherpa-master
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { id: cohere2-nano, only: "Cohere Transcribe 2.0 Nano（450M", sherpa: master }
+          - { id: cohere2-full, only: "Cohere Transcribe 2.0（2B", sherpa: master }
+          - { id: cohere-ar-master, only: "Cohere Transcribe Arabic", sherpa: master }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 释放磁盘空间
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
+      - uses: actions/download-artifact@v4
+        if: matrix.sherpa == 'master'
+        with: { name: sherpa-master, path: . }
+      - name: 装运行库
+        run: |
+          pip install -q numpy soundfile pyarrow
+          if [ ${{ matrix.sherpa }} = master ]; then
+            tar xzf sherpa-master.tgz
+            echo "PYTHONPATH=$PWD/s/build/lib:$PWD/s/sherpa-onnx/python" >> $GITHUB_ENV
+            echo "LD_LIBRARY_PATH=$PWD/s/build/lib:$LD_LIBRARY_PATH" >> $GITHUB_ENV
+          else pip install -q sherpa-onnx==2.0.4; fi
+          case ${{ matrix.id }} in
+            sirocco) pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q "transformers==5.14.1" librosa julius huggingface_hub ;;
+            lemura-lite) pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q "nemo_toolkit[asr]" ;;
+          esac
+      - name: 看运行库版本
+        run: python3 -c "import sherpa_onnx; print('sherpa-onnx', getattr(sherpa_onnx, '__version__', '主线'), sherpa_onnx.__file__)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 下载模型
+        run: |
+          set -x
+          mkdir -p models && cd models
+          get() { repo=$1; dir=$2; shift 2; mkdir -p $dir; for fn in "$@"; do curl -fsSL --retry 4 -o $dir/$(basename $fn) "$H/$repo/resolve/main/$fn" || echo "下载失败 $repo/$fn"; done; }
+          case ${{ matrix.id }} in
+            cohere2-nano) get csukuangfj/sherpa-onnx-cohere-transcribe-2.0-nano-int8 cohere2-nano cohere-encoder.int8.onnx cohere-decoder.int8.onnx tokens.txt ;;
+            cohere2-full) get sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8 cohere2-full encoder.onnx encoder.onnx.data decoder.onnx decoder.onnx.data tokens.txt ;;
+            cohere-ar-master) get alkaoudabdullah/sherpa-onnx-cohere-transcribe-arabic-int8 cohere-ar encoder.int8.onnx encoder.int8.onnx.data decoder.int8.onnx tokens.txt ;;
+            audar-flash) get dmouayad/Audar-ASR-V1-Flash-sherpa-onnx audar-flash conv_frontend.onnx encoder.int8.onnx decoder.int8.onnx tokenizer.json tokenizer_config.json vocab.json config.json special_tokens_map.json ;;
+            sirocco) python3 -c "from huggingface_hub import snapshot_download as s; s('AI71ai/Sirocco-ASR-v1', local_dir='sirocco', ignore_patterns=['assets/*'])" ;;
+            lemura-lite) get lemuralabs/lemura-arabic-asr-lite lemura-lite asr_final.nemo ;;
+          esac
+          du -sh *; df -h /
+      - name: 下载测试录音
+        run: |
+          mkdir -p data && cd data
+          curl -fsSL --retry 4 -o fleurs_ar_eg.parquet "$H/api/datasets/google/fleurs/parquet/ar_eg/test/0.parquet" || echo "失败 fleurs"
+          for c in Egypt Jordan Palestine UAE Morocco; do
+            curl -fsSL --retry 4 -o casa_$c.parquet "$H/api/datasets/UBC-NLP/Casablanca/parquet/$c/test/0.parquet" || echo "失败 casa $c"
+          done
+          curl -fsSL --retry 4 -o sada_test.parquet "$H/api/datasets/MohamedRashad/SADA22/parquet/default/test/0.parquet" || echo "失败 sada"
+          ls -lh
+      - name: 测试
+        env: { N: '60', ONLY: '${{ matrix.only }}', NO_LID: '1', THREADS: '4' }
+        run: |
+          out=report-asr-${{ matrix.id }}.md
+          python3 tests/bench/arabic_asr.py data models $out items-asr-${{ matrix.id }}.jsonl
+          { echo; echo "CPU：$(nproc) 核 $(lscpu | grep 'Model name' | cut -d: -f2)；sherpa-onnx ${{ matrix.sherpa }}；运行 ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}（提交 ${GITHUB_SHA::7}）"; } >> $out
+          cat $out >> "$GITHUB_STEP_SUMMARY"
+      - name: 上传结果
+        if: always()
+        run: for i in 1 2 3; do gh release upload $REL report-asr-${{ matrix.id }}.md items-asr-${{ matrix.id }}.jsonl -R ${{ github.repository }} --clobber && break; sleep 20; done
+
