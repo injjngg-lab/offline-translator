@@ -558,6 +558,30 @@ class PerfBenchmarkTest {
             record("adult_judge_cold_ms", "ms", cold, "每句成人判断耗时（英语 10 句约会到亲密对话，打分小模型现算）")
             record("adult_judge_prescored_ms", "ms", pre, "每句成人判断耗时（停顿时已提前打分，正式那句直接用）")
             record("adult_prescore_ms", "ms", preCost, "停顿时提前打分本身的耗时（在说话停顿里跑，不计入出译文）")
+            // D-020：并句（压着的上一句接着说）时正式那路按段逐段判断；以前停顿时这条路一次分也没提前打（单独那段常是空的），
+            // 现在整轮未定稿各段按先后一起提前打（AdultContext.prescoreAll）。记每次并句各段判断耗时之和
+            val head = lines.take(4)
+            val open = listOf(lines[4], lines[5], lines[6])
+            val mCold = ArrayList<Double>()
+            val mPre = ArrayList<Double>()
+            var mRes: List<Boolean>? = null
+            repeat(3) {
+                for (mode in listOf(false, true)) {
+                    AC.reset()
+                    scorer.clearMemo()
+                    var now = 1_000_000L
+                    head.forEach { now += 5_000; AC.observe(it, Lang.EN, now) }
+                    now += 2_000
+                    if (mode) AC.prescoreAll(open, Lang.EN, now)
+                    val t0 = System.nanoTime()
+                    val res = open.map { AC.observe(it, Lang.EN, now) }
+                    (if (mode) mPre else mCold).add((System.nanoTime() - t0) / 1e6)
+                    if (mRes == null) mRes = res
+                    assertTrue("并句提前打分改变了成人判断：$mRes vs $res", res == mRes)
+                }
+            }
+            record("adult_judge_merge_cold_ms", "ms", mCold, "并句时整轮未定稿 3 段逐段成人判断耗时之和（没提前打分，D-019 及以前）")
+            record("adult_judge_merge_prescored_ms", "ms", mPre, "并句时整轮未定稿 3 段逐段成人判断耗时之和（停顿时已按段提前打分，D-020）")
         } finally {
             AC.reset()
         }

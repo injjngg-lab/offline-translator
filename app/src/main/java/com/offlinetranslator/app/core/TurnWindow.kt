@@ -149,9 +149,10 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
     /**
      * 未定稿部分新的整轮识别结果 [text] 按段切开：上一次切好的几段（新的一段刚并进来时）对齐过去，最后一段是新来的。
      * 第一段、或刚定稿过时就是一整段。不改动本对象（调用方确认用上后写 [openPieces]）。
+     * [pendingSegments]：还没 [admit] 进来、但正式那路会先并进来的录音段数（停顿时提前打分按并进来以后的样子切，D-020）。
      */
-    fun splitOpen(text: String): List<String> =
-        if (openPieces.isEmpty() || open.size <= 1) listOf(text.trim())
+    fun splitOpen(text: String, pendingSegments: Int = 0): List<String> =
+        if (openPieces.isEmpty() || open.size + pendingSegments <= 1) listOf(text.trim())
         else splitLike(text, openPieces, from).filter { it.isNotEmpty() }.ifEmpty { listOf(text.trim()) }
 
     /** 第 [i] 段要带的上文：前面最多 [CONTEXT_PIECES] 段原文（含定稿部分最后几段），各留结尾 */

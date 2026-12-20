@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.IOException
@@ -655,7 +656,31 @@ class ConversationController(context: Context, val settings: Settings, val model
         early = e
         job.start()
         e.window?.start()
-        scope.launch { e.awaitOrNull()?.let { startEarlyMt(e, side, it.first, it.second) } }
+        scope.launch {
+            e.awaitOrNull()?.let { startEarlyMt(e, side, it.first, it.second) }
+            // D-020：能并进压着的上一句时不提前翻译；整轮重识别出来后，把未定稿的几段按正式翻译的顺序先打好分
+            val w = e.window
+            if (pending != null && w != null) prescoreOpen(e, pending.first, w)
+        }
+    }
+
+    /**
+     * D-020 提速：并句（压着的上一句接着说）时正式那路会把整轮未定稿部分按段（[TurnWindow.splitOpen]）逐段翻译、逐段过一遍
+     * [AdultContext.observe]，每段一次看上下文打分（模拟器约 30–40 ms/段）。停顿时整轮已经重识别好了（[EarlyAsr.window]），
+     * 空闲时按同样的分段、同样的先后先把分打好；以前这条路只打了单独那一段（还常是空的），并句时一次也命中不了。
+     * 不改结果：分数进 [ContextScorer] 的缓存，文字或上文对不上就照旧现算。
+     */
+    private suspend fun prescoreOpen(e: EarlyAsr, turn: TurnWindow, window: Deferred<String?>) {
+        val raw = awaitWindow(window)?.takeIf { it.isNotBlank() } ?: return
+        if (turn.from == Lang.HI || early !== e || processingId != null) return
+        val text = names.apply(raw, turn.from)
+        if (SpeechRecognizer.isUnclear(text)) return
+        val todo = synchronized(holdLock) {
+            // 正式那路先把这一段录音并进来（admit）再切：按并进来以后的段数切，切法才一样
+            val pieces = turn.splitOpen(text, pendingSegments = 1)
+            pieces.filterIndexed { i, p -> turn.cached(p, turn.contextFor(pieces, i)) == null }
+        }
+        withContext(Dispatchers.Default) { runCatching { AdultContext.prescoreAll(todo, turn.from) } }
     }
 
     /** 联网翻译开着（会走联网）时不提前翻：联网每句都要花对方的额度，也不占离线模型 */
