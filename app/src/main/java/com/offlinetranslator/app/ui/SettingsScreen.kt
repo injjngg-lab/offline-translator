@@ -119,6 +119,7 @@ fun SettingsScreen(
     var speed by remember { mutableFloatStateOf(s.ttsSpeed) }
     var speak by remember { mutableStateOf(s.speakEnabled) }
     var autoSwitch by remember { mutableStateOf(s.autoSwitch) }
+    var listenWhileSpeaking by remember { mutableStateOf(s.listenWhileSpeaking) }
     var intimate by remember { mutableStateOf(s.intimateAlways) }
     var manualStop by remember { mutableStateOf(s.manualStop) }
     var fastShort by remember { mutableStateOf(s.fastShortInHigh) }
@@ -173,6 +174,7 @@ fun SettingsScreen(
         s.ttsSpeed = speed
         s.speakEnabled = speak
         s.autoSwitch = autoSwitch
+        s.listenWhileSpeaking = listenWhileSpeaking
         s.intimateAlways = intimate
         s.manualStop = manualStop
         s.fastShortInHigh = fastShort
@@ -221,6 +223,15 @@ fun SettingsScreen(
                     icon = Icons.Outlined.SwapHoriz,
                     checked = autoSwitch,
                     onCheckedChange = { autoSwitch = it },
+                )
+                RowDivider()
+                SwitchRow(
+                    title = "朗读时继续听",
+                    subtitle = if (listenWhileSpeaking) "朗读期间也在听，自动消掉朗读的回声，对方抢着开口也不丢话（系统朗读、自动切换说话方时除外）"
+                    else "朗读期间暂停收音，念完才接着听",
+                    icon = Icons.Outlined.SwapHoriz,
+                    checked = listenWhileSpeaking,
+                    onCheckedChange = { listenWhileSpeaking = it },
                 )
                 RowDivider()
                 SwitchRow(

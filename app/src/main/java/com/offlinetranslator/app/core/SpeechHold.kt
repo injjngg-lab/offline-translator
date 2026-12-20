@@ -12,6 +12,12 @@ object SpeechHold {
     const val RELEASE_QUIET_MS = 400L
 
     /**
+     * 朗读关掉时多等这么久才放行（D-015）：不念就没有“念晚了”的代价，等久一点，停顿两秒内接着说的话还并进同一个气泡、
+     * 带着前文一起识别和翻译（原来朗读关掉时根本不并句）。
+     */
+    const val RELEASE_QUIET_SILENT_MS = 2000L
+
+    /**
      * “有人在说”持续超过这个时间却一直没有新的话送来，认为状态卡住了，强制放行。
      * 说话检测最长 25 秒就会切一段，正常情况下到不了这里。
      */
@@ -25,7 +31,10 @@ object SpeechHold {
     fun canMerge(sameSpeaker: Boolean, unclear: Boolean, sameGeneration: Boolean): Boolean =
         sameSpeaker && !unclear && sameGeneration
 
-    /** 合并后的原文超过这个长度就不再合并（一直说个不停时，避免一句越并越长、反复重译） */
+    /**
+     * 合并后的原文超过这个长度就不再合并（一直说个不停时，避免一句越并越长、反复重译）。
+     * D-015 起 App 不再用它拒绝并句：未定稿部分按录音长度定稿（[TurnWindow.MAX_OPEN_SECONDS]），重译的只有未定稿部分。
+     */
     const val MAX_MERGED_CHARS_CJK = 160
     const val MAX_MERGED_CHARS_OTHER = 480
 
