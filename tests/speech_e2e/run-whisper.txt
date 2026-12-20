@@ -4,3 +4,4 @@ limit=400
 noise=15,10
 loud=0
 # D-012L W1：普通话 AISHELL6-Whisper（用户 12-20 已在 HF 申请）真耳语 vs 正常，叠话筒底噪 15/10 dB + GTCRN 降噪对照；英语见 7ffe45b 那次
+# 重跑：叠底噪时也保留伪耳语
