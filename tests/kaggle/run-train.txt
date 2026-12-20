@@ -2,10 +2,11 @@
 # 第 1 次冒烟（run 50641189095）：数据读得到，transcribe 时 protobuf 版本冲突崩 → 补装 protobuf≥6.33.5 再冒烟
 # 第 2 次冒烟（run 50644347669）：数据、标点搬运（dev 训练前 16.3%）都通；OpenSLR 28 主站下载 25 分钟、val_check_interval 大于训练批数崩 → 后台走镜像下载、按批数定验证间隔
 # 第 3 次冒烟（run 50650305251）：镜像下载 1 分钟内好；训练第 1 步报 No inf checks（transcribe 冻住了参数）→ 训练前 unfreeze
+# 第 4 次冒烟（run 50653551554）：解冻后仍报 No inf checks → 训练前手动跑一批打印梯度诊断，精度先用 32 位（不走 GradScaler）
 # 第 1 次：冒烟（每个数据集 0.3 小时、训 60 步），确认数据读得到、标点搬运、训练和保存都通
 script=tests/kaggle/ft_nemo_en.py
 slug=ot-ft-en
-tag=en110-smoke4
+tag=en110-smoke5
 mode=run
 wait=120
-args={"smoke": true, "name": "en110-smoke4"}
+args={"smoke": true, "name": "en110-smoke5"}

@@ -331,8 +331,23 @@ with open_dict(model.cfg):
 model.setup_training_data(model.cfg.train_ds)
 model.setup_validation_data(model.cfg.validation_ds)
 model.setup_optimization(model.cfg.optim)
+# 诊断（12-20 第 3、4 次冒烟：混合精度下报 No inf checks = 优化器里没有一个参数拿到梯度）：手动跑一批看梯度
+model.cuda().train()
+_b = next(iter(model._train_dl))
+_b = [x.cuda() if hasattr(x, "cuda") else x for x in _b] if isinstance(_b, (list, tuple)) else _b
+_out = model.training_step(_b, 0)
+_loss = _out["loss"] if isinstance(_out, dict) else _out
+log("诊断：loss", float(_loss), "requires_grad", getattr(_loss, "requires_grad", None), "grad_fn", type(getattr(_loss, "grad_fn", None)).__name__)
+if getattr(_loss, "requires_grad", False):
+    _loss.backward()
+_ng = sum(1 for p_ in model.parameters() if p_.grad is not None)
+_opt = sum(len(g["params"]) for g in model._optimizer.param_groups) if getattr(model, "_optimizer", None) else -1
+_same = len({id(p_) for p_ in model.parameters()} & {id(q) for g in model._optimizer.param_groups for q in g["params"]}) if _opt > 0 else -1
+log(f"诊断：有梯度的参数 {_ng}，优化器参数 {_opt}，其中是模型参数的 {_same}，grad_enabled {torch.is_grad_enabled()}")
+model.zero_grad(set_to_none=True)
+torch.set_grad_enabled(True)
 left = TRAIN_MIN if not SMOKE else 6
-trainer = pl.Trainer(accelerator="gpu", devices=1, precision="16-mixed", max_steps=-1 if not SMOKE else 60,
+trainer = pl.Trainer(accelerator="gpu", devices=1, precision=str(A.get("precision", "32")), max_steps=-1 if not SMOKE else 60,
                      max_time={"minutes": left}, val_check_interval=max(1, min(1000, len(tr) // (BATCH * int(A.get("accum", 2))) - 1, len(tr) // BATCH - 1)), limit_val_batches=20,
                      logger=False, enable_checkpointing=False, log_every_n_steps=100, gradient_clip_val=1.0,
                      accumulate_grad_batches=int(A.get("accum", 2)))
