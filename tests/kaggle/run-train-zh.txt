@@ -1,0 +1,9 @@
+# 六语线 Kaggle 训练触发（kaggle-train-zh.yml，只认每个键最后一行）；和英语线/成人线共用 kaggle-train 并发组，一次只跑一个
+# 第 1 次：W5 普通话 SenseVoice 耳语微调冒烟（600 句、训 15 分钟、导出 int8、valid 上和原版比）
+script=tests/kaggle/ft_sensevoice_zh.py
+slug=ot-ft-zh
+tag=svzh-smoke1
+datasets=ot-aishell6-w5
+mode=run
+wait=120
+args={"smoke": true, "name": "sv-zh-w5"}
