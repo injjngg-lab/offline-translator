@@ -391,6 +391,26 @@ def run_m0(mt, seg_texts, src, tgt):
     return displays, step_ms
 
 
+def run_m5(mt, steps, src, tgt):
+    """M5（D-016 英语）：整轮重识别 + 每步把整轮原文（定稿 + 未定稿）整段重翻；整段超过 480 字母/160 字时，
+    前面已定稿的部分翻好定下来、后面另起（App：英语原文的长段走这个，TurnWindow 整段模式）"""
+    sep = "" if tgt in ("zh", "ja", "th") else " "
+    displays, step_ms, head_tr, frozen = [], [], [], 0
+    for committed, open_text, _, ids in steps:
+        text = join_all(committed[frozen:] + [open_text], src)
+        ms = 0.0
+        if not within_limit(text, src) and len(committed) > frozen:
+            t, m = translate(mt, join_all(committed[frozen:], src), src, tgt, [])
+            head_tr.append(t)
+            ms += m
+            frozen = len(committed)
+            text = open_text
+        tr, m = translate(mt, text, src, tgt, [])
+        displays.append(sep.join(head_tr + [tr]))
+        step_ms.append(ms + m)
+    return displays, step_ms
+
+
 def run_m1(mt, seg_texts, src, tgt):
     trs, srcs, displays, step_ms = [], [], [], []
     sep = "" if tgt in ("zh", "ja", "th") else " "
@@ -693,6 +713,7 @@ def main():
                         "M3": run_m3(mt, win_steps[20], lang, tgt),
                         "M4": run_m4(mt, win_steps[20], seg_texts, lang, tgt),
                         "M4p": run_m4p(mt, win_steps[20], lang, tgt),
+                        "M5": run_m5(mt, win_steps[20], lang, tgt),
                     }.items():
                         res[name] = {"chrf": chrf(disp[-1], zref), "erasure": erasure(disp), "last_ms": ms[-1],
                                      "total_ms": sum(ms), "final": disp[-1]}

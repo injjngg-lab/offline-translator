@@ -55,6 +55,8 @@
   - 单元测试本机：TurnWindowTest 6/6、SessionNamesTest 5/5、EchoCancellerTest 6/6、SpeechHoldTest 过。CI：第一版 run 50537236333 全绿；第二版（b08a53d）run 50542680112 全绿（编译+单元测试、真实模型测试、模拟器测试含 StreamingFlickerTest），验收门禁清单 run 50542679131 绿。预览包 release apk-claude-project-thread-8xeymh = b08a53d（G-apk：分支包，未合主开发分支，不动 apk-latest）。G-general：普通单句提示词不变（只有同一轮有前几段时多上文行），真实模型测试里的普通回归随 CI 通过。
 - 待真机确认：长段说话（中间停顿 1–2 秒）时同一个气泡里原文、译文前后连贯、不闪；朗读时对方开口能被听到并翻译、朗读声不被当成对方说话；回声消除耗电/发热；改原文后后面的同名自动改对；朗读关掉时并句。
 - 卡点与续做位置：英语长对话样本少（R40）；第一句朗读时回声消除还没学好（可考虑把学好的滤波器存下来下次直接用）。
+- 合并：用户 12-20 00:02 卡片选“现在合并进主包” → PR #31 合入主开发分支 86585fb；apk-latest 发布说明提交号 86585fb（00:10 UTC 上传），G-apk 通过。
+- 补做（12-20，PR #31 合并后）：①学好的回声滤波器+延迟存文件（f91749c，已随 PR #31 合入），模拟首句朗读打断错字 71/94/110% → 40/57/76%；②英语长对话补到 48 段（SBCSAE 13 + EDACC 35，Claude 写参考），M4p−M0 VoxNexus −1.51 [−3.70, 0.32]、Parakeet +0.33 [−1.20, 1.82]，整段重翻 M5 不比按段好、改写 50% → 按 R40 英语不改、继续 M4（tests/speech_e2e/reports/longform-d015.md 末节，逐条 longform-d016-en-items.json.gz）。
 - 用户验收：待反馈。
 
 ---
