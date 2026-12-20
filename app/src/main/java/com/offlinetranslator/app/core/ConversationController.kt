@@ -140,6 +140,10 @@ class ConversationController(context: Context, val settings: Settings, val model
     val historyStore: HistoryStore = HistoryStore.get(context.applicationContext)
 
     private var capture: AudioCapture? = null
+    /** 开始听时回调（App 用来启动“对话进行中”前台服务，R48）；在调用 startListening 的线程上执行 */
+    @Volatile var onListenStart: (() -> Unit)? = null
+    /** 对话界面是否可见（MainActivity onStart/onStop 设置）；不可见时不刷音量条 */
+    @Volatile var uiVisible = true
     /** 收音开关的锁：startListening/stopListening 可能来自主线程，也可能来自朗读结束后的后台线程 */
     private val listenLock = Any()
     /** 每次开始收音加一；旧一轮收音的迟到回调（电平、出错）据此忽略，不影响新一轮 */
@@ -554,6 +558,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         if (c == null) {
             notice("说话检测模型不完整，请到“模型管理”重新下载"); return
         }
+        // 切到其他应用、锁屏时继续听（R48）：在用户点开始、界面可见时启动前台服务（后台启动不了）
+        onListenStart?.invoke()
         synchronized(listenLock) {
             // stop 不等待，上一轮在后台收尾；新一轮会在后台先等它结束
             if (c.isRunning) c.stop()
@@ -567,7 +573,8 @@ class ConversationController(context: Context, val settings: Settings, val model
             c.start(
                 scope = scope,
                 silence = settings.silenceSeconds,
-                onLevel = { lv -> if (session == listenSession) _state.update { it.copy(level = lv) } },
+                // 界面不可见（切到后台）时不刷音量条：每秒几十次状态更新白占 CPU，后台识别翻译少被抢（D-001B 提速）
+                onLevel = { lv -> if (session == listenSession && uiVisible) _state.update { it.copy(level = lv) } },
                 onSpeechStart = { if (session == listenSession) _state.update { it.copy(hearingSpeech = true) } },
                 onSegment = { samples -> if (take != null) onManualSegment(take, samples) else onSegment(side, samples) },
                 earlySilence = if (take == null && settings.earlyAsr) earlySilenceFor(settings.silenceSeconds) else 0f,
