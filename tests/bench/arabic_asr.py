@@ -242,6 +242,9 @@ SYSTEMS = [
     ("Sirocco-ASR-v1（AI71，2.1B，transformers fp32 只比准确率）", "sirocco", _Sirocco),
     ("Sirocco-ASR-v1 只用注意力解码器贪心（转 sherpa 后的样子，fp32）", "sirocco", _SiroccoGreedy),
     ("Lemura Arabic ASR Lite（115M CTC，NeMo 只比准确率）", "lemura-lite", _Nemo),
+    # Sirocco 自己导出成 sherpa Cohere v1 接口（tests/bench/sirocco_export.py），App 现有 sherpa 2.0.4 直接能跑
+    ("Sirocco-ASR-v1 转 sherpa（fp32）", "sirocco-onnx-fp32", cohere),
+    ("Sirocco-ASR-v1 转 sherpa（int8，手机格式）", "sirocco-onnx-int8", cohere),
 ]
 
 
