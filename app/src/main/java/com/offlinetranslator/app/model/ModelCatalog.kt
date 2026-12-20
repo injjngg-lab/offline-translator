@@ -118,11 +118,13 @@ object ModelCatalog {
 
     /** 识别模型的加载方式（对应 sherpa-onnx OfflineModelConfig 里不同的子配置） */
     /**
-     * 韩语高质量档：Qwen3-ASR 0.6B（int8）。FLEURS 韩语真人句按字错误率 5.1%（SenseVoice 10.0%），
-     * 每句约 1.2 秒（CI 2 核）。不加热词（加了普通句子错误率暴涨）。sherpa-onnx 1.13.7 已验证能加载。
+     * Qwen3-ASR 0.6B（int8）。原先给韩语高质量档（12-15 改回 SenseVoice），D-011L 起给普通话高质量档：
+     * 整链路 d011l-zh-noisy（真人日常录音，干净/外放/嘈杂）按字错误率 8.3/22.8/36.3%（SenseVoice 9.8/24.8/38.0%），
+     * 每种条件都更准但慢约 6.5 倍 → 录音安静（≥ [ZH_HIGH_QUIET_SNR_DB]）时仍用 SenseVoice，见 SpeechRecognizer.routed。
+     * id 沿用旧名，已下载的不用重下。不加热词（加了普通句子错误率暴涨）。
      */
     val ASR_KO_QWEN3 = ModelPack(
-        "asr-ko-qwen3", "语音识别：韩语 · 高质量（Qwen3-ASR 0.6B）", 950,
+        "asr-ko-qwen3", "语音识别：普通话 · 高质量（Qwen3-ASR 0.6B）", 950,
         listOf(gh("asr-models", "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2", true)),
         note = "模型许可 Apache-2.0",
     )
@@ -185,6 +187,13 @@ object ModelCatalog {
 
     /** 估出信噪比不低于这个值（dB）才算安静，换用 [quietAsrPackFor] 的模型 */
     const val QUIET_SNR_DB = 30.0
+
+    /**
+     * 普通话高质量档：这段录音估出信噪比不低于它就用 SenseVoice（快），更吵或估不出用 Qwen3-ASR（D-011L）。
+     * 门槛 25 dB：干净录音信噪比中位约 42、外放 21、嘈杂 14；真人 9.47/23.27/36.61%（全 Qwen3 8.27/22.83/36.28、全 SenseVoice 9.76/24.83/37.96）。
+     * 和 tests/speech_e2e/app_chain.QUIET_TIER（("zh", "high")）一致。
+     */
+    const val ZH_HIGH_QUIET_SNR_DB = 25.0
 
     /**
      * 英语标准档识别的选法（用户 12-18：“做成可选的，或者自动切换”，设置里也要手动开关）：
@@ -426,7 +435,7 @@ object ModelCatalog {
     /**
      * 按档位选识别模型（按 FLEURS 真人录音实测结果）：
      * - STANDARD：中/韩 = SenseVoice，英 = VoxNexus 24M（D-010L），日 = HAAS 日语，越南语 = Zipformer 30M，泰语 = Zipformer 泰语；
-     * - HIGH：中/韩 = SenseVoice，英 = Parakeet TDT 0.6B v2，日、越南语、泰语同标准档。
+     * - HIGH：中 = Qwen3-ASR（安静时 SenseVoice，D-011L），韩 = SenseVoice，英 = Parakeet TDT 0.6B v2，日、越南语、泰语同标准档。
      * 韩语 2026-12-15 从 Moonshine tiny 改成 SenseVoice（整链路测试真人录音：干净 8.8% vs 9.2%，手机外放 19.9% vs 60.5%，
      * 真实噪声 31.3% vs 68.0%；连说 4 句的长段 9.5% vs 11.3%，没有整句漏。Moonshine 一有底噪就大量乱出字）。
      * SenseVoice 本来就要下载（中文和自动判断语种都用它），韩语不用再多下 49 MB。
@@ -444,7 +453,7 @@ object ModelCatalog {
             Lang.LO -> ASR_LO
         }
         QualityTier.HIGH -> when (lang) {
-            Lang.ZH -> ASR_SENSEVOICE
+            Lang.ZH -> ASR_KO_QWEN3
             Lang.EN -> ASR_EN_PARAKEET_06B
             Lang.JA -> ASR_JA_HAAS
             Lang.KO -> ASR_SENSEVOICE

@@ -114,7 +114,7 @@ class ModelCatalogTest {
             std.filter { it.startsWith("asr-") }.toSet())
         val high = ModelCatalog.allPacks("u", QualityTier.HIGH).map { it.id }
         assertEquals(listOf("asr-sensevoice", "asr-en-parakeet-0.6b", "asr-ja-haas", "asr-vi-30m", "asr-th-chaophraya",
-            "asr-hi-indicconf", "asr-omni-1b", "asr-th", "asr-lo-omni300", "asr-lid-whisper-base").toSet(),
+            "asr-hi-indicconf", "asr-omni-1b", "asr-th", "asr-lo-omni300", "asr-lid-whisper-base", "asr-ko-qwen3").toSet(),
             high.filter { it.startsWith("asr-") }.toSet())
         // 实测不如 SenseVoice 的模型已彻底下线，且在启动清理名单里
         for (old in listOf("asr-en-parakeet-110m", "asr-zh-firered", "asr-vi", "tts-kokoro-zh", "asr-ja-parakeet")) {

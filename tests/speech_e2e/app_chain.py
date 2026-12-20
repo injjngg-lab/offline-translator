@@ -33,6 +33,7 @@ M_ZIP_TH = "sherpa-onnx-zipformer-thai-2024-06-20"
 M_OMNI_300M = "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05"
 M_OMNI_1B = "sherpa-onnx-omnilingual-asr-1600-languages-1B-ctc-v2-int8-2026-02-05"
 M_WHISPER_LID = "sherpa-onnx-whisper-base"
+M_QWEN3_ASR = "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25"   # App: ModelCatalog.ASR_KO_QWEN3（D-011L 起普通话高质量档用）
 # 本仓库 release speech-e2e 里打包的（hims_asr.py pack）：解开的目录名 = 下面的名字（D-006L，12-15）
 M_CHAOPHRAYA_TH = "chaophraya-th"
 M_INDIC_HI = "indicconf-hi"
@@ -55,7 +56,7 @@ def model_url(name):
 ASR_PACKS = {
     "standard": {"zh": M_SENSEVOICE, "en": M_SENSEVOICE, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
                  "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": M_ZIP_TH},
-    "high": {"zh": M_SENSEVOICE, "en": M_PARAKEET_EN, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
+    "high": {"zh": M_QWEN3_ASR, "en": M_PARAKEET_EN, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
              "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": M_ZIP_TH},
 }
 # 实验用：E2E_ASR_OVERRIDE="lo:omni300-laoft,…" 临时把某语言两档识别换成 speech-e2e release 里的候选包
@@ -86,6 +87,10 @@ QUIET_TIER = {(l, t): (p, QUIET_SNR_DB) for l, p in QUIET_PACKS.items() for t in
 EN_FAST_MIN_SNR_DB = 12.0   # App: ModelCatalog.EN_FAST_MIN_SNR_DB（d010l-en-auto 扫门槛定）
 if os.environ.get("E2E_EN_FAST", "auto") == "auto":
     QUIET_TIER[("en", "standard")] = ("voxnexus-en", EN_FAST_MIN_SNR_DB)
+# D-011L：普通话高质量档 Qwen3-ASR（每种条件都比 SenseVoice 准，慢 6.5 倍），录音安静（≥25 dB）时用 SenseVoice 省时间
+# （d011l-zh-noisy 扫门槛：真人 9.47/23.27/36.61 vs 全 Qwen3 8.27/22.83/36.28、全 SenseVoice 9.76/24.83/37.96）。App: ModelCatalog.ZH_HIGH_QUIET_SNR_DB
+ZH_HIGH_QUIET_SNR_DB = 25.0
+QUIET_TIER[("zh", "high")] = (M_SENSEVOICE, ZH_HIGH_QUIET_SNR_DB)
 for _kv in filter(None, os.environ.get("E2E_QUIET", "").split(",")):
     _l, _m = _kv.split(":", 1)
     _t, _m = _m.split("=", 1)
