@@ -1,6 +1,6 @@
-langs=en
-n=12
-limit=150
+langs=zh
+n=20
+limit=400
 noise=15,10
 loud=0
-# D-012L W2/W7：真耳语（EARS/Expresso）叠话筒底噪到 15/10 dB（真机耳语难在轻声+底噪，W1 结论），比各模型和 GTCRN 降噪全量/混 30%；正常说话也叠同样底噪看降噪伤不伤
+# D-012L W1：普通话 AISHELL6-Whisper（用户 12-20 已在 HF 申请）真耳语 vs 正常，叠话筒底噪 15/10 dB + GTCRN 降噪对照；英语见 7ffe45b 那次
