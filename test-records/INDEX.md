@@ -4,6 +4,20 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-20 09:00 | arabic-bench | [items-asr-sirocco.jsonl.gz](arabic-bench/items-asr-sirocco.jsonl.gz) | 逐条结果 | 181 KB |
+| 2026-12-20 09:00 | arabic-bench | [report-asr-sirocco.md](arabic-bench/report-asr-sirocco.md) | 报告 | 4 KB |
+| 2026-12-20 09:00 | arabic-bench | [items-asr-audar-flash.jsonl.gz](arabic-bench/items-asr-audar-flash.jsonl.gz) | 逐条结果 | 173 KB |
+| 2026-12-20 09:00 | arabic-bench | [report-asr-audar-flash.md](arabic-bench/report-asr-audar-flash.md) | 报告 | 3 KB |
+| 2026-12-20 08:58 | arabic-bench | [items-asr-sirocco-greedy.jsonl.gz](arabic-bench/items-asr-sirocco-greedy.jsonl.gz) | 逐条结果 | 187 KB |
+| 2026-12-20 08:58 | arabic-bench | [report-asr-sirocco-greedy.md](arabic-bench/report-asr-sirocco-greedy.md) | 报告 | 4 KB |
+| 2026-12-20 08:57 | arabic-bench | [items-asr-cohere2-full-204.jsonl.gz](arabic-bench/items-asr-cohere2-full-204.jsonl.gz) | 逐条结果 | 176 KB |
+| 2026-12-20 08:57 | arabic-bench | [report-asr-cohere2-full-204.md](arabic-bench/report-asr-cohere2-full-204.md) | 报告 | 4 KB |
+| 2026-12-20 08:52 | arabic-bench | [items-asr-sporer-nano-int4.jsonl.gz](arabic-bench/items-asr-sporer-nano-int4.jsonl.gz) | 逐条结果 | 171 KB |
+| 2026-12-20 08:52 | arabic-bench | [report-asr-sporer-nano-int4.md](arabic-bench/report-asr-sporer-nano-int4.md) | 报告 | 4 KB |
+| 2026-12-20 08:51 | arabic-bench | [items-asr-sporer-nano-int8.jsonl.gz](arabic-bench/items-asr-sporer-nano-int8.jsonl.gz) | 逐条结果 | 181 KB |
+| 2026-12-20 08:51 | arabic-bench | [report-asr-sporer-nano-int8.md](arabic-bench/report-asr-sporer-nano-int8.md) | 报告 | 4 KB |
+| 2026-12-20 08:49 | arabic-bench | [items-asr-lemura-lite.jsonl.gz](arabic-bench/items-asr-lemura-lite.jsonl.gz) | 逐条结果 | 175 KB |
+| 2026-12-20 08:49 | arabic-bench | [report-asr-lemura-lite.md](arabic-bench/report-asr-lemura-lite.md) | 报告 | 4 KB |
 | 2026-12-20 08:34 | arabic-bench | [items-asr-cohere-ar-master.jsonl.gz](arabic-bench/items-asr-cohere-ar-master.jsonl.gz) | 逐条结果 | 164 KB |
 | 2026-12-20 08:34 | arabic-bench | [report-asr-cohere-ar-master.md](arabic-bench/report-asr-cohere-ar-master.md) | 报告 | 3 KB |
 | 2026-12-20 08:26 | arabic-bench | [items-asr-cohere2-nano.jsonl.gz](arabic-bench/items-asr-cohere2-nano.jsonl.gz) | 逐条结果 | 177 KB |
@@ -12,13 +26,13 @@
 | 2026-12-20 08:25 | arabic-bench | [report-asr-cohere2-full.md](arabic-bench/report-asr-cohere2-full.md) | 报告 | 3 KB |
 | 2026-12-20 08:23 | speech-e2e | [bench-d011l-zh-noisy2-report.md](speech-e2e/bench-d011l-zh-noisy2-report.md) | 报告 | 25 KB |
 | 2026-12-20 08:23 | speech-e2e | [bench-d011l-zh-noisy2-summary.json](speech-e2e/bench-d011l-zh-noisy2-summary.json) | 汇总 | 31 KB |
-| 2026-12-20 08:16 | arabic-bench | [items-asr-audar-flash.jsonl.gz](arabic-bench/items-asr-audar-flash.jsonl.gz) | 逐条结果 | 173 KB |
-| 2026-12-20 08:16 | arabic-bench | [report-asr-audar-flash.md](arabic-bench/report-asr-audar-flash.md) | 报告 | 3 KB |
+| 2026-12-20 08:16 | arabic-bench | [items-asr-audar-flash.jsonl.gz@20261220T0816](arabic-bench/items-asr-audar-flash.jsonl.gz@20261220T0816)（旧版本） | 逐条结果 | 173 KB |
+| 2026-12-20 08:16 | arabic-bench | [report-asr-audar-flash.md@20261220T0816](arabic-bench/report-asr-audar-flash.md@20261220T0816)（旧版本） | 报告 | 3 KB |
 | 2026-12-20 08:14 | speech-e2e | [mt-fleurs-ar2-items.jsonl.gz](speech-e2e/mt-fleurs-ar2-items.jsonl.gz) | 逐条结果 | 413 KB |
 | 2026-12-20 08:14 | speech-e2e | [mt-fleurs-ar2-report.md](speech-e2e/mt-fleurs-ar2-report.md) | 报告 | 5 KB |
 | 2026-12-20 08:14 | speech-e2e | [mt-fleurs-ar2-summary.json](speech-e2e/mt-fleurs-ar2-summary.json) | 汇总 | 2 KB |
-| 2026-12-20 08:13 | arabic-bench | [items-asr-sirocco.jsonl.gz](arabic-bench/items-asr-sirocco.jsonl.gz) | 逐条结果 | 181 KB |
-| 2026-12-20 08:13 | arabic-bench | [report-asr-sirocco.md](arabic-bench/report-asr-sirocco.md) | 报告 | 4 KB |
+| 2026-12-20 08:13 | arabic-bench | [items-asr-sirocco.jsonl.gz@20261220T0813](arabic-bench/items-asr-sirocco.jsonl.gz@20261220T0813)（旧版本） | 逐条结果 | 181 KB |
+| 2026-12-20 08:13 | arabic-bench | [report-asr-sirocco.md@20261220T0813](arabic-bench/report-asr-sirocco.md@20261220T0813)（旧版本） | 报告 | 4 KB |
 | 2026-12-20 08:04 | speech-e2e | [mt-fleurs-ar3-items.jsonl.gz](speech-e2e/mt-fleurs-ar3-items.jsonl.gz) | 逐条结果 | 103 KB |
 | 2026-12-20 08:04 | speech-e2e | [mt-fleurs-ar3-report.md](speech-e2e/mt-fleurs-ar3-report.md) | 报告 | 5 KB |
 | 2026-12-20 08:04 | speech-e2e | [mt-fleurs-ar3-summary.json](speech-e2e/mt-fleurs-ar3-summary.json) | 汇总 | 1 KB |

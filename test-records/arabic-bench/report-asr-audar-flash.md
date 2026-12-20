@@ -4,11 +4,11 @@
 
 | 模型 | 日常口语（加权） | fleurs | casa-Egypt | casa-Jordan | casa-Palestine | casa-UAE | casa-Morocco | sada |
 |---|---|---|---|---|---|---|---|---|
-| Audar-ASR V1 Flash（0.78B int8，阿拉伯本土） | **77.3%** · 字 47.8% · 实时率 0.655 | **20.1%** · 字 7.9% · 4.31s · 0.403 | **95.7%** · 字 64.2% · 2.50s · 0.752 | **54.6%** · 字 30.9% · 2.45s · 0.574 | **58.0%** · 字 25.6% · 2.89s · 0.591 | **69.6%** · 字 37.7% · 2.97s · 0.667 | **124.5%** · 字 88.4% · 3.47s · 0.774 | **61.3%** · 字 40.1% · 2.75s · 0.571 |
+| Audar-ASR V1 Flash（0.78B int8，阿拉伯本土） | **77.3%** · 字 47.8% · 实时率 0.396 | **20.1%** · 字 7.9% · 3.05s · 0.285 | **95.7%** · 字 64.2% · 1.43s · 0.432 | **54.6%** · 字 30.9% · 1.41s · 0.330 | **58.0%** · 字 25.6% · 1.77s · 0.361 | **69.6%** · 字 37.7% · 1.84s · 0.413 | **124.5%** · 字 88.4% · 2.24s · 0.500 | **61.3%** · 字 40.1% · 1.62s · 0.337 |
 
 ## 加载与失败记录
 
-- Audar-ASR V1 Flash（0.78B int8，阿拉伯本土） 加载 2.9s（audar-flash）
+- Audar-ASR V1 Flash（0.78B int8，阿拉伯本土） 加载 2.1s（audar-flash）
 - SenseVoice 语种判断失败：本作业不测语种判断（NO_LID）
 
 ## 示例（每个测试集第 1 句）
@@ -34,4 +34,4 @@
 **sada** 参考：الديرة نت الديرة دوت الديرة نت الديرة نت
 - Audar-ASR V1 Flash（0.78B int8，阿拉伯本土）：
 
-CPU：4 核                               INTEL(R) XEON(R) PLATINUM 8573C；sherpa-onnx 2.0.4；运行 https://github.com/injjngg-lab/offline-translator/actions/runs/50598609790（提交 0b1de71）
+CPU：4 核                               AMD EPYC 9V74 80-Core Processor；sherpa-onnx 2.0.4；运行 https://github.com/injjngg-lab/offline-translator/actions/runs/50603315208（提交 3cea7d1）

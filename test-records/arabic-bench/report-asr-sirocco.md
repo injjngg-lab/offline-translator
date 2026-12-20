@@ -4,11 +4,11 @@
 
 | 模型 | 日常口语（加权） | fleurs | casa-Egypt | casa-Jordan | casa-Palestine | casa-UAE | casa-Morocco | sada |
 |---|---|---|---|---|---|---|---|---|
-| Sirocco-ASR-v1（AI71，2.1B，transformers fp32 只比准确率） | **36.9%** · 字 12.4% · 实时率 0.446 | **7.3%** · 字 5.4% · 3.37s · 0.315 | **41.3%** · 字 19.4% · 1.64s · 0.494 | **24.7%** · 字 5.2% · 1.83s · 0.430 | **35.9%** · 字 9.9% · 2.06s · 0.421 | **38.8%** · 字 10.6% · 1.95s · 0.439 | **48.7%** · 字 13.8% · 2.20s · 0.492 | **32.1%** · 字 15.3% · 1.94s · 0.402 |
+| Sirocco-ASR-v1（AI71，2.1B，transformers fp32 只比准确率） | **36.9%** · 字 12.4% · 实时率 0.398 | **7.3%** · 字 5.4% · 2.99s · 0.279 | **41.3%** · 字 19.4% · 1.48s · 0.446 | **24.7%** · 字 5.2% · 1.63s · 0.382 | **35.9%** · 字 9.9% · 1.84s · 0.376 | **38.8%** · 字 10.6% · 1.75s · 0.394 | **48.7%** · 字 13.8% · 1.93s · 0.431 | **32.1%** · 字 15.3% · 1.73s · 0.359 |
 
 ## 加载与失败记录
 
-- Sirocco-ASR-v1（AI71，2.1B，transformers fp32 只比准确率） 加载 6.5s（sirocco）
+- Sirocco-ASR-v1（AI71，2.1B，transformers fp32 只比准确率） 加载 4.9s（sirocco）
 - SenseVoice 语种判断失败：本作业不测语种判断（NO_LID）
 
 ## 示例（每个测试集第 1 句）
@@ -34,4 +34,4 @@
 **sada** 参考：الديرة نت الديرة دوت الديرة نت الديرة نت
 - Sirocco-ASR-v1（AI71，2.1B，transformers fp32 只比准确率）：الديرة. الديرة نت. توتنهام. الديرة نت. الديرة نت. توتنهام.
 
-CPU：4 核                               INTEL(R) XEON(R) PLATINUM 8573C；sherpa-onnx 2.0.4；运行 https://github.com/injjngg-lab/offline-translator/actions/runs/50598748496（提交 298e7f9）
+CPU：4 核                               INTEL(R) XEON(R) PLATINUM 8573C；sherpa-onnx 2.0.4；运行 https://github.com/injjngg-lab/offline-translator/actions/runs/50603315208（提交 3cea7d1）
