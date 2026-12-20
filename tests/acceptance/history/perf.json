@@ -1412,6 +1412,152 @@
      "unit": "MB"
     }
    }
+  },
+  {
+   "round": "D-019",
+   "date": "2026-12-20",
+   "source": "emulator",
+   "commit": "864584e",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "load_vad_ms": {
+     "value": 8.9,
+     "unit": "ms"
+    },
+    "load_asr_sensevoice_ms": {
+     "value": 1312.5,
+     "unit": "ms"
+    },
+    "load_asr_vi_ms": {
+     "value": 1179.1,
+     "unit": "ms"
+    },
+    "load_tts_en_ms": {
+     "value": 678,
+     "unit": "ms"
+    },
+    "load_mt_ms": {
+     "value": 238.1,
+     "unit": "ms"
+    },
+    "asr_decode_ms": {
+     "value": 157.2,
+     "unit": "ms"
+    },
+    "asr_rtf": {
+     "value": 0.022,
+     "unit": "x"
+    },
+    "asr_decode_zh_ms": {
+     "value": 464.2,
+     "unit": "ms"
+    },
+    "asr_decode_ja_ms": {
+     "value": 1166.3,
+     "unit": "ms"
+    },
+    "mt_spec_off_first_token_ms": {
+     "value": 285.8,
+     "unit": "ms"
+    },
+    "mt_spec_off_total_ms": {
+     "value": 492.6,
+     "unit": "ms"
+    },
+    "mt_spec_on_first_token_ms": {
+     "value": 260.3,
+     "unit": "ms"
+    },
+    "mt_spec_on_total_ms": {
+     "value": 481.5,
+     "unit": "ms"
+    },
+    "adult_judge_cold_ms": {
+     "value": 31.9,
+     "unit": "ms"
+    },
+    "adult_judge_prescored_ms": {
+     "value": 2.8,
+     "unit": "ms"
+    },
+    "adult_prescore_ms": {
+     "value": 32.6,
+     "unit": "ms"
+    },
+    "mt_adult_pieces_off_first_token_ms": {
+     "value": 1533.8,
+     "unit": "ms"
+    },
+    "mt_adult_pieces_off_total_ms": {
+     "value": 9238.1,
+     "unit": "ms"
+    },
+    "mt_adult_pieces_on_first_token_ms": {
+     "value": 1579,
+     "unit": "ms"
+    },
+    "mt_adult_pieces_on_total_ms": {
+     "value": 7760.7,
+     "unit": "ms"
+    },
+    "mt_first_call_ms": {
+     "value": 356.2,
+     "unit": "ms"
+    },
+    "mt_short_total_ms": {
+     "value": 595.5,
+     "unit": "ms"
+    },
+    "mt_medium_total_ms": {
+     "value": 1564.1,
+     "unit": "ms"
+    },
+    "mt_first_token_ms": {
+     "value": 135.4,
+     "unit": "ms"
+    },
+    "mt_first_token_medium_ms": {
+     "value": 281.1,
+     "unit": "ms"
+    },
+    "tts_first_call_ms": {
+     "value": 544.8,
+     "unit": "ms"
+    },
+    "tts_first_audio_ms": {
+     "value": 1303.1,
+     "unit": "ms"
+    },
+    "tts_full_ms": {
+     "value": 1303.4,
+     "unit": "ms"
+    },
+    "tts_rtf": {
+     "value": 0.228,
+     "unit": "x"
+    },
+    "e2e_first_translation_est_ms": {
+     "value": 292.6,
+     "unit": "ms"
+    },
+    "e2e_speak_start_est_ms": {
+     "value": 1658.8,
+     "unit": "ms"
+    },
+    "app_launch_first_frame_ms": {
+     "value": 540.3,
+     "unit": "ms"
+    },
+    "app_launch_resumed_ms": {
+     "value": 627.5,
+     "unit": "ms"
+    },
+    "pss_peak_mb": {
+     "value": 3509.8,
+     "unit": "MB"
+    }
+   }
   }
  ]
 }
