@@ -18,7 +18,8 @@ object OrtBridge {
 
 /** 一个 ONNX 会话（线程安全由原生层加锁保证） */
 class OrtModel(path: String, threads: Int) : AutoCloseable {
-    private var h: Long = OrtBridge.nativeCreate(path, threads)
+    // 先确认 libocr_jni.so 加载了（没编进安装包时得到 ok=false，不会 UnsatisfiedLinkError 闪退）
+    private var h: Long = if (OrtBridge.available) OrtBridge.nativeCreate(path, threads) else 0L
     val ok: Boolean get() = h != 0L
 
     /** 返回 (数据, 形状) */
