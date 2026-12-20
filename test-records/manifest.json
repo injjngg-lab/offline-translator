@@ -1082,12 +1082,24 @@
  },
  "speech-e2e/bench-d010l-qwen3-zh-report.md": {
   "file": "bench-d010l-qwen3-zh-report.md",
+  "size": 18280,
+  "updated_at": "2026-12-20T05:29:50Z"
+ },
+ "speech-e2e/bench-d010l-qwen3-zh-report.md@20261218T1943": {
+  "file": "bench-d010l-qwen3-zh-report.md@20261218T1943",
   "size": 20563,
+  "superseded": true,
   "updated_at": "2026-12-18T19:43:12Z"
  },
  "speech-e2e/bench-d010l-qwen3-zh-summary.json": {
   "file": "bench-d010l-qwen3-zh-summary.json",
+  "size": 27187,
+  "updated_at": "2026-12-20T05:29:50Z"
+ },
+ "speech-e2e/bench-d010l-qwen3-zh-summary.json@20261218T1943": {
+  "file": "bench-d010l-qwen3-zh-summary.json@20261218T1943",
   "size": 27261,
+  "superseded": true,
   "updated_at": "2026-12-18T19:43:12Z"
  },
  "speech-e2e/bench-d010l-vnx-en-report.md": {
@@ -1131,6 +1143,26 @@
   "file": "bench-d011-synth3-en-summary.json",
   "size": 18274,
   "updated_at": "2026-12-18T06:20:15Z"
+ },
+ "speech-e2e/bench-d011l-zh-noisy-report.md": {
+  "file": "bench-d011l-zh-noisy-report.md",
+  "size": 28374,
+  "updated_at": "2026-12-20T07:28:03Z"
+ },
+ "speech-e2e/bench-d011l-zh-noisy-summary.json": {
+  "file": "bench-d011l-zh-noisy-summary.json",
+  "size": 37043,
+  "updated_at": "2026-12-20T07:28:03Z"
+ },
+ "speech-e2e/bench-d011l-zh-noisy2-report.md": {
+  "file": "bench-d011l-zh-noisy2-report.md",
+  "size": 25759,
+  "updated_at": "2026-12-20T08:23:57Z"
+ },
+ "speech-e2e/bench-d011l-zh-noisy2-summary.json": {
+  "file": "bench-d011l-zh-noisy2-summary.json",
+  "size": 31040,
+  "updated_at": "2026-12-20T08:23:57Z"
  },
  "speech-e2e/bench-d011l-zh2hi-report.md": {
   "file": "bench-d011l-zh2hi-report.md",
@@ -1857,6 +1889,51 @@
   "size": 97552,
   "superseded": true,
   "updated_at": "2026-12-18T03:14:48Z"
+ },
+ "speech-e2e/mt-fleurs-ar1-items.jsonl": {
+  "file": "mt-fleurs-ar1-items.jsonl.gz",
+  "size": 432244,
+  "updated_at": "2026-12-20T07:19:14Z"
+ },
+ "speech-e2e/mt-fleurs-ar1-report.md": {
+  "file": "mt-fleurs-ar1-report.md",
+  "size": 6872,
+  "updated_at": "2026-12-20T07:19:14Z"
+ },
+ "speech-e2e/mt-fleurs-ar1-summary.json": {
+  "file": "mt-fleurs-ar1-summary.json",
+  "size": 6029,
+  "updated_at": "2026-12-20T07:19:14Z"
+ },
+ "speech-e2e/mt-fleurs-ar2-items.jsonl": {
+  "file": "mt-fleurs-ar2-items.jsonl.gz",
+  "size": 413673,
+  "updated_at": "2026-12-20T08:14:04Z"
+ },
+ "speech-e2e/mt-fleurs-ar2-report.md": {
+  "file": "mt-fleurs-ar2-report.md",
+  "size": 5346,
+  "updated_at": "2026-12-20T08:14:04Z"
+ },
+ "speech-e2e/mt-fleurs-ar2-summary.json": {
+  "file": "mt-fleurs-ar2-summary.json",
+  "size": 2087,
+  "updated_at": "2026-12-20T08:14:04Z"
+ },
+ "speech-e2e/mt-fleurs-ar3-items.jsonl": {
+  "file": "mt-fleurs-ar3-items.jsonl.gz",
+  "size": 103956,
+  "updated_at": "2026-12-20T08:04:54Z"
+ },
+ "speech-e2e/mt-fleurs-ar3-report.md": {
+  "file": "mt-fleurs-ar3-report.md",
+  "size": 5293,
+  "updated_at": "2026-12-20T08:04:54Z"
+ },
+ "speech-e2e/mt-fleurs-ar3-summary.json": {
+  "file": "mt-fleurs-ar3-summary.json",
+  "size": 1522,
+  "updated_at": "2026-12-20T08:04:54Z"
  },
  "speech-e2e/mt-fleurs-b1fast-items.jsonl": {
   "file": "mt-fleurs-b1fast-items.jsonl.gz",
