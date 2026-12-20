@@ -195,7 +195,7 @@ class Speaker(
                             true
                         }
                     }
-                    tts.generateWithConfigAndCallback(text, generationConfig(pack, lang, speed), callback)
+                    tts.generateWithConfigAndCallback(spoken(text, lang), generationConfig(pack, lang, speed), callback)
                 } finally {
                     genLock.unlock()
                 }
@@ -436,7 +436,7 @@ class Speaker(
     fun synthesize(text: String, lang: Lang): Int {
         val pack = offlinePackFor(lang) ?: throw IOException("该语言没有可用的离线朗读模型")
         val tts = engineFor(pack)
-        return genLock.withLock { tts.generateWithConfig(text, generationConfig(pack, lang, 1.0f)).samples.size }
+        return genLock.withLock { tts.generateWithConfig(spoken(text, lang), generationConfig(pack, lang, 1.0f)).samples.size }
     }
 
     /**
@@ -444,6 +444,9 @@ class Speaker(
      * - Supertonic：单一音色 sid=0，用 extra["lang"] 指定语言；
      * - Matcha（中文）、MMS（泰语）：单说话人 sid=0，不需要 lang。
      */
+    /** 交给离线模型念的文字：阿拉伯语先把数字、编号里的字母展开成读法（Supertonic 念阿拉伯数字几乎全错，见 [ArabicSpoken]） */
+    private fun spoken(text: String, lang: Lang): String = if (lang == Lang.AR) ArabicSpoken.verbalize(text) else text
+
     /** Supertonic 3 的语言代码：没有马来语，用发音最接近的印尼语（实测回听错误率 7.5%） */
     private fun supertonicLang(lang: Lang): String = if (lang == Lang.MS) "id" else lang.code
 
@@ -534,7 +537,7 @@ class Speaker(
                 // 边生成边播放：按句子分批生成，每批回调一次
                 val gen = generationConfig(pack, lang, speed)
                 try {
-                    genLock.withLock { tts.generateWithConfigAndCallback(text, gen, callback) }
+                    genLock.withLock { tts.generateWithConfigAndCallback(spoken(text, lang), gen, callback) }
                 } finally {
                     chunks.put(end)
                 }
