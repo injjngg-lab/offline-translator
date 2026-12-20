@@ -7,10 +7,11 @@ name: 阿拉伯语识别第二批候选（排行榜前列）
 on:
   push:
     branches: [ claude/project-thread-nozz0h ]
-    paths: [ '.github/workflows/arabic-asr2.yml', 'tests/bench/arabic_asr.py' ]
+    paths: [ '.github/workflows/arabic-asr2.yml', 'tests/bench/arabic_asr.py', 'tests/bench/arabic_tts.py' ]
   workflow_dispatch:
 
 permissions: { contents: write }
+concurrency: { group: arabic-asr2, cancel-in-progress: true }
 
 env:
   H: https://huggingface.co
@@ -100,3 +101,26 @@ jobs:
       - name: 上传结果
         if: always()
         run: for i in 1 2 3; do gh release upload $REL report-asr-${{ matrix.id }}.md items-asr-${{ matrix.id }}.jsonl -R ${{ github.repository }} --clobber && break; sleep 20; done
+
+  tts2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: |
+          pip install -q sherpa-onnx==2.0.4 numpy soundfile
+          pip install -q "git+https://github.com/nipponjo/tts_arabic.git"
+      - name: 回听用识别模型
+        run: mkdir -p models && cd models && curl -fsSL --retry 4 "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-turbo.tar.bz2" | tar xj
+      - name: 测试
+        env: { ONLY: 'tts_arabic' }
+        run: |
+          python3 tests/bench/arabic_tts.py models tts-wav report-tts2.md
+          { echo; echo "运行 ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}（提交 ${GITHUB_SHA::7}）；Supertonic/MMS 对照见 report-tts.md（同句子同回听模型）"; } >> report-tts2.md
+          cat report-tts2.md >> "$GITHUB_STEP_SUMMARY"
+          cd tts-wav && zip -q ../tts2-wav-ar.zip *.wav
+      - name: 上传结果
+        if: always()
+        run: for i in 1 2 3; do gh release upload $REL report-tts2.md tts2-wav-ar.zip -R ${{ github.repository }} --clobber && break; sleep 20; done

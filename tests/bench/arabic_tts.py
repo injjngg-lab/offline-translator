@@ -136,12 +136,36 @@ def vits(glob, langs):
     return say
 
 
+def fastpitch(model_id, vocoder_id, vowelizer):
+    """nipponjo tts_arabic（FastPitch 4630 万 / MixerTTS 290 万参数 + HiFiGAN/Vocos，ONNX）：不带元音符号的文字先用 CATT 自动加符号再念。
+    D-001A 第二批（12-20 用户“阿拉伯语搜索资料选取最合适的模型”）"""
+    state = {}
+
+    def say(lang, text):
+        if lang != "ar":
+            return None
+        from tts_arabic import tts
+        if not state:   # 第一次调用会下载模型，先空跑一次不计时
+            tts("مرحبا", play=False, vowelizer=vowelizer, model_id=model_id, vocoder_id=vocoder_id, save_to=None)
+            state["warm"] = True
+        t0 = time.time()
+        w = tts(text, speaker=1, play=False, vowelizer=vowelizer, model_id=model_id, vocoder_id=vocoder_id, save_to=None)
+        w = np.asarray(getattr(w, "numpy", lambda: w)(), dtype=np.float32).ravel()
+        return w, 44100 if vocoder_id == "vocos44" else 22050, time.time() - t0
+    return say
+
+
 SYSTEMS = {
     "Supertonic 3（ar，App 已有同一个包）": supertonic({"ar": "ar"}),
     "MMS 阿拉伯语 ara": vits("mms-ara*", {"ar"}),
     "Piper ar_JO kareem medium": vits("vits-piper-ar_JO-kareem-medium*", {"ar"}),
     "Piper ar_JO kareem low": vits("vits-piper-ar_JO-kareem-low*", {"ar"}),
+    "FastPitch + HiFiGAN + CATT 自动加元音（tts_arabic）": fastpitch("fastpitch", "hifigan", "catt_eo"),
+    "MixerTTS-128 + Vocos + CATT 自动加元音（tts_arabic，290 万参数）": fastpitch("mixer128", "vocos", "catt_eo"),
 }
+_ONLY = [x for x in os.environ.get("ONLY", "").split(",") if x]
+if _ONLY:
+    SYSTEMS = {k: v for k, v in SYSTEMS.items() if any(o in k for o in _ONLY)}
 
 
 def main():
