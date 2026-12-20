@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.ui
 
+import com.offlinetranslator.app.model.ModelCatalog
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -122,6 +123,8 @@ fun SettingsScreen(
     var intimate by remember { mutableStateOf(s.intimateAlways) }
     var manualStop by remember { mutableStateOf(s.manualStop) }
     var fastShort by remember { mutableStateOf(s.fastShortInHigh) }
+    var enAsr by remember { mutableStateOf(s.enAsrMode) }
+    var enAsrMenu by remember { mutableStateOf(false) }
     var useContext by remember { mutableStateOf(s.translateWithContext) }
     var showTiming by remember { mutableStateOf(s.showTiming) }
     var continueNotice by remember { mutableStateOf(s.continueNotice) }
@@ -180,6 +183,7 @@ fun SettingsScreen(
         s.intimateAlways = intimate
         s.manualStop = manualStop
         s.fastShortInHigh = fastShort
+        s.enAsrMode = enAsr
         s.translateWithContext = useContext
         s.showTiming = showTiming
         s.continueNotice = continueNotice
@@ -575,6 +579,15 @@ fun SettingsScreen(
                     valueText = "${threads.toInt().coerceIn(1, maxThreads)}",
                 )
                 RowDivider()
+                SettingRow(
+                    title = "英语识别（标准档）",
+                    subtitle = enAsrSubtitle(enAsr),
+                    icon = Icons.Outlined.Speed,
+                    onClick = { enAsrMenu = true },
+                ) {
+                    Text(enAsrLabel(enAsr), color = AppColors.Primary, fontSize = AppType.body)
+                }
+                RowDivider()
                 SwitchRow(
                     title = "高质量档短句用快速模型",
                     subtitle = if (fastShort) "日常短句用标准模型翻，快三四倍；长句和亲密对话仍用高质量模型"
@@ -737,7 +750,48 @@ fun SettingsScreen(
         )
     }
 
+    if (enAsrMenu) {
+        AlertDialog(
+            onDismissRequest = { enAsrMenu = false },
+            containerColor = AppColors.Surface,
+            titleContentColor = AppColors.Text,
+            textContentColor = AppColors.Text,
+            title = { Text("英语识别（标准档）") },
+            text = {
+                Column {
+                    ModelCatalog.EnAsrMode.entries.forEach { m ->
+                        val sel = m == enAsr
+                        Row(
+                            Modifier.fillMaxWidth().clickable { enAsr = m; enAsrMenu = false }
+                                .heightIn(min = 56.dp).padding(horizontal = 8.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(enAsrLabel(m), color = if (sel) AppColors.Primary else AppColors.Text)
+                                Text(enAsrSubtitle(m), fontSize = AppType.caption, color = AppColors.TextDim)
+                            }
+                            if (sel) Icon(Icons.Outlined.Check, "已选择", tint = AppColors.Primary)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { enAsrMenu = false }) { Text("关闭") } },
+        )
+    }
+
     if (showLicenses) LicensesDialog { showLicenses = false }
+}
+
+private fun enAsrLabel(m: ModelCatalog.EnAsrMode) = when (m) {
+    ModelCatalog.EnAsrMode.AUTO -> "自动"
+    ModelCatalog.EnAsrMode.FAST -> "快速模型"
+    ModelCatalog.EnAsrMode.SENSEVOICE -> "抗噪模型"
+}
+
+private fun enAsrSubtitle(m: ModelCatalog.EnAsrMode) = when (m) {
+    ModelCatalog.EnAsrMode.AUTO -> "安静时用快速模型（VoxNexus），很吵时换抗噪模型（SenseVoice）"
+    ModelCatalog.EnAsrMode.FAST -> "一律用 VoxNexus：更快，安静和外放时更准"
+    ModelCatalog.EnAsrMode.SENSEVOICE -> "一律用 SenseVoice：很吵的环境稍好，慢一些"
 }
 
 @Composable
