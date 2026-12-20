@@ -57,11 +57,37 @@ class ContextScorer(private val raws: Map<String, RawScorer>, private val langs:
         if (!scriptOk(text, lang)) return null
         val raw = raws[cal.model] ?: return null
         val c = ctx.takeLast(CTX_TURNS)
-        val r = runCatching {
-            if (cal.norm) raw.logit(normalize(text), c.map(::normalize)) else raw.logit(text, c)
-        }.getOrNull() ?: return null
+        val t = if (cal.norm) normalize(text) else text
+        val cc = if (cal.norm) c.map(::normalize) else c
+        val key = memoKey(cal.model, t, cc)
+        val r = synchronized(memo) { memo[key] } ?: (runCatching { raw.logit(t, cc) }.getOrNull() ?: return null).also { v ->
+            if (!v.isNaN()) synchronized(memo) {
+                memo[key] = v
+                calls++
+            }
+        }
         if (r.isNaN()) return null
         return (r - cal.q2) / (cal.q4 - cal.q2)
+    }
+
+    /**
+     * D-018 提速：同一个模型、同一句、同一份上文的原始分只算一次（最近 [MEMO_SIZE] 条）。
+     * 停顿时提前打的分（[AdultContext.prescore]）靠它让正式那句直接拿到结果；模型是确定的，命中和重算分数逐位一样。
+     */
+    private val memo = object : LinkedHashMap<String, Float>(MEMO_SIZE * 2, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Float>?) = size > MEMO_SIZE
+    }
+
+    /** 实际跑模型的次数（测试和耗时测量用） */
+    @Volatile var calls = 0
+        private set
+
+    /** 清掉缓存（耗时测量量“冷”的情况用） */
+    fun clearMemo() = synchronized(memo) { memo.clear() }
+
+    private fun memoKey(model: String, text: String, ctx: List<String>): String = buildString {
+        append(model).append('\u0001').append(text)
+        for (x in ctx) append('\u0002').append(x)
     }
 
     /** 一个打分模型：GGUF 文件名和线性头（w 的长度 = 模型输出维度） */
@@ -152,6 +178,8 @@ class ContextScorer(private val raws: Map<String, RawScorer>, private val langs:
 
         /** 带前面几句（和训练时一样） */
         const val CTX_TURNS = 2
+        /** 原始分缓存条数（D-018） */
+        const val MEMO_SIZE = 32
         const val META_ASSET = "intimacy/ft-meta.json"
         /** 每语没写 model 时用的那份（ft-meta.json 顶层 model/head；和 intimacy_ft.DEFAULT_MODEL 一致） */
         const val DEFAULT_MODEL = ""

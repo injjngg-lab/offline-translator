@@ -694,11 +694,15 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     private fun startEarlyMtLocked(e: EarlyAsr, side: Side?, lang: Lang, text: String) {
         if (early !== e || queued.get() > 0 || processingId != null) return
-        if (text.isBlank() || SpeechRecognizer.isUnclear(text) || lang == Lang.HI) return
-        if (synchronized(holdLock) { hold } != null || onlineActive()) return
+        if (text.isBlank() || SpeechRecognizer.isUnclear(text)) return
         val who = side ?: if (lang == settings.myLang) Side.ME else Side.PARTNER
         val from = langOf(who)
         if (from != lang) return
+        if (lang == Lang.HI || synchronized(holdLock) { hold } != null || onlineActive()) {
+            // D-018：不提前翻译时也先把打分小模型的分算好（空闲时才算，不和别的句子的翻译抢核），正式那句直接用
+            scope.launch(Dispatchers.Default) { runCatching { AdultContext.prescore(text, from) } }
+            return
+        }
         val to = langOf(other(who))
         val m = EarlyMt(text, from, to)
         m.job = scope.async(Dispatchers.Default, start = CoroutineStart.LAZY) {

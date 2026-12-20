@@ -184,6 +184,34 @@ class AdultContextEntryTest {
     }
 
     /**
+     * D-018 停顿时提前打分：prescore 不改任何状态（逐句结论和没提前打分时一样），正式那句文字和上文一样时不再跑模型。
+     */
+    @Test
+    fun prescoreKeepsResultsAndSkipsModel() {
+        var n = 0
+        val counting = ContextScorer({ _, _ -> n++; 1.5f }, mapOf("en" to ContextScorer.LangCal(0.0, 1.0, 0.4)))
+        ContextScorer.install(counting)
+        val lines = listOf("Hey, how was work today?", "I missed you all day.", "Come here, closer.", "Right there, don't stop.", "Where is the train station?")
+        var now = 0L
+        val plain = lines.map { now += 5_000; AdultContext.observe(it, Lang.EN, now) }
+        val runs = n
+        AdultContext.reset()
+        counting.clearMemo()
+        n = 0
+        now = 0L
+        val pre = lines.map {
+            now += 5_000
+            AdultContext.prescore(it, Lang.EN, now)
+            val before = n
+            val r = AdultContext.observe(it, Lang.EN, now)
+            assertEquals("提前打过分，正式那句不该再跑模型：$it", before, n)
+            r
+        }
+        assertEquals(plain, pre)
+        assertEquals(runs, n)
+    }
+
+    /**
      * 停顿时提前翻译（R29）：提前翻的那句最后没用上时要把亲密语境退回去（AdultContext.snapshot/restore），
      * 退回后逐句结论必须和“从没提前翻过”完全一样。
      */
