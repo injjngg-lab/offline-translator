@@ -657,9 +657,10 @@ class ConversationController(context: Context, val settings: Settings, val model
      * [context]：同一页前几块的（原文, 译文），当上文带给模型。返回 (译文, 是否联网译的)。
      * 亲密语境：调用方用 [AdultContext.snapshot]/[AdultContext.restore] 隔开，拍照内容不影响对话（见 PhotoSession）。
      */
-    suspend fun translateBlock(text: String, from: Lang, to: Lang, context: List<Pair<String, String>>, onPartial: (String) -> Unit): Pair<String, Boolean> {
+    suspend fun translateBlock(text: String, from: Lang, to: Lang, context: List<Pair<String, String>>,
+                               extra: com.offlinetranslator.app.mt.PhotoExtras? = null, onPartial: (String) -> Unit): Pair<String, Boolean> {
         val history = context.map { Turn(from, it.first, it.second) }
-        val offlineRun: suspend ((String) -> Unit) -> String = { cb -> mtLock.withLock { offline.translate(text, from, to, history, cb) } }
+        val offlineRun: suspend ((String) -> Unit) -> String = { cb -> mtLock.withLock { offline.translate(text, from, to, history, cb, extra) } }
         if (onlineActive()) {
             val r = OnlineFirst().run(
                 online = { cb -> online.translateStreaming(text, from, to, history, cb) },

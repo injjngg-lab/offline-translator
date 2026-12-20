@@ -153,14 +153,20 @@ class PhotoSession(private val context: Context, private val controller: Convers
         adultState?.let { AdultContext.restore(it) } ?: AdultContext.reset()
         try {
             val done = ArrayList<Pair<String, String>>()
+            // 菜单/价目表页：菜名词表 + 菜单场景说明（只在实测有提升的语言开，见 MenuTerms.HINT_LANGS）
+            val menu = MenuTerms.isMenuPage(page.blocks.map { it.price }, page.blocks.map { it.text })
+            val terms = if (menu) MenuTerms.current else null
             page.blocks.forEachIndexed { i, b ->
                 kotlinx.coroutines.currentCoroutineContext().ensureActive()
                 if (b.price) {
                     page.translations[i] = b.text
                     return@forEachIndexed
                 }
-                val cached = cache["${f.code}>${t.code}:${b.text}"]
-                val out = cached ?: controller.translateBlock(b.text, f, t, done.takeLast(CONTEXT_BLOCKS)) { p ->
+                // 菜单页整块正好是词表里的一道菜/饮品：直接用词表译名，不调翻译模型（盲测 403 道菜里 95 道，译名还更准）
+                val cached = cache["${f.code}>${t.code}:${b.text}"] ?: if (menu) terms?.exact(b.text, f.code, t.code) else null
+                val extra = if (!menu) null else com.offlinetranslator.app.mt.PhotoExtras(
+                    terms?.lookup(b.text, f.code, t.code).orEmpty(), f.code in MenuTerms.HINT_LANGS)
+                val out = cached ?: controller.translateBlock(b.text, f, t, done.takeLast(CONTEXT_BLOCKS), extra) { p ->
                     if (page.firstMs == 0L && p.isNotBlank()) page.firstMs = (System.nanoTime() - t0) / 1_000_000
                     page.translations[i] = p
                 }.also { (_, viaOnline) -> if (viaOnline) page.online = true }.first

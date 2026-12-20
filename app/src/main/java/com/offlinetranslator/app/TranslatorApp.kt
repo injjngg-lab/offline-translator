@@ -31,6 +31,7 @@ class TranslatorApp : Application() {
         Thread({
             com.offlinetranslator.app.mt.TermGlossary.load(this)
             com.offlinetranslator.app.mt.SceneTerms.load(this)
+            com.offlinetranslator.app.ocr.MenuTerms.load(this)
             // 亲密程度打分小模型（六语各 256KB 权重表）
             com.offlinetranslator.app.mt.IntimacyScorer.load(this)
             // 中文同音纠错依赖术语表里的中文说法
