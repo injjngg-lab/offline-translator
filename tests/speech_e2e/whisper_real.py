@@ -125,14 +125,84 @@ def fetch_expresso(out: Path, n):
 
 
 def fetch_aishell6(out: Path, n):
-    from huggingface_hub import HfApi
+    """AISHELL6-Whisper（申请制）：仓库里 text_sentence（转写）、w2n.txt（耳语↔正常对照？）、test.tar.gz（音频，可能带视频）。
+    第一次探路已知文件名；这里先打印小文件开头和压缩包成员名，再按通用规则解析：
+    文件名/路径带 whisper|_w_ 等算耳语，normal|_n_ 等算正常；w2n.txt 每行两列时左列当耳语、右列当正常。"""
+    import tarfile
+    from huggingface_hub import HfApi, hf_hub_download
+    repo = "SMIIP-lab/AISHELL6-Whisper"
     try:
-        files = HfApi().list_repo_files("SMIIP-lab/AISHELL6-Whisper", repo_type="dataset")
+        info = HfApi().dataset_info(repo, files_metadata=True)
     except Exception as e:   # 申请制：没批准就 401/403
         print(f"  AISHELL6-Whisper 拿不到（多半没申请/没批准）：{type(e).__name__} {str(e)[:200]}", flush=True)
         return []
-    print(f"  AISHELL6-Whisper {len(files)} 个文件，例：{files[:40]}", flush=True)
-    return []   # 先看文件结构再写解析（第一次只探路）
+    sizes = {f.rfilename: f.size for f in info.siblings}
+    print("  文件大小：", {k: f"{(v or 0) / 1e6:.0f} MB" for k, v in sizes.items()}, flush=True)
+    small = {}
+    for fn in ("text_sentence", "w2n.txt", "AISHELL6-Whisper_info.csv"):
+        try:
+            pth = hf_hub_download(repo, fn, repo_type="dataset")
+            lines = Path(pth).read_text(encoding="utf-8", errors="replace").splitlines()
+            small[fn] = lines
+            print(f"  {fn} {len(lines)} 行，开头：{lines[:8]}", flush=True)
+        except Exception as e:
+            print(f"  {fn} 下载失败：{type(e).__name__} {str(e)[:200]}", flush=True)
+            if fn == "text_sentence":
+                return []
+    text = {}
+    for l in small.get("text_sentence", []):
+        k, _, t = l.strip().partition(" ")
+        if not t:
+            k, _, t = l.strip().partition("\t")
+        if t:
+            text[k.strip()] = t.strip()
+    wset, nset = set(), set()
+    for l in small.get("w2n.txt", []):
+        c = l.split()
+        if len(c) == 2:
+            wset.add(c[0]); nset.add(c[1])
+    if (sizes.get("test.tar.gz") or 0) > 30e9:
+        print("  test.tar.gz 太大，跳过", flush=True)
+        return []
+    pth = hf_hub_download(repo, "test.tar.gz", repo_type="dataset")
+    import soundfile as sf
+    rows, shown = [], 0
+    cnt = collections.Counter()
+    with tarfile.open(pth, "r|gz") as tf:
+        for m in tf:
+            if shown < 60:
+                print("   成员：", m.name, m.size, flush=True)
+                shown += 1
+            if not m.isfile() or not m.name.lower().endswith((".wav", ".flac")):
+                continue
+            stem = Path(m.name).stem
+            low = m.name.lower()
+            if stem in wset or re.search(r"whisper|[/_-]w[/_-]|_w$", low):
+                style = "whisper"
+            elif stem in nset or re.search(r"normal|[/_-]n[/_-]|_n$", low):
+                style = "normal"
+            else:
+                style = "unknown"
+            t = text.get(stem)
+            if t is None:   # 去掉末尾的风格/通道标记再找
+                for cand in (re.sub(r"[_-][a-z]+$", "", stem, flags=re.I), re.sub(r"^[a-z]+[_-]", "", stem, flags=re.I)):
+                    if cand in text:
+                        t = text[cand]
+                        break
+            if t is None or cnt[style] >= n * 40:
+                continue
+            x, sr = sf.read(io.BytesIO(tf.extractfile(m).read()), dtype="float32")
+            x = to16k(x, sr)
+            if len(x) / SR > MAX_S:
+                continue
+            cnt[style] += 1
+            p = out / "aishell6" / f"{stem}.wav"
+            save(p, x)
+            spk = re.split(r"[_-]", stem)[0]
+            rows.append({"id": f"aishell6-{stem}", "lang": "zh", "src": "aishell6", "spk": spk, "style": style,
+                         "pair": t, "text": t, "wav": str(p.relative_to(out))})
+    print(f"  AISHELL6 解析：{dict(cnt)}", flush=True)
+    return [r for r in rows if r["style"] != "unknown"]
 
 
 def cmd_fetch(a):

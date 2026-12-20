@@ -23,16 +23,24 @@ jobs:
           - { lang: zh, srcs: 'aishell6' }
     steps:
       - uses: actions/checkout@v4
+      - id: c
+        run: |   # run-whisper.txt 写 langs=zh 时只跑这些语言（默认都跑）
+          L=$(grep -oP '^langs=\K.*' tests/speech_e2e/run-whisper.txt || echo "en zh")
+          case " $L " in *" ${{ matrix.lang }} "*) echo go=1 >> $GITHUB_OUTPUT ;; *) echo go=0 >> $GITHUB_OUTPUT ;; esac
       - uses: actions/setup-python@v5
+        if: steps.c.outputs.go == '1'
         with: { python-version: '3.12' }
-      - run: pip install -q sherpa-onnx==2.0.4 numpy scipy soundfile pypinyin jieba huggingface_hub "datasets<4" librosa
+      - if: steps.c.outputs.go == '1'
+        run: pip install -q sherpa-onnx==2.0.4 numpy scipy soundfile pypinyin jieba huggingface_hub "datasets<4" librosa
       - name: 下载真耳语数据
+        if: steps.c.outputs.go == '1'
         env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
         run: |
           N=$(grep -oP '^n=\K\d+' tests/speech_e2e/run-whisper.txt || echo 20)
           for s in ${{ matrix.srcs }}; do n=$N; [ $s = expresso ] && n=150; python3 tests/speech_e2e/whisper_real.py fetch --src $s --n $n --out data; done
           du -sh data; ls data
       - name: 下载识别模型
+        if: steps.c.outputs.go == '1'
         env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
         run: |
           mkdir -p models
@@ -46,6 +54,7 @@ jobs:
           done
           find models -name test_wavs -type d -exec rm -rf {} + ; du -sh models/*
       - name: 识别
+        if: steps.c.outputs.go == '1'
         run: |
           L=$(grep -oP '^limit=\K\d+' tests/speech_e2e/run-whisper.txt || echo 0)
           python3 tests/speech_e2e/whisper_real.py run --data data --models models --lang ${{ matrix.lang }} --limit $L --out wr-${{ matrix.lang }}.jsonl

@@ -1,3 +1,4 @@
-n=12
+langs=zh
+n=20
 limit=400
-# D-012L W1 真耳语量尺：EARS 前 n 位说话人、Expresso 每人每风格最多 n 条（第一次探路）；每来源×风格最多 limit 句进识别
+# D-012L W1 真耳语量尺：普通话 AISHELL6-Whisper（test 集，按 text_sentence / w2n.txt 解析耳语与正常）；英语见上一次 run 50592426017
