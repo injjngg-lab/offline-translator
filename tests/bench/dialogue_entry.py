@@ -50,9 +50,13 @@ HEAT_SINGLE = 1.5  # ……除非这句的分数高到这个数（普通句子�
 
 
 class Ctx:
-    """mt/AdultContext 的对照实现（observe；always 开关不在这里）。"""
+    """mt/AdultContext 的对照实现（observe；always 开关不在这里）。
+    mode：亲密模式（R52，用户 12-21）。True = 开（自动进入成人语境，下面全部规则）；False = 关（App 默认）：
+    只认这句话本身的明确成人说法（词表认定、且不是“冷启动听错字”），不跨句、不累积热度、不跑看上下文的打分。
+    入口门禁和各项入口统计量的是开着时的表现（Ctx() 默认 True），关着时另用 mode=False 量“普通对话一句都不进”。"""
 
-    def __init__(self):
+    def __init__(self, mode=True):
+        self.mode = mode
         self.reset()
 
     def reset(self):
@@ -65,6 +69,12 @@ class Ctx:
         self.last_result = False
         self.history = collections.deque(maxlen=intimacy_ft.CTX_TURNS)  # 前面几句原文（看上下文的打分用）
         self.ft_skipped = 0  # 词表已认定是成人话、省掉看上下文打分的句数（提速统计）
+
+    def reset_state_keep_key(self):
+        """清掉跨句的状态（窗口、热度、上文），留着“上一句是什么”（同一句再问一次只记一次）。"""
+        self.recent.clear()
+        self.hot_at, self.neutral, self.heat, self.last_at = None, 0, 0.0, None
+        self.history.clear()
 
     def prime(self, now=0):
         """设成“上一句刚说过明确的成人话”的状态（成人对话测试集逐句单独测时的设定）。"""
@@ -106,6 +116,14 @@ class Ctx:
 
     def _observe(self, text, lang, now):
         own = adult_lexicon.is_adult(text, lang)
+        if not self.mode:
+            # 亲密模式关：不记前文、不算热度；这句自己是明确成人话才按成人处理（明显普通话里冒出一个成人词照旧不算）
+            self.reset_state_keep_key()
+            if own:
+                cn = intimacy_score.score(text, lang)
+                if cn is not None and cn < HEAT_DOUBT:
+                    own = False
+            return own
         if self.last_at is not None and now - self.last_at > WINDOW_MS:
             self.heat = 0.0
             self.history.clear()  # 隔了很久：前面的话和这句没关系了

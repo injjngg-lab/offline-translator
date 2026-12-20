@@ -3,7 +3,7 @@
 
 三部分，Kotlin 的 AdultContextEntryTest 逐句核对（mt/IntimacyScorer、mt/AdultContext 必须和这边完全一致）：
   scores     打分模型：一批句子的特征数和校准分（各种文字、大小写、标点、表情、空句）；
-  dialogues  测试集里的每段对话逐句过一遍（每句隔 8 秒），每句是否按成人语境翻、校准分；
+  dialogues  测试集里的每段对话逐句过一遍（每句隔 8 秒），每句是否按成人语境翻、校准分、亲密模式关时是否按成人处理；
   scenarios  真机出过问题的几个场景（成人对话后念机场广播、一大段约会闲聊、日常句连着说……），带时间；
              这些场景的结论写死在下面（must），打分模型或规则改了以后不符合就直接报错，不生成。
 用法：python3 tests/bench/gen_dialogue_entry_expected.py
@@ -111,11 +111,13 @@ def main():
         for r in de.load(lang):
             by.setdefault(r.get("dlg") or r["id"], []).append(r)
         for dlg in by.values():
-            ctx, now, turns = de.Ctx(), 0, []
+            ctx, off, now, turns = de.Ctx(), de.Ctx(mode=False), 0, []
             for r in dlg:
                 now += de.TURN_GAP_MS
                 c = sc.score(r["text"], lang)
-                turns.append([r["text"], int(ctx.observe(r["text"], lang, now)), None if c is None else round(c, 9)])
+                # 第 4 项：亲密模式关（R52）时这句是否按成人处理
+                turns.append([r["text"], int(ctx.observe(r["text"], lang, now)), None if c is None else round(c, 9),
+                              int(off.observe(r["text"], lang, now))])
             dialogues.append({"lang": lang, "turns": turns})
     scenarios, bad = [], []
     for name, turns in SCENARIOS:

@@ -19,6 +19,12 @@ import com.offlinetranslator.app.core.Lang
  * - 换了语言对、清空对话也退出（[reset]）。
  * 设置里可改成“始终按亲密对话翻译”。
  *
+ * **亲密模式**（R52，用户 12-21：“软件默认普通场景不进入成人向，打开亲密模式才优先成人向”）：[mode] 关（App 默认）时
+ * 上面这些跨句规则、热度、看上下文的打分都不用：只有这句话本身是词表认定的明确成人话（且不是“冷启动一句普通话里冒出一个成人词”）
+ * 才按成人处理——这样对方明说的成人话照样忠实翻（R37），普通对话一句都不会被带进去，多义词一律按普通意思。
+ * 同日用户同意并成一个开关：亲密模式开 = 原来的“始终按亲密对话翻译”（[always]），从第一句起就按成人语境，不等自动判断；
+ * 下面的自动进入规则（热度、看上下文的打分）App 里暂时用不到，留着对照实现和测试（以后要“自动判断”档时直接用）。
+ *
  * 词表认不出的（没有直白词的暗示句、只含撞车词的床上短句）靠“热度”（D-005）：
  * 每句话由 [IntimacyScorer] 打一个校准分 c，e = [HEAT_CAP_POS]（词表认定是成人话）或 c − [HEAT_OFF]（夹在 ±上限之间）；
  * 热度 h = [HEAT_LAMBDA]·h + e（夹在 0 和 [HEAT_CAP_POS] 之间，聊得再久也不会越积越高，话题一换马上能退出），h 超过 [HEAT_THETA] 这句就按成人语境翻。
@@ -69,6 +75,11 @@ object AdultContext {
     const val HEAT_EXIT = 0.0
 
     @Volatile var always: Boolean = false
+    /**
+     * 亲密模式：true = 开，自动进入成人语境（下面全部规则）；false = 关，只认这句自己的明确成人说法。
+     * App 启动时按设置写入（设置默认关）；这里默认开，是为了单元测试和对照实现（dialogue_entry.Ctx 默认 mode=True）量的都是开着时的规则。
+     */
+    @Volatile var mode: Boolean = true
 
     private val recent = ArrayDeque<Pair<Long, Boolean>>()
     private var lastKey: String? = null
@@ -90,7 +101,23 @@ object AdultContext {
         val key = from.code + "\u0000" + text
         if (key == lastKey) return always || lastResult
         lastKey = key
+        if (always) {
+            // 亲密模式开（始终按成人语境）：结论已定，不查词表、不跑打分小模型（每句省 15–30 ms 的打分）
+            lastResult = true
+            return true
+        }
         val glossary = TermGlossary.current
+        if (!mode) {
+            // 亲密模式关：不记前文、不算热度（对照实现 Ctx._observe 同）
+            clearState()
+            var own = glossary?.isAdult(text, from) ?: false
+            if (own) {
+                val cn = IntimacyScorer.current?.score(text, from.code)
+                if (cn != null && cn < HEAT_DOUBT) own = false
+            }
+            lastResult = own
+            return own
+        }
         val active = windowActive(now)
         // 热度：隔了很久（超过 WINDOW_MS）从头算，前面的话也和这句没关系了
         if (lastAt != Long.MIN_VALUE && now - lastAt > WINDOW_MS) {
@@ -174,7 +201,7 @@ object AdultContext {
      */
     fun prescoreAll(texts: List<String>, from: Lang, now: Long = System.currentTimeMillis()) {
         val scorer = ContextScorer.current ?: return
-        if (always || texts.isEmpty() || !scorer.enabled(from.code)) return
+        if (!mode || always || texts.isEmpty() || !scorer.enabled(from.code)) return
         var h = 0.0
         var active = false
         var prev: String? = null
@@ -203,7 +230,7 @@ object AdultContext {
     /** 不登记，只看：现在是否还在一场成人对话里（识别结果纠错用，这时还没到翻译那一步） */
     @Synchronized
     fun peek(text: String, from: Lang, now: Long = System.currentTimeMillis()): Boolean =
-        always || (TermGlossary.current?.isAdult(text, from) ?: false) || windowActive(now)
+        always || (TermGlossary.current?.isAdult(text, from) ?: false) || (mode && windowActive(now))
 
     /** 当前状态的一份拷贝（停顿时提前翻译用：提前翻的那句最后没用上时，用 [restore] 退回去，免得同一句话算两次热度） */
     class Snapshot internal constructor(
@@ -231,9 +258,14 @@ object AdultContext {
 
     @Synchronized
     fun reset() {
-        recent.clear()
         lastKey = null
         lastResult = false
+        clearState()
+    }
+
+    /** 跨句的状态（窗口、热度、上文）清零，“上一句是什么”留着 */
+    private fun clearState() {
+        recent.clear()
         hotAt = Long.MIN_VALUE
         neutralStreak = 0
         heat = 0.0

@@ -149,6 +149,41 @@ class AdultContextEntryTest {
         assertTrue("与 Python 参考实现不一致（${failures.size} 处）：\n" + failures.take(40).joinToString("\n"), failures.isEmpty())
     }
 
+    /** R52 亲密模式关（App 默认）：只认这句自己的明确成人说法，不跨句、不累积热度；逐句和对照实现 Ctx(mode=False) 一致 */
+    @Test
+    fun intimateModeOffMatchesPythonReference() {
+        val gap = expected.getLong("turn_gap_ms")
+        val dialogues = expected.getJSONArray("dialogues")
+        val failures = mutableListOf<String>()
+        var onOnly = 0
+        AdultContext.mode = false
+        try {
+            for (i in 0 until dialogues.length()) {
+                val d = dialogues.getJSONObject(i)
+                val lang = Lang.fromCode(d.getString("lang"))!!
+                val turns = d.getJSONArray("turns")
+                AdultContext.reset()
+                var now = 0L
+                for (j in 0 until turns.length()) {
+                    val t = turns.getJSONArray(j)
+                    now += gap
+                    val got = AdultContext.observe(t.getString(0), lang, now)
+                    val exp = t.getInt(3) == 1
+                    if (got != exp) failures += "“${t.getString(0)}”[${lang.code} 第 ${j + 1} 句] 期望 $exp 实际 $got"
+                    if (exp && t.getInt(1) != 1) failures += "“${t.getString(0)}” 关着进了、开着反而没进"
+                    if (t.getInt(1) == 1 && !exp) onOnly++
+                    // 关着时不提前打分、不看前文：识别纠错用的 peek 只看这句自己
+                    if (AdultContext.peek("Can you turn on the radio, please?", Lang.EN, now)) failures += "关着时 peek 跟着前文算了"
+                }
+            }
+        } finally {
+            AdultContext.mode = true
+            AdultContext.reset()
+        }
+        assertTrue("开着才进的句子应该不少（跨句、热度进入的）：$onOnly", onOnly > 200)
+        assertTrue("亲密模式关时与 Python 参考实现不一致（${failures.size} 处）：\n" + failures.take(40).joinToString("\n"), failures.isEmpty())
+    }
+
     /** 真机出过问题的场景，打分模型开着也必须守住（结论由生成脚本写死核对过，这里再和 App 的实现对一遍） */
     @Test
     fun scenariosMatchPythonReference() {
