@@ -1083,6 +1083,90 @@
      "unit": "ms"
     }
    }
+  },
+  {
+   "round": "D-017-改前",
+   "date": "2026-12-20",
+   "source": "host-glossary",
+   "commit": "74e74e0",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "gloss_en_us": {
+     "value": 370.9,
+     "unit": "us"
+    },
+    "gloss_zh_us": {
+     "value": 336.7,
+     "unit": "us"
+    },
+    "gloss_vi_us": {
+     "value": 331.7,
+     "unit": "us"
+    },
+    "gloss_th_us": {
+     "value": 242.0,
+     "unit": "us"
+    },
+    "gloss_lo_us": {
+     "value": 461.0,
+     "unit": "us"
+    },
+    "gloss_ja_us": {
+     "value": 254.2,
+     "unit": "us"
+    },
+    "gloss_ko_us": {
+     "value": 235.5,
+     "unit": "us"
+    },
+    "gloss_hi_us": {
+     "value": 246.7,
+     "unit": "us"
+    }
+   }
+  },
+  {
+   "round": "D-017",
+   "date": "2026-12-20",
+   "source": "host-glossary",
+   "commit": "pending",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "gloss_en_us": {
+     "value": 18.6,
+     "unit": "us"
+    },
+    "gloss_zh_us": {
+     "value": 9.4,
+     "unit": "us"
+    },
+    "gloss_vi_us": {
+     "value": 13.7,
+     "unit": "us"
+    },
+    "gloss_th_us": {
+     "value": 26.4,
+     "unit": "us"
+    },
+    "gloss_lo_us": {
+     "value": 58.1,
+     "unit": "us"
+    },
+    "gloss_ja_us": {
+     "value": 8.2,
+     "unit": "us"
+    },
+    "gloss_ko_us": {
+     "value": 12.0,
+     "unit": "us"
+    },
+    "gloss_hi_us": {
+     "value": 40.2,
+     "unit": "us"
+    }
+   }
   }
  ]
 }

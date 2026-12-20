@@ -492,13 +492,83 @@ class OfflineTranslator(
             ensureLoaded()
             cancelRequested = false
             val job = coroutineContext[Job]
-            val (adult, pieces) = plan(text, from)
+            // D-014 提速：看上下文的打分小模型（手机每句 15–30 ms）和翻译第一段并行——先按“普通对话”的方案开翻，
+            // 打分出结果前译文先不往外送（[gate]），结果一致就接着送，不一致（这句其实进了成人语境）就停下按成人方案重翻。
+            // 打分比翻译出第一个字快得多，所以界面上看不到“先出普通译文再换”的闪动。
+            val guess = speculativePlan(text, from)
+            val planned = if (guess != null) java.util.concurrent.CompletableFuture.supplyAsync { plan(text, from) } else null
+            var plan0 = guess ?: plan(text, from)
+            while (true) {
+                val gate = if (planned != null && plan0 === guess) SpecGate(guess, planned) else null
+                val out = streamPieces(plan0, from, to, history, lead, job, gate, onPartial)
+                if (out != null) return@withContext out
+                plan0 = gate!!.real()   // 猜错了：按真正的方案重翻（前面没往外送过任何字）
+            }
+            ""
+        }
+
+    /**
+     * 能不能先按普通对话开翻、和打分小模型并行：这语言接了打分小模型、这句词表不认定是成人话、也不在成人语境里
+     * （这些情况多半要进成人语境或不跑打分，猜了也白猜）。返回猜的方案（普通对话），不能猜返回 null。
+     */
+    private fun speculativePlan(text: String, from: Lang): Pair<Boolean, List<String>>? {
+        if (!SPECULATE_PLAN || ContextScorer.current?.enabled(from.code) != true) return null
+        if (AdultContext.always || AdultContext.peek(text, from)) return null
+        return false to SpeechSegmenter.chunks(text, from.code)
+    }
+
+    /** 先开翻的那段：打分结果出来前把译文扣住，出来后和猜的一致就放行，不一致就叫停 */
+    private class SpecGate(private val guess: Pair<Boolean, List<String>>, private val planned: java.util.concurrent.CompletableFuture<Pair<Boolean, List<String>>>) {
+        @Volatile var open = false
+        @Volatile var wrong = false
+        private var pending: String? = null
+
+        /** 打分结果出来了没有；出来了就定下放行还是叫停 */
+        fun check(): Boolean {
+            if (!open && !wrong && planned.isDone) {
+                if (real() == guess) open = true else wrong = true
+            }
+            return open
+        }
+
+        fun real(): Pair<Boolean, List<String>> = try {
+            planned.get()
+        } catch (e: java.util.concurrent.ExecutionException) {
+            throw e.cause ?: e
+        }
+
+        /** 往外送一段译文：放行了就直接送；还没定就先存着（只留最新的） */
+        fun emit(cur: String, onPartial: (String) -> Unit) {
+            if (check()) {
+                pending = null
+                onPartial(cur)
+            } else if (!wrong) pending = cur
+        }
+
+        /** 这段翻完了还没定：等打分结果。一致就把存着的送出去并返回 true */
+        fun settle(onPartial: (String) -> Unit): Boolean {
+            if (!open && !wrong) {
+                if (real() == guess) open = true else wrong = true
+            }
+            if (open) pending?.let(onPartial)
+            pending = null
+            return open
+        }
+    }
+
+    /** 按方案逐段流式翻译；[gate] 不为空时第一段先扣住译文，猜错返回 null（调用方按真正的方案重翻） */
+    private fun streamPieces(
+        plan0: Pair<Boolean, List<String>>, from: Lang, to: Lang, history: List<Turn>, lead: String?, job: Job?, gate: SpecGate?,
+        onPartial0: (String) -> Unit,
+    ): String? {
+            val (adult, pieces) = plan0
             // 分成几段翻的，每段译文要收尾（句首大写、补句末标点）才能接成一整段
             val tidyOut = adult || pieces.size > 1
             val sep = SpeechSegmenter.joiner(to.code)
             val done = StringBuilder()
             var lastSent = ""
-            for (piece in pieces) {
+            val onPartial: (String) -> Unit = { cur -> if (gate == null) onPartial0(cur) else gate.emit(cur, onPartial0) }
+            for ((index, piece) in pieces.withIndex()) {
                 val head = if (done.isEmpty()) "" else done.toString() + sep
                 val maxTokens = (piece.length * 3).coerceIn(64, 400)
                 fun stream(h: Long): String {
@@ -515,7 +585,7 @@ class OfflineTranslator(
                                 }
                             }
                         }
-                        job?.isActive != false && !cancelRequested
+                        job?.isActive != false && !cancelRequested && !(gate?.wrong ?: false)
                     }.trim()
                 }
                 // 普通对话、合适的方向先给 VoxNexus 小模型（D-010L 提速）；不适用/失败才用混元
@@ -528,13 +598,15 @@ class OfflineTranslator(
                             onPartial(cur)
                         }
                     }
-                    job?.isActive != false && !cancelRequested
+                    job?.isActive != false && !cancelRequested && !(gate?.wrong ?: false)
                 }
+                if (gate?.wrong == true) return null
                 val h = if (fastOut != null) 0L else pick(piece, from, to, adult)
                 var raw = fastOut ?: stream(h)
                 // 老挝语专用模型偶尔给空/原样返回（第 2 批复测 2766 句里 5 句）：换混元重翻
-                if (h != 0L && h == loHandle && !cancelRequested && unusable(raw, piece)) raw = stream(mainFor(piece, from, adult))
-                ensureActive()
+                if (gate?.wrong != true && h != 0L && h == loHandle && !cancelRequested && unusable(raw, piece)) raw = stream(mainFor(piece, from, adult))
+                if (index == 0 && gate != null && !gate.settle(onPartial0)) return null
+                if (job?.isActive == false) throw kotlinx.coroutines.CancellationException()
                 val out = if (tidyOut) SpeechSegmenter.polish(raw, piece, from.code, to.code, sole = pieces.size == 1) else raw
                 if (out.isNotEmpty()) {
                     if (done.isNotEmpty()) done.append(sep)
@@ -546,8 +618,8 @@ class OfflineTranslator(
                     onPartial(lastSent)
                 }
             }
-            done.toString()
-        }
+            return done.toString()
+    }
 
     fun cancel() {
         cancelRequested = true
@@ -590,6 +662,12 @@ class OfflineTranslator(
         const val FAST_MAX_UNITS = 12
         /** 7B 投机解码每轮让 1.8B 草稿猜几个词元；0 = 不用（D-009 云端 k=3/5/8 都比不投机慢，见 roadmap 第四节） */
         const val SPEC_DRAFT_TOKENS = 0
+        /**
+         * D-014：打分小模型和翻译第一段并行（见 translateStreaming）；测速测试里开关对比。
+         * 默认关：CI 模拟器上开了反而慢（8 句英语普通对话首字中位 409 → 1043 ms、整句 674 → 1302 ms，PR #37 perf-results）——
+         * 翻译的计算线程占满核时打分线程抢不到 CPU，译文要等打分出结果才放行。真机大核多，可能不同，待真机量过再决定。
+         */
+        @Volatile var SPECULATE_PLAN = false
         /** 查表投机每轮最多猜几个词元（本机 1.8B 中→老挝：2 个 −27%、3 个 −30%、4 个 −27%、6 个 −22%） */
         const val LOOKUP_DRAFT_TOKENS = 3
         const val LOOKUP_ASSET = "mt/lookup-lo.txt"
