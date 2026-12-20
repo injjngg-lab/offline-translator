@@ -4,6 +4,29 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-20 07:19 | speech-e2e | [mt-fleurs-ar1-items.jsonl.gz](speech-e2e/mt-fleurs-ar1-items.jsonl.gz) | 逐条结果 | 432 KB |
+| 2026-12-20 07:19 | speech-e2e | [mt-fleurs-ar1-report.md](speech-e2e/mt-fleurs-ar1-report.md) | 报告 | 6 KB |
+| 2026-12-20 07:19 | speech-e2e | [mt-fleurs-ar1-summary.json](speech-e2e/mt-fleurs-ar1-summary.json) | 汇总 | 6 KB |
+| 2026-12-20 07:12 | arabic-bench | [items-asr-wturbo-ar.jsonl.gz](arabic-bench/items-asr-wturbo-ar.jsonl.gz) | 逐条结果 | 172 KB |
+| 2026-12-20 07:12 | arabic-bench | [report-asr-wturbo-ar.md](arabic-bench/report-asr-wturbo-ar.md) | 报告 | 4 KB |
+| 2026-12-20 06:53 | arabic-bench | [items-asr-wturbo.jsonl.gz](arabic-bench/items-asr-wturbo.jsonl.gz) | 逐条结果 | 157 KB |
+| 2026-12-20 06:53 | arabic-bench | [report-asr-wturbo.md](arabic-bench/report-asr-wturbo.md) | 报告 | 3 KB |
+| 2026-12-20 06:48 | arabic-bench | [items-asr-cohere14.jsonl.gz](arabic-bench/items-asr-cohere14.jsonl.gz) | 逐条结果 | 161 KB |
+| 2026-12-20 06:48 | arabic-bench | [report-asr-cohere14.md](arabic-bench/report-asr-cohere14.md) | 报告 | 3 KB |
+| 2026-12-20 06:46 | arabic-bench | [items-asr-cohere-ar.jsonl.gz](arabic-bench/items-asr-cohere-ar.jsonl.gz) | 逐条结果 | 164 KB |
+| 2026-12-20 06:46 | arabic-bench | [report-asr-cohere-ar.md](arabic-bench/report-asr-cohere-ar.md) | 报告 | 3 KB |
+| 2026-12-20 06:45 | arabic-bench | [report-lid.md](arabic-bench/report-lid.md) | 报告 | 1 KB |
+| 2026-12-20 06:44 | arabic-bench | [items-asr-omni1b.jsonl.gz](arabic-bench/items-asr-omni1b.jsonl.gz) | 逐条结果 | 164 KB |
+| 2026-12-20 06:44 | arabic-bench | [report-asr-omni1b.md](arabic-bench/report-asr-omni1b.md) | 报告 | 3 KB |
+| 2026-12-20 06:42 | arabic-bench | [items-asr-qwen3.jsonl.gz](arabic-bench/items-asr-qwen3.jsonl.gz) | 逐条结果 | 168 KB |
+| 2026-12-20 06:41 | arabic-bench | [report-asr-qwen3.md](arabic-bench/report-asr-qwen3.md) | 报告 | 3 KB |
+| 2026-12-20 06:39 | arabic-bench | [items-asr-omni300.jsonl.gz](arabic-bench/items-asr-omni300.jsonl.gz) | 逐条结果 | 166 KB |
+| 2026-12-20 06:39 | arabic-bench | [report-asr-omni300.md](arabic-bench/report-asr-omni300.md) | 报告 | 3 KB |
+| 2026-12-20 06:34 | arabic-bench | [items-asr-cohere-nano.jsonl.gz](arabic-bench/items-asr-cohere-nano.jsonl.gz) | 逐条结果 | 113 KB |
+| 2026-12-20 06:34 | arabic-bench | [report-asr-cohere-nano.md](arabic-bench/report-asr-cohere-nano.md) | 报告 | 2 KB |
+| 2026-12-20 06:32 | arabic-bench | [report-tts.md](arabic-bench/report-tts.md) | 报告 | 3 KB |
+| 2026-12-20 05:29 | speech-e2e | [bench-d010l-qwen3-zh-report.md](speech-e2e/bench-d010l-qwen3-zh-report.md) | 报告 | 18 KB |
+| 2026-12-20 05:29 | speech-e2e | [bench-d010l-qwen3-zh-summary.json](speech-e2e/bench-d010l-qwen3-zh-summary.json) | 汇总 | 27 KB |
 | 2026-12-20 03:53 | speech-e2e | [bench-d011l-zh2hi-report.md](speech-e2e/bench-d011l-zh2hi-report.md) | 报告 | 20 KB |
 | 2026-12-20 03:53 | speech-e2e | [bench-d011l-zh2hi-summary.json](speech-e2e/bench-d011l-zh2hi-summary.json) | 汇总 | 27 KB |
 | 2026-12-20 03:10 | speech-e2e | [bench-d014-whisper5-report.md](speech-e2e/bench-d014-whisper5-report.md) | 报告 | 61 KB |
@@ -22,8 +45,8 @@
 | 2026-12-19 18:10 | speech-e2e | [mt-fleurs-lo-spec-summary.json](speech-e2e/mt-fleurs-lo-spec-summary.json) | 汇总 | 2 KB |
 | 2026-12-18 21:25 | speech-e2e | [bench-d010l-en-auto-report.md](speech-e2e/bench-d010l-en-auto-report.md) | 报告 | 22 KB |
 | 2026-12-18 21:25 | speech-e2e | [bench-d010l-en-auto-summary.json](speech-e2e/bench-d010l-en-auto-summary.json) | 汇总 | 27 KB |
-| 2026-12-18 19:43 | speech-e2e | [bench-d010l-qwen3-zh-report.md](speech-e2e/bench-d010l-qwen3-zh-report.md) | 报告 | 20 KB |
-| 2026-12-18 19:43 | speech-e2e | [bench-d010l-qwen3-zh-summary.json](speech-e2e/bench-d010l-qwen3-zh-summary.json) | 汇总 | 27 KB |
+| 2026-12-18 19:43 | speech-e2e | [bench-d010l-qwen3-zh-report.md@20261218T1943](speech-e2e/bench-d010l-qwen3-zh-report.md@20261218T1943)（旧版本） | 报告 | 20 KB |
+| 2026-12-18 19:43 | speech-e2e | [bench-d010l-qwen3-zh-summary.json@20261218T1943](speech-e2e/bench-d010l-qwen3-zh-summary.json@20261218T1943)（旧版本） | 汇总 | 27 KB |
 | 2026-12-18 17:47 | speech-e2e | [bench-d010l-vnx-en-summary.json](speech-e2e/bench-d010l-vnx-en-summary.json) | 汇总 | 27 KB |
 | 2026-12-18 17:47 | speech-e2e | [bench-d010l-vnx-en-report.md](speech-e2e/bench-d010l-vnx-en-report.md) | 报告 | 22 KB |
 | 2026-12-18 12:59 | speech-e2e | [cand-mt-en.json](speech-e2e/cand-mt-en.json) | 记录 | 0 KB |

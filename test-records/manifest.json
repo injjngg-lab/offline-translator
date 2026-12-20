@@ -730,6 +730,96 @@
   "superseded": true,
   "updated_at": "2026-12-18T08:21:51Z"
  },
+ "arabic-bench/items-asr-cohere-ar.jsonl": {
+  "file": "items-asr-cohere-ar.jsonl.gz",
+  "size": 164106,
+  "updated_at": "2026-12-20T06:46:39Z"
+ },
+ "arabic-bench/items-asr-cohere-nano.jsonl": {
+  "file": "items-asr-cohere-nano.jsonl.gz",
+  "size": 113782,
+  "updated_at": "2026-12-20T06:34:24Z"
+ },
+ "arabic-bench/items-asr-cohere14.jsonl": {
+  "file": "items-asr-cohere14.jsonl.gz",
+  "size": 161177,
+  "updated_at": "2026-12-20T06:48:00Z"
+ },
+ "arabic-bench/items-asr-omni1b.jsonl": {
+  "file": "items-asr-omni1b.jsonl.gz",
+  "size": 164893,
+  "updated_at": "2026-12-20T06:44:36Z"
+ },
+ "arabic-bench/items-asr-omni300.jsonl": {
+  "file": "items-asr-omni300.jsonl.gz",
+  "size": 166239,
+  "updated_at": "2026-12-20T06:39:09Z"
+ },
+ "arabic-bench/items-asr-qwen3.jsonl": {
+  "file": "items-asr-qwen3.jsonl.gz",
+  "size": 168341,
+  "updated_at": "2026-12-20T06:42:00Z"
+ },
+ "arabic-bench/items-asr-wturbo-ar.jsonl": {
+  "file": "items-asr-wturbo-ar.jsonl.gz",
+  "size": 172004,
+  "updated_at": "2026-12-20T07:12:19Z"
+ },
+ "arabic-bench/items-asr-wturbo.jsonl": {
+  "file": "items-asr-wturbo.jsonl.gz",
+  "size": 157492,
+  "updated_at": "2026-12-20T06:53:15Z"
+ },
+ "arabic-bench/report-asr-cohere-ar.md": {
+  "file": "report-asr-cohere-ar.md",
+  "size": 3772,
+  "updated_at": "2026-12-20T06:46:39Z"
+ },
+ "arabic-bench/report-asr-cohere-nano.md": {
+  "file": "report-asr-cohere-nano.md",
+  "size": 2860,
+  "updated_at": "2026-12-20T06:34:24Z"
+ },
+ "arabic-bench/report-asr-cohere14.md": {
+  "file": "report-asr-cohere14.md",
+  "size": 3823,
+  "updated_at": "2026-12-20T06:48:00Z"
+ },
+ "arabic-bench/report-asr-omni1b.md": {
+  "file": "report-asr-omni1b.md",
+  "size": 3973,
+  "updated_at": "2026-12-20T06:44:36Z"
+ },
+ "arabic-bench/report-asr-omni300.md": {
+  "file": "report-asr-omni300.md",
+  "size": 3984,
+  "updated_at": "2026-12-20T06:39:09Z"
+ },
+ "arabic-bench/report-asr-qwen3.md": {
+  "file": "report-asr-qwen3.md",
+  "size": 3917,
+  "updated_at": "2026-12-20T06:41:59Z"
+ },
+ "arabic-bench/report-asr-wturbo-ar.md": {
+  "file": "report-asr-wturbo-ar.md",
+  "size": 4090,
+  "updated_at": "2026-12-20T07:12:19Z"
+ },
+ "arabic-bench/report-asr-wturbo.md": {
+  "file": "report-asr-wturbo.md",
+  "size": 3676,
+  "updated_at": "2026-12-20T06:53:15Z"
+ },
+ "arabic-bench/report-lid.md": {
+  "file": "report-lid.md",
+  "size": 1664,
+  "updated_at": "2026-12-20T06:45:02Z"
+ },
+ "arabic-bench/report-tts.md": {
+  "file": "report-tts.md",
+  "size": 3681,
+  "updated_at": "2026-12-20T06:32:07Z"
+ },
  "asian4-bench/detail-asr-ja-real.jsonl": {
   "file": "detail-asr-ja-real.jsonl.gz",
   "size": 253215,
@@ -1082,12 +1172,24 @@
  },
  "speech-e2e/bench-d010l-qwen3-zh-report.md": {
   "file": "bench-d010l-qwen3-zh-report.md",
+  "size": 18280,
+  "updated_at": "2026-12-20T05:29:50Z"
+ },
+ "speech-e2e/bench-d010l-qwen3-zh-report.md@20261218T1943": {
+  "file": "bench-d010l-qwen3-zh-report.md@20261218T1943",
   "size": 20563,
+  "superseded": true,
   "updated_at": "2026-12-18T19:43:12Z"
  },
  "speech-e2e/bench-d010l-qwen3-zh-summary.json": {
   "file": "bench-d010l-qwen3-zh-summary.json",
+  "size": 27187,
+  "updated_at": "2026-12-20T05:29:50Z"
+ },
+ "speech-e2e/bench-d010l-qwen3-zh-summary.json@20261218T1943": {
+  "file": "bench-d010l-qwen3-zh-summary.json@20261218T1943",
   "size": 27261,
+  "superseded": true,
   "updated_at": "2026-12-18T19:43:12Z"
  },
  "speech-e2e/bench-d010l-vnx-en-report.md": {
@@ -1857,6 +1959,21 @@
   "size": 97552,
   "superseded": true,
   "updated_at": "2026-12-18T03:14:48Z"
+ },
+ "speech-e2e/mt-fleurs-ar1-items.jsonl": {
+  "file": "mt-fleurs-ar1-items.jsonl.gz",
+  "size": 432244,
+  "updated_at": "2026-12-20T07:19:14Z"
+ },
+ "speech-e2e/mt-fleurs-ar1-report.md": {
+  "file": "mt-fleurs-ar1-report.md",
+  "size": 6872,
+  "updated_at": "2026-12-20T07:19:14Z"
+ },
+ "speech-e2e/mt-fleurs-ar1-summary.json": {
+  "file": "mt-fleurs-ar1-summary.json",
+  "size": 6029,
+  "updated_at": "2026-12-20T07:19:14Z"
  },
  "speech-e2e/mt-fleurs-b1fast-items.jsonl": {
   "file": "mt-fleurs-b1fast-items.jsonl.gz",

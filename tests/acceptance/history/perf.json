@@ -1167,6 +1167,45 @@
      "unit": "us"
     }
    }
+  },
+  {
+   "round": "D-001A",
+   "date": "2026-12-20",
+   "source": "mt-fleurs-ar1（CI 4 线程，口语对话 95 句/方向，裸跑同机）",
+   "commit": "pending",
+   "ref": "release speech-e2e mt-fleurs-ar1-report.md",
+   "wavs": null,
+   "metrics": {
+    "mt_ar2zh_before_ms": {
+     "value": 1528,
+     "unit": "ms",
+     "note": "1.8B Q4 带上文（标准档原路由）"
+    },
+    "mt_ar2zh_after_ms": {
+     "value": 139,
+     "unit": "ms",
+     "note": "VoxNexus-MT-0.6B，COMET 84.03 vs 83.77"
+    },
+    "mt_zh2ar_before_ms": {
+     "value": 1655,
+     "unit": "ms",
+     "note": "1.8B Q4 带上文"
+    },
+    "mt_zh2ar_after_ms": {
+     "value": 165,
+     "unit": "ms",
+     "note": "VoxNexus-MT-0.6B，COMET 81.38 vs 80.38"
+    },
+    "asr_ar_rtf": {
+     "value": 0.365,
+     "unit": "rtf",
+     "note": "Cohere Transcribe Arabic int8，arabic-bench 方言集"
+    },
+    "lid_ar_whisper_base_acc": {
+     "value": 96,
+     "unit": "%"
+    }
+   }
   }
  ]
 }
