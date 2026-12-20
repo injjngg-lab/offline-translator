@@ -143,8 +143,9 @@ def main():
         if i % 3200 == 0:
             print("标点搬运识别", i, "/", len(stems), flush=True)
     how = {"hyp": 0, "transfer": 0, "none": 0}
+    by_text = {normal[st]["text_ref"]: h for st, h in hyp.items()}   # 耳语和正常说法文件名不同，按参考文字配
     for r in rows:
-        h = hyp.get(r["stem"])
+        h = hyp.get(r["stem"]) or by_text.get(r["text_ref"])
         if h:
             r["text_punc"], k = punc_transfer(r["text_ref"], h)
         else:   # 没有对应正常说法：参考末尾补句号

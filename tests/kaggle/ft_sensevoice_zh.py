@@ -86,6 +86,15 @@ rows = [json.loads(l) for l in open(man[0], encoding="utf-8")]
 for r in rows:
     r["abs"] = str(DATA / r["path"])
 rows = [r for r in rows if os.path.exists(r["abs"])]
+# 12-20 数据准备的坑：耳语和正常说法文件名不同（不是同名），耳语句没配上正常说法的识别结果，只在末尾补了句号 →
+# 按参考文字配：同一句话的正常说法有带标点结果就拿来用
+pbr = {r["text_ref"]: r["text_punc"] for r in rows if r["style"] == "normal" and r["text_punc"] != r["text_ref"] + "。"}
+fixed = 0
+for r in rows:
+    if r["style"] == "whisper" and r["text_ref"] in pbr:
+        fixed += r["text_punc"] != pbr[r["text_ref"]]
+        r["text_punc"] = pbr[r["text_ref"]]
+LOG["punc_fixed_by_text"] = fixed
 train = [r for r in rows if r["split"] == "train"]
 valid = [r for r in rows if r["split"] == "valid"]
 if SMOKE:
