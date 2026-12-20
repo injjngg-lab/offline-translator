@@ -44,7 +44,7 @@
   - **G-mirror**：分句（segment.py↔SpeechSegmenter，第一次 CI 抓到 Python split 少了阿拉伯问号，已修，本地 Kotlin 对 739 条 0 处不一致）、识别后处理拼接（app_chain↔SpeechHold）、词表（adult_lexicon↔TermGlossary，本地 Kotlin 2.6 万句 0 处不一致）。
   - **第二批识别选型（12-20 用户“阿拉伯语搜索资料选取最合适的模型”）**：按 Open Universal Arabic ASR Leaderboard 补测 Cohere Transcribe 2.0 / 2.0 Nano（社区包成 v1 接口，sherpa 2.0.4 能跑；原生 v2 要 sherpa 主线）、Sirocco-ASR-v1（自己写 tests/bench/sirocco_export.py 转成 sherpa Cohere v1 接口，本地小模型核对 ONNX 和 torch 差 <1e-7）、Audar Flash、Lemura Lite。**过程中查出 sherpa-onnx Cohere v1 解码一句最多出“音频秒数×6”个词元**（offline-cohere-transcribe-greedy-search-decoder.cc，没有开关），阿拉伯语分词细（常一个字母一个词元），现用 Cohere Arabic 420 句里 195 句结果不到参考八成，第一批 51.1% 主要是被截。修法 asr/CohereCap.kt（评测 _CoherePad 同规则）：出满上限就在音频后补 -80 dB 底噪把上限翻倍重解（最多 4 倍长）。**加重解后同测试集**（arabic-cohere-cap run 50613525771；方言加权 · FLEURS · 实时率）：**Cohere 2.0 39.4% · 4.4% · 0.43**、Cohere Arabic 41.0% · 5.9% · 0.65、Sirocco 自转 int8 42.0% · 6.7% · 1.03（不重解 49.3%，transformers 贪心 38.8%）、2.0 Nano 44.4% · 6.3% · 0.28；Lemura 55.2%（NeMo fp32）、Audar Flash 77.3% 不用。→ **两档改用 Cohere 2.0**（ModelCatalog.ASR_AR_COHERE，包 id asr-ar-cohere2，2.2 GB，Apache-2.0）。单元测试 CohereCapTest、PartJoinerTest（release 大文件切块下载，留给以后 >2 GB 的包）本地编译跑过。
   - **翻译第二批**：mt-fleurs ar3 Gemma 4 E4B 阿→中 86.4 但原样返回 10 句、只翻一半 9 句，中→阿 74.7，heretic 版更差 → 不用；Jais-2-8B（阿拉伯本土，用户 12-20 20:41 在 HF 同意条款后 ar3j 重跑）口语 阿→中 63.7、中→阿 64.6，常夹拼音/解释，每句 6–8 秒 → 不用。
-  - **G-unit / G-model / G-device**：PR #41 CI（见下方补记）。
+  - **G-unit / G-model / G-device**：PR #41 打包与测试 run 50618226880（提交 06ffd1a，含 Cohere 2.0 + 截断重解 + 切块下载）编译+单元测试、真实模型测试、安卓模拟器测试全过；验收门禁清单通过。分支包 release apk-claude-project-thread-nozz0h。
   - check_gates 唯一问题“roadmap 只覆盖到 D-015（D-016 没写下一轮）”是长句线的遗留，不是本轮引入。
 - 待真机确认：设置里能选阿拉伯语、对方半屏阿拉伯文右对齐、朗读声音是否自然、识别和翻译耗时。
 - 卡点与续做位置：无
