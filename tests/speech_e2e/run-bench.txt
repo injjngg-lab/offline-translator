@@ -1,8 +1,9 @@
-# D-011L：中→印地改用 MiLMMT-4B 后的整链路（复用 run 50297710041 的普通话识别，只重跑标准档翻译和打分；对照 = 那次运行自己的翻译）
 langs=zh
-label=d011l-zh2hi
-asr_run=50297710041
+label=d011l-zh-noisy2
+asr_run=50530871979
 comet=true
-mt_tiers=standard
-# 上一次（run 50530871979，还在跑）：label=d011l-zh-noisy shards=3 limit_real=600 asr_override=zh:high=sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25
-#   quiet=zh:high=sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17@25 quiet_sweep=1 mt_tiers=standard,high
+quiet=zh:high=sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17@25
+mt_tiers=standard,high
+mt_groups=clean phone noisy
+# D-011L 第 1 项补跑：d011l-zh-noisy（run 50530871979）的翻译一个作业 5 小时没翻完（7341 段 × 两档）。
+# 复用它第 2、3 片识别结果，按声学条件分 3 个作业并行翻，比 高质量档（25 dB 切换）vs 标准档 的 COMET / 关键信息 / 进成人。
