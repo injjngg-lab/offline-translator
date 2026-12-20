@@ -36,8 +36,13 @@ jobs:
           make -j$(nproc) > ../../make.log 2>&1 || { grep -n "error" ../../make.log | head -40; tail -60 ../../make.log; exit 1; }
           cd ../..
           ls s/build/lib
+          # Python 包从 sherpa_onnx/lib/ 找编好的扩展模块和 onnxruntime
+          mkdir -p s/sherpa-onnx/python/sherpa_onnx/lib
+          cp s/build/lib/*.so s/sherpa-onnx/python/sherpa_onnx/lib/
+          find s/build -name 'libonnxruntime*.so*' -exec cp -P {} s/sherpa-onnx/python/sherpa_onnx/lib/ \;
+          ls -la s/sherpa-onnx/python/sherpa_onnx/lib
           tar czf sherpa-master.tgz s/build/lib s/sherpa-onnx/python
-          PYTHONPATH=$PWD/s/build/lib:$PWD/s/sherpa-onnx/python python3 -c "import sherpa_onnx; print(sherpa_onnx.__file__, hasattr(sherpa_onnx.OfflineRecognizer,'from_cohere_transcribe'))"
+          LD_LIBRARY_PATH=$PWD/s/sherpa-onnx/python/sherpa_onnx/lib PYTHONPATH=$PWD/s/sherpa-onnx/python python3 -c "import sherpa_onnx; print(sherpa_onnx.__file__, hasattr(sherpa_onnx.OfflineRecognizer,'from_cohere_transcribe'))"
       - uses: actions/upload-artifact@v4
         with: { name: sherpa-master, path: sherpa-master.tgz, retention-days: 3 }
 
@@ -67,8 +72,8 @@ jobs:
           pip install -q numpy soundfile pyarrow
           if [ ${{ matrix.sherpa }} = master ]; then
             tar xzf sherpa-master.tgz
-            echo "PYTHONPATH=$PWD/s/build/lib:$PWD/s/sherpa-onnx/python" >> $GITHUB_ENV
-            echo "LD_LIBRARY_PATH=$PWD/s/build/lib:$LD_LIBRARY_PATH" >> $GITHUB_ENV
+            echo "PYTHONPATH=$PWD/s/sherpa-onnx/python" >> $GITHUB_ENV
+            echo "LD_LIBRARY_PATH=$PWD/s/sherpa-onnx/python/sherpa_onnx/lib:$PWD/s/build/lib:$LD_LIBRARY_PATH" >> $GITHUB_ENV
           else pip install -q sherpa-onnx==2.0.4; fi
           case ${{ matrix.id }} in
             sirocco) pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q "transformers==5.14.1" librosa julius huggingface_hub ;;
