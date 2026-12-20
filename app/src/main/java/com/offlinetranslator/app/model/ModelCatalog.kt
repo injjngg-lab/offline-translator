@@ -118,11 +118,13 @@ object ModelCatalog {
 
     /** 识别模型的加载方式（对应 sherpa-onnx OfflineModelConfig 里不同的子配置） */
     /**
-     * 韩语高质量档：Qwen3-ASR 0.6B（int8）。FLEURS 韩语真人句按字错误率 5.1%（SenseVoice 10.0%），
-     * 每句约 1.2 秒（CI 2 核）。不加热词（加了普通句子错误率暴涨）。sherpa-onnx 1.13.7 已验证能加载。
+     * Qwen3-ASR 0.6B（int8）。原先给韩语高质量档（12-15 改回 SenseVoice），D-011L 起给普通话高质量档：
+     * 整链路 d011l-zh-noisy（真人日常录音，干净/外放/嘈杂）按字错误率 8.3/22.8/36.3%（SenseVoice 9.8/24.8/38.0%），
+     * 每种条件都更准但慢约 6.5 倍 → 录音安静（≥ [ZH_HIGH_QUIET_SNR_DB]）时仍用 SenseVoice，见 SpeechRecognizer.routed。
+     * id 沿用旧名，已下载的不用重下。不加热词（加了普通句子错误率暴涨）。
      */
     val ASR_KO_QWEN3 = ModelPack(
-        "asr-ko-qwen3", "语音识别：韩语 · 高质量（Qwen3-ASR 0.6B）", 950,
+        "asr-ko-qwen3", "语音识别：普通话 · 高质量（Qwen3-ASR 0.6B）", 950,
         listOf(gh("asr-models", "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2", true)),
         note = "模型许可 Apache-2.0",
     )
@@ -202,6 +204,35 @@ object ModelCatalog {
 
     /** 估出信噪比不低于这个值（dB）才算安静，换用 [quietAsrPackFor] 的模型 */
     const val QUIET_SNR_DB = 30.0
+
+    /**
+     * 普通话高质量档：这段录音估出信噪比不低于它就用 SenseVoice（快），更吵或估不出用 Qwen3-ASR（D-011L）。
+     * 门槛 25 dB：干净录音信噪比中位约 42、外放 21、嘈杂 14；真人 9.47/23.27/36.61%（全 Qwen3 8.27/22.83/36.28、全 SenseVoice 9.76/24.83/37.96）。
+     * 和 tests/speech_e2e/app_chain.QUIET_TIER（("zh", "high")）一致。
+     */
+    const val ZH_HIGH_QUIET_SNR_DB = 25.0
+
+    /**
+     * 英语标准档识别的选法（用户 12-18：“做成可选的，或者自动切换”，设置里也要手动开关）：
+     * AUTO（默认）= 这段录音估出信噪比不低于 [EN_FAST_MIN_SNR_DB] 用 VoxNexus（安静/外放更准更快），更吵或估不出用 SenseVoice；
+     * FAST = 一律 VoxNexus；SENSEVOICE = 一律 SenseVoice。高质量档英语照旧 Parakeet，不受影响。
+     * 和 tests/speech_e2e/app_chain.QUIET_TIER（("en", "standard")）一致。
+     */
+    enum class EnAsrMode { AUTO, FAST, SENSEVOICE }
+
+    /**
+     * 自动模式下英语标准档用 VoxNexus 的最低信噪比（dB）。整链路 d010l-en-auto（每段两个模型都识别、记信噪比）扫 0–30 dB：
+     * 12 dB 时 真人 干净/外放/嘈杂 14.9/30.8/41.0%、合成 10.0/22.8/36.4%，每种条件都不比“全用 VoxNexus”（14.9/30.8/42.2、10.0/22.8/36.3）
+     * 和“全用 SenseVoice”（16.4/30.7/41.7、11.4/25.8/39.1）差。录音信噪比中位数：干净 42、外放 21、嘈杂 14 dB。
+     */
+    const val EN_FAST_MIN_SNR_DB = 12.0
+
+    /** 英语标准档这段录音用不用 VoxNexus（false = 用 SenseVoice） */
+    fun useEnFast(mode: EnAsrMode, snr: Double?): Boolean = when (mode) {
+        EnAsrMode.FAST -> true
+        EnAsrMode.SENSEVOICE -> false
+        EnAsrMode.AUTO -> snr != null && snr >= EN_FAST_MIN_SNR_DB
+    }
 
     /** 这种语言安静时改用的识别模型；没有就 null */
     fun quietAsrPackFor(lang: Lang): ModelPack? = if (lang == Lang.LO) ASR_LO_QUIET else null
@@ -305,12 +336,20 @@ object ModelCatalog {
      * 第 2 批实测（口语对话 120 句/方向 + 亲密台词，COMET，裸跑）：老挝→中 87.2（1.8B 77.0、7B 82.9），中→老挝 83.4（1.8B 69.5、7B 84.4），
      * 每句约 2.1 秒（1.8B 翻老挝 4–5 秒）。老挝→中一律用它；中→老挝在本来由 1.8B 翻时用它，7B 照旧。没有去审查版，实测不拒译。
      * 选了老挝语才下载；没下载时一切照旧。见 OfflineTranslator.pick。取代 12-17 的中译老挝微调 1.8B（s2lo2，65.1 分）。
+     * D-011L 起中→印地也用它（[MILMMT_ZH_TARGETS]），选了印地语同样下载。
      */
     val MT_LO = ModelPack(
-        "mt-lo", "离线翻译：老挝语专用（小米 MiLMMT-46-4B）", 2490,
+        "mt-lo", "离线翻译：老挝语、印地语专用（小米 MiLMMT-46-4B）", 2490,
         listOf(RemoteFile("https://huggingface.co/mradermacher/MiLMMT-46-4B-v1.0-GGUF/resolve/main/MiLMMT-46-4B-v1.0.Q4_K_M.gguf", false, "mt-lo-milmmt46-4b-q4km.gguf")),
         note = "小米 MiLMMT-46-4B（Gemma 3 许可），量化 mradermacher",
     )
+
+    /**
+     * 中→这些语言在本来由 1.8B 翻时改用 [MT_LO]（MiLMMT-46-4B）。老挝见上；印地（D-011L，mt-fleurs hi-ext run 50532305416，
+     * 口语对话+亲密台词各 120 句，COMET，裸跑）：中→印地 MiLMMT-4B 73.3/72.2 vs 1.8B 71.2/71.6（7B 74.7/74.3），每句 2.5 vs 3.3 秒（云端）；
+     * 印地→中 82.6/81.2 vs 82.0/81.4 分不开（R40 待复测），照旧用混元。
+     */
+    val MILMMT_ZH_TARGETS = setOf(Lang.LO, Lang.HI)
 
     /** 已不用的老挝语专用模型目录（12-17 的中译老挝微调 1.8B），启动时删掉 */
     const val OBSOLETE_MT_ZH2LO_ID = "mt-zh2lo"
@@ -335,9 +374,9 @@ object ModelCatalog {
     /** VoxNexus 翻译小模型用于哪些方向（“源-目标”）：和现用 1.8B 带上文比不低于 0.5 分的（见 [MT_VNX]） */
     val VNX_DIRECTIONS = setOf("en-zh", "zh-en", "zh-th", "vi-zh")
 
-    /** 这组语言额外要下载的专用翻译模型：老挝语专用；有 VoxNexus 能翻的方向时加它 */
+    /** 这组语言额外要下载的专用翻译模型：有老挝语/印地语时加 MiLMMT；有 VoxNexus 能翻的方向时加它 */
     fun mtExtraPacksFor(langs: Collection<Lang>): List<ModelPack> = buildList {
-        if (Lang.LO in langs) add(MT_LO)
+        if (langs.any { it in MILMMT_ZH_TARGETS }) add(MT_LO)
         if (VNX_PUBLISHED && langs.any { a -> langs.any { b -> "${a.code}-${b.code}" in VNX_DIRECTIONS } }) add(MT_VNX)
     }
 
@@ -414,7 +453,7 @@ object ModelCatalog {
     /**
      * 按档位选识别模型（按 FLEURS 真人录音实测结果）：
      * - STANDARD：中/韩 = SenseVoice，英 = VoxNexus 24M（D-010L），日 = HAAS 日语，越南语 = Zipformer 30M，泰语 = Zipformer 泰语；
-     * - HIGH：中/韩 = SenseVoice，英 = Parakeet TDT 0.6B v2，日、越南语、泰语同标准档。
+     * - HIGH：中 = Qwen3-ASR（安静时 SenseVoice，D-011L），韩 = SenseVoice，英 = Parakeet TDT 0.6B v2，日、越南语、泰语同标准档。
      * - 阿拉伯语两档都用 Cohere Transcribe Arabic（[ASR_AR_COHERE]）。
      * 韩语 2026-12-15 从 Moonshine tiny 改成 SenseVoice（整链路测试真人录音：干净 8.8% vs 9.2%，手机外放 19.9% vs 60.5%，
      * 真实噪声 31.3% vs 68.0%；连说 4 句的长段 9.5% vs 11.3%，没有整句漏。Moonshine 一有底噪就大量乱出字）。
@@ -434,7 +473,7 @@ object ModelCatalog {
             Lang.AR -> ASR_AR_COHERE
         }
         QualityTier.HIGH -> when (lang) {
-            Lang.ZH -> ASR_SENSEVOICE
+            Lang.ZH -> ASR_KO_QWEN3
             Lang.EN -> ASR_EN_PARAKEET_06B
             Lang.JA -> ASR_JA_HAAS
             Lang.KO -> ASR_SENSEVOICE

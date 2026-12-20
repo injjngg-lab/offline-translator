@@ -33,6 +33,7 @@ M_ZIP_TH = "sherpa-onnx-zipformer-thai-2024-06-20"
 M_OMNI_300M = "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05"
 M_OMNI_1B = "sherpa-onnx-omnilingual-asr-1600-languages-1B-ctc-v2-int8-2026-02-05"
 M_WHISPER_LID = "sherpa-onnx-whisper-base"
+M_QWEN3_ASR = "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25"   # App: ModelCatalog.ASR_KO_QWEN3（D-011L 起普通话高质量档用）
 # 本仓库 release speech-e2e 里打包的（hims_asr.py pack）：解开的目录名 = 下面的名字（D-006L，12-15）
 M_CHAOPHRAYA_TH = "chaophraya-th"
 M_INDIC_HI = "indicconf-hi"
@@ -50,11 +51,12 @@ def model_url(name):
     return f"{K2_ASR}/{name}.tar.bz2"
 
 
-# 英语标准档 D-010L 起用 VoxNexus-en（App: ModelCatalog.ASR_EN_VNX，model-mirror 转存；这里照旧从 HF 带 HF_TOKEN 下，同一份文件）
+# 英语标准档 D-010L：默认“自动”= 够安静用 VoxNexus-en（App: ModelCatalog.ASR_EN_VNX，model-mirror 转存；这里从 HF 带 HF_TOKEN 下，
+# 同一份文件），很吵用 SenseVoice（见下面 QUIET_TIER 的 ("en", "standard")，App: ModelCatalog.useEnFast / EN_FAST_MIN_SNR_DB）
 ASR_PACKS = {
-    "standard": {"zh": M_SENSEVOICE, "en": "voxnexus-en", "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
+    "standard": {"zh": M_SENSEVOICE, "en": M_SENSEVOICE, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
                  "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": M_ZIP_TH},
-    "high": {"zh": M_SENSEVOICE, "en": M_PARAKEET_EN, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
+    "high": {"zh": M_QWEN3_ASR, "en": M_PARAKEET_EN, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
              "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": M_ZIP_TH},
 }
 # 实验用：E2E_ASR_OVERRIDE="lo:omni300-laoft,…" 临时把某语言两档识别换成 speech-e2e release 里的候选包
@@ -79,6 +81,21 @@ for _kv in filter(None, os.environ.get("E2E_ASR_OVERRIDE", "").split(",")):
 M_OMNI_LO = "omni300-laoft"
 QUIET_PACKS = {"lo": M_OMNI_LO} if os.environ.get("E2E_LO_QUIET", "1") != "0" else {}
 QUIET_SNR_DB = 30.0
+# D-010L：安静时换模型按档位、按语言给门槛。QUIET_TIER[(语言, 档位)] = (安静时用的包, 门槛 dB)；
+# 老挝语两档都按上面的 QUIET_PACKS（30 dB）；实验用 E2E_QUIET="en:standard=voxnexus-en@25"（只换这一档，录音安静时才用）。
+QUIET_TIER = {(l, t): (p, QUIET_SNR_DB) for l, p in QUIET_PACKS.items() for t in ("standard", "high")}
+EN_FAST_MIN_SNR_DB = 12.0   # App: ModelCatalog.EN_FAST_MIN_SNR_DB（d010l-en-auto 扫门槛定）
+if os.environ.get("E2E_EN_FAST", "auto") == "auto":
+    QUIET_TIER[("en", "standard")] = ("voxnexus-en", EN_FAST_MIN_SNR_DB)
+# D-011L：普通话高质量档 Qwen3-ASR（每种条件都比 SenseVoice 准，慢 6.5 倍），录音安静（≥25 dB）时用 SenseVoice 省时间
+# （d011l-zh-noisy 扫门槛：真人 9.47/23.27/36.61 vs 全 Qwen3 8.27/22.83/36.28、全 SenseVoice 9.76/24.83/37.96）。App: ModelCatalog.ZH_HIGH_QUIET_SNR_DB
+ZH_HIGH_QUIET_SNR_DB = 25.0
+QUIET_TIER[("zh", "high")] = (M_SENSEVOICE, ZH_HIGH_QUIET_SNR_DB)
+for _kv in filter(None, os.environ.get("E2E_QUIET", "").split(",")):
+    _l, _m = _kv.split(":", 1)
+    _t, _m = _m.split("=", 1)
+    _p, _db = (_m.split("@", 1) + [str(QUIET_SNR_DB)])[:2]
+    QUIET_TIER[(_l, _t)] = (_p, float(_db))
 SENSEVOICE_LANGS = {"zh", "en", "ja", "ko"}
 WHISPER_LID_LANGS = {"lo", "hi", "ms", "ar"}
 WHISPER_ASSIST_LANGS = {"vi", "th"}   # SenseVoice 不认识、常被它标成粤语/中文的语言：说是中文时用 Whisper 复核
@@ -91,8 +108,9 @@ def pack_for(lang, tier="standard"):
 def models_needed(lang, tiers=("standard", "high"), auto=True):
     """这个语种整链路测试要下载的模型（含自动模式判断语种用的 SenseVoice / Whisper base）"""
     s = {pack_for(lang, t) for t in tiers}
-    if lang in QUIET_PACKS:
-        s.add(QUIET_PACKS[lang])
+    for (l, t), (p, _) in QUIET_TIER.items():
+        if l == lang and t in tiers:
+            s.add(p)
     if auto:
         partner = "en" if lang == "zh" else "zh"
         if lang in WHISPER_LID_LANGS:
@@ -186,13 +204,13 @@ def estimate_snr(x, frame=400):
     return round(float(10 * np.log10(hi / lo)), 2)
 
 
-def quiet_pack(lang, x):
-    """这一段录音安静（估出信噪比 ≥ QUIET_SNR_DB）且这种语言有“安静时用”的模型时返回它，否则 None（同 App）"""
-    q = QUIET_PACKS.get(lang)
+def quiet_pack(lang, x, tier="standard"):
+    """这一段录音安静（估出信噪比 ≥ 门槛）且这种语言这一档有“安静时用”的模型时返回它，否则 None（同 App）"""
+    q = QUIET_TIER.get((lang, tier))
     if q is None:
         return None
     snr = estimate_snr(x)
-    return q if snr is not None and snr >= QUIET_SNR_DB else None
+    return q[0] if snr is not None and snr >= q[1] else None
 
 
 # ---------------------------------------------------------------- 收音切段（AudioCapture + PreRoll）
@@ -493,6 +511,10 @@ def pick_lang(code, text, a, b, last=None):
     c = re.sub(r"[<|>]", "", code or "").strip().lower()
     c = "zh" if c == "yue" else c
     pair = [a, b]
+    # D-011L J9：中文 + 英语时，SenseVoice 常把“中文夹英文词”标成英语（CS-Dialogue 干净/外放/嘈杂 7/15/27% 被判成英语、交给英语模型、
+    # 中文全丢）；它写出来的文字里有 2 个以上汉字就按中文（夹杂句判对 93/86/74%→98/95/87%，英语母语者真人录音判成中文 ≤0.4%）
+    if c == "en" and "zh" in pair and "en" in pair and sum(1 for ch in text if "\u4e00" <= ch <= "\u9fff") >= 2:
+        return "zh"
     for l in pair:
         if l in SENSEVOICE_LANGS and l == c:
             return l

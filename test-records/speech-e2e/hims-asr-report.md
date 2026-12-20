@@ -262,9 +262,9 @@ If this is a private r | | | | | | | | | | | | | |
 | firered2-ctc | 4.2% | 1.1% | 0 | 0 | 1.83 | FireRedASR2 CTC 中英 int8（520 MB） |
 | voxnexus-zh | 3.2% | 0.7% | 0 | 0 | 1.08 | VoxNexus-ASR-zh-28M v1 离线 int8（极快） |
 | paraformer-zh | 3.2% | 0.9% | 0 | 0 | 1.68 | Paraformer 中文 int8 2025-10-07（FunASR 大规模中文） |
-| belle-zh | 4.1% | 1.1% | 0 | 0 | 3.29 |  |
+| belle-zh | 4.1% | 1.1% | 0 | 0 | 3.29 | Belle-whisper large-v3-turbo 中文微调，本工作流转换 int8 |
 | dolphin-base | 4.7% | 3.3% | 2 | 0 | 0.3 | Dolphin base CTC int8（东方 40 语 + 中文方言） |
-| whisper-turbo-x | 5.1% | 1.7% | 0 | 0 | 3.46 |  |
+| whisper-turbo-x | 5.1% | 1.7% | 0 | 0 | 3.46 | Whisper large-v3-turbo int8（原版，对照） |
 | funasr-nano | 95.6% | 77.9% | 872 | 0 | 4.46 | FunASR-Nano int8 2025-12-30（842 MB，LLM 解码） |
 
 <details><summary>示例（每个语料前 2 句）</summary>
@@ -306,7 +306,7 @@ If this is a private r | | | | | | | | | | | | | |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | cohere14 | 21.2 | 16.0（10.5） | 16.3 | 4.9（2.5） | 14.2（9.0） | 18.8（14.4） | 8.2（5.3） | 19.7（13.8） | 23.4（18.2） | 20.1（12.7） | 13.7（9.3） | 28.3（18.6） | 11.8（6.5） | 0.288 | 2888.1 | 1000 |
 | **app-en** | 22.2 | 16.8（11.4） | 17.2 | 5.0（2.6） | 12.0（6.5） | 20.0（15.7） | 9.1（6.1） | 21.6（17.2） | 21.7（16.6） | 21.4（13.5） | 15.3（10.8） | 30.1（20.6） | 16.0（9.1） | 0.105 | 661.3 | 1000 |
-| parakeet-v3-en | 21.6 | 17.4（11.7） | 17.9 | 4.9（2.5） | 16.6（11.5） | 18.2（13.9） | 8.8（5.8） | 20.2（14.8） | 19.1（14.5） | 20.9（12.8） | 22.2（16.1） | 30.9（23.3） | 17.1（9.9） | 0.164 | 671.7 | 1000 |
+| parakeet-v3-en | 21.6 | 17.4（11.7） | 17.9 | 4.9（2.5） | 16.6（11.5） | 18.2（13.9） | 8.8（5.8） | 20.2（14.8） | 19.1（14.5） | 20.9（12.8） | 22.2（16.1） | 30.9（23.3） | 17.1（9.9） | 0.037 | 671.7 | 1000 |
 | whisper-turbo-en | 25.1 | 17.9（11.5） | 18.7 | 5.0（2.4） | 22.6（14.3） | 27.3（20.5） | 11.7（8.0） | 15.2（9.9） | 26.3（20.1） | 24.1（15.8） | 16.7（11.6） | 27.6（18.3） | 10.4（5.1） | 0.246 | 1036.6 | 1000 |
 | voxnexus-en | 22.0 | 18.1（11.6） | 18.8 | 7.1（3.2） | 19.8（11.6） | 20.5（16.8） | 14.1（8.7） | 15.9（10.5） | 23.6（17.7） | 24.3（14.4） | 16.9（11.5） | 27.3（20.5） | 18.2（11.7） | 0.017 | 31.1 | 1000 |
 | qwen3-asr-x | 21.4 | 18.3（11.9） | 18.7 | 6.2（3.4） | 19.9（11.4） | 20.1（16.2） | 10.3（6.8） | 19.6（12.9） | 24.0（17.8） | 22.5（14.1） | 17.9（11.4） | 26.2（18.8） | 20.1（13.8） | 0.431 | 984.2 | 1000 |
@@ -332,7 +332,7 @@ If this is a private r | | | | | | | | | | | | | |
 |---|---|---|---|---|---|---|---|---|
 | cohere14 | 16.0（1000） | 27.7（1000） | 41.7（1000） | 21.4 | 37.5 | 45.8 | 63.6 | 0.280 |
 | **app-en** | 16.8（1000） | 31.1（1000） | 44.2（1000） | 23.3 | 39.8 | 47.2 | 68.2 | 0.104 |
-| parakeet-v3-en | 17.4（1000） | 32.4（1000） | 41.9（1000） | 22.1 | 36.0 | 46.4 | 64.8 | 0.161 |
+| parakeet-v3-en | 17.4（1000） | 32.4（1000） | 41.9（1000） | 22.1 | 36.0 | 46.4 | 64.8 | 0.037 |
 | whisper-turbo-en | 17.9（1000） | 33.4（1000） | 53.6（1000） | 27.0 | 46.7 | 63.7 | 79.6 | 0.237 |
 | voxnexus-en | 18.1（1000） | 34.2（1000） | 47.1（1000） | 27.0 | 41.1 | 50.9 | 71.0 | 0.016 |
 | qwen3-asr-x | 18.3（1000） | 33.9（1000） | 47.1（1000） | 25.4 | 40.7 | 50.8 | 73.3 | 0.405 |
@@ -348,7 +348,7 @@ If this is a private r | | | | | | | | | | | | | |
 |---|---|---|---|---|---|---|
 | cohere14 | 6.6% | 3.1% | 3 | 0 | 5.44 | Cohere Transcribe 03-2026 int8（2B，14 语，2.6 GB） |
 | app-en | 5.8% | 3.8% | 9 | 0 | 2.56 | App 现用标准档：Parakeet TDT 0.6B v2（英语是高质量档） |
-| parakeet-v3-en | 5.9% | 4.6% | 26 | 0 | 1.96 | NVIDIA Parakeet TDT 0.6B v3（25 种欧洲语言，int8） |
+| parakeet-v3-en | 5.9% | 4.6% | 26 | 0 | 1.34 | NVIDIA Parakeet TDT 0.6B v3（25 种欧洲语言，int8） |
 | whisper-turbo-en | 8.1% | 2.6% | 3 | 0 | 1.99 | Whisper large-v3-turbo int8（英语） |
 | voxnexus-en | 7.7% | 2.7% | 21 | 0 | 0.91 | VoxNexus-ASR-en-24M v1 离线 int8（极快） |
 | qwen3-asr-x | 6.8% | 3.7% | 9 | 0 | 4.48 | Qwen3-ASR 0.6B int8（中文上 8.4% 最好，试其他语言） |
@@ -485,8 +485,8 @@ If this is a private r | | | | | | | | | | | | | |
 | app-ja-dpdf | 3.7% | 1.7% | 3 | 0 | 2.92 | App 现用 HAAS 日语 + 识别前降噪 DPDFNet-2 |
 | app-ja | 9.2% | 4.4% | 10 | 0 | 2.21 | App 现用标准档：HAAS 日语 |
 | kanaria-ja | 7.7% | 5.3% | 14 | 0 | 0.85 | Kanaria v1.0 日语 RNN-T 262M（ReazonSpeech v2 + YODAS 约 4.4 万小时，自报 TEDxJP 7.5%，int8 编码器，Apache-2.0） |
-| kotoba-ja | 9.5% | 6.3% | 2 | 0 | 5.39 |  |
-| whisper-turbo-x | 10.9% | 5.8% | 10 | 0 | 2.46 |  |
+| kotoba-ja | 9.5% | 6.3% | 2 | 0 | 5.39 | kotoba-whisper v2.0（large-v3 蒸馏，2 层解码，日语 ReazonSpeech 训练），本工作流转换 int8 |
+| whisper-turbo-x | 10.9% | 5.8% | 10 | 0 | 2.46 | Whisper large-v3-turbo int8（原版，对照） |
 | app-ja-gtcrnm6 | 12.6% | 4.1% | 7 | 0 | 2.26 | App 现用标准档：HAAS 日语 + 降噪 gtcrn 与原声混合（降噪占 0.6） |
 | funasr-nano | 9.0% | 9.6% | 14 | 0 | 4.73 | FunASR-Nano int8 2025-12-30（842 MB，LLM 解码） |
 | qwen3-asr-x | 10.0% | 6.5% | 11 | 0 | 4.1 | Qwen3-ASR 0.6B int8（中文上 8.4% 最好，试其他语言） |
@@ -587,7 +587,7 @@ If this is a private r | | | | | | | | | | | | | |
 | app-ko@连说4句 | 3.3% | 1.2% | 0 | 0 | 0.32 |  |
 | dolphin-base | 5.2% | 1.5% | 0 | 0 | 0.31 | Dolphin base CTC int8（东方 40 语 + 中文方言） |
 | zipko174 | 9.6% | 0.5% | 4 | 0 | 1.69 | 流式 Zipformer 韩语 156M（KsponSpeech + AI-Hub 自由对话 + 会议 约 6500 小时，自报 Kspon 7.5%，chunk-64 int8，Apache-2.0） |
-| turbo-ko-ft | 3.0% | 5.7% | 0 | 0 | 3.57 |  |
+| turbo-ko-ft | 3.0% | 5.7% | 0 | 0 | 3.57 | ghost613 large-v3-turbo 韩语微调，本工作流转换 int8 |
 | zip-ko | 10.1% | 0.7% | 8 | 0 | 0.95 | Zipformer 韩语（KsponSpeech 自发口语 965 小时，k2 官方） |
 | sv2025 | 57.8% | 0.4% | 70 | 0 | 0.92 | SenseVoice 2025-09-09 int8（新版） |
 
@@ -665,7 +665,7 @@ If this is a private r | | | | | | | | | | | | | |
 |---|---|---|---|---|---|---|
 | app-vi | 3.6% | 2.8% | 2 | 0 | 0.93 | App 现用标准档：Zipformer 越南语 |
 | qwen3-asr-x | 3.0% | 2.9% | 2 | 0 | 3.12 | Qwen3-ASR 0.6B int8（中文上 8.4% 最好，试其他语言） |
-| whisper-turbo-x | 6.2% | 4.6% | 2 | 0 | 3.61 |  |
+| whisper-turbo-x | 6.2% | 4.6% | 2 | 0 | 3.61 | Whisper large-v3-turbo int8（原版，对照） |
 
 <details><summary>示例（每个语料前 2 句）</summary>
 
@@ -777,9 +777,9 @@ If this is a private r | | | | | | | | | | | | | |
 | typhoon-rt | 10.0% | 4.1% | 24 | 0 | 0.82 | Typhoon ASR Realtime（SCB10X，FastConformer-Transducer 114M，RNNT 贪心；本工作流 NeMo 导出 int8），CC BY 4.0 |
 | typhoon-edge-k42 | 9.2% | 4.5% | 8 | 0 | 0.43 | Typhoon ASR Edge CTC 头的第三方 sherpa int8 转换（krut42，50 MB，不用装 NeMo；和 typhoon-edge-ctc 应该差不多），CC BY-SA 4.0 |
 | pathumma-rnnt | 16.9% | 2.2% | 12 | 0 | 1.06 | Pathumma STT FastConformer-RNNT large（NECTEC，114M，RNNT 贪心；本工作流 NeMo 导出 int8），CC BY 4.0 |
-| distil-th | 12.7% | 4.8% | 3 | 0 | 3.5 |  |
+| distil-th | 12.7% | 4.8% | 3 | 0 | 3.5 | biodatlab 泰语 distil-large-v3（Thonburian Whisper 蒸馏），本工作流转换 int8 |
 | qwen3-asr-x | 21.8% | 4.2% | 10 | 0 | 3.09 | Qwen3-ASR 0.6B int8（中文上 8.4% 最好，试其他语言） |
-| whisper-turbo-x | 10.5% | 27.1% | 1 | 0 | 5.71 |  |
+| whisper-turbo-x | 10.5% | 27.1% | 1 | 0 | 5.71 | Whisper large-v3-turbo int8（原版，对照） |
 
 <details><summary>示例（每个语料前 2 句）</summary>
 
@@ -836,4 +836,4 @@ If this is a private r | | | | | | | | | | | | | |
 </details>
 
 
-工作流运行：https://github.com/injjngg-lab/offline-translator/actions/runs/50086597706（提交 cfb5947）
+工作流运行：https://github.com/injjngg-lab/offline-translator/actions/runs/50294254157（提交 8711f12）

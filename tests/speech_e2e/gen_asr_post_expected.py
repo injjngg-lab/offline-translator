@@ -45,7 +45,7 @@ def main():
         cleanup += [{"lang": lang, "text": t, "out": ac.cleanup(t, lang)} for t in texts]
     pairs = [("zh", "en"), ("zh", "ja"), ("zh", "vi"), ("zh", "th"), ("en", "ko"), ("ja", "ko"), ("zh", "hi"), ("zh", "ms"), ("en", "ms")]
     codes = ["<|zh|>", "<|en|>", "<|ja|>", "<|ko|>", "<|yue|>", "<|nospeech|>", ""]
-    texts = ["你好", "hello", "こんにちは", "안녕하세요", "Xin chào", "", "123"]
+    texts = ["你好", "hello", "こんにちは", "안녕하세요", "Xin chào", "", "123", "我觉得这个 presentation 不错", "You have sister 有兄弟姐妹吗", "I think 他 is ok"]
     pick = []
     for a, b in pairs:
         for c in codes:
