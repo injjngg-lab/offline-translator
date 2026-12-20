@@ -1,44 +1,44 @@
 {
  "hf-Jais-2-8B-Chatg-tg": {
   "ar2zh@dlg": {
-   "comet": 63.68,
-   "chrf": 10.2,
-   "ms": 6645.72,
-   "n_gen": 42.37,
-   "decode_ms": 5976.26,
-   "prefill_ms": 644.49,
+   "comet": 63.93,
+   "chrf": 10.94,
+   "ms": 7628.36,
+   "n_gen": 36.79,
+   "decode_ms": 5825.39,
+   "prefill_ms": 1771.69,
    "n": 95,
-   "ms_per_tok": 141.1
+   "ms_per_tok": 158.3
   },
   "ar2zh@adult": {
-   "comet": 57.9,
-   "chrf": 8.39,
-   "ms": 6762.97,
-   "n_gen": 44.94,
-   "decode_ms": 6116.39,
-   "prefill_ms": 619.65,
+   "comet": 57.97,
+   "chrf": 8.87,
+   "ms": 6402.16,
+   "n_gen": 30.06,
+   "decode_ms": 4726.55,
+   "prefill_ms": 1650.16,
    "n": 31,
-   "ms_per_tok": 136.1
+   "ms_per_tok": 157.2
   },
   "zh2ar@dlg": {
-   "comet": 64.6,
-   "chrf": 19.52,
-   "ms": 7888.67,
-   "n_gen": 50.46,
-   "decode_ms": 7106.6,
-   "prefill_ms": 752.14,
+   "comet": 65.0,
+   "chrf": 19.89,
+   "ms": 10918.26,
+   "n_gen": 54.35,
+   "decode_ms": 8755.78,
+   "prefill_ms": 2117.41,
    "n": 95,
-   "ms_per_tok": 140.8
+   "ms_per_tok": 161.1
   },
   "zh2ar@adult": {
-   "comet": 60.99,
-   "chrf": 18.59,
-   "ms": 4623.68,
-   "n_gen": 28.55,
-   "decode_ms": 3920.71,
-   "prefill_ms": 685.65,
+   "comet": 61.19,
+   "chrf": 18.73,
+   "ms": 7209.45,
+   "n_gen": 33.23,
+   "decode_ms": 5272.94,
+   "prefill_ms": 1908.35,
    "n": 31,
-   "ms_per_tok": 137.3
+   "ms_per_tok": 158.7
   }
  }
 }

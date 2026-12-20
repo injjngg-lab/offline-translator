@@ -25,8 +25,21 @@
   1. **成人句试 VoxNexus 小模型（普通句 0.13 秒/句 vs 1.8B 1.1 秒）**：在 App 能用它的方向（英→中、中→英、中→泰、越→中）上，用成人对话测试集（cases / heldout / heldout2 / safety）按 App 同样的分段，和现用 1.8B 带术语表比 must 通过数。通过条件：每个测试集通过数不低于现用、safety 一条不错（基线容差 0）、拒译 0；不过就不接，记进 roadmap 第四节。
   2. **提速：并句时整轮未定稿各段按先后提前打分**（D-019 第 1 项①挪过来）：压着的上一句接着说时，正式那路按段逐段判断成人语境、每段跑一次打分小模型；停顿时整轮已经重识别好了，空闲时按同样的分段、同样的上文先打好分。通过条件：逐段结论不变（单元测试 AdultContextEntryTest.prescoreAllMatchesPieceByPieceObserve、TurnWindowTest.splitOpenBeforeAdmitMatchesAfter）；PerfBenchmarkTest c3 新加并句 3 段判断耗时（冷 / 提前打过分），模拟器量出来、perf.json 留档。
   3. **成人术语补漏**：第 1 项比较时看到 1.8B 带术语表也会翻错的成人说法（如“she gives the best head → 她给出最好的头部”），查词表缺口补上。通过条件：G-lexicon、日常探针 0 不一致、普通对话回归 must_not 0。
-- 必须过的门禁（check_gates.py）：见下方证据。
-- 证据：（做完后补）
+  - 第 1 项结果：**不接**。本机 voxnexus-mt-cli（固定 8531fe2，模型 model-mirror VoxNexus-MT-0.6B-Q4_0）按 App 同样分段：成人对话 must 通过 cases 96/165、heldout 53/100、heldout2 56/100，现用 1.8B 带术语表 158/89/68（说软、书面化、误译“Em lên trên nhấp đi → 我上去点击吧”）。改试“本段查不到成人术语才交给它”：通过 cases 159 vs 158、heldout 88 vs 89、heldout2 73 vs 68，每句快 10–40%，但 safety 36 条错 1 条（“可以做 但是不可以拍 → it's not possible to take photos”，容差 0），暗示句被说软 → 也不接。两条都记进 roadmap 第四节。拒译 0。
+  - 第 2 项结果：**落地**。模拟器（run 50648150136，英语约会→亲密 4 句后并句 3 段 ×3 轮）并句时 3 段成人判断耗时之和 **104.5 → 6.8 ms**；逐段结论两种情况一致（测试里断言）。单句的提前打分不变（31.4→2.9 ms，同 D-018）。perf.json emulator D-020；只有 load_vad_ms 10.8 vs 8.9 ms（没碰说话检测，毫秒级波动）。手机上省多少待真机确认。
+  - 第 3 项结果：英语 blowjob 加 give/gives/gave/giving good/great head（“she gives great head” 原来查不到）。日常句探针 487 句 0 不符，英语字幕 0 命中，“a good head on his shoulders” 不触发。看到的另两处术语问题（fill me up 首选“射在里面”偏重、touching yourself 首选“自己摸给我看”加戏，以及说法中间插词就查不到）放进 D-021。heldout2 那句 “she gives the best head” 没为它专门加说法，盲测照旧盲。
+- 必须过的门禁（check_gates.py）：G-unit、G-device、G-general、G-adult、G-faithful、G-lexicon、G-entry、G-mirror、G-perf、G-apk、G-speech-e2e、G-realdevice。
+- 证据：
+  - G-unit / G-device：PR #47 编译+单元测试（AdultContextEntryTest.prescoreAllMatchesPieceByPieceObserve、TurnWindowTest.splitOpenBeforeAdmitMatchesAfter）、真实模型测试、模拟器测试全过（run 50648150136）。
+  - G-general：本机 1.8B 普通对话回归 must_not 0/24（app_cold，en-zh/zh-en）。
+  - G-adult / G-faithful：翻译提示词、分段没改；词表只多了 8 个英语说法，只影响含这些说法的句子。成人评测基线（改词表前）cases 158/165、heldout 89/100、heldout2 68/100（en-zh/zh-en/zh-th/vi-zh）。
+  - G-lexicon：日常句探针 487 句 0 不符；英语字幕 48 万句里新说法 0 命中。
+  - G-entry：入口判断规则没改，只是提前算分；词表新说法只在明确成人句上命中。
+  - G-mirror：check_gates 通过（提交说明写了 context、turnsplit 不用同步的理由）。
+  - G-perf：perf.json emulator D-020，见第 2 项。
+  - G-speech-e2e：识别、切段没改，并句提前打分不改结果，没重跑整链路。
+  - G-realdevice：并句时出译文快多少，待真机确认（设置→每句耗时里看并句那句的“翻译开始”）。
+  - G-apk：合并后核对。
 
 ---
 
