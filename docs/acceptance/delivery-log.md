@@ -40,7 +40,7 @@
   - **速度（R29）**：电脑 4 线程每页 检测 366 ms + 识别 746 ms（九语平均；最慢韩 1.56 秒、印地 1.17 秒、越 0.92 秒）；perf.json 新增 host-ocr（ocr_det_ms / ocr_rec_ms / ocr_mt_block_ms 1.0 秒每块）。落地的提速：检测从 v5 mobile 换 v6 small（每页快 25–33% 且更准）；识别按行宽分批（8 行一批）；下一页识别和当前页翻译并行；价格块不送翻译（菜单 38% 的块是价格，翻译调用少 38%）；同页同句只翻一次（按方向+原文缓存）。手机耗时**待真机确认**。
   - **G-mirror**：Python ↔ Kotlin（DbPost 检测后处理、Ctc、AsterPrep、OcrFix、OcrLayout）期望值 app/src/test/resources/ocr_expected.json，本机 kotlinc + junit 跑 OcrCoreMirrorTest 6/6 通过；check_gates 自动检查通过。
   - **G-unit / G-jni / G-model**：CI「打包与测试」run 50569426642 编译+单元测试 ✓、真实模型测试 ✓（第一次 50565786697 失败是 Maven 限流 429，不是代码问题）。
-  - **G-device**：run 50569426642 模拟器失败：新加的 c4_photoOcr 报 UnsatisfiedLinkError——OrtModel 没先加载 libocr_jni 就调原生函数；c42626f 修好（没编进去时 ok=false，不闪退），重跑结果补在下面。
+  - **G-device**：run 50569426642 模拟器失败：新加的 c4_photoOcr 报 UnsatisfiedLinkError——OrtModel 没先加载 libocr_jni 就调原生函数；c42626f 修好（没编进去时 ok=false，不闪退）；再跑又暴露安卓 ICU 正则不支持 (?U)（PatternSyntaxException），2487955 改用 \p{L}/\p{Nd}/\p{Z}。run 50573458837 三项全绿：模拟器 c4_photoOcr 中/英/泰菜单图全认对（中 检测 542 + 识别 235 ms，英 389+153，泰 212+159，模拟器 x86），截图 8-photo-empty。预发布包 release apk-claude-project-thread-knq6fa（提交 2487955）。
   - **G-ui-zh**：拍照翻译页文字全中文；模拟器截图新增 8-photo-empty（CI 产物 shots）。
   - **G-general / G-speech-e2e / G-lang / G-perf（对话部分）**：对话链路没改行为（ConversationController 只新增 translateBlock 给拍照用；CMake 只追加 ocr_jni 目标），CI 真实模型测试照常过；没另跑整链路语音和分语种工作流（理由：改动不碰识别、断句、翻译提示词）。
 - 待真机确认：拍照/相册选图流程、相机权限（用系统相机，不要相机权限）、识别和第一条译文的手机耗时（目标 ≤2 秒 / ≤3 秒）、译文盖在原图上的观感和缩放手感、首次下载拍照模型（每种语言约 30–50 MB）。看哪：主界面右上相机按钮 → 拍照翻译；设置里打开“显示耗时”可看每页 找字/认字/翻译 毫秒。
