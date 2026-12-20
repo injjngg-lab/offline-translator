@@ -226,6 +226,9 @@ SYSTEMS = [
     ("Cohere Transcribe 2.0 Nano（450M int8，sherpa 主线）", "cohere2-nano", cohere),
     ("Cohere Transcribe 2.0（2B int8，sherpa 主线）", "cohere2-full", cohere),
     ("Audar-ASR V1 Flash（0.78B int8，阿拉伯本土）", "audar-flash", qwen3),
+    ("Cohere Transcribe 2.0 Nano（Sporer 包成 v1 接口，int8，sherpa 2.0.4 可用）", "sporer-nano-int8", cohere),
+    ("Cohere Transcribe 2.0 Nano（Sporer 包成 v1 接口，int4）", "sporer-nano-int4", cohere),
+    ("Cohere Transcribe 2.0（2B，sakurasui 包成 v1 接口，sherpa 2.0.4）", "cohere2-full", cohere),
     ("Sirocco-ASR-v1（AI71，2.1B，transformers fp32 只比准确率）", "sirocco", _Sirocco),
     ("Lemura Arabic ASR Lite（115M CTC，NeMo 只比准确率）", "lemura-lite", _Nemo),
 ]
