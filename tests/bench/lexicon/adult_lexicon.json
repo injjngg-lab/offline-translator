@@ -48872,20 +48872,10 @@
 "en_gloss": "touch yourself for me",
 "forms": {
 "zh": [
-"自己摸",
 "摸给我看",
 "自己摸给我看",
 "自己玩给我看",
-"玩自己",
-"摸自己",
-"想着我摸自己",
 "自慰给我看"
-],
-"en": [
-"touch yourself",
-"play with yourself",
-"rub yourself",
-"touching yourself"
 ],
 "ar": [
 "العبي بكسك",
@@ -48983,7 +48973,6 @@
 },
 "target": {
 "zh": "自己摸给我看",
-"en": "touch yourself",
 "ja": "自分で触って見せて",
 "ko": "혼자 만져 봐",
 "th": "ช่วยตัวเองให้ดู",
@@ -48992,6 +48981,35 @@
 "hi": "खुद को छुओ",
 "lo": "ລູບໂຕເອງໃຫ້ເບິ່ງ",
 "ms": "main sendiri"
+}
+},
+{
+"id": "touch_self",
+"cat": "指令",
+"zh_gloss": "摸自己（原文没说“给我看/for me”时不加）",
+"en_gloss": "touch yourself",
+"forms": {
+"en": [
+"touch yourself",
+"play with yourself",
+"rub yourself",
+"touching yourself"
+],
+"zh": [
+"自己摸",
+"玩自己",
+"摸自己",
+"想着我摸自己"
+]
+},
+"target": {
+"zh": "摸自己",
+"en": "touch yourself",
+"ja": "自分で触る",
+"ko": "혼자 만지다",
+"vi": "tự sờ mình",
+"th": "ช่วยตัวเอง",
+"lo": "ລູບໂຕເອງ"
 }
 },
 {
@@ -49125,10 +49143,7 @@
 "cum inside",
 "cum inside me",
 "cum in me",
-"come inside me",
-"fill me up",
-"fill you up",
-"fill your pussy"
+"come inside me"
 ],
 "ar": [
 "جيبهم جوايا",
@@ -51352,7 +51367,7 @@
 ]
 },
 "target": {
-"zh": "射满",
+"zh": "灌满",
 "en": "fill me up",
 "hi": "माल से भर दो",
 "lo": "ແຕກໃຫ້ເຕັມ",

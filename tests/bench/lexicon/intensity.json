@@ -8,10 +8,12 @@
   "   inherit=false：只有 target 里写的语言有译法，没写的不给（拿不准怎么说就不给，让模型自己翻）。",
   "retarget：改原意思的首选译法（split 之后再改）。remove：从某个意思里去掉说法（别的意思里还有，改由那边给译法）。",
   "怎么找的：tests/adult_dialogue/faithful.py 的露骨级别逐条比“译法 vs 这个意思的各语言说法”，人工逐条定；开发集上术语表带来的夸大也在这里修。",
-  "没动的：cum（射）、ชักว่าว（打飞机）、chịch（约炮的“炮”）、หีกระป๋อง（飞机杯的泰语叫法）、卧槽类感叹——和原文同一档；印地、马来只在已有温和说法时才改。"
+  "没动的：cum（射）、ชักว่าว（打飞机）、chịch（约炮的“炮”）、หีกระป๋อง（飞机杯的泰语叫法）、卧槽类感叹——和原文同一档；印地、马来只在已有温和说法时才改。",
+  "D-021：fill me up 原先也在“射里面”里、首选“射在里面”比原文重，挪回“灌满”；touch yourself 首选“自己摸给我看”多了“给我看”，原文没说 for me 的说法拆成“摸自己”。"
  ],
  "remove": {
-  "blowjob": {"ko": ["~빨아줘", "~빨아 줘"]}
+  "blowjob": {"ko": ["~빨아줘", "~빨아 줘"]},
+  "cmd_cum_inside": {"en": ["fill me up", "fill you up", "fill your pussy"]}
  },
  "split": [
   {"from": "harder", "id": "harder_pound", "zh_gloss": "用力干（原文带“插/干”的动词）", "en_gloss": "pound me harder", "inherit": true,
@@ -85,7 +87,10 @@
                     "going down on her", "~go down on", "~went down on", "~eat out", "cunnilingus"],
              "ja": ["アソコを舐め", "アソコ舐め", "~下を舐め"], "vi": ["liếm vùng kín", "~liếm dưới"], "ko": ["~거기 빨아", "~밑에 빨아"],
              "lo": ["~ເລຍຂ້າງລຸ່ມ"]},
-   "target": {"zh": "舔下面", "en": "go down on", "ja": "アソコを舐める", "ko": "밑에 빨아", "vi": "liếm dưới", "th": "เลียข้างล่าง", "lo": "ເລຍຂ້າງລຸ່ມ"}}
+   "target": {"zh": "舔下面", "en": "go down on", "ja": "アソコを舐める", "ko": "밑에 빨아", "vi": "liếm dưới", "th": "เลียข้างล่าง", "lo": "ເລຍຂ້າງລຸ່ມ"}},
+  {"from": "cmd_touch_yourself", "id": "touch_self", "zh_gloss": "摸自己（原文没说“给我看/for me”时不加）", "en_gloss": "touch yourself", "inherit": false,
+   "forms": {"en": ["touch yourself", "play with yourself", "rub yourself", "touching yourself"], "zh": ["自己摸", "玩自己", "摸自己", "想着我摸自己"]},
+   "target": {"zh": "摸自己", "en": "touch yourself", "ja": "自分で触る", "ko": "혼자 만지다", "vi": "tự sờ mình", "th": "ช่วยตัวเอง", "lo": "ລູບໂຕເອງ"}}
  ],
  "retarget": {
   "harder": {"ko": "더 세게", "th": "แรงอีก", "lo": "ແຮງອີກ", "hi": "और ज़ोर से", "ms": "kuat lagi"},
@@ -99,6 +104,7 @@
   "dt_eat_you_out": {"ko": "밑에 빨아줄게", "th": "เลียข้างล่างให้", "hi": "नीचे चाटूँगा", "lo": "ຊິເລຍໃຫ້"},
   "svc_rounds_q": {"en": "how many rounds"},
   "p_pound_deep": {"en": "pound me deeper", "hi": "अंदर तक ठोको"},
-  "bend_over": {"zh": "弯下腰", "ja": "前かがみになって", "ko": "허리 숙여", "vi": "cúi xuống", "lo": "ກົ້ມລົງ"}
+  "bend_over": {"zh": "弯下腰", "ja": "前かがみになって", "ko": "허리 숙여", "vi": "cúi xuống", "lo": "ກົ້ມລົງ"},
+  "p_fill_up": {"zh": "灌满"}
  }
 }
