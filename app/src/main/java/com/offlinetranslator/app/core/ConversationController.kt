@@ -661,7 +661,7 @@ class ConversationController(context: Context, val settings: Settings, val model
     suspend fun translateBlock(text: String, from: Lang, to: Lang, context: List<Pair<String, String>>,
                                extra: com.offlinetranslator.app.mt.PhotoExtras? = null, onPartial: (String) -> Unit): Pair<String, Boolean> {
         val history = context.map { Turn(from, it.first, it.second) }
-        val offlineRun: suspend ((String) -> Unit) -> String = { cb -> mtLock.withLock { offline.translate(text, from, to, history, cb, extra) } }
+        val offlineRun: suspend ((String) -> Unit) -> String = { cb -> mtLock.withLock { offline.translate(text, from, to, history, extra, cb) } }
         if (onlineActive()) {
             val r = OnlineFirst().run(
                 online = { cb -> online.translateStreaming(text, from, to, history, cb) },

@@ -1,4 +1,4 @@
-"""把 menu_terms_draft/（第一批）和 menu_terms_add/（第二批扩充）合成 App 用的词表 assets/lexicon/menu_terms.json。
+"""把 menu_terms_draft/（第一批）、menu_terms_add/（第二批扩充）和 menu_terms_regional/（第三批地方菜）合成 App 用的词表 assets/lexicon/menu_terms.json。
 
 规则：NFC；按小写去重，先来的（第一批）优先；去掉会到处误配的条目：
 - 原文少于 2 个字符；
@@ -33,12 +33,12 @@ def rows(path, tgt_key):
 
 
 def main():
-    out = {"_comment": "拍照翻译菜单页菜名词表（D-001P）。由 tests/ocr/build_menu_terms.py 从 tests/ocr/menu_terms_draft + menu_terms_add 生成，别手改。",
-           "version": 2, "langs": {}}
+    out = {"_comment": "拍照翻译菜单页菜名词表（D-001P）。由 tests/ocr/build_menu_terms.py 从 tests/ocr/menu_terms_draft + menu_terms_add + menu_terms_regional 生成，别手改。",
+           "version": 3, "langs": {}}
     for lang in LANGS:
         key = "en" if lang == "zh" else "zh"
         seen, terms, dropped = set(), [], 0
-        for sub in ("menu_terms_draft", "menu_terms_add"):
+        for sub in ("menu_terms_draft", "menu_terms_add", "menu_terms_regional"):
             for s, t in rows(os.path.join(HERE, sub, f"{lang}.json"), key):
                 s = unicodedata.normalize("NFC", s.strip())
                 t = unicodedata.normalize("NFC", t.strip())

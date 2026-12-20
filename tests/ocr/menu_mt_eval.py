@@ -26,7 +26,8 @@ import menu_terms as MT  # noqa: E402
 from mt_test import LANGS, build_prompt  # noqa: E402
 
 LANGS.update({"hi": ("印地语", "Hindi"), "ms": ("马来语", "Malay"), "lo": ("老挝语", "Lao")})
-SETS = {"old": os.path.join(HERE, "content"), "blind": os.path.join(HERE, "content_blind")}
+SETS = {"old": os.path.join(HERE, "content"), "blind": os.path.join(HERE, "content_blind"),
+        "blind2": os.path.join(HERE, "content_blind2")}
 LANG_LIST = ["zh", "en", "ja", "vi", "th", "lo", "ko", "hi", "ms"]
 
 
