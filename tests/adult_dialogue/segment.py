@@ -68,10 +68,10 @@ def split(text, lang, soft_over=18, whole_max=20):
     if _len(text, lang) <= whole_max:
         return [text]
     if lang in NOSPACE:
-        sents = re.findall(r"[^。？！?!…；;\n]+[。？！?!…；;\n]*", text)
+        sents = _RE_SENT_NOSPACE.findall(text)
     else:
-        # 英语、越南语、韩语：句末标点后面跟空白才算断句（3.5、U.S. 不拆）
-        sents = re.split(rf"(?<=[.?!…;])[{_WS}]+|\n+", text)
+        # 英语、越南语、韩语、阿拉伯语：句末标点后面跟空白才算断句（3.5、U.S. 不拆）
+        sents = _RE_SENT_SPACE.split(text)
     out = []
     for s in sents:
         s = s.strip()
