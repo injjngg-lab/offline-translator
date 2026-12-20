@@ -610,7 +610,7 @@ class OfflineTranslator(
                     }.trim()
                 }
                 // 普通对话、合适的方向先给 VoxNexus 小模型（D-010L 提速）；不适用/失败才用混元
-                val fastOut = if (extra != null) null else vnxTranslate(piece, from, to, adult) { part0 ->
+                val fastOut = vnxTranslate(piece, from, to, adult) { part0 ->
                     val part = part0.trimStart()
                     if (part.isNotEmpty()) {
                         val cur = head + if (tidyOut) SpeechSegmenter.capitalize(part, to.code) else part

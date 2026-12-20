@@ -41,6 +41,10 @@ def ctx_prompt(text, tgt, context):
 def make_prompt(variant, text, src, tgt, prev):
     """和 App 拍照翻译一致：每块带同页前 2 块原文当上文（涉及中文时用上下文模板）；
     hint/both 在上文最前面加一行菜单场景说明（App：MenuTerms.HINT_ZH）；terms/both 前面加词表术语干预。"""
+    if variant == "milmmt":  # 老挝语专用模型 MiLMMT-4B 的提示词（App Translators.milmmtPrompt，不带词表和上文）
+        en = {"zh": "Chinese", "en": "English", "ja": "Japanese", "vi": "Vietnamese", "th": "Thai", "lo": "Lao",
+              "ko": "Korean", "hi": "Hindi", "ms": "Malay"}
+        return f"Translate this from {en[src]} to {en[tgt]}:\n{en[src]}: {text}\n{en[tgt]}:", []
     terms = MT.lookup(text, src, tgt) if variant in ("terms", "both") else []
     ctx = ([HINT_ZH] if variant in ("hint", "both") else []) + prev[-2:]
     body = ctx_prompt(text, tgt, ctx) if ctx else build_prompt(text, src, tgt)
