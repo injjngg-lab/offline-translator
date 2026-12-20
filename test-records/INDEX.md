@@ -4,16 +4,34 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
-| 2026-12-20 15:07 | speech-e2e | [cand-mt-en.json](speech-e2e/cand-mt-en.json) | 记录 | 0 KB |
-| 2026-12-20 15:07 | speech-e2e | [cand-mt-en.md](speech-e2e/cand-mt-en.md) | 记录 | 5 KB |
-| 2026-12-20 15:07 | speech-e2e | [cand-mt-rows-en.jsonl.gz](speech-e2e/cand-mt-rows-en.jsonl.gz) | 记录 | 587 KB |
+| 2026-12-20 19:09 | speech-e2e | [bench-d012l-lo-22db-report.md](speech-e2e/bench-d012l-lo-22db-report.md) | 报告 | 23 KB |
+| 2026-12-20 19:09 | speech-e2e | [bench-d012l-lo-22db-summary.json](speech-e2e/bench-d012l-lo-22db-summary.json) | 汇总 | 18 KB |
+| 2026-12-20 18:43 | speech-e2e | [hims-asr-r50662566787-report.md](speech-e2e/hims-asr-r50662566787-report.md) | 报告 | 126 KB |
+| 2026-12-20 18:43 | speech-e2e | [hims-asr-r50662566787-summary.json](speech-e2e/hims-asr-r50662566787-summary.json) | 汇总 | 132 KB |
+| 2026-12-20 18:43 | speech-e2e | hims-asr-detail.jsonl（太大没下载，见 release） | 逐条结果 | 124578 KB |
+| 2026-12-20 18:43 | speech-e2e | [hims-asr-report.md](speech-e2e/hims-asr-report.md) | 报告 | 126 KB |
+| 2026-12-20 18:43 | speech-e2e | [hims-asr-summary.json](speech-e2e/hims-asr-summary.json) | 汇总 | 132 KB |
+| 2026-12-20 17:24 | speech-e2e | [cand-mt-rows-en.jsonl.gz](speech-e2e/cand-mt-rows-en.jsonl.gz) | 记录 | 2334 KB |
+| 2026-12-20 17:24 | speech-e2e | [cand-mt-en.json](speech-e2e/cand-mt-en.json) | 记录 | 2 KB |
+| 2026-12-20 17:24 | speech-e2e | [cand-mt-en.md](speech-e2e/cand-mt-en.md) | 记录 | 14 KB |
+| 2026-12-20 16:17 | speech-e2e | [bench-d001e-beam-report.md](speech-e2e/bench-d001e-beam-report.md) | 报告 | 12 KB |
+| 2026-12-20 16:17 | speech-e2e | [bench-d001e-beam-summary.json](speech-e2e/bench-d001e-beam-summary.json) | 汇总 | 20 KB |
+| 2026-12-20 16:05 | speech-e2e | [mt-fleurs-ar3j-items.jsonl.gz](speech-e2e/mt-fleurs-ar3j-items.jsonl.gz) | 逐条结果 | 77 KB |
+| 2026-12-20 16:05 | speech-e2e | [mt-fleurs-ar3j-report.md](speech-e2e/mt-fleurs-ar3j-report.md) | 报告 | 6 KB |
+| 2026-12-20 16:05 | speech-e2e | [mt-fleurs-ar3j-summary.json](speech-e2e/mt-fleurs-ar3j-summary.json) | 汇总 | 0 KB |
+| 2026-12-20 16:01 | speech-e2e | [hims-asr-r50639907725-report.md](speech-e2e/hims-asr-r50639907725-report.md) | 报告 | 125 KB |
+| 2026-12-20 16:01 | speech-e2e | [hims-asr-r50639907725-summary.json](speech-e2e/hims-asr-r50639907725-summary.json) | 汇总 | 129 KB |
+| 2026-12-20 15:27 | speech-e2e | [hims-asr-r50641386249-report.md](speech-e2e/hims-asr-r50641386249-report.md) | 报告 | 124 KB |
+| 2026-12-20 15:27 | speech-e2e | [hims-asr-r50641386249-summary.json](speech-e2e/hims-asr-r50641386249-summary.json) | 汇总 | 125 KB |
+| 2026-12-20 15:07 | speech-e2e | [cand-mt-en.json@20261220T1507](speech-e2e/cand-mt-en.json@20261220T1507)（旧版本） | 记录 | 0 KB |
+| 2026-12-20 15:07 | speech-e2e | [cand-mt-en.md@20261220T1507](speech-e2e/cand-mt-en.md@20261220T1507)（旧版本） | 记录 | 5 KB |
+| 2026-12-20 15:07 | speech-e2e | [cand-mt-rows-en.jsonl.gz@20261220T1507](speech-e2e/cand-mt-rows-en.jsonl.gz@20261220T1507)（旧版本） | 记录 | 587 KB |
 | 2026-12-20 14:45 | speech-e2e | [bench-d012l-lo-30db-comet-report.md](speech-e2e/bench-d012l-lo-30db-comet-report.md) | 报告 | 24 KB |
 | 2026-12-20 14:45 | speech-e2e | [bench-d012l-lo-30db-comet-summary.json](speech-e2e/bench-d012l-lo-30db-comet-summary.json) | 汇总 | 18 KB |
 | 2026-12-20 14:27 | speech-e2e | [hims-asr-r50634926670-report.md](speech-e2e/hims-asr-r50634926670-report.md) | 报告 | 123 KB |
 | 2026-12-20 14:27 | speech-e2e | [hims-asr-r50634926670-summary.json](speech-e2e/hims-asr-r50634926670-summary.json) | 汇总 | 122 KB |
-| 2026-12-20 14:27 | speech-e2e | hims-asr-detail.jsonl（太大没下载，见 release） | 逐条结果 | 114250 KB |
-| 2026-12-20 14:27 | speech-e2e | [hims-asr-report.md](speech-e2e/hims-asr-report.md) | 报告 | 123 KB |
-| 2026-12-20 14:27 | speech-e2e | [hims-asr-summary.json](speech-e2e/hims-asr-summary.json) | 汇总 | 122 KB |
+| 2026-12-20 14:27 | speech-e2e | [hims-asr-report.md@20261220T1427](speech-e2e/hims-asr-report.md@20261220T1427)（旧版本） | 报告 | 123 KB |
+| 2026-12-20 14:27 | speech-e2e | [hims-asr-summary.json@20261220T1427](speech-e2e/hims-asr-summary.json@20261220T1427)（旧版本） | 汇总 | 122 KB |
 | 2026-12-20 14:22 | speech-e2e | [hims-asr-r50629134635-report.md](speech-e2e/hims-asr-r50629134635-report.md) | 报告 | 121 KB |
 | 2026-12-20 14:22 | speech-e2e | [hims-asr-r50629134635-summary.json](speech-e2e/hims-asr-r50629134635-summary.json) | 汇总 | 118 KB |
 | 2026-12-20 14:04 | speech-e2e | [hims-asr-r50632928669-report.md](speech-e2e/hims-asr-r50632928669-report.md) | 报告 | 115 KB |
@@ -24,9 +42,9 @@
 | 2026-12-20 13:25 | speech-e2e | [hims-asr-r50629021254-summary.json](speech-e2e/hims-asr-r50629021254-summary.json) | 汇总 | 100 KB |
 | 2026-12-20 11:45 | speech-e2e | [bench-d012l-lo-omni0-report.md](speech-e2e/bench-d012l-lo-omni0-report.md) | 报告 | 26 KB |
 | 2026-12-20 11:45 | speech-e2e | [bench-d012l-lo-omni0-summary.json](speech-e2e/bench-d012l-lo-omni0-summary.json) | 汇总 | 18 KB |
-| 2026-12-20 11:25 | speech-e2e | [mt-fleurs-ar3j-items.jsonl.gz](speech-e2e/mt-fleurs-ar3j-items.jsonl.gz) | 逐条结果 | 79 KB |
-| 2026-12-20 11:25 | speech-e2e | [mt-fleurs-ar3j-report.md](speech-e2e/mt-fleurs-ar3j-report.md) | 报告 | 6 KB |
-| 2026-12-20 11:25 | speech-e2e | [mt-fleurs-ar3j-summary.json](speech-e2e/mt-fleurs-ar3j-summary.json) | 汇总 | 0 KB |
+| 2026-12-20 11:25 | speech-e2e | [mt-fleurs-ar3j-items.jsonl.gz@20261220T1125](speech-e2e/mt-fleurs-ar3j-items.jsonl.gz@20261220T1125)（旧版本） | 逐条结果 | 79 KB |
+| 2026-12-20 11:25 | speech-e2e | [mt-fleurs-ar3j-report.md@20261220T1125](speech-e2e/mt-fleurs-ar3j-report.md@20261220T1125)（旧版本） | 报告 | 6 KB |
+| 2026-12-20 11:25 | speech-e2e | [mt-fleurs-ar3j-summary.json@20261220T1125](speech-e2e/mt-fleurs-ar3j-summary.json@20261220T1125)（旧版本） | 汇总 | 0 KB |
 | 2026-12-20 11:07 | arabic-bench | [items-asr-sirocco-int8-pad.jsonl.gz](arabic-bench/items-asr-sirocco-int8-pad.jsonl.gz) | 逐条结果 | 174 KB |
 | 2026-12-20 11:07 | arabic-bench | [report-asr-sirocco-int8-pad.md](arabic-bench/report-asr-sirocco-int8-pad.md) | 报告 | 4 KB |
 | 2026-12-20 10:55 | arabic-bench | [items-asr-cohere-ar-pad.jsonl.gz](arabic-bench/items-asr-cohere-ar-pad.jsonl.gz) | 逐条结果 | 172 KB |

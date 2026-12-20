@@ -3,54 +3,207 @@
   "comet": 88.75,
   "n": 200
  },
- "vnx-beam-span-en": {
+ "app-en": {
   "clean": {
-   "comet": 84.06,
+   "comet": 85.77,
+   "chrf": 35.9,
+   "n": 200
+  },
+  "phone": {
+   "comet": 77.48,
+   "chrf": 29.2,
+   "n": 200
+  },
+  "noisy": {
+   "comet": 71.6,
+   "chrf": 25.5,
+   "n": 200
+  }
+ },
+ "moon-medium-en": {
+  "clean": {
+   "comet": 79.66,
+   "chrf": 30.3,
+   "n": 200
+  },
+  "phone": {
+   "comet": 62.86,
+   "chrf": 18.4,
+   "n": 200
+  },
+  "noisy": {
+   "comet": 60.27,
+   "chrf": 15.7,
+   "n": 200
+  }
+ },
+ "moon-small-en": {
+  "clean": {
+   "comet": 76.45,
+   "chrf": 29.5,
+   "n": 200
+  },
+  "phone": {
+   "comet": 59.42,
+   "chrf": 15.9,
+   "n": 200
+  },
+  "noisy": {
+   "comet": 56.67,
+   "chrf": 14.1,
+   "n": 200
+  }
+ },
+ "moon2-base-en": {
+  "clean": {
+   "comet": 79.69,
+   "chrf": 32.3,
+   "n": 200
+  },
+  "phone": {
+   "comet": 54.44,
+   "chrf": 16.7,
+   "n": 200
+  },
+  "noisy": {
+   "comet": 48.18,
+   "chrf": 13.9,
+   "n": 200
+  }
+ },
+ "pk-ultra-en": {
+  "clean": {
+   "comet": 84.24,
+   "chrf": 34.6,
+   "n": 200
+  },
+  "phone": {
+   "comet": 71.99,
+   "chrf": 24.7,
+   "n": 200
+  },
+  "noisy": {
+   "comet": 62.34,
+   "chrf": 20.8,
+   "n": 200
+  }
+ },
+ "pk-unified-en": {
+  "clean": {
+   "comet": 85.38,
+   "chrf": 36.2,
+   "n": 200
+  },
+  "phone": {
+   "comet": 79.63,
+   "chrf": 31.3,
+   "n": 200
+  },
+  "noisy": {
+   "comet": 71.42,
+   "chrf": 26.1,
+   "n": 200
+  }
+ },
+ "pk110m-ctc-en": {
+  "clean": {
+   "comet": 84.42,
+   "chrf": 33.9,
+   "n": 200
+  },
+  "phone": {
+   "comet": 74.73,
+   "chrf": 26.1,
+   "n": 200
+  },
+  "noisy": {
+   "comet": 65.56,
+   "chrf": 21.6,
+   "n": 200
+  }
+ },
+ "pk110m-tdt-en": {
+  "clean": {
+   "comet": 85.11,
+   "chrf": 35.4,
+   "n": 200
+  },
+  "phone": {
+   "comet": 76.21,
+   "chrf": 27.9,
+   "n": 200
+  },
+  "noisy": {
+   "comet": 67.77,
+   "chrf": 21.9,
+   "n": 200
+  }
+ },
+ "sv2024-en": {
+  "clean": {
+   "comet": 83.7,
    "chrf": 34.5,
    "n": 200
   },
   "phone": {
-   "comet": 74.5,
-   "chrf": 26.6,
+   "comet": 76.63,
+   "chrf": 28.3,
    "n": 200
   },
   "noisy": {
-   "comet": 67.92,
-   "chrf": 23.6,
+   "comet": 71.14,
+   "chrf": 25.1,
    "n": 200
   }
  },
- "vnx-beam2-en": {
+ "vnx-beam-en": {
   "clean": {
-   "comet": 83.18,
-   "chrf": 33.4,
+   "comet": 83.77,
+   "chrf": 34.7,
    "n": 200
   },
   "phone": {
-   "comet": 73.59,
-   "chrf": 26.8,
+   "comet": 74.89,
+   "chrf": 27.2,
    "n": 200
   },
   "noisy": {
-   "comet": 65.74,
+   "comet": 67.73,
+   "chrf": 23.5,
+   "n": 200
+  }
+ },
+ "voxnexus-en": {
+  "clean": {
+   "comet": 83.25,
+   "chrf": 33.9,
+   "n": 200
+  },
+  "phone": {
+   "comet": 73.62,
+   "chrf": 25.7,
+   "n": 200
+  },
+  "noisy": {
+   "comet": 65.82,
    "chrf": 23.3,
    "n": 200
   }
  },
- "vnx-beam8-en": {
+ "zip-giga-en": {
   "clean": {
-   "comet": 83.86,
-   "chrf": 34.5,
+   "comet": 83.46,
+   "chrf": 32.4,
    "n": 200
   },
   "phone": {
-   "comet": 75.05,
-   "chrf": 27.3,
+   "comet": 68.61,
+   "chrf": 22.4,
    "n": 200
   },
   "noisy": {
-   "comet": 68.02,
-   "chrf": 23.5,
+   "comet": 64.13,
+   "chrf": 18.3,
    "n": 200
   }
  }
