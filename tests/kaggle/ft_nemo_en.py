@@ -331,7 +331,13 @@ with open_dict(model.cfg):
 model.setup_training_data(model.cfg.train_ds)
 model.setup_validation_data(model.cfg.validation_ds)
 model.setup_optimization(model.cfg.optim)
-# 诊断（12-20 第 3、4 次冒烟：混合精度下报 No inf checks = 优化器里没有一个参数拿到梯度）：手动跑一批看梯度
+left = TRAIN_MIN if not SMOKE else 6
+trainer = pl.Trainer(accelerator="gpu", devices=1, precision=str(A.get("precision", "32")), max_steps=-1 if not SMOKE else 60,
+                     max_time={"minutes": left}, val_check_interval=max(1, min(1000, len(tr) // (BATCH * int(A.get("accum", 2))) - 1, len(tr) // BATCH - 1)), limit_val_batches=20,
+                     logger=False, enable_checkpointing=False, log_every_n_steps=100, gradient_clip_val=1.0,
+                     accumulate_grad_batches=int(A.get("accum", 2)))
+model.set_trainer(trainer)
+# 诊断（12-20 第 3–5 次冒烟；放在 set_trainer 之后，training_step 要用 trainer.global_step：混合精度下报 No inf checks = 优化器里没有一个参数拿到梯度）：手动跑一批看梯度
 try:
     model.cuda().train()
     _b = next(iter(model._train_dl))
@@ -349,12 +355,6 @@ except Exception as _e:
     log("诊断没跑成（不影响训练）：", type(_e).__name__, str(_e)[:300])
 model.zero_grad(set_to_none=True)
 torch.set_grad_enabled(True)
-left = TRAIN_MIN if not SMOKE else 6
-trainer = pl.Trainer(accelerator="gpu", devices=1, precision=str(A.get("precision", "32")), max_steps=-1 if not SMOKE else 60,
-                     max_time={"minutes": left}, val_check_interval=max(1, min(1000, len(tr) // (BATCH * int(A.get("accum", 2))) - 1, len(tr) // BATCH - 1)), limit_val_batches=20,
-                     logger=False, enable_checkpointing=False, log_every_n_steps=100, gradient_clip_val=1.0,
-                     accumulate_grad_batches=int(A.get("accum", 2)))
-model.set_trainer(trainer)
 log(f"开始训练：{len(tr)} 句，限时 {left} 分钟")
 trainer.fit(model)
 name = A.get("name", "ft")
