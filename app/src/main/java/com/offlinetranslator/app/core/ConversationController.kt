@@ -130,6 +130,7 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     // 识别可能和翻译同时跑：大编码器最多 4 线程，小转写器最多 2 线程（按模型分，见 SpeechRecognizer.threadsFor）
     private val recognizer = SpeechRecognizer(models, { settings.qualityTier }) { SpeechRecognizer.threadCap(settings.threads) }
+        .apply { enAsrMode = { settings.enAsrMode } }
     // 高质量档内存不足、模型缺失时会退回 1.8B，并通过 notice 告诉用户
     private val offline = OfflineTranslator(models, settings, context.applicationContext) { notice(it) }
     private val appContext: Context = context.applicationContext
@@ -139,6 +140,10 @@ class ConversationController(context: Context, val settings: Settings, val model
     val historyStore: HistoryStore = HistoryStore.get(context.applicationContext)
 
     private var capture: AudioCapture? = null
+    /** 开始听时回调（App 用来启动“对话进行中”前台服务，R48）；在调用 startListening 的线程上执行 */
+    @Volatile var onListenStart: (() -> Unit)? = null
+    /** 对话界面是否可见（MainActivity onStart/onStop 设置）；不可见时不刷音量条 */
+    @Volatile var uiVisible = true
     /** 收音开关的锁：startListening/stopListening 可能来自主线程，也可能来自朗读结束后的后台线程 */
     private val listenLock = Any()
     /** 每次开始收音加一；旧一轮收音的迟到回调（电平、出错）据此忽略，不影响新一轮 */
@@ -553,6 +558,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         if (c == null) {
             notice("说话检测模型不完整，请到“模型管理”重新下载"); return
         }
+        // 切到其他应用、锁屏时继续听（R48）：在用户点开始、界面可见时启动前台服务（后台启动不了）
+        onListenStart?.invoke()
         synchronized(listenLock) {
             // stop 不等待，上一轮在后台收尾；新一轮会在后台先等它结束
             if (c.isRunning) c.stop()
@@ -566,7 +573,8 @@ class ConversationController(context: Context, val settings: Settings, val model
             c.start(
                 scope = scope,
                 silence = settings.silenceSeconds,
-                onLevel = { lv -> if (session == listenSession) _state.update { it.copy(level = lv) } },
+                // 界面不可见（切到后台）时不刷音量条：每秒几十次状态更新白占 CPU，后台识别翻译少被抢（D-001B 提速）
+                onLevel = { lv -> if (session == listenSession && uiVisible) _state.update { it.copy(level = lv) } },
                 onSpeechStart = { if (session == listenSession) _state.update { it.copy(hearingSpeech = true) } },
                 onSegment = { samples -> if (take != null) onManualSegment(take, samples) else onSegment(side, samples) },
                 earlySilence = if (take == null && settings.earlyAsr) earlySilenceFor(settings.silenceSeconds) else 0f,
@@ -651,6 +659,32 @@ class ConversationController(context: Context, val settings: Settings, val model
     }
 
     /** 联网翻译开着（会走联网）时不提前翻：联网每句都要花对方的额度，也不占离线模型 */
+    /**
+     * 拍照翻译（D-001P）翻一块文字（菜名/段落/条款）：有网且开了联网增强时联网优先、离线同时跑兜底（[OnlineFirst]）；
+     * 离线和对话共用一把翻译锁、同一套按语言方向自动挑模型（[OfflineTranslator.translate]）。
+     * [context]：同一页前几块的（原文, 译文），当上文带给模型。返回 (译文, 是否联网译的)。
+     * 亲密语境：调用方用 [AdultContext.snapshot]/[AdultContext.restore] 隔开，拍照内容不影响对话（见 PhotoSession）。
+     */
+    suspend fun translateBlock(text: String, from: Lang, to: Lang, context: List<Pair<String, String>>,
+                               extra: com.offlinetranslator.app.mt.PhotoExtras? = null, onPartial: (String) -> Unit): Pair<String, Boolean> {
+        val history = context.map { Turn(from, it.first, it.second) }
+        val offlineRun: suspend ((String) -> Unit) -> String = { cb -> mtLock.withLock { offline.translate(text, from, to, history, extra, cb) } }
+        if (onlineActive()) {
+            val r = OnlineFirst().run(
+                online = { cb -> online.translateStreaming(text, from, to, history, cb) },
+                offline = offlineRun,
+                onPartial = onPartial,
+                onSwitch = { onPartial("") },
+            )
+            r.error?.let { lastOnlineError = it.message }
+            return r.text to r.viaOnline
+        }
+        return offlineRun(onPartial) to false
+    }
+
+    /** 拍照翻译用：联网翻译现在能不能用（界面显示“联网翻译”标记） */
+    fun onlineAvailable(): Boolean = onlineActive()
+
     private fun onlineActive(): Boolean = settings.onlineEnabled && online.isConfigured() && Network.isOnline(appContext)
 
     /** 提前识别出字以后，条件都满足就在后台先翻译（见 [EarlyMt]） */
@@ -961,6 +995,172 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
     }
 
+    /**
+     * 文字输入翻译（F1，12-20）：打字、粘贴或用系统手写输入的一段话，当作 [side] 说的，走和说话一样的翻译
+     * （同一套离线模型/联网优先、术语表、亲密语境判断、按段带上文），结果进同一个对话气泡，照常朗读、能出示、存进对话记录。
+     * 不经过识别，所以不会听错；也不碰收音（正在听就继续听）。
+     */
+    fun submitText(side: Side, raw: String) {
+        val text = raw.trim()
+        if (text.isEmpty()) return
+        val from = langOf(side)
+        val to = langOf(other(side))
+        // 打字前压着没念的上一句先放行，这句另起一轮（不和说话并句）
+        releaseHold()
+        val id = ids.getAndIncrement()
+        addMessage(Message(id, side, from, to, source = text, status = MsgStatus.TRANSLATING))
+        val gen = speakGeneration
+        scope.launch {
+            _state.update { it.copy(busy = true) }
+            val t0 = System.nanoTime()
+            try {
+                val turn = TurnWindow(from, to)
+                turn.openSource = text
+                val pieces = turn.splitOpen(text)
+                val chunker = SentenceChunker(to)
+                var lastUi = 0L
+                var tFirst = 0L
+                val onPartial: (String) -> Unit = { p ->
+                    if (tFirst == 0L && p.isNotBlank()) tFirst = System.nanoTime()
+                    val now = System.nanoTime() / 1_000_000
+                    if (now - lastUi >= PARTIAL_UI_MS) {
+                        lastUi = now
+                        updateMessage(id) { it.copy(translation = p) }
+                    }
+                    chunker.push(p).forEach { speak(it, to, side, gen) }
+                }
+                val offlineRun: suspend ((String) -> Unit) -> String = { cb ->
+                    mtLock.withLock { translatePieces(turn, pieces, from, to, cb) }
+                }
+                var viaOnline = false
+                val out = if (onlineActive()) {
+                    val r = OnlineFirst().run(
+                        online = { cb -> online.translateStreaming(text, from, to, history(), cb) },
+                        offline = offlineRun,
+                        onPartial = onPartial,
+                        onSwitch = { speaker.stopNow(); chunker.reset(); updateMessage(id) { it.copy(translation = "") } },
+                    )
+                    viaOnline = r.viaOnline
+                    r.error?.let { lastOnlineError = it.message; noticeOnlineFallback(it) }
+                    r.text
+                } else {
+                    offlineRun(onPartial)
+                }
+                if (out.isBlank()) throw IOException("没有得到译文，请再试一次")
+                val timing = if (settings.showTiming) {
+                    val head = if (tFirst > 0) "，首字 %.1fs".format((tFirst - t0) / 1e9) else ""
+                    "文字输入 · 翻译 %.1fs（%s%s）".format((System.nanoTime() - t0) / 1e9, if (viaOnline) "联网" else (offline.lastModel ?: "?"), head)
+                } else null
+                updateMessage(id) { it.copy(translation = out, status = MsgStatus.DONE, online = viaOnline, timing = timing) }
+                chunker.flush(out).forEach { speak(it, to, side, gen) }
+                runCatching { historyStore.append(side, from, to, text, out) }
+            } catch (e: Throwable) {
+                rethrowIfStopped(e)
+                markFailed(id, e, "翻译失败，请再试一次")
+            } finally {
+                _state.update { it.copy(busy = !segments.isEmpty) }
+            }
+        }
+    }
+
+    /**
+     * 打字框一打开就在后台把翻译模型准备好（F1 提速）：用户打字要好几秒，模型（1.8B 约 1–2 秒、7B 更久）
+     * 趁这时候从存储读进内存，点“翻译”时不用再等加载。已经加载过就什么都不做。
+     */
+    fun prepareTyping() {
+        scope.launch(Dispatchers.Default) { runCatching { mtLock.withLock { offline.ensureLoaded() } } }
+    }
+
+    /**
+     * 常用句（F3）：句子九种语言都已写好，不用翻译模型，直接进对话气泡、朗读、存记录。
+     * [source] 是 [side] 一方语言的说法，[target] 是另一方语言的说法。
+     */
+    fun addPhrase(side: Side, source: String, target: String) {
+        val from = langOf(side)
+        val to = langOf(other(side))
+        releaseHold()
+        val id = ids.getAndIncrement()
+        addMessage(Message(id, side, from, to, source = source, translation = target, status = MsgStatus.DONE))
+        interruptSpeaking()
+        speak(target, to, side)
+        scope.launch { runCatching { historyStore.append(side, from, to, source, target) } }
+    }
+
+    /**
+     * 别的 App 里选中文字翻译（F2）：只翻这段文字，不进对话、不带对话上文，也不改变对话的亲密语境（翻完退回原样）。
+     * 联网可用时联网优先、离线在后台兜底，和对话一样。
+     */
+    suspend fun translateDetached(text: String, from: Lang, to: Lang, onPartial: (String) -> Unit): String {
+        val turn = TurnWindow(from, to)
+        turn.openSource = text
+        val pieces = turn.splitOpen(text)
+        val offlineRun: suspend ((String) -> Unit) -> String = { cb ->
+            mtLock.withLock {
+                val before = AdultContext.snapshot()
+                try {
+                    val outs = ArrayList<String>()
+                    for (i in pieces.indices) {
+                        val lead = turn.contextFor(pieces, i).joinToString("\n").ifEmpty { null }
+                        val t = offline.translateStreaming(pieces[i], from, to, emptyList(), lead = lead) { p ->
+                            cb((outs + p).fold("") { acc, s -> TurnWindow.joinTranslation(acc, s, to) })
+                        }
+                        outs.add(t)
+                    }
+                    outs.fold("") { acc, s -> TurnWindow.joinTranslation(acc, s, to) }
+                } finally {
+                    AdultContext.restore(before)
+                }
+            }
+        }
+        return if (onlineActive()) {
+            OnlineFirst().run(
+                online = { cb -> online.translateStreaming(text, from, to, emptyList(), cb) },
+                offline = offlineRun,
+                onPartial = onPartial,
+                onSwitch = { onPartial("") },
+            ).text
+        } else {
+            offlineRun(onPartial)
+        }
+    }
+
+    /** F7 对话摘要能不能用（要联网增强填了密钥、且现在有网） */
+    fun canSummarize(): Boolean = settings.onlineEnabled && online.isConfigured() && Network.isOnline(appContext)
+
+    /**
+     * F7 对话摘要（联网）：把这次对话（屏幕上已完成的句子）交给联网大模型总结成几条要点，用“我”的语言写。
+     * 离线版要另加通用模型（翻译模型不会总结），后续再做。
+     */
+    suspend fun summarize(): String {
+        val done = _state.value.messages.filter { it.status == MsgStatus.DONE && it.source.isNotBlank() }
+        if (done.isEmpty()) throw IOException("还没有对话内容")
+        val transcript = done.joinToString("\n") { m ->
+            val who = if (m.side == Side.ME) "我" else "对方"
+            "$who: ${m.source} (${m.translation})"
+        }
+        return online.summarize(transcript, settings.myLang)
+    }
+
+    /** F6 文件翻译：说话检测模型文件（没下载返回 null） */
+    fun vadModelPath(): String? =
+        models.findFile(ModelCatalog.VAD) { it.name.endsWith(".onnx") }?.path
+
+    /**
+     * F6 文件翻译的一句识别：[lang] 给定就按它识别；null 表示两种语言都可能，自动判断（和对话自动模式一样）。
+     * 文件翻译时不收音，识别模型和对话共用。
+     */
+    fun recognizeClip(lang: Lang?, samples: FloatArray): Pair<Lang, String> {
+        val r = if (lang != null) lang to recognizer.recognize(lang, samples)
+        else recognizer.recognizeAuto(settings.myLang, settings.partnerLang, samples, null)
+        val heard = if (SpeechRecognizer.isUnclear(r.second)) "" else r.second
+        return r.first to heard
+    }
+
+    /** 离线翻译主模型下载了没有（选中文字翻译只要它；老挝等专用小模型没下时自动用主模型） */
+    fun canTranslateOffline(): Boolean =
+        models.isInstalled(ModelCatalog.mtPackFor(settings.qualityTier, settings.mtModelUrl)) ||
+            models.isInstalled(ModelCatalog.mtPackFor(QualityTier.STANDARD, settings.mtModelUrl))
+
     fun dismissNotice() = _state.update { it.copy(notice = null) }
 
     /** 语言改变后释放用不到的模型，节省内存 */
@@ -968,6 +1168,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         stopListening()
         // 换了语言（包括对调）多半是换了场合：不把前面的亲密语境带过来
         resetAdultContext()
+        // 桌面小组件上写着语言对，跟着换（F4）
+        com.offlinetranslator.app.widget.QuickWidget.refresh(appContext)
         val langs = listOf(settings.myLang, settings.partnerLang)
         scope.launch(Dispatchers.Default) {
             recognizer.retainOnly(langs)

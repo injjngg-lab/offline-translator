@@ -1,0 +1,159 @@
+"""拍照翻译：识别出的文字行 → 翻译用的“块”（与 App 的 ocr/OcrCore.kt OcrLayout 同一算法）。
+
+规则（菜单、文档、合同通用）：
+  1. 去掉点线引导符（菜名……价格）和行首尾的孤立点；空行扔掉。
+  2. 纯价格/数字行（“58元”“฿180”“45.000đ”“¥1,200”）单独成块，不翻译，原样显示。
+  3. 段落续行合并：下一行左边对齐（差 ≤1.5 行高）、行距小（空隙 ≤0.8 行高）、字高相近（比 ≤1.25），
+     同一行右边有价格的（菜单条目）不并；且上一行“写满了”（宽度 ≥ 同栏最宽行的 75%）、上一行不以冒号结尾、下一行不以条款号/列表号开头。
+     菜单里一条一条的短菜名不会被合并（写不满）；合同里折行的长条款会被合并成一段。
+  4. 块按从上到下、同一行从左到右排序。价格块记下同一行左边最近的文字块（列表显示“菜名 … 价格”）。
+"""
+import math
+import re
+
+LEADER_RE = re.compile(r"[.·…‥・_]{2,}|(?:[.·] ){2,}")
+LIST_START_RE = re.compile(
+    r"^\s*(?:[0-9０-９]{1,2}[.)、．）]|[(（][0-9一二三四五六七八九十]{1,3}[)）]|第[一二三四五六七八九十百0-9]+[条章款]|"
+    r"[一二三四五六七八九十]{1,3}、|Điều\s*\d|ข้อ\s*\d|ມາດຕາ\s*\d|Article\s*\d|Section\s*\d|Clause\s*\d|"
+    r"제\s*\d+\s*조|第\d+条|Fasal\s*\d|धारा\s*\d|[•·\-–—*]\s)")
+
+
+def clean(text):
+    t = LEADER_RE.sub(" ", text)
+    t = re.sub(r"^[\s.·…]+|[\s.·…]+$", "", t)
+    return re.sub(r"\s{2,}", " ", t).strip()
+
+
+CURRENCY_RE = re.compile(r"RM|Rp|VND|vnd|บาท|ກີບ|[Kk]ip|[$€£¥￥₩₫₭฿₹đĐ円元원]")
+
+
+def is_price(text):
+    """价格/数字行：去掉数字、分隔符、货币符号后，剩下不超过 1 个字（如 K、k、x）。"""
+    t = text.strip()
+    if not t or not any(c.isdigit() for c in t):
+        return False
+    rest = re.sub(r"[\d\s.,:/\-~～+%()（）×*]", "", CURRENCY_RE.sub("", t))
+    return len(rest) <= 1
+
+
+def box_of(q):
+    xs = [p[0] for p in q]
+    ys = [p[1] for p in q]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def page_angle(lines):
+    """文字行的中位倾角（弧度），按行宽加权取中位：拍歪了先转正再分块。"""
+    angs = []
+    for l in lines:
+        q = l["quad"]
+        dx, dy = q[1][0] - q[0][0], q[1][1] - q[0][1]
+        if dx > 0 and abs(dx) > 2 * abs(dy):
+            angs.append(math.atan2(dy, dx))
+    if not angs:
+        return 0.0
+    angs.sort()
+    return angs[len(angs) // 2]
+
+
+def blocks(lines):
+    """lines: [{"quad": [[x,y]*4], "text": str}] → [{"lines": [行号], "text", "price": bool, "box", "label_of": 块号|None}]
+    box 是转正后的坐标（只用于排序和合并判断）。"""
+    items = []
+    a = page_angle(lines)
+    ca, sa = math.cos(-a), math.sin(-a)
+    for i, l in enumerate(lines):
+        t = clean(l["text"])
+        if not t:
+            continue
+        q = [(x * ca - y * sa, x * sa + y * ca) for x, y in l["quad"]]
+        x0, y0, x1, y1 = box_of(q)
+        items.append({"i": i, "text": t, "x0": x0, "y0": y0, "x1": x1, "y1": y1, "h": y1 - y0, "price": is_price(t)})
+    if not items:
+        return []
+    # 阅读顺序：竖直重叠一半以上算同一行
+    items.sort(key=lambda it: it["y0"])
+    rows = []
+    for it in items:
+        for r in rows:
+            ov = min(it["y1"], r["y1"]) - max(it["y0"], r["y0"])
+            if ov >= 0.5 * min(it["h"], r["y1"] - r["y0"]):
+                r["items"].append(it)
+                r["y0"], r["y1"] = min(r["y0"], it["y0"]), max(r["y1"], it["y1"])
+                break
+        else:
+            rows.append({"y0": it["y0"], "y1": it["y1"], "items": [it]})
+    rows.sort(key=lambda r: r["y0"])
+    order = [it for r in rows for it in sorted(r["items"], key=lambda it: it["x0"])]
+    row_of = {}
+    for ri, r in enumerate(rows):
+        for it in r["items"]:
+            row_of[it["i"]] = ri
+
+    priced_rows = {row_of[it["i"]] for it in order if it["price"]}
+
+    def priced_row(it):
+        """这一行右边有价格 → 是菜单条目，不和上下行并段。"""
+        return row_of[it["i"]] in priced_rows and not it["price"]
+
+    def col_width(it):
+        """同一栏（左边对齐 ≤1.5 行高）里最宽一行的右边界 − 本行左边界。"""
+        right = max(o["x1"] for o in order if abs(o["x0"] - it["x0"]) <= 1.5 * it["h"] and not o["price"])
+        return max(1.0, right - it["x0"])
+
+    out = []
+    open_blk = []  # 还能接续的文字块（每栏一个）
+    for it in order:
+        merged = False
+        if not it["price"] and not LIST_START_RE.match(it["text"]):
+            for b in open_blk:
+                last = b["last"]
+                gap = it["y0"] - last["y1"]
+                if (abs(it["x0"] - last["x0"]) <= 1.5 * last["h"] and -0.3 * last["h"] <= gap <= 0.8 * last["h"]
+                        and max(it["h"], last["h"]) / max(1.0, min(it["h"], last["h"])) <= 1.25
+                        and (last["x1"] - last["x0"]) >= 0.75 * col_width(last)
+                        and not priced_row(last) and not priced_row(it)
+                        and not last["text"].rstrip().endswith((":", "：")) and row_of[it["i"]] != row_of[last["i"]]):
+                    joiner = "" if _cjk_end(last["text"]) and _cjk_start(it["text"]) else " "
+                    b["text"] += joiner + it["text"]
+                    b["lines"].append(it["i"])
+                    b["last"] = it
+                    b["box"] = [min(b["box"][0], it["x0"]), b["box"][1], max(b["box"][2], it["x1"]), it["y1"]]
+                    merged = True
+                    break
+        if merged:
+            continue
+        b = {"lines": [it["i"]], "text": it["text"], "price": it["price"], "box": [it["x0"], it["y0"], it["x1"], it["y1"]],
+             "last": it, "label_of": None, "row": row_of[it["i"]]}
+        out.append(b)
+        # 同一栏旧的可接续块换成新的
+        open_blk = [o for o in open_blk if abs(o["last"]["x0"] - it["x0"]) > 1.5 * it["h"]]
+        if not it["price"]:
+            open_blk.append(b)
+    # 价格块挂到同一行左边最近的文字块
+    for k, b in enumerate(out):
+        if b["price"]:
+            best = None
+            for j, c in enumerate(out):
+                if c["price"] or c["box"][2] > b["box"][0] + 2:
+                    continue
+                if row_of[c["last"]["i"]] == b["row"] or row_of[c["lines"][0]] == b["row"]:
+                    if best is None or c["box"][2] > out[best]["box"][2]:
+                        best = j
+            b["label_of"] = best
+    for b in out:
+        b.pop("last", None)
+    return out
+
+
+def _cjk(c):
+    o = ord(c)
+    return 0x3000 <= o <= 0x9FFF or 0xF900 <= o <= 0xFAFF or 0xFF00 <= o <= 0xFFEF or 0x0E00 <= o <= 0x0EFF
+
+
+def _cjk_end(t):
+    return bool(t) and _cjk(t[-1])
+
+
+def _cjk_start(t):
+    return bool(t) and _cjk(t[0])

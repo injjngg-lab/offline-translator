@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import com.offlinetranslator.app.model.ModelCatalog
 
 /**
  * 联网大模型预设。地址和模型名都可在设置里改。
@@ -227,6 +228,12 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("manualStop", false)
         set(v) = prefs.edit().putBoolean("manualStop", v).apply()
 
+    /** 英语识别（标准档）：自动 / 一律 VoxNexus / 一律 SenseVoice，见 [ModelCatalog.EnAsrMode]。默认自动 */
+    var enAsrMode: ModelCatalog.EnAsrMode
+        get() = prefs.getString("enAsrMode", null)?.let { runCatching { ModelCatalog.EnAsrMode.valueOf(it) }.getOrNull() }
+            ?: ModelCatalog.EnAsrMode.AUTO
+        set(v) = prefs.edit().putString("enAsrMode", v.name).apply()
+
     /**
      * 高质量档里，普通对话的短句用标准翻译模型（1.8B）翻，速度快三四倍；长句和亲密对话仍用 7B。
      * 默认开：短句两个模型译文差别不大，7B 一句要等两三秒，体验差得多。
@@ -256,6 +263,14 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("listenWhileSpeaking", true)
         set(v) = prefs.edit().putBoolean("listenWhileSpeaking", v).apply()
 
+    /**
+     * 切到其他应用、锁屏时继续听和翻译（R48，D-001B）：开始听时启动“对话进行中”前台服务（通知栏显示最新译文）。
+     * 关掉就恢复原来的：一离开对话页就停止收音。
+     */
+    var backgroundListen: Boolean
+        get() = prefs.getBoolean("backgroundListen", true)
+        set(v) = prefs.edit().putBoolean("backgroundListen", v).apply()
+
     var earlyAsr: Boolean
         get() = prefs.getBoolean("earlyAsr", true)
         set(v) = prefs.edit().putBoolean("earlyAsr", v).apply()
@@ -270,6 +285,11 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putBoolean("earlyPreview", v).apply()
 
     /** 在每句译文下面显示各步耗时（识别、翻译用了多久、用的哪个模型），排查慢的时候用 */
+    /** F4：对话中切到后台时，通知栏留一个“继续对话”入口（默认开） */
+    var continueNotice: Boolean
+        get() = prefs.getBoolean("continueNotice", true)
+        set(v) = prefs.edit().putBoolean("continueNotice", v).apply()
+
     var showTiming: Boolean
         get() = prefs.getBoolean("showTiming", false)
         set(v) = prefs.edit().putBoolean("showTiming", v).apply()

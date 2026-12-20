@@ -21,6 +21,10 @@ D-011 第 6 项加的三种“卧室里”的条件（EXTRA_CONDITIONS；默认�
   room    ：录音棚干净的合成音套上真人对话录音的“话筒和房间”：从同语种真人录音里随机挑一条，把长时频谱（话筒音色）
             对过去（±12 dB 以内）、把那条录音安静处的底噪按原来的响度垫在下面，再过一遍普通房间混响（RT60 0.3–0.6 秒）。
             起因：D-011 换的英语合成参考音色是录音棚录的，比真人录音干净，整链路反而比旧包好认。
+  whisper ：D-014（即时翻译调研 J4）贴着手机气声耳语：声带不振动。按“伪耳语”做法（Lin 等 arXiv 2311.05179：
+            LPC 声道包络 + 白噪声激励 + 共振峰上移）逐帧重合成：保留 LPC 16 阶包络、激励换成同能量白噪声，
+            2 kHz 以下的共振峰上移 80–200 Hz、带宽放宽，500 Hz 以下削掉（耳语没有基频能量），
+            再按贴近小声叠呼吸声和话筒本底噪声（SNR 12–20 dB，耳语比小声更轻）。
 """
 import json
 import os
@@ -31,9 +35,9 @@ from scipy import signal
 
 SR = 16000
 CONDITIONS = ("clean", "phone", "noisy")
-EXTRA_CONDITIONS = ("close", "muffled", "room")   # D-011 第 6 项：卧室里的三种（默认不跑）
+EXTRA_CONDITIONS = ("close", "muffled", "room", "whisper")   # D-011 第 6 项：卧室里的三种 + D-014 耳语（默认不跑）
 ALL_CONDITIONS = CONDITIONS + EXTRA_CONDITIONS
-COND_ZH = {"clean": "干净", "phone": "外放", "noisy": "嘈杂", "close": "贴近小声", "muffled": "被窝闷声", "room": "真人话筒房间声"}
+COND_ZH = {"clean": "干净", "phone": "外放", "noisy": "嘈杂", "close": "贴近小声", "muffled": "被窝闷声", "room": "真人话筒房间声", "whisper": "贴近耳语"}
 NOISE_CATS = ("restaurant", "street", "transport", "music_tv", "wind_rain", "indoor", "babble")
 NOISE_CAT_ZH = {"restaurant": "餐厅人声", "street": "街道车流", "transport": "公交地铁", "music_tv": "音乐电视",
                 "wind_rain": "风声雨声", "indoor": "室内底噪", "babble": "人群嘈杂", "talker": "旁边有人说话", "synthetic": "合成噪声"}
@@ -410,6 +414,14 @@ def _apply_bedroom(wav, cond, key, pool, lead, trail):
         snr = float(rng.uniform(18, 26))
         y = _mix(y, mic_noise(len(y), rng), snr)
         meta = {"noise": "muffled", "snr": round(snr), "lowpass": round(fc), "breaths": nb}
+    elif cond == "whisper":
+        x = whisperize(x, rng)
+        y = np.concatenate([pre, x, post])
+        y = signal.fftconvolve(y, rir(0.12, rng, direct=1.0))[: len(y)].astype(np.float32)
+        nb = add_breaths(y, n_lead, x, rng, level_db=rng.uniform(-10, -4))
+        snr = float(rng.uniform(12, 20))
+        y = _mix(y, mic_noise(len(y), rng), snr)
+        meta = {"noise": "whisper", "snr": round(snr), "breaths": nb}
     else:   # room：真人录音的话筒音色 + 那条录音的底噪 + 普通房间混响
         ref = pool[int(rng.integers(len(pool)))] if pool else None
         if ref is not None and len(ref) > SR:
@@ -428,6 +440,49 @@ def _apply_bedroom(wav, cond, key, pool, lead, trail):
             y = _mix(y, pink(len(y), rng), snr)
         meta = {"noise": "room", "snr": round(snr), "rt60": round(rt, 2)}
     return agc(y, rng), meta
+
+
+def whisperize(x, rng, order=16, win_ms=25, hop_ms=10):
+    """伪耳语：逐帧 LPC 包络 + 白噪声激励重合成，共振峰（2 kHz 以下）上移、带宽放宽，低频削掉。"""
+    from scipy.linalg import solve_toeplitz
+    x = x.astype(np.float64)
+    n, hop = int(SR * win_ms / 1000), int(SR * hop_ms / 1000)
+    w = np.hanning(n)
+    shift = rng.uniform(80, 200)
+    pre = signal.lfilter([1, -0.9], [1], x)                       # 预加重，LPC 估包络更稳
+    out = np.zeros(len(x) + n)
+    norm = np.zeros(len(x) + n)
+    for st in range(0, max(1, len(x) - n), hop):
+        f = pre[st:st + n] * w
+        if len(f) < n:
+            break
+        r = np.correlate(f, f, "full")[n - 1:n + order]
+        e = float(np.dot(f, f))
+        if r[0] < 1e-8:
+            continue
+        r[0] *= 1.0001
+        a = solve_toeplitz(r[:order], -r[1:order + 1])
+        poly = np.r_[1.0, a]
+        roots = np.roots(poly)
+        ang, mag = np.angle(roots), np.abs(roots)
+        hz = np.abs(ang) * SR / (2 * np.pi)
+        up = np.where(hz < 2000, shift, np.where(hz < 3000, shift * (3000 - hz) / 1000, 0.0))
+        ang = np.sign(ang) * np.minimum(np.abs(ang) + up * 2 * np.pi / SR, np.pi - 1e-3)
+        roots = np.minimum(mag, 0.985) * 0.99 * np.exp(1j * ang)    # 带宽放宽（耳语共振峰更宽）
+        poly = np.real(np.poly(roots))
+        exc = rng.standard_normal(n)
+        y = signal.lfilter([1.0], poly, exc) * w
+        ey = float(np.dot(y, y))
+        if ey > 0:
+            y *= np.sqrt(e / ey)
+        out[st:st + n] += y * w
+        norm[st:st + n] += w * w
+    out = out[:len(x)] / np.maximum(norm[:len(x)], 1e-3)
+    out = signal.lfilter([1], [1, -0.9], out)                     # 去加重
+    sos = signal.butter(2, rng.uniform(400, 600), btype="high", fs=SR, output="sos")
+    out = signal.sosfilt(sos, out)
+    out = out / (np.abs(out).max() + 1e-9) * 0.5
+    return out.astype(np.float32)
 
 
 def talker(n, pool, rng):

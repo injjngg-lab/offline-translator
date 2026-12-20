@@ -25,12 +25,15 @@ class TranslatorApp : Application() {
         models = ModelManager(this, settings)
         downloads = DownloadCenter(this, models)
         controller = ConversationController(this, settings, models)
+        // 切到其他应用、锁屏时继续听和翻译（R48）：开始听时启动前台服务
+        controller.onListenStart = { if (settings.backgroundListen) com.offlinetranslator.app.bg.ListenService.start(this) }
         // 清理旧版本下载、现已不用的模型（后台进行，不拖慢启动）
         Thread({ runCatching { models.removeObsoletePacks() } }, "cleanup-models").start()
         // 翻译术语表（约 300KB JSON），后台加载
         Thread({
             com.offlinetranslator.app.mt.TermGlossary.load(this)
             com.offlinetranslator.app.mt.SceneTerms.load(this)
+            com.offlinetranslator.app.ocr.MenuTerms.load(this)
             // 亲密程度打分小模型（六语各 256KB 权重表）
             com.offlinetranslator.app.mt.IntimacyScorer.load(this)
             // 中文同音纠错依赖术语表里的中文说法

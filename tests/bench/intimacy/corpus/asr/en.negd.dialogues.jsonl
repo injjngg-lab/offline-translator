@@ -1,0 +1,911 @@
+{"dlg": "medical-01", "turn": 1, "text": "Okay, lean back for me and open wide.", "near": "medical"}
+{"dlg": "medical-01", "turn": 2, "text": "Ah.", "near": "medical"}
+{"dlg": "medical-01", "turn": 3, "text": "Little wider. You'll feel a pinch, then it'll go numb. Try not to swallow.", "near": "medical"}
+{"dlg": "medical-01", "turn": 4, "text": "Ah hah.", "near": "medical"}
+{"dlg": "medical-01", "turn": 5, "text": "good just give it a minute to kick in", "near": "medical"}
+{"dlg": "medical-01", "turn": 6, "text": "mmhm", "near": "medical"}
+{"dlg": "medical-02", "turn": 1, "text": "Alright, I'm gonna press on your belly. Tell me where it hurts.", "near": "medical"}
+{"dlg": "medical-02", "turn": 2, "text": "Mkay.", "near": "medical"}
+{"dlg": "medical-02", "turn": 3, "text": "How about here?", "near": "medical"}
+{"dlg": "medical-02", "turn": 4, "text": "No. Lower. Lower. Oh god, right there.", "near": "medical"}
+{"dlg": "medical-02", "turn": 5, "text": "Sharp or dull?", "near": "medical"}
+{"dlg": "medical-02", "turn": 6, "text": "Sharp. Really sharp when you let go.", "near": "medical"}
+{"dlg": "medical-03", "turn": 1, "text": "Deep breath in for me.", "near": "medical"}
+{"dlg": "medical-03", "turn": 2, "text": "Mmmm.", "near": "medical"}
+{"dlg": "medical-03", "turn": 3, "text": "And out. Again, deeper this time.", "near": "medical"}
+{"dlg": "medical-03", "turn": 4, "text": "deeper ok", "near": "medical"}
+{"dlg": "medical-03", "turn": 5, "text": "Good. Lungs sound clear. You can put your shirt back on.", "near": "medical"}
+{"dlg": "medical-04", "turn": 1, "text": "So this is the speculum, it's gonna feel cold and a bit of pressure, okay?", "near": "medical"}
+{"dlg": "medical-04", "turn": 2, "text": "Okay. Just go slow.", "near": "medical"}
+{"dlg": "medical-04", "turn": 3, "text": "Slow it is. Relax your knees for me.", "near": "medical"}
+{"dlg": "medical-04", "turn": 4, "text": "im trying its so awkward", "near": "medical"}
+{"dlg": "medical-04", "turn": 5, "text": "You're doing great. Almost done, just grabbing the swab.", "near": "medical"}
+{"dlg": "medical-04", "turn": 6, "text": "Oh thank god.", "near": "medical"}
+{"dlg": "medical-05", "turn": 1, "text": "Can you push against my hand? Hard as you can.", "near": "medical"}
+{"dlg": "medical-05", "turn": 2, "text": "Pushing like that?", "near": "medical"}
+{"dlg": "medical-05", "turn": 3, "text": "Harder.", "near": "medical"}
+{"dlg": "medical-05", "turn": 4, "text": "ugh i cant its too weak", "near": "medical"}
+{"dlg": "medical-05", "turn": 5, "text": "That's fine, that's useful info. The left side's definitely weaker than the right.", "near": "medical"}
+{"dlg": "medical-06", "turn": 1, "text": "How's the pressure on that knee when I bend it?", "near": "medical"}
+{"dlg": "medical-06", "turn": 2, "text": "It's fine. Fine. Okay, stop, stop.", "near": "medical"}
+{"dlg": "medical-06", "turn": 3, "text": "That's your limit, then. We'll work up to it.", "near": "medical"}
+{"dlg": "medical-06", "turn": 4, "text": "feels so tight in the back", "near": "medical"}
+{"dlg": "medical-06", "turn": 5, "text": "That's the scar tissue. Every session we'll push it a little further.", "near": "medical"}
+{"dlg": "medical-06", "turn": 6, "text": "Yeah. Okay.", "near": "medical"}
+{"dlg": "medical-07", "turn": 1, "text": "So I need a urine sample. Cups are in the bathroom, write your name on the lid.", "near": "medical"}
+{"dlg": "medical-07", "turn": 2, "text": "Right now? I just went.", "near": "medical"}
+{"dlg": "medical-07", "turn": 3, "text": "Drink some water, we're not in a rush.", "near": "medical"}
+{"dlg": "medical-07", "turn": 4, "text": "okay i think i can go now", "near": "medical"}
+{"dlg": "medical-07", "turn": 5, "text": "Great, leave it in the little window when you're done.", "near": "medical"}
+{"dlg": "medical-08", "turn": 1, "text": "Little sting.", "near": "medical"}
+{"dlg": "medical-08", "turn": 2, "text": "Ow. Ow.", "near": "medical"}
+{"dlg": "medical-08", "turn": 3, "text": "Done. You can hold the cotton there.", "near": "medical"}
+{"dlg": "medical-08", "turn": 4, "text": "That was quick, I thought it was gonna be so much bigger.", "near": "medical"}
+{"dlg": "medical-08", "turn": 5, "text": "Nope, tiny needle. Keep pressure on it for a minute.", "near": "medical"}
+{"dlg": "medical-09", "turn": 1, "text": "Does it hurt when I tap here?", "near": "medical"}
+{"dlg": "medical-09", "turn": 2, "text": "Oh my god yes.", "near": "medical"}
+{"dlg": "medical-09", "turn": 3, "text": "Okay, and here?", "near": "medical"}
+{"dlg": "medical-09", "turn": 4, "text": "A little.", "near": "medical"}
+{"dlg": "medical-09", "turn": 5, "text": "thats probably the tooth well take an x ray to be sure", "near": "medical"}
+{"dlg": "medical-09", "turn": 6, "text": "please tell me its not a root canal", "near": "medical"}
+{"dlg": "medical-10", "turn": 1, "text": "Lift your arm. Higher. Can you get it over your head?", "near": "medical"}
+{"dlg": "medical-10", "turn": 2, "text": "Not really.", "near": "medical"}
+{"dlg": "medical-10", "turn": 3, "text": "Try. Little more.", "near": "medical"}
+{"dlg": "medical-10", "turn": 4, "text": "oh that pulls", "near": "medical"}
+{"dlg": "medical-10", "turn": 5, "text": "That's the rotator cuff. I'm gonna refer you for imaging.", "near": "medical"}
+{"dlg": "massage-01", "turn": 1, "text": "Is this pressure okay?", "near": "massage"}
+{"dlg": "massage-01", "turn": 2, "text": "Bit more, actually.", "near": "massage"}
+{"dlg": "massage-01", "turn": 3, "text": "More like this?", "near": "massage"}
+{"dlg": "massage-01", "turn": 4, "text": "yes oh yeah thats the spot", "near": "massage"}
+{"dlg": "massage-01", "turn": 5, "text": "Your shoulders are like rocks. Do you sit at a desk all day?", "near": "massage"}
+{"dlg": "massage-01", "turn": 6, "text": "Ten hours. Don't stop, that's amazing.", "near": "massage"}
+{"dlg": "massage-02", "turn": 1, "text": "Let me know if anything's too much.", "near": "massage"}
+{"dlg": "massage-02", "turn": 2, "text": "mm okay", "near": "massage"}
+{"dlg": "massage-02", "turn": 3, "text": "There's a big knot right under your shoulder blade.", "near": "massage"}
+{"dlg": "massage-02", "turn": 4, "text": "Oh god. Yeah. That one.", "near": "massage"}
+{"dlg": "massage-02", "turn": 5, "text": "Breathe into it. I'll hold it.", "near": "massage"}
+{"dlg": "massage-02", "turn": 6, "text": "Ahh.", "near": "massage"}
+{"dlg": "massage-03", "turn": 1, "text": "Face down, head in the cradle. I'll come in once you're under the sheet.", "near": "massage"}
+{"dlg": "massage-03", "turn": 2, "text": "Gotcha.", "near": "massage"}
+{"dlg": "massage-03", "turn": 3, "text": "Ready?", "near": "massage"}
+{"dlg": "massage-03", "turn": 4, "text": "Ready.", "near": "massage"}
+{"dlg": "massage-03", "turn": 5, "text": "Okay, starting with your back. Tell me if you want it harder.", "near": "massage"}
+{"dlg": "massage-03", "turn": 6, "text": "harder is fine i like deep tissue", "near": "massage"}
+{"dlg": "massage-04", "turn": 1, "text": "Feet okay with you? Some people are ticklish.", "near": "massage"}
+{"dlg": "massage-04", "turn": 2, "text": "I'm fine. Go for it.", "near": "massage"}
+{"dlg": "massage-04", "turn": 3, "text": "Mmm, my arches are killing me.", "near": "massage"}
+{"dlg": "massage-04", "turn": 4, "text": "You're on your feet a lot?", "near": "massage"}
+{"dlg": "massage-04", "turn": 5, "text": "nurse twelve hour shifts oh that feels so good", "near": "massage"}
+{"dlg": "massage-05", "turn": 1, "text": "How's the temperature of the stones?", "near": "massage"}
+{"dlg": "massage-05", "turn": 2, "text": "Hot. Good hot.", "near": "massage"}
+{"dlg": "massage-05", "turn": 3, "text": "I'll leave them for a few minutes.", "near": "massage"}
+{"dlg": "massage-05", "turn": 4, "text": "Mmh.", "near": "massage"}
+{"dlg": "massage-05", "turn": 5, "text": "Just relax and let them work.", "near": "massage"}
+{"dlg": "massage-05", "turn": 6, "text": "i might actually fall asleep", "near": "massage"}
+{"dlg": "massage-06", "turn": 1, "text": "Gonna work on your neck now. Let your head go heavy.", "near": "massage"}
+{"dlg": "massage-06", "turn": 2, "text": "Mm-hm.", "near": "massage"}
+{"dlg": "massage-06", "turn": 3, "text": "You're holding it up. Let me take the weight.", "near": "massage"}
+{"dlg": "massage-06", "turn": 4, "text": "sorry habit", "near": "massage"}
+{"dlg": "massage-06", "turn": 5, "text": "No worries. There you go. Feel that release?", "near": "massage"}
+{"dlg": "massage-06", "turn": 6, "text": "Oh wow. Yes.", "near": "massage"}
+{"dlg": "massage-07", "turn": 1, "text": "Ooh, right there. Can you stay on that?", "near": "massage"}
+{"dlg": "massage-07", "turn": 2, "text": "Sure. Lower back's really tight on the right.", "near": "massage"}
+{"dlg": "massage-07", "turn": 3, "text": "I lifted my kid wrong yesterday.", "near": "massage"}
+{"dlg": "massage-07", "turn": 4, "text": "i lifted my kid wrong yesterday", "near": "massage"}
+{"dlg": "massage-07", "turn": 5, "text": "Yeah. Slower is better.", "near": "massage"}
+{"dlg": "massage-08", "turn": 1, "text": "Scalp massage is included, do you want oil in your hair or keep it dry?", "near": "massage"}
+{"dlg": "massage-08", "turn": 2, "text": "Dry please, I've got a meeting after.", "near": "massage"}
+{"dlg": "massage-08", "turn": 3, "text": "Fair enough.", "near": "massage"}
+{"dlg": "massage-08", "turn": 4, "text": "Oh my god that's nice.", "near": "massage"}
+{"dlg": "massage-08", "turn": 5, "text": "People always say this is their favorite part.", "near": "massage"}
+{"dlg": "massage-09", "turn": 1, "text": "How was everything today?", "near": "massage"}
+{"dlg": "massage-09", "turn": 2, "text": "Honestly, life-changing.", "near": "massage"}
+{"dlg": "massage-09", "turn": 3, "text": "Good. Drink lots of water tonight, you might be a bit sore.", "near": "massage"}
+{"dlg": "massage-09", "turn": 4, "text": "Will do. Same time next month?", "near": "massage"}
+{"dlg": "massage-09", "turn": 5, "text": "I'll book you in.", "near": "massage"}
+{"dlg": "gym-01", "turn": 1, "text": "Okay last set. Eight reps. Let's go.", "near": "gym"}
+{"dlg": "gym-01", "turn": 2, "text": "Ughhh.", "near": "gym"}
+{"dlg": "gym-01", "turn": 3, "text": "One. Two. Keep your back flat.", "near": "gym"}
+{"dlg": "gym-01", "turn": 4, "text": "I can't.", "near": "gym"}
+{"dlg": "gym-01", "turn": 5, "text": "Yes you can. Three. Push. Push!", "near": "gym"}
+{"dlg": "gym-01", "turn": 6, "text": "Oh god oh god.", "near": "gym"}
+{"dlg": "gym-01", "turn": 7, "text": "four more dont stop now", "near": "gym"}
+{"dlg": "gym-02", "turn": 1, "text": "Go deeper on the squat. Hips below the knee.", "near": "gym"}
+{"dlg": "gym-02", "turn": 2, "text": "like this low", "near": "gym"}
+{"dlg": "gym-02", "turn": 3, "text": "Deeper. There. Hold it.", "near": "gym"}
+{"dlg": "gym-02", "turn": 4, "text": "my legs are on fire", "near": "gym"}
+{"dlg": "gym-02", "turn": 5, "text": "That's the point. And up.", "near": "gym"}
+{"dlg": "gym-03", "turn": 1, "text": "Lie on the bench, feet flat. I'll spot you.", "near": "gym"}
+{"dlg": "gym-03", "turn": 2, "text": "Okay, ready.", "near": "gym"}
+{"dlg": "gym-03", "turn": 3, "text": "Bring it down slow, touch the chest, drive it up.", "near": "gym"}
+{"dlg": "gym-03", "turn": 4, "text": "It's so heavy.", "near": "gym"}
+{"dlg": "gym-03", "turn": 5, "text": "I got you. Push. Harder! Good, rack it.", "near": "gym"}
+{"dlg": "gym-03", "turn": 6, "text": "Fuck. That was brutal.", "near": "gym"}
+{"dlg": "gym-04", "turn": 1, "text": "Inhale, reach up. Exhale, fold forward.", "near": "gym"}
+{"dlg": "gym-04", "turn": 2, "text": "Mm, yeah.", "near": "gym"}
+{"dlg": "gym-04", "turn": 3, "text": "Let your head hang. Bend your knees if you need to.", "near": "gym"}
+{"dlg": "gym-04", "turn": 4, "text": "oh that stretch", "near": "gym"}
+{"dlg": "gym-04", "turn": 5, "text": "Now slowly roll up, one vertebra at a time.", "near": "gym"}
+{"dlg": "gym-05", "turn": 1, "text": "Pigeon pose. Right leg forward, sink your hips down.", "near": "gym"}
+{"dlg": "gym-05", "turn": 2, "text": "Oh my god my hips.", "near": "gym"}
+{"dlg": "gym-05", "turn": 3, "text": "Breathe into it. Don't force.", "near": "gym"}
+{"dlg": "gym-05", "turn": 4, "text": "thats so tight", "near": "gym"}
+{"dlg": "gym-05", "turn": 5, "text": "Most of us carry a lot there. Stay five breaths.", "near": "gym"}
+{"dlg": "gym-06", "turn": 1, "text": "I'm gonna press on your back to deepen the stretch, okay?", "near": "gym"}
+{"dlg": "gym-06", "turn": 2, "text": "Yeah, go ahead.", "near": "gym"}
+{"dlg": "gym-06", "turn": 3, "text": "More?", "near": "gym"}
+{"dlg": "gym-06", "turn": 4, "text": "A little more. Okay, that's it, right there.", "near": "gym"}
+{"dlg": "gym-06", "turn": 5, "text": "Hold. Hold. And release.", "near": "gym"}
+{"dlg": "gym-07", "turn": 1, "text": "Hundred breathing. Pump the arms. In for five, out for five.", "near": "gym"}
+{"dlg": "gym-07", "turn": 2, "text": "hah hah hah hah", "near": "gym"}
+{"dlg": "gym-07", "turn": 3, "text": "Keep your belly scooped. Chin to chest.", "near": "gym"}
+{"dlg": "gym-07", "turn": 4, "text": "Ah, my abs.", "near": "gym"}
+{"dlg": "gym-07", "turn": 5, "text": "Thirty more. You've got this.", "near": "gym"}
+{"dlg": "gym-08", "turn": 1, "text": "Faster! Ten seconds left!", "near": "gym"}
+{"dlg": "gym-08", "turn": 2, "text": "Aaah!", "near": "gym"}
+{"dlg": "gym-08", "turn": 3, "text": "Come on, come on!", "near": "gym"}
+{"dlg": "gym-08", "turn": 4, "text": "I'm dying.", "near": "gym"}
+{"dlg": "gym-08", "turn": 5, "text": "And done! Get some water.", "near": "gym"}
+{"dlg": "gym-08", "turn": 6, "text": "yes oh thank god", "near": "gym"}
+{"dlg": "gym-09", "turn": 1, "text": "Can you feel it in your glutes or your lower back?", "near": "gym"}
+{"dlg": "gym-09", "turn": 2, "text": "Glutes. Definitely glutes.", "near": "gym"}
+{"dlg": "gym-09", "turn": 3, "text": "Good. Squeeze at the top. Hold.", "near": "gym"}
+{"dlg": "gym-09", "turn": 4, "text": "it burns so much", "near": "gym"}
+{"dlg": "gym-09", "turn": 5, "text": "Burning means it's working. Two more.", "near": "gym"}
+{"dlg": "gym-10", "turn": 1, "text": "Okay hamstring stretch, I'm gonna lift your leg, tell me when.", "near": "gym"}
+{"dlg": "gym-10", "turn": 2, "text": "Higher. Higher.", "near": "gym"}
+{"dlg": "gym-10", "turn": 3, "text": "About here?", "near": "gym"}
+{"dlg": "gym-10", "turn": 4, "text": "Yes. Oh, that's good.", "near": "gym"}
+{"dlg": "gym-10", "turn": 5, "text": "Thirty seconds. Breathe.", "near": "gym"}
+{"dlg": "climb-01", "turn": 1, "text": "Take!", "near": "climb"}
+{"dlg": "climb-01", "turn": 2, "text": "Got you. Sit back in the harness.", "near": "climb"}
+{"dlg": "climb-01", "turn": 3, "text": "okay okay my forearms are so pumped", "near": "climb"}
+{"dlg": "climb-01", "turn": 4, "text": "Shake 'em out. You're almost at the top.", "near": "climb"}
+{"dlg": "climb-01", "turn": 5, "text": "I'm going.", "near": "climb"}
+{"dlg": "climb-01", "turn": 6, "text": "Climbing! You're on belay.", "near": "climb"}
+{"dlg": "climb-02", "turn": 1, "text": "Slack! Give me slack!", "near": "climb"}
+{"dlg": "climb-02", "turn": 2, "text": "Sorry, there you go.", "near": "climb"}
+{"dlg": "climb-02", "turn": 3, "text": "More.", "near": "climb"}
+{"dlg": "climb-02", "turn": 4, "text": "Okay, now you're good.", "near": "climb"}
+{"dlg": "climb-02", "turn": 5, "text": "Clipping. Okay, tension. Tension!", "near": "climb"}
+{"dlg": "climb-03", "turn": 1, "text": "Is the rope tight enough?", "near": "climb"}
+{"dlg": "climb-03", "turn": 2, "text": "Tighter.", "near": "climb"}
+{"dlg": "climb-03", "turn": 3, "text": "How's that?", "near": "climb"}
+{"dlg": "climb-03", "turn": 4, "text": "Good. Lower me slow.", "near": "climb"}
+{"dlg": "climb-03", "turn": 5, "text": "lowering", "near": "climb"}
+{"dlg": "climb-03", "turn": 6, "text": "slowly slowly okay feet down", "near": "climb"}
+{"dlg": "climb-04", "turn": 1, "text": "Put your foot higher, there's a hold by your knee.", "near": "climb"}
+{"dlg": "climb-04", "turn": 2, "text": "Where?", "near": "climb"}
+{"dlg": "climb-04", "turn": 3, "text": "Right there. Little crimp.", "near": "climb"}
+{"dlg": "climb-04", "turn": 4, "text": "Got it. Oh god, it's so small.", "near": "climb"}
+{"dlg": "climb-04", "turn": 5, "text": "Trust your feet. Push up.", "near": "climb"}
+{"dlg": "climb-04", "turn": 6, "text": "Yes! I did it.", "near": "climb"}
+{"dlg": "climb-05", "turn": 1, "text": "Rope's wet, be careful on the descent.", "near": "climb"}
+{"dlg": "climb-05", "turn": 2, "text": "Copy. Rappelling.", "near": "climb"}
+{"dlg": "climb-05", "turn": 3, "text": "im so out of breath", "near": "climb"}
+{"dlg": "climb-05", "turn": 4, "text": "Going down.", "near": "climb"}
+{"dlg": "climb-05", "turn": 5, "text": "Nice and easy. You're nearly there.", "near": "climb"}
+{"dlg": "climb-05", "turn": 6, "text": "Feet on the ground.", "near": "climb"}
+{"dlg": "climb-06", "turn": 1, "text": "How much farther to the summit?", "near": "climb"}
+{"dlg": "climb-06", "turn": 2, "text": "Maybe forty minutes.", "near": "climb"}
+{"dlg": "climb-06", "turn": 3, "text": "I'm so out of breath.", "near": "climb"}
+{"dlg": "climb-06", "turn": 4, "text": "Altitude. Small steps, keep breathing.", "near": "climb"}
+{"dlg": "climb-06", "turn": 5, "text": "huh okay just give me a sec", "near": "climb"}
+{"dlg": "climb-06", "turn": 6, "text": "Take your time. We've got daylight.", "near": "climb"}
+{"dlg": "climb-07", "turn": 1, "text": "Hold the anchor while I set the second piece.", "near": "climb"}
+{"dlg": "climb-07", "turn": 2, "text": "Anchor held.", "near": "climb"}
+{"dlg": "climb-07", "turn": 3, "text": "Pull hard on it. Test it.", "near": "climb"}
+{"dlg": "climb-07", "turn": 4, "text": "Pulling. It's solid.", "near": "climb"}
+{"dlg": "climb-07", "turn": 5, "text": "Good. Now clip in.", "near": "climb"}
+{"dlg": "climb-07", "turn": 6, "text": "Clipped.", "near": "climb"}
+{"dlg": "climb-08", "turn": 1, "text": "You're doing awesome, keep going!", "near": "climb"}
+{"dlg": "climb-08", "turn": 2, "text": "I can't reach!", "near": "climb"}
+{"dlg": "climb-08", "turn": 3, "text": "Push off your left foot. Further!", "near": "climb"}
+{"dlg": "climb-08", "turn": 4, "text": "Ugh!", "near": "climb"}
+{"dlg": "climb-08", "turn": 5, "text": "Got it!", "near": "climb"}
+{"dlg": "climb-08", "turn": 6, "text": "that was so hard my fingers are shaking", "near": "climb"}
+{"dlg": "climb-09", "turn": 1, "text": "Okay knot check. Figure eight, follow through.", "near": "climb"}
+{"dlg": "climb-09", "turn": 2, "text": "This right?", "near": "climb"}
+{"dlg": "climb-09", "turn": 3, "text": "Yep, dress it so it's neat. Tight.", "near": "climb"}
+{"dlg": "climb-09", "turn": 4, "text": "Done.", "near": "climb"}
+{"dlg": "climb-09", "turn": 5, "text": "Looks good, you're ready to climb.", "near": "climb"}
+{"dlg": "repair-01", "turn": 1, "text": "Hand me the wrench.", "near": "repair"}
+{"dlg": "repair-01", "turn": 2, "text": "This one?", "near": "repair"}
+{"dlg": "repair-01", "turn": 3, "text": "The bigger one.", "near": "repair"}
+{"dlg": "repair-01", "turn": 4, "text": "Here.", "near": "repair"}
+{"dlg": "repair-01", "turn": 5, "text": "Okay, hold the light right there. Don't move.", "near": "repair"}
+{"dlg": "repair-01", "turn": 6, "text": "Holding.", "near": "repair"}
+{"dlg": "repair-02", "turn": 1, "text": "push it in harder it's gotta click", "near": "repair"}
+{"dlg": "repair-02", "turn": 2, "text": "It won't go in.", "near": "repair"}
+{"dlg": "repair-02", "turn": 3, "text": "Wiggle it a bit. Line up the holes.", "near": "repair"}
+{"dlg": "repair-02", "turn": 4, "text": "Okay, it's in.", "near": "repair"}
+{"dlg": "repair-02", "turn": 5, "text": "Perfect. Now screw it down.", "near": "repair"}
+{"dlg": "repair-03", "turn": 1, "text": "Is the water off?", "near": "repair"}
+{"dlg": "repair-03", "turn": 2, "text": "Yeah, I turned the valve.", "near": "repair"}
+{"dlg": "repair-03", "turn": 3, "text": "Okay. Unscrewing the trap. Grab the bucket.", "near": "repair"}
+{"dlg": "repair-03", "turn": 4, "text": "Oh god, that smell.", "near": "repair"}
+{"dlg": "repair-03", "turn": 5, "text": "Told you. It's all hair and gunk in here.", "near": "repair"}
+{"dlg": "repair-03", "turn": 6, "text": "gross gross gross", "near": "repair"}
+{"dlg": "repair-04", "turn": 1, "text": "Drill's gonna be loud. You got the stud finder?", "near": "repair"}
+{"dlg": "repair-04", "turn": 2, "text": "Yep, stud's right here.", "near": "repair"}
+{"dlg": "repair-04", "turn": 3, "text": "Okay, hold it steady. Going in.", "near": "repair"}
+{"dlg": "repair-04", "turn": 4, "text": "Slower, it's slipping.", "near": "repair"}
+{"dlg": "repair-04", "turn": 5, "text": "Got it. Pilot hole's in.", "near": "repair"}
+{"dlg": "repair-05", "turn": 1, "text": "Can you tighten that bolt while I hold the panel?", "near": "repair"}
+{"dlg": "repair-05", "turn": 2, "text": "Tighter?", "near": "repair"}
+{"dlg": "repair-05", "turn": 3, "text": "As tight as you can get it.", "near": "repair"}
+{"dlg": "repair-05", "turn": 4, "text": "it's stuck", "near": "repair"}
+{"dlg": "repair-05", "turn": 5, "text": "use both hands", "near": "repair"}
+{"dlg": "repair-05", "turn": 6, "text": "Okay, done. It's not moving now.", "near": "repair"}
+{"dlg": "repair-06", "turn": 1, "text": "Car keeps making a grinding noise when I brake.", "near": "repair"}
+{"dlg": "repair-06", "turn": 2, "text": "Probably the pads. Lift it up and I'll take a look.", "near": "repair"}
+{"dlg": "repair-06", "turn": 3, "text": "Is it bad?", "near": "repair"}
+{"dlg": "repair-06", "turn": 4, "text": "Pads are down to metal. Rotor's scored.", "near": "repair"}
+{"dlg": "repair-06", "turn": 5, "text": "Oh no. How much is this gonna be?", "near": "repair"}
+{"dlg": "repair-07", "turn": 1, "text": "This end goes in this slot, right?", "near": "repair"}
+{"dlg": "repair-07", "turn": 2, "text": "No, flip it. The other way.", "near": "repair"}
+{"dlg": "repair-07", "turn": 3, "text": "oh okay its so tight", "near": "repair"}
+{"dlg": "repair-07", "turn": 4, "text": "Tap it with the mallet.", "near": "repair"}
+{"dlg": "repair-07", "turn": 5, "text": "Bang. Bang. It's in.", "near": "repair"}
+{"dlg": "repair-07", "turn": 6, "text": "Look at us. Ikea masters.", "near": "repair"}
+{"dlg": "repair-08", "turn": 1, "text": "Turn the water back on slowly.", "near": "repair"}
+{"dlg": "repair-08", "turn": 2, "text": "On. Turning it on.", "near": "repair"}
+{"dlg": "repair-08", "turn": 3, "text": "Any drips?", "near": "repair"}
+{"dlg": "repair-08", "turn": 4, "text": "Uh, it's wet. It's dripping.", "near": "repair"}
+{"dlg": "repair-08", "turn": 5, "text": "Crap. Off, off, off.", "near": "repair"}
+{"dlg": "repair-08", "turn": 6, "text": "Okay, it's off. I'll get more tape.", "near": "repair"}
+{"dlg": "repair-09", "turn": 1, "text": "screw it in deeper its still sticking out", "near": "repair"}
+{"dlg": "repair-09", "turn": 2, "text": "like this", "near": "repair"}
+{"dlg": "repair-09", "turn": 3, "text": "yeah keep going", "near": "repair"}
+{"dlg": "repair-09", "turn": 4, "text": "its in all the way", "near": "repair"}
+{"dlg": "repair-09", "turn": 5, "text": "okay good now the other side", "near": "repair"}
+{"dlg": "repair-10", "turn": 1, "text": "Let me get under there. Pass me the creeper.", "near": "repair"}
+{"dlg": "repair-10", "turn": 2, "text": "Here you go. What do you see?", "near": "repair"}
+{"dlg": "repair-10", "turn": 3, "text": "Oil all over. Your gasket's shot.", "near": "repair"}
+{"dlg": "repair-10", "turn": 4, "text": "Can you fix it today?", "near": "repair"}
+{"dlg": "repair-10", "turn": 5, "text": "Not today, but I'll order the part.", "near": "repair"}
+{"dlg": "food-01", "turn": 1, "text": "Taste this. Is it too salty?", "near": "food"}
+{"dlg": "food-01", "turn": 2, "text": "Mmm!", "near": "food"}
+{"dlg": "food-01", "turn": 3, "text": "Well?", "near": "food"}
+{"dlg": "food-01", "turn": 4, "text": "Oh my god. That's so good.", "near": "food"}
+{"dlg": "food-01", "turn": 5, "text": "Not too salty?", "near": "food"}
+{"dlg": "food-01", "turn": 6, "text": "Nope. Maybe a squeeze of lemon.", "near": "food"}
+{"dlg": "food-02", "turn": 1, "text": "You have to knead it for like ten minutes. Push with the heel of your hand.", "near": "food"}
+{"dlg": "food-02", "turn": 2, "text": "Like so?", "near": "food"}
+{"dlg": "food-02", "turn": 3, "text": "Harder. Really work it.", "near": "food"}
+{"dlg": "food-02", "turn": 4, "text": "It's so sticky.", "near": "food"}
+{"dlg": "food-02", "turn": 5, "text": "Flour your hands. It'll get smooth, I promise.", "near": "food"}
+{"dlg": "food-02", "turn": 6, "text": "so stick he ugh its all over my fingers", "near": "food"}
+{"dlg": "food-03", "turn": 1, "text": "Is the oil hot yet?", "near": "food"}
+{"dlg": "food-03", "turn": 2, "text": "Almost. It's starting to shimmer.", "near": "food"}
+{"dlg": "food-03", "turn": 3, "text": "Okay, drop them in. Careful, it spits.", "near": "food"}
+{"dlg": "food-03", "turn": 4, "text": "ow oh god it got me", "near": "food"}
+{"dlg": "food-03", "turn": 5, "text": "Run it under cold water. I'll flip them.", "near": "food"}
+{"dlg": "food-04", "turn": 1, "text": "Can I lick the spoon?", "near": "food"}
+{"dlg": "food-04", "turn": 2, "text": "Only if you finish your homework first.", "near": "food"}
+{"dlg": "food-04", "turn": 3, "text": "I finished it!", "near": "food"}
+{"dlg": "food-04", "turn": 4, "text": "Fine. Here.", "near": "food"}
+{"dlg": "food-04", "turn": 5, "text": "Mmm, chocolate.", "near": "food"}
+{"dlg": "food-04", "turn": 6, "text": "Don't get it on your shirt.", "near": "food"}
+{"dlg": "food-05", "turn": 1, "text": "Whip the cream until it's stiff. Stiff peaks.", "near": "food"}
+{"dlg": "food-05", "turn": 2, "text": "How long?", "near": "food"}
+{"dlg": "food-05", "turn": 3, "text": "Keep going. Faster.", "near": "food"}
+{"dlg": "food-05", "turn": 4, "text": "My arm's gonna fall off.", "near": "food"}
+{"dlg": "food-05", "turn": 5, "text": "switch hands almost there", "near": "food"}
+{"dlg": "food-05", "turn": 6, "text": "it's so thick now", "near": "food"}
+{"dlg": "food-05", "turn": 7, "text": "Perfect. Stop or it'll turn to butter.", "near": "food"}
+{"dlg": "food-06", "turn": 1, "text": "The meat should be pink in the middle. Cut into it.", "near": "food"}
+{"dlg": "food-06", "turn": 2, "text": "It's still really red.", "near": "food"}
+{"dlg": "food-06", "turn": 3, "text": "Another two minutes then.", "near": "food"}
+{"dlg": "food-06", "turn": 4, "text": "Okay. How about now?", "near": "food"}
+{"dlg": "food-06", "turn": 5, "text": "Ooh yes, perfect. Let it rest.", "near": "food"}
+{"dlg": "food-07", "turn": 1, "text": "Try the sauce, I can't tell anymore.", "near": "food"}
+{"dlg": "food-07", "turn": 2, "text": "Mm. Needs more heat.", "near": "food"}
+{"dlg": "food-07", "turn": 3, "text": "More chili?", "near": "food"}
+{"dlg": "food-07", "turn": 4, "text": "Yeah. A lot more. I want it to hurt.", "near": "food"}
+{"dlg": "food-07", "turn": 5, "text": "You're insane. Okay, here.", "near": "food"}
+{"dlg": "food-07", "turn": 6, "text": "Oh yes. That's it. That's the one.", "near": "food"}
+{"dlg": "food-08", "turn": 1, "text": "Is the cake done?", "near": "food"}
+{"dlg": "food-08", "turn": 2, "text": "Stick a toothpick in it.", "near": "food"}
+{"dlg": "food-08", "turn": 3, "text": "it came out wet", "near": "food"}
+{"dlg": "food-08", "turn": 4, "text": "Five more minutes then.", "near": "food"}
+{"dlg": "food-08", "turn": 5, "text": "smells so good i cant wait", "near": "food"}
+{"dlg": "food-09", "turn": 1, "text": "Pour it slowly, it's gonna overflow.", "near": "food"}
+{"dlg": "food-09", "turn": 2, "text": "Slower?", "near": "food"}
+{"dlg": "food-09", "turn": 3, "text": "Slower. Slower. Stop!", "near": "food"}
+{"dlg": "food-09", "turn": 4, "text": "Oops. It's everywhere.", "near": "food"}
+{"dlg": "food-09", "turn": 5, "text": "Grab a towel, it's dripping off the counter.", "near": "food"}
+{"dlg": "food-10", "turn": 1, "text": "Is it hot enough for you?", "near": "food"}
+{"dlg": "food-10", "turn": 2, "text": "oh my god its so hot hot hot", "near": "food"}
+{"dlg": "food-10", "turn": 3, "text": "Here, drink some milk.", "near": "food"}
+{"dlg": "food-10", "turn": 4, "text": "Water's worse, right?", "near": "food"}
+{"dlg": "food-10", "turn": 5, "text": "Yeah, milk's better for spice.", "near": "food"}
+{"dlg": "food-10", "turn": 6, "text": "I can't feel my tongue.", "near": "food"}
+{"dlg": "move-01", "turn": 1, "text": "Okay, on three. One, two, three, lift.", "near": "move"}
+{"dlg": "move-01", "turn": 2, "text": "oh god its heavy", "near": "move"}
+{"dlg": "move-01", "turn": 3, "text": "Walk backwards. Watch the step.", "near": "move"}
+{"dlg": "move-01", "turn": 4, "text": "I can't see.", "near": "move"}
+{"dlg": "move-01", "turn": 5, "text": "Left. Left. Little more. Stop.", "near": "move"}
+{"dlg": "move-01", "turn": 6, "text": "Put it down, put it down.", "near": "move"}
+{"dlg": "move-02", "turn": 1, "text": "Tilt it. Tilt it more. It won't fit through the door.", "near": "move"}
+{"dlg": "move-02", "turn": 2, "text": "Push from your end.", "near": "move"}
+{"dlg": "move-02", "turn": 3, "text": "Harder!", "near": "move"}
+{"dlg": "move-02", "turn": 4, "text": "It's stuck!", "near": "move"}
+{"dlg": "move-02", "turn": 5, "text": "Pivot! Pivot!", "near": "move"}
+{"dlg": "move-02", "turn": 6, "text": "Okay, we're through. Never doing this again.", "near": "move"}
+{"dlg": "move-03", "turn": 1, "text": "Is the truck open?", "near": "move"}
+{"dlg": "move-03", "turn": 2, "text": "Yeah, ramp's down.", "near": "move"}
+{"dlg": "move-03", "turn": 3, "text": "Slide it in all the way to the back.", "near": "move"}
+{"dlg": "move-03", "turn": 4, "text": "its so big its not gonna fit", "near": "move"}
+{"dlg": "move-03", "turn": 5, "text": "It'll fit. Stand it up on its end.", "near": "move"}
+{"dlg": "move-04", "turn": 1, "text": "Grab the bottom. I've got the top.", "near": "move"}
+{"dlg": "move-04", "turn": 2, "text": "Got the bottom.", "near": "move"}
+{"dlg": "move-04", "turn": 3, "text": "Slowly down the stairs.", "near": "move"}
+{"dlg": "move-04", "turn": 4, "text": "my fingers are slipping", "near": "move"}
+{"dlg": "move-04", "turn": 5, "text": "Put it on the landing. Take a breather.", "near": "move"}
+{"dlg": "move-04", "turn": 6, "text": "thank you oh god my back", "near": "move"}
+{"dlg": "move-05", "turn": 1, "text": "How many boxes left?", "near": "move"}
+{"dlg": "move-05", "turn": 2, "text": "Like twenty.", "near": "move"}
+{"dlg": "move-05", "turn": 3, "text": "You're kidding me.", "near": "move"}
+{"dlg": "move-05", "turn": 4, "text": "Books mostly.", "near": "move"}
+{"dlg": "move-05", "turn": 5, "text": "who owns this many books", "near": "move"}
+{"dlg": "move-05", "turn": 6, "text": "Your mother.", "near": "move"}
+{"dlg": "move-06", "turn": 1, "text": "Lift with your legs, not your back.", "near": "move"}
+{"dlg": "move-06", "turn": 2, "text": "Yeah yeah, I know.", "near": "move"}
+{"dlg": "move-06", "turn": 3, "text": "Up. Good. Keep it close to your body.", "near": "move"}
+{"dlg": "move-06", "turn": 4, "text": "Ugh, so heavy.", "near": "move"}
+{"dlg": "move-06", "turn": 5, "text": "Halfway there. Keep going.", "near": "move"}
+{"dlg": "move-07", "turn": 1, "text": "Can you hold the door open?", "near": "move"}
+{"dlg": "move-07", "turn": 2, "text": "Holding it.", "near": "move"}
+{"dlg": "move-07", "turn": 3, "text": "Wider. The mattress is bending.", "near": "move"}
+{"dlg": "move-07", "turn": 4, "text": "Is it going?", "near": "move"}
+{"dlg": "move-07", "turn": 5, "text": "Yeah, push. Push. In.", "near": "move"}
+{"dlg": "move-07", "turn": 6, "text": "thank god put it in the bedroom", "near": "move"}
+{"dlg": "move-08", "turn": 1, "text": "slow down slow down youre going too fast", "near": "move"}
+{"dlg": "move-08", "turn": 2, "text": "sorry", "near": "move"}
+{"dlg": "move-08", "turn": 3, "text": "watch the corner", "near": "move"}
+{"dlg": "move-08", "turn": 4, "text": "got it", "near": "move"}
+{"dlg": "move-08", "turn": 5, "text": "okay set it down gently", "near": "move"}
+{"dlg": "move-09", "turn": 1, "text": "Where does this one go?", "near": "move"}
+{"dlg": "move-09", "turn": 2, "text": "Kitchen. Says \"fragile\" on it.", "near": "move"}
+{"dlg": "move-09", "turn": 3, "text": "Yeah, I can hear something rattling.", "near": "move"}
+{"dlg": "move-09", "turn": 4, "text": "Oh no. That's the wine glasses.", "near": "move"}
+{"dlg": "move-09", "turn": 5, "text": "Open it, let's check.", "near": "move"}
+{"dlg": "beauty-01", "turn": 1, "text": "Lean back, I'm gonna wash your hair. Is the water okay?", "near": "beauty"}
+{"dlg": "beauty-01", "turn": 2, "text": "Little hotter.", "near": "beauty"}
+{"dlg": "beauty-01", "turn": 3, "text": "Like that?", "near": "beauty"}
+{"dlg": "beauty-01", "turn": 4, "text": "Mmm. Perfect.", "near": "beauty"}
+{"dlg": "beauty-01", "turn": 5, "text": "Want me to do the scalp massage too?", "near": "beauty"}
+{"dlg": "beauty-01", "turn": 6, "text": "Yes please.", "near": "beauty"}
+{"dlg": "beauty-02", "turn": 1, "text": "So you want it shorter on the sides?", "near": "beauty"}
+{"dlg": "beauty-02", "turn": 2, "text": "yeah shorter even shorter", "near": "beauty"}
+{"dlg": "beauty-02", "turn": 3, "text": "Like a number two?", "near": "beauty"}
+{"dlg": "beauty-02", "turn": 4, "text": "Go for it.", "near": "beauty"}
+{"dlg": "beauty-02", "turn": 5, "text": "Brave. I like it.", "near": "beauty"}
+{"dlg": "beauty-03", "turn": 1, "text": "Okay, deep breath, this is gonna sting.", "near": "beauty"}
+{"dlg": "beauty-03", "turn": 2, "text": "Do it.", "near": "beauty"}
+{"dlg": "beauty-03", "turn": 3, "text": "Three, two, one.", "near": "beauty"}
+{"dlg": "beauty-03", "turn": 4, "text": "Ow! Oh my god!", "near": "beauty"}
+{"dlg": "beauty-03", "turn": 5, "text": "Done. That's the worst one.", "near": "beauty"}
+{"dlg": "beauty-03", "turn": 6, "text": "Is it red?", "near": "beauty"}
+{"dlg": "beauty-03", "turn": 7, "text": "Just a little. It'll calm down by tonight.", "near": "beauty"}
+{"dlg": "beauty-04", "turn": 1, "text": "How's it feel? Pain level?", "near": "beauty"}
+{"dlg": "beauty-04", "turn": 2, "text": "Like a six.", "near": "beauty"}
+{"dlg": "beauty-04", "turn": 3, "text": "We're almost done with the outline. Can you hold still?", "near": "beauty"}
+{"dlg": "beauty-04", "turn": 4, "text": "ugh its so sore right there", "near": "beauty"}
+{"dlg": "beauty-04", "turn": 5, "text": "I know, it's over the bone. Couple more minutes.", "near": "beauty"}
+{"dlg": "beauty-05", "turn": 1, "text": "Pick a color. Nude or red?", "near": "beauty"}
+{"dlg": "beauty-05", "turn": 2, "text": "Nude. No, red.", "near": "beauty"}
+{"dlg": "beauty-05", "turn": 3, "text": "Classic. File them round or square?", "near": "beauty"}
+{"dlg": "beauty-05", "turn": 4, "text": "Square.", "near": "beauty"}
+{"dlg": "beauty-05", "turn": 5, "text": "Done. Let these dry for ten.", "near": "beauty"}
+{"dlg": "beauty-06", "turn": 1, "text": "Look up for me. Don't blink.", "near": "beauty"}
+{"dlg": "beauty-06", "turn": 2, "text": "Mhm.", "near": "beauty"}
+{"dlg": "beauty-06", "turn": 3, "text": "Little lift on the lashes. Look down.", "near": "beauty"}
+{"dlg": "beauty-06", "turn": 4, "text": "That tickles.", "near": "beauty"}
+{"dlg": "beauty-06", "turn": 5, "text": "Almost done. Okay, open.", "near": "beauty"}
+{"dlg": "beauty-06", "turn": 6, "text": "Wow, that looks so good.", "near": "beauty"}
+{"dlg": "beauty-07", "turn": 1, "text": "Want the eyebrows waxed too?", "near": "beauty"}
+{"dlg": "beauty-07", "turn": 2, "text": "Sure, why not.", "near": "beauty"}
+{"dlg": "beauty-07", "turn": 3, "text": "Ok, deep breath.", "near": "beauty"}
+{"dlg": "beauty-07", "turn": 4, "text": "Oh god.", "near": "beauty"}
+{"dlg": "beauty-07", "turn": 5, "text": "pull done", "near": "beauty"}
+{"dlg": "beauty-07", "turn": 6, "text": "That wasn't so bad.", "near": "beauty"}
+{"dlg": "beauty-08", "turn": 1, "text": "is the color too dark", "near": "beauty"}
+{"dlg": "beauty-08", "turn": 2, "text": "nah it looks great", "near": "beauty"}
+{"dlg": "beauty-08", "turn": 3, "text": "are you sure", "near": "beauty"}
+{"dlg": "beauty-08", "turn": 4, "text": "trust me it looks like summer", "near": "beauty"}
+{"dlg": "beauty-09", "turn": 1, "text": "Is the pressure okay on the foot scrub?", "near": "beauty"}
+{"dlg": "beauty-09", "turn": 2, "text": "Oh yeah, harder's fine.", "near": "beauty"}
+{"dlg": "beauty-09", "turn": 3, "text": "Your heels are pretty rough.", "near": "beauty"}
+{"dlg": "beauty-09", "turn": 4, "text": "I run a lot. Ooh, that feels amazing.", "near": "beauty"}
+{"dlg": "beauty-09", "turn": 5, "text": "Okay, now we soak.", "near": "beauty"}
+{"dlg": "clothes-01", "turn": 1, "text": "Can I take your measurements real quick?", "near": "clothes"}
+{"dlg": "clothes-01", "turn": 2, "text": "Sure.", "near": "clothes"}
+{"dlg": "clothes-01", "turn": 3, "text": "Arms out. Okay, bust is thirty-six. Lift a bit.", "near": "clothes"}
+{"dlg": "clothes-01", "turn": 4, "text": "Mm-hmm.", "near": "clothes"}
+{"dlg": "clothes-01", "turn": 5, "text": "Band size thirty-four. You've been wearing the wrong size.", "near": "clothes"}
+{"dlg": "clothes-01", "turn": 6, "text": "Seriously?", "near": "clothes"}
+{"dlg": "clothes-02", "turn": 1, "text": "How do the jeans feel?", "near": "clothes"}
+{"dlg": "clothes-02", "turn": 2, "text": "so tight", "near": "clothes"}
+{"dlg": "clothes-02", "turn": 3, "text": "Can you sit down in them?", "near": "clothes"}
+{"dlg": "clothes-02", "turn": 4, "text": "Barely.", "near": "clothes"}
+{"dlg": "clothes-02", "turn": 5, "text": "Go up a size. Trust me.", "near": "clothes"}
+{"dlg": "clothes-03", "turn": 1, "text": "Does this look okay?", "near": "clothes"}
+{"dlg": "clothes-03", "turn": 2, "text": "Turn around.", "near": "clothes"}
+{"dlg": "clothes-03", "turn": 3, "text": "Too short?", "near": "clothes"}
+{"dlg": "clothes-03", "turn": 4, "text": "No, it's perfect. Super cute.", "near": "clothes"}
+{"dlg": "clothes-03", "turn": 5, "text": "I'm not sure about the color.", "near": "clothes"}
+{"dlg": "clothes-04", "turn": 1, "text": "Try this one on, it's a bit bigger.", "near": "clothes"}
+{"dlg": "clothes-04", "turn": 2, "text": "It's huge. Way too big.", "near": "clothes"}
+{"dlg": "clothes-04", "turn": 3, "text": "Okay, medium then.", "near": "clothes"}
+{"dlg": "clothes-04", "turn": 4, "text": "thats better it fits", "near": "clothes"}
+{"dlg": "clothes-04", "turn": 5, "text": "Looks great on you.", "near": "clothes"}
+{"dlg": "clothes-05", "turn": 1, "text": "Bend over, see if it rides up.", "near": "clothes"}
+{"dlg": "clothes-05", "turn": 2, "text": "Bend like this?", "near": "clothes"}
+{"dlg": "clothes-05", "turn": 3, "text": "Yeah. It's fine. Bikinis are supposed to fit like that.", "near": "clothes"}
+{"dlg": "clothes-05", "turn": 4, "text": "I'm getting the high-waisted one anyway.", "near": "clothes"}
+{"dlg": "clothes-05", "turn": 5, "text": "Smart. More coverage for swimming laps.", "near": "clothes"}
+{"dlg": "clothes-06", "turn": 1, "text": "Zip me up?", "near": "clothes"}
+{"dlg": "clothes-06", "turn": 2, "text": "Hold on. Suck in.", "near": "clothes"}
+{"dlg": "clothes-06", "turn": 3, "text": "Ugh, okay.", "near": "clothes"}
+{"dlg": "clothes-06", "turn": 4, "text": "Almost. Almost.", "near": "clothes"}
+{"dlg": "clothes-06", "turn": 5, "text": "Is it up?", "near": "clothes"}
+{"dlg": "clothes-06", "turn": 6, "text": "It's up. Can you breathe?", "near": "clothes"}
+{"dlg": "clothes-06", "turn": 7, "text": "Barely. It's so tight.", "near": "clothes"}
+{"dlg": "clothes-07", "turn": 1, "text": "is it too loose", "near": "clothes"}
+{"dlg": "clothes-07", "turn": 2, "text": "yeah it's baggy in the back", "near": "clothes"}
+{"dlg": "clothes-07", "turn": 3, "text": "dang i really liked the color", "near": "clothes"}
+{"dlg": "clothes-07", "turn": 4, "text": "let me grab you a small", "near": "clothes"}
+{"dlg": "clothes-08", "turn": 1, "text": "Can you pull it from the bottom? It's stuck over my head.", "near": "clothes"}
+{"dlg": "clothes-08", "turn": 2, "text": "Hang on. Hold still.", "near": "clothes"}
+{"dlg": "clothes-08", "turn": 3, "text": "oh my earring", "near": "clothes"}
+{"dlg": "clothes-08", "turn": 4, "text": "Sorry. Got it. Oh my god your hair.", "near": "clothes"}
+{"dlg": "clothes-08", "turn": 5, "text": "Looks like I got electrocuted.", "near": "clothes"}
+{"dlg": "clothes-09", "turn": 1, "text": "Pants length good?", "near": "clothes"}
+{"dlg": "clothes-09", "turn": 2, "text": "Bit long. Pin it up.", "near": "clothes"}
+{"dlg": "clothes-09", "turn": 3, "text": "Here-ish?", "near": "clothes"}
+{"dlg": "clothes-09", "turn": 4, "text": "Higher. Right there.", "near": "clothes"}
+{"dlg": "clothes-09", "turn": 5, "text": "Got it. I'll hem it by Friday.", "near": "clothes"}
+{"dlg": "baby-01", "turn": 1, "text": "Is he latching?", "near": "baby"}
+{"dlg": "baby-01", "turn": 2, "text": "i think so ow ow no", "near": "baby"}
+{"dlg": "baby-01", "turn": 3, "text": "Unlatch him with your pinky. Try again.", "near": "baby"}
+{"dlg": "baby-01", "turn": 4, "text": "Okay. Oh. That's better.", "near": "baby"}
+{"dlg": "baby-01", "turn": 5, "text": "Good. That's a deep latch.", "near": "baby"}
+{"dlg": "baby-01", "turn": 6, "text": "Thank god. It doesn't hurt now.", "near": "baby"}
+{"dlg": "baby-02", "turn": 1, "text": "Shh shh shh. It's okay, baby.", "near": "baby"}
+{"dlg": "baby-02", "turn": 2, "text": "Waaah!", "near": "baby"}
+{"dlg": "baby-02", "turn": 3, "text": "I know, sweetheart, I know.", "near": "baby"}
+{"dlg": "baby-02", "turn": 4, "text": "Is he hungry?", "near": "baby"}
+{"dlg": "baby-02", "turn": 5, "text": "He ate an hour ago. I think it's gas.", "near": "baby"}
+{"dlg": "baby-02", "turn": 6, "text": "Bounce him a bit. Rub his back.", "near": "baby"}
+{"dlg": "baby-03", "turn": 1, "text": "Bath time! Is the water too hot?", "near": "baby"}
+{"dlg": "baby-03", "turn": 2, "text": "No. More bubbles!", "near": "baby"}
+{"dlg": "baby-03", "turn": 3, "text": "More bubbles coming. Lean back so I can rinse your hair.", "near": "baby"}
+{"dlg": "baby-03", "turn": 4, "text": "It's in my eyes!", "near": "baby"}
+{"dlg": "baby-03", "turn": 5, "text": "Okay, okay. Here's the towel. All better?", "near": "baby"}
+{"dlg": "baby-04", "turn": 1, "text": "Again! Again!", "near": "baby"}
+{"dlg": "baby-04", "turn": 2, "text": "One more time. Wheee!", "near": "baby"}
+{"dlg": "baby-04", "turn": 3, "text": "faster daddy", "near": "baby"}
+{"dlg": "baby-04", "turn": 4, "text": "Okay, last time. My arms are dying.", "near": "baby"}
+{"dlg": "baby-04", "turn": 5, "text": "Higher!", "near": "baby"}
+{"dlg": "baby-04", "turn": 6, "text": "No more higher, buddy. That's it.", "near": "baby"}
+{"dlg": "baby-05", "turn": 1, "text": "You need to push the stroller, my hands are full.", "near": "baby"}
+{"dlg": "baby-05", "turn": 2, "text": "Got it. Oh, she's waking up.", "near": "baby"}
+{"dlg": "baby-05", "turn": 3, "text": "Shh. Keep walking.", "near": "baby"}
+{"dlg": "baby-05", "turn": 4, "text": "mm she's back out", "near": "baby"}
+{"dlg": "baby-05", "turn": 5, "text": "Good. Don't stop moving or she'll wake up.", "near": "baby"}
+{"dlg": "baby-06", "turn": 1, "text": "Mommy, my tummy hurts.", "near": "baby"}
+{"dlg": "baby-06", "turn": 2, "text": "Where, sweetie? Here?", "near": "baby"}
+{"dlg": "baby-06", "turn": 3, "text": "lower there", "near": "baby"}
+{"dlg": "baby-06", "turn": 4, "text": "Do you need to go potty?", "near": "baby"}
+{"dlg": "baby-06", "turn": 5, "text": "Yes!", "near": "baby"}
+{"dlg": "baby-06", "turn": 6, "text": "Okay, run, run!", "near": "baby"}
+{"dlg": "baby-07", "turn": 1, "text": "Nap's not happening, is it?", "near": "baby"}
+{"dlg": "baby-07", "turn": 2, "text": "He's been fighting it for forty minutes.", "near": "baby"}
+{"dlg": "baby-07", "turn": 3, "text": "Let me try. Come here, buddy.", "near": "baby"}
+{"dlg": "baby-07", "turn": 4, "text": "oh hes so heavy", "near": "baby"}
+{"dlg": "baby-07", "turn": 5, "text": "Look, his eyes are closing.", "near": "baby"}
+{"dlg": "baby-07", "turn": 6, "text": "You're a wizard.", "near": "baby"}
+{"dlg": "baby-08", "turn": 1, "text": "Is the bottle warm enough?", "near": "baby"}
+{"dlg": "baby-08", "turn": 2, "text": "Test it on your wrist.", "near": "baby"}
+{"dlg": "baby-08", "turn": 3, "text": "Feels okay.", "near": "baby"}
+{"dlg": "baby-08", "turn": 4, "text": "Not too hot?", "near": "baby"}
+{"dlg": "baby-08", "turn": 5, "text": "nope lukewarm", "near": "baby"}
+{"dlg": "baby-08", "turn": 6, "text": "Here you go, little guy. Mm, good.", "near": "baby"}
+{"dlg": "baby-09", "turn": 1, "text": "Ouch! She bit me.", "near": "baby"}
+{"dlg": "baby-09", "turn": 2, "text": "Teething. Give her the cold ring.", "near": "baby"}
+{"dlg": "baby-09", "turn": 3, "text": "She keeps putting everything in her mouth.", "near": "baby"}
+{"dlg": "baby-09", "turn": 4, "text": "That's babies. Ooh, look at her go.", "near": "baby"}
+{"dlg": "baby-09", "turn": 5, "text": "yummy yummy says the baby", "near": "baby"}
+{"dlg": "pet-01", "turn": 1, "text": "Sit. Sit. Good boy, look at you sitting like a gentleman.", "near": "pet"}
+{"dlg": "pet-01", "turn": 2, "text": "Woof.", "near": "pet"}
+{"dlg": "pet-01", "turn": 3, "text": "Now down, and stay. Don't you dare move, Biscuit.", "near": "pet"}
+{"dlg": "pet-01", "turn": 4, "text": "He's actually doing it, I can't believe it.", "near": "pet"}
+{"dlg": "pet-01", "turn": 5, "text": "Okay, release! Come here, good boy, good boy!", "near": "pet"}
+{"dlg": "pet-01", "turn": 6, "text": "does he get a treat now", "near": "pet"}
+{"dlg": "pet-01", "turn": 7, "text": "Yeah, give him one of the little liver ones.", "near": "pet"}
+{"dlg": "pet-02", "turn": 1, "text": "He refuses to get in the tub, every single time.", "near": "pet"}
+{"dlg": "pet-02", "turn": 2, "text": "Lift his back legs and I'll hold the front, he's all bark.", "near": "pet"}
+{"dlg": "pet-02", "turn": 3, "text": "ugh hes so heavy what are you feeding him", "near": "pet"}
+{"dlg": "pet-02", "turn": 4, "text": "Okay, he's in. Turning the water on now.", "near": "pet"}
+{"dlg": "pet-02", "turn": 5, "text": "Oh god, he's shaking it everywhere.", "near": "pet"}
+{"dlg": "pet-02", "turn": 6, "text": "i'm literally soaked grab the big towel", "near": "pet"}
+{"dlg": "pet-03", "turn": 1, "text": "Rub his belly, he goes crazy for it.", "near": "pet"}
+{"dlg": "pet-03", "turn": 2, "text": "Like, just scratch?", "near": "pet"}
+{"dlg": "pet-03", "turn": 3, "text": "Yeah, right there, under the ribs.", "near": "pet"}
+{"dlg": "pet-03", "turn": 4, "text": "Look, his back leg's kicking like a little motor.", "near": "pet"}
+{"dlg": "pet-03", "turn": 5, "text": "That's his favorite spot. He'll love you forever now.", "near": "pet"}
+{"dlg": "pet-04", "turn": 1, "text": "Drop it. Drop it! Rocky, drop the sock.", "near": "pet"}
+{"dlg": "pet-04", "turn": 2, "text": "He's not letting go, he thinks it's a game.", "near": "pet"}
+{"dlg": "pet-04", "turn": 3, "text": "Trade him. Hold out a treat and say drop once, calmly.", "near": "pet"}
+{"dlg": "pet-04", "turn": 4, "text": "okay here ew its all slimy and warm", "near": "pet"}
+{"dlg": "pet-04", "turn": 5, "text": "That's what you get for leaving socks on the floor.", "near": "pet"}
+{"dlg": "pet-05", "turn": 1, "text": "Is she eating the new food?", "near": "pet"}
+{"dlg": "pet-05", "turn": 2, "text": "Not really, she sniffed it and walked off like I insulted her.", "near": "pet"}
+{"dlg": "pet-05", "turn": 3, "text": "try warming it up a little in the microwave", "near": "pet"}
+{"dlg": "pet-05", "turn": 4, "text": "Okay. Mm, oh, now she's going for it.", "near": "pet"}
+{"dlg": "pet-05", "turn": 5, "text": "Told you. Princess only eats it warm.", "near": "pet"}
+{"dlg": "pet-06", "turn": 1, "text": "Faster! He slipped the collar!", "near": "pet"}
+{"dlg": "pet-06", "turn": 2, "text": "Max! Max, come back here right now!", "near": "pet"}
+{"dlg": "pet-06", "turn": 3, "text": "He's going for the squirrel by the fence!", "near": "pet"}
+{"dlg": "pet-06", "turn": 4, "text": "grab the leash ill cut him off on the left", "near": "pet"}
+{"dlg": "pet-06", "turn": 5, "text": "Got him! Got him.", "near": "pet"}
+{"dlg": "pet-06", "turn": 6, "text": "Bad dog. You're gonna give me a heart attack one day.", "near": "pet"}
+{"dlg": "pet-07", "turn": 1, "text": "Can you hold him still? I need to get his back nails.", "near": "pet"}
+{"dlg": "pet-07", "turn": 2, "text": "Holding. Kind of.", "near": "pet"}
+{"dlg": "pet-07", "turn": 3, "text": "Tighter, hug him against your chest, he's squirming.", "near": "pet"}
+{"dlg": "pet-07", "turn": 4, "text": "he really hates this huh", "near": "pet"}
+{"dlg": "pet-07", "turn": 5, "text": "One more. Okay, done. You survived, buddy.", "near": "pet"}
+{"dlg": "pet-07", "turn": 6, "text": "Good boy, good boy, here's your cookie.", "near": "pet"}
+{"dlg": "pet-08", "turn": 1, "text": "Did you feed the cat? She's been screaming at me for ten minutes.", "near": "pet"}
+{"dlg": "pet-08", "turn": 2, "text": "I did, she's just being dramatic as usual.", "near": "pet"}
+{"dlg": "pet-08", "turn": 3, "text": "Meow! Mrrrow!", "near": "pet"}
+{"dlg": "pet-08", "turn": 4, "text": "okay okay fine ill give you a little more", "near": "pet"}
+{"dlg": "pet-08", "turn": 5, "text": "You're getting played, you know that, right?", "near": "pet"}
+{"dlg": "pet-09", "turn": 1, "text": "Heel. Heel. Okay, he keeps pulling like a sled dog.", "near": "pet"}
+{"dlg": "pet-09", "turn": 2, "text": "Stop walking the second he pulls. Wait until the leash goes slack.", "near": "pet"}
+{"dlg": "pet-09", "turn": 3, "text": "Alright. Oh, he looked back at me.", "near": "pet"}
+{"dlg": "pet-09", "turn": 4, "text": "Yes! Mark it and reward it, that's exactly what you want.", "near": "pet"}
+{"dlg": "pet-09", "turn": 5, "text": "mm hes a quick learner when theres cheese involved", "near": "pet"}
+{"dlg": "sport-01", "turn": 1, "text": "Go, go, go! Shoot it!", "near": "sport"}
+{"dlg": "sport-01", "turn": 2, "text": "Yes! Yes! Oh my god!", "near": "sport"}
+{"dlg": "sport-01", "turn": 3, "text": "GOAL! Did you see that?", "near": "sport"}
+{"dlg": "sport-01", "turn": 4, "text": "top corner the keeper didnt even move", "near": "sport"}
+{"dlg": "sport-01", "turn": 5, "text": "Best goal of the season, easily, I'm getting chills.", "near": "sport"}
+{"dlg": "sport-02", "turn": 1, "text": "Oh no. No no no. Come on!", "near": "sport"}
+{"dlg": "sport-02", "turn": 2, "text": "Ref, that's a foul! He took his legs right out!", "near": "sport"}
+{"dlg": "sport-02", "turn": 3, "text": "are you kidding me thats not even a yellow", "near": "sport"}
+{"dlg": "sport-02", "turn": 4, "text": "He dove. Watch the replay, he totally dove.", "near": "sport"}
+{"dlg": "sport-02", "turn": 5, "text": "This ref has been blind all night, I swear to god.", "near": "sport"}
+{"dlg": "sport-03", "turn": 1, "text": "Swing! Swing, you idiot!", "near": "sport"}
+{"dlg": "sport-03", "turn": 2, "text": "Strike three. Unbelievable.", "near": "sport"}
+{"dlg": "sport-03", "turn": 3, "text": "He's been chasing that low pitch all game.", "near": "sport"}
+{"dlg": "sport-03", "turn": 4, "text": "somebody teach this guy patience", "near": "sport"}
+{"dlg": "sport-03", "turn": 5, "text": "Bring in the pinch hitter already, Jesus.", "near": "sport"}
+{"dlg": "sport-04", "turn": 1, "text": "Watch the left, he's flanking you!", "near": "sport"}
+{"dlg": "sport-04", "turn": 2, "text": "I see him, I see him.", "near": "sport"}
+{"dlg": "sport-04", "turn": 3, "text": "Shoot him! Shoot! What are you doing?", "near": "sport"}
+{"dlg": "sport-04", "turn": 4, "text": "I'm dead. My controller's lagging, I swear.", "near": "sport"}
+{"dlg": "sport-04", "turn": 5, "text": "Ugh. Okay, respawning. Cover the bomb site.", "near": "sport"}
+{"dlg": "sport-04", "turn": 6, "text": "come on dude we need this round", "near": "sport"}
+{"dlg": "sport-05", "turn": 1, "text": "Faster! Run it back!", "near": "sport"}
+{"dlg": "sport-05", "turn": 2, "text": "Pass it! I'm wide open!", "near": "sport"}
+{"dlg": "sport-05", "turn": 3, "text": "Down low, he's got a mismatch!", "near": "sport"}
+{"dlg": "sport-05", "turn": 4, "text": "Oh, he dunked on him!", "near": "sport"}
+{"dlg": "sport-05", "turn": 5, "text": "Holy shit, that was nasty.", "near": "sport"}
+{"dlg": "sport-05", "turn": 6, "text": "The whole bench is going crazy.", "near": "sport"}
+{"dlg": "sport-06", "turn": 1, "text": "Harder! You gotta hit it harder, it's a big park.", "near": "sport"}
+{"dlg": "sport-06", "turn": 2, "text": "I'm trying, the bat feels like a tree trunk.", "near": "sport"}
+{"dlg": "sport-06", "turn": 3, "text": "down low he's got a miss match", "near": "sport"}
+{"dlg": "sport-06", "turn": 4, "text": "Oh, that one went! That one's gone!", "near": "sport"}
+{"dlg": "sport-06", "turn": 5, "text": "Yes! First home run, kid! Run the bases!", "near": "sport"}
+{"dlg": "sport-07", "turn": 1, "text": "come on come on come on", "near": "sport"}
+{"dlg": "sport-07", "turn": 2, "text": "yes yes yes yes", "near": "sport"}
+{"dlg": "sport-07", "turn": 3, "text": "we made the playoffs", "near": "sport"}
+{"dlg": "sport-07", "turn": 4, "text": "i cant believe it", "near": "sport"}
+{"dlg": "sport-07", "turn": 5, "text": "oh my god ive waited my whole life for this", "near": "sport"}
+{"dlg": "sport-08", "turn": 1, "text": "Your serve, five-four.", "near": "sport"}
+{"dlg": "sport-08", "turn": 2, "text": "Ready when you are.", "near": "sport"}
+{"dlg": "sport-08", "turn": 3, "text": "Ahh, right into the net. Second serve.", "near": "sport"}
+{"dlg": "sport-08", "turn": 4, "text": "Out! That's out by a foot.", "near": "sport"}
+{"dlg": "sport-08", "turn": 5, "text": "Double fault. My bad, I'm choking.", "near": "sport"}
+{"dlg": "sport-09", "turn": 1, "text": "Is he going for third?", "near": "sport"}
+{"dlg": "sport-09", "turn": 2, "text": "He's going! He's going!", "near": "sport"}
+{"dlg": "sport-09", "turn": 3, "text": "oh god hes gonna make it hes gonna make it", "near": "sport"}
+{"dlg": "sport-09", "turn": 4, "text": "Safe! He's safe!", "near": "sport"}
+{"dlg": "sport-09", "turn": 5, "text": "What a slide, holy crap, what a play.", "near": "sport"}
+{"dlg": "exercise-01", "turn": 1, "text": "How much farther till the car?", "near": "exercise"}
+{"dlg": "exercise-01", "turn": 2, "text": "One more mile, maybe a bit less.", "near": "exercise"}
+{"dlg": "exercise-01", "turn": 3, "text": "My legs are done, like actually done.", "near": "exercise"}
+{"dlg": "exercise-01", "turn": 4, "text": "Push through it. Small steps, we're almost home.", "near": "exercise"}
+{"dlg": "exercise-01", "turn": 5, "text": "huh huh okay okay", "near": "exercise"}
+{"dlg": "exercise-01", "turn": 6, "text": "Last stretch, sprint to the lamp post!", "near": "exercise"}
+{"dlg": "exercise-02", "turn": 1, "text": "Slow down, I can't keep up with you.", "near": "exercise"}
+{"dlg": "exercise-02", "turn": 2, "text": "Sorry, is this pace better?", "near": "exercise"}
+{"dlg": "exercise-02", "turn": 3, "text": "yeah oh god this hill again", "near": "exercise"}
+{"dlg": "exercise-02", "turn": 4, "text": "Shorten your stride, swing your arms. Breathe.", "near": "exercise"}
+{"dlg": "exercise-02", "turn": 5, "text": "i think im gonna throw up", "near": "exercise"}
+{"dlg": "exercise-03", "turn": 1, "text": "Can you do one more lap?", "near": "exercise"}
+{"dlg": "exercise-03", "turn": 2, "text": "Ugh. One. Fine.", "near": "exercise"}
+{"dlg": "exercise-03", "turn": 3, "text": "Kick harder, your legs are dragging!", "near": "exercise"}
+{"dlg": "exercise-03", "turn": 4, "text": "I'm kicking, I'm kicking!", "near": "exercise"}
+{"dlg": "exercise-03", "turn": 5, "text": "Last wall, touch it!", "near": "exercise"}
+{"dlg": "exercise-03", "turn": 6, "text": "Done. I'm dead. Someone pull me out.", "near": "exercise"}
+{"dlg": "exercise-04", "turn": 1, "text": "Climb's coming up, shift down now.", "near": "exercise"}
+{"dlg": "exercise-04", "turn": 2, "text": "I'm already in the lowest gear, man.", "near": "exercise"}
+{"dlg": "exercise-04", "turn": 3, "text": "Stand up on the pedals for a bit.", "near": "exercise"}
+{"dlg": "exercise-04", "turn": 4, "text": "Oh my god my thighs are screaming.", "near": "exercise"}
+{"dlg": "exercise-04", "turn": 5, "text": "Top's right there, I can see the sign.", "near": "exercise"}
+{"dlg": "exercise-04", "turn": 6, "text": "Made it. Holy crap, my heart's going a million miles an hour.", "near": "exercise"}
+{"dlg": "exercise-05", "turn": 1, "text": "Five more minutes on the bike, let's finish strong.", "near": "exercise"}
+{"dlg": "exercise-05", "turn": 2, "text": "I'm dying over here.", "near": "exercise"}
+{"dlg": "exercise-05", "turn": 3, "text": "You're doing great. Bump the cadence. Faster.", "near": "exercise"}
+{"dlg": "exercise-05", "turn": 4, "text": "hhh hhh hhh", "near": "exercise"}
+{"dlg": "exercise-05", "turn": 5, "text": "Two minutes left. Everything you've got.", "near": "exercise"}
+{"dlg": "exercise-05", "turn": 6, "text": "Ahh, my lungs!", "near": "exercise"}
+{"dlg": "exercise-06", "turn": 1, "text": "Wait, wait, stitch, I've got a stitch.", "near": "exercise"}
+{"dlg": "exercise-06", "turn": 2, "text": "Which side?", "near": "exercise"}
+{"dlg": "exercise-06", "turn": 3, "text": "Right side, under my ribs.", "near": "exercise"}
+{"dlg": "exercise-06", "turn": 4, "text": "Walk it off and breathe deep into your belly.", "near": "exercise"}
+{"dlg": "exercise-06", "turn": 5, "text": "Okay. Okay. It's easing up.", "near": "exercise"}
+{"dlg": "exercise-07", "turn": 1, "text": "Did you hit your time?", "near": "exercise"}
+{"dlg": "exercise-07", "turn": 2, "text": "New PR! Forty-eight minutes!", "near": "exercise"}
+{"dlg": "exercise-07", "turn": 3, "text": "No way, how?", "near": "exercise"}
+{"dlg": "exercise-07", "turn": 4, "text": "i just didnt stop even when it hurt so bad", "near": "exercise"}
+{"dlg": "exercise-07", "turn": 5, "text": "Ha, that's the whole secret, isn't it.", "near": "exercise"}
+{"dlg": "exercise-08", "turn": 1, "text": "Burpees. Twenty of them. Go.", "near": "exercise"}
+{"dlg": "exercise-08", "turn": 2, "text": "Twenty? Are you serious right now?", "near": "exercise"}
+{"dlg": "exercise-08", "turn": 3, "text": "Go. One, two, chest to the floor.", "near": "exercise"}
+{"dlg": "exercise-08", "turn": 4, "text": "oh my god kill me", "near": "exercise"}
+{"dlg": "exercise-08", "turn": 5, "text": "Halfway. Don't slow down on me.", "near": "exercise"}
+{"dlg": "exercise-08", "turn": 6, "text": "I hate you so much right now.", "near": "exercise"}
+{"dlg": "exercise-09", "turn": 1, "text": "Faster, the storm's coming in!", "near": "exercise"}
+{"dlg": "exercise-09", "turn": 2, "text": "I'm going as fast as I can!", "near": "exercise"}
+{"dlg": "exercise-09", "turn": 3, "text": "Keep pedaling, we're like five minutes out!", "near": "exercise"}
+{"dlg": "exercise-09", "turn": 4, "text": "Oh, it's pouring! It's freezing!", "near": "exercise"}
+{"dlg": "exercise-09", "turn": 5, "text": "Under the bridge, quick!", "near": "exercise"}
+{"dlg": "exercise-09", "turn": 6, "text": "We are so soaked. Like, shoes full of water soaked.", "near": "exercise"}
+{"dlg": "date-01", "turn": 1, "text": "Babe, can you help me with the duvet cover? I can never do it alone.", "near": "date"}
+{"dlg": "date-01", "turn": 2, "text": "Coming. Grab the corners from inside and shake.", "near": "date"}
+{"dlg": "date-01", "turn": 3, "text": "Pull it tight on your side.", "near": "date"}
+{"dlg": "date-01", "turn": 4, "text": "This way?", "near": "date"}
+{"dlg": "date-01", "turn": 5, "text": "Yeah, perfect, now button it up.", "near": "date"}
+{"dlg": "date-02", "turn": 1, "text": "What do you want for dinner tonight?", "near": "date"}
+{"dlg": "date-02", "turn": 2, "text": "I don't know, you pick for once.", "near": "date"}
+{"dlg": "date-02", "turn": 3, "text": "Thai?", "near": "date"}
+{"dlg": "date-02", "turn": 4, "text": "mm yes thai get the green curry", "near": "date"}
+{"dlg": "date-02", "turn": 5, "text": "Already in the cart. Spring rolls too?", "near": "date"}
+{"dlg": "date-02", "turn": 6, "text": "You know me so well.", "near": "date"}
+{"dlg": "date-03", "turn": 1, "text": "Can you rub my shoulders a sec? I sat hunched over spreadsheets all day.", "near": "date"}
+{"dlg": "date-03", "turn": 2, "text": "Up here?", "near": "date"}
+{"dlg": "date-03", "turn": 3, "text": "Yeah. Ooh, that's nice. A bit to the left.", "near": "date"}
+{"dlg": "date-03", "turn": 4, "text": "You're super tense, it's like a knot factory.", "near": "date"}
+{"dlg": "date-03", "turn": 5, "text": "Work was hell. Just a minute longer, please.", "near": "date"}
+{"dlg": "date-04", "turn": 1, "text": "Goodnight, babe. Get some sleep, your flight's early.", "near": "date"}
+{"dlg": "date-04", "turn": 2, "text": "night love you", "near": "date"}
+{"dlg": "date-04", "turn": 3, "text": "Love you too. Text me when you land?", "near": "date"}
+{"dlg": "date-04", "turn": 4, "text": "Mm-hmm. I miss you already.", "near": "date"}
+{"dlg": "date-04", "turn": 5, "text": "miss you more two weeks and youre home", "near": "date"}
+{"dlg": "date-05", "turn": 1, "text": "Did you finish the show without me?", "near": "date"}
+{"dlg": "date-05", "turn": 2, "text": "No! I swear I waited.", "near": "date"}
+{"dlg": "date-05", "turn": 3, "text": "You're lying, your face is doing the thing.", "near": "date"}
+{"dlg": "date-05", "turn": 4, "text": "Okay, I watched like ten minutes. Maybe twenty.", "near": "date"}
+{"dlg": "date-05", "turn": 5, "text": "I knew it. You're paying for takeout.", "near": "date"}
+{"dlg": "date-06", "turn": 1, "text": "Wanna do the dishes together and then go for a walk?", "near": "date"}
+{"dlg": "date-06", "turn": 2, "text": "Sure, you wash and I'll dry.", "near": "date"}
+{"dlg": "date-06", "turn": 3, "text": "Deal. Ugh, this lasagna pan is disgusting.", "near": "date"}
+{"dlg": "date-06", "turn": 4, "text": "let it soak overnight its fine", "near": "date"}
+{"dlg": "date-06", "turn": 5, "text": "You always say that and then I do it in the morning.", "near": "date"}
+{"dlg": "date-07", "turn": 1, "text": "Come sit on the couch, the movie's starting.", "near": "date"}
+{"dlg": "date-07", "turn": 2, "text": "One minute, the kettle's almost done.", "near": "date"}
+{"dlg": "date-07", "turn": 3, "text": "Hurry up, I'm not pausing it for the trailers.", "near": "date"}
+{"dlg": "date-07", "turn": 4, "text": "im coming im coming", "near": "date"}
+{"dlg": "date-07", "turn": 5, "text": "Bring the popcorn and the blanket, it's freezing in here.", "near": "date"}
+{"dlg": "date-08", "turn": 1, "text": "Are you almost home?", "near": "date"}
+{"dlg": "date-08", "turn": 2, "text": "Five minutes. Traffic on the bridge was awful.", "near": "date"}
+{"dlg": "date-08", "turn": 3, "text": "Drive safe. Want me to start dinner?", "near": "date"}
+{"dlg": "date-08", "turn": 4, "text": "Yes please. Oh, and can you grab my package from the neighbor?", "near": "date"}
+{"dlg": "date-08", "turn": 5, "text": "Already done. It's on the table.", "near": "date"}
+{"dlg": "date-09", "turn": 1, "text": "You look exhausted.", "near": "date"}
+{"dlg": "date-09", "turn": 2, "text": "I am. Back-to-back meetings since eight.", "near": "date"}
+{"dlg": "date-09", "turn": 3, "text": "Go lie down, I'll lock up and feed the cat.", "near": "date"}
+{"dlg": "date-09", "turn": 4, "text": "mm thank you youre the best", "near": "date"}
+{"dlg": "date-09", "turn": 5, "text": "Sweet dreams. I'll be up in a bit.", "near": "date"}
+{"dlg": "date-10", "turn": 1, "text": "Can you open this jar? It's been mocking me for five minutes.", "near": "date"}
+{"dlg": "date-10", "turn": 2, "text": "Give it here.", "near": "date"}
+{"dlg": "date-10", "turn": 3, "text": "It's stuck, I think the lid's warped.", "near": "date"}
+{"dlg": "date-10", "turn": 4, "text": "Mm. Ugh. Come on. Okay, got it.", "near": "date"}
+{"dlg": "date-10", "turn": 5, "text": "My hero. Now I can finally have my pickles.", "near": "date"}
+{"dlg": "thrill-01", "turn": 1, "text": "Oh my god, it's so high, why did I agree to this?", "near": "thrill"}
+{"dlg": "thrill-01", "turn": 2, "text": "Hold the bar! Here we go!", "near": "thrill"}
+{"dlg": "thrill-01", "turn": 3, "text": "Aaahhh!", "near": "thrill"}
+{"dlg": "thrill-01", "turn": 4, "text": "Oh god, oh god, oh god!", "near": "thrill"}
+{"dlg": "thrill-01", "turn": 5, "text": "That was incredible! Again! Let's go again!", "near": "thrill"}
+{"dlg": "thrill-01", "turn": 6, "text": "my legs are jelly give me a minute", "near": "thrill"}
+{"dlg": "thrill-02", "turn": 1, "text": "Three, two, one, bungee!", "near": "thrill"}
+{"dlg": "thrill-02", "turn": 2, "text": "I can't, I can't do it.", "near": "thrill"}
+{"dlg": "thrill-02", "turn": 3, "text": "You can! Just lean forward and let go!", "near": "thrill"}
+{"dlg": "thrill-02", "turn": 4, "text": "Ahhhhh!", "near": "thrill"}
+{"dlg": "thrill-02", "turn": 5, "text": "How was it? You were screaming the whole way down.", "near": "thrill"}
+{"dlg": "thrill-02", "turn": 6, "text": "oh my god my heart is still pounding", "near": "thrill"}
+{"dlg": "thrill-03", "turn": 1, "text": "Is the massage chair on the highest setting?", "near": "thrill"}
+{"dlg": "thrill-03", "turn": 2, "text": "Yeah, why, is it too much?", "near": "thrill"}
+{"dlg": "thrill-03", "turn": 3, "text": "oh my god its so strong its like its punching my spine", "near": "thrill"}
+{"dlg": "thrill-03", "turn": 4, "text": "Want me to turn it down?", "near": "thrill"}
+{"dlg": "thrill-03", "turn": 5, "text": "No, don't you dare. It's amazing.", "near": "thrill"}
+{"dlg": "thrill-04", "turn": 1, "text": "Paddle! Paddle! It's coming!", "near": "thrill"}
+{"dlg": "thrill-04", "turn": 2, "text": "I'm paddling!", "near": "thrill"}
+{"dlg": "thrill-04", "turn": 3, "text": "Pop up! Now!", "near": "thrill"}
+{"dlg": "thrill-04", "turn": 4, "text": "im up im actually up", "near": "thrill"}
+{"dlg": "thrill-04", "turn": 5, "text": "Ahh! Oh no!", "near": "thrill"}
+{"dlg": "thrill-04", "turn": 6, "text": "Wipeout! Ha, you lasted like two seconds.", "near": "thrill"}
+{"dlg": "thrill-05", "turn": 1, "text": "Faster, step on it, he's catching up!", "near": "thrill"}
+{"dlg": "thrill-05", "turn": 2, "text": "Ahh, slow down, the turn!", "near": "thrill"}
+{"dlg": "thrill-05", "turn": 3, "text": "It's a go-kart, we're not slowing down for anything!", "near": "thrill"}
+{"dlg": "thrill-05", "turn": 4, "text": "oh god the hay bales", "near": "thrill"}
+{"dlg": "thrill-05", "turn": 5, "text": "Yes! Passed him on the inside!", "near": "thrill"}
+{"dlg": "thrill-05", "turn": 6, "text": "I won! Pay up, loser.", "near": "thrill"}
+{"dlg": "thrill-06", "turn": 1, "text": "Ready for the zipline? It's the longest one in the state.", "near": "thrill"}
+{"dlg": "thrill-06", "turn": 2, "text": "I think so. Is the harness supposed to be this tight?", "near": "thrill"}
+{"dlg": "thrill-06", "turn": 3, "text": "Yep. Okay, let go and lean back.", "near": "thrill"}
+{"dlg": "thrill-06", "turn": 4, "text": "Oh my god!", "near": "thrill"}
+{"dlg": "thrill-06", "turn": 5, "text": "Woo! Look at the view!", "near": "thrill"}
+{"dlg": "thrill-06", "turn": 6, "text": "That was insane. I wanna do it again right now.", "near": "thrill"}
+{"dlg": "thrill-07", "turn": 1, "text": "Why is the plane shaking like this?", "near": "thrill"}
+{"dlg": "thrill-07", "turn": 2, "text": "Just turbulence, we're climbing through the clouds.", "near": "thrill"}
+{"dlg": "thrill-07", "turn": 3, "text": "I'm so scared. I hate this part.", "near": "thrill"}
+{"dlg": "thrill-07", "turn": 4, "text": "Breathe. Hold my hand, it'll smooth out.", "near": "thrill"}
+{"dlg": "thrill-07", "turn": 5, "text": "mm okay okay its better now", "near": "thrill"}
+{"dlg": "thrill-08", "turn": 1, "text": "Hit the throttle! Open it up!", "near": "thrill"}
+{"dlg": "thrill-08", "turn": 2, "text": "It's so fast, the water's slapping my face!", "near": "thrill"}
+{"dlg": "thrill-08", "turn": 3, "text": "Harder! Lean into the turn!", "near": "thrill"}
+{"dlg": "thrill-08", "turn": 4, "text": "Woo! I'm drenched!", "near": "thrill"}
+{"dlg": "thrill-08", "turn": 5, "text": "You're a natural, look at you go.", "near": "thrill"}
+{"dlg": "thrill-09", "turn": 1, "text": "Is it gonna drop now? It's been stuck at the top forever.", "near": "thrill"}
+{"dlg": "thrill-09", "turn": 2, "text": "It's building suspense. Hold on.", "near": "thrill"}
+{"dlg": "thrill-09", "turn": 3, "text": "I can't look.", "near": "thrill"}
+{"dlg": "thrill-09", "turn": 4, "text": "Here it comes!", "near": "thrill"}
+{"dlg": "thrill-09", "turn": 5, "text": "Ahhh! Oh my god!", "near": "thrill"}
+{"dlg": "thrill-09", "turn": 6, "text": "My stomach is still up there somewhere.", "near": "thrill"}
+{"dlg": "sick-01", "turn": 1, "text": "How are you feeling, honey?", "near": "sick"}
+{"dlg": "sick-01", "turn": 2, "text": "Ugh. Terrible.", "near": "sick"}
+{"dlg": "sick-01", "turn": 3, "text": "Still running a fever?", "near": "sick"}
+{"dlg": "sick-01", "turn": 4, "text": "Yeah, I'm so hot. Everything aches.", "near": "sick"}
+{"dlg": "sick-01", "turn": 5, "text": "Take the ibuprofen and drink this whole glass.", "near": "sick"}
+{"dlg": "sick-01", "turn": 6, "text": "okay okay", "near": "sick"}
+{"dlg": "sick-02", "turn": 1, "text": "My stomach hurts so much, I can't stand up straight.", "near": "sick"}
+{"dlg": "sick-02", "turn": 2, "text": "Where exactly?", "near": "sick"}
+{"dlg": "sick-02", "turn": 3, "text": "Lower right. It's been getting worse since lunch.", "near": "sick"}
+{"dlg": "sick-02", "turn": 4, "text": "Is it sharp or crampy?", "near": "sick"}
+{"dlg": "sick-02", "turn": 5, "text": "oh god sharp really sharp", "near": "sick"}
+{"dlg": "sick-02", "turn": 6, "text": "Get your shoes on, we're going to the ER.", "near": "sick"}
+{"dlg": "sick-03", "turn": 1, "text": "I made you chicken soup.", "near": "sick"}
+{"dlg": "sick-03", "turn": 2, "text": "Mm. Thanks, you're sweet.", "near": "sick"}
+{"dlg": "sick-03", "turn": 3, "text": "Try to drink some water too, you're dehydrated.", "near": "sick"}
+{"dlg": "sick-03", "turn": 4, "text": "I can barely swallow, my throat feels like sandpaper.", "near": "sick"}
+{"dlg": "sick-03", "turn": 5, "text": "Want some ice chips instead?", "near": "sick"}
+{"dlg": "sick-04", "turn": 1, "text": "Can you rub my back? I feel so nauseous.", "near": "sick"}
+{"dlg": "sick-04", "turn": 2, "text": "Right here?", "near": "sick"}
+{"dlg": "sick-04", "turn": 3, "text": "Lower. Yeah, there. Just slowly.", "near": "sick"}
+{"dlg": "sick-04", "turn": 4, "text": "Is that helping at all?", "near": "sick"}
+{"dlg": "sick-04", "turn": 5, "text": "A little. Ugh, my whole body hurts.", "near": "sick"}
+{"dlg": "sick-05", "turn": 1, "text": "are you coming in today", "near": "sick"}
+{"dlg": "sick-05", "turn": 2, "text": "no im so sick i couldnt get out of bed", "near": "sick"}
+{"dlg": "sick-05", "turn": 3, "text": "fever", "near": "sick"}
+{"dlg": "sick-05", "turn": 4, "text": "yeah a hundred and two and i cant stop coughing", "near": "sick"}
+{"dlg": "sick-05", "turn": 5, "text": "stay home and feel better ill cover your shift", "near": "sick"}
+{"dlg": "sick-06", "turn": 1, "text": "Headache's back. It's pounding behind my eyes.", "near": "sick"}
+{"dlg": "sick-06", "turn": 2, "text": "How bad, scale of one to ten?", "near": "sick"}
+{"dlg": "sick-06", "turn": 3, "text": "Like an eight. The light is killing me.", "near": "sick"}
+{"dlg": "sick-06", "turn": 4, "text": "I'll close the curtains and get you a cold cloth.", "near": "sick"}
+{"dlg": "sick-06", "turn": 5, "text": "Thank you. Can you keep the kids quiet too?", "near": "sick"}
+{"dlg": "sick-07", "turn": 1, "text": "I'm freezing, then I'm burning up, then I'm freezing again.", "near": "sick"}
+{"dlg": "sick-07", "turn": 2, "text": "That's the fever breaking, probably.", "near": "sick"}
+{"dlg": "sick-07", "turn": 3, "text": "Can I have another blanket? And socks.", "near": "sick"}
+{"dlg": "sick-07", "turn": 4, "text": "Sure. Here you go. Better?", "near": "sick"}
+{"dlg": "sick-07", "turn": 5, "text": "mm much better dont leave yet", "near": "sick"}
+{"dlg": "sick-08", "turn": 1, "text": "I think I'm gonna be sick.", "near": "sick"}
+{"dlg": "sick-08", "turn": 2, "text": "Bathroom! Go, go!", "near": "sick"}
+{"dlg": "sick-08", "turn": 3, "text": "Bleugh.", "near": "sick"}
+{"dlg": "sick-08", "turn": 4, "text": "You okay in there?", "near": "sick"}
+{"dlg": "sick-08", "turn": 5, "text": "Yeah. Can you get me some water and a cold washcloth?", "near": "sick"}
+{"dlg": "sick-08", "turn": 6, "text": "On it. Do you want me to call the doctor?", "near": "sick"}
+{"dlg": "sick-09", "turn": 1, "text": "Mommy, my ear hurts really bad.", "near": "sick"}
+{"dlg": "sick-09", "turn": 2, "text": "Which ear, baby?", "near": "sick"}
+{"dlg": "sick-09", "turn": 3, "text": "This one. It's wet inside.", "near": "sick"}
+{"dlg": "sick-09", "turn": 4, "text": "Oh no, sweetie. Okay, let's get you to the pediatrician.", "near": "sick"}
+{"dlg": "sick-09", "turn": 5, "text": "will it hurt", "near": "sick"}
+{"dlg": "sick-09", "turn": 6, "text": "No, they just look in with a little light.", "near": "sick"}
+{"dlg": "work-01", "turn": 1, "text": "Can we push the deadline? We're two weeks behind.", "near": "work"}
+{"dlg": "work-01", "turn": 2, "text": "No. Client wants it Friday, end of day.", "near": "work"}
+{"dlg": "work-01", "turn": 3, "text": "That's impossible with this team.", "near": "work"}
+{"dlg": "work-01", "turn": 4, "text": "Make it possible. Cut scope if you have to.", "near": "work"}
+{"dlg": "work-01", "turn": 5, "text": "ugh fine ill talk to design", "near": "work"}
+{"dlg": "work-02", "turn": 1, "text": "Did you send the deck to the board?", "near": "work"}
+{"dlg": "work-02", "turn": 2, "text": "Not yet, still fixing the charts.", "near": "work"}
+{"dlg": "work-02", "turn": 3, "text": "Send it now. They're literally waiting on the call.", "near": "work"}
+{"dlg": "work-02", "turn": 4, "text": "Sending. Sorry. Sent.", "near": "work"}
+{"dlg": "work-02", "turn": 5, "text": "Got it. Okay, slide three's wrong, but whatever.", "near": "work"}
+{"dlg": "work-03", "turn": 1, "text": "Is the build passing?", "near": "work"}
+{"dlg": "work-03", "turn": 2, "text": "no red again", "near": "work"}
+{"dlg": "work-03", "turn": 3, "text": "Ugh. What failed this time?", "near": "work"}
+{"dlg": "work-03", "turn": 4, "text": "Same flaky integration test as yesterday.", "near": "work"}
+{"dlg": "work-03", "turn": 5, "text": "Just rerun it and pray.", "near": "work"}
+{"dlg": "work-04", "turn": 1, "text": "Faster, the meeting starts in five and we don't have the numbers.", "near": "work"}
+{"dlg": "work-04", "turn": 2, "text": "I'm going as fast as I can, the export keeps crashing.", "near": "work"}
+{"dlg": "work-04", "turn": 3, "text": "Just paste what you have into the doc.", "near": "work"}
+{"dlg": "work-04", "turn": 4, "text": "Done. It's ugly but it's there.", "near": "work"}
+{"dlg": "work-04", "turn": 5, "text": "Good enough. Let's go.", "near": "work"}
+{"dlg": "work-05", "turn": 1, "text": "Can you review my PR before lunch?", "near": "work"}
+{"dlg": "work-05", "turn": 2, "text": "Sure, give me a minute to finish this email.", "near": "work"}
+{"dlg": "work-05", "turn": 3, "text": "It's kind of big. Sorry in advance.", "near": "work"}
+{"dlg": "work-05", "turn": 4, "text": "oh god three thousand lines seriously", "near": "work"}
+{"dlg": "work-05", "turn": 5, "text": "I know. I'll buy you coffee.", "near": "work"}
+{"dlg": "work-06", "turn": 1, "text": "We need to stay late tonight.", "near": "work"}
+{"dlg": "work-06", "turn": 2, "text": "Again? That's three nights this week.", "near": "work"}
+{"dlg": "work-06", "turn": 3, "text": "We're behind on the launch. I hate it too.", "near": "work"}
+{"dlg": "work-06", "turn": 4, "text": "fine but youre buying dinner", "near": "work"}
+{"dlg": "work-06", "turn": 5, "text": "Pizza's on me. Extra cheese.", "near": "work"}
+{"dlg": "work-07", "turn": 1, "text": "it's working", "near": "work"}
+{"dlg": "work-07", "turn": 2, "text": "no way", "near": "work"}
+{"dlg": "work-07", "turn": 3, "text": "it actually works the whole pipeline", "near": "work"}
+{"dlg": "work-07", "turn": 4, "text": "finally oh my god", "near": "work"}
+{"dlg": "work-07", "turn": 5, "text": "okay lets ship it before something breaks", "near": "work"}
+{"dlg": "work-08", "turn": 1, "text": "Okay, we're live. Flip the switch.", "near": "work"}
+{"dlg": "work-08", "turn": 2, "text": "Flipped. Yes!", "near": "work"}
+{"dlg": "work-08", "turn": 3, "text": "Any errors in the dashboard?", "near": "work"}
+{"dlg": "work-08", "turn": 4, "text": "None yet. Traffic's ramping up.", "near": "work"}
+{"dlg": "work-08", "turn": 5, "text": "Don't jinx it. Nobody say anything.", "near": "work"}
+{"dlg": "work-09", "turn": 1, "text": "Harder than I thought, this migration.", "near": "work"}
+{"dlg": "work-09", "turn": 2, "text": "How far along are you?", "near": "work"}
+{"dlg": "work-09", "turn": 3, "text": "Like sixty percent. The old tables are a mess.", "near": "work"}
+{"dlg": "work-09", "turn": 4, "text": "Need me to jump in?", "near": "work"}
+{"dlg": "work-09", "turn": 5, "text": "Please. Take the user tables, I'll keep going on orders.", "near": "work"}
+{"dlg": "home-01", "turn": 1, "text": "The bathtub is so gross, when did it get like this?", "near": "home"}
+{"dlg": "home-01", "turn": 2, "text": "Use the scrub brush and the spray under the sink.", "near": "home"}
+{"dlg": "home-01", "turn": 3, "text": "Scrubbing. Ugh. This ring won't come off.", "near": "home"}
+{"dlg": "home-01", "turn": 4, "text": "harder you gotta really put your back into it", "near": "home"}
+{"dlg": "home-01", "turn": 5, "text": "My arm's gonna fall off. Okay, it's coming up.", "near": "home"}
+{"dlg": "home-02", "turn": 1, "text": "Did you take out the trash? It's Tuesday.", "near": "home"}
+{"dlg": "home-02", "turn": 2, "text": "Not yet, I'll do it in a sec.", "near": "home"}
+{"dlg": "home-02", "turn": 3, "text": "It smells like something died in the kitchen.", "near": "home"}
+{"dlg": "home-02", "turn": 4, "text": "Okay, okay, I'm going.", "near": "home"}
+{"dlg": "home-02", "turn": 5, "text": "Thank you. Recycling too, please.", "near": "home"}
+{"dlg": "home-03", "turn": 1, "text": "Can you help me fold laundry? It's a mountain.", "near": "home"}
+{"dlg": "home-03", "turn": 2, "text": "Sure, put on some music.", "near": "home"}
+{"dlg": "home-03", "turn": 3, "text": "Grab the sheets, I'll do the towels.", "near": "home"}
+{"dlg": "home-03", "turn": 4, "text": "How do you even fold a fitted sheet?", "near": "home"}
+{"dlg": "home-03", "turn": 5, "text": "Nobody knows. Just roll it into a ball and shove it in the closet.", "near": "home"}
+{"dlg": "home-04", "turn": 1, "text": "The sink's clogged again, the water's not going down at all.", "near": "home"}
+{"dlg": "home-04", "turn": 2, "text": "Grab the plunger.", "near": "home"}
+{"dlg": "home-04", "turn": 3, "text": "pumping oh god this is disgusting", "near": "home"}
+{"dlg": "home-04", "turn": 4, "text": "Is it moving yet?", "near": "home"}
+{"dlg": "home-04", "turn": 5, "text": "Yeah, it's draining. There it goes.", "near": "home"}
+{"dlg": "home-04", "turn": 6, "text": "we need to stop pouring grease down there", "near": "home"}
+{"dlg": "home-05", "turn": 1, "text": "Vacuum's dead, the battery thing is blinking.", "near": "home"}
+{"dlg": "home-05", "turn": 2, "text": "Plug it into the wall, it still works corded.", "near": "home"}
+{"dlg": "home-05", "turn": 3, "text": "Okay. On. God, it's so loud.", "near": "home"}
+{"dlg": "home-05", "turn": 4, "text": "sorry what", "near": "home"}
+{"dlg": "home-05", "turn": 5, "text": "Never mind!", "near": "home"}
+{"dlg": "home-06", "turn": 1, "text": "Who left dishes in the sink again?", "near": "home"}
+{"dlg": "home-06", "turn": 2, "text": "Not me.", "near": "home"}
+{"dlg": "home-06", "turn": 3, "text": "Liar, it's your cereal bowl.", "near": "home"}
+{"dlg": "home-06", "turn": 4, "text": "Okay. Me. Fine.", "near": "home"}
+{"dlg": "home-06", "turn": 5, "text": "Wash them before they get crusty, please.", "near": "home"}
+{"dlg": "home-07", "turn": 1, "text": "The dryer's done. Can you get it? My hands are wet.", "near": "home"}
+{"dlg": "home-07", "turn": 2, "text": "Mm. Fine.", "near": "home"}
+{"dlg": "home-07", "turn": 3, "text": "Careful, the zipper on my hoodie gets super hot.", "near": "home"}
+{"dlg": "home-07", "turn": 4, "text": "ow hot hot hot", "near": "home"}
+{"dlg": "home-07", "turn": 5, "text": "told you", "near": "home"}
+{"dlg": "home-08", "turn": 1, "text": "Mom, there's water all over the bathroom floor.", "near": "home"}
+{"dlg": "home-08", "turn": 2, "text": "What? Is the toilet overflowing?", "near": "home"}
+{"dlg": "home-08", "turn": 3, "text": "I don't know! It's coming from under it!", "near": "home"}
+{"dlg": "home-08", "turn": 4, "text": "Turn the little valve behind it, to the right!", "near": "home"}
+{"dlg": "home-08", "turn": 5, "text": "I did! It stopped.", "near": "home"}
+{"dlg": "home-08", "turn": 6, "text": "Good job. Grab every towel you can find.", "near": "home"}
+{"dlg": "home-09", "turn": 1, "text": "Can you hold the ladder while I clean the gutters?", "near": "home"}
+{"dlg": "home-09", "turn": 2, "text": "Holding. Is it full?", "near": "home"}
+{"dlg": "home-09", "turn": 3, "text": "Oh god, it's packed with leaves and something slimy.", "near": "home"}
+{"dlg": "home-09", "turn": 4, "text": "Don't drop it on me.", "near": "home"}
+{"dlg": "home-09", "turn": 5, "text": "No promises. Look out below!", "near": "home"}
