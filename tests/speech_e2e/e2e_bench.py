@@ -32,7 +32,7 @@ import app_chain as ac  # noqa: E402
 import refgrade  # noqa: E402
 
 SR = 16000
-WORD_LANGS = {"en", "vi", "hi", "ms"}
+WORD_LANGS = {"en", "vi", "hi", "ms", "ar"}  # 按空格分词算错误率的语言（阿拉伯语按词算 WER）
 LANG_ZH = {"zh": "中文", "en": "英语", "ja": "日语", "ko": "韩语", "vi": "越南语", "th": "泰语", "hi": "印地语", "ms": "马来语", "lo": "老挝语"}
 SYNTH_MAX_CHECK_ERR = 0.5   # 合成回听整句没对上的（多半是合成念错了）不算
 

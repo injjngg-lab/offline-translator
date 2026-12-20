@@ -200,8 +200,8 @@ object ModelCatalog {
         note = "模型许可 MIT；下载包含未压缩版本，解压后会自动删掉用不到的文件",
     )
 
-    /** 新增的三种语言：SenseVoice 不认识，自动模式要靠 [LID_WHISPER] 判断语种 */
-    val WHISPER_LID_LANGS = setOf(Lang.LO, Lang.HI, Lang.MS)
+    /** 老挝/印地/马来/阿拉伯语：SenseVoice 不认识，自动模式要靠 [LID_WHISPER] 判断语种 */
+    val WHISPER_LID_LANGS = setOf(Lang.LO, Lang.HI, Lang.MS, Lang.AR)
 
     /**
      * 越南语、泰语：SenseVoice 也不认识，而且常把它们标成粤语/中文（真人录音实测越南语 76%、泰语 60% 被当成中文）。
@@ -412,6 +412,7 @@ object ModelCatalog {
             Lang.HI -> ASR_HI
             Lang.MS -> ASR_OMNI_300M
             Lang.LO -> ASR_LO
+            Lang.AR -> ASR_OMNI_300M
         }
         QualityTier.HIGH -> when (lang) {
             Lang.ZH -> ASR_SENSEVOICE
@@ -423,6 +424,7 @@ object ModelCatalog {
             Lang.HI -> ASR_HI
             Lang.MS -> ASR_OMNI_1B
             Lang.LO -> ASR_LO
+            Lang.AR -> ASR_OMNI_1B
         }
     }
 
@@ -449,7 +451,7 @@ object ModelCatalog {
      */
     fun ttsPackFor(lang: Lang): ModelPack? = when (lang) {
         // 马来语：Supertonic 没有马来语，按印尼语（id）念，回听错误率 7.5%（MMS 马来语 24.5%）
-        Lang.EN, Lang.JA, Lang.VI, Lang.KO, Lang.HI, Lang.MS -> TTS_SUPERTONIC
+        Lang.EN, Lang.JA, Lang.VI, Lang.KO, Lang.HI, Lang.MS, Lang.AR -> TTS_SUPERTONIC
         Lang.ZH -> TTS_ZH
         Lang.TH -> null
         Lang.LO -> TTS_LO_MMS

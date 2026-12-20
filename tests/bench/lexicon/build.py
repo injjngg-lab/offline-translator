@@ -19,7 +19,7 @@ import os
 from pathlib import Path
 
 D = Path(__file__).resolve().parent
-LANGS = [l for l in ("zh", "en", "ja", "vi", "th", "ko", "lo", "hi", "ms") if (D / f"{l}.json").exists()]
+LANGS = [l for l in ("zh", "en", "ja", "vi", "th", "ko", "lo", "hi", "ms", "ar") if (D / f"{l}.json").exists()]
 
 # 首选译法改成更自然的口语词（这些词作触发词有歧义，但作为"译成什么"没问题）
 PREFER = {
@@ -82,6 +82,10 @@ BLOCKERS = {"th": [
             # D-011（真人播客）：药材名 dâm dương hoắc（淫羊藿）里的 dâm 被当成“淫荡”
             "vi": ["tình nguyện", "dâm dương hoắc"],
             # 12-15（D-005）：ສີ້ນ…（ສິ້ນ 的另一种写法：结束、部分、浪费、商品……）里碰巧有 ສີ້
+            # 阿拉伯语按整词抹（见 adult_lexicon._prep）：圣母/处女座（العذراء）、习语 بلغ السيل الزبى（忍无可忍）；
+            # 字幕里的人名、品牌拼出 ال/ب/ل/و + كس、ب + انيك：Alex（ألكس）、Starbucks（ستار بكس）、Lex、Walkers、panic（بانيك）、كسكن（像住宅）
+            "ar": ["مريم العذراء", "السيدة العذراء", "برج العذراء", "كنيسة العذراء", "العذراء مريم", "السيل الزبى",
+                   "الكس", "بكس", "لكس", "والكس", "كسكن", "بانيك"],
             "lo": ["ສີ້ນສຸດ", "ສີ້ນສ່ວນ", "ສີ້ນເປືອງ", "ສີ້ນຄ້າ", "ສີ້ນເຊີງ", "ສີ້ນໄຫມ", "ສີ້ນໄໝ", "ສີ້ນຝ້າ", "ສີ້ນຜືນ", "ສີ້ນປີ", "ສີ້ນລົມ", "ສີ້ງ",
                    # 12-15（D-006）：绝望（ສີ້ນຫວັງ/ສິ້ນຫວັງ）、钾（ໂປແຕດຊຽມ 里有 ແຕດ）、石头/水坝名/箱子（ຫີນ、ຫີບ 里有 ຫີ）、
                    # 水管爆裂（ນ້ຳແຕກ）、糖果（ລູກອົມ 里有 ອົມ）
@@ -160,7 +164,7 @@ SPLIT_KEEP = {"hard-ons", "อวัยวะเพศแข็งตัว", "�
 
 
 def split_compounds(concepts):
-    word = {"en", "vi", "ms"}
+    word = {"en", "vi", "ms", "ar"}
     dropped = []
     for l in LANGS:
         trig = [(f.lower(), c["id"]) for c in concepts for f in c["forms"].get(l, []) if not f.startswith("~")]

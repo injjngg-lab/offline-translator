@@ -35,7 +35,7 @@ def main():
         "it costs 640 dollars at 640", "Room 1208 at 945 sharp", "until 1260 and", "at 0745",
     ]
     cleanup = []
-    for lang in ("zh", "en", "ja", "ko", "vi", "th", "hi", "ms"):
+    for lang in ("zh", "en", "ja", "ko", "vi", "th", "hi", "ms", "ar"):
         src = HERE / f"scripts/{lang}.jsonl"
         if not src.exists():
             src = ROOT / f"tests/asian4/scripts/{lang}.jsonl"
@@ -53,13 +53,13 @@ def main():
                 for last in (None, a, b):
                     pick.append({"code": c, "text": t, "a": a, "b": b, "last": last, "out": ac.pick_lang(c, t, a, b, last)})
     whisper = []
-    for a, b in [("zh", "hi"), ("zh", "ms"), ("zh", "lo"), ("en", "hi"), ("th", "ms"), ("hi", "ms")]:
-        for c in ["hi", "ur", "ms", "id", "jw", "lo", "th", "zh", "yue", "en", "ja", "vi", "ko", "fr", ""]:
+    for a, b in [("zh", "hi"), ("zh", "ms"), ("zh", "lo"), ("en", "hi"), ("th", "ms"), ("hi", "ms"), ("zh", "ar"), ("en", "ar"), ("ar", "hi")]:
+        for c in ["hi", "ur", "ms", "id", "jw", "lo", "th", "zh", "yue", "en", "ja", "vi", "ko", "fr", "ar", "fa", "he", ""]:
             for last in (None, a, b):
                 whisper.append({"code": c, "a": a, "b": b, "last": last, "out": ac.pick_lang_whisper(c, a, b, last)})
     checked = []   # D-006L：中文 + 老挝/印地/马来，Whisper 说别的语言时再问 SenseVoice
-    for a, b in [("zh", "hi"), ("zh", "lo"), ("lo", "zh"), ("zh", "ms"), ("en", "hi"), ("zh", "th"), ("hi", "ms")]:
-        for c in ["hi", "ur", "lo", "th", "km", "vi", "ms", "id", "zh", "yue", "en", "ja", "ko", "fr", ""]:
+    for a, b in [("zh", "hi"), ("zh", "lo"), ("lo", "zh"), ("zh", "ms"), ("en", "hi"), ("zh", "th"), ("hi", "ms"), ("zh", "ar"), ("ar", "zh")]:
+        for c in ["hi", "ur", "lo", "th", "km", "vi", "ms", "id", "zh", "yue", "en", "ja", "ko", "fr", "ar", "fa", ""]:
             for sv in ["<|zh|>", "<|yue|>", "<|en|>", "<|ko|>", "<|nospeech|>", ""]:
                 for last in (None, a):
                     checked.append({"code": c, "sv": sv, "a": a, "b": b, "last": last, "need": ac.needs_sv_check(c, a, b),
@@ -77,7 +77,8 @@ def main():
     for lang, a, b in [("en", "manager", "ger and I left"), ("en", "tonight", "night we go"), ("en", "Hello.", "how are you"),
                        ("en", "Wait,", "what"), ("zh", "我们走吧。", "现在就走"), ("zh", "你好？", "在吗"), ("ja", "そうだね", "行こう"),
                        ("th", "สวัสดีครับ", "ไปไหน"), ("vi", "Xin chào.", "bạn khỏe không"), ("hi", "नमस्ते।", "कैसे हो"),
-                       ("ms", "Okay lah", "jom"), ("en", "", "x"), ("en", "x", "")]:
+                       ("ms", "Okay lah", "jom"), ("en", "", "x"), ("en", "x", ""),
+                       ("ar", "مرحبا.", "كيف حالك"), ("ar", "وين أنت؟", "تعال"), ("ar", "لو سمحت،", "وين المترو")]:
         joins.append({"lang": lang, "a": a, "b": b, "out": ac.join_two(a, b, lang)})
     # D-007L：粗估信噪比（老挝语安静时换模型）。信号按公式生成，Kotlin 测试用同一公式造同样的数（float32）
     import numpy as np
