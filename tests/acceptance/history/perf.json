@@ -1265,11 +1265,21 @@
     "asr_ar_rtf": {
      "value": 0.365,
      "unit": "rtf",
-     "note": "Cohere Transcribe Arabic int8，arabic-bench 方言集"
+     "note": "Cohere Transcribe Arabic int8 不加截断重解（被截掉后半句，方言 51.1%），arabic-bench 方言集"
     },
     "lid_ar_whisper_base_acc": {
      "value": 96,
      "unit": "%"
+    },
+    "asr_ar_rtf_fixed_old": {
+     "value": 0.651,
+     "unit": "rtf",
+     "note": "Cohere Transcribe Arabic 加截断重解（方言 41.0%）"
+    },
+    "asr_ar_rtf_after": {
+     "value": 0.431,
+     "unit": "rtf",
+     "note": "换 Cohere Transcribe 2.0 + 截断重解（方言 39.4%、FLEURS 4.4%）；评测里几乎每句都重解，App 按真词元数只在被截时重解"
     }
    }
   }

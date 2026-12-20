@@ -4,18 +4,12 @@
 
 | 模型 | 日常口语（加权） | fleurs | casa-Egypt | casa-Jordan | casa-Palestine | casa-UAE | casa-Morocco | sada |
 |---|---|---|---|---|---|---|---|---|
-| Cohere Transcribe Arabic（int8）+ 截断重解 | **52.4%** · 字 17.8% · 实时率 0.725 |  |  |  |  |  | **52.4%** · 字 17.8% · 3.25s · 0.725 |  |
+| Cohere Transcribe Arabic（int8）+ 截断重解 | **41.0%** · 字 17.0% · 实时率 0.651 | **5.9%** · 字 3.7% · 5.50s · 0.513 | **39.0%** · 字 21.9% · 2.25s · 0.679 | **26.5%** · 字 6.9% · 2.66s · 0.624 | **39.2%** · 字 12.4% · 2.99s · 0.611 | **47.8%** · 字 17.1% · 2.54s · 0.571 | **52.9%** · 字 17.9% · 3.77s · 0.841 | **40.4%** · 字 25.8% · 2.80s · 0.580 |
 
 ## 加载与失败记录
 
-- Cohere Transcribe Arabic（int8）+ 截断重解 加载 4.2s（cohere-ar）
-- Cohere Transcribe Arabic（int8）+ 截断重解 fleurs 失败：UnicodeDecodeError: 'utf-8' codec can't decode byte 0xd8 in position 0: unexpected end of data
-- Cohere Transcribe Arabic（int8）+ 截断重解 casa-Egypt 失败：UnicodeDecodeError: 'utf-8' codec can't decode byte 0xd8 in position 0: unexpected end of data
-- Cohere Transcribe Arabic（int8）+ 截断重解 casa-Jordan 失败：UnicodeDecodeError: 'utf-8' codec can't decode byte 0xd8 in position 0: unexpected end of data
-- Cohere Transcribe Arabic（int8）+ 截断重解 casa-Palestine 失败：UnicodeDecodeError: 'utf-8' codec can't decode byte 0xd8 in position 0: unexpected end of data
-- Cohere Transcribe Arabic（int8）+ 截断重解 casa-UAE 失败：UnicodeDecodeError: 'utf-8' codec can't decode byte 0xda in position 0: unexpected end of data
-- Cohere Transcribe Arabic（int8）+ 截断重解 sada 失败：UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe2 in position 0: unexpected end of data
-- Cohere Transcribe Arabic（int8）+ 截断重解：被截断重解 118 次 / 142 句
+- Cohere Transcribe Arabic（int8）+ 截断重解 加载 4.3s（cohere-ar）
+- Cohere Transcribe Arabic（int8）+ 截断重解：被截断重解 414 次 / 421 句
 - SenseVoice 语种判断失败：本作业不测语种判断（NO_LID）
 
 ## 示例（每个测试集第 1 句）
@@ -27,7 +21,7 @@
 - Cohere Transcribe Arabic（int8）+ 截断重解：لا حول ولا قوة ده انا مش سامع حاجة مش سامع حاجة وانت عارف يا معلم كويس
 
 **casa-Jordan** 参考：ول علي وعلى بختي ما في ناس تهتم فيي ولا بمستقبلي عشان انا يتيم انا عارف
-- Cohere Transcribe Arabic（int8）+ 截断重解：ولا علي ولا بختي مافي ناس مهتم فيي ولا في مستقبلي عشان انا يتيم انا عارف
+- Cohere Transcribe Arabic（int8）+ 截断重解：ولا علي ولا بختي مافي ناس بيهتم فيي ولا في مستقبلي .. عشان انا يتيم انا عارف
 
 **casa-Palestine** 参考：هاظا بتسلمو لعمك أبو جبر تسليم اليد، و بتقلو وزارة الحكم المحلي قررت تحويل المشاريع من كفر اللوز لإم الحيطان
 - Cohere Transcribe Arabic（int8）+ 截断重解：هذا بتسلموا لعمك ابو جبر تسليم اليد وبتقوله وزاره الحكم المحلي قررت تحويل المشاريع من كفر اللوز لام الحيطان
@@ -41,4 +35,4 @@
 **sada** 参考：الديرة نت الديرة دوت الديرة نت الديرة نت
 - Cohere Transcribe Arabic（int8）+ 截断重解：الديرة
 
-CPU：4 核；sherpa-onnx 2.0.4；运行 https://github.com/injjngg-lab/offline-translator/actions/runs/50612059452（提交 dbed177）
+CPU：4 核；sherpa-onnx 2.0.4；运行 https://github.com/injjngg-lab/offline-translator/actions/runs/50613525771（提交 c13805c）

@@ -4,14 +4,22 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
-| 2026-12-20 10:25 | arabic-bench | [items-asr-cohere-ar-pad.jsonl.gz](arabic-bench/items-asr-cohere-ar-pad.jsonl.gz) | 逐条结果 | 59 KB |
-| 2026-12-20 10:25 | arabic-bench | [report-asr-cohere-ar-pad.md](arabic-bench/report-asr-cohere-ar-pad.md) | 报告 | 4 KB |
-| 2026-12-20 10:24 | arabic-bench | [items-asr-sirocco-int8-pad.jsonl.gz](arabic-bench/items-asr-sirocco-int8-pad.jsonl.gz) | 逐条结果 | 30 KB |
-| 2026-12-20 10:24 | arabic-bench | [report-asr-sirocco-int8-pad.md](arabic-bench/report-asr-sirocco-int8-pad.md) | 报告 | 5 KB |
-| 2026-12-20 10:19 | arabic-bench | [items-asr-cohere2-full-pad.jsonl.gz](arabic-bench/items-asr-cohere2-full-pad.jsonl.gz) | 逐条结果 | 29 KB |
-| 2026-12-20 10:19 | arabic-bench | [report-asr-cohere2-full-pad.md](arabic-bench/report-asr-cohere2-full-pad.md) | 报告 | 5 KB |
-| 2026-12-20 10:18 | arabic-bench | [items-asr-sporer-nano-pad.jsonl.gz](arabic-bench/items-asr-sporer-nano-pad.jsonl.gz) | 逐条结果 | 29 KB |
-| 2026-12-20 10:18 | arabic-bench | [report-asr-sporer-nano-pad.md](arabic-bench/report-asr-sporer-nano-pad.md) | 报告 | 5 KB |
+| 2026-12-20 11:07 | arabic-bench | [items-asr-sirocco-int8-pad.jsonl.gz](arabic-bench/items-asr-sirocco-int8-pad.jsonl.gz) | 逐条结果 | 174 KB |
+| 2026-12-20 11:07 | arabic-bench | [report-asr-sirocco-int8-pad.md](arabic-bench/report-asr-sirocco-int8-pad.md) | 报告 | 4 KB |
+| 2026-12-20 10:55 | arabic-bench | [items-asr-cohere-ar-pad.jsonl.gz](arabic-bench/items-asr-cohere-ar-pad.jsonl.gz) | 逐条结果 | 172 KB |
+| 2026-12-20 10:55 | arabic-bench | [report-asr-cohere-ar-pad.md](arabic-bench/report-asr-cohere-ar-pad.md) | 报告 | 4 KB |
+| 2026-12-20 10:47 | arabic-bench | [items-asr-cohere2-full-pad.jsonl.gz](arabic-bench/items-asr-cohere2-full-pad.jsonl.gz) | 逐条结果 | 178 KB |
+| 2026-12-20 10:47 | arabic-bench | [report-asr-cohere2-full-pad.md](arabic-bench/report-asr-cohere2-full-pad.md) | 报告 | 4 KB |
+| 2026-12-20 10:40 | arabic-bench | [items-asr-sporer-nano-pad.jsonl.gz](arabic-bench/items-asr-sporer-nano-pad.jsonl.gz) | 逐条结果 | 176 KB |
+| 2026-12-20 10:40 | arabic-bench | [report-asr-sporer-nano-pad.md](arabic-bench/report-asr-sporer-nano-pad.md) | 报告 | 4 KB |
+| 2026-12-20 10:25 | arabic-bench | [items-asr-cohere-ar-pad.jsonl.gz@20261220T1025](arabic-bench/items-asr-cohere-ar-pad.jsonl.gz@20261220T1025)（旧版本） | 逐条结果 | 59 KB |
+| 2026-12-20 10:25 | arabic-bench | [report-asr-cohere-ar-pad.md@20261220T1025](arabic-bench/report-asr-cohere-ar-pad.md@20261220T1025)（旧版本） | 报告 | 4 KB |
+| 2026-12-20 10:24 | arabic-bench | [items-asr-sirocco-int8-pad.jsonl.gz@20261220T1024](arabic-bench/items-asr-sirocco-int8-pad.jsonl.gz@20261220T1024)（旧版本） | 逐条结果 | 30 KB |
+| 2026-12-20 10:24 | arabic-bench | [report-asr-sirocco-int8-pad.md@20261220T1024](arabic-bench/report-asr-sirocco-int8-pad.md@20261220T1024)（旧版本） | 报告 | 5 KB |
+| 2026-12-20 10:19 | arabic-bench | [items-asr-cohere2-full-pad.jsonl.gz@20261220T1019](arabic-bench/items-asr-cohere2-full-pad.jsonl.gz@20261220T1019)（旧版本） | 逐条结果 | 29 KB |
+| 2026-12-20 10:19 | arabic-bench | [report-asr-cohere2-full-pad.md@20261220T1019](arabic-bench/report-asr-cohere2-full-pad.md@20261220T1019)（旧版本） | 报告 | 5 KB |
+| 2026-12-20 10:18 | arabic-bench | [items-asr-sporer-nano-pad.jsonl.gz@20261220T1018](arabic-bench/items-asr-sporer-nano-pad.jsonl.gz@20261220T1018)（旧版本） | 逐条结果 | 29 KB |
+| 2026-12-20 10:18 | arabic-bench | [report-asr-sporer-nano-pad.md@20261220T1018](arabic-bench/report-asr-sporer-nano-pad.md@20261220T1018)（旧版本） | 报告 | 5 KB |
 | 2026-12-20 10:08 | arabic-bench | [items-asr-sirocco-onnx-fp32.jsonl.gz](arabic-bench/items-asr-sirocco-onnx-fp32.jsonl.gz) | 逐条结果 | 160 KB |
 | 2026-12-20 10:08 | arabic-bench | [items-asr-sirocco-onnx-int8.jsonl.gz](arabic-bench/items-asr-sirocco-onnx-int8.jsonl.gz) | 逐条结果 | 167 KB |
 | 2026-12-20 10:08 | arabic-bench | [report-asr-sirocco-onnx-fp32.md](arabic-bench/report-asr-sirocco-onnx-fp32.md) | 报告 | 3 KB |

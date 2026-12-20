@@ -754,7 +754,13 @@
  },
  "arabic-bench/items-asr-cohere-ar-pad.jsonl": {
   "file": "items-asr-cohere-ar-pad.jsonl.gz",
+  "size": 172333,
+  "updated_at": "2026-12-20T10:55:05Z"
+ },
+ "arabic-bench/items-asr-cohere-ar-pad.jsonl@20261220T1025": {
+  "file": "items-asr-cohere-ar-pad.jsonl.gz@20261220T1025",
   "size": 59230,
+  "superseded": true,
   "updated_at": "2026-12-20T10:25:13Z"
  },
  "arabic-bench/items-asr-cohere-ar.jsonl": {
@@ -779,7 +785,13 @@
  },
  "arabic-bench/items-asr-cohere2-full-pad.jsonl": {
   "file": "items-asr-cohere2-full-pad.jsonl.gz",
+  "size": 178010,
+  "updated_at": "2026-12-20T10:47:34Z"
+ },
+ "arabic-bench/items-asr-cohere2-full-pad.jsonl@20261220T1019": {
+  "file": "items-asr-cohere2-full-pad.jsonl.gz@20261220T1019",
   "size": 29242,
+  "superseded": true,
   "updated_at": "2026-12-20T10:19:58Z"
  },
  "arabic-bench/items-asr-cohere2-full.jsonl": {
@@ -819,7 +831,13 @@
  },
  "arabic-bench/items-asr-sirocco-int8-pad.jsonl": {
   "file": "items-asr-sirocco-int8-pad.jsonl.gz",
+  "size": 174613,
+  "updated_at": "2026-12-20T11:07:26Z"
+ },
+ "arabic-bench/items-asr-sirocco-int8-pad.jsonl@20261220T1024": {
+  "file": "items-asr-sirocco-int8-pad.jsonl.gz@20261220T1024",
   "size": 30384,
+  "superseded": true,
   "updated_at": "2026-12-20T10:24:21Z"
  },
  "arabic-bench/items-asr-sirocco-onnx-fp32.jsonl": {
@@ -861,7 +879,13 @@
  },
  "arabic-bench/items-asr-sporer-nano-pad.jsonl": {
   "file": "items-asr-sporer-nano-pad.jsonl.gz",
+  "size": 176118,
+  "updated_at": "2026-12-20T10:40:26Z"
+ },
+ "arabic-bench/items-asr-sporer-nano-pad.jsonl@20261220T1018": {
+  "file": "items-asr-sporer-nano-pad.jsonl.gz@20261220T1018",
   "size": 29030,
+  "superseded": true,
   "updated_at": "2026-12-20T10:18:20Z"
  },
  "arabic-bench/items-asr-wturbo-ar.jsonl": {
@@ -898,7 +922,13 @@
  },
  "arabic-bench/report-asr-cohere-ar-pad.md": {
   "file": "report-asr-cohere-ar-pad.md",
+  "size": 4073,
+  "updated_at": "2026-12-20T10:55:04Z"
+ },
+ "arabic-bench/report-asr-cohere-ar-pad.md@20261220T1025": {
+  "file": "report-asr-cohere-ar-pad.md@20261220T1025",
   "size": 4820,
+  "superseded": true,
   "updated_at": "2026-12-20T10:25:13Z"
  },
  "arabic-bench/report-asr-cohere-ar.md": {
@@ -923,7 +953,13 @@
  },
  "arabic-bench/report-asr-cohere2-full-pad.md": {
   "file": "report-asr-cohere2-full-pad.md",
+  "size": 4310,
+  "updated_at": "2026-12-20T10:47:34Z"
+ },
+ "arabic-bench/report-asr-cohere2-full-pad.md@20261220T1019": {
+  "file": "report-asr-cohere2-full-pad.md@20261220T1019",
   "size": 5234,
+  "superseded": true,
   "updated_at": "2026-12-20T10:19:58Z"
  },
  "arabic-bench/report-asr-cohere2-full.md": {
@@ -963,7 +999,13 @@
  },
  "arabic-bench/report-asr-sirocco-int8-pad.md": {
   "file": "report-asr-sirocco-int8-pad.md",
+  "size": 4205,
+  "updated_at": "2026-12-20T11:07:25Z"
+ },
+ "arabic-bench/report-asr-sirocco-int8-pad.md@20261220T1024": {
+  "file": "report-asr-sirocco-int8-pad.md@20261220T1024",
   "size": 5047,
+  "superseded": true,
   "updated_at": "2026-12-20T10:24:21Z"
  },
  "arabic-bench/report-asr-sirocco-onnx-fp32.md": {
@@ -1005,7 +1047,13 @@
  },
  "arabic-bench/report-asr-sporer-nano-pad.md": {
   "file": "report-asr-sporer-nano-pad.md",
+  "size": 4274,
+  "updated_at": "2026-12-20T10:40:26Z"
+ },
+ "arabic-bench/report-asr-sporer-nano-pad.md@20261220T1018": {
+  "file": "report-asr-sporer-nano-pad.md@20261220T1018",
   "size": 5165,
+  "superseded": true,
   "updated_at": "2026-12-20T10:18:20Z"
  },
  "arabic-bench/report-asr-wturbo-ar.md": {

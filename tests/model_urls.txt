@@ -1,5 +1,5 @@
 # 模型包 id <TAB> 下载地址。App 的 ModelCatalog（标准档 allPacks）必须与此一致（单元测试会检查），自动化测试也从这里下载。
-# 高质量档的大模型（几百 MB 起）、可选的泰语 MMS 朗读包（tts-th-mms）和阿拉伯语识别 Cohere（asr-ar-cohere，2.9 GB）不放进 CI。
+# 高质量档的大模型（几百 MB 起）、可选的泰语 MMS 朗读包（tts-th-mms）和阿拉伯语识别 Cohere 2.0（asr-ar-cohere2，2.2 GB）不放进 CI。
 # 可选第三列 = 测试替身地址：正式文件还没传到发布页时 prepare_models.sh 先下替身（存成正式文件名，并留 .fallback 标记、每次打印警告）。
 # 正式文件传好后删掉第三列（清单一变，CI 的模型缓存就会重新下载）。
 vad	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx

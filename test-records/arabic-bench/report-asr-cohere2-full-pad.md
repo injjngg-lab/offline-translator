@@ -4,19 +4,12 @@
 
 | 模型 | 日常口语（加权） | fleurs | casa-Egypt | casa-Jordan | casa-Palestine | casa-UAE | casa-Morocco | sada |
 |---|---|---|---|---|---|---|---|---|
-| Cohere Transcribe 2.0（sakurasui v1 接口）+ 截断重解 |  |  |  |  |  |  |  |  |
+| Cohere Transcribe 2.0（sakurasui v1 接口）+ 截断重解 | **39.4%** · 字 13.8% · 实时率 0.431 | **4.4%** · 字 2.7% · 3.46s · 0.323 | **43.5%** · 字 21.6% · 1.62s · 0.489 | **22.9%** · 字 4.2% · 1.70s · 0.400 | **37.5%** · 字 10.7% · 1.90s · 0.389 | **43.6%** · 字 12.3% · 1.69s · 0.381 | **54.2%** · 字 17.5% · 2.49s · 0.557 | **34.6%** · 字 16.7% · 1.78s · 0.370 |
 
 ## 加载与失败记录
 
-- Cohere Transcribe 2.0（sakurasui v1 接口）+ 截断重解 加载 7.8s（cohere2-full）
-- Cohere Transcribe 2.0（sakurasui v1 接口）+ 截断重解 fleurs 失败：UnicodeDecodeError: 'utf-8' codec can't decode byte 0xd8 in position 0: unexpected end of data
-- Cohere Transcribe 2.0（sakurasui v1 接口）+ 截断重解 casa-Egypt 失败：UnicodeDecodeError: 'utf-8' codec can't decode byte 0xd8 in position 0: unexpected end of data
-- Cohere Transcribe 2.0（sakurasui v1 接口）+ 截断重解 casa-Jordan 失败：UnicodeDecodeError: 'utf-8' codec can't decode byte 0xd8 in position 0: unexpected end of data
-- Cohere Transcribe 2.0（sakurasui v1 接口）+ 截断重解 casa-Palestine 失败：UnicodeDecodeError: 'utf-8' codec can't decode byte 0xd8 in position 0: unexpected end of data
-- Cohere Transcribe 2.0（sakurasui v1 接口）+ 截断重解 casa-UAE 失败：UnicodeDecodeError: 'utf-8' codec can't decode byte 0xd8 in position 0: unexpected end of data
-- Cohere Transcribe 2.0（sakurasui v1 接口）+ 截断重解 casa-Morocco 失败：UnicodeDecodeError: 'utf-8' codec can't decode byte 0xd8 in position 0: unexpected end of data
-- Cohere Transcribe 2.0（sakurasui v1 接口）+ 截断重解 sada 失败：UnicodeDecodeError: 'utf-8' codec can't decode byte 0xd8 in position 0: unexpected end of data
-- Cohere Transcribe 2.0（sakurasui v1 接口）+ 截断重解：被截断重解 54 次 / 72 句
+- Cohere Transcribe 2.0（sakurasui v1 接口）+ 截断重解 加载 7.9s（cohere2-full）
+- Cohere Transcribe 2.0（sakurasui v1 接口）+ 截断重解：被截断重解 431 次 / 421 句
 - SenseVoice 语种判断失败：本作业不测语种判断（NO_LID）
 
 ## 示例（每个测试集第 1 句）
@@ -37,9 +30,9 @@
 - Cohere Transcribe 2.0（sakurasui v1 接口）+ 截断重解：أبوي الله يهداك، أي سقراط اللي إنت تقول عليه هذا؟ هذا مال شحاتين؟ أبوي هذه حفيدتك الوحيدة تجيب لها تشذيش هالذوق.
 
 **casa-Morocco** 参考：فراسك أماما كون مهدي بقا ساكن معانا فالدار كون شديت الباك شحال هادي من نهار مشا عند الجيلالي مابقيتش كانعرف نقرا حيت هو لي كان كايشرحليا كلشي
-- Cohere Transcribe 2.0（sakurasui v1 接口）+ 截断重解：فراسك أماما كون مهدي بقى ساكن معانا فالدار كون شديت الباك شحال هادي من نهار مشى عند جيلال لي مبقيتش كنعرف نقرا حيت هو لي كان كيشرح لي كلشي
+- Cohere Transcribe 2.0（sakurasui v1 接口）+ 截断重解：فراسك أماما كون مهدي بقى ساكن معانا فالدار كون شديت الباك شحال هادي من نهار مشى عند جيلالي مبقتش كنعرف نقرا حيت هو لي كان كيشرح ليا كلشي
 
 **sada** 参考：الديرة نت الديرة دوت الديرة نت الديرة نت
 - Cohere Transcribe 2.0（sakurasui v1 接口）+ 截断重解：الدين الدين الإسلامي دون الدين الإسلامي دون الدين الإسلامي
 
-CPU：4 核；sherpa-onnx 2.0.4；运行 https://github.com/injjngg-lab/offline-translator/actions/runs/50612059452（提交 dbed177）
+CPU：4 核；sherpa-onnx 2.0.4；运行 https://github.com/injjngg-lab/offline-translator/actions/runs/50613525771（提交 c13805c）

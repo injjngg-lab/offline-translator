@@ -166,20 +166,21 @@ object ModelCatalog {
     )
 
     /**
-     * 阿拉伯语（两档相同，D-001A 12-20）：Cohere Transcribe Arabic 07-2026（2B，FastConformer 编码器 + 轻量解码器，Apache-2.0），
-     * sherpa-onnx 的 Cohere Transcribe 格式 int8（社区转换 alkaoudabdullah/sherpa-onnx-cohere-transcribe-arabic-int8，
-     * 编码器权重在外置的 encoder.int8.onnx.data 里，文件名必须原样）。真人录音实测（arabic-bench，每集 60 句，CI 4 线程）：
-     * 方言对白（Casablanca 埃及/约旦/巴勒斯坦/阿联酋/摩洛哥 + SADA 沙特）按词错误率 51.1%、标准语朗读 FLEURS 11.0%，
-     * 都是候选里最低（Cohere 14 语 57.7/13.8、Omnilingual 1B 64.8/14.8、Whisper turbo 69.3/15.2、Qwen3 72.2/29.3、
-     * Omnilingual 300M 74.3/24.5）；实时率 0.37，只比 Omnilingual 1B（0.30）慢约 20%，所以两档都用它（R32：差距大就用最合适的）。
-     * 单个文件超过 GitHub release 2 GB 上限，不能转存到 model-mirror，直接从 Hugging Face 下载（同老挝语翻译模型）。
+     * 阿拉伯语（两档相同，D-001A 12-20）：Cohere Transcribe 2.0（2B，Apache-2.0），社区转成 sherpa-onnx 2.0.4 能跑的
+     * Cohere v1 接口 int8（sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8，权重在外置 .onnx.data 里，文件名必须原样）。
+     * sherpa 解码每秒最多出 6 个词元会截掉阿拉伯语后半句，App 用 [com.offlinetranslator.app.asr.CohereCap] 补底噪重解。
+     * 真人录音实测（arabic-bench，每集 60 句，CI 4 线程，都加截断重解）：方言对白（Casablanca 埃及/约旦/巴勒斯坦/阿联酋/摩洛哥
+     * + SADA 沙特）按词错误率 **39.4%**、标准语朗读 FLEURS **4.4%**、实时率 0.43；对照 Cohere Transcribe Arabic（原先用的）
+     * 41.0% / 5.9% / 0.65、Sirocco-ASR-v1 自己转的 int8 42.0% / 6.7% / 1.03、Cohere 2.0 Nano 44.4% / 6.3% / 0.28。
+     * 没加重解时各家都被截（Cohere Arabic 51.1%），第一批选型数字作废。换了包 id（asr-ar-cohere2），免得和旧包的
+     * encoder.int8.onnx 混在一个目录（findOnnx 先找 .int8.onnx）。
      */
-    private const val HF_COHERE_AR = "https://huggingface.co/alkaoudabdullah/sherpa-onnx-cohere-transcribe-arabic-int8/resolve/main/"
+    private const val HF_COHERE2 = "https://huggingface.co/sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8/resolve/main/"
     val ASR_AR_COHERE = ModelPack(
-        "asr-ar-cohere", "语音识别：阿拉伯语（Cohere Transcribe Arabic 2B）", 2890,
-        listOf("encoder.int8.onnx", "encoder.int8.onnx.data", "decoder.int8.onnx", "tokens.txt")
-            .map { RemoteFile(HF_COHERE_AR + it, false, it) },
-        note = "模型许可 Apache-2.0（CohereLabs/cohere-transcribe-arabic-07-2026）",
+        "asr-ar-cohere2", "语音识别：阿拉伯语（Cohere Transcribe 2.0）", 2150,
+        listOf("encoder.onnx", "encoder.onnx.data", "decoder.onnx", "decoder.onnx.data", "tokens.txt")
+            .map { RemoteFile(HF_COHERE2 + it, false, it) },
+        note = "模型许可 Apache-2.0（CohereLabs/cohere-transcribe-2.0，sherpa 格式由 sakurasui 转换）",
     )
 
     /**
@@ -482,7 +483,7 @@ object ModelCatalog {
      * 按档位选识别模型（按 FLEURS 真人录音实测结果）：
      * - STANDARD：中/韩 = SenseVoice，英 = VoxNexus 24M（D-010L），日 = HAAS 日语，越南语 = Zipformer 30M，泰语 = Zipformer 泰语；
      * - HIGH：中 = Qwen3-ASR（安静时 SenseVoice，D-011L），韩 = SenseVoice，英 = Parakeet TDT 0.6B v2，日、越南语、泰语同标准档。
-     * - 阿拉伯语两档都用 Cohere Transcribe Arabic（[ASR_AR_COHERE]）。
+     * - 阿拉伯语两档都用 Cohere Transcribe 2.0（[ASR_AR_COHERE]）。
      * 韩语 2026-12-15 从 Moonshine tiny 改成 SenseVoice（整链路测试真人录音：干净 8.8% vs 9.2%，手机外放 19.9% vs 60.5%，
      * 真实噪声 31.3% vs 68.0%；连说 4 句的长段 9.5% vs 11.3%，没有整句漏。Moonshine 一有底噪就大量乱出字）。
      * SenseVoice 本来就要下载（中文和自动判断语种都用它），韩语不用再多下 49 MB。
