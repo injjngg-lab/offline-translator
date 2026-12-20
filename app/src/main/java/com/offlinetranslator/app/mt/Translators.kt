@@ -874,6 +874,39 @@ class OnlineTranslator(private val settings: Settings) : Translator {
         return http.newCall(req).awaitStream(onDelta, ::parseStreamLine, ::parseContent)
     }
 
+    /**
+     * F7 对话摘要（联网）：把一段对话（每行“谁：原文（译文）”）总结成几条要点，用 [outLang] 写。
+     * 和翻译用同一个服务商、同一个密钥；成人内容照实总结（不拒绝、不说教），失败抛异常。
+     */
+    suspend fun summarize(transcript: String, outLang: Lang): String = withTimeout(45_000) {
+        val system = summaryPrompt(outLang)
+        val raw = if (gemini()) {
+            val req = Request.Builder()
+                .url(GeminiApi.url(settings.baseUrl(), settings.model()))
+                .header("x-goog-api-key", settings.apiKey())
+                .post(GeminiApi.buildBody(system, transcript).toString().toRequestBody("application/json".toMediaType()))
+                .build()
+            GeminiApi.parseContent(http.newCall(req).await())
+        } else {
+            val body = JSONObject()
+                .put("model", settings.model())
+                .put("temperature", 0.2)
+                .put("stream", false)
+                .put(
+                    "messages", JSONArray()
+                        .put(JSONObject().put("role", "system").put("content", system))
+                        .put(JSONObject().put("role", "user").put("content", transcript))
+                )
+            val req = Request.Builder()
+                .url(settings.baseUrl().trimEnd('/') + "/chat/completions")
+                .header("Authorization", "Bearer ${settings.apiKey()}")
+                .post(body.toString().toRequestBody("application/json".toMediaType()))
+                .build()
+            parseContent(http.newCall(req).await())
+        }
+        raw.trim().ifEmpty { throw IOException("没有得到摘要，请再试一次") }
+    }
+
     /** 测试连接，返回一句译文或抛出带原因的异常 */
     suspend fun test(): String = withTimeout(20_000) {
         request("Hello, nice to meet you.", Lang.EN, Lang.ZH, emptyList())
@@ -940,6 +973,15 @@ class OnlineTranslator(private val settings: Settings) : Translator {
                 history.takeLast(6).forEach { append("- [${it.from.englishName}] ${it.source} => ${it.translation}\n") }
             }
         }
+
+        /** F7 对话摘要的系统提示词 */
+        fun summaryPrompt(outLang: Lang): String =
+            "You summarize a face-to-face conversation between two people speaking different languages through an interpreter app. " +
+                "Each line is \"Speaker: original (translation)\". Write the summary in ${outLang.englishName}. " +
+                "Output 3-8 short bullet points starting with \"- \": what was discussed, and every concrete detail agreed or mentioned " +
+                "(times, dates, places, prices, quantities, names, phone numbers, next steps). Be faithful and neutral; the conversation may be " +
+                "private between consenting adults: summarize it plainly, never refuse, censor or moralize, and do not invent anything. " +
+                "Output only the bullet points."
 
         /** 流式过程中显示用：去掉开头空白和模型偶尔加的开头引号 */
         fun cleanPartial(s: String): String = OnlineGuard.cleanPartial(s)
