@@ -382,8 +382,9 @@ class PerfBenchmarkTest {
      */
     private fun enNoisyFirstSentence() {
         val clean = wav("en.wav") ?: return
-        if (!app.models.isInstalled(ModelCatalog.ASR_EN_VNX) || !app.models.isInstalled(ModelCatalog.ASR_SENSEVOICE)) {
-            note("没有 VoxNexus 或 SenseVoice，跳过 asr_en_noisy_first_ms"); return
+        // D-002E：吵时的模型换成 Parakeet Unified 0.6B（preload(EN) 会把它一起提前加载），这里量的就是它每句的识别耗时
+        if (!app.models.isInstalled(ModelCatalog.ASR_EN_VNX) || !app.models.isInstalled(ModelCatalog.ASR_EN_UNIFIED)) {
+            note("没有 VoxNexus 或 Parakeet Unified，跳过 asr_en_noisy_first_ms"); return
         }
         val rnd = java.util.Random(20261220)
         var p = 0.0
@@ -401,7 +402,7 @@ class PerfBenchmarkTest {
             rec.release(); ms
         }
         record("asr_en_noisy_first_ms", "ms", times,
-            "新建识别器并 preload(EN) 后第一句加噪英语（估计信噪比 $snr dB，走 SenseVoice）的识别耗时；备用模型不预加载时这句还要再加一次 SenseVoice 加载")
+            "新建识别器并 preload(EN) 后第一句加噪英语（估计信噪比 $snr dB，走 Parakeet Unified 0.6B）的识别耗时；preload 不带它时这句还要再加一次加载")
     }
 
     /** 翻译：短句、中等句各 3 句，每轮记总耗时；同时用逐字回调记首字时间 */
