@@ -208,6 +208,11 @@ class Settings(context: Context) {
         }
         set(v) = prefs.edit().putFloat("silenceSeconds", v).putBoolean(SILENCE_MIGRATED_KEY, true).apply()
 
+    /** 按住说话松手后再多录多久（秒，0–1），防最后一个字被截；不做停顿判断。用户 12-22：“算了默认0.2秒，设置里可调” */
+    var pttTailSeconds: Float
+        get() = prefs.getFloat("pttTailSeconds", 0.2f).coerceIn(0f, 1f)
+        set(v) = prefs.edit().putFloat("pttTailSeconds", v.coerceIn(0f, 1f)).apply()
+
     var ttsSpeed: Float
         get() = prefs.getFloat("ttsSpeed", 1.0f)
         set(v) = prefs.edit().putFloat("ttsSpeed", v).apply()

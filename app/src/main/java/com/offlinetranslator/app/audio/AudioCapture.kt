@@ -87,6 +87,9 @@ class AudioCapture(private val vadModelPath: String) {
     @Volatile var speechSinceEarly = true
         private set
 
+    /** 按住说话开始的这一轮：第一段话从录音开头补起（[PreRoll.fromStart]，防按下后开头漏录）。开始收音前设 */
+    @Volatile var holdStart = false
+
     /** 正在停止收音、交出最后半句（不是停顿切出来的）：上层据此在耗时行里写“按键结束”而不是“停顿判断” */
     @Volatile var flushing = false
         private set
@@ -184,26 +187,13 @@ class AudioCapture(private val vadModelPath: String) {
         earlySilence: Float,
         onEarlySegment: (FloatArray) -> Unit,
     ) {
-        val v = try {
-            vadFor(silence).also { it.reset() }
-        } catch (e: Throwable) {
-            onError("说话检测模型加载失败，请到“模型管理”重新下载")
-            return
-        }
-        // 提前那路建不起来不影响正常收音，只是不提前识别
-        val ev: Vad? = if (earlySilence > 0f && earlySilence < silence) {
-            runCatching { earlyVadFor(earlySilence).also { it.reset() } }.getOrNull()
-        } else null
-        val history = if (ev != null) SampleHistory(SAMPLE_RATE * HISTORY_SECONDS) else null
-        val early = EarlyCut(SAMPLE_RATE)
-        speechSinceEarly = true
-        flushing = false
         val record = try {
             val minBuf = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
             AudioRecord(
                 MediaRecorder.AudioSource.VOICE_RECOGNITION, SAMPLE_RATE,
                 AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT,
-                maxOf(minBuf, WINDOW * 8),
+                // 缓冲 1 秒：先开麦克风再准备说话检测（防按下后开头漏录，用户 12-22），准备期间的录音留在缓冲里不丢
+                maxOf(minBuf, SAMPLE_RATE * 2),
             )
         } catch (e: SecurityException) {
             onError("没有麦克风权限，请在系统设置里允许本应用使用麦克风"); return
@@ -215,6 +205,24 @@ class AudioCapture(private val vadModelPath: String) {
             onError("无法打开麦克风，请在系统设置里允许本应用使用麦克风")
             return
         }
+        // 先让麦克风开始录（打开要几十到几百毫秒），再准备说话检测；按住说话按下就开口时开头不丢
+        runCatching { record.startRecording() }
+        val v = try {
+            vadFor(silence).also { it.reset() }
+        } catch (e: Throwable) {
+            runCatching { record.stop() }
+            record.release()
+            onError("说话检测模型加载失败，请到“模型管理”重新下载")
+            return
+        }
+        // 提前那路建不起来不影响正常收音，只是不提前识别
+        val ev: Vad? = if (earlySilence > 0f && earlySilence < silence) {
+            runCatching { earlyVadFor(earlySilence).also { it.reset() } }.getOrNull()
+        } else null
+        val history = if (ev != null) SampleHistory(SAMPLE_RATE * HISTORY_SECONDS) else null
+        val early = EarlyCut(SAMPLE_RATE)
+        speechSinceEarly = true
+        flushing = false
         if (!echoLoaded) {
             echoLoaded = true
             echoStore?.takeIf { it.exists() }?.let { f -> runCatching { canceller.loadState(f.readBytes()) } }
@@ -223,11 +231,11 @@ class AudioCapture(private val vadModelPath: String) {
         val floats = FloatArray(WINDOW)
         val ecMic = FloatArray(EchoCanceller.BLOCK)
         val ecRef = FloatArray(WINDOW)
-        val preRoll = PreRoll(PRE_ROLL_SAMPLES)
+        val preRoll = PreRoll(PRE_ROLL_SAMPLES).also { it.fromStart = holdStart }
         var wasPaused = false
         var speaking = false
         try {
-            record.startRecording()
+            if (record.recordingState != AudioRecord.RECORDSTATE_RECORDING) record.startRecording()
             if (record.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
                 onError("麦克风正被其他应用占用，请关闭其他录音或通话后再试")
                 return

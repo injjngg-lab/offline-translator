@@ -116,6 +116,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         /** 停止收音交出的最后半句比提前那段最多长这么多（没满的停顿 1 秒 + 松手补录 + 余量）时，才当成“只多了安静”（D-002H） */
         const val MAX_RELEASE_EXTRA_SECONDS = 2.0f
 
+
         /** 朗读被压着时，多久看一次“用户说完了没有” */
         private const val HOLD_POLL_MS = 200L
 
@@ -168,6 +169,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         val duringTts: Boolean = false,
         /** 停止收音（按住说话松手、点一下结束）交出的最后半句，不是停顿切出来的：耗时行不写“停顿判断” */
         val byStop: Boolean = false,
+        /** 按住说话松手后多录了多久（耗时行显示） */
+        val stopTailMs: Long = 0L,
     ) {
         /** 排进队列的时刻（说话检测判断这句说完的时刻），算“每句耗时”用 */
         val queuedAt: Long = System.nanoTime()
@@ -578,6 +581,9 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 否则是按住说话说完了：立刻结束收音（不补录、不做停顿判断，用户 12-22），最后半句交给识别，
      * 前面压着的译文并好后照常朗读。
      */
+    /** 按住说话松手后多录多少毫秒（设置“松手后多录”，默认 0.2 秒） */
+    fun pttTailMs(): Long = (settings.pttTailSeconds * 1000).toLong()
+
     fun pressEnd(side: Side, heldMs: Long) {
         if (!pushToTalk || _state.value.activeSide != side) return
         if (heldMs < TAP_MAX_MS) {
@@ -594,9 +600,13 @@ class ConversationController(context: Context, val settings: Settings, val model
         _state.update { it.copy(holding = false) }
         val session = listenSession
         pttEndSession = session
-        // 用户 12-22：“按住按钮结束录音为什么还要停顿判断”——松手就是说完了，立刻停止收音、最后半句马上交出去识别，
-        // 不再补录、不再等说话检测判断（D-004H；原来 D-003H 按说话概率最多再录 0.35 秒）
-        stopListening()
+        // 用户 12-22：“按住按钮结束录音为什么还要停顿判断”“算了默认0.2秒，设置里可调”——松手就是说完了，不等说话检测判断，
+        // 按设置再多录一小会儿（默认 0.2 秒，防截尾字）就停止收音、最后半句马上交出去识别（D-004H）
+        val tail = pttTailMs()
+        scope.launch {
+            if (tail > 0) delay(tail)
+            if (session == listenSession) stopListening()
+        }
     }
 
     /**
@@ -662,13 +672,18 @@ class ConversationController(context: Context, val settings: Settings, val model
                     hearingSpeech = false, level = 0f)
             }
             c.paused = false
+            // 按住说话：第一段话从录音开头补起（按下就开口时开头不丢，用户 12-22“点击按钮开头存在漏录”）
+            c.holdStart = ptt
             c.start(
                 scope = scope,
                 silence = settings.silenceSeconds,
                 // 界面不可见（切到后台）时不刷音量条：每秒几十次状态更新白占 CPU，后台识别翻译少被抢（D-001B 提速）
                 onLevel = { lv -> if (session == listenSession && uiVisible) _state.update { it.copy(level = lv) } },
                 onSpeechStart = { if (session == listenSession) _state.update { it.copy(hearingSpeech = true) } },
-                onSegment = { samples -> if (take != null) onManualSegment(take, samples) else onSegment(side, samples) },
+                onSegment = { samples ->
+                    if (take != null) onManualSegment(take, samples)
+                    else onSegment(side, samples, stopTailMs = if (pttEndSession == session) pttTailMs() else 0L)
+                },
                 earlySilence = if (take == null && settings.earlyAsr) earlySilenceFor(settings.silenceSeconds) else 0f,
                 onEarlySegment = { samples -> if (session == listenSession) onEarlySegment(side, samples) },
                 onSpeechEnd = { if (session == listenSession) _state.update { it.copy(hearingSpeech = false) } },
@@ -950,7 +965,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         try { result.await() } catch (e: Throwable) { rethrowIfStopped(e); null }
 
     /** 收音线程回调：一句话说完 */
-    private fun onSegment(side: Side?, samples: FloatArray) {
+    private fun onSegment(side: Side?, samples: FloatArray, stopTailMs: Long = 0L) {
         // “有人在说”的状态不在这里清，由收音随后回调的 onSpeechEnd 清：这样是先排队、后清状态，
         // 中间没有“既没人说也没排队”的空档（压着的朗读靠这两个状态决定何时放行）；
         // 一口气说太长被硬切成两段时用户其实还在说，状态也保持不变。
@@ -963,10 +978,10 @@ class ConversationController(context: Context, val settings: Settings, val model
         val trimmed = if (e != null && c != null && e.side == side) {
             SpeechHold.trimToEarly(samples, e.audio, c.speechSinceEarly, (AudioCapture.SAMPLE_RATE * MAX_RELEASE_EXTRA_SECONDS).toInt())
         } else null
-        enqueue(side, trimmed ?: samples, carry = takePreview(side), byStop = c?.flushing == true)
+        enqueue(side, trimmed ?: samples, carry = takePreview(side), byStop = c?.flushing == true, stopTailMs = stopTailMs)
     }
 
-    private fun enqueue(side: Side?, samples: FloatArray, more: List<FloatArray> = emptyList(), carry: Long? = null, byStop: Boolean = false) {
+    private fun enqueue(side: Side?, samples: FloatArray, more: List<FloatArray> = emptyList(), carry: Long? = null, byStop: Boolean = false, stopTailMs: Long = 0L) {
         val id = carry ?: ids.getAndIncrement()
         val s = side ?: Side.ME  // 自动模式先占位，识别后改成真正说话的一方
         val placeholder = Message(id, s, langOf(s), langOf(other(s)))
@@ -981,7 +996,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
         queued.incrementAndGet()
         val tts = capture?.cancelEcho == true && speaker.echo.active()
-        if (segments.trySend(Segment(id, side, samples, more, duringTts = tts, byStop = byStop)).isFailure) queued.decrementAndGet()
+        if (segments.trySend(Segment(id, side, samples, more, duringTts = tts, byStop = byStop, stopTailMs = stopTailMs)).isFailure) queued.decrementAndGet()
     }
 
     /** 手动结束方式的收音回调：先攒着；录得太久就自动结束，免得占满内存 */
@@ -1357,11 +1372,11 @@ class ConversationController(context: Context, val settings: Settings, val model
     /** “每句耗时”一行：停顿判断 · 排队 · 识别 · 翻译（模型，首字） */
     private fun timingLine(
         queued: Long, start: Long, asr: Long, mt: Long, first: Long, done: Long, model: String?,
-        earlyAsr: Boolean = false, earlyMt: Boolean = false, byStop: Boolean = false,
+        earlyAsr: Boolean = false, earlyMt: Boolean = false, byStop: Boolean = false, stopTailMs: Long = 0L,
     ): String {
         fun sec(a: Long, b: Long) = "%.1fs".format((b - a) / 1e9)
         // 松手/点停结束的那句没有等停顿（用户 12-22 看到“停顿判断 0.8s”问为什么还要等）
-        val parts = mutableListOf(if (byStop) "按键结束 0s" else "停顿判断 %.1fs".format(settings.silenceSeconds))
+        val parts = mutableListOf(if (byStop) "按键结束 %.1fs".format(stopTailMs / 1000.0) else "停顿判断 %.1fs".format(settings.silenceSeconds))
         if (start - queued > 100_000_000L) parts += "排队 " + sec(queued, start)
         parts += "识别 " + sec(start, asr) + (if (earlyAsr) "（停顿时已提前识别）" else "")
         val head = if (first > 0) "，首字 " + sec(mt, first) else ""
@@ -1594,7 +1609,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             val fullTranslation = turn.translation()
             if (seg.more.isEmpty()) synchronized(holdLock) { turns[id] = turn }
             val timing = if (settings.showTiming) {
-                timingLine(seg.queuedAt, tStart, tAsr, tMt, tFirst, System.nanoTime(), if (viaOnline) "联网" else offline.lastModel, earlyUsed, earlyMtUsed, byStop = seg.byStop)
+                timingLine(seg.queuedAt, tStart, tAsr, tMt, tFirst, System.nanoTime(), if (viaOnline) "联网" else offline.lastModel, earlyUsed, earlyMtUsed, byStop = seg.byStop, stopTailMs = seg.stopTailMs)
             } else null
             updateMessage(id) { it.copy(translation = fullTranslation, status = MsgStatus.DONE, online = viaOnline, timing = timing, draft = false) }
             chunker.flush(finalText).forEach { speakOrHold(id, it, from, to, side, gen) }
