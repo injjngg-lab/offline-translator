@@ -319,6 +319,24 @@ class OnDeviceTest {
             }
         }
 
+        // 用户 12-22“快模型可以在选项里自己选”：打开“翻译优先速度”后中→英也交给 VoxNexus；关掉恢复混元
+        run {
+            val p0 = app.settings.preferFastMt
+            try {
+                app.settings.preferFastMt = true
+                t = System.currentTimeMillis()
+                val fast = mt.translate("请问最近的地铁站在哪里？", Lang.ZH, Lang.EN) { }
+                log("优先速度 ZH->EN (${System.currentTimeMillis() - t} ms, ${mt.lastModel}): $fast")
+                assertTrue(fast.isNotBlank())
+                if (VnxBridge.available) assertTrue("打开优先速度后中→英应由 VoxNexus 翻：${mt.lastModel}", isVnx(mt.lastModel))
+                app.settings.preferFastMt = false
+                mt.translate("请问最近的地铁站在哪里？", Lang.ZH, Lang.EN) { }
+                assertFalse("关掉优先速度后中→英应回混元：${mt.lastModel}", isVnx(mt.lastModel))
+            } finally {
+                app.settings.preferFastMt = p0
+            }
+        }
+
         // 流式接口：逐 token 回调（含多字节汉字拼接）、首字耗时
         t = System.currentTimeMillis()
         var firstMs = -1L

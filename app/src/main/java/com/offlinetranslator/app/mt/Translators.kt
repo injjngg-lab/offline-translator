@@ -373,10 +373,11 @@ class OfflineTranslator(
      */
     private fun vnxEligible(piece: String, from: Lang, to: Lang, adult: Boolean): Boolean {
         val dir = "${from.code}-${to.code}"
-        if (dir !in ModelCatalog.VNX_DIRECTIONS) return false
-        // D-021：成人口语微调版在这几个方向的成人句上不输 1.8B 带术语表（盲测），成人语境也交给它；D-023 中→英按大规模全量也交给它
-        if (adult && dir !in ModelCatalog.VNX_ADULT_DIRECTIONS) return false
-        if (from == Lang.EN && hasEnName(piece)) return false   // D-022：专有名词（地名、人名）快模型常翻坏，交给混元
+        val preferFast = settings.preferFastMt   // 用户自己选了“翻译优先速度”
+        if (dir !in ModelCatalog.VNX_DIRECTIONS && !(preferFast && dir in ModelCatalog.VNX_OPT_IN_DIRECTIONS)) return false
+        // D-021：成人口语微调版在这几个方向的成人句上不输 1.8B 带术语表（盲测），成人语境也交给它
+        if (adult && !preferFast && dir !in ModelCatalog.VNX_ADULT_DIRECTIONS) return false
+        if (!preferFast && from == Lang.EN && hasEnName(piece)) return false   // D-022：专有名词（地名、人名）快模型常翻坏，交给混元
         val useFast = fastHandle != 0L && SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS
         return useFast || (loadedPath?.let { File(it).length() } ?: 0L) <= BIG_MODEL_BYTES
     }
@@ -421,7 +422,10 @@ class OfflineTranslator(
             if (lo != 0L) LlamaBridge.nativeGenerate(lo, milmmtPrompt("你好", Lang.ZH, Lang.LO), 1, null)
         }
         // 有 VoxNexus 小模型能翻的方向：先加载、预热（没下载/CPU 不支持就跳过）
-        val dirs = listOf(from to to, to to from).filter { (a, b) -> "${a.code}-${b.code}" in ModelCatalog.VNX_DIRECTIONS }
+        val dirs = listOf(from to to, to to from).filter { (a, b) ->
+            val d = "${a.code}-${b.code}"
+            d in ModelCatalog.VNX_DIRECTIONS || (settings.preferFastMt && d in ModelCatalog.VNX_OPT_IN_DIRECTIONS)
+        }
         if (dirs.isNotEmpty()) {
             val v = vnxModel()
             if (v != 0L) for ((a, b) in dirs) VnxBridge.nativeTranslate(v, if (a == Lang.ZH) "你好" else "Hello", a.code, b.code, null)

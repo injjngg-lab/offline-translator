@@ -249,6 +249,14 @@ class Settings(context: Context) {
      * 离线翻译带上前两句对话当上下文（只在标准翻译模型翻、且涉及中文时）：人名、省略的主语、人称和语气更连贯。
      * 日韩泰越↔中实测 COMET +0.4～0.7，每句多约 0.3 秒（CI）。默认开。
      */
+    /**
+     * 翻译优先速度（用户 12-22：“快模型可以在选项里自己选”）：默认关 = 每个方向自动用最准的模型；
+     * 开 = 中→英等方向也用 VoxNexus 小模型（见 ModelCatalog.VNX_OPT_IN_DIRECTIONS），快但可能译错地名人名。
+     */
+    var preferFastMt: Boolean
+        get() = prefs.getBoolean("preferFastMt", false)
+        set(v) = prefs.edit().putBoolean("preferFastMt", v).apply()
+
     var translateWithContext: Boolean
         get() = prefs.getBoolean("translateWithContext", true)
         set(v) = prefs.edit().putBoolean("translateWithContext", v).apply()
