@@ -19,6 +19,8 @@ class TranslatorApp : Application() {
         com.offlinetranslator.app.diag.LastUsed.init(this)
         com.offlinetranslator.app.mt.LlamaBridge.nativeLibDir = applicationInfo.nativeLibraryDir
         settings = Settings(this)
+        // R54：默认界面是两个按钮按住说话；连续对话是点开才用的模式，每次冷启动回到默认
+        settings.autoDetect = false
         settings.applyIntimate()   // 亲密模式（R52，默认关；开 = 从第一句起按成人语境）写进成人语境判断
         // 首次启动、用户还没手动选过档位时，按手机内存定一次（之后以用户选择为准）
         if (!settings.qualityTierChosen) settings.qualityTier = recommendedTier(this)

@@ -79,6 +79,14 @@ class AudioCapture(private val vadModelPath: String) {
     @Volatile private var earlyVad: Vad? = null
     @Volatile private var earlySilenceSeconds = 0f
 
+    /**
+     * 上一次“停顿时提前切出一段”之后，说话检测有没有再听到说话（D-002H）。
+     * 停止收音（按住说话松手、点一下结束）时交出的最后半句，常常 = 提前那段 + 一截安静；没再听到说话就说明
+     * 多出来的只是安静，上层可以把它截到和提前那段一样长、直接用提前识别的结果（和停顿满了正式切句的结果一致）。
+     */
+    @Volatile var speechSinceEarly = true
+        private set
+
     val isRunning get() = synchronized(lock) { job?.isActive == true }
 
     private fun buildVad(silence: Float): Vad {
@@ -184,6 +192,7 @@ class AudioCapture(private val vadModelPath: String) {
         } else null
         val history = if (ev != null) SampleHistory(SAMPLE_RATE * HISTORY_SECONDS) else null
         val early = EarlyCut(SAMPLE_RATE)
+        speechSinceEarly = true
         val record = try {
             val minBuf = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
             AudioRecord(
@@ -270,6 +279,7 @@ class AudioCapture(private val vadModelPath: String) {
                 }
                 val detected = v.isSpeechDetected()
                 if (detected && !speaking) {
+                    speechSinceEarly = true
                     preRoll.onSpeechStart()
                     onSpeechStart()
                 }
@@ -296,7 +306,7 @@ class AudioCapture(private val vadModelPath: String) {
                         // 从本句第一段提前段起截（句中停顿把一句切成了几段时，正式那路是一整段）
                         val head = early.from()
                         val from = preRoll.fromFor(head, (start + len - head).toInt(), PRE_ROLL_MIN_SEGMENT)
-                        history.slice(from, end)?.let { runCatching { onEarlySegment(it) } }
+                        history.slice(from, end)?.let { speechSinceEarly = false; runCatching { onEarlySegment(it) } }
                     }
                 }
                 // 放在 onSegment 之后：上层先拿到这句话，再知道“说完了”
