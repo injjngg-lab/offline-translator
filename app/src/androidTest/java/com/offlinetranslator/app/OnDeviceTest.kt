@@ -717,14 +717,17 @@ class OnDeviceTest {
             sc.onActivity { c.pressEnd(Side.PARTNER, 2000) }
             Thread.sleep(800)
         }
+        // 连续对话听着时：对话页的模式开关是进页面时读的设置，所以先把设置改成连续对话再打开页面，再开始听
         app.settings.flipPartner = false
+        app.settings.autoDetect = true
         ActivityScenario.launch(MainActivity::class.java).use { sc ->
-            sc.onActivity { c.setContinuous(true) }
+            sc.onActivity { c.startListening(null) }
             Thread.sleep(1000)
             shot("11-self-continuous-listening")
-            sc.onActivity { c.setContinuous(false) }
+            sc.onActivity { c.stopListening() }
             Thread.sleep(500)
         }
+        app.settings.autoDetect = false
         c.showDemoMessages(emptyList())
         app.settings.onboarded = false
         ActivityScenario.launch(MainActivity::class.java).use { shot("5-onboarding") }
