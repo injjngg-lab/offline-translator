@@ -1,6 +1,8 @@
 package com.offlinetranslator.app.mt
 
 import com.offlinetranslator.app.core.Lang
+import kotlinx.coroutines.asContextElement
+import kotlinx.coroutines.withContext
 
 /**
  * 成人语境：一句话本身有明确的成人说法，或紧接在这样的话后面、看上去仍是同一场亲密对话，才按成人场景翻译。
@@ -18,6 +20,12 @@ import com.offlinetranslator.app.core.Lang
  *   真机 12-14：一整段约会闲聊里有 come over、flirting 两个多义说法，被带进成人语境，“Good, sit.”翻成“乖孩子”；
  * - 换了语言对、清空对话也退出（[reset]）。
  * 设置里可改成“始终按亲密对话翻译”。
+ *
+ * **亲密模式**（R52，用户 12-21：“软件默认普通场景不进入成人向，打开亲密模式才优先成人向”）：[mode] 关（App 默认）时
+ * 上面这些跨句规则、热度、看上下文的打分都不用：只有这句话本身是词表认定的明确成人话（且不是“冷启动一句普通话里冒出一个成人词”）
+ * 才按成人处理——这样对方明说的成人话照样忠实翻（R37），普通对话一句都不会被带进去，多义词一律按普通意思。
+ * 同日用户同意并成一个开关：亲密模式开 = 原来的“始终按亲密对话翻译”（[always]），从第一句起就按成人语境，不等自动判断；
+ * 下面的自动进入规则（热度、看上下文的打分）App 里暂时用不到，留着对照实现和测试（以后要“自动判断”档时直接用）。
  *
  * 词表认不出的（没有直白词的暗示句、只含撞车词的床上短句）靠“热度”（D-005）：
  * 每句话由 [IntimacyScorer] 打一个校准分 c，e = [HEAT_CAP_POS]（词表认定是成人话）或 c − [HEAT_OFF]（夹在 ±上限之间）；
@@ -69,6 +77,33 @@ object AdultContext {
     const val HEAT_EXIT = 0.0
 
     @Volatile var always: Boolean = false
+    /**
+     * 亲密模式：true = 开，自动进入成人语境（下面全部规则）；false = 关，只认这句自己的明确成人说法。
+     * App 启动时按设置写入（设置默认关）；这里默认开，是为了单元测试和对照实现（dialogue_entry.Ctx 默认 mode=True）量的都是开着时的规则。
+     */
+    @Volatile var mode: Boolean = true
+
+    /**
+     * 拍照翻译、文件翻译、别的 App 里选中文字翻译（菜单、合同、文档、网页）不是两个人的对话：不管亲密模式开没开，
+     * 都按“关”的规则（只认这句自己的明确成人说法），免得开着亲密模式拍一张菜单，“套餐”“鸡”被往成人方向翻。
+     * 用协程上下文带着（[document]），只影响这次翻译，同时进行的对话照旧按设置走。
+     */
+    private val documentTl = ThreadLocal<Boolean>()
+    private val inDocument get() = documentTl.get() == true
+    /** 现在这句是否“始终按成人语境”：亲密模式开、且不在拍照/文件/选中文字翻译里 */
+    val forced: Boolean get() = always && !inDocument
+    /** 现在是否用自动进入的规则（热度、窗口、打分）：mode 开、且不在文档翻译里 */
+    private val auto: Boolean get() = mode && !inDocument
+
+    /** 在“文档翻译”范围里跑 [block]（协程版，跨线程也带着） */
+    suspend fun <T> document(block: suspend () -> T): T = withContext(documentTl.asContextElement(true)) { block() }
+
+    /** 同上，不在协程里时用（单元测试等） */
+    fun <T> documentBlocking(block: () -> T): T {
+        val old = documentTl.get()
+        documentTl.set(true)
+        try { return block() } finally { if (old == null) documentTl.remove() else documentTl.set(old) }
+    }
 
     private val recent = ArrayDeque<Pair<Long, Boolean>>()
     private var lastKey: String? = null
@@ -88,9 +123,22 @@ object AdultContext {
     @Synchronized
     fun observe(text: String, from: Lang, now: Long = System.currentTimeMillis()): Boolean {
         val key = from.code + "\u0000" + text
-        if (key == lastKey) return always || lastResult
+        // 文档翻译不用“上一句”的结论（那可能是对话里按亲密模式得出的）
+        if (key == lastKey && !inDocument) return forced || lastResult
         lastKey = key
+        if (forced) {
+            // 亲密模式开（始终按成人语境）：结论已定，不查词表、不跑打分小模型（每句省 15–30 ms 的打分）
+            lastResult = true
+            return true
+        }
         val glossary = TermGlossary.current
+        if (!auto) {
+            // 亲密模式关（或文档翻译）：不记前文、不算热度（对照实现 Ctx._observe 同）
+            clearState()
+            val own = (glossary?.isAdult(text, from) ?: false) && !doubtful(text, from)
+            lastResult = own
+            return own
+        }
         val active = windowActive(now)
         // 热度：隔了很久（超过 WINDOW_MS）从头算，前面的话也和这句没关系了
         if (lastAt != Long.MIN_VALUE && now - lastAt > WINDOW_MS) {
@@ -156,7 +204,7 @@ object AdultContext {
             warm = heat > HEAT_THETA && (own || units <= PASSAGE_UNITS)
         }
         lastResult = result || warm
-        return always || lastResult
+        return lastResult
     }
 
     /**
@@ -174,7 +222,7 @@ object AdultContext {
      */
     fun prescoreAll(texts: List<String>, from: Lang, now: Long = System.currentTimeMillis()) {
         val scorer = ContextScorer.current ?: return
-        if (always || texts.isEmpty() || !scorer.enabled(from.code)) return
+        if (!auto || forced || texts.isEmpty() || !scorer.enabled(from.code)) return
         var h = 0.0
         var active = false
         var prev: String? = null
@@ -200,10 +248,22 @@ object AdultContext {
         }
     }
 
-    /** 不登记，只看：现在是否还在一场成人对话里（识别结果纠错用，这时还没到翻译那一步） */
+    /**
+     * 不登记，只看：现在是否还在一场成人对话里（识别结果纠错用，这时还没到翻译那一步）。
+     * 亲密模式关时和 [observe] 的结论一致：只认这句自己的明确成人说法，冷启动听错字（整句明显是普通话）不算——
+     * 免得一句普通话里听错一个字，同音纠错就按成人方向改别的字。
+     */
     @Synchronized
-    fun peek(text: String, from: Lang, now: Long = System.currentTimeMillis()): Boolean =
-        always || (TermGlossary.current?.isAdult(text, from) ?: false) || windowActive(now)
+    fun peek(text: String, from: Lang, now: Long = System.currentTimeMillis()): Boolean {
+        if (forced) return true
+        val lit = TermGlossary.current?.isAdult(text, from) ?: false
+        if (!auto) return lit && !doubtful(text, from)
+        return lit || windowActive(now)
+    }
+
+    /** 词表认定是成人话、但整句字面分低于 [HEAT_DOUBT]：明显是普通话，多半听错字或人名撞车（亲密模式关时不凭它算成人话） */
+    private fun doubtful(text: String, from: Lang): Boolean =
+        IntimacyScorer.current?.score(text, from.code)?.let { it < HEAT_DOUBT } ?: false
 
     /** 当前状态的一份拷贝（停顿时提前翻译用：提前翻的那句最后没用上时，用 [restore] 退回去，免得同一句话算两次热度） */
     class Snapshot internal constructor(
@@ -231,9 +291,14 @@ object AdultContext {
 
     @Synchronized
     fun reset() {
-        recent.clear()
         lastKey = null
         lastResult = false
+        clearState()
+    }
+
+    /** 跨句的状态（窗口、热度、上文）清零，“上一句是什么”留着 */
+    private fun clearState() {
+        recent.clear()
         hotAt = Long.MIN_VALUE
         neutralStreak = 0
         heat = 0.0

@@ -14,23 +14,22 @@ on:
 permissions: { contents: write }
 
 env:
-  # D-013 第 6 项：识别听错增强。设置和接进 App 的 me5s-pair3 完全一样（e5-small、六语、2 轮、冻底 2 层、75 分钟、不挖难反例、
-  # 通用反例每轮 8000），只多两样：老台词录音的识别结果当训练句（ASR_DIR，asr_aug.py 生成）、语料 30% 按识别混淆表改成听歪的样子。
-  # 英中泰老挝四语的语料和 pair3 时一样（日越 D-010 补过），所以比 pair3 就是比“加不加识别听错增强”。
-  # 历史：me5b-javi1/javi2（D-010，e5-base 只训日越，越南语接进 App 的是 javi1）——产物别覆盖。
-  BASE: intfloat/multilingual-e5-small
-  TAG: me5s-asr6   # D-017：asr5 的数据，英语识别结果改用软标签（ASR_SOFT，y_soft=同句干净原文在 pair3 上的概率）；asr1 是中/泰在用的，asr2–asr5 英语未接
-  LANGS: zh,en,ja,vi,th,lo
-  CTX_LANGS: ''
-  EPOCHS: '2'
-  FREEZE: '2'
-  MINE: '0'
-  GEN: '8000'
-  TRAIN_MIN: '75'
+  # D-021 第 4 项：泰语专用打分模型（照越南 javi1：底模 multilingual-e5-base、3 轮、冻底 4 层、第 2 轮起加字幕难反例），
+  # 只训泰语（中英当上文来源），并照 asr1 加识别听错增强（老台词识别结果 + 30% 语料按识别混淆表改歪）。比的是泰语现用的 asr1。
+  # 历史：me5s-pair3（英/老挝前用）、me5s-asr1（中/泰/老挝在用）、me5b-javi1（越南在用）、asr2–asr7（英语未接）——产物别覆盖。
+  BASE: intfloat/multilingual-e5-base
+  TAG: me5b-th1
+  LANGS: th
+  CTX_LANGS: zh,en
+  EPOCHS: '3'
+  FREEZE: '4'
+  MINE: '1200'
+  GEN: '12000'
+  TRAIN_MIN: '150'
   ASR_DIR: tests/bench/intimacy/corpus/asr
-  ASR_NOISE: '0'
-  ASR_SOFT: '1'     # D-017：识别结果按老师分（y_soft）学，不往 0/1 推；'0' = 和 asr5 一样用 0/1
-  LLAMA_FULL: '0'   # asr2 时云端全量打分 2 小时超时；只核对 llama 与 torch 一致，英语全量在本机打（/tmp/d14/sc2.py 同法）
+  ASR_NOISE: '0.3'
+  ASR_SOFT: '0'
+  LLAMA_FULL: '0'
   PY: /tmp/venv/bin/python
 
 jobs:

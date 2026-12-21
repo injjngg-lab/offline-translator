@@ -117,6 +117,56 @@ class OnDeviceTest {
         }
     }
 
+    /**
+     * 亲密模式设置（R52★）：默认关；以前开过“始终按亲密对话翻译”的升级后算开；改设置立刻写进成人语境判断；
+     * 关着时普通句不进成人语境、明说的成人话照样认；开着时第一句就进；拍照/文件翻译范围里不管开关都按关。
+     * 测完把手机上的设置原样放回去。
+     */
+    @Test
+    fun b2_intimateModeSetting() {
+        val prefs = app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
+        val keys = listOf("intimateMode", "intimateAlways")
+        val saved = keys.associateWith { if (prefs.contains(it)) prefs.getBoolean(it, false) else null }
+        val ctx = com.offlinetranslator.app.mt.AdultContext
+        val savedMode = ctx.mode
+        val savedAlways = ctx.always
+        try {
+            // 术语表是启动时后台加载的
+            val t0 = System.currentTimeMillis()
+            while (com.offlinetranslator.app.mt.TermGlossary.current == null && System.currentTimeMillis() - t0 < 30_000) Thread.sleep(100)
+            prefs.edit().remove("intimateMode").remove("intimateAlways").commit()
+            val s = com.offlinetranslator.app.core.Settings(app)
+            assertFalse("新装默认关", s.intimateMode)
+            s.applyIntimate()
+            assertFalse(ctx.mode); assertFalse(ctx.always)
+            assertFalse(ctx.observe("Can you turn on the radio, please?", Lang.EN))
+            assertFalse(ctx.observe("两人套餐加一份鸡", Lang.ZH))
+            assertTrue("明说的成人话照样认", ctx.observe("Fuck me harder, don't stop.", Lang.EN))
+            assertFalse("关着时不跟着前一句", ctx.observe("Harder.", Lang.EN))
+            // 旧版开过“始终按亲密对话翻译”
+            prefs.edit().putBoolean("intimateAlways", true).commit()
+            assertTrue("旧开关开过的升级后算开", com.offlinetranslator.app.core.Settings(app).intimateMode)
+            // 用户在设置里关掉
+            s.intimateMode = false
+            assertFalse(com.offlinetranslator.app.core.Settings(app).intimateMode)
+            assertFalse(ctx.observe("Good morning", Lang.EN))
+            // 打开：第一句就按成人语境
+            s.intimateMode = true
+            assertTrue(ctx.mode); assertTrue(ctx.always)
+            assertTrue(ctx.observe("Good morning", Lang.EN))
+            // 拍照、文件、选中文字翻译不管开关
+            runBlocking { assertFalse(ctx.document { ctx.observe("两人套餐加一份鸡", Lang.ZH) }) }
+            assertTrue(ctx.observe("Good evening", Lang.EN))
+        } finally {
+            val e = prefs.edit()
+            for ((k, v) in saved) if (v == null) e.remove(k) else e.putBoolean(k, v)
+            e.commit()
+            ctx.mode = savedMode
+            ctx.always = savedAlways
+            ctx.reset()
+        }
+    }
+
     @Test
     fun c_recognizeRealSpeech() {
         // 标准档：中文/英语/日语都走 SenseVoice
@@ -242,6 +292,29 @@ class OnDeviceTest {
             // D-010L：这三个方向（普通对话）由 VoxNexus 小模型翻（CI 放好了 mt-vnx 包，模拟器上是不用 AVX 的通用版本）
             log("MT $from->$to 用的模型：${mt.lastModel}（VoxNexus 可用=${VnxBridge.available}）")
             if (VnxBridge.available) assertTrue("应由 VoxNexus 翻：${mt.lastModel}", mt.lastModel?.let { it.contains("vnx", true) || it.contains("voxnexus", true) } == true)
+        }
+
+        // CI 放的文件名是 model-mirror 原名（VoxNexus-MT-…），App 下载的是 mt-vnx-…，两种都认
+        fun isVnx(m: String?) = m != null && (m.contains("vnx", true) || m.contains("voxnexus", true))
+        // D-021：成人口语微调版 VoxNexus——亲密模式开着时英→中成人句也交给它；中→英成人句仍走混元（盲测略差）
+        run {
+            val ac = com.offlinetranslator.app.mt.AdultContext
+            val m0 = ac.mode; val a0 = ac.always
+            try {
+                ac.mode = true; ac.always = true; ac.reset()
+                t = System.currentTimeMillis()
+                val en = mt.translate("Fuck me harder, don't stop.", Lang.EN, Lang.ZH) { }
+                log("亲密模式 EN->ZH (${System.currentTimeMillis() - t} ms, ${mt.lastModel}): $en")
+                assertTrue(en.isNotBlank())
+                if (VnxBridge.available) assertTrue("亲密模式英→中应由 VoxNexus 翻：${mt.lastModel}", isVnx(mt.lastModel))
+                t = System.currentTimeMillis()
+                val zh = mt.translate("爸爸，再深一点", Lang.ZH, Lang.EN) { }
+                log("亲密模式 ZH->EN (${System.currentTimeMillis() - t} ms, ${mt.lastModel}): $zh")
+                assertTrue(zh.isNotBlank())
+                assertFalse("亲密模式中→英成人句应仍用混元：${mt.lastModel}", isVnx(mt.lastModel))
+            } finally {
+                ac.mode = m0; ac.always = a0; ac.reset()
+            }
         }
 
         // 流式接口：逐 token 回调（含多字节汉字拼接）、首字耗时

@@ -123,7 +123,7 @@ fun SettingsScreen(
     var autoSwitch by remember { mutableStateOf(s.autoSwitch) }
     var listenWhileSpeaking by remember { mutableStateOf(s.listenWhileSpeaking) }
     var backgroundListen by remember { mutableStateOf(s.backgroundListen) }
-    var intimate by remember { mutableStateOf(s.intimateAlways) }
+    var intimateMode by remember { mutableStateOf(s.intimateMode) }
     var manualStop by remember { mutableStateOf(s.manualStop) }
     var fastShort by remember { mutableStateOf(s.fastShortInHigh) }
     var enAsr by remember { mutableStateOf(s.enAsrMode) }
@@ -184,7 +184,7 @@ fun SettingsScreen(
         s.autoSwitch = autoSwitch
         s.listenWhileSpeaking = listenWhileSpeaking
         s.backgroundListen = backgroundListen
-        s.intimateAlways = intimate
+        s.intimateMode = intimateMode
         s.manualStop = manualStop
         s.fastShortInHigh = fastShort
         s.enAsrMode = enAsr
@@ -287,11 +287,12 @@ fun SettingsScreen(
                 )
                 RowDivider()
                 SwitchRow(
-                    title = "始终按亲密对话翻译",
-                    subtitle = if (intimate) "称呼、床上指令、粗口都按母语者的真实口语翻" else "自动判断：出现成人用语后，接下来的对话按亲密口语翻",
+                    title = "亲密模式",
+                    subtitle = if (intimateMode) "开：从第一句起，称呼、床上指令、粗口都按母语者的真实口语翻"
+                    else "关：普通对话不往成人方向翻；对方明说的成人话照原意翻",
                     icon = Icons.Outlined.FavoriteBorder,
-                    checked = intimate,
-                    onCheckedChange = { intimate = it },
+                    checked = intimateMode,
+                    onCheckedChange = { intimateMode = it },
                 )
                 RowDivider()
                 SliderRow(

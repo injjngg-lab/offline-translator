@@ -143,7 +143,10 @@ class PhotoSession(private val context: Context, private val controller: Convers
         if (page.blocks.isEmpty()) throw IllegalStateException("没有找到文字：请拍正、拍近一点，光线亮一些")
     }
 
-    private suspend fun translate(page: Page) {
+    // R52：拍的是菜单、合同、文档，不是对话——不管亲密模式开没开都按“关”的规则（见 AdultContext.document）
+    private suspend fun translate(page: Page) = AdultContext.document { translateInDocument(page) }
+
+    private suspend fun translateInDocument(page: Page) {
         page.stage = Stage.TRANSLATING
         val f = from
         val t = to
