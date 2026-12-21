@@ -72,7 +72,16 @@ HF_CANDS = {"voxnexus-en": "voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8",
             # D-002E 候选：吵时换 NVIDIA Parakeet Unified 英语 0.6B（hims 真人 嘈杂 41.2 vs VoxNexus 束宽4 44.8，RTF 0.055）
             "pk-unified-en": "csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming"}
 NEMO_HF_CANDS = {"pk-unified-en"}   # HF 候选里按 NeMo transducer（TDT）加载的
+# D-002E 候选：Cohere Transcribe 2.0（2B，App 阿拉伯语同一份 sherpa int8）。hims 真人 1000 句 13.9/20.6/32.9 vs Unified 15.8/27.9/41.3
+HF_CANDS["cohere2-en"] = "sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8"
+COHERE_HF_CANDS = {"cohere2-en"}
+HF_INC_COHERE = [r"^encoder\.onnx(\.data)?$", r"^decoder\.onnx(\.data)?$", r"tokens\.txt$"]
 HF_INC = [r"^encoder.*\.onnx$", r"^decoder.*\.onnx$", r"^joiner.*\.onnx$", r"tokens\.txt$"]
+
+
+def hf_inc(name):
+    """HF 候选要下的文件（Cohere 是 encoder/decoder.onnx + 外置权重 .data，没有 joiner）"""
+    return HF_INC_COHERE if name in COHERE_HF_CANDS else HF_INC
 # 写法：lo:omni300-laoft（两档都换）或 en:standard=voxnexus-en（只换一档）
 for _kv in filter(None, os.environ.get("E2E_ASR_OVERRIDE", "").split(",")):
     _l, _m = _kv.split(":", 1)
@@ -174,6 +183,10 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None):
                                                     joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
                                                     model_type="transducer", decoding_method="modified_beam_search",
                                                     max_active_paths=EN_VNX_BEAM)
+    if name in COHERE_HF_CANDS:   # App: AsrKind.COHERE_TRANSCRIBE（按语言传 language）
+        return so.OfflineRecognizer.from_cohere_transcribe(encoder=_f(d, "encoder*.onnx"), decoder=_f(d, "decoder*.onnx"),
+                                                           tokens=tok, language="en", use_punct=True, use_itn=True,
+                                                           num_threads=threads)
     if name in (M_ZIP_VI, M_ZIP_TH) or name in HF_CANDS:
         return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                     joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
