@@ -42,6 +42,13 @@ def load():
                 c = json.loads(l)
                 c.update(kind=kind, set=f"gen/{p.parent.name}/{p.stem}")
                 cases.append(c)
+    for p in sorted((HERE / "subs").glob("*.jsonl")):   # 字幕对照句（OpenSubtitles，人工字幕译文当参考，无 must，只看 chrF）
+        kind = p.stem.split(".")[1]
+        for l in p.read_text(encoding="utf-8").splitlines():
+            if l.strip():
+                c = json.loads(l)
+                c.update(kind=kind, set=f"subs/{p.stem}")
+                cases.append(c)
     for name, kind in (("heldout3", "adult"), ("normal3", "normal")):
         for p in sorted((ROOT / "tests" / "adult_dialogue" / name).glob("*.jsonl")):
             for l in p.read_text(encoding="utf-8").splitlines():
@@ -57,6 +64,11 @@ def load():
 
 
 def fixed_subset(cases):
+    """冻结的名单 fixed_ids.txt（12-21）；没有名单时按 id 哈希现算"""
+    f = HERE / "fixed_ids.txt"
+    if f.exists():
+        keep = {l.strip() for l in f.read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")}
+        return [c for c in cases if c["id"] in keep]
     by = defaultdict(list)
     for c in cases:
         by[(c["d"], c["kind"])].append(c)
@@ -181,21 +193,23 @@ def cmd_report(argv):
     for scope, keep in (("全量", None), ("固定小子集", fixed)):
         lines += [f"## {scope}", "", "| 方向 | 类别 | " + " | ".join(f"{m} 合格 / chrF / ms" for m in models) + " | 句数 |",
                   "|---|---|" + "---|" * len(models) + "---|"]
-        keys = sorted({(r["d"], r["kind"]) for m in models.values() for r in m.values()})
-        for d, kind in keys:
-            ids = [i for i, c in cases.items() if c["d"] == d and c["kind"] == kind and (keep is None or i in keep)]
+        src_of = lambda c: "字幕" if c["set"].startswith("subs") else "原创"
+        keys = sorted({(r["d"], r["kind"], src_of(cases[r["id"]])) for m in models.values() for r in m.values() if r["id"] in cases})
+        for d, kind, sv in keys:
+            ids = [i for i, c in cases.items() if c["d"] == d and c["kind"] == kind and src_of(c) == sv and (keep is None or i in keep)]
             cells, n0 = [], None
             for name, rs in models.items():
                 got = [i for i in ids if i in rs]
                 if not got:
                     cells.append("—")
                     continue
-                ok = sum(E.judge(cases[i], rs[i]["out"])[0] for i in got)
+                jm = [i for i in got if cases[i]["must"] or cases[i]["must_not"]]
+                ok = sum(E.judge(cases[i], rs[i]["out"])[0] for i in jm)
                 cf = sum(E.chrf(rs[i]["out"], cases[i]["ref"]) for i in got) / len(got)
                 ms = sum(rs[i]["ms"] for i in got) / len(got)
-                cells.append(f"{ok / len(got) * 100:.1f}% / {cf:.1f} / {ms:.0f}")
+                cells.append(f"{(f'{ok / len(jm) * 100:.1f}%') if jm else '—'} / {cf:.1f} / {ms:.0f}")
                 n0 = len(got) if n0 is None else min(n0, len(got))
-            lines.append(f"| {d} | {'成人' if kind == 'adult' else '普通'} | " + " | ".join(cells) + f" | {n0} |")
+            lines.append(f"| {d} | {'成人' if kind == 'adult' else '普通'}·{sv} | " + " | ".join(cells) + f" | {n0} |")
         lines.append("")
     for name, rs in models.items():
         for i, r in rs.items():
