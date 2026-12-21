@@ -13,6 +13,15 @@ package com.offlinetranslator.app.audio
  */
 class PreRoll(private val pre: Int, keep: Int = pre * 2) {
     private val ring = FloatArray(maxOf(keep, pre))
+
+    /**
+     * 按住说话（用户 12-22“点击按钮开头存在漏录”，开头丢字第 2 次）：按下就是开始说了，这一轮第一段话从录音开头
+     * 补起（最多 [ring] 那么长），不只补 [pre]，也不管这段多短——说话检测晚认定、或刚按下就说的头一个字都不丢，
+     * 短短一句“好的”“Yes”补上前面录音后也不会被当成杂音丢掉。只管 reset 后的第一段，后面的段照旧。
+     */
+    var fromStart = false
+
+    private fun firstHold() = fromStart && prevEnd == 0L
     /** 已经喂给说话检测的采样数（和说话检测给出的起点是同一个计数，reset 后一起归零） */
     private var fed = 0L
     private var snap: FloatArray? = null
@@ -48,8 +57,9 @@ class PreRoll(private val pre: Int, keep: Int = pre * 2) {
         prevEnd = s + seg.size
         val sn = snap ?: return seg
         val snapStart = snapEnd - sn.size
-        val from = maxOf(lastEnd, s - pre, snapStart)
-        if (seg.size < minLen || s > snapEnd || from >= s) return seg
+        val first = fromStart && lastEnd == 0L
+        val from = maxOf(lastEnd, s - (if (first) ring.size else pre), snapStart)
+        if ((!first && seg.size < minLen) || s > snapEnd || from >= s) return seg
         val len = (s - from).toInt()
         val out = FloatArray(len + seg.size)
         System.arraycopy(sn, (from - snapStart).toInt(), out, 0, len)
@@ -64,8 +74,9 @@ class PreRoll(private val pre: Int, keep: Int = pre * 2) {
     fun fromFor(start: Long, segLen: Int, minLen: Int = 0): Long {
         val sn = snap ?: return start
         val snapStart = snapEnd - sn.size
-        val from = maxOf(prevEnd, start - pre, snapStart)
-        if (segLen < minLen || start > snapEnd || from >= start) return start
+        val first = firstHold()
+        val from = maxOf(prevEnd, start - (if (first) ring.size else pre), snapStart)
+        if ((!first && segLen < minLen) || start > snapEnd || from >= start) return start
         return from
     }
 

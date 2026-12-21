@@ -45,14 +45,18 @@ class SpeechRecognizer(
     /**
      * 每种模型用几个线程（D-007L 提速）：一次算整句的 CTC 类编码器（SenseVoice、NeMo CTC 的 Chao Phraya / IndicConformer、
      * Omnilingual）多开线程明显快——本机 4 核 2→4 线程 SenseVoice 每句 168→114 ms、Chao Phraya 73→54 ms，结果逐字相同
-     * （tests/speech_e2e/asr_threads_bench.py）；转写器（越南语 / 泰语 Zipformer、HAAS）线程一多反而更慢（越南语 54→114 ms），
+     * （tests/speech_e2e/asr_threads_bench.py）；小转写器（越南语 / 泰语 Zipformer）线程一多反而更慢（越南语 54→114 ms），
      * Whisper 判语种两次测 −9% / +8% 等于没变，这些仍用最多 2 个。threads() 是允许的上限。
      * Qwen3-ASR（D-011L 提速）：本机 4 核 2→4 线程实时率 0.577→0.369（快 36%），15 段测试录音结果逐字相同 → 也按上限开。
+     * NeMo 转写器（日语 HAAS、英语 Parakeet 0.6B，D-013L 提速）：编码器 6 亿参数，sherpa 2.0.4 下重扫 2→4 线程
+     * HAAS 每句 1257→915 ms（−27%）、Parakeet 4601→3199 ms（−30%），结果逐字相同 → 也按上限开；
+     * 越南语 Zipformer 30M 编码器小，重扫仍是 2 线程最快（3/4 线程 58→75/83 ms），不变。
      */
     private fun threadsFor(kind: AsrKind?): Int {
         val cap = threads().coerceAtLeast(1)
         return when (kind) {
-            AsrKind.SENSE_VOICE, AsrKind.NEMO_CTC, AsrKind.OMNILINGUAL_CTC, AsrKind.QWEN3_ASR, AsrKind.COHERE_TRANSCRIBE -> cap
+            AsrKind.SENSE_VOICE, AsrKind.NEMO_CTC, AsrKind.NEMO_TRANSDUCER, AsrKind.OMNILINGUAL_CTC, AsrKind.QWEN3_ASR,
+            AsrKind.COHERE_TRANSCRIBE -> cap
             else -> minOf(2, cap)
         }
     }
@@ -264,11 +268,23 @@ class SpeechRecognizer(
 
     @Synchronized
     fun preload(lang: Lang) {
-        runCatching { recognizerFor(effectivePackFor(lang)) }
-        // D-002E 提速：英语标准档的抗噪模型（Parakeet Unified 0.6B，加载要一两秒）也提前加载，吵的地方第一句不用等
-        if (lang == Lang.EN && tier() == QualityTier.STANDARD && models.isInstalled(ModelCatalog.ASR_EN_UNIFIED)) {
-            runCatching { recognizerFor(ModelCatalog.ASR_EN_UNIFIED) }
+        // D-012L 提速：主模型 + 按信噪比/档位会切到的备用模型都先加载，并各识别半秒静音预热——
+        // 模型权重是用到才从存储读进内存的，以前备用模型（老挝文模型、普通话高质量档的 SenseVoice、英语抗噪档）
+        // 第一次被切到的那句要多等加载+首次推理（老挝文模型 292 MB）。
+        (listOf(effectivePackFor(lang)) + alternatesFor(lang)).distinctBy { it.id }.forEach { p ->
+            runCatching { decode(p, FloatArray(AudioCapture.SAMPLE_RATE / 2)) }
         }
+    }
+
+    /** 这种语言在当前档位可能被切到的备用识别模型（见 [quietPackFor]、[routed]），只列已下载的 */
+    private fun alternatesFor(lang: Lang): List<ModelPack> {
+        val out = mutableListOf<ModelPack>()
+        ModelCatalog.quietAsrPackFor(lang)?.let { out += it }
+        val p = effectivePackFor(lang)
+        if (lang == Lang.ZH && tier() == QualityTier.HIGH && p.id == ModelCatalog.ASR_KO_QWEN3.id) out += ModelCatalog.ASR_SENSEVOICE
+        // D-002E：英语标准档吵时换 Parakeet Unified 0.6B（没下载就 SenseVoice），加载要一两秒，也提前加载
+        if (lang == Lang.EN && tier() == QualityTier.STANDARD && p.id == ModelCatalog.ASR_EN_VNX.id) out += ModelCatalog.noisyEnPack(models::isInstalled)
+        return out.filter { models.isInstalled(it) }
     }
 
     /** 自动模式预加载：除两种语言各自的模型外，还要加载负责判断语种的 SenseVoice */

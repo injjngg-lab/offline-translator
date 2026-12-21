@@ -2067,6 +2067,42 @@
      "unit": "MB"
     }
    }
+  },
+  {
+   "round": "D-013L-before",
+   "date": "2026-12-21",
+   "source": "host-asr-threads",
+   "commit": "",
+   "ref": null,
+   "wavs": "HAAS 自带+SenseVoice/Qwen3 日语示例 4 段（平均 11.9 秒）；Parakeet 英语 3 段（平均 34 秒）",
+   "metrics": {
+    "asr_haas_ms": {
+     "value": 1256.5,
+     "unit": "ms"
+    },
+    "asr_parakeet_ms": {
+     "value": 4600.5,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-013L",
+   "date": "2026-12-21",
+   "source": "host-asr-threads",
+   "commit": "",
+   "ref": null,
+   "wavs": "HAAS 自带+SenseVoice/Qwen3 日语示例 4 段（平均 11.9 秒）；Parakeet 英语 3 段（平均 34 秒）",
+   "metrics": {
+    "asr_haas_ms": {
+     "value": 914.8,
+     "unit": "ms"
+    },
+    "asr_parakeet_ms": {
+     "value": 3199.4,
+     "unit": "ms"
+    }
+   }
   }
  ]
 }

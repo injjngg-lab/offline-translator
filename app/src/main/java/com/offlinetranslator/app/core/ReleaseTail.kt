@@ -7,6 +7,9 @@ package com.offlinetranslator.app.core
  * （拖长音、松得急）时又可能截掉尾字。现在松手后逐窗看说话检测模型给的“是说话”概率：连续 [quietMs] 毫秒
  * 都低于 [pQuiet] 就停，一直像在说话最多等 [maxMs]（嘈杂人声处常一直像在说话，上限定 0.35 秒，比原来固定 0.25 秒只多 0.1 秒）。
  *
+ * **App 现在不用**（D-004H，用户 12-22“按住按钮结束录音为什么还要停顿判断”→松手立即停止收音）。留着规则和单测，
+ * 以后要做“松手后补录”的可选项时直接用；测出的数字在报告里。
+ *
  * 对照实现：tests/speech_e2e/ptt_tail_bench.py 的 release_tail_ms（改这里要同步改那边），实测见
  * tests/speech_e2e/reports/ptt-tail-d003h.md。
  */
