@@ -199,22 +199,37 @@ def fetch_aishell1(hours, dev_n=300):
     train, dev, h = [], [], 0.0
     r = requests.get(f"{base}/data_aishell.tgz", stream=True, timeout=120)
     r.raw.decode_content = True
-    with tarfile.open(fileobj=r.raw, mode="r|gz") as tf:
+    def wavs(tf):
+        # data_aishell.tgz 里是每个说话人一个 .tar.gz（wav/S0002.tar.gz → train/S0002/*.wav），要再解一层
         for m in tf:
-            if not m.isfile() or not m.name.endswith(".wav"):
+            if not m.isfile():
                 continue
-            parts = m.name.split("/")
+            if m.name.endswith(".tar.gz"):
+                with tarfile.open(fileobj=tf.extractfile(m), mode="r|gz") as inner:
+                    for m2 in inner:
+                        if m2.isfile() and m2.name.endswith(".wav"):
+                            yield m2.name, inner.extractfile(m2).read()
+            elif m.name.endswith(".wav"):
+                yield m.name, tf.extractfile(m).read()
+
+    with tarfile.open(fileobj=r.raw, mode="r|gz") as tf:
+        for name, data in wavs(tf):
+            parts = name.split("/")
             split = parts[-3] if len(parts) >= 3 else ""
-            stem = Path(m.name).stem
+            stem = Path(name).stem
             if stem not in tr or split not in ("train", "dev"):
+                if split == "test" and len(dev) >= dev_n and h >= hours * 3600:
+                    break
                 continue
             if split == "train" and h >= hours * 3600:
                 if len(dev) >= dev_n:
                     break
                 continue
             if split == "dev" and len(dev) >= dev_n:
+                if h >= hours * 3600:
+                    break
                 continue
-            x, sr = sf.read(io.BytesIO(tf.extractfile(m).read()), dtype="float32")
+            x, sr = sf.read(io.BytesIO(data), dtype="float32")
             if sr != SR:
                 x = signal.resample_poly(x, SR, sr).astype(np.float32)
             dur = len(x) / SR
