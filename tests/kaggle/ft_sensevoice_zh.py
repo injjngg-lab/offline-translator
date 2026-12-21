@@ -36,6 +36,11 @@ N_AUG = int(A.get("n_aug", 2))
 MAX_EPOCH = int(A.get("max_epoch", 1 if SMOKE else 20))
 SAVE_EVERY = int(A.get("save_every", 20 if SMOKE else 400))
 BATCH_TOK = int(A.get("batch_tokens", 6000))
+# ft2（12-21）：ft1 在 AISHELL6 上很好但日常口语整链路真人干净 9.8→17.5%（同音字乱替：度假→独假、沿岸→沿安），是只用一种朗读语料
+# 训了 6.8 轮、学习率 1e-4 把原来的本事训没了。改法：混入通用普通话（AISHELL-1 train，OpenSLR 33，和整链路测试集无重叠）、
+# 只训编码器下层（冻结 tp_encoders/ctc/embed）、学习率降、只训 1 轮；笔记本里先在 AISHELL-1 dev（通用）上比 base vs ft，退步就不用再跑整链路。
+GENERAL_HOURS = float(A.get("general_hours", 0 if SMOKE else 40))
+FREEZE = A.get("freeze", "encoder.tp_encoders,encoder.tp_norm,ctc,embed")
 WARMUP = int(A.get("warmup", 50 if SMOKE else 1000))   # 原配置 25000 步：冒烟 20 步时学习率才 8e-8，全量 4 小时也到不了峰值
 OUT = Path("/kaggle/working")
 W = Path("/kaggle/tmp" if os.path.isdir("/kaggle") else "/tmp/ftw")
@@ -173,6 +178,116 @@ AUG = W / "aug"
 AUG.mkdir(exist_ok=True)
 
 
+def fetch_aishell1(hours, dev_n=300):
+    """AISHELL-1（OpenSLR 33，170 h 普通话朗读，400 人）：流式解 data_aishell.tgz，train 取够 hours 小时、dev 取 dev_n 句；
+    参考在 resource_aishell.tgz 的 aishell_transcript_v0.8.txt（词间有空格，无标点）。返回 (train_rows, dev_rows)，行格式同 manifest。"""
+    import io
+    import requests
+    base = "https://us.openslr.org/resources/33"
+    tr = {}
+    r = requests.get(f"{base}/resource_aishell.tgz", stream=True, timeout=120)
+    r.raw.decode_content = True
+    with tarfile.open(fileobj=r.raw, mode="r|gz") as tf:
+        for m in tf:
+            if m.name.endswith("aishell_transcript_v0.8.txt"):
+                for l in tf.extractfile(m).read().decode("utf-8").splitlines():
+                    k, _, t = l.strip().partition(" ")
+                    tr[k] = t.replace(" ", "")
+    log("AISHELL-1 参考", len(tr))
+    A1 = W / "aishell1"
+    A1.mkdir(exist_ok=True)
+    train, dev, h = [], [], 0.0
+    r = requests.get(f"{base}/data_aishell.tgz", stream=True, timeout=120)
+    r.raw.decode_content = True
+    with tarfile.open(fileobj=r.raw, mode="r|gz") as tf:
+        for m in tf:
+            if not m.isfile() or not m.name.endswith(".wav"):
+                continue
+            parts = m.name.split("/")
+            split = parts[-3] if len(parts) >= 3 else ""
+            stem = Path(m.name).stem
+            if stem not in tr or split not in ("train", "dev"):
+                continue
+            if split == "train" and h >= hours * 3600:
+                if len(dev) >= dev_n:
+                    break
+                continue
+            if split == "dev" and len(dev) >= dev_n:
+                continue
+            x, sr = sf.read(io.BytesIO(tf.extractfile(m).read()), dtype="float32")
+            if sr != SR:
+                x = signal.resample_poly(x, SR, sr).astype(np.float32)
+            dur = len(x) / SR
+            if dur < 0.8 or dur > 20:
+                continue
+            p = A1 / f"{stem}.flac"
+            sf.write(p, x, SR, format="FLAC")
+            row = {"key": f"a1-{stem}", "stem": stem, "style": "normal", "spk": parts[-2], "split": split,
+                   "text_ref": tr[stem], "text_punc": tr[stem], "path": str(p), "abs": str(p), "dur": round(dur, 2)}
+            if split == "train":
+                train.append(row)
+                h += dur
+                if len(train) % 5000 == 0:
+                    log("AISHELL-1 train", len(train), round(h / 3600, 1), "小时")
+            else:
+                dev.append(row)
+    log("AISHELL-1", len(train), "句", round(h / 3600, 1), "小时；dev", len(dev))
+    return train, dev
+
+
+def punc_transfer(ref, hyp):
+    """hyp 带标点；把标点搬到无标点参考上（同 tests/kaggle/w5_prep.py）"""
+    import difflib
+    PUNC = "，。？！、；：,.?!"
+    bare = "".join(c for c in hyp if c not in PUNC and not c.isspace())
+    if bare == ref:
+        return hyp.strip()
+    after, j = {}, -1
+    for c in hyp:
+        if c.isspace():
+            continue
+        if c in PUNC:
+            if j >= 0:
+                after[j] = after.get(j, "") + c
+        else:
+            j += 1
+    ins = {}
+    for a, b, n in difflib.SequenceMatcher(None, ref, bare, autojunk=False).get_matching_blocks():
+        for k in range(n):
+            if (b + k) in after:
+                ins[a + k] = after[b + k]
+    if j in after and (len(ref) - 1) not in ins:
+        ins[len(ref) - 1] = after[j]
+    return "".join(c + ins.get(i, "") for i, c in enumerate(ref))
+
+
+general_train, general_dev = [], []
+if GENERAL_HOURS > 0 or SMOKE:
+    general_train, general_dev = fetch_aishell1(GENERAL_HOURS if not SMOKE else 0.2, dev_n=300 if not SMOKE else 40)
+    # 标点：AISHELL-1 参考无标点，用原版 SenseVoice（GPU，funasr AutoModel）识别一遍把标点搬过去（App 用带标点输出）
+    if general_train:
+        from huggingface_hub import snapshot_download
+        from funasr import AutoModel
+        from funasr.utils.postprocess_utils import rich_transcription_postprocess
+        BASE0 = Path(snapshot_download("FunAudioLLM/SenseVoiceSmall", local_dir=str(W / "base")))
+        am = AutoModel(model=str(BASE0), trust_remote_code=True, remote_code=str(W / "SenseVoice" / "model.py"),
+                       device="cuda:0", disable_update=True)
+        got = 0
+        for i in range(0, len(general_train), 64):
+            chunk = general_train[i:i + 64]
+            res = am.generate(input=[r["abs"] for r in chunk], language="zh", use_itn=True, batch_size=64)
+            for r, o in zip(chunk, res):
+                h = rich_transcription_postprocess(o["text"])
+                r["text_punc"] = punc_transfer(r["text_ref"], h)
+                got += r["text_punc"] != r["text_ref"]
+            if i % 6400 == 0:
+                log("AISHELL-1 标点搬运", i, "/", len(general_train))
+        del am
+        import torch as _t
+        _t.cuda.empty_cache()
+        log("AISHELL-1 带上标点的句数", got, "/", len(general_train))
+
+
 def item(key, path, dur, r, itn=True):
     tgt = r["text_punc"] if itn else r["text_ref"]
     return {"key": key, "source": path, "source_len": int(dur * 100), "target": tgt, "target_len": len(tgt),
@@ -194,6 +309,16 @@ for i, r in enumerate(train):
             items.append(item(r["key"], r["abs"], r["dur"], r, itn))
     if i % 2000 == 0:
         log("加噪", i, "/", len(train))
+for i, r in enumerate(general_train):
+    itn = random.random() > 0.2
+    if random.random() < 0.5:
+        p = AUG / f"{r['key']}-0.flac"
+        sf.write(p, augment(read(r["abs"])), SR, format="FLAC")
+        items.append(item(f"{r['key']}-0", str(p), r["dur"], r, itn))
+    else:
+        items.append(item(r["key"], r["abs"], r["dur"], r, itn))
+    if i % 5000 == 0:
+        log("通用数据加噪", i, "/", len(general_train))
 random.shuffle(items)
 with open(W / "train.jsonl", "w", encoding="utf-8") as f:
     for it in items:
@@ -223,7 +348,9 @@ cmd = (f"torchrun --nnodes 1 --nproc_per_node {ngpu} --master_port 26669 {tool} 
        f"++train_conf.max_epoch={MAX_EPOCH} ++train_conf.log_interval=10 ++train_conf.resume=true "
        f"++train_conf.validate_interval={SAVE_EVERY} ++train_conf.save_checkpoint_interval={SAVE_EVERY} "
        f"++train_conf.keep_nbest_models=3 ++train_conf.avg_nbest_model=1 ++train_conf.use_deepspeed=false "
-       f"++optim_conf.lr={LR} ++scheduler_conf.warmup_steps={WARMUP} ++output_dir={EXP}")
+       f"++optim_conf.lr={LR} ++scheduler_conf.warmup_steps={WARMUP} ++output_dir={EXP}"
+       + (f' ++freeze_param="{FREEZE}"' if FREEZE else ""))
+LOG["freeze"] = FREEZE
 log("$", cmd)
 t_train = time.time()
 with open(OUT / f"{NAME}-train.log", "w") as lf:
@@ -292,7 +419,7 @@ def cer(ref, hyp):
     return d[len(b)], len(a)
 
 
-evalset = valid[:600]
+evalset = valid[:600] + [dict(r, style="general") for r in general_dev]
 res = {}
 for tag, md in (("base", W / "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17"), ("ft", MD)):
     mf = sorted(md.glob("model*.onnx"))
