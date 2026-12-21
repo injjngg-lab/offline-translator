@@ -290,11 +290,7 @@ fun ConversationScreen(
             },
             onSwap = { val a = myLang; myLang = partnerLang; partnerLang = a; langsChanged() },
             onAuto = { on ->
-                if (on && missing.isNotEmpty()) {
-                    controller.setAutoMode(true)
-                } else {
-                    controller.setContinuous(on)
-                }
+                controller.setContinuous(on)
                 autoOn = controller.autoMode
                 if (autoOn == on) toast = if (on) "连续对话：不用按，自动听、自动翻译朗读，再点一下“连续对话”回到按住说话"
                 else "按住说话：按住自己语言的按钮说，松开就翻译"

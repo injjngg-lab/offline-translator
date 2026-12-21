@@ -604,7 +604,9 @@ class ConversationController(context: Context, val settings: Settings, val model
     fun setContinuous(on: Boolean): Boolean {
         setAutoMode(on)
         if (on && autoMode) {
-            if (missingPacks().isEmpty()) startListening(null)
+            // 和原来点大按钮一样直接开始听（缺说话检测模型时 startListening 自己提示）；不拿“缺哪些包”拦：
+            // 缺的可能只是提速用的可选模型（如换了文件名的 VoxNexus），拦了会让开关点了没反应
+            startListening(null)
             return true
         }
         return false
