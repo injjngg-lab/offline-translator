@@ -182,12 +182,19 @@ def fetch_aishell1(hours, dev_n=300):
     """AISHELL-1（OpenSLR 33，170 h 普通话朗读，400 人）：流式解 data_aishell.tgz，train 取够 hours 小时、dev 取 dev_n 句；
     参考在 resource_aishell.tgz 的 aishell_transcript_v0.8.txt（词间有空格，无标点）。返回 (train_rows, dev_rows)，行格式同 manifest。"""
     import io
-    import requests
-    base = "https://us.openslr.org/resources/33"
+
+    def stream(fn):
+        # 12-21 冒烟踩坑：Python requests 连 us.openslr.org 报证书主机名不符（curl 正常，英语线 OpenSLR 28 就是 curl 下的）
+        # → 用 curl 流式读，按镜像顺序先探一下哪个能用
+        for host in ("https://us.openslr.org", "https://openslr.elda.org", "https://www.openslr.org"):
+            u = f"{host}/resources/33/{fn}"
+            if subprocess.run(["curl", "-fsSI", "--connect-timeout", "20", u], capture_output=True).returncode == 0:
+                log("下载", u)
+                return subprocess.Popen(["curl", "-fsSL", "--retry", "3", u], stdout=subprocess.PIPE).stdout
+        raise RuntimeError(f"OpenSLR 33 {fn} 各镜像都连不上")
+
     tr = {}
-    r = requests.get(f"{base}/resource_aishell.tgz", stream=True, timeout=120)
-    r.raw.decode_content = True
-    with tarfile.open(fileobj=r.raw, mode="r|gz") as tf:
+    with tarfile.open(fileobj=stream("resource_aishell.tgz"), mode="r|gz") as tf:
         for m in tf:
             if m.name.endswith("aishell_transcript_v0.8.txt"):
                 for l in tf.extractfile(m).read().decode("utf-8").splitlines():
@@ -197,8 +204,6 @@ def fetch_aishell1(hours, dev_n=300):
     A1 = W / "aishell1"
     A1.mkdir(exist_ok=True)
     train, dev, h = [], [], 0.0
-    r = requests.get(f"{base}/data_aishell.tgz", stream=True, timeout=120)
-    r.raw.decode_content = True
     def wavs(tf):
         # data_aishell.tgz 里是每个说话人一个 .tar.gz（wav/S0002.tar.gz → train/S0002/*.wav），要再解一层
         for m in tf:
@@ -212,7 +217,7 @@ def fetch_aishell1(hours, dev_n=300):
             elif m.name.endswith(".wav"):
                 yield m.name, tf.extractfile(m).read()
 
-    with tarfile.open(fileobj=r.raw, mode="r|gz") as tf:
+    with tarfile.open(fileobj=stream("data_aishell.tgz"), mode="r|gz") as tf:
         for name, data in wavs(tf):
             parts = name.split("/")
             split = parts[-3] if len(parts) >= 3 else ""
@@ -278,7 +283,13 @@ def punc_transfer(ref, hyp):
 
 general_train, general_dev = [], []
 if GENERAL_HOURS > 0 or SMOKE:
-    general_train, general_dev = fetch_aishell1(GENERAL_HOURS if not SMOKE else 0.2, dev_n=300 if not SMOKE else 40)
+    try:
+        general_train, general_dev = fetch_aishell1(GENERAL_HOURS if not SMOKE else 0.2, dev_n=300 if not SMOKE else 40)
+    except Exception as e:
+        log("AISHELL-1 下载失败，停下（ft2 必须有通用数据，否则会重蹈 ft1 遗忘）：", e)
+        LOG["error"] = f"aishell1: {e}"
+        save_log()
+        sys.exit(1)
     # 标点：AISHELL-1 参考无标点，用原版 SenseVoice（GPU，funasr AutoModel）识别一遍把标点搬过去（App 用带标点输出）
     if general_train:
         from huggingface_hub import snapshot_download

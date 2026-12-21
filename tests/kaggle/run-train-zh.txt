@@ -4,11 +4,12 @@
 # 第 3 次（正式）：全量 耳语×3（1 干净+2 加噪）+ 正常×1 约 5.3 万条/80 小时，每轮约 2500 步≈30 分钟，限时 230 分钟
 # 第 3 次推上 Kaggle 后 GitHub 工作流被取消（run 50691656384，让成人线先排），笔记本 12-20 23:12 UTC 已在 Kaggle 上跑 → 这里只取结果（mode=run
 # 第 3 次结果（svzh-ft1）：AISHELL6 真耳语 13.4→4.4%，但日常口语整链路真人干净 9.8→17.5%（同音字乱替），训过头+语料太窄 → 不接
-# 第 4 次（ft2 冒烟，svzh-smoke3）：混 AISHELL-1 通用普通话 + 冻结 tp_encoders/ctc/embed + 学习率 2e-5 + 只训 1 轮；笔记本里加 AISHELL-1 dev 通用评测
+# 第 4 次（ft2 冒烟 svzh-smoke3，run 50785407918）：在 Kaggle 上 77 分钟后报错——Python requests 连 us.openslr.org 证书不符，AISHELL-1 没下到；且 AISHELL-1 包里是每人一个 .tar.gz 要再解一层 → 改用 curl + 镜像探测、解两层
+# 第 5 次（ft2 冒烟，svzh-smoke4）：同上改法再冒烟；原第 4 次说明：混 AISHELL-1 通用普通话 + 冻结 tp_encoders/ctc/embed + 学习率 2e-5 + 只训 1 轮；笔记本里加 AISHELL-1 dev 通用评测
 # 原第 2 次参数：W5 普通话 SenseVoice 耳语微调冒烟（600 句、训 15 分钟、导出 int8、valid 上和原版比）
 script=tests/kaggle/ft_sensevoice_zh.py
 slug=ot-ft-zh
-tag=svzh-smoke3
+tag=svzh-smoke4
 datasets=ot-aishell6-w5
 mode=run
 wait=120
