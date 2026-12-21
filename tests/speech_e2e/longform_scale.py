@@ -342,6 +342,17 @@ def group_refs(src, refs, lang, max_units=120):
     return groups
 
 
+ZH_PUNCT = str.maketrans({",": "，", "?": "？", "!": "！", ":": "：", ";": "；"})
+
+
+def norm_out(t, tgt):
+    """打分前统一写法：中文译文里的半角标点换全角（VoxNexus 出半角逗号，混元出全角；不统一的话 chrF/COMET 会因标点差几分）"""
+    if tgt != "zh":
+        return t
+    t = re.sub(r"(?<=[\u4e00-\u9fff])\.(?!\d)", "。", t)
+    return t.translate(ZH_PUNCT)
+
+
 def cmd_score(a):
     import sacrebleu
     refs_mt = {}
@@ -361,12 +372,16 @@ def cmd_score(a):
         groups = group_refs(r["src_ref"], refs, tgt)
         gref = [sep.join(g[1]) for g in groups]
         gsrc = [lb.join_all(g[0], r["lang"]) for g in groups]
+        r["ref_text"] = norm_out(r["ref_text"], tgt)
+        gref = [norm_out(x, tgt) for x in gref]
         for name, m in r["mt"].items():
-            m["chrf"] = round(sacrebleu.sentence_chrf(m["final"], [r["ref_text"]]).score, 2)
-            parts = align_split(m["final"], gref, tgt)
+            hyp = norm_out(m["final"], tgt)
+            m["chrf"] = round(sacrebleu.sentence_chrf(hyp, [r["ref_text"]]).score, 2)
+            parts = align_split(hyp, gref, tgt)
             for k, (s, h, rf) in enumerate(zip(gsrc, parts, gref)):
                 jobs.append({"src": s, "mt": h, "ref": rf})
                 owners.append((r, name, len(toks(rf, tgt))))
+            m["_parts"] = len(parts)
     print(f"COMET 打分 {len(jobs)} 组", flush=True)
     if a.comet and jobs:
         from comet import download_model, load_from_checkpoint
@@ -382,6 +397,22 @@ def cmd_score(a):
                 v = acc.get((id(r), name))
                 if v and v[1]:
                     m["comet"] = round(100 * v[0] / v[1], 2)
+    if a.kiwi and jobs:
+        try:
+            from comet import download_model, load_from_checkpoint
+            km = load_from_checkpoint(download_model(a.kiwi))
+            sc = km.predict([{"src": j["src"], "mt": j["mt"]} for j in jobs], batch_size=32, gpus=0, progress_bar=False).scores
+            acc = defaultdict(lambda: [0.0, 0])
+            for (r, name, w), x in zip(owners, sc):
+                acc[(id(r), name)][0] += x * w
+                acc[(id(r), name)][1] += w
+            for r in rows:
+                for name, m in r.get("mt", {}).items():
+                    v = acc.get((id(r), name))
+                    if v and v[1]:
+                        m["kiwi"] = round(100 * v[0] / v[1], 2)
+        except Exception as e:  # noqa
+            print("CometKiwi 不可用：", type(e).__name__, str(e)[:200], flush=True)
     with open(a.out + ".items.jsonl", "w") as f:
         for r in rows:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
@@ -391,13 +422,15 @@ def cmd_score(a):
 def report(rows, out):
     agg = defaultdict(lambda: defaultdict(list))
     for r in rows:
-        keys = [(r["lang"], r["pack"], r["scene"]), (r["lang"], r["pack"], "全部")]
+        rk = "人工参考" if r.get("ref_kind") == "human" else ("7B参考" if r.get("ref_kind") else "无参考")
+        keys = [(r["lang"], r["pack"], r["scene"], rk), (r["lang"], r["pack"], "全部", rk), (r["lang"], r["pack"], r["scene"], "全部"),
+                (r["lang"], r["pack"], "全部", "全部")]
         for k in keys:
             g = agg[k]
             for an, v in r["asr"].items():
                 g[f"识别 {an}"].append(v["err"][0] / max(1, v["err"][1]))
             for name, m in r.get("mt", {}).items():
-                for f in ("chrf", "comet", "erasure", "last_ms"):
+                for f in ("chrf", "comet", "kiwi", "erasure", "last_ms"):
                     if f in m:
                         g[f"{name} {f}"].append(m[f])
             g["条数"].append(1)
@@ -430,6 +463,7 @@ def main():
     p = sub.add_parser("score")
     p.add_argument("--refs")
     p.add_argument("--comet", default="Unbabel/wmt22-comet-da")
+    p.add_argument("--kiwi", default="Unbabel/wmt22-cometkiwi-da", help="不需参考的 COMET（HF 门控，要 HF_TOKEN；不可用就跳过）")
     p.add_argument("--out", required=True)
     p.add_argument("inputs", nargs="+")
     a = ap.parse_args()
