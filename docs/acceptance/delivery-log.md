@@ -19,6 +19,20 @@
 
 ---
 
+## D-003P 2026-12-21 · 泰文拍照识别加第二个模型 OpenThai，泰文字错率 9.2%→5.9%（新增离线拍照翻译并提速 / claude/project-thread-knq6fa）
+- 来由：另一线程做“模型新版排查”（用户 12-22 03:08 布里斯班“再检查一轮看看有没有模型更好或者更新”）交给本线：泰文 iApp OpenThai OCR（约 11-27 发布，Apache-2.0，PP-OCRv6 tiny 泰英专用，识别约 2.4 MB），建议用 97 页模拟拍照集和 PP-OCRv5 泰文比。泰文是拍照最弱的一档（难拍 22%、丢叠加声调）。
+- 对应要求：R44、R32★ 按语言选模型、R38★ 公平对比（同检测、同测试集、同程序 4 线程；现用模型也试了同样的“拉平”前处理）、R36 去审查版（文字识别不涉及）、R29 提速（本项是准确率，提速见 D-002P）。
+- 结果（泰文 36 张，字错率 %，全部 / 扫描 / 普通拍照 / 难拍 / 菜单 / 文档 / 合同）：
+  - 现用 PP-OCRv5 th：9.18 / 3.55 / 1.70 / 22.29 / 17.54 / 10.92 / 4.89；同样拉平后 9.08（基本不变）。
+  - OpenThai 直接用：16.42（深底浅字、彩色底整行认不出）；加作者的“拉平”前处理：7.15 / 4.47 / 2.98 / 13.99 / 11.87 / 5.09 / 6.04——难拍、菜单、文档好很多，扫描和普通拍照反而差 1 点。
+  - **两个都认、每行取平均把握大的**：**5.87 / 3.40 / 1.79 / 12.42 / 10.36 / 4.55 / 4.55**（数字认对 88→91%）。电脑每页多约 230 ms（Python 拉平慢，App 里是一次线性扫描）。
+  - 没用作者的其他部件：rec2（第二个识别器，只对“无圈字体”有用）、judge9（专门分辨 ๙）、矫正弯曲，按需再试。
+- 交付物：模型包 ocr-rec-th2（mirror-ocr-models.yml 从 HF 打包，meta flatten=true）；OcrEngine 支持第二个识别模型（altDir），PP 格式按 meta 先拉平；OcrCore.Flatten ↔ ocr_engine.flatten 逐像素镜像（OcrCoreMirrorTest.flattenMatchesPython 本机 7/7）；拍泰文要下载这个包（约 3 MB）。
+- 记录：test-records/ocr-bench/D-003P-summary.json、D-003P-details.jsonl.gz；逐条历史 tests/acceptance/history/ocr-bench.json（round D-003P，泰文 36 条换成组合后结果）。
+- 待真机确认：泰文菜单/告示实拍认字；第一次拍泰文会提示下载“认字·泰文增强”。
+- 卡点与续做位置：模型包要等镜像工作流跑完才能下载；PR 待开（等 PR #64 合并后推）。
+- 用户验收：待反馈。
+
 ## D-002P 2026-12-21 · 拍照翻译提速 + 段落重叠修好（新增离线拍照翻译并提速 / claude/project-thread-knq6fa）
 - 已重读（12-21）：MEMORY.md、user-rules-2026-12-17.md、workflow-harness.md、roadmap-next-round.md、photo-ocr.md、translation-latency.md、AGENTS.md、本记录 D-001P。
 - 用户原话（12-21 16:36 布里斯班，真机）：“拍照翻译有点慢啥原因”；“还有就是拍照翻译，段落重叠问题”。
