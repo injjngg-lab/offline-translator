@@ -18,7 +18,8 @@ data class FileLine(
  * 有的录音 1–2 小时，处理要尽量几分钟。
  * - 快速：当前档位的识别 + 翻译（标准档有快速小模型），一遍。
  * - 准确优先、录音不长（≤ [TWO_PASS_SECONDS]）：一遍就用准模型（高质量识别、混元带前几句上文）。
- * - 准确优先、长录音：先快速出整篇初稿（灰字），再逐句精修原地替换——先有得看，最后是准的。
+ * - 准确优先、长录音、下载了高质量识别模型：先用快识别出整篇初稿（灰字，翻译照样混元带上文——用户 12-21“我还是希望可以结合上下文”），
+ *   再逐句换准识别精修：识别结果变了才带上文重翻，没变的直接定稿。没下载高质量识别模型时精修没有意义，一遍到底。
  */
 data class FilePlan(val firstAccurate: Boolean, val twoPass: Boolean) {
     companion object {
@@ -27,9 +28,9 @@ data class FilePlan(val firstAccurate: Boolean, val twoPass: Boolean) {
         /** 翻一句时带前面几句当上文（和对话的 CONTEXT_TURNS 一样多，混元 1.8B 实测带 2 句最好，J7 试过 4 句不更好） */
         const val CONTEXT_LINES = 2
 
-        fun of(accurate: Boolean, audioSeconds: Double): FilePlan = when {
+        fun of(accurate: Boolean, audioSeconds: Double, hasAccurateAsr: Boolean = true): FilePlan = when {
             !accurate -> FilePlan(firstAccurate = false, twoPass = false)
-            audioSeconds > TWO_PASS_SECONDS -> FilePlan(firstAccurate = false, twoPass = true)
+            audioSeconds > TWO_PASS_SECONDS && hasAccurateAsr -> FilePlan(firstAccurate = false, twoPass = true)
             else -> FilePlan(firstAccurate = true, twoPass = false)
         }
 

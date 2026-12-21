@@ -114,18 +114,24 @@ fun FileTranslateScreen(
                 val pieces = withContext(Dispatchers.Default) { FileSegmenter.segment(vad, decoded.samples) }
                 if (pieces.isEmpty()) throw java.io.IOException("文件里没有听到说话声")
                 // R60：准确优先时，长录音先用快模型出整篇初稿（几分钟内能看），再逐句用准模型精修、原地替换
-                val plan = FilePlan.of(accurate, audioSec)
+                val plan = FilePlan.of(accurate, audioSec, controller.hasAccurateAsr(spoken ?: my) || (spoken == null && controller.hasAccurateAsr(partner)))
                 val lineOf = IntArray(pieces.size) { -1 }
-                suspend fun runPiece(i: Int, acc: Boolean, refine: Boolean) {
+                // 用户 12-21“我还是希望可以结合上下文”：初稿也用混元带前几句上文翻（准确优先时），快只快在识别；
+                // 精修只换识别模型，识别结果没变的句子不重翻（译文本来就是带上文翻的），变了才带上文重翻
+                suspend fun runPiece(i: Int, accAsr: Boolean, accMt: Boolean, refine: Boolean) {
                     val p = pieces[i]
-                    val (lang, text) = withContext(Dispatchers.Default) { controller.recognizeClip(spoken, p.samples, acc) }
+                    val (lang, text) = withContext(Dispatchers.Default) { controller.recognizeClip(spoken, p.samples, accAsr) }
                     if (text.isBlank()) return
+                    if (refine && lineOf[i] >= 0 && lines.getOrNull(lineOf[i])?.let { it.source == text && !it.failed } == true) {
+                        lines[lineOf[i]] = lines[lineOf[i]].copy(draft = false)
+                        return
+                    }
                     val to = if (lang == my) partner else my
                     val idx = if (refine && lineOf[i] >= 0) lineOf[i] else lines.size.also { lines.add(FileLine(p.start, p.end, lang, text)); lineOf[i] = it }
                     val history = FilePlan.history(lines.subList(0, idx))
                     val tr = try {
                         // 精修时新译文出来前先留着初稿，不闪成空白
-                        controller.translateDetached(text, lang, to, history, acc) { part ->
+                        controller.translateDetached(text, lang, to, history, accMt) { part ->
                             if (!refine && idx < lines.size) lines[idx] = lines[idx].copy(translation = part)
                         }
                     } catch (e: CancellationException) {
@@ -145,7 +151,7 @@ fun FileTranslateScreen(
                 pieces.indices.forEach { i ->
                     phase = "$passLabel：识别、翻译第 ${i + 1}/${pieces.size} 句"
                     progress = 0.1f + (if (plan.twoPass) 0.3f else 0.9f) * i / pieces.size
-                    runPiece(i, plan.firstAccurate, refine = false)
+                    runPiece(i, accAsr = plan.firstAccurate, accMt = accurate, refine = false)
                 }
                 if (plan.twoPass) {
                     val draftSec = (System.currentTimeMillis() - t0) / 1000
@@ -153,7 +159,7 @@ fun FileTranslateScreen(
                         if (lineOf[i] < 0) return@forEach
                         phase = "初稿 ${FilePlan.clock(draftSec)} 完成，正在逐句精修 ${i + 1}/${pieces.size}（可先看、先复制）"
                         progress = 0.4f + 0.6f * i / pieces.size
-                        runPiece(i, acc = true, refine = true)
+                        runPiece(i, accAsr = true, accMt = true, refine = true)
                     }
                 }
                 val used = (System.currentTimeMillis() - t0) / 1000
@@ -196,8 +202,8 @@ fun FileTranslateScreen(
                 Choice("快速", !accurate, !running) { accurate = false }
             }
             Text(
-                if (accurate) "结合前后句翻译，用更准的模型；长录音先出快速初稿，再逐句精修"
-                else "用快模型，几分钟出结果，准确度差一些",
+                if (accurate) "每句都结合前面的对话翻译；长录音先快速识别出初稿，再换更准的识别模型逐句精修"
+                else "不带上下文、用快模型，最快出结果，准确度差一些",
                 fontSize = AppType.caption, color = AppColors.TextDim,
             )
             if (accurate && spoken != null && !controller.hasAccurateAsr(spoken!!)) {
