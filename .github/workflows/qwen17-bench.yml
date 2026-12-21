@@ -26,7 +26,7 @@ jobs:
           get() { grep -oP "^$1=\K.*" tests/speech_e2e/run-qwen17.txt 2>/dev/null || true; }
           LANGS="$(get langs)"; SH="$(get shards)"; SH=${SH:-6}
           python3 -c "import json,sys;l=sys.argv[1].split();n=int(sys.argv[2]);print('matrix='+json.dumps({'include':[{'lang':x,'shard':f'{k}/{n}','k':k} for x in l for k in range(1,n+1)]}))" "$LANGS" "$SH" >> $GITHUB_OUTPUT
-          echo "args=--per-corpus $(get per_corpus) --synth $(get synth) --conds $(get conds)" >> $GITHUB_OUTPUT
+          M="$(get models)"; echo "args=--per-corpus $(get per_corpus) --synth $(get synth) --conds $(get conds) --models ${M:-q06,q17}" >> $GITHUB_OUTPUT
           echo "e2e=$(get e2e_labels)" >> $GITHUB_OUTPUT
           echo "label=$(get label)" >> $GITHUB_OUTPUT
   bench:
@@ -54,6 +54,10 @@ jobs:
           gh release download $REL -R ${{ github.repository }} -p noise-bank.tar.gz -D . && tar xzf noise-bank.tar.gz && rm noise-bank.tar.gz
           if gh release download $REL -R ${{ github.repository }} -p scene-bank.tar.gz -D .; then tar xzf scene-bank.tar.gz && rm scene-bank.tar.gz; fi
           curl -fsSL -o silero_vad.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx
+          # s06i8 = App 普通话高质量档用的 sherpa int8 包（app_chain.M_QWEN3_ASR）
+          if echo "${{ needs.plan.outputs.args }}" | grep -q s06i8; then
+            mkdir -p models && curl -fsSL "$(python3 -c 'import sys;sys.path.insert(0,"tests/speech_e2e");import app_chain as a;print(a.model_url(a.M_QWEN3_ASR))')" | tar xj -C models
+          fi
       - name: 识别
         timeout-minutes: 320
         env: { NOISE_BANK: noise, SCENE_BANK: scene }

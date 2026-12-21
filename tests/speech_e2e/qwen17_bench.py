@@ -29,7 +29,11 @@ import e2e_bench as eb  # noqa: E402
 import fair_norm  # noqa: E402
 
 SR = 16000
-MODELS = {"q06": "Qwen/Qwen3-ASR-0.6B", "q17": "Qwen/Qwen3-ASR-1.7B"}
+MODELS = {"q06": "Qwen/Qwen3-ASR-0.6B", "q17": "Qwen/Qwen3-ASR-1.7B", "q06auto": "Qwen/Qwen3-ASR-0.6B"}
+# 拆 App 高质量档和 float32 0.6B 的差距（d001q-q17：同一批句子 中文真人干净 10.2 vs 6.8）：
+#   q06auto = float32 但不指定语言（App 的 sherpa 包也不指定）；s06i8 = App 用的 sherpa int8 包本身（同一套切段）。
+#   q06auto≈s06i8 → 差在没指定语言；q06auto≈q06 而 s06i8 差 → 差在 int8 量化/sherpa 实现。
+SHERPA = {"s06i8": "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25"}
 LANG_NAME = {"zh": "Chinese", "en": "English"}
 
 
@@ -70,16 +74,22 @@ def cmd_bench(a):
     fo = open(a.out, "w", encoding="utf-8")
     for tag in a.models.split(","):
         t0 = time.time()
-        m = Qwen3ASRModel.from_pretrained(MODELS[tag], dtype=torch.float32, device_map="cpu", max_inference_batch_size=1, max_new_tokens=256)
+        if tag in SHERPA:
+            rec = ac.build_recognizer(Path(a.sherpa_dir) / SHERPA[tag], lang, threads=a.threads)
+            run = lambda s, rec=rec: ac.decode(rec, s)[0]
+        else:
+            m = Qwen3ASRModel.from_pretrained(MODELS[tag], dtype=torch.float32, device_map="cpu", max_inference_batch_size=1, max_new_tokens=256)
+            ln = None if tag.endswith("auto") else LANG_NAME[lang]
+            run = lambda s, m=m, ln=ln: m.transcribe(audio=(s, SR), language=ln)[0].text
         print(f"加载 {tag} {time.time() - t0:.0f}s", flush=True)
         tot_a = tot_t = 0.0
         for k, (it, c, meta, segs) in enumerate(clips):
             texts, dt = [], 0.0
             for s in segs:
                 ts = time.time()
-                r = m.transcribe(audio=(s, SR), language=LANG_NAME[lang])
+                txt = run(s)
                 dt += time.time() - ts
-                texts.append(ac.post(r[0].text or "", lang, ac.M_QWEN3_ASR))
+                texts.append(ac.post(txt or "", lang, ac.M_QWEN3_ASR))
             hyp = ac.join_recognized(texts, lang) if texts else ""
             au = sum(len(s) for s in segs) / SR
             tot_a, tot_t = tot_a + au, tot_t + dt
@@ -90,8 +100,8 @@ def cmd_bench(a):
             if (k + 1) % 50 == 0:
                 fo.flush()
                 print(f"  {tag} [{k + 1}/{len(clips)}] 实时率 {tot_t / max(tot_a, 1e-9):.3f}", flush=True)
-        print(f"{tag} 完：实时率 {tot_t / max(tot_a, 1e-9):.3f}（{a.threads} 线程 CPU float32）", flush=True)
-        del m
+        print(f"{tag} 完：实时率 {tot_t / max(tot_a, 1e-9):.3f}（{a.threads} 线程 CPU）", flush=True)
+        m = rec = run = None
     fo.close()
 
 
@@ -117,23 +127,28 @@ def cmd_report(a):
     out = Path(a.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     L = ["# Qwen3-ASR 1.7B vs 0.6B（同运行时 qwen-asr / CPU float32），中英，按 App 方式切段", "",
-         "两个数 = 原口径 / 业界口径（fair_norm.py）。App 列 = 同一批句子在整链路里 App 现用模型的结果（标准档 / 高质量档）。", ""]
+         "两个数 = 原口径 / 业界口径（fair_norm.py）。App 列 = 同一批句子在整链路里 App 现用模型的结果（标准档 / 高质量档）；给了 App 明细时每列都只算 App 两档都有的句子。", ""]
     summ = {}
     for lang in sorted({r["lang"] for r in rows}):
         lr = [r for r in rows if r["lang"] == lang]
         conds = [c for c in eb.ALL_CONDS if any(r["cond"] == c for r in lr)]
+        tags = [t for t in list(MODELS) + list(SHERPA) if any(r["model"] == t for r in lr)]
         L += [f"## {eb.LANG_ZH.get(lang, lang)}", "", "| 来源 | 模型 | " + " | ".join(conds) + " | 实时率 |", "|---|---|" + "---|" * (len(conds) + 1)]
         for src in ("real", "synth"):
-            for tag in ("q06", "q17", "app-standard", "app-high"):
+            for tag in tags + ["app-standard", "app-high"]:
                 cells = []
                 for c in conds:
-                    base = [r for r in lr if r["source"] == src and r["cond"] == c and r["model"] == "q17"]
+                    # 所有列都在同一批句子上比：App 明细里两档都有的句子（没给 App 明细就是全部）
+                    ids = {r["id"] for r in lr if r["source"] == src and r["cond"] == c and r["model"] == tags[0]}
+                    both = {i for i in ids if (i, c, "standard") in app and (i, c, "high") in app}
+                    if both:   # 这个条件 App 明细里没有就用全部句子（App 两列显示 —）
+                        ids = both
                     if tag.startswith("app-"):
-                        sel = [dict(r, hyp=app[(r["id"], c, tag[4:])]["hyp"]) for r in base if (r["id"], c, tag[4:]) in app]
-                        if len(sel) < len(base):
-                            sel = []
+                        sel = [dict(r, hyp=app[(r["id"], c, tag[4:])]["hyp"]) for r in lr
+                               if r["model"] == tags[0] and r["source"] == src and r["cond"] == c and r["id"] in ids
+                               and (r["id"], c, tag[4:]) in app]
                     else:
-                        sel = [r for r in lr if r["source"] == src and r["cond"] == c and r["model"] == tag]
+                        sel = [r for r in lr if r["source"] == src and r["cond"] == c and r["model"] == tag and r["id"] in ids]
                     if sel:
                         v = (err(sel, lang, False), err(sel, lang, True))
                         summ.setdefault(lang, {}).setdefault(src, {}).setdefault(tag, {})[c] = v
@@ -146,17 +161,17 @@ def cmd_report(a):
         sc = [r for r in lr if r.get("scene")]
         if sc:   # R57 按场景
             import acoustics
-            L += ["", "按场景（原口径，近讲 / 远讲）：", "", "| 场景 | q06 | q17 |", "|---|---|---|"]
+            L += ["", "按场景（原口径，近讲 / 远讲）：", "", "| 场景 | " + " | ".join(tags) + " |", "|---|" + "---|" * len(tags)]
             for name in acoustics.SCENES:
                 L.append(f"| {acoustics.SCENE_ZH[name]} | " + " | ".join(
                     " / ".join(str(err([r for r in sc if r["scene"] == name and r["model"] == tag and r["cond"] == c], lang, False))
                                if any(r["scene"] == name and r["model"] == tag and r["cond"] == c for r in sc) else "—"
-                               for c in ("scene_near", "scene_far")) for tag in ("q06", "q17")) + " |")
+                               for c in ("scene_near", "scene_far")) for tag in tags) + " |")
         nz = [r for r in lr if r["cond"] == "noisy" and r.get("snr") is not None]
         if nz:
             snrs = sorted({r["snr"] for r in nz}, reverse=True)
             L += ["", "嘈杂按信噪比（真人+合成，原口径）：", "", "| 模型 | " + " | ".join(f"{x} dB" for x in snrs) + " |", "|---|" + "---|" * len(snrs)]
-            for tag in ("q06", "q17"):
+            for tag in tags:
                 L.append(f"| {tag} | " + " | ".join(str(err([r for r in nz if r["snr"] == x and r["model"] == tag], lang, False)) for x in snrs) + " |")
         L.append("")
     (out / "report.md").write_text("\n".join(L), "utf-8")
@@ -178,6 +193,7 @@ def main():
     b.add_argument("--conds", default="clean,near,far,noisy")
     b.add_argument("--models", default="q06,q17")
     b.add_argument("--threads", type=int, default=4)
+    b.add_argument("--sherpa-dir", default="models", help="sherpa 模型包解压目录（s06i8 用）")
     r = sp.add_parser("report")
     r.add_argument("--out-dir", required=True)
     r.add_argument("--e2e", nargs="*")

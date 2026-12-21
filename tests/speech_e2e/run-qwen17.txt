@@ -1,9 +1,10 @@
-# 推送这个文件触发 qwen17-bench.yml（D-001Q：Qwen3-ASR 1.7B vs 0.6B 中英）
-label=d001q-q17
-langs=zh en
-shards=8
+# D-001Q 拆差距：App 高质量档（sherpa int8 Qwen3 0.6B）在同一批中文真人句子上比 float32 0.6B 差 3.4 点（干净 10.2 vs 6.8）
+# q06=float32 指定中文；q06auto=float32 不指定语言；s06i8=App 的 sherpa int8 包。上一轮 1.7B 对比见 label d001q-q17。
+label=d001q-q06ab
+langs=zh
+shards=6
 per_corpus=40
 synth=120
-conds=clean,near,far,noisy
-# App 现用模型同一批句子的整链路明细：中文 noisy/phone 在 d011l-zh-noisy2，英语在 d002e-unified，near 在 d001q-usage（跑完才有）
-e2e_labels=d011l-zh-noisy2 d002e-unified d001q-usage
+conds=clean,noisy
+models=q06,q06auto,s06i8
+e2e_labels=d011l-zh-noisy2
