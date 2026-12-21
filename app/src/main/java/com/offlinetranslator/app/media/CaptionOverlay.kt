@@ -1,0 +1,161 @@
+package com.offlinetranslator.app.media
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.Color
+import android.graphics.PixelFormat
+import android.graphics.drawable.GradientDrawable
+import android.os.Build
+import android.provider.Settings
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.view.WindowManager
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.offlinetranslator.app.core.LiveCaption
+
+/**
+ * 悬浮字幕窗（R55 V1）：浮在别的软件上面，两行译文 + 一行原文（灰字两次一致的部分正常、新尾巴淡色）。
+ *
+ * - 只占字幕那一条，其他地方照常点（窗口不抢焦点、不拦外面的触摸）；
+ * - 上下拖动换位置（记住位置）；右上角 × 关掉字幕；
+ * - 字号、只看译文等个性化选项放设置里（用户 12-21：个性化但简单）。
+ */
+class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) {
+    private val wm = ctx.getSystemService(WindowManager::class.java)
+    private val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private var root: FrameLayout? = null
+    private lateinit var trView: TextView
+    private lateinit var srcView: TextView
+    private lateinit var params: WindowManager.LayoutParams
+
+    val shown: Boolean get() = root != null
+
+    @SuppressLint("ClickableViewAccessibility")
+    fun show(): Boolean {
+        if (root != null) return true
+        if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(ctx)) return false
+        val dp = { v: Float -> TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, ctx.resources.displayMetrics) }
+        val size = prefs.getFloat(KEY_SIZE, 18f)
+        trView = TextView(ctx).apply {
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
+            maxLines = 2
+            setShadowLayer(dp(2f), 0f, 0f, Color.BLACK)
+            contentDescription = "字幕译文"
+        }
+        srcView = TextView(ctx).apply {
+            setTextColor(0xFFD0D0D0.toInt())
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, size * 0.75f)
+            maxLines = 2
+            contentDescription = "字幕原文"
+        }
+        val col = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14f).toInt(), dp(8f).toInt(), dp(30f).toInt(), dp(8f).toInt())
+            addView(trView)
+            addView(srcView)
+        }
+        val close = TextView(ctx).apply {
+            text = "×"
+            setTextColor(0xFFBBBBBB.toInt())
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+            setPadding(dp(10f).toInt(), 0, dp(10f).toInt(), dp(4f).toInt())
+            contentDescription = "关闭字幕"
+            setOnClickListener { onClose() }
+        }
+        val r = FrameLayout(ctx).apply {
+            background = GradientDrawable().apply {
+                cornerRadius = dp(14f)
+                setColor(Color.argb((255 * prefs.getFloat(KEY_BG, 0.6f)).toInt(), 0, 0, 0))
+            }
+            addView(col, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT))
+            addView(close, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END))
+        }
+        @Suppress("DEPRECATION")
+        val type = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE
+        params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT, type,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            horizontalMargin = 0.03f
+            y = prefs.getInt(KEY_Y, dp(110f).toInt())
+            title = "实时字幕"
+        }
+        // 上下拖动
+        var downY = 0f
+        var startY = 0
+        r.setOnTouchListener { _, e ->
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> { downY = e.rawY; startY = params.y; true }
+                MotionEvent.ACTION_MOVE -> {
+                    params.y = (startY - (e.rawY - downY)).toInt().coerceAtLeast(0)
+                    runCatching { wm.updateViewLayout(r, params) }; true
+                }
+                MotionEvent.ACTION_UP -> { prefs.edit().putInt(KEY_Y, params.y).apply(); true }
+                else -> false
+            }
+        }
+        val ok = runCatching { wm.addView(r, params) }.isSuccess
+        if (ok) { root = r; render(CaptionEngine.View(status = "正在听…")) }
+        return ok
+    }
+
+    /** 主线程调用 */
+    fun render(v: CaptionEngine.View) {
+        val r = root ?: return
+        val last = v.lines.lastOrNull()
+        // 译文：最近一句（还在翻就显示已出来的部分，没出来就先显示上一句的译文）
+        val tr = when {
+            last == null -> v.status
+            last.translation.isNotBlank() -> last.translation
+            else -> v.lines.getOrNull(v.lines.size - 2)?.translation.orEmpty()
+        }
+        trView.text = tr
+        // 原文：正在说的灰字；没有就显示最近定稿的原文
+        val sb = SpannableStringBuilder()
+        if (v.grayStable.isNotEmpty() || v.grayTail.isNotEmpty()) {
+            sb.append(v.grayStable)
+            if (v.grayTail.isNotEmpty()) {
+                if (sb.isNotEmpty() && needsSpace(v.grayStable, v.grayTail)) sb.append(' ')
+                val s = sb.length
+                sb.append(v.grayTail)
+                sb.setSpan(ForegroundColorSpan(0x80D0D0D0.toInt()), s, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        } else if (last != null) {
+            sb.append(last.original)
+        }
+        srcView.text = sb
+        srcView.visibility = if (sb.isEmpty()) View.GONE else View.VISIBLE
+        r.visibility = View.VISIBLE
+    }
+
+    private fun needsSpace(a: String, b: String): Boolean {
+        val x = a.lastOrNull() ?: return false
+        val y = b.firstOrNull() ?: return false
+        val cjk = { c: Char -> LiveCaption.charWidth(c.code) == 2 }
+        return !cjk(x) && !cjk(y) && !x.isWhitespace() && !y.isWhitespace()
+    }
+
+    fun hide() {
+        val r = root ?: return
+        root = null
+        runCatching { wm.removeView(r) }
+    }
+
+    companion object {
+        const val PREFS = "caption-overlay"
+        const val KEY_Y = "y"
+        const val KEY_SIZE = "textSize"
+        const val KEY_BG = "bgAlpha"
+    }
+}
