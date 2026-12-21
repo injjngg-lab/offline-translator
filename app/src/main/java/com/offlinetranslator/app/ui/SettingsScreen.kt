@@ -123,7 +123,7 @@ fun SettingsScreen(
     var autoSwitch by remember { mutableStateOf(s.autoSwitch) }
     var listenWhileSpeaking by remember { mutableStateOf(s.listenWhileSpeaking) }
     var backgroundListen by remember { mutableStateOf(s.backgroundListen) }
-    var intimate by remember { mutableStateOf(s.intimateAlways) }
+    var intimateMode by remember { mutableStateOf(s.intimateMode) }
     var manualStop by remember { mutableStateOf(s.manualStop) }
     var fastShort by remember { mutableStateOf(s.fastShortInHigh) }
     var enAsr by remember { mutableStateOf(s.enAsrMode) }
@@ -184,7 +184,7 @@ fun SettingsScreen(
         s.autoSwitch = autoSwitch
         s.listenWhileSpeaking = listenWhileSpeaking
         s.backgroundListen = backgroundListen
-        s.intimateAlways = intimate
+        s.intimateMode = intimateMode
         s.manualStop = manualStop
         s.fastShortInHigh = fastShort
         s.enAsrMode = enAsr
@@ -220,8 +220,8 @@ fun SettingsScreen(
             SettingsGroup("对话") {
                 SwitchRow(
                     title = "手动结束录音",
-                    subtitle = if (manualStop) "点一下开始录，中间停顿不会断句；再点一下结束，整段一起翻译朗读"
-                    else "现在是自动断句：停顿一下就开始翻译。打开后改为再点一下才结束",
+                    subtitle = if (manualStop) "短按一下按钮开始录，中间停顿不会断句；再点一下结束，整段一起翻译朗读（按住说话照旧松开就结束）"
+                    else "短按一下按钮时自动断句：停顿一下就开始翻译。打开后改为再点一下才结束（按住说话不受影响）",
                     icon = Icons.Outlined.TouchApp,
                     checked = manualStop,
                     onCheckedChange = { manualStop = it },
@@ -287,11 +287,12 @@ fun SettingsScreen(
                 )
                 RowDivider()
                 SwitchRow(
-                    title = "始终按亲密对话翻译",
-                    subtitle = if (intimate) "称呼、床上指令、粗口都按母语者的真实口语翻" else "自动判断：出现成人用语后，接下来的对话按亲密口语翻",
+                    title = "亲密模式",
+                    subtitle = if (intimateMode) "开：从第一句起，称呼、床上指令、粗口都按母语者的真实口语翻"
+                    else "关：普通对话不往成人方向翻；对方明说的成人话照原意翻",
                     icon = Icons.Outlined.FavoriteBorder,
-                    checked = intimate,
-                    onCheckedChange = { intimate = it },
+                    checked = intimateMode,
+                    onCheckedChange = { intimateMode = it },
                 )
                 RowDivider()
                 SliderRow(

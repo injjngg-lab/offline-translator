@@ -17,7 +17,7 @@ on:
       mt_groups: { description: '翻译按声学条件分成几个作业并行（合成台词多、条件多时用）：空格分组、组内逗号，如 clean phone noisy close,muffled,room；空 = 一个作业翻全部', default: '' }
       mt_rates: { description: '翻译只翻合成台词的这几档语速（如 n；空 = 全部）。识别照样各档都跑', default: '' }
   push:
-    branches: [ claude/project-thread-1ma9h8, claude/project-thread-t4vosp ]
+    branches: [ claude/project-thread-1ma9h8, claude/project-thread-t4vosp, claude/project-thread-cqnfm0 ]
     paths: [ 'tests/speech_e2e/run-bench.txt' ]
 permissions: { contents: write, actions: read }
 env:

@@ -20,7 +20,7 @@ asr-lo-omni300	https://github.com/injjngg-lab/offline-translator/releases/downlo
 intimacy-ft	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/intimacy-ft-q8_0.gguf
 intimacy-ft-javi	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/intimacy-ft-javi-q8_0.gguf
 intimacy-ft-asr1	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/intimacy-ft-asr1-q8_0.gguf
-mt-vnx	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/VoxNexus-MT-0.6B-Q4_0.gguf
+mt-vnx	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/VoxNexus-MT-0.6B-adult-r1-Q4_0.gguf
 ocr-det-v6s	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/ocr-det-v6s.tar.bz2
 ocr-rec-v6	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/ocr-rec-v6.tar.bz2
 ocr-rec-th	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/ocr-rec-th.tar.bz2

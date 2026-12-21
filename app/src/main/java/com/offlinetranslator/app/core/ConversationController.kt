@@ -71,6 +71,8 @@ data class UiState(
     val autoListening: Boolean = false,
     /** 这一轮是“手动结束”方式：不按停顿断句，要再点一下才结束 */
     val manualRecording: Boolean = false,
+    /** 按住说话（R54）：手指正按在按钮上；松开才算这一方说完（中间停顿照样分段先识别翻译、灰字，只是不念） */
+    val holding: Boolean = false,
     val level: Float = 0f,
     val hearingSpeech: Boolean = false,
     val speaking: Boolean = false,
@@ -108,6 +110,12 @@ class ConversationController(context: Context, val settings: Settings, val model
 
         /** 比这更短的声音段当作噪声直接丢弃（不显示“没听清”，避免满屏提示） */
         const val MIN_SEGMENT_SECONDS = 0.4f
+        /** 按下到松开短于这个时间算“点一下”（不是按住说话），R54 */
+        const val TAP_MAX_MS = 350L
+        /** 按住说话松手后再录这么久才结束收音：松手常比最后一个字的尾音快一点 */
+        const val PTT_TAIL_MS = 250L
+        /** 停止收音交出的最后半句比提前那段最多长这么多（没满的停顿 1 秒 + 松手补录 + 余量）时，才当成“只多了安静”（D-002H） */
+        const val MAX_RELEASE_EXTRA_SECONDS = 2.0f
 
         /** 朗读被压着时，多久看一次“用户说完了没有” */
         private const val HOLD_POLL_MS = 200L
@@ -316,6 +324,12 @@ class ConversationController(context: Context, val settings: Settings, val model
                         tracked = h
                         tracker = newTracker()
                     }
+                    // 按住说话已经松手、最后半句也处理完了：用户明确说完了，不用再等“安静一小会儿”，马上念（R54 提速）
+                    if (pttEnded && queued.get() == 0 && processingId == null) {
+                        pttEnded = false
+                        releaseHold(h)
+                        continue
+                    }
                     // 正在处理的是后面的话：它识别完会自己决定合并还是放行
                     val busyWithOther = processingId.let { it != null && it != h.msgId }
                     try {
@@ -402,6 +416,8 @@ class ConversationController(context: Context, val settings: Settings, val model
     /** 用户此刻是不是正在说话（收音开着、没有因朗读暂停、说话检测认为有人在说） */
     private fun userSpeaking(): Boolean {
         val c = capture ?: return false
+        // 按住说话：手指没松开就算还在说（中间停顿也是），译文先压着、后面的段并进同一个气泡，松开后才念
+        if (pushToTalk && c.isRunning) return true
         return _state.value.hearingSpeech && !c.paused && c.isRunning
     }
 
@@ -534,11 +550,81 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
     }
 
+    /** 按住说话进行中（R54）：手指按着按钮。只在收音线程外读写，[userSpeaking] 用它决定压着朗读、并句 */
+    @Volatile private var pushToTalk = false
+    /** 按住说话松手后结束收音的那一轮（[pressEnd]）；它收音彻底结束时置 [pttEnded] */
+    @Volatile private var pttEndSession = -1L
+    /** 按住说话已松手、最后半句已交出：压着的朗读一等队列空就念，不再等安静判断 */
+    @Volatile private var pttEnded = false
+
     /**
-     * side 为 null：自动模式，不分哪一方。
+     * 按钮按下（R54，按住说话）：立即打断朗读、开始听这一方，先按“按住”算——停顿照样切段、提前识别翻译、灰字，
+     * 但不算说完，译文压着不念。松开时调 [pressEnd]。
+     * 这一方本来就在“点一下”的连续听（上一次是短按），按下就是结束（返回 false，松开时什么也不做）。
+     */
+    fun pressStart(side: Side): Boolean {
+        val s = _state.value
+        if (s.activeSide == side && !s.holding && !s.speaking) {
+            stopListening()
+            return false
+        }
+        startListening(side, hold = true)
+        return true
+    }
+
+    /**
+     * 按钮松开。[heldMs] 按了多久：短于 [TAP_MAX_MS] 算“点一下”——照旧边听边按停顿断句（或手动结束方式），再点一下结束；
+     * 否则是按住说话说完了：再录 [PTT_TAIL_MS] 毫秒（松手常比最后一个字快一点）后结束收音，最后半句交给识别，
+     * 前面压着的译文并好后照常朗读。
+     */
+    fun pressEnd(side: Side, heldMs: Long) {
+        if (!pushToTalk || _state.value.activeSide != side) return
+        if (heldMs < TAP_MAX_MS) {
+            if (settings.manualStop) {
+                // 手动结束方式要从开头攒录音：按下那一下还没开始说，重新开一轮就行
+                startListening(side)
+            } else {
+                pushToTalk = false
+                _state.update { it.copy(holding = false) }
+            }
+            return
+        }
+        pushToTalk = false
+        _state.update { it.copy(holding = false) }
+        val session = listenSession
+        pttEndSession = session
+        scope.launch {
+            delay(PTT_TAIL_MS)
+            if (session == listenSession) stopListening()
+        }
+    }
+
+    /**
+     * 连续对话模式（R54）：点一下打开就开始听，自动判断这句是两种语言里的哪一种、翻译、朗读（朗读可单独关）。
+     * 关掉回到默认的按住说话双按钮。返回是否真的打开了。
+     */
+    fun setContinuous(on: Boolean): Boolean {
+        setAutoMode(on)
+        if (on && autoMode) {
+            // 和原来点大按钮一样直接开始听（缺说话检测模型时 startListening 自己提示）；不拿“缺哪些包”拦：
+            // 缺的可能只是提速用的可选模型（如换了文件名的 VoxNexus），拦了会让开关点了没反应
+            startListening(null)
+            return true
+        }
+        return false
+    }
+
+    /** 朗读开关（对话页上的“朗读”）：关掉时立即停掉正在念的 */
+    fun setSpeakEnabled(on: Boolean) {
+        settings.speakEnabled = on
+        if (!on) stopSpeaking()
+    }
+
+    /**
+     * side 为 null：自动模式，不分哪一方。[hold]：按住说话（见 [pressStart]）。
      * 不阻塞调用线程：说话检测器的创建、等上一轮收音结束、打开麦克风都在后台进行。
      */
-    fun startListening(side: Side?) {
+    fun startListening(side: Side?, hold: Boolean = false) {
         interruptSpeaking()
         // 用户自己点了按钮（常见是朗读中途打断接着说）：这次朗读不再触发“念完自动切到另一方”
         lastSpokenSide = null
@@ -565,10 +651,15 @@ class ConversationController(context: Context, val settings: Settings, val model
             // stop 不等待，上一轮在后台收尾；新一轮会在后台先等它结束
             if (c.isRunning) c.stop()
             val session = ++listenSession
+            // 按住说话：松手才算说完，但中间停顿照样分段先识别翻译（长段说话边说边译，D-015），所以不用手动结束方式攒着
+            val ptt = hold && side != null
+            pushToTalk = ptt
+            pttEnded = false
             // 手动结束方式：这一轮说话检测切出来的各段先攒着，等用户再点一下（收音彻底结束）才一起处理
-            val take = if (settings.manualStop) ManualTake(side, session) else null
+            val take = if (settings.manualStop && !ptt) ManualTake(side, session) else null
             _state.update {
-                it.copy(activeSide = side, autoListening = side == null, manualRecording = take != null, hearingSpeech = false, level = 0f)
+                it.copy(activeSide = side, autoListening = side == null, manualRecording = take != null, holding = ptt,
+                    hearingSpeech = false, level = 0f)
             }
             c.paused = false
             c.start(
@@ -585,13 +676,22 @@ class ConversationController(context: Context, val settings: Settings, val model
                     take?.failed = true
                     notice(msg)
                     if (session == listenSession) {
+                        pushToTalk = false
                         _state.update {
-                            it.copy(activeSide = null, autoListening = false, manualRecording = false, level = 0f, hearingSpeech = false)
+                            it.copy(activeSide = null, autoListening = false, manualRecording = false, holding = false, level = 0f, hearingSpeech = false)
                         }
                     }
                 },
                 // 收音结束时还没说完的半句会作为最后一段交出（在这之前）；没有交出的灰字到这里收起
-                onStopped = { if (take != null) finishManual(take) else clearPreview() },
+                onStopped = {
+                    if (take != null) {
+                        finishManual(take)
+                    } else {
+                        clearPreview()
+                        // 按住说话松手：最后半句已经在这之前交出排队，压着的译文处理完就念
+                        if (pttEndSession == session) { pttEnded = true; holdSignal.trySend(Unit) }
+                    }
+                },
             )
         }
         // 提前加载识别模型，第一句话不用等
@@ -856,7 +956,14 @@ class ConversationController(context: Context, val settings: Settings, val model
         // 一口气说太长被硬切成两段时用户其实还在说，状态也保持不变。
         // 太短的多半是咳嗽、碰撞声，直接丢弃
         if (samples.size < AudioCapture.SAMPLE_RATE * MIN_SEGMENT_SECONDS) { clearPreview(); return }
-        enqueue(side, samples, carry = takePreview(side))
+        // D-002H：停止收音（按住说话松手、点一下结束）交出的最后半句 = 提前那段 + 一截安静时，截到提前那段一样长，
+        // 提前识别/翻译的结果就能直接用（省一次识别，而且和停顿满了正式切句的结果一致）
+        val e = early
+        val c = capture
+        val trimmed = if (e != null && c != null && e.side == side) {
+            SpeechHold.trimToEarly(samples, e.audio, c.speechSinceEarly, (AudioCapture.SAMPLE_RATE * MAX_RELEASE_EXTRA_SECONDS).toInt())
+        } else null
+        enqueue(side, trimmed ?: samples, carry = takePreview(side))
     }
 
     private fun enqueue(side: Side?, samples: FloatArray, more: List<FloatArray> = emptyList(), carry: Long? = null) {
@@ -934,9 +1041,10 @@ class ConversationController(context: Context, val settings: Settings, val model
     fun stopListening() {
         synchronized(listenLock) {
             listenSession++
+            pushToTalk = false
             capture?.stop()
         }
-        _state.update { it.copy(activeSide = null, autoListening = false, manualRecording = false, level = 0f, hearingSpeech = false) }
+        _state.update { it.copy(activeSide = null, autoListening = false, manualRecording = false, holding = false, level = 0f, hearingSpeech = false) }
     }
 
     /** 打断正在进行和排队中的朗读 */
@@ -1119,7 +1227,11 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 别的 App 里选中文字翻译（F2）：只翻这段文字，不进对话、不带对话上文，也不改变对话的亲密语境（翻完退回原样）。
      * 联网可用时联网优先、离线在后台兜底，和对话一样。
      */
-    suspend fun translateDetached(text: String, from: Lang, to: Lang, onPartial: (String) -> Unit): String {
+    suspend fun translateDetached(text: String, from: Lang, to: Lang, onPartial: (String) -> Unit): String =
+        // R52：文件、网页、别的 App 里的文字不是两个人的对话，不管亲密模式开没开都按“关”的规则（见 AdultContext.document）
+        AdultContext.document { translateDetachedInDocument(text, from, to, onPartial) }
+
+    private suspend fun translateDetachedInDocument(text: String, from: Lang, to: Lang, onPartial: (String) -> Unit): String {
         val turn = TurnWindow(from, to)
         turn.openSource = text
         val pieces = turn.splitOpen(text)
