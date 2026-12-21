@@ -358,6 +358,10 @@ def simulate(x, segs, asr: Asr, lang, variant):
     mw = re.search(r"W(\d+)", variant)
     revise_w = float(mw.group(1)) if mw else 0.0
     agree = GrayAgreement(lang) if "LA" in variant else None   # 灰字两次一致才显示（live_caption.py）
+    mc = re.search(r"C(\d+)", variant)
+    cut_sec = float(mc.group(1)) if mc else CUT_SEC          # rollC4 = 满 4 秒强制切（V2 调参）
+    mp = re.search(r"P(\d+)", variant)
+    soft_sec = float(mp.group(1)) if mp else 0.0             # rollP4 = 满 4 秒后遇到真停顿（比这段平均安静 10 倍）就提前切，否则照旧 6 秒硬切
 
     def committed():
         return ac.join_recognized([p[2] for p in pieces if p[2]], lang) if pieces else ""
@@ -396,7 +400,19 @@ def simulate(x, segs, asr: Asr, lang, variant):
         t = (int(t / TICK) + 1) * TICK
         while t * SR < emit:
             now = int(t * SR)
-            if now - open0 >= CUT_SEC * SR:
+            soft = None
+            if soft_sec and soft_sec * SR <= now - open0 < cut_sec * SR:
+                lo = max(open0, now - int(CUT_SEARCH * SR))
+                c = quiet_cut(x, lo, now)
+                f = SR // 10
+                e_q = float(np.mean(x[c - f // 2:c + f // 2] ** 2))
+                e_all = float(np.mean(x[open0:now] ** 2)) + 1e-12
+                if e_q < 0.1 * e_all:
+                    soft = c
+            if soft is not None:
+                finalize(t, open0, soft)
+                open0 = soft
+            elif now - open0 >= cut_sec * SR:
                 c = quiet_cut(x, max(open0, now - int(CUT_SEARCH * SR)), now)
                 finalize(t, open0, c)
                 open0 = c

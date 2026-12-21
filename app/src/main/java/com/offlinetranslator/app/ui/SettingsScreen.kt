@@ -350,6 +350,9 @@ fun SettingsScreen(
                 )
             }
 
+            // ---------- 实时字幕（R55 V1）----------
+            CaptionSettings(context)
+
             // ---------- 朗读 ----------
             SettingsGroup(tr("朗读")) {
                 SwitchRow(
@@ -1010,4 +1013,37 @@ private fun LicensesDialog(onDismiss: () -> Unit) {
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(tr("好的")) } },
     )
+}
+
+
+/** 实时字幕的个性化（用户 12-21：可个性化但简单、必要时有说明）：字号、背景深浅、要不要显示原文。存在悬浮窗自己的设置里，下次打开字幕生效。 */
+@Composable
+private fun CaptionSettings(context: android.content.Context) {
+    val prefs = remember { context.getSharedPreferences(com.offlinetranslator.app.media.CaptionOverlay.PREFS, android.content.Context.MODE_PRIVATE) }
+    var size by remember { mutableStateOf(prefs.getFloat(com.offlinetranslator.app.media.CaptionOverlay.KEY_SIZE, 18f)) }
+    var bg by remember { mutableStateOf(prefs.getFloat(com.offlinetranslator.app.media.CaptionOverlay.KEY_BG, 0.6f)) }
+    var src by remember { mutableStateOf(prefs.getBoolean(com.offlinetranslator.app.media.CaptionOverlay.KEY_SHOW_SRC, true)) }
+    SettingsGroup(
+        tr("视频/歌曲实时字幕"),
+        footer = tr("在对话页右上角菜单点“视频/歌曲实时字幕”打开，字幕浮在别的软件上面，可上下拖动、点 × 关掉。改这里下次打开字幕生效。"),
+    ) {
+        SliderRow(
+            title = tr("字号"), value = size, valueRange = 14f..26f, steps = 5,
+            valueText = when { size < 17f -> tr("小"); size < 21f -> tr("中"); else -> tr("大") },
+            onValueChange = { size = it; prefs.edit().putFloat(com.offlinetranslator.app.media.CaptionOverlay.KEY_SIZE, it).apply() },
+        )
+        RowDivider()
+        SliderRow(
+            title = tr("背景深浅"), value = bg, valueRange = 0.2f..0.8f, steps = 5,
+            valueText = when { bg < 0.4f -> tr("浅"); bg < 0.65f -> tr("中"); else -> tr("深") },
+            subtitle = tr("浅一点能看清后面的画面，深一点字更清楚"),
+            onValueChange = { bg = it; prefs.edit().putFloat(com.offlinetranslator.app.media.CaptionOverlay.KEY_BG, it).apply() },
+        )
+        RowDivider()
+        SwitchRow(
+            title = tr("同时显示原文"), checked = src,
+            subtitle = tr("关掉就只显示翻译后的字幕"),
+            onCheckedChange = { src = it; prefs.edit().putBoolean(com.offlinetranslator.app.media.CaptionOverlay.KEY_SHOW_SRC, it).apply() },
+        )
+    }
 }
