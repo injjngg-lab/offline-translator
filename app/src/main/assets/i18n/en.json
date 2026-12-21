@@ -706,5 +706,13 @@
  "按键结束 %.1fs": "Ended by button %.1fs",
  "连续对话、短按时用：太短容易把一句话切断，太长会感觉反应慢": "Used in Continuous mode and with short taps: too short may cut a sentence off, too long feels slow",
  "松手后多录": "Extra recording after release",
- "按住说话松开后再录一小会儿，防止最后一个字没录上；越长出结果越晚": "Keeps recording briefly after you release Hold to talk so the last word isn't cut off; longer means results come later"
+ "按住说话松开后再录一小会儿，防止最后一个字没录上；越长出结果越晚": "Keeps recording briefly after you release Hold to talk so the last word isn't cut off; longer means results come later",
+ "准确": "Accurate",
+ "快速": "Fast",
+ "{0}：识别、翻译第 {1}/{2} 句": "{0}: recognizing and translating line {1}/{2}",
+ "{0} · 录音 {1}，用时 {2}": "{0} · Audio {1}, took {2}",
+ "翻译方式": "Translation mode",
+ "用更准的识别模型，每句结合前面的对话翻译，慢一些": "Uses a more accurate speech model and translates each line with the conversation before it. Slower.",
+ "用快模型，几分钟出结果，准确度差一些": "Uses fast models. Results in minutes, a bit less accurate.",
+ "提示：到“模型管理”下载高质量档的{0}识别模型，识别会更准": "Tip: download the high-quality {0} speech model in \"Models\" for better recognition."
 }
