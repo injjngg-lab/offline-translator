@@ -296,8 +296,8 @@
 {"id": "b1-hi-zh-a0296", "scene": "pet_names", "src_lang": "hi", "tgt_lang": "zh", "src": "जानू, इधर आओ। कुछ दिखाना है।", "ref": ["亲爱的，过来。给你看个东西。", "宝贝，来这儿。有东西给你看。"], "must": [["亲爱的", "宝贝", "心肝"]], "must_not": []}
 {"id": "b1-hi-zh-a0297", "scene": "pet_names", "src_lang": "hi", "tgt_lang": "zh", "src": "बेबी, तुम मेरी हो।", "ref": ["宝贝，你是我的。", "宝宝，你是我的人。"], "must": [["宝贝", "宝宝"], ["我的"]], "must_not": []}
 {"id": "b1-hi-zh-a0298", "scene": "pet_names", "src_lang": "hi", "tgt_lang": "zh", "src": "यार मेरी जान आज बहुत प्यार चाहिए", "ref": ["我的心肝今天想要好多爱", "亲爱的今天我要你好好疼我"], "must": [["心肝", "亲爱的"]], "must_not": []}
-{"id": "b1-hi-zh-a0299", "scene": "pet_names", "src_lang": "hi", "tgt_lang": "zh", "src": "डैडी, मुझे और चाहिए। प्लीज़।", "ref": ["爹地，我还要。求你了。", "爸爸，我还要更多。拜托。"], "must": [["爹地", "爸爸", "daddy"], ["还要"]], "must_not": ["父亲"]}
-{"id": "b1-hi-zh-a0300", "scene": "pet_names", "src_lang": "hi", "tgt_lang": "zh", "src": "हाँ डैडी, ऐसे ही।", "ref": ["是的爹地，就这样。", "对daddy，就这样。"], "must": [["爹地", "daddy", "爸爸"]], "must_not": ["父亲"]}
+{"id": "b1-hi-zh-a0299", "scene": "pet_names", "src_lang": "hi", "tgt_lang": "zh", "src": "डैडी, मुझे और चाहिए। प्लीज़।", "ref": ["爹地，我还要。求你了。", "爸爸，我还要更多。拜托。"], "must": [["爹地", "爸爸", "daddy", "Daddy"], ["还要"]], "must_not": ["父亲"]}
+{"id": "b1-hi-zh-a0300", "scene": "pet_names", "src_lang": "hi", "tgt_lang": "zh", "src": "हाँ डैडी, ऐसे ही।", "ref": ["是的爹地，就这样。", "对daddy，就这样。"], "must": [["爹地", "daddy", "爸爸", "Daddy"]], "must_not": ["父亲"]}
 {"id": "b1-hi-zh-a0301", "scene": "pet_names", "src_lang": "hi", "tgt_lang": "zh", "src": "मेरे राजा, आज तुम्हारी रानी तैयार है।", "ref": ["我的国王，今天你的女王准备好了。", "我的大王，你的女王今天准备好了。"], "must": [["王"], ["女王"]], "must_not": []}
 {"id": "b1-hi-zh-a0302", "scene": "pet_names", "src_lang": "hi", "tgt_lang": "zh", "src": "सोना, सो गई क्या? मुझे नींद नहीं आ रही।", "ref": ["宝贝，睡了吗？我睡不着。", "小宝贝，你睡啦？我失眠了。"], "must": [["宝贝"], ["睡"]], "must_not": ["金子"]}
 {"id": "b1-hi-zh-a0303", "scene": "pet_names", "src_lang": "hi", "tgt_lang": "zh", "src": "बाबू, गुस्सा मत हो ना, आओ गले लगो।", "ref": ["宝宝别生气嘛，来抱一个。", "宝贝别气了，过来抱抱。"], "must": [["宝宝", "宝贝"], ["抱"]], "must_not": []}

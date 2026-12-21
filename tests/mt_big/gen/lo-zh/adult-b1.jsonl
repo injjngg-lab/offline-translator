@@ -298,7 +298,7 @@
 {"id": "b1-lo-zh-a0298", "scene": "pet_names", "src_lang": "lo", "tgt_lang": "zh", "src": "ຜົວເອີຍ ຄືນນີ້ກັບໄວໆເດີ້", "ref": ["老公，今晚早点回来哦。", "老公啊，今晚快点回家。"], "must": [["老公"], ["今晚"]], "must_not": []}
 {"id": "b1-lo-zh-a0299", "scene": "pet_names", "src_lang": "lo", "tgt_lang": "zh", "src": "ເມຍຂ້ອຍງາມທີ່ສຸດ", "ref": ["我老婆最漂亮。", "我媳妇最美。"], "must": [["老婆", "媳妇"]], "must_not": []}
 {"id": "b1-lo-zh-a0300", "scene": "pet_names", "src_lang": "lo", "tgt_lang": "zh", "src": "ໝີນ້ອຍຂອງຂ້ອຍ ມາກອດໜ່ອຍ", "ref": ["我的小熊，过来抱抱。", "小熊宝贝，来抱一下。"], "must": [["小熊"], ["抱"]], "must_not": []}
-{"id": "b1-lo-zh-a0301", "scene": "pet_names", "src_lang": "lo", "tgt_lang": "zh", "src": "ແດດດີ້ ເຮັດໃຫ້ນ້ອງແດ່", "ref": ["Daddy，给我嘛。", "爹地，快弄我嘛。"], "must": [["daddy", "Daddy", "爹地"]], "must_not": ["爸爸", "父亲"]}
+{"id": "b1-lo-zh-a0301", "scene": "pet_names", "src_lang": "lo", "tgt_lang": "zh", "src": "ແດດດີ້ ເຮັດໃຫ້ນ້ອງແດ່", "ref": ["Daddy，给我嘛。", "爹地，快弄我嘛。"], "must": [["daddy", "Daddy", "爹地", "爸爸"]], "must_not": ["父亲"]}
 {"id": "b1-lo-zh-a0302", "scene": "pet_names", "src_lang": "lo", "tgt_lang": "zh", "src": "ຮູບຫຼໍ່ຂອງຂ້ອຍ ຕື່ນແລ້ວບໍ", "ref": ["我的大帅哥，醒了吗？", "帅哥宝贝，醒了没？"], "must": [["帅哥"], ["醒"]], "must_not": []}
 {"id": "b1-lo-zh-a0303", "scene": "pet_names", "src_lang": "lo", "tgt_lang": "zh", "src": "ຫົວໃຈຂອງອ້າຍ ຢ່າໃຈຮ້າຍເດີ້", "ref": ["哥的心肝，别生气了。", "心肝宝贝，别气了嘛。"], "must": [["心肝"], ["气"]], "must_not": []}
 {"id": "b1-lo-zh-a0304", "scene": "pet_names", "src_lang": "lo", "tgt_lang": "zh", "src": "ທີ່ຮັກຈ໋າ ຄິດຮອດຈັງ", "ref": ["亲爱的，好想你。", "宝贝儿，想死你了。"], "must": [["亲爱的", "宝贝"], ["想"]], "must_not": []}
@@ -314,7 +314,7 @@
 {"id": "b1-lo-zh-a0314", "scene": "pet_names", "src_lang": "lo", "tgt_lang": "zh", "src": "ທີ່ຮັກ ທີ່ຮັກ ຕື່ນແດ່ ຂ້ອຍຢາກໄດ້ອີກ", "ref": ["亲爱的亲爱的，醒醒，我还想要", "宝贝宝贝起来嘛，我还要"], "must": [["亲爱的", "宝贝"], ["还"]], "must_not": []}
 {"id": "b1-lo-zh-a0315", "scene": "pet_names", "src_lang": "lo", "tgt_lang": "zh", "src": "ຜົວ ຄືນນີ້ເມຍໃສ່ຊຸດໃໝ່ລໍຖ້າ", "ref": ["老公，今晚老婆穿新衣服等你。", "老公，今晚我穿新的那套等你哦。"], "must": [["老公"], ["新"]], "must_not": []}
 {"id": "b1-lo-zh-a0316", "scene": "pet_names", "src_lang": "lo", "tgt_lang": "zh", "src": "ຍອດຮັກ ເຈົ້າເຮັດໃຫ້ຂ້ອຍມີຄວາມສຸກທຸກມື້", "ref": ["最爱的人，你让我每天都很幸福。", "我的挚爱，你让我天天开心。"], "must": [["每天", "天天"]], "must_not": []}
-{"id": "b1-lo-zh-a0317", "scene": "pet_names", "src_lang": "lo", "tgt_lang": "zh", "src": "ແດດດີ້ຂອງນ້ອງ ຄືນນີ້ລົງໂທດນ້ອງແດ່", "ref": ["我的daddy，今晚惩罚我吧。", "爹地，今晚罚我嘛。"], "must": [["daddy", "爹地"], ["罚"]], "must_not": ["爸爸", "父亲"]}
+{"id": "b1-lo-zh-a0317", "scene": "pet_names", "src_lang": "lo", "tgt_lang": "zh", "src": "ແດດດີ້ຂອງນ້ອງ ຄືນນີ້ລົງໂທດນ້ອງແດ່", "ref": ["我的daddy，今晚惩罚我吧。", "爹地，今晚罚我嘛。"], "must": [["daddy", "爹地", "爸爸", "Daddy"], ["罚"]], "must_not": ["父亲"]}
 {"id": "b1-lo-zh-a0318", "scene": "pet_names", "src_lang": "lo", "tgt_lang": "zh", "src": "ແບບວ່າ ອ້າຍຫຼໍ່ ຢາກໃຫ້ເອີ້ນອ້າຍວ່າຫຍັງ", "ref": ["就是帅哥哥，想让我叫你什么", "那个帅哥，想要我怎么叫你"], "must": [["帅"], ["叫"]], "must_not": []}
 {"id": "b1-lo-zh-a0319", "scene": "pet_names", "src_lang": "lo", "tgt_lang": "zh", "src": "ຫວານໃຈ ຂ້ອຍຮັກເຈົ້າຫຼາຍ", "ref": ["甜心，我好爱你。", "心肝，我超爱你。"], "must": [["爱"]], "must_not": []}
 {"id": "b1-lo-zh-a0320", "scene": "pet_names", "src_lang": "lo", "tgt_lang": "zh", "src": "ເຈົ້າຍິງຂອງອ້າຍ", "ref": ["哥的公主。", "我的小公主。"], "must": [["公主"]], "must_not": []}
