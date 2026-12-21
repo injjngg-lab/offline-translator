@@ -112,6 +112,16 @@ class Settings(context: Context) {
     /** 用户是否手动选过档位；没选过时由 App 首次启动按内存决定 */
     val qualityTierChosen: Boolean get() = prefs.contains("qualityTier")
 
+    /** 升级时把档位改回快速档、朗读关掉，只做一次（用户 12-22：默认快速模式、默认不朗读） */
+    fun applyFastDefaultsOnce() {
+        if (prefs.getBoolean("fastDefaults_1222", false)) return
+        prefs.edit()
+            .putString("qualityTier", QualityTier.STANDARD.name)
+            .putBoolean("speakEnabled", false)
+            .putBoolean("fastDefaults_1222", true)
+            .apply()
+    }
+
     var onlineEnabled: Boolean
         get() = prefs.getBoolean("onlineEnabled", false)
         set(v) = prefs.edit().putBoolean("onlineEnabled", v).apply()
@@ -202,7 +212,7 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putFloat("ttsSpeed", v).apply()
 
     var speakEnabled: Boolean
-        get() = prefs.getBoolean("speakEnabled", true)
+        get() = prefs.getBoolean("speakEnabled", false)   // 用户 12-22：默认不朗读，需要时在对话页打开
         set(v) = prefs.edit().putBoolean("speakEnabled", v).apply()
 
     /**

@@ -113,8 +113,6 @@ class ConversationController(context: Context, val settings: Settings, val model
         /** 按下到松开短于这个时间算“点一下”（不是按住说话），R54 */
         const val TAP_MAX_MS = 350L
         /** 按住说话松手后再录这么久才结束收音：松手常比最后一个字的尾音快一点 */
-        /** 松手后固定补录（只在算不了说话概率时用；平时按 [ReleaseTail] 判断，D-003H） */
-        const val PTT_TAIL_MS = 250L
         /** 停止收音交出的最后半句比提前那段最多长这么多（没满的停顿 1 秒 + 松手补录 + 余量）时，才当成“只多了安静”（D-002H） */
         const val MAX_RELEASE_EXTRA_SECONDS = 2.0f
 
@@ -575,8 +573,7 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /**
      * 按钮松开。[heldMs] 按了多久：短于 [TAP_MAX_MS] 算“点一下”——照旧边听边按停顿断句（或手动结束方式），再点一下结束；
-     * 否则是按住说话说完了：松手常比最后一个字快一点，再录到说话检测认定说完（[ReleaseTail]，最多 0.35 秒；
-     * 算不了说话概率时固定 [PTT_TAIL_MS]）后结束收音，最后半句交给识别，
+     * 否则是按住说话说完了：立刻结束收音（不补录、不做停顿判断，用户 12-22），最后半句交给识别，
      * 前面压着的译文并好后照常朗读。
      */
     fun pressEnd(side: Side, heldMs: Long) {
@@ -587,7 +584,6 @@ class ConversationController(context: Context, val settings: Settings, val model
                 startListening(side)
             } else {
                 pushToTalk = false
-                capture?.trackSpeechProb = false
                 _state.update { it.copy(holding = false) }
             }
             return
@@ -596,21 +592,10 @@ class ConversationController(context: Context, val settings: Settings, val model
         _state.update { it.copy(holding = false) }
         val session = listenSession
         pttEndSession = session
-        // 松手后听最后一个字说完：说话检测认定安静 96 ms 就停（说完才松手的约 0.1 秒），还在说最多等 0.35 秒（D-003H）
-        val tail = ReleaseTail()
-        val byProb = capture?.endWhenQuiet(tail) {
-            if (session == listenSession) { lastReleaseTailMs = tail.waitedMs; stopListening() }
-        } == true
-        scope.launch {
-            // 兜底：算不了概率时按固定时长；算得了也设个上限，免得收音线程卡住时一直不停
-            delay(if (byProb) ReleaseTail.MAX_MS + 200L else PTT_TAIL_MS)
-            if (session == listenSession) { lastReleaseTailMs = -1; stopListening() }
-        }
+        // 用户 12-22：“按住按钮结束录音为什么还要停顿判断”——松手就是说完了，立刻停止收音、最后半句马上交出去识别，
+        // 不再补录、不再等说话检测判断（D-004H；原来 D-003H 按说话概率最多再录 0.35 秒）
+        stopListening()
     }
-
-    /** 最近一次按住说话松手后补录了多少毫秒（说话检测判断的；-1 = 按固定时长/兜底停的）。整机测试读 */
-    @Volatile var lastReleaseTailMs = -1
-        private set
 
     /**
      * 连续对话模式（R54）：点一下打开就开始听，自动判断这句是两种语言里的哪一种、翻译、朗读（朗读可单独关）。
@@ -675,8 +660,6 @@ class ConversationController(context: Context, val settings: Settings, val model
                     hearingSpeech = false, level = 0f)
             }
             c.paused = false
-            // 按住说话：逐窗算说话概率，松手后据此判断最后一个字说完没有（D-003H）
-            c.trackSpeechProb = ptt
             c.start(
                 scope = scope,
                 silence = settings.silenceSeconds,
