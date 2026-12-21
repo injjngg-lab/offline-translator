@@ -1,17 +1,8 @@
 langs=en
-label=d001e-beam
-shards=5
+label=d002e-final
+shards=6
 limit_real=600
 comet=true
-quiet_sweep=1
-# D-001E（12-20 用户“提升英语，尤其快速档”）：英语标准档 VoxNexus 改束搜索（束宽 4）后的整链路，和 d010l-en-auto 同集同参数比；
-# quiet_sweep=1：每段 VoxNexus（束搜索）和 SenseVoice 都识别并记信噪比，重扫自动切换门槛（现 12 dB）。shards=5 免得 300 分钟超时。
-# 上一次：langs=zh
-# 上一次：label=d011l-zh-noisy2
-# 上一次：asr_run=50530871979
-# 上一次：comet=true
-# 上一次：quiet=zh:high=sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17@25
-# 上一次：mt_tiers=standard,high
-# 上一次：mt_groups=clean phone noisy
-# D-011L 第 1 项补跑：d011l-zh-noisy（run 50530871979）的翻译一个作业 5 小时没翻完（7341 段 × 两档）。
-# 复用它第 2、3 片识别结果，按声学条件分 3 个作业并行翻，比 高质量档（25 dB 切换）vs 标准档 的 COMET / 关键信息 / 进成人。
+# D-002E 定稿配置（和 App 一致）：标准档 安静（≥30 dB）VoxNexus 束宽 4 / 其余 Parakeet Unified 0.6B；高质量档英语 Unified（原 v2）。
+# 和 d001e-beam（12 dB 切 SenseVoice，高质量档 v2）同集同参数比识别/COMET/关键信息/进成人/误判。
+# 上一次：label=d002e-unified（asr_override=en:standard=pk-unified-en，quiet_sweep=1，扫门槛用）

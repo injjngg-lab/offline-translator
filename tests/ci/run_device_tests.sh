@@ -50,6 +50,8 @@ adb shell am instrument -w -r -e class $PKG.OnDeviceTest $PKG.test/androidx.test
 adb shell am instrument -w -r -e class $PKG.StreamingFlickerTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
 # 切到其他应用时继续听和翻译（R48，D-001B）：真按 Home 键，看收音、前台服务（microphone）、麦克风没被静音、后台能翻译
 adb shell am instrument -w -r -e class $PKG.BackgroundListenDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
+# 内录其他软件的声音（R55 实时字幕 V0）：媒体声音抓得到、通话和禁录的抓不到、放出到抓到的延迟
+adb shell am instrument -w -r -e class $PKG.CaptureProbeDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
 # 默认按住说话 + 连续对话（R54，D-001H）：按着时分段照样先译、不念、并进一个气泡，松开才念；短按照旧；连续对话自动判语种、朗读开关
 adb shell am instrument -w -r -e class $PKG.PushToTalkDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
 # 取回界面截图
@@ -58,10 +60,10 @@ for f in $(adb shell run-as $PKG ls files/ci/shots 2>/dev/null | tr -d '\r'); do
   adb exec-out run-as $PKG cat "files/ci/shots/$f" > "shots/$f"
 done
 ls -la shots
-adb logcat -d -s OnDeviceTest:I ListenService:I TranslatorCore:E IntimacyCore:E ContextScorer:I AndroidRuntime:E DEBUG:F libc:F > device-log.txt
+adb logcat -d -s OnDeviceTest:I ListenService:I CaptureService:I PlaybackCapture:I ProjectionRequest:I TranslatorCore:E IntimacyCore:E ContextScorer:I AndroidRuntime:E DEBUG:F libc:F > device-log.txt
 cat device-log.txt
 grep -q "FAILURES!!!\|INSTRUMENTATION_FAILED\|Process crashed" device-test.txt && exit 1
-[ "$(grep -c "OK (" device-test.txt)" -ge 4 ]
+[ "$(grep -c "OK (" device-test.txt)" -ge 5 ]
 DEVICE_RC=$?
 # 性能基准：结果只供报告（tests/ci/perf_report.py），不影响上面整机测试的结论
 if [ "$DEVICE_RC" -eq 0 ]; then

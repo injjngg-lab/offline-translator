@@ -9,6 +9,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <!-- 切到其他应用、锁屏时继续听和翻译（R48）：麦克风类型前台服务 -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!-- 实时字幕（R55）：录制其他软件正在播放的声音，媒体投影类型前台服务 -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
@@ -110,6 +112,16 @@
             android:name=".bg.ListenService"
             android:exported="false"
             android:foregroundServiceType="microphone" />
+        <!-- 实时字幕（R55）：内录其他软件的声音；V0 先用于“检测其他软件能不能被录” -->
+        <service
+            android:name=".media.CaptureService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+        <activity
+            android:name=".media.ProjectionRequestActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <service
             android:name=".model.DownloadService"
             android:exported="false"

@@ -21,7 +21,8 @@ RES = ROOT / "app/src/main/res"
 LANGS = ["en", "vi", "th", "lo", "ja", "ko"]
 # 必须全部包 tr() 的界面代码
 UI_GLOBS = ["ui/*.kt", "TextTranslateActivity.kt", "MainActivity.kt", "widget/*.kt", "launch/*.kt", "bg/*.kt",
-            "history/HistoryFormat.kt", "history/HistoryExport.kt", "model/DownloadErrors.kt", "model/DownloadService.kt"]
+            "history/HistoryFormat.kt", "history/HistoryExport.kt", "model/DownloadErrors.kt", "model/DownloadService.kt",
+            "media/CaptureService.kt", "model/ModelCatalog.kt"]
 
 CJK = re.compile(r"[\u4e00-\u9fff]")
 LIT = r'"((?:[^"\\\n]|\\.)*)"'

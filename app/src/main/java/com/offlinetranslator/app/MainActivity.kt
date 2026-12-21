@@ -20,6 +20,7 @@ import com.offlinetranslator.app.diag.CrashLog
 import com.offlinetranslator.app.launch.ContinueNotice
 import com.offlinetranslator.app.launch.LaunchAction
 import com.offlinetranslator.app.ui.AppTheme
+import com.offlinetranslator.app.ui.CaptureProbeScreen
 import com.offlinetranslator.app.ui.CrashDialog
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,7 +36,7 @@ import com.offlinetranslator.app.ui.OnboardingScreen
 import com.offlinetranslator.app.ui.PhotoScreen
 import com.offlinetranslator.app.ui.SettingsScreen
 
-enum class Screen { ONBOARDING, CONVERSATION, MODELS, SETTINGS, HISTORY, LICENSES, PHOTO, FILE }
+enum class Screen { ONBOARDING, CONVERSATION, MODELS, SETTINGS, HISTORY, LICENSES, PHOTO, FILE, CAPTURE_PROBE }
 
 class MainActivity : ComponentActivity() {
     private val requestNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
@@ -119,7 +120,7 @@ class MainActivity : ComponentActivity() {
                     val pageInsets = Modifier.fillMaxSize().safeDrawingPadding()
                     // 引导页自己处理返回（回上一页 / 第一页时退出 App）
                     BackHandler(enabled = screen != Screen.CONVERSATION && screen != Screen.ONBOARDING) {
-                        screen = if (screen == Screen.LICENSES) Screen.SETTINGS else Screen.CONVERSATION
+                        screen = if (screen == Screen.LICENSES || screen == Screen.CAPTURE_PROBE) Screen.SETTINGS else Screen.CONVERSATION
                     }
                     when (screen) {
                         Screen.ONBOARDING -> OnboardingScreen(app.controller, onFinish = {
@@ -149,6 +150,7 @@ class MainActivity : ComponentActivity() {
                                 app.controller,
                                 onBack = { screen = Screen.CONVERSATION },
                                 onOpenLicenses = { screen = Screen.LICENSES },
+                                onOpenCaptureProbe = { screen = Screen.CAPTURE_PROBE },
                             )
                         }
                         Screen.HISTORY -> Box(pageInsets) {
@@ -163,6 +165,9 @@ class MainActivity : ComponentActivity() {
                         }
                         Screen.FILE -> Box(pageInsets) {
                             FileTranslateScreen(app.controller, initialUri = fileUri, onBack = { screen = Screen.CONVERSATION })
+                        }
+                        Screen.CAPTURE_PROBE -> Box(pageInsets) {
+                            CaptureProbeScreen(onBack = { screen = Screen.SETTINGS })
                         }
                         Screen.LICENSES -> Box(pageInsets) {
                             LicensesScreen(onBack = { screen = Screen.SETTINGS })
