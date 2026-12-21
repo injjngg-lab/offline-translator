@@ -2371,5 +2371,60 @@
    "ຢ່າຢຸດ",
    "ຢ່າເຊົາ"
   ]
+ },
+ "dual_insult": {
+  "说明": [
+   "同一个说法既是骂人话又是身体/性行为词（asshole、dick、prick、twat、bitch）时，亲密模式开着每句都启用 ~ 说法，词表顺序先到的意思（身体）总是赢，骂人时会给“屁眼”（D-022 第 2 项，R37）。",
+   "这里按说法前一个词判断：前一个词在 insult_before（you、an、such、what、fucking…）或说法在句首 → 取骂人类意思；在 body_before（my、your、the、in、up…）→ 取非骂人类意思；都不是 → 照词表顺序。只对按词分写的语言做（英语）。",
+   "build.py 原样写进 adult_lexicon.json；adult_lexicon.glossary 和 App TermGlossary.lookup 逐字一样。"
+  ],
+  "en": {
+   "insult_before": [
+    "you",
+    "an",
+    "a",
+    "such",
+    "what",
+    "fucking",
+    "stupid",
+    "dumb",
+    "total",
+    "complete",
+    "selfish",
+    "arrogant",
+    "this",
+    "that",
+    "these",
+    "those",
+    "some",
+    "lying",
+    "cheating",
+    "greedy",
+    "rude",
+    "little",
+    "real",
+    "absolute",
+    "fuckin",
+    "damn",
+    "goddamn"
+   ],
+   "body_before": [
+    "my",
+    "your",
+    "his",
+    "her",
+    "their",
+    "our",
+    "its",
+    "the",
+    "in",
+    "up",
+    "into",
+    "inside",
+    "from",
+    "of",
+    "to"
+   ]
+  }
  }
 }

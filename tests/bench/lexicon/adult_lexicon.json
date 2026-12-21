@@ -11124,6 +11124,56 @@
 "跪下"
 ]
 },
+"dual_insult": {
+"en": {
+"insult_before": [
+"you",
+"an",
+"a",
+"such",
+"what",
+"fucking",
+"stupid",
+"dumb",
+"total",
+"complete",
+"selfish",
+"arrogant",
+"this",
+"that",
+"these",
+"those",
+"some",
+"lying",
+"cheating",
+"greedy",
+"rude",
+"little",
+"real",
+"absolute",
+"fuckin",
+"damn",
+"goddamn"
+],
+"body_before": [
+"my",
+"your",
+"his",
+"her",
+"their",
+"our",
+"its",
+"the",
+"in",
+"up",
+"into",
+"inside",
+"from",
+"of",
+"to"
+]
+}
+},
 "concepts": [
 {
 "id": "sex",
