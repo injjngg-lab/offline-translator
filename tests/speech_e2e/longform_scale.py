@@ -13,6 +13,8 @@
              M4p  App 现用（整轮重识别 + 按段增量翻、带前 2 段原文，混元 1.8B；高质量档 7B 同理）
              V0   标准档英↔中原做法（VoxNexus 小模型，并气泡整段重翻，不能带上文）
              VP   标准档英↔中 App 现用（VoxNexus，按段增量翻，不带上文）
+             VS   VoxNexus 按句（识别结果句末标点）重译、句子没变沿用（候选：整句比半截段好翻）
+             M4p4 M4p 但带前 4 段原文（J7 候选：上文 2→4）
   refs   参考译文：有人工译文的（ACL 60/60 中文、合成台词的对照文）直接用；没有的用 --mt-model（高质量档 7B）
          把人工转写逐句带前两句上文翻（贪心），整条接起来。
   score  打分：chrF（整条）+ COMET（wmt22-comet-da；整条太长，先把译文按参考句对齐切开——中文按字、英文按词做编辑距离
@@ -151,6 +153,24 @@ def run_pieces(tr, steps, src, tgt, ctx_n=2):
     return displays, step_ms
 
 
+def run_sents(tr, steps, src, tgt, ctx_n=0):
+    """按句（识别结果的句末标点）重译、句子没变就沿用：给不能带上文的 VoxNexus 试——整句翻比半截段落翻更完整"""
+    sep = "" if tgt in ("zh", "ja", "th") else " "
+    memo, displays, step_ms = {}, [], []
+    for committed, open_text, _, _ in steps:
+        sents = lb.sentences(lb.join_all(committed + [open_text], src), src)
+        outs, ms = [], 0.0
+        for i, snt in enumerate(sents):
+            ctx = tuple(lb.tail(x, src, 60) for x in sents[max(0, i - ctx_n):i]) if ctx_n else ()
+            if (snt, ctx) not in memo:
+                memo[(snt, ctx)], m = tr(snt, ctx)
+                ms += m
+            outs.append(memo[(snt, ctx)])
+        displays.append(sep.join(o for o in outs if o))
+        step_ms.append(ms)
+    return displays, step_ms
+
+
 def cmd_run(a):
     root, models = Path(a.data), Path(a.models)
     vad_model = str(models / "silero_vad.onnx")
@@ -207,10 +227,12 @@ def cmd_run(a):
             if mt and pack in ASR_PACKS[lang][: (2 if a.mt_all_packs else 1)]:
                 runs["M0"] = lb.run_m0(mt, seg_texts, lang, tgt)
                 runs["M4p"] = run_pieces(lambda u, c: lb.translate(mt, u, lang, tgt, list(c)), steps, lang, tgt)
+                runs["M4p4"] = run_pieces(lambda u, c: lb.translate4(mt, u, lang, tgt, list(c)), steps, lang, tgt, ctx_n=4)
             if vnx and f"{lang}-{tgt}" in ("en-zh", "zh-en"):
                 v = lb.vnx_runs(vnx, seg_texts, steps, lang, tgt)
                 runs["V0"] = v["V0"]
                 runs["VP"] = run_pieces(lambda u, c: lb.vnx_chunks(vnx, u, lang, tgt), steps, lang, tgt, ctx_n=0)
+                runs["VS"] = run_sents(lambda u, c: lb.vnx_chunks(vnx, u, lang, tgt), steps, lang, tgt)
             for name, (disp, ms) in runs.items():
                 r["mt"][name] = {"final": disp[-1], "erasure": round(lb.erasure(disp), 3), "last_ms": round(ms[-1]),
                                  "total_ms": round(sum(ms))}

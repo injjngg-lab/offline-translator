@@ -346,6 +346,22 @@ def translate(mt, text, src, tgt, ctx, chain=False):
     return sep.join(outs), ms
 
 
+def translate4(mt, text, src, tgt, ctx):
+    """同 translate，但上文最多 4 段（J7 候选）"""
+    pieces = seg_py.chunks(text, src) if text.strip() else []
+    outs, ms = [], 0.0
+    for p in pieces:
+        c = list(ctx)[-4:]
+        if c and (src == "zh" or tgt == "zh"):
+            prompt = "\n".join(c) + f"\n参考上面的信息，把下面的文本翻译成{prompts.LANGS[tgt][0]}，注意不需要翻译上文，也不要额外解释：\n{p}"
+        else:
+            prompt = prompts.base(p, src, tgt)
+        o, dt = mt.gen(prompt)
+        outs.append(o)
+        ms += dt
+    return ("" if tgt in ("zh", "ja", "th") else " ").join(outs), ms
+
+
 def prompts_ctx_turns(chain):
     return 3 if chain else 2
 
