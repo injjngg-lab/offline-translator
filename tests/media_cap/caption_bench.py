@@ -13,6 +13,8 @@
                  停顿 0.5 秒时定稿
            rollW10/rollW20/rollW30  在 roll 上加“回头改”：每次定稿时把最近 W 秒内定稿过的几段连同这段一起重识别、原地替换
                  （回答用户“20 秒够吗”：看 W 从 0 到 30 秒错误率降多少、改写率涨多少）
+           rollLA / rollLAW20  灰字“两次一致才显示”（live_caption.GrayAgreement，同 App LiveCaption）：只显示连续两次
+                 重识别开头相同的部分、显示过的不往回收——治跳字，代价是新字晚约一拍
          识别器只有一个“工人”：上一个识别没做完，新的灰字刷新就跳过（定稿任务排队），所以算出来的延迟包含排队。
          识别耗时用本机实测（云端 4 核 x86，手机大核单线程速度不同，真机看 App“显示每句耗时”）。
   report 汇总成 Markdown + JSON，逐条结果写进 tests/acceptance/history（case_history.py record）。
@@ -49,11 +51,13 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE.parent / "speech_e2e"))
 import app_chain as ac  # noqa: E402
+sys.path.insert(0, str(HERE))
+from live_caption import GrayAgreement  # noqa: E402
 
 SR = 16000
 CHAR_LANGS = {"zh", "ja", "th", "lo"}
 GAPS = (0.15, 0.3, 0.45, 0.6, 0.9)
-VARIANTS = ("now", "roll", "rollW10", "rollW20", "rollW30")
+VARIANTS = ("now", "roll", "rollLA", "rollW10", "rollW20", "rollW30", "rollLAW20")
 EARLY_SILENCE = 0.5     # App EarlyCut：停顿 0.5 秒先出灰字
 TICK = 0.5              # roll：灰字刷新间隔
 CUT_SEC = 6.0           # roll：没定稿的录音最长多少秒就强制切
@@ -336,7 +340,9 @@ def simulate(x, segs, asr: Asr, lang, variant):
     events = []
     busy = 0.0               # 识别“工人”什么时候空下来（秒）
     pieces = []              # 已定稿：[起, 止, 文字]
-    revise_w = float(variant[5:]) if variant.startswith("rollW") else 0.0
+    mw = re.search(r"W(\d+)", variant)
+    revise_w = float(mw.group(1)) if mw else 0.0
+    agree = GrayAgreement(lang) if "LA" in variant else None   # 灰字两次一致才显示（live_caption.py）
 
     def committed():
         return ac.join_recognized([p[2] for p in pieces if p[2]], lang) if pieces else ""
@@ -350,6 +356,8 @@ def simulate(x, segs, asr: Asr, lang, variant):
 
     def finalize(t_ready, a0, a1):
         text, done = run_job(t_ready, x[a0:a1])
+        if agree is not None:
+            agree.reset()
         pieces.append([a0, a1, text])
         if revise_w > 0:
             # 回头改：最近 W 秒内定稿的几段（同一次说话里连着的）连同这段一起重识别，替换
@@ -379,6 +387,8 @@ def simulate(x, segs, asr: Asr, lang, variant):
                 open0 = c
             elif busy <= t:     # 工人空着才刷新灰字（来不及就跳过这一拍）
                 g, done = run_job(t, x[open0:now])
+                if agree is not None:
+                    g = agree.feed(g)[0]
                 events.append((done, committed(), g))
             t += TICK
         if a1 - open0 > SR // 10:

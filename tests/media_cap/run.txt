@@ -1,6 +1,6 @@
 # 改这个文件并推送到 claude/project-thread-tu2bc3 就会触发 media-cap 工作流（实时字幕量尺）
-# 12-21 第 2 次：补装 ffmpeg 后重跑
+# 12-21 第 3 次：加“灰字两次一致才显示”(rollLA) 一起比
 langs=en zh vi th lo ja ko hi
 label=v0-base
 streams=10
-variants=now,roll,rollW10,rollW20,rollW30
+variants=now,roll,rollLA,rollW10,rollW20,rollW30,rollLAW20
