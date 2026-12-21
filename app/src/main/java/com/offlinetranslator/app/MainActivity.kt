@@ -188,6 +188,12 @@ class MainActivity : ComponentActivity() {
         return intent.getParcelableExtra(android.content.Intent.EXTRA_STREAM) as? android.net.Uri
     }
 
+    /** 界面语言（R57）：系统设置里给本应用换语言时不重建页面，这里跟着换 */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        com.offlinetranslator.app.i18n.UiLocale.onConfigurationChanged(this, (application as TranslatorApp).settings)
+    }
+
     override fun onStart() {
         super.onStart()
         ContinueNotice.cancel(this)

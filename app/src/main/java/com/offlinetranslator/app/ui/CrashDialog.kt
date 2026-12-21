@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.ui
 
+import com.offlinetranslator.app.i18n.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,11 +53,11 @@ fun CrashDialog(report: String, onDismiss: () -> Unit) {
         titleContentColor = AppColors.Text,
         textContentColor = AppColors.TextDim,
         icon = { Icon(Icons.Outlined.ReportProblem, contentDescription = null, modifier = Modifier.size(32.dp)) },
-        title = { Text("上次意外退出了", fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center) },
+        title = { Text(tr("上次意外退出了"), fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(
-                    "很抱歉打断了你，你的设置和已下载的模型都不受影响。把下面的报告复制给开发者，可以帮助我们尽快修好它。",
+                    tr("很抱歉打断了你，你的设置和已下载的模型都不受影响。把下面的报告复制给开发者，可以帮助我们尽快修好它。"),
                     fontSize = AppType.body,
                     lineHeight = 20.sp,
                     textAlign = TextAlign.Center,
@@ -93,11 +94,11 @@ fun CrashDialog(report: String, onDismiss: () -> Unit) {
             ) {
                 Icon(if (copied) Icons.Outlined.Check else Icons.Outlined.ContentCopy, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(if (copied) "已复制" else "复制报告")
+                Text(if (copied) tr("已复制") else tr("复制报告"))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("关闭", color = AppColors.TextDim) }
+            TextButton(onClick = onDismiss) { Text(tr("关闭"), color = AppColors.TextDim) }
         },
     )
 }

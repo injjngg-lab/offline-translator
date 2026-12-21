@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.asr
 
+import com.offlinetranslator.app.i18n.tr
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -26,7 +27,7 @@ object AsrStatus {
 
     fun describe(): String {
         val s = _state.value
-        val m = s.model ?: return "还没识别过"
-        return "${s.lang}：$m" + (s.fallback?.let { "（专用模型未启用：$it）" } ?: "")
+        val m = s.model ?: return tr("还没识别过")
+        return "${s.lang}：$m" + (s.fallback?.let { tr("（专用模型未启用：{0}）", it) } ?: "")
     }
 }

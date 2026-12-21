@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.ui
 
+import com.offlinetranslator.app.i18n.tr
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
@@ -237,13 +238,13 @@ private fun HistoryListPage(
     }
 
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader("对话记录", onBack) {
+        ScreenHeader(tr("对话记录"), onBack) {
             if (sessions.isNotEmpty()) {
                 Box {
-                    IconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreVert, "更多") }
+                    IconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreVert, tr("更多")) }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         DropdownMenuItem(
-                            text = { Text("清空全部", color = AppColors.Danger) },
+                            text = { Text(tr("清空全部"), color = AppColors.Danger) },
                             leadingIcon = { Icon(Icons.Filled.DeleteSweep, null, tint = AppColors.Danger) },
                             onClick = { menuOpen = false; confirmClear = true },
                         )
@@ -262,8 +263,8 @@ private fun HistoryListPage(
                 Modifier.padding(horizontal = HistoryDims.PagePadding).padding(bottom = HistoryDims.Gap),
                 horizontalArrangement = Arrangement.spacedBy(HistoryDims.Gap),
             ) {
-                FilterPill("全部", sessions.size, filter == HistoryFilter.ALL) { onFilterChange(HistoryFilter.ALL) }
-                FilterPill("收藏", favoriteCount, filter == HistoryFilter.FAVORITES, icon = Icons.Filled.Star) {
+                FilterPill(tr("全部"), sessions.size, filter == HistoryFilter.ALL) { onFilterChange(HistoryFilter.ALL) }
+                FilterPill(tr("收藏"), favoriteCount, filter == HistoryFilter.FAVORITES, icon = Icons.Filled.Star) {
                     onFilterChange(HistoryFilter.FAVORITES)
                 }
             }
@@ -277,20 +278,20 @@ private fun HistoryListPage(
                     currentHits == null -> Unit
                     currentHits.isEmpty() && trimmed.isNotEmpty() -> EmptyState(
                         icon = Icons.Filled.SearchOff,
-                        title = "没有找到相关内容",
-                        message = "换个关键词试试，原文和译文都能搜到",
+                        title = tr("没有找到相关内容"),
+                        message = tr("换个关键词试试，原文和译文都能搜到"),
                     )
                     currentHits.isEmpty() -> EmptyState(
                         icon = Icons.Filled.StarBorder,
-                        title = "还没有收藏",
-                        message = "在对话详情里长按一句话，即可收藏常用表达",
+                        title = tr("还没有收藏"),
+                        message = tr("在对话详情里长按一句话，即可收藏常用表达"),
                     )
                     else -> HitList(currentHits, trimmed, now) { hit -> onOpen(hit.session.id, hit.utterance.id) }
                 }
                 sessions.isEmpty() -> EmptyState(
                     icon = Icons.Filled.Forum,
-                    title = "还没有对话记录",
-                    message = "开始翻译后，每段对话都会自动保存在这里，随时回看、搜索和分享",
+                    title = tr("还没有对话记录"),
+                    message = tr("开始翻译后，每段对话都会自动保存在这里，随时回看、搜索和分享"),
                 )
                 else -> SessionList(
                     sessions = sessions,
@@ -306,16 +307,16 @@ private fun HistoryListPage(
 
     if (confirmClear) {
         ConfirmDialog(
-            title = "清空全部对话记录？",
-            message = "共 ${sessions.size} 段对话将被永久删除，此操作无法撤销。",
-            confirmText = "清空",
+            title = tr("清空全部对话记录？"),
+            message = tr("共 {0} 段对话将被永久删除，此操作无法撤销。", sessions.size),
+            confirmText = tr("清空"),
             onConfirm = {
                 confirmClear = false
                 scope.launch {
                     store.clearAll()
                     onQueryChange("")
                     onFilterChange(HistoryFilter.ALL)
-                    snackbar.showSnackbar("已清空全部记录")
+                    snackbar.showSnackbar(tr("已清空全部记录"))
                 }
             },
             onDismiss = { confirmClear = false },
@@ -323,9 +324,9 @@ private fun HistoryListPage(
     }
     confirmDelete?.let { target ->
         ConfirmDialog(
-            title = "删除这段对话？",
-            message = "这段对话共 ${target.count} 句，删除后可在提示条上撤销。",
-            confirmText = "删除",
+            title = tr("删除这段对话？"),
+            message = tr("这段对话共 {0} 句，删除后可在提示条上撤销。", target.count),
+            confirmText = tr("删除"),
             onConfirm = {
                 confirmDelete = null
                 scope.launch { deleteSessionWithUndo(store, target.id, snackbar) }
@@ -392,7 +393,7 @@ private fun SessionCard(
                 .combinedClickable(
                     onClick = onOpen,
                     onLongClick = { haptics.performHapticFeedback(HapticFeedbackType.LongPress); menu = true },
-                    onLongClickLabel = "更多操作",
+                    onLongClickLabel = tr("更多操作"),
                 )
                 .padding(HistoryDims.CardPadding),
             verticalAlignment = Alignment.CenterVertically,
@@ -412,7 +413,7 @@ private fun SessionCard(
                     LangPairTag("${s.langA.label} ⇄ ${s.langB.label}")
                     Spacer(Modifier.width(HistoryDims.Gap))
                     Text(
-                        "${HistoryFormat.timeRange(s.startedAt, s.lastActiveAt)} · ${s.count} 句",
+                        tr("{0} · {1} 句", HistoryFormat.timeRange(s.startedAt, s.lastActiveAt), s.count),
                         fontSize = 13.sp,
                         color = AppColors.TextDim,
                         maxLines = 1,
@@ -421,7 +422,7 @@ private fun SessionCard(
                     )
                     if (s.favoriteCount > 0) {
                         Spacer(Modifier.width(HistoryDims.Gap))
-                        Icon(Icons.Filled.Star, "含收藏", Modifier.size(14.dp), tint = AppColors.Accent)
+                        Icon(Icons.Filled.Star, tr("含收藏"), Modifier.size(14.dp), tint = AppColors.Accent)
                         Spacer(Modifier.width(2.dp))
                         Text("${s.favoriteCount}", fontSize = 13.sp, color = AppColors.Accent)
                     }
@@ -432,12 +433,12 @@ private fun SessionCard(
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             DropdownMenuItem(
-                text = { Text("分享") },
+                text = { Text(tr("分享")) },
                 leadingIcon = { Icon(Icons.Filled.Share, null) },
                 onClick = { menu = false; onShare() },
             )
             DropdownMenuItem(
-                text = { Text("删除", color = AppColors.Danger) },
+                text = { Text(tr("删除"), color = AppColors.Danger) },
                 leadingIcon = { Icon(Icons.Filled.Delete, null, tint = AppColors.Danger) },
                 onClick = { menu = false; onDelete() },
             )
@@ -454,7 +455,7 @@ private fun HitList(hits: List<SearchHit>, query: String, now: Long, onOpen: (Se
     ) {
         item(key = "count", contentType = "header") {
             Text(
-                if (query.isEmpty()) "${hits.size} 句收藏" else "找到 ${hits.size} 句",
+                if (query.isEmpty()) tr("{0} 句收藏", hits.size) else tr("找到 {0} 句", hits.size),
                 fontSize = 13.sp,
                 color = AppColors.TextDim,
                 modifier = Modifier.padding(start = HistoryDims.SmallGap, bottom = HistoryDims.SmallGap),
@@ -473,7 +474,7 @@ private fun HitList(hits: List<SearchHit>, query: String, now: Long, onOpen: (Se
                     SideBadge(u)
                     Spacer(Modifier.weight(1f))
                     if (u.favorite && query.isNotEmpty()) {
-                        Icon(Icons.Filled.Star, "已收藏", Modifier.size(14.dp), tint = AppColors.Accent)
+                        Icon(Icons.Filled.Star, tr("已收藏"), Modifier.size(14.dp), tint = AppColors.Accent)
                         Spacer(Modifier.width(HistoryDims.SmallGap))
                     }
                     Text(
@@ -550,27 +551,27 @@ private fun SessionDetailPage(
         val title = s?.let { it.title ?: "${HistoryFormat.dayLabel(it.startedAt, now)} ${HistoryFormat.time(it.startedAt)}" } ?: ""
         ScreenHeader(title, onBack) {
             if (s != null) {
-                IconButton(onClick = { HistoryShare.share(context, s) }) { Icon(Icons.Filled.Share, "分享") }
+                IconButton(onClick = { HistoryShare.share(context, s) }) { Icon(Icons.Filled.Share, tr("分享")) }
                 Box {
-                    IconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreVert, "更多") }
+                    IconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreVert, tr("更多")) }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         DropdownMenuItem(
-                            text = { Text("以 Markdown 分享") },
+                            text = { Text(tr("以 Markdown 分享")) },
                             leadingIcon = { Icon(Icons.Filled.Share, null) },
                             onClick = { menuOpen = false; HistoryShare.share(context, s, markdown = true) },
                         )
                         DropdownMenuItem(
-                            text = { Text("复制全文") },
+                            text = { Text(tr("复制全文")) },
                             leadingIcon = { Icon(Icons.Filled.ContentCopy, null) },
                             onClick = {
                                 menuOpen = false
                                 clipboard.setText(AnnotatedString(HistoryExport.toPlainText(s)))
-                                scope.launch { snackbar.showSnackbar("已复制全文") }
+                                scope.launch { snackbar.showSnackbar(tr("已复制全文")) }
                             },
                         )
                         HorizontalDivider()
                         DropdownMenuItem(
-                            text = { Text("删除对话", color = AppColors.Danger) },
+                            text = { Text(tr("删除对话"), color = AppColors.Danger) },
                             leadingIcon = { Icon(Icons.Filled.Delete, null, tint = AppColors.Danger) },
                             onClick = { menuOpen = false; confirmDelete = true },
                         )
@@ -601,19 +602,19 @@ private fun SessionDetailPage(
                         onReplay = { onReplay(u) },
                         onCopy = { text, what ->
                             clipboard.setText(AnnotatedString(text))
-                            scope.launch { snackbar.showSnackbar("已复制$what") }
+                            scope.launch { snackbar.showSnackbar(tr("已复制{0}", what)) }
                         },
                         onToggleFavorite = {
                             scope.launch {
                                 val fav = store.toggleFavorite(s.id, u.id)
-                                if (fav != null) snackbar.showSnackbar(if (fav) "已收藏" else "已取消收藏")
+                                if (fav != null) snackbar.showSnackbar(if (fav) tr("已收藏") else tr("已取消收藏"))
                             }
                         },
                         onDelete = {
                             scope.launch {
                                 val snapshot = store.getSession(s.id) ?: return@launch
                                 if (store.deleteUtterance(s.id, u.id)) {
-                                    val r = snackbar.showSnackbar("已删除这句", actionLabel = "撤销", duration = SnackbarDuration.Short)
+                                    val r = snackbar.showSnackbar(tr("已删除这句"), actionLabel = tr("撤销"), duration = SnackbarDuration.Short)
                                     if (r == SnackbarResult.ActionPerformed) store.restore(snapshot)
                                 }
                             }
@@ -626,9 +627,9 @@ private fun SessionDetailPage(
 
     if (confirmDelete && s != null) {
         ConfirmDialog(
-            title = "删除这段对话？",
-            message = "这段对话共 ${s.utterances.size} 句，删除后可在提示条上撤销。",
-            confirmText = "删除",
+            title = tr("删除这段对话？"),
+            message = tr("这段对话共 {0} 句，删除后可在提示条上撤销。", s.utterances.size),
+            confirmText = tr("删除"),
             onConfirm = {
                 confirmDelete = false
                 onBack()
@@ -663,14 +664,14 @@ private fun SessionOverview(s: Session, now: Long) {
             buildString {
                 append(HistoryFormat.dayLabel(s.startedAt, now)).append(' ')
                 append(HistoryFormat.timeRange(s.startedAt, s.lastActiveAt))
-                append(" · ").append(s.utterances.size).append(" 句")
-                if (favs > 0) append(" · ").append(favs).append(" 句收藏")
+                append(" · ").append(s.utterances.size).append(tr(" 句"))
+                if (favs > 0) append(" · ").append(favs).append(tr(" 句收藏"))
             },
             fontSize = 13.sp,
             color = AppColors.TextDim,
         )
         Spacer(Modifier.height(HistoryDims.SmallGap))
-        Text("点按朗读译文，长按可复制、收藏或删除", fontSize = 12.sp, color = AppColors.TextDim.copy(alpha = 0.7f))
+        Text(tr("点按朗读译文，长按可复制、收藏或删除"), fontSize = 12.sp, color = AppColors.TextDim.copy(alpha = 0.7f))
     }
 }
 
@@ -714,9 +715,9 @@ private fun UtteranceCard(
                     .background(sideColor.copy(alpha = flashAlpha.value))
                     .combinedClickable(
                         onClick = onReplay,
-                        onClickLabel = "朗读译文",
+                        onClickLabel = tr("朗读译文"),
                         onLongClick = { haptics.performHapticFeedback(HapticFeedbackType.LongPress); menu = true },
-                        onLongClickLabel = "更多操作",
+                        onLongClickLabel = tr("更多操作"),
                     )
                     .padding(HistoryDims.CardPadding),
             ) {
@@ -724,7 +725,7 @@ private fun UtteranceCard(
                     SideBadge(u)
                     Spacer(Modifier.weight(1f))
                     if (u.favorite) {
-                        Icon(Icons.Filled.Star, "已收藏", Modifier.size(16.dp), tint = AppColors.Accent)
+                        Icon(Icons.Filled.Star, tr("已收藏"), Modifier.size(16.dp), tint = AppColors.Accent)
                         Spacer(Modifier.width(HistoryDims.Gap))
                     }
                     Text(HistoryFormat.time(u.timestamp), fontSize = 12.sp, color = AppColors.TextDim)
@@ -759,17 +760,17 @@ private fun UtteranceCard(
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(
-                    text = { Text("复制译文") },
+                    text = { Text(tr("复制译文")) },
                     leadingIcon = { Icon(Icons.Filled.ContentCopy, null) },
-                    onClick = { menu = false; onCopy(u.dstText, "译文") },
+                    onClick = { menu = false; onCopy(u.dstText, tr("译文")) },
                 )
                 DropdownMenuItem(
-                    text = { Text("复制原文") },
+                    text = { Text(tr("复制原文")) },
                     leadingIcon = { Icon(Icons.Filled.ContentCopy, null) },
-                    onClick = { menu = false; onCopy(u.srcText, "原文") },
+                    onClick = { menu = false; onCopy(u.srcText, tr("原文")) },
                 )
                 DropdownMenuItem(
-                    text = { Text(if (u.favorite) "取消收藏" else "收藏") },
+                    text = { Text(if (u.favorite) tr("取消收藏") else tr("收藏")) },
                     leadingIcon = {
                         Icon(
                             if (u.favorite) Icons.Filled.StarBorder else Icons.Filled.Star,
@@ -781,7 +782,7 @@ private fun UtteranceCard(
                 )
                 HorizontalDivider()
                 DropdownMenuItem(
-                    text = { Text("删除", color = AppColors.Danger) },
+                    text = { Text(tr("删除"), color = AppColors.Danger) },
                     leadingIcon = { Icon(Icons.Filled.Delete, null, tint = AppColors.Danger) },
                     onClick = { menu = false; onDelete() },
                 )
@@ -868,12 +869,12 @@ private fun SearchField(value: String, onValueChange: (String) -> Unit, modifier
                 Icon(Icons.Filled.Search, null, Modifier.size(20.dp), tint = AppColors.TextDim)
                 Spacer(Modifier.width(HistoryDims.Gap))
                 Box(Modifier.weight(1f)) {
-                    if (value.isEmpty()) Text("搜索原文或译文", fontSize = 15.sp, color = AppColors.TextDim)
+                    if (value.isEmpty()) Text(tr("搜索原文或译文"), fontSize = 15.sp, color = AppColors.TextDim)
                     inner()
                 }
                 if (value.isNotEmpty()) {
                     IconButton(onClick = { onValueChange("") }, Modifier.size(40.dp)) {
-                        Icon(Icons.Filled.Close, "清除搜索", Modifier.size(18.dp), tint = AppColors.TextDim)
+                        Icon(Icons.Filled.Close, tr("清除搜索"), Modifier.size(18.dp), tint = AppColors.TextDim)
                     }
                 }
             }
@@ -925,7 +926,7 @@ private fun ConfirmDialog(
             TextButton(onClick = onConfirm) { Text(confirmText, color = AppColors.Danger, fontWeight = FontWeight.SemiBold) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("取消", color = MaterialTheme.colorScheme.onSurface) }
+            TextButton(onClick = onDismiss) { Text(tr("取消"), color = MaterialTheme.colorScheme.onSurface) }
         },
     )
 }
@@ -934,7 +935,7 @@ private fun ConfirmDialog(
 private suspend fun deleteSessionWithUndo(store: HistoryStore, sessionId: String, snackbar: SnackbarHostState) {
     val snapshot = store.getSession(sessionId) ?: return
     if (!store.deleteSession(sessionId)) return
-    val r = snackbar.showSnackbar("已删除对话", actionLabel = "撤销", duration = SnackbarDuration.Short)
+    val r = snackbar.showSnackbar(tr("已删除对话"), actionLabel = tr("撤销"), duration = SnackbarDuration.Short)
     if (r == SnackbarResult.ActionPerformed) store.restore(snapshot)
 }
 

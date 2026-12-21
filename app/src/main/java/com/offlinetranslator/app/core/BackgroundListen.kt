@@ -1,4 +1,6 @@
 package com.offlinetranslator.app.core
+import com.offlinetranslator.app.i18n.tr
+
 
 /**
  * 切到别的软件、锁屏时继续听和翻译（R48，D-001B）的纯逻辑部分，和安卓无关，单元测试直接测。
@@ -50,19 +52,19 @@ object BackgroundListen {
      */
     fun noticeText(s: UiState, me: Lang, partner: Lang, micBlocked: Boolean): Notice {
         val who = when {
-            s.autoListening -> "自动识别"
-            s.activeSide == Side.ME -> "正在听我说（${me.label}）"
-            s.activeSide == Side.PARTNER -> "正在听对方（${partner.label}）"
-            s.speaking -> "正在朗读"
-            else -> "已停止收音"
+            s.autoListening -> tr("自动识别")
+            s.activeSide == Side.ME -> tr("正在听我说（{0}）", me.label)
+            s.activeSide == Side.PARTNER -> tr("正在听对方（{0}）", partner.label)
+            s.speaking -> tr("正在朗读")
+            else -> tr("已停止收音")
         }
-        val title = if (micBlocked) "麦克风被其他应用占用，暂时听不到" else "对话进行中 · $who"
+        val title = if (micBlocked) tr("麦克风被其他应用占用，暂时听不到") else tr("对话进行中 · {0}", who)
         val last = s.messages.lastOrNull { it.status != MsgStatus.UNCLEAR && it.status != MsgStatus.FAILED && it.source.isNotBlank() }
         if (last == null) {
-            val hint = if (micBlocked) "对方应用放开麦克风后自动继续" else "${me.label} ⇄ ${partner.label}，切到其他应用也会继续翻译"
+            val hint = if (micBlocked) tr("对方应用放开麦克风后自动继续") else tr("{0} ⇄ {1}，切到其他应用也会继续翻译", me.label, partner.label)
             return Notice(title, hint, hint)
         }
-        val dst = last.translation.ifBlank { if (last.status == MsgStatus.DONE) "" else "翻译中…" }
+        val dst = last.translation.ifBlank { if (last.status == MsgStatus.DONE) "" else tr("翻译中…") }
         val line = if (dst.isEmpty()) clip(last.source, MAX_LINE) else clip(dst, MAX_LINE)
         val expanded = clip(last.source, MAX_EXPANDED) + (if (dst.isEmpty()) "" else "\n→ " + clip(dst, MAX_EXPANDED))
         return Notice(title, line, expanded)

@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">แปลบทสนทนาออฟไลน์</string>
+    <string name="widget_description">แตะเพื่อเริ่มสนทนา พิมพ์เพื่อแปล หรือเปิดประโยคที่ใช้บ่อย</string>
+    <string name="tile_label">เริ่มแปลบทสนทนา</string>
+    <string name="process_text_label">แปลแบบออฟไลน์</string>
+    <string name="shortcut_listen">เริ่มสนทนา</string>
+    <string name="shortcut_listen_long">เปิดแล้วเริ่มฟังทันที</string>
+    <string name="shortcut_type">พิมพ์เพื่อแปล</string>
+    <string name="shortcut_type_long">พิมพ์หรือวางข้อความเพื่อแปล</string>
+    <string name="shortcut_phrases">ประโยคที่ใช้บ่อย</string>
+    <string name="shortcut_phrases_long">เปิดประโยคที่ใช้บ่อย</string>
+    <string name="widget_listen">เริ่มสนทนา</string>
+    <string name="widget_type">พิมพ์</string>
+    <string name="share_av_label">แปลไฟล์เสียง/วิดีโอ</string>
+</resources>

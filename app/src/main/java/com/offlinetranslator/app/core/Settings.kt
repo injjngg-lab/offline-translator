@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import com.offlinetranslator.app.i18n.trKey
 import com.offlinetranslator.app.model.ModelCatalog
 
 /**
@@ -26,23 +27,23 @@ data class LlmProvider(
 object LlmProviders {
     val all = listOf(
         LlmProvider(
-            "gemini", "Google Gemini（免费）", "推荐", "https://generativelanguage.googleapis.com/v1beta", "gemini-3.5-flash-lite",
-            note = "免费、不绑卡，九种语言都好；免费档每天约几百句，谷歌会用内容改进产品",
+            "gemini", trKey("Google Gemini（免费）"), trKey("推荐"), "https://generativelanguage.googleapis.com/v1beta", "gemini-3.5-flash-lite",
+            note = trKey("免费、不绑卡，九种语言都好；免费档每天约几百句，谷歌会用内容改进产品"),
             keyUrl = "https://aistudio.google.com/apikey",
         ),
         LlmProvider(
-            "groq", "Groq（免费、极快）", "国外", "https://api.groq.com/openai/v1", "qwen/qwen3.8-27b",
-            note = "免费档每天约 1000 句，出字极快；小语种略弱于 Gemini",
+            "groq", trKey("Groq（免费、极快）"), trKey("国外"), "https://api.groq.com/openai/v1", "qwen/qwen3.8-27b",
+            note = trKey("免费档每天约 1000 句，出字极快；小语种略弱于 Gemini"),
             keyUrl = "https://console.groq.com/keys",
         ),
-        LlmProvider("deepseek", "DeepSeek", "国内", "https://api.deepseek.com/v1", "deepseek-chat"),
-        LlmProvider("qwen", "通义千问", "国内", "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen-plus"),
-        LlmProvider("doubao", "豆包（火山方舟）", "国内", "https://ark.cn-beijing.volces.com/api/v3", ""),
-        LlmProvider("kimi", "Kimi", "国内", "https://api.moonshot.cn/v1", ""),
-        LlmProvider("zhipu", "智谱 GLM", "国内", "https://open.bigmodel.cn/api/paas/v4", "glm-4-flash"),
-        LlmProvider("openai", "OpenAI", "国外", "https://api.openai.com/v1", ""),
-        LlmProvider("claude", "Anthropic Claude", "国外", "https://api.anthropic.com/v1", "claude-haiku-5-5"),
-        LlmProvider("custom", "自定义（OpenAI 兼容）", "自定义", "", ""),
+        LlmProvider("deepseek", "DeepSeek", trKey("国内"), "https://api.deepseek.com/v1", "deepseek-chat"),
+        LlmProvider("qwen", trKey("通义千问"), trKey("国内"), "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen-plus"),
+        LlmProvider("doubao", trKey("豆包（火山方舟）"), trKey("国内"), "https://ark.cn-beijing.volces.com/api/v3", ""),
+        LlmProvider("kimi", "Kimi", trKey("国内"), "https://api.moonshot.cn/v1", ""),
+        LlmProvider("zhipu", trKey("智谱 GLM"), trKey("国内"), "https://open.bigmodel.cn/api/paas/v4", "glm-4-flash"),
+        LlmProvider("openai", "OpenAI", trKey("国外"), "https://api.openai.com/v1", ""),
+        LlmProvider("claude", "Anthropic Claude", trKey("国外"), "https://api.anthropic.com/v1", "claude-haiku-5-5"),
+        LlmProvider("custom", trKey("自定义（OpenAI 兼容）"), trKey("自定义"), "", ""),
     )
 
     fun byId(id: String) = all.firstOrNull { it.id == id } ?: all.first()
@@ -71,8 +72,8 @@ object OnlineVoices {
     const val MODEL = "mimo-v2.5-tts"
     const val KEY_URL = "https://platform.xiaomimimo.com"
     /** 音色 id → 显示名 */
-    val ZH = listOf("冰糖" to "冰糖（活泼女声）", "茉莉" to "茉莉（知性女声）", "苏打" to "苏打（阳光男声）", "白桦" to "白桦（成熟男声）")
-    val EN = listOf("Mia" to "Mia（活泼女声）", "Chloe" to "Chloe（甜美女声）", "Milo" to "Milo（阳光男声）", "Dean" to "Dean（沉稳男声）")
+    val ZH = listOf("冰糖" to trKey("冰糖（活泼女声）"), "茉莉" to trKey("茉莉（知性女声）"), "苏打" to trKey("苏打（阳光男声）"), "白桦" to trKey("白桦（成熟男声）"))
+    val EN = listOf("Mia" to trKey("Mia（活泼女声）"), "Chloe" to trKey("Chloe（甜美女声）"), "Milo" to trKey("Milo（阳光男声）"), "Dean" to trKey("Dean（沉稳男声）"))
 }
 
 /** 离线模型档位 */
@@ -95,6 +96,14 @@ class Settings(context: Context) {
     var myLang: Lang
         get() = Lang.fromCode(prefs.getString("myLang", null)) ?: Lang.ZH
         set(v) = prefs.edit().putString("myLang", v.code).apply()
+
+    /** 界面语言（R57，默认中文）：设置页、按钮提示、通知等全部文字用这种语言；对方半屏仍用对方语言 */
+    var uiLang: Lang
+        get() = Lang.fromCode(prefs.getString("uiLang", null)) ?: Lang.ZH
+        set(v) = prefs.edit().putString("uiLang", v.code).apply()
+
+    /** 用户是否在 App 里选过界面语言（没选过时，跟随系统“应用语言”里给本应用设的语言） */
+    val uiLangChosen: Boolean get() = prefs.contains("uiLang")
 
     var partnerLang: Lang
         get() = Lang.fromCode(prefs.getString("partnerLang", null)) ?: Lang.EN
