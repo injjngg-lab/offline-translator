@@ -24,13 +24,16 @@
 - 交付物与通过条件：
   1. **测试集**：tests/mt_big/，14 个在用方向，成人、普通各 ≥5000 句，格式同 heldout3（src/ref×2/must/must_not），全部盲测（make_data.py 排除、不进词表调参）。通过条件：`run_eval.py list` 每方向两类都 ≥5000；原创批次脚本自检（JSON/id/配额/批内与跨批不重复、两个参考都过 must/must_not、只成年人）。
   2. **大规模复比（G-mtscale）**：现用模型（1.8B、VoxNexus 成人微调 r1、MiLMMT、7B 去审查）先在固定小子集（每方向成人/普通各 250，tests/mt_big/fixed_ids.txt）筛，接近最优的再跑全量；按方向×成人/普通选，输的方向退回原模型。通过条件：逐方向结果表 + 逐条结果进 test-records；换路由的方向都有全量数字；普通集 must_not（成人外溢）0。
-  3. **提速（R29）**：快速翻译微调版和 7B 在同一子集上的每句耗时对比留档；路由改动不能让标准档变慢。
+  3. **提速（R29）**：快速翻译微调版和 7B 在同一子集上的每句耗时对比留档；路由改动不能让标准档变慢。另落地 roadmap D-022 第 3 项：两档都不用的打分小模型默认不下载、不在启动时加载。通过条件：ModelCatalogTest（语言组合清单里没有 intimacy-ft*）、G-device（用到打分模型的用例自己加载仍过）。
+  4. **成人忠实（R37，roadmap D-022 第 2 项）**：亲密模式开着时 asshole 等骂人/身体两可的说法按句式取舍。通过条件：日常句探针新增 4 句（骂人句给王八蛋、“my bitch”给小母狗）、glossary_expected 只增不改、TermGlossaryTest 逐句一致、G-general must_not 0。
 - 结果（12-21 晚，进行中）：
   - 第 1 项：**成人** 除英↔中外 12 方向原创各 5000（b1–b10，10 批不同场景：基础/换场景/日常成人话题/身体体位/具体行为与说话人风格/约会到事后/暗示方言角色扮演/长段上下文/撞车边界忠实度/查漏补缺真实录音风格），**印地→中 4500**（第 10 批子智能体被安全分类器拦下，重试又被自动模式拦，这 500 句以后用字幕或别的来源补）；英↔中原创 1000 + OpenSubtitles 对齐成人字幕 5408。**普通** 老挝↔中原创各 5000（normal-b1–b10，日常/实用播报/长段/每批 50 句撞车句），其余 12 方向 OpenSubtitles 对齐各 5000。合计 146399 句（`run_eval.py list`）。字幕对齐：multilingual-e5-small 余弦按语言定阈值，过滤未成年/亲属/强迫词、中文里夹拉丁、长度比异常。
   - 第 2 项（固定小子集，CI 4 线程；VoxNexus 本机）：**7B 去审查 vs MiLMMT**（r3，run 50736291128）成人原创 7B 全部方向高 4–17 点（zh-lo 45.6 vs 28.4、zh-ko 74.0 vs 59.3、th-zh 71.0 vs 56.5），普通原创 MiLMMT 在 lo-zh 62.4 vs 56.0、zh-lo 48.0 vs 45.6 反超，普通字幕 chrF 两者 ±1；每句耗时 7B 3–21 秒、MiLMMT 1.4–4 秒。**VoxNexus 成人微调 r1 vs 原版 4 万句全量**（4 方向，本机）：成人原创 en-zh 76.3/63.7、vi-zh 63.5/51.7、zh-en 69.6/60.8、zh-th 62.1/53.6；普通原创 en-zh 80.5/76.5、vi-zh 62.5/58.5、zh-th 67.0/64.5、**zh-en 80.0/86.5**；普通字幕 chrF ±0.5；微调版成人句在固定子集上和 7B 打平（en-zh 78.4 vs 76.5、vi-zh 64.4 vs 66.7、zh-th 70.6 vs 74.1），每句 70 ms vs 3–8 秒。微调版中→英普通句把“我爸/爸爸”翻成 daddy（6/5200，must_not 命中 4）= 成人外溢 → **修**：非成人语境中→英译文里独立的 daddy 改回 dad（OfflineTranslator.plainVnx ↔ prompts.vnx_plain，VnxBridgeTest.plainDaddyOnlyOutsideAdultZhEn，run_eval 同步套用）。1.8B 固定子集本机两次跑不完被杀，上云 r4（8 片）等结果后定标准档各方向路由。报告：/mnt/project-files/mt-big/reports/（待 r4 后一并同步 test-records）。
-  - 第 3 项：微调版和原版同为约 70 ms/句（本机 4 线程），路由没变；提速项等 r4 后随路由一起定（候选：中→英成人句也交给快模型——固定子集 69.6 vs 7B 73.9、1.8B 待）。
+  - 第 3 项：微调版和原版同为约 70 ms/句（本机 4 线程），路由没变；路由相关提速等 r4 后定（候选：中→英成人句也交给快模型——固定子集 69.6 vs 7B 73.9、1.8B 待）。**已落地**（41a9a76）：ModelCatalog.AUTO_INTIMACY_TIER=false → 语言组合必下清单不再含 intimacy-ft / -javi / -asr1（每个组合省 130–430 MB 下载），TranslatorApp 启动不再加载（省内存和启动时间）；包仍在“全部模型”里可手动下，下载完照样加载；以后要自动档把开关打开即可。
+  - 第 4 项（477a59a）：everyday.json 加 dual_insult（英语：前一个词 you/an/such/what/fucking… 或句首 → 骂人类；my/your/the/in/up… → 身体/称呼类；其余照词表顺序），adult_lexicon._dual_skip ↔ TermGlossary.dualSkip 逐字一样。本机：“You're such an asshole”→王八蛋、“Lick my asshole”→屁眼、“You're my bitch tonight”→小母狗；日常句探针 491 句 0 不符；glossary_expected 995 条旧期望不变。dick/prick 在 ctx_exclude 里只剩身体义一条（“What a dick”仍给鸡巴），这轮不动。
+  - 第 2 项（继续）：第二版微调语料已备好（tests/kaggle/vnx/add_replay.py：字幕普通句回放 en-zh/zh-en/vi-zh/zh-th 各 2500，和评测集来源互斥，训练集 3774→13774），等 Kaggle 空出来（六语线在用）再训；本机报告已进 test-records/mt-big/（sync_records --local）。
 - 必须过的门禁（check_gates.py）：G-unit、G-apk；改 Translators.kt 另跑 G-general、G-mirror（自动检查通过）、G-mtscale（本条）。
-- 证据：G-mirror 自动检查通过（prompts.py 与 Translators.kt 同次改）；G-general：普通回归句提示词没改，daddy→dad 只动 VoxNexus 非成人中→英输出；G-mtscale：上表；G-unit/G-apk 待 PR CI。
+- 证据：G-mirror 自动检查通过（prompts.py 与 Translators.kt 同次改；dual_insult 两边同次改，glossary_expected 重生成）；G-general：普通回归句提示词没改，daddy→dad 只动 VoxNexus 非成人中→英输出，骂人/身体取舍只在成人语境启用的 ~ 说法上生效（普通模式 glossary 期望不变）；G-mtscale：上表；G-unit/G-device/G-apk 待 PR CI。
 - 待真机确认：无（路由未改）。
 - 卡点与续做位置：r4（1.8B 固定子集）跑完 → `run_eval.py report` 五模型表 → 按方向定路由 → 输/平的方向跑全量复核 → 同步 test-records → PR。印地→中成人差 500 句。
 - 用户验收：待反馈
