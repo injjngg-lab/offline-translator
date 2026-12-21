@@ -5,7 +5,8 @@ on:
     branches: [ claude/project-thread-1ma9h8 ]
     paths: [ 'tests/mt_big/run.txt', '.github/workflows/mt-big-eval.yml' ]
   workflow_dispatch:
-permissions: { contents: read }
+permissions: { contents: write, actions: read }
+concurrency: { group: mt-big-eval, cancel-in-progress: true }   # 同时只跑一个；改工作流/run.txt 时顶掉排队的旧任务（云端任务位紧）
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -93,3 +94,9 @@ jobs:
           cat "report-mtbig-${{ needs.plan.outputs.tag }}.md" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with: { name: "mtbig-report-${{ needs.plan.outputs.tag }}", path: "report-mtbig-*" }
+      - name: 报告存进 release mt-big（sync_records.py 会收进 test-records/，用户 12-17：所有测试记录都进 GitHub）
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          REL=mt-big
+          gh release view $REL -R ${{ github.repository }} > /dev/null 2>&1 || gh release create $REL -R ${{ github.repository }} --prerelease --title "大规模翻译评测报告" --notes "tests/mt_big 逐方向报告与逐条结果（R53 G-mtscale）" || true
+          for i in 1 2 3; do gh release upload $REL report-mtbig-*.md report-mtbig-*.jsonl -R ${{ github.repository }} --clobber && break; sleep 10; done
