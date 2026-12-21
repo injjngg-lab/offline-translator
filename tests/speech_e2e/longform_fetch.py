@@ -283,7 +283,9 @@ def src_sbcsae(w, cache):
     if not os.path.isdir(gdir):
         subprocess.run(["git", "clone", "--depth", "1", s["stm_git"], gdir], check=True)
     segs = defaultdict(list)
-    for fn in glob.glob(os.path.join(gdir, s["stm_dir"], "**", "*.stm"), recursive=True):
+    # 仓库里 ASR/ 下有同一份转写的三个版本（aligned_for_asr / aligned_for_diar / original，时间略有不同），
+    # 全读会把每句音频切 3 遍（12-21 首次全量发现：英语长对话 61% 的句子连着重复）→ 只读 aligned_for_asr
+    for fn in glob.glob(os.path.join(gdir, s["stm_dir"], "**", "aligned_for_asr.stm"), recursive=True):
         for line in open(fn, encoding="utf-8", errors="replace"):
             parts = line.split(None, 5)
             if line.startswith(";;") or len(parts) < 6:

@@ -13,6 +13,7 @@ on:
       limit: { description: '每片只跑 N 条（试跑）；0 为全部', default: '0' }
       skip_refs: { description: '不造参考（沿用 ref_run 的）', type: boolean, default: false }
       ref_run: { description: '沿用某次运行的参考译文（run id）', default: '' }
+      only: { description: '只跑 id 匹配这个正则的测试流（如 ^lf-en-conv）；空为全部', default: '' }
 permissions: { contents: read }
 env:
   GH_TOKEN: ${{ github.token }}
@@ -93,7 +94,7 @@ jobs:
         timeout-minutes: 320
         run: |
           python3 tests/speech_e2e/longform_scale.py run --data data --models models --mt-cli build-host/mt_cli --mt-model hy18.gguf \
-            --vnx "$VNX" --langs en,zh --shard ${{ matrix.k }}/$SHARDS --limit $LIMIT --out run-${{ matrix.k }}.jsonl
+            --vnx "$VNX" --langs en,zh --shard ${{ matrix.k }}/$SHARDS --limit $LIMIT --only "${{ inputs.only }}" --out run-${{ matrix.k }}.jsonl
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'lfrun-${{ matrix.k }}', path: 'run-${{ matrix.k }}.jsonl', retention-days: 30 }
@@ -133,7 +134,7 @@ jobs:
           fi
       - name: 造参考
         timeout-minutes: 320
-        run: python3 tests/speech_e2e/longform_scale.py refs --data data --mt-cli build-host/mt_cli --mt-model hy7b.gguf --langs en,zh --shard ${{ matrix.k }}/$RSHARDS $([ "$LIMIT" != 0 ] && echo --limit $LIMIT) --out refs-${{ matrix.k }}.json
+        run: python3 tests/speech_e2e/longform_scale.py refs --data data --mt-cli build-host/mt_cli --mt-model hy7b.gguf --langs en,zh --shard ${{ matrix.k }}/$RSHARDS $([ "$LIMIT" != 0 ] && echo --limit $LIMIT) --only "${{ inputs.only }}" --out refs-${{ matrix.k }}.json
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'lfref-${{ matrix.k }}', path: 'refs-${{ matrix.k }}.json', retention-days: 30 }

@@ -15,6 +15,7 @@
              VP   标准档英↔中 App 现用（VoxNexus，按段增量翻，不带上文）
              VS   VoxNexus 按句（识别结果句末标点）重译、句子没变沿用（候选：整句比半截段好翻）
              M4p4 M4p 但带前 4 段原文（J7 候选：上文 2→4）
+             VH   D-016 App 标准档英↔中新做法：同一轮第 1 段 VoxNexus，第 2 段起混元带前 2 段原文替换（定稿）
   refs   参考译文：有人工译文的（ACL 60/60 中文、合成台词的对照文）直接用；没有的用 --mt-model（高质量档 7B）
          把人工转写逐句带前两句上文翻（贪心），整条接起来。
   score  打分：chrF（整条）+ COMET（wmt22-comet-da；整条太长，先把译文按参考句对齐切开——中文按字、英文按词做编辑距离
@@ -175,7 +176,10 @@ def cmd_run(a):
     root, models = Path(a.data), Path(a.models)
     vad_model = str(models / "silero_vad.onnx")
     langs = a.langs.split(",")
-    streams = shard(all_streams(root, langs, Path(a.scripts)), a.shard)
+    streams = all_streams(root, langs, Path(a.scripts))
+    if a.only:
+        streams = [x for x in streams if re.search(a.only, x["id"])]
+    streams = shard(streams, a.shard)
     if a.limit:
         streams = streams[: a.limit]
     mt = lb.Mt(a.mt_cli, a.mt_model, cache_file=a.mt_cache) if a.mt_cli else None
@@ -233,6 +237,11 @@ def cmd_run(a):
                 runs["V0"] = v["V0"]
                 runs["VP"] = run_pieces(lambda u, c: lb.vnx_chunks(vnx, u, lang, tgt), steps, lang, tgt, ctx_n=0)
                 runs["VS"] = run_sents(lambda u, c: lb.vnx_chunks(vnx, u, lang, tgt), steps, lang, tgt)
+                if mt and "M4p" in runs:
+                    # App D-016（Translators.LONG_TURN_REFINE）：同一轮第 1 段没有前文 → VoxNexus；第 2 段起带前 2 段原文 → 混元替换
+                    # （草稿也是 VoxNexus 先出，这里只算定稿；和 M4p 同样的 (段, 上文) 命中混元缓存）
+                    runs["VH"] = run_pieces(lambda u, c: lb.translate(mt, u, lang, tgt, list(c)) if c else lb.vnx_chunks(vnx, u, lang, tgt),
+                                            steps, lang, tgt)
             for name, (disp, ms) in runs.items():
                 r["mt"][name] = {"final": disp[-1], "erasure": round(lb.erasure(disp), 3), "last_ms": round(ms[-1]),
                                  "total_ms": round(sum(ms))}
@@ -246,7 +255,7 @@ def cmd_run(a):
 # ---------------------------------------------------------------- 参考译文
 def cmd_refs(a):
     root = Path(a.data)
-    streams = [s for s in all_streams(root, a.langs.split(","), Path(a.scripts)) if not s["ref"]]
+    streams = [s for s in all_streams(root, a.langs.split(","), Path(a.scripts)) if not s["ref"] and (not a.only or re.search(a.only, s["id"]))]
     streams = shard(streams, a.shard)
     if a.limit:
         streams = streams[: a.limit]
@@ -455,6 +464,7 @@ def main():
         p.add_argument("--mt-cache")
         p.add_argument("--out", required=True)
         p.add_argument("--limit", type=int, default=0)
+        p.add_argument("--only", help="只跑 id 匹配这个正则的测试流（如 ^lf-en-conv）")
     p = sub.choices["run"]
     p.add_argument("--models", required=True)
     p.add_argument("--vnx")
