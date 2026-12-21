@@ -319,7 +319,7 @@ cand("pk-unified-th35-en", ["en"], "nemo_tdt", "hf:csukuangfj2/sherpa-onnx-nemo-
 # D-001E Kaggle 带噪微调（tests/kaggle/ft_nemo_en.py → release kaggle-ft）：基座和微调后都用同一套 NeMo 导出，公平比
 cand("pk110m-nemo-en", ["en"], "nemo_tdt", "nemo-hf:nvidia/parakeet-tdt_ctc-110m", {"en": "en"},
      "Parakeet TDT-CTC 110M 原版（本工作流 NeMo 导出 int8，和微调版同一套导出，作对照）", head="tdt")
-for _t in ("smoke6", "r1"):
+for _t in ("smoke6", "r1", "r2"):
     cand(f"pk110m-ft-{_t}-en", ["en"], "nemo_tdt", f"nemo-rel:kaggle-ft/en110-{_t}-en110-{_t}.nemo", {"en": "en"},
          f"Parakeet 110M Kaggle 带噪+口语微调（{_t}）", head="tdt")
 cand("pk-ultra-en", ["en"], "nemo_tdt", "hf:csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-ultra-int8", {"en": "en"},

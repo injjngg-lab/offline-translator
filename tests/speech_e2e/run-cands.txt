@@ -17,7 +17,9 @@ langs=en
 # Kaggle 冒烟模型走一遍导出+评测通道（冒烟只训 237 句，分数不作数），原版同一套导出作对照
 # 冒烟模型通道检查（run 50662566787）：cands=pk110m-nemo-en,pk110m-ft-smoke6-en
 # 正式第 1 次 en110-r1（训练前后 dev 17.1→13.3）
-cands=pk110m-ft-r1-en
+# r1 结果（run 50689091843）：21.5/38.8/52.7，比原版差
+# 正式第 2 次 en110-r2（自蒸馏）
+cands=pk110m-ft-r2-en
 par=1
 conds=clean,phone,noisy
 concat=0
