@@ -280,7 +280,8 @@ fun SettingsScreen(
                     ) {
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = AppColors.TextDim)
                     }
-                }                RowDivider()
+                }
+                RowDivider()
                 SwitchRow(
                     title = "通知栏“继续对话”",
                     subtitle = "停止收音后切到别的应用时（或关了“切到其他应用时继续听”），通知栏留一个入口，点一下回来马上接着听；也能打字翻译、打开常用句",
