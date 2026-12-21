@@ -38,6 +38,8 @@ REC = {
     "hi5": ("pp", "devanagari_PP-OCRv5_mobile_rec_onnx"), "lat5": ("pp", "latin_PP-OCRv5_mobile_rec_onnx"),
     "lao": ("lao", "lao"), "lao32": ("lao32", "lao"),
     "othai": ("ppflat", "othai"), "th5othai": ("pair", "th5|othai"),
+    "qota": ("pp", "qota"), "ko5qota": ("pair", "ko5|qota"),
+    "vie": ("vie", "viesvtr/viesvtr_v7.onnx"), "astervie": ("pair", "aster|vie"),
     "aster": ("aster", "asternet"), "asterq": ("aster", "asternetq"), "v6mvi": ("pp", "pp-ocrv6-medium-rec-vietnamese"),
 }
 LEADER = re.compile(r"[.·…‥]{3,}|(?:[.·] ){3,}")
@@ -149,6 +151,8 @@ def build(cfg, models, side, threads):
         rec = E.PairRecognizer(*[build("v6s+" + k, models, side, threads).rec for k in (a, b)])
     elif kind in ("pp", "ppflat"):
         rec = E.PPRecognizer(os.path.join(models, d), threads=threads, flat=(kind == "ppflat"))
+    elif kind == "vie":
+        rec = E.VieRecognizer(os.path.join(models, d), threads=threads)
     elif kind == "aster":
         rec = E.AsterRecognizer(os.path.join(models, d), threads=threads)
     else:

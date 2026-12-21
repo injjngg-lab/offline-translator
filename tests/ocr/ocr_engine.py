@@ -6,6 +6,7 @@
   lao      —— champaai-lao-ocr（老挝文专用，灰度、高 48、减中位数）
   ppflat   —— 同 ppocr，但先把每行“拉平”成白底黑字（flatten；泰文 OpenThai，见 D-003P）
   pair     —— 两个识别模型都认一遍，每行取把握大的（泰文：PP-OCRv5 th + OpenThai）
+  vie      —— VieSVTR 越南文（高 64、宽取 4 的倍数 32–1600、(x/255-0.5)/0.5、输出未归一化；D-003P 和 AsterNet 配对）
   aster    —— AsterNet 越南文专用（高 32、0..1、彩色；深底浅字先反色；最长 1024 像素，超长行在最空的列切开分段认）
 """
 import math
@@ -143,10 +144,42 @@ class PairRecognizer:
         return [x if x[1] >= y[1] else y for x, y in zip(ra, rb)]
 
 
+from vie_vocab import VIE_VOCAB  # noqa: E402
+
+
+def vie_width(w, h):
+    """VieSVTR 输入宽：按高 64 等比、向上取 4 的倍数，限 32–1600"""
+    nw = int(math.ceil(64 * float(w) / float(h)))
+    nw = int(math.ceil(nw / 4) * 4)
+    return max(32, min(nw, 1600))
+
+
+class VieRecognizer:
+    """VieSVTR v7（ngocthua830/viesvtr，CC BY-NC 4.0）：一行一行认，输出 logits 先 softmax，置信度 = 非空白步最大概率均值"""
+
+    def __init__(self, path, threads=4):
+        self.sess = session(path, threads)
+        self.name = self.sess.get_inputs()[0].name
+
+    def __call__(self, crops):
+        out = []
+        for c in crops:
+            h, w = c.shape[:2]
+            tw = vie_width(w, h)
+            r = cv2.resize(c, (tw, 64), interpolation=cv2.INTER_AREA if h > 64 else cv2.INTER_LINEAR)
+            x = ((r.astype(np.float32).transpose(2, 0, 1)[None] / 255.0) - 0.5) / 0.5
+            lg = self.sess.run(None, {self.name: x})[0][0]
+            e = np.exp(lg - lg.max(-1, keepdims=True))
+            p = e / e.sum(-1, keepdims=True)
+            out.append(ctc(p, ["<blank>"] + list(VIE_VOCAB)))
+        return out
+
+
 class PPRecognizer:
     def __init__(self, model_dir, threads=4, batch=8, flat=False):
         self.flat = flat
         self.sess = session(os.path.join(model_dir, "inference.onnx"), threads)
+        self.inp = self.sess.get_inputs()[0].name
         y = yaml.safe_load(open(os.path.join(model_dir, "inference.yml")))
         chars = y["PostProcess"]["character_dict"]
         self.chars = ["<blank>"] + [str(c) for c in chars] + [" "]
@@ -173,7 +206,7 @@ class PPRecognizer:
                     r = flatten_crop(r)
                 r = r.astype(np.float32) / 255.0
                 x[k, :, :, :nw] = ((r - 0.5) / 0.5).transpose(2, 0, 1)
-            prob = self.sess.run(None, {"x": x})[0]
+            prob = self.sess.run(None, {self.inp: x})[0]
             for k, i in enumerate(idx):
                 res[i] = ctc(prob[k], self.chars)
         return res

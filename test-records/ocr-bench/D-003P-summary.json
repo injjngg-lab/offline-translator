@@ -7,9 +7,9 @@
   "ja": "v6s",
   "en": "v6s",
   "ms": "v6s",
-  "vi": "v6s_aster",
+  "vi": "v6s_astervie",
   "th": "v6s_th5othai",
-  "ko": "v6s_ko5",
+  "ko": "v6s_ko5qota",
   "hi": "v6s_hi5",
   "lo": "v6s_lao"
  },
@@ -42,13 +42,13 @@
    "contract": 3.91
   },
   "vi": {
-   "all": 5.56,
-   "scan": 0.55,
-   "menu": 5.87,
-   "photo": 0.68,
-   "hard": 15.45,
-   "doc": 4.94,
-   "contract": 5.7
+   "all": 3.03,
+   "scan": 0.33,
+   "menu": 3.86,
+   "photo": 0.6,
+   "hard": 8.16,
+   "doc": 2.4,
+   "contract": 2.91
   },
   "th": {
    "all": 5.87,
@@ -69,13 +69,13 @@
    "contract": 2.74
   },
   "ko": {
-   "all": 5.25,
-   "scan": 1.98,
-   "menu": 11.62,
-   "photo": 2.32,
-   "hard": 11.46,
-   "doc": 1.17,
-   "contract": 2.21
+   "all": 4.21,
+   "scan": 1.47,
+   "menu": 9.67,
+   "photo": 0.96,
+   "hard": 10.2,
+   "doc": 0.94,
+   "contract": 1.45
   },
   "hi": {
    "all": 7.87,
@@ -96,6 +96,6 @@
    "contract": 4.14
   }
  },
- "det_ms_per_page": 370,
- "rec_ms_per_page": 771
+ "det_ms_per_page": 373,
+ "rec_ms_per_page": 972
 }

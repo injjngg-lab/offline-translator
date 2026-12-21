@@ -2098,16 +2098,16 @@
    "round": "D-003P",
    "date": "2026-12-21",
    "source": "host-ocr",
-   "commit": "6e85f28",
+   "commit": "1fffb82",
    "ref": null,
    "wavs": null,
    "metrics": {
     "ocr_det_ms": {
-     "value": 370,
+     "value": 373,
      "unit": "ms"
     },
     "ocr_rec_ms": {
-     "value": 771,
+     "value": 972,
      "unit": "ms"
     }
    }
