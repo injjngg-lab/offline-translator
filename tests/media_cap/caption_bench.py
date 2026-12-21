@@ -535,8 +535,8 @@ def cmd_report(a):
     print("\n".join(lines))
     if a.record:
         # 逐条留档（R28）：每条流每种做法的错误率
-        res = {f"{r['id']}/{r['variant']}": dict(ok=r["err"] / max(1, r["n"]) <= 0.1, err=round(r["err"] / max(1, r["n"]), 4),
-                                                   show_p50=pct(r["show"], 50), fin_p50=pct(r["fin"], 50)) for r in rows}
+        # 历史只收 0/1（case_history 约定：≥1 算过）：这条流错误率 ≤10% 记 1；完整指标在 test-records 的逐条结果里
+        res = {f"{r['id']}/{r['variant']}": int(r["err"] / max(1, r["n"]) <= 0.1) for r in rows}
         tmp = Path(a.json).with_suffix(".cases.json")
         tmp.write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
         subprocess.run([sys.executable, str(ROOT / "tests/acceptance/case_history.py"), "record", "media-cap", "--round", a.record,

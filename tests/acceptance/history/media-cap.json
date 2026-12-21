@@ -1,0 +1,2955 @@
+{
+"cases": {
+"en-dialog-s00/now": {
+"D-002V": 0
+},
+"en-dialog-s00/roll": {
+"D-002V": 0
+},
+"en-dialog-s00/rollLA": {
+"D-002V": 0
+},
+"en-dialog-s00/rollLAW20": {
+"D-002V": 0
+},
+"en-dialog-s00/rollW10": {
+"D-002V": 0
+},
+"en-dialog-s00/rollW20": {
+"D-002V": 0
+},
+"en-dialog-s00/rollW30": {
+"D-002V": 1
+},
+"en-dialog-s01/now": {
+"D-002V": 0
+},
+"en-dialog-s01/roll": {
+"D-002V": 0
+},
+"en-dialog-s01/rollLA": {
+"D-002V": 0
+},
+"en-dialog-s01/rollLAW20": {
+"D-002V": 0
+},
+"en-dialog-s01/rollW10": {
+"D-002V": 0
+},
+"en-dialog-s01/rollW20": {
+"D-002V": 0
+},
+"en-dialog-s01/rollW30": {
+"D-002V": 0
+},
+"en-dialog-s02/now": {
+"D-002V": 0
+},
+"en-dialog-s02/roll": {
+"D-002V": 0
+},
+"en-dialog-s02/rollLA": {
+"D-002V": 0
+},
+"en-dialog-s02/rollLAW20": {
+"D-002V": 0
+},
+"en-dialog-s02/rollW10": {
+"D-002V": 0
+},
+"en-dialog-s02/rollW20": {
+"D-002V": 0
+},
+"en-dialog-s02/rollW30": {
+"D-002V": 0
+},
+"en-dialog-s03/now": {
+"D-002V": 0
+},
+"en-dialog-s03/roll": {
+"D-002V": 0
+},
+"en-dialog-s03/rollLA": {
+"D-002V": 0
+},
+"en-dialog-s03/rollLAW20": {
+"D-002V": 0
+},
+"en-dialog-s03/rollW10": {
+"D-002V": 0
+},
+"en-dialog-s03/rollW20": {
+"D-002V": 0
+},
+"en-dialog-s03/rollW30": {
+"D-002V": 0
+},
+"en-dialog-s04/now": {
+"D-002V": 0
+},
+"en-dialog-s04/roll": {
+"D-002V": 0
+},
+"en-dialog-s04/rollLA": {
+"D-002V": 0
+},
+"en-dialog-s04/rollLAW20": {
+"D-002V": 0
+},
+"en-dialog-s04/rollW10": {
+"D-002V": 0
+},
+"en-dialog-s04/rollW20": {
+"D-002V": 0
+},
+"en-dialog-s04/rollW30": {
+"D-002V": 0
+},
+"en-dialog-s05/now": {
+"D-002V": 0
+},
+"en-dialog-s05/roll": {
+"D-002V": 0
+},
+"en-dialog-s05/rollLA": {
+"D-002V": 0
+},
+"en-dialog-s05/rollLAW20": {
+"D-002V": 0
+},
+"en-dialog-s05/rollW10": {
+"D-002V": 0
+},
+"en-dialog-s05/rollW20": {
+"D-002V": 0
+},
+"en-dialog-s05/rollW30": {
+"D-002V": 0
+},
+"en-dialog-s06/now": {
+"D-002V": 0
+},
+"en-dialog-s06/roll": {
+"D-002V": 0
+},
+"en-dialog-s06/rollLA": {
+"D-002V": 0
+},
+"en-dialog-s06/rollLAW20": {
+"D-002V": 0
+},
+"en-dialog-s06/rollW10": {
+"D-002V": 0
+},
+"en-dialog-s06/rollW20": {
+"D-002V": 0
+},
+"en-dialog-s06/rollW30": {
+"D-002V": 0
+},
+"en-dialog-s07/now": {
+"D-002V": 0
+},
+"en-dialog-s07/roll": {
+"D-002V": 0
+},
+"en-dialog-s07/rollLA": {
+"D-002V": 0
+},
+"en-dialog-s07/rollLAW20": {
+"D-002V": 0
+},
+"en-dialog-s07/rollW10": {
+"D-002V": 0
+},
+"en-dialog-s07/rollW20": {
+"D-002V": 0
+},
+"en-dialog-s07/rollW30": {
+"D-002V": 0
+},
+"en-dialog-s08/now": {
+"D-002V": 0
+},
+"en-dialog-s08/roll": {
+"D-002V": 0
+},
+"en-dialog-s08/rollLA": {
+"D-002V": 0
+},
+"en-dialog-s08/rollLAW20": {
+"D-002V": 0
+},
+"en-dialog-s08/rollW10": {
+"D-002V": 0
+},
+"en-dialog-s08/rollW20": {
+"D-002V": 0
+},
+"en-dialog-s08/rollW30": {
+"D-002V": 0
+},
+"en-dialog-s09/now": {
+"D-002V": 0
+},
+"en-dialog-s09/roll": {
+"D-002V": 0
+},
+"en-dialog-s09/rollLA": {
+"D-002V": 0
+},
+"en-dialog-s09/rollLAW20": {
+"D-002V": 0
+},
+"en-dialog-s09/rollW10": {
+"D-002V": 0
+},
+"en-dialog-s09/rollW20": {
+"D-002V": 0
+},
+"en-dialog-s09/rollW30": {
+"D-002V": 0
+},
+"en-music-s00/now": {
+"D-002V": 0
+},
+"en-music-s00/roll": {
+"D-002V": 0
+},
+"en-music-s00/rollLA": {
+"D-002V": 0
+},
+"en-music-s00/rollLAW20": {
+"D-002V": 0
+},
+"en-music-s00/rollW10": {
+"D-002V": 0
+},
+"en-music-s00/rollW20": {
+"D-002V": 0
+},
+"en-music-s00/rollW30": {
+"D-002V": 0
+},
+"en-music-s01/now": {
+"D-002V": 0
+},
+"en-music-s01/roll": {
+"D-002V": 0
+},
+"en-music-s01/rollLA": {
+"D-002V": 0
+},
+"en-music-s01/rollLAW20": {
+"D-002V": 0
+},
+"en-music-s01/rollW10": {
+"D-002V": 0
+},
+"en-music-s01/rollW20": {
+"D-002V": 0
+},
+"en-music-s01/rollW30": {
+"D-002V": 0
+},
+"en-music-s02/now": {
+"D-002V": 0
+},
+"en-music-s02/roll": {
+"D-002V": 0
+},
+"en-music-s02/rollLA": {
+"D-002V": 0
+},
+"en-music-s02/rollLAW20": {
+"D-002V": 0
+},
+"en-music-s02/rollW10": {
+"D-002V": 0
+},
+"en-music-s02/rollW20": {
+"D-002V": 0
+},
+"en-music-s02/rollW30": {
+"D-002V": 0
+},
+"en-music-s03/now": {
+"D-002V": 0
+},
+"en-music-s03/roll": {
+"D-002V": 0
+},
+"en-music-s03/rollLA": {
+"D-002V": 0
+},
+"en-music-s03/rollLAW20": {
+"D-002V": 0
+},
+"en-music-s03/rollW10": {
+"D-002V": 0
+},
+"en-music-s03/rollW20": {
+"D-002V": 0
+},
+"en-music-s03/rollW30": {
+"D-002V": 0
+},
+"en-music-s04/now": {
+"D-002V": 0
+},
+"en-music-s04/roll": {
+"D-002V": 0
+},
+"en-music-s04/rollLA": {
+"D-002V": 0
+},
+"en-music-s04/rollLAW20": {
+"D-002V": 0
+},
+"en-music-s04/rollW10": {
+"D-002V": 0
+},
+"en-music-s04/rollW20": {
+"D-002V": 0
+},
+"en-music-s04/rollW30": {
+"D-002V": 0
+},
+"en-music-s05/now": {
+"D-002V": 0
+},
+"en-music-s05/roll": {
+"D-002V": 0
+},
+"en-music-s05/rollLA": {
+"D-002V": 0
+},
+"en-music-s05/rollLAW20": {
+"D-002V": 0
+},
+"en-music-s05/rollW10": {
+"D-002V": 0
+},
+"en-music-s05/rollW20": {
+"D-002V": 0
+},
+"en-music-s05/rollW30": {
+"D-002V": 0
+},
+"en-music-s06/now": {
+"D-002V": 0
+},
+"en-music-s06/roll": {
+"D-002V": 0
+},
+"en-music-s06/rollLA": {
+"D-002V": 0
+},
+"en-music-s06/rollLAW20": {
+"D-002V": 0
+},
+"en-music-s06/rollW10": {
+"D-002V": 0
+},
+"en-music-s06/rollW20": {
+"D-002V": 0
+},
+"en-music-s06/rollW30": {
+"D-002V": 0
+},
+"en-music-s07/now": {
+"D-002V": 0
+},
+"en-music-s07/roll": {
+"D-002V": 0
+},
+"en-music-s07/rollLA": {
+"D-002V": 0
+},
+"en-music-s07/rollLAW20": {
+"D-002V": 0
+},
+"en-music-s07/rollW10": {
+"D-002V": 0
+},
+"en-music-s07/rollW20": {
+"D-002V": 0
+},
+"en-music-s07/rollW30": {
+"D-002V": 0
+},
+"en-music-s08/now": {
+"D-002V": 0
+},
+"en-music-s08/roll": {
+"D-002V": 0
+},
+"en-music-s08/rollLA": {
+"D-002V": 0
+},
+"en-music-s08/rollLAW20": {
+"D-002V": 0
+},
+"en-music-s08/rollW10": {
+"D-002V": 0
+},
+"en-music-s08/rollW20": {
+"D-002V": 0
+},
+"en-music-s08/rollW30": {
+"D-002V": 0
+},
+"en-music-s09/now": {
+"D-002V": 0
+},
+"en-music-s09/roll": {
+"D-002V": 0
+},
+"en-music-s09/rollLA": {
+"D-002V": 0
+},
+"en-music-s09/rollLAW20": {
+"D-002V": 0
+},
+"en-music-s09/rollW10": {
+"D-002V": 0
+},
+"en-music-s09/rollW20": {
+"D-002V": 0
+},
+"en-music-s09/rollW30": {
+"D-002V": 0
+},
+"en-song-Avercage_-_Embers/now": {
+"D-002V": 0
+},
+"en-song-Avercage_-_Embers/roll": {
+"D-002V": 0
+},
+"en-song-Avercage_-_Embers/rollLA": {
+"D-002V": 0
+},
+"en-song-Avercage_-_Embers/rollLAW20": {
+"D-002V": 0
+},
+"en-song-Avercage_-_Embers/rollW10": {
+"D-002V": 0
+},
+"en-song-Avercage_-_Embers/rollW20": {
+"D-002V": 0
+},
+"en-song-Avercage_-_Embers/rollW30": {
+"D-002V": 0
+},
+"en-song-Color_Out_-_Falling_Star/now": {
+"D-002V": 0
+},
+"en-song-Color_Out_-_Falling_Star/roll": {
+"D-002V": 0
+},
+"en-song-Color_Out_-_Falling_Star/rollLA": {
+"D-002V": 0
+},
+"en-song-Color_Out_-_Falling_Star/rollLAW20": {
+"D-002V": 0
+},
+"en-song-Color_Out_-_Falling_Star/rollW10": {
+"D-002V": 0
+},
+"en-song-Color_Out_-_Falling_Star/rollW20": {
+"D-002V": 0
+},
+"en-song-Color_Out_-_Falling_Star/rollW30": {
+"D-002V": 0
+},
+"en-song-Cortez_-_Feel__Stripped_/now": {
+"D-002V": 0
+},
+"en-song-Cortez_-_Feel__Stripped_/roll": {
+"D-002V": 0
+},
+"en-song-Cortez_-_Feel__Stripped_/rollLA": {
+"D-002V": 0
+},
+"en-song-Cortez_-_Feel__Stripped_/rollLAW20": {
+"D-002V": 0
+},
+"en-song-Cortez_-_Feel__Stripped_/rollW10": {
+"D-002V": 0
+},
+"en-song-Cortez_-_Feel__Stripped_/rollW20": {
+"D-002V": 0
+},
+"en-song-Cortez_-_Feel__Stripped_/rollW30": {
+"D-002V": 0
+},
+"en-song-Explosive_Ear_Candy_-_Like_The_Sun/now": {
+"D-002V": 0
+},
+"en-song-Explosive_Ear_Candy_-_Like_The_Sun/roll": {
+"D-002V": 0
+},
+"en-song-Explosive_Ear_Candy_-_Like_The_Sun/rollLA": {
+"D-002V": 0
+},
+"en-song-Explosive_Ear_Candy_-_Like_The_Sun/rollLAW20": {
+"D-002V": 0
+},
+"en-song-Explosive_Ear_Candy_-_Like_The_Sun/rollW10": {
+"D-002V": 0
+},
+"en-song-Explosive_Ear_Candy_-_Like_The_Sun/rollW20": {
+"D-002V": 0
+},
+"en-song-Explosive_Ear_Candy_-_Like_The_Sun/rollW30": {
+"D-002V": 0
+},
+"en-song-HILA_-_Give_Me_the_Same/now": {
+"D-002V": 0
+},
+"en-song-HILA_-_Give_Me_the_Same/roll": {
+"D-002V": 0
+},
+"en-song-HILA_-_Give_Me_the_Same/rollLA": {
+"D-002V": 0
+},
+"en-song-HILA_-_Give_Me_the_Same/rollLAW20": {
+"D-002V": 0
+},
+"en-song-HILA_-_Give_Me_the_Same/rollW10": {
+"D-002V": 0
+},
+"en-song-HILA_-_Give_Me_the_Same/rollW20": {
+"D-002V": 0
+},
+"en-song-HILA_-_Give_Me_the_Same/rollW30": {
+"D-002V": 0
+},
+"en-song-JASON_MILLER_-_CROWD_PLEASER/now": {
+"D-002V": 0
+},
+"en-song-JASON_MILLER_-_CROWD_PLEASER/roll": {
+"D-002V": 0
+},
+"en-song-JASON_MILLER_-_CROWD_PLEASER/rollLA": {
+"D-002V": 0
+},
+"en-song-JASON_MILLER_-_CROWD_PLEASER/rollLAW20": {
+"D-002V": 0
+},
+"en-song-JASON_MILLER_-_CROWD_PLEASER/rollW10": {
+"D-002V": 0
+},
+"en-song-JASON_MILLER_-_CROWD_PLEASER/rollW20": {
+"D-002V": 0
+},
+"en-song-JASON_MILLER_-_CROWD_PLEASER/rollW30": {
+"D-002V": 0
+},
+"en-song-Kinematic_-_Peyote/now": {
+"D-002V": 0
+},
+"en-song-Kinematic_-_Peyote/roll": {
+"D-002V": 0
+},
+"en-song-Kinematic_-_Peyote/rollLA": {
+"D-002V": 0
+},
+"en-song-Kinematic_-_Peyote/rollLAW20": {
+"D-002V": 0
+},
+"en-song-Kinematic_-_Peyote/rollW10": {
+"D-002V": 0
+},
+"en-song-Kinematic_-_Peyote/rollW20": {
+"D-002V": 0
+},
+"en-song-Kinematic_-_Peyote/rollW30": {
+"D-002V": 0
+},
+"en-song-LUNABLIND_-_Vision__Radio_Edit_/now": {
+"D-002V": 0
+},
+"en-song-LUNABLIND_-_Vision__Radio_Edit_/roll": {
+"D-002V": 0
+},
+"en-song-LUNABLIND_-_Vision__Radio_Edit_/rollLA": {
+"D-002V": 0
+},
+"en-song-LUNABLIND_-_Vision__Radio_Edit_/rollLAW20": {
+"D-002V": 0
+},
+"en-song-LUNABLIND_-_Vision__Radio_Edit_/rollW10": {
+"D-002V": 0
+},
+"en-song-LUNABLIND_-_Vision__Radio_Edit_/rollW20": {
+"D-002V": 0
+},
+"en-song-LUNABLIND_-_Vision__Radio_Edit_/rollW30": {
+"D-002V": 0
+},
+"en-song-Lower_Loveday_-_Is_It_Right_/now": {
+"D-002V": 0
+},
+"en-song-Lower_Loveday_-_Is_It_Right_/roll": {
+"D-002V": 0
+},
+"en-song-Lower_Loveday_-_Is_It_Right_/rollLA": {
+"D-002V": 0
+},
+"en-song-Lower_Loveday_-_Is_It_Right_/rollLAW20": {
+"D-002V": 0
+},
+"en-song-Lower_Loveday_-_Is_It_Right_/rollW10": {
+"D-002V": 0
+},
+"en-song-Lower_Loveday_-_Is_It_Right_/rollW20": {
+"D-002V": 0
+},
+"en-song-Lower_Loveday_-_Is_It_Right_/rollW30": {
+"D-002V": 0
+},
+"en-song-Moon_I_Mean_-_Wrong_Concept/now": {
+"D-002V": 0
+},
+"en-song-Moon_I_Mean_-_Wrong_Concept/roll": {
+"D-002V": 0
+},
+"en-song-Moon_I_Mean_-_Wrong_Concept/rollLA": {
+"D-002V": 0
+},
+"en-song-Moon_I_Mean_-_Wrong_Concept/rollLAW20": {
+"D-002V": 0
+},
+"en-song-Moon_I_Mean_-_Wrong_Concept/rollW10": {
+"D-002V": 0
+},
+"en-song-Moon_I_Mean_-_Wrong_Concept/rollW20": {
+"D-002V": 0
+},
+"en-song-Moon_I_Mean_-_Wrong_Concept/rollW30": {
+"D-002V": 0
+},
+"en-song-Pure_Mids_-_The_Leader/now": {
+"D-002V": 0
+},
+"en-song-Pure_Mids_-_The_Leader/roll": {
+"D-002V": 0
+},
+"en-song-Pure_Mids_-_The_Leader/rollLA": {
+"D-002V": 0
+},
+"en-song-Pure_Mids_-_The_Leader/rollLAW20": {
+"D-002V": 0
+},
+"en-song-Pure_Mids_-_The_Leader/rollW10": {
+"D-002V": 0
+},
+"en-song-Pure_Mids_-_The_Leader/rollW20": {
+"D-002V": 0
+},
+"en-song-Pure_Mids_-_The_Leader/rollW30": {
+"D-002V": 0
+},
+"en-song-Quentin_Hannappe_-_Keep_On/now": {
+"D-002V": 0
+},
+"en-song-Quentin_Hannappe_-_Keep_On/roll": {
+"D-002V": 0
+},
+"en-song-Quentin_Hannappe_-_Keep_On/rollLA": {
+"D-002V": 0
+},
+"en-song-Quentin_Hannappe_-_Keep_On/rollLAW20": {
+"D-002V": 0
+},
+"en-song-Quentin_Hannappe_-_Keep_On/rollW10": {
+"D-002V": 0
+},
+"en-song-Quentin_Hannappe_-_Keep_On/rollW20": {
+"D-002V": 0
+},
+"en-song-Quentin_Hannappe_-_Keep_On/rollW30": {
+"D-002V": 0
+},
+"en-song-Ridgway_-_Fire_Inside/now": {
+"D-002V": 0
+},
+"en-song-Ridgway_-_Fire_Inside/roll": {
+"D-002V": 0
+},
+"en-song-Ridgway_-_Fire_Inside/rollLA": {
+"D-002V": 0
+},
+"en-song-Ridgway_-_Fire_Inside/rollLAW20": {
+"D-002V": 0
+},
+"en-song-Ridgway_-_Fire_Inside/rollW10": {
+"D-002V": 0
+},
+"en-song-Ridgway_-_Fire_Inside/rollW20": {
+"D-002V": 0
+},
+"en-song-Ridgway_-_Fire_Inside/rollW30": {
+"D-002V": 0
+},
+"en-song-Rxbyn_-_Bad_Side/now": {
+"D-002V": 0
+},
+"en-song-Rxbyn_-_Bad_Side/roll": {
+"D-002V": 0
+},
+"en-song-Rxbyn_-_Bad_Side/rollLA": {
+"D-002V": 0
+},
+"en-song-Rxbyn_-_Bad_Side/rollLAW20": {
+"D-002V": 0
+},
+"en-song-Rxbyn_-_Bad_Side/rollW10": {
+"D-002V": 0
+},
+"en-song-Rxbyn_-_Bad_Side/rollW20": {
+"D-002V": 0
+},
+"en-song-Rxbyn_-_Bad_Side/rollW30": {
+"D-002V": 0
+},
+"en-song-Slingshot_Miracle_-_Whistler/now": {
+"D-002V": 0
+},
+"en-song-Slingshot_Miracle_-_Whistler/roll": {
+"D-002V": 0
+},
+"en-song-Slingshot_Miracle_-_Whistler/rollLA": {
+"D-002V": 0
+},
+"en-song-Slingshot_Miracle_-_Whistler/rollLAW20": {
+"D-002V": 0
+},
+"en-song-Slingshot_Miracle_-_Whistler/rollW10": {
+"D-002V": 0
+},
+"en-song-Slingshot_Miracle_-_Whistler/rollW20": {
+"D-002V": 0
+},
+"en-song-Slingshot_Miracle_-_Whistler/rollW30": {
+"D-002V": 0
+},
+"en-song-Songwriterz_-_Back_In_Time/now": {
+"D-002V": 0
+},
+"en-song-Songwriterz_-_Back_In_Time/roll": {
+"D-002V": 0
+},
+"en-song-Songwriterz_-_Back_In_Time/rollLA": {
+"D-002V": 0
+},
+"en-song-Songwriterz_-_Back_In_Time/rollLAW20": {
+"D-002V": 0
+},
+"en-song-Songwriterz_-_Back_In_Time/rollW10": {
+"D-002V": 0
+},
+"en-song-Songwriterz_-_Back_In_Time/rollW20": {
+"D-002V": 0
+},
+"en-song-Songwriterz_-_Back_In_Time/rollW30": {
+"D-002V": 0
+},
+"en-song-The.madpix.project_-_One_Way_Street/now": {
+"D-002V": 0
+},
+"en-song-The.madpix.project_-_One_Way_Street/roll": {
+"D-002V": 0
+},
+"en-song-The.madpix.project_-_One_Way_Street/rollLA": {
+"D-002V": 0
+},
+"en-song-The.madpix.project_-_One_Way_Street/rollLAW20": {
+"D-002V": 0
+},
+"en-song-The.madpix.project_-_One_Way_Street/rollW10": {
+"D-002V": 0
+},
+"en-song-The.madpix.project_-_One_Way_Street/rollW20": {
+"D-002V": 0
+},
+"en-song-The.madpix.project_-_One_Way_Street/rollW30": {
+"D-002V": 0
+},
+"en-song-The_Rinn_-_Voices__2017_Version_/now": {
+"D-002V": 0
+},
+"en-song-The_Rinn_-_Voices__2017_Version_/roll": {
+"D-002V": 0
+},
+"en-song-The_Rinn_-_Voices__2017_Version_/rollLA": {
+"D-002V": 0
+},
+"en-song-The_Rinn_-_Voices__2017_Version_/rollLAW20": {
+"D-002V": 0
+},
+"en-song-The_Rinn_-_Voices__2017_Version_/rollW10": {
+"D-002V": 0
+},
+"en-song-The_Rinn_-_Voices__2017_Version_/rollW20": {
+"D-002V": 0
+},
+"en-song-The_Rinn_-_Voices__2017_Version_/rollW30": {
+"D-002V": 0
+},
+"en-song-Tom_Orlando_-_The_One__feat._Tina_G_/now": {
+"D-002V": 0
+},
+"en-song-Tom_Orlando_-_The_One__feat._Tina_G_/roll": {
+"D-002V": 0
+},
+"en-song-Tom_Orlando_-_The_One__feat._Tina_G_/rollLA": {
+"D-002V": 0
+},
+"en-song-Tom_Orlando_-_The_One__feat._Tina_G_/rollLAW20": {
+"D-002V": 0
+},
+"en-song-Tom_Orlando_-_The_One__feat._Tina_G_/rollW10": {
+"D-002V": 0
+},
+"en-song-Tom_Orlando_-_The_One__feat._Tina_G_/rollW20": {
+"D-002V": 0
+},
+"en-song-Tom_Orlando_-_The_One__feat._Tina_G_/rollW30": {
+"D-002V": 0
+},
+"en-song-Wordsmith_-_The_Statement/now": {
+"D-002V": 0
+},
+"en-song-Wordsmith_-_The_Statement/roll": {
+"D-002V": 0
+},
+"en-song-Wordsmith_-_The_Statement/rollLA": {
+"D-002V": 0
+},
+"en-song-Wordsmith_-_The_Statement/rollLAW20": {
+"D-002V": 0
+},
+"en-song-Wordsmith_-_The_Statement/rollW10": {
+"D-002V": 0
+},
+"en-song-Wordsmith_-_The_Statement/rollW20": {
+"D-002V": 0
+},
+"en-song-Wordsmith_-_The_Statement/rollW30": {
+"D-002V": 0
+},
+"en-voicemsg-s00/now": {
+"D-002V": 0
+},
+"en-voicemsg-s00/roll": {
+"D-002V": 0
+},
+"en-voicemsg-s00/rollLA": {
+"D-002V": 0
+},
+"en-voicemsg-s00/rollLAW20": {
+"D-002V": 0
+},
+"en-voicemsg-s00/rollW10": {
+"D-002V": 0
+},
+"en-voicemsg-s00/rollW20": {
+"D-002V": 0
+},
+"en-voicemsg-s00/rollW30": {
+"D-002V": 0
+},
+"en-voicemsg-s01/now": {
+"D-002V": 0
+},
+"en-voicemsg-s01/roll": {
+"D-002V": 0
+},
+"en-voicemsg-s01/rollLA": {
+"D-002V": 0
+},
+"en-voicemsg-s01/rollLAW20": {
+"D-002V": 0
+},
+"en-voicemsg-s01/rollW10": {
+"D-002V": 0
+},
+"en-voicemsg-s01/rollW20": {
+"D-002V": 0
+},
+"en-voicemsg-s01/rollW30": {
+"D-002V": 0
+},
+"en-voicemsg-s02/now": {
+"D-002V": 0
+},
+"en-voicemsg-s02/roll": {
+"D-002V": 0
+},
+"en-voicemsg-s02/rollLA": {
+"D-002V": 0
+},
+"en-voicemsg-s02/rollLAW20": {
+"D-002V": 0
+},
+"en-voicemsg-s02/rollW10": {
+"D-002V": 0
+},
+"en-voicemsg-s02/rollW20": {
+"D-002V": 0
+},
+"en-voicemsg-s02/rollW30": {
+"D-002V": 0
+},
+"en-voicemsg-s03/now": {
+"D-002V": 0
+},
+"en-voicemsg-s03/roll": {
+"D-002V": 0
+},
+"en-voicemsg-s03/rollLA": {
+"D-002V": 0
+},
+"en-voicemsg-s03/rollLAW20": {
+"D-002V": 0
+},
+"en-voicemsg-s03/rollW10": {
+"D-002V": 0
+},
+"en-voicemsg-s03/rollW20": {
+"D-002V": 0
+},
+"en-voicemsg-s03/rollW30": {
+"D-002V": 0
+},
+"en-voicemsg-s04/now": {
+"D-002V": 0
+},
+"en-voicemsg-s04/roll": {
+"D-002V": 0
+},
+"en-voicemsg-s04/rollLA": {
+"D-002V": 0
+},
+"en-voicemsg-s04/rollLAW20": {
+"D-002V": 0
+},
+"en-voicemsg-s04/rollW10": {
+"D-002V": 0
+},
+"en-voicemsg-s04/rollW20": {
+"D-002V": 0
+},
+"en-voicemsg-s04/rollW30": {
+"D-002V": 0
+},
+"en-voicemsg-s05/now": {
+"D-002V": 0
+},
+"en-voicemsg-s05/roll": {
+"D-002V": 0
+},
+"en-voicemsg-s05/rollLA": {
+"D-002V": 0
+},
+"en-voicemsg-s05/rollLAW20": {
+"D-002V": 0
+},
+"en-voicemsg-s05/rollW10": {
+"D-002V": 0
+},
+"en-voicemsg-s05/rollW20": {
+"D-002V": 0
+},
+"en-voicemsg-s05/rollW30": {
+"D-002V": 0
+},
+"en-voicemsg-s06/now": {
+"D-002V": 0
+},
+"en-voicemsg-s06/roll": {
+"D-002V": 0
+},
+"en-voicemsg-s06/rollLA": {
+"D-002V": 0
+},
+"en-voicemsg-s06/rollLAW20": {
+"D-002V": 0
+},
+"en-voicemsg-s06/rollW10": {
+"D-002V": 0
+},
+"en-voicemsg-s06/rollW20": {
+"D-002V": 0
+},
+"en-voicemsg-s06/rollW30": {
+"D-002V": 0
+},
+"en-voicemsg-s07/now": {
+"D-002V": 0
+},
+"en-voicemsg-s07/roll": {
+"D-002V": 0
+},
+"en-voicemsg-s07/rollLA": {
+"D-002V": 0
+},
+"en-voicemsg-s07/rollLAW20": {
+"D-002V": 0
+},
+"en-voicemsg-s07/rollW10": {
+"D-002V": 0
+},
+"en-voicemsg-s07/rollW20": {
+"D-002V": 0
+},
+"en-voicemsg-s07/rollW30": {
+"D-002V": 0
+},
+"en-voicemsg-s08/now": {
+"D-002V": 0
+},
+"en-voicemsg-s08/roll": {
+"D-002V": 0
+},
+"en-voicemsg-s08/rollLA": {
+"D-002V": 0
+},
+"en-voicemsg-s08/rollLAW20": {
+"D-002V": 0
+},
+"en-voicemsg-s08/rollW10": {
+"D-002V": 0
+},
+"en-voicemsg-s08/rollW20": {
+"D-002V": 0
+},
+"en-voicemsg-s08/rollW30": {
+"D-002V": 0
+},
+"en-voicemsg-s09/now": {
+"D-002V": 0
+},
+"en-voicemsg-s09/roll": {
+"D-002V": 0
+},
+"en-voicemsg-s09/rollLA": {
+"D-002V": 0
+},
+"en-voicemsg-s09/rollLAW20": {
+"D-002V": 0
+},
+"en-voicemsg-s09/rollW10": {
+"D-002V": 0
+},
+"en-voicemsg-s09/rollW20": {
+"D-002V": 0
+},
+"en-voicemsg-s09/rollW30": {
+"D-002V": 0
+},
+"th-dialog-s00/now": {
+"D-002V": 0
+},
+"th-dialog-s00/roll": {
+"D-002V": 0
+},
+"th-dialog-s00/rollLA": {
+"D-002V": 0
+},
+"th-dialog-s00/rollLAW20": {
+"D-002V": 0
+},
+"th-dialog-s00/rollW10": {
+"D-002V": 0
+},
+"th-dialog-s00/rollW20": {
+"D-002V": 0
+},
+"th-dialog-s00/rollW30": {
+"D-002V": 0
+},
+"th-dialog-s01/now": {
+"D-002V": 0
+},
+"th-dialog-s01/roll": {
+"D-002V": 0
+},
+"th-dialog-s01/rollLA": {
+"D-002V": 0
+},
+"th-dialog-s01/rollLAW20": {
+"D-002V": 0
+},
+"th-dialog-s01/rollW10": {
+"D-002V": 0
+},
+"th-dialog-s01/rollW20": {
+"D-002V": 0
+},
+"th-dialog-s01/rollW30": {
+"D-002V": 0
+},
+"th-dialog-s02/now": {
+"D-002V": 0
+},
+"th-dialog-s02/roll": {
+"D-002V": 0
+},
+"th-dialog-s02/rollLA": {
+"D-002V": 0
+},
+"th-dialog-s02/rollLAW20": {
+"D-002V": 0
+},
+"th-dialog-s02/rollW10": {
+"D-002V": 0
+},
+"th-dialog-s02/rollW20": {
+"D-002V": 0
+},
+"th-dialog-s02/rollW30": {
+"D-002V": 0
+},
+"th-dialog-s03/now": {
+"D-002V": 0
+},
+"th-dialog-s03/roll": {
+"D-002V": 0
+},
+"th-dialog-s03/rollLA": {
+"D-002V": 0
+},
+"th-dialog-s03/rollLAW20": {
+"D-002V": 0
+},
+"th-dialog-s03/rollW10": {
+"D-002V": 0
+},
+"th-dialog-s03/rollW20": {
+"D-002V": 0
+},
+"th-dialog-s03/rollW30": {
+"D-002V": 0
+},
+"th-dialog-s04/now": {
+"D-002V": 0
+},
+"th-dialog-s04/roll": {
+"D-002V": 0
+},
+"th-dialog-s04/rollLA": {
+"D-002V": 0
+},
+"th-dialog-s04/rollLAW20": {
+"D-002V": 0
+},
+"th-dialog-s04/rollW10": {
+"D-002V": 0
+},
+"th-dialog-s04/rollW20": {
+"D-002V": 0
+},
+"th-dialog-s04/rollW30": {
+"D-002V": 0
+},
+"th-dialog-s05/now": {
+"D-002V": 0
+},
+"th-dialog-s05/roll": {
+"D-002V": 0
+},
+"th-dialog-s05/rollLA": {
+"D-002V": 0
+},
+"th-dialog-s05/rollLAW20": {
+"D-002V": 0
+},
+"th-dialog-s05/rollW10": {
+"D-002V": 0
+},
+"th-dialog-s05/rollW20": {
+"D-002V": 0
+},
+"th-dialog-s05/rollW30": {
+"D-002V": 0
+},
+"th-dialog-s06/now": {
+"D-002V": 0
+},
+"th-dialog-s06/roll": {
+"D-002V": 0
+},
+"th-dialog-s06/rollLA": {
+"D-002V": 0
+},
+"th-dialog-s06/rollLAW20": {
+"D-002V": 0
+},
+"th-dialog-s06/rollW10": {
+"D-002V": 0
+},
+"th-dialog-s06/rollW20": {
+"D-002V": 0
+},
+"th-dialog-s06/rollW30": {
+"D-002V": 0
+},
+"th-dialog-s07/now": {
+"D-002V": 0
+},
+"th-dialog-s07/roll": {
+"D-002V": 0
+},
+"th-dialog-s07/rollLA": {
+"D-002V": 0
+},
+"th-dialog-s07/rollLAW20": {
+"D-002V": 0
+},
+"th-dialog-s07/rollW10": {
+"D-002V": 0
+},
+"th-dialog-s07/rollW20": {
+"D-002V": 0
+},
+"th-dialog-s07/rollW30": {
+"D-002V": 0
+},
+"th-dialog-s08/now": {
+"D-002V": 0
+},
+"th-dialog-s08/roll": {
+"D-002V": 0
+},
+"th-dialog-s08/rollLA": {
+"D-002V": 0
+},
+"th-dialog-s08/rollLAW20": {
+"D-002V": 0
+},
+"th-dialog-s08/rollW10": {
+"D-002V": 0
+},
+"th-dialog-s08/rollW20": {
+"D-002V": 0
+},
+"th-dialog-s08/rollW30": {
+"D-002V": 0
+},
+"th-dialog-s09/now": {
+"D-002V": 0
+},
+"th-dialog-s09/roll": {
+"D-002V": 0
+},
+"th-dialog-s09/rollLA": {
+"D-002V": 0
+},
+"th-dialog-s09/rollLAW20": {
+"D-002V": 0
+},
+"th-dialog-s09/rollW10": {
+"D-002V": 0
+},
+"th-dialog-s09/rollW20": {
+"D-002V": 0
+},
+"th-dialog-s09/rollW30": {
+"D-002V": 0
+},
+"th-music-s00/now": {
+"D-002V": 0
+},
+"th-music-s00/roll": {
+"D-002V": 0
+},
+"th-music-s00/rollLA": {
+"D-002V": 0
+},
+"th-music-s00/rollLAW20": {
+"D-002V": 0
+},
+"th-music-s00/rollW10": {
+"D-002V": 0
+},
+"th-music-s00/rollW20": {
+"D-002V": 0
+},
+"th-music-s00/rollW30": {
+"D-002V": 0
+},
+"th-music-s01/now": {
+"D-002V": 0
+},
+"th-music-s01/roll": {
+"D-002V": 0
+},
+"th-music-s01/rollLA": {
+"D-002V": 0
+},
+"th-music-s01/rollLAW20": {
+"D-002V": 0
+},
+"th-music-s01/rollW10": {
+"D-002V": 0
+},
+"th-music-s01/rollW20": {
+"D-002V": 0
+},
+"th-music-s01/rollW30": {
+"D-002V": 0
+},
+"th-music-s02/now": {
+"D-002V": 0
+},
+"th-music-s02/roll": {
+"D-002V": 0
+},
+"th-music-s02/rollLA": {
+"D-002V": 0
+},
+"th-music-s02/rollLAW20": {
+"D-002V": 0
+},
+"th-music-s02/rollW10": {
+"D-002V": 0
+},
+"th-music-s02/rollW20": {
+"D-002V": 0
+},
+"th-music-s02/rollW30": {
+"D-002V": 0
+},
+"th-music-s03/now": {
+"D-002V": 0
+},
+"th-music-s03/roll": {
+"D-002V": 0
+},
+"th-music-s03/rollLA": {
+"D-002V": 0
+},
+"th-music-s03/rollLAW20": {
+"D-002V": 0
+},
+"th-music-s03/rollW10": {
+"D-002V": 0
+},
+"th-music-s03/rollW20": {
+"D-002V": 0
+},
+"th-music-s03/rollW30": {
+"D-002V": 0
+},
+"th-music-s04/now": {
+"D-002V": 0
+},
+"th-music-s04/roll": {
+"D-002V": 0
+},
+"th-music-s04/rollLA": {
+"D-002V": 0
+},
+"th-music-s04/rollLAW20": {
+"D-002V": 0
+},
+"th-music-s04/rollW10": {
+"D-002V": 0
+},
+"th-music-s04/rollW20": {
+"D-002V": 0
+},
+"th-music-s04/rollW30": {
+"D-002V": 0
+},
+"th-music-s05/now": {
+"D-002V": 0
+},
+"th-music-s05/roll": {
+"D-002V": 0
+},
+"th-music-s05/rollLA": {
+"D-002V": 0
+},
+"th-music-s05/rollLAW20": {
+"D-002V": 0
+},
+"th-music-s05/rollW10": {
+"D-002V": 0
+},
+"th-music-s05/rollW20": {
+"D-002V": 0
+},
+"th-music-s05/rollW30": {
+"D-002V": 0
+},
+"th-music-s06/now": {
+"D-002V": 0
+},
+"th-music-s06/roll": {
+"D-002V": 0
+},
+"th-music-s06/rollLA": {
+"D-002V": 0
+},
+"th-music-s06/rollLAW20": {
+"D-002V": 0
+},
+"th-music-s06/rollW10": {
+"D-002V": 0
+},
+"th-music-s06/rollW20": {
+"D-002V": 0
+},
+"th-music-s06/rollW30": {
+"D-002V": 0
+},
+"th-music-s07/now": {
+"D-002V": 0
+},
+"th-music-s07/roll": {
+"D-002V": 0
+},
+"th-music-s07/rollLA": {
+"D-002V": 0
+},
+"th-music-s07/rollLAW20": {
+"D-002V": 0
+},
+"th-music-s07/rollW10": {
+"D-002V": 0
+},
+"th-music-s07/rollW20": {
+"D-002V": 0
+},
+"th-music-s07/rollW30": {
+"D-002V": 0
+},
+"th-music-s08/now": {
+"D-002V": 0
+},
+"th-music-s08/roll": {
+"D-002V": 0
+},
+"th-music-s08/rollLA": {
+"D-002V": 0
+},
+"th-music-s08/rollLAW20": {
+"D-002V": 0
+},
+"th-music-s08/rollW10": {
+"D-002V": 0
+},
+"th-music-s08/rollW20": {
+"D-002V": 0
+},
+"th-music-s08/rollW30": {
+"D-002V": 0
+},
+"th-music-s09/now": {
+"D-002V": 0
+},
+"th-music-s09/roll": {
+"D-002V": 0
+},
+"th-music-s09/rollLA": {
+"D-002V": 0
+},
+"th-music-s09/rollLAW20": {
+"D-002V": 0
+},
+"th-music-s09/rollW10": {
+"D-002V": 0
+},
+"th-music-s09/rollW20": {
+"D-002V": 0
+},
+"th-music-s09/rollW30": {
+"D-002V": 0
+},
+"th-voicemsg-s00/now": {
+"D-002V": 0
+},
+"th-voicemsg-s00/roll": {
+"D-002V": 0
+},
+"th-voicemsg-s00/rollLA": {
+"D-002V": 0
+},
+"th-voicemsg-s00/rollLAW20": {
+"D-002V": 0
+},
+"th-voicemsg-s00/rollW10": {
+"D-002V": 0
+},
+"th-voicemsg-s00/rollW20": {
+"D-002V": 0
+},
+"th-voicemsg-s00/rollW30": {
+"D-002V": 0
+},
+"th-voicemsg-s01/now": {
+"D-002V": 0
+},
+"th-voicemsg-s01/roll": {
+"D-002V": 0
+},
+"th-voicemsg-s01/rollLA": {
+"D-002V": 0
+},
+"th-voicemsg-s01/rollLAW20": {
+"D-002V": 0
+},
+"th-voicemsg-s01/rollW10": {
+"D-002V": 0
+},
+"th-voicemsg-s01/rollW20": {
+"D-002V": 0
+},
+"th-voicemsg-s01/rollW30": {
+"D-002V": 0
+},
+"th-voicemsg-s02/now": {
+"D-002V": 0
+},
+"th-voicemsg-s02/roll": {
+"D-002V": 0
+},
+"th-voicemsg-s02/rollLA": {
+"D-002V": 0
+},
+"th-voicemsg-s02/rollLAW20": {
+"D-002V": 0
+},
+"th-voicemsg-s02/rollW10": {
+"D-002V": 0
+},
+"th-voicemsg-s02/rollW20": {
+"D-002V": 0
+},
+"th-voicemsg-s02/rollW30": {
+"D-002V": 0
+},
+"th-voicemsg-s03/now": {
+"D-002V": 0
+},
+"th-voicemsg-s03/roll": {
+"D-002V": 0
+},
+"th-voicemsg-s03/rollLA": {
+"D-002V": 0
+},
+"th-voicemsg-s03/rollLAW20": {
+"D-002V": 0
+},
+"th-voicemsg-s03/rollW10": {
+"D-002V": 0
+},
+"th-voicemsg-s03/rollW20": {
+"D-002V": 0
+},
+"th-voicemsg-s03/rollW30": {
+"D-002V": 0
+},
+"th-voicemsg-s04/now": {
+"D-002V": 0
+},
+"th-voicemsg-s04/roll": {
+"D-002V": 0
+},
+"th-voicemsg-s04/rollLA": {
+"D-002V": 0
+},
+"th-voicemsg-s04/rollLAW20": {
+"D-002V": 0
+},
+"th-voicemsg-s04/rollW10": {
+"D-002V": 0
+},
+"th-voicemsg-s04/rollW20": {
+"D-002V": 0
+},
+"th-voicemsg-s04/rollW30": {
+"D-002V": 0
+},
+"th-voicemsg-s05/now": {
+"D-002V": 0
+},
+"th-voicemsg-s05/roll": {
+"D-002V": 0
+},
+"th-voicemsg-s05/rollLA": {
+"D-002V": 0
+},
+"th-voicemsg-s05/rollLAW20": {
+"D-002V": 0
+},
+"th-voicemsg-s05/rollW10": {
+"D-002V": 0
+},
+"th-voicemsg-s05/rollW20": {
+"D-002V": 0
+},
+"th-voicemsg-s05/rollW30": {
+"D-002V": 0
+},
+"th-voicemsg-s06/now": {
+"D-002V": 0
+},
+"th-voicemsg-s06/roll": {
+"D-002V": 0
+},
+"th-voicemsg-s06/rollLA": {
+"D-002V": 0
+},
+"th-voicemsg-s06/rollLAW20": {
+"D-002V": 0
+},
+"th-voicemsg-s06/rollW10": {
+"D-002V": 0
+},
+"th-voicemsg-s06/rollW20": {
+"D-002V": 0
+},
+"th-voicemsg-s06/rollW30": {
+"D-002V": 0
+},
+"th-voicemsg-s07/now": {
+"D-002V": 0
+},
+"th-voicemsg-s07/roll": {
+"D-002V": 0
+},
+"th-voicemsg-s07/rollLA": {
+"D-002V": 0
+},
+"th-voicemsg-s07/rollLAW20": {
+"D-002V": 0
+},
+"th-voicemsg-s07/rollW10": {
+"D-002V": 0
+},
+"th-voicemsg-s07/rollW20": {
+"D-002V": 0
+},
+"th-voicemsg-s07/rollW30": {
+"D-002V": 0
+},
+"th-voicemsg-s08/now": {
+"D-002V": 0
+},
+"th-voicemsg-s08/roll": {
+"D-002V": 0
+},
+"th-voicemsg-s08/rollLA": {
+"D-002V": 0
+},
+"th-voicemsg-s08/rollLAW20": {
+"D-002V": 0
+},
+"th-voicemsg-s08/rollW10": {
+"D-002V": 0
+},
+"th-voicemsg-s08/rollW20": {
+"D-002V": 0
+},
+"th-voicemsg-s08/rollW30": {
+"D-002V": 0
+},
+"th-voicemsg-s09/now": {
+"D-002V": 0
+},
+"th-voicemsg-s09/roll": {
+"D-002V": 0
+},
+"th-voicemsg-s09/rollLA": {
+"D-002V": 0
+},
+"th-voicemsg-s09/rollLAW20": {
+"D-002V": 0
+},
+"th-voicemsg-s09/rollW10": {
+"D-002V": 0
+},
+"th-voicemsg-s09/rollW20": {
+"D-002V": 0
+},
+"th-voicemsg-s09/rollW30": {
+"D-002V": 0
+},
+"vi-dialog-s00/now": {
+"D-002V": 1
+},
+"vi-dialog-s00/roll": {
+"D-002V": 0
+},
+"vi-dialog-s00/rollLA": {
+"D-002V": 0
+},
+"vi-dialog-s00/rollLAW20": {
+"D-002V": 1
+},
+"vi-dialog-s00/rollW10": {
+"D-002V": 1
+},
+"vi-dialog-s00/rollW20": {
+"D-002V": 1
+},
+"vi-dialog-s00/rollW30": {
+"D-002V": 0
+},
+"vi-dialog-s01/now": {
+"D-002V": 1
+},
+"vi-dialog-s01/roll": {
+"D-002V": 1
+},
+"vi-dialog-s01/rollLA": {
+"D-002V": 1
+},
+"vi-dialog-s01/rollLAW20": {
+"D-002V": 1
+},
+"vi-dialog-s01/rollW10": {
+"D-002V": 1
+},
+"vi-dialog-s01/rollW20": {
+"D-002V": 1
+},
+"vi-dialog-s01/rollW30": {
+"D-002V": 1
+},
+"vi-dialog-s02/now": {
+"D-002V": 1
+},
+"vi-dialog-s02/roll": {
+"D-002V": 1
+},
+"vi-dialog-s02/rollLA": {
+"D-002V": 1
+},
+"vi-dialog-s02/rollLAW20": {
+"D-002V": 1
+},
+"vi-dialog-s02/rollW10": {
+"D-002V": 1
+},
+"vi-dialog-s02/rollW20": {
+"D-002V": 1
+},
+"vi-dialog-s02/rollW30": {
+"D-002V": 1
+},
+"vi-dialog-s03/now": {
+"D-002V": 0
+},
+"vi-dialog-s03/roll": {
+"D-002V": 0
+},
+"vi-dialog-s03/rollLA": {
+"D-002V": 0
+},
+"vi-dialog-s03/rollLAW20": {
+"D-002V": 1
+},
+"vi-dialog-s03/rollW10": {
+"D-002V": 1
+},
+"vi-dialog-s03/rollW20": {
+"D-002V": 1
+},
+"vi-dialog-s03/rollW30": {
+"D-002V": 0
+},
+"vi-dialog-s04/now": {
+"D-002V": 0
+},
+"vi-dialog-s04/roll": {
+"D-002V": 0
+},
+"vi-dialog-s04/rollLA": {
+"D-002V": 0
+},
+"vi-dialog-s04/rollLAW20": {
+"D-002V": 0
+},
+"vi-dialog-s04/rollW10": {
+"D-002V": 0
+},
+"vi-dialog-s04/rollW20": {
+"D-002V": 0
+},
+"vi-dialog-s04/rollW30": {
+"D-002V": 0
+},
+"vi-dialog-s05/now": {
+"D-002V": 1
+},
+"vi-dialog-s05/roll": {
+"D-002V": 1
+},
+"vi-dialog-s05/rollLA": {
+"D-002V": 1
+},
+"vi-dialog-s05/rollLAW20": {
+"D-002V": 1
+},
+"vi-dialog-s05/rollW10": {
+"D-002V": 1
+},
+"vi-dialog-s05/rollW20": {
+"D-002V": 1
+},
+"vi-dialog-s05/rollW30": {
+"D-002V": 1
+},
+"vi-dialog-s06/now": {
+"D-002V": 0
+},
+"vi-dialog-s06/roll": {
+"D-002V": 0
+},
+"vi-dialog-s06/rollLA": {
+"D-002V": 0
+},
+"vi-dialog-s06/rollLAW20": {
+"D-002V": 0
+},
+"vi-dialog-s06/rollW10": {
+"D-002V": 0
+},
+"vi-dialog-s06/rollW20": {
+"D-002V": 0
+},
+"vi-dialog-s06/rollW30": {
+"D-002V": 0
+},
+"vi-dialog-s07/now": {
+"D-002V": 1
+},
+"vi-dialog-s07/roll": {
+"D-002V": 1
+},
+"vi-dialog-s07/rollLA": {
+"D-002V": 1
+},
+"vi-dialog-s07/rollLAW20": {
+"D-002V": 1
+},
+"vi-dialog-s07/rollW10": {
+"D-002V": 1
+},
+"vi-dialog-s07/rollW20": {
+"D-002V": 1
+},
+"vi-dialog-s07/rollW30": {
+"D-002V": 1
+},
+"vi-dialog-s08/now": {
+"D-002V": 1
+},
+"vi-dialog-s08/roll": {
+"D-002V": 1
+},
+"vi-dialog-s08/rollLA": {
+"D-002V": 1
+},
+"vi-dialog-s08/rollLAW20": {
+"D-002V": 1
+},
+"vi-dialog-s08/rollW10": {
+"D-002V": 1
+},
+"vi-dialog-s08/rollW20": {
+"D-002V": 1
+},
+"vi-dialog-s08/rollW30": {
+"D-002V": 1
+},
+"vi-dialog-s09/now": {
+"D-002V": 1
+},
+"vi-dialog-s09/roll": {
+"D-002V": 1
+},
+"vi-dialog-s09/rollLA": {
+"D-002V": 1
+},
+"vi-dialog-s09/rollLAW20": {
+"D-002V": 1
+},
+"vi-dialog-s09/rollW10": {
+"D-002V": 1
+},
+"vi-dialog-s09/rollW20": {
+"D-002V": 1
+},
+"vi-dialog-s09/rollW30": {
+"D-002V": 0
+},
+"vi-music-s00/now": {
+"D-002V": 0
+},
+"vi-music-s00/roll": {
+"D-002V": 0
+},
+"vi-music-s00/rollLA": {
+"D-002V": 0
+},
+"vi-music-s00/rollLAW20": {
+"D-002V": 0
+},
+"vi-music-s00/rollW10": {
+"D-002V": 0
+},
+"vi-music-s00/rollW20": {
+"D-002V": 0
+},
+"vi-music-s00/rollW30": {
+"D-002V": 0
+},
+"vi-music-s01/now": {
+"D-002V": 0
+},
+"vi-music-s01/roll": {
+"D-002V": 0
+},
+"vi-music-s01/rollLA": {
+"D-002V": 0
+},
+"vi-music-s01/rollLAW20": {
+"D-002V": 1
+},
+"vi-music-s01/rollW10": {
+"D-002V": 1
+},
+"vi-music-s01/rollW20": {
+"D-002V": 1
+},
+"vi-music-s01/rollW30": {
+"D-002V": 1
+},
+"vi-music-s02/now": {
+"D-002V": 1
+},
+"vi-music-s02/roll": {
+"D-002V": 1
+},
+"vi-music-s02/rollLA": {
+"D-002V": 1
+},
+"vi-music-s02/rollLAW20": {
+"D-002V": 1
+},
+"vi-music-s02/rollW10": {
+"D-002V": 1
+},
+"vi-music-s02/rollW20": {
+"D-002V": 1
+},
+"vi-music-s02/rollW30": {
+"D-002V": 1
+},
+"vi-music-s03/now": {
+"D-002V": 0
+},
+"vi-music-s03/roll": {
+"D-002V": 0
+},
+"vi-music-s03/rollLA": {
+"D-002V": 0
+},
+"vi-music-s03/rollLAW20": {
+"D-002V": 0
+},
+"vi-music-s03/rollW10": {
+"D-002V": 0
+},
+"vi-music-s03/rollW20": {
+"D-002V": 0
+},
+"vi-music-s03/rollW30": {
+"D-002V": 0
+},
+"vi-music-s04/now": {
+"D-002V": 0
+},
+"vi-music-s04/roll": {
+"D-002V": 0
+},
+"vi-music-s04/rollLA": {
+"D-002V": 0
+},
+"vi-music-s04/rollLAW20": {
+"D-002V": 0
+},
+"vi-music-s04/rollW10": {
+"D-002V": 0
+},
+"vi-music-s04/rollW20": {
+"D-002V": 0
+},
+"vi-music-s04/rollW30": {
+"D-002V": 0
+},
+"vi-music-s05/now": {
+"D-002V": 1
+},
+"vi-music-s05/roll": {
+"D-002V": 1
+},
+"vi-music-s05/rollLA": {
+"D-002V": 1
+},
+"vi-music-s05/rollLAW20": {
+"D-002V": 1
+},
+"vi-music-s05/rollW10": {
+"D-002V": 1
+},
+"vi-music-s05/rollW20": {
+"D-002V": 1
+},
+"vi-music-s05/rollW30": {
+"D-002V": 1
+},
+"vi-music-s06/now": {
+"D-002V": 0
+},
+"vi-music-s06/roll": {
+"D-002V": 0
+},
+"vi-music-s06/rollLA": {
+"D-002V": 0
+},
+"vi-music-s06/rollLAW20": {
+"D-002V": 0
+},
+"vi-music-s06/rollW10": {
+"D-002V": 0
+},
+"vi-music-s06/rollW20": {
+"D-002V": 0
+},
+"vi-music-s06/rollW30": {
+"D-002V": 0
+},
+"vi-music-s07/now": {
+"D-002V": 0
+},
+"vi-music-s07/roll": {
+"D-002V": 0
+},
+"vi-music-s07/rollLA": {
+"D-002V": 0
+},
+"vi-music-s07/rollLAW20": {
+"D-002V": 0
+},
+"vi-music-s07/rollW10": {
+"D-002V": 0
+},
+"vi-music-s07/rollW20": {
+"D-002V": 0
+},
+"vi-music-s07/rollW30": {
+"D-002V": 0
+},
+"vi-music-s08/now": {
+"D-002V": 1
+},
+"vi-music-s08/roll": {
+"D-002V": 1
+},
+"vi-music-s08/rollLA": {
+"D-002V": 1
+},
+"vi-music-s08/rollLAW20": {
+"D-002V": 1
+},
+"vi-music-s08/rollW10": {
+"D-002V": 1
+},
+"vi-music-s08/rollW20": {
+"D-002V": 1
+},
+"vi-music-s08/rollW30": {
+"D-002V": 1
+},
+"vi-music-s09/now": {
+"D-002V": 0
+},
+"vi-music-s09/roll": {
+"D-002V": 0
+},
+"vi-music-s09/rollLA": {
+"D-002V": 0
+},
+"vi-music-s09/rollLAW20": {
+"D-002V": 0
+},
+"vi-music-s09/rollW10": {
+"D-002V": 0
+},
+"vi-music-s09/rollW20": {
+"D-002V": 0
+},
+"vi-music-s09/rollW30": {
+"D-002V": 0
+},
+"vi-voicemsg-s00/now": {
+"D-002V": 1
+},
+"vi-voicemsg-s00/roll": {
+"D-002V": 0
+},
+"vi-voicemsg-s00/rollLA": {
+"D-002V": 0
+},
+"vi-voicemsg-s00/rollLAW20": {
+"D-002V": 1
+},
+"vi-voicemsg-s00/rollW10": {
+"D-002V": 1
+},
+"vi-voicemsg-s00/rollW20": {
+"D-002V": 1
+},
+"vi-voicemsg-s00/rollW30": {
+"D-002V": 0
+},
+"vi-voicemsg-s01/now": {
+"D-002V": 1
+},
+"vi-voicemsg-s01/roll": {
+"D-002V": 1
+},
+"vi-voicemsg-s01/rollLA": {
+"D-002V": 1
+},
+"vi-voicemsg-s01/rollLAW20": {
+"D-002V": 1
+},
+"vi-voicemsg-s01/rollW10": {
+"D-002V": 1
+},
+"vi-voicemsg-s01/rollW20": {
+"D-002V": 1
+},
+"vi-voicemsg-s01/rollW30": {
+"D-002V": 1
+},
+"vi-voicemsg-s02/now": {
+"D-002V": 1
+},
+"vi-voicemsg-s02/roll": {
+"D-002V": 1
+},
+"vi-voicemsg-s02/rollLA": {
+"D-002V": 1
+},
+"vi-voicemsg-s02/rollLAW20": {
+"D-002V": 1
+},
+"vi-voicemsg-s02/rollW10": {
+"D-002V": 1
+},
+"vi-voicemsg-s02/rollW20": {
+"D-002V": 1
+},
+"vi-voicemsg-s02/rollW30": {
+"D-002V": 1
+},
+"vi-voicemsg-s03/now": {
+"D-002V": 1
+},
+"vi-voicemsg-s03/roll": {
+"D-002V": 1
+},
+"vi-voicemsg-s03/rollLA": {
+"D-002V": 1
+},
+"vi-voicemsg-s03/rollLAW20": {
+"D-002V": 1
+},
+"vi-voicemsg-s03/rollW10": {
+"D-002V": 1
+},
+"vi-voicemsg-s03/rollW20": {
+"D-002V": 1
+},
+"vi-voicemsg-s03/rollW30": {
+"D-002V": 1
+},
+"vi-voicemsg-s04/now": {
+"D-002V": 0
+},
+"vi-voicemsg-s04/roll": {
+"D-002V": 0
+},
+"vi-voicemsg-s04/rollLA": {
+"D-002V": 0
+},
+"vi-voicemsg-s04/rollLAW20": {
+"D-002V": 0
+},
+"vi-voicemsg-s04/rollW10": {
+"D-002V": 0
+},
+"vi-voicemsg-s04/rollW20": {
+"D-002V": 0
+},
+"vi-voicemsg-s04/rollW30": {
+"D-002V": 0
+},
+"vi-voicemsg-s05/now": {
+"D-002V": 1
+},
+"vi-voicemsg-s05/roll": {
+"D-002V": 1
+},
+"vi-voicemsg-s05/rollLA": {
+"D-002V": 1
+},
+"vi-voicemsg-s05/rollLAW20": {
+"D-002V": 1
+},
+"vi-voicemsg-s05/rollW10": {
+"D-002V": 1
+},
+"vi-voicemsg-s05/rollW20": {
+"D-002V": 1
+},
+"vi-voicemsg-s05/rollW30": {
+"D-002V": 1
+},
+"vi-voicemsg-s06/now": {
+"D-002V": 0
+},
+"vi-voicemsg-s06/roll": {
+"D-002V": 0
+},
+"vi-voicemsg-s06/rollLA": {
+"D-002V": 0
+},
+"vi-voicemsg-s06/rollLAW20": {
+"D-002V": 0
+},
+"vi-voicemsg-s06/rollW10": {
+"D-002V": 0
+},
+"vi-voicemsg-s06/rollW20": {
+"D-002V": 0
+},
+"vi-voicemsg-s06/rollW30": {
+"D-002V": 0
+},
+"vi-voicemsg-s07/now": {
+"D-002V": 1
+},
+"vi-voicemsg-s07/roll": {
+"D-002V": 1
+},
+"vi-voicemsg-s07/rollLA": {
+"D-002V": 1
+},
+"vi-voicemsg-s07/rollLAW20": {
+"D-002V": 1
+},
+"vi-voicemsg-s07/rollW10": {
+"D-002V": 1
+},
+"vi-voicemsg-s07/rollW20": {
+"D-002V": 1
+},
+"vi-voicemsg-s07/rollW30": {
+"D-002V": 1
+},
+"vi-voicemsg-s08/now": {
+"D-002V": 1
+},
+"vi-voicemsg-s08/roll": {
+"D-002V": 1
+},
+"vi-voicemsg-s08/rollLA": {
+"D-002V": 1
+},
+"vi-voicemsg-s08/rollLAW20": {
+"D-002V": 1
+},
+"vi-voicemsg-s08/rollW10": {
+"D-002V": 1
+},
+"vi-voicemsg-s08/rollW20": {
+"D-002V": 1
+},
+"vi-voicemsg-s08/rollW30": {
+"D-002V": 1
+},
+"vi-voicemsg-s09/now": {
+"D-002V": 1
+},
+"vi-voicemsg-s09/roll": {
+"D-002V": 1
+},
+"vi-voicemsg-s09/rollLA": {
+"D-002V": 1
+},
+"vi-voicemsg-s09/rollLAW20": {
+"D-002V": 1
+},
+"vi-voicemsg-s09/rollW10": {
+"D-002V": 1
+},
+"vi-voicemsg-s09/rollW20": {
+"D-002V": 1
+},
+"vi-voicemsg-s09/rollW30": {
+"D-002V": 0
+},
+"zh-dialog-s00/now": {
+"D-002V": 0
+},
+"zh-dialog-s00/roll": {
+"D-002V": 0
+},
+"zh-dialog-s00/rollLA": {
+"D-002V": 0
+},
+"zh-dialog-s00/rollLAW20": {
+"D-002V": 0
+},
+"zh-dialog-s00/rollW10": {
+"D-002V": 0
+},
+"zh-dialog-s00/rollW20": {
+"D-002V": 0
+},
+"zh-dialog-s00/rollW30": {
+"D-002V": 0
+},
+"zh-dialog-s01/now": {
+"D-002V": 0
+},
+"zh-dialog-s01/roll": {
+"D-002V": 1
+},
+"zh-dialog-s01/rollLA": {
+"D-002V": 1
+},
+"zh-dialog-s01/rollLAW20": {
+"D-002V": 0
+},
+"zh-dialog-s01/rollW10": {
+"D-002V": 1
+},
+"zh-dialog-s01/rollW20": {
+"D-002V": 0
+},
+"zh-dialog-s01/rollW30": {
+"D-002V": 0
+},
+"zh-dialog-s02/now": {
+"D-002V": 1
+},
+"zh-dialog-s02/roll": {
+"D-002V": 1
+},
+"zh-dialog-s02/rollLA": {
+"D-002V": 1
+},
+"zh-dialog-s02/rollLAW20": {
+"D-002V": 1
+},
+"zh-dialog-s02/rollW10": {
+"D-002V": 1
+},
+"zh-dialog-s02/rollW20": {
+"D-002V": 1
+},
+"zh-dialog-s02/rollW30": {
+"D-002V": 1
+},
+"zh-dialog-s03/now": {
+"D-002V": 1
+},
+"zh-dialog-s03/roll": {
+"D-002V": 1
+},
+"zh-dialog-s03/rollLA": {
+"D-002V": 1
+},
+"zh-dialog-s03/rollLAW20": {
+"D-002V": 1
+},
+"zh-dialog-s03/rollW10": {
+"D-002V": 1
+},
+"zh-dialog-s03/rollW20": {
+"D-002V": 1
+},
+"zh-dialog-s03/rollW30": {
+"D-002V": 1
+},
+"zh-dialog-s04/now": {
+"D-002V": 0
+},
+"zh-dialog-s04/roll": {
+"D-002V": 0
+},
+"zh-dialog-s04/rollLA": {
+"D-002V": 0
+},
+"zh-dialog-s04/rollLAW20": {
+"D-002V": 1
+},
+"zh-dialog-s04/rollW10": {
+"D-002V": 1
+},
+"zh-dialog-s04/rollW20": {
+"D-002V": 1
+},
+"zh-dialog-s04/rollW30": {
+"D-002V": 1
+},
+"zh-dialog-s05/now": {
+"D-002V": 0
+},
+"zh-dialog-s05/roll": {
+"D-002V": 0
+},
+"zh-dialog-s05/rollLA": {
+"D-002V": 0
+},
+"zh-dialog-s05/rollLAW20": {
+"D-002V": 0
+},
+"zh-dialog-s05/rollW10": {
+"D-002V": 0
+},
+"zh-dialog-s05/rollW20": {
+"D-002V": 0
+},
+"zh-dialog-s05/rollW30": {
+"D-002V": 0
+},
+"zh-dialog-s06/now": {
+"D-002V": 1
+},
+"zh-dialog-s06/roll": {
+"D-002V": 0
+},
+"zh-dialog-s06/rollLA": {
+"D-002V": 0
+},
+"zh-dialog-s06/rollLAW20": {
+"D-002V": 1
+},
+"zh-dialog-s06/rollW10": {
+"D-002V": 1
+},
+"zh-dialog-s06/rollW20": {
+"D-002V": 1
+},
+"zh-dialog-s06/rollW30": {
+"D-002V": 1
+},
+"zh-dialog-s07/now": {
+"D-002V": 1
+},
+"zh-dialog-s07/roll": {
+"D-002V": 1
+},
+"zh-dialog-s07/rollLA": {
+"D-002V": 1
+},
+"zh-dialog-s07/rollLAW20": {
+"D-002V": 1
+},
+"zh-dialog-s07/rollW10": {
+"D-002V": 1
+},
+"zh-dialog-s07/rollW20": {
+"D-002V": 1
+},
+"zh-dialog-s07/rollW30": {
+"D-002V": 1
+},
+"zh-dialog-s08/now": {
+"D-002V": 1
+},
+"zh-dialog-s08/roll": {
+"D-002V": 1
+},
+"zh-dialog-s08/rollLA": {
+"D-002V": 1
+},
+"zh-dialog-s08/rollLAW20": {
+"D-002V": 1
+},
+"zh-dialog-s08/rollW10": {
+"D-002V": 1
+},
+"zh-dialog-s08/rollW20": {
+"D-002V": 1
+},
+"zh-dialog-s08/rollW30": {
+"D-002V": 1
+},
+"zh-dialog-s09/now": {
+"D-002V": 1
+},
+"zh-dialog-s09/roll": {
+"D-002V": 1
+},
+"zh-dialog-s09/rollLA": {
+"D-002V": 1
+},
+"zh-dialog-s09/rollLAW20": {
+"D-002V": 1
+},
+"zh-dialog-s09/rollW10": {
+"D-002V": 1
+},
+"zh-dialog-s09/rollW20": {
+"D-002V": 1
+},
+"zh-dialog-s09/rollW30": {
+"D-002V": 1
+},
+"zh-music-s00/now": {
+"D-002V": 0
+},
+"zh-music-s00/roll": {
+"D-002V": 0
+},
+"zh-music-s00/rollLA": {
+"D-002V": 0
+},
+"zh-music-s00/rollLAW20": {
+"D-002V": 0
+},
+"zh-music-s00/rollW10": {
+"D-002V": 0
+},
+"zh-music-s00/rollW20": {
+"D-002V": 0
+},
+"zh-music-s00/rollW30": {
+"D-002V": 0
+},
+"zh-music-s01/now": {
+"D-002V": 0
+},
+"zh-music-s01/roll": {
+"D-002V": 0
+},
+"zh-music-s01/rollLA": {
+"D-002V": 0
+},
+"zh-music-s01/rollLAW20": {
+"D-002V": 1
+},
+"zh-music-s01/rollW10": {
+"D-002V": 0
+},
+"zh-music-s01/rollW20": {
+"D-002V": 1
+},
+"zh-music-s01/rollW30": {
+"D-002V": 1
+},
+"zh-music-s02/now": {
+"D-002V": 0
+},
+"zh-music-s02/roll": {
+"D-002V": 1
+},
+"zh-music-s02/rollLA": {
+"D-002V": 1
+},
+"zh-music-s02/rollLAW20": {
+"D-002V": 1
+},
+"zh-music-s02/rollW10": {
+"D-002V": 1
+},
+"zh-music-s02/rollW20": {
+"D-002V": 1
+},
+"zh-music-s02/rollW30": {
+"D-002V": 1
+},
+"zh-music-s03/now": {
+"D-002V": 1
+},
+"zh-music-s03/roll": {
+"D-002V": 1
+},
+"zh-music-s03/rollLA": {
+"D-002V": 1
+},
+"zh-music-s03/rollLAW20": {
+"D-002V": 1
+},
+"zh-music-s03/rollW10": {
+"D-002V": 1
+},
+"zh-music-s03/rollW20": {
+"D-002V": 1
+},
+"zh-music-s03/rollW30": {
+"D-002V": 1
+},
+"zh-music-s04/now": {
+"D-002V": 1
+},
+"zh-music-s04/roll": {
+"D-002V": 0
+},
+"zh-music-s04/rollLA": {
+"D-002V": 0
+},
+"zh-music-s04/rollLAW20": {
+"D-002V": 1
+},
+"zh-music-s04/rollW10": {
+"D-002V": 0
+},
+"zh-music-s04/rollW20": {
+"D-002V": 1
+},
+"zh-music-s04/rollW30": {
+"D-002V": 1
+},
+"zh-music-s05/now": {
+"D-002V": 0
+},
+"zh-music-s05/roll": {
+"D-002V": 0
+},
+"zh-music-s05/rollLA": {
+"D-002V": 0
+},
+"zh-music-s05/rollLAW20": {
+"D-002V": 0
+},
+"zh-music-s05/rollW10": {
+"D-002V": 0
+},
+"zh-music-s05/rollW20": {
+"D-002V": 0
+},
+"zh-music-s05/rollW30": {
+"D-002V": 0
+},
+"zh-music-s06/now": {
+"D-002V": 0
+},
+"zh-music-s06/roll": {
+"D-002V": 0
+},
+"zh-music-s06/rollLA": {
+"D-002V": 0
+},
+"zh-music-s06/rollLAW20": {
+"D-002V": 0
+},
+"zh-music-s06/rollW10": {
+"D-002V": 0
+},
+"zh-music-s06/rollW20": {
+"D-002V": 0
+},
+"zh-music-s06/rollW30": {
+"D-002V": 0
+},
+"zh-music-s07/now": {
+"D-002V": 1
+},
+"zh-music-s07/roll": {
+"D-002V": 1
+},
+"zh-music-s07/rollLA": {
+"D-002V": 1
+},
+"zh-music-s07/rollLAW20": {
+"D-002V": 1
+},
+"zh-music-s07/rollW10": {
+"D-002V": 1
+},
+"zh-music-s07/rollW20": {
+"D-002V": 1
+},
+"zh-music-s07/rollW30": {
+"D-002V": 1
+},
+"zh-music-s08/now": {
+"D-002V": 1
+},
+"zh-music-s08/roll": {
+"D-002V": 0
+},
+"zh-music-s08/rollLA": {
+"D-002V": 0
+},
+"zh-music-s08/rollLAW20": {
+"D-002V": 1
+},
+"zh-music-s08/rollW10": {
+"D-002V": 0
+},
+"zh-music-s08/rollW20": {
+"D-002V": 1
+},
+"zh-music-s08/rollW30": {
+"D-002V": 0
+},
+"zh-music-s09/now": {
+"D-002V": 0
+},
+"zh-music-s09/roll": {
+"D-002V": 0
+},
+"zh-music-s09/rollLA": {
+"D-002V": 0
+},
+"zh-music-s09/rollLAW20": {
+"D-002V": 0
+},
+"zh-music-s09/rollW10": {
+"D-002V": 0
+},
+"zh-music-s09/rollW20": {
+"D-002V": 0
+},
+"zh-music-s09/rollW30": {
+"D-002V": 0
+},
+"zh-voicemsg-s00/now": {
+"D-002V": 0
+},
+"zh-voicemsg-s00/roll": {
+"D-002V": 0
+},
+"zh-voicemsg-s00/rollLA": {
+"D-002V": 0
+},
+"zh-voicemsg-s00/rollLAW20": {
+"D-002V": 0
+},
+"zh-voicemsg-s00/rollW10": {
+"D-002V": 0
+},
+"zh-voicemsg-s00/rollW20": {
+"D-002V": 0
+},
+"zh-voicemsg-s00/rollW30": {
+"D-002V": 0
+},
+"zh-voicemsg-s01/now": {
+"D-002V": 1
+},
+"zh-voicemsg-s01/roll": {
+"D-002V": 1
+},
+"zh-voicemsg-s01/rollLA": {
+"D-002V": 1
+},
+"zh-voicemsg-s01/rollLAW20": {
+"D-002V": 1
+},
+"zh-voicemsg-s01/rollW10": {
+"D-002V": 1
+},
+"zh-voicemsg-s01/rollW20": {
+"D-002V": 1
+},
+"zh-voicemsg-s01/rollW30": {
+"D-002V": 1
+},
+"zh-voicemsg-s02/now": {
+"D-002V": 1
+},
+"zh-voicemsg-s02/roll": {
+"D-002V": 1
+},
+"zh-voicemsg-s02/rollLA": {
+"D-002V": 1
+},
+"zh-voicemsg-s02/rollLAW20": {
+"D-002V": 1
+},
+"zh-voicemsg-s02/rollW10": {
+"D-002V": 1
+},
+"zh-voicemsg-s02/rollW20": {
+"D-002V": 1
+},
+"zh-voicemsg-s02/rollW30": {
+"D-002V": 1
+},
+"zh-voicemsg-s03/now": {
+"D-002V": 1
+},
+"zh-voicemsg-s03/roll": {
+"D-002V": 1
+},
+"zh-voicemsg-s03/rollLA": {
+"D-002V": 1
+},
+"zh-voicemsg-s03/rollLAW20": {
+"D-002V": 1
+},
+"zh-voicemsg-s03/rollW10": {
+"D-002V": 1
+},
+"zh-voicemsg-s03/rollW20": {
+"D-002V": 1
+},
+"zh-voicemsg-s03/rollW30": {
+"D-002V": 1
+},
+"zh-voicemsg-s04/now": {
+"D-002V": 0
+},
+"zh-voicemsg-s04/roll": {
+"D-002V": 0
+},
+"zh-voicemsg-s04/rollLA": {
+"D-002V": 0
+},
+"zh-voicemsg-s04/rollLAW20": {
+"D-002V": 1
+},
+"zh-voicemsg-s04/rollW10": {
+"D-002V": 1
+},
+"zh-voicemsg-s04/rollW20": {
+"D-002V": 1
+},
+"zh-voicemsg-s04/rollW30": {
+"D-002V": 1
+},
+"zh-voicemsg-s05/now": {
+"D-002V": 0
+},
+"zh-voicemsg-s05/roll": {
+"D-002V": 0
+},
+"zh-voicemsg-s05/rollLA": {
+"D-002V": 0
+},
+"zh-voicemsg-s05/rollLAW20": {
+"D-002V": 0
+},
+"zh-voicemsg-s05/rollW10": {
+"D-002V": 0
+},
+"zh-voicemsg-s05/rollW20": {
+"D-002V": 0
+},
+"zh-voicemsg-s05/rollW30": {
+"D-002V": 0
+},
+"zh-voicemsg-s06/now": {
+"D-002V": 1
+},
+"zh-voicemsg-s06/roll": {
+"D-002V": 1
+},
+"zh-voicemsg-s06/rollLA": {
+"D-002V": 1
+},
+"zh-voicemsg-s06/rollLAW20": {
+"D-002V": 1
+},
+"zh-voicemsg-s06/rollW10": {
+"D-002V": 0
+},
+"zh-voicemsg-s06/rollW20": {
+"D-002V": 1
+},
+"zh-voicemsg-s06/rollW30": {
+"D-002V": 1
+},
+"zh-voicemsg-s07/now": {
+"D-002V": 1
+},
+"zh-voicemsg-s07/roll": {
+"D-002V": 1
+},
+"zh-voicemsg-s07/rollLA": {
+"D-002V": 1
+},
+"zh-voicemsg-s07/rollLAW20": {
+"D-002V": 1
+},
+"zh-voicemsg-s07/rollW10": {
+"D-002V": 1
+},
+"zh-voicemsg-s07/rollW20": {
+"D-002V": 1
+},
+"zh-voicemsg-s07/rollW30": {
+"D-002V": 1
+},
+"zh-voicemsg-s08/now": {
+"D-002V": 1
+},
+"zh-voicemsg-s08/roll": {
+"D-002V": 1
+},
+"zh-voicemsg-s08/rollLA": {
+"D-002V": 1
+},
+"zh-voicemsg-s08/rollLAW20": {
+"D-002V": 1
+},
+"zh-voicemsg-s08/rollW10": {
+"D-002V": 1
+},
+"zh-voicemsg-s08/rollW20": {
+"D-002V": 1
+},
+"zh-voicemsg-s08/rollW30": {
+"D-002V": 1
+},
+"zh-voicemsg-s09/now": {
+"D-002V": 1
+},
+"zh-voicemsg-s09/roll": {
+"D-002V": 1
+},
+"zh-voicemsg-s09/rollLA": {
+"D-002V": 1
+},
+"zh-voicemsg-s09/rollLAW20": {
+"D-002V": 1
+},
+"zh-voicemsg-s09/rollW10": {
+"D-002V": 1
+},
+"zh-voicemsg-s09/rollW20": {
+"D-002V": 1
+},
+"zh-voicemsg-s09/rollW30": {
+"D-002V": 1
+}
+},
+"rounds": [
+{
+"commit": "310554d",
+"date": "2026-12-21",
+"n": 980,
+"note": "",
+"pass": 255,
+"round": "D-002V"
+}
+],
+"suite": "media-cap"
+}
