@@ -317,39 +317,40 @@ def src_sbcsae(w, cache):
             return
 
 
+def ramc_lines(body):
+    """RAMC 转写行：[起,止]<TAB>说话人<TAB>性别,口音<TAB>文字（分隔可能是 TAB 也可能是空格）"""
+    segs = []
+    for line in body.splitlines():
+        m = re.match(r"\s*\[([\d.]+),\s*([\d.]+)\]\s+(\S+)\s+(\S+)\s+(.*)$", line)
+        if not m:
+            continue
+        t = fr.clean_text(m[5], "zh")
+        ok = "爱数智慧" not in t and fr.text_ok(t, "zh")
+        segs.append(Seg(m[1], m[2], m[3], t if ok else ""))
+    return segs
+
+
 def src_ramc(w, cache):
-    import pyarrow.parquet as pq
+    """MagicData-RAMC 测试集整包：test/txt/*.txt 转写在前、test/wav/*.wav 在后（tar 流式读）"""
     repo = "EaseZh/magicdata_ramc"
-    txt = {}
-    for i, u in enumerate(fr.shard_urls(repo, "default", "test")):
-        p = fr.download(u, os.path.join(cache, f"ramc_txt_{i}.parquet"))
-        for r in pq.read_table(p, columns=["txt", "__key__"]).to_pylist():
-            body = r["txt"] or ""
-            if body.startswith('"'):
-                body = json.loads(body)
-            segs = []
-            for line in body.splitlines():
-                m = re.match(r"\[([\d.]+),([\d.]+)\]\t(\S+)\t([^\t]*)\t(.*)$", line)
-                if not m:
-                    continue
-                t = fr.clean_text(m[5], "zh")
-                ok = "爱数智慧" not in t and fr.text_ok(t, "zh")
-                segs.append(Seg(m[1], m[2], m[3], t if ok else ""))
-            txt[r["__key__"].split("/")[-1]] = segs
-    print(f"  RAMC 转写 {len(txt)} 段对话，例 {list(txt)[:2]}，句数 {sum(len(v) for v in txt.values())}", flush=True)
     tar_path = fr.download(f"{fr.HF}/datasets/{repo}/resolve/main/test.tar.gz", os.path.join(cache, "ramc_test.tar.gz"))
-    seen = 0
+    txt, shown = {}, 0
     with tarfile.open(tar_path, "r|gz") as tf:
         for m in tf:
-            key = os.path.basename(m.name)[:-4]
-            if seen < 3:
-                print("   tar 成员", m.name, flush=True)
-                seen += 1
-            if not m.isfile() or not m.name.endswith(".wav") or key not in txt:
+            if not m.isfile():
+                continue
+            key = os.path.splitext(os.path.basename(m.name))[0]
+            if m.name.endswith(".txt"):
+                body = tf.extractfile(m).read().decode("utf-8", "replace")
+                txt[key] = ramc_lines(body)
+                if shown < 1:
+                    print("   转写样例", repr(body[:300]), "→", len(txt[key]), "句", flush=True)
+                    shown += 1
+                continue
+            if not m.name.endswith(".wav") or not txt.get(key):
                 continue
             x = decode(tf.extractfile(m).read())
             if x is None:
-                print("   解码失败", key, flush=True)
                 continue
             segs = sorted(txt[key], key=lambda s: s.b)
             got = w.windows("ramc", key, segs, audio=x)
