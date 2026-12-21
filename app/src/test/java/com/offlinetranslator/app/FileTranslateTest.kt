@@ -53,15 +53,6 @@ class FileTranslateTest {
         assertTrue(t.contains("[1:01:01] Thanks"))
     }
 
-    /** R60：默认准确优先；短录音一遍就用准模型，长录音先快速初稿再精修；快速只跑一遍 */
-    @Test fun planByLength() {
-        assertEquals(FilePlan(firstAccurate = true, twoPass = false), FilePlan.of(true, 5 * 60.0))
-        assertEquals(FilePlan(firstAccurate = false, twoPass = true), FilePlan.of(true, 90 * 60.0))
-        assertEquals(FilePlan(firstAccurate = false, twoPass = false), FilePlan.of(false, 90 * 60.0))
-        // 没下载高质量识别模型：精修换不了识别，一遍到底（翻译照样带上文）
-        assertEquals(FilePlan(firstAccurate = true, twoPass = false), FilePlan.of(true, 90 * 60.0, hasAccurateAsr = false))
-    }
-
     /** R60：翻一句带前面 2 句当上文（跳过失败的） */
     @Test fun historyTakesLastTwo() {
         val ls = listOf(
