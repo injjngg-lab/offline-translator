@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.ui
 
+import kotlin.math.roundToInt
 import com.offlinetranslator.app.model.ModelCatalog
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -119,6 +120,7 @@ fun SettingsScreen(
     var ttsTesting by remember { mutableStateOf(false) }
     var voiceMenu by remember { mutableStateOf<String?>(null) } // "zh" / "en"
     var silence by remember { mutableFloatStateOf(s.silenceSeconds) }
+    var pttTail by remember { mutableFloatStateOf(s.pttTailSeconds) }
     var speed by remember { mutableFloatStateOf(s.ttsSpeed) }
     var speak by remember { mutableStateOf(s.speakEnabled) }
     var autoSwitch by remember { mutableStateOf(s.autoSwitch) }
@@ -180,6 +182,7 @@ fun SettingsScreen(
         s.mimoVoiceZh = voiceZh
         s.mimoVoiceEn = voiceEn
         s.silenceSeconds = silence
+        s.pttTailSeconds = pttTail
         s.ttsSpeed = speed
         s.speakEnabled = speak
         s.autoSwitch = autoSwitch
@@ -309,12 +312,23 @@ fun SettingsScreen(
                 RowDivider()
                 SliderRow(
                     title = "停顿多久算说完",
-                    subtitle = "太短容易把一句话切断，太长会感觉反应慢",
+                    subtitle = "连续对话、短按时用：太短容易把一句话切断，太长会感觉反应慢",
                     icon = Icons.Outlined.Timer,
                     value = silence,
                     onValueChange = { silence = it },
                     valueRange = 0.3f..2.0f,
                     valueText = "%.1f 秒".format(silence),
+                )
+                RowDivider()
+                SliderRow(
+                    title = "松手后多录",
+                    subtitle = "按住说话松开后再录一小会儿，防止最后一个字没录上；越长出结果越晚",
+                    icon = Icons.Outlined.Timer,
+                    value = pttTail,
+                    onValueChange = { pttTail = (it * 10).roundToInt() / 10f },
+                    valueRange = 0f..1f,
+                    steps = 9,
+                    valueText = "%.1f 秒".format(pttTail),
                 )
             }
 

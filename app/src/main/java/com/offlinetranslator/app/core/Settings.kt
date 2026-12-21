@@ -112,6 +112,17 @@ class Settings(context: Context) {
     /** 用户是否手动选过档位；没选过时由 App 首次启动按内存决定 */
     val qualityTierChosen: Boolean get() = prefs.contains("qualityTier")
 
+    /** 升级时把档位改回快速档、朗读关掉、界面改回“自己用”单屏，只做一次（用户 12-22：默认快速模式、默认不朗读、默认单屏） */
+    fun applyFastDefaultsOnce() {
+        if (prefs.getBoolean("fastDefaults_1222", false)) return
+        prefs.edit()
+            .putString("qualityTier", QualityTier.STANDARD.name)
+            .putBoolean("speakEnabled", false)
+            .putBoolean("flipPartner", false)
+            .putBoolean("fastDefaults_1222", true)
+            .apply()
+    }
+
     var onlineEnabled: Boolean
         get() = prefs.getBoolean("onlineEnabled", false)
         set(v) = prefs.edit().putBoolean("onlineEnabled", v).apply()
@@ -197,12 +208,17 @@ class Settings(context: Context) {
         }
         set(v) = prefs.edit().putFloat("silenceSeconds", v).putBoolean(SILENCE_MIGRATED_KEY, true).apply()
 
+    /** 按住说话松手后再多录多久（秒，0–1），防最后一个字被截；不做停顿判断。用户 12-22：“算了默认0.2秒，设置里可调” */
+    var pttTailSeconds: Float
+        get() = prefs.getFloat("pttTailSeconds", 0.2f).coerceIn(0f, 1f)
+        set(v) = prefs.edit().putFloat("pttTailSeconds", v.coerceIn(0f, 1f)).apply()
+
     var ttsSpeed: Float
         get() = prefs.getFloat("ttsSpeed", 1.0f)
         set(v) = prefs.edit().putFloat("ttsSpeed", v).apply()
 
     var speakEnabled: Boolean
-        get() = prefs.getBoolean("speakEnabled", true)
+        get() = prefs.getBoolean("speakEnabled", false)   // 用户 12-22：默认不朗读，需要时在对话页打开
         set(v) = prefs.edit().putBoolean("speakEnabled", v).apply()
 
     /**
@@ -213,9 +229,9 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("autoDetect", false)
         set(v) = prefs.edit().putBoolean("autoDetect", v).apply()
 
-    /** 面对面模式：上半屏倒转 180 度，方便坐在对面的人阅读 */
+    /** 面对面模式：上半屏倒转 180 度，方便坐在对面的人阅读。默认关 = “自己用”单屏（用户 12-22：“界面默认这个模式，而不是双屏模式”） */
     var flipPartner: Boolean
-        get() = prefs.getBoolean("flipPartner", true)
+        get() = prefs.getBoolean("flipPartner", false)
         set(v) = prefs.edit().putBoolean("flipPartner", v).apply()
 
     /** 一方说完并朗读后，自动切换为听另一方 */
