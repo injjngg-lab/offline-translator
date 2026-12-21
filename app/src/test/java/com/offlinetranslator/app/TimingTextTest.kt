@@ -12,7 +12,7 @@ class TimingTextTest {
 
     @Test
     fun pauseSegmentShowsSilenceSetting() {
-        val t = timingText(0.8f, 0, 0, 800 * ms, 800 * ms, 950 * ms, 1100 * ms, "hy-mt3-1.8b")
+        val t = timingText(0.8f, 0, 0, 800 * ms, 800 * ms, 900 * ms, 1100 * ms, "hy-mt3-1.8b")
         assertEquals("停顿判断 0.8s · 识别 0.8s · 翻译 0.3s（hy-mt3-1.8b，首字 0.1s）", t)
     }
 
