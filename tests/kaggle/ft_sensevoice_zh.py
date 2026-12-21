@@ -180,7 +180,7 @@ AUG.mkdir(exist_ok=True)
 
 def fetch_aishell1(hours, dev_n=300):
     """AISHELL-1（OpenSLR 33，170 h 普通话朗读，400 人）：流式解 data_aishell.tgz，train 取够 hours 小时、dev 取 dev_n 句；
-    参考在 resource_aishell.tgz 的 aishell_transcript_v0.8.txt（词间有空格，无标点）。返回 (train_rows, dev_rows)，行格式同 manifest。"""
+    参考在同一个包开头的 transcript/ aishell_transcript_v0.8.txt（词间有空格，无标点）。返回 (train_rows, dev_rows)，行格式同 manifest。"""
     import io
 
     def stream(fn):
@@ -193,14 +193,9 @@ def fetch_aishell1(hours, dev_n=300):
                 return subprocess.Popen(["curl", "-fsSL", "--retry", "3", u], stdout=subprocess.PIPE).stdout
         raise RuntimeError(f"OpenSLR 33 {fn} 各镜像都连不上")
 
+    # 12-21 smoke4 踩坑：参考文本不在 resource_aishell.tgz，而在 data_aishell.tgz 开头的 transcript/aishell_transcript_v0.8.txt
+    # （排在 wav/*.tar.gz 前面），所以边读同一个流边装参考
     tr = {}
-    with tarfile.open(fileobj=stream("resource_aishell.tgz"), mode="r|gz") as tf:
-        for m in tf:
-            if m.name.endswith("aishell_transcript_v0.8.txt"):
-                for l in tf.extractfile(m).read().decode("utf-8").splitlines():
-                    k, _, t = l.strip().partition(" ")
-                    tr[k] = t.replace(" ", "")
-    log("AISHELL-1 参考", len(tr))
     A1 = W / "aishell1"
     A1.mkdir(exist_ok=True)
     train, dev, h = [], [], 0.0
@@ -208,6 +203,12 @@ def fetch_aishell1(hours, dev_n=300):
         # data_aishell.tgz 里是每个说话人一个 .tar.gz（wav/S0002.tar.gz → train/S0002/*.wav），要再解一层
         for m in tf:
             if not m.isfile():
+                continue
+            if m.name.endswith("aishell_transcript_v0.8.txt"):
+                for l in tf.extractfile(m).read().decode("utf-8").splitlines():
+                    k, _, t = l.strip().partition(" ")
+                    tr[k] = t.replace(" ", "")
+                log("AISHELL-1 参考", len(tr))
                 continue
             if m.name.endswith(".tar.gz"):
                 with tarfile.open(fileobj=tf.extractfile(m), mode="r|gz") as inner:
@@ -375,7 +376,7 @@ cmd = (f"torchrun --nnodes 1 --nproc_per_node {ngpu} --master_port 26669 {tool} 
        f"++train_conf.validate_interval={SAVE_EVERY} ++train_conf.save_checkpoint_interval={SAVE_EVERY} "
        f"++train_conf.keep_nbest_models=3 ++train_conf.avg_nbest_model=1 ++train_conf.use_deepspeed=false "
        f"++optim_conf.lr={LR} ++scheduler_conf.warmup_steps={WARMUP} ++output_dir={EXP}"
-       + (f' ++freeze_param="{FREEZE}"' if FREEZE else ""))
+       + (f' ++freeze_param="\'{FREEZE}\'"' if FREEZE else ""))
 LOG["freeze"] = FREEZE
 log("$", cmd)
 t_train = time.time()
