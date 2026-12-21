@@ -74,6 +74,8 @@ def fix_meta(d: Path):
 
 
 def _find_nemo(repo):
+    if os.path.isfile(repo):   # 本地 .nemo（nemo-rel: 从 release 下载的微调模型）
+        return repo
     from huggingface_hub import HfApi, hf_hub_download
     files = HfApi().list_repo_files(repo)
     print(f"  {repo} 文件：{files[:60]}", flush=True)

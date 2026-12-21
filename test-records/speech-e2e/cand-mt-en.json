@@ -3,37 +3,20 @@
   "comet": 88.75,
   "n": 200
  },
- "vnx-beam-th30-en": {
+ "pk110m-ft-r1-en": {
   "clean": {
-   "comet": 84.26,
-   "chrf": 35.0,
+   "comet": 83.58,
+   "chrf": 33.3,
    "n": 200
   },
   "phone": {
-   "comet": 73.55,
-   "chrf": 26.2,
+   "comet": 73.32,
+   "chrf": 25.0,
    "n": 200
   },
   "noisy": {
-   "comet": 67.4,
-   "chrf": 23.2,
-   "n": 200
-  }
- },
- "vnx-beam-th40-en": {
-  "clean": {
-   "comet": 84.02,
-   "chrf": 34.3,
-   "n": 200
-  },
-  "phone": {
-   "comet": 74.04,
-   "chrf": 27.1,
-   "n": 200
-  },
-  "noisy": {
-   "comet": 66.24,
-   "chrf": 23.0,
+   "comet": 65.56,
+   "chrf": 20.9,
    "n": 200
   }
  }

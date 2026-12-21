@@ -64,6 +64,7 @@ ASR_PACKS = {
 OMNI_CANDS = {"omni300-laoft", "omni300-laoft-qc", "chanpaai-sherpa"}
 # D-010L：HF 上的 Zipformer 转写器候选（VoxNexus，门控，CI 用 HF_TOKEN），按普通 transducer 加载。
 # hims_asr 同 1000 句英语：VoxNexus-en 日常 22.0 / RTF 0.017 vs 标准档 SenseVoice 24.4 / 0.036 → 进整链路比。
+EN_VNX_BEAM = 4   # D-001E：VoxNexus 英语束宽（ModelCatalog.EN_VNX_BEAM 同值）
 HF_CANDS = {"voxnexus-en": "voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8",
             "voxnexus-zh": "voxnexusai/VoxNexus-ASR-zh-28M-v1/offline-int8"}
 HF_INC = [r"^encoder.*\.onnx$", r"^decoder.*\.onnx$", r"^joiner.*\.onnx$", r"tokens\.txt$"]
@@ -163,6 +164,11 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None):
         return so.OfflineRecognizer.from_qwen3_asr(
             conv_frontend=_f(d, "*conv*frontend*.onnx"), encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
             tokenizer=str(Path(tz).parent), num_threads=threads)
+    if name == "voxnexus-en":   # D-001E：App 里 VoxNexus 英语用束搜索（SpeechRecognizer ASR_EN_VNX，ModelCatalog.EN_VNX_BEAM）
+        return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
+                                                    joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
+                                                    model_type="transducer", decoding_method="modified_beam_search",
+                                                    max_active_paths=EN_VNX_BEAM)
     if name in (M_ZIP_VI, M_ZIP_TH) or name in HF_CANDS:
         return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                     joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
