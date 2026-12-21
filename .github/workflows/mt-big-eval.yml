@@ -68,6 +68,8 @@ jobs:
           kv() { grep "^$1=" tests/mt_big/run.txt | cut -d= -f2-; }
           args="--shard ${{ matrix.shard }} --subset $(kv subset) --threads $(nproc)"
           [ -n "$(kv dirs)" ] && args="$args --dirs $(kv dirs)"
+          pk=$(kv pick_${{ matrix.model }}); [ -z "$pk" ] && pk=$(kv pick)   # 每个模型可单独指定 pick_<模型>
+          [ -n "$pk" ] && args="$args --pick $pk"
           s=$(echo "${{ matrix.shard }}" | tr / _)
           case "${{ matrix.model }}" in
             milmmt) python3 tests/mt_big/run_eval.py run milmmt build-host/mt_cli model.gguf "out-${{ matrix.model }}-$s.jsonl" $args ;;

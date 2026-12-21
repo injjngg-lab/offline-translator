@@ -96,6 +96,9 @@ def select(argv):
     if "--dirs" in argv:
         ds = set(argv[argv.index("--dirs") + 1].split(","))
         cases = [c for c in cases if c["d"] in ds]
+    if "--pick" in argv:   # 方向:类别 列表，如 en-zh:normal,lo-zh:adult（全量复核只跑要定路由的那几块）
+        pk = {tuple(x.split(":")) for x in argv[argv.index("--pick") + 1].split(",") if x}
+        cases = [c for c in cases if (c["d"], c["kind"]) in pk]
     if "--shard" in argv:
         i, n = map(int, argv[argv.index("--shard") + 1].split("/"))
         cases = [c for k, c in enumerate(cases) if k % n == i - 1]
