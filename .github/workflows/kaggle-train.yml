@@ -6,6 +6,8 @@ name: Kaggle 显卡训练
 on:
   push:
     paths: [ 'tests/kaggle/run-train.txt' ]
+    # 合并进主开发分支时触发文件也跟着变，会把上次的训练再推一遍（12-21 PR #50 合并时差点重跑 en110-r2）→ 主线不触发
+    branches-ignore: [ 'claude/project-thread-v3ymza', 'main' ]
   workflow_dispatch:
 
 permissions: { contents: write }
@@ -14,6 +16,8 @@ concurrency: { group: kaggle-train, cancel-in-progress: false }
 
 jobs:
   train:
+    # 合并别的分支带进来的 run-train.txt 变化不算开训（12-21 两次误触发：主线合并、六语线合主线）；workflow_dispatch 照常
+    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'Merge ')
     runs-on: ubuntu-latest
     timeout-minutes: 355
     steps:

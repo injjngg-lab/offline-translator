@@ -1,0 +1,15 @@
+name: 长段真人录音候选探查（D-016）
+on:
+  push:
+    branches: [ claude/project-thread-8xeymh ]
+    paths: [ '.github/workflows/longform-discover.yml', 'tests/speech_e2e/discover_longform.py' ]
+  workflow_dispatch:
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/speech_e2e/discover_longform.py > d.md; cat d.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: longform-discover, path: d.md, retention-days: 7 }

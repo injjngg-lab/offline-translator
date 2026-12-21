@@ -104,6 +104,19 @@ object ModelCatalog {
     )
 
     /**
+     * 英语抗噪模型（D-002E，12-21）：NVIDIA Parakeet Unified 英语 0.6B（int8，非流式用法；transducer：encoder / decoder / joiner）。
+     * 标准档自动模式很吵时（信噪比 < [EN_FAST_MIN_SNR_DB]）用它代替 SenseVoice，高质量档英语也用它代替 Parakeet TDT 0.6B v2：
+     * 真人 1000 句 安静/外放/嘈杂 16.1/27.8/41.2%（SenseVoice 20.3/35.7/46.8，VoxNexus 束宽 4 17.5/33.3/44.8，v2 17.0/30.9/44.0），
+     * 云端实时率 0.055（SenseVoice 0.036）。体积和 v2 一样（631 MB），两档共用一份。原仓库 HF csukuangfj2，转存到 model-mirror。
+     */
+    val ASR_EN_UNIFIED = ModelPack(
+        "asr-en-parakeet-unified", "语音识别：英语 · 抗噪（NVIDIA Parakeet Unified 0.6B）", 632,
+        listOf(RemoteFile(RELEASE_MIRROR_BASE + "sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8.tar.bz2", true,
+            "sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8.tar.bz2")),
+        note = "模型许可 CC-BY-4.0",
+    )
+
+    /**
      * 日语（两档）：NeMo HAAS 日语 v1.0（transducer：encoder / decoder / joiner，int8）。
      * 2026-12-14 日语专项实测（字错误率）：连续对话整段 5.3%（Parakeet 日语 16.0%，整句漏掉；SenseVoice 7.3%），
      * ReazonSpeech 真人 6.5%（Parakeet 11.6%，SenseVoice 27.0%），动画对白 16.8–24.8%（另两个 32–36%），
@@ -215,18 +228,22 @@ object ModelCatalog {
 
     /**
      * 英语标准档识别的选法（用户 12-18：“做成可选的，或者自动切换”，设置里也要手动开关）：
-     * AUTO（默认）= 这段录音估出信噪比不低于 [EN_FAST_MIN_SNR_DB] 用 VoxNexus（安静/外放更准更快），更吵或估不出用 SenseVoice；
-     * FAST = 一律 VoxNexus；SENSEVOICE = 一律 SenseVoice。高质量档英语照旧 Parakeet，不受影响。
+     * AUTO（默认）= 这段录音估出信噪比不低于 [EN_FAST_MIN_SNR_DB] 用 VoxNexus（安静/外放更准更快），更吵或估不出用抗噪模型；
+     * FAST = 一律 VoxNexus；SENSEVOICE = 一律抗噪模型（枚举名沿用，设置里存的就是它）。
+     * 抗噪模型 = [ASR_EN_UNIFIED]（D-002E），没下载时退回 SenseVoice（[noisyEnPack]）。高质量档英语不受影响。
      * 和 tests/speech_e2e/app_chain.QUIET_TIER（("en", "standard")）一致。
      */
     enum class EnAsrMode { AUTO, FAST, SENSEVOICE }
 
     /**
-     * 自动模式下英语标准档用 VoxNexus 的最低信噪比（dB）。整链路 d010l-en-auto（每段两个模型都识别、记信噪比）扫 0–30 dB：
-     * 12 dB 时 真人 干净/外放/嘈杂 14.9/30.8/41.0%、合成 10.0/22.8/36.4%，每种条件都不比“全用 VoxNexus”（14.9/30.8/42.2、10.0/22.8/36.3）
-     * 和“全用 SenseVoice”（16.4/30.7/41.7、11.4/25.8/39.1）差。录音信噪比中位数：干净 42、外放 21、嘈杂 14 dB。
+     * 自动模式下英语标准档用 VoxNexus 的最低信噪比（dB）。
+     * D-010L 时抗噪模型是 SenseVoice，门槛 12 dB。D-002E 换成 Parakeet Unified 后重扫（整链路 d002e-unified，11313 句每段两模型都识别）：
+     * 全用 Unified 真人 干净/外放/嘈杂 12.8/23.6/36.9%、合成 8.5/18.8/33.6；全用 VoxNexus 14.8/30.4/42.3、9.9/21.6/35.0；
+     * 30 dB 时 14.3/23.9/36.9、9.9/19.0/33.6（只有很安静的录音才走 VoxNexus，外放/嘈杂几乎全走 Unified）。
+     * 录音信噪比中位数：干净 42、外放 21、嘈杂 14 dB。按用户 12-21 的取舍（快速档尽量快且准，差距大才牺牲速度）：
+     * 外放/嘈杂差 6–7 点归 Unified；安静只差 1.5 点仍用快 4 倍的 VoxNexus。想一律用 Unified 的在设置里选“抗噪模型”。
      */
-    const val EN_FAST_MIN_SNR_DB = 12.0
+    const val EN_FAST_MIN_SNR_DB = 30.0
 
     /** D-001E：VoxNexus 英语束搜索的束宽（tests/speech_e2e/app_chain.py EN_VNX_BEAM 同值） */
     const val EN_VNX_BEAM = 4
@@ -237,6 +254,10 @@ object ModelCatalog {
         EnAsrMode.SENSEVOICE -> false
         EnAsrMode.AUTO -> snr != null && snr >= EN_FAST_MIN_SNR_DB
     }
+
+    /** 英语标准档很吵时用的模型：Parakeet Unified 装好了就用它，否则 SenseVoice 兜底 */
+    fun noisyEnPack(installed: (ModelPack) -> Boolean): ModelPack =
+        if (installed(ASR_EN_UNIFIED)) ASR_EN_UNIFIED else ASR_SENSEVOICE
 
     /** 这种语言安静时改用的识别模型；没有就 null */
     fun quietAsrPackFor(lang: Lang): ModelPack? = if (lang == Lang.LO) ASR_LO_QUIET else null
@@ -269,7 +290,7 @@ object ModelCatalog {
 
     fun asrKind(pack: ModelPack): AsrKind = when (pack.id) {
         ASR_SENSEVOICE.id -> AsrKind.SENSE_VOICE
-        ASR_EN_PARAKEET_06B.id, ASR_JA_HAAS.id -> AsrKind.NEMO_TRANSDUCER
+        ASR_EN_PARAKEET_06B.id, ASR_EN_UNIFIED.id, ASR_JA_HAAS.id -> AsrKind.NEMO_TRANSDUCER
         ASR_VI.id, ASR_TH_ZIP.id, ASR_EN_VNX.id -> AsrKind.ZIPFORMER_TRANSDUCER
         ASR_TH.id, ASR_HI.id -> AsrKind.NEMO_CTC
         ASR_KO_QWEN3.id -> AsrKind.QWEN3_ASR
@@ -493,7 +514,7 @@ object ModelCatalog {
     /**
      * 按档位选识别模型（按 FLEURS 真人录音实测结果）：
      * - STANDARD：中/韩 = SenseVoice，英 = VoxNexus 24M（D-010L），日 = HAAS 日语，越南语 = Zipformer 30M，泰语 = Zipformer 泰语；
-     * - HIGH：中 = Qwen3-ASR（安静时 SenseVoice，D-011L），韩 = SenseVoice，英 = Parakeet TDT 0.6B v2，日、越南语、泰语同标准档。
+     * - HIGH：中 = Qwen3-ASR（安静时 SenseVoice，D-011L），韩 = SenseVoice，英 = Parakeet Unified 0.6B（D-002E，标准档吵时也用它），日、越南语、泰语同标准档。
      * - 阿拉伯语两档都用 Cohere Transcribe 2.0（[ASR_AR_COHERE]）。
      * 韩语 2026-12-15 从 Moonshine tiny 改成 SenseVoice（整链路测试真人录音：干净 8.8% vs 9.2%，手机外放 19.9% vs 60.5%，
      * 真实噪声 31.3% vs 68.0%；连说 4 句的长段 9.5% vs 11.3%，没有整句漏。Moonshine 一有底噪就大量乱出字）。
@@ -514,7 +535,7 @@ object ModelCatalog {
         }
         QualityTier.HIGH -> when (lang) {
             Lang.ZH -> ASR_KO_QWEN3
-            Lang.EN -> ASR_EN_PARAKEET_06B
+            Lang.EN -> ASR_EN_UNIFIED
             Lang.JA -> ASR_JA_HAAS
             Lang.KO -> ASR_SENSEVOICE
             Lang.VI -> ASR_VI
@@ -534,6 +555,7 @@ object ModelCatalog {
     fun asrPacksFor(langs: Collection<Lang>, tier: QualityTier): List<ModelPack> {
         val list = linkedSetOf<ModelPack>()
         langs.forEach { list += asrPackFor(it, tier); quietAsrPackFor(it)?.let { q -> list += q } }
+        if (Lang.EN in langs) list += ASR_EN_UNIFIED   // 标准档吵时 / 高质量档都用它（D-002E）
         if (langs.any { it in SENSEVOICE_LANGS }) list += ASR_SENSEVOICE
         if (langs.any { it in WHISPER_LID_LANGS } || needsWhisperAssist(langs)) list += LID_WHISPER
         return list.toList()
@@ -571,7 +593,8 @@ object ModelCatalog {
     /** 上一版 App 下载的翻译模型文件名（Hy-MT2）。目录里有它们说明是旧模型，启动时删掉整个目录让用户下载 Hy-MT3 */
     val OBSOLETE_MT_FILES = setOf("hy-mt2-1.8b.gguf", "hy-mt2-7b.gguf")
 
-    val OBSOLETE_PACK_IDS = listOf("tts-kokoro-zh", "asr-vi", "asr-en-parakeet-110m", "asr-zh-firered", "asr-ja-parakeet", "asr-ko-moonshine")
+    val OBSOLETE_PACK_IDS = listOf("tts-kokoro-zh", "asr-vi", "asr-en-parakeet-110m", "asr-zh-firered", "asr-ja-parakeet", "asr-ko-moonshine",
+        "asr-en-parakeet-0.6b")   // D-002E：高质量档英语 Parakeet TDT 0.6B v2 换成 Parakeet Unified 0.6B
 
     fun packsFor(langs: Collection<Lang>, mtUrl: String): List<ModelPack> =
         packsFor(langs, mtUrl, QualityTier.STANDARD)
