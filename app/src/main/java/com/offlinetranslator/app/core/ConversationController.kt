@@ -1119,7 +1119,11 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 别的 App 里选中文字翻译（F2）：只翻这段文字，不进对话、不带对话上文，也不改变对话的亲密语境（翻完退回原样）。
      * 联网可用时联网优先、离线在后台兜底，和对话一样。
      */
-    suspend fun translateDetached(text: String, from: Lang, to: Lang, onPartial: (String) -> Unit): String {
+    suspend fun translateDetached(text: String, from: Lang, to: Lang, onPartial: (String) -> Unit): String =
+        // R52：文件、网页、别的 App 里的文字不是两个人的对话，不管亲密模式开没开都按“关”的规则（见 AdultContext.document）
+        AdultContext.document { translateDetachedInDocument(text, from, to, onPartial) }
+
+    private suspend fun translateDetachedInDocument(text: String, from: Lang, to: Lang, onPartial: (String) -> Unit): String {
         val turn = TurnWindow(from, to)
         turn.openSource = text
         val pieces = turn.splitOpen(text)

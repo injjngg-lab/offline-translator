@@ -294,13 +294,26 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("showTiming", false)
         set(v) = prefs.edit().putBoolean("showTiming", v).apply()
 
-    /** 始终按亲密/成人对话翻译（关闭时自动判断：出现成人说法后的一段时间内才按亲密口语翻） */
-    var intimateAlways: Boolean
-        get() = prefs.getBoolean("intimateAlways", false)
+    /**
+     * 亲密模式（R52，用户 12-21：“软件默认普通场景不进入成人向，打开亲密模式才优先成人向”；同日同意并成一个开关）：默认关。
+     * 关：不自动进入成人语境，只有对方这句话本身说了明确的成人说法才按原意忠实翻（多义词一律按普通意思）；
+     * 开：从第一句起就按亲密/成人对话翻（原来的“始终按亲密对话翻译”），不等自动判断。
+     * 以前打开过“始终按亲密对话翻译”的，升级后亲密模式按开算（不让已经在用的人突然变了）。
+     */
+    var intimateMode: Boolean
+        get() = prefs.getBoolean("intimateMode", prefs.getBoolean("intimateAlways", false))
         set(v) {
-            prefs.edit().putBoolean("intimateAlways", v).apply()
-            com.offlinetranslator.app.mt.AdultContext.always = v
+            prefs.edit().putBoolean("intimateMode", v).apply()
+            applyIntimate()
         }
+
+    /** 把亲密模式写进成人语境判断（启动时、改设置时调用） */
+    fun applyIntimate() {
+        val on = intimateMode
+        com.offlinetranslator.app.mt.AdultContext.mode = on
+        com.offlinetranslator.app.mt.AdultContext.always = on
+        com.offlinetranslator.app.mt.AdultContext.reset()
+    }
 
     /** GitHub 下载加速前缀，例如 https://ghfast.top/ ，留空表示直连 */
     var githubMirror: String

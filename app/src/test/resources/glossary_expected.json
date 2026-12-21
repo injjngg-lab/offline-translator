@@ -4394,12 +4394,7 @@
   "tgt": "ko",
   "adult": true,
   "is_adult": false,
-  "terms": [
-   [
-    "fill you up",
-    "안에다 싸"
-   ]
-  ]
+  "terms": []
  },
  {
   "text": "もうちょっと一緒にいたいな…終電逃しちゃった。",
@@ -10548,10 +10543,6 @@
    [
     "cum inside me",
     "中出し"
-   ],
-   [
-    "fill me up",
-    "中に出して"
    ]
   ]
  },
@@ -10565,10 +10556,6 @@
    [
     "cum inside me",
     "中出し"
-   ],
-   [
-    "fill me up",
-    "中に出して"
    ]
   ]
  },
@@ -11587,7 +11574,7 @@
   "src": "zh",
   "tgt": "ms",
   "adult": true,
-  "is_adult": false,
+  "is_adult": true,
   "terms": [
    [
     "操你",
@@ -11611,7 +11598,7 @@
   "src": "zh",
   "tgt": "lo",
   "adult": true,
-  "is_adult": false,
+  "is_adult": true,
   "terms": [
    [
     "操你",
