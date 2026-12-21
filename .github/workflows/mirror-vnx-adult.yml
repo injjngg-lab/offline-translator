@@ -38,6 +38,6 @@ jobs:
           TXT
       - name: 上传
         run: |
-          gh release view model-mirror >/dev/null 2>&1 || gh release create model-mirror --title "模型镜像" --notes "模型镜像" --prerelease
+          gh release view model-mirror -R "$REPO" >/dev/null 2>&1 || gh release create model-mirror -R "$REPO" --title "模型镜像" --notes "模型镜像" --prerelease
           for i in 1 2 3 4; do gh release upload model-mirror "$DEST" VoxNexus-MT-0.6B-adult-r1.README.txt --clobber -R "$REPO" && break; sleep $((i*20)); done
           echo "已放进 model-mirror：$DEST" >> $GITHUB_STEP_SUMMARY
