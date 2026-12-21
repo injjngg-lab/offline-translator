@@ -26,6 +26,8 @@ class TranslatorApp : Application() {
         settings.applyIntimate()   // 亲密模式（R52，默认关；开 = 从第一句起按成人语境）写进成人语境判断
         // 首次启动、用户还没手动选过档位时，按手机内存定一次（之后以用户选择为准）
         if (!settings.qualityTierChosen) settings.qualityTier = recommendedTier(this)
+        // 用户 12-22 改默认为快速档、默认不朗读：老版本按内存自动选成高质量档的、开着朗读的，升级后改一次（之后以用户选择为准）
+        settings.applyFastDefaultsOnce()
         models = ModelManager(this, settings)
         downloads = DownloadCenter(this, models)
         controller = ConversationController(this, settings, models)

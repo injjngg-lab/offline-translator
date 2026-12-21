@@ -555,7 +555,6 @@
  "开：从第一句起，称呼、床上指令、粗口都按母语者的真实口语翻": "Bật: ngay từ câu đầu, cách xưng hô, lời yêu cầu khi lên giường và lời thô tục đều được dịch theo khẩu ngữ thật của người bản xứ",
  "关：普通对话不往成人方向翻；对方明说的成人话照原意翻": "Tắt: hội thoại thông thường không dịch theo hướng người lớn; lời người lớn mà người kia nói rõ thì vẫn dịch đúng nghĩa",
  "停顿多久算说完": "Ngừng bao lâu thì coi là nói xong",
- "太短容易把一句话切断，太长会感觉反应慢": "Quá ngắn dễ cắt ngang câu, quá dài sẽ thấy phản hồi chậm",
  "%.1f 秒": "%.1f giây",
  "翻译完成后用对方的语言念出来": "Dịch xong sẽ đọc to bằng ngôn ngữ của người kia",
  "朗读语速": "Tốc độ đọc",
@@ -703,5 +702,9 @@
  "安静时用快速模型（VoxNexus），很吵时换抗噪模型（Parakeet Unified）": "Yên tĩnh thì dùng mô hình nhanh (VoxNexus), rất ồn thì đổi sang mô hình chống ồn (Parakeet Unified)",
  "一律用 VoxNexus：最快，安静时够准": "Luôn dùng VoxNexus: nhanh nhất, đủ chính xác khi yên tĩnh",
  "一律用 Parakeet Unified：外放、嘈杂时更准，慢一些": "Luôn dùng Parakeet Unified: chính xác hơn khi phát loa ngoài hoặc ồn ào, chậm hơn một chút",
- "语音识别：英语 · 抗噪（NVIDIA Parakeet Unified 0.6B）": "Nhận dạng giọng nói: tiếng Anh · Chống ồn (NVIDIA Parakeet Unified 0.6B)"
+ "语音识别：英语 · 抗噪（NVIDIA Parakeet Unified 0.6B）": "Nhận dạng giọng nói: tiếng Anh · Chống ồn (NVIDIA Parakeet Unified 0.6B)",
+ "按键结束 %.1fs": "Kết thúc bằng nút %.1fs",
+ "连续对话、短按时用：太短容易把一句话切断，太长会感觉反应慢": "Dùng cho Hội thoại liên tục và khi nhấn nhanh: quá ngắn dễ cắt ngang câu, quá dài sẽ thấy phản hồi chậm",
+ "松手后多录": "Ghi thêm sau khi thả tay",
+ "按住说话松开后再录一小会儿，防止最后一个字没录上；越长出结果越晚": "Sau khi thả nút Nhấn giữ để nói, ghi thêm một chút để không mất chữ cuối; càng dài thì kết quả ra càng chậm"
 }
