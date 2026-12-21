@@ -35,9 +35,15 @@ data class Turn(val from: Lang, val source: String, val translation: String)
 
 /**
  * 拍照翻译（D-001P）给某一块额外加的东西：菜单页命中的菜名词表 [terms]（并进混元术语干预），
- * [menuHint] 时在上文最前面加一行 [MENU_HINT_ZH]。只给离线混元用；有它时不走 VoxNexus 小模型（它不认术语表）。
+ * [menuHint] 时在上文最前面加一行 [MENU_HINT_ZH]。[menu]=菜单页：只给离线混元用、不走 VoxNexus 小模型（它不认术语表）。
+ * 文档/合同页也带一个（[menu]=false、没有词表）：提示词和对话一样，只是挑模型时按“拍照”走（见 pick 的 photo）。
  */
-data class PhotoExtras(val terms: List<Pair<String, String>>, val menuHint: Boolean)
+data class PhotoExtras(val terms: List<Pair<String, String>>, val menuHint: Boolean, val menu: Boolean = true,
+                       /** 第一遍：高质量档也用快模型（[OfflineTranslator.PHOTO_FAST]）；false=第二遍，按对话的规则挑（长段给 7B） */
+                       val quick: Boolean = true) {
+    /** 要不要改提示词（菜单页的词表/场景说明）；文档页不改 */
+    val changesPrompt: Boolean get() = menu || menuHint || terms.isNotEmpty()
+}
 
 /** 菜单场景说明（与 tests/ocr/menu_mt_eval.py 的 HINT_ZH 一致） */
 const val MENU_HINT_ZH = "这是餐厅、咖啡馆、酒吧或按摩店价目表上的一项。"
@@ -279,9 +285,9 @@ class OfflineTranslator(
      * 这一段用哪个模型翻：高质量档里普通对话的短句（不超过 [FAST_MAX_UNITS] 个字/词）交给 1.8B，
      * 亲密对话（7B 在没调过的句子上高 5～12 个点）和长句仍用 7B。
      */
-    private fun pick(piece: String, from: Lang, to: Lang, adult: Boolean, menu: Boolean = false): Long {
+    private fun pick(piece: String, from: Lang, to: Lang, adult: Boolean, menu: Boolean = false, photo: Boolean = false): Long {
         val fast = fastHandle
-        val useFast = fast != 0L && !adult && SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS
+        val useFast = fast != 0L && !adult && (photo && PHOTO_FAST || SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS)
         // 老挝语专用模型（D-009L 第 2 批实测，口语对话 COMET，裸跑）：
         // 老挝→中 MiLMMT-4B 87.2 / 1.8B 77.0 / 7B 82.9（亲密台词 77.0 / 67.3 / 72.1）→ 不分档位、不分语境都用它；
         // 中→老挝 MiLMMT-4B 83.4 / 1.8B 69.5 / 7B 84.4（亲密 75.2 / 64.0 / 77.6）→ 本来由 1.8B 翻时（标准档、高质量档的短句）用它，7B 照旧
@@ -298,6 +304,16 @@ class OfflineTranslator(
         val path = if (useFast) fastPath else loadedPath
         lastModel = path?.let { File(it).name.removeSuffix(".gguf") }
         return if (useFast) fast else handle
+    }
+
+    /**
+     * 拍照翻译第二遍要不要重翻这一块：高质量档（同时有 7B 和快模型）里，按对话规则本来该给 7B 的长段。
+     * 老挝→中两遍都是老挝语专用模型，不重翻。
+     */
+    fun photoRefines(text: String, from: Lang, to: Lang): Boolean {
+        if (!PHOTO_FAST || fastHandle == 0L || handle == 0L || handle == fastHandle) return false
+        if (from == Lang.LO && to == Lang.ZH && loHandle != 0L) return false
+        return SpeechSegmenter.units(text, from.code) > FAST_MAX_UNITS
     }
 
     /** 不按老挝语专用模型时本来该用的混元模型（高质量档短句给 1.8B，其余给主模型） */
@@ -460,23 +476,25 @@ class OfflineTranslator(
             val tidyOut = adult || pieces.size > 1
             val sep = SpeechSegmenter.joiner(to.code)
             val done = StringBuilder()
-            val shared = if (adult && extra == null) sharedTerms(pieces, from, to) else null
+            val photo = extra?.quick == true
+            val ex = extra?.takeIf { it.changesPrompt }   // 文档页：提示词照对话的写
+            val shared = if (adult && ex == null) sharedTerms(pieces, from, to) else null
             for ((index, piece) in pieces.withIndex()) {
                 val head = if (done.isEmpty()) "" else done.toString() + sep
                 val maxTokens = (piece.length * 3).coerceIn(64, 400)
-                val fastOut = if (extra != null) null else vnxTranslate(piece, from, to, adult) {
+                val fastOut = if (ex != null) null else vnxTranslate(piece, from, to, adult) {
                     val cur = it.trim()
                     if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
                     true
                 }
-                var h = if (fastOut != null) 0L else pick(piece, from, to, adult, menu = extra != null)
-                var raw = fastOut ?: LlamaBridge.nativeGenerate(h, promptFor(h, piece, from, to, adult, history, extra = extra, shared = shared.takeIf { index > 0 }), maxTokens) {
+                var h = if (fastOut != null) 0L else pick(piece, from, to, adult, menu = extra?.menu == true, photo = photo)
+                var raw = fastOut ?: LlamaBridge.nativeGenerate(h, promptFor(h, piece, from, to, adult, history, extra = ex, shared = shared.takeIf { index > 0 }), maxTokens) {
                     val cur = it.trim()
                     if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
                 }.trim()
                 if (h != 0L && h == loHandle && unusable(raw, piece)) {   // 老挝语专用模型偶尔给空/原样返回：换混元重翻
                     h = mainFor(piece, from, adult)
-                    raw = LlamaBridge.nativeGenerate(h, promptFor(h, piece, from, to, adult, history, extra = extra), maxTokens) {
+                    raw = LlamaBridge.nativeGenerate(h, promptFor(h, piece, from, to, adult, history, extra = ex), maxTokens) {
                         val cur = it.trim()
                         if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
                     }.trim()
@@ -710,6 +728,11 @@ class OfflineTranslator(
         const val LONG_TURN_REFINE = true
         /** 高质量档里不超过这么多字/词的普通对话短句交给 1.8B（见 [pick]） */
         const val FAST_MAX_UNITS = 12
+        /**
+         * 拍照翻译（12-21 真机“拍照翻译有点慢”）：高质量档里拍照的每一块都交给 1.8B，不按长短分给 7B。
+         * 一页合同十几段、一段七十来字，7B 每段几秒、整页要等很久；数字见 delivery-log D-002P。
+         */
+        const val PHOTO_FAST = true
         /** 7B 投机解码每轮让 1.8B 草稿猜几个词元；0 = 不用（D-009 云端 k=3/5/8 都比不投机慢，见 roadmap 第四节） */
         const val SPEC_DRAFT_TOKENS = 0
         /**

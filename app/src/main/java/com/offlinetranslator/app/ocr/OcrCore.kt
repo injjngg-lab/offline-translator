@@ -444,6 +444,59 @@ object OcrLayout {
         return out.map { OcrBlock(it.lines.toList(), it.text, it.price, it.box.map { v -> v.toFloat() }, it.labelOf, it.row) }
     }
 
+    /**
+     * 原图上不单独盖译文、也不单独翻译的碎片块：去掉空白后不超过 4 个字，且一半以上面积落在另一个更大的块里
+     * （泰文叠加声调、杂点被检测成单独小框）。与 layout.py fragments 相同。
+     */
+    fun fragments(blocks: List<OcrBlock>): Set<Int> {
+        val out = HashSet<Int>()
+        for ((i, b) in blocks.withIndex()) {
+            if (b.price) continue
+            if (b.text.count { !it.isWhitespace() } > 4) continue
+            val r = b.box
+            val ar = max(1e-6, (r[2] - r[0]).toDouble() * (r[3] - r[1]))
+            for ((j, o) in blocks.withIndex()) {
+                if (j == i) continue
+                val q = o.box
+                val iw = (min(r[2], q[2]) - max(r[0], q[0])).toDouble()
+                val ih = (min(r[3], q[3]) - max(r[1], q[1])).toDouble()
+                if (iw > 0 && ih > 0 && iw * ih >= 0.5 * ar && (q[2] - q[0]).toDouble() * (q[3] - q[1]) > ar) {
+                    out.add(i)
+                    break
+                }
+            }
+        }
+        return out
+    }
+
+    /**
+     * 原图上盖译文用的框（转正后的坐标，画时整体按 [pageAngle] 转回去）。相邻块的框互相压住时，从重叠窄的方向的中线切开
+     * （上下叠切上下、左右叠切左右），来回 3 遍；[skip] 里的块为 null。与 layout.py draw_boxes 相同（D-001P，用户 12-21“段落重叠”）。
+     */
+    fun drawBoxes(blocks: List<OcrBlock>, skip: Set<Int> = emptySet()): List<FloatArray?> {
+        val idx = blocks.indices.filter { it !in skip }
+        val r = arrayOfNulls<DoubleArray>(blocks.size)
+        for (i in idx) r[i] = DoubleArray(4) { k -> blocks[i].box[k].toDouble() }
+        repeat(3) {
+            for (i in idx) for (j in idx) {
+                if (i == j) continue
+                val a = r[i]!!
+                val b = r[j]!!
+                val iw = min(a[2], b[2]) - max(a[0], b[0])
+                val ih = min(a[3], b[3]) - max(a[1], b[1])
+                if (iw <= 0 || ih <= 0) continue
+                if (ih <= iw && (a[1] + a[3]) < (b[1] + b[3])) {
+                    val m = (a[3] + b[1]) / 2
+                    a[3] = min(a[3], m); b[1] = max(b[1], m)
+                } else if (ih > iw && (a[0] + a[2]) < (b[0] + b[2])) {
+                    val m = (a[2] + b[0]) / 2
+                    a[2] = min(a[2], m); b[0] = max(b[0], m)
+                }
+            }
+        }
+        return r.map { d -> d?.let { floatArrayOf(it[0].toFloat(), it[1].toFloat(), it[2].toFloat(), it[3].toFloat()) } }
+    }
+
     private fun cjk(c: Char): Boolean {
         val o = c.code
         return o in 0x3000..0x9FFF || o in 0xF900..0xFAFF || o in 0xFF00..0xFFEF || o in 0x0E00..0x0EFF

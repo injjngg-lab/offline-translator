@@ -45,6 +45,21 @@ class OcrCoreMirrorTest {
                 val lo = if (w.isNull("label_of")) null else w.getInt("label_of")
                 assertEquals(name, lo, got[i].labelOf)
             }
+            if (c.has("fragments")) {
+                val wf = c.getJSONArray("fragments").let { a -> (0 until a.length()).map { a.getInt(it) }.toSet() }
+                val fr = OcrLayout.fragments(got)
+                assertEquals("${c.getString("name")} 碎片", wf, fr)
+                val wd = c.getJSONArray("draw_boxes")
+                val gd = OcrLayout.drawBoxes(got, fr)
+                assertEquals(wd.length(), gd.size)
+                for (i in gd.indices) {
+                    val name = "${c.getString("name")} 画框 $i"
+                    if (wd.isNull(i)) { assertTrue(name, gd[i] == null); continue }
+                    val w = wd.getJSONArray(i)
+                    val g = gd[i]!!
+                    for (j in 0 until 4) assertTrue("$name ${g[j]} vs ${w.getDouble(j)}", abs(g[j] - w.getDouble(j).toFloat()) < 0.5f)
+                }
+            }
         }
     }
 

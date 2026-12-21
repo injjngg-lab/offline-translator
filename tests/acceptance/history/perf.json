@@ -1905,6 +1905,32 @@
      "note": "中文真人对话最后一步识别合计（D-015 longform_bench，窗口 10 秒；20 秒为 5347）"
     }
    }
+  },
+  {
+   "round": "D-002P",
+   "date": "2026-12-21",
+   "source": "host-ocr-doc",
+   "commit": null,
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "doc_block_mt_ms_7b": {
+     "value": 7355,
+     "unit": "ms"
+    },
+    "doc_block_mt_ms_fast_first_pass": {
+     "value": 1524,
+     "unit": "ms"
+    },
+    "menu_item_mt_ms_batch6": {
+     "value": 526,
+     "unit": "ms"
+    },
+    "menu_item_mt_ms_single": {
+     "value": 631,
+     "unit": "ms"
+    }
+   }
   }
  ]
 }

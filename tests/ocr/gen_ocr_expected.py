@@ -59,7 +59,10 @@ def main():
         cases = [{k: c[k] for k in ("name", "quads", "texts")} for c in old.get("layout", [])]
     for c in cases:
         bl = layout.blocks([{"quad": q, "text": t} for q, t in zip(c["quads"], c["texts"])])
-        c["blocks"] = [{"lines": b["lines"], "text": b["text"], "price": b["price"], "label_of": b["label_of"]} for b in bl]
+        c["blocks"] = [{"lines": b["lines"], "text": b["text"], "price": b["price"], "label_of": b["label_of"], "box": b["box"]} for b in bl]
+        fr = layout.fragments(bl)
+        c["fragments"] = sorted(fr)
+        c["draw_boxes"] = layout.draw_boxes(bl, fr)
     clean = ["加蛋......", "……58元", "...3元", "Fish & Chips .......... £14.50", "  · 2. 入住时间  ", "ข้าวผัด . . . . ฿60"]
     prices = ["58元", "฿180", "45.000đ", "¥1,200", "$2.75 / $3.25 / $3.75", "RM 8.50", "25.000 ກີບ", "1 ชม. ฿300", "Aタイプ",
               "15元/份", "₹15 / ₹25", "M 45.000đ / L 55.000đ", "300 บาท", "10:00-22:00", "第3条"]
