@@ -1,5 +1,7 @@
 package com.offlinetranslator.app.core
 
+import com.offlinetranslator.app.i18n.trKey
+
 import kotlin.math.log10
 import kotlin.math.max
 import kotlin.math.sqrt
@@ -24,11 +26,11 @@ object CaptureProbe {
     const val SILENT_NEED_MS = 3000
 
     enum class Verdict(val label: String) {
-        WAITING("检测中"),
-        HEARD("能录"),
-        SILENT("有播放但录到静音（多半禁止被录）"),
-        NO_PLAYBACK("没检测到播放"),
-        UNTESTED("未测"),
+        WAITING(trKey("检测中")),
+        HEARD(trKey("能录")),
+        SILENT(trKey("有播放但录到静音（多半禁止被录）")),
+        NO_PLAYBACK(trKey("没检测到播放")),
+        UNTESTED(trKey("未测")),
     }
 
     /** 一段 16 位 PCM 的音量（dBFS，静音返回 -120） */
@@ -71,11 +73,11 @@ object CaptureProbe {
 
     /** 检测页默认列出的常用软件（用户手机上逐个试；也能加自定义名字） */
     val COMMON_APPS = listOf(
-        "抖音", "快手", "哔哩哔哩", "YouTube", "西瓜视频", "微信视频号",
+        "抖音", "快手", "哔哩哔哩", "YouTube", trKey("西瓜视频"), trKey("微信视频号"),
         "爱奇艺", "腾讯视频", "优酷", "Netflix",
         "网易云音乐", "QQ音乐", "酷狗音乐", "Spotify",
-        "微信语音消息（外放）", "微信语音消息（听筒）", "WhatsApp 语音消息", "Telegram 语音消息", "LINE 语音消息",
-        "浏览器里的视频", "系统相册/视频播放器",
+        trKey("微信语音消息（外放）"), trKey("微信语音消息（听筒）"), trKey("WhatsApp 语音消息"), trKey("Telegram 语音消息"), trKey("LINE 语音消息"),
+        trKey("浏览器里的视频"), trKey("系统相册/视频播放器"),
     )
 
     data class Result(val app: String, val verdict: Verdict, val peakDb: Double, val atMs: Long)

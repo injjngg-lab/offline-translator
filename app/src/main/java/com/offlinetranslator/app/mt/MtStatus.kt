@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.mt
 
+import com.offlinetranslator.app.i18n.tr
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -28,7 +29,7 @@ object MtStatus {
     /** 给诊断信息用的一行 */
     fun describe(): String {
         val s = _state.value
-        val name = s.model ?: return "未加载"
-        return if (s.fallback != null) "$name（高质量档未启用：${s.fallback}）" else name
+        val name = s.model ?: return tr("未加载")
+        return if (s.fallback != null) tr("{0}（高质量档未启用：{1}）", name, s.fallback) else name
     }
 }

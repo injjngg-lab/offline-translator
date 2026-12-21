@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.mt
 
+import com.offlinetranslator.app.i18n.tr
 import android.content.Context
 import com.offlinetranslator.app.core.DeviceProfile
 import com.offlinetranslator.app.core.Lang
@@ -129,7 +130,7 @@ class OfflineTranslator(
         val need = highTierNeedBytes(modelBytes, total)
         val low = DeviceProfile.lowMemory(ctx)
         return if (!low && avail + reclaimable >= need) null
-        else "手机当前可用内存约 ${DeviceProfile.formatGb(avail)}GB，高质量翻译模型需要约 ${DeviceProfile.formatGb(need)}GB"
+        else tr("手机当前可用内存约 {0}GB，高质量翻译模型需要约 {1}GB", DeviceProfile.formatGb(avail), DeviceProfile.formatGb(need))
     }
 
     private fun rejectHigh(path: String, reason: String, retryAfterMs: Long) {
@@ -170,26 +171,26 @@ class OfflineTranslator(
                         rejectedHighPath = null; fallbackReason = null; lastNotice = null
                         loadFastCompanion(std)
                         publish(high = true)
-                        if (recovered) onNotice("已换回高质量翻译模型（7B）")
+                        if (recovered) onNotice(tr("已换回高质量翻译模型（7B）"))
                         return
                     }
-                    rejectHigh(high.path, "高质量翻译模型加载失败（文件损坏或手机内存不足）", RETRY_AFTER_LOAD_FAILURE_MS)
-                    if (std == null) throw IOException("高质量翻译模型加载失败（文件损坏或手机内存不足），请关闭其他应用后重试，或在设置里改用标准档")
-                    notifyOnce("高质量翻译模型加载失败（文件损坏或手机内存不足），已改用标准翻译模型（1.8B）")
+                    rejectHigh(high.path, tr("高质量翻译模型加载失败（文件损坏或手机内存不足）"), RETRY_AFTER_LOAD_FAILURE_MS)
+                    if (std == null) throw IOException(tr("高质量翻译模型加载失败（文件损坏或手机内存不足），请关闭其他应用后重试，或在设置里改用标准档"))
+                    notifyOnce(tr("高质量翻译模型加载失败（文件损坏或手机内存不足），已改用标准翻译模型（1.8B）"))
                 } else {
                     rejectHigh(high.path, shortage, RETRY_AFTER_SHORTAGE_MS)
-                    if (std == null) throw IOException("$shortage。请关闭其他应用后重试，或在设置里改用标准档并下载标准翻译模型")
-                    notifyOnce("$shortage，已改用标准翻译模型（1.8B），稍后会自动再试", key = "shortage")
+                    if (std == null) throw IOException(tr("{0}。请关闭其他应用后重试，或在设置里改用标准档并下载标准翻译模型", shortage))
+                    notifyOnce(tr("{0}，已改用标准翻译模型（1.8B），稍后会自动再试", shortage), key = "shortage")
                 }
             } else if (high == null) {
-                if (std == null) throw IOException("缺少高质量离线翻译模型，请到“模型管理”下载或导入")
-                fallbackReason = "高质量翻译模型（7B）尚未下载"
-                notifyOnce("高质量翻译模型（7B）尚未下载，暂用标准翻译模型（1.8B）")
+                if (std == null) throw IOException(tr("缺少高质量离线翻译模型，请到“模型管理”下载或导入"))
+                fallbackReason = tr("高质量翻译模型（7B）尚未下载")
+                notifyOnce(tr("高质量翻译模型（7B）尚未下载，暂用标准翻译模型（1.8B）"))
             }
             // 走到这里：退回 1.8B（主模型就是 1.8B，不需要另外留一个）
             releaseFast()
             try {
-                loadOrThrow(std ?: throw IOException("缺少标准离线翻译模型，请到“模型管理”下载或导入"))
+                loadOrThrow(std ?: throw IOException(tr("缺少标准离线翻译模型，请到“模型管理”下载或导入")))
             } finally {
                 publish(high = false)
             }
@@ -201,8 +202,8 @@ class OfflineTranslator(
         lastNotice = null
         releaseFast()
         try {
-            if (!models.isInstalled(stdPack)) throw IOException("缺少离线翻译模型，请到“模型管理”下载或导入")
-            val file = ggufOf(stdPack) ?: throw IOException("离线翻译模型文件不完整")
+            if (!models.isInstalled(stdPack)) throw IOException(tr("缺少离线翻译模型，请到“模型管理”下载或导入"))
+            val file = ggufOf(stdPack) ?: throw IOException(tr("离线翻译模型文件不完整"))
             loadOrThrow(file)
         } finally {
             publish(high = false)
@@ -433,7 +434,7 @@ class OfflineTranslator(
     }
 
     private fun loadOrThrow(file: File) {
-        if (!load(file)) throw IOException("离线翻译模型加载失败（文件损坏或手机内存不足）")
+        if (!load(file)) throw IOException(tr("离线翻译模型加载失败（文件损坏或手机内存不足）"))
     }
 
     /**
@@ -945,7 +946,7 @@ class OnlineTranslator(private val settings: Settings) : Translator {
             withTimeout(settings.onlineTimeoutMs) { first.await() }
         } catch (e: TimeoutCancellationException) {
             work.cancel()
-            throw IOException("联网翻译超时")
+            throw IOException(tr("联网翻译超时"))
         }
         work.await()
     }
@@ -1012,7 +1013,7 @@ class OnlineTranslator(private val settings: Settings) : Translator {
                 .build()
             parseContent(http.newCall(req).await())
         }
-        raw.trim().ifEmpty { throw IOException("没有得到摘要，请再试一次") }
+        raw.trim().ifEmpty { throw IOException(tr("没有得到摘要，请再试一次")) }
     }
 
     /** 测试连接，返回一句译文或抛出带原因的异常 */
@@ -1169,7 +1170,7 @@ private suspend fun okhttp3.Call.awaitStream(
         override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) {
             try {
                 response.use { resp ->
-                    val body = resp.body ?: throw IOException("大模型接口没有返回内容")
+                    val body = resp.body ?: throw IOException(tr("大模型接口没有返回内容"))
                     if (!resp.isSuccessful) {
                         throw IOException(OnlineErrors.describe(resp.code, body.string()))
                     }
