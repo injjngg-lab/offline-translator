@@ -3,10 +3,10 @@
 #         vnxft（VoxNexus 成人微调 r1，App 现用快模型）、vnxbase（VoxNexus 原版）；快模型只跑它支持的方向，MiLMMT 只跑涉及中文的方向
 # subset：full（全量）或 fixed（每方向成人/普通各 250 句的固定小子集，先筛候选用）
 # shards：混元 1.8B / MiLMMT 分几片并行；shards7：7B 分几片；快模型固定 4 片
-# r1（0ef5d93，全量，排队太久已取消）。r2：固定小子集（fixed_ids.txt，7000 句）上所有候选一起筛，接近最优的再跑全量。
-models=hy18 hy7bh milmmt vnxft vnxbase
+# r1、r2 排队太久取消（全仓库云端只能同时跑 1–2 个任务）；1.8B 和快模型改在本机跑。r3：云端只跑本机跑不动的 7B 去审查版和 MiLMMT，固定小子集。
+models=hy7bh milmmt
 subset=fixed
-shards=12
-shards7=20
+shards=4
+shards7=6
 dirs=
-tag=r2-fixed
+tag=r3-fixed
