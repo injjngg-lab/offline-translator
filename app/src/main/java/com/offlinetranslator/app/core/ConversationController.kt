@@ -168,6 +168,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         val id: Long, val side: Side?, val samples: FloatArray, val more: List<FloatArray> = emptyList(),
         /** 朗读期间（或刚念完）收进来的（J1：可能混着没消干净的朗读回声） */
         val duringTts: Boolean = false,
+        /** 按住说话松手后交出的最后半句：从松手到交出用了多久（纳秒）；-1 = 说话检测按停顿切的（“每句耗时”显示用，D-005H） */
+        val releaseWaitNs: Long = -1L,
     ) {
         /** 排进队列的时刻（说话检测判断这句说完的时刻），算“每句耗时”用 */
         val queuedAt: Long = System.nanoTime()
@@ -557,6 +559,8 @@ class ConversationController(context: Context, val settings: Settings, val model
     @Volatile private var pttEndSession = -1L
     /** 按住说话已松手、最后半句已交出：压着的朗读一等队列空就念，不再等安静判断 */
     @Volatile private var pttEnded = false
+    /** 最近一次按住说话松手的时刻（[System.nanoTime]），算最后半句“松手后多久交出”用 */
+    @Volatile private var pttReleasedAt = 0L
 
     /**
      * 按钮按下（R54，按住说话）：立即打断朗读、开始听这一方，先按“按住”算——停顿照样切段、提前识别翻译、灰字，
@@ -581,6 +585,7 @@ class ConversationController(context: Context, val settings: Settings, val model
      */
     fun pressEnd(side: Side, heldMs: Long) {
         if (!pushToTalk || _state.value.activeSide != side) return
+        pttReleasedAt = System.nanoTime()
         if (heldMs < TAP_MAX_MS) {
             if (settings.manualStop) {
                 // 手动结束方式要从开头攒录音：按下那一下还没开始说，重新开一轮就行
@@ -631,6 +636,8 @@ class ConversationController(context: Context, val settings: Settings, val model
     fun setSpeakEnabled(on: Boolean) {
         settings.speakEnabled = on
         if (!on) stopSpeaking()
+        // 朗读关着时不提前加载朗读模型（见 warmUp）：一打开就在后台加载，第一句念时不用等
+        else scope.launch(Dispatchers.Default) { langsInUse().forEach { speaker.preload(it) } }
     }
 
     /**
@@ -978,10 +985,13 @@ class ConversationController(context: Context, val settings: Settings, val model
         val trimmed = if (e != null && c != null && e.side == side) {
             SpeechHold.trimToEarly(samples, e.audio, c.speechSinceEarly, (AudioCapture.SAMPLE_RATE * MAX_RELEASE_EXTRA_SECONDS).toInt())
         } else null
-        enqueue(side, trimmed ?: samples, carry = takePreview(side))
+        // 按住说话已松手（这一轮）：这段是松手后交出的最后半句，不是停顿满了切的
+        val releaseWait = if (side != null && !pushToTalk && pttEndSession == listenSession && pttReleasedAt > 0L)
+            System.nanoTime() - pttReleasedAt else -1L
+        enqueue(side, trimmed ?: samples, carry = takePreview(side), releaseWaitNs = releaseWait)
     }
 
-    private fun enqueue(side: Side?, samples: FloatArray, more: List<FloatArray> = emptyList(), carry: Long? = null) {
+    private fun enqueue(side: Side?, samples: FloatArray, more: List<FloatArray> = emptyList(), carry: Long? = null, releaseWaitNs: Long = -1L) {
         val id = carry ?: ids.getAndIncrement()
         val s = side ?: Side.ME  // 自动模式先占位，识别后改成真正说话的一方
         val placeholder = Message(id, s, langOf(s), langOf(other(s)))
@@ -996,7 +1006,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
         queued.incrementAndGet()
         val tts = capture?.cancelEcho == true && speaker.echo.active()
-        if (segments.trySend(Segment(id, side, samples, more, duringTts = tts)).isFailure) queued.decrementAndGet()
+        if (segments.trySend(Segment(id, side, samples, more, duringTts = tts, releaseWaitNs = releaseWaitNs)).isFailure) queued.decrementAndGet()
     }
 
     /** 手动结束方式的收音回调：先攒着；录得太久就自动结束，免得占满内存 */
@@ -1360,28 +1370,36 @@ class ConversationController(context: Context, val settings: Settings, val model
             if (autoMode) recognizer.preloadAuto(settings.myLang, settings.partnerLang)
             else langsInUse().forEach { recognizer.preload(it) }
             val loaded = runCatching { offline.ensureLoaded() }.onFailure { notice(it.message ?: "离线翻译模型加载失败") }.isSuccess
-            // 离线朗读模型首次加载要一点时间，提前加载；失败时朗读自动退回系统朗读
-            langsInUse().forEach { speaker.preload(it) }
-            // 翻译模型预热：权重是用到才从存储读进内存的，不预热的话第一句要多等一两秒
-            if (loaded) runCatching { offline.warm(settings.partnerLang, settings.myLang) }
+            // 翻译模型预热：权重是用到才从存储读进内存的，不预热的话第一句要多等好几秒。
+            // D-005H（用户 12-22 真机第一句翻译 8 秒、首字 7.4 秒，之后的句子 1 秒多）：预热排在朗读模型加载之前——
+            // 原来要等两种语言的朗读模型都建好（建模型时几个核全忙）才预热，刚打开就说话时第一句又冷又抢 CPU；
+            // 预热也进 mtLock 排队，和正式翻译不同时跑同一个模型（VoxNexus 小模型同一句柄不能两处同时用）
+            if (loaded) runCatching { mtLock.withLock { offline.warm(settings.partnerLang, settings.myLang) } }
+            // 离线朗读模型首次加载要一点时间，提前加载；失败时朗读自动退回系统朗读。
+            // 朗读关着就不提前建（省内存、不和翻译抢 CPU），打开朗读后第一次念时再加载
+            if (settings.speakEnabled) langsInUse().forEach { speaker.preload(it) }
         }
     }
 
     private fun langsInUse() = listOf(settings.myLang, settings.partnerLang)
 
-    /** “每句耗时”一行：停顿判断 · 排队 · 识别 · 翻译（模型，首字） */
+    /** 正式翻译开始前花在别处的时间（纳秒）：等上一句让出翻译模型、等模型加载、判断语境。“每句耗时”从首字里分出来显示 */
+    private class MtWaits {
+        @Volatile var lock = 0L
+        @Volatile var load = 0L
+        @Volatile var judge = 0L
+        @Volatile var taken = false
+    }
+
+    /**
+     * “每句耗时”一行：停顿判断（按住说话松手交出的是“松手后”） · 排队 · 识别 · 翻译（模型，首字：其中等待各项）。
+     * D-005H：原来“停顿判断”直接印设置值（按住说话松手时其实不按它等），首字里也混着等上一句、等加载的时间，看不出慢在哪
+     */
     private fun timingLine(
         queued: Long, start: Long, asr: Long, mt: Long, first: Long, done: Long, model: String?,
-        earlyAsr: Boolean = false, earlyMt: Boolean = false,
-    ): String {
-        fun sec(a: Long, b: Long) = "%.1fs".format((b - a) / 1e9)
-        val parts = mutableListOf("停顿判断 %.1fs".format(settings.silenceSeconds))
-        if (start - queued > 100_000_000L) parts += "排队 " + sec(queued, start)
-        parts += "识别 " + sec(start, asr) + (if (earlyAsr) "（停顿时已提前识别）" else "")
-        val head = if (first > 0) "，首字 " + sec(mt, first) else ""
-        parts += "翻译 " + sec(mt, done) + "（" + (model ?: "?") + head + "）" + (if (earlyMt) "（停顿时已提前翻译）" else "")
-        return parts.joinToString(" · ")
-    }
+        earlyAsr: Boolean = false, earlyMt: Boolean = false, releaseWaitNs: Long = -1L, waits: MtWaits? = null,
+    ): String = timingText(settings.silenceSeconds, queued, start, asr, mt, first, done, model, earlyAsr, earlyMt, releaseWaitNs,
+        waits?.takeIf { it.taken }?.let { Triple(it.lock, it.load, it.judge) })
     private fun other(side: Side) = if (side == Side.ME) Side.PARTNER else Side.ME
 
     private suspend fun process(seg: Segment) {
@@ -1546,8 +1564,13 @@ class ConversationController(context: Context, val settings: Settings, val model
             var viaOnline = false
             // 离线按段增量翻（D-015 M4，见 TurnWindow）：每段带前 2 段原文当上文，没变的段直接用上次的译文
             val pieces = turn.splitOpen(text)
+            val waits = MtWaits()
             val offlineRun: suspend ((String) -> Unit) -> String = { cb ->
-                mtLock.withLock { translatePieces(turn, pieces, from, to, cb) }
+                val tAsk = System.nanoTime()
+                mtLock.withLock {
+                    waits.lock = System.nanoTime() - tAsk
+                    translatePieces(turn, pieces, from, to, cb, waits)
+                }
             }
             // 联网翻译把已定稿部分当作上一句对话带上
             val onlineHistory = { history() + listOfNotNull(lead?.let { Turn(from, turn.committedSource, turn.committedTranslation) }) }
@@ -1608,7 +1631,8 @@ class ConversationController(context: Context, val settings: Settings, val model
             val fullTranslation = turn.translation()
             if (seg.more.isEmpty()) synchronized(holdLock) { turns[id] = turn }
             val timing = if (settings.showTiming) {
-                timingLine(seg.queuedAt, tStart, tAsr, tMt, tFirst, System.nanoTime(), if (viaOnline) "联网" else offline.lastModel, earlyUsed, earlyMtUsed)
+                timingLine(seg.queuedAt, tStart, tAsr, tMt, tFirst, System.nanoTime(), if (viaOnline) "联网" else offline.lastModel, earlyUsed, earlyMtUsed,
+                    seg.releaseWaitNs, waits.takeIf { !viaOnline && !earlyMtUsed })
             } else null
             updateMessage(id) { it.copy(translation = fullTranslation, status = MsgStatus.DONE, online = viaOnline, timing = timing, draft = false) }
             chunker.flush(finalText).forEach { speakOrHold(id, it, from, to, side, gen) }
@@ -1685,7 +1709,8 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 一轮话未定稿部分按段翻（D-015 M4）：逐段翻、逐段显示（[onPartial] 收到的是未定稿部分到目前为止的整段译文，只会变长）。
      * 每段带前 [TurnWindow.CONTEXT_PIECES] 段原文当上文；上文不够两段时再带最近几句对话（原来的上文规则）。
      */
-    private suspend fun translatePieces(turn: TurnWindow, pieces: List<String>, from: Lang, to: Lang, onPartial: (String) -> Unit): String {
+    private suspend fun translatePieces(turn: TurnWindow, pieces: List<String>, from: Lang, to: Lang, onPartial: (String) -> Unit,
+                                        waits: MtWaits? = null): String {
         fun joined(parts: List<String>) = parts.fold("") { acc, t -> TurnWindow.joinTranslation(acc, t, to) }
         val outs = ArrayList<String>()
         for (i in pieces.indices) {
@@ -1696,6 +1721,9 @@ class ConversationController(context: Context, val settings: Settings, val model
                 val hist = if (ctx.size >= TurnWindow.CONTEXT_PIECES) emptyList() else history()
                 offline.translateStreaming(piece, from, to, hist, lead = ctx.joinToString("\n").ifEmpty { null }) { p ->
                     onPartial(joined(outs + p))
+                }.also {
+                    // 第一段真正翻的：记下它等加载、判断语境的时间（首字出在它身上）
+                    if (waits != null && !waits.taken) { waits.load = offline.lastLoadNs; waits.judge = offline.lastJudgeNs; waits.taken = true }
                 }
             }
             if (hit == null && t.isNotBlank()) turn.remember(piece, ctx, t)
