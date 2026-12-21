@@ -275,6 +275,17 @@ fun ConversationScreen(
         }
     }
     LaunchedEffect(listenKey) { if (listenKey != null) coachPending = false }
+    // R54 + 第 14 条（用户不懂技术，必要时给说明）：第一次用按住说话时提示一次怎么用，按过一次就不再出现
+    var holdCoachPending by remember { mutableStateOf(!hints.getBoolean(HINT_HOLD_COACH, false)) }
+    val showHoldCoach = holdCoachPending && !autoOn && listenKey == null && state.messages.isEmpty()
+    LaunchedEffect(listenKey) {
+        if (listenKey != null && holdCoachPending) {
+            holdCoachPending = false
+            hints.edit().putBoolean(HINT_HOLD_COACH, true).apply()
+        }
+    }
+    val holdCoach = "按住自己语言的按钮说，松开就翻译"
+
 
     val controlBar: @Composable () -> Unit = {
         ControlBar(
@@ -318,7 +329,7 @@ fun ConversationScreen(
                 state = state, myLang = myLang, partnerLang = partnerLang, auto = autoOn,
                 reduceMotion = reduceMotion, missing = missing.size,
                 mtFallback = mtFallback, onRetryMt = { controller.retryHighTier() },
-                coach = if (showCoach) "点一下开始，谁说话都行" else null,
+                coach = if (showCoach) "点一下开始，谁说话都行" else if (showHoldCoach) holdCoach else null,
                 speakOn = speakOn, onSpeakToggle = onSpeakToggle,
                 onPressStart = pressStart, onPressEnd = pressEnd,
                 controlBar = controlBar,
@@ -357,7 +368,7 @@ fun ConversationScreen(
                 rotated = false,
                 side = Side.ME, lang = myLang,
                 auto = autoOn, flipNote = flip, state = state, reduceMotion = reduceMotion,
-                coach = if (showCoach) "点一下开始，谁说话都行" else null,
+                coach = if (showCoach) "点一下开始，谁说话都行" else if (showHoldCoach) holdCoach else null,
                 onMic = { coachPending = false; controller.toggle(Side.ME) },
                 onPressStart = { pressStart(Side.ME) }, onPressEnd = { ms -> pressEnd(Side.ME, ms) },
                 speakOn = speakOn, onSpeakToggle = onSpeakToggle,
@@ -459,6 +470,7 @@ private fun EditSourceDialog(message: Message, onConfirm: (String) -> Unit, onDi
 }
 
 private const val HINT_AUTO_COACH = "conversation_auto_coach_shown"
+private const val HINT_HOLD_COACH = "conversation_hold_coach_shown"
 
 // ============================== 界面文字 ==============================
 
@@ -854,6 +866,11 @@ private fun SoloLayout(
                     enter = fadeIn(tween(AppMotion.ENTER_MS)),
                     exit = fadeOut(tween(AppMotion.EXIT_MS)),
                 ) { SpeakingBar(onStop = onStopSpeaking) }
+                AnimatedVisibility(
+                    visible = coach != null && !state.speaking,
+                    enter = fadeIn(tween(AppMotion.ENTER_MS)),
+                    exit = fadeOut(tween(AppMotion.EXIT_MS)),
+                ) { CoachBubble(coach ?: "", AppColors.Me) }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     SideMicPill(
                         Modifier.weight(1f), side = Side.PARTNER, lang = partnerLang, state = state,
