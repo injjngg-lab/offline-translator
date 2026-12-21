@@ -609,7 +609,9 @@ class OnDeviceTest {
             val det = ModelCatalog.OCR_DET
             val rec = ModelCatalog.OCR_REC_PACKS.first { it.id == com.offlinetranslator.app.ocr.OcrEngine.recPackFor(lang) }
             assertTrue("CI 没有放好拍照翻译模型 ${det.id}/${rec.id}", app.models.isInstalled(det) && app.models.isInstalled(rec))
-            com.offlinetranslator.app.ocr.OcrEngine(app.models.dirOf(det), app.models.dirOf(rec), 4).use { eng ->
+            val alt = ModelCatalog.ocrPacksFor(lang).getOrNull(2)
+            assertTrue("CI 没有放好拍照翻译模型 ${alt?.id}", alt == null || app.models.isInstalled(alt))
+            com.offlinetranslator.app.ocr.OcrEngine(app.models.dirOf(det), app.models.dirOf(rec), 4, altDir = alt?.let { app.models.dirOf(it) }).use { eng ->
                 assertTrue("文字识别模型加载失败", eng.ok)
                 val out = eng.recognize(page(lines))
                 val blocks = com.offlinetranslator.app.ocr.OcrLayout.blocks(out.map { it.quad }, out.map { it.text })

@@ -37,6 +37,7 @@ REC = {
     "th5": ("pp", "th_PP-OCRv5_mobile_rec_onnx"), "ko5": ("pp", "korean_PP-OCRv5_mobile_rec_onnx"),
     "hi5": ("pp", "devanagari_PP-OCRv5_mobile_rec_onnx"), "lat5": ("pp", "latin_PP-OCRv5_mobile_rec_onnx"),
     "lao": ("lao", "lao"), "lao32": ("lao32", "lao"),
+    "othai": ("ppflat", "othai"), "th5othai": ("pair", "th5|othai"),
     "aster": ("aster", "asternet"), "asterq": ("aster", "asternetq"), "v6mvi": ("pp", "pp-ocrv6-medium-rec-vietnamese"),
 }
 LEADER = re.compile(r"[.·…‥]{3,}|(?:[.·] ){3,}")
@@ -143,8 +144,11 @@ def build(cfg, models, side, threads):
     rec_k = rec_k or det_k
     det = E.Detector(os.path.join(models, DET[det_k]), side=side_, threads=threads)
     kind, d = REC[rec_k]
-    if kind == "pp":
-        rec = E.PPRecognizer(os.path.join(models, d), threads=threads)
+    if kind == "pair":
+        a, b = d.split("|")
+        rec = E.PairRecognizer(*[build("v6s+" + k, models, side, threads).rec for k in (a, b)])
+    elif kind in ("pp", "ppflat"):
+        rec = E.PPRecognizer(os.path.join(models, d), threads=threads, flat=(kind == "ppflat"))
     elif kind == "aster":
         rec = E.AsterRecognizer(os.path.join(models, d), threads=threads)
     else:

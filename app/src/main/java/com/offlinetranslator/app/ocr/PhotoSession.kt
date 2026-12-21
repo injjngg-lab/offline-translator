@@ -266,7 +266,8 @@ class PhotoSession(private val context: Context, private val controller: Convers
         val key = packs.joinToString { it.id }
         if (key != engineKey) {
             engine?.close()
-            engine = OcrEngine(models.dirOf(packs[0]), models.dirOf(packs[1]), max(2, DeviceProfile.fastCores())).takeIf { it.ok }
+            engine = OcrEngine(models.dirOf(packs[0]), models.dirOf(packs[1]), max(2, DeviceProfile.fastCores()),
+                altDir = packs.getOrNull(2)?.let { models.dirOf(it) }).takeIf { it.ok }
             engineKey = if (engine != null) key else null
         }
         return engine

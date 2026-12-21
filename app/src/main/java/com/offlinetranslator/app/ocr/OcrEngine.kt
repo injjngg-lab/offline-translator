@@ -17,9 +17,11 @@ import kotlin.math.roundToInt
  *   缩放到长边 side → PP-OCR 检测（DB）→ 按四边形裁出每行（竖的转正）→ 识别（CTC）→ 行列表。
  * 模型目录（下载包解压后）里有：
  *   det/model.onnx + det/meta.json（thresh/box_thresh/unclip）
- *   rec/model.onnx + rec/keys.txt（一行一个字，第 0 个是空白之后的第一个字）+ rec/meta.json（kind=pp|lao|aster，min_w）
+ *   rec/model.onnx + rec/keys.txt（一行一个字，第 0 个是空白之后的第一个字）+ rec/meta.json（kind=pp|lao|aster，min_w，flatten）
+ * [altDir]：第二个识别模型（同为 PP 格式，D-003P 泰文 OpenThai）：两个都认一遍，每行取平均把握大的（ocr_engine.PairRecognizer）。
  */
-class OcrEngine(private val detDir: File, private val recDir: File, private val threads: Int, private val side: Int = 1280) : AutoCloseable {
+class OcrEngine(private val detDir: File, private val recDir: File, private val threads: Int, private val side: Int = 1280,
+                private val altDir: File? = null) : AutoCloseable {
     private val det = OrtModel(File(detDir, "model.onnx").path, threads)
     private val rec = OrtModel(File(recDir, "model.onnx").path, threads)
     private val detMeta = runCatching { JSONObject(File(detDir, "meta.json").readText()) }.getOrDefault(JSONObject())
@@ -32,6 +34,19 @@ class OcrEngine(private val detDir: File, private val recDir: File, private val 
         File(recDir, "keys.txt").readLines().forEach { add(it) }
         if (!lao && !aster) add(" ")
     }
+
+    /** 第二个识别模型（只支持 PP 格式）；加载失败就只用第一个 */
+    private val alt: PpRec? = altDir?.let { d ->
+        runCatching {
+            val m = OrtModel(File(d, "model.onnx").path, threads)
+            val meta = runCatching { JSONObject(File(d, "meta.json").readText()) }.getOrDefault(JSONObject())
+            val ch = buildList { add("<blank>"); File(d, "keys.txt").readLines().forEach { add(it) }; add(" ") }
+            if (m.ok) PpRec(m, ch, meta.optInt("min_w", 320), meta.optBoolean("flatten")) else { m.close(); null }
+        }.getOrNull()
+    }
+    private val main: PpRec? get() = if (lao || aster) null else PpRec(rec, chars, minW, recMeta.optBoolean("flatten"))
+
+    private class PpRec(val model: OrtModel, val chars: List<String>, val minW: Int, val flat: Boolean)
 
     val ok: Boolean get() = det.ok && rec.ok
 
@@ -120,11 +135,24 @@ class OcrEngine(private val detDir: File, private val recDir: File, private val 
             }
             return res.toList()
         }
+        val a = recPp(main!!, crops, onProgress)
+        val b = alt?.let { recPp(it, crops, null) } ?: return a
+        // 两个模型每行取平均把握大的（相等取第一个），和 ocr_engine.PairRecognizer 一致
+        return a.indices.map { i -> if (a[i].second >= b[i].second) a[i] else b[i] }
+    }
+
+    /** PP-OCR 格式识别：按宽度排序 8 行一批；flat 时每行先拉平成白底黑字（[Flatten]） */
+    private fun recPp(m: PpRec, crops0: List<Pair<IntArray, Int>>, onProgress: ((Int, Int) -> Unit)?): List<Pair<String, Float>> {
+        val crops = if (!m.flat) crops0 else crops0.map { (px, w) ->
+            val f = Flatten.apply(Flatten.gray(px), w, 48)
+            IntArray(f.size) { (f[it] shl 16) or (f[it] shl 8) or f[it] } to w
+        }
+        val res = Array(crops.size) { "" to 0f }
         val order = crops.indices.sortedBy { crops[it].second }
         var done = 0
         for (b in order.indices step BATCH) {
             val idx = order.subList(b, min(order.size, b + BATCH))
-            val maxW = max(idx.maxOf { crops[it].second }, minW)
+            val maxW = max(idx.maxOf { crops[it].second }, m.minW)
             val n = idx.size
             val plane = 48 * maxW
             val x = FloatArray(n * 3 * plane)
@@ -139,10 +167,10 @@ class OcrEngine(private val detDir: File, private val recDir: File, private val 
                     x[base + 2 * plane + o] = ((c and 0xFF) / 255f - 0.5f) / 0.5f
                 }
             }
-            val r = rec.run(x, longArrayOf(n.toLong(), 3, 48, maxW.toLong())) ?: continue
+            val r = m.model.run(x, longArrayOf(n.toLong(), 3, 48, maxW.toLong())) ?: continue
             val t = r.second[1].toInt()
             val c = r.second[2].toInt()
-            idx.forEachIndexed { k, i -> res[i] = Ctc.decode(r.first, k * t * c, t, c, chars) }
+            idx.forEachIndexed { k, i -> res[i] = Ctc.decode(r.first, k * t * c, t, c, m.chars) }
             done += n
             onProgress?.invoke(done, crops.size)
         }
@@ -189,6 +217,7 @@ class OcrEngine(private val detDir: File, private val recDir: File, private val 
     override fun close() {
         det.close()
         rec.close()
+        alt?.model?.close()
     }
 
     companion object {

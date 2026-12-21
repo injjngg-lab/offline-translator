@@ -98,12 +98,24 @@ def main():
         ink = rng.integers(0, 50, w).astype(float)
         ink[rng.random(w) < 0.05] = 0
         aster_cut.append({"ink": ink.tolist(), "out": [list(c) for c in E.aster_cuts(ink.tolist())]})
+    # 泰文 OpenThai 识别前的“拉平”（D-003P）：浅底深字、深底浅字、彩色底、窄行
+    flat = []
+    for k, (h, w, bg, fg) in enumerate([(48, 60, (245, 240, 230), (20, 20, 20)), (48, 41, (20, 30, 60), (250, 250, 240)),
+                                         (48, 90, (200, 40, 40), (255, 255, 0)), (48, 16, (128, 128, 128), (0, 0, 0)),
+                                         (48, 73, (90, 160, 90), (10, 60, 10)), (30, 50, (240, 240, 240), (60, 60, 60))]):
+        c = np.zeros((h, w, 3), np.float32) + np.array(bg, np.float32)
+        c[h // 4:3 * h // 4, 2:w - 2:3] = fg
+        c[:, : w // 3] *= 0.8  # 一侧阴影
+        c += rng.normal(0, 8, c.shape)
+        c = c.clip(0, 255).round().astype(np.uint8)
+        px = [(int(r) << 16) | (int(g) << 8) | int(b) for r, g, b in c.reshape(-1, 3)]
+        flat.append({"w": w, "h": h, "px": px, "out": E.flatten_crop(c)[:, :, 0].flatten().tolist()})
     fixes = [("lo", ".35.000ກີບ"), ("lo", ":25.000ກີບ"), ("lo", "ເຂົ້າ."), ("th", "$180"), ("th", ".$90"), ("th", "ปลา."),
              ("th", "ราคา $1,200 บาท"), ("hi", "र2१०"), ("hi", "₹१५/₹२५"), ("hi", "नीर."), ("hi", "होगा।"), ("ko", "부담한다."),
              ("ko", ".500원"), ("en", "Hello."), ("en", "..."), ("en", "$5.50"), ("zh", "…宫保鸡丁"), ("ja", "・ラーメン"),
              ("vi", "_Phở bò"), ("ms", "."), ("th", "ก."), ("en", " .. "), ("zh", "……"), ("en", "- -"), ("en", ""), ("lo", "ເຂົ້າ.")]
     out = {"post_fix": [{"lang": l, "in": t, "out": E.post_fix(t, l)} for l, t in fixes], "aster_invert": aster_inv, "aster_cuts": aster_cut, "layout": cases, "clean": [{"in": s, "out": layout.clean(s)} for s in clean],
-           "price": [{"in": s, "out": layout.is_price(s)} for s in prices], "dbpost": db, "ctc_chars": chars, "ctc": ctc}
+           "price": [{"in": s, "out": layout.is_price(s)} for s in prices], "dbpost": db, "ctc_chars": chars, "ctc": ctc, "flatten": flat}
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False)
     print("写入", os.path.normpath(OUT), "layout", len(cases), "dbpost", len(db))

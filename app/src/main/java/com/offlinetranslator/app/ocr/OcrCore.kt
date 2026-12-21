@@ -301,6 +301,53 @@ object AsterPrep {
     }
 }
 
+/**
+ * 一行灰度图 → 白底黑字（D-003P，泰文 OpenThai 识别前用；和 tests/ocr/ocr_engine.py flatten 逐像素一致）：
+ * 每列背景 = 上下边各 max(2, h/6) 行的中位数、沿行方向再中值平滑（窗口 h|1，两端复制边缘）；
+ * 和背景差得越多越黑，按差值 98% 分位（至少 24）拉满。深底浅字、彩色底都会变成白底黑字。
+ */
+object Flatten {
+    /** RGB 像素（0xRRGGBB）→ 灰度（四舍五入到偶数，同 numpy rint） */
+    fun gray(px: IntArray): IntArray = IntArray(px.size) { k ->
+        val c = px[k]
+        Math.rint(0.299 * ((c shr 16) and 0xFF) + 0.587 * ((c shr 8) and 0xFF) + 0.114 * (c and 0xFF)).toInt()
+    }
+
+    fun apply(g: IntArray, w: Int, h: Int): IntArray {
+        val k = max(2, h / 6)
+        val bg0 = IntArray(w)
+        val col = DoubleArray(2 * k)
+        for (x in 0 until w) {
+            for (y in 0 until k) { col[y] = g[y * w + x].toDouble(); col[k + y] = g[(h - k + y) * w + x].toDouble() }
+            col.sort()
+            bg0[x] = kotlin.math.floor((col[k - 1] + col[k]) / 2).toInt()
+        }
+        val win = max(3, min(h or 1, 255))
+        val r = win / 2
+        val bg = IntArray(w)
+        val buf = IntArray(win)
+        for (x in 0 until w) {
+            for (t in 0 until win) buf[t] = bg0[(x - r + t).coerceIn(0, w - 1)]
+            buf.sort()
+            bg[x] = buf[r]
+        }
+        val d = FloatArray(w * h)
+        val hist = LongArray(256)
+        for (y in 0 until h) for (x in 0 until w) {
+            val v = kotlin.math.abs(g[y * w + x].toFloat() - bg[x].toFloat())
+            d[y * w + x] = v
+            hist[v.toInt()]++
+        }
+        for (b in 1 until 256) hist[b] += hist[b - 1]
+        val target = 0.98 * hist[255]
+        var idx = 0
+        while (idx < 256 && hist[idx] < target) idx++
+        val hi = max(idx.toDouble(), 24.0)
+        val s = (255.0 / hi).toFloat()
+        return IntArray(w * h) { (255f - (d[it] * s).coerceIn(0f, 255f)).toInt() }
+    }
+}
+
 /** 翻译用的一块：一段话 / 一个菜名 / 一个价格 */
 data class OcrBlock(
     val lines: List<Int>,

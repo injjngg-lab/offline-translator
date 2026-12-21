@@ -4,6 +4,8 @@
 识别模型：
   ppocr    —— PaddleOCR 的识别模型（v5 各文字版、v6 多语一体版），inference.yml 里带字表
   lao      —— champaai-lao-ocr（老挝文专用，灰度、高 48、减中位数）
+  ppflat   —— 同 ppocr，但先把每行“拉平”成白底黑字（flatten；泰文 OpenThai，见 D-003P）
+  pair     —— 两个识别模型都认一遍，每行取把握大的（泰文：PP-OCRv5 th + OpenThai）
   aster    —— AsterNet 越南文专用（高 32、0..1、彩色；深底浅字先反色；最长 1024 像素，超长行在最空的列切开分段认）
 """
 import math
@@ -100,8 +102,50 @@ def crop_line(img, q):
     return c
 
 
+def flatten(g):
+    """一行灰度图 → 白底黑字（OpenThai 作者的做法，App OcrCore.Flatten 照抄）：
+    每列背景 = 上下边几行的中位数、沿行方向再做中值平滑；和背景差得越多越黑，按差值 98% 分位拉满。
+    深底浅字、彩色底都能变成白底黑字。"""
+    h, w = g.shape
+    k = max(2, h // 6)
+    bg = np.median(np.concatenate([g[:k], g[-k:]], 0), axis=0)
+    bg = np.floor(bg).astype(np.uint8)
+    win = max(3, min(h | 1, 255))
+    bg = median1d(bg, win).astype(np.float32)
+    d = np.abs(g.astype(np.float32) - bg[None, :])
+    hist = np.cumsum(np.bincount(d.astype(np.uint8).ravel(), minlength=256))
+    hi = max(float(np.searchsorted(hist, 0.98 * hist[-1])), 24.0)
+    return (255 - np.clip(d * (255.0 / hi), 0, 255)).astype(np.uint8)
+
+
+def median1d(a, win):
+    """一维中值滤波，两端按边缘值复制补齐（和 cv2.medianBlur 对单行的效果一致）"""
+    r = win // 2
+    p = np.concatenate([np.repeat(a[:1], r), a, np.repeat(a[-1:], r)])
+    return np.array([np.median(p[i:i + win]) for i in range(len(a))]).astype(np.uint8)
+
+
+def flatten_crop(c):
+    """彩色行图（高 48）→ 灰度拉平 → 三通道"""
+    g = np.rint(0.299 * c[:, :, 0] + 0.587 * c[:, :, 1] + 0.114 * c[:, :, 2]).astype(np.uint8)
+    f = flatten(g)
+    return np.repeat(f[:, :, None], 3, 2)
+
+
+class PairRecognizer:
+    """两个识别模型各认一遍，每行取平均置信度高的（相等取第一个）"""
+
+    def __init__(self, a, b):
+        self.a, self.b = a, b
+
+    def __call__(self, crops):
+        ra, rb = self.a(crops), self.b(crops)
+        return [x if x[1] >= y[1] else y for x, y in zip(ra, rb)]
+
+
 class PPRecognizer:
-    def __init__(self, model_dir, threads=4, batch=8):
+    def __init__(self, model_dir, threads=4, batch=8, flat=False):
+        self.flat = flat
         self.sess = session(os.path.join(model_dir, "inference.onnx"), threads)
         y = yaml.safe_load(open(os.path.join(model_dir, "inference.yml")))
         chars = y["PostProcess"]["character_dict"]
@@ -124,7 +168,10 @@ class PPRecognizer:
             for k, i in enumerate(idx):
                 c = crops[i]
                 nw = min(W, int(math.ceil(48 * c.shape[1] / c.shape[0])))
-                r = cv2.resize(c, (nw, 48)).astype(np.float32) / 255.0
+                r = cv2.resize(c, (nw, 48))
+                if self.flat:
+                    r = flatten_crop(r)
+                r = r.astype(np.float32) / 255.0
                 x[k, :, :, :nw] = ((r - 0.5) / 0.5).transpose(2, 0, 1)
             prob = self.sess.run(None, {"x": x})[0]
             for k, i in enumerate(idx):
