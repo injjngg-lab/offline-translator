@@ -2067,6 +2067,60 @@
      "unit": "MB"
     }
    }
+  },
+  {
+   "round": "D-013L-before",
+   "date": "2026-12-21",
+   "source": "host-asr-threads",
+   "commit": "",
+   "ref": null,
+   "wavs": "HAAS 自带+SenseVoice/Qwen3 日语示例 4 段（平均 11.9 秒）；Parakeet 英语 3 段（平均 34 秒）",
+   "metrics": {
+    "asr_haas_ms": {
+     "value": 1256.5,
+     "unit": "ms"
+    },
+    "asr_parakeet_ms": {
+     "value": 4600.5,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-013L",
+   "date": "2026-12-21",
+   "source": "host-asr-threads",
+   "commit": "",
+   "ref": null,
+   "wavs": "HAAS 自带+SenseVoice/Qwen3 日语示例 4 段（平均 11.9 秒）；Parakeet 英语 3 段（平均 34 秒）",
+   "metrics": {
+    "asr_haas_ms": {
+     "value": 914.8,
+     "unit": "ms"
+    },
+    "asr_parakeet_ms": {
+     "value": 3199.4,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-016A",
+   "date": "2026-12-22",
+   "source": "host echo_bench（中说英/中读 各 8 句×冷热×3 档，同机前后）",
+   "commit": "pending",
+   "ref": "delivery-log D-016A",
+   "wavs": null,
+   "metrics": {
+    "aec_ms_per_audio_s_before": {
+     "value": 30.06,
+     "unit": "ms"
+    },
+    "aec_ms_per_audio_s_after": {
+     "value": 20.57,
+     "unit": "ms"
+    }
+   }
   }
  ]
 }

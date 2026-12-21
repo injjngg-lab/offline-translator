@@ -159,7 +159,7 @@ def cmd_report(a):
                 rtf = f"{sum(r['asr_s'] for r in mr) / max(sum(r['audio_s'] for r in mr), 1e-9):.3f}" if mr else "—"
                 L.append(f"| {src} | {tag} | " + " | ".join(cells) + f" | {rtf} |")
         sc = [r for r in lr if r.get("scene")]
-        if sc:   # R57 按场景
+        if sc:   # R61 按场景
             import acoustics
             L += ["", "按场景（原口径，近讲 / 远讲）：", "", "| 场景 | " + " | ".join(tags) + " |", "|---|" + "---|" * len(tags)]
             for name in acoustics.SCENES:

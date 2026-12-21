@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.mt
 
+import com.offlinetranslator.app.i18n.tr
 import android.content.Context
 import com.offlinetranslator.app.core.DeviceProfile
 import com.offlinetranslator.app.core.Lang
@@ -96,6 +97,12 @@ class OfflineTranslator(
     private var vnxPath: String? = null
     /** 最近一句（最后一段）实际用的模型名，给“每句耗时”显示 */
     @Volatile var lastModel: String? = null
+
+    /** R60 文件翻译“准确优先”：这期间不交给 VoxNexus 快速小模型，一律混元（带上文）。调用方在 mtLock 里设、用完复位 */
+    @Volatile var preferQuality = false
+
+    /** R60：因为译文冒出原文没有的粗话而换模型重翻的段数（测试、诊断用） */
+    @Volatile var spillRetries = 0
         private set
     @Volatile private var cancelRequested = false
     /** 因内存不足/加载失败而暂时放弃的 7B 文件路径：到 [retryHighAt] 之前不再尝试，避免每句都重新检查、重复提示 */
@@ -129,7 +136,7 @@ class OfflineTranslator(
         val need = highTierNeedBytes(modelBytes, total)
         val low = DeviceProfile.lowMemory(ctx)
         return if (!low && avail + reclaimable >= need) null
-        else "手机当前可用内存约 ${DeviceProfile.formatGb(avail)}GB，高质量翻译模型需要约 ${DeviceProfile.formatGb(need)}GB"
+        else tr("手机当前可用内存约 {0}GB，高质量翻译模型需要约 {1}GB", DeviceProfile.formatGb(avail), DeviceProfile.formatGb(need))
     }
 
     private fun rejectHigh(path: String, reason: String, retryAfterMs: Long) {
@@ -170,26 +177,26 @@ class OfflineTranslator(
                         rejectedHighPath = null; fallbackReason = null; lastNotice = null
                         loadFastCompanion(std)
                         publish(high = true)
-                        if (recovered) onNotice("已换回高质量翻译模型（7B）")
+                        if (recovered) onNotice(tr("已换回高质量翻译模型（7B）"))
                         return
                     }
-                    rejectHigh(high.path, "高质量翻译模型加载失败（文件损坏或手机内存不足）", RETRY_AFTER_LOAD_FAILURE_MS)
-                    if (std == null) throw IOException("高质量翻译模型加载失败（文件损坏或手机内存不足），请关闭其他应用后重试，或在设置里改用标准档")
-                    notifyOnce("高质量翻译模型加载失败（文件损坏或手机内存不足），已改用标准翻译模型（1.8B）")
+                    rejectHigh(high.path, tr("高质量翻译模型加载失败（文件损坏或手机内存不足）"), RETRY_AFTER_LOAD_FAILURE_MS)
+                    if (std == null) throw IOException(tr("高质量翻译模型加载失败（文件损坏或手机内存不足），请关闭其他应用后重试，或在设置里改用标准档"))
+                    notifyOnce(tr("高质量翻译模型加载失败（文件损坏或手机内存不足），已改用标准翻译模型（1.8B）"))
                 } else {
                     rejectHigh(high.path, shortage, RETRY_AFTER_SHORTAGE_MS)
-                    if (std == null) throw IOException("$shortage。请关闭其他应用后重试，或在设置里改用标准档并下载标准翻译模型")
-                    notifyOnce("$shortage，已改用标准翻译模型（1.8B），稍后会自动再试", key = "shortage")
+                    if (std == null) throw IOException(tr("{0}。请关闭其他应用后重试，或在设置里改用标准档并下载标准翻译模型", shortage))
+                    notifyOnce(tr("{0}，已改用标准翻译模型（1.8B），稍后会自动再试", shortage), key = "shortage")
                 }
             } else if (high == null) {
-                if (std == null) throw IOException("缺少高质量离线翻译模型，请到“模型管理”下载或导入")
-                fallbackReason = "高质量翻译模型（7B）尚未下载"
-                notifyOnce("高质量翻译模型（7B）尚未下载，暂用标准翻译模型（1.8B）")
+                if (std == null) throw IOException(tr("缺少高质量离线翻译模型，请到“模型管理”下载或导入"))
+                fallbackReason = tr("高质量翻译模型（7B）尚未下载")
+                notifyOnce(tr("高质量翻译模型（7B）尚未下载，暂用标准翻译模型（1.8B）"))
             }
             // 走到这里：退回 1.8B（主模型就是 1.8B，不需要另外留一个）
             releaseFast()
             try {
-                loadOrThrow(std ?: throw IOException("缺少标准离线翻译模型，请到“模型管理”下载或导入"))
+                loadOrThrow(std ?: throw IOException(tr("缺少标准离线翻译模型，请到“模型管理”下载或导入")))
             } finally {
                 publish(high = false)
             }
@@ -201,8 +208,8 @@ class OfflineTranslator(
         lastNotice = null
         releaseFast()
         try {
-            if (!models.isInstalled(stdPack)) throw IOException("缺少离线翻译模型，请到“模型管理”下载或导入")
-            val file = ggufOf(stdPack) ?: throw IOException("离线翻译模型文件不完整")
+            if (!models.isInstalled(stdPack)) throw IOException(tr("缺少离线翻译模型，请到“模型管理”下载或导入"))
+            val file = ggufOf(stdPack) ?: throw IOException(tr("离线翻译模型文件不完整"))
             loadOrThrow(file)
         } finally {
             publish(high = false)
@@ -372,6 +379,7 @@ class OfflineTranslator(
      * 本来就由 1.8B 翻（标准档，或高质量档的普通短句；7B 翻的照旧给 7B）。
      */
     private fun vnxEligible(piece: String, from: Lang, to: Lang, adult: Boolean): Boolean {
+        if (preferQuality) return false
         val dir = "${from.code}-${to.code}"
         if (dir !in ModelCatalog.VNX_DIRECTIONS) return false
         // D-021：成人口语微调版在这几个方向的成人句上不输 1.8B 带术语表（盲测），成人语境也交给它
@@ -428,7 +436,7 @@ class OfflineTranslator(
     }
 
     private fun loadOrThrow(file: File) {
-        if (!load(file)) throw IOException("离线翻译模型加载失败（文件损坏或手机内存不足）")
+        if (!load(file)) throw IOException(tr("离线翻译模型加载失败（文件损坏或手机内存不足）"))
     }
 
     /**
@@ -649,6 +657,22 @@ class OfflineTranslator(
                 }
                 // 老挝语专用模型偶尔给空/原样返回（第 2 批复测 2766 句里 5 句）：换混元重翻
                 if (gate?.wrong != true && h != 0L && h == loHandle && !cancelRequested && unusable(raw, piece)) raw = stream(mainFor(piece, from, adult))
+                // R60（用户 12-21 截图“下午跟你一搞就完了”→“I'll fuck you this afternoon”）：不在成人语境时，
+                // 译文冒出原文里没有的粗话/性词（OutputSpill，同 added toxicity 检查）→ 换另一个模型再翻一遍，挑外溢少的
+                if (!adult && gate?.wrong != true && !cancelRequested &&
+                    OutputSpill.spilled(raw, piece, from.code, to.code, TermGlossary.current?.isAdult(piece, from) == true)
+                ) {
+                    spillRetries++
+                    val viaVnx = if (fastOut == null && !refined) vnxTranslate(piece, from, to, adult) { !cancelRequested } else null
+                    val alt = viaVnx ?: run {
+                        val h2 = if (fastOut != null || refined) pick(piece, from, to, adult) else (if (h != 0L) h else pick(piece, from, to, adult))
+                        if (h2 == 0L) "" else LlamaBridge.nativeGenerate(h2, promptFor(h2, piece, from, to, adult, history, lead), maxTokens, null).trim()
+                    }
+                    if (alt.isNotEmpty() && !unusable(alt, piece)) {
+                        val chosen = OutputSpill.better(raw, alt, to.code)
+                        if (chosen !== raw) { raw = chosen; refined = true }
+                    }
+                }
                 if (index == 0 && gate != null && !gate.settle(onPartial0)) return null
                 if (job?.isActive == false) throw kotlinx.coroutines.CancellationException()
                 val out = if (tidyOut) SpeechSegmenter.polish(raw, piece, from.code, to.code, sole = pieces.size == 1) else raw
@@ -843,12 +867,16 @@ class OfflineTranslator(
          */
         fun unusable(out: String, src: String): Boolean {
             if (out.isBlank() || out.trim() == src.trim()) return true
+            // 小模型偶尔“卡带”：同一小段反复几十遍（实测 VoxNexus 成人微调版把“爱爱明明明明明天…”翻成 Aifififi…），原文里没有这种重复才算
+            if (STUCK.containsMatchIn(out) && !STUCK.containsMatchIn(src)) return true
             if (out.contains("<｜hy_") || out.contains("<start_of_turn>") || out.contains("<end_of_turn>")) return true
             val rest = out.replace(TEMPLATE_TOKEN, "").replace(INVISIBLE, "")
             return rest.none { it.isLetterOrDigit() }
         }
 
         private val TEMPLATE_TOKEN = Regex("<[^<>\\n]{0,24}>")
+        /** 1–4 个字符的一小段连着重复 12 遍以上 */
+        private val STUCK = Regex("(.{1,4}?)\\1{11,}")
         private val INVISIBLE = Regex("[\\u200b-\\u200f\\ufeff]")
 
         private fun basePrompt(text: String, from: Lang, to: Lang): String =
@@ -909,7 +937,7 @@ class OnlineTranslator(private val settings: Settings) : Translator {
             withTimeout(settings.onlineTimeoutMs) { first.await() }
         } catch (e: TimeoutCancellationException) {
             work.cancel()
-            throw IOException("联网翻译超时")
+            throw IOException(tr("联网翻译超时"))
         }
         work.await()
     }
@@ -976,7 +1004,7 @@ class OnlineTranslator(private val settings: Settings) : Translator {
                 .build()
             parseContent(http.newCall(req).await())
         }
-        raw.trim().ifEmpty { throw IOException("没有得到摘要，请再试一次") }
+        raw.trim().ifEmpty { throw IOException(tr("没有得到摘要，请再试一次")) }
     }
 
     /** 测试连接，返回一句译文或抛出带原因的异常 */
@@ -1133,7 +1161,7 @@ private suspend fun okhttp3.Call.awaitStream(
         override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) {
             try {
                 response.use { resp ->
-                    val body = resp.body ?: throw IOException("大模型接口没有返回内容")
+                    val body = resp.body ?: throw IOException(tr("大模型接口没有返回内容"))
                     if (!resp.isSuccessful) {
                         throw IOException(OnlineErrors.describe(resp.code, body.string()))
                     }

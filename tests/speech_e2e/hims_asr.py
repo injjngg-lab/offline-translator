@@ -169,6 +169,13 @@ cand("funasr-nano", ["zh", "ja"], "funasr_nano", "k2:sherpa-onnx-funasr-nano-int
      "FunASR-Nano int8 2025-12-30（842 MB，LLM 解码）")
 # D-009L（12-17 R35：英语日常口语先攻 1%，用户定语言顺序 英>越>泰>老挝>日>韩>印地）：英语再找更强的离线模型，
 # Cohere Transcribe（2B，FastConformer 编码 + Transformer 解码，14 语含中英日韩越，Apache-2.0，sherpa 2.0.4 自带接口）
+# 12-21 模型排查线（PR #66）：Cohere Transcribe 2.0（12-07，2B）/2.0 Nano（450M），阿拉伯语测过，中英日韩越没测；
+# 用 sherpa 2.0.4 能读的 v1 接口包（阿拉伯语线同款）。慢，只当高质量档/吵时候选；长段可能截断（阿拉伯线 CohereCap）
+_C2L = ["en", "zh", "ja", "ko", "vi"]
+cand("cohere2", _C2L, "cohere", "hf:sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8", {l: l for l in _C2L},
+     "Cohere Transcribe 2.0（2B int8，sakurasui v1 接口包，Apache-2.0）")
+cand("cohere2-nano", _C2L, "cohere", "hf:Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8", {l: l for l in _C2L},
+     "Cohere Transcribe 2.0 Nano（450M int8，Sporer v1 接口包）")
 cand("cohere14", ["en", "zh", "ja", "ko", "vi"], "cohere", "k2:sherpa-onnx-cohere-transcribe-14-lang-int8-2026-04-01",
      {"en": "en", "zh": "zh", "ja": "ja", "ko": "ko", "vi": "vi"}, "Cohere Transcribe 03-2026 int8（2B，14 语，2.6 GB）")
 # D-009L（12-17 17:41 用户问“large-v3 适合这个项目的版本有吗”）：完整 large-v3（1.55B、32 层解码）手机上太慢不测；
@@ -322,6 +329,10 @@ cand("pk110m-nemo-en", ["en"], "nemo_tdt", "nemo-hf:nvidia/parakeet-tdt_ctc-110m
 for _t in ("smoke6", "r1", "r2"):
     cand(f"pk110m-ft-{_t}-en", ["en"], "nemo_tdt", f"nemo-rel:kaggle-ft/en110-{_t}-en110-{_t}.nemo", {"en": "en"},
          f"Parakeet 110M Kaggle 带噪+口语微调（{_t}）", head="tdt")
+# 12-21 用户问“HAAS v1.5 是不是有这个，我们有测试过吗”：third-intelligence/Haas-ja-v1.5（629M，FastConformer + TDT，
+# 自报 asr-ja-bench 6.00→5.11%、噪声集 6.07→5.07%，Apache-2.0），第三方 sherpa int8 转换（encoder 839 MB，feature_dim 128，只有逐字模式）
+cand("haas15-ja", ["ja"], "nemo_tdt", "hf:sakurasui/Haas-ja-v1.5-sherpa-onnx-int8", {"ja": "ja"},
+     "HAAS 日语 v1.5（第三方 sherpa int8 转换，对照 App 现用 v1.0）", inc=ZIP_INC, feat=128)
 cand("pk-ultra-en", ["en"], "nemo_tdt", "hf:csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-ultra-int8", {"en": "en"},
      "Parakeet Ultra（moondream 在 v3 上继续训，作者说每个集都比原版好，0.6B int8；参照：比标准档慢）", inc=ZIP_INC)
 cand("pk-unified-en", ["en"], "nemo_tdt", "hf:csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming", {"en": "en"},

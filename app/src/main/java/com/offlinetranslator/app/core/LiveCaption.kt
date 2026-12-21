@@ -119,6 +119,17 @@ object LiveCaption {
         }
     }
 
+    private val FILLERS = Regex("""(?i)(^|[\s,.;!?])(?:uh+|um+|uhm+|erm+|hmm+|mm+|ah+)(?=[\s,.;!?]|$)[,.]?""")
+
+    /** 英语口头填充词（uh、um、hmm…）不上字幕，同 live_caption.drop_fillers */
+    fun dropFillers(text: String, lang: String): String {
+        if (lang != "en") return text
+        var t = text
+        repeat(3) { t = FILLERS.replace(t) { m -> m.groupValues[1] } }
+        t = t.replace(Regex("\\s{2,}"), " ").replace(Regex("^[\\s,.]+"), "").trim()
+        return if (t.any { it.isLetterOrDigit() }) t else ""
+    }
+
     /** 显示宽度：中日韩全角字 2，上下附加符号 0，其余 1（同 Python unicodedata.east_asian_width 的 W/F） */
     fun charWidth(cp: Int): Int = when {
         Character.getType(cp).toByte() == Character.NON_SPACING_MARK ||
@@ -173,5 +184,13 @@ object LiveCaption {
         }
         if (cur.isNotBlank()) lines.add(cur.trimEnd())
         return lines.takeLast(maxLines)
+    }
+
+    /** 定稿太碎（中日泰老 ≤4 字、其他 ≤2 词），且不是问句：先不单独成行，并到下一句前面（live_caption.py is_fragment） */
+    fun isFragment(text: String?, lang: String): Boolean {
+        val t = text.orEmpty().trim()
+        if (t.isEmpty() || t.last() == '?' || t.last() == '？') return false
+        val n = tokens(t, lang).count { key(it).isNotEmpty() }
+        return n in 1..(if (lang in CHAR_LANGS) 4 else 2)
     }
 }

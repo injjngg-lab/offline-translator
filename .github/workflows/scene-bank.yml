@@ -1,5 +1,5 @@
-name: 场景噪声库（R57：机场/商场/车站/公交/地铁）
-# D-001Q / R57：scene_bank.py 从 TUT Urban Acoustic Scenes 2018（HF 转存）取实录，打包 scene-bank.tar.gz 传 release speech-e2e。
+name: 场景噪声库（R61：机场/商场/车站/公交/地铁）
+# D-001Q / R61：scene_bank.py 从 TUT Urban Acoustic Scenes 2018（HF 转存）取实录，打包 scene-bank.tar.gz 传 release speech-e2e。
 on:
   workflow_dispatch:
   push:

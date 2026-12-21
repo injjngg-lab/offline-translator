@@ -38,7 +38,7 @@ CONDITIONS = ("clean", "phone", "noisy")
 EXTRA_CONDITIONS = ("close", "muffled", "room", "whisper")   # D-011 第 6 项：卧室里的三种 + D-014 耳语（默认不跑）
 # D-001Q（12-22，线程“排查中英识别为什么差并改进”）：按真实用法量的两种条件（点名才跑，原来三种条件一个数都不变）
 USAGE_CONDITIONS = ("near", "far", "phone_noecho", "scene_near", "scene_far")
-# R57（12-22 用户：“有时候在公交车，火车站，地铁，机场，餐厅，商场等环境”）：按场景取实录噪声。
+# R61（12-22 用户：“有时候在公交车，火车站，地铁，机场，餐厅，商场等环境”）：按场景取实录噪声。
 # 每个场景 = [(噪声库, 类别, 来源前缀)]；noise-bank（NOISE_BANK）+ 场景库（SCENE_BANK，scene_bank.py，TUT 2018）。
 # 车站、机场再叠广播声（pa_speaker + 大厅混响）。每句按 id 轮换场景，scene_near / scene_far 的距离和信噪比同 near / far。
 SCENES = {
@@ -632,7 +632,7 @@ def _apply_near(wav, key, pool, nb, lead, trail, far=False):
 
 
 def _apply_scene(wav, key, pool, nb, lead, trail, far=False):
-    """R57 场景实录：同 near/far 的距离、混响、信噪比，噪声换成该场景的实录；车站/机场 60% 的句子再叠广播
+    """R61 场景实录：同 near/far 的距离、混响、信噪比，噪声换成该场景的实录；车站/机场 60% 的句子再叠广播
     （同语种另一段录音经广播喇叭 + 大厅混响，响度和场景底噪相当，−3～+3 dB）。场景素材缺了退回 babble 并记下。"""
     rng = _rng(key, ("scene_far" if far else "scene_near") + "|real")
     scene = scene_plan(key)

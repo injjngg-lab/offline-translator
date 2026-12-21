@@ -276,6 +276,7 @@ def cmd_asr(a):
                 if qcfg and qcfg[0] in recs and os.environ.get("E2E_QUIET_SWEEP") == "1":
                     # 找门槛用：每段两个模型都识别一遍，记下信噪比，事后离线扫门槛（不计入识别耗时）
                     sweep = {"snr": [ac.estimate_snr(s) for s in segs_raw],
+                             "lv": [ac.estimate_levels(s) for s in segs_raw],   # D-012L：（说话电平, 底噪）dBFS
                              "base": [ac.post(ac.decode(recs[pack], s)[0], lang, pack, ctx_hot.get(it["id"], False)) for s in segs],
                              "quiet": [ac.post(ac.decode(recs[qcfg[0]], s)[0], lang, qcfg[0], ctx_hot.get(it["id"], False)) for s in segs]}
                 texts = [ac.post(x_, lang, u, ctx_hot.get(it["id"], False)) for x_, u in zip(raws, used)]
@@ -636,11 +637,11 @@ def cmd_score(a):
                         s.setdefault("asr_grade", {}).setdefault(t, {}).setdefault(gr, {})[c] = m
                     cells.append(f"{m['err']}" if m else "—")
                 L.append(f"| {refgrade.GRADE_ZH[gr]} | {len([r for r in sel if r['cond'] == conds[0]])} | " + " | ".join(cells) + " |")
-            # R57 按场景（公交/地铁/车站/机场/餐厅/商场）× 近讲/远讲（scene_near / scene_far 条件）
+            # R61 按场景（公交/地铁/车站/机场/餐厅/商场）× 近讲/远讲（scene_near / scene_far 条件）
             sc = [r for r in rt if r["cond"] in ("scene_near", "scene_far") and r.get("scene")]
             if sc:
                 import acoustics
-                L += ["", "按场景（R57；实录噪声，近讲 10–20 dB、远讲 5–15 dB；车站/机场六成句子叠广播；原口径 / 业界口径，括号内句数）：", "",
+                L += ["", "按场景（R61；实录噪声，近讲 10–20 dB、远讲 5–15 dB；车站/机场六成句子叠广播；原口径 / 业界口径，括号内句数）：", "",
                       "| 场景 | 近讲 | 远讲 |", "|---|---|---|"]
                 for name in list(acoustics.SCENES) + ["全部"]:
                     cells = []

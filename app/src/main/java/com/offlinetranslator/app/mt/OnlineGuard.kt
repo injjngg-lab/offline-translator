@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.mt
 
+import com.offlinetranslator.app.i18n.tr
 import java.io.IOException
 
 /**
@@ -7,7 +8,7 @@ import java.io.IOException
  * 被认成拒译时由调用方改用离线译文（离线模型 Hy-MT3 实测 18 句成人句子都不拒译）。
  */
 object OnlineGuard {
-    class RefusedException : IOException("联网模型拒绝翻译这句，已改用离线翻译")
+    class RefusedException : IOException(tr("联网模型拒绝翻译这句，已改用离线翻译"))
 
     /** 去掉部分模型（Qwen3 等）开头输出的 <think>…</think>；思考还没结束时返回空串（先不显示） */
     fun stripThink(s: String): String {

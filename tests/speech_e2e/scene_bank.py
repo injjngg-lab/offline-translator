@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""场景噪声库（D-001Q / R57，12-22 用户：“有时候在公交车，火车站，地铁，机场，餐厅，商场等环境”）。
+"""场景噪声库（D-001Q / R61，12-22 用户：“有时候在公交车，火车站，地铁，机场，餐厅，商场等环境”）。
 
 现有 noise-bank（noise_bank.py）有公交（DEMAND TBUS、CHiME-3 BUS）、地铁（DEMAND TMETRO）、车站（DEMAND PSTATION）、
 餐厅（DEMAND PRESTO/PCAFETER/SCAFE、CHiME-3 CAF）的实录，**缺机场和商场**。这里补 TUT Urban Acoustic Scenes 2018

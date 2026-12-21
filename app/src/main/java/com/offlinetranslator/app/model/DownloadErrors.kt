@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.model
 
+import com.offlinetranslator.app.i18n.tr
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -29,22 +30,22 @@ object DownloadErrors {
     }
 
     fun friendly(e: Throwable): String {
-        if (isNoSpace(e)) return "手机存储空间不足，请清理出空间后再下载"
+        if (isNoSpace(e)) return tr("手机存储空间不足，请清理出空间后再下载")
         return when (e) {
             is HttpStatusException -> when (e.code) {
-                404, 410 -> "下载地址已失效（服务器上找不到这个文件）"
-                401, 403, 451 -> "下载源拒绝访问（HTTP ${e.code}），可能是所在地区限制"
-                416 -> "断点续传位置无效，将重新下载"
-                429 -> "下载源繁忙，请求太频繁"
-                else -> if (e.code >= 500) "下载源服务器暂时出错（HTTP ${e.code}）" else "下载失败（HTTP ${e.code}）"
+                404, 410 -> tr("下载地址已失效（服务器上找不到这个文件）")
+                401, 403, 451 -> tr("下载源拒绝访问（HTTP {0}），可能是所在地区限制", e.code)
+                416 -> tr("断点续传位置无效，将重新下载")
+                429 -> tr("下载源繁忙，请求太频繁")
+                else -> if (e.code >= 500) tr("下载源服务器暂时出错（HTTP {0}）", e.code) else tr("下载失败（HTTP {0}）", e.code)
             }
-            is UnknownHostException -> "连不上下载服务器（可能断网或域名无法解析）"
-            is SocketTimeoutException, is InterruptedIOException -> "网络太慢，连接超时"
-            is SSLException -> "安全连接中断"
-            is ConnectException, is NoRouteToHostException -> "连不上下载服务器"
+            is UnknownHostException -> tr("连不上下载服务器（可能断网或域名无法解析）")
+            is SocketTimeoutException, is InterruptedIOException -> tr("网络太慢，连接超时")
+            is SSLException -> tr("安全连接中断")
+            is ConnectException, is NoRouteToHostException -> tr("连不上下载服务器")
             // “Software caused connection abort”“Connection reset”等：常见于切换网络、锁屏或系统省电掐断连接
-            is SocketException, is EOFException -> "网络连接中断"
-            else -> e.cause?.let { friendly(it) } ?: (e.message?.takeIf { it.any { c -> c.code > 127 } } ?: "下载失败")
+            is SocketException, is EOFException -> tr("网络连接中断")
+            else -> e.cause?.let { friendly(it) } ?: (e.message?.takeIf { com.offlinetranslator.app.i18n.L10n.looksFriendly(it) } ?: tr("下载失败"))
         }
     }
 

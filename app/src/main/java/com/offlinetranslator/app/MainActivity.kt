@@ -1,5 +1,7 @@
 package com.offlinetranslator.app
 
+import com.offlinetranslator.app.i18n.tr
+
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
@@ -139,6 +141,7 @@ class MainActivity : ComponentActivity() {
                             launch = pendingLaunch,
                             onLaunchConsumed = { pendingLaunch = null },
                             onOpenFile = { app.controller.stopListening(); fileUri = null; screen = Screen.FILE },
+                            onOpenCaption = { app.controller.stopListening(); openCaption() },
                         )
                         Screen.MODELS -> Box(pageInsets) {
                             ModelsScreen(app.controller, onBack = {
@@ -193,8 +196,30 @@ class MainActivity : ComponentActivity() {
         return intent.getParcelableExtra(android.content.Intent.EXTRA_STREAM) as? android.net.Uri
     }
 
+    /** R55 V1：一键开视频/歌曲实时字幕（悬浮窗） */
+    private fun openCaption() {
+        val app = application as TranslatorApp
+        val toast = { t: String -> android.widget.Toast.makeText(this, t, android.widget.Toast.LENGTH_LONG).show() }
+        if (app.controller.vadModelPath() == null) { toast(tr("请先到“模型管理”下载语音识别模型")); return }
+        when (com.offlinetranslator.app.media.CaptionLauncher.start(this)) {
+            com.offlinetranslator.app.media.CaptionLauncher.Result.NEED_OVERLAY ->
+                toast(tr("请打开“显示在其他应用上层”，返回后字幕会自动开始"))
+            com.offlinetranslator.app.media.CaptionLauncher.Result.ALREADY_ON -> toast(tr("字幕已经开着：点字幕右上角 × 关掉"))
+            com.offlinetranslator.app.media.CaptionLauncher.Result.UNSUPPORTED -> toast(tr("这台手机系统版本太低（需要安卓 10 以上），不能录其他软件的声音"))
+            com.offlinetranslator.app.media.CaptionLauncher.Result.STARTED ->
+                toast(tr("在系统框里点“开始”，然后去播放视频或歌曲，字幕会浮在上面"))
+        }
+    }
+
+    /** 界面语言（R57）：系统设置里给本应用换语言时不重建页面，这里跟着换 */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        com.offlinetranslator.app.i18n.UiLocale.onConfigurationChanged(this, (application as TranslatorApp).settings)
+    }
+
     override fun onStart() {
         super.onStart()
+        com.offlinetranslator.app.media.CaptionLauncher.resumePending(this)
         ContinueNotice.cancel(this)
         (application as TranslatorApp).controller.uiVisible = true
     }
