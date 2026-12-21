@@ -178,6 +178,15 @@
 - 卡点与续做位置：无。
 - 用户验收：待反馈。
 
+## D-014L 2026-12-21 · 普通话高质量档提准：安静时也用 Qwen3-ASR，再试不量化导出（增强六语识别与中文互译 / claude/project-thread-t4vosp）
+- 对应要求：R56★（中英重中之重）、3b（高质量档可为准确慢一些）、R32★、R38、R29。
+- 依据：中英识别线拆因（release speech-e2e qwen17-d001q-q06ab-*，同 d011l-zh-noisy2 句子）——高质量档干净句 2235/2447 因安静（≥25 dB）切到 SenseVoice，真人干净 10.2% vs 全用 Qwen3 int8 8.2%；int8 量化本身比 float32 干净差 1.4、嘈杂差 4.3（口音/方言最伤）。
+- 通过条件：
+  1. 高质量档普通话不再因安静切 SenseVoice（ZH_HIGH_QUIET_SNR_DB=正无穷，App 与 app_chain 一致），整链路真人干净错误率 ≤ 8.5%、外放/嘈杂不升，翻译 COMET 不降。
+  2. 量出每句识别耗时（干净句 SenseVoice→Qwen3 变慢多少），写进 perf.json；变慢要在 3b 允许范围（高质量档）。
+  3. 下一步：Qwen3-ASR 0.6B fp16（或编码器 fp16+解码器 int8）sherpa 导出，同集比准确率和速度，过关再接。
+- 必须过的门禁：check_gates.py（G-mirror、G-speech-e2e、G-lang、G-perf、G-apk）。
+
 ## D-013L 2026-12-21 · 六语识别与中文互译第八轮：快的先做——日语/英语高质量档识别提速、越/泰识别候选小子集筛（增强六语识别与中文互译 / claude/project-thread-t4vosp）
 - 对应要求：R29（每轮提速）、R56★（只做普通话↔英越泰老日韩，快的先做）、R32★、R38（公平对比）。
 - 通过条件：

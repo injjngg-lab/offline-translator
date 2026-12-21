@@ -252,8 +252,10 @@ object ModelCatalog {
      * 普通话高质量档：这段录音估出信噪比不低于它就用 SenseVoice（快），更吵或估不出用 Qwen3-ASR（D-011L）。
      * 门槛 25 dB：干净录音信噪比中位约 42、外放 21、嘈杂 14；真人 9.47/23.27/36.61%（全 Qwen3 8.27/22.83/36.28、全 SenseVoice 9.76/24.83/37.96）。
      * 和 tests/speech_e2e/app_chain.QUIET_TIER（("zh", "high")）一致。
+     * D-014L（12-21）关掉安静切换（正无穷 = 永远用 Qwen3）：中英识别线拆因（speech-e2e qwen17-d001q-q06ab）——
+     * 高质量档干净句 2235/2447 走了 SenseVoice，真人干净 10.2% vs 全 Qwen3 8.2%；用户 12-21 16:10 允许高质量档为准确慢一些（3b）。
      */
-    const val ZH_HIGH_QUIET_SNR_DB = 25.0
+    const val ZH_HIGH_QUIET_SNR_DB = Double.POSITIVE_INFINITY
 
     /**
      * 英语标准档识别的选法（用户 12-18：“做成可选的，或者自动切换”，设置里也要手动开关）：

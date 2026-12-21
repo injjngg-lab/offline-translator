@@ -101,7 +101,8 @@ if os.environ.get("E2E_EN_FAST", "auto") == "auto":
     QUIET_TIER[("en", "standard")] = ("voxnexus-en", EN_FAST_MIN_SNR_DB)
 # D-011L：普通话高质量档 Qwen3-ASR（每种条件都比 SenseVoice 准，慢 6.5 倍），录音安静（≥25 dB）时用 SenseVoice 省时间
 # （d011l-zh-noisy 扫门槛：真人 9.47/23.27/36.61 vs 全 Qwen3 8.27/22.83/36.28、全 SenseVoice 9.76/24.83/37.96）。App: ModelCatalog.ZH_HIGH_QUIET_SNR_DB
-ZH_HIGH_QUIET_SNR_DB = 25.0
+# D-014L：关掉安静切换（拆因：干净句九成走了 SenseVoice，真人干净 10.2 vs 全 Qwen3 8.2），E2E_QUIET=zh:high=<SenseVoice 包名>@25 可复现旧行为
+ZH_HIGH_QUIET_SNR_DB = float("inf")
 QUIET_TIER[("zh", "high")] = (M_SENSEVOICE, ZH_HIGH_QUIET_SNR_DB)
 for _kv in filter(None, os.environ.get("E2E_QUIET", "").split(",")):
     _l, _m = _kv.split(":", 1)

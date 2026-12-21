@@ -122,7 +122,7 @@ class SpeechRecognizer(
      * 普通话高质量档吵用 Qwen3-ASR、安静用 SenseVoice（D-011L）。其他情况、或 SenseVoice 没下载时原样返回 [pack]。
      */
     private fun routed(lang: Lang, orig: FloatArray, pack: ModelPack): ModelPack {
-        // 普通话高质量档（D-011L）：Qwen3-ASR 处处更准但慢，录音安静时用 SenseVoice
+        // 普通话高质量档（D-011L）：Qwen3-ASR 处处更准但慢，录音安静时用 SenseVoice；D-014L 门槛设为正无穷，等于一直用 Qwen3
         if (lang == Lang.ZH && tier() == QualityTier.HIGH && pack.id == ModelCatalog.ASR_KO_QWEN3.id) {
             if (!models.isInstalled(ModelCatalog.ASR_SENSEVOICE)) return pack
             val snr = AudioSnr.estimate(orig) ?: return pack

@@ -56,7 +56,7 @@ class ModelCatalogTest {
         val h = QualityTier.HIGH
         // D-011L：普通话高质量档 Qwen3-ASR（吵时用，安静时 SpeechRecognizer 换 SenseVoice，门槛 25 dB）
         assertEquals(ModelCatalog.ASR_KO_QWEN3, ModelCatalog.asrPackFor(Lang.ZH, h))
-        assertEquals(25.0, ModelCatalog.ZH_HIGH_QUIET_SNR_DB, 0.0)
+        assertTrue("D-014L 普通话高质量档不再因安静切 SenseVoice", ModelCatalog.ZH_HIGH_QUIET_SNR_DB.isInfinite())
         assertEquals(22.0, ModelCatalog.QUIET_SNR_DB, 0.0)   // D-012L 老挝安静门槛，和 app_chain.QUIET_SNR_DB 一致
         // D-002E：英语高质量档 Parakeet Unified 0.6B（每种条件都好过 v2），标准档吵时也用它
         assertEquals(ModelCatalog.ASR_EN_UNIFIED, ModelCatalog.asrPackFor(Lang.EN, h))
