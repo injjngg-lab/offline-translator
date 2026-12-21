@@ -34,6 +34,7 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
     private lateinit var trView: TextView
     private lateinit var srcView: TextView
     private lateinit var params: WindowManager.LayoutParams
+    private var showSource = true
 
     val shown: Boolean get() = root != null
 
@@ -43,6 +44,7 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
         if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(ctx)) return false
         val dp = { v: Float -> TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, ctx.resources.displayMetrics) }
         val size = prefs.getFloat(KEY_SIZE, 18f)
+        showSource = prefs.getBoolean(KEY_SHOW_SRC, true)
         trView = TextView(ctx).apply {
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
@@ -135,7 +137,7 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
             sb.append(last.original)
         }
         srcView.text = sb
-        srcView.visibility = if (sb.isEmpty()) View.GONE else View.VISIBLE
+        srcView.visibility = if (sb.isEmpty() || !showSource) View.GONE else View.VISIBLE
         r.visibility = View.VISIBLE
     }
 
@@ -157,5 +159,6 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
         const val KEY_Y = "y"
         const val KEY_SIZE = "textSize"
         const val KEY_BG = "bgAlpha"
+        const val KEY_SHOW_SRC = "showSource"
     }
 }
