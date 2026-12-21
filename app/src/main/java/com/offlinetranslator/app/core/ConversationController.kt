@@ -114,6 +114,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         const val TAP_MAX_MS = 350L
         /** 按住说话松手后再录这么久才结束收音：松手常比最后一个字的尾音快一点 */
         const val PTT_TAIL_MS = 250L
+        /** 停止收音交出的最后半句比提前那段最多长这么多（没满的停顿 1 秒 + 松手补录 + 余量）时，才当成“只多了安静”（D-002H） */
+        const val MAX_RELEASE_EXTRA_SECONDS = 2.0f
 
         /** 朗读被压着时，多久看一次“用户说完了没有” */
         private const val HOLD_POLL_MS = 200L
@@ -954,7 +956,14 @@ class ConversationController(context: Context, val settings: Settings, val model
         // 一口气说太长被硬切成两段时用户其实还在说，状态也保持不变。
         // 太短的多半是咳嗽、碰撞声，直接丢弃
         if (samples.size < AudioCapture.SAMPLE_RATE * MIN_SEGMENT_SECONDS) { clearPreview(); return }
-        enqueue(side, samples, carry = takePreview(side))
+        // D-002H：停止收音（按住说话松手、点一下结束）交出的最后半句 = 提前那段 + 一截安静时，截到提前那段一样长，
+        // 提前识别/翻译的结果就能直接用（省一次识别，而且和停顿满了正式切句的结果一致）
+        val e = early
+        val c = capture
+        val trimmed = if (e != null && c != null && e.side == side) {
+            SpeechHold.trimToEarly(samples, e.audio, c.speechSinceEarly, (AudioCapture.SAMPLE_RATE * MAX_RELEASE_EXTRA_SECONDS).toInt())
+        } else null
+        enqueue(side, trimmed ?: samples, carry = takePreview(side))
     }
 
     private fun enqueue(side: Side?, samples: FloatArray, more: List<FloatArray> = emptyList(), carry: Long? = null) {

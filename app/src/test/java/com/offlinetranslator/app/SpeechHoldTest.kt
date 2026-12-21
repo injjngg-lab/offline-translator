@@ -5,6 +5,8 @@ import com.offlinetranslator.app.core.SpeechHold
 import com.offlinetranslator.app.core.SpeechHold.Decision
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -127,5 +129,25 @@ class SpeechHoldTest {
         assertEquals("I went home, and slept", SpeechHold.join("I went home.", "and slept", Lang.EN))
         // 中文不受影响
         assertEquals("今天天气很好，天气预报说明天下雨", SpeechHold.join("今天天气很好", "天气预报说明天下雨", Lang.ZH))
+    }
+
+    /** D-002H：停止收音交出的最后半句 = 提前那段 + 安静 → 截成提前那段；多了说话、不是前缀、太长就不截 */
+    @Test
+    fun trimToEarlyOnlyWhenTailIsSilence() {
+        val early = FloatArray(1600) { (it % 7) * 0.01f }
+        val tail = FloatArray(800)
+        val whole = early + tail
+        assertSame(early, SpeechHold.trimToEarly(whole, early, speechSinceEarly = false, maxExtraSamples = 1000))
+        // 提前切句后又听到说话：多出来的不是安静
+        assertNull(SpeechHold.trimToEarly(whole, early, speechSinceEarly = true, maxExtraSamples = 1000))
+        // 多出来的太长（超过没满的停顿 + 补录）
+        assertNull(SpeechHold.trimToEarly(whole, early, speechSinceEarly = false, maxExtraSamples = 500))
+        // 起点不同（不是前缀）
+        val other = FloatArray(1600) { (it % 5) * 0.01f } + tail
+        assertNull(SpeechHold.trimToEarly(other, early, speechSinceEarly = false, maxExtraSamples = 1000))
+        // 正式那段和提前那段一样长（停顿满了正式切句）：不用截，走原来的逐采样比对
+        assertNull(SpeechHold.trimToEarly(early.copyOf(), early, speechSinceEarly = false, maxExtraSamples = 1000))
+        // 正式那段更短：不截
+        assertNull(SpeechHold.trimToEarly(early.copyOf(1000), early, speechSinceEarly = false, maxExtraSamples = 1000))
     }
 }
