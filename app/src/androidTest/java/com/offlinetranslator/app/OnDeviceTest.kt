@@ -698,6 +698,36 @@ class OnDeviceTest {
             c.showDemoMessages(if (name.contains("chat")) demo else emptyList())
             ActivityScenario.launch(MainActivity::class.java).use { shot(name) }
         }
+        // D-002H（用户没空真机，截图看文案和布局）：按住说话按着时、连续对话听着时 两种状态
+        app.settings.flipPartner = false
+        app.settings.autoDetect = false
+        c.showDemoMessages(demo)
+        ActivityScenario.launch(MainActivity::class.java).use { sc ->
+            sc.onActivity { c.pressStart(Side.ME) }
+            Thread.sleep(800)
+            shot("9-self-holding")
+            sc.onActivity { c.pressEnd(Side.ME, 2000) }
+            Thread.sleep(800)
+        }
+        app.settings.flipPartner = true
+        ActivityScenario.launch(MainActivity::class.java).use { sc ->
+            sc.onActivity { c.pressStart(Side.PARTNER) }
+            Thread.sleep(800)
+            shot("10-face-holding-partner")
+            sc.onActivity { c.pressEnd(Side.PARTNER, 2000) }
+            Thread.sleep(800)
+        }
+        // 连续对话听着时：对话页的模式开关是进页面时读的设置，所以先把设置改成连续对话再打开页面，再开始听
+        app.settings.flipPartner = false
+        app.settings.autoDetect = true
+        ActivityScenario.launch(MainActivity::class.java).use { sc ->
+            sc.onActivity { c.startListening(null) }
+            Thread.sleep(1000)
+            shot("11-self-continuous-listening")
+            sc.onActivity { c.stopListening() }
+            Thread.sleep(500)
+        }
+        app.settings.autoDetect = false
         c.showDemoMessages(emptyList())
         app.settings.onboarded = false
         ActivityScenario.launch(MainActivity::class.java).use { shot("5-onboarding") }

@@ -12,7 +12,10 @@ object UiText {
     const val listening = "正在听…"
     const val tapToFinish = "录音中，再点一下结束"
     const val tapToFinishShort = "再点一下结束"
-    const val tapToStartAuto = "点一下，开始自动翻译"
+    const val tapToStartAuto = "点一下，开始连续对话"
+    /** 按住说话（R54）：按钮待命 / 按住中 */
+    const val holdToSpeak = "按住说话"
+    const val releaseToFinish = "正在听 · 松开结束"
     const val speakingInterrupt = "正在朗读 · 点一下打断，接着说"
     const val speakingInterruptShort = "朗读中 · 点我打断"
     const val unclearHint = "没听清，请再说一遍"
@@ -21,6 +24,6 @@ object UiText {
 
     /** 空白对话区说明；spoken 是我说的语言 */
     fun emptyHint(spoken: Lang, auto: Boolean): String =
-        if (auto) "开始后直接说${spoken.label}就行\n对方的话会翻译成${spoken.label}显示在这里"
-        else "点下方按钮说${spoken.label}\n对方的话会翻译成${spoken.label}显示在这里"
+        if (auto) "连续对话：不用按，直接说${spoken.label}就行\n对方的话会翻译成${spoken.label}显示在这里"
+        else "按住下方按钮说${spoken.label}，松开就翻译\n对方的话会翻译成${spoken.label}显示在这里"
 }

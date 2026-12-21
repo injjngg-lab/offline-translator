@@ -146,16 +146,46 @@ enum class Lang(
     /** 空白对话区的说明（轮流模式） */
     val emptyHintManual: String
         get() = when (this) {
-            ZH -> "点下方按钮说中文\n对方的话会翻译成中文显示在这里"
-            EN -> "Tap the button below and speak English.\nThe other person's words will appear here in English."
-            JA -> "下のボタンを押して日本語で話してください。\n相手の言葉は日本語でここに表示されます。"
-            VI -> "Nhấn nút bên dưới và nói tiếng Việt.\nLời của người kia sẽ hiển thị ở đây bằng tiếng Việt."
-            TH -> "แตะปุ่มด้านล่างแล้วพูดภาษาไทย\nคำพูดของอีกฝ่ายจะแสดงที่นี่เป็นภาษาไทย"
-            KO -> "아래 버튼을 누르고 한국어로 말하세요\n상대방의 말이 여기에 한국어로 표시됩니다"
-            LO -> "ແຕະປຸ່ມຂ້າງລຸ່ມແລ້ວເວົ້າພາສາລາວ\nຄຳເວົ້າຂອງອີກຝ່າຍຈະສະແດງຢູ່ນີ້ເປັນພາສາລາວ"
-            HI -> "नीचे दिया बटन दबाकर हिंदी में बोलें\nसामने वाले की बात यहाँ हिंदी में दिखेगी"
-            MS -> "Ketik butang di bawah dan bercakap dalam bahasa Melayu.\nKata-kata orang lain akan dipaparkan di sini dalam bahasa Melayu."
-            AR -> "اضغط الزر في الأسفل وتحدث بالعربية.\nسيظهر كلام الطرف الآخر هنا بالعربية."
+            ZH -> "按住下方按钮说中文，松开就翻译\n对方的话会翻译成中文显示在这里"
+            EN -> "Hold the button below and speak English; release to translate.\nThe other person's words will appear here in English."
+            JA -> "下のボタンを押したまま日本語で話し、指を離すと翻訳します。\n相手の言葉は日本語でここに表示されます。"
+            VI -> "Nhấn giữ nút bên dưới và nói tiếng Việt, thả ra để dịch.\nLời của người kia sẽ hiển thị ở đây bằng tiếng Việt."
+            TH -> "กดปุ่มด้านล่างค้างไว้แล้วพูดภาษาไทย ปล่อยนิ้วเพื่อแปล\nคำพูดของอีกฝ่ายจะแสดงที่นี่เป็นภาษาไทย"
+            KO -> "아래 버튼을 누른 채 한국어로 말하고, 손을 떼면 번역돼요\n상대방의 말이 여기에 한국어로 표시됩니다"
+            LO -> "ກົດປຸ່ມຂ້າງລຸ່ມຄ້າງໄວ້ແລ້ວເວົ້າພາສາລາວ ປ່ອຍມືເພື່ອແປ\nຄຳເວົ້າຂອງອີກຝ່າຍຈະສະແດງຢູ່ນີ້ເປັນພາສາລາວ"
+            HI -> "नीचे दिया बटन दबाए रखकर हिंदी में बोलें, छोड़ते ही अनुवाद होगा\nसामने वाले की बात यहाँ हिंदी में दिखेगी"
+            MS -> "Tekan dan tahan butang di bawah sambil bercakap dalam bahasa Melayu, lepaskan untuk terjemah.\nKata-kata orang lain akan dipaparkan di sini dalam bahasa Melayu."
+            AR -> "اضغط مع الاستمرار على الزر في الأسفل وتحدث بالعربية، ثم ارفع إصبعك للترجمة.\nسيظهر كلام الطرف الآخر هنا بالعربية."
+        }
+
+    /** 按住说话（R54）：按钮待命时的提示，用对方自己的语言 */
+    val holdToSpeak: String
+        get() = when (this) {
+            ZH -> "按住说话"
+            EN -> "Hold to speak"
+            JA -> "押したまま話す"
+            VI -> "Nhấn giữ để nói"
+            TH -> "กดค้างเพื่อพูด"
+            KO -> "누른 채 말하기"
+            LO -> "ກົດຄ້າງເພື່ອເວົ້າ"
+            HI -> "दबाकर बोलें"
+            MS -> "Tekan dan tahan untuk bercakap"
+            AR -> "اضغط مع الاستمرار للتحدث"
+        }
+
+    /** 按住说话进行中：松开就结束、翻译 */
+    val releaseToFinish: String
+        get() = when (this) {
+            ZH -> "正在听 · 松开结束"
+            EN -> "Listening · release to finish"
+            JA -> "聞いています・離すと終了"
+            VI -> "Đang nghe · thả ra để kết thúc"
+            TH -> "กำลังฟัง · ปล่อยเพื่อจบ"
+            KO -> "듣는 중 · 손을 떼면 끝나요"
+            LO -> "ກຳລັງຟັງ · ປ່ອຍເພື່ອຈົບ"
+            HI -> "सुन रहा है · खत्म करने के लिए छोड़ें"
+            MS -> "Sedang mendengar · lepaskan untuk selesai"
+            AR -> "جارٍ الاستماع · ارفع إصبعك للإنهاء"
         }
 
     /** 空白对话区的说明（自动模式） */

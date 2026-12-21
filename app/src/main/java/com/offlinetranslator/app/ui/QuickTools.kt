@@ -89,12 +89,20 @@ internal fun MicWithTools(show: Boolean, mic: @Composable () -> Unit) {
 
 /** 轮流模式两个并排按钮下面的一行小入口 */
 @Composable
-internal fun ToolRow() {
-    val tools = LocalQuickTools.current ?: return
-    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.Center) {
-        ToolChip(Icons.Filled.Keyboard, "打字翻译", tools.onType)
-        Spacer(Modifier.width(12.dp))
-        ToolChip(Icons.Filled.Bookmarks, "常用句", tools.onPhrases)
+internal fun ToolRow(extra: (@Composable () -> Unit)? = null) {
+    val tools = LocalQuickTools.current
+    if (tools == null && extra == null) return
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically) {
+        if (tools != null) {
+            ToolChip(Icons.Filled.Keyboard, "打字翻译", tools.onType)
+            Spacer(Modifier.width(12.dp))
+            ToolChip(Icons.Filled.Bookmarks, "常用句", tools.onPhrases)
+        }
+        if (extra != null) {
+            if (tools != null) Spacer(Modifier.width(12.dp))
+            extra()
+        }
     }
 }
 
