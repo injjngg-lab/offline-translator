@@ -5,7 +5,8 @@
   "改法：按句式整块给译法，最长的先匹配；译法要能直接放进句子（实测“you're dripping”接在 Your pussy is 后面会变成 is you're，所以分三种）：",
   "  看你（的）…水都流出来了 → look how wet you are；（逼/下面）都流出水 → dripping；不带“看你”的 水都流出来了 → you're dripping wet。半句 @水都流 从 dt_so_wet 去掉。",
   "第二批（同日）：按句式给能直接嵌进句子的译法——把我塞得满满的→fills me up、被我操到高潮→cum while I fuck you、听你在我耳边喘→hear you moaning in my ear、那个位置→that spot（都只在成人语境生效）。",
-  "第二批只给中文说法（只为中→英给译法）：英文 right there/that spot 等在按摩、健身对话里很常见，加成英文说法会把普通对话判成人话。"
+  "第二批只给中文说法（只为中→英给译法）：英文 right there/that spot 等在按摩、健身对话里很常见，加成英文说法会把普通对话判成人话。",
+  "去掉“大声点”“那个点”：太常见，会算成成人证据（家长对孩子说“叫爸爸，大声点”在亲密模式关时也被判成人话）；1.8B 本来就会译 Louder。"
  ],
  "concepts": [
   {
@@ -123,24 +124,6 @@
    "target": {
     "zh": "射我身上",
     "en": "cum on me"
-   }
-  },
-  {
-   "id": "dt_louder",
-   "cat": "dirty talk",
-   "zh_gloss": "大声点",
-   "en_gloss": "louder",
-   "forms": {
-    "zh": [
-     "@大声点",
-     "@大声一点",
-     "@再大声点",
-     "@叫大声点"
-    ]
-   },
-   "target": {
-    "zh": "大声点",
-    "en": "louder"
    }
   },
   {
@@ -371,8 +354,7 @@
    "en_gloss": "that spot",
    "forms": {
     "zh": [
-     "@那个位置",
-     "@那个点"
+     "@那个位置"
     ]
    },
    "target": {

@@ -54878,24 +54878,6 @@
 }
 },
 {
-"id": "dt_louder",
-"cat": "dirty talk",
-"zh_gloss": "大声点",
-"en_gloss": "louder",
-"forms": {
-"zh": [
-"@大声点",
-"@大声一点",
-"@再大声点",
-"@叫大声点"
-]
-},
-"target": {
-"zh": "大声点",
-"en": "louder"
-}
-},
-{
 "id": "dt_throbbing",
 "cat": "dirty talk",
 "zh_gloss": "在里面跳",
@@ -55123,8 +55105,7 @@
 "en_gloss": "that spot",
 "forms": {
 "zh": [
-"@那个位置",
-"@那个点"
+"@那个位置"
 ]
 },
 "target": {
