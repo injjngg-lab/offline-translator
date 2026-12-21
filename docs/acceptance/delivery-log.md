@@ -26,7 +26,7 @@
   1. 收音层记“提前切句后有没有再听到说话”（AudioCapture.speechSinceEarly）；停止收音交出的最后半句只比提前那段多一截安静（前缀相同、多出 ≤2 秒、期间没再听到说话）时截成提前那段（SpeechHold.trimToEarly），提前识别/翻译的结果照 EarlyCut 原规则直接复用。通过条件：单测 SpeechHoldTest.trimToEarlyOnlyWhenTailIsSilence（多了说话 / 不是前缀 / 太长 / 等长 / 更短都不截）；整机测试（OnDeviceTest、PushToTalkDeviceTest）照常全过；准确率不退步 = 结果和原来“点一下、停顿满”的路径一模一样（复用的就是那条路的识别结果）。
   2. 提速：松手后省掉最后半句的一次识别（本机 SenseVoice 234–244 ms；英语标准档/高质量档真机数字待真机）。模拟器 PushToTalkDeviceTest 用的是直接送录音，量不到这一段；用 bench 数字作证据。
 - 必须过的门禁：G-unit、G-device、G-perf、G-apk（check_gates 提交后算）。
-- 证据：（CI 跑完补）
+- 证据：CI 全绿 8a66536（打包与测试 run 50801410631：编译+单测、真实模型测试、模拟器；门禁 run 50801410633）。单测 SpeechHoldTest.trimToEarlyOnlyWhenTailIsSilence 6 种情况过；整机 PushToTalkDeviceTest 4/4：按着时第一段先译出、两段并成 1 个气泡、按着时没念，松开到收音结束 253 ms、松开后 415 ms 开始朗读（上轮 423–504 ms）；截图 9 自己用按着、10 面对面对方按着、11 连续对话听着 已看，文案布局正常。ptt_release_bench：松手段比提前段多 0.8–0.9 秒安静，结果完全相同只有 zh 74.5%/en 54.5%，复用提前结果省一次识别（本地 234–244 ms）。待真机确认：手感、0.35 秒分界、松手补录是否截尾字。
 - 待真机确认：松手后出字是否明显更快；松手太早（最后一个字后不到 0.5 秒）仍走原来的整段识别。
 - 卡点与续做位置：无。
 - 用户验收：待反馈。
