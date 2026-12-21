@@ -1870,6 +1870,36 @@
      "unit": "MB"
     }
    }
+  },
+  {
+   "round": "D-016",
+   "date": "2026-12-21",
+   "source": "longform-scale CI（run 50720803943，长段真人 英 320/中 480 条中位数，CI 裸跑同机）",
+   "commit": "pending",
+   "ref": "tests/speech_e2e/reports/longform-d016.md",
+   "wavs": null,
+   "metrics": {
+    "lf_en_draft_last_ms": {
+     "value": 376,
+     "unit": "ms",
+     "note": "说完到最后一段译文先出（VoxNexus 草稿，App 现用 VP，D-016 不变）"
+    },
+    "lf_en_final_last_ms": {
+     "value": 3852,
+     "unit": "ms",
+     "note": "最后一段混元 1.8B 带前文定稿（M4p/VH）；换来 chrF +8"
+    },
+    "lf_zh_draft_last_ms": {
+     "value": 412,
+     "unit": "ms",
+     "note": "同上，中→英"
+    },
+    "lf_zh_final_last_ms": {
+     "value": 3636,
+     "unit": "ms",
+     "note": "同上，中→英；chrF +4.6"
+    }
+   }
   }
  ]
 }
