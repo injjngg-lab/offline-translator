@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.ocr
 
+import com.offlinetranslator.app.i18n.tr
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -83,7 +84,7 @@ class PhotoSession(private val context: Context, private val controller: Convers
         scope.launch {
             val bmp = runCatching { decode(uri) }.getOrNull()
             withContext(Dispatchers.Main) {
-                if (bmp == null) controllerNotice("这张图片打不开，换一张试试") else addBitmap(bmp)
+                if (bmp == null) controllerNotice(tr("这张图片打不开，换一张试试")) else addBitmap(bmp)
             }
         }
     }
@@ -126,7 +127,7 @@ class PhotoSession(private val context: Context, private val controller: Convers
                 throw e
             } catch (e: Throwable) {
                 page.stage = Stage.FAILED
-                page.error = e.message?.takeIf { m -> m.any { it.code > 127 } } ?: "识别或翻译出错，请重试"
+                page.error = e.message?.takeIf { com.offlinetranslator.app.i18n.L10n.looksFriendly(it) } ?: tr("识别或翻译出错，请重试")
             }
         }
         jobs[page.id] = job
@@ -136,7 +137,7 @@ class PhotoSession(private val context: Context, private val controller: Convers
         page.stage = Stage.RECOGNIZING
         val lang = from
         val (lines, timing) = ocrLock.withLock {
-            val eng = engineFor(lang) ?: throw IllegalStateException("文字识别模型还没下载好")
+            val eng = engineFor(lang) ?: throw IllegalStateException(tr("文字识别模型还没下载好"))
             withContext(Dispatchers.Default) {
                 eng.recognize(page.bitmap).mapNotNull { l ->
                     OcrFix.apply(l.text, lang.code).takeIf { it.isNotBlank() }?.let { l.copy(text = it) }
@@ -147,7 +148,7 @@ class PhotoSession(private val context: Context, private val controller: Convers
         page.recMs = timing?.recMs ?: 0
         page.lines = lines
         page.blocks = OcrLayout.blocks(lines.map { it.quad }, lines.map { it.text })
-        if (page.blocks.isEmpty()) throw IllegalStateException("没有找到文字：请拍正、拍近一点，光线亮一些")
+        if (page.blocks.isEmpty()) throw IllegalStateException(tr("没有找到文字：请拍正、拍近一点，光线亮一些"))
     }
 
     // R52：拍的是菜单、合同、文档，不是对话——不管亲密模式开没开都按“关”的规则（见 AdultContext.document）
@@ -303,7 +304,7 @@ class PhotoSession(private val context: Context, private val controller: Convers
     /** 整个会话的对照文本（复制/分享用）：每页每块 原文 → 译文 */
     fun exportText(): String = buildString {
         pages.forEachIndexed { pi, p ->
-            if (pages.size > 1) append("—— 第 ${pi + 1} 页 ——\n")
+            if (pages.size > 1) append(tr("—— 第 {0} 页 ——\n", pi + 1))
             p.blocks.forEachIndexed { i, b ->
                 if (b.price) return@forEachIndexed
                 val price = p.blocks.withIndex().filter { it.value.price && it.value.labelOf == i }.joinToString(" ") { it.value.text }

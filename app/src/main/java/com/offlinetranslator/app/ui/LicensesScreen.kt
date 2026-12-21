@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.ui
 
+import com.offlinetranslator.app.i18n.tr
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -78,7 +79,7 @@ fun LicensesScreen(onBack: () -> Unit) {
     val index by produceState<Loadable<List<LicenseEntry>>>(Loadable.Loading) {
         value = withContext(Dispatchers.IO) {
             runCatching { LicenseIndex.parse(readAssetText(context, LicenseIndex.INDEX_PATH)) }
-                .fold({ Loadable.Ready(it) }, { Loadable.Failed(it.message ?: "读取许可列表失败") })
+                .fold({ Loadable.Ready(it) }, { Loadable.Failed(it.message ?: tr("读取许可列表失败")) })
         }
     }
     // 记住打开的是哪个文件，而不是整个对象，便于跨配置变更保存
@@ -103,7 +104,7 @@ private fun LicenseList(
     onOpen: (LicenseEntry) -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader("开源许可", onBack = onBack)
+        ScreenHeader(tr("开源许可"), onBack = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
@@ -122,7 +123,7 @@ private fun LicenseList(
                 is Loadable.Ready -> {
                     item(key = "title") {
                         Text(
-                            "开源组件与模型（${index.value.size}）",
+                            tr("开源组件与模型（{0}）", index.value.size),
                             color = AppColors.TextDim,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
@@ -134,7 +135,7 @@ private fun LicenseList(
                     }
                     item(key = "footer") {
                         Text(
-                            "感谢以上项目的作者与贡献者。许可全文以英文原文为准。",
+                            tr("感谢以上项目的作者与贡献者。许可全文以英文原文为准。"),
                             color = AppColors.TextDim,
                             fontSize = 12.sp,
                             modifier = Modifier.padding(start = 4.dp, top = 8.dp),
@@ -164,14 +165,14 @@ private fun OnDeviceNotice() {
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    "语音识别、翻译、朗读均在本机完成",
+                    tr("语音识别、翻译、朗读均在本机完成"),
                     color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "录音只在内存中实时识别，不保存、不上传。只有在设置里主动开启“联网增强”后，要翻译的文字才会发送到你自己选择的服务商。",
+                    tr("录音只在内存中实时识别，不保存、不上传。只有在设置里主动开启“联网增强”后，要翻译的文字才会发送到你自己选择的服务商。"),
                     color = AppColors.TextDim,
                     fontSize = 13.sp,
                     lineHeight = 19.sp,
@@ -209,7 +210,7 @@ private fun LicenseRow(entry: LicenseEntry, onClick: () -> Unit) {
             Spacer(Modifier.width(8.dp))
             Icon(
                 Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = "查看许可全文",
+                contentDescription = tr("查看许可全文"),
                 tint = AppColors.TextDim,
             )
         }
@@ -238,15 +239,15 @@ private fun LicenseDetail(entry: LicenseEntry, onBack: () -> Unit) {
     val text by produceState<Loadable<String>>(Loadable.Loading, entry.file) {
         value = withContext(Dispatchers.IO) {
             runCatching { readAssetText(context, LicenseIndex.assetPath(entry)) }
-                .fold({ Loadable.Ready(it) }, { Loadable.Failed("许可全文读取失败：${it.message ?: entry.file}") })
+                .fold({ Loadable.Ready(it) }, { Loadable.Failed(tr("许可全文读取失败：{0}", it.message ?: entry.file)) })
         }
     }
 
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader("许可全文", onBack = onBack) {
+        ScreenHeader(tr("许可全文"), onBack = onBack) {
             if (entry.url.isNotBlank()) {
                 IconButton(onClick = { runCatching { uriHandler.openUri(entry.url) } }) {
-                    Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = "打开项目主页", tint = AppColors.TextDim)
+                    Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = tr("打开项目主页"), tint = AppColors.TextDim)
                 }
             }
         }

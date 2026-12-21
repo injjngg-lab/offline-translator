@@ -370,6 +370,10 @@ def cmd_score(a):
         if f and Path(f).exists():
             refs_mt.update(json.loads(Path(f).read_text()))
     rows = [json.loads(line) for f in a.inputs for line in open(f)]
+    rows.sort(key=lambda r: (r["id"], r["pack"]))
+    if a.only:
+        rows = [r for r in rows if re.search(a.only, r["id"])]
+    rows = shard(rows, a.shard)   # COMET 在 CI CPU 上慢（全量 1 台 5 小时跑不完），分片打分再用 merge 汇总
     jobs, owners = [], []
     for r in rows:
         tgt = "en" if r["lang"] == "zh" else "zh"
@@ -429,6 +433,14 @@ def cmd_score(a):
     report(rows, a.out)
 
 
+def cmd_merge(a):
+    rows = [json.loads(line) for f in a.inputs for line in open(f)]
+    with open(a.out + ".items.jsonl", "w") as f:
+        for r in rows:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    report(rows, a.out)
+
+
 def report(rows, out):
     agg = defaultdict(lambda: defaultdict(list))
     for r in rows:
@@ -475,10 +487,15 @@ def main():
     p.add_argument("--refs")
     p.add_argument("--comet", default="Unbabel/wmt22-comet-da")
     p.add_argument("--kiwi", default="Unbabel/wmt22-cometkiwi-da", help="不需参考的 COMET（HF 门控，要 HF_TOKEN；不可用就跳过）")
+    p.add_argument("--shard")
+    p.add_argument("--only")
+    p.add_argument("--out", required=True)
+    p.add_argument("inputs", nargs="+")
+    p = sub.add_parser("merge", help="把分片打分的 items.jsonl 合起来出报告")
     p.add_argument("--out", required=True)
     p.add_argument("inputs", nargs="+")
     a = ap.parse_args()
-    {"run": cmd_run, "refs": cmd_refs, "score": cmd_score}[a.cmd](a)
+    {"run": cmd_run, "refs": cmd_refs, "score": cmd_score, "merge": cmd_merge}[a.cmd](a)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">오프라인 대화 번역</string>
+    <string name="widget_description">탭해서 대화 시작, 입력해서 번역하거나 자주 쓰는 문장 열기</string>
+    <string name="tile_label">대화 번역 시작</string>
+    <string name="process_text_label">오프라인 번역</string>
+    <string name="shortcut_listen">대화 시작</string>
+    <string name="shortcut_listen_long">열자마자 듣기 시작</string>
+    <string name="shortcut_type">입력해서 번역</string>
+    <string name="shortcut_type_long">텍스트를 입력하거나 붙여 넣어 번역</string>
+    <string name="shortcut_phrases">자주 쓰는 문장</string>
+    <string name="shortcut_phrases_long">자주 쓰는 문장 열기</string>
+    <string name="widget_listen">대화 시작</string>
+    <string name="widget_type">입력</string>
+    <string name="share_av_label">녹음/동영상 번역</string>
+</resources>
