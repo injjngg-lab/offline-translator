@@ -143,10 +143,10 @@ object ModelCatalog {
      * 特征是 128 维梅尔（[NEMO_FEAT128]），加载时要设 featureDim。
      */
     val ASR_JA_HAAS15 = ModelPack(
-        "asr-ja-haas15", "语音识别：日语（HAAS 日语 v1.5）", 870,
+        "asr-ja-haas15", trKey("语音识别：日语（HAAS 日语 v1.5）"), 870,
         listOf(RemoteFile(RELEASE_MIRROR_BASE + "sherpa-onnx-nemo-haas-ja-v1.5-int8.tar.bz2", true,
             "sherpa-onnx-nemo-haas-ja-v1.5-int8.tar.bz2")),
-        note = "模型许可 Apache-2.0（Third Intelligence，sherpa 格式由 sakurasui 转换）",
+        noteZh = trKey("模型许可 Apache-2.0"),
     )
 
     /** 用 128 维梅尔特征的识别包（sherpa 默认 80） */
