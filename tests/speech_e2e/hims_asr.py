@@ -322,6 +322,10 @@ cand("pk110m-nemo-en", ["en"], "nemo_tdt", "nemo-hf:nvidia/parakeet-tdt_ctc-110m
 for _t in ("smoke6", "r1", "r2"):
     cand(f"pk110m-ft-{_t}-en", ["en"], "nemo_tdt", f"nemo-rel:kaggle-ft/en110-{_t}-en110-{_t}.nemo", {"en": "en"},
          f"Parakeet 110M Kaggle 带噪+口语微调（{_t}）", head="tdt")
+# 12-21 用户问“HAAS v1.5 是不是有这个，我们有测试过吗”：third-intelligence/Haas-ja-v1.5（629M，FastConformer + TDT，
+# 自报 asr-ja-bench 6.00→5.11%、噪声集 6.07→5.07%，Apache-2.0），第三方 sherpa int8 转换（encoder 839 MB，feature_dim 128，只有逐字模式）
+cand("haas15-ja", ["ja"], "nemo_tdt", "hf:sakurasui/Haas-ja-v1.5-sherpa-onnx-int8", {"ja": "ja"},
+     "HAAS 日语 v1.5（第三方 sherpa int8 转换，对照 App 现用 v1.0）", inc=ZIP_INC, feat=128)
 cand("pk-ultra-en", ["en"], "nemo_tdt", "hf:csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-ultra-int8", {"en": "en"},
      "Parakeet Ultra（moondream 在 v3 上继续训，作者说每个集都比原版好，0.6B int8；参照：比标准档慢）", inc=ZIP_INC)
 cand("pk-unified-en", ["en"], "nemo_tdt", "hf:csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming", {"en": "en"},
