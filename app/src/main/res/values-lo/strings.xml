@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">ແປບົດສົນທະນາອອຟລາຍ</string>
+    <string name="widget_description">ແຕະເພື່ອເລີ່ມສົນທະນາ, ພິມເພື່ອແປ ຫຼື ເປີດປະໂຫຍກທີ່ໃຊ້ເລື້ອຍໆ</string>
+    <string name="tile_label">ເລີ່ມແປບົດສົນທະນາ</string>
+    <string name="process_text_label">ແປແບບອອຟລາຍ</string>
+    <string name="shortcut_listen">ເລີ່ມສົນທະນາ</string>
+    <string name="shortcut_listen_long">ເປີດແລ້ວເລີ່ມຟັງທັນທີ</string>
+    <string name="shortcut_type">ພິມເພື່ອແປ</string>
+    <string name="shortcut_type_long">ພິມ ຫຼື ວາງຂໍ້ຄວາມເພື່ອແປ</string>
+    <string name="shortcut_phrases">ປະໂຫຍກທີ່ໃຊ້ເລື້ອຍໆ</string>
+    <string name="shortcut_phrases_long">ເປີດປະໂຫຍກທີ່ໃຊ້ເລື້ອຍໆ</string>
+    <string name="widget_listen">ເລີ່ມສົນທະນາ</string>
+    <string name="widget_type">ພິມ</string>
+    <string name="share_av_label">ແປໄຟລ໌ສຽງ/ວິດີໂອ</string>
+</resources>

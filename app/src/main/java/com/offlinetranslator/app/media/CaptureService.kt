@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.media
 
+import com.offlinetranslator.app.i18n.tr
 import android.app.Activity
 import android.app.Notification
 import android.app.NotificationChannel
@@ -54,33 +55,33 @@ class CaptureService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_STOP) { stopAll("用户停止"); return START_NOT_STICKY }
+        if (intent?.action == ACTION_STOP) { stopAll(tr("用户停止")); return START_NOT_STICKY }
         val code = intent?.getIntExtra(EXTRA_CODE, Activity.RESULT_CANCELED) ?: Activity.RESULT_CANCELED
         @Suppress("DEPRECATION")
         val data = intent?.getParcelableExtra<Intent>(EXTRA_DATA)
         if (projection != null) return START_NOT_STICKY // 已在抓
         captionMode = intent?.getBooleanExtra(EXTRA_CAPTION, false) == true
         if (code != Activity.RESULT_OK || data == null || !PlaybackCapture.supported) {
-            fail("没有得到录制许可"); return START_NOT_STICKY
+            fail(tr("没有得到录制许可")); return START_NOT_STICKY
         }
         ensureChannel(this)
         val fg = runCatching {
             ServiceCompat.startForeground(
-                this, NOTIFICATION_ID, build("准备中…"),
+                this, NOTIFICATION_ID, build(tr("准备中…")),
                 if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION else 0,
             )
         }.onFailure { Log.w(TAG, "内录前台服务启动失败", it) }.isSuccess
-        if (!fg) { fail("前台服务启动失败"); return START_NOT_STICKY }
+        if (!fg) { fail(tr("前台服务启动失败")); return START_NOT_STICKY }
         val mpm = getSystemService(MediaProjectionManager::class.java)
         val p = runCatching { mpm.getMediaProjection(code, data) }.onFailure { Log.w(TAG, "拿不到 MediaProjection", it) }.getOrNull()
-        if (p == null) { fail("系统没有给录制权限"); return START_NOT_STICKY }
+        if (p == null) { fail(tr("系统没有给录制权限")); return START_NOT_STICKY }
         projection = p
         p.registerCallback(object : MediaProjection.Callback() {
-            override fun onStop() { main.post { stopAll("系统停止了录制（锁屏或点了状态栏的停止）") } }
+            override fun onStop() { main.post { stopAll(tr("系统停止了录制（锁屏或点了状态栏的停止）")) } }
         }, main)
         val excludeSelf = intent.getBooleanExtra(EXTRA_EXCLUDE_SELF, false)
         val c = PlaybackCapture(p, excludeSelf) { pcm, n -> onPcm(pcm, n) }
-        if (!c.start()) { fail("系统不让内录（格式不支持或被拒绝）"); return START_NOT_STICKY }
+        if (!c.start()) { fail(tr("系统不让内录（格式不支持或被拒绝）")); return START_NOT_STICKY }
         if (captionMode && !startCaption()) { c.stop(); return START_NOT_STICKY }
         capture = c
         _state.value = _state.value.copy(active = true, captioning = captionMode, error = null, sourceRate = c.sourceRate)
@@ -93,14 +94,14 @@ class CaptureService : Service() {
         val app = application as? com.offlinetranslator.app.TranslatorApp
         val controller = app?.controller
         val vad = controller?.vadModelPath()
-        if (controller == null || vad == null) { fail("请先到“模型管理”下载说话检测和识别模型"); return false }
-        val ov = CaptionOverlay(this) { stopAll("用户关掉了字幕") }
-        if (!ov.show()) { fail("没有“显示在其他应用上层”的权限"); return false }
+        if (controller == null || vad == null) { fail(tr("请先到“模型管理”下载说话检测和识别模型")); return false }
+        val ov = CaptionOverlay(this) { stopAll(tr("用户关掉了字幕")) }
+        if (!ov.show()) { fail(tr("没有“显示在其他应用上层”的权限")); return false }
         val e = CaptionEngine(controller, vad, spoken = controller.settings.partnerLang, target = controller.settings.myLang)
         val sc = CoroutineScope(SupervisorJob() + Dispatchers.Main)
         sc.launch { e.view.collect { ov.render(it); _captionView.value = it } }
         engine = e; overlay = ov; uiScope = sc
-        runCatching { getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, build("实时字幕中：${controller.settings.partnerLang.label} → ${controller.settings.myLang.label}")) }
+        runCatching { getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, build(tr("实时字幕中：{0} → {1}", controller.settings.partnerLang.label, controller.settings.myLang.label))) }
         Log.i(TAG, "字幕模式已启动 ${controller.settings.partnerLang} → ${controller.settings.myLang}")
         return true
     }
@@ -141,7 +142,7 @@ class CaptureService : Service() {
         if (!captionMode && v != lastNoticeVerdict) {
             lastNoticeVerdict = v
             val app = s.app
-            val text = if (app == null) "内录中：返回本应用选择要检测的软件" else "正在检测：$app · ${v?.label ?: ""}"
+            val text = if (app == null) tr("内录中：返回本应用选择要检测的软件") else tr("正在检测：{0} · {1}", tr(app), v?.label?.let { tr(it) } ?: "")
             runCatching { getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, build(text)) }
         }
     }
@@ -158,11 +159,11 @@ class CaptureService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_listen)
-            .setContentTitle(if (captionMode) "实时字幕" else "正在录制其他软件的声音")
+            .setContentTitle(if (captionMode) tr("实时字幕") else tr("正在录制其他软件的声音"))
             .setContentText(text)
             .setOngoing(true).setOnlyAlertOnce(true).setSilent(true).setShowWhen(false)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
-            .addAction(0, "停止", stop)
+            .addAction(0, tr("停止"), stop)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .build()
     }
@@ -173,13 +174,18 @@ class CaptureService : Service() {
         stopAll(null)
     }
 
+    /** 系统那边停掉/不给录的原因（要显示给用户）；按界面语言的译文比，不认中文开头 */
+    private fun systemReasons() = setOf(
+        tr("系统停止了录制（锁屏或点了状态栏的停止）"), tr("系统没有给录制权限"), tr("系统不让内录（格式不支持或被拒绝）"),
+    )
+
     private fun stopAll(why: String?) {
         if (why != null) Log.i(TAG, "内录结束：$why")
         capture?.stop(); capture = null
         stopCaption()
         runCatching { projection?.stop() }; projection = null
         finishProbe()
-        _state.value = _state.value.copy(active = false, captioning = false, app = null, error = why?.takeIf { it.startsWith("系统") } ?: _state.value.error)
+        _state.value = _state.value.copy(active = false, captioning = false, app = null, error = why?.takeIf { it in systemReasons() } ?: _state.value.error)
         runCatching { ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE) }
         stopSelf()
     }
@@ -283,8 +289,8 @@ class CaptureService : Service() {
             val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
             if (nm.getNotificationChannel(CHANNEL) == null) {
                 nm.createNotificationChannel(
-                    NotificationChannel(CHANNEL, "录制其他软件的声音", NotificationManager.IMPORTANCE_LOW).apply {
-                        description = "实时字幕、检测其他软件能不能被录时显示，可在这里停止"
+                    NotificationChannel(CHANNEL, tr("录制其他软件的声音"), NotificationManager.IMPORTANCE_LOW).apply {
+                        description = tr("实时字幕、检测其他软件能不能被录时显示，可在这里停止")
                         setShowBadge(false)
                     },
                 )

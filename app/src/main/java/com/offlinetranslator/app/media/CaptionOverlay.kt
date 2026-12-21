@@ -1,5 +1,7 @@
 package com.offlinetranslator.app.media
 
+import com.offlinetranslator.app.i18n.tr
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
@@ -50,13 +52,13 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
             setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
             maxLines = 2
             setShadowLayer(dp(2f), 0f, 0f, Color.BLACK)
-            contentDescription = "字幕译文"
+            contentDescription = tr("字幕译文")
         }
         srcView = TextView(ctx).apply {
             setTextColor(0xFFD0D0D0.toInt())
             setTextSize(TypedValue.COMPLEX_UNIT_SP, size * 0.75f)
             maxLines = 2
-            contentDescription = "字幕原文"
+            contentDescription = tr("字幕原文")
         }
         val col = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
@@ -69,7 +71,7 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
             setTextColor(0xFFBBBBBB.toInt())
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
             setPadding(dp(10f).toInt(), 0, dp(10f).toInt(), dp(4f).toInt())
-            contentDescription = "关闭字幕"
+            contentDescription = tr("关闭字幕")
             setOnClickListener { onClose() }
         }
         val r = FrameLayout(ctx).apply {
@@ -91,7 +93,7 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
             gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             horizontalMargin = 0.03f
             y = prefs.getInt(KEY_Y, dp(110f).toInt())
-            title = "实时字幕"
+            title = tr("实时字幕")
         }
         // 上下拖动
         var downY = 0f
@@ -108,7 +110,7 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
             }
         }
         val ok = runCatching { wm.addView(r, params) }.isSuccess
-        if (ok) { root = r; render(CaptionEngine.View(status = "正在听…")) }
+        if (ok) { root = r; render(CaptionEngine.View(status = tr("正在听…"))) }
         return ok
     }
 

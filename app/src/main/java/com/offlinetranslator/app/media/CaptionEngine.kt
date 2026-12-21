@@ -1,5 +1,7 @@
 package com.offlinetranslator.app.media
 
+import com.offlinetranslator.app.i18n.tr
+
 import android.util.Log
 import com.k2fsa.sherpa.onnx.SileroVadModelConfig
 import com.k2fsa.sherpa.onnx.Vad
@@ -53,7 +55,7 @@ class CaptionEngine(
         val status: String = "",
     )
 
-    private val _view = MutableStateFlow(View(status = "正在听…"))
+    private val _view = MutableStateFlow(View(status = tr("正在听…")))
     val view: StateFlow<View> = _view
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)

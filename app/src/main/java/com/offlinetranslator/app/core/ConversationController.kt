@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.core
 
+import com.offlinetranslator.app.i18n.tr
 import android.content.Context
 import com.offlinetranslator.app.asr.ChineseHomophoneFixer
 import com.offlinetranslator.app.asr.SpeechRecognizer
@@ -113,10 +114,9 @@ class ConversationController(context: Context, val settings: Settings, val model
         /** 按下到松开短于这个时间算“点一下”（不是按住说话），R54 */
         const val TAP_MAX_MS = 350L
         /** 按住说话松手后再录这么久才结束收音：松手常比最后一个字的尾音快一点 */
-        /** 松手后固定补录（只在算不了说话概率时用；平时按 [ReleaseTail] 判断，D-003H） */
-        const val PTT_TAIL_MS = 250L
         /** 停止收音交出的最后半句比提前那段最多长这么多（没满的停顿 1 秒 + 松手补录 + 余量）时，才当成“只多了安静”（D-002H） */
         const val MAX_RELEASE_EXTRA_SECONDS = 2.0f
+
 
         /** 朗读被压着时，多久看一次“用户说完了没有” */
         private const val HOLD_POLL_MS = 200L
@@ -134,7 +134,7 @@ class ConversationController(context: Context, val settings: Settings, val model
     // 任何后台异常都只提示，不让 App 闪退
     private val scope = CoroutineScope(
         SupervisorJob() + Dispatchers.Default +
-            CoroutineExceptionHandler { _, e -> notice(friendly(e, "出了点小问题，请再试一次")) }
+            CoroutineExceptionHandler { _, e -> notice(friendly(e, tr("出了点小问题，请再试一次"))) }
     )
     private val ids = AtomicLong(1)
 
@@ -168,6 +168,10 @@ class ConversationController(context: Context, val settings: Settings, val model
         val id: Long, val side: Side?, val samples: FloatArray, val more: List<FloatArray> = emptyList(),
         /** 朗读期间（或刚念完）收进来的（J1：可能混着没消干净的朗读回声） */
         val duringTts: Boolean = false,
+        /** 停止收音（按住说话松手、点一下结束）交出的最后半句，不是停顿切出来的：耗时行不写“停顿判断” */
+        val byStop: Boolean = false,
+        /** 按住说话松手后多录了多久（耗时行显示） */
+        val stopTailMs: Long = 0L,
     ) {
         /** 排进队列的时刻（说话检测判断这句说完的时刻），算“每句耗时”用 */
         val queuedAt: Long = System.nanoTime()
@@ -305,7 +309,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                     rethrowIfStopped(e)
                     // 译到一半出错的那句如果正压着，不再念半截
                     synchronized(holdLock) { if (hold?.pending == null) hold = null }
-                    markFailed(s.id, e, "处理失败，请再说一遍")
+                    markFailed(s.id, e, tr("处理失败，请再说一遍"))
                     _state.update { it.copy(busy = !segments.isEmpty) }
                 } finally {
                     processingId = null
@@ -533,7 +537,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         stopListening()
         interruptSpeaking()
         if (on && !canAutoDetect()) {
-            notice("自动识别需要其中一种语言是中文、英语或日语"); return
+            notice(tr("自动识别需要其中一种语言是中文、英语或日语")); return
         }
         settings.autoDetect = on
     }
@@ -575,10 +579,12 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /**
      * 按钮松开。[heldMs] 按了多久：短于 [TAP_MAX_MS] 算“点一下”——照旧边听边按停顿断句（或手动结束方式），再点一下结束；
-     * 否则是按住说话说完了：松手常比最后一个字快一点，再录到说话检测认定说完（[ReleaseTail]，最多 0.35 秒；
-     * 算不了说话概率时固定 [PTT_TAIL_MS]）后结束收音，最后半句交给识别，
+     * 否则是按住说话说完了：立刻结束收音（不补录、不做停顿判断，用户 12-22），最后半句交给识别，
      * 前面压着的译文并好后照常朗读。
      */
+    /** 按住说话松手后多录多少毫秒（设置“松手后多录”，默认 0.2 秒） */
+    fun pttTailMs(): Long = (settings.pttTailSeconds * 1000).toLong()
+
     fun pressEnd(side: Side, heldMs: Long) {
         if (!pushToTalk || _state.value.activeSide != side) return
         if (heldMs < TAP_MAX_MS) {
@@ -587,7 +593,6 @@ class ConversationController(context: Context, val settings: Settings, val model
                 startListening(side)
             } else {
                 pushToTalk = false
-                capture?.trackSpeechProb = false
                 _state.update { it.copy(holding = false) }
             }
             return
@@ -596,21 +601,14 @@ class ConversationController(context: Context, val settings: Settings, val model
         _state.update { it.copy(holding = false) }
         val session = listenSession
         pttEndSession = session
-        // 松手后听最后一个字说完：说话检测认定安静 96 ms 就停（说完才松手的约 0.1 秒），还在说最多等 0.35 秒（D-003H）
-        val tail = ReleaseTail()
-        val byProb = capture?.endWhenQuiet(tail) {
-            if (session == listenSession) { lastReleaseTailMs = tail.waitedMs; stopListening() }
-        } == true
+        // 用户 12-22：“按住按钮结束录音为什么还要停顿判断”“算了默认0.2秒，设置里可调”——松手就是说完了，不等说话检测判断，
+        // 按设置再多录一小会儿（默认 0.2 秒，防截尾字）就停止收音、最后半句马上交出去识别（D-004H）
+        val tail = pttTailMs()
         scope.launch {
-            // 兜底：算不了概率时按固定时长；算得了也设个上限，免得收音线程卡住时一直不停
-            delay(if (byProb) ReleaseTail.MAX_MS + 200L else PTT_TAIL_MS)
-            if (session == listenSession) { lastReleaseTailMs = -1; stopListening() }
+            if (tail > 0) delay(tail)
+            if (session == listenSession) stopListening()
         }
     }
-
-    /** 最近一次按住说话松手后补录了多少毫秒（说话检测判断的；-1 = 按固定时长/兜底停的）。整机测试读 */
-    @Volatile var lastReleaseTailMs = -1
-        private set
 
     /**
      * 连续对话模式（R54）：点一下打开就开始听，自动判断这句是两种语言里的哪一种、翻译、朗读（朗读可单独关）。
@@ -643,7 +641,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         lastSpokenSide = null
         val vadPack = ModelCatalog.VAD
         if (!models.isInstalled(vadPack)) {
-            notice("请先到“模型管理”下载所需模型"); return
+            notice(tr("请先到“模型管理”下载所需模型")); return
         }
         val c = synchronized(listenLock) {
             capture ?: run {
@@ -656,7 +654,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             }
         }
         if (c == null) {
-            notice("说话检测模型不完整，请到“模型管理”重新下载"); return
+            notice(tr("说话检测模型不完整，请到“模型管理”重新下载")); return
         }
         // 切到其他应用、锁屏时继续听（R48）：在用户点开始、界面可见时启动前台服务（后台启动不了）
         onListenStart?.invoke()
@@ -675,15 +673,18 @@ class ConversationController(context: Context, val settings: Settings, val model
                     hearingSpeech = false, level = 0f)
             }
             c.paused = false
-            // 按住说话：逐窗算说话概率，松手后据此判断最后一个字说完没有（D-003H）
-            c.trackSpeechProb = ptt
+            // 按住说话：第一段话从录音开头补起（按下就开口时开头不丢，用户 12-22“点击按钮开头存在漏录”）
+            c.holdStart = ptt
             c.start(
                 scope = scope,
                 silence = settings.silenceSeconds,
                 // 界面不可见（切到后台）时不刷音量条：每秒几十次状态更新白占 CPU，后台识别翻译少被抢（D-001B 提速）
                 onLevel = { lv -> if (session == listenSession && uiVisible) _state.update { it.copy(level = lv) } },
                 onSpeechStart = { if (session == listenSession) _state.update { it.copy(hearingSpeech = true) } },
-                onSegment = { samples -> if (take != null) onManualSegment(take, samples) else onSegment(side, samples) },
+                onSegment = { samples ->
+                    if (take != null) onManualSegment(take, samples)
+                    else onSegment(side, samples, stopTailMs = if (pttEndSession == session) pttTailMs() else 0L)
+                },
                 earlySilence = if (take == null && settings.earlyAsr) earlySilenceFor(settings.silenceSeconds) else 0f,
                 onEarlySegment = { samples -> if (session == listenSession) onEarlySegment(side, samples) },
                 onSpeechEnd = { if (session == listenSession) _state.update { it.copy(hearingSpeech = false) } },
@@ -965,7 +966,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         try { result.await() } catch (e: Throwable) { rethrowIfStopped(e); null }
 
     /** 收音线程回调：一句话说完 */
-    private fun onSegment(side: Side?, samples: FloatArray) {
+    private fun onSegment(side: Side?, samples: FloatArray, stopTailMs: Long = 0L) {
         // “有人在说”的状态不在这里清，由收音随后回调的 onSpeechEnd 清：这样是先排队、后清状态，
         // 中间没有“既没人说也没排队”的空档（压着的朗读靠这两个状态决定何时放行）；
         // 一口气说太长被硬切成两段时用户其实还在说，状态也保持不变。
@@ -978,10 +979,10 @@ class ConversationController(context: Context, val settings: Settings, val model
         val trimmed = if (e != null && c != null && e.side == side) {
             SpeechHold.trimToEarly(samples, e.audio, c.speechSinceEarly, (AudioCapture.SAMPLE_RATE * MAX_RELEASE_EXTRA_SECONDS).toInt())
         } else null
-        enqueue(side, trimmed ?: samples, carry = takePreview(side))
+        enqueue(side, trimmed ?: samples, carry = takePreview(side), byStop = c?.flushing == true, stopTailMs = stopTailMs)
     }
 
-    private fun enqueue(side: Side?, samples: FloatArray, more: List<FloatArray> = emptyList(), carry: Long? = null) {
+    private fun enqueue(side: Side?, samples: FloatArray, more: List<FloatArray> = emptyList(), carry: Long? = null, byStop: Boolean = false, stopTailMs: Long = 0L) {
         val id = carry ?: ids.getAndIncrement()
         val s = side ?: Side.ME  // 自动模式先占位，识别后改成真正说话的一方
         val placeholder = Message(id, s, langOf(s), langOf(other(s)))
@@ -996,14 +997,14 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
         queued.incrementAndGet()
         val tts = capture?.cancelEcho == true && speaker.echo.active()
-        if (segments.trySend(Segment(id, side, samples, more, duringTts = tts)).isFailure) queued.decrementAndGet()
+        if (segments.trySend(Segment(id, side, samples, more, duringTts = tts, byStop = byStop, stopTailMs = stopTailMs)).isFailure) queued.decrementAndGet()
     }
 
     /** 手动结束方式的收音回调：先攒着；录得太久就自动结束，免得占满内存 */
     private fun onManualSegment(take: ManualTake, samples: FloatArray) {
         val total = take.add(samples)
         if (total > AudioCapture.SAMPLE_RATE.toLong() * SpeechHold.MANUAL_MAX_SECONDS && take.session == listenSession) {
-            notice("已经录了 ${SpeechHold.MANUAL_MAX_SECONDS / 60} 分钟，先翻译这一段")
+            notice(tr("已经录了 {0} 分钟，先翻译这一段", SpeechHold.MANUAL_MAX_SECONDS / 60))
             stopListening()
         }
     }
@@ -1016,7 +1017,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         val (all, pauses) = take.drain()
         val total = all.sumOf { it.size }
         if (total < AudioCapture.SAMPLE_RATE * MIN_SEGMENT_SECONDS) {
-            if (!take.failed) notice("没有录到说话声，请再点一下重新说")
+            if (!take.failed) notice(tr("没有录到说话声，请再点一下重新说"))
             return
         }
         // 中间停得久（多半是换人说了，或者另起一个话题）就拆成几句，各自一个气泡、各自判断是谁在说
@@ -1135,14 +1136,14 @@ class ConversationController(context: Context, val settings: Settings, val model
                         }
                     }
                 }
-                if (out.isBlank()) throw IOException("没有得到译文，请再试一次")
+                if (out.isBlank()) throw IOException(tr("没有得到译文，请再试一次"))
                 updateMessage(id) { it.copy(translation = out, status = MsgStatus.DONE) }
                 runCatching { historyStore.append(m.side, from, to, text, out) }
             } catch (e: Throwable) {
                 rethrowIfStopped(e)
                 // 重翻失败：原文留着改过的，译文退回旧的，提示一下
                 updateMessage(id) { it.copy(translation = old, status = MsgStatus.DONE) }
-                notice(friendly(e, "重新翻译失败，请再试一次"))
+                notice(friendly(e, tr("重新翻译失败，请再试一次")))
             }
         }
     }
@@ -1198,17 +1199,17 @@ class ConversationController(context: Context, val settings: Settings, val model
                 } else {
                     offlineRun(onPartial)
                 }
-                if (out.isBlank()) throw IOException("没有得到译文，请再试一次")
+                if (out.isBlank()) throw IOException(tr("没有得到译文，请再试一次"))
                 val timing = if (settings.showTiming) {
-                    val head = if (tFirst > 0) "，首字 %.1fs".format((tFirst - t0) / 1e9) else ""
-                    "文字输入 · 翻译 %.1fs（%s%s）".format((System.nanoTime() - t0) / 1e9, if (viaOnline) "联网" else (offline.lastModel ?: "?"), head)
+                    val head = if (tFirst > 0) tr("，首字 %.1fs").format((tFirst - t0) / 1e9) else ""
+                    tr("文字输入 · 翻译 %.1fs（%s%s）").format((System.nanoTime() - t0) / 1e9, if (viaOnline) tr("联网") else (offline.lastModel ?: "?"), head)
                 } else null
                 updateMessage(id) { it.copy(translation = out, status = MsgStatus.DONE, online = viaOnline, timing = timing) }
                 chunker.flush(out).forEach { speak(it, to, side, gen) }
                 runCatching { historyStore.append(side, from, to, text, out) }
             } catch (e: Throwable) {
                 rethrowIfStopped(e)
-                markFailed(id, e, "翻译失败，请再试一次")
+                markFailed(id, e, tr("翻译失败，请再试一次"))
             } finally {
                 _state.update { it.copy(busy = !segments.isEmpty) }
             }
@@ -1289,9 +1290,9 @@ class ConversationController(context: Context, val settings: Settings, val model
      */
     suspend fun summarize(): String {
         val done = _state.value.messages.filter { it.status == MsgStatus.DONE && it.source.isNotBlank() }
-        if (done.isEmpty()) throw IOException("还没有对话内容")
+        if (done.isEmpty()) throw IOException(tr("还没有对话内容"))
         val transcript = done.joinToString("\n") { m ->
-            val who = if (m.side == Side.ME) "我" else "对方"
+            val who = if (m.side == Side.ME) tr("我") else tr("对方")
             "$who: ${m.source} (${m.translation})"
         }
         return online.summarize(transcript, settings.myLang)
@@ -1344,12 +1345,12 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /** 高质量档退回了标准翻译模型时，用户点“重试”：马上再试一次 7B（平时每隔一会儿也会自动再试） */
     fun retryHighTier() {
-        if (_state.value.busy) { notice("正在翻译，等这一句完了再试"); return }
+        if (_state.value.busy) { notice(tr("正在翻译，等这一句完了再试")); return }
         scope.launch(Dispatchers.Default) {
             offline.reset()
             runCatching { offline.ensureLoaded() }
-                .onSuccess { if (com.offlinetranslator.app.mt.MtStatus.state.value.high) notice("已启用高质量翻译模型（7B）") }
-                .onFailure { notice(it.message ?: "离线翻译模型加载失败") }
+                .onSuccess { if (com.offlinetranslator.app.mt.MtStatus.state.value.high) notice(tr("已启用高质量翻译模型（7B）")) }
+                .onFailure { notice(it.message ?: tr("离线翻译模型加载失败")) }
         }
     }
 
@@ -1359,7 +1360,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             // 先加载小的识别模型，再加载大的翻译模型，错开内存高峰
             if (autoMode) recognizer.preloadAuto(settings.myLang, settings.partnerLang)
             else langsInUse().forEach { recognizer.preload(it) }
-            val loaded = runCatching { offline.ensureLoaded() }.onFailure { notice(it.message ?: "离线翻译模型加载失败") }.isSuccess
+            val loaded = runCatching { offline.ensureLoaded() }.onFailure { notice(it.message ?: tr("离线翻译模型加载失败")) }.isSuccess
             // 离线朗读模型首次加载要一点时间，提前加载；失败时朗读自动退回系统朗读
             langsInUse().forEach { speaker.preload(it) }
             // 翻译模型预热：权重是用到才从存储读进内存的，不预热的话第一句要多等一两秒
@@ -1372,14 +1373,15 @@ class ConversationController(context: Context, val settings: Settings, val model
     /** “每句耗时”一行：停顿判断 · 排队 · 识别 · 翻译（模型，首字） */
     private fun timingLine(
         queued: Long, start: Long, asr: Long, mt: Long, first: Long, done: Long, model: String?,
-        earlyAsr: Boolean = false, earlyMt: Boolean = false,
+        earlyAsr: Boolean = false, earlyMt: Boolean = false, byStop: Boolean = false, stopTailMs: Long = 0L,
     ): String {
         fun sec(a: Long, b: Long) = "%.1fs".format((b - a) / 1e9)
-        val parts = mutableListOf("停顿判断 %.1fs".format(settings.silenceSeconds))
-        if (start - queued > 100_000_000L) parts += "排队 " + sec(queued, start)
-        parts += "识别 " + sec(start, asr) + (if (earlyAsr) "（停顿时已提前识别）" else "")
-        val head = if (first > 0) "，首字 " + sec(mt, first) else ""
-        parts += "翻译 " + sec(mt, done) + "（" + (model ?: "?") + head + "）" + (if (earlyMt) "（停顿时已提前翻译）" else "")
+        // 松手/点停结束的那句没有等停顿（用户 12-22 看到“停顿判断 0.8s”问为什么还要等）
+        val parts = mutableListOf(if (byStop) tr("按键结束 %.1fs").format(stopTailMs / 1000.0) else tr("停顿判断 %.1fs").format(settings.silenceSeconds))
+        if (start - queued > 100_000_000L) parts += tr("排队 ") + sec(queued, start)
+        parts += tr("识别 ") + sec(start, asr) + (if (earlyAsr) tr("（停顿时已提前识别）") else "")
+        val head = if (first > 0) tr("，首字 ") + sec(mt, first) else ""
+        parts += tr("翻译 ") + sec(mt, done) + "（" + (model ?: "?") + head + "）" + (if (earlyMt) tr("（停顿时已提前翻译）") else "")
         return parts.joinToString(" · ")
     }
     private fun other(side: Side) = if (side == Side.ME) Side.PARTNER else Side.ME
@@ -1447,7 +1449,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             } catch (e: Throwable) {
                 rethrowIfStopped(e)
                 releaseHold()
-                markFailed(seg.id, e, "识别失败，请再说一遍")
+                markFailed(seg.id, e, tr("识别失败，请再说一遍"))
                 return
             }
             val from = langOf(side)
@@ -1594,12 +1596,12 @@ class ConversationController(context: Context, val settings: Settings, val model
             } catch (e: Throwable) {
                 rethrowIfStopped(e)
                 dropHold(id)
-                markFailed(id, e, "翻译失败，请再说一遍")
+                markFailed(id, e, tr("翻译失败，请再说一遍"))
                 return
             }
             if (finalText.isBlank()) {
                 dropHold(id)
-                updateMessage(id) { it.copy(status = MsgStatus.FAILED, error = "没有得到译文，请再说一遍") }
+                updateMessage(id) { it.copy(status = MsgStatus.FAILED, error = tr("没有得到译文，请再说一遍")) }
                 return
             }
             turn.openTranslation = finalText
@@ -1608,7 +1610,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             val fullTranslation = turn.translation()
             if (seg.more.isEmpty()) synchronized(holdLock) { turns[id] = turn }
             val timing = if (settings.showTiming) {
-                timingLine(seg.queuedAt, tStart, tAsr, tMt, tFirst, System.nanoTime(), if (viaOnline) "联网" else offline.lastModel, earlyUsed, earlyMtUsed)
+                timingLine(seg.queuedAt, tStart, tAsr, tMt, tFirst, System.nanoTime(), if (viaOnline) tr("联网") else offline.lastModel, earlyUsed, earlyMtUsed, byStop = seg.byStop, stopTailMs = seg.stopTailMs)
             } else null
             updateMessage(id) { it.copy(translation = fullTranslation, status = MsgStatus.DONE, online = viaOnline, timing = timing, draft = false) }
             chunker.flush(finalText).forEach { speakOrHold(id, it, from, to, side, gen) }
@@ -1733,10 +1735,14 @@ class ConversationController(context: Context, val settings: Settings, val model
         val msg = e.message.orEmpty()
         notice(
             when {
-                "额度" in msg -> "联网免费额度暂时用完，先用离线翻译"
-                "密钥" in msg -> "联网密钥有问题，先用离线翻译（设置里可测试连接）"
-                "拒绝" in msg || "拦截" in msg -> "联网模型不肯翻这句，已用离线翻译"
-                else -> "联网慢或不通，已用离线翻译"
+                // 出错说明已按界面语言写（R57），所以按同一句译文来认，不认中文关键字
+                tr("免费额度暂时用完了（每分钟/每天有上限），稍后自动恢复") in msg -> tr("联网免费额度暂时用完，先用离线翻译")
+                tr("密钥不对，请到设置里检查") in msg || tr("密钥没有权限（可能没开通这个模型）") in msg ->
+                    tr("联网密钥有问题，先用离线翻译（设置里可测试连接）")
+                e is com.offlinetranslator.app.mt.OnlineGuard.RefusedException ||
+                    e is com.offlinetranslator.app.mt.GeminiApi.BlockedException || tr("请求被拒绝") in msg ->
+                    tr("联网模型不肯翻这句，已用离线翻译")
+                else -> tr("联网慢或不通，已用离线翻译")
             }
         )
     }
@@ -1747,7 +1753,7 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /** 设置页“测试朗读”：用联网音色念一句中文，返回出错原因（null = 成功） */
     suspend fun testOnlineVoice(): String? = kotlinx.coroutines.withContext(Dispatchers.IO) {
-        if (!Network.isOnline(appContext)) "手机现在没网" else onlineVoiceForTest.test(Lang.ZH)
+        if (!Network.isOnline(appContext)) tr("手机现在没网") else onlineVoiceForTest.test(Lang.ZH)
     }
 
     /** 供自动化测试使用：跳过麦克风，直接把一句录音送进“识别→翻译→朗读”流程 */

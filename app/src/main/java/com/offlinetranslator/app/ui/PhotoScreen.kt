@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.ui
 
+import com.offlinetranslator.app.i18n.tr
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -131,7 +132,7 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
         val f = File(dir, "photo-${System.currentTimeMillis()}.jpg")
         val uri = FileProvider.getUriForFile(context, context.packageName + ".photos", f)
         pending = uri
-        runCatching { takePicture.launch(uri) }.onFailure { session.lastNotice = "打不开相机，请从相册选图" }
+        runCatching { takePicture.launch(uri) }.onFailure { session.lastNotice = tr("打不开相机，请从相册选图") }
     }
     fun fromAlbum() = pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
 
@@ -143,17 +144,17 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
             Modifier.fillMaxWidth().background(AppColors.Bar).padding(horizontal = 4.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回", tint = AppColors.Text) }
-            Text("拍照翻译", fontSize = AppType.body, fontWeight = FontWeight.SemiBold, color = AppColors.Text)
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("返回"), tint = AppColors.Text) }
+            Text(tr("拍照翻译"), fontSize = AppType.body, fontWeight = FontWeight.SemiBold, color = AppColors.Text)
             Spacer(Modifier.weight(1f))
-            LangPicker(session.from, "原文") { if (it != session.from) { session.from = it; if (it == session.to) session.to = if (it == Lang.ZH) Lang.EN else Lang.ZH; session.redoAll() } }
+            LangPicker(session.from, tr("原文")) { if (it != session.from) { session.from = it; if (it == session.to) session.to = if (it == Lang.ZH) Lang.EN else Lang.ZH; session.redoAll() } }
             IconButton(onClick = {
                 val f = session.from
                 session.from = session.to
                 session.to = f
                 session.redoAll()
-            }, Modifier.size(36.dp)) { Icon(Icons.Filled.SwapHoriz, "交换原文和译文语言", tint = AppColors.TextDim) }
-            LangPicker(session.to, "译成") { if (it != session.to) { session.to = it; if (it == session.from) session.from = if (it == Lang.ZH) Lang.EN else Lang.ZH; session.redoAll() } }
+            }, Modifier.size(36.dp)) { Icon(Icons.Filled.SwapHoriz, tr("交换原文和译文语言"), tint = AppColors.TextDim) }
+            LangPicker(session.to, tr("译成")) { if (it != session.to) { session.to = it; if (it == session.from) session.from = if (it == Lang.ZH) Lang.EN else Lang.ZH; session.redoAll() } }
             Spacer(Modifier.width(4.dp))
         }
 
@@ -165,18 +166,18 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
             val err = missing.firstNotNullOfOrNull { downloads.errors[it.id] }
             AppCard(Modifier.padding(12.dp)) {
                 Column(Modifier.padding(16.dp)) {
-                    Text("识别${session.from.label}文字需要先下载模型（约 ${missing.sumOf { it.approxMb }} MB，下载一次以后离线可用）",
+                    Text(tr("识别{0}文字需要先下载模型（约 {1} MB，下载一次以后离线可用）", session.from.label, missing.sumOf { it.approxMb }),
                         fontSize = AppType.body, color = AppColors.Text)
                     Spacer(Modifier.height(10.dp))
                     if (active) {
                         LinearProgressIndicator(progress = { prog.toFloat() }, modifier = Modifier.fillMaxWidth())
                         Spacer(Modifier.height(6.dp))
-                        Text("正在下载 ${(prog * 100).toInt()}%", fontSize = AppType.caption, color = AppColors.TextDim)
+                        Text(tr("正在下载 {0}%", (prog * 100).toInt()), fontSize = AppType.caption, color = AppColors.TextDim)
                     } else {
                         Button(onClick = { missing.forEach { downloads.start(it) } }) {
                             Icon(Icons.Filled.Download, null, Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(if (err != null) "重新下载" else "下载")
+                            Text(if (err != null) tr("重新下载") else tr("下载"))
                         }
                         err?.let { Text(it, fontSize = AppType.caption, color = AppColors.Danger, modifier = Modifier.padding(top = 6.dp)) }
                     }
@@ -214,12 +215,12 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
                         val thumb = remember(p.id) { p.bitmap.asImageBitmap() }
                         Box {
                             Image(
-                                thumb, "第 ${i + 1} 页", contentScale = ContentScale.Crop,
+                                thumb, tr("第 {0} 页", i + 1), contentScale = ContentScale.Crop,
                                 modifier = Modifier.size(52.dp).clip(RoundedCornerShape(6.dp))
                                     .border(if (i == idx) 2.dp else 0.dp, if (i == idx) AppColors.Primary else Color.Transparent, RoundedCornerShape(6.dp))
-                                    .clickable(onClickLabel = "看第 ${i + 1} 页") { current = i },
+                                    .clickable(onClickLabel = tr("看第 {0} 页", i + 1)) { current = i },
                             )
-                            Icon(Icons.Filled.Close, "删掉这一页", tint = Color.White,
+                            Icon(Icons.Filled.Close, tr("删掉这一页"), tint = Color.White,
                                 modifier = Modifier.align(Alignment.TopEnd).size(18.dp).background(Color(0x99000000), RoundedCornerShape(9.dp))
                                     .clickable { session.remove(p); current = (current - 1).coerceAtLeast(0) })
                         }
@@ -232,17 +233,17 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
-                BarAction(Icons.Filled.PhotoCamera, "再拍一页") { shoot() }
-                BarAction(Icons.Filled.PhotoLibrary, "从相册加") { fromAlbum() }
-                BarAction(if (listMode) Icons.Filled.Image else Icons.Filled.ViewList, if (listMode) "原图上看" else "对照列表") { listMode = !listMode }
-                if (!listMode) BarAction(if (showOriginal) Icons.Filled.Translate else Icons.Filled.Image, if (showOriginal) "看译文" else "看原图") { showOriginal = !showOriginal }
-                BarAction(if (copied) Icons.Filled.Check else Icons.Filled.ContentCopy, if (copied) "已复制" else "复制全部") {
+                BarAction(Icons.Filled.PhotoCamera, tr("再拍一页")) { shoot() }
+                BarAction(Icons.Filled.PhotoLibrary, tr("从相册加")) { fromAlbum() }
+                BarAction(if (listMode) Icons.Filled.Image else Icons.Filled.ViewList, if (listMode) tr("原图上看") else tr("对照列表")) { listMode = !listMode }
+                if (!listMode) BarAction(if (showOriginal) Icons.Filled.Translate else Icons.Filled.Image, if (showOriginal) tr("看译文") else tr("看原图")) { showOriginal = !showOriginal }
+                BarAction(if (copied) Icons.Filled.Check else Icons.Filled.ContentCopy, if (copied) tr("已复制") else tr("复制全部")) {
                     clipboard.setText(AnnotatedString(session.exportText()))
                     copied = true
                 }
-                BarAction(Icons.Filled.Share, "分享") {
+                BarAction(Icons.Filled.Share, tr("分享")) {
                     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, session.exportText())
-                    runCatching { context.startActivity(Intent.createChooser(send, "分享译文")) }
+                    runCatching { context.startActivity(Intent.createChooser(send, tr("分享译文"))) }
                 }
             }
             LaunchedEffect(copied) { if (copied) { kotlinx.coroutines.delay(1500); copied = false } }
@@ -260,7 +261,7 @@ private fun LangPicker(lang: Lang, label: String, onPick: (Lang) -> Unit) {
     Box {
         Row(
             Modifier.clip(RoundedCornerShape(16.dp)).background(AppColors.Surface)
-                .clickable(onClickLabel = "选择$label 语言") { open = true }.padding(horizontal = 10.dp, vertical = 6.dp),
+                .clickable(onClickLabel = tr("选择{0} 语言", label)) { open = true }.padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(lang.label, fontSize = AppType.body, color = AppColors.Text, fontWeight = FontWeight.Medium)
@@ -270,7 +271,7 @@ private fun LangPicker(lang: Lang, label: String, onPick: (Lang) -> Unit) {
                 DropdownMenuItem(
                     text = { Text(l.label) },
                     onClick = { open = false; onPick(l) },
-                    trailingIcon = { if (l == lang) Icon(Icons.Filled.Check, "已选", tint = AppColors.Primary) },
+                    trailingIcon = { if (l == lang) Icon(Icons.Filled.Check, tr("已选"), tint = AppColors.Primary) },
                 )
             }
         }
@@ -282,20 +283,20 @@ private fun EmptyPhotoState(onShoot: () -> Unit, onAlbum: () -> Unit, modifier: 
     Column(modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Icon(Icons.Filled.PhotoCamera, null, Modifier.size(56.dp), tint = AppColors.Primary)
         Spacer(Modifier.height(12.dp))
-        Text("拍菜单、文档、合同，离线翻译", fontSize = AppType.source, color = AppColors.Text, fontWeight = FontWeight.SemiBold)
+        Text(tr("拍菜单、文档、合同，离线翻译"), fontSize = AppType.source, color = AppColors.Text, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(6.dp))
-        Text("拍正、拍清楚、光线亮一些效果最好；多页文档可以连拍或一次选多张", fontSize = AppType.body, color = AppColors.TextDim, textAlign = TextAlign.Center)
+        Text(tr("拍正、拍清楚、光线亮一些效果最好；多页文档可以连拍或一次选多张"), fontSize = AppType.body, color = AppColors.TextDim, textAlign = TextAlign.Center)
         Spacer(Modifier.height(24.dp))
         Button(onClick = onShoot, modifier = Modifier.fillMaxWidth().height(52.dp)) {
             Icon(Icons.Filled.PhotoCamera, null)
             Spacer(Modifier.width(8.dp))
-            Text("拍照")
+            Text(tr("拍照"))
         }
         Spacer(Modifier.height(12.dp))
         OutlinedButton(onClick = onAlbum, modifier = Modifier.fillMaxWidth().height(52.dp)) {
             Icon(Icons.Filled.PhotoLibrary, null)
             Spacer(Modifier.width(8.dp))
-            Text("从相册选")
+            Text(tr("从相册选"))
         }
     }
 }
@@ -314,11 +315,11 @@ private fun BarAction(icon: androidx.compose.ui.graphics.vector.ImageVector, lab
 @Composable
 private fun PageStatus(page: PhotoSession.Page, showTiming: Boolean) {
     val text = when (page.stage) {
-        PhotoSession.Stage.LOADING -> "正在打开图片…"
-        PhotoSession.Stage.RECOGNIZING -> "正在识别文字…"
-        PhotoSession.Stage.TRANSLATING -> "正在翻译 ${page.translated}/${page.toTranslate}"
-        PhotoSession.Stage.DONE -> "已翻译 ${page.toTranslate} 处文字"
-        PhotoSession.Stage.FAILED -> page.error ?: "出错了"
+        PhotoSession.Stage.LOADING -> tr("正在打开图片…")
+        PhotoSession.Stage.RECOGNIZING -> tr("正在识别文字…")
+        PhotoSession.Stage.TRANSLATING -> tr("正在翻译 {0}/{1}", page.translated, page.toTranslate)
+        PhotoSession.Stage.DONE -> tr("已翻译 {0} 处文字", page.toTranslate)
+        PhotoSession.Stage.FAILED -> page.error ?: tr("出错了")
     }
     Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         when (page.stage) {
@@ -330,10 +331,10 @@ private fun PageStatus(page: PhotoSession.Page, showTiming: Boolean) {
         Text(text, fontSize = AppType.caption, color = AppColors.TextDim, modifier = Modifier.weight(1f))
         if (page.online) {
             Icon(Icons.Filled.Cloud, null, Modifier.size(12.dp), tint = AppColors.TextDim)
-            Text(" 联网翻译", fontSize = AppType.caption, color = AppColors.TextDim)
+            Text(tr(" 联网翻译"), fontSize = AppType.caption, color = AppColors.TextDim)
         }
         if (showTiming && page.stage == PhotoSession.Stage.DONE) {
-            Text("  找字 ${page.detMs} ms · 认字 ${page.recMs} ms · 首条译文 ${page.firstMs} ms · 翻译 ${page.mtMs / 1000.0} 秒",
+            Text(tr("  找字 {0} ms · 认字 {1} ms · 首条译文 {2} ms · 翻译 {3} 秒", page.detMs, page.recMs, page.firstMs, page.mtMs / 1000.0),
                 fontSize = AppType.caption, color = AppColors.TextDim)
         }
     }

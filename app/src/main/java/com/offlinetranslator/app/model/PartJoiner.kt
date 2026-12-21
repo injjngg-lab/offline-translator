@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.model
 
+import com.offlinetranslator.app.i18n.tr
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -25,7 +26,7 @@ object PartJoiner {
             val target = File(dir, name)
             val tmp = File(dir, "$name.joining")
             tmp.delete()
-            if (!sorted.first().renameTo(tmp)) throw IOException("无法拼接 $name")
+            if (!sorted.first().renameTo(tmp)) throw IOException(tr("无法拼接 {0}", name))
             File(dir, sorted.first().name + ".got").delete()
             FileOutputStream(tmp, true).use { out ->
                 for (p in sorted.drop(1)) {
@@ -35,7 +36,7 @@ object PartJoiner {
                 }
             }
             target.delete()
-            if (!tmp.renameTo(target)) throw IOException("无法保存 $name")
+            if (!tmp.renameTo(target)) throw IOException(tr("无法保存 {0}", name))
         }
     }
 }

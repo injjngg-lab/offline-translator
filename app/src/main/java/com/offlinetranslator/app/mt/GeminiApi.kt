@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.mt
 
+import com.offlinetranslator.app.i18n.tr
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
@@ -48,7 +49,7 @@ object GeminiApi {
     }
 
     /** 被安全过滤拦下（换成离线翻译，不显示任何东西） */
-    class BlockedException(reason: String) : IOException("联网模型拦截了这句（$reason），已改用离线翻译")
+    class BlockedException(reason: String) : IOException(tr("联网模型拦截了这句（{0}），已改用离线翻译", reason))
 
     private val BLOCK_FINISH = setOf("SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION", "IMAGE_SAFETY")
 
@@ -102,15 +103,15 @@ object OnlineErrors {
     fun describe(code: Int, raw: String): String {
         val r = raw.take(300)
         val why = when {
-            "API_KEY_INVALID" in r || "API key not valid" in r || code == 401 -> "密钥不对，请到设置里检查"
-            code == 429 || "RESOURCE_EXHAUSTED" in r || "quota" in r.lowercase() -> "免费额度暂时用完了（每分钟/每天有上限），稍后自动恢复"
-            "location is not supported" in r || "FAILED_PRECONDITION" in r -> "这个服务商不支持当前所在地区"
-            code == 403 -> "密钥没有权限（可能没开通这个模型）"
-            code == 404 -> "模型名称不对或已下线，请到设置里改"
-            code in 500..599 -> "服务商暂时出错"
-            code == 400 -> "请求被拒绝"
-            else -> "联网出错"
+            "API_KEY_INVALID" in r || "API key not valid" in r || code == 401 -> tr("密钥不对，请到设置里检查")
+            code == 429 || "RESOURCE_EXHAUSTED" in r || "quota" in r.lowercase() -> tr("免费额度暂时用完了（每分钟/每天有上限），稍后自动恢复")
+            "location is not supported" in r || "FAILED_PRECONDITION" in r -> tr("这个服务商不支持当前所在地区")
+            code == 403 -> tr("密钥没有权限（可能没开通这个模型）")
+            code == 404 -> tr("模型名称不对或已下线，请到设置里改")
+            code in 500..599 -> tr("服务商暂时出错")
+            code == 400 -> tr("请求被拒绝")
+            else -> tr("联网出错")
         }
-        return "大模型接口返回错误 $code：$why（${r.take(120)}）"
+        return tr("大模型接口返回错误 {0}：{1}（{2}）", code, why, r.take(120))
     }
 }
