@@ -1232,7 +1232,7 @@ def plan(langs, root, limit, per_shard, sets=None):
         rows = pick_rows([r for r in rows if in_sets(r, sets) and line_rates(r)], limit, None)
         if not rows:
             continue
-        n = max(1, min(16, len(rows), -(-sum(len(line_rates(r)) for r in rows) // per_shard)))
+        n = max(1, min(int(os.environ.get("SYNTH_MAX_SHARDS", "16")), len(rows), -(-sum(len(line_rates(r)) for r in rows) // per_shard)))
         have.append(lang)
         shards += [{"lang": lang, "shard": f"{k}/{n}", "k": k} for k in range(1, n + 1)]
     print(json.dumps({"langs": have, "shards": shards}))
