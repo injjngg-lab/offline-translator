@@ -298,7 +298,9 @@ class SpeechRecognizer(
         fun onnx(prefix: String) = models.findOnnx(pack, prefix)?.path
             ?: throw IOException("模型文件不完整：${pack.title}")
         val kind = ModelCatalog.asrKind(pack)
-        val nThreads = threadsFor(kind)
+        // D-002E 提速：Parakeet Unified 0.6B 编码器大（0.6B），和 SenseVoice 一样一次算整句，按上限开线程
+        // （sherpa 文档同结构的 v2 在 RK3588 上 2→4 线程实时率 0.14→0.09）；HAAS 等其他转写器照旧最多 2 个
+        val nThreads = if (pack.id == ModelCatalog.ASR_EN_UNIFIED.id) threads().coerceAtLeast(1) else threadsFor(kind)
         val modelConfig = when (kind) {
             AsrKind.SENSE_VOICE -> OfflineModelConfig(
                 // 语种设为 auto：一个实例同时服务中英日，模型自己判断语种，准确度几乎不受影响
