@@ -1,0 +1,90 @@
+name: 大规模翻译评测（R53 G-mtscale）
+# D-022：tests/mt_big 全部测试句（14 个方向 × 成人/普通），按 App 规则翻，逐条留档、按方向出报告（tests/mt_big/run_eval.py）。
+on:
+  push:
+    branches: [ claude/project-thread-1ma9h8 ]
+    paths: [ 'tests/mt_big/run.txt', '.github/workflows/mt-big-eval.yml' ]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      tag: ${{ steps.m.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          kv = dict(l.split("=", 1) for l in open("tests/mt_big/run.txt", encoding="utf-8").read().splitlines() if "=" in l and not l.startswith("#"))
+          inc = []
+          for m in kv["models"].split():
+              n = int(kv.get("shards", "20")) if m.startswith("hy") else 4
+              inc += [{"model": m, "shard": f"{i}/{n}"} for i in range(1, n + 1)]
+          print("matrix=" + json.dumps({"include": inc}))
+          print("tag=" + kv.get("tag", "r"))
+          PY
+  run:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 编译（与 App 相同的推理代码）
+        run: |
+          ABIS="" ./scripts/fetch-deps.sh
+          case "${{ matrix.model }}" in
+            hy*) cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
+                 cmake --build build-host -j$(nproc) --target mt_cli > /dev/null ;;
+            vnx*) cmake -S tests/host/vnx -B build-vnx -DCMAKE_BUILD_TYPE=Release > /dev/null
+                  cmake --build build-vnx -j$(nproc) --target vnx_ext > /dev/null ;;
+          esac
+      - name: 下载模型
+        run: |
+          case "${{ matrix.model }}" in
+            hy18) gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf ;;
+            vnxft) gh release download model-mirror -R ${{ github.repository }} -p VoxNexus-MT-0.6B-adult-r1-Q4_0.gguf -O model.gguf ;;
+            vnxbase) curl -fsSL --retry 5 -H "Authorization: Bearer $HF_TOKEN" -o model.gguf \
+                       https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF/resolve/main/VoxNexus-MT-0.6B-Q4_0.gguf ;;
+          esac
+          ls -lh model.gguf
+      - name: 翻译
+        run: |
+          kv() { grep "^$1=" tests/mt_big/run.txt | cut -d= -f2-; }
+          args="--shard ${{ matrix.shard }} --subset $(kv subset) --threads $(nproc)"
+          [ -n "$(kv dirs)" ] && args="$args --dirs $(kv dirs)"
+          s=$(echo "${{ matrix.shard }}" | tr / _)
+          case "${{ matrix.model }}" in
+            hy*) python3 tests/mt_big/run_eval.py run hy build-host/mt_cli model.gguf "out-${{ matrix.model }}-$s.jsonl" $args ;;
+            vnx*) CLI=$(find build-vnx/vnx-build -name voxnexus-mt-cli -type f | head -1)
+                  python3 tests/mt_big/run_eval.py run vnx "$CLI" model.gguf "out-${{ matrix.model }}-$s.jsonl" $args ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        with: { name: "mtbig-${{ matrix.model }}-${{ strategy.job-index }}", path: "out-*.jsonl" }
+  report:
+    needs: [ plan, run ]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "mtbig-*", merge-multiple: true, path: res }
+      - name: 报告
+        run: |
+          ls res | head -50
+          args=""
+          for m in $(grep '^models=' tests/mt_big/run.txt | cut -d= -f2-); do args="$args $m=res/out-$m-*.jsonl"; done
+          python3 tests/mt_big/run_eval.py report "report-mtbig-${{ needs.plan.outputs.tag }}.md" $args
+          cat "report-mtbig-${{ needs.plan.outputs.tag }}.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: "mtbig-report-${{ needs.plan.outputs.tag }}", path: "report-mtbig-*" }

@@ -1,0 +1,217 @@
+"""大规模翻译评测（D-022，R53★，门禁 G-mtscale）：按 App 现在的规则翻 tests/mt_big 的全部测试句，逐条留档、按方向×成人/普通出报告。
+
+App 规则：成人集 = 亲密模式开（从第一句起按成人语境，带成人术语表、长句分段）；普通集 = 亲密模式关（只认这句自己的明确成人词，
+dialogue_entry.Ctx(mode=False)），和 App 一样决定提示词和分段。快模型（VoxNexus）吃同样的分段。
+
+用法：
+  python3 run_eval.py list [--subset fixed]                         # 看各方向句数
+  python3 run_eval.py run hy  mt_cli 模型.gguf 输出.jsonl --shard 3/16 [--subset fixed] [--dirs en-zh,zh-en]
+  python3 run_eval.py run vnx voxnexus-mt-cli 模型.gguf 输出.jsonl --shard 3/16 ...
+  python3 run_eval.py report 报告.md 模型名=结果1.jsonl,结果2.jsonl 模型名2=...
+
+固定小子集（--subset fixed）：每个方向成人、普通各按 id 哈希取前 FIXED_N 句（约 500 句/方向），
+用来先筛候选（用户 12-21“有些明显差的模型，不要浪费时间”）：明显差的不上全量，接近最优的才跑全量，换模型以全量为准。
+"""
+import hashlib
+import json
+import subprocess
+import sys
+import time
+from collections import defaultdict
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT / "tests" / "adult_dialogue"))
+import eval as E  # noqa: E402
+import prompts  # noqa: E402
+import segment  # noqa: E402
+import dialogue_entry  # noqa: E402
+
+FIXED_N = 250
+
+
+def load():
+    """全部测试句：tests/mt_big/gen/<方向>/{adult,normal}-bN.jsonl + heldout3 / normal3（D-021 的 1600 句）"""
+    cases = []
+    for p in sorted((HERE / "gen").glob("*/*.jsonl")):
+        kind = "adult" if p.name.startswith("adult") else "normal"
+        for l in p.read_text(encoding="utf-8").splitlines():
+            if l.strip():
+                c = json.loads(l)
+                c.update(kind=kind, set=f"gen/{p.parent.name}/{p.stem}")
+                cases.append(c)
+    for name, kind in (("heldout3", "adult"), ("normal3", "normal")):
+        for p in sorted((ROOT / "tests" / "adult_dialogue" / name).glob("*.jsonl")):
+            for l in p.read_text(encoding="utf-8").splitlines():
+                if l.strip():
+                    c = json.loads(l)
+                    c.update(kind=kind, set=name)
+                    cases.append(c)
+    for c in cases:
+        c["d"] = f"{c['src_lang']}-{c['tgt_lang']}"
+        if isinstance(c["ref"], str):
+            c["ref"] = [c["ref"]]
+    return cases
+
+
+def fixed_subset(cases):
+    by = defaultdict(list)
+    for c in cases:
+        by[(c["d"], c["kind"])].append(c)
+    keep = set()
+    for k, cs in by.items():
+        cs.sort(key=lambda c: hashlib.sha1(c["id"].encode()).hexdigest())
+        keep.update(c["id"] for c in cs[:FIXED_N])
+    return [c for c in cases if c["id"] in keep]
+
+
+def plan(c):
+    """(按成人语境?, 片段)：成人集 = 亲密模式开；普通集 = 亲密模式关"""
+    s = c["src_lang"]
+    if c["kind"] == "adult":
+        adult = True
+    else:
+        adult = dialogue_entry.Ctx(mode=False).observe(c["src"], s, dialogue_entry.TURN_GAP_MS)
+    return adult, E.plan(c["src"], s, adult)
+
+
+def select(argv):
+    cases = load()
+    if "--subset" in argv and argv[argv.index("--subset") + 1] == "fixed":
+        cases = fixed_subset(cases)
+    if "--dirs" in argv:
+        ds = set(argv[argv.index("--dirs") + 1].split(","))
+        cases = [c for c in cases if c["d"] in ds]
+    if "--shard" in argv:
+        i, n = map(int, argv[argv.index("--shard") + 1].split("/"))
+        cases = [c for k, c in enumerate(cases) if k % n == i - 1]
+    return cases
+
+
+def run_hy(cli, gguf, cases, threads):
+    items, lines = [], []
+    for c in cases:
+        a, sg = plan(c)
+        for k, x in enumerate(sg):
+            sh = prompts.shared_terms(sg, c["src_lang"], c["tgt_lang"]) if a and len(sg) > 2 else None
+            lines.append(prompts.build("style_ctx" if a else "prod", x, c["src_lang"], c["tgt_lang"],
+                                       shared=sh if k > 0 else None).replace("\n", "\\n"))
+            items.append((c, k, x))
+    p = subprocess.run([cli, gguf, str(threads)], input="\n".join(lines) + "\n", capture_output=True, text=True, errors="replace")
+    raw = [json.loads(l) for l in p.stdout.splitlines() if l.startswith('{"out"')]
+    assert len(raw) == len(lines), (len(raw), len(lines), p.stderr[-2000:])
+    return [(E.clean(r["out"]), r["total_ms"]) for r in raw], items
+
+
+def run_vnx(cli, gguf, cases, threads):
+    items = []
+    for c in cases:
+        a, sg = plan(c)
+        items += [(c, k, x) for k, x in enumerate(sg)]
+    out = [None] * len(items)
+    by = defaultdict(list)
+    for n, (c, k, x) in enumerate(items):
+        by[(c["src_lang"], c["tgt_lang"])].append((n, x))
+    tmp = Path("vnx_in.txt")
+    for (s, t), its in by.items():
+        tmp.write_text("\n".join(x.replace("\n", " ") for _, x in its) + "\n", encoding="utf-8")
+        t0 = time.time()
+        p = subprocess.run([cli, "-m", gguf, "-s", s, "-t", t, "-f", str(tmp), "--output-nul", "-th", str(threads), "-tb", str(threads)],
+                           capture_output=True, text=True, errors="replace")
+        o = p.stdout.split("\0")[:len(its)]
+        assert len(o) == len(its), (s, t, len(o), len(its), p.stderr[-2000:])
+        dt = (time.time() - t0) * 1000 / len(its)
+        for (n, _), y in zip(its, o):
+            out[n] = (y.strip(), dt)
+    return out, items
+
+
+VNX_DIRS = {"en-zh", "zh-en", "zh-th", "vi-zh", "zh-ar", "ar-zh"}   # 快模型支持的方向（ModelCatalog.VNX_DIRECTIONS）
+
+
+def cmd_run(argv):
+    eng, cli, gguf, outp = argv[2:6]
+    cases = select(argv)
+    if eng == "vnx":
+        cases = [c for c in cases if c["d"] in VNX_DIRS]
+    threads = int(argv[argv.index("--threads") + 1]) if "--threads" in argv else 4
+    outs, items = (run_vnx if eng == "vnx" else run_hy)(cli, gguf, cases, threads)
+    parts = defaultdict(list)
+    for (c, k, x), (o, ms) in zip(items, outs):
+        parts[c["id"]].append((k, x, o, ms))
+    with open(outp, "w", encoding="utf-8") as f:
+        for c in cases:
+            ps = sorted(parts[c["id"]])
+            sg = [x for _, x, _, _ in ps]
+            adult = plan(c)[0]
+            tidy = adult or len(sg) > 1
+            text = segment.join([segment.polish(o, x, c["src_lang"], c["tgt_lang"], sole=len(sg) == 1) for _, x, o, _ in ps],
+                                c["tgt_lang"]) if tidy else ps[0][2]
+            f.write(json.dumps(dict(id=c["id"], d=c["d"], kind=c["kind"], set=c["set"], adult_plan=adult, segs=len(sg),
+                                    out=text, ms=round(sum(m for *_, m in ps))), ensure_ascii=False) + "\n")
+    print(f"{eng} {len(cases)} 句 → {outp}")
+
+
+def cmd_report(argv):
+    md = argv[2]
+    cases = {c["id"]: c for c in load()}
+    fixed = {c["id"] for c in fixed_subset(list(cases.values()))}
+    models = {}
+    for spec in argv[3:]:
+        name, files = spec.split("=", 1)
+        rows = []
+        for f in files.split(","):
+            for p in sorted(Path().glob(f)):
+                rows += [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+        models[name] = {r["id"]: r for r in rows}
+    lines = ["# 大规模翻译评测（R53★ G-mtscale）", "",
+             "判分：must 每组至少命中一个、且不含 must_not（不分大小写子串）= 合格；另报 chrF（对两个参考取高）和每句耗时（同一台云端机器，4 线程）。",
+             "成人集按亲密模式开（App 规则：成人术语表 + 分段），普通集按亲密模式关。", ""]
+    per = []
+    for scope, keep in (("全量", None), ("固定小子集", fixed)):
+        lines += [f"## {scope}", "", "| 方向 | 类别 | " + " | ".join(f"{m} 合格 / chrF / ms" for m in models) + " | 句数 |",
+                  "|---|---|" + "---|" * len(models) + "---|"]
+        keys = sorted({(r["d"], r["kind"]) for m in models.values() for r in m.values()})
+        for d, kind in keys:
+            ids = [i for i, c in cases.items() if c["d"] == d and c["kind"] == kind and (keep is None or i in keep)]
+            cells, n0 = [], None
+            for name, rs in models.items():
+                got = [i for i in ids if i in rs]
+                if not got:
+                    cells.append("—")
+                    continue
+                ok = sum(E.judge(cases[i], rs[i]["out"])[0] for i in got)
+                cf = sum(E.chrf(rs[i]["out"], cases[i]["ref"]) for i in got) / len(got)
+                ms = sum(rs[i]["ms"] for i in got) / len(got)
+                cells.append(f"{ok / len(got) * 100:.1f}% / {cf:.1f} / {ms:.0f}")
+                n0 = len(got) if n0 is None else min(n0, len(got))
+            lines.append(f"| {d} | {'成人' if kind == 'adult' else '普通'} | " + " | ".join(cells) + f" | {n0} |")
+        lines.append("")
+    for name, rs in models.items():
+        for i, r in rs.items():
+            c = cases.get(i)
+            if c:
+                g, miss, bad = E.judge(c, r["out"])
+                per.append(dict(model=name, id=i, d=r["d"], kind=r["kind"], ok=g, miss=miss, bad=bad, out=r["out"], ms=r["ms"]))
+    Path(md).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    with open(Path(md).with_suffix(".jsonl"), "w", encoding="utf-8") as f:
+        for r in per:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    print("\n".join(lines))
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1]
+    if cmd == "list":
+        cs = select(sys.argv)
+        n = defaultdict(int)
+        for c in cs:
+            n[(c["d"], c["kind"])] += 1
+        for k in sorted(n):
+            print(*k, n[k])
+        print("合计", len(cs))
+    elif cmd == "run":
+        cmd_run(sys.argv)
+    elif cmd == "report":
+        cmd_report(sys.argv)
