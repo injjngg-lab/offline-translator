@@ -96,6 +96,12 @@ class OfflineTranslator(
     private var vnxPath: String? = null
     /** 最近一句（最后一段）实际用的模型名，给“每句耗时”显示 */
     @Volatile var lastModel: String? = null
+
+    /** R60 文件翻译“准确优先”：这期间不交给 VoxNexus 快速小模型，一律混元（带上文）。调用方在 mtLock 里设、用完复位 */
+    @Volatile var preferQuality = false
+
+    /** R60：因为译文冒出原文没有的粗话而换模型重翻的段数（测试、诊断用） */
+    @Volatile var spillRetries = 0
         private set
     @Volatile private var cancelRequested = false
     /** 因内存不足/加载失败而暂时放弃的 7B 文件路径：到 [retryHighAt] 之前不再尝试，避免每句都重新检查、重复提示 */
@@ -372,6 +378,7 @@ class OfflineTranslator(
      * 本来就由 1.8B 翻（标准档，或高质量档的普通短句；7B 翻的照旧给 7B）。
      */
     private fun vnxEligible(piece: String, from: Lang, to: Lang, adult: Boolean): Boolean {
+        if (preferQuality) return false
         val dir = "${from.code}-${to.code}"
         if (dir !in ModelCatalog.VNX_DIRECTIONS) return false
         // D-021：成人口语微调版在这几个方向的成人句上不输 1.8B 带术语表（盲测），成人语境也交给它
@@ -649,6 +656,22 @@ class OfflineTranslator(
                 }
                 // 老挝语专用模型偶尔给空/原样返回（第 2 批复测 2766 句里 5 句）：换混元重翻
                 if (gate?.wrong != true && h != 0L && h == loHandle && !cancelRequested && unusable(raw, piece)) raw = stream(mainFor(piece, from, adult))
+                // R60（用户 12-21 截图“下午跟你一搞就完了”→“I'll fuck you this afternoon”）：不在成人语境时，
+                // 译文冒出原文里没有的粗话/性词（OutputSpill，同 added toxicity 检查）→ 换另一个模型再翻一遍，挑外溢少的
+                if (!adult && gate?.wrong != true && !cancelRequested &&
+                    OutputSpill.spilled(raw, piece, from.code, to.code, TermGlossary.current?.isAdult(piece, from) == true)
+                ) {
+                    spillRetries++
+                    val viaVnx = if (fastOut == null && !refined) vnxTranslate(piece, from, to, adult) { !cancelRequested } else null
+                    val alt = viaVnx ?: run {
+                        val h2 = if (fastOut != null || refined) pick(piece, from, to, adult) else (if (h != 0L) h else pick(piece, from, to, adult))
+                        if (h2 == 0L) "" else LlamaBridge.nativeGenerate(h2, promptFor(h2, piece, from, to, adult, history, lead), maxTokens, null).trim()
+                    }
+                    if (alt.isNotEmpty() && !unusable(alt, piece)) {
+                        val chosen = OutputSpill.better(raw, alt, to.code)
+                        if (chosen !== raw) { raw = chosen; refined = true }
+                    }
+                }
                 if (index == 0 && gate != null && !gate.settle(onPartial0)) return null
                 if (job?.isActive == false) throw kotlinx.coroutines.CancellationException()
                 val out = if (tidyOut) SpeechSegmenter.polish(raw, piece, from.code, to.code, sole = pieces.size == 1) else raw
@@ -843,12 +866,16 @@ class OfflineTranslator(
          */
         fun unusable(out: String, src: String): Boolean {
             if (out.isBlank() || out.trim() == src.trim()) return true
+            // 小模型偶尔“卡带”：同一小段反复几十遍（实测 VoxNexus 成人微调版把“爱爱明明明明明天…”翻成 Aifififi…），原文里没有这种重复才算
+            if (STUCK.containsMatchIn(out) && !STUCK.containsMatchIn(src)) return true
             if (out.contains("<｜hy_") || out.contains("<start_of_turn>") || out.contains("<end_of_turn>")) return true
             val rest = out.replace(TEMPLATE_TOKEN, "").replace(INVISIBLE, "")
             return rest.none { it.isLetterOrDigit() }
         }
 
         private val TEMPLATE_TOKEN = Regex("<[^<>\\n]{0,24}>")
+        /** 1–4 个字符的一小段连着重复 12 遍以上 */
+        private val STUCK = Regex("(.{1,4}?)\\1{11,}")
         private val INVISIBLE = Regex("[\\u200b-\\u200f\\ufeff]")
 
         private fun basePrompt(text: String, from: Lang, to: Lang): String =
