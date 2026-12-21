@@ -54,11 +54,13 @@ def model_url(name):
 
 
 # 英语标准档 D-010L：默认“自动”= 够安静用 VoxNexus-en（App: ModelCatalog.ASR_EN_VNX，model-mirror 转存；这里从 HF 带 HF_TOKEN 下，
-# 同一份文件），很吵用 SenseVoice（见下面 QUIET_TIER 的 ("en", "standard")，App: ModelCatalog.useEnFast / EN_FAST_MIN_SNR_DB）
+# 同一份文件），很吵用抗噪模型（见下面 QUIET_TIER 的 ("en", "standard")，App: ModelCatalog.useEnFast / EN_FAST_MIN_SNR_DB）。
+# D-002E：抗噪模型从 SenseVoice 换成 Parakeet Unified 0.6B（App: ModelCatalog.ASR_EN_UNIFIED / noisyEnPack），高质量档英语也用它（原 v2）。
+M_PK_UNIFIED_EN = "pk-unified-en"
 ASR_PACKS = {
-    "standard": {"zh": M_SENSEVOICE, "en": M_SENSEVOICE, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
+    "standard": {"zh": M_SENSEVOICE, "en": M_PK_UNIFIED_EN, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
                  "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": M_ZIP_TH},
-    "high": {"zh": M_QWEN3_ASR, "en": M_PARAKEET_EN, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
+    "high": {"zh": M_QWEN3_ASR, "en": M_PK_UNIFIED_EN, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
              "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": M_ZIP_TH},
 }
 # 实验用：E2E_ASR_OVERRIDE="lo:omni300-laoft,…" 临时把某语言两档识别换成 speech-e2e release 里的候选包
@@ -68,7 +70,10 @@ OMNI_CANDS = {"omni300-laoft", "omni300-laoft-qc", "chanpaai-sherpa"}
 # hims_asr 同 1000 句英语：VoxNexus-en 日常 22.0 / RTF 0.017 vs 标准档 SenseVoice 24.4 / 0.036 → 进整链路比。
 EN_VNX_BEAM = 4   # D-001E：VoxNexus 英语束宽（ModelCatalog.EN_VNX_BEAM 同值）
 HF_CANDS = {"voxnexus-en": "voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8",
-            "voxnexus-zh": "voxnexusai/VoxNexus-ASR-zh-28M-v1/offline-int8"}
+            "voxnexus-zh": "voxnexusai/VoxNexus-ASR-zh-28M-v1/offline-int8",
+            # D-002E 候选：吵时换 NVIDIA Parakeet Unified 英语 0.6B（hims 真人 嘈杂 41.2 vs VoxNexus 束宽4 44.8，RTF 0.055）
+            "pk-unified-en": "csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming"}
+NEMO_HF_CANDS = {"pk-unified-en"}   # HF 候选里按 NeMo transducer（TDT）加载的
 HF_INC = [r"^encoder.*\.onnx$", r"^decoder.*\.onnx$", r"^joiner.*\.onnx$", r"tokens\.txt$"]
 # 写法：lo:omni300-laoft（两档都换）或 en:standard=voxnexus-en（只换一档）
 for _kv in filter(None, os.environ.get("E2E_ASR_OVERRIDE", "").split(",")):
@@ -87,7 +92,7 @@ QUIET_SNR_DB = 22.0   # D-012L 30→22（贴近小声 22–30 dB 以前走错模
 # D-010L：安静时换模型按档位、按语言给门槛。QUIET_TIER[(语言, 档位)] = (安静时用的包, 门槛 dB)；
 # 老挝语两档都按上面的 QUIET_PACKS（30 dB）；实验用 E2E_QUIET="en:standard=voxnexus-en@25"（只换这一档，录音安静时才用）。
 QUIET_TIER = {(l, t): (p, QUIET_SNR_DB) for l, p in QUIET_PACKS.items() for t in ("standard", "high")}
-EN_FAST_MIN_SNR_DB = 12.0   # App: ModelCatalog.EN_FAST_MIN_SNR_DB（d010l-en-auto 扫门槛定）
+EN_FAST_MIN_SNR_DB = 30.0   # App: ModelCatalog.EN_FAST_MIN_SNR_DB（D-002E d002e-unified 重扫：抗噪模型换 Unified 后只有很安静才走 VoxNexus）
 if os.environ.get("E2E_EN_FAST", "auto") == "auto":
     QUIET_TIER[("en", "standard")] = ("voxnexus-en", EN_FAST_MIN_SNR_DB)
 # D-011L：普通话高质量档 Qwen3-ASR（每种条件都比 SenseVoice 准，慢 6.5 倍），录音安静（≥25 dB）时用 SenseVoice 省时间
@@ -144,7 +149,7 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None):
     if name == M_SENSEVOICE or name.startswith("sv-"):   # sv-*：自己微调的 SenseVoice（W5），加载方式同原版
         return so.OfflineRecognizer.from_sense_voice(model=_f(d, "model*.onnx"), tokens=tok, language="auto",
                                                      use_itn=True, num_threads=threads)
-    if name in (M_PARAKEET_EN, M_HAAS_JA):
+    if name in (M_PARAKEET_EN, M_HAAS_JA) or name in NEMO_HF_CANDS:
         return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                     joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
                                                     model_type="nemo_transducer")

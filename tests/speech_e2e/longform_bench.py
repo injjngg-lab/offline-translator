@@ -195,6 +195,11 @@ class Asr:
         return txt, dt
 
 
+def open_seconds(lang):
+    """App TurnWindow.openSecondsFor：未定稿窗口几秒（D-016 提速：中文/越南语 10 秒，其他 20 秒）"""
+    return 10 if lang in ("zh", "vi") else 20
+
+
 def window_steps(segs, asr, w_sec):
     """A1-W：返回每一步 (已定稿文字列表, 未定稿文字, 这一步识别耗时ms, 未定稿包含的段下标)"""
     steps, committed, open_ids, open_text = [], [], [], ""
@@ -346,6 +351,22 @@ def translate(mt, text, src, tgt, ctx, chain=False):
     return sep.join(outs), ms
 
 
+def translate4(mt, text, src, tgt, ctx):
+    """同 translate，但上文最多 4 段（J7 候选）"""
+    pieces = seg_py.chunks(text, src) if text.strip() else []
+    outs, ms = [], 0.0
+    for p in pieces:
+        c = list(ctx)[-4:]
+        if c and (src == "zh" or tgt == "zh"):
+            prompt = "\n".join(c) + f"\n参考上面的信息，把下面的文本翻译成{prompts.LANGS[tgt][0]}，注意不需要翻译上文，也不要额外解释：\n{p}"
+        else:
+            prompt = prompts.base(p, src, tgt)
+        o, dt = mt.gen(prompt)
+        outs.append(o)
+        ms += dt
+    return ("" if tgt in ("zh", "ja", "th") else " ").join(outs), ms
+
+
 def prompts_ctx_turns(chain):
     return 3 if chain else 2
 
@@ -388,6 +409,26 @@ def run_m0(mt, seg_texts, src, tgt):
         sep = "" if tgt in ("zh", "ja", "th") else " "
         displays.append(sep.join(done_tr + [last_tr]))
         step_ms.append(ms)
+    return displays, step_ms
+
+
+def run_m5(mt, steps, src, tgt):
+    """M5（D-016 英语）：整轮重识别 + 每步把整轮原文（定稿 + 未定稿）整段重翻；整段超过 480 字母/160 字时，
+    前面已定稿的部分翻好定下来、后面另起（App：英语原文的长段走这个，TurnWindow 整段模式）"""
+    sep = "" if tgt in ("zh", "ja", "th") else " "
+    displays, step_ms, head_tr, frozen = [], [], [], 0
+    for committed, open_text, _, ids in steps:
+        text = join_all(committed[frozen:] + [open_text], src)
+        ms = 0.0
+        if not within_limit(text, src) and len(committed) > frozen:
+            t, m = translate(mt, join_all(committed[frozen:], src), src, tgt, [])
+            head_tr.append(t)
+            ms += m
+            frozen = len(committed)
+            text = open_text
+        tr, m = translate(mt, text, src, tgt, [])
+        displays.append(sep.join(head_tr + [tr]))
+        step_ms.append(ms + m)
     return displays, step_ms
 
 
@@ -693,6 +734,7 @@ def main():
                         "M3": run_m3(mt, win_steps[20], lang, tgt),
                         "M4": run_m4(mt, win_steps[20], seg_texts, lang, tgt),
                         "M4p": run_m4p(mt, win_steps[20], lang, tgt),
+                        "M5": run_m5(mt, win_steps[20], lang, tgt),
                     }.items():
                         res[name] = {"chrf": chrf(disp[-1], zref), "erasure": erasure(disp), "last_ms": ms[-1],
                                      "total_ms": sum(ms), "final": disp[-1]}
