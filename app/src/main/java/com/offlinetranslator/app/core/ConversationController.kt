@@ -110,6 +110,8 @@ class ConversationController(context: Context, val settings: Settings, val model
 
         /** 比这更短的声音段当作噪声直接丢弃（不显示“没听清”，避免满屏提示） */
         const val MIN_SEGMENT_SECONDS = 0.4f
+        /** 切到后台超过这么久再回来，就把翻译模型再预热一遍（系统可能已经把权重挤出内存），D-005H */
+        const val REWARM_AFTER_HIDDEN_NS = 60_000_000_000L
         /** 按下到松开短于这个时间算“点一下”（不是按住说话），R54 */
         const val TAP_MAX_MS = 350L
         /** 按住说话松手后再录这么久才结束收音：松手常比最后一个字的尾音快一点 */
@@ -154,6 +156,17 @@ class ConversationController(context: Context, val settings: Settings, val model
     @Volatile var onListenStart: (() -> Unit)? = null
     /** 对话界面是否可见（MainActivity onStart/onStop 设置）；不可见时不刷音量条 */
     @Volatile var uiVisible = true
+        set(v) {
+            val was = field
+            field = v
+            if (!v) hiddenAt = System.nanoTime()
+            // 切到别的软件久了再回来：系统可能已把模型权重从内存里挤出去，回来先再热一遍（D-005H）
+            else if (!was && hiddenAt > 0L && System.nanoTime() - hiddenAt > REWARM_AFTER_HIDDEN_NS) rewarm()
+        }
+    @Volatile private var hiddenAt = 0L
+    /** 翻译模型最近一次预热完成的时刻；0 = 还没热过 */
+    @Volatile private var warmedAt = 0L
+    private val warming = java.util.concurrent.atomic.AtomicBoolean(false)
     /** 收音开关的锁：startListening/stopListening 可能来自主线程，也可能来自朗读结束后的后台线程 */
     private val listenLock = Any()
     /** 每次开始收音加一；旧一轮收音的迟到回调（电平、出错）据此忽略，不影响新一轮 */
@@ -645,6 +658,7 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 不阻塞调用线程：说话检测器的创建、等上一轮收音结束、打开麦克风都在后台进行。
      */
     fun startListening(side: Side?, hold: Boolean = false) {
+        if (warmedAt == 0L) rewarm()
         interruptSpeaking()
         // 用户自己点了按钮（常见是朗读中途打断接着说）：这次朗读不再触发“念完自动切到另一方”
         lastSpokenSide = null
@@ -1340,6 +1354,9 @@ class ConversationController(context: Context, val settings: Settings, val model
         scope.launch(Dispatchers.Default) {
             recognizer.retainOnly(langs)
             speaker.retainOnly(langs)
+            // 换了语言对：新方向（小模型、提示词开头缓存）马上热一遍，第一句不用等（D-005H）
+            warmedAt = 0L
+            if (missingPacks().isEmpty()) warmTranslator()
         }
     }
 
@@ -1349,6 +1366,9 @@ class ConversationController(context: Context, val settings: Settings, val model
         scope.launch(Dispatchers.Default) {
             // 等提前翻译停下再换模型
             mtLock.withLock { offline.reset() }
+            // 换档后按新档位加载并预热（D-005H）
+            warmedAt = 0L
+            if (missingPacks().isEmpty()) warmTranslator()
         }
     }
 
@@ -1374,7 +1394,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             // D-005H（用户 12-22 真机第一句翻译 8 秒、首字 7.4 秒，之后的句子 1 秒多）：预热排在朗读模型加载之前——
             // 原来要等两种语言的朗读模型都建好（建模型时几个核全忙）才预热，刚打开就说话时第一句又冷又抢 CPU；
             // 预热也进 mtLock 排队，和正式翻译不同时跑同一个模型（VoxNexus 小模型同一句柄不能两处同时用）
-            if (loaded) runCatching { mtLock.withLock { offline.warm(settings.partnerLang, settings.myLang) } }
+            if (loaded) warmTranslator()
             // 离线朗读模型首次加载要一点时间，提前加载；失败时朗读自动退回系统朗读。
             // 朗读关着就不提前建（省内存、不和翻译抢 CPU），打开朗读后第一次念时再加载
             if (settings.speakEnabled) langsInUse().forEach { speaker.preload(it) }
@@ -1382,6 +1402,26 @@ class ConversationController(context: Context, val settings: Settings, val model
     }
 
     private fun langsInUse() = listOf(settings.myLang, settings.partnerLang)
+
+    /** 预热翻译模型（在 [mtLock] 里排队）；已经有一次在热就不重复 */
+    private suspend fun warmTranslator() {
+        if (!warming.compareAndSet(false, true)) return
+        try {
+            runCatching { mtLock.withLock { offline.warm(settings.partnerLang, settings.myLang) } }
+                .onSuccess { warmedAt = System.nanoTime() }
+        } finally {
+            warming.set(false)
+        }
+    }
+
+    /**
+     * 还没热过（刚打开 App 就按按钮）或切回前台时再热一遍：按住说话的这一两秒正好用来把模型读进内存，
+     * 松手时第一句不用再等冷加载（D-005H，用户 12-22“第一句时间长的问题想想能不能解决”）
+     */
+    private fun rewarm() {
+        if (warming.get()) return
+        scope.launch(Dispatchers.Default) { warmTranslator() }
+    }
 
     /** 正式翻译开始前花在别处的时间（纳秒）：等上一句让出翻译模型、等模型加载、判断语境。“每句耗时”从首字里分出来显示 */
     private class MtWaits {

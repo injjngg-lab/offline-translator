@@ -419,7 +419,9 @@ class OfflineTranslator(
      */
     suspend fun warm(from: Lang, to: Lang) = withContext(Dispatchers.Default) {
         ensureLoaded()
-        val sample = if (from == Lang.ZH) "你好" else "Hello"
+        // D-005H：用一句正常长度的话预热（原来只用“你好”）：读提示词走的是多词元一起算的路子，
+        // 和只算两三个词元不是同一套计算，第一句真话才第一次用到时还要再慢一次
+        val sample = if (from == Lang.ZH) WARM_SENTENCE_ZH else WARM_SENTENCE_EN
         val prompt = buildPrompt(sample, from, to, adult = false, terms = emptyList())
         for (h in listOf(handle, fastHandle)) if (h != 0L) LlamaBridge.nativeGenerate(h, prompt, 1, null)
         // 中文↔老挝语对话：把老挝语专用模型也先加载、预热（没下载就跳过）
@@ -431,7 +433,7 @@ class OfflineTranslator(
         val dirs = listOf(from to to, to to from).filter { (a, b) -> "${a.code}-${b.code}" in ModelCatalog.VNX_DIRECTIONS }
         if (dirs.isNotEmpty()) {
             val v = vnxModel()
-            if (v != 0L) for ((a, b) in dirs) VnxBridge.nativeTranslate(v, if (a == Lang.ZH) "你好" else "Hello", a.code, b.code, null)
+            if (v != 0L) for ((a, b) in dirs) VnxBridge.nativeTranslate(v, if (a == Lang.ZH) WARM_SENTENCE_ZH else WARM_SENTENCE_EN, a.code, b.code, null)
         }
         // 看上下文的打分小模型（D-014 和翻译第一段并行，结果出来前译文扣住不显示）也先跑一次：
         // 第一次跑要把它的权重读进内存，不预热时第一句的译文要多扣一会儿（D-005H）
@@ -738,6 +740,9 @@ class OfflineTranslator(
          * 翻译的计算线程占满核时打分线程抢不到 CPU，译文要等打分出结果才放行。真机大核多，可能不同，待真机量过再决定。
          */
         @Volatile var SPECULATE_PLAN = false
+        /** 预热翻译模型用的一句正常长度的话（D-005H） */
+        private const val WARM_SENTENCE_ZH = "我想明天上午去博物馆看看，需要先买票吗？大概多少钱？"
+        private const val WARM_SENTENCE_EN = "I'd like to visit the museum tomorrow morning. Do I need to buy tickets first, and how much are they?"
         /** 预热打分小模型用的一句招呼（文字要对得上这种语言，不然打分直接跳过、等于没预热）；没列的用 Hello */
         private val WARM_SAMPLE = mapOf(
             Lang.ZH to "你好", Lang.JA to "こんにちは", Lang.KO to "안녕하세요", Lang.VI to "Xin chào",
