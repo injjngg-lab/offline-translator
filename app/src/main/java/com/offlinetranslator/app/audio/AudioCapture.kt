@@ -7,6 +7,7 @@ import android.media.MediaRecorder
 import com.k2fsa.sherpa.onnx.SileroVadModelConfig
 import com.k2fsa.sherpa.onnx.Vad
 import com.k2fsa.sherpa.onnx.VadModelConfig
+import com.offlinetranslator.app.core.ReleaseTail
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -86,6 +87,26 @@ class AudioCapture(private val vadModelPath: String) {
      */
     @Volatile var speechSinceEarly = true
         private set
+
+    /**
+     * 按住说话时打开（D-003H）：另起一个说话检测器逐窗算“是说话”的概率（不动正式那路的状态），
+     * 松手后交给 [endWhenQuiet] 判断什么时候停止收音。
+     */
+    @Volatile var trackSpeechProb = false
+    @Volatile private var probeVad: Vad? = null
+    @Volatile private var tail: ReleaseTail? = null
+    @Volatile private var onTailQuiet: (() -> Unit)? = null
+
+    /**
+     * 松手了：从下一窗起看说话概率，说完（连续安静够长，或等够上限）就调 [onQuiet]（上层在里面停止收音）。
+     * 没在算概率（[trackSpeechProb] 关、说话检测器建不起来）时返回 false，上层按固定时长停。
+     */
+    fun endWhenQuiet(t: ReleaseTail, onQuiet: () -> Unit): Boolean {
+        if (!trackSpeechProb || probeVad == null || !isRunning) return false
+        onTailQuiet = onQuiet
+        tail = t
+        return true
+    }
 
     val isRunning get() = synchronized(lock) { job?.isActive == true }
 
@@ -193,6 +214,11 @@ class AudioCapture(private val vadModelPath: String) {
         val history = if (ev != null) SampleHistory(SAMPLE_RATE * HISTORY_SECONDS) else null
         val early = EarlyCut(SAMPLE_RATE)
         speechSinceEarly = true
+        tail = null
+        onTailQuiet = null
+        runCatching { probeVad?.reset() }
+        // 按住说话：先建好算概率的那个说话检测器（第一次要加载模型，别放进逐窗循环里卡一下）
+        if (trackSpeechProb && probeVad == null) probeVad = runCatching { buildVad(silence) }.getOrNull()
         val record = try {
             val minBuf = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
             AudioRecord(
@@ -276,6 +302,17 @@ class AudioCapture(private val vadModelPath: String) {
                 if (ev != null && history != null) {
                     ev.acceptWaveform(chunk)
                     history.feed(floats, n)
+                }
+                if (trackSpeechProb) {
+                    val pv = probeVad
+                    val t = tail
+                    if (pv != null) {
+                        val prob = runCatching { pv.compute(chunk) }.getOrDefault(0f)
+                        if (t != null && t.feed(prob)) {
+                            tail = null
+                            onTailQuiet?.let { cb -> onTailQuiet = null; runCatching { cb() } }
+                        }
+                    }
                 }
                 val detected = v.isSpeechDetected()
                 if (detected && !speaking) {
@@ -373,5 +410,8 @@ class AudioCapture(private val vadModelPath: String) {
         val e = earlyVad
         earlyVad = null
         runCatching { e?.release() }
+        val pv = probeVad
+        probeVad = null
+        runCatching { pv?.release() }
     }
 }
