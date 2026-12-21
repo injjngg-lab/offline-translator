@@ -1898,6 +1898,11 @@
      "value": 3636,
      "unit": "ms",
      "note": "同上，中→英；chrF +4.6"
+    },
+    "lf_zh_asr_last_step_ms_win10": {
+     "value": 4231,
+     "unit": "ms",
+     "note": "中文真人对话最后一步识别合计（D-015 longform_bench，窗口 10 秒；20 秒为 5347）"
     }
    }
   }

@@ -35,7 +35,7 @@
 - 必须过的门禁（check_gates.py）：G-unit、G-model、G-general、G-mtscale、G-mirror、G-perf、G-apk、G-speech-e2e、G-realdevice。
 - 证据：
   - 长段测评（run 50720803943，真人 6 格 × 160 段，chrF）：标准档现用 VP 比混元带前文 M4p 低 英 讲解 37.0/44.4、演讲 41.3/48.3（人工参考 36.8/42.2）、中 对话 51.6/56.5、会议 50.6/54.5、讲解 59.0/63.9 → 报告 tests/speech_e2e/reports/longform-d016.md。英语长对话格数据重复作废、已重取重跑（run 50809135079，含 VH 对照）；COMET 打分在跑，后补。
-  - G-perf：首次出字不变（VoxNexus 草稿，CI 最后一段 英 376 / 中 412 ms）；定稿最后一段 CI 英 3852 / 中 3636 ms（换 chrF +4.6～+7.4，按指令 3b 接受）；perf.json 记 D-016。本轮没有另外落地的提速项（R29 欠一项，下一轮第 2 项“整轮窗口 20→12 秒”补）。
+  - G-perf：首次出字不变（VoxNexus 草稿，CI 最后一段 英 376 / 中 412 ms）；定稿最后一段 CI 英 3852 / 中 3636 ms（换 chrF +4.6～+7.4，按指令 3b 接受）；perf.json 记 D-016。提速（R29）：中文/越南语整轮重识别窗口 20→10 秒（TurnWindow.openSecondsFor，Python 镜像 longform_bench.open_seconds，单测 TurnWindowTest.openWindowPerLanguage）——D-015 实测 10 秒和 20 秒识别错字一样（中 6.51/6.47、越 8.87/8.51），最后一步识别合计 中文对话 5347→4231 ms（−21%）；日语 20 秒更好、英语未定，保持 20 秒。
   - G-mtscale：不适用——单句短话（没有前文）路由、模型、提示词都没变，只在同一轮第 2 段起多一次原有的“混元带前文”翻译（和高质量档/非 VoxNexus 方向同一条路）。
   - G-mirror：测评 VH（longform_scale.py）= App LONG_TURN_REFINE；镜像无需同步:turnsplit（longform_bench 只加测评用 translate4，切段没改）。
   - G-unit / G-model / G-general / G-apk：见 PR 的 CI。

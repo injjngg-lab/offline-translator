@@ -7,7 +7,7 @@
 
 三步（都在 CI 上分片跑，longform-scale.yml）：
   run    识别 + 翻译：每条测试流、每个识别模型：
-           A0 逐段识别；A1-20 整轮重识别（App 现用，20 秒定稿）。
+           A0 逐段识别；A1-W 整轮重识别（App 现用，W = open_seconds：中文 10 秒、英语 20 秒定稿）。
            翻译（只比外→中/中→英这一对方向，其他语言以后加）：
              M0   原做法（并成一个气泡整段重翻，≤160 字/480 字母，混元 1.8B）
              M4p  App 现用（整轮重识别 + 按段增量翻、带前 2 段原文，混元 1.8B；高质量档 7B 同理）
@@ -219,12 +219,13 @@ def cmd_run(a):
                  "dur": round(len(audio) / SR, 1), "n_seg": len(segs), "src_ref": st["src"], "ref": st["ref"]}
             seg_out = [asr(s) for s in segs]
             seg_texts = [t for t, _ in seg_out]
-            steps = lb.window_steps(segs, asr, 20)
+            win = lb.open_seconds(lang)   # App TurnWindow.openSecondsFor（D-016：中文 10 秒，英语 20 秒）
+            steps = lb.window_steps(segs, asr, win)
             ref_src = lb.join_all(st["src"], lang)
             a0 = lb.join_all(seg_texts, lang)
             a1 = lb.join_all(steps[-1][0] + [steps[-1][1]], lang)
             r["asr"] = {"A0": {"text": a0, "err": lb.err_rate(a0, ref_src, lang), "last_ms": round(seg_out[-1][1])},
-                        "A1-20": {"text": a1, "err": lb.err_rate(a1, ref_src, lang), "last_ms": round(steps[-1][2]),
+                        f"A1-{win}": {"text": a1, "err": lb.err_rate(a1, ref_src, lang), "last_ms": round(steps[-1][2]),
                                   "src_erasure": round(lb.erasure([lb.join_all(c + [o], lang) for c, o, _, _ in steps]), 3)}}
             r["mt"] = {}
             runs = {}
@@ -248,7 +249,7 @@ def cmd_run(a):
             r["sec"] = round(time.time() - t0, 1)
             out.write(json.dumps(r, ensure_ascii=False) + "\n")
             out.flush()
-            print(st["id"], pack, f"{r['sec']}s", "识别", r["asr"]["A0"]["err"], r["asr"]["A1-20"]["err"],
+            print(st["id"], pack, f"{r['sec']}s", "识别", r["asr"]["A0"]["err"], r["asr"][f"A1-{win}"]["err"],
                   {k: v["final"][:30] for k, v in r["mt"].items()}, flush=True)
 
 
