@@ -336,16 +336,24 @@ def src_ramc(w, cache):
                 ok = "爱数智慧" not in t and fr.text_ok(t, "zh")
                 segs.append(Seg(m[1], m[2], m[3], t if ok else ""))
             txt[r["__key__"].split("/")[-1]] = segs
+    print(f"  RAMC 转写 {len(txt)} 段对话，例 {list(txt)[:2]}，句数 {sum(len(v) for v in txt.values())}", flush=True)
     tar_path = fr.download(f"{fr.HF}/datasets/{repo}/resolve/main/test.tar.gz", os.path.join(cache, "ramc_test.tar.gz"))
+    seen = 0
     with tarfile.open(tar_path, "r|gz") as tf:
         for m in tf:
             key = os.path.basename(m.name)[:-4]
+            if seen < 3:
+                print("   tar 成员", m.name, flush=True)
+                seen += 1
             if not m.isfile() or not m.name.endswith(".wav") or key not in txt:
                 continue
             x = decode(tf.extractfile(m).read())
             if x is None:
+                print("   解码失败", key, flush=True)
                 continue
-            w.windows("ramc", key, sorted(txt[key], key=lambda s: s.b), audio=x)
+            segs = sorted(txt[key], key=lambda s: s.b)
+            got = w.windows("ramc", key, segs, audio=x)
+            print(f"   {key}: {len(x) / SR:.0f}s {len(segs)} 句 说话人 {sorted(set(s.spk for s in segs))[:4]} → {got} 段", flush=True)
             if w.full():
                 break
 
