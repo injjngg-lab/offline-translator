@@ -222,6 +222,8 @@ class ModelCatalogTest {
                 if (a == b) continue
                 val ids = ModelCatalog.packsFor(listOf(a, b), "u", t).map { it.id }
                 val i = ids.indexOf(p.id)
+                // D-022：自动档（打分小模型）两档都不用，默认不下载；开关打开时才要求每个组合都有
+                if (!ModelCatalog.AUTO_INTIMACY_TIER) { assertTrue("$a-$b $t 不该再下载 ${p.id}", i < 0); continue }
                 assertTrue("$a-$b $t 缺少 ${p.id}", i >= 0)
                 assertTrue("$a-$b $t：应排在翻译模型之后", i > ids.indexOfFirst { it == "mt" || it == "mt-7b" })
                 assertTrue("$a-$b $t：应排在朗读之前", ids.withIndex().filter { it.value.startsWith("tts") }.all { it.index > i })
