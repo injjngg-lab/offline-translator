@@ -110,6 +110,22 @@ def milmmt_prompt(text, src, tgt):
     return f"Translate this from {sn} to {tn}:\n{sn}: {spoken_numbers.normalize(text, src)}\n{tn}:"
 
 
+PLAMO_LANG = {"zh": "zh-hans"}
+
+
+def plamo_prompt(text, src, tgt, adult, shared=None):
+    """PLaMo 3 Translate（候选，D-023 筛查）：模型卡 PFML3 格式，术语表放进它原生的 glossary 字段（和混元同一份术语，成人语境带成人术语）。
+    BOS 由推理程序加。"""
+    if adult:
+        terms = shared if shared is not None else scene_terms.merge(adult_lexicon.glossary(text, src, tgt, adult=True), text, src, tgt, 8)
+    else:
+        terms = scene_terms.merge(adult_lexicon.glossary(text, src, tgt), text, src, tgt, 6)
+    g = "".join(f"<|plamo:index|>{a}<|plamo:item|>{b}" for a, b in terms)
+    tl = PLAMO_LANG.get(tgt, tgt)
+    return ("<|plamo:tag|>dataset<|plamo:msg|>translation" + (f"<|plamo:tag|>glossary{g}" if g else "")
+            + f"<|plamo:tag|>input<|plamo:msg|>{spoken_numbers.normalize(text, src)}<|plamo:tag|>output<|plamo:key|>lang<|plamo:val|>{tl}<|plamo:msg|>")
+
+
 _DADDY = re.compile(r"(?<![A-Za-z])[Dd]addy(?![A-Za-z])")
 
 

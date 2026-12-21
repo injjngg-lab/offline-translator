@@ -108,7 +108,7 @@ def select(argv):
     return cases
 
 
-def run_hy(cli, gguf, cases, threads, milmmt=False):
+def run_hy(cli, gguf, cases, threads, milmmt=False, plamo=False):
     """混元（1.8B / 7B 去审查版）：App 的提示词（成人语境带成人术语表）；milmmt=True：小米 MiLMMT-46 模型卡格式（App 里它不带术语表）"""
     items, lines = [], []
     for c in cases:
@@ -116,6 +116,9 @@ def run_hy(cli, gguf, cases, threads, milmmt=False):
         for k, x in enumerate(sg):
             if milmmt:
                 pr = prompts.milmmt_prompt(x, c["src_lang"], c["tgt_lang"])
+            elif plamo:
+                sh = prompts.shared_terms(sg, c["src_lang"], c["tgt_lang"]) if a and len(sg) > 2 else None
+                pr = prompts.plamo_prompt(x, c["src_lang"], c["tgt_lang"], a, shared=sh if k > 0 else None)
             else:
                 sh = prompts.shared_terms(sg, c["src_lang"], c["tgt_lang"]) if a and len(sg) > 2 else None
                 pr = prompts.build("style_ctx" if a else "prod", x, c["src_lang"], c["tgt_lang"], shared=sh if k > 0 else None)
@@ -124,6 +127,8 @@ def run_hy(cli, gguf, cases, threads, milmmt=False):
     p = subprocess.run([cli, gguf, str(threads)], input="\n".join(lines) + "\n", capture_output=True, text=True, errors="replace")
     raw = [json.loads(l) for l in p.stdout.splitlines() if l.startswith('{"out"')]
     assert len(raw) == len(lines), (len(raw), len(lines), p.stderr[-2000:])
+    if plamo:   # PLaMo 偶尔在开头带出 PFML 标记残片（“>”）或换行
+        return [(E.clean(r["out"].lstrip().lstrip(">").lstrip()), r["total_ms"]) for r in raw], items
     return [(E.clean(r["out"]), r["total_ms"]) for r in raw], items
 
 
@@ -163,6 +168,9 @@ def cmd_run(argv):
     if eng == "milmmt":
         cases = [c for c in cases if "zh" in (c["src_lang"], c["tgt_lang"])]
         outs, items = run_hy(cli, gguf, cases, threads, milmmt=True)
+    elif eng == "plamo":   # PLaMo 3 Translate（D-023 候选，没有老挝语）
+        cases = [c for c in cases if "zh" in (c["src_lang"], c["tgt_lang"]) and "lo" not in (c["src_lang"], c["tgt_lang"])]
+        outs, items = run_hy(cli, gguf, cases, threads, plamo=True)
     else:
         outs, items = (run_vnx if eng == "vnx" else run_hy)(cli, gguf, cases, threads)
     parts = defaultdict(list)
