@@ -740,11 +740,5 @@
  "深": "Dark",
  "浅一点能看清后面的画面，深一点字更清楚": "Lighter lets you see the picture behind; darker makes text clearer",
  "同时显示原文": "Also show original text",
- "关掉就只显示翻译后的字幕": "Turn off to show only translated captions",
- "放歌想直接看歌词：设置 → 视频/歌曲实时字幕 → 放歌时直接显示歌词": "Want lyrics for songs? Settings → Live captions for videos/songs → Show lyrics when a song plays",
- "放歌时直接显示歌词": "Show lyrics when a song plays",
- "有网时按歌名去公开歌词库查，比听歌识别准，并跟着播放进度走；只发送歌名、歌手和时长。查不到就照常听声音识别": "When online, looks up the song in a public lyrics library — more accurate than recognizing singing, and follows playback. Only the title, artist and length are sent. If nothing is found, captions keep listening as usual",
- "允许读取正在播放的歌": "Allow reading what's playing",
- "在系统页面里打开本应用的“通知使用权”，用来知道在放哪首歌、放到第几秒；不读也不保存通知内容": "In the system page, turn on “Notification access” for this app so it knows which song is playing and where; notification content is never read or saved",
- "去开启": "Turn on"
+ "关掉就只显示翻译后的字幕": "Turn off to show only translated captions"
 }
