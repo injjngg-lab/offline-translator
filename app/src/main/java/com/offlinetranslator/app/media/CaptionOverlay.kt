@@ -114,6 +114,12 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
         return ok
     }
 
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    private var shownTr = ""
+    private var shownAt = 0L
+    private var pending: CaptionEngine.View? = null
+    private val flush = Runnable { pending?.let { pending = null; render(it) } }
+
     /** 主线程调用 */
     fun render(v: CaptionEngine.View) {
         val r = root ?: return
@@ -124,6 +130,23 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
             last == null -> v.status
             last.translation.isNotBlank() -> last.translation
             else -> v.lines.getOrNull(v.lines.size - 2)?.translation.orEmpty()
+        }
+        // 最短显示时长：上一句译文刚出来就要被另一句换掉时，先让它停够读完的时间（同一句越翻越长不算换）
+        val now = android.os.SystemClock.uptimeMillis()
+        if (tr != shownTr && shownTr.isNotBlank() && !tr.startsWith(shownTr) && tr.isNotBlank()) {
+            val wait = LiveCaption.minShowMs(shownTr) - (now - shownAt)
+            if (wait > 0) {
+                pending = v
+                main.removeCallbacks(flush)
+                main.postDelayed(flush, wait)
+                return
+            }
+        }
+        main.removeCallbacks(flush); pending = null
+        if (tr != shownTr) {
+            // 同一句在变长：计时不重置；换了一句：从现在算
+            if (!tr.startsWith(shownTr) || shownTr.isBlank()) shownAt = now
+            shownTr = tr
         }
         trView.text = tr
         // 原文：正在说的灰字；没有就显示最近定稿的原文
