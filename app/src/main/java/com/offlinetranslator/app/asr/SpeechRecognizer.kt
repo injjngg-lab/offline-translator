@@ -10,6 +10,7 @@ import com.k2fsa.sherpa.onnx.SpokenLanguageIdentificationWhisperConfig
 import com.k2fsa.sherpa.onnx.OfflineNemoEncDecCtcModelConfig
 import com.k2fsa.sherpa.onnx.OfflineQwen3AsrModelConfig
 import com.k2fsa.sherpa.onnx.OfflineRecognizer
+import com.k2fsa.sherpa.onnx.FeatureConfig
 import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig
 import com.k2fsa.sherpa.onnx.OfflineRecognizerResult
 import com.k2fsa.sherpa.onnx.OfflineSenseVoiceModelConfig
@@ -369,6 +370,7 @@ class SpeechRecognizer(
             )
         }
         val config = OfflineRecognizerConfig(modelConfig = modelConfig)
+        if (pack.id in ModelCatalog.NEMO_FEAT128) config.featConfig = FeatureConfig(featureDim = 128)   // D-013L：HAAS 日语 v1.5
         if (pack.id == ModelCatalog.ASR_EN_VNX.id) {
             // D-001E（12-20 英语专项，快速档）：VoxNexus 英语改束搜索（贪心→束宽 [ModelCatalog.EN_VNX_BEAM]）。
             // 真人 1000 句 安静/外放/嘈杂 18.1/34.2/47.1 → 17.5/33.3/44.8%，日常口语 22.3→21.0%；24M 小模型，多花的时间很少

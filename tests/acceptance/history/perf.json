@@ -2103,6 +2103,34 @@
      "unit": "ms"
     }
    }
+  },
+  {
+   "round": "D-013L-before",
+   "date": "2026-12-21",
+   "source": "ci-hims-ja",
+   "commit": "",
+   "ref": null,
+   "wavs": "hims 日语真人 749 句（run 50854088788），同程序同线程",
+   "metrics": {
+    "asr_ja_rtf": {
+     "value": 0.084,
+     "unit": "rtf"
+    }
+   }
+  },
+  {
+   "round": "D-013L",
+   "date": "2026-12-21",
+   "source": "ci-hims-ja",
+   "commit": "",
+   "ref": null,
+   "wavs": "hims 日语真人 749 句（run 50854088788），同程序同线程",
+   "metrics": {
+    "asr_ja_rtf": {
+     "value": 0.04,
+     "unit": "rtf"
+    }
+   }
   }
  ]
 }

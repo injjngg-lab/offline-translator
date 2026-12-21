@@ -39,7 +39,7 @@ class ModelCatalogTest {
         // 单参数版本 = 标准档：中文用 SenseVoice，英语用 VoxNexus 24M（D-010L 整链路更准更快），日语用 HAAS（日语专项实测最准）
         assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.asrPackFor(Lang.ZH))
         assertEquals(ModelCatalog.ASR_EN_VNX, ModelCatalog.asrPackFor(Lang.EN))
-        assertEquals(ModelCatalog.ASR_JA_HAAS, ModelCatalog.asrPackFor(Lang.JA))
+        assertEquals(ModelCatalog.ASR_JA_HAAS15, ModelCatalog.asrPackFor(Lang.JA))
         assertEquals(ModelCatalog.ASR_VI, ModelCatalog.asrPackFor(Lang.VI))
         assertEquals(ModelCatalog.ASR_TH, ModelCatalog.asrPackFor(Lang.TH))
         Lang.entries.forEach { assertEquals(ModelCatalog.asrPackFor(it), ModelCatalog.asrPackFor(it, QualityTier.STANDARD)) }
@@ -68,7 +68,12 @@ class ModelCatalogTest {
         assertEquals(ModelCatalog.ASR_EN_UNIFIED, ModelCatalog.noisyEnPack { true })
         assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.noisyEnPack { it != ModelCatalog.ASR_EN_UNIFIED })
         assertTrue("旧的 v2 包要进清理名单", ModelCatalog.OBSOLETE_PACK_IDS.contains(ModelCatalog.ASR_EN_PARAKEET_06B.id))
-        assertEquals("日语两档都用 HAAS", ModelCatalog.ASR_JA_HAAS, ModelCatalog.asrPackFor(Lang.JA, h))
+        assertEquals("日语两档都用 HAAS v1.5", ModelCatalog.ASR_JA_HAAS15, ModelCatalog.asrPackFor(Lang.JA, h))
+        // D-013L：HAAS v1.5 从 model-mirror 下载、128 维特征、旧 v1.0 进清理名单
+        assertEquals(ModelCatalog.RELEASE_MIRROR_BASE + "sherpa-onnx-nemo-haas-ja-v1.5-int8.tar.bz2", ModelCatalog.ASR_JA_HAAS15.files.single().url)
+        assertEquals(ModelCatalog.AsrKind.NEMO_TRANSDUCER, ModelCatalog.asrKind(ModelCatalog.ASR_JA_HAAS15))
+        assertTrue(ModelCatalog.ASR_JA_HAAS15.id in ModelCatalog.NEMO_FEAT128)
+        assertTrue(ModelCatalog.OBSOLETE_PACK_IDS.contains(ModelCatalog.ASR_JA_HAAS.id))
         assertEquals("越南语两档都用 Zipformer 30M", ModelCatalog.ASR_VI, ModelCatalog.asrPackFor(Lang.VI, h))
         assertEquals("泰语两档都用 Chao Phraya", ModelCatalog.ASR_TH, ModelCatalog.asrPackFor(Lang.TH, h))
         assertTrue("越南语 30M 是 CC-BY-NC-ND，要在说明里注明", ModelCatalog.ASR_VI.note.contains("CC-BY-NC-ND"))
