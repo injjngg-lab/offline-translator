@@ -289,14 +289,16 @@ class OnDeviceTest {
             log("MT $from->$to (${System.currentTimeMillis() - t} ms, partial updates=$partials): $out")
             assertTrue("译文为空：$from->$to", out.isNotBlank())
             assertTrue("译文应逐字显示", partials > 0)
-            // D-010L：这三个方向（普通对话）由 VoxNexus 小模型翻（CI 放好了 mt-vnx 包，模拟器上是不用 AVX 的通用版本）
+            // D-010L：英→中、中→泰（普通对话）由 VoxNexus 小模型翻（CI 放好了 mt-vnx 包，模拟器上是不用 AVX 的通用版本）；
+            // D-022 起中→英退回混元（成人微调版把故宫等名胜翻坏）
             log("MT $from->$to 用的模型：${mt.lastModel}（VoxNexus 可用=${VnxBridge.available}）")
-            if (VnxBridge.available) assertTrue("应由 VoxNexus 翻：${mt.lastModel}", mt.lastModel?.let { it.contains("vnx", true) || it.contains("voxnexus", true) } == true)
+            val vnx = mt.lastModel?.let { it.contains("vnx", true) || it.contains("voxnexus", true) } == true
+            if (VnxBridge.available) assertEquals("$from->$to 是否由 VoxNexus 翻：${mt.lastModel}", from != Lang.ZH || to != Lang.EN, vnx)
         }
 
         // CI 放的文件名是 model-mirror 原名（VoxNexus-MT-…），App 下载的是 mt-vnx-…，两种都认
         fun isVnx(m: String?) = m != null && (m.contains("vnx", true) || m.contains("voxnexus", true))
-        // D-021：成人口语微调版 VoxNexus——亲密模式开着时英→中成人句也交给它；D-023 起中→英成人句也交给它（大规模全量 69.6% vs 1.8B 66.9%）
+        // D-021：成人口语微调版 VoxNexus——亲密模式开着时英→中成人句也交给它；中→英成人句走混元（D-022 起中→英整个方向都走混元）
         run {
             val ac = com.offlinetranslator.app.mt.AdultContext
             val m0 = ac.mode; val a0 = ac.always
@@ -311,7 +313,7 @@ class OnDeviceTest {
                 val zh = mt.translate("爸爸，再深一点", Lang.ZH, Lang.EN) { }
                 log("亲密模式 ZH->EN (${System.currentTimeMillis() - t} ms, ${mt.lastModel}): $zh")
                 assertTrue(zh.isNotBlank())
-                if (VnxBridge.available) assertTrue("亲密模式中→英成人句应由 VoxNexus 翻（D-023）：${mt.lastModel}", isVnx(mt.lastModel))
+                assertFalse("亲密模式中→英成人句应用混元：${mt.lastModel}", isVnx(mt.lastModel))
             } finally {
                 ac.mode = m0; ac.always = a0; ac.reset()
             }

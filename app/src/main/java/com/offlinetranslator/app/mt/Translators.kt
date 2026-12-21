@@ -376,6 +376,7 @@ class OfflineTranslator(
         if (dir !in ModelCatalog.VNX_DIRECTIONS) return false
         // D-021：成人口语微调版在这几个方向的成人句上不输 1.8B 带术语表（盲测），成人语境也交给它；D-023 中→英按大规模全量也交给它
         if (adult && dir !in ModelCatalog.VNX_ADULT_DIRECTIONS) return false
+        if (from == Lang.EN && hasEnName(piece)) return false   // D-022：专有名词（地名、人名）快模型常翻坏，交给混元
         val useFast = fastHandle != 0L && SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS
         return useFast || (loadedPath?.let { File(it).length() } ?: 0L) <= BIG_MODEL_BYTES
     }
@@ -841,6 +842,25 @@ class OfflineTranslator(
         }
 
         private val DADDY = Regex("(?<![A-Za-z])[Dd]addy(?![A-Za-z])")
+
+        /**
+         * D-022：英语句子里有没有专有名词（句中大写开头的词，不算句首、I/I'm 这类和称呼 Daddy/Baby/God 等）。
+         * 有就不交给快模型（它把 Temple of Heaven 翻成“天宫”、Summer Palace 翻成“颯城”）。与 prompts.en_has_name 一致。
+         */
+        fun hasEnName(text: String): Boolean {
+            var start = true
+            for (m in EN_TOKEN.findAll(text)) {
+                val w = m.value
+                if (w.length == 1 && w[0] in ".!?") { start = true; continue }
+                if (!start && w[0].isUpperCase() && w.lowercase() !in EN_NAME_SKIP && !w.all { it.isUpperCase() }) return true
+                start = false
+            }
+            return false
+        }
+
+        private val EN_TOKEN = Regex("[A-Za-z][A-Za-z']*|[.!?]")
+        private val EN_NAME_SKIP = setOf("i", "i'm", "i'll", "i've", "i'd", "daddy", "daddy's", "mommy", "mommy's", "mom", "dad", "baby",
+            "babe", "god", "jesus", "christ", "lord", "sir", "master", "mistress", "ma'am", "ok", "okay", "oh", "yes", "no")
 
         private val TEMPLATE_TOKEN = Regex("<[^<>\\n]{0,24}>")
         private val INVISIBLE = Regex("[\\u200b-\\u200f\\ufeff]")

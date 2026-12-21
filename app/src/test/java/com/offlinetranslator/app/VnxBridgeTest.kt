@@ -33,6 +33,19 @@ class VnxBridgeTest {
 
     /** D-022：成人微调版在普通句把“我爸”翻成 daddy 是外溢，非成人语境中→英改回 dad；成人语境和别的方向不动 */
     @Test
+    fun englishNamesGoToHunyuan() {
+        // 与 tests/adult_dialogue/prompts.en_has_name 同一批例句
+        assertTrue(OfflineTranslator.hasEnName("Let's visit the Temple of Heaven tomorrow."))
+        assertTrue(OfflineTranslator.hasEnName("I met John at the bar."))
+        assertTrue(OfflineTranslator.hasEnName("We flew to Sydney. It was great, Sarah said."))
+        assertFalse(OfflineTranslator.hasEnName("Fuck me harder, Daddy. Yes, baby!"))
+        assertFalse(OfflineTranslator.hasEnName("I'm so wet. I want you inside me."))
+        assertFalse(OfflineTranslator.hasEnName("Oh God, don't stop. OK? I'll come."))
+        assertFalse(OfflineTranslator.hasEnName("Where is the bathroom? Thanks."))
+        assertFalse(OfflineTranslator.hasEnName("I need a USB cable and an SOS kit."))
+    }
+
+    @Test
     fun plainDaddyOnlyOutsideAdultZhEn() {
         assertEquals("My dad will come to see me tomorrow.", OfflineTranslator.plainVnx("My daddy will come to see me tomorrow.", Lang.ZH, Lang.EN, adult = false))
         assertEquals("Dad, what got you so fancy?", OfflineTranslator.plainVnx("Daddy, what got you so fancy?", Lang.ZH, Lang.EN, adult = false))

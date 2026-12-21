@@ -377,10 +377,10 @@ object ModelCatalog {
      * 本机 voxnexus-mt-cli 按 App 分段（tests/adult_dialogue/reports/d021-vnx）：成人盲测 must 两套合计 英→中 64 vs 1.8B 带术语表 60、
      * 越→中 18/18、中→泰 17/17、中→英 58 vs 62；safety 36/36；普通对话/播报各方向去标点 chrF 比原版高 1–11 点，阿拉伯语 ±0.5。
      * 所以成人语境里也交给它的方向（不带术语表），中→英成人句仍走混元。
-     * D-022/D-023：大规模测试集中→英成人原创全量 1200 句（tests/mt_big，本机同 App 分段/提示词）快模型合格 69.6% vs 1.8B 带术语表 66.9%、
-     * chrF 59.2 vs 54.4、每句 169 vs 885 ms（盲测 100 句时 58 vs 62 是样本小）→ 中→英成人句也交给它（提速，R29/R56）。
+     * D-022 试过中→英成人句也交给它（全量关键词 69.6% vs 1.8B 66.9%），但用户 12-22 真机截图那句它把“你的淫水”翻成 your cum、
+     * “看你的骚逼都流出水”翻成 I'm dripping（谁对谁做错了，R37）→ 不接，中→英整个方向退回混元（见 [VNX_DIRECTIONS]）。
      */
-    val VNX_ADULT_DIRECTIONS = setOf("en-zh", "vi-zh", "zh-th", "zh-en")
+    val VNX_ADULT_DIRECTIONS = setOf("en-zh", "vi-zh", "zh-th")
 
     /** 已转存到 model-mirror（用户 12-18 卡片同意“转存并启用”，run 50254817868） */
     const val VNX_PUBLISHED = true
@@ -390,7 +390,10 @@ object ModelCatalog {
      * 阿拉伯语（D-001A，mt-fleurs ar1，口语对话 95 句 COMET，裸跑同机）：中→阿 81.38 vs 1.8B 带上文 80.38、每句 0.17 vs 1.66 秒；
      * 阿→中 84.03 vs 83.77、0.14 vs 1.53 秒 → 两个方向都给它（成人语境照旧混元，它在亲密台词阿→中低 1.8 分）。
      */
-    val VNX_DIRECTIONS = setOf("en-zh", "zh-en", "zh-th", "vi-zh", "zh-ar", "ar-zh")
+    // D-022（用户 12-22 真机截图 + “修真机翻译慢”线复现）：成人微调版把中国名胜翻坏（故宫→Forb City、天坛→the Tianjin、
+    // 拙政园→My Home Garden；英→中 Temple of Heaven→天宫、Summer Palace→颯城），中→英又是用户最看重的方向（“中英之间是重中之重”）
+    // → 中→英整个方向退回混元 1.8B（69 个名胜句混元几乎全对）；英→中句子里有专有名词时也交给混元（见 OfflineTranslator.hasEnName）。
+    val VNX_DIRECTIONS = setOf("en-zh", "zh-th", "vi-zh", "zh-ar", "ar-zh")
 
     /** 这组语言额外要下载的专用翻译模型：有老挝语/印地语时加 MiLMMT；有 VoxNexus 能翻的方向时加它 */
     fun mtExtraPacksFor(langs: Collection<Lang>): List<ModelPack> = buildList {

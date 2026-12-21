@@ -49895,7 +49895,6 @@
 "@流了好多水",
 "@湿成这样",
 "@湿透了",
-"@水都流",
 "@流水了",
 "@出水了",
 "@流了一床"
@@ -54759,6 +54758,87 @@
 "target": {
 "zh": "操你",
 "en": "want to fuck you"
+}
+},
+{
+"id": "dt_look_how_wet",
+"cat": "dirty talk",
+"zh_gloss": "看你（的淫水）都流出来了",
+"en_gloss": "look how wet you are",
+"forms": {
+"zh": [
+"@看你的淫水都流出来了",
+"@看你的淫水都流出来",
+"@看你淫水都流出来了",
+"@看你淫水都流出来",
+"@看你的骚水都流出来了",
+"@看你的骚水都流出来",
+"@看你的水都流出来了",
+"@看你的水都流出来",
+"@看你水都流出来了",
+"@看你下面水都流出来了",
+"@看你下面都流水了",
+"@看你都流水了"
+],
+"en": [
+"@look how wet you are",
+"@look how wet you're"
+]
+},
+"target": {
+"zh": "看你都湿成什么样了",
+"en": "look how wet you are"
+}
+},
+{
+"id": "dt_dripping",
+"cat": "dirty talk",
+"zh_gloss": "都流出水（了）",
+"en_gloss": "dripping",
+"forms": {
+"zh": [
+"@都流出水来了",
+"@都流出水了",
+"@都流出水",
+"@流出水来了",
+"@流出水了",
+"@在流水",
+"@一直流水"
+],
+"en": [
+"@dripping",
+"@it's dripping"
+]
+},
+"target": {
+"zh": "流水了",
+"en": "dripping"
+}
+},
+{
+"id": "dt_dripping_wet",
+"cat": "dirty talk",
+"zh_gloss": "（淫）水都流出来了",
+"en_gloss": "you're dripping wet",
+"forms": {
+"zh": [
+"@淫水都流出来了",
+"@淫水都流出来",
+"@淫水流出来了",
+"@骚水都流出来了",
+"@水都流出来了",
+"@水都流出来",
+"@水都流到"
+],
+"en": [
+"@dripping wet",
+"@you're dripping wet",
+"@you're soaking wet"
+]
+},
+"target": {
+"zh": "水都流出来了",
+"en": "you're dripping wet"
 }
 },
 {
