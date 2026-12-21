@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Offline Talk Translator</string>
+    <string name="widget_description">Tap to start a conversation, type to translate, or open saved phrases</string>
+    <string name="tile_label">Start translating</string>
+    <string name="process_text_label">Translate offline</string>
+    <string name="shortcut_listen">Start conversation</string>
+    <string name="shortcut_listen_long">Open and start listening</string>
+    <string name="shortcut_type">Type to translate</string>
+    <string name="shortcut_type_long">Type or paste text to translate</string>
+    <string name="shortcut_phrases">Phrases</string>
+    <string name="shortcut_phrases_long">Open saved phrases</string>
+    <string name="widget_listen">Start talking</string>
+    <string name="widget_type">Type</string>
+    <string name="share_av_label">Translate audio/video</string>
+</resources>

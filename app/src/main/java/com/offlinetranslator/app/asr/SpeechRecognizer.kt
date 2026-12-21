@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.asr
 
+import com.offlinetranslator.app.i18n.tr
 import com.k2fsa.sherpa.onnx.OfflineCohereTranscribeModelConfig
 import com.k2fsa.sherpa.onnx.OfflineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineMoonshineModelConfig
@@ -138,7 +139,7 @@ class SpeechRecognizer(
     private fun recognizeGated(lang: Lang, orig: FloatArray, x: FloatArray): String {
         val pack = quietPackFor(lang, orig) ?: routed(lang, orig, effectivePackFor(lang))
         val r = decode(pack, x)
-        AsrStatus.set(lang.chineseName, pack.title, if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && pack.id != packFor(lang).id) "${packFor(lang).title} 还没下载" else null)
+        AsrStatus.set(lang.label, pack.title, if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && pack.id != packFor(lang).id) tr("{0} 还没下载", packFor(lang).title) else null)
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
         return fixZh(cleanup(r.text, lang), lang, pack)
     }
@@ -158,7 +159,7 @@ class SpeechRecognizer(
      */
     @Synchronized
     fun recognizeAuto(a: Lang, b: Lang, samples: FloatArray, lastSpeakerLang: Lang? = null): Pair<Lang, String> {
-        if (!canAutoDetect(a, b)) throw IOException("自动识别需要其中一种语言是中文、英语、日语或韩语（泰语和老挝语之间分不出来）")
+        if (!canAutoDetect(a, b)) throw IOException(tr("自动识别需要其中一种语言是中文、英语、日语或韩语（泰语和老挝语之间分不出来）"))
         val x = AudioGate.trim(samples)   // 切掉段首段尾旁人说话；语种判断和识别都用它，老挝安静判断用原段
         // 有老挝/印地/马来语：SenseVoice 不认识它们（印地、马来一律标成英语），改用 Whisper 判断语种，再用该语言的模型识别。
         // Whisper 语种模型没下载时，若另一种是 SenseVoice 能判断的语言（中/日/韩），仍按原来的办法判断
@@ -174,7 +175,7 @@ class SpeechRecognizer(
             if (needsSenseVoiceCheck(code, a, b) && models.isInstalled(ModelCatalog.ASR_SENSEVOICE)) {
                 val r = runCatching { decode(ModelCatalog.ASR_SENSEVOICE, x) }.getOrNull()
                 if (r != null && pickLangWhisperChecked(code, r.lang, a, b, lastSpeakerLang) == Lang.ZH) {
-                    AsrStatus.set(Lang.ZH.chineseName, ModelCatalog.ASR_SENSEVOICE.title)
+                    AsrStatus.set(Lang.ZH.label, ModelCatalog.ASR_SENSEVOICE.title)
                     if (isNoSpeechTag(r.lang)) return Lang.ZH to ""
                     return Lang.ZH to fixZh(cleanup(r.text, Lang.ZH), Lang.ZH, ModelCatalog.ASR_SENSEVOICE)
                 }
@@ -199,18 +200,18 @@ class SpeechRecognizer(
         val pack = packFor(picked).let { if (models.isInstalled(it)) routed(picked, samples, it) else it }
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id || !models.isInstalled(pack)) {
             AsrStatus.set(
-                picked.chineseName, ModelCatalog.ASR_SENSEVOICE.title,
-                if (pack.id != ModelCatalog.ASR_SENSEVOICE.id) "${pack.title} 还没下载" else null,
+                picked.label, ModelCatalog.ASR_SENSEVOICE.title,
+                if (pack.id != ModelCatalog.ASR_SENSEVOICE.id) tr("{0} 还没下载", pack.title) else null,
             )
             return picked to fixZh(cleanup(r.text, picked), picked, ModelCatalog.ASR_SENSEVOICE)
         }
         // 专用模型加载或识别出错（如内存不足）时不让这句话失败，退回 SenseVoice 的结果
         // 专用模型的结果同样要过后处理（英语的口语钟点、常见听错）：以前这条路漏了，高质量档自动模式下英语后处理不生效
         val text = try {
-            fixZh(cleanup(decode(pack, x).text, picked), picked, pack).also { AsrStatus.set(picked.chineseName, pack.title) }
+            fixZh(cleanup(decode(pack, x).text, picked), picked, pack).also { AsrStatus.set(picked.label, pack.title) }
         } catch (e: Exception) {
             android.util.Log.w("SpeechRecognizer", "专用识别模型出错，退回 SenseVoice", e)
-            AsrStatus.set(picked.chineseName, ModelCatalog.ASR_SENSEVOICE.title, "${pack.title} 加载或识别出错（${e.message ?: e.javaClass.simpleName}）")
+            AsrStatus.set(picked.label, ModelCatalog.ASR_SENSEVOICE.title, tr("{0} 加载或识别出错（{1}）", pack.title, e.message ?: e.javaClass.simpleName))
             fixZh(cleanup(r.text, picked), picked, ModelCatalog.ASR_SENSEVOICE)
         }
         return picked to text
@@ -247,8 +248,8 @@ class SpeechRecognizer(
     private fun whisperLang(samples: FloatArray): String {
         val l = lid ?: run {
             val pack = ModelCatalog.LID_WHISPER
-            if (!models.isInstalled(pack)) throw IOException("缺少模型：${pack.title}")
-            fun onnx(prefix: String) = models.findOnnx(pack, prefix)?.path ?: throw IOException("模型文件不完整：${pack.title}")
+            if (!models.isInstalled(pack)) throw IOException(tr("缺少模型：{0}", pack.title))
+            fun onnx(prefix: String) = models.findOnnx(pack, prefix)?.path ?: throw IOException(tr("模型文件不完整：{0}", pack.title))
             SpokenLanguageIdentification(
                 assetManager = null,
                 config = SpokenLanguageIdentificationConfig(
@@ -323,13 +324,13 @@ class SpeechRecognizer(
 
     private fun recognizerFor(pack: ModelPack): OfflineRecognizer {
         cache[pack.id]?.let { return it }
-        if (!models.isInstalled(pack)) throw IOException("缺少模型：${pack.title}")
+        if (!models.isInstalled(pack)) throw IOException(tr("缺少模型：{0}", pack.title))
         // Qwen3-ASR 没有 tokens.txt（用 tokenizer 目录），所以按需查找
         val tokens: String by lazy {
-            models.findFile(pack) { it.name == "tokens.txt" }?.path ?: throw IOException("模型文件不完整：${pack.title}")
+            models.findFile(pack) { it.name == "tokens.txt" }?.path ?: throw IOException(tr("模型文件不完整：{0}", pack.title))
         }
         fun onnx(prefix: String) = models.findOnnx(pack, prefix)?.path
-            ?: throw IOException("模型文件不完整：${pack.title}")
+            ?: throw IOException(tr("模型文件不完整：{0}", pack.title))
         val kind = ModelCatalog.asrKind(pack)
         // D-002E 提速：Parakeet Unified 0.6B 编码器大（0.6B），和 SenseVoice 一样一次算整句，按上限开线程
         // （sherpa 文档同结构的 v2 在 RK3588 上 2→4 线程实时率 0.14→0.09）；HAAS 等其他转写器照旧最多 2 个
@@ -353,11 +354,11 @@ class SpeechRecognizer(
             AsrKind.QWEN3_ASR -> OfflineModelConfig(
                 qwen3Asr = OfflineQwen3AsrModelConfig(
                     convFrontend = models.findFile(pack) { it.name == "conv_frontend.onnx" }?.path
-                        ?: throw IOException("模型文件不完整：${pack.title}"),
+                        ?: throw IOException(tr("模型文件不完整：{0}", pack.title)),
                     encoder = onnx("encoder"),
                     decoder = onnx("decoder"),
                     tokenizer = models.dirOf(pack).walkTopDown().firstOrNull { it.isDirectory && it.name == "tokenizer" }?.path
-                        ?: throw IOException("模型文件不完整：${pack.title}"),
+                        ?: throw IOException(tr("模型文件不完整：{0}", pack.title)),
                 ),
                 tokens = "", numThreads = nThreads,
             )
@@ -365,9 +366,9 @@ class SpeechRecognizer(
             AsrKind.MOONSHINE_V2 -> OfflineModelConfig(
                 moonshine = OfflineMoonshineModelConfig(
                     encoder = models.findFile(pack) { it.name.startsWith("encoder_model") }?.path
-                        ?: throw IOException("模型文件不完整：${pack.title}"),
+                        ?: throw IOException(tr("模型文件不完整：{0}", pack.title)),
                     mergedDecoder = models.findFile(pack) { it.name.startsWith("decoder_model_merged") }?.path
-                        ?: throw IOException("模型文件不完整：${pack.title}"),
+                        ?: throw IOException(tr("模型文件不完整：{0}", pack.title)),
                 ),
                 tokens = tokens, numThreads = nThreads,
             )

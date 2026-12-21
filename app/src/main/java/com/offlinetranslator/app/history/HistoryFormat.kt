@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.history
 
+import com.offlinetranslator.app.i18n.tr
 import com.offlinetranslator.app.core.Side
 import java.time.Instant
 import java.time.LocalDate
@@ -12,7 +13,7 @@ import java.util.Locale
 object HistoryFormat {
     private val TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.CHINA)
     private val DATE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.CHINA)
-    private val WEEKDAYS = arrayOf("周一", "周二", "周三", "周四", "周五", "周六", "周日")
+    private val WEEKDAYS get() = arrayOf(tr("周一"), tr("周二"), tr("周三"), tr("周四"), tr("周五"), tr("周六"), tr("周日"))
 
     fun localDate(ts: Long, zone: ZoneId = ZoneId.systemDefault()): LocalDate =
         Instant.ofEpochMilli(ts).atZone(zone).toLocalDate()
@@ -22,12 +23,12 @@ object HistoryFormat {
         val d = localDate(ts, zone)
         val today = localDate(now, zone)
         return when (ChronoUnit.DAYS.between(d, today)) {
-            0L -> "今天"
-            1L -> "昨天"
+            0L -> tr("今天")
+            1L -> tr("昨天")
             else -> if (d.year == today.year) {
-                "${d.monthValue}月${d.dayOfMonth}日 ${WEEKDAYS[d.dayOfWeek.value - 1]}"
+                tr("{0}月{1}日 {2}", d.monthValue, d.dayOfMonth, WEEKDAYS[d.dayOfWeek.value - 1])
             } else {
-                "${d.year}年${d.monthValue}月${d.dayOfMonth}日"
+                tr("{0}年{1}月{2}日", d.year, d.monthValue, d.dayOfMonth)
             }
         }
     }
@@ -46,7 +47,7 @@ object HistoryFormat {
             else -> "${dateTime(start, zone)} – ${dateTime(end, zone)}"
         }
 
-    fun sideLabel(side: Side): String = if (side == Side.ME) "我" else "对方"
+    fun sideLabel(side: Side): String = if (side == Side.ME) tr("我") else tr("对方")
 
     /** 按日期分组，保持传入顺序（列表本身已是新的在前） */
     fun <T> groupByDay(items: List<T>, now: Long, zone: ZoneId = ZoneId.systemDefault(), timeOf: (T) -> Long): List<Pair<String, List<T>>> {
