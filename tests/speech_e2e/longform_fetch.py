@@ -415,13 +415,14 @@ def main():
     ap.add_argument("--scene", required=True)
     ap.add_argument("--n", type=int, default=150)
     ap.add_argument("--per-rec", type=int, default=4, help="每段录音最多切几段（多覆盖说话人）")
-    ap.add_argument("--min-sec", type=float, default=60)
+    ap.add_argument("--min-sec", type=float, help="一段至少说多少秒（默认 60；中文对话 30：RAMC 两人来回快，一个人连说 ≥60 秒的很少，实测 43 段对话摘录里 ≥30 秒的 19 段、≥60 秒 1 段）")
     ap.add_argument("--max-sec", type=float, default=180)
     ap.add_argument("--out", default="lf")
     ap.add_argument("--cache", default="hf-cache")
     a = ap.parse_args()
     os.makedirs(a.cache, exist_ok=True)
-    w = Writer(a.out, a.lang, a.scene, a.n, a.per_rec, a.min_sec, a.max_sec)
+    min_sec = a.min_sec or (30 if (a.lang, a.scene) == ("zh", "conv") else 60)
+    w = Writer(a.out, a.lang, a.scene, a.n, a.per_rec, min_sec, a.max_sec)
     errs = {}
     for f in SOURCES[(a.lang, a.scene)]:
         if w.full():
