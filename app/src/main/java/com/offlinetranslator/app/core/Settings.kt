@@ -205,9 +205,12 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("speakEnabled", true)
         set(v) = prefs.edit().putBoolean("speakEnabled", v).apply()
 
-    /** 自动模式：点一次后持续聆听，自动判断说的是哪种语言并翻译成另一种 */
+    /**
+     * 连续对话模式（原“自动模式”）：点一次后持续聆听，自动判断说的是两种语言里的哪一种并翻译成另一种。
+     * R54（12-21 用户）：默认是两个按钮按住说话，所以默认关；App 每次冷启动都回到按住说话（见 TranslatorApp）。
+     */
     var autoDetect: Boolean
-        get() = prefs.getBoolean("autoDetect", true)
+        get() = prefs.getBoolean("autoDetect", false)
         set(v) = prefs.edit().putBoolean("autoDetect", v).apply()
 
     /** 面对面模式：上半屏倒转 180 度，方便坐在对面的人阅读 */

@@ -77,6 +77,12 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.ui.composed
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.OutlinedTextField
@@ -181,6 +187,16 @@ fun ConversationScreen(
     val reduceMotion = rememberReduceMotion()
     val context = LocalContext.current
 
+    // R54 朗读开关、按住说话
+    var speakOn by remember { mutableStateOf(controller.settings.speakEnabled) }
+    val onSpeakToggle: () -> Unit = {
+        speakOn = !speakOn
+        controller.setSpeakEnabled(speakOn)
+        toast = if (speakOn) "朗读已打开：译文会念出来" else "朗读已关闭：只显示文字"
+    }
+    val pressStart: (Side) -> Boolean = { side -> controller.pressStart(side) }
+    val pressEnd: (Side, Long) -> Unit = { side, ms -> controller.pressEnd(side, ms) }
+
     fun langsChanged() {
         controller.settings.myLang = myLang
         controller.settings.partnerLang = partnerLang
@@ -196,7 +212,10 @@ fun ConversationScreen(
             com.offlinetranslator.app.launch.LaunchAction.LISTEN -> {
                 val listening = state.autoListening || state.activeSide != null
                 if (!listening) {
-                    if (missing.isNotEmpty()) onOpenModels() else controller.startListening(if (controller.autoMode) null else Side.ME)
+                    // 一键开始（小组件、快捷开关）是“不用按”的场景：语言组合支持就直接进连续对话，否则点一下的方式听我这方
+                    if (missing.isNotEmpty()) onOpenModels()
+                    else if (controller.setContinuous(true)) autoOn = true
+                    else controller.startListening(Side.ME)
                 }
             }
             com.offlinetranslator.app.launch.LaunchAction.TYPE -> typeWith = ""
@@ -271,9 +290,14 @@ fun ConversationScreen(
             },
             onSwap = { val a = myLang; myLang = partnerLang; partnerLang = a; langsChanged() },
             onAuto = { on ->
-                controller.setAutoMode(on)
+                if (on && missing.isNotEmpty()) {
+                    controller.setAutoMode(true)
+                } else {
+                    controller.setContinuous(on)
+                }
                 autoOn = controller.autoMode
-                if (autoOn == on) toast = if (on) "自动模式：点一次，谁说都能自动识别" else "轮流模式：各自点自己的按钮说话"
+                if (autoOn == on) toast = if (on) "连续对话：不用按，自动听、自动翻译朗读，再点一下“连续对话”回到按住说话"
+                else "按住说话：按住自己语言的按钮说，松开就翻译"
             },
             onFlip = {
                 flip = !flip; controller.settings.flipPartner = flip
@@ -299,6 +323,8 @@ fun ConversationScreen(
                 reduceMotion = reduceMotion, missing = missing.size,
                 mtFallback = mtFallback, onRetryMt = { controller.retryHighTier() },
                 coach = if (showCoach) "点一下开始，谁说话都行" else null,
+                speakOn = speakOn, onSpeakToggle = onSpeakToggle,
+                onPressStart = pressStart, onPressEnd = pressEnd,
                 controlBar = controlBar,
                 onOpenModels = onOpenModels,
                 onMic = { side -> coachPending = false; controller.toggle(side) },
@@ -317,6 +343,7 @@ fun ConversationScreen(
                 auto = autoOn, flipNote = false, state = state, reduceMotion = reduceMotion,
                 coach = null,
                 onMic = { controller.toggle(Side.PARTNER) },
+                onPressStart = { pressStart(Side.PARTNER) }, onPressEnd = { ms -> pressEnd(Side.PARTNER, ms) },
                 onReplay = { controller.replay(it) },
                 onShowCard = { cardFor = it },
             )
@@ -336,6 +363,8 @@ fun ConversationScreen(
                 auto = autoOn, flipNote = flip, state = state, reduceMotion = reduceMotion,
                 coach = if (showCoach) "点一下开始，谁说话都行" else null,
                 onMic = { coachPending = false; controller.toggle(Side.ME) },
+                onPressStart = { pressStart(Side.ME) }, onPressEnd = { ms -> pressEnd(Side.ME, ms) },
+                speakOn = speakOn, onSpeakToggle = onSpeakToggle,
                 onReplay = { controller.replay(it) },
                 onShowCard = { cardFor = it },
             )
@@ -454,6 +483,8 @@ private class PaneText(
     val emptyAuto: String,
     val emptyManual: String,
     val flipNote: String,
+    val holdToSpeak: String,
+    val releaseToFinish: String,
 )
 
 private fun paneText(lang: Lang, forUser: Boolean): PaneText = if (forUser) {
@@ -461,12 +492,14 @@ private fun paneText(lang: Lang, forUser: Boolean): PaneText = if (forUser) {
         UiText.tapToSpeak, UiText.listening, UiText.tapToFinish, UiText.tapToFinishShort, UiText.tapToStartAuto,
         UiText.speakingInterrupt, UiText.speakingInterruptShort, UiText.unclearHint, UiText.failedHint,
         UiText.emptyHint(lang, true), UiText.emptyHint(lang, false), UiText.flipNote,
+        UiText.holdToSpeak, UiText.releaseToFinish,
     )
 } else {
     PaneText(
         lang.tapToSpeak, lang.listening, lang.tapToFinish, lang.tapToFinishShort, lang.tapToStartAuto,
         lang.speakingInterrupt, lang.speakingInterruptShort, lang.unclearHint, lang.failedHint,
         lang.emptyHintAuto, lang.emptyHintManual, lang.flipNote,
+        lang.holdToSpeak, lang.releaseToFinish,
     )
 }
 
@@ -509,11 +542,12 @@ private fun ControlBar(
     ) {
         LangCapsule(myLang, partnerLang, onMyLang, onPartnerLang, onSwap)
         Spacer(Modifier.weight(1f).widthIn(min = 8.dp))
+        // R54：默认按住说话（两个按钮各管一种语言）；“连续”打开后不用按，自动听、自动判断是哪种语言
         ModeToggle(
-            text = if (autoOn) "自动" else "轮流",
+            text = if (autoOn) "连续对话" else "按住说",
             icon = if (autoOn) Icons.Filled.AutoAwesome else Icons.Filled.TouchApp,
             highlighted = autoOn, compact = compact,
-            description = if (autoOn) "当前自动模式，点按切换到轮流模式" else "当前轮流模式，点按切换到自动模式",
+            description = if (autoOn) "当前连续对话模式，点按回到按住说话" else "当前按住说话模式，点按打开连续对话",
             onClick = { onAuto(!autoOn) },
         )
         Spacer(Modifier.width(8.dp))
@@ -713,6 +747,10 @@ private fun SoloLayout(
     mtFallback: Boolean,
     onRetryMt: () -> Unit,
     coach: String?,
+    speakOn: Boolean = true,
+    onSpeakToggle: () -> Unit = {},
+    onPressStart: (Side) -> Boolean = { false },
+    onPressEnd: (Side, Long) -> Unit = { _, _ -> },
     controlBar: @Composable () -> Unit,
     onOpenModels: () -> Unit,
     onMic: (Side) -> Unit,
@@ -802,13 +840,16 @@ private fun SoloLayout(
                         onClick = { onMic(Side.ME) },
                     )
                 }
-                AnimatedVisibility(visible = micState == MicState.SPEAKING) {
-                    Text(
-                        "只停止朗读", fontSize = AppType.caption, color = AppColors.TextDim,
-                        modifier = Modifier.clip(RoundedCornerShape(50))
-                            .clickable(onClickLabel = "停止朗读", role = Role.Button, onClick = onStopSpeaking)
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    SpeakChip(speakOn, onSpeakToggle)
+                    AnimatedVisibility(visible = micState == MicState.SPEAKING) {
+                        Text(
+                            "只停止朗读", fontSize = AppType.caption, color = AppColors.TextDim,
+                            modifier = Modifier.padding(start = 8.dp).clip(RoundedCornerShape(50))
+                                .clickable(onClickLabel = "停止朗读", role = Role.Button, onClick = onStopSpeaking)
+                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                        )
+                    }
                 }
             } else {
                 // 朗读中：明确告诉用户可以直接点按钮打断接着说，也可以只停掉朗读
@@ -821,13 +862,15 @@ private fun SoloLayout(
                     SideMicPill(
                         Modifier.weight(1f), side = Side.PARTNER, lang = partnerLang, state = state,
                         reduceMotion = reduceMotion, onClick = { onMic(Side.PARTNER) },
+                        onPressStart = { onPressStart(Side.PARTNER) }, onPressEnd = { ms -> onPressEnd(Side.PARTNER, ms) },
                     )
                     SideMicPill(
                         Modifier.weight(1f), side = Side.ME, lang = myLang, state = state,
                         reduceMotion = reduceMotion, onClick = { onMic(Side.ME) },
+                        onPressStart = { onPressStart(Side.ME) }, onPressEnd = { ms -> onPressEnd(Side.ME, ms) },
                     )
                 }
-                ToolRow()
+                ToolRow { SpeakChip(speakOn, onSpeakToggle) }
             }
         }
     }
@@ -843,7 +886,7 @@ private fun SpeakingBar(onStop: () -> Unit) {
         Icon(Icons.AutoMirrored.Filled.VolumeUp, null, Modifier.size(16.dp), tint = AppColors.Me)
         Spacer(Modifier.width(6.dp))
         Text(
-            "正在朗读，点任一按钮可打断并开始说", fontSize = AppType.caption, color = AppColors.TextDim,
+            "正在朗读，按任一按钮可打断并开始说", fontSize = AppType.caption, color = AppColors.TextDim,
             maxLines = 1, modifier = Modifier.weight(1f),
         )
         Text(
@@ -865,6 +908,8 @@ private fun SideMicPill(
     state: UiState,
     reduceMotion: Boolean,
     onClick: () -> Unit,
+    onPressStart: (() -> Boolean)? = null,
+    onPressEnd: ((Long) -> Unit)? = null,
 ) {
     val t = remember(lang) { paneText(lang, forUser = true) }
     val accent = if (side == Side.ME) AppColors.Me else AppColors.Partner
@@ -886,7 +931,9 @@ private fun SideMicPill(
     }
     val caption = when {
         speaking -> t.speakingShort
+        listening && state.holding -> t.releaseToFinish
         listening -> if (state.manualRecording) t.tapToFinishShort else t.listening
+        onPressStart != null -> t.holdToSpeak
         else -> t.tapToSpeak
     }
     Box(
@@ -904,7 +951,7 @@ private fun SideMicPill(
                 }
             }
             .clip(RoundedCornerShape(36.dp)).background(bg)
-            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .talkButton(interaction, onClick, onPressStart, onPressEnd)
             .semantics {
                 contentDescription = "${lang.nativeName}：" + if (listening) "停止聆听" else "开始说话"
                 role = Role.Button
@@ -946,6 +993,10 @@ private fun Pane(
     reduceMotion: Boolean,
     coach: String?,
     onMic: () -> Unit,
+    onPressStart: (() -> Boolean)? = null,
+    onPressEnd: ((Long) -> Unit)? = null,
+    speakOn: Boolean? = null,
+    onSpeakToggle: () -> Unit = {},
     onReplay: (Message) -> Unit,
     onShowCard: (Message) -> Unit,
 ) {
@@ -1029,8 +1080,12 @@ private fun Pane(
                 }
                 val label = when (micState) {
                     MicState.SPEAKING -> t.speaking
-                    MicState.LISTENING -> if (state.manualRecording) t.tapToFinish else t.listening
-                    MicState.IDLE -> if (auto) t.tapToStartAuto else t.tapToSpeak
+                    MicState.LISTENING -> when {
+                        state.holding -> t.releaseToFinish
+                        state.manualRecording -> t.tapToFinish
+                        else -> t.listening
+                    }
+                    MicState.IDLE -> if (auto) t.tapToStartAuto else t.holdToSpeak
                 }
                 val labelColor by animateColorAsState(
                     if (micState == MicState.IDLE) AppColors.TextDim else accent,
@@ -1050,11 +1105,15 @@ private fun Pane(
                         description = when (micState) {
                             MicState.SPEAKING -> "停止朗读并开始说话"
                             MicState.LISTENING -> "停止聆听"
-                            MicState.IDLE -> if (auto) "开始自动翻译" else "开始说话"
+                            MicState.IDLE -> if (auto) "开始连续对话" else "按住说话"
                         },
                         onClick = onMic,
+                        // 按住说话只在默认的双按钮模式；连续对话模式这个按钮是开始/暂停
+                        onPressStart = if (auto) null else onPressStart,
+                        onPressEnd = if (auto) null else onPressEnd,
                     )
                 }
+                if (speakOn != null && !rotated) SpeakChip(speakOn, onSpeakToggle)
             }
         }
     }
@@ -1110,6 +1169,58 @@ private fun CoachBubble(text: String, accent: Color) {
     }
 }
 
+// ============================== 按住说话 ==============================
+
+/**
+ * 说话按钮的手势（R54）：给了 [onPressStart] 就是“按住说话”——按下立即开始听（朗读中按下也是立即打断），
+ * 松开时把按了多久交给 [onPressEnd]（短按由控制器当“点一下”处理）。没给就是普通点击。
+ * 读屏（TalkBack）双击走 [onTap]（点一下开始/结束），按住手势对读屏用户不友好。
+ */
+private fun Modifier.talkButton(
+    interaction: MutableInteractionSource,
+    onTap: () -> Unit,
+    onPressStart: (() -> Boolean)?,
+    onPressEnd: ((Long) -> Unit)?,
+): Modifier = if (onPressStart == null) {
+    clickable(interactionSource = interaction, indication = null, onClick = onTap)
+} else composed {
+    val start by rememberUpdatedState(onPressStart)
+    val end by rememberUpdatedState(onPressEnd)
+    val click by rememberUpdatedState(onTap)
+    this.semantics { onClick(label = "按住说话") { click(); true } }
+        .pointerInput(interaction) {
+            detectTapGestures(onPress = { pos ->
+                val press = PressInteraction.Press(pos)
+                interaction.tryEmit(press)
+                val t0 = android.os.SystemClock.uptimeMillis()
+                val started = start()
+                val released = tryAwaitRelease()
+                interaction.tryEmit(if (released) PressInteraction.Release(press) else PressInteraction.Cancel(press))
+                // 手指滑出、被系统打断也当松开：不能一直开着麦克风
+                if (started) end?.invoke(android.os.SystemClock.uptimeMillis() - t0)
+            })
+        }
+}
+
+/** 朗读开关（R54：连续对话“朗读可关”；按住说话时也能用）。关掉只显示文字 */
+@Composable
+private fun SpeakChip(on: Boolean, onToggle: () -> Unit) {
+    val fg = if (on) AppColors.Me else AppColors.TextDim
+    Row(
+        Modifier.padding(top = 4.dp).clip(RoundedCornerShape(50))
+            .background(if (on) AppColors.Me.copy(alpha = 0.12f) else AppColors.SurfaceHigh)
+            .clickable(onClickLabel = if (on) "关闭朗读" else "打开朗读", role = Role.Switch, onClick = onToggle)
+            .semantics { stateDescription = if (on) "朗读已打开" else "朗读已关闭" }
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(if (on) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff, null,
+            Modifier.size(16.dp), tint = fg)
+        Spacer(Modifier.width(6.dp))
+        Text(if (on) "朗读：开" else "朗读：关", fontSize = AppType.caption, color = fg)
+    }
+}
+
 // ============================== 主按钮 ==============================
 
 private enum class MicState { IDLE, LISTENING, SPEAKING }
@@ -1123,6 +1234,8 @@ private fun MicButton(
     reduceMotion: Boolean,
     description: String,
     onClick: () -> Unit,
+    onPressStart: (() -> Boolean)? = null,
+    onPressEnd: ((Long) -> Unit)? = null,
 ) {
     // 音量（RMS，约 0~0.3）映射到 0~1，开根号让小声也有反馈
     val amp = if (state == MicState.LISTENING) ((sqrt(level.coerceAtLeast(0f)) - 0.05f) * 2.6f).coerceIn(0f, 1f) else 0f
@@ -1187,7 +1300,7 @@ private fun MicButton(
             Modifier.size(buttonSize)
                 .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
                 .clip(CircleShape).background(accent)
-                .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+                .talkButton(interaction, onClick, onPressStart, onPressEnd)
                 .semantics {
                     contentDescription = description
                     role = Role.Button
