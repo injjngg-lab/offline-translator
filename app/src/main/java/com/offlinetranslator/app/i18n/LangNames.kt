@@ -1,0 +1,19 @@
+package com.offlinetranslator.app.i18n
+
+import com.offlinetranslator.app.core.Lang
+
+/** 各语言的名字，用界面语言写。顺序同 [Lang]：中 英 日 越 泰 韩 老挝 印地 马来 阿拉伯 */
+internal object LangNames {
+    private val TABLE: Map<Lang, List<String>> = mapOf(
+        Lang.ZH to listOf("中文", "英语", "日语", "越南语", "泰语", "韩语", "老挝语", "印地语", "马来语", "阿拉伯语"),
+        Lang.EN to listOf("Chinese", "English", "Japanese", "Vietnamese", "Thai", "Korean", "Lao", "Hindi", "Malay", "Arabic"),
+        Lang.JA to listOf("中国語", "英語", "日本語", "ベトナム語", "タイ語", "韓国語", "ラオス語", "ヒンディー語", "マレー語", "アラビア語"),
+        Lang.VI to listOf("Tiếng Trung", "Tiếng Anh", "Tiếng Nhật", "Tiếng Việt", "Tiếng Thái", "Tiếng Hàn", "Tiếng Lào", "Tiếng Hindi", "Tiếng Mã Lai", "Tiếng Ả Rập"),
+        Lang.TH to listOf("ภาษาจีน", "ภาษาอังกฤษ", "ภาษาญี่ปุ่น", "ภาษาเวียดนาม", "ภาษาไทย", "ภาษาเกาหลี", "ภาษาลาว", "ภาษาฮินดี", "ภาษามลายู", "ภาษาอาหรับ"),
+        Lang.KO to listOf("중국어", "영어", "일본어", "베트남어", "태국어", "한국어", "라오어", "힌디어", "말레이어", "아랍어"),
+        Lang.LO to listOf("ພາສາຈີນ", "ພາສາອັງກິດ", "ພາສາຍີ່ປຸ່ນ", "ພາສາຫວຽດນາມ", "ພາສາໄທ", "ພາສາເກົາຫຼີ", "ພາສາລາວ", "ພາສາຮິນດີ", "ພາສາມາເລ", "ພາສາອາຣັບ"),
+    )
+
+    fun name(target: Lang, ui: Lang): String =
+        (TABLE[ui] ?: TABLE.getValue(Lang.ZH))[target.ordinal]
+}

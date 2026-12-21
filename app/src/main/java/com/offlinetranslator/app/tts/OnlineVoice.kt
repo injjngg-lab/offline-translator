@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.tts
 
+import com.offlinetranslator.app.i18n.tr
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFormat
@@ -69,7 +70,7 @@ class OnlineVoice(private val settings: Settings, private val context: Context) 
         var writtenFrames = 0L
         try {
             call.execute().use { resp ->
-                val body = resp.body ?: throw IOException("朗读接口没有返回内容")
+                val body = resp.body ?: throw IOException(tr("朗读接口没有返回内容"))
                 if (!resp.isSuccessful) throw IOException(OnlineErrors.describe(resp.code, body.string()))
                 val src = body.source()
                 val plain = StringBuilder()
@@ -110,9 +111,9 @@ class OnlineVoice(private val settings: Settings, private val context: Context) 
                     }
                 }
             }
-            if (!gotAudio.get()) lastError = "联网朗读没有返回声音"
+            if (!gotAudio.get()) lastError = tr("联网朗读没有返回声音")
         } catch (e: Exception) {
-            lastError = if (call.isCanceled() && !gotAudio.get()) "联网朗读超过 ${settings.onlineTtsWaitMs} 毫秒没出声" else e.message
+            lastError = if (call.isCanceled() && !gotAudio.get()) tr("联网朗读超过 {0} 毫秒没出声", settings.onlineTtsWaitMs) else e.message
             android.util.Log.w("OnlineVoice", "联网朗读失败，改用离线：${lastError}")
         } finally {
             timer.cancel(false)
@@ -149,7 +150,7 @@ class OnlineVoice(private val settings: Settings, private val context: Context) 
     /** 设置页“测试朗读”：念一句，返回出错原因（null = 成功） */
     fun test(lang: Lang): String? {
         val ok = speak(if (lang == Lang.ZH) "你好，很高兴认识你。" else "Hi, nice to meet you.", lang, 1f, { false }) {}
-        return if (ok) null else (lastError ?: "联网朗读失败")
+        return if (ok) null else (lastError ?: tr("联网朗读失败"))
     }
 
     companion object {
@@ -168,10 +169,10 @@ class OnlineVoice(private val settings: Settings, private val context: Context) 
         }
 
         private fun styleFor(speed: Float): String? = when {
-            speed >= 1.25f -> "自然口语，语速快一些。"
-            speed >= 1.1f -> "自然口语，语速稍快。"
-            speed <= 0.8f -> "自然口语，语速慢一些，吐字清楚。"
-            speed <= 0.9f -> "自然口语，语速稍慢。"
+            speed >= 1.25f -> tr("自然口语，语速快一些。")
+            speed >= 1.1f -> tr("自然口语，语速稍快。")
+            speed <= 0.8f -> tr("自然口语，语速慢一些，吐字清楚。")
+            speed <= 0.9f -> tr("自然口语，语速稍慢。")
             else -> null
         }
 

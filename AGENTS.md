@@ -53,7 +53,7 @@
 - **所有测试记录进 GitHub**（用户 12-17 15:04）：云端各工作流的报告、汇总、逐条结果跑完后用 `python3 tests/acceptance/sync_records.py` 同步进 `test-records/`（索引 `test-records/INDEX.md`，同名被覆盖的旧版本自动保留），随本轮提交；真人成人语音的转写只放私有仓库 speech-testsets。
 - Python 对照实现与 App Kotlin 实现同步（G-mirror，check_gates 会查）。
 - 速度不退步（G-perf）：准确和速度一起看，高质量档也不能让用户等。
-- 界面文字固定中文（G-ui-zh）。
+- 界面文字走界面语言（G-ui-zh，R57★）：默认中文，设置里可换中/英/越/泰/老挝/日/韩；新界面文字写中文原文包 `tr("…")`，六种译文补进 `app/src/main/assets/i18n/*.json`，`python3 tests/acceptance/i18n_check.py` 必须过。翻译提示词、纠错词表、拒译判定等内部文字不包。
 - 有无审查版本的模型同等条件下用无审查版；许可只记录。
 - **★不是所有语言必须用同一模型（R32，用户 12-17 写死）**：识别、翻译都按语言对×方向×场景分别选，差距大时就用最适合那个语言/方向的模型，App 自动切换；不许为统一或省事凑合用明显更差的模型。
 

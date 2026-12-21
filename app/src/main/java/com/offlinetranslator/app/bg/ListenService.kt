@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.bg
 
+import com.offlinetranslator.app.i18n.tr
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -141,7 +142,7 @@ class ListenService : Service() {
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setContentIntent(open)
-            .addAction(0, "停止", stop)
+            .addAction(0, tr("停止"), stop)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .build()
     }
@@ -197,8 +198,8 @@ class ListenService : Service() {
             val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
             if (nm.getNotificationChannel(CHANNEL) == null) {
                 nm.createNotificationChannel(
-                    NotificationChannel(CHANNEL, "对话进行中", NotificationManager.IMPORTANCE_LOW).apply {
-                        description = "切到其他应用或锁屏时继续翻译，显示最新一句译文"
+                    NotificationChannel(CHANNEL, tr("对话进行中"), NotificationManager.IMPORTANCE_LOW).apply {
+                        description = tr("切到其他应用或锁屏时继续翻译，显示最新一句译文")
                         setShowBadge(false)
                     },
                 )
