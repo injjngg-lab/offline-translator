@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.model
 
+import com.offlinetranslator.app.i18n.tr
 import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.mutableIntStateOf
@@ -54,7 +55,7 @@ class DownloadCenter(private val context: Context, private val models: ModelMana
                 } catch (e: CancellationException) {
                     paused[pack.id] = progress[pack.id] ?: 0f
                 } catch (e: Exception) {
-                    errors[pack.id] = e.message?.takeIf { m -> m.any { it.code > 127 } } ?: DownloadErrors.friendly(e)
+                    errors[pack.id] = e.message?.takeIf { com.offlinetranslator.app.i18n.L10n.looksFriendly(it) } ?: DownloadErrors.friendly(e)
                 } finally {
                     progress.remove(pack.id)
                     status.remove(pack.id)
@@ -80,9 +81,9 @@ class DownloadCenter(private val context: Context, private val models: ModelMana
     /** 通知栏文字：正在下载几个、总进度、第一个包名或重试状态 */
     fun summary(): Triple<String, String, Int> {
         val ids = progress.keys.toList()
-        if (ids.isEmpty()) return Triple("模型下载", "", 0)
+        if (ids.isEmpty()) return Triple(tr("模型下载"), "", 0)
         val pct = (ids.sumOf { (progress[it] ?: 0f).toDouble() } / ids.size * 100).toInt()
-        val title = if (ids.size == 1) "正在下载：${titles[ids[0]] ?: "模型"}" else "正在下载 ${ids.size} 个模型"
+        val title = if (ids.size == 1) tr("正在下载：{0}", titles[ids[0]] ?: tr("模型")) else tr("正在下载 {0} 个模型", ids.size)
         val detail = ids.firstNotNullOfOrNull { status[it] } ?: "$pct%"
         return Triple(title, detail, pct)
     }

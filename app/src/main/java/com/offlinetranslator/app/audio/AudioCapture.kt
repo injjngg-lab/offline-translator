@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.audio
 
+import com.offlinetranslator.app.i18n.tr
 import android.annotation.SuppressLint
 import android.media.AudioFormat
 import android.media.AudioRecord
@@ -48,9 +49,9 @@ class AudioCapture(private val vadModelPath: String) {
 
         /** 把 AudioRecord.read 的错误码转成用户看得懂的话 */
         fun readErrorMessage(code: Int): String = when (code) {
-            AudioRecord.ERROR_DEAD_OBJECT -> "麦克风连接中断（可能被其他应用或通话占用），请再点一次说话"
-            AudioRecord.ERROR_INVALID_OPERATION -> "麦克风暂时不可用，请关闭其他正在录音的应用后再试"
-            else -> "麦克风读取失败，可能被其他应用占用，请稍后再点一次说话"
+            AudioRecord.ERROR_DEAD_OBJECT -> tr("麦克风连接中断（可能被其他应用或通话占用），请再点一次说话")
+            AudioRecord.ERROR_INVALID_OPERATION -> tr("麦克风暂时不可用，请关闭其他正在录音的应用后再试")
+            else -> tr("麦克风读取失败，可能被其他应用占用，请稍后再点一次说话")
         }
     }
 
@@ -196,13 +197,13 @@ class AudioCapture(private val vadModelPath: String) {
                 maxOf(minBuf, SAMPLE_RATE * 2),
             )
         } catch (e: SecurityException) {
-            onError("没有麦克风权限，请在系统设置里允许本应用使用麦克风"); return
+            onError(tr("没有麦克风权限，请在系统设置里允许本应用使用麦克风")); return
         } catch (e: Exception) {
-            onError("无法打开麦克风，请稍后再试"); return
+            onError(tr("无法打开麦克风，请稍后再试")); return
         }
         if (record.state != AudioRecord.STATE_INITIALIZED) {
             record.release()
-            onError("无法打开麦克风，请在系统设置里允许本应用使用麦克风")
+            onError(tr("无法打开麦克风，请在系统设置里允许本应用使用麦克风"))
             return
         }
         // 先让麦克风开始录（打开要几十到几百毫秒），再准备说话检测；按住说话按下就开口时开头不丢
@@ -212,7 +213,7 @@ class AudioCapture(private val vadModelPath: String) {
         } catch (e: Throwable) {
             runCatching { record.stop() }
             record.release()
-            onError("说话检测模型加载失败，请到“模型管理”重新下载")
+            onError(tr("说话检测模型加载失败，请到“模型管理”重新下载"))
             return
         }
         // 提前那路建不起来不影响正常收音，只是不提前识别
@@ -237,7 +238,7 @@ class AudioCapture(private val vadModelPath: String) {
         try {
             if (record.recordingState != AudioRecord.RECORDSTATE_RECORDING) record.startRecording()
             if (record.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
-                onError("麦克风正被其他应用占用，请关闭其他录音或通话后再试")
+                onError(tr("麦克风正被其他应用占用，请关闭其他录音或通话后再试"))
                 return
             }
             while (isActive) {
@@ -328,7 +329,7 @@ class AudioCapture(private val vadModelPath: String) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            onError("麦克风读取出错，请再点一次说话")
+            onError(tr("麦克风读取出错，请再点一次说话"))
         } finally {
             echoStore?.let { f -> canceller.saveState()?.let { b -> runCatching { f.writeBytes(b) } } }
             runCatching { record.stop() }

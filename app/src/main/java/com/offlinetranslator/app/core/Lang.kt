@@ -5,7 +5,8 @@ import java.util.Locale
 /** 支持的十种语言（2026-12-13 新增老挝语、印地语、马来语；12-20 新增阿拉伯语）。chineseName/englishName 用于拼翻译提示词，nativeName 显示给对方看。 */
 enum class Lang(
     val code: String,
-    val label: String,
+    /** 中文名（旧字段，界面显示请用 [label]，会随界面语言变） */
+    val zhLabel: String,
     val chineseName: String,
     val englishName: String,
     val nativeName: String,
@@ -21,6 +22,9 @@ enum class Lang(
     HI("hi", "印地语", "印地语", "Hindi", "हिन्दी", Locale("hi", "IN")),
     MS("ms", "马来语", "马来语", "Malay", "Bahasa Melayu", Locale("ms", "MY")),
     AR("ar", "阿拉伯语", "阿拉伯语", "Arabic", "العربية", Locale("ar"));
+
+    /** 界面上显示的语言名，按界面语言写（R57） */
+    val label: String get() = com.offlinetranslator.app.i18n.L10n.langName(this)
 
     /** 文字从右往左写（阿拉伯语）：对方半屏和气泡按右到左排版、右对齐 */
     val rtl: Boolean get() = this == AR

@@ -1,5 +1,6 @@
 package com.offlinetranslator.app
 
+import com.offlinetranslator.app.i18n.tr
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -95,17 +96,17 @@ class TextTranslateActivity : ComponentActivity() {
                 LaunchedEffect(from, to) {
                     out = ""; error = null; done = false
                     if (!controller.canTranslateOffline() && !controller.settings.onlineEnabled) {
-                        error = "还没下载离线翻译模型，请先打开 App 到“模型管理”下载"
+                        error = tr("还没下载离线翻译模型，请先打开 App 到“模型管理”下载")
                         return@LaunchedEffect
                     }
                     try {
                         val r = controller.translateDetached(text, from, to) { p -> out = p }
                         out = r
-                        if (r.isBlank()) error = "没有得到译文，请再试一次"
+                        if (r.isBlank()) error = tr("没有得到译文，请再试一次")
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Throwable) {
-                        error = "翻译失败：" + (e.message ?: "请再试一次")
+                        error = tr("翻译失败：") + (e.message ?: tr("请再试一次"))
                     }
                     done = true
                 }
@@ -126,11 +127,11 @@ class TextTranslateActivity : ComponentActivity() {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             LangPick(from) { from = it; if (it == to) to = if (it == Lang.ZH) Lang.EN else Lang.ZH }
                             IconButton(onClick = { val a = from; from = to; to = a }) {
-                                Icon(Icons.Filled.SwapHoriz, "交换方向", tint = AppColors.TextDim)
+                                Icon(Icons.Filled.SwapHoriz, tr("交换方向"), tint = AppColors.TextDim)
                             }
                             LangPick(to) { to = it; if (it == from) from = if (it == Lang.ZH) Lang.EN else Lang.ZH }
                             Spacer(Modifier.weight(1f))
-                            Text("离线翻译", fontSize = AppType.caption, color = AppColors.TextDim)
+                            Text(tr("离线翻译"), fontSize = AppType.caption, color = AppColors.TextDim)
                         }
                         Column(
                             Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
@@ -141,26 +142,26 @@ class TextTranslateActivity : ComponentActivity() {
                             Spacer(Modifier.size(10.dp))
                             SelectionContainer {
                                 Text(
-                                    error ?: out.ifEmpty { "正在翻译…" },
+                                    error ?: out.ifEmpty { tr("正在翻译…") },
                                     fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.Medium,
                                     color = if (error != null) AppColors.Danger else if (out.isEmpty()) AppColors.TextDim else AppColors.Text,
                                 )
                             }
                             if (raw.length > MAX_CHARS) {
-                                Text("文字太长，只翻译了前 $MAX_CHARS 个字", fontSize = AppType.caption, color = AppColors.TextDim)
+                                Text(tr("文字太长，只翻译了前 {0} 个字", MAX_CHARS), fontSize = AppType.caption, color = AppColors.TextDim)
                             }
                         }
                         Row(Modifier.fillMaxWidth().navigationBarsPadding(), horizontalArrangement = Arrangement.End) {
                             val ready = done && error == null && out.isNotBlank()
                             TextButton(enabled = ready, onClick = {
                                 val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                cm.setPrimaryClip(ClipData.newPlainText("译文", out))
+                                cm.setPrimaryClip(ClipData.newPlainText(tr("译文"), out))
                                 finish()
                             }) {
-                                Icon(Icons.Filled.ContentCopy, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("复制")
+                                Icon(Icons.Filled.ContentCopy, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text(tr("复制"))
                             }
                             TextButton(enabled = ready, onClick = { controller.replayText(out, to, Side.PARTNER) }) {
-                                Icon(Icons.AutoMirrored.Filled.VolumeUp, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("朗读")
+                                Icon(Icons.AutoMirrored.Filled.VolumeUp, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text(tr("朗读"))
                             }
                             // 方向正好是当前对话的两种语言：可以放进对话接着聊
                             val pairSide = when {
@@ -173,13 +174,13 @@ class TextTranslateActivity : ComponentActivity() {
                                     controller.addPhrase(pairSide, text, out)
                                     startActivity(LaunchAction.intent(this@TextTranslateActivity, LaunchAction.OPEN))
                                     finish()
-                                }) { Text("放进对话") }
+                                }) { Text(tr("放进对话")) }
                             }
                             if (canReplace) {
                                 TextButton(enabled = ready, onClick = {
                                     setResult(RESULT_OK, Intent().putExtra(Intent.EXTRA_PROCESS_TEXT, out))
                                     finish()
-                                }) { Text("替换", fontWeight = FontWeight.SemiBold) }
+                                }) { Text(tr("替换"), fontWeight = FontWeight.SemiBold) }
                             }
                         }
                     }
@@ -207,7 +208,7 @@ private fun LangPick(lang: Lang, onPick: (Lang) -> Unit) {
         Text(
             lang.label, fontSize = AppType.body, fontWeight = FontWeight.SemiBold, color = AppColors.Me,
             modifier = Modifier.clip(RoundedCornerShape(50)).background(AppColors.Me.copy(alpha = 0.12f))
-                .clickable(onClickLabel = "换语言") { open = true }
+                .clickable(onClickLabel = tr("换语言")) { open = true }
                 .padding(horizontal = 12.dp, vertical = 6.dp),
         )
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {

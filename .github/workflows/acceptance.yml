@@ -23,6 +23,8 @@ jobs:
           python3 tests/acceptance/check_gates.py --base="$base" --markdown | tee -a "$GITHUB_STEP_SUMMARY"
       - name: 回放历史返工案例（同类改动必须触发对应门禁）
         run: python3 tests/acceptance/test_rework_replay.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 界面语言检查（七语译文齐全、占位符一致、界面代码没有漏包的中文，R57）
+        run: python3 tests/acceptance/i18n_check.py | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
       - name: 日常句探针（成人词表不能把日常句当成成人话）
         run: python3 tests/bench/test_everyday_probe.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: 对话入口模拟（亲密对话进入成人语境的比例不许降；纯普通对话误判必须 0）

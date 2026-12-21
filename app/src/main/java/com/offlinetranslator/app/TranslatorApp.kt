@@ -19,6 +19,8 @@ class TranslatorApp : Application() {
         com.offlinetranslator.app.diag.LastUsed.init(this)
         com.offlinetranslator.app.mt.LlamaBridge.nativeLibDir = applicationInfo.nativeLibraryDir
         settings = Settings(this)
+        // 界面语言（R57）：要在任何界面文字生成之前定下来
+        com.offlinetranslator.app.i18n.UiLocale.applyAtStartup(this, settings)
         // R54：默认界面是两个按钮按住说话；连续对话是点开才用的模式，每次冷启动回到默认
         settings.autoDetect = false
         settings.applyIntimate()   // 亲密模式（R52，默认关；开 = 从第一句起按成人语境）写进成人语境判断
