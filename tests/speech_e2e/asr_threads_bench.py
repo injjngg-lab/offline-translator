@@ -13,7 +13,7 @@ import numpy as np
 import sherpa_onnx as so
 
 # App 里各模型的线程数（和 SpeechRecognizer.threadsFor 一致，上限 4）
-APP_THREADS = {"sensevoice": 4, "chaophraya": 4, "whisper_lid": 2, "haas": 2, "zip_vi": 2, "zip_th": 2}
+APP_THREADS = {"sensevoice": 4, "chaophraya": 4, "whisper_lid": 2, "haas": 4, "zip_vi": 2, "zip_th": 2}
 
 
 def rd(w):
