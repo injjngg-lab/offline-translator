@@ -52,10 +52,11 @@ jobs:
           gh release download $REL -R ${{ github.repository }} -p "real-${{ matrix.lang }}.tar.gz" -D data && tar xzf data/real-${{ matrix.lang }}.tar.gz -C data/real && rm data/real-*.tar.gz
           gh release download $REL -R ${{ github.repository }} -p "synth-${{ matrix.lang }}.tar.gz" -D data && tar xzf data/synth-${{ matrix.lang }}.tar.gz -C data/synth && rm data/synth-*.tar.gz
           gh release download $REL -R ${{ github.repository }} -p noise-bank.tar.gz -D . && tar xzf noise-bank.tar.gz && rm noise-bank.tar.gz
+          if gh release download $REL -R ${{ github.repository }} -p scene-bank.tar.gz -D .; then tar xzf scene-bank.tar.gz && rm scene-bank.tar.gz; fi
           curl -fsSL -o silero_vad.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx
       - name: 识别
         timeout-minutes: 320
-        env: { NOISE_BANK: noise }
+        env: { NOISE_BANK: noise, SCENE_BANK: scene }
         run: |
           python3 tests/speech_e2e/qwen17_bench.py bench --lang ${{ matrix.lang }} --data data --vad silero_vad.onnx \
             --shard ${{ matrix.shard }} ${{ needs.plan.outputs.args }} --out q-${{ matrix.lang }}-${{ matrix.k }}.jsonl

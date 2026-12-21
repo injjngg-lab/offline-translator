@@ -106,6 +106,8 @@ jobs:
         run: |
           gh release download $REL -R ${{ github.repository }} -p noise-bank.tar.gz -D . && tar xzf noise-bank.tar.gz && rm noise-bank.tar.gz
           wc -l noise/manifest.jsonl
+          # R57 场景库（scene_bank.py，TUT 2018：机场/商场/地铁站/公交/地铁…），没有就跳过（scene_* 条件退回人声嘈杂并在报告里注明）
+          if gh release download $REL -R ${{ github.repository }} -p scene-bank.tar.gz -D .; then tar xzf scene-bank.tar.gz && rm scene-bank.tar.gz && wc -l scene/manifest.jsonl; fi
       - name: 下载 App 用的识别模型
         env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
         run: |
@@ -124,7 +126,7 @@ jobs:
           find . -name test_wavs -type d -exec rm -rf {} + ; du -sh *
       - name: 识别
         timeout-minutes: 300
-        env: { NOISE_BANK: noise }
+        env: { NOISE_BANK: noise, SCENE_BANK: scene }
         run: |
           python3 tests/speech_e2e/e2e_bench.py asr --lang ${{ matrix.lang }} --data data --models models \
             --shard ${{ matrix.shard }} --limit-real ${{ needs.plan.outputs.limit }} --conds "${{ needs.plan.outputs.conds || 'clean,phone,noisy' }}" \

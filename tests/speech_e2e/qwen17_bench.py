@@ -143,6 +143,15 @@ def cmd_report(a):
                 mr = [r for r in lr if r["source"] == src and r["model"] == tag]
                 rtf = f"{sum(r['asr_s'] for r in mr) / max(sum(r['audio_s'] for r in mr), 1e-9):.3f}" if mr else "—"
                 L.append(f"| {src} | {tag} | " + " | ".join(cells) + f" | {rtf} |")
+        sc = [r for r in lr if r.get("scene")]
+        if sc:   # R57 按场景
+            import acoustics
+            L += ["", "按场景（原口径，近讲 / 远讲）：", "", "| 场景 | q06 | q17 |", "|---|---|---|"]
+            for name in acoustics.SCENES:
+                L.append(f"| {acoustics.SCENE_ZH[name]} | " + " | ".join(
+                    " / ".join(str(err([r for r in sc if r["scene"] == name and r["model"] == tag and r["cond"] == c], lang, False))
+                               if any(r["scene"] == name and r["model"] == tag and r["cond"] == c for r in sc) else "—"
+                               for c in ("scene_near", "scene_far")) for tag in ("q06", "q17")) + " |")
         nz = [r for r in lr if r["cond"] == "noisy" and r.get("snr") is not None]
         if nz:
             snrs = sorted({r["snr"] for r in nz}, reverse=True)

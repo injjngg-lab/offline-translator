@@ -128,7 +128,7 @@ def alt_in(alts, text, lang):
 
 
 # 报告里各条件的先后；后三种是 D-011 第 6 项加的“卧室里”的条件（acoustics.EXTRA_CONDITIONS），asr --conds 点名才跑
-ALL_CONDS = ("clean", "phone", "noisy", "close", "muffled", "room", "whisper", "near", "far", "phone_noecho")
+ALL_CONDS = ("clean", "phone", "noisy", "close", "muffled", "room", "whisper", "near", "far", "phone_noecho", "scene_near", "scene_far")
 
 
 # ---------------------------------------------------------------- asr
@@ -636,6 +636,24 @@ def cmd_score(a):
                         s.setdefault("asr_grade", {}).setdefault(t, {}).setdefault(gr, {})[c] = m
                     cells.append(f"{m['err']}" if m else "—")
                 L.append(f"| {refgrade.GRADE_ZH[gr]} | {len([r for r in sel if r['cond'] == conds[0]])} | " + " | ".join(cells) + " |")
+            # R57 按场景（公交/地铁/车站/机场/餐厅/商场）× 近讲/远讲（scene_near / scene_far 条件）
+            sc = [r for r in rt if r["cond"] in ("scene_near", "scene_far") and r.get("scene")]
+            if sc:
+                import acoustics
+                L += ["", "按场景（R57；实录噪声，近讲 10–20 dB、远讲 5–15 dB；车站/机场六成句子叠广播；原口径 / 业界口径，括号内句数）：", "",
+                      "| 场景 | 近讲 | 远讲 |", "|---|---|---|"]
+                for name in list(acoustics.SCENES) + ["全部"]:
+                    cells = []
+                    for c in ("scene_near", "scene_far"):
+                        x = [r for r in sc if r["cond"] == c and (name == "全部" or r["scene"] == name)]
+                        m = agg_asr(x, lang) if x else None
+                        if m:
+                            s.setdefault("asr_scene", {}).setdefault(t, {}).setdefault(name, {})[c] = m
+                        cells.append(f"{m['err']} / {m.get('err_fair', '—')}（{len(x)}）" if m else "—")
+                    L.append(f"| {acoustics.SCENE_ZH.get(name, name)} | " + " | ".join(cells) + " |")
+                miss = sorted({r.get("scene_src") for r in sc if "缺素材" in str(r.get("scene_src"))})
+                if miss:
+                    L.append(f"\n注意：这些场景缺实录素材、退回人声嘈杂：{miss}")
             # 噪声类别 × 信噪比（noisy 条件）
             nz = [r for r in rt if r["cond"] == "noisy" and r.get("noise")]
             if nz:
@@ -758,7 +776,7 @@ def main():
     p.add_argument("--out", required=True)
     p.add_argument("--shard", default="")
     p.add_argument("--conds", default="clean,phone,noisy")
-    p.add_argument("--real-conds", default="clean,phone,noisy,near,far,phone_noecho", help="真人录音跑哪些条件（12-14 起真人也混真实噪声；D-001Q 加按真实用法的 near/phone_noecho，点名才跑）")
+    p.add_argument("--real-conds", default="clean,phone,noisy,near,far,phone_noecho,scene_near,scene_far", help="真人录音跑哪些条件（12-14 起真人也混真实噪声；D-001Q 加按真实用法的 near/phone_noecho，点名才跑）")
     p.add_argument("--tiers", default="standard,high")
     p.add_argument("--limit-real", type=int, default=0, help="每个真人语料最多多少句（0 = 全部；-1 = 不测真人录音，只测合成台词）")
     p.add_argument("--threads", type=int, default=os.cpu_count() or 4)
