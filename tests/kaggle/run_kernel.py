@@ -22,6 +22,7 @@ ap.add_argument("--args", default="{}")
 ap.add_argument("--wait-min", type=float, default=340)
 ap.add_argument("--fetch-only", action="store_true")
 ap.add_argument("--out", default="kout")
+ap.add_argument("--datasets", default="", help="逗号分隔的 Kaggle 数据集（owner/slug 或只写 slug=自己的），挂到 /kaggle/input/<slug>（六语线 W5 加）")
 o = ap.parse_args()
 
 home = pathlib.Path.home() / ".kaggle"
@@ -69,7 +70,7 @@ if not o.fetch_only:
     (kd / "kernel-metadata.json").write_text(json.dumps({
         "id": kid, "title": o.slug, "code_file": "main.py", "language": "python", "kernel_type": "script",
         "is_private": True, "enable_gpu": True, "enable_internet": True,
-        "dataset_sources": [], "competition_sources": [], "kernel_sources": []}))
+        "dataset_sources": [x if "/" in x else f"{user}/{x}" for x in o.datasets.split(",") if x.strip()], "competition_sources": [], "kernel_sources": []}))
     r = run("kaggle", "kernels", "push", "-p", str(kd))
     out = (r.stdout + r.stderr).lower()
     if r.returncode != 0 or "error" in out:

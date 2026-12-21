@@ -559,6 +559,11 @@ class PerfBenchmarkTest {
             "Where did you park the car?",
         )
         val AC = com.offlinetranslator.app.mt.AdultContext
+        // R52：App 默认亲密模式关（启动时写进 AdultContext）。下面量的是自动判断那套规则的耗时，先切到“开、不始终”，最后量关着的
+        val savedMode = AC.mode
+        val savedAlways = AC.always
+        AC.mode = true
+        AC.always = false
         val cold = ArrayList<Double>()
         val pre = ArrayList<Double>()
         val preCost = ArrayList<Double>()
@@ -612,7 +617,26 @@ class PerfBenchmarkTest {
             }
             record("adult_judge_merge_cold_ms", "ms", mCold, "并句时整轮未定稿 3 段逐段成人判断耗时之和（没提前打分，D-019 及以前）")
             record("adult_judge_merge_prescored_ms", "ms", mPre, "并句时整轮未定稿 3 段逐段成人判断耗时之和（停顿时已按段提前打分，D-020）")
+            // D-021（R52）：亲密模式关（App 默认）时每句成人判断耗时：只查这句自己的词表和字面分，不跑打分小模型
+            AC.mode = false
+            val off = ArrayList<Double>()
+            repeat(3) {
+                AC.reset()
+                scorer.clearMemo()
+                var now = 1_000_000L
+                val res = lines.map { line ->
+                    now += 5_000
+                    val t0 = System.nanoTime()
+                    val r = AC.observe(line, Lang.EN, now)
+                    off.add((System.nanoTime() - t0) / 1e6)
+                    r
+                }
+                assertTrue("亲密模式关：普通约会句不该进成人语境：$res", res.take(5).none { it })
+            }
+            record("adult_judge_off_ms", "ms", off, "每句成人判断耗时（亲密模式关 = App 默认：不跑打分小模型）")
         } finally {
+            AC.mode = savedMode
+            AC.always = savedAlways
             AC.reset()
         }
         writeResults()

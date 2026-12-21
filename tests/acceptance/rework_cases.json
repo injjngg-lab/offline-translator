@@ -8,5 +8,6 @@
   {"id": "RW07", "gate": "G-apk",       "files": [".github/workflows/android.yml"], "note": "出包流程：每次交付都核对包的提交"},
   {"id": "RW08", "gate": "G-ui-zh",     "commit": "d5655ae", "note": "改对话页提示：界面文字固定中文"},
   {"id": "RW09", "gate": "G-adult",     "commit": "952e742", "note": "改词表/语境：成人口语回归（含用户截图原句）"},
-  {"id": "RW10", "gate": "G-asrfix",    "commit": "2fae9a0", "note": "改识别后处理：单测 + 不误改没错的句子"}
+  {"id": "RW10", "gate": "G-asrfix",    "commit": "2fae9a0", "note": "改识别后处理：单测 + 不误改没错的句子"},
+  {"id": "RW11", "gate": "G-mtscale",   "commit": "3168cb6", "note": "换翻译模型只凭每方向 10–40 句盲测：要求大规模测试集逐方向比"}
 ]
