@@ -132,6 +132,13 @@ class CaptureProbeDeviceTest {
         return if (total <= 0) 0.0 else (2 * p / pcm.size) / total
     }
 
+    /** App 私有目录里除模型和测试数据以外的总字节数（检查内录不落盘、不堆缓存） */
+    private fun appBytes(): Long {
+        fun size(f: java.io.File): Long = if (f.isFile) f.length() else (f.listFiles()?.sumOf { size(it) } ?: 0L)
+        val skip = setOf("models", "ci")
+        return (app.filesDir.listFiles()?.filter { it.name !in skip }?.sumOf { size(it) } ?: 0L) + size(app.cacheDir)
+    }
+
     private fun probe(name: String, play: () -> Long): Pair<CaptureProbe.Verdict, Int> {
         CaptureService.beginProbe(app, name)
         val t0 = play()
@@ -148,6 +155,7 @@ class CaptureProbeDeviceTest {
     fun a_capturesMediaButNotCallsOrBlocked() {
         assumeTrue("安卓 10 以下没有内录", Build.VERSION.SDK_INT >= 29)
         CaptureService.clearResults(app)
+        val bytes0 = appBytes()
         startCapture()
         Thread.sleep(500)
         // ① 媒体声音：抓得到、频率对得上
@@ -167,6 +175,10 @@ class CaptureProbeDeviceTest {
         assertNotEquals("禁止被录的声音不该被录到", CaptureProbe.Verdict.HEARD, v3)
         log("结论：媒体=$v1 通话=$v2 禁录=$v3")
         log(CaptureProbe.report(CaptureService.results(app), "模拟器"))
+        // 声音只在内存里过：内录 10 多秒后 App 目录增长应只有检测结果那几行文字
+        val grown = appBytes() - bytes0
+        log("内录期间 App 目录增长 $grown 字节")
+        assertTrue("内录期间 App 目录增长了 $grown 字节（声音不该落盘）", grown < 64 * 1024)
         // ④ 停止
         CaptureService.stop(app)
         assertTrue("停止后内录服务没结束", waitUntil(5000) { !CaptureService.state.value.active })

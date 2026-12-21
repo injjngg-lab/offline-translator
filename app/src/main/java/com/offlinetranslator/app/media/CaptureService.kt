@@ -168,9 +168,9 @@ class CaptureService : Service() {
         val error: String? = null,
     )
 
-    /** 最近 10 秒抓到的声音（整机测试核对“抓到的就是放的”用；V1 字幕从这里取也行） */
+    /** 最近 20 秒抓到的声音：只在内存里、固定大小、不落盘（用户 12-21 担心长时间堆缓存）；整机测试核对“抓到的就是放的”，V1 字幕整轮重识别从这里取 */
     object Ring {
-        private val buf = ShortArray(16000 * 10)
+        private val buf = ShortArray(16000 * 20)
         private var pos = 0L
         @Synchronized fun write(pcm: ShortArray, n: Int) {
             for (i in 0 until n) buf[((pos + i) % buf.size).toInt()] = pcm[i]
