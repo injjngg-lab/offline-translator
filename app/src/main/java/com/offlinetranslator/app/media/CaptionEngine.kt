@@ -48,6 +48,8 @@ class CaptionEngine(
         val grayStable: String = "",
         /** 正在说的这段：新尾巴（淡色） */
         val grayTail: String = "",
+        /** 正在说的这段：一致部分先翻出来的译文（定稿后换成正式译文） */
+        val grayTranslation: String = "",
         val status: String = "",
     )
 
@@ -80,6 +82,10 @@ class CaptionEngine(
     private var sinceTick = 0
 
     private val busy = AtomicBoolean(false)
+    /** 先翻灰字的那次翻译在跑（同一时间只跑一个；有定稿等着翻就不先翻） */
+    private val speculating = AtomicBoolean(false)
+    @Volatile private var pendingFinals = 0
+    private val finalTranslating = java.util.concurrent.atomic.AtomicInteger(0)
     private val finals = Channel<FloatArray>(Channel.UNLIMITED)
     private val agree = LiveCaption.GrayAgreement(spoken.code)
     @Volatile private var closed = false
@@ -137,6 +143,7 @@ class CaptionEngine(
                         if (!closed) {
                             val (s, t) = synchronized(agree) { agree.feed(text) }
                             _view.value = _view.value.copy(grayStable = s, grayTail = t, status = "")
+                            maybeSpeculate(s)
                         }
                     } finally {
                         busy.set(false)
@@ -152,8 +159,36 @@ class CaptionEngine(
     }
 
     private fun submitFinal(seg: FloatArray) {
+        pendingFinals++
         finals.trySend(seg)
     }
+
+    /**
+     * 灰字里两次一致的部分够长（中日泰老 ≥8 字、其他 ≥4 词）就先翻出来显示（V2：定稿要等停顿或 6 秒，
+     * 先翻一致部分让译文早出来；提前切段试过会多错 2–4 点，见 roadmap）。
+     */
+    private fun maybeSpeculate(stable: String) {
+        if (spoken == target || pendingFinals > 0 || finalTranslating.get() > 0) return
+        val units = LiveCaption.tokens(stable, spoken.code).count { LiveCaption.key(it).isNotEmpty() }
+        if (units < (if (spoken.code in LiveCaption.CHAR_LANGS) 8 else 4)) return
+        // 比上次先翻的多出至少 4 个字/2 个词才再翻（不然每 0.5 秒都占着翻译）
+        val lastUnits = LiveCaption.tokens(lastSpeculated, spoken.code).count { LiveCaption.key(it).isNotEmpty() }
+        if (units - lastUnits < (if (spoken.code in LiveCaption.CHAR_LANGS) 4 else 2)) return
+        if (!speculating.compareAndSet(false, true)) return
+        lastSpeculated = stable
+        scope.launch {
+            try {
+                val out = runCatching { controller.translateDetached(stable, spoken, target) { } }.getOrNull()
+                val v = _view.value
+                // 还是同一段（灰字开头没变）才显示
+                if (!out.isNullOrBlank() && v.grayStable.startsWith(stable)) _view.value = v.copy(grayTranslation = out)
+            } finally {
+                speculating.set(false)
+            }
+        }
+    }
+
+    @Volatile private var lastSpeculated = ""
 
     private suspend fun finalize(seg: FloatArray) {
         // 定稿要等灰字那次识别做完（识别器同一时间只做一件事）
@@ -164,21 +199,30 @@ class CaptionEngine(
             busy.set(false)
         }
         synchronized(agree) { agree.reset() }
+        pendingFinals = maxOf(0, pendingFinals - 1)
+        lastSpeculated = ""
         if (closed) return
         if (text.isEmpty()) {
-            _view.value = _view.value.copy(grayStable = "", grayTail = "")
+            _view.value = _view.value.copy(grayStable = "", grayTail = "", grayTranslation = "")
             return
         }
         val lines = (_view.value.lines + Line(text)).takeLast(KEEP_LINES)
-        _view.value = _view.value.copy(lines = lines, grayStable = "", grayTail = "", status = "")
+        // 先翻出来的灰字译文留着当这句的临时译文，正式译文出来再换
+        val provisional = _view.value.grayTranslation
+        val lines2 = if (provisional.isNotBlank()) lines.dropLast(1) + lines.last().copy(translation = provisional) else lines
+        _view.value = _view.value.copy(lines = lines2, grayStable = "", grayTail = "", grayTranslation = "", status = "")
         scope.launch { translate(text) }
     }
 
     private suspend fun translate(text: String) {
         if (spoken == target) { update(text) { it.copy(translation = text, done = true) }; return }
-        val out = runCatching {
-            controller.translateDetached(text, spoken, target) { part -> update(text) { it.copy(translation = part) } }
-        }.onFailure { Log.w(TAG, "字幕翻译失败", it) }.getOrNull()
+        finalTranslating.incrementAndGet()
+        val out = try { runCatching {
+            controller.translateDetached(text, spoken, target) { part ->
+                // 先翻的临时译文比刚流出来的开头长：先留着，正式译文追上了再换（不闪）
+                update(text) { if (part.length >= it.translation.length) it.copy(translation = part) else it }
+            }
+        }.onFailure { Log.w(TAG, "字幕翻译失败", it) }.getOrNull() } finally { finalTranslating.decrementAndGet() }
         update(text) { it.copy(translation = out ?: it.translation, done = true) }
     }
 

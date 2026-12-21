@@ -118,6 +118,7 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
         val last = v.lines.lastOrNull()
         // 译文：最近一句（还在翻就显示已出来的部分，没出来就先显示上一句的译文）
         val tr = when {
+            v.grayTranslation.isNotBlank() -> v.grayTranslation      // 正在说的这段先翻出来的
             last == null -> v.status
             last.translation.isNotBlank() -> last.translation
             else -> v.lines.getOrNull(v.lines.size - 2)?.translation.orEmpty()
