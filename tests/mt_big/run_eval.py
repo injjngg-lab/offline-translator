@@ -191,7 +191,7 @@ def cmd_report(argv):
                 rows += [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
         models[name] = {r["id"]: r for r in rows}
     lines = ["# 大规模翻译评测（R53★ G-mtscale）", "",
-             "判分：must 每组至少命中一个、且不含 must_not（不分大小写子串）= 合格；另报 chrF（对两个参考取高）和每句耗时（同一台云端机器，4 线程）。",
+             "判分：must 每组至少命中一个、且不含 must_not（不分大小写子串）= 合格；另报 chrF（对两个参考取高）、COMET（C 开头，wmt22-comet-da 对第一个参考，跑了才有）和每句耗时（同一台云端机器，4 线程）。",
              "成人集按亲密模式开（App 规则：成人术语表 + 分段），普通集按亲密模式关。", ""]
     per = []
     for scope, keep in (("全量", None), ("固定小子集", fixed)):
@@ -211,7 +211,9 @@ def cmd_report(argv):
                 ok = sum(E.judge(cases[i], rs[i]["out"])[0] for i in jm)
                 cf = sum(E.chrf(rs[i]["out"], cases[i]["ref"]) for i in got) / len(got)
                 ms = sum(rs[i]["ms"] for i in got) / len(got)
-                cells.append(f"{(f'{ok / len(jm) * 100:.1f}%') if jm else '—'} / {cf:.1f} / {ms:.0f}")
+                cm = [rs[i]["comet"] for i in got if "comet" in rs[i]]
+                cmt = f" / C{sum(cm) / len(cm):.1f}" if len(cm) == len(got) else ""   # 有 COMET 时（全有才报）
+                cells.append(f"{(f'{ok / len(jm) * 100:.1f}%') if jm else '—'} / {cf:.1f}{cmt} / {ms:.0f}")
                 n0 = len(got) if n0 is None else min(n0, len(got))
             lines.append(f"| {d} | {'成人' if kind == 'adult' else '普通'}·{sv} | " + " | ".join(cells) + f" | {n0} |")
         lines.append("")
@@ -220,12 +222,29 @@ def cmd_report(argv):
             c = cases.get(i)
             if c:
                 g, miss, bad = E.judge(c, r["out"])
-                per.append(dict(model=name, id=i, d=r["d"], kind=r["kind"], ok=g, miss=miss, bad=bad, out=r["out"], ms=r["ms"]))
+                per.append(dict(model=name, id=i, d=r["d"], kind=r["kind"], ok=g, miss=miss, bad=bad, out=r["out"], ms=r["ms"],
+                                **({"comet": r["comet"]} if "comet" in r else {})))
     Path(md).write_text("\n".join(lines) + "\n", encoding="utf-8")
     with open(Path(md).with_suffix(".jsonl"), "w", encoding="utf-8") as f:
         for r in per:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
     print("\n".join(lines))
+
+
+def cmd_comet(argv):
+    """给 run 的输出逐句补 COMET（Unbabel/wmt22-comet-da，对第一个参考；云端 CPU）：python3 run_eval.py comet out.jsonl
+    字幕普通句只有 chrF，参考是人工字幕译文、写法自由，chrF 偏差大，COMET 看意思（D-022 r5 起）。原地改写，加 comet 字段。"""
+    sys.path.insert(0, str(ROOT / "tests" / "speech_e2e"))
+    from e2e_bench import comet_scores
+    cases = {c["id"]: c for c in load()}
+    for fp in argv[2:]:
+        rows = [json.loads(l) for l in Path(fp).read_text(encoding="utf-8").splitlines() if l.strip()]
+        todo = [r for r in rows if "comet" not in r and r["id"] in cases]
+        sc = comet_scores([(cases[r["id"]]["src"], r["out"], cases[r["id"]]["ref"][0]) for r in todo])
+        for r, v in zip(todo, sc):
+            r["comet"] = round(v, 2)
+        Path(fp).write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+        print(fp, len(todo), "句补了 COMET")
 
 
 if __name__ == "__main__":
@@ -242,3 +261,5 @@ if __name__ == "__main__":
         cmd_run(sys.argv)
     elif cmd == "report":
         cmd_report(sys.argv)
+    elif cmd == "comet":
+        cmd_comet(sys.argv)

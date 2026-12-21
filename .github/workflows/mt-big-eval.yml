@@ -77,6 +77,12 @@ jobs:
             vnx*) CLI=$(find build-vnx/vnx-build -name voxnexus-mt-cli -type f | head -1)
                   python3 tests/mt_big/run_eval.py run vnx "$CLI" model.gguf "out-${{ matrix.model }}-$s.jsonl" $args ;;
           esac
+      - name: COMET（run.txt comet=1 时；字幕普通句 chrF 偏差大，看意思）
+        run: |
+          if grep -q '^comet=1' tests/mt_big/run.txt; then
+            pip install -q numpy "setuptools<70" unbabel-comet --extra-index-url https://download.pytorch.org/whl/cpu
+            python3 tests/mt_big/run_eval.py comet out-*.jsonl
+          fi
       - uses: actions/upload-artifact@v4
         with: { name: "mtbig-${{ matrix.model }}-${{ strategy.job-index }}", path: "out-*.jsonl" }
   report:

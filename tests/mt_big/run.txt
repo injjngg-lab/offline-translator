@@ -2,6 +2,7 @@
 # models：hy18（混元 1.8B，App 现用）、hy7bh（混元 7B 去审查版 heresy，App 高质量档）、milmmt（小米 MiLMMT-46-4B，App 老挝/印地专用）、
 #         vnxft（VoxNexus 成人微调 r1，App 现用快模型）、vnxbase（VoxNexus 原版）；快模型只跑它支持的方向，MiLMMT 只跑涉及中文的方向
 # subset：full（全量）或 fixed（每方向成人/普通各 250 句的固定小子集，先筛候选用）
+# comet=1：每片翻完再算 COMET（多约 10–20 分钟/片）
 # pick：只跑这些 方向:类别（如 en-zh:normal,lo-zh:adult）；pick_<模型> 给某个模型单独指定，空=全部
 # shards：混元 1.8B / MiLMMT 分几片并行；shards7：7B 分几片；快模型固定 4 片
 # r4：1.8B（App 现用）固定小子集，本机 4 核两次都跑不完被杀，上云分 8 片。
@@ -15,4 +16,5 @@ shards7=6
 dirs=
 pick=en-zh:normal,zh-en:normal,vi-zh:normal,zh-vi:normal,th-zh:normal,zh-th:normal,lo-zh:adult,zh-lo:normal
 pick_hy18=th-zh:normal,zh-vi:normal
+comet=1
 tag=r5-full1
