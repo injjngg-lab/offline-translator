@@ -820,9 +820,9 @@ private fun enAsrLabel(m: ModelCatalog.EnAsrMode) = when (m) {
 }
 
 private fun enAsrSubtitle(m: ModelCatalog.EnAsrMode) = when (m) {
-    ModelCatalog.EnAsrMode.AUTO -> "安静时用快速模型（VoxNexus），很吵时换抗噪模型（SenseVoice）"
-    ModelCatalog.EnAsrMode.FAST -> "一律用 VoxNexus：更快，安静和外放时更准"
-    ModelCatalog.EnAsrMode.SENSEVOICE -> "一律用 SenseVoice：很吵的环境稍好，慢一些"
+    ModelCatalog.EnAsrMode.AUTO -> "安静时用快速模型（VoxNexus），很吵时换抗噪模型（Parakeet Unified）"
+    ModelCatalog.EnAsrMode.FAST -> "一律用 VoxNexus：最快，安静时够准"
+    ModelCatalog.EnAsrMode.SENSEVOICE -> "一律用 Parakeet Unified：外放、嘈杂时更准，慢一些"
 }
 
 @Composable

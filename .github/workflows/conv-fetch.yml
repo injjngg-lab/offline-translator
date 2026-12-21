@@ -4,7 +4,7 @@ name: 补充日常口语对话录音（conv-{lang}）
 # real-{lang}.tar.gz 不动；识别/噪声测试用 merge_conv.py 把两者合并。
 on:
   push:
-    branches: [ claude/project-thread-t4vosp ]
+    branches: [ claude/project-thread-t4vosp, claude/project-thread-cqnfm0 ]
     paths: [ '.github/workflows/conv-fetch.yml', 'tests/speech_e2e/run-conv.txt' ]
   workflow_dispatch:
 permissions: { contents: write }
@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       max-parallel: 5
       matrix:
-        lang: [ vi ]   # r11（D-010L）：越南语 ViMD 63 省口音 400 句。r10（D-009L 语料线第四轮）：中文加 AISHELL-5 车内多人对话 400 句（zip_csv）；r9 老挝 YODAS3 已取到
+        lang: [ en ]   # r12（D-002E 英语线）：conv-en 重取——SBCSAE 原来每句读成 3 条（同一转写三版 STM），fetch_real 改为只读 aligned_for_asr。r11（D-010L）：越南语 ViMD 63 省口音 400 句。r10（D-009L 语料线第四轮）：中文加 AISHELL-5 车内多人对话 400 句（zip_csv）；r9 老挝 YODAS3 已取到
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

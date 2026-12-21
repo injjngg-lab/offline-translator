@@ -863,6 +863,11 @@ class Builder:
             subprocess.run(["git", "clone", "--depth", "1", s["stm_git"], gdir], check=True)
         segs = collections.defaultdict(list)
         stm_files = glob.glob(os.path.join(gdir, s.get("stm_dir", ""), "**", "*.stm"), recursive=True)
+        # sbcsae_preparation 每段录音有三版同一份转写（aligned_for_asr / aligned_for_diar / original，起止略不同），
+        # 全读会每句切成 3 条（长段线 8xeymh 12-21 发现）→ 有 aligned_for_asr 就只读它
+        asr_only = [f for f in stm_files if "aligned_for_asr" in os.path.basename(f)]
+        if asr_only:
+            stm_files = asr_only
         for fn in stm_files:
             for line in open(fn, encoding="utf-8", errors="replace"):
                 if line.startswith(";;") or not line.strip():
