@@ -296,7 +296,7 @@ class OnDeviceTest {
 
         // CI 放的文件名是 model-mirror 原名（VoxNexus-MT-…），App 下载的是 mt-vnx-…，两种都认
         fun isVnx(m: String?) = m != null && (m.contains("vnx", true) || m.contains("voxnexus", true))
-        // D-021：成人口语微调版 VoxNexus——亲密模式开着时英→中成人句也交给它；中→英成人句仍走混元（盲测略差）
+        // D-021：成人口语微调版 VoxNexus——亲密模式开着时英→中成人句也交给它；D-023 起中→英成人句也交给它（大规模全量 69.6% vs 1.8B 66.9%）
         run {
             val ac = com.offlinetranslator.app.mt.AdultContext
             val m0 = ac.mode; val a0 = ac.always
@@ -311,7 +311,7 @@ class OnDeviceTest {
                 val zh = mt.translate("爸爸，再深一点", Lang.ZH, Lang.EN) { }
                 log("亲密模式 ZH->EN (${System.currentTimeMillis() - t} ms, ${mt.lastModel}): $zh")
                 assertTrue(zh.isNotBlank())
-                assertFalse("亲密模式中→英成人句应仍用混元：${mt.lastModel}", isVnx(mt.lastModel))
+                if (VnxBridge.available) assertTrue("亲密模式中→英成人句应由 VoxNexus 翻（D-023）：${mt.lastModel}", isVnx(mt.lastModel))
             } finally {
                 ac.mode = m0; ac.always = a0; ac.reset()
             }

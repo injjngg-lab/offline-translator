@@ -377,8 +377,10 @@ object ModelCatalog {
      * 本机 voxnexus-mt-cli 按 App 分段（tests/adult_dialogue/reports/d021-vnx）：成人盲测 must 两套合计 英→中 64 vs 1.8B 带术语表 60、
      * 越→中 18/18、中→泰 17/17、中→英 58 vs 62；safety 36/36；普通对话/播报各方向去标点 chrF 比原版高 1–11 点，阿拉伯语 ±0.5。
      * 所以成人语境里也交给它的方向（不带术语表），中→英成人句仍走混元。
+     * D-022/D-023：大规模测试集中→英成人原创全量 1200 句（tests/mt_big，本机同 App 分段/提示词）快模型合格 69.6% vs 1.8B 带术语表 66.9%、
+     * chrF 59.2 vs 54.4、每句 169 vs 885 ms（盲测 100 句时 58 vs 62 是样本小）→ 中→英成人句也交给它（提速，R29/R56）。
      */
-    val VNX_ADULT_DIRECTIONS = setOf("en-zh", "vi-zh", "zh-th")
+    val VNX_ADULT_DIRECTIONS = setOf("en-zh", "vi-zh", "zh-th", "zh-en")
 
     /** 已转存到 model-mirror（用户 12-18 卡片同意“转存并启用”，run 50254817868） */
     const val VNX_PUBLISHED = true

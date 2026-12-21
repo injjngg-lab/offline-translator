@@ -374,7 +374,7 @@ class OfflineTranslator(
     private fun vnxEligible(piece: String, from: Lang, to: Lang, adult: Boolean): Boolean {
         val dir = "${from.code}-${to.code}"
         if (dir !in ModelCatalog.VNX_DIRECTIONS) return false
-        // D-021：成人口语微调版在这几个方向的成人句上不输 1.8B 带术语表（盲测），成人语境也交给它
+        // D-021：成人口语微调版在这几个方向的成人句上不输 1.8B 带术语表（盲测），成人语境也交给它；D-023 中→英按大规模全量也交给它
         if (adult && dir !in ModelCatalog.VNX_ADULT_DIRECTIONS) return false
         val useFast = fastHandle != 0L && SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS
         return useFast || (loadedPath?.let { File(it).length() } ?: 0L) <= BIG_MODEL_BYTES
