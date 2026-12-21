@@ -1,0 +1,101 @@
+package com.offlinetranslator.app.media
+
+import android.annotation.SuppressLint
+import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioPlaybackCaptureConfiguration
+import android.media.AudioRecord
+import android.media.projection.MediaProjection
+import android.os.Build
+import android.os.Process
+import android.util.Log
+import androidx.annotation.RequiresApi
+
+/**
+ * 抓手机里别的软件正在放的声音（R55 实时字幕）：安卓 10 起的 AudioPlaybackCapture。
+ *
+ * 规则（安卓文档“录制视频和音频播放”，2026-12-21 查）：
+ * - 只能抓用途是 USAGE_MEDIA / USAGE_GAME / USAGE_UNKNOWN 的声音（通话、走听筒的语音不在内）；
+ * - 放音软件可以禁止被录，禁了就是静音（我们不绕过）；
+ * - 抓的是送去喇叭/耳机之前的声音，和走哪个输出无关（戴耳机也能抓——待真机确认）。
+ *
+ * 输出 16 kHz 单声道 16 位 PCM（和麦克风一路一样，后面的识别直接用）。设备不支持 16 kHz 时用 48 kHz 抓再 3 取 1。
+ * @param excludeSelf 不抓本 App 自己的声音（开朗读时不把自己的译文再识别一遍）；检测页和整机测试要抓自己放的测试音时传 false。
+ */
+@RequiresApi(29)
+class PlaybackCapture(
+    private val projection: MediaProjection,
+    private val excludeSelf: Boolean,
+    private val onPcm: (ShortArray, Int) -> Unit,
+) {
+    @Volatile private var running = false
+    private var thread: Thread? = null
+    private var record: AudioRecord? = null
+    /** 实际采样率（16000 或 48000） */
+    var sourceRate = 0; private set
+
+    @SuppressLint("MissingPermission") // 调用方已确认有录音权限
+    private fun build(rate: Int): AudioRecord? = runCatching {
+        val cfg = AudioPlaybackCaptureConfiguration.Builder(projection)
+            .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
+            .addMatchingUsage(AudioAttributes.USAGE_GAME)
+            .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN)
+            .apply { if (excludeSelf) excludeUid(Process.myUid()) }
+            .build()
+        val fmt = AudioFormat.Builder()
+            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+            .setSampleRate(rate)
+            .setChannelMask(AudioFormat.CHANNEL_IN_MONO)
+            .build()
+        val min = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+        val r = AudioRecord.Builder()
+            .setAudioFormat(fmt)
+            .setBufferSizeInBytes(maxOf(min, rate / 5 * 2)) // 约 200 毫秒
+            .setAudioPlaybackCaptureConfig(cfg)
+            .build()
+        if (r.state != AudioRecord.STATE_INITIALIZED) { r.release(); null } else r
+    }.onFailure { Log.w(TAG, "建内录 ${rate}Hz 失败", it) }.getOrNull()
+
+    /** 开始抓；失败返回 false（多半是系统不让或格式不支持） */
+    fun start(): Boolean {
+        if (running) return true
+        val r = build(16000)?.also { sourceRate = 16000 } ?: build(48000)?.also { sourceRate = 48000 } ?: return false
+        runCatching { r.startRecording() }.onFailure { Log.w(TAG, "开始内录失败", it); r.release(); return false }
+        record = r
+        running = true
+        thread = Thread({ loop(r) }, "playback-capture").apply { priority = Thread.MAX_PRIORITY; start() }
+        Log.i(TAG, "内录已开始 ${sourceRate}Hz excludeSelf=$excludeSelf")
+        return true
+    }
+
+    private fun loop(r: AudioRecord) {
+        val step = sourceRate / 50 // 20 毫秒
+        val buf = ShortArray(step)
+        val out = ShortArray(320)
+        while (running) {
+            val n = r.read(buf, 0, step)
+            if (n <= 0) { if (n < 0) Log.w(TAG, "内录读取出错 $n"); continue }
+            if (sourceRate == 16000) {
+                onPcm(buf, n)
+            } else {
+                // 48k → 16k：三点平均再取一（够用；字幕识别对 8 kHz 以上不敏感）
+                var k = 0; var i = 0
+                while (i + 2 < n) { out[k++] = ((buf[i] + buf[i + 1] + buf[i + 2]) / 3).toShort(); i += 3 }
+                onPcm(out, k)
+            }
+        }
+    }
+
+    fun stop() {
+        running = false
+        runCatching { thread?.join(500) }
+        runCatching { record?.stop() }
+        runCatching { record?.release() }
+        record = null; thread = null
+    }
+
+    companion object {
+        private const val TAG = "PlaybackCapture"
+        val supported get() = Build.VERSION.SDK_INT >= 29
+    }
+}

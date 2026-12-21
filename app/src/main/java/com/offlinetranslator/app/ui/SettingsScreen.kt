@@ -95,6 +95,7 @@ fun SettingsScreen(
     controller: ConversationController,
     onBack: () -> Unit,
     onOpenLicenses: (() -> Unit)? = null,
+    onOpenCaptureProbe: (() -> Unit)? = null,
 ) {
     val s = controller.settings
     val scope = rememberCoroutineScope()
@@ -269,7 +270,17 @@ fun SettingsScreen(
                         },
                     )
                 }
-                RowDivider()
+                if (onOpenCaptureProbe != null) {
+                    RowDivider()
+                    SettingRow(
+                        title = "检测其他软件能不能被录",
+                        subtitle = "为视频、歌曲、语音消息实时字幕做准备：逐个试抖音、B站、网易云、微信语音等能不能录到声音",
+                        icon = Icons.Outlined.Layers,
+                        onClick = { saveAll(); onOpenCaptureProbe() },
+                    ) {
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = AppColors.TextDim)
+                    }
+                }                RowDivider()
                 SwitchRow(
                     title = "通知栏“继续对话”",
                     subtitle = "停止收音后切到别的应用时（或关了“切到其他应用时继续听”），通知栏留一个入口，点一下回来马上接着听；也能打字翻译、打开常用句",
