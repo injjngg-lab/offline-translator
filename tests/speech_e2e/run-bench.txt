@@ -1,11 +1,10 @@
 langs=en
-label=d002e-cohere
-shards=12
+label=d002e-hotword
+shards=10
 limit_real=600
 comet=true
-quiet_sweep=1
 mt_groups=clean phone noisy
-asr_override=en:standard=cohere2-en
-# D-002E 快项 2：hims 真人 1000 句 Cohere Transcribe 2.0（2B）13.9/20.6/32.9 vs 现用 Unified 15.8/27.9/41.3（外放/嘈杂 −7/−8 点）。
-# 整链路：标准档换 Cohere（quiet_sweep 每段 VoxNexus 和 Cohere 都识别，扫门槛）；高质量档照旧 Unified 作对照。Cohere 慢 → shards=8。
-# 上一次：label=d002e-final（App 配置：≥30 dB VoxNexus，其余 Unified）
+asr_override=en:standard=pk-unified-hw-en
+# D-002E 热词实验（用户 12-21 问“热词没帮助吗”“热词可以只有亲密模式才开启”）：hims 只量了普通句（15.8→15.9），没量成人词。
+# 和 d002e-final 同配置（≥30 dB VoxNexus），吵时 Unified 换成“束宽 4 + 英语成人词热词 1.0”，看从录音进成人语境、成人词听对、普通误判。
+# 并行：label=d002e-cohere（asr_override=en:standard=cohere2-en，quiet_sweep=1，12 片）
