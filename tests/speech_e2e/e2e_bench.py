@@ -29,6 +29,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 import app_chain as ac  # noqa: E402
+import fair_norm  # noqa: E402
 import refgrade  # noqa: E402
 
 SR = 16000
@@ -482,13 +483,21 @@ def comet_scores(triples, batch=32):
 def agg_asr(rows, lang):
     e = n = de = ins = sub = 0
     dropped = 0
+    fe = fn = 0
     for r in rows:
         rt, ht = norm_tokens(r["text"], lang), norm_tokens(r["hyp"], lang)
         d, i, s = edit_ops(rt, ht)
         e, n, de, ins, sub = e + d + i + s, n + len(rt), de + d, ins + i, sub + s
         dropped += (not r["hyp"].strip())
-    return dict(n=len(rows), err=round(100 * e / max(n, 1), 1), dele=round(100 * de / max(n, 1), 1), ins=round(100 * ins / max(n, 1), 1),
-                sub=round(100 * sub / max(n, 1), 1), dropped=round(100 * dropped / max(len(rows), 1), 1))
+        if lang in ("zh", "en"):   # D-001Q：业界口径另算一个数（fair_norm.py），原口径不变
+            frt, fht = fair_norm.fair_tokens(r["text"], lang, True, norm_tokens), fair_norm.fair_tokens(r["hyp"], lang, False, norm_tokens)
+            fd, fi, fs = edit_ops(frt, fht)
+            fe, fn = fe + fd + fi + fs, fn + len(frt)
+    out = dict(n=len(rows), err=round(100 * e / max(n, 1), 1), dele=round(100 * de / max(n, 1), 1), ins=round(100 * ins / max(n, 1), 1),
+               sub=round(100 * sub / max(n, 1), 1), dropped=round(100 * dropped / max(len(rows), 1), 1))
+    if lang in ("zh", "en"):
+        out["err_fair"] = round(100 * fe / max(fn, 1), 1)
+    return out
 
 
 def entry_section(lang, mt_rows, s, key="entry", title=""):
@@ -600,6 +609,15 @@ def cmd_score(a):
                     s.setdefault("asr", {}).setdefault(t, {}).setdefault(g, {})[c] = m
                     cells.append(f"{m['err']}（{m['dele']}/{m['ins']}/{m['sub']}，{m['dropped']}%）")
                 L.append(f"| {g} | {len([r for r in sel if r['cond'] == conds[0]])} | " + " | ".join(cells) + " |")
+            if lang in ("zh", "en"):   # D-001Q：业界口径（参考里不念的括号外文名、儿化、他她它、数字写法、语气词；英语用 Whisper 规范化）
+                L += ["", "业界口径（同一批句子，打分前按 fair_norm.py 规范化；和公开榜单/论文比用这一列，门禁和基线仍看上表）：", "",
+                      "| 来源 | " + " | ".join(conds) + " |", "|---|" + "---|" * len(conds)]
+                for g in ["real:全部", "synth:全部", "全部"] + groups:
+                    sel = [r for r in rt if (r["group"] == g or g == "全部" or (g.endswith(":全部") and r["source"] == g.split(":")[0]))]
+                    if sel:
+                        L.append(f"| {g} | " + " | ".join(
+                            (lambda x: f"{agg_asr(x, lang)['err']}→{agg_asr(x, lang)['err_fair']}" if x else "—")([r for r in sel if r["cond"] == c])
+                            for c in conds) + " |")
             ms = sum(r["asr_ms"] for r in rt) / 1000
             au = sum(sum(r["seg_s"]) for r in rt)
             s.setdefault("rtf", {})[t] = round(ms / max(au, 1e-9), 3)
