@@ -345,6 +345,12 @@ class SpeechRecognizer(
             )
         }
         val config = OfflineRecognizerConfig(modelConfig = modelConfig)
+        if (pack.id == ModelCatalog.ASR_EN_VNX.id) {
+            // D-001E（12-20 英语专项，快速档）：VoxNexus 英语改束搜索（贪心→束宽 [ModelCatalog.EN_VNX_BEAM]）。
+            // 真人 1000 句 安静/外放/嘈杂 18.1/34.2/47.1 → 17.5/33.3/44.8%，日常口语 22.3→21.0%；24M 小模型，多花的时间很少
+            config.decodingMethod = "modified_beam_search"
+            config.maxActivePaths = ModelCatalog.EN_VNX_BEAM
+        }
         if (pack.id == ModelCatalog.ASR_VI.id) {
             // 越南语成人词热词（1327 条，大写，因为模型输出大写）。实测敏感词听对率 90/84/74% → 97/92/87%，
             // 普通句子错误率 9.0% → 9.6%，每句 0.10 → 0.13 秒。热词文件缺失时退回普通解码

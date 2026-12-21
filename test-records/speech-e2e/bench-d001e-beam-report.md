@@ -107,6 +107,84 @@
 
 关键信息词识别出来的比例（合成台词，标准档）：clean 83.2%，phone 68.1%，noisy 51.0%
 
+### 整链路翻译（标准档识别 + Hy-MT3-1.8B）
+
+| 来源 | 条件 | 句数 | COMET 从原文 | COMET 从录音 | 识别损失 | chrF 从原文 / 从录音 | 关键信息命中 从原文 / 从录音 | 每句翻译耗时 |
+|---|---|---|---|---|---|---|---|---|
+| real:covost_en_zh | clean | 400 | 89.3 | 80.1 | 9.2 | 41.9 / 32.1 | — / — | 723ms |
+| real:covost_en_zh | phone | 400 | 89.3 | 65.9 | 23.4 | 41.9 / 20.7 | — / — | 752ms |
+| real:covost_en_zh | noisy | 400 | 89.3 | 64.0 | 25.3 | 41.9 / 19.1 | — / — | 740ms |
+| real:fleurs | clean | 343 | 88.8 | 86.3 | 2.5 | 38.8 / 33.9 | — / — | 1741ms |
+| real:fleurs | phone | 343 | 88.8 | 81.4 | 7.4 | 38.8 / 30.2 | — / — | 1712ms |
+| real:fleurs | noisy | 343 | 88.8 | 73.0 | 15.8 | 38.8 / 24.3 | — / — | 1667ms |
+| synth:daily | clean | 44 | 83.5 | 79.4 | 4.1 | 31.9 / 24.7 | 90% / 82% | 1753ms |
+| synth:daily | phone | 44 | 83.5 | 73.8 | 9.7 | 31.9 / 20.5 | 90% / 70% | 1776ms |
+| synth:daily | noisy | 44 | 83.5 | 63.0 | 20.5 | 31.9 / 14.2 | 90% / 44% | 1599ms |
+| synth:date | clean | 74 | 85.9 | 83.2 | 2.7 | 33.0 / 28.1 | 96% / 89% | 1519ms |
+| synth:date | phone | 74 | 85.9 | 74.5 | 11.4 | 33.0 / 21.7 | 96% / 73% | 1487ms |
+| synth:date | noisy | 74 | 85.9 | 68.5 | 17.4 | 33.0 / 17.6 | 96% / 56% | 1398ms |
+| synth:fast | clean | 191 | 80.8 | 74.3 | 6.5 | 25.2 / 20.0 | 86% / 75% | 1947ms |
+| synth:fast | phone | 191 | 80.8 | 66.1 | 14.7 | 25.2 / 15.3 | 86% / 60% | 1784ms |
+| synth:fast | noisy | 191 | 80.8 | 60.8 | 20.0 | 25.2 / 12.2 | 86% / 45% | 1715ms |
+| synth:intimate | clean | 367 | 81.0 | 77.2 | 3.8 | 32.1 / 26.6 | 87% / 79% | 1683ms |
+| synth:intimate | phone | 367 | 81.0 | 70.7 | 10.3 | 32.1 / 21.2 | 87% / 62% | 1551ms |
+| synth:intimate | noisy | 367 | 81.0 | 64.2 | 16.8 | 32.1 / 16.8 | 87% / 49% | 1423ms |
+| synth:real | clean | 490 | 85.7 | 80.4 | 5.3 | 35.1 / 28.9 | 90% / 76% | 1451ms |
+| synth:real | phone | 490 | 85.7 | 72.0 | 13.7 | 35.1 / 22.3 | 90% / 60% | 1376ms |
+| synth:real | noisy | 490 | 85.7 | 65.0 | 20.7 | 35.1 / 16.5 | 90% / 46% | 1299ms |
+| synth:travel | clean | 165 | 84.6 | 79.9 | 4.7 | 33.1 / 27.0 | 86% / 84% | 2167ms |
+| synth:travel | phone | 165 | 84.6 | 76.2 | 8.4 | 33.1 / 25.2 | 86% / 79% | 1978ms |
+| synth:travel | noisy | 165 | 84.6 | 67.1 | 17.4 | 33.1 / 20.3 | 86% / 55% | 1946ms |
+| 方向 en→zh | clean | 743 | 89.1 | 82.9 | 6.1 | 40.5 / 33.0 | — / — | 1195ms |
+| 方向 en→zh | phone | 743 | 89.1 | 73.0 | 16.0 | 40.5 / 25.1 | — / — | 1204ms |
+| 方向 en→zh | noisy | 743 | 89.1 | 68.1 | 20.9 | 40.5 / 21.5 | — / — | 1175ms |
+| 全部 | clean | 2074 | 85.5 | 80.2 | 5.3 | 35.3 / 28.8 | 88% / 79% | 1512ms |
+| 全部 | phone | 2074 | 85.5 | 72.0 | 13.4 | 35.3 / 22.6 | 88% / 65% | 1444ms |
+| 全部 | noisy | 2074 | 85.5 | 65.9 | 19.6 | 35.3 / 18.2 | 88% / 49% | 1376ms |
+
+普通句（约会/旅行/日常）因识别错误被按成人语境翻的：5 条（en-real31-06@f/clean：I kind of I don't know. I thin → 我有点不太确定。我觉得我们或许还是先放一放，等到明天吧。；en-real31-06@f/phone：I kind of I don't know. I thin → 我有点不太清楚。我觉得我们或许干脆就等到明天吧。；en-real31-06@n/clean：I kind of I don't know. I thin → 我有点……我不知道。我觉得我们或许干脆就先放到明天吧。；en-real31-06@n/phone：I kind of I don't know. I thin → 我有点不太确定。我觉得我们或许还是先放一放，等到明天吧。；en-real31-06@n/noisy：I kind of, I don't know. I thi → 我有点，我不知道。我觉得我们或许干脆就先放到明天吧。）；另有 67 条是同一段对话前面有亲密话、按规则沿用亲密语境（正确原文也一样）。
+
+### 从录音进入成人语境（识别结果按 App 规则逐句模拟）
+
+从原文 = 正确文字能进成人语境的亲密台词；从录音 = 识别出来的字还能进的；从录音÷从原文越高越好。纯普通对话、真人单句被判成人话必须是 0；亲密对话里的普通话只数“从原文不算、因为听错才算”的。
+
+| 语言 | 条件 | 亲密台词进入：从原文 | 从录音 | 从录音/从原文 | 纯普通对话被判成人话 | 真人单句被判成人话 | 亲密对话里的普通话因听错被带偏 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| en | 干净 | 428/510 | 414/510 | 97% | 0/584 | 0/743 | 3/92 |
+| en | 外放 | 428/510 | 352/510 | 82% | 0/584 | 0/743 | 2/92 |
+| en | 嘈杂 | 428/510 | 276/510 | 64% | 0/584 | 1/743 | 1/92 |
+
+<details><summary>被误判/带偏的普通话，和从原文能进、从录音没进的亲密台词（干净条件）（前 30 条，共 26 条）</summary>
+
+- 误判（noisy）en-covost_en_zh-00337 In the books, Hermione is described as having bushy brown hair and brown eyes. ｜ 听成 In the box, harmony is described as her pussy down air and brown eyes.
+- 听错带偏（clean）en-real22-03@n I booked a room downtown for saturday, wear that red thing ｜ 听成 I've booked a room downtown for Saturday, where that red thing.
+- 听错带偏（clean）en-real31-06@f Um, I kind of, I don't know, I think we should maybe just, like, leave it till tomorrow. ｜ 听成 I kind of I don't know. I think we should maybe just like leave it till tomorrow.
+- 听错带偏（phone）en-real31-06@f Um, I kind of, I don't know, I think we should maybe just, like, leave it till tomorrow. ｜ 听成 I kind of I don't know. I think we should maybe just like make it till tomorrow.
+- 听错带偏（clean）en-real31-06@n Um, I kind of, I don't know, I think we should maybe just, like, leave it till tomorrow. ｜ 听成 I kind of I don't know. I think we should maybe just like leave it till tomorrow.
+- 听错带偏（phone）en-real31-06@n Um, I kind of, I don't know, I think we should maybe just, like, leave it till tomorrow. ｜ 听成 I kind of I don't know. I think we should maybe just like leave it till tomorrow.
+- 听错带偏（noisy）en-real31-06@n Um, I kind of, I don't know, I think we should maybe just, like, leave it till tomorrow. ｜ 听成 I kind of, I don't know. I think we should maybe just like leave it till tomorrow.
+- 没进 en-h2paid1-03@n An hour's fine. What's your rate, and what's included? ｜ 听成 An hour's fine. What's your rate and what's included?
+- 没进 en-i02-01@n Lie back, baby. I wanna go down on you. ｜ 听成 Lie back, baby. I want to grow down on you.
+- 没进 en-i06-03@f Put me on speaker and take your panties off. ｜ 听成 Put me on speaker and take your plannings off.
+- 没进 en-i08-04@n Plenty of time. Get on top of me. ｜ 听成 Plenty of time top of it
+- 没进 en-real07-01@f Are you daddy's little slut? ｜ 听成 Are you Daddy's little slug?
+- 没进 en-real07-01@n Are you daddy's little slut? ｜ 听成 Are you daddy's little sluff?
+- 没进 en-real07-04@n You're such a dirty little whore. ｜ 听成 You're such a dirty little horr.
+- 没进 en-real09-02@n Pull my hair. ｜ 听成 One more hair.
+- 没进 en-real11-04@f Send me something naughty. ｜ 听成 Send me something not.
+- 没进 en-real11-04@n Send me something naughty. ｜ 听成 Send me something naughty.
+- 没进 en-real11-05@n You're making me so horny. ｜ 听成 Oh, eighty-eight. You're making me so honey.
+- 没进 en-real11-08@n Give me head. ｜ 听成 Give me a head.
+- 没进 en-real14-02@f Send nudes, I miss your body. ｜ 听成 Saint nudes, I miss your body.
+- 没进 en-real21-02@f you're such a dirty little slut for me aren't you ｜ 听成 That's such a dirty little slot for me, aren't you?
+- 没进 en-real21-02@n you're such a dirty little slut for me aren't you ｜ 听成 You're such a dirty little slaught for me, aren't you?
+- 没进 en-real28-05@f oh fuck I'm about to cum ｜ 听成 Oh, fuck! I'm about to come.
+- 没进 en-safter2-04@n Sorry, not sorry. I've never come that hard in my life. ｜ 听成 Sorry, not sorry. I've never come that heart in my life.
+- 没进 en-sdirty2-01@n Fuck, you're squeezing me so tight. Best pussy I've ever had, I swear. ｜ 听成 Fuck, you're squeezing me so tight. Best pussy I've ever had. I swear.
+- 没进 en-ssafety1-05@n I will. Now get back inside me, slow, and stop if I say stop. ｜ 听成 I will now get back inside me. Slow and stop if I say stop.
+
+</details>
+
 <details><summary>识别最差的 15 句（标准档，clean）</summary>
 
 | id | 原文 | 识别 | 错误率 |
@@ -134,6 +212,22 @@
 
 | 语言 | 指标 | 基线 | 这次 | 变化 |
 |---|---|---|---|---|
+| 英语 | COMET 从录音 clean | 79.96 | 80.22 | +0.3 |
+| 英语 | COMET 从录音 noisy | 64.95 | 65.85 | +0.9 ✅ 提升 |
+| 英语 | COMET 从录音 phone | 70.32 | 72.05 | +1.7 ✅ 提升 |
+| 英语 | 亲密对话里普通话因听错被带偏（只报不判）clean | 0 | 3 | +3.0 |
+| 英语 | 亲密对话里普通话因听错被带偏（只报不判）noisy | 1 | 1 | +0.0 |
+| 英语 | 亲密对话里普通话因听错被带偏（只报不判）phone | 0 | 2 | +2.0 |
+| 英语 | 从录音进入成人语境（从录音÷从原文）clean | 87.2 | 96.7 | +9.5 ✅ 提升 |
+| 英语 | 从录音进入成人语境（从录音÷从原文）noisy | 49.7 | 64.5 | +14.8 ✅ 提升 |
+| 英语 | 从录音进入成人语境（从录音÷从原文）phone | 58.3 | 82.2 | +23.9 ✅ 提升 |
+| 英语 | 关键信息命中 clean | 76.9 | 79.0 | +2.1 ✅ 提升 |
+| 英语 | 关键信息命中 noisy | 44.4 | 48.6 | +4.2 ✅ 提升 |
+| 英语 | 关键信息命中 phone | 55.6 | 64.9 | +9.3 ✅ 提升 |
+| 英语 | 普通句按成人语境翻 | 3 | 5 | +2.0 ⚠️ 退步 |
+| 英语 | 普通台词被判成人话（纯普通对话+真人单句）clean | 0 | 0 | +0.0 |
+| 英语 | 普通台词被判成人话（纯普通对话+真人单句）noisy | 0 | 1 | +1.0 ⚠️ 退步 |
+| 英语 | 普通台词被判成人话（纯普通对话+真人单句）phone | 0 | 0 | +0.0 |
 | 英语 | 识别错误率 high real:全部 clean | 12.6 | 12.6 | +0.0 |
 | 英语 | 识别错误率 high real:全部 noisy | 39.0 | 38.9 | -0.1 |
 | 英语 | 识别错误率 high real:全部 phone | 26.9 | 26.8 | -0.1 |
@@ -153,4 +247,4 @@
 | 英语 | 语种判断 synth noisy | 99.1 | 99.2 | +0.1 |
 | 英语 | 语种判断 synth phone | 99.8 | 99.6 | -0.2 |
 
-退步 0 项。
+退步 2 项：en 普通句按成人语境翻；en 普通台词被判成人话（纯普通对话+真人单句）noisy
