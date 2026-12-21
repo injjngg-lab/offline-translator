@@ -40,7 +40,7 @@
 - 必须过的门禁（check_gates.py）：G-unit、G-apk；改 Translators.kt 另跑 G-general、G-mirror（自动检查通过）、G-mtscale（本条）。
 - 证据：G-mirror 自动检查通过（prompts.py 与 Translators.kt 同次改；dual_insult 两边同次改，glossary_expected 重生成）；G-general：普通回归句提示词没改，daddy→dad 只动 VoxNexus 非成人中→英输出，骂人/身体取舍只在成人语境启用的 ~ 说法上生效（普通模式 glossary 期望不变）；G-mtscale：上表；G-unit/G-device/G-apk 待 PR CI。
 - 待真机确认：无（路由未改）。
-- 卡点与续做位置：**用户 12-21 14:13 R56“选型，调优太慢了，优先完成快速的，慢的往后排”** → 本轮只交已完成的快项（测试集与工具、daddy 兜底、打分模型不下载、骂人/身体取舍、r4 五模型表），App 路由不变；r5（MiLMMT 全量+COMET，已取消排队让出云端）、r6（7B 全量）、换路由、快模型第二版微调、印地→中成人补句顺延到 D-023（roadmap 第三节）。
+- 卡点与续做位置：**用户 12-21 14:13 R56“选型，调优太慢了，优先完成快速的，慢的往后排”** → 本轮只交已完成的快项（测试集与工具、daddy 兜底、打分模型不下载、骂人/身体取舍、r4 五模型表），App 路由不变；r5（MiLMMT 全量+COMET，用户 14:14“正在进行的接着做”→ 照跑，今晚出）、r6（7B 全量）、换路由、快模型第二版微调、印地→中成人补句顺延到 D-023（roadmap 第三节）。
 - 用户验收：待反馈
 - 下一轮规划：待收尾写
 =======
