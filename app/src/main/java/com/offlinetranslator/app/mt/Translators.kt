@@ -368,11 +368,14 @@ class OfflineTranslator(
     }
 
     /**
-     * 这一段交不交给 VoxNexus 小模型：普通对话（成人语境要术语表，只有混元能带）、方向在 [ModelCatalog.VNX_DIRECTIONS] 里、
+     * 这一段交不交给 VoxNexus 小模型：方向在 [ModelCatalog.VNX_DIRECTIONS] 里（成人语境只限 [ModelCatalog.VNX_ADULT_DIRECTIONS]，其余要术语表、仍用混元）、
      * 本来就由 1.8B 翻（标准档，或高质量档的普通短句；7B 翻的照旧给 7B）。
      */
     private fun vnxEligible(piece: String, from: Lang, to: Lang, adult: Boolean): Boolean {
-        if (adult || "${from.code}-${to.code}" !in ModelCatalog.VNX_DIRECTIONS) return false
+        val dir = "${from.code}-${to.code}"
+        if (dir !in ModelCatalog.VNX_DIRECTIONS) return false
+        // D-021：成人口语微调版在这几个方向的成人句上不输 1.8B 带术语表（盲测），成人语境也交给它
+        if (adult && dir !in ModelCatalog.VNX_ADULT_DIRECTIONS) return false
         val useFast = fastHandle != 0L && SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS
         return useFast || (loadedPath?.let { File(it).length() } ?: 0L) <= BIG_MODEL_BYTES
     }

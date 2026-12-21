@@ -359,15 +359,23 @@ object ModelCatalog {
      * 标准档提速用的翻译小模型（D-010L）：VoxNexus-MT-0.6B（T5Gemma 2 编解码，Q4_0 量化感知训练，346 MiB，33 种语言，不含老挝）。
      * 第 1 批实测（口语对话 120 句/方向，COMET，对照现用 1.8B 带上文）：英→中 82.5/82.1、中→英 79.8/79.9、中→泰 86.6/84.9、
      * 越→中 86.7/86.9；每句 0.13–0.24 秒（1.8B 1.0–2.0 秒）。日、韩低 1–2 分不用。只翻普通对话（成人语境要术语表，仍用混元），
-     * 见 OfflineTranslator.vnxEligible。运行库 voxnexus-mt.cpp 静态编进 libvnx_jni.so（见 VnxBridge）。
+     * D-021 起换成人口语微调版、成人语境的部分方向也用（[VNX_ADULT_DIRECTIONS]），见 OfflineTranslator.vnxEligible。运行库 voxnexus-mt.cpp 静态编进 libvnx_jni.so（见 VnxBridge）。
      * 原模型在 Hugging Face 要登录同意条款才能下（VoxNexus MT 社区许可 + Gemma 条款，只记录），App 从本仓库 model-mirror 转存下载；
      * 转存要用户同意，[VNX_PUBLISHED] 为 false 时不下载、不用，一切照旧。
      */
     val MT_VNX = ModelPack(
-        "mt-vnx", "离线翻译：普通对话加速（VoxNexus-MT-0.6B）", 346,
-        listOf(RemoteFile(RELEASE_MIRROR_BASE + "VoxNexus-MT-0.6B-Q4_0.gguf", false, "mt-vnx-0.6b-q4_0.gguf")),
-        note = "VoxNexus-MT-0.6B（VoxNexus MT 社区许可 1.0 + Gemma 条款）",
+        "mt-vnx", "离线翻译：快速小模型（VoxNexus-MT-0.6B 成人口语微调版）", 346,
+        listOf(RemoteFile(RELEASE_MIRROR_BASE + "VoxNexus-MT-0.6B-adult-r1-Q4_0.gguf", false, "mt-vnx-0.6b-adult-r1-q4_0.gguf")),
+        note = "VoxNexus-MT-0.6B 成人/日常口语微调（D-021，VoxNexus MT 社区许可 1.0 + Gemma 条款）",
     )
+
+    /**
+     * D-021（用户 12-21 卡片选“发布并让 App 换用”）：[MT_VNX] 换成 Kaggle 上 Q4_0 格点感知微调的成人口语版（vnxadult-r1）。
+     * 本机 voxnexus-mt-cli 按 App 分段（tests/adult_dialogue/reports/d021-vnx）：成人盲测 must 两套合计 英→中 64 vs 1.8B 带术语表 60、
+     * 越→中 18/18、中→泰 17/17、中→英 58 vs 62；safety 36/36；普通对话/播报各方向去标点 chrF 比原版高 1–11 点，阿拉伯语 ±0.5。
+     * 所以成人语境里也交给它的方向（不带术语表），中→英成人句仍走混元。
+     */
+    val VNX_ADULT_DIRECTIONS = setOf("en-zh", "vi-zh", "zh-th")
 
     /** 已转存到 model-mirror（用户 12-18 卡片同意“转存并启用”，run 50254817868） */
     const val VNX_PUBLISHED = true

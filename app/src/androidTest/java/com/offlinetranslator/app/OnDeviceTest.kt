@@ -294,6 +294,27 @@ class OnDeviceTest {
             if (VnxBridge.available) assertTrue("应由 VoxNexus 翻：${mt.lastModel}", mt.lastModel?.let { it.contains("vnx", true) || it.contains("voxnexus", true) } == true)
         }
 
+        // D-021：成人口语微调版 VoxNexus——亲密模式开着时英→中成人句也交给它；中→英成人句仍走混元（盲测略差）
+        run {
+            val ac = com.offlinetranslator.app.mt.AdultContext
+            val m0 = ac.mode; val a0 = ac.always
+            try {
+                ac.mode = true; ac.always = true; ac.reset()
+                t = System.currentTimeMillis()
+                val en = mt.translate("Fuck me harder, don't stop.", Lang.EN, Lang.ZH) { }
+                log("亲密模式 EN->ZH (${System.currentTimeMillis() - t} ms, ${mt.lastModel}): $en")
+                assertTrue(en.isNotBlank())
+                if (VnxBridge.available) assertTrue("亲密模式英→中应由 VoxNexus 翻：${mt.lastModel}", mt.lastModel?.contains("vnx", true) == true)
+                t = System.currentTimeMillis()
+                val zh = mt.translate("爸爸，再深一点", Lang.ZH, Lang.EN) { }
+                log("亲密模式 ZH->EN (${System.currentTimeMillis() - t} ms, ${mt.lastModel}): $zh")
+                assertTrue(zh.isNotBlank())
+                assertFalse("亲密模式中→英成人句应仍用混元：${mt.lastModel}", mt.lastModel?.contains("vnx", true) == true)
+            } finally {
+                ac.mode = m0; ac.always = a0; ac.reset()
+            }
+        }
+
         // 流式接口：逐 token 回调（含多字节汉字拼接）、首字耗时
         t = System.currentTimeMillis()
         var firstMs = -1L
