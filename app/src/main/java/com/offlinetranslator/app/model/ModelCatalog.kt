@@ -207,7 +207,7 @@ object ModelCatalog {
     /**
      * 老挝语安静时用的识别模型（两档，D-007L）：Omni 300M 老挝微调（Phonepadith/omniASR_CTC_300M_v2_Laos，int8，输出老挝文）。
      * 干净录音准很多（真人 CER 8.8% vs 泰语 Zipformer 28.9%，能从录音进入成人语境），但怕噪声、慢约 4 倍，
-     * 所以只在估出这段录音安静（[QUIET_SNR_DB] 以上，见 AudioSnr）时用，嘈杂/外放仍用 [ASR_LO]。
+     * 所以只在估出这段录音安静（[QUIET_SNR_DB] 以上，见 AudioSnr）时用，嘈杂/外放仍用 [ASR_LO]（D-012L 门槛 30→22 dB）。
      * 实测（FLEURS 老挝 100 句，识别后翻中文 COMET 干净/外放/嘈杂）：71.3/62.5/54.6 → 75.6/62.4/54.1。没下载时只用 [ASR_LO]。
      */
     val ASR_LO_QUIET = ModelPack(
@@ -216,8 +216,14 @@ object ModelCatalog {
         note = "模型许可 AIDCTECH（作者自定），仅记录",
     )
 
-    /** 估出信噪比不低于这个值（dB）才算安静，换用 [quietAsrPackFor] 的模型 */
-    const val QUIET_SNR_DB = 30.0
+    /**
+     * 估出信噪比不低于这个值（dB）才算安静，换用 [quietAsrPackFor] 的模型。
+     * D-012L 30 → 22：贴着手机小声说的录音信噪比只有 22–30 dB，以前走了泰语 Zipformer（从录音进成人 74→10%）。
+     * 每段两模型对照（d012l-lo-close）老挝文模型每种条件都更准，但外放/嘈杂时关键词近音错（ລົດ→ຫຼຸດ）让关键信息掉，
+     * 22 dB 是折中：贴近小声全拿到老挝文模型（错误率 37.4→26.8%、COMET +1.2、进成人 19→91/263），真人干净 COMET +3.0，
+     * 外放/嘈杂大多仍走泰语模型（关键信息基本不掉）；门槛 0 时外放/耳语 COMET 反降 1.2–1.4、关键信息掉一半。
+     */
+    const val QUIET_SNR_DB = 22.0
 
     /**
      * 普通话高质量档：这段录音估出信噪比不低于它就用 SenseVoice（快），更吵或估不出用 Qwen3-ASR（D-011L）。

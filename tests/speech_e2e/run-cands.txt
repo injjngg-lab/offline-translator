@@ -1,7 +1,18 @@
 # 推送这个文件触发“识别候选实测”工作流（speech-e2e-hims-asr.yml）
+# 六语线 D-013L（12-21 用户问 HAAS v1.5 测过没）：日语 HAAS v1.5（第三方 sherpa int8）对 App 现用 v1.0，真人日常口语 × 安静/外放/嘈杂 × 实时率
+# （run 50854088788）langs=ja cands=app-ja,haas15-ja
+# 第 2 批（12-21 用户“试试，先做快的”，中英重中之重）：Cohere 2.0 / Nano 对 普通话 SenseVoice 与高质量档 Qwen3、韩语 SenseVoice、英语现用 Parakeet Unified / VoxNexus
+langs=zh ko en
+cands=app-zh,qwen3-asr,sv2024-ko,pk-unified-en,voxnexus-en,cohere2,cohere2-nano
+conds=clean,phone,noisy
+concat=0
+limit=100
+budget=150
+
+# 推送这个文件触发“识别候选实测”工作流（speech-e2e-hims-asr.yml）
 # D-001E 第 1 批（12-20 用户“提升英语，尤其快速档”）：英语标准档（快速档）候选 × 安静/外放/嘈杂 × 实时率。
 # 对照 = 现用 VoxNexus 24M（安静）、SenseVoice（吵）、高质量档 Parakeet v2；候选见 hims_asr.py “D-001E” 一段。
-langs=en
+# langs=en
 # （第 1 批 run 50628845327）cands=voxnexus-en,sv2024-en,app-en,vnx-beam-en,pk110m-ctc-en,pk110m-tdt-en,zip-giga-en,moon2-base-en,moon-small-en,moon-medium-en,pk-ultra-en,pk-unified-en
 # 第 1b 批（run 50629021254）：不经说话检测整条识别，量切段丢字（嘈杂时删字占一半）
 # cands=vnx-novad-en,sv-novad-en
@@ -19,12 +30,12 @@ langs=en
 # 正式第 1 次 en110-r1（训练前后 dev 17.1→13.3）
 # r1 结果（run 50689091843）：21.5/38.8/52.7，比原版差
 # 正式第 2 次 en110-r2（自蒸馏）
-cands=pk110m-ft-r2-en
-par=1
-conds=clean,phone,noisy
-concat=0
-limit=100
-budget=150
+# cands=pk110m-ft-r2-en
+# par=1
+# conds=clean,phone,noisy
+# concat=0
+# limit=100
+# budget=150
 
 # 推送这个文件触发“识别候选实测”工作流（speech-e2e-hims-asr.yml）
 # D-009L（12-17 R35 英语先攻，用户定语言顺序 英>越>泰>老挝>日>韩>印地）：英语日常口语换更强模型——
