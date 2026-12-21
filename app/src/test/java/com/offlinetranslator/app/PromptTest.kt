@@ -64,5 +64,9 @@ class PromptTest {
         assertFalse(OfflineTranslator.unusable("ສະບາຍດີ", "你好"))
         assertFalse(OfflineTranslator.unusable("I ❤️ you", "我爱你"))
         assertFalse(OfflineTranslator.unusable("你好 <b>", "hi"))
+        // R60：VoxNexus 成人微调版把“爱爱明明明明明天…”翻成 Aifififi…（卡带）
+        assertTrue(OfflineTranslator.unusable("Ai" + "fi".repeat(40), "爱爱明明明明明天下你到了3点钟左右跟我打的电话"))
+        assertFalse(OfflineTranslator.unusable("ha".repeat(14) + ", so funny", "哈".repeat(14) + "，太好笑了"))
+        assertFalse(OfflineTranslator.unusable("Haha, no no no no.", "哈哈，不不不不"))
     }
 }

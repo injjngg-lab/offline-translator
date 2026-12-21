@@ -1244,34 +1244,47 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 联网可用时联网优先、离线在后台兜底，和对话一样。
      */
     suspend fun translateDetached(text: String, from: Lang, to: Lang, onPartial: (String) -> Unit): String =
-        // R52：文件、网页、别的 App 里的文字不是两个人的对话，不管亲密模式开没开都按“关”的规则（见 AdultContext.document）
-        AdultContext.document { translateDetachedInDocument(text, from, to, onPartial) }
+        translateDetached(text, from, to, emptyList(), false, onPartial)
 
-    private suspend fun translateDetachedInDocument(text: String, from: Lang, to: Lang, onPartial: (String) -> Unit): String {
+    /**
+     * [history]：前面几句（F6 文件翻译里是同一个录音里前面已翻好的句子），像对话一样当上文带给翻译模型（R60 长对话要结合上下文）。
+     * [accurate]：准确优先（R60，文件翻译默认）：不用快速小模型（VoxNexus），用混元带上文翻。
+     */
+    suspend fun translateDetached(
+        text: String, from: Lang, to: Lang, history: List<Turn>, accurate: Boolean, onPartial: (String) -> Unit,
+    ): String =
+        // R52：文件、网页、别的 App 里的文字不是两个人的对话，不管亲密模式开没开都按“关”的规则（见 AdultContext.document）
+        AdultContext.document { translateDetachedInDocument(text, from, to, history, accurate, onPartial) }
+
+    private suspend fun translateDetachedInDocument(
+        text: String, from: Lang, to: Lang, history: List<Turn>, accurate: Boolean, onPartial: (String) -> Unit,
+    ): String {
         val turn = TurnWindow(from, to)
         turn.openSource = text
         val pieces = turn.splitOpen(text)
         val offlineRun: suspend ((String) -> Unit) -> String = { cb ->
             mtLock.withLock {
                 val before = AdultContext.snapshot()
+                offline.preferQuality = accurate
                 try {
                     val outs = ArrayList<String>()
                     for (i in pieces.indices) {
                         val lead = turn.contextFor(pieces, i).joinToString("\n").ifEmpty { null }
-                        val t = offline.translateStreaming(pieces[i], from, to, emptyList(), lead = lead) { p ->
+                        val t = offline.translateStreaming(pieces[i], from, to, history, lead = lead) { p ->
                             cb((outs + p).fold("") { acc, s -> TurnWindow.joinTranslation(acc, s, to) })
                         }
                         outs.add(t)
                     }
                     outs.fold("") { acc, s -> TurnWindow.joinTranslation(acc, s, to) }
                 } finally {
+                    offline.preferQuality = false
                     AdultContext.restore(before)
                 }
             }
         }
         return if (onlineActive()) {
             OnlineFirst().run(
-                online = { cb -> online.translateStreaming(text, from, to, emptyList(), cb) },
+                online = { cb -> online.translateStreaming(text, from, to, history, cb) },
                 offline = offlineRun,
                 onPartial = onPartial,
                 onSwitch = { onPartial("") },
@@ -1306,12 +1319,21 @@ class ConversationController(context: Context, val settings: Settings, val model
      * F6 文件翻译的一句识别：[lang] 给定就按它识别；null 表示两种语言都可能，自动判断（和对话自动模式一样）。
      * 文件翻译时不收音，识别模型和对话共用。
      */
-    fun recognizeClip(lang: Lang?, samples: FloatArray): Pair<Lang, String> {
-        val r = if (lang != null) lang to recognizer.recognize(lang, samples)
+    fun recognizeClip(lang: Lang?, samples: FloatArray, accurate: Boolean = false): Pair<Lang, String> {
+        var r = if (lang != null) lang to (if (accurate) recognizer.recognizeAccurate(lang, samples) else recognizer.recognize(lang, samples))
         else recognizer.recognizeAuto(settings.myLang, settings.partnerLang, samples, null)
+        // 两种都有（自动判断）：先判断出语言，准确优先时再用这种语言的高质量识别模型重识别一遍
+        if (lang == null && accurate && r.second.isNotBlank() && recognizer.hasAccurateModel(r.first)) {
+            r = r.first to recognizer.recognizeAccurate(r.first, samples).ifBlank { r.second }
+        }
         val heard = if (SpeechRecognizer.isUnclear(r.second)) "" else r.second
-        return r.first to heard
+        // R60：电话录音、口语里的口吃重复（交交交、跟跟你、明天上午明天上午）先清掉再翻译
+        val clean = if (r.first == Lang.ZH) com.offlinetranslator.app.asr.ZhDisfluency.clean(heard) else heard
+        return r.first to clean
     }
+
+    /** F6 文件翻译：这种语言有没有下载高质量档的识别模型（没有时“准确优先”只能用现有模型） */
+    fun hasAccurateAsr(lang: Lang): Boolean = recognizer.hasAccurateModel(lang)
 
     /** 离线翻译主模型下载了没有（选中文字翻译只要它；老挝等专用小模型没下时自动用主模型） */
     fun canTranslateOffline(): Boolean =

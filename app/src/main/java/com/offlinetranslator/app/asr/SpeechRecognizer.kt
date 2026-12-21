@@ -95,6 +95,23 @@ class SpeechRecognizer(
     fun recognize(lang: Lang, samples: FloatArray): String = recognizeGated(lang, samples, AudioGate.trim(samples))
 
     /**
+     * R60 录音/视频文件“准确优先”：用高质量档的识别模型（普通话 Qwen3-ASR 等），不按信噪比换回快模型
+     * （D-011L：Qwen3 每种条件都更准，切换只为省时间；文件翻译用户 12-21 说“更注重准确”）。高质量档模型没下载时照常识别。
+     */
+    @Synchronized
+    fun recognizeAccurate(lang: Lang, samples: FloatArray): String {
+        val hi = ModelCatalog.asrPackFor(lang, QualityTier.HIGH)
+        if (!models.isInstalled(hi)) return recognize(lang, samples)
+        val r = decode(hi, AudioGate.trim(samples))
+        AsrStatus.set(lang.chineseName, hi.title, null)
+        if (hi.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
+        return fixZh(cleanup(r.text, lang), lang, hi)
+    }
+
+    /** 高质量档这种语言的识别模型下载了没有（文件翻译界面提示用） */
+    fun hasAccurateModel(lang: Lang): Boolean = models.isInstalled(ModelCatalog.asrPackFor(lang, QualityTier.HIGH))
+
+    /**
      * [orig] 是原段（老挝语安静判断看它的信噪比），[x] 是 [AudioGate.trim] 切掉首尾旁人说话后的段（交给识别）。
      * D-008L：噪声矩阵 talker 20 dB 中 34.4→31.0、英 41.4→39.1、泰 29.6→28.2，干净不变；
      * 只切同一段里首尾明显更轻且真有声音的部分，不丢整段（用户 12-17：可能有多人对话）。和 app_chain.loudness_gate 一致。

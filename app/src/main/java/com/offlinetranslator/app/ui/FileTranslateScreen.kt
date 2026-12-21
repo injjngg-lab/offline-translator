@@ -60,6 +60,7 @@ import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.file.AudioFileDecoder
 import com.offlinetranslator.app.file.FileExport
 import com.offlinetranslator.app.file.FileLine
+import com.offlinetranslator.app.file.FilePlan
 import com.offlinetranslator.app.file.FileSegmenter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -85,6 +86,8 @@ fun FileTranslateScreen(
     val canAuto = controller.canAutoDetect()
     // 录音里说的语言：默认对方语言（最常见：对方发来的语音、外语视频）；null = 两种都有，自动判断
     var spoken by remember { mutableStateOf<Lang?>(partner) }
+    // R60（用户 12-21：更注重准确和上下文；“做成两个选项好了”）：默认准确，可切快速
+    var accurate by remember { mutableStateOf(true) }
     var uri by remember { mutableStateOf(initialUri) }
     var name by remember { mutableStateOf("") }
     val lines = remember { mutableStateListOf<FileLine>() }
@@ -100,25 +103,33 @@ fun FileTranslateScreen(
         lines.clear(); error = null; running = true; progress = 0f
         name = displayName(context, u)
         job = scope.launch {
+            val t0 = System.currentTimeMillis()
             try {
                 val vad = controller.vadModelPath() ?: throw java.io.IOException(tr("请先到“模型管理”下载说话检测模型"))
                 phase = tr("正在读取声音…")
                 val decoded = withContext(Dispatchers.IO) {
-                    AudioFileDecoder.decode(context, u, onProgress = { progress = it * 0.2f }, cancelled = { job?.isActive == false })
+                    AudioFileDecoder.decode(context, u, onProgress = { progress = it * 0.1f }, cancelled = { job?.isActive == false })
                 }
+                val audioSec = decoded.samples.size / AudioFileDecoder.TARGET_RATE.toDouble()
                 phase = tr("正在切分句子…")
                 val pieces = withContext(Dispatchers.Default) { FileSegmenter.segment(vad, decoded.samples) }
                 if (pieces.isEmpty()) throw java.io.IOException(tr("文件里没有听到说话声"))
+                // R60（用户 12-21“做成两个选项好了”）：准确 = 高质量识别 + 混元带前几句上文；快速 = 当前档位的快识别和翻译（能带上文的模型照样带）。
+                // 不做“初稿 + 后台精修”两遍
+                val label = if (accurate) tr("准确") else tr("快速")
                 pieces.forEachIndexed { i, p ->
-                    phase = tr("正在识别、翻译第 {0}/{1} 句", i + 1, pieces.size)
-                    progress = 0.2f + 0.8f * i / pieces.size
-                    val (lang, text) = withContext(Dispatchers.Default) { controller.recognizeClip(spoken, p.samples) }
+                    phase = tr("{0}：识别、翻译第 {1}/{2} 句", label, i + 1, pieces.size)
+                    progress = 0.1f + 0.9f * i / pieces.size
+                    val (lang, text) = withContext(Dispatchers.Default) { controller.recognizeClip(spoken, p.samples, accurate) }
                     if (text.isBlank()) return@forEachIndexed
                     val to = if (lang == my) partner else my
                     val idx = lines.size
+                    val history = FilePlan.history(lines)
                     lines.add(FileLine(p.start, p.end, lang, text))
                     val tr = try {
-                        controller.translateDetached(text, lang, to) { part -> if (idx < lines.size) lines[idx] = lines[idx].copy(translation = part) }
+                        controller.translateDetached(text, lang, to, history, accurate) { part ->
+                            if (idx < lines.size) lines[idx] = lines[idx].copy(translation = part)
+                        }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Throwable) {
@@ -126,7 +137,9 @@ fun FileTranslateScreen(
                     }
                     if (idx < lines.size) lines[idx] = lines[idx].copy(translation = tr.orEmpty(), failed = tr.isNullOrBlank())
                 }
-                phase = if (decoded.truncated) tr("完成（文件太长，只翻了前 {0} 分钟）", AudioFileDecoder.MAX_SECONDS / 60) else tr("完成，共 {0} 句", lines.size)
+                val used = (System.currentTimeMillis() - t0) / 1000
+                val head = if (decoded.truncated) tr("完成（文件太长，只翻了前 {0} 分钟）", AudioFileDecoder.MAX_SECONDS / 60) else tr("完成，共 {0} 句", lines.size)
+                phase = tr("{0} · 录音 {1}，用时 {2}", head, FilePlan.clock(audioSec.toLong()), FilePlan.clock(used))
                 progress = 1f
             } catch (e: CancellationException) {
                 phase = tr("已停止")
@@ -157,6 +170,19 @@ fun FileTranslateScreen(
                 Choice(partner.label, spoken == partner, !running) { spoken = partner }
                 Choice(my.label, spoken == my, !running) { spoken = my }
                 if (canAuto) Choice(tr("两种都有"), spoken == null, !running) { spoken = null }
+            }
+            Text(tr("翻译方式"), fontSize = AppType.caption, color = AppColors.TextDim)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Choice(tr("准确"), accurate, !running) { accurate = true }
+                Choice(tr("快速"), !accurate, !running) { accurate = false }
+            }
+            Text(
+                if (accurate) tr("用更准的识别模型，每句结合前面的对话翻译，慢一些")
+                else tr("用快模型，几分钟出结果，准确度差一些"),
+                fontSize = AppType.caption, color = AppColors.TextDim,
+            )
+            if (accurate && spoken != null && !controller.hasAccurateAsr(spoken!!)) {
+                Text(tr("提示：到“模型管理”下载高质量档的{0}识别模型，识别会更准", spoken!!.label), fontSize = AppType.caption, color = AppColors.TextDim)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Button(onClick = { picker.launch(arrayOf("audio/*", "video/*")) }, enabled = !running) {

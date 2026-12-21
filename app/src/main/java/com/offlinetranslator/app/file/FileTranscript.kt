@@ -12,6 +12,23 @@ data class FileLine(
     val failed: Boolean = false,
 )
 
+/**
+ * R60 文件翻译带上下文（纯计算，单元测试直接测）。用户 12-21：这功能更注重准确、上下文理解；“做成两个选项好了”——
+ * 准确（高质量识别 + 混元带上文）/ 快速（当前档位的快模型）。两种都把前面已翻好的几句当上文传给翻译。
+ */
+object FilePlan {
+    /** 翻一句时带前面几句当上文（和对话的 CONTEXT_TURNS 一样多；J7 实测 4 句不比 2 句好） */
+    const val CONTEXT_LINES = 2
+
+    /** 前面已翻好的句子里最近 [CONTEXT_LINES] 句，当上文 */
+    fun history(before: List<FileLine>): List<com.offlinetranslator.app.mt.Turn> =
+        before.filter { it.source.isNotBlank() && !it.failed }.takeLast(CONTEXT_LINES)
+            .map { com.offlinetranslator.app.mt.Turn(it.lang, it.source, it.translation) }
+
+    /** 秒数写成 分:秒 或 时:分:秒 */
+    fun clock(sec: Long): String = FileExport.clock(sec.toDouble(), false)
+}
+
 /** 导出：双语文字、SRT 字幕（纯计算，单元测试直接测） */
 object FileExport {
     fun clock(sec: Double, srt: Boolean): String {

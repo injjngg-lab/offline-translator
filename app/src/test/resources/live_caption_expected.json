@@ -350,5 +350,129 @@
     "Where is the gate?"
    ]
   }
+ ],
+ "fillers": [
+  {
+   "lang": "en",
+   "text": "Uh, I think, um, we should go.",
+   "out": "I think, we should go."
+  },
+  {
+   "lang": "en",
+   "text": "um um okay",
+   "out": "okay"
+  },
+  {
+   "lang": "en",
+   "text": "The drum is loud, hmm.",
+   "out": "The drum is loud,"
+  },
+  {
+   "lang": "en",
+   "text": "Ahh well",
+   "out": "well"
+  },
+  {
+   "lang": "en",
+   "text": "umbrella and uhh",
+   "out": "umbrella and"
+  },
+  {
+   "lang": "en",
+   "text": "Hmm?",
+   "out": ""
+  },
+  {
+   "lang": "zh",
+   "text": "嗯，那个我们走吧",
+   "out": "嗯，那个我们走吧"
+  },
+  {
+   "lang": "en",
+   "text": "Summer humming",
+   "out": "Summer humming"
+  }
+ ],
+ "fragment": [
+  {
+   "lang": "zh",
+   "text": "好的",
+   "out": true
+  },
+  {
+   "lang": "zh",
+   "text": "好的，我们走吧",
+   "out": false
+  },
+  {
+   "lang": "zh",
+   "text": "真的？",
+   "out": false
+  },
+  {
+   "lang": "zh",
+   "text": "四个字啊",
+   "out": true
+  },
+  {
+   "lang": "zh",
+   "text": "五个字的话",
+   "out": false
+  },
+  {
+   "lang": "en",
+   "text": "Okay.",
+   "out": true
+  },
+  {
+   "lang": "en",
+   "text": "Yeah, sure.",
+   "out": true
+  },
+  {
+   "lang": "en",
+   "text": "Really?",
+   "out": false
+  },
+  {
+   "lang": "en",
+   "text": "I see it now",
+   "out": false
+  },
+  {
+   "lang": "en",
+   "text": "  ",
+   "out": false
+  },
+  {
+   "lang": "th",
+   "text": "ครับ",
+   "out": true
+  },
+  {
+   "lang": "th",
+   "text": "สวัสดีครับ",
+   "out": false
+  },
+  {
+   "lang": "vi",
+   "text": "Dạ vâng",
+   "out": true
+  },
+  {
+   "lang": "vi",
+   "text": "Dạ vâng ạ",
+   "out": false
+  },
+  {
+   "lang": "ko",
+   "text": "네 맞아요",
+   "out": true
+  },
+  {
+   "lang": "ja",
+   "text": "はい。",
+   "out": true
+  }
  ]
 }
