@@ -1,7 +1,9 @@
 # 推送这个文件触发“识别候选实测”工作流（speech-e2e-hims-asr.yml）
 # 六语线 D-013L（12-21 用户问 HAAS v1.5 测过没）：日语 HAAS v1.5（第三方 sherpa int8）对 App 现用 v1.0，真人日常口语 × 安静/外放/嘈杂 × 实时率
-langs=ja
-cands=app-ja,haas15-ja
+# （run 50854088788）langs=ja cands=app-ja,haas15-ja
+# 第 2 批（12-21 用户“试试，先做快的”，中英重中之重）：Cohere 2.0 / Nano 对 普通话 SenseVoice 与高质量档 Qwen3、韩语 SenseVoice、英语现用 Parakeet Unified / VoxNexus
+langs=zh ko en
+cands=app-zh,qwen3-asr,sv2024-ko,pk-unified-en,voxnexus-en,cohere2,cohere2-nano
 conds=clean,phone,noisy
 concat=0
 limit=100
