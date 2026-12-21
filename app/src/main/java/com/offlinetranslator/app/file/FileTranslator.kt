@@ -7,12 +7,13 @@ import com.k2fsa.sherpa.onnx.VadModelConfig
 /**
  * F6 录音/视频文件翻译：整段声音先用说话检测（Silero，和对话同一个模型）切成一句一句，
  * 再逐句识别、翻译（由调用方做，复用对话的识别模型和翻译链路）。
- * 切句参数比对话宽松：停顿 0.6 秒算一句、一句最长 20 秒（文件不用等人说完，切细一点字幕好看、翻译也准）。
+ * 切句参数比对话宽松：停顿 0.6 秒算一句、一句最长 12 秒（文件不用等人说完，切细一点字幕好看、翻译也准）。
+ * R60：最长从 20 秒改 12 秒——单段太长识别容易漏句（Qwen3-ASR 包单段也有长度上限）；电话录音一段话常一口气说很久。
  */
 object FileSegmenter {
     private const val WINDOW = 512
     const val SILENCE = 0.6f
-    const val MAX_SPEECH = 20f
+    const val MAX_SPEECH = 12f
 
     class Piece(val start: Double, val end: Double, val samples: FloatArray)
 

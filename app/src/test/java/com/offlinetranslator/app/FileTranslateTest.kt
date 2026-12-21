@@ -3,6 +3,7 @@ package com.offlinetranslator.app
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.file.FileExport
 import com.offlinetranslator.app.file.FileLine
+import com.offlinetranslator.app.file.FilePlan
 import com.offlinetranslator.app.file.Pcm
 import com.offlinetranslator.app.file.Resampler
 import org.junit.Assert.assertArrayEquals
@@ -50,5 +51,18 @@ class FileTranslateTest {
         val t = FileExport.text("《a》翻译", lines)
         assertTrue(t.contains("[00:01] Where is the gate?\n    登机口在哪里？"))
         assertTrue(t.contains("[1:01:01] Thanks"))
+    }
+
+    /** R60：翻一句带前面 2 句当上文（跳过失败的） */
+    @Test fun historyTakesLastTwo() {
+        val ls = listOf(
+            FileLine(0.0, 1.0, Lang.ZH, "你是咋弄的？", "What happened?"),
+            FileLine(1.0, 2.0, Lang.ZH, "明天上午钱到", "Money arrives tomorrow morning"),
+            FileLine(2.0, 3.0, Lang.ZH, "坏的", "", failed = true),
+            FileLine(3.0, 4.0, Lang.ZH, "到了", "It's here"),
+        )
+        val h = FilePlan.history(ls)
+        assertEquals(listOf("明天上午钱到", "到了"), h.map { it.source })
+        assertEquals("It's here", h.last().translation)
     }
 }
