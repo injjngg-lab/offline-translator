@@ -4,6 +4,10 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-21 10:55 | mt-big（本机） | [rep-vnx-full.jsonl.gz](mt-big/rep-vnx-full.jsonl.gz) | 记录 | 14966 KB |
+| 2026-12-21 10:55 | mt-big（本机） | [rep-vnx-full.md](mt-big/rep-vnx-full.md) | 记录 | 2 KB |
+| 2026-12-21 10:55 | mt-big（本机） | [report-mtbig-r3-fixed.jsonl.gz](mt-big/report-mtbig-r3-fixed.jsonl.gz) | 报告 | 2924 KB |
+| 2026-12-21 10:55 | mt-big（本机） | [report-mtbig-r3-fixed.md](mt-big/report-mtbig-r3-fixed.md) | 报告 | 7 KB |
 | 2026-12-20 16:17 | speech-e2e | [bench-d001e-beam-report.md](speech-e2e/bench-d001e-beam-report.md) | 报告 | 12 KB |
 | 2026-12-20 16:17 | speech-e2e | [bench-d001e-beam-summary.json](speech-e2e/bench-d001e-beam-summary.json) | 汇总 | 20 KB |
 | 2026-12-20 16:05 | speech-e2e | [mt-fleurs-ar3j-items.jsonl.gz](speech-e2e/mt-fleurs-ar3j-items.jsonl.gz) | 逐条结果 | 77 KB |

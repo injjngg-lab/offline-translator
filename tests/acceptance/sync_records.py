@@ -9,6 +9,9 @@
   - 同名文件被覆盖过（更新时间变了）时，旧版本改名为 <名字>@<旧更新时间> 保留，不丢；
   - 写 test-records/INDEX.md（每个文件：来源 release、更新时间、大小、说明）和 manifest.json（判断是否要更新）。
 只用 gh api（REST）。用法：python3 tests/acceptance/sync_records.py [--releases speech-e2e,adult-eval,...]
+本机跑出来的报告（云端排不上队时在本机跑的大规模翻译评测等）也要进来（用户 12-17 原话"所有测试记录都记录下来"）：
+  python3 tests/acceptance/sync_records.py --local mt-big /tmp/x/report-a.md /tmp/x/report-a.jsonl
+来源栏写成 "<tag>（本机）"，其余同云端。
 真人成人语音的转写结果不在这些 release 里（加密后另存私有仓库 speech-testsets），这里不碰。
 """
 import argparse
@@ -65,12 +68,41 @@ def kind_of(name):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--releases", default=DEFAULT_RELEASES)
+    ap.add_argument("--local", nargs="+", metavar="ARG", help="<tag> <文件...>：登记本机跑出来的报告，不碰 release")
     a = ap.parse_args()
     OUT.mkdir(exist_ok=True)
     mpath = OUT / "manifest.json"
     man = json.loads(mpath.read_text()) if mpath.exists() else {}
     new = changed = 0
-    for tag in a.releases.split(","):
+    if a.local:
+        tag, files = a.local[0], a.local[1:]
+        d = OUT / tag
+        d.mkdir(exist_ok=True)
+        for fp in files:
+            fp = pathlib.Path(fp)
+            key = f"{tag}/{fp.name}"
+            upd = __import__("datetime").datetime.fromtimestamp(fp.stat().st_mtime, __import__("datetime").timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            old = man.get(key)
+            if old and old["updated_at"] == upd:
+                continue
+            store = fp.name + (".gz" if fp.name.endswith(GZ_EXT) else "")
+            if old and old.get("file") and (d / old["file"]).exists():
+                stamp = old["updated_at"].replace(":", "").replace("-", "")[:13]
+                keep = f"{old['file']}@{stamp}"
+                os.replace(d / old["file"], d / keep)
+                man[f"{key}@{stamp}"] = dict(old, file=keep, superseded=True)
+                changed += 1
+            data = fp.read_bytes()
+            if store.endswith(".gz"):
+                with gzip.open(d / store, "wb", compresslevel=9) as f:
+                    f.write(data)
+            else:
+                (d / store).write_bytes(data)
+            man[key] = dict(file=store, updated_at=upd, size=len(data), local=True)
+            new += 1
+            print(f"  {key}（本机，{len(data) // 1000} KB）", flush=True)
+        a.releases = ""
+    for tag in [t for t in a.releases.split(",") if t]:
         d = OUT / tag
         d.mkdir(exist_ok=True)
         for x in list_assets(tag):
@@ -116,9 +148,9 @@ def write_index(man):
          "| 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |",
          "|---|---|---|---|---|"]
     for key, m in rows:
-        tag = key.split("/", 1)[0]
+        tag = key.split("/", 1)[0] + ("（本机）" if m.get("local") else "")
         f = m.get("file")
-        link = f"[{f}]({tag}/{f})" if f else f"{key.split('/', 1)[1]}（{m.get('note', '')}）"
+        link = f"[{f}]({key.split('/', 1)[0]}/{f})" if f else f"{key.split('/', 1)[1]}（{m.get('note', '')}）"
         old = "（旧版本）" if m.get("superseded") else ""
         L.append(f"| {m['updated_at'][:16].replace('T', ' ')} | {tag} | {link}{old} | {kind_of(key)} | {m['size'] // 1000} KB |")
     (OUT / "INDEX.md").write_text("\n".join(L) + "\n")
