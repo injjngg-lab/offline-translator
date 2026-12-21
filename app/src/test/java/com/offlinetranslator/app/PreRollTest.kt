@@ -81,4 +81,26 @@ class PreRollTest {
         assertEquals(1600, out.size)
         assertEquals(1200f, out[0], 0f)
     }
+
+    /** 按住说话（用户 12-22“点击按钮开头存在漏录”）：第一段从录音开头补起（不止 pre），短段也补；第二段照旧 */
+    @Test
+    fun holdStartExtendsFirstSegmentFromRecordingStart() {
+        val p = PreRoll(pre = 1000, keep = 2000).also { it.fromStart = true }
+        feedTo(p, 0, 1800)
+        p.onSpeechStart()                 // 按下后 1800 才认定在说，起点 1500
+        feedTo(p, 1800, 2400)
+        assertEquals(0L, p.fromFor(1500, 300, minLen = 400))   // 短段也从开头补
+        val first = p.extend(1500, seg(1500, 300), minLen = 400)
+        assertArrayEquals(FloatArray(1800) { it.toFloat() }, first, 0f)
+        // 第二段（停顿后再说）照旧只补 pre 且尊重 minLen
+        feedTo(p, 2400, 6000)
+        p.onSpeechStart()
+        feedTo(p, 6000, 7000)
+        val short = seg(5900, 300)
+        assertSame(short, p.extend(5900, short, minLen = 400))
+        // 没开 fromStart：第一段只补 pre
+        val q = PreRoll(pre = 1000, keep = 2000)
+        feedTo(q, 0, 1800); q.onSpeechStart(); feedTo(q, 1800, 4000)
+        assertEquals(2000, q.extend(1500, seg(1500, 1000)).size)  // 从 500 补起
+    }
 }
