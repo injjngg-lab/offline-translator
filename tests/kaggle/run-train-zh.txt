@@ -2,11 +2,12 @@
 # 第 1 次（run 50664976814）：流程通了（装包、训练、导出 int8 239 MB、产物上传），但 0 条训练数据——Kaggle 把上传的 .tar 自动解开了，脚本还在找 .tar → 改成在挂载目录里按文件名找
 # 第 2 次（run 50689033622）：通了——600 句（1.8 小时含加噪）每步 0.7 秒（2×T4，每卡显存 3.5 GB），8.9 分钟训练、导出、评测都过；学习率预热原配置 25000 步，冒烟里学习率太小所以和原版一样；valid 只评到正常说法 → 预热改 1000 步、valid 打乱
 # 第 3 次（正式）：全量 耳语×3（1 干净+2 加噪）+ 正常×1 约 5.3 万条/80 小时，每轮约 2500 步≈30 分钟，限时 230 分钟
+# 第 3 次推上 Kaggle 后 GitHub 工作流被取消（run 50691656384，让成人线先排），笔记本 12-20 23:12 UTC 已在 Kaggle 上跑 → 这里只取结果（mode=fetch，等它跑完再下载上传）
 # 原第 2 次参数：W5 普通话 SenseVoice 耳语微调冒烟（600 句、训 15 分钟、导出 int8、valid 上和原版比）
 script=tests/kaggle/ft_sensevoice_zh.py
 slug=ot-ft-zh
 tag=svzh-ft1
 datasets=ot-aishell6-w5
-mode=run
-wait=340
+mode=fetch
+wait=240
 args={"smoke": false, "name": "sv-zh-w5", "train_minutes": 230, "max_epoch": 10, "save_every": 1000, "lr": 0.0001}
