@@ -71,7 +71,9 @@ HF_CANDS = {"voxnexus-en": "voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8",
             "voxnexus-zh": "voxnexusai/VoxNexus-ASR-zh-28M-v1/offline-int8",
             # D-002E 候选：吵时换 NVIDIA Parakeet Unified 英语 0.6B（hims 真人 嘈杂 41.2 vs VoxNexus 束宽4 44.8，RTF 0.055）
             "pk-unified-en": "csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming"}
-NEMO_HF_CANDS = {"pk-unified-en"}   # HF 候选里按 NeMo transducer（TDT）加载的
+# D-002E 热词实验：同一份 Unified 加英语成人词热词（束宽 4，hotwords_score 1.0；包里没 bpe.vocab，按 tokens.txt 造）
+HF_CANDS["pk-unified-hw-en"] = HF_CANDS["pk-unified-en"]
+NEMO_HF_CANDS = {"pk-unified-en", "pk-unified-hw-en"}   # HF 候选里按 NeMo transducer（TDT）加载的
 # D-002E 候选：Cohere Transcribe 2.0（2B，App 阿拉伯语同一份 sherpa int8）。hims 真人 1000 句 13.9/20.6/32.9 vs Unified 15.8/27.9/41.3
 HF_CANDS["cohere2-en"] = "sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8"
 COHERE_HF_CANDS = {"cohere2-en"}
@@ -156,6 +158,13 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None):
     if name == M_SENSEVOICE:
         return so.OfflineRecognizer.from_sense_voice(model=_f(d, "model*.onnx"), tokens=tok, language="auto",
                                                      use_itn=True, num_threads=threads)
+    if name == "pk-unified-hw-en":
+        import hims_asr as h
+        return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
+                                                    joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
+                                                    model_type="nemo_transducer", decoding_method="modified_beam_search",
+                                                    max_active_paths=4, hotwords_file=h.hotwords_file("adult-core", d, "en"),
+                                                    hotwords_score=1.0, modeling_unit="bpe", bpe_vocab=h.fake_bpe_vocab(d))
     if name in (M_PARAKEET_EN, M_HAAS_JA) or name in NEMO_HF_CANDS:
         return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                     joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
