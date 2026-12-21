@@ -72,7 +72,8 @@
 - 证据：
   - G-ui-zh：i18n_check.py → 657 条键，en/vi/th/lo/ja/ko 各 657/657，占位符不符 0，界面代码漏包中文 0；strings.xml 六语齐全。
   - 译文复核（Sonnet 逐条）：英 3、日 1、越 4、泰 2、老挝 2、韩 0 条改正（如越南语“手动结束录音”原译成“自动结束”、老挝语“主语”误用“主席”一词）；老挝文无泰文字符。
-  - G-unit / G-device / G-apk：见 PR CI。
+  - G-unit / G-device：PR #61 最后一版 a9f3da4 的「编译安装包 + 单元测试」「安卓模拟器测试」「真实模型测试」「gates」全部 success（https://github.com/injjngg-lab/offline-translator/actions/runs/50880917491 ）；含 L10nTest、i18n_check（708 条，六语齐全）。
+  - G-apk：PR #61 合入主开发分支 e98325d，打包运行 50892844838 success；apk-latest 发布说明写“提交 e98325d”。**通过**。
   - check_gates 因为改到 Translators.kt、SpeechRecognizer.kt、AudioCapture.kt、ConversationController.kt 等文件，还列了 G-general、G-mtscale、G-perf、G-speech-e2e、G-asrfix、G-lang、G-photo、G-mirror：这些文件只改了“给用户看的提示/出错说明”外面包 tr()（默认中文时逐字不变），提示词、识别后处理、切段、翻译逻辑一行没动 → 判定不适用，不重跑；镜像检查在提交说明里写了豁免。
 - 待真机确认：设置 → 界面语言 → 选 English / Tiếng Việt / ภาษาไทย / ພາສາລາວ / 日本語 / 한국어，看设置页、对话页按钮、菜单、模型管理是否立刻全换、排版有没有挤爆（泰/老挝/越南文较长）；回到桌面看应用名是否跟着换（安卓 13 及以上）。
 - 卡点与续做位置：印地/马来/阿拉伯界面暂缓（阿拉伯要整页右到左）；联网服务商名称、开源许可名单里的人名/产品名不翻；崩溃报告保持中文（给开发看）。
