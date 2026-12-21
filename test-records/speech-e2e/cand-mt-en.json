@@ -3,37 +3,20 @@
   "comet": 88.73,
   "n": 200
  },
- "pk110m-ft-smoke6-en": {
+ "pk110m-ft-r2-en": {
   "clean": {
-   "comet": 82.76,
-   "chrf": 32.8,
+   "comet": 83.96,
+   "chrf": 33.4,
    "n": 200
   },
   "phone": {
-   "comet": 70.75,
-   "chrf": 24.2,
+   "comet": 74.25,
+   "chrf": 26.6,
    "n": 200
   },
   "noisy": {
-   "comet": 63.81,
-   "chrf": 18.7,
-   "n": 200
-  }
- },
- "pk110m-nemo-en": {
-  "clean": {
-   "comet": 84.79,
-   "chrf": 35.0,
-   "n": 200
-  },
-  "phone": {
-   "comet": 76.32,
-   "chrf": 27.8,
-   "n": 200
-  },
-  "noisy": {
-   "comet": 67.53,
-   "chrf": 22.5,
+   "comet": 67.57,
+   "chrf": 21.6,
    "n": 200
   }
  }

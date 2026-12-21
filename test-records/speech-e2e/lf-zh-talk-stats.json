@@ -1,0 +1,8 @@
+{
+ "n": 160,
+ "minutes": 276.0,
+ "by_corpus": {
+  "aishell4": 160
+ },
+ "with_human_ref": 0
+}
