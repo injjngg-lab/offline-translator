@@ -21,8 +21,10 @@ langs=en
 # 正式第 2 次 en110-r2（自蒸馏）
 # r2 结果（run 50726229311）：20.7/38.9/52.1，仍比原版差
 # D-002E 快项（12-21）：Unified 束宽 4 / + 英语成人词热词（分数 1、2），看普通句退多少；pk-unified-en 同批复跑作对照（conv-en 已去重重取）
-cands=pk-unified-en,pk-unified-beam-en,pk-unified-hw1-en,pk-unified-hw2-en
-par=4
+# 热词批 run 50849484245
+# Cohere Transcribe 2.0 英语参照（高质量档，模型新版排查线 12-22 提的）
+cands=cohere2-en
+par=1
 conds=clean,phone,noisy
 concat=0
 limit=100

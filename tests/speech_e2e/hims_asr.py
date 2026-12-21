@@ -326,6 +326,11 @@ cand("pk-ultra-en", ["en"], "nemo_tdt", "hf:csukuangfj/sherpa-onnx-nemo-parakeet
      "Parakeet Ultra（moondream 在 v3 上继续训，作者说每个集都比原版好，0.6B int8；参照：比标准档慢）", inc=ZIP_INC)
 cand("pk-unified-en", ["en"], "nemo_tdt", "hf:csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming", {"en": "en"},
      "NVIDIA Parakeet Unified 英语 0.6B（非流式用法，int8；参照）", inc=ZIP_INC)
+# D-002E 参照（模型新版排查 12-22）：Cohere Transcribe 2.0（2B，12-07 发布，自报英语 Open ASR 7 集 4.39%，比 03-2026 版好 1.87），
+# App 阿拉伯语已用同一份 sherpa int8；CI 实时率约 0.4，只当高质量档参照
+cand("cohere2-en", ["en"], "cohere", "hf:sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8", {"en": "en"},
+     "Cohere Transcribe 2.0 int8（2B，高质量档参照）", dir="cohere2",
+     inc=[r"^encoder\.onnx(\.data)?$", r"^decoder\.onnx(\.data)?$", r"tokens\.txt$"])
 # D-002E 快项：Unified 加英语成人词热词（束宽 4；包里没 bpe.vocab，用 fake_bpe_vocab 造）。看普通句错误率退多少、成人词听对多少
 cand("pk-unified-beam-en", ["en"], "nemo_tdt", "hf:csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming", {"en": "en"},
      "Parakeet Unified 0.6B 束宽 4（热词对照）", dir="pk-unified-en", inc=ZIP_INC, beam=4)
