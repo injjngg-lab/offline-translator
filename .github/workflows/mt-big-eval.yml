@@ -21,7 +21,7 @@ jobs:
           kv = dict(l.split("=", 1) for l in open("tests/mt_big/run.txt", encoding="utf-8").read().splitlines() if "=" in l and not l.startswith("#"))
           inc = []
           for m in kv["models"].split():
-              n = int(kv.get("shards", "20")) if m.startswith("hy") else 4
+              n = {"hy18": int(kv.get("shards", "20")), "hy7bh": int(kv.get("shards7", "20")), "milmmt": int(kv.get("shards", "20"))}.get(m, 4)
               inc += [{"model": m, "shard": f"{i}/{n}"} for i in range(1, n + 1)]
           print("matrix=" + json.dumps({"include": inc}))
           print("tag=" + kv.get("tag", "r"))
@@ -44,7 +44,7 @@ jobs:
         run: |
           ABIS="" ./scripts/fetch-deps.sh
           case "${{ matrix.model }}" in
-            hy*) cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
+            hy*|milmmt) cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
                  cmake --build build-host -j$(nproc) --target mt_cli > /dev/null ;;
             vnx*) cmake -S tests/host/vnx -B build-vnx -DCMAKE_BUILD_TYPE=Release > /dev/null
                   cmake --build build-vnx -j$(nproc) --target vnx_ext > /dev/null ;;
@@ -53,6 +53,10 @@ jobs:
         run: |
           case "${{ matrix.model }}" in
             hy18) gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf ;;
+            hy7bh) H=https://huggingface.co; REPO=kalle07/Hy-MT3-7B-heresy-ara-GGUF   # R36 去审查版，App 高质量档同款
+                   F=$(curl -fsSL $H/api/models/$REPO | python3 -c "import sys,json;fs=[s['rfilename'] for s in json.load(sys.stdin)['siblings'] if 'q4_k_m' in s['rfilename'].lower() and s['rfilename'].endswith('.gguf')];print(sorted(fs,key=len)[0])")
+                   echo "$REPO/$F"; curl -fsSL --retry 5 -o model.gguf "$H/$REPO/resolve/main/$F" ;;
+            milmmt) curl -fsSL --retry 5 -o model.gguf https://huggingface.co/mradermacher/MiLMMT-46-4B-v1.0-GGUF/resolve/main/MiLMMT-46-4B-v1.0.Q4_K_M.gguf ;;
             vnxft) gh release download model-mirror -R ${{ github.repository }} -p VoxNexus-MT-0.6B-adult-r1-Q4_0.gguf -O model.gguf ;;
             vnxbase) curl -fsSL --retry 5 -H "Authorization: Bearer $HF_TOKEN" -o model.gguf \
                        https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF/resolve/main/VoxNexus-MT-0.6B-Q4_0.gguf ;;
@@ -65,6 +69,7 @@ jobs:
           [ -n "$(kv dirs)" ] && args="$args --dirs $(kv dirs)"
           s=$(echo "${{ matrix.shard }}" | tr / _)
           case "${{ matrix.model }}" in
+            milmmt) python3 tests/mt_big/run_eval.py run milmmt build-host/mt_cli model.gguf "out-${{ matrix.model }}-$s.jsonl" $args ;;
             hy*) python3 tests/mt_big/run_eval.py run hy build-host/mt_cli model.gguf "out-${{ matrix.model }}-$s.jsonl" $args ;;
             vnx*) CLI=$(find build-vnx/vnx-build -name voxnexus-mt-cli -type f | head -1)
                   python3 tests/mt_big/run_eval.py run vnx "$CLI" model.gguf "out-${{ matrix.model }}-$s.jsonl" $args ;;

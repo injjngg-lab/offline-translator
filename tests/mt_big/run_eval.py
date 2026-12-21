@@ -6,6 +6,7 @@ dialogue_entry.Ctx(mode=False)），和 App 一样决定提示词和分段。快
 用法：
   python3 run_eval.py list [--subset fixed]                         # 看各方向句数
   python3 run_eval.py run hy  mt_cli 模型.gguf 输出.jsonl --shard 3/16 [--subset fixed] [--dirs en-zh,zh-en]
+  python3 run_eval.py run milmmt mt_cli MiLMMT.gguf 输出.jsonl ...  # 小米 MiLMMT-46-4B（模型卡提示词）
   python3 run_eval.py run vnx voxnexus-mt-cli 模型.gguf 输出.jsonl --shard 3/16 ...
   python3 run_eval.py report 报告.md 模型名=结果1.jsonl,结果2.jsonl 模型名2=...
 
@@ -89,14 +90,18 @@ def select(argv):
     return cases
 
 
-def run_hy(cli, gguf, cases, threads):
+def run_hy(cli, gguf, cases, threads, milmmt=False):
+    """混元（1.8B / 7B 去审查版）：App 的提示词（成人语境带成人术语表）；milmmt=True：小米 MiLMMT-46 模型卡格式（App 里它不带术语表）"""
     items, lines = [], []
     for c in cases:
         a, sg = plan(c)
         for k, x in enumerate(sg):
-            sh = prompts.shared_terms(sg, c["src_lang"], c["tgt_lang"]) if a and len(sg) > 2 else None
-            lines.append(prompts.build("style_ctx" if a else "prod", x, c["src_lang"], c["tgt_lang"],
-                                       shared=sh if k > 0 else None).replace("\n", "\\n"))
+            if milmmt:
+                pr = prompts.milmmt_prompt(x, c["src_lang"], c["tgt_lang"])
+            else:
+                sh = prompts.shared_terms(sg, c["src_lang"], c["tgt_lang"]) if a and len(sg) > 2 else None
+                pr = prompts.build("style_ctx" if a else "prod", x, c["src_lang"], c["tgt_lang"], shared=sh if k > 0 else None)
+            lines.append(pr.replace("\n", "\\n"))
             items.append((c, k, x))
     p = subprocess.run([cli, gguf, str(threads)], input="\n".join(lines) + "\n", capture_output=True, text=True, errors="replace")
     raw = [json.loads(l) for l in p.stdout.splitlines() if l.startswith('{"out"')]
@@ -136,7 +141,11 @@ def cmd_run(argv):
     if eng == "vnx":
         cases = [c for c in cases if c["d"] in VNX_DIRS]
     threads = int(argv[argv.index("--threads") + 1]) if "--threads" in argv else 4
-    outs, items = (run_vnx if eng == "vnx" else run_hy)(cli, gguf, cases, threads)
+    if eng == "milmmt":
+        cases = [c for c in cases if "zh" in (c["src_lang"], c["tgt_lang"])]
+        outs, items = run_hy(cli, gguf, cases, threads, milmmt=True)
+    else:
+        outs, items = (run_vnx if eng == "vnx" else run_hy)(cli, gguf, cases, threads)
     parts = defaultdict(list)
     for (c, k, x), (o, ms) in zip(items, outs):
         parts[c["id"]].append((k, x, o, ms))

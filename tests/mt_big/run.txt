@@ -1,9 +1,12 @@
 # 改这个文件就触发“大规模翻译评测”（.github/workflows/mt-big-eval.yml）。每行 key=value。
-# models：hy18（混元 1.8B，App 现用）、vnxft（VoxNexus 成人微调 r1，App 现用快模型）、vnxbase（VoxNexus 原版）；快模型只跑它支持的方向
+# models：hy18（混元 1.8B，App 现用）、hy7bh（混元 7B 去审查版 heresy，App 高质量档）、milmmt（小米 MiLMMT-46-4B，App 老挝/印地专用）、
+#         vnxft（VoxNexus 成人微调 r1，App 现用快模型）、vnxbase（VoxNexus 原版）；快模型只跑它支持的方向，MiLMMT 只跑涉及中文的方向
 # subset：full（全量）或 fixed（每方向成人/普通各 250 句的固定小子集，先筛候选用）
-# shards：混元分几片并行；快模型固定 4 片
-models=hy18 vnxft vnxbase
-subset=full
-shards=20
+# shards：混元 1.8B / MiLMMT 分几片并行；shards7：7B 分几片；快模型固定 4 片
+# r1（0ef5d93）：hy18 vnxft vnxbase 全量。r2：7B 去审查版、MiLMMT 在固定小子集上筛。
+models=hy7bh milmmt
+subset=fixed
+shards=10
+shards7=20
 dirs=
-tag=r1
+tag=r2-fixed
