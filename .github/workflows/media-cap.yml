@@ -47,6 +47,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install -q sherpa-onnx==2.0.4 numpy scipy soundfile pypinyin jieba huggingface_hub
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null  # 新版 runner 镜像不再自带 ffmpeg（解码背景音乐、语音消息 opus 往返要用）
       - name: 下载对话语音和背景音乐库
         run: |
           mkdir -p data/conv-${{ matrix.lang }}
