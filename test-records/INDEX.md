@@ -600,3 +600,4 @@
 | 2026-12-13 08:08 | adult-eval | [res-hy-mt3-1.8b-cases-prod.txt.gz](adult-eval/res-hy-mt3-1.8b-cases-prod.txt.gz) | 记录 | 0 KB |
 | 2026-12-13 08:08 | adult-eval | [res-hy-mt3-1.8b-cases-style_ctx.txt.gz](adult-eval/res-hy-mt3-1.8b-cases-style_ctx.txt.gz) | 记录 | 0 KB |
 | 2026-12-13 08:08 | adult-eval | [res-hy-mt3-1.8b-heldout-style_ctx.txt.gz](adult-eval/res-hy-mt3-1.8b-heldout-style_ctx.txt.gz) | 记录 | 0 KB |
+- media-cap/cap-v0-base-en-zh-vi-th-*：实时字幕量尺 V0 基线（英中越泰，run 50747247699，12-21；韩/老挝量尺修正后重跑，日/印地补）

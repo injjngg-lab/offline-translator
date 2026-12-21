@@ -1,0 +1,49 @@
+"""生成 app/src/test/resources/live_caption_expected.json：live_caption.py 的结果，LiveCaptionTest 逐条核对（G-mirror）"""
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from live_caption import GrayAgreement, layout  # noqa: E402
+
+OUT = HERE.parent.parent / "app/src/test/resources/live_caption_expected.json"
+
+# 每组：语言 + 连续几拍灰字（模拟滚动重识别：句尾常变、标点后补、偶尔整句改口）
+AGREE = [
+    ("zh", ["我们明天", "我们明天去", "我们明天去机场", "我们明天去机场吧", "我们明天去机场吧。"]),
+    ("zh", ["今天天气", "今天天汽很好", "今天天气很好", "今天天气很好啊"]),
+    ("zh", ["你好", "您好", "您好请问", "您好，请问几点", "你们好请问几点", "你们好请问几点钟"]),
+    ("en", ["where is", "Where is the", "where is the gate", "Where is the gate for", "Where is the gate for flight 302?"]),
+    ("en", ["I think we", "I thing we should", "I think we should go", "I think we should go now."]),
+    ("ja", ["すみません", "すみません駅は", "すみません、駅はどこ", "すみません、駅はどこですか"]),
+    ("vi", ["xin chào", "Xin chào bạn", "xin chào bạn khỏe", "Xin chào, bạn khỏe không?"]),
+    ("th", ["สวัสดี", "สวัสดีครับ", "สวัสดีครับ วันนี้", "สวัสดีครับ วันนี้อากาศดี"]),
+    ("en", ["", "okay", "okay", "Okay so"]),
+]
+LAYOUT = [
+    ("zh", "我们明天早上八点在酒店门口集合，然后一起坐大巴去机场，记得带好护照和登机牌。", 24),
+    ("zh", "短句", 24),
+    ("en", "Please proceed to gate twelve, the flight to Bangkok is now boarding and the doors will close in ten minutes.", 32),
+    ("en", "Supercalifragilisticexpialidocious is a very long word indeed", 12),
+    ("ja", "次の駅は新宿です。お出口は左側です。お忘れ物のないようご注意ください。", 20),
+    ("vi", "Chuyến bay đến Hà Nội sẽ cất cánh lúc mười giờ ba mươi phút sáng nay", 28),
+    ("th", "ผู้โดยสารที่จะเดินทางไปกรุงเทพกรุณาไปที่ประตูหมายเลขสิบสอง", 20),
+    ("en", "   ", 20),
+    ("lo", "ຜູ້ໂດຍສານທີ່ຈະເດີນທາງໄປວຽງຈັນກະລຸນາໄປທີ່ປະຕູເລກສິບສອງ", 18),
+    ("en", "Where is the gate?", 40),
+]
+
+
+def main():
+    agree = []
+    for lang, ticks in AGREE:
+        g = GrayAgreement(lang)
+        agree.append({"lang": lang, "ticks": ticks, "out": [list(g.feed(t)) for t in ticks]})
+    lay = [{"lang": l, "text": t, "cols": c, "out": layout(t, l, c)} for l, t, c in LAYOUT]
+    OUT.write_text(json.dumps({"agree": agree, "layout": lay}, ensure_ascii=False, indent=1) + "\n")
+    print(OUT)
+
+
+if __name__ == "__main__":
+    main()
