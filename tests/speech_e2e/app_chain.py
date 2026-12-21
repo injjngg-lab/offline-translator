@@ -66,7 +66,10 @@ OMNI_CANDS = {"omni300-laoft", "omni300-laoft-qc", "chanpaai-sherpa"}
 # hims_asr 同 1000 句英语：VoxNexus-en 日常 22.0 / RTF 0.017 vs 标准档 SenseVoice 24.4 / 0.036 → 进整链路比。
 EN_VNX_BEAM = 4   # D-001E：VoxNexus 英语束宽（ModelCatalog.EN_VNX_BEAM 同值）
 HF_CANDS = {"voxnexus-en": "voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8",
-            "voxnexus-zh": "voxnexusai/VoxNexus-ASR-zh-28M-v1/offline-int8"}
+            "voxnexus-zh": "voxnexusai/VoxNexus-ASR-zh-28M-v1/offline-int8",
+            # D-002E 候选：吵时换 NVIDIA Parakeet Unified 英语 0.6B（hims 真人 嘈杂 41.2 vs VoxNexus 束宽4 44.8，RTF 0.055）
+            "pk-unified-en": "csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming"}
+NEMO_HF_CANDS = {"pk-unified-en"}   # HF 候选里按 NeMo transducer（TDT）加载的
 HF_INC = [r"^encoder.*\.onnx$", r"^decoder.*\.onnx$", r"^joiner.*\.onnx$", r"tokens\.txt$"]
 # 写法：lo:omni300-laoft（两档都换）或 en:standard=voxnexus-en（只换一档）
 for _kv in filter(None, os.environ.get("E2E_ASR_OVERRIDE", "").split(",")):
@@ -142,7 +145,7 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None):
     if name == M_SENSEVOICE:
         return so.OfflineRecognizer.from_sense_voice(model=_f(d, "model*.onnx"), tokens=tok, language="auto",
                                                      use_itn=True, num_threads=threads)
-    if name in (M_PARAKEET_EN, M_HAAS_JA):
+    if name in (M_PARAKEET_EN, M_HAAS_JA) or name in NEMO_HF_CANDS:
         return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                     joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
                                                     model_type="nemo_transducer")
