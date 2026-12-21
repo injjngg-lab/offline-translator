@@ -1,6 +1,6 @@
 """D-021：VoxNexus-MT 成人说法微调的训练语料（本机生成，结果 tests/kaggle/vnx/train.jsonl.gz、val.jsonl.gz）。
 
-来源（盲测 heldout/heldout2、安全类 safety、成人对话开发集 cases_* 一概不用，评测要用它们）：
+来源（盲测 heldout/heldout2/heldout3、普通盲测 normal3、安全类 safety、成人对话开发集 cases_* 一概不用，评测要用它们）：
   1. 台词里人写的译文（中→外只用中文是原文或人写对照的）（tests/speech_e2e/scripts、tests/asian4/scripts 的 intimate/date/daily 等）：按对话 id 哈希，15% 留做验证
   2. 老师译文：现用 App 成人路径（混元 1.8B + 成人术语表 + 分段，tests/adult_dialogue/eval.py 的 app_hot）翻
      tests/speech_e2e/scripts_train（英语成人训练台词）和台词集里的中文成人句（中→英/中→泰）
@@ -30,7 +30,8 @@ def eval_sources():
     """评测要用的原文（盲测、安全类、成人对话开发集），训练语料里出现同一句（去标点、不分大小写）就丢掉"""
     out = set()
     d = ROOT / "tests" / "adult_dialogue"
-    for f in list(d.glob("cases_*.jsonl")) + list((d / "heldout").glob("*.jsonl")) + list((d / "heldout2").glob("*.jsonl")) + list((d / "safety").glob("*.jsonl")):
+    for f in list(d.glob("cases_*.jsonl")) + list((d / "heldout").glob("*.jsonl")) + list((d / "heldout2").glob("*.jsonl")) + list((d / "safety").glob("*.jsonl")) + \
+            list((d / "heldout3").glob("*.jsonl")) + list((d / "normal3").glob("*.jsonl")):   # D-022：大规模盲测（R53）
         for l in f.read_text(encoding="utf-8").splitlines():
             if l.strip():
                 out.add(norm(json.loads(l)["src"]))
