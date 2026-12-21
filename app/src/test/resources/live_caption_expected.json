@@ -1,0 +1,354 @@
+{
+ "agree": [
+  {
+   "lang": "zh",
+   "ticks": [
+    "我们明天",
+    "我们明天去",
+    "我们明天去机场",
+    "我们明天去机场吧",
+    "我们明天去机场吧。"
+   ],
+   "out": [
+    [
+     "",
+     "我们明天"
+    ],
+    [
+     "我们明天",
+     "去"
+    ],
+    [
+     "我们明天去",
+     "机场"
+    ],
+    [
+     "我们明天去机场",
+     "吧"
+    ],
+    [
+     "我们明天去机场吧",
+     "。"
+    ]
+   ]
+  },
+  {
+   "lang": "zh",
+   "ticks": [
+    "今天天气",
+    "今天天汽很好",
+    "今天天气很好",
+    "今天天气很好啊"
+   ],
+   "out": [
+    [
+     "",
+     "今天天气"
+    ],
+    [
+     "今天天",
+     "汽很好"
+    ],
+    [
+     "今天天",
+     "气很好"
+    ],
+    [
+     "今天天气很好",
+     "啊"
+    ]
+   ]
+  },
+  {
+   "lang": "zh",
+   "ticks": [
+    "你好",
+    "您好",
+    "您好请问",
+    "您好，请问几点",
+    "你们好请问几点",
+    "你们好请问几点钟"
+   ],
+   "out": [
+    [
+     "",
+     "你好"
+    ],
+    [
+     "",
+     "您好"
+    ],
+    [
+     "您好",
+     "请问"
+    ],
+    [
+     "您好，请问",
+     "几点"
+    ],
+    [
+     "您好，请问",
+     ""
+    ],
+    [
+     "你们好请问几点",
+     "钟"
+    ]
+   ]
+  },
+  {
+   "lang": "en",
+   "ticks": [
+    "where is",
+    "Where is the",
+    "where is the gate",
+    "Where is the gate for",
+    "Where is the gate for flight 302?"
+   ],
+   "out": [
+    [
+     "",
+     "where is"
+    ],
+    [
+     "Where is",
+     "the"
+    ],
+    [
+     "where is the",
+     "gate"
+    ],
+    [
+     "Where is the gate",
+     "for"
+    ],
+    [
+     "Where is the gate for",
+     "flight 302?"
+    ]
+   ]
+  },
+  {
+   "lang": "en",
+   "ticks": [
+    "I think we",
+    "I thing we should",
+    "I think we should go",
+    "I think we should go now."
+   ],
+   "out": [
+    [
+     "",
+     "I think we"
+    ],
+    [
+     "I",
+     "thing we should"
+    ],
+    [
+     "I",
+     "think we should go"
+    ],
+    [
+     "I think we should go",
+     "now."
+    ]
+   ]
+  },
+  {
+   "lang": "ja",
+   "ticks": [
+    "すみません",
+    "すみません駅は",
+    "すみません、駅はどこ",
+    "すみません、駅はどこですか"
+   ],
+   "out": [
+    [
+     "",
+     "すみません"
+    ],
+    [
+     "すみません",
+     "駅は"
+    ],
+    [
+     "すみません、駅は",
+     "どこ"
+    ],
+    [
+     "すみません、駅はどこ",
+     "ですか"
+    ]
+   ]
+  },
+  {
+   "lang": "vi",
+   "ticks": [
+    "xin chào",
+    "Xin chào bạn",
+    "xin chào bạn khỏe",
+    "Xin chào, bạn khỏe không?"
+   ],
+   "out": [
+    [
+     "",
+     "xin chào"
+    ],
+    [
+     "Xin chào",
+     "bạn"
+    ],
+    [
+     "xin chào bạn",
+     "khỏe"
+    ],
+    [
+     "Xin chào, bạn khỏe",
+     "không?"
+    ]
+   ]
+  },
+  {
+   "lang": "th",
+   "ticks": [
+    "สวัสดี",
+    "สวัสดีครับ",
+    "สวัสดีครับ วันนี้",
+    "สวัสดีครับ วันนี้อากาศดี"
+   ],
+   "out": [
+    [
+     "",
+     "สวัสดี"
+    ],
+    [
+     "สวัสดี",
+     "ครับ"
+    ],
+    [
+     "สวัสดีครับ",
+     "วันนี้"
+    ],
+    [
+     "สวัสดีครับ วันนี้",
+     "อากาศดี"
+    ]
+   ]
+  },
+  {
+   "lang": "en",
+   "ticks": [
+    "",
+    "okay",
+    "okay",
+    "Okay so"
+   ],
+   "out": [
+    [
+     "",
+     ""
+    ],
+    [
+     "",
+     "okay"
+    ],
+    [
+     "okay",
+     ""
+    ],
+    [
+     "Okay",
+     "so"
+    ]
+   ]
+  }
+ ],
+ "layout": [
+  {
+   "lang": "zh",
+   "text": "我们明天早上八点在酒店门口集合，然后一起坐大巴去机场，记得带好护照和登机牌。",
+   "cols": 24,
+   "out": [
+    "机场，记得带好护照和登机",
+    "牌。"
+   ]
+  },
+  {
+   "lang": "zh",
+   "text": "短句",
+   "cols": 24,
+   "out": [
+    "短句"
+   ]
+  },
+  {
+   "lang": "en",
+   "text": "Please proceed to gate twelve, the flight to Bangkok is now boarding and the doors will close in ten minutes.",
+   "cols": 32,
+   "out": [
+    "boarding and the doors will",
+    "close in ten minutes."
+   ]
+  },
+  {
+   "lang": "en",
+   "text": "Supercalifragilisticexpialidocious is a very long word indeed",
+   "cols": 12,
+   "out": [
+    "long word",
+    "indeed"
+   ]
+  },
+  {
+   "lang": "ja",
+   "text": "次の駅は新宿です。お出口は左側です。お忘れ物のないようご注意ください。",
+   "cols": 20,
+   "out": [
+    "れ物のないようご注意",
+    "ください。"
+   ]
+  },
+  {
+   "lang": "vi",
+   "text": "Chuyến bay đến Hà Nội sẽ cất cánh lúc mười giờ ba mươi phút sáng nay",
+   "cols": 28,
+   "out": [
+    "cánh lúc mười giờ ba mươi",
+    "phút sáng nay"
+   ]
+  },
+  {
+   "lang": "th",
+   "text": "ผู้โดยสารที่จะเดินทางไปกรุงเทพกรุณาไปที่ประตูหมายเลขสิบสอง",
+   "cols": 20,
+   "out": [
+    "งเทพกรุณาไปที่ประตูหมาย",
+    "เลขสิบสอง"
+   ]
+  },
+  {
+   "lang": "en",
+   "text": "   ",
+   "cols": 20,
+   "out": []
+  },
+  {
+   "lang": "lo",
+   "text": "ຜູ້ໂດຍສານທີ່ຈະເດີນທາງໄປວຽງຈັນກະລຸນາໄປທີ່ປະຕູເລກສິບສອງ",
+   "cols": 18,
+   "out": [
+    "ວຽງຈັນກະລຸນາໄປທີ່ປະຕູເລ",
+    "ກສິບສອງ"
+   ]
+  },
+  {
+   "lang": "en",
+   "text": "Where is the gate?",
+   "cols": 40,
+   "out": [
+    "Where is the gate?"
+   ]
+  }
+ ]
+}
