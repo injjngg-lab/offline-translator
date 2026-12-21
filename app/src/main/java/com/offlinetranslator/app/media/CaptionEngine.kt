@@ -139,9 +139,10 @@ class CaptionEngine(
                 val clip = open.copyOf(openN)
                 scope.launch {
                     try {
-                        val text = runCatching { controller.recognizeClip(spoken, clip).second }.getOrDefault("")
+                        val text = LiveCaption.dropFillers(runCatching { controller.recognizeClip(spoken, clip).second }.getOrDefault(""), spoken.code)
                         if (!closed) {
-                            val (s, t) = synchronized(agree) { agree.feed(text) }
+                            val (s0, t) = synchronized(agree) { agree.feed(text) }
+                            val s = withHeld(s0)
                             _view.value = _view.value.copy(grayStable = s, grayTail = t, status = "")
                             maybeSpeculate(s)
                         }
@@ -189,21 +190,54 @@ class CaptionEngine(
     }
 
     @Volatile private var lastSpeculated = ""
+    /** 等着并到下一句的碎句（见 LiveCaption.isFragment） */
+    @Volatile private var heldFragment = ""
+
+    private fun withHeld(s: String): String {
+        val h = heldFragment
+        return when {
+            h.isEmpty() -> s
+            s.isEmpty() -> h
+            spoken.code in LiveCaption.CHAR_LANGS -> h + s
+            else -> "$h $s"
+        }
+    }
 
     private suspend fun finalize(seg: FloatArray) {
         // 定稿要等灰字那次识别做完（识别器同一时间只做一件事）
-        while (!busy.compareAndSet(false, true)) kotlinx.coroutines.delay(20)
-        val text = try {
-            runCatching { controller.recognizeClip(spoken, seg).second }.getOrDefault("").trim()
-        } finally {
-            busy.set(false)
+        // 空段 = 碎句等不到下一句，直接把它上屏
+        val raw = if (seg.isEmpty()) "" else {
+            while (!busy.compareAndSet(false, true)) kotlinx.coroutines.delay(20)
+            try {
+                LiveCaption.dropFillers(runCatching { controller.recognizeClip(spoken, seg).second }.getOrDefault("").trim(), spoken.code)
+            } finally {
+                busy.set(false)
+            }
         }
         synchronized(agree) { agree.reset() }
         pendingFinals = maxOf(0, pendingFinals - 1)
         lastSpeculated = ""
         if (closed) return
+        val text = withHeld(raw)
+        heldFragment = ""
         if (text.isEmpty()) {
             _view.value = _view.value.copy(grayStable = "", grayTail = "", grayTranslation = "")
+            return
+        }
+        // 太碎的一句（“好的”“Okay.”）先不单独成行，留在灰字里并到下一句；1.5 秒内没下一句就照常上
+        if (raw.isNotEmpty() && LiveCaption.isFragment(text, spoken.code)) {
+            heldFragment = text
+            _view.value = _view.value.copy(grayStable = text, grayTail = "", grayTranslation = "")
+            scope.launch {
+                kotlinx.coroutines.delay(FRAGMENT_WAIT_MS)
+                // 正在说下一句就等它定稿时一起上；最多再等 8 秒
+                repeat(16) {
+                    if (heldFragment != text) return@launch
+                    if (pendingFinals == 0 && openN == 0) { submitFinal(FloatArray(0)); return@launch }
+                    kotlinx.coroutines.delay(500)
+                }
+                if (heldFragment == text) submitFinal(FloatArray(0))
+            }
             return
         }
         val lines = (_view.value.lines + Line(text)).takeLast(KEEP_LINES)
@@ -246,5 +280,6 @@ class CaptionEngine(
         private const val TAG = "CaptionEngine"
         private const val WINDOW = 512
         private const val KEEP_LINES = 3
+        private const val FRAGMENT_WAIT_MS = 1500L
     }
 }

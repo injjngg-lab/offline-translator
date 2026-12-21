@@ -40,6 +40,20 @@ class LiveCaptionTest {
     }
 
     @Test
+    fun fillersAndFragmentsMatchPython() {
+        val fil = data.getJSONArray("fillers")
+        for (i in 0 until fil.length()) {
+            val c = fil.getJSONObject(i)
+            assertEquals("填充词第 $i 条", c.getString("out"), LiveCaption.dropFillers(c.getString("text"), c.getString("lang")))
+        }
+        val frag = data.getJSONArray("fragment")
+        for (i in 0 until frag.length()) {
+            val c = frag.getJSONObject(i)
+            assertEquals("碎句第 $i 条 ${c.getString("text")}", c.getBoolean("out"), LiveCaption.isFragment(c.getString("text"), c.getString("lang")))
+        }
+    }
+
+    @Test
     fun shownNeverShrinksWithoutTwoAgreeingRevisions() {
         val g = LiveCaption.GrayAgreement("zh")
         g.feed("我们明天去机场")
