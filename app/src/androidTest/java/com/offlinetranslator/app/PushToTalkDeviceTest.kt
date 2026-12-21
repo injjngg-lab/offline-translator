@@ -3,6 +3,7 @@ package com.offlinetranslator.app
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.offlinetranslator.app.core.ReleaseTail
 import com.offlinetranslator.app.core.ConversationController
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.core.MsgStatus
@@ -119,7 +120,9 @@ class PushToTalkDeviceTest {
             sc.onActivity { c.pressEnd(Side.PARTNER, 3000) }
             assertFalse(c.state.value.holding)
             waitUntil(3000, "松开后结束收音") { c.state.value.activeSide == null }
-            log("松开到收音结束 ${System.currentTimeMillis() - t} ms")
+            log("松开到收音结束 ${System.currentTimeMillis() - t} ms（说话检测判断补录 ${c.lastReleaseTailMs} ms，-1=固定时长兜底）")
+            // D-003H：松手后按说话概率判断说完没有（模拟器麦克风是安静的，应很快判断说完，不靠兜底）
+            assertTrue("松手后补录应由说话检测判断（得到 ${c.lastReleaseTailMs}）", c.lastReleaseTailMs in 0..ReleaseTail.MAX_MS + 32)
             var spoke = false
             val end = System.currentTimeMillis() + 15_000
             while (System.currentTimeMillis() < end && !spoke) {

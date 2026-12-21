@@ -640,6 +640,18 @@ class OfflineTranslator(
                 if (gate?.wrong == true) return null
                 val h = if (fastOut != null) 0L else pick(piece, from, to, adult)
                 var raw = fastOut ?: stream(h)
+                // D-016：同一轮长段说话（带前文 lead，即第 2 段起）里 VoxNexus 先出的当草稿，马上显示；再用混元带前文重翻，
+                // 翻好原地换成正式译文。长段真人 1–3 分钟测评（英/中各 480 段）：VoxNexus 不吃上文，比混元带前文低 chrF 4–9
+                // （英语学术报告人工中文参考 36.8 对 42.2）；单句短话不受影响（没有 lead）
+                var refined = false
+                if (LONG_TURN_REFINE && fastOut != null && !lead.isNullOrBlank() && gate?.wrong != true && !cancelRequested && job?.isActive != false) {
+                    val h2 = pick(piece, from, to, adult)
+                    val better = if (h2 == 0L) "" else LlamaBridge.nativeGenerate(h2, promptFor(h2, piece, from, to, adult, history, lead), maxTokens, null).trim()
+                    if (better.isNotEmpty() && !cancelRequested && !unusable(better, piece)) {
+                        raw = better
+                        refined = true
+                    }
+                }
                 // 老挝语专用模型偶尔给空/原样返回（第 2 批复测 2766 句里 5 句）：换混元重翻
                 if (gate?.wrong != true && h != 0L && h == loHandle && !cancelRequested && unusable(raw, piece)) raw = stream(mainFor(piece, from, adult))
                 if (index == 0 && gate != null && !gate.settle(onPartial0)) return null
@@ -648,6 +660,10 @@ class OfflineTranslator(
                 if (out.isNotEmpty()) {
                     if (done.isNotEmpty()) done.append(sep)
                     done.append(out)
+                }
+                if (refined && pieces.size == 1 && done.toString() != lastSent) {
+                    lastSent = done.toString()
+                    onPartial(lastSent)
                 }
                 if (cancelRequested) break
                 if (pieces.size > 1 && done.isNotEmpty() && done.toString() != lastSent) {
@@ -695,6 +711,8 @@ class OfflineTranslator(
     }
 
     companion object {
+        /** D-016：长段（同一轮第 2 段起）VoxNexus 草稿再用混元带前文重翻替换（见 streamPieces） */
+        const val LONG_TURN_REFINE = true
         /** 高质量档里不超过这么多字/词的普通对话短句交给 1.8B（见 [pick]） */
         const val FAST_MAX_UNITS = 12
         /** 7B 投机解码每轮让 1.8B 草稿猜几个词元；0 = 不用（D-009 云端 k=3/5/8 都比不投机慢，见 roadmap 第四节） */
