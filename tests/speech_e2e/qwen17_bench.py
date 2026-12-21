@@ -166,7 +166,7 @@ def main():
     b.add_argument("--shard", default="")
     b.add_argument("--per-corpus", type=int, default=40)
     b.add_argument("--synth", type=int, default=120, help="合成台词一共抽多少句（按类别比例）")
-    b.add_argument("--conds", default="clean,near,phone,noisy")
+    b.add_argument("--conds", default="clean,near,far,noisy")
     b.add_argument("--models", default="q06,q17")
     b.add_argument("--threads", type=int, default=4)
     r = sp.add_parser("report")

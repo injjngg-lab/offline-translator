@@ -4,6 +4,6 @@ langs=zh en
 shards=8
 per_corpus=40
 synth=120
-conds=clean,near,phone,noisy
+conds=clean,near,far,noisy
 # App 现用模型同一批句子的整链路明细：中文 noisy/phone 在 d011l-zh-noisy2，英语在 d002e-unified，near 在 d001q-usage（跑完才有）
 e2e_labels=d011l-zh-noisy2 d002e-unified d001q-usage
