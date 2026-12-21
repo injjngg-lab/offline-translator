@@ -248,6 +248,8 @@ def cmd_refs(a):
     root = Path(a.data)
     streams = [s for s in all_streams(root, a.langs.split(","), Path(a.scripts)) if not s["ref"]]
     streams = shard(streams, a.shard)
+    if a.limit:
+        streams = streams[: a.limit]
     mt = lb.Mt(a.mt_cli, a.mt_model, cache_file=a.mt_cache)
     got = json.loads(Path(a.out).read_text()) if Path(a.out).exists() else {}
     for st in streams:
@@ -419,11 +421,11 @@ def main():
         p.add_argument("--mt-model")
         p.add_argument("--mt-cache")
         p.add_argument("--out", required=True)
+        p.add_argument("--limit", type=int, default=0)
     p = sub.choices["run"]
     p.add_argument("--models", required=True)
     p.add_argument("--vnx")
     p.add_argument("--packs")
-    p.add_argument("--limit", type=int, default=0)
     p.add_argument("--mt-all-packs", action="store_true", help="高质量档识别结果也跑混元的 M0/M4p（默认只跑第一个识别模型）")
     p = sub.add_parser("score")
     p.add_argument("--refs")

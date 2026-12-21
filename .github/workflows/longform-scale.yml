@@ -3,6 +3,9 @@ name: 长段边说边译大规模测评（D-016）
 # 数据：release speech-e2e 的 lf-{en,zh}-{conv,talk,explain}.tar.gz（longform-fetch.yml）+ synth-lf-{en,zh}.tar.gz（longform-synth.yml）。
 # run（识别+翻译，分片）→ refs（7B 按人工转写造参考，只给没有人工译文的）→ score（chrF + COMET，按参考句对齐切开逐组打分）。
 on:
+  push:   # 推这个文件 = 试跑（3 片×每片 1 条，2 片造参考），全量用手动触发
+    branches: [ claude/project-thread-8xeymh ]
+    paths: [ '.github/workflows/longform-scale.yml' ]
   workflow_dispatch:
     inputs:
       shards: { description: '识别+翻译分片数', default: '24' }
@@ -14,6 +17,9 @@ permissions: { contents: read }
 env:
   GH_TOKEN: ${{ github.token }}
   REL: speech-e2e
+  SHARDS: ${{ inputs.shards || '3' }}
+  RSHARDS: ${{ inputs.ref_shards || '2' }}
+  LIMIT: ${{ inputs.limit || '1' }}
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -23,8 +29,8 @@ jobs:
     steps:
       - id: p
         run: |
-          echo "shards=$(python3 -c "print(list(range(1, ${{ inputs.shards }} + 1)))")" >> "$GITHUB_OUTPUT"
-          echo "rshards=$(python3 -c "print(list(range(1, ${{ inputs.ref_shards }} + 1)))")" >> "$GITHUB_OUTPUT"
+          echo "shards=$(python3 -c "print(list(range(1, $SHARDS + 1)))")" >> "$GITHUB_OUTPUT"
+          echo "rshards=$(python3 -c "print(list(range(1, $RSHARDS + 1)))")" >> "$GITHUB_OUTPUT"
 
   run:
     needs: plan
@@ -87,7 +93,7 @@ jobs:
         timeout-minutes: 320
         run: |
           python3 tests/speech_e2e/longform_scale.py run --data data --models models --mt-cli build-host/mt_cli --mt-model hy18.gguf \
-            --vnx "$VNX" --langs en,zh --shard ${{ matrix.k }}/${{ inputs.shards }} --limit ${{ inputs.limit }} --out run-${{ matrix.k }}.jsonl
+            --vnx "$VNX" --langs en,zh --shard ${{ matrix.k }}/$SHARDS --limit $LIMIT --out run-${{ matrix.k }}.jsonl
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'lfrun-${{ matrix.k }}', path: 'run-${{ matrix.k }}.jsonl', retention-days: 30 }
@@ -127,7 +133,7 @@ jobs:
           fi
       - name: 造参考
         timeout-minutes: 320
-        run: python3 tests/speech_e2e/longform_scale.py refs --data data --mt-cli build-host/mt_cli --mt-model hy7b.gguf --langs en,zh --shard ${{ matrix.k }}/${{ inputs.ref_shards }} --out refs-${{ matrix.k }}.json
+        run: python3 tests/speech_e2e/longform_scale.py refs --data data --mt-cli build-host/mt_cli --mt-model hy7b.gguf --langs en,zh --shard ${{ matrix.k }}/$RSHARDS $([ "$LIMIT" != 0 ] && echo --limit $LIMIT) --out refs-${{ matrix.k }}.json
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'lfref-${{ matrix.k }}', path: 'refs-${{ matrix.k }}.json', retention-days: 30 }
