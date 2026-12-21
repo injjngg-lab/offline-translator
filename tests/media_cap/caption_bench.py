@@ -55,7 +55,7 @@ sys.path.insert(0, str(HERE))
 from live_caption import GrayAgreement  # noqa: E402
 
 SR = 16000
-CHAR_LANGS = {"zh", "ja", "th", "lo"}
+CHAR_LANGS = {"zh", "ja", "ko", "th", "lo"}   # 按字算（同 e2e_bench / hims_asr；韩语按词会被空格写法拖高）
 GAPS = (0.15, 0.3, 0.45, 0.6, 0.9)
 VARIANTS = ("now", "roll", "rollLA", "rollW10", "rollW20", "rollW30", "rollLAW20")
 EARLY_SILENCE = 0.5     # App EarlyCut：停顿 0.5 秒先出灰字
@@ -133,6 +133,21 @@ def conv_rows(data: Path, lang):
     if out and all(r.get("dlg") and r.get("t0") is not None for r in out):
         out.sort(key=lambda r: (str(r["dlg"]), float(r["t0"])))
     return out, d
+
+
+def pack_mixed(rows, d: Path, n_streams, stream_sec, seed):
+    """各来源（corpus）平分条数各自拼流：避免 10 条流全来自排在最前面的同一个视频/来源（老挝语 YODAS 字幕对齐松，
+    全拼它会让错误率失真），报告里也能按来源分开看"""
+    by = defaultdict(list)
+    for r in rows:
+        by[str(r.get("corpus", ""))].append(r)
+    keys = sorted(by)
+    per = max(1, -(-n_streams // max(1, len(keys))))
+    out = []
+    for ci, c in enumerate(keys):
+        for sid, x, utts, corp in pack_streams(by[c], d, per, stream_sec, f"{seed}-{c}"):
+            out.append((f"{sid}c{ci}" if len(keys) > 1 else sid, x, utts, corp))
+    return out[:max(n_streams, len(keys))]
 
 
 def pack_streams(rows, d: Path, n_streams, stream_sec, seed):
@@ -216,7 +231,7 @@ def cmd_build(a):
         rows, d = conv_rows(Path(a.data), lang)
         if not rows:
             print(f"[{lang}] 没有 conv-{lang} 数据，跳过对白", flush=True)
-        for k, (sid, x, utts, corp) in enumerate(pack_streams(rows, d, a.streams, a.stream_sec, f"mc-{lang}")):
+        for k, (sid, x, utts, corp) in enumerate(pack_mixed(rows, d, a.streams, a.stream_sec, f"mc-{lang}")):
             base = dict(lang=lang, utts=utts, src="conv-" + lang + ":" + ",".join(corp))
             p = out / lang / "dialog" / f"{sid}.wav"
             write_wav(p, x)
