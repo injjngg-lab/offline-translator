@@ -65,6 +65,12 @@ class PushToTalkDeviceTest {
             p.edit().remove("speakEnabled").commit()
             app.settings.speakEnabled.also { if (had) p.edit().putBoolean("speakEnabled", v).commit() }
         })
+        assertFalse("界面默认应是“自己用”单屏，不是面对面双屏", run {
+            val p = app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
+            val had = p.contains("flipPartner"); val v = p.getBoolean("flipPartner", false)
+            p.edit().remove("flipPartner").commit()
+            app.settings.flipPartner.also { if (had) p.edit().putBoolean("flipPartner", v).commit() }
+        })
         assertEquals("默认档位应是快速档", com.offlinetranslator.app.core.QualityTier.STANDARD,
             com.offlinetranslator.app.core.recommendedTier(app))
     }

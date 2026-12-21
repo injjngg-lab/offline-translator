@@ -112,12 +112,13 @@ class Settings(context: Context) {
     /** 用户是否手动选过档位；没选过时由 App 首次启动按内存决定 */
     val qualityTierChosen: Boolean get() = prefs.contains("qualityTier")
 
-    /** 升级时把档位改回快速档、朗读关掉，只做一次（用户 12-22：默认快速模式、默认不朗读） */
+    /** 升级时把档位改回快速档、朗读关掉、界面改回“自己用”单屏，只做一次（用户 12-22：默认快速模式、默认不朗读、默认单屏） */
     fun applyFastDefaultsOnce() {
         if (prefs.getBoolean("fastDefaults_1222", false)) return
         prefs.edit()
             .putString("qualityTier", QualityTier.STANDARD.name)
             .putBoolean("speakEnabled", false)
+            .putBoolean("flipPartner", false)
             .putBoolean("fastDefaults_1222", true)
             .apply()
     }
@@ -223,9 +224,9 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("autoDetect", false)
         set(v) = prefs.edit().putBoolean("autoDetect", v).apply()
 
-    /** 面对面模式：上半屏倒转 180 度，方便坐在对面的人阅读 */
+    /** 面对面模式：上半屏倒转 180 度，方便坐在对面的人阅读。默认关 = “自己用”单屏（用户 12-22：“界面默认这个模式，而不是双屏模式”） */
     var flipPartner: Boolean
-        get() = prefs.getBoolean("flipPartner", true)
+        get() = prefs.getBoolean("flipPartner", false)
         set(v) = prefs.edit().putBoolean("flipPartner", v).apply()
 
     /** 一方说完并朗读后，自动切换为听另一方 */

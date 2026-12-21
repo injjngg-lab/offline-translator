@@ -87,6 +87,10 @@ class AudioCapture(private val vadModelPath: String) {
     @Volatile var speechSinceEarly = true
         private set
 
+    /** 正在停止收音、交出最后半句（不是停顿切出来的）：上层据此在耗时行里写“按键结束”而不是“停顿判断” */
+    @Volatile var flushing = false
+        private set
+
     val isRunning get() = synchronized(lock) { job?.isActive == true }
 
     private fun buildVad(silence: Float): Vad {
@@ -193,6 +197,7 @@ class AudioCapture(private val vadModelPath: String) {
         val history = if (ev != null) SampleHistory(SAMPLE_RATE * HISTORY_SECONDS) else null
         val early = EarlyCut(SAMPLE_RATE)
         speechSinceEarly = true
+        flushing = false
         val record = try {
             val minBuf = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
             AudioRecord(
@@ -321,6 +326,7 @@ class AudioCapture(private val vadModelPath: String) {
             runCatching { record.stop() }
             runCatching { record.release() }
             // 停止收音时，把还没说完的半句也交出去，不丢话
+            flushing = true
             runCatching {
                 v.flush()
                 while (!v.empty()) {
