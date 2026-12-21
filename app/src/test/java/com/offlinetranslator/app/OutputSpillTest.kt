@@ -17,8 +17,9 @@ class OutputSpillTest {
     @Test
     fun listsMatchPython() {
         val v = expected.getJSONObject("VULGAR")
-        assertEquals(v.keySet(), OutputSpill.VULGAR.keys)
-        for (k in v.keySet()) {
+        val keys = v.keys().asSequence().toSet()
+        assertEquals(keys, OutputSpill.VULGAR.keys)
+        for (k in keys) {
             val arr = v.getJSONArray(k)
             assertEquals(k, (0 until arr.length()).map { arr.getString(it) }, OutputSpill.VULGAR[k])
         }
