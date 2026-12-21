@@ -35,6 +35,7 @@
   - 速度（模拟器 PerfBenchmark，和 PR #50 同一工作流比）：asr_en_noisy_first_ms（preload 后第一句约 10 dB 噪声英语）SenseVoice 1837 → Unified 1102 ms（Unified 已在 preload 时提前加载）；asr_decode_ms 221→147、翻译首字 328→237 ms（机器忙闲差异为主，翻译没改）；PSS 峰值 2488→2975 MB（多常驻一个 0.6B 识别模型，16 GB 手机可接受，待真机确认）。已记 history/perf.json（D-002E emulator）。
   - 定稿整链路复测 d002e-final（run 50795845276）：排队中，出来补 COMET/关键信息/进成人/误判。
 
+- G-apk ✓（12-21 17:25 UTC）：用户 14:17“刚刚点错了，都合并”→ PR #54 合并 9324627（16:43）；apk-latest 发布说明“提交 6b30acf”，6b30acf 包含 9324627（之后合进的是 PR #53 实时字幕），App 设置→版本显示 0.1.0-6b30acf。
 - 待真机确认：设置→显示每句耗时，吵的地方说英语看“识别”毫秒数。
 - 卡点与续做位置：无
 - 用户验收：待反馈
