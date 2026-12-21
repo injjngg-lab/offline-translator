@@ -220,8 +220,8 @@ fun SettingsScreen(
             SettingsGroup("对话") {
                 SwitchRow(
                     title = "手动结束录音",
-                    subtitle = if (manualStop) "点一下开始录，中间停顿不会断句；再点一下结束，整段一起翻译朗读"
-                    else "现在是自动断句：停顿一下就开始翻译。打开后改为再点一下才结束",
+                    subtitle = if (manualStop) "短按一下按钮开始录，中间停顿不会断句；再点一下结束，整段一起翻译朗读（按住说话照旧松开就结束）"
+                    else "短按一下按钮时自动断句：停顿一下就开始翻译。打开后改为再点一下才结束（按住说话不受影响）",
                     icon = Icons.Outlined.TouchApp,
                     checked = manualStop,
                     onCheckedChange = { manualStop = it },
