@@ -115,7 +115,7 @@ class ModelCatalogTest {
                 ModelCatalog.packsFor(listOf(Lang.VI, Lang.TH), "u", t).any { it.id == "asr-sensevoice" })
         }
         val high = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", QualityTier.HIGH).map { it.id }
-        assertTrue(high.containsAll(listOf("vad", "asr-sensevoice", "asr-en-parakeet-0.6b", "mt-7b", "tts-supertonic")))
+        assertTrue(high.containsAll(listOf("vad", "asr-sensevoice", "asr-en-parakeet-unified", "mt-7b", "tts-supertonic")))
         assertEquals(high.size, high.toSet().size)
         val highJaVi = ModelCatalog.packsFor(listOf(Lang.JA, Lang.VI), "u", QualityTier.HIGH).map { it.id }
         // 日语+越南语的自动模式：SenseVoice 判断语种，说是日语时再用 Whisper 复核（越南语常被它标成别的语言）
@@ -130,10 +130,10 @@ class ModelCatalogTest {
     fun allPacksPerTier() {
         val std = ModelCatalog.allPacks("u", QualityTier.STANDARD).map { it.id }
         assertTrue("标准档不含高质量大模型", std.none { it in setOf("asr-en-parakeet-0.6b", "asr-ko-qwen3") })
-        assertEquals(listOf("asr-sensevoice", "asr-en-voxnexus", "asr-ja-haas", "asr-vi-30m", "asr-th-chaophraya", "asr-hi-indicconf", "asr-omni-300m", "asr-th", "asr-lo-omni300", "asr-lid-whisper-base", "asr-ar-cohere2").toSet(),
+        assertEquals(listOf("asr-sensevoice", "asr-en-voxnexus", "asr-en-parakeet-unified", "asr-ja-haas", "asr-vi-30m", "asr-th-chaophraya", "asr-hi-indicconf", "asr-omni-300m", "asr-th", "asr-lo-omni300", "asr-lid-whisper-base", "asr-ar-cohere2").toSet(),
             std.filter { it.startsWith("asr-") }.toSet())
         val high = ModelCatalog.allPacks("u", QualityTier.HIGH).map { it.id }
-        assertEquals(listOf("asr-sensevoice", "asr-en-parakeet-0.6b", "asr-ja-haas", "asr-vi-30m", "asr-th-chaophraya",
+        assertEquals(listOf("asr-sensevoice", "asr-en-parakeet-unified", "asr-ja-haas", "asr-vi-30m", "asr-th-chaophraya",
             "asr-hi-indicconf", "asr-omni-1b", "asr-th", "asr-lo-omni300", "asr-lid-whisper-base", "asr-ko-qwen3", "asr-ar-cohere2").toSet(),
             high.filter { it.startsWith("asr-") }.toSet())
         // 实测不如 SenseVoice 的模型已彻底下线，且在启动清理名单里
@@ -206,7 +206,7 @@ class ModelCatalogTest {
             listOf("vad", "asr-sensevoice", "asr-th-chaophraya", "asr-lid-whisper-base", "mt", "mt-vnx", "intimacy-ft", "intimacy-ft-asr1", "tts-zh"), ids)
         val zhEn = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u").map { it.id }
         assertTrue(zhEn.containsAll(listOf("vad", "asr-sensevoice", "mt", "tts-supertonic")))
-        assertEquals("标准档中文 SenseVoice（也管自动判断语种）+ 英语 VoxNexus", listOf("asr-en-voxnexus", "asr-sensevoice"),
+        assertEquals("标准档中文 SenseVoice（也管自动判断语种）+ 英语 VoxNexus（安静）和 Parakeet Unified（吵，D-002E）", listOf("asr-en-parakeet-unified", "asr-en-voxnexus", "asr-sensevoice"),
             zhEn.filter { it.startsWith("asr-") }.sorted())
         assertEquals("模型包不应重复", zhEn.size, zhEn.toSet().size)
         val zhJa = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.JA), "u").map { it.id }
