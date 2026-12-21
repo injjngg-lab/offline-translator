@@ -1,4 +1,32 @@
 # 推送这个文件触发“识别候选实测”工作流（speech-e2e-hims-asr.yml）
+# D-001E 第 1 批（12-20 用户“提升英语，尤其快速档”）：英语标准档（快速档）候选 × 安静/外放/嘈杂 × 实时率。
+# 对照 = 现用 VoxNexus 24M（安静）、SenseVoice（吵）、高质量档 Parakeet v2；候选见 hims_asr.py “D-001E” 一段。
+langs=en
+# （第 1 批 run 50628845327）cands=voxnexus-en,sv2024-en,app-en,vnx-beam-en,pk110m-ctc-en,pk110m-tdt-en,zip-giga-en,moon2-base-en,moon-small-en,moon-medium-en,pk-ultra-en,pk-unified-en
+# 第 1b 批（run 50629021254）：不经说话检测整条识别，量切段丢字（嘈杂时删字占一半）
+# cands=vnx-novad-en,sv-novad-en
+# 第 1 批重跑（run 50629134635，同时跑 6 个作业）
+# cands=voxnexus-en,sv2024-en,app-en,vnx-beam-en,pk110m-ctc-en,pk110m-tdt-en,zip-giga-en,moon2-base-en,moon-small-en,moon-medium-en,pk-ultra-en,pk-unified-en
+# 第 1c 批：1b 发现整条不切段 VoxNexus 嘈杂 47.1→43.8（说话检测在噪声里丢整块话）→ 试只定首尾整块识别、降阈值
+# cands=vnx-span-en,vnx-th35-en,sv-span-en（run 50632928669）
+# 第 1d 批：第 1 批里 VoxNexus 束宽 4 嘈杂 47.1→44.8、日常 22.3→21.0 → 扫束宽、和整块识别叠加
+# cands=vnx-beam2-en,vnx-beam8-en,vnx-beam-span-en（run 50634926670）
+# 第 1e 批：阈值 0.35 让 VoxNexus 嘈杂 47.1→44.2（不费时间），束宽 4 是 44.8 → 叠加并扫阈值；SenseVoice / Parakeet Unified 也试 0.35
+# 1e（th30/th40 名字写错没跑）：cands=vnx-beam-th30-en,vnx-beam-th35-en,vnx-beam-th40-en,sv-th35-en,pk-unified-th35-en
+# 1e 补跑（run 50641386249）：cands=vnx-beam-th30-en,vnx-beam-th40-en
+# Kaggle 冒烟模型走一遍导出+评测通道（冒烟只训 237 句，分数不作数），原版同一套导出作对照
+# 冒烟模型通道检查（run 50662566787）：cands=pk110m-nemo-en,pk110m-ft-smoke6-en
+# 正式第 1 次 en110-r1（训练前后 dev 17.1→13.3）
+# r1 结果（run 50689091843）：21.5/38.8/52.7，比原版差
+# 正式第 2 次 en110-r2（自蒸馏）
+cands=pk110m-ft-r2-en
+par=1
+conds=clean,phone,noisy
+concat=0
+limit=100
+budget=150
+
+# 推送这个文件触发“识别候选实测”工作流（speech-e2e-hims-asr.yml）
 # D-009L（12-17 R35 英语先攻，用户定语言顺序 英>越>泰>老挝>日>韩>印地）：英语日常口语换更强模型——
 # Cohere Transcribe 2B / Qwen3-ASR 0.6B / Whisper turbo / FunASR-Nano 对 App 现用 Parakeet v2（高质量）和 SenseVoice（标准）。
 # 这次起英语多报“统一写法后”的错误率（relaxed_wer：口头禅、半截词、数字、英美拼写、复合词）。上一组普通话/日语在 0e773da。
@@ -35,9 +63,9 @@
 # （Whisper 家族已排队：run 50117009913，提交 8da1373）
 
 # 英语同集复核：Parakeet v3 上次没跑 Santa Barbara 日常对话（sbcsae），同集 900 句日常只有 200 句，补齐后再和现用 v2 比
-langs=en
-cands=parakeet-v3-en
-conds=clean,phone,noisy
-concat=0
-limit=100
-budget=150
+# langs=en
+# cands=parakeet-v3-en
+# conds=clean,phone,noisy
+# concat=0
+# limit=100
+# budget=150

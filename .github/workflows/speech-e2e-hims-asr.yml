@@ -8,7 +8,7 @@ name: 识别候选实测（sherpa-onnx 2.0.4，可测外放/嘈杂）
 # 12-14 用户：印地语/马来语暂时不管。push 触发只看 tests/speech_e2e/run-cands.txt（langs=… cands=… conds=… limit=… budget=…）
 on:
   push:
-    branches: [ claude/project-thread-1ma9h8, claude/project-thread-t4vosp ]
+    branches: [ claude/project-thread-1ma9h8, claude/project-thread-t4vosp, claude/project-thread-cqnfm0 ]
     paths: [ 'tests/speech_e2e/run-cands.txt' ]
   workflow_dispatch:
     inputs:
@@ -41,6 +41,7 @@ jobs:
       longdlg: ${{ steps.p.outputs.longdlg }}
       silver: ${{ steps.p.outputs.silver }}
       langs: ${{ steps.p.outputs.langs }}
+      par: ${{ steps.p.outputs.par }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -60,6 +61,7 @@ jobs:
             [ -n "$(get limit)" ] && limit="$(get limit)"; [ -n "$(get budget)" ] && budget="$(get budget)"; [ -n "$(get pack)" ] && pack="$(get pack)"
           fi
           [ -n "$LANGS" ] || LANGS="hi ms"; [ -n "$conds" ] || conds=clean
+          par="$(get par)"; echo "par=${par:-3}" >> $GITHUB_OUTPUT   # D-001E：同时跑几个作业（默认 3，别占满账号 20 个并发）
           echo "conds=$conds" >> $GITHUB_OUTPUT; echo "concat=${concat:-0}" >> $GITHUB_OUTPUT; echo "longdlg=${longdlg:-0}" >> $GITHUB_OUTPUT; echo "silver=$(get silver)" >> $GITHUB_OUTPUT
           M=$(python3 tests/speech_e2e/hims_asr.py plan --langs "$LANGS" --cands "$cands")
           [ -n "$M" ] || { echo "::error::没算出作业组"; exit 1; }
@@ -74,7 +76,7 @@ jobs:
     timeout-minutes: 170
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: ${{ fromJson(needs.plan.outputs.par) }}
       matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
     env:
       L: ${{ matrix.lang }}
@@ -96,7 +98,9 @@ jobs:
             pip install -q torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
             pip install -q "transformers==4.46.3" openai-whisper "onnxruntime==1.20.1" safetensors sentencepiece
           fi
-          NEMO=$(python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import hims_asr as h;k='$CANDS'.split(',') if '$CANDS' else None;print(int(any(c['src'].startswith('nemo-hf:') for c in h.cands_for('$L',k,'$G'))))")
+          MOON=$(python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import hims_asr as h;k='$CANDS'.split(',') if '$CANDS' else None;print(int(any(c['src'].startswith('moonshine:') for c in h.cands_for('$L',k,'$G'))))")
+          [ "$MOON" = 1 ] && pip install -q moonshine-voice
+          NEMO=$(python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import hims_asr as h;k='$CANDS'.split(',') if '$CANDS' else None;print(int(any(c['src'].startswith(('nemo-hf:','nemo-rel:')) for c in h.cands_for('$L',k,'$G'))))")
           if [ "$NEMO" = 1 ]; then
             echo "要用 NeMo 把 .nemo 导出成 sherpa（Typhoon / OpenThai / Pathumma）：装 CPU 版 torch + nemo_toolkit[asr]"
             pip install -q torch==2.7.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cpu

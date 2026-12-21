@@ -228,6 +228,9 @@ object ModelCatalog {
      */
     const val EN_FAST_MIN_SNR_DB = 12.0
 
+    /** D-001E：VoxNexus 英语束搜索的束宽（tests/speech_e2e/app_chain.py EN_VNX_BEAM 同值） */
+    const val EN_VNX_BEAM = 4
+
     /** 英语标准档这段录音用不用 VoxNexus（false = 用 SenseVoice） */
     fun useEnFast(mode: EnAsrMode, snr: Double?): Boolean = when (mode) {
         EnAsrMode.FAST -> true

@@ -125,6 +125,22 @@ object SpeechHold {
     enum class Decision { WAIT, RELEASE, STUCK }
 
     /** 看门狗用：每隔一小会儿喂一次当前状态，告诉调用方压着的朗读该不该放行 */
+    /**
+     * 停止收音时交出的最后半句能不能直接当成提前那段（D-002H，R29 提速）：
+     * 提前那段是它的前缀（起点相同）、多出来的部分不超过 [maxExtraSamples]（最多就是没满的停顿 + 松手补录），
+     * 而且提前切句之后说话检测没再听到说话（[speechSinceEarly] 为 false）——多出来的只是安静。
+     * 能就返回提前那段（识别结果就能复用，而且和停顿满了正式切句的结果一致）；不能返回 null，照旧识别整段。
+     * 真人录音实测（tests/speech_e2e/ptt_release_bench.py，SenseVoice）：带着这截安静去识别，中文 25%、英语 45% 的句子
+     * 结果会变（有好有坏、没有规律），截掉才和原来一模一样。
+     */
+    fun trimToEarly(samples: FloatArray, early: FloatArray, speechSinceEarly: Boolean, maxExtraSamples: Int): FloatArray? {
+        if (speechSinceEarly || early.isEmpty()) return null
+        val extra = samples.size - early.size
+        if (extra <= 0 || extra > maxExtraSamples) return null
+        for (i in early.indices) if (samples[i] != early[i]) return null
+        return early
+    }
+
     class QuietTracker(
         private val quietMs: Long = RELEASE_QUIET_MS,
         private val stuckMs: Long = STUCK_HEARING_MS,
