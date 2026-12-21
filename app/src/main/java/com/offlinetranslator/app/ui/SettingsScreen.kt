@@ -95,6 +95,7 @@ fun SettingsScreen(
     controller: ConversationController,
     onBack: () -> Unit,
     onOpenLicenses: (() -> Unit)? = null,
+    onOpenCaptureProbe: (() -> Unit)? = null,
 ) {
     val s = controller.settings
     val scope = rememberCoroutineScope()
@@ -268,6 +269,17 @@ fun SettingsScreen(
                             }
                         },
                     )
+                }
+                if (onOpenCaptureProbe != null) {
+                    RowDivider()
+                    SettingRow(
+                        title = "检测其他软件能不能被录",
+                        subtitle = "为视频、歌曲、语音消息实时字幕做准备：逐个试抖音、B站、网易云、微信语音等能不能录到声音",
+                        icon = Icons.Outlined.Layers,
+                        onClick = { saveAll(); onOpenCaptureProbe() },
+                    ) {
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = AppColors.TextDim)
+                    }
                 }
                 RowDivider()
                 SwitchRow(
