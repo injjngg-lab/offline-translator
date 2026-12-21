@@ -3,8 +3,6 @@ package com.offlinetranslator.app
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.offlinetranslator.app.core.ReleaseTail
-import com.offlinetranslator.app.core.ConversationController
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.core.MsgStatus
 import com.offlinetranslator.app.core.Side
@@ -60,6 +58,27 @@ class PushToTalkDeviceTest {
             p.edit().remove("autoDetect").commit()
             app.settings.autoDetect
         })
+        // 用户 12-22：默认不朗读、默认快速档
+        assertFalse("朗读默认应关", run {
+            val p = app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
+            val had = p.contains("speakEnabled"); val v = p.getBoolean("speakEnabled", false)
+            p.edit().remove("speakEnabled").commit()
+            app.settings.speakEnabled.also { if (had) p.edit().putBoolean("speakEnabled", v).commit() }
+        })
+        assertFalse("界面默认应是“自己用”单屏，不是面对面双屏", run {
+            val p = app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
+            val had = p.contains("flipPartner"); val v = p.getBoolean("flipPartner", false)
+            p.edit().remove("flipPartner").commit()
+            app.settings.flipPartner.also { if (had) p.edit().putBoolean("flipPartner", v).commit() }
+        })
+        assertEquals("松手后多录默认 0.2 秒", 0.2f, run {
+            val p = app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
+            val had = p.contains("pttTailSeconds"); val v = p.getFloat("pttTailSeconds", 0.2f)
+            p.edit().remove("pttTailSeconds").commit()
+            app.settings.pttTailSeconds.also { if (had) p.edit().putFloat("pttTailSeconds", v).commit() }
+        }, 0.001f)
+        assertEquals("默认档位应是快速档", com.offlinetranslator.app.core.QualityTier.STANDARD,
+            com.offlinetranslator.app.core.recommendedTier(app))
     }
 
     /**
@@ -72,6 +91,7 @@ class PushToTalkDeviceTest {
         setUpLangs()
         app.settings.autoDetect = false
         app.settings.speakEnabled = true
+        app.settings.pttTailSeconds = 0.2f
         val c = app.controller
         c.clear()
         val audio = OnDeviceTest.readWav16k(wav)
@@ -115,14 +135,16 @@ class PushToTalkDeviceTest {
             assertEquals("按着时停顿前后的话应并进同一个气泡（带前文一起识别翻译）", 1, added.size)
             assertTrue("并好后原文应比单段长", added[0].source.length > first.source.length)
 
-            // 松开：再录一小会儿后结束收音，压着的译文念出来
+            // 松开：按设置多录一小会儿（默认 0.2 秒）就结束收音（不等停顿判断），压着的译文念出来
             val t = System.currentTimeMillis()
             sc.onActivity { c.pressEnd(Side.PARTNER, 3000) }
             assertFalse(c.state.value.holding)
-            waitUntil(3000, "松开后结束收音") { c.state.value.activeSide == null }
-            log("松开到收音结束 ${System.currentTimeMillis() - t} ms（说话检测判断补录 ${c.lastReleaseTailMs} ms，-1=固定时长兜底）")
-            // D-003H：松手后按说话概率判断说完没有（模拟器麦克风是安静的，应很快判断说完，不靠兜底）
-            assertTrue("松手后补录应由说话检测判断（得到 ${c.lastReleaseTailMs}）", c.lastReleaseTailMs in 0..ReleaseTail.MAX_MS + 32)
+            // D-004H（用户 12-22“默认0.2秒，设置里可调”）：松手后按设置多录就结束收音，不做停顿判断
+            waitUntil(2000, "松开后结束收音") { c.state.value.activeSide == null }
+            val stopMs = System.currentTimeMillis() - t
+            log("松开到收音结束 $stopMs ms")
+            val tail = c.pttTailMs()
+            assertTrue("松手后应只多录约 $tail ms（得到 $stopMs ms）", stopMs in tail - 50..tail + 400)
             var spoke = false
             val end = System.currentTimeMillis() + 15_000
             while (System.currentTimeMillis() < end && !spoke) {
@@ -146,7 +168,7 @@ class PushToTalkDeviceTest {
             sc.onActivity { c.pressStart(Side.ME) }
             waitUntil(3000, "开始听") { c.state.value.activeSide == Side.ME }
             sc.onActivity { c.pressEnd(Side.ME, 120) }
-            Thread.sleep(ConversationController.PTT_TAIL_MS + 500)
+            Thread.sleep(750)
             assertEquals("短按后应继续听（点一下的方式）", Side.ME, c.state.value.activeSide)
             assertFalse(c.state.value.holding)
             var again = true
