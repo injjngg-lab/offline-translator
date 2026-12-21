@@ -1,10 +1,13 @@
 # D-012L 1b 实测确认：App 老挝安静门槛改成 22 dB（4e92ddd）后整链路真跑一遍，核对离线拼出来的数字
 # （30 dB：run 50591698268 + 补 COMET run 50623295924；门槛 0：run 50600825822）。
+# d012l-zh-w5ft1（12-21）：同配置换 W5 微调模型（svzh-ft1，Kaggle valid 耳语 5.9→2.5%、加噪耳语 26.4→6.3%、正常 1.06→0.86%）
 # d012l-zh-base（12-21）：普通话标准档原版 SenseVoice 五条件基线（含贴近小声、耳语），W5 微调模型出来后用同一配置加 asr_override=zh:standard=sv-zh-w5 ft_tag=svzh-ft1 比
 langs=zh
-label=d012l-zh-base
+label=d012l-zh-w5ft1
 shards=6
 limit_real=300
 comet=true
 conds=clean,phone,noisy,close,whisper
 mt_groups=clean,phone noisy,close whisper
+asr_override=zh:standard=sv-zh-w5
+ft_tag=svzh-ft1
