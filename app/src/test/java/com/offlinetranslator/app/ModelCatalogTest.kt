@@ -194,7 +194,7 @@ class ModelCatalogTest {
     fun packsForPairIncludeEverythingNeeded() {
         val ids = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.TH), "u").map { it.id }
         assertEquals("泰语默认用系统朗读，中文需要 Matcha；中文+泰语的自动模式要 Whisper 复核语种；中→泰普通对话用 VoxNexus（D-010L）",
-            listOf("vad", "asr-sensevoice", "asr-th-chaophraya", "asr-lid-whisper-base", "mt", "mt-vnx", "intimacy-ft", "intimacy-ft-asr1", "tts-zh"), ids)
+            listOf("vad", "asr-sensevoice", "asr-th-chaophraya", "asr-lid-whisper-base", "mt", "mt-vnx", "tts-zh"), ids)   // D-022：打分小模型默认不下载
         val zhEn = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u").map { it.id }
         assertTrue(zhEn.containsAll(listOf("vad", "asr-sensevoice", "mt", "tts-supertonic")))
         assertEquals("标准档中文 SenseVoice（也管自动判断语种）+ 英语 VoxNexus", listOf("asr-en-voxnexus", "asr-sensevoice"),
@@ -245,7 +245,7 @@ class ModelCatalogTest {
             for (a in Lang.entries) for (b in Lang.entries) {
                 if (a == b) continue
                 val ids = ModelCatalog.packsFor(listOf(a, b), "u", t).map { it.id }
-                assertEquals("$a-$b $t", Lang.VI == a || Lang.VI == b, p.id in ids)
+                assertEquals("$a-$b $t", ModelCatalog.AUTO_INTIMACY_TIER && (Lang.VI == a || Lang.VI == b), p.id in ids)
                 if (p.id in ids) {
                     val i = ids.indexOf(p.id)
                     assertEquals("$a-$b $t：紧跟在默认那份后面", ids.indexOf(ModelCatalog.INTIMACY_FT.id) + 1, i)
@@ -278,7 +278,7 @@ class ModelCatalogTest {
             for (a in Lang.entries) for (b in Lang.entries) {
                 if (a == b) continue
                 val ids = ModelCatalog.packsFor(listOf(a, b), "u", t).map { it.id }
-                assertEquals("$a-$b $t", a in listOf(Lang.ZH, Lang.TH, Lang.LO) || b in listOf(Lang.ZH, Lang.TH, Lang.LO), p.id in ids)
+                assertEquals("$a-$b $t", ModelCatalog.AUTO_INTIMACY_TIER && (a in listOf(Lang.ZH, Lang.TH, Lang.LO) || b in listOf(Lang.ZH, Lang.TH, Lang.LO)), p.id in ids)
                 if (p.id in ids) {
                     val i = ids.indexOf(p.id)
                     assertTrue("$a-$b $t：应排在默认那份之后", i > ids.indexOf(ModelCatalog.INTIMACY_FT.id))

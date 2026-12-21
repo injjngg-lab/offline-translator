@@ -420,8 +420,16 @@ object ModelCatalog {
     /** 全部打分模型包（ContextScorerLoader 按 GGUF 文件名找包；DownloadCenter 下载完后触发加载） */
     val INTIMACY_PACKS get() = listOf(INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR)
 
-    /** 这组语言要下载的打分模型包：默认那份所有组合都要；越南语专用那份只在含越南语时要；中文/泰语那份只在含中文或泰语时要 */
+    /**
+     * 自动进入成人语境的“自动档”（热度 + 打分小模型）现在 App 两档都不用（D-021 亲密模式开关：关 = 只认本句明确成人话，开 = 从第一句起成人语境），
+     * 所以默认不下载打分模型（省 130–430 MB 下载、启动加载和内存，D-022 提速项）。以后要自动档时把这个开关打开即可；
+     * 包仍留在“全部模型”里可手动下载，下载了照样加载（DownloadCenter → ContextScorerLoader）。
+     */
+    const val AUTO_INTIMACY_TIER = false
+
+    /** 这组语言要下载的打分模型包（只在 [AUTO_INTIMACY_TIER] 开着时）：默认那份所有组合都要；越南语专用那份只在含越南语时要；中文/泰语/老挝那份只在含这三语时要 */
     fun intimacyPacksFor(langs: Collection<Lang>): List<ModelPack> = buildList {
+        if (!AUTO_INTIMACY_TIER) return@buildList
         add(INTIMACY_FT)
         if (Lang.VI in langs) add(INTIMACY_FT_JAVI)
         if (Lang.ZH in langs || Lang.TH in langs || Lang.LO in langs) add(INTIMACY_FT_ASR)
