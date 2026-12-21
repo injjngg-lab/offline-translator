@@ -6,6 +6,8 @@ name: Kaggle 显卡训练
 on:
   push:
     paths: [ 'tests/kaggle/run-train.txt' ]
+    # 合并进主开发分支时触发文件也跟着变，会把上次的训练再推一遍（12-21 PR #50 合并时差点重跑 en110-r2）→ 主线不触发
+    branches-ignore: [ 'claude/project-thread-v3ymza', 'main' ]
   workflow_dispatch:
 
 permissions: { contents: write }
