@@ -740,5 +740,11 @@
  "深": "Đậm",
  "浅一点能看清后面的画面，深一点字更清楚": "Nhạt hơn để thấy hình phía sau, đậm hơn để chữ rõ hơn",
  "同时显示原文": "Hiện cả văn bản gốc",
- "关掉就只显示翻译后的字幕": "Tắt để chỉ hiện phụ đề đã dịch"
+ "关掉就只显示翻译后的字幕": "Tắt để chỉ hiện phụ đề đã dịch",
+ "放歌想直接看歌词：设置 → 视频/歌曲实时字幕 → 放歌时直接显示歌词": "Muốn xem lời bài hát? Cài đặt → Phụ đề trực tiếp cho video/bài hát → Hiện lời khi phát nhạc",
+ "放歌时直接显示歌词": "Hiện lời khi phát nhạc",
+ "有网时按歌名去公开歌词库查，比听歌识别准，并跟着播放进度走；只发送歌名、歌手和时长。查不到就照常听声音识别": "Khi có mạng, tra lời bài hát trong thư viện lời công khai theo tên bài, chính xác hơn nhận dạng giọng hát và chạy theo tiến độ phát; chỉ gửi tên bài, ca sĩ và thời lượng. Không tìm thấy thì vẫn nghe và nhận dạng như thường",
+ "允许读取正在播放的歌": "Cho phép đọc bài đang phát",
+ "在系统页面里打开本应用的“通知使用权”，用来知道在放哪首歌、放到第几秒；不读也不保存通知内容": "Trong trang hệ thống, bật “Quyền truy cập thông báo” cho ứng dụng này để biết bài nào đang phát và phát tới đâu; không đọc và không lưu nội dung thông báo",
+ "去开启": "Bật"
 }

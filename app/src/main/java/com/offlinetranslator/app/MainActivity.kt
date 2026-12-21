@@ -206,8 +206,16 @@ class MainActivity : ComponentActivity() {
                 toast(tr("请打开“显示在其他应用上层”，返回后字幕会自动开始"))
             com.offlinetranslator.app.media.CaptionLauncher.Result.ALREADY_ON -> toast(tr("字幕已经开着：点字幕右上角 × 关掉"))
             com.offlinetranslator.app.media.CaptionLauncher.Result.UNSUPPORTED -> toast(tr("这台手机系统版本太低（需要安卓 10 以上），不能录其他软件的声音"))
-            com.offlinetranslator.app.media.CaptionLauncher.Result.STARTED ->
-                toast(tr("在系统框里点“开始”，然后去播放视频或歌曲，字幕会浮在上面"))
+            com.offlinetranslator.app.media.CaptionLauncher.Result.STARTED -> {
+                val prefs = getSharedPreferences(com.offlinetranslator.app.media.CaptionOverlay.PREFS, MODE_PRIVATE)
+                val hint = prefs.getBoolean(com.offlinetranslator.app.media.CaptionOverlay.KEY_LYRICS, true) &&
+                    !prefs.getBoolean(com.offlinetranslator.app.media.CaptionOverlay.KEY_LYRICS_HINTED, false) &&
+                    !com.offlinetranslator.app.media.NowPlaying.hasAccess(this)
+                if (hint) prefs.edit().putBoolean(com.offlinetranslator.app.media.CaptionOverlay.KEY_LYRICS_HINTED, true).apply()
+                // 第一次顺带提一句歌词功能（只提一次，不打断）
+                toast(tr("在系统框里点“开始”，然后去播放视频或歌曲，字幕会浮在上面") +
+                    if (hint) "\n" + tr("放歌想直接看歌词：设置 → 视频/歌曲实时字幕 → 放歌时直接显示歌词") else "")
+            }
         }
     }
 

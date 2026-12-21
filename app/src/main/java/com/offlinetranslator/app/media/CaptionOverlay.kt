@@ -163,5 +163,9 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
         const val KEY_SIZE = "textSize"
         const val KEY_BG = "bgAlpha"
         const val KEY_SHOW_SRC = "showSource"
+        /** V3a：放歌时优先用歌词库（默认开；还要“读取通知”权限才生效） */
+        const val KEY_LYRICS = "lyrics"
+        /** 提示过“可开歌词”就不再提示 */
+        const val KEY_LYRICS_HINTED = "lyricsHinted"
     }
 }

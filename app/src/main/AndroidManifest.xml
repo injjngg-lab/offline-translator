@@ -119,6 +119,16 @@
             android:name=".media.CaptureService"
             android:exported="false"
             android:foregroundServiceType="mediaProjection" />
+        <!-- 歌曲字幕（R55 V3a）：只为知道别的软件正在放哪首歌、放到第几秒；不读也不存通知内容 -->
+        <service
+            android:name=".media.MediaListener"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
         <activity
             android:name=".media.ProjectionRequestActivity"
             android:exported="false"

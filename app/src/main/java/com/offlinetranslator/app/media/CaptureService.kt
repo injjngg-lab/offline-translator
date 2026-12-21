@@ -26,6 +26,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -50,6 +54,7 @@ class CaptureService : Service() {
     @Volatile private var engine: CaptionEngine? = null
     private var overlay: CaptionOverlay? = null
     private var uiScope: CoroutineScope? = null
+    private var lyric: LyricCaption? = null
     private var captionMode = false
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -99,14 +104,22 @@ class CaptureService : Service() {
         if (!ov.show()) { fail(tr("没有“显示在其他应用上层”的权限")); return false }
         val e = CaptionEngine(controller, vad, spoken = controller.settings.partnerLang, target = controller.settings.myLang)
         val sc = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-        sc.launch { e.view.collect { ov.render(it); _captionView.value = it } }
-        engine = e; overlay = ov; uiScope = sc
+        // V3a：放歌时有歌词就按进度显示歌词（没给“读取通知”权限、没网、没查到都照旧听声音识别）
+        val prefs = getSharedPreferences(CaptionOverlay.PREFS, MODE_PRIVATE)
+        val lc = if (prefs.getBoolean(CaptionOverlay.KEY_LYRICS, true)) LyricCaption(this, controller, controller.settings.myLang, sc) else null
+        if (lc != null) sc.launch { while (isActive) { runCatching { lc.tick() }.onFailure { Log.w(TAG, "歌词模式出错", it) }; delay(LYRIC_TICK_MS) } }
+        sc.launch {
+            combine(e.view, lc?.view ?: flowOf(null)) { ev, lv -> e.paused = lv != null; lv ?: ev }
+                .collect { ov.render(it); _captionView.value = it }
+        }
+        engine = e; overlay = ov; uiScope = sc; lyric = lc
         runCatching { getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, build(tr("实时字幕中：{0} → {1}", controller.settings.partnerLang.label, controller.settings.myLang.label))) }
         Log.i(TAG, "字幕模式已启动 ${controller.settings.partnerLang} → ${controller.settings.myLang}")
         return true
     }
 
     private fun stopCaption() {
+        lyric?.close(); lyric = null
         uiScope?.cancel(); uiScope = null
         overlay?.hide(); overlay = null
         engine?.close(); engine = null
@@ -239,6 +252,7 @@ class CaptureService : Service() {
         const val EXTRA_DATA = "data"
         const val EXTRA_EXCLUDE_SELF = "excludeSelf"
         const val EXTRA_CAPTION = "caption"
+        private const val LYRIC_TICK_MS = 400L
 
         private val _state = MutableStateFlow(State())
         val state: StateFlow<State> = _state

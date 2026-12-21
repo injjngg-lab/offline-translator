@@ -1045,5 +1045,29 @@ private fun CaptionSettings(context: android.content.Context) {
             subtitle = tr("关掉就只显示翻译后的字幕"),
             onCheckedChange = { src = it; prefs.edit().putBoolean(com.offlinetranslator.app.media.CaptionOverlay.KEY_SHOW_SRC, it).apply() },
         )
+        RowDivider()
+        // V3a：放歌时直接显示歌词（要联网 + “读取通知”权限，才知道在放哪首、放到哪）
+        var lyrics by remember { mutableStateOf(prefs.getBoolean(com.offlinetranslator.app.media.CaptionOverlay.KEY_LYRICS, true)) }
+        var access by remember { mutableStateOf(com.offlinetranslator.app.media.NowPlaying.hasAccess(context)) }
+        androidx.compose.runtime.LaunchedEffect(Unit) {
+            while (true) { access = com.offlinetranslator.app.media.NowPlaying.hasAccess(context); kotlinx.coroutines.delay(1000) }
+        }
+        SwitchRow(
+            title = tr("放歌时直接显示歌词"), checked = lyrics,
+            subtitle = tr("有网时按歌名去公开歌词库查，比听歌识别准，并跟着播放进度走；只发送歌名、歌手和时长。查不到就照常听声音识别"),
+            onCheckedChange = {
+                lyrics = it; prefs.edit().putBoolean(com.offlinetranslator.app.media.CaptionOverlay.KEY_LYRICS, it).apply()
+                if (it && !access) com.offlinetranslator.app.media.NowPlaying.openAccessSettings(context)
+            },
+        )
+        if (lyrics && !access) {
+            RowDivider()
+            SettingRow(
+                title = tr("允许读取正在播放的歌"),
+                subtitle = tr("在系统页面里打开本应用的“通知使用权”，用来知道在放哪首歌、放到第几秒；不读也不保存通知内容"),
+                onClick = { com.offlinetranslator.app.media.NowPlaying.openAccessSettings(context) },
+                trailing = { Text(tr("去开启"), color = AppColors.Primary, fontSize = AppType.caption) },
+            )
+        }
     }
 }

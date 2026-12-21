@@ -96,9 +96,26 @@ class CaptionEngine(
         scope.launch { for (seg in finals) finalize(seg) }
     }
 
+    /**
+     * 歌词模式（V3a）接管时暂停听声音识别（省电，也不和歌词抢着显示）；恢复时从头检测说话，不接着旧的半段。
+     */
+    @Volatile var paused = false
+        set(v) {
+            if (field == v) return
+            field = v
+            resetPending = true
+            if (v) _view.value = _view.value.copy(grayStable = "", grayTail = "", grayTranslation = "")
+        }
+    @Volatile private var resetPending = false
+
     /** 内录线程：16 kHz 单声道 16 位 */
     fun feed(pcm: ShortArray, n: Int) {
-        if (closed) return
+        if (closed || paused) return
+        if (resetPending) {
+            resetPending = false
+            openN = 0; speaking = false; vadFill = 0
+            runCatching { vad.reset() }
+        }
         for (i in 0 until n) {
             val f = pcm[i] / 32768f
             vadBuf[vadFill++] = f
