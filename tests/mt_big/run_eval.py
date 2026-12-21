@@ -99,6 +99,9 @@ def select(argv):
     if "--pick" in argv:   # 方向:类别 列表，如 en-zh:normal,lo-zh:adult（全量复核只跑要定路由的那几块）
         pk = {tuple(x.split(":")) for x in argv[argv.index("--pick") + 1].split(",") if x}
         cases = [c for c in cases if (c["d"], c["kind"]) in pk]
+    if "--src" in argv:   # orig = 只要原创句（有 must 判分），subs = 只要字幕句
+        want = argv[argv.index("--src") + 1]
+        cases = [c for c in cases if c["set"].startswith("subs") == (want == "subs")]
     if "--shard" in argv:
         i, n = map(int, argv[argv.index("--shard") + 1].split("/"))
         cases = [c for k, c in enumerate(cases) if k % n == i - 1]
