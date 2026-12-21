@@ -219,21 +219,16 @@ def fetch_aishell1(hours, dev_n=300):
                 yield m.name, tf.extractfile(m).read()
 
     with tarfile.open(fileobj=stream("data_aishell.tgz"), mode="r|gz") as tf:
+        # 12-21 smoke5 踩坑：参考文本排在包的最后（wav 读完才读到），所以先按小时数存音频，读完整个包再按参考过滤
         for name, data in wavs(tf):
             parts = name.split("/")
             split = parts[-3] if len(parts) >= 3 else ""
             stem = Path(name).stem
-            if stem not in tr or split not in ("train", "dev"):
-                if split == "test" and len(dev) >= dev_n and h >= hours * 3600:
-                    break
+            if split not in ("train", "dev"):
                 continue
             if split == "train" and h >= hours * 3600:
-                if len(dev) >= dev_n:
-                    break
                 continue
             if split == "dev" and len(dev) >= dev_n:
-                if h >= hours * 3600:
-                    break
                 continue
             x, sr = sf.read(io.BytesIO(data), dtype="float32")
             if sr != SR:
@@ -244,7 +239,7 @@ def fetch_aishell1(hours, dev_n=300):
             p = A1 / f"{stem}.flac"
             sf.write(p, x, SR, format="FLAC")
             row = {"key": f"a1-{stem}", "stem": stem, "style": "normal", "spk": parts[-2], "split": split,
-                   "text_ref": tr[stem], "text_punc": tr[stem], "path": str(p), "abs": str(p), "dur": round(dur, 2)}
+                   "path": str(p), "abs": str(p), "dur": round(dur, 2)}
             if split == "train":
                 train.append(row)
                 h += dur
@@ -252,6 +247,16 @@ def fetch_aishell1(hours, dev_n=300):
                     log("AISHELL-1 train", len(train), round(h / 3600, 1), "小时")
             else:
                 dev.append(row)
+    def fill(rows):
+        out = []
+        for r in rows:
+            t = tr.get(r["stem"])
+            if t:
+                r["text_ref"] = r["text_punc"] = t
+                out.append(r)
+        return out
+    train, dev = fill(train), fill(dev)
+    h = sum(r["dur"] for r in train)
     log("AISHELL-1", len(train), "句", round(h / 3600, 1), "小时；dev", len(dev))
     return train, dev
 

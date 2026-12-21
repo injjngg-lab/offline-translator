@@ -8,10 +8,12 @@
 # 第 5 次（ft2 冒烟，svzh-smoke4）：同上改法再冒烟；原第 4 次说明：混 AISHELL-1 通用普通话 + 冻结 tp_encoders/ctc/embed + 学习率 2e-5 + 只训 1 轮；笔记本里加 AISHELL-1 dev 通用评测
 # 第 5 次结果（smoke4，run 50821638124）：curl 镜像通了（openslr.elda.org），但 AISHELL-1 参考 0 句——参考文本在 data_aishell.tgz 开头不在 resource 包；训练没起来——hydra 把 freeze_param 里的逗号当成扫参 → 参考改从同一个包读、freeze_param 加引号
 # 第 6 次（ft2 冒烟，svzh-smoke5）：同上修好再冒烟
+# 第 6 次结果（smoke5，run 50831339922）：冻结生效（530 个参数）、训练导出评测都通（48.7 分钟）；但 AISHELL-1 仍 0 句——参考文本在包的最后（34 分钟才读到）→ 改成先存音频、读完再按参考过滤
+# 第 7 次（ft2 冒烟，svzh-smoke6）：同上修好再冒烟
 # 原第 2 次参数：W5 普通话 SenseVoice 耳语微调冒烟（600 句、训 15 分钟、导出 int8、valid 上和原版比）
 script=tests/kaggle/ft_sensevoice_zh.py
 slug=ot-ft-zh
-tag=svzh-smoke5
+tag=svzh-smoke6
 datasets=ot-aishell6-w5
 mode=run
 wait=120
