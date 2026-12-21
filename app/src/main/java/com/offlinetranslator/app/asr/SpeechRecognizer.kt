@@ -106,10 +106,12 @@ class SpeechRecognizer(
             return if (snr >= ModelCatalog.ZH_HIGH_QUIET_SNR_DB) ModelCatalog.ASR_SENSEVOICE else pack
         }
         if (lang != Lang.EN || tier() != QualityTier.STANDARD || pack.id != ModelCatalog.ASR_EN_VNX.id) return pack
-        if (!models.isInstalled(ModelCatalog.ASR_SENSEVOICE)) return pack
+        // D-002E：很吵时换 Parakeet Unified 0.6B（真人嘈杂 41.2% vs SenseVoice 46.8%），没下载就还是 SenseVoice
+        val noisy = ModelCatalog.noisyEnPack(models::isInstalled)
+        if (!models.isInstalled(noisy)) return pack
         val mode = enAsrMode()
         val snr = if (mode == ModelCatalog.EnAsrMode.AUTO) AudioSnr.estimate(orig) else null
-        return if (ModelCatalog.useEnFast(mode, snr)) pack else ModelCatalog.ASR_SENSEVOICE
+        return if (ModelCatalog.useEnFast(mode, snr)) pack else noisy
     }
 
     private fun recognizeGated(lang: Lang, orig: FloatArray, x: FloatArray): String {
@@ -246,6 +248,10 @@ class SpeechRecognizer(
     @Synchronized
     fun preload(lang: Lang) {
         runCatching { recognizerFor(effectivePackFor(lang)) }
+        // D-002E 提速：英语标准档的抗噪模型（Parakeet Unified 0.6B，加载要一两秒）也提前加载，吵的地方第一句不用等
+        if (lang == Lang.EN && tier() == QualityTier.STANDARD && models.isInstalled(ModelCatalog.ASR_EN_UNIFIED)) {
+            runCatching { recognizerFor(ModelCatalog.ASR_EN_UNIFIED) }
+        }
     }
 
     /** 自动模式预加载：除两种语言各自的模型外，还要加载负责判断语种的 SenseVoice */

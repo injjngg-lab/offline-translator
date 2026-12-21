@@ -52,11 +52,13 @@ def model_url(name):
 
 
 # 英语标准档 D-010L：默认“自动”= 够安静用 VoxNexus-en（App: ModelCatalog.ASR_EN_VNX，model-mirror 转存；这里从 HF 带 HF_TOKEN 下，
-# 同一份文件），很吵用 SenseVoice（见下面 QUIET_TIER 的 ("en", "standard")，App: ModelCatalog.useEnFast / EN_FAST_MIN_SNR_DB）
+# 同一份文件），很吵用抗噪模型（见下面 QUIET_TIER 的 ("en", "standard")，App: ModelCatalog.useEnFast / EN_FAST_MIN_SNR_DB）。
+# D-002E：抗噪模型从 SenseVoice 换成 Parakeet Unified 0.6B（App: ModelCatalog.ASR_EN_UNIFIED / noisyEnPack），高质量档英语也用它（原 v2）。
+M_PK_UNIFIED_EN = "pk-unified-en"
 ASR_PACKS = {
-    "standard": {"zh": M_SENSEVOICE, "en": M_SENSEVOICE, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
+    "standard": {"zh": M_SENSEVOICE, "en": M_PK_UNIFIED_EN, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
                  "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": M_ZIP_TH},
-    "high": {"zh": M_QWEN3_ASR, "en": M_PARAKEET_EN, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
+    "high": {"zh": M_QWEN3_ASR, "en": M_PK_UNIFIED_EN, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
              "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": M_ZIP_TH},
 }
 # 实验用：E2E_ASR_OVERRIDE="lo:omni300-laoft,…" 临时把某语言两档识别换成 speech-e2e release 里的候选包
@@ -88,7 +90,7 @@ QUIET_SNR_DB = 30.0
 # D-010L：安静时换模型按档位、按语言给门槛。QUIET_TIER[(语言, 档位)] = (安静时用的包, 门槛 dB)；
 # 老挝语两档都按上面的 QUIET_PACKS（30 dB）；实验用 E2E_QUIET="en:standard=voxnexus-en@25"（只换这一档，录音安静时才用）。
 QUIET_TIER = {(l, t): (p, QUIET_SNR_DB) for l, p in QUIET_PACKS.items() for t in ("standard", "high")}
-EN_FAST_MIN_SNR_DB = 12.0   # App: ModelCatalog.EN_FAST_MIN_SNR_DB（d010l-en-auto 扫门槛定）
+EN_FAST_MIN_SNR_DB = 30.0   # App: ModelCatalog.EN_FAST_MIN_SNR_DB（D-002E d002e-unified 重扫：抗噪模型换 Unified 后只有很安静才走 VoxNexus）
 if os.environ.get("E2E_EN_FAST", "auto") == "auto":
     QUIET_TIER[("en", "standard")] = ("voxnexus-en", EN_FAST_MIN_SNR_DB)
 # D-011L：普通话高质量档 Qwen3-ASR（每种条件都比 SenseVoice 准，慢 6.5 倍），录音安静（≥25 dB）时用 SenseVoice 省时间
