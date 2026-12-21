@@ -46,6 +46,8 @@ def model_url(name):
     HF 候选返回 hf:<仓库/子目录>（工作流用 hims_asr.fetch_hf 带 HF_TOKEN 下载）"""
     if name in HF_CANDS:
         return "hf:" + HF_CANDS[name]
+    if name.startswith("sv-"):   # D-012L W5：Kaggle 微调的 SenseVoice（kaggle-train-zh.yml 传到 release kaggle-ft，文件名 <产物名>-<包名>）
+        return f"{E2E_RELEASE.rsplit('/', 1)[0]}/kaggle-ft/{os.environ.get('E2E_FT_TAG', 'svzh-ft1')}-{name}.tar.bz2"
     if name in (M_CHAOPHRAYA_TH, M_INDIC_HI) or name in OMNI_CANDS:
         return f"{E2E_RELEASE}/asr-{name}.tar.bz2"
     return f"{K2_ASR}/{name}.tar.bz2"
@@ -86,7 +88,7 @@ for _kv in filter(None, os.environ.get("E2E_ASR_OVERRIDE", "").split(",")):
 # App 同款：ModelCatalog.ASR_LO_QUIET + SpeechRecognizer.recognize（AudioSnr.estimate）。E2E_LO_QUIET=0 关掉（对照用）。
 M_OMNI_LO = "omni300-laoft"
 QUIET_PACKS = {"lo": M_OMNI_LO} if os.environ.get("E2E_LO_QUIET", "1") != "0" else {}
-QUIET_SNR_DB = 30.0
+QUIET_SNR_DB = 22.0   # D-012L 30→22（贴近小声 22–30 dB 以前走错模型；App: ModelCatalog.QUIET_SNR_DB）
 # D-010L：安静时换模型按档位、按语言给门槛。QUIET_TIER[(语言, 档位)] = (安静时用的包, 门槛 dB)；
 # 老挝语两档都按上面的 QUIET_PACKS（30 dB）；实验用 E2E_QUIET="en:standard=voxnexus-en@25"（只换这一档，录音安静时才用）。
 QUIET_TIER = {(l, t): (p, QUIET_SNR_DB) for l, p in QUIET_PACKS.items() for t in ("standard", "high")}
@@ -144,7 +146,7 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None):
     import sherpa_onnx as so
     name = d.name
     tok = _f(d, "tokens.txt", required=False)
-    if name == M_SENSEVOICE:
+    if name == M_SENSEVOICE or name.startswith("sv-"):   # sv-*：自己微调的 SenseVoice（W5），加载方式同原版
         return so.OfflineRecognizer.from_sense_voice(model=_f(d, "model*.onnx"), tokens=tok, language="auto",
                                                      use_itn=True, num_threads=threads)
     if name in (M_PARAKEET_EN, M_HAAS_JA) or name in NEMO_HF_CANDS:
@@ -213,6 +215,58 @@ def estimate_snr(x, frame=400):
     e = (np.asarray(x[:n * frame], dtype=np.float64).reshape(n, frame) ** 2).mean(axis=1) + 1e-10
     lo, hi = np.percentile(e, 10), np.percentile(e, 90)
     return round(float(10 * np.log10(hi / lo)), 2)
+
+
+def estimate_levels(x, frame=400):
+    """D-012L（W2/1b）：分开估说话电平和底噪（dBFS，帧能量第 90 / 第 10 百分位）。
+    贴着手机小声说时信噪比只有 22–30 dB（话轻），但底噪本身很低，和外放/嘈杂（底噪高）不是一回事；
+    扫“按底噪判断安静”的规则用。返回 (说话电平, 底噪)，帧不够返回 None。"""
+    import numpy as np
+    n = len(x) // frame
+    if n < 5:
+        return None
+    e = (np.asarray(x[:n * frame], dtype=np.float64).reshape(n, frame) ** 2).mean(axis=1) + 1e-10
+    lo, hi = np.percentile(e, 10), np.percentile(e, 90)
+    return round(float(10 * np.log10(hi)), 2), round(float(10 * np.log10(lo)), 2)
+
+
+def voiced_ratio(x, frame=512, hop=256, lo_lag=40, hi_lag=200, rel_db=25.0, thr=0.45, lp=None, band=False):
+    """D-012L（W3）：说话部分里有音高（声带振动）的帧占比。耳语声带不振动，占比很低；正常说话（含外放/嘈杂）高。
+    帧 32 ms、跳 16 ms；说话帧 = 帧能量不低于最响 10% 帧能量减 rel_db；有音高 = 去均值后归一化自相关
+    在 80–400 Hz（滞后 40–200 点）的最大值 ≥ thr。说话帧不到 5 个返回 None。"""
+    import numpy as np
+    x = np.asarray(x, dtype=np.float64)
+    xf = x
+    if lp:   # 真耳语共振峰窄、自相关在 80–400 Hz 滞后上也会有峰（误当成有音高）→ 先低通到基频带再算
+        from scipy import signal
+        xf = signal.sosfilt(signal.butter(4, lp, btype="low", fs=SR, output="sos"), x)
+    n = 1 + (len(x) - frame) // hop if len(x) >= frame else 0
+    if n < 5:
+        return None
+    idx = np.arange(frame)[None, :] + hop * np.arange(n)[:, None]
+    F0 = x[idx]
+    F0 = F0 - F0.mean(axis=1, keepdims=True)
+    e = (F0 ** 2).mean(axis=1) + 1e-12
+    top = np.percentile(e, 90)
+    sp = e >= top * 10 ** (-rel_db / 10)   # 说话帧按全频带能量选
+    if sp.sum() < 5:
+        return None
+    F = xf[idx]
+    F = F - F.mean(axis=1, keepdims=True)
+    if band:   # 只看基频带能量占全频带的比例（耳语没有基频，低频能量少）
+        eb = (F[sp] ** 2).mean(axis=1) / e[sp]
+        return round(float(np.median(eb)), 4)
+    voiced = 0
+    for f in F[sp]:
+        r0 = float(f @ f) + 1e-12
+        best = 0.0
+        for L in range(lo_lag, hi_lag + 1):
+            a, b = f[:-L], f[L:]
+            c = float(a @ b) / (np.sqrt(float(a @ a) * float(b @ b)) + 1e-12)
+            if c > best:
+                best = c
+        voiced += best >= thr
+    return round(voiced / int(sp.sum()), 3)
 
 
 def quiet_pack(lang, x, tier="standard"):
