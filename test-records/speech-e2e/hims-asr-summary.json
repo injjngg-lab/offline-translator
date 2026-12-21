@@ -3109,6 +3109,81 @@
    "wrong_script": 0,
    "wrong_script_detail": {}
   },
+  "pk110m-ft-r2-en": {
+   "daily": 24.83,
+   "daily_corpora": [
+    "chime6",
+    "edacc",
+    "sbcsae"
+   ],
+   "wer": 19.93,
+   "cer": 13.02,
+   "macro_wer": 20.45,
+   "rtf": 0.033,
+   "size_mb": 136.5,
+   "load_s": 0.96,
+   "n": 1000,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 6.96,
+     "cer": 3.81
+    },
+    "ami_ihm": {
+     "wer": 20.52,
+     "cer": 11.66
+    },
+    "chime6": {
+     "wer": 28.69,
+     "cer": 20.43
+    },
+    "covost_en_zh": {
+     "wer": 11.25,
+     "cer": 6.94
+    },
+    "earnings22": {
+     "wer": 22.14,
+     "cer": 16.71
+    },
+    "edacc": {
+     "wer": 25.67,
+     "cer": 19.3
+    },
+    "nigerian_en": {
+     "wer": 28.35,
+     "cer": 17.74
+    },
+    "peoples_speech": {
+     "wer": 14.14,
+     "cer": 9.19
+    },
+    "sbcsae": {
+     "wer": 27.44,
+     "cer": 17.81
+    },
+    "svarah": {
+     "wer": 19.31,
+     "cer": 12.22
+    }
+   },
+   "relaxed_wer": 16.14,
+   "relaxed_per_corpus": {
+    "fleurs": 4.69,
+    "ami_ihm": 14.7,
+    "chime6": 24.62,
+    "covost_en_zh": 10.82,
+    "earnings22": 12.93,
+    "edacc": 23.37,
+    "nigerian_en": 26.75,
+    "peoples_speech": 12.11,
+    "sbcsae": 26.49,
+    "svarah": 12.15
+   },
+   "empty": 4,
+   "del_rate": 6.88,
+   "ins_rate": 3.42,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
   "pk110m-nemo-en": {
    "daily": 25.86,
    "daily_corpora": [
@@ -4654,6 +4729,16 @@
    "noisy_5": 57.15,
    "noisy_0": 90.41,
    "rtf": 0.1051
+  },
+  "pk110m-ft-r2-en": {
+   "clean": 19.93,
+   "phone": 38.28,
+   "noisy": 51.3,
+   "noisy_20": 30.34,
+   "noisy_10": 45.88,
+   "noisy_5": 55.58,
+   "noisy_0": 75.21,
+   "rtf": 0.0321
   },
   "pk110m-nemo-en": {
    "clean": 20.12,
