@@ -388,7 +388,7 @@ class OfflineTranslator(
         val out = VnxBridge.nativeTranslate(v, SpokenNumbers.normalize(piece, from), from.code, to.code) { onText(it) }?.trim()   // 同 buildPrompt：口语时间数字先改成阿拉伯数字
         if (out == null || unusable(out, piece)) return null
         lastModel = vnxPath?.let { File(it).name.removeSuffix(".gguf") }
-        return out
+        return plainVnx(out, from, to, adult)
     }
 
     /**
@@ -829,6 +829,18 @@ class OfflineTranslator(
             val rest = out.replace(TEMPLATE_TOKEN, "").replace(INVISIBLE, "")
             return rest.none { it.isLetterOrDigit() }
         }
+
+        /**
+         * D-022：成人口语微调版（VoxNexus-MT 0.6B，vnxadult-r1）在普通句里会把“我爸/爸爸”翻成 daddy（4 万句全量里中→英普通句 6/5200），
+         * 这是成人向外溢（R52★ 非亲密模式普通句不进成人向）。不在成人语境时，中→英译文里独立的 daddy 改回 dad；
+         * 成人语境（情侣昵称）照旧。和 tests/adult_dialogue/prompts.py 的 vnx_plain 一致。
+         */
+        fun plainVnx(out: String, from: Lang, to: Lang, adult: Boolean): String {
+            if (adult || from != Lang.ZH || to != Lang.EN) return out
+            return DADDY.replace(out) { m -> if (m.value[0] == 'D') "Dad" else "dad" }
+        }
+
+        private val DADDY = Regex("(?<![A-Za-z])[Dd]addy(?![A-Za-z])")
 
         private val TEMPLATE_TOKEN = Regex("<[^<>\\n]{0,24}>")
         private val INVISIBLE = Regex("[\\u200b-\\u200f\\ufeff]")

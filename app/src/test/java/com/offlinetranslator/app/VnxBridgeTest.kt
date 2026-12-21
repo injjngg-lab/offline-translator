@@ -2,6 +2,7 @@ package com.offlinetranslator.app
 
 import com.offlinetranslator.app.model.ModelCatalog
 import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.mt.OfflineTranslator
 import com.offlinetranslator.app.mt.VnxBridge
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -28,5 +29,15 @@ class VnxBridgeTest {
         val packs = ModelCatalog.mtExtraPacksFor(listOf(Lang.ZH, Lang.EN)).map { it.id }
         assertEquals(ModelCatalog.VNX_PUBLISHED, ModelCatalog.MT_VNX.id in packs)
         assertFalse(ModelCatalog.MT_VNX.id in ModelCatalog.mtExtraPacksFor(listOf(Lang.ZH, Lang.JA)).map { it.id })
+    }
+
+    /** D-022：成人微调版在普通句把“我爸”翻成 daddy 是外溢，非成人语境中→英改回 dad；成人语境和别的方向不动 */
+    @Test
+    fun plainDaddyOnlyOutsideAdultZhEn() {
+        assertEquals("My dad will come to see me tomorrow.", OfflineTranslator.plainVnx("My daddy will come to see me tomorrow.", Lang.ZH, Lang.EN, adult = false))
+        assertEquals("Dad, what got you so fancy?", OfflineTranslator.plainVnx("Daddy, what got you so fancy?", Lang.ZH, Lang.EN, adult = false))
+        assertEquals("Yes daddy.", OfflineTranslator.plainVnx("Yes daddy.", Lang.ZH, Lang.EN, adult = true))
+        assertEquals("daddy issues", OfflineTranslator.plainVnx("daddy issues", Lang.EN, Lang.ZH, adult = false))
+        assertEquals("Granddaddy", OfflineTranslator.plainVnx("Granddaddy", Lang.ZH, Lang.EN, adult = false))
     }
 }

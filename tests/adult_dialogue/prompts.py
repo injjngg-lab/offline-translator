@@ -110,6 +110,17 @@ def milmmt_prompt(text, src, tgt):
     return f"Translate this from {sn} to {tn}:\n{sn}: {spoken_numbers.normalize(text, src)}\n{tn}:"
 
 
+_DADDY = re.compile(r"(?<![A-Za-z])[Dd]addy(?![A-Za-z])")
+
+
+def vnx_plain(out, src_lang, tgt_lang, adult):
+    """D-022：快速档成人微调版不在成人语境时，中→英译文里独立的 daddy 改回 dad（普通句“我爸”被翻成 daddy 是成人向外溢，R52★）。
+    和 App OfflineTranslator.plainVnx 一致。"""
+    if adult or src_lang != "zh" or tgt_lang != "en":
+        return out
+    return _DADDY.sub(lambda m: "Dad" if m.group(0)[0] == "D" else "dad", out)
+
+
 def unusable(out, src):
     """译文不能用：空的、和原文一样，或只有对话模板记号/零宽字符（App: OfflineTranslator.unusable，老挝语专用模型这样时换混元重翻）"""
     if not out.strip() or out.strip() == src.strip():

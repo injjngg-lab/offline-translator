@@ -140,7 +140,8 @@ def run_vnx(cli, gguf, cases, threads):
         assert len(o) == len(its), (s, t, len(o), len(its), p.stderr[-2000:])
         dt = (time.time() - t0) * 1000 / len(its)
         for (n, _), y in zip(its, o):
-            out[n] = (y.strip(), dt)
+            c, _, _ = items[n]
+            out[n] = (P.vnx_plain(y.strip(), s, t, plan(c)[0]), dt)   # App 规则：非成人语境中→英 daddy→dad（D-022）
     return out, items
 
 
