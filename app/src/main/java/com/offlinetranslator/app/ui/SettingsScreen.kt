@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.ui
 
+import com.offlinetranslator.app.model.ModelCatalog
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -27,7 +28,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.BatterySaver
 import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.FavoriteBorder
@@ -119,11 +122,19 @@ fun SettingsScreen(
     var speak by remember { mutableStateOf(s.speakEnabled) }
     var autoSwitch by remember { mutableStateOf(s.autoSwitch) }
     var listenWhileSpeaking by remember { mutableStateOf(s.listenWhileSpeaking) }
-    var intimate by remember { mutableStateOf(s.intimateAlways) }
+    var backgroundListen by remember { mutableStateOf(s.backgroundListen) }
+    var intimateMode by remember { mutableStateOf(s.intimateMode) }
     var manualStop by remember { mutableStateOf(s.manualStop) }
     var fastShort by remember { mutableStateOf(s.fastShortInHigh) }
+    var enAsr by remember { mutableStateOf(s.enAsrMode) }
+    var enAsrMenu by remember { mutableStateOf(false) }
     var useContext by remember { mutableStateOf(s.translateWithContext) }
     var showTiming by remember { mutableStateOf(s.showTiming) }
+    var continueNotice by remember { mutableStateOf(s.continueNotice) }
+    val notifyPermission = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) {}
+    val settingsContext = androidx.compose.ui.platform.LocalContext.current
     var earlyAsr by remember { mutableStateOf(s.earlyAsr) }
     var earlyPreview by remember { mutableStateOf(s.earlyPreview) }
     var mirror by remember { mutableStateOf(s.githubMirror) }
@@ -172,11 +183,14 @@ fun SettingsScreen(
         s.speakEnabled = speak
         s.autoSwitch = autoSwitch
         s.listenWhileSpeaking = listenWhileSpeaking
-        s.intimateAlways = intimate
+        s.backgroundListen = backgroundListen
+        s.intimateMode = intimateMode
         s.manualStop = manualStop
         s.fastShortInHigh = fastShort
+        s.enAsrMode = enAsr
         s.translateWithContext = useContext
         s.showTiming = showTiming
+        s.continueNotice = continueNotice
         s.earlyAsr = earlyAsr
         s.earlyPreview = earlyPreview
         s.githubMirror = mirror
@@ -231,11 +245,54 @@ fun SettingsScreen(
                 )
                 RowDivider()
                 SwitchRow(
-                    title = "始终按亲密对话翻译",
-                    subtitle = if (intimate) "称呼、床上指令、粗口都按母语者的真实口语翻" else "自动判断：出现成人用语后，接下来的对话按亲密口语翻",
+                    title = "切到其他应用时继续听",
+                    subtitle = if (backgroundListen) "切到微信、地图等或锁屏后照样听、翻译、朗读，通知栏显示最新一句译文，可在通知栏停止"
+                    else "离开对话页就停止收音，回来再点按钮继续",
+                    icon = Icons.Outlined.Layers,
+                    checked = backgroundListen,
+                    onCheckedChange = { backgroundListen = it },
+                )
+                if (backgroundListen) {
+                    RowDivider()
+                    SettingRow(
+                        title = "后台被系统停掉？",
+                        subtitle = "小米、华为、OPPO、vivo 等手机省电会停掉后台应用：点这里进入本应用设置，把“省电策略”设为“无限制”（小米：应用详情 → 省电策略 → 无限制）",
+                        icon = Icons.Outlined.BatterySaver,
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                        .setData(android.net.Uri.fromParts("package", context.packageName, null))
+                                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                                )
+                            }
+                        },
+                    )
+                }
+                RowDivider()
+                SwitchRow(
+                    title = "通知栏“继续对话”",
+                    subtitle = "停止收音后切到别的应用时（或关了“切到其他应用时继续听”），通知栏留一个入口，点一下回来马上接着听；也能打字翻译、打开常用句",
+                    icon = Icons.Outlined.TouchApp,
+                    checked = continueNotice,
+                    onCheckedChange = { on ->
+                        continueNotice = on
+                        // 安卓 13 起要先允许通知
+                        if (on && android.os.Build.VERSION.SDK_INT >= 33 &&
+                            androidx.core.content.ContextCompat.checkSelfPermission(
+                                settingsContext, android.Manifest.permission.POST_NOTIFICATIONS,
+                            ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                        ) notifyPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                    },
+                )
+                RowDivider()
+                SwitchRow(
+                    title = "亲密模式",
+                    subtitle = if (intimateMode) "开：从第一句起，称呼、床上指令、粗口都按母语者的真实口语翻"
+                    else "关：普通对话不往成人方向翻；对方明说的成人话照原意翻",
                     icon = Icons.Outlined.FavoriteBorder,
-                    checked = intimate,
-                    onCheckedChange = { intimate = it },
+                    checked = intimateMode,
+                    onCheckedChange = { intimateMode = it },
                 )
                 RowDivider()
                 SliderRow(
@@ -553,6 +610,15 @@ fun SettingsScreen(
                     valueText = "${threads.toInt().coerceIn(1, maxThreads)}",
                 )
                 RowDivider()
+                SettingRow(
+                    title = "英语识别（标准档）",
+                    subtitle = enAsrSubtitle(enAsr),
+                    icon = Icons.Outlined.Speed,
+                    onClick = { enAsrMenu = true },
+                ) {
+                    Text(enAsrLabel(enAsr), color = AppColors.Primary, fontSize = AppType.body)
+                }
+                RowDivider()
                 SwitchRow(
                     title = "高质量档短句用快速模型",
                     subtitle = if (fastShort) "日常短句用标准模型翻，快三四倍；长句和亲密对话仍用高质量模型"
@@ -715,7 +781,48 @@ fun SettingsScreen(
         )
     }
 
+    if (enAsrMenu) {
+        AlertDialog(
+            onDismissRequest = { enAsrMenu = false },
+            containerColor = AppColors.Surface,
+            titleContentColor = AppColors.Text,
+            textContentColor = AppColors.Text,
+            title = { Text("英语识别（标准档）") },
+            text = {
+                Column {
+                    ModelCatalog.EnAsrMode.entries.forEach { m ->
+                        val sel = m == enAsr
+                        Row(
+                            Modifier.fillMaxWidth().clickable { enAsr = m; enAsrMenu = false }
+                                .heightIn(min = 56.dp).padding(horizontal = 8.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(enAsrLabel(m), color = if (sel) AppColors.Primary else AppColors.Text)
+                                Text(enAsrSubtitle(m), fontSize = AppType.caption, color = AppColors.TextDim)
+                            }
+                            if (sel) Icon(Icons.Outlined.Check, "已选择", tint = AppColors.Primary)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { enAsrMenu = false }) { Text("关闭") } },
+        )
+    }
+
     if (showLicenses) LicensesDialog { showLicenses = false }
+}
+
+private fun enAsrLabel(m: ModelCatalog.EnAsrMode) = when (m) {
+    ModelCatalog.EnAsrMode.AUTO -> "自动"
+    ModelCatalog.EnAsrMode.FAST -> "快速模型"
+    ModelCatalog.EnAsrMode.SENSEVOICE -> "抗噪模型"
+}
+
+private fun enAsrSubtitle(m: ModelCatalog.EnAsrMode) = when (m) {
+    ModelCatalog.EnAsrMode.AUTO -> "安静时用快速模型（VoxNexus），很吵时换抗噪模型（SenseVoice）"
+    ModelCatalog.EnAsrMode.FAST -> "一律用 VoxNexus：更快，安静和外放时更准"
+    ModelCatalog.EnAsrMode.SENSEVOICE -> "一律用 SenseVoice：很吵的环境稍好，慢一些"
 }
 
 @Composable

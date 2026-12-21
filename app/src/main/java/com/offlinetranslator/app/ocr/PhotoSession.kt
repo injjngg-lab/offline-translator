@@ -1,0 +1,253 @@
+package com.offlinetranslator.app.ocr
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
+import android.net.Uri
+import android.os.Build
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.offlinetranslator.app.core.ConversationController
+import com.offlinetranslator.app.core.DeviceProfile
+import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.model.ModelCatalog
+import com.offlinetranslator.app.model.ModelManager
+import com.offlinetranslator.app.mt.AdultContext
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlin.math.max
+
+/**
+ * 拍照翻译的一次会话（D-001P）：可以连拍多页；每页 识别文字 → 分块 → 逐块翻译（边翻边显示）。
+ * 状态都是 Compose 快照状态，界面直接读。
+ *
+ * - 翻译按语言方向自动挑模型（复用对话的 [ConversationController.translateBlock]，联网可用时联网优先）。
+ * - 价格/纯数字块不翻译，原样显示；同一会话里一样的原文只翻一次。
+ * - 亲密语境和对话隔开：开始翻某页前存下对话的状态、换成本会话的状态，翻完换回去（拍了按摩价目表不会让之后的普通对话带上成人语气）。
+ */
+class PhotoSession(private val context: Context, private val controller: ConversationController, private val models: ModelManager) {
+    enum class Stage { LOADING, RECOGNIZING, TRANSLATING, DONE, FAILED }
+
+    class Page(val id: Long, val bitmap: Bitmap) {
+        var stage by mutableStateOf(Stage.LOADING)
+        var error by mutableStateOf<String?>(null)
+        var lines by mutableStateOf<List<OcrLine>>(emptyList())
+        var blocks by mutableStateOf<List<OcrBlock>>(emptyList())
+        /** 块下标 → 译文（翻译中是逐字增长的部分译文） */
+        val translations = mutableStateMapOf<Int, String>()
+        var translated by mutableStateOf(0)
+        var online by mutableStateOf(false)
+        /** 各段耗时（毫秒）：识别找字、认字、整页翻译 */
+        var detMs by mutableStateOf(0L)
+        var recMs by mutableStateOf(0L)
+        var mtMs by mutableStateOf(0L)
+        var firstMs by mutableStateOf(0L)
+        val toTranslate: Int get() = blocks.count { !it.price }
+    }
+
+    val pages = mutableStateListOf<Page>()
+    var from by mutableStateOf(controller.settings.partnerLang.takeIf { it != Lang.ZH } ?: Lang.EN)
+    var to by mutableStateOf(Lang.ZH)
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val ocrLock = Mutex()
+    /** 多页时一页一页翻（识别下一页可以和翻译这一页同时进行） */
+    private val mtPageLock = Mutex()
+    private var engine: OcrEngine? = null
+    private var engineKey: String? = null
+    private val cache = HashMap<String, String>()
+    private var adultState: AdultContext.Snapshot? = null
+    private val ids = java.util.concurrent.atomic.AtomicLong(1)
+    private val jobs = HashMap<Long, Job>()
+
+    /** 当前源语言要下载、还没装好的模型包 */
+    fun missingPacks() = ModelCatalog.ocrPacksFor(from).filterNot { models.isInstalled(it) }
+
+    fun addImage(uri: Uri) {
+        scope.launch {
+            val bmp = runCatching { decode(uri) }.getOrNull()
+            withContext(Dispatchers.Main) {
+                if (bmp == null) controllerNotice("这张图片打不开，换一张试试") else addBitmap(bmp)
+            }
+        }
+    }
+
+    fun addBitmap(bmp: Bitmap) {
+        val page = Page(ids.getAndIncrement(), bmp)
+        pages.add(page)
+        process(page)
+    }
+
+    fun remove(page: Page) {
+        jobs.remove(page.id)?.cancel()
+        pages.remove(page)
+    }
+
+    /** 换了语言方向：所有页重新识别、重新翻译 */
+    fun redoAll() {
+        cache.clear()
+        adultState = null
+        pages.toList().forEach { process(it) }
+    }
+
+    fun retranslate(page: Page) = process(page)
+
+    private fun process(page: Page) {
+        val old = jobs.remove(page.id)
+        val job = scope.launch {
+            old?.cancelAndJoin()
+            page.translations.clear()
+            page.translated = 0
+            page.error = null
+            try {
+                recognize(page)
+                mtPageLock.withLock { translate(page) }
+                page.stage = Stage.DONE
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                page.stage = Stage.FAILED
+                page.error = e.message?.takeIf { m -> m.any { it.code > 127 } } ?: "识别或翻译出错，请重试"
+            }
+        }
+        jobs[page.id] = job
+    }
+
+    private suspend fun recognize(page: Page) {
+        page.stage = Stage.RECOGNIZING
+        val lang = from
+        val (lines, timing) = ocrLock.withLock {
+            val eng = engineFor(lang) ?: throw IllegalStateException("文字识别模型还没下载好")
+            withContext(Dispatchers.Default) {
+                eng.recognize(page.bitmap).mapNotNull { l ->
+                    OcrFix.apply(l.text, lang.code).takeIf { it.isNotBlank() }?.let { l.copy(text = it) }
+                } to eng.lastTiming
+            }
+        }
+        page.detMs = timing?.detMs ?: 0
+        page.recMs = timing?.recMs ?: 0
+        page.lines = lines
+        page.blocks = OcrLayout.blocks(lines.map { it.quad }, lines.map { it.text })
+        if (page.blocks.isEmpty()) throw IllegalStateException("没有找到文字：请拍正、拍近一点，光线亮一些")
+    }
+
+    // R52：拍的是菜单、合同、文档，不是对话——不管亲密模式开没开都按“关”的规则（见 AdultContext.document）
+    private suspend fun translate(page: Page) = AdultContext.document { translateInDocument(page) }
+
+    private suspend fun translateInDocument(page: Page) {
+        page.stage = Stage.TRANSLATING
+        val f = from
+        val t = to
+        val t0 = System.nanoTime()
+        // 亲密语境：换成本会话的状态，翻完换回对话的状态
+        val conv = AdultContext.snapshot()
+        adultState?.let { AdultContext.restore(it) } ?: AdultContext.reset()
+        try {
+            val done = ArrayList<Pair<String, String>>()
+            // 菜单/价目表页：菜名词表 + 菜单场景说明（只在实测有提升的语言开，见 MenuTerms.HINT_LANGS）
+            val menu = MenuTerms.isMenuPage(page.blocks.map { it.price }, page.blocks.map { it.text })
+            val terms = if (menu) MenuTerms.current else null
+            page.blocks.forEachIndexed { i, b ->
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                if (b.price) {
+                    page.translations[i] = b.text
+                    return@forEachIndexed
+                }
+                // 菜单页整块正好是词表里的一道菜/饮品：直接用词表译名，不调翻译模型（盲测 403 道菜里 95 道，译名还更准）
+                val cached = cache["${f.code}>${t.code}:${b.text}"] ?: if (menu) terms?.exact(b.text, f.code, t.code) else null
+                val extra = if (!menu) null else com.offlinetranslator.app.mt.PhotoExtras(
+                    terms?.lookup(b.text, f.code, t.code).orEmpty(), f.code in MenuTerms.HINT_LANGS)
+                val out = cached ?: controller.translateBlock(b.text, f, t, done.takeLast(CONTEXT_BLOCKS), extra) { p ->
+                    if (page.firstMs == 0L && p.isNotBlank()) page.firstMs = (System.nanoTime() - t0) / 1_000_000
+                    page.translations[i] = p
+                }.also { (_, viaOnline) -> if (viaOnline) page.online = true }.first
+                page.translations[i] = out
+                cache["${f.code}>${t.code}:${b.text}"] = out
+                done.add(b.text to out)
+                page.translated++
+            }
+        } finally {
+            adultState = AdultContext.snapshot()
+            AdultContext.restore(conv)
+        }
+        page.mtMs = (System.nanoTime() - t0) / 1_000_000
+    }
+
+    private fun engineFor(lang: Lang): OcrEngine? {
+        val packs = ModelCatalog.ocrPacksFor(lang)
+        if (packs.any { !models.isInstalled(it) } || !OrtBridge.available) return null
+        val key = packs.joinToString { it.id }
+        if (key != engineKey) {
+            engine?.close()
+            engine = OcrEngine(models.dirOf(packs[0]), models.dirOf(packs[1]), max(2, DeviceProfile.fastCores())).takeIf { it.ok }
+            engineKey = if (engine != null) key else null
+        }
+        return engine
+    }
+
+    /** 读图：按 EXIF 转正，长边缩到 2000 以内（和测试集一致，也省内存） */
+    private fun decode(uri: Uri): Bitmap? {
+        if (Build.VERSION.SDK_INT >= 28) {
+            val src = ImageDecoder.createSource(context.contentResolver, uri)
+            return ImageDecoder.decodeBitmap(src) { dec, info, _ ->
+                val s = MAX_SIDE.toFloat() / max(info.size.width, info.size.height)
+                if (s < 1f) dec.setTargetSize((info.size.width * s).toInt(), (info.size.height * s).toInt())
+                dec.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            }.copy(Bitmap.Config.ARGB_8888, false)
+        }
+        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, o) }
+        var sample = 1
+        while (max(o.outWidth, o.outHeight) / sample > MAX_SIDE * 2) sample *= 2
+        val bmp = context.contentResolver.openInputStream(uri)?.use {
+            BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
+        } ?: return null
+        val s = MAX_SIDE.toFloat() / max(bmp.width, bmp.height)
+        return if (s < 1f) Bitmap.createScaledBitmap(bmp, (bmp.width * s).toInt(), (bmp.height * s).toInt(), true) else bmp
+    }
+
+    private fun controllerNotice(msg: String) {
+        lastNotice = msg
+    }
+
+    var lastNotice by mutableStateOf<String?>(null)
+
+    /** 整个会话的对照文本（复制/分享用）：每页每块 原文 → 译文 */
+    fun exportText(): String = buildString {
+        pages.forEachIndexed { pi, p ->
+            if (pages.size > 1) append("—— 第 ${pi + 1} 页 ——\n")
+            p.blocks.forEachIndexed { i, b ->
+                if (b.price) return@forEachIndexed
+                val price = p.blocks.withIndex().filter { it.value.price && it.value.labelOf == i }.joinToString(" ") { it.value.text }
+                append(b.text)
+                if (price.isNotEmpty()) append("  ").append(price)
+                append('\n')
+                append(p.translations[i].orEmpty()).append("\n\n")
+            }
+        }
+    }.trim()
+
+    fun close() {
+        scope.launch { jobs.values.forEach { it.cancel() } }
+        engine?.close()
+        engine = null
+    }
+
+    companion object {
+        const val MAX_SIDE = 2000
+        /** 每块带前几块（原文, 译文）当上文 */
+        const val CONTEXT_BLOCKS = 2
+    }
+}

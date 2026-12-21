@@ -1,10 +1,17 @@
-langs=zh
-label=d010l-qwen3-zh
-shards=3
+langs=en
+label=d001e-beam
+shards=5
 limit_real=600
 comet=true
-asr_override=zh:high=sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25
-# D-010L ④：普通话高质量档识别候选 Qwen3-ASR 0.6B int8（hims 日常 9.0 vs SenseVoice 11.2，但实时率 0.29 vs 0.02）
-# 进整链路：真人+合成 × 干净/外放/嘈杂，高质量档识别→翻译（中→英为主），和同一次的标准档 SenseVoice（不变）同机比
-# 识别错误率、COMET、关键信息、从录音进成人语境、识别耗时（同机同线程，R38 公平比速度）；过了再看手机高质量档 ≤2.5 秒/句能不能守住。
-# （上一次 d010l-vnx-en：run 50231194235，已接 App 英语标准档）
+quiet_sweep=1
+# D-001E（12-20 用户“提升英语，尤其快速档”）：英语标准档 VoxNexus 改束搜索（束宽 4）后的整链路，和 d010l-en-auto 同集同参数比；
+# quiet_sweep=1：每段 VoxNexus（束搜索）和 SenseVoice 都识别并记信噪比，重扫自动切换门槛（现 12 dB）。shards=5 免得 300 分钟超时。
+# 上一次：langs=zh
+# 上一次：label=d011l-zh-noisy2
+# 上一次：asr_run=50530871979
+# 上一次：comet=true
+# 上一次：quiet=zh:high=sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17@25
+# 上一次：mt_tiers=standard,high
+# 上一次：mt_groups=clean phone noisy
+# D-011L 第 1 项补跑：d011l-zh-noisy（run 50530871979）的翻译一个作业 5 小时没翻完（7341 段 × 两档）。
+# 复用它第 2、3 片识别结果，按声学条件分 3 个作业并行翻，比 高质量档（25 dB 切换）vs 标准档 的 COMET / 关键信息 / 进成人。

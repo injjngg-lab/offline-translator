@@ -48,16 +48,18 @@ adb logcat -c
 adb shell am instrument -w -r -e class $PKG.OnDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee device-test.txt
 # 界面逐帧测试：译文逐字出来时不能闪、不能掉出屏幕（结果并入 device-test.txt 一起判定）
 adb shell am instrument -w -r -e class $PKG.StreamingFlickerTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
+# 切到其他应用时继续听和翻译（R48，D-001B）：真按 Home 键，看收音、前台服务（microphone）、麦克风没被静音、后台能翻译
+adb shell am instrument -w -r -e class $PKG.BackgroundListenDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
 # 取回界面截图
 mkdir -p shots
 for f in $(adb shell run-as $PKG ls files/ci/shots 2>/dev/null | tr -d '\r'); do
   adb exec-out run-as $PKG cat "files/ci/shots/$f" > "shots/$f"
 done
 ls -la shots
-adb logcat -d -s OnDeviceTest:I TranslatorCore:E IntimacyCore:E ContextScorer:I AndroidRuntime:E DEBUG:F libc:F > device-log.txt
+adb logcat -d -s OnDeviceTest:I ListenService:I TranslatorCore:E IntimacyCore:E ContextScorer:I AndroidRuntime:E DEBUG:F libc:F > device-log.txt
 cat device-log.txt
 grep -q "FAILURES!!!\|INSTRUMENTATION_FAILED\|Process crashed" device-test.txt && exit 1
-[ "$(grep -c "OK (" device-test.txt)" -ge 2 ]
+[ "$(grep -c "OK (" device-test.txt)" -ge 3 ]
 DEVICE_RC=$?
 # 性能基准：结果只供报告（tests/ci/perf_report.py），不影响上面整机测试的结论
 if [ "$DEVICE_RC" -eq 0 ]; then

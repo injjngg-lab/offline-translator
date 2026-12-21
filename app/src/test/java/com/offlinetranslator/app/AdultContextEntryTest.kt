@@ -149,6 +149,41 @@ class AdultContextEntryTest {
         assertTrue("与 Python 参考实现不一致（${failures.size} 处）：\n" + failures.take(40).joinToString("\n"), failures.isEmpty())
     }
 
+    /** R52 亲密模式关（App 默认）：只认这句自己的明确成人说法，不跨句、不累积热度；逐句和对照实现 Ctx(mode=False) 一致 */
+    @Test
+    fun intimateModeOffMatchesPythonReference() {
+        val gap = expected.getLong("turn_gap_ms")
+        val dialogues = expected.getJSONArray("dialogues")
+        val failures = mutableListOf<String>()
+        var onOnly = 0
+        AdultContext.mode = false
+        try {
+            for (i in 0 until dialogues.length()) {
+                val d = dialogues.getJSONObject(i)
+                val lang = Lang.fromCode(d.getString("lang"))!!
+                val turns = d.getJSONArray("turns")
+                AdultContext.reset()
+                var now = 0L
+                for (j in 0 until turns.length()) {
+                    val t = turns.getJSONArray(j)
+                    now += gap
+                    val got = AdultContext.observe(t.getString(0), lang, now)
+                    val exp = t.getInt(3) == 1
+                    if (got != exp) failures += "“${t.getString(0)}”[${lang.code} 第 ${j + 1} 句] 期望 $exp 实际 $got"
+                    if (exp && t.getInt(1) != 1) failures += "“${t.getString(0)}” 关着进了、开着反而没进"
+                    if (t.getInt(1) == 1 && !exp) onOnly++
+                    // 关着时不提前打分、不看前文：识别纠错用的 peek 只看这句自己
+                    if (AdultContext.peek("Can you turn on the radio, please?", Lang.EN, now)) failures += "关着时 peek 跟着前文算了"
+                }
+            }
+        } finally {
+            AdultContext.mode = true
+            AdultContext.reset()
+        }
+        assertTrue("开着才进的句子应该不少（跨句、热度进入的）：$onOnly", onOnly > 200)
+        assertTrue("亲密模式关时与 Python 参考实现不一致（${failures.size} 处）：\n" + failures.take(40).joinToString("\n"), failures.isEmpty())
+    }
+
     /** 真机出过问题的场景，打分模型开着也必须守住（结论由生成脚本写死核对过，这里再和 App 的实现对一遍） */
     @Test
     fun scenariosMatchPythonReference() {
@@ -181,6 +216,64 @@ class AdultContextEntryTest {
         assertEquals(false, AdultContext.observe("Thank you.", Lang.EN, now))
         now += 5_000
         assertEquals(false, AdultContext.observe("请问洗手间在哪里", Lang.ZH, now))
+    }
+
+    /**
+     * D-018 停顿时提前打分：prescore 不改任何状态（逐句结论和没提前打分时一样），正式那句文字和上文一样时不再跑模型。
+     */
+    @Test
+    fun prescoreKeepsResultsAndSkipsModel() {
+        var n = 0
+        val counting = ContextScorer({ _, _ -> n++; 1.5f }, mapOf("en" to ContextScorer.LangCal(0.0, 1.0, 0.4)))
+        ContextScorer.install(counting)
+        val lines = listOf("Hey, how was work today?", "I missed you all day.", "Come here, closer.", "Right there, don't stop.", "Where is the train station?")
+        var now = 0L
+        val plain = lines.map { now += 5_000; AdultContext.observe(it, Lang.EN, now) }
+        val runs = n
+        AdultContext.reset()
+        counting.clearMemo()
+        n = 0
+        now = 0L
+        val pre = lines.map {
+            now += 5_000
+            AdultContext.prescore(it, Lang.EN, now)
+            val before = n
+            val r = AdultContext.observe(it, Lang.EN, now)
+            assertEquals("提前打过分，正式那句不该再跑模型：$it", before, n)
+            r
+        }
+        assertEquals(plain, pre)
+        assertEquals(runs, n)
+    }
+
+    /**
+     * D-020 并句时提前打分：整轮未定稿的几段按先后一起提前打分（第 2 段起上文带上前面几段），
+     * 正式翻译逐段 observe 时一次模型也不再跑，逐段结论和没提前打分时一样；和上一句一模一样的段跳过。
+     */
+    @Test
+    fun prescoreAllMatchesPieceByPieceObserve() {
+        var n = 0
+        val counting = ContextScorer({ _, _ -> n++; 1.5f }, mapOf("en" to ContextScorer.LangCal(0.0, 1.0, 0.4)))
+        ContextScorer.install(counting)
+        val head = listOf("Hey, how was work today?", "I missed you all day.")
+        val pieces = listOf("I missed you all day.", "Come here, closer.", "Right there, don't stop.", "Where is the train station?")
+        fun run(pre: Boolean): List<Boolean> {
+            AdultContext.reset()
+            counting.clearMemo()
+            var now = 0L
+            head.forEach { now += 5_000; AdultContext.observe(it, Lang.EN, now) }
+            now += 2_000
+            if (pre) AdultContext.prescoreAll(pieces, Lang.EN, now)
+            val before = n
+            val r = pieces.map { AdultContext.observe(it, Lang.EN, now) }
+            if (pre) assertEquals("整轮各段都提前打过分，正式逐段不该再跑模型", before, n)
+            return r
+        }
+        val plain = run(false)
+        n = 0
+        val pre = run(true)
+        assertEquals(plain, pre)
+        assertEquals("和上一句一样的第 1 段 observe 不打分，提前也不该打：3 段各 1 次 + 开头 2 句", 5, n)
     }
 
     /**

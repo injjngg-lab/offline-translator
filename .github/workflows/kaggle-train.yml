@@ -1,0 +1,57 @@
+name: Kaggle 显卡训练
+
+# 改 tests/kaggle/run-train.txt 触发。键：script=要推的脚本 slug=笔记本名 args=JSON 参数 tag=产物名 mode=run|fetch wait=等几分钟
+# 产物（kout/ 里的 .nemo/.json/日志）传到 release kaggle-ft，文件名前缀 <tag>-。
+# 两条线共用 Kaggle 每周约 30 小时：开跑前和跑完在对方线程说一声（见项目记忆 english-fast-tier.md）。
+on:
+  push:
+    paths: [ 'tests/kaggle/run-train.txt' ]
+  workflow_dispatch:
+
+permissions: { contents: write }
+
+concurrency: { group: kaggle-train, cancel-in-progress: false }
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q -U kaggle six
+      - name: 读配置
+        id: cfg
+        run: |
+          get() { grep -E "^$1=" tests/kaggle/run-train.txt | tail -1 | cut -d= -f2-; }
+          echo "script=$(get script)" >> $GITHUB_OUTPUT
+          echo "slug=$(get slug)" >> $GITHUB_OUTPUT
+          echo "tag=$(get tag)" >> $GITHUB_OUTPUT
+          echo "mode=$(get mode)" >> $GITHUB_OUTPUT
+          echo "wait=$(get wait)" >> $GITHUB_OUTPUT
+          { echo 'args<<EOF_ARGS'; get args; echo 'EOF_ARGS'; } >> $GITHUB_OUTPUT
+      - name: 推笔记本并等待
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_JSON: ${{ secrets.KAGGLE_JSON }}
+          KAGGLE_USERNAME: ${{ vars.KAGGLE_USERNAME }}
+          ARGS: ${{ steps.cfg.outputs.args }}
+        run: |
+          if [ "${{ steps.cfg.outputs.mode }}" = "fetch" ]; then
+            python3 tests/kaggle/run_kernel.py --slug "${{ steps.cfg.outputs.slug }}" --fetch-only --wait-min "${{ steps.cfg.outputs.wait || 340 }}"
+          else
+            python3 tests/kaggle/run_kernel.py --script "${{ steps.cfg.outputs.script }}" --slug "${{ steps.cfg.outputs.slug }}" \
+              --args "$ARGS" --wait-min "${{ steps.cfg.outputs.wait || 340 }}"
+          fi
+      - name: 传产物
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          [ -d kout ] || { echo "没有产物（可能还在 Kaggle 上跑）"; exit 0; }
+          TAG="${{ steps.cfg.outputs.tag }}"
+          gh release view kaggle-ft >/dev/null 2>&1 || gh release create kaggle-ft --title "Kaggle 显卡训练产物" --notes "D-001E 起：Kaggle 免费显卡上微调的模型和日志，评测用" --prerelease
+          mkdir -p up
+          find kout -type f | while read f; do cp "$f" "up/$TAG-$(basename "$f")"; done
+          ls -la up
+          gh release upload kaggle-ft up/* --clobber

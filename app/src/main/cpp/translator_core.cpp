@@ -1,6 +1,7 @@
 #include "translator_core.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <chrono>
 #include <cstdio>
 #include <cstring>
@@ -55,10 +56,13 @@ llama_token draft_pick(float *logits, int n_vocab, const llama_token *hist, int 
     return best;
 }
 
-// 两个模型能不能一个当另一个的草稿：词表大小、特殊词元、抽查的词元文本都一样才行
+// 两个模型能不能一个当另一个的草稿：特殊词元、抽查的词元文本都一样才行。
+// 词表大小可以差一点（≤1024，只在末尾）：同一家的大小模型常给大的补几个占位词元（MiLMMT-46-4B 262208 vs 1B 262144），
+// 共有的那段一样就行——草稿猜的编号都在共有段里；主模型序列里出现共有段以外的编号时本句不再投机（见 generate_speculative）
 bool same_vocab(const llama_vocab *a, const llama_vocab *b, std::string &why) {
-    const int n = llama_vocab_n_tokens(a);
-    if (n != llama_vocab_n_tokens(b)) { why = "词表大小不同 " + std::to_string(n) + " vs " + std::to_string(llama_vocab_n_tokens(b)); return false; }
+    const int na = llama_vocab_n_tokens(a), nb = llama_vocab_n_tokens(b);
+    const int n = std::min(na, nb);
+    if (std::abs(na - nb) > 1024) { why = "词表大小不同 " + std::to_string(na) + " vs " + std::to_string(nb); return false; }
     if (llama_vocab_type(a) != llama_vocab_type(b)) { why = "分词方式不同"; return false; }
     if (llama_vocab_bos(a) != llama_vocab_bos(b) || llama_vocab_eos(a) != llama_vocab_eos(b) || llama_vocab_eot(a) != llama_vocab_eot(b)) {
         why = "BOS/EOS/EOT 不同"; return false;
@@ -447,7 +451,8 @@ void TranslatorEngine::generate_speculative(llama_sampler *smpl, llama_batch_ext
     using clk = std::chrono::steady_clock;
     auto ms = [](clk::time_point a, clk::time_point b) { return std::chrono::duration<double, std::milli>(b - a).count(); };
     const int n_prompt = (int) tokens.size();
-    const int n_vocab = llama_vocab_n_tokens(vocab_);
+    // 词元路径下草稿词表可以比主模型小一点（共有段一样，见 same_vocab）；草稿取词只在它自己的词表里取
+    const int n_dvocab = draft_vocab_ ? llama_vocab_n_tokens(draft_vocab_) : llama_vocab_n_tokens(vocab_);
     llama_memory_t mem = llama_get_memory(ctx_);
     // 没有草稿上下文 = 查表投机（set_lookup_corpus）
     llama_memory_t dmem = draft_ctx_ ? llama_get_memory(draft_ctx_) : nullptr;
@@ -523,9 +528,14 @@ void TranslatorEngine::generate_speculative(llama_sampler *smpl, llama_batch_ext
                 c = 0;
             }
             draft_toks_.resize(c);
-            batch_set_tokens(dbatch, 0, seq.data() + c, (int) seq.size() - c, c);
             std::vector<llama_token> fed(seq.begin() + c, seq.end());
-            for (int j = 0; j < k; ++j) {
+            // 主模型序列里有草稿词表以外的编号（主模型多出来的占位词元）：草稿读不了，本句不再投机
+            if (std::any_of(fed.begin(), fed.end(), [&](llama_token t) { return t < 0 || t >= n_dvocab; })) {
+                draft_ok = false;
+                fed.clear();
+            }
+            if (!fed.empty()) batch_set_tokens(dbatch, 0, fed.data(), (int) fed.size(), c);
+            for (int j = 0; j < k && !fed.empty(); ++j) {
                 if (llama_process(draft_ctx_, LLAMA_PROCESS_TYPE_DECODE, dbatch)) {
                     // 草稿出错不影响正确性：本句剩下的部分不再投机，草稿 KV 清空
                     LOGE("draft decode failed, speculation off for this request");
@@ -539,7 +549,7 @@ void TranslatorEngine::generate_speculative(llama_sampler *smpl, llama_batch_ext
                 // 重复惩罚的历史 = 本句已生成的 + 这一轮已猜的（和主模型采样器链里 accept 过的一样）
                 hist.assign(seq.begin() + n_prompt, seq.end());
                 hist.insert(hist.end(), drafts.begin(), drafts.end());
-                const llama_token d = draft_pick(llama_get_logits_ith(draft_ctx_, -1), n_vocab, hist.data(), (int) hist.size(),
+                const llama_token d = draft_pick(llama_get_logits_ith(draft_ctx_, -1), n_dvocab, hist.data(), (int) hist.size(),
                                                  kPenaltyLastN, kPenaltyRepeat);
                 drafts.push_back(d);
                 if (llama_vocab_is_eog(vocab_, d) || j + 1 == k) break;  // 猜到结束符就不用再往后猜了

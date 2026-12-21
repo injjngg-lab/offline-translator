@@ -112,4 +112,18 @@ class TurnWindowTest {
         t.commit()
         assertEquals(listOf("我们今天去公园", "然后吃饭"), t.contextFor(listOf("再回家"), 0))
     }
+
+    /** D-020：停顿时提前打分按“这一段并进来以后”的样子切（还没 admit），切法和正式那路 admit 之后一样 */
+    @Test
+    fun splitOpenBeforeAdmitMatchesAfter() {
+        val t = TurnWindow(Lang.ZH, Lang.EN)
+        t.admit(sec(3f))
+        t.openPieces = listOf("我们今天去公园")
+        val early = t.splitOpen("我们今天去公园然后吃饭", pendingSegments = 1)
+        // 不算将要并进来的那段：只有一段录音时整段不切，和正式那路对不上（D-019 以前提前打分命中不了的原因之一）
+        assertEquals(listOf("我们今天去公园然后吃饭"), t.splitOpen("我们今天去公园然后吃饭"))
+        t.admit(sec(3f))
+        assertEquals(t.splitOpen("我们今天去公园然后吃饭"), early)
+        assertEquals(listOf("我们今天去公园", "然后吃饭"), early)
+    }
 }

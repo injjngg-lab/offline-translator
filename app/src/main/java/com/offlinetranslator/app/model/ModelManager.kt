@@ -87,6 +87,12 @@ class ModelManager(private val context: Context, private val settings: Settings)
             val ggufs = dir.listFiles()?.filter { it.name.endsWith(".gguf") }.orEmpty()
             if (ggufs.isNotEmpty() && ggufs.none { it.name == want }) dir.deleteRecursively()
         }
+        // D-021：VoxNexus 快速小模型换成成人口语微调版（文件名带版本），旧版文件整目录删掉，模型页提示重新下载
+        File(root, ModelCatalog.MT_VNX.id).let { dir ->
+            val want = ModelCatalog.MT_VNX.files.first().fileName
+            val ggufs = dir.listFiles()?.filter { it.name.endsWith(".gguf") }.orEmpty()
+            if (ggufs.isNotEmpty() && ggufs.none { it.name == want }) dir.deleteRecursively()
+        }
     }
 
     private fun resolveUrl(url: String): String {
@@ -134,6 +140,11 @@ class ModelManager(private val context: Context, private val settings: Settings)
                 if (pack.files.size > 1) done.writeText("1")
                 onStatus(null)
             }
+        }
+        if (pack.files.any { PartJoiner.isPart(it.fileName) }) {
+            onStatus("正在合并文件…")
+            PartJoiner.joinParts(dir)
+            onStatus(null)
         }
         cleanup(pack, dir)
         dir.listFiles()?.filter { it.name.endsWith(".got") }?.forEach { it.delete() }

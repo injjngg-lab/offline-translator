@@ -262,9 +262,9 @@ If this is a private r | | | | | | | | | | | | | |
 | firered2-ctc | 4.2% | 1.1% | 0 | 0 | 1.83 | FireRedASR2 CTC 中英 int8（520 MB） |
 | voxnexus-zh | 3.2% | 0.7% | 0 | 0 | 1.08 | VoxNexus-ASR-zh-28M v1 离线 int8（极快） |
 | paraformer-zh | 3.2% | 0.9% | 0 | 0 | 1.68 | Paraformer 中文 int8 2025-10-07（FunASR 大规模中文） |
-| belle-zh | 4.1% | 1.1% | 0 | 0 | 3.29 |  |
+| belle-zh | 4.1% | 1.1% | 0 | 0 | 3.29 | Belle-whisper large-v3-turbo 中文微调，本工作流转换 int8 |
 | dolphin-base | 4.7% | 3.3% | 2 | 0 | 0.3 | Dolphin base CTC int8（东方 40 语 + 中文方言） |
-| whisper-turbo-x | 5.1% | 1.7% | 0 | 0 | 3.46 |  |
+| whisper-turbo-x | 5.1% | 1.7% | 0 | 0 | 3.46 | Whisper large-v3-turbo int8（原版，对照） |
 | funasr-nano | 95.6% | 77.9% | 872 | 0 | 4.46 | FunASR-Nano int8 2025-12-30（842 MB，LLM 解码） |
 
 <details><summary>示例（每个语料前 2 句）</summary>
@@ -304,18 +304,43 @@ If this is a private r | | | | | | | | | | | | | |
 
 | 候选 | 日常口语 | 总 WER（CER） | 语料平均 WER | fleurs | ami_ihm | chime6 | covost_en_zh | earnings22 | edacc | nigerian_en | peoples_speech | sbcsae | svarah | 实时率 | 大小 MB | 句数 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| cohere14 | 21.2 | 16.0（10.5） | 16.3 | 4.9（2.5） | 14.2（9.0） | 18.8（14.4） | 8.2（5.3） | 19.7（13.8） | 23.4（18.2） | 20.1（12.7） | 13.7（9.3） | 28.3（18.6） | 11.8（6.5） | 0.288 | 2888.1 | 1000 |
-| **app-en** | 22.2 | 16.8（11.4） | 17.2 | 5.0（2.6） | 12.0（6.5） | 20.0（15.7） | 9.1（6.1） | 21.6（17.2） | 21.7（16.6） | 21.4（13.5） | 15.3（10.8） | 30.1（20.6） | 16.0（9.1） | 0.105 | 661.3 | 1000 |
-| parakeet-v3-en | 21.6 | 17.4（11.7） | 17.9 | 4.9（2.5） | 16.6（11.5） | 18.2（13.9） | 8.8（5.8） | 20.2（14.8） | 19.1（14.5） | 20.9（12.8） | 22.2（16.1） | 30.9（23.3） | 17.1（9.9） | 0.164 | 671.7 | 1000 |
+| cohere14 | 21.1 | 16.0（10.5） | 16.3 | 4.9（2.5） | 14.2（9.0） | 18.8（14.4） | 8.2（5.3） | 19.7（13.8） | 23.4（18.2） | 20.1（12.7） | 13.7（9.3） | 28.3（18.6） | 11.8（6.5） | 0.288 | 2888.1 | 1000 |
+| pk-unified-th35-en | 20.5 | 16.1（10.9） | 16.2 | 6.0（3.1） | 13.2（8.3） | 18.2（14.5） | 7.9（4.5） | 19.8（15.2） | 23.0（18.1） | 20.9（13.0） | 14.6（10.1） | 26.7（19.3） | 11.5（6.7） | 0.171 | 663.0 | 1000 |
+| pk-unified-en | 20.0 | 16.1（10.9） | 16.3 | 5.9（3.1） | 13.1（8.3） | 17.9（14.0） | 9.4（5.7） | 19.7（15.0） | 22.5（17.5） | 21.3（13.6） | 14.6（10.2） | 26.7（19.0） | 11.6（6.5） | 0.057 | 663.0 | 1000 |
+| vnx-beam-th30-en | 20.2 | 17.0（10.6） | 17.7 | 6.9（3.3） | 18.2（10.1） | 19.9（14.7） | 13.2（7.6） | 15.4（9.8） | 21.0（15.3） | 21.5（12.7） | 16.9（11.4） | 24.9（18.0） | 18.7（11.6） | 0.029 | 31.1 | 1000 |
+| **app-en** | 22.7 | 17.0（11.7） | 17.4 | 5.0（2.6） | 11.7（6.3） | 20.4（16.1） | 9.0（6.0） | 22.6（18.2） | 22.5（18.0） | 20.8（13.2） | 15.7（11.0） | 30.6（20.5） | 16.1（9.1） | 0.046 | 661.3 | 1000 |
+| vnx-beam-span-en | 20.1 | 17.0（10.5） | 17.7 | 6.7（3.0） | 18.5（10.3） | 19.9（14.6） | 13.6（7.7） | 16.0（10.2） | 20.8（15.2） | 21.2（12.3） | 16.7（11.3） | 25.0（17.3） | 18.8（11.4） | 0.029 | 31.1 | 1000 |
+| vnx-beam-th35-en | 20.6 | 17.1（10.8） | 17.8 | 7.0（3.3） | 19.0（10.5） | 19.3（15.2） | 13.1（7.7） | 15.3（9.8） | 21.8（16.0） | 21.8（12.9） | 16.3（11.0） | 26.2（19.3） | 18.3（11.6） | 0.022 | 31.1 | 1000 |
+| vnx-beam-th40-en | 20.7 | 17.2（10.8） | 17.9 | 6.8（3.2） | 19.1（10.6） | 19.3（15.1） | 13.7（7.9） | 15.3（9.8） | 22.1（16.2） | 21.9（12.9） | 16.3（11.0） | 26.2（19.3） | 18.4（11.6） | 0.022 | 31.1 | 1000 |
+| pk-ultra-en | 21.7 | 17.2（11.0） | 17.7 | 5.4（2.5） | 13.8（7.8） | 18.0（14.8） | 11.6（8.3） | 18.3（11.9） | 21.7（16.4） | 26.0（16.4） | 17.1（10.8） | 30.9（23.1） | 14.3（7.5） | 0.107 | 670.6 | 1000 |
+| parakeet-v3-en | 21.6 | 17.4（11.7） | 17.9 | 4.9（2.5） | 16.6（11.5） | 18.2（13.9） | 8.8（5.8） | 20.2（14.8） | 19.1（14.5） | 20.9（12.8） | 22.2（16.1） | 30.9（23.3） | 17.1（9.9） | 0.037 | 671.7 | 1000 |
+| vnx-th35-en | 20.8 | 17.4（10.9） | 18.0 | 7.0（3.1） | 18.5（10.2） | 19.4（14.7） | 12.4（7.4） | 16.0（10.1） | 22.6（16.3） | 22.2（13.0） | 17.3（11.5） | 25.8（18.7） | 18.5（11.8） | 0.023 | 31.1 | 1000 |
+| vnx-span-en | 21.3 | 17.4（11.1） | 18.1 | 6.9（3.2） | 18.7（10.7） | 20.7（16.7） | 13.2（7.9） | 16.2（10.4） | 21.8（16.7） | 22.3（13.2） | 16.8（11.2） | 27.0（19.3） | 17.9（11.3） | 0.011 | 31.1 | 1000 |
+| vnx-novad-en | 21.0 | 17.4（10.9） | 18.0 | 7.0（3.1） | 18.8（10.7） | 20.7（16.2） | 11.0（6.3） | 17.5（11.1） | 21.6（15.8） | 21.2（12.2） | 17.5（11.7） | 26.1（18.5） | 18.5（11.7） | 0.027 | 31.1 | 1000 |
+| vnx-beam-en | 20.7 | 17.5（10.9） | 18.2 | 6.8（3.1） | 18.9（10.4） | 19.8（15.0） | 14.6（8.8） | 15.4（10.0） | 22.1（16.0） | 22.4（13.2） | 17.0（11.4） | 25.8（18.1） | 18.8（11.7） | 0.030 | 31.1 | 1000 |
+| vnx-beam8-en | 20.7 | 17.5（10.9） | 18.2 | 6.7（3.1） | 19.1（10.6） | 20.1（15.0） | 14.8（8.7） | 15.6（10.1） | 22.2（16.3） | 22.3（13.2） | 17.1（11.2） | 25.3（17.4） | 18.7（11.7） | 0.038 | 31.1 | 1000 |
 | whisper-turbo-en | 25.1 | 17.9（11.5） | 18.7 | 5.0（2.4） | 22.6（14.3） | 27.3（20.5） | 11.7（8.0） | 15.2（9.9） | 26.3（20.1） | 24.1（15.8） | 16.7（11.6） | 27.6（18.3） | 10.4（5.1） | 0.246 | 1036.6 | 1000 |
-| voxnexus-en | 22.0 | 18.1（11.6） | 18.8 | 7.1（3.2） | 19.8（11.6） | 20.5（16.8） | 14.1（8.7） | 15.9（10.5） | 23.6（17.7） | 24.3（14.4） | 16.9（11.5） | 27.3（20.5） | 18.2（11.7） | 0.017 | 31.1 | 1000 |
+| vnx-beam2-en | 22.0 | 17.9（11.4） | 18.7 | 6.9（3.1） | 19.3（11.3） | 20.8（17.0） | 15.1（9.3） | 15.5（10.2） | 22.9（17.2） | 23.7（14.1） | 16.6（10.9） | 27.7（20.4） | 18.2（11.7） | 0.017 | 31.1 | 1000 |
+| voxnexus-en | 22.0 | 18.1（11.6） | 18.8 | 7.1（3.2） | 19.8（11.6） | 20.5（16.8） | 14.1（8.7） | 15.9（10.5） | 23.6（17.7） | 24.3（14.4） | 16.9（11.5） | 27.3（20.5） | 18.2（11.7） | 0.022 | 31.1 | 1000 |
 | qwen3-asr-x | 21.4 | 18.3（11.9） | 18.7 | 6.2（3.4） | 19.9（11.4） | 20.1（16.2） | 10.3（6.8） | 19.6（12.9） | 24.0（17.8） | 22.5（14.1） | 17.9（11.4） | 26.2（18.8） | 20.1（13.8） | 0.431 | 984.2 | 1000 |
 | canary180m-en | 23.6 | 18.8（12.3） | 18.8 | 6.8（3.9） | 20.4（11.6） | 25.5（19.0） | 10.5（6.7） | 21.9（16.2） | 24.8（18.3） | 24.0（15.1） | 15.8（10.4） | — | 19.3（12.2） | 0.110 | 207.2 | 900 |
+| pk110m-nemo-en | 25.9 | 20.1（13.3） | 20.8 | 6.8（3.9） | 20.9（12.6） | 26.5（19.6） | 10.8（7.1） | 22.7（17.2） | 25.0（18.7） | 28.1（17.6） | 15.0（9.7） | 32.4（21.9） | 20.0（12.7） | 0.027 | 136.5 | 1000 |
+| pk110m-tdt-en | 25.8 | 20.2（13.4） | 20.9 | 6.5（3.9） | 21.5（12.8） | 25.8（18.6） | 10.9（7.0） | 22.9（17.4） | 25.4（19.1） | 28.0（17.7） | 14.9（9.6） | 32.2（22.8） | 20.5（13.0） | 0.027 | 136.5 | 1000 |
+| sv-th35-en | 24.3 | 20.2（12.4） | 20.6 | 7.4（3.8） | 18.6（11.2） | 26.3（19.8） | 12.1（7.3） | 19.7（11.1） | 25.7（19.4） | 30.7（20.0） | 17.1（11.4） | 28.0（20.6） | 20.2（7.5） | 0.019 | 239.5 | 1000 |
+| sv-span-en | 24.6 | 20.3（12.5） | 20.8 | 7.4（3.7） | 18.6（11.1） | 27.3（20.2） | 13.4（8.7） | 19.2（11.2） | 25.7（19.3） | 30.6（20.6） | 17.2（11.4） | 28.0（20.2） | 20.5（7.4） | 0.036 | 239.5 | 1000 |
 | **sv2024-en** | 24.4 | 20.3（12.4） | 20.8 | 7.2（3.5） | 19.1（11.2） | 26.8（19.5） | 13.6（8.6） | 19.5（11.1） | 25.5（19.2） | 31.3（20.3） | 16.9（11.3） | 28.2（20.7） | 19.8（7.2） | 0.036 | 239.5 | 1000 |
+| sv-novad-en | 25.5 | 20.4（12.5） | 21.0 | 7.1（3.4） | 18.9（11.1） | 28.2（21.4） | 11.9（7.2） | 19.4（11.1） | 25.3（19.0） | 31.2（20.7） | 17.4（11.5） | 29.5（21.4） | 20.7（7.8） | 0.033 | 239.5 | 1000 |
+| pk110m-ctc-en | 26.8 | 20.7（13.4） | 21.4 | 7.6（4.0） | 20.7（12.6） | 27.3（19.1） | 10.8（6.7） | 22.8（17.1） | 25.5（18.9） | 29.8（18.0） | 15.2（9.4） | 33.4（22.7） | 21.2（13.8） | 0.025 | 131.7 | 1000 |
 | **app2-en** | 29.1 | 20.8（13.2） | 20.3 | 7.6（3.6） | 17.3（10.2） | 27.0（18.9） | 13.6（6.3） | 18.3（11.6） | 37.8（30.9） | 30.2（19.6） | 16.7（11.5） | — | 14.0（6.9） | 0.019 | 239.5 | 360 |
 | app2-en-gtcrnm3 | 28.8 | 20.9（13.3） | 20.3 | 7.5（3.8） | 17.3（10.2） | 26.3（18.8） | 13.4（6.1） | 19.0（12.1） | 37.3（30.8） | 31.0（20.0） | 16.8（11.5） | — | 14.2（7.0） | 0.153 | 239.5 | 360 |
 | app2-en-gtcrnm6 | 29.8 | 21.4（13.8） | 20.7 | 7.8（4.2） | 17.5（10.7） | 28.5（21.0） | 12.6（5.5） | 18.8（12.9） | 37.8（31.5） | 31.2（20.5） | 17.5（11.8） | — | 15.0（7.1） | 0.171 | 239.5 | 360 |
-| moonshine-base-en | 33.9 | 23.8（15.9） | 24.2 | 10.4（6.0） | 17.4（10.0） | 42.4（33.7） | 20.3（13.3） | 22.0（13.8） | 31.4（25.0） | 35.5（25.4） | 20.9（14.2） | — | 17.5（9.4） | 0.122 | 286.9 | 900 |
+| zip-giga-en | 25.7 | 21.4（14.0） | 21.9 | 7.6（4.3） | 19.8（11.4） | 27.4（20.2） | 14.0（8.7） | 24.2（17.7） | 26.0（19.3） | 29.3（18.4） | 18.2（11.5） | 29.2（19.3） | 23.1（14.4） | 0.018 | 73.7 | 1000 |
+| pk110m-ft-r1-en | 28.4 | 21.5（13.8） | 22.3 | 8.7（4.8） | 12.7（7.0） | 28.7（20.4） | 14.1（9.3） | 22.3（16.0） | 24.9（18.5） | 31.9（19.7） | 17.3（10.7） | 35.4（24.9） | 26.6（15.3） | 0.037 | 136.5 | 1000 |
+| pk110m-ft-smoke6-en | 33.7 | 23.6（15.3） | 24.9 | 8.6（4.9） | 22.5（13.2） | 35.2（26.2） | 15.4（9.7） | 24.4（17.8） | 29.1（21.6） | 33.2（20.2） | 17.4（11.1） | 42.6（29.0） | 21.1（13.8） | 0.017 | 136.5 | 1000 |
+| moonshine-base-en | 34.0 | 23.8（15.9） | 24.2 | 10.4（6.0） | 17.4（10.0） | 42.4（33.7） | 20.3（13.3） | 22.0（13.8） | 31.4（25.0） | 35.5（25.4） | 20.9（14.2） | — | 17.5（9.4） | 0.122 | 286.9 | 900 |
+| moon2-base-en | 39.0 | 25.2（16.9） | 27.2 | 9.9（5.5） | 16.1（9.4） | 41.1（32.8） | 26.7（18.0） | 21.2（12.9） | 32.0（24.9） | 35.2（26.0） | 22.4（15.1） | 49.3（40.4） | 18.2（9.1） | 0.061 | 141.3 | 1000 |
+| moon-medium-en | 35.0 | 26.4（18.1） | 27.7 | 11.0（6.4） | 26.0（18.8） | 31.6（25.8） | 23.6（16.8） | 26.2（17.6） | 33.8（26.5） | 36.3（25.3） | 19.8（13.3） | 45.0（34.0） | 23.5（14.4） | 0.157 | 269.3 | 1000 |
+| moon-small-en | 39.3 | 30.2（20.3） | 31.8 | 14.3（7.9） | 30.6（22.0） | 38.1（29.7） | 30.2（20.6） | 29.8（19.3） | 37.8（30.0） | 38.7（26.6） | 20.9（13.2） | 46.9（36.0） | 30.1（17.8） | 0.114 | 142.5 | 1000 |
 | funasr-nano-en | 154.9 | 117.1（124.9） | 125.0 | 104.0（105.2） | 112.9（135.6） | 128.7（176.6） | 135.9（125.6） | 103.2（105.0） | 119.5（130.6） | 100.0（112.0） | 120.7（121.2） | 214.5（258.4） | 110.2（113.7） | 0.242 | 995.9 | 1000 |
 | parakeet110m-en | 失败：sherpa-onnx 2.0.4 加载失败：FileNotFoundError: parakeet110m-en/*encoder*.onnx | | | | | | | | | | | | | | |
 | sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8 | 失败：没有结果 | | | | | | | | | | | | | | |
@@ -331,61 +356,117 @@ If this is a private r | | | | | | | | | | | | | |
 | 候选 | clean | phone | noisy | noisy 20 dB | noisy 10 dB | noisy 5 dB | noisy 0 dB | 实时率（含降噪） |
 |---|---|---|---|---|---|---|---|---|
 | cohere14 | 16.0（1000） | 27.7（1000） | 41.7（1000） | 21.4 | 37.5 | 45.8 | 63.6 | 0.280 |
-| **app-en** | 16.8（1000） | 31.1（1000） | 44.2（1000） | 23.3 | 39.8 | 47.2 | 68.2 | 0.104 |
-| parakeet-v3-en | 17.4（1000） | 32.4（1000） | 41.9（1000） | 22.1 | 36.0 | 46.4 | 64.8 | 0.161 |
+| pk-unified-th35-en | 16.1（1000） | 28.0（1000） | 40.2（1000） | 20.1 | 34.7 | 44.0 | 63.6 | 0.166 |
+| pk-unified-en | 16.1（1000） | 27.8（1000） | 41.2（1000） | 20.1 | 35.8 | 45.2 | 65.4 | 0.055 |
+| vnx-beam-th30-en | 17.0（1000） | 34.1（1000） | 43.7（1000） | 23.8 | 39.0 | 46.5 | 67.1 | 0.029 |
+| **app-en** | 17.0（1000） | 30.9（1000） | 44.0（1000） | 23.0 | 39.6 | 47.1 | 68.1 | 0.046 |
+| vnx-beam-span-en | 17.0（1000） | 33.0（1000） | 43.4（1000） | 23.6 | 38.7 | 46.0 | 67.0 | 0.029 |
+| vnx-beam-th35-en | 17.1（1000） | 33.6（1000） | 45.5（1000） | 24.9 | 40.3 | 48.7 | 69.4 | 0.022 |
+| vnx-beam-th40-en | 17.2（1000） | 33.6（1000） | 45.6（1000） | 25.1 | 40.5 | 48.9 | 69.6 | 0.022 |
+| pk-ultra-en | 17.2（1000） | 41.0（1000） | 52.8（1000） | 28.8 | 47.7 | 59.1 | 77.8 | 0.105 |
+| parakeet-v3-en | 17.4（1000） | 32.4（1000） | 41.9（1000） | 22.1 | 36.0 | 46.4 | 64.8 | 0.037 |
+| vnx-th35-en | 17.4（1000） | 34.2（1000） | 44.2（1000） | 24.0 | 39.2 | 47.6 | 67.7 | 0.022 |
+| vnx-span-en | 17.4（1000） | 34.4（1000） | 46.7（1000） | 26.4 | 42.1 | 49.8 | 70.1 | 0.011 |
+| vnx-novad-en | 17.4（1000） | 35.6（1000） | 43.8（1000） | 24.3 | 38.7 | 47.0 | 66.8 | 0.026 |
+| vnx-beam-en | 17.5（1000） | 33.3（1000） | 44.8（1000） | 24.5 | 39.6 | 47.9 | 69.0 | 0.030 |
+| vnx-beam8-en | 17.5（1000） | 33.1（1000） | 44.4（1000） | 24.2 | 39.2 | 47.2 | 68.5 | 0.037 |
 | whisper-turbo-en | 17.9（1000） | 33.4（1000） | 53.6（1000） | 27.0 | 46.7 | 63.7 | 79.6 | 0.237 |
-| voxnexus-en | 18.1（1000） | 34.2（1000） | 47.1（1000） | 27.0 | 41.1 | 50.9 | 71.0 | 0.016 |
+| vnx-beam2-en | 17.9（1000） | 34.2（1000） | 47.6（1000） | 26.6 | 42.0 | 51.7 | 71.6 | 0.016 |
+| voxnexus-en | 18.1（1000） | 34.2（1000） | 47.1（1000） | 27.0 | 41.1 | 50.9 | 71.0 | 0.021 |
 | qwen3-asr-x | 18.3（1000） | 33.9（1000） | 47.1（1000） | 25.4 | 40.7 | 50.8 | 73.3 | 0.405 |
 | canary180m-en | 18.8（900） | 37.9（900） | 54.5（900） | 29.1 | 43.3 | 57.2 | 90.4 | 0.105 |
+| pk110m-nemo-en | 20.1（1000） | 37.2（1000） | 51.0（1000） | 30.0 | 45.5 | 55.5 | 74.9 | 0.026 |
+| pk110m-tdt-en | 20.2（1000） | 36.9（1000） | 51.1（1000） | 30.0 | 45.5 | 55.8 | 74.9 | 0.026 |
+| sv-th35-en | 20.2（1000） | 35.9（1000） | 45.7（1000） | 28.0 | 41.6 | 49.9 | 64.6 | 0.019 |
+| sv-span-en | 20.3（1000） | 35.3（1000） | 45.7（1000） | 27.7 | 42.1 | 49.7 | 64.6 | 0.036 |
 | **sv2024-en** | 20.3（1000） | 35.7（1000） | 46.8（1000） | 28.9 | 43.3 | 50.2 | 66.4 | 0.036 |
+| sv-novad-en | 20.4（1000） | 35.8（1000） | 45.2（1000） | 27.7 | 40.9 | 49.7 | 63.8 | 0.033 |
+| pk110m-ctc-en | 20.7（1000） | 38.3（1000） | 51.9（1000） | 31.3 | 46.9 | 55.4 | 75.5 | 0.025 |
 | **app2-en** | 20.8（360） | 37.5（360） | 46.2（360） | 29.8 | 43.8 | 52.9 | 62.0 | 0.019 |
 | app2-en-gtcrnm3 | 20.9（360） | 37.5（360） | 45.4（360） | 30.2 | 43.0 | 51.5 | 60.6 | 0.145 |
 | app2-en-gtcrnm6 | 21.4（360） | 38.4（360） | 46.1（360） | 31.1 | 44.6 | 52.3 | 59.8 | 0.163 |
+| zip-giga-en | 21.4（1000） | 45.6（1000） | 55.0（1000） | 33.3 | 51.5 | 59.4 | 77.7 | 0.017 |
+| pk110m-ft-r1-en | 21.5（1000） | 38.8（1000） | 52.7（1000） | 32.5 | 47.1 | 56.9 | 76.0 | 0.036 |
+| pk110m-ft-smoke6-en | 23.6（1000） | 47.3（1000） | 57.7（1000） | 36.2 | 54.1 | 62.0 | 80.4 | 0.016 |
 | moonshine-base-en | 23.8（900） | 58.8（900） | 69.0（900） | 46.3 | 66.8 | 72.8 | 91.7 | 0.110 |
+| moon2-base-en | 25.2（1000） | 61.9（1000） | 71.6（1000） | 48.2 | 68.0 | 79.6 | 93.1 | 0.058 |
+| moon-medium-en | 26.4（1000） | 62.0（1000） | 70.6（1000） | 46.5 | 67.9 | 77.1 | 93.0 | 0.147 |
+| moon-small-en | 30.2（1000） | 68.4（1000） | 75.7（1000） | 54.7 | 73.1 | 80.7 | 96.0 | 0.108 |
 | funasr-nano-en | 117.1（1000） | 124.6（1000） | 124.0（1000） | 118.2 | 129.4 | 133.8 | 116.0 | 0.261 |
 
 | 候选 | 删字率 | 插字率 | 空结果 | 宽松 WER（总 / 各语料） | 加载 s | 说明 |
 |---|---|---|---|---|---|---|
 | cohere14 | 6.6% | 3.1% | 3 | 0 | 5.44 | Cohere Transcribe 03-2026 int8（2B，14 语，2.6 GB） |
-| app-en | 5.8% | 3.8% | 9 | 0 | 2.56 | App 现用标准档：Parakeet TDT 0.6B v2（英语是高质量档） |
-| parakeet-v3-en | 5.9% | 4.6% | 26 | 0 | 1.96 | NVIDIA Parakeet TDT 0.6B v3（25 种欧洲语言，int8） |
+| pk-unified-th35-en | 7.0% | 2.8% | 19 | 0 | 2.23 | Parakeet Unified 0.6B + 说话检测阈值 0.35 |
+| pk-unified-en | 7.1% | 2.7% | 20 | 0 | 1.82 | NVIDIA Parakeet Unified 英语 0.6B（非流式用法，int8；参照） |
+| vnx-beam-th30-en | 5.5% | 3.4% | 4 | 0 | 1.25 | VoxNexus-en 束宽 4 + 说话检测阈值 0.3 |
+| app-en | 6.0% | 3.7% | 10 | 0 | 1.5 | App 现用标准档：Parakeet TDT 0.6B v2（英语是高质量档） |
+| vnx-beam-span-en | 5.5% | 3.5% | 6 | 0 | 1.22 | VoxNexus-en 束宽 4 + 说话检测只定首尾、中间整块识别 |
+| vnx-beam-th35-en | 6.6% | 2.8% | 11 | 0 | 0.91 | VoxNexus-en 束宽 4 + 说话检测阈值 0.35 |
+| vnx-beam-th40-en | 6.7% | 2.8% | 12 | 0 | 1.12 | VoxNexus-en 束宽 4 + 说话检测阈值 0.4 |
+| pk-ultra-en | 6.4% | 3.1% | 23 | 0 | 2.57 | Parakeet Ultra（moondream 在 v3 上继续训，作者说每个集都比原版好，0.6B int8；参照：比标准档慢） |
+| parakeet-v3-en | 5.9% | 4.6% | 26 | 0 | 1.34 | NVIDIA Parakeet TDT 0.6B v3（25 种欧洲语言，int8） |
+| vnx-th35-en | 6.2% | 3.1% | 7 | 0 | 1.16 | VoxNexus-en：说话检测阈值 0.5→0.35（嘈杂时少丢话） |
+| vnx-span-en | 7.4% | 2.7% | 18 | 0 | 0.92 | VoxNexus-en：说话检测只定首尾，首尾之间整块识别（往后补 0.3 秒） |
+| vnx-novad-en | 6.3% | 3.2% | 13 | 0 | 1.14 | VoxNexus-en 不经说话检测、整条录音直接识别（量切段损失，不是 App 用法） |
+| vnx-beam-en | 5.9% | 3.4% | 5 | 0 | 1.15 | VoxNexus-en 24M 改束搜索（modified_beam_search 束宽 4；现用是贪心） |
+| vnx-beam8-en | 5.8% | 3.5% | 5 | 0 | 1.2 | VoxNexus-en 束宽 8 |
 | whisper-turbo-en | 8.1% | 2.6% | 3 | 0 | 1.99 | Whisper large-v3-turbo int8（英语） |
-| voxnexus-en | 7.7% | 2.7% | 21 | 0 | 0.91 | VoxNexus-ASR-en-24M v1 离线 int8（极快） |
+| vnx-beam2-en | 7.5% | 2.7% | 17 | 0 | 1.02 | VoxNexus-en 束宽 2 |
+| voxnexus-en | 7.7% | 2.7% | 21 | 0 | 1.18 | VoxNexus-ASR-en-24M v1 离线 int8（极快） |
 | qwen3-asr-x | 6.8% | 3.7% | 9 | 0 | 4.48 | Qwen3-ASR 0.6B int8（中文上 8.4% 最好，试其他语言） |
 | canary180m-en | 5.7% | 4.3% | 3 | 0 | 0.89 | NVIDIA Canary 180M flash（英/德/西/法，int8） |
-| sv2024-en | 8.2% | 2.8% | 6 | 0 | 0.73 | App 现用英语标准档：SenseVoice 2024 |
+| pk110m-nemo-en | 7.4% | 3.5% | 5 | 0 | 0.77 | Parakeet TDT-CTC 110M 原版（本工作流 NeMo 导出 int8，和微调版同一套导出，作对照） |
+| pk110m-tdt-en | 7.3% | 3.6% | 5 | 0 | 0.76 | NVIDIA Parakeet TDT-CTC 110M 的 TDT 头（第三方 sherpa 转换 int8） |
+| sv-th35-en | 8.1% | 2.9% | 4 | 0 | 0.65 | SenseVoice（英语）+ 说话检测阈值 0.35 |
+| sv-span-en | 8.2% | 2.7% | 4 | 0 | 0.74 | SenseVoice（英语）：说话检测只定首尾，中间整块识别 |
+| sv2024-en | 8.2% | 2.8% | 6 | 0 | 0.84 | App 现用英语标准档：SenseVoice 2024 |
+| sv-novad-en | 8.6% | 2.7% | 5 | 0 | 0.84 | SenseVoice（英语）不经说话检测、整条录音直接识别（量切段损失） |
+| pk110m-ctc-en | 7.0% | 3.5% | 5 | 0 | 0.96 | NVIDIA Parakeet TDT-CTC 110M 的 CTC 头（k2 包只有 CTC，int8 约 126 MB） |
 | app2-en | 8.0% | 3.0% | 0 | 0 | 0.57 | App 现用标准档（D-006L）：SenseVoice（英语标准档） |
 | app2-en-gtcrnm3 | 8.2% | 3.0% | 0 | 0 | 1.08 | App 现用标准档（D-006L）：SenseVoice（英语标准档） + 降噪 gtcrn 与原声混合（降噪占 0.3） |
 | app2-en-gtcrnm6 | 8.4% | 3.2% | 0 | 0 | 0.88 | App 现用标准档（D-006L）：SenseVoice（英语标准档） + 降噪 gtcrn 与原声混合（降噪占 0.6） |
+| zip-giga-en | 7.0% | 4.4% | 3 | 0 | 0.65 | icefall Zipformer GigaSpeech 1 万小时（播客/YouTube 口语，65M，int8 约 73 MB；icefall 有 PyTorch 权重可微调） |
+| pk110m-ft-r1-en | 6.0% | 4.7% | 6 | 0 | 1.02 | Parakeet 110M Kaggle 带噪+口语微调（r1） |
+| pk110m-ft-smoke6-en | 6.8% | 4.3% | 3 | 0 | 0.58 | Parakeet 110M Kaggle 带噪+口语微调（smoke6） |
 | moonshine-base-en | 9.8% | 4.0% | 47 | 0 | 1.51 | Moonshine base 英语（int8，61M） |
+| moon2-base-en | 10.1% | 4.6% | 73 | 0 | 0.86 | Moonshine v2 base 英语（sherpa 2026-02-27 量化版，约 140 MB） |
+| moon-medium-en | 7.7% | 6.2% | 7 | 0 | 0.26 | Moonshine v2 Medium Streaming 英语（官方库，约 270 MB；Open ASR 6.65%） |
+| moon-small-en | 7.9% | 7.7% | 7 | 0 | 0.19 | Moonshine v2 Small Streaming 英语（官方库 moonshine-voice，约 140 MB；Open ASR 7.84%；支持关键词/上下文偏置、LoRA 微调、有安卓库） |
 | funasr-nano-en | 96.5% | 17.1% | 798 | 0 | 4.78 | FunASR-Nano int8（英语） |
 
 <details><summary>示例（每个语料前 2 句）</summary>
 
 - **fleurs** 参考：Cochamó Valley - Chile's premier climbing destination, known as the Yosemite of South America, with a variety of granite big walls and crags.
   - cohere14（13%）：Cochemo Valley – Chile's premier climbing destination, known as the yozumi of South America, with a variety of granite brick, big walls and crags.
+  - pk-unified-th35-en（9%）：Cachamo Valley, Chile's premier climbing destination, known as the Yozmite of South America, with a variety of granite big walls and crags.
   - app-en（9%）：Cachimo Valley, Chile's premier climbing destination, known as the yosmite of South America, with a variety of granite big walls and crags.
   - sv2024-en（13%）：Cachimo Valley, Chile's premier climbing destination, known as the Yosite of South America, with a variety of gra big walls and crags.
 - **fleurs** 参考：Be careful not to allow fabric to become too hot (which can cause shrinkage, or in extreme cases, scorch).
   - cohere14（0%）：Be careful not to allow fabric to become too hot, which can cause shrinkage or, in extreme cases, scorch.
+  - pk-unified-th35-en（0%）：Be careful not to allow fabric to become too hot, which can cause shrinkage or in extreme cases scorch.
   - app-en（0%）：Be careful not to allow fabric to become too hot, which can cause shrinkage or in extreme cases scorch.
   - sv2024-en（5%）：Be careful not to allow fabric to become too high, which can cause shrinkage or in extreme cases, scorch.
   - app2-en（5%）：Be careful not to allow fabric to become too high, which can cause shrinkage or in extreme cases, scorch.
 - **ami_ihm** 参考：It's probably best and do as you said
   - cohere14（11%）：It's probably best to do, as you said.
+  - pk-unified-th35-en（11%）：It's probably best to do, as you said
   - app-en（22%）：It's probably best in two, as you said.
   - sv2024-en（11%）：It's probably best in do, as you said.
 - **ami_ihm** 参考：So so the remote control have to um lay in your hand
   - cohere14（17%）：So, so the remote control have to uh lay in your hands.
+  - pk-unified-th35-en（17%）：So so the remote control I have to uh lay in your hand.
   - app-en（25%）：So so the remote control I have to uh lay in your hands.
   - sv2024-en（17%）：So, so the remote control have to lay in your hands.
 - **chime6** 参考：I have a bag going.
   - cohere14（80%）：How do bad going?
+  - pk-unified-th35-en（80%）：Not a bad coin.
   - app-en（80%）：How's your bike going?
   - sv2024-en（80%）：How about going.
   - app2-en（80%）：How about going.
 - **chime6** 参考：Yeah I guess this is, yeah sure.
   - cohere14（71%）：Yeah, sure.
+  - pk-unified-th35-en（71%）：Yeah, yeah.
   - app-en（29%）：Yeah, I guess. Yeah, sure.
   - sv2024-en（57%）：Yeah, you yeah, sure.
 - **covost_en_zh** 参考：You guys wanna play some more poker?
@@ -394,49 +475,60 @@ If this is a private r | | | | | | | | | | | | | |
   - app2-en（0%）：May I ask any questions?
 - **earnings22** 参考：At this time, we'll pause momentarily to assemble our roster.
   - cohere14（9%）：At this time, we will pause momentarily to assemble our roster.
-  - app-en（0%）：At this time we'll pause momentarily to assemble our roster.
+  - pk-unified-th35-en（9%）：At this time we will pause momentarily to assemble our roster.
+  - app-en（18%）：At this time we'll pausearily to assemble our roster.
   - sv2024-en（18%）：At this time, well pause momentarily to assemble our roster.
 - **earnings22** 参考：When can we expect next milestone there?
   - cohere14（43%）：Can we expect the next milestone then?
+  - pk-unified-th35-en（29%）：What can we expect next milestone then?
   - app-en（43%）：What can we expect the next milestone then?
   - sv2024-en（29%）：Where can we expect next milestone day?
 - **edacc** 参考：Wow that's nice
   - app2-en（100%）：No, I preferred both.
 - **edacc** 参考：Mm hmm I think pottery is more like my thing working with soil earth and a spinning that's very it looks very magnificent too
   - cohere14（28%）：I think pottery is more like my thing. Working with soil, earth, And the spinning, I think, it looks very meditative, too.
-  - app-en（28%）：I think pottery is more like my thing. Working with soil, earth, And a spinning it looks very much pretty too.
+  - pk-unified-th35-en（32%）：I think pottery is more like my thing working with soil, earth, And the spinning it looks very meditative.
+  - app-en（24%）：I think pottery is more like my thing. Working with soil, earth, And the spinning that's like it looks very much pretty too.
   - sv2024-en（28%）：I think pot is more like my thing, working with soil, earth, And the spinning, let's say, it looks very me too.
 - **nigerian_en** 参考：Calls to emergency services are not available.
   - cohere14（29%）：Cost emergency services are not available.
+  - pk-unified-th35-en（29%）：Cost emergency services are not available.
   - app-en（29%）：Cost emergency services are not available.
   - sv2024-en（29%）：Cost emergency services are not available.
 - **nigerian_en** 参考：Ndidi Dike first became interested in art as a very young child taking art classes in primary school.
   - cohere14（17%）：Indidike first became interested in arts as a very young child taking art classes in primary school.
+  - pk-unified-th35-en（11%）：Indeed first became interested in art as a very young child taking art classes in primary school.
   - app-en（11%）：Indiddy Cave first became interested in art as a very young child taking art classes in primary school.
   - sv2024-en（22%）：Indeeddi Di first became interested in arts as a very young child taking arts classes in primary school.
   - app2-en（22%）：Indeeddi Di first became interested in arts as a very young child taking arts classes in primary school.
 - **peoples_speech** 参考：if i moved what out of the track moved the pole vaulting and that on the other side of that track that would be an independent system out there which would not then in the future potentially affect the football field
   - cohere14（24%）：Move the pole vaulting that on the other side of that track that would be an independent system out there which would not then in the future potentially affect the football field
+  - pk-unified-th35-en（27%）：Move the pole vaulting on the other side of that track. That would be an independent system out there which would not then in the future potentially affect the football field
   - app-en（24%）：If you move the pole vaulting on the other side of that track, that would be an independent system out there which would not then in the future potentially affect the football field.
   - sv2024-en（24%）：move to the pole vaulting in that on the other side of that track, that would be an independent system out there which would not then in the future potentially affect the football field.
 - **peoples_speech** 参考：in due time we will respond appropriately
   - cohere14（0%）：In due time, we will respond appropriately.
+  - pk-unified-th35-en（0%）：In due time, we will respond appropriately.
   - app-en（0%）：In due time, we will respond appropriately.
   - sv2024-en（0%）：In due time, we will respond appropriately.
 - **sbcsae** 参考：i- if they make an issue out of it,
   - cohere14（11%）：If they make an issue out of it.
+  - pk-unified-th35-en（11%）：If they make an issue out of it,
   - app-en（22%）：If they make an issue out of the
   - sv2024-en（11%）：If they make an issue out of it.
 - **sbcsae** 参考：a tower of Babel type of thing,
   - cohere14（0%）：a Tower of Babel type of thing.
-  - app-en（0%）：A Tower of Babel type of thing.
+  - pk-unified-th35-en（0%）：a Tower of Babel type of thing.
+  - app-en（0%）：a Tower of Babel type of thing.
   - sv2024-en（0%）：A tower of babel type of thing.
 - **svarah** 参考：disable autopay for my broadband
   - cohere14（0%）：Disable AutoPay for my broadband.
+  - pk-unified-th35-en（0%）：Disable autopay for my broadband
   - app-en（0%）：Disable autopay for my broadband
   - sv2024-en（20%）：Disable autoy for my broadband.
 - **svarah** 参考：and as a means of emphasis on the issues
   - cohere14（11%）：As a means of emphasis on the issues.
+  - pk-unified-th35-en（11%）：As a means of emphasis on the issues.
   - app-en（11%）：As a means of emphasis on the issues.
   - sv2024-en（11%）：As a means of emphasis on the issues.
   - app2-en（11%）：As a means of emphasis on the issues.
@@ -485,8 +577,8 @@ If this is a private r | | | | | | | | | | | | | |
 | app-ja-dpdf | 3.7% | 1.7% | 3 | 0 | 2.92 | App 现用 HAAS 日语 + 识别前降噪 DPDFNet-2 |
 | app-ja | 9.2% | 4.4% | 10 | 0 | 2.21 | App 现用标准档：HAAS 日语 |
 | kanaria-ja | 7.7% | 5.3% | 14 | 0 | 0.85 | Kanaria v1.0 日语 RNN-T 262M（ReazonSpeech v2 + YODAS 约 4.4 万小时，自报 TEDxJP 7.5%，int8 编码器，Apache-2.0） |
-| kotoba-ja | 9.5% | 6.3% | 2 | 0 | 5.39 |  |
-| whisper-turbo-x | 10.9% | 5.8% | 10 | 0 | 2.46 |  |
+| kotoba-ja | 9.5% | 6.3% | 2 | 0 | 5.39 | kotoba-whisper v2.0（large-v3 蒸馏，2 层解码，日语 ReazonSpeech 训练），本工作流转换 int8 |
+| whisper-turbo-x | 10.9% | 5.8% | 10 | 0 | 2.46 | Whisper large-v3-turbo int8（原版，对照） |
 | app-ja-gtcrnm6 | 12.6% | 4.1% | 7 | 0 | 2.26 | App 现用标准档：HAAS 日语 + 降噪 gtcrn 与原声混合（降噪占 0.6） |
 | funasr-nano | 9.0% | 9.6% | 14 | 0 | 4.73 | FunASR-Nano int8 2025-12-30（842 MB，LLM 解码） |
 | qwen3-asr-x | 10.0% | 6.5% | 11 | 0 | 4.1 | Qwen3-ASR 0.6B int8（中文上 8.4% 最好，试其他语言） |
@@ -587,7 +679,7 @@ If this is a private r | | | | | | | | | | | | | |
 | app-ko@连说4句 | 3.3% | 1.2% | 0 | 0 | 0.32 |  |
 | dolphin-base | 5.2% | 1.5% | 0 | 0 | 0.31 | Dolphin base CTC int8（东方 40 语 + 中文方言） |
 | zipko174 | 9.6% | 0.5% | 4 | 0 | 1.69 | 流式 Zipformer 韩语 156M（KsponSpeech + AI-Hub 自由对话 + 会议 约 6500 小时，自报 Kspon 7.5%，chunk-64 int8，Apache-2.0） |
-| turbo-ko-ft | 3.0% | 5.7% | 0 | 0 | 3.57 |  |
+| turbo-ko-ft | 3.0% | 5.7% | 0 | 0 | 3.57 | ghost613 large-v3-turbo 韩语微调，本工作流转换 int8 |
 | zip-ko | 10.1% | 0.7% | 8 | 0 | 0.95 | Zipformer 韩语（KsponSpeech 自发口语 965 小时，k2 官方） |
 | sv2025 | 57.8% | 0.4% | 70 | 0 | 0.92 | SenseVoice 2025-09-09 int8（新版） |
 
@@ -665,7 +757,7 @@ If this is a private r | | | | | | | | | | | | | |
 |---|---|---|---|---|---|---|
 | app-vi | 3.6% | 2.8% | 2 | 0 | 0.93 | App 现用标准档：Zipformer 越南语 |
 | qwen3-asr-x | 3.0% | 2.9% | 2 | 0 | 3.12 | Qwen3-ASR 0.6B int8（中文上 8.4% 最好，试其他语言） |
-| whisper-turbo-x | 6.2% | 4.6% | 2 | 0 | 3.61 |  |
+| whisper-turbo-x | 6.2% | 4.6% | 2 | 0 | 3.61 | Whisper large-v3-turbo int8（原版，对照） |
 
 <details><summary>示例（每个语料前 2 句）</summary>
 
@@ -777,9 +869,9 @@ If this is a private r | | | | | | | | | | | | | |
 | typhoon-rt | 10.0% | 4.1% | 24 | 0 | 0.82 | Typhoon ASR Realtime（SCB10X，FastConformer-Transducer 114M，RNNT 贪心；本工作流 NeMo 导出 int8），CC BY 4.0 |
 | typhoon-edge-k42 | 9.2% | 4.5% | 8 | 0 | 0.43 | Typhoon ASR Edge CTC 头的第三方 sherpa int8 转换（krut42，50 MB，不用装 NeMo；和 typhoon-edge-ctc 应该差不多），CC BY-SA 4.0 |
 | pathumma-rnnt | 16.9% | 2.2% | 12 | 0 | 1.06 | Pathumma STT FastConformer-RNNT large（NECTEC，114M，RNNT 贪心；本工作流 NeMo 导出 int8），CC BY 4.0 |
-| distil-th | 12.7% | 4.8% | 3 | 0 | 3.5 |  |
+| distil-th | 12.7% | 4.8% | 3 | 0 | 3.5 | biodatlab 泰语 distil-large-v3（Thonburian Whisper 蒸馏），本工作流转换 int8 |
 | qwen3-asr-x | 21.8% | 4.2% | 10 | 0 | 3.09 | Qwen3-ASR 0.6B int8（中文上 8.4% 最好，试其他语言） |
-| whisper-turbo-x | 10.5% | 27.1% | 1 | 0 | 5.71 |  |
+| whisper-turbo-x | 10.5% | 27.1% | 1 | 0 | 5.71 | Whisper large-v3-turbo int8（原版，对照） |
 
 <details><summary>示例（每个语料前 2 句）</summary>
 
@@ -836,4 +928,4 @@ If this is a private r | | | | | | | | | | | | | |
 </details>
 
 
-工作流运行：https://github.com/injjngg-lab/offline-translator/actions/runs/50086597706（提交 cfb5947）
+工作流运行：https://github.com/injjngg-lab/offline-translator/actions/runs/50689091843（提交 05a1945）

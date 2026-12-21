@@ -1,0 +1,16 @@
+# 改这里触发 kaggle-train.yml（只认每个键最后一行）
+# 第 1 次冒烟（run 50641189095）：数据读得到，transcribe 时 protobuf 版本冲突崩 → 补装 protobuf≥6.33.5 再冒烟
+# 第 2 次冒烟（run 50644347669）：数据、标点搬运（dev 训练前 16.3%）都通；OpenSLR 28 主站下载 25 分钟、val_check_interval 大于训练批数崩 → 后台走镜像下载、按批数定验证间隔
+# 第 3 次冒烟（run 50650305251）：镜像下载 1 分钟内好；训练第 1 步报 No inf checks（transcribe 冻住了参数）→ 训练前 unfreeze
+# 第 4 次冒烟（run 50653551554）：解冻后仍报 No inf checks → 训练前手动跑一批打印梯度诊断，精度先用 32 位（不走 GradScaler）
+# 第 5 次冒烟（run 50656685098）：诊断里 training_step 要 trainer → 挪到 set_trainer 之后、出错不影响训练
+# 第 6 次冒烟（run 50659397827）：通了（32 位，每批约 2 秒；dev 16.3→19.0 是 237 句训 8 轮、没调度的过拟合）→ 第 7 次验证余弦调度
+# 第 1 次：冒烟（每个数据集 0.3 小时、训 60 步），确认数据读得到、标点搬运、训练和保存都通
+# 第 7 次冒烟（run 50662590756）：余弦调度建上了 → 正式第 1 次：约 50 小时训练语音，训 3 小时；工作流等超时就 mode=fetch 补取
+script=tests/kaggle/ft_nemo_en.py
+slug=ot-ft-en
+tag=en110-r2
+mode=run
+wait=300
+# 正式第 1 次 en110-r1（run 50664918799）：真人测试反而变差（被 AMI 带偏）→ 第 2 次自蒸馏标签、AMI 降到 10 小时、学习率 2e-5、训 2 小时
+args={"name": "en110-r2", "train_minutes": 120, "label": "self", "lr": 2e-5, "hours": {"ami": 10, "ps": 20, "vp": 15}}

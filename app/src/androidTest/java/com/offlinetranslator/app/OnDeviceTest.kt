@@ -117,6 +117,56 @@ class OnDeviceTest {
         }
     }
 
+    /**
+     * 亲密模式设置（R52★）：默认关；以前开过“始终按亲密对话翻译”的升级后算开；改设置立刻写进成人语境判断；
+     * 关着时普通句不进成人语境、明说的成人话照样认；开着时第一句就进；拍照/文件翻译范围里不管开关都按关。
+     * 测完把手机上的设置原样放回去。
+     */
+    @Test
+    fun b2_intimateModeSetting() {
+        val prefs = app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
+        val keys = listOf("intimateMode", "intimateAlways")
+        val saved = keys.associateWith { if (prefs.contains(it)) prefs.getBoolean(it, false) else null }
+        val ctx = com.offlinetranslator.app.mt.AdultContext
+        val savedMode = ctx.mode
+        val savedAlways = ctx.always
+        try {
+            // 术语表是启动时后台加载的
+            val t0 = System.currentTimeMillis()
+            while (com.offlinetranslator.app.mt.TermGlossary.current == null && System.currentTimeMillis() - t0 < 30_000) Thread.sleep(100)
+            prefs.edit().remove("intimateMode").remove("intimateAlways").commit()
+            val s = com.offlinetranslator.app.core.Settings(app)
+            assertFalse("新装默认关", s.intimateMode)
+            s.applyIntimate()
+            assertFalse(ctx.mode); assertFalse(ctx.always)
+            assertFalse(ctx.observe("Can you turn on the radio, please?", Lang.EN))
+            assertFalse(ctx.observe("两人套餐加一份鸡", Lang.ZH))
+            assertTrue("明说的成人话照样认", ctx.observe("Fuck me harder, don't stop.", Lang.EN))
+            assertFalse("关着时不跟着前一句", ctx.observe("Harder.", Lang.EN))
+            // 旧版开过“始终按亲密对话翻译”
+            prefs.edit().putBoolean("intimateAlways", true).commit()
+            assertTrue("旧开关开过的升级后算开", com.offlinetranslator.app.core.Settings(app).intimateMode)
+            // 用户在设置里关掉
+            s.intimateMode = false
+            assertFalse(com.offlinetranslator.app.core.Settings(app).intimateMode)
+            assertFalse(ctx.observe("Good morning", Lang.EN))
+            // 打开：第一句就按成人语境
+            s.intimateMode = true
+            assertTrue(ctx.mode); assertTrue(ctx.always)
+            assertTrue(ctx.observe("Good morning", Lang.EN))
+            // 拍照、文件、选中文字翻译不管开关
+            runBlocking { assertFalse(ctx.document { ctx.observe("两人套餐加一份鸡", Lang.ZH) }) }
+            assertTrue(ctx.observe("Good evening", Lang.EN))
+        } finally {
+            val e = prefs.edit()
+            for ((k, v) in saved) if (v == null) e.remove(k) else e.putBoolean(k, v)
+            e.commit()
+            ctx.mode = savedMode
+            ctx.always = savedAlways
+            ctx.reset()
+        }
+    }
+
     @Test
     fun c_recognizeRealSpeech() {
         // 标准档：中文/英语/日语都走 SenseVoice
@@ -129,6 +179,17 @@ class OnDeviceTest {
             log("ASR $name [${ModelCatalog.asrPackFor(lang, QualityTier.STANDARD).id}] (${System.currentTimeMillis() - t} ms): $text")
             assertTrue("识别结果为空：$name", text.isNotBlank())
             if (lang == Lang.EN) assertTrue("英语识别结果不像英文：$text", text.count { it in 'a'..'z' || it in 'A'..'Z' } >= 5)
+        }
+        // 设置里的英语识别开关（D-010L）：一律快速模型 / 一律抗噪模型都要能用
+        val en = File(src, "en.wav")
+        if (en.exists()) {
+            for (mode in listOf(ModelCatalog.EnAsrMode.FAST, ModelCatalog.EnAsrMode.SENSEVOICE)) {
+                rec.enAsrMode = { mode }
+                val t = System.currentTimeMillis()
+                val text = rec.recognize(Lang.EN, readWav16k(en))
+                log("ASR en.wav 模式 $mode (${System.currentTimeMillis() - t} ms): $text")
+                assertTrue("英语识别（$mode）结果不像英文：$text", text.count { it in 'a'..'z' || it in 'A'..'Z' } >= 5)
+            }
         }
         rec.release()
     }
@@ -231,6 +292,29 @@ class OnDeviceTest {
             // D-010L：这三个方向（普通对话）由 VoxNexus 小模型翻（CI 放好了 mt-vnx 包，模拟器上是不用 AVX 的通用版本）
             log("MT $from->$to 用的模型：${mt.lastModel}（VoxNexus 可用=${VnxBridge.available}）")
             if (VnxBridge.available) assertTrue("应由 VoxNexus 翻：${mt.lastModel}", mt.lastModel?.let { it.contains("vnx", true) || it.contains("voxnexus", true) } == true)
+        }
+
+        // CI 放的文件名是 model-mirror 原名（VoxNexus-MT-…），App 下载的是 mt-vnx-…，两种都认
+        fun isVnx(m: String?) = m != null && (m.contains("vnx", true) || m.contains("voxnexus", true))
+        // D-021：成人口语微调版 VoxNexus——亲密模式开着时英→中成人句也交给它；中→英成人句仍走混元（盲测略差）
+        run {
+            val ac = com.offlinetranslator.app.mt.AdultContext
+            val m0 = ac.mode; val a0 = ac.always
+            try {
+                ac.mode = true; ac.always = true; ac.reset()
+                t = System.currentTimeMillis()
+                val en = mt.translate("Fuck me harder, don't stop.", Lang.EN, Lang.ZH) { }
+                log("亲密模式 EN->ZH (${System.currentTimeMillis() - t} ms, ${mt.lastModel}): $en")
+                assertTrue(en.isNotBlank())
+                if (VnxBridge.available) assertTrue("亲密模式英→中应由 VoxNexus 翻：${mt.lastModel}", isVnx(mt.lastModel))
+                t = System.currentTimeMillis()
+                val zh = mt.translate("爸爸，再深一点", Lang.ZH, Lang.EN) { }
+                log("亲密模式 ZH->EN (${System.currentTimeMillis() - t} ms, ${mt.lastModel}): $zh")
+                assertTrue(zh.isNotBlank())
+                assertFalse("亲密模式中→英成人句应仍用混元：${mt.lastModel}", isVnx(mt.lastModel))
+            } finally {
+                ac.mode = m0; ac.always = a0; ac.reset()
+            }
         }
 
         // 流式接口：逐 token 回调（含多字节汉字拼接）、首字耗时
@@ -510,7 +594,79 @@ class OnDeviceTest {
         }
     }
 
+    /** 拍照翻译（D-001P）：画一张菜单图，真模型找文字+认字+版面分组 */
+    @Test
+    fun c4_photoOcr() {
+        fun page(lines: List<String>): android.graphics.Bitmap {
+            val bmp = android.graphics.Bitmap.createBitmap(1200, 160 + 110 * lines.size, android.graphics.Bitmap.Config.ARGB_8888)
+            val cv = android.graphics.Canvas(bmp)
+            cv.drawColor(android.graphics.Color.WHITE)
+            val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.BLACK; textSize = 56f }
+            lines.forEachIndexed { i, t -> cv.drawText(t, 80f, 140f + 110f * i, p) }
+            return bmp
+        }
+        fun run(lang: Lang, lines: List<String>, want: List<String>) {
+            val det = ModelCatalog.OCR_DET
+            val rec = ModelCatalog.OCR_REC_PACKS.first { it.id == com.offlinetranslator.app.ocr.OcrEngine.recPackFor(lang) }
+            assertTrue("CI 没有放好拍照翻译模型 ${det.id}/${rec.id}", app.models.isInstalled(det) && app.models.isInstalled(rec))
+            com.offlinetranslator.app.ocr.OcrEngine(app.models.dirOf(det), app.models.dirOf(rec), 4).use { eng ->
+                assertTrue("文字识别模型加载失败", eng.ok)
+                val out = eng.recognize(page(lines))
+                val blocks = com.offlinetranslator.app.ocr.OcrLayout.blocks(out.map { it.quad }, out.map { it.text })
+                val all = out.joinToString(" | ") { it.text }
+                log("OCR $lang ${eng.lastTiming}: $all ；分块 ${blocks.size}")
+                val flat = all.replace(" ", "")
+                want.forEach { assertTrue("$lang 没认出「$it」：$all", flat.contains(it.replace(" ", ""))) }
+            }
+        }
+        run(Lang.ZH, listOf("宫保鸡丁 38元", "麻婆豆腐 26元", "本合同自双方签字之日起生效"), listOf("宫保鸡丁", "麻婆豆腐", "38", "合同"))
+        run(Lang.EN, listOf("Grilled Salmon  $24.50", "Caesar Salad  $12.00", "This Agreement is effective"), listOf("Grilled Salmon", "24.50", "Agreement"))
+        run(Lang.TH, listOf("ข้าวผัดกุ้ง 60 บาท", "ต้มยำกุ้ง 120 บาท"), listOf("ข้าวผัดกุ้ง", "120"))
+    }
+
     /** 各种界面状态截图，CI 收集后上传，用来检查界面效果 */
+    /**
+     * 拓展功能第一批/第二批（D-017F）：打字翻译走完整翻译链路进气泡；常用句直接进气泡；
+     * 录音文件翻译：系统解码 wav → 说话检测切句 → 识别 → 翻译（选中文字翻译用的同一个 translateDetached）。
+     */
+    @Test
+    fun h2_extraFeatures() = runBlocking {
+        val c = app.controller
+        c.clear()
+        c.submitText(Side.ME, "请问最近的地铁站在哪里？")
+        withTimeout(180_000) {
+            while (c.state.value.messages.lastOrNull()?.status.let { it != MsgStatus.DONE && it != MsgStatus.FAILED }) delay(100)
+        }
+        val typed = c.state.value.messages.last()
+        log("TYPED '${typed.source}' -> '${typed.translation}' error=${typed.error}")
+        assertEquals(typed.error, MsgStatus.DONE, typed.status)
+        assertEquals(Lang.ZH, typed.fromLang)
+        assertTrue(typed.translation.any { it in 'a'..'z' })
+
+        c.addPhrase(Side.ME, "谢谢", "Thank you.")
+        val phrase = c.state.value.messages.last()
+        assertEquals("Thank you.", phrase.translation)
+        assertEquals(MsgStatus.DONE, phrase.status)
+
+        val wav = File(src, "en.wav")
+        if (!wav.exists()) return@runBlocking
+        val copy = File(app.cacheDir, "file-test.wav").also { wav.copyTo(it, overwrite = true) }
+        val t0 = System.currentTimeMillis()
+        val decoded = com.offlinetranslator.app.file.AudioFileDecoder.decode(app, android.net.Uri.fromFile(copy))
+        val ref = readWav16k(wav)
+        log("FILE decode ${System.currentTimeMillis() - t0} ms: ${decoded.samples.size} vs wav ${ref.size}")
+        assertTrue("解码长度对不上", kotlin.math.abs(decoded.samples.size - ref.size) < 1600)
+        val pieces = com.offlinetranslator.app.file.FileSegmenter.segment(c.vadModelPath()!!, decoded.samples)
+        assertTrue("没切出句子", pieces.isNotEmpty())
+        val (lang, heard) = c.recognizeClip(Lang.EN, pieces.maxByOrNull { it.samples.size }!!.samples)
+        val zh = c.translateDetached(heard, lang, Lang.ZH) {}
+        log("FILE ${pieces.size} 句，'$heard' -> '$zh'，共 ${System.currentTimeMillis() - t0} ms")
+        assertTrue(heard.isNotBlank())
+        assertTrue(zh.any { it in '一'..'鿿' })
+        copy.delete()
+        c.clear()
+    }
+
     @Test
     fun i_screenshots() {
         val dir = File(ci, "shots").apply { mkdirs() }
@@ -546,6 +702,9 @@ class OnDeviceTest {
         app.settings.onboarded = false
         ActivityScenario.launch(MainActivity::class.java).use { shot("5-onboarding") }
         app.settings.onboarded = true
+        // 拍照翻译页（D-001P，看界面全中文）
+        val photo = android.content.Intent(app, MainActivity::class.java).putExtra(MainActivity.EXTRA_OPEN, "photo")
+        ActivityScenario.launch<MainActivity>(photo).use { shot("8-photo-empty") }
         log("截图完成：" + dir.list()?.joinToString())
     }
 }

@@ -1,0 +1,26 @@
+name: 阿拉伯语候选模型导出摸底
+
+# D-001A 第二批（12-20 用户“阿拉伯语搜索资料选取最合适的模型”）：先看 sherpa-onnx 主线的导出脚本和 v2 支持情况
+on:
+  push:
+    branches: [ claude/project-thread-nozz0h ]
+    paths: [ '.github/workflows/arabic-explore.yml' ]
+  workflow_dispatch:
+
+jobs:
+  explore:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 看 sherpa-onnx 主线
+        run: |
+          git clone -q --depth 1 https://github.com/k2-fsa/sherpa-onnx.git s && cd s
+          git log -1 --format='%H %cd'
+          ls scripts | grep -iE "cohere|qwen|nemo|fast" || true
+          for d in scripts/cohere_transcribe scripts/cohere_transcribe/v2; do echo "== $d"; ls -la $d || true; done
+          for f in $(find scripts/cohere_transcribe -name '*.py' -o -name '*.sh' | head -20); do echo "=================== $f"; cat $f; done
+          echo "=================== qwen3"; ls scripts/qwen3* 2>/dev/null; find scripts -iname '*qwen3*' | head
+          for f in $(find scripts -ipath '*qwen3*asr*' -name '*.sh' | head -3); do echo "=========== $f"; cat $f; done
+          echo "=================== nemo ctc"; ls scripts/nemo 2>/dev/null | head -50
+          echo "=================== runtime v2"; grep -rln "cohere" sherpa-onnx/csrc | head -20
+          grep -rn "v2\|version" sherpa-onnx/csrc/offline-cohere-transcribe-model*.cc 2>/dev/null | head -30
+          grep -n "version" CMakeLists.txt | head -5

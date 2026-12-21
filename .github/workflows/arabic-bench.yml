@@ -1,0 +1,127 @@
+name: 阿拉伯语实测（识别、语种判断、朗读）
+
+# D-001A（12-20 用户“再加个阿拉伯语”）。报告上传 release arabic-bench：
+#   report-asr-<模型>.md / items-asr-<模型>.jsonl（逐条）、report-lid.md、report-tts.md + tts-wav-ar.zip
+on:
+  push:
+    branches: [ claude/project-thread-nozz0h ]
+    paths: [ '.github/workflows/arabic-bench.yml', 'tests/bench/arabic_tts.py' ]   # 第二批识别候选在 arabic-asr2.yml
+  workflow_dispatch:
+
+permissions: { contents: write }
+
+env:
+  B: https://github.com/k2-fsa/sherpa-onnx/releases/download
+  H: https://huggingface.co
+  GH_TOKEN: ${{ github.token }}
+  REL: arabic-bench
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 建 release（没有才建）
+        run: gh release view $REL -R ${{ github.repository }} > /dev/null 2>&1 || gh release create $REL -R ${{ github.repository }} --prerelease --title "阿拉伯语实测" --notes "D-001A 阿拉伯语识别/语种判断/朗读/翻译实测报告"
+
+  asr:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { id: omni300, only: "Omnilingual 300M" }
+          - { id: omni1b, only: "Omnilingual 1B" }
+          - { id: qwen3, only: "Qwen3-ASR" }
+          - { id: wturbo, only: "Whisper turbo（指定" }
+          - { id: wturbo-ar, only: "Whisper turbo 阿拉伯方言" }
+          - { id: cohere14, only: "Cohere Transcribe 14" }
+          - { id: cohere-ar, only: "Cohere Transcribe Arabic" }
+          - { id: cohere-nano, only: "Cohere Transcribe 2.0 Nano" }
+          - { id: lid, only: "none" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q sherpa-onnx==2.0.4 numpy soundfile pyarrow
+      - name: 释放磁盘空间
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
+      - name: 下载模型
+        run: |
+          set -x
+          mkdir -p models && cd models
+          rel() { curl -fsSL --retry 4 "$B/asr-models/$1.tar.bz2" | tar xj || echo "下载失败 $1"; }
+          case ${{ matrix.id }} in
+            omni300) rel sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05 ;;
+            omni1b) rel sherpa-onnx-omnilingual-asr-1600-languages-1B-ctc-v2-int8-2026-02-05 ;;
+            qwen3) rel sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25 ;;
+            wturbo) rel sherpa-onnx-whisper-turbo ;;
+            wturbo-ar)
+              mkdir -p whisper-turbo-ar-dialectal && cd whisper-turbo-ar-dialectal
+              for fn in encoder.int8.onnx decoder.int8.onnx tokens.txt; do curl -fsSL --retry 4 -o $fn "$H/dmouayad/sherpa-onnx-whisper-large-v3-turbo-arabic-dialectal-v2/resolve/main/$fn"; done ;;
+            cohere14) rel sherpa-onnx-cohere-transcribe-14-lang-int8-2026-04-01 ;;
+            cohere-ar)
+              mkdir -p cohere-ar && cd cohere-ar
+              for fn in encoder.int8.onnx encoder.int8.onnx.data decoder.int8.onnx tokens.txt; do curl -fsSL --retry 4 -o $fn "$H/alkaoudabdullah/sherpa-onnx-cohere-transcribe-arabic-int8/resolve/main/$fn"; done ;;
+            cohere-nano)
+              mkdir -p cohere-nano && cd cohere-nano
+              for fn in cohere-encoder.int8.onnx cohere-decoder.int8.onnx tokens.txt; do curl -fsSL --retry 4 -o $fn "$H/csukuangfj/sherpa-onnx-cohere-transcribe-2.0-nano-int8/resolve/main/$fn"; done ;;
+            lid) for m in sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17 sherpa-onnx-whisper-tiny sherpa-onnx-whisper-base sherpa-onnx-whisper-small; do rel $m; done ;;
+          esac
+          cd $GITHUB_WORKSPACE/models; find . -name test_wavs -type d -exec rm -rf {} + ; du -sh *; df -h /
+      - name: 下载测试录音
+        run: |
+          mkdir -p data && cd data
+          curl -fsSL --retry 4 -o fleurs_ar_eg.parquet "$H/api/datasets/google/fleurs/parquet/ar_eg/test/0.parquet" || echo "失败 fleurs"
+          for c in Egypt Jordan Palestine UAE Morocco; do
+            curl -fsSL --retry 4 -o casa_$c.parquet "$H/api/datasets/UBC-NLP/Casablanca/parquet/$c/test/0.parquet" || echo "失败 casa $c"
+          done
+          curl -fsSL --retry 4 -o sada_test.parquet "$H/api/datasets/MohamedRashad/SADA22/parquet/default/test/0.parquet" || echo "失败 sada"
+          if [ ${{ matrix.id }} = lid ]; then
+            for c in cmn_hans_cn en_us hi_in ms_my lo_la th_th vi_vn ja_jp ko_kr; do
+              curl -fsSL --retry 4 -o $c.parquet "$H/api/datasets/google/fleurs/parquet/$c/test/0.parquet" || echo "失败 $c"
+            done
+          fi
+          ls -lh
+      - name: 测试
+        env: { N: '60', NL: '24', ONLY: '${{ matrix.only }}' }
+        run: |
+          [ ${{ matrix.id }} = lid ] || export NO_LID=1
+          out=report-asr-${{ matrix.id }}.md; [ ${{ matrix.id }} = lid ] && out=report-lid.md
+          python3 tests/bench/arabic_asr.py data models $out items-asr-${{ matrix.id }}.jsonl
+          { echo; echo "CPU：$(nproc) 核 $(lscpu | grep 'Model name' | cut -d: -f2)；运行 ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}（提交 ${GITHUB_SHA::7}）"; } >> $out
+          cat $out >> "$GITHUB_STEP_SUMMARY"
+          echo "OUT=$out" >> $GITHUB_ENV
+      - name: 上传结果
+        if: always()
+        run: for i in 1 2 3; do gh release upload $REL $OUT items-asr-${{ matrix.id }}.jsonl -R ${{ github.repository }} --clobber && break; sleep 20; done
+
+  tts:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q sherpa-onnx==2.0.4 numpy soundfile
+      - name: 下载朗读模型和回听用识别模型
+        run: |
+          mkdir -p models && cd models
+          for m in sherpa-onnx-supertonic-3-tts-int8-2026-05-11 vits-piper-ar_JO-kareem-medium vits-piper-ar_JO-kareem-low; do
+            curl -fsSL --retry 4 "$B/tts-models/$m.tar.bz2" | tar xj || echo "下载失败 $m"
+          done
+          curl -fsSL --retry 4 "$B/asr-models/sherpa-onnx-whisper-turbo.tar.bz2" | tar xj || echo "下载失败 whisper-turbo"
+          mkdir -p mms-ara
+          for fn in model.onnx tokens.txt; do curl -fsSL --retry 4 -o mms-ara/$fn "$H/willwade/mms-tts-multilingual-models-onnx/resolve/main/ara/$fn"; done
+          du -sh *
+      - name: 测试
+        run: |
+          python3 tests/bench/arabic_tts.py models tts-wav report-tts.md
+          { echo; echo "运行 ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}（提交 ${GITHUB_SHA::7}）"; } >> report-tts.md
+          cat report-tts.md >> "$GITHUB_STEP_SUMMARY"
+          cd tts-wav && zip -q ../tts-wav-ar.zip *.wav
+      - name: 上传结果
+        if: always()
+        run: for i in 1 2 3; do gh release upload $REL report-tts.md tts-wav-ar.zip -R ${{ github.repository }} --clobber && break; sleep 20; done

@@ -32,9 +32,9 @@ sys.path.insert(0, str(HERE.parent / "adult_dialogue"))
 sys.path.insert(0, str(HERE.parent / "speech_e2e"))
 
 FLEURS = {"zh": "cmn_hans_cn", "en": "en_us", "ja": "ja_jp", "th": "th_th", "lo": "lo_la", "hi": "hi_in",
-          "vi": "vi_vn", "ko": "ko_kr", "ms": "ms_my"}
+          "vi": "vi_vn", "ko": "ko_kr", "ms": "ms_my", "ar": "ar_eg"}
 LANGS_DEFAULT = ["en", "ja", "th", "lo", "hi"]
-NAMES = {"zh": "中", "en": "英", "ja": "日", "th": "泰", "lo": "老挝", "hi": "印地", "vi": "越", "ko": "韩", "ms": "马来"}
+NAMES = {"zh": "中", "en": "英", "ja": "日", "th": "泰", "lo": "老挝", "hi": "印地", "vi": "越", "ko": "韩", "ms": "马来", "ar": "阿拉伯"}
 
 
 def read_jsonl(p):
@@ -84,7 +84,7 @@ def cmd_fetch(a):
 # ---------------------------------------------------------------- dlg（日常口语对话）
 ROOT = HERE.parents[1]
 DLG_FILES = {l: [ROOT / f"tests/speech_e2e/scripts/{l}.jsonl", ROOT / f"tests/asian4/scripts/{l}.jsonl"]
-             for l in ["en", "ja", "th", "lo", "hi", "vi", "ko"]}
+             for l in ["en", "ja", "th", "lo", "hi", "vi", "ko", "ar"]}
 
 
 def cmd_dlg(a):
@@ -105,6 +105,10 @@ def cmd_dlg(a):
             fo.write(json.dumps(r, ensure_ascii=False) + "\n")
 
 
+# D-011L J7：上文带几句（App CONTEXT_TURNS=2），MTF_CTX_N=4/6 量多带上文的效果
+CTX_N = int(os.environ.get("MTF_CTX_N", "2"))
+
+
 def _dlg_rows(path, lang, x_field, zh_is_src, intimate=False):
     """zh_is_src=True：文件是中文台词（text=中文，en=英文参考），只用于中→英；否则 text=外语，zh=中文参考，两个方向都用。"""
     out, prev = [], collections.defaultdict(list)
@@ -118,7 +122,7 @@ def _dlg_rows(path, lang, x_field, zh_is_src, intimate=False):
         p = prev[r.get("dlg", r["id"])]
         out.append(dict(id=r["id"], lang=lang, zh=zh, x=x, set="adult" if intimate else "dlg", cat=r.get("cat"), dlg=r.get("dlg"),
                         only="zh2" if zh_is_src else ("2zh" if lang == "en" else None),
-                        zh_prev=[q[0] for q in p[-2:]], x_prev=[q[1] for q in p[-2:]]))
+                        zh_prev=[q[0] for q in p[-CTX_N:]], x_prev=[q[1] for q in p[-CTX_N:]]))
         p.append((zh, x))
     return out
 
@@ -212,13 +216,14 @@ def cmd_gen(a):
     with open(a.out, "w", encoding="utf-8") as fo:
         for m, o in zip(meta, outs):
             fo.write(json.dumps(dict(m, cfg=a.cfg, hyp=clean(o["out"]), ms=o["total_ms"], first_ms=o.get("first_ms"),
-                                     n_gen=o.get("n_gen"), prefill_ms=o.get("prefill_ms"), decode_ms=o.get("decode_ms")),
+                                     n_gen=o.get("n_gen"), prefill_ms=o.get("prefill_ms"), decode_ms=o.get("decode_ms"),
+                                     n_draft=o.get("n_draft"), n_accept=o.get("n_accept")),
                                 ensure_ascii=False) + "\n")
     print(f"== {a.cfg} 完成，用时 {time.time() - t0:.0f}s", flush=True)
 
 
 NLLB_CODE = {"zh": "zho_Hans", "en": "eng_Latn", "ja": "jpn_Jpan", "vi": "vie_Latn", "th": "tha_Thai", "lo": "lao_Laoo",
-             "hi": "hin_Deva", "ko": "kor_Hang", "ms": "zsm_Latn"}
+             "hi": "hin_Deva", "ko": "kor_Hang", "ms": "zsm_Latn", "ar": "arb_Arab"}
 
 
 def ct2_translate(a, meta):

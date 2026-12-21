@@ -7,8 +7,8 @@ App 里的 mt/SpeechSegmenter.kt 必须与这里逐条一致（单元测试用 s
 import re
 
 NOSPACE = {"zh", "ja", "th"}  # 不用空格分词的语言：按字数算长度
-HARD = "。？！?!…；;\n"
-SOFT = "，,、"
+HARD = "。？！?!…；;؟؛\n"
+SOFT = "，,、،"
 _CJK = "一-鿿"
 _Q_START = "能不能|可不可以|可以不可以|有没有|是不是|想不想|要不要"
 # 这些字后面不补逗号：主语（你能不能）、动词（想知道是不是）、以及会被拆坏的词（但是/不是、可是/不是、需要/不要、所有/没有）
@@ -68,10 +68,10 @@ def split(text, lang, soft_over=18, whole_max=20):
     if _len(text, lang) <= whole_max:
         return [text]
     if lang in NOSPACE:
-        sents = re.findall(r"[^。？！?!…；;\n]+[。？！?!…；;\n]*", text)
+        sents = _RE_SENT_NOSPACE.findall(text)
     else:
-        # 英语、越南语、韩语：句末标点后面跟空白才算断句（3.5、U.S. 不拆）
-        sents = re.split(rf"(?<=[.?!…;])[{_WS}]+|\n+", text)
+        # 英语、越南语、韩语、阿拉伯语：句末标点后面跟空白才算断句（3.5、U.S. 不拆）
+        sents = _RE_SENT_SPACE.split(text)
     out = []
     for s in sents:
         s = s.strip()
@@ -155,10 +155,10 @@ def segments(text, lang, soft_over=18):
 
 LONG_MAX = 100   # 超过这么多字的话要切块翻译
 CHUNK_MAX = 70   # 切块翻译时每块最多这么多字
-_RE_SENT_NOSPACE = re.compile(r"[^。？！?!…；;\n]+[。？！?!…；;\n]*")
-_RE_SENT_SPACE = re.compile(rf"(?<=[.?!…;])[{_WS}]+|\n+")
+_RE_SENT_NOSPACE = re.compile(r"[^。？！?!…；;؟؛\n]+[。？！?!…；;؟؛\n]*")
+_RE_SENT_SPACE = re.compile(rf"(?<=[.?!…;؟؛])[{_WS}]+|\n+")
 _RE_PART_NOSPACE = re.compile(r"[^，,、]+[，,、]*")
-_RE_SOFT_SPACE = re.compile(rf"(?<=[,;:])[{_WS}]+")
+_RE_SOFT_SPACE = re.compile(rf"(?<=[,;:،])[{_WS}]+")
 
 
 def chunks(text, lang, long_max=LONG_MAX, chunk_max=CHUNK_MAX):

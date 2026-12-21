@@ -1,56 +1,22 @@
 {
  "gold": {
-  "comet": 88.73,
+  "comet": 88.75,
   "n": 200
  },
- "qwen3-asr-x": {
+ "pk110m-ft-r1-en": {
   "clean": {
-   "comet": 85.15,
-   "chrf": 35.0,
+   "comet": 83.58,
+   "chrf": 33.3,
    "n": 200
   },
   "phone": {
-   "comet": 79.82,
-   "chrf": 30.8,
+   "comet": 73.32,
+   "chrf": 25.0,
    "n": 200
   },
   "noisy": {
-   "comet": 72.14,
-   "chrf": 24.2,
-   "n": 200
-  }
- },
- "sv2024-en": {
-  "clean": {
-   "comet": 83.8,
-   "chrf": 34.4,
-   "n": 200
-  },
-  "phone": {
-   "comet": 76.62,
-   "chrf": 28.2,
-   "n": 200
-  },
-  "noisy": {
-   "comet": 71.39,
-   "chrf": 25.2,
-   "n": 200
-  }
- },
- "voxnexus-en": {
-  "clean": {
-   "comet": 83.34,
-   "chrf": 33.8,
-   "n": 200
-  },
-  "phone": {
-   "comet": 73.65,
-   "chrf": 25.6,
-   "n": 200
-  },
-  "noisy": {
-   "comet": 65.95,
-   "chrf": 23.1,
+   "comet": 65.56,
+   "chrf": 20.9,
    "n": 200
   }
  }
