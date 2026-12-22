@@ -46,13 +46,23 @@
 # 并行：label=d002e-cohere（asr_override=en:standard=cohere2-en，quiet_sweep=1，12 片）
 # >>>>>>> 8078e25ac7d3565d248ba01483f9d3f21b81f4a8
 # d014l-kovi-base（12-22）：韩语/越南语换 Cohere 之前的对照（覆盖回 SenseVoice / Zipformer），同配置
-langs=ko vi
-label=d014l-kovi-base
-shards=6
+# langs=ko vi
+# label=d014l-kovi-base
+# shards=6
+# limit_real=300
+# comet=true
+# conds=clean,phone,noisy
+# mt_groups=clean,phone noisy
+# mt_tiers=standard,high
+# asr_override=ko:sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17,vi:sherpa-onnx-zipformer-vi-30M-int8-2026-02-09
+# （上一个提交 e6be556 的 d014l-kovi 已触发；两个提交一起推只跑最后一个，这里单独再推一次对照）
+# d014l-ko-nano（12-22）：Cohere 2B 手机上会崩，韩语改两档 Nano（标准档 ≥30 dB 用 SenseVoice）；quiet_sweep 扫门槛。对照 d014l-kovi-base
+langs=ko
+label=d014l-ko-nano
+shards=8
 limit_real=300
 comet=true
 conds=clean,phone,noisy
 mt_groups=clean,phone noisy
 mt_tiers=standard,high
-asr_override=ko:sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17,vi:sherpa-onnx-zipformer-vi-30M-int8-2026-02-09
-# （上一个提交 e6be556 的 d014l-kovi 已触发；两个提交一起推只跑最后一个，这里单独再推一次对照）
+quiet_sweep=1
