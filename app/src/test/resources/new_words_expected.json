@@ -31227,6 +31227,81 @@
 ]
 },
 {
+"text": "Have you seen those tuanbo streams on Douyin?",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"tuanbo",
+"团播"
+]
+],
+"plain": "Have you seen those group livestream streams on Douyin?",
+"terms_i": [
+[
+"tuanbo",
+"团播"
+]
+],
+"plain_i": "Have you seen those group livestream streams on Douyin?",
+"merged": [
+[
+"tuanbo",
+"团播"
+]
+]
+},
+{
+"text": "She quit her job to do tuanbo full time.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"tuanbo",
+"团播"
+]
+],
+"plain": "She quit her job to do group livestream full time.",
+"terms_i": [
+[
+"tuanbo",
+"团播"
+]
+],
+"plain_i": "She quit her job to do group livestream full time.",
+"merged": [
+[
+"tuanbo",
+"团播"
+]
+]
+},
+{
+"text": "The tuan bowl last night had like eight girls dancing.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"tuan bowl",
+"团播"
+]
+],
+"plain": "The group livestream last night had like eight girls dancing.",
+"terms_i": [
+[
+"tuan bowl",
+"团播"
+]
+],
+"plain_i": "The group livestream last night had like eight girls dancing.",
+"merged": [
+[
+"tuan bowl",
+"团播"
+]
+]
+},
+{
 "text": "Mới mua iPhone mới là lên mạng flex liền.",
 "src": "vi",
 "tgt": "zh",
@@ -73674,6 +73749,36 @@
 },
 {
 "text": "她们公会每天晚上八点都有团波。",
+"lang": "zh",
+"out": "她们公会每天晚上八点都有团播。",
+"out_i": "她们公会每天晚上八点都有团播。"
+},
+{
+"text": "她们公会每天晚上八点都有tuanbowl。",
+"lang": "zh",
+"out": "她们公会每天晚上八点都有团播。",
+"out_i": "她们公会每天晚上八点都有团播。"
+},
+{
+"text": "她们公会每天晚上八点都有tuan bowl。",
+"lang": "zh",
+"out": "她们公会每天晚上八点都有团播。",
+"out_i": "她们公会每天晚上八点都有团播。"
+},
+{
+"text": "她们公会每天晚上八点都有tuanbo。",
+"lang": "zh",
+"out": "她们公会每天晚上八点都有团播。",
+"out_i": "她们公会每天晚上八点都有团播。"
+},
+{
+"text": "她们公会每天晚上八点都有tuan bo。",
+"lang": "zh",
+"out": "她们公会每天晚上八点都有团播。",
+"out_i": "她们公会每天晚上八点都有团播。"
+},
+{
+"text": "她们公会每天晚上八点都有团bo。",
 "lang": "zh",
 "out": "她们公会每天晚上八点都有团播。",
 "out_i": "她们公会每天晚上八点都有团播。"

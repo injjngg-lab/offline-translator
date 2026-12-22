@@ -10,7 +10,7 @@ import spoken_numbers  # noqa: E402
 import new_words  # noqa: E402
 
 # D-001W：不认术语表的模型（VoxNexus 快模型、MiLMMT）先把新词换成普通说法再翻（App: NewWords.PLAIN_FOR_UNGLOSSED）
-PLAIN_FOR_UNGLOSSED = True
+PLAIN_FOR_UNGLOSSED = False   # 与 NewWords.PLAIN_FOR_UNGLOSSED 一致：云端评测换普通说法反而更差，改为含新词的句子交给混元（new_words.has_hit）
 
 LANGS = {"zh": ("中文", "Chinese"), "en": ("英语", "English"), "ja": ("日语", "Japanese"),
          "vi": ("越南语", "Vietnamese"), "th": ("泰语", "Thai"), "ko": ("韩语", "Korean"),

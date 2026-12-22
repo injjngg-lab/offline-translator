@@ -115,8 +115,12 @@ class NewWords private constructor(val version: Int, private val entries: List<E
 
     companion object {
         const val LIMIT = 4
-        /** 不认术语表的模型（VoxNexus、MiLMMT）先把新词换成普通说法再翻（与 prompts.PLAIN_FOR_UNGLOSSED 一致） */
-        const val PLAIN_FOR_UNGLOSSED = true
+        /**
+         * 不认术语表的模型（VoxNexus、MiLMMT）先把新词换成普通说法再翻（与 prompts.PLAIN_FOR_UNGLOSSED 一致）。
+         * 云端评测（new-words-eval，12-22）：换了反而更差（快模型新词翻对 20.1%→10.0%、chrF 各方向 -3～-6），所以关掉；
+         * 改成有新词的句子不交给快模型/老挝专用模型，用混元带术语翻（[hasHit]，翻对 96%，每句多约 0.6 秒，只影响含新词的句子）。
+         */
+        const val PLAIN_FOR_UNGLOSSED = false
         /** 认得的词表格式；下载到的更高格式不用（老版本 App 不会读错新格式） */
         const val FORMAT = 1
         private val SPACED = setOf("en", "vi", "ms", "hi", "ar")
@@ -191,6 +195,10 @@ class NewWords private constructor(val version: Int, private val entries: List<E
         }
 
         /** 不认术语表的模型用：新词换成普通说法 */
+        /** 这段原文里有没有要按术语翻的新词（亲密模式关时成人向不算）：有就不交给不认术语表的快模型（与 new_words.has_hit 一致） */
+        fun hasHit(text: String, from: Lang, to: Lang): Boolean =
+            current?.let { runCatching { it.lookup(text, from, to, AdultContext.forced).isNotEmpty() }.getOrNull() } ?: false
+
         fun plainFor(text: String, lang: Lang): String = current?.plain(text, lang, AdultContext.forced) ?: text
 
         /** 识别结果纠新词；词表没加载原样返回 */

@@ -149,6 +149,11 @@ def zh_fixer(intimate=False):
     return lambda t: zh_correct.correct(t, idx=idx, forms=forms, sylf=zh_correct.syl_tone)[0]
 
 
+def has_hit(text, src, tgt, intimate=False):
+    """有要按术语翻的新词：App 不交给不认术语表的快模型/老挝专用模型，用混元带术语翻（与 NewWords.hasHit 一致）"""
+    return bool(lookup(text, src, tgt, intimate or FORCE_INTIMATE))
+
+
 def merge(terms, text, src, tgt, intimate=False):
     """术语表（成人词表 + 场景术语）在前，新词补在后面（最多 LIMIT 条，同一说法不重复）。与 NewWords.merge 一致。"""
     out = list(terms)

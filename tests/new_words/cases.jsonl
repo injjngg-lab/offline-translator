@@ -5252,6 +5252,9 @@
 {"id": "en-porch-pirate-0-zh", "entry": "en-porch-pirate", "src_lang": "en", "tgt_lang": "zh", "src": "A porch pirate took my Amazon box again.", "ref": "又有人把我门口的亚马逊快递偷了。", "want": ["偷快递的人", "快递小偷", "偷包裹的"], "adult": false}
 {"id": "en-porch-pirate-1-zh", "entry": "en-porch-pirate", "src_lang": "en", "tgt_lang": "zh", "src": "Porch pirates are everywhere around Christmas.", "ref": "圣诞节前后偷快递的特别多。", "want": ["偷快递的人", "快递小偷", "偷包裹的"], "adult": false}
 {"id": "en-porch-pirate-2-zh", "entry": "en-porch-pirate", "src_lang": "en", "tgt_lang": "zh", "src": "I caught the porch pirate on camera.", "ref": "我用摄像头拍到了偷快递的人。", "want": ["偷快递的人", "快递小偷", "偷包裹的"], "adult": false}
+{"id": "en-tuanbo-0-zh", "entry": "en-tuanbo", "src_lang": "en", "tgt_lang": "zh", "src": "Have you seen those tuanbo streams on Douyin?", "ref": "你看过抖音上那些团播吗？", "want": ["团播", "多人直播", "团体直播"], "adult": false}
+{"id": "en-tuanbo-1-zh", "entry": "en-tuanbo", "src_lang": "en", "tgt_lang": "zh", "src": "She quit her job to do tuanbo full time.", "ref": "她辞职去全职做团播了。", "want": ["团播", "多人直播", "团体直播"], "adult": false}
+{"id": "en-tuanbo-2-zh", "entry": "en-tuanbo", "src_lang": "en", "tgt_lang": "zh", "src": "The tuan bowl last night had like eight girls dancing.", "ref": "昨晚那个团播有差不多八个女生在跳舞。", "want": ["团播", "多人直播", "团体直播"], "adult": false}
 {"id": "vi-flex-0-zh", "entry": "vi-flex", "src_lang": "vi", "tgt_lang": "zh", "src": "Mới mua iPhone mới là lên mạng flex liền.", "ref": "刚买了新iPhone就马上上网炫耀。", "want": ["炫耀", "显摆", "炫"], "adult": false}
 {"id": "vi-flex-1-zh", "entry": "vi-flex", "src_lang": "vi", "tgt_lang": "zh", "src": "Thôi đừng flex nữa, ai cũng biết bà giàu rồi.", "ref": "行了别炫了，谁都知道你有钱。", "want": ["炫耀", "显摆", "炫"], "adult": false}
 {"id": "vi-flex-2-zh", "entry": "vi-flex", "src_lang": "vi", "tgt_lang": "zh", "src": "Nó flex cái đồng hồ cả buổi.", "ref": "他炫他那块表炫了半天。", "want": ["炫耀", "显摆", "炫"], "adult": false}

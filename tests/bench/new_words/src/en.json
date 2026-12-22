@@ -5839,5 +5839,49 @@
     }
    }
   ]
+ },
+ {
+  "id": "en-tuanbo",
+  "src": "en",
+  "forms": [
+   "tuanbo",
+   "tuan bo",
+   "tuanbowl",
+   "tuan bowl",
+   "tuanbos",
+   "tuan bowls"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "团播"
+  },
+  "ok": {
+   "zh": [
+    "多人直播",
+    "团体直播"
+   ]
+  },
+  "plain": "group livestream",
+  "context": "",
+  "ex": [
+   {
+    "src": "Have you seen those tuanbo streams on Douyin?",
+    "ref": {
+     "zh": "你看过抖音上那些团播吗？"
+    }
+   },
+   {
+    "src": "She quit her job to do tuanbo full time.",
+    "ref": {
+     "zh": "她辞职去全职做团播了。"
+    }
+   },
+   {
+    "src": "The tuan bowl last night had like eight girls dancing.",
+    "ref": {
+     "zh": "昨晚那个团播有差不多八个女生在跳舞。"
+    }
+   }
+  ]
  }
 ]
