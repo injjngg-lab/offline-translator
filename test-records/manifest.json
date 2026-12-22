@@ -1167,6 +1167,60 @@
   "size": 1744895,
   "updated_at": "2026-12-14T05:07:07Z"
  },
+ "live-draft/draft-quality-ja.json": {
+  "file": "draft-quality-ja.json",
+  "local": true,
+  "size": 17256,
+  "updated_at": "2026-12-22T14:30:02Z"
+ },
+ "live-draft/draft-quality-vi-th-ko.json": {
+  "file": "draft-quality-vi-th-ko.json",
+  "local": true,
+  "size": 70374,
+  "updated_at": "2026-12-22T14:30:02Z"
+ },
+ "live-draft/draft-quality-zh-en.json": {
+  "file": "draft-quality-zh-en.json",
+  "local": true,
+  "size": 11919,
+  "updated_at": "2026-12-22T14:30:02Z"
+ },
+ "live-draft/live-timeline-run1-1affc49.txt": {
+  "file": "live-timeline-run1-1affc49.txt.gz",
+  "local": true,
+  "size": 17985,
+  "updated_at": "2026-12-22T14:30:02Z"
+ },
+ "live-draft/live-timeline-run2-ab1a81a.txt": {
+  "file": "live-timeline-run2-ab1a81a.txt.gz",
+  "local": true,
+  "size": 20498,
+  "updated_at": "2026-12-22T14:30:02Z"
+ },
+ "live-draft/live-timeline-run3-e4a4869.txt": {
+  "file": "live-timeline-run3-e4a4869.txt.gz",
+  "local": true,
+  "size": 21317,
+  "updated_at": "2026-12-22T14:30:02Z"
+ },
+ "live-draft/live-timeline-run4-ef3cb5a.txt": {
+  "file": "live-timeline-run4-ef3cb5a.txt.gz",
+  "local": true,
+  "size": 21852,
+  "updated_at": "2026-12-22T14:30:02Z"
+ },
+ "live-draft/live-timeline-run5-bfa433b.txt": {
+  "file": "live-timeline-run5-bfa433b.txt.gz",
+  "local": true,
+  "size": 21390,
+  "updated_at": "2026-12-22T15:55:54Z"
+ },
+ "live-draft/live-timeline-run6-6172019.txt": {
+  "file": "live-timeline-run6-6172019.txt.gz",
+  "local": true,
+  "size": 22517,
+  "updated_at": "2026-12-22T15:55:54Z"
+ },
  "media-cap/cap-v0-base-report.md": {
   "file": "cap-v0-base-report.md",
   "size": 18662,

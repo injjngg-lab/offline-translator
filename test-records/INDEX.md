@@ -4,10 +4,15 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
-| 2026-12-22 12:37 | speech-e2e | [bench-d004e-nano-report.md](speech-e2e/bench-d004e-nano-report.md) | 报告 | 17 KB |
-| 2026-12-22 12:37 | speech-e2e | [bench-d004e-nano-summary.json](speech-e2e/bench-d004e-nano-summary.json) | 汇总 | 17 KB |
-| 2026-12-22 10:51 | speech-e2e | [bench-d004e-scene-report.md](speech-e2e/bench-d004e-scene-report.md) | 报告 | 23 KB |
-| 2026-12-22 10:51 | speech-e2e | [bench-d004e-scene-summary.json](speech-e2e/bench-d004e-scene-summary.json) | 汇总 | 34 KB |
+| 2026-12-22 15:55 | live-draft（本机） | [live-timeline-run5-bfa433b.txt.gz](live-draft/live-timeline-run5-bfa433b.txt.gz) | 记录 | 21 KB |
+| 2026-12-22 15:55 | live-draft（本机） | [live-timeline-run6-6172019.txt.gz](live-draft/live-timeline-run6-6172019.txt.gz) | 记录 | 22 KB |
+| 2026-12-22 14:30 | live-draft（本机） | [draft-quality-ja.json](live-draft/draft-quality-ja.json) | 记录 | 17 KB |
+| 2026-12-22 14:30 | live-draft（本机） | [draft-quality-vi-th-ko.json](live-draft/draft-quality-vi-th-ko.json) | 记录 | 70 KB |
+| 2026-12-22 14:30 | live-draft（本机） | [draft-quality-zh-en.json](live-draft/draft-quality-zh-en.json) | 记录 | 11 KB |
+| 2026-12-22 14:30 | live-draft（本机） | [live-timeline-run1-1affc49.txt.gz](live-draft/live-timeline-run1-1affc49.txt.gz) | 记录 | 17 KB |
+| 2026-12-22 14:30 | live-draft（本机） | [live-timeline-run2-ab1a81a.txt.gz](live-draft/live-timeline-run2-ab1a81a.txt.gz) | 记录 | 20 KB |
+| 2026-12-22 14:30 | live-draft（本机） | [live-timeline-run3-e4a4869.txt.gz](live-draft/live-timeline-run3-e4a4869.txt.gz) | 记录 | 21 KB |
+| 2026-12-22 14:30 | live-draft（本机） | [live-timeline-run4-ef3cb5a.txt.gz](live-draft/live-timeline-run4-ef3cb5a.txt.gz) | 记录 | 21 KB |
 | 2026-12-22 10:47 | speech-e2e | [bench-d014l-kovi-base-report.md](speech-e2e/bench-d014l-kovi-base-report.md) | 报告 | 30 KB |
 | 2026-12-22 10:47 | speech-e2e | [bench-d014l-kovi-base-summary.json](speech-e2e/bench-d014l-kovi-base-summary.json) | 汇总 | 30 KB |
 | 2026-12-22 10:34 | speech-e2e | [bench-d014l-ko-nano-report.md](speech-e2e/bench-d014l-ko-nano-report.md) | 报告 | 14 KB |
@@ -20,8 +25,8 @@
 | 2026-12-22 08:06 | speech-e2e | [bench-d014l-zh-high-summary.json](speech-e2e/bench-d014l-zh-high-summary.json) | 汇总 | 34 KB |
 | 2026-12-22 08:04 | speech-e2e | [bench-d014l-kovi-report.md](speech-e2e/bench-d014l-kovi-report.md) | 报告 | 22 KB |
 | 2026-12-22 08:04 | speech-e2e | [bench-d014l-kovi-summary.json](speech-e2e/bench-d014l-kovi-summary.json) | 汇总 | 29 KB |
-| 2026-12-22 06:27 | speech-e2e | [bench-d004e-scene-report.md@20261222T0627](speech-e2e/bench-d004e-scene-report.md@20261222T0627)（旧版本） | 报告 | 1 KB |
-| 2026-12-22 06:27 | speech-e2e | [bench-d004e-scene-summary.json@20261222T0627](speech-e2e/bench-d004e-scene-summary.json@20261222T0627)（旧版本） | 汇总 | 0 KB |
+| 2026-12-22 06:27 | speech-e2e | [bench-d004e-scene-report.md](speech-e2e/bench-d004e-scene-report.md) | 报告 | 1 KB |
+| 2026-12-22 06:27 | speech-e2e | [bench-d004e-scene-summary.json](speech-e2e/bench-d004e-scene-summary.json) | 汇总 | 0 KB |
 | 2026-12-22 05:40 | speech-e2e | [hims-asr-r50972650524-report.md](speech-e2e/hims-asr-r50972650524-report.md) | 报告 | 135 KB |
 | 2026-12-22 05:40 | speech-e2e | [hims-asr-r50972650524-summary.json](speech-e2e/hims-asr-r50972650524-summary.json) | 汇总 | 154 KB |
 | 2026-12-22 05:40 | speech-e2e | hims-asr-detail.jsonl（太大没下载，见 release） | 逐条结果 | 148014 KB |
