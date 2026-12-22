@@ -12,6 +12,7 @@
 | 2026-12-22 21:33 | speech-e2e | [cand-mt-ms.json](speech-e2e/cand-mt-ms.json) | 记录 | 1 KB |
 | 2026-12-22 21:33 | speech-e2e | [cand-mt-ms.md](speech-e2e/cand-mt-ms.md) | 记录 | 14 KB |
 | 2026-12-22 21:33 | speech-e2e | [cand-mt-rows-ms.jsonl.gz](speech-e2e/cand-mt-rows-ms.jsonl.gz) | 记录 | 469 KB |
+| 2026-12-22 21:18 | live-draft（本机） | [live-timeline-run11-dab6b29.txt.gz](live-draft/live-timeline-run11-dab6b29.txt.gz) | 记录 | 24 KB |
 | 2026-12-22 20:47 | speech-e2e | [hims-asr-r51083819251-report.md](speech-e2e/hims-asr-r51083819251-report.md) | 报告 | 140 KB |
 | 2026-12-22 20:47 | speech-e2e | [hims-asr-r51083819251-summary.json](speech-e2e/hims-asr-r51083819251-summary.json) | 汇总 | 166 KB |
 | 2026-12-22 20:47 | speech-e2e | hims-asr-detail.jsonl（太大没下载，见 release） | 逐条结果 | 148053 KB |
@@ -19,6 +20,8 @@
 | 2026-12-22 20:46 | speech-e2e | [hims-asr-summary.json](speech-e2e/hims-asr-summary.json) | 汇总 | 166 KB |
 | 2026-12-22 20:43 | speech-e2e | [qwen17-d001q-ctx2-report.md](speech-e2e/qwen17-d001q-ctx2-report.md) | 报告 | 1 KB |
 | 2026-12-22 20:43 | speech-e2e | [qwen17-d001q-ctx2-summary.json](speech-e2e/qwen17-d001q-ctx2-summary.json) | 汇总 | 0 KB |
+| 2026-12-22 20:34 | live-draft（本机） | [live-timeline-run10-ad7dd45.txt.gz](live-draft/live-timeline-run10-ad7dd45.txt.gz) | 记录 | 23 KB |
+| 2026-12-22 19:10 | live-draft（本机） | [live-timeline-run9-5845175.txt.gz](live-draft/live-timeline-run9-5845175.txt.gz) | 记录 | 24 KB |
 | 2026-12-22 19:09 | speech-e2e | [qwen17-d001q-ctx-report.md](speech-e2e/qwen17-d001q-ctx-report.md) | 报告 | 1 KB |
 | 2026-12-22 19:09 | speech-e2e | [qwen17-d001q-ctx-summary.json](speech-e2e/qwen17-d001q-ctx-summary.json) | 汇总 | 1 KB |
 | 2026-12-22 18:33 | speech-e2e | [mt-fleurs-lo-fast1-items.jsonl.gz](speech-e2e/mt-fleurs-lo-fast1-items.jsonl.gz) | 逐条结果 | 457 KB |
@@ -26,6 +29,8 @@
 | 2026-12-22 18:33 | speech-e2e | [mt-fleurs-lo-fast1-summary.json](speech-e2e/mt-fleurs-lo-fast1-summary.json) | 汇总 | 3 KB |
 | 2026-12-22 18:09 | speech-e2e | [bench-d015l-zh-scene-base-report.md](speech-e2e/bench-d015l-zh-scene-base-report.md) | 报告 | 10 KB |
 | 2026-12-22 18:09 | speech-e2e | [bench-d015l-zh-scene-base-summary.json](speech-e2e/bench-d015l-zh-scene-base-summary.json) | 汇总 | 21 KB |
+| 2026-12-22 18:06 | live-draft（本机） | [live-timeline-run7-c8ed320.txt.gz](live-draft/live-timeline-run7-c8ed320.txt.gz) | 记录 | 24 KB |
+| 2026-12-22 18:06 | live-draft（本机） | [live-timeline-run8-5303028.txt.gz](live-draft/live-timeline-run8-5303028.txt.gz) | 记录 | 24 KB |
 | 2026-12-22 16:46 | speech-e2e | [bench-d014l-ko-nano-report.md](speech-e2e/bench-d014l-ko-nano-report.md) | 报告 | 14 KB |
 | 2026-12-22 16:46 | speech-e2e | [bench-d014l-ko-nano-summary.json](speech-e2e/bench-d014l-ko-nano-summary.json) | 汇总 | 14 KB |
 | 2026-12-22 15:55 | live-draft（本机） | [live-timeline-run5-bfa433b.txt.gz](live-draft/live-timeline-run5-bfa433b.txt.gz) | 记录 | 21 KB |
