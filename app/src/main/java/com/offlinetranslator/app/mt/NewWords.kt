@@ -67,6 +67,25 @@ class NewWords private constructor(val version: Int, private val entries: List<E
         return taken.sortedBy { it.start }
     }
 
+    /**
+     * 用户 12-23 真机截图：英语说“团播”被认成 Tuanvo，译文成了“Tuanvo（图安沃）房间”。
+     * 原文里命中的新词说法如果被原样抄进了译文（且和译文语言的文字不同：拉丁字母抄进中日韩泰老译文、或非拉丁抄进英越译文），
+     * 换成词条的译法，顺手去掉紧跟着的括注音译。只是字符串替换，微秒级，标准档照样快。与 new_words.fix_copied 一致。
+     */
+    fun fixCopied(out: String, src: String, from: Lang, to: Lang, intimate: Boolean = false): String {
+        var res = out
+        for (h in hits(src, from, intimate)) {
+            val t = h.entry.tr[to.code] ?: continue
+            val surf = src.substring(h.start, h.end).trim()
+            if (surf.isEmpty() || surf.equals(t, ignoreCase = true)) continue
+            val latin = surf.all { it.code < 0x250 }
+            if (latin == (to.code in LATIN_TARGETS)) continue
+            val re = Regex(Regex.escape(surf) + "\\s*(?:[（(][^）)]{0,24}[）)])?", RegexOption.IGNORE_CASE)
+            res = re.replace(res) { t }
+        }
+        return res
+    }
+
     /** (原文说法, 译法)，最多 [LIMIT] 条 */
     fun lookup(text: String, from: Lang, to: Lang, intimate: Boolean = false): List<Pair<String, String>> =
         hits(text, from, intimate).mapNotNull { h -> h.entry.tr[to.code]?.let { text.substring(h.start, h.end).lowercase() to it } }.take(LIMIT)
@@ -128,6 +147,7 @@ class NewWords private constructor(val version: Int, private val entries: List<E
         const val FORMAT = 1
         private val SPACED = setOf("en", "vi", "ms", "hi", "ar")
         private val GAPPY = setOf("th", "lo")
+        private val LATIN_TARGETS = setOf("en", "vi")
         private val LATIN = Regex("^[A-Za-z0-9 .&'+-]+$")
 
         private fun formRegex(f: String, lang: String): Regex {
@@ -258,6 +278,10 @@ class NewWords private constructor(val version: Int, private val entries: List<E
             current?.let { runCatching { it.lookup(text, from, to, AdultContext.forced).isNotEmpty() }.getOrNull() } ?: false
 
         fun plainFor(text: String, lang: Lang): String = current?.plain(text, lang, AdultContext.forced) ?: text
+
+        /** 译文后处理：模型把原文里的新词原样抄进译文（快模型不认术语表、混元也会音译，例：Tuanvo→“Tuanvo（图安沃）房间”），换成词条译法 */
+        fun fixCopiedText(out: String, src: String, from: Lang, to: Lang): String =
+            current?.let { runCatching { it.fixCopied(out, src, from, to, AdultContext.forced) }.getOrNull() } ?: out
 
         /** 识别结果纠新词；词表没加载原样返回 */
         fun fixAsrText(text: String, lang: Lang): String =

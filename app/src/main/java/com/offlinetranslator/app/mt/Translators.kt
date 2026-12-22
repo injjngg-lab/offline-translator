@@ -761,6 +761,8 @@ class OfflineTranslator(
                         if (chosen !== raw) { raw = chosen; refined = true }
                     }
                 }
+                // 用户 12-23 真机：Tuanvo 被原样抄进译文（“Tuanvo（图安沃）房间”）→ 换成新词译法（标准档快模型不带术语，靠这一步兜底）
+                NewWords.fixCopiedText(raw, piece, from, to).let { if (it != raw) { raw = it; refined = true } }
                 if (index == 0 && gate != null && !gate.settle(onPartial0)) return null
                 if (job?.isActive == false) throw kotlinx.coroutines.CancellationException()
                 val out = if (tidyOut) SpeechSegmenter.polish(raw, piece, from.code, to.code, sole = pieces.size == 1) else raw

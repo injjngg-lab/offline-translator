@@ -179,6 +179,23 @@ def has_hit(text, src, tgt, intimate=False):
     return bool(lookup(text, src, tgt, intimate or FORCE_INTIMATE))
 
 
+def fix_copied(out, text, src, tgt, intimate=False):
+    """译文里原样抄了原文新词说法（文字和译文语言不同）就换成词条译法，去掉紧跟的括注音译。与 NewWords.fixCopied 一致。"""
+    res = out
+    for a, b, e in shared().hits(text, src, intimate or FORCE_INTIMATE):
+        t = e["tr"].get(tgt)
+        if not t:
+            continue
+        surf = text[a:b].strip()
+        if not surf or surf.lower() == t.lower():
+            continue
+        latin = all(ord(c) < 0x250 for c in surf)
+        if latin == (tgt in ("en", "vi")):
+            continue
+        res = re.sub(re.escape(surf) + r"\s*(?:[（(][^）)]{0,24}[）)])?", lambda m: t, res, flags=re.I)
+    return res
+
+
 def merge(terms, text, src, tgt, intimate=False):
     """术语表（成人词表 + 场景术语）在前，新词补在后面（最多 LIMIT 条，同一说法不重复）。与 NewWords.merge 一致。"""
     out = list(terms)

@@ -140,6 +140,18 @@ class NewWordsTest {
     }
 
     @Test
+    fun copiedNewWordReplaced() {
+        // RW15：用户 12-23 真机截图，英语说团播被认成 Tuanvo，译文“Tuanvo（图安沃）房间”
+        NewWords.install(nw)
+        val src = "After this, you open your phone and you scroll into a Tuanvo room."
+        assertEquals("之后，你打开手机，滑动进入一个团播房间。",
+            nw.fixCopied("之后，你打开手机，滑动进入一个Tuanvo（图安沃）房间。", src, Lang.EN, Lang.ZH))
+        assertTrue(nw.lookup(src, Lang.EN, Lang.ZH).contains("tuanvo" to "团播"))
+        // 拉丁字母译文（越南语）里留原词不算抄错，不动
+        assertEquals("Đây là Tuanvo", nw.fixCopied("Đây là Tuanvo", src, Lang.EN, Lang.VI))
+    }
+
+    @Test
     fun updateDedupesAndKeepsBlockedWordsOut() {
         // 用户 12-23“别忘了每次更新去重，以前删掉的词也不会再被收回来”
         val dup = JSONObject().put("version", 99).put("entries", org.json.JSONArray()

@@ -5981,7 +5981,14 @@
   "forms": [
    "tuanbo",
    "tuan bo",
-   "tuanbos"
+   "tuanbos",
+   "tuanvo",
+   "tuan vo",
+   "tuanvos",
+   "twanbo",
+   "twan bo",
+   "tuan po",
+   "tuanpo"
   ],
   "cat": "直播电商",
   "tr": {
@@ -6012,6 +6019,12 @@
     "src": "The tuanbo last night had like eight girls dancing.",
     "ref": {
      "zh": "昨晚那个团播有差不多八个女生在跳舞。"
+    }
+   },
+   {
+    "src": "You open your phone and scroll into a Tuanvo room.",
+    "ref": {
+     "zh": "你打开手机，滑进一个团播直播间。"
     }
    }
   ],

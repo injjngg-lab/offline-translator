@@ -32482,6 +32482,31 @@
 ]
 },
 {
+"text": "You open your phone and scroll into a Tuanvo room.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"tuanvo",
+"团播"
+]
+],
+"plain": "You open your phone and scroll into a group livestream room.",
+"terms_i": [
+[
+"tuanvo",
+"团播"
+]
+],
+"plain_i": "You open your phone and scroll into a group livestream room.",
+"merged": [
+[
+"tuanvo",
+"团播"
+]
+]
+},
+{
 "text": "Mới mua iPhone mới là lên mạng flex liền.",
 "src": "vi",
 "tgt": "zh",
@@ -65255,7 +65280,7 @@
 "terms_i": [
 [
 "dilf",
-"想睡的辣爸"
+"想操的辣爸"
 ]
 ],
 "plain_i": "The attractive father at the gym said hi to me today.",
@@ -65270,7 +65295,7 @@
 "terms_i": [
 [
 "dilf",
-"想睡的辣爸"
+"想操的辣爸"
 ]
 ],
 "plain_i": "He went from nerd to attractive father in ten years.",
@@ -65285,7 +65310,7 @@
 "terms_i": [
 [
 "dilf",
-"想睡的辣爸"
+"想操的辣爸"
 ]
 ],
 "plain_i": "Ever since he grew that beard he's attractive father material.",
@@ -191306,7 +191331,7 @@
 "terms_i": [
 [
 "gilf",
-"想睡的辣奶奶"
+"想操的辣奶奶"
 ]
 ],
 "plain_i": "His friend's grandma is a attractive grandmother (crude), he won't stop saying it.",
@@ -191321,7 +191346,7 @@
 "terms_i": [
 [
 "gilf",
-"想睡的辣奶奶"
+"想操的辣奶奶"
 ]
 ],
 "plain_i": "Jennifer Coolidge is the original attractive grandmother (crude).",
@@ -191336,11 +191361,11 @@
 "terms_i": [
 [
 "milf",
-"熟女"
+"想操的辣妈"
 ],
 [
 "gilf",
-"想睡的辣奶奶"
+"想操的辣奶奶"
 ]
 ],
 "plain_i": "MILF, attractive grandmother (crude), whatever, he likes older women.",
@@ -353019,6 +353044,18 @@
 },
 {
 "text": "她们公会每天晚上八点都有团bo。",
+"lang": "zh",
+"out": "她们公会每天晚上八点都有团播。",
+"out_i": "她们公会每天晚上八点都有团播。"
+},
+{
+"text": "她们公会每天晚上八点都有tuanvo。",
+"lang": "zh",
+"out": "她们公会每天晚上八点都有团播。",
+"out_i": "她们公会每天晚上八点都有团播。"
+},
+{
+"text": "她们公会每天晚上八点都有tuan vo。",
 "lang": "zh",
 "out": "她们公会每天晚上八点都有团播。",
 "out_i": "她们公会每天晚上八点都有团播。"
