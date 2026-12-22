@@ -8,6 +8,9 @@
 | 2026-12-22 02:59 | speech-e2e | [bench-d002e-hotword-summary.json](speech-e2e/bench-d002e-hotword-summary.json) | 汇总 | 26 KB |
 | 2026-12-22 02:59 | speech-e2e | [bench-d002e-cohere-report.md](speech-e2e/bench-d002e-cohere-report.md) | 报告 | 21 KB |
 | 2026-12-22 02:59 | speech-e2e | [bench-d002e-cohere-summary.json](speech-e2e/bench-d002e-cohere-summary.json) | 汇总 | 26 KB |
+| 2026-12-22 00:56 | media-cap | [cap-v1-hi-rows.jsonl.gz](media-cap/cap-v1-hi-rows.jsonl.gz) | 记录 | 345 KB |
+| 2026-12-22 00:56 | media-cap | [cap-v1-hi-report.md](media-cap/cap-v1-hi-report.md) | 报告 | 2 KB |
+| 2026-12-22 00:56 | media-cap | [cap-v1-hi-summary.json](media-cap/cap-v1-hi-summary.json) | 汇总 | 3 KB |
 | 2026-12-22 00:46 | speech-e2e | [bench-d001q-scene-report.md](speech-e2e/bench-d001q-scene-report.md) | 报告 | 16 KB |
 | 2026-12-22 00:46 | speech-e2e | [bench-d001q-scene-summary.json](speech-e2e/bench-d001q-scene-summary.json) | 汇总 | 34 KB |
 | 2026-12-21 23:51 | speech-e2e | [bench-d001q-usage-report.md](speech-e2e/bench-d001q-usage-report.md) | 报告 | 24 KB |
@@ -57,6 +60,9 @@
 | 2026-12-21 16:08 | speech-e2e | [cand-mt-rows-en.jsonl.gz@20261221T1608](speech-e2e/cand-mt-rows-en.jsonl.gz@20261221T1608)（旧版本） | 记录 | 197 KB |
 | 2026-12-21 15:40 | speech-e2e | [bench-d002e-unified-report.md](speech-e2e/bench-d002e-unified-report.md) | 报告 | 21 KB |
 | 2026-12-21 15:40 | speech-e2e | [bench-d002e-unified-summary.json](speech-e2e/bench-d002e-unified-summary.json) | 汇总 | 27 KB |
+| 2026-12-21 15:03 | media-cap | [cap-v0-base-rows.jsonl.gz](media-cap/cap-v0-base-rows.jsonl.gz) | 记录 | 6635 KB |
+| 2026-12-21 15:03 | media-cap | [cap-v0-base-report.md](media-cap/cap-v0-base-report.md) | 报告 | 18 KB |
+| 2026-12-21 15:03 | media-cap | [cap-v0-base-summary.json](media-cap/cap-v0-base-summary.json) | 汇总 | 39 KB |
 | 2026-12-21 14:24 | speech-e2e | [conv-stats-en.json](speech-e2e/conv-stats-en.json) | 记录 | 0 KB |
 | 2026-12-21 14:20 | speech-e2e | [bench-d012l-zh-w5ft1-report.md](speech-e2e/bench-d012l-zh-w5ft1-report.md) | 报告 | 24 KB |
 | 2026-12-21 14:20 | speech-e2e | [bench-d012l-zh-w5ft1-summary.json](speech-e2e/bench-d012l-zh-w5ft1-summary.json) | 汇总 | 34 KB |
