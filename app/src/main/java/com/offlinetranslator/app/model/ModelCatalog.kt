@@ -449,10 +449,32 @@ object ModelCatalog {
     )
 
     /**
+     * 12-22（字幕线量日语时发现、协调者转来）：成人口语微调版在**普通句**里会把普通说法翻成性话——
+     * 日→中“イチャつかれても困る”→“被这么操/被舔了”，“撃つ”（开枪）→“射”，“たたけ”→“打屁股”。
+     * 大规模翻译测试集日→中普通 5000 句：微调版冒出原版没有的性词 25 句（0.5%），原版 0–2 句；其余 9 个方向各 250 句也各有 0–2 句；
+     * 普通句 chrF 原版 / 微调版 日→中 13.5/12.8、英→中 22.2/21.5、越→中 19.6/21.0、中→日 16.3/17.0，其余 ±0.5（分不开，R40）。
+     * 用户写死“非亲密模式下普通句子不能进成人向”（R52★）→ 普通句一律交原版（本包），微调版 [MT_VNX] 只翻成人句（见 [vnxPackFor]）。
+     * 报告 test-records/mt-big/vnx-normal-spill.md。
+     */
+    val MT_VNX_BASE = ModelPack(
+        "mt-vnx-base", trKey("离线翻译：快速小模型（VoxNexus-MT-0.6B 原版，普通句）"), 346,
+        listOf(RemoteFile(RELEASE_MIRROR_BASE + "VoxNexus-MT-0.6B-Q4_0.gguf", false, "mt-vnx-0.6b-q4_0.gguf")),
+        noteZh = trKey("VoxNexus-MT-0.6B 原版，普通句用（不会把普通话翻成性话；VoxNexus MT 社区许可 1.0 + Gemma 条款）"),
+    )
+
+    /**
+     * 这一段交给哪个快模型：成人句（亲密模式开，或这句自己有明确成人词）用成人口语微调版 [MT_VNX]，
+     * 其余普通句用原版 [MT_VNX_BASE]（微调版普通句会冒性话，见上）。
+     */
+    fun vnxPackFor(adult: Boolean): ModelPack = if (adult) MT_VNX else MT_VNX_BASE
+
+    /**
      * D-021（用户 12-21 卡片选“发布并让 App 换用”）：[MT_VNX] 换成 Kaggle 上 Q4_0 格点感知微调的成人口语版（vnxadult-r1）。
      * 本机 voxnexus-mt-cli 按 App 分段（tests/adult_dialogue/reports/d021-vnx）：成人盲测 must 两套合计 英→中 64 vs 1.8B 带术语表 60、
      * 越→中 18/18、中→泰 17/17、中→英 58 vs 62；safety 36/36；普通对话/播报各方向去标点 chrF 比原版高 1–11 点，阿拉伯语 ±0.5。
      * 所以成人语境里也交给它的方向（不带术语表），中→英成人句仍走混元。
+     * D-022 试过中→英成人句也交给它（全量关键词 69.6% vs 1.8B 66.9%），但用户 12-22 真机截图那句它把“你的淫水”翻成 your cum、
+     * “看你的骚逼都流出水”翻成 I'm dripping（谁对谁做错了，R37）→ 不接，中→英整个方向退回混元（见 [VNX_DIRECTIONS]）。
      */
     val VNX_ADULT_DIRECTIONS = setOf("en-zh", "vi-zh", "zh-th")
 
@@ -471,12 +493,23 @@ object ModelCatalog {
      * 阿拉伯语（D-001A，mt-fleurs ar1，口语对话 95 句 COMET，裸跑同机）：中→阿 81.38 vs 1.8B 带上文 80.38、每句 0.17 vs 1.66 秒；
      * 阿→中 84.03 vs 83.77、0.14 vs 1.53 秒 → 两个方向都给它（成人语境照旧混元，它在亲密台词阿→中低 1.8 分）。
      */
-    val VNX_DIRECTIONS = setOf("en-zh", "zh-en", "zh-th", "th-zh", "vi-zh", "zh-vi", "zh-ar", "ar-zh", "ja-zh", "zh-ja", "ko-zh", "zh-ko")
+    // D-022（用户 12-22 真机截图 + “修真机翻译慢”线复现）：成人微调版把中国名胜翻坏（故宫→Forb City、天坛→the Tianjin、
+    // 拙政园→My Home Garden；英→中 Temple of Heaven→天宫、Summer Palace→颯城），中→英又是用户最看重的方向（“中英之间是重中之重”）
+    // → 中→英整个方向退回混元 1.8B（69 个名胜句混元几乎全对）；英→中句子里有专有名词时也交给混元（见 OfflineTranslator.hasEnName）。
+    val VNX_DIRECTIONS = setOf("en-zh", "zh-th", "th-zh", "vi-zh", "zh-vi", "zh-ar", "ar-zh", "ja-zh", "zh-ja", "ko-zh", "zh-ko")
+
+    /**
+     * 用户 12-22（“快模型可以在选项里自己选”）：设置“翻译优先速度（快模型）”打开后，这些方向也交给 VoxNexus 小模型（普通句和成人句都给），
+     * 英→中句子里有专有名词也不再改交混元。默认关（按上面准的路由）。中→英每句快约 0.7 秒，但可能译错地名人名、成人句弄错谁对谁。
+     */
+    val VNX_OPT_IN_DIRECTIONS = setOf("zh-en")
 
     /** 这组语言额外要下载的专用翻译模型：有老挝语/印地语时加 MiLMMT；有 VoxNexus 能翻的方向时加它 */
     fun mtExtraPacksFor(langs: Collection<Lang>): List<ModelPack> = buildList {
         if (langs.any { it in MILMMT_ZH_TARGETS }) add(MT_LO)
-        if (VNX_PUBLISHED && langs.any { a -> langs.any { b -> "${a.code}-${b.code}" in VNX_DIRECTIONS } }) add(MT_VNX)
+        if (VNX_PUBLISHED && langs.any { a -> langs.any { b -> "${a.code}-${b.code}" in VNX_DIRECTIONS } }) add(MT_VNX_BASE)
+        // 成人口语微调版只翻成人句：只有含成人句交给它的方向（或用户可打开的中→英快模型）时才下载
+        if (VNX_PUBLISHED && langs.any { a -> langs.any { b -> "${a.code}-${b.code}".let { it in VNX_ADULT_DIRECTIONS || it in VNX_OPT_IN_DIRECTIONS } } }) add(MT_VNX)
     }
 
     /**
@@ -506,8 +539,16 @@ object ModelCatalog {
     /** 全部打分模型包（ContextScorerLoader 按 GGUF 文件名找包；DownloadCenter 下载完后触发加载） */
     val INTIMACY_PACKS get() = listOf(INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR)
 
-    /** 这组语言要下载的打分模型包：默认那份所有组合都要；越南语专用那份只在含越南语时要；中文/泰语那份只在含中文或泰语时要 */
+    /**
+     * 自动进入成人语境的“自动档”（热度 + 打分小模型）现在 App 两档都不用（D-021 亲密模式开关：关 = 只认本句明确成人话，开 = 从第一句起成人语境），
+     * 所以默认不下载打分模型（省 130–430 MB 下载、启动加载和内存，D-022 提速项）。以后要自动档时把这个开关打开即可；
+     * 包仍留在“全部模型”里可手动下载，下载了照样加载（DownloadCenter → ContextScorerLoader）。
+     */
+    const val AUTO_INTIMACY_TIER = false
+
+    /** 这组语言要下载的打分模型包（只在 [AUTO_INTIMACY_TIER] 开着时）：默认那份所有组合都要；越南语专用那份只在含越南语时要；中文/泰语/老挝那份只在含这三语时要 */
     fun intimacyPacksFor(langs: Collection<Lang>): List<ModelPack> = buildList {
+        if (!AUTO_INTIMACY_TIER) return@buildList
         add(INTIMACY_FT)
         if (Lang.VI in langs) add(INTIMACY_FT_JAVI)
         if (Lang.ZH in langs || Lang.TH in langs || Lang.LO in langs) add(INTIMACY_FT_ASR)
@@ -674,5 +715,5 @@ object ModelCatalog {
 
     /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS] 是可选下载；[MT_LO] 约 2.5 GB、[MT_VNX] 门控转存，都不进 CI 模型清单 */
     fun allPacks(mtUrl: String, tier: QualityTier): List<ModelPack> =
-        listOf(VAD) + allAsrPacks(tier) + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_VNX, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS)
+        listOf(VAD) + allAsrPacks(tier) + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_VNX, MT_VNX_BASE, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS)
 }

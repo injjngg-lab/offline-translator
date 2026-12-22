@@ -31,11 +31,13 @@ class TermGlossary private constructor(
     private val hotwordsByLang: Map<String, List<String>>,
     private val weak: Map<String, Set<String>> = emptyMap(),
     private val pairTerms: Map<String, Set<String>> = emptyMap(),
+    /** D-022：骂人/身体两个意思共用的说法（asshole、bitch、twat）按前一个词取舍：语言 → (两可说法, insult_before, body_before)；见 everyday.json dual_insult */
+    private val dualInsult: Map<String, Triple<Set<String>, Set<String>, Set<String>>> = emptyMap(),
 ) {
     /** 可触发的说法（不带 ~），按词表顺序、忽略大小写去重；与 adult_lexicon.py 的 hotwords(lang) 一致（不含 ~ 和 @ 说法） */
     fun hotwords(lang: Lang): List<String> = hotwordsByLang[lang.code].orEmpty()
 
-    class Concept(val id: String, val target: Map<String, String>)
+    class Concept(val id: String, val target: Map<String, String>, val cat: String = "")
 
     /**
      * key：匹配用（已规范化）；display：放进提示词的原文说法；adultOnly：只在成人语境触发；
@@ -198,6 +200,7 @@ class TermGlossary private constructor(
             if (c.id in used) continue
             val translation = c.target[tgt] ?: continue
             val f = e.key
+            if (wordLang && dualSkip(t, f, c, src)) continue
             val ax = e.affix
             if (ax != null) {
                 if (!ax.containsMatchIn(t)) continue
@@ -225,6 +228,23 @@ class TermGlossary private constructor(
             }
         }
         return found
+    }
+
+    /**
+     * 骂人/身体两可的说法（D-022，与 adult_lexicon._dual_skip 逐字一样）：说法在句首或前一个词在 insult_before → 取骂人类意思；
+     * 前一个词在 body_before → 取非骂人类意思；其余照词表顺序。返回 true = 这条（意思 c）让给另一个意思。
+     */
+    private fun dualSkip(t: String, f: String, c: Concept, src: String): Boolean {
+        val d = dualInsult[src] ?: return false
+        if (f !in d.first) return false
+        val i = t.indexOf(" $f ")
+        if (i < 0) return false
+        val before = t.substring(0, i).trim()
+        val prev = if (before.isEmpty()) "" else before.substring(before.lastIndexOf(' ') + 1)
+        val insult = c.cat == "骂人"
+        if (prev.isEmpty() || prev in d.second) return !insult
+        if (prev in d.third) return insult
+        return false
     }
 
     private fun hit(t: String, e: Entry, src: String): Boolean =
@@ -340,7 +360,7 @@ class TermGlossary private constructor(
                 val c = concepts.getJSONObject(i)
                 val targetObj = c.getJSONObject("target")
                 val target = targetObj.keys().asSequence().associateWith { targetObj.getString(it) }
-                val concept = Concept(c.getString("id"), target)
+                val concept = Concept(c.getString("id"), target, c.optString("cat"))
                 val forms = c.getJSONObject("forms")
                 for (lang in forms.keys()) {
                     val arr = forms.getJSONArray(lang)
@@ -363,7 +383,19 @@ class TermGlossary private constructor(
             }
             // 稳定排序：同长度保持词表顺序，与 Python sort 一致
             index.values.forEach { list -> list.sortByDescending { it.key.length } }
-            return TermGlossary(index, blockers, hot, formSet(root, "weak"), formSet(root, "pair_terms"))
+            // D-022：两类共用的说法 = 这语言里既出现在骂人类意思又出现在别的类意思的说法（只对按词分写的语言）
+            val dual = HashMap<String, Triple<Set<String>, Set<String>, Set<String>>>()
+            root.optJSONObject("dual_insult")?.let { b ->
+                for (lang in b.keys()) {
+                    val cfg = b.optJSONObject(lang) ?: continue
+                    if (lang !in WORD_LANGS) continue
+                    val cats = HashMap<String, HashSet<Boolean>>()
+                    for (e in index[lang].orEmpty()) cats.getOrPut(e.key) { HashSet() }.add(e.concept.cat == "骂人")
+                    fun arr(n: String) = cfg.optJSONArray(n)?.let { a -> (0 until a.length()).map { a.getString(it) }.toHashSet() } ?: HashSet()
+                    dual[lang] = Triple(cats.filterValues { it.size == 2 }.keys.toHashSet(), arr("insult_before"), arr("body_before"))
+                }
+            }
+            return TermGlossary(index, blockers, hot, formSet(root, "weak"), formSet(root, "pair_terms"), dual)
         }
 
         /** 词表里按语言列出的说法表（term_only / ctx_only / weak / pair_terms），规范化成匹配用的写法；旧词表没有这些表时为空 */

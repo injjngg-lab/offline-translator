@@ -443,8 +443,10 @@ def main():
         for l, doc in json.load(open(D / "asr_variants.json", encoding="utf-8")).items():
             if l in LANGS and isinstance(doc, dict):
                 blockers[l] = list(dict.fromkeys(blockers.get(l, []) + doc.get("blockers", [])))
+    # D-022：骂人/身体两个意思共用一个说法时按前一个词取舍（everyday.json dual_insult，原样带过去）
+    dual = {l: v for l, v in json.load(open(D / "everyday.json", encoding="utf-8")).get("dual_insult", {}).items() if l in LANGS}
     out = {"version": 5, "langs": LANGS, "blockers": blockers, "ctx_exclude": ctx_exclude,
-           "term_only": term_only, "ctx_only": ctx_only, "weak": weak, "pair_terms": pair_terms, "concepts": concepts}
+           "term_only": term_only, "ctx_only": ctx_only, "weak": weak, "pair_terms": pair_terms, "dual_insult": dual, "concepts": concepts}
     (Path(os.environ.get("LEX_OUT") or D / "adult_lexicon.json")).write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding="utf-8")
     n = sum(len(v) for c in concepts for v in c["forms"].values())
     trig = sum(1 for c in concepts for v in c["forms"].values() for f in v if not f.startswith("~"))

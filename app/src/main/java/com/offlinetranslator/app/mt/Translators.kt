@@ -103,6 +103,9 @@ class OfflineTranslator(
         private set
     private var vnxHandle = 0L
     private var vnxPath: String? = null
+    /** 原版 VoxNexus（[ModelCatalog.MT_VNX_BASE]，普通句用） */
+    private var vnxBaseHandle = 0L
+    private var vnxBasePath: String? = null
     /** 最近一句（最后一段）实际用的模型名，给“每句耗时”显示 */
     @Volatile var lastModel: String? = null
 
@@ -364,9 +367,26 @@ class OfflineTranslator(
         loPath = null
     }
 
-    /** VoxNexus 小模型的句柄：已下载、CPU 支持就加载（同一个文件只试一次）；拿不到为 0 */
+    /**
+     * VoxNexus 小模型的句柄：已下载、CPU 支持就加载（同一个文件只试一次）；拿不到为 0。
+     * [adult] 为真用成人口语微调版，否则用原版（[ModelCatalog.vnxPackFor]：微调版普通句会冒性话）；
+     * 原版还没下载（旧版升级上来、模型页还没补下）时普通句暂用微调版，译文外溢自检照常把关。
+     */
     @Synchronized
-    private fun vnxModel(): Long {
+    private fun vnxModel(adult: Boolean): Long {
+        if (!adult) {
+            val b = ggufOf(ModelCatalog.MT_VNX_BASE)
+            if (b != null) {
+                if (vnxBaseHandle != 0L && vnxBasePath == b.path) return vnxBaseHandle
+                if (vnxBasePath == b.path) return 0L
+                releaseVnxBase()
+                vnxBasePath = b.path
+                if (!VnxBridge.available) return 0L
+                val h = VnxBridge.nativeLoad(b.path, settings.threads, promptThreads())
+                if (h != 0L) vnxBaseHandle = h
+                return vnxBaseHandle
+            }
+        }
         val f = ggufOf(ModelCatalog.MT_VNX) ?: return 0L
         if (vnxHandle != 0L && vnxPath == f.path) return vnxHandle
         if (vnxPath == f.path) return 0L
@@ -383,6 +403,14 @@ class OfflineTranslator(
         if (vnxHandle != 0L) VnxBridge.nativeFree(vnxHandle)
         vnxHandle = 0L
         vnxPath = null
+        releaseVnxBase()
+    }
+
+    @Synchronized
+    private fun releaseVnxBase() {
+        if (vnxBaseHandle != 0L) VnxBridge.nativeFree(vnxBaseHandle)
+        vnxBaseHandle = 0L
+        vnxBasePath = null
     }
 
     /**
@@ -392,9 +420,11 @@ class OfflineTranslator(
     private fun vnxEligible(piece: String, from: Lang, to: Lang, adult: Boolean): Boolean {
         if (preferQuality) return false
         val dir = "${from.code}-${to.code}"
-        if (dir !in ModelCatalog.VNX_DIRECTIONS) return false
+        val userFast = settings.preferFastMt   // 用户在设置里自己选了“翻译优先速度（快模型）”
+        if (dir !in ModelCatalog.VNX_DIRECTIONS && !(userFast && dir in ModelCatalog.VNX_OPT_IN_DIRECTIONS)) return false
         // D-021：成人口语微调版在这几个方向的成人句上不输 1.8B 带术语表（盲测），成人语境也交给它
-        if (adult && dir !in ModelCatalog.VNX_ADULT_DIRECTIONS) return false
+        if (adult && !userFast && dir !in ModelCatalog.VNX_ADULT_DIRECTIONS) return false
+        if (!userFast && from == Lang.EN && hasEnName(piece)) return false   // D-022：专有名词（地名、人名）快模型常翻坏，交给混元
         val useFast = fastHandle != 0L && (preferFast || SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS)
         return useFast || (loadedPath?.let { File(it).length() } ?: 0L) <= BIG_MODEL_BYTES
     }
@@ -402,12 +432,12 @@ class OfflineTranslator(
     /** 用 VoxNexus 翻这一段；不适用、没加载或失败返回 null（调用方照旧用混元） */
     private fun vnxTranslate(piece: String, from: Lang, to: Lang, adult: Boolean, onText: (String) -> Boolean): String? {
         if (!vnxEligible(piece, from, to, adult)) return null
-        val v = vnxModel()
+        val v = vnxModel(adult)
         if (v == 0L) return null
         val out = VnxBridge.nativeTranslate(v, SpokenNumbers.normalize(piece, from), from.code, to.code) { onText(it) }?.trim()   // 同 buildPrompt：口语时间数字先改成阿拉伯数字
         if (out == null || unusable(out, piece)) return null
-        lastModel = vnxPath?.let { File(it).name.removeSuffix(".gguf") }
-        return out
+        lastModel = (if (v == vnxBaseHandle) vnxBasePath else vnxPath)?.let { File(it).name.removeSuffix(".gguf") }
+        return plainVnx(out, from, to, adult)
     }
 
     /**
@@ -441,10 +471,17 @@ class OfflineTranslator(
             if (lo != 0L) LlamaBridge.nativeGenerate(lo, milmmtPrompt("你好", Lang.ZH, Lang.LO), 1, null)
         }
         // 有 VoxNexus 小模型能翻的方向：先加载、预热（没下载/CPU 不支持就跳过）
-        val dirs = listOf(from to to, to to from).filter { (a, b) -> "${a.code}-${b.code}" in ModelCatalog.VNX_DIRECTIONS }
+        val dirs = listOf(from to to, to to from).filter { (a, b) ->
+            val d = "${a.code}-${b.code}"
+            d in ModelCatalog.VNX_DIRECTIONS || (settings.preferFastMt && d in ModelCatalog.VNX_OPT_IN_DIRECTIONS)
+        }
         if (dirs.isNotEmpty()) {
-            val v = vnxModel()
-            if (v != 0L) for ((a, b) in dirs) VnxBridge.nativeTranslate(v, if (a == Lang.ZH) WARM_SENTENCE_ZH else WARM_SENTENCE_EN, a.code, b.code, null)
+            // 普通句用原版；亲密模式开着、又有成人句交给微调版的方向时，微调版也先加载
+            val adultDirs = AdultContext.mode && dirs.any { (a, b) -> "${a.code}-${b.code}".let { it in ModelCatalog.VNX_ADULT_DIRECTIONS || (settings.preferFastMt && it in ModelCatalog.VNX_OPT_IN_DIRECTIONS) } }
+            for (adultModel in if (adultDirs) listOf(false, true) else listOf(false)) {
+                val v = vnxModel(adultModel)
+                if (v != 0L) for ((a, b) in dirs) VnxBridge.nativeTranslate(v, if (a == Lang.ZH) WARM_SENTENCE_ZH else WARM_SENTENCE_EN, a.code, b.code, null)
+            }
         }
         // 看上下文的打分小模型（D-014 和翻译第一段并行，结果出来前译文扣住不显示）也先跑一次：
         // 第一次跑要把它的权重读进内存，不预热时第一句的译文要多扣一会儿（D-005H）
@@ -725,6 +762,7 @@ class OfflineTranslator(
         if (fastHandle != 0L) LlamaBridge.nativeCancel(fastHandle)
         if (loHandle != 0L) LlamaBridge.nativeCancel(loHandle)
         if (vnxHandle != 0L) VnxBridge.nativeCancel(vnxHandle)
+        if (vnxBaseHandle != 0L) VnxBridge.nativeCancel(vnxBaseHandle)
     }
 
     @Synchronized
@@ -736,6 +774,7 @@ class OfflineTranslator(
         if (loHandle != 0L) LlamaBridge.nativeCancel(loHandle)
         releaseLo()
         if (vnxHandle != 0L) VnxBridge.nativeCancel(vnxHandle)
+        if (vnxBaseHandle != 0L) VnxBridge.nativeCancel(vnxBaseHandle)
         releaseVnx()
         if (handle != 0L) LlamaBridge.nativeFree(handle)
         handle = 0L
@@ -909,6 +948,37 @@ class OfflineTranslator(
             val rest = out.replace(TEMPLATE_TOKEN, "").replace(INVISIBLE, "")
             return rest.none { it.isLetterOrDigit() }
         }
+
+        /**
+         * D-022：成人口语微调版（VoxNexus-MT 0.6B，vnxadult-r1）在普通句里会把“我爸/爸爸”翻成 daddy（4 万句全量里中→英普通句 6/5200），
+         * 这是成人向外溢（R52★ 非亲密模式普通句不进成人向）。不在成人语境时，中→英译文里独立的 daddy 改回 dad；
+         * 成人语境（情侣昵称）照旧。和 tests/adult_dialogue/prompts.py 的 vnx_plain 一致。
+         */
+        fun plainVnx(out: String, from: Lang, to: Lang, adult: Boolean): String {
+            if (adult || from != Lang.ZH || to != Lang.EN) return out
+            return DADDY.replace(out) { m -> if (m.value[0] == 'D') "Dad" else "dad" }
+        }
+
+        private val DADDY = Regex("(?<![A-Za-z])[Dd]addy(?![A-Za-z])")
+
+        /**
+         * D-022：英语句子里有没有专有名词（句中大写开头的词，不算句首、I/I'm 这类和称呼 Daddy/Baby/God 等）。
+         * 有就不交给快模型（它把 Temple of Heaven 翻成“天宫”、Summer Palace 翻成“颯城”）。与 prompts.en_has_name 一致。
+         */
+        fun hasEnName(text: String): Boolean {
+            var start = true
+            for (m in EN_TOKEN.findAll(text)) {
+                val w = m.value
+                if (w.length == 1 && w[0] in ".!?") { start = true; continue }
+                if (!start && w[0].isUpperCase() && w.lowercase() !in EN_NAME_SKIP && !w.all { it.isUpperCase() }) return true
+                start = false
+            }
+            return false
+        }
+
+        private val EN_TOKEN = Regex("[A-Za-z][A-Za-z']*|[.!?]")
+        private val EN_NAME_SKIP = setOf("i", "i'm", "i'll", "i've", "i'd", "daddy", "daddy's", "mommy", "mommy's", "mom", "dad", "baby",
+            "babe", "god", "jesus", "christ", "lord", "sir", "master", "mistress", "ma'am", "ok", "okay", "oh", "yes", "no")
 
         private val TEMPLATE_TOKEN = Regex("<[^<>\\n]{0,24}>")
         /** 1–4 个字符的一小段连着重复 12 遍以上 */
