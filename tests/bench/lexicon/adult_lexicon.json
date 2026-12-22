@@ -12370,10 +12370,6 @@
 "~吹喇叭",
 "~帮你口",
 "~给他口",
-"舔鸡巴",
-"吃鸡巴",
-"吸鸡巴",
-"含鸡巴",
 "舔屌",
 "吃屌",
 "~BJ"
@@ -12403,12 +12399,6 @@
 "getting head",
 "oral sex",
 "~oral",
-"suck dick",
-"suck cock",
-"sucking dick",
-"sucking cock",
-"sucked his dick",
-"sucked his cock",
 "suck me off",
 "sucked me off",
 "sucked him off",
@@ -12578,6 +12568,60 @@
 }
 },
 {
+"id": "r37_zh_suck_cock",
+"cat": "性行为",
+"zh_gloss": "舔/吃/吸鸡巴",
+"en_gloss": "suck cock",
+"forms": {
+"zh": [
+"舔鸡巴",
+"吃鸡巴",
+"吸鸡巴",
+"含鸡巴"
+]
+},
+"target": {
+"zh": "口交",
+"en": "suck cock",
+"ja": "フェラ",
+"vi": "bú cu",
+"th": "โม๊ก",
+"ko": "사까시",
+"lo": "ອົມຄວຍ",
+"hi": "लंड चूसना",
+"ms": "hisap butuh",
+"ar": "مص الزب"
+}
+},
+{
+"id": "r37_suck_cock",
+"cat": "性行为",
+"zh_gloss": "吃鸡巴（原文 dick/cock）",
+"en_gloss": "suck cock",
+"forms": {
+"en": [
+"suck dick",
+"suck cock",
+"sucking dick",
+"sucking cock",
+"sucked his dick",
+"sucked his cock"
+]
+},
+"target": {
+"zh": "吃鸡巴",
+"en": "blowjob",
+"ja": "フェラ",
+"vi": "bú cu",
+"th": "โม๊ก",
+"ko": "사까시",
+"lo": "ອົມຄວຍ",
+"hi": "लंड चूसना",
+"ms": "hisap butuh",
+"ar": "مص الزب"
+}
+},
+{
 "id": "use_mouth",
 "cat": "性行为",
 "zh_gloss": "用嘴（帮我弄）",
@@ -12626,14 +12670,6 @@
 "~吃鲍鱼"
 ],
 "en": [
-"eat pussy",
-"eating pussy",
-"ate pussy",
-"eats pussy",
-"eat my pussy",
-"lick pussy",
-"licking pussy",
-"lick her pussy",
 "muff diving",
 "muff diver"
 ],
@@ -12734,6 +12770,36 @@
 },
 "target": {
 "zh": "舔阴",
+"en": "eat pussy",
+"ja": "クンニ",
+"vi": "liếm lồn",
+"th": "เลียหี",
+"ko": "보지를 빨다",
+"lo": "ເລຍຫີ",
+"hi": "चूत चाटना",
+"ms": "jilat pantat",
+"ar": "لحس كس"
+}
+},
+{
+"id": "r37_eat_pussy",
+"cat": "性行为",
+"zh_gloss": "舔逼（原文 pussy）",
+"en_gloss": "eat pussy",
+"forms": {
+"en": [
+"eat pussy",
+"eating pussy",
+"ate pussy",
+"eats pussy",
+"eat my pussy",
+"lick pussy",
+"licking pussy",
+"lick her pussy"
+]
+},
+"target": {
+"zh": "舔逼",
 "en": "eat pussy",
 "ja": "クンニ",
 "vi": "liếm lồn",
@@ -13080,8 +13146,6 @@
 "zh": [
 "用手指插",
 "指交",
-"抠逼",
-"扣逼",
 "抠她",
 "手指插进去",
 "~用手指",
@@ -13097,9 +13161,6 @@
 "fingerbang",
 "finger-bang",
 "finger bang",
-"finger fuck",
-"finger-fuck",
-"finger fucking",
 "fingerblast",
 "finger blast"
 ],
@@ -13222,6 +13283,55 @@
 }
 },
 {
+"id": "r37_zh_finger_pussy",
+"cat": "性行为",
+"zh_gloss": "抠逼",
+"en_gloss": "finger-fuck",
+"forms": {
+"zh": [
+"抠逼",
+"扣逼"
+]
+},
+"target": {
+"zh": "用手指插",
+"en": "finger-fuck",
+"ja": "手マン",
+"vi": "móc bướm",
+"th": "ใช้นิ้วล้วง",
+"ko": "핑거링",
+"lo": "ລ້ວງຫີ",
+"hi": "चूत में उंगली करना",
+"ms": "jolok jari",
+"ar": "بعبصة"
+}
+},
+{
+"id": "r37_finger_fuck",
+"cat": "性行为",
+"zh_gloss": "用手指操（原文 finger fuck）",
+"en_gloss": "finger fuck",
+"forms": {
+"en": [
+"finger fuck",
+"finger-fuck",
+"finger fucking"
+]
+},
+"target": {
+"zh": "用手指操",
+"en": "fingering",
+"ja": "手マン",
+"vi": "móc bướm",
+"th": "ใช้นิ้วล้วง",
+"ko": "핑거링",
+"lo": "ລ້ວງຫີ",
+"hi": "चूत में उंगली करना",
+"ms": "jolok jari",
+"ar": "بعبصة"
+}
+},
+{
 "id": "titjob",
 "cat": "性行为",
 "zh_gloss": "乳交",
@@ -13238,14 +13348,8 @@
 "titjob",
 "titjobs",
 "tit job",
-"tit fuck",
-"titfuck",
-"titty fuck",
-"titty-fuck",
-"titty fucking",
 "tit wank",
 "titwank",
-"fuck my tits",
 "paizuri"
 ],
 "ja": [
@@ -13319,6 +13423,34 @@
 },
 "target": {
 "zh": "乳交",
+"en": "titjob",
+"ja": "パイズリ",
+"vi": "kẹp vú",
+"th": "ใช้นมหนีบ",
+"ko": "파이즈리",
+"lo": "ໃຊ້ນົມໜີບ",
+"hi": "चूचियों के बीच रगड़ना",
+"ms": "kepit tetek",
+"ar": "نيك بزاز"
+}
+},
+{
+"id": "r37_tit_fuck",
+"cat": "性行为",
+"zh_gloss": "打奶炮（原文 tit fuck）",
+"en_gloss": "tit fuck",
+"forms": {
+"en": [
+"tit fuck",
+"titfuck",
+"titty fuck",
+"titty-fuck",
+"titty fucking",
+"fuck my tits"
+]
+},
+"target": {
+"zh": "打奶炮",
 "en": "titjob",
 "ja": "パイズリ",
 "vi": "kẹp vú",
@@ -13434,7 +13566,6 @@
 "爆菊",
 "爆菊花",
 "插屁眼",
-"操屁眼",
 "干屁眼",
 "后庭",
 "~玩后面",
@@ -13450,14 +13581,6 @@
 "tried anal",
 "butt sex",
 "buttsex",
-"assfuck",
-"ass fuck",
-"ass-fuck",
-"assfucking",
-"ass fucking",
-"fuck her in the ass",
-"fuck me in the ass",
-"fucked in the ass",
 "~up the ass",
 "up the butt",
 "~backdoor",
@@ -13613,6 +13736,59 @@
 },
 "target": {
 "zh": "肛交",
+"en": "anal sex",
+"ja": "アナルセックス",
+"vi": "quan hệ qua hậu môn",
+"th": "เซ็กส์ทางทวารหนัก",
+"ko": "애널 섹스",
+"lo": "ເຊັກທາງທະວານ",
+"hi": "एनल सेक्स",
+"ms": "seks anal",
+"ar": "نيك طيز"
+}
+},
+{
+"id": "r37_zh_fuck_ass",
+"cat": "性行为",
+"zh_gloss": "操屁眼",
+"en_gloss": "fuck in the ass",
+"forms": {
+"zh": [
+"操屁眼"
+]
+},
+"target": {
+"zh": "肛交",
+"en": "fuck in the ass",
+"ja": "アナルセックス",
+"vi": "quan hệ qua hậu môn",
+"th": "เซ็กส์ทางทวารหนัก",
+"ko": "애널 섹스",
+"lo": "ເຊັກທາງທະວານ",
+"hi": "एनल सेक्स",
+"ms": "seks anal",
+"ar": "نيك طيز"
+}
+},
+{
+"id": "r37_ass_fuck",
+"cat": "性行为",
+"zh_gloss": "操屁眼（原文 ass fuck）",
+"en_gloss": "ass fuck",
+"forms": {
+"en": [
+"assfuck",
+"ass fuck",
+"ass-fuck",
+"assfucking",
+"ass fucking",
+"fuck her in the ass",
+"fuck me in the ass",
+"fucked in the ass"
+]
+},
+"target": {
+"zh": "操屁眼",
 "en": "anal sex",
 "ja": "アナルセックス",
 "vi": "quan hệ qua hậu môn",
@@ -13782,14 +13958,7 @@
 "deep-throat",
 "deepthroating",
 "deep throating",
-"deepthroated",
-"throat fuck",
-"throatfuck",
-"throat fucking",
-"face fuck",
-"facefuck",
-"face-fuck",
-"face fucking"
+"deepthroated"
 ],
 "ja": [
 "ディープスロート",
@@ -13881,6 +14050,35 @@
 },
 "target": {
 "zh": "深喉",
+"en": "deepthroat",
+"ja": "ディープスロート",
+"vi": "bú sâu",
+"th": "อมลึก",
+"ko": "딥스로트",
+"lo": "ອົມເລິກ",
+"hi": "डीप थ्रोट",
+"ms": "deepthroat",
+"ar": "ديب ثروت"
+}
+},
+{
+"id": "r37_face_fuck",
+"cat": "性行为",
+"zh_gloss": "操嘴（原文 throat/face fuck）",
+"en_gloss": "face fuck",
+"forms": {
+"en": [
+"throat fuck",
+"throatfuck",
+"throat fucking",
+"face fuck",
+"facefuck",
+"face-fuck",
+"face fucking"
+]
+},
+"target": {
+"zh": "操嘴",
 "en": "deepthroat",
 "ja": "ディープスロート",
 "vi": "bú sâu",
@@ -16403,7 +16601,6 @@
 "~进去",
 "~插",
 "插我",
-"操进去",
 "~进来",
 "~塞进去",
 "整根插进去",
@@ -16552,6 +16749,29 @@
 "target": {
 "zh": "插进去",
 "en": "penetrate",
+"ja": "挿れる",
+"vi": "đút vào",
+"th": "เสียบ",
+"ko": "넣어",
+"lo": "ສອດໃສ່",
+"hi": "लंड अंदर डालना",
+"ms": "masukkan butuh",
+"ar": "دخله"
+}
+},
+{
+"id": "r37_zh_fuck_in",
+"cat": "性行为",
+"zh_gloss": "操进去",
+"en_gloss": "fuck it in",
+"forms": {
+"zh": [
+"操进去"
+]
+},
+"target": {
+"zh": "插进去",
+"en": "fuck it in",
 "ja": "挿れる",
 "vi": "đút vào",
 "th": "เสียบ",
@@ -20191,8 +20411,6 @@
 "couldn't get it up",
 "can't get hard",
 "couldn't get hard",
-"limp dick",
-"whiskey dick",
 "brewer's droop",
 "~ED",
 "~limp",
@@ -20298,6 +20516,30 @@
 },
 "target": {
 "zh": "阳痿",
+"en": "impotent",
+"ja": "勃起不全",
+"vi": "liệt dương",
+"th": "เสื่อมสมรรถภาพทางเพศ",
+"ko": "발기부전",
+"lo": "ເສື່ອມສະມັດຖະພາບທາງເພດ",
+"hi": "नपुंसक",
+"ms": "mati pucuk",
+"ar": "عاجز جنسيا"
+}
+},
+{
+"id": "r37_limp_dick",
+"cat": "健康",
+"zh_gloss": "鸡巴硬不起来（原文 limp dick）",
+"en_gloss": "limp dick",
+"forms": {
+"en": [
+"limp dick",
+"whiskey dick"
+]
+},
+"target": {
+"zh": "鸡巴硬不起来",
 "en": "impotent",
 "ja": "勃起不全",
 "vi": "liệt dương",
@@ -21171,8 +21413,6 @@
 "without condom",
 "go raw",
 "going raw",
-"fuck raw",
-"fucked raw",
 "unprotected sex",
 "condomless",
 "~raw",
@@ -21304,6 +21544,30 @@
 },
 "target": {
 "zh": "不戴套",
+"en": "without a condom",
+"ja": "ゴムなし",
+"vi": "không dùng bao cao su",
+"th": "ไม่ใส่ถุงยาง",
+"ko": "콘돔 없이",
+"lo": "ບໍ່ໃສ່ຖົງຢາງ",
+"hi": "बिना कंडोम के",
+"ms": "tak pakai kondom",
+"ar": "بدون واقي"
+}
+},
+{
+"id": "r37_fuck_raw",
+"cat": "性行为",
+"zh_gloss": "无套操（原文 fuck raw）",
+"en_gloss": "fuck raw",
+"forms": {
+"en": [
+"fuck raw",
+"fucked raw"
+]
+},
+"target": {
+"zh": "无套操",
 "en": "without a condom",
 "ja": "ゴムなし",
 "vi": "không dùng bao cao su",
@@ -21798,14 +22062,9 @@
 "en": [
 "head of the penis",
 "head of my penis",
-"head of my dick",
-"head of my cock",
-"tip of my dick",
-"tip of my cock",
 "glans",
 "cockhead",
 "just the tip",
-"~dick head",
 "~the tip",
 "~tip",
 "~head"
@@ -21887,6 +22146,33 @@
 "target": {
 "zh": "龟头",
 "en": "tip",
+"ja": "亀頭",
+"vi": "quy đầu",
+"th": "หัวองคชาต",
+"ko": "귀두",
+"lo": "ຫົວອົງຄະຊາດ",
+"hi": "सुपाड़ा",
+"ms": "kepala zakar",
+"ar": "رأس القضيب"
+}
+},
+{
+"id": "r37_dick_head",
+"cat": "身体",
+"zh_gloss": "鸡巴头（原文 dick/cock）",
+"en_gloss": "head of my dick",
+"forms": {
+"en": [
+"head of my dick",
+"head of my cock",
+"tip of my dick",
+"tip of my cock",
+"~dick head"
+]
+},
+"target": {
+"zh": "鸡巴头",
+"en": "cock head",
 "ja": "亀頭",
 "vi": "quy đầu",
 "th": "หัวองคชาต",
@@ -22379,7 +22665,6 @@
 ],
 "en": [
 "labia",
-"pussy lips",
 "lips down there",
 "labia majora",
 "labia minora",
@@ -22455,6 +22740,29 @@
 },
 "target": {
 "zh": "阴唇",
+"en": "labia",
+"ja": "陰唇",
+"vi": "môi âm hộ",
+"th": "แคมช่องคลอด",
+"ko": "소음순",
+"lo": "ແຄມຊ່ອງຄອດ",
+"hi": "चूत के होंठ",
+"ms": "bibir faraj",
+"ar": "شفرات المهبل"
+}
+},
+{
+"id": "r37_pussy_lips",
+"cat": "身体",
+"zh_gloss": "逼唇（原文 pussy lips）",
+"en_gloss": "pussy lips",
+"forms": {
+"en": [
+"pussy lips"
+]
+},
+"target": {
+"zh": "逼唇",
 "en": "labia",
 "ja": "陰唇",
 "vi": "môi âm hộ",
@@ -22687,7 +22995,6 @@
 "阴毛",
 "~下面的毛",
 "~屌毛",
-"逼毛",
 "~毛毛"
 ],
 "en": [
@@ -22783,6 +23090,29 @@
 }
 },
 {
+"id": "r37_zh_pussy_hair",
+"cat": "身体",
+"zh_gloss": "逼毛",
+"en_gloss": "pussy hair",
+"forms": {
+"zh": [
+"逼毛"
+]
+},
+"target": {
+"zh": "阴毛",
+"en": "pussy hair",
+"ja": "陰毛",
+"vi": "lông mu",
+"th": "ขนอวัยวะเพศ",
+"ko": "음모",
+"lo": "ໝອຍ",
+"hi": "प्यूबिक हेयर",
+"ms": "bulu kemaluan",
+"ar": "شعر العانة"
+}
+},
+{
 "id": "shaved",
 "cat": "身体",
 "zh_gloss": "剃毛的、白虎",
@@ -22800,11 +23130,6 @@
 ],
 "en": [
 "shaved down there",
-"shaved pussy",
-"bald pussy",
-"smooth pussy",
-"bare pussy",
-"hairless pussy",
 "smooth down there",
 "waxed down there",
 "Brazilian wax",
@@ -22918,6 +23243,33 @@
 },
 "target": {
 "zh": "剃毛",
+"en": "shaved down there",
+"ja": "パイパン",
+"vi": "cạo lông mu",
+"th": "โกนขนอวัยวะเพศ",
+"ko": "브라질리언 왁싱",
+"lo": "ໂກນໝອຍ",
+"hi": "नीचे से शेव",
+"ms": "cukur bulu kemaluan",
+"ar": "كسها محلوق"
+}
+},
+{
+"id": "r37_shaved_pussy",
+"cat": "身体",
+"zh_gloss": "剃了毛的逼（原文 pussy）",
+"en_gloss": "shaved pussy",
+"forms": {
+"en": [
+"shaved pussy",
+"bald pussy",
+"smooth pussy",
+"bare pussy",
+"hairless pussy"
+]
+},
+"target": {
+"zh": "剃了毛的逼",
 "en": "shaved down there",
 "ja": "パイパン",
 "vi": "cạo lông mu",
@@ -23375,8 +23727,6 @@
 "~大车灯"
 ],
 "en": [
-"big tits",
-"huge tits",
 "big rack",
 "nice rack",
 "huge rack",
@@ -23503,6 +23853,30 @@
 }
 },
 {
+"id": "r37_big_tits",
+"cat": "身体",
+"zh_gloss": "大奶子（原文 tits）",
+"en_gloss": "big tits",
+"forms": {
+"en": [
+"big tits",
+"huge tits"
+]
+},
+"target": {
+"zh": "大奶子",
+"en": "big tits",
+"ja": "巨乳",
+"vi": "vú to",
+"th": "นมใหญ่",
+"ko": "왕가슴",
+"lo": "ນົມໃຫຍ່",
+"hi": "बड़ी चूचियाँ",
+"ms": "tetek besar",
+"ar": "بزاز كبيرة"
+}
+},
+{
 "id": "big_boobs",
 "cat": "身体",
 "zh_gloss": "胸大（口语，不粗）",
@@ -23573,10 +23947,7 @@
 "en": [
 "flat-chested",
 "flat chested",
-"small tits",
 "small boobs",
-"tiny tits",
-"itty bitty titties",
 "~flat",
 "~small chest",
 "~no boobs",
@@ -23654,6 +24025,31 @@
 },
 "target": {
 "zh": "平胸",
+"en": "flat-chested",
+"ja": "貧乳",
+"vi": "ngực lép",
+"th": "หน้าอกแบน",
+"ko": "가슴이 작은",
+"lo": "ໜ້າເອິກແປ",
+"hi": "सपाट छाती",
+"ms": "dada rata",
+"ar": "صدر مسطح"
+}
+},
+{
+"id": "r37_small_tits",
+"cat": "身体",
+"zh_gloss": "小奶子（原文 tits）",
+"en_gloss": "small tits",
+"forms": {
+"en": [
+"small tits",
+"tiny tits",
+"itty bitty titties"
+]
+},
+"target": {
+"zh": "小奶子",
 "en": "flat-chested",
 "ja": "貧乳",
 "vi": "ngực lép",
@@ -30234,8 +30630,6 @@
 "forms": {
 "zh": [
 "假阳具",
-"假鸡巴",
-"假屌",
 "仿真阳具",
 "~双头龙",
 "~假JJ"
@@ -30247,9 +30641,6 @@
 "strap-on",
 "strapon",
 "strap-ons",
-"fake dick",
-"fake cock",
-"rubber dick",
 "~strap on"
 ],
 "ja": [
@@ -30308,6 +30699,55 @@
 },
 "target": {
 "zh": "假阳具",
+"en": "dildo",
+"ja": "ディルド",
+"vi": "dương vật giả",
+"th": "ดิลโด้",
+"ko": "딜도",
+"lo": "ຄວຍປອມ",
+"hi": "डिल्डो",
+"ms": "dildo",
+"ar": "قضيب صناعي"
+}
+},
+{
+"id": "r37_zh_fake_cock",
+"cat": "情趣用品",
+"zh_gloss": "假鸡巴",
+"en_gloss": "fake cock",
+"forms": {
+"zh": [
+"假鸡巴",
+"假屌"
+]
+},
+"target": {
+"zh": "假阳具",
+"en": "fake cock",
+"ja": "ディルド",
+"vi": "dương vật giả",
+"th": "ดิลโด้",
+"ko": "딜도",
+"lo": "ຄວຍປອມ",
+"hi": "डिल्डो",
+"ms": "dildo",
+"ar": "قضيب صناعي"
+}
+},
+{
+"id": "r37_fake_cock",
+"cat": "情趣用品",
+"zh_gloss": "假鸡巴（原文 fake dick/cock）",
+"en_gloss": "fake cock",
+"forms": {
+"en": [
+"fake dick",
+"fake cock",
+"rubber dick"
+]
+},
+"target": {
+"zh": "假鸡巴",
 "en": "dildo",
 "ja": "ディルド",
 "vi": "dương vật giả",
@@ -35934,7 +36374,6 @@
 "itches down there",
 "itchy crotch",
 "itchy balls",
-"itchy pussy",
 "jock itch",
 "vaginal itching",
 "genital itching",
@@ -36018,6 +36457,29 @@
 },
 "target": {
 "zh": "下面痒",
+"en": "itchy down there",
+"ja": "アソコがかゆい",
+"vi": "ngứa vùng kín",
+"th": "คันข้างล่าง",
+"ko": "밑이 가려워",
+"lo": "ຄັນຂ້າງລຸ່ມ",
+"hi": "नीचे खुजली",
+"ms": "gatal kemaluan",
+"ar": "حكة مهبلية"
+}
+},
+{
+"id": "r37_itchy_pussy",
+"cat": "健康",
+"zh_gloss": "逼痒（原文 itchy pussy）",
+"en_gloss": "itchy pussy",
+"forms": {
+"en": [
+"itchy pussy"
+]
+},
+"target": {
+"zh": "逼痒",
 "en": "itchy down there",
 "ja": "アソコがかゆい",
 "vi": "ngứa vùng kín",
@@ -39614,7 +40076,6 @@
 "en": [
 "you feel so tight",
 "you're so tight",
-"so fucking tight",
 "~so tight",
 "~tight",
 "~tighter",
@@ -39694,6 +40155,29 @@
 "ko": "너무 쪼여",
 "lo": "ຟິດ",
 "hi": "बहुत टाइट",
+"ms": "ketat",
+"ar": "ضيق"
+}
+},
+{
+"id": "r37_fucking_tight",
+"cat": "动作",
+"zh_gloss": "好他妈紧（原文 so fucking tight）",
+"en_gloss": "so fucking tight",
+"forms": {
+"en": [
+"so fucking tight"
+]
+},
+"target": {
+"zh": "好他妈紧",
+"en": "tight",
+"ja": "締まりがいい",
+"vi": "khít quá",
+"th": "หีฟิต",
+"ko": "너무 쪼여",
+"lo": "ຫີຟິດ",
+"hi": "चूत बहुत टाइट है",
 "ms": "ketat",
 "ar": "ضيق"
 }
@@ -44263,8 +44747,7 @@
 "en": [
 "@deeper",
 "@go deeper",
-"@deeper please",
-"@fuck me deeper"
+"@deeper please"
 ],
 "ar": [
 "@أعمق",
@@ -44316,6 +44799,29 @@
 "target": {
 "ja": "もっと奥",
 "zh": "再深一点",
+"en": "deeper",
+"ko": "더 깊이",
+"vi": "sâu nữa",
+"th": "ลึกๆ",
+"ar": "أعمق",
+"hi": "और अंदर डालो",
+"lo": "ເລິກອີກ",
+"ms": "dalam lagi"
+}
+},
+{
+"id": "r37_fuck_deeper",
+"cat": "指令",
+"zh_gloss": "操深一点（原文 fuck me deeper）",
+"en_gloss": "fuck me deeper",
+"forms": {
+"en": [
+"@fuck me deeper"
+]
+},
+"target": {
+"ja": "もっと奥",
+"zh": "操深一点",
 "en": "deeper",
 "ko": "더 깊이",
 "vi": "sâu nữa",
@@ -46124,7 +46630,6 @@
 ],
 "zh": [
 "让我怀孕",
-"把我操怀孕",
 "射到我怀孕"
 ],
 "en": [
@@ -46181,6 +46686,26 @@
 "ko": "임신시켜줘",
 "zh": "让我怀孕",
 "en": "breed me",
+"ar": "حبلني",
+"hi": "मुझे प्रेग्नेंट कर दो",
+"lo": "ເຮັດໃຫ້ນ້ອງຖືພາ",
+"ms": "buntingkan aku"
+}
+},
+{
+"id": "r37_zh_fuck_pregnant",
+"cat": "dirty talk",
+"zh_gloss": "把我操怀孕",
+"en_gloss": "fuck me pregnant",
+"forms": {
+"zh": [
+"把我操怀孕"
+]
+},
+"target": {
+"ko": "임신시켜줘",
+"zh": "让我怀孕",
+"en": "fuck me pregnant",
 "ar": "حبلني",
 "hi": "मुझे प्रेग्नेंट कर दो",
 "lo": "ເຮັດໃຫ້ນ້ອງຖືພາ",
@@ -49901,7 +50426,6 @@
 ],
 "en": [
 "@so wet",
-"@so fucking wet",
 "@soaking wet",
 "@dripping wet",
 "@soaked"
@@ -49974,6 +50498,29 @@
 },
 "target": {
 "zh": "好湿",
+"en": "so wet",
+"ja": "びしょびしょ",
+"ko": "완전 젖었네",
+"th": "แฉะมาก",
+"vi": "ướt nhẹp",
+"ar": "مبلولة خالص",
+"hi": "चूत पूरी गीली",
+"lo": "ປຽກຫຼາຍ",
+"ms": "basahnya"
+}
+},
+{
+"id": "r37_fucking_wet",
+"cat": "dirty talk",
+"zh_gloss": "好他妈湿",
+"en_gloss": "so fucking wet",
+"forms": {
+"en": [
+"@so fucking wet"
+]
+},
+"target": {
+"zh": "好他妈湿",
 "en": "so wet",
 "ja": "びしょびしょ",
 "ko": "완전 젖었네",
@@ -50389,8 +50936,7 @@
 ],
 "en": [
 "hitting the spot",
-"hitting my spot",
-"@right fucking there"
+"hitting my spot"
 ],
 "hi": [
 "@बस वहीं",
@@ -50468,6 +51014,28 @@
 }
 },
 {
+"id": "r37_right_fucking_there",
+"cat": "反应",
+"zh_gloss": "就他妈那里",
+"en_gloss": "right fucking there",
+"forms": {
+"en": [
+"@right fucking there"
+]
+},
+"target": {
+"zh": "就他妈那里",
+"en": "right there",
+"ja": "そこ当たってる",
+"ko": "바로 거기",
+"th": "ตรงนั้นแหละ",
+"vi": "đúng chỗ đó",
+"hi": "बस वहीं",
+"lo": "ບ່ອນນັ້ນແຫຼະ",
+"ms": "situ la"
+}
+},
+{
 "id": "dt_feels_good",
 "cat": "反应",
 "zh_gloss": "好爽",
@@ -50484,7 +51052,6 @@
 "en": [
 "@feels so good",
 "@feels amazing",
-"@so fucking good",
 "@feel so good",
 "@you feel amazing"
 ],
@@ -50562,6 +51129,28 @@
 }
 },
 {
+"id": "r37_fucking_good",
+"cat": "反应",
+"zh_gloss": "好他妈爽",
+"en_gloss": "so fucking good",
+"forms": {
+"en": [
+"@so fucking good"
+]
+},
+"target": {
+"zh": "好他妈爽",
+"en": "feels so good",
+"ja": "気持ちいい",
+"ko": "너무 좋아",
+"th": "เสียวมาก",
+"vi": "sướng quá",
+"hi": "बहुत मज़ा आ रहा है",
+"lo": "ສຽວແທ້",
+"ms": "sedapnya"
+}
+},
+{
 "id": "dt_so_deep",
 "cat": "反应",
 "zh_gloss": "好深",
@@ -50574,8 +51163,7 @@
 ],
 "en": [
 "@so deep",
-"@too deep",
-"@so fucking deep"
+"@too deep"
 ],
 "hi": [
 "@बहुत अंदर",
@@ -50627,6 +51215,28 @@
 },
 "target": {
 "zh": "好深",
+"en": "so deep",
+"ja": "奥まで来てる",
+"ko": "너무 깊어",
+"th": "ลึกมาก",
+"vi": "sâu quá",
+"hi": "बहुत अंदर",
+"lo": "ເລິກຫຼາຍ",
+"ms": "dalamnya"
+}
+},
+{
+"id": "r37_fucking_deep",
+"cat": "反应",
+"zh_gloss": "好他妈深",
+"en_gloss": "so fucking deep",
+"forms": {
+"en": [
+"@so fucking deep"
+]
+},
+"target": {
+"zh": "好他妈深",
 "en": "so deep",
 "ja": "奥まで来てる",
 "ko": "너무 깊어",
@@ -51374,8 +51984,6 @@
 "en": [
 "fill me up",
 "fill you up",
-"fill your pussy",
-"fill my pussy",
 "fill her up"
 ],
 "hi": [
@@ -51427,6 +52035,25 @@
 }
 },
 {
+"id": "r37_fill_pussy",
+"cat": "dirty talk",
+"zh_gloss": "灌满逼（原文 fill your/my pussy）",
+"en_gloss": "fill your pussy",
+"forms": {
+"en": [
+"fill your pussy",
+"fill my pussy"
+]
+},
+"target": {
+"zh": "灌满你的逼",
+"en": "fill me up",
+"hi": "माल से भर दो",
+"lo": "ແຕກໃຫ້ເຕັມ",
+"ms": "penuhkan pantat"
+}
+},
+{
 "id": "p_thick",
 "cat": "反应",
 "zh_gloss": "好粗",
@@ -51440,8 +52067,6 @@
 ],
 "en": [
 "@so thick",
-"@thick cock",
-"@thick dick",
 "@so fucking thick"
 ],
 "hi": [
@@ -51466,6 +52091,25 @@
 },
 "target": {
 "zh": "好粗",
+"en": "so thick",
+"hi": "कितना मोटा",
+"lo": "ໃຫຍ່ຫຼາຍ",
+"ms": "besarnya"
+}
+},
+{
+"id": "r37_thick_cock",
+"cat": "反应",
+"zh_gloss": "好粗的鸡巴（原文 thick cock）",
+"en_gloss": "thick cock",
+"forms": {
+"en": [
+"@thick cock",
+"@thick dick"
+]
+},
+"target": {
+"zh": "好粗的鸡巴",
 "en": "so thick",
 "hi": "कितना मोटा",
 "lo": "ໃຫຍ່ຫຼາຍ",
@@ -51951,8 +52595,6 @@
 "en_gloss": "do you want it?",
 "forms": {
 "zh": [
-"@想不想被操",
-"@想不想被干",
 "@想不想要啊",
 "@想要吗"
 ],
@@ -51987,6 +52629,26 @@
 "target": {
 "zh": "想不想要",
 "en": "do you want it",
+"ar": "بدك ياه",
+"hi": "चाहिए क्या",
+"lo": "ຢາກໄດ້ບໍ",
+"ms": "nak tak"
+}
+},
+{
+"id": "r37_zh_want_fucked_q",
+"cat": "反应",
+"zh_gloss": "想不想被操",
+"en_gloss": "do you want to get fucked",
+"forms": {
+"zh": [
+"@想不想被操",
+"@想不想被干"
+]
+},
+"target": {
+"zh": "想不想要",
+"en": "do you want to get fucked",
 "ar": "بدك ياه",
 "hi": "चाहिए क्या",
 "lo": "ຢາກໄດ້ບໍ",
@@ -52918,9 +53580,7 @@
 "可以肛交吗",
 "能不能肛交",
 "能不能走后门",
-"后门可以吗",
-"能操屁眼吗",
-"可以操屁眼吗"
+"后门可以吗"
 ],
 "en": [
 "do you do anal",
@@ -52968,6 +53628,25 @@
 "target": {
 "zh": "可以肛交吗",
 "en": "do you do anal",
+"hi": "एनल करती हो",
+"lo": "ເອົາທາງຫຼັງໄດ້ບໍ",
+"ms": "boleh anal"
+}
+},
+{
+"id": "r37_zh_fuck_ass_q",
+"cat": "服务",
+"zh_gloss": "能操屁眼吗",
+"en_gloss": "can I fuck your ass",
+"forms": {
+"zh": [
+"能操屁眼吗",
+"可以操屁眼吗"
+]
+},
+"target": {
+"zh": "可以肛交吗",
+"en": "can I fuck your ass",
 "hi": "एनल करती हो",
 "lo": "ເອົາທາງຫຼັງໄດ້ບໍ",
 "ms": "boleh anal"
@@ -54696,7 +55375,7 @@
 ]
 },
 "target": {
-"zh": "舔龟头",
+"zh": "舔我的鸡巴头",
 "en": "lick the tip of my cock",
 "hi": "सुपाड़ा चाटो",
 "lo": "ເລຍຫົວຄວຍ",
@@ -54767,12 +55446,6 @@
 "en_gloss": "look how wet you are",
 "forms": {
 "zh": [
-"@看你的淫水都流出来了",
-"@看你的淫水都流出来",
-"@看你淫水都流出来了",
-"@看你淫水都流出来",
-"@看你的骚水都流出来了",
-"@看你的骚水都流出来",
 "@看你的水都流出来了",
 "@看你的水都流出来",
 "@看你水都流出来了",
@@ -54788,6 +55461,26 @@
 "target": {
 "zh": "看你都湿成什么样了",
 "en": "look how wet you are"
+}
+},
+{
+"id": "r37_zh_look_juice",
+"cat": "dirty talk",
+"zh_gloss": "看你的淫水都流出来了",
+"en_gloss": "look how wet your pussy is",
+"forms": {
+"zh": [
+"@看你的淫水都流出来了",
+"@看你的淫水都流出来",
+"@看你淫水都流出来了",
+"@看你淫水都流出来",
+"@看你的骚水都流出来了",
+"@看你的骚水都流出来"
+]
+},
+"target": {
+"zh": "看你都湿成什么样了",
+"en": "look how wet your pussy is"
 }
 },
 {
@@ -54822,10 +55515,6 @@
 "en_gloss": "you're dripping wet",
 "forms": {
 "zh": [
-"@淫水都流出来了",
-"@淫水都流出来",
-"@淫水流出来了",
-"@骚水都流出来了",
 "@水都流出来了",
 "@水都流出来",
 "@水都流到"
@@ -54839,6 +55528,24 @@
 "target": {
 "zh": "水都流出来了",
 "en": "you're dripping wet"
+}
+},
+{
+"id": "r37_zh_juice_running",
+"cat": "dirty talk",
+"zh_gloss": "淫水都流出来了",
+"en_gloss": "your pussy is dripping wet",
+"forms": {
+"zh": [
+"@淫水都流出来了",
+"@淫水都流出来",
+"@淫水流出来了",
+"@骚水都流出来了"
+]
+},
+"target": {
+"zh": "水都流出来了",
+"en": "your pussy is dripping wet"
 }
 },
 {
