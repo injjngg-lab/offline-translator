@@ -54,6 +54,15 @@ class LiveCaptionTest {
     }
 
     @Test
+    fun minShowMatchesPython() {
+        val arr = data.getJSONArray("min_show")
+        for (i in 0 until arr.length()) {
+            val c = arr.getJSONObject(i)
+            assertEquals("最短显示 ${c.getString("text")}", c.getLong("out"), LiveCaption.minShowMs(c.getString("text")))
+        }
+    }
+
+    @Test
     fun shownNeverShrinksWithoutTwoAgreeingRevisions() {
         val g = LiveCaption.GrayAgreement("zh")
         g.feed("我们明天去机场")

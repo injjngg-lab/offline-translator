@@ -1060,11 +1060,95 @@ private fun CaptionSettings(context: android.content.Context) {
     val prefs = remember { context.getSharedPreferences(com.offlinetranslator.app.media.CaptionOverlay.PREFS, android.content.Context.MODE_PRIVATE) }
     var size by remember { mutableStateOf(prefs.getFloat(com.offlinetranslator.app.media.CaptionOverlay.KEY_SIZE, 18f)) }
     var bg by remember { mutableStateOf(prefs.getFloat(com.offlinetranslator.app.media.CaptionOverlay.KEY_BG, 0.6f)) }
-    var src by remember { mutableStateOf(prefs.getBoolean(com.offlinetranslator.app.media.CaptionOverlay.KEY_SHOW_SRC, true)) }
+    var mode by remember { mutableStateOf(com.offlinetranslator.app.media.CaptionOverlay.modeOf(context)) }
     SettingsGroup(
         tr("视频/歌曲实时字幕"),
-        footer = tr("在对话页右上角菜单点“视频/歌曲实时字幕”打开，字幕浮在别的软件上面，可上下拖动、点 × 关掉。改这里下次打开字幕生效。"),
+        footer = tr("在对话页右上角菜单点“视频/歌曲实时字幕”打开，字幕浮在别的软件上面，可上下拖动、点 × 关掉。"),
     ) {
+        // 视频里说的语言：默认自动（对方语言 / 我的语言之间判断），也能直接指定（用户 12-22）
+        var srcLang by remember { mutableStateOf(com.offlinetranslator.app.media.CaptionLang.fixed(context)) }
+        var langMenu by remember { mutableStateOf(false) }
+        SettingRow(
+            title = tr("视频里说的语言"),
+            subtitle = tr("默认自动：在对方语言和我的语言之间每句判断；看别的语言的视频可直接选。字幕右下角的语言标签也能点着换"),
+            onClick = { langMenu = true },
+        ) {
+            Text(srcLang?.label ?: tr("自动"), color = AppColors.Primary, fontSize = AppType.body)
+        }
+        if (langMenu) {
+            AlertDialog(
+                onDismissRequest = { langMenu = false },
+                containerColor = AppColors.Surface,
+                titleContentColor = AppColors.Text,
+                textContentColor = AppColors.Text,
+                title = { Text(tr("视频里说的语言")) },
+                text = {
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
+                        (listOf<com.offlinetranslator.app.core.Lang?>(null) + com.offlinetranslator.app.core.Lang.entries).forEach { l ->
+                            val sel = l == srcLang
+                            Row(
+                                Modifier.fillMaxWidth().clickable {
+                                    langMenu = false
+                                    if (com.offlinetranslator.app.media.CaptionLang.choose(context, l)) srcLang = l
+                                }.heightIn(min = 52.dp).padding(horizontal = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    l?.label ?: com.offlinetranslator.app.media.CaptionLang.autoLabel(context),
+                                    Modifier.weight(1f), color = if (sel) AppColors.Primary else AppColors.Text, fontSize = AppType.source,
+                                )
+                                if (sel) Icon(Icons.Outlined.Check, tr("已选择"), tint = AppColors.Primary)
+                            }
+                        }
+                    }
+                },
+                confirmButton = { TextButton(onClick = { langMenu = false }) { Text(tr("关闭")) } },
+            )
+        }
+        RowDivider()
+        // 字幕翻成哪种语言：默认跟着“我的语言”（用户 12-22：“实时字幕不光是识别，还有对应的翻译字幕呢”）
+        var dstLang by remember {
+            mutableStateOf(if (com.offlinetranslator.app.media.CaptionLang.targetChosen(context)) com.offlinetranslator.app.media.CaptionLang.target(context) else null)
+        }
+        var dstMenu by remember { mutableStateOf(false) }
+        SettingRow(
+            title = tr("字幕翻成"),
+            subtitle = tr("默认跟着我的语言；想看别的语言的字幕可以在这里换"),
+            onClick = { dstMenu = true },
+        ) {
+            Text(dstLang?.label ?: com.offlinetranslator.app.media.CaptionLang.target(context).label, color = AppColors.Primary, fontSize = AppType.body)
+        }
+        if (dstMenu) {
+            AlertDialog(
+                onDismissRequest = { dstMenu = false },
+                containerColor = AppColors.Surface,
+                titleContentColor = AppColors.Text,
+                textContentColor = AppColors.Text,
+                title = { Text(tr("字幕翻成")) },
+                text = {
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
+                        (listOf<com.offlinetranslator.app.core.Lang?>(null) + com.offlinetranslator.app.core.Lang.entries).forEach { l ->
+                            val sel = l == dstLang
+                            Row(
+                                Modifier.fillMaxWidth().clickable {
+                                    dstMenu = false
+                                    com.offlinetranslator.app.media.CaptionLang.setTarget(context, l); dstLang = l
+                                }.heightIn(min = 52.dp).padding(horizontal = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    l?.label ?: com.offlinetranslator.app.media.CaptionLang.myLangLabel(context),
+                                    Modifier.weight(1f), color = if (sel) AppColors.Primary else AppColors.Text, fontSize = AppType.source,
+                                )
+                                if (sel) Icon(Icons.Outlined.Check, tr("已选择"), tint = AppColors.Primary)
+                            }
+                        }
+                    }
+                },
+                confirmButton = { TextButton(onClick = { dstMenu = false }) { Text(tr("关闭")) } },
+            )
+        }
+        RowDivider()
         SliderRow(
             title = tr("字号"), value = size, valueRange = 14f..26f, steps = 5,
             valueText = when { size < 17f -> tr("小"); size < 21f -> tr("中"); else -> tr("大") },
@@ -1078,10 +1162,43 @@ private fun CaptionSettings(context: android.content.Context) {
             onValueChange = { bg = it; prefs.edit().putFloat(com.offlinetranslator.app.media.CaptionOverlay.KEY_BG, it).apply() },
         )
         RowDivider()
-        SwitchRow(
-            title = tr("同时显示原文"), checked = src,
-            subtitle = tr("关掉就只显示翻译后的字幕"),
-            onCheckedChange = { src = it; prefs.edit().putBoolean(com.offlinetranslator.app.media.CaptionOverlay.KEY_SHOW_SRC, it).apply() },
-        )
+        // 显示什么：只译文（默认）/ 只原文 / 两个一起（用户 12-22）
+        val modes = listOf(com.offlinetranslator.app.media.CaptionOverlay.MODE_TR to tr("只显示翻译"), com.offlinetranslator.app.media.CaptionOverlay.MODE_SRC to tr("只显示原文"), com.offlinetranslator.app.media.CaptionOverlay.MODE_BOTH to tr("翻译和原文一起"))
+        var modeMenu by remember { mutableStateOf(false) }
+        SettingRow(
+            title = tr("字幕显示"),
+            subtitle = tr("默认只显示翻译；也可以只看原文，或两行一起看"),
+            onClick = { modeMenu = true },
+        ) {
+            Text(modes.first { it.first == mode }.second, color = AppColors.Primary, fontSize = AppType.body)
+        }
+        if (modeMenu) {
+            AlertDialog(
+                onDismissRequest = { modeMenu = false },
+                containerColor = AppColors.Surface,
+                titleContentColor = AppColors.Text,
+                textContentColor = AppColors.Text,
+                title = { Text(tr("字幕显示")) },
+                text = {
+                    Column {
+                        modes.forEach { (k, name) ->
+                            val sel = k == mode
+                            Row(
+                                Modifier.fillMaxWidth().clickable {
+                                    modeMenu = false
+                                    mode = k
+                                    prefs.edit().putString(com.offlinetranslator.app.media.CaptionOverlay.KEY_MODE, k).apply()
+                                }.heightIn(min = 52.dp).padding(horizontal = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(name, Modifier.weight(1f), color = if (sel) AppColors.Primary else AppColors.Text, fontSize = AppType.source)
+                                if (sel) Icon(Icons.Outlined.Check, tr("已选择"), tint = AppColors.Primary)
+                            }
+                        }
+                    }
+                },
+                confirmButton = { TextButton(onClick = { modeMenu = false }) { Text(tr("关闭")) } },
+            )
+        }
     }
 }

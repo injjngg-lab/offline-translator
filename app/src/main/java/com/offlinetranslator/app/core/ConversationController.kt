@@ -1246,6 +1246,10 @@ class ConversationController(context: Context, val settings: Settings, val model
     suspend fun translateDetached(text: String, from: Lang, to: Lang, onPartial: (String) -> Unit): String =
         translateDetached(text, from, to, emptyList(), false, onPartial)
 
+    /** 实时字幕：和 [translateDetached] 一样按文档规则翻，但速度优先（高质量档也用快的模型，见 OfflineTranslator.preferFast） */
+    suspend fun translateLive(text: String, from: Lang, to: Lang, onPartial: (String) -> Unit): String =
+        AdultContext.document { translateDetachedInDocument(text, from, to, emptyList(), false, onPartial, fast = true) }
+
     /**
      * [history]：前面几句（F6 文件翻译里是同一个录音里前面已翻好的句子），像对话一样当上文带给翻译模型（R60 长对话要结合上下文）。
      * [accurate]：准确优先（R60，文件翻译默认）：不用快速小模型（VoxNexus），用混元带上文翻。
@@ -1258,6 +1262,7 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     private suspend fun translateDetachedInDocument(
         text: String, from: Lang, to: Lang, history: List<Turn>, accurate: Boolean, onPartial: (String) -> Unit,
+        fast: Boolean = false,
     ): String {
         val turn = TurnWindow(from, to)
         turn.openSource = text
@@ -1266,6 +1271,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             mtLock.withLock {
                 val before = AdultContext.snapshot()
                 offline.preferQuality = accurate
+                offline.preferFast = fast
                 try {
                     val outs = ArrayList<String>()
                     for (i in pieces.indices) {
@@ -1278,6 +1284,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                     outs.fold("") { acc, s -> TurnWindow.joinTranslation(acc, s, to) }
                 } finally {
                     offline.preferQuality = false
+                    offline.preferFast = false
                     AdultContext.restore(before)
                 }
             }
