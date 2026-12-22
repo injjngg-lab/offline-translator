@@ -29,4 +29,69 @@ class DraftRulesTest {
         assertEquals(9L, DraftRules.hostOf(9, null, recognizing = false))
         assertNull(DraftRules.hostOf(9, null, recognizing = true))
     }
+
+    /** 一个气泡的小模型：正文 + 后面那截草稿，按 App 的规则走，查各种先后顺序下不重复、不错位、不留旧草稿 */
+    private class Bubble {
+        var body = ""
+        var tail = ""
+        var tailEpoch = 0
+        var epoch = 0          // 正在说的是第几段话
+        fun draft(e: Int, text: String) { if (DraftRules.alive(e, epoch, 0, 0)) { tail = text; tailEpoch = e } }
+        fun cut(): Int = epoch++
+        fun accurate(segEpoch: Int, text: String) {
+            if (tail.isNotEmpty() && DraftRules.folds(tailEpoch, segEpoch)) tail = ""
+            body += text
+        }
+        fun release() { if (tail.isNotEmpty() && DraftRules.staleOnRelease(tailEpoch, epoch)) tail = "" }
+        val shown get() = body + tail
+    }
+
+    @Test
+    fun accurateVersionArrivingLateKeepsNewerDraft() {
+        val b = Bubble()
+        b.draft(0, "a")
+        val s0 = b.cut()
+        b.draft(1, "b")            // 第二段的草稿先到
+        b.accurate(s0, "A")        // 第一段的准确版后到：不能把第二段的草稿吃掉，也不能重复
+        assertEquals("Ab", b.shown)
+        b.accurate(b.cut(), "B")
+        assertEquals("AB", b.shown)
+    }
+
+    @Test
+    fun lateDraftOfFinishedSpeechIsDropped() {
+        val b = Bubble()
+        val s0 = b.cut()
+        b.accurate(s0, "A")        // 准确版先回来
+        b.draft(0, "a")            // 这段话的旧草稿晚到：不上屏
+        assertEquals("A", b.shown)
+    }
+
+    @Test
+    fun quickSegmentsInAnyOrderEndClean() {
+        // 连着三段，草稿和准确版交错
+        val b = Bubble()
+        b.draft(0, "a"); val s0 = b.cut()
+        b.draft(1, "b"); val s1 = b.cut()
+        b.draft(2, "c")
+        b.accurate(s0, "A")
+        assertEquals("Ac", b.shown)   // 第二段的草稿已被第三段的顶掉，第三段的留着
+        b.accurate(s1, "B")
+        assertEquals("ABc", b.shown)
+        val s2 = b.cut()
+        b.accurate(s2, "C")
+        b.release()
+        assertEquals("ABC", b.shown)
+    }
+
+    @Test
+    fun stopDropsDraftNobodyWillReplace() {
+        val b = Bubble()
+        b.accurate(b.cut(), "A")
+        b.draft(1, "b")
+        b.cut()                    // 收音停了，这截话太短没切出来
+        b.draft(1, "bb")           // 停了以后才做完的草稿：不上屏
+        b.release()
+        assertEquals("A", b.shown)
+    }
 }

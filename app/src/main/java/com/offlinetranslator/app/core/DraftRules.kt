@@ -19,4 +19,15 @@ object DraftRules {
      * 还在“识别中”的独立气泡只显示三个点，接上去看不见 → null（用灰字气泡）。
      */
     fun hostOf(id: Long, attachedTo: Long?, recognizing: Boolean): Long? = attachedTo ?: if (recognizing) null else id
+
+    /**
+     * 并行时谁能动谁（草稿和准确版同时在算，用户 12-22：“这样多线程并行，要调好，避免顺序有问题或者出bug”）：
+     * - 草稿只写气泡后面那截（tail）和灰字气泡，从不碰正文；准确版只写正文。
+     * - 每截草稿记着是第几段话的。准确版处理第 [segEpoch] 段时，只把这一段和更早的草稿并进正文再换掉（[folds]），
+     *   后面正在说的那段的草稿原样留着——所以准确版晚回来也不会把新草稿当成自己的，草稿先回来也不会被重复显示。
+     * - 一轮话放行（说完了）时，比当前编号旧的草稿没人会来换了，收掉（[staleOnRelease]）。
+     */
+    fun folds(tailEpoch: Int, segEpoch: Int): Boolean = tailEpoch <= segEpoch
+
+    fun staleOnRelease(tailEpoch: Int, currentEpoch: Int): Boolean = tailEpoch < currentEpoch
 }

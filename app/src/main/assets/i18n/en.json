@@ -830,5 +830,7 @@
  "紧跟": "Close follow",
  "刚听到就先翻出来，跟得更紧；最后淡色的几个字会边听边改": "Translates as soon as words are heard, so it keeps up more closely; the last few faint words keep changing as it listens",
  "译文出字方式": "How translation appears",
- "稳定：字不乱跳；紧跟：更接近同声传译，但淡色部分会变": "Steady: text doesn't jump. Close follow: closer to live interpreting, but the faint part changes"
+ "稳定：字不乱跳；紧跟：更接近同声传译，但淡色部分会变": "Steady: text doesn't jump. Close follow: closer to live interpreting, but the faint part changes",
+ "边说边出 %d 次，开口后 %.1fs 出字": "Live draft ×%d, first text %.1fs after speech began",
+ "边说边出没出字（试了 %d 次）": "No live draft shown (%d tries)"
 }
