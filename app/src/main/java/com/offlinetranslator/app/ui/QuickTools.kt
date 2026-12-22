@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.ui
 
+import com.offlinetranslator.app.i18n.tr
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.foundation.background
@@ -79,11 +80,11 @@ internal fun MicWithTools(show: Boolean, mic: @Composable () -> Unit) {
     val tools = LocalQuickTools.current
     if (!show || tools == null) { mic(); return }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        ToolButton(Icons.Filled.Keyboard, "打字", "打字或粘贴文字翻译", tools.onType)
+        ToolButton(Icons.Filled.Keyboard, tr("打字"), tr("打字或粘贴文字翻译"), tools.onType)
         Spacer(Modifier.width(20.dp))
         mic()
         Spacer(Modifier.width(20.dp))
-        ToolButton(Icons.Filled.Bookmarks, "常用句", "打开常用句", tools.onPhrases)
+        ToolButton(Icons.Filled.Bookmarks, tr("常用句"), tr("打开常用句"), tools.onPhrases)
     }
 }
 
@@ -95,9 +96,9 @@ internal fun ToolRow(extra: (@Composable () -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically) {
         if (tools != null) {
-            ToolChip(Icons.Filled.Keyboard, "打字翻译", tools.onType)
+            ToolChip(Icons.Filled.Keyboard, tr("打字翻译"), tools.onType)
             Spacer(Modifier.width(12.dp))
-            ToolChip(Icons.Filled.Bookmarks, "常用句", tools.onPhrases)
+            ToolChip(Icons.Filled.Bookmarks, tr("常用句"), tools.onPhrases)
         }
         if (extra != null) {
             if (tools != null) Spacer(Modifier.width(12.dp))
@@ -164,29 +165,29 @@ internal fun TextInputDialog(
         onDismissRequest = onDismiss,
         containerColor = AppColors.SurfaceHigh,
         shape = RoundedCornerShape(24.dp),
-        title = { Text("打字翻译", fontSize = 18.sp, fontWeight = FontWeight.SemiBold) },
+        title = { Text(tr("打字翻译"), fontSize = 18.sp, fontWeight = FontWeight.SemiBold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SideChip("我说 ${myLang.label}", side == Side.ME, AppColors.Me) { side = Side.ME; sideTouched = true }
-                    SideChip("对方说 ${partnerLang.label}", side == Side.PARTNER, AppColors.Partner) { side = Side.PARTNER; sideTouched = true }
+                    SideChip(tr("我说 {0}", myLang.label), side == Side.ME, AppColors.Me) { side = Side.ME; sideTouched = true }
+                    SideChip(tr("对方说 {0}", partnerLang.label), side == Side.PARTNER, AppColors.Partner) { side = Side.PARTNER; sideTouched = true }
                 }
                 OutlinedTextField(
                     value = text, onValueChange = { changed(it) },
-                    placeholder = { Text("输入或粘贴要翻译的话（也可以用输入法的手写、语音）", fontSize = 14.sp) },
+                    placeholder = { Text(tr("输入或粘贴要翻译的话（也可以用输入法的手写、语音）"), fontSize = 14.sp) },
                     minLines = 3, maxLines = 8,
                     modifier = Modifier.fillMaxWidth().focusRequester(focus),
                 )
                 Text(
                     "${(if (side == Side.ME) myLang else partnerLang).label} → ${(if (side == Side.ME) partnerLang else myLang).label}，" +
-                        "译文会朗读并显示在对话里",
+                        tr("译文会朗读并显示在对话里"),
                     fontSize = AppType.caption, color = AppColors.TextDim,
                 )
             }
         },
         confirmButton = {
             TextButton(onClick = { onSend(side, text.trim()) }, enabled = text.isNotBlank()) {
-                Text("翻译", fontWeight = FontWeight.SemiBold)
+                Text(tr("翻译"), fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = {
@@ -198,9 +199,9 @@ internal fun TextInputDialog(
                 }) {
                     Icon(Icons.Filled.ContentPaste, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("粘贴")
+                    Text(tr("粘贴"))
                 }
-                TextButton(onClick = onDismiss) { Text("取消") }
+                TextButton(onClick = onDismiss) { Text(tr("取消")) }
             }
         },
     )
@@ -251,15 +252,15 @@ internal fun PhrasebookDialog(
         ) {
             Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("常用句", fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = AppColors.Text)
-                    Text("点一句就朗读给对方听，并放进对话", fontSize = AppType.caption, color = AppColors.TextDim)
+                    Text(tr("常用句"), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = AppColors.Text)
+                    Text(tr("点一句就朗读给对方听，并放进对话"), fontSize = AppType.caption, color = AppColors.TextDim)
                 }
-                IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, "关闭", tint = AppColors.TextDim) }
+                IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, tr("关闭"), tint = AppColors.TextDim) }
             }
             OutlinedTextField(
                 value = query, onValueChange = { query = it }, singleLine = true,
                 leadingIcon = { Icon(Icons.Filled.Search, null) },
-                placeholder = { Text("搜索（任一语言）", fontSize = 14.sp) },
+                placeholder = { Text(tr("搜索（任一语言）"), fontSize = 14.sp) },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             )
             if (query.isBlank()) {
@@ -267,7 +268,7 @@ internal fun PhrasebookDialog(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    SideChip("★ 收藏", tab == TAB_FAV, AppColors.Me) { tab = TAB_FAV }
+                    SideChip(tr("★ 收藏"), tab == TAB_FAV, AppColors.Me) { tab = TAB_FAV }
                     cats.forEach { c -> SideChip(c.name, tab == c.id, AppColors.Me) { tab = c.id } }
                 }
             }
@@ -291,7 +292,7 @@ internal fun PhrasebookDialog(
                 if (query.isBlank() && tab == TAB_FAV) {
                     val usable = historyFavs.map { it.utterance }
                     if (usable.isNotEmpty()) item(key = "hist-title") {
-                        Text("对话记录里收藏的", fontSize = AppType.caption, color = AppColors.TextDim, modifier = Modifier.padding(top = 8.dp))
+                        Text(tr("对话记录里收藏的"), fontSize = AppType.caption, color = AppColors.TextDim, modifier = Modifier.padding(top = 8.dp))
                     }
                     items(usable, key = { "h-" + it.id }) { u ->
                         // 方向和现在一样（我→对方）就像常用句一样放进对话；不一样就只重播译文
@@ -304,7 +305,7 @@ internal fun PhrasebookDialog(
                     }
                     if (list.isEmpty() && usable.isEmpty()) item(key = "empty") {
                         Text(
-                            "还没有收藏。点句子右边的星星收藏常用的话；对话记录里收藏的句子也会出现在这里。",
+                            tr("还没有收藏。点句子右边的星星收藏常用的话；对话记录里收藏的句子也会出现在这里。"),
                             fontSize = AppType.body, color = AppColors.TextDim, textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth().padding(top = 40.dp),
                         )
@@ -319,7 +320,7 @@ internal fun PhrasebookDialog(
 private fun PhraseRow(mine: String, theirs: String, favorite: Boolean, onClick: () -> Unit, onStar: (() -> Unit)?) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(AppColors.Surface)
-            .clickable(onClickLabel = "朗读并放进对话", role = Role.Button, onClick = onClick)
+            .clickable(onClickLabel = tr("朗读并放进对话"), role = Role.Button, onClick = onClick)
             .heightIn(min = 56.dp).padding(start = 16.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -331,7 +332,7 @@ private fun PhraseRow(mine: String, theirs: String, favorite: Boolean, onClick: 
             IconButton(onClick = onStar) {
                 Icon(
                     if (favorite) Icons.Filled.Star else Icons.Filled.StarBorder,
-                    if (favorite) "取消收藏" else "收藏", tint = if (favorite) AppColors.Warning else AppColors.TextDim,
+                    if (favorite) tr("取消收藏") else tr("收藏"), tint = if (favorite) AppColors.Warning else AppColors.TextDim,
                 )
             }
         }
@@ -351,20 +352,20 @@ internal fun SummaryDialog(controller: com.offlinetranslator.app.core.Conversati
     LaunchedEffect(Unit) {
         if (!can || empty) return@LaunchedEffect
         try { result = controller.summarize() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) {
-            error = "没总结成功：" + (e.message ?: "请再试一次")
+            error = tr("没总结成功：") + (e.message ?: tr("请再试一次"))
         }
     }
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = AppColors.SurfaceHigh,
         shape = RoundedCornerShape(24.dp),
-        title = { Text("对话摘要", fontSize = 18.sp, fontWeight = FontWeight.SemiBold) },
+        title = { Text(tr("对话摘要"), fontSize = 18.sp, fontWeight = FontWeight.SemiBold) },
         text = {
             val msg = when {
-                empty -> "还没有对话内容。"
-                !can -> "对话摘要要用联网大模型：到“设置 → 联网增强”打开并填好密钥，有网时就能用。离线摘要需要另加通用模型，以后再做。"
+                empty -> tr("还没有对话内容。")
+                !can -> tr("对话摘要要用联网大模型：到“设置 → 联网增强”打开并填好密钥，有网时就能用。离线摘要需要另加通用模型，以后再做。")
                 error != null -> error!!
-                result == null -> "正在总结…"
+                result == null -> tr("正在总结…")
                 else -> result!!
             }
             Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
@@ -374,13 +375,13 @@ internal fun SummaryDialog(controller: com.offlinetranslator.app.core.Conversati
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("关闭") }
+            TextButton(onClick = onDismiss) { Text(tr("关闭")) }
         },
         dismissButton = {
             if (result != null) TextButton(onClick = {
                 val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                cm.setPrimaryClip(android.content.ClipData.newPlainText("对话摘要", result))
-            }) { Text("复制") }
+                cm.setPrimaryClip(android.content.ClipData.newPlainText(tr("对话摘要"), result))
+            }) { Text(tr("复制")) }
         },
     )
 }

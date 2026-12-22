@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.file
 
+import com.offlinetranslator.app.i18n.tr
 import android.content.Context
 import android.media.MediaCodec
 import android.media.MediaExtractor
@@ -26,13 +27,13 @@ object AudioFileDecoder {
             ex.setDataSource(context, uri, null)
             val track = (0 until ex.trackCount).firstOrNull {
                 ex.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true
-            } ?: throw IOException("这个文件里没有声音（或是系统不支持的格式，比如微信语音条）")
+            } ?: throw IOException(tr("这个文件里没有声音（或是系统不支持的格式，比如微信语音条）"))
             ex.selectTrack(track)
             val fmt = ex.getTrackFormat(track)
             val mime = fmt.getString(MediaFormat.KEY_MIME)!!
             val durationUs = if (fmt.containsKey(MediaFormat.KEY_DURATION)) fmt.getLong(MediaFormat.KEY_DURATION) else 0L
             val codec = runCatching { MediaCodec.createDecoderByType(mime) }
-                .getOrElse { throw IOException("手机解不了这种声音格式（$mime）") }
+                .getOrElse { throw IOException(tr("手机解不了这种声音格式（{0}）", mime)) }
             try {
                 codec.configure(fmt, null, null, 0)
                 codec.start()

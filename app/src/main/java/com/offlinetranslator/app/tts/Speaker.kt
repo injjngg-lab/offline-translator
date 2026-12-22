@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.tts
 
+import com.offlinetranslator.app.i18n.tr
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFormat
@@ -249,7 +250,7 @@ class Speaker(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            _errors.tryEmit(e.message ?: "朗读失败")
+            _errors.tryEmit(e.message ?: tr("朗读失败"))
         } finally {
             if (queue.isEmpty) _isSpeaking.value = false
         }
@@ -324,7 +325,7 @@ class Speaker(
             // OfflineTts 构造失败抛 IllegalArgumentException；文件缺失抛 IOException；内存不足可能是 OutOfMemoryError
             brokenPacks[pack.id] = System.currentTimeMillis()
             android.util.Log.w("Speaker", "离线朗读模型加载失败，改用系统朗读：${lang.code}", e)
-            _errors.tryEmit("${lang.label}离线朗读模型加载失败，已改用系统朗读（可到“模型管理”重新下载）")
+            _errors.tryEmit(tr("{0}离线朗读模型加载失败，已改用系统朗读（可到“模型管理”重新下载）", lang.label))
             refreshSystemVoices()
             return false
         }
@@ -363,23 +364,23 @@ class Speaker(
         java.util.zip.GZIPInputStream(context.assets.open("tts/lexicon-en.txt.gz.dat")).use { input ->
             tmp.outputStream().use { input.copyTo(it) }
         }
-        if (!tmp.renameTo(f)) throw IOException("无法写入 ${f.path}")
+        if (!tmp.renameTo(f)) throw IOException(tr("无法写入 {0}", f.path))
         return f.path
     }
 
     @Synchronized
     private fun engineFor(pack: ModelPack): OfflineTts {
         engines[pack.id]?.let { return it }
-        fun f(name: String) = models.findFile(pack) { it.name == name }?.path ?: throw IOException("朗读模型缺少 $name")
-        fun onnx(prefix: String) = models.findOnnx(pack, prefix)?.path ?: throw IOException("朗读模型缺少 $prefix")
+        fun f(name: String) = models.findFile(pack) { it.name == name }?.path ?: throw IOException(tr("朗读模型缺少 {0}", name))
+        fun onnx(prefix: String) = models.findOnnx(pack, prefix)?.path ?: throw IOException(tr("朗读模型缺少 {0}", prefix))
         val cfg = when (pack.id) {
             ModelCatalog.TTS_ZH.id -> {
                 // Matcha zh-en：声学模型 + 单独下载的 vocos 声码器；lexicon/tokens/规则 FST 在压缩包解出的目录里
-                val dir = models.findFile(pack) { it.name == "lexicon.txt" }?.parentFile ?: throw IOException("朗读模型不完整")
+                val dir = models.findFile(pack) { it.name == "lexicon.txt" }?.parentFile ?: throw IOException(tr("朗读模型不完整"))
                 val acoustic = models.findFile(pack) { it.name.startsWith("model-steps") && it.name.endsWith(".onnx") }
-                    ?: throw IOException("朗读模型不完整")
+                    ?: throw IOException(tr("朗读模型不完整"))
                 val vocoder = models.findFile(pack) { it.name.startsWith("vocos") && it.name.endsWith(".onnx") }
-                    ?: throw IOException("缺少声码器文件")
+                    ?: throw IOException(tr("缺少声码器文件"))
                 // 中文电话号码、日期、数字的读法；缺哪个就不传哪个
                 val fsts = listOf("phone-zh.fst", "date-zh.fst", "number-zh.fst")
                     .map { java.io.File(dir, it) }.filter { it.exists() }.joinToString(",") { it.path }
@@ -434,7 +435,7 @@ class Speaker(
 
     /** 供自动化测试使用：只生成不播放，返回采样点数（只支持当前有离线模型的语言） */
     fun synthesize(text: String, lang: Lang): Int {
-        val pack = offlinePackFor(lang) ?: throw IOException("该语言没有可用的离线朗读模型")
+        val pack = offlinePackFor(lang) ?: throw IOException(tr("该语言没有可用的离线朗读模型"))
         val tts = engineFor(pack)
         return genLock.withLock { tts.generateWithConfig(spoken(text, lang), generationConfig(pack, lang, 1.0f)).samples.size }
     }
@@ -567,7 +568,7 @@ class Speaker(
     private suspend fun speakSystem(text: String, lang: Lang, speed: Float) {
         if (!systemReady.await()) {
             markMissing(lang)
-            throw IOException("手机没有可用的系统朗读引擎")
+            throw IOException(tr("手机没有可用的系统朗读引擎"))
         }
         val tts = systemTts ?: return
         if (systemLocale != lang.locale) {
@@ -575,7 +576,7 @@ class Speaker(
             if (ok < TextToSpeech.LANG_AVAILABLE) {
                 systemLocale = null
                 markMissing(lang)
-                throw IOException("系统朗读不支持${lang.label}，请在手机“文字转语音”设置里下载${lang.label}语音包")
+                throw IOException(tr("系统朗读不支持{0}，请在手机“文字转语音”设置里下载{0}语音包", lang.label))
             }
             systemLocale = lang.locale
             systemLacking = systemLacking - lang
@@ -594,7 +595,7 @@ class Speaker(
         })
         if (stopRequested) return
         if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) {
-            throw IOException("系统朗读失败")
+            throw IOException(tr("系统朗读失败"))
         }
         // 与 stopNow 竞争：若刚好在调用 speak 前后被要求停止，这里补一次停止
         if (stopRequested) { runCatching { tts.stop() }; return }

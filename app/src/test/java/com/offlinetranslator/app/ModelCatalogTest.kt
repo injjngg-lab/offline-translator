@@ -39,7 +39,7 @@ class ModelCatalogTest {
         // 单参数版本 = 标准档：中文用 SenseVoice，英语用 VoxNexus 24M（D-010L 整链路更准更快），日语用 HAAS（日语专项实测最准）
         assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.asrPackFor(Lang.ZH))
         assertEquals(ModelCatalog.ASR_EN_VNX, ModelCatalog.asrPackFor(Lang.EN))
-        assertEquals(ModelCatalog.ASR_JA_HAAS, ModelCatalog.asrPackFor(Lang.JA))
+        assertEquals(ModelCatalog.ASR_JA_HAAS15, ModelCatalog.asrPackFor(Lang.JA))
         assertEquals(ModelCatalog.ASR_VI, ModelCatalog.asrPackFor(Lang.VI))
         assertEquals(ModelCatalog.ASR_TH, ModelCatalog.asrPackFor(Lang.TH))
         Lang.entries.forEach { assertEquals(ModelCatalog.asrPackFor(it), ModelCatalog.asrPackFor(it, QualityTier.STANDARD)) }
@@ -57,6 +57,7 @@ class ModelCatalogTest {
         // D-011L：普通话高质量档 Qwen3-ASR（吵时用，安静时 SpeechRecognizer 换 SenseVoice，门槛 25 dB）
         assertEquals(ModelCatalog.ASR_KO_QWEN3, ModelCatalog.asrPackFor(Lang.ZH, h))
         assertEquals(25.0, ModelCatalog.ZH_HIGH_QUIET_SNR_DB, 0.0)
+        assertEquals(22.0, ModelCatalog.QUIET_SNR_DB, 0.0)   // D-012L 老挝安静门槛，和 app_chain.QUIET_SNR_DB 一致
         // D-002E：英语高质量档 Parakeet Unified 0.6B（每种条件都好过 v2），标准档吵时也用它
         assertEquals(ModelCatalog.ASR_EN_UNIFIED, ModelCatalog.asrPackFor(Lang.EN, h))
         assertEquals(ModelCatalog.AsrKind.NEMO_TRANSDUCER, ModelCatalog.asrKind(ModelCatalog.ASR_EN_UNIFIED))
@@ -67,7 +68,12 @@ class ModelCatalogTest {
         assertEquals(ModelCatalog.ASR_EN_UNIFIED, ModelCatalog.noisyEnPack { true })
         assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.noisyEnPack { it != ModelCatalog.ASR_EN_UNIFIED })
         assertTrue("旧的 v2 包要进清理名单", ModelCatalog.OBSOLETE_PACK_IDS.contains(ModelCatalog.ASR_EN_PARAKEET_06B.id))
-        assertEquals("日语两档都用 HAAS", ModelCatalog.ASR_JA_HAAS, ModelCatalog.asrPackFor(Lang.JA, h))
+        assertEquals("日语两档都用 HAAS v1.5", ModelCatalog.ASR_JA_HAAS15, ModelCatalog.asrPackFor(Lang.JA, h))
+        // D-013L：HAAS v1.5 从 model-mirror 下载、128 维特征、旧 v1.0 进清理名单
+        assertEquals(ModelCatalog.RELEASE_MIRROR_BASE + "sherpa-onnx-nemo-haas-ja-v1.5-int8.tar.bz2", ModelCatalog.ASR_JA_HAAS15.files.single().url)
+        assertEquals(ModelCatalog.AsrKind.NEMO_TRANSDUCER, ModelCatalog.asrKind(ModelCatalog.ASR_JA_HAAS15))
+        assertTrue(ModelCatalog.ASR_JA_HAAS15.id in ModelCatalog.NEMO_FEAT128)
+        assertTrue(ModelCatalog.OBSOLETE_PACK_IDS.contains(ModelCatalog.ASR_JA_HAAS.id))
         assertEquals("越南语两档都用 Zipformer 30M", ModelCatalog.ASR_VI, ModelCatalog.asrPackFor(Lang.VI, h))
         assertEquals("泰语两档都用 Chao Phraya", ModelCatalog.ASR_TH, ModelCatalog.asrPackFor(Lang.TH, h))
         assertTrue("越南语 30M 是 CC-BY-NC-ND，要在说明里注明", ModelCatalog.ASR_VI.note.contains("CC-BY-NC-ND"))
@@ -119,7 +125,7 @@ class ModelCatalogTest {
         assertEquals(high.size, high.toSet().size)
         val highJaVi = ModelCatalog.packsFor(listOf(Lang.JA, Lang.VI), "u", QualityTier.HIGH).map { it.id }
         // 日语+越南语的自动模式：SenseVoice 判断语种，说是日语时再用 Whisper 复核（越南语常被它标成别的语言）
-        assertEquals(listOf("vad", "asr-ja-haas", "asr-vi-30m", "asr-sensevoice", "asr-lid-whisper-base"),
+        assertEquals(listOf("vad", "asr-ja-haas15", "asr-vi-30m", "asr-sensevoice", "asr-lid-whisper-base"),
             highJaVi.filter { it.startsWith("vad") || it.startsWith("asr") })
         // 旧签名 = 标准档
         assertEquals(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u"), ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", QualityTier.STANDARD))
@@ -130,10 +136,10 @@ class ModelCatalogTest {
     fun allPacksPerTier() {
         val std = ModelCatalog.allPacks("u", QualityTier.STANDARD).map { it.id }
         assertTrue("标准档不含高质量大模型", std.none { it in setOf("asr-en-parakeet-0.6b", "asr-ko-qwen3") })
-        assertEquals(listOf("asr-sensevoice", "asr-en-voxnexus", "asr-en-parakeet-unified", "asr-ja-haas", "asr-vi-30m", "asr-th-chaophraya", "asr-hi-indicconf", "asr-omni-300m", "asr-th", "asr-lo-omni300", "asr-lid-whisper-base", "asr-ar-cohere2").toSet(),
+        assertEquals(listOf("asr-sensevoice", "asr-en-voxnexus", "asr-en-parakeet-unified", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya", "asr-hi-indicconf", "asr-omni-300m", "asr-th", "asr-lo-omni300", "asr-lid-whisper-base", "asr-ar-cohere2").toSet(),
             std.filter { it.startsWith("asr-") }.toSet())
         val high = ModelCatalog.allPacks("u", QualityTier.HIGH).map { it.id }
-        assertEquals(listOf("asr-sensevoice", "asr-en-parakeet-unified", "asr-ja-haas", "asr-vi-30m", "asr-th-chaophraya",
+        assertEquals(listOf("asr-sensevoice", "asr-en-parakeet-unified", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya",
             "asr-hi-indicconf", "asr-omni-1b", "asr-th", "asr-lo-omni300", "asr-lid-whisper-base", "asr-ko-qwen3", "asr-ar-cohere2").toSet(),
             high.filter { it.startsWith("asr-") }.toSet())
         // 实测不如 SenseVoice 的模型已彻底下线，且在启动清理名单里
@@ -210,7 +216,7 @@ class ModelCatalogTest {
             zhEn.filter { it.startsWith("asr-") }.sorted())
         assertEquals("模型包不应重复", zhEn.size, zhEn.toSet().size)
         val zhJa = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.JA), "u").map { it.id }
-        assertEquals("标准档日语用 HAAS，中文和语种判断用 SenseVoice", listOf("asr-ja-haas", "asr-sensevoice"),
+        assertEquals("标准档日语用 HAAS，中文和语种判断用 SenseVoice", listOf("asr-ja-haas15", "asr-sensevoice"),
             zhJa.filter { it.startsWith("asr-") }.sorted())
     }
 

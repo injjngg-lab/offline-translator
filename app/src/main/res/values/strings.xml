@@ -9,4 +9,7 @@
     <string name="shortcut_type_long">打字或粘贴文字翻译</string>
     <string name="shortcut_phrases">常用句</string>
     <string name="shortcut_phrases_long">打开常用句</string>
+    <string name="widget_listen">开始对话</string>
+    <string name="widget_type">打字</string>
+    <string name="share_av_label">翻译录音/视频</string>
 </resources>

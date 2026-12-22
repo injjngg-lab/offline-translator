@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.launch
 
+import com.offlinetranslator.app.i18n.tr
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -29,20 +30,20 @@ object ContinueNotice {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
         if (nm.getNotificationChannel(CHANNEL) == null) {
             nm.createNotificationChannel(
-                NotificationChannel(CHANNEL, "继续对话", NotificationManager.IMPORTANCE_LOW).apply {
-                    description = "对话中切到别的应用时，提供回到对话的入口"
+                NotificationChannel(CHANNEL, tr("继续对话"), NotificationManager.IMPORTANCE_LOW).apply {
+                    description = tr("对话中切到别的应用时，提供回到对话的入口")
                     setShowBadge(false)
                 },
             )
         }
         val n = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_translate)
-            .setContentTitle("对话已暂停 · 点此继续")
-            .setContentText("${myLang.label} ⇄ ${partnerLang.label}，回到对话马上开始听")
+            .setContentTitle(tr("对话已暂停 · 点此继续"))
+            .setContentText(tr("{0} ⇄ {1}，回到对话马上开始听", myLang.label, partnerLang.label))
             .setContentIntent(LaunchAction.pending(context, LaunchAction.LISTEN))
-            .addAction(0, "继续对话", LaunchAction.pending(context, LaunchAction.LISTEN))
-            .addAction(0, "打字翻译", LaunchAction.pending(context, LaunchAction.TYPE))
-            .addAction(0, "常用句", LaunchAction.pending(context, LaunchAction.PHRASES))
+            .addAction(0, tr("继续对话"), LaunchAction.pending(context, LaunchAction.LISTEN))
+            .addAction(0, tr("打字翻译"), LaunchAction.pending(context, LaunchAction.TYPE))
+            .addAction(0, tr("常用句"), LaunchAction.pending(context, LaunchAction.PHRASES))
             .setOnlyAlertOnce(true)
             .setSilent(true)
             .setAutoCancel(true)

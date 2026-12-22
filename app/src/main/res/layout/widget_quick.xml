@@ -15,7 +15,7 @@
         android:layout_height="match_parent"
         android:layout_weight="2"
         android:background="@drawable/widget_mic_bg"
-        android:contentDescription="开始对话"
+        android:contentDescription="@string/widget_listen"
         android:gravity="center"
         android:orientation="horizontal"
         android:paddingStart="12dp"
@@ -33,7 +33,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:maxLines="2"
-            android:text="开始对话"
+            android:text="@string/widget_listen"
             android:textColor="#FFFFFFFF"
             android:textSize="15sp"
             android:textStyle="bold" />
@@ -46,7 +46,7 @@
         android:layout_marginStart="8dp"
         android:layout_weight="1"
         android:background="@drawable/widget_tool_bg"
-        android:contentDescription="打字翻译"
+        android:contentDescription="@string/shortcut_type"
         android:gravity="center"
         android:orientation="vertical">
 
@@ -59,7 +59,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="打字"
+            android:text="@string/widget_type"
             android:textColor="#FFDDE1EA"
             android:textSize="12sp" />
     </LinearLayout>
@@ -71,7 +71,7 @@
         android:layout_marginStart="8dp"
         android:layout_weight="1"
         android:background="@drawable/widget_tool_bg"
-        android:contentDescription="常用句"
+        android:contentDescription="@string/shortcut_phrases"
         android:gravity="center"
         android:orientation="vertical">
 
@@ -84,7 +84,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="常用句"
+            android:text="@string/shortcut_phrases"
             android:textColor="#FFDDE1EA"
             android:textSize="12sp" />
     </LinearLayout>

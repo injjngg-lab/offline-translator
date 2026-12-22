@@ -46,6 +46,8 @@ def model_url(name):
     HF 候选返回 hf:<仓库/子目录>（工作流用 hims_asr.fetch_hf 带 HF_TOKEN 下载）"""
     if name in HF_CANDS:
         return "hf:" + HF_CANDS[name]
+    if name.startswith("sv-"):   # D-012L W5：Kaggle 微调的 SenseVoice（kaggle-train-zh.yml 传到 release kaggle-ft，文件名 <产物名>-<包名>）
+        return f"{E2E_RELEASE.rsplit('/', 1)[0]}/kaggle-ft/{os.environ.get('E2E_FT_TAG', 'svzh-ft1')}-{name}.tar.bz2"
     if name in (M_CHAOPHRAYA_TH, M_INDIC_HI) or name in OMNI_CANDS:
         return f"{E2E_RELEASE}/asr-{name}.tar.bz2"
     return f"{K2_ASR}/{name}.tar.bz2"
@@ -55,10 +57,11 @@ def model_url(name):
 # 同一份文件），很吵用抗噪模型（见下面 QUIET_TIER 的 ("en", "standard")，App: ModelCatalog.useEnFast / EN_FAST_MIN_SNR_DB）。
 # D-002E：抗噪模型从 SenseVoice 换成 Parakeet Unified 0.6B（App: ModelCatalog.ASR_EN_UNIFIED / noisyEnPack），高质量档英语也用它（原 v2）。
 M_PK_UNIFIED_EN = "pk-unified-en"
+M_HAAS15_JA = "haas15-ja"   # D-013L 日语换 HAAS v1.5（App: ModelCatalog.ASR_JA_HAAS15，model-mirror 转存）
 ASR_PACKS = {
-    "standard": {"zh": M_SENSEVOICE, "en": M_PK_UNIFIED_EN, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
+    "standard": {"zh": M_SENSEVOICE, "en": M_PK_UNIFIED_EN, "ja": M_HAAS15_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
                  "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": M_ZIP_TH},
-    "high": {"zh": M_QWEN3_ASR, "en": M_PK_UNIFIED_EN, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
+    "high": {"zh": M_QWEN3_ASR, "en": M_PK_UNIFIED_EN, "ja": M_HAAS15_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
              "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": M_ZIP_TH},
 }
 # 实验用：E2E_ASR_OVERRIDE="lo:omni300-laoft,…" 临时把某语言两档识别换成 speech-e2e release 里的候选包
@@ -70,10 +73,13 @@ EN_VNX_BEAM = 4   # D-001E：VoxNexus 英语束宽（ModelCatalog.EN_VNX_BEAM �
 HF_CANDS = {"voxnexus-en": "voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8",
             "voxnexus-zh": "voxnexusai/VoxNexus-ASR-zh-28M-v1/offline-int8",
             # D-002E 候选：吵时换 NVIDIA Parakeet Unified 英语 0.6B（hims 真人 嘈杂 41.2 vs VoxNexus 束宽4 44.8，RTF 0.055）
-            "pk-unified-en": "csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming"}
+            "pk-unified-en": "csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming",
+            # D-013L：日语 HAAS v1.5（hims run 50854088788 日常 21.4→20.2、外放 31.8→25.5、嘈杂 43.9→37.1，实时率 0.084→0.040）
+            "haas15-ja": "sakurasui/Haas-ja-v1.5-sherpa-onnx-int8"}
 # D-002E 热词实验：同一份 Unified 加英语成人词热词（束宽 4，hotwords_score 1.0；包里没 bpe.vocab，按 tokens.txt 造）
 HF_CANDS["pk-unified-hw-en"] = HF_CANDS["pk-unified-en"]
-NEMO_HF_CANDS = {"pk-unified-en", "pk-unified-hw-en"}   # HF 候选里按 NeMo transducer（TDT）加载的
+NEMO_HF_CANDS = {"pk-unified-en", "pk-unified-hw-en", "haas15-ja"}   # HF 候选里按 NeMo transducer（TDT）加载的
+NEMO_FEAT128 = {"haas15-ja"}   # 128 维梅尔特征（App: ModelCatalog.ASR_JA_HAAS15 的 featureDim）
 # D-002E 候选：Cohere Transcribe 2.0（2B，App 阿拉伯语同一份 sherpa int8）。hims 真人 1000 句 13.9/20.6/32.9 vs Unified 15.8/27.9/41.3
 HF_CANDS["cohere2-en"] = "sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8"
 COHERE_HF_CANDS = {"cohere2-en"}
@@ -97,7 +103,7 @@ for _kv in filter(None, os.environ.get("E2E_ASR_OVERRIDE", "").split(",")):
 # App 同款：ModelCatalog.ASR_LO_QUIET + SpeechRecognizer.recognize（AudioSnr.estimate）。E2E_LO_QUIET=0 关掉（对照用）。
 M_OMNI_LO = "omni300-laoft"
 QUIET_PACKS = {"lo": M_OMNI_LO} if os.environ.get("E2E_LO_QUIET", "1") != "0" else {}
-QUIET_SNR_DB = 30.0
+QUIET_SNR_DB = 22.0   # D-012L 30→22（贴近小声 22–30 dB 以前走错模型；App: ModelCatalog.QUIET_SNR_DB）
 # D-010L：安静时换模型按档位、按语言给门槛。QUIET_TIER[(语言, 档位)] = (安静时用的包, 门槛 dB)；
 # 老挝语两档都按上面的 QUIET_PACKS（30 dB）；实验用 E2E_QUIET="en:standard=voxnexus-en@25"（只换这一档，录音安静时才用）。
 QUIET_TIER = {(l, t): (p, QUIET_SNR_DB) for l, p in QUIET_PACKS.items() for t in ("standard", "high")}
@@ -155,7 +161,7 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None):
     import sherpa_onnx as so
     name = d.name
     tok = _f(d, "tokens.txt", required=False)
-    if name == M_SENSEVOICE:
+    if name == M_SENSEVOICE or name.startswith("sv-"):   # sv-*：自己微调的 SenseVoice（W5），加载方式同原版
         return so.OfflineRecognizer.from_sense_voice(model=_f(d, "model*.onnx"), tokens=tok, language="auto",
                                                      use_itn=True, num_threads=threads)
     if name == "pk-unified-hw-en":
@@ -168,7 +174,8 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None):
     if name in (M_PARAKEET_EN, M_HAAS_JA) or name in NEMO_HF_CANDS:
         return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                     joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
-                                                    model_type="nemo_transducer")
+                                                    model_type="nemo_transducer",
+                                                    feature_dim=128 if name in NEMO_FEAT128 else 80)
     if name == M_MOONSHINE_KO:
         return so.OfflineRecognizer.from_moonshine_v2(encoder=_f(d, "encoder_model*"), decoder=_f(d, "decoder_model_merged*"),
                                                       tokens=tok, num_threads=threads)
@@ -235,6 +242,58 @@ def estimate_snr(x, frame=400):
     e = (np.asarray(x[:n * frame], dtype=np.float64).reshape(n, frame) ** 2).mean(axis=1) + 1e-10
     lo, hi = np.percentile(e, 10), np.percentile(e, 90)
     return round(float(10 * np.log10(hi / lo)), 2)
+
+
+def estimate_levels(x, frame=400):
+    """D-012L（W2/1b）：分开估说话电平和底噪（dBFS，帧能量第 90 / 第 10 百分位）。
+    贴着手机小声说时信噪比只有 22–30 dB（话轻），但底噪本身很低，和外放/嘈杂（底噪高）不是一回事；
+    扫“按底噪判断安静”的规则用。返回 (说话电平, 底噪)，帧不够返回 None。"""
+    import numpy as np
+    n = len(x) // frame
+    if n < 5:
+        return None
+    e = (np.asarray(x[:n * frame], dtype=np.float64).reshape(n, frame) ** 2).mean(axis=1) + 1e-10
+    lo, hi = np.percentile(e, 10), np.percentile(e, 90)
+    return round(float(10 * np.log10(hi)), 2), round(float(10 * np.log10(lo)), 2)
+
+
+def voiced_ratio(x, frame=512, hop=256, lo_lag=40, hi_lag=200, rel_db=25.0, thr=0.45, lp=None, band=False):
+    """D-012L（W3）：说话部分里有音高（声带振动）的帧占比。耳语声带不振动，占比很低；正常说话（含外放/嘈杂）高。
+    帧 32 ms、跳 16 ms；说话帧 = 帧能量不低于最响 10% 帧能量减 rel_db；有音高 = 去均值后归一化自相关
+    在 80–400 Hz（滞后 40–200 点）的最大值 ≥ thr。说话帧不到 5 个返回 None。"""
+    import numpy as np
+    x = np.asarray(x, dtype=np.float64)
+    xf = x
+    if lp:   # 真耳语共振峰窄、自相关在 80–400 Hz 滞后上也会有峰（误当成有音高）→ 先低通到基频带再算
+        from scipy import signal
+        xf = signal.sosfilt(signal.butter(4, lp, btype="low", fs=SR, output="sos"), x)
+    n = 1 + (len(x) - frame) // hop if len(x) >= frame else 0
+    if n < 5:
+        return None
+    idx = np.arange(frame)[None, :] + hop * np.arange(n)[:, None]
+    F0 = x[idx]
+    F0 = F0 - F0.mean(axis=1, keepdims=True)
+    e = (F0 ** 2).mean(axis=1) + 1e-12
+    top = np.percentile(e, 90)
+    sp = e >= top * 10 ** (-rel_db / 10)   # 说话帧按全频带能量选
+    if sp.sum() < 5:
+        return None
+    F = xf[idx]
+    F = F - F.mean(axis=1, keepdims=True)
+    if band:   # 只看基频带能量占全频带的比例（耳语没有基频，低频能量少）
+        eb = (F[sp] ** 2).mean(axis=1) / e[sp]
+        return round(float(np.median(eb)), 4)
+    voiced = 0
+    for f in F[sp]:
+        r0 = float(f @ f) + 1e-12
+        best = 0.0
+        for L in range(lo_lag, hi_lag + 1):
+            a, b = f[:-L], f[L:]
+            c = float(a @ b) / (np.sqrt(float(a @ a) * float(b @ b)) + 1e-12)
+            if c > best:
+                best = c
+        voiced += best >= thr
+    return round(voiced / int(sp.sum()), 3)
 
 
 def quiet_pack(lang, x, tier="standard"):
