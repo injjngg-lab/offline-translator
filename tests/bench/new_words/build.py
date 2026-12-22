@@ -19,6 +19,7 @@ KEEP = ["id", "src", "cat", "forms", "tr", "plain", "asr", "context", "exclude",
 def main():
     ver = int(sys.argv[1])
     entries, cases = [], []
+    seen_forms = {}
     for lang, p in [(l, HERE / "src" / f"{pre}{l}.json") for pre in ("", "adult-", "phr2-", "adult2-", "adult3-") for l in LANGS]:
         if not p.exists():
             continue
@@ -29,7 +30,11 @@ def main():
                 if e.get(k):
                     re.compile(e[k])
             ent = {k: e[k] for k in KEEP if e.get(k)}
-            ent["forms"] = [f.lower() for f in e["forms"]]
+            ent["forms"] = list(dict.fromkeys(f.lower() for f in e["forms"]))   # 同一条里大小写不同的写法并成一个
+            for f in ent["forms"]:   # 去重：同一语言同一写法只能属于一条（新批次加词前先查已有的，见 new-words-expansion）
+                k = (lang, f)
+                assert k not in seen_forms, f"写法重复：{k} 在 {seen_forms.get(k)} 和 {e['id']}"
+                seen_forms[k] = e["id"]
             entries.append(ent)
             tgts = [t for t in LANGS if t != lang and t in e["tr"]] if lang == "zh" else ["zh"]
             for i, x in enumerate(e["ex"]):
