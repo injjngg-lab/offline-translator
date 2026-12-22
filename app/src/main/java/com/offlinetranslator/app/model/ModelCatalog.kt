@@ -307,6 +307,13 @@ object ModelCatalog {
     /** 英语是否用 Cohere 2.0（抗噪 / 高质量档）。12-22 真机闪退后先关，arm64 验证过再开 */
     const val EN_USE_COHERE = false
 
+    /**
+     * 阿拉伯语是否用 Cohere 2.0。12-22 英语线在 GitHub arm64 机器上复现：sherpa-onnx 2.0.4 aarch64 一建 Cohere 识别器就
+     * Segmentation fault（x86 正常）→ 手机上阿拉伯语同样会闪退，先退回 Omnilingual（标准档 300M、高质量档 1B；
+     * arabic-bench 方言对白按字 30.8% / 28.3%，Cohere 约 31%，FLEURS 按词 24.5% / 14.8%）。查清绕过办法前别打开。
+     */
+    const val AR_USE_COHERE = false
+
     /** 这种语言安静时改用的识别模型；没有就 null */
     fun quietAsrPackFor(lang: Lang): ModelPack? = if (lang == Lang.LO) ASR_LO_QUIET else null
 
@@ -458,10 +465,13 @@ object ModelCatalog {
      * 同机 4 线程，报告 test-records/mt-big/rep-vnx-jako.md）普通句 chrF 小模型成人微调版 / 1.8B：日→中 13.3/13.6、韩→中 17.3/15.6、
      * 中→日 17.2/17.1、中→韩 17.4/17.4，每句 66–76 ms 对 585–903 ms（快 8–13 倍）→ 普通句交给它；
      * 成人句它明显差（日→中 must 合格 63.8% 对 71.1%、中→日 54.0% 对 64.4%），不进 [VNX_ADULT_DIRECTIONS]，照旧混元。
+     * 中→越、泰→中（D-008H，用户 12-22“还能不能再优化速度”，同上固定子集普通 250 句，报告 test-records/mt-big/rep-vnx-vith.md）：
+     * 普通句 chrF 小模型 / 1.8B：中→越 37.8/37.1、泰→中 17.2/16.0，每句约 0.1–0.2 秒对 0.7–1.0 秒 → 普通句交给它；
+     * 成人句合格率低（中→越 56.6% 对 61.4%、泰→中 60.5% 对 65.5%），不进 [VNX_ADULT_DIRECTIONS]。
      * 阿拉伯语（D-001A，mt-fleurs ar1，口语对话 95 句 COMET，裸跑同机）：中→阿 81.38 vs 1.8B 带上文 80.38、每句 0.17 vs 1.66 秒；
      * 阿→中 84.03 vs 83.77、0.14 vs 1.53 秒 → 两个方向都给它（成人语境照旧混元，它在亲密台词阿→中低 1.8 分）。
      */
-    val VNX_DIRECTIONS = setOf("en-zh", "zh-en", "zh-th", "vi-zh", "zh-ar", "ar-zh", "ja-zh", "zh-ja", "ko-zh", "zh-ko")
+    val VNX_DIRECTIONS = setOf("en-zh", "zh-en", "zh-th", "th-zh", "vi-zh", "zh-vi", "zh-ar", "ar-zh", "ja-zh", "zh-ja", "ko-zh", "zh-ko")
 
     /** 这组语言额外要下载的专用翻译模型：有老挝语/印地语时加 MiLMMT；有 VoxNexus 能翻的方向时加它 */
     fun mtExtraPacksFor(langs: Collection<Lang>): List<ModelPack> = buildList {
@@ -581,7 +591,7 @@ object ModelCatalog {
             Lang.HI -> ASR_HI
             Lang.MS -> ASR_OMNI_300M
             Lang.LO -> ASR_LO
-            Lang.AR -> ASR_AR_COHERE
+            Lang.AR -> if (AR_USE_COHERE) ASR_AR_COHERE else ASR_OMNI_300M
         }
         QualityTier.HIGH -> when (lang) {
             Lang.ZH -> ASR_KO_QWEN3
@@ -593,7 +603,7 @@ object ModelCatalog {
             Lang.HI -> ASR_HI
             Lang.MS -> ASR_OMNI_1B
             Lang.LO -> ASR_LO
-            Lang.AR -> ASR_AR_COHERE
+            Lang.AR -> if (AR_USE_COHERE) ASR_AR_COHERE else ASR_OMNI_1B
         }
     }
 

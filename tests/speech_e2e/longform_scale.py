@@ -224,8 +224,9 @@ def cmd_run(a):
         lang = st["lang"]
         tgt = "en" if lang == "zh" else "zh"
         audio = load_audio(st)
-        seg_times = []
-        segs = ac.vad_segments(audio, vad_model, times=seg_times)
+        seg_ends = []
+        segs = ac.vad_segments(audio, vad_model, lang=lang, ends=seg_ends)
+        seg_times = [e / SR for e in seg_ends]
         if not segs:
             continue
         for pack in ASR_PACKS[lang]:
