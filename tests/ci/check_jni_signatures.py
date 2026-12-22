@@ -20,6 +20,19 @@ REQUIRED = {
         ("nativeDetachDraft", "(J)V"),
         ("nativeFree", "(J)V"),
     ],
+    # R66（D-001S）发布包开 R8 后补上：VoxNexus 翻译（vnx_jni.cpp）和逐字回调、拍照翻译的 ONNX（ort_jni.cpp）
+    "Lcom/offlinetranslator/app/mt/TextCallback;": [("onText", "(Ljava/lang/String;)Z")],
+    "Lcom/offlinetranslator/app/mt/VnxBridge;": [
+        ("nativeLoad", "(Ljava/lang/String;II)J"),
+        ("nativeTranslate", "(JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/offlinetranslator/app/mt/TextCallback;)Ljava/lang/String;"),
+        ("nativeCancel", "(J)V"),
+        ("nativeFree", "(J)V"),
+    ],
+    "Lcom/offlinetranslator/app/ocr/OrtBridge;": [
+        ("nativeCreate", "(Ljava/lang/String;I)J"),
+        ("nativeRun", "(J[F[J[J)[F"),
+        ("nativeRelease", "(J)V"),
+    ],
     # 看上下文的打分小模型（intimacy_jni.cpp 按 Java_com_offlinetranslator_app_mt_IntimacyBridge_* 找）
     "Lcom/offlinetranslator/app/mt/IntimacyBridge;": [
         ("nativeLoad", "(Ljava/lang/String;I[FF)J"),
