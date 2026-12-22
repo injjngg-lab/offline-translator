@@ -824,5 +824,11 @@
  "，翻了 %d/%d 段": ", translated %d/%d parts",
  "停顿时间按语言自动定": "Set pause length by language",
  "按母语者说话的习惯：{0} {1} 秒，{2} {3} 秒": "Based on how native speakers pause: {0} {1} s, {2} {3} s",
- "关：用下面自己调的时间": "Off: use the time you set below"
+ "关：用下面自己调的时间": "Off: use the time you set below",
+ "稳定": "Steady",
+ "说完半句才出译文，出来的字基本不再改": "Shows the translation once half a sentence is finished; shown text rarely changes",
+ "紧跟": "Close follow",
+ "刚听到就先翻出来，跟得更紧；最后淡色的几个字会边听边改": "Translates as soon as words are heard, so it keeps up more closely; the last few faint words keep changing as it listens",
+ "译文出字方式": "How translation appears",
+ "稳定：字不乱跳；紧跟：更接近同声传译，但淡色部分会变": "Steady: text doesn't jump. Close follow: closer to live interpreting, but the faint part changes"
 }

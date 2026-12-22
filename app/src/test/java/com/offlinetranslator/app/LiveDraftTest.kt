@@ -83,4 +83,20 @@ class LiveDraftTest {
         assertEquals(LiveDraft.SENTENCE_BREAKS, LiveDraft.breaksFor(Lang.KO))
         assertEquals(LiveDraft.BREAKS, LiveDraft.breaksFor(Lang.ZH))
     }
+
+    @Test
+    fun eagerTailDoesNotWaitForAgreement() {
+        // 紧跟模式：第一次识别就把尾巴拿去翻；固定的小半句仍要两次一致
+        val d = LiveDraft(Lang.ZH, Lang.EN, eager = true)
+        val a = d.feed("我们今天下午")
+        assertTrue(a.fixed.isEmpty())
+        assertEquals("我们今天下午", a.tail)
+        d.feed("我们今天下午去公园散步，然后一起")
+        val c = d.feed("我们今天下午去公园散步，然后一起吃")
+        assertEquals(listOf("我们今天下午去公园散步，"), c.fixed)
+        assertEquals("然后一起吃", c.tail)
+        // 没变就不白翻
+        d.putFixed(c.fixed[0], "We're going for a walk in the park this afternoon,")
+        assertEquals("", d.feed("我们今天下午去公园散步，然后一起吃").tail)
+    }
 }
