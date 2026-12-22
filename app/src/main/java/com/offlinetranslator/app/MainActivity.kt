@@ -136,8 +136,6 @@ class MainActivity : ComponentActivity() {
         // App 一打开就把识别、翻译模型加载并预热好（D-005H，用户 12-22“尤其是 app 一打开就准备，预热好”）：
         // 直接打开拍照翻译时也热，回到对话页第一句不用等
         if (startScreen == Screen.CONVERSATION || (startScreen == Screen.PHOTO && app.controller.missingPacks().isEmpty())) app.controller.warmUp()
-        // R63：后台看看有没有新版（每 6 小时最多一次，设置里可关；开发包/测试包不自动查）
-        if (savedInstanceState == null && onboarded) com.offlinetranslator.app.update.AppUpdater.autoCheck(this, app.models)
         val crashReport = CrashLog.pendingReport(this)
         if (savedInstanceState == null) {
             pendingLaunch = LaunchAction.of(intent)
@@ -238,7 +236,8 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         // 刚在系统设置里允许了“安装未知应用”：回来接着装新版
-        com.offlinetranslator.app.update.AppUpdater.onResume(this)
+        val app = application as TranslatorApp
+        com.offlinetranslator.app.update.AppUpdater.onResume(this, if (app.controller.settings.onboarded) app.models else null)
     }
 
     override fun onNewIntent(intent: android.content.Intent) {

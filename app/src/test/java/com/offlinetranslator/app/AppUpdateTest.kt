@@ -60,7 +60,8 @@ class AppUpdateTest {
         val h = 3600_000L
         assertTrue(UpdateRules.autoCheckAllowed(1037000, 0, 10 * h, true))
         assertFalse("关了不查", UpdateRules.autoCheckAllowed(1037000, 0, 10 * h, false))
-        assertFalse("6 小时内不重复查", UpdateRules.autoCheckAllowed(1037000, 9 * h, 10 * h, true))
+        assertFalse("半小时内不重复查", UpdateRules.autoCheckAllowed(1037000, 10 * h - 10 * 60_000, 10 * h, true))
+        assertTrue("过了半小时再查", UpdateRules.autoCheckAllowed(1037000, 10 * h - 31 * 60_000, 10 * h, true))
         assertFalse("开发包/模拟器测试包不自动查", UpdateRules.autoCheckAllowed(1, 0, 10 * h, true))
     }
 }
