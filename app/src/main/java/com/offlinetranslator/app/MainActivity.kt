@@ -93,7 +93,9 @@ class MainActivity : ComponentActivity() {
             app.controller.missingPacks().isEmpty() -> Screen.CONVERSATION
             else -> Screen.MODELS
         }
-        if (startScreen == Screen.CONVERSATION) app.controller.warmUp()
+        // App 一打开就把识别、翻译模型加载并预热好（D-005H，用户 12-22“尤其是 app 一打开就准备，预热好”）：
+        // 直接打开拍照翻译时也热，回到对话页第一句不用等
+        if (startScreen == Screen.CONVERSATION || (startScreen == Screen.PHOTO && app.controller.missingPacks().isEmpty())) app.controller.warmUp()
         val crashReport = CrashLog.pendingReport(this)
         if (savedInstanceState == null) {
             pendingLaunch = LaunchAction.of(intent)

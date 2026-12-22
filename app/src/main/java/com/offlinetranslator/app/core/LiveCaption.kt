@@ -193,4 +193,17 @@ object LiveCaption {
         val n = tokens(t, lang).count { key(it).isNotEmpty() }
         return n in 1..(if (lang in CHAR_LANGS) 4 else 2)
     }
+
+    /**
+     * 一句字幕至少留在屏幕上多久（毫秒）：按读完它要的时间——中日韩泰老每字约 0.16 秒、其他文字每字母约 0.06 秒，
+     * 再加 0.4 秒反应，最少 0.8 秒、最多 2 秒（再长就拖住后面的字幕、不够实时了）。同 live_caption.min_show_ms。
+     */
+    fun minShowMs(text: String?): Long {
+        var ms = 400.0
+        for (c in text.orEmpty()) {
+            if (c.isWhitespace() || !c.isLetterOrDigit()) continue
+            ms += if (charWidth(c.code) == 2 || c.code in 0x0E00..0x0EFF) 160.0 else 60.0
+        }
+        return ms.coerceIn(800.0, 2000.0).toLong()
+    }
 }

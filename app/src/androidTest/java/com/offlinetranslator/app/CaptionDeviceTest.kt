@@ -45,6 +45,7 @@ class CaptionDeviceTest {
         assumeTrue("没有英语离线朗读", app.controller.speaker.hasOfflineVoice(Lang.EN))
         app.controller.settings.myLang = Lang.ZH
         app.controller.settings.partnerLang = Lang.EN
+        com.offlinetranslator.app.media.CaptionLang.set(app, null) // 默认自动：英语/中文之间每句判断
         shell("appops set ${app.packageName} SYSTEM_ALERT_WINDOW allow")
         shell("appops set ${app.packageName} PROJECT_MEDIA allow")
         app.startActivity(
@@ -85,7 +86,7 @@ class CaptionDeviceTest {
         val heard = v.lines.joinToString(" ") { it.original }.lowercase()
         assertTrue("识别结果里没有 station/ticket/airport：$heard",
             listOf("station", "ticket", "airport").any { heard.contains(it) })
-        assertTrue("没有中文译文", v.lines.any { t -> t.translation.any { it.code in 0x4E00..0x9FFF } })
+        assertTrue("没有中文译文", v.lines.any { t -> !t.translation.startsWith("（") && t.translation.any { it.code in 0x4E00..0x9FFF } })
 
         CaptureService.stop(app)
         assertTrue("关掉后服务没结束", waitUntil(5000) { !CaptureService.state.value.active })
