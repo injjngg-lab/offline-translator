@@ -330,7 +330,7 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 只有草稿走这条路；别的排队者（预热、作废提前翻译等）照旧按先来后到等锁，不会插到一轮话中间。
      */
     private class MtGuest(val ctx: kotlin.coroutines.CoroutineContext, val run: suspend () -> Unit) {
-        val claimed = AtomicBoolean(false)
+        val claimed = java.util.concurrent.atomic.AtomicBoolean(false)
         val done = CompletableDeferred<Unit>()
     }
     private val mtGuests = java.util.concurrent.ConcurrentLinkedQueue<MtGuest>()
