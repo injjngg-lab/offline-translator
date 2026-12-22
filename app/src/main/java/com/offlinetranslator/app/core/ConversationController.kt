@@ -1186,8 +1186,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             val fixed = synchronized(d) { d.fixedTodo.removeFirstOrNull() }
             val tail = if (fixed != null) null else synchronized(d) { d.tailTodo.also { d.tailTodo = null } }
             val text = fixed ?: tail ?: return
-            // 先用草稿专用的那份小模型（不等准确版用完翻译器）；用不了再走正式那条路
-            val t = runCatching { offline.translateDraft(text, from, to) }.getOrNull() ?: translateLive(text, from, to) { }
+            val t = translateLive(text, from, to) { }
             if (!draftAlive(d.epoch, halt)) return
             synchronized(d) {
                 if (fixed != null) d.live.putFixed(fixed, t)
