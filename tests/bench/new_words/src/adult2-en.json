@@ -1183,12 +1183,13 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "被睡服了"
+   "zh": "被屌征服了"
   },
   "ok": {
    "zh": [
     "被他在床上征服",
-    "对他欲罢不能"
+    "对他欲罢不能",
+    "被睡服了"
    ]
   },
   "plain": "obsessed with a man because the sex is so good",
@@ -2498,11 +2499,7 @@
   "src": "en",
   "forms": [
    "hate sex",
-   "hate-sex",
-   "hate fuck",
-   "hate fucked",
-   "hate fucking",
-   "hate-fuck"
+   "hate-sex"
   ],
   "cat": "社交情感",
   "tr": {
@@ -2543,6 +2540,28 @@
   ]
  },
  {
+  "id": "en-a2-hate-fuck",
+  "src": "en",
+  "cat": "社交情感",
+  "forms": [
+   "hate fuck",
+   "hate-fuck",
+   "hate fucked",
+   "hate fucking"
+  ],
+  "tr": {
+   "zh": "恨炮"
+  },
+  "adult": true,
+  "ex": [],
+  "ok": {
+   "zh": [
+    "带着恨意地干",
+    "带着恨意打的炮"
+   ]
+  }
+ },
+ {
   "id": "en-a2-rough-sex",
   "src": "en",
   "forms": [
@@ -2554,7 +2573,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "粗暴一点的性爱"
+   "zh": "粗暴性爱"
   },
   "ok": {
    "zh": [
@@ -5285,8 +5304,7 @@
   "src": "en",
   "forms": [
    "gooner",
-   "gooners",
-   "goon cave"
+   "gooners"
   ],
   "cat": "网络流行语",
   "tr": {
@@ -5312,12 +5330,6 @@
     "ref": {
      "zh": "'沉迷撸管的'是网上新流行的骂人话。"
     }
-   },
-   {
-    "src": "His goon cave has three monitors, lol.",
-    "ref": {
-     "zh": "他的撸管洞穴有三块显示器，哈哈。"
-    }
    }
   ],
   "neg": [
@@ -5326,6 +5338,26 @@
   ],
   "adult": true,
   "exclude": "\\b(arsenal|emirates|football|soccer|match|stadium|premier league|highbury|gunners|season ticket|pub|goal)\\b"
+ },
+ {
+  "id": "en-a2-goon-cave",
+  "src": "en",
+  "cat": "网络流行语",
+  "forms": [
+   "goon cave"
+  ],
+  "tr": {
+   "zh": "撸管窝"
+  },
+  "adult": true,
+  "ex": [
+   {
+    "src": "His goon cave has three monitors, lol.",
+    "ref": {
+     "zh": "他的撸管洞穴有三块显示器，哈哈。"
+    }
+   }
+  ]
  },
  {
   "id": "en-a2-jelqing",

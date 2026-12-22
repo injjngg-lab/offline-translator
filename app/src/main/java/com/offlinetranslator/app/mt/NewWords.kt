@@ -121,7 +121,7 @@ class NewWords private constructor(val version: Int, private val entries: List<E
         /**
          * 不认术语表的模型（VoxNexus、MiLMMT）先把新词换成普通说法再翻（与 prompts.PLAIN_FOR_UNGLOSSED 一致）。
          * 云端评测（new-words-eval，12-22）：换了反而更差（快模型新词翻对 20.1%→10.0%、chrF 各方向 -3～-6），所以关掉；
-         * 改成有新词的句子不交给快模型/老挝专用模型，用混元带术语翻（[hasHit]，翻对 96%，每句多约 0.6 秒，只影响含新词的句子）。
+         * 改成有新词的句子在高质量档不交给快模型/老挝专用模型，用混元带术语翻（[hasHit]，翻对 96%）；标准档换混元每句多 0.5～1.3 秒（中→老挝约 3 秒），用户 12-23 嫌影响正常对话 → 标准档照旧走快模型。
          */
         const val PLAIN_FOR_UNGLOSSED = false
         /** 认得的词表格式；下载到的更高格式不用（老版本 App 不会读错新格式） */

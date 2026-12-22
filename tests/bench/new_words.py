@@ -175,7 +175,7 @@ def zh_fixer(intimate=False):
 
 
 def has_hit(text, src, tgt, intimate=False):
-    """有要按术语翻的新词：App 不交给不认术语表的快模型/老挝专用模型，用混元带术语翻（与 NewWords.hasHit 一致）"""
+    """有要按术语翻的新词：App 高质量档不交给不认术语表的快模型/老挝专用模型，用混元带术语翻（标准档照旧走快模型，用户 12-23 嫌慢）（与 NewWords.hasHit 一致）"""
     return bool(lookup(text, src, tgt, intimate or FORCE_INTIMATE))
 
 

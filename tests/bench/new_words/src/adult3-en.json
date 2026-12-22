@@ -1248,7 +1248,6 @@
   "forms": [
    "sex hair",
    "just-had-sex hair",
-   "freshly-fucked hair",
    "sex-hair"
   ],
   "cat": "社交情感",
@@ -1283,6 +1282,19 @@
    }
   ],
   "adult": true
+ },
+ {
+  "id": "en-a3-freshly-fucked-hair",
+  "src": "en",
+  "cat": "社交情感",
+  "forms": [
+   "freshly-fucked hair"
+  ],
+  "tr": {
+   "zh": "刚被干完的乱发"
+  },
+  "adult": true,
+  "ex": []
  },
  {
   "id": "en-a3-fake-orgasm",
@@ -4233,11 +4245,12 @@
   ],
   "cat": "网络流行语",
   "tr": {
-   "zh": "口活女王"
+   "zh": "口活高手"
   },
   "ok": {
    "zh": [
-    "深喉高手"
+    "深喉高手",
+    "口活女王"
    ]
   },
   "plain": "someone very good at oral sex (crude)",
@@ -4545,17 +4558,17 @@
   "forms": [
    "up against the wall",
    "against the wall sex",
-   "pinned against the wall",
-   "standing sex"
+   "pinned against the wall"
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "抵墙做"
+   "zh": "抵在墙上做"
   },
   "ok": {
    "zh": [
     "站着做",
-    "把人按墙上"
+    "把人按墙上",
+    "抵墙做"
    ]
   },
   "plain": "having sex standing against a wall",
@@ -4565,12 +4578,6 @@
     "src": "He pinned me up against the wall and kissed my neck.",
     "ref": {
      "zh": "他把我按在墙上亲我脖子。"
-    }
-   },
-   {
-    "src": "Standing sex looks hot in movies but my legs give out.",
-    "ref": {
-     "zh": "站着做在电影里看着很辣，但我腿会软。"
     }
    },
    {
@@ -4586,6 +4593,26 @@
   ],
   "adult": true,
   "exclude": "\\b(police|cops?|frisk\\w*|search\\w*|gun|shoot|firing squad|hands up|cuff\\w*|deadline|bills|budget|arrest\\w*)\\b"
+ },
+ {
+  "id": "en-a3-standing-sex",
+  "src": "en",
+  "cat": "社交情感",
+  "forms": [
+   "standing sex"
+  ],
+  "tr": {
+   "zh": "站着做"
+  },
+  "adult": true,
+  "ex": [
+   {
+    "src": "Standing sex looks hot in movies but my legs give out.",
+    "ref": {
+     "zh": "站着做在电影里看着很辣，但我腿会软。"
+    }
+   }
+  ]
  },
  {
   "id": "en-a3-hit-it-from-back",
@@ -14299,8 +14326,7 @@
   "forms": [
    "Prince Albert",
    "prince albert piercing",
-   "PA piercing",
-   "dick piercing"
+   "PA piercing"
   ],
   "cat": "生活方式",
   "tr": {
@@ -14321,12 +14347,6 @@
     }
    },
    {
-    "src": "Does a dick piercing hurt during sex?",
-    "ref": {
-     "zh": "下体穿环做爱时疼吗？"
-    }
-   },
-   {
     "src": "The PA piercing set off the airport scanner, lol.",
     "ref": {
      "zh": "PA环把机场安检仪弄响了，哈哈。"
@@ -14339,6 +14359,26 @@
   ],
   "adult": true,
   "exclude": "\\b(queen|victoria|monaco|royal|king|prince of|tobacco|in a can)\\b"
+ },
+ {
+  "id": "en-a3-dick-piercing",
+  "src": "en",
+  "cat": "生活方式",
+  "forms": [
+   "dick piercing"
+  ],
+  "tr": {
+   "zh": "鸡巴穿环"
+  },
+  "adult": true,
+  "ex": [
+   {
+    "src": "Does a dick piercing hurt during sex?",
+    "ref": {
+     "zh": "下体穿环做爱时疼吗？"
+    }
+   }
+  ]
  },
  {
   "id": "en-a3-on-your-back",
