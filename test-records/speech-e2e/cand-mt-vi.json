@@ -5,35 +5,52 @@
  },
  "app-vi": {
   "clean": {
-   "comet": 81.82,
-   "chrf": 22.5,
+   "comet": 81.85,
+   "chrf": 22.3,
    "n": 100
   },
   "phone": {
-   "comet": 75.46,
-   "chrf": 19.2,
+   "comet": 76.03,
+   "chrf": 19.0,
    "n": 100
   },
   "noisy": {
-   "comet": 64.34,
-   "chrf": 15.1,
+   "comet": 64.64,
+   "chrf": 14.9,
    "n": 100
   }
  },
- "qwen3-asr-x": {
+ "cohere2-nano": {
   "clean": {
-   "comet": 78.51,
-   "chrf": 21.4,
+   "comet": 83.01,
+   "chrf": 25.5,
    "n": 100
   },
   "phone": {
-   "comet": 69.39,
-   "chrf": 15.6,
+   "comet": 79.67,
+   "chrf": 22.3,
    "n": 100
   },
   "noisy": {
-   "comet": 56.79,
-   "chrf": 11.7,
+   "comet": 67.48,
+   "chrf": 17.9,
+   "n": 100
+  }
+ },
+ "cohere2": {
+  "clean": {
+   "comet": 85.29,
+   "chrf": 26.7,
+   "n": 100
+  },
+  "phone": {
+   "comet": 84.26,
+   "chrf": 25.8,
+   "n": 100
+  },
+  "noisy": {
+   "comet": 75.17,
+   "chrf": 21.3,
    "n": 100
   }
  }

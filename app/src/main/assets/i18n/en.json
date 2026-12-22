@@ -160,6 +160,7 @@
  "模型许可见 VoxNexus 的 HF 模型卡（门控下载，已同意条款），仅记录": "Model license: see the VoxNexus HF model card (gated download, terms accepted), for reference only",
  "语音识别：日语（NeMo HAAS 日语）": "Speech recognition: Japanese (NeMo HAAS Japanese)",
  "语音识别：日语（HAAS 日语 v1.5）": "Speech recognition: Japanese (HAAS Japanese v1.5)",
+ "语音识别：韩语（Cohere Transcribe 2.0 Nano）": "Speech recognition: Korean (Cohere Transcribe 2.0 Nano)",
  "模型许可 Apache-2.0": "Model license Apache-2.0",
  "语音识别：普通话 · 高质量（Qwen3-ASR 0.6B）": "Speech recognition: Mandarin · High quality (Qwen3-ASR 0.6B)",
  "语音识别：韩语（Moonshine tiny 韩语）": "Speech recognition: Korean (Moonshine tiny Korean)",

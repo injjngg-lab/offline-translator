@@ -136,11 +136,17 @@ class SpeechRecognizer(
      * 普通话高质量档吵用 Qwen3-ASR、安静用 SenseVoice（D-011L）。其他情况、或 SenseVoice 没下载时原样返回 [pack]。
      */
     private fun routed(lang: Lang, orig: FloatArray, pack: ModelPack): ModelPack {
-        // 普通话高质量档（D-011L）：Qwen3-ASR 处处更准但慢，录音安静时用 SenseVoice
+        // 普通话高质量档（D-011L）：Qwen3-ASR 处处更准但慢，录音安静时用 SenseVoice（D-014L 试过一直用 Qwen3，安静时成人词/数字更差，没改）
         if (lang == Lang.ZH && tier() == QualityTier.HIGH && pack.id == ModelCatalog.ASR_KO_QWEN3.id) {
             if (!models.isInstalled(ModelCatalog.ASR_SENSEVOICE)) return pack
             val snr = AudioSnr.estimate(orig) ?: return pack
             return if (snr >= ModelCatalog.ZH_HIGH_QUIET_SNR_DB) ModelCatalog.ASR_SENSEVOICE else pack
+        }
+        // D-014L：韩语标准档 / 越南语两档，吵时（估不出也算）换 Cohere（Nano / 2.0），安静时用快模型；没下载就照旧
+        ModelCatalog.noisyAsrPackFor(lang, tier(), pack)?.let { noisy ->
+            if (!models.isInstalled(noisy)) return pack
+            val snr = AudioSnr.estimate(orig)
+            return if (snr != null && snr >= ModelCatalog.fastMinSnrDb(lang)) pack else noisy
         }
         if (lang != Lang.EN || tier() != QualityTier.STANDARD || pack.id != ModelCatalog.ASR_EN_VNX.id) return pack
         // D-002E：很吵时换 Cohere 2.0（真人外放/嘈杂 23.9/36.9 → 17.7/27.3%），没下载就 Unified / SenseVoice
@@ -303,6 +309,7 @@ class SpeechRecognizer(
         if (lang == Lang.ZH && tier() == QualityTier.HIGH && p.id == ModelCatalog.ASR_KO_QWEN3.id) out += ModelCatalog.ASR_SENSEVOICE
         // D-002E：英语标准档吵时换 Cohere 2.0（没下载就 Unified / SenseVoice），加载要几秒，也提前加载
         if (lang == Lang.EN && tier() == QualityTier.STANDARD && p.id == ModelCatalog.ASR_EN_VNX.id) out += ModelCatalog.noisyEnPack(models::isInstalled)
+        ModelCatalog.noisyAsrPackFor(lang, tier(), p)?.let { out += it }   // D-014L 韩/越吵时用的 Cohere
         return out.filter { models.isInstalled(it) }
     }
 
@@ -340,8 +347,13 @@ class SpeechRecognizer(
         }.getOrDefault(text)
     }
 
-    /** Cohere 的语言代码（App 只给阿拉伯语、英语用它）；其他模型不按语言区分 */
-    private fun cohereLang(lang: Lang?): String = if (lang == Lang.EN) "en" else "ar"
+    /** Cohere 的语言代码（阿拉伯语、英语，D-014L 起韩语、越南语）；其他模型不按语言区分 */
+    private fun cohereLang(lang: Lang?): String = when (lang) {
+        Lang.EN -> "en"
+        Lang.KO -> "ko"
+        Lang.VI -> "vi"
+        else -> "ar"
+    }
 
     private fun recognizerFor(pack: ModelPack, lang: Lang? = null): OfflineRecognizer {
         val cohere = ModelCatalog.asrKind(pack) == AsrKind.COHERE_TRANSCRIBE
@@ -613,6 +625,7 @@ class SpeechRecognizer(
 
         private const val JA_CHARS = "\\u3040-\\u30ff\\u3400-\\u4dbf\\u4e00-\\u9fff\\uff66-\\uff9f々、。？！0-9"
         private val JA_INNER_SPACE = Regex("(?<=[$JA_CHARS])\\s+(?=[$JA_CHARS])")
+        private val JA_LONE_LOWER = Regex("(?<![A-Za-z])[a-z](?![A-Za-z])")
 
         /**
          * 去掉模型输出的标签；越南语等模型输出全大写，翻译模型对全大写文字理解很差（自动化测试已证实），
@@ -622,6 +635,8 @@ class SpeechRecognizer(
             var t = text.replace(Regex("<\\|[^|]*\\|>"), "").replace("<unk>", "").trim()
             // SenseVoice 的日语结果常在词与词之间夹空格（「嘘、そんな した よ」）：日文字符之间的空格去掉，英文单词之间的保留
             if (lang == Lang.JA) t = JA_INNER_SPACE.replace(t, "")
+            // 12-22 真机：HAAS 把单个英文字母（罩杯、代号）出成小写「私のdから」「gは2つ」→ 孤立的单个小写字母改大写
+            if (lang == Lang.JA) t = JA_LONE_LOWER.replace(t) { it.value.uppercase() }
             // Omnilingual 输出全小写：马来语句首大写
             if (lang == Lang.MS && t.isNotEmpty() && t[0].isLowerCase()) t = t.replaceFirstChar { it.titlecase(lang.locale) }
             val letters = t.filter { it.isLetter() }
