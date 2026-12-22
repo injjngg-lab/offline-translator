@@ -173,6 +173,7 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
 
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
     private var shownTr = ""
+    private var shownSeg = -1
     private var shownAt = 0L
     private var pending: CaptionEngine.View? = null
     private val flush = Runnable { pending?.let { pending = null; render(it) } }
@@ -192,7 +193,15 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
         }
         // 最短显示时长：上一句译文刚出来就要被另一句换掉时，先让它停够读完的时间（同一句越翻越长不算换）
         val now = android.os.SystemClock.uptimeMillis()
-        if (tr != shownTr && shownTr.isNotBlank() && !tr.startsWith(shownTr) && tr.isNotBlank()) {
+        // 是哪一段话的译文：同一段话边说边变（淡色尾巴在改、草稿换成定稿）不算“换了一句”，不用等
+        val gray = v.grayTranslation.isNotBlank()
+        val seg = when {
+            gray -> v.seg
+            last == null -> -1
+            last.translation.isNotBlank() -> last.seg
+            else -> v.lines.getOrNull(v.lines.size - 2)?.seg ?: -1
+        }
+        if (tr != shownTr && shownTr.isNotBlank() && seg != shownSeg && !tr.startsWith(shownTr) && tr.isNotBlank()) {
             val wait = LiveCaption.minShowMs(shownTr) - (now - shownAt)
             if (wait > 0) {
                 pending = v
@@ -204,10 +213,15 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
         main.removeCallbacks(flush); pending = null
         if (tr != shownTr) {
             // 同一句在变长：计时不重置；换了一句：从现在算
-            if (!tr.startsWith(shownTr) || shownTr.isBlank()) shownAt = now
+            if (seg != shownSeg || shownTr.isBlank()) shownAt = now
             shownTr = tr
+            shownSeg = seg
         }
-        trView.text = tr
+        // 边说边出的译文：末尾还会变的那截淡色（固定的部分正常显示、不再改）
+        val faint = if (gray) v.grayFaint.coerceIn(0, tr.length) else 0
+        trView.text = if (faint == 0) tr else SpannableStringBuilder(tr).apply {
+            setSpan(ForegroundColorSpan(0x99FFFFFF.toInt()), tr.length - faint, tr.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
         // 原文：正在说的灰字；没有就显示最近定稿的原文
         val sb = SpannableStringBuilder()
         if (v.grayStable.isNotEmpty() || v.grayTail.isNotEmpty()) {

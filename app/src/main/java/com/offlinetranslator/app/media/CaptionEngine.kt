@@ -10,6 +10,8 @@ import com.offlinetranslator.app.core.CaptionCut
 import com.offlinetranslator.app.core.ConversationController
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.core.LiveCaption
+import com.offlinetranslator.app.core.LiveDraft
+import com.offlinetranslator.app.core.TurnWindow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -59,6 +61,7 @@ class CaptionEngine(
         Log.i(TAG, "字幕译文语言 ${target.code} → ${lang.code}")
         target = lang
         lastSpeculated = ""
+        synchronized(draftLock) { draft = null }
     }
 
     /** 字幕开着时换语言（悬浮窗/设置里选）：null = 自动（从 [auto] 这种开始猜） */
@@ -68,7 +71,8 @@ class CaptionEngine(
         if (l != spoken) switchLang(l)
     }
     private val agreeLock = Any()
-    data class Line(val original: String, val translation: String = "", val done: Boolean = false)
+    /** [seg]：第几段话（悬浮窗用来认“还是不是同一句”） */
+    data class Line(val original: String, val translation: String = "", val done: Boolean = false, val seg: Int = 0)
 
     /** 悬浮窗显示的内容 */
     data class View(
@@ -78,8 +82,12 @@ class CaptionEngine(
         val grayStable: String = "",
         /** 正在说的这段：新尾巴（淡色） */
         val grayTail: String = "",
-        /** 正在说的这段：一致部分先翻出来的译文（定稿后换成正式译文） */
+        /** 正在说的这段：边说边出的译文（说完的小半句固定不再改，见 [LiveDraft]；定稿后只补没翻的） */
         val grayTranslation: String = "",
+        /** [grayTranslation] 末尾多少个字符是还会变的尾巴（悬浮窗用淡色） */
+        val grayFaint: Int = 0,
+        /** 正在说的是第几段话（定稿后这段变成 [Line.seg] 相同的一行） */
+        val seg: Int = 0,
         val status: String = "",
     )
 
@@ -119,8 +127,15 @@ class CaptionEngine(
     /** 定稿译文一次只翻一句（排队时只翻最新的） */
     private val trLock = kotlinx.coroutines.sync.Mutex()
     @Volatile private var skipped = 0
+    @Volatile private var keptAll = 0
     private val finals = Channel<FloatArray>(Channel.UNLIMITED)
     private var agree = LiveCaption.GrayAgreement(spoken.code)
+    /** 正在说的这段的译文草稿（R68 同传式：说到半句就出译文，出了不再改）；和对话页共用 [LiveDraft]。每段一个，定稿时收尾换新 */
+    private var draft: LiveDraft? = null
+    private val draftLock = Any()
+    /** 最近一次灰字识别、定稿识别各用了多久（毫秒），进诊断信息 */
+    @Volatile private var grayAsrMs = 0L
+    @Volatile private var finalAsrMs = 0L
     @Volatile private var closed = false
 
     init {
@@ -173,12 +188,14 @@ class CaptionEngine(
                 scope.launch {
                     try {
                         val lang = spoken
+                        val t0 = System.currentTimeMillis()
                         val text = LiveCaption.dropFillers(runCatching { controller.recognizeClip(lang, clip).second }.getOrDefault(""), lang.code)
+                        grayAsrMs = System.currentTimeMillis() - t0
                         if (!closed) {
                             val (s0, t) = synchronized(agreeLock) { agree.feed(text) }
                             val s = withHeld(s0)
                             _view.value = _view.value.copy(grayStable = s, grayTail = t, status = "")
-                            maybeSpeculate(s)
+                            maybeDraft(text, lang)
                         }
                     } finally {
                         busy.set(false)
@@ -199,29 +216,51 @@ class CaptionEngine(
     }
 
     /**
-     * 灰字里两次一致的部分够长（中日泰老 ≥8 字、其他 ≥4 词）就先翻出来显示（V2：定稿要等停顿或 6 秒，
-     * 先翻一致部分让译文早出来；提前切段试过会多错 2–4 点，见 roadmap）。
+     * 边说边出译文（R68，用户 12-22：“实时字幕功能也是保证准确，自然，流畅情况下尽量做到同声传译水平”）：
+     * 灰字每刷新一次喂给 [LiveDraft]——说完的小半句只翻一次就固定，没说完的尾巴先翻出来淡色显示。
+     * 云端真人录音重放（tests/media_cap/caption_mt.py，日/英→中、中→英）：译文第一次出现早 0.3–0.6 秒，
+     * 固定部分的改写率 0.03–0.07（原来整句每次重翻 0.7–1.0）。有定稿等着翻就让路；同一时间只跑一个。
      */
-    private fun maybeSpeculate(stable: String) {
-        val spoken = spoken
+    private fun maybeDraft(text: String, lang: Lang) {
         val target = target
-        if (!translateOn || spoken == target || pendingFinals > 0 || finalTranslating.get() > 0) return
-        val units = LiveCaption.tokens(stable, spoken.code).count { LiveCaption.key(it).isNotEmpty() }
-        if (units < (if (spoken.code in LiveCaption.CHAR_LANGS) 8 else 4)) return
-        // 比上次先翻的多出至少 4 个字/2 个词才再翻（不然每 0.5 秒都占着翻译）
-        val lastUnits = LiveCaption.tokens(lastSpeculated, spoken.code).count { LiveCaption.key(it).isNotEmpty() }
-        if (units - lastUnits < (if (spoken.code in LiveCaption.CHAR_LANGS) 4 else 2)) return
+        if (!translateOn || lang == target || pendingFinals > 0 || finalTranslating.get() > 0) return
         if (!speculating.compareAndSet(false, true)) return
-        lastSpeculated = stable
+        val (d, todo) = synchronized(draftLock) {
+            val cur = draft?.takeIf { it.from == lang && it.to == target } ?: newDraft(lang, target).also { draft = it }
+            cur to cur.feed(text)
+        }
+        if (todo.fixed.isEmpty() && todo.tail.isEmpty()) { speculating.set(false); return }
         scope.launch {
             try {
-                val out = runCatching { controller.translateLive(stable, spoken, target) { } }.getOrNull()
-                val v = _view.value
-                // 还是同一段（灰字开头没变）才显示
-                if (!out.isNullOrBlank() && v.grayStable.startsWith(stable)) _view.value = v.copy(grayTranslation = out)
+                for (c in todo.fixed) {
+                    val out = runCatching { controller.translateLive(c, lang, target) { } }.getOrNull().orEmpty()
+                    if (pendingFinals > 0) return@launch      // 定稿来了：剩下的交给定稿补
+                    synchronized(draftLock) { if (draft === d) d.putFixed(c, out) }
+                    showDraft(d)
+                }
+                if (todo.tail.isNotEmpty() && pendingFinals == 0) {
+                    val out = runCatching { controller.translateLive(todo.tail, lang, target) { } }.getOrNull().orEmpty()
+                    if (out.isNotBlank()) synchronized(draftLock) { if (draft === d) d.putTail(out) }
+                    showDraft(d)
+                }
             } finally {
                 speculating.set(false)
             }
+        }
+    }
+
+    /**
+     * 日语、韩语动词在句尾：按逗号切的小半句单独翻会翻错意思（云端日语真人录音 294 句里，按逗号切有 85 句和整句翻的不一样、
+     * 多处主语宾语弄反；只在句末切是 11 句），所以只在句末标点固定，没说完的仍然先翻出来淡色显示（出译文一样早）。
+     */
+    private fun newDraft(from: Lang, to: Lang): LiveDraft =
+        if (from == Lang.JA || from == Lang.KO) LiveDraft(from, to, breaks = SENTENCE_ENDS) else LiveDraft(from, to)
+
+    private fun showDraft(d: LiveDraft) {
+        synchronized(draftLock) {
+            if (draft !== d) return
+            val (all, faint) = d.translation()
+            if (all.isNotBlank()) _view.value = _view.value.copy(grayTranslation = all, grayFaint = faint)
         }
     }
 
@@ -232,6 +271,7 @@ class CaptionEngine(
         Log.i(TAG, "字幕语言 ${spoken.code} → ${lang.code}")
         spoken = lang
         synchronized(agreeLock) { agree = LiveCaption.GrayAgreement(lang.code) }
+        synchronized(draftLock) { draft = null }
         heldFragment = ""
     }
     /** 等着并到下一句的碎句（见 LiveCaption.isFragment） */
@@ -254,8 +294,10 @@ class CaptionEngine(
             while (!busy.compareAndSet(false, true)) kotlinx.coroutines.delay(20)
             try {
                 // 自动判断语言：传 null = 在我的语言和对方语言之间判（ConversationController.recognizeClip）
+                val t0 = System.currentTimeMillis()
                 val (lang, heard) = runCatching { controller.recognizeClip(if (autoLang) null else spoken, seg, accurateFinal) }
                     .getOrDefault(spoken to "")
+                finalAsrMs = System.currentTimeMillis() - t0
                 if (lang != spoken && heard.isNotBlank()) switchLang(lang)
                 LiveCaption.dropFillers(heard.trim(), lang.code)
             } finally {
@@ -263,19 +305,26 @@ class CaptionEngine(
             }
         }
         synchronized(agreeLock) { agree.reset() }
+        // 这段的译文草稿收尾：原文没变的小半句沿用已经显示的译文（不再跳一次），只翻剩下的
+        val had = heldFragment.isNotEmpty()
+        val parts = synchronized(draftLock) {
+            val d = draft
+            draft = null
+            if (d == null || had || raw.isEmpty() || d.from != spoken || d.to != target) null else d.finish(raw)
+        }
         pendingFinals = maxOf(0, pendingFinals - 1)
         lastSpeculated = ""
         if (closed) return
         val text = withHeld(raw)
         heldFragment = ""
         if (text.isEmpty()) {
-            _view.value = _view.value.copy(grayStable = "", grayTail = "", grayTranslation = "")
+            _view.value = _view.value.copy(grayStable = "", grayTail = "", grayTranslation = "", grayFaint = 0)
             return
         }
         // 太碎的一句（“好的”“Okay.”）先不单独成行，留在灰字里并到下一句；1.5 秒内没下一句就照常上
         if (raw.isNotEmpty() && LiveCaption.isFragment(text, spoken.code)) {
             heldFragment = text
-            _view.value = _view.value.copy(grayStable = text, grayTail = "", grayTranslation = "")
+            _view.value = _view.value.copy(grayStable = text, grayTail = "", grayTranslation = "", grayFaint = 0)
             scope.launch {
                 kotlinx.coroutines.delay(FRAGMENT_WAIT_MS)
                 // 正在说下一句就等它定稿时一起上；最多再等 8 秒
@@ -288,21 +337,29 @@ class CaptionEngine(
             }
             return
         }
-        val lines = (_view.value.lines + Line(text)).takeLast(KEEP_LINES)
-        // 先翻出来的灰字译文留着当这句的临时译文，正式译文出来再换
-        val provisional = _view.value.grayTranslation
+        val segNo = _view.value.seg
+        val lines = (_view.value.lines + Line(text, seg = segNo)).takeLast(KEEP_LINES)
+        // 已经固定的小半句译文接着用；后面没翻的（和识别改了的）才翻
+        val kept = parts?.takeWhile { it.second != null }.orEmpty()
+        val keptTr = kept.fold("") { a, p -> TurnWindow.joinTranslation(a, p.second!!, target) }
+        val rest = if (parts == null || kept.isEmpty()) text
+        else parts.drop(kept.size).joinToString(if (spoken.code in LiveCaption.CHAR_LANGS) "" else " ") { it.first }
+        // 没有可沿用的：先翻出来的草稿留着当这句的临时译文，正式译文出来再换
+        val provisional = if (kept.isEmpty()) _view.value.grayTranslation else keptTr
         val lines2 = if (provisional.isNotBlank()) lines.dropLast(1) + lines.last().copy(translation = provisional) else lines
-        _view.value = _view.value.copy(lines = lines2, grayStable = "", grayTail = "", grayTranslation = "", status = "")
-        scope.launch { translate(text) }
+        _view.value = _view.value.copy(lines = lines2, grayStable = "", grayTail = "", grayTranslation = "", grayFaint = 0, status = "", seg = segNo + 1)
+        scope.launch { translate(text, rest, if (kept.isEmpty()) "" else keptTr) }
     }
 
-    private suspend fun translate(text: String) {
+    /** [text] 这句定稿的原文；[rest] 其中还要翻的部分（空 = 全都翻过了）；[head] 已经固定、接着用的译文 */
+    private suspend fun translate(text: String, rest: String = text, head: String = "") {
         val spoken = spoken
         // 本来就是我的语言（如中文视频给中文用户）：不翻，直接显示
         val target = target
         // 原文放到译文那行（白色大字）、原文行空着：不会上下两行一样
         if (spoken == target) { update(text) { it.copy(original = "", translation = text, done = true) }; return }
         if (!translateOn) { update(text) { it.copy(done = true) }; return }
+        if (rest.isBlank() && head.isNotBlank()) { update(text) { it.copy(translation = head, done = true) }; keptAll++; return }
         finalTranslating.incrementAndGet()
         var err: Throwable? = null
         val t0 = System.currentTimeMillis()
@@ -312,14 +369,16 @@ class CaptionEngine(
             val i = ls.indexOfLast { it.original == text && !it.done }
             if (i < 0 || i < ls.size - 1) { skipped++; update(text) { it.copy(done = true) }; return@withLock "" }
             runCatching {
-            controller.translateLive(text, spoken, target) { part ->
+            val tail = controller.translateLive(rest, spoken, target) { part ->
+                val cur = TurnWindow.joinTranslation(head, part, target)
                 // 先翻的临时译文比刚流出来的开头长：先留着，正式译文追上了再换（不闪）
-                update(text) { if (part.length >= it.translation.length) it.copy(translation = part) else it }
+                update(text) { if (cur.length >= it.translation.length) it.copy(translation = cur) else it }
             }
+            if (tail.isBlank()) tail else TurnWindow.joinTranslation(head, tail, target)
         }.onFailure { err = it; Log.w(TAG, "字幕翻译失败", it) }.getOrNull() } } finally { finalTranslating.decrementAndGet() }
         if (out == "" && err == null && _view.value.lines.none { it.original == text && !it.done }) return
         val ms = System.currentTimeMillis() - t0
-        lastDiag = "${spoken.code}→${target.code} ${ms} ms，${when { err != null -> "出错 " + err!!.javaClass.simpleName + "：" + err?.message?.take(60); out.isNullOrBlank() -> "空"; else -> "${out.length} 字" }}；跳过过时句 $skipped"
+        lastDiag = "${spoken.code}→${target.code} ${ms} ms，${when { err != null -> "出错 " + err!!.javaClass.simpleName + "：" + err?.message?.take(60); out.isNullOrBlank() -> "空"; else -> "${out.length} 字" }}；跳过过时句 $skipped，沿用半句译文 ${if (head.isNotBlank()) "是" else "否"}（整句全沿用 $keptAll 次）；识别：灰字 $grayAsrMs ms、定稿 $finalAsrMs ms"
         Log.i(TAG, "字幕翻译 $lastDiag")
         // 翻译出错/没出东西：在字幕上直接写出来（以前只有原文、看不出是哪一步坏了，用户 12-22 真机“没有翻译的字幕”）
         val shown = when {
@@ -354,5 +413,6 @@ class CaptionEngine(
         private const val WINDOW = 512
         private const val KEEP_LINES = 3
         private const val FRAGMENT_WAIT_MS = 1500L
+        private const val SENTENCE_ENDS = "。？！?!"
     }
 }
