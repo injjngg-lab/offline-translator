@@ -71,6 +71,8 @@ data class Message(
     val faint: Int = 0,
     /** 这一段正要并进哪个气泡（识别完再定）：先不单独画，免得长段说话时下面老是闪出一个新气泡 */
     val attachedTo: Long? = null,
+    /** [tailSource] 是第几段话的草稿（见 ConversationController.draftEpoch）：处理到那一段时才并进正文 */
+    val tailEpoch: Int = 0,
     /** 长段话按小段对应的原文和译文（R69，见 [Paragraphs]）；空 = 只有一段，看 [source]/[translation] */
     val paras: List<Para> = emptyList(),
 ) {
@@ -226,6 +228,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         val parts: Int = 1,
         /** 停了多久（秒）切出来的（耗时行显示） */
         val pause: Float = 0f,
+        /** 这是第几段话（草稿编号，见 draftEpoch）：只收走这一段和更早的草稿，后面正在说的那段的草稿留着 */
+        val epoch: Int = Int.MAX_VALUE,
     )
 
     /** 手动结束方式下的一轮录音：说话检测切出来的各段先攒着，结束时一起处理 */
@@ -539,6 +543,9 @@ class ConversationController(context: Context, val settings: Settings, val model
     /** 必须在 holdLock 里调用：按顺序念出压着的分句，并补存对话记录 */
     private fun flushLocked(h: Hold) {
         if (h.committed.isNotEmpty() || h.chunks.isNotEmpty()) speechStartedId = h.msgId
+        // 这一轮说完了（或下一段不并进来）：还接在后面的旧草稿收掉，免得留一截没人换的灰字
+        val now = draftEpoch.get()
+        updateMessage(h.msgId) { if (it.tailEpoch < now) it.dropTail() else it }
         h.committed.forEach { speak(it, h.to, h.side, h.gen) }
         h.chunks.forEach { speak(it, h.to, h.side, h.gen) }
         h.committed.clear()
@@ -835,9 +842,9 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 才提前识别，免得和正在进行的翻译抢 CPU；新的候选来了，旧的作废。
      */
     private fun onEarlySegment(side: Side?, samples: FloatArray) {
-        draftHalt.incrementAndGet()
         if (samples.size < AudioCapture.SAMPLE_RATE * MIN_SEGMENT_SECONDS) return
         if (queued.get() > 0 || processingId != null) return
+        draftHalt.incrementAndGet()   // 提前识别真的接手了，才让正在做的那一拍草稿作废
         val hint = if (side == null) autoHint() else null
         // 压着的上一句还能并（同一方/自动模式）：提前把整轮的录音拼好，识别完这一段接着识别整轮（D-015）
         val pending = synchronized(holdLock) {
@@ -1005,10 +1012,14 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /**
      * 收音线程回调：话还没停，先把目前为止的录音重识别一次出草稿（R68，见 [LiveDraft]）。同一时间只做一个，
-     * 上次没做完就跳过这一拍；前面有话在排队、在识别翻译时让路，不拖慢准确版。
+     * 上次没做完就跳过这一拍。
+     *
+     * ★返工（用户 12-22 真机 2e8e691：“上一段显示出来，下一段很长一段话它要等说完才显示”“说了尽量做到同声传译”）：
+     * 原来前面有话在排队、在识别翻译时草稿一律让路。长段话每几秒切出一段，手机上处理一段（整轮重识别 + 翻译）要好几秒，
+     * 于是第二段起草稿几乎总被挡住或做到一半作废，只有第一段边说边出。现在草稿不看前面忙不忙，照出（见 [DraftRules]）。
      */
     private fun onDraftAudio(side: Side?, samples: FloatArray) {
-        if (queued.get() > 0 || processingId != null || !drafting.compareAndSet(false, true)) return
+        if (!DraftRules.mayStart(drafting.get(), queued.get(), processingId != null) || !drafting.compareAndSet(false, true)) return
         val epoch = draftEpoch.get()
         val halt = draftHalt.get()
         scope.launch(Dispatchers.Default) {
@@ -1022,8 +1033,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
     }
 
-    private fun draftAlive(epoch: Int, halt: Int) =
-        epoch == draftEpoch.get() && halt == draftHalt.get() && queued.get() == 0 && processingId == null
+    private fun draftAlive(epoch: Int, halt: Int) = DraftRules.alive(epoch, draftEpoch.get(), halt, draftHalt.get())
 
     private suspend fun runDraft(side: Side?, samples: FloatArray, epoch: Int, halt: Int) {
         val (lang, raw) = if (side != null) langOf(side).let { it to recognizer.recognizeDraft(it, samples) }
@@ -1049,7 +1059,10 @@ class ConversationController(context: Context, val settings: Settings, val model
             d.live.putFixed(c, t)
             showDraft(d, side, halt)
         }
-        if (todo.tail.isNotEmpty() && draftMtMs < DRAFT_TAIL_MAX_MS) {
+        // 上一次翻得慢（多半是在等准确版用完翻译器）就让一拍，下一拍再翻；不能一慢就再也不翻
+        val slow = draftMtMs >= DRAFT_TAIL_MAX_MS
+        if (slow) draftMtMs = 0
+        if (todo.tail.isNotEmpty() && !slow) {
             val t = draftTranslate(todo.tail, from, to)
             if (!draftAlive(epoch, halt)) return
             if (t.isNotBlank()) d.live.putTail(t)
@@ -1062,15 +1075,28 @@ class ConversationController(context: Context, val settings: Settings, val model
         return translateLive(text, from, to) { }.also { draftMtMs = (System.nanoTime() - t0) / 1_000_000 }
     }
 
-    /** 草稿上屏：同一方上一句还压着（会并进去）就接在那个气泡后面，否则用灰字气泡 */
+    /**
+     * 草稿上屏：接在这一轮话的气泡后面——同一方上一句还压着（会并进去），或者上一段正在处理、它要并进的那个气泡；
+     * 都没有（这一轮的第一段）就用灰字气泡。
+     */
     private fun showDraft(d: Draft, side: Side?, halt: Int) {
         val (text, faint) = d.live.translation()
         synchronized(specLock) {
             if (!draftAlive(d.epoch, halt)) return
-            val host = if (preview != null) null
-            else synchronized(holdLock) { hold?.takeIf { it.side == d.who && it.from == d.live.from }?.msgId }
+            val msgs = _state.value.messages
+            fun fits(id: Long) = msgs.any { it.id == id && it.side == d.who && it.fromLang == d.live.from }
+            val host = if (preview != null) null else {
+                val held = synchronized(holdLock) { hold?.takeIf { it.side == d.who && it.from == d.live.from }?.msgId }
+                held ?: processingId?.let { pid -> msgs.firstOrNull { it.id == pid } }
+                    ?.let { DraftRules.hostOf(it.id, it.attachedTo, it.status == MsgStatus.RECOGNIZING) }?.takeIf { fits(it) }
+            }
             if (host != null) {
-                updateMessage(host) { it.copy(tailSource = d.live.source, tailTranslation = text, faint = text.length) }
+                _state.update { st ->
+                    st.copy(messages = st.messages.map {
+                        if (it.id == host) it.copy(tailSource = d.live.source, tailTranslation = text, faint = faint, tailEpoch = d.epoch)
+                        else if (it.tailEpoch == d.epoch) it.dropTail() else it
+                    })
+                }
                 return
             }
             val p = preview?.takeIf { it.side == side && it.who == d.who } ?: Preview(ids.getAndIncrement(), side, d.who)
@@ -1086,9 +1112,12 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
     }
 
-    private fun clearDraftTails() =
-        _state.update { s -> if (s.messages.none { it.tailSource.isNotEmpty() || it.tailTranslation.isNotEmpty() }) s
-            else s.copy(messages = s.messages.map { it.dropTail() }) }
+    /** 收掉接在正文后面的草稿；[upTo]：只收这一段和更早的，后面正在说的那段的草稿留着 */
+    private fun clearDraftTails(upTo: Int = Int.MAX_VALUE) =
+        _state.update { s ->
+            if (s.messages.none { (it.tailSource.isNotEmpty() || it.tailTranslation.isNotEmpty()) && it.tailEpoch <= upTo }) s
+            else s.copy(messages = s.messages.map { if (it.tailEpoch <= upTo) it.dropTail() else it })
+        }
 
     /** 灰字作废（这段太短被丢掉、收音结束没有正式的句子、开始朗读等）：淡出 */
     private fun clearPreview() {
@@ -1165,8 +1194,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         // 中间没有“既没人说也没排队”的空档（压着的朗读靠这两个状态决定何时放行）；
         // 一口气说太长被硬切成两段时用户其实还在说，状态也保持不变。
         // 太短的多半是咳嗽、碰撞声，直接丢弃
-        draftEpoch.incrementAndGet()   // 这段话的草稿到此为止
-        if (samples.size < AudioCapture.SAMPLE_RATE * MIN_SEGMENT_SECONDS) { clearPreview(); return }
+        val epoch = draftEpoch.getAndIncrement()   // 这段话的草稿到此为止
+        if (samples.size < AudioCapture.SAMPLE_RATE * MIN_SEGMENT_SECONDS) { clearDraftTails(epoch); clearPreview(); return }
         // D-002H：停止收音（按住说话松手、点一下结束）交出的最后半句 = 提前那段 + 一截安静时，截到提前那段一样长，
         // 提前识别/翻译的结果就能直接用（省一次识别，而且和停顿满了正式切句的结果一致）
         val e = early
@@ -1175,11 +1204,11 @@ class ConversationController(context: Context, val settings: Settings, val model
             SpeechHold.trimToEarly(samples, e.audio, c.speechSinceEarly, (AudioCapture.SAMPLE_RATE * MAX_RELEASE_EXTRA_SECONDS).toInt())
         } else null
         enqueue(side, trimmed ?: samples, carry = takePreview(side), byStop = c?.flushing == true, stopTailMs = stopTailMs,
-            pause = c?.segmentPause ?: 0f)
+            pause = c?.segmentPause ?: 0f, epoch = epoch)
     }
 
     private fun enqueue(side: Side?, samples: FloatArray, more: List<FloatArray> = emptyList(), carry: Long? = null, byStop: Boolean = false, stopTailMs: Long = 0L,
-                        pause: Float = 0f) {
+                        pause: Float = 0f, epoch: Int = Int.MAX_VALUE) {
         val id = carry ?: ids.getAndIncrement()
         val s = side ?: Side.ME  // 自动模式先占位，识别后改成真正说话的一方
         // 同一方上一句还压着：多半会并进去，先不单独画一个气泡（识别完不并时再画出来，见 process）
@@ -1196,7 +1225,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
         queued.incrementAndGet()
         val tts = capture?.cancelEcho == true && speaker.echo.active()
-        if (segments.trySend(Segment(id, side, samples, more, duringTts = tts, byStop = byStop, stopTailMs = stopTailMs, pause = pause)).isFailure) queued.decrementAndGet()
+        if (segments.trySend(Segment(id, side, samples, more, duringTts = tts, byStop = byStop, stopTailMs = stopTailMs, pause = pause, epoch = epoch)).isFailure) queued.decrementAndGet()
     }
 
     /**
@@ -1211,7 +1240,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         val out = TurnWindow.joinQueued(a.samples, b.samples, langOf(side)) ?: return null
         removeMessage(b.id)
         return Segment(a.id, side, out, duringTts = a.duringTts || b.duringTts, byStop = b.byStop, stopTailMs = b.stopTailMs,
-            queuedAt = a.queuedAt, parts = a.parts + b.parts, pause = b.pause)
+            queuedAt = a.queuedAt, parts = a.parts + b.parts, pause = b.pause, epoch = b.epoch)
     }
 
     /** 手动结束方式的收音回调：先攒着；录得太久就自动结束，免得占满内存 */
@@ -1754,7 +1783,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             val to = langOf(other(side))
             val tAsr = System.nanoTime()
             // 没并进上一句：自己画一个气泡，接在上一句后面的草稿收掉
-            if (merge == null) clearDraftTails()
+            if (merge == null) clearDraftTails(seg.epoch)
             val alone = merge == null
             updateMessage(seg.id) { it.copy(side = side, fromLang = from, toLang = to, attachedTo = if (alone) null else it.attachedTo) }
             // 印地语被识别模型（整句或部分）写成乌尔都文：用翻译模型改写成天城文（出错就保留原样，翻译模型照样能翻乌尔都文）
@@ -1768,14 +1797,14 @@ class ConversationController(context: Context, val settings: Settings, val model
             if (seg.duringTts && EchoText.looksLikeEcho(heard, recentlySpoken())) {
                 // 朗读回声没消干净、被当成有人在说（J1）：悄悄扔掉，上一句照常
                 if (merged != null) restoreHold(merged, side, from, to)
-                clearDraftTails()
+                clearDraftTails(seg.epoch)
                 removeMessage(seg.id)
                 return
             }
             if (unclear) {
                 // 并进来的整轮反而没听清（几乎不会）：上一句照常放行
                 if (merged != null) restoreHold(merged, side, from, to)
-                clearDraftTails()
+                clearDraftTails(seg.epoch)
                 markUnclear(seg.id); return
             }
             // 这一轮话：并进上一句的沿用它（可能先把未定稿部分定稿），否则新开一轮
@@ -1804,7 +1833,8 @@ class ConversationController(context: Context, val settings: Settings, val model
             if (merged != null) {
                 removeMessage(seg.id)
                 var drafted = ""
-                updateMessage(id) { drafted = it.tailTranslation; it.foldTail() }   // 草稿并进正文，等下面的准确版来换
+                // 这一段自己的草稿并进正文，等下面的准确版来换；后面正在说的那段的草稿不动
+                updateMessage(id) { if (it.tailEpoch <= seg.epoch) { drafted = it.tailTranslation; it.foldTail() } else it }
                 if (!onlineActive()) {
                     val old = turn.openOuts
                     live = MutableList(pieces.size) { i ->
@@ -2128,6 +2158,12 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /** 供自动化测试使用：模拟“停顿到一半先切出的一段”（停顿时提前识别和翻译），之后再用 [submitAudio] 送正式那段 */
     fun submitEarlyAudio(side: Side?, samples: FloatArray) = onEarlySegment(side, samples)
+
+    /** 供自动化测试使用：和收音切出一段话走同一条路（[submitAudio] 不算“切出一段”，草稿编号不变） */
+    fun submitSpokenAudio(side: Side?, samples: FloatArray) = onSegment(side, samples)
+
+    /** 供自动化测试使用：模拟“话还没停，目前为止的录音”（边说边出草稿，R68） */
+    fun submitDraftAudio(side: Side?, samples: FloatArray) = onDraftAudio(side, samples)
 
     /** 供自动化截图使用：直接显示一组示例对话 */
     fun showDemoMessages(list: List<Message>) = _state.update { it.copy(messages = list) }

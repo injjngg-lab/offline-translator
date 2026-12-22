@@ -157,6 +157,69 @@ class PushToTalkDeviceTest {
         }
     }
 
+    /**
+     * RW13（用户 12-22 真机 2e8e691：“上一段显示出来，下一段很长一段话它要等说完才显示”“说了尽量做到同声传译”）：
+     * 长段话每一段都要边说边出，前一段还在识别翻译时也一样。模拟：第一段边说边出 → 切出去、后面还压着几段在处理 →
+     * 这时第二段的草稿必须已经上屏；第三段同样。最后不留没人换的草稿。
+     */
+    @Test
+    fun b2_everySegmentDraftsWhileEarlierOnesAreStillProcessing() {
+        assumeTrue("没有测试录音", wav.exists())
+        setUpLangs()
+        app.settings.autoDetect = false
+        app.settings.speakEnabled = false
+        app.settings.earlyPreview = true
+        val c = app.controller
+        c.clear()
+        val audio = OnDeviceTest.readWav16k(wav)
+        fun draftText(): String {
+            val st = c.state.value
+            return st.preview?.source?.takeIf { it.isNotBlank() } ?: st.messages.firstOrNull { it.tailSource.isNotBlank() }?.tailSource.orEmpty()
+        }
+        /** 模拟“还在说”：每 0.3 秒把目前为止的录音送一次，直到草稿上屏；返回上屏那一刻前面是不是还在忙 */
+        fun speakUntilDraft(what: String): Boolean {
+            val end = System.currentTimeMillis() + 90_000
+            var k = 2
+            while (System.currentTimeMillis() < end) {
+                c.submitDraftAudio(Side.PARTNER, audio.copyOf(minOf(audio.size, 16000 * k)))
+                k++
+                repeat(6) {
+                    Thread.sleep(50)
+                    if (draftText().isNotBlank()) return c.state.value.busy
+                }
+            }
+            throw AssertionError("$what：说了 90 秒草稿还没上屏")
+        }
+        ActivityScenario.launch(MainActivity::class.java).use { sc ->
+            Thread.sleep(1500)
+            var started = false
+            sc.onActivity { started = c.pressStart(Side.PARTNER) }
+            assertTrue(started)
+            waitUntil(5000, "按下后开始听对方") { c.state.value.activeSide == Side.PARTNER && c.state.value.holding }
+            speakUntilDraft("第一段")
+            log("第一段草稿：'${draftText()}'")
+            for (n in 2..3) {
+                // 这一段切出去，后面再压几段，保证草稿来的时候前面一直在忙
+                c.submitSpokenAudio(Side.PARTNER, audio)
+                repeat(5) { c.submitAudio(Side.PARTNER, audio) }
+                waitUntil(5000, "第 ${n - 1} 段切出去后旧草稿收走或并进正文") { c.state.value.preview == null }
+                val busy = speakUntilDraft("第 $n 段")
+                log("第 $n 段草稿：'${draftText()}'，上屏时前面还在处理=$busy")
+                assertTrue("第 $n 段的草稿要等前面处理完才出（应当边说边出）", busy)
+            }
+            c.submitSpokenAudio(Side.PARTNER, audio)
+            sc.onActivity { c.pressEnd(Side.PARTNER, 3000) }
+            waitUntil(240_000, "全部处理完") {
+                val st = c.state.value
+                !st.busy && st.preview == null && st.messages.all { it.status == MsgStatus.DONE || it.status == MsgStatus.FAILED || it.status == MsgStatus.UNCLEAR }
+            }
+            Thread.sleep(3000)
+            val left = c.state.value.messages.filter { it.tailSource.isNotBlank() || it.tailTranslation.isNotBlank() }
+            assertTrue("说完以后还留着没换掉的草稿：${left.map { it.tailSource }}", left.isEmpty())
+            assertTrue(c.state.value.messages.any { it.status == MsgStatus.DONE && it.translation.isNotBlank() })
+        }
+    }
+
     /** 短按（点一下）：照旧边听边按停顿断句，再按一下结束；朗读中按下立即打断开始听 */
     @Test
     fun c_shortTapKeepsListeningAndPressInterruptsSpeech() {
