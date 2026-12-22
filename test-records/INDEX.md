@@ -39,6 +39,8 @@
 | 2026-12-21 19:50 | speech-e2e | [cand-mt-ja.md](speech-e2e/cand-mt-ja.md) | 记录 | 4 KB |
 | 2026-12-21 19:41 | speech-e2e | [hims-asr-r50854088788-report.md](speech-e2e/hims-asr-r50854088788-report.md) | 报告 | 127 KB |
 | 2026-12-21 19:41 | speech-e2e | [hims-asr-r50854088788-summary.json](speech-e2e/hims-asr-r50854088788-summary.json) | 汇总 | 136 KB |
+| 2026-12-21 19:40 | speech-e2e | [hims-asr-report.md@20261221T1940](speech-e2e/hims-asr-report.md@20261221T1940)（旧版本） | 报告 | 127 KB |
+| 2026-12-21 19:40 | speech-e2e | [hims-asr-summary.json@20261221T1940](speech-e2e/hims-asr-summary.json@20261221T1940)（旧版本） | 汇总 | 136 KB |
 | 2026-12-21 19:08 | speech-e2e | [real-summary.md](speech-e2e/real-summary.md) | 汇总 | 12 KB |
 | 2026-12-21 18:16 | speech-e2e | [real-stats-en.json](speech-e2e/real-stats-en.json) | 记录 | 2 KB |
 | 2026-12-21 18:05 | speech-e2e | [real-stats-lo.json](speech-e2e/real-stats-lo.json) | 记录 | 1 KB |
@@ -46,6 +48,9 @@
 | 2026-12-21 16:35 | speech-e2e | [hims-asr-r50819741052-report.md](speech-e2e/hims-asr-r50819741052-report.md) | 报告 | 127 KB |
 | 2026-12-21 16:35 | speech-e2e | [hims-asr-r50819741052-summary.json](speech-e2e/hims-asr-r50819741052-summary.json) | 汇总 | 135 KB |
 | 2026-12-21 16:19 | speech-e2e | [synth-lf-summary.md](speech-e2e/synth-lf-summary.md) | 汇总 | 10 KB |
+| 2026-12-21 16:08 | speech-e2e | [cand-mt-en.json@20261221T1608](speech-e2e/cand-mt-en.json@20261221T1608)（旧版本） | 记录 | 0 KB |
+| 2026-12-21 16:08 | speech-e2e | [cand-mt-en.md@20261221T1608](speech-e2e/cand-mt-en.md@20261221T1608)（旧版本） | 记录 | 3 KB |
+| 2026-12-21 16:08 | speech-e2e | [cand-mt-rows-en.jsonl.gz@20261221T1608](speech-e2e/cand-mt-rows-en.jsonl.gz@20261221T1608)（旧版本） | 记录 | 197 KB |
 | 2026-12-21 15:40 | speech-e2e | [bench-d002e-unified-report.md](speech-e2e/bench-d002e-unified-report.md) | 报告 | 21 KB |
 | 2026-12-21 15:40 | speech-e2e | [bench-d002e-unified-summary.json](speech-e2e/bench-d002e-unified-summary.json) | 汇总 | 27 KB |
 | 2026-12-21 14:24 | speech-e2e | [conv-stats-en.json](speech-e2e/conv-stats-en.json) | 记录 | 0 KB |
