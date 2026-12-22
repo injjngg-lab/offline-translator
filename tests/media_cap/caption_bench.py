@@ -350,9 +350,10 @@ def quiet_cut(x, lo, hi):
     return at
 
 
-def simulate(x, segs, asr: Asr, lang, variant, asr_final: Asr = None):
+def simulate(x, segs, asr: Asr, lang, variant, asr_final: Asr = None, log=None):
     """返回屏幕文字的变化序列 [(时刻秒, 已定稿文字, 灰字)]，和每次定稿 (时刻, 段起, 段止)
 
+    log 传一个列表：逐次记下 (出字时刻, "gray"/"final", 段起秒, 段止秒, 原样识别文字)，给译文量尺 caption_mt.py 用
     variant 带 H（如 rollH）：灰字照旧用标准档，定稿那一次改用高质量档识别（asr_final）——字幕定稿不急，准一点更要紧。"""
     events = []
     busy = 0.0               # 识别“工人”什么时候空下来（秒）
@@ -381,6 +382,8 @@ def simulate(x, segs, asr: Asr, lang, variant, asr_final: Asr = None):
         text, done = run_job(t_ready, x[a0:a1], fin_asr)
         if agree is not None:
             agree.reset()
+        if log is not None:
+            log.append((round(done, 3), "final", a0 / SR, a1 / SR, text))
         pieces.append([a0, a1, text])
         if revise_w > 0:
             # 回头改：最近 W 秒内定稿的几段（同一次说话里连着的）连同这段一起重识别，替换
@@ -422,6 +425,8 @@ def simulate(x, segs, asr: Asr, lang, variant, asr_final: Asr = None):
                 open0 = c
             elif busy <= t:     # 工人空着才刷新灰字（来不及就跳过这一拍）
                 g, done = run_job(t, x[open0:now])
+                if log is not None:
+                    log.append((round(done, 3), "gray", open0 / SR, now / SR, g))
                 if agree is not None:
                     g = agree.feed(g)[0]
                 events.append((done, committed(), g))

@@ -94,6 +94,7 @@ import com.offlinetranslator.app.core.ConversationController
 import com.offlinetranslator.app.core.LlmProvider
 import com.offlinetranslator.app.core.LlmProviders
 import com.offlinetranslator.app.core.OnlineVoices
+import com.offlinetranslator.app.core.PauseDefaults
 import com.offlinetranslator.app.diag.CrashLog
 import kotlinx.coroutines.launch
 
@@ -126,7 +127,8 @@ fun SettingsScreen(
     var ttsTestOk by remember { mutableStateOf<Boolean?>(null) }
     var ttsTesting by remember { mutableStateOf(false) }
     var voiceMenu by remember { mutableStateOf<String?>(null) } // "zh" / "en"
-    var silence by remember { mutableFloatStateOf(s.silenceSeconds) }
+    var silenceAuto by remember { mutableStateOf(s.silenceCustom == null) }
+    var silence by remember { mutableFloatStateOf(s.silenceFor(listOf(s.myLang, s.partnerLang))) }
     var pttTail by remember { mutableFloatStateOf(s.pttTailSeconds) }
     var speed by remember { mutableFloatStateOf(s.ttsSpeed) }
     var speak by remember { mutableStateOf(s.speakEnabled) }
@@ -190,7 +192,7 @@ fun SettingsScreen(
         s.mimoKey = mimoKey
         s.mimoVoiceZh = voiceZh
         s.mimoVoiceEn = voiceEn
-        s.silenceSeconds = silence
+        s.silenceCustom = if (silenceAuto) null else silence
         s.pttTailSeconds = pttTail
         s.ttsSpeed = speed
         s.speakEnabled = speak
@@ -331,15 +333,28 @@ fun SettingsScreen(
                     onCheckedChange = { intimateMode = it },
                 )
                 RowDivider()
-                SliderRow(
-                    title = tr("停顿多久算说完"),
-                    subtitle = tr("连续对话、短按时用：太短容易把一句话切断，太长会感觉反应慢"),
+                SwitchRow(
+                    title = tr("停顿时间按语言自动定"),
+                    subtitle = if (silenceAuto) tr("按母语者说话的习惯：{0} {1} 秒，{2} {3} 秒",
+                        s.myLang.label, "%.1f".format(PauseDefaults.secondsFor(s.myLang)),
+                        s.partnerLang.label, "%.1f".format(PauseDefaults.secondsFor(s.partnerLang)))
+                    else tr("关：用下面自己调的时间"),
                     icon = Icons.Outlined.Timer,
-                    value = silence,
-                    onValueChange = { silence = it },
-                    valueRange = 0.3f..2.0f,
-                    valueText = tr("%.1f 秒").format(silence),
+                    checked = silenceAuto,
+                    onCheckedChange = { silenceAuto = it },
                 )
+                if (!silenceAuto) {
+                    RowDivider()
+                    SliderRow(
+                        title = tr("停顿多久算说完"),
+                        subtitle = tr("连续对话、短按时用：太短容易把一句话切断，太长会感觉反应慢"),
+                        icon = Icons.Outlined.Timer,
+                        value = silence,
+                        onValueChange = { silence = it },
+                        valueRange = 0.3f..2.0f,
+                        valueText = tr("%.1f 秒").format(silence),
+                    )
+                }
                 RowDivider()
                 SliderRow(
                     title = tr("松手后多录"),
@@ -1198,6 +1213,53 @@ private fun CaptionSettings(context: android.content.Context) {
                     }
                 },
                 confirmButton = { TextButton(onClick = { modeMenu = false }) { Text(tr("关闭")) } },
+            )
+        }
+        RowDivider()
+        // 译文出字方式：稳定（默认）/ 紧跟（用户 12-22：“可以，做两个模式用户可选择”）
+        val CO = com.offlinetranslator.app.media.CaptionOverlay
+        val paces = listOf(
+            Triple(CO.PACE_STEADY, tr("稳定"), tr("说完半句才出译文，出来的字基本不再改")),
+            Triple(CO.PACE_EAGER, tr("紧跟"), tr("刚听到就先翻出来，跟得更紧；最后淡色的几个字会边听边改")),
+        )
+        var pace by remember { mutableStateOf(if (CO.eagerOf(context)) CO.PACE_EAGER else CO.PACE_STEADY) }
+        var paceMenu by remember { mutableStateOf(false) }
+        SettingRow(
+            title = tr("译文出字方式"),
+            subtitle = tr("稳定：字不乱跳；紧跟：更接近同声传译，但淡色部分会变"),
+            onClick = { paceMenu = true },
+        ) {
+            Text(paces.first { it.first == pace }.second, color = AppColors.Primary, fontSize = AppType.body)
+        }
+        if (paceMenu) {
+            AlertDialog(
+                onDismissRequest = { paceMenu = false },
+                containerColor = AppColors.Surface,
+                titleContentColor = AppColors.Text,
+                textContentColor = AppColors.Text,
+                title = { Text(tr("译文出字方式")) },
+                text = {
+                    Column {
+                        paces.forEach { (k, name, note) ->
+                            val sel = k == pace
+                            Row(
+                                Modifier.fillMaxWidth().clickable {
+                                    paceMenu = false
+                                    pace = k
+                                    prefs.edit().putString(com.offlinetranslator.app.media.CaptionOverlay.KEY_PACE, k).apply()
+                                }.heightIn(min = 52.dp).padding(horizontal = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+                                    Text(name, color = if (sel) AppColors.Primary else AppColors.Text, fontSize = AppType.source)
+                                    Text(note, color = AppColors.TextDim, fontSize = AppType.caption)
+                                }
+                                if (sel) Icon(Icons.Outlined.Check, tr("已选择"), tint = AppColors.Primary)
+                            }
+                        }
+                    }
+                },
+                confirmButton = { TextButton(onClick = { paceMenu = false }) { Text(tr("关闭")) } },
             )
         }
     }

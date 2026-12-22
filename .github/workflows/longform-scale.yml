@@ -15,6 +15,7 @@ on:
       ref_run: { description: '沿用某次运行的参考译文（run id）', default: '' }
       run_from: { description: '沿用某次运行的识别+翻译结果（run id），不再重跑', default: '' }
       score_shards: { description: '打分分片数', default: '12' }
+      run_args: { description: 'run 额外参数（如 --asr-only --extra-win 10）', default: '' }
       only: { description: '只跑 id 匹配这个正则的测试流（如 ^lf-en-conv）；空为全部', default: '' }
 permissions: { contents: read }
 env:
@@ -100,7 +101,7 @@ jobs:
         timeout-minutes: 320
         run: |
           python3 tests/speech_e2e/longform_scale.py run --data data --models models --mt-cli build-host/mt_cli --mt-model hy18.gguf \
-            --vnx "$VNX" --langs en,zh --shard ${{ matrix.k }}/$SHARDS --limit $LIMIT --only="${{ inputs.only }}" --out run-${{ matrix.k }}.jsonl
+            --vnx "$VNX" --langs en,zh --shard ${{ matrix.k }}/$SHARDS --limit $LIMIT --only="${{ inputs.only }}" ${{ inputs.run_args }} --out run-${{ matrix.k }}.jsonl
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'lfrun-${{ matrix.k }}', path: 'run-${{ matrix.k }}.jsonl', retention-days: 30 }

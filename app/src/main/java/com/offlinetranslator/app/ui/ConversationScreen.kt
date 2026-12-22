@@ -1417,8 +1417,17 @@ private fun Bubble(
     val shape = if (mine) RoundedCornerShape(16.dp, 16.dp, 4.dp, 16.dp) else RoundedCornerShape(16.dp, 16.dp, 16.dp, 4.dp)
     // 译文里没翻的外语词后面加（词义）：只改显示（D-006H，见 ForeignGloss）
     val glossVersion by com.offlinetranslator.app.core.ForeignGloss.version.collectAsState()
-    val shownTranslation = remember(m.translation, m.fromLang, m.toLang, glossVersion) {
-        com.offlinetranslator.app.core.ForeignGloss.apply(m.translation, m.fromLang, m.toLang)
+    // 正文 + 还在说的草稿（R68）
+    val source = m.fullSource
+    val translation = m.fullTranslation
+    val shownTranslation = remember(translation, m.fromLang, m.toLang, glossVersion) {
+        com.offlinetranslator.app.core.ForeignGloss.apply(translation, m.fromLang, m.toLang)
+    }
+    // 长段话分成几小段，每段原文挨着自己的译文（R69）；只有一段时照旧
+    val paras = remember(m) { m.shownParas() }
+    val shownParas = remember(paras, m.fromLang, m.toLang, glossVersion) {
+        if (paras.size < 2) emptyList()
+        else paras.map { it.copy(translation = com.offlinetranslator.app.core.ForeignGloss.apply(it.translation, m.fromLang, m.toLang)) }
     }
     val canReplay = m.translation.isNotBlank() && !problem
     val canShow = status == "DONE" && m.translation.isNotBlank()
@@ -1428,7 +1437,7 @@ private fun Bubble(
     // 长文字稍微缩小字号、放宽行距，一屏能看完整句，不用来回滑
     // 按原文长度判断（翻译开始前就知道），不会在译文逐字出来的途中突然换字号
     val cjk = m.fromLang == Lang.ZH || m.fromLang == Lang.JA || m.fromLang == Lang.KO
-    val long = m.source.length > (if (cjk) 30 else 80)
+    val long = source.length > (if (cjk) 30 else 80)
 
     // 新气泡轻微弹性出现
     val scale = remember { androidx.compose.animation.core.Animatable(if (animateIn) 0.92f else 1f) }
@@ -1462,30 +1471,52 @@ private fun Bubble(
                 status == "RECOGNIZING" -> TypingDots(speakerColor, reduceMotion)
                 status == "UNCLEAR" -> ProblemLine(Icons.Filled.HearingDisabled, t.unclear)
                 status == "FAILED" -> ProblemLine(Icons.Filled.ErrorOutline, t.failed)
+                shownParas.isNotEmpty() -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    shownParas.forEachIndexed { i, p ->
+                        val faint = if (i == shownParas.lastIndex) m.faint else 0
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            if (mine) {
+                                Text(p.source, fontSize = AppType.source, lineHeight = 23.sp, fontWeight = FontWeight.Medium, color = AppColors.Text)
+                                if (p.translation.isNotBlank()) {
+                                    StreamingText(p.translation, AppType.body, 20.sp, FontWeight.Normal, AppColors.TextDim, !reduceMotion, faint)
+                                } else if (i == shownParas.lastIndex) {
+                                    TypingDots(AppColors.TextDim, reduceMotion, small = true)
+                                }
+                            } else {
+                                if (p.translation.isNotBlank()) {
+                                    StreamingText(p.translation, 22.sp, 30.sp, FontWeight.Bold, AppColors.Text, !reduceMotion, faint)
+                                } else if (i == shownParas.lastIndex) {
+                                    TypingDots(speakerColor, reduceMotion, small = true)
+                                }
+                                Text(p.source, fontSize = AppType.source, lineHeight = 22.sp, color = AppColors.TextDim)
+                            }
+                        }
+                    }
+                }
                 mine -> {
                     // 自己说的：原文为主，译文作为小字参考
-                    if (m.source.isNotBlank()) Text(
-                        m.source, fontSize = AppType.source, lineHeight = 23.sp,
+                    if (source.isNotBlank()) Text(
+                        source, fontSize = AppType.source, lineHeight = 23.sp,
                         fontWeight = FontWeight.Medium, color = AppColors.Text,
                     )
-                    if (m.translation.isNotBlank()) {
-                        StreamingText(shownTranslation, AppType.body, 20.sp, FontWeight.Normal, AppColors.TextDim, !reduceMotion)
+                    if (translation.isNotBlank()) {
+                        StreamingText(shownTranslation, AppType.body, 20.sp, FontWeight.Normal, AppColors.TextDim, !reduceMotion, m.faint)
                     } else if (status == "TRANSLATING") {
                         TypingDots(AppColors.TextDim, reduceMotion, small = true)
                     }
                 }
                 else -> {
                     // 对方说的：大字粗体译文
-                    if (m.translation.isNotBlank()) {
+                    if (translation.isNotBlank()) {
                         StreamingText(
                             shownTranslation, if (long) 22.sp else AppType.translation, if (long) 30.sp else 36.sp,
-                            FontWeight.Bold, AppColors.Text, !reduceMotion,
+                            FontWeight.Bold, AppColors.Text, !reduceMotion, m.faint,
                         )
                     } else {
                         TypingDots(speakerColor, reduceMotion)
                     }
-                    if (m.source.isNotBlank()) Text(
-                        m.source, fontSize = AppType.source, lineHeight = 22.sp, color = AppColors.TextDim,
+                    if (source.isNotBlank()) Text(
+                        source, fontSize = AppType.source, lineHeight = 22.sp, color = AppColors.TextDim,
                     )
                 }
             }
@@ -1594,6 +1625,8 @@ internal fun ConversationList(
 internal const val TAG_LIST = "conversation-list"
 /** 灰字气泡（停顿时先显示、还没确认说完）的不透明度 */
 internal const val PROVISIONAL_ALPHA = 0.5f
+/** 译文末尾还会变的那截（边说边出的草稿）的不透明度 */
+private const val FAINT_ALPHA = 0.6f
 /** 灰字变正式时加深用多久（毫秒）：够慢才不像闪了一下，又不拖沓 */
 internal const val PROVISIONAL_FADE_MS = 280
 internal fun bubbleTag(id: Long) = "bubble-$id"
@@ -1682,7 +1715,20 @@ private fun StreamingText(
     weight: FontWeight,
     color: Color,
     animate: Boolean,
+    /** 末尾多少个字符还会变（边说边出的草稿）：淡一些 */
+    faint: Int = 0,
 ) {
+    if (faint > 0 && text.isNotEmpty()) {
+        val cut = (text.length - faint).coerceAtLeast(0)
+        Text(
+            androidx.compose.ui.text.buildAnnotatedString {
+                append(text)
+                addStyle(androidx.compose.ui.text.SpanStyle(color = color.copy(alpha = color.alpha * FAINT_ALPHA)), cut, text.length)
+            },
+            fontSize = size, lineHeight = lineHeight, fontWeight = weight, color = color,
+        )
+        return
+    }
     Text(text, fontSize = size, lineHeight = lineHeight, fontWeight = weight, color = color)
 }
 
