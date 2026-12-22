@@ -101,15 +101,27 @@ def cmd_bench(a):
         base_tag = CTX_MODELS.get(tag, tag)
         use_ctx = tag in CTX_MODELS
         if base_tag in SHERPA:
-            rec = ac.build_recognizer(Path(a.sherpa_dir) / SHERPA[base_tag], lang, threads=a.threads)
+            rec0 = ac.build_recognizer(Path(a.sherpa_dir) / SHERPA[base_tag], lang, threads=a.threads)
+            cache = {"": rec0}
 
-            def run(s, ctx="", rec=rec):
-                # sherpa Qwen3：热词按英文逗号分隔；把上文按标点切成短语当热词（每条流单独给）
-                hw = ",".join(w for w in __import__("re").split(r"[，。！？、,.!?;；：:\s]+", ctx) if w)[:400] if ctx else None
-                st = rec.create_stream(hotwords=hw) if hw else rec.create_stream()
-                st.accept_waveform(SR, s)
-                rec.decode_stream(st)
-                return st.result.text
+            def rec_for(hw):
+                # sherpa 的 Qwen3 不支持每条流单独给热词（“Only transducer models support contextual biasing”），
+                # 只能建识别器时给 → 上文变了就重建一次（加载约 3 秒，只缓存最近一个）
+                if hw not in cache:
+                    import sherpa_onnx as so
+                    d = Path(a.sherpa_dir) / SHERPA[base_tag]
+                    tz = ac._f(d, "*tokenizer*.json", required=False) or ac._f(d, "*vocab.json")
+                    for k in [k for k in cache if k]:
+                        del cache[k]
+                    cache[hw] = so.OfflineRecognizer.from_qwen3_asr(
+                        conv_frontend=ac._f(d, "*conv*frontend*.onnx"), encoder=ac._f(d, "*encoder*.onnx"),
+                        decoder=ac._f(d, "*decoder*.onnx"), tokenizer=str(Path(tz).parent), num_threads=a.threads, hotwords=hw)
+                return cache[hw]
+
+            def run(s, ctx=""):
+                # 热词按英文逗号分隔：把上文按标点切成短语
+                hw = ",".join(w for w in __import__("re").split(r"[，。！？、,.!?;；：:\s]+", ctx) if w)[:400] if ctx else ""
+                return ac.decode(rec_for(hw), s)[0]
         else:
             m = Qwen3ASRModel.from_pretrained(MODELS[base_tag], dtype=torch.float32, device_map="cpu", max_inference_batch_size=1, max_new_tokens=256)
             ln = None if base_tag.endswith("auto") else LANG_NAME[lang]
