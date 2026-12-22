@@ -1,9 +1,10 @@
 langs=en
-label=d004e-scene
+label=d004e-nano
 shards=12
 limit_real=600
 comet=true
-conds=clean,near,far,phone_noecho,scene_near,scene_far
-mt_groups=clean,near far,phone_noecho scene_near,scene_far
-# 第三次（第二次为让修复包先打包取消）。D-004E 第 1 项（用户 12-21“抗噪音环境不能仅作近距离…公交车，火车站，地铁，机场，餐厅，商场”）：
-# App 现配置（≥30 dB VoxNexus，其余 Cohere 2.0，PR #74）补跑诊断线的距离/场景条件，对比 bench-d001q-usage / -scene（PR #54 配置，Unified）。
+quiet_sweep=1
+mt_groups=clean phone noisy
+asr_override=en:cohere2nano-en
+# D-004E：2B Cohere 在手机（arm64）上加载即崩，换 Nano（arm64 实测不崩，25 秒录音 0.7 秒）。
+# 两档英语都换 Nano + quiet_sweep（每段 VoxNexus 和 Nano 都识别）扫切换门槛，对比 d002e-final（Unified）和 d002e-cohere（2B）。

@@ -59,12 +59,14 @@ def model_url(name):
 M_PK_UNIFIED_EN = "pk-unified-en"
 # D-002E 再换：抗噪 / 高质量档英语都用 Cohere Transcribe 2.0（App: ModelCatalog.ASR_EN_COHERE = 阿拉伯语同一份文件，language="en"；
 # 没下载时 App 退回 Unified）。注意这里没做 App 的 CohereCap 截断重解，量出来的 Cohere 只会比 App 差不会更好。
+# 12-22 真机闪退：2B 包的 4 位权重（MatMulNBits）在 arm64 上 ORT 1.28.2 预打包时崩（cohere-arm.yml 复现），
+# App 已用 EN_USE_COHERE=false 退回 Unified → 这里两档英语跟着退回 Unified。Nano 包（cohere2nano-en）arm64 不崩，是下一个候选。
 M_COHERE2_EN = "cohere2-en"
 M_HAAS15_JA = "haas15-ja"   # D-013L 日语换 HAAS v1.5（App: ModelCatalog.ASR_JA_HAAS15，model-mirror 转存）
 ASR_PACKS = {
-    "standard": {"zh": M_SENSEVOICE, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
+    "standard": {"zh": M_SENSEVOICE, "en": M_PK_UNIFIED_EN, "ja": M_HAAS15_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
                  "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": M_ZIP_TH},
-    "high": {"zh": M_QWEN3_ASR, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
+    "high": {"zh": M_QWEN3_ASR, "en": M_PK_UNIFIED_EN, "ja": M_HAAS15_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
              "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": M_ZIP_TH},
 }
 # 实验用：E2E_ASR_OVERRIDE="lo:omni300-laoft,…" 临时把某语言两档识别换成 speech-e2e release 里的候选包
@@ -85,7 +87,9 @@ NEMO_HF_CANDS = {"pk-unified-en", "pk-unified-hw-en", "haas15-ja"}   # HF 候选
 NEMO_FEAT128 = {"haas15-ja"}   # 128 维梅尔特征（App: ModelCatalog.ASR_JA_HAAS15 的 featureDim）
 # D-002E 候选：Cohere Transcribe 2.0（2B，App 阿拉伯语同一份 sherpa int8）。hims 真人 1000 句 13.9/20.6/32.9 vs Unified 15.8/27.9/41.3
 HF_CANDS["cohere2-en"] = "sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8"
-COHERE_HF_CANDS = {"cohere2-en"}
+# D-004E 候选：Cohere 2.0 Nano（450M，Sporer 转的 sherpa int8，arm64 不崩；hims 六语线 14.9/25.6/38.3 vs Unified 15.8/27.5/41.2）
+HF_CANDS["cohere2nano-en"] = "Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8"
+COHERE_HF_CANDS = {"cohere2-en", "cohere2nano-en"}
 HF_INC_COHERE = [r"^encoder\.onnx(\.data)?$", r"^decoder\.onnx(\.data)?$", r"tokens\.txt$"]
 HF_INC = [r"^encoder.*\.onnx$", r"^decoder.*\.onnx$", r"^joiner.*\.onnx$", r"tokens\.txt$"]
 
