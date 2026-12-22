@@ -113,7 +113,7 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
         ).apply {
             gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             horizontalMargin = 0.03f
-            y = prefs.getInt(KEY_Y, dp(110f).toInt())
+            y = yFor(prefs.getInt(KEY_Y, dp(110f).toInt()))
             title = tr("实时字幕")
         }
         // 上下拖动
@@ -123,16 +123,52 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> { downY = e.rawY; startY = params.y; true }
                 MotionEvent.ACTION_MOVE -> {
-                    params.y = (startY - (e.rawY - downY)).toInt().coerceAtLeast(0)
+                    params.y = clampY(startY - (e.rawY - downY).toInt(), r)
                     runCatching { wm.updateViewLayout(r, params) }; true
                 }
-                MotionEvent.ACTION_UP -> { prefs.edit().putInt(KEY_Y, params.y).apply(); true }
+                // 记成占屏幕高度的比例：横屏、竖屏换来换去都还在屏幕里同样的位置
+                MotionEvent.ACTION_UP -> { prefs.edit().putFloat(KEY_Y_FRAC, params.y.toFloat() / screenH()).apply(); true }
                 else -> false
             }
         }
         val ok = runCatching { wm.addView(r, params) }.isSuccess
-        if (ok) { root = r; render(CaptionEngine.View(status = tr("正在听…"))) }
+        if (ok) {
+            root = r; render(CaptionEngine.View(status = tr("正在听…")))
+            ctx.registerComponentCallbacks(rotation)
+        }
         return ok
+    }
+
+    /** 屏幕高度（横屏时变矮） */
+    private fun screenH(): Int =
+        if (Build.VERSION.SDK_INT >= 30) wm.currentWindowMetrics.bounds.height() else ctx.resources.displayMetrics.heightPixels
+
+    /** 离底边的距离：按存的比例算，并保证整个字幕框在屏幕里（用户 12-22：横屏看视频找不到字幕，竖屏拖到上面后横屏就跑出屏幕了） */
+    private fun yFor(default: Int): Int {
+        val h = screenH()
+        val frac = prefs.getFloat(KEY_Y_FRAC, -1f)
+        val y = if (frac >= 0f) (frac * h).toInt() else default
+        return clampY(y, root)
+    }
+
+    private fun clampY(y: Int, v: View?): Int {
+        val boxH = v?.height?.takeIf { it > 0 } ?: (screenH() / 6)
+        return y.coerceIn(0, maxOf(0, screenH() - boxH - screenH() / 20))
+    }
+
+    /** 转屏：按比例重新放好位置 */
+    private val rotation = object : android.content.ComponentCallbacks {
+        override fun onConfigurationChanged(c: android.content.res.Configuration) {
+            val r = root ?: return
+            // 等新的屏幕尺寸生效再算
+            main.postDelayed({
+                if (root === r) {
+                    params.y = yFor(params.y)
+                    runCatching { wm.updateViewLayout(r, params) }
+                }
+            }, 300)
+        }
+        override fun onLowMemory() {}
     }
 
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
@@ -224,12 +260,15 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
         main.removeCallbacks(flush); pending = null
         val r = root ?: return
         root = null
+        runCatching { ctx.unregisterComponentCallbacks(rotation) }
         runCatching { wm.removeView(r) }
     }
 
     companion object {
         const val PREFS = "caption-overlay"
         const val KEY_Y = "y"
+        /** 离底边的距离占屏幕高度的比例（替代按像素存的 KEY_Y，转屏不跑出屏幕） */
+        const val KEY_Y_FRAC = "yFrac"
         const val KEY_SIZE = "textSize"
         const val KEY_BG = "bgAlpha"
         /** 显示方式：tr 只译文（默认）/ src 只原文 / both 两个一起 */

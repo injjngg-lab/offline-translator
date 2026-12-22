@@ -215,7 +215,7 @@ class CaptionEngine(
         lastSpeculated = stable
         scope.launch {
             try {
-                val out = runCatching { controller.translateDetached(stable, spoken, target) { } }.getOrNull()
+                val out = runCatching { controller.translateLive(stable, spoken, target) { } }.getOrNull()
                 val v = _view.value
                 // 还是同一段（灰字开头没变）才显示
                 if (!out.isNullOrBlank() && v.grayStable.startsWith(stable)) _view.value = v.copy(grayTranslation = out)
@@ -312,7 +312,7 @@ class CaptionEngine(
             val i = ls.indexOfLast { it.original == text && !it.done }
             if (i < 0 || i < ls.size - 1) { skipped++; update(text) { it.copy(done = true) }; return@withLock "" }
             runCatching {
-            controller.translateDetached(text, spoken, target) { part ->
+            controller.translateLive(text, spoken, target) { part ->
                 // 先翻的临时译文比刚流出来的开头长：先留着，正式译文追上了再换（不闪）
                 update(text) { if (part.length >= it.translation.length) it.copy(translation = part) else it }
             }
