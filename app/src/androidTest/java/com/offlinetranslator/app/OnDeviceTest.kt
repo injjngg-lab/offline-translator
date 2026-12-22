@@ -481,7 +481,7 @@ class OnDeviceTest {
                 sc.onActivity { app.controller.toggle(Side.ME) }
                 Thread.sleep(6000)
                 val st = app.controller.state.value
-                log("MIC auto=$auto activeSide=${st.activeSide} autoListening=${st.autoListening} level=${st.level} notice=${st.notice}")
+                log("MIC auto=$auto activeSide=${st.activeSide} autoListening=${st.autoListening} level=${app.controller.level.value} notice=${st.notice}")
                 sc.onActivity { assertTrue(!it.isFinishing); app.controller.stopListening() }
                 Thread.sleep(1000)
             }
@@ -634,7 +634,9 @@ class OnDeviceTest {
             val det = ModelCatalog.OCR_DET
             val rec = ModelCatalog.OCR_REC_PACKS.first { it.id == com.offlinetranslator.app.ocr.OcrEngine.recPackFor(lang) }
             assertTrue("CI 没有放好拍照翻译模型 ${det.id}/${rec.id}", app.models.isInstalled(det) && app.models.isInstalled(rec))
-            com.offlinetranslator.app.ocr.OcrEngine(app.models.dirOf(det), app.models.dirOf(rec), 4).use { eng ->
+            val alt = ModelCatalog.ocrPacksFor(lang).getOrNull(2)
+            assertTrue("CI 没有放好拍照翻译模型 ${alt?.id}", alt == null || app.models.isInstalled(alt))
+            com.offlinetranslator.app.ocr.OcrEngine(app.models.dirOf(det), app.models.dirOf(rec), 4, altDir = alt?.let { app.models.dirOf(it) }).use { eng ->
                 assertTrue("文字识别模型加载失败", eng.ok)
                 val out = eng.recognize(page(lines))
                 val blocks = com.offlinetranslator.app.ocr.OcrLayout.blocks(out.map { it.quad }, out.map { it.text })
@@ -647,6 +649,9 @@ class OnDeviceTest {
         run(Lang.ZH, listOf("宫保鸡丁 38元", "麻婆豆腐 26元", "本合同自双方签字之日起生效"), listOf("宫保鸡丁", "麻婆豆腐", "38", "合同"))
         run(Lang.EN, listOf("Grilled Salmon  $24.50", "Caesar Salad  $12.00", "This Agreement is effective"), listOf("Grilled Salmon", "24.50", "Agreement"))
         run(Lang.TH, listOf("ข้าวผัดกุ้ง 60 บาท", "ต้มยำกุ้ง 120 บาท"), listOf("ข้าวผัดกุ้ง", "120"))
+        // D-003P：韩文、越南文也是两个识别模型配对（Qota / VieSVTR）
+        run(Lang.KO, listOf("김치찌개 9,000원", "불고기 15,000원"), listOf("김치찌개", "불고기"))
+        run(Lang.VI, listOf("Phở bò tái 50.000đ", "Bánh mì thịt 25.000đ"), listOf("Phở bò", "Bánh mì"))
     }
 
     /** 各种界面状态截图，CI 收集后上传，用来检查界面效果 */

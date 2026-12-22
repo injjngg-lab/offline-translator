@@ -1,11 +1,16 @@
 # 模型包 id <TAB> 下载地址。App 的 ModelCatalog（标准档 allPacks）必须与此一致（单元测试会检查），自动化测试也从这里下载。
-# 高质量档的大模型（几百 MB 起）、可选的泰语 MMS 朗读包（tts-th-mms）和阿拉伯语识别 Cohere 2.0（asr-ar-cohere2，2.2 GB）不放进 CI。
+# 高质量档的大模型（几百 MB 起）、可选的泰语 MMS 朗读包（tts-th-mms）和阿拉伯语识别 Cohere 2.0（asr-ar-cohere2，2.2 GB；D-014L 起韩/越吵时也用）不放进 CI；英语/韩语抗噪 Cohere Nano（asr-cohere2-nano，0.5 GB）放进（D-004E 模拟器测英语吵时）。
 # 可选第三列 = 测试替身地址：正式文件还没传到发布页时 prepare_models.sh 先下替身（存成正式文件名，并留 .fallback 标记、每次打印警告）。
 # 正式文件传好后删掉第三列（清单一变，CI 的模型缓存就会重新下载）。
 vad	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx
 asr-sensevoice	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2
 asr-en-voxnexus	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/voxnexus-asr-en-24m.tar.bz2
 asr-en-parakeet-unified	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8.tar.bz2
+asr-cohere2-nano	https://huggingface.co/Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8/resolve/main/encoder.onnx
+asr-cohere2-nano	https://huggingface.co/Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8/resolve/main/encoder.onnx.data
+asr-cohere2-nano	https://huggingface.co/Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8/resolve/main/decoder.onnx
+asr-cohere2-nano	https://huggingface.co/Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8/resolve/main/decoder.onnx.data
+asr-cohere2-nano	https://huggingface.co/Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8/resolve/main/tokens.txt
 asr-ja-haas15	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/sherpa-onnx-nemo-haas-ja-v1.5-int8.tar.bz2
 asr-vi-30m	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-zipformer-vi-30M-int8-2026-02-09.tar.bz2
 asr-th	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-zipformer-thai-2024-06-20.tar.bz2
@@ -26,6 +31,9 @@ mt-vnx-base	https://github.com/injjngg-lab/offline-translator/releases/download/
 ocr-det-v6s	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/ocr-det-v6s.tar.bz2
 ocr-rec-v6	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/ocr-rec-v6.tar.bz2
 ocr-rec-th	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/ocr-rec-th.tar.bz2
+ocr-rec-th2	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/ocr-rec-th2.tar.bz2
+ocr-rec-ko2	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/ocr-rec-ko2.tar.bz2
+ocr-rec-vi2	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/ocr-rec-vi2.tar.bz2
 ocr-rec-ko	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/ocr-rec-ko.tar.bz2
 ocr-rec-hi	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/ocr-rec-hi.tar.bz2
 ocr-rec-lo	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/ocr-rec-lo.tar.bz2

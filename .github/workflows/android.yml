@@ -191,7 +191,7 @@ jobs:
         run: rm -rf models/asr-th && df -h /
       - run: ./scripts/fetch-deps.sh
       - name: 编译模拟器版（x86_64）
-        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest -Pabis=x86_64
+        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest assembleRelease -Pabis=x86_64
       - name: 在模拟器上运行
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -200,7 +200,7 @@ jobs:
           arch: x86_64
           cores: 4
           ram-size: 6144M
-          disk-size: 15G  # D-013L 日语 HAAS v1.5（约 870 MB，比 v1.0 大约 210 MB，两份）。D-002E 加英语 Parakeet Unified 0.6B（632 MB，两份）。模型推到 /data/local/tmp 再复制进 App 目录，要放两份（日语 HAAS 约 660MB；D-010L 加了 VoxNexus 翻译+英语识别后 9G 不够；1ma9h8 又加中文/泰语打分模型 130 MB）
+          disk-size: 16G  # D-004E 加英语 Cohere Nano（518 MB，两份）。D-013L 日语 HAAS v1.5（约 870 MB，比 v1.0 大约 210 MB，两份）。D-002E 加英语 Parakeet Unified 0.6B（632 MB，两份）。模型推到 /data/local/tmp 再复制进 App 目录，要放两份（日语 HAAS 约 660MB；D-010L 加了 VoxNexus 翻译+英语识别后 9G 不够；1ma9h8 又加中文/泰语打分模型 130 MB）
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
@@ -212,6 +212,9 @@ jobs:
           path: |
             device-test.txt
             device-log.txt
+            release-smoke.json
+            release-smoke.txt
+            release-smoke-log.txt
             shots/*.png
       - name: 截图上传到 ci-screenshots 发布页（方便查看界面）
         if: always()

@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
@@ -99,7 +100,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -146,6 +149,11 @@ import com.offlinetranslator.app.core.Message
 import com.offlinetranslator.app.core.Side
 import com.offlinetranslator.app.core.UiState
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.sqrt
@@ -170,7 +178,16 @@ fun ConversationScreen(
     onOpenFile: () -> Unit = {},
     onOpenCaption: () -> Unit = {},
 ) {
-    val state by controller.state.collectAsState()
+    // 整页只看“不含气泡”的那部分状态（R66 第二轮）：逐字译文每 50 ms 更新一次气泡列表，
+    // 以前整页都跟着重组；现在气泡只在列表里读（LiveConversationList），整页只在按钮/提示等变化时重组
+    val state by remember(controller) {
+        controller.state.map { it.chrome() }.distinctUntilChanged()
+    }.collectAsState(controller.state.value.chrome())
+    val noMessages by remember(controller) {
+        controller.state.map { it.messages.isEmpty() }.distinctUntilChanged()
+    }.collectAsState(controller.state.value.messages.isEmpty())
+    // 整页根部每次重组记一次（R66 流畅度回归测试 SmoothnessTest 用：音量变化不许让整页重组）
+    SideEffect { RecomposeProbe.conversationRoot++ }
     var myLang by remember { mutableStateOf(controller.settings.myLang) }
     var partnerLang by remember { mutableStateOf(controller.settings.partnerLang) }
     var flip by remember { mutableStateOf(controller.settings.flipPartner) }
@@ -246,30 +263,32 @@ fun ConversationScreen(
         lastListenKey[0] = listenKey
     }
 
-    // ---- 触感：某条消息变为完成一次轻震；出错/没听清双震 ----
-    val statusMemo = remember { HashMap<Long, String>().apply { state.messages.forEach { put(it.id, it.status.name) } } }
-    LaunchedEffect(state.messages) {
-        var done = false
-        var failed = false
-        for (m in state.messages) {
-            val now = m.status.name
-            val prev = statusMemo.put(m.id, now)
-            if (prev != null && prev != now) when (now) {
-                "DONE" -> done = true
-                "FAILED", "UNCLEAR" -> failed = true
+    // ---- 触感：某条消息变为完成一次轻震；出错/没听清双震（在协程里看状态，不让整页跟着重组） ----
+    LaunchedEffect(controller) {
+        val statusMemo = HashMap<Long, String>().apply { controller.state.value.messages.forEach { put(it.id, it.status.name) } }
+        controller.state.map { it.messages }.distinctUntilChanged().collect { messages ->
+            var done = false
+            var failed = false
+            for (m in messages) {
+                val now = m.status.name
+                val prev = statusMemo.put(m.id, now)
+                if (prev != null && prev != now) when (now) {
+                    "DONE" -> done = true
+                    "FAILED", "UNCLEAR" -> failed = true
+                }
             }
+            if (statusMemo.size > 400) {
+                val alive = messages.mapTo(HashSet()) { it.id }
+                statusMemo.keys.retainAll(alive)
+            }
+            if (failed) haptics.error() else if (done) haptics.done()
         }
-        if (statusMemo.size > 400) {
-            val alive = state.messages.mapTo(HashSet()) { it.id }
-            statusMemo.keys.retainAll(alive)
-        }
-        if (failed) haptics.error() else if (done) haptics.done()
     }
 
     // ---- 首次进入：一次性提示气泡（自动模式） ----
     val hints = remember { context.getSharedPreferences("ui_hints", Context.MODE_PRIVATE) }
     var coachPending by remember { mutableStateOf(!hints.getBoolean(HINT_AUTO_COACH, false)) }
-    val showCoach = coachPending && autoOn && listenKey == null && state.messages.isEmpty()
+    val showCoach = coachPending && autoOn && listenKey == null && noMessages
     LaunchedEffect(showCoach) {
         if (showCoach) {
             hints.edit().putBoolean(HINT_AUTO_COACH, true).apply()
@@ -280,7 +299,7 @@ fun ConversationScreen(
     LaunchedEffect(listenKey) { if (listenKey != null) coachPending = false }
     // R54 + 第 14 条（用户不懂技术，必要时给说明）：第一次用按住说话时提示一次怎么用，按过一次就不再出现
     var holdCoachPending by remember { mutableStateOf(!hints.getBoolean(HINT_HOLD_COACH, false)) }
-    val showHoldCoach = holdCoachPending && !autoOn && listenKey == null && state.messages.isEmpty()
+    val showHoldCoach = holdCoachPending && !autoOn && listenKey == null && noMessages
     LaunchedEffect(listenKey) {
         if (listenKey != null && holdCoachPending) {
             holdCoachPending = false
@@ -325,7 +344,10 @@ fun ConversationScreen(
     }
 
     val quickTools = remember { QuickTools(onType = { typeWith = "" }, onPhrases = { phrasesOpen = true }) }
-    CompositionLocalProvider(LocalEditSource provides { m: Message -> editFor = m }, LocalQuickTools provides quickTools) {
+    CompositionLocalProvider(
+        LocalEditSource provides { m: Message -> editFor = m }, LocalQuickTools provides quickTools,
+        LocalMicLevel provides controller.level, LocalUiFlow provides controller.state,
+    ) {
     Box(Modifier.fillMaxSize().background(AppColors.Background)) {
         if (!flip) {
             // 自己用：对话记录占满整屏，底部一条操作栏（自动模式一个按钮，轮流模式两个并排按钮）
@@ -403,14 +425,7 @@ fun ConversationScreen(
         }
     }
 
-    cardFor?.let { m ->
-        val live = state.messages.firstOrNull { it.id == m.id } ?: m
-        ShowCardDialog(
-            message = live, flip = flip,
-            onReplay = { controller.replay(live) },
-            onDismiss = { cardFor = null },
-        )
-    }
+    cardFor?.let { m -> LiveShowCard(controller, m, flip, onDismiss = { cardFor = null }) }
     typeWith?.let { initial ->
         LaunchedEffect(Unit) { controller.prepareTyping() }
         TextInputDialog(
@@ -439,6 +454,82 @@ fun ConversationScreen(
         )
     }
     }
+}
+
+/**
+ * 麦克风音量（R66 流畅度）：由对话页顶层提供，只给按钮光圈在绘制阶段读。
+ * 以前音量放在整页共用的 UiState 里，正在听时整页每秒重组约 30 次。
+ */
+internal val LocalMicLevel = staticCompositionLocalOf<StateFlow<Float>> { MutableStateFlow(0f) }
+
+/** 对话状态整条流（R66）：只给气泡列表、全屏卡片等真正要看气泡的地方读 */
+internal val LocalUiFlow = staticCompositionLocalOf<StateFlow<UiState>> { MutableStateFlow(UiState()) }
+
+/** 整页看的状态：去掉气泡（气泡逐字更新时整页不用跟着重组） */
+internal fun UiState.chrome(): UiState = if (messages.isEmpty() && preview == null) this else copy(messages = emptyList(), preview = null)
+
+/** 有没有要画的气泡（只在有无变化时重组，不随逐字更新） */
+@Composable
+private fun rememberHasShown(): Boolean {
+    val flow = LocalUiFlow.current
+    val has by remember(flow) { flow.map { it.shown.isNotEmpty() }.distinctUntilChanged() }
+        .collectAsState(flow.value.shown.isNotEmpty())
+    return has
+}
+
+/** 自己看气泡的对话列表：逐字更新只重组这里（和变了的那个气泡），不重组整页 */
+@Composable
+private fun LiveConversationList(
+    viewer: Side,
+    lang: Lang,
+    forUser: Boolean,
+    reduceMotion: Boolean,
+    listenKey: Any?,
+    verticalPadding: androidx.compose.ui.unit.Dp,
+    onReplay: (Message) -> Unit,
+    onShowCard: (Message) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val ui by LocalUiFlow.current.collectAsState()
+    ConversationList(
+        messages = ui.shown, viewer = viewer, lang = lang, forUser = forUser,
+        reduceMotion = reduceMotion, listenKey = listenKey, verticalPadding = verticalPadding,
+        onReplay = onReplay, onShowCard = onShowCard, modifier = modifier,
+    )
+}
+
+/** 全屏给对方看：跟着这条消息的最新内容（译文还在出时也跟着变） */
+@Composable
+private fun LiveShowCard(controller: ConversationController, m: Message, flip: Boolean, onDismiss: () -> Unit) {
+    val ui by controller.state.collectAsState()
+    val live = ui.messages.firstOrNull { it.id == m.id } ?: m
+    ShowCardDialog(message = live, flip = flip, onReplay = { controller.replay(live) }, onDismiss = onDismiss)
+}
+
+/** 重组计数（只给测试看；一次自增，没有额外开销） */
+internal object RecomposeProbe {
+    @Volatile var conversationRoot = 0
+}
+
+/** 音量（RMS，约 0~0.3）映射到 0~1，开根号让小声也有反馈 */
+internal fun micAmp(level: Float): Float = ((sqrt(level.coerceAtLeast(0f)) - 0.05f) * 2.6f).coerceIn(0f, 1f)
+
+/**
+ * 跟着音量平滑变化的 0~1 幅度（110 ms 线性过渡，同原来的 animateFloatAsState）。
+ * 返回的 State 只应在绘制阶段（drawBehind / Canvas）读：音量变化只重画光圈，不重组任何界面。
+ */
+@Composable
+internal fun rememberMicAmp(active: Boolean): State<Float> {
+    val flow = LocalMicLevel.current
+    val anim = remember { Animatable(0f) }
+    LaunchedEffect(flow, active) {
+        if (!active) {
+            anim.animateTo(0f, tween(110, easing = LinearEasing))
+        } else {
+            flow.collectLatest { lv -> anim.animateTo(micAmp(lv), tween(110, easing = LinearEasing)) }
+        }
+    }
+    return anim.asState()
 }
 
 /** 气泡长按菜单里“改原文”用（J6）：由对话页顶层提供，打开改字对话框 */
@@ -792,7 +883,7 @@ private fun SoloLayout(
             FallbackBanner(onClick = onRetryMt)
         }
         Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) {
-            Crossfade(state.shown.isEmpty(), animationSpec = tween(AppMotion.ENTER_MS), label = "soloEmpty") { empty ->
+            Crossfade(!rememberHasShown(), animationSpec = tween(AppMotion.ENTER_MS), label = "soloEmpty") { empty ->
                 if (empty) {
                     androidx.compose.foundation.layout.BoxWithConstraints(
                         Modifier.fillMaxSize().clipToBounds(), contentAlignment = Alignment.Center,
@@ -804,8 +895,8 @@ private fun SoloLayout(
                         )
                     }
                 } else {
-                    ConversationList(
-                        messages = state.shown, viewer = Side.ME, lang = myLang, forUser = true,
+                    LiveConversationList(
+                        viewer = Side.ME, lang = myLang, forUser = true,
                         reduceMotion = reduceMotion, listenKey = listenKey, verticalPadding = 12.dp,
                         onReplay = onReplay, onShowCard = onShowCard, modifier = Modifier.fillMaxSize(),
                     )
@@ -846,7 +937,7 @@ private fun SoloLayout(
                 }
                 MicWithTools(show = true) {
                     MicButton(
-                        state = micState, hearing = state.hearingSpeech, level = state.level,
+                        state = micState, hearing = state.hearingSpeech,
                         accent = AppColors.Me, reduceMotion = reduceMotion,
                         description = when (micState) {
                             MicState.SPEAKING -> tr("停止朗读并开始说话")
@@ -936,8 +1027,8 @@ private fun SideMicPill(
     val accent = if (side == Side.ME) AppColors.Me else AppColors.Partner
     val listening = state.activeSide == side
     val speaking = state.speaking && state.activeSide == side
-    val amp = if (listening && !speaking) ((sqrt(state.level.coerceAtLeast(0f)) - 0.05f) * 2.6f).coerceIn(0f, 1f) else 0f
-    val ampSmooth by animateFloatAsState(amp, tween(110, easing = LinearEasing), label = "pillAmp")
+    // 只在绘制阶段读（R66）：音量变化只重画发光边，不重组按钮
+    val ampSmooth = rememberMicAmp(listening && !speaking)
     val active = listening || speaking
     val bg by animateColorAsState(if (active) accent else accent.copy(alpha = 0.12f).compositeOver(AppColors.Surface),
         tween(AppMotion.ENTER_MS), label = "pillBg")
@@ -962,9 +1053,10 @@ private fun SideMicPill(
             .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
             .drawBehind {
                 if (active && !reduceMotion) {
-                    val grow = 6.dp.toPx() * ampSmooth
+                    val a = ampSmooth.value
+                    val grow = 6.dp.toPx() * a
                     drawRoundRect(
-                        accent.copy(alpha = 0.25f * ampSmooth),
+                        accent.copy(alpha = 0.25f * a),
                         topLeft = Offset(-grow, -grow),
                         size = androidx.compose.ui.geometry.Size(size.width + 2 * grow, size.height + 2 * grow),
                         cornerRadius = androidx.compose.ui.geometry.CornerRadius(36.dp.toPx() + grow),
@@ -1068,7 +1160,7 @@ private fun Pane(
                 Text(lang.nativeName, fontSize = AppType.body, color = AppColors.TextDim, fontWeight = FontWeight.Medium)
             }
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                Crossfade(state.shown.isEmpty(), animationSpec = tween(AppMotion.ENTER_MS), label = "empty") { empty ->
+                Crossfade(!rememberHasShown(), animationSpec = tween(AppMotion.ENTER_MS), label = "empty") { empty ->
                     if (empty) {
                         // 小屏或半屏很矮时逐级精简说明，绝不和下方按钮文字重叠
                         androidx.compose.foundation.layout.BoxWithConstraints(
@@ -1081,8 +1173,8 @@ private fun Pane(
                             )
                         }
                     } else {
-                        ConversationList(
-                            messages = state.shown, viewer = side, lang = lang, forUser = side == Side.ME,
+                        LiveConversationList(
+                            viewer = side, lang = lang, forUser = side == Side.ME,
                             reduceMotion = reduceMotion, listenKey = listenKey, verticalPadding = 8.dp,
                             onReplay = onReplay, onShowCard = onShowCard, modifier = Modifier.fillMaxSize(),
                         )
@@ -1121,7 +1213,7 @@ private fun Pane(
                 // 我这半屏的大按钮两边是“打字”“常用句”；倒过来给对方看的那半屏不放
                 MicWithTools(show = side == Side.ME && !rotated) {
                     MicButton(
-                        state = micState, hearing = state.hearingSpeech, level = state.level,
+                        state = micState, hearing = state.hearingSpeech,
                         accent = accent, reduceMotion = reduceMotion,
                         description = when (micState) {
                             MicState.SPEAKING -> tr("停止朗读并开始说话")
@@ -1244,13 +1336,12 @@ private fun SpeakChip(on: Boolean, onToggle: () -> Unit) {
 
 // ============================== 主按钮 ==============================
 
-private enum class MicState { IDLE, LISTENING, SPEAKING }
+internal enum class MicState { IDLE, LISTENING, SPEAKING }
 
 @Composable
-private fun MicButton(
+internal fun MicButton(
     state: MicState,
     hearing: Boolean,
-    level: Float,
     accent: Color,
     reduceMotion: Boolean,
     description: String,
@@ -1258,9 +1349,8 @@ private fun MicButton(
     onPressStart: (() -> Boolean)? = null,
     onPressEnd: ((Long) -> Unit)? = null,
 ) {
-    // 音量（RMS，约 0~0.3）映射到 0~1，开根号让小声也有反馈
-    val amp = if (state == MicState.LISTENING) ((sqrt(level.coerceAtLeast(0f)) - 0.05f) * 2.6f).coerceIn(0f, 1f) else 0f
-    val ampSmooth by animateFloatAsState(amp, tween(110, easing = LinearEasing), label = "amp")
+    // 音量只在下面 Canvas 的绘制阶段读（R66）：声波环跟着变，按钮本身不重组
+    val ampState = rememberMicAmp(state == MicState.LISTENING)
 
     // 待命呼吸 / 朗读脉动 共用一个无限动画；减少动态效果时不动
     val phase: State<Float> = if (reduceMotion || state == MicState.LISTENING) {
@@ -1277,7 +1367,6 @@ private fun MicButton(
         )
     }
     val hearingState = rememberUpdatedState(hearing)
-    val ampState = rememberUpdatedState(ampSmooth)
 
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()

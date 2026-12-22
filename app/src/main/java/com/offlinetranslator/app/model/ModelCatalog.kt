@@ -229,6 +229,50 @@ object ModelCatalog {
     val ASR_EN_COHERE: ModelPack get() = ASR_AR_COHERE
 
     /**
+     * D-014L 韩语 / 越南语：同一份 Cohere 2.0（language 按语言传）。hims 真人同子集（run 50931485330 / 50857303134）干净/外放/嘈杂：
+     * 韩语 SenseVoice 8.9/21.3/34.3% → Cohere 5.5/10.8/23.4%（实时率 0.034 → 0.23）；
+     * 越南语 Zipformer 10.3/21.4/34.8% → Cohere 10.8/13.1/26.0%。但 2B 包在手机上会崩（见下），没接。
+     */
+    // 12-22 英语线 arm64 复现：sakurasui 2B 包一加载就崩（ORT 1.28.2 MatMulNBits 4 位预打包），Nano 包不崩
+    // → 韩语只用 Nano，越南语暂不换（Nano 越南语外放/嘈杂只好 1–3 点）。
+
+    /**
+     * D-014L 韩语标准档吵时：Cohere Transcribe 2.0 Nano（450M int8，Sporer 转的 sherpa v1 接口包，文件名同大模型）。
+     * hims 真人韩语 6.7/16.3/30.4%（SenseVoice 8.9/21.3/34.3%），实时率 0.06（SenseVoice 0.034）；安静时仍用 SenseVoice（[KO_FAST_MIN_SNR_DB]）。
+     */
+    private const val HF_COHERE2_NANO = "https://huggingface.co/Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8/resolve/main/"
+    val ASR_KO_COHERE_NANO = ModelPack(
+        "asr-cohere2-nano", trKey("语音识别：英语 / 韩语 · 抗噪（Cohere Transcribe 2.0 Nano）"), 520,
+        listOf("encoder.onnx", "encoder.onnx.data", "decoder.onnx", "decoder.onnx.data", "tokens.txt")
+            .map { RemoteFile(HF_COHERE2_NANO + it, false, it) },
+        noteZh = trKey("模型许可 Apache-2.0（CohereLabs/cohere-transcribe-2.0-nano，sherpa 格式由 Sporer 转换）"),
+    )
+
+    /** D-014L：韩语标准档估出信噪比不低于它用 SenseVoice（快），更吵或估不出用 [ASR_KO_COHERE_NANO]；和 app_chain.KO_FAST_MIN_SNR_DB 一致 */
+    const val KO_FAST_MIN_SNR_DB = 30.0
+
+
+    /**
+     * D-014L：这种语言这一档在吵时改用的识别模型（主模型 [primary] 是快模型时），没有就 null。
+     * 韩语标准档 SenseVoice → Nano。英语另有 [noisyEnPack]。
+     */
+    fun noisyAsrPackFor(lang: Lang, tier: QualityTier, primary: ModelPack): ModelPack? = when {
+        lang == Lang.KO && tier == QualityTier.STANDARD && primary.id == ASR_SENSEVOICE.id -> ASR_KO_COHERE_NANO
+        else -> null
+    }
+
+    /** [noisyAsrPackFor] 的门槛（dB） */
+    @Suppress("UNUSED_PARAMETER")
+    fun fastMinSnrDb(lang: Lang): Double = KO_FAST_MIN_SNR_DB
+
+    /**
+     * D-004E 英语吵时 / 高质量档的兜底：和韩语同一份 Nano（[ASR_KO_COHERE_NANO]，language 按语言传，不重复下载）。
+     * 英语平时用 2B（[ASR_EN_COHERE]）；2B 在这台手机加载崩过（[cohere2bBroken]）或没下载时用它。
+     * hims 真人 1000 句 安静/外放/嘈杂 14.9/25.6/38.3%（Unified 15.8/27.5/41.2%）；整链路 d004e-nano ≥30 dB 切 14.7/25.6/36.3。
+     */
+    val ASR_EN_COHERE_NANO: ModelPack get() = ASR_KO_COHERE_NANO
+
+    /**
      * 老挝语（两档相同）：直接用泰语 Zipformer（[ASR_TH_ZIP]），输出泰文。按“识别后翻译出来对不对”实测（FLEURS 老挝语 20 句，
      * Hy-MT3-1.8B 翻成中/英 COMET）：泰语 Zipformer 66.1/71.3，远好于 Dolphin small 60.5/60.5、Omnilingual 1B 59.0/60.1、
      * Whisper small 47.7/49.4（正确原文上限 80.8/83.2）。泰文换写成老挝文反而变差（51.5/57.6），所以保留泰文。
@@ -261,6 +305,9 @@ object ModelCatalog {
      * 普通话高质量档：这段录音估出信噪比不低于它就用 SenseVoice（快），更吵或估不出用 Qwen3-ASR（D-011L）。
      * 门槛 25 dB：干净录音信噪比中位约 42、外放 21、嘈杂 14；真人 9.47/23.27/36.61%（全 Qwen3 8.27/22.83/36.28、全 SenseVoice 9.76/24.83/37.96）。
      * 和 tests/speech_e2e/app_chain.QUIET_TIER（("zh", "high")）一致。
+     * D-014L 试过关掉安静切换（一直用 Qwen3）：整链路 d014l-zh-high 真人干净识别 10.2→8.7%、外放/嘈杂 COMET +2.2/+1.5，
+     * 但干净录音关键信息 85→81%、COMET 持平：Qwen3 把成人词听成同音普通词（阴蒂→阴地、肛交→刚胶、射→事）、数字写汉字（六点半）。
+     * 成人语境是项目重点 → 保留 25 dB 切换，等 Qwen3 的成人同音纠错和数字写法统一做好再试。
      */
     const val ZH_HIGH_QUIET_SNR_DB = 25.0
 
@@ -299,13 +346,27 @@ object ModelCatalog {
     // 12-22 紧急回退：0.1.0-8078e25 真机（骁龙 arm64）原生崩溃（libonnxruntime SIGSEGV），Cohere 2.0 在 App 里从没在任何真机/模拟器跑过
     // （2.2 GB 不进 CI），英语先退回已在真机用过的 Parakeet Unified；Cohere 在 arm64 上验证过再换回（见 [EN_USE_COHERE]）
     fun noisyEnPack(installed: (ModelPack) -> Boolean): ModelPack = when {
-        EN_USE_COHERE && installed(ASR_EN_COHERE) -> ASR_EN_COHERE
+        en2b() && installed(ASR_EN_COHERE) -> ASR_EN_COHERE
+        installed(ASR_EN_COHERE_NANO) -> ASR_EN_COHERE_NANO   // D-004E
         installed(ASR_EN_UNIFIED) -> ASR_EN_UNIFIED
         else -> ASR_SENSEVOICE
     }
 
-    /** 英语是否用 Cohere 2.0（抗噪 / 高质量档）。12-22 真机闪退后先关，arm64 验证过再开 */
-    const val EN_USE_COHERE = false
+    /**
+     * 英语是否用 Cohere 2.0 2B（抗噪 / 高质量档）。12-22 真机闪退后先关；D-004E 查清是 onnxruntime 1.28.2 在 arm64 上预打包
+     * 4 位权重崩，识别库改配 onnxruntime 1.32.0（scripts/fetch-deps.sh），GitHub arm64 机器上 2B 英语/阿拉伯语加载识别正常 → 重新打开。
+     * 用户 12-22：“以后大号 Cohere 跑得起来就换大号”。Nano 一起下载，作兜底。
+     */
+    const val EN_USE_COHERE = true
+
+    /**
+     * D-004E 保险：SpeechRecognizer 加载 2B 前留标记、加载完删掉；下次启动标记还在 = 上次崩（或被杀）在加载里，
+     * 这台手机以后不再用 2B，英语吵时/高质量档退回 Nano（不让用户反复闪退）。
+     */
+    @Volatile var cohere2bBroken = false
+
+    /** 英语这台手机实际用不用 2B */
+    fun en2b(): Boolean = EN_USE_COHERE && !cohere2bBroken
 
     /**
      * 阿拉伯语是否用 Cohere 2.0。12-22 英语线在 GitHub arm64 机器上复现：sherpa-onnx 2.0.4 aarch64 一建 Cohere 识别器就
@@ -351,7 +412,7 @@ object ModelCatalog {
         ASR_KO_QWEN3.id -> AsrKind.QWEN3_ASR
         ASR_KO_MOONSHINE.id -> AsrKind.MOONSHINE_V2
         ASR_OMNI_300M.id, ASR_OMNI_1B.id, ASR_LO_QUIET.id -> AsrKind.OMNILINGUAL_CTC
-        ASR_AR_COHERE.id -> AsrKind.COHERE_TRANSCRIBE
+        ASR_AR_COHERE.id, ASR_KO_COHERE_NANO.id -> AsrKind.COHERE_TRANSCRIBE
         else -> throw IllegalArgumentException("不是识别模型：${pack.id}")  // i18n:skip 内部错误
     }
 
@@ -569,14 +630,21 @@ object ModelCatalog {
     val OCR_REC_KO = ocr("ocr-rec-ko", trKey("拍照翻译：认字·韩文（PP-OCRv5）"), 12, trKey("百度飞桨 PP-OCRv5 韩文，许可 Apache-2.0"))
     val OCR_REC_HI = ocr("ocr-rec-hi", trKey("拍照翻译：认字·印地文（PP-OCRv5）"), 7, trKey("百度飞桨 PP-OCRv5 天城文，许可 Apache-2.0"))
     val OCR_REC_LO = ocr("ocr-rec-lo", trKey("拍照翻译：认字·老挝文（champaai）"), 9, trKey("champaai-lao-ocr，许可 Apache-2.0"))
+    /** 泰文第二个识别模型（D-003P）：iApp OpenThai（PP-OCRv6 tiny 泰英专用），和 PP-OCRv5 泰文每行取把握大的，泰文字错 9.2%→5.9% */
+    val OCR_REC_TH2 = ocr("ocr-rec-th2", trKey("拍照翻译：认字·泰文增强（OpenThai）"), 3, trKey("iApp OpenThai OCR，许可 Apache-2.0"))
+    /** 韩文第二个识别模型（D-003P）：Qota-OCR（PP-OCRv6 small 加韩文），和 PP-OCRv5 韩文配对，韩文字错 5.3%→4.2% */
+    val OCR_REC_KO2 = ocr("ocr-rec-ko2", trKey("拍照翻译：认字·韩文增强（Qota）"), 25, trKey("Qota-OCR，许可 Apache-2.0"))
+    /** 越南文第二个识别模型（D-003P）：VieSVTR v7（胡志明市大学 UIT 实验室），和 AsterNet 配对，越南文难拍 15%→9% */
+    val OCR_REC_VI2 = ocr("ocr-rec-vi2", trKey("拍照翻译：认字·越南文增强（VieSVTR）"), 29, trKey("VieSVTR v7，许可 CC BY-NC 4.0（非商用）"))
     /** 越南文：AsterNet（PP-OCRv6 字表缺一半带声调的越南字母，越南文字错率 13%→不到 1%） */
     val OCR_REC_VI = ocr("ocr-rec-vi", trKey("拍照翻译：认字·越南文（AsterNet）"), 40, trKey("AsterNet 越南文识别，许可 MIT"))
 
-    val OCR_REC_PACKS get() = listOf(OCR_REC_V6, OCR_REC_VI, OCR_REC_TH, OCR_REC_KO, OCR_REC_HI, OCR_REC_LO)
+    val OCR_REC_PACKS get() = listOf(OCR_REC_V6, OCR_REC_VI, OCR_REC_TH, OCR_REC_KO, OCR_REC_HI, OCR_REC_LO, OCR_REC_TH2, OCR_REC_KO2, OCR_REC_VI2)
 
-    /** 拍某种语言的文字要哪两个包（找文字 + 认这种字） */
+    /** 拍某种语言的文字要哪些包（找文字 + 认这种字 [+ 第二个识别模型：泰、韩、越，见 OcrEngine.altPackFor]） */
     fun ocrPacksFor(lang: Lang): List<ModelPack> =
-        listOf(OCR_DET, OCR_REC_PACKS.first { it.id == com.offlinetranslator.app.ocr.OcrEngine.recPackFor(lang) })
+        listOf(OCR_DET, OCR_REC_PACKS.first { it.id == com.offlinetranslator.app.ocr.OcrEngine.recPackFor(lang) }) +
+            listOfNotNull(com.offlinetranslator.app.ocr.OcrEngine.altPackFor(lang)?.let { id -> OCR_REC_PACKS.first { it.id == id } })
 
     /** 两个档位的翻译模型包 id：放在不同目录、不同文件名，切换档位不用删另一个 */
     const val MT_ID = "mt"
@@ -615,7 +683,8 @@ object ModelCatalog {
     /**
      * 按档位选识别模型（按 FLEURS 真人录音实测结果）：
      * - STANDARD：中/韩 = SenseVoice，英 = VoxNexus 24M（D-010L），日 = HAAS 日语，越南语 = Zipformer 30M，泰语 = Zipformer 泰语；
-     * - HIGH：中 = Qwen3-ASR（安静时 SenseVoice，D-011L），韩 = SenseVoice，英 = Cohere Transcribe 2.0（D-002E，标准档吵时也用它；原 Parakeet Unified），日、越南语、泰语同标准档。
+     * - D-014L：韩语标准档吵时 Cohere 2.0 Nano（[noisyAsrPackFor]），高质量档一直用 Nano。
+     * - HIGH：中 = Qwen3-ASR（D-014L 起安静时也用），韩 = Cohere 2.0 Nano，英 = Cohere Transcribe 2.0（D-002E，标准档吵时也用它；原 Parakeet Unified），日、越南语、泰语同标准档。
      * - 阿拉伯语两档都用 Cohere Transcribe 2.0（[ASR_AR_COHERE]）。
      * 韩语 2026-12-15 从 Moonshine tiny 改成 SenseVoice（整链路测试真人录音：干净 8.8% vs 9.2%，手机外放 19.9% vs 60.5%，
      * 真实噪声 31.3% vs 68.0%；连说 4 句的长段 9.5% vs 11.3%，没有整句漏。Moonshine 一有底噪就大量乱出字）。
@@ -636,9 +705,9 @@ object ModelCatalog {
         }
         QualityTier.HIGH -> when (lang) {
             Lang.ZH -> ASR_KO_QWEN3
-            Lang.EN -> if (EN_USE_COHERE) ASR_EN_COHERE else ASR_EN_UNIFIED
+            Lang.EN -> if (en2b()) ASR_EN_COHERE else ASR_EN_COHERE_NANO
             Lang.JA -> ASR_JA_HAAS15
-            Lang.KO -> ASR_SENSEVOICE
+            Lang.KO -> ASR_KO_COHERE_NANO
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
             Lang.HI -> ASR_HI
@@ -656,7 +725,11 @@ object ModelCatalog {
     fun asrPacksFor(langs: Collection<Lang>, tier: QualityTier): List<ModelPack> {
         val list = linkedSetOf<ModelPack>()
         langs.forEach { list += asrPackFor(it, tier); quietAsrPackFor(it)?.let { q -> list += q } }
-        if (Lang.EN in langs) list += if (EN_USE_COHERE) ASR_EN_COHERE else ASR_EN_UNIFIED   // 标准档吵时 / 高质量档都用它（D-002E，原 Parakeet Unified）
+        if (Lang.EN in langs) {   // 标准档吵时 / 高质量档都用它（D-002E，原 Parakeet Unified）
+            list += ASR_EN_COHERE_NANO   // D-004E：Nano 一直下载，2B 用不了时兜底
+            if (en2b()) list += ASR_EN_COHERE
+        }
+        langs.forEach { l -> noisyAsrPackFor(l, tier, asrPackFor(l, tier))?.let { list += it } }   // D-014L 韩语吵时用的
         if (langs.any { it in SENSEVOICE_LANGS }) list += ASR_SENSEVOICE
         if (langs.any { it in WHISPER_LID_LANGS } || needsWhisperAssist(langs)) list += LID_WHISPER
         return list.toList()

@@ -125,6 +125,33 @@ if (W / "rirs.zip").exists():
     noises = sorted(glob.glob(str(W / "RIRS_NOISES/pointsource_noises/*.wav")))
     rirs = sorted(glob.glob(str(W / "RIRS_NOISES/simulated_rirs/*/*/*.wav")))
 log("噪声", len(noises), "混响", len(rirs))
+
+# ft3：场景背景声（用户 12-21：公交车、火车站、地铁、机场、餐厅、商场）。TAU Urban Acoustic Scenes 2020 Mobile development
+# （Zenodo 3819968，真实城市场景录音：airport / shopping_mall / metro_station / metro / bus / tram / street_pedestrian / public_square，
+# 不在 noise_exclude.txt 里）。只取前 SCENE_ZIPS 个音频分卷；餐厅没有专门类，用 商场/广场 + 多人说话 叠出来。下不到就照旧。
+SCENE_ZIPS = int(A.get("scene_zips", 0 if SMOKE else 3))
+# 分场景测试（scene-bank，中英识别线）用了 TUT 2018 的 6 个城市，TAU 2020 很可能含同一批录音 → 这 6 城整城不用（noise_exclude.txt exclude-city）
+SCENE_SKIP_CITIES = set(filter(None, str(A.get("scene_skip_cities", "barcelona,helsinki,london,paris,stockholm,vienna")).split(",")))
+SCENE_KEEP = ("airport", "shopping_mall", "metro_station", "metro", "bus", "tram", "street_pedestrian", "public_square")
+scenes = {}
+if SCENE_ZIPS > 0:
+    try:
+        import urllib.request
+        rec = json.load(urllib.request.urlopen("https://zenodo.org/api/records/3819968", timeout=60))
+        zs = sorted((f for f in rec["files"] if ".audio." in f["key"]), key=lambda f: int(f["key"].split(".audio.")[1].split(".")[0]))
+        TAU = W / "tau"
+        TAU.mkdir(exist_ok=True)
+        for f in zs[:SCENE_ZIPS]:
+            z = TAU / f["key"]
+            sh(f"curl -fsSL --retry 3 -o {z} '{f['links']['self']}' && cd {TAU} && unzip -q -o {z.name} && rm -f {z.name}", check=False)
+        for w in sorted(TAU.rglob("*.wav")):
+            sc, city = w.name.split("-")[0], (w.name.split("-") + [""])[1]
+            if sc in SCENE_KEEP and city not in SCENE_SKIP_CITIES:
+                scenes.setdefault(sc, []).append(str(w))
+    except Exception as e:
+        log("场景背景声下载失败，照旧只用点声源噪声：", e)
+log("场景背景声", {k: len(v) for k, v in scenes.items()})
+LOG["scene_noise"] = {k: len(v) for k, v in scenes.items()}
 babble_src = [r["abs"] for r in train if r["style"] == "normal"]
 
 
@@ -161,13 +188,21 @@ def augment(x):
         h = read(random.choice(rirs))
         y = signal.fftconvolve(y, h)[:len(y)].astype(np.float32)
     k = random.random()
-    if k < 0.45 and noises:
+    if scenes and k < 0.5:
+        # 场景背景声；商场/广场/机场有一半再叠 1–3 路说话声（餐厅、候机厅那种“背景人声 + 环境声”）
+        sc = random.choice(list(scenes))
+        nz = fit(read(random.choice(scenes[sc])), len(y))
+        if sc in ("shopping_mall", "public_square", "airport") and babble_src and random.random() < 0.5:
+            bb = sum(fit(read(random.choice(babble_src)), len(y)) for _ in range(random.randint(1, 3)))
+            nz = nz / rms(nz) + 0.7 * bb / rms(bb)
+    elif k < 0.45 and noises:
         nz = fit(read(random.choice(noises)), len(y))
     elif k < 0.75 and babble_src:
         nz = sum(fit(read(random.choice(babble_src)), len(y)) for _ in range(random.randint(2, 4)))
     else:
         nz = colored(len(y), random.choice([1.0, 2.0]))
     snr = random.uniform(0, 20)
+    nz = np.asarray(nz, dtype=np.float32)
     nz = nz * (rms(y) / (rms(nz) * 10 ** (snr / 20)))
     y = y + nz
     g = 10 ** (random.uniform(-25, 0) / 20) * 0.5 / max(np.abs(y).max(), 1e-6)
@@ -296,28 +331,66 @@ if GENERAL_HOURS > 0 or SMOKE:
         LOG["error"] = f"aishell1: {e}"
         save_log()
         sys.exit(1)
-    # 标点：AISHELL-1 参考无标点，用原版 SenseVoice（GPU，funasr AutoModel）识别一遍把标点搬过去（App 用带标点输出）
-    if general_train:
-        from huggingface_hub import snapshot_download
-        from funasr import AutoModel
-        from funasr.utils.postprocess_utils import rich_transcription_postprocess
-        BASE0 = Path(snapshot_download("FunAudioLLM/SenseVoiceSmall", local_dir=str(W / "base")))
-        am = AutoModel(model=str(BASE0), trust_remote_code=True, remote_code=str(W / "SenseVoice" / "model.py"),
-                       device="cuda:0", disable_update=True)
-        got = 0
-        for i in range(0, len(general_train), 64):
-            chunk = general_train[i:i + 64]
+
+
+# ft3（12-22）：ft2 整链路外放/嘈杂识别降 2–4 点，但数字全写成了汉字（干净录音识别结果里数字 1149→258 个），
+# 关键信息 85→81%。原因：AISHELL 参考是“两分钟/四十”，却配了 <|withitn|> 标签，把原版“2分钟/40”的写法训没了。
+# 改法：withitn 目标沿用原版模型自己的数字写法——原版识别结果和参考只差在“数字写法”的地方取原版的写法，其余仍以人工参考为准。
+_NUM_ZH = set("零〇一二两三四五六七八九十百千万亿点半分之第")
+_NUM_HYP = set("0123456789.:%：")
+
+
+def itn_merge(ref, hyp):
+    """ref 无标点人工参考（数字写汉字）；hyp 原版模型带标点、数字写阿拉伯数字的结果。返回带标点、数字按原版写法的目标"""
+    import difflib
+    PUNC = "，。？！、；：,.?!"
+    bare = "".join(c for c in hyp if c not in PUNC and not c.isspace())
+    out = []
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, ref, bare, autojunk=False).get_opcodes():
+        if op == "equal" or ref[i1:i2] == "一":   # 单个“一”不动（一起/一下 被原版写成 1起 的不学）
+            out.append(ref[i1:i2])
+        elif (op == "replace" and any(c.isdigit() for c in bare[j1:j2]) and all(c in _NUM_HYP or c in _NUM_ZH for c in bare[j1:j2])
+              and all(c in _NUM_ZH for c in ref[i1:i2])):
+            out.append(bare[j1:j2])
+        else:
+            out.append(ref[i1:i2])
+    return punc_transfer("".join(out), hyp)
+
+
+if general_train or train:
+    from huggingface_hub import snapshot_download
+    from funasr import AutoModel
+    from funasr.utils.postprocess_utils import rich_transcription_postprocess
+    BASE0 = Path(snapshot_download("FunAudioLLM/SenseVoiceSmall", local_dir=str(W / "base")))
+    am = AutoModel(model=str(BASE0), trust_remote_code=True, remote_code=str(W / "SenseVoice" / "model.py"),
+                   device="cuda:0", disable_update=True)
+
+    def label(rs, name):
+        got = digits = 0
+        for i in range(0, len(rs), 64):
+            chunk = rs[i:i + 64]
             res = am.generate(input=[r["abs"] for r in chunk], language="zh", use_itn=True, batch_size=64)
             for r, o in zip(chunk, res):
                 h = rich_transcription_postprocess(o["text"])
-                r["text_punc"] = punc_transfer(r["text_ref"], h)
+                r["text_punc"] = itn_merge(r["text_ref"], h)
                 got += r["text_punc"] != r["text_ref"]
+                digits += any(c.isdigit() for c in r["text_punc"])
             if i % 6400 == 0:
-                log("AISHELL-1 标点搬运", i, "/", len(general_train))
-        del am
-        import torch as _t
-        _t.cuda.empty_cache()
-        log("AISHELL-1 带上标点的句数", got, "/", len(general_train))
+                log(name, "标点/数字写法", i, "/", len(rs))
+        log(name, "带上标点的句数", got, "含阿拉伯数字的句数", digits, "/", len(rs))
+        LOG.setdefault("itn_label", {})[name] = {"n": len(rs), "punc": got, "digits": digits}
+
+    label(general_train, "AISHELL-1")
+    # 耳语集：正常说法过一遍原版模型，耳语句按同一句参考文字取它的结果（耳语本身原版识别不准，不能直接用）
+    normal = [r for r in train if r["style"] == "normal"]
+    label(normal, "耳语集正常说法")
+    by_ref = {r["text_ref"]: r["text_punc"] for r in normal}
+    for r in train:
+        if r["style"] == "whisper" and r["text_ref"] in by_ref:
+            r["text_punc"] = by_ref[r["text_ref"]]
+    del am
+    import torch as _t
+    _t.cuda.empty_cache()
 
 
 def item(key, path, dur, r, itn=True):

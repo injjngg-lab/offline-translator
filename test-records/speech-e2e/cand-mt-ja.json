@@ -1,39 +1,56 @@
 {
  "gold": {
-  "comet": 87.41,
+  "comet": 87.38,
   "n": 100
  },
- "app-ja": {
+ "cohere2-nano": {
   "clean": {
-   "comet": 84.92,
-   "chrf": 25.2,
+   "comet": 84.67,
+   "chrf": 25.6,
    "n": 100
   },
   "phone": {
-   "comet": 79.88,
-   "chrf": 22.4,
+   "comet": 81.76,
+   "chrf": 23.5,
    "n": 100
   },
   "noisy": {
-   "comet": 73.12,
-   "chrf": 18.1,
+   "comet": 75.88,
+   "chrf": 19.6,
+   "n": 100
+  }
+ },
+ "cohere2": {
+  "clean": {
+   "comet": 86.28,
+   "chrf": 26.3,
+   "n": 100
+  },
+  "phone": {
+   "comet": 84.29,
+   "chrf": 25.4,
+   "n": 100
+  },
+  "noisy": {
+   "comet": 80.27,
+   "chrf": 22.8,
    "n": 100
   }
  },
  "haas15-ja": {
   "clean": {
-   "comet": 85.79,
-   "chrf": 26.0,
+   "comet": 85.87,
+   "chrf": 26.3,
    "n": 100
   },
   "phone": {
-   "comet": 84.04,
-   "chrf": 24.4,
+   "comet": 84.02,
+   "chrf": 24.6,
    "n": 100
   },
   "noisy": {
-   "comet": 76.78,
-   "chrf": 20.4,
+   "comet": 76.7,
+   "chrf": 20.5,
    "n": 100
   }
  }

@@ -65,7 +65,9 @@ android {
             externalNativeBuild { cmake { arguments += "-DCMAKE_BUILD_TYPE=Release" } }
         }
         release {
-            isMinifyEnabled = false
+            // R66 流畅度：开 R8 代码优化（Compose 官方要求发布包必须开，不开时界面明显慢）；
+            // 只优化不改名字（proguard-rules.pro 里 -dontobfuscate），JNI 按名字找的类和回调都保留
+            isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // 有固定签名就用固定签名；否则用调试签名打包，方便直接安装试用
             signingConfig = if (fixedKeystore != null) signingConfigs.getByName("fixed") else signingConfigs.getByName("debug")
@@ -95,6 +97,8 @@ kotlin {
 }
 
 dependencies {
+    // R66：试过升 Compose 1.11（BOM 2026.06.01）：编译过，但防闪烁测试“灰字变正式”第 4 帧亮度掉 1.3%（门槛 1%），
+    // 原因没查清前先留在 1.7，下一轮带逐帧日志再试。1.12 起要 AGP 9.1 + compileSdk 37
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")

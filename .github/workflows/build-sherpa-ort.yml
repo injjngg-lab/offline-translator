@@ -1,0 +1,52 @@
+# D-004E：sherpa-onnx 2.0.4 的安卓库改配 onnxruntime 1.32（官方安卓包绑 1.28.2，arm64 上预打包 MatMulNBits 4 位权重会崩，
+# 大 Cohere 2B 因此一加载就闪退）。从源码编 arm64-v8a、x86_64 两个架构，打成和官方包一样的目录结构（jniLibs/<架构>/*.so），
+# 传到 release model-mirror，scripts/fetch-deps.sh 改从这里下载。
+# 触发：改 tests/ci/build-sherpa-ort.txt 推送，或手动运行。
+name: 编译 sherpa-onnx 安卓库（配新版 onnxruntime）
+on:
+  workflow_dispatch:
+  push:
+    paths: [tests/ci/build-sherpa-ort.txt]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      SHERPA_TAG: v2.0.4
+      ORT_VER: 1.32.0
+    steps:
+      - uses: actions/checkout@v4
+      - name: 取源码和 onnxruntime 安卓版
+        run: |
+          git clone -q --depth 1 --branch $SHERPA_TAG https://github.com/k2-fsa/sherpa-onnx.git so
+          curl -sSfL -o ort.aar https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/$ORT_VER/onnxruntime-android-$ORT_VER.aar
+          mkdir ort && unzip -q ort.aar -d ort && ls ort ort/jni ort/headers
+      - name: 编 arm64-v8a 和 x86_64
+        run: |
+          export ANDROID_NDK=${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}; echo "NDK $ANDROID_NDK"
+          export SHERPA_ONNX_ONNXRUNTIME_ROOT=$PWD/ort SHERPA_ONNX_ENABLE_C_API=ON
+          cd so
+          ./build-android-arm64-v8a.sh > ../arm64.log 2>&1 || { tail -80 ../arm64.log; exit 1; }
+          ./build-android-x86-64.sh > ../x86.log 2>&1 || { tail -80 ../x86.log; exit 1; }
+      - name: 打包、核对符号版本
+        run: |
+          out=pkg/jniLibs; mkdir -p $out/arm64-v8a $out/x86_64
+          cp so/build-android-arm64-v8a/install/lib/*.so $out/arm64-v8a/
+          cp so/build-android-x86-64/install/lib/*.so $out/x86_64/
+          ls -l $out/*
+          for a in arm64-v8a x86_64; do
+            echo "== $a JNI 要的 onnxruntime 版本"; readelf -V $out/$a/libsherpa-onnx-jni.so | grep -oE "VERS_[0-9.]+" | sort -u
+            readelf -V $out/$a/libsherpa-onnx-jni.so | grep -q "VERS_$ORT_VER" || { echo "没有链到 $ORT_VER"; exit 1; }
+            echo "== $a LOAD 段对齐（16 KB 页要 0x4000）"; readelf -lW $out/$a/libonnxruntime.so | awk '/LOAD/{print $NF}' | sort -u
+          done
+          name=sherpa-onnx-$SHERPA_TAG-ort$ORT_VER-android.tar.bz2
+          tar cjf $name -C pkg jniLibs && sha256sum $name | tee $name.sha256
+          echo "NAME=$name" >> $GITHUB_ENV
+      - name: 传到 release model-mirror
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view model-mirror >/dev/null 2>&1 || gh release create model-mirror --title "模型镜像" --notes "模型镜像" --prerelease
+          for i in 1 2 3 4; do gh release upload model-mirror $NAME $NAME.sha256 --clobber && break; sleep $((i*20)); done

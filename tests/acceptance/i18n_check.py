@@ -98,7 +98,16 @@ def main(argv):
     summary = []
     for code in LANGS:
         f = ASSETS / f"{code}.json"
-        table = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+        dup = []
+        def _no_dup(pairs, dup=dup):
+            seen = set()
+            for k, _ in pairs:
+                if k in seen: dup.append(k)
+                seen.add(k)
+            return dict(pairs)
+        # 安卓 org.json 遇到重复键直接报错（合并分支时两边都留了同一条最容易出这个）
+        table = json.loads(f.read_text(encoding="utf-8"), object_pairs_hook=_no_dup) if f.exists() else {}
+        problems += [f"[{code}] 重复的键（安卓读表会报错）：{k[:50]!r}" for k in dup]
         missing = [k for k in keys if not table.get(k, "").strip()]
         mism = [k for k in keys if table.get(k) and sig(k) != sig(table[k])]
         same_cjk = [k for k in keys if table.get(k) and CJK.search(table[k]) and code not in ("ja",)]
