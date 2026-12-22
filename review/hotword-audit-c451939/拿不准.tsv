@@ -1,0 +1,23 @@
+词条编号	语种	成人	写法	问题	严重度	把握	现在译法	建议译文	其他改动	问题说明	建议	文件
+zh-a3-jiagewx	zh	是	加个微信／要个微信／留个微信／加个微信吧	译错/不地道	低	低	can I get your WeChat	vi：xin WeChat nhé；th：ขอวีแชทหน่อย；lo：ຂໍວີແຊັດແດ່；ja：WeChat交換しよう；ko：위챗 알려줘		vi/th/lo/ja/ko 把“微信”替换成 Zalo/LINE/카톡，专名被改，影片里说的是微信会造成事实不一致。	保留 WeChat，或给通用的“联系方式”。	adult3-zh.json
+ja-a2-otonanokaidan	ja	是	大人の階段を上／大人の階段を登／大人の階段を昇／大人の階段上／大人の階段のぼ	太短/常用词会误命中	低	低	初尝禁果	（不变）	改exclude	“大人の階段を上る”在日常里也泛指长大、成熟（第一次喝酒、第一次工作），不一定是初夜，会被硬翻成“初尝禁果”。不过成人模式里多数确实是性含义。	可加 exclude 排除泛指成长的语境，或接受。	adult2-ja.json
+en-a3-bbl	en	是	BBL／brazilian butt lift／bbl surgery／got a bbl	context/exclude 规则写错、太短/常用词会误命中	低	低	巴西提臀术	（不变）	改context；改exclude；改例句	context 含 she/her/got/girls 等极泛的词，且 got 本身就是写法 got a bbl 的一部分，形同无条件；BBL 还常指澳洲板球联赛 Big Bash League。	context 删掉 she/her/got/girls，加 exclude 板球相关。	adult3-en.json
+en-a3-crushing-on	en	是	crushing on／crushing hard／crushing on him／crushing on her／crushing so hard	太短/常用词会误命中	低	低	迷上了	（不变）	改exclude；加反例	crushing on / crushing hard 无 context，“The weight was crushing on his chest”“Debt is crushing hard on families”会被译成“迷上了”。	加 exclude 排除物理压迫语境。	adult3-en.json
+en-a3-shot-girl	en	是	shot girl／shot girls／shot girl at the club	太短/常用词会误命中	低	低	夜店推销酒的女郎	（不变）	改exclude	shot girl 可能出现在“中枪的女孩”语境（the shot girl was rushed to hospital），会被译成“夜店卖酒女郎”。	加 exclude 枪击语境。	adult3-en.json
+en-a3-tramp-stamp	en	是	lower back tattoo	译错/不地道	低	低	后腰纹身（俗称“荡妇印记”）	zh：荡妇纹身	删写法「lower back tattoo」；改备选译法zh；改例句	中性的 lower back tattoo 与带贬义的 tramp stamp 共用“后腰纹身（俗称“荡妇印记”）”，中性说法被强加贬义；tr 带括号注释，容易被原样塞进字幕。	tramp stamp 译“荡妇纹身（后腰纹身）”或直接“骚货纹身”；lower back tattoo 删掉（普通词，没必要做热词）。	adult3-en.json
+en-a3-whipped	en	是	he's whipped／so whipped／pussy whipped／pussy-whipped／totally whipped	翻软了	低	低	妻管严	zh：被女人吃得死死的	改备选译法zh	'pussy whipped' 是粗口，tr“妻管严”只适合已婚且偏温和；例句2 对象是女朋友。	tr 改为“被女人吃得死死的”，ok 保留“妻管严”“被拿捏得死死的”。	adult3-en.json
+th-a2-chup	th	是	จุ๊บ／จุ๊บๆ／ขอจุ๊บ	太短/常用词会误命中	低	低	亲一下	（不变）	改exclude	จุ๊บ 很短，按子串会撞 จุ๊บแจง、หัวจุ๊บ（吸盘/接头）、ตัวจุ๊บ 等日常词，被译成“亲一下”。	加 exclude 排除这些复合词。	adult2-th.json
+th-a2-ma-krathuep	th	是	ม้ากระทืบโรง	译错/不地道	低	低	马踏棚（壮阳草药）	zh：马踏棚壮阳草药		tr.zh“马踏棚（壮阳草药）”是字面硬译加括注，字幕里出现括号说明不自然。	去掉括注，改成“马踏棚壮阳草药”。	adult2-th.json
+th-a2-sai-pay	th	是	สายเปย์	和别的词重复/矛盾、译错/不地道	低	低	舍得为对象花钱的人	（不变）	删写法「สายเปย์」；改例句	单独的 สายเปย์ 泛指舍得花钱的人（追星、请客也这么说），与 th-pay 重叠，本条 tr“舍得为对象花钱的人”说窄了，th-pay 的例句“สายเปย์ตัวจริงคือพี่คนนี้”会被本条占位。	删掉单独的 สายเปย์（由 th-pay 负责），保留 ผู้ชายสายเปย์/แฟนสายเปย์/เปย์แฟน，并替换对应例句。	adult2-th.json
+th-a3-hiv-positive	th	是	ผลเลือดบวก／ผลเลือดเป็นบวก／ผลเลือดออกบวก	译错/不地道	低	低	HIV阳性	zh：验血结果阳性；en：tested positive	改备选译法zh	ผลเลือดบวก 只是“验血结果阳性”，也用于乙肝、梅毒、怀孕血检等，统一提示成“HIV阳性”会加料。	tr.zh 改“验血阳性”，HIV 放 ok；或加 context（เอชไอวี|เอดส์|ยาต้าน|เพร็พ|เป๊ป|ไวรัส|เสี่ยง）。	adult3-th.json
+lo-a2-laichai	lo	是	ຫຼາຍໃຈ／ຄົນຫຼາຍໃຈ	太短/常用词会误命中	低	低	花心	（不变）	改exclude；加反例	ຫຼາຍໃຈ 很短，且老挝文按子串匹配、字间允许空格，“…ຫຼາຍ ໃຈ…”跨词也会命中（如“ດີໃຈຫຼາຍ ໃຈເຕັ້ນແຮງ”），还会撞“ຫຼາຍໃຈຄວາມ”。	加 exclude 排除跨空格与“ໃຈຄວາມ”。	adult2-lo.json
+lo-a2-ping	lo	是	ປິ໊ງ／ແອບປິ໊ງ	太短/常用词会误命中	低	低	心动	（不变）	改exclude；加反例	ປິ໊ງ 很短，会撞 ປິ໊ງປ໋ອງ（乒乓球）以及 ຊ໊ອບປິ໊ງ（购物）、ແຄັມປິ໊ງ（露营）等外来词。	exclude 排除乒乓球、shopping、camping 写法。	adult2-lo.json
+lo-a3-livetogether	lo	是	ຢູ່ກິນນຳກັນ／ຢູ່ກິນກັນ	太短/常用词会误命中	低	低	同居过日子	（不变）	改exclude；加反例	ຢູ່ກິນກັນ 可被“…ຢູ່ ກິນກັນ…”（在某处一起吃）跨词命中，被译成“同居过日子”。	exclude 排除跨空格、餐馆和吃喝搭配，但保留“ຈົນເຖົ້າ”。	adult3-lo.json
+zh-dashujushashu	zh	否	大数据杀熟／杀熟	译错/不地道	低	低	charging regulars more	（不变）	改备选译法en	“杀熟”单用时传统含义是“坑熟人/宰熟客”（传销骗亲友也叫杀熟），不只是大数据对老用户加价；ko“빅데이터 가격 차별”放在单独“杀熟”上过窄。	ok 里补 en“rip off people you know / screw over regulars”，或把“杀熟”单拆成“坑熟人/宰熟客”。	zh.json
+zh-p2-juanwang	zh	否	卷王	译错/不地道	低	低	overachiever	ko：경쟁 끝판왕；ja：頑張りすぎる人		ko“갓생러”是“过得很自律充实的人”，褒义，没有“卷得别人也得拼”的意思；ja“意識高い系ガリ勉”生硬。	ko 改“경쟁 끝판왕”，ja 改“ガリ勉王/頑張りすぎる人”。	phr2-zh.json
+zh-p2-suren	zh	否	素人	译错/不地道	低	低	ordinary person	（不变）	改备选译法en	成人片语境里“素人”专指“业余/素人女优（amateur）”，tr“ordinary person”会把“素人AV/素人企划”译得别扭。	ok.en 加 amateur；或成人模式另立“素人”词条译 amateur。	phr2-zh.json
+zh-p2-zaocwana	zh	否	早C晚A	例句不对	低	低	vitamin C by day, retinol by night	（不变）	改exclude；改例句；改备选译法en	“早C晚A”有两义：护肤（维C/A醇）和打工人梗（早咖啡晚酒，后者更常见）。tr 只给护肤义，ex2 用的是咖啡/酒义，会被提示成 retinol 译错。	护肤义保留为 tr；咖啡/酒义的句子用 exclude 排掉不给提示（同一写法只能属于一条，不能拆两条）。把咖啡义例句换成护肤义例句。	phr2-zh.json
+zh-shualian	zh	否	刷脸／刷脸支付	太短/常用词会误命中	低	低	face scan	（不变）	改context	“刷脸”还有常见引申义“靠脸/靠面子/靠名气办事”（“他靠刷脸进的门”“明星刷脸就行”），会被译成人脸识别。	ok 中补 en“get in on one's looks/name”或加 context（支付/进站/识别/认证/摄像头）。	zh.json
+en-dm	en	否	DM／DMs／DMed／DM'd／slide into my dms	太短/常用词会误命中	低	低	私信	（不变）	改exclude；加反例	DM 在跑团/奇幻剧里是 Dungeon Master，老片里是德国马克，会被译成“私信”。	exclude 只排除 dungeon/d&d/dnd/dice/Deutsche Mark/数字+DM，不要用裸 marks（会撞人名 Mark）和 campaign。	en.json
+vi-simp	vi	否	simp	识别纠错会改坏正常词	低	低	舔狗	（不变）	删纠错「xim」	asr “xim” 可能是 sim（卡/桃金娘）的口语拼写，强行替换成 simp 有误伤风险。	删掉 asr xim。	vi.json
+vi-u-me	vi	否	u mê	译错/不地道	低	低	上头	zh：着迷		u mê 本义是“执迷、糊涂”（u mê không tỉnh），古装/佛教题材常见，一律译网络义“上头”不合适。	tr 改为兼顾的“着迷”。	vi.json
