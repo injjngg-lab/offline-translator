@@ -36,7 +36,8 @@
   - G-model：「真实模型测试」success。G-device：「安卓模拟器测试」第一次编译时 Maven Central 返回 429 限流（与本改动无关），重跑 success。
   - G-mtscale / G-lang：不适用——ModelManager 只把下载函数改成 internal 给更新复用，模型和路由没变。
   - G-ui-zh：i18n_check 通过（30 条新文字六语齐）。
-  - 固定签名：CI 首次运行已生成密钥并上传 release app-signing-key（只有密文 + 备份密文）；分支包证书 SHA-256 = f91de3ef4b82f216…（以前每包不同：3af4f091…、f47f2eb6…）。update.json 已随包上传（versionCode 1036825、提交 c195a33、SHA-256、证书指纹）。合并后 apk-latest 证书须相同（待合并后核对）。
+  - 固定签名：CI 首次运行已生成密钥并上传 release app-signing-key（只有密文 + 备份密文）；分支包证书 SHA-256 = f91de3ef4b82f216…（以前每包不同：3af4f091…、f47f2eb6…）。update.json 已随包上传（versionCode 1036825、提交 c195a33、SHA-256、证书指纹）。合并后 apk-latest 证书须相同。
+  - G-apk：**通过**——PR #71 合入主开发分支（270122d），apk-latest 发布说明写提交 270122d，update.json 的 sha=270122d、versionCode 1036978；下载 apk-latest 核对证书 SHA-256 = f91de3ef4b82f216…，和分支包一致（固定签名生效）。
 - 待真机确认：这一版需要最后一次卸载重装（旧包签名是随机的）；之后在 设置 → 关于 → 检查更新 看能否直接装上新版、模型是否还在。
 - 用户验收：待反馈。
 
