@@ -213,7 +213,7 @@ object ModelCatalog {
      */
     private const val HF_COHERE2 = "https://huggingface.co/sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8/resolve/main/"
     val ASR_AR_COHERE = ModelPack(
-        "asr-ar-cohere2", trKey("语音识别：阿拉伯语 / 韩语 / 英语越南语抗噪（Cohere Transcribe 2.0）"), 2150,
+        "asr-ar-cohere2", trKey("语音识别：阿拉伯语 / 英语抗噪（Cohere Transcribe 2.0）"), 2150,
         listOf("encoder.onnx", "encoder.onnx.data", "decoder.onnx", "decoder.onnx.data", "tokens.txt")
             .map { RemoteFile(HF_COHERE2 + it, false, it) },
         noteZh = trKey("模型许可 Apache-2.0（CohereLabs/cohere-transcribe-2.0，sherpa 格式由 sakurasui 转换）"),
@@ -231,10 +231,10 @@ object ModelCatalog {
     /**
      * D-014L 韩语 / 越南语：同一份 Cohere 2.0（language 按语言传）。hims 真人同子集（run 50931485330 / 50857303134）干净/外放/嘈杂：
      * 韩语 SenseVoice 8.9/21.3/34.3% → Cohere 5.5/10.8/23.4%（实时率 0.034 → 0.23）；
-     * 越南语 Zipformer 10.3/21.4/34.8% → Cohere 10.8/13.1/26.0%（安静时反而差一点，所以只在吵时用，见 [VI_FAST_MIN_SNR_DB]）。
+     * 越南语 Zipformer 10.3/21.4/34.8% → Cohere 10.8/13.1/26.0%。但 2B 包在手机上会崩（见下），没接。
      */
-    val ASR_KO_COHERE: ModelPack get() = ASR_AR_COHERE
-    val ASR_VI_COHERE: ModelPack get() = ASR_AR_COHERE
+    // 12-22 英语线 arm64 复现：sakurasui 2B 包一加载就崩（ORT 1.28.2 MatMulNBits 4 位预打包），Nano 包不崩
+    // → 韩语只用 Nano，越南语暂不换（Nano 越南语外放/嘈杂只好 1–3 点）。
 
     /**
      * D-014L 韩语标准档吵时：Cohere Transcribe 2.0 Nano（450M int8，Sporer 转的 sherpa v1 接口包，文件名同大模型）。
@@ -242,7 +242,7 @@ object ModelCatalog {
      */
     private const val HF_COHERE2_NANO = "https://huggingface.co/Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8/resolve/main/"
     val ASR_KO_COHERE_NANO = ModelPack(
-        "asr-cohere2-nano", trKey("语音识别：韩语抗噪（Cohere Transcribe 2.0 Nano）"), 520,
+        "asr-cohere2-nano", trKey("语音识别：韩语（Cohere Transcribe 2.0 Nano）"), 520,
         listOf("encoder.onnx", "encoder.onnx.data", "decoder.onnx", "decoder.onnx.data", "tokens.txt")
             .map { RemoteFile(HF_COHERE2_NANO + it, false, it) },
         noteZh = trKey("模型许可 Apache-2.0"),
@@ -251,21 +251,19 @@ object ModelCatalog {
     /** D-014L：韩语标准档估出信噪比不低于它用 SenseVoice（快），更吵或估不出用 [ASR_KO_COHERE_NANO]；和 app_chain.KO_FAST_MIN_SNR_DB 一致 */
     const val KO_FAST_MIN_SNR_DB = 30.0
 
-    /** D-014L：越南语两档估出信噪比不低于它用 Zipformer（安静时它更准更快），更吵或估不出用 [ASR_VI_COHERE]；和 app_chain.VI_FAST_MIN_SNR_DB 一致 */
-    const val VI_FAST_MIN_SNR_DB = 30.0
 
     /**
      * D-014L：这种语言这一档在吵时改用的识别模型（主模型 [primary] 是快模型时），没有就 null。
-     * 韩语标准档 SenseVoice → Nano；越南语两档 Zipformer → Cohere 2.0。英语另有 [noisyEnPack]。
+     * 韩语标准档 SenseVoice → Nano。英语另有 [noisyEnPack]。
      */
     fun noisyAsrPackFor(lang: Lang, tier: QualityTier, primary: ModelPack): ModelPack? = when {
         lang == Lang.KO && tier == QualityTier.STANDARD && primary.id == ASR_SENSEVOICE.id -> ASR_KO_COHERE_NANO
-        lang == Lang.VI && primary.id == ASR_VI.id -> ASR_VI_COHERE
         else -> null
     }
 
     /** [noisyAsrPackFor] 的门槛（dB） */
-    fun fastMinSnrDb(lang: Lang): Double = if (lang == Lang.VI) VI_FAST_MIN_SNR_DB else KO_FAST_MIN_SNR_DB
+    @Suppress("UNUSED_PARAMETER")
+    fun fastMinSnrDb(lang: Lang): Double = KO_FAST_MIN_SNR_DB
 
     /**
      * 老挝语（两档相同）：直接用泰语 Zipformer（[ASR_TH_ZIP]），输出泰文。按“识别后翻译出来对不对”实测（FLEURS 老挝语 20 句，
@@ -600,8 +598,8 @@ object ModelCatalog {
     /**
      * 按档位选识别模型（按 FLEURS 真人录音实测结果）：
      * - STANDARD：中/韩 = SenseVoice，英 = VoxNexus 24M（D-010L），日 = HAAS 日语，越南语 = Zipformer 30M，泰语 = Zipformer 泰语；
-     * - D-014L：韩语标准档吵时 Cohere Nano、高质量档 Cohere 2.0；越南语两档吵时 Cohere 2.0（[noisyAsrPackFor]）。
-     * - HIGH：中 = Qwen3-ASR（D-014L 起安静时也用），韩 = Cohere 2.0，英 = Cohere Transcribe 2.0（D-002E，标准档吵时也用它；原 Parakeet Unified），日、越南语、泰语同标准档。
+     * - D-014L：韩语标准档吵时 Cohere 2.0 Nano（[noisyAsrPackFor]），高质量档一直用 Nano。
+     * - HIGH：中 = Qwen3-ASR（D-014L 起安静时也用），韩 = Cohere 2.0 Nano，英 = Cohere Transcribe 2.0（D-002E，标准档吵时也用它；原 Parakeet Unified），日、越南语、泰语同标准档。
      * - 阿拉伯语两档都用 Cohere Transcribe 2.0（[ASR_AR_COHERE]）。
      * 韩语 2026-12-15 从 Moonshine tiny 改成 SenseVoice（整链路测试真人录音：干净 8.8% vs 9.2%，手机外放 19.9% vs 60.5%，
      * 真实噪声 31.3% vs 68.0%；连说 4 句的长段 9.5% vs 11.3%，没有整句漏。Moonshine 一有底噪就大量乱出字）。
@@ -624,7 +622,7 @@ object ModelCatalog {
             Lang.ZH -> ASR_KO_QWEN3
             Lang.EN -> ASR_EN_COHERE
             Lang.JA -> ASR_JA_HAAS15
-            Lang.KO -> ASR_KO_COHERE
+            Lang.KO -> ASR_KO_COHERE_NANO
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
             Lang.HI -> ASR_HI
