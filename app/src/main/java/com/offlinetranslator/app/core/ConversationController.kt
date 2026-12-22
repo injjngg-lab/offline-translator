@@ -2395,6 +2395,13 @@ class ConversationController(context: Context, val settings: Settings, val model
     /** 供自动化测试使用：模拟“话还没停，目前为止的录音”（边说边出草稿，R68） */
     fun submitDraftAudio(side: Side?, samples: FloatArray) = onDraftAudio(side, samples)
 
+    /** 供自动化测试使用：空闲时识别一段录音用多少毫秒（判断这台机器快慢的参照） */
+    fun benchRecognizeMs(side: Side, samples: FloatArray): Long {
+        val t = System.nanoTime()
+        recognizer.recognize(langOf(side), samples)
+        return (System.nanoTime() - t) / 1_000_000
+    }
+
     /** 供自动化截图使用：直接显示一组示例对话 */
     fun showDemoMessages(list: List<Message>) = _state.update { it.copy(messages = list) }
 
