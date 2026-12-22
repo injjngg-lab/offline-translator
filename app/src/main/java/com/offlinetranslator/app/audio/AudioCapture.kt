@@ -114,6 +114,10 @@ class AudioCapture(private val vadModelPath: String) {
     /** 按住说话开始的这一轮：第一段话从录音开头补起（[PreRoll.fromStart]，防按下后开头漏录）。开始收音前设 */
     @Volatile var holdStart = false
 
+    /** 刚交出的这一段是停了多久（秒）切出来的：长段先切用短停顿，说完用正式停顿（耗时行显示）。在 onSegment 之前设好 */
+    @Volatile var segmentPause = 0f
+        private set
+
     /** 正在停止收音、交出最后半句（不是停顿切出来的）：上层据此在耗时行里写“按键结束”而不是“停顿判断” */
     @Volatile var flushing = false
         private set
@@ -337,6 +341,7 @@ class AudioCapture(private val vadModelPath: String) {
                     val seg = front.samples
                     v.pop()
                     early.onFinal(front.start.toLong(), seg.size)
+                    segmentPause = silence
                     val rest = afterCut(front.start.toLong(), seg, cutUntil)
                     if (rest !== seg) {
                         // 前半已经按长段先切出去了：只交剩下的（不再往前补，前面那段已经交过）
@@ -363,7 +368,7 @@ class AudioCapture(private val vadModelPath: String) {
                         val from = if (cutUntil > from0) cutUntil else from0
                         if (LONG_TURN_CUT && end - from >= (SAMPLE_RATE * longCutSeconds).toLong()) {
                             // 长段：这一停就正式交出一段（D-007H），正式那路之后切出的整段会去掉这部分
-                            history.slice(from, end)?.let { speechSinceEarly = true; cutUntil = end; runCatching { onSegment(it) } }
+                            history.slice(from, end)?.let { speechSinceEarly = true; cutUntil = end; segmentPause = cutSilence; runCatching { onSegment(it) } }
                             early.reset()
                         } else if (earlyEnabled) {
                             history.slice(from, end)?.let { speechSinceEarly = false; runCatching { onEarlySegment(it) } }

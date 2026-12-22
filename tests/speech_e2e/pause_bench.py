@@ -5,7 +5,7 @@
 太长：每句说完都要白等。这里用各语言真人对话录音量“同一个人一句话里/接着说时的停顿”有多长，按 App 的说话检测算法量：
 
   ① 句内停顿：每条录音用 App 同款 Silero（sherpa-onnx，阈值 0.5、窗口 512、最短说话 0.25 秒、安静 0.1 秒就分段）切开，
-     相邻两段之间的安静 = 一次句内停顿（录音首尾的安静不算）。
+     相邻两段之间不到 2 秒的安静 = 一次句内停顿（录音首尾的安静不算；连续几句的录音里也含句与句之间的停顿，所以偏保守）。
   ② 接着说的停顿：对话语料（manifest 带 dlg/speaker/t0/dur）里，同一个人前后两条之间没有别人插话、间隔 < 3 秒的，
      间隔 = 一次“同一个人接着说”的停顿（语料标注时间，粗一些）。
   ③ 换人间隔（参考）：前后两条换了人，间隔 = 轮到对方开口前的安静（-1～3 秒，负数是抢话）。
@@ -73,6 +73,7 @@ def main():
     ap.add_argument("sets", nargs="+")
     ap.add_argument("--n", type=int, default=400, help="每种语言最多量几条录音（句内停顿）")
     ap.add_argument("--styles", default="conversational,spontaneous,phone,accented,noisy", help="只取这些 style（逗号分隔；空为全部）")
+    ap.add_argument("--min-dur", type=float, default=0, help="只取这么长以上的录音（秒）。短录音是标注时在停顿处剪开的，长停顿都被剪掉了，会低估")
     ap.add_argument("--out")
     a = ap.parse_args()
     vf = make_vad(a.vad)
@@ -82,7 +83,7 @@ def main():
         lang, d = item.split("=", 1)
         d = Path(d)
         rows = [json.loads(x) for x in open(d / "manifest.jsonl")]
-        rows = [r for r in rows if not styles or r.get("style") in styles]
+        rows = [r for r in rows if (not styles or r.get("style", "conversational") in styles) and float(r.get("dur") or 0) >= a.min_dur]
         # ② ③ 标注时间
         by = defaultdict(list)
         for r in rows:
@@ -110,7 +111,8 @@ def main():
             if not sp:
                 continue
             speech_s += sum(e - s for s, e in sp) / SR
-            gaps = [(s2 - e1) / SR for (_, e1), (s2, _) in zip(sp, sp[1:])]
+            # 2 秒以上多半是话说完了、或对方在说，不算句内停顿
+            gaps = [g for g in ((s2 - e1) / SR for (_, e1), (s2, _) in zip(sp, sp[1:])) if g < 2.0]
             inner += gaps
             clip_max.append(max(gaps) if gaps else 0.0)
         mins = speech_s / 60

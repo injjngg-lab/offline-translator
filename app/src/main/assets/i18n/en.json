@@ -821,5 +821,8 @@
  "酒吧夜生活": "Bars & nightlife",
  "亲密": "Intimate",
  "（排队的 %d 段并在一起）": " (%d queued parts merged)",
- "，翻了 %d/%d 段": ", translated %d/%d parts"
+ "，翻了 %d/%d 段": ", translated %d/%d parts",
+ "停顿时间按语言自动定": "Set pause length by language",
+ "按母语者说话的习惯：{0} {1} 秒，{2} {3} 秒": "Based on how native speakers pause: {0} {1} s, {2} {3} s",
+ "关：用下面自己调的时间": "Off: use the time you set below"
 }
