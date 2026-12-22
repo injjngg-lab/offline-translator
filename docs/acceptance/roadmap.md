@@ -168,6 +168,10 @@ D-008 之后（老挝/泰从录音的识别容错）：亲密台词从录音进�
 
 按用户要求暂停、不主动做：印地语/马来语（候选 indicconf-hi、scicom-tdt 已测好，恢复时直接换）；完整版（R19）；在线大模型实测（R21）。
 
+## 三之〇M、模型新版排查（12-22）交给各线的候选
+
+详见第六节“模型新版/更好候选排查”。排序：① PLaMo 3 Translate 0.8B/2B（成人线：标准档成人方向尤其中→英；六语线：中↔日/韩）② Cohere Transcribe 2.0 / Nano 中日韩越（六语线，高质量档/吵时，韩语优先）③ 老挝 FastConformer 流式 114M（六语线，老挝吵时）④ Nemotron 3.5 韩语（六语线，和②同批）⑤ 泰文拍照 OpenThai2.0-OCR-Text（拍照线）。理由：①②⑤ 接入成本低（llama.cpp 已支持 plamo3、Cohere 2.0 包 App 已有、OCR 同 PP 结构），① 还能直接吃术语表和上文；③ 补老挝吵时只能出泰文的缺口。都先用小子集筛、明显差就停（R53/R56），过了才上全量和整链路；日语 HAAS v1.5 六语线已在测。
+
 ## 三之〇L、六语线下一轮（D-015L）先后（D-014L 进行中排，12-22）
 
 D-014L 到手的结果（都在 test-records / 交付记录）：日语 HAAS v1.5 已出包（3e6a986）；Cohere 2.0 / Nano 五语实测——韩语大幅变好（SenseVoice 8.9/21.3/34.3 → 2B 5.5/10.8/23.4、Nano 6.7/16.3/30.4），越南语只有 2B 吵时好（13.1/26.0 vs 21.4/34.8），日语、普通话不如现用；**2B 包在手机 arm64 上一加载就崩**（英语线复现），Nano 不崩 → 韩语两档接 Nano（整链路 d014l-ko-nano 定安静门槛），越南语不换。普通话：高质量档安静时也用 Qwen3 试了撤回（成人词同音错、数字写汉字，关键信息 85→81%）；带噪微调 ft2 外放/嘈杂识别降 2–4 点但把数字写法训没了（关键信息掉 4 点）、耳语没变好 → 不接，ft3 已开训（数字写法沿用原版 + 六类场景背景声）。用户 12-22：“快速模式下太难了，再想办法优化速度”；普通话方言不是重点（R62）。
@@ -899,6 +903,56 @@ D-005 做完后的缺口分三块，排序按它们来：
 | 按住说话松手后按音量判断说完没有（底噪和说话音量的几何中间当门限） | 真实录音底噪逐窗起伏 1–9 倍，安静处也要等 170–240 ms，吵处 330–360 ms，都不如说话概率 | 12-21 D-003H，ptt-tail-d003h.md；改用说话检测模型逐窗概率 |
 
 ## 六、资料与取舍（R26：先搜资料再动手；每轮开工前、分析结果时、增减测试集前都补）
+
+### 模型新版/更好候选排查（12-22 查，线程“排查有没有更新更好的模型”；只调研不改代码）
+
+起因：用户 12-22 03:08“再检查一轮看看有没有模型更好或者更新”（刚发现日语 HAAS 出了 v1.5 没测；v1.5 六语线在测，t4vosp 307faea，本节不重复）。范围：普通话 ↔ 英/越/泰/老挝/日/韩，中英最优先。对照第六节 D-009L 短名单、hims_asr.py 已有的 70 多个候选、D-001E/D-002E 英语候选，只列**没测过的新东西**。
+
+**App 现在在用的（主开发分支 6b30acf 的 ModelCatalog / Settings / fetch-deps）**
+
+| 环节 | 在用 | 版本 / 来源 |
+|---|---|---|
+| 说话检测 | Silero VAD | sherpa asr-models 的 silero_vad.onnx（版本号没写，待核对是 v4 还是 v5） |
+| 识别 中/韩、自动判语种 | SenseVoice small int8 | 2024-07-17 |
+| 识别 中 高质量档（吵时） | Qwen3-ASR 0.6B int8 | sherpa 2026-03-25 |
+| 识别 英 标准档安静 | VoxNexus-ASR-en-24M（束宽 4） | 12-10 发布，转存 model-mirror |
+| 识别 英 吵时/高质量档 | Parakeet Unified en 0.6B int8 | D-002E |
+| 识别 日 | NeMo HAAS 日语 v1.0 int8 | v1.5 六语线在测 |
+| 识别 越 | Zipformer vi 30M int8 | 2026-02-09 |
+| 识别 泰 | Chao Phraya th-edge CTC | D-006L |
+| 识别 老挝 | 安静 Omni300 老挝微调 / 吵时泰语 Zipformer（出泰文） | Phonepadith / 2024-06-20 |
+| 语种判断复核 | Whisper base | sherpa |
+| 翻译 标准档 | Hy-MT3-1.8B Q4_K_M + VoxNexus-MT-0.6B 成人口语微调 r1（英→中/越→中/中→泰）+ MiLMMT-46-4B（老挝、中→印地） | Hy-MT3 11-24 发布，是混元最新一代 |
+| 翻译 高质量档 | Hy-MT3-7B heresy（去审查）Q4_K_M | kalle07 |
+| 朗读 | Supertonic 3（英日越韩）、Matcha zh-en + vocos（中）、MMS（老挝）、系统（泰） | Supertonic 3 是最新版，仍不含中/泰/老挝 |
+| 成人语境打分 | e5-small / e5-base 微调 | 自训 |
+| 拍照 | PP-OCRv6 small 检测+中日英识别、PP-OCRv5 泰/韩、champaai 老挝、AsterNet 越南 | |
+| 运行库 | sherpa-onnx 2.0.4、llama.cpp b13002、voxnexus-mt.cpp 8531fe2 | sherpa 2.0.4 晚于 11-22 的 2.0.3 |
+| 降噪 | 不用（全程降噪、混原声、VoxLock 都试过更差，第四节） | |
+
+**值得测（按“提升可能 × 接入成本 × 影响面”排序）**
+
+| # | 候选 | 比现用好在哪（数字都是作者/第三方自报，不是我们测的） | 手机能不能跑 | 去审查版 | 交给 |
+|---|---|---|---|---|---|
+| 1 | **PLaMo 3 Translate 0.8B / 2B**（Preferred Networks，[11-05 发布](https://innovatopia.jp/ai/ai-news/119896/)，[模型卡](https://huggingface.co/pfnet/plamo-3-translate-2b)） | 翻译专用，53 种语言含**中/英/日/韩/越/泰**（无老挝）。英↔15 种语言 FLORES+ chrF++ 0.8B 54.4、2B 55.7（Hy-MT2-7B 约 55，TranslateGemma-27B 约 54.4）；日↔英 0.8B 就超过 TranslateGemma 和 Hy-MT2。**提示词原生支持术语表（glossary）和上文（context）**，正好接我们的 TermGlossary 和带上文翻译；日语可指定敬体/简体 | 0.8B Q4_K_M **0.57 GB**、2B 1.81 GB，官方出 GGUF；本仓库 llama.cpp b13002 已有 plamo3 架构（src/models/plamo3.cpp，已核对）；官方演示过手机离线翻译 | 没有（翻译专用模型一般不拒译，要先测拒译五类） | 成人线（标准档成人方向，尤其中→英：VoxNexus 微调版中→英外溢已回混元）+ 六语线（中↔日/韩：VoxNexus 在日韩低 1–2 分没用上）。先固定小子集筛，许可 PLaMo Community License 只记录 |
+| 2 | **Cohere Transcribe 2.0（2B）/ 2.0 Nano（450M）**（[12-07 发布](https://cohere.com/blog/transcribe-2)） | 14 语含**中/日/韩/越/英**（无泰/老挝）。英语 Open ASR 7 集 4.39%（比 v1 好 1.87 点）、FLEURS 14 语平均 2.99%、中文 6.83%；Nano 英语 5.22%。我们只在阿拉伯语上测过 2.0，**中日韩越没测过**（hims 里的 cohere14 是 v1） | App 已经下载这份 sherpa int8 给阿拉伯语用、也有截断重解 CohereCap → 接入几乎零成本；慢：CI 实时率 2.0 约 0.43、Nano 约 0.28 → 只当高质量档/吵时候选（像普通话 Qwen3 那样按信噪比切） | 不适用（识别） | 六语线（韩语最该测：现在只有 SenseVoice 一个；越/日/中嘈杂）；英语线可顺手对 Parakeet Unified |
+| 3 | **老挝语 FastConformer 流式**（[LuoYiSULIXAY/fastconformer-streaming-lao](https://huggingface.co/LuoYiSULIXAY/fastconformer-streaming-lao)，2026） | 114M，242 小时训练里有 **79 小时 IARPA Babel 老挝语电话口语**；CER 会议 10.1、朗读盲测 2.8、Babel 电话 29.9（同仓库 omni-asr-lao-H 会议 7.6）。现在老挝吵时用泰语模型出泰文，这个是老挝文、口语/电话音训练过，有望补吵时这块 | 114M，NeMo 格式，可用 hims_asr_nemo_export.py 导 sherpa（CTC 或 RNN-T 都行）；比 Omni300 小、快 | 不适用 | 六语线（老挝干净/外放/嘈杂三条件对 Omni300 微调和泰语 Zipformer；CC-BY-4.0） |
+| 4 | **Nemotron 3.5 ASR 流式 0.6B 只测韩语**（[模型卡](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b)，06-04） | FLEURS 韩语 CER 7.1（1.12 秒分块），我们早期 FLEURS 30 句 SenseVoice 韩语 10.0%；中文 19.3 很差、泰语要微调、越 11.2 不如现用 → 只看韩语 | 0.6B，sherpa 1.13.3 起支持；实时字幕线 12-21 只记录没测 | 不适用 | 六语线（和第 2 项一起排，同一批韩语真人录音） |
+| 5 | **泰文拍照识别 OpenThai2.0-OCR-Text**（[iApp](https://huggingface.co/iapp/OpenThai2.0-OCR-Text)，约 11-27） | 基于 PP-OCRv6-tiny 的泰英专用行识别，两个识别器 + 专门分辨 ๙ 的小分类器；12 套印刷泰文字符准确率 88.2（Typhoon OCR 0.8B 视觉模型 85.1）。我们泰文是拍照最弱一档（难拍 22%、丢叠加声调） | 共约 8 MB ONNX（det/rec/rec2/judge9），和现有 PP 结构同类，接 OcrEngine kind=pp 改动小 | 不适用 | 拍照线（用现有 97 页模拟拍照集比 PP-OCRv5 th；Apache-2.0） |
+| 6 | Fun-ASR-MLT-Nano-2512（0.8B，31 语含越/泰/日/韩） | 没有分语言数字；同家 FunASR-Nano 中文 12-17 测时输出失控 | 没有 sherpa 包（只有 transcribe.cpp GGUF），接入成本高 | 不适用 | 暂不交；上面 2/4 都不行时六语线再考虑 |
+| 7 | Silero VAD 6.x / FireRedVAD | FireRedVAD（03-03）自报 FLEURS-VAD-102 F1 97.6（Silero 96.0），误报 2.7%（Silero 9.4%）；Silero 已到 6.2 | Silero 6 ONNX 接口和 5 一样可直接换；FireRedVAD 官方没 ONNX | 不适用 | 低优先：12-20 J4 已测出“说话检测不是漏字主因”；先核对 App 用的 silero_vad.onnx 是哪版，是 v4 就顺手比一次 v6 的误切/漏切（六语线有空时） |
+
+**查了、不列入的（理由）**
+- 混元：Hy-MT3（11-24）就是最新一代，App 已在用；Hy-SimulMT（10 月，30B-A3B，只中英同传）手机跑不动；Hy-MT3-30B-A3B 有去审查版（orcarouter abliterated GGUF），只能当成人参考/蒸馏老师，不进手机。**Hy-MT3-1.8B、MiLMMT-46-4B 仍没有去审查版**（再搜一遍确认），二者实测都不拒译，不急着自做 Heretic。
+- MiLMMT-46 还是 v1.0，没新版；GalTransl/Sakura 没新版（7B v3.7 是 2025-08）；Qingqiu-MT-9B（Qwen3.5-9B，WMT26）9B 太慢；North Small Translate（Cohere，218B）、Typhoon Translate 1.5 / ChindaMT-0.8B（只有泰↔英）不适用；没找到新的老挝专用翻译模型。
+- VoxNexus：12-10 发布的四个模型都已用/已测（ASR-zh-28M 待复测）；更小的 SPT1 翻译版、VAD 没公开。
+- 英语识别：Parakeet Ultra/Redux（09-22）英语线已测更差；Moonshine v2、Parakeet 110M 已测。
+- Qwen3-ASR：没有比 1.7B/0.6B 更新的版本；1.7B 已在中英诊断线和 C3 里；老挝 Qwen3-ASR 微调 0.6B（Phonepadith）CER 11.5 比 Omni300 的 7.9 差（同一基准），1.7B 老挝 LoRA 已在 C3。
+- 越南：PhoASR-whisper-small（Qualcomm，EACL 2026）是 Whisper small 系，以前 Whisper 系都差 5–20 点；ViP-VL 是预训练模型不是成品。
+- 语种判断：FireRedLID 自报 FLEURS 82 语 97.2%（Whisper 79.4%），但没有 ONNX、没写大小；现用 Whisper base 对越/泰/老挝已经 100%（问题在 SenseVoice 一侧），不换。
+- 朗读：Supertonic 3 仍是最新（无中/泰/老挝）；泰语 OpenJaiTTS（F5-TTS，非商用，没有 ONNX，手机太慢）；Phonon/Pocket/Kitten 只有英语；朗读现在默认关，不安排测。
+- 降噪：sherpa 2.0.2 的 VoxLock 1.2 已在 2.0.4 里，第四节试过更差；没有新的。
+- 拍照：PaddleOCR 3.8（12-03）只新增 PaddleOCR-VL-1.8 文档解析（视觉大模型，手机慢），PP-OCRv6 没变；越南 SenOCR-Vi 是 1B 视觉模型，AsterNet 已经 <1%，不换。
 
 ### D-001S 使用流畅度（R66，12-22 查，线程“全面打磨使用流畅度”，PR #78）
 - 查到：安卓官方 Compose 性能指南（developer.android.com/develop/ui/compose/performance）——发布包必须开 R8；高频变化的状态推迟到绘制阶段读、别放在整页读；基线配置文件（Baseline Profile）把启动和首次滚动要编译的代码提前编译。Android 开发者博客 2025-11《deeper performance considerations》：Trello 用基线配置文件启动快约 25%、Meta 关键指标最多 40%；Compose 1.10（2025-12）懒加载列表预取默认“可暂停组合”，内部长列表滚动卡顿降到 0.2%。
