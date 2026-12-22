@@ -15,6 +15,7 @@
 - 必须过的门禁：check_gates.py（G-unit、G-model、G-mirror、G-asrfix、G-speech-e2e、G-perf、G-apk）。
 - 证据：
   - 2（本机离线模拟，d014l-zh-high 高质量档 Qwen3 结果 9297 句，tests/speech_e2e/zhfix_sim.py）：改 58 句、全部改对、改坏 0（小木狗→小母狗、社里面→射里面、别听→别停、归头→龟头）；真人录音 5100 句 0 改动；成人台词判成人 干净/外放/嘈杂 104/76/59 → 105/80/62。
+  - 3（mt-fleurs lo-fast1，口语对话+亲密台词各 120 句/方向，云端同机）：现用 MiLMMT-46-4B 老挝→中 82.1 分/每句 1.3 秒、中→老挝 79.3/2.4 秒；MiLMMT-46-1B 75.6/0.55 秒、67.8/1.4 秒；Gemma 4 E2B 75.4/0.76 秒、73.4/1.5 秒（6 句原样返回）。快模型都低 6–12 分 → 不换（R32），老挝提速改走引擎侧。报告 test-records/speech-e2e/mt-fleurs-lo-fast1-report.md。
 - 卡点与续做位置：ft3 在 Kaggle 跑（run 51014522704），跑完排整链路 d015l-zh-ft3。
 ## D-008V 2026-12-22 · 实时字幕：外观可调、没人说话时变淡、识别跟不上时先做新的（调研视频歌曲语音实时字幕翻译 / claude/project-thread-tu2bc3）
 - 对应要求：R55、R68、R29，项目指令 14（功能丰富但操作傻瓜式）。
