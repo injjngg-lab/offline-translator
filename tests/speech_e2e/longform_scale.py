@@ -238,7 +238,7 @@ def cmd_run(a):
                 runs["V0"] = v["V0"]
                 runs["VP"] = run_pieces(lambda u, c: lb.vnx_chunks(vnx, u, lang, tgt), steps, lang, tgt, ctx_n=0)
                 runs["VS"] = run_sents(lambda u, c: lb.vnx_chunks(vnx, u, lang, tgt), steps, lang, tgt)
-                if mt and "M4p" in runs:
+                if mt and "M4p" in runs and lang == "zh":   # App LONG_TURN_REFINE_FROM（D-016 COMET 后只留中文说话）
                     # App D-016（Translators.LONG_TURN_REFINE）：同一轮第 1 段没有前文 → VoxNexus；第 2 段起带前 2 段原文 → 混元替换
                     # （草稿也是 VoxNexus 先出，这里只算定稿；和 M4p 同样的 (段, 上文) 命中混元缓存）
                     runs["VH"] = run_pieces(lambda u, c: lb.translate(mt, u, lang, tgt, list(c)) if c else lb.vnx_chunks(vnx, u, lang, tgt),

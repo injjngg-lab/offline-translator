@@ -103,7 +103,7 @@ class SpeechRecognizer(
     fun recognizeAccurate(lang: Lang, samples: FloatArray): String {
         val hi = ModelCatalog.asrPackFor(lang, QualityTier.HIGH)
         if (!models.isInstalled(hi)) return recognize(lang, samples)
-        val r = decode(hi, AudioGate.trim(samples))
+        val r = decode(hi, AudioGate.trim(samples), lang)
         AsrStatus.set(lang.chineseName, hi.title, null)
         if (hi.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
         return fixZh(cleanup(r.text, lang), lang, hi)
@@ -129,7 +129,7 @@ class SpeechRecognizer(
             return if (snr >= ModelCatalog.ZH_HIGH_QUIET_SNR_DB) ModelCatalog.ASR_SENSEVOICE else pack
         }
         if (lang != Lang.EN || tier() != QualityTier.STANDARD || pack.id != ModelCatalog.ASR_EN_VNX.id) return pack
-        // D-002E：很吵时换 Parakeet Unified 0.6B（真人嘈杂 41.2% vs SenseVoice 46.8%），没下载就还是 SenseVoice
+        // D-002E：很吵时换 Cohere 2.0（真人外放/嘈杂 23.9/36.9 → 17.7/27.3%），没下载就 Unified / SenseVoice
         val noisy = ModelCatalog.noisyEnPack(models::isInstalled)
         if (!models.isInstalled(noisy)) return pack
         val mode = enAsrMode()
@@ -139,7 +139,7 @@ class SpeechRecognizer(
 
     private fun recognizeGated(lang: Lang, orig: FloatArray, x: FloatArray): String {
         val pack = quietPackFor(lang, orig) ?: routed(lang, orig, effectivePackFor(lang))
-        val r = decode(pack, x)
+        val r = decode(pack, x, lang)
         AsrStatus.set(lang.label, pack.title, if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && pack.id != packFor(lang).id) tr("{0} 还没下载", packFor(lang).title) else null)
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
         return fixZh(cleanup(r.text, lang), lang, pack)
@@ -209,7 +209,7 @@ class SpeechRecognizer(
         // 专用模型加载或识别出错（如内存不足）时不让这句话失败，退回 SenseVoice 的结果
         // 专用模型的结果同样要过后处理（英语的口语钟点、常见听错）：以前这条路漏了，高质量档自动模式下英语后处理不生效
         val text = try {
-            fixZh(cleanup(decode(pack, x).text, picked), picked, pack).also { AsrStatus.set(picked.label, pack.title) }
+            fixZh(cleanup(decode(pack, x, picked).text, picked), picked, pack).also { AsrStatus.set(picked.label, pack.title) }
         } catch (e: Exception) {
             android.util.Log.w("SpeechRecognizer", "专用识别模型出错，退回 SenseVoice", e)
             AsrStatus.set(picked.label, ModelCatalog.ASR_SENSEVOICE.title, tr("{0} 加载或识别出错（{1}）", pack.title, e.message ?: e.javaClass.simpleName))
@@ -218,8 +218,9 @@ class SpeechRecognizer(
         return picked to text
     }
 
-    private fun decode(pack: ModelPack, samples: FloatArray): OfflineRecognizerResult {
-        val rec = recognizerFor(pack)
+    /** [lang] 只对 Cohere 有用：同一份模型阿拉伯语、英语各建一个识别器（language 参数不同），不传按阿拉伯语 */
+    private fun decode(pack: ModelPack, samples: FloatArray, lang: Lang? = null): OfflineRecognizerResult {
+        val rec = recognizerFor(pack, lang)
         // Cohere 类模型 sherpa 每秒最多出 6 个词元，阿拉伯语说得密会被截掉后半句：被截就补底噪重解（CohereCap）
         if (ModelCatalog.asrKind(pack) == AsrKind.COHERE_TRANSCRIBE) {
             return CohereCap.decode(samples, { it.tokens.size }) { decodeOnce(rec, it) }
@@ -242,7 +243,7 @@ class SpeechRecognizer(
     @Synchronized
     fun retainOnly(langs: Collection<Lang>) {
         val keep = ModelCatalog.asrPacksFor(langs, tier()).map { it.id }.toSet()
-        cache.keys.filter { it !in keep }.forEach { cache.remove(it)?.release() }
+        cache.keys.filter { it.substringBefore('@') !in keep }.forEach { cache.remove(it)?.release() }
     }
 
     /** Whisper base 判断这段话是什么语言，返回 Whisper 的语言代码（如 "hi"、"ms"、"id"、"th"） */
@@ -274,7 +275,7 @@ class SpeechRecognizer(
         // 模型权重是用到才从存储读进内存的，以前备用模型（老挝文模型、普通话高质量档的 SenseVoice、英语抗噪档）
         // 第一次被切到的那句要多等加载+首次推理（老挝文模型 292 MB）。
         (listOf(effectivePackFor(lang)) + alternatesFor(lang)).distinctBy { it.id }.forEach { p ->
-            runCatching { decode(p, FloatArray(AudioCapture.SAMPLE_RATE / 2)) }
+            runCatching { decode(p, FloatArray(AudioCapture.SAMPLE_RATE / 2), lang) }
         }
     }
 
@@ -284,7 +285,7 @@ class SpeechRecognizer(
         ModelCatalog.quietAsrPackFor(lang)?.let { out += it }
         val p = effectivePackFor(lang)
         if (lang == Lang.ZH && tier() == QualityTier.HIGH && p.id == ModelCatalog.ASR_KO_QWEN3.id) out += ModelCatalog.ASR_SENSEVOICE
-        // D-002E：英语标准档吵时换 Parakeet Unified 0.6B（没下载就 SenseVoice），加载要一两秒，也提前加载
+        // D-002E：英语标准档吵时换 Cohere 2.0（没下载就 Unified / SenseVoice），加载要几秒，也提前加载
         if (lang == Lang.EN && tier() == QualityTier.STANDARD && p.id == ModelCatalog.ASR_EN_VNX.id) out += ModelCatalog.noisyEnPack(models::isInstalled)
         return out.filter { models.isInstalled(it) }
     }
@@ -323,8 +324,13 @@ class SpeechRecognizer(
         }.getOrDefault(text)
     }
 
-    private fun recognizerFor(pack: ModelPack): OfflineRecognizer {
-        cache[pack.id]?.let { return it }
+    /** Cohere 的语言代码（App 只给阿拉伯语、英语用它）；其他模型不按语言区分 */
+    private fun cohereLang(lang: Lang?): String = if (lang == Lang.EN) "en" else "ar"
+
+    private fun recognizerFor(pack: ModelPack, lang: Lang? = null): OfflineRecognizer {
+        val cohere = ModelCatalog.asrKind(pack) == AsrKind.COHERE_TRANSCRIBE
+        val key = if (cohere) "${pack.id}@${cohereLang(lang)}" else pack.id
+        cache[key]?.let { return it }
         if (!models.isInstalled(pack)) throw IOException(tr("缺少模型：{0}", pack.title))
         // Qwen3-ASR 没有 tokens.txt（用 tokenizer 目录），所以按需查找
         val tokens: String by lazy {
@@ -381,9 +387,9 @@ class SpeechRecognizer(
                 transducer = OfflineTransducerModelConfig(encoder = onnx("encoder"), decoder = onnx("decoder"), joiner = onnx("joiner")),
                 tokens = tokens, numThreads = nThreads, modelType = "transducer",
             )
-            // Cohere Transcribe（阿拉伯语）：指定 ar，免得夹英语单词时整句被转成英语；编码器外置权重 encoder.int8.onnx.data 要在同一目录
+            // Cohere Transcribe：按语言指定 ar / en（阿拉伯语夹英语单词时不会整句被转成英语）；编码器外置权重 .onnx.data 要在同一目录
             AsrKind.COHERE_TRANSCRIBE -> OfflineModelConfig(
-                cohereTranscribe = OfflineCohereTranscribeModelConfig(encoder = onnx("encoder"), decoder = onnx("decoder"), language = "ar"),
+                cohereTranscribe = OfflineCohereTranscribeModelConfig(encoder = onnx("encoder"), decoder = onnx("decoder"), language = cohereLang(lang)),
                 tokens = tokens, numThreads = nThreads,
             )
         }
@@ -410,7 +416,7 @@ class SpeechRecognizer(
             }.onFailure { android.util.Log.w("SpeechRecognizer", "越南语热词加载失败，使用普通解码", it) }
         }
         val rec = OfflineRecognizer(assetManager = null, config = config)
-        cache[pack.id] = rec
+        cache[key] = rec
         return rec
     }
 
