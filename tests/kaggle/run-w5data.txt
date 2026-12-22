@@ -1,0 +1,4 @@
+# 改这里触发 w5-data.yml（D-012L W5 普通话耳语微调数据：AISHELL6-Whisper → Kaggle 私有数据集 ot-aishell6-w5）
+# 第 1 次：全量 train（耳语+正常说法），valid 每种说法 800 条
+train_max=0
+valid_max=800

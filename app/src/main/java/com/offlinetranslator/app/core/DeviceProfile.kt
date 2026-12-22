@@ -53,7 +53,9 @@ object DeviceProfile {
     }
 }
 
-/** 按手机总内存推荐档位：标称 12GB 及以上用高质量档，否则标准档 */
-fun recommendedTier(context: Context): QualityTier =
-    if (DeviceProfile.totalMemBytes(context) >= DeviceProfile.HIGH_TIER_MIN_TOTAL_BYTES) QualityTier.HIGH
-    else QualityTier.STANDARD
+/**
+ * 默认档位：一律快速档（标准档）。用户 12-22：“默认使用快速模式”——原来按内存 12GB 以上推荐高质量档，
+ * 高质量档要用户自己到“模型管理”里选。
+ */
+@Suppress("UNUSED_PARAMETER")
+fun recommendedTier(context: Context): QualityTier = QualityTier.STANDARD

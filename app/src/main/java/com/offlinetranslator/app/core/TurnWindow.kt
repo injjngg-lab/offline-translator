@@ -24,12 +24,26 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         const val DEFAULT_MAX_OPEN_SAMPLES = MAX_OPEN_SECONDS * SAMPLE_RATE
         /** D-016 提速：中文、越南语窗口 10 秒——D-015 实测 10 秒和 20 秒识别错字一样（中 6.51/6.47、越 8.87/8.51），
          *  最后一步识别耗时少约 20%（中文真人对话合计 5347→4231 ms）；D-016 大规模长段里整轮重识别对中文也只好 0.3 点。日语 20 秒更好（13.3 对 14.3）、
-         *  英语 VoxNexus 小样本 17.3 对 17.7 还没定，其他语言没量 → 照旧 20 秒 */
+         *  D-017L 英语也 10 秒：长段 300 条（真人 240 + 合成 60）VoxNexus 错字 24.55/24.47、6.79/6.77，Parakeet 23.63/23.24、4.80/5.87，
+         *  都在 0.5 点内；最后一步识别 −17%（272→226 ms）、整轮识别合计 −22%。其他语言没量 → 照旧 20 秒 */
         const val SHORT_OPEN_SECONDS = 10
 
-        fun openSecondsFor(from: Lang): Int = if (from == Lang.ZH || from == Lang.VI) SHORT_OPEN_SECONDS else MAX_OPEN_SECONDS
+        fun openSecondsFor(from: Lang): Int = if (from == Lang.ZH || from == Lang.VI || from == Lang.EN) SHORT_OPEN_SECONDS else MAX_OPEN_SECONDS
         /** 一起重新识别时，段与段之间垫多少静音（采样）：0.2 秒 */
         const val GAP_SAMPLES = SAMPLE_RATE / 5
+
+        /**
+         * 排着队的两段话并成一段一起处理（D-018L，ConversationController.coalesce）：中间垫 [GAP_SAMPLES] 安静；
+         * 并起来超过这种语言的整轮窗口就不并（返回 null），免得一段太长、首字变慢。
+         */
+        fun joinQueued(a: FloatArray, b: FloatArray, from: Lang): FloatArray? {
+            val n = a.size + GAP_SAMPLES + b.size
+            if (n > openSecondsFor(from) * SAMPLE_RATE) return null
+            val out = FloatArray(n)
+            a.copyInto(out)
+            b.copyInto(out, a.size + GAP_SAMPLES)
+            return out
+        }
         /** 定稿部分带给翻译的“上文”最多多少个字（英文等按 3 个字母算 1），只留结尾 */
         const val CONTEXT_UNITS = 60
 
@@ -144,7 +158,9 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         committedPieces.addAll(openPieces.filter { it.isNotBlank() }.ifEmpty { listOfNotNull(openSource.takeIf { it.isNotBlank() }) })
         while (committedPieces.size > CONTEXT_PIECES) committedPieces.removeAt(0)
         memo.clear()
+        committedParas.addAll(openParas(openPieces, openOuts))
         openPieces = emptyList()
+        openOuts = emptyList()
         committedSource = SpeechHold.join(committedSource, openSource, from)
         committedTranslation = joinTranslation(committedTranslation, openTranslation, to)
         open.clear()
@@ -186,6 +202,19 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
      */
     fun peekWindow(samples: FloatArray): FloatArray =
         if (open.isEmpty() || wouldCommit(samples.size)) samples else concat(open + listOf(samples))
+
+    /** 未定稿部分各段的译文（和 [openPieces] 一一对应；联网整段翻的没有，留空） */
+    var openOuts: List<String> = emptyList()
+    private val committedParas = ArrayList<Para>()
+
+    private fun openParas(pieces: List<String>, outs: List<String>): List<Para> = when {
+        pieces.isNotEmpty() && pieces.size == outs.size -> pieces.zip(outs) { a, b -> Para(a, b) }
+        openSource.isBlank() -> emptyList()
+        else -> listOf(Para(openSource, openTranslation))
+    }
+
+    /** 整轮话一小段一小段的原文和译文（R69）：定稿的 + 未定稿的（翻译中途传正在翻的 [pieces]、[outs]） */
+    fun paras(pieces: List<String> = openPieces, outs: List<String> = openOuts): List<Para> = committedParas + openParas(pieces, outs)
 
     /** 整句原文：定稿 + 未定稿 */
     fun source(open: String = openSource): String = SpeechHold.join(committedSource, open, from)

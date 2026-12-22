@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.model
 
+import com.offlinetranslator.app.i18n.tr
 import android.content.Context
 import android.net.Uri
 import com.offlinetranslator.app.core.Settings
@@ -50,7 +51,7 @@ class ModelManager(private val context: Context, private val settings: Settings)
         out.parentFile?.mkdirs()
         val tmp = File(out.path + ".tmp")
         context.assets.open(name).use { input -> tmp.outputStream().use { input.copyTo(it) } }
-        if (!tmp.renameTo(out)) { out.delete(); if (!tmp.renameTo(out)) throw IOException("无法保存 $name") }
+        if (!tmp.renameTo(out)) { out.delete(); if (!tmp.renameTo(out)) throw IOException(tr("无法保存 {0}", name)) }
         copiedAssets += name
         return out
     }
@@ -128,13 +129,13 @@ class ModelManager(private val context: Context, private val settings: Settings)
             if (!done.exists()) {
                 downloadWithRetry(candidateUrls(f.url), part, onStatus) { p -> progress((index + p) / pack.files.size) }
                 if (f.archive) {
-                    onStatus("正在解压…")
+                    onStatus(tr("正在解压…"))
                     extractTarBz2(part, dir)
                     part.delete()
                 } else {
                     val target = File(dir, f.fileName)
                     target.delete()
-                    if (!part.renameTo(target)) throw IOException("无法保存 ${f.fileName}")
+                    if (!part.renameTo(target)) throw IOException(tr("无法保存 {0}", f.fileName))
                 }
                 // 多文件的包：记下已完成的文件，重试时不再重下
                 if (pack.files.size > 1) done.writeText("1")
@@ -142,7 +143,7 @@ class ModelManager(private val context: Context, private val settings: Settings)
             }
         }
         if (pack.files.any { PartJoiner.isPart(it.fileName) }) {
-            onStatus("正在合并文件…")
+            onStatus(tr("正在合并文件…"))
             PartJoiner.joinParts(dir)
             onStatus(null)
         }
@@ -152,7 +153,7 @@ class ModelManager(private val context: Context, private val settings: Settings)
         progress(1f)
     }
 
-    private suspend fun downloadWithRetry(
+    internal suspend fun downloadWithRetry(
         urls: List<String>,
         part: File,
         onStatus: (String?) -> Unit,
@@ -164,7 +165,7 @@ class ModelManager(private val context: Context, private val settings: Settings)
             coroutineContext.ensureActive()
             // 没网时先等网络恢复（不计入失败次数）
             if (!DownloadErrors.networkAvailable(context)) {
-                onStatus("等待网络连接…")
+                onStatus(tr("等待网络连接…"))
                 while (!DownloadErrors.networkAvailable(context)) { coroutineContext.ensureActive(); delay(2000) }
                 onStatus(null)
             }
@@ -185,17 +186,17 @@ class ModelManager(private val context: Context, private val settings: Settings)
                 failures = if (progressed) 1 else failures + 1
                 if (failures > MAX_RETRIES) {
                     throw IOException(
-                        DownloadErrors.friendly(e) + "。已自动重试 $MAX_RETRIES 次仍未成功，已下载的部分会保留，点“重试”从断点继续。", e,
+                        DownloadErrors.friendly(e) + tr("。已自动重试 {0} 次仍未成功，已下载的部分会保留，点“重试”从断点继续。", MAX_RETRIES), e,
                     )
                 }
                 // 连续失败两次就轮换下载源
                 if (failures % 2 == 0 && urls.size > 1) urlIndex = (urlIndex + 1) % urls.size
                 val wait = RETRY_DELAYS_S[(failures - 1).coerceAtMost(RETRY_DELAYS_S.size - 1)]
                 for (left in wait downTo 1) {
-                    onStatus("${DownloadErrors.friendly(e)}，$left 秒后自动重试（第 $failures 次）")
+                    onStatus(tr("{0}，{1} 秒后自动重试（第 {2} 次）", DownloadErrors.friendly(e), left, failures))
                     delay(1000)
                 }
-                onStatus("正在重新连接…")
+                onStatus(tr("正在重新连接…"))
             }
         }
     }
@@ -245,7 +246,7 @@ class ModelManager(private val context: Context, private val settings: Settings)
             if (!resp.isSuccessful) throw HttpStatusException(resp.code)
             val append = resp.code == 206
             if (!append) part.delete()
-            val body = resp.body ?: throw IOException("下载内容为空")
+            val body = resp.body ?: throw IOException(tr("下载内容为空"))
             val start = if (append) existing else 0L
             val total = body.contentLength().let { if (it > 0) it + start else -1L }
             body.byteStream().use { input ->
@@ -265,7 +266,7 @@ class ModelManager(private val context: Context, private val settings: Settings)
                         }
                     }
                     // 连接被提前关闭但没有报错：文件不完整，当作网络中断重试
-                    if (total > 0 && done < total) throw java.io.EOFException("连接提前关闭（$done/$total）")
+                    if (total > 0 && done < total) throw java.io.EOFException(tr("连接提前关闭（{0}/{1}）", done, total))
                 }
             }
         }
@@ -294,7 +295,7 @@ class ModelManager(private val context: Context, private val settings: Settings)
     private fun cleanup(pack: ModelPack, dir: File) {
         dir.walkTopDown().filter { it.isDirectory && it.name == "test_wavs" }.toList().forEach { it.deleteRecursively() }
         // 翻译模型换版本时文件名不同（如老挝语专用的 mt-lo-<版本>.gguf），装好新的就删掉旧的
-        if (ModelCatalog.isMtPack(pack) || pack.id == ModelCatalog.MT_LO.id || pack.id == ModelCatalog.MT_VNX.id) {
+        if (ModelCatalog.isMtPack(pack) || pack.id == ModelCatalog.MT_LO.id || pack.id == ModelCatalog.MT_VNX.id || pack.id == ModelCatalog.MT_VNX_BASE.id) {
             pack.files.firstOrNull()?.let { removeOtherGguf(dir, it.fileName) }
         }
         if (pack.id.startsWith("asr-")) {

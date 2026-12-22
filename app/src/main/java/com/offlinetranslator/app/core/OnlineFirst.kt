@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.core
 
+import com.offlinetranslator.app.i18n.tr
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
@@ -56,7 +57,7 @@ class OnlineFirst {
                     }
                 }
                 if (stopShadow) shadow.cancel()
-            }.takeIf { it.isNotBlank() } ?: throw java.io.IOException("联网没有返回译文")
+            }.takeIf { it.isNotBlank() } ?: throw java.io.IOException(tr("联网没有返回译文"))
         } catch (e: Throwable) {
             if (e is CancellationException) ensureActive() // 整体被取消就照常取消；联网自己的超时取消当失败
             // 联网失败：切到离线

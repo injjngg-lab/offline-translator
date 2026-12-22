@@ -13,6 +13,9 @@ on:
       limit: { description: '每片只跑 N 条（试跑）；0 为全部', default: '0' }
       skip_refs: { description: '不造参考（沿用 ref_run 的）', type: boolean, default: false }
       ref_run: { description: '沿用某次运行的参考译文（run id）', default: '' }
+      run_from: { description: '沿用某次运行的识别+翻译结果（run id），不再重跑', default: '' }
+      score_shards: { description: '打分分片数', default: '12' }
+      run_args: { description: 'run 额外参数（如 --asr-only --extra-win 10）', default: '' }
       only: { description: '只跑 id 匹配这个正则的测试流（如 ^lf-en-conv）；空为全部', default: '' }
 permissions: { contents: read }
 env:
@@ -20,6 +23,7 @@ env:
   REL: speech-e2e
   SHARDS: ${{ inputs.shards || '3' }}
   RSHARDS: ${{ inputs.ref_shards || '2' }}
+  SSHARDS: ${{ inputs.score_shards || '2' }}
   LIMIT: ${{ inputs.limit || '1' }}
 jobs:
   plan:
@@ -27,14 +31,17 @@ jobs:
     outputs:
       shards: ${{ steps.p.outputs.shards }}
       rshards: ${{ steps.p.outputs.rshards }}
+      sshards: ${{ steps.p.outputs.sshards }}
     steps:
       - id: p
         run: |
           echo "shards=$(python3 -c "print(list(range(1, $SHARDS + 1)))")" >> "$GITHUB_OUTPUT"
           echo "rshards=$(python3 -c "print(list(range(1, $RSHARDS + 1)))")" >> "$GITHUB_OUTPUT"
+          echo "sshards=$(python3 -c "print(list(range(1, $SSHARDS + 1)))")" >> "$GITHUB_OUTPUT"
 
   run:
     needs: plan
+    if: ${{ !inputs.run_from }}
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:
@@ -94,7 +101,7 @@ jobs:
         timeout-minutes: 320
         run: |
           python3 tests/speech_e2e/longform_scale.py run --data data --models models --mt-cli build-host/mt_cli --mt-model hy18.gguf \
-            --vnx "$VNX" --langs en,zh --shard ${{ matrix.k }}/$SHARDS --limit $LIMIT --only "${{ inputs.only }}" --out run-${{ matrix.k }}.jsonl
+            --vnx "$VNX" --langs en,zh --shard ${{ matrix.k }}/$SHARDS --limit $LIMIT --only="${{ inputs.only }}" ${{ inputs.run_args }} --out run-${{ matrix.k }}.jsonl
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'lfrun-${{ matrix.k }}', path: 'run-${{ matrix.k }}.jsonl', retention-days: 30 }
@@ -134,32 +141,57 @@ jobs:
           fi
       - name: 造参考
         timeout-minutes: 320
-        run: python3 tests/speech_e2e/longform_scale.py refs --data data --mt-cli build-host/mt_cli --mt-model hy7b.gguf --langs en,zh --shard ${{ matrix.k }}/$RSHARDS $([ "$LIMIT" != 0 ] && echo --limit $LIMIT) --only "${{ inputs.only }}" --out refs-${{ matrix.k }}.json
+        run: python3 tests/speech_e2e/longform_scale.py refs --data data --mt-cli build-host/mt_cli --mt-model hy7b.gguf --langs en,zh --shard ${{ matrix.k }}/$RSHARDS $([ "$LIMIT" != 0 ] && echo --limit $LIMIT) --only="${{ inputs.only }}" --out refs-${{ matrix.k }}.json
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'lfref-${{ matrix.k }}', path: 'refs-${{ matrix.k }}.json', retention-days: 30 }
 
   score:
-    needs: [ run, refs ]
-    if: always() && needs.run.result != 'cancelled'
+    needs: [ plan, run, refs ]
+    if: always() && needs.run.result != 'cancelled' && needs.refs.result != 'cancelled'
     runs-on: ubuntu-latest
     timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        k: ${{ fromJson(needs.plan.outputs.sshards) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install -q numpy jieba sacrebleu "setuptools<70" "pyarrow<17" unbabel-comet --extra-index-url https://download.pytorch.org/whl/cpu
       - uses: actions/download-artifact@v4
-        with: { pattern: 'lfrun-*', merge-multiple: true, path: runs }
+        with: { pattern: 'lfrun-*', merge-multiple: true, path: runs, run-id: '${{ inputs.run_from || github.run_id }}', github-token: '${{ github.token }}' }
       - uses: actions/download-artifact@v4
         with: { pattern: 'lfref-*', merge-multiple: true, path: refs, run-id: '${{ inputs.ref_run || github.run_id }}', github-token: '${{ github.token }}' }
-      - name: 打分
+      - name: 打分（分片）
         env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
         run: |
           ls runs refs || true
-          python3 tests/speech_e2e/longform_scale.py score --refs "$(ls refs/*.json 2>/dev/null | paste -sd, -)" --out report.json runs/*.jsonl
+          python3 tests/speech_e2e/longform_scale.py score --refs "$(ls refs/*.json 2>/dev/null | paste -sd, -)" --shard ${{ matrix.k }}/$SSHARDS --only="${{ inputs.only }}" --out part.json runs/*.jsonl
+          mkdir -p out && cp part.json.items.jsonl out/items-${{ matrix.k }}.jsonl
+      - uses: actions/upload-artifact@v4
+        with: { name: 'lfscorepart-${{ matrix.k }}', path: 'out/', retention-days: 30 }
+
+  report:
+    needs: [ score ]
+    if: always() && needs.score.result != 'cancelled'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q numpy jieba sacrebleu
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'lfscorepart-*', merge-multiple: true, path: parts }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'lfref-*', merge-multiple: true, path: refs, run-id: '${{ inputs.ref_run || github.run_id }}', github-token: '${{ github.token }}' }
+      - name: 汇总
+        run: |
+          python3 tests/speech_e2e/longform_scale.py merge --out report.json parts/*.jsonl
           python3 -c "import json;d=json.load(open('report.json'));[print('|',k,'|',json.dumps(v,ensure_ascii=False),'|') for k,v in d.items()]" >> "$GITHUB_STEP_SUMMARY"
-          mkdir -p out && cp report.json report.json.items.jsonl out/ && cat refs/*.json > /dev/null 2>&1; python3 -c "
+          mkdir -p out && cp report.json report.json.items.jsonl out/ && python3 -c "
           import json,glob;d={}
           [d.update(json.load(open(f))) for f in glob.glob('refs/*.json')]
           json.dump(d,open('out/refs-merged.json','w'),ensure_ascii=False)"

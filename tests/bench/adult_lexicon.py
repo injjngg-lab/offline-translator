@@ -105,6 +105,34 @@ else:
                 _INDEX.setdefault(_l, []).append((w, _c, lvl, disp))
     for _l in _INDEX:
         _INDEX[_l].sort(key=lambda x: -len(x[0]))
+    # D-022：同一个说法既在骂人类又在别的类（asshole/dick/prick/twat/bitch）时，按前一个词取舍（见 everyday.json dual_insult）。
+    # _DUAL[lang] = (这语言里两类共用的说法, insult_before, body_before)；只对按词分写的语言启用
+    _DUAL = {}
+    for _l, _cfg in _D.get("dual_insult", {}).items():
+        if _l not in WORD_LANGS or not isinstance(_cfg, dict):
+            continue
+        _cats = {}
+        for w, c, lv, _ in _INDEX.get(_l, []):
+            _cats.setdefault(w, set()).add(c.get("cat") == "骂人")
+        _DUAL[_l] = ({w for w, cs in _cats.items() if len(cs) == 2},
+                     set(_cfg.get("insult_before", [])), set(_cfg.get("body_before", [])))
+
+    def _dual_skip(t, f, c, src):
+        """骂人/身体两可的说法：按前一个词决定这条（意思 c）该不该让给另一个意思。True = 跳过这条。"""
+        d = _DUAL.get(src)
+        if not d or f not in d[0]:
+            return False
+        i = t.find(f" {f} ")
+        if i < 0:
+            return False
+        prev = t[:i].split()
+        prev = prev[-1] if prev else ""
+        insult = c.get("cat") == "骂人"
+        if prev == "" or prev in d[1]:
+            return not insult
+        if prev in d[2]:
+            return insult
+        return False
 
     def _prep(text, lang):
         t = _lower(text, lang)
@@ -222,6 +250,8 @@ else:
             if c["id"] in used or tgt not in c["target"]:
                 continue
             key = f" {f} " if src in WORD_LANGS else f
+            if src in WORD_LANGS and _dual_skip(t, f, c, src):
+                continue
             if src in AFFIX_LANGS:
                 rx = _affix_rx(f)
                 if not rx.search(t):

@@ -5,7 +5,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from live_caption import GrayAgreement, layout  # noqa: E402
+from live_caption import GrayAgreement, drop_fillers, is_fragment, layout, min_show_ms  # noqa: E402
 
 OUT = HERE.parent.parent / "app/src/test/resources/live_caption_expected.json"
 
@@ -33,6 +33,15 @@ LAYOUT = [
     ("lo", "ຜູ້ໂດຍສານທີ່ຈະເດີນທາງໄປວຽງຈັນກະລຸນາໄປທີ່ປະຕູເລກສິບສອງ", 18),
     ("en", "Where is the gate?", 40),
 ]
+FILLERS = [
+    ("en", "Uh, I think, um, we should go."), ("en", "um um okay"), ("en", "The drum is loud, hmm."),
+    ("en", "Ahh well"), ("en", "umbrella and uhh"), ("en", "Hmm?"), ("zh", "嗯，那个我们走吧"), ("en", "Summer humming"),
+]
+FRAGMENTS = [
+    ("zh", "好的"), ("zh", "好的，我们走吧"), ("zh", "真的？"), ("zh", "四个字啊"), ("zh", "五个字的话"),
+    ("en", "Okay."), ("en", "Yeah, sure."), ("en", "Really?"), ("en", "I see it now"), ("en", "  "),
+    ("th", "ครับ"), ("th", "สวัสดีครับ"), ("vi", "Dạ vâng"), ("vi", "Dạ vâng ạ"), ("ko", "네 맞아요"), ("ja", "はい。"),
+]
 
 
 def main():
@@ -41,7 +50,10 @@ def main():
         g = GrayAgreement(lang)
         agree.append({"lang": lang, "ticks": ticks, "out": [list(g.feed(t)) for t in ticks]})
     lay = [{"lang": l, "text": t, "cols": c, "out": layout(t, l, c)} for l, t, c in LAYOUT]
-    OUT.write_text(json.dumps({"agree": agree, "layout": lay}, ensure_ascii=False, indent=1) + "\n")
+    fil = [{"lang": l, "text": t, "out": drop_fillers(t, l)} for l, t in FILLERS]
+    show = [{"text": t, "out": min_show_ms(t)} for _, t in FRAGMENTS + FILLERS] + [{"text": t, "out": min_show_ms(t)} for _, t, _ in LAYOUT]
+    frag = [{"lang": l, "text": t, "out": is_fragment(t, l)} for l, t in FRAGMENTS]
+    OUT.write_text(json.dumps({"agree": agree, "layout": lay, "fillers": fil, "fragment": frag, "min_show": show}, ensure_ascii=False, indent=1) + "\n")
     print(OUT)
 
 

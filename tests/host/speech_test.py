@@ -116,10 +116,12 @@ asr_th = sherpa_onnx.OfflineRecognizer.from_transducer(
     encoder=find_onnx(th_dir, "encoder"), decoder=find_onnx(th_dir, "decoder"), joiner=find_onnx(th_dir, "joiner"),
     tokens=str(find("sherpa-onnx-zipformer-thai*/tokens.txt")), num_threads=THREADS, model_type="transducer")
 ja_dir = find("sherpa-onnx-nemo-haas-ja*/tokens.txt").parent
+# D-013L：日语换 HAAS v1.5（decoder/joiner 只有普通 .onnx，128 维特征，同 App ModelCatalog.NEMO_FEAT128）
 asr_ja = sherpa_onnx.OfflineRecognizer.from_transducer(
-    encoder=str(ja_dir / "encoder.int8.onnx"), decoder=str(ja_dir / "decoder.int8.onnx"),
-    joiner=str(ja_dir / "joiner.int8.onnx"), tokens=str(ja_dir / "tokens.txt"),
-    model_type="nemo_transducer", num_threads=THREADS)
+    encoder=find_onnx("sherpa-onnx-nemo-haas-ja*", "encoder"), decoder=find_onnx("sherpa-onnx-nemo-haas-ja*", "decoder"),
+    joiner=find_onnx("sherpa-onnx-nemo-haas-ja*", "joiner"), tokens=str(ja_dir / "tokens.txt"),
+    model_type="nemo_transducer", num_threads=THREADS,
+    feature_dim=128 if "v1.5" in ja_dir.name else 80)
 asr_load = time.time() - t
 
 # 中文朗读：Matcha zh-en + vocos-16khz-univ 声码器，配置与 App 的 Speaker.engineFor 一致。

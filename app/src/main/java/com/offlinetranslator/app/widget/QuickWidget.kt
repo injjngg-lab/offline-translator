@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.widget
 
+import com.offlinetranslator.app.i18n.tr
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
@@ -17,7 +18,7 @@ class QuickWidget : AppWidgetProvider() {
         val pair = runCatching { Settings(context).let { "${it.myLang.label} ⇄ ${it.partnerLang.label}" } }.getOrNull()
         for (id in ids) {
             val v = RemoteViews(context.packageName, R.layout.widget_quick)
-            v.setTextViewText(R.id.widget_listen_text, if (pair != null) "开始对话\n$pair" else "开始对话")
+            v.setTextViewText(R.id.widget_listen_text, if (pair != null) tr("开始对话\n{0}", pair) else tr("开始对话"))
             v.setOnClickPendingIntent(R.id.widget_listen, LaunchAction.pending(context, LaunchAction.LISTEN))
             v.setOnClickPendingIntent(R.id.widget_type, LaunchAction.pending(context, LaunchAction.TYPE))
             v.setOnClickPendingIntent(R.id.widget_phrases, LaunchAction.pending(context, LaunchAction.PHRASES))

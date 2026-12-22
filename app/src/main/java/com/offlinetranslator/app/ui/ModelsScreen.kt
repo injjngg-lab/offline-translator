@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.ui
 
+import com.offlinetranslator.app.i18n.tr
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -158,7 +159,7 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    errors[mtPack.id] = e.message ?: "导入失败"
+                    errors[mtPack.id] = e.message ?: tr("导入失败")
                 } finally {
                     importing = false
                     progress.remove(mtPack.id); localRefresh++
@@ -171,7 +172,7 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
     val downloadingNeeded = missingNeeded.filter { progress.containsKey(it.id) }
 
     Column(Modifier.fillMaxSize().background(AppColors.Background)) {
-        ScreenHeader("模型管理", onBack = onBack)
+        ScreenHeader(tr("模型管理"), onBack = onBack)
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
@@ -209,7 +210,7 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                 )
             }
 
-            item(key = "h-needed") { ListHeader("当前语言需要") }
+            item(key = "h-needed") { ListHeader(tr("当前语言需要")) }
             items(neededPacks, key = { it.id }) { pack ->
                 ModelCard(
                     pack = pack,
@@ -229,7 +230,7 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
             }
 
             if (optionalPacks.isNotEmpty()) {
-                item(key = "h-optional") { ListHeader("其他语言（可选）") }
+                item(key = "h-optional") { ListHeader(tr("其他语言（可选）")) }
                 items(optionalPacks, key = { it.id }) { pack ->
                     ModelCard(
                         pack = pack,
@@ -251,7 +252,7 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
 
             item(key = "thai-tip") {
                 InfoNote(
-                    "泰语朗读使用手机系统自带的朗读引擎。如果泰语念不出来，请在手机设置里搜索“文字转语音”，下载泰语语音包。",
+                    tr("泰语朗读使用手机系统自带的朗读引擎。如果泰语念不出来，请在手机设置里搜索“文字转语音”，下载泰语语音包。"),
                 )
             }
         }
@@ -265,14 +266,14 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
             titleContentColor = AppColors.Text,
             textContentColor = AppColors.TextDim,
             icon = { Icon(Icons.Outlined.DeleteOutline, null, tint = AppColors.Danger) },
-            title = { Text("删除这个模型？") },
+            title = { Text(tr("删除这个模型？")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(pack.title, fontWeight = FontWeight.SemiBold, color = AppColors.Text, fontSize = AppType.body)
-                    Text("将释放约 ${formatMb(sizeMb)} 空间，之后需要重新下载才能使用。", fontSize = AppType.body)
+                    Text(tr("将释放约 {0} 空间，之后需要重新下载才能使用。", formatMb(sizeMb)), fontSize = AppType.body)
                     if (pack.id in needed) {
                         Text(
-                            "当前语言对需要它，删除后将无法离线对话。",
+                            tr("当前语言对需要它，删除后将无法离线对话。"),
                             fontSize = AppType.body,
                             color = AppColors.Danger,
                         )
@@ -285,9 +286,9 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                     center.clear(pack.id)
                     confirmDelete = null
                     localRefresh++
-                }) { Text("删除", color = AppColors.Danger, fontWeight = FontWeight.SemiBold) }
+                }) { Text(tr("删除"), color = AppColors.Danger, fontWeight = FontWeight.SemiBold) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("取消") } },
+            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(tr("取消")) } },
         )
     }
 }
@@ -327,9 +328,9 @@ private fun OverviewCard(
                     Spacer(Modifier.height(2.dp))
                     Text(
                         when {
-                            allReady -> "全部就绪"
-                            downloading -> "正在下载"
-                            else -> "还需下载 ${formatMb(remainingMb)}"
+                            allReady -> tr("全部就绪")
+                            downloading -> tr("正在下载")
+                            else -> tr("还需下载 {0}", formatMb(remainingMb))
                         },
                         fontSize = 20.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -351,13 +352,13 @@ private fun OverviewCard(
             Spacer(Modifier.height(8.dp))
             Row {
                 Text(
-                    "已就绪 $ready / $total",
+                    tr("已就绪 {0} / {1}", ready, total),
                     fontSize = AppType.caption,
                     color = AppColors.TextDim,
                     modifier = Modifier.weight(1f),
                 )
                 Text(
-                    if (downloading) "${(fraction * 100).toInt()}%" else "共约 ${formatMb(totalMb)}",
+                    if (downloading) "${(fraction * 100).toInt()}%" else tr("共约 {0}", formatMb(totalMb)),
                     fontSize = AppType.caption,
                     color = AppColors.TextDim,
                 )
@@ -365,8 +366,8 @@ private fun OverviewCard(
 
             Spacer(Modifier.height(16.dp))
             Text(
-                if (allReady) "已可完全离线对话，语音只在本机处理。"
-                else "建议连接 Wi-Fi。下载时请停留在本页，离开会暂停，回来可从断点继续。",
+                if (allReady) tr("已可完全离线对话，语音只在本机处理。")
+                else tr("建议连接 Wi-Fi。下载时请停留在本页，离开会暂停，回来可从断点继续。"),
                 fontSize = AppType.body,
                 lineHeight = 20.sp,
                 color = AppColors.TextDim,
@@ -377,7 +378,7 @@ private fun OverviewCard(
                     onClick = onDone,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = AppColors.Success, contentColor = Color.White),
-                ) { Text("开始对话", fontSize = AppType.source, fontWeight = FontWeight.SemiBold) }
+                ) { Text(tr("开始对话"), fontSize = AppType.source, fontWeight = FontWeight.SemiBold) }
 
                 downloading -> OutlinedButton(
                     onClick = onPauseAll,
@@ -385,7 +386,7 @@ private fun OverviewCard(
                 ) {
                     Icon(Icons.Outlined.Pause, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("全部暂停", fontSize = AppType.source)
+                    Text(tr("全部暂停"), fontSize = AppType.source)
                 }
 
                 else -> Button(
@@ -395,7 +396,7 @@ private fun OverviewCard(
                 ) {
                     Icon(Icons.Outlined.Download, null, Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("一键下载所需模型", fontSize = AppType.source, fontWeight = FontWeight.SemiBold)
+                    Text(tr("一键下载所需模型"), fontSize = AppType.source, fontWeight = FontWeight.SemiBold)
                 }
             }
             if (!allReady) {
@@ -407,7 +408,7 @@ private fun OverviewCard(
                 ) {
                     Icon(Icons.Outlined.Wifi, null, tint = AppColors.TextDim, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("支持断点续传", fontSize = AppType.caption, color = AppColors.TextDim)
+                    Text(tr("支持断点续传"), fontSize = AppType.caption, color = AppColors.TextDim)
                 }
             }
         }
@@ -468,9 +469,9 @@ private fun ModelCard(
                     Spacer(Modifier.height(4.dp))
                     Text(
                         when {
-                            installed -> "已安装 · ${formatMb(installedMb)}"
-                            importing -> "正在从手机导入"
-                            else -> "约 ${formatMb(pack.approxMb.toLong())}"
+                            installed -> tr("已安装 · {0}", formatMb(installedMb))
+                            importing -> tr("正在从手机导入")
+                            else -> tr("约 {0}", formatMb(pack.approxMb.toLong()))
                         },
                         fontSize = AppType.caption,
                         color = AppColors.TextDim,
@@ -478,9 +479,9 @@ private fun ModelCard(
                 }
                 Spacer(Modifier.width(8.dp))
                 when {
-                    installed -> StatusBadge("已就绪", AppColors.Success, Icons.Outlined.CheckCircle)
-                    needed -> StatusBadge("需要", AppColors.Warning)
-                    else -> StatusBadge("可选", AppColors.TextDim)
+                    installed -> StatusBadge(tr("已就绪"), AppColors.Success, Icons.Outlined.CheckCircle)
+                    needed -> StatusBadge(tr("需要"), AppColors.Warning)
+                    else -> StatusBadge(tr("可选"), AppColors.TextDim)
                 }
             }
 
@@ -516,7 +517,7 @@ private fun ModelCard(
                     Row {
                         Text(
                             if (active && statusText != null) statusText
-                            else (if (active) (if (importing) "导入中 " else "下载中 ") else "已暂停 ") + "${(p * 100).toInt()}%",
+                            else (if (active) (if (importing) tr("导入中 ") else tr("下载中 ")) else tr("已暂停 ")) + "${(p * 100).toInt()}%",
                             fontSize = AppType.caption,
                             fontWeight = FontWeight.Medium,
                             color = when {
@@ -561,7 +562,7 @@ private fun ModelCard(
                         TextButton(onClick = onDownload) {
                             Icon(Icons.Outlined.Refresh, null, Modifier.size(16.dp), tint = AppColors.Danger)
                             Spacer(Modifier.width(4.dp))
-                            Text("重试", color = AppColors.Danger, fontWeight = FontWeight.SemiBold)
+                            Text(tr("重试"), color = AppColors.Danger, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -578,14 +579,14 @@ private fun ModelCard(
                     OutlinedButton(onClick = onImport, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
                         Icon(Icons.Outlined.FolderOpen, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("从手机导入")
+                        Text(tr("从手机导入"))
                     }
                 }
                 when {
                     active -> OutlinedButton(onClick = onPause, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
                         Icon(Icons.Outlined.Pause, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text(if (importing) "取消" else "暂停")
+                        Text(if (importing) tr("取消") else tr("暂停"))
                     }
 
                     !installed -> FilledTonalButton(
@@ -598,13 +599,13 @@ private fun ModelCard(
                     ) {
                         Icon(Icons.Outlined.Download, null, Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text(if (pausedAt != null) "继续下载" else "下载")
+                        Text(if (pausedAt != null) tr("继续下载") else tr("下载"))
                     }
 
                     else -> TextButton(onClick = onDelete) {
                         Icon(Icons.Outlined.DeleteOutline, null, Modifier.size(18.dp), tint = AppColors.Danger)
                         Spacer(Modifier.width(4.dp))
-                        Text("删除", color = AppColors.Danger)
+                        Text(tr("删除"), color = AppColors.Danger)
                     }
                 }
             }
@@ -639,15 +640,15 @@ private fun TierPicker(
     onPick: (QualityTier) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ListHeader("模型档位")
+        ListHeader(tr("模型档位"))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             TierOption(
-                Modifier.weight(1f), "标准", "体积小、速度快\n翻译约 1.5GB",
+                Modifier.weight(1f), tr("标准"), tr("体积小、速度快\n翻译约 1.5GB"),
                 selected = current == QualityTier.STANDARD,
                 recommended = recommended == QualityTier.STANDARD,
             ) { onPick(QualityTier.STANDARD) }
             TierOption(
-                Modifier.weight(1f), "高质量", "识别、翻译更准\n翻译约 4.6GB，需 12GB 内存",
+                Modifier.weight(1f), tr("高质量"), tr("识别、翻译更准\n翻译约 4.6GB，需 12GB 内存"),
                 selected = current == QualityTier.HIGH,
                 recommended = recommended == QualityTier.HIGH,
             ) { onPick(QualityTier.HIGH) }
@@ -663,35 +664,35 @@ private fun TierPicker(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("正在使用的模型", style = MaterialTheme.typography.labelLarge)
+                Text(tr("正在使用的模型"), style = MaterialTheme.typography.labelLarge)
                 val name = status.model
                 val fallback = status.fallback
                 when {
                     name != null && fallback != null -> Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            "翻译：$name。高质量翻译没启用：$fallback",
+                            tr("翻译：{0}。高质量翻译没启用：{1}", name, fallback),
                             style = MaterialTheme.typography.bodySmall,
                             color = AppColors.Warning,
                             modifier = Modifier.weight(1f),
                         )
-                        TextButton(onClick = onRetry) { Text("重试") }
+                        TextButton(onClick = onRetry) { Text(tr("重试")) }
                     }
-                    name != null -> StatusLine("翻译：$name")
+                    name != null -> StatusLine(tr("翻译：{0}", name))
                     else -> StatusLine(
-                        "翻译：这次打开后还没翻译过" +
-                            (lastMt?.let { (t, at) -> "；上次（$at）用的是 $t" } ?: "，翻译第一句时加载"),
+                        tr("翻译：这次打开后还没翻译过") +
+                            (lastMt?.let { (t, at) -> tr("；上次（{0}）用的是 {1}", at, t) } ?: tr("，翻译第一句时加载")),
                     )
                 }
                 val m = asr.model
                 if (m != null) {
                     Text(
-                        "识别（${asr.lang}）：$m" + (asr.fallback?.let { "。专用模型未启用：$it" } ?: ""),
+                        tr("识别（{0}）：{1}", asr.lang, m) + (asr.fallback?.let { tr("。专用模型未启用：{0}", it) } ?: ""),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (asr.fallback != null) AppColors.Warning else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else {
                     StatusLine(
-                        "识别：这次打开后还没识别过" + (lastAsr?.let { (t, at) -> "；上次（$at）$t" } ?: ""),
+                        tr("识别：这次打开后还没识别过") + (lastAsr?.let { (t, at) -> tr("；上次（{0}）{1}", at, t) } ?: ""),
                     )
                 }
             }
@@ -726,7 +727,7 @@ private fun TierOption(
                 Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                 if (recommended) {
                     Text(
-                        "推荐",
+                        tr("推荐"),
                         style = MaterialTheme.typography.labelSmall,
                         color = accent,
                         modifier = Modifier

@@ -59,6 +59,8 @@ class EchoCanceller {
     private var leak = 0.0
     private var sumAdapt = 0.0
     private var adapted = false
+    /** 轮流做梯度约束的计数（见 process） */
+    private var constrainCount = 0
     private val resGain = DoubleArray(nb)
     private val prevE = DoubleArray(n)
     private val olaTail = DoubleArray(n)
@@ -121,7 +123,7 @@ class EchoCanceller {
         power.fill(1.0)
         eh.fill(0.0); yh.fill(0.0)
         pey = 1.0; pyy = 1.0; leak = 0.0
-        sumAdapt = 0.0; adapted = false
+        sumAdapt = 0.0; adapted = false; constrainCount = 0
         resGain.fill(1.0)
         prevE.fill(0.0); olaTail.fill(0.0)
         ratios.clear()
@@ -246,17 +248,27 @@ class EchoCanceller {
         if (sxx > n * 1e-7) {
             val gRe = DoubleArray(nb) { step[it] * eRe[it] }
             val gIm = DoubleArray(nb) { step[it] * eIm[it] }
+            // D-016 提速：梯度约束每块只做第 0 段 + 轮到的一段（Speex MDF 做法），其余段直接在频域累加（和 echo_cancel.py 同）
+            val rot = if (m > 1) 1 + constrainCount % (m - 1) else 0
+            constrainCount++
             for (k in 0 until m) {
                 val xi = (xHead + k) % m
                 val br = xRe[xi]; val bi = xIm[xi]; val wr = wRe[k]; val wi = wIm[k]
-                for (j in 0 until nb) {
-                    // conj(X) * G
-                    fRe[j] = wr[j] + (br[j] * gRe[j] + bi[j] * gIm[j])
-                    fIm[j] = wi[j] + (br[j] * gIm[j] - bi[j] * gRe[j])
+                if (k == 0 || k == rot) {
+                    for (j in 0 until nb) {
+                        // conj(X) * G
+                        fRe[j] = wr[j] + (br[j] * gRe[j] + bi[j] * gIm[j])
+                        fIm[j] = wi[j] + (br[j] * gIm[j] - bi[j] * gRe[j])
+                    }
+                    fft.inverse(fRe, fIm, tmp)
+                    for (i in n until 2 * n) tmp[i] = 0.0   // 梯度约束
+                    fft.forward(tmp, wr, wi)
+                } else {
+                    for (j in 0 until nb) {
+                        wr[j] += br[j] * gRe[j] + bi[j] * gIm[j]
+                        wi[j] += br[j] * gIm[j] - bi[j] * gRe[j]
+                    }
                 }
-                fft.inverse(fRe, fIm, tmp)
-                for (i in n until 2 * n) tmp[i] = 0.0   // 梯度约束
-                fft.forward(tmp, wr, wi)
             }
         }
         val out = suppress(e, yf)

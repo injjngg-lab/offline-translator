@@ -52,6 +52,7 @@ class EchoCanceller:
         self.leak = 0.0
         self.sum_adapt = 0.0
         self.adapted = False
+        self.count = 0                                     # 轮流做梯度约束的计数
         self.res_gain = np.ones(self.nb)
         self.prev_e = np.zeros(n)                          # 残余压制用的重叠（输出比输入晚一块 16 ms）
         self.ola_tail = np.zeros(n)
@@ -131,11 +132,18 @@ class EchoCanceller:
             step = 2 * MU0 * r / (ee * (self.power + DELTA))
         if Sxx > n * 1e-7:
             G = step * E
+            # D-016 提速：梯度约束（时域截断）每块只做第 0 段 + 轮到的一段（Speex MDF 的 AUMDF 做法），
+            # 其余段直接在频域累加，每块的反/正 FFT 从 2×16 次降到 2×2 次
+            rot = 1 + self.count % (m - 1) if m > 1 else 0
+            self.count += 1
             for k in range(m):
                 upd = np.conj(self.X[k]) * G
-                w = np.fft.irfft(self.W[k] + upd)
-                w[n:] = 0.0                       # 梯度约束（重叠保留）
-                self.W[k] = np.fft.rfft(w)
+                if k == 0 or k == rot:
+                    w = np.fft.irfft(self.W[k] + upd)
+                    w[n:] = 0.0                       # 梯度约束（重叠保留）
+                    self.W[k] = np.fft.rfft(w)
+                else:
+                    self.W[k] = self.W[k] + upd
         # 残余回声压制（只在有参考时）
         out = self._suppress(e, Yf, Rf, Sxx)
         out = out * self._gate(See, Syy)
@@ -229,6 +237,7 @@ class EchoPipeline:
         self.ec.W = st["W"].copy()
         self.ec.adapted = True
         self.ec.sum_adapt = self.ec.m * 3 + 1
+        self.ec.count = 0
 
     def push(self, mic, ref):
         self.ref_buf = np.concatenate([self.ref_buf[BLOCK:], ref])

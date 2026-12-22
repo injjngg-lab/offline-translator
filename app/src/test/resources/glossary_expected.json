@@ -17775,8 +17775,8 @@
   "is_adult": false,
   "terms": [
    [
-    "射",
-    "cum"
+    "射在我脸上",
+    "cum on my face"
    ]
   ]
  },
@@ -21616,6 +21616,82 @@
    [
     "جامدة في السرير",
     "你好会"
+   ]
+  ]
+ },
+ {
+  "text": "You're such an asshole, leave me alone.",
+  "src": "en",
+  "tgt": "zh",
+  "terms": []
+ },
+ {
+  "text": "You're such an asshole, leave me alone.",
+  "src": "en",
+  "tgt": "zh",
+  "adult": true,
+  "is_adult": false,
+  "terms": [
+   [
+    "asshole",
+    "王八蛋"
+   ]
+  ]
+ },
+ {
+  "text": "Asshole! You forgot my birthday again.",
+  "src": "en",
+  "tgt": "zh",
+  "terms": []
+ },
+ {
+  "text": "Asshole! You forgot my birthday again.",
+  "src": "en",
+  "tgt": "zh",
+  "adult": true,
+  "is_adult": false,
+  "terms": [
+   [
+    "asshole",
+    "王八蛋"
+   ]
+  ]
+ },
+ {
+  "text": "He's an asshole to the waiters every time.",
+  "src": "en",
+  "tgt": "zh",
+  "terms": []
+ },
+ {
+  "text": "He's an asshole to the waiters every time.",
+  "src": "en",
+  "tgt": "zh",
+  "adult": true,
+  "is_adult": false,
+  "terms": [
+   [
+    "asshole",
+    "王八蛋"
+   ]
+  ]
+ },
+ {
+  "text": "You're my bitch tonight.",
+  "src": "en",
+  "tgt": "zh",
+  "terms": []
+ },
+ {
+  "text": "You're my bitch tonight.",
+  "src": "en",
+  "tgt": "zh",
+  "adult": true,
+  "is_adult": false,
+  "terms": [
+   [
+    "my bitch",
+    "小母狗"
    ]
   ]
  }

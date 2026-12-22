@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.ui
 
+import com.offlinetranslator.app.i18n.tr
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -59,6 +60,7 @@ import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.file.AudioFileDecoder
 import com.offlinetranslator.app.file.FileExport
 import com.offlinetranslator.app.file.FileLine
+import com.offlinetranslator.app.file.FilePlan
 import com.offlinetranslator.app.file.FileSegmenter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -84,6 +86,8 @@ fun FileTranslateScreen(
     val canAuto = controller.canAutoDetect()
     // 录音里说的语言：默认对方语言（最常见：对方发来的语音、外语视频）；null = 两种都有，自动判断
     var spoken by remember { mutableStateOf<Lang?>(partner) }
+    // R60（用户 12-21：更注重准确和上下文；“做成两个选项好了”）：默认准确，可切快速
+    var accurate by remember { mutableStateOf(true) }
     var uri by remember { mutableStateOf(initialUri) }
     var name by remember { mutableStateOf("") }
     val lines = remember { mutableStateListOf<FileLine>() }
@@ -99,25 +103,33 @@ fun FileTranslateScreen(
         lines.clear(); error = null; running = true; progress = 0f
         name = displayName(context, u)
         job = scope.launch {
+            val t0 = System.currentTimeMillis()
             try {
-                val vad = controller.vadModelPath() ?: throw java.io.IOException("请先到“模型管理”下载说话检测模型")
-                phase = "正在读取声音…"
+                val vad = controller.vadModelPath() ?: throw java.io.IOException(tr("请先到“模型管理”下载说话检测模型"))
+                phase = tr("正在读取声音…")
                 val decoded = withContext(Dispatchers.IO) {
-                    AudioFileDecoder.decode(context, u, onProgress = { progress = it * 0.2f }, cancelled = { job?.isActive == false })
+                    AudioFileDecoder.decode(context, u, onProgress = { progress = it * 0.1f }, cancelled = { job?.isActive == false })
                 }
-                phase = "正在切分句子…"
+                val audioSec = decoded.samples.size / AudioFileDecoder.TARGET_RATE.toDouble()
+                phase = tr("正在切分句子…")
                 val pieces = withContext(Dispatchers.Default) { FileSegmenter.segment(vad, decoded.samples) }
-                if (pieces.isEmpty()) throw java.io.IOException("文件里没有听到说话声")
+                if (pieces.isEmpty()) throw java.io.IOException(tr("文件里没有听到说话声"))
+                // R60（用户 12-21“做成两个选项好了”）：准确 = 高质量识别 + 混元带前几句上文；快速 = 当前档位的快识别和翻译（能带上文的模型照样带）。
+                // 不做“初稿 + 后台精修”两遍
+                val label = if (accurate) tr("准确") else tr("快速")
                 pieces.forEachIndexed { i, p ->
-                    phase = "正在识别、翻译第 ${i + 1}/${pieces.size} 句"
-                    progress = 0.2f + 0.8f * i / pieces.size
-                    val (lang, text) = withContext(Dispatchers.Default) { controller.recognizeClip(spoken, p.samples) }
+                    phase = tr("{0}：识别、翻译第 {1}/{2} 句", label, i + 1, pieces.size)
+                    progress = 0.1f + 0.9f * i / pieces.size
+                    val (lang, text) = withContext(Dispatchers.Default) { controller.recognizeClip(spoken, p.samples, accurate) }
                     if (text.isBlank()) return@forEachIndexed
                     val to = if (lang == my) partner else my
                     val idx = lines.size
+                    val history = FilePlan.history(lines)
                     lines.add(FileLine(p.start, p.end, lang, text))
                     val tr = try {
-                        controller.translateDetached(text, lang, to) { part -> if (idx < lines.size) lines[idx] = lines[idx].copy(translation = part) }
+                        controller.translateDetached(text, lang, to, history, accurate) { part ->
+                            if (idx < lines.size) lines[idx] = lines[idx].copy(translation = part)
+                        }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Throwable) {
@@ -125,12 +137,14 @@ fun FileTranslateScreen(
                     }
                     if (idx < lines.size) lines[idx] = lines[idx].copy(translation = tr.orEmpty(), failed = tr.isNullOrBlank())
                 }
-                phase = if (decoded.truncated) "完成（文件太长，只翻了前 ${AudioFileDecoder.MAX_SECONDS / 60} 分钟）" else "完成，共 ${lines.size} 句"
+                val used = (System.currentTimeMillis() - t0) / 1000
+                val head = if (decoded.truncated) tr("完成（文件太长，只翻了前 {0} 分钟）", AudioFileDecoder.MAX_SECONDS / 60) else tr("完成，共 {0} 句", lines.size)
+                phase = tr("{0} · 录音 {1}，用时 {2}", head, FilePlan.clock(audioSec.toLong()), FilePlan.clock(used))
                 progress = 1f
             } catch (e: CancellationException) {
-                phase = "已停止"
+                phase = tr("已停止")
             } catch (e: Throwable) {
-                error = e.message ?: "处理失败，请换个文件试试"
+                error = e.message ?: tr("处理失败，请换个文件试试")
             } finally {
                 running = false
             }
@@ -144,26 +158,39 @@ fun FileTranslateScreen(
 
     Column(Modifier.fillMaxSize().background(AppColors.Background)) {
         Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回", tint = AppColors.Text) }
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("返回"), tint = AppColors.Text) }
             Column(Modifier.weight(1f)) {
-                Text("翻译录音/视频", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = AppColors.Text)
+                Text(tr("翻译录音/视频"), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = AppColors.Text)
                 if (name.isNotEmpty()) Text(name, fontSize = AppType.caption, color = AppColors.TextDim, maxLines = 1)
             }
         }
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("录音里说的是", fontSize = AppType.caption, color = AppColors.TextDim)
+            Text(tr("录音里说的是"), fontSize = AppType.caption, color = AppColors.TextDim)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Choice(partner.label, spoken == partner, !running) { spoken = partner }
                 Choice(my.label, spoken == my, !running) { spoken = my }
-                if (canAuto) Choice("两种都有", spoken == null, !running) { spoken = null }
+                if (canAuto) Choice(tr("两种都有"), spoken == null, !running) { spoken = null }
+            }
+            Text(tr("翻译方式"), fontSize = AppType.caption, color = AppColors.TextDim)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Choice(tr("准确"), accurate, !running) { accurate = true }
+                Choice(tr("快速"), !accurate, !running) { accurate = false }
+            }
+            Text(
+                if (accurate) tr("用更准的识别模型，每句结合前面的对话翻译，慢一些")
+                else tr("用快模型，几分钟出结果，准确度差一些"),
+                fontSize = AppType.caption, color = AppColors.TextDim,
+            )
+            if (accurate && spoken != null && !controller.hasAccurateAsr(spoken!!)) {
+                Text(tr("提示：到“模型管理”下载高质量档的{0}识别模型，识别会更准", spoken!!.label), fontSize = AppType.caption, color = AppColors.TextDim)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Button(onClick = { picker.launch(arrayOf("audio/*", "video/*")) }, enabled = !running) {
                     Icon(Icons.Filled.AudioFile, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
-                    Text(if (uri == null) "选择文件" else "换一个文件")
+                    Text(if (uri == null) tr("选择文件") else tr("换一个文件"))
                 }
-                if (running) OutlinedButton(onClick = { job?.cancel() }) { Text("停止") }
-                else if (uri != null) TextButton(onClick = { uri?.let { start(it) } }) { Text("重新翻译") }
+                if (running) OutlinedButton(onClick = { job?.cancel() }) { Text(tr("停止")) }
+                else if (uri != null) TextButton(onClick = { uri?.let { start(it) } }) { Text(tr("重新翻译")) }
             }
             if (phase.isNotEmpty() || running) {
                 Text(phase, fontSize = AppType.caption, color = AppColors.TextDim)
@@ -173,8 +200,7 @@ fun FileTranslateScreen(
         }
         if (lines.isEmpty() && uri == null) {
             Text(
-                "支持手机里的录音、音乐和视频文件（mp3、m4a、wav、mp4 等），也可以在别的 App 里把文件“分享”给本 App。\n" +
-                    "整段切成一句一句识别再翻译，只在手机上处理，不上传。微信语音条格式系统解不了，暂不支持。",
+                tr("支持手机里的录音、音乐和视频文件（mp3、m4a、wav、mp4 等），也可以在别的 App 里把文件“分享”给本 App。\n整段切成一句一句识别再翻译，只在手机上处理，不上传。微信语音条格式系统解不了，暂不支持。"),
                 fontSize = AppType.body, lineHeight = 21.sp, color = AppColors.TextDim, textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(32.dp),
             )
@@ -189,7 +215,7 @@ fun FileTranslateScreen(
                     Text(FileExport.clock(l.start, false) + " · " + l.lang.label, fontSize = AppType.caption, color = AppColors.TextDim)
                     Text(l.source, fontSize = AppType.body, color = AppColors.TextDim, modifier = Modifier.padding(top = 2.dp))
                     Text(
-                        if (l.failed) "（这句没翻译成功）" else l.translation.ifEmpty { "…" },
+                        if (l.failed) tr("（这句没翻译成功）") else l.translation.ifEmpty { "…" },
                         fontSize = 18.sp, lineHeight = 25.sp, color = AppColors.Text, fontWeight = FontWeight.Medium,
                         modifier = Modifier.padding(top = 4.dp),
                     )
@@ -198,16 +224,16 @@ fun FileTranslateScreen(
         }
         if (lines.isNotEmpty() && !running) {
             Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-                val title = "《${name.ifEmpty { "录音" }}》翻译"
+                val title = tr("《{0}》翻译", name.ifEmpty { tr("录音") })
                 TextButton(onClick = {
                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    cm.setPrimaryClip(ClipData.newPlainText("翻译", FileExport.text(title, lines)))
-                }) { Icon(Icons.Filled.ContentCopy, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("复制") }
+                    cm.setPrimaryClip(ClipData.newPlainText(tr("翻译"), FileExport.text(title, lines)))
+                }) { Icon(Icons.Filled.ContentCopy, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text(tr("复制")) }
                 TextButton(onClick = { share(context, title, FileExport.text(title, lines)) }) {
-                    Icon(Icons.Filled.Share, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("分享文字")
+                    Icon(Icons.Filled.Share, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text(tr("分享文字"))
                 }
-                TextButton(onClick = { share(context, "$title（SRT 字幕）", FileExport.srt(lines, bilingual = true)) }) {
-                    Icon(Icons.Filled.Share, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("分享字幕")
+                TextButton(onClick = { share(context, tr("{0}（SRT 字幕）", title), FileExport.srt(lines, bilingual = true)) }) {
+                    Icon(Icons.Filled.Share, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text(tr("分享字幕"))
                 }
             }
         }
@@ -235,5 +261,5 @@ private fun displayName(context: Context, uri: Uri): String = runCatching {
 private fun share(context: Context, subject: String, text: String) {
     val send = Intent(Intent.ACTION_SEND).setType("text/plain")
         .putExtra(Intent.EXTRA_SUBJECT, subject).putExtra(Intent.EXTRA_TEXT, text)
-    context.startActivity(Intent.createChooser(send, "分享").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    context.startActivity(Intent.createChooser(send, tr("分享")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }

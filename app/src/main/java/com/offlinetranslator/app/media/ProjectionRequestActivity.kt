@@ -33,6 +33,7 @@ class ProjectionRequestActivity : Activity() {
                     .putExtra(CaptureService.EXTRA_CODE, resultCode)
                     .putExtra(CaptureService.EXTRA_DATA, data)
                     .putExtra(CaptureService.EXTRA_EXCLUDE_SELF, intent.getBooleanExtra(CaptureService.EXTRA_EXCLUDE_SELF, false))
+                    .putExtra(CaptureService.EXTRA_CAPTION, intent.getBooleanExtra(CaptureService.EXTRA_CAPTION, false))
                 runCatching { ContextCompat.startForegroundService(this, svc) }
                     .onFailure { Log.w(TAG, "启动内录服务失败", it) }
             } else {
@@ -48,11 +49,12 @@ class ProjectionRequestActivity : Activity() {
         /** 上一次用户在同意框点了取消（检测页提示用） */
         @Volatile var lastDenied = false
 
-        fun start(ctx: Context, excludeSelf: Boolean = false) {
+        fun start(ctx: Context, excludeSelf: Boolean = false, caption: Boolean = false) {
             lastDenied = false
             ctx.startActivity(
                 Intent(ctx, ProjectionRequestActivity::class.java)
                     .putExtra(CaptureService.EXTRA_EXCLUDE_SELF, excludeSelf)
+                    .putExtra(CaptureService.EXTRA_CAPTION, caption)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK.takeIf { ctx !is Activity } ?: 0),
             )
         }
