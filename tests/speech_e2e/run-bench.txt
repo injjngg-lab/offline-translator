@@ -66,11 +66,22 @@
 # mt_tiers=standard,high
 # quiet_sweep=1
 # d015l-zh-scene-base（12-22）：普通话标准档原版 SenseVoice 在场景实录条件（公交/地铁/机场/商场…近讲、远讲）的对照，配 d015l-zh-ft3
+# langs=zh
+# label=d015l-zh-scene-base
+# shards=6
+# limit_real=300
+# comet=true
+# conds=scene_near,scene_far
+# mt_groups=scene_near scene_far
+# （已触发 run 51085280052）
+# d015l-zh-ft3（12-22）：普通话带噪第三版（数字写法沿用原版 + 场景背景声），七种条件；前五种对 d012l-zh-base，场景两种对 d015l-zh-scene-base
 langs=zh
-label=d015l-zh-scene-base
-shards=6
+label=d015l-zh-ft3
+shards=8
 limit_real=300
 comet=true
-conds=scene_near,scene_far
-mt_groups=scene_near scene_far
+conds=clean,phone,noisy,close,whisper,scene_near,scene_far
+mt_groups=clean,phone noisy,close whisper scene_near,scene_far
+asr_override=zh:standard=sv-zh-w5
+ft_tag=svzh-ft3
 >>>>>>> 41301fbc407f6731c3b461af4cf8be6b09417a59
