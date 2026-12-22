@@ -34,6 +34,9 @@ MODELS = {"q06": "Qwen/Qwen3-ASR-0.6B", "q17": "Qwen/Qwen3-ASR-1.7B", "q06auto":
 #   q06auto = float32 但不指定语言（App 的 sherpa 包也不指定）；s06i8 = App 用的 sherpa int8 包本身（同一套切段）。
 #   q06auto≈s06i8 → 差在没指定语言；q06auto≈q06 而 s06i8 差 → 差在 int8 量化/sherpa 实现。
 SHERPA = {"s06i8": "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25"}
+# C2 识别带上下文（D-001Q 下一步）：*ctx = 同一段对话前两句的文字当上下文（qwen-asr 的 context / sherpa 的 hotwords）。
+#   用参考文字是上限（App 里是前两句的识别结果，九成左右是对的）；只在有对话编号的合成台词上有上下文，其余句子上下文为空。
+CTX_MODELS = {"q06ctx": "q06", "s06i8ctx": "s06i8", "q17ctx": "q17"}
 LANG_NAME = {"zh": "Chinese", "en": "English"}
 
 
@@ -57,10 +60,31 @@ def cmd_bench(a):
     from qwen_asr import Qwen3ASRModel
     torch.set_num_threads(a.threads)
     lang = a.lang
-    items = [x for x in pick_items(a.data, lang, a.per_corpus, a.synth) if eb.in_shard(x["id"], a.shard)]
+    items = [x for x in pick_items(a.data, lang, a.per_corpus, a.synth) if eb.in_shard(x["id"], a.shard)
+             and (not a.only_dialog or x.get("dlg"))]
     real_paths = [x["wav_path"] for x in eb.load_items(Path(a.data), lang) if x["source"] == "real"]
     pool = [eb.read_wav(p) for p in random.Random(7).sample(real_paths, min(40, len(real_paths)))]   # 同 e2e_bench
     conds = a.conds.split(",")
+    # 对话上文：同一 dlg 里按轮次排，取前两句（@n/@f 等变体是同一句，只算一次）
+    turns = collections.defaultdict(dict)
+    for x in eb.load_items(Path(a.data), lang):
+        if x.get("dlg"):
+            base = x["id"].split("@")[0]
+            try:
+                k = int(base.rsplit("-", 1)[1])
+            except (IndexError, ValueError):
+                continue
+            turns[x["dlg"]][k] = x["text"]
+
+    def context_of(it):
+        if not it.get("dlg"):
+            return ""
+        try:
+            k = int(it["id"].split("@")[0].rsplit("-", 1)[1])
+        except (IndexError, ValueError):
+            return ""
+        prev = [turns[it["dlg"]][j] for j in sorted(turns[it["dlg"]]) if j < k][-2:]
+        return " ".join(prev)
     # 先切段（两个模型用同一批段）
     clips = []
     for it in items:
@@ -74,20 +98,31 @@ def cmd_bench(a):
     fo = open(a.out, "w", encoding="utf-8")
     for tag in a.models.split(","):
         t0 = time.time()
-        if tag in SHERPA:
-            rec = ac.build_recognizer(Path(a.sherpa_dir) / SHERPA[tag], lang, threads=a.threads)
-            run = lambda s, rec=rec: ac.decode(rec, s)[0]
+        base_tag = CTX_MODELS.get(tag, tag)
+        use_ctx = tag in CTX_MODELS
+        if base_tag in SHERPA:
+            rec = ac.build_recognizer(Path(a.sherpa_dir) / SHERPA[base_tag], lang, threads=a.threads)
+
+            def run(s, ctx="", rec=rec):
+                # sherpa Qwen3：热词按英文逗号分隔；把上文按标点切成短语当热词（每条流单独给）
+                hw = ",".join(w for w in __import__("re").split(r"[，。！？、,.!?;；：:\s]+", ctx) if w)[:400] if ctx else None
+                st = rec.create_stream(hotwords=hw) if hw else rec.create_stream()
+                st.accept_waveform(SR, s)
+                rec.decode_stream(st)
+                return st.result.text
         else:
-            m = Qwen3ASRModel.from_pretrained(MODELS[tag], dtype=torch.float32, device_map="cpu", max_inference_batch_size=1, max_new_tokens=256)
-            ln = None if tag.endswith("auto") else LANG_NAME[lang]
-            run = lambda s, m=m, ln=ln: m.transcribe(audio=(s, SR), language=ln)[0].text
+            m = Qwen3ASRModel.from_pretrained(MODELS[base_tag], dtype=torch.float32, device_map="cpu", max_inference_batch_size=1, max_new_tokens=256)
+            ln = None if base_tag.endswith("auto") else LANG_NAME[lang]
+
+            def run(s, ctx="", m=m, ln=ln):
+                return m.transcribe(audio=(s, SR), context=ctx, language=ln)[0].text
         print(f"加载 {tag} {time.time() - t0:.0f}s", flush=True)
         tot_a = tot_t = 0.0
         for k, (it, c, meta, segs) in enumerate(clips):
             texts, dt = [], 0.0
             for s in segs:
                 ts = time.time()
-                txt = run(s)
+                txt = run(s, context_of(it) if use_ctx else "")
                 dt += time.time() - ts
                 texts.append(ac.post(txt or "", lang, ac.M_QWEN3_ASR))
             hyp = ac.join_recognized(texts, lang) if texts else ""
@@ -132,7 +167,7 @@ def cmd_report(a):
     for lang in sorted({r["lang"] for r in rows}):
         lr = [r for r in rows if r["lang"] == lang]
         conds = [c for c in eb.ALL_CONDS if any(r["cond"] == c for r in lr)]
-        tags = [t for t in list(MODELS) + list(SHERPA) if any(r["model"] == t for r in lr)]
+        tags = [t for t in list(MODELS) + list(SHERPA) + list(CTX_MODELS) if any(r["model"] == t for r in lr)]
         L += [f"## {eb.LANG_ZH.get(lang, lang)}", "", "| 来源 | 模型 | " + " | ".join(conds) + " | 实时率 |", "|---|---|" + "---|" * (len(conds) + 1)]
         for src in ("real", "synth"):
             for tag in tags + ["app-standard", "app-high"]:
@@ -190,6 +225,7 @@ def main():
     b.add_argument("--shard", default="")
     b.add_argument("--per-corpus", type=int, default=40)
     b.add_argument("--synth", type=int, default=120, help="合成台词一共抽多少句（按类别比例）")
+    b.add_argument("--only-dialog", action="store_true", help="只测有对话编号的句子（C2 上下文实验）")
     b.add_argument("--conds", default="clean,near,far,noisy")
     b.add_argument("--models", default="q06,q17")
     b.add_argument("--threads", type=int, default=4)

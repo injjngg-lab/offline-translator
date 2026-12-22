@@ -26,7 +26,7 @@ jobs:
           get() { grep -oP "^$1=\K.*" tests/speech_e2e/run-qwen17.txt 2>/dev/null || true; }
           LANGS="$(get langs)"; SH="$(get shards)"; SH=${SH:-6}
           python3 -c "import json,sys;l=sys.argv[1].split();n=int(sys.argv[2]);print('matrix='+json.dumps({'include':[{'lang':x,'shard':f'{k}/{n}','k':k} for x in l for k in range(1,n+1)]}))" "$LANGS" "$SH" >> $GITHUB_OUTPUT
-          M="$(get models)"; echo "args=--per-corpus $(get per_corpus) --synth $(get synth) --conds $(get conds) --models ${M:-q06,q17}" >> $GITHUB_OUTPUT
+          M="$(get models)"; echo "args=--per-corpus $(get per_corpus) --synth $(get synth) --conds $(get conds) --models ${M:-q06,q17} $(get extra)" >> $GITHUB_OUTPUT
           echo "e2e=$(get e2e_labels)" >> $GITHUB_OUTPUT
           echo "label=$(get label)" >> $GITHUB_OUTPUT
   bench:

@@ -1,10 +1,11 @@
-# D-001Q 拆差距：App 高质量档（sherpa int8 Qwen3 0.6B）在同一批中文真人句子上比 float32 0.6B 差 3.4 点（干净 10.2 vs 6.8）
-# q06=float32 指定中文；q06auto=float32 不指定语言；s06i8=App 的 sherpa int8 包。上一轮 1.7B 对比见 label d001q-q17。
-label=d001q-q06ab
-langs=zh
+# D-001Q 下一步 C2：识别带对话上文（前两句文字）能不能降错，只测有对话编号的合成台词，中英都测。
+# q06/q06ctx = float32 0.6B 不带/带上文（qwen-asr context）；s06i8/s06i8ctx = App 的 sherpa int8 包不带/带（hotwords）。
+label=d001q-ctx
+langs=zh en
 shards=6
-per_corpus=40
-synth=120
-conds=clean,noisy
-models=q06,q06auto,s06i8
-e2e_labels=d011l-zh-noisy2
+per_corpus=0
+synth=600
+conds=clean,near,far
+models=q06,q06ctx,s06i8,s06i8ctx
+extra=--only-dialog
+e2e_labels=d001q-usage
