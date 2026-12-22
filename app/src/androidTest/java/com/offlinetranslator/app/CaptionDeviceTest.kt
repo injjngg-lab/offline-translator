@@ -90,5 +90,18 @@ class CaptionDeviceTest {
 
         CaptureService.stop(app)
         assertTrue("关掉后服务没结束", waitUntil(5000) { !CaptureService.state.value.active })
+        // 关掉后要能可靠地再打开（再开一次、再关一次）
+        Thread.sleep(500)
+        app.startActivity(
+            Intent(app, ProjectionRequestActivity::class.java)
+                .putExtra(CaptureService.EXTRA_EXCLUDE_SELF, false)
+                .putExtra(CaptureService.EXTRA_CAPTION, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+        val again = waitUntil(10000) { CaptureService.state.value.captioning }
+        log("关掉后再开=$again 错误=${CaptureService.state.value.error}")
+        assertTrue("关掉后再开没启动：${CaptureService.state.value.error}", again)
+        CaptureService.stop(app)
+        assertTrue("第二次关掉后服务没结束", waitUntil(5000) { !CaptureService.state.value.active })
     }
 }

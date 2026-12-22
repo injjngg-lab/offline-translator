@@ -1,0 +1,137 @@
+"""新词翻译评测（R70，D-001W）：tests/new_words/cases.jsonl 的新词例句，按 App 的普通对话提示词翻，看新词翻对没有。
+
+方案（--cfg）：
+  hy_base   混元，不加新词术语（改之前）          hy_terms  混元，加新词术语（App 现在）
+  vnx_raw   VoxNexus 快模型直接翻（改之前）       vnx_plain 快模型，新词先换成普通说法（App 现在）
+  mil_raw   老挝语专用 MiLMMT 直接翻              mil_plain MiLMMT，新词先换成普通说法
+  vnx_mix / mil_mix  快模型，新词先直接换成目标语言译法（代码混写）
+用法：
+  python3 run_eval.py run 方案 mt_cli或voxnexus-mt-cli 模型.gguf 输出.jsonl [--shard 2/8] [--dirs zh-en,en-zh] [--threads 4]
+  python3 run_eval.py report 报告.md 结果1.jsonl 结果2.jsonl ...
+新词算翻对：译文里出现词条给的译法或可接受的说法之一（不分大小写，中日泰老忽略空格）。另算 chrF（有参考译文的方向）。
+不该命中的句子（neg）只看提示词里有没有混进新词术语（应为 0）。
+"""
+import json
+import subprocess
+import sys
+import time
+from collections import defaultdict
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT / "tests/adult_dialogue"))
+sys.path.insert(0, str(ROOT / "tests/bench"))
+import eval as E  # noqa: E402
+import new_words as N  # noqa: E402
+import prompts  # noqa: E402
+
+VNX_DIRS = {"en-zh", "zh-th", "th-zh", "vi-zh", "zh-vi", "ja-zh", "zh-ja", "ko-zh", "zh-ko", "zh-en"}   # App ModelCatalog.VNX_DIRECTIONS + 可选 zh-en
+MIL_DIRS = {"lo-zh", "zh-lo"}
+
+
+def load(argv):
+    cs = [json.loads(l) for l in (HERE / "cases.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    cs = [c for c in cs if not c.get("neg")]
+    if "--ex0" in argv:   # 每个词条每个方向只取第 1 句例句（先看大数，省云端排队）
+        cs = [c for c in cs if c["id"].split("-")[-2] == "0"]
+    if "--dirs" in argv:
+        ds = set(argv[argv.index("--dirs") + 1].split(","))
+        cs = [c for c in cs if f"{c['src_lang']}-{c['tgt_lang']}" in ds]
+    if "--shard" in argv:
+        i, n = map(int, argv[argv.index("--shard") + 1].split("/"))
+        cs = [c for k, c in enumerate(cs) if k % n == i - 1]
+    return cs
+
+
+def norm(s, lang):
+    s = s.lower()
+    return "".join(s.split()) if lang in ("zh", "ja", "th", "lo") else " ".join(s.split())
+
+
+def hit(out, want, lang):
+    o = norm(out, lang)
+    return any(norm(w, lang) in o for w in want if w)
+
+
+def run(argv):
+    cfg, cli, gguf, outp = argv[:4]
+    th = argv[argv.index("--threads") + 1] if "--threads" in argv else "4"
+    cs = load(argv)
+    if cfg.startswith("vnx"):
+        cs = [c for c in cs if f"{c['src_lang']}-{c['tgt_lang']}" in VNX_DIRS]
+    if cfg.startswith("mil"):
+        cs = [c for c in cs if f"{c['src_lang']}-{c['tgt_lang']}" in MIL_DIRS]
+    N.ENABLED = cfg != "hy_base"
+    prompts.PLAIN_FOR_UNGLOSSED = cfg.endswith("_plain")
+    prompts.MIX_FOR_MIL = False   # 混写由下面按 cfg 显式做（mil_raw 是直接翻的对照）
+    res = []
+    if cfg.startswith(("hy", "mil")):
+        lines = []
+        for c in cs:
+            s, t = c["src_lang"], c["tgt_lang"]
+            N.FORCE_INTIMATE = bool(c.get("adult"))   # 成人向新词例句按亲密模式开着翻
+            x = N.shared().mix(c["src"], s, t, bool(c.get("adult"))) if cfg.endswith("_mix") else c["src"]
+            pr = prompts.milmmt_prompt(x, s, t) if cfg.startswith("mil") else prompts.build("prod", c["src"], s, t)
+            lines.append(pr.replace("\n", "\\n"))
+        p = subprocess.run([cli, gguf, th], input="\n".join(lines) + "\n", capture_output=True, text=True, errors="replace")
+        raw = [json.loads(l) for l in p.stdout.splitlines() if l.startswith('{"out"')]
+        assert len(raw) == len(lines), (len(raw), len(lines), p.stderr[-2000:])
+        res = [(E.clean(r["out"]), r["total_ms"], pr) for r, pr in zip(raw, lines)]
+    else:
+        by = defaultdict(list)
+        for k, c in enumerate(cs):
+            by[(c["src_lang"], c["tgt_lang"])].append(k)
+        res = [None] * len(cs)
+        tmp = Path("vnx_in.txt")
+        for (s, t), ks in by.items():
+            if cfg.endswith("_mix"):   # App 现在（NewWords.MIX_FOR_VNX）
+                xs = [N.shared().mix(cs[k]["src"], s, t, bool(cs[k].get("adult"))) for k in ks]
+            else:
+                xs = [N.shared().plain(cs[k]["src"], s, bool(cs[k].get("adult"))) if prompts.PLAIN_FOR_UNGLOSSED else cs[k]["src"] for k in ks]
+            tmp.write_text("\n".join(x.replace("\n", " ") for x in xs) + "\n", encoding="utf-8")
+            t0 = time.time()
+            p = subprocess.run([cli, "-m", gguf, "-s", s, "-t", t, "-f", str(tmp), "--output-nul", "-th", th, "-tb", th],
+                               capture_output=True, text=True, errors="replace")
+            o = p.stdout.split("\0")[:len(ks)]
+            assert len(o) == len(ks), (s, t, len(o), len(ks), p.stderr[-2000:])
+            dt = (time.time() - t0) * 1000 / len(ks)
+            for k, y, x in zip(ks, o, xs):
+                res[k] = (prompts.vnx_plain(y.strip(), s, t, False), dt, x)
+    with open(outp, "w", encoding="utf-8") as f:
+        for c, (o, ms, pr) in zip(cs, res):
+            f.write(json.dumps({"id": c["id"], "cfg": cfg, "d": f"{c['src_lang']}-{c['tgt_lang']}", "src": c["src"], "out": o, "ms": ms,
+                                "hit": hit(o, c["want"], c["tgt_lang"]), "chrf": E.chrf(o, [c["ref"]]) if c.get("ref") else None,
+                                "input": pr}, ensure_ascii=False) + "\n")
+
+
+def report(argv):
+    outp, files = argv[0], argv[1:]
+    rows = defaultdict(lambda: defaultdict(list))
+    for fn in files:
+        for l in open(fn, encoding="utf-8"):
+            r = json.loads(l)
+            rows[r["d"]][r["cfg"]].append(r)
+    cfgs = ["hy_base", "hy_terms", "vnx_raw", "vnx_plain", "vnx_mix", "mil_raw", "mil_plain", "mil_mix"]
+    md = ["# 新词翻译评测（D-001W）", "", "新词翻对率（译文里出现词条译法/可接受说法之一）/ chrF / 每句毫秒", "",
+          "| 方向 | 句数 | " + " | ".join(cfgs) + " |", "|---|---|" + "---|" * len(cfgs)]
+    tot = defaultdict(list)
+    for d in sorted(rows):
+        n = max(len(v) for v in rows[d].values())
+        cells = []
+        for c in cfgs:
+            v = rows[d].get(c)
+            if not v:
+                cells.append("")
+                continue
+            tot[c] += v
+            ch = [x["chrf"] for x in v if x["chrf"] is not None]
+            cells.append(f"{100 * sum(x['hit'] for x in v) / len(v):.1f}% / {sum(ch) / len(ch) if ch else 0:.1f} / {sum(x['ms'] for x in v) / len(v):.0f}")
+        md.append(f"| {d} | {n} | " + " | ".join(cells) + " |")
+    md.append("| 合计 | | " + " | ".join(f"{100 * sum(x['hit'] for x in tot[c]) / len(tot[c]):.1f}%" if tot[c] else "" for c in cfgs) + " |")
+    Path(outp).write_text("\n".join(md) + "\n", encoding="utf-8")
+    print("\n".join(md))
+
+
+if __name__ == "__main__":
+    {"run": run, "report": report}[sys.argv[1]](sys.argv[2:])

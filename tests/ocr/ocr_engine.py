@@ -136,12 +136,15 @@ def flatten_crop(c):
 class PairRecognizer:
     """两个识别模型各认一遍，每行取平均置信度高的（相等取第一个）"""
 
-    def __init__(self, a, b):
-        self.a, self.b = a, b
+    def __init__(self, a, b, skip=None):
+        self.a, self.b, self.skip = a, b, skip
 
     def __call__(self, crops):
-        ra, rb = self.a(crops), self.b(crops)
-        return [x if x[1] >= y[1] else y for x, y in zip(ra, rb)]
+        ra = self.a(crops)
+        # skip：第一个模型这一行平均把握 ≥ skip 就不再让第二个认（省时间）
+        need = [i for i, x in enumerate(ra) if self.skip is None or x[1] < self.skip]
+        rb = dict(zip(need, self.b([crops[i] for i in need]))) if need else {}
+        return [x if i not in rb or x[1] >= rb[i][1] else rb[i] for i, x in enumerate(ra)]
 
 
 from vie_vocab import VIE_VOCAB  # noqa: E402
@@ -157,11 +160,21 @@ def vie_width(w, h):
 class VieRecognizer:
     """VieSVTR v7（ngocthua830/viesvtr，CC BY-NC 4.0）：一行一行认，输出 logits 先 softmax，置信度 = 非空白步最大概率均值"""
 
-    def __init__(self, path, threads=4):
+    def __init__(self, path, threads=4, batch=1):
         self.sess = session(path, threads)
         self.name = self.sess.get_inputs()[0].name
+        self.batch = batch
+
+    def _prep(self, c, tw):
+        h, w = c.shape[:2]
+        r = cv2.resize(c, (vie_width(w, h), 64), interpolation=cv2.INTER_AREA if h > 64 else cv2.INTER_LINEAR)
+        if r.shape[1] < tw:   # 批量：右边按最后一列补齐（贴近背景，不引入新笔画）
+            r = cv2.copyMakeBorder(r, 0, 0, 0, tw - r.shape[1], cv2.BORDER_REPLICATE)
+        return ((r.astype(np.float32).transpose(2, 0, 1) / 255.0) - 0.5) / 0.5
 
     def __call__(self, crops):
+        if self.batch > 1:
+            return self._batched(crops)
         out = []
         for c in crops:
             h, w = c.shape[:2]
@@ -173,6 +186,21 @@ class VieRecognizer:
             p = e / e.sum(-1, keepdims=True)
             out.append(ctc(p, ["<blank>"] + list(VIE_VOCAB)))
         return out
+
+    def _batched(self, crops):
+        res = [None] * len(crops)
+        ws = [vie_width(c.shape[1], c.shape[0]) for c in crops]
+        order = sorted(range(len(crops)), key=lambda i: ws[i])
+        for b in range(0, len(order), self.batch):
+            idx = order[b:b + self.batch]
+            tw = max(ws[i] for i in idx)
+            x = np.stack([self._prep(crops[i], tw) for i in idx])
+            lg = self.sess.run(None, {self.name: x})[0]
+            for k, i in enumerate(idx):
+                l = lg[k][: max(1, int(round(lg.shape[1] * ws[i] / tw)))]   # 只看本行宽度对应的时间步
+                e = np.exp(l - l.max(-1, keepdims=True))
+                res[i] = ctc(e / e.sum(-1, keepdims=True), ["<blank>"] + list(VIE_VOCAB))
+        return res
 
 
 class PPRecognizer:

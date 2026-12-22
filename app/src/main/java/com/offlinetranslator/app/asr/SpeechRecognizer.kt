@@ -347,7 +347,11 @@ class SpeechRecognizer(
      * 普通对话里（不在成人语境）只在证据足够时才改成成人词。
      * 对话处在成人语境时再做一轮只在这种场合才成立的纠错（玩低了→玩滴蜡、那射→内射）。
      */
-    private fun fixZh(text: String, lang: Lang, pack: ModelPack): String {
+    private fun fixZh(text: String, lang: Lang, pack: ModelPack): String =
+        // D-001W：各语言最后再纠一遍新词（写好的错写；中文按读音连声调都一样的，团拨→团播）
+        com.offlinetranslator.app.mt.NewWords.fixAsrText(fixBase(text, lang, pack), lang)
+
+    private fun fixBase(text: String, lang: Lang, pack: ModelPack): String {
         // 英语：口语钟点（640 → 6:40）、被拆开的常见专名（Chicago or Hare → Chicago O'Hare）
         if (lang == Lang.EN) return runCatching { EnglishAsrFixer.fix(text) }.getOrDefault(text)
         // D-015L：Qwen3-ASR 的中文结果也纠（同批 9297 句高质量档结果：改 58 句全部改对，真人普通录音 5100 句 0 改动）

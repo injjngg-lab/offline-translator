@@ -151,7 +151,14 @@ class CaptionEngine(
                     synchronized(agreeLock) { agree.reset() }
                     continue
                 }
-                finalize(seg)
+                // 一段出了意外不能让后面的都停：记下来，接着做下一段
+                val before = pendingFinals
+                runCatching { finalize(seg) }.onFailure {
+                    if (it is kotlinx.coroutines.CancellationException) throw it
+                    Log.w(TAG, "字幕这一段处理出错，跳过", it)
+                    if (pendingFinals >= before) pendingFinals = maxOf(0, pendingFinals - 1)
+                    segErrors++
+                }
             }
         }
     }
@@ -432,10 +439,11 @@ class CaptionEngine(
                 polished++
                 _view.value = v.copy(lines = v.lines.toMutableList().also { it[i] = it[i].copy(translation = out, done = true) })
             }
-            lastDiag = lastDiag.substringBefore("；修正：") + "；修正：$polishMs ms，改了 $polished 句，来不及修 $polishSkipped 句，识别跟不上放下 $droppedFinals 段，无内容声音滤掉 $noiseDropped 段"
+            lastDiag = lastDiag.substringBefore("；修正：") + "；修正：$polishMs ms，改了 $polished 句，来不及修 $polishSkipped 句，识别跟不上放下 $droppedFinals 段，无内容声音滤掉 $noiseDropped 段，出错跳过 $segErrors 段"
         }
     }
     @Volatile private var droppedFinals = 0
+    @Volatile private var segErrors = 0
     @Volatile private var noiseDropped = 0
     @Volatile private var polishMs = 0L
     @Volatile private var polished = 0

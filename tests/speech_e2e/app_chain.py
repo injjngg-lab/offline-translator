@@ -676,7 +676,28 @@ def zh_fix(text, ctx_hot=False):
 
 
 def post(text, lang, pack, ctx_hot=False):
-    """SpeechRecognizer.recognize 里的后处理：cleanup → 英语规则 / 中文同音纠错（SenseVoice、Qwen3-ASR）"""
+    """SpeechRecognizer.recognize 里的后处理：cleanup → 英语规则 / 中文同音纠错（SenseVoice、Qwen3-ASR）→ 新词纠错（各语言，D-001W）"""
+    return new_words_fix(_post(text, lang, pack, ctx_hot), lang)
+
+
+_nw = None
+
+
+def new_words_fix(text, lang):
+    """NewWords.fixAsrText：写好的错写 + 中文新词按读音（连声调）纠（团拨→团播）；依赖没装时只做写好的错写"""
+    global _nw
+    if _nw is None:
+        sys.path.insert(0, str(HERE.parent / "bench"))
+        import new_words  # noqa
+        try:
+            _nw = (new_words.shared(), new_words.zh_fixer())
+        except Exception as e:
+            print(f"  !! 新词同音纠错没加载（{e}），只换写好的错写", flush=True)
+            _nw = (new_words.shared(), None)
+    return _nw[0].fix_asr(text, lang, _nw[1]) if text else text
+
+
+def _post(text, lang, pack, ctx_hot=False):
     t = cleanup(text, lang)
     if lang == "en":
         return english_fix(t)
