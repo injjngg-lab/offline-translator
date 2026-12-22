@@ -5,7 +5,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from live_caption import GrayAgreement, drop_fillers, is_fragment, layout, min_show_ms  # noqa: E402
+from live_caption import GrayAgreement, drop_fillers, is_fragment, is_noise, layout, min_show_ms  # noqa: E402
 
 OUT = HERE.parent.parent / "app/src/test/resources/live_caption_expected.json"
 
@@ -43,6 +43,15 @@ FRAGMENTS = [
     ("th", "ครับ"), ("th", "สวัสดีครับ"), ("vi", "Dạ vâng"), ("vi", "Dạ vâng ạ"), ("ko", "네 맞아요"), ("ja", "はい。"),
 ]
 
+NOISE = [
+    ("zh", "啊啊啊啊"), ("zh", "嗯……"), ("zh", "嗯，好"), ("zh", "不要"), ("zh", "啊，不要"), ("zh", "哈哈哈哈"), ("zh", "哎呀"), ("zh", ""), ("zh", "呜呜呜……啊！"), ("zh", "哦，是吗"),
+    ("ja", "ああっ"), ("ja", "はぁ、はぁ"), ("ja", "んんっ……"), ("ja", "うん"), ("ja", "ええ"), ("ja", "あっ、だめ"), ("ja", "はい"), ("ja", "ううっ"), ("ja", "あぁ、気持ちいい"), ("ja", "アーッ！"),
+    ("ko", "아아"), ("ko", "응"), ("ko", "으음"), ("ko", "아니"), ("ko", "하아 하아"),
+    ("en", "Ahh!"), ("en", "Oh, oh, oh"), ("en", "Mmm"), ("en", "Oh no"), ("en", "Yeah"), ("en", "Hahaha"), ("en", "Ugh."), ("en", "Oh my god"), ("en", "A"), ("en", "No!"), ("en", "He"), ("en", "Hehehe"), ("en", "Heh"),
+    ("vi", "Á á"), ("vi", "Ừ"), ("vi", "Ư ư"), ("vi", "Dạ"),
+    ("th", "อ๊า"), ("th", "อื้อ"), ("th", "ครับ"), ("th", "อ๊าาา อ๊า"), ("lo", "ອາາ"), ("lo", "ເຈົ້າ"),
+]
+
 
 def main():
     agree = []
@@ -52,8 +61,9 @@ def main():
     lay = [{"lang": l, "text": t, "cols": c, "out": layout(t, l, c)} for l, t, c in LAYOUT]
     fil = [{"lang": l, "text": t, "out": drop_fillers(t, l)} for l, t in FILLERS]
     show = [{"text": t, "out": min_show_ms(t)} for _, t in FRAGMENTS + FILLERS] + [{"text": t, "out": min_show_ms(t)} for _, t, _ in LAYOUT]
+    noise = [{"lang": l, "text": t, "out": is_noise(t, l)} for l, t in NOISE]
     frag = [{"lang": l, "text": t, "out": is_fragment(t, l)} for l, t in FRAGMENTS]
-    OUT.write_text(json.dumps({"agree": agree, "layout": lay, "fillers": fil, "fragment": frag, "min_show": show}, ensure_ascii=False, indent=1) + "\n")
+    OUT.write_text(json.dumps({"agree": agree, "layout": lay, "fillers": fil, "fragment": frag, "noise": noise, "min_show": show}, ensure_ascii=False, indent=1) + "\n")
     print(OUT)
 
 
