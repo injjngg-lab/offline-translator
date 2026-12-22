@@ -27,4 +27,4 @@
 - 64.77：……无可奉告。 → ：……답변해 드릴 수 없습니다.（参考：...노코멘트.）
 </details>
 
-工作流运行：https://github.com/injjngg-lab/offline-translator/actions/runs/49720854741（提交 a2005c6）
+工作流运行：云端运行 49720854741（提交 a2005c6）

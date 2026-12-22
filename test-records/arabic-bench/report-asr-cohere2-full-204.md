@@ -34,4 +34,4 @@
 **sada** 参考：الديرة نت الديرة دوت الديرة نت الديرة نت
 - Cohere Transcribe 2.0（2B，sakurasui 包成 v1 接口，sherpa 2.0.4）：الديرة الديرة نبضت نبضت نبضت نبضت نبضت نبضت نبضت نبضت نبضت نبضت نبضت نبضت نبضت نبضت نبض
 
-CPU：4 核                               Intel(R) Xeon(R) 6975P-C；sherpa-onnx 2.0.4；运行 https://github.com/injjngg-lab/offline-translator/actions/runs/50603432783（提交 cb4ecc0）
+CPU：4 核                               云端机器；sherpa-onnx 2.0.4；运行 云端运行 50603432783（提交 cb4ecc0）

@@ -1,6 +1,6 @@
 """D-001P 试验：菜名加“菜单场景”提示词 vs App 原提示词（读 ocr_mt_eval.py 的 rows，结果 test-records/ocr-bench/D-001P-menu-prompt-trial.json）。"""
 import json,glob,subprocess,sys,sacrebleu
-sys.path.insert(0,'/home/user/offline-translator/tests/host')
+sys.path.insert(0,str(__import__('pathlib').Path(__file__).resolve().parents[1]/'host'))
 from mt_test import LANGS
 LANGS.update({"hi": ("印地语", "Hindi"), "ms": ("马来语", "Malay"), "lo": ("老挝语", "Lao")})
 def P(text,src,tgt):
@@ -15,7 +15,7 @@ for f in sorted(glob.glob('/tmp/ocrmt/rows-*.jsonl')):
         r=json.loads(l)
         if 'menu' in r['image'] and r['kind']=='item': rows.append((lang,r))
 prompts=[P(r['gt'],lang,'en' if lang=='zh' else 'zh').replace('\n','\\n') for lang,r in rows]
-proc=subprocess.run(['/home/user/offline-translator/build-host/mt_cli','/tmp/mtm/hy18.gguf','4'],input='\n'.join(prompts)+'\n',capture_output=True,text=True)
+proc=subprocess.run([str(__import__('pathlib').Path(__file__).resolve().parents[2]/'build-host'/'mt_cli'),'/tmp/mtm/hy18.gguf','4'],input='\n'.join(prompts)+'\n',capture_output=True,text=True)
 outs=[json.loads(l) for l in proc.stdout.splitlines() if l.startswith('{')][1:]
 res=[]
 for (lang,r),o in zip(rows,outs): res.append({'lang':lang,'gt':r['gt'],'ref':r['ref'],'base':r['mt_gt'],'menu':o['out']})
