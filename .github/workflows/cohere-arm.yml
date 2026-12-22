@@ -48,34 +48,61 @@ jobs:
           s = ort.InferenceSession(sys.argv[1], o, providers=["CPUExecutionProvider"])
           print("ok", sys.argv[1:], [i.name for i in s.get_inputs()], flush=True)
           PY
-      - name: 原样确认（sherpa 2.0.4 自带 ORT 1.28.2，预计崩在 MatMulNBits 4 位权重预打包）
-        if: always()
-        run: python3 t.py en 4 || echo "原样崩 $?"
-      - name: ORT 1.28.2 单独加载：默认 / 关掉预打包（session.disable_prepacking）
+      - name: 各个 Cohere 2.0 sherpa 包的算子（有没有 MatMulNBits 4 位权重）
         if: always()
         run: |
-          python3 -m venv v128 && v128/bin/pip install -q onnxruntime==1.28.2 numpy 2>&1 | tail -2 || true
-          cat > ort2.py <<'PY'
-          import sys, onnxruntime as ort
-          o = ort.SessionOptions(); o.intra_op_num_threads = 4
-          if sys.argv[2] == "noprepack": o.add_session_config_entry("session.disable_prepacking", "1")
-          ort.InferenceSession(sys.argv[1], o, providers=["CPUExecutionProvider"]); print("ok", ort.__version__, sys.argv[1:], flush=True)
-          PY
-          for m in default noprepack; do v128/bin/python ort2.py m/encoder.onnx $m || echo "崩：encoder $m $?"; v128/bin/python ort2.py m/decoder.onnx $m || echo "崩：decoder $m $?"; done
-      - name: 把 sherpa 自带的 libonnxruntime 换成 ORT 1.32（App 可同样换 jniLibs）
-        if: always()
-        run: |
-          L=$(python3 -c "import sherpa_onnx,os;print(os.path.dirname(sherpa_onnx.__file__)+'/lib')"); ls $L | grep -i onnx
-          N=$(python3 -c "import onnxruntime,os,glob;print(glob.glob(os.path.dirname(onnxruntime.__file__)+'/capi/libonnxruntime.so*')[0])"); echo "$N"
-          cp $L/libonnxruntime.so /tmp/ort128.so; cp "$N" $L/libonnxruntime.so
-          python3 t.py en 4 && python3 t.py ar 4 || echo "换 1.32 仍崩 $?"
-          python3 t.py en 4 n || echo "Nano 换 1.32 崩 $?"
-          cp /tmp/ort128.so $L/libonnxruntime.so
-      - name: Nano 包（自带 1.28.2）
-        if: always()
-        run: |
-          mkdir -p n
-          for f in encoder.onnx encoder.onnx.data decoder.onnx decoder.onnx.data tokens.txt; do
-            curl -sSfL --retry 4 -o n/$f "https://huggingface.co/Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8/resolve/main/$f"
+          pip install -q onnx
+          curl -sSfL "https://huggingface.co/api/models?search=cohere-transcribe-2.0&limit=50" | python3 -c "import json,sys;[print(m['id']) for m in json.load(sys.stdin)]" | tee repos.txt
+          for r in $(cat repos.txt); do
+            for f in encoder.onnx decoder.onnx; do
+              curl -sfL -o /tmp/g.onnx "https://huggingface.co/$r/resolve/main/$f" || continue
+              python3 -c "
+          import onnx,collections,sys
+          g=onnx.load('/tmp/g.onnx',load_external_data=False).graph
+          c=collections.Counter(n.op_type for n in g.node)
+          print(sys.argv[1], sys.argv[2], {k:v for k,v in c.items() if 'MatMul' in k or 'Quant' in k or k=='Gemm'})" $r $f
+            done
           done
-          python3 t.py en 4 n || echo "Nano 崩 $?"
+      - name: 2B 包改量化：MatMulNBits 4 位 → 反量化成浮点 → 动态 int8（MatMulInteger），再在 arm64 上加载识别
+        if: always()
+        run: |
+          pip install -q onnxruntime==1.32.0 2>/dev/null || true
+          python3 - <<'PY'
+          import onnx, numpy as np, os
+          from onnx import numpy_helper, helper
+          os.makedirs("q", exist_ok=True)
+          for name in ("encoder", "decoder"):
+              m = onnx.load(f"m/{name}.onnx")
+              g = m.graph; inits = {i.name: i for i in g.initializer}; new_nodes = []; drop = set()
+              for n in g.node:
+                  if n.op_type != "MatMulNBits": new_nodes.append(n); continue
+                  a = {x.name: helper.get_attribute_value(x) for x in n.attribute}
+                  K, N, bits, bs = a["K"], a["N"], a.get("bits", 4), a["block_size"]
+                  qw = numpy_helper.to_array(inits[n.input[1]]).reshape(N, -1)          # N × (blocks*bs/2) uint8
+                  sc = numpy_helper.to_array(inits[n.input[2]]).astype(np.float32).reshape(N, -1)
+                  nb = sc.shape[1]
+                  lo, hi = qw & 0x0F, qw >> 4
+                  q = np.stack([lo, hi], -1).reshape(N, -1)[:, :nb * bs].astype(np.float32)   # N × nb*bs
+                  if len(n.input) > 3 and n.input[3] and n.input[3] in inits:
+                      zp = numpy_helper.to_array(inits[n.input[3]]).reshape(N, -1)
+                      zl, zh = zp & 0x0F, zp >> 4
+                      z = np.stack([zl, zh], -1).reshape(N, -1)[:, :nb].astype(np.float32)
+                  else:
+                      z = np.full((N, nb), 8.0, np.float32)
+                  w = ((q.reshape(N, nb, bs) - z[:, :, None]) * sc[:, :, None]).reshape(N, -1)[:, :K]   # N × K
+                  wn = n.input[1] + "_f"; g.initializer.append(numpy_helper.from_array(w.T.copy(), wn)); drop |= set(n.input[1:4])
+                  mm = helper.make_node("MatMul", [n.input[0], wn], [n.output[0] + ("_mm" if len(n.input) > 5 and n.input[5] else "")], name=n.name + "_mm")
+                  new_nodes.append(mm)
+                  if len(n.input) > 5 and n.input[5]:
+                      new_nodes.append(helper.make_node("Add", [mm.output[0], n.input[5]], [n.output[0]], name=n.name + "_bias"))
+              del g.node[:]; g.node.extend(new_nodes)
+              keep = [i for i in g.initializer if i.name not in drop]; del g.initializer[:]; g.initializer.extend(keep)
+              onnx.save(m, f"q/{name}.f32.onnx", save_as_external_data=True, all_tensors_to_one_file=True, location=f"{name}.f32.onnx.data")
+              from onnxruntime.quantization import quantize_dynamic, QuantType
+              quantize_dynamic(f"q/{name}.f32.onnx", f"q/{name}.onnx", weight_type=QuantType.QInt8, op_types_to_quantize=["MatMul"],
+                               use_external_data_format=True, extra_options={"MatMulConstBOnly": True})
+              os.remove(f"q/{name}.f32.onnx"); os.remove(f"q/{name}.f32.onnx.data")
+              print(name, "完成", flush=True)
+          PY
+          cp m/tokens.txt q/; ls -la q; du -sh q
+          python3 t.py en 4 q && python3 t.py ar 4 q || echo "改量化后仍崩/出错 $?"
