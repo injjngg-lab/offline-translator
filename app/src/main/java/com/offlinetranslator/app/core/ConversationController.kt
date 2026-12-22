@@ -16,6 +16,10 @@ import com.offlinetranslator.app.tts.SentenceChunker
 import com.offlinetranslator.app.tts.OnlineVoice
 import com.offlinetranslator.app.tts.Speaker
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -318,6 +322,52 @@ class ConversationController(context: Context, val settings: Settings, val model
     @Volatile private var previewUiAt = 0L
     private val specLock = Any()
     private val mtLock = Mutex()
+
+    /**
+     * 草稿译文“插队”（D-022L 提速）：准确版一轮话常常要连着翻好几小段（中文说话每段还要混元翻一遍），整轮都占着 [mtLock]，
+     * 这期间草稿译文进不来——一分钟连续说话整链路测试里中文译文中途最长 7.9 秒不动。草稿只是一小截、用小模型零点几秒就翻完，
+     * 所以让准确版在两小段之间顺手把等着的草稿翻掉（[serveMtGuests]），不放锁、不加并行（并行在 4 核上量过反而更慢）。
+     * 只有草稿走这条路；别的排队者（预热、作废提前翻译等）照旧按先来后到等锁，不会插到一轮话中间。
+     */
+    private class MtGuest(val ctx: kotlin.coroutines.CoroutineContext, val run: suspend () -> Unit) {
+        val claimed = AtomicBoolean(false)
+        val done = CompletableDeferred<Unit>()
+    }
+    private val mtGuests = java.util.concurrent.ConcurrentLinkedQueue<MtGuest>()
+
+    /** 占着 [mtLock] 的一方在两小段之间调：把等着的草稿译文翻掉 */
+    private suspend fun serveMtGuests() {
+        var served = 0
+        while (served < 2) {   // 一次最多代翻两截：草稿一直来也不能把准确版晾着
+            val g = mtGuests.poll() ?: return
+            if (!g.claimed.compareAndSet(false, true)) continue
+            served++
+            // 用草稿那边的协程上下文跑（AdultContext.document 的标记在上下文里），Job 仍是这边的
+            try { withContext(g.ctx) { g.run() } } finally { g.done.complete(Unit) }
+        }
+    }
+
+    /** 草稿译文用：翻译器空着就直接用；被占着就登记，由占用方在两小段之间代翻，或者等到锁自己翻，哪个先到算哪个 */
+    private suspend fun <T> withMtOrAsGuest(body: suspend () -> T): T {
+        if (mtLock.tryLock()) { try { return body() } finally { mtLock.unlock() } }
+        var out: Result<T>? = null
+        val g = MtGuest(currentCoroutineContext().minusKey(Job)) { out = runCatching { body() } }
+        mtGuests.add(g)
+        try {
+            coroutineScope {
+                val own = launch {
+                    mtLock.withLock {
+                        if (g.claimed.compareAndSet(false, true)) { try { g.run() } finally { g.done.complete(Unit) } }
+                    }
+                }
+                g.done.await()
+                own.cancel()
+            }
+        } finally {
+            mtGuests.remove(g)
+        }
+        return (out ?: throw CancellationException("草稿译文没翻成")).getOrThrow()
+    }
     /** 每次打断朗读加一；正在翻译的句子据此不再把后续分句送去朗读 */
     @Volatile private var speakGeneration = 0
     /** 最近送去朗读的是哪一方的话（念完后自动切换到另一方用） */
@@ -1670,7 +1720,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         turn.openSource = text
         val pieces = turn.splitOpen(text)
         val offlineRun: suspend ((String) -> Unit) -> String = { cb ->
-            mtLock.withLock {
+            val locked: suspend (suspend () -> String) -> String = { b -> if (rough) withMtOrAsGuest(b) else mtLock.withLock { b() } }
+            locked {
                 val before = AdultContext.snapshot()
                 offline.preferQuality = accurate
                 offline.preferFast = fast
@@ -2227,6 +2278,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         val outs = ArrayList<String>()
         waits?.pieces = pieces.size
         for (i in pieces.indices) {
+            if (i > 0) serveMtGuests()   // 两小段之间：先把等着的草稿译文翻掉（调用方都占着 mtLock）
             val piece = pieces[i]
             val ctx = turn.contextFor(pieces, i)
             val hit = turn.cached(piece, ctx)
