@@ -3,6 +3,7 @@ package com.offlinetranslator.app.core
 import com.offlinetranslator.app.i18n.tr
 import android.content.Context
 import com.offlinetranslator.app.asr.ChineseHomophoneFixer
+import com.offlinetranslator.app.asr.AudioSnr
 import com.offlinetranslator.app.asr.SpeechRecognizer
 import com.offlinetranslator.app.history.HistoryStore
 import com.offlinetranslator.app.audio.AudioCapture
@@ -1935,6 +1936,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         return parts.joinToString(" · ")
     }
     private fun other(side: Side) = if (side == Side.ME) Side.PARTNER else Side.ME
+    /** 吵的时候提示拿近一点说（D-001Q，C10） */
+    private val nearTalk = NearTalkHint()
 
     private suspend fun process(seg: Segment) {
         _state.update { it.copy(busy = true) }
@@ -2024,6 +2027,8 @@ class ConversationController(context: Context, val settings: Settings, val model
                 removeMessage(seg.id)
                 return
             }
+            // D-001Q（C10 近讲引导）：连着几段都吵，提示拿近一点说（朗读期间的段有回声，不算）
+            if (!seg.duringTts) nearTalk.onSegment(AudioSnr.estimate(seg.samples), System.currentTimeMillis())?.let { notice(it) }
             if (unclear) {
                 // 并进来的整轮反而没听清（几乎不会）：上一句照常放行
                 if (merged != null) restoreHold(merged, side, from, to)
