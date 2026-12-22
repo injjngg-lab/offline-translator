@@ -871,5 +871,12 @@
  "翻成哪种语言": "Translate into",
  "新词、人名、行话翻不对或听不对时，自己加上正确译法": "Add the right translation when new words, names or jargon come out wrong",
  "{0} 个": "{0}",
- "添加": "Add"
+ "添加": "Add",
+ "词表里已有：{0} → {1}": "Already in word list: {0} → {1}",
+ "不再使用": "Stop using",
+ "已停用 {0} 个（词表更新也不会再用）": "{0} turned off (updates won't bring them back)",
+ "恢复": "Restore",
+ "热词自动更新": "Auto-update hot words",
+ "有网时每周查一次新词表，自动去重；只下载，不上传任何内容": "Checks for a new word list weekly when online, removes duplicates; download only, nothing is uploaded",
+ "关：只用 App 自带的词表（新版 App 会带上最新词表）": "Off: use only the word list built into the app (new app versions include the latest list)"
 }

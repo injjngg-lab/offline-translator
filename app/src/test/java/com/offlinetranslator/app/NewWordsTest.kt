@@ -140,6 +140,36 @@ class NewWordsTest {
     }
 
     @Test
+    fun updateDedupesAndKeepsBlockedWordsOut() {
+        // 用户 12-23“别忘了每次更新去重，以前删掉的词也不会再被收回来”
+        val dup = JSONObject().put("version", 99).put("entries", org.json.JSONArray()
+            .put(JSONObject().put("id", "a").put("src", "zh").put("forms", org.json.JSONArray(listOf("团播"))).put("tr", JSONObject().put("en", "group livestream")))
+            .put(JSONObject().put("id", "b").put("src", "zh").put("forms", org.json.JSONArray(listOf("团播", "团建"))).put("tr", JSONObject().put("en", "X")))
+            .put(JSONObject().put("id", "a").put("src", "zh").put("forms", org.json.JSONArray(listOf("躺平"))).put("tr", JSONObject().put("en", "Y")))
+            .put(JSONObject().put("id", "c").put("src", "th").put("forms", org.json.JSONArray(listOf("เฟล มาก"))).put("tr", JSONObject().put("zh", "1")))
+            .put(JSONObject().put("id", "d").put("src", "th").put("forms", org.json.JSONArray(listOf("เฟลมาก"))).put("tr", JSONObject().put("zh", "2"))))
+        val got = NewWords.parse(dup.toString())
+        assertEquals(3, got.size)   // 重复编号 a 第二条、写法全被占的 d 不要
+        assertEquals(listOf("团播" to "group livestream"), got.lookup("看团播", Lang.ZH, Lang.EN))
+        assertEquals(listOf("团建" to "X"), got.lookup("去团建", Lang.ZH, Lang.EN))
+        NewWords.install(nw)
+        try {
+            val bl = listOf(com.offlinetranslator.app.mt.UserWords.Blocked(Lang.ZH, "团播"))
+            assertEquals(bl, com.offlinetranslator.app.mt.UserWords.parseBlocked(com.offlinetranslator.app.mt.UserWords.toJson(emptyList(), bl)))
+            NewWords.setUser(emptyList(), com.offlinetranslator.app.mt.UserWords.blockedKeys(bl))
+            assertTrue(NewWords.current!!.lookup("我昨晚看团播", Lang.ZH, Lang.EN).none { it.first == "团播" })
+            // 词表更新（版本更高）装上后，停用的词照样不回来
+            NewWords.install(NewWords.parse(JSONObject(File(assets, "lexicon/new_words.json").readText()).put("version", nw.version + 1).toString()))
+            assertTrue(NewWords.current!!.lookup("我昨晚看团播", Lang.ZH, Lang.EN).none { it.first == "团播" })
+            assertTrue(NewWords.current!!.lookup("我们去团建", Lang.ZH, Lang.EN).isNotEmpty())
+            assertTrue(NewWords.builtin("zh", "团播") != null)
+        } finally {
+            NewWords.setUser(emptyList(), emptySet())
+            NewWords.install(nw)
+        }
+    }
+
+    @Test
     fun updaterAcceptsOnlyNewerValidList() {
         NewWords.install(nw)
         val newer = JSONObject(File(assets, "lexicon/new_words.json").readText()).put("version", nw.version + 1).toString()

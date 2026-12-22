@@ -12,6 +12,8 @@ import java.io.File
  * 和新词表一样用：翻译时按混元术语干预格式给“X 翻译成 Y”（含这个词的句子不交给不认术语表的快模型），
  * 识别结果里的“常被听成”写法换回来，中文词也进按读音（连声调）纠错。和新词表撞同一个说法时用户的优先。
  * 只存在本机 files/lexicon/user_words.json，不上传。
+ * 停用的自带词（[blocked]，用户 12-23“以前删掉的词也不会再被收回来”）：自带词表里不想要的词，或删掉的我的词（自带词表也有同一写法时），
+ * 记下来，以后词表怎么更新都不再用，可在我的词表里恢复。
  */
 object UserWords {
     data class Word(
@@ -22,8 +24,15 @@ object UserWords {
     const val MAX_WORDS = 2000
     const val MAX_LEN = 60
 
+    /** 停用的自带词：原文语言 + 写法 */
+    data class Blocked(val src: Lang, val form: String)
+
     @Volatile private var words: List<Word> = emptyList()
     val all: List<Word> get() = words
+    @Volatile private var blockedList: List<Blocked> = emptyList()
+    val blocked: List<Blocked> get() = blockedList
+
+    fun blockedKeys(list: List<Blocked> = blockedList): Set<String> = list.mapTo(HashSet()) { NewWords.key(it.src.code, it.form) }
 
     fun file(context: Context) = File(context.filesDir, "lexicon/user_words.json")
 
@@ -33,10 +42,22 @@ object UserWords {
     /** 逗号/顿号/换行分开的“常被听成”写法 */
     fun splitAsr(s: String): List<String> = s.split(',', '，', '、', '\n', ';', '；').mapNotNull { clean(it) }.distinct()
 
-    fun toJson(list: List<Word>): String = JSONObject().put("format", 1).put("entries", JSONArray().also { a ->
+    fun toJson(list: List<Word>, blocked: List<Blocked> = emptyList()): String = JSONObject().put("format", 1).put("entries", JSONArray().also { a ->
         for (w in list) a.put(JSONObject().put("form", w.form).put("src", w.src.code).put("to", w.to.code).put("tr", w.tr)
             .put("asr", JSONArray(w.asr)).put("adult", w.adult))
+    }).put("blocked", JSONArray().also { a ->
+        for (b in blocked) a.put(JSONObject().put("src", b.src.code).put("form", b.form))
     }).toString()
+
+    fun parseBlocked(json: String): List<Blocked> {
+        val arr = JSONObject(json).optJSONArray("blocked") ?: return emptyList()
+        return (0 until arr.length()).mapNotNull { i ->
+            val o = arr.getJSONObject(i)
+            val src = Lang.fromCode(o.optString("src")) ?: return@mapNotNull null
+            val form = clean(o.optString("form")) ?: return@mapNotNull null
+            Blocked(src, form)
+        }.distinctBy { NewWords.key(it.src.code, it.form) }
+    }
 
     fun parse(json: String): List<Word> {
         val arr = JSONObject(json).optJSONArray("entries") ?: return emptyList()
@@ -63,21 +84,25 @@ object UserWords {
 
     /** 启动时（后台线程）读出来并装进新词表 */
     fun load(context: Context) {
-        words = file(context).takeIf { it.isFile }?.let { f -> runCatching { parse(f.readText()) }.getOrNull() }.orEmpty()
-        NewWords.setUser(entries())
+        val text = file(context).takeIf { it.isFile }?.let { f -> runCatching { f.readText() }.getOrNull() }
+        words = text?.let { runCatching { parse(it) }.getOrNull() }.orEmpty()
+        blockedList = text?.let { runCatching { parseBlocked(it) }.getOrNull() }.orEmpty()
+        NewWords.setUser(entries(), blockedKeys())
     }
 
     /** 改完存盘并马上生效 */
     @Synchronized
-    fun save(context: Context, list: List<Word>) {
+    fun save(context: Context, list: List<Word>, blocked: List<Blocked> = blockedList) {
         val keep = list.take(MAX_WORDS)
+        val bl = blocked.distinctBy { NewWords.key(it.src.code, it.form) }.take(MAX_WORDS)
         val f = file(context)
         f.parentFile?.mkdirs()
         val tmp = File(f.parentFile, f.name + ".tmp")
-        tmp.writeText(toJson(keep))
+        tmp.writeText(toJson(keep, bl))
         if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f) }
         words = keep
-        NewWords.setUser(entries())
+        blockedList = bl
+        NewWords.setUser(entries(), blockedKeys(bl))
     }
 
     fun add(context: Context, w: Word) {
@@ -85,5 +110,20 @@ object UserWords {
         save(context, words.filterNot { it.src == w.src && it.to == w.to && it.form.equals(w.form, ignoreCase = true) } + w)
     }
 
-    fun remove(context: Context, w: Word) = save(context, words - w)
+    /** 删掉自己加的词；自带词表里也有同一写法的话一起停用，免得删了又被词表“收回来” */
+    fun remove(context: Context, w: Word) {
+        val rest = words - w
+        val stillMine = rest.any { it.src == w.src && it.form.equals(w.form, ignoreCase = true) }
+        val bl = if (!stillMine && NewWords.builtin(w.src.code, w.form) != null) blockedList + Blocked(w.src, w.form) else blockedList
+        save(context, rest, bl)
+    }
+
+    /** 停用自带词表里的一个写法 */
+    fun block(context: Context, src: Lang, form: String) {
+        val f = clean(form) ?: return
+        save(context, words, blockedList + Blocked(src, f))
+    }
+
+    /** 恢复停用的词 */
+    fun unblock(context: Context, b: Blocked) = save(context, words, blockedList - b)
 }

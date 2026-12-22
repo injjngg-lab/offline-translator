@@ -20,6 +20,8 @@ def main():
     ver = int(sys.argv[1])
     entries, cases = [], []
     seen_forms = {}
+    # 删掉过的写法不许再加回同一条（用户 12-23“以前删掉的词也不会再被收回来”）；要换个意思收，另开一条带对的译文
+    removed = {(r["src"], r["form"].lower(), r["id"]) for r in json.loads((HERE / "removed.json").read_text(encoding="utf-8"))}
     for lang, p in [(l, HERE / "src" / f"{pre}{l}.json") for pre in ("", "adult-", "phr2-", "adult2-", "adult3-") for l in LANGS]:
         if not p.exists():
             continue
@@ -33,6 +35,7 @@ def main():
             ent["forms"] = list(dict.fromkeys(f.lower() for f in e["forms"]))   # 同一条里大小写不同的写法并成一个
             for f in ent["forms"]:   # 去重：同一语言同一写法只能属于一条（新批次加词前先查已有的，见 new-words-expansion）
                 k = (lang, f)
+                assert (lang, f, e["id"]) not in removed, f"删掉过的写法又加回来了：{f}（{e['id']}，见 removed.json）"
                 assert k not in seen_forms, f"写法重复：{k} 在 {seen_forms.get(k)} 和 {e['id']}"
                 seen_forms[k] = e["id"]
             entries.append(ent)

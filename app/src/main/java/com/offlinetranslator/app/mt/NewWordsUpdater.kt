@@ -8,7 +8,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * 新词表在线更新（R70，用户 12-22“能实时更新就更好了”）：新词天天有，不等发新版 App。
- * 启动后有网就查 release new-words 上的 new_words.json（最多每 [INTERVAL_MS] 查一次），版本比手机上的新、能正常解析才换上，
+ * 默认关，设置→对话里打开；开着时启动后有网就查 release new-words 上的 new_words.json（最多每 [INTERVAL_MS] 查一次），版本比手机上的新、能正常解析才换上，
  * 存 files/lexicon/new_words.json；没网、下载失败、文件坏了都照常用手机上已有的。
  * 只下载、不上传任何东西（隐私：不带用户的话、设备信息，就是一个普通 GET）。
  * 词表由 .github/workflows/new-words-publish.yml 在主开发分支改了 assets/lexicon/new_words.json 时发布。
@@ -24,8 +24,19 @@ object NewWordsUpdater {
         OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).followRedirects(true).build()
     }
 
-    /** 到时间了就在当前（后台）线程查一次；任何失败都静默 */
+    /** 自动更新开关：默认关（用户 12-23 01:51“默认自动更新关闭，设置里可开启”）；关着时一次网都不连，只用 App 自带的词表 */
+    fun enabled(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("auto", false)
+
+    /** 设置里打开/关上；打开时马上在后台查一次（离上次满一周才真去下载） */
+    fun setEnabled(context: Context, on: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("auto", on).apply()
+        if (on) Thread({ checkInBackground(context.applicationContext) }, "new-words-update").start()
+    }
+
+    /** 开着且到时间了就在当前（后台）线程查一次；任何失败都静默 */
     fun checkInBackground(context: Context) {
+        if (!enabled(context)) return
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
         if (now - p.getLong("last", 0L) < INTERVAL_MS) return
@@ -50,7 +61,7 @@ object NewWordsUpdater {
         val tmp = File(f.parentFile, f.name + ".tmp")
         tmp.writeText(json)
         if (!tmp.renameTo(f)) { tmp.delete(); return false }
-        NewWords.install(got)
+        NewWords.install(got)   // 装上时会去重、去掉用户停用的词（NewWords.parse / rebuild）
         return true
     }
 }

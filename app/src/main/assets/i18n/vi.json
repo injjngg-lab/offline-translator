@@ -871,5 +871,12 @@
  "翻成哪种语言": "Dịch sang ngôn ngữ nào",
  "新词、人名、行话翻不对或听不对时，自己加上正确译法": "Tự thêm cách dịch đúng khi từ mới, tên người, thuật ngữ bị dịch sai hoặc nghe nhầm",
  "{0} 个": "{0} từ",
- "添加": "Thêm"
+ "添加": "Thêm",
+ "词表里已有：{0} → {1}": "Đã có trong danh sách từ: {0} → {1}",
+ "不再使用": "Không dùng nữa",
+ "已停用 {0} 个（词表更新也不会再用）": "Đã tắt {0} từ (cập nhật cũng không thêm lại)",
+ "恢复": "Khôi phục",
+ "热词自动更新": "Tự động cập nhật từ hot",
+ "有网时每周查一次新词表，自动去重；只下载，不上传任何内容": "Khi có mạng, mỗi tuần kiểm tra danh sách từ mới, tự bỏ trùng; chỉ tải xuống, không gửi gì lên",
+ "关：只用 App 自带的词表（新版 App 会带上最新词表）": "Tắt: chỉ dùng danh sách từ có sẵn trong ứng dụng (bản ứng dụng mới sẽ kèm danh sách mới nhất)"
 }

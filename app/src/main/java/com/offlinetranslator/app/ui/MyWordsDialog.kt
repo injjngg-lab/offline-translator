@@ -44,6 +44,7 @@ private val WORD_LANGS = listOf(Lang.ZH, Lang.EN, Lang.VI, Lang.TH, Lang.LO, Lan
 @Composable
 fun MyWordsDialog(context: android.content.Context, myLang: Lang, partnerLang: Lang, onDismiss: () -> Unit) {
     var words by remember { mutableStateOf(UserWords.all) }
+    var blocked by remember { mutableStateOf(UserWords.blocked) }
     var adding by remember { mutableStateOf(words.isEmpty()) }
     var form by remember { mutableStateOf("") }
     var trText by remember { mutableStateOf("") }
@@ -79,6 +80,20 @@ fun MyWordsDialog(context: android.content.Context, myLang: Lang, partnerLang: L
                         label = { Text(tr("词语（{0}）", src.label)) }, modifier = Modifier.fillMaxWidth(),
                         shape = FieldShape, colors = appFieldColors(),
                     )
+                    // 自带词表里已有这个词：给出现成译法，也可以停用（以后词表更新也不再用）
+                    val typed = UserWords.clean(form)
+                    val have = typed?.let { com.offlinetranslator.app.mt.NewWords.builtin(src.code, it) }
+                    if (typed != null && have != null) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                tr("词表里已有：{0} → {1}", typed, have.tr[to.code] ?: have.tr.values.firstOrNull().orEmpty()),
+                                Modifier.weight(1f), color = AppColors.TextDim, fontSize = AppType.caption,
+                            )
+                            TextButton(onClick = {
+                                UserWords.block(context, src, typed); blocked = UserWords.blocked; reset()
+                            }) { Text(tr("不再使用")) }
+                        }
+                    }
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(
                         value = trText, onValueChange = { trText = it.take(UserWords.MAX_LEN) }, singleLine = true,
@@ -135,9 +150,19 @@ fun MyWordsDialog(context: android.content.Context, myLang: Lang, partnerLang: L
                             }.joinToString(" · ")
                             Text(note, color = AppColors.TextDim, fontSize = AppType.caption)
                         }
-                        IconButton(onClick = { UserWords.remove(context, w); words = UserWords.all }) {
+                        IconButton(onClick = { UserWords.remove(context, w); words = UserWords.all; blocked = UserWords.blocked }) {
                             Icon(Icons.Outlined.DeleteOutline, tr("删除"), Modifier.size(20.dp), tint = AppColors.Danger)
                         }
+                    }
+                }
+                if (blocked.isNotEmpty()) {
+                    Spacer(Modifier.height(12.dp))
+                    Text(tr("已停用 {0} 个（词表更新也不会再用）", blocked.size), color = AppColors.TextDim, fontSize = AppType.caption)
+                }
+                blocked.asReversed().forEach { b ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("${b.form} · ${b.src.label}", Modifier.weight(1f), color = AppColors.TextDim, fontSize = AppType.body)
+                        TextButton(onClick = { UserWords.unblock(context, b); blocked = UserWords.blocked }) { Text(tr("恢复")) }
                     }
                 }
             }

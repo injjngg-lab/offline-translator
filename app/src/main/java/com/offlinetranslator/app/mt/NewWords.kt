@@ -161,7 +161,25 @@ class NewWords private constructor(val version: Int, private val entries: List<E
                     o.optBoolean("adult", false),
                 )
             }
-            return NewWords(root.getInt("version"), list)
+            return NewWords(root.getInt("version"), dedupe(list))
+        }
+
+        /**
+         * 去重（用户 12-23“别忘了每次更新去重”）：同一语言同一写法只留第一条（大小写、泰/老挝空白不算差别），
+         * 同一编号只留第一条，写法全被前面占了的条目整条不要。下载来的词表、和我的词表合并时都过一遍；用户的在前所以用户的赢。
+         * 与 new_words.dedupe 一致。
+         */
+        internal fun dedupe(list: List<Entry>): List<Entry> {
+            val ids = HashSet<String>()
+            val seen = HashSet<String>()
+            val out = ArrayList<Entry>(list.size)
+            for (e in list) {
+                if (!ids.add(e.id)) continue
+                val forms = e.forms.filter { f -> seen.add(key(e.src, f)) }
+                if (forms.isEmpty()) continue
+                out += if (forms.size == e.forms.size) e else Entry(e.id, e.src, forms, e.tr, e.plain, e.asr, e.context, e.exclude, e.nofix, e.adult)
+            }
+            return out
         }
 
         @Volatile private var shared: NewWords? = null
@@ -172,15 +190,39 @@ class NewWords private constructor(val version: Int, private val entries: List<E
         @Volatile var loadError: Throwable? = null
             private set
 
+        /** 用户停用的自带词（[UserWords.blocked]，键 = [key]）：词表怎么更新都不再用（用户 12-23“以前删掉的词也不会再被收回来”） */
+        @Volatile private var blocked: Set<String> = emptySet()
+
         internal fun install(n: NewWords?) { base = n; rebuild() }
 
         /** 用户词表变了（[UserWords.save]） */
-        internal fun setUser(entries: List<Entry>) { user = entries; rebuild() }
+        internal fun setUser(entries: List<Entry>, blockedKeys: Set<String> = blocked) { user = entries; blocked = blockedKeys; rebuild() }
+
+        /** 同一语言同一写法的比较键：小写，泰/老挝去空白 */
+        fun key(src: String, form: String): String =
+            src + "\u0000" + form.lowercase().let { if (src in GAPPY) it.filterNot { c -> c.isWhitespace() } else it }
+
+        /** 自带（或下载来的）词表里有没有这个写法；我的词表里提示“词表里已有” */
+        fun builtin(src: String, form: String): Entry? {
+            val k = key(src, form)
+            return base?.entries?.firstOrNull { e -> e.src == src && e.forms.any { key(src, it) == k } }
+        }
 
         @Synchronized
         private fun rebuild() {
             val b = base
-            shared = if (user.isEmpty()) b else NewWords(b?.version ?: 0, user + b?.entries.orEmpty())
+            val bl = blocked
+            if (user.isEmpty() && bl.isEmpty()) { shared = b; return }
+            val kept = b?.entries.orEmpty().mapNotNull { e ->
+                if (bl.isEmpty()) return@mapNotNull e
+                val fs = e.forms.filter { key(e.src, it) !in bl }
+                when {
+                    fs.isEmpty() -> null
+                    fs.size == e.forms.size -> e
+                    else -> Entry(e.id, e.src, fs, e.tr, e.plain, e.asr, e.context, e.exclude, e.nofix, e.adult)
+                }
+            }
+            shared = NewWords(b?.version ?: 0, dedupe(user + kept))
         }
 
         /** 下载来的词表存这里 */

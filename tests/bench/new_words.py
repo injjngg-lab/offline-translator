@@ -46,10 +46,31 @@ def _form_re(form, lang):
     return re.compile(body)
 
 
+def dedupe(entries):
+    """去重（用户 12-23“别忘了每次更新去重”）：同一语言同一写法只留第一条（大小写、泰/老挝空白不算差别），
+    同一编号只留第一条，写法全被占了的条目整条不要。与 NewWords.dedupe 一致。"""
+    ids, seen, out = set(), set(), []
+    for e in entries:
+        if e["id"] in ids:
+            continue
+        ids.add(e["id"])
+        forms = []
+        for f in e["forms"]:
+            k = f.lower()
+            if e["src"] in GAPPY:
+                k = re.sub(r"\s+", "", k)
+            if (e["src"], k) not in seen:
+                seen.add((e["src"], k))
+                forms.append(f)
+        if forms:
+            out.append(e if len(forms) == len(e["forms"]) else {**e, "forms": forms})
+    return out
+
+
 class NewWords:
     def __init__(self, cfg):
         self.version = cfg["version"]
-        self.entries = cfg["entries"]
+        self.entries = dedupe(cfg["entries"])
         self.by_lang = {}
         for e in self.entries:
             ctx = re.compile(e["context"], re.I) if e.get("context") else None
