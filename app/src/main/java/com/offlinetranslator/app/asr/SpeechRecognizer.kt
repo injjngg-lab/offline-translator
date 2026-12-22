@@ -125,16 +125,22 @@ class SpeechRecognizer(
      * 边说边出草稿（R68）用的快识别：高质量档也用标准档模型（高质量的普通话模型识别一次要好几秒，草稿等不起，
      * 还会占着识别器耽误正式那次）；标准档模型没下载就不出草稿（返回空）。标准档照常识别。
      */
-    @Synchronized
     fun recognizeDraft(lang: Lang, samples: FloatArray): String {
         // 草稿一律用这种语言最快的那个模型，不按噪声换成抗噪的大模型（英语吵时的大模型识别一次要一两秒，
-        // 草稿半秒一次等不起，还占着识别器耽误准确版；RW14）。停顿处的准确版照常按噪声选模型。
+        // 草稿半秒一次等不起；RW14）。停顿处的准确版照常按噪声选模型。
         val pack = ModelCatalog.asrPackFor(lang, QualityTier.STANDARD)
         if (!models.isInstalled(pack)) return if (tier() != QualityTier.HIGH) recognize(lang, samples) else ""
-        val r = decode(pack, AudioGate.trim(samples), lang)
+        val x = AudioGate.trim(samples)
+        // 草稿有自己的一份识别器和自己的锁（D-022L 提速）：准确版重识别整轮（日语一次 20 秒窗口）时草稿照样出，
+        // 以前两边抢同一个识别器，模拟器日语时间线原文最长 7.6 秒不动。大模型（Cohere）不另开一份，仍和准确版共用。
+        val r = if (ModelCatalog.asrKind(pack) == AsrKind.COHERE_TRANSCRIBE) synchronized(this) { decode(pack, x, lang) }
+        else synchronized(draftLock) { decodeOnce(recognizerFor(pack, lang, draftCache), x) }
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
         return fixZh(cleanup(r.text, lang), lang, pack)
     }
+
+    private val draftLock = Any()
+    private val draftCache = HashMap<String, OfflineRecognizer>()
 
     /** 高质量档这种语言的识别模型下载了没有（文件翻译界面提示用） */
     fun hasAccurateModel(lang: Lang): Boolean = models.isInstalled(ModelCatalog.asrPackFor(lang, QualityTier.HIGH))
@@ -278,6 +284,10 @@ class SpeechRecognizer(
     fun retainOnly(langs: Collection<Lang>) {
         val keep = ModelCatalog.asrPacksFor(langs, tier()).map { it.id }.toSet()
         cache.keys.filter { it.substringBefore('@') !in keep }.forEach { cache.remove(it)?.release() }
+        synchronized(draftLock) {
+            val keepDraft = langs.map { ModelCatalog.asrPackFor(it, QualityTier.STANDARD).id }.toSet()
+            draftCache.keys.filter { it !in keepDraft }.forEach { draftCache.remove(it)?.release() }
+        }
     }
 
     /** Whisper base 判断这段话是什么语言，返回 Whisper 的语言代码（如 "hi"、"ms"、"id"、"th"） */
@@ -312,6 +322,8 @@ class SpeechRecognizer(
         (listOf(effectivePackFor(lang)) + alternatesFor(lang)).distinctBy { it.id }.forEach { p ->
             runCatching { decode(p, FloatArray(AudioCapture.SAMPLE_RATE / 2), lang) }
         }
+        // 草稿那份识别器也先加载好，头一句不用等
+        runCatching { recognizeDraft(lang, FloatArray(AudioCapture.SAMPLE_RATE / 2)) }
     }
 
     /** 这种语言在当前档位可能被切到的备用识别模型（见 [quietPackFor]、[routed]），只列已下载的 */
@@ -368,10 +380,10 @@ class SpeechRecognizer(
         else -> "ar"
     }
 
-    private fun recognizerFor(pack: ModelPack, lang: Lang? = null): OfflineRecognizer {
+    private fun recognizerFor(pack: ModelPack, lang: Lang? = null, into: HashMap<String, OfflineRecognizer> = cache): OfflineRecognizer {
         val cohere = ModelCatalog.asrKind(pack) == AsrKind.COHERE_TRANSCRIBE
         val key = if (cohere) "${pack.id}@${cohereLang(lang)}" else pack.id
-        cache[key]?.let { return it }
+        into[key]?.let { return it }
         if (!models.isInstalled(pack)) throw IOException(tr("缺少模型：{0}", pack.title))
         // Qwen3-ASR 没有 tokens.txt（用 tokenizer 目录），所以按需查找
         val tokens: String by lazy {
@@ -461,7 +473,7 @@ class SpeechRecognizer(
         if (is2b) runCatching { loading2b.writeText(System.currentTimeMillis().toString()) }
         val rec = OfflineRecognizer(assetManager = null, config = config)
         if (is2b) loading2b.delete()
-        cache[key] = rec
+        into[key] = rec
         return rec
     }
 
@@ -668,6 +680,7 @@ class SpeechRecognizer(
     fun release() {
         cache.values.forEach { it.release() }
         cache.clear()
+        synchronized(draftLock) { draftCache.values.forEach { it.release() }; draftCache.clear() }
         lid?.release()
         lid = null
     }

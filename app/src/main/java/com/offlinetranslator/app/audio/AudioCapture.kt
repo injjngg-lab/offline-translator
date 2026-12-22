@@ -356,7 +356,8 @@ class AudioCapture(private val vadModelPath: String) {
                     onSpeechStart()
                     // 说话检测要听到 0.25 秒才确认开始，再往前补一点，开头的字才在草稿里
                     draftFrom = ((history?.fed ?: 0L) - DRAFT_PRE_SAMPLES).coerceAtLeast(0L)
-                    sinceDraft = 0
+                    // 第一拍提前到确认开口后 0.25 秒（这时已有约 1 秒录音）：头几个字早半拍上屏（D-022L）
+                    sinceDraft = DRAFT_STEP_SAMPLES / 2
                 }
                 val ended = speaking && !detected
                 speaking = detected
