@@ -69,7 +69,8 @@
 - 交付物：模型包 ocr-rec-th2（mirror-ocr-models.yml 从 HF 打包，meta flatten=true）；OcrEngine 支持第二个识别模型（altDir），PP 格式按 meta 先拉平；OcrCore.Flatten ↔ ocr_engine.flatten 逐像素镜像（OcrCoreMirrorTest.flattenMatchesPython 本机 7/7）；拍泰文要下载这个包（约 3 MB）。
 - 记录：test-records/ocr-bench/D-003P-summary.json、D-003P-details.jsonl.gz；逐条历史 tests/acceptance/history/ocr-bench.json（round D-003P，泰文 36 条换成组合后结果）。
 - 待真机确认：泰文菜单/告示实拍认字；第一次拍泰文会提示下载“认字·泰文增强”。
-- 卡点与续做位置：模型包要等镜像工作流跑完才能下载；PR 待开（等 PR #64 合并后推）。
+- 门禁证据（12-22）：PR #64 头 4f15455 云端全绿——编译+单元测试、真实模型测试、安卓模拟器测试（OCR 中英泰韩越菜单都认对）、gates、build、fetch；run https://github.com/injjngg-lab/offline-translator/actions/runs/51068913456 。合并提交 78c6993，apk-latest 为 370aba2（包含 78c6993）。
+- 合并前修的问题：模拟器测试两次闪退在日语识别（拍照识别 ONNX 内存池只涨不还，多了副模型后接着加载日语 HAAS v1.5 时进程被杀）→ ocr_jni 关掉 CpuMemArena/MemPattern 后通过。
 - 用户验收：待反馈。
 
 ## D-002P 2026-12-21 · 拍照翻译提速 + 段落重叠修好（新增离线拍照翻译并提速 / claude/project-thread-knq6fa）
