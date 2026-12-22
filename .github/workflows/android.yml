@@ -191,7 +191,7 @@ jobs:
         run: rm -rf models/asr-th && df -h /
       - run: ./scripts/fetch-deps.sh
       - name: 编译模拟器版（x86_64）
-        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest -Pabis=x86_64
+        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest assembleRelease -Pabis=x86_64
       - name: 在模拟器上运行
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -212,6 +212,9 @@ jobs:
           path: |
             device-test.txt
             device-log.txt
+            release-smoke.json
+            release-smoke.txt
+            release-smoke-log.txt
             shots/*.png
       - name: 截图上传到 ci-screenshots 发布页（方便查看界面）
         if: always()

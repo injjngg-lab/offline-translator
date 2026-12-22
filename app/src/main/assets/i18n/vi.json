@@ -160,6 +160,7 @@
  "模型许可见 VoxNexus 的 HF 模型卡（门控下载，已同意条款），仅记录": "Giấy phép mô hình xem trên thẻ mô hình HF của VoxNexus (tải có kiểm soát, đã đồng ý điều khoản), chỉ ghi nhận",
  "语音识别：日语（NeMo HAAS 日语）": "Nhận dạng giọng nói: tiếng Nhật (NeMo HAAS tiếng Nhật)",
  "语音识别：日语（HAAS 日语 v1.5）": "Nhận dạng giọng nói: tiếng Nhật (HAAS tiếng Nhật v1.5)",
+ "语音识别：韩语（Cohere Transcribe 2.0 Nano）": "Nhận dạng giọng nói: tiếng Hàn (Cohere Transcribe 2.0 Nano)",
  "模型许可 Apache-2.0": "Giấy phép mô hình Apache-2.0",
  "语音识别：普通话 · 高质量（Qwen3-ASR 0.6B）": "Nhận dạng giọng nói: tiếng Trung phổ thông · Chất lượng cao (Qwen3-ASR 0.6B)",
  "语音识别：韩语（Moonshine tiny 韩语）": "Nhận dạng giọng nói: tiếng Hàn (Moonshine tiny tiếng Hàn)",
@@ -839,5 +840,7 @@
  "紧跟": "Bám sát",
  "刚听到就先翻出来，跟得更紧；最后淡色的几个字会边听边改": "Vừa nghe được là dịch ngay nên theo sát hơn; vài chữ mờ ở cuối sẽ thay đổi trong lúc nghe",
  "译文出字方式": "Cách hiện bản dịch",
- "稳定：字不乱跳；紧跟：更接近同声传译，但淡色部分会变": "Ổn định: chữ không nhảy. Bám sát: gần với dịch song song hơn, nhưng phần chữ mờ sẽ thay đổi"
+ "稳定：字不乱跳；紧跟：更接近同声传译，但淡色部分会变": "Ổn định: chữ không nhảy. Bám sát: gần với dịch song song hơn, nhưng phần chữ mờ sẽ thay đổi",
+ "服务器上最新版 {0}（{1}）": "Bản mới nhất trên máy chủ: {0} ({1})",
+ "语音识别：英语 / 韩语 · 抗噪（Cohere Transcribe 2.0 Nano）": "Nhận dạng giọng nói: Tiếng Anh / Tiếng Hàn · chống ồn (Cohere Transcribe 2.0 Nano)"
 }

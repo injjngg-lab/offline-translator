@@ -66,9 +66,9 @@ M_COHERE2NANO_EN = "cohere2nano-en"   # D-004E：2B 加载崩过时的兜底（A
 # D-004E：App 识别库改配 onnxruntime 1.32 后 2B 在 arm64 不崩，两档英语抗噪 / 高质量档回到 2B（App: ModelCatalog.ASR_EN_COHERE，EN_USE_COHERE=true）
 M_HAAS15_JA = "haas15-ja"   # D-013L 日语换 HAAS v1.5（App: ModelCatalog.ASR_JA_HAAS15，model-mirror 转存）
 ASR_PACKS = {
-    "standard": {"zh": M_SENSEVOICE, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
+    "standard": {"zh": M_SENSEVOICE, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2nano-ko", "vi": M_ZIP_VI,
                  "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": M_ZIP_TH},
-    "high": {"zh": M_QWEN3_ASR, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
+    "high": {"zh": M_QWEN3_ASR, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2nano-ko", "vi": M_ZIP_VI,
              "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": M_ZIP_TH},
 }
 # 实验用：E2E_ASR_OVERRIDE="lo:omni300-laoft,…" 临时把某语言两档识别换成 speech-e2e release 里的候选包
@@ -89,9 +89,14 @@ NEMO_HF_CANDS = {"pk-unified-en", "pk-unified-hw-en", "haas15-ja"}   # HF 候选
 NEMO_FEAT128 = {"haas15-ja"}   # 128 维梅尔特征（App: ModelCatalog.ASR_JA_HAAS15 的 featureDim）
 # D-002E 候选：Cohere Transcribe 2.0（2B，App 阿拉伯语同一份 sherpa int8）。hims 真人 1000 句 13.9/20.6/32.9 vs Unified 15.8/27.9/41.3
 HF_CANDS["cohere2-en"] = "sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8"
-# D-004E 候选：Cohere 2.0 Nano（450M，Sporer 转的 sherpa int8，arm64 不崩；hims 六语线 14.9/25.6/38.3 vs Unified 15.8/27.5/41.2）
+# D-004E：Cohere 2.0 Nano 英语（同一份 Sporer 包；App 里是 2B 用不了时的兜底，hims 14.9/25.6/38.3 vs Unified 15.8/27.5/41.2）
 HF_CANDS["cohere2nano-en"] = "Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8"
-COHERE_HF_CANDS = {"cohere2-en", "cohere2nano-en"}
+# D-014L：韩语 / 越南语也用 Cohere 2.0（同一份文件，language 按名字末尾的语言传）；韩语标准档用 Nano（450M，Sporer 转的同格式包）。
+# hims 真人（run 50931485330 / 50857303134，干净/外放/嘈杂）：韩 SenseVoice 8.9/21.3/34.3 → Cohere 5.5/10.8/23.4、Nano 6.7/16.3/30.4；
+# 越 Zipformer 10.3/21.4/34.8 → Cohere 10.8/13.1/26.0（安静时不如 Zipformer，所以只在吵时用）
+HF_CANDS["cohere2-ko"] = HF_CANDS["cohere2-vi"] = HF_CANDS["cohere2-en"]
+HF_CANDS["cohere2nano-ko"] = "Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8"
+COHERE_HF_CANDS = {"cohere2-en", "cohere2-ko", "cohere2-vi", "cohere2nano-ko", "cohere2nano-en"}
 HF_INC_COHERE = [r"^encoder\.onnx(\.data)?$", r"^decoder\.onnx(\.data)?$", r"tokens\.txt$"]
 HF_INC = [r"^encoder.*\.onnx$", r"^decoder.*\.onnx$", r"^joiner.*\.onnx$", r"tokens\.txt$"]
 
@@ -121,8 +126,15 @@ if os.environ.get("E2E_EN_FAST", "auto") == "auto":
     QUIET_TIER[("en", "standard")] = ("voxnexus-en", EN_FAST_MIN_SNR_DB)
 # D-011L：普通话高质量档 Qwen3-ASR（每种条件都比 SenseVoice 准，慢 6.5 倍），录音安静（≥25 dB）时用 SenseVoice 省时间
 # （d011l-zh-noisy 扫门槛：真人 9.47/23.27/36.61 vs 全 Qwen3 8.27/22.83/36.28、全 SenseVoice 9.76/24.83/37.96）。App: ModelCatalog.ZH_HIGH_QUIET_SNR_DB
+# D-014L 试过 float("inf")（一直 Qwen3，d014l-zh-high）：真人干净 10.2→8.7，但合成干净关键信息 85→81%（成人词同音错、数字写汉字）→ 保留 25
 ZH_HIGH_QUIET_SNR_DB = 25.0
 QUIET_TIER[("zh", "high")] = (M_SENSEVOICE, ZH_HIGH_QUIET_SNR_DB)
+# D-014L：韩语标准档安静时用 SenseVoice（快）、吵时 Cohere Nano；越南语两档安静时用 Zipformer（安静时它更准也更快）、吵时 Cohere。
+# App: ModelCatalog.KO_FAST_MIN_SNR_DB / VI_FAST_MIN_SNR_DB（门槛按 quiet_sweep 定）
+KO_FAST_MIN_SNR_DB = 30.0
+VI_FAST_MIN_SNR_DB = 30.0
+QUIET_TIER[("ko", "standard")] = (M_SENSEVOICE, KO_FAST_MIN_SNR_DB)
+# 12-22：Cohere 2B 包在 arm64（手机）一加载就崩（英语线复现，ORT 1.28.2 MatMulNBits），Nano 不崩 → 韩语两档只用 Nano，越南语不换
 for _kv in filter(None, os.environ.get("E2E_QUIET", "").split(",")):
     _l, _m = _kv.split(":", 1)
     _t, _m = _m.split("=", 1)
@@ -210,7 +222,7 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None):
                                                     max_active_paths=EN_VNX_BEAM)
     if name in COHERE_HF_CANDS:   # App: AsrKind.COHERE_TRANSCRIBE（按语言传 language）
         return so.OfflineRecognizer.from_cohere_transcribe(encoder=_f(d, "encoder*.onnx"), decoder=_f(d, "decoder*.onnx"),
-                                                           tokens=tok, language="en", use_punct=True, use_itn=True,
+                                                           tokens=tok, language=name.rsplit("-", 1)[1], use_punct=True, use_itn=True,
                                                            num_threads=threads)
     if name in (M_ZIP_VI, M_ZIP_TH) or name in HF_CANDS:
         return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
@@ -507,12 +519,15 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
 _TAG = re.compile(r"<\|[^|]*\|>")
 _JA_CHARS = "぀-ヿ㐀-䶿一-鿿ｦ-ﾟ々、。？！0-9"
 _JA_INNER_SPACE = re.compile(f"(?<=[{_JA_CHARS}])\\s+(?=[{_JA_CHARS}])")
+# 12-22 真机：HAAS 把单个英文字母（罩杯、字母代号）出成小写「私のdから」「gは2つ」→ 日语里孤立的单个小写字母改大写
+_JA_LONE_LOWER = re.compile(r"(?<![A-Za-z])[a-z](?![A-Za-z])")
 
 
 def cleanup(text, lang):
     t = _TAG.sub("", text).replace("<unk>", "").strip()
     if lang == "ja":
         t = _JA_INNER_SPACE.sub("", t)
+        t = _JA_LONE_LOWER.sub(lambda m: m.group(0).upper(), t)
     if lang == "ms" and t and t[0].islower():
         t = t[0].upper() + t[1:]
     letters = [c for c in t if c.isalpha()]

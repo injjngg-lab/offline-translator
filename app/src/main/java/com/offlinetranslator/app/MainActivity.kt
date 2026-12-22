@@ -10,6 +10,19 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.activity.SystemBarStyle
@@ -39,6 +52,33 @@ import com.offlinetranslator.app.ui.PhotoScreen
 import com.offlinetranslator.app.ui.SettingsScreen
 
 enum class Screen { ONBOARDING, CONVERSATION, MODELS, SETTINGS, HISTORY, LICENSES, PHOTO, FILE, CAPTURE_PROBE }
+
+/** 页面层级：数字大的是“往里走”的页，用来决定切页动画方向 */
+private fun Screen.depth() = when (this) {
+    Screen.ONBOARDING -> 0
+    Screen.CONVERSATION -> 1
+    Screen.LICENSES, Screen.CAPTURE_PROBE -> 3
+    else -> 2
+}
+
+/**
+ * 切页动画（R66 流畅度）：往里走时新页从右侧 1/10 处滑入并淡入、旧页往左轻移淡出；返回时反过来。
+ * 只滑一小段 + 淡入淡出，220 ms 内完成，不拖沓；减少动画时直接切。
+ */
+internal fun pageTransition(from: Screen, to: Screen, reduceMotion: Boolean): ContentTransform {
+    if (reduceMotion) return EnterTransition.None togetherWith ExitTransition.None
+    val forward = to.depth() >= from.depth()
+    val dir = if (forward) 1 else -1
+    val ease = FastOutSlowInEasing
+    val enter = fadeIn(tween(PAGE_MS, delayMillis = 40, easing = LinearOutSlowInEasing)) +
+        slideInHorizontally(tween(PAGE_MS, easing = ease)) { w -> dir * w / 10 }
+    val exit = fadeOut(tween(PAGE_MS / 2, easing = FastOutLinearInEasing)) +
+        slideOutHorizontally(tween(PAGE_MS, easing = ease)) { w -> -dir * w / 14 }
+    // 新页盖在旧页上面（返回时旧页在上），淡出的页不挡新页的点按
+    return (enter togetherWith exit).apply { targetContentZIndex = if (forward) 1f else 0f }
+}
+
+private const val PAGE_MS = 220
 
 class MainActivity : ComponentActivity() {
     private val requestNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
@@ -96,8 +136,6 @@ class MainActivity : ComponentActivity() {
         // App 一打开就把识别、翻译模型加载并预热好（D-005H，用户 12-22“尤其是 app 一打开就准备，预热好”）：
         // 直接打开拍照翻译时也热，回到对话页第一句不用等
         if (startScreen == Screen.CONVERSATION || (startScreen == Screen.PHOTO && app.controller.missingPacks().isEmpty())) app.controller.warmUp()
-        // R63：后台看看有没有新版（每 6 小时最多一次，设置里可关；开发包/测试包不自动查）
-        if (savedInstanceState == null && onboarded) com.offlinetranslator.app.update.AppUpdater.autoCheck(this, app.models)
         val crashReport = CrashLog.pendingReport(this)
         if (savedInstanceState == null) {
             pendingLaunch = LaunchAction.of(intent)
@@ -130,7 +168,14 @@ class MainActivity : ComponentActivity() {
                     BackHandler(enabled = screen != Screen.CONVERSATION && screen != Screen.ONBOARDING) {
                         screen = if (screen == Screen.LICENSES || screen == Screen.CAPTURE_PROBE) Screen.SETTINGS else Screen.CONVERSATION
                     }
-                    when (screen) {
+                    // 切页过渡（R66）：往里走新页从右侧轻滑淡入、返回时反过来；系统“移除动画”时直接切
+                    val reduceMotion = com.offlinetranslator.app.ui.rememberReduceMotion()
+                    AnimatedContent(
+                        targetState = screen,
+                        transitionSpec = { pageTransition(initialState, targetState, reduceMotion) },
+                        label = "page",
+                    ) { page ->
+                    when (page) {
                         Screen.ONBOARDING -> OnboardingScreen(app.controller, onFinish = {
                             if (app.controller.missingPacks().isEmpty()) {
                                 app.controller.warmUp(); screen = Screen.CONVERSATION
@@ -182,6 +227,7 @@ class MainActivity : ComponentActivity() {
                             LicensesScreen(onBack = { screen = Screen.SETTINGS })
                         }
                     }
+                    }
                 }
             }
         }
@@ -190,7 +236,8 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         // 刚在系统设置里允许了“安装未知应用”：回来接着装新版
-        com.offlinetranslator.app.update.AppUpdater.onResume(this)
+        val app = application as TranslatorApp
+        com.offlinetranslator.app.update.AppUpdater.onResume(this, if (app.controller.settings.onboarded) app.models else null)
     }
 
     override fun onNewIntent(intent: android.content.Intent) {
