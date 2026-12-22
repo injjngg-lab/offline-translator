@@ -707,6 +707,9 @@ class ConversationController(context: Context, val settings: Settings, val model
                 },
                 earlySilence = if (take == null && settings.earlyAsr) earlySilenceFor(settings.silenceSeconds) else 0f,
                 onEarlySegment = { samples -> if (session == listenSession) onEarlySegment(side, samples) },
+                // 长段先切门槛（D-008H）：知道谁在说就按他的语言，自动判断时两种语言都算
+                longCutSeconds = AudioCapture.longTurnCutSeconds(
+                    if (side != null) listOf(langOf(side)) else listOf(settings.myLang, settings.partnerLang)),
                 onSpeechEnd = { if (session == listenSession) _state.update { it.copy(hearingSpeech = false) } },
                 onError = { msg ->
                     take?.failed = true

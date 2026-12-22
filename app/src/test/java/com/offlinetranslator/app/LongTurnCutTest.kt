@@ -1,7 +1,10 @@
 package com.offlinetranslator.app
 
+import com.offlinetranslator.app.audio.AudioCapture
 import com.offlinetranslator.app.audio.afterCut
+import com.offlinetranslator.app.core.Lang
 import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Test
@@ -22,5 +25,13 @@ class LongTurnCutTest {
     @Test fun allSentGivesNull() {
         assertNull(afterCut(100, seg, 110))
         assertNull(afterCut(100, seg, 200))
+    }
+
+    /** D-008H：长段先切门槛 2 秒，可能说日语时 3 秒（日语句中停顿多） */
+    @Test fun cutSecondsByLanguage() {
+        assertEquals(2f, AudioCapture.longTurnCutSeconds(listOf(Lang.ZH)), 0f)
+        assertEquals(2f, AudioCapture.longTurnCutSeconds(listOf(Lang.ZH, Lang.TH)), 0f)
+        assertEquals(3f, AudioCapture.longTurnCutSeconds(listOf(Lang.JA)), 0f)
+        assertEquals(3f, AudioCapture.longTurnCutSeconds(listOf(Lang.ZH, Lang.JA)), 0f)
     }
 }
