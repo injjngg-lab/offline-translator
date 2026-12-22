@@ -78,7 +78,8 @@ fun UpdateDialog(models: ModelManager) {
         }
         is UpdateState.UpToDate -> {
             title = tr("已是最新版")
-            body = tr("当前版本 {0}", AppUpdater.installedName(context))
+            body = tr("当前版本 {0}", AppUpdater.installedName(context)) +
+                (AppUpdater.lastRemote?.let { "\n" + tr("服务器上最新版 {0}（{1}）", it.sha, it.builtAt) } ?: "")
             dismissText = tr("好的")
         }
         is UpdateState.Failed -> {
