@@ -46,6 +46,11 @@ class LiveCaptionTest {
             val c = fil.getJSONObject(i)
             assertEquals("填充词第 $i 条", c.getString("out"), LiveCaption.dropFillers(c.getString("text"), c.getString("lang")))
         }
+        val noise = data.getJSONArray("noise")
+        for (i in 0 until noise.length()) {
+            val c = noise.getJSONObject(i)
+            assertEquals("无内容声音第 $i 条 ${c.getString("lang")} ${c.getString("text")}", c.getBoolean("out"), LiveCaption.isNoise(c.getString("text"), c.getString("lang")))
+        }
         val frag = data.getJSONArray("fragment")
         for (i in 0 until frag.length()) {
             val c = frag.getJSONObject(i)

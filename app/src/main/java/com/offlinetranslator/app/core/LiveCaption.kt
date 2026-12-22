@@ -186,6 +186,34 @@ object LiveCaption {
         return lines.takeLast(maxLines)
     }
 
+    // 只有声音、没有话的内容（喘息、呻吟、尖叫、哼声）被识别出来的样子：整句只由这些字/词组成才算。
+    // 有意思的应答不在里面（嗯好、不要、うん、ええ、응、yeah、ừ……照常出字幕）。和 live_caption.py 逐字一致
+    private const val NOISE_ZH = "啊阿呃额嗯恩唔哦噢喔哈呵嘿呜嗚嗷呼嘶哼嗬吁"
+    private val NOISE_CHARS = mapOf(
+        "zh" to NOISE_ZH, "yue" to NOISE_ZH,
+        "ja" to "あぁアァんンうぅウゥおぉオォはハふフひヒっッえぇエェー",
+        "ko" to "아으음하흐헉악흑윽앙읏",
+    )
+    private val NOISE_KEEP = mapOf("ja" to setOf("うん", "ううん", "ええ", "おう", "はあ"))
+    private val NOISE_WORD = Regex("^(?:a+h*|aa+h+|o+h+|oo+|u+h+|m+h*|h+m+|(?:ha)+h*|(?:he){2,}h*|heh+|u+gh+|a+r*gh+|o+w+|e+h+|hu+h+|whoa+|á+|à+|ơ+|ớ+|ư+|ứ+)$")
+    private val NOISE_TH = Regex("^(?:อ[๊้๋]?า+ก*|อ๊ะ|อื้อ+|อืม+|อือ+|ฮือ+|ฮึ+|ອາ+|ອື+ມ*)+$")
+
+    /**
+     * 整句只是喘息、呻吟、尖叫这类没有内容的声音：不出字幕、不送翻译（live_caption.py is_noise；
+     * 用户 12-22：“喘息、尖叫、嚎叫这类没有内容的声音不出字幕，过滤掉”）。空串不算。
+     */
+    fun isNoise(text: String?, lang: String): Boolean {
+        val bare = key(text.orEmpty())
+        if (bare.isEmpty()) return false
+        NOISE_CHARS[lang]?.let { set ->
+            if (NOISE_KEEP[lang]?.contains(bare) == true) return false
+            return bare.all { it in set }
+        }
+        if (lang == "th" || lang == "lo") return NOISE_TH.matches(bare)
+        val words = Regex("\\S+").findAll(text.orEmpty()).map { key(it.value) }.filter { it.isNotEmpty() }.toList()
+        return words.isNotEmpty() && words.all { NOISE_WORD.matches(it) }
+    }
+
     /** 定稿太碎（中日泰老 ≤4 字、其他 ≤2 词），且不是问句：先不单独成行，并到下一句前面（live_caption.py is_fragment） */
     fun isFragment(text: String?, lang: String): Boolean {
         val t = text.orEmpty().trim()
