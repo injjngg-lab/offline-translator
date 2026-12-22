@@ -307,6 +307,13 @@ object ModelCatalog {
     /** 英语是否用 Cohere 2.0（抗噪 / 高质量档）。12-22 真机闪退后先关，arm64 验证过再开 */
     const val EN_USE_COHERE = false
 
+    /**
+     * 阿拉伯语是否用 Cohere 2.0。12-22 英语线在 GitHub arm64 机器上复现：sherpa-onnx 2.0.4 aarch64 一建 Cohere 识别器就
+     * Segmentation fault（x86 正常）→ 手机上阿拉伯语同样会闪退，先退回 Omnilingual（标准档 300M、高质量档 1B；
+     * arabic-bench 方言对白按字 30.8% / 28.3%，Cohere 约 31%，FLEURS 按词 24.5% / 14.8%）。查清绕过办法前别打开。
+     */
+    const val AR_USE_COHERE = false
+
     /** 这种语言安静时改用的识别模型；没有就 null */
     fun quietAsrPackFor(lang: Lang): ModelPack? = if (lang == Lang.LO) ASR_LO_QUIET else null
 
@@ -581,7 +588,7 @@ object ModelCatalog {
             Lang.HI -> ASR_HI
             Lang.MS -> ASR_OMNI_300M
             Lang.LO -> ASR_LO
-            Lang.AR -> ASR_AR_COHERE
+            Lang.AR -> if (AR_USE_COHERE) ASR_AR_COHERE else ASR_OMNI_300M
         }
         QualityTier.HIGH -> when (lang) {
             Lang.ZH -> ASR_KO_QWEN3
@@ -593,7 +600,7 @@ object ModelCatalog {
             Lang.HI -> ASR_HI
             Lang.MS -> ASR_OMNI_1B
             Lang.LO -> ASR_LO
-            Lang.AR -> ASR_AR_COHERE
+            Lang.AR -> if (AR_USE_COHERE) ASR_AR_COHERE else ASR_OMNI_1B
         }
     }
 
