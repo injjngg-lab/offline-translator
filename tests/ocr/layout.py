@@ -157,3 +157,54 @@ def _cjk_end(t):
 
 def _cjk_start(t):
     return bool(t) and _cjk(t[0])
+
+
+def fragments(blocks):
+    """原图上不单独盖译文、也不单独翻译的碎片块：去掉空白后不超过 4 个字，且一半以上面积落在另一个更大的块里
+    （泰文叠加声调、杂点被检测成单独的小框，夹在段落中间）。返回块下标集合。"""
+    out = set()
+    for i, b in enumerate(blocks):
+        if b["price"]:
+            continue
+        t = "".join(c for c in b["text"] if not c.isspace())
+        if len(t) > 4:
+            continue
+        r = b["box"]
+        ar = max(1e-6, (r[2] - r[0]) * (r[3] - r[1]))
+        for j, o in enumerate(blocks):
+            if j == i:
+                continue
+            q = o["box"]
+            iw = min(r[2], q[2]) - max(r[0], q[0])
+            ih = min(r[3], q[3]) - max(r[1], q[1])
+            if iw > 0 and ih > 0 and iw * ih >= 0.5 * ar and (q[2] - q[0]) * (q[3] - q[1]) > ar:
+                out.add(i)
+                break
+    return out
+
+
+def draw_boxes(blocks, skip=()):
+    """在原图上盖译文用的框（转正后的坐标，和 box 同一坐标系，画的时候整体按 page_angle 转回去）。
+    拍斜、检测框外扩会让相邻块的框互相压住：两两重叠时从重叠窄的那个方向的中线切开（上下叠就切上下，左右叠就切左右），
+    来回 3 遍。skip 里的块返回 None。"""
+    idx = [i for i in range(len(blocks)) if i not in skip]
+    R = {i: [float(v) for v in blocks[i]["box"]] for i in idx}
+    for _ in range(3):
+        for i in idx:
+            for j in idx:
+                if i == j:
+                    continue
+                a, b = R[i], R[j]
+                iw = min(a[2], b[2]) - max(a[0], b[0])
+                ih = min(a[3], b[3]) - max(a[1], b[1])
+                if iw <= 0 or ih <= 0:
+                    continue
+                if ih <= iw and (a[1] + a[3]) < (b[1] + b[3]):
+                    m = (a[3] + b[1]) / 2
+                    a[3] = min(a[3], m)
+                    b[1] = max(b[1], m)
+                elif ih > iw and (a[0] + a[2]) < (b[0] + b[2]):
+                    m = (a[2] + b[0]) / 2
+                    a[2] = min(a[2], m)
+                    b[0] = max(b[0], m)
+    return [R.get(i) for i in range(len(blocks))]

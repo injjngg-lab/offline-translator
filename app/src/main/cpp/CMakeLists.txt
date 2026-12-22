@@ -83,7 +83,7 @@ endif()
 
 # ---------------------------------------------------------------------------------------------------------------
 # D-001P 拍照翻译：文字检测/识别模型用 sherpa-onnx 自带的 libonnxruntime.so 跑（不另带一份 onnxruntime）。
-# 头文件由 scripts/fetch-deps.sh 下载到 ort/（版本与 sherpa 附带的 1.28.2 一致）。
+# 头文件由 scripts/fetch-deps.sh 下载到 ort/（版本与 jniLibs 里的 libonnxruntime.so 一致，D-004E 起 1.32.0）。
 set(ORT_SO ${CMAKE_CURRENT_LIST_DIR}/../jniLibs/${ANDROID_ABI}/libonnxruntime.so)
 if(EXISTS ${ORT_SO} AND EXISTS ${CMAKE_CURRENT_LIST_DIR}/ort/onnxruntime_c_api.h)
     add_library(ort_shared SHARED IMPORTED)

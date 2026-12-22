@@ -11,6 +11,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -72,6 +73,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -85,6 +87,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -94,6 +97,7 @@ import com.offlinetranslator.app.core.ConversationController
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.model.DownloadCenter
 import com.offlinetranslator.app.model.ModelManager
+import com.offlinetranslator.app.ocr.OcrLayout
 import com.offlinetranslator.app.ocr.PhotoSession
 import java.io.File
 import kotlin.math.max
@@ -114,6 +118,8 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
             Thread({ com.offlinetranslator.app.diag.StorageJanitor.clearPhotos(context.applicationContext) }, "cleanup-photos").start()
         }
     }
+    // 一进页面、换源语言、模型刚下载好时：后台先把识别模型加载好、翻译模型预热（第一张不用等加载）
+    LaunchedEffect(session.from, session.to, downloads.finished.intValue) { session.prepare() }
     var current by remember { mutableIntStateOf(0) }
     var listMode by remember { mutableStateOf(false) }
     var showOriginal by remember { mutableStateOf(false) }
@@ -330,6 +336,7 @@ private fun PageStatus(page: PhotoSession.Page, showTiming: Boolean) {
         PhotoSession.Stage.LOADING -> tr("正在打开图片…")
         PhotoSession.Stage.RECOGNIZING -> tr("正在识别文字…")
         PhotoSession.Stage.TRANSLATING -> tr("正在翻译 {0}/{1}", page.translated, page.toTranslate)
+        PhotoSession.Stage.REFINING -> tr("已可查看，正在用高质量模型润色 {0}/{1}", page.refined, page.refineTotal)
         PhotoSession.Stage.DONE -> tr("已翻译 {0} 处文字", page.toTranslate)
         PhotoSession.Stage.FAILED -> page.error ?: tr("出错了")
     }
@@ -346,7 +353,8 @@ private fun PageStatus(page: PhotoSession.Page, showTiming: Boolean) {
             Text(tr(" 联网翻译"), fontSize = AppType.caption, color = AppColors.TextDim)
         }
         if (showTiming && page.stage == PhotoSession.Stage.DONE) {
-            Text(tr("  找字 {0} ms · 认字 {1} ms · 首条译文 {2} ms · 翻译 {3} 秒", page.detMs, page.recMs, page.firstMs, page.mtMs / 1000.0),
+            Text(tr("  找字 {0} ms · 认字 {1} ms · 首条译文 {2} ms · 翻译 {3} 秒", page.detMs, page.recMs, page.firstMs, page.mtMs / 1000.0) +
+                (if (page.refineTotal > 0) tr(" · 润色 {0} 段 {1} 秒", page.refineTotal, page.refineMs / 1000.0) else ""),
                 fontSize = AppType.caption, color = AppColors.TextDim)
         }
     }
@@ -376,7 +384,11 @@ private fun BlockList(page: PhotoSession.Page) {
     }
 }
 
-/** 原图上盖译文：每块在原位置画白底，把译文缩到放得下；双指缩放、拖动 */
+/**
+ * 原图上盖译文：每块在原位置画白底，把译文缩到放得下；双指缩放、拖动。
+ * 白框画在“转正”的坐标里（跟着照片倾斜一起转），相邻框重叠的部分从中间切开，碎片小块不画（12-21 真机“段落重叠”）。
+ * 放不下时缩到最小字号再截断加省略号；点任何一块弹出原文和完整译文（合同不丢内容），也可切“对照列表”。
+ */
 @Composable
 private fun OverlayView(page: PhotoSession.Page, showOriginal: Boolean) {
     val img = remember(page.id) { page.bitmap.asImageBitmap() }
@@ -384,69 +396,126 @@ private fun OverlayView(page: PhotoSession.Page, showOriginal: Boolean) {
     val density = LocalDensity.current
     var scale by remember(page.id) { mutableFloatStateOf(1f) }
     var offset by remember(page.id) { mutableStateOf(Offset.Zero) }
-    // 每块的外框（原图像素）：块里各行四边形的外接矩形
-    val rects = remember(page.blocks, page.lines) {
-        page.blocks.map { b ->
-            val qs = b.lines.mapNotNull { page.lines.getOrNull(it)?.quad }
-            if (qs.isEmpty()) null else floatArrayOf(qs.minOf { it.minX }, qs.minOf { it.minY }, qs.maxOf { it.maxX }, qs.maxOf { it.maxY })
-        }
-    }
+    var tapped by remember(page.id) { mutableStateOf<Int?>(null) }
+    // 页面倾斜角（弧度）和每块要画的框（转正坐标，原图像素）
+    val angle = remember(page.blocks, page.lines) { OcrLayout.pageAngle(page.lines.map { it.quad }) }
+    val frags = remember(page.blocks) { OcrLayout.fragments(page.blocks) }
+    val boxes = remember(page.blocks) { OcrLayout.drawBoxes(page.blocks, frags) }
     val layoutCache = remember(page.id) { HashMap<String, TextLayoutResult>() }
-    androidx.compose.foundation.Canvas(
-        Modifier.fillMaxSize().background(Color(0xFF202020)).pointerInput(page.id) {
-            detectTransformGestures { centroid, pan, zoom, _ ->
-                // 屏幕坐标 = offset + scale × 内容坐标：以两指中点为中心缩放，再加上拖动
-                val ns = (scale * zoom).coerceIn(1f, 6f)
-                offset = centroid - (centroid - offset) * (ns / scale) + pan
-                scale = ns
-                if (scale <= 1f) offset = Offset.Zero
+    Box(Modifier.fillMaxSize()) {
+        androidx.compose.foundation.Canvas(
+            Modifier.fillMaxSize().background(Color(0xFF202020))
+                .pointerInput(page.id) {
+                    detectTransformGestures { centroid, pan, zoom, _ ->
+                        // 屏幕坐标 = offset + scale × 内容坐标：以两指中点为中心缩放，再加上拖动
+                        val ns = (scale * zoom).coerceIn(1f, 6f)
+                        offset = centroid - (centroid - offset) * (ns / scale) + pan
+                        scale = ns
+                        if (scale <= 1f) offset = Offset.Zero
+                    }
+                }
+                .pointerInput(page.id, boxes, showOriginal) {
+                    detectTapGestures { p ->
+                        if (showOriginal) return@detectTapGestures
+                        // 屏幕 → 内容 → 原图像素 → 转正坐标，再看落在哪块里
+                        val fit = min(size.width.toFloat() / img.width, size.height.toFloat() / img.height)
+                        val dx = (size.width - img.width * fit) / 2
+                        val dy = (size.height - img.height * fit) / 2
+                        val cx = ((p.x - offset.x) / scale - dx) / fit
+                        val cy = ((p.y - offset.y) / scale - dy) / fit
+                        val c = kotlin.math.cos(-angle)
+                        val s = kotlin.math.sin(-angle)
+                        val x = (cx * c - cy * s).toFloat()
+                        val y = (cx * s + cy * c).toFloat()
+                        tapped = page.blocks.indices.firstOrNull { i ->
+                            val r = boxes.getOrNull(i) ?: return@firstOrNull false
+                            !page.blocks[i].price && x >= r[0] - 4 && x <= r[2] + 4 && y >= r[1] - 4 && y <= r[3] + 4
+                        }
+                    }
+                }
+        ) {
+            val fit = min(size.width / img.width, size.height / img.height)
+            val dx = (size.width - img.width * fit) / 2
+            val dy = (size.height - img.height * fit) / 2
+            withTransform({
+                translate(offset.x, offset.y)
+                scale(scale, scale, Offset.Zero)
+                translate(dx, dy)
+                scale(fit, fit, Offset.Zero)
+            }) {
+                drawImage(img, dstOffset = IntOffset.Zero, dstSize = IntSize(img.width, img.height))
+                if (!showOriginal) withTransform({ rotate((angle * 180.0 / Math.PI).toFloat(), Offset.Zero) }) {
+                    val todo = page.blocks.indices.filter { i ->
+                        !page.blocks[i].price && boxes.getOrNull(i) != null && !page.translations[i].isNullOrBlank()
+                    }
+                    // 先画全部白底，再画字：字永远不会被别的白底盖住
+                    for (i in todo) {
+                        val r = boxes[i]!!
+                        val w = max(4f, r[2] - r[0])
+                        val h = max(4f, r[3] - r[1])
+                        drawRoundRect(Color(0xF2FFFFFF), Offset(r[0], r[1]), Size(w, h), CornerRadius(4f, 4f))
+                        drawRoundRect(Color(0x553366CC), Offset(r[0], r[1]), Size(w, h), CornerRadius(4f, 4f), style = Stroke(1.5f))
+                    }
+                    for (i in todo) {
+                        val r = boxes[i]!!
+                        val tr = page.translations[i]!!
+                        val w = max(4f, r[2] - r[0])
+                        val h = max(4f, r[3] - r[1])
+                        // 最小字号：屏幕上约 7sp（按当前缩放换算回原图像素），再小就看不清了
+                        val minPx = 7f * density.density * density.fontScale / (fit * scale)
+                        val key = "$i\u0000$tr\u0000${w.toInt()}x${h.toInt()}\u0000${minPx.toInt()}"
+                        val layout = layoutCache.getOrPut(key) { fitText(measurer, tr, w, h, page.blocks[i].lines.size, density.fontScale, density.density, minPx) }
+                        clipRect(r[0], r[1], r[0] + w, r[1] + h) {
+                            drawText(layout, color = Color(0xFF111111), topLeft = Offset(r[0] + 1f, r[1]))
+                        }
+                    }
+                }
             }
         }
-    ) {
-        val fit = min(size.width / img.width, size.height / img.height)
-        val dx = (size.width - img.width * fit) / 2
-        val dy = (size.height - img.height * fit) / 2
-        withTransform({
-            translate(offset.x, offset.y)
-            scale(scale, scale, Offset.Zero)
-            translate(dx, dy)
-            scale(fit, fit, Offset.Zero)
-        }) {
-            drawImage(img, dstOffset = IntOffset.Zero, dstSize = IntSize(img.width, img.height))
-            if (!showOriginal) {
-                page.blocks.forEachIndexed { i, b ->
-                    val r = rects.getOrNull(i) ?: return@forEachIndexed
-                    if (b.price) return@forEachIndexed   // 价格原样留着，不盖
-                    val tr = page.translations[i]?.takeIf { it.isNotBlank() } ?: return@forEachIndexed
-                    val pad = 2f
-                    val w = max(8f, r[2] - r[0] + 2 * pad)
-                    val h = max(8f, r[3] - r[1] + 2 * pad)
-                    drawRoundRect(Color(0xF2FFFFFF), Offset(r[0] - pad, r[1] - pad), Size(w, h), CornerRadius(4f, 4f))
-                    drawRoundRect(Color(0x553366CC), Offset(r[0] - pad, r[1] - pad), Size(w, h), CornerRadius(4f, 4f), style = Stroke(1.5f))
-                    val key = "$i\u0000$tr\u0000${w.toInt()}x${h.toInt()}"
-                    val layout = layoutCache.getOrPut(key) { fitText(measurer, tr, w, h, b.lines.size, density.fontScale, density.density) }
-                    drawText(layout, color = Color(0xFF111111), topLeft = Offset(r[0] - pad + 1f, r[1] - pad))
+        // 点开的块：原文 + 完整译文，可复制
+        val t = tapped
+        if (t != null && t < page.blocks.size) {
+            val b = page.blocks[t]
+            val clipboard = LocalClipboardManager.current
+            Box(Modifier.fillMaxSize().clickable { tapped = null }, contentAlignment = Alignment.BottomCenter) {
+                AppCard(Modifier.fillMaxWidth().padding(12.dp).pointerInput(t) { detectTapGestures { } }) {
+                    Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                        Text(b.text, fontSize = AppType.body, color = AppColors.TextDim)
+                        Spacer(Modifier.height(6.dp))
+                        Text(page.translations[t] ?: tr("翻译中…"), fontSize = AppType.source, color = AppColors.Text, fontWeight = FontWeight.Medium)
+                        Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.End) {
+                            IconButton(onClick = { page.translations[t]?.let { clipboard.setText(AnnotatedString(it)) } }) {
+                                Icon(Icons.Filled.ContentCopy, contentDescription = tr("复制译文"), tint = AppColors.TextDim)
+                            }
+                            IconButton(onClick = { tapped = null }) {
+                                Icon(Icons.Filled.Close, contentDescription = tr("关闭"), tint = AppColors.TextDim)
+                            }
+                        }
+                    }
                 }
             }
         }
     }
 }
 
-/** 找一个字号让译文在 w×h 的框里放得下（像素单位；从“每行一样高”开始往小缩） */
-private fun fitText(measurer: androidx.compose.ui.text.TextMeasurer, text: String, w: Float, h: Float, lines: Int, fontScale: Float, density: Float): TextLayoutResult {
+/**
+ * 找一个字号让译文在 w×h 的框里放得下（像素单位；从“每行一样高”开始往小缩，最小到 minPx）。
+ * 到最小还放不下就按框高截断、末尾加省略号（完整译文点框看，或切“对照列表”）。
+ */
+private fun fitText(measurer: androidx.compose.ui.text.TextMeasurer, text: String, w: Float, h: Float, lines: Int, fontScale: Float, density: Float, minPx: Float): TextLayoutResult {
     var px = (h / max(1, lines)) * 0.72f
-    var layout: TextLayoutResult
-    var tries = 0
+    val floor = min(minPx, px)
     while (true) {
         val sp = px / density / fontScale
-        layout = measurer.measure(
+        val maxLines = max(1, (h / (px * 1.15f)).toInt())
+        val layout = measurer.measure(
             AnnotatedString(text),
             style = TextStyle(fontSize = androidx.compose.ui.unit.TextUnit(sp, androidx.compose.ui.unit.TextUnitType.Sp), lineHeight = androidx.compose.ui.unit.TextUnit(sp * 1.15f, androidx.compose.ui.unit.TextUnitType.Sp)),
             constraints = Constraints(maxWidth = max(1, (w - 2).toInt())),
+            overflow = TextOverflow.Ellipsis,
+            maxLines = maxLines,
         )
-        if (layout.size.height <= h * 1.04f || px < 6f || tries > 12) break
-        px *= 0.88f
-        tries++
+        if (!layout.hasVisualOverflow || px <= floor) return layout
+        px = max(floor, px * 0.9f)
     }
-    return layout
 }
