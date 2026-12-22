@@ -227,13 +227,24 @@ def cmd_run(a):
             r["asr"] = {"A0": {"text": a0, "err": lb.err_rate(a0, ref_src, lang), "last_ms": round(seg_out[-1][1])},
                         f"A1-{win}": {"text": a1, "err": lb.err_rate(a1, ref_src, lang), "last_ms": round(steps[-1][2]),
                                   "src_erasure": round(lb.erasure([lb.join_all(c + [o], lang) for c, o, _, _ in steps]), 3)}}
+            for w2 in (int(x) for x in (a.extra_win or "").split(",") if x):
+                if w2 != win:   # 对照别的整轮窗口（D-017L：英语 10 秒行不行）
+                    st2 = lb.window_steps(segs, asr, w2)
+                    t2 = lb.join_all(st2[-1][0] + [st2[-1][1]], lang)
+                    r["asr"][f"A1-{w2}"] = {"text": t2, "err": lb.err_rate(t2, ref_src, lang), "last_ms": round(st2[-1][2]),
+                                            "total_ms": round(sum(x[2] for x in st2))}
+            r["asr"][f"A1-{win}"]["total_ms"] = round(sum(x[2] for x in steps))
             r["mt"] = {}
             runs = {}
-            if mt and pack in ASR_PACKS[lang][: (2 if a.mt_all_packs else 1)]:
+            if a.asr_only:
+                mt_ = vnx_ = None
+            else:
+                mt_, vnx_ = mt, vnx
+            if mt_ and pack in ASR_PACKS[lang][: (2 if a.mt_all_packs else 1)]:
                 runs["M0"] = lb.run_m0(mt, seg_texts, lang, tgt)
                 runs["M4p"] = run_pieces(lambda u, c: lb.translate(mt, u, lang, tgt, list(c)), steps, lang, tgt)
                 runs["M4p4"] = run_pieces(lambda u, c: lb.translate4(mt, u, lang, tgt, list(c)), steps, lang, tgt, ctx_n=4)
-            if vnx and f"{lang}-{tgt}" in ("en-zh", "zh-en"):
+            if vnx_ and f"{lang}-{tgt}" in ("en-zh", "zh-en"):
                 v = lb.vnx_runs(vnx, seg_texts, steps, lang, tgt)
                 runs["V0"] = v["V0"]
                 runs["VP"] = run_pieces(lambda u, c: lb.vnx_chunks(vnx, u, lang, tgt), steps, lang, tgt, ctx_n=0)
@@ -482,6 +493,8 @@ def main():
     p.add_argument("--models", required=True)
     p.add_argument("--vnx")
     p.add_argument("--packs")
+    p.add_argument("--extra-win", help="另外再算这些整轮窗口秒数的识别（逗号分隔），对照 App 现用窗口")
+    p.add_argument("--asr-only", action="store_true", help="只测识别，不翻译")
     p.add_argument("--mt-all-packs", action="store_true", help="高质量档识别结果也跑混元的 M0/M4p（默认只跑第一个识别模型）")
     p = sub.add_parser("score")
     p.add_argument("--refs")
