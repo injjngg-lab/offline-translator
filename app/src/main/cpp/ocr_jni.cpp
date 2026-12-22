@@ -55,6 +55,10 @@ Java_com_offlinetranslator_app_ocr_OrtBridge_nativeCreate(JNIEnv* je, jclass, js
     ok(a->SetIntraOpNumThreads(so, threads > 0 ? threads : 4), "SetIntraOpNumThreads");
     ok(a->SetInterOpNumThreads(so, 1), "SetInterOpNumThreads");
     ok(a->SetSessionGraphOptimizationLevel(so, ORT_ENABLE_ALL), "SetSessionGraphOptimizationLevel");
+    // 拍照识别每张图、每行宽度都不一样：默认的内存池只涨不还，泰/韩/越再多一个识别模型后，
+    // 关了拍照页内存也不回落，模拟器（6 GB）上接着加载日语识别大模型时进程被杀。关掉内存池和按形状预分配，用完就还。
+    ok(a->DisableCpuMemArena(so), "DisableCpuMemArena");
+    ok(a->DisableMemPattern(so), "DisableMemPattern");
     auto* ss = new Sess();
     bool good = ok(a->CreateSession(env(), path.c_str(), so, &ss->s), "CreateSession");
     a->ReleaseSessionOptions(so);

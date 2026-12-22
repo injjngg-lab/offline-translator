@@ -932,6 +932,14 @@ class ConversationController(context: Context, val settings: Settings, val model
         return offlineRun(onPartial) to false
     }
 
+    /** 拍照翻译页打开时：后台加载并预热离线翻译模型（和对话共用翻译锁，不和正在翻的抢） */
+    suspend fun prepareTranslate(from: Lang, to: Lang) {
+        runCatching { mtLock.withLock { offline.ensureLoaded(); offline.warm(from, to) } }
+    }
+
+    /** 拍照翻译第二遍：这一块要不要用高质量模型重翻（联网时不重翻，联网已经是最好的） */
+    fun photoRefines(text: String, from: Lang, to: Lang): Boolean = !onlineActive() && offline.photoRefines(text, from, to)
+
     /** 拍照翻译用：联网翻译现在能不能用（界面显示“联网翻译”标记） */
     fun onlineAvailable(): Boolean = onlineActive()
 
@@ -1479,6 +1487,13 @@ class ConversationController(context: Context, val settings: Settings, val model
     /** 实时字幕：和 [translateDetached] 一样按文档规则翻，但速度优先（高质量档也用快的模型，见 OfflineTranslator.preferFast） */
     suspend fun translateLive(text: String, from: Lang, to: Lang, onPartial: (String) -> Unit): String =
         AdultContext.document { translateDetachedInDocument(text, from, to, emptyList(), false, onPartial, fast = true) }
+
+    /**
+     * 实时字幕一句说完后的修正版：不用快速小模型，用混元 1.8B 带前面几句当上文整句重翻（高质量档也不等 7B，字幕等不起）。
+     * 先出的草稿由 [translateLive] 给，这里的结果出来后替换它。
+     */
+    suspend fun translatePolish(text: String, from: Lang, to: Lang, history: List<Turn>): String =
+        AdultContext.document { translateDetachedInDocument(text, from, to, history, true, { }, fast = true) }
 
     /**
      * [history]：前面几句（F6 文件翻译里是同一个录音里前面已翻好的句子），像对话一样当上文带给翻译模型（R60 长对话要结合上下文）。

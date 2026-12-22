@@ -39,7 +39,7 @@ import kotlin.math.max
  * - 亲密语境和对话隔开：开始翻某页前存下对话的状态、换成本会话的状态，翻完换回去（拍了按摩价目表不会让之后的普通对话带上成人语气）。
  */
 class PhotoSession(private val context: Context, private val controller: ConversationController, private val models: ModelManager) {
-    enum class Stage { LOADING, RECOGNIZING, TRANSLATING, DONE, FAILED }
+    enum class Stage { LOADING, RECOGNIZING, TRANSLATING, REFINING, DONE, FAILED }
 
     class Page(val id: Long, val bitmap: Bitmap) {
         var stage by mutableStateOf(Stage.LOADING)
@@ -55,6 +55,10 @@ class PhotoSession(private val context: Context, private val controller: Convers
         var recMs by mutableStateOf(0L)
         var mtMs by mutableStateOf(0L)
         var firstMs by mutableStateOf(0L)
+        /** 高质量档第二遍：要用 7B 重翻的块数、已换好的块数、第二遍耗时 */
+        var refineTotal by mutableStateOf(0)
+        var refined by mutableStateOf(0)
+        var refineMs by mutableStateOf(0L)
         val toTranslate: Int get() = blocks.count { !it.price }
     }
 
@@ -111,10 +115,13 @@ class PhotoSession(private val context: Context, private val controller: Convers
             old?.cancelAndJoin()
             page.translations.clear()
             page.translated = 0
+            page.refined = 0
+            page.refineTotal = 0
             page.error = null
             try {
                 recognize(page)
                 mtPageLock.withLock { translate(page) }
+                refine(page)
                 page.stage = Stage.DONE
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
@@ -160,16 +167,23 @@ class PhotoSession(private val context: Context, private val controller: Convers
             // 菜单/价目表页：菜名词表 + 菜单场景说明（只在实测有提升的语言开，见 MenuTerms.HINT_LANGS）
             val menu = MenuTerms.isMenuPage(page.blocks.map { it.price }, page.blocks.map { it.text })
             val terms = if (menu) MenuTerms.current else null
+            // 碎片小块（叠在大块里的几个字：泰文掉下来的声调、杂点认成的字母）不翻也不画，见 OcrLayout.fragments
+            val frags = OcrLayout.fragments(page.blocks)
             page.blocks.forEachIndexed { i, b ->
                 kotlinx.coroutines.currentCoroutineContext().ensureActive()
                 if (b.price) {
                     page.translations[i] = b.text
                     return@forEachIndexed
                 }
+                if (i in frags) {
+                    page.translated++
+                    return@forEachIndexed
+                }
                 // 菜单页整块正好是词表里的一道菜/饮品：直接用词表译名，不调翻译模型（盲测 403 道菜里 95 道，译名还更准）
                 val cached = cache["${f.code}>${t.code}:${b.text}"] ?: if (menu) terms?.exact(b.text, f.code, t.code) else null
-                val extra = if (!menu) null else com.offlinetranslator.app.mt.PhotoExtras(
-                    terms?.lookup(b.text, f.code, t.code).orEmpty(), f.code in MenuTerms.HINT_LANGS)
+                // 文档/合同页也带一个（menu=false）：告诉翻译这是拍照的，高质量档也用快模型（见 OfflineTranslator.PHOTO_FAST）
+                val extra = if (!menu) com.offlinetranslator.app.mt.PhotoExtras(emptyList(), false, menu = false)
+                else com.offlinetranslator.app.mt.PhotoExtras(terms?.lookup(b.text, f.code, t.code).orEmpty(), f.code in MenuTerms.HINT_LANGS)
                 val out = cached ?: controller.translateBlock(b.text, f, t, done.takeLast(CONTEXT_BLOCKS), extra) { p ->
                     if (page.firstMs == 0L && p.isNotBlank()) page.firstMs = (System.nanoTime() - t0) / 1_000_000
                     page.translations[i] = p
@@ -186,13 +200,75 @@ class PhotoSession(private val context: Context, private val controller: Convers
         page.mtMs = (System.nanoTime() - t0) / 1_000_000
     }
 
+    /**
+     * 一进拍照页（和换了源语言时）就在后台把文字识别模型加载好、翻译模型预热，
+     * 第一张照片不用再等加载（12-21 真机“拍照翻译有点慢”）。没下载好就什么也不做。
+     */
+    fun prepare() {
+        val lang = from
+        scope.launch {
+            runCatching { ocrLock.withLock { engineFor(lang) } }
+            controller.prepareTranslate(lang, to)
+        }
+    }
+
+    /**
+     * 高质量档第二遍（12-21 真机“拍照翻译有点慢”）：第一遍全用快模型，整页几秒内就能看；
+     * 本来该由 7B 翻的长段（合同条款、文档段落；本机 72 段 7B 比 1.8B 高 2–10 分 chrF，但每段慢约 5 倍）
+     * 再在后台逐段用 7B 重翻，翻好一段换一段（不逐字刷新，免得已经能看的译文闪成半句）。
+     * 每段单独拿一次翻译锁：中途又拍了新的一页，新页的第一遍先翻。联网翻的不再重翻。
+     */
+    private suspend fun refine(page: Page) {
+        val f = from
+        val t = to
+        val frags = OcrLayout.fragments(page.blocks)
+        val todo = page.blocks.indices.filter { i ->
+            val b = page.blocks[i]
+            !b.price && i !in frags && !page.online && controller.photoRefines(b.text, f, t)
+        }
+        if (todo.isEmpty()) return
+        page.stage = Stage.REFINING
+        page.refineTotal = todo.size
+        val t0 = System.nanoTime()
+        val menu = MenuTerms.isMenuPage(page.blocks.map { it.price }, page.blocks.map { it.text })
+        val terms = if (menu) MenuTerms.current else null
+        for (i in todo) {
+            val b = page.blocks[i]
+            mtPageLock.withLock {
+                AdultContext.document {
+                    val conv = AdultContext.snapshot()
+                    val mine = adultState
+                    mine?.let { AdultContext.restore(it) } ?: AdultContext.reset()
+                    try {
+                        val ctx = (maxOf(0, i - CONTEXT_BLOCKS) until i).filter { !page.blocks[it].price && it !in frags }
+                            .mapNotNull { j -> page.translations[j]?.let { page.blocks[j].text to it } }
+                        val extra = com.offlinetranslator.app.mt.PhotoExtras(
+                            terms?.lookup(b.text, f.code, t.code).orEmpty(), menu && f.code in MenuTerms.HINT_LANGS, menu = menu, quick = false)
+                        val (out, _) = controller.translateBlock(b.text, f, t, ctx, extra) { }
+                        if (out.isNotBlank() && f == from && t == to) {
+                            page.translations[i] = out
+                            cache["${f.code}>${t.code}:${b.text}"] = out
+                        }
+                    } finally {
+                        // 第二遍不算进本会话的亲密语境（第一遍已经记过这些块）
+                        mine?.let { adultState = it }
+                        AdultContext.restore(conv)
+                    }
+                }
+            }
+            page.refined++
+        }
+        page.refineMs = (System.nanoTime() - t0) / 1_000_000
+    }
+
     private fun engineFor(lang: Lang): OcrEngine? {
         val packs = ModelCatalog.ocrPacksFor(lang)
         if (packs.any { !models.isInstalled(it) } || !OrtBridge.available) return null
         val key = packs.joinToString { it.id }
         if (key != engineKey) {
             engine?.close()
-            engine = OcrEngine(models.dirOf(packs[0]), models.dirOf(packs[1]), max(2, DeviceProfile.fastCores())).takeIf { it.ok }
+            engine = OcrEngine(models.dirOf(packs[0]), models.dirOf(packs[1]), max(2, DeviceProfile.fastCores()),
+                altDir = packs.getOrNull(2)?.let { models.dirOf(it) }).takeIf { it.ok }
             engineKey = if (engine != null) key else null
         }
         return engine
