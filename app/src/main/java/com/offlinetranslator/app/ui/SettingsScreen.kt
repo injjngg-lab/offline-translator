@@ -335,6 +335,35 @@ fun SettingsScreen(
                     onCheckedChange = { intimateMode = it },
                 )
                 RowDivider()
+                // 我的词表（R70，用户 12-22“也可以手动添加”）
+                var myWordsOpen by remember { mutableStateOf(false) }
+                var myWordsCount by remember { mutableStateOf(com.offlinetranslator.app.mt.UserWords.all.size) }
+                SettingRow(
+                    title = tr("我的词表"),
+                    subtitle = tr("新词、人名、行话翻不对或听不对时，自己加上正确译法"),
+                    icon = Icons.Outlined.Description,
+                    onClick = { myWordsOpen = true },
+                ) {
+                    Text(if (myWordsCount > 0) tr("{0} 个", myWordsCount) else tr("添加"), color = AppColors.Primary, fontSize = AppType.body)
+                }
+                if (myWordsOpen) {
+                    MyWordsDialog(context, s.myLang, s.partnerLang) {
+                        myWordsOpen = false
+                        myWordsCount = com.offlinetranslator.app.mt.UserWords.all.size
+                    }
+                }
+                RowDivider()
+                // 热词自动更新（R70，用户 12-23：每周查一次、默认关、设置里可开）
+                var wordsAuto by remember { mutableStateOf(com.offlinetranslator.app.mt.NewWordsUpdater.enabled(context)) }
+                SwitchRow(
+                    title = tr("热词自动更新"),
+                    subtitle = if (wordsAuto) tr("有网时每周查一次新词表，自动去重；只下载，不上传任何内容")
+                    else tr("关：只用 App 自带的词表（新版 App 会带上最新词表）"),
+                    icon = Icons.Outlined.Description,
+                    checked = wordsAuto,
+                    onCheckedChange = { wordsAuto = it; com.offlinetranslator.app.mt.NewWordsUpdater.setEnabled(context, it) },
+                )
+                RowDivider()
                 SwitchRow(
                     title = tr("停顿时间按语言自动定"),
                     subtitle = if (silenceAuto) tr("按母语者说话的习惯：{0} {1} 秒，{2} {3} 秒",

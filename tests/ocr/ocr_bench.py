@@ -40,6 +40,7 @@ REC = {
     "othai": ("ppflat", "othai"), "th5othai": ("pair", "th5|othai"),
     "qota": ("pp", "qota"), "ko5qota": ("pair", "ko5|qota"),
     "vie": ("vie", "viesvtr/viesvtr_v7.onnx"), "astervie": ("pair", "aster|vie"),
+    "vieb": ("vieb", "viesvtr/viesvtr_v7.onnx"), "astervieb": ("pair", "aster|vieb"),
     "aster": ("aster", "asternet"), "asterq": ("aster", "asternetq"), "v6mvi": ("pp", "pp-ocrv6-medium-rec-vietnamese"),
 }
 LEADER = re.compile(r"[.·…‥]{3,}|(?:[.·] ){3,}")
@@ -148,11 +149,13 @@ def build(cfg, models, side, threads):
     kind, d = REC[rec_k]
     if kind == "pair":
         a, b = d.split("|")
-        rec = E.PairRecognizer(*[build("v6s+" + k, models, side, threads).rec for k in (a, b)])
+        sk = os.environ.get("PAIR_SKIP", "0.98")  # App 默认 0.98（OcrEngine.PAIR_SKIP）；none = 两个都全认
+        skip = None if sk == "none" else float(sk)
+        rec = E.PairRecognizer(*[build("v6s+" + k, models, side, threads).rec for k in (a, b)], skip=skip)
     elif kind in ("pp", "ppflat"):
         rec = E.PPRecognizer(os.path.join(models, d), threads=threads, flat=(kind == "ppflat"))
-    elif kind == "vie":
-        rec = E.VieRecognizer(os.path.join(models, d), threads=threads)
+    elif kind in ("vie", "vieb"):
+        rec = E.VieRecognizer(os.path.join(models, d), threads=threads, batch=8 if kind == "vieb" else 1)
     elif kind == "aster":
         rec = E.AsterRecognizer(os.path.join(models, d), threads=threads)
     else:
