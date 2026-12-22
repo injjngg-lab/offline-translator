@@ -208,7 +208,7 @@ fun SettingsScreen(
         s.earlyPreview = earlyPreview
         s.githubMirror = mirror
         s.mtModelUrl = mtUrl
-        s.threads = threads.toInt()
+        s.threads = threads.roundToInt()
         controller.onLanguagesChanged()
         onBack()
     }
@@ -656,7 +656,7 @@ fun SettingsScreen(
                     onValueChange = { threads = it },
                     valueRange = 1f..maxThreads.toFloat(),
                     steps = (maxThreads - 2).coerceAtLeast(0),
-                    valueText = "${threads.toInt().coerceIn(1, maxThreads)}",
+                    valueText = "${threads.roundToInt().coerceIn(1, maxThreads)}",
                 )
                 RowDivider()
                 SettingRow(
