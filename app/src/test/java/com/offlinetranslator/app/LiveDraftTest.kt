@@ -64,7 +64,7 @@ class LiveDraftTest {
 
     @Test
     fun revisedEarlierTextDoesNotRepeatClause() {
-        val d = LiveDraft(Lang.JA, Lang.ZH)
+        val d = LiveDraft(Lang.JA, Lang.ZH, breaks = LiveDraft.BREAKS)
         d.feed("駐車場は地下にあって、そこもシャッターが閉まってて、カード")
         val a = d.feed("駐車場は地下にあって、そこもシャッターが閉まってて、カードを")
         a.fixed.forEach { d.putFixed(it, "译") }
@@ -73,5 +73,14 @@ class LiveDraftTest {
         d.feed("駐車場は地下にあってそこもシャッターが閉まってて、カードを差してもらわないと開かないと、言われ")
         val b = d.feed("駐車場は地下にあってそこもシャッターが閉まってて、カードを差してもらわないと開かないと、言われた")
         assertEquals(listOf("カードを差してもらわないと開かないと、"), b.fixed)
+    }
+
+    @Test
+    fun japaneseAndKoreanBreakOnlyAtSentenceEnd() {
+        val ja = "綾乃ちゃんにばかり、答えを出させようとしてたんだから。ごめんね"
+        assertEquals(listOf("綾乃ちゃんにばかり、答えを出させようとしてたんだから。") to "ごめんね", LiveDraft.clauses(ja, Lang.JA))
+        assertEquals(2, LiveDraft.clauses(ja, Lang.JA, breaks = LiveDraft.BREAKS).first.size)
+        assertEquals(LiveDraft.SENTENCE_BREAKS, LiveDraft.breaksFor(Lang.KO))
+        assertEquals(LiveDraft.BREAKS, LiveDraft.breaksFor(Lang.ZH))
     }
 }

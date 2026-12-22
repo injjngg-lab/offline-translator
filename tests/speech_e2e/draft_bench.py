@@ -25,10 +25,10 @@ import live_caption as lc  # noqa: E402
 import longform_bench as lb  # noqa: E402
 
 SR = 16000
-PACK = {"zh": ac.M_SENSEVOICE, "en": "voxnexus-en", "ja": ac.M_HAAS15_JA, "ko": ac.M_SENSEVOICE, "vi": ac.M_ZIP_VI, "th": ac.M_CHAOPHRAYA_TH}
+PACK = {"zh": ac.M_SENSEVOICE, "en": "voxnexus-en", "ja": ac.M_HAAS15_JA, "ko": ac.M_SENSEVOICE, "vi": ac.M_ZIP_VI, "th": ac.M_CHAOPHRAYA_TH, "lo": ac.M_ZIP_TH}
 
 # sent / sent_raw：只在句末标点断（日语动词在句尾，逗号处的半句单独翻可能翻错方向，拿来对照）
-NAMES = ("raw", "agree", "clause", "clause_raw", "clause_mix", "sent", "sent_raw")   # clause_mix = App：尾巴短直接显示，长了只显示两次一致的开头
+NAMES = ("raw", "agree", "clause", "clause_raw", "clause_mix", "sent", "sent_raw", "sent_mix")   # clause_mix = App：尾巴短直接显示，长了只显示两次一致的开头
 ALL_BREAKS = "，。？！；、,.?!;:"
 SENT_BREAKS = "。？！?!."   # clause：说完的小半句翻一次就固定，尾巴两次一致才显示；clause_raw：尾巴直接显示
 
@@ -135,6 +135,9 @@ def run_stream(x, lang, tgt, asr, vnx, vad, tick, scale, min_units, step_units, 
                     if name == "clause":
                         long_tail = content(lc.tokens(tail, lang)) > 2 * min_units
                         cand["clause_mix"] = lc.tokens((head + sep + (agreed if long_tail else tail_out)).strip(), tgt)
+                    if name == "sent":      # 日语、韩语 App 只在句末断（LiveDraft.breaksFor）
+                        long_tail = content(lc.tokens(tail, lang)) > 2 * min_units
+                        cand["sent_mix"] = lc.tokens((head + sep + (agreed if long_tail else tail_out)).strip(), tgt)
                     cand[name + "_raw"] = lc.tokens((head + sep + tail_out).strip(), tgt)
                 res["cl_ms"].append(cms)
                 for k, v in cand.items():
