@@ -33,6 +33,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.SystemUpdate
+import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material.icons.outlined.BatterySaver
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Language
@@ -157,6 +159,7 @@ fun SettingsScreen(
     var providerMenu by remember { mutableStateOf(false) }
     var keyVisible by remember { mutableStateOf(false) }
     var showLicenses by remember { mutableStateOf(false) }
+    var autoUpdate by remember { mutableStateOf(com.offlinetranslator.app.update.AppUpdater.autoCheckEnabled(context)) }
 
     val cores = remember { Runtime.getRuntime().availableProcessors().coerceAtLeast(1) }
     val maxThreads = cores.coerceIn(2, 8)
@@ -747,6 +750,41 @@ fun SettingsScreen(
                 SettingRow(title = tr("版本"), icon = Icons.Outlined.Info) {
                     Text(version.ifBlank { "—" }, fontSize = AppType.body, color = AppColors.TextDim)
                 }
+                RowDivider()
+                // R63：App 里直接检查并安装更新（模型和设置保留）
+                val upd = com.offlinetranslator.app.update.AppUpdater.state
+                SettingRow(
+                    title = tr("检查更新"),
+                    subtitle = when (upd) {
+                        is com.offlinetranslator.app.update.UpdateState.Checking -> tr("正在检查…")
+                        is com.offlinetranslator.app.update.UpdateState.Available -> tr("有新版本 {0}，点这里更新", upd.info.sha)
+                        is com.offlinetranslator.app.update.UpdateState.Downloading -> tr("正在下载新版本 {0}%", (upd.progress * 100).toInt())
+                        is com.offlinetranslator.app.update.UpdateState.Ready,
+                        is com.offlinetranslator.app.update.UpdateState.NeedPermission -> tr("新版本已下载好，点这里安装")
+                        else -> tr("有新版直接在 App 里下载安装，已下载的模型和设置都保留")
+                    },
+                    icon = Icons.Outlined.SystemUpdate,
+                    onClick = {
+                        when (upd) {
+                            is com.offlinetranslator.app.update.UpdateState.Available,
+                            is com.offlinetranslator.app.update.UpdateState.Downloading,
+                            is com.offlinetranslator.app.update.UpdateState.Ready,
+                            is com.offlinetranslator.app.update.UpdateState.NeedPermission ->
+                                com.offlinetranslator.app.update.AppUpdater.showDialog()
+                            else -> com.offlinetranslator.app.update.AppUpdater.check(context, controller.models, manual = true)
+                        }
+                    },
+                ) {
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = AppColors.TextDim)
+                }
+                RowDivider()
+                SwitchRow(
+                    title = tr("自动检查更新"),
+                    subtitle = tr("打开 App 时看看有没有新版本，有就提示"),
+                    icon = Icons.Outlined.Update,
+                    checked = autoUpdate,
+                    onCheckedChange = { autoUpdate = it; com.offlinetranslator.app.update.AppUpdater.setAutoCheck(context, it) },
+                )
                 RowDivider()
                 SettingRow(
                     title = tr("隐私"),

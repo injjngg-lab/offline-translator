@@ -437,13 +437,17 @@ object ModelCatalog {
 
     /**
      * VoxNexus 翻译小模型用于哪些方向（“源-目标”）：和现用 1.8B 带上文比不低于 0.5 分的（见 [MT_VNX]）。
+     * 日/韩↔中（D-007H，用户 12-22 快速档日语长段“太慢了”）：大规模翻译测试集固定子集（tests/mt_big，每方向普通 250 句，
+     * 同机 4 线程，报告 test-records/mt-big/rep-vnx-jako.md）普通句 chrF 小模型成人微调版 / 1.8B：日→中 13.3/13.6、韩→中 17.3/15.6、
+     * 中→日 17.2/17.1、中→韩 17.4/17.4，每句 66–76 ms 对 585–903 ms（快 8–13 倍）→ 普通句交给它；
+     * 成人句它明显差（日→中 must 合格 63.8% 对 71.1%、中→日 54.0% 对 64.4%），不进 [VNX_ADULT_DIRECTIONS]，照旧混元。
      * 阿拉伯语（D-001A，mt-fleurs ar1，口语对话 95 句 COMET，裸跑同机）：中→阿 81.38 vs 1.8B 带上文 80.38、每句 0.17 vs 1.66 秒；
      * 阿→中 84.03 vs 83.77、0.14 vs 1.53 秒 → 两个方向都给它（成人语境照旧混元，它在亲密台词阿→中低 1.8 分）。
      */
     // D-022（用户 12-22 真机截图 + “修真机翻译慢”线复现）：成人微调版把中国名胜翻坏（故宫→Forb City、天坛→the Tianjin、
     // 拙政园→My Home Garden；英→中 Temple of Heaven→天宫、Summer Palace→颯城），中→英又是用户最看重的方向（“中英之间是重中之重”）
     // → 中→英整个方向退回混元 1.8B（69 个名胜句混元几乎全对）；英→中句子里有专有名词时也交给混元（见 OfflineTranslator.hasEnName）。
-    val VNX_DIRECTIONS = setOf("en-zh", "zh-th", "vi-zh", "zh-ar", "ar-zh")
+    val VNX_DIRECTIONS = setOf("en-zh", "zh-th", "vi-zh", "zh-ar", "ar-zh", "ja-zh", "zh-ja", "ko-zh", "zh-ko")
 
     /**
      * 用户 12-22（“快模型可以在选项里自己选”）：设置“翻译优先速度（快模型）”打开后，这些方向也交给 VoxNexus 小模型（普通句和成人句都给），

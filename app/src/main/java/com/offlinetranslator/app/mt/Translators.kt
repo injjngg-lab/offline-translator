@@ -93,6 +93,14 @@ class OfflineTranslator(
      * 普通对话加速用的翻译小模型（[ModelCatalog.MT_VNX]，VoxNexus-MT-0.6B，D-010L）：本来由 1.8B 翻的普通句、
      * 方向在 [ModelCatalog.VNX_DIRECTIONS] 里时用它（快约 7 倍、分数持平）。没下载、CPU 不支持或加载失败时为 0。
      */
+    /**
+     * 最近一次 [translateStreaming] 里等模型加载（[ensureLoaded]，第一次或换档时要把模型读进来）用了多久、
+     * 判断语境（[plan]，含打分小模型）用了多久，纳秒。“每句耗时”把它们从“首字”里分出来显示（D-005H：真机第一句首字 7.4 秒查原因用）
+     */
+    @Volatile var lastLoadNs = 0L
+        private set
+    @Volatile var lastJudgeNs = 0L
+        private set
     private var vnxHandle = 0L
     private var vnxPath: String? = null
     /** 最近一句（最后一段）实际用的模型名，给“每句耗时”显示 */
@@ -424,7 +432,9 @@ class OfflineTranslator(
      */
     suspend fun warm(from: Lang, to: Lang) = withContext(Dispatchers.Default) {
         ensureLoaded()
-        val sample = if (from == Lang.ZH) "你好" else "Hello"
+        // D-005H：用一句正常长度的话预热（原来只用“你好”）：读提示词走的是多词元一起算的路子，
+        // 和只算两三个词元不是同一套计算，第一句真话才第一次用到时还要再慢一次
+        val sample = if (from == Lang.ZH) WARM_SENTENCE_ZH else WARM_SENTENCE_EN
         val prompt = buildPrompt(sample, from, to, adult = false, terms = emptyList())
         for (h in listOf(handle, fastHandle)) if (h != 0L) LlamaBridge.nativeGenerate(h, prompt, 1, null)
         // 中文↔老挝语对话：把老挝语专用模型也先加载、预热（没下载就跳过）
@@ -439,8 +449,11 @@ class OfflineTranslator(
         }
         if (dirs.isNotEmpty()) {
             val v = vnxModel()
-            if (v != 0L) for ((a, b) in dirs) VnxBridge.nativeTranslate(v, if (a == Lang.ZH) "你好" else "Hello", a.code, b.code, null)
+            if (v != 0L) for ((a, b) in dirs) VnxBridge.nativeTranslate(v, if (a == Lang.ZH) WARM_SENTENCE_ZH else WARM_SENTENCE_EN, a.code, b.code, null)
         }
+        // 看上下文的打分小模型（D-014 和翻译第一段并行，结果出来前译文扣住不显示）也先跑一次：
+        // 第一次跑要把它的权重读进内存，不预热时第一句的译文要多扣一会儿（D-005H）
+        for (l in listOf(from, to).distinct()) runCatching { ContextScorer.current?.score(WARM_SAMPLE[l] ?: "Hello", l.code, emptyList()) }
     }
 
     private fun loadOrThrow(file: File) {
@@ -536,15 +549,18 @@ class OfflineTranslator(
         text: String, from: Lang, to: Lang, history: List<Turn>, lead: String? = null, onPartial: (String) -> Unit,
     ): String =
         withContext(Dispatchers.Default) {
+            val t0 = System.nanoTime()
             ensureLoaded()
+            lastLoadNs = System.nanoTime() - t0
+            lastJudgeNs = 0L
             cancelRequested = false
             val job = coroutineContext[Job]
             // D-014 提速：看上下文的打分小模型（手机每句 15–30 ms）和翻译第一段并行——先按“普通对话”的方案开翻，
             // 打分出结果前译文先不往外送（[gate]），结果一致就接着送，不一致（这句其实进了成人语境）就停下按成人方案重翻。
             // 打分比翻译出第一个字快得多，所以界面上看不到“先出普通译文再换”的闪动。
             val guess = speculativePlan(text, from)
-            val planned = if (guess != null) java.util.concurrent.CompletableFuture.supplyAsync { plan(text, from) } else null
-            var plan0 = guess ?: plan(text, from)
+            val planned = if (guess != null) java.util.concurrent.CompletableFuture.supplyAsync { timedPlan(text, from) } else null
+            var plan0 = guess ?: timedPlan(text, from)
             while (true) {
                 val gate = if (planned != null && plan0 === guess) SpecGate(guess, planned) else null
                 val out = streamPieces(plan0, from, to, history, lead, job, gate, onPartial)
@@ -553,6 +569,12 @@ class OfflineTranslator(
             }
             ""
         }
+
+    /** [plan]（判断这句在不在成人语境，含打分小模型）并记下耗时，“每句耗时”显示用 */
+    private fun timedPlan(text: String, from: Lang): Pair<Boolean, List<String>> {
+        val t0 = System.nanoTime()
+        return plan(text, from).also { lastJudgeNs = System.nanoTime() - t0 }
+    }
 
     /**
      * 能不能先按普通对话开翻、和打分小模型并行：这语言接了打分小模型、这句词表不认定是成人话、也不在成人语境里
@@ -750,6 +772,14 @@ class OfflineTranslator(
          * 翻译的计算线程占满核时打分线程抢不到 CPU，译文要等打分出结果才放行。真机大核多，可能不同，待真机量过再决定。
          */
         @Volatile var SPECULATE_PLAN = false
+        /** 预热翻译模型用的一句正常长度的话（D-005H） */
+        private const val WARM_SENTENCE_ZH = "我想明天上午去博物馆看看，需要先买票吗？大概多少钱？"
+        private const val WARM_SENTENCE_EN = "I'd like to visit the museum tomorrow morning. Do I need to buy tickets first, and how much are they?"
+        /** 预热打分小模型用的一句招呼（文字要对得上这种语言，不然打分直接跳过、等于没预热）；没列的用 Hello */
+        private val WARM_SAMPLE = mapOf(
+            Lang.ZH to "你好", Lang.JA to "こんにちは", Lang.KO to "안녕하세요", Lang.VI to "Xin chào",
+            Lang.TH to "สวัสดี", Lang.LO to "ສະບາຍດີ",
+        )
         /** 查表投机每轮最多猜几个词元（本机 1.8B 中→老挝：2 个 −27%、3 个 −30%、4 个 −27%、6 个 −22%） */
         const val LOOKUP_DRAFT_TOKENS = 3
         const val LOOKUP_ASSET = "mt/lookup-lo.txt"

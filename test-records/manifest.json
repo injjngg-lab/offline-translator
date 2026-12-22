@@ -1167,53 +1167,35 @@
   "size": 1744895,
   "updated_at": "2026-12-14T05:07:07Z"
  },
- "mt-big/rep-vnx-full.jsonl": {
-  "file": "rep-vnx-full.jsonl.gz",
-  "local": true,
-  "size": 14966005,
-  "updated_at": "2026-12-21T10:55:41Z"
+ "media-cap/cap-v0-base-report.md": {
+  "file": "cap-v0-base-report.md",
+  "size": 18662,
+  "updated_at": "2026-12-21T15:03:43Z"
  },
- "mt-big/rep-vnx-full.md": {
-  "file": "rep-vnx-full.md",
-  "local": true,
-  "size": 2919,
-  "updated_at": "2026-12-21T10:55:41Z"
+ "media-cap/cap-v0-base-rows.jsonl": {
+  "file": "cap-v0-base-rows.jsonl.gz",
+  "size": 6635515,
+  "updated_at": "2026-12-21T15:03:44Z"
  },
- "mt-big/rep-zhen-adult-full.jsonl": {
-  "file": "rep-zhen-adult-full.jsonl.gz",
-  "local": true,
-  "size": 7548543,
-  "updated_at": "2026-12-21T14:54:31Z"
+ "media-cap/cap-v0-base-summary.json": {
+  "file": "cap-v0-base-summary.json",
+  "size": 39828,
+  "updated_at": "2026-12-21T15:03:43Z"
  },
- "mt-big/rep-zhen-adult-full.md": {
-  "file": "rep-zhen-adult-full.md",
-  "local": true,
-  "size": 2561,
-  "updated_at": "2026-12-21T14:54:31Z"
+ "media-cap/cap-v1-hi-report.md": {
+  "file": "cap-v1-hi-report.md",
+  "size": 2092,
+  "updated_at": "2026-12-22T00:56:43Z"
  },
- "mt-big/rep5.jsonl": {
-  "file": "rep5.jsonl.gz",
-  "local": true,
-  "size": 19327325,
-  "updated_at": "2026-12-21T14:08:59Z"
+ "media-cap/cap-v1-hi-rows.jsonl": {
+  "file": "cap-v1-hi-rows.jsonl.gz",
+  "size": 345836,
+  "updated_at": "2026-12-22T00:56:44Z"
  },
- "mt-big/rep5.md": {
-  "file": "rep5.md",
-  "local": true,
-  "size": 11086,
-  "updated_at": "2026-12-21T14:08:59Z"
- },
- "mt-big/report-mtbig-r3-fixed.jsonl": {
-  "file": "report-mtbig-r3-fixed.jsonl.gz",
-  "local": true,
-  "size": 2924036,
-  "updated_at": "2026-12-21T10:55:41Z"
- },
- "mt-big/report-mtbig-r3-fixed.md": {
-  "file": "report-mtbig-r3-fixed.md",
-  "local": true,
-  "size": 7149,
-  "updated_at": "2026-12-21T10:55:41Z"
+ "media-cap/cap-v1-hi-summary.json": {
+  "file": "cap-v1-hi-summary.json",
+  "size": 3518,
+  "updated_at": "2026-12-22T00:56:43Z"
  },
  "newlang-bench/all.txt": {
   "file": "all.txt.gz",
@@ -1244,24 +1226,6 @@
   "file": "report-tts.md",
   "size": 11166,
   "updated_at": "2026-12-13T17:00:26Z"
- },
- "plamo3-screen/plamo08-zhen.jsonl.gz": {
-  "file": "plamo08-zhen.jsonl.gz",
-  "local": true,
-  "size": 34577,
-  "updated_at": "2026-12-21T18:09:56Z"
- },
- "plamo3-screen/plamo2b-zhen.jsonl.gz": {
-  "file": "plamo2b-zhen.jsonl.gz",
-  "local": true,
-  "size": 35428,
-  "updated_at": "2026-12-21T18:09:56Z"
- },
- "plamo3-screen/rep-plamo.md": {
-  "file": "rep-plamo.md",
-  "local": true,
-  "size": 3404,
-  "updated_at": "2026-12-21T18:09:55Z"
  },
  "speech-e2e/bench-after-ev-ko-report.md": {
   "file": "bench-after-ev-ko-report.md",
@@ -3330,5 +3294,71 @@
   "size": 10643,
   "superseded": true,
   "updated_at": "2026-12-17T22:20:18Z"
+ },
+ "mt-big/rep-vnx-full.jsonl": {
+  "file": "rep-vnx-full.jsonl.gz",
+  "local": true,
+  "size": 14966005,
+  "updated_at": "2026-12-21T10:55:41Z"
+ },
+ "mt-big/rep-vnx-full.md": {
+  "file": "rep-vnx-full.md",
+  "local": true,
+  "size": 2919,
+  "updated_at": "2026-12-21T10:55:41Z"
+ },
+ "mt-big/rep-zhen-adult-full.jsonl": {
+  "file": "rep-zhen-adult-full.jsonl.gz",
+  "local": true,
+  "size": 7548543,
+  "updated_at": "2026-12-21T14:54:31Z"
+ },
+ "mt-big/rep-zhen-adult-full.md": {
+  "file": "rep-zhen-adult-full.md",
+  "local": true,
+  "size": 2561,
+  "updated_at": "2026-12-21T14:54:31Z"
+ },
+ "mt-big/rep5.jsonl": {
+  "file": "rep5.jsonl.gz",
+  "local": true,
+  "size": 19327325,
+  "updated_at": "2026-12-21T14:08:59Z"
+ },
+ "mt-big/rep5.md": {
+  "file": "rep5.md",
+  "local": true,
+  "size": 11086,
+  "updated_at": "2026-12-21T14:08:59Z"
+ },
+ "mt-big/report-mtbig-r3-fixed.jsonl": {
+  "file": "report-mtbig-r3-fixed.jsonl.gz",
+  "local": true,
+  "size": 2924036,
+  "updated_at": "2026-12-21T10:55:41Z"
+ },
+ "mt-big/report-mtbig-r3-fixed.md": {
+  "file": "report-mtbig-r3-fixed.md",
+  "local": true,
+  "size": 7149,
+  "updated_at": "2026-12-21T10:55:41Z"
+ },
+ "plamo3-screen/plamo08-zhen.jsonl.gz": {
+  "file": "plamo08-zhen.jsonl.gz",
+  "local": true,
+  "size": 34577,
+  "updated_at": "2026-12-21T18:09:56Z"
+ },
+ "plamo3-screen/plamo2b-zhen.jsonl.gz": {
+  "file": "plamo2b-zhen.jsonl.gz",
+  "local": true,
+  "size": 35428,
+  "updated_at": "2026-12-21T18:09:56Z"
+ },
+ "plamo3-screen/rep-plamo.md": {
+  "file": "rep-plamo.md",
+  "local": true,
+  "size": 3404,
+  "updated_at": "2026-12-21T18:09:55Z"
  }
 }
