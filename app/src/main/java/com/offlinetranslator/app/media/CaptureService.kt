@@ -82,7 +82,9 @@ class CaptureService : Service() {
             override fun onStop() { main.post { stopAll(tr("系统停止了录制（锁屏或点了状态栏的停止）")) } }
         }, main)
         val excludeSelf = intent.getBooleanExtra(EXTRA_EXCLUDE_SELF, false)
-        val c = PlaybackCapture(p, excludeSelf) { pcm, n -> onPcm(pcm, n) }
+        val c = PlaybackCapture(p, excludeSelf, { pcm, n -> onPcm(pcm, n) }) {
+            main.post { if (capture != null) fail(tr("读不到手机里的声音了，字幕已停，请重新打开")) }
+        }
         if (!c.start()) { fail(tr("系统不让内录（格式不支持或被拒绝）")); return START_NOT_STICKY }
         if (captionMode && !startCaption()) { c.stop(); return START_NOT_STICKY }
         capture = c
@@ -208,6 +210,7 @@ class CaptureService : Service() {
     /** 系统那边停掉/不给录的原因（要显示给用户）；按界面语言的译文比，不认中文开头 */
     private fun systemReasons() = setOf(
         tr("系统停止了录制（锁屏或点了状态栏的停止）"), tr("系统没有给录制权限"), tr("系统不让内录（格式不支持或被拒绝）"),
+        tr("读不到手机里的声音了，字幕已停，请重新打开"),
     )
 
     private fun stopAll(why: String?) {
