@@ -102,7 +102,6 @@
   },
   "plain": "paid adult content site",
   "asr": [
-   "only fan",
    "only fence"
   ],
   "context": "",
@@ -144,7 +143,7 @@
    ]
   },
   "plain": "OnlyFans",
-  "context": "\\b(her|his|my|your|an|subscribe to|sub to)\\s+OF\\b",
+  "context": "\\b(her|his|my|your|an|subscribe to|sub to)\\s+OF(?=\\s*(?:[.,!?;:]|$)|\\s+(?:and|or|is|was|page|account|link|money|subs?|subscribers?|content|now)\\b)",
   "ex": [
    {
     "src": "Bro is spending his whole paycheck on her OF.",
@@ -167,7 +166,9 @@
   ],
   "neg": [
    "I'm tired of all of this.",
-   "Most of her friends are already married."
+   "Most of her friends are already married.",
+   "The man robbed her of her handbag.",
+   "She accused her of having stolen the bike."
   ],
   "adult": true
  },
@@ -419,7 +420,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(chicken|fish|fillets?|pork|cutlets?|coated|fried|oven|recipe|navigation|menu|website|ui|trail)\\b",
+  "neg": [
+   "Serve the breadcrumbed chicken with lemon."
+  ]
  },
  {
   "id": "en-a-talking-stage",
@@ -668,7 +673,12 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(flint|kindling|ignit\\w*|tinderbox|tinder box|campfire|firewood|strike|struck)\\b|\\b(dry|some|of|the) tinder\\b(?!\\s+(app|date|profile|match|bio))",
+  "neg": [
+   "He struck the flint to ignite the tinder.",
+   "Gather some dry tinder before it gets dark."
+  ]
  },
  {
   "id": "en-a-bumble",
@@ -707,7 +717,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "bumble ?bees?|bumbl(e|ing) (around|about|through|along)",
+  "neg": [
+   "A bumble bee landed on my arm."
+  ]
  },
  {
   "id": "en-a-hinge",
@@ -725,7 +739,7 @@
    ]
   },
   "plain": "dating app",
-  "context": "(app|profile|match|date|dating|prompt|swip|like|bumble|tinder|on hinge)",
+  "context": "\\b(app|apps|profile|match\\w*|dat(e|es|ed|ing)|prompts?|swip\\w*|bumble|tinder|on hinge)\\b",
   "ex": [
    {
     "src": "His Hinge profile is all gym selfies.",
@@ -749,7 +763,8 @@
   "neg": [
    "The door hinge is broken again."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(door|gate|lid|cabinet|squeak\\w*|screws?|oil|hinges)\\b"
  },
  {
   "id": "en-a-grindr",
@@ -922,9 +937,12 @@
    }
   ],
   "neg": [
-   "We had fried catfish for dinner."
+   "We had fried catfish for dinner.",
+   "Me and my dad caught a huge catfish at the lake.",
+   "I got catfish for dinner."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(fried|fry|fillets?|cajun|recipe|pond|bait|fishing|rod|reel|lake|river)\\b|\\b(caught|catch|catching|ate|eat|eating|cook\\w*|order\\w*) (a |the |some |this |that )?(huge |big |giant )?catfish\\b|\\bcatfish (for|at) (dinner|lunch|supper)\\b"
  },
  {
   "id": "en-a-aftercare",
@@ -1153,7 +1171,7 @@
    ]
   },
   "plain": "pay-per-view adult message",
-  "context": "(onlyfans|\\bof\\b|\\bdms?\\b|message|unlock|subscriber|fans|content|nudes|spicy|tip)",
+  "context": "(onlyfans|\\bdms?\\b|message|unlock|subscriber|\\bfans\\b|content|nudes|spicy|\\btips?\\b)",
   "ex": [
    {
     "src": "She sends PPV messages in the DMs for ten bucks each.",
@@ -1175,7 +1193,8 @@
    }
   ],
   "neg": [
-   "The fight is on PPV this Saturday."
+   "The fight is on PPV this Saturday.",
+   "The fight is on PPV, one of the best cards of the year."
   ],
   "adult": true
  },
@@ -1595,12 +1614,13 @@
   ],
   "cat": "网络流行语",
   "tr": {
-   "zh": "辣爸"
+   "zh": "想睡的辣爸"
   },
   "ok": {
    "zh": [
+    "辣爸",
     "性感奶爸",
-    "想睡的爸爸"
+    "想上的奶爸"
    ]
   },
   "plain": "attractive father",
@@ -1813,7 +1833,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "啪啪啪"
+   "zh": "啪啪猛干"
   },
   "ok": {
    "zh": [
@@ -2044,7 +2064,12 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "thirsting (for|after) (the )?(knowledge|water|blood|revenge|vengeance|power|justice|righteousness|truth|freedom|god|lord|drink|glory|more|success|answers|war)\\b",
+  "neg": [
+   "The young monk was thirsting for knowledge.",
+   "They were thirsting for revenge."
+  ]
  },
  {
   "id": "en-a-lewds",

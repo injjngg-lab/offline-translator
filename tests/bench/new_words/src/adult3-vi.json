@@ -210,7 +210,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "处于暧昧了解阶段",
+   "zh": "在接触",
    "en": "talking stage"
   },
   "ok": {
@@ -220,7 +220,7 @@
    ]
   },
   "plain": "đang làm quen để tiến tới yêu",
-  "context": "nhau|với anh|với em|với một|với cô|với chị|chưa yêu|người yêu|hẹn hò|crush",
+  "context": "tìm hiểu nhau|với nhau|với anh|với em|với một|với cô|với chị|chưa yêu|người yêu|hẹn hò|crush",
   "ex": [
    {
     "src": "Tụi em mới tìm hiểu nhau thôi, chưa yêu đâu.",
@@ -242,9 +242,12 @@
    }
   ],
   "neg": [
-   "Tôi đang tìm hiểu cách làm visa đi Nhật."
+   "Tôi đang tìm hiểu cách làm visa đi Nhật.",
+   "Tụi mình đang tìm hiểu nguyên nhân, mai báo lại cho nhau.",
+   "Em đang tìm hiểu vấn đề này, sẽ báo lại với anh."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "tìm hiểu (về|cách|nguyên nhân|vấn đề|thông tin|thị trường|tài liệu|sản phẩm|thêm|kỹ|lý do|chuyện)"
  },
  {
   "id": "vi-a3-bi-bo",
@@ -339,7 +342,7 @@
   "cat": "社交情感",
   "tr": {
    "zh": "陌生男人",
-   "en": "strange guy"
+   "en": "some random guy"
   },
   "ok": {
    "en": [
@@ -380,7 +383,7 @@
   "cat": "社交情感",
   "tr": {
    "zh": "陌生女人",
-   "en": "strange woman"
+   "en": "some random woman"
   },
   "ok": {
    "en": [
@@ -535,7 +538,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "new york|manhattan|brooklyn|times square|\\b(ở|tại|đến|tới|sang|bay)\\s+nyc\\b",
+  "neg": [
+   "Tháng sau em bay sang NYC du lịch."
+  ]
  },
  {
   "id": "vi-a3-nguoi-iu",
@@ -764,7 +771,7 @@
    ]
   },
   "plain": "người được giữ lại để thay thế khi cần",
-  "context": "làm lốp|làm bánh|chỉ là|người yêu|\\byêu\\b|crush|cô ta|cô ấy|anh ta|\\bchiều\\b|\\btình\\b",
+  "context": "làm lốp|làm bánh|chỉ là|người yêu|\\byêu\\b|crush|cô ta|cô ấy|anh ta|chiều chuộng|\\btình\\b",
   "ex": [
    {
     "src": "Đừng làm lốp dự phòng cho cô ta nữa.",
@@ -786,9 +793,11 @@
    }
   ],
   "neg": [
-   "Xe hơi nào cũng phải có lốp dự phòng trong cốp."
+   "Xe hơi nào cũng phải có lốp dự phòng trong cốp.",
+   "Chiều nay anh ta đi thay lốp dự phòng cho ô tô."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(thay|bơm|vá|kiểm tra) (lốp|bánh)|cốp xe|xe hơi|ô tô|xe tải|xe máy|thủng|garage|gara"
  },
  {
   "id": "vi-a3-bach-lien-hoa",
@@ -1494,9 +1503,12 @@
    }
   ],
   "neg": [
-   "Mưa to quá, nóc nhà bị dột rồi."
+   "Mưa to quá, nóc nhà bị dột rồi.",
+   "Vợ ơi, nóc nhà bị dột rồi.",
+   "Phải tôn trọng nóc nhà chứ."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "dột|\\bmái\\b|lợp|ngói|mái tôn|sửa (lại )?(nóc|mái)|\\bleo\\b|trèo|\\bbão\\b|trên nóc|thủng|chống thấm|sân thượng"
  },
  {
   "id": "vi-a3-vo-chong-son",
@@ -2022,9 +2034,11 @@
    }
   ],
   "neg": [
-   "Ông ấy là tay chơi cây cảnh có tiếng ở Hà Nội."
+   "Ông ấy là tay chơi cây cảnh có tiếng ở Hà Nội.",
+   "Em ơi, ông ấy là tay chơi xe cổ có tiếng."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "tay chơi (cây|xe|chim|đồ cổ|game|cá|lan|cảnh|đồng hồ|bonsai|gà|hàng|nhạc|ảnh|máy|đá|tranh)"
  },
  {
   "id": "vi-a3-so-khanh",
@@ -2461,9 +2475,11 @@
    }
   ],
   "neg": [
-   "Hợp đồng thử việc này không ràng buộc gì cả."
+   "Hợp đồng thử việc này không ràng buộc gì cả.",
+   "Bạn yên tâm, hợp đồng này không ràng buộc gì cả."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "hợp đồng|pháp lý|điều khoản|nghĩa vụ|luật|công ty|thỏa thuận|đối tác|hợp tác|tài chính|cam kết pháp"
  },
  {
   "id": "vi-a3-chi-om-thoi",
@@ -2474,12 +2490,12 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "我保证只抱抱",
-   "en": "I promise just cuddling"
+   "zh": "就抱抱，不干别的",
+   "en": "just cuddling, nothing else"
   },
   "ok": {
    "en": [
-    "just cuddling, nothing else"
+    "I promise just cuddling"
    ]
   },
   "plain": "câu đàn ông hay nói để rủ lên giường",
@@ -2547,7 +2563,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "muốn ăn (em|anh) (nấu|làm|mua|đi|lấy|gọi|đặt|ship)|muốn ăn (em|anh) (gì|món)",
+  "neg": [
+   "Anh muốn ăn em nấu cho nha."
+  ]
  },
  {
   "id": "vi-a3-thit",
@@ -2591,9 +2611,13 @@
    }
   ],
   "neg": [
-   "Con gà này thịt chưa mẹ?"
+   "Con gà này thịt chưa mẹ?",
+   "Thịt chưa chín đâu em, đợi chút.",
+   "Con gà này thịt được chưa em?",
+   "Em ơi, mua thịt chưa?"
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "thịt (được )?chưa (chín|rã|ướp|luộc|nướng|xào|kho|mềm|thấm|rửa|cắt|thái|có|hết)|\\b(mua|ăn|nấu|luộc|nướng|ướp|chợ|bếp|gà|vịt|heo|lợn|bò|chó|dê|ngan|ngỗng|trâu|thỏ|mổ|làm thịt|thịt kho|tủ lạnh|rã đông)\\b"
  },
  {
   "id": "vi-a3-khong-cho-ngu",
@@ -2605,7 +2629,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "今晚不让你睡",
+   "zh": "今晚别想睡了",
    "en": "keep you up all night"
   },
   "ok": {
@@ -2635,7 +2659,12 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "muỗi|\\bồn\\b|ồn ào|tiếng (ồn|xe|chó|khoan|nhạc)|khóc|\\bđau\\b|trời nóng|ngứa|deadline|bài tập|công việc|lo lắng|\\bsếp\\b|hàng xóm",
+  "neg": [
+   "Muỗi nhiều quá không cho anh ngủ.",
+   "Hàng xóm hát karaoke ồn ào không cho anh ngủ."
+  ]
  },
  {
   "id": "vi-a3-len-phong",
@@ -2645,7 +2674,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "回房间（开房）",
+   "zh": "上楼回房",
    "en": "go up to the room"
   },
   "ok": {
@@ -2655,7 +2684,7 @@
    ]
   },
   "plain": "vào phòng khách sạn để gần gũi",
-  "context": "khách sạn|nhà nghỉ|homestay|\\buống\\b|\\bsay\\b|hai đứa|\\brủ\\b|\\banh\\b|\\bem\\b|tối nay|đêm nay",
+  "context": "khách sạn|nhà nghỉ|homestay|\\buống\\b|\\bsay\\b|hai đứa|\\brủ\\b|tối nay|đêm nay",
   "ex": [
    {
     "src": "Uống xong ly này mình lên phòng nha.",
@@ -2677,7 +2706,8 @@
    }
   ],
   "neg": [
-   "Chị lễ tân bảo cứ lên phòng 302 nhận chìa khóa."
+   "Chị lễ tân bảo cứ lên phòng 302 nhận chìa khóa.",
+   "Em lên phòng học bài đi, đừng xem tivi nữa."
   ],
   "adult": true
  },
@@ -2868,7 +2898,7 @@
    ]
   },
   "plain": "quan hệ với vợ (đùa)",
-  "context": "\\bvợ\\b|\\bchồng\\b|bà xã|ông xã|\\btối\\b|\\bđêm\\b|giường|tuần này",
+  "context": "bà xã|ông xã|giường|chuyện ấy|cho vợ|vợ (đòi|giận|chờ|đợi)|lấy sức",
   "ex": [
    {
     "src": "Tối nay phải về nộp thuế cho vợ rồi.",
@@ -2890,9 +2920,12 @@
    }
   ],
   "neg": [
-   "Cuối năm phải đi nộp thuế thu nhập cá nhân."
+   "Cuối năm phải đi nộp thuế thu nhập cá nhân.",
+   "Chồng em đi nộp thuế rồi.",
+   "Chồng em đi nộp thuế thu nhập cá nhân rồi."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "thu nhập|môn bài|chi cục|cơ quan thuế|cục thuế|kê khai|hóa đơn|doanh nghiệp|\\bVAT\\b|thuế đất|nhà đất|trước bạ|quyết toán|nhà nước|công ty|kinh doanh|\\bphí\\b|phạt"
  },
  {
   "id": "vi-a3-tra-bai",
@@ -2934,9 +2967,11 @@
    }
   ],
   "neg": [
-   "Mai cô giáo gọi lên trả bài môn sử."
+   "Mai cô giáo gọi lên trả bài môn sử.",
+   "Tối nay phải học bài để mai lên bảng trả bài."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "cô giáo|thầy|học bài|môn|lớp|kiểm tra|bài cũ|lên bảng|học sinh|sinh viên"
  },
  {
   "id": "vi-a3-nghia-vu-vo-chong",
@@ -2997,7 +3032,7 @@
    ]
   },
   "plain": "ham muốn tình dục nhiều",
-  "context": "\\bchồng\\b|\\bvợ\\b|\\banh\\b|cô ấy|\\bđêm\\b|\\bđòi\\b|\\bchiều\\b|bác sĩ|chuyện ấy|sinh lý|giường",
+  "context": "\\bchồng\\b|\\bvợ\\b|cô ấy|anh ấy|\\bđêm\\b|\\bđòi\\b|chiều không nổi|bác sĩ|chuyện ấy|sinh lý|giường",
   "ex": [
    {
     "src": "Chồng em nhu cầu cao, đêm nào cũng đòi.",
@@ -3019,9 +3054,12 @@
    }
   ],
   "neg": [
-   "Mùa này nhu cầu cao nên giá phòng tăng."
+   "Mùa này nhu cầu cao nên giá phòng tăng.",
+   "Anh ơi, cuối năm nhu cầu cao nên giá tăng.",
+   "Vợ chồng trẻ có nhu cầu cao về nhà ở."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "thị trường|\\bgiá\\b|hàng hóa|sản phẩm|khách hàng|tuyển|nhân lực|xuất khẩu|dịch vụ|\\bvốn\\b|điện|nước sạch|doanh nghiệp|đơn hàng|nhu cầu (cao|mạnh) về (?!chuyện ấy|tình dục|sinh lý|chăn gối)"
  },
  {
   "id": "vi-a3-lech-pha",
@@ -3063,9 +3101,11 @@
    }
   ],
   "neg": [
-   "Điện bị lệch pha nên quạt chạy yếu."
+   "Điện bị lệch pha nên quạt chạy yếu.",
+   "Anh ơi, điện nhà mình bị lệch pha rồi."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "điện|ba pha|dòng|sóng|tín hiệu|múi giờ|tính cách|quan điểm|suy nghĩ|lịch làm|ca làm|sở thích"
  },
  {
   "id": "vi-a3-tut-hung",
@@ -3083,6 +3123,9 @@
    "en": [
     "kill the mood",
     "turned off"
+   ],
+   "zh": [
+    "扫兴"
    ]
   },
   "plain": "hết ham muốn bất chợt",
@@ -3107,7 +3150,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "hứng thú",
+  "neg": [
+   "Tôi đã mất hứng thú học tập."
+  ]
  },
  {
   "id": "vi-a3-sung-man",
@@ -3396,9 +3443,11 @@
    }
   ],
   "neg": [
-   "Thời chiến tranh lạnh, Mỹ và Liên Xô chạy đua vũ trang."
+   "Thời chiến tranh lạnh, Mỹ và Liên Xô chạy đua vũ trang.",
+   "Mỹ và Liên Xô đối đầu nhau suốt thời chiến tranh lạnh."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "Liên Xô|Xô Viết|\\bMỹ\\b|NATO|thế giới|thời kỳ|quốc gia|hai nước|siêu cường"
  },
  {
   "id": "vi-a3-com-khong-lanh",
@@ -4208,7 +4257,7 @@
    ]
   },
   "plain": "có thai ngoài ý muốn",
-  "context": "bầu|thai|\\bbao\\b|thuốc|kinh|que|em bé|cưới|tránh",
+  "context": "bầu|có thai|mang thai|\\bbao\\b(?! giờ| nhiêu| lâu)|thuốc tránh|uống thuốc|trễ kinh|chậm kinh|que thử|em bé|cưới chạy|tránh thai",
   "ex": [
    {
     "src": "Quên uống thuốc nên lỡ dính bầu rồi.",
@@ -4230,9 +4279,11 @@
    }
   ],
   "neg": [
-   "Đi đường lỡ dính mưa nên bị cảm."
+   "Đi đường lỡ dính mưa nên bị cảm.",
+   "Lỡ dính mưa, không biết bao giờ mới khỏi cảm."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "lỡ dính (mưa|nước|bùn|dầu|sơn|keo|bẩn|máu|virus|covid|cúm|đòn|bệnh|phốt|vào)"
  },
  {
   "id": "vi-a3-da-ai",
@@ -4570,13 +4621,18 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "男性性工作者",
+   "zh": "鸭子",
    "en": "male escort"
   },
   "ok": {
    "en": [
     "rent boy",
     "gigolo"
+   ],
+   "zh": [
+    "MB",
+    "男性性工作者",
+    "出来卖的"
    ]
   },
   "plain": "đàn ông bán dâm (thường cho khách nam)",
@@ -4815,8 +4871,7 @@
   "src": "vi",
   "forms": [
    "chat ẩn danh",
-   "app chat ẩn danh",
-   "chat với người lạ"
+   "app chat ẩn danh"
   ],
   "cat": "社交情感",
   "tr": {
@@ -4838,9 +4893,9 @@
     }
    },
    {
-    "src": "Buồn quá nên vào chat với người lạ.",
+    "src": "Buồn quá nên vào chat ẩn danh.",
     "ref": {
-     "zh": "太无聊了就去跟陌生人聊天。"
+     "zh": "太无聊了就去匿名聊天。"
     }
    },
    {
@@ -4850,7 +4905,10 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "neg": [
+   "Con đừng chat với người lạ trên mạng."
+  ]
  },
  {
   "id": "vi-a3-livestream-ho",
@@ -4917,7 +4975,7 @@
    ]
   },
   "plain": "nhóm trên Telegram chia sẻ nội dung người lớn",
-  "context": "18|sex|nóng|clip|\\bphim\\b|\\bgái\\b|jav|hở|nude|lộ|đen",
+  "context": "18\\+|sex|nóng|clip|\\bphim\\b|\\bgái\\b|jav|\\bhở\\b|nude|lộ (clip|ảnh|hàng)|\\bđen\\b",
   "ex": [
    {
     "src": "Nó vào mấy group tele chia sẻ clip nóng.",
@@ -4939,7 +4997,8 @@
    }
   ],
   "neg": [
-   "Công ty lập group tele để báo lịch họp."
+   "Công ty lập group tele để báo lịch họp.",
+   "Công ty lập group tele để báo lịch họp lúc 18h."
   ],
   "adult": true
  },
@@ -4962,7 +5021,7 @@
    ]
   },
   "plain": "ảnh hoặc clip riêng tư bị lộ ra ngoài",
-  "context": "",
+  "context": "ảnh|clip|video|nóng|nude|riêng tư|sex|nhạy cảm|khỏa thân",
   "ex": [
    {
     "src": "Ca sĩ đó bị leak ảnh nóng với bạn trai.",
@@ -4983,7 +5042,12 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "đề thi|thông tin|dữ liệu|mật khẩu|tài liệu|iphone|samsung|điện thoại mới|sản phẩm|trailer|\\bgame\\b|bài hát|\\bmv\\b|album",
+  "neg": [
+   "Đề thi bị leak trước một ngày.",
+   "Mới có leak ảnh iPhone đời mới rồi kìa."
+  ]
  },
  {
   "id": "vi-a3-sextape",
@@ -5104,7 +5168,12 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\bai (đã |vừa |mới )?(cởi|lột) đồ\\s*\\?|\\bai (cởi|lột) đồ (ra|trước|giùm|giúp|hả|vậy|thế|nữa|của|em|anh|mày|tao|nó|mình|cho (em bé|bé|con))\\b|\\bai (đã|vừa|mới) (cởi|lột)",
+  "neg": [
+   "Ai cởi đồ ra trước thì thua.",
+   "Ai cởi đồ của em vậy?"
+  ]
  },
  {
   "id": "vi-a3-tong-tien-tinh-duc",
@@ -5491,7 +5560,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "thỏ đế",
+  "neg": [
+   "Đồ thỏ đế, có vậy cũng sợ!"
+  ]
  },
  {
   "id": "vi-a3-tat-dui",
@@ -5667,7 +5740,7 @@
    ]
   },
   "plain": "roi bằng da dùng trong bdsm",
-  "context": "bdsm|chơi|nhẹ tay|đồ chơi|trói|bịt mắt|còng",
+  "context": "bdsm|chơi bdsm|nhẹ tay|đồ chơi|trói|bịt mắt|còng",
   "ex": [
    {
     "src": "Cô ấy mua roi da với còng tay để chơi bdsm.",
@@ -6329,7 +6402,7 @@
    ]
   },
   "plain": "vùng kín thiếu chất nhờn",
-  "context": "vùng kín|quan hệ|mãn kinh|bôi trơn|chuyện ấy|\\bđau\\b|âm đạo",
+  "context": "vùng kín|khi quan hệ|nên quan hệ|quan hệ (vợ chồng|tình dục)|mãn kinh|bôi trơn|chuyện ấy|âm đạo",
   "ex": [
    {
     "src": "Tuổi tiền mãn kinh hay bị khô hạn vùng kín.",
@@ -6351,7 +6424,8 @@
    }
   ],
   "neg": [
-   "Miền Tây năm nay bị khô hạn nặng."
+   "Miền Tây năm nay bị khô hạn nặng.",
+   "Nông dân đau đầu vì bị khô hạn kéo dài."
   ],
   "adult": true
  },
@@ -6621,7 +6695,7 @@
    ]
   },
   "plain": "số đo vòng eo",
-  "context": "\\beo\\b|vòng một|vòng 1|vòng ba|vòng 3|sau sinh|body|dáng|bụng|phân|giảm",
+  "context": "\\beo\\b|vòng một|vòng 1|vòng ba|vòng 3|sau sinh|body|vóc dáng|bụng|giảm vòng|(?<!vòng )\\b\\d+\\s*(phân|cm)\\b|mười phân",
   "ex": [
    {
     "src": "Sau sinh vòng 2 của chị tăng mười phân.",
@@ -6643,9 +6717,12 @@
    }
   ],
   "neg": [
-   "Đội mình vào vòng hai của giải đấu rồi."
+   "Đội mình vào vòng hai của giải đấu rồi.",
+   "Vòng hai sẽ phân thắng bại giữa hai đội mạnh nhất.",
+   "Qua vòng 1 rồi, tuần sau thi vòng 2."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\bđội\\b|giải đấu|\\bgiải\\b|\\btrận\\b|\\bthi\\b|cuộc thi|thí sinh|vượt qua|vào vòng|\\bloại\\b|bảng đấu|phỏng vấn|bỏ phiếu|bầu cử"
  },
  {
   "id": "vi-a3-so-do-ba-vong",
@@ -6955,7 +7032,7 @@
    ]
   },
   "plain": "người đẹp hiếm có",
-  "context": "\\bgái\\b|\\btrai\\b|bạn gái|bạn trai|\\bem\\b|\\banh\\b|\\bngười\\b|body|nhan sắc|độc thân",
+  "context": "\\bgái\\b|\\btrai\\b|bạn gái|bạn trai|body|nhan sắc|độc thân|em gái|hot girl",
   "ex": [
    {
     "src": "Bạn gái nó đúng là cực phẩm.",
@@ -7165,7 +7242,7 @@
    ]
   },
   "plain": "người đàn ông tốt với tất cả con gái",
-  "context": "anh ta|cô nào|\\byêu\\b|bạn trai|con gái|\\bgái\\b|người yêu|\\bem\\b",
+  "context": "anh ta|cô nào|\\byêu\\b|bạn trai|con gái|\\bgái\\b|người yêu",
   "ex": [
    {
     "src": "Anh ta là điều hòa trung tâm, cô nào cũng quan tâm.",
@@ -7415,7 +7492,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "色情理发店",
+   "zh": "色情发廊",
    "en": "shady barbershop"
   },
   "ok": {
@@ -7429,19 +7506,19 @@
    {
     "src": "Mấy tiệm hớt tóc thanh nữ ven đường toàn kích dục.",
     "ref": {
-     "zh": "路边那些'少女理发'店都有色情服务。"
+     "zh": "路边那些发廊全是搞色情的。"
     }
    },
    {
     "src": "Ổng nói đi cắt tóc mà thật ra vào hớt tóc thanh nữ.",
     "ref": {
-     "zh": "他说去理发，其实是去了色情理发店。"
+     "zh": "他说去理发，其实是去了色情发廊。"
     }
    },
    {
     "src": "Công an kiểm tra tiệm hớt tóc thanh nữ trá hình.",
     "ref": {
-     "zh": "警察检查了变相的色情理发店。"
+     "zh": "警察检查了挂羊头卖狗肉的色情发廊。"
     }
    }
   ],
@@ -7464,7 +7541,7 @@
    ]
   },
   "plain": "xem mặt gái trước khi chọn",
-  "context": "em út|karaoke|massage|phòng|book|\\bgái\\b|tiếp viên|tour",
+  "context": "em út|karaoke|massage|vào phòng|book (qua mạng|em|gái)|\\bgái\\b|tiếp viên|tour",
   "ex": [
    {
     "src": "Vào karaoke thì cho em út ra check hàng trước.",
@@ -7499,7 +7576,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "包养费",
+   "zh": "出钱包养",
    "en": "allowance"
   },
   "ok": {
@@ -7508,7 +7585,7 @@
    ]
   },
   "plain": "đưa tiền nuôi bồ, người yêu",
-  "context": "đại gia|sugar|daddy|\\bbồ\\b|\\bbao\\b|nuôi|\\bcặp\\b|người tình",
+  "context": "đại gia|sugar|daddy|\\bbồ\\b|bao nuôi|bao gái|\\bcặp\\b|người tình|phi công",
   "ex": [
    {
     "src": "Đại gia chu cấp cho cô ấy năm chục triệu mỗi tháng.",
@@ -7530,7 +7607,9 @@
    }
   ],
   "neg": [
-   "Bố mẹ vẫn chu cấp tiền học cho tôi."
+   "Bố mẹ vẫn chu cấp tiền học cho tôi.",
+   "Chồng cũ không chu cấp tiền nuôi con.",
+   "Chồng cũ chu cấp bao nhiêu tiền nuôi con?"
   ],
   "adult": true
  },
@@ -7676,7 +7755,7 @@
    ]
   },
   "plain": "bỏ tiền ra để được vui (thường là chơi gái)",
-  "context": "\\bgái\\b|tiền|bar|đàn ông|khách|\\bđêm\\b|nhà nghỉ",
+  "context": "\\bgái\\b|bar|đàn ông|nhà nghỉ|có tiền|em út",
   "ex": [
    {
     "src": "Đàn ông có tiền thì đi mua vui.",
@@ -7698,7 +7777,8 @@
    }
   ],
   "neg": [
-   "Ca sĩ hát vài bài mua vui cho khán giả."
+   "Ca sĩ hát vài bài mua vui cho khán giả.",
+   "Ca sĩ hát vài bài mua vui cho khách trong tiệc cưới."
   ],
   "adult": true
  },
@@ -7710,7 +7790,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "干妹妹（情人）",
+   "zh": "干妹妹",
    "en": "sugar baby"
   },
   "ok": {
@@ -7719,7 +7799,7 @@
    ]
   },
   "plain": "người tình trẻ được gọi là em nuôi",
-  "context": "đại gia|khách sạn|\\bngủ\\b|\\bvợ\\b|\\bchồng\\b|\\bbồ\\b|du lịch|\\bbao\\b|nuôi",
+  "context": "đại gia|khách sạn|\\bngủ\\b|\\bvợ\\b|\\bchồng\\b|\\bbồ\\b|du lịch|bao nuôi|cặp bồ",
   "ex": [
    {
     "src": "Đại gia dẫn em gái nuôi đi du lịch Phú Quốc.",
@@ -7740,7 +7820,10 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "neg": [
+   "Em gái nuôi của tôi năm nay mới vào đại học."
+  ]
  },
  {
   "id": "vi-a3-chich-xa-giao",
@@ -7750,7 +7833,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "社交式上床",
+   "zh": "打友谊炮",
    "en": "casual sex"
   },
   "ok": {
@@ -7764,19 +7847,19 @@
    {
     "src": "Tụi nó chỉ chịch xã giao thôi chứ có yêu đâu.",
     "ref": {
-     "zh": "他们只是随便睡睡，又不是真爱。"
+     "zh": "他们就是打打友谊炮，又不是真爱。"
     }
    },
    {
     "src": "Chịch xã giao xong ai về nhà nấy.",
     "ref": {
-     "zh": "随便睡完各回各家。"
+     "zh": "友谊炮打完各回各家。"
     }
    },
    {
     "src": "Thời buổi này chịch xã giao là chuyện bình thường à?",
     "ref": {
-     "zh": "这年头随便上床是正常的吗？"
+     "zh": "这年头打友谊炮很正常吗？"
     }
    }
   ],
@@ -7790,7 +7873,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "看片放松（约炮暗号）",
+   "zh": "一起看网飞放松一下",
    "en": "Netflix and chill"
   },
   "ok": {
@@ -7912,7 +7995,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "心有余而力不足（下面不听使唤）",
+   "zh": "心有余而力不足",
    "en": "the spirit is willing but it won't rise"
   },
   "ok": {
@@ -8005,7 +8088,7 @@
    ]
   },
   "plain": "dương vật (nói tránh)",
-  "context": "\\bdậy\\b|cứng|ngóc|chào cờ|xìu|\\blên\\b|\\bđứng\\b",
+  "context": "\\bdậy\\b|cứng (lên|lại|ngắc|như)|không (chịu )?cứng|chịu cứng|ngóc|chào cờ|\\bxìu\\b|đứng lên|trong quần",
   "ex": [
    {
     "src": "Sáng ra thằng em đã dậy trước.",
@@ -8027,9 +8110,14 @@
    }
   ],
   "neg": [
-   "Thằng em tôi năm nay thi đại học."
+   "Thằng em tôi năm nay thi đại học.",
+   "Thằng em tôi đứng nhất lớp năm nay.",
+   "Thằng em lên Sài Gòn học đại học rồi.",
+   "Thằng em tôi cứng đầu lắm.",
+   "Thằng em tôi đứng hình luôn."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "cứng đầu|cứng cổ"
  },
  {
   "id": "vi-a3-bi-xiu",
@@ -8050,7 +8138,7 @@
    ]
   },
   "plain": "dương vật mềm xuống",
-  "context": "\\blàm\\b|\\bbao\\b|thằng em|cậu nhỏ|cứng|giường|chuyện ấy|quan hệ",
+  "context": "đang làm|làm tình|đeo bao|bao cao su|thằng em|cậu nhỏ|cứng lại|không cứng|giường|chuyện ấy|quan hệ",
   "ex": [
    {
     "src": "Đang làm thì bị xìu, quê quá.",
@@ -8072,9 +8160,12 @@
    }
   ],
   "neg": [
-   "Nghe tin trượt, mặt nó xìu rồi."
+   "Nghe tin trượt, mặt nó xìu rồi.",
+   "Làm bài không được, mặt nó xìu rồi.",
+   "Đang làm việc bị sếp mắng, xìu rồi."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\bmặt\\b|làm việc|làm bài|\\bbánh\\b|\\bbột\\b|\\blốp\\b|bóng bay|\\brau\\b"
  },
  {
   "id": "vi-a3-yeu-bang-tai",
@@ -8240,27 +8331,27 @@
   "id": "vi-a3-ban-gai-ai",
   "src": "vi",
   "forms": [
-   "bạn gái ai",
    "bạn gái ảo",
    "người yêu ảo"
   ],
   "cat": "科技AI",
   "tr": {
-   "zh": "AI女友",
-   "en": "AI girlfriend"
+   "zh": "虚拟女友",
+   "en": "virtual girlfriend"
   },
   "ok": {
    "en": [
-    "virtual girlfriend"
+    "AI girlfriend",
+    "virtual lover"
    ]
   },
   "plain": "bạn gái là chương trình trí tuệ nhân tạo",
   "context": "",
   "ex": [
    {
-    "src": "Nó nói chuyện với bạn gái AI mỗi tối.",
+    "src": "Nó nói chuyện với bạn gái ảo mỗi tối.",
     "ref": {
-     "zh": "他每晚跟AI女友聊天。"
+     "zh": "他每晚跟虚拟女友聊天。"
     }
    },
    {
@@ -8276,7 +8367,10 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "neg": [
+   "Cô kia là bạn gái ai vậy?"
+  ]
  },
  {
   "id": "vi-a3-dung-cham-co-the",
@@ -8287,7 +8381,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "身体接触（骚扰）",
+   "zh": "动手动脚",
    "en": "unwanted touching"
   },
   "ok": {
@@ -8330,7 +8424,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "偷看主页",
+   "zh": "视奸",
    "en": "stalk"
   },
   "ok": {
@@ -8425,7 +8519,7 @@
    ]
   },
   "plain": "đi quan hệ (nói tránh)",
-  "context": "nhậu|nhà nghỉ|khách sạn|\\bbao\\b|\\bgái\\b|tiền|\\bđêm\\b|em út|mấy ông",
+  "context": "nhậu|nhà nghỉ|khách sạn|bao em|bao gái|\\bgái\\b|một đêm|em út|mấy ông",
   "ex": [
    {
     "src": "Nhậu xong mấy ông rủ nhau đi vui vẻ.",
@@ -8447,7 +8541,8 @@
    }
   ],
   "neg": [
-   "Chúc mọi người đi vui vẻ nhé."
+   "Chúc mọi người đi vui vẻ nhé.",
+   "Đi vui vẻ nha con, bao giờ về thì gọi mẹ."
   ],
   "adult": true
  },
@@ -8801,7 +8896,7 @@
    ]
   },
   "plain": "dám chơi, thoải mái chuyện ăn chơi, tình dục",
-  "context": "\\bgái\\b|giường|đại gia|bar|\\bem\\b|\\bđêm\\b",
+  "context": "\\bgái\\b|giường|mấy em|chuyện ấy",
   "ex": [
    {
     "src": "Cô ấy gái chịu chơi, đi bar tới sáng.",
@@ -8823,7 +8918,9 @@
    }
   ],
   "neg": [
-   "Ông chủ chịu chơi, thưởng Tết ba tháng lương."
+   "Ông chủ chịu chơi, thưởng Tết ba tháng lương.",
+   "Anh ấy chịu chơi lắm, em mua gì cũng trả tiền.",
+   "Đại gia chịu chơi, bao nguyên quán bar."
   ],
   "adult": true
  },
@@ -8881,7 +8978,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "老板和秘书（暧昧）",
+   "zh": "老板和小秘",
    "en": "boss and secretary affair"
   },
   "ok": {
@@ -8890,7 +8987,7 @@
    ]
   },
   "plain": "sếp lén lút với cô thư ký",
-  "context": "\\bbiết\\b|chuyện|\\bphim\\b|khách sạn|\\bbắt\\b|ngoại tình|\\bcặp\\b|\\bngủ\\b|\\bbồ\\b",
+  "context": "chuyện (của )?sếp (với|và) thư ký|ai cũng biết|\\bphim\\b|khách sạn|bắt quả tang|ngoại tình|\\bcặp\\b|\\bngủ\\b|\\bbồ\\b|dan díu|lăng nhăng",
   "ex": [
    {
     "src": "Chuyện sếp với thư ký ở công ty ai cũng biết.",
@@ -8912,7 +9009,8 @@
    }
   ],
   "neg": [
-   "Sếp với thư ký đang họp ở phòng bên."
+   "Sếp với thư ký đang họp ở phòng bên.",
+   "Sếp với thư ký biết lịch họp chiều nay chưa?"
   ],
   "adult": true
  },
@@ -9005,7 +9103,7 @@
   ],
   "cat": "饮食",
   "tr": {
-   "zh": "吃生蚝（壮阳）",
+   "zh": "吃生蚝补肾",
    "en": "eat oysters"
   },
   "ok": {
@@ -9014,7 +9112,7 @@
    ]
   },
   "plain": "ăn hàu để bổ sinh lý",
-  "context": "sung|chuyện ấy|bồi bổ|\\bbổ\\b|\\bvợ\\b|\\bchồng\\b|tối nay|\\byếu\\b|sinh lý|giường",
+  "context": "cho sung|sung mãn|chuyện ấy|bồi bổ|\\bvợ\\b|\\bchồng\\b|\\byếu\\b|sinh lý|giường|tráng dương",
   "ex": [
    {
     "src": "Tối nay có chuyện vui, phải ăn hàu bồi bổ.",
@@ -9036,7 +9134,8 @@
    }
   ],
   "neg": [
-   "Ra Vũng Tàu nhớ ăn hàu nướng mỡ hành."
+   "Ra Vũng Tàu nhớ ăn hàu nướng mỡ hành.",
+   "Tối nay đi ăn hàu nướng không mày?"
   ],
   "adult": true
  },
@@ -9048,7 +9147,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "纯睡觉（不做）",
+   "zh": "纯睡觉",
    "en": "just sleep, no sex"
   },
   "ok": {
@@ -9370,8 +9469,8 @@
   ],
   "cat": "娱乐追星",
   "tr": {
-   "zh": "韩国19禁电影",
-   "en": "Korean 19+ movie"
+   "zh": "19禁片",
+   "en": "19+ movie"
   },
   "ok": {
    "en": [
@@ -9617,7 +9716,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "后来者（第三者）",
+   "zh": "后来插足的人",
    "en": "the one who came later"
   },
   "ok": {
@@ -9627,7 +9726,7 @@
    ]
   },
   "plain": "người xen vào khi người ta đã có đôi",
-  "context": "ghen|tiểu tam|vợ|chồng|\\byêu\\b|người yêu|tư cách|\\bem\\b",
+  "context": "ghen|tiểu tam|\\bvợ\\b|\\bchồng\\b|\\byêu\\b|người yêu|tư cách|có vợ|có chồng",
   "ex": [
    {
     "src": "Em chỉ là người đến sau, không có tư cách ghen.",
@@ -9649,7 +9748,8 @@
    }
   ],
   "neg": [
-   "Người đến sau thì xếp hàng phía sau nhé."
+   "Người đến sau thì xếp hàng phía sau nhé.",
+   "Người đến sau thì xếp hàng phía sau nhé em."
   ],
   "adult": true
  },
@@ -9949,7 +10049,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "以身相许",
+   "zh": "把身子给了",
    "en": "give oneself"
   },
   "ok": {
@@ -10041,7 +10141,7 @@
    ]
   },
   "plain": "chuyện trai gái lăng nhăng",
-  "context": "đàn ông|vợ|chồng|bên ngoài|thói|chuyện ong bướm|lăng nhăng|gái",
+  "context": "đàn ông|\\bvợ\\b|\\bchồng\\b|\\bthói\\b|chuyện ong bướm|lăng nhăng|gái gú|trăng hoa",
   "ex": [
    {
     "src": "Đàn ông có tiền dễ sinh chuyện ong bướm.",
@@ -10063,9 +10163,12 @@
    }
   ],
   "neg": [
-   "Vườn hoa nhà bà có nhiều ong bướm bay tới."
+   "Vườn hoa nhà bà có nhiều ong bướm bay tới.",
+   "Vườn hoa nhà con gái tôi có nhiều ong bướm.",
+   "Bên ngoài vườn có nhiều ong bướm bay tới."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "vườn hoa|bông hoa|hoa nở|bay (tới|đến|lượn|quanh|vào)|mật hoa|côn trùng|thụ phấn"
  },
  {
   "id": "vi-a3-hoa-tham-co-la",
@@ -10288,7 +10391,7 @@
    ]
   },
   "plain": "người đàn ông giàu, quyền lực trong ngôn tình",
-  "context": "bá đạo|ngôn tình|\\byêu\\b|cô gái|mơ|làm bộ|\\bem\\b",
+  "context": "bá đạo|ngôn tình|\\byêu\\b|cô gái|\\bmơ\\b|làm bộ",
   "ex": [
    {
     "src": "Đọc ngôn tình nhiều quá nên mơ gặp tổng tài bá đạo.",
@@ -10310,7 +10413,8 @@
    }
   ],
   "neg": [
-   "Tổng tài công ty vừa họp cổ đông."
+   "Tổng tài công ty vừa họp cổ đông.",
+   "Em mới được tổng tài gọi lên phòng họp."
   ],
   "adult": true
  },
@@ -10322,7 +10426,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "熟龄美女",
+   "zh": "漂亮姐姐",
    "en": "attractive older woman"
   },
   "ok": {
@@ -10343,7 +10447,7 @@
    {
     "src": "Phi công trẻ nào cũng mê chị đẹp.",
     "ref": {
-     "zh": "哪个小鲜肉都迷熟龄美女。"
+     "zh": "哪个小鲜肉都迷漂亮姐姐。"
     }
    },
    {

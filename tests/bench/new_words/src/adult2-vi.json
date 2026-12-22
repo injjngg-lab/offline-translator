@@ -187,7 +187,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "đổ gục\\s+(xuống|ra sàn|trên|tại chỗ)|(kiệt sức|bất tỉnh|ngã quỵ|trúng đạn|mệt lả|ngất)",
+  "neg": [
+   "Anh ấy đổ gục xuống sàn vì kiệt sức."
+  ]
  },
  {
   "id": "vi-a2-say-nang",
@@ -208,7 +212,7 @@
    ]
   },
   "plain": "bỗng thích ai đó",
-  "context": "anh|em|chị|cô|chàng|nàng|ai|người|crush|đồng nghiệp|bạn|cậu",
+  "context": "(say|cảm) nắng\\s+(anh|em|chị|cô|chàng|nàng|ai|người|crush|đồng nghiệp|bạn|cậu|thằng|nhỏ|ổng|bả)\\b",
   "ex": [
    {
     "src": "Hình như em say nắng anh đồng nghiệp mới rồi.",
@@ -230,9 +234,11 @@
    }
   ],
   "neg": [
-   "Trưa nắng gắt quá, coi chừng bị say nắng nha."
+   "Trưa nắng gắt quá, coi chừng bị say nắng nha.",
+   "Hôm qua anh bị say nắng, nằm cả ngày."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(nắng gắt|trời nóng|\\bsốt\\b|đau đầu|chóng mặt|uống nước|oresol|cấp cứu)"
  },
  {
   "id": "vi-a2-chinh-that",
@@ -509,7 +515,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(ăn thử|món|đặc sản|quà|trái cây|đồ ăn|mua về)",
+  "neg": [
+   "Món này là của lạ, ăn thử đi."
+  ]
  },
  {
   "id": "vi-a2-chan-com-them-pho",
@@ -838,7 +848,7 @@
    ]
   },
   "plain": "có thai ngoài ý muốn",
-  "context": "bầu|thai|em bé|con|dính|que thử|hai vạch|bao|cưới",
+  "context": "(bầu|thai|em bé|que thử|hai vạch|bao cao su|(dùng|đeo|mang|xài) bao|cưới (luôn|chạy)|lỡ vỡ kế hoạch|đứa thứ)",
   "ex": [
    {
     "src": "Lỡ vỡ kế hoạch thì cưới luôn chứ sao.",
@@ -860,7 +870,9 @@
    }
   ],
   "neg": [
-   "Trời mưa to quá, vỡ kế hoạch đi chơi rồi."
+   "Trời mưa to quá, vỡ kế hoạch đi chơi rồi.",
+   "Mưa quá, vỡ kế hoạch rồi, bao giờ mới đi được.",
+   "Dịch bệnh làm vỡ kế hoạch đám cưới của tụi mình."
   ],
   "adult": true
  },
@@ -903,7 +915,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(trộm|tường|vào nhà(?! nghỉ)|nhảy|trèo|leo|bỏ trốn|cảnh sát|công an|chính sách|cơ chế|quy định|xé rào)",
+  "neg": [
+   "Tên trộm vượt rào vào nhà lúc nửa đêm."
+  ]
  },
  {
   "id": "vi-a2-di-qua-gioi-han",
@@ -985,7 +1001,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(dịch|bệnh|an toàn|sức khỏe|trong sạch|liêm|tham nhũng|khỏi|ấm)",
+  "neg": [
+   "Mùa dịch mọi người nhớ giữ mình an toàn."
+  ]
  },
  {
   "id": "vi-a2-thieu-hoi-trai",
@@ -1122,7 +1142,7 @@
    ]
   },
   "plain": "có tình cảm mà chưa rõ ràng",
-  "context": "yêu|quan hệ|tình|với|nhau|crush|người yêu|tỏ tình|em|anh",
+  "context": "(hai đứa|hai người|mối quan hệ|quan hệ mập mờ|tình cảm|crush|người yêu|tỏ tình|\\byêu\\b|mập mờ với (anh|em|nhau|người|ai))",
   "ex": [
    {
     "src": "Hai đứa mập mờ nửa năm rồi mà không ai tỏ tình.",
@@ -1144,7 +1164,8 @@
    }
   ],
   "neg": [
-   "Câu trả lời của công ty rất mập mờ."
+   "Câu trả lời của công ty rất mập mờ.",
+   "Anh ấy trả lời mập mờ quá, không hiểu ý gì."
   ],
   "adult": true
  },
@@ -1532,7 +1553,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(con sói|bầy|đàn sói|rừng|săn mồi|\\bhú\\b|cừu non trong|cô bé quàng khăn đỏ)",
+  "neg": [
+   "Con sói già dẫn đầu cả bầy đi săn."
+  ]
  },
  {
   "id": "vi-a2-lua-tinh",
@@ -1619,13 +1644,17 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "好男色",
+   "zh": "饥渴想男人",
    "en": "man-hungry"
   },
   "ok": {
    "en": [
     "boy-crazy",
     "thirsty for men"
+   ],
+   "zh": [
+    "花痴",
+    "想男人"
    ]
   },
   "plain": "rất thích đàn ông, dễ dãi",
@@ -1634,7 +1663,7 @@
    {
     "src": "Đừng nói người ta hám trai, tội.",
     "ref": {
-     "zh": "别说人家好男色，怪可怜的。"
+     "zh": "别说人家饥渴想男人，怪可怜的。"
     }
    },
    {
@@ -1646,7 +1675,7 @@
    {
     "src": "Em không có hám trai, em chỉ ngắm thôi.",
     "ref": {
-     "zh": "我不是好男色，我只是看看。"
+     "zh": "我才没有饥渴想男人，我只是看看。"
     }
    }
   ],
@@ -1694,7 +1723,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(sản phẩm|\\bsp\\b|khóa học|\\bshop\\b|báo giá|chi tiết sản phẩm|dịch vụ|tuyển dụng|công việc|(?<!người )mẫu (này|đó|áo|váy|giày))",
+  "neg": [
+   "Shop ơi cho mình xin info sản phẩm này."
+  ]
  },
  {
   "id": "vi-a2-xin-zalo",
@@ -1856,7 +1889,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(màu|áo|quần|giày|váy|túi|phối|outfit|đồ|nội thất)\\b",
+  "neg": [
+   "Hai màu này match nhau ghê."
+  ]
  },
  {
   "id": "vi-a2-flirt",
@@ -2332,7 +2369,7 @@
    ]
   },
   "plain": "đổi người tình, đổi kiểu cho lạ",
-  "context": "vợ|chồng|người yêu|bồ|giường|chuyện ấy|gái|trai|của lạ|tình",
+  "context": "((gái|trai|người|em)\\s+(khác|mới|lạ)|chuyện ấy|giường|của lạ|có vợ|có chồng|ngoại tình|\\bbồ\\b|tư thế)",
   "ex": [
    {
     "src": "Anh ta muốn đổi gió nên đi tìm gái khác.",
@@ -2354,9 +2391,11 @@
    }
   ],
   "neg": [
-   "Cuối tuần đi Đà Lạt đổi gió chút."
+   "Cuối tuần đi Đà Lạt đổi gió chút.",
+   "Cuối tuần đưa vợ con đi Đà Lạt đổi gió."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(du lịch|về quê|ra biển|lên núi|nghỉ dưỡng|không khí|cuối tuần|đà lạt|vũng tàu|nha trang)"
  },
  {
   "id": "vi-a2-bi-da",
@@ -2377,7 +2416,7 @@
    ]
   },
   "plain": "bị người yêu chia tay",
-  "context": "người yêu|bồ|chia tay|crush|yêu|tình|buồn|valentine",
+  "context": "(người yêu|\\bbồ\\b|chia tay|crush|\\byêu\\b(?!\\s*cầu)|tình (cảm|yêu|cũ)|valentine|\\bbuồn\\b)",
   "ex": [
    {
     "src": "Em mới bị đá hôm qua, buồn lắm.",
@@ -2399,9 +2438,11 @@
    }
   ],
   "neg": [
-   "Nó bị đá trúng chân lúc đá bóng."
+   "Nó bị đá trúng chân lúc đá bóng.",
+   "Tình huống bị đá phạt đền gây tranh cãi."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(bóng|cầu thủ|phạt đền|trọng tài|trúng|chân(?! thành)|\\bvõ\\b|đánh|đạp|ngựa|văng)"
  },
  {
   "id": "vi-a2-tinh-phi",
@@ -2455,7 +2496,7 @@
    "en": "easy"
   },
   "plain": "dễ đồng ý quan hệ",
-  "context": "gái|con gái|trai|lên giường|chuyện ấy|yêu|tình|quan hệ|em|nghĩ",
+  "context": "(gái|con gái|đàn bà|phụ nữ|lên giường|chuyện ấy|quan hệ|ngủ với|mới quen|nghĩ\\s+(em|tôi|mình|chị|nó|cô ấy)\\s+dễ dãi)",
   "ex": [
    {
     "src": "Đừng nghĩ em dễ dãi nha.",
@@ -2477,9 +2518,11 @@
    }
   ],
   "neg": [
-   "Thầy chấm điểm dễ dãi lắm."
+   "Thầy chấm điểm dễ dãi lắm.",
+   "Thầy chấm điểm dễ dãi, em thích lắm."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(chấm|điểm|kiểm tra|quản lý|luật|duyệt|cấp phép|thầy|cô giáo|bố mẹ|cha mẹ|dạy con)"
  },
  {
   "id": "vi-a2-chong-con-gi-tam-nay",
@@ -3191,7 +3234,12 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "con rơi\\s+(mất|xuống|vào|ra|khỏi|từ|trúng|điện thoại|tiền|chìa|cái|đồ|ví|bóp|kính)",
+  "neg": [
+   "Mẹ ơi, con rơi mất điện thoại rồi.",
+   "Con rơi xuống hồ, may mà có người cứu."
+  ]
  },
  {
   "id": "vi-a2-hoi-xuan",
@@ -3206,7 +3254,9 @@
   },
   "ok": {
    "zh": [
-    "梅开二度"
+    "焕发第二春",
+    "如狼似虎",
+    "老来俏"
    ],
    "en": [
     "second spring"
@@ -3472,9 +3522,12 @@
    }
   ],
   "neg": [
-   "Thằng nhỏ bẻ cong cái thìa luôn rồi."
+   "Thằng nhỏ bẻ cong cái thìa luôn rồi.",
+   "Anh ấy bẻ cong thanh sắt bằng tay không.",
+   "Đừng bẻ cong sự thật như vậy."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(thìa|muỗng|thanh (sắt|thép|kim loại|gỗ)|\\bsắt\\b|thép|\\bdây\\b|\\bque\\b|kim loại|\\bống\\b|\\bđũa\\b|sự thật|\\bluật\\b|lịch sử|ánh sáng|bẻ cong (cái|chiếc|cây))"
  },
  {
   "id": "vi-a2-hu-nu",
@@ -3601,7 +3654,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(\\bxe\\b|đời chủ|\\bchủ\\b|máy|điện thoại|đồ cũ|\\bnhà\\b(?! nghỉ)|\\bđất\\b|căn hộ|món đồ|sổ đỏ)",
+  "neg": [
+   "Chiếc xe này qua tay mấy chủ rồi anh?"
+  ]
  },
  {
   "id": "vi-a2-chuyen-nguoi-lon",
@@ -3768,7 +3825,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(thịt|\\brau\\b|chùa|phật|mùng|rằm|sức khỏe|thuần chay|kiêng|ăn mặn|đậu hũ|\\btu\\b)",
+  "neg": [
+   "Bà nội ăn chay lâu rồi, đừng nấu thịt."
+  ]
  },
  {
   "id": "vi-a2-nofap",
@@ -3981,7 +4042,7 @@
    ]
   },
   "plain": "bệnh hoặc vấn đề tình dục ngại nói",
-  "context": "",
+  "context": "(khám|bác sĩ|nam khoa|phụ khoa|chữa|thuốc|bệnh|yếu sinh lý|quảng cáo|phòng the|chăn gối)",
   "ex": [
    {
     "src": "Anh ấy có chuyện khó nói nên đi khám nam khoa.",
@@ -4002,7 +4063,10 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "neg": [
+   "Em có chuyện khó nói với anh, mình ra ngoài nói nhé."
+  ]
  },
  {
   "id": "vi-a2-ban-linh-dan-ong",
@@ -4022,7 +4086,7 @@
    ]
   },
   "plain": "sức mạnh tình dục của đàn ông",
-  "context": "",
+  "context": "(thuốc|yếu|sinh lý|giường|chăn gối|\\bmất\\b|lấy lại|phòng the|cương|rượu|tăng cường)",
   "ex": [
    {
     "src": "Thuốc này giúp lấy lại bản lĩnh đàn ông.",
@@ -4043,7 +4107,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(dám|trách nhiệm|chịu|quyết đoán|bảo vệ|gánh vác|đứng lên|kiên cường)",
+  "neg": [
+   "Bản lĩnh đàn ông là dám nhận lỗi và chịu trách nhiệm."
+  ]
  },
  {
   "id": "vi-a2-tinh-cong-so",
@@ -4121,9 +4189,11 @@
    }
   ],
   "neg": [
-   "Bác sĩ xem mắt cho tôi rồi kê thuốc nhỏ."
+   "Bác sĩ xem mắt cho tôi rồi kê thuốc nhỏ.",
+   "Mẹ đưa bố đi xem mắt ở bệnh viện mắt."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(bác sĩ|bệnh viện|khám|kính|cận|thị lực|nhãn khoa|đau mắt|mắt bị|nhỏ mắt|thuốc|đỏ mắt)"
  },
  {
   "id": "vi-a2-ra-mat",
@@ -4132,7 +4202,9 @@
    "về ra mắt",
    "ra mắt bố mẹ",
    "ra mắt gia đình",
-   "ra mắt nhà"
+   "ra mắt nhà trai",
+   "ra mắt nhà gái",
+   "ra mắt nhà người yêu"
   ],
   "cat": "社交情感",
   "tr": {
@@ -4166,7 +4238,10 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "neg": [
+   "Dự án sẽ ra mắt nhà mẫu vào cuối tháng."
+  ]
  },
  {
   "id": "vi-a2-mot-doi-chong",
@@ -4207,7 +4282,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "một đời vợ,?\\s*một đời chồng|một đời chồng,?\\s*một đời vợ|cả một đời",
+  "neg": [
+   "Ông bà mình sống một đời vợ một đời chồng."
+  ]
  },
  {
   "id": "vi-a2-bong-cuoi",
@@ -4307,7 +4386,7 @@
    ]
   },
   "plain": "hút ma túy đá",
-  "context": "ma túy|hút|chơi|ngáo|phê|bay|nghiện|bị bắt|công an|thằng|gầy",
+  "context": "(ma túy|\\bhút\\b|ngáo|\\bphê\\b|nghiện|bị bắt|công an|karaoke|gầy rộc|bay lắc|chơi đá)",
   "ex": [
    {
     "src": "Nó đập đá suốt nên gầy rộc.",
@@ -4329,9 +4408,11 @@
    }
   ],
   "neg": [
-   "Đập đá ra pha trà đá đi em."
+   "Đập đá ra pha trà đá đi em.",
+   "Thằng bé đập đá bỏ vào ly cho ba."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(\\bly\\b|trà đá|nước đá|cục đá|tủ lạnh|đá lạnh|đá viên|xay|búa|công trường|tảng|mỏ đá)"
  },
  {
   "id": "vi-a2-ngao-da",
@@ -4474,7 +4555,7 @@
    ]
   },
   "plain": "dùng ma túy",
-  "context": "bay|kẹo|ke|đá|phê|nghiện|tăng|bar|lắc|ma túy|mắt|tránh",
+  "context": "(\\bbay\\b|kẹo|\\bke\\b|\\bđá\\b|\\bphê\\b|nghiện|tăng (2|hai|3|ba)|\\bbar\\b|\\blắc\\b|ma túy|nhìn mắt|tránh xa)",
   "ex": [
    {
     "src": "Nhìn mắt là biết nó chơi đồ.",
@@ -4496,9 +4577,11 @@
    }
   ],
   "neg": [
-   "Mấy món chơi đồ hàng này bán ở đâu vậy?"
+   "Mấy món chơi đồ hàng này bán ở đâu vậy?",
+   "Bé đang chơi đồ chơi, mắt dán vào màn hình."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "chơi đồ\\s*(chơi|hàng|cổ|lego|công nghệ|hiệu|si|second|gỗ)|đồ chơi"
  },
  {
   "id": "vi-a2-dan-bay",
@@ -4927,7 +5010,7 @@
    ]
   },
   "plain": "cô gái tiếp khách ở quán karaoke, nhà hàng",
-  "context": "karaoke|ktv|hát|bia|tăng|gọi|tip|bo|quán",
+  "context": "(karaoke|\\bktv\\b|\\btip\\b|\\bboa\\b|\\bbo\\b|tiếp viên|mở bàn|club|gọi (thêm )?(mấy |vài )?em út|hát với em út)",
   "ex": [
    {
     "src": "Vô karaoke là gọi em út liền.",
@@ -4949,9 +5032,12 @@
    }
   ],
   "neg": [
-   "Em út nhà tôi mới cưới vợ."
+   "Em út nhà tôi mới cưới vợ.",
+   "Em út gọi điện về nhà báo tin vui.",
+   "Em út nhà tôi hát hay lắm."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(nhà tôi|nhà mình|nhà em|nhà anh|con út|em út (của|nhà)|anh chị em|bố mẹ|ba mẹ|cha mẹ|út ít)"
  },
  {
   "id": "vi-a2-em-pg",
@@ -5035,9 +5121,11 @@
    }
   ],
   "neg": [
-   "Để anh book em chuyến bay sáng mai nhé."
+   "Để anh book em chuyến bay sáng mai nhé.",
+   "Để anh book em phòng khách sạn gần sân bay nhé."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "book em\\s+(vé|phòng|chuyến|bàn|lịch|xe|tour|grab|taxi|cái|khóa|suất)"
  },
  {
   "id": "vi-a2-di-tour",
@@ -5056,7 +5144,7 @@
    ]
   },
   "plain": "bán dâm hạng sang cho đại gia",
-  "context": "người mẫu|hoa hậu|hot girl|đại gia|nghìn đô|ngàn đô|giá|đi khách|bán dâm|diễn viên",
+  "context": "(người mẫu|hoa hậu|hot girl|đại gia|nghìn đô|ngàn đô|đi khách|bán dâm|diễn viên)",
   "ex": [
    {
     "src": "Người mẫu đi tour bị bắt ở khách sạn.",
@@ -5078,9 +5166,12 @@
    }
   ],
   "neg": [
-   "Tháng sau nhà tôi đi tour Thái Lan."
+   "Tháng sau nhà tôi đi tour Thái Lan.",
+   "Đi tour Thái Lan giá bao nhiêu vậy?",
+   "Nữ diễn viên đi tour diễn khắp châu Âu."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(thái lan|du lịch|nhật|hàn quốc|châu âu|singapore|đà nẵng|phú quốc|vé|lịch trình|tour (du lịch|trọn gói|ghép|diễn)|lưu diễn|concert|fan meeting|hướng dẫn viên)"
  },
  {
   "id": "vi-a2-chan-ga",
@@ -5160,7 +5251,12 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(văn|đề|dự|trả|nhận)\\s+phòng giờ|phòng giờ\\s+(cao điểm|làm việc|hành chính)",
+  "neg": [
+   "Văn phòng giờ này đóng cửa rồi.",
+   "Khách sạn trả phòng giờ nào vậy em?"
+  ]
  },
  {
   "id": "vi-a2-hang-ho",
@@ -5202,9 +5298,11 @@
    }
   ],
   "neg": [
-   "Dạo này hàng họ ế, bán không được."
+   "Dạo này hàng họ ế, bán không được.",
+   "Hàng họ hôm nay ngon, bán hết sạch."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(\\bbán\\b|buôn|chợ|nhập|\\bế\\b|\\bkho\\b|shop|khách mua|giao hàng|sạp|tiệm)"
  },
  {
   "id": "vi-a2-nguc-tan-cong",
@@ -5456,9 +5554,11 @@
    }
   ],
   "neg": [
-   "Hôm nay trời mát mẻ ghê."
+   "Hôm nay trời mát mẻ ghê.",
+   "Trời mát mẻ, nhớ mặc thêm áo khoác."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(trời(?! ơi)|thời tiết|không khí|\\bgió\\b|mùa thu|buổi sáng|bóng râm|nhiệt độ|điều hòa|cây xanh|mặc thêm)"
  },
  {
   "id": "vi-a2-ho-bao",
@@ -5771,7 +5871,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "sếch[- ]?xpia|sếch[- ]?xpir",
+  "neg": [
+   "Sếch-xpia là tác giả của vở kịch Hăm-lét."
+  ]
  },
  {
   "id": "vi-a2-pon",
@@ -6580,7 +6684,12 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(kiểm|điều|thanh|truy|tuần|khám|thẩm|sát) tra nam",
+  "neg": [
+   "Công an đang điều tra nam thanh niên nghi trộm xe.",
+   "Bệnh viện kiểm tra nam giới trên 40 tuổi."
+  ]
  },
  {
   "id": "vi-a2-tra-nu",
@@ -6620,7 +6729,12 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(kiểm|điều|thanh|truy|tuần|khám|thẩm|sát) tra nữ",
+  "neg": [
+   "Cảnh sát điều tra nữ nghi phạm suốt đêm.",
+   "Bác sĩ kiểm tra nữ bệnh nhân."
+  ]
  },
  {
   "id": "vi-a2-vo-con-gi",
@@ -6661,8 +6775,7 @@
   "id": "vi-a2-an-xong-chui-mep",
   "src": "vi",
   "forms": [
-   "ăn xong chùi mép",
-   "ăn xong rồi bỏ"
+   "ăn xong chùi mép"
   ],
   "cat": "社交情感",
   "tr": {
@@ -6684,7 +6797,7 @@
     }
    },
    {
-    "src": "Đừng tin, mấy người đó ăn xong rồi bỏ thôi.",
+    "src": "Đừng tin, mấy người đó ăn xong chùi mép thôi.",
     "ref": {
      "zh": "别信，那些人睡完就跑。"
     }
@@ -6696,7 +6809,10 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "neg": [
+   "Ăn xong rồi bỏ chén vào bồn rửa nha con."
+  ]
  },
  {
   "id": "vi-a2-cua-sung-lam-nghe",
@@ -6937,9 +7053,11 @@
    }
   ],
   "neg": [
-   "Trận này có kèo chấp nửa trái không?"
+   "Trận này có kèo chấp nửa trái không?",
+   "Tối nay có kèo Man Utd chấp một trái."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "kèo chấp|chấp (nửa|một|hai|ba|[0-9])|tài xỉu|nhà cái|\\btrận\\b|cược|kèo trên|kèo dưới|bóng đá|\\bđội\\b|\\bman\\b|ngoại hạng"
  },
  {
   "id": "vi-a2-song-chung",
@@ -6959,7 +7077,7 @@
    ]
   },
   "plain": "ở chung như vợ chồng khi chưa cưới",
-  "context": "tụi|hai đứa|cưới|người yêu|bạn trai|bạn gái|anh ấy|cô ấy|với nhau|một năm|bố mẹ|rồi mới",
+  "context": "tụi|hai đứa|cưới|người yêu|bạn trai|bạn gái|anh ấy|cô ấy|với nhau|một năm|rồi mới",
   "ex": [
    {
     "src": "Tụi em sống chung được một năm rồi.",
@@ -6981,9 +7099,11 @@
    }
   ],
   "neg": [
-   "Phải học cách sống chung với lũ."
+   "Phải học cách sống chung với lũ.",
+   "Cưới xong vợ chồng sống chung với bố mẹ chồng."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "sống chung với (bố|ba|mẹ|má|ông|bà|gia đình|nhà chồng|nhà vợ|bố mẹ|cha mẹ|con|lũ|bệnh|HIV|ung thư|ô nhiễm|dịch)|sống chung (một )?nhà với (bố|mẹ|ông|bà)"
  },
  {
   "id": "vi-a2-body-chuan",
@@ -7170,7 +7290,7 @@
    ]
   },
   "plain": "hẹn mà không đến",
-  "context": "date|hẹn|chờ|đợi|chia tay|lần sau|người yêu|anh|em",
+  "context": "date|hẹn|chờ|đợi|chia tay|lần sau|người yêu|crush",
   "ex": [
    {
     "src": "Hẹn date mà bị bỏ bom, đứng chờ cả tiếng.",
@@ -7192,8 +7312,10 @@
    }
   ],
   "neg": [
-   "Quân đội bỏ bom xuống thành phố."
+   "Quân đội bỏ bom xuống thành phố.",
+   "Anh em ơi, máy bay địch bỏ bom kìa!"
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "máy bay|ném bom|thả bom|quân (đội|địch|ta|đồng minh)|\\bđịch\\b|đánh bom|bom đạn|chiến tranh|oanh tạc|xuống (thành phố|làng|cầu)"
  }
 ]

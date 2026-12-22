@@ -89,7 +89,7 @@
   ],
   "cat": "网络流行语",
   "tr": {
-   "zh": "我的毛病"
+   "zh": "坏毛病"
   },
   "ok": {
    "zh": [
@@ -160,6 +160,10 @@
      "zh": "外婆厨房的味道？刻在骨子里的回忆。"
     }
    }
+  ],
+  "exclude": "\\bcore memory (banks?|modules?|chips?|units?|drive|dump)\\b|\\b(wiped|corrupted|download\\w*|upload\\w*|reboot\\w*|android|robot|system|data)\\b",
+  "neg": [
+   "The android's core memory banks were wiped."
   ]
  },
  {
@@ -202,6 +206,10 @@
      "zh": "那部剧的结局他真是念念不忘。"
     }
    }
+  ],
+  "exclude": "\\b(caesar|emperor|legions?|conquer\\w*|senate|stretched|provinces?|barbarians?)\\b",
+  "neg": [
+   "Caesar, your Roman Empire will fall."
   ]
  },
  {
@@ -373,7 +381,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "绿茶"
+   "zh": "媚男女"
   },
   "ok": {
    "zh": [
@@ -387,19 +395,19 @@
    {
     "src": "She's such a pick me, always saying she's not like other girls.",
     "ref": {
-     "zh": "她真是太绿茶了，老说自己跟别的女生不一样。"
+     "zh": "她真是媚男，老说自己跟别的女生不一样。"
     }
    },
    {
     "src": "Stop being a pick me just because he's in the room.",
     "ref": {
-     "zh": "别因为他在场就装得那么绿茶。"
+     "zh": "别因为他在场就那么媚男。"
     }
    },
    {
     "src": "The classic pick-me girl line is \"I only have guy friends.\"",
     "ref": {
-     "zh": "绿茶的经典台词就是\"我只有男生朋友\"。"
+     "zh": "媚男女的经典台词就是\"我只有男生朋友\"。"
     }
    }
   ]
@@ -491,7 +499,6 @@
   "forms": [
    "aura points",
    "minus aura",
-   "negative aura",
    "aura farming",
    "aura farm",
    "lost aura",
@@ -570,6 +577,10 @@
      "zh": "别逗我笑，我在练下颌线呢。"
     }
    }
+  ],
+  "exclude": "\\b(cats?|kittens?|kitty|kitties|gulls?|seagulls?|meow\\w*|puppy|baby|softly|pitifully)\\b",
+  "neg": [
+   "The kitten was mewing at the door all night."
   ]
  },
  {
@@ -655,6 +666,10 @@
      "zh": "不对不对，你搞错了吧，派对是周六不是周五。"
     }
    }
+  ],
+  "exclude": "tweaking (the|it|this|that|my|your|his|her|our|their|some|a|an|with)\\b|\\b(meth|crack|drugs?|tweaker|withdrawal)\\b",
+  "neg": [
+   "He's tweaking the settings on the camera."
   ]
  },
  {
@@ -697,6 +712,11 @@
      "zh": "你对你喜欢的那个博主也太能吹了。"
     }
    }
+  ],
+  "exclude": "\\b(donuts?|doughnuts?|ham|pottery|ceramics?|kiln|windows?|cakes?|carrots|pastry|pastries|oven|double glazing|clay|glaze)\\b",
+  "neg": [
+   "She's glazing the donuts with chocolate.",
+   "We're putting double glazing on all the windows."
   ]
  },
  {
@@ -739,7 +759,8 @@
      "zh": "一起喝个咖啡，好好唠唠。"
     }
    }
-  ]
+  ],
+  "exclude": "\\b(dogs?|puppy|puppies|chihuahuas?|terriers?|poodles?|bark\\w*)\\b"
  },
  {
   "id": "en-p2-crash-out",
@@ -782,6 +803,11 @@
      "zh": "那可是在超市当场彻底崩溃。"
     }
    }
+  ],
+  "exclude": "\\bcrash(ing|ed|es)? out of\\b|\\bcrash(ing|ed|es)? out (on|in) (the|my|his|her|a|our|their) (couch|sofa|bed|floor)\\b|\\b(couch|sofa|tournament|world cup|league|semi-?finals?|quarter-?finals?|knocked out)\\b",
+  "neg": [
+   "England are crashing out of the World Cup.",
+   "I'm just crashing out on the sofa tonight."
   ]
  },
  {
@@ -826,6 +852,11 @@
      "zh": "我得沉下心来，别再刷手机了。"
     }
    }
+  ],
+  "exclude": "\\blocked in (the|a|here|there|this|that|with|my|our|his|her|your|their|for the night|for good)\\b|\\block(ed|ing)? in (the|a|your|our|this|that|those|these) (\\w+ )?(rate|price|deal|answer|mortgage|contract|gains?|position|coordinates)\\b|\\b(door|basement|cell|bathroom|closet|trapped|cage|trunk|let me out)\\b",
+  "neg": [
+   "Help, I'm locked in the bathroom!",
+   "We're locking in the rate before it goes up."
   ]
  },
  {
@@ -867,6 +898,10 @@
      "zh": "没那么复杂，随便挑家餐厅就行。"
     }
    }
+  ],
+  "exclude": "\\b(water|pool|lake|river|snow|hole|wound|creek|ocean|sea|swim\\w*|shallow|dive|diving|mud|grave|deep end|feet|ft|meters?|inches)\\b|\\bcut('s| is)? not that deep",
+  "neg": [
+   "Jump in, the water's not that deep."
   ]
  },
  {
@@ -1027,6 +1062,11 @@
      "zh": "我发誓，他当着我面说的。"
     }
    }
+  ],
+  "exclude": "\\b(rely|relies|relied|depend|depends|call|called|calling|wait|waiting|focus|trust|believe|turn(ed)?|lean|leaning|count|counting|blame[sd]?) on god\\b|\\bon god'?s\\b|\\b(mr|mrs|ms|miss|dr|auntie|uncle|aunt)\\.?\\s+ong\\b",
+  "neg": [
+   "In hard times we rely on God.",
+   "Mr. Ong will see you now."
   ]
  },
  {
@@ -1037,12 +1077,11 @@
    "it slaps",
    "that slaps",
    "song slaps",
-   "still slaps",
-   "slaps hard"
+   "still slaps"
   ],
   "cat": "网络流行语",
   "tr": {
-   "zh": "太好听了"
+   "zh": "绝了"
   },
   "ok": {
    "zh": [
@@ -1057,7 +1096,7 @@
    {
     "src": "This song slaps, send me the link.",
     "ref": {
-     "zh": "这首歌太带劲了，把链接发我。"
+     "zh": "这首歌绝了，把链接发我。"
     }
    },
    {
@@ -1096,7 +1135,7 @@
    ]
   },
   "plain": "making me laugh so hard",
-  "context": "",
+  "context": "\\bsen(ding|t) me\\s*([.!?,…\\\"'”]|$|lol|lmao|😭)",
   "ex": [
    {
     "src": "This video of the dog is sending me.",
@@ -1116,6 +1155,11 @@
      "zh": "别说了，笑死我了！"
     }
    }
+  ],
+  "neg": [
+   "He is sending me the money tomorrow.",
+   "The company that sent me a letter went bankrupt.",
+   "You're sending me to jail for this?"
   ]
  },
  {
@@ -1253,7 +1297,7 @@
   ],
   "cat": "网络流行语",
   "tr": {
-   "zh": "死"
+   "zh": "弄死"
   },
   "ok": {
    "zh": [
@@ -1273,7 +1317,7 @@
    {
     "src": "The character gets unalived in episode three.",
     "ref": {
-     "zh": "那个角色在第三集就死了。"
+     "zh": "那个角色第三集就被弄死了。"
     }
    },
    {
@@ -1439,6 +1483,10 @@
      "zh": "\"想翘了这个会吗？\"\"安排。\""
     }
    }
+  ],
+  "exclude": "\\b(should|could|would|to|rather|better|must|try to|learn to)\\s+say less\\b|\\bsay less (and|than|about|of|often)\\b",
+  "neg": [
+   "You should say less and listen more."
   ]
  },
  {
@@ -1492,7 +1540,7 @@
   ],
   "cat": "网络流行语",
   "tr": {
-   "zh": "明着说"
+   "zh": "真心、毫不掩饰地"
   },
   "ok": {
    "zh": [
@@ -1521,7 +1569,8 @@
      "zh": "她毫不掩饰地迷那部剧。"
     }
    }
-  ]
+  ],
+  "exclude": "high[- ]key (lighting|light|lit|photo\\w*|images?|shots?|look|portrait)"
  },
  {
   "id": "en-p2-left-no-crumbs",
@@ -1734,7 +1783,7 @@
   ],
   "cat": "网络流行语",
   "tr": {
-   "zh": "临时支线任务"
+   "zh": "支线任务"
   },
   "ok": {
    "zh": [
@@ -2175,6 +2224,10 @@
      "zh": "去机场带插线板，真是高招。"
     }
    }
+  ],
+  "exclude": "\\b(a|has|have|had|with|such a|the)\\s+big\\s+brain\\b(?!\\s+(move|moment|play|energy|time|idea))",
+  "neg": [
+   "Dolphins have a big brain for their body size."
   ]
  },
  {
@@ -2342,8 +2395,7 @@
   "src": "en",
   "forms": [
    "we're so back",
-   "we are so back",
-   "it's so over"
+   "we are so back"
   ],
   "cat": "网络流行语",
   "tr": {
@@ -2352,7 +2404,7 @@
   "ok": {
    "zh": [
     "满血复活",
-    "彻底完了"
+    "又行了"
    ]
   },
   "plain": "things are great again / it's hopeless",
@@ -2365,9 +2417,9 @@
     }
    },
    {
-    "src": "Lost my keys and my phone died. It's so over.",
+    "src": "Season two just got announced. We are so back.",
     "ref": {
-     "zh": "钥匙丢了，手机也没电了，彻底完了。"
+     "zh": "第二季官宣了，我们又支棱起来了。"
     }
    },
    {
@@ -2379,16 +2431,44 @@
   ]
  },
  {
+  "src": "en",
+  "adult": false,
+  "context": "",
+  "plain": "it's hopeless",
+  "id": "en-p2-so-over",
+  "forms": [
+   "it's so over",
+   "it is so over"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "彻底完了"
+  },
+  "ex": [
+   {
+    "src": "Lost my keys and my phone died. It's so over.",
+    "ref": {
+     "zh": "钥匙丢了，手机也没电了，彻底完了。"
+    }
+   },
+   {
+    "src": "They cancelled the show? It's so over.",
+    "ref": {
+     "zh": "那部剧被砍了？彻底没戏了。"
+    }
+   }
+  ]
+ },
+ {
   "id": "en-p2-hes-him",
   "src": "en",
   "forms": [
    "he's him",
-   "he is him",
-   "she's her"
+   "he is him"
   ],
   "cat": "网络流行语",
   "tr": {
-   "zh": "他就是那个人"
+   "zh": "他就是天花板"
   },
   "ok": {
    "zh": [
@@ -2412,9 +2492,43 @@
     }
    },
    {
+    "src": "He is him, best player in the league.",
+    "ref": {
+     "zh": "他就是天花板，联盟第一人。"
+    }
+   }
+  ],
+  "exclude": "\\b(he'?s|he is) him\\s+[a-z]",
+  "neg": [
+   "She's her mother's favorite."
+  ]
+ },
+ {
+  "src": "en",
+  "adult": false,
+  "context": "",
+  "plain": "she's the best, the real deal",
+  "id": "en-p2-shes-her",
+  "forms": [
+   "she's her",
+   "she is her"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "她就是天花板"
+  },
+  "exclude": "\\bshe('s| is) her\\s+[a-z]",
+  "ex": [
+   {
     "src": "She's her. Nobody else even comes close.",
     "ref": {
      "zh": "她就是天花板，别人根本比不了。"
+    }
+   },
+   {
+    "src": "Did you see that performance? She's her.",
+    "ref": {
+     "zh": "你看到那场表演了吗？她就是天花板。"
     }
    }
   ]
@@ -2428,7 +2542,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "爱的语言"
+   "zh": "爱之语"
   },
   "ok": {
    "zh": [
@@ -2456,6 +2570,10 @@
      "zh": "你知道你对象的爱的语言是什么吗？"
     }
    }
+  ],
+  "exclude": "\\b(i|we|they|you|really|also|just)\\s+love\\s+languages\\b",
+  "neg": [
+   "I love languages, so I'm learning Korean."
   ]
  },
  {
@@ -2616,6 +2734,10 @@
      "zh": "那是你新对象吗？"
     }
    }
+  ],
+  "exclude": "\\b(mr|mrs|ms|miss|dr|detective|officer|director|manager|chief|captain|teacher|president|lawyer|nurse|agent|sergeant|team leader)\\.?\\s+bae\\b|\\bbae\\s+(suzy|doona|yong|ji|jin|joo|sung|seok|hyun|jeong|soo)\\b",
+  "neg": [
+   "Detective Bae, the suspect is on the move."
   ]
  },
  {
@@ -2907,8 +3029,7 @@
   "src": "en",
   "forms": [
    "finsta",
-   "finstas",
-   "spam account"
+   "finstas"
   ],
   "cat": "平台品牌",
   "tr": {
@@ -2936,11 +3057,14 @@
     }
    },
    {
-    "src": "Did you see what she posted on her spam account?",
+    "src": "Did you see what she posted on her finsta?",
     "ref": {
      "zh": "你看到她在小号上发的东西了吗？"
     }
    }
+  ],
+  "neg": [
+   "Report that spam account, it keeps sending scam links."
   ]
  },
  {
@@ -2989,7 +3113,6 @@
    "the group chat",
    "group chat",
    "groupchat",
-   "the gc",
    "in the gc"
   ],
   "cat": "社交情感",
@@ -3023,6 +3146,9 @@
      "zh": "那次旅行之后群里就没人说话了。"
     }
    }
+  ],
+  "neg": [
+   "Run the contract by the GC before we sign."
   ]
  },
  {
@@ -3191,11 +3317,7 @@
   "id": "en-p2-cancel-culture",
   "src": "en",
   "forms": [
-   "cancel culture",
-   "got cancelled",
-   "got canceled",
-   "getting cancelled",
-   "getting canceled"
+   "cancel culture"
   ],
   "cat": "网络流行语",
   "tr": {
@@ -3211,15 +3333,50 @@
   "context": "",
   "ex": [
    {
-    "src": "That comedian got cancelled over an old joke.",
+    "src": "That comedian blames cancel culture for losing his tour.",
     "ref": {
-     "zh": "那个喜剧演员因为一个旧笑话被封杀了。"
+     "zh": "那个喜剧演员把巡演黄了怪到取消文化头上。"
     }
    },
    {
     "src": "People argue about cancel culture all the time.",
     "ref": {
      "zh": "大家总在争论取消文化。"
+    }
+   },
+   {
+    "src": "Cancel culture has gone way too far.",
+    "ref": {
+     "zh": "取消文化已经太过火了。"
+    }
+   }
+  ],
+  "neg": [
+   "My flight got cancelled because of the storm."
+  ]
+ },
+ {
+  "src": "en",
+  "adult": false,
+  "context": "\\b(online|internet|twitter|tweet|tweets|post|posted|posting|comedian|celebrity|influencer|streamer|youtuber|backlash|fans|joke|social media|tiktok)\\b",
+  "plain": "boycotted online for something they said or did",
+  "id": "en-p2-got-cancelled",
+  "forms": [
+   "got cancelled",
+   "got canceled",
+   "getting cancelled",
+   "getting canceled"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "被网暴封杀"
+  },
+  "exclude": "\\b(flight|flights|show|game|match|class|meeting|event|concert|order|plans?|trip|wedding|season|subscription|appointment|train|bus|card)\\b",
+  "ex": [
+   {
+    "src": "That comedian got cancelled over an old joke.",
+    "ref": {
+     "zh": "那个喜剧演员因为一个旧笑话被封杀了。"
     }
    },
    {
@@ -3271,6 +3428,10 @@
      "zh": "拿出证据来，不然我不信。"
     }
    }
+  ],
+  "exclude": "\\b(expense|expenses|refund|return|returns|reimburs\\w*|purchase|store|shop|tax|taxes|bought|paid|cashier|customs|accountant|audit)\\b",
+  "neg": [
+   "Show me the receipts for these expenses."
   ]
  },
  {
@@ -4072,12 +4233,7 @@
   "forms": [
    "fur baby",
    "fur babies",
-   "furbaby",
-   "dog mom",
-   "cat mom",
-   "dog dad",
-   "cat dad",
-   "plant parent"
+   "furbaby"
   ],
   "cat": "生活方式",
   "tr": {
@@ -4085,8 +4241,8 @@
   },
   "ok": {
    "zh": [
-    "宠物家长",
-    "铲屎官"
+    "毛小孩",
+    "宠物宝宝"
    ]
   },
   "plain": "pet treated like a child",
@@ -4099,15 +4255,77 @@
     }
    },
    {
+    "src": "She posts her fur babies every single day.",
+    "ref": {
+     "zh": "她天天发她家毛孩子。"
+    }
+   },
+   {
+    "src": "My furbaby hates the vet.",
+    "ref": {
+     "zh": "我家毛孩子最讨厌去看兽医。"
+    }
+   }
+  ]
+ },
+ {
+  "src": "en",
+  "adult": false,
+  "context": "",
+  "plain": "a pet owner who treats the pet like a child",
+  "id": "en-p2-pet-parent",
+  "forms": [
+   "dog mom",
+   "cat mom",
+   "dog dad",
+   "cat dad",
+   "dog mum",
+   "cat mum"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "铲屎官"
+  },
+  "ex": [
+   {
     "src": "She's a proud dog mom of two goldens.",
     "ref": {
      "zh": "她是两只金毛的骄傲铲屎官。"
     }
    },
    {
+    "src": "I'm a cat dad now, my life is fur and litter.",
+    "ref": {
+     "zh": "我现在是猫爸了，生活里全是猫毛和猫砂。"
+    }
+   }
+  ]
+ },
+ {
+  "src": "en",
+  "adult": false,
+  "context": "",
+  "plain": "someone who keeps lots of houseplants",
+  "id": "en-p2-plant-parent",
+  "forms": [
+   "plant parent",
+   "plant parents"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "养花人"
+  },
+  "ex": [
+   {
     "src": "I'm a plant parent with thirty plants.",
     "ref": {
-     "zh": "我养了三十盆植物，是个植物家长。"
+     "zh": "我是个养花人，养了三十盆。"
+    }
+   },
+   {
+    "src": "Plant parents know the pain of overwatering.",
+    "ref": {
+     "zh": "养花人都懂浇水浇多了的痛。"
     }
    }
   ]
@@ -4151,7 +4369,8 @@
      "zh": "说实话，两个人都赚钱又不要孩子，听起来挺不错。"
     }
    }
-  ]
+  ],
+  "exclude": "\\b(pickleball|paddles?|volleys?|kitchen line|dink shots?|at the net)\\b"
  },
  {
   "id": "en-p2-clean-girl",
@@ -4171,7 +4390,7 @@
    ]
   },
   "plain": "a minimal, polished natural look",
-  "context": "",
+  "context": "\\b(aesthetic|look|makeup|bun|hair|vibe|style|era|lip|gloss|skincare|outfit|trend|tiktok)\\b",
   "ex": [
    {
     "src": "Slick bun, gold hoops, lip oil, the clean girl look.",
@@ -4191,6 +4410,9 @@
      "zh": "清爽素颜妆其实比看起来费时间。"
     }
    }
+  ],
+  "neg": [
+   "She's been a clean girl for two years now, no drugs."
   ]
  },
  {
@@ -4211,7 +4433,7 @@
    ]
   },
   "plain": "a bold fur-and-gold glam style",
-  "context": "",
+  "context": "\\b(aesthetic|look|looks|style|vibe|vibes|fur|furs|coat|outfit|fashion|trend|trending|makeup|era|core|tiktok|going full)\\b",
   "ex": [
    {
     "src": "Fur coat, big hair, gold chains, she's going full mob wife.",
@@ -4231,6 +4453,9 @@
      "zh": "我可没胆子穿浮夸贵妇风。"
     }
    }
+  ],
+  "neg": [
+   "She was a mob wife who testified against her husband."
   ]
  },
  {
@@ -4316,8 +4541,7 @@
   "id": "en-p2-demure",
   "src": "en",
   "forms": [
-   "very demure",
-   "very cutesy"
+   "very demure"
   ],
   "cat": "网络流行语",
   "tr": {
@@ -4434,6 +4658,10 @@
      "zh": "天天犒劳自己，钱包都要撑不住了。"
     }
    }
+  ],
+  "exclude": "\\b(dogs?|cats?|puppy|kitty|pets?|horse|kids|for you|for the kids|trick or treat)\\b",
+  "neg": [
+   "Here's a little treat for the dog."
   ]
  },
  {
@@ -4445,11 +4673,12 @@
   ],
   "cat": "生活方式",
   "tr": {
-   "zh": "报复性消费"
+   "zh": "焦虑性消费"
   },
   "ok": {
    "zh": [
-    "焦虑性消费"
+    "末日式消费",
+    "焦虑消费"
    ]
   },
   "plain": "spending to cope with stress about the future",
@@ -4470,7 +4699,7 @@
    {
     "src": "A lot of young people admit to doom spending.",
     "ref": {
-     "zh": "很多年轻人承认自己在报复性消费。"
+     "zh": "很多年轻人承认自己在焦虑性消费。"
     }
    }
   ]
@@ -4523,7 +4752,7 @@
   ],
   "cat": "直播电商",
   "tr": {
-   "zh": "劝退式种草"
+   "zh": "拔草"
   },
   "ok": {
    "zh": [
@@ -4753,6 +4982,10 @@
      "zh": "那部剧里你最磕哪对？"
     }
    }
+  ],
+  "exclude": "\\b(code|codes|password|sms|verify|verification|bank|banking|login|log in|digits?|pin|expired|resend|phone number)\\b|\\b(enter|the|an|your) otp (sent|code|to|on)\\b|\\botp (sent|code|expires|expired)\\b",
+  "neg": [
+   "Please enter the OTP sent to your phone."
   ]
  },
  {
@@ -4761,8 +4994,7 @@
   "forms": [
    "comfort show",
    "comfort shows",
-   "comfort movie",
-   "comfort character"
+   "comfort movie"
   ],
   "cat": "娱乐追星",
   "tr": {
@@ -4836,6 +5068,10 @@
      "zh": "他说回头再跟进，结果再也没下文。"
     }
    }
+  ],
+  "exclude": "\\b(block|car|plane|helicopter|chopper|street|road|patrol|boat|chopper)\\b|\\bcircl(e|ed|ing) back (around )?(to|toward) (the|our) (car|house|camp|base|truck|entrance)\\b",
+  "neg": [
+   "Circle back around the block and park behind the van."
   ]
  },
  {
@@ -4918,7 +5154,8 @@
      "zh": "我现在情绪上没精力应付他。"
     }
    }
-  ]
+  ],
+  "exclude": "\\b(network|internet|wi-?fi|servers?|streaming|mbps|gbps|router|upload|download|satellite|isp|broadband)\\b"
  },
  {
   "id": "en-p2-move-the-needle",
@@ -4968,8 +5205,7 @@
    "ping me",
    "pinged me",
    "just ping",
-   "i'll ping you",
-   "ping him"
+   "i'll ping you"
   ],
   "cat": "职场",
   "tr": {
@@ -5002,7 +5238,8 @@
      "zh": "我在Slack上把链接发你。"
     }
    }
-  ]
+  ],
+  "exclude": "\\b(servers?|ip|sonar|gps|cell towers?|host|packets?|latency)\\b"
  },
  {
   "id": "en-p2-hard-stop",
@@ -5041,7 +5278,8 @@
      "zh": "抱歉，我得走了，回头看会议记录。"
     }
    }
-  ]
+  ],
+  "exclude": "\\b(came|come|comes|coming) to a hard stop\\b|\\b(brakes?|braking|skid\\w*|screech\\w*)\\b"
  },
  {
   "id": "en-p2-per-my-last-email",
@@ -5124,6 +5362,10 @@
      "zh": "客户回复了随时告诉我。"
     }
    }
+  ],
+  "exclude": "\\b(a|time|infinite|endless|feedback|closed)\\s+loop\\s+in\\b|(?<!\\bin )\\bthe\\s+loop\\s+in\\b",
+  "neg": [
+   "We're stuck in a time loop in this town."
   ]
  },
  {
@@ -5164,7 +5406,8 @@
      "zh": "我喜欢跟其他时区的人各自错峰办公沟通。"
     }
    }
-  ]
+  ],
+  "exclude": "\\b(code|functions?|await|api|javascript|python|server|callback|program|compile|query|io|browser|ajax|promises?|runtime|coroutines?)\\b"
  },
  {
   "id": "en-p2-slack-me",
@@ -5245,6 +5488,10 @@
      "zh": "今天开视频会开到虚脱了。"
     }
    }
+  ],
+  "exclude": "\\b(map|image|picture|photo|lens|view|shot|footage|satellite|frame)\\b|\\b(camera|screen)\\s+(zoomed|zooms)\\s+out\\b",
+  "neg": [
+   "The camera zoomed out to show the whole city."
   ]
  },
  {
@@ -5739,7 +5986,7 @@
   ],
   "cat": "职场",
   "tr": {
-   "zh": "内卷奋斗文化"
+   "zh": "拼命奋斗文化"
   },
   "ok": {
    "zh": [
@@ -5977,8 +6224,7 @@
   "id": "en-p2-diamond-hands",
   "src": "en",
   "forms": [
-   "diamond hands",
-   "paper hands"
+   "diamond hands"
   ],
   "cat": "科技AI",
   "tr": {
@@ -6000,15 +6246,45 @@
     }
    },
    {
-    "src": "Don't be paper hands, it'll bounce back.",
+    "src": "He held through the whole crash with diamond hands.",
     "ref": {
-     "zh": "别一跌就慌着卖，会涨回来的。"
+     "zh": "整个暴跌他都死拿着不卖，真是钻石手。"
     }
    },
    {
     "src": "I wish I'd had diamond hands back in 2020.",
     "ref": {
      "zh": "真希望我2020年那会儿能拿住。"
+    }
+   }
+  ]
+ },
+ {
+  "src": "en",
+  "adult": false,
+  "context": "",
+  "plain": "selling in a panic at the first drop",
+  "id": "en-p2-paper-hands",
+  "forms": [
+   "paper hands",
+   "paper-handed",
+   "paper handed"
+  ],
+  "cat": "科技AI",
+  "tr": {
+   "zh": "拿不住，一跌就卖"
+  },
+  "ex": [
+   {
+    "src": "Don't be paper hands, it'll bounce back.",
+    "ref": {
+     "zh": "别一跌就慌着卖，会涨回来的。"
+    }
+   },
+   {
+    "src": "He paper-handed his shares the day before it doubled.",
+    "ref": {
+     "zh": "他在翻倍前一天就拿不住卖掉了。"
     }
    }
   ]
@@ -6053,6 +6329,10 @@
      "zh": "听着太好的项目小心是跑路盘。"
     }
    }
+  ],
+  "exclude": "rug pulled (out )?(from )?under|rug pulled out",
+  "neg": [
+   "I felt like I'd had the rug pulled out from under me."
   ]
  },
  {
@@ -6072,7 +6352,7 @@
    ]
   },
   "plain": "price will rise hugely",
-  "context": "",
+  "context": "\\b(coin|coins|crypto|stock|stocks|price|prices|bitcoin|btc|doge|dogecoin|token|tokens|shares|portfolio|market|eth|nft|memecoin)\\b",
   "ex": [
    {
     "src": "Everyone online says this coin is going to the moon.",
@@ -6092,6 +6372,10 @@
      "zh": "股票这周涨疯了。"
     }
    }
+  ],
+  "neg": [
+   "I love you to the moon and back.",
+   "NASA wants to send astronauts to the moon again."
   ]
  },
  {
@@ -6221,9 +6505,7 @@
   "src": "en",
   "forms": [
    "prompt engineering",
-   "prompt engineer",
-   "write a prompt",
-   "better prompt"
+   "prompt engineer"
   ],
   "cat": "科技AI",
   "tr": {
@@ -6244,9 +6526,9 @@
     }
    },
    {
-    "src": "You need a better prompt if you want a good answer.",
+    "src": "Prompt engineering is basically knowing how to talk to AI.",
     "ref": {
-     "zh": "想要好答案，提示词得写好点。"
+     "zh": "提示词工程说白了就是会跟AI说话。"
     }
    },
    {
@@ -6415,6 +6697,10 @@
      "zh": "我刷了一下卡，但是没成功。"
     }
    }
+  ],
+  "exclude": "\\b(fbi|police|cops?|wire|wiretap|bug|bugged|listen\\w*|surveil\\w*|government|nsa|warrant|feds)\\b",
+  "neg": [
+   "The FBI can tap your phone if they get a warrant."
   ]
  },
  {
@@ -6467,7 +6753,7 @@
   ],
   "cat": "出行支付",
   "tr": {
-   "zh": "美国机场快速安检"
+   "zh": "美国快速安检通关"
   },
   "ok": {
    "zh": [
@@ -6820,7 +7106,8 @@
      "zh": "她在马拉松上跑出了个人最好成绩。"
     }
    }
-  ]
+  ],
+  "exclude": "\\bnew pr (campaign|team|firm|agency|person|guy|director|manager|strategy|stunt|disaster|nightmare|push)\\b|\\b(merge|merged|github|pull request|code review)\\b"
  },
  {
   "id": "en-p2-gains",
@@ -6841,7 +7128,7 @@
    ]
   },
   "plain": "muscle growth from training",
-  "context": "\\b(gym|lift|lifting|workout|protein|muscle|making|bro)\\b",
+  "context": "\\b(gym|lift|lifts|lifting|workout|workouts|protein|muscle|muscles|bro|bulk|bulking|bench|squat|deadlift)\\b",
   "ex": [
    {
     "src": "Check out my gains after three months of lifting.",
@@ -6863,7 +7150,8 @@
    }
   ],
   "neg": [
-   "The company reported big gains in the third quarter. => 公司第三季度利润大涨。"
+   "The company reported big gains in the third quarter. => 公司第三季度利润大涨。",
+   "The company is making big gains in market share."
   ]
  },
  {
@@ -6873,8 +7161,7 @@
    "bulking",
    "on a bulk",
    "bulk season",
-   "dirty bulk",
-   "on a cut"
+   "dirty bulk"
   ],
   "cat": "生活方式",
   "tr": {
@@ -6883,7 +7170,7 @@
   "ok": {
    "zh": [
     "增重增肌",
-    "减脂期"
+    "增肌"
    ]
   },
   "plain": "eating more to build muscle",
@@ -6902,9 +7189,42 @@
     }
    },
    {
+    "src": "Bulk season means pancakes every morning.",
+    "ref": {
+     "zh": "增肌季就是每天早上都吃松饼。"
+    }
+   }
+  ],
+  "neg": [
+   "Put some ointment on a cut so it doesn't get infected."
+  ]
+ },
+ {
+  "src": "en",
+  "adult": false,
+  "context": "\\b(diet|dieting|calories|calorie|dessert|carbs|carb|bulk|bulking|gym|protein|lean|weight|eat|eating|macros|abs|fat|shred|shredded)\\b",
+  "plain": "dieting to lose fat while keeping muscle",
+  "id": "en-p2-on-a-cut",
+  "forms": [
+   "on a cut",
+   "cutting phase"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "在减脂期"
+  },
+  "exclude": "\\b(bandage|band-aid|stitch|stitches|ointment|bleed|bleeding|blood|wound|infect\\w*|pressure|knife)\\b",
+  "ex": [
+   {
     "src": "I can't have dessert, I'm on a cut.",
     "ref": {
      "zh": "我不能吃甜点，在减脂期。"
+    }
+   },
+   {
+    "src": "I'm on a cut, so no carbs after six.",
+    "ref": {
+     "zh": "我在减脂期，六点以后不吃碳水。"
     }
    }
   ]
@@ -6928,7 +7248,7 @@
    ]
   },
   "plain": "easy steady cardio",
-  "context": "",
+  "context": "\\b(cardio|heart rate|hr|run|running|runs|training|workout|bike|cycling|endurance|fitness|aerobic|pace|jog|jogging)\\b",
   "ex": [
    {
     "src": "I do zone 2 cardio three times a week.",
@@ -6948,6 +7268,9 @@
      "zh": "健身博主都在讲二区有氧。"
     }
    }
+  ],
+  "neg": [
+   "Parking in zone 2 is free after six."
   ]
  },
  {
@@ -7037,9 +7360,7 @@
   "src": "en",
   "forms": [
    "sleepmaxxing",
-   "sleepmaxing",
-   "mouth taping",
-   "mouth tape"
+   "sleepmaxing"
   ],
   "cat": "生活方式",
   "tr": {
@@ -7047,7 +7368,6 @@
   },
   "ok": {
    "zh": [
-    "封嘴睡觉",
     "睡眠优化"
    ]
   },
@@ -7061,15 +7381,44 @@
     }
    },
    {
-    "src": "Does mouth taping actually stop snoring?",
+    "src": "Is sleepmaxxing just a fancy word for going to bed early?",
     "ref": {
-     "zh": "睡觉封嘴真的能止鼾吗？"
+     "zh": "极致睡眠优化是不是就是早睡的好听说法？"
     }
    },
    {
     "src": "I'm sleepmaxxing because I'm always tired.",
     "ref": {
      "zh": "我总觉得累，所以在拼命优化睡眠。"
+    }
+   }
+  ]
+ },
+ {
+  "src": "en",
+  "adult": false,
+  "context": "\\b(sleep|sleeping|night|bed|snor\\w*|breath\\w*|nose|nasal)\\b",
+  "plain": "taping your mouth shut to breathe through your nose while sleeping",
+  "id": "en-p2-mouth-taping",
+  "forms": [
+   "mouth taping",
+   "mouth tape"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "睡觉贴嘴贴"
+  },
+  "ex": [
+   {
+    "src": "Does mouth taping actually stop snoring?",
+    "ref": {
+     "zh": "睡觉贴嘴贴真的能止鼾吗？"
+    }
+   },
+   {
+    "src": "I tried mouth tape to sleep and woke up panicking.",
+    "ref": {
+     "zh": "我试了封嘴睡觉，结果半夜吓醒了。"
     }
    }
   ]
@@ -7636,7 +7985,8 @@
      "zh": "有空给我发消息，聚一下。"
     }
    }
-  ]
+  ],
+  "exclude": "\\b(satellite|systems?|servers?|network|computers?|cable|radio|signal|troops|forces|platoon|battalion|bravo team|alpha team)\\b"
  },
  {
   "id": "en-p2-kickback",
@@ -7680,8 +8030,10 @@
    }
   ],
   "neg": [
-   "The official was arrested for taking a kickback. => 那个官员因为收回扣被捕了。"
-  ]
+   "The official was arrested for taking a kickback. => 那个官员因为收回扣被捕了。",
+   "He'll come under investigation for taking a kickback."
+  ],
+  "exclude": "\\b(bribe|bribes|bribery|scandal|corrupt\\w*|officials?|contracts?|illegal|launder\\w*|investigat\\w*|gun|rifle|shotgun|recoil|engine|chainsaw)\\b|\\b(took|take|takes|taking|accept\\w*|receiv\\w*|demand\\w*|pa(y|id|ying)|got) (a |the )?kickbacks?\\b"
  },
  {
   "id": "en-p2-sesh",
@@ -7806,6 +8158,10 @@
      "zh": "小组作业最后总是我一个人带飞。"
     }
    }
+  ],
+  "exclude": "\\b(bus|plane|van|boat|ship|flight|train|truck|helicopter|jet|ferry|coach)\\b|carr(ied|ying) the team'",
+  "neg": [
+   "The bus carried the team to the stadium."
   ]
  },
  {
@@ -7813,9 +8169,7 @@
   "src": "en",
   "forms": [
    "nerfed",
-   "got nerfed",
-   "buffed",
-   "got buffed"
+   "got nerfed"
   ],
   "cat": "游戏",
   "tr": {
@@ -7824,7 +8178,7 @@
   "ok": {
    "zh": [
     "削弱",
-    "加强"
+    "被砍了"
    ]
   },
   "plain": "made weaker (or buffed: made stronger)",
@@ -7837,15 +8191,45 @@
     }
    },
    {
-    "src": "They buffed the sniper and now it's everywhere.",
+    "src": "They nerfed the sniper and now nobody uses it.",
     "ref": {
-     "zh": "他们加强了狙击枪，现在人人都在用。"
+     "zh": "他们把狙击枪削弱了，现在没人用了。"
     }
    },
    {
     "src": "The new bank rules basically nerfed my cashback.",
     "ref": {
      "zh": "银行新规定基本把我的返现砍没了。"
+    }
+   }
+  ]
+ },
+ {
+  "src": "en",
+  "adult": false,
+  "context": "\\b(game|update|patch|character|weapon|hero|champion|class|season|devs?|sniper|gun|skill|nerf|nerfed|meta|main)\\b",
+  "plain": "made stronger in a game update",
+  "id": "en-p2-buffed",
+  "forms": [
+   "buffed",
+   "got buffed"
+  ],
+  "cat": "游戏",
+  "tr": {
+   "zh": "被加强了"
+  },
+  "exclude": "\\b(floor|floors|nails|shoes|boots|leather|wax|polish\\w*|shine|scratch\\w*|paint|car|surface|silver)\\b",
+  "ex": [
+   {
+    "src": "They buffed the sniper in the last patch.",
+    "ref": {
+     "zh": "上个补丁把狙击枪加强了。"
+    }
+   },
+   {
+    "src": "My main finally got buffed in the new update!",
+    "ref": {
+     "zh": "我的本命角色新版本终于被加强了！"
     }
    }
   ]
@@ -7898,7 +8282,6 @@
   "src": "en",
   "forms": [
    "tryhard",
-   "try hard",
    "tryharding"
   ],
   "cat": "游戏",
@@ -7932,6 +8315,9 @@
      "zh": "排位赛里人人都在拼命。"
     }
    }
+  ],
+  "neg": [
+   "You didn't try hard enough."
   ]
  },
  {
@@ -8022,7 +8408,6 @@
   "forms": [
    "smurf account",
    "smurfing",
-   "smurfs",
    "smurfed"
   ],
   "cat": "游戏",
@@ -8055,6 +8440,10 @@
      "zh": "我们又被开小号的高手虐了。"
     }
    }
+  ],
+  "exclude": "\\b(money|cash|deposits?|launder\\w*|banks?|meth|pseudoephedrine|pharmac\\w*)\\b",
+  "neg": [
+   "My kids love watching The Smurfs."
   ]
  },
  {
@@ -8303,7 +8692,8 @@
      "zh": "他在赛季结束前拼命肝段位。"
     }
    }
-  ]
+  ],
+  "exclude": "\\b(coffee|beans|espresso|grinder|coarse|pepper|burr|grounds)\\b"
  },
  {
   "id": "en-p2-tiktok-live",
@@ -8315,7 +8705,7 @@
   ],
   "cat": "直播电商",
   "tr": {
-   "zh": "抖音海外版直播"
+   "zh": "TikTok直播"
   },
   "ok": {
    "zh": [
@@ -8352,8 +8742,7 @@
    "send gifts",
    "sending gifts",
    "sent gifts",
-   "gifting on live",
-   "tap the screen"
+   "gifting on live"
   ],
   "cat": "直播电商",
   "tr": {
@@ -8362,11 +8751,11 @@
   "ok": {
    "zh": [
     "给主播送礼物",
-    "点屏幕点赞"
+    "打赏"
    ]
   },
   "plain": "sending virtual gifts to a streamer",
-  "context": "\\b(live|stream|streamer|streamers|screen|likes)\\b",
+  "context": "\\b(live ?stream\\w*|stream|streams|streamer|streamers|streaming|on (her|his|my|their|the|your) live|on live|tiktok live|went live|going live)\\b",
   "ex": [
    {
     "src": "People keep sending gifts on her live, it's crazy.",
@@ -8375,9 +8764,9 @@
     }
    },
    {
-    "src": "Tap the screen to send likes, guys!",
+    "src": "She keeps sending gifts to that streamer every night.",
     "ref": {
-     "zh": "家人们点点屏幕点个赞！"
+     "zh": "她每晚都给那个主播刷礼物。"
     }
    },
    {
@@ -8386,6 +8775,9 @@
      "zh": "他给主播刷了一个五十美元的礼物。"
     }
    }
+  ],
+  "neg": [
+   "My grandparents live far away, so we send gifts by mail."
   ]
  },
  {
@@ -8491,7 +8883,7 @@
    ]
   },
   "plain": "the trendy girl everyone copies",
-  "context": "",
+  "context": "\\b(the|an?|new|next|ultimate|original|this year'?s|season'?s)\\s+it[- ](girl|bag)\\b",
   "ex": [
    {
     "src": "She's the it girl of the season, everyone copies her outfits.",
@@ -8511,6 +8903,9 @@
      "zh": "每年夏天TikTok都会冒出一个新的潮流女孩。"
     }
    }
+  ],
+  "neg": [
+   "Is it girl or boy?"
   ]
  },
  {
@@ -8598,9 +8993,7 @@
   "id": "en-p2-dynamic-pricing",
   "src": "en",
   "forms": [
-   "dynamic pricing",
-   "resale tickets",
-   "resale price"
+   "dynamic pricing"
   ],
   "cat": "娱乐追星",
   "tr": {
@@ -8608,8 +9001,7 @@
   },
   "ok": {
    "zh": [
-    "浮动票价",
-    "二手票价"
+    "浮动票价"
    ]
   },
   "plain": "ticket prices that rise with demand",
@@ -8622,9 +9014,9 @@
     }
    },
    {
-    "src": "Resale tickets are triple the price.",
+    "src": "Thanks to dynamic pricing, the same seat cost triple an hour later.",
     "ref": {
-     "zh": "二手票要贵三倍。"
+     "zh": "因为动态票价，同一个座位一小时后贵了三倍。"
     }
    },
    {
@@ -8714,6 +9106,10 @@
      "zh": "大家都说这个牌子走下坡路了。"
     }
    }
+  ],
+  "exclude": "\\b(fallen|fell) off (the|a|an|his|her|my|your|their|its|of|from)\\b",
+  "neg": [
+   "The wheel has fallen off the cart."
   ]
  }
 ]

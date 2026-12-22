@@ -20,8 +20,7 @@
   },
   "plain": "flirting skills",
   "asr": [
-   "riz",
-   "ris"
+   "riz"
   ],
   "context": "",
   "ex": [
@@ -199,9 +198,7 @@
   },
   "plain": "making someone doubt their own memory",
   "asr": [
-   "gas lighting",
-   "gas lit",
-   "gas light"
+   "gas lighting"
   ],
   "context": "",
   "ex": [
@@ -223,6 +220,10 @@
      "zh": "这就是在情感操控你，别让他这么对你。"
     }
    }
+  ],
+  "exclude": "\\b(by|the) gaslight\\b(?! me)|gaslight (era|lamps?|district|street)|gas ?lamps?",
+  "neg": [
+   "They read by gaslight in the old house."
   ]
  },
  {
@@ -246,7 +247,7 @@
    ]
   },
   "plain": "do amazingly well",
-  "context": "^(?!.*\\b(dragons?|monsters?|beasts?|vampires?|enemies|giants?)\\b)",
+  "context": "^(?!.*(\\b(dragons?|monsters?|beasts?|vampires?|enemy|enemies|giants?|foes?|swords?|blades?|battle|demons?|zombies?|thee|thou|thy|shall)\\b|\\bslay(s|ed|ing)? (him|them|us|thee|the (king|beast|enemy|knight))\\b))",
   "ex": [
    {
     "src": "You look amazing in that dress, slay!",
@@ -268,7 +269,8 @@
    }
   ],
   "neg": [
-   "In the game you have to slay the dragon to finish the level."
+   "In the game you have to slay the dragon to finish the level.",
+   "I will draw my sword and slay them all."
   ]
  },
  {
@@ -333,10 +335,7 @@
    ]
   },
   "plain": "really delicious",
-  "asr": [
-   "bussing",
-   "bus in"
-  ],
+  "asr": [],
   "context": "",
   "ex": [
    {
@@ -440,6 +439,11 @@
      "zh": "说实话，我对面试有点紧张。"
     }
    }
+  ],
+  "exclude": "\\b(a|an|the|very|pretty|quite|more|most|so|rather|fairly)\\s+low[- ]key\\b|\\b(keep|kept|keeping|stay|staying)\\s+(it|things|this)\\s+low[- ]key\\b|low[- ]key (wedding|lighting|affair|event|ceremony|party|demeanou?r|approach|style|guy|person)",
+  "neg": [
+   "We want a low-key wedding with just family.",
+   "Let's keep it low-key, okay?"
   ]
  },
  {
@@ -462,8 +466,7 @@
   },
   "plain": "sudden turn-off",
   "asr": [
-   "the ik",
-   "the ec"
+   "the ik"
   ],
   "context": "",
   "ex": [
@@ -762,9 +765,7 @@
    ]
   },
   "plain": "suspicious",
-  "asr": [
-   "suss"
-  ],
+  "asr": [],
   "context": "",
   "ex": [
    {
@@ -785,6 +786,10 @@
      "zh": "你今天怎么鬼鬼祟祟的？"
     }
    }
+  ],
+  "exclude": "\\bsus(s|sed)?\\s+(\\w+\\s+)?out\\b",
+  "neg": [
+   "Give me a minute to suss out the situation."
   ]
  },
  {
@@ -854,7 +859,7 @@
   "asr": [
    "g o a t"
   ],
-  "context": "\\b(is|was|'s|'re|are|real|absolute|literally|certified|undisputed|my) (the )?goat\\b|goated|goat (of all time|status|debate)|g\\.?o\\.?a\\.?t\\.",
+  "context": "\\b(is|was|(he|she|it|that|who|you|they|we)'s|'re|are|real|absolute|literally|certified|undisputed) (the )?goat\\b|goated|goat (of all time|status|debate)|g\\.o\\.a\\.t",
   "ex": [
    {
     "src": "Messi is the GOAT, no debate.",
@@ -876,7 +881,10 @@
    }
   ],
   "neg": [
-   "The goat ate all the flowers in the garden."
+   "The goat ate all the flowers in the garden.",
+   "I am milking my goat.",
+   "That really got Tom's goat.",
+   "Look, that's a goat, not a sheep."
   ]
  },
  {
@@ -899,7 +907,7 @@
    ]
   },
   "plain": "it looks like / it feels like",
-  "context": "it'?s giving(?!\\s+(me|you|us|him|her|them|off|back|away|up|out|in|birth|a|an|the|my|your|his|its|our|their|some|people|everyone|everybody|money|food)\\b)",
+  "context": "it'?s giving(?!\\s+(me|you|us|him|her|them|off|back|away|up|out|in|birth|a|an|the|my|your|his|its|our|their|some|people|everyone|everybody|money|food|way|rise|trouble|light|hope|problems|signals|orders)\\b)",
   "ex": [
    {
     "src": "That outfit? It's giving rich mom.",
@@ -1376,7 +1384,7 @@
    ]
   },
   "plain": "shopping purchases shown off",
-  "context": "(shopping|clothes|clothing|grocery|try-on|try on|thrift|shein|target|amazon|zara|costco|sephora|makeup|skincare|haul video|my haul|a haul|huge haul|massive haul)",
+  "context": "\\b(shopping|clothes|clothing|grocery|try-?on|thrift|shein|target|amazon|zara|costco|sephora|makeup|skincare|temu|mall|sale)\\s+hauls?\\b|\\bhauls? video|\\b(my|her|his|your) (\\w+ )?hauls?\\b(?! (it|them|this|that|the|him|her|ass))",
   "ex": [
    {
     "src": "I just did a huge Target haul.",
@@ -1398,7 +1406,8 @@
    }
   ],
   "neg": [
-   "We had to haul the couch up three flights of stairs."
+   "We had to haul the couch up three flights of stairs.",
+   "The thieves made off with quite a haul."
   ]
  },
  {
@@ -1551,7 +1560,7 @@
    ]
   },
   "plain": "officially showing a relationship online",
-  "context": "\\b(boyfriend|girlfriend|bf|gf|partner|relationship|dating|insta|instagram|post|him|her|couple|face|photo|they)\\b",
+  "context": "\\b(boyfriend|girlfriend|bf|gf|partner|relationship|dating|insta|instagram|him|her|couple|photo|together)\\b",
   "ex": [
    {
     "src": "They finally hard launched on Instagram.",
@@ -1573,7 +1582,8 @@
    }
   ],
   "neg": [
-   "The game had a hard launch date of March first."
+   "The game had a hard launch date of March first.",
+   "They pushed the hard launch to next month."
   ]
  },
  {
@@ -1646,7 +1656,7 @@
    "a i slop",
    "ai slap"
   ],
-  "context": "\\b(ai|a\\.i\\.|a i|online|internet|feed|chatgpt|generated|youtube|facebook|tiktok|videos?|pictures?|images?|posts?)\\b",
+  "context": "\\b(ai|a\\.i\\.|a i|online|internet|(my|your|the) feeds?|chatgpt|generated|youtube|facebook|tiktok|videos?|pictures?|images?|posts?)\\b",
   "ex": [
    {
     "src": "My feed is full of AI slop now.",
@@ -1668,7 +1678,8 @@
    }
   ],
   "neg": [
-   "The pig ate the slop in the bucket."
+   "The pig ate the slop in the bucket.",
+   "Go feed the slop to the pigs."
   ]
  },
  {
@@ -1859,7 +1870,7 @@
    ]
   },
   "plain": "part office, part home work",
-  "context": "\\b(work|working|job|schedule|office|remote|role|position|days? in)\\b",
+  "context": "hybrid (work|working|schedule|job|role|position|model|setup|arrangement)|(remote|office|in-person|onsite)( or |/|, )hybrid|hybrid( or |/|, )(remote|office|in-person|onsite)|(days? in the office)",
   "ex": [
    {
     "src": "We're on a hybrid schedule, three days in the office.",
@@ -1881,7 +1892,8 @@
    }
   ],
   "neg": [
-   "My car is a hybrid, so it saves a lot of gas."
+   "My car is a hybrid, so it saves a lot of gas.",
+   "My hybrid gets me to work on one tank of gas."
   ]
  },
  {
@@ -1895,7 +1907,7 @@
   ],
   "cat": "平台品牌",
   "tr": {
-   "zh": "点外卖"
+   "zh": "DoorDash外卖"
   },
   "ok": {
    "zh": [
@@ -1906,7 +1918,6 @@
   },
   "plain": "order food delivery",
   "asr": [
-   "door dash",
    "door-dash"
   ],
   "context": "",
@@ -1973,8 +1984,10 @@
    }
   ],
   "neg": [
-   "I ordered Uber Eats for lunch."
-  ]
+   "I ordered Uber Eats for lunch.",
+   "Her uber-rich parents bought her a house."
+  ],
+  "exclude": "\\buber[- ](rich|cool|wealthy|popular|famous|nerd|geek|fan|fans|talented|smart|cute|hot|chic|expensive|important)\\b|übermensch|\\buber ?eats\\b"
  },
  {
   "id": "en-venmo",
@@ -2040,10 +2053,7 @@
    ]
   },
   "plain": "bank transfer app",
-  "asr": [
-   "zell",
-   "zel"
-  ],
+  "asr": [],
   "context": "",
   "ex": [
    {
@@ -2200,6 +2210,10 @@
      "zh": "电动车用起来便宜多了。"
     }
    }
+  ],
+  "exclude": "\\b(hey|oh|hi|thanks|sorry|dear|okay|ok|bye|night|morning),?\\s+ev\\b|[+-]\\s?\\d(\\.\\d)?\\s?ev\\b|exposure",
+  "neg": [
+   "Hey Ev, come here for a second."
   ]
  },
  {
@@ -2265,7 +2279,7 @@
    ]
   },
   "plain": "watching many episodes at once",
-  "context": "^(?!.*\\bbinged? (on|eat|eating|drink|drinking)\\b)",
+  "context": "^(?!.*(\\bbinged? (on|eat|eating|drink|drinking|and purged?)\\b|\\bpurg|\\b(food|ate|sugar|alcohol|cookies|candy|eating disorder)\\b))",
   "ex": [
    {
     "src": "I binge-watched the whole season in one night.",
@@ -2287,7 +2301,8 @@
    }
   ],
   "neg": [
-   "I binged on chips last night."
+   "I binged on chips last night.",
+   "She binged and purged for years."
   ]
  },
  {
@@ -2470,7 +2485,6 @@
   "src": "en",
   "forms": [
    "spill the tea",
-   "spill tea",
    "spilling the tea",
    "spilled the tea",
    "what's the tea"
@@ -2507,6 +2521,10 @@
      "zh": "有什么瓜？他们为啥吵架？"
     }
    }
+  ],
+  "exclude": "\\bspill(ed|ing|s)? (the |my |your |hot )?tea (on|all over|everywhere|onto|into|across)\\b|\\b(cup|pot|mug|kettle|saucer)\\b",
+  "neg": [
+   "Careful, don't spill the tea on the carpet."
   ]
  },
  {
@@ -2516,7 +2534,7 @@
    "throw shade",
    "throwing shade",
    "threw shade",
-   "shade at"
+   "throws shade"
   ],
   "cat": "网络流行语",
   "tr": {
@@ -2552,7 +2570,8 @@
    }
   ],
   "neg": [
-   "The trees throw shade on the patio in the afternoon."
+   "The trees throw shade on the patio in the afternoon.",
+   "Let's sit in the shade at the back of the park."
   ]
  },
  {
@@ -2576,7 +2595,7 @@
    ]
   },
   "plain": "show off",
-  "context": "flex(ing|ed)? (on|about)\\b|weird flex|\\b(a|the|big|huge|such a|not a) flex\\b|\\bflexing\\b|flexed (his|her|their) (new|money|car|watch|bag)",
+  "context": "flex(ing|ed)? (on|about)\\b|weird flex|\\b(a|the|big|huge|such a|not a) flex\\b|flex(ing|ed)? (his|her|their|my|your) (new |designer |)(money|cash|car|watch|bag|rolex|chain|wealth|clothes|outfit|house|followers)",
   "ex": [
    {
     "src": "He's always flexing his new car.",
@@ -2599,7 +2618,8 @@
   ],
   "neg": [
    "Can you flex your arm for me?",
-   "I have flex time at work."
+   "I have flex time at work.",
+   "Keep flexing your foot slowly."
   ]
  },
  {
@@ -2685,7 +2705,42 @@
      "zh": "今天派对上每个人都穿得太到位了。"
     }
    }
+  ],
+  "exclude": "\\b(didn't|did not|don't|do not|doesn't|does not|never|not|didnt|dont|doesnt)\\s+(\\w+\\s+)?understand\\b|\\b(did|do|does|have|has)\\s+(you|they|he|she|we|everyone)\\s+understand(ood)?\\b|misunderstood",
+  "neg": [
+   "Did you understand the assignment, or do you need me to explain it again?"
   ]
+ },
+ {
+  "id": "en-understood-the-assignment-neg",
+  "src": "en",
+  "forms": [
+   "didn't understand the assignment",
+   "did not understand the assignment",
+   "doesn't understand the assignment",
+   "don't understand the assignment"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "完全没get到点"
+  },
+  "plain": "got it completely wrong",
+  "context": "",
+  "ex": [
+   {
+    "src": "He showed up to the wedding in shorts. He didn't understand the assignment.",
+    "ref": {
+     "zh": "他穿短裤来参加婚礼，完全没get到点。"
+    }
+   },
+   {
+    "src": "The new season doesn't understand the assignment at all.",
+    "ref": {
+     "zh": "新一季完全没搞懂观众要什么。"
+    }
+   }
+  ],
+  "adult": false
  },
  {
   "id": "en-caught-in-4k",
@@ -2818,6 +2873,10 @@
      "zh": "看下私信，我给你发了东西。"
     }
    }
+  ],
+  "exclude": "dungeon|\\bd&d\\b|\\bdnd\\b|\\bdice\\b|deutsche ?marks?|\\bd-?marks?\\b|\\d+\\s?dm\\b",
+  "neg": [
+   "Our DM rolled the dice and the dungeon collapsed."
   ]
  },
  {
@@ -2840,7 +2899,6 @@
   },
   "plain": "read the message but didn't reply",
   "asr": [
-   "left on red",
    "left me on red"
   ],
   "context": "",
@@ -2884,10 +2942,7 @@
    ]
   },
   "plain": "video call",
-  "asr": [
-   "face time",
-   "face timed"
-  ],
+  "asr": [],
   "context": "",
   "ex": [
    {
@@ -2933,7 +2988,7 @@
   "asr": [
    "clout chase in"
   ],
-  "context": "",
+  "context": "clout[- ]?chas|chas\\w* (the )?clout|for (the )?clout|\\b(tiktok|instagram|insta|online|followers|views|internet|youtube|influencers?|posts?|video|prank)\\b",
   "ex": [
    {
     "src": "He's only doing it for the clout.",
@@ -2953,6 +3008,9 @@
      "zh": "那个恶作剧纯粹是为了流量。"
     }
    }
+  ],
+  "neg": [
+   "My father has a lot of clout at city hall."
   ]
  },
  {
@@ -3082,6 +3140,11 @@
      "zh": "主播靠打赏赚钱。"
     }
    }
+  ],
+  "exclude": "\\b(balloons?|confetti|decorations?|decorate|crepe|ribbons?)\\b|paper streamers?|\\bhang(ing)? (up )?(the |some |these |those )?streamers\\b|streamers? (hanging|hung)\\b|\\bhung (up )?(the )?streamers\\b",
+  "neg": [
+   "Help me hang the streamers and balloons.",
+   "We hung streamers all over the gym."
   ]
  },
  {
@@ -3241,7 +3304,7 @@
    ]
   },
   "plain": "AI making things up",
-  "context": "\\b(ai|a\\.i\\.|chatgpt|gpt|models?|chatbots?|bot|llms?|claude|gemini|copilot|deepseek)\\b",
+  "context": "\\b(ai|a\\.i\\.|chatgpt|gpt|chatbots?|llms?|claude|gemini|copilot|deepseek|(language|these|ai|its|the) models)\\b",
   "ex": [
    {
     "src": "Don't trust it blindly, ChatGPT hallucinates sometimes.",
@@ -3263,7 +3326,8 @@
    }
   ],
   "neg": [
-   "He had a high fever and started hallucinating."
+   "He had a high fever and started hallucinating.",
+   "The model was hallucinating after the party."
   ]
  },
  {
@@ -3311,6 +3375,10 @@
      "zh": "大模型做数学还是会出错。"
     }
    }
+  ],
+  "exclude": "\\b(law|laws|degree|harvard|yale|jd|j\\.d\\.|bar exam|master'?s|graduated?)\\b",
+  "neg": [
+   "She has an LLM from Harvard Law."
   ]
  },
  {
@@ -3382,8 +3450,7 @@
   "plain": "Instagram",
   "asr": [
    "i g",
-   "insta gram",
-   "instagram"
+   "insta gram"
   ],
   "context": "",
   "ex": [
@@ -3405,6 +3472,10 @@
      "zh": "拍张照发Ins。"
     }
    }
+  ],
+  "exclude": "\\bthe gram (of|and|is|per|was)\\b|\\b(kilos?|ounces?|grams|weigh\\w*|cocaine|coke|heroin|meth|inspector general|ig'?s report|office of the ig)\\b",
+  "neg": [
+   "The gram and the kilo are units of weight."
   ]
  },
  {
@@ -3547,12 +3618,11 @@
    "ozempic",
    "wegovy",
    "GLP-1",
-   "GLP-1s",
-   "mounjaro"
+   "GLP-1s"
   ],
   "cat": "生活方式",
   "tr": {
-   "zh": "司美格鲁肽"
+   "zh": "减肥针"
   },
   "ok": {
    "zh": [
@@ -3568,7 +3638,6 @@
    "ozempik",
    "glp one",
    "g l p one",
-   "mount jaro",
    "we go v"
   ],
   "context": "",
@@ -3594,6 +3663,38 @@
   ]
  },
  {
+  "id": "en-mounjaro",
+  "src": "en",
+  "forms": [
+   "mounjaro",
+   "zepbound"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "替尔泊肽"
+  },
+  "plain": "tirzepatide weight-loss injection",
+  "asr": [
+   "mount jaro"
+  ],
+  "context": "",
+  "ex": [
+   {
+    "src": "She switched from Ozempic to Mounjaro.",
+    "ref": {
+     "zh": "她从司美格鲁肽换成了替尔泊肽。"
+    }
+   },
+   {
+    "src": "Mounjaro is so expensive without insurance.",
+    "ref": {
+     "zh": "没保险的话替尔泊肽贵得要死。"
+    }
+   }
+  ],
+  "adult": false
+ },
+ {
   "id": "en-pickleball",
   "src": "en",
   "forms": [
@@ -3611,8 +3712,7 @@
   },
   "plain": "paddle sport",
   "asr": [
-   "pickle bowl",
-   "pick a ball"
+   "pickle bowl"
   ],
   "context": "",
   "ex": [
@@ -3675,6 +3775,10 @@
      "zh": "这家的珍珠奶茶是城里最好喝的。"
     }
    }
+  ],
+  "exclude": "boba fett|\\bfett\\b|mandalorian|bounty hunter",
+  "neg": [
+   "Boba Fett is the best bounty hunter in the galaxy."
   ]
  },
  {
@@ -3695,7 +3799,7 @@
    ]
   },
   "plain": "classic wealthy style",
-  "context": "(aesthetic|style|look|outfit|outfits|vibe|vibes|fashion|dress|wear|clothes|core|so old money)",
+  "context": "\\b(aesthetic|style|look|outfits?|vibes?|fashion|dress(ed|es)?|clothes|core|so old money)\\b|old[- ]money(core| aesthetic)",
   "ex": [
    {
     "src": "I'm really into the old money look right now.",
@@ -3717,7 +3821,8 @@
    }
   ],
   "neg": [
-   "His family is old money from Boston."
+   "His family is old money from Boston.",
+   "They're old money, I swear."
   ]
  },
  {
@@ -3874,7 +3979,7 @@
    "doop",
    "dupe's"
   ],
-  "context": "",
+  "context": "\\bdupes? (for|of)\\b|\\b(cheap|cheaper|good|great|perfect|best|amazon|walmart|target|drugstore|tiktok|designer|budget)\\s+dupes?\\b",
   "ex": [
    {
     "src": "This lipstick is a dupe for the Dior one.",
@@ -3894,6 +3999,10 @@
      "zh": "有更便宜的平替吗？"
     }
    }
+  ],
+  "neg": [
+   "Don't let those con men dupe you.",
+   "He was just a dupe in their scheme."
   ]
  },
  {
@@ -4124,8 +4233,10 @@
    }
   ],
   "neg": [
-   "Turn left on W 42nd Street."
-  ]
+   "Turn left on W 42nd Street.",
+   "Did you fill out a W-2 yet?"
+  ],
+  "exclude": "\\bw-?\\d|with a w\\b|letter w\\b|capital w"
  },
  {
   "id": "en-l",
@@ -4175,8 +4286,10 @@
    }
   ],
   "neg": [
-   "My shirt size is L."
-  ]
+   "My shirt size is L.",
+   "We took the L downtown to see the show."
+  ],
+  "exclude": "\\bl (train|line|stop|station|platform|downtown|uptown|home|to)\\b|\\bthe l (at|from)\\b|big l (the rapper|'s)"
  },
  {
   "id": "en-vibes",
@@ -4269,8 +4382,11 @@
   ],
   "neg": [
    "I'm dead tired after work.",
-   "I'm screaming at the kids to come inside."
-  ]
+   "I'm screaming at the kids to come inside.",
+   "If my dad finds out, I'm dead.",
+   "I'll sleep when I'm dead."
+  ],
+  "exclude": "\\b(if|when|once|until|unless|otherwise)\\b.*\\bi'?m dead\\b|\\bi'?m dead (meat|man|serious|tired|on|if)\\b|\\b(finds? out|catches? (me|us)|kill)\\b|\\bi'?m screaming (at|for|because|and)\\b|\\b(alive|ghost|heaven)\\b"
  },
  {
   "id": "en-bruh",
@@ -4531,6 +4647,10 @@
      "zh": "那些便宜货广告大多是无货源店铺。"
     }
    }
+  ],
+  "exclude": "\\b(marines?|troops|soldiers|pilots?|orbit\\w*|aboard|hangar|squad|planet|crash\\w*)\\b",
+  "neg": [
+   "Get the marines back aboard the dropship."
   ]
  },
  {
@@ -4550,8 +4670,6 @@
   },
   "plain": "online fast-fashion store",
   "asr": [
-   "she in",
-   "sheen",
    "shean"
   ],
   "context": "",
@@ -4822,8 +4940,10 @@
    }
   ],
   "neg": [
-   "The smoke triggered the fire alarm."
-  ]
+   "The smoke triggered the fire alarm.",
+   "The bomb was triggered remotely."
+  ],
+  "exclude": "\\b(bombs?|alarms?|explosions?|explosives?|device|detonat\\w*|traps?|landmines?|sensors?|switch|seizures?|avalanche|remotely|automatically|allergic reaction)\\b"
  },
  {
   "id": "en-manifesting",
@@ -5004,6 +5124,11 @@
      "zh": "她周一之前都不在。"
     }
    }
+  ],
+  "exclude": "\\b(voted|forced|edged|kicked|driven|removed|thrown|run|hounded|pushed|ousted|swept|booted|stay|keep|kept)\\s+(him|her|them|\\w+\\s+)?out of office\\b|out of office (gossip|politics|supplies|drama)|\\bin and out of office\\b",
+  "neg": [
+   "He was voted out of office last year.",
+   "Stay out of office gossip."
   ]
  },
  {
@@ -5048,6 +5173,10 @@
      "zh": "我们周五下班前把这个搞定。"
     }
    }
+  ],
+  "exclude": "\\beod (team|tech|techs|unit|squad|guys?|robot|suit)\\b|\\b(bomb|ied|explosives?|ordnance|disposal|defuse)\\b",
+  "neg": [
+   "Call the EOD team, there's a bomb under the car."
   ]
  },
  {
@@ -5091,6 +5220,10 @@
      "zh": "我还剩五天年假。"
     }
    }
+  ],
+  "exclude": "\\bpto (meetings?|moms?|president|board|bake sale|fundraiser|members?)\\b|parent[- ]teacher|\\b(school|class)('s)? pto\\b|tractor|power take-?off",
+  "neg": [
+   "She's the PTO president at my son's school."
   ]
  },
  {
@@ -5198,7 +5331,7 @@
    ]
   },
   "plain": "start a livestream",
-  "context": "\\b(tiktok|instagram|insta|ig|youtube|twitch|stream|streaming|livestream|followers|viewers|people joined|notifications?|chat|on)\\b",
+  "context": "\\b(tiktok|instagram|insta|ig|youtube|twitch|facebook|kick|stream|streaming|livestream|followers|viewers|people joined|notifications?|fans)\\b",
   "ex": [
    {
     "src": "I'm going live on TikTok at eight tonight.",
@@ -5220,7 +5353,8 @@
    }
   ],
   "neg": [
-   "The new system will go live next month."
+   "The new system will go live next month.",
+   "The new website will go live on Monday."
   ]
  },
  {
@@ -5271,12 +5405,14 @@
   ],
   "cat": "网络流行语",
   "tr": {
-   "zh": "第一视角"
+   "zh": "视角"
   },
   "ok": {
    "zh": [
-    "视角",
-    "代入视角"
+    "第一视角",
+    "代入视角",
+    "角度",
+    "在我看来"
    ]
   },
   "plain": "point of view",
@@ -5355,7 +5491,6 @@
   "src": "en",
   "forms": [
    "gen z",
-   "gen zers",
    "zoomer",
    "zoomers",
    "gen zer",
@@ -5421,8 +5556,7 @@
   },
   "plain": "acting robotic with no own thoughts",
   "asr": [
-   "n p c behavior",
-   "n p c"
+   "n p c behavior"
   ],
   "context": "",
   "ex": [
@@ -5552,7 +5686,7 @@
    ]
   },
   "plain": "drinking before going out",
-  "context": "^(?!.*\\b(show|analysis|coverage|interview|warm-?up)\\b)",
+  "context": "^(?!.*\\b(show|analysis|coverage|interview|warm-?ups?|speech|meal|ritual|routine|locker|coach|huddle|press conference)\\b)",
   "ex": [
    {
     "src": "Let's pregame at my place before the club.",
@@ -5639,7 +5773,7 @@
    ]
   },
   "plain": "short meeting",
-  "context": "^(?!.*\\b(phone|files?|devices?|cloud|calendar|icloud|data|contacts|bluetooth)\\b)",
+  "context": "^(?!.*\\b(phone|files?|devices?|cloud|calendar|icloud|data|contacts|bluetooth|audio|sound|footage|lips|music|beats?|watches)\\b)",
   "ex": [
    {
     "src": "Can we do a quick sync before the meeting?",
@@ -5661,7 +5795,8 @@
    }
   ],
   "neg": [
-   "My phone won't sync with my laptop."
+   "My phone won't sync with my laptop.",
+   "The audio doesn't sync up with the footage."
   ]
  },
  {
@@ -5846,10 +5981,7 @@
   "forms": [
    "tuanbo",
    "tuan bo",
-   "tuanbowl",
-   "tuan bowl",
-   "tuanbos",
-   "tuan bowls"
+   "tuanbos"
   ],
   "cat": "直播电商",
   "tr": {
@@ -5877,11 +6009,16 @@
     }
    },
    {
-    "src": "The tuan bowl last night had like eight girls dancing.",
+    "src": "The tuanbo last night had like eight girls dancing.",
     "ref": {
      "zh": "昨晚那个团播有差不多八个女生在跳舞。"
     }
    }
+  ],
+  "asr": [
+   "tuanbowl",
+   "tuan bowl",
+   "tuan bowls"
   ]
  }
 ]

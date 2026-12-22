@@ -12,7 +12,7 @@
    "vi": "nội dung gợi cảm câu view",
    "th": "ล่อแหลม",
    "lo": "ລໍ່ແຫຼມ",
-   "ja": "際どいエロ",
+   "ja": "エロ寄りの際どい系",
    "ko": "아슬아슬한 수위"
   },
   "plain": "打色情擦边球",
@@ -43,6 +43,11 @@
      "en": "This photo's a bit too racy, isn't it? Not right for your Moments."
     }
    }
+  ],
+  "exclude": "擦边球|擦边而过|擦边过去|擦边及格|擦边(通过|过关|进|入围|上线)|擦着边|车身",
+  "neg": [
+   "这次考试他擦边及格。",
+   "这家公司一直在打政策的擦边球。"
   ]
  },
  {
@@ -100,9 +105,9 @@
   ],
   "cat": "网络流行语",
   "tr": {
-   "en": "get dirty",
-   "vi": "nghĩ bậy",
-   "th": "ทะลึ่ง",
+   "en": "get pervy",
+   "vi": "nói chuyện đen tối",
+   "th": "คุยเรื่องลามก",
    "lo": "ເວົ້າເລື່ອງລາມົກ",
    "ja": "エロいこと",
    "ko": "야한 짓"
@@ -119,7 +124,7 @@
    {
     "src": "你们俩又在群里搞黄色是吧？",
     "ref": {
-     "en": "You two are getting dirty in the group chat again, huh?"
+     "en": "You two are getting pervy in the group chat again, huh?"
     }
    },
    {
@@ -131,7 +136,7 @@
    {
     "src": "他一喝多就开始搞黄色。",
     "ref": {
-     "en": "Once he's had a few drinks he starts getting dirty."
+     "en": "Once he's had a few drinks he starts getting pervy."
     }
    }
   ]
@@ -153,7 +158,7 @@
    "ko": "야한 링크 공유"
   },
   "plain": "分享黄色资源",
-  "context": "群|资源|链接|车牌|老司机|网盘|种子|片子|黄",
+  "context": "资源|链接|车牌|老司机|网盘|种子|番号|福利|磁力|黄(片|图|色资源)|封号",
   "ex": [
    {
     "src": "老司机又在群里发车了，快上车。",
@@ -175,8 +180,10 @@
    }
   ],
   "neg": [
-   "末班车十点发车。"
-  ]
+   "末班车十点发车。",
+   "群里说明天早上八点大巴发车。"
+  ],
+  "exclude": "车牌号|班车|大巴|客车|列车|高铁|火车|站台|乘客|检票"
  },
  {
   "id": "zh-a-baipiao",
@@ -359,7 +366,7 @@
   ],
   "cat": "生活方式",
   "tr": {
-   "en": "man-killer",
+   "en": "man-magnet",
    "vi": "đốn tim con trai",
    "th": "ตกผู้ชาย",
    "lo": "ດຶງດູດຜູ້ຊາຍ",
@@ -378,7 +385,7 @@
    {
     "src": "这支口红是斩男色，约会必备。",
     "ref": {
-     "en": "This lipstick is a man-killer shade, a must for dates."
+     "en": "This lipstick is a man-magnet shade, a must for dates."
     }
    },
    {
@@ -439,6 +446,12 @@
      "en": "The second he saw that pic he got all horny."
     }
    }
+  ],
+  "exclude": "形形色色|色色俱全|各色色|颜色色|色色(号|块|彩|调|系|差|卡|值|素|温|域|斑)|(吃|尝|喝|味道|口感|嘴里|舌头|眼睛|眼|柿子|干)[^，。！？]{0,4}涩涩|涩涩的(味|感|口)",
+  "neg": [
+   "在火车上你会遇到形形色色的人。",
+   "这柿子没熟，吃起来涩涩的。",
+   "这支口红是豆沙红色色号。"
   ]
  },
  {
@@ -450,7 +463,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "en": "female player",
+   "en": "maneater",
    "vi": "gái bắt cá nhiều tay",
    "th": "สาวเจ้าชู้",
    "lo": "ສາວເຈົ້າຊູ້",
@@ -469,7 +482,7 @@
    {
     "src": "她就是个海后，同时吊着五六个男的。",
     "ref": {
-     "en": "She's a total female player, stringing along five or six guys at once."
+     "en": "She's a total maneater, stringing along five or six guys at once."
     }
    },
    {
@@ -481,7 +494,7 @@
    {
     "src": "海王遇上海后，谁玩谁还不一定。",
     "ref": {
-     "en": "A player meets a female player, who knows who's playing who."
+     "en": "When a player meets a maneater, who knows who's playing who."
     }
    }
   ]
@@ -570,6 +583,11 @@
      "en": "He's got thousands of lewd pics saved in his favorites."
     }
    }
+  ],
+  "exclude": "彩色图|颜色图|底色图|配色图|肤色图|变色图|特色图|色图(标|案|像|层|表|例|形|谱|纸|鉴|卡)",
+  "neg": [
+   "这本书里全是彩色图片。",
+   "点一下右上角那个绿色图标。"
   ]
  },
  {
@@ -595,7 +613,7 @@
     "video code"
    ]
   },
-  "context": "求车牌|车牌号?(呢|发|给|多少|来)|老司机|女优|片|番号",
+  "context": "求车牌|老司机|女优|番号|黄片|片子|成人片|\\bav\\b|车牌(发我|呢)|回家看",
   "ex": [
    {
     "src": "这个女优好正，老司机求车牌！",
@@ -611,7 +629,9 @@
    }
   ],
   "neg": [
-   "停车场要登记车牌号。"
+   "停车场要登记车牌号。",
+   "你车牌多少？我在门口登记一下。",
+   "把车牌拍张照片发给我。"
   ],
   "exclude": "车牌号|车牌照|车牌尾号|摇车牌|上车牌|京牌|沪牌"
  },
@@ -658,6 +678,10 @@
      "en": "What's the code for this one?"
     }
    }
+  ],
+  "exclude": "部队|军队|军区|解放军|红军|八路军|新四军|[0-9一二三四五六七八九十百]+(师|团|营|连)|连队|编制|撤销番号|番号被撤|战士|首长|野战",
+  "neg": [
+   "这支部队的番号被撤销了。"
   ]
  },
  {
@@ -722,7 +746,7 @@
    "ko": "호빠 선수"
   },
   "plain": "陪酒的帅哥",
-  "context": "会所|点|夜店|酒吧|喝酒|陪|卡座|开台",
+  "context": "会所|点了?(个|几个|两个)?男模|夜店|酒吧|喝酒|陪|卡座|开台",
   "ex": [
    {
     "src": "她们几个姐妹去会所点男模了。",
@@ -846,7 +870,7 @@
   "cat": "娱乐追星",
   "tr": {
    "en": "explicit",
-   "vi": "táo bạo",
+   "vi": "táo bạo 18+",
    "th": "วาบหวิว",
    "lo": "ວາບຫວິວ",
    "ja": "過激",
@@ -879,6 +903,10 @@
      "en": "Want to try something more daring tonight?"
     }
    }
+  ],
+  "exclude": "大尺度(结构|空间|改革|调整|地图|降水|数据|范围|区域|变化|规划|天气|环流)|宇宙|气候",
+  "neg": [
+   "宇宙大尺度结构的研究取得了新进展。"
   ]
  },
  {
@@ -1001,6 +1029,10 @@
      "en": "This top shows too much cleavage, change into something else."
     }
    }
+  ],
+  "exclude": "手相|掌纹|手掌|手心|算命|生命线|感情线|智慧线",
+  "neg": [
+   "算命的说我手上的事业线很长。"
   ]
  },
  {
@@ -1073,7 +1105,7 @@
     "got pregnant by accident"
    ]
   },
-  "context": "怀|验孕|大姨妈|例假|套|两道杠|月经|没来|孕",
+  "context": "怀孕|怀上|验孕|大姨妈|例假|戴套|带套|套套|避孕|两道杠|月经|安全期|内射|射里面|孕",
   "ex": [
    {
     "src": "大姨妈推迟一周了，我不会中奖了吧？",
@@ -1095,7 +1127,8 @@
    }
   ],
   "neg": [
-   "我昨天买彩票中奖了五十块。"
+   "我昨天买彩票中奖了五十块。",
+   "我怀疑他买彩票中奖了。"
   ]
  },
  {
@@ -1399,6 +1432,10 @@
      "en": "We were just going to watch a movie, then one thing led to another."
     }
    }
+  ],
+  "exclude": "边境|军队|军方|军事|两国|士兵|枪支|手枪|子弹|武器|开火|局势|对峙|战争|导弹|警察|民警",
+  "neg": [
+   "两国军队在边境对峙，随时可能擦枪走火。"
   ]
  },
  {
@@ -1711,8 +1748,10 @@
    }
   ],
   "neg": [
-   "胃不好就多喝点小米粥养胃。"
-  ]
+   "胃不好就多喝点小米粥养胃。",
+   "这锅小米粥给你养胃的。"
+  ],
+  "exclude": "粥|汤|吃饭|吃点|食疗|胃病|胃不好|胃疼|胃药|胃炎|养胃(的|食物|茶)|多喝"
  },
  {
   "id": "zh-a-xiaolanwan",
@@ -1812,11 +1851,11 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "en": "sees everyone as a prospect",
+   "en": "sex on the brain",
    "vi": "óc toàn chuyện trai gái",
    "th": "คิดแต่เรื่องชู้สาว",
    "lo": "ຄິດແຕ່ເລື່ອງຊູ້ສາວ",
-   "ja": "恋愛脳",
+   "ja": "何でも色恋に結びつける頭",
    "ko": "이성만 밝히는 뇌"
   },
   "plain": "什么都往男女关系上想",
@@ -1903,7 +1942,7 @@
   "cat": "网络流行语",
   "tr": {
    "en": "master juggler",
-   "vi": "bậc thầy quản lý thời gian",
+   "vi": "cao thủ bắt cá nhiều tay",
    "th": "เซียนจัดคิวกิ๊ก",
    "lo": "ເຊຍຈັດຄິວກິກ",
    "ja": "掛け持ちの達人",
@@ -1936,6 +1975,10 @@
      "en": "Don't copy those serial two-timers, they always get caught eventually."
     }
    }
+  ],
+  "exclude": "效率|考试|日程|课程|作业|自律|番茄钟|读研|备考|带娃",
+  "neg": [
+   "她一边上班一边读研，真是时间管理大师，效率超高。"
   ]
  },
  {
@@ -2128,7 +2171,7 @@
    "vi": "nói bậy khi yêu",
    "th": "พูดทะลึ่งบนเตียง",
    "lo": "ເວົ້າລາມົກໃສ່ກັນ",
-   "ja": "言葉責め",
+   "ja": "エッチ中のエロい言葉",
    "ko": "더티 토크"
   },
   "plain": "做爱时说下流话",
@@ -2294,7 +2337,7 @@
   "tr": {
    "en": "finally get laid",
    "vi": "ăn mặn",
-   "th": "เปิดซิง",
+   "th": "เสียซิง",
    "lo": "ເສຍຊິງ",
    "ja": "初体験",
    "ko": "첫 경험"
@@ -2327,8 +2370,10 @@
    }
   ],
   "neg": [
-   "吃了一个月素，今天开荤吃顿肉。"
-  ]
+   "吃了一个月素，今天开荤吃顿肉。",
+   "减肥一个月，今天终于开荤吃顿肉。"
+  ],
+  "exclude": "吃素|素食|斋|减肥|吃(了|点|顿|个|上)?[^，。！？]{0,3}(肉|荤菜|烧烤|火锅|排骨|鸡腿|红烧)"
  },
  {
   "id": "zh-a-dabaojian",
@@ -2503,6 +2548,11 @@
      "en": "Your bedroom workout was so loud the neighbors heard."
     }
    }
+  ],
+  "exclude": "有助于|助眠|睡眠质量|拉伸|瑜伽|跑步|健身|医生|减肥|康复|卧床|病人|老人|术后",
+  "neg": [
+   "医生说睡前运动太剧烈会影响睡眠质量。",
+   "卧床病人每天要做些床上运动防止肌肉萎缩。"
   ]
  },
  {

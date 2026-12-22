@@ -69,7 +69,6 @@
   },
   "plain": "thư giãn",
   "asr": [
-   "chiu",
    "chiw"
   ],
   "context": "",
@@ -138,6 +137,11 @@
      "zh": "因为下雨计划全泡汤了。"
     }
    }
+  ],
+  "exclude": "(mở|bật|mở ra|xé|banh|rách|tung|hé|toác)\\s+toang|toang\\s+(hoác|ra)",
+  "neg": [
+   "Cánh cửa mở toang, gió lùa vào phòng.",
+   "Cửa sổ bật toang giữa đêm."
   ]
  },
  {
@@ -231,6 +235,11 @@
      "zh": "还吃吗？不了，饱了。"
     }
    }
+  ],
+  "exclude": "khum\\s+(lưng|tay|xuống|người xuống|mình xuống)|(lưng|tay|mui|vỏ|mai)\\s+khum",
+  "neg": [
+   "Ông cụ khum lưng nhặt rác.",
+   "Cô bé khum tay hứng nước mưa."
   ]
  },
  {
@@ -498,8 +507,7 @@
   },
   "plain": "trêu chọc mỉa mai",
   "asr": [
-   "cà khía",
-   "khía"
+   "cà khía"
   ],
   "context": "",
   "ex": [
@@ -686,9 +694,7 @@
    ]
   },
   "plain": "si mê lụy người ta",
-  "asr": [
-   "xim"
-  ],
+  "asr": [],
   "context": "",
   "ex": [
    {
@@ -894,6 +900,10 @@
      "zh": "去参加婚礼，打扮了一个小时还没好。"
     }
    }
+  ],
+  "exclude": "lên đồ\\s+(ăn|uống|đạc|chơi|dùng|vật|hộp|nhậu)",
+  "neg": [
+   "Rắc muối lên đồ ăn của bạn là một thói quen không tốt cho sức khỏe."
   ]
  },
  {
@@ -920,7 +930,7 @@
    ]
   },
   "plain": "vui chơi hết mình",
-  "context": "^(?!.*(bánh quẩy|quẩy nóng|cháo quẩy|phở quẩy|quẩy gánh)).*",
+  "context": "^(?!.*(bánh quẩy|quẩy nóng|cháo quẩy|phở quẩy|quẩy gánh|xúi quẩy|quẩy quả)).*",
   "ex": [
    {
     "src": "Tối nay quẩy hết mình nha mọi người!",
@@ -942,7 +952,8 @@
    }
   ],
   "neg": [
-   "Sáng nay ăn cháo với bánh quẩy."
+   "Sáng nay ăn cháo với bánh quẩy.",
+   "Thật là xúi quẩy!"
   ]
  },
  {
@@ -2128,6 +2139,10 @@
      "zh": "听这首歌好治愈。"
     }
    }
+  ],
+  "exclude": "(vết thương|bệnh|xương|thương tích|chấn thương|bác sĩ|thuốc|vết bỏng|ung thư)",
+  "neg": [
+   "Vết thương đã được chữa lành hoàn toàn."
   ]
  },
  {
@@ -2245,7 +2260,6 @@
   "plain": "người thứ ba",
   "asr": [
    "tiu đây",
-   "chiu đây",
    "tiu xđây"
   ],
   "context": "",
@@ -2796,7 +2810,6 @@
   },
   "plain": "giỏi hơn hẳn",
   "asr": [
-   "ao trình",
    "áo trình"
   ],
   "context": "",
@@ -3286,6 +3299,10 @@
      "zh": "我外婆现在也用脸书了。"
     }
    }
+  ],
+  "exclude": "phây\\s+phây",
+  "neg": [
+   "Thằng bé béo phây phây."
   ]
  },
  {
@@ -3421,6 +3438,10 @@
      "zh": "别嗑了，人家有对象了。"
     }
    }
+  ],
+  "exclude": "\\b(xuống nước|ra khơi|ra sông|ra biển|vào bờ|lên bờ|mái chèo|chèo|bãi cát|mắc cạn|ngư dân|ghe|sóng biển)\\b",
+  "neg": [
+   "Mấy ông ngư dân đẩy thuyền ra biển."
   ]
  },
  {
@@ -3519,7 +3540,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "上头",
+   "zh": "着迷",
    "en": "obsessed"
   },
   "ok": {

@@ -126,9 +126,12 @@
   ],
   "neg": [
    "Cho anh một ly trà xanh đá nhé.",
-   "Mẹ thích uống trà xanh buổi sáng."
+   "Mẹ thích uống trà xanh buổi sáng.",
+   "Con uống trà xanh không?",
+   "Cho anh mấy ly trà xanh đá."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(uống|ly|cốc|chai|tách|ấm|pha|bột|kem|bánh|lá|gói)\\s+(\\S+\\s+)?trà xanh|trà xanh\\s+(đá|nóng|sữa|matcha|không đường|ít đường)\\b"
  },
  {
   "id": "vi-a-xin-link",
@@ -153,7 +156,7 @@
    ]
   },
   "plain": "xin đường dẫn xem clip",
-  "context": "(clip|nóng|18|full|không che|lộ|hot girl|nhạy cảm)",
+  "context": "(clip|nóng|\\b18\\+|full|không che|\\blộ (hàng|hết|clip|ảnh)|hot girl|nhạy cảm|sex|nude)",
   "ex": [
    {
     "src": "Clip nóng của hot girl đó đang lan, xin link với.",
@@ -175,7 +178,8 @@
    }
   ],
   "neg": [
-   "Cho tôi xin link cuộc họp chiều nay."
+   "Cho tôi xin link cuộc họp chiều nay.",
+   "Cho xin link đăng ký, hạn chót 18/5."
   ],
   "adult": true
  },
@@ -314,7 +318,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(răng|bé|con nít|trẻ con|mút|ngậm|kẹo (mút|cao su|dẻo|ngọt|sữa|bông|me|lạc|đậu phộng)|viên kẹo|cái kẹo)",
+  "neg": [
+   "Đừng cắn kẹo mạnh vậy, gãy răng bây giờ."
+  ]
  },
  {
   "id": "vi-a-tang-2",
@@ -341,7 +349,7 @@
    ]
   },
   "plain": "chỗ chơi tiếp theo sau bữa nhậu",
-  "context": "(đi|qua|kéo|làm|lên|chuyển)\\s+tăng (2|hai|3|ba)|tăng (2|hai|3|ba)\\s+(đi|ở|nha|nhé|không|ko|hả|karaoke|bar|quán)",
+  "context": "\\b(đi|qua|kéo|chuyển)\\s+tăng (2|hai|3|ba)\\b|\\btăng (2|hai|3|ba)\\s+(đi|ở|nha|nhé|không|ko|hả|karaoke|bar|quán)\\b",
   "ex": [
    {
     "src": "Nhậu xong đi tăng 2 karaoke không?",
@@ -363,9 +371,11 @@
    }
   ],
   "neg": [
-   "Giá xăng tăng hai lần trong tháng này."
+   "Giá xăng tăng hai lần trong tháng này.",
+   "Hút thuốc làm tăng ba lần nguy cơ ung thư."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "tăng (2|hai|3|ba)\\s*(lần|%|phần|bậc|ký|kg|cân|điểm|triệu|nghìn|ngàn|độ)|\\b(giá|lương|phí)\\s+(\\S+\\s+)?tăng|làm tăng"
  },
  {
   "id": "vi-a-tinder",
@@ -973,7 +983,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(chuyện|truyện) mặn (nhạt|mà|ngọt)",
+  "neg": [
+   "Vợ chồng ai chẳng có chuyện mặn nhạt."
+  ]
  },
  {
   "id": "vi-a-canh-nong",
@@ -1185,7 +1199,7 @@
    ]
   },
   "plain": "không mặc áo ngực",
-  "context": "(ngực|áo|ra đường|không mặc|mặc|bra|đồ lót)",
+  "context": "(ngực|\\báo\\b|không mặc|\\bmặc\\b|\\bbra\\b|đồ lót|nội y)",
   "ex": [
    {
     "src": "Ở nhà em toàn thả rông, mặc áo ngực khó chịu lắm.",
@@ -1207,9 +1221,12 @@
    }
   ],
   "neg": [
-   "Chó thả rông ngoài đường nguy hiểm lắm."
+   "Chó thả rông ngoài đường nguy hiểm lắm.",
+   "Đừng thả rông chó ra đường như vậy.",
+   "Sao lại thả rông bọn trẻ con ngoài đường thế?"
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(chó|mèo|\\bgà\\b|vịt|\\bbò\\b|trâu|\\bheo\\b|lợn|ngựa|gia súc|vật nuôi|thú cưng|con cái|trẻ con|trẻ em|con nít)"
  },
  {
   "id": "vi-a-sat-gai",
@@ -1345,9 +1362,11 @@
    }
   ],
   "neg": [
-   "Cô ấy để tóc xõa trông dịu dàng."
+   "Cô ấy để tóc xõa trông dịu dàng.",
+   "Tối nay cô ấy đi tiệc với mái tóc xõa dài."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(tóc|xõa (xuống|ngang|dài|vai)|xoã (xuống|ngang|dài|vai))"
  },
  {
   "id": "vi-a-ngoai-tinh-tu-tuong",
@@ -1407,7 +1426,7 @@
    ]
   },
   "plain": "phụ nữ yêu người đàn ông nhỏ tuổi hơn",
-  "context": "(yêu|cặp|cưới|người yêu|bạn trai|hẹn hò|hơn|tuổi|chênh|mối)",
+  "context": "(yêu|cặp|cưới|người yêu|bạn trai|hẹn hò|chênh|mối tình)",
   "ex": [
    {
     "src": "Yêu tình chị em, chị hơn em năm tuổi.",
@@ -1429,9 +1448,12 @@
    }
   ],
   "neg": [
-   "Tình chị em ruột thịt không gì thay được."
+   "Tình chị em ruột thịt không gì thay được.",
+   "Tình chị em ruột thịt quý hơn vàng.",
+   "Tình chị em yêu thương đùm bọc nhau."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(ruột|chị gái|em gái|thân thiết|keo sơn|đồng nghiệp|bạn thân|yêu thương|đùm bọc)"
  },
  {
   "id": "vi-a-fa",
@@ -1455,7 +1477,7 @@
    ]
   },
   "plain": "người độc thân lâu năm",
-  "context": "(độc thân|ế|người yêu|bồ|noel|valentine|lâu năm|năm|hội|vẫn|còn|kiếp)",
+  "context": "(độc thân|\\bế\\b|người yêu|\\bbồ\\b|noel|giáng sinh|valentine|lâu năm|\\bhội\\b|kiếp)",
   "ex": [
    {
     "src": "Valentine năm nay vẫn FA.",
@@ -1477,9 +1499,12 @@
    }
   ],
   "neg": [
-   "Nốt đô rê mi fa sol la si."
+   "Nốt đô rê mi fa sol la si.",
+   "Nốt fa còn thiếu một phách.",
+   "FA Cup năm nay hấp dẫn quá."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(nốt|\\bđô\\b|\\brê\\b|\\bsol\\b|\\bcup\\b|\\bcúp\\b|fa thăng|fa giáng|khóa fa|bóng đá|ngoại hạng|liên đoàn)"
  },
  {
   "id": "vi-a-dung-gu",

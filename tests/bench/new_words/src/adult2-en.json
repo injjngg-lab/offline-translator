@@ -64,7 +64,7 @@
    ]
   },
   "plain": "group of people someone is dating at once",
-  "context": "\\b(guy|guys|girl|girls|dude|dudes|man|men|date|dating|talking to|hook|him|her|single|cleared|cut)\\b",
+  "context": "\\b(guy|guys|girl|girls|dude|dudes|date|dating|talking to|hook\\w*|single|cleared|body count|dms?)\\b",
   "ex": [
    {
     "src": "He's just one of the guys on my roster.",
@@ -86,9 +86,11 @@
    }
   ],
   "neg": [
-   "The coach added two new players to his roster."
+   "The coach added two new players to his roster.",
+   "The coach cut him from his roster before the game."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(team|coach|players?|season|draft\\w*|trade\\w*|league|squad|lineup|game|roster spot|shift|staff|nurses?|employees?)\\b"
  },
  {
   "id": "en-a2-rotation",
@@ -112,7 +114,7 @@
    ]
   },
   "plain": "group of people someone sleeps with or dates in turn",
-  "context": "\\b(guy|guys|girl|girls|dude|dudes|man|men|date|dating|sleep|slept|hook|him|her|talking|serious)\\b",
+  "context": "\\b(guy|guys|girl|girls|dude|dudes|date|dating|sleep|slept|hook\\w*|talking to|serious|bed|single)\\b",
   "ex": [
    {
     "src": "She's still in my rotation, but it's nothing serious.",
@@ -134,9 +136,11 @@
    }
   ],
   "neg": [
-   "This song has been in my rotation all week."
+   "This song has been in my rotation all week.",
+   "The coach told him he's back in the rotation."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(songs?|album|playlist|music|tracks?|pitch\\w*|coach|team|starting|starter|shift|crops?|tires?|schedule|season|bullpen)\\b"
  },
  {
   "id": "en-a2-benching",
@@ -230,7 +234,8 @@
   "neg": [
    "The satellite has been orbiting Earth for ten years."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(satellites?|planets?|earth|moon|mars|space\\w*|probe|nasa|sun|stars?|orbit)\\b"
  },
  {
   "id": "en-a2-zombieing",
@@ -360,7 +365,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(money|cash|profits?|change|tips|difference|funds|dollars|bucks|wallet|phone|keys|donations|the rest)\\b|\\$",
+  "neg": [
+   "He's been pocketing money from the family business for years."
+  ]
  },
  {
   "id": "en-a2-kittenfishing",
@@ -555,7 +564,7 @@
    ]
   },
   "plain": "in a relationship now",
-  "context": "\\b(he|she|i|we|you|they|girl|guy|winter|season|holidays|single|dating|flirt|boyfriend|girlfriend|now)\\b",
+  "context": "\\b(girl|guy|winter|season|holidays|single|dating|flirt\\w*|boyfriend|girlfriend|bae|boo|relationship|cuffing)\\b",
   "ex": [
    {
     "src": "You can't flirt with him, he's cuffed up now.",
@@ -577,9 +586,11 @@
    }
   ],
   "neg": [
-   "The police cuffed him at the scene."
+   "The police cuffed him at the scene.",
+   "He got cuffed by the cops right outside the bar."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(police|cops?|arrest\\w*|handcuff\\w*|officer|sheriff|jail|custody|station|suspect)\\b"
  },
  {
   "id": "en-a2-wife-material",
@@ -594,7 +605,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "适合娶回家的"
+   "zh": "能当正经对象的"
   },
   "ok": {
    "zh": [
@@ -682,7 +693,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "走桃花运上床"
+   "zh": "约成了"
   },
   "ok": {
    "zh": [
@@ -691,7 +702,7 @@
    ]
   },
   "plain": "manage to have sex with someone",
-  "context": "\\b(last night|tonight|bar|club|girl|guy|her|him|date|party|laid|bed|hook)\\b",
+  "context": "\\b(last night|tonight|bar|club|laid|bed|hook\\w*|with (her|him|that (girl|guy))|that (girl|guy)|date)\\b",
   "ex": [
    {
     "src": "Did you get lucky last night or what?",
@@ -713,9 +724,11 @@
    }
   ],
   "neg": [
-   "We got lucky with the weather today."
+   "We got lucky with the weather today.",
+   "If we get lucky tonight, we'll catch him before he crosses the border."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(weather|game|lottery|casino|cards?|dice|catch|caught|find|found|win|won|shot|guess|police|cops?|traffic|parking|fish\\w*)\\b"
  },
  {
   "id": "en-a2-shoot-your-shot",
@@ -1022,9 +1035,11 @@
    }
   ],
   "neg": [
-   "He grabbed a rebound and scored."
+   "He grabbed a rebound and scored.",
+   "I'm going for a rebound, cover me."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(ball|basketball|boards?|court|points?|economy|market|stocks?|prices?|sales|grabbed|going for|box(ed)? out|cover me)\\b"
  },
  {
   "id": "en-a2-hookup-culture",
@@ -1151,9 +1166,11 @@
    }
   ],
   "neg": [
-   "Farmers are worried about the dry spell this summer."
+   "Farmers are worried about the dry spell this summer.",
+   "It's been a dry spell for months and the crops are dying."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(rain\\w*|crops?|farm\\w*|drought|weather|harvest|garden|lawn|river|reservoir|goals?|team|sales|market)\\b"
  },
  {
   "id": "en-a2-dickmatized",
@@ -1214,7 +1231,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "渣男"
+   "zh": "只想打炮的渣男"
   },
   "ok": {
    "zh": [
@@ -1387,7 +1404,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "恋爱脑女生"
+   "zh": "恋爱脑"
   },
   "ok": {
    "zh": [
@@ -1798,7 +1815,6 @@
   "src": "en",
   "forms": [
    "freak in the sheets",
-   "lady in the streets",
    "freak in the bed"
   ],
   "cat": "社交情感",
@@ -1844,7 +1860,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "一垒（接吻）"
+   "zh": "一垒"
   },
   "ok": {
    "zh": [
@@ -1874,9 +1890,11 @@
    }
   ],
   "neg": [
-   "He made it to first base before the throw."
+   "He made it to first base before the throw.",
+   "We need to get a runner to first base this inning."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(runners?|pitch\\w*|throw\\w*|inning|batter|bat|baseball|umpire|stole|steal\\w*|slid\\w*|out at|safe at|dugout|base hit|first baseman|ground(ed|er|ball)|leadoff|lead off)\\b"
  },
  {
   "id": "en-a2-second-base",
@@ -1888,7 +1906,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "二垒（摸胸）"
+   "zh": "二垒"
   },
   "ok": {
    "zh": [
@@ -1918,9 +1936,11 @@
    }
   ],
   "neg": [
-   "The runner stole second base."
+   "The runner stole second base.",
+   "We stole second base in the last inning."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(runners?|pitch\\w*|throw\\w*|inning|batter|bat|baseball|umpire|stole|steal\\w*|slid\\w*|doubled|out at|safe at|dugout|base hit|ground(ed|er|ball))\\b"
  },
  {
   "id": "en-a2-third-base",
@@ -1932,7 +1952,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "三垒（用手或嘴）"
+   "zh": "三垒"
   },
   "ok": {
    "zh": [
@@ -1962,9 +1982,11 @@
    }
   ],
   "neg": [
-   "He slid into third base."
+   "He slid into third base.",
+   "We only got the runner to third base before the inning ended."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(runner|pitch\\w*|throw\\w*|inning|batter|bat|baseball|umpire|stole|steal\\w*|slid\\w*|triple|out at|safe at|dugout|coach|ball)\\b"
  },
  {
   "id": "en-a2-thats-what-she-said",
@@ -1976,7 +1998,7 @@
   ],
   "cat": "网络流行语",
   "tr": {
-   "zh": "我懂你在开黄腔"
+   "zh": "她也是这么说的"
   },
   "ok": {
    "zh": [
@@ -2006,7 +2028,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "that'?s what she (said|told) (to|about|when|on|in|at|yesterday|last|before|earlier|this|that)\\b|\\b(is|was|isn'?t|wasn'?t) that what she said",
+  "neg": [
+   "She'd be home by nine, that's what she said to the police."
+  ]
  },
  {
   "id": "en-a2-wink-wink",
@@ -2354,7 +2380,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "有点艳福"
+   "zh": "开荤"
   },
   "ok": {
    "zh": [
@@ -2384,7 +2410,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(war|combat|army|military|soldiers?|troops|enemy|police|cops?|movie|film|team|game|coach|bench|court|lawsuit|investors?|market|deal|front|half|rookies?|season|minutes|playoffs?)\\b",
+  "neg": [
+   "The rookies are hoping to get some action in the second half."
+  ]
  },
  {
   "id": "en-a2-breakup-sex",
@@ -2476,7 +2506,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "带着恨意的性爱"
+   "zh": "带着恨意打的炮"
   },
   "ok": {
    "zh": [
@@ -2505,7 +2535,12 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(i|you|we|they|he|she|people|who|don'?t|doesn'?t|didn'?t|do|does|to|really|just|totally|kinda|always|never)\\s+hate[ -]sex\\b",
+  "neg": [
+   "Being asexual doesn't mean you hate sex.",
+   "I don't hate sex, I'm just tired."
+  ]
  },
  {
   "id": "en-a2-rough-sex",
@@ -2764,7 +2799,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\bpip(e|ed|ing) her (in|into|through)\\b|\\b(speakers?|plumb\\w*|bagpipes?|water|gas line|on the line|conference call)\\b",
+  "neg": [
+   "Can you pipe her in on the conference call?"
+  ]
  },
  {
   "id": "en-a2-give-neck",
@@ -2936,15 +2975,19 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(shaped|looks? like|sea|ocean|beach|aquarium|tide|reef|cookie|snow angel)\\b|\\b(sleeps?|sleeping|slept|sprawled|spread out)(\\s+\\S+){0,3}\\s+like a starfish",
+  "neg": [
+   "The cookie was shaped like a starfish.",
+   "My toddler sleeps like a starfish and kicks me all night."
+  ]
  },
  {
   "id": "en-a2-service-top",
   "src": "en",
   "forms": [
    "service top",
-   "service tops",
-   "service sub"
+   "service tops"
   ],
   "cat": "社交情感",
   "tr": {
@@ -2989,7 +3032,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "女生被撩到春心荡漾"
+   "zh": "看得下面都湿了"
   },
   "ok": {
    "zh": [
@@ -3190,9 +3233,11 @@
    }
   ],
   "neg": [
-   "A dump truck blocked the road this morning."
+   "A dump truck blocked the road this morning.",
+   "He got the dumptruck stuck in the mud."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(road|construction|gravel|dirt|mud|driver|drove|driv\\w*|parked|load\\w*|unload\\w*|site|highway|crash\\w*|toy|stuck)\\b"
  },
  {
   "id": "en-a2-girthy",
@@ -3245,10 +3290,11 @@
   ],
   "cat": "网络流行语",
   "tr": {
-   "zh": "迷之自信的气场"
+   "zh": "大屌气场"
   },
   "ok": {
    "zh": [
+    "迷之自信的气场",
     "大佬气场",
     "从容的自信"
    ]
@@ -3286,10 +3332,11 @@
   ],
   "cat": "网络流行语",
   "tr": {
-   "zh": "小家子气"
+   "zh": "小屌心态"
   },
   "ok": {
    "zh": [
+    "小家子气",
     "没底气爱显摆",
     "怂样"
    ]
@@ -3368,10 +3415,12 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "性感奶奶"
+   "zh": "想睡的辣奶奶"
   },
   "ok": {
    "zh": [
+    "性感奶奶",
+    "老熟女",
     "想睡的熟女奶奶"
    ]
   },
@@ -3539,7 +3588,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "小鲜肉（同志圈）"
+   "zh": "小鲜肉"
   },
   "ok": {
    "zh": [
@@ -3869,7 +3918,7 @@
   ],
   "cat": "平台品牌",
   "tr": {
-   "zh": "Seeking（包养交友网站）"
+   "zh": "Seeking"
   },
   "ok": {
    "zh": [
@@ -3995,7 +4044,7 @@
   ],
   "cat": "网络流行语",
   "tr": {
-   "zh": "OnlyFans博主（隐语）"
+   "zh": "OnlyFans博主"
   },
   "ok": {
    "zh": [
@@ -4036,7 +4085,7 @@
   ],
   "cat": "网络流行语",
   "tr": {
-   "zh": "茄子表情（暗指男性那话儿）"
+   "zh": "茄子表情"
   },
   "ok": {
    "zh": [
@@ -4078,7 +4127,7 @@
   ],
   "cat": "网络流行语",
   "tr": {
-   "zh": "桃子表情（暗指屁股）"
+   "zh": "桃子表情"
   },
   "ok": {
    "zh": [
@@ -4209,9 +4258,7 @@
    ]
   },
   "plain": "AI companion chat app",
-  "asr": [
-   "replica"
-  ],
+  "asr": [],
   "context": "",
   "ex": [
    {
@@ -4373,7 +4420,7 @@
   ],
   "cat": "其他",
   "tr": {
-   "zh": "网络暴露（发不雅照骚扰）"
+   "zh": "网络暴露"
   },
   "ok": {
    "zh": [
@@ -4483,7 +4530,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(electric\\w*|outage|utility|power (bill|company|line)|electric bill|stock|exchange|school|classes|in class|teacher|lesson|gas)\\b",
+  "neg": [
+   "PSE service was out for an hour after the storm, the utility says."
+  ]
  },
  {
   "id": "en-a2-step-bro-meme",
@@ -4498,7 +4549,7 @@
   ],
   "cat": "网络流行语",
   "tr": {
-   "zh": "继兄你在干嘛（黄片梗）"
+   "zh": "继兄你在干嘛"
   },
   "ok": {
    "zh": [
@@ -4621,7 +4672,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "驯服小坏蛋的主导方"
+   "zh": "专治小作精的主"
   },
   "ok": {
    "zh": [
@@ -4663,7 +4714,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "双方同意的强制扮演"
+   "zh": "合意强奸play"
   },
   "ok": {
    "zh": [
@@ -4696,19 +4747,18 @@
    }
   ],
   "neg": [
-   "We bought a new CNC machine for the workshop."
+   "We bought a new CNC machine for the workshop.",
+   "My partner got into CNC machining last year."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(machin\\w*|mill|mills|milling|router|lathe|cutter|cutting|laser|plasma|workshop|factory|aluminum|aluminium|steel|metal|wood\\w*|machine parts|spare parts|g-?code|operator|programm\\w*)\\b"
  },
  {
   "id": "en-a2-daddy-kink",
   "src": "en",
   "forms": [
    "daddy kink",
-   "daddy kinks",
-   "mommy kink",
-   "mommy kinks",
-   "mommy dom"
+   "daddy kinks"
   ],
   "cat": "社交情感",
   "tr": {
@@ -4716,11 +4766,10 @@
   },
   "ok": {
    "zh": [
-    "喜欢在床上喊爸爸",
-    "妈妈癖"
+    "喜欢在床上喊爸爸"
    ]
   },
-  "plain": "fetish for calling a partner daddy or mommy in bed",
+  "plain": "fetish for calling a partner daddy in bed",
   "context": "",
   "ex": [
    {
@@ -4730,15 +4779,51 @@
     }
    },
    {
-    "src": "Everyone on TikTok jokes about having a mommy kink.",
+    "src": "Everyone on TikTok jokes about having a daddy kink.",
     "ref": {
-     "zh": "TikTok上人人都在开玩笑说自己有妈妈癖。"
+     "zh": "TikTok上人人都在开玩笑说自己有爸爸癖。"
     }
    },
    {
     "src": "I don't get the daddy kink thing at all.",
     "ref": {
      "zh": "我完全不懂为啥有人喜欢在床上叫爸爸。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a2-mommy-kink",
+  "src": "en",
+  "forms": [
+   "mommy kink",
+   "mommy kinks",
+   "mommy dom"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "妈妈癖"
+  },
+  "ok": {
+   "zh": [
+    "喜欢在床上喊妈妈",
+    "妈系女主"
+   ]
+  },
+  "plain": "fetish for calling a partner mommy in bed",
+  "context": "",
+  "ex": [
+   {
+    "src": "Everyone on TikTok jokes about having a mommy kink.",
+    "ref": {
+     "zh": "TikTok上人人都在开玩笑说自己有妈妈癖。"
+    }
+   },
+   {
+    "src": "He's got a mommy kink, he loves being bossed around.",
+    "ref": {
+     "zh": "他有妈妈癖，就喜欢被她使唤。"
     }
    }
   ],
@@ -4754,7 +4839,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "尺寸控"
+   "zh": "大屌控"
   },
   "ok": {
    "zh": [
@@ -5025,7 +5110,8 @@
   "neg": [
    "The bank has a hard limit on daily transfers."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "(\\$|\\b(dollars?|bucks|budget|price|bank|card|credit|transfers?|speed|deadline|memory|storage|data|bets?|spend\\w*)\\b)"
  },
  {
   "id": "en-a2-fifty-shades",
@@ -5235,9 +5321,11 @@
    }
   ],
   "neg": [
-   "He's a lifelong Gooner, Arsenal till he dies."
+   "He's a lifelong Gooner, Arsenal till he dies.",
+   "The Gooners packed the pub all weekend for the match."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(arsenal|emirates|football|soccer|match|stadium|premier league|highbury|gunners|season ticket|pub|goal)\\b"
  },
  {
   "id": "en-a2-jelqing",
@@ -5289,7 +5377,7 @@
   ],
   "cat": "娱乐追星",
   "tr": {
-   "zh": "阿嘿颜"
+   "zh": "阿黑颜"
   },
   "ok": {
    "zh": [
@@ -5302,19 +5390,19 @@
    {
     "src": "Why is there an ahegao hoodie at the mall?",
     "ref": {
-     "zh": "商场里怎么会卖阿嘿颜卫衣？"
+     "zh": "商场里怎么会卖阿黑颜卫衣？"
     }
    },
    {
     "src": "She did the ahegao face as a joke on camera.",
     "ref": {
-     "zh": "她对着镜头开玩笑做了个阿嘿颜。"
+     "zh": "她对着镜头开玩笑做了个阿黑颜。"
     }
    },
    {
     "src": "Ahegao memes are everywhere on anime Twitter.",
     "ref": {
-     "zh": "动漫推特上到处是阿嘿颜表情包。"
+     "zh": "动漫推特上到处是阿黑颜表情包。"
     }
    }
   ],
@@ -5370,7 +5458,6 @@
    "spicy books",
    "spicy romance",
    "spicy scenes",
-   "spice level",
    "smut book",
    "smut books"
   ],
@@ -5394,9 +5481,9 @@
     }
    },
    {
-    "src": "What's the spice level on that one?",
+    "src": "Are there spicy scenes in that one?",
     "ref": {
-     "zh": "那本肉有多少？"
+     "zh": "那本里面有肉戏吗？"
     }
    },
    {
@@ -5406,7 +5493,10 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "neg": [
+   "What spice level do you want for your curry?"
+  ]
  },
  {
   "id": "en-a2-dark-romance",
@@ -5547,7 +5637,7 @@
   ],
   "cat": "生活方式",
   "tr": {
-   "zh": "身体杯（从身上喝酒）"
+   "zh": "人体shot"
   },
   "ok": {
    "zh": [
@@ -5555,7 +5645,7 @@
    ]
   },
   "plain": "drinking a shot off someone's body",
-  "context": "\\b(party|bar|bartender|tequila|drink|drinking|spring break|club|lime|salt|bachelorette|did|doing)\\b",
+  "context": "\\b(party|bar|bartender|tequila|drink|drinking|spring break|club|lime|salt|bachelorette|licked|lick)\\b",
   "ex": [
    {
     "src": "They were doing body shots at the bachelorette party.",
@@ -5577,9 +5667,11 @@
    }
   ],
   "neg": [
-   "The boxer landed three body shots in a row."
+   "The boxer landed three body shots in a row.",
+   "The boxer landed body shots all night at the club fight."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(boxer|boxing|fighter|punches|jabs?|uppercut|sparring|ufc|mma|landed|liver shot|in the (first|second|third|\\w+th|last|final) round)\\b"
  },
  {
   "id": "en-a2-bottle-girl",
@@ -5956,9 +6048,7 @@
    "zh": "XVideos"
   },
   "plain": "free porn video website",
-  "asr": [
-   "ex videos"
-  ],
+  "asr": [],
   "context": "",
   "ex": [
    {
@@ -6092,8 +6182,7 @@
   "id": "en-a2-manyvids",
   "src": "en",
   "forms": [
-   "manyvids",
-   "many vids"
+   "manyvids"
   ],
   "cat": "平台品牌",
   "tr": {
@@ -6136,7 +6225,7 @@
    "zh": "Clips4Sale"
   },
   "plain": "site selling fetish videos",
-  "context": "\\b(clip|clips|fetish|kink|kinks|foot|feet|creator|creators|sell|sells|onlyfans|videos|c4s|clips4sale)\\b",
+  "context": "\\b(fetish|kink|kinks|kinky|foot|feet|creator|creators|onlyfans|manyvids|porn|c4s|clips4sale)\\b",
   "ex": [
    {
     "src": "Foot fetish creators all sell on Clips4Sale.",
@@ -6157,7 +6246,10 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "neg": [
+   "We have some old video clips for sale on eBay."
+  ]
  },
  {
   "id": "en-a2-fetlife",
@@ -6262,7 +6354,8 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(hari|aidilfitri|haji|puasa|kampung|ketupat|lebaran|dragon|disney)\\b"
  },
  {
   "id": "en-a2-ashley-madison",
@@ -6439,9 +6532,11 @@
    }
   ],
   "neg": [
-   "Don't worry, there are plenty of fish in the sea."
+   "Don't worry, there are plenty of fish in the sea.",
+   "Forget him, there are plenty of fish in the sea, you'll date someone better."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(sea|seas|ocean|oceans|pond|lake)\\b"
  },
  {
   "id": "en-a2-lovense",
@@ -6522,7 +6617,6 @@
   "src": "en",
   "forms": [
    "we-vibe",
-   "we vibe",
    "wevibe"
   ],
   "cat": "平台品牌",
@@ -6545,13 +6639,16 @@
     }
    },
    {
-    "src": "Is the We Vibe app-controlled?",
+    "src": "Is the We-Vibe app-controlled?",
     "ref": {
      "zh": "We-Vibe能用手机遥控吗？"
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "neg": [
+   "We vibe so well together, it's crazy."
+  ]
  },
  {
   "id": "en-a2-lelo",
@@ -6593,7 +6690,7 @@
   "forms": [
    "womanizer toy",
    "womanizer vibrator",
-   "the womanizer"
+   "womanizer premium"
   ],
   "cat": "平台品牌",
   "tr": {
@@ -6615,13 +6712,16 @@
     }
    },
    {
-    "src": "She hid the Womanizer before her mom visited.",
+    "src": "She hid the Womanizer toy before her mom visited.",
     "ref": {
      "zh": "她妈来之前她把Womanizer藏起来了。"
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "neg": [
+   "Everyone knows he's the womanizer of the office."
+  ]
  },
  {
   "id": "en-a2-rose-toy",
@@ -6677,11 +6777,13 @@
   ],
   "cat": "生活方式",
   "tr": {
-   "zh": "吮吸玩具"
+   "zh": "阴蒂吮吸器"
   },
   "ok": {
    "zh": [
-    "吮吸器"
+    "吮吸玩具",
+    "吮吸器",
+    "吸吮按摩器"
    ]
   },
   "plain": "vibrator that uses air suction",
@@ -6881,7 +6983,7 @@
    ]
   },
   "plain": "a messy relationship that isn't official",
-  "context": "\\b(relationship|dating|she|he|her|his|trainer|ex|it was|wasn't|had|just|affair)\\b",
+  "context": "\\b(relationship|dating|trainer|ex|affair|wasn't a relationship|called it|calls it|romantic|fling|situationship|sleeping with)\\b",
   "ex": [
    {
     "src": "It wasn't a relationship, it was an entanglement.",
@@ -6902,7 +7004,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(quantum|particle|particles|photon|photons|legal|lawsuit|court|financial|military|diplomatic|wires|cables|net|nets)\\b",
+  "neg": [
+   "He had a legal entanglement with his former employer."
+  ]
  },
  {
   "id": "en-a2-orgasm-gap",
@@ -7031,7 +7137,6 @@
   "src": "en",
   "forms": [
    "mfm",
-   "mmf",
    "mfm threesome",
    "mmf threesome"
   ],
@@ -7057,7 +7162,7 @@
     }
    },
    {
-    "src": "Most guys want FFM, not MMF.",
+    "src": "Most guys want FFM, not an MMF threesome.",
     "ref": {
      "zh": "大部分男的想要两女一男，不是两男一女。"
     }
@@ -7069,7 +7174,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "^\\W*(m+f+\\W*)+$",
+  "neg": [
+   "Mmf! Mmf!"
+  ]
  },
  {
   "id": "en-a2-ffm",
@@ -7134,7 +7243,7 @@
    ]
   },
   "plain": "sex with three people",
-  "context": "\\b(sex|bed|they|she|he|we|her|him|girl|girls|guy|guys|ex|vacation|fantasy|threesome|had|have|doing)\\b",
+  "context": "\\b(sex|bed|ex|vacation|fantasy|threesome|kinky|hot|girl|girls|guy|guys|naked|horny)\\b",
   "ex": [
    {
     "src": "They had a three way on vacation.",
@@ -7156,9 +7265,11 @@
    }
   ],
   "neg": [
-   "Turn left at the three-way intersection."
+   "Turn left at the three-way intersection.",
+   "We ended up in a three way tie for first place."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(tie|call|calls|calling|split|intersection|junction|race|valve|switch|deal|merger|street|stop|bulb|lamp|battle|fight|contest|conversation|partnership|mirror|plug)\\b"
  },
  {
   "id": "en-a2-eiffel-tower",
@@ -7170,7 +7281,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "埃菲尔铁塔（两男前后夹一女）"
+   "zh": "埃菲尔铁塔"
   },
   "ok": {
    "zh": [
@@ -7178,7 +7289,7 @@
    ]
   },
   "plain": "two men having sex with one woman from both ends, high-fiving",
-  "context": "\\b(her|him|they|tried|threesome|guys|bro|bragged|sex|girl|high five|high-five|college)\\b",
+  "context": "\\b(threesome|sex|porn|spit ?roast|high[- ]?fiv\\w*)\\b|eiffel[- ]tower(ed)? (her|him|me|them)\\b|\\ban eiffel tower\\b",
   "ex": [
    {
     "src": "They tried to eiffel tower her, she said no way.",
@@ -7200,7 +7311,8 @@
    }
   ],
   "neg": [
-   "We took photos in front of the Eiffel Tower."
+   "We took photos in front of the Eiffel Tower.",
+   "They took her to the Eiffel Tower for their honeymoon."
   ],
   "adult": true
  },
@@ -7214,11 +7326,12 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "趴着从后面做"
+   "zh": "趴着后入"
   },
   "ok": {
    "zh": [
-    "女方平趴后入"
+    "女方平趴后入",
+    "趴着从后面干"
    ]
   },
   "plain": "sex position with partner lying flat face down",
@@ -7264,7 +7377,7 @@
    ]
   },
   "plain": "woman with two men at once, one at each end",
-  "context": "\\b(her|him|she|he|they|porn|threesome|scene|guys|girl|hinting|joke|joked|sex)\\b",
+  "context": "\\b(porn|threesome|scene|guys|hinting|joke|joked|sex|bachelorette|kinky)\\b|spit[- ]?roast(ed)? (her|him|me)\\b|got spit[- ]?roasted",
   "ex": [
    {
     "src": "He keeps hinting about a spit roast, so weird.",
@@ -7286,9 +7399,11 @@
    }
   ],
   "neg": [
-   "We had a whole pig on a spit roast at the wedding."
+   "We had a whole pig on a spit roast at the wedding.",
+   "He made a spit roast for her birthday dinner."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(pig|lamb|chicken|pork|beef|bbq|barbecue|grill|oven|recipe|cook|cooked|cooking|dinner|meat|rotisserie)\\b"
  },
  {
   "id": "en-a2-pregnancy-scare",
@@ -7342,39 +7457,42 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "自由站街女"
+   "zh": "单干的小姐"
   },
   "ok": {
    "zh": [
+    "不挂靠酒吧、自己找客的性工作者",
     "不属于酒吧的独立性工作者"
    ]
   },
   "plain": "independent sex worker picking up clients in bars (SE Asia slang)",
-  "context": "\\b(bar|bars|disco|club|pattaya|bangkok|bar fine|barfine|girl|girls|pay|pick up|tourist|night|beach road)\\b",
+  "context": "\\b(bar|bars|disco|gogo|go-go|pattaya|bangkok|bar fine|barfine|beach road|soi|walking street|short time|long time|hooker|hookers|tourist)\\b",
   "ex": [
    {
     "src": "Most girls in that disco are freelancers.",
     "ref": {
-     "zh": "那家迪厅里大部分女生都是自由站街的。"
+     "zh": "那家迪厅里大部分女生都是单干的小姐。"
     }
    },
    {
     "src": "Freelancers don't have a bar fine.",
     "ref": {
-     "zh": "自由站街的不用付出台费。"
+     "zh": "单干的小姐不用付出台费。"
     }
    },
    {
     "src": "He thought she was a freelancer, she was just a tourist.",
     "ref": {
-     "zh": "他以为她是自由站街的，其实人家就是游客。"
+     "zh": "他以为她是单干的小姐，其实人家就是游客。"
     }
    }
   ],
   "neg": [
-   "I work as a freelancer designing logos."
+   "I work as a freelancer designing logos.",
+   "She's a freelancer, and the pay is terrible at night."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(design|designer|designing|writer|writing|developer|programmer|photographer|editor|invoice|invoices|client|clients|contract|project|projects|upwork|fiverr|logo|logos|translator)\\b"
  },
  {
   "id": "en-a2-monger",
@@ -7387,7 +7505,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "嫖客（性旅游圈黑话）"
+   "zh": "嫖客"
   },
   "ok": {
    "zh": [
@@ -7416,7 +7534,12 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(fear|war|rumou?r|hate|scandal|gossip|fish|panic|doom|scare|hate|iron|cheese|culture|ideas?)[- ]?monger",
+  "neg": [
+   "Stop the fear mongering, it's just a cold.",
+   "The press called him a war-monger."
+  ]
  },
  {
   "id": "en-a2-passport-bro",
@@ -7465,9 +7588,7 @@
   "forms": [
    "rent a girlfriend",
    "rent-a-girlfriend",
-   "rental girlfriend",
-   "rental boyfriend",
-   "rent a boyfriend"
+   "rental girlfriend"
   ],
   "cat": "社交情感",
   "tr": {
@@ -7497,6 +7618,37 @@
     "src": "Rent-a-girlfriend doesn't include sex, people get that wrong.",
     "ref": {
      "zh": "租女友不包括上床，很多人误会了。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a2-rent-a-boyfriend",
+  "src": "en",
+  "forms": [
+   "rent a boyfriend",
+   "rent-a-boyfriend",
+   "rental boyfriend",
+   "rental boyfriends"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "租男友"
+  },
+  "plain": "paid service where a man acts as your date",
+  "context": "",
+  "ex": [
+   {
+    "src": "She tried to rent a boyfriend to bring home for Chinese New Year.",
+    "ref": {
+     "zh": "她想租个男友带回家过年。"
+    }
+   },
+   {
+    "src": "Rental boyfriends in Japan are mostly about dates and chatting.",
+    "ref": {
+     "zh": "日本的租男友主要就是陪约会陪聊天。"
     }
    }
   ],
@@ -7554,7 +7706,7 @@
   ],
   "cat": "生活方式",
   "tr": {
-   "zh": "泡泡浴（日本风俗店）"
+   "zh": "泡泡浴"
   },
   "ok": {
    "zh": [
@@ -7597,7 +7749,7 @@
   ],
   "cat": "生活方式",
   "tr": {
-   "zh": "粉红沙龙（日本风俗店）"
+   "zh": "粉红沙龙"
   },
   "ok": {
    "zh": [
@@ -7764,7 +7916,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "娶回家（认真交往）"
+   "zh": "娶回家"
   },
   "ok": {
    "zh": [
@@ -7848,7 +8000,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "打车回家的羞耻之旅"
+   "zh": "一夜情后的羞耻归途"
   },
   "ok": {
    "zh": [
@@ -7934,11 +8086,12 @@
   ],
   "cat": "网络流行语",
   "tr": {
-   "zh": "睡娶杀游戏"
+   "zh": "操娶杀"
   },
   "ok": {
    "zh": [
-    "三选一：睡谁娶谁杀谁"
+    "三选一：睡谁娶谁杀谁",
+    "睡娶杀游戏"
    ]
   },
   "plain": "game choosing who to sleep with, marry, and kill",
@@ -8013,8 +8166,7 @@
   "forms": [
    "on the down low",
    "on the dl",
-   "on the low",
-   "down low brother"
+   "on the low"
   ],
   "cat": "社交情感",
   "tr": {
@@ -8062,15 +8214,17 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "嗑药性爱"
+   "zh": "嗑药做爱"
   },
   "ok": {
    "zh": [
-    "吸毒后的性派对"
+    "吸毒后的性派对",
+    "溜冰做爱",
+    "嗨炮"
    ]
   },
   "plain": "sex under the influence of drugs",
-  "context": "\\b(sex|gay|grindr|profile|drugs|drug|meth|scene|party|overdose|overdoses|hookup|hookups|chemsex|chem|no)\\b",
+  "context": "\\b(sex|gay|grindr|sniffies|profile|drugs|drug|meth|tina|scene|overdose|overdoses|hookup|hookups|chemsex|chem|g|ghb)\\b",
   "ex": [
    {
     "src": "Chemsex is a big problem in the gay scene.",
@@ -8091,7 +8245,12 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(police|officer|officers|arrest\\w*|raid|raids|chief|general|philippine\\w*|manila|cop|cops|plug|games?|cards|music|video games)\\b",
+  "neg": [
+   "The PNP seized drugs in a raid in Manila.",
+   "Let's party and play some board games tonight."
+  ]
  },
  {
   "id": "en-a2-poppers",
@@ -8133,9 +8292,12 @@
    }
   ],
   "neg": [
-   "Jalapeño poppers are my favorite snack."
+   "Jalapeño poppers are my favorite snack.",
+   "He brought jalapeño poppers to the party.",
+   "Don't forget to bring the party poppers for her birthday."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(jalape\\w*|party poppers?|confetti|pimple|pimples|popcorn|cheese|bacon|snack|snacks|appetizer|appetizers|balloon|balloons|corn|shrimp|chicken)\\b"
  },
  {
   "id": "en-a2-cruising",
@@ -8157,7 +8319,7 @@
    ]
   },
   "plain": "looking for anonymous sex in public places",
-  "context": "\\b(spot|spots|sex|gay|park|beach|sniffies|grindr|men|guys|restroom|bathroom|toilet|night|anonymous)\\b",
+  "context": "\\b(spot|spots|sex|gay|sniffies|grindr|restroom|bathroom|toilet|toilets|anonymous|glory ?hole|hookup|hookups|dick|cock)\\b",
   "ex": [
    {
     "src": "That park is a known cruising spot.",
@@ -8172,13 +8334,17 @@
     }
    },
    {
-    "src": "He went cruising at the beach last night.",
+    "src": "He went cruising for anonymous sex at the beach toilets last night.",
     "ref": {
-     "zh": "他昨晚去海边找人约了。"
+     "zh": "他昨晚去海边厕所找陌生人打野炮了。"
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(car|cars|convertible|drive|driving|drove|ship|cruise ship|boat|yacht|speed|altitude|highway|road|bike|motorcycle)\\b",
+  "neg": [
+   "We went cruising down the beach road at night with the top down."
+  ]
  },
  {
   "id": "en-a2-boudoir-shoot",
@@ -8451,11 +8617,13 @@
   ],
   "cat": "生活方式",
   "tr": {
-   "zh": "粗腿肉感好"
+   "zh": "肉感大腿"
   },
   "ok": {
    "zh": [
-    "大腿肉肉的很性感"
+    "大腿肉肉的很性感",
+    "肉腿",
+    "大粗腿"
    ]
   },
   "plain": "attractive curvy thighs",
@@ -8522,7 +8690,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(cow|cows|dairy|farm|farms|barn|goat|goats|machine|machines|parlor|herd)\\b",
+  "neg": [
+   "The milkers start at five a.m. on the dairy farm."
+  ]
  },
  {
   "id": "en-a2-sexcation",
@@ -8625,7 +8797,7 @@
    ]
   },
   "plain": "slow, spiritual style of sex",
-  "context": "\\b(sex|workshop|massage|bed|partner|hours|couples|couple|orgasm|they|sting)\\b",
+  "context": "\\b(sex|workshop|massage|bed|partner|couples|couple|orgasm|orgasms|sting|lovers|lovemaking)\\b",
   "ex": [
    {
     "src": "Sting made tantric sex famous.",
@@ -8646,7 +8818,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(buddhism|buddhist|buddhists|tibet|tibetan|hindu|hinduism|temple|monk|monks|lama|deity|deities|scripture|scriptures|ritual|rituals)\\b",
+  "neg": [
+   "They studied tantric Buddhism in Tibet for years."
+  ]
  },
  {
   "id": "en-a2-outercourse",
@@ -8749,7 +8925,7 @@
    ]
   },
   "plain": "contraceptive rod implanted in the arm",
-  "context": "\\b(birth control|pill|period|periods|iud|pregnant|contraception|nexplanon|arm|condoms|condom|gyno|doctor)\\b",
+  "context": "\\b(birth control|pill|period|periods|iud|pregnant|pregnancy|contraception|contraceptive|nexplanon|condoms|condom|gyno|gynecologist)\\b",
   "ex": [
    {
     "src": "I got the Nexplanon so I don't have to remember the pill.",
@@ -8770,7 +8946,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(breast|breasts|dental|tooth|teeth|cochlear|chip|neural|brain|tracker|tracking|cyborg|silicone|hip|knee)\\b",
+  "neg": [
+   "The doctor removed the implant from his arm before the mission."
+  ]
  },
  {
   "id": "en-a2-death-grip",
@@ -8789,7 +8969,7 @@
    ]
   },
   "plain": "numbness from masturbating too hard",
-  "context": "\\b(sex|finish|masturbat\\w*|jerk|jerking|porn|syndrome|bro|cum|nofap|literally)\\b",
+  "context": "\\b(sex|masturbat\\w*|jerk|jerking|jerks|porn|syndrome|cum|nofap|dick|penis|wank\\w*|fap\\w*)\\b|\\b(get|got|getting|have|has) death grip\\b",
   "ex": [
    {
     "src": "He can't finish during sex, probably death grip.",
@@ -8811,16 +8991,17 @@
    }
   ],
   "neg": [
-   "The kid had a death grip on his mom's hand."
+   "The kid had a death grip on his mom's hand.",
+   "Bro literally had a death grip on the steering wheel."
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(wheel|steering|handlebar|handlebars|rope|railing|bat|racket|controller)\\b"
  },
  {
   "id": "en-a2-youporn",
   "src": "en",
   "forms": [
-   "youporn",
-   "you porn"
+   "youporn"
   ],
   "cat": "平台品牌",
   "tr": {
@@ -8848,7 +9029,10 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "neg": [
+   "Get off the computer, you porn addict."
+  ]
  },
  {
   "id": "en-a2-redtube",
@@ -8964,12 +9148,11 @@
   "src": "en",
   "forms": [
    "the her app",
-   "her dating app",
    "on the her app"
   ],
   "cat": "平台品牌",
   "tr": {
-   "zh": "HER（女同交友App）"
+   "zh": "HER"
   },
   "ok": {
    "zh": [
@@ -8986,7 +9169,7 @@
     }
    },
    {
-    "src": "The HER dating app is full of couples looking for a third.",
+    "src": "The HER app is full of couples looking for a third.",
     "ref": {
      "zh": "HER交友App上全是找第三人的情侣。"
     }
@@ -8998,7 +9181,10 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "neg": [
+   "She finally deleted her dating app after the breakup."
+  ]
  },
  {
   "id": "en-a2-hornet",
@@ -9009,7 +9195,7 @@
   ],
   "cat": "平台品牌",
   "tr": {
-   "zh": "Hornet（男同交友App）"
+   "zh": "Hornet"
   },
   "ok": {
    "zh": [
@@ -9050,7 +9236,7 @@
   ],
   "cat": "平台品牌",
   "tr": {
-   "zh": "Jack'd（男同交友App）"
+   "zh": "Jack'd"
   },
   "ok": {
    "zh": [
@@ -9091,7 +9277,7 @@
   ],
   "cat": "平台品牌",
   "tr": {
-   "zh": "PlanetRomeo（男同交友App）"
+   "zh": "PlanetRomeo"
   },
   "ok": {
    "zh": [
@@ -9241,7 +9427,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(dumpling|dumplings|ate|eat|eating|feast\\w*|steamed|fried|nepal|nepali|kathmandu|tibet|tibetan|chutney|sauce|hungry|delicious)\\b",
+  "neg": [
+   "We feasted on momo in Kathmandu."
+  ]
  },
  {
   "id": "en-a2-kik",
@@ -9451,16 +9641,16 @@
   "src": "en",
   "forms": [
    "leather daddy",
-   "leather daddies",
-   "leather scene"
+   "leather daddies"
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "皮革熊爹"
+   "zh": "皮革老爹"
   },
   "ok": {
    "zh": [
-    "穿皮衣的成熟男同"
+    "穿皮衣的成熟男同",
+    "皮衣爹"
    ]
   },
   "plain": "older gay man in the leather fetish scene",
@@ -9469,19 +9659,19 @@
    {
     "src": "A leather daddy bought us drinks at the bar.",
     "ref": {
-     "zh": "一个穿皮衣的熊爹在酒吧请我们喝酒。"
+     "zh": "一个皮革老爹在酒吧请我们喝酒。"
     }
    },
    {
     "src": "Folsom Street Fair is full of leather daddies.",
     "ref": {
-     "zh": "福尔松街集市上到处是穿皮衣的熊爹。"
+     "zh": "福尔松街集市上到处是皮革老爹。"
     }
    },
    {
     "src": "He's slowly becoming a leather daddy, lol.",
     "ref": {
-     "zh": "他慢慢变成皮革熊爹了，哈哈。"
+     "zh": "他慢慢变成皮革老爹了，哈哈。"
     }
    }
   ],
@@ -9499,11 +9689,13 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "爱作的受"
+   "zh": "作精小M"
   },
   "ok": {
    "zh": [
-    "床上故意不听话的一方"
+    "床上故意不听话的一方",
+    "故意找罚的M",
+    "欠调教的M"
    ]
   },
   "plain": "submissive who playfully disobeys to get punished",
@@ -9512,7 +9704,7 @@
    {
     "src": "She's a bratty sub, she wants to be put in her place.",
     "ref": {
-     "zh": "她是爱作的受，就想被收拾。"
+     "zh": "她是个作精小M，就想被狠狠收拾。"
     }
    },
    {
@@ -9524,7 +9716,7 @@
    {
     "src": "Bratty subs need a patient dom.",
     "ref": {
-     "zh": "爱作的受需要一个有耐心的主。"
+     "zh": "作精小M需要一个有耐心的主。"
     }
    }
   ],
@@ -9539,7 +9731,7 @@
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "玩伴（SM）"
+   "zh": "玩伴"
   },
   "ok": {
    "zh": [
@@ -9547,7 +9739,7 @@
    ]
   },
   "plain": "partner for kink play without dating",
-  "context": "\\b(kink|kinky|bdsm|fetlife|scene|boyfriend|husband|wife|girlfriend|dom|sub|play|sex|bed)\\b",
+  "context": "\\b(kink|kinky|bdsm|fetlife|scene|boyfriend|husband|wife|girlfriend|dom|sub|domme|sex|bed|rope|impact)\\b",
   "ex": [
    {
     "src": "He's not my boyfriend, he's my play partner.",
@@ -9568,7 +9760,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(kid|kids|child|children|son|daughter|toddler|daycare|preschool|playground|dog|puppy|tennis|golf|chess|game|games|gaming|xbox|playstation|squash|badminton)\\b",
+  "neg": [
+   "Our son needs a play partner at daycare."
+  ]
  },
  {
   "id": "en-a2-yes-no-maybe-list",
@@ -9654,7 +9850,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\bap (class|classes|exam|exams|bio|biology|chem|chemistry|calc|calculus|physics|history|english|test|tests|score|scores|credit|credits|course|courses|lit|literature|gov|government|psych|psychology|stats|statistics|spanish|french|teacher|news|photographer|reporter)\\b|associated press|access point",
+  "neg": [
+   "I failed my AP Bio exam again."
+  ]
  },
  {
   "id": "en-a2-tea-app",
@@ -9666,7 +9866,7 @@
   ],
   "cat": "平台品牌",
   "tr": {
-   "zh": "Tea（女生吐槽约会对象的App）"
+   "zh": "Tea"
   },
   "ok": {
    "zh": [
@@ -9830,18 +10030,17 @@
   "src": "en",
   "forms": [
    "boner killer",
-   "mood killer",
-   "total boner killer",
-   "libido killer"
+   "total boner killer"
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "一秒萎"
+   "zh": "一秒软掉"
   },
   "ok": {
    "zh": [
-    "扫兴",
-    "让人没兴致"
+    "一秒萎",
+    "鸡巴瞬间软了",
+    "扫兴"
    ]
   },
   "plain": "something that kills sexual arousal",
@@ -9854,15 +10053,44 @@
     }
    },
    {
-    "src": "Socks on during sex? Mood killer.",
+    "src": "Socks on during sex? Boner killer.",
     "ref": {
-     "zh": "做的时候穿袜子？太扫兴了。"
+     "zh": "做的时候穿袜子？瞬间软了。"
     }
    },
    {
+    "src": "Her mom calling mid-sex was a total boner killer.",
+    "ref": {
+     "zh": "做到一半她妈打电话来，一秒软掉。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a2-libido-killer",
+  "src": "en",
+  "forms": [
+   "libido killer",
+   "libido killers"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "性欲杀手"
+  },
+  "plain": "something that kills sex drive",
+  "context": "",
+  "ex": [
+   {
     "src": "Antidepressants are a libido killer for me.",
     "ref": {
-     "zh": "抗抑郁药让我完全没性欲。"
+     "zh": "抗抑郁药对我来说就是性欲杀手。"
+    }
+   },
+   {
+    "src": "Stress is the biggest libido killer.",
+    "ref": {
+     "zh": "压力是最大的性欲杀手。"
     }
    }
   ],
@@ -9915,7 +10143,6 @@
   "src": "en",
   "forms": [
    "bedroom eyes",
-   "fuck me eyes",
    "come-hither eyes"
   ],
   "cat": "社交情感",
@@ -9937,15 +10164,44 @@
     }
    },
    {
-    "src": "He has natural fuck me eyes, it's unfair.",
+    "src": "She has natural bedroom eyes, it's unfair.",
     "ref": {
-     "zh": "他天生一双勾人的眼睛，太犯规了。"
+     "zh": "她天生一双勾人的媚眼，太犯规了。"
     }
    },
    {
     "src": "Don't give me bedroom eyes, we're at my mom's.",
     "ref": {
      "zh": "别抛媚眼，这是在我妈家。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a2-fuck-me-eyes",
+  "src": "en",
+  "forms": [
+   "fuck me eyes",
+   "fuck-me eyes"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "一副求操的眼神"
+  },
+  "plain": "a look that blatantly says 'have sex with me'",
+  "context": "",
+  "ex": [
+   {
+    "src": "He has natural fuck me eyes, it's unfair.",
+    "ref": {
+     "zh": "他天生一副求操的眼神，太犯规了。"
+    }
+   },
+   {
+    "src": "She was giving him fuck-me eyes all night.",
+    "ref": {
+     "zh": "她整晚都用一副求操的眼神看他。"
     }
    }
   ],
@@ -10032,7 +10288,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "\\b(reproduction|reproduce|reproduces|reproducing|cell|cells|bacteria|organism|organisms|plant|plants|spores?|budding|cloning|species)\\b",
+  "neg": [
+   "Bacteria multiply through asexual reproduction."
+  ]
  },
  {
   "id": "en-a2-bi-panic",
@@ -10158,7 +10418,11 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "femme fatale|femmes fatales",
+  "neg": [
+   "She plays a femme fatale in the new noir film."
+  ]
  },
  {
   "id": "en-a2-lipstick-lesbian",
@@ -10252,7 +10516,7 @@
   ],
   "cat": "娱乐追星",
   "tr": {
-   "zh": "猛男脱衣秀"
+   "zh": "魔力麦克"
   },
   "ok": {
    "zh": [
@@ -10330,8 +10594,7 @@
   "src": "en",
   "forms": [
    "mutual masturbation",
-   "mutual masturbating",
-   "jerk off together"
+   "mutual masturbating"
   ],
   "cat": "社交情感",
   "tr": {
@@ -10339,7 +10602,8 @@
   },
   "ok": {
    "zh": [
-    "一起自己摸"
+    "互撸",
+    "一起手淫"
    ]
   },
   "plain": "masturbating together with a partner",
@@ -10361,6 +10625,41 @@
     "src": "Is mutual masturbation cheating?",
     "ref": {
      "zh": "一起互相自慰算出轨吗？"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a2-jerk-off-together",
+  "src": "en",
+  "forms": [
+   "jerk off together",
+   "jerked off together",
+   "jerking off together"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "一起撸"
+  },
+  "ok": {
+   "zh": [
+    "互撸"
+   ]
+  },
+  "plain": "masturbate together (crude)",
+  "context": "",
+  "ex": [
+   {
+    "src": "We used to jerk off together on FaceTime.",
+    "ref": {
+     "zh": "我们以前开视频一起撸。"
+    }
+   },
+   {
+    "src": "They were jerking off together when her roommate walked in.",
+    "ref": {
+     "zh": "他们正一起撸的时候她室友进来了。"
     }
    }
   ],
