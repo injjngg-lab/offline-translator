@@ -2252,6 +2252,88 @@
      "note": "快速档吵时 SenseVoice 0.034 → Nano 0.059；安静时仍 0.034"
     }
    }
+  },
+  {
+   "round": "D-021L",
+   "date": "2026-12-22",
+   "source": "LiveSpeechTimelineDeviceTest（云端模拟器，录音按真实速度连着说约 1 分钟；before = 第一次时间线 1affc49，后 = 第四次 ef3cb5a）",
+   "commit": "ef3cb5a",
+   "ref": "delivery-log D-021L；test-records/live-draft/",
+   "wavs": null,
+   "metrics": {
+    "live_en_first_src_before": {
+     "value": 7.2,
+     "unit": "s"
+    },
+    "live_en_first_src": {
+     "value": 2.0,
+     "unit": "s"
+    },
+    "live_en_first_mt_before": {
+     "value": 7.4,
+     "unit": "s"
+    },
+    "live_en_first_mt": {
+     "value": 2.1,
+     "unit": "s"
+    },
+    "live_en_src_gap_before": {
+     "value": 7.2,
+     "unit": "s"
+    },
+    "live_en_src_gap": {
+     "value": 2.9,
+     "unit": "s"
+    },
+    "live_zh_first_src_before": {
+     "value": 3.4,
+     "unit": "s"
+    },
+    "live_zh_first_src": {
+     "value": 1.8,
+     "unit": "s"
+    },
+    "live_zh_first_mt_before": {
+     "value": 7.4,
+     "unit": "s"
+    },
+    "live_zh_first_mt": {
+     "value": 6.3,
+     "unit": "s"
+    },
+    "live_zh_src_gap_before": {
+     "value": 3.8,
+     "unit": "s"
+    },
+    "live_zh_src_gap": {
+     "value": 3.2,
+     "unit": "s"
+    },
+    "live_ja_first_src_before": {
+     "value": 4.5,
+     "unit": "s"
+    },
+    "live_ja_first_src": {
+     "value": 1.5,
+     "unit": "s"
+    },
+    "live_ja_first_mt_before": {
+     "value": 5.8,
+     "unit": "s"
+    },
+    "live_ja_first_mt": {
+     "value": 1.8,
+     "unit": "s"
+    },
+    "live_ja_src_gap_before": {
+     "value": 5.1,
+     "unit": "s"
+    },
+    "live_ja_src_gap": {
+     "value": 7.6,
+     "unit": "s"
+    }
+   }
   }
  ]
 }
