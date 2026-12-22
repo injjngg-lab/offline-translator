@@ -372,8 +372,14 @@ def loudness_gate(segs, frame=400):
 
 
 LONG_TURN_CUT = True          # AudioCapture.LONG_TURN_CUT（D-007H 长段先切）
-LONG_TURN_CUT_SECONDS = 3.0   # AudioCapture.LONG_TURN_CUT_SECONDS
+LONG_TURN_CUT_SECONDS = 2.0   # AudioCapture.LONG_TURN_CUT_SECONDS（D-008H 3 → 2）
+LONG_TURN_CUT_SECONDS_JA = 3.0  # AudioCapture.LONG_TURN_CUT_SECONDS_JA：日语句中停顿多，仍 3 秒
 LONG_TURN_PAUSE = 0.5         # 提前那路的停顿（Settings 默认 1.0 − 0.5），也是 AudioCapture.LONG_TURN_PAUSE_SECONDS
+
+
+def long_turn_cut_seconds(langs):
+    """AudioCapture.longTurnCutSeconds：可能说的语言里有日语就 3 秒，否则 2 秒"""
+    return LONG_TURN_CUT_SECONDS_JA if "ja" in langs else LONG_TURN_CUT_SECONDS
 
 
 def after_cut(st, sm, cut_until):
@@ -400,17 +406,24 @@ def _make_vad(vad_model, silence):
     return so.VoiceActivityDetector(cfg, buffer_size_in_seconds=180)
 
 
-def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None):
+def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=None, cut_seconds=None, ends=None, lang=None):
     """返回 App 会交给识别的各段录音。说话检测给出的段短于 0.25 秒的丢掉；每段往前补最多 1 秒（不早于上一段结束；
     本身短于 0.4 秒的不补）。录音结束时还没说完的半句也交出去（长于 0.5 秒）。
-    D-007H 长段先切（AudioCapture）：这句已连说满 3 秒时，提前那路（停顿 0.5 秒）一切就正式交出一段，
-    正式那路之后切出的整段去掉已交出的部分。"""
+    D-007H 长段先切（AudioCapture）：这句已连说满 2 秒（日语 3 秒，D-008H）时，提前那路（停顿 0.5 秒）一切就正式交出一段，
+    正式那路之后切出的整段去掉已交出的部分。
+    cut_pause / cut_seconds 默认取 LONG_TURN_PAUSE / 按 lang 取 long_turn_cut_seconds（扫参数用）；ends 给一个列表时，
+    依次记下每段的交出时刻（采样点，= 那时已送进说话检测的录音长度）。"""
     if long_cut is None:
         long_cut = LONG_TURN_CUT
+    if cut_pause is None:
+        cut_pause = LONG_TURN_PAUSE
+    if cut_seconds is None:
+        cut_seconds = long_turn_cut_seconds([lang]) if lang else LONG_TURN_CUT_SECONDS
     vad = _make_vad(vad_model, silence)
-    ev = _make_vad(vad_model, LONG_TURN_PAUSE) if long_cut and silence > LONG_TURN_PAUSE else None
+    ev = _make_vad(vad_model, cut_pause) if long_cut and silence > cut_pause else None
     segs, prev_end = [], 0
     cut_until, chain = -1, -1
+    now = [0]   # 当前已送进说话检测的采样点数 = 这时交出的段的交出时刻
 
     def extend(st, sm):
         nonlocal prev_end
@@ -431,10 +444,14 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None):
             if rest is not sm:
                 if rest is not None and len(rest) > min_len:
                     segs.append(rest)
+                    if ends is not None:
+                        ends.append(now[0])
             else:
                 full = extend(st, sm)
                 if len(sm) > min_len:
                     segs.append(full)
+                    if ends is not None:
+                        ends.append(now[0])
             if not detected:
                 cut_until = -1
 
@@ -450,12 +467,15 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None):
             end = st + n
             fr = max(prev_end, chain - PRE_ROLL, 0) if end - chain >= PRE_ROLL_MIN else chain
             fr = max(fr, cut_until)
-            if end - fr >= int(SR * LONG_TURN_CUT_SECONDS):
+            if end - fr >= int(SR * cut_seconds):
                 segs.append(np.asarray(x[fr:end], dtype=np.float32))
+                if ends is not None:
+                    ends.append(now[0])
                 cut_until, chain, prev_end = end, -1, end
 
     for i in range(0, len(x) - 511, 512):
         w = x[i:i + 512]
+        now[0] = i + 512
         vad.accept_waveform(w)
         if ev is not None:
             ev.accept_waveform(w)
@@ -464,6 +484,7 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None):
         if ev is not None:
             take_early(detected)
     vad.flush()
+    now[0] = len(x)
     take(SR // 2)
     return segs
 
