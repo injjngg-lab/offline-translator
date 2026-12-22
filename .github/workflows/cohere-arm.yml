@@ -48,24 +48,34 @@ jobs:
           s = ort.InferenceSession(sys.argv[1], o, providers=["CPUExecutionProvider"])
           print("ok", sys.argv[1:], [i.name for i in s.get_inputs()], flush=True)
           PY
-      - name: sherpa 4 线程（App 同配置）+ gdb 栈
+      - name: 原样确认（sherpa 2.0.4 自带 ORT 1.28.2，预计崩在 MatMulNBits 4 位权重预打包）
         if: always()
-        run: gdb -q -batch -ex run -ex bt -ex "info sharedlibrary onnx" --args python3 t.py en 4 2>&1 | grep -vE "^\[(New|Thread)" | tail -60
-      - name: sherpa 1 线程
-        if: always()
-        run: python3 t.py en 1 || echo "1 线程也崩 $?"
-      - name: onnxruntime 单独加载 encoder / decoder（最新版 ORT，看是不是 ORT 本身）
+        run: python3 t.py en 4 || echo "原样崩 $?"
+      - name: ORT 1.28.2 单独加载：默认 / 关掉预打包（session.disable_prepacking）
         if: always()
         run: |
-          for f in m/decoder.onnx m/encoder.onnx; do python3 ort.py $f 4 || echo "崩：$f 4 线程 $?"; python3 ort.py $f 1 noopt || echo "崩：$f 1 线程不优化 $?"; done
-      - name: 换 sherpa 最新版再试
+          python3 -m venv v128 && v128/bin/pip install -q onnxruntime==1.28.2 numpy 2>&1 | tail -2 || true
+          cat > ort2.py <<'PY'
+          import sys, onnxruntime as ort
+          o = ort.SessionOptions(); o.intra_op_num_threads = 4
+          if sys.argv[2] == "noprepack": o.add_session_config_entry("session.disable_prepacking", "1")
+          ort.InferenceSession(sys.argv[1], o, providers=["CPUExecutionProvider"]); print("ok", ort.__version__, sys.argv[1:], flush=True)
+          PY
+          for m in default noprepack; do v128/bin/python ort2.py m/encoder.onnx $m || echo "崩：encoder $m $?"; v128/bin/python ort2.py m/decoder.onnx $m || echo "崩：decoder $m $?"; done
+      - name: 把 sherpa 自带的 libonnxruntime 换成 ORT 1.32（App 可同样换 jniLibs）
         if: always()
-        run: pip install -q -U sherpa-onnx && pip show sherpa-onnx | head -2 && (python3 t.py en 4 || echo "最新版也崩 $?")
-      - name: Nano 包（Sporer 转的 450M，六语线问）
+        run: |
+          L=$(python3 -c "import sherpa_onnx,os;print(os.path.dirname(sherpa_onnx.__file__)+'/lib')"); ls $L | grep -i onnx
+          N=$(python3 -c "import onnxruntime,os,glob;print(glob.glob(os.path.dirname(onnxruntime.__file__)+'/capi/libonnxruntime.so*')[0])"); echo "$N"
+          cp $L/libonnxruntime.so /tmp/ort128.so; cp "$N" $L/libonnxruntime.so
+          python3 t.py en 4 && python3 t.py ar 4 || echo "换 1.32 仍崩 $?"
+          python3 t.py en 4 n || echo "Nano 换 1.32 崩 $?"
+          cp /tmp/ort128.so $L/libonnxruntime.so
+      - name: Nano 包（自带 1.28.2）
         if: always()
         run: |
           mkdir -p n
-          for f in $(curl -sSfL "https://huggingface.co/api/models/Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8" | python3 -c "import json,sys;print(' '.join(x['rfilename'] for x in json.load(sys.stdin)['siblings'] if x['rfilename'].endswith(('.onnx','.data','tokens.txt'))))"); do
+          for f in encoder.onnx encoder.onnx.data decoder.onnx decoder.onnx.data tokens.txt; do
             curl -sSfL --retry 4 -o n/$f "https://huggingface.co/Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8/resolve/main/$f"
-          done; ls -la n
-          python3 t.py en 4 n || echo "Nano 也崩 $?"
+          done
+          python3 t.py en 4 n || echo "Nano 崩 $?"
