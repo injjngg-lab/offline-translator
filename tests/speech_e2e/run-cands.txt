@@ -30,7 +30,11 @@
 # 正式第 1 次 en110-r1（训练前后 dev 17.1→13.3）
 # r1 结果（run 50689091843）：21.5/38.8/52.7，比原版差
 # 正式第 2 次 en110-r2（自蒸馏）
-# cands=pk110m-ft-r2-en
+# r2 结果（run 50726229311）：20.7/38.9/52.1，仍比原版差
+# D-002E 快项（12-21）：Unified 束宽 4 / + 英语成人词热词（分数 1、2），看普通句退多少；pk-unified-en 同批复跑作对照（conv-en 已去重重取）
+# 热词批 run 50849484245
+# Cohere Transcribe 2.0 英语参照（高质量档，模型新版排查线 12-22 提的）
+# cands=cohere2-en
 # par=1
 # conds=clean,phone,noisy
 # concat=0
@@ -81,9 +85,9 @@
 # limit=100
 # budget=150
 # D-014L（12-22）：Cohere 2.0 / Nano 重跑（上一批 50857303134 漏了外置权重 .onnx.data 没下成）。中英韩的现用模型上一批同子集已有，这批只补越/日现用对照
-langs=zh en ko vi ja
-cands=app-vi,haas15-ja,cohere2,cohere2-nano
-conds=clean,phone,noisy
-concat=0
-limit=100
-budget=150
+# langs=zh en ko vi ja
+# cands=app-vi,haas15-ja,cohere2,cohere2-nano
+# conds=clean,phone,noisy
+# concat=0
+# limit=100
+# budget=150
