@@ -28,7 +28,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SPACE_LANGS = ("en", "vi", "ko", "hi", "ms")
-TRAIN_SETS = ("old",)  # 只用老台词；dev/held/held2 的录音留着评测
+TRAIN_SETS = ("old", "train")  # 老台词 + D-014 训练语料合成的台词；dev/held/held2 的录音留着评测
 PUNCT = re.compile(r"[\s\.,!?;:\"“”‘’'…、，。！？；：·\-—~()（）]+")
 
 
@@ -108,11 +108,19 @@ def build(out, files):
     return stats
 
 
-def load(d):
+def load(d, soft=False):
+    """soft：D-017 软标签——条目带 y_soft（同一句干净原文在现用打分模型上的概率，老师分）时用它代替 0/1 的 y，
+    让模型学“听歪了的句子打出和原文一样的分”，而不是把所有识别结果都往 0/1 推（D-014 那样整体分数漂高、字幕误触发）。"""
     d = Path(d)
     pairs = {}
     for f in sorted(d.glob("*.pairs.jsonl")):
-        pairs[f.name.split(".")[0]] = [json.loads(l) for l in open(f, encoding="utf-8") if l.strip()]
+        # <语言>.pairs.jsonl = 识别结果；<语言>.<别的>.pairs.jsonl = 同一语言另加的（如 D-014 难反例 en.negd），合并进同一语言
+        items = [json.loads(l) for l in open(f, encoding="utf-8") if l.strip()]
+        if soft:
+            for it in items:
+                if "y_soft" in it:
+                    it["y"] = it["y_soft"]
+        pairs.setdefault(f.name.split(".")[0], []).extend(items)
     conf = json.loads((d / "conf.json").read_text(encoding="utf-8")) if (d / "conf.json").exists() else {}
     return pairs, conf
 

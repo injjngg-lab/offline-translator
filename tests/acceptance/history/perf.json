@@ -1083,6 +1083,1175 @@
      "unit": "ms"
     }
    }
+  },
+  {
+   "round": "D-017-改前",
+   "date": "2026-12-20",
+   "source": "host-glossary",
+   "commit": "74e74e0",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "gloss_en_us": {
+     "value": 370.9,
+     "unit": "us"
+    },
+    "gloss_zh_us": {
+     "value": 336.7,
+     "unit": "us"
+    },
+    "gloss_vi_us": {
+     "value": 331.7,
+     "unit": "us"
+    },
+    "gloss_th_us": {
+     "value": 242.0,
+     "unit": "us"
+    },
+    "gloss_lo_us": {
+     "value": 461.0,
+     "unit": "us"
+    },
+    "gloss_ja_us": {
+     "value": 254.2,
+     "unit": "us"
+    },
+    "gloss_ko_us": {
+     "value": 235.5,
+     "unit": "us"
+    },
+    "gloss_hi_us": {
+     "value": 246.7,
+     "unit": "us"
+    }
+   }
+  },
+  {
+   "round": "D-017",
+   "date": "2026-12-20",
+   "source": "host-glossary",
+   "commit": "pending",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "gloss_en_us": {
+     "value": 18.6,
+     "unit": "us"
+    },
+    "gloss_zh_us": {
+     "value": 9.4,
+     "unit": "us"
+    },
+    "gloss_vi_us": {
+     "value": 13.7,
+     "unit": "us"
+    },
+    "gloss_th_us": {
+     "value": 26.4,
+     "unit": "us"
+    },
+    "gloss_lo_us": {
+     "value": 58.1,
+     "unit": "us"
+    },
+    "gloss_ja_us": {
+     "value": 8.2,
+     "unit": "us"
+    },
+    "gloss_ko_us": {
+     "value": 12.0,
+     "unit": "us"
+    },
+    "gloss_hi_us": {
+     "value": 40.2,
+     "unit": "us"
+    }
+   }
+  },
+  {
+   "round": "D-017F",
+   "date": "2026-12-20",
+   "source": "ci-emulator",
+   "commit": "5202d3c",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "typed_first_token_cold_ms": {
+     "value": 764.9,
+     "unit": "ms"
+    },
+    "typed_first_token_prepared_ms": {
+     "value": 236.9,
+     "unit": "ms"
+    },
+    "file_decode_ms_per_s": {
+     "value": 31.8,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-001P",
+   "date": "2026-12-20",
+   "source": "host-ocr",
+   "commit": "5a4b7f5",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "ocr_det_ms": {
+     "value": 366,
+     "unit": "ms"
+    },
+    "ocr_rec_ms": {
+     "value": 746,
+     "unit": "ms"
+    },
+    "ocr_mt_block_ms": {
+     "value": 984,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-001P-菜名",
+   "date": "2026-12-20",
+   "source": "host-ocr-menu",
+   "commit": "be4c24b",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "menu_item_mt_ms_base": {
+     "value": 601,
+     "unit": "ms"
+    },
+    "menu_item_mt_ms_terms": {
+     "value": 781,
+     "unit": "ms"
+    },
+    "menu_item_mt_ms_app": {
+     "value": 434,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-001A",
+   "date": "2026-12-20",
+   "source": "mt-fleurs-ar1（CI 4 线程，口语对话 95 句/方向，裸跑同机）",
+   "commit": "pending",
+   "ref": "release speech-e2e mt-fleurs-ar1-report.md",
+   "wavs": null,
+   "metrics": {
+    "mt_ar2zh_before_ms": {
+     "value": 1528,
+     "unit": "ms",
+     "note": "1.8B Q4 带上文（标准档原路由）"
+    },
+    "mt_ar2zh_after_ms": {
+     "value": 139,
+     "unit": "ms",
+     "note": "VoxNexus-MT-0.6B，COMET 84.03 vs 83.77"
+    },
+    "mt_zh2ar_before_ms": {
+     "value": 1655,
+     "unit": "ms",
+     "note": "1.8B Q4 带上文"
+    },
+    "mt_zh2ar_after_ms": {
+     "value": 165,
+     "unit": "ms",
+     "note": "VoxNexus-MT-0.6B，COMET 81.38 vs 80.38"
+    },
+    "asr_ar_rtf": {
+     "value": 0.365,
+     "unit": "rtf",
+     "note": "Cohere Transcribe Arabic int8 不加截断重解（被截掉后半句，方言 51.1%），arabic-bench 方言集"
+    },
+    "lid_ar_whisper_base_acc": {
+     "value": 96,
+     "unit": "%"
+    },
+    "asr_ar_rtf_fixed_old": {
+     "value": 0.651,
+     "unit": "rtf",
+     "note": "Cohere Transcribe Arabic 加截断重解（方言 41.0%）"
+    },
+    "asr_ar_rtf_after": {
+     "value": 0.431,
+     "unit": "rtf",
+     "note": "换 Cohere Transcribe 2.0 + 截断重解（方言 39.4%、FLEURS 4.4%）；评测里几乎每句都重解，App 按真词元数只在被截时重解"
+    }
+   }
+  },
+  {
+   "round": "D-018",
+   "date": "2026-12-20",
+   "source": "emulator",
+   "commit": "ebbbc50",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "load_vad_ms": {
+     "value": 15.1,
+     "unit": "ms"
+    },
+    "load_asr_sensevoice_ms": {
+     "value": 1544.3,
+     "unit": "ms"
+    },
+    "load_asr_vi_ms": {
+     "value": 1337.9,
+     "unit": "ms"
+    },
+    "load_tts_en_ms": {
+     "value": 918.2,
+     "unit": "ms"
+    },
+    "load_mt_ms": {
+     "value": 335.5,
+     "unit": "ms"
+    },
+    "asr_decode_ms": {
+     "value": 226.2,
+     "unit": "ms"
+    },
+    "asr_rtf": {
+     "value": 0.032,
+     "unit": "x"
+    },
+    "asr_decode_zh_ms": {
+     "value": 653.7,
+     "unit": "ms"
+    },
+    "asr_decode_ja_ms": {
+     "value": 1649.4,
+     "unit": "ms"
+    },
+    "mt_spec_off_first_token_ms": {
+     "value": 374.5,
+     "unit": "ms"
+    },
+    "mt_spec_off_total_ms": {
+     "value": 630.3,
+     "unit": "ms"
+    },
+    "mt_spec_on_first_token_ms": {
+     "value": 356.4,
+     "unit": "ms"
+    },
+    "mt_spec_on_total_ms": {
+     "value": 595.1,
+     "unit": "ms"
+    },
+    "adult_judge_cold_ms": {
+     "value": 40.7,
+     "unit": "ms"
+    },
+    "adult_judge_prescored_ms": {
+     "value": 4,
+     "unit": "ms"
+    },
+    "adult_prescore_ms": {
+     "value": 36.7,
+     "unit": "ms"
+    },
+    "mt_first_call_ms": {
+     "value": 612.6,
+     "unit": "ms"
+    },
+    "mt_short_total_ms": {
+     "value": 787.9,
+     "unit": "ms"
+    },
+    "mt_medium_total_ms": {
+     "value": 2015.9,
+     "unit": "ms"
+    },
+    "mt_first_token_ms": {
+     "value": 170.6,
+     "unit": "ms"
+    },
+    "mt_first_token_medium_ms": {
+     "value": 384.9,
+     "unit": "ms"
+    },
+    "tts_first_call_ms": {
+     "value": 729.7,
+     "unit": "ms"
+    },
+    "tts_first_audio_ms": {
+     "value": 1982.4,
+     "unit": "ms"
+    },
+    "tts_full_ms": {
+     "value": 1989.2,
+     "unit": "ms"
+    },
+    "tts_rtf": {
+     "value": 0.347,
+     "unit": "x"
+    },
+    "e2e_first_translation_est_ms": {
+     "value": 396.8,
+     "unit": "ms"
+    },
+    "e2e_speak_start_est_ms": {
+     "value": 2471.2,
+     "unit": "ms"
+    },
+    "app_launch_first_frame_ms": {
+     "value": 1046.5,
+     "unit": "ms"
+    },
+    "app_launch_resumed_ms": {
+     "value": 1164.7,
+     "unit": "ms"
+    },
+    "pss_peak_mb": {
+     "value": 3513.9,
+     "unit": "MB"
+    }
+   }
+  },
+  {
+   "round": "D-019",
+   "date": "2026-12-20",
+   "source": "emulator",
+   "commit": "864584e",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "load_vad_ms": {
+     "value": 8.9,
+     "unit": "ms"
+    },
+    "load_asr_sensevoice_ms": {
+     "value": 1312.5,
+     "unit": "ms"
+    },
+    "load_asr_vi_ms": {
+     "value": 1179.1,
+     "unit": "ms"
+    },
+    "load_tts_en_ms": {
+     "value": 678,
+     "unit": "ms"
+    },
+    "load_mt_ms": {
+     "value": 238.1,
+     "unit": "ms"
+    },
+    "asr_decode_ms": {
+     "value": 157.2,
+     "unit": "ms"
+    },
+    "asr_rtf": {
+     "value": 0.022,
+     "unit": "x"
+    },
+    "asr_decode_zh_ms": {
+     "value": 464.2,
+     "unit": "ms"
+    },
+    "asr_decode_ja_ms": {
+     "value": 1166.3,
+     "unit": "ms"
+    },
+    "mt_spec_off_first_token_ms": {
+     "value": 285.8,
+     "unit": "ms"
+    },
+    "mt_spec_off_total_ms": {
+     "value": 492.6,
+     "unit": "ms"
+    },
+    "mt_spec_on_first_token_ms": {
+     "value": 260.3,
+     "unit": "ms"
+    },
+    "mt_spec_on_total_ms": {
+     "value": 481.5,
+     "unit": "ms"
+    },
+    "adult_judge_cold_ms": {
+     "value": 31.9,
+     "unit": "ms"
+    },
+    "adult_judge_prescored_ms": {
+     "value": 2.8,
+     "unit": "ms"
+    },
+    "adult_prescore_ms": {
+     "value": 32.6,
+     "unit": "ms"
+    },
+    "mt_adult_pieces_off_first_token_ms": {
+     "value": 1533.8,
+     "unit": "ms"
+    },
+    "mt_adult_pieces_off_total_ms": {
+     "value": 9238.1,
+     "unit": "ms"
+    },
+    "mt_adult_pieces_on_first_token_ms": {
+     "value": 1579,
+     "unit": "ms"
+    },
+    "mt_adult_pieces_on_total_ms": {
+     "value": 7760.7,
+     "unit": "ms"
+    },
+    "mt_first_call_ms": {
+     "value": 356.2,
+     "unit": "ms"
+    },
+    "mt_short_total_ms": {
+     "value": 595.5,
+     "unit": "ms"
+    },
+    "mt_medium_total_ms": {
+     "value": 1564.1,
+     "unit": "ms"
+    },
+    "mt_first_token_ms": {
+     "value": 135.4,
+     "unit": "ms"
+    },
+    "mt_first_token_medium_ms": {
+     "value": 281.1,
+     "unit": "ms"
+    },
+    "tts_first_call_ms": {
+     "value": 544.8,
+     "unit": "ms"
+    },
+    "tts_first_audio_ms": {
+     "value": 1303.1,
+     "unit": "ms"
+    },
+    "tts_full_ms": {
+     "value": 1303.4,
+     "unit": "ms"
+    },
+    "tts_rtf": {
+     "value": 0.228,
+     "unit": "x"
+    },
+    "e2e_first_translation_est_ms": {
+     "value": 292.6,
+     "unit": "ms"
+    },
+    "e2e_speak_start_est_ms": {
+     "value": 1658.8,
+     "unit": "ms"
+    },
+    "app_launch_first_frame_ms": {
+     "value": 540.3,
+     "unit": "ms"
+    },
+    "app_launch_resumed_ms": {
+     "value": 627.5,
+     "unit": "ms"
+    },
+    "pss_peak_mb": {
+     "value": 3509.8,
+     "unit": "MB"
+    }
+   }
+  },
+  {
+   "round": "D-020",
+   "date": "2026-12-20",
+   "source": "emulator",
+   "commit": "58e0b07",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "load_vad_ms": {
+     "value": 10.8,
+     "unit": "ms"
+    },
+    "load_asr_sensevoice_ms": {
+     "value": 1093.1,
+     "unit": "ms"
+    },
+    "load_asr_vi_ms": {
+     "value": 875.6,
+     "unit": "ms"
+    },
+    "load_tts_en_ms": {
+     "value": 587.3,
+     "unit": "ms"
+    },
+    "load_mt_ms": {
+     "value": 213.1,
+     "unit": "ms"
+    },
+    "asr_decode_ms": {
+     "value": 148.5,
+     "unit": "ms"
+    },
+    "asr_rtf": {
+     "value": 0.021,
+     "unit": "x"
+    },
+    "asr_decode_zh_ms": {
+     "value": 455.9,
+     "unit": "ms"
+    },
+    "asr_decode_ja_ms": {
+     "value": 1128.3,
+     "unit": "ms"
+    },
+    "mt_spec_off_first_token_ms": {
+     "value": 272.9,
+     "unit": "ms"
+    },
+    "mt_spec_off_total_ms": {
+     "value": 491.9,
+     "unit": "ms"
+    },
+    "mt_spec_on_first_token_ms": {
+     "value": 261.4,
+     "unit": "ms"
+    },
+    "mt_spec_on_total_ms": {
+     "value": 472.5,
+     "unit": "ms"
+    },
+    "adult_judge_cold_ms": {
+     "value": 31.4,
+     "unit": "ms"
+    },
+    "adult_judge_prescored_ms": {
+     "value": 2.9,
+     "unit": "ms"
+    },
+    "adult_prescore_ms": {
+     "value": 31.7,
+     "unit": "ms"
+    },
+    "adult_judge_merge_cold_ms": {
+     "value": 104.5,
+     "unit": "ms"
+    },
+    "adult_judge_merge_prescored_ms": {
+     "value": 6.8,
+     "unit": "ms"
+    },
+    "mt_adult_pieces_off_first_token_ms": {
+     "value": 1523.2,
+     "unit": "ms"
+    },
+    "mt_adult_pieces_off_total_ms": {
+     "value": 9099.2,
+     "unit": "ms"
+    },
+    "mt_adult_pieces_on_first_token_ms": {
+     "value": 1573.2,
+     "unit": "ms"
+    },
+    "mt_adult_pieces_on_total_ms": {
+     "value": 7907.3,
+     "unit": "ms"
+    },
+    "mt_first_call_ms": {
+     "value": 345.2,
+     "unit": "ms"
+    },
+    "mt_short_total_ms": {
+     "value": 586.3,
+     "unit": "ms"
+    },
+    "mt_medium_total_ms": {
+     "value": 1536.5,
+     "unit": "ms"
+    },
+    "mt_first_token_ms": {
+     "value": 147.6,
+     "unit": "ms"
+    },
+    "mt_first_token_medium_ms": {
+     "value": 280.7,
+     "unit": "ms"
+    },
+    "tts_first_call_ms": {
+     "value": 496.7,
+     "unit": "ms"
+    },
+    "tts_first_audio_ms": {
+     "value": 1266,
+     "unit": "ms"
+    },
+    "tts_full_ms": {
+     "value": 1271.5,
+     "unit": "ms"
+    },
+    "tts_rtf": {
+     "value": 0.222,
+     "unit": "x"
+    },
+    "e2e_first_translation_est_ms": {
+     "value": 296.1,
+     "unit": "ms"
+    },
+    "e2e_speak_start_est_ms": {
+     "value": 1609.9,
+     "unit": "ms"
+    },
+    "app_launch_first_frame_ms": {
+     "value": 549.5,
+     "unit": "ms"
+    },
+    "app_launch_resumed_ms": {
+     "value": 639.9,
+     "unit": "ms"
+    },
+    "pss_peak_mb": {
+     "value": 3518.4,
+     "unit": "MB"
+    }
+   }
+  },
+  {
+   "round": "D-021",
+   "date": "2026-12-21",
+   "source": "emulator",
+   "commit": "d3d8ad7",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "load_vad_ms": {
+     "value": 10.9,
+     "unit": "ms"
+    },
+    "load_asr_sensevoice_ms": {
+     "value": 1264.2,
+     "unit": "ms"
+    },
+    "load_asr_vi_ms": {
+     "value": 1112.4,
+     "unit": "ms"
+    },
+    "load_tts_en_ms": {
+     "value": 599.9,
+     "unit": "ms"
+    },
+    "load_mt_ms": {
+     "value": 246.5,
+     "unit": "ms"
+    },
+    "asr_decode_ms": {
+     "value": 164.6,
+     "unit": "ms"
+    },
+    "asr_rtf": {
+     "value": 0.023,
+     "unit": "x"
+    },
+    "asr_decode_zh_ms": {
+     "value": 447.6,
+     "unit": "ms"
+    },
+    "asr_decode_ja_ms": {
+     "value": 1140.7,
+     "unit": "ms"
+    },
+    "mt_spec_off_first_token_ms": {
+     "value": 264.2,
+     "unit": "ms"
+    },
+    "mt_spec_off_total_ms": {
+     "value": 478.1,
+     "unit": "ms"
+    },
+    "mt_spec_on_first_token_ms": {
+     "value": 259.2,
+     "unit": "ms"
+    },
+    "mt_spec_on_total_ms": {
+     "value": 487.6,
+     "unit": "ms"
+    },
+    "adult_judge_cold_ms": {
+     "value": 35.8,
+     "unit": "ms"
+    },
+    "adult_judge_prescored_ms": {
+     "value": 2.9,
+     "unit": "ms"
+    },
+    "adult_prescore_ms": {
+     "value": 33.6,
+     "unit": "ms"
+    },
+    "adult_judge_merge_cold_ms": {
+     "value": 115,
+     "unit": "ms"
+    },
+    "adult_judge_merge_prescored_ms": {
+     "value": 7.1,
+     "unit": "ms"
+    },
+    "adult_judge_off_ms": {
+     "value": 1,
+     "unit": "ms"
+    },
+    "mt_adult_pieces_off_first_token_ms": {
+     "value": 1568.4,
+     "unit": "ms"
+    },
+    "mt_adult_pieces_off_total_ms": {
+     "value": 9266.9,
+     "unit": "ms"
+    },
+    "mt_adult_pieces_on_first_token_ms": {
+     "value": 1537.2,
+     "unit": "ms"
+    },
+    "mt_adult_pieces_on_total_ms": {
+     "value": 7783.1,
+     "unit": "ms"
+    },
+    "mt_first_call_ms": {
+     "value": 383.8,
+     "unit": "ms"
+    },
+    "mt_short_total_ms": {
+     "value": 500.1,
+     "unit": "ms"
+    },
+    "mt_medium_total_ms": {
+     "value": 1574.4,
+     "unit": "ms"
+    },
+    "mt_first_token_ms": {
+     "value": 118.5,
+     "unit": "ms"
+    },
+    "mt_first_token_medium_ms": {
+     "value": 270,
+     "unit": "ms"
+    },
+    "tts_first_call_ms": {
+     "value": 508.4,
+     "unit": "ms"
+    },
+    "tts_first_audio_ms": {
+     "value": 1297.4,
+     "unit": "ms"
+    },
+    "tts_full_ms": {
+     "value": 1298.3,
+     "unit": "ms"
+    },
+    "tts_rtf": {
+     "value": 0.227,
+     "unit": "x"
+    },
+    "e2e_first_translation_est_ms": {
+     "value": 283.1,
+     "unit": "ms"
+    },
+    "e2e_speak_start_est_ms": {
+     "value": 1628.7,
+     "unit": "ms"
+    },
+    "app_launch_first_frame_ms": {
+     "value": 544.7,
+     "unit": "ms"
+    },
+    "app_launch_resumed_ms": {
+     "value": 729.8,
+     "unit": "ms"
+    },
+    "pss_peak_mb": {
+     "value": 3514.2,
+     "unit": "MB"
+    }
+   }
+  },
+  {
+   "round": "D-016",
+   "date": "2026-12-21",
+   "source": "longform-scale CI（run 50720803943，长段真人 英 320/中 480 条中位数，CI 裸跑同机）",
+   "commit": "pending",
+   "ref": "tests/speech_e2e/reports/longform-d016.md",
+   "wavs": null,
+   "metrics": {
+    "lf_en_draft_last_ms": {
+     "value": 376,
+     "unit": "ms",
+     "note": "说完到最后一段译文先出（VoxNexus 草稿，App 现用 VP，D-016 不变）"
+    },
+    "lf_en_final_last_ms": {
+     "value": 3852,
+     "unit": "ms",
+     "note": "最后一段混元 1.8B 带前文定稿（M4p/VH）；换来 chrF +8"
+    },
+    "lf_zh_draft_last_ms": {
+     "value": 412,
+     "unit": "ms",
+     "note": "同上，中→英"
+    },
+    "lf_zh_final_last_ms": {
+     "value": 3636,
+     "unit": "ms",
+     "note": "同上，中→英；chrF +4.6"
+    },
+    "lf_zh_asr_last_step_ms_win10": {
+     "value": 4231,
+     "unit": "ms",
+     "note": "中文真人对话最后一步识别合计（D-015 longform_bench，窗口 10 秒；20 秒为 5347）"
+    }
+   }
+  },
+  {
+   "round": "D-002E",
+   "date": "2026-12-21",
+   "source": "emulator",
+   "commit": "cb28f79",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "load_vad_ms": {
+     "value": 9.2,
+     "unit": "ms"
+    },
+    "load_asr_sensevoice_ms": {
+     "value": 1080.6,
+     "unit": "ms"
+    },
+    "load_asr_vi_ms": {
+     "value": 933.3,
+     "unit": "ms"
+    },
+    "load_tts_en_ms": {
+     "value": 487.1,
+     "unit": "ms"
+    },
+    "load_mt_ms": {
+     "value": 188.8,
+     "unit": "ms"
+    },
+    "asr_decode_ms": {
+     "value": 146.6,
+     "unit": "ms"
+    },
+    "asr_rtf": {
+     "value": 0.02,
+     "unit": "x"
+    },
+    "asr_decode_zh_ms": {
+     "value": 359.3,
+     "unit": "ms"
+    },
+    "asr_decode_ja_ms": {
+     "value": 912.8,
+     "unit": "ms"
+    },
+    "asr_en_noisy_first_ms": {
+     "value": 1102,
+     "unit": "ms"
+    },
+    "mt_spec_off_first_token_ms": {
+     "value": 1038.7,
+     "unit": "ms"
+    },
+    "mt_spec_off_total_ms": {
+     "value": 1917.6,
+     "unit": "ms"
+    },
+    "mt_spec_on_first_token_ms": {
+     "value": 1029.4,
+     "unit": "ms"
+    },
+    "mt_spec_on_total_ms": {
+     "value": 1910.9,
+     "unit": "ms"
+    },
+    "adult_judge_cold_ms": {
+     "value": 23.3,
+     "unit": "ms"
+    },
+    "adult_judge_prescored_ms": {
+     "value": 2.4,
+     "unit": "ms"
+    },
+    "adult_prescore_ms": {
+     "value": 23.7,
+     "unit": "ms"
+    },
+    "adult_judge_merge_cold_ms": {
+     "value": 112.3,
+     "unit": "ms"
+    },
+    "adult_judge_merge_prescored_ms": {
+     "value": 5.6,
+     "unit": "ms"
+    },
+    "adult_judge_off_ms": {
+     "value": 0.8,
+     "unit": "ms"
+    },
+    "mt_adult_pieces_off_first_token_ms": {
+     "value": 1548.3,
+     "unit": "ms"
+    },
+    "mt_adult_pieces_off_total_ms": {
+     "value": 8918.2,
+     "unit": "ms"
+    },
+    "mt_adult_pieces_on_first_token_ms": {
+     "value": 1509.8,
+     "unit": "ms"
+    },
+    "mt_adult_pieces_on_total_ms": {
+     "value": 7423.6,
+     "unit": "ms"
+    },
+    "mt_first_call_ms": {
+     "value": 1351.6,
+     "unit": "ms"
+    },
+    "mt_short_total_ms": {
+     "value": 1299.3,
+     "unit": "ms"
+    },
+    "mt_medium_total_ms": {
+     "value": 5932.2,
+     "unit": "ms"
+    },
+    "mt_first_token_ms": {
+     "value": 236.6,
+     "unit": "ms"
+    },
+    "mt_first_token_medium_ms": {
+     "value": 1138.1,
+     "unit": "ms"
+    },
+    "tts_first_call_ms": {
+     "value": 308.1,
+     "unit": "ms"
+    },
+    "tts_first_audio_ms": {
+     "value": 884.7,
+     "unit": "ms"
+    },
+    "tts_full_ms": {
+     "value": 885,
+     "unit": "ms"
+    },
+    "tts_rtf": {
+     "value": 0.155,
+     "unit": "x"
+    },
+    "e2e_first_translation_est_ms": {
+     "value": 383.2,
+     "unit": "ms"
+    },
+    "e2e_speak_start_est_ms": {
+     "value": 1464.4,
+     "unit": "ms"
+    },
+    "app_launch_first_frame_ms": {
+     "value": 271.8,
+     "unit": "ms"
+    },
+    "app_launch_resumed_ms": {
+     "value": 405.3,
+     "unit": "ms"
+    },
+    "pss_peak_mb": {
+     "value": 2974.7,
+     "unit": "MB"
+    }
+   }
+  },
+  {
+   "round": "D-013L-before",
+   "date": "2026-12-21",
+   "source": "host-asr-threads",
+   "commit": "",
+   "ref": null,
+   "wavs": "HAAS 自带+SenseVoice/Qwen3 日语示例 4 段（平均 11.9 秒）；Parakeet 英语 3 段（平均 34 秒）",
+   "metrics": {
+    "asr_haas_ms": {
+     "value": 1256.5,
+     "unit": "ms"
+    },
+    "asr_parakeet_ms": {
+     "value": 4600.5,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-013L",
+   "date": "2026-12-21",
+   "source": "host-asr-threads",
+   "commit": "",
+   "ref": null,
+   "wavs": "HAAS 自带+SenseVoice/Qwen3 日语示例 4 段（平均 11.9 秒）；Parakeet 英语 3 段（平均 34 秒）",
+   "metrics": {
+    "asr_haas_ms": {
+     "value": 914.8,
+     "unit": "ms"
+    },
+    "asr_parakeet_ms": {
+     "value": 3199.4,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-016A",
+   "date": "2026-12-22",
+   "source": "host echo_bench（中说英/中读 各 8 句×冷热×3 档，同机前后）",
+   "commit": "pending",
+   "ref": "delivery-log D-016A",
+   "wavs": null,
+   "metrics": {
+    "aec_ms_per_audio_s_before": {
+     "value": 30.06,
+     "unit": "ms"
+    },
+    "aec_ms_per_audio_s_after": {
+     "value": 20.57,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-013L-before",
+   "date": "2026-12-21",
+   "source": "ci-hims-ja",
+   "commit": "",
+   "ref": null,
+   "wavs": "hims 日语真人 749 句（run 50854088788），同程序同线程",
+   "metrics": {
+    "asr_ja_rtf": {
+     "value": 0.084,
+     "unit": "rtf"
+    }
+   }
+  },
+  {
+   "round": "D-013L",
+   "date": "2026-12-21",
+   "source": "ci-hims-ja",
+   "commit": "",
+   "ref": null,
+   "wavs": "hims 日语真人 749 句（run 50854088788），同程序同线程",
+   "metrics": {
+    "asr_ja_rtf": {
+     "value": 0.04,
+     "unit": "rtf"
+    }
+   }
+  },
+  {
+   "round": "D-016B",
+   "date": "2026-12-22",
+   "source": "longform-scale CI（同 D-016）",
+   "commit": "pending",
+   "ref": "tests/speech_e2e/reports/longform-d016.md",
+   "wavs": null,
+   "metrics": {
+    "lf_en_final_last_ms": {
+     "value": 376,
+     "unit": "ms",
+     "note": "英语说话长段改回只用小模型：定稿=草稿（D-016 为 3852）"
+    }
+   }
+  },
+  {
+   "round": "D-017L",
+   "date": "2026-12-22",
+   "source": "longform-scale CI run 50980161606（英语长段 300 条，裸跑同机）",
+   "commit": "pending",
+   "ref": "delivery-log D-017L",
+   "wavs": null,
+   "metrics": {
+    "lf_en_asr_last_step_ms_vnx_win20": {
+     "value": 272,
+     "unit": "ms"
+    },
+    "lf_en_asr_last_step_ms_vnx_win10": {
+     "value": 226,
+     "unit": "ms"
+    },
+    "lf_en_asr_last_step_ms_parakeet_win20": {
+     "value": 819,
+     "unit": "ms"
+    },
+    "lf_en_asr_last_step_ms_parakeet_win10": {
+     "value": 646,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-020L",
+   "date": "2026-12-22",
+   "source": "draft_bench（云端耗时×2，中英真人长对话各 6 段）",
+   "commit": "pending",
+   "ref": "delivery-log D-020L",
+   "wavs": null,
+   "metrics": {
+    "lf_zh_src_wait_before": {
+     "value": 13.9,
+     "unit": "s"
+    },
+    "lf_zh_src_wait": {
+     "value": 3.4,
+     "unit": "s"
+    },
+    "lf_en_src_wait_before": {
+     "value": 7.9,
+     "unit": "s"
+    },
+    "lf_en_src_wait": {
+     "value": 1.8,
+     "unit": "s"
+    },
+    "lf_zh_mt_wait_before": {
+     "value": 14.4,
+     "unit": "s"
+    },
+    "lf_zh_mt_wait": {
+     "value": 3.9,
+     "unit": "s"
+    },
+    "lf_en_mt_wait_before": {
+     "value": 8.0,
+     "unit": "s"
+    },
+    "lf_en_mt_wait": {
+     "value": 3.0,
+     "unit": "s"
+    }
+   }
+  },
+  {
+   "round": "D-014L",
+   "date": "2026-12-22",
+   "source": "hims-asr CI run 50931485330（同程序 4 线程，真人韩语 600 句）",
+   "commit": "pending",
+   "ref": "test-records/hims-asr/cohere2-d014l-report.md",
+   "wavs": null,
+   "metrics": {
+    "ko_high_asr_rtf": {
+     "value": 0.059,
+     "unit": "rtf",
+     "note": "韩语高质量档 Qwen3-ASR 0.193 → Cohere Nano 0.059（快 3.3 倍，更准）"
+    },
+    "ko_std_noisy_asr_rtf": {
+     "value": 0.059,
+     "unit": "rtf",
+     "note": "快速档吵时 SenseVoice 0.034 → Nano 0.059；安静时仍 0.034"
+    }
+   }
   }
  ]
 }

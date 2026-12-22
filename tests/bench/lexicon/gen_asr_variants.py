@@ -74,6 +74,13 @@ MANUAL = {
     # คุย（聊天）、นง（太短）会被下面的筛选去掉；หัวนม 是话题词，变体进不了入口，不加
     "th": {"เย็ด": ["เยียด"], "หัวนม": ["หหนม"], "ชักว่าว": ["ชักว่าบ"], "เงี่ยน": ["นง"], "ควย": ["คุย", "คววย"], "แตกใน": ["แตกนาย"]},
 }
+# D-019 手工指定的“说法里的一段听错”：词表里含左边这段的入口说法，都把它换成右边的写法当候选（同样要过下面所有筛选，
+# 包括“核心词听错后成了常用词”——เย็ด→เย็บ 缝、ร่าน→ร่าง 身体 这类会被它挡掉）。
+# 来源：d010-newlines 泰语整链路识别明细（Chao Phraya）里没进成人语境的亲密台词：ควย 常被识别成 คว / ขย（丢尾字、近音），
+# 整词 คว 太短、单独加不了，放在 อมควย、ควยแข็ง、จับควย 这些说法里才够长、才查得了普通语料。
+MANUAL_SUB = {
+    "th": {"ควย": ["คว", "ขย"]},
+}
 
 
 def norm_chars(s, L, lang):
@@ -239,6 +246,12 @@ def main(argv):
         if nf in base_forms:
             for v in vs:
                 cands[L._norm_form(v, lang)][nf] = -1.0  # -1 = 手工指定
+    for sub, vs in MANUAL_SUB.get(lang, {}).items():
+        nsub = L._norm_form(sub, lang)
+        for f in base_forms:
+            if nsub in f and f != nsub:
+                for v in vs:
+                    cands[L._norm_form(f.replace(nsub, v), lang)][f] = -1.0
     print(f"{lang}：{len(base_forms)} 个原说法，候选变体 {len(cands)} 个")
     drop = collections.Counter()
     examples = collections.defaultdict(list)
@@ -328,6 +341,7 @@ def main(argv):
         "rules": {f"{x}>{y}": p for (x, y), p in sorted(rules.items(), key=lambda kv: -kv[1])},
         "ins": ins_rate,
         "manual": MANUAL.get(lang, {}),
+        "manual_sub": MANUAL_SUB.get(lang, {}),
         "reviewed": REVIEWED.get(lang, []),
         "blockers": BLOCK.get(lang, []),
         "protect": PROTECT.get(lang, []),

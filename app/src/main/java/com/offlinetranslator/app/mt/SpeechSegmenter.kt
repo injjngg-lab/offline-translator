@@ -14,8 +14,8 @@ object SpeechSegmenter {
     const val WHOLE_MAX = 20
 
     private val NOSPACE = setOf("zh", "ja", "th")
-    private const val HARD = "。？！?!…；;\n"
-    private const val SOFT = "，,、"
+    private const val HARD = "。？！?!…；;؟؛\n"
+    private const val SOFT = "，,、،"
     private const val CJK = "\\u4e00-\\u9fff"
     private const val Q_START = "能不能|可不可以|可以不可以|有没有|是不是|想不想|要不要"
     private const val NO_BREAK_BEFORE = "你我他她它您们这那的地得不要想看问说道知就都还才也又但可总于只算正真若如既老却便倒需重主所没"
@@ -33,8 +33,8 @@ object SpeechSegmenter {
     /** 一串不带标点的指令（龟头舔蛋蛋吸蛋蛋）：部位名后面紧跟“动作+部位”时断开 */
     private val RE_PART_VERB = Regex("(?<=$PARTS)(?=[舔吸含亲揉咬](?:我的|你的|爸爸的)?(?:$PARTS|鸡巴|逼))")
     private val RE_OPEN_MOUTH = Regex("(?<=嘴张开)(?=[$CJK])(?![点些了啊呀吧嘛着])")
-    private val RE_SENT_NOSPACE = Regex("[^。？！?!…；;\\n]+[。？！?!…；;\\n]*")
-    private val RE_SENT_SPACE = Regex("(?<=[.?!…;])[$WS]+|\\n+")
+    private val RE_SENT_NOSPACE = Regex("[^。？！?!…；;؟؛\\n]+[。？！?!…；;؟؛\\n]*")
+    private val RE_SENT_SPACE = Regex("(?<=[.?!…;؟؛])[$WS]+|\\n+")
     private val RE_PART_NOSPACE = Regex("[^，,、]+[，,、]*")
     private val RE_TAIL = Regex("(.*?[$CJK]{3})[$TAIL]+([${Regex.escape(HARD)}]*)", RegexOption.DOT_MATCHES_ALL)
     private val RE_Q_END = Regex("(吗|呢|么|没有)$")
@@ -243,7 +243,7 @@ object SpeechSegmenter {
     const val LONG_MAX = 100
     /** 切块翻译时每块最多这么多字 */
     const val CHUNK_MAX = 70
-    private val RE_SOFT_SPACE = Regex("(?<=[,;:])[$WS]+")
+    private val RE_SOFT_SPACE = Regex("(?<=[,;:،])[$WS]+")
     private val RE_SPACES = Regex("[$WS]+")
 
     /** 整理并拆成要分别翻译的片段 */

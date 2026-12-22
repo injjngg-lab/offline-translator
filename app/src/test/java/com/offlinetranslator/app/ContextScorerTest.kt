@@ -50,8 +50,9 @@ class ContextScorerTest {
         assertEquals(0.55, vi.off, 0.0)
         assertTrue("越南语识别结果没有标点：打分前统一写法", vi.norm)
         // D-013 第 6 项：中文、泰语用识别听错容错版（asr1，同为 e5-small、384 维）；英语、老挝语仍用默认那份；都没有 veto、不统一写法
-        for (l in listOf("en", "lo")) assertEquals(l, ContextScorer.DEFAULT_MODEL, m.langs.getValue(l).model)
-        for (l in listOf("zh", "th")) assertEquals(l, "asr1", m.langs.getValue(l).model)
+        // D-021：老挝语也换 asr1（贴近小声听乱的识别结果在默认那份上打分偏高，普通误判 2/346→0）
+        assertEquals("en", ContextScorer.DEFAULT_MODEL, m.langs.getValue("en").model)
+        for (l in listOf("zh", "th", "lo")) assertEquals(l, "asr1", m.langs.getValue(l).model)
         val asr1 = m.models.getValue("asr1")
         assertEquals(ModelCatalog.INTIMACY_FT_ASR.files.single().fileName, asr1.file)
         assertEquals(384, asr1.w.size)
@@ -217,6 +218,29 @@ class ContextScorerTest {
         // langs 为空（占位的 ft-meta.json）= 哪种语言都不起作用
         val empty = ContextScorer({ _, _ -> 5f }, emptyMap())
         for (l in listOf("zh", "en", "ja", "th", "vi", "lo")) assertNull(empty.score("x", l, emptyList()))
+    }
+
+    @Test
+    fun memoSameTextAndContextRunsOnce() {
+        // D-018：同一句 + 同一份上文只跑一次模型，分数逐位一样；上文、句子、模型不同都重算；出错（NaN）不缓存
+        var n = 0
+        val s = scorer { t, c -> n++; (t.length + 10 * c.size).toFloat() }
+        val a = s.score("这句", "zh", listOf("一", "二"))
+        val b = s.score("这句", "zh", listOf("零", "一", "二"))  // 只带最后 2 句：上文其实一样
+        assertEquals(1, n)
+        assertEquals(a!!, b!!, 0.0)
+        s.score("这句", "zh", listOf("二"))
+        s.score("另一句", "zh", listOf("一", "二"))
+        assertEquals(3, n)
+        assertEquals(3, s.calls)
+        s.clearMemo()
+        assertEquals(a, s.score("这句", "zh", listOf("一", "二"))!!, 0.0)
+        assertEquals(4, n)
+        var m = 0
+        val bad = scorer { _, _ -> m++; Float.NaN }
+        assertNull(bad.score("x", "en", emptyList()))
+        assertNull(bad.score("x", "en", emptyList()))
+        assertEquals(2, m)
     }
 
     @Test

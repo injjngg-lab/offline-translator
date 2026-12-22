@@ -2,6 +2,7 @@ package com.offlinetranslator.app
 
 import com.offlinetranslator.app.model.ModelCatalog
 import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.mt.OfflineTranslator
 import com.offlinetranslator.app.mt.VnxBridge
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -22,10 +23,59 @@ class VnxBridgeTest {
     @Test
     fun directionsAndPacks() {
         assertTrue("en-zh" in ModelCatalog.VNX_DIRECTIONS)
-        assertFalse("ja-zh" in ModelCatalog.VNX_DIRECTIONS)   // 日、韩比 1.8B 低 1–2 分
+        assertTrue("zh-ar" in ModelCatalog.VNX_DIRECTIONS && "ar-zh" in ModelCatalog.VNX_DIRECTIONS)   // D-001A 阿拉伯语两向都不低于 1.8B
+        assertTrue("ja-zh" in ModelCatalog.VNX_DIRECTIONS && "zh-ko" in ModelCatalog.VNX_DIRECTIONS)   // D-007H 日/韩↔中普通句和 1.8B 持平、快 8–13 倍
+        assertTrue("zh-vi" in ModelCatalog.VNX_DIRECTIONS && "th-zh" in ModelCatalog.VNX_DIRECTIONS)   // D-008H 中→越、泰→中普通句不低于 1.8B
+        assertFalse("zh-vi" in ModelCatalog.VNX_ADULT_DIRECTIONS || "th-zh" in ModelCatalog.VNX_ADULT_DIRECTIONS)   // 成人句它差，照旧混元
+        assertFalse("ja-zh" in ModelCatalog.VNX_ADULT_DIRECTIONS)   // 成人句日→中明显差，照旧混元
         assertFalse(ModelCatalog.VNX_DIRECTIONS.any { "lo" in it })   // 不含老挝语
         val packs = ModelCatalog.mtExtraPacksFor(listOf(Lang.ZH, Lang.EN)).map { it.id }
         assertEquals(ModelCatalog.VNX_PUBLISHED, ModelCatalog.MT_VNX.id in packs)
-        assertFalse(ModelCatalog.MT_VNX.id in ModelCatalog.mtExtraPacksFor(listOf(Lang.ZH, Lang.JA)).map { it.id })
+        // D-007H 起中日也用快模型，选了日语同样下载（12-22 起普通句用原版）；老挝语和中文之间没有它能翻的方向
+        assertEquals(ModelCatalog.VNX_PUBLISHED, ModelCatalog.MT_VNX_BASE.id in ModelCatalog.mtExtraPacksFor(listOf(Lang.ZH, Lang.JA)).map { it.id })
+        assertFalse(ModelCatalog.MT_VNX.id in ModelCatalog.mtExtraPacksFor(listOf(Lang.ZH, Lang.LO)).map { it.id })
+    }
+
+    /**
+     * 12-22（字幕线日语）：成人口语微调版普通句会冒性话（イチャつかれても→被这么操、撃つ→射）→ 普通句用原版，微调版只翻成人句；
+     * 原版每组有快模型方向都下载，微调版只在有成人句交给它的方向（英/越→中、中→泰，或可选的中→英）时下载。
+     */
+    @Test
+    fun normalSentencesUseBaseModel() {
+        assertEquals(ModelCatalog.MT_VNX_BASE, ModelCatalog.vnxPackFor(adult = false))
+        assertEquals(ModelCatalog.MT_VNX, ModelCatalog.vnxPackFor(adult = true))
+        assertTrue(ModelCatalog.MT_VNX_BASE.files.first().url.endsWith("/VoxNexus-MT-0.6B-Q4_0.gguf"))
+        assertTrue(ModelCatalog.MT_VNX_BASE.id != ModelCatalog.MT_VNX.id)   // 各占一个目录，换版本清理时互不删
+        if (!ModelCatalog.VNX_PUBLISHED) return
+        fun ids(vararg l: Lang) = ModelCatalog.mtExtraPacksFor(l.toList()).map { it.id }
+        assertTrue(ModelCatalog.MT_VNX_BASE.id in ids(Lang.ZH, Lang.JA))
+        assertFalse(ModelCatalog.MT_VNX.id in ids(Lang.ZH, Lang.JA))       // 日↔中成人句走混元，不用微调版
+        assertFalse(ModelCatalog.MT_VNX.id in ids(Lang.ZH, Lang.KO))
+        assertTrue(ModelCatalog.MT_VNX.id in ids(Lang.ZH, Lang.EN) && ModelCatalog.MT_VNX_BASE.id in ids(Lang.ZH, Lang.EN))
+        assertTrue(ModelCatalog.MT_VNX.id in ids(Lang.ZH, Lang.VI) && ModelCatalog.MT_VNX.id in ids(Lang.ZH, Lang.TH))
+        assertFalse(ModelCatalog.MT_VNX_BASE.id in ids(Lang.ZH, Lang.LO))
+    }
+
+    /** D-022：成人微调版在普通句把“我爸”翻成 daddy 是外溢，非成人语境中→英改回 dad；成人语境和别的方向不动 */
+    @Test
+    fun englishNamesGoToHunyuan() {
+        // 与 tests/adult_dialogue/prompts.en_has_name 同一批例句
+        assertTrue(OfflineTranslator.hasEnName("Let's visit the Temple of Heaven tomorrow."))
+        assertTrue(OfflineTranslator.hasEnName("I met John at the bar."))
+        assertTrue(OfflineTranslator.hasEnName("We flew to Sydney. It was great, Sarah said."))
+        assertFalse(OfflineTranslator.hasEnName("Fuck me harder, Daddy. Yes, baby!"))
+        assertFalse(OfflineTranslator.hasEnName("I'm so wet. I want you inside me."))
+        assertFalse(OfflineTranslator.hasEnName("Oh God, don't stop. OK? I'll come."))
+        assertFalse(OfflineTranslator.hasEnName("Where is the bathroom? Thanks."))
+        assertFalse(OfflineTranslator.hasEnName("I need a USB cable and an SOS kit."))
+    }
+
+    @Test
+    fun plainDaddyOnlyOutsideAdultZhEn() {
+        assertEquals("My dad will come to see me tomorrow.", OfflineTranslator.plainVnx("My daddy will come to see me tomorrow.", Lang.ZH, Lang.EN, adult = false))
+        assertEquals("Dad, what got you so fancy?", OfflineTranslator.plainVnx("Daddy, what got you so fancy?", Lang.ZH, Lang.EN, adult = false))
+        assertEquals("Yes daddy.", OfflineTranslator.plainVnx("Yes daddy.", Lang.ZH, Lang.EN, adult = true))
+        assertEquals("daddy issues", OfflineTranslator.plainVnx("daddy issues", Lang.EN, Lang.ZH, adult = false))
+        assertEquals("Granddaddy", OfflineTranslator.plainVnx("Granddaddy", Lang.ZH, Lang.EN, adult = false))
     }
 }

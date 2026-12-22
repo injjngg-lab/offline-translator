@@ -3,7 +3,7 @@ name: 中文↔五语文本翻译基准（FLEURS 人工参考）
 # 推送 tests/mt_fleurs/run.txt 触发；报告上传 release speech-e2e：mt-fleurs-<label>-report.md / -summary.json / -items.jsonl（逐条）
 on:
   push:
-    branches: [ claude/project-thread-t4vosp ]
+    branches: [ claude/project-thread-t4vosp, claude/project-thread-nozz0h ]
     paths: [ 'tests/mt_fleurs/run.txt' ]
   workflow_dispatch:
 permissions: { contents: write }
@@ -154,33 +154,8 @@ jobs:
               # hf-<搜索词>~<量化>g 指定量化档（如 hf-MiLMMT-46-4B~Q4_0g，D-010L 老挝→中提速：比 Q4_K_M/Q4_0/IQ4_XS）
               Q=${{ matrix.cfg }}; Q=${Q#hf-}; Q=${Q%g}
               QT=""; case "$Q" in *~*) QT=${Q#*~}; Q=${Q%%~*} ;; esac
-              f=$(python3 - "$Q" "$QT" <<'PY'
-          import json, sys, urllib.request, urllib.parse
-          q = sys.argv[1]
-          pref = [sys.argv[2]] if len(sys.argv) > 2 and sys.argv[2] else ["Q4_K_M", "Q4_K_S", "Q5_K_M", "Q5_K_S", "Q4_0", "Q6_K", "Q8_0"]
-          repos = json.load(urllib.request.urlopen("https://huggingface.co/api/models?" + urllib.parse.urlencode(
-              {"search": q, "filter": "gguf", "sort": "downloads", "limit": 20}), timeout=30))
-          for m in repos:
-              repo = m["id"]
-              try:
-                  files = json.load(urllib.request.urlopen(f"https://huggingface.co/api/models/{repo}/tree/main", timeout=30))
-              except Exception as e:
-                  print(f"# {repo}: {e}", file=sys.stderr); continue
-              names = [x["path"] for x in files if x["path"].endswith(".gguf") and "-of-" not in x["path"] and "mmproj" not in x["path"].lower()]
-              print(f"# {repo}: {names}", file=sys.stderr)
-              if len(pref) == 1 and not any("q4_k_m" in n.lower() for n in names):
-                  continue   # 指定量化档时只认和默认配置同一个仓库（有 Q4_K_M 的那个），免得换成别的版本
-              for qq in pref:
-                  hit = [n for n in names if qq.lower() in n.lower()]
-                  if hit:
-                      print(f"{repo}/resolve/main/{hit[0]}"); sys.exit(0)
-              if len(pref) == 1:   # 同一仓库没有这个量化档：拿它的 F16/BF16/Q8_0 自己量化
-                  for qq in ["f16", "bf16", "q8_0"]:
-                      hit = [n for n in names if f".{qq}." in n.lower() or f"-{qq}." in n.lower()]
-                      if hit:
-                          print(f"REQ {qq} {repo}/resolve/main/{hit[0]}"); sys.exit(0)
-          PY
-              )
+              DR=""; case "$Q" in *@*) DR=${Q#*@}; Q=${Q%%@*} ;; esac   # D-010L：hf-<主模型>@<草稿模型>.<每轮猜几个>g → 投机解码（同词表小模型当草稿）
+              f=$(python3 tests/mt_fleurs/hf_find.py "$Q" "$QT")
               [ -n "$f" ] || { echo "HF 上找不到 $Q 的 GGUF"; exit 1; }
               echo "$Q${QT:+ $QT} 用：$f" | tee -a "$GITHUB_STEP_SUMMARY"
               case "$f" in
@@ -196,8 +171,15 @@ jobs:
                   build-q/bin/llama-quantize $extra src.gguf model.gguf $QT $(nproc) | tail -3
                   rm -f src.gguf; [ -s model.gguf ] || { echo "量化失败"; exit 1; }
                   echo "量化来源：$QT ← $from（$url）" >> "$GITHUB_STEP_SUMMARY" ;;
-                *) curl -fsSL --retry 5 -o model.gguf "https://huggingface.co/$f" ;;
-              esac ;;
+                *) { curl -fsSL --retry 5 -o model.gguf "https://huggingface.co/$f" || curl -fsSL --retry 5 -H "Authorization: Bearer $HF_TOKEN" -o model.gguf "https://huggingface.co/$f"; } ;;
+              esac
+              if [ -n "$DR" ]; then
+                ND=${DR##*.}; DQ=${DR%.*}; [ "$ND" = "$DR" ] && { ND=3; DQ=$DR; }
+                d=$(python3 tests/mt_fleurs/hf_find.py "$DQ")
+                [ -n "$d" ] || { echo "HF 上找不到草稿模型 $DQ"; exit 1; }
+                echo "草稿模型 $DQ（每轮猜 $ND 个）用：$d" | tee -a "$GITHUB_STEP_SUMMARY"
+                curl -fsSL --retry 5 -o draft.gguf "https://huggingface.co/$d"; echo "$ND" > draft.txt
+              fi ;;
             vnx-*)   # D-009L：VoxNexus-MT-0.6B（HF 门控，用仓库 secret HF_TOKEN 下载；用户 12-17 已同意条款）+ 自带运行库 voxnexus-mt.cpp
               curl -fsSL --retry 5 -H "Authorization: Bearer $HF_TOKEN" -o model.gguf \
                 https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF/resolve/main/VoxNexus-MT-0.6B-Q4_0.gguf
@@ -231,6 +213,7 @@ jobs:
           # App 12-16 起默认贪心（translator_core temp_=0）；不带 g 的配置仍按混元推荐采样 0.7，保持和以前的报告可比
           case "${{ matrix.cfg }}" in *g) export MT_TEMP=0 ;; *) export MT_TEMP=0.7 ;; esac
           M=model.gguf; [ -f ct2.txt ] && M=$(cat ct2.txt)
+          [ -f draft.gguf ] && { export MT_DRAFT=$PWD/draft.gguf MT_NDRAFT=$(cat draft.txt); echo "投机解码：草稿 $MT_DRAFT，每轮 $MT_NDRAFT 个"; }
           python3 tests/mt_fleurs/mt_fleurs.py gen --data data.jsonl --cli build-host/mt_cli --model "$M" \
             --cfg ${{ matrix.name }} --variant ${{ matrix.variant }} --dirs ${{ matrix.dirs }} --n ${{ matrix.n }} --out gen-${{ matrix.name }}-${{ matrix.lang }}.jsonl
       - uses: actions/upload-artifact@v4

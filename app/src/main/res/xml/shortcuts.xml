@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- F4 长按桌面图标出现的快捷方式 -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_listen"
+        android:shortcutId="listen"
+        android:shortcutLongLabel="@string/shortcut_listen_long"
+        android:shortcutShortLabel="@string/shortcut_listen">
+        <intent
+            android:action="com.offlinetranslator.app.action.listen"
+            android:targetClass="com.offlinetranslator.app.MainActivity"
+            android:targetPackage="com.offlinetranslator.app">
+            <extra android:name="com.offlinetranslator.app.LAUNCH_ACTION" android:value="listen" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_type"
+        android:shortcutId="type"
+        android:shortcutLongLabel="@string/shortcut_type_long"
+        android:shortcutShortLabel="@string/shortcut_type">
+        <intent
+            android:action="com.offlinetranslator.app.action.type"
+            android:targetClass="com.offlinetranslator.app.MainActivity"
+            android:targetPackage="com.offlinetranslator.app">
+            <extra android:name="com.offlinetranslator.app.LAUNCH_ACTION" android:value="type" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_phrases"
+        android:shortcutId="phrases"
+        android:shortcutLongLabel="@string/shortcut_phrases_long"
+        android:shortcutShortLabel="@string/shortcut_phrases">
+        <intent
+            android:action="com.offlinetranslator.app.action.phrases"
+            android:targetClass="com.offlinetranslator.app.MainActivity"
+            android:targetPackage="com.offlinetranslator.app">
+            <extra android:name="com.offlinetranslator.app.LAUNCH_ACTION" android:value="phrases" />
+        </intent>
+    </shortcut>
+</shortcuts>

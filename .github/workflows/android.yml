@@ -37,6 +37,13 @@ jobs:
         run: ./scripts/fetch-deps.sh
       - name: 单元测试
         run: ./gradlew --no-daemon testDebugUnitTest
+      - name: 版本号（按打包时间递增，App 内更新据此判断新旧）
+        run: echo "APP_VERSION_CODE=$(( ($(date +%s) - 1735689600) / 60 ))" >> "$GITHUB_ENV"
+      - name: 准备固定签名（每个包签名一样，新包能直接覆盖安装，模型不用重下）
+        env:
+          SIGN_SEED: ${{ secrets.HF_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/ci/signing_key.sh
       - name: 编译 APK（真机用，arm64）
         run: ./gradlew --no-daemon assembleRelease
       - name: 检查发布版 JNI 回调签名（防止 R8 改坏导致真机闪退）
@@ -64,7 +71,27 @@ jobs:
           gh release view "$tag" > /dev/null 2>&1 || \
             gh release create "$tag" --prerelease --title "$title" --notes "$notes"
           gh release upload "$tag" offline-translator.apk --clobber
+          # R63：App 内更新读的说明（版本号、提交、大小、SHA-256、签名证书指纹）；先传 APK 再传它，App 下完还会核对 SHA-256
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          cert=$("$apksigner" verify --print-certs offline-translator.apk | grep -m1 'SHA-256 digest' | awk '{print $NF}')
+          python3 - "$cert" <<'PY'
+          import hashlib, json, os, sys
+          apk = "offline-translator.apk"
+          json.dump({
+              "versionCode": int(os.environ["APP_VERSION_CODE"]),
+              "versionName": "0.1.0-" + os.environ["APP_BUILD_SHA"][:7],
+              "sha": os.environ["APP_BUILD_SHA"][:7],
+              "builtAt": __import__("datetime").datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC"),
+              "size": os.path.getsize(apk),
+              "sha256": hashlib.sha256(open(apk, "rb").read()).hexdigest(),
+              "certSha256": sys.argv[1].lower(),
+              "apk": apk,
+          }, open("update.json", "w"), ensure_ascii=False, indent=1)
+          PY
+          cat update.json
+          gh release upload "$tag" update.json --clobber
           gh release edit "$tag" --notes "$notes"
+          echo "签名证书 SHA-256：$cert" >> "$GITHUB_STEP_SUMMARY"
           echo "安装包：https://github.com/${{ github.repository }}/releases/download/$tag/offline-translator.apk（提交 ${APP_BUILD_SHA::7}）" >> "$GITHUB_STEP_SUMMARY"
 
   model-tests:
@@ -164,7 +191,7 @@ jobs:
         run: rm -rf models/asr-th && df -h /
       - run: ./scripts/fetch-deps.sh
       - name: 编译模拟器版（x86_64）
-        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest -Pabis=x86_64
+        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest assembleRelease -Pabis=x86_64
       - name: 在模拟器上运行
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -173,7 +200,7 @@ jobs:
           arch: x86_64
           cores: 4
           ram-size: 6144M
-          disk-size: 12G  # 模型推到 /data/local/tmp 再复制进 App 目录，要放两份（日语 HAAS 约 660MB；D-010L 加了 VoxNexus 翻译+英语识别后 9G 不够；1ma9h8 又加中文/泰语打分模型 130 MB）
+          disk-size: 16G  # D-004E 加英语 Cohere Nano（518 MB，两份）。D-013L 日语 HAAS v1.5（约 870 MB，比 v1.0 大约 210 MB，两份）。D-002E 加英语 Parakeet Unified 0.6B（632 MB，两份）。模型推到 /data/local/tmp 再复制进 App 目录，要放两份（日语 HAAS 约 660MB；D-010L 加了 VoxNexus 翻译+英语识别后 9G 不够；1ma9h8 又加中文/泰语打分模型 130 MB）
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
@@ -185,6 +212,9 @@ jobs:
           path: |
             device-test.txt
             device-log.txt
+            release-smoke.json
+            release-smoke.txt
+            release-smoke-log.txt
             shots/*.png
       - name: 截图上传到 ci-screenshots 发布页（方便查看界面）
         if: always()

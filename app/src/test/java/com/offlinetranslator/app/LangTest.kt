@@ -8,7 +8,7 @@ import org.junit.Test
 class LangTest {
     @Test
     fun fiveLanguagesWithUniqueCodes() {
-        assertEquals(listOf("zh", "en", "ja", "vi", "th", "ko", "lo", "hi", "ms"), Lang.entries.map { it.code })
+        assertEquals(listOf("zh", "en", "ja", "vi", "th", "ko", "lo", "hi", "ms", "ar"), Lang.entries.map { it.code })
         Lang.entries.forEach { assertEquals(it, Lang.fromCode(it.code)) }
         assertNull(Lang.fromCode("fr"))
     }
@@ -218,5 +218,20 @@ class UnclearTest {
         org.junit.Assert.assertFalse(unclear("嗯，好的"))
         org.junit.Assert.assertFalse(unclear("Hello, I'm Wang."))
         org.junit.Assert.assertFalse(unclear("10"))
+    }
+}
+
+class ArabicLangTest {
+    @Test
+    fun onlyArabicIsRightToLeft() {
+        assertEquals(listOf(Lang.AR), Lang.entries.filter { it.rtl })
+        assertEquals("阿拉伯语", Lang.AR.chineseName)
+        assertEquals("Arabic", Lang.AR.englishName)
+    }
+
+    @Test
+    fun arabicHalvesJoinWithArabicComma() {
+        assertEquals("لو سمحت، وين المترو", com.offlinetranslator.app.core.SpeechHold.join("لو سمحت", "وين المترو", Lang.AR))
+        assertEquals("وين أنت؟ تعال", com.offlinetranslator.app.core.SpeechHold.join("وين أنت؟", "تعال", Lang.AR))
     }
 }

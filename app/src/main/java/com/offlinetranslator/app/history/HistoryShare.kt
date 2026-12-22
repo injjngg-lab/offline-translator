@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.history
 
+import com.offlinetranslator.app.i18n.tr
 import android.content.Context
 import android.content.Intent
 
@@ -18,7 +19,7 @@ object HistoryShare {
             putExtra(Intent.EXTRA_SUBJECT, HistoryExport.titleOf(session))
             putExtra(Intent.EXTRA_TEXT, text)
         }
-        return Intent.createChooser(send, "分享对话记录")
+        return Intent.createChooser(send, tr("分享对话记录"))
     }
 
     fun share(context: Context, session: Session, markdown: Boolean = false) {

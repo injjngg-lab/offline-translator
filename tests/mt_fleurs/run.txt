@@ -117,7 +117,55 @@
 # langs=lo
 # cfgs=hf-MiLMMT-46-4Bg:120:milmmt,hf-MiLMMT-46-4B~Q4_K_Sg:120:milmmt,hf-MiLMMT-46-4B~IQ4_XSg:120:milmmt,hf-MiLMMT-46-4B~Q4_0g:120:milmmt
 # （lo-q 已排队：run 50280177567；Q4_0 那组错拿了别家 v0.1 的文件下载失败 → 指定量化档只认同一仓库，没有就从它的 F16 自己量化，单独补跑）
-label=lo-q0
+# label=lo-q0
+# data=dlgadult
+# langs=lo
+# cfgs=hf-MiLMMT-46-4B~Q4_0g:120:milmmt
+# （lo-q / lo-q0 结论：Q4_K_S/IQ4_XS/Q4_0 都掉 0.3–3.5，不换）
+
+# lo-spec（12-19 D-010L 老挝→中提速第二条路）：降量化不行 → 投机解码：同为 Gemma3 词表的 MiLMMT-46-1B 当草稿，
+# 4B 一次批量验证草稿猜的几个词元，贪心下输出和不投机逐字相同，只看快多少（手机内存带宽受限，批量验证更划算；云端 x86 只作参考，要真机确认）。
+# 配置写法 hf-<主模型>@<草稿模型>.<每轮猜几个>g。通过条件 = 译文逐字相同（或 COMET 差 ≤0.1）、老挝→中每句耗时降
+# label=lo-spec
+# data=dlgadult
+# langs=lo
+# cfgs=hf-MiLMMT-46-4Bg:120:milmmt,hf-MiLMMT-46-4B@MiLMMT-46-1B-v1.0.3g:120:milmmt,hf-MiLMMT-46-4B@MiLMMT-46-1B-v1.0.5g:120:milmmt
+# （lo-spec 第一次 run 50515359892：4B 词表 262208、1B 262144，大小不同被当成不一致没挂上草稿 → translator_core 允许末尾差几个占位词元，重跑）
+# （lo-spec 结论 run 50515683167：接受率 43%/54%，反而慢 1.6–2.7 倍，不用）
+
+# hi-ext（12-19 D-011L 第 4 项）：印地语是第一档语言里唯一还没测别家翻译模型的。候选 小米 MiLMMT-46-4B（46 语含印地，已接 App 做老挝；
+# 无去审查版，实测拒译另看五类统计）对现用 1.8B（标准档，带上文）和 7B heresy（高质量档，带上文），口语对话+亲密台词中↔印地两个方向，贪心。
+# 不测：Sarvam-Translate（只做英↔印度语言，没有中文）、IndicTrans2（同样没有中文）。
+# 通过条件（R38/R40）：某方向比同档现用高 ≥0.5 且亲密台词不掉、拒绝/说教/原样返回 0、手机能跑（≤5GB）→ 按方向接入
+# label=hi-ext
+# data=dlgadult
+# langs=hi
+# cfgs=q4g:120:ctx,hf-Hy-MT3-7B-heresyg:120:ctx,hf-MiLMMT-46-4Bg:120:milmmt
+
+# ar1（12-20 D-001A 新增阿拉伯语）：阿拉伯语日常口语对话（海湾/埃及/黎凡特/标准语，Claude 写带中文参考）+ 亲密台词，中↔阿两个方向。
+# 候选（R34 每语挑最好的、R36 先找去审查版、R38 公平对比）：混元 1.8B（裸跑+带上文）、7B（裸跑+带上文）、7B 去审查版 heresy-ara、
+# 小米 MiLMMT-46 4B/1B（官方 46 语含阿拉伯语）、VoxNexus-MT-0.6B、NLLB-600M。报告含拒译/原样返回行
+# label=ar1
+# data=dlgadult
+# langs=ar
+# cfgs=q4g:120:base,q4g:120:ctx,7bg:120:base,7bg:120:ctx,hf-Hy-MT3-7B-heresyg:120:ctx,hf-MiLMMT-46-4Bg:120:milmmt,hf-MiLMMT-46-1Bg:120:milmmt,vnx-0.6bg:120:base,nllb-600m:120:base
+# （ar1 已跑：run 50591704221）
+
+# ar2（12-20 D-001A）：FLEURS 人工参考（标准阿拉伯语书面句）中↔阿两个方向，补 ar1 的口语句数不足（R40 差距分不开要扩大语料）。
+# 和 ar1 同一批候选（FLEURS 不带上文，都裸跑）
+# label=ar2
+# data=fleurs
+# langs=ar
+# cfgs=q4g:120:base,hf-Hy-MT3-7B-heresyg:120:base,7bg:120:base,hf-MiLMMT-46-4Bg:120:milmmt,hf-MiLMMT-46-1Bg:120:milmmt,vnx-0.6bg:120:base
+
+# ar3（12-20 D-001A 第二批，用户“阿拉伯语搜索资料选取最合适的模型”）：阿拉伯本土 Jais-2-8B（方言翻译评测小模型第一，arXiv 2611.02271）
+# 和 Gemma 4 E4B（原版 + heretic 去审查版），同 ar1 口语+亲密台词，通用指令提示词（tg），和 ar1 的混元 7B 去审查比
+# label=ar3
+# data=dlgadult
+# langs=ar
+# cfgs=hf-Jais-2-8B-Chatg:120:tg,hf-gemma-4-E4B-it-GGUFg:120:tg,hf-gemma-4-E4B-it-hereticg:120:tg
+# ar3j：ar3 里 Jais-2 的 GGUF 仓库下载要登录（401），带 HF_TOKEN 重跑
+label=ar3j
 data=dlgadult
-langs=lo
-cfgs=hf-MiLMMT-46-4B~Q4_0g:120:milmmt
+langs=ar
+cfgs=hf-Jais-2-8B-Chatg:120:tg

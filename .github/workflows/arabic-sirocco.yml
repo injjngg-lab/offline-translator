@@ -1,0 +1,83 @@
+name: 阿拉伯语识别：Sirocco 转 sherpa 格式并复测
+
+# D-001A 第二批（12-20 用户“阿拉伯语搜索资料选取最合适的模型”）：Sirocco-ASR-v1 方言最好（只用注意力解码器贪心 38.8%，
+# 现用 Cohere Arabic 51.1%），但没有 sherpa 包。这里用 tests/bench/sirocco_export.py 自己导出成 Cohere v1 接口
+# （和现用包同一套输入输出），fp32 和 int8 各在同一测试集复测；int8 包切成 <2GB 的块传到 release asr-ar-sirocco 给 App 用。
+on:
+  push:
+    branches: [ claude/project-thread-nozz0h ]
+    paths: [ '.github/workflows/arabic-sirocco.yml', 'tests/bench/sirocco_export.py' ]
+  workflow_dispatch:
+
+permissions: { contents: write }
+concurrency: { group: arabic-sirocco, cancel-in-progress: true }
+
+env:
+  H: https://huggingface.co
+  GH_TOKEN: ${{ github.token }}
+  REL: arabic-bench
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 释放磁盘、加交换区
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo swapoff -a || true; sudo fallocate -l 24G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 && sudo swapon /swapfile2
+          df -h /; free -g
+      - name: 装运行库
+        run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "transformers==5.14.1" librosa julius huggingface_hub onnx onnxruntime sherpa-onnx==2.0.4 numpy soundfile pyarrow
+      - name: 下载 Sirocco 和参考包（现用 Cohere Arabic，只要接口）
+        run: |
+          mkdir -p models/ref && cd models
+          python3 -c "from huggingface_hub import snapshot_download as s; s('AI71ai/Sirocco-ASR-v1', local_dir='sirocco', ignore_patterns=['assets/*'])"
+          for fn in encoder.int8.onnx decoder.int8.onnx tokens.txt; do curl -fsSL --retry 4 -o ref/$fn "$H/alkaoudabdullah/sherpa-onnx-cohere-transcribe-arabic-int8/resolve/main/$fn"; done
+          du -sh *; head -c 3000 sirocco/config.json; echo; cat sirocco/preprocessor_config.json 2>/dev/null | head -c 1500
+      - name: 导出
+        run: |
+          python3 tests/bench/sirocco_export.py models/sirocco models/ref out --quantize 2>&1 | grep -v -i warning | tee export.log
+          rm -rf models/sirocco
+          mv out/fp32 models/sirocco-onnx-fp32; mv out/int8 models/sirocco-onnx-int8
+          ls -la models/*; df -h /
+      - name: 下载测试录音
+        run: |
+          mkdir -p data && cd data
+          curl -fsSL --retry 4 -o fleurs_ar_eg.parquet "$H/api/datasets/google/fleurs/parquet/ar_eg/test/0.parquet" || echo "失败 fleurs"
+          for c in Egypt Jordan Palestine UAE Morocco; do
+            curl -fsSL --retry 4 -o casa_$c.parquet "$H/api/datasets/UBC-NLP/Casablanca/parquet/$c/test/0.parquet" || echo "失败 casa $c"
+          done
+          curl -fsSL --retry 4 -o sada_test.parquet "$H/api/datasets/MohamedRashad/SADA22/parquet/default/test/0.parquet" || echo "失败 sada"
+      - name: 测试 int8（手机格式）
+        env: { N: '60', ONLY: 'Sirocco-ASR-v1 转 sherpa（int8', NO_LID: '1', THREADS: '4' }
+        run: |
+          out=report-asr-sirocco-onnx-int8.md
+          python3 tests/bench/arabic_asr.py data models $out items-asr-sirocco-onnx-int8.jsonl
+          { echo; echo "CPU：$(nproc) 核；sherpa-onnx 2.0.4；运行 ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}（提交 ${GITHUB_SHA::7}）"; } >> $out
+          cat $out >> "$GITHUB_STEP_SUMMARY"
+      - name: 测试 fp32（核对导出没走样）
+        env: { N: '60', ONLY: 'Sirocco-ASR-v1 转 sherpa（fp32', NO_LID: '1', THREADS: '4' }
+        run: |
+          out=report-asr-sirocco-onnx-fp32.md
+          python3 tests/bench/arabic_asr.py data models $out items-asr-sirocco-onnx-fp32.jsonl
+          { echo; echo "CPU：$(nproc) 核；sherpa-onnx 2.0.4；运行 ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}（提交 ${GITHUB_SHA::7}）"; } >> $out
+          cat $out >> "$GITHUB_STEP_SUMMARY"
+      - name: 上传结果
+        if: always()
+        run: |
+          cp export.log report-export-sirocco.log 2>/dev/null || true
+          for i in 1 2 3; do gh release upload $REL report-asr-sirocco-onnx-*.md items-asr-sirocco-onnx-*.jsonl report-export-sirocco.log -R ${{ github.repository }} --clobber && break; sleep 20; done
+      - name: 上传 int8 模型包（切成 <2GB 的块）
+        if: success()
+        run: |
+          cd models/sirocco-onnx-int8 && mkdir -p ../up
+          for fn in *; do sz=$(stat -c %s "$fn"); if [ $sz -gt 1900000000 ]; then split -b 1800M -d -a 2 "$fn" "../up/$fn.part"; else cp "$fn" ../up/; fi; done
+          cd ../up && sha256sum * > SHA256SUMS && ls -la
+          gh release view asr-ar-sirocco -R ${{ github.repository }} >/dev/null 2>&1 || gh release create asr-ar-sirocco -R ${{ github.repository }} --prerelease --title "阿拉伯语识别 Sirocco-ASR-v1（sherpa Cohere v1 接口 int8）" --notes "AI71ai/Sirocco-ASR-v1 用 tests/bench/sirocco_export.py 导出；大文件按 .partNN 切块，下载后按序拼回。许可 CC BY-NC（只记录）。"
+          for i in 1 2 3; do gh release upload asr-ar-sirocco * -R ${{ github.repository }} --clobber && break; sleep 30; done

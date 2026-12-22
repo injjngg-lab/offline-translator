@@ -3,37 +3,37 @@
   "comet": 87.38,
   "n": 100
  },
- "qwen3-asr": {
+ "cohere2-nano": {
   "clean": {
-   "comet": 85.23,
-   "chrf": 26.5,
+   "comet": 86.24,
+   "chrf": 28.2,
    "n": 100
   },
   "phone": {
-   "comet": 77.46,
-   "chrf": 23.1,
+   "comet": 83.46,
+   "chrf": 26.3,
    "n": 100
   },
   "noisy": {
-   "comet": 66.44,
-   "chrf": 15.6,
+   "comet": 73.57,
+   "chrf": 20.5,
    "n": 100
   }
  },
- "sv2024-ko": {
+ "cohere2": {
   "clean": {
-   "comet": 84.45,
-   "chrf": 26.1,
+   "comet": 86.83,
+   "chrf": 28.9,
    "n": 100
   },
   "phone": {
-   "comet": 77.62,
-   "chrf": 23.6,
+   "comet": 85.2,
+   "chrf": 28.5,
    "n": 100
   },
   "noisy": {
-   "comet": 69.46,
-   "chrf": 17.6,
+   "comet": 78.85,
+   "chrf": 24.3,
    "n": 100
   }
  }

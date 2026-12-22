@@ -3,54 +3,20 @@
   "comet": 88.73,
   "n": 200
  },
- "qwen3-asr-x": {
+ "cohere2-en": {
   "clean": {
-   "comet": 85.15,
-   "chrf": 35.0,
+   "comet": 86.74,
+   "chrf": 37.9,
    "n": 200
   },
   "phone": {
-   "comet": 79.82,
-   "chrf": 30.8,
+   "comet": 83.88,
+   "chrf": 36.1,
    "n": 200
   },
   "noisy": {
-   "comet": 72.14,
-   "chrf": 24.2,
-   "n": 200
-  }
- },
- "sv2024-en": {
-  "clean": {
-   "comet": 83.8,
-   "chrf": 34.4,
-   "n": 200
-  },
-  "phone": {
-   "comet": 76.62,
-   "chrf": 28.2,
-   "n": 200
-  },
-  "noisy": {
-   "comet": 71.39,
-   "chrf": 25.2,
-   "n": 200
-  }
- },
- "voxnexus-en": {
-  "clean": {
-   "comet": 83.34,
-   "chrf": 33.8,
-   "n": 200
-  },
-  "phone": {
-   "comet": 73.65,
-   "chrf": 25.6,
-   "n": 200
-  },
-  "noisy": {
-   "comet": 65.95,
-   "chrf": 23.1,
+   "comet": 81.2,
+   "chrf": 32.3,
    "n": 200
   }
  }

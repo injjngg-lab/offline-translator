@@ -16,14 +16,34 @@ import com.offlinetranslator.app.mt.SpeechSegmenter
  *   前面被重识别改了字的那段才重翻。比整轮重译快、屏幕上已有的译文也很少变。
  * 实测（tests/speech_e2e/longform_bench.py，App 同款切段，真人长段对话 + 长播报）见 docs/acceptance/delivery-log.md D-015。
  */
-class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int = DEFAULT_MAX_OPEN_SAMPLES) {
+class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int = openSecondsFor(from) * SAMPLE_RATE) {
     companion object {
         /** 未定稿部分最多多少秒录音（再长就把前面定稿）。实测 10/20/30 秒：英语真人对话 10 秒起就有同样的收益，日语 20 秒比 10 秒好 */
         const val MAX_OPEN_SECONDS = 20
         const val SAMPLE_RATE = 16000
         const val DEFAULT_MAX_OPEN_SAMPLES = MAX_OPEN_SECONDS * SAMPLE_RATE
+        /** D-016 提速：中文、越南语窗口 10 秒——D-015 实测 10 秒和 20 秒识别错字一样（中 6.51/6.47、越 8.87/8.51），
+         *  最后一步识别耗时少约 20%（中文真人对话合计 5347→4231 ms）；D-016 大规模长段里整轮重识别对中文也只好 0.3 点。日语 20 秒更好（13.3 对 14.3）、
+         *  D-017L 英语也 10 秒：长段 300 条（真人 240 + 合成 60）VoxNexus 错字 24.55/24.47、6.79/6.77，Parakeet 23.63/23.24、4.80/5.87，
+         *  都在 0.5 点内；最后一步识别 −17%（272→226 ms）、整轮识别合计 −22%。其他语言没量 → 照旧 20 秒 */
+        const val SHORT_OPEN_SECONDS = 10
+
+        fun openSecondsFor(from: Lang): Int = if (from == Lang.ZH || from == Lang.VI || from == Lang.EN) SHORT_OPEN_SECONDS else MAX_OPEN_SECONDS
         /** 一起重新识别时，段与段之间垫多少静音（采样）：0.2 秒 */
         const val GAP_SAMPLES = SAMPLE_RATE / 5
+
+        /**
+         * 排着队的两段话并成一段一起处理（D-018L，ConversationController.coalesce）：中间垫 [GAP_SAMPLES] 安静；
+         * 并起来超过这种语言的整轮窗口就不并（返回 null），免得一段太长、首字变慢。
+         */
+        fun joinQueued(a: FloatArray, b: FloatArray, from: Lang): FloatArray? {
+            val n = a.size + GAP_SAMPLES + b.size
+            if (n > openSecondsFor(from) * SAMPLE_RATE) return null
+            val out = FloatArray(n)
+            a.copyInto(out)
+            b.copyInto(out, a.size + GAP_SAMPLES)
+            return out
+        }
         /** 定稿部分带给翻译的“上文”最多多少个字（英文等按 3 个字母算 1），只留结尾 */
         const val CONTEXT_UNITS = 60
 
@@ -138,7 +158,9 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         committedPieces.addAll(openPieces.filter { it.isNotBlank() }.ifEmpty { listOfNotNull(openSource.takeIf { it.isNotBlank() }) })
         while (committedPieces.size > CONTEXT_PIECES) committedPieces.removeAt(0)
         memo.clear()
+        committedParas.addAll(openParas(openPieces, openOuts))
         openPieces = emptyList()
+        openOuts = emptyList()
         committedSource = SpeechHold.join(committedSource, openSource, from)
         committedTranslation = joinTranslation(committedTranslation, openTranslation, to)
         open.clear()
@@ -149,9 +171,10 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
     /**
      * 未定稿部分新的整轮识别结果 [text] 按段切开：上一次切好的几段（新的一段刚并进来时）对齐过去，最后一段是新来的。
      * 第一段、或刚定稿过时就是一整段。不改动本对象（调用方确认用上后写 [openPieces]）。
+     * [pendingSegments]：还没 [admit] 进来、但正式那路会先并进来的录音段数（停顿时提前打分按并进来以后的样子切，D-020）。
      */
-    fun splitOpen(text: String): List<String> =
-        if (openPieces.isEmpty() || open.size <= 1) listOf(text.trim())
+    fun splitOpen(text: String, pendingSegments: Int = 0): List<String> =
+        if (openPieces.isEmpty() || open.size + pendingSegments <= 1) listOf(text.trim())
         else splitLike(text, openPieces, from).filter { it.isNotEmpty() }.ifEmpty { listOf(text.trim()) }
 
     /** 第 [i] 段要带的上文：前面最多 [CONTEXT_PIECES] 段原文（含定稿部分最后几段），各留结尾 */
@@ -179,6 +202,19 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
      */
     fun peekWindow(samples: FloatArray): FloatArray =
         if (open.isEmpty() || wouldCommit(samples.size)) samples else concat(open + listOf(samples))
+
+    /** 未定稿部分各段的译文（和 [openPieces] 一一对应；联网整段翻的没有，留空） */
+    var openOuts: List<String> = emptyList()
+    private val committedParas = ArrayList<Para>()
+
+    private fun openParas(pieces: List<String>, outs: List<String>): List<Para> = when {
+        pieces.isNotEmpty() && pieces.size == outs.size -> pieces.zip(outs) { a, b -> Para(a, b) }
+        openSource.isBlank() -> emptyList()
+        else -> listOf(Para(openSource, openTranslation))
+    }
+
+    /** 整轮话一小段一小段的原文和译文（R69）：定稿的 + 未定稿的（翻译中途传正在翻的 [pieces]、[outs]） */
+    fun paras(pieces: List<String> = openPieces, outs: List<String> = openOuts): List<Para> = committedParas + openParas(pieces, outs)
 
     /** 整句原文：定稿 + 未定稿 */
     fun source(open: String = openSource): String = SpeechHold.join(committedSource, open, from)

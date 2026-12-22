@@ -1,5 +1,7 @@
 package com.offlinetranslator.app
 
+import com.offlinetranslator.app.i18n.tr
+
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
@@ -8,6 +10,19 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.activity.SystemBarStyle
@@ -17,7 +32,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
 import com.offlinetranslator.app.diag.CrashLog
+import com.offlinetranslator.app.launch.ContinueNotice
+import com.offlinetranslator.app.launch.LaunchAction
 import com.offlinetranslator.app.ui.AppTheme
+import com.offlinetranslator.app.ui.CaptureProbeScreen
 import com.offlinetranslator.app.ui.CrashDialog
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,16 +43,69 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import com.offlinetranslator.app.ui.ConversationScreen
+import com.offlinetranslator.app.ui.FileTranslateScreen
 import com.offlinetranslator.app.ui.HistoryScreen
 import com.offlinetranslator.app.ui.LicensesScreen
 import com.offlinetranslator.app.ui.ModelsScreen
 import com.offlinetranslator.app.ui.OnboardingScreen
+import com.offlinetranslator.app.ui.PhotoScreen
 import com.offlinetranslator.app.ui.SettingsScreen
 
-enum class Screen { ONBOARDING, CONVERSATION, MODELS, SETTINGS, HISTORY, LICENSES }
+enum class Screen { ONBOARDING, CONVERSATION, MODELS, SETTINGS, HISTORY, LICENSES, PHOTO, FILE, CAPTURE_PROBE }
+
+/** 页面层级：数字大的是“往里走”的页，用来决定切页动画方向 */
+private fun Screen.depth() = when (this) {
+    Screen.ONBOARDING -> 0
+    Screen.CONVERSATION -> 1
+    Screen.LICENSES, Screen.CAPTURE_PROBE -> 3
+    else -> 2
+}
+
+/**
+ * 切页动画（R66 流畅度）：往里走时新页从右侧 1/10 处滑入并淡入、旧页往左轻移淡出；返回时反过来。
+ * 只滑一小段 + 淡入淡出，220 ms 内完成，不拖沓；减少动画时直接切。
+ */
+internal fun pageTransition(from: Screen, to: Screen, reduceMotion: Boolean): ContentTransform {
+    if (reduceMotion) return EnterTransition.None togetherWith ExitTransition.None
+    val forward = to.depth() >= from.depth()
+    val dir = if (forward) 1 else -1
+    val ease = FastOutSlowInEasing
+    val enter = fadeIn(tween(PAGE_MS, delayMillis = 40, easing = LinearOutSlowInEasing)) +
+        slideInHorizontally(tween(PAGE_MS, easing = ease)) { w -> dir * w / 10 }
+    val exit = fadeOut(tween(PAGE_MS / 2, easing = FastOutLinearInEasing)) +
+        slideOutHorizontally(tween(PAGE_MS, easing = ease)) { w -> -dir * w / 14 }
+    // 新页盖在旧页上面（返回时旧页在上），淡出的页不挡新页的点按
+    return (enter togetherWith exit).apply { targetContentZIndex = if (forward) 1f else 0f }
+}
+
+private const val PAGE_MS = 220
 
 class MainActivity : ComponentActivity() {
-    private val requestMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    private val requestNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    private val requestMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { maybeAskNotifications() }
+
+    /**
+     * 切到其他应用时通知栏显示最新译文和“停止”（R48）：安卓 13 起要通知权限。只问一次，拒绝了也照常后台翻译
+     * （前台服务照样跑，只是通知栏看不到）。
+     */
+    private fun maybeAskNotifications() {
+        if (android.os.Build.VERSION.SDK_INT < 33) return
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return
+        val prefs = getSharedPreferences("permission-asks", MODE_PRIVATE)
+        if (prefs.getBoolean("notifAsked", false)) return
+        prefs.edit().putBoolean("notifAsked", true).apply()
+        requestNotif.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
+    companion object {
+        /** 启动时直接打开某一页：photo = 拍照翻译 */
+        const val EXTRA_OPEN = "open"
+    }
+
+    /** F4：小组件/快捷开关/快捷方式/通知栏带进来、还没处理的动作 */
+    private var pendingLaunch by mutableStateOf<LaunchAction?>(null)
+    /** F6：从别的 App 分享进来的录音/视频（null = 没有） */
+    private var sharedMedia by mutableStateOf<android.net.Uri?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // 内容铺满全屏（targetSdk 35+ 系统强制如此），各页面自己避开状态栏、导航栏
@@ -52,27 +123,59 @@ class MainActivity : ComponentActivity() {
             ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
         ) {
             requestMic.launch(Manifest.permission.RECORD_AUDIO)
+        } else if (onboarded && savedInstanceState == null) {
+            maybeAskNotifications()
         }
         val startScreen = when {
             !onboarded -> Screen.ONBOARDING
+            // 直接打开拍照翻译（桌面快捷方式/自动化测试截图用）
+            intent?.getStringExtra(EXTRA_OPEN) == "photo" -> Screen.PHOTO
             app.controller.missingPacks().isEmpty() -> Screen.CONVERSATION
             else -> Screen.MODELS
         }
-        if (startScreen == Screen.CONVERSATION) app.controller.warmUp()
+        // App 一打开就把识别、翻译模型加载并预热好（D-005H，用户 12-22“尤其是 app 一打开就准备，预热好”）：
+        // 直接打开拍照翻译时也热，回到对话页第一句不用等
+        if (startScreen == Screen.CONVERSATION || (startScreen == Screen.PHOTO && app.controller.missingPacks().isEmpty())) app.controller.warmUp()
         val crashReport = CrashLog.pendingReport(this)
+        if (savedInstanceState == null) {
+            pendingLaunch = LaunchAction.of(intent)
+            sharedMedia = mediaOf(intent)
+        }
 
         setContent {
             AppTheme {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     var screen by remember { mutableStateOf(startScreen) }
                     var report by remember { mutableStateOf(crashReport) }
+                    // 带着动作进来时在别的页（设置、记录…）：回到对话页再做；引导页、缺模型时不跳
+                    // 分享进来的录音/视频：去文件翻译页（引导页、缺模型时先不跳）
+                    var fileUri by remember { mutableStateOf<android.net.Uri?>(null) }
+                    val media = sharedMedia
+                    if (media != null && screen != Screen.ONBOARDING && screen != Screen.MODELS) {
+                        app.controller.stopListening(); fileUri = media; sharedMedia = null; screen = Screen.FILE
+                    }
+                    val launchNow = pendingLaunch
+                    if (launchNow != null && screen != Screen.CONVERSATION && screen != Screen.ONBOARDING &&
+                        screen != Screen.MODELS
+                    ) {
+                        app.controller.stopListening(); screen = Screen.CONVERSATION
+                    }
                     report?.let { CrashDialog(it) { report = null } }
+                    // R63：有新版时弹“现在更新”（引导页不弹，别打断第一次使用）
+                    if (screen != Screen.ONBOARDING) com.offlinetranslator.app.ui.UpdateDialog(app.models)
                     val pageInsets = Modifier.fillMaxSize().safeDrawingPadding()
                     // 引导页自己处理返回（回上一页 / 第一页时退出 App）
                     BackHandler(enabled = screen != Screen.CONVERSATION && screen != Screen.ONBOARDING) {
-                        screen = if (screen == Screen.LICENSES) Screen.SETTINGS else Screen.CONVERSATION
+                        screen = if (screen == Screen.LICENSES || screen == Screen.CAPTURE_PROBE) Screen.SETTINGS else Screen.CONVERSATION
                     }
-                    when (screen) {
+                    // 切页过渡（R66）：往里走新页从右侧轻滑淡入、返回时反过来；系统“移除动画”时直接切
+                    val reduceMotion = com.offlinetranslator.app.ui.rememberReduceMotion()
+                    AnimatedContent(
+                        targetState = screen,
+                        transitionSpec = { pageTransition(initialState, targetState, reduceMotion) },
+                        label = "page",
+                    ) { page ->
+                    when (page) {
                         Screen.ONBOARDING -> OnboardingScreen(app.controller, onFinish = {
                             if (app.controller.missingPacks().isEmpty()) {
                                 app.controller.warmUp(); screen = Screen.CONVERSATION
@@ -85,6 +188,11 @@ class MainActivity : ComponentActivity() {
                             onOpenModels = { app.controller.stopListening(); screen = Screen.MODELS },
                             onOpenSettings = { app.controller.stopListening(); screen = Screen.SETTINGS },
                             onOpenHistory = { app.controller.stopListening(); screen = Screen.HISTORY },
+                            onOpenPhoto = { app.controller.stopListening(); screen = Screen.PHOTO },
+                            launch = pendingLaunch,
+                            onLaunchConsumed = { pendingLaunch = null },
+                            onOpenFile = { app.controller.stopListening(); fileUri = null; screen = Screen.FILE },
+                            onOpenCaption = { app.controller.stopListening(); openCaption() },
                         )
                         Screen.MODELS -> Box(pageInsets) {
                             ModelsScreen(app.controller, onBack = {
@@ -96,6 +204,7 @@ class MainActivity : ComponentActivity() {
                                 app.controller,
                                 onBack = { screen = Screen.CONVERSATION },
                                 onOpenLicenses = { screen = Screen.LICENSES },
+                                onOpenCaptureProbe = { screen = Screen.CAPTURE_PROBE },
                             )
                         }
                         Screen.HISTORY -> Box(pageInsets) {
@@ -105,18 +214,89 @@ class MainActivity : ComponentActivity() {
                                 onReplay = { u -> app.controller.replayText(u.dstText, u.dstLang, u.side) },
                             )
                         }
+                        Screen.PHOTO -> Box(pageInsets) {
+                            PhotoScreen(app.controller, app.models, app.downloads, onBack = { screen = Screen.CONVERSATION })
+                        }
+                        Screen.FILE -> Box(pageInsets) {
+                            FileTranslateScreen(app.controller, initialUri = fileUri, onBack = { screen = Screen.CONVERSATION })
+                        }
+                        Screen.CAPTURE_PROBE -> Box(pageInsets) {
+                            CaptureProbeScreen(onBack = { screen = Screen.SETTINGS })
+                        }
                         Screen.LICENSES -> Box(pageInsets) {
                             LicensesScreen(onBack = { screen = Screen.SETTINGS })
                         }
+                    }
                     }
                 }
             }
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        // 刚在系统设置里允许了“安装未知应用”：回来接着装新版
+        val app = application as TranslatorApp
+        com.offlinetranslator.app.update.AppUpdater.onResume(this, if (app.controller.settings.onboarded) app.models else null)
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        LaunchAction.of(intent)?.let { pendingLaunch = it }
+        mediaOf(intent)?.let { sharedMedia = it }
+    }
+
+    /** 分享进来的是录音或视频文件就返回它 */
+    private fun mediaOf(intent: android.content.Intent?): android.net.Uri? {
+        if (intent?.action != android.content.Intent.ACTION_SEND) return null
+        val type = intent.type.orEmpty()
+        if (!type.startsWith("audio/") && !type.startsWith("video/")) return null
+        @Suppress("DEPRECATION")
+        return intent.getParcelableExtra(android.content.Intent.EXTRA_STREAM) as? android.net.Uri
+    }
+
+    /** R55 V1：一键开视频/歌曲实时字幕（悬浮窗） */
+    private fun openCaption() {
+        val app = application as TranslatorApp
+        val toast = { t: String -> android.widget.Toast.makeText(this, t, android.widget.Toast.LENGTH_LONG).show() }
+        if (app.controller.vadModelPath() == null) { toast(tr("请先到“模型管理”下载语音识别模型")); return }
+        when (com.offlinetranslator.app.media.CaptionLauncher.start(this)) {
+            com.offlinetranslator.app.media.CaptionLauncher.Result.NEED_OVERLAY ->
+                toast(tr("请打开“显示在其他应用上层”，返回后字幕会自动开始"))
+            com.offlinetranslator.app.media.CaptionLauncher.Result.ALREADY_ON -> toast(tr("字幕已经开着：点字幕右上角 × 关掉"))
+            com.offlinetranslator.app.media.CaptionLauncher.Result.UNSUPPORTED -> toast(tr("这台手机系统版本太低（需要安卓 10 以上），不能录其他软件的声音"))
+            com.offlinetranslator.app.media.CaptionLauncher.Result.STARTED ->
+                toast(tr("在系统框里点“开始”，然后去播放视频或歌曲，字幕会浮在上面"))
+        }
+    }
+
+    /** 界面语言（R57）：系统设置里给本应用换语言时不重建页面，这里跟着换 */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        com.offlinetranslator.app.i18n.UiLocale.onConfigurationChanged(this, (application as TranslatorApp).settings)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        com.offlinetranslator.app.media.CaptionLauncher.resumePending(this)
+        ContinueNotice.cancel(this)
+        (application as TranslatorApp).controller.uiVisible = true
+    }
+
     override fun onStop() {
         super.onStop()
-        // 切到后台时停止收音，回来再点按钮继续
-        (application as TranslatorApp).controller.stopListening()
+        val app = application as TranslatorApp
+        val controller = app.controller
+        controller.uiVisible = false
+        // R48：设置里“切到其他应用时继续听”打开、且对话前台服务在跑，就接着听和翻译（通知栏能看译文、能停）；
+        // 否则照旧：切到后台时停止收音，回来再点按钮继续
+        if (app.settings.backgroundListen && com.offlinetranslator.app.bg.ListenService.running) return
+        controller.stopListening()
+        // F4：对话进行中切走（不是关掉 App），通知栏留一个“继续对话”，一点回来接着说（后台还在听时不显示，免得写“已暂停”误导）
+        if (!isFinishing && !isChangingConfigurations && controller.settings.continueNotice &&
+            controller.state.value.messages.isNotEmpty()
+        ) {
+            ContinueNotice.show(this, controller.settings.myLang, controller.settings.partnerLang)
+        }
     }
 }

@@ -11,7 +11,9 @@ COLD_RUNS=${COLD_RUNS:-5}
 rm -f perf-results.json perf-coldstart.json perf-coldstart.txt
 
 adb logcat -c
-adb shell am instrument -w -r -e class $PKG.PerfBenchmarkTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee perf-test.txt
+# D-011L J10：连续使用 N 分钟（tests/perf/long_session.txt 写分钟数，0 = 不跑）
+LONG_MIN=$(grep -oP '^minutes=\K\d+' tests/perf/long_session.txt 2>/dev/null || echo 0)
+adb shell am instrument -w -r -e class $PKG.PerfBenchmarkTest -e long_session_min "$LONG_MIN" $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee perf-test.txt
 adb exec-out run-as $PKG cat files/ci/perf/perf-results.json > perf-results.json 2>/dev/null
 if ! python3 -c "import json,sys; json.load(open('perf-results.json'))" 2>/dev/null; then
   echo "没有取到有效的 perf-results.json，尝试从 logcat 拼回"

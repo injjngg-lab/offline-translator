@@ -43,7 +43,7 @@ DENOISERS = {"gtcrn": "gtcrn_simple.onnx", "dpdf": "dpdfnet2.onnx", "dpdfb": "dp
 VOXLOCK_URL = f"{DENOISE_URL}/sherpa-onnx-voxlock-int8.tar.bz2"
 
 # ---------------------------------------------------------------- 候选模型
-# kind：omni / nemo_ctc / nemo_tdt / zip_tdt / zip_ctc / whisper / moonshine / online_tdt / chanpaai / openthai_ort
+# kind：omni / nemo_ctc / nemo_tdt / zip_tdt / zip_ctc / whisper / moonshine / moonshine_v2 / moonshine_voice / online_tdt / chanpaai / openthai_ort
 # src：k2:<官方包名> | hf:<repo>[/<子目录>] | whisper-hf:<repo>（转换）| w2v-hf:<repo>（转换）| nemo-hf:<repo>（NeMo 导出）
 # group：CI 作业组（同组在一个作业里依次跑）
 C = {}
@@ -169,6 +169,15 @@ cand("funasr-nano", ["zh", "ja"], "funasr_nano", "k2:sherpa-onnx-funasr-nano-int
      "FunASR-Nano int8 2025-12-30（842 MB，LLM 解码）")
 # D-009L（12-17 R35：英语日常口语先攻 1%，用户定语言顺序 英>越>泰>老挝>日>韩>印地）：英语再找更强的离线模型，
 # Cohere Transcribe（2B，FastConformer 编码 + Transformer 解码，14 语含中英日韩越，Apache-2.0，sherpa 2.0.4 自带接口）
+# 12-21 模型排查线（PR #66）：Cohere Transcribe 2.0（12-07，2B）/2.0 Nano（450M），阿拉伯语测过，中英日韩越没测；
+# 用 sherpa 2.0.4 能读的 v1 接口包（阿拉伯语线同款）。慢，只当高质量档/吵时候选；长段可能截断（阿拉伯线 CohereCap）
+# 权重在外置 .onnx.data 里，文件名要原样下（run 50857303134 漏了 inc，没下成）
+_C2L = ["en", "zh", "ja", "ko", "vi"]
+COH_INC = [r"^(encoder|decoder)[^/]*\.onnx(\.data)?$", r"tokens\.txt$"]
+cand("cohere2", _C2L, "cohere", "hf:sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8", {l: l for l in _C2L},
+     "Cohere Transcribe 2.0（2B int8，sakurasui v1 接口包，Apache-2.0）", inc=COH_INC)
+cand("cohere2-nano", _C2L, "cohere", "hf:Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8", {l: l for l in _C2L},
+     "Cohere Transcribe 2.0 Nano（450M int8，Sporer v1 接口包）", inc=COH_INC)
 cand("cohere14", ["en", "zh", "ja", "ko", "vi"], "cohere", "k2:sherpa-onnx-cohere-transcribe-14-lang-int8-2026-04-01",
      {"en": "en", "zh": "zh", "ja": "ja", "ko": "ko", "vi": "vi"}, "Cohere Transcribe 03-2026 int8（2B，14 语，2.6 GB）")
 # D-009L（12-17 17:41 用户问“large-v3 适合这个项目的版本有吗”）：完整 large-v3（1.55B、32 层解码）手机上太慢不测；
@@ -275,6 +284,73 @@ cand("parakeet110m-en", ["en"], "nemo_tdt", "k2:sherpa-onnx-nemo-parakeet_tdt_ct
      "NVIDIA Parakeet TDT-CTC 110M（int8，小，以前 FLEURS 不如 SenseVoice）")
 cand("moonshine-base-en", ["en"], "moonshine", "k2:sherpa-onnx-moonshine-base-en-int8", {"en": "en"},
      "Moonshine base 英语（int8，61M）")
+# D-001E（12-20 用户“提升英语，尤其快速档”）：标准档（快速档）英语候选——要和现用 VoxNexus 24M（RTF 0.018）/ SenseVoice（0.046）
+# 一样快或稍慢，安静/外放/嘈杂都要比。Parakeet 0.6B 一族（RTF 约 0.1）只作“更吵时换它”的参照。
+ZIP_INC = [r"^encoder.*\.onnx$", r"^decoder.*\.onnx$", r"^joiner.*\.onnx$", r"tokens\.txt$"]
+cand("vnx-beam-en", ["en"], "zip_tdt", "hf:voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8", {"en": "en"},
+     "VoxNexus-en 24M 改束搜索（modified_beam_search 束宽 4；现用是贪心）", dir="voxnexus-en", inc=ZIP_INC, beam=4)
+cand("pk110m-ctc-en", ["en"], "nemo_ctc", "k2:sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8", {"en": "en"},
+     "NVIDIA Parakeet TDT-CTC 110M 的 CTC 头（k2 包只有 CTC，int8 约 126 MB）")
+cand("pk110m-tdt-en", ["en"], "nemo_tdt", "hf:punitd/sherpa-onnx-nemo-parakeet_tdt_transducer_110m-en-36000-int8", {"en": "en"},
+     "NVIDIA Parakeet TDT-CTC 110M 的 TDT 头（第三方 sherpa 转换 int8）", inc=ZIP_INC, fix_meta=True)
+cand("zip-giga-en", ["en"], "zip_tdt", "hf:k2-fsa/sherpa-onnx-zipformer-gigaspeech-2023-12-12", {"en": "en"},
+     "icefall Zipformer GigaSpeech 1 万小时（播客/YouTube 口语，65M，int8 约 73 MB；icefall 有 PyTorch 权重可微调）",
+     inc=[r"^encoder.*\.int8\.onnx$", r"^decoder.*\.int8\.onnx$", r"^joiner.*\.int8\.onnx$", r"tokens\.txt$"])
+cand("moon2-base-en", ["en"], "moonshine_v2", "hf:csukuangfj2/sherpa-onnx-moonshine-base-en-quantized-2026-02-27", {"en": "en"},
+     "Moonshine v2 base 英语（sherpa 2026-02-27 量化版，约 140 MB）", inc=[r"encoder.*\.ort$", r"decoder.*\.ort$", r"tokens\.txt$"])
+cand("moon-small-en", ["en"], "moonshine_voice", "moonshine:small-streaming", {"en": "en"},
+     "Moonshine v2 Small Streaming 英语（官方库 moonshine-voice，约 140 MB；Open ASR 7.84%；支持关键词/上下文偏置、LoRA 微调、有安卓库）")
+cand("moon-medium-en", ["en"], "moonshine_voice", "moonshine:medium-streaming", {"en": "en"},
+     "Moonshine v2 Medium Streaming 英语（官方库，约 270 MB；Open ASR 6.65%）")
+cand("vnx-novad-en", ["en"], "zip_tdt", "hf:voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8", {"en": "en"},
+     "VoxNexus-en 不经说话检测、整条录音直接识别（量切段损失，不是 App 用法）", dir="voxnexus-en", inc=ZIP_INC, novad=1)
+cand("sv-novad-en", ["en"], "app", "k2:" + ac.M_SENSEVOICE, {"en": "en"},
+     "SenseVoice（英语）不经说话检测、整条录音直接识别（量切段损失）", dir=ac.M_SENSEVOICE, novad=1)
+cand("vnx-span-en", ["en"], "zip_tdt", "hf:voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8", {"en": "en"},
+     "VoxNexus-en：说话检测只定首尾，首尾之间整块识别（往后补 0.3 秒）", dir="voxnexus-en", inc=ZIP_INC, span=1)
+cand("vnx-th35-en", ["en"], "zip_tdt", "hf:voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8", {"en": "en"},
+     "VoxNexus-en：说话检测阈值 0.5→0.35（嘈杂时少丢话）", dir="voxnexus-en", inc=ZIP_INC, vadth=0.35)
+cand("sv-span-en", ["en"], "app", "k2:" + ac.M_SENSEVOICE, {"en": "en"},
+     "SenseVoice（英语）：说话检测只定首尾，中间整块识别", dir=ac.M_SENSEVOICE, span=1)
+cand("vnx-beam2-en", ["en"], "zip_tdt", "hf:voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8", {"en": "en"},
+     "VoxNexus-en 束宽 2", dir="voxnexus-en", inc=ZIP_INC, beam=2)
+cand("vnx-beam8-en", ["en"], "zip_tdt", "hf:voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8", {"en": "en"},
+     "VoxNexus-en 束宽 8", dir="voxnexus-en", inc=ZIP_INC, beam=8)
+cand("vnx-beam-span-en", ["en"], "zip_tdt", "hf:voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8", {"en": "en"},
+     "VoxNexus-en 束宽 4 + 说话检测只定首尾、中间整块识别", dir="voxnexus-en", inc=ZIP_INC, beam=4, span=1)
+for th, t2 in (("0.3", "30"), ("0.35", "35"), ("0.4", "40")):
+    cand(f"vnx-beam-th{t2}-en", ["en"], "zip_tdt", "hf:voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8", {"en": "en"},
+         f"VoxNexus-en 束宽 4 + 说话检测阈值 {th}", dir="voxnexus-en", inc=ZIP_INC, beam=4, vadth=float(th))
+cand("sv-th35-en", ["en"], "app", "k2:" + ac.M_SENSEVOICE, {"en": "en"},
+     "SenseVoice（英语）+ 说话检测阈值 0.35", dir=ac.M_SENSEVOICE, vadth=0.35)
+cand("pk-unified-th35-en", ["en"], "nemo_tdt", "hf:csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming", {"en": "en"},
+     "Parakeet Unified 0.6B + 说话检测阈值 0.35", dir="pk-unified-en", inc=ZIP_INC, vadth=0.35)
+# D-001E Kaggle 带噪微调（tests/kaggle/ft_nemo_en.py → release kaggle-ft）：基座和微调后都用同一套 NeMo 导出，公平比
+cand("pk110m-nemo-en", ["en"], "nemo_tdt", "nemo-hf:nvidia/parakeet-tdt_ctc-110m", {"en": "en"},
+     "Parakeet TDT-CTC 110M 原版（本工作流 NeMo 导出 int8，和微调版同一套导出，作对照）", head="tdt")
+for _t in ("smoke6", "r1", "r2"):
+    cand(f"pk110m-ft-{_t}-en", ["en"], "nemo_tdt", f"nemo-rel:kaggle-ft/en110-{_t}-en110-{_t}.nemo", {"en": "en"},
+         f"Parakeet 110M Kaggle 带噪+口语微调（{_t}）", head="tdt")
+# 12-21 用户问“HAAS v1.5 是不是有这个，我们有测试过吗”：third-intelligence/Haas-ja-v1.5（629M，FastConformer + TDT，
+# 自报 asr-ja-bench 6.00→5.11%、噪声集 6.07→5.07%，Apache-2.0），第三方 sherpa int8 转换（encoder 839 MB，feature_dim 128，只有逐字模式）
+cand("haas15-ja", ["ja"], "nemo_tdt", "hf:sakurasui/Haas-ja-v1.5-sherpa-onnx-int8", {"ja": "ja"},
+     "HAAS 日语 v1.5（第三方 sherpa int8 转换，对照 App 现用 v1.0）", inc=ZIP_INC, feat=128)
+cand("pk-ultra-en", ["en"], "nemo_tdt", "hf:csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-ultra-int8", {"en": "en"},
+     "Parakeet Ultra（moondream 在 v3 上继续训，作者说每个集都比原版好，0.6B int8；参照：比标准档慢）", inc=ZIP_INC)
+cand("pk-unified-en", ["en"], "nemo_tdt", "hf:csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming", {"en": "en"},
+     "NVIDIA Parakeet Unified 英语 0.6B（非流式用法，int8；参照）", inc=ZIP_INC)
+# D-002E 参照（模型新版排查 12-22）：Cohere Transcribe 2.0（2B，12-07 发布，自报英语 Open ASR 7 集 4.39%，比 03-2026 版好 1.87），
+# App 阿拉伯语已用同一份 sherpa int8；CI 实时率约 0.4，只当高质量档参照
+cand("cohere2-en", ["en"], "cohere", "hf:sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8", {"en": "en"},
+     "Cohere Transcribe 2.0 int8（2B，高质量档参照）", dir="cohere2",
+     inc=[r"^encoder\.onnx(\.data)?$", r"^decoder\.onnx(\.data)?$", r"tokens\.txt$"])
+# D-002E 快项：Unified 加英语成人词热词（束宽 4；包里没 bpe.vocab，用 fake_bpe_vocab 造）。看普通句错误率退多少、成人词听对多少
+cand("pk-unified-beam-en", ["en"], "nemo_tdt", "hf:csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming", {"en": "en"},
+     "Parakeet Unified 0.6B 束宽 4（热词对照）", dir="pk-unified-en", inc=ZIP_INC, beam=4)
+for _s in ("1.0", "2.0"):
+    cand(f"pk-unified-hw{_s[0]}-en", ["en"], "nemo_tdt", "hf:csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming", {"en": "en"},
+         f"Parakeet Unified 0.6B 束宽 4 + 英语成人词热词（每个意思前两个说法，hotwords_score {_s}）",
+         dir="pk-unified-en", inc=ZIP_INC, beam=4, hotwords="adult-core", hw_score=float(_s))
 
 
 # push 触发时用的参数（workflow_dispatch 可以覆盖）：cands 空 = 全部；pack = 测完后打包上传到 release speech-e2e 的候选
@@ -443,6 +519,23 @@ def hotwords_file(spec, d: Path, lang):
     return str(out)
 
 
+def fake_bpe_vocab(d: Path):
+    """sherpa 现成包（如 Parakeet Unified）没带 bpe.vocab，热词切词用不了 → 从 tokens.txt 造一个：每个词元同分 -1，
+    切热词时等于“用最少的词元拼出来”，英语这种空格分词的语言和真 BPE 切法基本一致（D-002E 试热词用）。"""
+    out = d / "bpe.vocab"
+    rows = []
+    for l in (d / "tokens.txt").read_text("utf-8").splitlines():
+        if not l.strip():
+            continue
+        piece = l.rsplit(" ", 1)[0]
+        if piece in ("<blk>", "<blank>"):
+            continue
+        rows.append(f"{piece}\t{0.0 if piece in ('<unk>', '<s>', '</s>') else -1.0}")
+    out.write_text("\n".join(rows) + "\n", encoding="utf-8")
+    print(f"  造 bpe.vocab：{len(rows)} 个词元（同分）", flush=True)
+    return str(out)
+
+
 class Rec:
     """统一接口：decode(wav) -> 文本"""
 
@@ -484,8 +577,16 @@ class Rec:
         elif k == "zip_ctc":
             self.r = so.OfflineRecognizer.from_zipformer_ctc(model=_f(d, "*.onnx"), tokens=tok, num_threads=threads)
         elif k == "zip_tdt":
+            kw = dict(decoding_method="modified_beam_search", max_active_paths=int(o["beam"])) if o.get("beam") else {}
             self.r = so.OfflineRecognizer.from_transducer(encoder=_f(d, "encoder*.onnx"), decoder=_f(d, "decoder*.onnx"),
-                                                          joiner=_f(d, "joiner*.onnx"), tokens=tok, num_threads=threads)
+                                                          joiner=_f(d, "joiner*.onnx"), tokens=tok, num_threads=threads, **kw)
+        elif k == "moonshine_v2":
+            self.r = so.OfflineRecognizer.from_moonshine_v2(encoder=_f(d, "encoder*.ort"), decoder=_f(d, "decoder*.ort"),
+                                                            tokens=tok, num_threads=threads)
+        elif k == "moonshine_voice":   # 官方 moonshine-voice 库（不是 sherpa）；d 里放 get_model_for_language 下好的文件
+            import moonshine_voice as mv
+            arch = mv.string_to_model_arch(c["src"].split(":", 1)[1])
+            self.r = mv.Transcriber(str(d), arch)   # 库自己定线程数（没有线程选项）
         elif k == "moonshine":
             self.r = so.OfflineRecognizer.from_moonshine(
                 preprocessor=_f(d, "preprocess*.onnx"), encoder=_f(d, "encode*.onnx"),
@@ -504,7 +605,7 @@ class Rec:
                 kw = dict(decoding_method="modified_beam_search", max_active_paths=int(o.get("beam") or 4))
                 if o.get("hotwords"):
                     kw.update(hotwords_file=hotwords_file(o["hotwords"], d, lang), hotwords_score=float(o.get("hw_score", 1.5)),
-                              modeling_unit="bpe", bpe_vocab=_f(d, "bpe.vocab"))
+                              modeling_unit="bpe", bpe_vocab=_f(d, "bpe.vocab", required=False) or fake_bpe_vocab(d))
             self.r = so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                           joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
                                                           model_type="nemo_transducer", feature_dim=int(o.get("feat", 80)), **kw)
@@ -529,6 +630,10 @@ class Rec:
     def decode(self, wav):
         if self.c["kind"] in ("chanpaai", "openthai_ort"):
             return self.r.decode(wav)
+        if self.c["kind"] == "moonshine_voice":
+            tr = self.r.transcribe_without_streaming(np.asarray(wav, dtype=np.float32).tolist(), SR)
+            self.last_lp = (0.0, 0)
+            return " ".join(l.text.strip() for l in tr.lines if l.text.strip())
         if self.online:
             s = self.r.create_stream()
             s.accept_waveform(SR, wav)
@@ -618,6 +723,45 @@ def split_pauses(x, vad_model, sil):
         a2 = max(0, a - int(0.2 * SR)) if k == 0 else max((spans[k - 1][1] + a) // 2, a - int(0.2 * SR))
         b2 = min(len(x), b + int(0.2 * SR)) if k == len(spans) - 1 else min((b + spans[k + 1][0]) // 2, b + int(0.2 * SR))
         out.append(x[a2:b2])
+    return out
+
+
+def vad_spans(x, vad_model, o):
+    """D-001E 实验：说话检测阈值 vadth（App 0.5）；span=1 时把第一段开头（往前补 1 秒）到最后一段结尾（往后补 tail 秒）
+    连同中间被判成静音的部分整块交给识别（模拟“整轮按原始录音重识别”，中间没被说话检测收进来的话也能认出来）。"""
+    import sherpa_onnx as so
+    cfg = so.VadModelConfig()
+    cfg.silero_vad.model = vad_model
+    cfg.silero_vad.threshold = float(o.get("vadth", ac.VAD_THRESHOLD))
+    cfg.silero_vad.min_silence_duration = ac.VAD_SILENCE
+    cfg.silero_vad.min_speech_duration = 0.25
+    cfg.silero_vad.window_size = 512
+    cfg.silero_vad.max_speech_duration = 25
+    cfg.sample_rate = SR
+    cfg.num_threads = 1
+    v = so.VoiceActivityDetector(cfg, buffer_size_in_seconds=180)
+    spans = []
+    for i in range(0, len(x) - 511, 512):
+        v.accept_waveform(x[i:i + 512])
+        while not v.empty():
+            spans.append((v.front.start, v.front.start + len(v.front.samples)))
+            v.pop()
+    v.flush()
+    while not v.empty():
+        spans.append((v.front.start, v.front.start + len(v.front.samples)))
+        v.pop()
+    spans = [(a, b) for a, b in spans if b - a > SR // 4]
+    if not spans:
+        return []
+    if o.get("span"):
+        a = max(spans[0][0] - ac.PRE_ROLL, 0)
+        b = min(spans[-1][1] + int(float(o.get("tail", 0.3)) * SR), len(x))
+        return [x[a:b]]
+    out, prev = [], 0
+    for a, b in spans:
+        fr = max(prev, a - ac.PRE_ROLL, 0) if b - a >= ac.PRE_ROLL_MIN else a
+        out.append(x[fr:b])
+        prev = b
     return out
 
 
@@ -817,11 +961,22 @@ def cmd_fetch(a):
                 shutil.copytree(base, d)
                 if c["opts"].get("bias"):
                     add_script_bias(d, c["opts"]["bias"])
+            elif src.startswith("moonshine:"):   # 官方库从 download.moonshine.ai 下载量化模型
+                import moonshine_voice as mv
+                p, _ = mv.get_model_for_language("en", mv.string_to_model_arch(src.split(":", 1)[1]))
+                shutil.copytree(p, d)
             elif src.startswith("hf:"):
                 fetch_hf(src[3:], c["opts"]["inc"], d)
                 if c["opts"].get("fix_meta"):   # 第三方 sherpa NeMo 转写器包：没写 is_tdt 时按 RNNT 解，TDT 模型会全乱
                     import hims_asr_nemo_export
                     print("  元数据：", hims_asr_nemo_export.fix_meta(d), flush=True)
+            elif src.startswith("nemo-rel:"):   # nemo-rel:<release>/<文件名>：本仓库 release 里的 .nemo（Kaggle 微调产物）
+                rel, asset = src[len("nemo-rel:"):].split("/", 1)
+                tmp = models / f"_nemo_{k}.nemo"
+                subprocess.run(["gh", "release", "download", rel, "-p", asset, "-O", str(tmp), "--clobber"], check=True)
+                import hims_asr_nemo_export
+                hims_asr_nemo_export.convert(str(tmp), d, c["opts"].get("head", "tdt"))
+                tmp.unlink(missing_ok=True)
             elif src.startswith("nemo-hf:"):
                 import hims_asr_nemo_export
                 hims_asr_nemo_export.convert(src[len("nemo-hf:"):], d, c["opts"].get("head", "tdt"))
@@ -945,7 +1100,13 @@ def cmd_bench(a):
                     y = (m * y[:n] + (1 - m) * x[:n]).astype(np.float32)
                 x = y
                 dn_s += time.time() - t2
-            ss = ac.vad_segments(x, vad)
+            # D-001E：novad=1 不用说话检测、整条录音直接识别（量 App 切段丢了多少字：差值 = 说话检测/切段造成的损失）
+            if c["opts"].get("novad"):
+                ss = [x]
+            elif c["opts"].get("span") or c["opts"].get("vadth"):
+                ss = vad_spans(x, vad, c["opts"])
+            else:
+                ss = ac.vad_segments(x, vad)
             if c["opts"].get("gate"):   # D-008L：按音量切掉段首尾/整段的旁人说话
                 ss = ac.loudness_gate(ss)
             texts, dt, lps, lpn = [], 0.0, 0.0, 0

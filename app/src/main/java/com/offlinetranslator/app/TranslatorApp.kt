@@ -19,24 +19,40 @@ class TranslatorApp : Application() {
         com.offlinetranslator.app.diag.LastUsed.init(this)
         com.offlinetranslator.app.mt.LlamaBridge.nativeLibDir = applicationInfo.nativeLibraryDir
         settings = Settings(this)
-        com.offlinetranslator.app.mt.AdultContext.always = settings.intimateAlways
+        // 界面语言（R57）：要在任何界面文字生成之前定下来
+        com.offlinetranslator.app.i18n.UiLocale.applyAtStartup(this, settings)
+        // R54：默认界面是两个按钮按住说话；连续对话是点开才用的模式，每次冷启动回到默认
+        settings.autoDetect = false
+        settings.applyIntimate()   // 亲密模式（R52，默认关；开 = 从第一句起按成人语境）写进成人语境判断
         // 首次启动、用户还没手动选过档位时，按手机内存定一次（之后以用户选择为准）
         if (!settings.qualityTierChosen) settings.qualityTier = recommendedTier(this)
+        // 用户 12-22 改默认为快速档、默认不朗读：老版本按内存自动选成高质量档的、开着朗读的，升级后改一次（之后以用户选择为准）
+        settings.applyFastDefaultsOnce()
         models = ModelManager(this, settings)
         downloads = DownloadCenter(this, models)
         controller = ConversationController(this, settings, models)
+        // 切到其他应用、锁屏时继续听和翻译（R48）：开始听时启动前台服务
+        controller.onListenStart = { if (settings.backgroundListen) com.offlinetranslator.app.bg.ListenService.start(this) }
         // 清理旧版本下载、现已不用的模型（后台进行，不拖慢启动）
         Thread({ runCatching { models.removeObsoletePacks() } }, "cleanup-models").start()
+        // 拍照翻译留下的照片、已装上的更新安装包（用完就没用，不删会越积越多）
+        Thread({
+            com.offlinetranslator.app.diag.StorageJanitor.runAtStartup(this, com.offlinetranslator.app.update.AppUpdater.installedCode(this))
+        }, "cleanup-cache").start()
         // 翻译术语表（约 300KB JSON），后台加载
         Thread({
             com.offlinetranslator.app.mt.TermGlossary.load(this)
             com.offlinetranslator.app.mt.SceneTerms.load(this)
+            com.offlinetranslator.app.ocr.MenuTerms.load(this)
             // 亲密程度打分小模型（六语各 256KB 权重表）
             com.offlinetranslator.app.mt.IntimacyScorer.load(this)
             // 中文同音纠错依赖术语表里的中文说法
             com.offlinetranslator.app.asr.ChineseHomophoneFixer.load(this)
         }, "load-glossary").start()
-        // 看上下文的打分小模型（约 130 MB，下载了才加载；单独一个线程，不拖慢术语表等）
-        Thread({ com.offlinetranslator.app.mt.ContextScorerLoader.loadIfInstalled(this, models) }, "load-context-scorer").start()
+        // 看上下文的打分小模型（约 130 MB，下载了才加载；单独一个线程，不拖慢术语表等）。
+        // D-022：亲密模式两档都不用它，默认不加载（省内存和启动时间）；只有自动档开着时才在启动时加载。手动下载完仍由 DownloadCenter 触发加载。
+        if (com.offlinetranslator.app.model.ModelCatalog.AUTO_INTIMACY_TIER) {
+            Thread({ com.offlinetranslator.app.mt.ContextScorerLoader.loadIfInstalled(this, models) }, "load-context-scorer").start()
+        }
     }
 }

@@ -17,7 +17,7 @@ on:
       mt_groups: { description: '翻译按声学条件分成几个作业并行（合成台词多、条件多时用）：空格分组、组内逗号，如 clean phone noisy close,muffled,room；空 = 一个作业翻全部', default: '' }
       mt_rates: { description: '翻译只翻合成台词的这几档语速（如 n；空 = 全部）。识别照样各档都跑', default: '' }
   push:
-    branches: [ claude/project-thread-1ma9h8, claude/project-thread-t4vosp ]
+    branches: [ claude/project-thread-1ma9h8, claude/project-thread-t4vosp, claude/project-thread-cqnfm0 ]
     paths: [ 'tests/speech_e2e/run-bench.txt' ]
 permissions: { contents: write, actions: read }
 env:
@@ -35,10 +35,14 @@ jobs:
       comet: ${{ steps.p.outputs.comet }}
       asr_run: ${{ steps.p.outputs.asr_run }}
       asr_override: ${{ steps.p.outputs.asr_override }}
+      ft_tag: ${{ steps.p.outputs.ft_tag }}
+      quiet_sweep: ${{ steps.p.outputs.quiet_sweep }}
+      quiet: ${{ steps.p.outputs.quiet }}
       synth_pkg: ${{ steps.p.outputs.synth_pkg }}
       conds: ${{ steps.p.outputs.conds }}
       mt_matrix: ${{ steps.p.outputs.mt_matrix }}
       mt_rates: ${{ steps.p.outputs.mt_rates }}
+      mt_tiers: ${{ steps.p.outputs.mt_tiers }}
     steps:
       - uses: actions/checkout@v4
       - id: p
@@ -53,11 +57,15 @@ jobs:
           [ -z "$CO" ] && CO="$(get comet)"; [ -z "$CO" ] && CO=true
           AR="${{ inputs.asr_run }}"; [ -z "$AR" ] && AR="$(get asr_run)"; echo "asr_run=$AR" >> $GITHUB_OUTPUT
           echo "asr_override=$(get asr_override)" >> $GITHUB_OUTPUT
+          echo "ft_tag=$(get ft_tag)" >> $GITHUB_OUTPUT   # D-012L W5：asr_override 用了 sv-* 这类自己微调的包时，从 release kaggle-ft 下 <ft_tag>-<包名>.tar.bz2
+          echo "quiet=$(get quiet)" >> $GITHUB_OUTPUT   # D-011L：按信噪比换模型的实验（app_chain E2E_QUIET，如 zh:high=<包名>@20：录音安静时用这个包）
+          echo "quiet_sweep=$(get quiet_sweep)" >> $GITHUB_OUTPUT   # D-010L：=1 时英语标准档每段两个模型都识别、记信噪比，离线扫自动切换门槛
           SP="${{ inputs.synth_pkg }}"; [ -z "$SP" ] && SP="$(get synth_pkg)"; echo "synth_pkg=${SP:-synth}" >> $GITHUB_OUTPUT   # D-011：换一套合成包（如 synth2 = 新引擎合成的英语）   # 实验：如 lo:omni300-laoft（见 app_chain.py E2E_ASR_OVERRIDE）
           CD="${{ inputs.conds }}"; [ -z "$CD" ] && CD="$(get conds)"; echo "conds=${CD:-clean,phone,noisy}" >> $GITHUB_OUTPUT   # D-011 第 6 项：close,muffled,room 点名才跑
           # D-011 第 6 项：台词多、条件多时翻译一个作业跑不完（6 小时上限），按声学条件分组并行；语速只翻点名的几档
           MG="${{ inputs.mt_groups }}"; [ -z "$MG" ] && MG="$(get mt_groups)"
           MR="${{ inputs.mt_rates }}"; [ -z "$MR" ] && MR="$(get mt_rates)"; echo "mt_rates=$MR" >> $GITHUB_OUTPUT
+          echo "mt_tiers=$(get mt_tiers)" >> $GITHUB_OUTPUT   # D-010L：如 high 或 standard,high——高质量档识别结果也拿去翻（同一个 1.8B），比识别带来的差别
           echo "mt_matrix=$(python3 -c "import json,sys;g=sys.argv[1].split();print(json.dumps([{'g':'-'+str(i+1),'conds':c} for i,c in enumerate(g)] if g else [{'g':'','conds':''}]))" "$MG")" >> $GITHUB_OUTPUT
           python3 - "$LANGS" "$SH" > m.json <<'EOF'
           import json, sys
@@ -72,7 +80,7 @@ jobs:
   asr:
     needs: plan
     if: needs.plan.outputs.asr_run == ''
-    env: { E2E_ASR_OVERRIDE: '${{ needs.plan.outputs.asr_override }}' }
+    env: { E2E_ASR_OVERRIDE: '${{ needs.plan.outputs.asr_override }}', E2E_QUIET_SWEEP: '${{ needs.plan.outputs.quiet_sweep }}', E2E_QUIET: '${{ needs.plan.outputs.quiet }}', E2E_FT_TAG: '${{ needs.plan.outputs.ft_tag }}' }
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:
@@ -100,6 +108,8 @@ jobs:
         run: |
           gh release download $REL -R ${{ github.repository }} -p noise-bank.tar.gz -D . && tar xzf noise-bank.tar.gz && rm noise-bank.tar.gz
           wc -l noise/manifest.jsonl
+          # R61 场景库（scene_bank.py，TUT 2018：机场/商场/地铁站/公交/地铁…），没有就跳过（scene_* 条件退回人声嘈杂并在报告里注明）
+          if gh release download $REL -R ${{ github.repository }} -p scene-bank.tar.gz -D .; then tar xzf scene-bank.tar.gz && rm scene-bank.tar.gz && wc -l scene/manifest.jsonl; fi
       - name: 下载 App 用的识别模型
         env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
         run: |
@@ -111,14 +121,14 @@ jobs:
             case "$u" in
               hf:*)   # D-010L：HF 门控候选（VoxNexus），用仓库 secret HF_TOKEN
                 pip install -q huggingface_hub
-                (cd .. && python3 -c "import sys;from pathlib import Path;sys.path.insert(0,'tests/speech_e2e');import app_chain as a,hims_asr as h;h.fetch_hf('${u#hf:}',a.HF_INC,Path('models/$m'))") ;;
+                (cd .. && python3 -c "import sys;from pathlib import Path;sys.path.insert(0,'tests/speech_e2e');import app_chain as a,hims_asr as h;h.fetch_hf('${u#hf:}',a.hf_inc('$m'),Path('models/$m'))") ;;
               *) curl -fsSL "$u" | tar xj ;;
             esac
           done
           find . -name test_wavs -type d -exec rm -rf {} + ; du -sh *
       - name: 识别
         timeout-minutes: 300
-        env: { NOISE_BANK: noise }
+        env: { NOISE_BANK: noise, SCENE_BANK: scene }
         run: |
           python3 tests/speech_e2e/e2e_bench.py asr --lang ${{ matrix.lang }} --data data --models models \
             --shard ${{ matrix.shard }} --limit-real ${{ needs.plan.outputs.limit }} --conds "${{ needs.plan.outputs.conds || 'clean,phone,noisy' }}" \
@@ -169,7 +179,7 @@ jobs:
         run: |
           python3 tests/speech_e2e/e2e_bench.py mt --lang ${{ matrix.lang }} --mt-cli build-host/mt_cli --model model.gguf \
             $([ -f lo.gguf ] && echo --model-lo lo.gguf) \
-            $([ -n "${{ matrix.mtg.conds }}" ] && echo --mt-conds "${{ matrix.mtg.conds }}") $([ -n "${{ needs.plan.outputs.mt_rates }}" ] && echo --mt-rates "${{ needs.plan.outputs.mt_rates }}") \
+            $([ -n "${{ matrix.mtg.conds }}" ] && echo --mt-conds "${{ matrix.mtg.conds }}") $([ -n "${{ needs.plan.outputs.mt_rates }}" ] && echo --mt-rates "${{ needs.plan.outputs.mt_rates }}") $([ -n "${{ needs.plan.outputs.mt_tiers }}" ] && echo --mt-tiers "${{ needs.plan.outputs.mt_tiers }}") \
             --out mt-${{ matrix.lang }}${{ matrix.mtg.g }}.jsonl asr/*.jsonl
       - uses: actions/upload-artifact@v4
         with: { name: 'mt-${{ matrix.lang }}${{ matrix.mtg.g }}', path: 'mt-${{ matrix.lang }}${{ matrix.mtg.g }}.jsonl', retention-days: 14 }
@@ -188,7 +198,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install -q numpy "setuptools<70" "pyarrow<17" unbabel-comet --extra-index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -q numpy "setuptools<70" "pyarrow<17" unbabel-comet whisper-normalizer --extra-index-url https://download.pytorch.org/whl/cpu
       - uses: actions/download-artifact@v4
         with: { pattern: 'asr-${{ matrix.lang }}-*', merge-multiple: true, path: in, run-id: '${{ needs.plan.outputs.asr_run || github.run_id }}', github-token: '${{ github.token }}' }
       - uses: actions/download-artifact@v4

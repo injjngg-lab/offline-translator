@@ -119,8 +119,8 @@ class SentenceChunker(
         private const val NO = -1
         private const val WAIT = -2
 
-        private const val FULL_STRONG = "。！？…｡‼⁇⁈⁉।॥"
-        private const val FULL_WEAK = "，、；：､"
+        private const val FULL_STRONG = "。！？…｡‼⁇⁈⁉।॥؟۔"
+        private const val FULL_WEAK = "，、；：､،؛"
         private const val HALF_STRONG = ".!?"
         private const val HALF_WEAK = ",;:"
         private const val CLOSERS = "\"')]}”’」』）】》〉"
@@ -143,7 +143,7 @@ class SentenceChunker(
             Lang.JA -> 7
             Lang.TH, Lang.LO -> 10
             Lang.KO -> 8
-            Lang.EN, Lang.VI, Lang.MS, Lang.HI -> 12
+            Lang.EN, Lang.VI, Lang.MS, Lang.HI, Lang.AR -> 12
             null -> 6
         }
     }
