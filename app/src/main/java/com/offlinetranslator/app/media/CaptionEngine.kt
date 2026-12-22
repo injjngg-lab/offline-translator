@@ -140,7 +140,20 @@ class CaptionEngine(
     @Volatile private var closed = false
 
     init {
-        scope.launch { for (seg in finals) finalize(seg) }
+        scope.launch {
+            for (seg in finals) {
+                // 识别跟不上、后面已经又排了两段以上（手机慢，或拖了进度条后一下子换了内容）：
+                // 放下最旧的这段，先做新的——实时字幕宁可少一句，也不能越落越远
+                if (seg.isNotEmpty() && pendingFinals > MAX_WAITING_FINALS) {
+                    pendingFinals = maxOf(0, pendingFinals - 1)
+                    droppedFinals++
+                    synchronized(draftLock) { draft = null }
+                    synchronized(agreeLock) { agree.reset() }
+                    continue
+                }
+                finalize(seg)
+            }
+        }
     }
 
     /** 内录线程：16 kHz 单声道 16 位 */
@@ -190,7 +203,9 @@ class CaptionEngine(
                     try {
                         val lang = spoken
                         val t0 = System.currentTimeMillis()
+                        // 喘息、尖叫这类没有内容的声音：当成什么都没听到（不显示、不送翻译）
                         val text = LiveCaption.dropFillers(runCatching { controller.recognizeClip(lang, clip).second }.getOrDefault(""), lang.code)
+                            .let { if (LiveCaption.isNoise(it, lang.code)) "" else it }
                         grayAsrMs = System.currentTimeMillis() - t0
                         if (!closed) {
                             val (s0, t) = synchronized(agreeLock) { agree.feed(text) }
@@ -298,7 +313,7 @@ class CaptionEngine(
                     .getOrDefault(spoken to "")
                 finalAsrMs = System.currentTimeMillis() - t0
                 if (lang != spoken && heard.isNotBlank()) switchLang(lang)
-                LiveCaption.dropFillers(heard.trim(), lang.code)
+                LiveCaption.dropFillers(heard.trim(), lang.code).let { if (LiveCaption.isNoise(it, lang.code)) { noiseDropped++; "" } else it }
             } finally {
                 busy.set(false)
             }
@@ -417,9 +432,11 @@ class CaptionEngine(
                 polished++
                 _view.value = v.copy(lines = v.lines.toMutableList().also { it[i] = it[i].copy(translation = out, done = true) })
             }
-            lastDiag = lastDiag.substringBefore("；修正：") + "；修正：$polishMs ms，改了 $polished 句，来不及修 $polishSkipped 句"
+            lastDiag = lastDiag.substringBefore("；修正：") + "；修正：$polishMs ms，改了 $polished 句，来不及修 $polishSkipped 句，识别跟不上放下 $droppedFinals 段，无内容声音滤掉 $noiseDropped 段"
         }
     }
+    @Volatile private var droppedFinals = 0
+    @Volatile private var noiseDropped = 0
     @Volatile private var polishMs = 0L
     @Volatile private var polished = 0
     @Volatile private var polishSkipped = 0
@@ -447,6 +464,8 @@ class CaptionEngine(
         private const val TAG = "CaptionEngine"
         private const val WINDOW = 512
         private const val KEEP_LINES = 6
+        /** 等着识别的定稿最多留几段（含正在轮到的这段）；再多就放下最旧的 */
+        private const val MAX_WAITING_FINALS = 2
         private const val FRAGMENT_WAIT_MS = 1500L
     }
 }
