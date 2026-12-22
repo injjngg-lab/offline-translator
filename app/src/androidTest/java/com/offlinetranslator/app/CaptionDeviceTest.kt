@@ -86,7 +86,7 @@ class CaptionDeviceTest {
         val heard = v.lines.joinToString(" ") { it.original }.lowercase()
         assertTrue("识别结果里没有 station/ticket/airport：$heard",
             listOf("station", "ticket", "airport").any { heard.contains(it) })
-        assertTrue("没有中文译文", v.lines.any { t -> t.translation.any { it.code in 0x4E00..0x9FFF } })
+        assertTrue("没有中文译文", v.lines.any { t -> !t.translation.startsWith("（") && t.translation.any { it.code in 0x4E00..0x9FFF } })
 
         CaptureService.stop(app)
         assertTrue("关掉后服务没结束", waitUntil(5000) { !CaptureService.state.value.active })

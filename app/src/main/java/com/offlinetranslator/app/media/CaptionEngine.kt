@@ -18,6 +18,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -48,6 +49,9 @@ class CaptionEngine(
     @Volatile private var spoken: Lang = spoken
     @Volatile private var autoLang: Boolean = autoLang
     @Volatile private var target: Lang = target
+
+    /** 只出原文时不翻（省电）；改回来后新的句子照常翻 */
+    @Volatile var translateOn: Boolean = true
 
     /** 字幕开着时换“翻成哪种语言”：之后的句子按新语言翻（已显示的不重翻） */
     fun setTarget(lang: Lang) {
@@ -112,6 +116,9 @@ class CaptionEngine(
     private val speculating = AtomicBoolean(false)
     @Volatile private var pendingFinals = 0
     private val finalTranslating = java.util.concurrent.atomic.AtomicInteger(0)
+    /** 定稿译文一次只翻一句（排队时只翻最新的） */
+    private val trLock = kotlinx.coroutines.sync.Mutex()
+    @Volatile private var skipped = 0
     private val finals = Channel<FloatArray>(Channel.UNLIMITED)
     private var agree = LiveCaption.GrayAgreement(spoken.code)
     @Volatile private var closed = false
@@ -198,7 +205,7 @@ class CaptionEngine(
     private fun maybeSpeculate(stable: String) {
         val spoken = spoken
         val target = target
-        if (spoken == target || pendingFinals > 0 || finalTranslating.get() > 0) return
+        if (!translateOn || spoken == target || pendingFinals > 0 || finalTranslating.get() > 0) return
         val units = LiveCaption.tokens(stable, spoken.code).count { LiveCaption.key(it).isNotEmpty() }
         if (units < (if (spoken.code in LiveCaption.CHAR_LANGS) 8 else 4)) return
         // 比上次先翻的多出至少 4 个字/2 个词才再翻（不然每 0.5 秒都占着翻译）
@@ -293,15 +300,34 @@ class CaptionEngine(
         val spoken = spoken
         // 本来就是我的语言（如中文视频给中文用户）：不翻，直接显示
         val target = target
-        if (spoken == target) { update(text) { it.copy(translation = text, done = true) }; return }
+        // 原文放到译文那行（白色大字）、原文行空着：不会上下两行一样
+        if (spoken == target) { update(text) { it.copy(original = "", translation = text, done = true) }; return }
+        if (!translateOn) { update(text) { it.copy(done = true) }; return }
         finalTranslating.incrementAndGet()
-        val out = try { runCatching {
+        var err: Throwable? = null
+        val t0 = System.currentTimeMillis()
+        val out = try { trLock.withLock {
+            // 排队期间后面又定了新句：这句已经过时，跳过，先翻最新的（不然翻得慢时越排越久、新句永远等不到译文）
+            val ls = _view.value.lines
+            val i = ls.indexOfLast { it.original == text && !it.done }
+            if (i < 0 || i < ls.size - 1) { skipped++; update(text) { it.copy(done = true) }; return@withLock "" }
+            runCatching {
             controller.translateDetached(text, spoken, target) { part ->
                 // 先翻的临时译文比刚流出来的开头长：先留着，正式译文追上了再换（不闪）
                 update(text) { if (part.length >= it.translation.length) it.copy(translation = part) else it }
             }
-        }.onFailure { Log.w(TAG, "字幕翻译失败", it) }.getOrNull() } finally { finalTranslating.decrementAndGet() }
-        update(text) { it.copy(translation = out ?: it.translation, done = true) }
+        }.onFailure { err = it; Log.w(TAG, "字幕翻译失败", it) }.getOrNull() } } finally { finalTranslating.decrementAndGet() }
+        if (out == "" && err == null && _view.value.lines.none { it.original == text && !it.done }) return
+        val ms = System.currentTimeMillis() - t0
+        lastDiag = "${spoken.code}→${target.code} ${ms} ms，${when { err != null -> "出错 " + err!!.javaClass.simpleName + "：" + err?.message?.take(60); out.isNullOrBlank() -> "空"; else -> "${out.length} 字" }}；跳过过时句 $skipped"
+        Log.i(TAG, "字幕翻译 $lastDiag")
+        // 翻译出错/没出东西：在字幕上直接写出来（以前只有原文、看不出是哪一步坏了，用户 12-22 真机“没有翻译的字幕”）
+        val shown = when {
+            !out.isNullOrBlank() -> out
+            err != null -> tr("（翻译出错：{0}）", err?.message?.take(40) ?: err!!.javaClass.simpleName)
+            else -> tr("（没有翻译出来）")
+        }
+        update(text) { it.copy(translation = if (out.isNullOrBlank() && it.translation.isNotBlank()) it.translation else shown, done = true) }
     }
 
     private fun update(original: String, f: (Line) -> Line) {
@@ -321,6 +347,9 @@ class CaptionEngine(
     }
 
     companion object {
+        /** 最近一句字幕翻译的情况（方向、耗时、出错原因），放进“复制诊断信息” */
+        @Volatile var lastDiag: String = ""
+
         private const val TAG = "CaptionEngine"
         private const val WINDOW = 512
         private const val KEEP_LINES = 3

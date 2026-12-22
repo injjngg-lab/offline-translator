@@ -40,7 +40,12 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
     private lateinit var trView: TextView
     private lateinit var srcView: TextView
     private lateinit var params: WindowManager.LayoutParams
-    private var showSource = true
+    /** 显示什么：只译文（默认）/ 只原文 / 两个一起（用户 12-22） */
+    private var mode = MODE_TR
+
+    /** 字幕开着时改了显示方式 */
+    fun refreshMode() { mode = modeOf(ctx); pending?.let { render(it) } ?: lastView?.let { render(it) } }
+    private var lastView: CaptionEngine.View? = null
 
     val shown: Boolean get() = root != null
 
@@ -50,7 +55,7 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
         if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(ctx)) return false
         val dp = { v: Float -> TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, ctx.resources.displayMetrics) }
         val size = prefs.getFloat(KEY_SIZE, 18f)
-        showSource = prefs.getBoolean(KEY_SHOW_SRC, true)
+        mode = modeOf(ctx)
         trView = TextView(ctx).apply {
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
@@ -139,6 +144,8 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
     /** 主线程调用 */
     fun render(v: CaptionEngine.View) {
         val r = root ?: return
+        lastView = v
+        if (mode == MODE_SRC) { renderSourceOnly(v); return }
         val last = v.lines.lastOrNull()
         // 译文：最近一句（还在翻就显示已出来的部分，没出来就先显示上一句的译文）
         val tr = when {
@@ -179,8 +186,31 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
             sb.append(last.original)
         }
         srcView.text = sb
-        srcView.visibility = if (sb.isEmpty() || !showSource) View.GONE else View.VISIBLE
+        srcView.visibility = if (sb.isEmpty() || mode != MODE_BOTH) View.GONE else View.VISIBLE
         r.visibility = View.VISIBLE
+    }
+
+    /** 只出原文：原文放大字那行（正在说的灰字，尾巴淡色；没有就显示最近定稿的原文） */
+    private fun renderSourceOnly(v: CaptionEngine.View) {
+        val last = v.lines.lastOrNull()
+        val sb = SpannableStringBuilder()
+        if (v.grayStable.isNotEmpty() || v.grayTail.isNotEmpty()) {
+            sb.append(v.grayStable)
+            if (v.grayTail.isNotEmpty()) {
+                if (sb.isNotEmpty() && needsSpace(v.grayStable, v.grayTail)) sb.append(' ')
+                val s = sb.length
+                sb.append(v.grayTail)
+                sb.setSpan(ForegroundColorSpan(0x99FFFFFF.toInt()), s, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        } else if (last != null) {
+            // 本来就是我的语言时原文放在 translation 里
+            sb.append(last.original.ifEmpty { last.translation })
+        } else {
+            sb.append(v.status)
+        }
+        trView.text = sb
+        srcView.visibility = View.GONE
+        root?.visibility = View.VISIBLE
     }
 
     private fun needsSpace(a: String, b: String): Boolean {
@@ -202,7 +232,14 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
         const val KEY_Y = "y"
         const val KEY_SIZE = "textSize"
         const val KEY_BG = "bgAlpha"
-        const val KEY_SHOW_SRC = "showSource"
+        /** 显示方式：tr 只译文（默认）/ src 只原文 / both 两个一起 */
+        const val KEY_MODE = "showMode"
+        const val MODE_TR = "tr"
+        const val MODE_SRC = "src"
+        const val MODE_BOTH = "both"
+        fun modeOf(ctx: Context): String =
+            ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_MODE, MODE_TR)
+                ?.takeIf { it == MODE_SRC || it == MODE_BOTH } ?: MODE_TR
         /** 视频里说的语言：空 = 自动（见 CaptionLang） */
         const val KEY_SRC_LANG = "srcLang"
         /** 字幕翻成哪种语言：空 = 我的语言（见 CaptionLang） */

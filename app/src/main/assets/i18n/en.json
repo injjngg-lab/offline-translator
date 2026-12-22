@@ -748,5 +748,14 @@
  "我的语言（{0}）": "My language ({0})",
  "{0} → {1}": "{0} → {1}",
  "字幕翻成": "Translate captions into",
- "默认跟着我的语言；想看别的语言的字幕可以在这里换": "Follows your language by default; change it here to see captions in another language"
+ "默认跟着我的语言；想看别的语言的字幕可以在这里换": "Follows your language by default; change it here to see captions in another language",
+ "（翻译出错：{0}）": "(Translation error: {0})",
+ "（没有翻译出来）": "(No translation)",
+ "翻译模型还没下载，字幕只能显示原文：请到“模型管理”下载": "Translation model not downloaded, captions will show the original only. Download it in “Models”.",
+ "在对话页右上角菜单点“视频/歌曲实时字幕”打开，字幕浮在别的软件上面，可上下拖动、点 × 关掉。": "Open it from the top-right menu on the conversation page (“Live captions for video/songs”). Captions float over other apps; drag up or down, tap × to close.",
+ "只显示翻译": "Translation only",
+ "只显示原文": "Original only",
+ "翻译和原文一起": "Translation and original",
+ "字幕显示": "Caption display",
+ "默认只显示翻译；也可以只看原文，或两行一起看": "Shows the translation only by default; you can also show just the original, or both lines."
 }

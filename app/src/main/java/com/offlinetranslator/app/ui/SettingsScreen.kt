@@ -1022,10 +1022,10 @@ private fun CaptionSettings(context: android.content.Context) {
     val prefs = remember { context.getSharedPreferences(com.offlinetranslator.app.media.CaptionOverlay.PREFS, android.content.Context.MODE_PRIVATE) }
     var size by remember { mutableStateOf(prefs.getFloat(com.offlinetranslator.app.media.CaptionOverlay.KEY_SIZE, 18f)) }
     var bg by remember { mutableStateOf(prefs.getFloat(com.offlinetranslator.app.media.CaptionOverlay.KEY_BG, 0.6f)) }
-    var src by remember { mutableStateOf(prefs.getBoolean(com.offlinetranslator.app.media.CaptionOverlay.KEY_SHOW_SRC, true)) }
+    var mode by remember { mutableStateOf(com.offlinetranslator.app.media.CaptionOverlay.modeOf(context)) }
     SettingsGroup(
         tr("视频/歌曲实时字幕"),
-        footer = tr("在对话页右上角菜单点“视频/歌曲实时字幕”打开，字幕浮在别的软件上面，可上下拖动、点 × 关掉。改这里下次打开字幕生效。"),
+        footer = tr("在对话页右上角菜单点“视频/歌曲实时字幕”打开，字幕浮在别的软件上面，可上下拖动、点 × 关掉。"),
     ) {
         // 视频里说的语言：默认自动（对方语言 / 我的语言之间判断），也能直接指定（用户 12-22）
         var srcLang by remember { mutableStateOf(com.offlinetranslator.app.media.CaptionLang.fixed(context)) }
@@ -1124,10 +1124,43 @@ private fun CaptionSettings(context: android.content.Context) {
             onValueChange = { bg = it; prefs.edit().putFloat(com.offlinetranslator.app.media.CaptionOverlay.KEY_BG, it).apply() },
         )
         RowDivider()
-        SwitchRow(
-            title = tr("同时显示原文"), checked = src,
-            subtitle = tr("关掉就只显示翻译后的字幕"),
-            onCheckedChange = { src = it; prefs.edit().putBoolean(com.offlinetranslator.app.media.CaptionOverlay.KEY_SHOW_SRC, it).apply() },
-        )
+        // 显示什么：只译文（默认）/ 只原文 / 两个一起（用户 12-22）
+        val modes = listOf(com.offlinetranslator.app.media.CaptionOverlay.MODE_TR to tr("只显示翻译"), com.offlinetranslator.app.media.CaptionOverlay.MODE_SRC to tr("只显示原文"), com.offlinetranslator.app.media.CaptionOverlay.MODE_BOTH to tr("翻译和原文一起"))
+        var modeMenu by remember { mutableStateOf(false) }
+        SettingRow(
+            title = tr("字幕显示"),
+            subtitle = tr("默认只显示翻译；也可以只看原文，或两行一起看"),
+            onClick = { modeMenu = true },
+        ) {
+            Text(modes.first { it.first == mode }.second, color = AppColors.Primary, fontSize = AppType.body)
+        }
+        if (modeMenu) {
+            AlertDialog(
+                onDismissRequest = { modeMenu = false },
+                containerColor = AppColors.Surface,
+                titleContentColor = AppColors.Text,
+                textContentColor = AppColors.Text,
+                title = { Text(tr("字幕显示")) },
+                text = {
+                    Column {
+                        modes.forEach { (k, name) ->
+                            val sel = k == mode
+                            Row(
+                                Modifier.fillMaxWidth().clickable {
+                                    modeMenu = false
+                                    mode = k
+                                    prefs.edit().putString(com.offlinetranslator.app.media.CaptionOverlay.KEY_MODE, k).apply()
+                                }.heightIn(min = 52.dp).padding(horizontal = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(name, Modifier.weight(1f), color = if (sel) AppColors.Primary else AppColors.Text, fontSize = AppType.source)
+                                if (sel) Icon(Icons.Outlined.Check, tr("已选择"), tint = AppColors.Primary)
+                            }
+                        }
+                    }
+                },
+                confirmButton = { TextButton(onClick = { modeMenu = false }) { Text(tr("关闭")) } },
+            )
+        }
     }
 }

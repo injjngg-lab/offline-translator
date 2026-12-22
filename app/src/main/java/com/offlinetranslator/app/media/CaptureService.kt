@@ -97,6 +97,12 @@ class CaptureService : Service() {
         val controller = app?.controller
         val vad = controller?.vadModelPath()
         if (controller == null || vad == null) { fail(tr("请先到“模型管理”下载说话检测和识别模型")); return false }
+        // 翻译模型没下（也没开联网增强）：字幕只能出原文，先说清楚
+        if (!controller.canTranslateOffline() && !controller.settings.onlineEnabled) {
+            main.post { android.widget.Toast.makeText(this, tr("翻译模型还没下载，字幕只能显示原文：请到“模型管理”下载"), android.widget.Toast.LENGTH_LONG).show() }
+        }
+        // 先把识别、翻译模型加载并预热好：第一句不用再等加载（不然开头几句排队，译文迟迟不出）
+        controller.warmUp()
         val ov = CaptionOverlay(this) { stopAll(tr("用户关掉了字幕")) }
         if (!ov.show()) { fail(tr("没有“显示在其他应用上层”的权限")); return false }
         // 视频里说的语言：默认自动（对方语言和我的语言之间每句判断），也可以指定（CaptionLang）
@@ -105,7 +111,12 @@ class CaptureService : Service() {
             controller, vad, spoken = fixed ?: controller.settings.partnerLang, target = CaptionLang.target(this),
             autoLang = fixed == null,
         )
+        e.translateOn = CaptionOverlay.modeOf(this) != CaptionOverlay.MODE_SRC
         langListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == CaptionOverlay.KEY_MODE) {
+                e.translateOn = CaptionOverlay.modeOf(this) != CaptionOverlay.MODE_SRC
+                ov.refreshMode()
+            }
             if (key == CaptionOverlay.KEY_SRC_LANG || key == CaptionOverlay.KEY_DST_LANG) {
                 e.setSource(CaptionLang.fixed(this), controller.settings.partnerLang)
                 e.setTarget(CaptionLang.target(this))
