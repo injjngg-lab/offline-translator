@@ -119,6 +119,7 @@ class CaptureService : Service() {
                 ov.refreshMode()
             }
             if (key == CaptionOverlay.KEY_ROWS) ov.refreshMode()
+            if (key == CaptionOverlay.KEY_COLOR || key == CaptionOverlay.KEY_BG || key == CaptionOverlay.KEY_SIZE) ov.refreshLook()
             if (key == CaptionOverlay.KEY_PACE) e.eager = CaptionOverlay.eagerOf(this)
             if (key == CaptionOverlay.KEY_SRC_LANG || key == CaptionOverlay.KEY_DST_LANG) {
                 e.setSource(CaptionLang.fixed(this), controller.settings.partnerLang)
