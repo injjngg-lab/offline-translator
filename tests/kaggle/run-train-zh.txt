@@ -19,5 +19,6 @@ tag=svzh-ft3
 datasets=ot-aishell6-w5
 mode=run
 wait=340
-args={"smoke": false, "name": "sv-zh-w5", "lr": 0.00002, "n_aug": 1, "general_hours": 40, "max_epoch": 1, "train_minutes": 150, "save_every": 1000, "scene_zips": 3}
+args={"smoke": false, "name": "sv-zh-w5", "lr": 0.00002, "n_aug": 1, "general_hours": 40, "max_epoch": 1, "train_minutes": 150, "save_every": 1000, "scene_zips": 6}
 # ft3（12-22）：数字写法沿用原版（ft2 把 2分钟 训成 两分钟，关键信息掉 4 点）+ TAU 城市场景背景声（机场/商场/地铁站/地铁/公交/电车/步行街/广场）
+# 场景背景声只用 TAU 2019 新增城市（lisbon/lyon/prague/milan 等），测试用过的 6 城整城排除；分卷 3→6 补量

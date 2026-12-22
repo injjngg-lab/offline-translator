@@ -130,7 +130,8 @@ log("噪声", len(noises), "混响", len(rirs))
 # （Zenodo 3819968，真实城市场景录音：airport / shopping_mall / metro_station / metro / bus / tram / street_pedestrian / public_square，
 # 不在 noise_exclude.txt 里）。只取前 SCENE_ZIPS 个音频分卷；餐厅没有专门类，用 商场/广场 + 多人说话 叠出来。下不到就照旧。
 SCENE_ZIPS = int(A.get("scene_zips", 0 if SMOKE else 3))
-SCENE_SKIP_CITIES = set(filter(None, str(A.get("scene_skip_cities", "")).split(",")))   # 测试集若用了同库，按城市留出
+# 分场景测试（scene-bank，中英识别线）用了 TUT 2018 的 6 个城市，TAU 2020 很可能含同一批录音 → 这 6 城整城不用（noise_exclude.txt exclude-city）
+SCENE_SKIP_CITIES = set(filter(None, str(A.get("scene_skip_cities", "barcelona,helsinki,london,paris,stockholm,vienna")).split(",")))
 SCENE_KEEP = ("airport", "shopping_mall", "metro_station", "metro", "bus", "tram", "street_pedestrian", "public_square")
 scenes = {}
 if SCENE_ZIPS > 0:
