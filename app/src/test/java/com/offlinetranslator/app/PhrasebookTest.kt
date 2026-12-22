@@ -38,6 +38,35 @@ class PhrasebookTest {
         assertTrue(bad.joinToString("\n"), bad.isEmpty())
     }
 
+    @Test fun enoughScenesAndPhrases() {
+        // 12-22 用户“常用句子太少了”：扩到 20 个场景 500+ 句，交通/住宿/餐厅/购物/医疗/问路/社交/约会/亲密都要有
+        val ids = cats.map { it.id }.toSet()
+        for (need in listOf("greet", "smalltalk", "direction", "taxi", "transit", "airport", "sights", "food", "hotel", "shop",
+            "money", "phone", "medical", "help", "police", "beauty", "work", "date", "bar", "intimate")) {
+            assertTrue("缺场景 $need", need in ids)
+        }
+        val all = cats.flatMap { it.items }
+        assertTrue("至少 500 句（现在 ${all.size}）", all.size >= 500)
+        for (c in cats) assertTrue("${c.name} 至少 15 句", c.items.size >= 15)
+        val zh = all.map { it.texts["zh"].orEmpty().replace(Regex("[\\p{P}\\s]"), "") }
+        // 餐厅和购物都要问“可以刷卡吗”，两边都留
+        val dup = zh.groupBy { it }.filterValues { it.size > 1 }.keys - setOf("可以刷卡吗")
+        assertTrue("跨场景中文原句重复：$dup", dup.isEmpty())
+    }
+
+    @Test fun customPhrasesRoundTrip() {
+        val a = com.offlinetranslator.app.phrases.Phrase("my-1", mapOf("zh" to "我住在希尔顿酒店", "th" to "ผมพักที่โรงแรมฮิลตันครับ"))
+        val b = com.offlinetranslator.app.phrases.Phrase("my-2", mapOf("en" to "I'm allergic to peanuts"))
+        val back = Phrasebook.decodeCustom(Phrasebook.encodeCustom(listOf(a, b)))
+        assertEquals(listOf(a, b), back)
+        // 我的语言不是中文时，没有中文也能显示原句
+        assertEquals("I'm allergic to peanuts", back[1].text(Lang.ZH))
+        assertTrue(back[0].has(Lang.TH) && !back[0].has(Lang.EN))
+        // 坏数据不让常用句打不开
+        assertTrue(Phrasebook.decodeCustom("not json").isEmpty())
+        assertTrue(Phrasebook.decodeCustom(null).isEmpty())
+    }
+
     @Test fun searchAnyLanguage() {
         assertTrue(Phrasebook.search(cats, "洗手间").isNotEmpty())
         assertTrue(Phrasebook.search(cats, "MENU").isNotEmpty())

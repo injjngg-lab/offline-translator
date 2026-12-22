@@ -35,6 +35,10 @@ class TranslatorApp : Application() {
         controller.onListenStart = { if (settings.backgroundListen) com.offlinetranslator.app.bg.ListenService.start(this) }
         // 清理旧版本下载、现已不用的模型（后台进行，不拖慢启动）
         Thread({ runCatching { models.removeObsoletePacks() } }, "cleanup-models").start()
+        // 拍照翻译留下的照片、已装上的更新安装包（用完就没用，不删会越积越多）
+        Thread({
+            com.offlinetranslator.app.diag.StorageJanitor.runAtStartup(this, com.offlinetranslator.app.update.AppUpdater.installedCode(this))
+        }, "cleanup-cache").start()
         // 翻译术语表（约 300KB JSON），后台加载
         Thread({
             com.offlinetranslator.app.mt.TermGlossary.load(this)

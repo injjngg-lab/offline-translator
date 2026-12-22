@@ -210,7 +210,7 @@ fun SettingsScreen(
         s.earlyPreview = earlyPreview
         s.githubMirror = mirror
         s.mtModelUrl = mtUrl
-        s.threads = threads.toInt()
+        s.threads = threads.roundToInt()
         controller.onLanguagesChanged()
         onBack()
     }
@@ -658,7 +658,7 @@ fun SettingsScreen(
                     onValueChange = { threads = it },
                     valueRange = 1f..maxThreads.toFloat(),
                     steps = (maxThreads - 2).coerceAtLeast(0),
-                    valueText = "${threads.toInt().coerceIn(1, maxThreads)}",
+                    valueText = "${threads.roundToInt().coerceIn(1, maxThreads)}",
                 )
                 RowDivider()
                 SettingRow(
@@ -949,9 +949,9 @@ private fun enAsrLabel(m: ModelCatalog.EnAsrMode) = when (m) {
 }
 
 private fun enAsrSubtitle(m: ModelCatalog.EnAsrMode) = when (m) {
-    ModelCatalog.EnAsrMode.AUTO -> tr("安静时用快速模型（VoxNexus），很吵时换抗噪模型（Cohere）")
+    ModelCatalog.EnAsrMode.AUTO -> tr("安静时用快速模型（VoxNexus），很吵时换抗噪模型（Parakeet Unified）")
     ModelCatalog.EnAsrMode.FAST -> tr("一律用 VoxNexus：最快，安静时够准")
-    ModelCatalog.EnAsrMode.SENSEVOICE -> tr("一律用 Cohere：外放、嘈杂时更准，慢一些")
+    ModelCatalog.EnAsrMode.SENSEVOICE -> tr("一律用 Parakeet Unified：外放、嘈杂时更准，慢一些")
 }
 
 @Composable

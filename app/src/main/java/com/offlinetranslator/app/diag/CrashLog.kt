@@ -54,6 +54,7 @@ object CrashLog {
         }
         if (parts.isEmpty()) return null
         if (parts.none { it.contains("设备：") }) parts += deviceInfo(ctx)
+        LastUsed.previousStep?.let { parts += "上次退出前最后的原生步骤：$it" }
         return parts.joinToString("\n\n")
     }
 
