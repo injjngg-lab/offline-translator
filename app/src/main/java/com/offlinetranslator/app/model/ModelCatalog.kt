@@ -565,6 +565,13 @@ object ModelCatalog {
      */
     val VNX_OPT_IN_DIRECTIONS = setOf("zh-en")
 
+    /**
+     * 只给“边说边出”的译文草稿用小模型的方向（D-022L，用户 12-22“保证准确情况下继续提速”）：中→英正式译文由混元翻（见上，地名、成人句小模型会错），
+     * 所以以前中文说话时草稿只出原文、译文要等停顿（一分钟连续说话整链路测：开口后 6.4 秒才出第一句译文，最长 8.1 秒不动）。
+     * 草稿是淡色的、停顿处一定会被混元带前文的准确版换掉，先用小模型给个大概不影响最终准确率。亲密模式开着时不用（照旧只出原文）。
+     */
+    val VNX_DRAFT_DIRECTIONS = setOf("zh-en")
+
     /** 这组语言额外要下载的专用翻译模型：有老挝语/印地语时加 MiLMMT；有 VoxNexus 能翻的方向时加它 */
     fun mtExtraPacksFor(langs: Collection<Lang>): List<ModelPack> = buildList {
         if (langs.any { it in MILMMT_ZH_TARGETS }) add(MT_LO)

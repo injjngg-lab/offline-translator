@@ -121,6 +121,12 @@ class OfflineTranslator(
     /** 实时字幕“速度优先”（用户 12-22 真机“太慢了”）：高质量档也交给留着的 1.8B（加载了的话），不等 7B。调用方在 mtLock 里设、用完复位 */
     @Volatile var preferFast = false
 
+    /**
+     * 边说边出的译文草稿（R68/RW14，对话页）：[ModelCatalog.VNX_DRAFT_DIRECTIONS] 里的方向（中→英）也先用小模型翻个大概，
+     * 淡色显示、停顿处照旧由混元带前文的准确版换掉；这期间不做混元精修。调用方在 mtLock 里设、用完复位
+     */
+    @Volatile var draftRough = false
+
     /** R60：因为译文冒出原文没有的粗话而换模型重翻的段数（测试、诊断用） */
     @Volatile var spillRetries = 0
         private set
@@ -437,6 +443,8 @@ class OfflineTranslator(
         if (preferQuality) return false
         val dir = "${from.code}-${to.code}"
         val userFast = settings.preferFastMt   // 用户在设置里自己选了“翻译优先速度（快模型）”
+        val rough = draftRough && !adult && dir in ModelCatalog.VNX_DRAFT_DIRECTIONS
+        if (rough) return true   // 草稿：只要小模型在就用它（没下载时 vnxModel 给 0，照旧混元）
         if (dir !in ModelCatalog.VNX_DIRECTIONS && !(userFast && dir in ModelCatalog.VNX_OPT_IN_DIRECTIONS)) return false
         // D-021：成人口语微调版在这几个方向的成人句上不输 1.8B 带术语表（盲测），成人语境也交给它
         if (adult && !userFast && dir !in ModelCatalog.VNX_ADULT_DIRECTIONS) return false
@@ -728,7 +736,7 @@ class OfflineTranslator(
                 // 英→中 COMET 分不开（对话 +0.7、讲解 +0.1、演讲 −0.4、人工参考演讲 −1.0；chrF 高是参考由混元 7B 造的偏向），
                 // 按指令 3b 快速档不为分不开的差距变慢 → 只对中文说话（中→外）做。单句短话不受影响（没有 lead）
                 var refined = false
-                if (LONG_TURN_REFINE && from in LONG_TURN_REFINE_FROM && fastOut != null && !lead.isNullOrBlank() && gate?.wrong != true && !cancelRequested && job?.isActive != false) {
+                if (LONG_TURN_REFINE && !draftRough && from in LONG_TURN_REFINE_FROM && fastOut != null && !lead.isNullOrBlank() && gate?.wrong != true && !cancelRequested && job?.isActive != false) {
                     val h2 = pick(piece, from, to, adult)
                     val better = if (h2 == 0L) "" else LlamaBridge.nativeGenerate(h2, promptFor(h2, piece, from, to, adult, history, lead), maxTokens, null).trim()
                     if (better.isNotEmpty() && !cancelRequested && !unusable(better, piece)) {

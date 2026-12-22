@@ -1154,7 +1154,8 @@ class ConversationController(context: Context, val settings: Settings, val model
             ?: Draft(epoch, who, LiveDraft(from, to, eager = true)).also { draft = it }
         // 只有小模型能翻的方向才出译文草稿（老挝语等只出原文）：慢模型翻草稿会占着翻译器、拖慢准确版
         val dir = "${from.code}-${to.code}"
-        val quick = dir in if (settings.intimateMode) ModelCatalog.VNX_ADULT_DIRECTIONS else ModelCatalog.VNX_DIRECTIONS
+        val quick = if (settings.intimateMode) dir in ModelCatalog.VNX_ADULT_DIRECTIONS
+        else dir in ModelCatalog.VNX_DIRECTIONS || dir in ModelCatalog.VNX_DRAFT_DIRECTIONS
         synchronized(d) {
             val todo = d.live.feed(names.apply(raw, from))
             if (quick) {
@@ -1186,7 +1187,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             val fixed = synchronized(d) { d.fixedTodo.removeFirstOrNull() }
             val tail = if (fixed != null) null else synchronized(d) { d.tailTodo.also { d.tailTodo = null } }
             val text = fixed ?: tail ?: return
-            val t = translateLive(text, from, to) { }
+            val t = AdultContext.document { translateDetachedInDocument(text, from, to, emptyList(), false, { }, fast = true, rough = true) }
             if (!draftAlive(d.epoch, halt)) return
             synchronized(d) {
                 if (fixed != null) d.live.putFixed(fixed, t)
@@ -1656,7 +1657,7 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     private suspend fun translateDetachedInDocument(
         text: String, from: Lang, to: Lang, history: List<Turn>, accurate: Boolean, onPartial: (String) -> Unit,
-        fast: Boolean = false,
+        fast: Boolean = false, rough: Boolean = false,
     ): String {
         val turn = TurnWindow(from, to)
         turn.openSource = text
@@ -1666,6 +1667,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 val before = AdultContext.snapshot()
                 offline.preferQuality = accurate
                 offline.preferFast = fast
+                offline.draftRough = rough
                 try {
                     val outs = ArrayList<String>()
                     for (i in pieces.indices) {
@@ -1679,6 +1681,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 } finally {
                     offline.preferQuality = false
                     offline.preferFast = false
+                    offline.draftRough = false
                     AdultContext.restore(before)
                 }
             }
