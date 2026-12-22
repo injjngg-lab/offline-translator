@@ -3,6 +3,8 @@ import json
 import re
 from pathlib import Path
 
+import new_words  # noqa: E402  同目录
+
 _CFG = json.loads((Path(__file__).resolve().parents[2] / "app/src/main/assets/lexicon/scene_terms.json").read_text(encoding="utf-8"))
 _CTX = {k: re.compile(v, re.I) for k, v in _CFG["contexts"].items()}
 _RULES = []
@@ -29,7 +31,11 @@ def lookup(text, src, tgt):
 
 
 def merge(terms, text, src, tgt, limit):
-    """词表命中在前，场景术语补在后面，总数不超过 limit，同一说法不重复。"""
+    """词表命中在前，场景术语补在后面，总数不超过 limit，同一说法不重复；最后再补新词表（new_words.merge，另算最多 4 条）。"""
+    return new_words.merge(_merge_scene(terms, text, src, tgt, limit), text, src, tgt)
+
+
+def _merge_scene(terms, text, src, tgt, limit):
     out = list(terms)
     seen = {a.lower() for a, _ in out}
     for a, b in lookup(text, src, tgt):

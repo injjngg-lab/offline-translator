@@ -7,6 +7,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bench"))
 import adult_lexicon  # noqa: E402
 import scene_terms  # noqa: E402
 import spoken_numbers  # noqa: E402
+import new_words  # noqa: E402
+
+# D-001W：不认术语表的模型（VoxNexus 快模型、MiLMMT）先把新词换成普通说法再翻（App: NewWords.PLAIN_FOR_UNGLOSSED）
+PLAIN_FOR_UNGLOSSED = True
 
 LANGS = {"zh": ("中文", "Chinese"), "en": ("英语", "English"), "ja": ("日语", "Japanese"),
          "vi": ("越南语", "Vietnamese"), "th": ("泰语", "Thai"), "ko": ("韩语", "Korean"),
@@ -107,6 +111,8 @@ def build(variant, text, s, t, shared=None):
 def milmmt_prompt(text, src, tgt):
     """小米 MiLMMT-46（App 的老挝语专用模型 ModelCatalog.MT_LO）模型卡格式；和 OfflineTranslator.milmmtPrompt 逐字一致。"""
     sn, tn = LANGS[src][1], LANGS[tgt][1]
+    if PLAIN_FOR_UNGLOSSED:   # D-001W：不认术语表，新词先换成普通说法（App: NewWords.PLAIN_FOR_UNGLOSSED）
+        text = new_words.shared().plain(text, src)
     return f"Translate this from {sn} to {tn}:\n{sn}: {spoken_numbers.normalize(text, src)}\n{tn}:"
 
 

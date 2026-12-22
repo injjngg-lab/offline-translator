@@ -1,0 +1,190 @@
+package com.offlinetranslator.app.mt
+
+import android.content.Context
+import com.offlinetranslator.app.asr.ChineseHomophoneFixer
+import com.offlinetranslator.app.core.Lang
+import org.json.JSONObject
+import java.io.File
+
+/**
+ * 新词表（R70，D-001W）：日常常说的新词、热词、流行说法、平台品牌名（团播、yyds、rizz、chốt đơn、推し活、갓생……）。
+ * 离线翻译模型和识别模型不认识这些词（团播被翻成 Tuanbo），所以：
+ * 1. [lookup]：原文里有新词时，按混元术语干预格式把“X 翻译成 Y”加进提示词（[SceneTerms.merge] 末尾补上，最多 [LIMIT] 条）；
+ * 2. [plain]：不认术语表的模型（VoxNexus 快模型、老挝语 MiLMMT）先把新词换成同语言的普通说法（团播→多人一起直播）再翻；
+ * 3. [fixAsr]：识别结果里听错的新词改回来（写好的错写 + 中文按读音连声调都一样的同音字，团拨→团播）。
+ *
+ * 词表 assets/lexicon/new_words.json（tests/bench/new_words/build.py 生成）；有网时 [NewWordsUpdater] 下载更新的版本存进
+ * files/lexicon/new_words.json，启动时用两者里版本高的。对照实现 tests/bench/new_words.py，匹配结果必须与
+ * app/src/test/resources/new_words_expected.json 逐句一致（NewWordsTest）。匹配规则见对照实现的说明。
+ */
+class NewWords private constructor(val version: Int, private val entries: List<Entry>) {
+    class Entry(
+        val id: String, val src: String, val forms: List<String>, val tr: Map<String, String>, val plain: String,
+        val asr: List<String>, val context: Regex?, val exclude: Regex?, val nofix: Boolean,
+    )
+
+    private class Form(val len: Int, val entry: Entry, val re: Regex)
+
+    private val byLang: Map<String, List<Form>> = HashMap<String, MutableList<Form>>().also { m ->
+        for (e in entries) for (f in e.forms) m.getOrPut(e.src) { ArrayList() } += Form(f.codePointCount(0, f.length), e, formRegex(f, e.src))
+    }.mapValues { (_, v) -> v.sortedByDescending { it.len } }   // 长说法先占位（稳定排序）
+
+    private val asrRules: Map<String, List<Pair<Entry, Regex>>> =
+        entries.groupBy { it.src }.mapValues { (lang, es) -> es.flatMap { e -> e.asr.map { e to formRegex(it.lowercase(), lang) } } }
+
+    val size get() = entries.size
+
+    data class Hit(val start: Int, val end: Int, val entry: Entry)
+
+    /** 这句里的新词（按出现位置） */
+    fun hits(text: String, lang: Lang): List<Hit> {
+        val forms = byLang[lang.code] ?: return emptyList()
+        val low = text.lowercase()
+        if (low.length != text.length) return emptyList()
+        val taken = ArrayList<Hit>()
+        val used = HashSet<String>()
+        for (f in forms) {
+            val e = f.entry
+            if (e.id in used) continue
+            if (e.context != null && !e.context.containsMatchIn(text)) continue
+            if (e.exclude != null && e.exclude.containsMatchIn(text)) continue
+            for (m in f.re.findAll(low)) {
+                val a = m.range.first
+                val b = m.range.last + 1
+                if (taken.any { a < it.end && it.start < b }) continue
+                taken += Hit(a, b, e)
+                used += e.id
+                break
+            }
+        }
+        return taken.sortedBy { it.start }
+    }
+
+    /** (原文说法, 译法)，最多 [LIMIT] 条 */
+    fun lookup(text: String, from: Lang, to: Lang): List<Pair<String, String>> =
+        hits(text, from).mapNotNull { h -> h.entry.tr[to.code]?.let { text.substring(h.start, h.end).lowercase() to it } }.take(LIMIT)
+
+    /** 新词换成同语言的普通说法（给不认术语表的模型用）；没有新词原样返回 */
+    fun plain(text: String, lang: Lang): String {
+        val hs = hits(text, lang)
+        if (hs.isEmpty()) return text
+        val sb = StringBuilder()
+        var last = 0
+        for (h in hs) {
+            sb.append(text, last, h.start).append(h.entry.plain.ifEmpty { text.substring(h.start, h.end) })
+            last = h.end
+        }
+        return sb.append(text, last, text.length).toString()
+    }
+
+    /** 中文新词（同音纠错的目标词）：纯汉字 2–4 字；nofix、带 context 的不算 */
+    fun zhForms(): List<String> = entries.filter { it.src == "zh" && !it.nofix && it.context == null }
+        .flatMap { it.forms }.filter { it.length in 2..4 && it.all { c -> c in '一'..'鿿' } }
+
+    @Volatile private var zhFix: ChineseHomophoneFixer? = null
+
+    /** 识别结果里听错的新词改回来：先换写好的错写，中文再按读音（连声调）纠（[zh] 不给就用 App 加载的同音纠错词典） */
+    fun fixAsr(text: String, lang: Lang, zh: ChineseHomophoneFixer? = null): String {
+        var t = text
+        for ((e, re) in asrRules[lang.code].orEmpty()) {
+            val low = t.lowercase()
+            if (low.length != t.length || !re.containsMatchIn(low)) continue
+            if (e.context != null && !e.context.containsMatchIn(t)) continue
+            if (e.exclude != null && e.exclude.containsMatchIn(t)) continue
+            val sb = StringBuilder()
+            var last = 0
+            for (m in re.findAll(low)) {
+                sb.append(t, last, m.range.first).append(e.forms[0])
+                last = m.range.last + 1
+            }
+            t = sb.append(t, last, t.length).toString()
+        }
+        if (lang == Lang.ZH) {
+            val f = zh ?: zhFix ?: ChineseHomophoneFixer.current?.toneVariant(zhForms())?.also { zhFix = it }
+            if (f != null) t = f.correct(t, cold = false).first
+        }
+        return t
+    }
+
+    companion object {
+        const val LIMIT = 4
+        /** 不认术语表的模型（VoxNexus、MiLMMT）先把新词换成普通说法再翻（与 prompts.PLAIN_FOR_UNGLOSSED 一致） */
+        const val PLAIN_FOR_UNGLOSSED = true
+        /** 认得的词表格式；下载到的更高格式不用（老版本 App 不会读错新格式） */
+        const val FORMAT = 1
+        private val SPACED = setOf("en", "vi", "ms", "hi", "ar")
+        private val GAPPY = setOf("th", "lo")
+        private val LATIN = Regex("^[A-Za-z0-9 .&'+-]+$")
+
+        private fun formRegex(f: String, lang: String): Regex {
+            val latin = LATIN.matches(f)
+            val body = if (lang in GAPPY && !latin) {
+                val cps = f.codePoints().toArray().filter { !Character.isWhitespace(it) }
+                cps.joinToString("\\s*") { Regex.escape(String(Character.toChars(it))) }
+            } else Regex.escape(f)
+            return Regex(when {
+                lang in SPACED -> "(?<![\\p{L}\\p{N}])$body(?![\\p{L}\\p{N}])"
+                lang == "ko" -> "(?<![\\p{L}])$body"
+                latin -> "(?<![A-Za-z0-9])$body(?![A-Za-z0-9])"
+                else -> body
+            })
+        }
+
+        private fun ci(p: String) = Regex("(?iu)$p")
+
+        fun parse(json: String): NewWords {
+            val root = JSONObject(json)
+            require(root.optInt("format", 1) <= FORMAT) { "新词表格式太新" }
+            val arr = root.getJSONArray("entries")
+            val list = (0 until arr.length()).map { i ->
+                val o = arr.getJSONObject(i)
+                fun strs(k: String): List<String> = o.optJSONArray(k)?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
+                val tr = o.getJSONObject("tr").let { t -> t.keys().asSequence().associateWith { t.getString(it) } }
+                Entry(
+                    o.getString("id"), o.getString("src"), strs("forms").map { it.lowercase() }, tr, o.optString("plain", ""),
+                    strs("asr"), o.optString("context", "").takeIf { it.isNotEmpty() }?.let(::ci),
+                    o.optString("exclude", "").takeIf { it.isNotEmpty() }?.let(::ci), o.optBoolean("nofix", false),
+                )
+            }
+            return NewWords(root.getInt("version"), list)
+        }
+
+        @Volatile private var shared: NewWords? = null
+        val current: NewWords? get() = shared
+        @Volatile var loadError: Throwable? = null
+            private set
+
+        internal fun install(n: NewWords?) { shared = n }
+
+        /** 下载来的词表存这里 */
+        fun downloaded(context: Context) = File(context.filesDir, "lexicon/new_words.json")
+
+        /** 启动时（后台线程）：自带的和下载来的，用版本高的 */
+        fun load(context: Context) {
+            val bundled = runCatching { parse(context.assets.open("lexicon/new_words.json").bufferedReader().use { it.readText() }) }
+                .onFailure { loadError = it; android.util.Log.w("NewWords", "新词表加载失败", it) }.getOrNull()
+            val got = downloaded(context).takeIf { it.isFile }?.let { f -> runCatching { parse(f.readText()) }.getOrNull() }
+            shared = listOfNotNull(bundled, got).maxByOrNull { it.version }
+        }
+
+        /** 术语表（成人词表 + 场景术语）在前，新词补在后面（最多 [LIMIT] 条，同一说法不重复）。与 new_words.merge 一致 */
+        fun merge(terms: List<Pair<String, String>>, text: String, from: Lang, to: Lang): List<Pair<String, String>> {
+            val extra = current?.lookup(text, from, to).orEmpty()
+            if (extra.isEmpty()) return terms
+            val out = terms.toMutableList()
+            val seen = terms.mapTo(HashSet()) { it.first.lowercase() }
+            var n = 0
+            for (p in extra) {
+                if (n >= LIMIT) break
+                if (seen.add(p.first)) { out += p; n++ }
+            }
+            return out
+        }
+
+        /** 不认术语表的模型用：新词换成普通说法 */
+        fun plainFor(text: String, lang: Lang): String = current?.plain(text, lang) ?: text
+
+        /** 识别结果纠新词；词表没加载原样返回 */
+        fun fixAsrText(text: String, lang: Lang): String = current?.let { runCatching { it.fixAsr(text, lang) }.getOrNull() } ?: text
+    }
+}

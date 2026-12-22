@@ -1,0 +1,97 @@
+package com.offlinetranslator.app
+
+import com.offlinetranslator.app.asr.ChineseHomophoneFixer
+import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.mt.NewWords
+import com.offlinetranslator.app.mt.OfflineTranslator
+import com.offlinetranslator.app.mt.SceneTerms
+import com.offlinetranslator.app.mt.TermGlossary
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/**
+ * 新词表（R70，D-001W）必须与对照实现 tests/bench/new_words.py 逐句一致：
+ * new_words_expected.json 由 tests/bench/new_words/gen_expected.py 生成（新词例句、不该命中的句子、普通句子；
+ * 识别听错的新词——写好的错写、读音声调都一样的别的字——和不该被改的干净句子）。
+ */
+class NewWordsTest {
+    private val assets = File("src/main/assets")
+    private val nw by lazy { NewWords.parse(File(assets, "lexicon/new_words.json").readText()) }
+    private val glossary by lazy { TermGlossary.parse(File(assets, "lexicon/adult_lexicon.json").readText()) }
+    private val exp by lazy { JSONObject(javaClass.classLoader!!.getResource("new_words_expected.json")!!.readText()) }
+
+    @After
+    fun tearDown() {
+        NewWords.install(null)
+        SceneTerms.install(null)
+    }
+
+    private fun pairs(a: JSONArray) = (0 until a.length()).map { a.getJSONArray(it).let { p -> p.getString(0) to p.getString(1) } }
+
+    @Test
+    fun lookupMatchesPython() {
+        assertEquals("期望值文件和词表版本不一致，重跑 gen_expected.py", exp.getInt("version"), nw.version)
+        NewWords.install(nw)
+        SceneTerms.install(SceneTerms.parse(File(assets, "lexicon/scene_terms.json").readText()))
+        val arr = exp.getJSONArray("lookup")
+        val bad = mutableListOf<String>()
+        for (i in 0 until arr.length()) {
+            val c = arr.getJSONObject(i)
+            val src = Lang.fromCode(c.getString("src"))!!
+            val tgt = Lang.fromCode(c.getString("tgt"))!!
+            val text = c.getString("text")
+            val got = nw.lookup(text, src, tgt)
+            if (got != pairs(c.getJSONArray("terms"))) bad += "$text [$src→$tgt] 期望 ${pairs(c.getJSONArray("terms"))} 实际 $got"
+            val plain = nw.plain(text, src)
+            if (plain != c.getString("plain")) bad += "$text 普通说法期望 ${c.getString("plain")} 实际 $plain"
+            val merged = SceneTerms.merge(glossary.lookup(text, src, tgt), text, src, tgt, TermGlossary.LIMIT)
+            if (merged != pairs(c.getJSONArray("merged"))) bad += "$text [$src→$tgt] 合并期望 ${pairs(c.getJSONArray("merged"))} 实际 $merged"
+        }
+        assertTrue("${bad.size}/${arr.length()} 处不一致：\n" + bad.take(20).joinToString("\n"), bad.isEmpty())
+        assertTrue(arr.length() > 1000)
+    }
+
+    @Test
+    fun asrFixMatchesPython() {
+        ChineseHomophoneFixer.tonePinyin = File(assets, "zh_fix/char_pinyin_tone.tsv").inputStream().use { ChineseHomophoneFixer.readPinyin(it) }
+        val base = ChineseHomophoneFixer.create(
+            File(assets, "zh_fix/jieba_words.gz.dat").inputStream(), File(assets, "zh_fix/char_pinyin.tsv").inputStream(), emptyList(),
+        )
+        val zh = base.toneVariant(nw.zhForms())!!
+        val arr = exp.getJSONArray("asr")
+        val bad = mutableListOf<String>()
+        for (i in 0 until arr.length()) {
+            val c = arr.getJSONObject(i)
+            val lang = Lang.fromCode(c.getString("lang"))!!
+            val text = c.getString("text")
+            val got = nw.fixAsr(text, lang, zh)
+            if (got != c.getString("out")) bad += "$text [$lang] 期望 ${c.getString("out")} 实际 $got"
+        }
+        assertTrue("${bad.size}/${arr.length()} 处不一致：\n" + bad.take(20).joinToString("\n"), bad.isEmpty())
+    }
+
+    @Test
+    fun tuanboGetsTermAndPlainForFastModel() {
+        NewWords.install(nw)
+        val p = OfflineTranslator.buildPrompt("最近团播特别火，你看过吗？", Lang.ZH, Lang.EN, adult = false)
+        assertTrue(p, p.contains("团播 翻译成 group livestream"))
+        assertEquals("最近多人一起直播特别火", nw.plain("最近团播特别火", Lang.ZH))
+        // 普通句子不带新词术语
+        val q = OfflineTranslator.buildPrompt("我们下午三点在地铁站见。", Lang.ZH, Lang.EN, adult = false)
+        assertTrue(q, !q.contains("参考下面的翻译"))
+    }
+
+    @Test
+    fun updaterAcceptsOnlyNewerValidList() {
+        NewWords.install(nw)
+        val newer = JSONObject(File(assets, "lexicon/new_words.json").readText()).put("version", nw.version + 1).toString()
+        assertEquals(nw.version + 1, NewWords.parse(newer).version)
+        val tooNewFormat = JSONObject(newer).put("format", NewWords.FORMAT + 1).toString()
+        assertTrue(runCatching { NewWords.parse(tooNewFormat) }.isFailure)
+    }
+}

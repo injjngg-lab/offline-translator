@@ -14,6 +14,13 @@
   "merged": []
  },
  {
+  "text": "到了，到了，下午跟你一搞就完了，明天上午是吧？",
+  "src": "zh",
+  "tgt": "en",
+  "scene": [],
+  "merged": []
+ },
+ {
   "text": "Yeah, well, Priya, I was gonna come over, but you were with the manager and I didn't wanna barge in. Max, that was the club manager, not flirting. I was just finding somewhere we can hear each other. Oh, but I thought you were off me after that 'wow' and vanished. Max, I said 'wow, that's loud.' Someone cranked the speakers mid-sentence.",
   "src": "en",
   "tgt": "zh",
@@ -51,6 +58,188 @@
  {
   "text": "I knew exactly where the armrest was. I'd been leaning on it an hour. I was flirting with you, Jonah. Badly, apparently. Wait, hang on. If that was flirting, what was all that about leaving early?",
   "src": "en",
+  "tgt": "zh",
+  "scene": [],
+  "merged": []
+ },
+ {
+  "text": "到了，下午跟你一搞就完了。",
+  "src": "zh",
+  "tgt": "en",
+  "scene": [],
+  "merged": []
+ },
+ {
+  "text": "这事下午我跟你一起搞，搞完就走。",
+  "src": "zh",
+  "tgt": "en",
+  "scene": [],
+  "merged": []
+ },
+ {
+  "text": "他们到底在搞什么名堂？",
+  "src": "zh",
+  "tgt": "en",
+  "scene": [],
+  "merged": []
+ },
+ {
+  "text": "你放心，这个我来搞定。",
+  "src": "zh",
+  "tgt": "en",
+  "scene": [],
+  "merged": []
+ },
+ {
+  "text": "明天上午钱交了，说是三点前就到了嘛。",
+  "src": "zh",
+  "tgt": "en",
+  "scene": [],
+  "merged": []
+ },
+ {
+  "text": "你下午三点钟左右给我打个电话，钱到了下午就提。",
+  "src": "zh",
+  "tgt": "en",
+  "scene": [],
+  "merged": []
+ },
+ {
+  "text": "我们下午五点在酒店门口见。",
+  "src": "zh",
+  "tgt": "en",
+  "scene": [],
+  "merged": []
+ },
+ {
+  "text": "The last train leaves at 11:40 pm.",
+  "src": "en",
+  "tgt": "zh",
+  "scene": [],
+  "merged": []
+ },
+ {
+  "text": "It's going to be 25 degrees below zero tonight.",
+  "src": "en",
+  "tgt": "zh",
+  "scene": [],
+  "merged": []
+ },
+ {
+  "text": "Room 1208. Checkout is at noon.",
+  "src": "en",
+  "tgt": "zh",
+  "scene": [],
+  "merged": []
+ },
+ {
+  "text": "这件衣服三百八十块。",
+  "src": "zh",
+  "tgt": "en",
+  "scene": [],
+  "merged": []
+ },
+ {
+  "text": "晚上七点我去接你。",
+  "src": "zh",
+  "tgt": "th",
+  "scene": [],
+  "merged": []
+ },
+ {
+  "text": "เจอกันตอนห้าโมงเย็นนะ",
+  "src": "th",
+  "tgt": "zh",
+  "scene": [],
+  "merged": []
+ },
+ {
+  "text": "หนึ่งทุ่มครึ่งร้านปิดแล้ว",
+  "src": "th",
+  "tgt": "zh",
+  "scene": [],
+  "merged": []
+ },
+ {
+  "text": "ตีสองแล้ว ยังไม่นอนอีกเหรอ",
+  "src": "th",
+  "tgt": "zh",
+  "scene": [],
+  "merged": []
+ },
+ {
+  "text": "ຂ້ອຍຈະໄປຮັບເຈົ້າຕອນຫ້າໂມງແລງ",
+  "src": "lo",
+  "tgt": "zh",
+  "scene": [],
+  "merged": []
+ },
+ {
+  "text": "明天早上八点出发。",
+  "src": "zh",
+  "tgt": "lo",
+  "scene": [],
+  "merged": []
+ },
+ {
+  "text": "下午五点我们在咖啡店见。",
+  "src": "zh",
+  "tgt": "vi",
+  "scene": [],
+  "merged": []
+ },
+ {
+  "text": "Hẹn em 7 giờ tối nay nhé.",
+  "src": "vi",
+  "tgt": "zh",
+  "scene": [],
+  "merged": []
+ },
+ {
+  "text": "Ba trăm năm mươi nghìn một đêm.",
+  "src": "vi",
+  "tgt": "zh",
+  "scene": [],
+  "merged": []
+ },
+ {
+  "text": "晚上七点半在新宿站东口见。",
+  "src": "zh",
+  "tgt": "ja",
+  "scene": [],
+  "merged": []
+ },
+ {
+  "text": "午後3時15分に出発します。",
+  "src": "ja",
+  "tgt": "zh",
+  "scene": [],
+  "merged": []
+ },
+ {
+  "text": "저녁 6시 반에 만나요.",
+  "src": "ko",
+  "tgt": "zh",
+  "scene": [],
+  "merged": []
+ },
+ {
+  "text": "下午两点到机场。",
+  "src": "zh",
+  "tgt": "ko",
+  "scene": [],
+  "merged": []
+ },
+ {
+  "text": "明天上午十点开会。",
+  "src": "zh",
+  "tgt": "hi",
+  "scene": [],
+  "merged": []
+ },
+ {
+  "text": "शाम साढ़े पाँच बजे मिलते हैं।",
+  "src": "hi",
   "tgt": "zh",
   "scene": [],
   "merged": []
@@ -367,6 +556,20 @@
     "行李牌"
    ]
   ]
+ },
+ {
+  "text": "呃，我想明天去呃北京看故宫的观展，然后我需要买一个双人票，早上10点的。然后我想问一下多少钱？",
+  "src": "zh",
+  "tgt": "en",
+  "scene": [],
+  "merged": []
+ },
+ {
+  "text": "我们明天去天坛玩吧，后天再去颐和园。",
+  "src": "zh",
+  "tgt": "en",
+  "scene": [],
+  "merged": []
  },
  {
   "text": "오늘따라 왜 이렇게 예뻐? 자꾸 생각나잖아.",

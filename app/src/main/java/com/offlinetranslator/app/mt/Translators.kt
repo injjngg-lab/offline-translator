@@ -434,7 +434,9 @@ class OfflineTranslator(
         if (!vnxEligible(piece, from, to, adult)) return null
         val v = vnxModel(adult)
         if (v == 0L) return null
-        val out = VnxBridge.nativeTranslate(v, SpokenNumbers.normalize(piece, from), from.code, to.code) { onText(it) }?.trim()   // 同 buildPrompt：口语时间数字先改成阿拉伯数字
+        // 同 buildPrompt：口语时间数字先改成阿拉伯数字；D-001W：快模型不认术语表，新词（团播）先换成普通说法（多人一起直播）
+        val input = SpokenNumbers.normalize(if (NewWords.PLAIN_FOR_UNGLOSSED) NewWords.plainFor(piece, from) else piece, from)
+        val out = VnxBridge.nativeTranslate(v, input, from.code, to.code) { onText(it) }?.trim()
         if (out == null || unusable(out, piece)) return null
         lastModel = (if (v == vnxBaseHandle) vnxBasePath else vnxPath)?.let { File(it).name.removeSuffix(".gguf") }
         return plainVnx(out, from, to, adult)
@@ -933,8 +935,11 @@ class OfflineTranslator(
          * 小米 MiLMMT-46（老挝语专用模型）模型卡的提示词格式，和 tests/adult_dialogue/prompts.py 的 milmmt_prompt 逐字一致。
          * 外面再由翻译核心套模型自带的对话模板（Gemma 格式）。
          */
-        fun milmmtPrompt(text: String, from: Lang, to: Lang): String =
-            "Translate this from ${from.englishName} to ${to.englishName}:\n${from.englishName}: ${SpokenNumbers.normalize(text, from)}\n${to.englishName}:"
+        fun milmmtPrompt(text: String, from: Lang, to: Lang): String {
+            // D-001W：MiLMMT 不认术语表，新词先换成普通说法
+            val t = if (NewWords.PLAIN_FOR_UNGLOSSED) NewWords.plainFor(text, from) else text
+            return "Translate this from ${from.englishName} to ${to.englishName}:\n${from.englishName}: ${SpokenNumbers.normalize(t, from)}\n${to.englishName}:"
+        }
 
         /**
          * 译文不能用：空的、和原文一样（没翻），或者只吐出对话模板记号/零宽字符（D-010L：MiLMMT-4B 中→老挝亲密句
