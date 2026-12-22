@@ -127,9 +127,10 @@ class SpeechRecognizer(
      */
     @Synchronized
     fun recognizeDraft(lang: Lang, samples: FloatArray): String {
-        if (tier() != QualityTier.HIGH) return recognize(lang, samples)
+        // 草稿一律用这种语言最快的那个模型，不按噪声换成抗噪的大模型（英语吵时的大模型识别一次要一两秒，
+        // 草稿半秒一次等不起，还占着识别器耽误准确版；RW14）。停顿处的准确版照常按噪声选模型。
         val pack = ModelCatalog.asrPackFor(lang, QualityTier.STANDARD)
-        if (!models.isInstalled(pack)) return ""
+        if (!models.isInstalled(pack)) return if (tier() != QualityTier.HIGH) recognize(lang, samples) else ""
         val r = decode(pack, AudioGate.trim(samples), lang)
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
         return fixZh(cleanup(r.text, lang), lang, pack)
