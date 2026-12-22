@@ -1,6 +1,7 @@
 """从 tests/bench/new_words/src/<语言>.json（完整词条：写法、译法、普通说法、听错写法、例句）生成：
 - app/src/main/assets/lexicon/new_words.json（App 和 tests/bench/new_words.py 读的精简版，不含例句）
 - tests/new_words/cases.jsonl（新词翻译测试句：每条例句 × 每个要测的方向）
+src/adult-<语言>.json 是成人向新词（adult: true，用户 12-22“只有打开亲密模式才用”）：App 只在亲密模式开着时用。
 用法：python3 tests/bench/new_words/build.py 版本号（版本号只增不减：App 有网时下载比自己新的版本）
 """
 import json
@@ -11,14 +12,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 LANGS = ["zh", "en", "vi", "th", "lo", "ja", "ko"]
-KEEP = ["id", "src", "cat", "forms", "tr", "plain", "asr", "context", "exclude", "nofix"]
+KEEP = ["id", "src", "cat", "forms", "tr", "plain", "asr", "context", "exclude", "nofix", "adult"]
 
 
 def main():
     ver = int(sys.argv[1])
     entries, cases = [], []
-    for lang in LANGS:
-        p = HERE / "src" / f"{lang}.json"
+    for lang, p in [(l, HERE / "src" / f"{pre}{l}.json") for pre in ("", "adult-") for l in LANGS]:
         if not p.exists():
             continue
         for e in json.loads(p.read_text(encoding="utf-8")):
@@ -34,10 +34,10 @@ def main():
             for i, x in enumerate(e["ex"]):
                 for t in tgts:
                     cases.append({"id": f"{e['id']}-{i}-{t}", "entry": e["id"], "src_lang": lang, "tgt_lang": t, "src": x["src"],
-                                  "ref": x.get("ref", {}).get(t, ""), "want": [e["tr"][t]] + e.get("ok", {}).get(t, [])})
+                                  "ref": x.get("ref", {}).get(t, ""), "want": [e["tr"][t]] + e.get("ok", {}).get(t, []), "adult": bool(e.get("adult"))})
             for i, x in enumerate(e.get("neg", [])):
                 cases.append({"id": f"{e['id']}-neg{i}", "entry": e["id"], "src_lang": lang, "tgt_lang": "zh" if lang != "zh" else "en",
-                              "src": x, "neg": True})
+                              "src": x, "neg": True, "adult": bool(e.get("adult"))})
     out = {"_comment": "新词表（R70，D-001W）：tests/bench/new_words/build.py 生成，别手改；改 src/<语言>.json。App: mt/NewWords.kt；对照 tests/bench/new_words.py。",
            "format": 1, "version": ver, "entries": entries}
     (ROOT / "app/src/main/assets/lexicon/new_words.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")

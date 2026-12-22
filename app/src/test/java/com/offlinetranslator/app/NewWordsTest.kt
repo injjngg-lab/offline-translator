@@ -49,6 +49,11 @@ class NewWordsTest {
             if (got != pairs(c.getJSONArray("terms"))) bad += "$text [$src→$tgt] 期望 ${pairs(c.getJSONArray("terms"))} 实际 $got"
             val plain = nw.plain(text, src)
             if (plain != c.getString("plain")) bad += "$text 普通说法期望 ${c.getString("plain")} 实际 $plain"
+            // 亲密模式开着：成人向新词也算
+            val gotI = nw.lookup(text, src, tgt, intimate = true)
+            if (gotI != pairs(c.getJSONArray("terms_i"))) bad += "$text [$src→$tgt 亲密] 期望 ${pairs(c.getJSONArray("terms_i"))} 实际 $gotI"
+            val plainI = nw.plain(text, src, intimate = true)
+            if (plainI != c.getString("plain_i")) bad += "$text 亲密普通说法期望 ${c.getString("plain_i")} 实际 $plainI"
             val merged = SceneTerms.merge(glossary.lookup(text, src, tgt), text, src, tgt, TermGlossary.LIMIT)
             if (merged != pairs(c.getJSONArray("merged"))) bad += "$text [$src→$tgt] 合并期望 ${pairs(c.getJSONArray("merged"))} 实际 $merged"
         }
@@ -63,6 +68,7 @@ class NewWordsTest {
             File(assets, "zh_fix/jieba_words.gz.dat").inputStream(), File(assets, "zh_fix/char_pinyin.tsv").inputStream(), emptyList(),
         )
         val zh = base.toneVariant(nw.zhForms())!!
+        val zhI = base.toneVariant(nw.zhForms(true))!!
         val arr = exp.getJSONArray("asr")
         val bad = mutableListOf<String>()
         for (i in 0 until arr.length()) {
@@ -71,6 +77,8 @@ class NewWordsTest {
             val text = c.getString("text")
             val got = nw.fixAsr(text, lang, zh)
             if (got != c.getString("out")) bad += "$text [$lang] 期望 ${c.getString("out")} 实际 $got"
+            val gotI = nw.fixAsr(text, lang, zhI, intimate = true)
+            if (gotI != c.getString("out_i")) bad += "$text [$lang 亲密] 期望 ${c.getString("out_i")} 实际 $gotI"
         }
         assertTrue("${bad.size}/${arr.length()} 处不一致：\n" + bad.take(20).joinToString("\n"), bad.isEmpty())
     }
@@ -84,6 +92,21 @@ class NewWordsTest {
         // 普通句子不带新词术语
         val q = OfflineTranslator.buildPrompt("我们下午三点在地铁站见。", Lang.ZH, Lang.EN, adult = false)
         assertTrue(q, !q.contains("参考下面的翻译"))
+    }
+
+    @Test
+    fun adultNewWordsOnlyInIntimateMode() {
+        NewWords.install(nw)
+        val text = "她是擦边主播，专拍擦边视频。"
+        assertTrue(nw.lookup(text, Lang.ZH, Lang.EN).none { it.first == "擦边" })
+        assertTrue(nw.lookup(text, Lang.ZH, Lang.EN, intimate = true).any { it.first == "擦边" })
+        // 亲密模式关（AdultContext.forced 为假）时合并出的术语里没有成人向新词，开着才有
+        com.offlinetranslator.app.mt.AdultContext.always = false
+        assertTrue(NewWords.merge(emptyList(), text, Lang.ZH, Lang.EN).none { it.first == "擦边" })
+        com.offlinetranslator.app.mt.AdultContext.always = true
+        try {
+            assertTrue(NewWords.merge(emptyList(), text, Lang.ZH, Lang.EN).any { it.first == "擦边" })
+        } finally { com.offlinetranslator.app.mt.AdultContext.always = false }
     }
 
     @Test

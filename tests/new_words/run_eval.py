@@ -68,6 +68,7 @@ def run(argv):
         lines = []
         for c in cs:
             s, t = c["src_lang"], c["tgt_lang"]
+            N.FORCE_INTIMATE = bool(c.get("adult"))   # 成人向新词例句按亲密模式开着翻
             pr = prompts.milmmt_prompt(c["src"], s, t) if cfg.startswith("mil") else prompts.build("prod", c["src"], s, t)
             lines.append(pr.replace("\n", "\\n"))
         p = subprocess.run([cli, gguf, th], input="\n".join(lines) + "\n", capture_output=True, text=True, errors="replace")
@@ -81,7 +82,7 @@ def run(argv):
         res = [None] * len(cs)
         tmp = Path("vnx_in.txt")
         for (s, t), ks in by.items():
-            xs = [N.shared().plain(cs[k]["src"], s) if prompts.PLAIN_FOR_UNGLOSSED else cs[k]["src"] for k in ks]
+            xs = [N.shared().plain(cs[k]["src"], s, bool(cs[k].get("adult"))) if prompts.PLAIN_FOR_UNGLOSSED else cs[k]["src"] for k in ks]
             tmp.write_text("\n".join(x.replace("\n", " ") for x in xs) + "\n", encoding="utf-8")
             t0 = time.time()
             p = subprocess.run([cli, "-m", gguf, "-s", s, "-t", t, "-f", str(tmp), "--output-nul", "-th", th, "-tb", th],

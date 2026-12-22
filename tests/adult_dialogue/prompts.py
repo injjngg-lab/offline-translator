@@ -79,7 +79,7 @@ def shared_terms(pieces, s, t):
         return None
     seen, out = set(), []
     for p in pieces:
-        for a, b in scene_terms.merge(adult_lexicon.glossary(p, s, t, adult=True), p, s, t, LIMIT_ADULT):
+        for a, b in scene_terms.merge(adult_lexicon.glossary(p, s, t, adult=True), p, s, t, LIMIT_ADULT, intimate=True):
             if a.lower() not in seen:
                 seen.add(a.lower())
                 out.append((a, b))
@@ -90,7 +90,7 @@ def build(variant, text, s, t, shared=None):
     # 与 App 一致：词表命中在前，场景术语（scene_terms.json，如机场的 gate→登机口）补在后面，总数不超过 6 / 8 条
     # shared：成人语境分段翻译时各段共用的术语（shared_terms，D-019），只用于成人方案
     terms = scene_terms.merge(adult_lexicon.glossary(text, s, t), text, s, t, 6)
-    cterms = shared if shared is not None else scene_terms.merge(adult_lexicon.glossary(text, s, t, adult=True), text, s, t, 8)  # 评测句都处在成人对话里
+    cterms = shared if shared is not None else scene_terms.merge(adult_lexicon.glossary(text, s, t, adult=True), text, s, t, 8, intimate=True)  # 评测句都处在成人对话里
     # D-011L（App: buildPrompt）：泰语民间计时、越南语数字词先改成阿拉伯数字再放进提示词；术语表仍按原文查
     text = spoken_numbers.normalize(text, s)
     if variant == "plain":
@@ -112,7 +112,7 @@ def milmmt_prompt(text, src, tgt):
     """小米 MiLMMT-46（App 的老挝语专用模型 ModelCatalog.MT_LO）模型卡格式；和 OfflineTranslator.milmmtPrompt 逐字一致。"""
     sn, tn = LANGS[src][1], LANGS[tgt][1]
     if PLAIN_FOR_UNGLOSSED:   # D-001W：不认术语表，新词先换成普通说法（App: NewWords.PLAIN_FOR_UNGLOSSED）
-        text = new_words.shared().plain(text, src)
+        text = new_words.shared().plain(text, src, new_words.FORCE_INTIMATE)
     return f"Translate this from {sn} to {tn}:\n{sn}: {spoken_numbers.normalize(text, src)}\n{tn}:"
 
 

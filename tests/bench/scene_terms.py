@@ -30,9 +30,10 @@ def lookup(text, src, tgt):
     return found
 
 
-def merge(terms, text, src, tgt, limit):
-    """词表命中在前，场景术语补在后面，总数不超过 limit，同一说法不重复；最后再补新词表（new_words.merge，另算最多 4 条）。"""
-    return new_words.merge(_merge_scene(terms, text, src, tgt, limit), text, src, tgt)
+def merge(terms, text, src, tgt, limit, intimate=False):
+    """词表命中在前，场景术语补在后面，总数不超过 limit，同一说法不重复；最后再补新词表（new_words.merge，另算最多 4 条；
+    intimate = 亲密模式开着，才带成人向新词）。"""
+    return new_words.merge(_merge_scene(terms, text, src, tgt, limit), text, src, tgt, intimate)
 
 
 def _merge_scene(terms, text, src, tgt, limit):

@@ -12,6 +12,8 @@ import java.io.File
  * 1. [lookup]：原文里有新词时，按混元术语干预格式把“X 翻译成 Y”加进提示词（[SceneTerms.merge] 末尾补上，最多 [LIMIT] 条）；
  * 2. [plain]：不认术语表的模型（VoxNexus 快模型、老挝语 MiLMMT）先把新词换成同语言的普通说法（团播→多人一起直播）再翻；
  * 3. [fixAsr]：识别结果里听错的新词改回来（写好的错写 + 中文按读音连声调都一样的同音字，团拨→团播）。
+ * 成人向词条（擦边、sneaky link、パパ活……，用户 12-22“热词搞个成人内容，场合，话题，只有打开亲密模式才用”）只在亲密模式开着、
+ * 且不是拍照/文件/选中文字翻译时（[AdultContext.forced]）查、改写、纠错；关着时当它不存在。
  *
  * 词表 assets/lexicon/new_words.json（tests/bench/new_words/build.py 生成）；有网时 [NewWordsUpdater] 下载更新的版本存进
  * files/lexicon/new_words.json，启动时用两者里版本高的。对照实现 tests/bench/new_words.py，匹配结果必须与
@@ -21,6 +23,8 @@ class NewWords private constructor(val version: Int, private val entries: List<E
     class Entry(
         val id: String, val src: String, val forms: List<String>, val tr: Map<String, String>, val plain: String,
         val asr: List<String>, val context: Regex?, val exclude: Regex?, val nofix: Boolean,
+        /** 成人向（用户 12-22“只有打开亲密模式才用”）：只在亲密模式开着时算 */
+        val adult: Boolean = false,
     )
 
     private class Form(val len: Int, val entry: Entry, val re: Regex)
@@ -36,8 +40,8 @@ class NewWords private constructor(val version: Int, private val entries: List<E
 
     data class Hit(val start: Int, val end: Int, val entry: Entry)
 
-    /** 这句里的新词（按出现位置） */
-    fun hits(text: String, lang: Lang): List<Hit> {
+    /** 这句里的新词（按出现位置）；[intimate] 为假时成人向词条不算 */
+    fun hits(text: String, lang: Lang, intimate: Boolean = false): List<Hit> {
         val forms = byLang[lang.code] ?: return emptyList()
         val low = text.lowercase()
         if (low.length != text.length) return emptyList()
@@ -45,7 +49,7 @@ class NewWords private constructor(val version: Int, private val entries: List<E
         val used = HashSet<String>()
         for (f in forms) {
             val e = f.entry
-            if (e.id in used) continue
+            if (e.id in used || e.adult && !intimate) continue
             if (e.context != null && !e.context.containsMatchIn(text)) continue
             if (e.exclude != null && e.exclude.containsMatchIn(text)) continue
             for (m in f.re.findAll(low)) {
@@ -61,12 +65,12 @@ class NewWords private constructor(val version: Int, private val entries: List<E
     }
 
     /** (原文说法, 译法)，最多 [LIMIT] 条 */
-    fun lookup(text: String, from: Lang, to: Lang): List<Pair<String, String>> =
-        hits(text, from).mapNotNull { h -> h.entry.tr[to.code]?.let { text.substring(h.start, h.end).lowercase() to it } }.take(LIMIT)
+    fun lookup(text: String, from: Lang, to: Lang, intimate: Boolean = false): List<Pair<String, String>> =
+        hits(text, from, intimate).mapNotNull { h -> h.entry.tr[to.code]?.let { text.substring(h.start, h.end).lowercase() to it } }.take(LIMIT)
 
     /** 新词换成同语言的普通说法（给不认术语表的模型用）；没有新词原样返回 */
-    fun plain(text: String, lang: Lang): String {
-        val hs = hits(text, lang)
+    fun plain(text: String, lang: Lang, intimate: Boolean = false): String {
+        val hs = hits(text, lang, intimate)
         if (hs.isEmpty()) return text
         val sb = StringBuilder()
         var last = 0
@@ -78,15 +82,17 @@ class NewWords private constructor(val version: Int, private val entries: List<E
     }
 
     /** 中文新词（同音纠错的目标词）：纯汉字 2–4 字；nofix、带 context 的不算 */
-    fun zhForms(): List<String> = entries.filter { it.src == "zh" && !it.nofix && it.context == null }
+    fun zhForms(intimate: Boolean = false): List<String> = entries.filter { it.src == "zh" && !it.nofix && it.context == null && (intimate || !it.adult) }
         .flatMap { it.forms }.filter { it.length in 2..4 && it.all { c -> c in '一'..'鿿' } }
 
     @Volatile private var zhFix: ChineseHomophoneFixer? = null
+    @Volatile private var zhFixIntimate: ChineseHomophoneFixer? = null
 
     /** 识别结果里听错的新词改回来：先换写好的错写，中文再按读音（连声调）纠（[zh] 不给就用 App 加载的同音纠错词典） */
-    fun fixAsr(text: String, lang: Lang, zh: ChineseHomophoneFixer? = null): String {
+    fun fixAsr(text: String, lang: Lang, zh: ChineseHomophoneFixer? = null, intimate: Boolean = false): String {
         var t = text
         for ((e, re) in asrRules[lang.code].orEmpty()) {
+            if (e.adult && !intimate) continue
             val low = t.lowercase()
             if (low.length != t.length || !re.containsMatchIn(low)) continue
             if (e.context != null && !e.context.containsMatchIn(t)) continue
@@ -100,7 +106,8 @@ class NewWords private constructor(val version: Int, private val entries: List<E
             t = sb.append(t, last, t.length).toString()
         }
         if (lang == Lang.ZH) {
-            val f = zh ?: zhFix ?: ChineseHomophoneFixer.current?.toneVariant(zhForms())?.also { zhFix = it }
+            val f = zh ?: if (intimate) zhFixIntimate ?: ChineseHomophoneFixer.current?.toneVariant(zhForms(true))?.also { zhFixIntimate = it }
+                else zhFix ?: ChineseHomophoneFixer.current?.toneVariant(zhForms())?.also { zhFix = it }
             if (f != null) t = f.correct(t, cold = false).first
         }
         return t
@@ -144,6 +151,7 @@ class NewWords private constructor(val version: Int, private val entries: List<E
                     o.getString("id"), o.getString("src"), strs("forms").map { it.lowercase() }, tr, o.optString("plain", ""),
                     strs("asr"), o.optString("context", "").takeIf { it.isNotEmpty() }?.let(::ci),
                     o.optString("exclude", "").takeIf { it.isNotEmpty() }?.let(::ci), o.optBoolean("nofix", false),
+                    o.optBoolean("adult", false),
                 )
             }
             return NewWords(root.getInt("version"), list)
@@ -168,8 +176,9 @@ class NewWords private constructor(val version: Int, private val entries: List<E
         }
 
         /** 术语表（成人词表 + 场景术语）在前，新词补在后面（最多 [LIMIT] 条，同一说法不重复）。与 new_words.merge 一致 */
-        fun merge(terms: List<Pair<String, String>>, text: String, from: Lang, to: Lang): List<Pair<String, String>> {
-            val extra = current?.lookup(text, from, to).orEmpty()
+        fun merge(terms: List<Pair<String, String>>, text: String, from: Lang, to: Lang,
+                  intimate: Boolean = AdultContext.forced): List<Pair<String, String>> {
+            val extra = current?.lookup(text, from, to, intimate).orEmpty()
             if (extra.isEmpty()) return terms
             val out = terms.toMutableList()
             val seen = terms.mapTo(HashSet()) { it.first.lowercase() }
@@ -182,9 +191,10 @@ class NewWords private constructor(val version: Int, private val entries: List<E
         }
 
         /** 不认术语表的模型用：新词换成普通说法 */
-        fun plainFor(text: String, lang: Lang): String = current?.plain(text, lang) ?: text
+        fun plainFor(text: String, lang: Lang): String = current?.plain(text, lang, AdultContext.forced) ?: text
 
         /** 识别结果纠新词；词表没加载原样返回 */
-        fun fixAsrText(text: String, lang: Lang): String = current?.let { runCatching { it.fixAsr(text, lang) }.getOrNull() } ?: text
+        fun fixAsrText(text: String, lang: Lang): String =
+            current?.let { runCatching { it.fixAsr(text, lang, intimate = AdultContext.forced) }.getOrNull() } ?: text
     }
 }
