@@ -4,6 +4,8 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-22 15:55 | live-draft（本机） | [live-timeline-run5-bfa433b.txt.gz](live-draft/live-timeline-run5-bfa433b.txt.gz) | 记录 | 21 KB |
+| 2026-12-22 15:55 | live-draft（本机） | [live-timeline-run6-6172019.txt.gz](live-draft/live-timeline-run6-6172019.txt.gz) | 记录 | 22 KB |
 | 2026-12-22 14:30 | live-draft（本机） | [draft-quality-ja.json](live-draft/draft-quality-ja.json) | 记录 | 17 KB |
 | 2026-12-22 14:30 | live-draft（本机） | [draft-quality-vi-th-ko.json](live-draft/draft-quality-vi-th-ko.json) | 记录 | 70 KB |
 | 2026-12-22 14:30 | live-draft（本机） | [draft-quality-zh-en.json](live-draft/draft-quality-zh-en.json) | 记录 | 11 KB |
