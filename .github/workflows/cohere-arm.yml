@@ -59,7 +59,7 @@ jobs:
           readelf -d jniLibs/arm64-v8a/libsherpa-onnx-jni.so | grep NEEDED
           curl -sSfL -o ort.aar https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.32.0/onnxruntime-android-1.32.0.aar && unzip -q -o ort.aar -d aar
           ls aar/jni/arm64-v8a; echo "== ORT 1.32 安卓版定义的版本"; readelf -V aar/jni/arm64-v8a/libonnxruntime.so | grep -E "VERS" | head -5
-          readelf --dyn-syms aar/jni/arm64-v8a/libonnxruntime.so | grep -c OrtGetApiBase
+          readelf --dyn-syms aar/jni/arm64-v8a/libonnxruntime.so | grep -c OrtGetApiBase || true
       - name: 关掉预打包能不能绕过（ORT 1.28.x Python + session.disable_prepacking）
         if: always()
         run: |
