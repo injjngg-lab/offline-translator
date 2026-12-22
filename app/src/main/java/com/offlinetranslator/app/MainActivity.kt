@@ -94,6 +94,8 @@ class MainActivity : ComponentActivity() {
             else -> Screen.MODELS
         }
         if (startScreen == Screen.CONVERSATION) app.controller.warmUp()
+        // R63：后台看看有没有新版（每 6 小时最多一次，设置里可关；开发包/测试包不自动查）
+        if (savedInstanceState == null && onboarded) com.offlinetranslator.app.update.AppUpdater.autoCheck(this, app.models)
         val crashReport = CrashLog.pendingReport(this)
         if (savedInstanceState == null) {
             pendingLaunch = LaunchAction.of(intent)
@@ -119,6 +121,8 @@ class MainActivity : ComponentActivity() {
                         app.controller.stopListening(); screen = Screen.CONVERSATION
                     }
                     report?.let { CrashDialog(it) { report = null } }
+                    // R63：有新版时弹“现在更新”（引导页不弹，别打断第一次使用）
+                    if (screen != Screen.ONBOARDING) com.offlinetranslator.app.ui.UpdateDialog(app.models)
                     val pageInsets = Modifier.fillMaxSize().safeDrawingPadding()
                     // 引导页自己处理返回（回上一页 / 第一页时退出 App）
                     BackHandler(enabled = screen != Screen.CONVERSATION && screen != Screen.ONBOARDING) {
@@ -179,6 +183,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // 刚在系统设置里允许了“安装未知应用”：回来接着装新版
+        com.offlinetranslator.app.update.AppUpdater.onResume(this)
     }
 
     override fun onNewIntent(intent: android.content.Intent) {
