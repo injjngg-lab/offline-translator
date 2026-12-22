@@ -2398,6 +2398,88 @@
    }
   },
   {
+   "round": "D-022L",
+   "date": "2026-12-22",
+   "source": "LiveSpeechTimelineDeviceTest（云端模拟器，录音按真实速度连着说约 1 分钟；before = D-021L 定稿 c8ed320，后 = 5303028）",
+   "commit": "5303028",
+   "ref": "delivery-log D-022L；test-records/live-draft/",
+   "wavs": null,
+   "metrics": {
+    "live_zh_first_mt_before": {
+     "value": 6.4,
+     "unit": "s"
+    },
+    "live_zh_first_mt": {
+     "value": 2.2,
+     "unit": "s"
+    },
+    "live_zh_mt_gap_before": {
+     "value": 8.1,
+     "unit": "s"
+    },
+    "live_zh_mt_gap": {
+     "value": 7.9,
+     "unit": "s"
+    },
+    "live_zh_first_src_before": {
+     "value": 1.5,
+     "unit": "s"
+    },
+    "live_zh_first_src": {
+     "value": 1.5,
+     "unit": "s"
+    },
+    "live_zh_src_gap_before": {
+     "value": 3.8,
+     "unit": "s"
+    },
+    "live_zh_src_gap": {
+     "value": 3.6,
+     "unit": "s"
+    },
+    "live_en_first_src_before": {
+     "value": 1.7,
+     "unit": "s"
+    },
+    "live_en_first_src": {
+     "value": 1.7,
+     "unit": "s"
+    },
+    "live_en_first_mt_before": {
+     "value": 1.8,
+     "unit": "s"
+    },
+    "live_en_first_mt": {
+     "value": 1.8,
+     "unit": "s"
+    },
+    "live_en_mt_gap_before": {
+     "value": 2.5,
+     "unit": "s"
+    },
+    "live_en_mt_gap": {
+     "value": 2.0,
+     "unit": "s"
+    },
+    "live_ja_first_mt_before": {
+     "value": 3.9,
+     "unit": "s"
+    },
+    "live_ja_first_mt": {
+     "value": 3.6,
+     "unit": "s"
+    },
+    "live_ja_src_gap_before": {
+     "value": 7.8,
+     "unit": "s"
+    },
+    "live_ja_src_gap": {
+     "value": 10.2,
+     "unit": "s"
+    }
+   }
+  },
+  {
    "round": "D-005P",
    "date": "2026-12-22",
    "source": "host-ocr",
