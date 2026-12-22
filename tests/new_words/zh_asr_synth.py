@@ -1,6 +1,8 @@
 # 新词中文例句：Kokoro 合成 → SenseVoice 识别 → 看新词有没有认对、纠错后认对多少（本机临时跑，结果另存）
-import json,sys,time,wave,numpy as np,sherpa_onnx as so
-K="/home/user/models/kokoro-multi-lang-v1_1/"; S="/home/user/models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17/"
+import json,os,sys,time,wave,numpy as np,sherpa_onnx as so
+# 模型目录用环境变量给（不写本机路径）
+MD=os.environ.get("MODELS_DIR","models")
+K=os.path.join(MD,"kokoro-multi-lang-v1_1")+"/"; S=os.path.join(MD,"sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17")+"/"
 tts=so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(kokoro=so.OfflineTtsKokoroModelConfig(
     model=K+"model.onnx",voices=K+"voices.bin",tokens=K+"tokens.txt",data_dir=K+"espeak-ng-data",dict_dir=K+"dict",
     lexicon=K+"lexicon-us-en.txt,"+K+"lexicon-zh.txt"),num_threads=4),rule_fsts=K+"phone-zh.fst,"+K+"date-zh.fst,"+K+"number-zh.fst"))
