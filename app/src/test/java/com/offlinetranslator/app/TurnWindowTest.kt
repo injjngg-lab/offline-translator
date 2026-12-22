@@ -15,7 +15,7 @@ class TurnWindowTest {
 
     @Test
     fun windowGrowsUntilLimitThenCommits() {
-        val t = TurnWindow(Lang.EN, Lang.ZH)
+        val t = TurnWindow(Lang.EN, Lang.ZH, TurnWindow.MAX_OPEN_SECONDS * TurnWindow.SAMPLE_RATE)   // 按 20 秒窗口写的例子
         assertFalse(t.admit(sec(6f)))
         t.openSource = "So the thing is"
         t.openTranslation = "问题是"
@@ -127,17 +127,17 @@ class TurnWindowTest {
         assertEquals(listOf("我们今天去公园", "然后吃饭"), early)
     }
 
-    /** D-016 提速：中文/越南语未定稿窗口 10 秒，其他语言 20 秒（和 longform_bench.open_seconds 同） */
+    /** D-016/D-017L 提速：中文/越南语/英语未定稿窗口 10 秒，其他语言 20 秒（和 longform_bench.open_seconds 同） */
     @Test
     fun openWindowPerLanguage() {
         assertEquals(10, TurnWindow.openSecondsFor(Lang.ZH))
         assertEquals(10, TurnWindow.openSecondsFor(Lang.VI))
-        assertEquals(20, TurnWindow.openSecondsFor(Lang.EN))
+        assertEquals(10, TurnWindow.openSecondsFor(Lang.EN))
         assertEquals(20, TurnWindow.openSecondsFor(Lang.JA))
         val z = TurnWindow(Lang.ZH, Lang.EN)
         assertFalse(z.admit(sec(6f)))
         assertTrue(z.admit(sec(5f)))      // 6+0.2+5 > 10 秒 → 前面定稿
-        val e = TurnWindow(Lang.EN, Lang.ZH)
+        val e = TurnWindow(Lang.JA, Lang.ZH)
         assertFalse(e.admit(sec(6f)))
         assertFalse(e.admit(sec(5f)))
     }

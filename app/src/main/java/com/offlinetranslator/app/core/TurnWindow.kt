@@ -24,10 +24,11 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         const val DEFAULT_MAX_OPEN_SAMPLES = MAX_OPEN_SECONDS * SAMPLE_RATE
         /** D-016 提速：中文、越南语窗口 10 秒——D-015 实测 10 秒和 20 秒识别错字一样（中 6.51/6.47、越 8.87/8.51），
          *  最后一步识别耗时少约 20%（中文真人对话合计 5347→4231 ms）；D-016 大规模长段里整轮重识别对中文也只好 0.3 点。日语 20 秒更好（13.3 对 14.3）、
-         *  英语 VoxNexus 小样本 17.3 对 17.7 还没定，其他语言没量 → 照旧 20 秒 */
+         *  D-017L 英语也 10 秒：长段 300 条（真人 240 + 合成 60）VoxNexus 错字 24.55/24.47、6.79/6.77，Parakeet 23.63/23.24、4.80/5.87，
+         *  都在 0.5 点内；最后一步识别 −17%（272→226 ms）、整轮识别合计 −22%。其他语言没量 → 照旧 20 秒 */
         const val SHORT_OPEN_SECONDS = 10
 
-        fun openSecondsFor(from: Lang): Int = if (from == Lang.ZH || from == Lang.VI) SHORT_OPEN_SECONDS else MAX_OPEN_SECONDS
+        fun openSecondsFor(from: Lang): Int = if (from == Lang.ZH || from == Lang.VI || from == Lang.EN) SHORT_OPEN_SECONDS else MAX_OPEN_SECONDS
         /** 一起重新识别时，段与段之间垫多少静音（采样）：0.2 秒 */
         const val GAP_SAMPLES = SAMPLE_RATE / 5
         /** 定稿部分带给翻译的“上文”最多多少个字（英文等按 3 个字母算 1），只留结尾 */

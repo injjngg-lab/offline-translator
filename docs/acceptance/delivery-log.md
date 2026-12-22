@@ -19,6 +19,19 @@
 
 ---
 
+## D-017L 2026-12-22 · 提速：英语整轮重识别窗口 20→10 秒（长句边说边译保留前文 / claude/project-thread-8xeymh）
+- 用户原话（12-22 布里斯班）：“优先快的，能同时进行加快速度的同时进行”“中英之间是重中之重”。
+- 对应要求：R29 每轮提速、3b 快速档尽量快且准、R40 分不开按速度定。
+- 交付物：TurnWindow.openSecondsFor 英语也 10 秒（中/越 D-016 已改），Python 镜像 longform_bench.open_seconds 同步，单测 TurnWindowTest.openWindowPerLanguage 更新。
+- 通过条件：长段英语（真人 + 合成）两个识别模型 A1-10 和 A1-20 错字差 ≤0.5 点；最后一步识别耗时下降。
+- 证据：longform-scale run 50980161606（--asr-only --extra-win 10；先用已完成的 6 片 300 条，其余出来后补）：VoxNexus（标准档）真人 24.55 / 24.47、合成 6.79 / 6.77；Parakeet 真人 23.63 / 23.24、合成 4.80 / 5.87；最后一步识别 VoxNexus 272→226 ms（−17%）、Parakeet 819→646 ms（−21%），整轮识别合计 −22%～−37%。G-unit/G-device 见 PR 的 CI。
+- 必须过的门禁：G-unit、G-mirror（turnsplit）、G-perf、G-apk、G-realdevice。
+- 待真机确认：英语连续说话 1 分钟以上，最后一段出字更快、原文不乱改。
+- 卡点与续做位置：无（全量 600 条出来后补数）。
+- 用户验收：待反馈
+
+---
+
 ## D-001X 2026-12-22 · 紧急修复：0.1.0-8078e25 真机原生闪退（libonnxruntime SIGSEGV）→ 英语先退回 Parakeet Unified，不再用 Cohere 2.0（紧急修复 8078e25 启动闪退 / claude/project-thread-kwr5sq）
 - 对应要求：R18★ 包与宣布一致、“不随意中断”。用户原话：真机（Xiaomi 24122RKC7C，Android 17）装 0.1.0-8078e25 后“原生库崩溃（信号/状态 11）……调用栈含 libonnxruntime.so”，“紧急修复”。
 - 通过条件：
