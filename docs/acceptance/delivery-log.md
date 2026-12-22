@@ -31,7 +31,11 @@
   - 录音/视频文件翻译、实时字幕、识别和翻译都不往手机写文件。
 - 通过条件：离开拍照翻译页就删这一页拍的照片；相机点返回没拍时删空文件；每次启动删 10 分钟前的残留照片和版本号不比当前新的更新包；比当前新、还没装的更新包保留；对话记录、模型、设置不动。
 - 必须过的门禁：G-unit、G-apk。
-- 证据：（待 CI）
+- 证据：
+  - G-unit：CI「编译安装包 + 单元测试」success（https://github.com/injjngg-lab/offline-translator/actions/runs/50971630029 ，含新增 StorageJanitorTest 4 条）；同次「真实模型测试」「安卓模拟器测试」success，gates success。
+  - G-ui-zh：没加界面文字，i18n_check 通过。
+  - G-apk：合进主开发分支后核对 apk-latest 提交号。
+  - G-realdevice：待真机确认——系统设置→应用→本 App→存储，拍几张照片退出拍照翻译页后“缓存”回落、不随次数增长；更新装上后再打开 App，缓存少约 37 MB。
 - 用户验收：待反馈。
 
 ---
