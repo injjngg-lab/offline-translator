@@ -312,14 +312,27 @@ object ModelCatalog {
     // 12-22 紧急回退：0.1.0-8078e25 真机（骁龙 arm64）原生崩溃（libonnxruntime SIGSEGV），Cohere 2.0 在 App 里从没在任何真机/模拟器跑过
     // （2.2 GB 不进 CI），英语先退回已在真机用过的 Parakeet Unified；Cohere 在 arm64 上验证过再换回（见 [EN_USE_COHERE]）
     fun noisyEnPack(installed: (ModelPack) -> Boolean): ModelPack = when {
-        EN_USE_COHERE && installed(ASR_EN_COHERE) -> ASR_EN_COHERE
+        en2b() && installed(ASR_EN_COHERE) -> ASR_EN_COHERE
         installed(ASR_EN_COHERE_NANO) -> ASR_EN_COHERE_NANO   // D-004E
         installed(ASR_EN_UNIFIED) -> ASR_EN_UNIFIED
         else -> ASR_SENSEVOICE
     }
 
-    /** 英语是否用 Cohere 2.0（抗噪 / 高质量档）。12-22 真机闪退后先关，arm64 验证过再开 */
-    const val EN_USE_COHERE = false
+    /**
+     * 英语是否用 Cohere 2.0 2B（抗噪 / 高质量档）。12-22 真机闪退后先关；D-004E 查清是 onnxruntime 1.28.2 在 arm64 上预打包
+     * 4 位权重崩，识别库改配 onnxruntime 1.32.0（scripts/fetch-deps.sh），GitHub arm64 机器上 2B 英语/阿拉伯语加载识别正常 → 重新打开。
+     * 用户 12-22：“以后大号 Cohere 跑得起来就换大号”。Nano 一起下载，作兜底。
+     */
+    const val EN_USE_COHERE = true
+
+    /**
+     * D-004E 保险：SpeechRecognizer 加载 2B 前留标记、加载完删掉；下次启动标记还在 = 上次崩（或被杀）在加载里，
+     * 这台手机以后不再用 2B，英语吵时/高质量档退回 Nano（不让用户反复闪退）。
+     */
+    @Volatile var cohere2bBroken = false
+
+    /** 英语这台手机实际用不用 2B */
+    fun en2b(): Boolean = EN_USE_COHERE && !cohere2bBroken
 
     /**
      * 阿拉伯语是否用 Cohere 2.0。12-22 英语线在 GitHub arm64 机器上复现：sherpa-onnx 2.0.4 aarch64 一建 Cohere 识别器就
@@ -609,7 +622,7 @@ object ModelCatalog {
         }
         QualityTier.HIGH -> when (lang) {
             Lang.ZH -> ASR_KO_QWEN3
-            Lang.EN -> if (EN_USE_COHERE) ASR_EN_COHERE else ASR_EN_COHERE_NANO
+            Lang.EN -> if (en2b()) ASR_EN_COHERE else ASR_EN_COHERE_NANO
             Lang.JA -> ASR_JA_HAAS15
             Lang.KO -> ASR_SENSEVOICE
             Lang.VI -> ASR_VI
@@ -629,7 +642,10 @@ object ModelCatalog {
     fun asrPacksFor(langs: Collection<Lang>, tier: QualityTier): List<ModelPack> {
         val list = linkedSetOf<ModelPack>()
         langs.forEach { list += asrPackFor(it, tier); quietAsrPackFor(it)?.let { q -> list += q } }
-        if (Lang.EN in langs) list += if (EN_USE_COHERE) ASR_EN_COHERE else ASR_EN_COHERE_NANO   // 标准档吵时 / 高质量档都用它（D-002E，原 Parakeet Unified）
+        if (Lang.EN in langs) {   // 标准档吵时 / 高质量档都用它（D-002E，原 Parakeet Unified）
+            list += ASR_EN_COHERE_NANO   // D-004E：Nano 一直下载，2B 用不了时兜底
+            if (en2b()) list += ASR_EN_COHERE
+        }
         if (langs.any { it in SENSEVOICE_LANGS }) list += ASR_SENSEVOICE
         if (langs.any { it in WHISPER_LID_LANGS } || needsWhisperAssist(langs)) list += LID_WHISPER
         return list.toList()

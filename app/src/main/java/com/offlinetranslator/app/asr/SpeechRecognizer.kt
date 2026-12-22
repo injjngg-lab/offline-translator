@@ -24,6 +24,8 @@ import com.offlinetranslator.app.model.ModelCatalog
 import com.offlinetranslator.app.model.ModelCatalog.AsrKind
 import com.offlinetranslator.app.model.ModelManager
 import com.offlinetranslator.app.model.ModelPack
+import android.util.Log
+import java.io.File
 import java.io.IOException
 
 /**
@@ -42,6 +44,16 @@ class SpeechRecognizer(
     var enAsrMode: () -> ModelCatalog.EnAsrMode = { ModelCatalog.EnAsrMode.AUTO }
 
     private val cache = HashMap<String, OfflineRecognizer>()
+
+    // D-004E：大 Cohere（2B）加载保险，见 [ModelCatalog.cohere2bBroken]
+    private val loading2b = File(models.root, ".loading-${ModelCatalog.ASR_EN_COHERE.id}")
+    private val broken2b = File(models.root, ".broken-${ModelCatalog.ASR_EN_COHERE.id}")
+    init {
+        runCatching {
+            if (loading2b.exists()) { loading2b.renameTo(broken2b); Log.w("SpeechRecognizer", "上次加载大 Cohere 时崩溃，改用 Nano") }
+            if (broken2b.exists()) ModelCatalog.cohere2bBroken = true
+        }
+    }
     private var lid: SpokenLanguageIdentification? = null
 
     /**
@@ -418,7 +430,10 @@ class SpeechRecognizer(
             }.onFailure { android.util.Log.w("SpeechRecognizer", "越南语热词加载失败，使用普通解码", it) }
         }
         com.offlinetranslator.app.diag.LastUsed.step("加载识别模型 $key", sync = true)
+        val is2b = pack.id == ModelCatalog.ASR_EN_COHERE.id
+        if (is2b) runCatching { loading2b.writeText(System.currentTimeMillis().toString()) }
         val rec = OfflineRecognizer(assetManager = null, config = config)
+        if (is2b) loading2b.delete()
         cache[key] = rec
         return rec
     }
