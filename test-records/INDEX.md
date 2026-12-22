@@ -4,6 +4,8 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-22 14:24 | mt-big（本机） | [report-mtbig-r5-full1.jsonl.gz](mt-big/report-mtbig-r5-full1.jsonl.gz) | 报告 | 11176 KB |
+| 2026-12-22 14:24 | mt-big（本机） | [report-mtbig-r5-full1.md](mt-big/report-mtbig-r5-full1.md) | 报告 | 2 KB |
 | 2026-12-22 04:03 | mt-big（本机） | [rep-vnx-r2.md](mt-big/rep-vnx-r2.md) | 记录 | 3 KB |
 | 2026-12-22 04:03 | mt-big（本机） | [vnx-r2-fixed.jsonl.gz](mt-big/vnx-r2-fixed.jsonl.gz) | 记录 | 63 KB |
 | 2026-12-22 02:59 | speech-e2e | [bench-d002e-hotword-report.md](speech-e2e/bench-d002e-hotword-report.md) | 报告 | 21 KB |
