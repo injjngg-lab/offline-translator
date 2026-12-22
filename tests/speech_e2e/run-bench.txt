@@ -1,10 +1,9 @@
 langs=en
-label=d002e-hotword
-shards=10
+label=d004e-scene
+shards=12
 limit_real=600
 comet=true
-mt_groups=clean phone noisy
-asr_override=en:standard=pk-unified-hw-en
-# D-002E 热词实验（用户 12-21 问“热词没帮助吗”“热词可以只有亲密模式才开启”）：hims 只量了普通句（15.8→15.9），没量成人词。
-# 和 d002e-final 同配置（≥30 dB VoxNexus），吵时 Unified 换成“束宽 4 + 英语成人词热词 1.0”，看从录音进成人语境、成人词听对、普通误判。
-# 并行：label=d002e-cohere（asr_override=en:standard=cohere2-en，quiet_sweep=1，12 片）
+conds=clean,near,far,phone_noecho,scene_near,scene_far
+mt_groups=clean,near far,phone_noecho scene_near,scene_far
+# D-004E 第 1 项（用户 12-21“抗噪音环境不能仅作近距离…公交车，火车站，地铁，机场，餐厅，商场”）：
+# App 现配置（≥30 dB VoxNexus，其余 Cohere 2.0，PR #74）补跑诊断线的距离/场景条件，对比 bench-d001q-usage / -scene（PR #54 配置，Unified）。
