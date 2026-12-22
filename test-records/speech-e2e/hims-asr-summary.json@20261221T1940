@@ -767,6 +767,58 @@
   }
  },
  "zh": {
+  "qwen3-asr": {
+   "daily": 8.95,
+   "daily_corpora": [
+    "magicdata_ramc",
+    "ramc_long",
+    "wenetspeech_net"
+   ],
+   "wer": 8.75,
+   "cer": 8.75,
+   "macro_wer": 9.08,
+   "rtf": 0.2928,
+   "size_mb": 984.2,
+   "load_s": 4.13,
+   "n": 700,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 7.84,
+     "cer": 7.84
+    },
+    "covost_zh_en": {
+     "wer": 9.12,
+     "cer": 9.12
+    },
+    "kespeech": {
+     "wer": 12.29,
+     "cer": 12.29
+    },
+    "magicdata_ramc": {
+     "wer": 8.5,
+     "cer": 8.5
+    },
+    "ramc_long": {
+     "wer": 12.99,
+     "cer": 12.99
+    },
+    "wenetspeech_meeting": {
+     "wer": 7.47,
+     "cer": 7.47
+    },
+    "wenetspeech_net": {
+     "wer": 5.36,
+     "cer": 5.36
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 3,
+   "del_rate": 2.57,
+   "ins_rate": 0.74,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
   "app-zh-gtcrnm3": {
    "daily": 11.27,
    "daily_corpora": [
@@ -918,60 +970,55 @@
    "wrong_script": 0,
    "wrong_script_detail": {}
   },
-  "qwen3-asr": {
-   "daily": 15.09,
+  "app-zh": {
+   "daily": 11.18,
    "daily_corpora": [
-    "aishell5_dev",
     "magicdata_ramc",
     "ramc_long",
     "wenetspeech_net"
    ],
-   "wer": 10.94,
-   "cer": 10.94,
-   "macro_wer": 11.72,
-   "rtf": 0.17,
-   "size_mb": 984.2,
-   "load_s": 2.6,
-   "n": 800,
+   "wer": 10.44,
+   "cer": 10.44,
+   "macro_wer": 11.08,
+   "rtf": 0.0581,
+   "size_mb": 239.5,
+   "load_s": 1.02,
+   "n": 700,
    "per_corpus": {
     "fleurs": {
-     "wer": 7.73,
-     "cer": 7.73
-    },
-    "aishell5_dev": {
-     "wer": 31.88,
-     "cer": 31.88
+     "wer": 8.08,
+     "cer": 8.08
     },
     "covost_zh_en": {
-     "wer": 7.87,
-     "cer": 7.87
+     "wer": 13.74,
+     "cer": 13.74
     },
     "kespeech": {
-     "wer": 10.44,
-     "cer": 10.44
+     "wer": 13.72,
+     "cer": 13.72
     },
     "magicdata_ramc": {
-     "wer": 11.53,
-     "cer": 11.53
+     "wer": 12.1,
+     "cer": 12.1
     },
     "ramc_long": {
-     "wer": 12.33,
-     "cer": 12.33
+     "wer": 13.82,
+     "cer": 13.82
     },
     "wenetspeech_meeting": {
-     "wer": 7.35,
-     "cer": 7.35
+     "wer": 8.49,
+     "cer": 8.49
     },
     "wenetspeech_net": {
-     "wer": 4.63,
-     "cer": 4.63
+     "wer": 7.62,
+     "cer": 7.62
     }
    },
    "relaxed_wer": null,
    "relaxed_per_corpus": null,
-   "empty": 7,
-   "del_rate": 3.48,
-   "ins_rate": 0.94,
+   "empty": 0,
+   "del_rate": 2.77,
+   "ins_rate": 0.57,
    "wrong_script": 0,
    "wrong_script_detail": {}
   },
@@ -1215,63 +1262,6 @@
    "wrong_script": 0,
    "wrong_script_detail": {}
   },
-  "app-zh": {
-   "daily": 16.72,
-   "daily_corpora": [
-    "aishell5_dev",
-    "magicdata_ramc",
-    "ramc_long",
-    "wenetspeech_net"
-   ],
-   "wer": 12.75,
-   "cer": 12.75,
-   "macro_wer": 13.86,
-   "rtf": 0.0468,
-   "size_mb": 239.5,
-   "load_s": 0.93,
-   "n": 800,
-   "per_corpus": {
-    "fleurs": {
-     "wer": 8.08,
-     "cer": 8.08
-    },
-    "aishell5_dev": {
-     "wer": 33.33,
-     "cer": 33.33
-    },
-    "covost_zh_en": {
-     "wer": 13.74,
-     "cer": 13.74
-    },
-    "kespeech": {
-     "wer": 13.72,
-     "cer": 13.72
-    },
-    "magicdata_ramc": {
-     "wer": 12.1,
-     "cer": 12.1
-    },
-    "ramc_long": {
-     "wer": 13.82,
-     "cer": 13.82
-    },
-    "wenetspeech_meeting": {
-     "wer": 8.49,
-     "cer": 8.49
-    },
-    "wenetspeech_net": {
-     "wer": 7.62,
-     "cer": 7.62
-    }
-   },
-   "relaxed_wer": null,
-   "relaxed_per_corpus": null,
-   "empty": 5,
-   "del_rate": 3.7,
-   "ins_rate": 0.72,
-   "wrong_script": 0,
-   "wrong_script_detail": {}
-  },
   "belle-zh": {
    "daily": 16.2,
    "daily_corpora": [
@@ -1475,12 +1465,6 @@
    "wrong_script": 0,
    "wrong_script_detail": {}
   },
-  "cohere2-nano": {
-   "error": "模型没有下载/转换成功（看 fetch 日志）"
-  },
-  "cohere2": {
-   "error": "模型没有下载/转换成功（看 fetch 日志）"
-  },
   "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17": {
    "error": "没有结果"
   },
@@ -1489,6 +1473,16 @@
   }
  },
  "zh_conds": {
+  "qwen3-asr": {
+   "clean": 8.75,
+   "phone": 22.24,
+   "noisy": 37.33,
+   "noisy_20": 13.28,
+   "noisy_10": 26.4,
+   "noisy_5": 37.56,
+   "noisy_0": 67.14,
+   "rtf": 0.2793
+  },
   "app-zh-gtcrnm3": {
    "clean": 10.02,
    "phone": 25.24,
@@ -1519,15 +1513,15 @@
    "noisy_0": 68.54,
    "rtf": 0.0685
   },
-  "qwen3-asr": {
-   "clean": 10.94,
-   "phone": 25.19,
-   "noisy": 42.1,
-   "noisy_20": 18.06,
-   "noisy_10": 31.75,
-   "noisy_5": 41.24,
-   "noisy_0": 72.57,
-   "rtf": 0.1598
+  "app-zh": {
+   "clean": 10.44,
+   "phone": 25.63,
+   "noisy": 40.97,
+   "noisy_20": 18.07,
+   "noisy_10": 29.83,
+   "noisy_5": 40.89,
+   "noisy_0": 70.2,
+   "rtf": 0.0574
   },
   "app-zh-dpdf": {
    "clean": 11.03,
@@ -1579,16 +1573,6 @@
    "noisy_0": 72.58,
    "rtf": 0.0299
   },
-  "app-zh": {
-   "clean": 12.75,
-   "phone": 29.4,
-   "noisy": 44.63,
-   "noisy_20": 23.2,
-   "noisy_10": 35.21,
-   "noisy_5": 42.57,
-   "noisy_0": 73.08,
-   "rtf": 0.0461
-  },
   "belle-zh": {
    "clean": 15.9,
    "phone": 38.62,
@@ -1631,306 +1615,6 @@
   }
  },
  "en": {
-  "cohere2-en": {
-   "daily": 14.4,
-   "daily_corpora": [
-    "chime6",
-    "edacc",
-    "sbcsae"
-   ],
-   "wer": 13.87,
-   "cer": 8.79,
-   "macro_wer": 13.59,
-   "rtf": 0.2192,
-   "size_mb": 2148.2,
-   "load_s": 10.12,
-   "n": 1000,
-   "per_corpus": {
-    "fleurs": {
-     "wer": 3.48,
-     "cer": 1.67
-    },
-    "ami_ihm": {
-     "wer": 15.54,
-     "cer": 8.9
-    },
-    "chime6": {
-     "wer": 15.98,
-     "cer": 12.3
-    },
-    "covost_en_zh": {
-     "wer": 6.83,
-     "cer": 4.48
-    },
-    "earnings22": {
-     "wer": 14.91,
-     "cer": 9.25
-    },
-    "edacc": {
-     "wer": 21.02,
-     "cer": 16.18
-    },
-    "nigerian_en": {
-     "wer": 18.67,
-     "cer": 11.59
-    },
-    "peoples_speech": {
-     "wer": 15.24,
-     "cer": 10.34
-    },
-    "sbcsae": {
-     "wer": 13.64,
-     "cer": 8.92
-    },
-    "svarah": {
-     "wer": 10.57,
-     "cer": 5.7
-    }
-   },
-   "relaxed_wer": 11.13,
-   "relaxed_per_corpus": {
-    "fleurs": 2.56,
-    "ami_ihm": 9.89,
-    "chime6": 13.88,
-    "covost_en_zh": 6.26,
-    "earnings22": 11.12,
-    "edacc": 17.84,
-    "nigerian_en": 16.18,
-    "peoples_speech": 12.43,
-    "sbcsae": 11.49,
-    "svarah": 7.7
-   },
-   "empty": 2,
-   "del_rate": 5.88,
-   "ins_rate": 2.85,
-   "wrong_script": 0,
-   "wrong_script_detail": {}
-  },
-  "pk-unified-hw2-en": {
-   "daily": 18.46,
-   "daily_corpora": [
-    "chime6",
-    "edacc",
-    "sbcsae"
-   ],
-   "wer": 15.63,
-   "cer": 10.59,
-   "macro_wer": 15.55,
-   "rtf": 0.3771,
-   "size_mb": 663.0,
-   "load_s": 3.04,
-   "n": 1000,
-   "per_corpus": {
-    "fleurs": {
-     "wer": 5.78,
-     "cer": 3.11
-    },
-    "ami_ihm": {
-     "wer": 12.27,
-     "cer": 7.75
-    },
-    "chime6": {
-     "wer": 18.85,
-     "cer": 14.65
-    },
-    "covost_en_zh": {
-     "wer": 9.04,
-     "cer": 6.0
-    },
-    "earnings22": {
-     "wer": 19.27,
-     "cer": 14.72
-    },
-    "edacc": {
-     "wer": 22.37,
-     "cer": 17.46
-    },
-    "nigerian_en": {
-     "wer": 21.12,
-     "cer": 13.41
-    },
-    "peoples_speech": {
-     "wer": 13.66,
-     "cer": 9.25
-    },
-    "sbcsae": {
-     "wer": 20.99,
-     "cer": 15.86
-    },
-    "svarah": {
-     "wer": 12.11,
-     "cer": 6.5
-    }
-   },
-   "relaxed_wer": 12.37,
-   "relaxed_per_corpus": {
-    "fleurs": 3.88,
-    "ami_ihm": 10.25,
-    "chime6": 17.35,
-    "covost_en_zh": 8.48,
-    "earnings22": 10.38,
-    "edacc": 19.2,
-    "nigerian_en": 19.5,
-    "peoples_speech": 10.79,
-    "sbcsae": 18.84,
-    "svarah": 8.02
-   },
-   "empty": 13,
-   "del_rate": 6.74,
-   "ins_rate": 2.74,
-   "wrong_script": 0,
-   "wrong_script_detail": {}
-  },
-  "pk-unified-en": {
-   "daily": 17.9,
-   "daily_corpora": [
-    "chime6",
-    "edacc",
-    "sbcsae"
-   ],
-   "wer": 15.77,
-   "cer": 10.64,
-   "macro_wer": 15.62,
-   "rtf": 0.1075,
-   "size_mb": 663.0,
-   "load_s": 2.56,
-   "n": 1000,
-   "per_corpus": {
-    "fleurs": {
-     "wer": 5.74,
-     "cer": 2.89
-    },
-    "ami_ihm": {
-     "wer": 13.05,
-     "cer": 8.24
-    },
-    "chime6": {
-     "wer": 18.55,
-     "cer": 14.56
-    },
-    "covost_en_zh": {
-     "wer": 9.46,
-     "cer": 5.64
-    },
-    "earnings22": {
-     "wer": 19.31,
-     "cer": 14.85
-    },
-    "edacc": {
-     "wer": 22.47,
-     "cer": 17.51
-    },
-    "nigerian_en": {
-     "wer": 21.53,
-     "cer": 13.67
-    },
-    "peoples_speech": {
-     "wer": 14.29,
-     "cer": 9.83
-    },
-    "sbcsae": {
-     "wer": 19.94,
-     "cer": 14.77
-    },
-    "svarah": {
-     "wer": 11.88,
-     "cer": 6.43
-    }
-   },
-   "relaxed_wer": 12.51,
-   "relaxed_per_corpus": {
-    "fleurs": 3.83,
-    "ami_ihm": 10.71,
-    "chime6": 16.84,
-    "covost_en_zh": 8.59,
-    "earnings22": 10.58,
-    "edacc": 19.25,
-    "nigerian_en": 20.01,
-    "peoples_speech": 11.53,
-    "sbcsae": 17.61,
-    "svarah": 8.02
-   },
-   "empty": 14,
-   "del_rate": 6.9,
-   "ins_rate": 2.69,
-   "wrong_script": 0,
-   "wrong_script_detail": {}
-  },
-  "pk-unified-hw1-en": {
-   "daily": 18.86,
-   "daily_corpora": [
-    "chime6",
-    "edacc",
-    "sbcsae"
-   ],
-   "wer": 15.89,
-   "cer": 10.86,
-   "macro_wer": 15.77,
-   "rtf": 0.4116,
-   "size_mb": 663.0,
-   "load_s": 2.76,
-   "n": 1000,
-   "per_corpus": {
-    "fleurs": {
-     "wer": 5.97,
-     "cer": 2.98
-    },
-    "ami_ihm": {
-     "wer": 12.88,
-     "cer": 8.39
-    },
-    "chime6": {
-     "wer": 19.16,
-     "cer": 15.03
-    },
-    "covost_en_zh": {
-     "wer": 8.62,
-     "cer": 5.57
-    },
-    "earnings22": {
-     "wer": 19.31,
-     "cer": 14.81
-    },
-    "edacc": {
-     "wer": 23.49,
-     "cer": 18.8
-    },
-    "nigerian_en": {
-     "wer": 21.22,
-     "cer": 13.56
-    },
-    "peoples_speech": {
-     "wer": 13.56,
-     "cer": 9.17
-    },
-    "sbcsae": {
-     "wer": 20.84,
-     "cer": 16.64
-    },
-    "svarah": {
-     "wer": 12.64,
-     "cer": 6.88
-    }
-   },
-   "relaxed_wer": 12.56,
-   "relaxed_per_corpus": {
-    "fleurs": 3.79,
-    "ami_ihm": 10.8,
-    "chime6": 17.45,
-    "covost_en_zh": 8.27,
-    "earnings22": 10.38,
-    "edacc": 20.3,
-    "nigerian_en": 19.75,
-    "peoples_speech": 10.58,
-    "sbcsae": 18.84,
-    "svarah": 8.24
-   },
-   "empty": 18,
-   "del_rate": 7.19,
-   "ins_rate": 2.66,
-   "wrong_script": 0,
-   "wrong_script_detail": {}
-  },
   "cohere14": {
    "daily": 21.11,
    "daily_corpora": [
@@ -2081,78 +1765,78 @@
    "wrong_script": 0,
    "wrong_script_detail": {}
   },
-  "pk-unified-beam-en": {
-   "daily": 19.49,
+  "pk-unified-en": {
+   "daily": 20.02,
    "daily_corpora": [
     "chime6",
     "edacc",
     "sbcsae"
    ],
-   "wer": 16.15,
-   "cer": 11.11,
-   "macro_wer": 16.05,
-   "rtf": 0.3097,
+   "wer": 16.1,
+   "cer": 10.87,
+   "macro_wer": 16.28,
+   "rtf": 0.0565,
    "size_mb": 663.0,
-   "load_s": 2.54,
+   "load_s": 1.82,
    "n": 1000,
    "per_corpus": {
     "fleurs": {
-     "wer": 6.16,
-     "cer": 3.09
+     "wer": 5.92,
+     "cer": 3.06
     },
     "ami_ihm": {
-     "wer": 12.88,
-     "cer": 8.39
+     "wer": 13.13,
+     "cer": 8.34
     },
     "chime6": {
-     "wer": 19.16,
-     "cer": 15.2
+     "wer": 17.93,
+     "cer": 13.97
     },
     "covost_en_zh": {
-     "wer": 8.62,
-     "cer": 5.59
+     "wer": 9.36,
+     "cer": 5.69
     },
     "earnings22": {
-     "wer": 19.36,
-     "cer": 14.84
+     "wer": 19.69,
+     "cer": 15.04
     },
     "edacc": {
-     "wer": 23.92,
-     "cer": 19.37
+     "wer": 22.52,
+     "cer": 17.51
     },
     "nigerian_en": {
-     "wer": 21.88,
-     "cer": 14.34
+     "wer": 21.32,
+     "cer": 13.57
     },
     "peoples_speech": {
-     "wer": 13.66,
-     "cer": 9.35
+     "wer": 14.56,
+     "cer": 10.22
     },
     "sbcsae": {
-     "wer": 22.19,
-     "cer": 17.61
+     "wer": 26.69,
+     "cer": 18.99
     },
     "svarah": {
-     "wer": 12.72,
-     "cer": 6.84
+     "wer": 11.65,
+     "cer": 6.48
     }
    },
-   "relaxed_wer": 12.82,
+   "relaxed_wer": 12.83,
    "relaxed_per_corpus": {
-    "fleurs": 3.98,
-    "ami_ihm": 10.8,
-    "chime6": 17.45,
-    "covost_en_zh": 8.27,
-    "earnings22": 10.43,
-    "edacc": 20.8,
-    "nigerian_en": 20.37,
-    "peoples_speech": 10.68,
-    "sbcsae": 20.21,
+    "fleurs": 3.83,
+    "ami_ihm": 10.98,
+    "chime6": 15.92,
+    "covost_en_zh": 8.7,
+    "earnings22": 10.82,
+    "edacc": 19.3,
+    "nigerian_en": 19.75,
+    "peoples_speech": 11.58,
+    "sbcsae": 24.85,
     "svarah": 8.24
    },
-   "empty": 24,
-   "del_rate": 7.59,
-   "ins_rate": 2.65,
+   "empty": 20,
+   "del_rate": 7.12,
+   "ins_rate": 2.72,
    "wrong_script": 0,
    "wrong_script_detail": {}
   },
@@ -3207,18 +2891,18 @@
    "wrong_script_detail": {}
   },
   "voxnexus-en": {
-   "daily": 21.38,
+   "daily": 22.01,
    "daily_corpora": [
     "chime6",
     "edacc",
     "sbcsae"
    ],
-   "wer": 18.03,
-   "cer": 11.54,
-   "macro_wer": 18.61,
-   "rtf": 0.0171,
+   "wer": 18.1,
+   "cer": 11.62,
+   "macro_wer": 18.76,
+   "rtf": 0.0217,
    "size_mb": 31.1,
-   "load_s": 1.1,
+   "load_s": 1.18,
    "n": 1000,
    "per_corpus": {
     "fleurs": {
@@ -3254,15 +2938,15 @@
      "cer": 11.48
     },
     "sbcsae": {
-     "wer": 25.79,
-     "cer": 18.2
+     "wer": 27.29,
+     "cer": 20.5
     },
     "svarah": {
      "wer": 18.16,
      "cer": 11.66
     }
    },
-   "relaxed_wer": 15.01,
+   "relaxed_wer": 15.1,
    "relaxed_per_corpus": {
     "fleurs": 5.54,
     "ami_ihm": 13.73,
@@ -3272,12 +2956,12 @@
     "edacc": 21.26,
     "nigerian_en": 22.06,
     "peoples_speech": 14.34,
-    "sbcsae": 23.89,
+    "sbcsae": 25.8,
     "svarah": 11.55
    },
-   "empty": 15,
-   "del_rate": 7.53,
-   "ins_rate": 2.73,
+   "empty": 21,
+   "del_rate": 7.74,
+   "ins_rate": 2.67,
    "wrong_script": 0,
    "wrong_script_detail": {}
   },
@@ -4829,12 +4513,6 @@
   "parakeet110m-en": {
    "error": "sherpa-onnx 2.0.4 加载失败：FileNotFoundError: parakeet110m-en/*encoder*.onnx"
   },
-  "cohere2-nano": {
-   "error": "模型没有下载/转换成功（看 fetch 日志）"
-  },
-  "cohere2": {
-   "error": "模型没有下载/转换成功（看 fetch 日志）"
-  },
   "sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8": {
    "error": "没有结果"
   },
@@ -4852,46 +4530,6 @@
   }
  },
  "en_conds": {
-  "cohere2-en": {
-   "clean": 13.87,
-   "phone": 20.58,
-   "noisy": 32.94,
-   "noisy_20": 15.48,
-   "noisy_10": 28.2,
-   "noisy_5": 33.53,
-   "noisy_0": 55.77,
-   "rtf": 0.2177
-  },
-  "pk-unified-hw2-en": {
-   "clean": 15.63,
-   "phone": 27.89,
-   "noisy": 41.68,
-   "noisy_20": 21.08,
-   "noisy_10": 35.02,
-   "noisy_5": 45.49,
-   "noisy_0": 66.92,
-   "rtf": 0.3734
-  },
-  "pk-unified-en": {
-   "clean": 15.77,
-   "phone": 27.5,
-   "noisy": 41.18,
-   "noisy_20": 20.39,
-   "noisy_10": 35.53,
-   "noisy_5": 45.43,
-   "noisy_0": 65.18,
-   "rtf": 0.1054
-  },
-  "pk-unified-hw1-en": {
-   "clean": 15.89,
-   "phone": 28.37,
-   "noisy": 41.92,
-   "noisy_20": 20.29,
-   "noisy_10": 35.73,
-   "noisy_5": 45.89,
-   "noisy_0": 67.59,
-   "rtf": 0.4102
-  },
   "cohere14": {
    "clean": 15.98,
    "phone": 27.65,
@@ -4912,15 +4550,15 @@
    "noisy_0": 63.61,
    "rtf": 0.1659
   },
-  "pk-unified-beam-en": {
-   "clean": 16.15,
-   "phone": 28.91,
-   "noisy": 41.95,
-   "noisy_20": 20.59,
+  "pk-unified-en": {
+   "clean": 16.1,
+   "phone": 27.82,
+   "noisy": 41.2,
+   "noisy_20": 20.08,
    "noisy_10": 35.84,
-   "noisy_5": 45.92,
-   "noisy_0": 67.28,
-   "rtf": 0.3011
+   "noisy_5": 45.18,
+   "noisy_0": 65.4,
+   "rtf": 0.0553
   },
   "vnx-beam-th30-en": {
    "clean": 17.01,
@@ -5063,14 +4701,14 @@
    "rtf": 0.0164
   },
   "voxnexus-en": {
-   "clean": 18.03,
-   "phone": 34.51,
-   "noisy": 46.88,
-   "noisy_20": 26.82,
-   "noisy_10": 40.57,
-   "noisy_5": 51.08,
-   "noisy_0": 70.82,
-   "rtf": 0.0168
+   "clean": 18.1,
+   "phone": 34.24,
+   "noisy": 47.12,
+   "noisy_20": 27.03,
+   "noisy_10": 41.11,
+   "noisy_5": 50.94,
+   "noisy_0": 71.05,
+   "rtf": 0.0212
   },
   "qwen3-asr-x": {
    "clean": 18.31,
@@ -5976,9 +5614,9 @@
    "wer": 8.87,
    "cer": 8.87,
    "macro_wer": 9.97,
-   "rtf": 0.0341,
+   "rtf": 0.0436,
    "size_mb": 239.5,
-   "load_s": 0.84,
+   "load_s": 1.03,
    "n": 600,
    "per_corpus": {
     "fleurs": {
@@ -6024,9 +5662,9 @@
    "wer": 8.89,
    "cer": 8.89,
    "macro_wer": 9.85,
-   "rtf": 0.2067,
+   "rtf": 0.4444,
    "size_mb": 984.2,
-   "load_s": 2.31,
+   "load_s": 4.27,
    "n": 600,
    "per_corpus": {
     "fleurs": {
@@ -6669,12 +6307,6 @@
    "wrong_script": 0,
    "wrong_script_detail": {}
   },
-  "cohere2-nano": {
-   "error": "模型没有下载/转换成功（看 fetch 日志）"
-  },
-  "cohere2": {
-   "error": "模型没有下载/转换成功（看 fetch 日志）"
-  },
   "sherpa-onnx-moonshine-tiny-ko-quantized-2026-02-27": {
    "error": "没有结果"
   },
@@ -6694,7 +6326,7 @@
    "noisy_10": 24.31,
    "noisy_5": 41.49,
    "noisy_0": 56.43,
-   "rtf": 0.0339
+   "rtf": 0.0433
   },
   "qwen3-asr": {
    "clean": 8.89,
@@ -6704,7 +6336,7 @@
    "noisy_10": 30.36,
    "noisy_5": 58.17,
    "noisy_0": 67.78,
-   "rtf": 0.1928
+   "rtf": 0.4146
   },
   "app-ko": {
    "clean": 9.25,

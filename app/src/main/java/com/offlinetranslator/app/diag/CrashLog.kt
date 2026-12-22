@@ -54,6 +54,7 @@ object CrashLog {
         }
         if (parts.isEmpty()) return null
         if (parts.none { it.contains("设备：") }) parts += deviceInfo(ctx)
+        LastUsed.previousStep?.let { parts += "上次退出前最后的原生步骤：$it" }
         return parts.joinToString("\n\n")
     }
 
@@ -68,7 +69,8 @@ object CrashLog {
             "App 版本：$ver\n" +
             "翻译计算库：${runCatching { com.offlinetranslator.app.mt.LlamaBridge.backendInfo.ifEmpty { "未加载" } }.getOrDefault("不可用")}\n" +
             "翻译模型：${com.offlinetranslator.app.mt.MtStatus.describe()}\n" +
-            "识别模型（最近一次）：${com.offlinetranslator.app.asr.AsrStatus.describe()}"
+            "识别模型（最近一次）：${com.offlinetranslator.app.asr.AsrStatus.describe()}" +
+            com.offlinetranslator.app.media.CaptionEngine.lastDiag.let { if (it.isEmpty()) "" else "\n实时字幕翻译（最近一句）：$it" }
     }
 
     private val BAD_REASONS = setOf(

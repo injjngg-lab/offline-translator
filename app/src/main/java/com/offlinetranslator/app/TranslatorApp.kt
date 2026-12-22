@@ -35,6 +35,10 @@ class TranslatorApp : Application() {
         controller.onListenStart = { if (settings.backgroundListen) com.offlinetranslator.app.bg.ListenService.start(this) }
         // 清理旧版本下载、现已不用的模型（后台进行，不拖慢启动）
         Thread({ runCatching { models.removeObsoletePacks() } }, "cleanup-models").start()
+        // 拍照翻译留下的照片、已装上的更新安装包（用完就没用，不删会越积越多）
+        Thread({
+            com.offlinetranslator.app.diag.StorageJanitor.runAtStartup(this, com.offlinetranslator.app.update.AppUpdater.installedCode(this))
+        }, "cleanup-cache").start()
         // 翻译术语表（约 300KB JSON），后台加载
         Thread({
             com.offlinetranslator.app.mt.TermGlossary.load(this)
@@ -45,7 +49,10 @@ class TranslatorApp : Application() {
             // 中文同音纠错依赖术语表里的中文说法
             com.offlinetranslator.app.asr.ChineseHomophoneFixer.load(this)
         }, "load-glossary").start()
-        // 看上下文的打分小模型（约 130 MB，下载了才加载；单独一个线程，不拖慢术语表等）
-        Thread({ com.offlinetranslator.app.mt.ContextScorerLoader.loadIfInstalled(this, models) }, "load-context-scorer").start()
+        // 看上下文的打分小模型（约 130 MB，下载了才加载；单独一个线程，不拖慢术语表等）。
+        // D-022：亲密模式两档都不用它，默认不加载（省内存和启动时间）；只有自动档开着时才在启动时加载。手动下载完仍由 DownloadCenter 触发加载。
+        if (com.offlinetranslator.app.model.ModelCatalog.AUTO_INTIMACY_TIER) {
+            Thread({ com.offlinetranslator.app.mt.ContextScorerLoader.loadIfInstalled(this, models) }, "load-context-scorer").start()
+        }
     }
 }

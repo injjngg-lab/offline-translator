@@ -41,7 +41,8 @@ def main():
             src = ROOT / f"tests/asian4/scripts/{lang}.jsonl"
         texts = [r["text"] for r in rows(src)][:60]
         texts += [t.upper() for t in texts[:20]] + [t.lower() for t in texts[:10]]
-        texts += ["<|en|><|NEUTRAL|>HELLO THERE<unk>", "嘘、 そんな した よ 、 OK sure", "  ", "ab"]
+        texts += ["<|en|><|NEUTRAL|>HELLO THERE<unk>", "嘘、 そんな した よ 、 OK sure", "  ", "ab",
+                  "私のdからリアルミルクもどうぞ", "gは2つのみ!", "a型です、OKですか", "iPhoneとx線"]   # 12-22 真机日语单个小写字母
         cleanup += [{"lang": lang, "text": t, "out": ac.cleanup(t, lang)} for t in texts]
     pairs = [("zh", "en"), ("zh", "ja"), ("zh", "vi"), ("zh", "th"), ("en", "ko"), ("ja", "ko"), ("zh", "hi"), ("zh", "ms"), ("en", "ms")]
     codes = ["<|zh|>", "<|en|>", "<|ja|>", "<|ko|>", "<|yue|>", "<|nospeech|>", ""]

@@ -154,6 +154,31 @@ def run_pieces(tr, steps, src, tgt, ctx_n=2):
     return displays, step_ms
 
 
+def miss_counts(steps, src, ctx_n=2):
+    """每一步按 App 做法（TurnWindow.splitOpen + 段/上文缓存）要真翻几段、几个字/词：整轮重识别把前面的段改了字也要重翻"""
+    seen, out = set(), []
+    frozen, prev_committed, pieces = [], 0, []
+    for committed, open_text, _, ids in steps:
+        if len(committed) > prev_committed:
+            frozen += [p for p in pieces if p]
+            prev_committed = len(committed)
+            pieces = []
+        new = [x for x in lb.split_prev(open_text, pieces, src) if x] if pieces and len(ids) > 1 else [open_text.strip()]
+        pieces = new or [open_text.strip()]
+        allu = frozen + pieces
+        n = u_n = 0
+        for i, u in enumerate(allu):
+            if not u:
+                continue
+            ctx = tuple(lb.tail(x, src, 60) for x in allu[max(0, i - ctx_n):i])
+            if (u, ctx) not in seen:
+                seen.add((u, ctx))
+                n += 1
+                u_n += lb.units(u, src)
+        out.append([n, u_n, len([p for p in pieces if p])])
+    return out
+
+
 def run_sents(tr, steps, src, tgt, ctx_n=0):
     """按句（识别结果的句末标点）重译、句子没变就沿用：给不能带上文的 VoxNexus 试——整句翻比半截段落翻更完整"""
     sep = "" if tgt in ("zh", "ja", "th") else " "
@@ -199,7 +224,9 @@ def cmd_run(a):
         lang = st["lang"]
         tgt = "en" if lang == "zh" else "zh"
         audio = load_audio(st)
-        segs = ac.vad_segments(audio, vad_model)
+        seg_ends = []
+        segs = ac.vad_segments(audio, vad_model, lang=lang, ends=seg_ends)
+        seg_times = [e / SR for e in seg_ends]
         if not segs:
             continue
         for pack in ASR_PACKS[lang]:
@@ -227,22 +254,44 @@ def cmd_run(a):
             r["asr"] = {"A0": {"text": a0, "err": lb.err_rate(a0, ref_src, lang), "last_ms": round(seg_out[-1][1])},
                         f"A1-{win}": {"text": a1, "err": lb.err_rate(a1, ref_src, lang), "last_ms": round(steps[-1][2]),
                                   "src_erasure": round(lb.erasure([lb.join_all(c + [o], lang) for c, o, _, _ in steps]), 3)}}
+            for w2 in (int(x) for x in (a.extra_win or "").split(",") if x):
+                if w2 != win:   # 对照别的整轮窗口（D-017L：英语 10 秒行不行）
+                    st2 = lb.window_steps(segs, asr, w2)
+                    t2 = lb.join_all(st2[-1][0] + [st2[-1][1]], lang)
+                    r["asr"][f"A1-{w2}"] = {"text": t2, "err": lb.err_rate(t2, ref_src, lang), "last_ms": round(st2[-1][2]),
+                                            "total_ms": round(sum(x[2] for x in st2))}
+            r["asr"][f"A1-{win}"]["total_ms"] = round(sum(x[2] for x in steps))
             r["mt"] = {}
             runs = {}
-            if mt and pack in ASR_PACKS[lang][: (2 if a.mt_all_packs else 1)]:
-                runs["M0"] = lb.run_m0(mt, seg_texts, lang, tgt)
-                runs["M4p"] = run_pieces(lambda u, c: lb.translate(mt, u, lang, tgt, list(c)), steps, lang, tgt)
-                runs["M4p4"] = run_pieces(lambda u, c: lb.translate4(mt, u, lang, tgt, list(c)), steps, lang, tgt, ctx_n=4)
-            if vnx and f"{lang}-{tgt}" in ("en-zh", "zh-en"):
-                v = lb.vnx_runs(vnx, seg_texts, steps, lang, tgt)
-                runs["V0"] = v["V0"]
-                runs["VP"] = run_pieces(lambda u, c: lb.vnx_chunks(vnx, u, lang, tgt), steps, lang, tgt, ctx_n=0)
-                runs["VS"] = run_sents(lambda u, c: lb.vnx_chunks(vnx, u, lang, tgt), steps, lang, tgt)
-                if mt and "M4p" in runs:
+            if a.asr_only:
+                mt_ = vnx_ = None
+            else:
+                mt_, vnx_ = mt, vnx
+            want = (lambda k: not a.runs or k in a.runs.split(","))   # --runs：只跑这几种（D-018L 排队模拟只要 App 那几种）
+            if mt_ and pack in ASR_PACKS[lang][: (2 if a.mt_all_packs else 1)]:
+                if want("M0"):
+                    runs["M0"] = lb.run_m0(mt, seg_texts, lang, tgt)
+                if want("M4p") or (want("VH") and lang == "zh"):
+                    runs["M4p"] = run_pieces(lambda u, c: lb.translate(mt, u, lang, tgt, list(c)), steps, lang, tgt)
+                if want("M4p4"):
+                    runs["M4p4"] = run_pieces(lambda u, c: lb.translate4(mt, u, lang, tgt, list(c)), steps, lang, tgt, ctx_n=4)
+            if vnx_ and f"{lang}-{tgt}" in ("en-zh", "zh-en"):
+                if want("V0"):
+                    runs["V0"] = lb.vnx_runs(vnx, seg_texts, steps, lang, tgt)["V0"]
+                if want("VP") or want("VH"):
+                    runs["VP"] = run_pieces(lambda u, c: lb.vnx_chunks(vnx, u, lang, tgt), steps, lang, tgt, ctx_n=0)
+                if want("VS"):
+                    runs["VS"] = run_sents(lambda u, c: lb.vnx_chunks(vnx, u, lang, tgt), steps, lang, tgt)
+                if mt and "M4p" in runs and lang == "zh" and want("VH"):   # App LONG_TURN_REFINE_FROM（D-016 COMET 后只留中文说话）
                     # App D-016（Translators.LONG_TURN_REFINE）：同一轮第 1 段没有前文 → VoxNexus；第 2 段起带前 2 段原文 → 混元替换
                     # （草稿也是 VoxNexus 先出，这里只算定稿；和 M4p 同样的 (段, 上文) 命中混元缓存）
                     runs["VH"] = run_pieces(lambda u, c: lb.translate(mt, u, lang, tgt, list(c)) if c else lb.vnx_chunks(vnx, u, lang, tgt),
                                             steps, lang, tgt)
+            # D-018L 排队模拟用：每段交出的时刻、长度，每一步整轮识别和各种翻译的耗时（只算真翻的段）
+            r["timeline"] = {"t": [round(x, 2) for x in seg_times], "dur": [round(len(x) / SR, 2) for x in segs],
+                             "asr_ms": [round(x[2]) for x in steps],
+                             "miss": miss_counts(steps, lang),
+                             "mt_ms": {k: [round(x) for x in ms] for k, (_, ms) in runs.items()}}
             for name, (disp, ms) in runs.items():
                 r["mt"][name] = {"final": disp[-1], "erasure": round(lb.erasure(disp), 3), "last_ms": round(ms[-1]),
                                  "total_ms": round(sum(ms))}
@@ -482,6 +531,9 @@ def main():
     p.add_argument("--models", required=True)
     p.add_argument("--vnx")
     p.add_argument("--packs")
+    p.add_argument("--extra-win", help="另外再算这些整轮窗口秒数的识别（逗号分隔），对照 App 现用窗口")
+    p.add_argument("--asr-only", action="store_true", help="只测识别，不翻译")
+    p.add_argument("--runs", help="只跑这几种翻译做法（逗号分隔，如 VP,VH）；空为全部")
     p.add_argument("--mt-all-packs", action="store_true", help="高质量档识别结果也跑混元的 M0/M4p（默认只跑第一个识别模型）")
     p = sub.add_parser("score")
     p.add_argument("--refs")

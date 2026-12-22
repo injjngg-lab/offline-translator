@@ -1,39 +1,39 @@
 {
  "gold": {
-  "comet": 87.4,
+  "comet": 87.38,
   "n": 100
  },
  "qwen3-asr": {
   "clean": {
-   "comet": 85.15,
+   "comet": 85.23,
    "chrf": 26.5,
    "n": 100
   },
   "phone": {
-   "comet": 77.4,
-   "chrf": 22.8,
+   "comet": 77.46,
+   "chrf": 23.1,
    "n": 100
   },
   "noisy": {
    "comet": 66.44,
-   "chrf": 15.5,
+   "chrf": 15.6,
    "n": 100
   }
  },
  "sv2024-ko": {
   "clean": {
-   "comet": 84.44,
-   "chrf": 26.0,
+   "comet": 84.45,
+   "chrf": 26.1,
    "n": 100
   },
   "phone": {
-   "comet": 77.91,
-   "chrf": 23.2,
+   "comet": 77.62,
+   "chrf": 23.6,
    "n": 100
   },
   "noisy": {
-   "comet": 68.76,
-   "chrf": 17.3,
+   "comet": 69.46,
+   "chrf": 17.6,
    "n": 100
   }
  }

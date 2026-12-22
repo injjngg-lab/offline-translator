@@ -56,6 +56,8 @@ adb shell am instrument -w -r -e class $PKG.CaptureProbeDeviceTest $PKG.test/and
 adb shell am instrument -w -r -e class $PKG.CaptionDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
 # 默认按住说话 + 连续对话（R54，D-001H）：按着时分段照样先译、不念、并进一个气泡，松开才念；短按照旧；连续对话自动判语种、朗读开关
 adb shell am instrument -w -r -e class $PKG.PushToTalkDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
+# 使用流畅度（R66，D-001S）：音量变化不许让对话页整页重组，光圈仍跟着音量变
+adb shell am instrument -w -r -e class $PKG.SmoothnessTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
 # 取回界面截图
 mkdir -p shots
 for f in $(adb shell run-as $PKG ls files/ci/shots 2>/dev/null | tr -d '\r'); do
@@ -72,10 +74,14 @@ adb logcat -d -s OnDeviceTest:I ListenService:I CaptureService:I PlaybackCapture
 } >> device-log.txt
 cat device-log.txt
 grep -q "FAILURES!!!\|INSTRUMENTATION_FAILED\|Process crashed" device-test.txt && exit 1
-[ "$(grep -c "OK (" device-test.txt)" -ge 6 ]
+[ "$(grep -c "OK (" device-test.txt)" -ge 7 ]
 DEVICE_RC=$?
 # 性能基准：结果只供报告（tests/ci/perf_report.py），不影响上面整机测试的结论
 if [ "$DEVICE_RC" -eq 0 ]; then
   ./tests/ci/run_perf_tests.sh || echo "性能基准未完整完成（不影响整机测试结果）"
 fi
+# R66：R8 优化过的发布包装上去冷启动、看会不会闪退（放最后：会卸掉调试包和测试数据）
+./tests/ci/release_smoke.sh | tee release-smoke.txt
+SMOKE_RC=${PIPESTATUS[0]}
+[ "$DEVICE_RC" -eq 0 ] && DEVICE_RC=$SMOKE_RC
 exit $DEVICE_RC

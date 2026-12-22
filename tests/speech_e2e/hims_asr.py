@@ -171,11 +171,13 @@ cand("funasr-nano", ["zh", "ja"], "funasr_nano", "k2:sherpa-onnx-funasr-nano-int
 # Cohere Transcribe（2B，FastConformer 编码 + Transformer 解码，14 语含中英日韩越，Apache-2.0，sherpa 2.0.4 自带接口）
 # 12-21 模型排查线（PR #66）：Cohere Transcribe 2.0（12-07，2B）/2.0 Nano（450M），阿拉伯语测过，中英日韩越没测；
 # 用 sherpa 2.0.4 能读的 v1 接口包（阿拉伯语线同款）。慢，只当高质量档/吵时候选；长段可能截断（阿拉伯线 CohereCap）
+# 权重在外置 .onnx.data 里，文件名要原样下（run 50857303134 漏了 inc，没下成）
 _C2L = ["en", "zh", "ja", "ko", "vi"]
+COH_INC = [r"^(encoder|decoder)[^/]*\.onnx(\.data)?$", r"tokens\.txt$"]
 cand("cohere2", _C2L, "cohere", "hf:sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8", {l: l for l in _C2L},
-     "Cohere Transcribe 2.0（2B int8，sakurasui v1 接口包，Apache-2.0）")
+     "Cohere Transcribe 2.0（2B int8，sakurasui v1 接口包，Apache-2.0）", inc=COH_INC)
 cand("cohere2-nano", _C2L, "cohere", "hf:Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8", {l: l for l in _C2L},
-     "Cohere Transcribe 2.0 Nano（450M int8，Sporer v1 接口包）")
+     "Cohere Transcribe 2.0 Nano（450M int8，Sporer v1 接口包）", inc=COH_INC)
 cand("cohere14", ["en", "zh", "ja", "ko", "vi"], "cohere", "k2:sherpa-onnx-cohere-transcribe-14-lang-int8-2026-04-01",
      {"en": "en", "zh": "zh", "ja": "ja", "ko": "ko", "vi": "vi"}, "Cohere Transcribe 03-2026 int8（2B，14 语，2.6 GB）")
 # D-009L（12-17 17:41 用户问“large-v3 适合这个项目的版本有吗”）：完整 large-v3（1.55B、32 层解码）手机上太慢不测；
@@ -337,6 +339,18 @@ cand("pk-ultra-en", ["en"], "nemo_tdt", "hf:csukuangfj/sherpa-onnx-nemo-parakeet
      "Parakeet Ultra（moondream 在 v3 上继续训，作者说每个集都比原版好，0.6B int8；参照：比标准档慢）", inc=ZIP_INC)
 cand("pk-unified-en", ["en"], "nemo_tdt", "hf:csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming", {"en": "en"},
      "NVIDIA Parakeet Unified 英语 0.6B（非流式用法，int8；参照）", inc=ZIP_INC)
+# D-002E 参照（模型新版排查 12-22）：Cohere Transcribe 2.0（2B，12-07 发布，自报英语 Open ASR 7 集 4.39%，比 03-2026 版好 1.87），
+# App 阿拉伯语已用同一份 sherpa int8；CI 实时率约 0.4，只当高质量档参照
+cand("cohere2-en", ["en"], "cohere", "hf:sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8", {"en": "en"},
+     "Cohere Transcribe 2.0 int8（2B，高质量档参照）", dir="cohere2",
+     inc=[r"^encoder\.onnx(\.data)?$", r"^decoder\.onnx(\.data)?$", r"tokens\.txt$"])
+# D-002E 快项：Unified 加英语成人词热词（束宽 4；包里没 bpe.vocab，用 fake_bpe_vocab 造）。看普通句错误率退多少、成人词听对多少
+cand("pk-unified-beam-en", ["en"], "nemo_tdt", "hf:csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming", {"en": "en"},
+     "Parakeet Unified 0.6B 束宽 4（热词对照）", dir="pk-unified-en", inc=ZIP_INC, beam=4)
+for _s in ("1.0", "2.0"):
+    cand(f"pk-unified-hw{_s[0]}-en", ["en"], "nemo_tdt", "hf:csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming", {"en": "en"},
+         f"Parakeet Unified 0.6B 束宽 4 + 英语成人词热词（每个意思前两个说法，hotwords_score {_s}）",
+         dir="pk-unified-en", inc=ZIP_INC, beam=4, hotwords="adult-core", hw_score=float(_s))
 
 
 # push 触发时用的参数（workflow_dispatch 可以覆盖）：cands 空 = 全部；pack = 测完后打包上传到 release speech-e2e 的候选
@@ -505,6 +519,23 @@ def hotwords_file(spec, d: Path, lang):
     return str(out)
 
 
+def fake_bpe_vocab(d: Path):
+    """sherpa 现成包（如 Parakeet Unified）没带 bpe.vocab，热词切词用不了 → 从 tokens.txt 造一个：每个词元同分 -1，
+    切热词时等于“用最少的词元拼出来”，英语这种空格分词的语言和真 BPE 切法基本一致（D-002E 试热词用）。"""
+    out = d / "bpe.vocab"
+    rows = []
+    for l in (d / "tokens.txt").read_text("utf-8").splitlines():
+        if not l.strip():
+            continue
+        piece = l.rsplit(" ", 1)[0]
+        if piece in ("<blk>", "<blank>"):
+            continue
+        rows.append(f"{piece}\t{0.0 if piece in ('<unk>', '<s>', '</s>') else -1.0}")
+    out.write_text("\n".join(rows) + "\n", encoding="utf-8")
+    print(f"  造 bpe.vocab：{len(rows)} 个词元（同分）", flush=True)
+    return str(out)
+
+
 class Rec:
     """统一接口：decode(wav) -> 文本"""
 
@@ -574,7 +605,7 @@ class Rec:
                 kw = dict(decoding_method="modified_beam_search", max_active_paths=int(o.get("beam") or 4))
                 if o.get("hotwords"):
                     kw.update(hotwords_file=hotwords_file(o["hotwords"], d, lang), hotwords_score=float(o.get("hw_score", 1.5)),
-                              modeling_unit="bpe", bpe_vocab=_f(d, "bpe.vocab"))
+                              modeling_unit="bpe", bpe_vocab=_f(d, "bpe.vocab", required=False) or fake_bpe_vocab(d))
             self.r = so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                           joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
                                                           model_type="nemo_transducer", feature_dim=int(o.get("feat", 80)), **kw)
