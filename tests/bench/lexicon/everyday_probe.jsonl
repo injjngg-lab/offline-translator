@@ -485,3 +485,7 @@
 {"lang": "ar", "text": "مصي زبي يا شرموطتي.", "adult": true}
 {"lang": "ar", "text": "ونيكني من ورا.", "adult": true}
 {"lang": "ar", "text": "إنتي جامدة في السرير.", "adult": true}
+{"lang": "en", "text": "You're such an asshole, leave me alone.", "adult": false, "no": [], "note": "D-022 骂人/身体两可：骂人句，亲密模式开着给 王八蛋 不给 屁眼"}
+{"lang": "en", "text": "Asshole! You forgot my birthday again.", "adult": false, "no": [], "note": "D-022 句首感叹=骂人"}
+{"lang": "en", "text": "He's an asshole to the waiters every time.", "adult": false, "no": [], "note": "D-022 an+词=骂人"}
+{"lang": "en", "text": "You're my bitch tonight.", "adult": false, "no": [], "note": "D-022 my+词=称呼义（小母狗），不是骂人"}

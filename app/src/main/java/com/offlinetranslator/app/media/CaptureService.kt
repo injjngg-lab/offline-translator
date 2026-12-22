@@ -112,11 +112,13 @@ class CaptureService : Service() {
             autoLang = fixed == null,
         )
         e.translateOn = CaptionOverlay.modeOf(this) != CaptionOverlay.MODE_SRC
+        e.eager = CaptionOverlay.eagerOf(this)
         langListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (key == CaptionOverlay.KEY_MODE) {
                 e.translateOn = CaptionOverlay.modeOf(this) != CaptionOverlay.MODE_SRC
                 ov.refreshMode()
             }
+            if (key == CaptionOverlay.KEY_PACE) e.eager = CaptionOverlay.eagerOf(this)
             if (key == CaptionOverlay.KEY_SRC_LANG || key == CaptionOverlay.KEY_DST_LANG) {
                 e.setSource(CaptionLang.fixed(this), controller.settings.partnerLang)
                 e.setTarget(CaptionLang.target(this))
