@@ -474,5 +474,143 @@
    "text": "はい。",
    "out": true
   }
+ ],
+ "min_show": [
+  {
+   "text": "好的",
+   "out": 800
+  },
+  {
+   "text": "好的，我们走吧",
+   "out": 1360
+  },
+  {
+   "text": "真的？",
+   "out": 800
+  },
+  {
+   "text": "四个字啊",
+   "out": 1040
+  },
+  {
+   "text": "五个字的话",
+   "out": 1200
+  },
+  {
+   "text": "Okay.",
+   "out": 800
+  },
+  {
+   "text": "Yeah, sure.",
+   "out": 880
+  },
+  {
+   "text": "Really?",
+   "out": 800
+  },
+  {
+   "text": "I see it now",
+   "out": 940
+  },
+  {
+   "text": "  ",
+   "out": 800
+  },
+  {
+   "text": "ครับ",
+   "out": 880
+  },
+  {
+   "text": "สวัสดีครับ",
+   "out": 1520
+  },
+  {
+   "text": "Dạ vâng",
+   "out": 800
+  },
+  {
+   "text": "Dạ vâng ạ",
+   "out": 820
+  },
+  {
+   "text": "네 맞아요",
+   "out": 1040
+  },
+  {
+   "text": "はい。",
+   "out": 800
+  },
+  {
+   "text": "Uh, I think, um, we should go.",
+   "out": 1600
+  },
+  {
+   "text": "um um okay",
+   "out": 880
+  },
+  {
+   "text": "The drum is loud, hmm.",
+   "out": 1360
+  },
+  {
+   "text": "Ahh well",
+   "out": 820
+  },
+  {
+   "text": "umbrella and uhh",
+   "out": 1240
+  },
+  {
+   "text": "Hmm?",
+   "out": 800
+  },
+  {
+   "text": "嗯，那个我们走吧",
+   "out": 1520
+  },
+  {
+   "text": "Summer humming",
+   "out": 1180
+  },
+  {
+   "text": "我们明天早上八点在酒店门口集合，然后一起坐大巴去机场，记得带好护照和登机牌。",
+   "out": 2000
+  },
+  {
+   "text": "短句",
+   "out": 800
+  },
+  {
+   "text": "Please proceed to gate twelve, the flight to Bangkok is now boarding and the doors will close in ten minutes.",
+   "out": 2000
+  },
+  {
+   "text": "Supercalifragilisticexpialidocious is a very long word indeed",
+   "out": 2000
+  },
+  {
+   "text": "次の駅は新宿です。お出口は左側です。お忘れ物のないようご注意ください。",
+   "out": 2000
+  },
+  {
+   "text": "Chuyến bay đến Hà Nội sẽ cất cánh lúc mười giờ ba mươi phút sáng nay",
+   "out": 2000
+  },
+  {
+   "text": "ผู้โดยสารที่จะเดินทางไปกรุงเทพกรุณาไปที่ประตูหมายเลขสิบสอง",
+   "out": 2000
+  },
+  {
+   "text": "   ",
+   "out": 800
+  },
+  {
+   "text": "ຜູ້ໂດຍສານທີ່ຈະເດີນທາງໄປວຽງຈັນກະລຸນາໄປທີ່ປະຕູເລກສິບສອງ",
+   "out": 2000
+  },
+  {
+   "text": "Where is the gate?",
+   "out": 1240
+  }
  ]
 }

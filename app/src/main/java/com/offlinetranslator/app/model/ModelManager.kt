@@ -153,7 +153,7 @@ class ModelManager(private val context: Context, private val settings: Settings)
         progress(1f)
     }
 
-    private suspend fun downloadWithRetry(
+    internal suspend fun downloadWithRetry(
         urls: List<String>,
         part: File,
         onStatus: (String?) -> Unit,

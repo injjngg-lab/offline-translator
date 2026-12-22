@@ -213,11 +213,20 @@ object ModelCatalog {
      */
     private const val HF_COHERE2 = "https://huggingface.co/sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8/resolve/main/"
     val ASR_AR_COHERE = ModelPack(
-        "asr-ar-cohere2", trKey("语音识别：阿拉伯语（Cohere Transcribe 2.0）"), 2150,
+        "asr-ar-cohere2", trKey("语音识别：阿拉伯语 / 英语抗噪（Cohere Transcribe 2.0）"), 2150,
         listOf("encoder.onnx", "encoder.onnx.data", "decoder.onnx", "decoder.onnx.data", "tokens.txt")
             .map { RemoteFile(HF_COHERE2 + it, false, it) },
         noteZh = trKey("模型许可 Apache-2.0（CohereLabs/cohere-transcribe-2.0，sherpa 格式由 sakurasui 转换）"),
     )
+
+    /**
+     * D-003E 英语：同一份 Cohere Transcribe 2.0（不重复下载，识别时按语言传 language="en"）。
+     * 整链路 d002e-cohere（11313 句，每段 VoxNexus 和 Cohere 都识别）真人 干净/外放/嘈杂：
+     * 全用 Cohere 10.6/17.1/27.1%，30 dB 以上用 VoxNexus 其余 Cohere 13.6/17.7/27.3%（原 Unified 14.3/23.9/36.9%），
+     * 整句漏 外放 6.0→0.5%、嘈杂 12.7→2.3%。hims 1000 句实时率 0.219 vs Unified 0.168（慢约 3 成）。
+     * 标准档吵时、高质量档都用它；没下载时退回 Unified / SenseVoice（[noisyEnPack]）。
+     */
+    val ASR_EN_COHERE: ModelPack get() = ASR_AR_COHERE
 
     /**
      * 老挝语（两档相同）：直接用泰语 Zipformer（[ASR_TH_ZIP]），输出泰文。按“识别后翻译出来对不对”实测（FLEURS 老挝语 20 句，
@@ -259,7 +268,7 @@ object ModelCatalog {
      * 英语标准档识别的选法（用户 12-18：“做成可选的，或者自动切换”，设置里也要手动开关）：
      * AUTO（默认）= 这段录音估出信噪比不低于 [EN_FAST_MIN_SNR_DB] 用 VoxNexus（安静/外放更准更快），更吵或估不出用抗噪模型；
      * FAST = 一律 VoxNexus；SENSEVOICE = 一律抗噪模型（枚举名沿用，设置里存的就是它）。
-     * 抗噪模型 = [ASR_EN_UNIFIED]（D-002E），没下载时退回 SenseVoice（[noisyEnPack]）。高质量档英语不受影响。
+     * 抗噪模型 = [ASR_EN_COHERE]（D-002E），没下载时退回 Unified / SenseVoice（[noisyEnPack]）。高质量档英语不受影响。
      * 和 tests/speech_e2e/app_chain.QUIET_TIER（("en", "standard")）一致。
      */
     enum class EnAsrMode { AUTO, FAST, SENSEVOICE }
@@ -272,6 +281,8 @@ object ModelCatalog {
      * 录音信噪比中位数：干净 42、外放 21、嘈杂 14 dB。按用户 12-21 的取舍（快速档尽量快且准，差距大才牺牲速度）：
      * 外放/嘈杂差 6–7 点归 Unified；安静只差 1.5 点仍用快 4 倍的 VoxNexus。想一律用 Unified 的在设置里选“抗噪模型”。
      */
+    // 抗噪模型再换 Cohere 2.0 后重扫（d002e-cohere）：25/30/35 dB 真人 14.3/18.7/27.9、13.6/17.7/27.3、13.2/17.2/27.3，
+    // 30 dB 起差别都在 1 点内，仍取 30（安静时 VoxNexus 快得多）。
     const val EN_FAST_MIN_SNR_DB = 30.0
 
     /** D-001E：VoxNexus 英语束搜索的束宽（tests/speech_e2e/app_chain.py EN_VNX_BEAM 同值） */
@@ -284,9 +295,12 @@ object ModelCatalog {
         EnAsrMode.AUTO -> snr != null && snr >= EN_FAST_MIN_SNR_DB
     }
 
-    /** 英语标准档很吵时用的模型：Parakeet Unified 装好了就用它，否则 SenseVoice 兜底 */
-    fun noisyEnPack(installed: (ModelPack) -> Boolean): ModelPack =
-        if (installed(ASR_EN_UNIFIED)) ASR_EN_UNIFIED else ASR_SENSEVOICE
+    /** 英语标准档很吵时用的模型：Cohere 2.0 装好了就用它（D-002E），其次旧版下载过的 Parakeet Unified，否则 SenseVoice 兜底 */
+    fun noisyEnPack(installed: (ModelPack) -> Boolean): ModelPack = when {
+        installed(ASR_EN_COHERE) -> ASR_EN_COHERE
+        installed(ASR_EN_UNIFIED) -> ASR_EN_UNIFIED
+        else -> ASR_SENSEVOICE
+    }
 
     /** 这种语言安静时改用的识别模型；没有就 null */
     fun quietAsrPackFor(lang: Lang): ModelPack? = if (lang == Lang.LO) ASR_LO_QUIET else null
@@ -435,10 +449,14 @@ object ModelCatalog {
 
     /**
      * VoxNexus 翻译小模型用于哪些方向（“源-目标”）：和现用 1.8B 带上文比不低于 0.5 分的（见 [MT_VNX]）。
+     * 日/韩↔中（D-007H，用户 12-22 快速档日语长段“太慢了”）：大规模翻译测试集固定子集（tests/mt_big，每方向普通 250 句，
+     * 同机 4 线程，报告 test-records/mt-big/rep-vnx-jako.md）普通句 chrF 小模型成人微调版 / 1.8B：日→中 13.3/13.6、韩→中 17.3/15.6、
+     * 中→日 17.2/17.1、中→韩 17.4/17.4，每句 66–76 ms 对 585–903 ms（快 8–13 倍）→ 普通句交给它；
+     * 成人句它明显差（日→中 must 合格 63.8% 对 71.1%、中→日 54.0% 对 64.4%），不进 [VNX_ADULT_DIRECTIONS]，照旧混元。
      * 阿拉伯语（D-001A，mt-fleurs ar1，口语对话 95 句 COMET，裸跑同机）：中→阿 81.38 vs 1.8B 带上文 80.38、每句 0.17 vs 1.66 秒；
      * 阿→中 84.03 vs 83.77、0.14 vs 1.53 秒 → 两个方向都给它（成人语境照旧混元，它在亲密台词阿→中低 1.8 分）。
      */
-    val VNX_DIRECTIONS = setOf("en-zh", "zh-en", "zh-th", "vi-zh", "zh-ar", "ar-zh")
+    val VNX_DIRECTIONS = setOf("en-zh", "zh-en", "zh-th", "vi-zh", "zh-ar", "ar-zh", "ja-zh", "zh-ja", "ko-zh", "zh-ko")
 
     /** 这组语言额外要下载的专用翻译模型：有老挝语/印地语时加 MiLMMT；有 VoxNexus 能翻的方向时加它 */
     fun mtExtraPacksFor(langs: Collection<Lang>): List<ModelPack> = buildList {
@@ -541,7 +559,7 @@ object ModelCatalog {
     /**
      * 按档位选识别模型（按 FLEURS 真人录音实测结果）：
      * - STANDARD：中/韩 = SenseVoice，英 = VoxNexus 24M（D-010L），日 = HAAS 日语，越南语 = Zipformer 30M，泰语 = Zipformer 泰语；
-     * - HIGH：中 = Qwen3-ASR（安静时 SenseVoice，D-011L），韩 = SenseVoice，英 = Parakeet Unified 0.6B（D-002E，标准档吵时也用它），日、越南语、泰语同标准档。
+     * - HIGH：中 = Qwen3-ASR（安静时 SenseVoice，D-011L），韩 = SenseVoice，英 = Cohere Transcribe 2.0（D-002E，标准档吵时也用它；原 Parakeet Unified），日、越南语、泰语同标准档。
      * - 阿拉伯语两档都用 Cohere Transcribe 2.0（[ASR_AR_COHERE]）。
      * 韩语 2026-12-15 从 Moonshine tiny 改成 SenseVoice（整链路测试真人录音：干净 8.8% vs 9.2%，手机外放 19.9% vs 60.5%，
      * 真实噪声 31.3% vs 68.0%；连说 4 句的长段 9.5% vs 11.3%，没有整句漏。Moonshine 一有底噪就大量乱出字）。
@@ -562,7 +580,7 @@ object ModelCatalog {
         }
         QualityTier.HIGH -> when (lang) {
             Lang.ZH -> ASR_KO_QWEN3
-            Lang.EN -> ASR_EN_UNIFIED
+            Lang.EN -> ASR_EN_COHERE
             Lang.JA -> ASR_JA_HAAS15
             Lang.KO -> ASR_SENSEVOICE
             Lang.VI -> ASR_VI
@@ -582,7 +600,7 @@ object ModelCatalog {
     fun asrPacksFor(langs: Collection<Lang>, tier: QualityTier): List<ModelPack> {
         val list = linkedSetOf<ModelPack>()
         langs.forEach { list += asrPackFor(it, tier); quietAsrPackFor(it)?.let { q -> list += q } }
-        if (Lang.EN in langs) list += ASR_EN_UNIFIED   // 标准档吵时 / 高质量档都用它（D-002E）
+        if (Lang.EN in langs) list += ASR_EN_COHERE   // 标准档吵时 / 高质量档都用它（D-002E，原 Parakeet Unified）
         if (langs.any { it in SENSEVOICE_LANGS }) list += ASR_SENSEVOICE
         if (langs.any { it in WHISPER_LID_LANGS } || needsWhisperAssist(langs)) list += LID_WHISPER
         return list.toList()
