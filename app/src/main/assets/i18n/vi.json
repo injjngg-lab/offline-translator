@@ -708,7 +708,6 @@
  "复制结果": "Sao chép kết quả",
  "复制后发给我们：能录的软件实时字幕直接可用；禁止被录的，字幕会改用“外放 + 麦克风”。": "Sao chép rồi gửi cho chúng tôi: ứng dụng ghi được thì dùng được phụ đề trực tiếp ngay; ứng dụng chặn ghi thì phụ đề sẽ chuyển sang “loa ngoài + micrô”.",
  "为视频、歌曲、语音消息实时字幕做准备：逐个试抖音、B站、网易云、微信语音等能不能录到声音": "Chuẩn bị cho phụ đề trực tiếp của video, bài hát, tin nhắn thoại: thử lần lượt Douyin, Bilibili, NetEase Cloud Music, tin nhắn thoại WeChat… có ghi được âm thanh không",
- "安静时用快速模型（VoxNexus），很吵时换抗噪模型（Cohere）": "Yên tĩnh thì dùng mô hình nhanh (VoxNexus), rất ồn thì đổi sang mô hình chống ồn (Cohere)",
  "一律用 VoxNexus：最快，安静时够准": "Luôn dùng VoxNexus: nhanh nhất, đủ chính xác khi yên tĩnh",
  "一律用 Cohere 抗噪模型：外放、嘈杂时更准，慢一些": "Luôn dùng Cohere: chính xác hơn khi phát loa ngoài hoặc ồn ào, chậm hơn một chút",
  "语音识别：英语 · 抗噪（NVIDIA Parakeet Unified 0.6B）": "Nhận dạng giọng nói: tiếng Anh · Chống ồn (NVIDIA Parakeet Unified 0.6B)",
