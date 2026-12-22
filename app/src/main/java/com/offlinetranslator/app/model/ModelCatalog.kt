@@ -136,6 +136,22 @@ object ModelCatalog {
         noteZh = trKey("模型许可 Apache-2.0"),
     )
 
+    /**
+     * 日语（两档，D-013L 12-21）：HAAS 日语 v1.5（third-intelligence/Haas-ja-v1.5，629M，FastConformer + TDT；
+     * 第三方 sakurasui 转成 sherpa int8，转存 model-mirror）。真人日常口语同集（hims run 50854088788）比 v1.0：
+     * 日常 21.4→20.2%、安静 19.4→18.3%、外放 31.8→25.5%、嘈杂 43.9→37.1%，实时率 0.084→0.040（快一倍）。
+     * 特征是 128 维梅尔（[NEMO_FEAT128]），加载时要设 featureDim。
+     */
+    val ASR_JA_HAAS15 = ModelPack(
+        "asr-ja-haas15", trKey("语音识别：日语（HAAS 日语 v1.5）"), 870,
+        listOf(RemoteFile(RELEASE_MIRROR_BASE + "sherpa-onnx-nemo-haas-ja-v1.5-int8.tar.bz2", true,
+            "sherpa-onnx-nemo-haas-ja-v1.5-int8.tar.bz2")),
+        noteZh = trKey("模型许可 Apache-2.0"),
+    )
+
+    /** 用 128 维梅尔特征的识别包（sherpa 默认 80） */
+    val NEMO_FEAT128 = setOf("asr-ja-haas15")
+
     /** 识别模型的加载方式（对应 sherpa-onnx OfflineModelConfig 里不同的子配置） */
     /**
      * Qwen3-ASR 0.6B（int8）。原先给韩语高质量档（12-15 改回 SenseVoice），D-011L 起给普通话高质量档：
@@ -303,7 +319,7 @@ object ModelCatalog {
 
     fun asrKind(pack: ModelPack): AsrKind = when (pack.id) {
         ASR_SENSEVOICE.id -> AsrKind.SENSE_VOICE
-        ASR_EN_PARAKEET_06B.id, ASR_EN_UNIFIED.id, ASR_JA_HAAS.id -> AsrKind.NEMO_TRANSDUCER
+        ASR_EN_PARAKEET_06B.id, ASR_EN_UNIFIED.id, ASR_JA_HAAS.id, ASR_JA_HAAS15.id -> AsrKind.NEMO_TRANSDUCER
         ASR_VI.id, ASR_TH_ZIP.id, ASR_EN_VNX.id -> AsrKind.ZIPFORMER_TRANSDUCER
         ASR_TH.id, ASR_HI.id -> AsrKind.NEMO_CTC
         ASR_KO_QWEN3.id -> AsrKind.QWEN3_ASR
@@ -554,7 +570,7 @@ object ModelCatalog {
         QualityTier.STANDARD -> when (lang) {
             Lang.ZH -> ASR_SENSEVOICE
             Lang.EN -> ASR_EN_VNX
-            Lang.JA -> ASR_JA_HAAS
+            Lang.JA -> ASR_JA_HAAS15
             Lang.KO -> ASR_SENSEVOICE
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
@@ -566,7 +582,7 @@ object ModelCatalog {
         QualityTier.HIGH -> when (lang) {
             Lang.ZH -> ASR_KO_QWEN3
             Lang.EN -> ASR_EN_UNIFIED
-            Lang.JA -> ASR_JA_HAAS
+            Lang.JA -> ASR_JA_HAAS15
             Lang.KO -> ASR_SENSEVOICE
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
@@ -624,7 +640,8 @@ object ModelCatalog {
     val OBSOLETE_MT_FILES = setOf("hy-mt2-1.8b.gguf", "hy-mt2-7b.gguf")
 
     val OBSOLETE_PACK_IDS = listOf("tts-kokoro-zh", "asr-vi", "asr-en-parakeet-110m", "asr-zh-firered", "asr-ja-parakeet", "asr-ko-moonshine",
-        "asr-en-parakeet-0.6b")   // D-002E：高质量档英语 Parakeet TDT 0.6B v2 换成 Parakeet Unified 0.6B
+        "asr-en-parakeet-0.6b",   // D-002E：高质量档英语 Parakeet TDT 0.6B v2 换成 Parakeet Unified 0.6B
+        "asr-ja-haas")            // D-013L：日语 HAAS v1.0 换成 v1.5
 
     fun packsFor(langs: Collection<Lang>, mtUrl: String): List<ModelPack> =
         packsFor(langs, mtUrl, QualityTier.STANDARD)

@@ -57,6 +57,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Fullscreen
@@ -167,6 +168,7 @@ fun ConversationScreen(
     launch: com.offlinetranslator.app.launch.LaunchAction? = null,
     onLaunchConsumed: () -> Unit = {},
     onOpenFile: () -> Unit = {},
+    onOpenCaption: () -> Unit = {},
 ) {
     val state by controller.state.collectAsState()
     var myLang by remember { mutableStateOf(controller.settings.myLang) }
@@ -318,6 +320,7 @@ fun ConversationScreen(
             onOpenSettings = onOpenSettings,
             onOpenHistory = onOpenHistory,
             onOpenPhoto = onOpenPhoto,
+            onOpenCaption = onOpenCaption,
         )
     }
 
@@ -533,6 +536,7 @@ private fun ControlBar(
     onOpenSettings: () -> Unit,
     onOpenHistory: () -> Unit = {},
     onOpenPhoto: () -> Unit = {},
+    onOpenCaption: () -> Unit = {},
 ) {
     var menu by remember { mutableStateOf(false) }
     val compact = LocalConfiguration.current.screenWidthDp < 400
@@ -594,6 +598,8 @@ private fun ControlBar(
                     onClick = { menu = false; onSummary() })
                 DropdownMenuItem(text = { Text(tr("翻译录音/视频")) }, leadingIcon = { Icon(Icons.Filled.AudioFile, null) },
                     onClick = { menu = false; onOpenFile() })
+                DropdownMenuItem(text = { Text(tr("视频/歌曲实时字幕")) }, leadingIcon = { Icon(Icons.Filled.Subtitles, null) },
+                    onClick = { menu = false; onOpenCaption() })
                 DropdownMenuItem(text = { Text(tr("模型管理")) }, leadingIcon = { Icon(Icons.Filled.Download, null) },
                     onClick = { menu = false; onOpenModels() })
                 DropdownMenuItem(text = { Text(tr("设置")) }, leadingIcon = { Icon(Icons.Filled.Settings, null) },

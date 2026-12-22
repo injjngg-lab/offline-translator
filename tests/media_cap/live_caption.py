@@ -128,3 +128,39 @@ def layout(text, lang, max_cols, max_lines=MAX_LINES):
     if cur.strip():
         lines.append(cur.rstrip())
     return lines[-max_lines:]
+
+
+_FILLERS = re.compile(r"(?i)(^|[\s,.;!?])(?:uh+|um+|uhm+|erm+|hmm+|mm+|ah+)(?=[\s,.;!?]|$)[,.]?")
+
+
+def drop_fillers(text, lang):
+    """英语口头填充词（uh、um、hmm…）不上字幕（App LiveCaption.dropFillers）"""
+    if lang != "en":
+        return text
+    t = text
+    for _ in range(3):
+        t = _FILLERS.sub(lambda m: m.group(1), t)
+    t = re.sub(r"\s{2,}", " ", t)
+    t = re.sub(r"^[\s,.]+", "", t).strip()
+    return t if any(c.isalnum() for c in t) else ""
+
+
+def is_fragment(text, lang):
+    """定稿太碎（中日泰老 ≤4 字、其他 ≤2 词），且不是问句：先不单独成行，并到下一句前面（App LiveCaption.isFragment）"""
+    t = (text or "").strip()
+    if not t or t[-1] in "?？":
+        return False
+    n = sum(1 for x in tokens(t, lang) if key(x))
+    return 0 < n <= (4 if lang in CHAR_LANGS else 2)
+
+
+def min_show_ms(text):
+    """一句字幕至少留在屏幕上多久（毫秒）：中日韩泰老每字约 0.16 秒、其他每字母约 0.06 秒，加 0.4 秒反应，
+    限在 0.8–2 秒（App LiveCaption.minShowMs）"""
+    ms = 400.0
+    for c in text or "":
+        if c.isspace() or not (c.isalpha() or unicodedata.category(c) == "Nd"):
+            continue
+        wide = unicodedata.east_asian_width(c) in ("W", "F") or 0x0E00 <= ord(c) <= 0x0EFF
+        ms += 160.0 if wide else 60.0
+    return int(min(2000.0, max(800.0, ms)))

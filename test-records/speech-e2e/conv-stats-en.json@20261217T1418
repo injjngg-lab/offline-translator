@@ -1,0 +1,28 @@
+{
+ "lang": "en",
+ "total": 900,
+ "hours": 0.45,
+ "voices": 0,
+ "voice_genders": {},
+ "errors": {},
+ "corpora": {
+  "sbcsae": {
+   "n": 900,
+   "minutes": 26.9,
+   "styles": {
+    "conversational": 900
+   },
+   "speakers": 102,
+   "genders": {
+    "?": 900
+   },
+   "accents": 0,
+   "with_zh": 0,
+   "with_en": 0
+  }
+ },
+ "notes": {
+  "fleurs": "google/fleurs — FLEURS 测试集全部（朗读，跨语言平行，带中/英参考译文）",
+  "sbcsae": "dklement/SBCSAE — Santa Barbara 美式英语日常口语（家里/电话/饭桌真实对话，按 STM 分句）"
+ }
+}

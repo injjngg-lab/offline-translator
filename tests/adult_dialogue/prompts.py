@@ -157,9 +157,15 @@ def vnx_plain(out, src_lang, tgt_lang, adult):
     return _DADDY.sub(lambda m: "Dad" if m.group(0)[0] == "D" else "dad", out)
 
 
+_STUCK = re.compile(r"(.{1,4}?)\1{11,}", re.S)
+
+
 def unusable(out, src):
     """译文不能用：空的、和原文一样，或只有对话模板记号/零宽字符（App: OfflineTranslator.unusable，老挝语专用模型这样时换混元重翻）"""
     if not out.strip() or out.strip() == src.strip():
+        return True
+    # R60：一小段（1–4 字符）连着重复 12 遍以上的“卡带”译文（原文没有这种重复时）
+    if _STUCK.search(out) and not _STUCK.search(src):
         return True
     if "<｜hy_" in out or "<start_of_turn>" in out or "<end_of_turn>" in out:
         return True

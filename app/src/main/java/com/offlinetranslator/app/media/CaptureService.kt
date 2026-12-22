@@ -22,8 +22,13 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.offlinetranslator.app.R
 import com.offlinetranslator.app.core.CaptureProbe
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 
 /**
  * 内录前台服务（R55 实时字幕，V0：先用来做“检测其他软件能不能被录”；V1 字幕复用同一个服务）。
@@ -41,6 +46,13 @@ class CaptureService : Service() {
     private val main = Handler(Looper.getMainLooper())
     private var frame = ShortArray(CaptureProbe.FRAME_MS * 16)
     private var frameFill = 0
+    /** 字幕模式（V1）：引擎 + 悬浮窗；检测模式下都是 null */
+    @Volatile private var engine: CaptionEngine? = null
+    private var overlay: CaptionOverlay? = null
+    private var uiScope: CoroutineScope? = null
+    /** 字幕开着时用户换“视频里说的语言” */
+    private var langListener: android.content.SharedPreferences.OnSharedPreferenceChangeListener? = null
+    private var captionMode = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -50,6 +62,7 @@ class CaptureService : Service() {
         @Suppress("DEPRECATION")
         val data = intent?.getParcelableExtra<Intent>(EXTRA_DATA)
         if (projection != null) return START_NOT_STICKY // 已在抓
+        captionMode = intent?.getBooleanExtra(EXTRA_CAPTION, false) == true
         if (code != Activity.RESULT_OK || data == null || !PlaybackCapture.supported) {
             fail(tr("没有得到录制许可")); return START_NOT_STICKY
         }
@@ -71,15 +84,65 @@ class CaptureService : Service() {
         val excludeSelf = intent.getBooleanExtra(EXTRA_EXCLUDE_SELF, false)
         val c = PlaybackCapture(p, excludeSelf) { pcm, n -> onPcm(pcm, n) }
         if (!c.start()) { fail(tr("系统不让内录（格式不支持或被拒绝）")); return START_NOT_STICKY }
+        if (captionMode && !startCaption()) { c.stop(); return START_NOT_STICKY }
         capture = c
-        _state.value = _state.value.copy(active = true, error = null, sourceRate = c.sourceRate)
+        _state.value = _state.value.copy(active = true, captioning = captionMode, error = null, sourceRate = c.sourceRate)
         Log.i(TAG, "内录服务已启动")
         return START_NOT_STICKY
+    }
+
+    /** 字幕模式：建引擎、显示悬浮窗；缺模型或悬浮窗权限就报错退出 */
+    private fun startCaption(): Boolean {
+        val app = application as? com.offlinetranslator.app.TranslatorApp
+        val controller = app?.controller
+        val vad = controller?.vadModelPath()
+        if (controller == null || vad == null) { fail(tr("请先到“模型管理”下载说话检测和识别模型")); return false }
+        // 翻译模型没下（也没开联网增强）：字幕只能出原文，先说清楚
+        if (!controller.canTranslateOffline() && !controller.settings.onlineEnabled) {
+            main.post { android.widget.Toast.makeText(this, tr("翻译模型还没下载，字幕只能显示原文：请到“模型管理”下载"), android.widget.Toast.LENGTH_LONG).show() }
+        }
+        // 先把识别、翻译模型加载并预热好：第一句不用再等加载（不然开头几句排队，译文迟迟不出）
+        controller.warmUp()
+        val ov = CaptionOverlay(this) { stopAll(tr("用户关掉了字幕")) }
+        if (!ov.show()) { fail(tr("没有“显示在其他应用上层”的权限")); return false }
+        // 视频里说的语言：默认自动（对方语言和我的语言之间每句判断），也可以指定（CaptionLang）
+        val fixed = CaptionLang.fixed(this)
+        val e = CaptionEngine(
+            controller, vad, spoken = fixed ?: controller.settings.partnerLang, target = CaptionLang.target(this),
+            autoLang = fixed == null,
+        )
+        e.translateOn = CaptionOverlay.modeOf(this) != CaptionOverlay.MODE_SRC
+        langListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == CaptionOverlay.KEY_MODE) {
+                e.translateOn = CaptionOverlay.modeOf(this) != CaptionOverlay.MODE_SRC
+                ov.refreshMode()
+            }
+            if (key == CaptionOverlay.KEY_SRC_LANG || key == CaptionOverlay.KEY_DST_LANG) {
+                e.setSource(CaptionLang.fixed(this), controller.settings.partnerLang)
+                e.setTarget(CaptionLang.target(this))
+                ov.refreshLang()
+            }
+        }.also { getSharedPreferences(CaptionOverlay.PREFS, MODE_PRIVATE).registerOnSharedPreferenceChangeListener(it) }
+        val sc = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+        sc.launch { e.view.collect { ov.render(it); _captionView.value = it } }
+        engine = e; overlay = ov; uiScope = sc
+        runCatching { getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, build(tr("实时字幕中：{0} → {1}", CaptionLang.label(this), CaptionLang.target(this).label))) }
+        Log.i(TAG, "字幕模式已启动 ${controller.settings.partnerLang} → ${controller.settings.myLang}")
+        return true
+    }
+
+    private fun stopCaption() {
+        langListener?.let { getSharedPreferences(CaptionOverlay.PREFS, MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(it) }
+        langListener = null
+        uiScope?.cancel(); uiScope = null
+        overlay?.hide(); overlay = null
+        engine?.close(); engine = null
     }
 
     /** 录音线程回调：攒满一帧（100 毫秒）算一次音量 */
     private fun onPcm(pcm: ShortArray, n: Int) {
         Ring.write(pcm, n)
+        engine?.feed(pcm, n)
         var i = 0
         while (i < n) {
             val take = minOf(n - i, frame.size - frameFill)
@@ -103,7 +166,7 @@ class CaptureService : Service() {
         val v = j?.verdict()
         _state.value = s.copy(levelDb = db, playing = playing, verdict = v ?: CaptureProbe.Verdict.UNTESTED,
             heardMs = j?.heardMs ?: 0, playingMs = j?.playingMs ?: 0, firstHeardAtMs = j?.firstHeardAtMs ?: -1)
-        if (v != lastNoticeVerdict) {
+        if (!captionMode && v != lastNoticeVerdict) {
             lastNoticeVerdict = v
             val app = s.app
             val text = if (app == null) tr("内录中：返回本应用选择要检测的软件") else tr("正在检测：{0} · {1}", tr(app), v?.label?.let { tr(it) } ?: "")
@@ -123,7 +186,7 @@ class CaptureService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_listen)
-            .setContentTitle(tr("正在录制其他软件的声音"))
+            .setContentTitle(if (captionMode) tr("实时字幕") else tr("正在录制其他软件的声音"))
             .setContentText(text)
             .setOngoing(true).setOnlyAlertOnce(true).setSilent(true).setShowWhen(false)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
@@ -146,23 +209,27 @@ class CaptureService : Service() {
     private fun stopAll(why: String?) {
         if (why != null) Log.i(TAG, "内录结束：$why")
         capture?.stop(); capture = null
+        stopCaption()
         runCatching { projection?.stop() }; projection = null
         finishProbe()
-        _state.value = _state.value.copy(active = false, app = null, error = why?.takeIf { it in systemReasons() } ?: _state.value.error)
+        _state.value = _state.value.copy(active = false, captioning = false, app = null, error = why?.takeIf { it in systemReasons() } ?: _state.value.error)
         runCatching { ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE) }
         stopSelf()
     }
 
     override fun onDestroy() {
         capture?.stop(); capture = null
+        stopCaption()
         runCatching { projection?.stop() }; projection = null
-        _state.value = _state.value.copy(active = false)
+        _state.value = _state.value.copy(active = false, captioning = false)
         super.onDestroy()
     }
 
     /** 检测页看的状态 */
     data class State(
         val active: Boolean = false,
+        /** 字幕模式在跑（V1） */
+        val captioning: Boolean = false,
         val app: String? = null,
         val levelDb: Double = -120.0,
         val playing: Boolean = false,
@@ -198,9 +265,14 @@ class CaptureService : Service() {
         const val EXTRA_CODE = "code"
         const val EXTRA_DATA = "data"
         const val EXTRA_EXCLUDE_SELF = "excludeSelf"
+        const val EXTRA_CAPTION = "caption"
 
         private val _state = MutableStateFlow(State())
         val state: StateFlow<State> = _state
+
+        private val _captionView = MutableStateFlow(CaptionEngine.View())
+        /** 字幕当前显示的内容（整机测试核对用） */
+        val captionView: StateFlow<CaptionEngine.View> = _captionView
 
         private var judge: CaptureProbe.Judge? = null
         private const val PREFS = "capture-probe"
