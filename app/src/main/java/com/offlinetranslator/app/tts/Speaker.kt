@@ -428,6 +428,7 @@ class Speaker(
                 ),
             )
         }
+        com.offlinetranslator.app.diag.LastUsed.step("加载朗读模型 ${pack.id}", sync = true)
         val tts = OfflineTts(assetManager = null, config = cfg)
         engines[pack.id] = tts
         return tts

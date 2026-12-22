@@ -123,6 +123,7 @@ class AudioCapture(private val vadModelPath: String) {
             sampleRate = SAMPLE_RATE,
             numThreads = 1,
         )
+        com.offlinetranslator.app.diag.LastUsed.step("加载说话检测（silero）", sync = true)
         return Vad(assetManager = null, config = cfg)
     }
 
