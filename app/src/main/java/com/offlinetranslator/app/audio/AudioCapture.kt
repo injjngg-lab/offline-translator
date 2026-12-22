@@ -75,7 +75,7 @@ class AudioCapture(private val vadModelPath: String) {
 
         /**
          * 供自动化测试使用：不开麦克风，改从这里按真实速度读录音（每次一窗），说话检测、切段、提前识别、草稿整条链路照常走。
-         * 用来在模拟器上证明“随着说话一直在出字”（RW13）。平时是 null。
+         * 用来在模拟器上证明“随着说话一直在出字”（RW14）。平时是 null。
          */
         @Volatile
         var testFeed: ((ShortArray, Int) -> Int)? = null

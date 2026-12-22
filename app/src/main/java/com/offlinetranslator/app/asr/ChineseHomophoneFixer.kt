@@ -124,6 +124,8 @@ class ChineseHomophoneFixer(
             "(?<![手腿脚头舌往向里外出])[伸申]一点" to "深一点",
             "再[伸申身]点" to "再深点",
             "[稀西]蛋蛋" to "吸蛋蛋",
+            // 用户 12-22 真机截图：淫水 识别成 烟水（后面跟着流/出来才改）
+            "烟水(?=都?(?:流|出来|好多|这么多|真多))" to "淫水",
         )
         private val CTX_RE = CTX_FIXES.map { Regex(it.first) to it.second }
 

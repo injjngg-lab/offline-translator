@@ -142,6 +142,7 @@ fun SettingsScreen(
     var enAsrMenu by remember { mutableStateOf(false) }
     var uiLangMenu by remember { mutableStateOf(false) }
     var useContext by remember { mutableStateOf(s.translateWithContext) }
+    var preferFastMt by remember { mutableStateOf(s.preferFastMt) }
     var showTiming by remember { mutableStateOf(s.showTiming) }
     var continueNotice by remember { mutableStateOf(s.continueNotice) }
     val notifyPermission = androidx.activity.compose.rememberLauncherForActivityResult(
@@ -204,6 +205,7 @@ fun SettingsScreen(
         s.fastShortInHigh = fastShort
         s.enAsrMode = enAsr
         s.translateWithContext = useContext
+        s.preferFastMt = preferFastMt
         s.showTiming = showTiming
         s.continueNotice = continueNotice
         s.earlyAsr = earlyAsr
@@ -690,6 +692,15 @@ fun SettingsScreen(
                     icon = Icons.Outlined.Speed,
                     checked = fastShort,
                     onCheckedChange = { fastShort = it },
+                )
+                RowDivider()
+                SwitchRow(
+                    title = tr("翻译优先速度（快模型）"),
+                    subtitle = if (preferFastMt) tr("中译英也用小模型，每句快约 0.7 秒；但地名人名可能译错，亲密对话偶尔弄错谁对谁")
+                    else tr("每个方向自动用最准的模型（推荐）"),
+                    icon = Icons.Outlined.Speed,
+                    checked = preferFastMt,
+                    onCheckedChange = { preferFastMt = it },
                 )
                 RowDivider()
                 SwitchRow(

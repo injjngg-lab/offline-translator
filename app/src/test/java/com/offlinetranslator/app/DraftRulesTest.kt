@@ -7,7 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** RW13 回放：长段话第二段起也要边说边出（用户 12-22 真机“下一段很长一段话它要等说完才显示”） */
+/** RW14 回放：长段话第二段起也要边说边出（用户 12-22 真机“下一段很长一段话它要等说完才显示”） */
 class DraftRulesTest {
     @Test
     fun busyPipelineDoesNotBlockDraft() {
