@@ -40,6 +40,24 @@
 - 卡点与续做位置：基线配置文件（Baseline Profile）需要在模拟器上生成，放下一轮。
 
 ---
+## D-001X 2026-12-22 · 紧急修复：0.1.0-8078e25 真机原生闪退（libonnxruntime SIGSEGV）→ 英语先退回 Parakeet Unified，不再用 Cohere 2.0（紧急修复 8078e25 启动闪退 / claude/project-thread-kwr5sq）
+- 对应要求：R18★ 包与宣布一致、“不随意中断”。用户原话：真机（Xiaomi 24122RKC7C，Android 17）装 0.1.0-8078e25 后“原生库崩溃（信号/状态 11）……调用栈含 libonnxruntime.so”，“紧急修复”。
+- 通过条件：
+  1. 270122d→8078e25 之间唯一碰到识别底层库（onnxruntime）的 App 改动（PR #74：英语吵时 / 高质量档换 Cohere Transcribe 2.0，进对话页预热时会加载 2.2 GB 的 Cohere）在 App 里关掉：英语的识别路由、预热、下载清单都回到 270122d（Parakeet Unified / SenseVoice）。
+  2. Cohere 在 App 里从没在任何真机或模拟器跑过（2.2 GB 不进 CI）；云端 x86 用同版 sherpa-onnx 2.0.4 加载并解静音（en/ar）不崩，arm64 上另开工作流验证后再决定是否换回（开关 ModelCatalog.EN_USE_COHERE）。
+  3. 阿拉伯语不变（仍 Cohere）。
+- 必须过的门禁：G-unit、G-apk（check_gates.py）。
+- 证据：PR #80 合入主开发分支 8fd1a38，「打包与测试」run 50983831454 全部 success（https://github.com/injjngg-lab/offline-translator/actions/runs/50983831454）：
+  - G-unit：编译安装包 + 单元测试 → 通过（ModelCatalogTest 英语回到 Unified、Cohere 不进英语下载清单）。
+  - G-model：真实模型测试 → 通过。G-device：安卓模拟器测试 → 通过。
+  - G-apk：apk-latest 发布说明“提交 8fd1a38，2026-12-22 06:12 UTC” = 本次合并提交 → 通过。
+  - G-mtscale / G-lang：回退到 270122d 已测过的英语识别组合，不重跑。
+  - 用户补充（05:19）：“下载完模型点击对话”时崩 = 进对话页预加载 Cohere 的时刻。英语线在 x86 模拟器（API 34）里让 App 真加载 Cohere（en/ar）没崩，所以 arm64 上的根因仍未证实。
+  - 因 Actions 排队，PR 只等到门禁清单通过就合入（打包流程编译+单测过了才覆盖 apk-latest），模拟器测试在主分支跑完补证。
+- 追加 2（07:05，英语线在 GitHub arm64 机器复现：sherpa-onnx 2.0.4 aarch64 一建 Cohere 识别器就 Segmentation fault，x86 正常 → 根因确认）：阿拉伯语用同一个包，也关掉（ModelCatalog.AR_USE_COHERE=false），退回 Omnilingual（标准档 300M、高质量档 1B，arabic-bench 方言对白按字 30.8% / 28.3%）。
+- 待真机确认：装新包后打开 App、进对话页、英语说几句（含嘈杂处），不再闪退；设置→版本显示新提交号；模型管理→诊断里英语识别显示 Parakeet Unified 或 VoxNexus。
+- 追加（同日，英语线提醒“用户可能刚重装、Cohere 未必下载完”）：闪退报告加“上次退出前最后的原生步骤”——加载识别/语种判断/朗读/说话检测模型前立刻写盘记一笔、每次识别记一笔（diag/LastUsed.step），下次打开的闪退报告里带上，下次再崩能直接看出是哪个模型。
+- 卡点与续做位置：崩溃线程没在调用栈片段里（系统墓碑只摘出可读字符串），没法 100% 确认就是 Cohere；新包仍闪退就再查其他原生路径。
 
 ## D-017F2 2026-12-22 · 常用句能朗读（每句加喇叭、朗读开关关着点了也念）；常用句扩到 20 个场景 555 句（母语口吻审校）；可以自己添加常用句（开发拓展功能第一批 / claude/project-thread-i020mn）
 - 对应要求：R45（F3 常用句）、R65（本条新增：常用句要多、要地道、能自己加）、R57★（新界面文字走界面语言）、R29（提速）。
@@ -271,6 +289,20 @@
 - G-apk ✓（12-21 17:25 UTC）：用户 14:17“刚刚点错了，都合并”→ PR #54 合并 9324627（16:43）；apk-latest 发布说明“提交 6b30acf”，6b30acf 包含 9324627（之后合进的是 PR #53 实时字幕），App 设置→版本显示 0.1.0-6b30acf。
 - 待真机确认：设置→显示每句耗时，吵的地方说英语看“识别”毫秒数。
 - 卡点与续做位置：无
+
+---
+
+## D-008H 2026-12-22 · 长段再提速：先切门槛 3→2 秒（日语仍 3 秒）+ 中→越、泰→中普通句换快模型（修真机翻译慢到 5–8 秒 / claude/project-thread-xlycx8）
+- 用户原话（12-22 14:25 布里斯班，看了各语言长段等待汇总后）：“还能不能再优化速度”。此前要求仍然有效：“但也不要一句没说完，就疯狂跳”“有时候是短句，这种就先出”。
+- 资料：同传/字幕系统普遍按“已说时长 + 停顿”动态断句（说得越久，切句要的停顿越短），Silero 官方切长段也是超长后在段内最长的短停顿处切（max_speech_duration_s + min_silence_at_max_speech）；本项目已有“满 N 秒后碰到 0.5 秒停顿就切”，这轮只扫 N 和停顿长度，不另造方法。
+- 交付物：
+  1. AudioCapture.LONG_TURN_CUT_SECONDS 3→2 秒；可能说日语时仍 3 秒（longTurnCutSeconds：按住某一方按钮按那一方语言，自动判断时两种语言都算）。Python 镜像 app_chain（long_turn_cut_seconds、vad_segments lang 参数，e2e_bench/longform_scale 传语言）。扫参数工具 tests/speech_e2e/long_turn_cut_sweep.py（首尾安静去掉后拼成连着讲，量每句说完到交出的等待和“句中误切”= 一句没说完就切）。结果 test-records/vad/long-turn-cut-sweep-d008h.md：合成台词每语 40 句，平均等待 3 秒→2 秒：中 1.18→0.87、英 1.66→1.04、越 1.94→1.21、泰 2.47→1.70、老挝 1.40→0.81、韩 2.16→1.76；句中误切各语言 0–3 次不变；真人泰/越（asian4）泰 1.63→1.02、越 1.56→1.02，误切 0/12 不变。日语 2 秒误切 11→14（另一套 6→15），所以不改。停顿 0.4 秒还能再快 0.1–0.4 秒，但它和提前识别共用一路（0.5 秒是提前识别实测最优），先不动。
+  2. ModelCatalog.VNX_DIRECTIONS 加 zh-vi、th-zh（只普通句；成人句照旧混元）。大规模翻译测试集固定子集（test-records/mt-big/rep-vnx-vith.md 对照 rep5 的 hy18）普通句 chrF 中→越 37.8/37.1、泰→中 17.2/16.0，每句约 0.1–0.2 秒对 0.7–1.0 秒；成人句合格率 56.6%/61.4%、60.5%/65.5% 低 → 不进 VNX_ADULT_DIRECTIONS。老挝语快模型不支持，仍用现在的模型。
+- 对应要求：R29（每轮提速）、3b（快速档又快又准）、R32★（按方向选模型）、R42（长句边说边译）、用户 12-22“不要一句没说完就疯狂跳”。
+- 通过条件：G-unit（LongTurnCutTest.cutSecondsByLanguage、VnxBridgeTest）、G-mirror、打包与整机测试绿；真机：中/英/越/泰/老挝/韩连着说，每段约 2 秒后的第一个停顿就出译文，短句来回不被切碎；日语仍约 3 秒；中→越、泰→中普通句气泡下模型显示 mt-vnx…。
+- 证据：（CI 跑完补）
+- 待真机确认：上面真机项。
+- 用户验收：待反馈
 
 ---
 
