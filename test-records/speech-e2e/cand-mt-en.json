@@ -1,22 +1,39 @@
 {
  "gold": {
-  "comet": 88.73,
+  "comet": 88.69,
   "n": 200
  },
- "pk110m-ft-r2-en": {
+ "pk-unified-en": {
   "clean": {
-   "comet": 84.63,
-   "chrf": 34.4,
+   "comet": 85.55,
+   "chrf": 36.2,
    "n": 200
   },
   "phone": {
-   "comet": 75.41,
-   "chrf": 27.6,
+   "comet": 79.67,
+   "chrf": 31.8,
    "n": 200
   },
   "noisy": {
-   "comet": 67.53,
-   "chrf": 22.6,
+   "comet": 70.94,
+   "chrf": 25.8,
+   "n": 200
+  }
+ },
+ "voxnexus-en": {
+  "clean": {
+   "comet": 83.37,
+   "chrf": 34.0,
+   "n": 200
+  },
+  "phone": {
+   "comet": 74.07,
+   "chrf": 26.1,
+   "n": 200
+  },
+  "noisy": {
+   "comet": 65.86,
+   "chrf": 23.2,
    "n": 200
   }
  }

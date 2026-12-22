@@ -100,7 +100,7 @@ jobs:
         timeout-minutes: 320
         run: |
           python3 tests/speech_e2e/longform_scale.py run --data data --models models --mt-cli build-host/mt_cli --mt-model hy18.gguf \
-            --vnx "$VNX" --langs en,zh --shard ${{ matrix.k }}/$SHARDS --limit $LIMIT --only "${{ inputs.only }}" --out run-${{ matrix.k }}.jsonl
+            --vnx "$VNX" --langs en,zh --shard ${{ matrix.k }}/$SHARDS --limit $LIMIT --only="${{ inputs.only }}" --out run-${{ matrix.k }}.jsonl
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'lfrun-${{ matrix.k }}', path: 'run-${{ matrix.k }}.jsonl', retention-days: 30 }
@@ -140,7 +140,7 @@ jobs:
           fi
       - name: 造参考
         timeout-minutes: 320
-        run: python3 tests/speech_e2e/longform_scale.py refs --data data --mt-cli build-host/mt_cli --mt-model hy7b.gguf --langs en,zh --shard ${{ matrix.k }}/$RSHARDS $([ "$LIMIT" != 0 ] && echo --limit $LIMIT) --only "${{ inputs.only }}" --out refs-${{ matrix.k }}.json
+        run: python3 tests/speech_e2e/longform_scale.py refs --data data --mt-cli build-host/mt_cli --mt-model hy7b.gguf --langs en,zh --shard ${{ matrix.k }}/$RSHARDS $([ "$LIMIT" != 0 ] && echo --limit $LIMIT) --only="${{ inputs.only }}" --out refs-${{ matrix.k }}.json
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'lfref-${{ matrix.k }}', path: 'refs-${{ matrix.k }}.json', retention-days: 30 }
@@ -168,7 +168,7 @@ jobs:
         env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
         run: |
           ls runs refs || true
-          python3 tests/speech_e2e/longform_scale.py score --refs "$(ls refs/*.json 2>/dev/null | paste -sd, -)" --shard ${{ matrix.k }}/$SSHARDS --only "${{ inputs.only }}" --out part.json runs/*.jsonl
+          python3 tests/speech_e2e/longform_scale.py score --refs "$(ls refs/*.json 2>/dev/null | paste -sd, -)" --shard ${{ matrix.k }}/$SSHARDS --only="${{ inputs.only }}" --out part.json runs/*.jsonl
           mkdir -p out && cp part.json.items.jsonl out/items-${{ matrix.k }}.jsonl
       - uses: actions/upload-artifact@v4
         with: { name: 'lfscorepart-${{ matrix.k }}', path: 'out/', retention-days: 30 }

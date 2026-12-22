@@ -57,11 +57,14 @@ def model_url(name):
 # 同一份文件），很吵用抗噪模型（见下面 QUIET_TIER 的 ("en", "standard")，App: ModelCatalog.useEnFast / EN_FAST_MIN_SNR_DB）。
 # D-002E：抗噪模型从 SenseVoice 换成 Parakeet Unified 0.6B（App: ModelCatalog.ASR_EN_UNIFIED / noisyEnPack），高质量档英语也用它（原 v2）。
 M_PK_UNIFIED_EN = "pk-unified-en"
+# D-002E 再换：抗噪 / 高质量档英语都用 Cohere Transcribe 2.0（App: ModelCatalog.ASR_EN_COHERE = 阿拉伯语同一份文件，language="en"；
+# 没下载时 App 退回 Unified）。注意这里没做 App 的 CohereCap 截断重解，量出来的 Cohere 只会比 App 差不会更好。
+M_COHERE2_EN = "cohere2-en"
 M_HAAS15_JA = "haas15-ja"   # D-013L 日语换 HAAS v1.5（App: ModelCatalog.ASR_JA_HAAS15，model-mirror 转存）
 ASR_PACKS = {
-    "standard": {"zh": M_SENSEVOICE, "en": M_PK_UNIFIED_EN, "ja": M_HAAS15_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
+    "standard": {"zh": M_SENSEVOICE, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
                  "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": M_ZIP_TH},
-    "high": {"zh": M_QWEN3_ASR, "en": M_PK_UNIFIED_EN, "ja": M_HAAS15_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
+    "high": {"zh": M_QWEN3_ASR, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
              "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": M_ZIP_TH},
 }
 # 实验用：E2E_ASR_OVERRIDE="lo:omni300-laoft,…" 临时把某语言两档识别换成 speech-e2e release 里的候选包
@@ -76,9 +79,20 @@ HF_CANDS = {"voxnexus-en": "voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8",
             "pk-unified-en": "csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming",
             # D-013L：日语 HAAS v1.5（hims run 50854088788 日常 21.4→20.2、外放 31.8→25.5、嘈杂 43.9→37.1，实时率 0.084→0.040）
             "haas15-ja": "sakurasui/Haas-ja-v1.5-sherpa-onnx-int8"}
-NEMO_HF_CANDS = {"pk-unified-en", "haas15-ja"}   # HF 候选里按 NeMo transducer（TDT）加载的
+# D-002E 热词实验：同一份 Unified 加英语成人词热词（束宽 4，hotwords_score 1.0；包里没 bpe.vocab，按 tokens.txt 造）
+HF_CANDS["pk-unified-hw-en"] = HF_CANDS["pk-unified-en"]
+NEMO_HF_CANDS = {"pk-unified-en", "pk-unified-hw-en", "haas15-ja"}   # HF 候选里按 NeMo transducer（TDT）加载的
 NEMO_FEAT128 = {"haas15-ja"}   # 128 维梅尔特征（App: ModelCatalog.ASR_JA_HAAS15 的 featureDim）
+# D-002E 候选：Cohere Transcribe 2.0（2B，App 阿拉伯语同一份 sherpa int8）。hims 真人 1000 句 13.9/20.6/32.9 vs Unified 15.8/27.9/41.3
+HF_CANDS["cohere2-en"] = "sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8"
+COHERE_HF_CANDS = {"cohere2-en"}
+HF_INC_COHERE = [r"^encoder\.onnx(\.data)?$", r"^decoder\.onnx(\.data)?$", r"tokens\.txt$"]
 HF_INC = [r"^encoder.*\.onnx$", r"^decoder.*\.onnx$", r"^joiner.*\.onnx$", r"tokens\.txt$"]
+
+
+def hf_inc(name):
+    """HF 候选要下的文件（Cohere 是 encoder/decoder.onnx + 外置权重 .data，没有 joiner）"""
+    return HF_INC_COHERE if name in COHERE_HF_CANDS else HF_INC
 # 写法：lo:omni300-laoft（两档都换）或 en:standard=voxnexus-en（只换一档）
 for _kv in filter(None, os.environ.get("E2E_ASR_OVERRIDE", "").split(",")):
     _l, _m = _kv.split(":", 1)
@@ -153,6 +167,13 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None):
     if name == M_SENSEVOICE or name.startswith("sv-"):   # sv-*：自己微调的 SenseVoice（W5），加载方式同原版
         return so.OfflineRecognizer.from_sense_voice(model=_f(d, "model*.onnx"), tokens=tok, language="auto",
                                                      use_itn=True, num_threads=threads)
+    if name == "pk-unified-hw-en":
+        import hims_asr as h
+        return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
+                                                    joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
+                                                    model_type="nemo_transducer", decoding_method="modified_beam_search",
+                                                    max_active_paths=4, hotwords_file=h.hotwords_file("adult-core", d, "en"),
+                                                    hotwords_score=1.0, modeling_unit="bpe", bpe_vocab=h.fake_bpe_vocab(d))
     if name in (M_PARAKEET_EN, M_HAAS_JA) or name in NEMO_HF_CANDS:
         return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                     joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
@@ -181,6 +202,10 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None):
                                                     joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
                                                     model_type="transducer", decoding_method="modified_beam_search",
                                                     max_active_paths=EN_VNX_BEAM)
+    if name in COHERE_HF_CANDS:   # App: AsrKind.COHERE_TRANSCRIBE（按语言传 language）
+        return so.OfflineRecognizer.from_cohere_transcribe(encoder=_f(d, "encoder*.onnx"), decoder=_f(d, "decoder*.onnx"),
+                                                           tokens=tok, language="en", use_punct=True, use_itn=True,
+                                                           num_threads=threads)
     if name in (M_ZIP_VI, M_ZIP_TH) or name in HF_CANDS:
         return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                     joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,

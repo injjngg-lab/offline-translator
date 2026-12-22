@@ -382,7 +382,7 @@ class PerfBenchmarkTest {
      */
     private fun enNoisyFirstSentence() {
         val clean = wav("en.wav") ?: return
-        // D-002E：吵时的模型换成 Parakeet Unified 0.6B（preload(EN) 会把它一起提前加载），这里量的就是它每句的识别耗时
+        // D-002E：吵时的模型是 Cohere 2.0（2.2 GB，模拟器放不下，不进 CI），模拟器上走兜底的 Parakeet Unified 0.6B，量的是它；Cohere 的速度看真机
         if (!app.models.isInstalled(ModelCatalog.ASR_EN_VNX) || !app.models.isInstalled(ModelCatalog.ASR_EN_UNIFIED)) {
             note("没有 VoxNexus 或 Parakeet Unified，跳过 asr_en_noisy_first_ms"); return
         }

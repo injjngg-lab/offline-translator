@@ -72,7 +72,9 @@ class OnDeviceTest {
             File(ci, "models").listFiles()?.forEach { moveTree(it, File(app.models.root, it.name)) }
             log("模型目录：" + app.models.root.list()?.joinToString())
             (ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), s.mtModelUrlFor(QualityTier.STANDARD), QualityTier.STANDARD) +
-                listOf(ModelCatalog.ASR_VI, ModelCatalog.TTS_SUPERTONIC, ModelCatalog.TTS_ZH)).distinctBy { it.id }.forEach {
+                listOf(ModelCatalog.ASR_VI, ModelCatalog.TTS_SUPERTONIC, ModelCatalog.TTS_ZH)).distinctBy { it.id }
+                // D-003E：英语吵时用的 Cohere 2.0（2.2 GB）模拟器放不下、不进 CI，App 没装时自动退回 Unified（CI 装了 Unified）
+                .filter { it.id != ModelCatalog.ASR_EN_COHERE.id }.forEach {
                 assertTrue("CI 没有放好模型：${it.id}", app.models.isInstalled(it))
             }
         }

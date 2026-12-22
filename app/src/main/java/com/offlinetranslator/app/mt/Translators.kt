@@ -674,10 +674,11 @@ class OfflineTranslator(
                 val h = if (fastOut != null) 0L else pick(piece, from, to, adult)
                 var raw = fastOut ?: stream(h)
                 // D-016：同一轮长段说话（带前文 lead，即第 2 段起）里 VoxNexus 先出的当草稿，马上显示；再用混元带前文重翻，
-                // 翻好原地换成正式译文。长段真人 1–3 分钟测评（英/中各 480 段）：VoxNexus 不吃上文，比混元带前文低 chrF 4–9
-                // （英语学术报告人工中文参考 36.8 对 42.2）；单句短话不受影响（没有 lead）
+                // 翻好原地换成正式译文。长段真人 1–3 分钟测评（英/中各 480 段）：中→英 混元带前文 COMET 高 1.2（对话/会议/讲解都高）、chrF 高 4.6；
+                // 英→中 COMET 分不开（对话 +0.7、讲解 +0.1、演讲 −0.4、人工参考演讲 −1.0；chrF 高是参考由混元 7B 造的偏向），
+                // 按指令 3b 快速档不为分不开的差距变慢 → 只对中文说话（中→外）做。单句短话不受影响（没有 lead）
                 var refined = false
-                if (LONG_TURN_REFINE && fastOut != null && !lead.isNullOrBlank() && gate?.wrong != true && !cancelRequested && job?.isActive != false) {
+                if (LONG_TURN_REFINE && from in LONG_TURN_REFINE_FROM && fastOut != null && !lead.isNullOrBlank() && gate?.wrong != true && !cancelRequested && job?.isActive != false) {
                     val h2 = pick(piece, from, to, adult)
                     val better = if (h2 == 0L) "" else LlamaBridge.nativeGenerate(h2, promptFor(h2, piece, from, to, adult, history, lead), maxTokens, null).trim()
                     if (better.isNotEmpty() && !cancelRequested && !unusable(better, piece)) {
@@ -762,6 +763,8 @@ class OfflineTranslator(
     companion object {
         /** D-016：长段（同一轮第 2 段起）VoxNexus 草稿再用混元带前文重翻替换（见 streamPieces） */
         const val LONG_TURN_REFINE = true
+        /** 只对这些说话语言做长段混元替换（D-016 COMET：中→英 +1.2；英→中分不开、不做） */
+        val LONG_TURN_REFINE_FROM = setOf(Lang.ZH)
         /** 高质量档里不超过这么多字/词的普通对话短句交给 1.8B（见 [pick]） */
         const val FAST_MAX_UNITS = 12
         /** 7B 投机解码每轮让 1.8B 草稿猜几个词元；0 = 不用（D-009 云端 k=3/5/8 都比不投机慢，见 roadmap 第四节） */
