@@ -5,5 +5,5 @@ limit_real=600
 comet=true
 conds=clean,near,far,phone_noecho,scene_near,scene_far
 mt_groups=clean,near far,phone_noecho scene_near,scene_far
-# 重跑（第一次缺场景条件代码已取消）。D-004E 第 1 项（用户 12-21“抗噪音环境不能仅作近距离…公交车，火车站，地铁，机场，餐厅，商场”）：
+# 第三次（第二次为让修复包先打包取消）。D-004E 第 1 项（用户 12-21“抗噪音环境不能仅作近距离…公交车，火车站，地铁，机场，餐厅，商场”）：
 # App 现配置（≥30 dB VoxNexus，其余 Cohere 2.0，PR #74）补跑诊断线的距离/场景条件，对比 bench-d001q-usage / -scene（PR #54 配置，Unified）。
