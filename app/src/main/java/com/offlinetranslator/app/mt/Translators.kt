@@ -321,7 +321,10 @@ class OfflineTranslator(
         // 中→印地同样（D-011L：MiLMMT-4B 73.3 / 1.8B 71.2 / 7B 74.7，见 ModelCatalog.MILMMT_ZH_TARGETS）
         val small = useFast || (loadedPath?.let { File(it).length() } ?: 0L) <= BIG_MODEL_BYTES
         // 拍照翻译菜单页（D-001P）不用：MiLMMT 不认术语表，老挝菜单盲测 chrF 8.7，混元 1.8B 带菜名词表 35.4
-        if (!menu && ((from == Lang.LO && to == Lang.ZH) || (from == Lang.ZH && to in ModelCatalog.MILMMT_ZH_TARGETS && small))) {
+        // 有新词热词的句子在高质量档不用（D-001W 云端评测：老挝→中 MiLMMT 翻对 46.7% / 混元带术语 100%，中→老挝 12.0% / 87.6%）；
+        // 标准档照旧用它（用户 12-23“感觉对正常对话影响太大了”）；中→老挝高质量档也照旧用它（换混元每句多约 3 秒，用户 12-23“高质量也不能太影响速度”），
+        // 老挝→中换混元反而更快（云端同机 860 ms / MiLMMT 1600 ms）
+        if (!menu && !(preferQuality && from == Lang.LO && NewWords.hasHit(piece, from, to)) && ((from == Lang.LO && to == Lang.ZH) || (from == Lang.ZH && to in ModelCatalog.MILMMT_ZH_TARGETS && small))) {
             val lo = loModel()
             if (lo != 0L) {
                 lastModel = loPath?.let { File(it).name.removeSuffix(".gguf") }
@@ -449,6 +452,8 @@ class OfflineTranslator(
         // D-021：成人口语微调版在这几个方向的成人句上不输 1.8B 带术语表（盲测），成人语境也交给它
         if (adult && !userFast && dir !in ModelCatalog.VNX_ADULT_DIRECTIONS) return false
         if (!userFast && from == Lang.EN && hasEnName(piece)) return false   // D-022：专有名词（地名、人名）快模型常翻坏，交给混元
+        // D-001W：有新词热词的句子快模型翻对约 20%、混元带术语 96%，但换混元每句多 0.5～1.3 秒（云端同机 VoxNexus 130～200 ms / 混元 700～1500 ms）。
+        // 用户 12-23“感觉对正常对话影响太大了”“不合适就不要，或者放到高质量”→ 标准档照旧走快模型；高质量档本来就不用快模型（上面 preferQuality），带术语翻。
         val useFast = fastHandle != 0L && (preferFast || SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS)
         return useFast || (loadedPath?.let { File(it).length() } ?: 0L) <= BIG_MODEL_BYTES
     }
@@ -458,7 +463,14 @@ class OfflineTranslator(
         if (!vnxEligible(piece, from, to, adult)) return null
         val v = vnxModel(adult)
         if (v == 0L) return null
-        val out = VnxBridge.nativeTranslate(v, SpokenNumbers.normalize(piece, from), from.code, to.code) { onText(it) }?.trim()   // 同 buildPrompt：口语时间数字先改成阿拉伯数字
+        // 同 buildPrompt：口语时间数字先改成阿拉伯数字；D-001W：快模型不认术语表，新词（团播）先换成普通说法（多人一起直播）
+        // D-002W：改为直接换成目标语言译法（NewWords.MIX_FOR_VNX，新词翻对 12.4%→35.2%，不加时间）
+        val input = SpokenNumbers.normalize(when {
+            NewWords.PLAIN_FOR_UNGLOSSED -> NewWords.plainFor(piece, from)
+            NewWords.MIX_FOR_VNX -> NewWords.mixFor(piece, from, to)
+            else -> piece
+        }, from)
+        val out = VnxBridge.nativeTranslate(v, input, from.code, to.code) { onText(it) }?.trim()
         if (out == null || unusable(out, piece)) return null
         lastModel = (if (v == vnxBaseHandle) vnxBasePath else vnxPath)?.let { File(it).name.removeSuffix(".gguf") }
         return plainVnx(out, from, to, adult)
@@ -762,6 +774,8 @@ class OfflineTranslator(
                         if (chosen !== raw) { raw = chosen; refined = true }
                     }
                 }
+                // 用户 12-23 真机：Tuanvo 被原样抄进译文（“Tuanvo（图安沃）房间”）→ 换成新词译法（标准档快模型不带术语，靠这一步兜底）
+                NewWords.fixCopiedText(raw, piece, from, to).let { if (it != raw) { raw = it; refined = true } }
                 if (index == 0 && gate != null && !gate.settle(onPartial0)) return null
                 if (job?.isActive == false) throw kotlinx.coroutines.CancellationException()
                 val out = if (tidyOut) SpeechSegmenter.polish(raw, piece, from.code, to.code, sole = pieces.size == 1) else raw
@@ -964,8 +978,15 @@ class OfflineTranslator(
          * 小米 MiLMMT-46（老挝语专用模型）模型卡的提示词格式，和 tests/adult_dialogue/prompts.py 的 milmmt_prompt 逐字一致。
          * 外面再由翻译核心套模型自带的对话模板（Gemma 格式）。
          */
-        fun milmmtPrompt(text: String, from: Lang, to: Lang): String =
-            "Translate this from ${from.englishName} to ${to.englishName}:\n${from.englishName}: ${SpokenNumbers.normalize(text, from)}\n${to.englishName}:"
+        fun milmmtPrompt(text: String, from: Lang, to: Lang): String {
+            // D-001W：MiLMMT 不认术语表，新词先换成普通说法
+            val t = when {
+                NewWords.PLAIN_FOR_UNGLOSSED -> NewWords.plainFor(text, from)
+                NewWords.MIX_FOR_MIL -> NewWords.mixFor(text, from, to)
+                else -> text
+            }
+            return "Translate this from ${from.englishName} to ${to.englishName}:\n${from.englishName}: ${SpokenNumbers.normalize(t, from)}\n${to.englishName}:"
+        }
 
         /**
          * 译文不能用：空的、和原文一样（没翻），或者只吐出对话模板记号/零宽字符（D-010L：MiLMMT-4B 中→老挝亲密句

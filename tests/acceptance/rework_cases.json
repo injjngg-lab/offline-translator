@@ -12,5 +12,6 @@
   {"id": "RW11", "gate": "G-mtscale",   "commit": "3168cb6", "note": "换翻译模型只凭每方向 10–40 句盲测：要求大规模测试集逐方向比"},
   {"id": "RW12", "gate": "G-device",    "commit": "17c0904", "note": "开头丢字第 2 次：按住说话按下就开口，麦克风还没开好、只补 1 秒且短段不补 → 先开麦克风、按住时第一段从录音开头补起"},
   { "id": "RW13", "gate": "G-adult", "commit": "d4b33bc", "note": "成人中→英不地道（第 2 次，12-22 真机）：术语表半句译法“水都流→so wet”被硬塞进句子；回放引入它的短语文件提交，须跑成人回归（含截图句 rw12-*）" },
-  {"id": "RW14", "gate": "G-device", "commit": "373d848d", "note": "长段第 2 次：草稿只在流水线空闲时做，第二段起被挡住 → 草稿不看前面忙不忙（DraftRules），模拟器测第二、三段在前面还在处理时也上屏"}
+  {"id": "RW14", "gate": "G-device", "commit": "373d848d", "note": "长段第 2 次：草稿只在流水线空闲时做，第二段起被挡住 → 草稿不看前面忙不忙（DraftRules），模拟器测第二、三段在前面还在处理时也上屏"},
+  {"id": "RW15", "gate": "G-mirror", "files": ["app/src/main/assets/lexicon/new_words.json", "app/src/main/java/com/offlinetranslator/app/mt/NewWords.kt"], "note": "团播没译出（第 3 次：12-22 tuanbowl 两次，12-23 真机英语 Tuanvo→“Tuanvo（图安沃）房间”）：新词表还没进 apk-latest；英语听错写法要随报随收，快模型/混元原样抄原文新词时用 fixCopied 换成译法（期望值 new_words_expected.json 含截图句）"}
 ]
