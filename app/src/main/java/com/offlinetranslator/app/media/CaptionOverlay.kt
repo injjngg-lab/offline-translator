@@ -271,7 +271,7 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
         main.postDelayed(dim, IDLE_MS)
     }
 
-    /** 字幕框最多几行（设置“字幕行数”，默认 4）：前面几句留在上面，新的在下面，修正过的句子看得到 */
+    /** 字幕框最多几行（设置“字幕行数”，默认 2）：前面几句留在上面，新的在下面，修正过的句子看得到 */
     private var maxRows = rowsOf(ctx)
 
     /** 装不下时只留最后 [maxRows] 行（新的在下面）；还没量出宽度时先整段放进去，量好后会再排一次 */
@@ -401,7 +401,7 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
         const val KEY_X_FRAC = "xFrac"
         const val MIN_W_FRAC = 0.4f
         const val KEY_ROWS = "rows"
-        const val ROWS_DEFAULT = 4
+        const val ROWS_DEFAULT = 2   // 用户 12-22：“默认两行，手机尺寸有限”
         fun rowsOf(ctx: Context): Int =
             ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_ROWS, ROWS_DEFAULT).coerceIn(2, 8)
         const val MODE_TR = "tr"

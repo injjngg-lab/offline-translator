@@ -203,7 +203,9 @@ class CaptionEngine(
                     try {
                         val lang = spoken
                         val t0 = System.currentTimeMillis()
+                        // 喘息、尖叫这类没有内容的声音：当成什么都没听到（不显示、不送翻译）
                         val text = LiveCaption.dropFillers(runCatching { controller.recognizeClip(lang, clip).second }.getOrDefault(""), lang.code)
+                            .let { if (LiveCaption.isNoise(it, lang.code)) "" else it }
                         grayAsrMs = System.currentTimeMillis() - t0
                         if (!closed) {
                             val (s0, t) = synchronized(agreeLock) { agree.feed(text) }
@@ -311,7 +313,7 @@ class CaptionEngine(
                     .getOrDefault(spoken to "")
                 finalAsrMs = System.currentTimeMillis() - t0
                 if (lang != spoken && heard.isNotBlank()) switchLang(lang)
-                LiveCaption.dropFillers(heard.trim(), lang.code)
+                LiveCaption.dropFillers(heard.trim(), lang.code).let { if (LiveCaption.isNoise(it, lang.code)) { noiseDropped++; "" } else it }
             } finally {
                 busy.set(false)
             }
@@ -430,10 +432,11 @@ class CaptionEngine(
                 polished++
                 _view.value = v.copy(lines = v.lines.toMutableList().also { it[i] = it[i].copy(translation = out, done = true) })
             }
-            lastDiag = lastDiag.substringBefore("；修正：") + "；修正：$polishMs ms，改了 $polished 句，来不及修 $polishSkipped 句，识别跟不上放下 $droppedFinals 段"
+            lastDiag = lastDiag.substringBefore("；修正：") + "；修正：$polishMs ms，改了 $polished 句，来不及修 $polishSkipped 句，识别跟不上放下 $droppedFinals 段，无内容声音滤掉 $noiseDropped 段"
         }
     }
     @Volatile private var droppedFinals = 0
+    @Volatile private var noiseDropped = 0
     @Volatile private var polishMs = 0L
     @Volatile private var polished = 0
     @Volatile private var polishSkipped = 0
