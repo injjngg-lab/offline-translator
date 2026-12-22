@@ -456,7 +456,12 @@ class OfflineTranslator(
         val v = vnxModel(adult)
         if (v == 0L) return null
         // 同 buildPrompt：口语时间数字先改成阿拉伯数字；D-001W：快模型不认术语表，新词（团播）先换成普通说法（多人一起直播）
-        val input = SpokenNumbers.normalize(if (NewWords.PLAIN_FOR_UNGLOSSED) NewWords.plainFor(piece, from) else piece, from)
+        // D-002W：改为直接换成目标语言译法（NewWords.MIX_FOR_VNX，新词翻对 12.4%→35.2%，不加时间）
+        val input = SpokenNumbers.normalize(when {
+            NewWords.PLAIN_FOR_UNGLOSSED -> NewWords.plainFor(piece, from)
+            NewWords.MIX_FOR_VNX -> NewWords.mixFor(piece, from, to)
+            else -> piece
+        }, from)
         val out = VnxBridge.nativeTranslate(v, input, from.code, to.code) { onText(it) }?.trim()
         if (out == null || unusable(out, piece)) return null
         lastModel = (if (v == vnxBaseHandle) vnxBasePath else vnxPath)?.let { File(it).name.removeSuffix(".gguf") }
@@ -967,7 +972,11 @@ class OfflineTranslator(
          */
         fun milmmtPrompt(text: String, from: Lang, to: Lang): String {
             // D-001W：MiLMMT 不认术语表，新词先换成普通说法
-            val t = if (NewWords.PLAIN_FOR_UNGLOSSED) NewWords.plainFor(text, from) else text
+            val t = when {
+                NewWords.PLAIN_FOR_UNGLOSSED -> NewWords.plainFor(text, from)
+                NewWords.MIX_FOR_MIL -> NewWords.mixFor(text, from, to)
+                else -> text
+            }
             return "Translate this from ${from.englishName} to ${to.englishName}:\n${from.englishName}: ${SpokenNumbers.normalize(t, from)}\n${to.englishName}:"
         }
 

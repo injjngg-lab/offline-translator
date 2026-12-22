@@ -89,6 +89,10 @@ class NewWordsTest {
         val p = OfflineTranslator.buildPrompt("最近团播特别火，你看过吗？", Lang.ZH, Lang.EN, adult = false)
         assertTrue(p, p.contains("团播 翻译成 group livestream"))
         assertEquals("最近多人一起直播特别火", nw.plain("最近团播特别火", Lang.ZH))
+        // D-002W：标准档快模型不认术语表，新词先直接换成目标语言译法；没有新词的句子原样不动
+        assertEquals("我昨晚看group livestream看到两点", nw.mix("我昨晚看团播看到两点", Lang.ZH, Lang.EN))
+        assertEquals("I watched a 团播 last night", nw.mix("I watched a tuanbo last night", Lang.EN, Lang.ZH))
+        assertEquals("今天天气不错", nw.mix("今天天气不错", Lang.ZH, Lang.EN))
         // 普通句子不带新词术语
         val q = OfflineTranslator.buildPrompt("我们下午三点在地铁站见。", Lang.ZH, Lang.EN, adult = false)
         assertTrue(q, !q.contains("参考下面的翻译"))

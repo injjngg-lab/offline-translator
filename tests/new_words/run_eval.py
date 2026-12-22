@@ -4,6 +4,7 @@
   hy_base   混元，不加新词术语（改之前）          hy_terms  混元，加新词术语（App 现在）
   vnx_raw   VoxNexus 快模型直接翻（改之前）       vnx_plain 快模型，新词先换成普通说法（App 现在）
   mil_raw   老挝语专用 MiLMMT 直接翻              mil_plain MiLMMT，新词先换成普通说法
+  vnx_mix / mil_mix  快模型，新词先直接换成目标语言译法（代码混写）
 用法：
   python3 run_eval.py run 方案 mt_cli或voxnexus-mt-cli 模型.gguf 输出.jsonl [--shard 2/8] [--dirs zh-en,en-zh] [--threads 4]
   python3 run_eval.py report 报告.md 结果1.jsonl 结果2.jsonl ...
@@ -63,13 +64,15 @@ def run(argv):
         cs = [c for c in cs if f"{c['src_lang']}-{c['tgt_lang']}" in MIL_DIRS]
     N.ENABLED = cfg != "hy_base"
     prompts.PLAIN_FOR_UNGLOSSED = cfg.endswith("_plain")
+    prompts.MIX_FOR_MIL = False   # 混写由下面按 cfg 显式做（mil_raw 是直接翻的对照）
     res = []
     if cfg.startswith(("hy", "mil")):
         lines = []
         for c in cs:
             s, t = c["src_lang"], c["tgt_lang"]
             N.FORCE_INTIMATE = bool(c.get("adult"))   # 成人向新词例句按亲密模式开着翻
-            pr = prompts.milmmt_prompt(c["src"], s, t) if cfg.startswith("mil") else prompts.build("prod", c["src"], s, t)
+            x = N.shared().mix(c["src"], s, t, bool(c.get("adult"))) if cfg.endswith("_mix") else c["src"]
+            pr = prompts.milmmt_prompt(x, s, t) if cfg.startswith("mil") else prompts.build("prod", c["src"], s, t)
             lines.append(pr.replace("\n", "\\n"))
         p = subprocess.run([cli, gguf, th], input="\n".join(lines) + "\n", capture_output=True, text=True, errors="replace")
         raw = [json.loads(l) for l in p.stdout.splitlines() if l.startswith('{"out"')]
@@ -82,7 +85,10 @@ def run(argv):
         res = [None] * len(cs)
         tmp = Path("vnx_in.txt")
         for (s, t), ks in by.items():
-            xs = [N.shared().plain(cs[k]["src"], s, bool(cs[k].get("adult"))) if prompts.PLAIN_FOR_UNGLOSSED else cs[k]["src"] for k in ks]
+            if cfg.endswith("_mix"):   # App 现在（NewWords.MIX_FOR_VNX）
+                xs = [N.shared().mix(cs[k]["src"], s, t, bool(cs[k].get("adult"))) for k in ks]
+            else:
+                xs = [N.shared().plain(cs[k]["src"], s, bool(cs[k].get("adult"))) if prompts.PLAIN_FOR_UNGLOSSED else cs[k]["src"] for k in ks]
             tmp.write_text("\n".join(x.replace("\n", " ") for x in xs) + "\n", encoding="utf-8")
             t0 = time.time()
             p = subprocess.run([cli, "-m", gguf, "-s", s, "-t", t, "-f", str(tmp), "--output-nul", "-th", th, "-tb", th],
@@ -106,7 +112,7 @@ def report(argv):
         for l in open(fn, encoding="utf-8"):
             r = json.loads(l)
             rows[r["d"]][r["cfg"]].append(r)
-    cfgs = ["hy_base", "hy_terms", "vnx_raw", "vnx_plain", "mil_raw", "mil_plain"]
+    cfgs = ["hy_base", "hy_terms", "vnx_raw", "vnx_plain", "vnx_mix", "mil_raw", "mil_plain", "mil_mix"]
     md = ["# 新词翻译评测（D-001W）", "", "新词翻对率（译文里出现词条译法/可接受说法之一）/ chrF / 每句毫秒", "",
           "| 方向 | 句数 | " + " | ".join(cfgs) + " |", "|---|---|" + "---|" * len(cfgs)]
     tot = defaultdict(list)

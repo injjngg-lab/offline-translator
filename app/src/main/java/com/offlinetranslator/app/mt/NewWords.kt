@@ -103,6 +103,19 @@ class NewWords private constructor(val version: Int, private val entries: List<E
         return sb.append(text, last, text.length).toString()
     }
 
+    /** 把新词直接换成目标语言的译法（代码混写）：不认术语表的快模型多半原样抄过去（与 new_words.mix 一致） */
+    fun mix(text: String, from: Lang, to: Lang, intimate: Boolean = false): String {
+        val hs = hits(text, from, intimate)
+        if (hs.isEmpty()) return text
+        val sb = StringBuilder()
+        var last = 0
+        for (h in hs) {
+            sb.append(text, last, h.start).append(h.entry.tr[to.code] ?: text.substring(h.start, h.end))
+            last = h.end
+        }
+        return sb.append(text, last, text.length).toString()
+    }
+
     /** 中文新词（同音纠错的目标词）：纯汉字 2–4 字；nofix、带 context 的不算 */
     fun zhForms(intimate: Boolean = false): List<String> = entries.filter { it.src == "zh" && !it.nofix && it.context == null && (intimate || !it.adult) }
         .flatMap { it.forms }.filter { it.length in 2..4 && it.all { c -> c in '一'..'鿿' } }
@@ -143,6 +156,14 @@ class NewWords private constructor(val version: Int, private val entries: List<E
          * 改成有新词的句子在高质量档不交给快模型/老挝专用模型，用混元带术语翻（[hasHit]，翻对 96%）；标准档换混元每句多 0.5～1.3 秒（中→老挝约 3 秒），用户 12-23 嫌影响正常对话 → 标准档照旧走快模型。
          */
         const val PLAIN_FOR_UNGLOSSED = false
+        /**
+         * D-002W：标准档快模型 VoxNexus 不认术语表 → 新词先直接换成目标语言译法再翻（“我昨晚看团播”→“我昨晚看group livestream”）。
+         * 本机对照（词表版本 4 每词条每方向 1 句、四分之一抽样 2840 句）：新词翻对 12.4%→35.2%，chrF 28.5→36.0，中→英 20.0%→74.4%；
+         * 不加模型、不加时间（只是换几个字），没有新词的句子原样不动（与 prompts.MIX_FOR_VNX 一致）。
+         */
+        const val MIX_FOR_VNX = true
+        /** MiLMMT（中↔老挝）同样做法，等云端评测（mil_mix）出数再开（与 prompts.MIX_FOR_MIL 一致） */
+        const val MIX_FOR_MIL = false
         /** 认得的词表格式；下载到的更高格式不用（老版本 App 不会读错新格式） */
         const val FORMAT = 1
         private val SPACED = setOf("en", "vi", "ms", "hi", "ar")
@@ -279,6 +300,7 @@ class NewWords private constructor(val version: Int, private val entries: List<E
             current?.let { runCatching { it.lookup(text, from, to, AdultContext.forced).isNotEmpty() }.getOrNull() } ?: false
 
         fun plainFor(text: String, lang: Lang): String = current?.plain(text, lang, AdultContext.forced) ?: text
+        fun mixFor(text: String, from: Lang, to: Lang): String = current?.mix(text, from, to, AdultContext.forced) ?: text
 
         /** 译文后处理：模型把原文里的新词原样抄进译文（快模型不认术语表、混元也会音译，例：Tuanvo→“Tuanvo（图安沃）房间”），换成词条译法 */
         fun fixCopiedText(out: String, src: String, from: Lang, to: Lang): String =

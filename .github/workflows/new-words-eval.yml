@@ -24,9 +24,9 @@ jobs:
           - { cfg: hy_terms, shard: 3/4 }
           - { cfg: hy_terms, shard: 4/4 }
           - { cfg: vnx_raw, shard: 1/1 }
-          - { cfg: vnx_plain, shard: 1/1 }
+          - { cfg: vnx_mix, shard: 1/1 }
           - { cfg: mil_raw, shard: 1/1 }
-          - { cfg: mil_plain, shard: 1/1 }
+          - { cfg: mil_mix, shard: 1/1 }
     env:
       GH_TOKEN: ${{ github.token }}
       HF_TOKEN: ${{ secrets.HF_TOKEN }}

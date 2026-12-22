@@ -143,7 +143,8 @@ def run_vnx(cli, gguf, cases, threads):
         by[(c["src_lang"], c["tgt_lang"])].append((n, x))
     tmp = Path("vnx_in.txt")
     for (s, t), its in by.items():
-        pl = (lambda x: prompts.new_words.shared().plain(x, s)) if prompts.PLAIN_FOR_UNGLOSSED else (lambda x: x)   # App: vnxTranslate 同样先换新词
+        pl = ((lambda x: prompts.new_words.shared().plain(x, s)) if prompts.PLAIN_FOR_UNGLOSSED
+              else (lambda x: prompts.new_words.shared().mix(x, s, t)) if prompts.MIX_FOR_VNX else (lambda x: x))   # App: vnxTranslate 同样先换新词
         tmp.write_text("\n".join(pl(x).replace("\n", " ") for _, x in its) + "\n", encoding="utf-8")
         t0 = time.time()
         p = subprocess.run([cli, "-m", gguf, "-s", s, "-t", t, "-f", str(tmp), "--output-nul", "-th", str(threads), "-tb", str(threads)],

@@ -119,6 +119,16 @@ class NewWords:
         out.append(text[last:])
         return "".join(out)
 
+    def mix(self, text, src, tgt, intimate=False):
+        """把新词直接换成目标语言的译法（代码混写，给不认术语表的快模型用：模型多半原样抄过去）"""
+        out, last = [], 0
+        for a, b, e in self.hits(text, src, intimate):
+            out.append(text[last:a])
+            out.append(e["tr"].get(tgt) or text[a:b])
+            last = b
+        out.append(text[last:])
+        return "".join(out)
+
     def zh_forms(self, intimate=False):
         """中文新词（给同音纠错当目标词）：纯汉字 2–4 字；nofix 的、带 context 的（本来就有普通意思）不当目标（驿站、盒马、医美 这类和普通说法同音同调的）"""
         return [f for e in self.entries if e["src"] == "zh" and not e.get("nofix") and not e.get("context")

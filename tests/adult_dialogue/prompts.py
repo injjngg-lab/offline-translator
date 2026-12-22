@@ -11,6 +11,9 @@ import new_words  # noqa: E402
 
 # D-001W：不认术语表的模型（VoxNexus 快模型、MiLMMT）先把新词换成普通说法再翻（App: NewWords.PLAIN_FOR_UNGLOSSED）
 PLAIN_FOR_UNGLOSSED = False   # 与 NewWords.PLAIN_FOR_UNGLOSSED 一致：云端评测换普通说法反而更差，改为含新词的句子交给混元（new_words.has_hit）
+# D-002W：快模型改为新词直接换成目标语言译法（App: NewWords.MIX_FOR_VNX / MIX_FOR_MIL）
+MIX_FOR_VNX = True
+MIX_FOR_MIL = False
 
 LANGS = {"zh": ("中文", "Chinese"), "en": ("英语", "English"), "ja": ("日语", "Japanese"),
          "vi": ("越南语", "Vietnamese"), "th": ("泰语", "Thai"), "ko": ("韩语", "Korean"),
@@ -113,6 +116,8 @@ def milmmt_prompt(text, src, tgt):
     sn, tn = LANGS[src][1], LANGS[tgt][1]
     if PLAIN_FOR_UNGLOSSED:   # D-001W：不认术语表，新词先换成普通说法（App: NewWords.PLAIN_FOR_UNGLOSSED）
         text = new_words.shared().plain(text, src, new_words.FORCE_INTIMATE)
+    elif MIX_FOR_MIL:   # D-002W（App: NewWords.MIX_FOR_MIL）
+        text = new_words.shared().mix(text, src, tgt, new_words.FORCE_INTIMATE)
     return f"Translate this from {sn} to {tn}:\n{sn}: {spoken_numbers.normalize(text, src)}\n{tn}:"
 
 
