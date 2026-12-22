@@ -429,6 +429,39 @@ class OfflineTranslator(
         vnxBasePath = null
     }
 
+    private val draftMtLock = Any()
+    private var draftVnxHandle = 0L
+    private var draftVnxPath: String? = null
+
+    /**
+     * 边说边出的译文草稿专用（D-022L 提速）：小模型另开一份（同一个文件，系统只读一遍，另占一份计算缓存）、用自己的锁，
+     * 准确版正在翻（中文还要混元精修、日语整轮重翻）时草稿照样出——以前共用一把锁，草稿排在后面等，
+     * 模拟器时间线日语译文近 20 秒不动。只用原版小模型（微调版普通句会冒性话，草稿没有外溢自检）；
+     * 用不了（没下载、CPU 不支持、结果不可用）返回 null，调用方照旧走正式那条路。
+     */
+    fun translateDraft(text: String, from: Lang, to: Lang): String? = synchronized(draftMtLock) {
+        val f = ggufOf(ModelCatalog.MT_VNX_BASE) ?: return null
+        if (draftVnxPath != f.path) {
+            if (draftVnxHandle != 0L) VnxBridge.nativeFree(draftVnxHandle)
+            draftVnxHandle = 0L
+            draftVnxPath = f.path
+            if (!VnxBridge.available) return null
+            // 两个线程：草稿句子短，少占核，不拖准确版
+            draftVnxHandle = VnxBridge.nativeLoad(f.path, 2, 2)
+        }
+        val v = draftVnxHandle
+        if (v == 0L) return null
+        val out = VnxBridge.nativeTranslate(v, SpokenNumbers.normalize(text, from), from.code, to.code, null)?.trim()
+        if (out == null || unusable(out, text)) return null
+        plainVnx(out, from, to, false)
+    }
+
+    private fun releaseDraftVnx() = synchronized(draftMtLock) {
+        if (draftVnxHandle != 0L) { VnxBridge.nativeCancel(draftVnxHandle); VnxBridge.nativeFree(draftVnxHandle) }
+        draftVnxHandle = 0L
+        draftVnxPath = null
+    }
+
     /**
      * 这一段交不交给 VoxNexus 小模型：方向在 [ModelCatalog.VNX_DIRECTIONS] 里（成人语境只限 [ModelCatalog.VNX_ADULT_DIRECTIONS]，其余要术语表、仍用混元）、
      * 本来就由 1.8B 翻（标准档，或高质量档的普通短句；7B 翻的照旧给 7B）。
@@ -794,6 +827,7 @@ class OfflineTranslator(
         if (vnxHandle != 0L) VnxBridge.nativeCancel(vnxHandle)
         if (vnxBaseHandle != 0L) VnxBridge.nativeCancel(vnxBaseHandle)
         releaseVnx()
+        releaseDraftVnx()
         if (handle != 0L) LlamaBridge.nativeFree(handle)
         handle = 0L
         loadedPath = null
