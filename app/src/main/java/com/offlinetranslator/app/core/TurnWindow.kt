@@ -158,7 +158,9 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         committedPieces.addAll(openPieces.filter { it.isNotBlank() }.ifEmpty { listOfNotNull(openSource.takeIf { it.isNotBlank() }) })
         while (committedPieces.size > CONTEXT_PIECES) committedPieces.removeAt(0)
         memo.clear()
+        committedParas.addAll(openParas(openPieces, openOuts))
         openPieces = emptyList()
+        openOuts = emptyList()
         committedSource = SpeechHold.join(committedSource, openSource, from)
         committedTranslation = joinTranslation(committedTranslation, openTranslation, to)
         open.clear()
@@ -200,6 +202,19 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
      */
     fun peekWindow(samples: FloatArray): FloatArray =
         if (open.isEmpty() || wouldCommit(samples.size)) samples else concat(open + listOf(samples))
+
+    /** 未定稿部分各段的译文（和 [openPieces] 一一对应；联网整段翻的没有，留空） */
+    var openOuts: List<String> = emptyList()
+    private val committedParas = ArrayList<Para>()
+
+    private fun openParas(pieces: List<String>, outs: List<String>): List<Para> = when {
+        pieces.isNotEmpty() && pieces.size == outs.size -> pieces.zip(outs) { a, b -> Para(a, b) }
+        openSource.isBlank() -> emptyList()
+        else -> listOf(Para(openSource, openTranslation))
+    }
+
+    /** 整轮话一小段一小段的原文和译文（R69）：定稿的 + 未定稿的（翻译中途传正在翻的 [pieces]、[outs]） */
+    fun paras(pieces: List<String> = openPieces, outs: List<String> = openOuts): List<Para> = committedParas + openParas(pieces, outs)
 
     /** 整句原文：定稿 + 未定稿 */
     fun source(open: String = openSource): String = SpeechHold.join(committedSource, open, from)

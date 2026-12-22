@@ -2190,6 +2190,48 @@
      "unit": "ms"
     }
    }
+  },
+  {
+   "round": "D-020L",
+   "date": "2026-12-22",
+   "source": "draft_bench（云端耗时×2，中英真人长对话各 6 段）",
+   "commit": "pending",
+   "ref": "delivery-log D-020L",
+   "wavs": null,
+   "metrics": {
+    "lf_zh_src_wait_before": {
+     "value": 13.9,
+     "unit": "s"
+    },
+    "lf_zh_src_wait": {
+     "value": 3.4,
+     "unit": "s"
+    },
+    "lf_en_src_wait_before": {
+     "value": 7.9,
+     "unit": "s"
+    },
+    "lf_en_src_wait": {
+     "value": 1.8,
+     "unit": "s"
+    },
+    "lf_zh_mt_wait_before": {
+     "value": 14.4,
+     "unit": "s"
+    },
+    "lf_zh_mt_wait": {
+     "value": 3.9,
+     "unit": "s"
+    },
+    "lf_en_mt_wait_before": {
+     "value": 8.0,
+     "unit": "s"
+    },
+    "lf_en_mt_wait": {
+     "value": 3.0,
+     "unit": "s"
+    }
+   }
   }
  ]
 }
