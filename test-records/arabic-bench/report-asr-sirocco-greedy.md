@@ -34,4 +34,4 @@
 **sada** 参考：الديرة نت الديرة دوت الديرة نت الديرة نت
 - Sirocco-ASR-v1 只用注意力解码器贪心（转 sherpa 后的样子，fp32）：الديرة. الديرة نت. توتنهام. الديرة نت. الديرة نت. توتنهام.
 
-CPU：4 核                               INTEL(R) XEON(R) PLATINUM 8573C；sherpa-onnx 2.0.4；运行 https://github.com/injjngg-lab/offline-translator/actions/runs/50603432783（提交 cb4ecc0）
+CPU：4 核                               INTEL(R) XEON(R) PLATINUM 8573C；sherpa-onnx 2.0.4；运行 云端运行 50603432783（提交 cb4ecc0）
