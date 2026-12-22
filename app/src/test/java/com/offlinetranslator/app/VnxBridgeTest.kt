@@ -23,7 +23,8 @@ class VnxBridgeTest {
     fun directionsAndPacks() {
         assertTrue("en-zh" in ModelCatalog.VNX_DIRECTIONS)
         assertTrue("zh-ar" in ModelCatalog.VNX_DIRECTIONS && "ar-zh" in ModelCatalog.VNX_DIRECTIONS)   // D-001A 阿拉伯语两向都不低于 1.8B
-        assertFalse("ja-zh" in ModelCatalog.VNX_DIRECTIONS)   // 日、韩比 1.8B 低 1–2 分
+        assertTrue("ja-zh" in ModelCatalog.VNX_DIRECTIONS && "zh-ko" in ModelCatalog.VNX_DIRECTIONS)   // D-007H 日/韩↔中普通句和 1.8B 持平、快 8–13 倍
+        assertFalse("ja-zh" in ModelCatalog.VNX_ADULT_DIRECTIONS)   // 成人句日→中明显差，照旧混元
         assertFalse(ModelCatalog.VNX_DIRECTIONS.any { "lo" in it })   // 不含老挝语
         val packs = ModelCatalog.mtExtraPacksFor(listOf(Lang.ZH, Lang.EN)).map { it.id }
         assertEquals(ModelCatalog.VNX_PUBLISHED, ModelCatalog.MT_VNX.id in packs)

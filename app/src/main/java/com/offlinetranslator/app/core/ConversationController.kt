@@ -1706,6 +1706,8 @@ class ConversationController(context: Context, val settings: Settings, val model
                     waits = waits.takeIf { !viaOnline && !earlyMtUsed })
             } else null
             updateMessage(id) { it.copy(translation = fullTranslation, status = MsgStatus.DONE, online = viaOnline, timing = timing, draft = false) }
+            // 译文里原样留着的外语词（如“すみません”）后台查词义，界面显示成“すみません（对不起）”（D-006H）
+            lookUpGlosses(fullTranslation, from, to)
             chunker.flush(finalText).forEach { speakOrHold(id, it, from, to, side, gen) }
             // 朗读关掉时也留着并句的机会（D-015）
             if (seg.more.isEmpty()) holdForMerge(id, side, from, to, gen)
@@ -1802,6 +1804,22 @@ class ConversationController(context: Context, val settings: Settings, val model
             onPartial(joined(outs))
         }
         return joined(outs)
+    }
+
+    /**
+     * 译文里原样留下没翻的外语词：单独翻一遍查词义，记进 [ForeignGloss]，界面显示时加括号（D-006H，用户 12-22
+     * “有些词没翻译，这样固然好但我希望在后面加个（翻译）”）。不进对话上文、不改亲密语境（走 [translateDetached]）；
+     * 同一个词只查一次。查词排在后面的句子之后也没关系，查到界面会自己补上。
+     */
+    private fun lookUpGlosses(translation: String, from: Lang, to: Lang) {
+        val miss = ForeignGloss.missing(translation, from, to)
+        if (miss.isEmpty()) return
+        scope.launch(Dispatchers.Default) {
+            for (w in miss) {
+                val g = try { translateDetached(w, from, to) {} } catch (e: Throwable) { rethrowIfStopped(e); null } ?: continue
+                ForeignGloss.remember(w, from, to, g)
+            }
+        }
     }
 
     private fun history(): List<Turn> = _state.value.messages
