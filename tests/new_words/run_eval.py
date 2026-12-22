@@ -32,6 +32,8 @@ MIL_DIRS = {"lo-zh", "zh-lo"}
 def load(argv):
     cs = [json.loads(l) for l in (HERE / "cases.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
     cs = [c for c in cs if not c.get("neg")]
+    if "--ex0" in argv:   # 每个词条每个方向只取第 1 句例句（先看大数，省云端排队）
+        cs = [c for c in cs if c["id"].split("-")[-2] == "0"]
     if "--dirs" in argv:
         ds = set(argv[argv.index("--dirs") + 1].split(","))
         cs = [c for c in cs if f"{c['src_lang']}-{c['tgt_lang']}" in ds]
