@@ -1109,7 +1109,14 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 只留还在等的那几段和正在说的这段。
      */
     private fun settlePending(upTo: Int? = null, only: Int? = null) = synchronized(specLock) {
-        if (upTo != null) { pendingTails.headMap(upTo, true).clear(); settledUpTo = maxOf(settledUpTo, upTo) }
+        if (upTo != null) {
+            // 没带编号排进来的段（手动结束的整段录音等）编号是 Int.MAX_VALUE：按“到目前为止切出去的都算数”记，不能把 MAX 记下来——
+            // 记了以后 settledUpTo 再也回不来，之后所有草稿都被当成“已经有准确版收了”，收音停下时留在屏幕上没人清
+            // （PushToTalkDeviceTest.b3 偶发“还留着没换掉的草稿”，D-022L 查到）
+            val u = minOf(upTo, draftEpoch.get() - 1)
+            pendingTails.headMap(u, true).clear()
+            settledUpTo = maxOf(settledUpTo, u)
+        }
         if (only != null) pendingTails.remove(only)
         val d = draft
         _state.update { st ->
