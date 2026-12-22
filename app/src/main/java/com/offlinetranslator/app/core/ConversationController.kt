@@ -104,7 +104,6 @@ data class UiState(
     val manualRecording: Boolean = false,
     /** 按住说话（R54）：手指正按在按钮上；松开才算这一方说完（中间停顿照样分段先识别翻译、灰字，只是不念） */
     val holding: Boolean = false,
-    val level: Float = 0f,
     val hearingSpeech: Boolean = false,
     val speaking: Boolean = false,
     val busy: Boolean = false,
@@ -211,6 +210,16 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state
+
+    /**
+     * 麦克风音量（RMS，约 0~0.3），每 32 毫秒一次。单独一路、不放进 [state]（R66 流畅度）：
+     * 放在整页共用的状态里时，正在听的时候对话页整页每秒重组约 30 次；现在只有按钮光圈在绘制阶段读它。
+     */
+    private val _level = MutableStateFlow(0f)
+    val level: StateFlow<Float> = _level
+
+    /** 只给界面流畅度测试用（SmoothnessTest）：模拟收音时音量变化 */
+    internal fun setLevelForTest(v: Float) { _level.value = v }
 
     /** side 为 null 表示自动模式，识别时再判断是谁在说 */
     /** more：手动结束方式下一轮录音的后续几块（samples 是第一块），识别后接成一整段 */
@@ -758,8 +767,9 @@ class ConversationController(context: Context, val settings: Settings, val model
             val take = if (settings.manualStop && !ptt) ManualTake(side, session) else null
             _state.update {
                 it.copy(activeSide = side, autoListening = side == null, manualRecording = take != null, holding = ptt,
-                    hearingSpeech = false, level = 0f)
+                    hearingSpeech = false)
             }
+            _level.value = 0f
             c.paused = false
             // 按住说话：第一段话从录音开头补起（按下就开口时开头不丢，用户 12-22“点击按钮开头存在漏录”）
             c.holdStart = ptt
@@ -770,7 +780,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 scope = scope,
                 silence = silence,
                 // 界面不可见（切到后台）时不刷音量条：每秒几十次状态更新白占 CPU，后台识别翻译少被抢（D-001B 提速）
-                onLevel = { lv -> if (session == listenSession && uiVisible) _state.update { it.copy(level = lv) } },
+                onLevel = { lv -> if (session == listenSession && uiVisible) { _level.value = lv } },
                 onSpeechStart = { if (session == listenSession) _state.update { it.copy(hearingSpeech = true) } },
                 onSegment = { samples ->
                     if (take != null) onManualSegment(take, samples)
@@ -796,8 +806,9 @@ class ConversationController(context: Context, val settings: Settings, val model
                     if (session == listenSession) {
                         pushToTalk = false
                         _state.update {
-                            it.copy(activeSide = null, autoListening = false, manualRecording = false, holding = false, level = 0f, hearingSpeech = false)
+                            it.copy(activeSide = null, autoListening = false, manualRecording = false, holding = false, hearingSpeech = false)
                         }
+                        _level.value = 0f
                     }
                 },
                 // 收音结束时还没说完的半句会作为最后一段交出（在这之前）；没有交出的灰字到这里收起
@@ -1339,7 +1350,8 @@ class ConversationController(context: Context, val settings: Settings, val model
             pushToTalk = false
             capture?.stop()
         }
-        _state.update { it.copy(activeSide = null, autoListening = false, manualRecording = false, holding = false, level = 0f, hearingSpeech = false) }
+        _state.update { it.copy(activeSide = null, autoListening = false, manualRecording = false, holding = false, hearingSpeech = false) }
+        _level.value = 0f
     }
 
     /** 打断正在进行和排队中的朗读 */
