@@ -129,7 +129,7 @@ class SpeechRecognizer(
             return if (snr >= ModelCatalog.ZH_HIGH_QUIET_SNR_DB) ModelCatalog.ASR_SENSEVOICE else pack
         }
         if (lang != Lang.EN || tier() != QualityTier.STANDARD || pack.id != ModelCatalog.ASR_EN_VNX.id) return pack
-        // D-002E：很吵时换 Cohere 2.0（真人外放/嘈杂 23.9/36.9 → 17.7/27.3%），没下载就 Unified / SenseVoice
+        // D-004E：很吵时换 Cohere Nano（2B 在 arm64 崩，见 ModelCatalog.ASR_EN_COHERE_NANO），没下载就 Unified / SenseVoice
         val noisy = ModelCatalog.noisyEnPack(models::isInstalled)
         if (!models.isInstalled(noisy)) return pack
         val mode = enAsrMode()
@@ -287,7 +287,7 @@ class SpeechRecognizer(
         ModelCatalog.quietAsrPackFor(lang)?.let { out += it }
         val p = effectivePackFor(lang)
         if (lang == Lang.ZH && tier() == QualityTier.HIGH && p.id == ModelCatalog.ASR_KO_QWEN3.id) out += ModelCatalog.ASR_SENSEVOICE
-        // D-002E：英语标准档吵时换 Cohere 2.0（没下载就 Unified / SenseVoice），加载要几秒，也提前加载
+        // D-004E：英语标准档吵时换 Cohere Nano（没下载就 Unified / SenseVoice），也提前加载
         if (lang == Lang.EN && tier() == QualityTier.STANDARD && p.id == ModelCatalog.ASR_EN_VNX.id) out += ModelCatalog.noisyEnPack(models::isInstalled)
         return out.filter { models.isInstalled(it) }
     }

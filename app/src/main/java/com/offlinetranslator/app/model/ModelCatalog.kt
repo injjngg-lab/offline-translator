@@ -229,6 +229,19 @@ object ModelCatalog {
     val ASR_EN_COHERE: ModelPack get() = ASR_AR_COHERE
 
     /**
+     * D-004E 英语吵时 / 高质量档：Cohere Transcribe 2.0 Nano（450M，Sporer 转的 sherpa int8，约 518 MB）。
+     * 2B 包在 arm64 上加载即崩（MatMulNBits 4 位权重，ORT 1.28.2 预打包），Nano 在 GitHub arm64 机器上加载识别正常（25 秒录音 0.7 秒）。
+     * hims 真人 1000 句 安静/外放/嘈杂 14.9/25.6/38.3%（Unified 15.8/27.5/41.2%）。用户 12-22：安静快速档仍用 VoxNexus，吵时换 Nano。
+     */
+    private const val HF_COHERE2_NANO = "https://huggingface.co/Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8/resolve/main/"
+    val ASR_EN_COHERE_NANO = ModelPack(
+        "asr-en-cohere2nano", trKey("语音识别：英语 · 抗噪（Cohere Transcribe 2.0 Nano）"), 518,
+        listOf("encoder.onnx", "encoder.onnx.data", "decoder.onnx", "decoder.onnx.data", "tokens.txt")
+            .map { RemoteFile(HF_COHERE2_NANO + it, false, it) },
+        noteZh = trKey("模型许可 Apache-2.0（CohereLabs/cohere-transcribe-2.0-nano，sherpa 格式由 Sporer 转换）"),
+    )
+
+    /**
      * 老挝语（两档相同）：直接用泰语 Zipformer（[ASR_TH_ZIP]），输出泰文。按“识别后翻译出来对不对”实测（FLEURS 老挝语 20 句，
      * Hy-MT3-1.8B 翻成中/英 COMET）：泰语 Zipformer 66.1/71.3，远好于 Dolphin small 60.5/60.5、Omnilingual 1B 59.0/60.1、
      * Whisper small 47.7/49.4（正确原文上限 80.8/83.2）。泰文换写成老挝文反而变差（51.5/57.6），所以保留泰文。
@@ -300,6 +313,7 @@ object ModelCatalog {
     // （2.2 GB 不进 CI），英语先退回已在真机用过的 Parakeet Unified；Cohere 在 arm64 上验证过再换回（见 [EN_USE_COHERE]）
     fun noisyEnPack(installed: (ModelPack) -> Boolean): ModelPack = when {
         EN_USE_COHERE && installed(ASR_EN_COHERE) -> ASR_EN_COHERE
+        installed(ASR_EN_COHERE_NANO) -> ASR_EN_COHERE_NANO   // D-004E
         installed(ASR_EN_UNIFIED) -> ASR_EN_UNIFIED
         else -> ASR_SENSEVOICE
     }
@@ -351,7 +365,7 @@ object ModelCatalog {
         ASR_KO_QWEN3.id -> AsrKind.QWEN3_ASR
         ASR_KO_MOONSHINE.id -> AsrKind.MOONSHINE_V2
         ASR_OMNI_300M.id, ASR_OMNI_1B.id, ASR_LO_QUIET.id -> AsrKind.OMNILINGUAL_CTC
-        ASR_AR_COHERE.id -> AsrKind.COHERE_TRANSCRIBE
+        ASR_AR_COHERE.id, ASR_EN_COHERE_NANO.id -> AsrKind.COHERE_TRANSCRIBE
         else -> throw IllegalArgumentException("不是识别模型：${pack.id}")  // i18n:skip 内部错误
     }
 
@@ -595,7 +609,7 @@ object ModelCatalog {
         }
         QualityTier.HIGH -> when (lang) {
             Lang.ZH -> ASR_KO_QWEN3
-            Lang.EN -> if (EN_USE_COHERE) ASR_EN_COHERE else ASR_EN_UNIFIED
+            Lang.EN -> if (EN_USE_COHERE) ASR_EN_COHERE else ASR_EN_COHERE_NANO
             Lang.JA -> ASR_JA_HAAS15
             Lang.KO -> ASR_SENSEVOICE
             Lang.VI -> ASR_VI
@@ -615,7 +629,7 @@ object ModelCatalog {
     fun asrPacksFor(langs: Collection<Lang>, tier: QualityTier): List<ModelPack> {
         val list = linkedSetOf<ModelPack>()
         langs.forEach { list += asrPackFor(it, tier); quietAsrPackFor(it)?.let { q -> list += q } }
-        if (Lang.EN in langs) list += if (EN_USE_COHERE) ASR_EN_COHERE else ASR_EN_UNIFIED   // 标准档吵时 / 高质量档都用它（D-002E，原 Parakeet Unified）
+        if (Lang.EN in langs) list += if (EN_USE_COHERE) ASR_EN_COHERE else ASR_EN_COHERE_NANO   // 标准档吵时 / 高质量档都用它（D-002E，原 Parakeet Unified）
         if (langs.any { it in SENSEVOICE_LANGS }) list += ASR_SENSEVOICE
         if (langs.any { it in WHISPER_LID_LANGS } || needsWhisperAssist(langs)) list += LID_WHISPER
         return list.toList()

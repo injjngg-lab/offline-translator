@@ -62,11 +62,12 @@ M_PK_UNIFIED_EN = "pk-unified-en"
 # 12-22 真机闪退：2B 包的 4 位权重（MatMulNBits）在 arm64 上 ORT 1.28.2 预打包时崩（cohere-arm.yml 复现），
 # App 已用 EN_USE_COHERE=false 退回 Unified → 这里两档英语跟着退回 Unified。Nano 包（cohere2nano-en）arm64 不崩，是下一个候选。
 M_COHERE2_EN = "cohere2-en"
+M_COHERE2NANO_EN = "cohere2nano-en"   # D-004E：两档英语抗噪 / 高质量档（App: ModelCatalog.ASR_EN_COHERE_NANO，用户 12-22 同意吵时换 Nano）
 M_HAAS15_JA = "haas15-ja"   # D-013L 日语换 HAAS v1.5（App: ModelCatalog.ASR_JA_HAAS15，model-mirror 转存）
 ASR_PACKS = {
-    "standard": {"zh": M_SENSEVOICE, "en": M_PK_UNIFIED_EN, "ja": M_HAAS15_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
+    "standard": {"zh": M_SENSEVOICE, "en": M_COHERE2NANO_EN, "ja": M_HAAS15_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
                  "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": M_ZIP_TH},
-    "high": {"zh": M_QWEN3_ASR, "en": M_PK_UNIFIED_EN, "ja": M_HAAS15_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
+    "high": {"zh": M_QWEN3_ASR, "en": M_COHERE2NANO_EN, "ja": M_HAAS15_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
              "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": M_ZIP_TH},
 }
 # 实验用：E2E_ASR_OVERRIDE="lo:omni300-laoft,…" 临时把某语言两档识别换成 speech-e2e release 里的候选包

@@ -6,6 +6,11 @@ vad	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_va
 asr-sensevoice	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2
 asr-en-voxnexus	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/voxnexus-asr-en-24m.tar.bz2
 asr-en-parakeet-unified	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8.tar.bz2
+asr-en-cohere2nano	https://huggingface.co/Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8/resolve/main/encoder.onnx
+asr-en-cohere2nano	https://huggingface.co/Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8/resolve/main/encoder.onnx.data
+asr-en-cohere2nano	https://huggingface.co/Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8/resolve/main/decoder.onnx
+asr-en-cohere2nano	https://huggingface.co/Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8/resolve/main/decoder.onnx.data
+asr-en-cohere2nano	https://huggingface.co/Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8/resolve/main/tokens.txt
 asr-ja-haas15	https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/sherpa-onnx-nemo-haas-ja-v1.5-int8.tar.bz2
 asr-vi-30m	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-zipformer-vi-30M-int8-2026-02-09.tar.bz2
 asr-th	https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-zipformer-thai-2024-06-20.tar.bz2

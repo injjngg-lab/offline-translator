@@ -700,9 +700,9 @@
  "复制结果": "Copy results",
  "复制后发给我们：能录的软件实时字幕直接可用；禁止被录的，字幕会改用“外放 + 麦克风”。": "Copy and send to us: apps that can be recorded work with live captions directly; for apps that block recording, captions will use \"speaker + microphone\" instead.",
  "为视频、歌曲、语音消息实时字幕做准备：逐个试抖音、B站、网易云、微信语音等能不能录到声音": "Prepare for live captions on videos, songs, and voice messages: test one by one whether Douyin, Bilibili, NetEase Cloud Music, WeChat voice messages, etc. can be recorded",
- "安静时用快速模型（VoxNexus），很吵时换抗噪模型（Parakeet Unified）": "Fast model (VoxNexus) when quiet, noise-resistant model (Parakeet Unified) when very noisy",
+ "安静时用快速模型（VoxNexus），很吵时换抗噪模型（Cohere Nano）": "Fast model (VoxNexus) when quiet, noise-resistant model (Cohere Nano) when very noisy",
  "一律用 VoxNexus：最快，安静时够准": "Always use VoxNexus: fastest, accurate enough when quiet",
- "一律用 Parakeet Unified：外放、嘈杂时更准，慢一些": "Always use Parakeet Unified: more accurate with speaker playback or noise, a bit slower",
+ "一律用 Cohere Nano：外放、嘈杂时更准，慢一些": "Always use Cohere Nano: more accurate with speaker playback or noise, a bit slower",
  "语音识别：英语 · 抗噪（NVIDIA Parakeet Unified 0.6B）": "Speech recognition: English · Noise-robust (NVIDIA Parakeet Unified 0.6B)",
  "按键结束 %.1fs": "Ended by button %.1fs",
  "连续对话、短按时用：太短容易把一句话切断，太长会感觉反应慢": "Used in Continuous mode and with short taps: too short may cut a sentence off, too long feels slow",
@@ -819,5 +819,7 @@
  "工作商务": "Work & business",
  "约会交友": "Dating",
  "酒吧夜生活": "Bars & nightlife",
- "亲密": "Intimate"
+ "亲密": "Intimate",
+ "语音识别：英语 · 抗噪（Cohere Transcribe 2.0 Nano）": "Speech recognition: English · noise-robust (Cohere Transcribe 2.0 Nano)",
+ "模型许可 Apache-2.0（CohereLabs/cohere-transcribe-2.0-nano，sherpa 格式由 Sporer 转换）": "Model license Apache-2.0 (CohereLabs/cohere-transcribe-2.0-nano, sherpa format converted by Sporer)"
 }

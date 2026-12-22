@@ -700,9 +700,9 @@
  "复制结果": "Sao chép kết quả",
  "复制后发给我们：能录的软件实时字幕直接可用；禁止被录的，字幕会改用“外放 + 麦克风”。": "Sao chép rồi gửi cho chúng tôi: ứng dụng ghi được thì dùng được phụ đề trực tiếp ngay; ứng dụng chặn ghi thì phụ đề sẽ chuyển sang “loa ngoài + micrô”.",
  "为视频、歌曲、语音消息实时字幕做准备：逐个试抖音、B站、网易云、微信语音等能不能录到声音": "Chuẩn bị cho phụ đề trực tiếp của video, bài hát, tin nhắn thoại: thử lần lượt Douyin, Bilibili, NetEase Cloud Music, tin nhắn thoại WeChat… có ghi được âm thanh không",
- "安静时用快速模型（VoxNexus），很吵时换抗噪模型（Parakeet Unified）": "Yên tĩnh thì dùng mô hình nhanh (VoxNexus), rất ồn thì đổi sang mô hình chống ồn (Parakeet Unified)",
+ "安静时用快速模型（VoxNexus），很吵时换抗噪模型（Cohere Nano）": "Yên tĩnh thì dùng mô hình nhanh (VoxNexus), rất ồn thì đổi sang mô hình chống ồn (Cohere Nano)",
  "一律用 VoxNexus：最快，安静时够准": "Luôn dùng VoxNexus: nhanh nhất, đủ chính xác khi yên tĩnh",
- "一律用 Parakeet Unified：外放、嘈杂时更准，慢一些": "Luôn dùng Parakeet Unified: chính xác hơn khi phát loa ngoài hoặc ồn ào, chậm hơn một chút",
+ "一律用 Cohere Nano：外放、嘈杂时更准，慢一些": "Luôn dùng Cohere Nano: chính xác hơn khi phát loa ngoài hoặc ồn ào, chậm hơn một chút",
  "语音识别：英语 · 抗噪（NVIDIA Parakeet Unified 0.6B）": "Nhận dạng giọng nói: tiếng Anh · Chống ồn (NVIDIA Parakeet Unified 0.6B)",
  "按键结束 %.1fs": "Kết thúc bằng nút %.1fs",
  "连续对话、短按时用：太短容易把一句话切断，太长会感觉反应慢": "Dùng cho Hội thoại liên tục và khi nhấn nhanh: quá ngắn dễ cắt ngang câu, quá dài sẽ thấy phản hồi chậm",
@@ -819,5 +819,7 @@
  "工作商务": "Công việc, kinh doanh",
  "约会交友": "Hẹn hò, kết bạn",
  "酒吧夜生活": "Quán bar, về đêm",
- "亲密": "Thân mật"
+ "亲密": "Thân mật",
+ "语音识别：英语 · 抗噪（Cohere Transcribe 2.0 Nano）": "Nhận dạng giọng nói: tiếng Anh · chống ồn (Cohere Transcribe 2.0 Nano)",
+ "模型许可 Apache-2.0（CohereLabs/cohere-transcribe-2.0-nano，sherpa 格式由 Sporer 转换）": "Giấy phép mô hình Apache-2.0 (CohereLabs/cohere-transcribe-2.0-nano, định dạng sherpa do Sporer chuyển đổi)"
 }
