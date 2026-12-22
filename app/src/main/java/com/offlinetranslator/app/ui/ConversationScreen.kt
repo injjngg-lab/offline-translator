@@ -152,6 +152,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.sqrt
@@ -176,7 +178,14 @@ fun ConversationScreen(
     onOpenFile: () -> Unit = {},
     onOpenCaption: () -> Unit = {},
 ) {
-    val state by controller.state.collectAsState()
+    // 整页只看“不含气泡”的那部分状态（R66 第二轮）：逐字译文每 50 ms 更新一次气泡列表，
+    // 以前整页都跟着重组；现在气泡只在列表里读（LiveConversationList），整页只在按钮/提示等变化时重组
+    val state by remember(controller) {
+        controller.state.map { it.chrome() }.distinctUntilChanged()
+    }.collectAsState(controller.state.value.chrome())
+    val noMessages by remember(controller) {
+        controller.state.map { it.messages.isEmpty() }.distinctUntilChanged()
+    }.collectAsState(controller.state.value.messages.isEmpty())
     // 整页根部每次重组记一次（R66 流畅度回归测试 SmoothnessTest 用：音量变化不许让整页重组）
     SideEffect { RecomposeProbe.conversationRoot++ }
     var myLang by remember { mutableStateOf(controller.settings.myLang) }
@@ -254,30 +263,32 @@ fun ConversationScreen(
         lastListenKey[0] = listenKey
     }
 
-    // ---- 触感：某条消息变为完成一次轻震；出错/没听清双震 ----
-    val statusMemo = remember { HashMap<Long, String>().apply { state.messages.forEach { put(it.id, it.status.name) } } }
-    LaunchedEffect(state.messages) {
-        var done = false
-        var failed = false
-        for (m in state.messages) {
-            val now = m.status.name
-            val prev = statusMemo.put(m.id, now)
-            if (prev != null && prev != now) when (now) {
-                "DONE" -> done = true
-                "FAILED", "UNCLEAR" -> failed = true
+    // ---- 触感：某条消息变为完成一次轻震；出错/没听清双震（在协程里看状态，不让整页跟着重组） ----
+    LaunchedEffect(controller) {
+        val statusMemo = HashMap<Long, String>().apply { controller.state.value.messages.forEach { put(it.id, it.status.name) } }
+        controller.state.map { it.messages }.distinctUntilChanged().collect { messages ->
+            var done = false
+            var failed = false
+            for (m in messages) {
+                val now = m.status.name
+                val prev = statusMemo.put(m.id, now)
+                if (prev != null && prev != now) when (now) {
+                    "DONE" -> done = true
+                    "FAILED", "UNCLEAR" -> failed = true
+                }
             }
+            if (statusMemo.size > 400) {
+                val alive = messages.mapTo(HashSet()) { it.id }
+                statusMemo.keys.retainAll(alive)
+            }
+            if (failed) haptics.error() else if (done) haptics.done()
         }
-        if (statusMemo.size > 400) {
-            val alive = state.messages.mapTo(HashSet()) { it.id }
-            statusMemo.keys.retainAll(alive)
-        }
-        if (failed) haptics.error() else if (done) haptics.done()
     }
 
     // ---- 首次进入：一次性提示气泡（自动模式） ----
     val hints = remember { context.getSharedPreferences("ui_hints", Context.MODE_PRIVATE) }
     var coachPending by remember { mutableStateOf(!hints.getBoolean(HINT_AUTO_COACH, false)) }
-    val showCoach = coachPending && autoOn && listenKey == null && state.messages.isEmpty()
+    val showCoach = coachPending && autoOn && listenKey == null && noMessages
     LaunchedEffect(showCoach) {
         if (showCoach) {
             hints.edit().putBoolean(HINT_AUTO_COACH, true).apply()
@@ -288,7 +299,7 @@ fun ConversationScreen(
     LaunchedEffect(listenKey) { if (listenKey != null) coachPending = false }
     // R54 + 第 14 条（用户不懂技术，必要时给说明）：第一次用按住说话时提示一次怎么用，按过一次就不再出现
     var holdCoachPending by remember { mutableStateOf(!hints.getBoolean(HINT_HOLD_COACH, false)) }
-    val showHoldCoach = holdCoachPending && !autoOn && listenKey == null && state.messages.isEmpty()
+    val showHoldCoach = holdCoachPending && !autoOn && listenKey == null && noMessages
     LaunchedEffect(listenKey) {
         if (listenKey != null && holdCoachPending) {
             holdCoachPending = false
@@ -335,7 +346,7 @@ fun ConversationScreen(
     val quickTools = remember { QuickTools(onType = { typeWith = "" }, onPhrases = { phrasesOpen = true }) }
     CompositionLocalProvider(
         LocalEditSource provides { m: Message -> editFor = m }, LocalQuickTools provides quickTools,
-        LocalMicLevel provides controller.level,
+        LocalMicLevel provides controller.level, LocalUiFlow provides controller.state,
     ) {
     Box(Modifier.fillMaxSize().background(AppColors.Background)) {
         if (!flip) {
@@ -414,14 +425,7 @@ fun ConversationScreen(
         }
     }
 
-    cardFor?.let { m ->
-        val live = state.messages.firstOrNull { it.id == m.id } ?: m
-        ShowCardDialog(
-            message = live, flip = flip,
-            onReplay = { controller.replay(live) },
-            onDismiss = { cardFor = null },
-        )
-    }
+    cardFor?.let { m -> LiveShowCard(controller, m, flip, onDismiss = { cardFor = null }) }
     typeWith?.let { initial ->
         LaunchedEffect(Unit) { controller.prepareTyping() }
         TextInputDialog(
@@ -457,6 +461,50 @@ fun ConversationScreen(
  * 以前音量放在整页共用的 UiState 里，正在听时整页每秒重组约 30 次。
  */
 internal val LocalMicLevel = staticCompositionLocalOf<StateFlow<Float>> { MutableStateFlow(0f) }
+
+/** 对话状态整条流（R66）：只给气泡列表、全屏卡片等真正要看气泡的地方读 */
+internal val LocalUiFlow = staticCompositionLocalOf<StateFlow<UiState>> { MutableStateFlow(UiState()) }
+
+/** 整页看的状态：去掉气泡（气泡逐字更新时整页不用跟着重组） */
+internal fun UiState.chrome(): UiState = if (messages.isEmpty() && preview == null) this else copy(messages = emptyList(), preview = null)
+
+/** 有没有要画的气泡（只在有无变化时重组，不随逐字更新） */
+@Composable
+private fun rememberHasShown(): Boolean {
+    val flow = LocalUiFlow.current
+    val has by remember(flow) { flow.map { it.shown.isNotEmpty() }.distinctUntilChanged() }
+        .collectAsState(flow.value.shown.isNotEmpty())
+    return has
+}
+
+/** 自己看气泡的对话列表：逐字更新只重组这里（和变了的那个气泡），不重组整页 */
+@Composable
+private fun LiveConversationList(
+    viewer: Side,
+    lang: Lang,
+    forUser: Boolean,
+    reduceMotion: Boolean,
+    listenKey: String?,
+    verticalPadding: androidx.compose.ui.unit.Dp,
+    onReplay: (Message) -> Unit,
+    onShowCard: (Message) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val ui by LocalUiFlow.current.collectAsState()
+    ConversationList(
+        messages = ui.shown, viewer = viewer, lang = lang, forUser = forUser,
+        reduceMotion = reduceMotion, listenKey = listenKey, verticalPadding = verticalPadding,
+        onReplay = onReplay, onShowCard = onShowCard, modifier = modifier,
+    )
+}
+
+/** 全屏给对方看：跟着这条消息的最新内容（译文还在出时也跟着变） */
+@Composable
+private fun LiveShowCard(controller: ConversationController, m: Message, flip: Boolean, onDismiss: () -> Unit) {
+    val ui by controller.state.collectAsState()
+    val live = ui.messages.firstOrNull { it.id == m.id } ?: m
+    ShowCardDialog(message = live, flip = flip, onReplay = { controller.replay(live) }, onDismiss = onDismiss)
+}
 
 /** 重组计数（只给测试看；一次自增，没有额外开销） */
 internal object RecomposeProbe {
@@ -835,7 +883,7 @@ private fun SoloLayout(
             FallbackBanner(onClick = onRetryMt)
         }
         Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) {
-            Crossfade(state.shown.isEmpty(), animationSpec = tween(AppMotion.ENTER_MS), label = "soloEmpty") { empty ->
+            Crossfade(!rememberHasShown(), animationSpec = tween(AppMotion.ENTER_MS), label = "soloEmpty") { empty ->
                 if (empty) {
                     androidx.compose.foundation.layout.BoxWithConstraints(
                         Modifier.fillMaxSize().clipToBounds(), contentAlignment = Alignment.Center,
@@ -847,8 +895,8 @@ private fun SoloLayout(
                         )
                     }
                 } else {
-                    ConversationList(
-                        messages = state.shown, viewer = Side.ME, lang = myLang, forUser = true,
+                    LiveConversationList(
+                        viewer = Side.ME, lang = myLang, forUser = true,
                         reduceMotion = reduceMotion, listenKey = listenKey, verticalPadding = 12.dp,
                         onReplay = onReplay, onShowCard = onShowCard, modifier = Modifier.fillMaxSize(),
                     )
@@ -1112,7 +1160,7 @@ private fun Pane(
                 Text(lang.nativeName, fontSize = AppType.body, color = AppColors.TextDim, fontWeight = FontWeight.Medium)
             }
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                Crossfade(state.shown.isEmpty(), animationSpec = tween(AppMotion.ENTER_MS), label = "empty") { empty ->
+                Crossfade(!rememberHasShown(), animationSpec = tween(AppMotion.ENTER_MS), label = "empty") { empty ->
                     if (empty) {
                         // 小屏或半屏很矮时逐级精简说明，绝不和下方按钮文字重叠
                         androidx.compose.foundation.layout.BoxWithConstraints(
@@ -1125,8 +1173,8 @@ private fun Pane(
                             )
                         }
                     } else {
-                        ConversationList(
-                            messages = state.shown, viewer = side, lang = lang, forUser = side == Side.ME,
+                        LiveConversationList(
+                            viewer = side, lang = lang, forUser = side == Side.ME,
                             reduceMotion = reduceMotion, listenKey = listenKey, verticalPadding = 8.dp,
                             onReplay = onReplay, onShowCard = onShowCard, modifier = Modifier.fillMaxSize(),
                         )

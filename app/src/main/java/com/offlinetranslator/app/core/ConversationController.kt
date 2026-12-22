@@ -219,6 +219,9 @@ class ConversationController(context: Context, val settings: Settings, val model
     /** 只给界面流畅度测试用（SmoothnessTest）：模拟收音时音量变化 */
     internal fun setLevelForTest(v: Float) { _level.value = v }
 
+    /** 只给界面流畅度测试用（SmoothnessTest）：模拟译文逐字更新 */
+    internal fun updateStateForTest(f: (UiState) -> UiState) { _state.update(f) }
+
     /** side 为 null 表示自动模式，识别时再判断是谁在说 */
     /** more：手动结束方式下一轮录音的后续几块（samples 是第一块），识别后接成一整段 */
     private class Segment(

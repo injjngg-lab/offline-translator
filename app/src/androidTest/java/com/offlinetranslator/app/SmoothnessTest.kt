@@ -11,6 +11,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.core.Message
+import com.offlinetranslator.app.core.MsgStatus
+import com.offlinetranslator.app.core.Side
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.offlinetranslator.app.ui.AppColors
@@ -57,6 +62,35 @@ class SmoothnessTest {
         android.util.Log.i("OnDeviceTest", "SMOOTH 音量变 60 次，对话页整页重组 $n 次")
         rule.runOnIdle { c.setLevelForTest(0f) }
         assertTrue("音量变化让对话页整页重组了 $n 次（应 ≤ 2）：高频状态别放在整页读", n <= 2)
+    }
+
+    /**
+     * 第二轮：译文逐字出来时（控制器每 50 ms 更新一次气泡），整页不跟着重组，只有气泡列表重组；
+     * 逐字出完，气泡里能看到完整译文。
+     */
+    @Test
+    fun streamingTranslationDoesNotRecomposeWholePage() {
+        val c = app.controller
+        val id = 9_000_001L
+        val full = "好的，我们明天早上九点在酒店门口见面，然后一起去机场。"
+        val base = Message(id, Side.PARTNER, Lang.EN, Lang.ZH, source = "OK, see you tomorrow at nine", status = MsgStatus.TRANSLATING)
+        rule.setContent { AppTheme { ConversationScreen(c, onOpenModels = {}, onOpenSettings = {}) } }
+        rule.runOnIdle { c.updateStateForTest { it.copy(messages = it.messages + base) } }
+        rule.mainClock.advanceTimeBy(1000)
+        rule.waitForIdle()
+        val before = RecomposeProbe.conversationRoot
+        for (n in 1..full.length) {
+            rule.runOnIdle {
+                c.updateStateForTest { st -> st.copy(messages = st.messages.map { if (it.id == id) it.copy(translation = full.take(n)) else it }) }
+            }
+            rule.mainClock.advanceTimeBy(50)
+        }
+        rule.waitForIdle()
+        val n = RecomposeProbe.conversationRoot - before
+        android.util.Log.i("OnDeviceTest", "SMOOTH 译文逐字 ${full.length} 次，对话页整页重组 $n 次")
+        rule.onNodeWithText(full, substring = true, useUnmergedTree = true).assertExists()
+        rule.runOnIdle { c.updateStateForTest { st -> st.copy(messages = st.messages.filter { it.id != id }) } }
+        assertTrue("译文逐字更新让对话页整页重组了 $n 次（应 ≤ 2）：气泡只该在列表里读", n <= 2)
     }
 
     /** 统计按钮周围光圈的“有色”像素（背景是纯色，光圈是半透明主题色） */
