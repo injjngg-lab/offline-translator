@@ -1,1 +1,1 @@
-2 12-22 arm64 定位：gdb 栈、线程数、encoder/decoder、最新版
+3 12-22 加 Nano 包
