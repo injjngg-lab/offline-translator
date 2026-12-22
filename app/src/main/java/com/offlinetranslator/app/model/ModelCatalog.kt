@@ -298,10 +298,11 @@ object ModelCatalog {
      * 普通话高质量档：这段录音估出信噪比不低于它就用 SenseVoice（快），更吵或估不出用 Qwen3-ASR（D-011L）。
      * 门槛 25 dB：干净录音信噪比中位约 42、外放 21、嘈杂 14；真人 9.47/23.27/36.61%（全 Qwen3 8.27/22.83/36.28、全 SenseVoice 9.76/24.83/37.96）。
      * 和 tests/speech_e2e/app_chain.QUIET_TIER（("zh", "high")）一致。
-     * D-014L（12-21）关掉安静切换（正无穷 = 永远用 Qwen3）：中英识别线拆因（speech-e2e qwen17-d001q-q06ab）——
-     * 高质量档干净句 2235/2447 走了 SenseVoice，真人干净 10.2% vs 全 Qwen3 8.2%；用户 12-21 16:10 允许高质量档为准确慢一些（3b）。
+     * D-014L 试过关掉安静切换（一直用 Qwen3）：整链路 d014l-zh-high 真人干净识别 10.2→8.7%、外放/嘈杂 COMET +2.2/+1.5，
+     * 但干净录音关键信息 85→81%、COMET 持平：Qwen3 把成人词听成同音普通词（阴蒂→阴地、肛交→刚胶、射→事）、数字写汉字（六点半）。
+     * 成人语境是项目重点 → 保留 25 dB 切换，等 Qwen3 的成人同音纠错和数字写法统一做好再试。
      */
-    const val ZH_HIGH_QUIET_SNR_DB = Double.POSITIVE_INFINITY
+    const val ZH_HIGH_QUIET_SNR_DB = 25.0
 
     /**
      * 英语标准档识别的选法（用户 12-18：“做成可选的，或者自动切换”，设置里也要手动开关）：
