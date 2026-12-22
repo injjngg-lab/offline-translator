@@ -13,6 +13,8 @@ adb shell cmd package dump-profiles $PKG --dump-classes-and-methods 2>&1 | head 
 f=$(adb shell ls /data/misc/profman/ 2>/dev/null | tr -d '\r' | grep "^$PKG.*\.txt$" | head -1)
 [ -n "$f" ] || { echo "没导出基线配置候选（系统不支持或没有 JIT 记录）"; exit 0; }
 adb pull "/data/misc/profman/$f" profile-raw.txt > /dev/null
+echo "导出的原始格式（前 5 行、随机 5 行）："; head -5 profile-raw.txt; shuf -n 5 profile-raw.txt 2>/dev/null
+gzip -kf profile-raw.txt
 python3 - <<'PY'
 keep = ('Lcom/offlinetranslator/', 'Lcom/k2fsa/', 'Landroidx/compose/', 'Landroidx/activity/', 'Landroidx/lifecycle/',
         'Landroidx/core/', 'Lkotlinx/coroutines/', 'Lkotlin/', 'Landroidx/profileinstaller/', 'Landroidx/collection/')
