@@ -2037,6 +2037,16 @@
   "size": 33958,
   "updated_at": "2026-12-22T08:18:09Z"
  },
+ "speech-e2e/bench-d015l-zh-ft3-report.md": {
+  "file": "bench-d015l-zh-ft3-report.md",
+  "size": 32417,
+  "updated_at": "2026-12-22T22:31:40Z"
+ },
+ "speech-e2e/bench-d015l-zh-ft3-summary.json": {
+  "file": "bench-d015l-zh-ft3-summary.json",
+  "size": 56968,
+  "updated_at": "2026-12-22T22:31:40Z"
+ },
  "speech-e2e/bench-d015l-zh-scene-base-report.md": {
   "file": "bench-d015l-zh-scene-base-report.md",
   "size": 10496,
@@ -2211,8 +2221,8 @@
  },
  "speech-e2e/cand-mt-hi.json": {
   "file": "cand-mt-hi.json",
-  "size": 299,
-  "updated_at": "2026-12-22T13:53:54Z"
+  "size": 1193,
+  "updated_at": "2026-12-22T21:52:01Z"
  },
  "speech-e2e/cand-mt-hi.json@20261215T2208": {
   "file": "cand-mt-hi.json@20261215T2208",
@@ -2232,10 +2242,16 @@
   "superseded": true,
   "updated_at": "2026-12-18T04:46:11Z"
  },
+ "speech-e2e/cand-mt-hi.json@20261222T1353": {
+  "file": "cand-mt-hi.json@20261222T1353",
+  "size": 299,
+  "superseded": true,
+  "updated_at": "2026-12-22T13:53:54Z"
+ },
  "speech-e2e/cand-mt-hi.md": {
   "file": "cand-mt-hi.md",
-  "size": 6168,
-  "updated_at": "2026-12-22T13:53:54Z"
+  "size": 20064,
+  "updated_at": "2026-12-22T21:52:01Z"
  },
  "speech-e2e/cand-mt-hi.md@20261215T2208": {
   "file": "cand-mt-hi.md@20261215T2208",
@@ -2254,6 +2270,12 @@
   "size": 5178,
   "superseded": true,
   "updated_at": "2026-12-18T04:46:11Z"
+ },
+ "speech-e2e/cand-mt-hi.md@20261222T1353": {
+  "file": "cand-mt-hi.md@20261222T1353",
+  "size": 6168,
+  "superseded": true,
+  "updated_at": "2026-12-22T13:53:54Z"
  },
  "speech-e2e/cand-mt-ja.json": {
   "file": "cand-mt-ja.json",
@@ -2405,6 +2427,16 @@
   "size": 8159,
   "updated_at": "2026-12-16T11:49:17Z"
  },
+ "speech-e2e/cand-mt-ms.json": {
+  "file": "cand-mt-ms.json",
+  "size": 1035,
+  "updated_at": "2026-12-22T21:33:47Z"
+ },
+ "speech-e2e/cand-mt-ms.md": {
+  "file": "cand-mt-ms.md",
+  "size": 14372,
+  "updated_at": "2026-12-22T21:33:47Z"
+ },
  "speech-e2e/cand-mt-rows-en.jsonl": {
   "file": "cand-mt-rows-en.jsonl.gz",
   "size": 198899,
@@ -2478,8 +2510,8 @@
  },
  "speech-e2e/cand-mt-rows-hi.jsonl": {
   "file": "cand-mt-rows-hi.jsonl.gz",
-  "size": 165374,
-  "updated_at": "2026-12-22T13:53:54Z"
+  "size": 740286,
+  "updated_at": "2026-12-22T21:52:01Z"
  },
  "speech-e2e/cand-mt-rows-hi.jsonl@20261215T2208": {
   "file": "cand-mt-rows-hi.jsonl.gz@20261215T2208",
@@ -2498,6 +2530,12 @@
   "size": 318606,
   "superseded": true,
   "updated_at": "2026-12-18T04:46:12Z"
+ },
+ "speech-e2e/cand-mt-rows-hi.jsonl@20261222T1353": {
+  "file": "cand-mt-rows-hi.jsonl.gz@20261222T1353",
+  "size": 165374,
+  "superseded": true,
+  "updated_at": "2026-12-22T13:53:54Z"
  },
  "speech-e2e/cand-mt-rows-ja.jsonl": {
   "file": "cand-mt-rows-ja.jsonl.gz",
@@ -2573,6 +2611,11 @@
   "file": "cand-mt-rows-lo.jsonl.gz",
   "size": 540910,
   "updated_at": "2026-12-16T11:49:17Z"
+ },
+ "speech-e2e/cand-mt-rows-ms.jsonl": {
+  "file": "cand-mt-rows-ms.jsonl.gz",
+  "size": 469044,
+  "updated_at": "2026-12-22T21:33:47Z"
  },
  "speech-e2e/cand-mt-rows-th.jsonl": {
   "file": "cand-mt-rows-th.jsonl.gz",
@@ -2856,8 +2899,8 @@
  "speech-e2e/hims-asr-detail.jsonl": {
   "file": null,
   "note": "太大没下载，见 release",
-  "size": 146272719,
-  "updated_at": "2026-12-22T13:32:46Z"
+  "size": 148053524,
+  "updated_at": "2026-12-22T20:47:06Z"
  },
  "speech-e2e/hims-asr-detail.jsonl@20261217T1444": {
   "file": "hims-asr-detail.jsonl.gz@20261217T1444",
@@ -3099,10 +3142,20 @@
   "size": 155768,
   "updated_at": "2026-12-22T13:32:49Z"
  },
+ "speech-e2e/hims-asr-r51083819251-report.md": {
+  "file": "hims-asr-r51083819251-report.md",
+  "size": 140579,
+  "updated_at": "2026-12-22T20:47:08Z"
+ },
+ "speech-e2e/hims-asr-r51083819251-summary.json": {
+  "file": "hims-asr-r51083819251-summary.json",
+  "size": 166982,
+  "updated_at": "2026-12-22T20:47:08Z"
+ },
  "speech-e2e/hims-asr-report.md": {
   "file": "hims-asr-report.md",
-  "size": 133948,
-  "updated_at": "2026-12-22T13:32:42Z"
+  "size": 140579,
+  "updated_at": "2026-12-22T20:46:46Z"
  },
  "speech-e2e/hims-asr-report.md@20261217T1444": {
   "file": "hims-asr-report.md@20261217T1444",
@@ -3182,10 +3235,16 @@
   "superseded": true,
   "updated_at": "2026-12-22T05:40:03Z"
  },
+ "speech-e2e/hims-asr-report.md@20261222T1332": {
+  "file": "hims-asr-report.md@20261222T1332",
+  "size": 133948,
+  "superseded": true,
+  "updated_at": "2026-12-22T13:32:42Z"
+ },
  "speech-e2e/hims-asr-summary.json": {
   "file": "hims-asr-summary.json",
-  "size": 155768,
-  "updated_at": "2026-12-22T13:32:42Z"
+  "size": 166982,
+  "updated_at": "2026-12-22T20:46:46Z"
  },
  "speech-e2e/hims-asr-summary.json@20261217T1444": {
   "file": "hims-asr-summary.json@20261217T1444",
@@ -3264,6 +3323,12 @@
   "size": 154673,
   "superseded": true,
   "updated_at": "2026-12-22T05:40:03Z"
+ },
+ "speech-e2e/hims-asr-summary.json@20261222T1332": {
+  "file": "hims-asr-summary.json@20261222T1332",
+  "size": 155768,
+  "superseded": true,
+  "updated_at": "2026-12-22T13:32:42Z"
  },
  "speech-e2e/lf-en-conv-stats.json": {
   "file": "lf-en-conv-stats.json",
@@ -3803,6 +3868,16 @@
   "file": "qwen17-d001q-ctx-summary.json",
   "size": 1355,
   "updated_at": "2026-12-22T19:09:31Z"
+ },
+ "speech-e2e/qwen17-d001q-ctx2-report.md": {
+  "file": "qwen17-d001q-ctx2-report.md",
+  "size": 1301,
+  "updated_at": "2026-12-22T20:43:50Z"
+ },
+ "speech-e2e/qwen17-d001q-ctx2-summary.json": {
+  "file": "qwen17-d001q-ctx2-summary.json",
+  "size": 798,
+  "updated_at": "2026-12-22T20:43:50Z"
  },
  "speech-e2e/qwen17-d001q-q06ab-report.md": {
   "file": "qwen17-d001q-q06ab-report.md",
