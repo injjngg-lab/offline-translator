@@ -971,7 +971,7 @@ class OfflineTranslator(
          * 外面再由翻译核心套模型自带的对话模板（Gemma 格式）。
          */
         fun milmmtPrompt(text: String, from: Lang, to: Lang): String {
-            // D-001W：MiLMMT 不认术语表，新词先换成普通说法
+            // D-001W/D-002W：MiLMMT 不认术语表，新词先直接换成目标语言译法（NewWords.MIX_FOR_MIL，与 prompts.milmmt_prompt 一致）
             val t = when {
                 NewWords.PLAIN_FOR_UNGLOSSED -> NewWords.plainFor(text, from)
                 NewWords.MIX_FOR_MIL -> NewWords.mixFor(text, from, to)
