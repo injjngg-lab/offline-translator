@@ -33,6 +33,7 @@
   python3 tests/media_cap/caption_bench.py report res-*.jsonl --md report.md --json summary.json
 """
 import argparse
+import os
 import difflib
 import json
 import random
@@ -366,6 +367,10 @@ def simulate(x, segs, asr: Asr, lang, variant, asr_final: Asr = None, log=None):
     mp = re.search(r"P(\d+)", variant)
     soft_sec = float(mp.group(1)) if mp else 0.0             # rollP4 = 满 4 秒后遇到真停顿（比这段平均安静 10 倍）就提前切，否则照旧 6 秒硬切
 
+    ma = re.search(r"A(\d+)", variant)
+    anchor_sec = float(ma.group(1)) if ma else 0.0           # rollA3 = 灰字只重识别最后一截：没定稿的超过 3 秒就在安静处钉住前半截（单独识别一次），之后每拍只识别钉子之后的
+    scale = float(os.environ.get("CAPTION_ASR_SCALE", "1"))  # 把识别耗时放大几倍，估慢手机（只影响模拟时钟）
+
     def committed():
         return ac.join_recognized([p[2] for p in pieces if p[2]], lang) if pieces else ""
 
@@ -375,7 +380,7 @@ def simulate(x, segs, asr: Asr, lang, variant, asr_final: Asr = None, log=None):
         nonlocal busy
         start = max(t_ready, busy)
         text, ms = (rec or asr)(audio)
-        busy = start + ms / 1000
+        busy = start + ms * scale / 1000
         return text, busy
 
     def finalize(t_ready, a0, a1):
@@ -403,6 +408,7 @@ def simulate(x, segs, asr: Asr, lang, variant, asr_final: Asr = None, log=None):
 
     for a0, a1, emit in segs:
         open0 = a0
+        anchor, frozen = a0, []
         t = a0 / SR + DETECT_DELAY
         t = (int(t / TICK) + 1) * TICK
         while t * SR < emit:
@@ -419,12 +425,24 @@ def simulate(x, segs, asr: Asr, lang, variant, asr_final: Asr = None, log=None):
             if soft is not None:
                 finalize(t, open0, soft)
                 open0 = soft
+                anchor, frozen = open0, []
             elif now - open0 >= cut_sec * SR:
                 c = quiet_cut(x, max(open0, now - int(CUT_SEARCH * SR)), now)
                 finalize(t, open0, c)
                 open0 = c
+                anchor, frozen = open0, []
             elif busy <= t:     # 工人空着才刷新灰字（来不及就跳过这一拍）
-                g, done = run_job(t, x[open0:now])
+                if anchor_sec and now - anchor >= anchor_sec * SR:
+                    # 钉住前半截：在“钉子后 1 秒 … 现在前 0.8 秒”里最安静处切，前半截单独识别一次，以后不再重识别
+                    lo, hi = anchor + SR, now - int(0.8 * SR)
+                    if hi - lo > SR // 5:
+                        q = quiet_cut(x, lo, hi)
+                        ft, _ = run_job(t, x[anchor:q])
+                        frozen.append(ft)
+                        anchor = q
+                g, done = run_job(t, x[anchor:now])
+                if anchor_sec and frozen:
+                    g = ac.join_recognized([f for f in frozen if f] + ([g] if g else []), lang)
                 if log is not None:
                     log.append((round(done, 3), "gray", open0 / SR, now / SR, g))
                 if agree is not None:

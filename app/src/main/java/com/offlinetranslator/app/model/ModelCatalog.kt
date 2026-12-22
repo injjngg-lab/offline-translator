@@ -642,6 +642,9 @@ object ModelCatalog {
     val OCR_REC_PACKS get() = listOf(OCR_REC_V6, OCR_REC_VI, OCR_REC_TH, OCR_REC_KO, OCR_REC_HI, OCR_REC_LO, OCR_REC_TH2, OCR_REC_KO2, OCR_REC_VI2)
 
     /** 拍某种语言的文字要哪些包（找文字 + 认这种字 [+ 第二个识别模型：泰、韩、越，见 OcrEngine.altPackFor]） */
+    /** 这对语言拍照翻译要用的全部认字模型（两边语言的都装，菜单/告示可能是任一边的文字）；用户 12-22“默认安好”，对话模型装好后自动下载 */
+    fun photoPacksFor(langs: Collection<Lang>): List<ModelPack> = langs.flatMap { ocrPacksFor(it) }.distinctBy { it.id }
+
     fun ocrPacksFor(lang: Lang): List<ModelPack> =
         listOf(OCR_DET, OCR_REC_PACKS.first { it.id == com.offlinetranslator.app.ocr.OcrEngine.recPackFor(lang) }) +
             listOfNotNull(com.offlinetranslator.app.ocr.OcrEngine.altPackFor(lang)?.let { id -> OCR_REC_PACKS.first { it.id == id } })
