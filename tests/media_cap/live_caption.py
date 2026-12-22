@@ -145,6 +145,36 @@ def drop_fillers(text, lang):
     return t if any(c.isalnum() for c in t) else ""
 
 
+# 只有声音、没有话的内容（喘息、呻吟、尖叫、哼声）被识别出来的样子：整句只由这些字/词组成才算。
+# 有意思的应答不在里面（嗯好、不要、うん、ええ、응、yeah、ừ……照常出字幕）。
+_NOISE_CHARS = {
+    "zh": "啊阿呃额嗯恩唔哦噢喔哈呵嘿呜嗚嗷呼嘶哼嗬吁",
+    "yue": "啊阿呃额嗯恩唔哦噢喔哈呵嘿呜嗚嗷呼嘶哼嗬吁",
+    "ja": "あぁアァんンうぅウゥおぉオォはハふフひヒっッえぇエェー",
+    "ko": "아으음하흐헉악흑윽앙읏",
+}
+_NOISE_KEEP = {"ja": {"うん", "ううん", "ええ", "おう", "はあ"}, "ko": set(), "zh": set(), "yue": set()}
+_NOISE_WORD = re.compile(r"^(?:a+h*|aa+h+|o+h+|oo+|u+h+|m+h*|h+m+|(?:ha)+h*|(?:he){2,}h*|heh+|u+gh+|a+r*gh+|o+w+|e+h+|hu+h+|whoa+|á+|à+|ơ+|ớ+|ư+|ứ+)$")
+_NOISE_TH = re.compile(r"^(?:อ[๊้๋]?า+ก*|อ๊ะ|อื้อ+|อืม+|อือ+|ฮือ+|ฮึ+|ອາ+|ອື+ມ*)+$")
+
+
+def is_noise(text, lang):
+    """整句只是喘息、呻吟、尖叫这类没有内容的声音：不出字幕、不送翻译（App LiveCaption.isNoise；
+    用户 12-22：“喘息、尖叫、嚎叫这类没有内容的声音不出字幕，过滤掉”）。空串不算。"""
+    bare = key(text or "")
+    if not bare:
+        return False
+    if lang in _NOISE_CHARS:
+        if bare in _NOISE_KEEP[lang]:
+            return False
+        return all(c in _NOISE_CHARS[lang] for c in bare)
+    if lang in ("th", "lo"):
+        return bool(_NOISE_TH.match(bare))
+    words = [key(w) for w in re.findall(r"\S+", text or "")]
+    words = [w for w in words if w]
+    return bool(words) and all(_NOISE_WORD.match(w) for w in words)
+
+
 def is_fragment(text, lang):
     """定稿太碎（中日泰老 ≤4 字、其他 ≤2 词），且不是问句：先不单独成行，并到下一句前面（App LiveCaption.isFragment）"""
     t = (text or "").strip()
