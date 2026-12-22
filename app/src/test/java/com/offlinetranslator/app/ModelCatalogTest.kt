@@ -46,8 +46,10 @@ class ModelCatalogTest {
         assertEquals(ModelCatalog.ASR_TH, ModelCatalog.asrPackFor(Lang.TH))
         Lang.entries.forEach { assertEquals(ModelCatalog.asrPackFor(it), ModelCatalog.asrPackFor(it, QualityTier.STANDARD)) }
         // 阿拉伯语两档都用 Cohere Transcribe 2.0（加截断重解后方言对白、标准语朗读都最准，D-001A）
-        assertEquals(ModelCatalog.ASR_AR_COHERE, ModelCatalog.asrPackFor(Lang.AR, QualityTier.STANDARD))
-        assertEquals(ModelCatalog.ASR_AR_COHERE, ModelCatalog.asrPackFor(Lang.AR, QualityTier.HIGH))
+        // 12-22：Cohere 在 arm64 一加载就崩，阿拉伯语先退回 Omnilingual（AR_USE_COHERE=false）
+        assertFalse(ModelCatalog.AR_USE_COHERE)
+        assertEquals(ModelCatalog.ASR_OMNI_300M, ModelCatalog.asrPackFor(Lang.AR, QualityTier.STANDARD))
+        assertEquals(ModelCatalog.ASR_OMNI_1B, ModelCatalog.asrPackFor(Lang.AR, QualityTier.HIGH))
         assertEquals(ModelCatalog.AsrKind.COHERE_TRANSCRIBE, ModelCatalog.asrKind(ModelCatalog.ASR_AR_COHERE))
         assertEquals(listOf("encoder.onnx", "encoder.onnx.data", "decoder.onnx", "decoder.onnx.data", "tokens.txt"),
             ModelCatalog.ASR_AR_COHERE.files.map { it.fileName })
@@ -60,18 +62,18 @@ class ModelCatalogTest {
         assertEquals(ModelCatalog.ASR_KO_QWEN3, ModelCatalog.asrPackFor(Lang.ZH, h))
         assertEquals(25.0, ModelCatalog.ZH_HIGH_QUIET_SNR_DB, 0.0)
         assertEquals(22.0, ModelCatalog.QUIET_SNR_DB, 0.0)   // D-012L 老挝安静门槛，和 app_chain.QUIET_SNR_DB 一致
-        // D-002E：英语高质量档、标准档吵时都用 Cohere 2.0（和阿拉伯语同一份文件，按语言传 language）；Unified 只作兜底
-        assertEquals(ModelCatalog.ASR_EN_COHERE, ModelCatalog.asrPackFor(Lang.EN, h))
+        // 12-22 紧急回退：Cohere 2.0 在 8078e25 真机原生闪退后英语先退回 Parakeet Unified（EN_USE_COHERE=false）；Cohere 只留给阿拉伯语
+        assertFalse(ModelCatalog.EN_USE_COHERE)
+        assertEquals(ModelCatalog.ASR_EN_UNIFIED, ModelCatalog.asrPackFor(Lang.EN, h))
         assertEquals(ModelCatalog.ASR_AR_COHERE.id, ModelCatalog.ASR_EN_COHERE.id)
         assertEquals(ModelCatalog.AsrKind.NEMO_TRANSDUCER, ModelCatalog.asrKind(ModelCatalog.ASR_EN_UNIFIED))
         assertEquals(ModelCatalog.RELEASE_MIRROR_BASE + "sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8.tar.bz2",
             ModelCatalog.ASR_EN_UNIFIED.files.single().url)
         assertTrue(ModelCatalog.ASR_EN_UNIFIED.files.single().archive)
-        assertTrue("标准档英语也要下载抗噪模型", ModelCatalog.asrPacksFor(listOf(Lang.EN), QualityTier.STANDARD).contains(ModelCatalog.ASR_EN_COHERE))
-        assertFalse("Unified 不再默认下载", ModelCatalog.asrPacksFor(listOf(Lang.EN), QualityTier.STANDARD).contains(ModelCatalog.ASR_EN_UNIFIED))
-        assertEquals(ModelCatalog.ASR_EN_COHERE, ModelCatalog.noisyEnPack { true })
-        assertEquals(ModelCatalog.ASR_EN_UNIFIED, ModelCatalog.noisyEnPack { it != ModelCatalog.ASR_EN_COHERE })
-        assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.noisyEnPack { it != ModelCatalog.ASR_EN_COHERE && it != ModelCatalog.ASR_EN_UNIFIED })
+        assertTrue("标准档英语也要下载抗噪模型", ModelCatalog.asrPacksFor(listOf(Lang.EN), QualityTier.STANDARD).contains(ModelCatalog.ASR_EN_UNIFIED))
+        assertFalse("英语不再要 Cohere", ModelCatalog.asrPacksFor(listOf(Lang.EN), QualityTier.STANDARD).contains(ModelCatalog.ASR_EN_COHERE))
+        assertEquals("装了 Cohere 也不给英语用", ModelCatalog.ASR_EN_UNIFIED, ModelCatalog.noisyEnPack { true })
+        assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.noisyEnPack { it != ModelCatalog.ASR_EN_UNIFIED })
         assertTrue("旧的 v2 包要进清理名单", ModelCatalog.OBSOLETE_PACK_IDS.contains(ModelCatalog.ASR_EN_PARAKEET_06B.id))
         assertEquals("日语两档都用 HAAS v1.5", ModelCatalog.ASR_JA_HAAS15, ModelCatalog.asrPackFor(Lang.JA, h))
         // D-013L：HAAS v1.5 从 model-mirror 下载、128 维特征、旧 v1.0 进清理名单
@@ -126,7 +128,7 @@ class ModelCatalogTest {
                 ModelCatalog.packsFor(listOf(Lang.VI, Lang.TH), "u", t).any { it.id == "asr-sensevoice" })
         }
         val high = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", QualityTier.HIGH).map { it.id }
-        assertTrue(high.containsAll(listOf("vad", "asr-sensevoice", "asr-ar-cohere2", "mt-7b", "tts-supertonic")))
+        assertTrue(high.containsAll(listOf("vad", "asr-sensevoice", "asr-en-parakeet-unified", "mt-7b", "tts-supertonic")))
         assertEquals(high.size, high.toSet().size)
         val highJaVi = ModelCatalog.packsFor(listOf(Lang.JA, Lang.VI), "u", QualityTier.HIGH).map { it.id }
         // 日语+越南语的自动模式：SenseVoice 判断语种，说是日语时再用 Whisper 复核（越南语常被它标成别的语言）
@@ -141,11 +143,11 @@ class ModelCatalogTest {
     fun allPacksPerTier() {
         val std = ModelCatalog.allPacks("u", QualityTier.STANDARD).map { it.id }
         assertTrue("标准档不含高质量大模型", std.none { it in setOf("asr-en-parakeet-0.6b", "asr-ko-qwen3") })
-        assertEquals(listOf("asr-sensevoice", "asr-en-voxnexus", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya", "asr-hi-indicconf", "asr-omni-300m", "asr-th", "asr-lo-omni300", "asr-lid-whisper-base", "asr-ar-cohere2", "asr-cohere2-nano").toSet(),
+        assertEquals(listOf("asr-sensevoice", "asr-en-voxnexus", "asr-en-parakeet-unified", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya", "asr-hi-indicconf", "asr-omni-300m", "asr-th", "asr-lo-omni300", "asr-lid-whisper-base", "asr-cohere2-nano").toSet(),
             std.filter { it.startsWith("asr-") }.toSet())
         val high = ModelCatalog.allPacks("u", QualityTier.HIGH).map { it.id }
-        assertEquals(listOf("asr-sensevoice", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya",
-            "asr-hi-indicconf", "asr-omni-1b", "asr-th", "asr-lo-omni300", "asr-lid-whisper-base", "asr-ko-qwen3", "asr-ar-cohere2", "asr-cohere2-nano").toSet(),
+        assertEquals(listOf("asr-sensevoice", "asr-en-parakeet-unified", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya",
+            "asr-hi-indicconf", "asr-omni-1b", "asr-th", "asr-lo-omni300", "asr-lid-whisper-base", "asr-ko-qwen3", "asr-cohere2-nano").toSet(),
             high.filter { it.startsWith("asr-") }.toSet())
         // 实测不如 SenseVoice 的模型已彻底下线，且在启动清理名单里
         for (old in listOf("asr-en-parakeet-110m", "asr-zh-firered", "asr-vi", "tts-kokoro-zh", "asr-ja-parakeet")) {
@@ -214,10 +216,10 @@ class ModelCatalogTest {
     fun packsForPairIncludeEverythingNeeded() {
         val ids = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.TH), "u").map { it.id }
         assertEquals("泰语默认用系统朗读，中文需要 Matcha；中文+泰语的自动模式要 Whisper 复核语种；中→泰普通对话用 VoxNexus（D-010L）",
-            listOf("vad", "asr-sensevoice", "asr-th-chaophraya", "asr-lid-whisper-base", "mt", "mt-vnx", "intimacy-ft", "intimacy-ft-asr1", "tts-zh"), ids)
+            listOf("vad", "asr-sensevoice", "asr-th-chaophraya", "asr-lid-whisper-base", "mt", "mt-vnx-base", "mt-vnx", "tts-zh"), ids)   // D-022：打分小模型默认不下载
         val zhEn = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u").map { it.id }
         assertTrue(zhEn.containsAll(listOf("vad", "asr-sensevoice", "mt", "tts-supertonic")))
-        assertEquals("标准档中文 SenseVoice（也管自动判断语种）+ 英语 VoxNexus（安静）和 Cohere 2.0（吵，D-002E）", listOf("asr-ar-cohere2", "asr-en-voxnexus", "asr-sensevoice"),
+        assertEquals("标准档中文 SenseVoice（也管自动判断语种）+ 英语 VoxNexus（安静）和 Parakeet Unified（吵；12-22 Cohere 闪退后退回）", listOf("asr-en-parakeet-unified", "asr-en-voxnexus", "asr-sensevoice"),
             zhEn.filter { it.startsWith("asr-") }.sorted())
         assertEquals("模型包不应重复", zhEn.size, zhEn.toSet().size)
         val zhJa = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.JA), "u").map { it.id }
@@ -242,6 +244,8 @@ class ModelCatalogTest {
                 if (a == b) continue
                 val ids = ModelCatalog.packsFor(listOf(a, b), "u", t).map { it.id }
                 val i = ids.indexOf(p.id)
+                // D-022：自动档（打分小模型）两档都不用，默认不下载；开关打开时才要求每个组合都有
+                if (!ModelCatalog.AUTO_INTIMACY_TIER) { assertTrue("$a-$b $t 不该再下载 ${p.id}", i < 0); continue }
                 assertTrue("$a-$b $t 缺少 ${p.id}", i >= 0)
                 assertTrue("$a-$b $t：应排在翻译模型之后", i > ids.indexOfFirst { it == "mt" || it == "mt-7b" })
                 assertTrue("$a-$b $t：应排在朗读之前", ids.withIndex().filter { it.value.startsWith("tts") }.all { it.index > i })
@@ -265,7 +269,7 @@ class ModelCatalogTest {
             for (a in Lang.entries) for (b in Lang.entries) {
                 if (a == b) continue
                 val ids = ModelCatalog.packsFor(listOf(a, b), "u", t).map { it.id }
-                assertEquals("$a-$b $t", Lang.VI == a || Lang.VI == b, p.id in ids)
+                assertEquals("$a-$b $t", ModelCatalog.AUTO_INTIMACY_TIER && (Lang.VI == a || Lang.VI == b), p.id in ids)
                 if (p.id in ids) {
                     val i = ids.indexOf(p.id)
                     assertEquals("$a-$b $t：紧跟在默认那份后面", ids.indexOf(ModelCatalog.INTIMACY_FT.id) + 1, i)
@@ -298,7 +302,7 @@ class ModelCatalogTest {
             for (a in Lang.entries) for (b in Lang.entries) {
                 if (a == b) continue
                 val ids = ModelCatalog.packsFor(listOf(a, b), "u", t).map { it.id }
-                assertEquals("$a-$b $t", a in listOf(Lang.ZH, Lang.TH, Lang.LO) || b in listOf(Lang.ZH, Lang.TH, Lang.LO), p.id in ids)
+                assertEquals("$a-$b $t", ModelCatalog.AUTO_INTIMACY_TIER && (a in listOf(Lang.ZH, Lang.TH, Lang.LO) || b in listOf(Lang.ZH, Lang.TH, Lang.LO)), p.id in ids)
                 if (p.id in ids) {
                     val i = ids.indexOf(p.id)
                     assertTrue("$a-$b $t：应排在默认那份之后", i > ids.indexOf(ModelCatalog.INTIMACY_FT.id))

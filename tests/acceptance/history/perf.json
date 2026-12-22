@@ -2166,6 +2166,74 @@
    }
   },
   {
+   "round": "D-017L",
+   "date": "2026-12-22",
+   "source": "longform-scale CI run 50980161606（英语长段 300 条，裸跑同机）",
+   "commit": "pending",
+   "ref": "delivery-log D-017L",
+   "wavs": null,
+   "metrics": {
+    "lf_en_asr_last_step_ms_vnx_win20": {
+     "value": 272,
+     "unit": "ms"
+    },
+    "lf_en_asr_last_step_ms_vnx_win10": {
+     "value": 226,
+     "unit": "ms"
+    },
+    "lf_en_asr_last_step_ms_parakeet_win20": {
+     "value": 819,
+     "unit": "ms"
+    },
+    "lf_en_asr_last_step_ms_parakeet_win10": {
+     "value": 646,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-020L",
+   "date": "2026-12-22",
+   "source": "draft_bench（云端耗时×2，中英真人长对话各 6 段）",
+   "commit": "pending",
+   "ref": "delivery-log D-020L",
+   "wavs": null,
+   "metrics": {
+    "lf_zh_src_wait_before": {
+     "value": 13.9,
+     "unit": "s"
+    },
+    "lf_zh_src_wait": {
+     "value": 3.4,
+     "unit": "s"
+    },
+    "lf_en_src_wait_before": {
+     "value": 7.9,
+     "unit": "s"
+    },
+    "lf_en_src_wait": {
+     "value": 1.8,
+     "unit": "s"
+    },
+    "lf_zh_mt_wait_before": {
+     "value": 14.4,
+     "unit": "s"
+    },
+    "lf_zh_mt_wait": {
+     "value": 3.9,
+     "unit": "s"
+    },
+    "lf_en_mt_wait_before": {
+     "value": 8.0,
+     "unit": "s"
+    },
+    "lf_en_mt_wait": {
+     "value": 3.0,
+     "unit": "s"
+    }
+   }
+  },
+  {
    "round": "D-014L",
    "date": "2026-12-22",
    "source": "hims-asr CI run 50931485330（同程序 4 线程，真人韩语 600 句）",

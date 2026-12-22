@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.audio
 
+import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.i18n.tr
 import android.annotation.SuppressLint
 import android.media.AudioFormat
@@ -52,12 +53,27 @@ class AudioCapture(private val vadModelPath: String) {
          * 碰到提前那路的短停顿（约 0.5 秒）就正式切一段交出去，不再等满整段停顿判断（1 秒）或 25 秒硬切。
          * 短于它的话（面对面一两句来回）照旧等满停顿判断，不会把没说完的短句切碎；切点都落在停顿上，不会切在词中间。
          * 切出来的各段在上层并进同一个气泡（D-015 TurnWindow），后面的段带前文翻、整轮再识别精修。
+         * D-008H（用户 12-22“还能不能再优化速度”）：3 → 2 秒。七种语言连说模拟（tests/speech_e2e/long_turn_cut_sweep.py，
+         * 每语 40 句、句间停 0.3–0.9 秒，报告 test-records/vad/long-turn-cut-sweep-d008h.md）每句说完到交出平均
+         * 中 1.18→0.87、英 1.66→1.04、越 1.94→1.21、泰 2.47→1.70、老挝 1.40→0.81、韩 2.16→1.76 秒，句中误切不变多；
+         * 日语句中逗号处停顿多，2 秒误切变多（两套录音 11→14、6→15），所以日语仍 3 秒（[LONG_TURN_CUT_SECONDS_JA]）。
          */
-        const val LONG_TURN_CUT_SECONDS = 3.0f
+        const val LONG_TURN_CUT_SECONDS = 2.0f
+        /** 日语（说话的人可能说日语时）长段先切的门槛：句中停顿多，2 秒会切在半句上 */
+        const val LONG_TURN_CUT_SECONDS_JA = 3.0f
+
+        /** 这一轮可能说的语言里有日语就用 3 秒，否则 2 秒（自动判断说话方时按两种语言都可能） */
+        fun longTurnCutSeconds(langs: Collection<Lang>): Float =
+            if (Lang.JA in langs) LONG_TURN_CUT_SECONDS_JA else LONG_TURN_CUT_SECONDS
         /** 长段先切的总开关（整机测试对比用） */
         @Volatile var LONG_TURN_CUT = true
         /** 没开提前识别时，长段先切用的短停顿（秒），和提前识别默认的一样 */
         const val LONG_TURN_PAUSE_SECONDS = 0.5f
+
+        /** 边说边出草稿（R68）：每多说这么久重识别一次；太密手机一直满负荷，1 秒时云端量过原文平均只落后 2～3 秒 */
+        const val DRAFT_STEP_SECONDS = 1.0f
+        private const val DRAFT_STEP_SAMPLES = SAMPLE_RATE
+        private const val DRAFT_PRE_SAMPLES = SAMPLE_RATE * 3 / 4
 
         /** 把 AudioRecord.read 的错误码转成用户看得懂的话 */
         fun readErrorMessage(code: Int): String = when (code) {
@@ -103,6 +119,10 @@ class AudioCapture(private val vadModelPath: String) {
     /** 按住说话开始的这一轮：第一段话从录音开头补起（[PreRoll.fromStart]，防按下后开头漏录）。开始收音前设 */
     @Volatile var holdStart = false
 
+    /** 刚交出的这一段是停了多久（秒）切出来的：长段先切用短停顿，说完用正式停顿（耗时行显示）。在 onSegment 之前设好 */
+    @Volatile var segmentPause = 0f
+        private set
+
     /** 正在停止收音、交出最后半句（不是停顿切出来的）：上层据此在耗时行里写“按键结束”而不是“停顿判断” */
     @Volatile var flushing = false
         private set
@@ -123,6 +143,7 @@ class AudioCapture(private val vadModelPath: String) {
             sampleRate = SAMPLE_RATE,
             numThreads = 1,
         )
+        com.offlinetranslator.app.diag.LastUsed.step("加载说话检测（silero）", sync = true)
         return Vad(assetManager = null, config = cfg)
     }
 
@@ -171,6 +192,13 @@ class AudioCapture(private val vadModelPath: String) {
          */
         earlySilence: Float = 0f,
         onEarlySegment: (FloatArray) -> Unit = {},
+        /** 长段先切的门槛（秒），按说话语言取 [longTurnCutSeconds] */
+        longCutSeconds: Float = LONG_TURN_CUT_SECONDS,
+        /**
+         * 边说边出草稿（R68）：正在说、还没切出来的这段话，每多说 [DRAFT_STEP_SECONDS] 秒把目前为止的录音交一次。
+         * 停顿满提前识别的时间后不再交（那时提前识别接手）。null = 不用。
+         */
+        onDraft: ((FloatArray) -> Unit)? = null,
     ) {
         synchronized(lock) {
             if (released || job?.isActive == true) return
@@ -179,7 +207,7 @@ class AudioCapture(private val vadModelPath: String) {
                 try {
                     // 上一轮可能还在交出最后半句，等它彻底结束，保证 VAD 不被两个循环同时使用
                     prev?.join()
-                    if (isActive) runLoop(silence, onLevel, onSpeechStart, onSegment, onError, onSpeechEnd, earlySilence, onEarlySegment)
+                    if (isActive) runLoop(silence, onLevel, onSpeechStart, onSegment, onError, onSpeechEnd, earlySilence, onEarlySegment, longCutSeconds, onDraft)
                 } finally {
                     runCatching { onStopped() }
                 }
@@ -199,6 +227,8 @@ class AudioCapture(private val vadModelPath: String) {
         onSpeechEnd: () -> Unit,
         earlySilence: Float,
         onEarlySegment: (FloatArray) -> Unit,
+        longCutSeconds: Float,
+        onDraft: ((FloatArray) -> Unit)?,
     ) {
         val record = try {
             val minBuf = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
@@ -239,6 +269,9 @@ class AudioCapture(private val vadModelPath: String) {
         val early = EarlyCut(SAMPLE_RATE)
         // 长段已经先切出去的部分到哪个采样为止（之后正式那路切出的整段要去掉这部分，免得重复）；-1 = 没有
         var cutUntil = -1L
+        // 草稿（R68）：没切出来的这段话从哪个采样开始、离上次交草稿又录了多少
+        var draftFrom = 0L
+        var sinceDraft = 0
         speechSinceEarly = true
         flushing = false
         if (!echoLoaded) {
@@ -314,6 +347,9 @@ class AudioCapture(private val vadModelPath: String) {
                     speechSinceEarly = true
                     preRoll.onSpeechStart()
                     onSpeechStart()
+                    // 说话检测要听到 0.25 秒才确认开始，再往前补一点，开头的字才在草稿里
+                    draftFrom = ((history?.fed ?: 0L) - DRAFT_PRE_SAMPLES).coerceAtLeast(0L)
+                    sinceDraft = 0
                 }
                 val ended = speaking && !detected
                 speaking = detected
@@ -322,6 +358,7 @@ class AudioCapture(private val vadModelPath: String) {
                     val seg = front.samples
                     v.pop()
                     early.onFinal(front.start.toLong(), seg.size)
+                    segmentPause = silence
                     val rest = afterCut(front.start.toLong(), seg, cutUntil)
                     if (rest !== seg) {
                         // 前半已经按长段先切出去了：只交剩下的（不再往前补，前面那段已经交过）
@@ -332,6 +369,8 @@ class AudioCapture(private val vadModelPath: String) {
                         if (seg.size > SAMPLE_RATE / 4) onSegment(full)
                     }
                     if (!detected) cutUntil = -1L
+                    draftFrom = front.start.toLong() + seg.size
+                    sinceDraft = 0
                 }
                 if (ev != null && history != null) {
                     while (!ev.empty()) {
@@ -346,13 +385,22 @@ class AudioCapture(private val vadModelPath: String) {
                         val head = early.from()
                         val from0 = preRoll.fromFor(head, (start + len - head).toInt(), PRE_ROLL_MIN_SEGMENT)
                         val from = if (cutUntil > from0) cutUntil else from0
-                        if (LONG_TURN_CUT && end - from >= (SAMPLE_RATE * LONG_TURN_CUT_SECONDS).toLong()) {
+                        if (LONG_TURN_CUT && end - from >= (SAMPLE_RATE * longCutSeconds).toLong()) {
                             // 长段：这一停就正式交出一段（D-007H），正式那路之后切出的整段会去掉这部分
-                            history.slice(from, end)?.let { speechSinceEarly = true; cutUntil = end; runCatching { onSegment(it) } }
+                            history.slice(from, end)?.let { speechSinceEarly = true; cutUntil = end; segmentPause = cutSilence; runCatching { onSegment(it) } }
+                            draftFrom = end
+                            sinceDraft = 0
                             early.reset()
                         } else if (earlyEnabled) {
                             history.slice(from, end)?.let { speechSinceEarly = false; runCatching { onEarlySegment(it) } }
                         }
+                    }
+                }
+                if (onDraft != null && history != null && ev != null && detected && ev.isSpeechDetected()) {
+                    sinceDraft += n
+                    if (sinceDraft >= DRAFT_STEP_SAMPLES) {
+                        sinceDraft = 0
+                        history.slice(draftFrom, history.fed)?.let { runCatching { onDraft(it) } }
                     }
                 }
                 // 放在 onSegment 之后：上层先拿到这句话，再知道“说完了”

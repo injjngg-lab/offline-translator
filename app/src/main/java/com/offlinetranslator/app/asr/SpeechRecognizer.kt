@@ -109,6 +109,20 @@ class SpeechRecognizer(
         return fixZh(cleanup(r.text, lang), lang, hi)
     }
 
+    /**
+     * 边说边出草稿（R68）用的快识别：高质量档也用标准档模型（高质量的普通话模型识别一次要好几秒，草稿等不起，
+     * 还会占着识别器耽误正式那次）；标准档模型没下载就不出草稿（返回空）。标准档照常识别。
+     */
+    @Synchronized
+    fun recognizeDraft(lang: Lang, samples: FloatArray): String {
+        if (tier() != QualityTier.HIGH) return recognize(lang, samples)
+        val pack = ModelCatalog.asrPackFor(lang, QualityTier.STANDARD)
+        if (!models.isInstalled(pack)) return ""
+        val r = decode(pack, AudioGate.trim(samples), lang)
+        if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
+        return fixZh(cleanup(r.text, lang), lang, pack)
+    }
+
     /** 高质量档这种语言的识别模型下载了没有（文件翻译界面提示用） */
     fun hasAccurateModel(lang: Lang): Boolean = models.isInstalled(ModelCatalog.asrPackFor(lang, QualityTier.HIGH))
 
@@ -227,6 +241,7 @@ class SpeechRecognizer(
     /** [lang] 只对 Cohere 有用：同一份模型阿拉伯语、英语各建一个识别器（language 参数不同），不传按阿拉伯语 */
     private fun decode(pack: ModelPack, samples: FloatArray, lang: Lang? = null): OfflineRecognizerResult {
         val rec = recognizerFor(pack, lang)
+        com.offlinetranslator.app.diag.LastUsed.step("识别 ${pack.id}${lang?.let { "@" + it.name } ?: ""}")
         // Cohere 类模型 sherpa 每秒最多出 6 个词元，阿拉伯语说得密会被截掉后半句：被截就补底噪重解（CohereCap）
         if (ModelCatalog.asrKind(pack) == AsrKind.COHERE_TRANSCRIBE) {
             return CohereCap.decode(samples, { it.tokens.size }) { decodeOnce(rec, it) }
@@ -258,6 +273,7 @@ class SpeechRecognizer(
             val pack = ModelCatalog.LID_WHISPER
             if (!models.isInstalled(pack)) throw IOException(tr("缺少模型：{0}", pack.title))
             fun onnx(prefix: String) = models.findOnnx(pack, prefix)?.path ?: throw IOException(tr("模型文件不完整：{0}", pack.title))
+            com.offlinetranslator.app.diag.LastUsed.step("加载语种判断 ${pack.id}", sync = true)
             SpokenLanguageIdentification(
                 assetManager = null,
                 config = SpokenLanguageIdentificationConfig(
@@ -427,6 +443,7 @@ class SpeechRecognizer(
                 modelConfig.bpeVocab = vocab.path
             }.onFailure { android.util.Log.w("SpeechRecognizer", "越南语热词加载失败，使用普通解码", it) }
         }
+        com.offlinetranslator.app.diag.LastUsed.step("加载识别模型 $key", sync = true)
         val rec = OfflineRecognizer(assetManager = null, config = config)
         cache[key] = rec
         return rec

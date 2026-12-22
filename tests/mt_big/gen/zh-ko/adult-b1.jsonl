@@ -1,0 +1,500 @@
+{"id": "b1-zh-ko-a0001", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "就是你今天好香啊喷的什么香水嘛", "ref": ["너 오늘 진짜 좋은 냄새 난다, 무슨 향수 뿌렸어?", "오늘 향기 미쳤다, 향수 뭐 써?"], "must": [["향수"]], "must_not": []}
+{"id": "b1-zh-ko-a0002", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "你笑起来真要命", "ref": ["너 웃으면 진짜 치명적이야", "너 웃는 거 진짜 사람 죽인다"], "must": [["치명", "죽인"]], "must_not": []}
+{"id": "b1-zh-ko-a0003", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "我一看到你就心跳加速", "ref": ["너만 보면 심장이 빨리 뛰어", "너 보기만 하면 심장 쿵쾅거려"], "must": [["심장"]], "must_not": []}
+{"id": "b1-zh-ko-a0004", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "你是不是故意穿这么少来勾引我的？", "ref": ["너 일부러 이렇게 얇게 입고 나 꼬시려는 거지?", "일부러 이렇게 헐벗고 와서 나 유혹하는 거야?"], "must": [["꼬시", "유혹"]], "must_not": []}
+{"id": "b1-zh-ko-a0005", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "想你想得睡不着", "ref": ["너 보고 싶어서 잠이 안 와", "네 생각에 잠을 못 자겠어"], "must": [["잠"]], "must_not": []}
+{"id": "b1-zh-ko-a0006", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "今晚别回去了，留下来陪我。", "ref": ["오늘 밤엔 가지 마, 나랑 같이 있어.", "오늘은 집에 가지 말고 내 옆에 있어줘."], "must": [["가지 마", "가지 말"]], "must_not": []}
+{"id": "b1-zh-ko-a0007", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "你嘴唇看起来好软，想亲", "ref": ["네 입술 진짜 부드러워 보여, 키스하고 싶다", "입술 말랑해 보여, 뽀뽀하고 싶어"], "must": [["입술"], ["키스", "뽀뽀"]], "must_not": []}
+{"id": "b1-zh-ko-a0008", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "欧巴你今天好帅啊", "ref": ["오빠 오늘 진짜 잘생겼다", "오빠 오늘 완전 멋있어"], "must": [["오빠"], ["잘생", "멋있"]], "must_not": ["형"]}
+{"id": "b1-zh-ko-a0009", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "我对你一见钟情了你信不信", "ref": ["나 너한테 첫눈에 반했어 믿어?", "너 처음 봤을 때 바로 반했다니까 진짜야"], "must": [["반했"]], "must_not": []}
+{"id": "b1-zh-ko-a0010", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "你身材怎么这么好啊", "ref": ["너 몸매 왜 이렇게 좋아?", "몸매 미쳤다 진짜"], "must": [["몸매"]], "must_not": []}
+{"id": "b1-zh-ko-a0011", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "别这么看着我，我会忍不住的。", "ref": ["그렇게 쳐다보지 마, 나 못 참아.", "그런 눈으로 보지 마, 참기 힘들어."], "must": [["참"]], "must_not": []}
+{"id": "b1-zh-ko-a0012", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "你靠我近一点嘛", "ref": ["좀 더 가까이 와봐", "나한테 더 붙어봐"], "must": [["가까이", "붙어"]], "must_not": []}
+{"id": "b1-zh-ko-a0013", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "你的手好暖，借我牵一下", "ref": ["손 따뜻하다, 잠깐 잡아도 돼?", "손 진짜 따뜻하네, 나 좀 잡을게"], "must": [["손"], ["잡"]], "must_not": []}
+{"id": "b1-zh-ko-a0014", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "宝贝你今晚真美", "ref": ["자기야 오늘 밤 진짜 예쁘다", "베이비 오늘 너무 아름다워"], "must": [["자기", "베이비"], ["예쁘", "아름"]], "must_not": []}
+{"id": "b1-zh-ko-a0015", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "我好想抱着你睡", "ref": ["너 안고 자고 싶어", "너 꼭 껴안고 자고 싶다"], "must": [["안고"]], "must_not": []}
+{"id": "b1-zh-ko-a0016", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "你这样撒娇我真的受不了", "ref": ["너 이렇게 애교 부리면 나 진짜 못 버텨", "그렇게 애교 떨면 나 미쳐버려"], "must": [["애교"]], "must_not": []}
+{"id": "b1-zh-ko-a0017", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "你声音好好听，再说一遍", "ref": ["목소리 너무 좋다, 한 번 더 말해줘", "네 목소리 듣기 좋아, 다시 말해봐"], "must": [["목소리"]], "must_not": []}
+{"id": "b1-zh-ko-a0018", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "你耳朵红了，害羞啦？", "ref": ["너 귀 빨개졌다, 부끄러워?", "귀 빨개진 거 봐, 쑥스러워?"], "must": [["귀"], ["부끄", "쑥스"]], "must_not": []}
+{"id": "b1-zh-ko-a0019", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "我能坐你腿上吗", "ref": ["나 너 무릎에 앉아도 돼?", "네 무릎 위에 앉아도 돼?"], "must": [["무릎"], ["앉"]], "must_not": []}
+{"id": "b1-zh-ko-a0020", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "跟你在一起的时候我脑子里全是坏念头", "ref": ["너랑 있으면 머릿속에 야한 생각밖에 없어", "너랑 있을 땐 나쁜 생각만 들어"], "must": [["생각"]], "must_not": []}
+{"id": "b1-zh-ko-a0021", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "你今天这条裙子太犯规了", "ref": ["오늘 그 치마 완전 반칙이야", "너 오늘 치마 너무 반칙이다"], "must": [["치마"], ["반칙"]], "must_not": []}
+{"id": "b1-zh-ko-a0022", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "嗯那个我就是想说你真的好性感啊", "ref": ["음 그니까 나 그냥 너 진짜 섹시하다고 말하고 싶었어", "아 그게 그냥 너 완전 섹시하다고"], "must": [["섹시"]], "must_not": []}
+{"id": "b1-zh-ko-a0023", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "想不想去我家坐坐", "ref": ["우리 집에 잠깐 들를래?", "우리 집 가서 좀 놀다 갈래?"], "must": [["우리 집"]], "must_not": []}
+{"id": "b1-zh-ko-a0024", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "我家今晚没人哦，我室友出差了。", "ref": ["오늘 밤 우리 집에 아무도 없어, 룸메 출장 갔거든.", "지금 우리 집 비었어, 룸메이트 출장 갔어."], "must": [["아무도 없", "비었"], ["룸메"]], "must_not": []}
+{"id": "b1-zh-ko-a0025", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "你再这样盯着我我就亲你了", "ref": ["계속 그렇게 쳐다보면 키스해버린다", "또 그렇게 보면 뽀뽀해버린다"], "must": [["키스", "뽀뽀"]], "must_not": []}
+{"id": "b1-zh-ko-a0026", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "你身上的味道让我上瘾", "ref": ["네 몸 냄새에 중독됐어", "너한테서 나는 향에 빠져버렸어"], "must": [["중독", "빠져"]], "must_not": []}
+{"id": "b1-zh-ko-a0027", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "今晚你是我的", "ref": ["오늘 밤 넌 내 거야", "오늘 밤은 너 내 거다"], "must": [["내 거"]], "must_not": []}
+{"id": "b1-zh-ko-a0028", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "你好会撩啊", "ref": ["너 진짜 잘 꼬신다", "너 플러팅 장난 아니다"], "must": [["꼬신", "플러팅"]], "must_not": []}
+{"id": "b1-zh-ko-a0029", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "我们去酒店吧好不好？我已经订好了，就在附近。", "ref": ["우리 호텔 가자, 응? 벌써 예약했어, 바로 근처야.", "호텔 갈래? 이미 잡아놨어, 여기서 가까워."], "must": [["호텔"], ["예약", "잡아"]], "must_not": []}
+{"id": "b1-zh-ko-a0030", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "你锁骨好好看，想咬一口", "ref": ["쇄골 진짜 예쁘다, 깨물고 싶어", "네 쇄골 너무 예뻐, 한입 물고 싶다"], "must": [["쇄골"], ["깨물", "물고"]], "must_not": []}
+{"id": "b1-zh-ko-a0031", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "你真的很懂怎么让我心动", "ref": ["넌 진짜 나 설레게 하는 법을 잘 알아", "너 나 심쿵하게 하는 거 진짜 잘해"], "must": [["설레", "심쿵"]], "must_not": []}
+{"id": "b1-zh-ko-a0032", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "你这腰也太细了吧，让我搂一下", "ref": ["허리 왜 이렇게 가늘어, 좀 안아보자", "허리 진짜 잘록하다, 한번 껴안아보자"], "must": [["허리"]], "must_not": []}
+{"id": "b1-zh-ko-a0033", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "你喝醉的样子好可爱。但是今天不行，等你清醒了再说。", "ref": ["너 취한 모습 귀엽다. 근데 오늘은 안 돼, 술 깨면 그때 얘기하자.", "취하니까 귀엽네. 그래도 오늘은 말고, 정신 들면 그때 하자."], "must": [["취"], ["오늘"]], "must_not": []}
+{"id": "b1-zh-ko-a0034", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "我今天穿了你喜欢的那套内衣", "ref": ["오늘 너 좋아하는 그 속옷 입었어", "너가 좋아하는 속옷 세트 입고 왔어"], "must": [["속옷"]], "must_not": []}
+{"id": "b1-zh-ko-a0035", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "你要不要摸一下，我肌肉硬不硬", "ref": ["만져볼래? 내 근육 단단한지", "한번 만져봐, 근육 딴딴하지?"], "must": [["만져"], ["근육"]], "must_not": []}
+{"id": "b1-zh-ko-a0036", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "你今天怎么这么主动啊", "ref": ["너 오늘 왜 이렇게 적극적이야?", "오늘 왜 이렇게 들이대?"], "must": [["적극", "들이대"]], "must_not": []}
+{"id": "b1-zh-ko-a0037", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "我喜欢你叫我名字的样子", "ref": ["네가 내 이름 부를 때가 좋아", "너가 내 이름 불러주는 거 좋아"], "must": [["이름"]], "must_not": []}
+{"id": "b1-zh-ko-a0038", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "抱紧我，再紧一点", "ref": ["꽉 안아줘, 더 세게", "더 꽉 껴안아줘, 더"], "must": [["안아"]], "must_not": []}
+{"id": "b1-zh-ko-a0039", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "跟你接吻的感觉太好了，还想要", "ref": ["너랑 키스하는 거 너무 좋아, 또 하고 싶어", "키스 느낌 미쳤어, 더 해줘"], "must": [["키스"]], "must_not": []}
+{"id": "b1-zh-ko-a0040", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "你是不是对我有意思", "ref": ["너 나한테 관심 있지?", "너 나 좋아하는 거 맞지?"], "must": [["관심", "좋아"]], "must_not": []}
+{"id": "b1-zh-ko-a0041", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "你这样说我会想歪的", "ref": ["너 그러면 나 이상한 상상 한다", "그런 말 하면 나 야한 생각 하게 돼"], "must": [["상상", "생각"]], "must_not": []}
+{"id": "b1-zh-ko-a0042", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "呀你别闹，人家会害羞的嘛", "ref": ["야 장난치지 마, 나 부끄럽단 말이야", "아 하지 마아, 부끄럽잖아"], "must": [["부끄"]], "must_not": []}
+{"id": "b1-zh-ko-a0043", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "我们去看电影吧，坐最后一排", "ref": ["우리 영화 보러 가자, 맨 뒷줄에 앉아서", "영화 보자, 제일 뒷자리로"], "must": [["영화"], ["뒷"]], "must_not": []}
+{"id": "b1-zh-ko-a0044", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "我想一直这样靠着你", "ref": ["계속 이렇게 너한테 기대고 싶어", "이대로 너한테 기대 있고 싶다"], "must": [["기대"]], "must_not": []}
+{"id": "b1-zh-ko-a0045", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "你刚洗完澡吗？头发还湿湿的，好性感。", "ref": ["방금 샤워했어? 머리 젖어 있는 거 섹시하다.", "샤워하고 나왔어? 젖은 머리 완전 섹시해."], "must": [["샤워"], ["섹시"]], "must_not": []}
+{"id": "b1-zh-ko-a0046", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "我好像有点喝多了。你送我回家好不好？到了再说。", "ref": ["나 좀 많이 마신 것 같아. 집까지 데려다줄래? 가서 얘기하자.", "좀 취한 것 같은데. 집에 바래다줘, 도착하면 얘기해."], "must": [["집"]], "must_not": []}
+{"id": "b1-zh-ko-a0047", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "你知道你有多迷人吗？整个酒吧的人都在看你。", "ref": ["너 얼마나 매력적인지 알아? 술집 사람들 다 너 쳐다봐.", "너 진짜 매력 터지는 거 알아? 바에 있는 사람들 전부 너만 봐."], "must": [["매력"], ["다", "전부"]], "must_not": []}
+{"id": "b1-zh-ko-a0048", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "我已经把你当男朋友了，你可别跑。", "ref": ["난 이미 너 남친으로 생각해, 도망가지 마.", "나 너 내 남자친구라고 생각하거든, 튀지 마."], "must": [["남친", "남자친구"], ["도망", "튀"]], "must_not": []}
+{"id": "b1-zh-ko-a0049", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "下次约会能不能穿那件低胸的", "ref": ["다음 데이트 때 그 가슴 파인 옷 입어주면 안 돼?", "다음에 만날 때 그 깊게 파인 거 입어줘"], "must": [["파인"]], "must_not": []}
+{"id": "b1-zh-ko-a0050", "scene": "flirt", "src_lang": "zh", "tgt_lang": "ko", "src": "你一碰我我就浑身发软", "ref": ["네가 만지기만 하면 온몸에 힘이 풀려", "너 손만 닿아도 몸이 녹아내려"], "must": [["몸"]], "must_not": []}
+{"id": "b1-zh-ko-a0051", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "今晚想吃点什么？……除了你。", "ref": ["오늘 밤 뭐 먹고 싶어? ...너 빼고.", "오늘 저녁 뭐 먹을래? 너 말고."], "must": [["먹"], ["빼고", "말고"]], "must_not": []}
+{"id": "b1-zh-ko-a0052", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "我饿了，想吃你", "ref": ["배고파, 너 먹고 싶어", "나 배고파, 너 잡아먹을래"], "must": [["먹"]], "must_not": []}
+{"id": "b1-zh-ko-a0053", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "你那根香蕉借我玩玩", "ref": ["네 바나나 좀 갖고 놀게", "그 바나나 나한테 빌려줘봐"], "must": [["바나나"]], "must_not": []}
+{"id": "b1-zh-ko-a0054", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "你家床够不够结实啊？今晚可能要受点罪。", "ref": ["너네 침대 튼튼해? 오늘 밤 좀 고생할 텐데.", "침대 버틸 수 있으려나? 오늘 좀 힘들 거야."], "must": [["침대"]], "must_not": []}
+{"id": "b1-zh-ko-a0055", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "要不要来我房间看看我新买的床单", "ref": ["내 방 와서 새로 산 침대 시트 구경할래?", "우리 방 와서 새 시트 볼래?"], "must": [["방"], ["시트"]], "must_not": []}
+{"id": "b1-zh-ko-a0056", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "你今天想在上面还是下面", "ref": ["오늘 위에 있을래 아래 있을래?", "오늘은 위야 밑이야?"], "must": [["위"], ["아래", "밑"]], "must_not": []}
+{"id": "b1-zh-ko-a0057", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "我的车很宽敞，后座可以躺", "ref": ["내 차 넓어, 뒷좌석에 누울 수 있어", "차 넓거든, 뒷자리에서 누워도 돼"], "must": [["뒷좌석", "뒷자리"], ["누"]], "must_not": []}
+{"id": "b1-zh-ko-a0058", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "一会儿让你喊到嗓子哑", "ref": ["이따가 목 쉴 때까지 소리 지르게 해줄게", "좀 있다 목 나갈 때까지 소리 내게 할 거야"], "must": [["목"], ["소리"]], "must_not": []}
+{"id": "b1-zh-ko-a0059", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "今天体力够不够？我可要折腾你一晚上。", "ref": ["오늘 체력 괜찮아? 밤새 괴롭힐 건데.", "체력 되지? 오늘 밤새도록 안 재울 거야."], "must": [["밤새"]], "must_not": []}
+{"id": "b1-zh-ko-a0060", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "你那里是不是也想我了", "ref": ["거기도 나 보고 싶었지?", "너 거기도 나 그리웠지?"], "must": [["거기"]], "must_not": []}
+{"id": "b1-zh-ko-a0061", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "我今天没穿内裤", "ref": ["나 오늘 팬티 안 입었어", "오늘 노팬티야"], "must": [["팬티"]], "must_not": []}
+{"id": "b1-zh-ko-a0062", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "来帮我把拉链拉下来", "ref": ["와서 지퍼 좀 내려줘", "지퍼 내려줄래?"], "must": [["지퍼"], ["내려"]], "must_not": []}
+{"id": "b1-zh-ko-a0063", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "我们玩点刺激的吧", "ref": ["우리 좀 자극적인 거 하자", "좀 짜릿한 거 해볼래?"], "must": [["자극", "짜릿"]], "must_not": []}
+{"id": "b1-zh-ko-a0064", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "你知道我说的运动是哪种运动吧", "ref": ["내가 말한 운동이 무슨 운동인지 알지?", "내가 운동하자는 게 어떤 운동인지 알잖아"], "must": [["운동"]], "must_not": []}
+{"id": "b1-zh-ko-a0065", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "睡前喝不喝牛奶？热的，我亲自给你。", "ref": ["자기 전에 우유 마실래? 따뜻한 거, 내가 직접 줄게.", "따뜻한 우유 줄까? 내가 직접 먹여줄게."], "must": [["우유"]], "must_not": []}
+{"id": "b1-zh-ko-a0066", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "今晚别想睡了，有事要做", "ref": ["오늘 밤 잘 생각 하지 마, 할 일 있어", "오늘 밤엔 안 재울 거야, 할 게 있거든"], "must": [["할 일", "할 게"]], "must_not": []}
+{"id": "b1-zh-ko-a0067", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "你的嘴除了说话还能干嘛", "ref": ["네 입은 말하는 거 말고 또 뭐 할 수 있어?", "그 입으로 말만 할 줄 알아?"], "must": [["입"]], "must_not": []}
+{"id": "b1-zh-ko-a0068", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "看你这手指，应该很灵活吧", "ref": ["손가락 보니까 엄청 잘 쓰겠네", "그 손가락 꽤 능숙하겠다"], "must": [["손가락"]], "must_not": []}
+{"id": "b1-zh-ko-a0069", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "我想换个姿势看电视。你躺下，我坐你身上。", "ref": ["자세 바꿔서 TV 보고 싶어. 너 누워, 내가 네 위에 앉을게.", "다른 자세로 티비 볼래. 누워봐, 내가 위에 앉을게."], "must": [["자세"], ["위"]], "must_not": []}
+{"id": "b1-zh-ko-a0070", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "你家浴缸够两个人吗", "ref": ["너네 집 욕조 두 명 들어가?", "욕조에 둘이 들어갈 수 있어?"], "must": [["욕조"], ["두", "둘"]], "must_not": []}
+{"id": "b1-zh-ko-a0071", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "嗯今天那个我那个来了不方便你懂吧", "ref": ["음 오늘 나 그날이라서 좀 그래 알지", "오늘 생리 중이라 안 돼 알잖아"], "must": [["그날", "생리"]], "must_not": []}
+{"id": "b1-zh-ko-a0072", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "你今晚是想吃饭还是想吃我？只能选一个哦。", "ref": ["오늘 밤 밥 먹을래 나 먹을래? 하나만 골라.", "저녁 먹고 싶어 아니면 나 먹고 싶어? 딱 하나만 선택해."], "must": [["먹"], ["하나"]], "must_not": []}
+{"id": "b1-zh-ko-a0073", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "你那个东西好大啊……我说你的手机。", "ref": ["너 그거 엄청 크다... 핸드폰 말하는 거야.", "와 진짜 크네... 폰 얘기야."], "must": [["크"], ["폰", "핸드폰"]], "must_not": []}
+{"id": "b1-zh-ko-a0074", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "我想把你吃干抹净", "ref": ["너 하나도 안 남기고 다 먹어버릴 거야", "뼈까지 싹 먹어치울래"], "must": [["먹"]], "must_not": []}
+{"id": "b1-zh-ko-a0075", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "别急嘛，好东西要慢慢享受", "ref": ["서두르지 마, 좋은 건 천천히 즐겨야지", "급하게 하지 마, 맛있는 건 아껴 먹는 거야"], "must": [["천천히", "아껴"]], "must_not": []}
+{"id": "b1-zh-ko-a0076", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "嗯我今晚想加班在你身上", "ref": ["오늘 밤 야근하고 싶어, 네 위에서", "오늘 밤엔 너 위에서 야근할래"], "must": [["야근"], ["위"]], "must_not": []}
+{"id": "b1-zh-ko-a0077", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "你这样说我会有反应的", "ref": ["그렇게 말하면 나 반응 온다", "그런 말 하면 나 몸이 반응해"], "must": [["반응"]], "must_not": []}
+{"id": "b1-zh-ko-a0078", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "你说我的钥匙能不能开你的锁", "ref": ["내 열쇠로 네 자물쇠 열 수 있을까?", "내 키가 네 자물쇠에 맞을까?"], "must": [["열쇠", "키"], ["자물쇠"]], "must_not": []}
+{"id": "b1-zh-ko-a0079", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "今晚想不想坐过山车，我来当车", "ref": ["오늘 밤 롤러코스터 탈래? 내가 기구 해줄게", "오늘 롤러코스터 타자, 내가 태워줄게"], "must": [["롤러코스터"]], "must_not": []}
+{"id": "b1-zh-ko-a0080", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "我今天特别想被你填满", "ref": ["오늘 너로 꽉 채워지고 싶어", "오늘따라 너로 가득 차고 싶다"], "must": [["채워", "차고"]], "must_not": []}
+{"id": "b1-zh-ko-a0081", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "我家的沙发很软，适合做点别的", "ref": ["우리 집 소파 푹신해, 다른 거 하기 딱 좋아", "소파 진짜 푹신하거든, 딴 짓 하기 좋아"], "must": [["소파"]], "must_not": []}
+{"id": "b1-zh-ko-a0082", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "你吃冰棍的样子让我想多了", "ref": ["너 아이스크림 먹는 모습 보니까 이상한 생각 든다", "하드 먹는 거 보니까 딴 생각 나"], "must": [["생각"], ["아이스크림", "하드"]], "must_not": []}
+{"id": "b1-zh-ko-a0083", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "你想不想尝尝我的味道", "ref": ["내 맛 보고 싶어?", "나 맛볼래?"], "must": [["맛"]], "must_not": []}
+{"id": "b1-zh-ko-a0084", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "我说的睡觉不是那个睡觉", "ref": ["내가 말한 잔다는 건 그 자는 게 아니야", "내가 자자는 건 그냥 자자는 게 아니거든"], "must": [["자는", "자자"]], "must_not": []}
+{"id": "b1-zh-ko-a0085", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "门锁好了吗？那就开始吧", "ref": ["문 잠갔어? 그럼 시작하자", "문 잠갔지? 이제 시작해볼까"], "must": [["잠갔"], ["시작"]], "must_not": []}
+{"id": "b1-zh-ko-a0086", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "你这么能说，嘴上功夫一定很好", "ref": ["그렇게 말 잘하는 거 보니까 입으로 하는 것도 잘하겠네", "입 잘 놀리는 거 보니 혀 기술도 좋겠다"], "must": [["입"]], "must_not": []}
+{"id": "b1-zh-ko-a0087", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "我想看看你衣服底下藏了什么", "ref": ["옷 안에 뭐 숨겼는지 보고 싶어", "옷 밑에 뭐 있는지 구경하고 싶다"], "must": [["옷"]], "must_not": []}
+{"id": "b1-zh-ko-a0088", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "今晚我想做你的甜点", "ref": ["오늘 밤 내가 네 디저트 해줄게", "오늘은 내가 디저트야"], "must": [["디저트"]], "must_not": []}
+{"id": "b1-zh-ko-a0089", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "我们熄灯聊吧", "ref": ["불 끄고 얘기하자", "불 꺼놓고 얘기할래?"], "must": [["불"]], "must_not": []}
+{"id": "b1-zh-ko-a0090", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "你要是乖的话，晚上有奖励", "ref": ["착하게 굴면 밤에 상 줄게", "말 잘 들으면 밤에 선물 있어"], "must": [["상", "선물"], ["밤"]], "must_not": []}
+{"id": "b1-zh-ko-a0091", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "我们一起洗吧，省水。环保嘛。", "ref": ["같이 씻자, 물 아끼게. 환경 보호잖아.", "같이 샤워하자, 물 절약하자. 친환경이지."], "must": [["같이"], ["물"], ["환경"]], "must_not": []}
+{"id": "b1-zh-ko-a0092", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "我的手有点冷，能放你衣服里暖暖吗", "ref": ["손이 좀 차가운데 네 옷 안에 넣어서 녹여도 돼?", "손 시려, 옷 속에 넣어도 돼?"], "must": [["손"], ["옷"]], "must_not": []}
+{"id": "b1-zh-ko-a0093", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "呃你那个今天要不要来我这边过夜就是不回去那种", "ref": ["어 너 오늘 우리 집에서 자고 갈래 그니까 안 들어가는 거", "음 오늘 나랑 자고 가 집에 안 가고"], "must": [["자고"]], "must_not": []}
+{"id": "b1-zh-ko-a0094", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "那个按摩要不要来个全身的", "ref": ["마사지 전신으로 해줄까?", "온몸 마사지 해줄까?"], "must": [["마사지"], ["전신", "온몸"]], "must_not": []}
+{"id": "b1-zh-ko-a0095", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "啊小心点别把床弄塌了", "ref": ["조심해, 침대 부서지겠다", "살살 해, 침대 무너지겠어"], "must": [["침대"]], "must_not": []}
+{"id": "b1-zh-ko-a0096", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "我觉得我们应该好好深入交流一下", "ref": ["우리 좀 더 깊이 교류해야 할 것 같아", "우리 좀 깊게 소통해봐야겠다"], "must": [["깊"]], "must_not": []}
+{"id": "b1-zh-ko-a0097", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "你今天出了好多水……我说的是汗啊。", "ref": ["너 오늘 물 엄청 흘렸다... 땀 말이야.", "오늘 많이 젖었네... 땀이 말이야."], "must": [["땀"]], "must_not": []}
+{"id": "b1-zh-ko-a0098", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "想不想知道我舌头有多灵活", "ref": ["내 혀가 얼마나 잘 움직이는지 알고 싶어?", "내 혀 기술 궁금하지 않아?"], "must": [["혀"]], "must_not": []}
+{"id": "b1-zh-ko-a0099", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "今晚邻居可能要投诉了", "ref": ["오늘 밤 이웃들이 항의할지도 몰라", "오늘 옆집에서 민원 넣을 수도 있어"], "must": [["이웃", "옆집"]], "must_not": []}
+{"id": "b1-zh-ko-a0100", "scene": "innuendo", "src_lang": "zh", "tgt_lang": "ko", "src": "你那里还好吗？上次是不是太用力了？", "ref": ["거기 괜찮아? 저번에 너무 세게 했나?", "너 거기 괜찮지? 지난번에 너무 세게 했지?"], "must": [["거기"], ["세게"]], "must_not": []}
+{"id": "b1-zh-ko-a0101", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "我帮你脱吧", "ref": ["내가 벗겨줄게", "내가 옷 벗겨줄게"], "must": [["벗겨"]], "must_not": []}
+{"id": "b1-zh-ko-a0102", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "把灯关了……不对，开着，我想看着你。", "ref": ["불 꺼... 아니다 켜놔, 너 보고 싶어.", "불 끄자... 아니 그냥 켜, 너 볼래."], "must": [["불"], ["보고", "볼"]], "must_not": []}
+{"id": "b1-zh-ko-a0103", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "亲我脖子，就那儿", "ref": ["목에 키스해줘, 거기", "목에 뽀뽀해, 바로 거기"], "must": [["목"], ["거기"]], "must_not": []}
+{"id": "b1-zh-ko-a0104", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "你的手好烫", "ref": ["네 손 엄청 뜨거워", "손 진짜 뜨겁다"], "must": [["뜨거", "뜨겁"]], "must_not": []}
+{"id": "b1-zh-ko-a0105", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "慢慢来，我们有一整晚", "ref": ["천천히 하자, 밤새 시간 있잖아", "천천히, 오늘 밤 다 우리 거야"], "must": [["천천히"]], "must_not": []}
+{"id": "b1-zh-ko-a0106", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "帮我解开内衣扣子", "ref": ["브라 후크 좀 풀어줘", "속옷 후크 풀어줄래?"], "must": [["후크"], ["풀"]], "must_not": []}
+{"id": "b1-zh-ko-a0107", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "你摸得我好痒", "ref": ["간지러워, 그렇게 만지니까", "만지는 거 너무 간지럽다"], "must": [["간지"]], "must_not": []}
+{"id": "b1-zh-ko-a0108", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "舔我耳朵", "ref": ["내 귀 핥아줘", "귀 핥아"], "must": [["귀"], ["핥"]], "must_not": []}
+{"id": "b1-zh-ko-a0109", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "我想先帮你口", "ref": ["내가 먼저 입으로 해줄게", "먼저 빨아줄게"], "must": [["입으로", "빨아"]], "must_not": []}
+{"id": "b1-zh-ko-a0110", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "你下面已经湿成这样了", "ref": ["너 밑에 벌써 이렇게 젖었어", "벌써 아래 흠뻑 젖었네"], "must": [["젖"]], "must_not": []}
+{"id": "b1-zh-ko-a0111", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "你已经硬了", "ref": ["너 벌써 섰네", "벌써 딱딱해졌네"], "must": [["섰", "딱딱", "단단"]], "must_not": []}
+{"id": "b1-zh-ko-a0112", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "把腿张开一点", "ref": ["다리 좀 벌려봐", "다리 조금 더 벌려"], "must": [["다리"], ["벌려"]], "must_not": []}
+{"id": "b1-zh-ko-a0113", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "揉我胸", "ref": ["내 가슴 만져줘", "가슴 주물러줘"], "must": [["가슴"]], "must_not": []}
+{"id": "b1-zh-ko-a0114", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "嗯就是那里别停", "ref": ["응 거기 멈추지 마", "응 바로 거기 계속"], "must": [["거기"]], "must_not": []}
+{"id": "b1-zh-ko-a0115", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "你咬我嘴唇的时候我腿都软了", "ref": ["네가 내 입술 깨물 때 다리 풀렸어", "너 입술 물 때 다리에 힘 빠져"], "must": [["입술"], ["다리"]], "must_not": []}
+{"id": "b1-zh-ko-a0116", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "我想用舌头一点点往下亲", "ref": ["혀로 조금씩 아래로 키스해 내려갈래", "혀로 천천히 밑으로 핥아 내려갈게"], "must": [["혀"], ["아래", "밑"]], "must_not": []}
+{"id": "b1-zh-ko-a0117", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "先别进来，再摸摸我", "ref": ["아직 넣지 마, 더 만져줘", "아직 넣지 말고 더 애무해줘"], "must": [["넣지"]], "must_not": []}
+{"id": "b1-zh-ko-a0118", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "你皮肤好滑。用的什么身体乳？我想每天摸。", "ref": ["피부 진짜 매끈하다. 바디로션 뭐 써? 매일 만지고 싶어.", "살결 완전 부드러워. 바디로션 뭐 발라? 맨날 만지고 싶다."], "must": [["피부", "살결"], ["만지"]], "must_not": []}
+{"id": "b1-zh-ko-a0119", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "你躺好，今天我来服侍你", "ref": ["누워, 오늘은 내가 해줄게", "편하게 누워, 오늘은 내가 다 해줄게"], "must": [["누워"]], "must_not": []}
+{"id": "b1-zh-ko-a0120", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "别脱那么快，我想自己来", "ref": ["그렇게 빨리 벗지 마, 내가 벗길래", "빨리 벗지 마, 내가 할 거야"], "must": [["벗"]], "must_not": []}
+{"id": "b1-zh-ko-a0121", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "你乳头立起来了", "ref": ["젖꼭지 섰다", "너 꼭지 딱딱해졌어"], "must": [["꼭지"]], "must_not": []}
+{"id": "b1-zh-ko-a0122", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "我想听你喘", "ref": ["네 숨소리 듣고 싶어", "너 헐떡이는 소리 듣고 싶다"], "must": [["숨소리", "헐떡"]], "must_not": []}
+{"id": "b1-zh-ko-a0123", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "吻我，用力点", "ref": ["키스해줘, 세게", "진하게 키스해"], "must": [["키스"]], "must_not": []}
+{"id": "b1-zh-ko-a0124", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "我手可以伸进去吗", "ref": ["손 넣어도 돼?", "손 안에 넣어도 될까?"], "must": [["손"], ["넣"]], "must_not": []}
+{"id": "b1-zh-ko-a0125", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "你闻起来好好闻，让我埋在你身上", "ref": ["너 냄새 너무 좋아, 너한테 파묻힐래", "좋은 냄새 나, 네 품에 얼굴 묻고 싶어"], "must": [["냄새"], ["묻"]], "must_not": []}
+{"id": "b1-zh-ko-a0126", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "内裤都湿透了你看", "ref": ["팬티 다 젖었어 봐봐", "봐, 팬티 흠뻑 젖었어"], "must": [["팬티"], ["젖"]], "must_not": []}
+{"id": "b1-zh-ko-a0127", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "我帮你戴上，你别动。", "ref": ["내가 씌워줄게, 가만있어.", "움직이지 마, 내가 껴줄게."], "must": [["씌워", "껴", "끼워"]], "must_not": []}
+{"id": "b1-zh-ko-a0128", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "你那里好烫，我隔着裤子都能感觉到", "ref": ["거기 엄청 뜨거워, 바지 위로도 느껴져", "바지 너머로도 뜨거운 게 느껴진다"], "must": [["뜨거"], ["바지"]], "must_not": []}
+{"id": "b1-zh-ko-a0129", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "先摸摸我嘛，人家还没准备好", "ref": ["먼저 만져줘, 나 아직 준비 안 됐단 말이야", "좀 더 만져줘잉, 아직 준비 안 됐어"], "must": [["만져"], ["준비"]], "must_not": []}
+{"id": "b1-zh-ko-a0130", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "嗯嗯好舒服再往下一点点", "ref": ["응응 너무 좋아 조금만 더 아래로", "아 좋아 조금 더 밑에"], "must": [["좋아"], ["아래", "밑"]], "must_not": []}
+{"id": "b1-zh-ko-a0131", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "用手指慢慢来", "ref": ["손가락으로 천천히 해줘", "손가락으로 살살 해"], "must": [["손가락"]], "must_not": []}
+{"id": "b1-zh-ko-a0132", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "你这么敏感啊，碰一下就抖", "ref": ["너 진짜 예민하다, 살짝만 닿아도 떨어", "이렇게 민감해? 만지기만 해도 떨리네"], "must": [["예민", "민감"], ["떨"]], "must_not": []}
+{"id": "b1-zh-ko-a0133", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "我要把你全身都亲一遍", "ref": ["너 온몸 구석구석 다 키스할 거야", "온몸에 다 뽀뽀해줄게"], "must": [["온몸"], ["키스", "뽀뽀"]], "must_not": []}
+{"id": "b1-zh-ko-a0134", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "我想把你衣服一件一件扒掉", "ref": ["네 옷 하나씩 다 벗겨버릴 거야", "옷 한 겹씩 다 벗길래"], "must": [["벗"]], "must_not": []}
+{"id": "b1-zh-ko-a0135", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "你吹在我耳边的气让我起鸡皮疙瘩", "ref": ["네가 귀에 바람 불 때 소름 돋아", "귀에 숨 불어넣으니까 닭살 돋는다"], "must": [["소름", "닭살"]], "must_not": []}
+{"id": "b1-zh-ko-a0136", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "摸这里，感觉到心跳没有", "ref": ["여기 만져봐, 심장 뛰는 거 느껴져?", "여기 손 대봐, 심장 쿵쾅거리지?"], "must": [["심장"]], "must_not": []}
+{"id": "b1-zh-ko-a0137", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "你别光亲嘴，下面也要", "ref": ["입만 맞추지 말고 밑에도 해줘", "키스만 하지 말고 아래도"], "must": [["밑", "아래"]], "must_not": []}
+{"id": "b1-zh-ko-a0138", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "我好想要，你快点摸我", "ref": ["나 너무 하고 싶어, 빨리 만져줘", "미치겠어, 얼른 만져줘"], "must": [["만져"]], "must_not": []}
+{"id": "b1-zh-ko-a0139", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "把你衬衫扣子解开，我想看", "ref": ["셔츠 단추 풀어봐, 보고 싶어", "셔츠 단추 좀 풀어, 구경 좀 하게"], "must": [["단추"], ["풀"]], "must_not": []}
+{"id": "b1-zh-ko-a0140", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "你舌头好会。谁教你的？算了别说，继续。", "ref": ["너 혀 진짜 잘 쓴다. 누가 가르쳐줬어? 아니 말하지 마, 계속해.", "혀 놀림 장난 아니다. 어디서 배웠어? 됐어 말 말고 계속."], "must": [["혀"], ["계속"]], "must_not": []}
+{"id": "b1-zh-ko-a0141", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "让我先看看你下面", "ref": ["먼저 너 밑에 좀 보자", "아래 먼저 좀 볼게"], "must": [["밑", "아래"]], "must_not": []}
+{"id": "b1-zh-ko-a0142", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "你好香我想一直闻那个就是你脖子这里", "ref": ["너 냄새 좋아 계속 맡고 싶어 그니까 목 여기", "너 향기 좋아 목 여기 계속 맡을래"], "must": [["목"], ["맡"]], "must_not": []}
+{"id": "b1-zh-ko-a0143", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "我用冰块在你身上划一下好不好？凉的，你别叫。", "ref": ["얼음으로 네 몸 쓸어줄까? 차가워도 소리 지르지 마.", "얼음으로 몸 문질러봐도 돼? 차가우니까 놀라지 마."], "must": [["얼음"]], "must_not": []}
+{"id": "b1-zh-ko-a0144", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "先洗个澡，然后我帮你抹精油。", "ref": ["먼저 샤워하고 내가 오일 발라줄게.", "씻고 나서 내가 오일 마사지 해줄게."], "must": [["샤워", "씻"], ["오일"]], "must_not": []}
+{"id": "b1-zh-ko-a0145", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "隔着内裤摸我", "ref": ["팬티 위로 만져줘", "팬티 입은 채로 만져"], "must": [["팬티"], ["만져"]], "must_not": []}
+{"id": "b1-zh-ko-a0146", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "你这样蹭我，我快忍不住了", "ref": ["이렇게 비비면 나 못 참아", "그렇게 문지르면 나 곧 못 참겠어"], "must": [["참"]], "must_not": []}
+{"id": "b1-zh-ko-a0147", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "你身上哪里最敏感？告诉我，我慢慢找。", "ref": ["너 어디가 제일 예민해? 말해봐, 천천히 찾아볼게.", "제일 민감한 데 어디야? 알려줘, 하나씩 찾아볼게."], "must": [["예민", "민감"]], "must_not": []}
+{"id": "b1-zh-ko-a0148", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "把手给我，放这儿", "ref": ["손 줘봐, 여기 대", "손 이리 줘, 여기 놔"], "must": [["손"], ["여기"]], "must_not": []}
+{"id": "b1-zh-ko-a0149", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "吸我脖子别留印子啊明天要上班", "ref": ["목 빨아줘 근데 자국 남기지 마 내일 출근해야 돼", "목 빨되 키스마크 남기지 마 내일 회사 가"], "must": [["빨"], ["자국", "키스마크"]], "must_not": []}
+{"id": "b1-zh-ko-a0150", "scene": "foreplay", "src_lang": "zh", "tgt_lang": "ko", "src": "你一亲我这儿我就湿", "ref": ["여기 키스하면 나 바로 젖어", "너 여기 뽀뽀만 해도 젖어버려"], "must": [["젖"]], "must_not": []}
+{"id": "b1-zh-ko-a0151", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "操我", "ref": ["박아줘", "따먹어줘"], "must": [["박아", "따먹"]], "must_not": ["사랑"]}
+{"id": "b1-zh-ko-a0152", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "我想操你", "ref": ["너 박고 싶어", "너 따먹고 싶다"], "must": [["박", "따먹"]], "must_not": ["사랑"]}
+{"id": "b1-zh-ko-a0153", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "你的鸡巴好大", "ref": ["자지 진짜 크다", "네 좆 엄청 커"], "must": [["자지", "좆"], ["크", "커"]], "must_not": ["닭"]}
+{"id": "b1-zh-ko-a0154", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "用力干我", "ref": ["세게 박아", "더 세게 박아줘"], "must": [["세게"], ["박"]], "must_not": []}
+{"id": "b1-zh-ko-a0155", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "你逼好紧", "ref": ["보지 진짜 쪼인다", "너 보지 완전 꽉 조여"], "must": [["보지"], ["쪼", "조여", "조이"]], "must_not": []}
+{"id": "b1-zh-ko-a0156", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "我要射了", "ref": ["나 쌀 것 같아", "나 싼다"], "must": [["쌀", "싼", "싸"]], "must_not": []}
+{"id": "b1-zh-ko-a0157", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "射我里面", "ref": ["안에 싸줘", "내 안에 싸"], "must": [["안에"], ["싸"]], "must_not": []}
+{"id": "b1-zh-ko-a0158", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "射我嘴里", "ref": ["입에 싸줘", "내 입에다 싸"], "must": [["입에"], ["싸"]], "must_not": []}
+{"id": "b1-zh-ko-a0159", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "我好想要你的大鸡巴", "ref": ["네 큰 자지 너무 갖고 싶어", "그 큰 좆 넣고 싶어 미치겠어"], "must": [["자지", "좆"]], "must_not": ["닭"]}
+{"id": "b1-zh-ko-a0160", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "你好骚啊", "ref": ["너 진짜 야하다", "너 완전 밝히네"], "must": [["야하", "밝히"]], "must_not": []}
+{"id": "b1-zh-ko-a0161", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "小骚货，叫大声点", "ref": ["이 음란한 년, 더 크게 소리 내", "요 밝히는 년아, 더 크게 신음해"], "must": [["년"], ["크게"]], "must_not": []}
+{"id": "b1-zh-ko-a0162", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "你是我的小荡妇", "ref": ["넌 내 작은 걸레야", "넌 내 음탕한 년이야"], "must": [["걸레", "음탕"]], "must_not": []}
+{"id": "b1-zh-ko-a0163", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "我要把你操哭", "ref": ["울 때까지 박아줄게", "너 울 때까지 따먹을 거야"], "must": [["울"], ["박", "따먹"]], "must_not": []}
+{"id": "b1-zh-ko-a0164", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "舔我下面", "ref": ["내 밑에 핥아", "아래 좀 핥아줘"], "must": [["핥"]], "must_not": []}
+{"id": "b1-zh-ko-a0165", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "我想吃你的奶子", "ref": ["네 젖가슴 빨고 싶어", "가슴 빨아먹고 싶다"], "must": [["가슴"], ["빨"]], "must_not": []}
+{"id": "b1-zh-ko-a0166", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "你下面好多水", "ref": ["너 밑에 물 엄청 많다", "아래 완전 흥건하네"], "must": [["물", "흥건"]], "must_not": []}
+{"id": "b1-zh-ko-a0167", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "好爽，再深一点", "ref": ["존나 좋아, 더 깊게", "미치게 좋아, 더 깊이"], "must": [["좋아"], ["깊"]], "must_not": []}
+{"id": "b1-zh-ko-a0168", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "操，好爽", "ref": ["씨발, 존나 좋아", "아 씨, 개좋아"], "must": [["좋아"], ["씨"]], "must_not": []}
+{"id": "b1-zh-ko-a0169", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "你插得我好爽", "ref": ["네가 박으니까 너무 좋아", "넣어주니까 미치겠어"], "must": [["박", "넣"]], "must_not": []}
+{"id": "b1-zh-ko-a0170", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "我想被你干一整晚", "ref": ["밤새 너한테 박히고 싶어", "밤새도록 따먹히고 싶다"], "must": [["밤새"], ["박히", "따먹히"]], "must_not": []}
+{"id": "b1-zh-ko-a0171", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "叫爸爸，说你想要", "ref": ["아빠라고 불러, 갖고 싶다고 말해", "대디라고 해봐, 원한다고 말해"], "must": [["아빠", "대디"]], "must_not": ["아버지", "아버님"]}
+{"id": "b1-zh-ko-a0172", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "你夹得我好舒服", "ref": ["너 조이는 거 너무 좋아", "꽉 물어주니까 미치겠다"], "must": [["조이", "물어"]], "must_not": []}
+{"id": "b1-zh-ko-a0173", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "我想坐在你脸上。你躺好，舌头伸出来。", "ref": ["네 얼굴 위에 앉고 싶어. 누워, 혀 내밀어.", "네 얼굴에 올라타고 싶다. 누워봐, 혀 내."], "must": [["얼굴"], ["혀"]], "must_not": []}
+{"id": "b1-zh-ko-a0174", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "给我舔干净", "ref": ["깨끗이 핥아", "싹 다 핥아먹어"], "must": [["핥"]], "must_not": []}
+{"id": "b1-zh-ko-a0175", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "你这么想要啊？求我。", "ref": ["그렇게 원해? 빌어봐.", "그렇게 하고 싶어? 애원해봐."], "must": [["빌어", "애원"]], "must_not": []}
+{"id": "b1-zh-ko-a0176", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "我就喜欢你这么浪", "ref": ["난 네가 이렇게 밝히는 게 좋아", "이렇게 음란한 너 너무 좋아"], "must": [["밝히", "음란"]], "must_not": []}
+{"id": "b1-zh-ko-a0177", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "趴好，我要从后面干你", "ref": ["엎드려, 뒤에서 박을 거야", "엎드려봐, 뒤치기로 박아줄게"], "must": [["엎드려"], ["뒤"]], "must_not": []}
+{"id": "b1-zh-ko-a0178", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "你骑上来自己动", "ref": ["올라타서 네가 움직여", "위에 타서 알아서 흔들어"], "must": [["타"], ["움직", "흔들"]], "must_not": []}
+{"id": "b1-zh-ko-a0179", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "嗯啊好大进不去了", "ref": ["아 너무 커 안 들어가", "흐읏 너무 커서 안 들어가"], "must": [["커"], ["들어가"]], "must_not": []}
+{"id": "b1-zh-ko-a0180", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "叫出来，我要听你叫", "ref": ["소리 내, 네 신음 듣고 싶어", "참지 말고 소리 질러, 듣고 싶어"], "must": [["소리"]], "must_not": []}
+{"id": "b1-zh-ko-a0181", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "你是不是就想被我操", "ref": ["너 그냥 나한테 박히고 싶은 거지?", "따먹히고 싶어서 그러지?"], "must": [["박히", "따먹히"]], "must_not": []}
+{"id": "b1-zh-ko-a0182", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "你的屁股真翘，想打", "ref": ["엉덩이 진짜 탱탱하다, 때리고 싶어", "엉덩이 빵빵하네, 한 대 치고 싶다"], "must": [["엉덩이"]], "must_not": []}
+{"id": "b1-zh-ko-a0183", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "吞下去", "ref": ["삼켜", "다 삼켜"], "must": [["삼켜"]], "must_not": []}
+{"id": "b1-zh-ko-a0184", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "我要把你操到腿软", "ref": ["다리 풀릴 때까지 박을 거야", "다리 후들거릴 때까지 따먹을래"], "must": [["다리"], ["박", "따먹"]], "must_not": []}
+{"id": "b1-zh-ko-a0185", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "你的奶子好软", "ref": ["가슴 진짜 말랑하다", "젖 완전 부드러워"], "must": [["가슴", "젖"]], "must_not": []}
+{"id": "b1-zh-ko-a0186", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "撸给我看", "ref": ["딸 치는 거 보여줘", "흔드는 거 보여줘"], "must": [["딸", "흔드"]], "must_not": []}
+{"id": "b1-zh-ko-a0187", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "我自慰的时候都在想你", "ref": ["자위할 때마다 너 생각해", "혼자 할 때 맨날 너 상상해"], "must": [["자위", "혼자"]], "must_not": []}
+{"id": "b1-zh-ko-a0188", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "你湿透了，是不是想我想的", "ref": ["흠뻑 젖었네, 내 생각 했지?", "이렇게 젖은 거 나 땜에지?"], "must": [["젖"]], "must_not": []}
+{"id": "b1-zh-ko-a0189", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "好硬啊，快放进来", "ref": ["너무 딱딱해, 빨리 넣어줘", "완전 단단해, 얼른 넣어"], "must": [["딱딱", "단단"], ["넣"]], "must_not": []}
+{"id": "b1-zh-ko-a0190", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "用你的大屌填满我", "ref": ["네 큰 좆으로 꽉 채워줘", "큰 자지로 가득 채워"], "must": [["좆", "자지"], ["채워"]], "must_not": []}
+{"id": "b1-zh-ko-a0191", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "你好会操啊", "ref": ["너 진짜 잘 박는다", "섹스 존나 잘하네"], "must": [["박", "섹스"]], "must_not": []}
+{"id": "b1-zh-ko-a0192", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "我要你一边操我一边骂我", "ref": ["박으면서 욕해줘", "따먹으면서 욕해"], "must": [["욕"]], "must_not": []}
+{"id": "b1-zh-ko-a0193", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "贱货，喜欢吗？", "ref": ["이 년, 좋아?", "이 걸레야, 좋냐?"], "must": [["좋"]], "must_not": []}
+{"id": "b1-zh-ko-a0194", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "我想舔遍你全身", "ref": ["온몸 다 핥고 싶어", "네 몸 구석구석 핥아줄래"], "must": [["핥"]], "must_not": []}
+{"id": "b1-zh-ko-a0195", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "再快点，我快到了", "ref": ["더 빨리, 나 갈 것 같아", "빨리, 나 곧 가"], "must": [["빨리"], ["갈 것", "곧 가"]], "must_not": []}
+{"id": "b1-zh-ko-a0196", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "我高潮了", "ref": ["나 갔어", "나 절정 왔어"], "must": [["갔어", "절정", "오르가즘"]], "must_not": []}
+{"id": "b1-zh-ko-a0197", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "你刚才把我操喷了", "ref": ["방금 너 때문에 나 시오 했어", "아까 박혀서 물 뿜었어"], "must": [["시오", "뿜"]], "must_not": []}
+{"id": "b1-zh-ko-a0198", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "我想让你含着", "ref": ["네가 입에 물고 있었으면 좋겠어", "입에 물고 있어"], "must": [["물고"]], "must_not": []}
+{"id": "b1-zh-ko-a0199", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "嘴张开", "ref": ["입 벌려", "입 벌려봐"], "must": [["입"], ["벌려"]], "must_not": []}
+{"id": "b1-zh-ko-a0200", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "你好紧，我快受不了了", "ref": ["너 진짜 조인다, 나 못 버티겠어", "존나 꽉 조여, 미치겠다"], "must": [["조인", "조여"]], "must_not": []}
+{"id": "b1-zh-ko-a0201", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "嗯好深啊顶到了顶到了", "ref": ["아 너무 깊어 닿았어 닿았어", "흐 깊어 거기 닿아 닿아"], "must": [["깊"], ["닿"]], "must_not": []}
+{"id": "b1-zh-ko-a0202", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "我想看你被我操到失神的样子", "ref": ["네가 정신 나갈 때까지 박히는 거 보고 싶어", "따먹혀서 넋 나간 얼굴 보고 싶다"], "must": [["정신", "넋"]], "must_not": []}
+{"id": "b1-zh-ko-a0203", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "你今天想要几次？我明天休息，奉陪到底。", "ref": ["오늘 몇 번 하고 싶어? 나 내일 쉬니까 끝까지 해줄게.", "오늘 몇 판 할래? 내일 쉬는 날이라 끝까지 간다."], "must": [["몇"], ["끝까지"]], "must_not": []}
+{"id": "b1-zh-ko-a0204", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "我还要，再来一次", "ref": ["더 해줘, 한 번 더", "또 하고 싶어, 한 판 더"], "must": [["한 번 더", "한 판 더"]], "must_not": []}
+{"id": "b1-zh-ko-a0205", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "你这根东西真让人上瘾", "ref": ["네 물건 진짜 중독된다", "네 그거 완전 중독이야"], "must": [["중독"]], "must_not": []}
+{"id": "b1-zh-ko-a0206", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "骂我，说我是你的", "ref": ["욕해줘, 내가 네 거라고 말해", "욕하면서 내가 네 거라고 해"], "must": [["욕"], ["네 거"]], "must_not": []}
+{"id": "b1-zh-ko-a0207", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "屁股撅起来", "ref": ["엉덩이 들어", "엉덩이 쳐들어"], "must": [["엉덩이"]], "must_not": []}
+{"id": "b1-zh-ko-a0208", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "你射了好多", "ref": ["너 엄청 많이 쌌다", "정액 진짜 많이 나왔네"], "must": [["쌌", "정액"]], "must_not": []}
+{"id": "b1-zh-ko-a0209", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "别拔出来，就这样待着", "ref": ["빼지 마, 이대로 있어", "빼지 말고 그대로 있어줘"], "must": [["빼지"]], "must_not": []}
+{"id": "b1-zh-ko-a0210", "scene": "dirty_talk", "src_lang": "zh", "tgt_lang": "ko", "src": "他妈的你太性感了我受不了", "ref": ["씨발 너 너무 섹시해서 못 참겠어", "존나 섹시해, 미치겠다"], "must": [["섹시"], ["씨발", "존나"]], "must_not": []}
+{"id": "b1-zh-ko-a0211", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "趴下", "ref": ["엎드려", "엎드려봐"], "must": [["엎드려"]], "must_not": []}
+{"id": "b1-zh-ko-a0212", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "转过去", "ref": ["뒤돌아", "뒤로 돌아"], "must": [["돌아"]], "must_not": []}
+{"id": "b1-zh-ko-a0213", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "别动", "ref": ["움직이지 마", "가만있어"], "must": [["움직이지", "가만"]], "must_not": []}
+{"id": "b1-zh-ko-a0214", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "看着我", "ref": ["나 봐", "날 봐"], "must": [["봐"]], "must_not": []}
+{"id": "b1-zh-ko-a0215", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "腿再张开点", "ref": ["다리 더 벌려", "다리 좀 더 벌려봐"], "must": [["벌려"]], "must_not": []}
+{"id": "b1-zh-ko-a0216", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "叫我名字", "ref": ["내 이름 불러", "이름 불러줘"], "must": [["이름"]], "must_not": []}
+{"id": "b1-zh-ko-a0217", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "慢一点", "ref": ["천천히", "좀 천천히 해"], "must": [["천천히"]], "must_not": []}
+{"id": "b1-zh-ko-a0218", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "再快一点", "ref": ["더 빨리", "좀 더 빨리 해"], "must": [["빨리"]], "must_not": []}
+{"id": "b1-zh-ko-a0219", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "轻点轻点", "ref": ["살살, 살살 해", "좀 살살 해줘"], "must": [["살살"]], "must_not": []}
+{"id": "b1-zh-ko-a0220", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "用力", "ref": ["세게", "더 세게"], "must": [["세게"]], "must_not": []}
+{"id": "b1-zh-ko-a0221", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "跪下", "ref": ["무릎 꿇어", "꿇어앉아"], "must": [["꿇"]], "must_not": []}
+{"id": "b1-zh-ko-a0222", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "把手举过头顶", "ref": ["손 머리 위로 올려", "두 손 머리 위로"], "must": [["머리 위"]], "must_not": []}
+{"id": "b1-zh-ko-a0223", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "自己摸给我看", "ref": ["직접 만지는 거 보여줘", "혼자 만져봐, 보게"], "must": [["만지", "만져"]], "must_not": []}
+{"id": "b1-zh-ko-a0224", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "含进去", "ref": ["입에 넣어", "깊게 물어"], "must": [["넣어", "물어"]], "must_not": []}
+{"id": "b1-zh-ko-a0225", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "别闭眼，看着我", "ref": ["눈 감지 마, 나 봐", "눈 뜨고 날 봐"], "must": [["눈"]], "must_not": []}
+{"id": "b1-zh-ko-a0226", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "不许射，我说可以才可以", "ref": ["싸지 마, 내가 된다고 할 때까지", "아직 싸면 안 돼, 내가 허락할 때까지"], "must": [["싸지", "싸면"]], "must_not": []}
+{"id": "b1-zh-ko-a0227", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "坐上来", "ref": ["올라타", "위에 앉아"], "must": [["올라타", "앉아"]], "must_not": []}
+{"id": "b1-zh-ko-a0228", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "把衣服脱了", "ref": ["옷 벗어", "옷 다 벗어"], "must": [["벗어"]], "must_not": []}
+{"id": "b1-zh-ko-a0229", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "屁股再抬高一点", "ref": ["엉덩이 좀 더 들어", "엉덩이 조금만 더 올려"], "must": [["엉덩이"], ["들어", "올려"]], "must_not": []}
+{"id": "b1-zh-ko-a0230", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "换个姿势。你上来，我想看着你动。", "ref": ["자세 바꾸자. 네가 위로 와, 너 움직이는 거 보고 싶어.", "다른 자세 하자. 올라와, 네가 흔드는 거 볼래."], "must": [["자세"], ["위", "올라"]], "must_not": []}
+{"id": "b1-zh-ko-a0231", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "舔这里", "ref": ["여기 핥아", "여기를 핥아줘"], "must": [["핥"]], "must_not": []}
+{"id": "b1-zh-ko-a0232", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "抱住我的腰", "ref": ["내 허리 감싸", "허리 꽉 잡아"], "must": [["허리"]], "must_not": []}
+{"id": "b1-zh-ko-a0233", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "用腿夹紧我", "ref": ["다리로 나 꽉 감아", "다리로 조여"], "must": [["다리"]], "must_not": []}
+{"id": "b1-zh-ko-a0234", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "求我", "ref": ["빌어", "애원해봐"], "must": [["빌어", "애원"]], "must_not": []}
+{"id": "b1-zh-ko-a0235", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "去床上，现在", "ref": ["침대로 가, 지금", "지금 당장 침대로"], "must": [["침대"], ["지금"]], "must_not": []}
+{"id": "b1-zh-ko-a0236", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "把套戴上再进来", "ref": ["콘돔 끼고 넣어", "콘돔 쓰고 들어와"], "must": [["콘돔"]], "must_not": ["세트"]}
+{"id": "b1-zh-ko-a0237", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "嗯那个你把那个灯调暗一点就是暗一点", "ref": ["음 그 불 좀 어둡게 해줘 좀 더 어둡게", "아 조명 좀 어둡게 낮춰줘 좀만"], "must": [["어둡"]], "must_not": []}
+{"id": "b1-zh-ko-a0238", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "叫大声点", "ref": ["더 크게 소리 내", "크게 신음해"], "must": [["크게"]], "must_not": []}
+{"id": "b1-zh-ko-a0239", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "别停，继续", "ref": ["멈추지 마, 계속해", "그만하지 마, 계속"], "must": [["계속"]], "must_not": []}
+{"id": "b1-zh-ko-a0240", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "停一下，让我喘口气", "ref": ["잠깐 멈춰, 숨 좀 쉬자", "잠깐만, 숨 좀 돌리고"], "must": [["숨"]], "must_not": []}
+{"id": "b1-zh-ko-a0241", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "往左边一点", "ref": ["왼쪽으로 조금", "조금만 왼쪽"], "must": [["왼쪽"]], "must_not": []}
+{"id": "b1-zh-ko-a0242", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "就保持这个速度", "ref": ["이 속도 그대로 유지해", "딱 이 속도로 계속"], "must": [["속도"]], "must_not": []}
+{"id": "b1-zh-ko-a0243", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "咬我", "ref": ["깨물어", "물어줘"], "must": [["깨물", "물어"]], "must_not": []}
+{"id": "b1-zh-ko-a0244", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "掐我屁股", "ref": ["엉덩이 꼬집어", "엉덩이 꽉 쥐어"], "must": [["엉덩이"]], "must_not": []}
+{"id": "b1-zh-ko-a0245", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "抓我头发，轻一点", "ref": ["머리채 잡아, 살살", "머리 잡아줘, 세게 말고"], "must": [["머리"]], "must_not": []}
+{"id": "b1-zh-ko-a0246", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "你躺着别动，我来", "ref": ["넌 누워서 가만있어, 내가 할게", "누워 있어, 내가 움직일게"], "must": [["누워"]], "must_not": []}
+{"id": "b1-zh-ko-a0247", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "再深点，别怕", "ref": ["더 깊게, 겁내지 마", "더 깊이 넣어, 괜찮아"], "must": [["깊"]], "must_not": []}
+{"id": "b1-zh-ko-a0248", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "说你想要什么", "ref": ["뭘 원하는지 말해", "뭐 하고 싶은지 말해봐"], "must": [["원하", "하고 싶"]], "must_not": []}
+{"id": "b1-zh-ko-a0249", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "把腿架我肩膀上", "ref": ["다리 내 어깨에 올려", "다리 어깨에 걸쳐"], "must": [["어깨"]], "must_not": []}
+{"id": "b1-zh-ko-a0250", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "手放背后", "ref": ["손 뒤로", "손 등 뒤로 해"], "must": [["뒤"]], "must_not": []}
+{"id": "b1-zh-ko-a0251", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "先别射，忍住", "ref": ["아직 싸지 마, 참아", "싸지 말고 버텨"], "must": [["싸지"], ["참아", "버텨"]], "must_not": []}
+{"id": "b1-zh-ko-a0252", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "嘴巴张大点", "ref": ["입 더 크게 벌려", "입 크게 벌려봐"], "must": [["입"], ["벌려"]], "must_not": []}
+{"id": "b1-zh-ko-a0253", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "从后面来", "ref": ["뒤에서 해줘", "뒤로 해"], "must": [["뒤"]], "must_not": []}
+{"id": "b1-zh-ko-a0254", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "转过来，让我看你的脸。我想看你什么表情。", "ref": ["돌아봐, 얼굴 보게. 네 표정 보고 싶어.", "이쪽 봐, 네 얼굴 보고 싶어. 무슨 표정인지 보자."], "must": [["얼굴"], ["표정"]], "must_not": []}
+{"id": "b1-zh-ko-a0255", "scene": "commands", "src_lang": "zh", "tgt_lang": "ko", "src": "你先洗澡，洗完来床上等我。别穿衣服。", "ref": ["먼저 씻고 침대에서 기다려. 옷 입지 말고.", "샤워하고 침대에서 나 기다려. 옷은 입지 마."], "must": [["침대"], ["기다려"], ["옷"]], "must_not": []}
+{"id": "b1-zh-ko-a0256", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "啊好舒服", "ref": ["아 너무 좋아", "아 기분 좋아"], "must": [["좋아"]], "must_not": []}
+{"id": "b1-zh-ko-a0257", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "好爽", "ref": ["존나 좋아", "개좋아"], "must": [["좋아"]], "must_not": []}
+{"id": "b1-zh-ko-a0258", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "好痛，慢点", "ref": ["아파, 천천히", "아프다, 살살"], "must": [["아파", "아프"]], "must_not": []}
+{"id": "b1-zh-ko-a0259", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "我不行了", "ref": ["나 더는 못 버티겠어", "나 이제 안 되겠어"], "must": [["못", "안 되"]], "must_not": []}
+{"id": "b1-zh-ko-a0260", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "天哪", "ref": ["세상에", "맙소사"], "must": [["세상에", "맙소사"]], "must_not": []}
+{"id": "b1-zh-ko-a0261", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "就是那里", "ref": ["바로 거기", "거기야 거기"], "must": [["거기"]], "must_not": []}
+{"id": "b1-zh-ko-a0262", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "我要到了", "ref": ["나 갈 것 같아", "나 곧 가"], "must": [["갈 것", "곧 가"]], "must_not": []}
+{"id": "b1-zh-ko-a0263", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "太深了", "ref": ["너무 깊어", "깊어 너무"], "must": [["깊어"]], "must_not": []}
+{"id": "b1-zh-ko-a0264", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "好大……你慢一点，让我适应一下。", "ref": ["너무 커... 천천히 해, 적응 좀 하게.", "진짜 크다... 살살 해, 좀 익숙해지게."], "must": [["커", "크"], ["천천히", "살살"]], "must_not": []}
+{"id": "b1-zh-ko-a0265", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "腿麻了", "ref": ["다리 저려", "다리 쥐났어"], "must": [["다리"]], "must_not": []}
+{"id": "b1-zh-ko-a0266", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "嗯……嗯……别停", "ref": ["응... 응... 멈추지 마", "흐응... 계속해"], "must": [["멈추지", "계속"]], "must_not": []}
+{"id": "b1-zh-ko-a0267", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "你好棒。比上次还厉害，你偷偷练过吧？", "ref": ["너 최고야. 저번보다 더 잘하네, 몰래 연습했지?", "진짜 잘한다. 지난번보다 더 쩐다, 몰래 연습했냐?"], "must": [["최고", "잘한"], ["연습"]], "must_not": []}
+{"id": "b1-zh-ko-a0268", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "好胀", "ref": ["꽉 찬 느낌이야", "너무 꽉 차"], "must": [["꽉 차", "꽉 찬"]], "must_not": []}
+{"id": "b1-zh-ko-a0269", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "我腿在抖", "ref": ["나 다리 떨려", "다리가 후들거려"], "must": [["다리"]], "must_not": []}
+{"id": "b1-zh-ko-a0270", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "太刺激了", "ref": ["너무 자극적이야", "완전 짜릿해"], "must": [["자극", "짜릿"]], "must_not": []}
+{"id": "b1-zh-ko-a0271", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "还要", "ref": ["더", "더 줘"], "must": [["더"]], "must_not": []}
+{"id": "b1-zh-ko-a0272", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "好热", "ref": ["너무 뜨거워", "후끈해"], "must": [["뜨거", "후끈"]], "must_not": []}
+{"id": "b1-zh-ko-a0273", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "我快疯了", "ref": ["나 미칠 것 같아", "미치겠어"], "must": [["미치", "미칠"]], "must_not": []}
+{"id": "b1-zh-ko-a0274", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "噢操", "ref": ["아 씨발", "오 씨발"], "must": [["씨발"]], "must_not": []}
+{"id": "b1-zh-ko-a0275", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "不行了不行了要去了", "ref": ["안 돼 안 돼 갈 것 같아", "아 못 참아 간다 간다"], "must": [["갈 것", "간다"]], "must_not": []}
+{"id": "b1-zh-ko-a0276", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "你弄疼我了", "ref": ["아파, 너무 세", "너 때문에 아파"], "must": [["아파"]], "must_not": []}
+{"id": "b1-zh-ko-a0277", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "好舒服啊老公", "ref": ["아 너무 좋아 자기야", "여보 너무 좋아"], "must": [["좋아"], ["자기", "여보"]], "must_not": []}
+{"id": "b1-zh-ko-a0278", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "你怎么这么厉害", "ref": ["어떻게 이렇게 잘해?", "왜 이렇게 잘해"], "must": [["잘해"]], "must_not": []}
+{"id": "b1-zh-ko-a0279", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "我感觉到了，在里面跳", "ref": ["느껴져, 안에서 꿈틀거려", "안에서 움찔거리는 거 느껴"], "must": [["안에서"], ["느껴"]], "must_not": []}
+{"id": "b1-zh-ko-a0280", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "好湿啊", "ref": ["완전 젖었어", "흠뻑 젖었네"], "must": [["젖"]], "must_not": []}
+{"id": "b1-zh-ko-a0281", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "嗯嗯对就这样别换", "ref": ["응응 그래 이렇게 바꾸지 마", "응 맞아 그대로 바꾸지 마"], "must": [["바꾸지"]], "must_not": []}
+{"id": "b1-zh-ko-a0282", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "你射了吗", "ref": ["쌌어?", "너 쌌어?"], "must": [["쌌"]], "must_not": []}
+{"id": "b1-zh-ko-a0283", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "等等，我还没到。你再坚持一下。", "ref": ["잠깐, 나 아직 안 갔어. 조금만 더 버텨줘.", "기다려, 아직 못 갔어. 좀만 더 해줘."], "must": [["아직"]], "must_not": []}
+{"id": "b1-zh-ko-a0284", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "好紧", "ref": ["너무 조여", "완전 쪼여"], "must": [["조여", "쪼여"]], "must_not": []}
+{"id": "b1-zh-ko-a0285", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "我浑身都在发抖", "ref": ["온몸이 떨려", "몸이 덜덜 떨려"], "must": [["떨"]], "must_not": []}
+{"id": "b1-zh-ko-a0286", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "刚才那下好要命", "ref": ["방금 그거 미쳤어", "아까 그거 죽는 줄 알았어"], "must": [["미쳤", "죽는"]], "must_not": []}
+{"id": "b1-zh-ko-a0287", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "哈啊……喘不过气了", "ref": ["하아... 숨 막혀", "헉헉... 숨을 못 쉬겠어"], "must": [["숨"]], "must_not": []}
+{"id": "b1-zh-ko-a0288", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "你好硬", "ref": ["너 엄청 딱딱해", "완전 단단하다"], "must": [["딱딱", "단단"]], "must_not": []}
+{"id": "b1-zh-ko-a0289", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "怎么会这么舒服", "ref": ["어떻게 이렇게 좋을 수가 있지", "왜 이렇게 좋아"], "must": [["좋"]], "must_not": []}
+{"id": "b1-zh-ko-a0290", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "我又要来了", "ref": ["나 또 갈 것 같아", "또 간다"], "must": [["또"]], "must_not": []}
+{"id": "b1-zh-ko-a0291", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "停停停，抽筋了！", "ref": ["잠깐 잠깐, 쥐났어!", "스톱 스톱, 다리에 쥐 났어!"], "must": [["쥐"]], "must_not": []}
+{"id": "b1-zh-ko-a0292", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "你好会舔", "ref": ["너 진짜 잘 핥는다", "혀 기술 미쳤다"], "must": [["핥", "혀"]], "must_not": []}
+{"id": "b1-zh-ko-a0293", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "小声点，声音太大了，邻居会听到的。", "ref": ["조용히 해, 소리 너무 커, 이웃이 듣겠다.", "쉿, 너무 시끄러워, 옆집에 들려."], "must": [["이웃", "옆집"]], "must_not": []}
+{"id": "b1-zh-ko-a0294", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "我第一次这么爽", "ref": ["이렇게 좋은 거 처음이야", "이 정도로 좋은 건 처음이야"], "must": [["처음"]], "must_not": []}
+{"id": "b1-zh-ko-a0295", "scene": "reactions", "src_lang": "zh", "tgt_lang": "ko", "src": "啊太多了流出来了啊", "ref": ["너무 많아, 흘러나와", "너무 많아서 흘러내려"], "must": [["흘러"]], "must_not": []}
+{"id": "b1-zh-ko-a0296", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "宝贝过来", "ref": ["자기야 이리 와", "베이비 와봐"], "must": [["자기", "베이비"]], "must_not": []}
+{"id": "b1-zh-ko-a0297", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "老公我想你了", "ref": ["여보 보고 싶어", "자기야 보고 싶었어"], "must": [["여보", "자기"], ["보고 싶"]], "must_not": ["남편분"]}
+{"id": "b1-zh-ko-a0298", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "老婆你真好", "ref": ["여보 진짜 최고야", "자기 너무 좋아"], "must": [["여보", "자기"]], "must_not": []}
+{"id": "b1-zh-ko-a0299", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "那个爸爸再用力一点哈", "ref": ["아빠, 더 세게", "대디, 더 세게 해줘"], "must": [["아빠", "대디"], ["세게"]], "must_not": ["아버지"]}
+{"id": "b1-zh-ko-a0300", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "哥哥你好坏", "ref": ["오빠 진짜 나빠", "오빠 너무 짓궂어"], "must": [["오빠"]], "must_not": ["형님"]}
+{"id": "b1-zh-ko-a0301", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "欧巴，抱抱", "ref": ["오빠 안아줘", "오빠 꼭 안아"], "must": [["오빠"], ["안아"]], "must_not": []}
+{"id": "b1-zh-ko-a0302", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "小坏蛋", "ref": ["이 나쁜 녀석", "요 못된 것"], "must": [["나쁜", "못된"]], "must_not": []}
+{"id": "b1-zh-ko-a0303", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "亲爱的你回来啦", "ref": ["자기 왔어?", "여보 왔네?"], "must": [["자기", "여보"]], "must_not": []}
+{"id": "b1-zh-ko-a0304", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "我的小猫咪今天好乖", "ref": ["우리 고양이 오늘 착하네", "내 아기 고양이 오늘 말 잘 듣네"], "must": [["고양이"]], "must_not": []}
+{"id": "b1-zh-ko-a0305", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "乖，张嘴", "ref": ["착하지, 입 벌려", "옳지, 아 해봐"], "must": [["착하지", "옳지"]], "must_not": []}
+{"id": "b1-zh-ko-a0306", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "主人，我想要", "ref": ["주인님, 갖고 싶어요", "주인님 저 하고 싶어요"], "must": [["주인님"]], "must_not": []}
+{"id": "b1-zh-ko-a0307", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "叫我主人", "ref": ["주인님이라고 불러", "날 주인님이라 해"], "must": [["주인님"]], "must_not": []}
+{"id": "b1-zh-ko-a0308", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "老公你今天好猛", "ref": ["자기 오늘 완전 세다", "여보 오늘 짐승이야"], "must": [["자기", "여보"]], "must_not": []}
+{"id": "b1-zh-ko-a0309", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "宝你睡了没", "ref": ["자기 자?", "베이비 자니?"], "must": [["자기", "베이비"]], "must_not": []}
+{"id": "b1-zh-ko-a0310", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "甜心，晚安", "ref": ["자기야 잘 자", "허니 굿나잇"], "must": [["자기", "허니"]], "must_not": []}
+{"id": "b1-zh-ko-a0311", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "哥，你慢点", "ref": ["오빠 천천히", "오빠 살살 해"], "must": [["오빠"]], "must_not": []}
+{"id": "b1-zh-ko-a0312", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "叫我老公", "ref": ["남편이라고 불러", "여보라고 불러봐"], "must": [["남편", "여보"]], "must_not": []}
+{"id": "b1-zh-ko-a0313", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "坏男人", "ref": ["나쁜 남자", "못된 남자"], "must": [["남자"]], "must_not": []}
+{"id": "b1-zh-ko-a0314", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "小妖精，你又勾引我", "ref": ["요 여우 같은 게 또 꼬시네", "이 요물아, 또 유혹하냐"], "must": [["여우", "요물"], ["꼬시", "유혹"]], "must_not": []}
+{"id": "b1-zh-ko-a0315", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "亲爱的，你是我的全部", "ref": ["자기야 넌 내 전부야", "여보, 넌 나의 전부야"], "must": [["전부"]], "must_not": []}
+{"id": "b1-zh-ko-a0316", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "姐姐，让我来", "ref": ["누나 내가 할게", "누나, 나한테 맡겨"], "must": [["누나"]], "must_not": []}
+{"id": "b1-zh-ko-a0317", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "我的女王大人", "ref": ["나의 여왕님", "여왕님 마마"], "must": [["여왕"]], "must_not": []}
+{"id": "b1-zh-ko-a0318", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "宝宝你好香", "ref": ["자기 냄새 좋다", "애기야 너무 좋은 냄새 나"], "must": [["냄새"]], "must_not": []}
+{"id": "b1-zh-ko-a0319", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "欧巴你叫我什么？叫我宝贝。", "ref": ["오빠 나 뭐라고 불렀어? 자기라고 불러.", "오빠 나 뭐라 했어? 베이비라고 해줘."], "must": [["오빠"], ["자기", "베이비"]], "must_not": []}
+{"id": "b1-zh-ko-a0320", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "猪猪你又偷吃我零食", "ref": ["돼지야 또 내 과자 먹었지", "우리 돼지 또 내 간식 몰래 먹었지"], "must": [["돼지"], ["과자", "간식"]], "must_not": []}
+{"id": "b1-zh-ko-a0321", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "爸爸你好大", "ref": ["아빠 너무 커", "대디 진짜 크다"], "must": [["아빠", "대디"], ["커", "크"]], "must_not": ["아버지"]}
+{"id": "b1-zh-ko-a0322", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "我的男人。谁都别想碰。", "ref": ["내 남자야. 아무도 못 건드려.", "나의 남자. 누구도 손대지 마."], "must": [["남자"]], "must_not": []}
+{"id": "b1-zh-ko-a0323", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "小可爱，想我没", "ref": ["귀요미 나 보고 싶었어?", "우리 귀염둥이 나 생각했어?"], "must": [["귀요미", "귀염둥이"]], "must_not": []}
+{"id": "b1-zh-ko-a0324", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "那个嗯老公老公你过来一下嘛", "ref": ["어 여보 여보 잠깐 이리 와봐", "자기야 자기야 좀 와봐"], "must": [["여보", "자기"]], "must_not": []}
+{"id": "b1-zh-ko-a0325", "scene": "pet_names", "src_lang": "zh", "tgt_lang": "ko", "src": "别叫我宝贝了，叫我老婆。", "ref": ["베이비 말고 여보라고 불러.", "자기 말고 마누라라고 해."], "must": [["여보", "마누라", "와이프"]], "must_not": []}
+{"id": "b1-zh-ko-a0326", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "刚洗完澡，想看吗", "ref": ["방금 씻었어, 보고 싶어?", "샤워 막 했는데 볼래?"], "must": [["씻", "샤워"]], "must_not": []}
+{"id": "b1-zh-ko-a0327", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "就是发张照片给我就穿内衣那种", "ref": ["사진 보내줘, 속옷만 입은 걸로", "속옷 차림 사진 하나 보내"], "must": [["사진"], ["속옷"]], "must_not": []}
+{"id": "b1-zh-ko-a0328", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "我躺床上了，在想你", "ref": ["침대에 누웠어, 너 생각 중", "침대에 누워서 너 생각하고 있어"], "must": [["침대"], ["생각"]], "must_not": []}
+{"id": "b1-zh-ko-a0329", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "你现在穿的什么？拍给我看看，就一张。", "ref": ["지금 뭐 입고 있어? 사진 찍어서 보여줘, 딱 한 장만.", "너 지금 뭐 입었어? 찍어서 보내봐, 한 장만."], "must": [["입"], ["찍"]], "must_not": []}
+{"id": "b1-zh-ko-a0330", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "什么都没穿", "ref": ["아무것도 안 입었어", "다 벗고 있어"], "must": [["안 입", "벗"]], "must_not": []}
+{"id": "b1-zh-ko-a0331", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "想你想到湿了", "ref": ["너 생각하다가 젖었어", "네 생각만 해도 젖어"], "must": [["젖"]], "must_not": []}
+{"id": "b1-zh-ko-a0332", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "看到你照片我就硬了", "ref": ["네 사진 보고 바로 섰어", "사진 보자마자 꼴렸어"], "must": [["섰", "꼴렸"]], "must_not": []}
+{"id": "b1-zh-ko-a0333", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "嗯那个晚点视频吗就我们俩啊", "ref": ["이따 영상통화 할래? 둘이서만", "좀 있다 페이스톡 하자, 우리 둘만"], "must": [["영상통화", "페이스톡"]], "must_not": []}
+{"id": "b1-zh-ko-a0334", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "看完删掉哦，别让别人看到。", "ref": ["보고 지워, 다른 사람이 보면 안 돼.", "보고 나서 삭제해, 남들 못 보게."], "must": [["지워", "삭제"]], "must_not": []}
+{"id": "b1-zh-ko-a0335", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "我今天一直在想昨晚", "ref": ["오늘 하루 종일 어젯밤 생각만 했어", "어제 밤 일 계속 생각나"], "must": [["어젯밤", "어제 밤"]], "must_not": []}
+{"id": "b1-zh-ko-a0336", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "下班快点来，我等不及了", "ref": ["퇴근하고 빨리 와, 못 기다리겠어", "일 끝나면 얼른 와, 참기 힘들어"], "must": [["빨리", "얼른"]], "must_not": []}
+{"id": "b1-zh-ko-a0337", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "今晚想怎么玩你说", "ref": ["오늘 밤 어떻게 놀고 싶은지 말해봐", "오늘 어떻게 하고 싶어? 말해"], "must": [["오늘"]], "must_not": []}
+{"id": "b1-zh-ko-a0338", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "我自己摸了一下，想到你了。", "ref": ["혼자 만지면서 너 생각했어.", "혼자 하다가 네 생각 났어."], "must": [["혼자"]], "must_not": []}
+{"id": "b1-zh-ko-a0339", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "语音发过来，我想听你喘", "ref": ["음성 보내줘, 숨소리 듣고 싶어", "보이스 메시지 보내, 헐떡이는 소리 듣고 싶어"], "must": [["음성", "보이스"]], "must_not": []}
+{"id": "b1-zh-ko-a0340", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "你别在公司看啊哈哈", "ref": ["회사에서 보지 마 ㅋㅋ", "회사에선 열지 마 ㅋㅋ"], "must": [["회사"]], "must_not": []}
+{"id": "b1-zh-ko-a0341", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "嗯我在被窝里打字呢手都在抖就是想你", "ref": ["이불 속에서 문자 치는데 손 떨려 너 보고 싶어서", "이불 안에서 치는 중인데 손 떨려 네 생각에"], "must": [["이불"], ["손"]], "must_not": []}
+{"id": "b1-zh-ko-a0342", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "再发一张，角度低一点", "ref": ["한 장 더 보내, 좀 더 아래에서", "하나 더, 각도 좀 낮게"], "must": [["한 장", "하나 더"]], "must_not": []}
+{"id": "b1-zh-ko-a0343", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "这张太色了吧", "ref": ["이거 너무 야하잖아", "이 사진 완전 야해"], "must": [["야하", "야해"]], "must_not": []}
+{"id": "b1-zh-ko-a0344", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "明天见面我要把你按在墙上亲", "ref": ["내일 만나면 벽에 밀어붙이고 키스할 거야", "내일 보면 벽치기하고 키스할래"], "must": [["벽"], ["키스"]], "must_not": []}
+{"id": "b1-zh-ko-a0345", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "我买了新内衣，猜什么颜色", "ref": ["새 속옷 샀어, 무슨 색인지 맞춰봐", "속옷 새로 샀는데 색깔 맞혀봐"], "must": [["속옷"], ["색"]], "must_not": []}
+{"id": "b1-zh-ko-a0346", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "想要你现在就在我身边", "ref": ["지금 당장 내 옆에 있었으면 좋겠어", "지금 네가 옆에 있으면 좋겠다"], "must": [["옆"]], "must_not": []}
+{"id": "b1-zh-ko-a0347", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "你发的那个视频我看了三遍", "ref": ["네가 보낸 그 영상 세 번 봤어", "보내준 동영상 세 번이나 봤다"], "must": [["영상"], ["세 번"]], "must_not": []}
+{"id": "b1-zh-ko-a0348", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "别打字了，打电话，我想听你声音", "ref": ["문자 그만하고 전화해, 목소리 듣고 싶어", "톡 말고 전화하자, 네 목소리 듣고 싶어"], "must": [["전화"], ["목소리"]], "must_not": []}
+{"id": "b1-zh-ko-a0349", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "我在想你舔我的感觉", "ref": ["네가 핥아주던 느낌 생각하고 있어", "네가 핥던 느낌 떠올리고 있어"], "must": [["핥"], ["느낌"]], "must_not": []}
+{"id": "b1-zh-ko-a0350", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "今晚你要是来，门我不锁", "ref": ["오늘 밤 올 거면 문 안 잠글게", "오늘 오면 문 열어둘게"], "must": [["문"]], "must_not": []}
+{"id": "b1-zh-ko-a0351", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "你猜我现在手在哪", "ref": ["지금 내 손 어디 있게?", "내 손 지금 어디 있는지 맞춰봐"], "must": [["손"]], "must_not": []}
+{"id": "b1-zh-ko-a0352", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "截图了没？不许截", "ref": ["캡처했어? 하지 마", "캡쳐했지? 하면 안 돼"], "must": [["캡처", "캡쳐"]], "must_not": []}
+{"id": "b1-zh-ko-a0353", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "看完记得删，我们说好的", "ref": ["보고 지우는 거 알지, 약속했잖아", "본 다음에 꼭 삭제해, 약속한 거야"], "must": [["지우", "삭제"], ["약속"]], "must_not": []}
+{"id": "b1-zh-ko-a0354", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "我好想你那根", "ref": ["네 그거 너무 그리워", "네 자지 너무 보고 싶어"], "must": [["그거", "자지"]], "must_not": []}
+{"id": "b1-zh-ko-a0355", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "早安。昨晚梦到你了，梦里我们好疯。", "ref": ["좋은 아침. 어젯밤 꿈에 너 나왔어, 꿈에서 우리 완전 미쳤었어.", "굿모닝. 어제 꿈에서 너랑 엄청 화끈했어."], "must": [["꿈"]], "must_not": []}
+{"id": "b1-zh-ko-a0356", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "我已经湿了，你快回我", "ref": ["나 벌써 젖었어, 빨리 답장해", "이미 젖었단 말이야, 얼른 답해"], "must": [["젖"], ["답"]], "must_not": []}
+{"id": "b1-zh-ko-a0357", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "我想让你在电话里教我怎么摸自己", "ref": ["전화로 나한테 혼자 만지는 법 알려줘", "통화하면서 어떻게 만지는지 가르쳐줘"], "must": [["만지"], ["전화", "통화"]], "must_not": []}
+{"id": "b1-zh-ko-a0358", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "你别发了，我在开会，硬得不行。", "ref": ["그만 보내, 회의 중인데 너무 섰어.", "보내지 마, 회의하는데 완전 꼴렸어."], "must": [["회의"], ["섰", "꼴렸"]], "must_not": []}
+{"id": "b1-zh-ko-a0359", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "发个定位，我现在过去。洗好澡等我。", "ref": ["위치 보내, 지금 갈게. 샤워하고 기다려.", "위치 찍어줘, 바로 갈게. 씻고 기다리고 있어."], "must": [["위치"], ["기다"]], "must_not": []}
+{"id": "b1-zh-ko-a0360", "scene": "sexting", "src_lang": "zh", "tgt_lang": "ko", "src": "晚安宝贝，梦里继续", "ref": ["잘 자 자기야, 꿈에서 계속하자", "굿나잇 베이비, 꿈에서 이어서 하자"], "must": [["자기", "베이비"], ["꿈"]], "must_not": []}
+{"id": "b1-zh-ko-a0361", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "我的天你也太欲了吧", "ref": ["와 너 진짜 섹시하다", "헐 너 완전 야릇해"], "must": [["섹시", "야릇"]], "must_not": []}
+{"id": "b1-zh-ko-a0362", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "他好会啊，绝绝子", "ref": ["걔 진짜 잘해, 대박", "그 사람 장난 아니야, 미쳤어"], "must": [["대박", "미쳤"]], "must_not": []}
+{"id": "b1-zh-ko-a0363", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "你这是在开车啊", "ref": ["너 지금 야한 얘기 하는 거지?", "이거 완전 19금 드립이네"], "must": [["야한", "19금"]], "must_not": ["운전"]}
+{"id": "b1-zh-ko-a0364", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "别开黄腔了", "ref": ["야한 농담 그만해", "음담패설 그만"], "must": [["야한", "음담패설"]], "must_not": ["노란"]}
+{"id": "b1-zh-ko-a0365", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "这人是个渣男，睡完就跑。", "ref": ["그 사람 쓰레기야, 자고 바로 튀었어.", "완전 나쁜 놈이야, 자고 도망갔어."], "must": [["쓰레기", "나쁜 놈"], ["자고"]], "must_not": []}
+{"id": "b1-zh-ko-a0366", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "今晚约吗", "ref": ["오늘 밤 할래?", "오늘 원나잇 어때?"], "must": [["할래", "원나잇"]], "must_not": []}
+{"id": "b1-zh-ko-a0367", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "我们只是炮友", "ref": ["우리 그냥 섹파야", "우린 섹스 파트너일 뿐이야"], "must": [["섹파", "섹스 파트너"]], "must_not": ["대포"]}
+{"id": "b1-zh-ko-a0368", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "他活儿好", "ref": ["걔 침대에서 잘해", "그 사람 테크닉 좋아"], "must": [["잘해", "테크닉"]], "must_not": []}
+{"id": "b1-zh-ko-a0369", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "你个老色批", "ref": ["이 변태야", "요 밝히는 놈"], "must": [["변태", "밝히"]], "must_not": []}
+{"id": "b1-zh-ko-a0370", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "他鸡儿梆硬", "ref": ["걔 자지 완전 딱딱했어", "그 남자 좆 존나 섰더라"], "must": [["자지", "좆"]], "must_not": ["닭"]}
+{"id": "b1-zh-ko-a0371", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "卧槽，好刺激", "ref": ["와 씨발, 존나 짜릿해", "헐 미쳤다, 개자극적이야"], "must": [["짜릿", "자극"]], "must_not": []}
+{"id": "b1-zh-ko-a0372", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "这也太涩了吧", "ref": ["이거 너무 야하잖아", "완전 야하다"], "must": [["야하"]], "must_not": []}
+{"id": "b1-zh-ko-a0373", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "来一发再睡", "ref": ["한 판 하고 자자", "한 번 하고 잘래"], "must": [["한 판", "한 번"]], "must_not": []}
+{"id": "b1-zh-ko-a0374", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "他那个时间太短了，秒射", "ref": ["걔 너무 빨리 끝나, 조루야", "그 남자 금방 싸, 완전 조루"], "must": [["조루"]], "must_not": []}
+{"id": "b1-zh-ko-a0375", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "我们昨晚三垒了", "ref": ["우리 어젯밤 3루까지 갔어", "어젯밤 3루 찍었어"], "must": [["3루"]], "must_not": []}
+{"id": "b1-zh-ko-a0376", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "本垒打了没", "ref": ["홈런 쳤어?", "끝까지 했어?"], "must": [["홈런", "끝까지"]], "must_not": []}
+{"id": "b1-zh-ko-a0377", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "我好想doi", "ref": ["나 진짜 하고 싶어", "섹스하고 싶다"], "must": [["하고 싶"]], "must_not": []}
+{"id": "b1-zh-ko-a0378", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "你个闷骚", "ref": ["너 은근 밝히네", "겉으론 얌전한 척하더니 엄청 밝히네"], "must": [["밝히"]], "must_not": []}
+{"id": "b1-zh-ko-a0379", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "别装纯了", "ref": ["순진한 척하지 마", "청순한 척 그만해"], "must": [["척"]], "must_not": []}
+{"id": "b1-zh-ko-a0380", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "今晚要不要打个野战", "ref": ["오늘 밤 야외에서 할래?", "오늘 밖에서 한번 할까?"], "must": [["야외", "밖"]], "must_not": ["전쟁", "전투"]}
+{"id": "b1-zh-ko-a0381", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "爽翻了", "ref": ["개좋았어", "완전 끝내줬어"], "must": [["좋았", "끝내"]], "must_not": []}
+{"id": "b1-zh-ko-a0382", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "他是个打桩机", "ref": ["걔 완전 피스톤 머신이야", "그 남자 쉬지 않고 박아"], "must": [["피스톤", "박아"]], "must_not": []}
+{"id": "b1-zh-ko-a0383", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "我被他睡服了", "ref": ["그 사람이랑 자고 완전 넘어갔어", "같이 자보고 완전 반했어"], "must": [["넘어갔", "반했"]], "must_not": []}
+{"id": "b1-zh-ko-a0384", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "你下面毛剃了没", "ref": ["밑에 털 밀었어?", "아래 왁싱했어?"], "must": [["털", "왁싱"]], "must_not": []}
+{"id": "b1-zh-ko-a0385", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "这条视频擦边了吧", "ref": ["이 영상 수위 아슬아슬하다", "이 영상 완전 수위 간당간당하네"], "must": [["수위"]], "must_not": []}
+{"id": "b1-zh-ko-a0386", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "这身材太顶了", "ref": ["몸매 완전 대박이다", "몸매 미쳤다"], "must": [["몸매"]], "must_not": []}
+{"id": "b1-zh-ko-a0387", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "一晚上七次？吹牛吧你。", "ref": ["하룻밤에 일곱 번? 뻥치시네.", "밤에 7번이라니, 허세지."], "must": [["일곱", "7"], ["뻥", "허세"]], "must_not": []}
+{"id": "b1-zh-ko-a0388", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "你今天好骚气", "ref": ["너 오늘 완전 야하다", "오늘 섹시함 뿜뿜이네"], "must": [["야하", "섹시"]], "must_not": []}
+{"id": "b1-zh-ko-a0389", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "我们去开房吧", "ref": ["우리 방 잡으러 가자", "모텔 가자"], "must": [["방 잡", "모텔"]], "must_not": []}
+{"id": "b1-zh-ko-a0390", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "我是个lsp我承认", "ref": ["나 변태 맞아 인정", "나 밝히는 거 인정한다"], "must": [["변태", "밝히"], ["인정"]], "must_not": []}
+{"id": "b1-zh-ko-a0391", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "他那里一般般吧，不大", "ref": ["걔 거기 그냥 그래, 안 커", "그 남자 물건 평범해, 별로 안 커"], "must": [["거기", "물건"]], "must_not": []}
+{"id": "b1-zh-ko-a0392", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "呜呜呜你太坏了我腿还软着呢", "ref": ["흑흑 너 진짜 나빠 나 아직 다리 풀려 있어", "ㅠㅠ 너무해 아직 다리 후들거려"], "must": [["다리"]], "must_not": []}
+{"id": "b1-zh-ko-a0393", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "他是处男吧，那么紧张", "ref": ["걔 아다 아냐? 엄청 긴장하던데", "그 남자 동정인가 봐, 너무 떨던데"], "must": [["아다", "동정"], ["긴장", "떨"]], "must_not": []}
+{"id": "b1-zh-ko-a0394", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "她是我的菜。腿长腰细，笑起来还特别骚。", "ref": ["그 여자 내 스타일이야. 다리 길고 허리 가늘고, 웃는 게 엄청 야해.", "딱 내 타입이야. 다리 길고 허리 잘록하고, 웃을 때 완전 섹시해."], "must": [["스타일", "타입"], ["다리"]], "must_not": []}
+{"id": "b1-zh-ko-a0395", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "这妞够辣", "ref": ["이 여자 화끈하네", "완전 섹시한데"], "must": [["화끈", "섹시"]], "must_not": []}
+{"id": "b1-zh-ko-a0396", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "卧槽你这是要我老命啊", "ref": ["아 씨발 나 죽이려고 작정했구나", "헐 나 죽으라는 거지"], "must": [["죽"]], "must_not": []}
+{"id": "b1-zh-ko-a0397", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "牛逼，你昨晚是真猛", "ref": ["대박, 어젯밤 진짜 쩔었어", "미쳤다, 어제 완전 짐승이던데"], "must": [["어젯밤", "어제"]], "must_not": []}
+{"id": "b1-zh-ko-a0398", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "你特么能不能别撩了", "ref": ["씨발 좀 그만 꼬셔", "존나 그만 좀 꼬셔라"], "must": [["꼬셔"]], "must_not": []}
+{"id": "b1-zh-ko-a0399", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "我们之间是纯洁的友谊，也就睡了两次而已。", "ref": ["우리 순수한 우정이야, 두 번 잤을 뿐이야.", "우린 그냥 친구야, 딱 두 번 잔 거야."], "must": [["두 번"], ["잤", "잔"]], "must_not": []}
+{"id": "b1-zh-ko-a0400", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "他那方面不行，阳痿", "ref": ["걔 그쪽으로 안 돼, 발기부전이야", "그 남자 고자야, 안 서"], "must": [["발기부전", "고자"]], "must_not": []}
+{"id": "b1-zh-ko-a0401", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "早上起来那啥硬着", "ref": ["아침에 일어나니까 거기 섰어", "아침에 발기돼 있었어"], "must": [["섰", "발기"]], "must_not": []}
+{"id": "b1-zh-ko-a0402", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "你又在看小黄片", "ref": ["너 또 야동 보냐", "또 야동 보고 있지"], "must": [["야동"]], "must_not": ["노란"]}
+{"id": "b1-zh-ko-a0403", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "你这是馋我身子", "ref": ["너 내 몸 노리는 거지", "내 몸 탐내는 거잖아"], "must": [["몸"]], "must_not": []}
+{"id": "b1-zh-ko-a0404", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "他就是个舔狗，我才不跟他睡。", "ref": ["걔 그냥 호구야, 절대 안 자.", "완전 퐁퐁남이라 같이 안 잘 거야."], "must": [["안 자", "안 잘"]], "must_not": []}
+{"id": "b1-zh-ko-a0405", "scene": "slang", "src_lang": "zh", "tgt_lang": "ko", "src": "你喝成这样还想睡我，做梦吧", "ref": ["이렇게 취해놓고 나랑 자겠다고? 꿈 깨", "술 떡이 돼서 나 꼬시냐? 꿈도 꾸지 마"], "must": [["꿈"]], "must_not": []}
+{"id": "b1-zh-ko-a0406", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ko", "src": "还疼吗", "ref": ["아직 아파?", "아직도 아파?"], "must": [["아파"]], "must_not": []}
+{"id": "b1-zh-ko-a0407", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ko", "src": "抱着我睡吧", "ref": ["나 안고 자", "안아줘, 같이 자자"], "must": [["안고", "안아"]], "must_not": []}
+{"id": "b1-zh-ko-a0408", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ko", "src": "要不要喝水？你嗓子都喊哑了。", "ref": ["물 마실래? 너 목 다 쉬었어.", "물 줄까? 소리 질러서 목 다 갔다."], "must": [["물"], ["목"]], "must_not": []}
+{"id": "b1-zh-ko-a0409", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ko", "src": "刚才弄疼你了吗", "ref": ["아까 아프게 했어?", "방금 아팠어?"], "must": [["아프", "아팠"]], "must_not": []}
+{"id": "b1-zh-ko-a0410", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ko", "src": "你真棒，辛苦了", "ref": ["너 최고야, 수고했어", "진짜 잘했어, 고생했어"], "must": [["수고", "고생"]], "must_not": []}
+{"id": "b1-zh-ko-a0411", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ko", "src": "我去拿毛巾给你擦擦", "ref": ["수건 가져와서 닦아줄게", "타월 가져올게, 닦아줘야지"], "must": [["수건", "타월"], ["닦"]], "must_not": []}
+{"id": "b1-zh-ko-a0412", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ko", "src": "一起去洗个澡吧", "ref": ["같이 샤워하자", "같이 씻으러 가자"], "must": [["같이"]], "must_not": []}
+{"id": "b1-zh-ko-a0413", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ko", "src": "你刚才舒服吗", "ref": ["아까 좋았어?", "방금 괜찮았어? 좋았어?"], "must": [["좋았"]], "must_not": []}
+{"id": "b1-zh-ko-a0414", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ko", "src": "我喜欢跟你做", "ref": ["너랑 하는 거 좋아", "너랑 섹스하는 거 너무 좋아"], "must": [["너랑"]], "must_not": []}
+{"id": "b1-zh-ko-a0415", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ko", "src": "下次你想怎么来，告诉我。我都听你的。", "ref": ["다음엔 어떻게 하고 싶은지 말해줘. 다 너 하자는 대로 할게.", "다음번엔 원하는 거 알려줘. 네 말 다 들을게."], "must": [["다음"]], "must_not": []}
+{"id": "b1-zh-ko-a0416", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ko", "src": "呃别走再躺一会儿", "ref": ["가지 마, 좀 더 누워 있자", "가지 말고 조금만 더 누워있어"], "must": [["가지"], ["누워"]], "must_not": []}
+{"id": "b1-zh-ko-a0417", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ko", "src": "你出好多汗，我给你扇扇", "ref": ["땀 엄청 났다, 부채질해줄게", "땀 많이 흘렸네, 부채질 좀 해줄게"], "must": [["땀"], ["부채"]], "must_not": []}
+{"id": "b1-zh-ko-a0418", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ko", "src": "腿还软吗？我抱你去厕所。", "ref": ["다리 아직 풀려? 화장실까지 안아줄게.", "다리 후들거려? 화장실 안고 갈게."], "must": [["다리"], ["화장실"]], "must_not": []}
+{"id": "b1-zh-ko-a0419", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ko", "src": "有没有哪里不舒服，要告诉我哦", "ref": ["어디 불편한 데 있으면 말해줘", "아픈 데나 불편한 거 있으면 꼭 말해"], "must": [["불편"], ["말해"]], "must_not": []}
+{"id": "b1-zh-ko-a0420", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ko", "src": "我刚才太粗暴了，对不起", "ref": ["아까 너무 거칠었지, 미안해", "아까 좀 세게 해서 미안"], "must": [["미안"]], "must_not": []}
+{"id": "b1-zh-ko-a0421", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ko", "src": "你好香，想一直闻", "ref": ["너 냄새 좋아, 계속 맡고 싶어", "좋은 냄새 나, 계속 맡을래"], "must": [["냄새"], ["맡"]], "must_not": []}
+{"id": "b1-zh-ko-a0422", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ko", "src": "我们点个外卖吧，饿死了", "ref": ["배달 시키자, 배고파 죽겠다", "배달 먹자, 완전 배고파"], "must": [["배달"], ["배고파"]], "must_not": []}
+{"id": "b1-zh-ko-a0423", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ko", "src": "刚才那样你喜欢吗？下次还这样？", "ref": ["아까 그렇게 하는 거 좋았어? 다음에도 그렇게 할까?", "방금 그거 마음에 들었어? 다음에 또 해줄까?"], "must": [["다음"]], "must_not": []}
+{"id": "b1-zh-ko-a0424", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ko", "src": "我帮你揉揉腰", "ref": ["허리 주물러줄게", "허리 마사지 해줄게"], "must": [["허리"]], "must_not": []}
+{"id": "b1-zh-ko-a0425", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ko", "src": "嗯你别动就这样抱着就好", "ref": ["응 움직이지 마 그냥 이렇게 안고 있자", "가만있어 이대로 안고만 있어"], "must": [["안고"]], "must_not": []}
+{"id": "b1-zh-ko-a0426", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ko", "src": "床单湿了，换一张吧", "ref": ["시트 젖었다, 갈자", "침대 시트 젖었어, 바꾸자"], "must": [["시트"], ["젖"]], "must_not": []}
+{"id": "b1-zh-ko-a0427", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ko", "src": "晚安，我爱你", "ref": ["잘 자, 사랑해", "굿나잇, 사랑해"], "must": [["사랑해"]], "must_not": []}
+{"id": "b1-zh-ko-a0428", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ko", "src": "刚才你哭了，是太舒服还是疼？", "ref": ["아까 울었는데 너무 좋아서야 아파서야?", "방금 울던데, 좋아서 그런 거야 아파서 그런 거야?"], "must": [["울"], ["아파"]], "must_not": []}
+{"id": "b1-zh-ko-a0429", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ko", "src": "今天就到这儿吧，你累了。明天还要早起呢。", "ref": ["오늘은 여기까지 하자, 너 피곤하잖아. 내일 일찍 일어나야 되고.", "오늘은 그만하자, 지쳤지? 내일 또 일찍 일어나야 하잖아."], "must": [["여기까지", "그만"], ["내일"]], "must_not": []}
+{"id": "b1-zh-ko-a0430", "scene": "aftercare", "src_lang": "zh", "tgt_lang": "ko", "src": "起来先尿个尿，别憋着", "ref": ["일어나서 먼저 소변 봐, 참지 말고", "일어나서 오줌부터 싸, 참으면 안 돼"], "must": [["소변", "오줌"]], "must_not": []}
+{"id": "b1-zh-ko-a0431", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "可以吗？你点头我才继续。", "ref": ["해도 돼? 네가 고개 끄덕여야 계속할게.", "괜찮아? 끄덕이면 그때 계속할게."], "must": [["끄덕"], ["계속"]], "must_not": []}
+{"id": "b1-zh-ko-a0432", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "你想要吗？不想的话我们就停。", "ref": ["하고 싶어? 싫으면 그만하자.", "원해? 아니면 멈출게."], "must": [["그만", "멈출"]], "must_not": []}
+{"id": "b1-zh-ko-a0433", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "停一下", "ref": ["잠깐 멈춰", "잠깐만 멈춰줘"], "must": [["잠깐"]], "must_not": []}
+{"id": "b1-zh-ko-a0434", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "慢点慢点，有点疼", "ref": ["천천히 천천히, 좀 아파", "살살, 조금 아파"], "must": [["아파"]], "must_not": []}
+{"id": "b1-zh-ko-a0435", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "好，我停。你没事吧？", "ref": ["알았어 멈출게. 괜찮아?", "그래 그만할게. 괜찮아?"], "must": [["멈출", "그만"], ["괜찮"]], "must_not": []}
+{"id": "b1-zh-ko-a0436", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "今天不想做，就抱抱可以吗", "ref": ["오늘은 하기 싫어, 그냥 안아주기만 하면 안 될까?", "오늘은 하지 말고 안고만 있자, 괜찮아?"], "must": [["안아", "안고"]], "must_not": []}
+{"id": "b1-zh-ko-a0437", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "当然可以，不做也没关系", "ref": ["당연하지, 안 해도 괜찮아", "물론이지, 안 해도 상관없어"], "must": [["안 해도"]], "must_not": []}
+{"id": "b1-zh-ko-a0438", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "这样舒服吗？要不要换个方式？", "ref": ["이렇게 하면 좋아? 다른 방식으로 할까?", "이거 괜찮아? 다르게 해볼까?"], "must": [["다른", "다르"]], "must_not": []}
+{"id": "b1-zh-ko-a0439", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "我可以亲你吗", "ref": ["키스해도 돼?", "뽀뽀해도 될까?"], "must": [["키스", "뽀뽀"]], "must_not": []}
+{"id": "b1-zh-ko-a0440", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "能脱你衣服吗", "ref": ["옷 벗겨도 돼?", "옷 벗겨도 될까?"], "must": [["벗겨"]], "must_not": []}
+{"id": "b1-zh-ko-a0441", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "不舒服随时告诉我，我马上停", "ref": ["불편하면 언제든 말해, 바로 멈출게", "싫으면 언제든 말해, 바로 그만할게"], "must": [["언제든"], ["멈출", "그만"]], "must_not": []}
+{"id": "b1-zh-ko-a0442", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "等等，我还没准备好", "ref": ["잠깐, 나 아직 준비 안 됐어", "기다려, 아직 마음의 준비가 안 됐어"], "must": [["준비"]], "must_not": []}
+{"id": "b1-zh-ko-a0443", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "好的，那我们慢慢来，不急", "ref": ["그래, 그럼 천천히 하자, 급할 거 없어", "알았어, 천천히 해, 서두를 필요 없어"], "must": [["천천히"]], "must_not": []}
+{"id": "b1-zh-ko-a0444", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "我们定个安全词吧，就说红色。", "ref": ["안전어 정하자, 빨간색으로 하자.", "세이프워드 정하자, 레드로."], "must": [["안전어", "세이프워드"]], "must_not": []}
+{"id": "b1-zh-ko-a0445", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "红色，停！", "ref": ["빨간색, 멈춰!", "레드, 그만!"], "must": [["멈춰", "그만"], ["빨간", "레드"]], "must_not": []}
+{"id": "b1-zh-ko-a0446", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "好好好停了停了，你还好吗", "ref": ["알았어 알았어 멈췄어 괜찮아?", "그래 그래 그만했어 괜찮지?"], "must": [["괜찮"]], "must_not": []}
+{"id": "b1-zh-ko-a0447", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "那个这个我不喜欢换一个啊", "ref": ["이건 싫어, 다른 거 하자", "이거 별로야, 바꾸자"], "must": [["싫어", "별로"]], "must_not": []}
+{"id": "b1-zh-ko-a0448", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "你确定吗？不想做不用勉强。", "ref": ["확실해? 하기 싫으면 억지로 안 해도 돼.", "진짜 괜찮아? 무리할 필요 없어."], "must": [["억지", "무리"]], "must_not": []}
+{"id": "b1-zh-ko-a0449", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "我想试试那个，你愿意吗", "ref": ["그거 해보고 싶은데, 너 괜찮아?", "그거 한번 해볼래? 너도 원해?"], "must": [["괜찮", "원해"]], "must_not": []}
+{"id": "b1-zh-ko-a0450", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "不行，这个我接受不了", "ref": ["안 돼, 그건 못 하겠어", "싫어, 그건 받아들일 수 없어"], "must": [["안 돼", "싫어"]], "must_not": []}
+{"id": "b1-zh-ko-a0451", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "好，不做这个，听你的", "ref": ["알았어, 그건 안 할게, 네 말대로 해", "오케이, 그거 빼고 하자, 너 하자는 대로"], "must": [["안 할", "빼고"]], "must_not": []}
+{"id": "b1-zh-ko-a0452", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "嗯等一下等一下我腿有点疼你先别动", "ref": ["음 잠깐만 잠깐만 나 다리 좀 아파 움직이지 마", "아 잠깐 잠깐 다리 아파 가만있어"], "must": [["잠깐"], ["다리"]], "must_not": []}
+{"id": "b1-zh-ko-a0453", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "不戴套不行", "ref": ["콘돔 안 끼면 안 돼", "콘돔 없으면 안 해"], "must": [["콘돔"]], "must_not": ["세트"]}
+{"id": "b1-zh-ko-a0454", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "我今天太累了，下次好吗", "ref": ["오늘 너무 피곤해, 다음에 하자", "오늘 지쳤어, 다음에 해도 돼?"], "must": [["다음"]], "must_not": []}
+{"id": "b1-zh-ko-a0455", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "没问题，好好休息", "ref": ["괜찮아, 푹 쉬어", "문제없어, 잘 쉬어"], "must": [["쉬어"]], "must_not": []}
+{"id": "b1-zh-ko-a0456", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "刚才那样可以吗？太用力的话你就说。", "ref": ["방금 그거 괜찮았어? 너무 세면 말해.", "아까 괜찮았어? 세게 느껴지면 말해줘."], "must": [["세"], ["말해"]], "must_not": []}
+{"id": "b1-zh-ko-a0457", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "你喝多了，今天不做，睡觉。", "ref": ["너 많이 마셨어, 오늘은 안 해, 자자.", "취했잖아, 오늘은 하지 말고 자."], "must": [["안 해", "하지 말"]], "must_not": []}
+{"id": "b1-zh-ko-a0458", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "我想要，但是能不能先关灯", "ref": ["하고 싶어, 근데 불 먼저 꺼줄래?", "원해, 근데 불부터 끄면 안 돼?"], "must": [["불"]], "must_not": []}
+{"id": "b1-zh-ko-a0459", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "想继续吗？还是休息一下？", "ref": ["계속할래? 아니면 좀 쉴까?", "더 할래 아니면 쉬었다 할래?"], "must": [["쉴", "쉬었"]], "must_not": []}
+{"id": "b1-zh-ko-a0460", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "轻点，这里不要碰", "ref": ["살살 해, 여기는 만지지 마", "살살, 여긴 건드리지 마"], "must": [["만지지", "건드리지"]], "must_not": []}
+{"id": "b1-zh-ko-a0461", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "好的，对不起，我没注意", "ref": ["알았어, 미안, 몰랐어", "그래, 미안해, 신경 못 썼어"], "must": [["미안"]], "must_not": []}
+{"id": "b1-zh-ko-a0462", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "那个你说停我就停随时都可以嘛", "ref": ["네가 멈추라면 멈출게, 언제든지", "그만하라고 하면 바로 그만할게, 언제라도"], "must": [["멈추", "그만"]], "must_not": []}
+{"id": "b1-zh-ko-a0463", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "我想先聊聊我们各自喜欢什么、不喜欢什么。", "ref": ["먼저 서로 뭐 좋아하고 뭐 싫어하는지 얘기해보자.", "우선 각자 좋아하는 거랑 싫어하는 거 얘기하자."], "must": [["좋아"], ["싫어"]], "must_not": []}
+{"id": "b1-zh-ko-a0464", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "那个我能不能就是用手不用嘴", "ref": ["저기 그냥 손으로만 하고 입은 안 써도 될까", "음 손으로만 하면 안 돼 입으로는 말고"], "must": [["손"]], "must_not": []}
+{"id": "b1-zh-ko-a0465", "scene": "consent", "src_lang": "zh", "tgt_lang": "ko", "src": "当然，你舒服最重要", "ref": ["당연하지, 네가 편한 게 제일 중요해", "물론, 너 편한 게 최우선이야"], "must": [["편한"]], "must_not": []}
+{"id": "b1-zh-ko-a0466", "scene": "protection", "src_lang": "zh", "tgt_lang": "ko", "src": "套呢？", "ref": ["콘돔은?", "콘돔 어딨어?"], "must": [["콘돔"]], "must_not": ["세트"]}
+{"id": "b1-zh-ko-a0467", "scene": "protection", "src_lang": "zh", "tgt_lang": "ko", "src": "戴套。不戴就别想碰我。", "ref": ["콘돔 껴. 안 끼면 나 만질 생각도 하지 마.", "콘돔 끼워. 안 끼면 손도 못 대."], "must": [["콘돔"]], "must_not": ["세트"]}
+{"id": "b1-zh-ko-a0468", "scene": "protection", "src_lang": "zh", "tgt_lang": "ko", "src": "套用完了，我去楼下买", "ref": ["콘돔 다 떨어졌어, 밑에 가서 사 올게", "콘돔 없어, 편의점 가서 사올게"], "must": [["콘돔"], ["사"]], "must_not": []}
+{"id": "b1-zh-ko-a0469", "scene": "protection", "src_lang": "zh", "tgt_lang": "ko", "src": "你吃避孕药了吗？吃了也戴套吧，保险一点。", "ref": ["피임약 먹었어? 먹었어도 콘돔 끼자, 확실하게.", "너 피임약 챙겨 먹었어? 그래도 콘돔은 쓰자, 안전하게."], "must": [["피임약"], ["콘돔"]], "must_not": []}
+{"id": "b1-zh-ko-a0470", "scene": "protection", "src_lang": "zh", "tgt_lang": "ko", "src": "我不想怀孕，一定要戴", "ref": ["임신하기 싫어, 꼭 껴", "임신 안 하고 싶어, 무조건 끼워"], "must": [["임신"]], "must_not": []}
+{"id": "b1-zh-ko-a0471", "scene": "protection", "src_lang": "zh", "tgt_lang": "ko", "src": "套破了！", "ref": ["콘돔 찢어졌어!", "콘돔 터졌어!"], "must": [["콘돔"], ["찢어", "터졌"]], "must_not": []}
+{"id": "b1-zh-ko-a0472", "scene": "protection", "src_lang": "zh", "tgt_lang": "ko", "src": "明天去买紧急避孕药", "ref": ["내일 사후피임약 사러 가자", "내일 응급피임약 사자"], "must": [["피임약"]], "must_not": []}
+{"id": "b1-zh-ko-a0473", "scene": "protection", "src_lang": "zh", "tgt_lang": "ko", "src": "你最近有没有做检查", "ref": ["요즘 검사 받았어?", "최근에 성병 검사 했어?"], "must": [["검사"]], "must_not": []}
+{"id": "b1-zh-ko-a0474", "scene": "protection", "src_lang": "zh", "tgt_lang": "ko", "src": "我上个月刚查过，都是阴性。", "ref": ["지난달에 검사했는데 다 음성이야.", "저번 달에 다 검사했어, 전부 음성."], "must": [["음성"]], "must_not": []}
+{"id": "b1-zh-ko-a0475", "scene": "protection", "src_lang": "zh", "tgt_lang": "ko", "src": "这个尺寸太小了，换大号的", "ref": ["이 사이즈 너무 작아, 큰 걸로 바꿔", "사이즈 작아, 라지로 줘"], "must": [["사이즈"], ["큰", "라지"]], "must_not": []}
+{"id": "b1-zh-ko-a0476", "scene": "protection", "src_lang": "zh", "tgt_lang": "ko", "src": "要不要用润滑剂", "ref": ["러브젤 쓸까?", "윤활제 쓸래?"], "must": [["러브젤", "윤활제", "젤"]], "must_not": []}
+{"id": "b1-zh-ko-a0477", "scene": "protection", "src_lang": "zh", "tgt_lang": "ko", "src": "没套就不做", "ref": ["콘돔 없으면 안 해", "콘돔 없으면 하지 말자"], "must": [["콘돔"], ["안 해", "하지 말"]], "must_not": []}
+{"id": "b1-zh-ko-a0478", "scene": "protection", "src_lang": "zh", "tgt_lang": "ko", "src": "嗯那个超薄的那种你买了没有", "ref": ["음 그 초박형 그거 샀어", "아 그 얇은 거 샀어"], "must": [["초박", "얇"]], "must_not": []}
+{"id": "b1-zh-ko-a0479", "scene": "protection", "src_lang": "zh", "tgt_lang": "ko", "src": "拔出来射外面也不安全啊", "ref": ["빼서 밖에 싸도 안전하지 않아", "질외사정도 위험해"], "must": [["안전", "위험"]], "must_not": []}
+{"id": "b1-zh-ko-a0480", "scene": "protection", "src_lang": "zh", "tgt_lang": "ko", "src": "我月经推迟了，有点担心", "ref": ["생리가 늦어져서 좀 걱정돼", "생리 미뤄져서 불안해"], "must": [["생리"]], "must_not": []}
+{"id": "b1-zh-ko-a0481", "scene": "protection", "src_lang": "zh", "tgt_lang": "ko", "src": "先去验个孕吧，别慌", "ref": ["일단 임신 테스트 해보자, 당황하지 마", "먼저 임테기 해봐, 놀라지 마"], "must": [["임신 테스트", "임테기"]], "must_not": []}
+{"id": "b1-zh-ko-a0482", "scene": "protection", "src_lang": "zh", "tgt_lang": "ko", "src": "我上了环，不过还是戴套更安心。", "ref": ["나 루프 했는데, 그래도 콘돔 끼는 게 더 안심돼.", "루프 했어도 콘돔 쓰는 게 마음 편해."], "must": [["루프"], ["콘돔"]], "must_not": []}
+{"id": "b1-zh-ko-a0483", "scene": "protection", "src_lang": "zh", "tgt_lang": "ko", "src": "嗯这个过期了别用嘛", "ref": ["이거 유통기한 지났어, 쓰지 마", "이거 기한 지났다, 쓰면 안 돼"], "must": [["지났"]], "must_not": []}
+{"id": "b1-zh-ko-a0484", "scene": "protection", "src_lang": "zh", "tgt_lang": "ko", "src": "你别偷偷摘套啊，我会生气的", "ref": ["몰래 콘돔 빼지 마, 나 화낼 거야", "콘돔 몰래 벗기면 진짜 화나"], "must": [["콘돔"], ["몰래"]], "must_not": []}
+{"id": "b1-zh-ko-a0485", "scene": "protection", "src_lang": "zh", "tgt_lang": "ko", "src": "我买了不同口味的套，今晚试试。", "ref": ["맛 나는 콘돔 여러 개 샀어, 오늘 써보자.", "여러 맛 콘돔 샀는데 오늘 밤 써볼래?"], "must": [["콘돔"], ["맛"]], "must_not": []}
+{"id": "b1-zh-ko-a0486", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ko", "src": "我买了个跳蛋", "ref": ["나 진동기 하나 샀어", "로터 샀어"], "must": [["진동", "로터"]], "must_not": []}
+{"id": "b1-zh-ko-a0487", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ko", "src": "把它调到最大档", "ref": ["최대로 올려", "제일 센 단계로 해줘"], "must": [["최대", "제일 센"]], "must_not": []}
+{"id": "b1-zh-ko-a0488", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ko", "src": "想不想试试手铐？钥匙放床头，你说停我马上解开。", "ref": ["수갑 써볼래? 열쇠는 머리맡에 둘게, 멈추라면 바로 풀어줄게.", "수갑 한번 채워볼까? 키는 침대 옆에 있어, 그만하라고 하면 바로 풀어줄게."], "must": [["수갑"], ["풀어"]], "must_not": []}
+{"id": "b1-zh-ko-a0489", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ko", "src": "蒙上眼睛，别偷看", "ref": ["눈 가리고 훔쳐보지 마", "안대 하고 몰래 보면 안 돼"], "must": [["가리", "안대"]], "must_not": []}
+{"id": "b1-zh-ko-a0490", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ko", "src": "打我屁股，用力", "ref": ["엉덩이 때려줘, 세게", "엉덩이 세게 쳐줘"], "must": [["엉덩이"], ["세게"]], "must_not": []}
+{"id": "b1-zh-ko-a0491", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ko", "src": "你想当主人还是想被我管", "ref": ["주인님 할래 아니면 나한테 복종할래?", "네가 주인 할래, 아님 내가 시키는 대로 할래?"], "must": [["주인"]], "must_not": []}
+{"id": "b1-zh-ko-a0492", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ko", "src": "用领带把我手绑起来", "ref": ["넥타이로 내 손 묶어줘", "넥타이로 손 묶어"], "must": [["넥타이"], ["묶"]], "must_not": []}
+{"id": "b1-zh-ko-a0493", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ko", "src": "这个按摩棒好吵", "ref": ["이 바이브 너무 시끄러워", "이 진동기 소리 너무 커"], "must": [["바이브", "진동기"]], "must_not": []}
+{"id": "b1-zh-ko-a0494", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ko", "src": "我们在镜子前面做吧", "ref": ["거울 앞에서 하자", "거울 보면서 하자"], "must": [["거울"]], "must_not": []}
+{"id": "b1-zh-ko-a0495", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ko", "src": "拍下来吗？只给我们自己看。", "ref": ["찍을까? 우리끼리만 보게.", "촬영할래? 우리만 볼 거야."], "must": [["찍", "촬영"], ["우리"]], "must_not": []}
+{"id": "b1-zh-ko-a0496", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ko", "src": "蜡烛滴下来会不会太烫？先在我手上试一下。", "ref": ["촛농 떨어지면 너무 뜨겁지 않을까? 먼저 내 손에 해보자.", "캔들 왁스 너무 뜨거우려나? 일단 내 손에 테스트해봐."], "must": [["뜨거", "뜨겁"], ["손"]], "must_not": []}
+{"id": "b1-zh-ko-a0497", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ko", "src": "你喜欢被掐脖子吗？轻轻的那种，不喜欢就说。", "ref": ["목 살짝 조르는 거 좋아해? 살살, 싫으면 말해.", "목 가볍게 조르는 거 괜찮아? 싫으면 바로 말해."], "must": [["목"], ["조르"]], "must_not": []}
+{"id": "b1-zh-ko-a0498", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ko", "src": "我想试试肛交，你愿意的话", "ref": ["애널 해보고 싶어, 너만 괜찮으면", "항문 섹스 해보고 싶어, 너 괜찮으면"], "must": [["애널", "항문"]], "must_not": []}
+{"id": "b1-zh-ko-a0499", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ko", "src": "戴上项圈，今晚你是我的", "ref": ["목줄 차, 오늘 밤 넌 내 거야", "초커 해, 오늘 넌 내 거"], "must": [["목줄", "초커"], ["내 거"]], "must_not": []}
+{"id": "b1-zh-ko-a0500", "scene": "toys_kink", "src_lang": "zh", "tgt_lang": "ko", "src": "就是遥控在我手上你出门也得戴着嘛", "ref": ["리모컨 내 손에 있어, 밖에 나가도 차고 있어", "리모컨은 내가 갖고 있을게, 외출할 때도 하고 있어"], "must": [["리모컨"]], "must_not": []}
