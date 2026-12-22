@@ -52,10 +52,9 @@ class CohereDeviceTest {
         val en = wav(File(ci, "testdata/en.wav"))
         log("Cohere 已就位，英语录音 ${en.size / 16000.0} 秒")
         val rec = SpeechRecognizer(app.models, { QualityTier.HIGH }) { 4 }
+        // D-004E：阿拉伯语仍用 Omnilingual（AR_USE_COHERE=false），这里只测英语用的 2B
+        assertTrue("英语高质量档该用 2B", ModelCatalog.asrPackFor(Lang.EN, QualityTier.HIGH) == ModelCatalog.ASR_EN_COHERE)
         var t = System.currentTimeMillis()
-        val ar = rec.recognizeAccurate(Lang.AR, en)
-        log("阿拉伯语识别器加载+识别 ${System.currentTimeMillis() - t} ms：$ar")
-        t = System.currentTimeMillis()
         val e1 = rec.recognizeAccurate(Lang.EN, en)
         log("英语识别器加载+识别 ${System.currentTimeMillis() - t} ms：$e1")
         t = System.currentTimeMillis()
@@ -69,5 +68,7 @@ class CohereDeviceTest {
         log("25 秒长段 ${System.currentTimeMillis() - t} ms：${e3.length} 字")
         rec.release()
         assertTrue("英语没认出字", e1.isNotBlank())
+        assertTrue("加载完 2B 的保险标记该删掉", !File(app.models.root, ".loading-${ModelCatalog.ASR_EN_COHERE.id}").exists())
+        assertTrue("没崩就不该退回 Nano", !ModelCatalog.cohere2bBroken)
     }
 }
