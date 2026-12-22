@@ -1,0 +1,140 @@
+package com.offlinetranslator.app
+
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.offlinetranslator.app.audio.AudioCapture
+import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.core.MsgStatus
+import com.offlinetranslator.app.core.Side
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.FixMethodOrder
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.junit.runners.MethodSorters
+import java.io.File
+
+/**
+ * RW13（用户 12-22：“还是等很久才突然显示一大长段”“这没做到尽量同声传译，实时显示啊”）：
+ * 和真机同一条路——录音按真实速度从“麦克风”进来（[AudioCapture.testFeed]），说话检测、切段、草稿、准确版全部照常，
+ * 连着说约 1 分钟，逐 0.1 秒记下屏幕上原文、译文的字数，证明是随着说话一直在出字，不是攒到最后一大段。
+ * 按住说话、点一下说话两种方式都测。在 OnDeviceTest 之后跑（模型和测试录音已搬好）。
+ */
+@RunWith(AndroidJUnit4::class)
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+class LiveSpeechTimelineDeviceTest {
+    private val app get() = ApplicationProvider.getApplicationContext<TranslatorApp>()
+    private fun wav(name: String) = File(File(app.filesDir, "ci"), "testdata/$name.wav")
+    private fun log(msg: String) = android.util.Log.i("OnDeviceTest", "LIVE $msg")
+
+    /** 把一条几秒的录音接成约 [seconds] 秒的长段话：大多数地方只隔 0.2 秒（不算停顿），每三句隔 0.7 秒（一次换气） */
+    private fun longSpeech(one: FloatArray, seconds: Int): ShortArray {
+        val out = ArrayList<Short>(16000 * (seconds + 10))
+        repeat(8000) { out.add(0) }
+        var k = 0
+        while (out.size < 16000 * seconds) {
+            for (v in one) out.add((v * 32767f).toInt().coerceIn(-32768, 32767).toShort())
+            k++
+            repeat(if (k % 3 == 0) 11200 else 3200) { out.add(0) }
+        }
+        return out.toShortArray()
+    }
+
+    private class Shot(val t: Double, val src: Int, val tr: Int)
+
+    private fun speak(name: String, side: Side, hold: Boolean) {
+        val f = wav(name)
+        assumeTrue("没有测试录音", f.exists())
+        val s = app.settings
+        s.myLang = Lang.ZH
+        s.partnerLang = if (name == "zh") Lang.EN else Lang.fromCode(name)!!
+        s.manualStop = false
+        s.autoDetect = false
+        s.speakEnabled = false
+        s.earlyPreview = true
+        val c = app.controller
+        c.clear()
+        val pcm = longSpeech(OnDeviceTest.readWav16k(f), 60)
+        val total = pcm.size / 16000.0
+        var pos = 0
+        var t0 = 0L
+        AudioCapture.testFeed = { buf, n ->
+            if (t0 == 0L) t0 = System.nanoTime()
+            for (i in 0 until n) buf[i] = if (pos + i < pcm.size) pcm[pos + i] else 0
+            pos += n
+            // 按真实速度放：读到第几秒就等到第几秒
+            val wait = t0 + pos * 1_000_000_000L / 16000 - System.nanoTime()
+            if (wait > 0) Thread.sleep(wait / 1_000_000, (wait % 1_000_000).toInt())
+            n
+        }
+        val shots = ArrayList<Shot>()
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { sc ->
+                Thread.sleep(1500)
+                sc.onActivity { c.pressStart(side) }
+                if (!hold) { Thread.sleep(150); sc.onActivity { c.pressEnd(side, 150) } }
+                fun look() {
+                    if (t0 == 0L) return
+                    val shown = c.state.value.shown
+                    val src = shown.sumOf { it.fullSource.length }
+                    val tr = shown.sumOf { it.fullTranslation.length }
+                    val last = shots.lastOrNull()
+                    if (last == null || last.src != src || last.tr != tr) shots.add(Shot((System.nanoTime() - t0) / 1e9, src, tr))
+                }
+                while (pos < pcm.size) { look(); Thread.sleep(100) }
+                val spokeFor = (System.nanoTime() - t0) / 1e9
+                if (hold) sc.onActivity { c.pressEnd(side, 60_000) } else sc.onActivity { c.pressStart(side) }
+                val end = System.currentTimeMillis() + 300_000
+                while (System.currentTimeMillis() < end) {
+                    look()
+                    val st = c.state.value
+                    if (!st.busy && st.preview == null && st.messages.isNotEmpty() &&
+                        st.messages.all { it.status == MsgStatus.DONE || it.status == MsgStatus.FAILED || it.status == MsgStatus.UNCLEAR } &&
+                        st.messages.none { it.tailSource.isNotBlank() }) break
+                    Thread.sleep(100)
+                }
+                Thread.sleep(2000)
+                look()
+                val doneAt = shots.last().t
+                val way = if (hold) "按住说话" else "点一下说话"
+                for (x in shots) log("$name $way t=%.1f 原文=%d 译文=%d".format(x.t, x.src, x.tr))
+                val during = shots.filter { it.t <= spokeFor }
+                val finalSrc = shots.last().src
+                val finalTr = shots.last().tr
+                val firstSrc = shots.firstOrNull { it.src > 0 }?.t ?: -1.0
+                val firstTr = shots.firstOrNull { it.tr > 0 }?.t ?: -1.0
+                fun gap(pick: (Shot) -> Int): Double {
+                    var g = 0.0
+                    var prevT = 0.5   // 录音开头有半秒安静
+                    var prev = 0
+                    for (x in during) { if (pick(x) != prev) { g = maxOf(g, x.t - prevT); prevT = x.t; prev = pick(x) } }
+                    return maxOf(g, spokeFor - prevT)
+                }
+                fun changes(pick: (Shot) -> Int) = during.map(pick).zipWithNext().count { it.first != it.second }
+                fun at(frac: Double, pick: (Shot) -> Int) = during.lastOrNull { it.t <= spokeFor * frac }?.let(pick) ?: 0
+                val gapSrc = gap { it.src }
+                val gapTr = gap { it.tr }
+                log(("$name $way 汇总 说了=%.1fs 开口后出原文=%.1fs 出译文=%.1fs 说话期间原文更新=%d次 译文更新=%d次 " +
+                    "原文最长没动=%.1fs 译文最长没动=%.1fs 说到一半时原文=%d/%d 译文=%d/%d 说完后=%.1fs全部定稿")
+                    .format(total, firstSrc - 0.5, firstTr - 0.5, changes { it.src }, changes { it.tr }, gapSrc, gapTr,
+                        at(0.5) { it.src }, finalSrc, at(0.5) { it.tr }, finalTr, doneAt - spokeFor))
+                assertTrue("说话期间屏幕上一直没有原文", firstSrc in 0.0..spokeFor)
+                assertTrue("开口 $firstSrc 秒才出原文（应当几秒内）", firstSrc - 0.5 <= 6.0)
+                assertTrue("开口 $firstTr 秒才出译文", firstTr in 0.0..spokeFor && firstTr - 0.5 <= 10.0)
+                assertTrue("说话期间原文有 $gapSrc 秒没动（应当随着说话一直出）", gapSrc <= 10.0)
+                assertTrue("说话期间译文有 $gapTr 秒没动（应当随着说话一直出）", gapTr <= 14.0)
+                assertTrue("说到一半时屏幕上的原文还不到最后的四分之一（${at(0.5) { it.src }}/$finalSrc），是攒到后面才出的",
+                    at(0.5) { it.src } * 4 >= finalSrc)
+                assertTrue("说到一半时屏幕上的译文还不到最后的五分之一（${at(0.5) { it.tr }}/$finalTr）", at(0.5) { it.tr } * 5 >= finalTr)
+            }
+        } finally {
+            AudioCapture.testFeed = null
+            c.stopListening()
+        }
+    }
+
+    @Test fun a_englishHoldToTalk() = speak("en", Side.PARTNER, hold = true)
+    @Test fun b_chineseTapToTalk() = speak("zh", Side.ME, hold = false)
+    @Test fun c_japaneseHoldToTalk() = speak("ja", Side.PARTNER, hold = true)
+}

@@ -72,6 +72,13 @@ class AudioCapture(private val vadModelPath: String) {
 
         /** 边说边出草稿（R68）：每多说这么久重识别一次；太密手机一直满负荷，1 秒时云端量过原文平均只落后 2～3 秒 */
         const val DRAFT_STEP_SECONDS = 1.0f
+
+        /**
+         * 供自动化测试使用：不开麦克风，改从这里按真实速度读录音（每次一窗），说话检测、切段、提前识别、草稿整条链路照常走。
+         * 用来在模拟器上证明“随着说话一直在出字”（RW13）。平时是 null。
+         */
+        @Volatile
+        var testFeed: ((ShortArray, Int) -> Int)? = null
         private const val DRAFT_STEP_SAMPLES = SAMPLE_RATE
         private const val DRAFT_PRE_SAMPLES = SAMPLE_RATE * 3 / 4
 
@@ -230,7 +237,8 @@ class AudioCapture(private val vadModelPath: String) {
         longCutSeconds: Float,
         onDraft: ((FloatArray) -> Unit)?,
     ) {
-        val record = try {
+        val feed = testFeed
+        val record: AudioRecord? = if (feed != null) null else try {
             val minBuf = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
             AudioRecord(
                 MediaRecorder.AudioSource.VOICE_RECOGNITION, SAMPLE_RATE,
@@ -243,18 +251,18 @@ class AudioCapture(private val vadModelPath: String) {
         } catch (e: Exception) {
             onError(tr("无法打开麦克风，请稍后再试")); return
         }
-        if (record.state != AudioRecord.STATE_INITIALIZED) {
+        if (record != null && record.state != AudioRecord.STATE_INITIALIZED) {
             record.release()
             onError(tr("无法打开麦克风，请在系统设置里允许本应用使用麦克风"))
             return
         }
         // 先让麦克风开始录（打开要几十到几百毫秒），再准备说话检测；按住说话按下就开口时开头不丢
-        runCatching { record.startRecording() }
+        runCatching { record?.startRecording() }
         val v = try {
             vadFor(silence).also { it.reset() }
         } catch (e: Throwable) {
-            runCatching { record.stop() }
-            record.release()
+            runCatching { record?.stop() }
+            record?.release()
             onError(tr("说话检测模型加载失败，请到“模型管理”重新下载"))
             return
         }
@@ -265,7 +273,8 @@ class AudioCapture(private val vadModelPath: String) {
         val ev: Vad? = if (cutSilence > 0f) {
             runCatching { earlyVadFor(cutSilence).also { it.reset() } }.getOrNull()
         } else null
-        val history = if (ev != null) SampleHistory(SAMPLE_RATE * HISTORY_SECONDS) else null
+        // 草稿也从这里截录音：提前那路没建起来（比如停顿判断调得很短）也照样边说边出
+        val history = if (ev != null || onDraft != null) SampleHistory(SAMPLE_RATE * HISTORY_SECONDS) else null
         val early = EarlyCut(SAMPLE_RATE)
         // 长段已经先切出去的部分到哪个采样为止（之后正式那路切出的整段要去掉这部分，免得重复）；-1 = 没有
         var cutUntil = -1L
@@ -286,13 +295,13 @@ class AudioCapture(private val vadModelPath: String) {
         var wasPaused = false
         var speaking = false
         try {
-            if (record.recordingState != AudioRecord.RECORDSTATE_RECORDING) record.startRecording()
-            if (record.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
+            if (record != null && record.recordingState != AudioRecord.RECORDSTATE_RECORDING) record.startRecording()
+            if (record != null && record.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
                 onError(tr("麦克风正被其他应用占用，请关闭其他录音或通话后再试"))
                 return
             }
             while (isActive) {
-                val n = record.read(buf, 0, WINDOW)
+                val n = record?.read(buf, 0, WINDOW) ?: feed!!(buf, WINDOW)
                 if (n == 0) continue
                 if (n < 0) {
                     onError(readErrorMessage(n))
@@ -338,10 +347,8 @@ class AudioCapture(private val vadModelPath: String) {
                 val chunk = if (n == WINDOW) floats else floats.copyOf(n)
                 v.acceptWaveform(chunk)
                 preRoll.feed(floats, n)
-                if (ev != null && history != null) {
-                    ev.acceptWaveform(chunk)
-                    history.feed(floats, n)
-                }
+                ev?.acceptWaveform(chunk)
+                history?.feed(floats, n)
                 val detected = v.isSpeechDetected()
                 if (detected && !speaking) {
                     speechSinceEarly = true
@@ -396,7 +403,7 @@ class AudioCapture(private val vadModelPath: String) {
                         }
                     }
                 }
-                if (onDraft != null && history != null && ev != null && detected && ev.isSpeechDetected()) {
+                if (onDraft != null && history != null && detected && (ev == null || ev.isSpeechDetected())) {
                     sinceDraft += n
                     if (sinceDraft >= DRAFT_STEP_SAMPLES) {
                         sinceDraft = 0
@@ -412,8 +419,8 @@ class AudioCapture(private val vadModelPath: String) {
             onError(tr("麦克风读取出错，请再点一次说话"))
         } finally {
             echoStore?.let { f -> canceller.saveState()?.let { b -> runCatching { f.writeBytes(b) } } }
-            runCatching { record.stop() }
-            runCatching { record.release() }
+            runCatching { record?.stop() }
+            runCatching { record?.release() }
             // 停止收音时，把还没说完的半句也交出去，不丢话
             flushing = true
             runCatching {

@@ -56,6 +56,8 @@ adb shell am instrument -w -r -e class $PKG.CaptureProbeDeviceTest $PKG.test/and
 adb shell am instrument -w -r -e class $PKG.CaptionDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
 # 默认按住说话 + 连续对话（R54，D-001H）：按着时分段照样先译、不念、并进一个气泡，松开才念；短按照旧；连续对话自动判语种、朗读开关
 adb shell am instrument -w -r -e class $PKG.PushToTalkDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
+# RW13：录音按真实速度从“麦克风”进来连着说 1 分钟，逐 0.1 秒记屏幕上原文、译文字数，证明是随着说话一直出字
+adb shell am instrument -w -r -e class $PKG.LiveSpeechTimelineDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
 # 取回界面截图
 mkdir -p shots
 for f in $(adb shell run-as $PKG ls files/ci/shots 2>/dev/null | tr -d '\r'); do
@@ -65,7 +67,7 @@ ls -la shots
 adb logcat -d -s OnDeviceTest:I ListenService:I CaptureService:I PlaybackCapture:I ProjectionRequest:I CaptionEngine:I TranslatorCore:E IntimacyCore:E ContextScorer:I AndroidRuntime:E DEBUG:F libc:F > device-log.txt
 cat device-log.txt
 grep -q "FAILURES!!!\|INSTRUMENTATION_FAILED\|Process crashed" device-test.txt && exit 1
-[ "$(grep -c "OK (" device-test.txt)" -ge 6 ]
+[ "$(grep -c "OK (" device-test.txt)" -ge 7 ]
 DEVICE_RC=$?
 # 性能基准：结果只供报告（tests/ci/perf_report.py），不影响上面整机测试的结论
 if [ "$DEVICE_RC" -eq 0 ]; then
