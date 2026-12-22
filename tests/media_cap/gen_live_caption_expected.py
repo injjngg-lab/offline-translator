@@ -5,7 +5,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from live_caption import GrayAgreement, drop_fillers, is_fragment, layout  # noqa: E402
+from live_caption import GrayAgreement, drop_fillers, is_fragment, layout, min_show_ms  # noqa: E402
 
 OUT = HERE.parent.parent / "app/src/test/resources/live_caption_expected.json"
 
@@ -51,8 +51,9 @@ def main():
         agree.append({"lang": lang, "ticks": ticks, "out": [list(g.feed(t)) for t in ticks]})
     lay = [{"lang": l, "text": t, "cols": c, "out": layout(t, l, c)} for l, t, c in LAYOUT]
     fil = [{"lang": l, "text": t, "out": drop_fillers(t, l)} for l, t in FILLERS]
+    show = [{"text": t, "out": min_show_ms(t)} for _, t in FRAGMENTS + FILLERS] + [{"text": t, "out": min_show_ms(t)} for _, t, _ in LAYOUT]
     frag = [{"lang": l, "text": t, "out": is_fragment(t, l)} for l, t in FRAGMENTS]
-    OUT.write_text(json.dumps({"agree": agree, "layout": lay, "fillers": fil, "fragment": frag}, ensure_ascii=False, indent=1) + "\n")
+    OUT.write_text(json.dumps({"agree": agree, "layout": lay, "fillers": fil, "fragment": frag, "min_show": show}, ensure_ascii=False, indent=1) + "\n")
     print(OUT)
 
 

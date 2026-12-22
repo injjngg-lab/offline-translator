@@ -152,3 +152,15 @@ def is_fragment(text, lang):
         return False
     n = sum(1 for x in tokens(t, lang) if key(x))
     return 0 < n <= (4 if lang in CHAR_LANGS else 2)
+
+
+def min_show_ms(text):
+    """一句字幕至少留在屏幕上多久（毫秒）：中日韩泰老每字约 0.16 秒、其他每字母约 0.06 秒，加 0.4 秒反应，
+    限在 0.8–2 秒（App LiveCaption.minShowMs）"""
+    ms = 400.0
+    for c in text or "":
+        if c.isspace() or not (c.isalpha() or unicodedata.category(c) == "Nd"):
+            continue
+        wide = unicodedata.east_asian_width(c) in ("W", "F") or 0x0E00 <= ord(c) <= 0x0EFF
+        ms += 160.0 if wide else 60.0
+    return int(min(2000.0, max(800.0, ms)))
