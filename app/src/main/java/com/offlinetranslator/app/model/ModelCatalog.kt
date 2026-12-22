@@ -213,7 +213,7 @@ object ModelCatalog {
      */
     private const val HF_COHERE2 = "https://huggingface.co/sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8/resolve/main/"
     val ASR_AR_COHERE = ModelPack(
-        "asr-ar-cohere2", trKey("语音识别：阿拉伯语（Cohere Transcribe 2.0）"), 2150,
+        "asr-ar-cohere2", trKey("语音识别：阿拉伯语 / 英语抗噪（Cohere Transcribe 2.0）"), 2150,
         listOf("encoder.onnx", "encoder.onnx.data", "decoder.onnx", "decoder.onnx.data", "tokens.txt")
             .map { RemoteFile(HF_COHERE2 + it, false, it) },
         noteZh = trKey("模型许可 Apache-2.0（CohereLabs/cohere-transcribe-2.0，sherpa 格式由 sakurasui 转换）"),
@@ -259,7 +259,7 @@ object ModelCatalog {
      * 英语标准档识别的选法（用户 12-18：“做成可选的，或者自动切换”，设置里也要手动开关）：
      * AUTO（默认）= 这段录音估出信噪比不低于 [EN_FAST_MIN_SNR_DB] 用 VoxNexus（安静/外放更准更快），更吵或估不出用抗噪模型；
      * FAST = 一律 VoxNexus；SENSEVOICE = 一律抗噪模型（枚举名沿用，设置里存的就是它）。
-     * 抗噪模型 = [ASR_EN_UNIFIED]（D-002E），没下载时退回 SenseVoice（[noisyEnPack]）。高质量档英语不受影响。
+     * 抗噪模型 = [ASR_EN_COHERE]（D-002E），没下载时退回 Unified / SenseVoice（[noisyEnPack]）。高质量档英语不受影响。
      * 和 tests/speech_e2e/app_chain.QUIET_TIER（("en", "standard")）一致。
      */
     enum class EnAsrMode { AUTO, FAST, SENSEVOICE }
@@ -272,6 +272,8 @@ object ModelCatalog {
      * 录音信噪比中位数：干净 42、外放 21、嘈杂 14 dB。按用户 12-21 的取舍（快速档尽量快且准，差距大才牺牲速度）：
      * 外放/嘈杂差 6–7 点归 Unified；安静只差 1.5 点仍用快 4 倍的 VoxNexus。想一律用 Unified 的在设置里选“抗噪模型”。
      */
+    // 抗噪模型再换 Cohere 2.0 后重扫（d002e-cohere）：25/30/35 dB 真人 14.3/18.7/27.9、13.6/17.7/27.3、13.2/17.2/27.3，
+    // 30 dB 起差别都在 1 点内，仍取 30（安静时 VoxNexus 快得多）。
     const val EN_FAST_MIN_SNR_DB = 30.0
 
     /** D-001E：VoxNexus 英语束搜索的束宽（tests/speech_e2e/app_chain.py EN_VNX_BEAM 同值） */
@@ -284,9 +286,12 @@ object ModelCatalog {
         EnAsrMode.AUTO -> snr != null && snr >= EN_FAST_MIN_SNR_DB
     }
 
-    /** 英语标准档很吵时用的模型：Parakeet Unified 装好了就用它，否则 SenseVoice 兜底 */
-    fun noisyEnPack(installed: (ModelPack) -> Boolean): ModelPack =
-        if (installed(ASR_EN_UNIFIED)) ASR_EN_UNIFIED else ASR_SENSEVOICE
+    /** 英语标准档很吵时用的模型：Cohere 2.0 装好了就用它（D-002E），其次旧版下载过的 Parakeet Unified，否则 SenseVoice 兜底 */
+    fun noisyEnPack(installed: (ModelPack) -> Boolean): ModelPack = when {
+        installed(ASR_EN_COHERE) -> ASR_EN_COHERE
+        installed(ASR_EN_UNIFIED) -> ASR_EN_UNIFIED
+        else -> ASR_SENSEVOICE
+    }
 
     /** 这种语言安静时改用的识别模型；没有就 null */
     fun quietAsrPackFor(lang: Lang): ModelPack? = if (lang == Lang.LO) ASR_LO_QUIET else null
@@ -541,7 +546,7 @@ object ModelCatalog {
     /**
      * 按档位选识别模型（按 FLEURS 真人录音实测结果）：
      * - STANDARD：中/韩 = SenseVoice，英 = VoxNexus 24M（D-010L），日 = HAAS 日语，越南语 = Zipformer 30M，泰语 = Zipformer 泰语；
-     * - HIGH：中 = Qwen3-ASR（安静时 SenseVoice，D-011L），韩 = SenseVoice，英 = Parakeet Unified 0.6B（D-002E，标准档吵时也用它），日、越南语、泰语同标准档。
+     * - HIGH：中 = Qwen3-ASR（安静时 SenseVoice，D-011L），韩 = SenseVoice，英 = Cohere Transcribe 2.0（D-002E，标准档吵时也用它；原 Parakeet Unified），日、越南语、泰语同标准档。
      * - 阿拉伯语两档都用 Cohere Transcribe 2.0（[ASR_AR_COHERE]）。
      * 韩语 2026-12-15 从 Moonshine tiny 改成 SenseVoice（整链路测试真人录音：干净 8.8% vs 9.2%，手机外放 19.9% vs 60.5%，
      * 真实噪声 31.3% vs 68.0%；连说 4 句的长段 9.5% vs 11.3%，没有整句漏。Moonshine 一有底噪就大量乱出字）。
@@ -562,7 +567,7 @@ object ModelCatalog {
         }
         QualityTier.HIGH -> when (lang) {
             Lang.ZH -> ASR_KO_QWEN3
-            Lang.EN -> ASR_EN_UNIFIED
+            Lang.EN -> ASR_EN_COHERE
             Lang.JA -> ASR_JA_HAAS15
             Lang.KO -> ASR_SENSEVOICE
             Lang.VI -> ASR_VI
@@ -582,7 +587,7 @@ object ModelCatalog {
     fun asrPacksFor(langs: Collection<Lang>, tier: QualityTier): List<ModelPack> {
         val list = linkedSetOf<ModelPack>()
         langs.forEach { list += asrPackFor(it, tier); quietAsrPackFor(it)?.let { q -> list += q } }
-        if (Lang.EN in langs) list += ASR_EN_UNIFIED   // 标准档吵时 / 高质量档都用它（D-002E）
+        if (Lang.EN in langs) list += ASR_EN_COHERE   // 标准档吵时 / 高质量档都用它（D-002E，原 Parakeet Unified）
         if (langs.any { it in SENSEVOICE_LANGS }) list += ASR_SENSEVOICE
         if (langs.any { it in WHISPER_LID_LANGS } || needsWhisperAssist(langs)) list += LID_WHISPER
         return list.toList()

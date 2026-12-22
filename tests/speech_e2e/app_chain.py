@@ -57,11 +57,14 @@ def model_url(name):
 # 同一份文件），很吵用抗噪模型（见下面 QUIET_TIER 的 ("en", "standard")，App: ModelCatalog.useEnFast / EN_FAST_MIN_SNR_DB）。
 # D-002E：抗噪模型从 SenseVoice 换成 Parakeet Unified 0.6B（App: ModelCatalog.ASR_EN_UNIFIED / noisyEnPack），高质量档英语也用它（原 v2）。
 M_PK_UNIFIED_EN = "pk-unified-en"
+# D-002E 再换：抗噪 / 高质量档英语都用 Cohere Transcribe 2.0（App: ModelCatalog.ASR_EN_COHERE = 阿拉伯语同一份文件，language="en"；
+# 没下载时 App 退回 Unified）。注意这里没做 App 的 CohereCap 截断重解，量出来的 Cohere 只会比 App 差不会更好。
+M_COHERE2_EN = "cohere2-en"
 M_HAAS15_JA = "haas15-ja"   # D-013L 日语换 HAAS v1.5（App: ModelCatalog.ASR_JA_HAAS15，model-mirror 转存）
 ASR_PACKS = {
-    "standard": {"zh": M_SENSEVOICE, "en": M_PK_UNIFIED_EN, "ja": M_HAAS15_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
+    "standard": {"zh": M_SENSEVOICE, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
                  "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": M_ZIP_TH},
-    "high": {"zh": M_QWEN3_ASR, "en": M_PK_UNIFIED_EN, "ja": M_HAAS15_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
+    "high": {"zh": M_QWEN3_ASR, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
              "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": M_ZIP_TH},
 }
 # 实验用：E2E_ASR_OVERRIDE="lo:omni300-laoft,…" 临时把某语言两档识别换成 speech-e2e release 里的候选包
