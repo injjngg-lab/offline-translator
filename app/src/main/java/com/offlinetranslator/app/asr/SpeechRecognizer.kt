@@ -221,6 +221,7 @@ class SpeechRecognizer(
     /** [lang] 只对 Cohere 有用：同一份模型阿拉伯语、英语各建一个识别器（language 参数不同），不传按阿拉伯语 */
     private fun decode(pack: ModelPack, samples: FloatArray, lang: Lang? = null): OfflineRecognizerResult {
         val rec = recognizerFor(pack, lang)
+        com.offlinetranslator.app.diag.LastUsed.step("识别 ${pack.id}${lang?.let { "@" + it.name } ?: ""}")
         // Cohere 类模型 sherpa 每秒最多出 6 个词元，阿拉伯语说得密会被截掉后半句：被截就补底噪重解（CohereCap）
         if (ModelCatalog.asrKind(pack) == AsrKind.COHERE_TRANSCRIBE) {
             return CohereCap.decode(samples, { it.tokens.size }) { decodeOnce(rec, it) }
@@ -252,6 +253,7 @@ class SpeechRecognizer(
             val pack = ModelCatalog.LID_WHISPER
             if (!models.isInstalled(pack)) throw IOException(tr("缺少模型：{0}", pack.title))
             fun onnx(prefix: String) = models.findOnnx(pack, prefix)?.path ?: throw IOException(tr("模型文件不完整：{0}", pack.title))
+            com.offlinetranslator.app.diag.LastUsed.step("加载语种判断 ${pack.id}", sync = true)
             SpokenLanguageIdentification(
                 assetManager = null,
                 config = SpokenLanguageIdentificationConfig(
@@ -415,6 +417,7 @@ class SpeechRecognizer(
                 modelConfig.bpeVocab = vocab.path
             }.onFailure { android.util.Log.w("SpeechRecognizer", "越南语热词加载失败，使用普通解码", it) }
         }
+        com.offlinetranslator.app.diag.LastUsed.step("加载识别模型 $key", sync = true)
         val rec = OfflineRecognizer(assetManager = null, config = config)
         cache[key] = rec
         return rec
