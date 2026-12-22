@@ -1,0 +1,10591 @@
+[
+ {
+  "id": "zh-p2-lamang",
+  "src": "zh",
+  "forms": [
+   "拉满"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "maxed out",
+   "vi": "max luôn",
+   "th": "สุดๆ",
+   "lo": "ສຸດໆ",
+   "ja": "全開",
+   "ko": "최대치"
+  },
+  "plain": "开到最大、做到极致",
+  "context": "",
+  "ex": [
+   {
+    "src": "今天这氛围感直接拉满了。",
+    "ref": {
+     "en": "The vibe today is totally maxed out."
+    }
+   },
+   {
+    "src": "他上台的时候气场拉满。",
+    "ref": {
+     "en": "When he got on stage his aura was off the charts."
+    }
+   },
+   {
+    "src": "音量别拉满，邻居要投诉了。",
+    "ref": {
+     "en": "Don't max out the volume, the neighbors will complain."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-dunyige",
+  "src": "zh",
+  "forms": [
+   "蹲一个",
+   "蹲蹲"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "waiting for it",
+   "vi": "hóng",
+   "th": "รอติดตาม",
+   "lo": "ລໍຖ້າຕິດຕາມ",
+   "ja": "待機してる",
+   "ko": "대기 중"
+  },
+  "plain": "守着等结果",
+  "context": "",
+  "ex": [
+   {
+    "src": "这家店什么时候开？蹲一个。",
+    "ref": {
+     "en": "When does this shop open? I'm waiting for it."
+    }
+   },
+   {
+    "src": "后续蹲蹲，有消息告诉我。",
+    "ref": {
+     "en": "I'll be waiting for the follow-up, tell me if you hear anything."
+    }
+   },
+   {
+    "src": "新款还没上，我先蹲一个链接。",
+    "ref": {
+     "en": "The new model isn't out yet, I'm waiting for the link."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-bacao",
+  "src": "zh",
+  "forms": [
+   "拔草"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "en": "cured of wanting it",
+   "vi": "hết muốn mua",
+   "th": "หายอยาก",
+   "lo": "ໝົດຢາກ",
+   "ja": "物欲が消えた",
+   "ko": "구매욕 사라짐"
+  },
+  "plain": "不想买了",
+  "context": "",
+  "ex": [
+   {
+    "src": "看完差评我直接拔草了。",
+    "ref": {
+     "en": "After reading the bad reviews I don't want it anymore."
+    }
+   },
+   {
+    "src": "那家店去过了，拔草了，一般般。",
+    "ref": {
+     "en": "I went to that place, got it out of my system, it was just so-so."
+    }
+   },
+   {
+    "src": "这个包我拔草了，太重了。",
+    "ref": {
+     "en": "I'm over that bag, it's too heavy."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "no longer want it",
+    "got over wanting it"
+   ]
+  },
+  "exclude": "地里|田里|菜地|菜园|院子|花园|草坪|杂草|锄头|除草|拔草机|蹲着拔",
+  "neg": [
+   "奶奶在菜地里拔草。"
+  ]
+ },
+ {
+  "id": "zh-p2-zhangcao",
+  "src": "zh",
+  "forms": [
+   "长草"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "en": "really want to buy",
+   "vi": "thèm mua",
+   "th": "อยากได้มาก",
+   "lo": "ຢາກໄດ້ຫຼາຍ",
+   "ja": "欲しくなってる",
+   "ko": "뽐뿌 옴"
+  },
+  "plain": "很想买",
+  "context": "",
+  "ex": [
+   {
+    "src": "看了她的视频，我又长草了。",
+    "ref": {
+     "en": "After watching her video I want to buy it again."
+    }
+   },
+   {
+    "src": "这个相机我长草好久了。",
+    "ref": {
+     "en": "I've been wanting this camera for ages."
+    }
+   },
+   {
+    "src": "别给我看了，越看越长草。",
+    "ref": {
+     "en": "Stop showing me, the more I look the more I want it."
+    }
+   }
+  ],
+  "exclude": "院子|地里|田里|坟|屋顶|墙上|草坪|杂草|石缝|荒",
+  "neg": [
+   "院子里长草了，该收拾了。"
+  ]
+ },
+ {
+  "id": "zh-p2-duoshou",
+  "src": "zh",
+  "forms": [
+   "剁手"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "en": "shopping spree",
+   "vi": "vung tay mua sắm",
+   "th": "ช้อปหนัก",
+   "lo": "ຊື້ຫຼາຍໂພດ",
+   "ja": "爆買い",
+   "ko": "탕진잼"
+  },
+  "plain": "管不住手乱买东西",
+  "context": "",
+  "ex": [
+   {
+    "src": "双十一又剁手了，买了一堆。",
+    "ref": {
+     "en": "I went on a shopping spree again on Singles' Day."
+    }
+   },
+   {
+    "src": "一看直播就剁手，停不下来。",
+    "ref": {
+     "en": "Every time I watch a livestream I go on a shopping spree, I can't stop."
+    }
+   },
+   {
+    "src": "看到打折就忍不住剁手。",
+    "ref": {
+     "en": "I can't help splurging when I see a sale."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "went on a shopping spree",
+    "splurge"
+   ]
+  },
+  "exclude": "剁手指|拿刀|菜刀|砍刀|偷东西|再偷|规矩|赌债",
+  "neg": [
+   "再敢偷东西就剁手！"
+  ]
+ },
+ {
+  "id": "zh-p2-weikuanren",
+  "src": "zh",
+  "forms": [
+   "尾款人"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "en": "people paying off presale balances",
+   "vi": "người trả nốt tiền đặt trước",
+   "th": "คนจ่ายเงินส่วนที่เหลือ",
+   "lo": "ຄົນຈ່າຍເງິນສ່ວນທີ່ເຫຼືອ",
+   "ja": "残金払い組",
+   "ko": "잔금 결제하는 사람"
+  },
+  "plain": "付预售剩下的钱的人",
+  "context": "",
+  "ex": [
+   {
+    "src": "今晚十二点，尾款人准备好了吗？",
+    "ref": {
+     "en": "Midnight tonight, are you ready to pay your balances?"
+    }
+   },
+   {
+    "src": "打工人变尾款人，钱包又空了。",
+    "ref": {
+     "en": "From office worker to balance-payer, my wallet's empty again."
+    }
+   },
+   {
+    "src": "我这种尾款人每年都被套住。",
+    "ref": {
+     "en": "Every year people like me get stuck paying presale balances."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-coudan",
+  "src": "zh",
+  "forms": [
+   "凑单"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "en": "add items to hit the discount",
+   "vi": "mua thêm cho đủ đơn",
+   "th": "ซื้อเพิ่มให้ถึงยอด",
+   "lo": "ຊື້ເພີ່ມໃຫ້ຮອດຍອດ",
+   "ja": "合わせ買い",
+   "ko": "금액 맞추기"
+  },
+  "plain": "多买点凑够优惠门槛",
+  "context": "",
+  "ex": [
+   {
+    "src": "还差二十块，要不要凑单？",
+    "ref": {
+     "en": "I'm twenty short, should I add something to hit the discount?"
+    }
+   },
+   {
+    "src": "为了凑单买了一堆用不上的东西。",
+    "ref": {
+     "en": "I bought a bunch of useless stuff just to reach the threshold."
+    }
+   },
+   {
+    "src": "有人一起凑单吗？满三百减五十。",
+    "ref": {
+     "en": "Anyone want to combine orders? Fifty off every three hundred."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-manjian",
+  "src": "zh",
+  "forms": [
+   "满减"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "en": "spend-and-save discount",
+   "vi": "giảm khi đủ đơn",
+   "th": "ซื้อครบลด",
+   "lo": "ຊື້ຄົບຫຼຸດ",
+   "ja": "〇円以上で割引",
+   "ko": "금액별 할인"
+  },
+  "plain": "买够多少钱减多少",
+  "context": "",
+  "ex": [
+   {
+    "src": "今天有满减，满一百减二十。",
+    "ref": {
+     "en": "There's a spend-and-save deal today, twenty off every hundred."
+    }
+   },
+   {
+    "src": "外卖满减算下来挺便宜的。",
+    "ref": {
+     "en": "With the spend-and-save deal the takeout comes out pretty cheap."
+    }
+   },
+   {
+    "src": "满减规则太复杂了，我算不明白。",
+    "ref": {
+     "en": "The discount rules are too complicated, I can't figure them out."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "spend X save Y",
+    "threshold discount"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-biyanru",
+  "src": "zh",
+  "forms": [
+   "闭眼入"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "en": "buy without thinking",
+   "vi": "cứ nhắm mắt mua",
+   "th": "ซื้อได้เลยไม่ต้องคิด",
+   "lo": "ຊື້ໄດ້ເລີຍບໍ່ຕ້ອງຄິດ",
+   "ja": "迷わず買い",
+   "ko": "무조건 사"
+  },
+  "plain": "放心直接买",
+  "context": "",
+  "ex": [
+   {
+    "src": "这款防晒闭眼入，不会错。",
+    "ref": {
+     "en": "Just buy this sunscreen, you can't go wrong."
+    }
+   },
+   {
+    "src": "这个价格闭眼入啊。",
+    "ref": {
+     "en": "At this price, buy it without thinking."
+    }
+   },
+   {
+    "src": "她推荐的东西我都闭眼入。",
+    "ref": {
+     "en": "I buy whatever she recommends without a second thought."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-wuxianhuigou",
+  "src": "zh",
+  "forms": [
+   "无限回购"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "en": "will keep rebuying",
+   "vi": "mua lại hoài",
+   "th": "ซื้อซ้ำไม่หยุด",
+   "lo": "ຊື້ຊ້ຳບໍ່ຢຸດ",
+   "ja": "リピ確定",
+   "ko": "무한 재구매"
+  },
+  "plain": "好用到一直买",
+  "context": "",
+  "ex": [
+   {
+    "src": "这个洗面奶我无限回购。",
+    "ref": {
+     "en": "I keep rebuying this face wash."
+    }
+   },
+   {
+    "src": "这家的辣酱是我无限回购的。",
+    "ref": {
+     "en": "This brand's chili sauce is my forever repurchase."
+    }
+   },
+   {
+    "src": "好用到无限回购了。",
+    "ref": {
+     "en": "It's so good I'll keep buying it forever."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-caishang",
+  "src": "zh",
+  "forms": [
+   "踩雷",
+   "踩坑"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "got burned",
+   "vi": "dính phốt",
+   "th": "โดนหลอก",
+   "lo": "ຖືກຫຼອກ",
+   "ja": "地雷を踏んだ",
+   "ko": "낚였어"
+  },
+  "plain": "买到或遇到很差的东西上了当",
+  "context": "",
+  "ex": [
+   {
+    "src": "这家店我踩雷了，难吃死了。",
+    "ref": {
+     "en": "I got burned at this place, the food was awful."
+    }
+   },
+   {
+    "src": "第一次买二手车很容易踩坑。",
+    "ref": {
+     "en": "It's easy to get burned buying a used car for the first time."
+    }
+   },
+   {
+    "src": "上次那个面膜踩雷了，脸都红了。",
+    "ref": {
+     "en": "That face mask last time was a total dud, my face went red."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "got ripped off",
+    "bad experience"
+   ]
+  },
+  "exclude": "地雷|雷区|排雷|扫雷|炸弹|爆炸|引爆|士兵|工兵|战场|阵地",
+  "neg": [
+   "小心！前面是雷区，别踩雷！"
+  ]
+ },
+ {
+  "id": "zh-p2-bilei",
+  "src": "zh",
+  "forms": [
+   "避雷",
+   "避坑"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "steer clear",
+   "vi": "né",
+   "th": "เลี่ยง",
+   "lo": "ຫຼີກ",
+   "ja": "地雷回避",
+   "ko": "거르기"
+  },
+  "plain": "提醒别买、别去",
+  "context": "",
+  "ex": [
+   {
+    "src": "这家酒店大家避雷，卫生太差了。",
+    "ref": {
+     "en": "Everyone steer clear of this hotel, it's filthy."
+    }
+   },
+   {
+    "src": "给你们整理了一份避坑指南。",
+    "ref": {
+     "en": "I put together a guide on what to avoid for you."
+    }
+   },
+   {
+    "src": "这几个牌子避雷，质量不行。",
+    "ref": {
+     "en": "Avoid these brands, the quality's bad."
+    }
+   }
+  ],
+  "exclude": "避雷针|避雷器|避雷带|避雷网|打雷|雷雨|雷电|闪电",
+  "neg": [
+   "楼顶装了避雷针。"
+  ]
+ },
+ {
+  "id": "zh-p2-pingti",
+  "src": "zh",
+  "forms": [
+   "平替"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "en": "dupe",
+   "vi": "hàng thay thế giá rẻ",
+   "th": "ของเลียนแบบราคาถูก",
+   "lo": "ຂອງແທນລາຄາຖືກ",
+   "ja": "プチプラ代替品",
+   "ko": "대체템"
+  },
+  "plain": "便宜又差不多的替代品",
+  "context": "",
+  "ex": [
+   {
+    "src": "这款口红是大牌的平替。",
+    "ref": {
+     "en": "This lipstick is a dupe of the luxury one."
+    }
+   },
+   {
+    "src": "有没有什么平替推荐？",
+    "ref": {
+     "en": "Got any cheaper alternatives to recommend?"
+    }
+   },
+   {
+    "src": "平替用着也挺好的，没必要买贵的。",
+    "ref": {
+     "en": "The dupe works just fine, no need to buy the expensive one."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "cheaper alternative",
+    "affordable alternative"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-zhijiabi",
+  "src": "zh",
+  "forms": [
+   "质价比",
+   "心价比"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "en": "value for quality",
+   "vi": "đáng tiền",
+   "th": "คุ้มค่า",
+   "lo": "ຄຸ້ມຄ່າ",
+   "ja": "満足度コスパ",
+   "ko": "가심비"
+  },
+  "plain": "花的钱和得到的质量或开心相比划算",
+  "context": "",
+  "ex": [
+   {
+    "src": "现在大家更看重质价比了。",
+    "ref": {
+     "en": "People care more about value for quality now."
+    }
+   },
+   {
+    "src": "这家店心价比很高，吃得开心。",
+    "ref": {
+     "en": "This place is worth every penny, I'm happy eating here."
+    }
+   },
+   {
+    "src": "贵是贵点，但质价比没得说。",
+    "ref": {
+     "en": "It's a bit pricey, but the value is unbeatable."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-baicaijia",
+  "src": "zh",
+  "forms": [
+   "白菜价"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "en": "dirt cheap",
+   "vi": "rẻ như cho",
+   "th": "ราคาถูกมาก",
+   "lo": "ລາຄາຖືກຫຼາຍ",
+   "ja": "激安",
+   "ko": "헐값"
+  },
+  "plain": "非常便宜的价格",
+  "context": "",
+  "ex": [
+   {
+    "src": "这个耳机现在白菜价了。",
+    "ref": {
+     "en": "These earphones are dirt cheap now."
+    }
+   },
+   {
+    "src": "去年的款白菜价甩卖。",
+    "ref": {
+     "en": "Last year's model is being sold off dirt cheap."
+    }
+   },
+   {
+    "src": "白菜价也要看质量啊。",
+    "ref": {
+     "en": "Even dirt cheap, you have to check the quality."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-guzhejia",
+  "src": "zh",
+  "forms": [
+   "骨折价"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "en": "huge markdown",
+   "vi": "giá sập sàn",
+   "th": "ลดกระหน่ำ",
+   "lo": "ຫຼຸດລາຄາຫຼາຍ",
+   "ja": "爆安価格",
+   "ko": "폭탄 세일가"
+  },
+  "plain": "打折打得特别狠的价格",
+  "context": "",
+  "ex": [
+   {
+    "src": "直播间骨折价，赶紧抢。",
+    "ref": {
+     "en": "Crazy markdown in the livestream, grab it now."
+    }
+   },
+   {
+    "src": "这件羽绒服骨折价才两百。",
+    "ref": {
+     "en": "This down jacket is only two hundred at a crazy discount."
+    }
+   },
+   {
+    "src": "骨折价买的，太值了。",
+    "ref": {
+     "en": "I bought it at a steal, totally worth it."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "rock-bottom price"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-baofuxingxiaofei",
+  "src": "zh",
+  "forms": [
+   "报复性消费"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "revenge spending",
+   "vi": "chi tiêu trả thù",
+   "th": "ช้อปล้างแค้น",
+   "lo": "ຊື້ລ້າງແຄ້ນ",
+   "ja": "リベンジ消費",
+   "ko": "보복소비"
+  },
+  "plain": "憋久了以后疯狂花钱",
+  "context": "",
+  "ex": [
+   {
+    "src": "放假了，来一波报复性消费。",
+    "ref": {
+     "en": "Vacation time, let's do some revenge spending."
+    }
+   },
+   {
+    "src": "发了工资就报复性消费，月底又吃土。",
+    "ref": {
+     "en": "I go on a revenge spending spree on payday, then I'm broke by month's end."
+    }
+   },
+   {
+    "src": "这几天商场全是报复性消费的人。",
+    "ref": {
+     "en": "The malls these days are full of people revenge spending."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-fanxiangxiaofei",
+  "src": "zh",
+  "forms": [
+   "反向消费"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "frugal spending trend",
+   "vi": "tiêu dùng ngược",
+   "th": "ใช้จ่ายแบบประหยัด",
+   "lo": "ໃຊ້ຈ່າຍແບບປະຢັດ",
+   "ja": "節約志向消費",
+   "ko": "짠테크 소비"
+  },
+  "plain": "年轻人故意省钱只买实用便宜的",
+  "context": "",
+  "ex": [
+   {
+    "src": "现在年轻人流行反向消费。",
+    "ref": {
+     "en": "Frugal spending is trending among young people now."
+    }
+   },
+   {
+    "src": "反向消费就是能省则省，不买贵的。",
+    "ref": {
+     "en": "The frugal spending thing is saving wherever you can and not buying expensive stuff."
+    }
+   },
+   {
+    "src": "我也加入反向消费了，衣服都在闲鱼买。",
+    "ref": {
+     "en": "I've joined the frugal trend too, I buy all my clothes secondhand."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-xiaofeijiangji",
+  "src": "zh",
+  "forms": [
+   "消费降级"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "downgrading spending",
+   "vi": "cắt giảm chi tiêu",
+   "th": "ลดระดับการใช้จ่าย",
+   "lo": "ຫຼຸດລະດັບການໃຊ້ຈ່າຍ",
+   "ja": "消費の格下げ",
+   "ko": "소비 다운그레이드"
+  },
+  "plain": "改买便宜的东西省钱",
+  "context": "",
+  "ex": [
+   {
+    "src": "今年全面消费降级，咖啡都自己冲。",
+    "ref": {
+     "en": "I'm downgrading everything this year, I even make my own coffee."
+    }
+   },
+   {
+    "src": "消费降级也没啥，开心就好。",
+    "ref": {
+     "en": "Downgrading is fine, as long as I'm happy."
+    }
+   },
+   {
+    "src": "大家都在消费降级，店里生意差多了。",
+    "ref": {
+     "en": "Everyone's cutting back, business at the shop is way down."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-jingzhiqiong",
+  "src": "zh",
+  "forms": [
+   "精致穷"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "broke but fancy",
+   "vi": "nghèo mà sang",
+   "th": "จนแต่หรู",
+   "lo": "ທຸກແຕ່ໂກ້",
+   "ja": "見栄張り貧乏",
+   "ko": "있어 보이는 가난"
+  },
+  "plain": "没什么钱却讲究生活品质",
+  "context": "",
+  "ex": [
+   {
+    "src": "她就是精致穷，工资全花在化妆品上了。",
+    "ref": {
+     "en": "She's broke but fancy, her whole salary goes on cosmetics."
+    }
+   },
+   {
+    "src": "我们这种精致穷，月底只能吃泡面。",
+    "ref": {
+     "en": "People like us who live fancy on no money eat instant noodles at month's end."
+    }
+   },
+   {
+    "src": "别再精致穷了，存点钱吧。",
+    "ref": {
+     "en": "Stop living beyond your means, save some money."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-chetilizi",
+  "src": "zh",
+  "forms": [
+   "车厘子自由"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "can afford cherries freely",
+   "vi": "ăn cherry thoải mái",
+   "th": "กินเชอร์รี่ได้สบาย",
+   "lo": "ກິນເຊີຣີໄດ້ສະບາຍ",
+   "ja": "さくらんぼを好きなだけ買える",
+   "ko": "체리 마음껏 사 먹기"
+  },
+  "plain": "有钱到想买贵水果就买",
+  "context": "",
+  "ex": [
+   {
+    "src": "今年工资涨了，终于实现车厘子自由。",
+    "ref": {
+     "en": "I got a raise this year, I can finally buy cherries whenever I want."
+    }
+   },
+   {
+    "src": "什么时候能车厘子自由啊。",
+    "ref": {
+     "en": "When will I be able to afford cherries freely."
+    }
+   },
+   {
+    "src": "车厘子自由对我来说太难了。",
+    "ref": {
+     "en": "Buying cherries freely is too much for me."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-chitu",
+  "src": "zh",
+  "forms": [
+   "吃土"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "broke",
+   "vi": "cháy túi",
+   "th": "ถังแตก",
+   "lo": "ຖັງແຕກ",
+   "ja": "金欠",
+   "ko": "거지됐어"
+  },
+  "plain": "钱花光了没钱",
+  "context": "",
+  "ex": [
+   {
+    "src": "这个月买太多，下半月吃土了。",
+    "ref": {
+     "en": "I bought too much this month, I'm broke for the second half."
+    }
+   },
+   {
+    "src": "再买我就要吃土了。",
+    "ref": {
+     "en": "If I buy anything else I'll be totally broke."
+    }
+   },
+   {
+    "src": "交完房租只能吃土。",
+    "ref": {
+     "en": "After paying rent I'm flat broke."
+    }
+   }
+  ],
+  "exclude": "吃土豆|吃土鸡|吃土司|吃土菜|吃土特产|吃土鸭|吃土猪",
+  "neg": [
+   "Yukiko 喜欢吃土豆。"
+  ]
+ },
+ {
+  "id": "zh-p2-tanxian",
+  "src": "zh",
+  "forms": [
+   "探店"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "checking out new places",
+   "vi": "đi review quán",
+   "th": "ตะลอนรีวิวร้าน",
+   "lo": "ໄປລີວິວຮ້ານ",
+   "ja": "お店巡りレポ",
+   "ko": "맛집 탐방"
+  },
+  "plain": "去店里体验然后分享",
+  "context": "",
+  "ex": [
+   {
+    "src": "周末一起去探店吧？",
+    "ref": {
+     "en": "Want to go check out some new spots this weekend?"
+    }
+   },
+   {
+    "src": "她是做探店视频的。",
+    "ref": {
+     "en": "She makes videos reviewing restaurants and shops."
+    }
+   },
+   {
+    "src": "这家是探店博主推荐的。",
+    "ref": {
+     "en": "This place was recommended by a food-review blogger."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "visiting and reviewing shops",
+    "restaurant reviewing"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-cangyingguanzi",
+  "src": "zh",
+  "forms": [
+   "苍蝇馆子"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "en": "hole-in-the-wall restaurant",
+   "vi": "quán bình dân",
+   "th": "ร้านข้างทางเล็กๆ",
+   "lo": "ຮ້ານນ້ອຍຂ້າງທາງ",
+   "ja": "大衆食堂",
+   "ko": "노포 맛집"
+  },
+  "plain": "小而便宜但好吃的小饭馆",
+  "context": "",
+  "ex": [
+   {
+    "src": "这种苍蝇馆子最好吃。",
+    "ref": {
+     "en": "These hole-in-the-wall places have the best food."
+    }
+   },
+   {
+    "src": "楼下有家苍蝇馆子，面特别香。",
+    "ref": {
+     "en": "There's a hole-in-the-wall downstairs with amazing noodles."
+    }
+   },
+   {
+    "src": "别看是苍蝇馆子，排队的人可多了。",
+    "ref": {
+     "en": "It may be a dive, but the line is huge."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-chibo",
+  "src": "zh",
+  "forms": [
+   "吃播"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "en": "mukbang",
+   "vi": "mukbang",
+   "th": "มุกบัง",
+   "lo": "ມຸກບັງ",
+   "ja": "モッパン",
+   "ko": "먹방"
+  },
+  "plain": "直播或视频里吃东西给人看",
+  "context": "",
+  "ex": [
+   {
+    "src": "我吃饭的时候喜欢看吃播。",
+    "ref": {
+     "en": "I like watching mukbangs while I eat."
+    }
+   },
+   {
+    "src": "她做吃播一顿能吃五碗饭。",
+    "ref": {
+     "en": "She does mukbang and can eat five bowls of rice in one sitting."
+    }
+   },
+   {
+    "src": "吃播看多了，半夜就饿。",
+    "ref": {
+     "en": "Watching too many mukbangs makes me hungry at midnight."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-tanshui",
+  "src": "zh",
+  "forms": [
+   "碳水"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "en": "carbs",
+   "vi": "tinh bột",
+   "th": "คาร์บ",
+   "lo": "ຄາໂບໄຮເດຣດ",
+   "ja": "炭水化物",
+   "ko": "탄수"
+  },
+  "plain": "米饭面条这类主食",
+  "context": "",
+  "ex": [
+   {
+    "src": "我最近在戒碳水。",
+    "ref": {
+     "en": "I'm cutting carbs lately."
+    }
+   },
+   {
+    "src": "碳水使人快乐。",
+    "ref": {
+     "en": "Carbs make people happy."
+    }
+   },
+   {
+    "src": "这一顿全是碳水，吃完就困。",
+    "ref": {
+     "en": "This meal is all carbs, I'll be sleepy afterwards."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-sanfentang",
+  "src": "zh",
+  "forms": [
+   "三分糖"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "en": "30% sugar",
+   "vi": "30% đường",
+   "th": "หวานน้อย",
+   "lo": "ຫວານໜ້ອຍ",
+   "ja": "甘さ30%",
+   "ko": "당도 30%"
+  },
+  "plain": "放三成的糖",
+  "context": "",
+  "ex": [
+   {
+    "src": "要一杯奶茶，三分糖。",
+    "ref": {
+     "en": "One milk tea, thirty percent sugar."
+    }
+   },
+   {
+    "src": "三分糖还是有点甜。",
+    "ref": {
+     "en": "Even thirty percent sugar is still a bit sweet."
+    }
+   },
+   {
+    "src": "我一般点三分糖去冰。",
+    "ref": {
+     "en": "I usually order thirty percent sugar, no ice."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "less sweet",
+    "light sugar"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-shaobing",
+  "src": "zh",
+  "forms": [
+   "少冰"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "en": "less ice",
+   "vi": "ít đá",
+   "th": "น้ำแข็งน้อย",
+   "lo": "ນ້ຳກ້ອນໜ້ອຍ",
+   "ja": "氷少なめ",
+   "ko": "얼음 적게"
+  },
+  "plain": "冰块放少一点",
+  "context": "",
+  "ex": [
+   {
+    "src": "柠檬茶少冰，谢谢。",
+    "ref": {
+     "en": "Lemon tea, less ice, thanks."
+    }
+   },
+   {
+    "src": "少冰的话分量会多一点。",
+    "ref": {
+     "en": "With less ice you get a bit more drink."
+    }
+   },
+   {
+    "src": "天冷了，我都点少冰。",
+    "ref": {
+     "en": "It's getting cold, I always order less ice."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-qubing",
+  "src": "zh",
+  "forms": [
+   "去冰"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "en": "no ice",
+   "vi": "không đá",
+   "th": "ไม่ใส่น้ำแข็ง",
+   "lo": "ບໍ່ໃສ່ນ້ຳກ້ອນ",
+   "ja": "氷なし",
+   "ko": "얼음 빼고"
+  },
+  "plain": "不要加冰",
+  "context": "去冰(?!岛|箱|场|雕|城|激|淇)",
+  "ex": [
+   {
+    "src": "一杯美式，去冰。",
+    "ref": {
+     "en": "One Americano, no ice."
+    }
+   },
+   {
+    "src": "去冰的话会不会很少？",
+    "ref": {
+     "en": "If it's no ice, will there be much less?"
+    }
+   },
+   {
+    "src": "我胃不好，饮料都要去冰。",
+    "ref": {
+     "en": "My stomach's sensitive, I get all my drinks without ice."
+    }
+   }
+  ],
+  "neg": [
+   "我们明年想去冰岛看极光。"
+  ],
+  "exclude": "去冰钓|去冰面|去冰上"
+ },
+ {
+  "id": "zh-p2-jiangxiangnatie",
+  "src": "zh",
+  "forms": [
+   "酱香拿铁"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "en": "Moutai latte",
+   "vi": "latte Mao Đài",
+   "th": "ลาเต้เหมาไถ",
+   "lo": "ລາເຕ້ເໝົາໄຖ",
+   "ja": "茅台ラテ",
+   "ko": "마오타이 라떼"
+  },
+  "plain": "加了茅台酒的拿铁",
+  "context": "",
+  "ex": [
+   {
+    "src": "酱香拿铁你喝过没？",
+    "ref": {
+     "en": "Have you tried the Moutai latte?"
+    }
+   },
+   {
+    "src": "喝了一杯酱香拿铁，不敢开车了。",
+    "ref": {
+     "en": "I had a Moutai latte, now I don't dare drive."
+    }
+   },
+   {
+    "src": "酱香拿铁一上架就卖疯了。",
+    "ref": {
+     "en": "The Moutai latte sold like crazy as soon as it launched."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-xuming",
+  "src": "zh",
+  "forms": [
+   "续命"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "lifesaver",
+   "vi": "tiếp sức",
+   "th": "ต่อชีวิต",
+   "lo": "ຕໍ່ຊີວິດ",
+   "ja": "命綱",
+   "ko": "생명수"
+  },
+  "plain": "靠它撑下去、提神",
+  "context": "(咖啡|奶茶|靠|全靠|一杯|冰美式|茶|熬夜|加班|早上|上班|红牛)",
+  "ex": [
+   {
+    "src": "每天早上全靠咖啡续命。",
+    "ref": {
+     "en": "Every morning coffee is what keeps me alive."
+    }
+   },
+   {
+    "src": "加班太累了，来杯奶茶续命。",
+    "ref": {
+     "en": "Overtime is exhausting, time for a milk tea to keep me going."
+    }
+   },
+   {
+    "src": "熬夜全靠冰美式续命。",
+    "ref": {
+     "en": "I survive late nights on iced Americanos."
+    }
+   }
+  ],
+  "neg": [
+   "医生说这个药能给病人续命几个月。"
+  ]
+ },
+ {
+  "id": "zh-p2-zaocwana",
+  "src": "zh",
+  "forms": [
+   "早C晚A"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "vitamin C by day, retinol by night",
+   "vi": "sáng C tối A",
+   "th": "เช้าซีเย็นเอ",
+   "lo": "ເຊົ້າຊີແລງເອ",
+   "ja": "朝C夜A",
+   "ko": "아침 C 저녁 A"
+  },
+  "plain": "早上用维C护肤品晚上用A醇",
+  "context": "",
+  "ex": [
+   {
+    "src": "我最近在早C晚A，皮肤好多了。",
+    "ref": {
+     "en": "I've been doing vitamin C in the morning and retinol at night, my skin's much better."
+    }
+   },
+   {
+    "src": "早C晚A要配合防晒才有效。",
+    "ref": {
+     "en": "Vitamin C by day and retinol by night only works with sunscreen."
+    }
+   },
+   {
+    "src": "早C晚A刚开始用会有点刺激。",
+    "ref": {
+     "en": "Vitamin C in the morning and retinol at night can sting a little at first."
+    }
+   }
+  ],
+  "ok": {
+   "en": []
+  },
+  "exclude": "咖啡|酒|打工人"
+ },
+ {
+  "id": "zh-p2-qiutiandediyibeinaicha",
+  "src": "zh",
+  "forms": [
+   "秋天的第一杯奶茶"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "first milk tea of autumn",
+   "vi": "ly trà sữa đầu tiên của mùa thu",
+   "th": "ชานมแก้วแรกของฤดูใบไม้ร่วง",
+   "lo": "ຊານົມຈອກທຳອິດຂອງລະດູໃບໄມ້ຫຼົ່ນ",
+   "ja": "秋の最初のミルクティー",
+   "ko": "가을 첫 밀크티"
+  },
+  "plain": "立秋时情侣朋友互相请的奶茶",
+  "context": "",
+  "ex": [
+   {
+    "src": "立秋了，我的秋天的第一杯奶茶呢？",
+    "ref": {
+     "en": "It's the start of autumn, where's my first milk tea of the fall?"
+    }
+   },
+   {
+    "src": "男朋友给我点了秋天的第一杯奶茶。",
+    "ref": {
+     "en": "My boyfriend ordered me the first milk tea of autumn."
+    }
+   },
+   {
+    "src": "秋天的第一杯奶茶，我自己买。",
+    "ref": {
+     "en": "I'm buying my own first milk tea of autumn."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-fengkuangxingqisi",
+  "src": "zh",
+  "forms": [
+   "疯狂星期四"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "en": "KFC Crazy Thursday",
+   "vi": "thứ Năm điên rồ KFC",
+   "th": "วันพฤหัสสุดคุ้ม KFC",
+   "lo": "ວັນພະຫັດສຸດຄຸ້ມ KFC",
+   "ja": "ケンタのクレイジー木曜日",
+   "ko": "KFC 미친 목요일"
+  },
+  "plain": "肯德基每周四的打折活动",
+  "context": "",
+  "ex": [
+   {
+    "src": "今天疯狂星期四，去吃肯德基吧。",
+    "ref": {
+     "en": "It's Crazy Thursday, let's go get KFC."
+    }
+   },
+   {
+    "src": "疯狂星期四的套餐挺划算的。",
+    "ref": {
+     "en": "The Crazy Thursday combo is a pretty good deal."
+    }
+   },
+   {
+    "src": "又到疯狂星期四了，谁请客？",
+    "ref": {
+     "en": "Crazy Thursday again, who's treating?"
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-vwo50",
+  "src": "zh",
+  "forms": [
+   "V我50",
+   "v我五十"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "send me 50 bucks",
+   "vi": "chuyển tôi 50 tệ",
+   "th": "โอนมา 50",
+   "lo": "ໂອນມາ 50",
+   "ja": "50元送って",
+   "ko": "50위안 보내줘"
+  },
+  "plain": "给我转五十块钱",
+  "context": "",
+  "ex": [
+   {
+    "src": "今天疯狂星期四，V我50。",
+    "ref": {
+     "en": "It's Crazy Thursday, send me fifty."
+    }
+   },
+   {
+    "src": "你要是信我就V我50。",
+    "ref": {
+     "en": "If you believe me, send me fifty bucks."
+    }
+   },
+   {
+    "src": "别光说，V我50再说。",
+    "ref": {
+     "en": "Talk is cheap, send me fifty first."
+    }
+   }
+  ],
+  "asr": [
+   "微我50",
+   "威我50"
+  ]
+ },
+ {
+  "id": "zh-p2-pinhaofan",
+  "src": "zh",
+  "forms": [
+   "拼好饭"
+  ],
+  "cat": "平台品牌",
+  "tr": {
+   "en": "Meituan group meal deal",
+   "vi": "Pinhaofan của Meituan",
+   "th": "พินห่าวฟ่าน",
+   "lo": "ພິນຫາວຟານ",
+   "ja": "美団の共同注文ランチ",
+   "ko": "메이퇀 공동주문 도시락"
+  },
+  "plain": "美团的拼单便宜外卖",
+  "context": "",
+  "ex": [
+   {
+    "src": "中午点个拼好饭，十几块钱吃饱。",
+    "ref": {
+     "en": "I'll order a Meituan group meal for lunch, full for about ten yuan."
+    }
+   },
+   {
+    "src": "拼好饭便宜是便宜，就是送得慢。",
+    "ref": {
+     "en": "The group-order meals are cheap but delivery is slow."
+    }
+   },
+   {
+    "src": "你也在拼好饭上点的？",
+    "ref": {
+     "en": "You ordered it through the group-meal deal too?"
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-qiongguitaocan",
+  "src": "zh",
+  "forms": [
+   "穷鬼套餐"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "en": "budget combo",
+   "vi": "combo giá rẻ",
+   "th": "ชุดคนจน",
+   "lo": "ຊຸດຄົນທຸກ",
+   "ja": "節約セット",
+   "ko": "가성비 세트"
+  },
+  "plain": "快餐店特别便宜的套餐",
+  "context": "",
+  "ex": [
+   {
+    "src": "麦当劳的穷鬼套餐我天天吃。",
+    "ref": {
+     "en": "I eat McDonald's budget combo every day."
+    }
+   },
+   {
+    "src": "穷鬼套餐又涨价了。",
+    "ref": {
+     "en": "The budget combo went up in price again."
+    }
+   },
+   {
+    "src": "月底了，只能点穷鬼套餐。",
+    "ref": {
+     "en": "It's the end of the month, I can only get the budget combo."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-keji",
+  "src": "zh",
+  "forms": [
+   "科技与狠活"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "en": "chemical additives",
+   "vi": "toàn hóa chất",
+   "th": "ใส่สารเคมี",
+   "lo": "ໃສ່ສານເຄມີ",
+   "ja": "添加物まみれ",
+   "ko": "첨가물 범벅"
+  },
+  "plain": "食品里加的各种添加剂",
+  "context": "",
+  "ex": [
+   {
+    "src": "这饮料全是科技与狠活。",
+    "ref": {
+     "en": "This drink is nothing but chemical additives."
+    }
+   },
+   {
+    "src": "这么便宜的牛排，肯定有科技与狠活。",
+    "ref": {
+     "en": "Steak this cheap definitely has some chemical tricks in it."
+    }
+   },
+   {
+    "src": "现在买吃的都怕科技与狠活。",
+    "ref": {
+     "en": "Nowadays I'm scared of additives in everything I buy to eat."
+    }
+   }
+  ],
+  "asr": [
+   "科技与很活"
+  ]
+ },
+ {
+  "id": "zh-p2-haikesi",
+  "src": "zh",
+  "forms": [
+   "海克斯科技"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "en": "fake food made with additives",
+   "vi": "thực phẩm hóa chất",
+   "th": "อาหารสารเคมี",
+   "lo": "ອາຫານສານເຄມີ",
+   "ja": "添加物だらけの偽食品",
+   "ko": "첨가물 가짜 음식"
+  },
+  "plain": "用添加剂做出来的假食品",
+  "context": "",
+  "ex": [
+   {
+    "src": "这牛肉丸是海克斯科技做的吧？",
+    "ref": {
+     "en": "Are these beef balls made with additive tech?"
+    }
+   },
+   {
+    "src": "海克斯科技的东西少吃。",
+    "ref": {
+     "en": "Eat less of that additive-laden stuff."
+    }
+   },
+   {
+    "src": "看了那个视频，我才知道什么叫海克斯科技。",
+    "ref": {
+     "en": "After that video I finally get what fake additive food means."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-xuegaocike",
+  "src": "zh",
+  "forms": [
+   "雪糕刺客"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "en": "overpriced ice cream",
+   "vi": "kem giá cắt cổ",
+   "th": "ไอติมราคาโหด",
+   "lo": "ໄອຕິມລາຄາແພງ",
+   "ja": "高額アイス",
+   "ko": "가격 폭탄 아이스크림"
+  },
+  "plain": "看着普通结账很贵的雪糕",
+  "context": "",
+  "ex": [
+   {
+    "src": "随便拿了个雪糕，结账二十八，遇到雪糕刺客了。",
+    "ref": {
+     "en": "I grabbed an ice cream at random and it was twenty-eight, total ice cream ambush."
+    }
+   },
+   {
+    "src": "小卖部全是雪糕刺客。",
+    "ref": {
+     "en": "The convenience store is full of overpriced ice creams."
+    }
+   },
+   {
+    "src": "买雪糕先看价格，小心雪糕刺客。",
+    "ref": {
+     "en": "Check the price first, watch out for overpriced ice cream."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-shuanq",
+  "src": "zh",
+  "forms": [
+   "栓Q",
+   "拴Q"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "gee, thanks",
+   "vi": "cảm ơn nha",
+   "th": "ขอบคุณมากนะ",
+   "lo": "ຂອບໃຈຫຼາຍເດີ",
+   "ja": "はいはいどうも",
+   "ko": "아 네 감사합니다"
+  },
+  "plain": "无语、受不了（反话的谢谢）",
+  "context": "",
+  "ex": [
+   {
+    "src": "又加班，我真的栓Q。",
+    "ref": {
+     "en": "Overtime again, thanks a lot, really."
+    }
+   },
+   {
+    "src": "这么离谱的规定，栓Q了。",
+    "ref": {
+     "en": "Such a ridiculous rule, thanks for nothing."
+    }
+   },
+   {
+    "src": "你这操作我栓Q。",
+    "ref": {
+     "en": "Your move just leaves me speechless, thanks."
+    }
+   }
+  ],
+  "asr": []
+ },
+ {
+  "id": "zh-p2-huixie",
+  "src": "zh",
+  "forms": [
+   "我真的会谢",
+   "真的会谢"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "I'm so done",
+   "vi": "cạn lời thật sự",
+   "th": "เหนื่อยใจจริงๆ",
+   "lo": "ເມື່ອຍໃຈແທ້ໆ",
+   "ja": "マジ勘弁",
+   "ko": "진짜 어이없다"
+  },
+  "plain": "真让人无语",
+  "context": "",
+  "ex": [
+   {
+    "src": "外卖又送错了，我真的会谢。",
+    "ref": {
+     "en": "They delivered the wrong takeout again, I'm so done."
+    }
+   },
+   {
+    "src": "排了两个小时说卖完了，真的会谢。",
+    "ref": {
+     "en": "Waited two hours and they said it's sold out, unbelievable."
+    }
+   },
+   {
+    "src": "你这样夸我，我真的会谢。",
+    "ref": {
+     "en": "Complimenting me like that, gee, thanks."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-aizhule",
+  "src": "zh",
+  "forms": [
+   "爱住了",
+   "一整个爱住",
+   "狠狠爱住"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "totally in love with it",
+   "vi": "mê luôn",
+   "th": "รักเลย",
+   "lo": "ຮັກເລີຍ",
+   "ja": "完全に惚れた",
+   "ko": "완전 반했어"
+  },
+  "plain": "非常喜欢",
+  "context": "",
+  "ex": [
+   {
+    "src": "这个小猫我一整个爱住了。",
+    "ref": {
+     "en": "I'm completely in love with this kitten."
+    }
+   },
+   {
+    "src": "这件裙子我爱住了。",
+    "ref": {
+     "en": "I'm obsessed with this dress."
+    }
+   },
+   {
+    "src": "这首歌狠狠爱住。",
+    "ref": {
+     "en": "I absolutely love this song."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-zundujiadu",
+  "src": "zh",
+  "forms": [
+   "尊嘟假嘟"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "for real?",
+   "vi": "thật hay đùa",
+   "th": "จริงหรอ",
+   "lo": "ແທ້ບໍ",
+   "ja": "マジで？",
+   "ko": "진짜야?"
+  },
+  "plain": "真的假的（可爱说法）",
+  "context": "",
+  "ex": [
+   {
+    "src": "你要请我吃饭，尊嘟假嘟？",
+    "ref": {
+     "en": "You're treating me to dinner, for real?"
+    }
+   },
+   {
+    "src": "尊嘟假嘟，他俩分手了？",
+    "ref": {
+     "en": "For real? They broke up?"
+    }
+   },
+   {
+    "src": "你别骗我，尊嘟假嘟？",
+    "ref": {
+     "en": "Don't lie to me, seriously?"
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-taikula",
+  "src": "zh",
+  "forms": [
+   "泰酷辣"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "so cool",
+   "vi": "ngầu quá",
+   "th": "เท่มาก",
+   "lo": "ເທ່ຫຼາຍ",
+   "ja": "かっこよすぎ",
+   "ko": "너무 멋져"
+  },
+  "plain": "太酷了",
+  "context": "",
+  "ex": [
+   {
+    "src": "你的新发型泰酷辣！",
+    "ref": {
+     "en": "Your new hairstyle is so cool!"
+    }
+   },
+   {
+    "src": "这个舞台泰酷辣。",
+    "ref": {
+     "en": "This performance is too cool."
+    }
+   },
+   {
+    "src": "你居然会滑板，泰酷辣！",
+    "ref": {
+     "en": "You can skateboard? That's awesome!"
+    }
+   }
+  ],
+  "asr": [
+   "太酷辣"
+  ]
+ },
+ {
+  "id": "zh-p2-babiq",
+  "src": "zh",
+  "forms": [
+   "芭比Q了",
+   "芭比q"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "I'm toast",
+   "vi": "toang rồi",
+   "th": "จบเห่",
+   "lo": "ຈົບເຫ່",
+   "ja": "終わった",
+   "ko": "망했다"
+  },
+  "plain": "完蛋了",
+  "context": "",
+  "ex": [
+   {
+    "src": "作业还没写，芭比Q了。",
+    "ref": {
+     "en": "Haven't done my homework, I'm toast."
+    }
+   },
+   {
+    "src": "钥匙锁车里了，芭比Q了。",
+    "ref": {
+     "en": "Locked the keys in the car, I'm done for."
+    }
+   },
+   {
+    "src": "明天考试，这下芭比Q了。",
+    "ref": {
+     "en": "Exam tomorrow, now I'm totally screwed."
+    }
+   }
+  ],
+  "asr": [
+   "巴比Q了"
+  ]
+ },
+ {
+  "id": "zh-p2-xiafanju",
+  "src": "zh",
+  "forms": [
+   "下饭剧",
+   "下饭视频"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "en": "show to watch while eating",
+   "vi": "phim xem khi ăn",
+   "th": "ซีรีส์ดูตอนกินข้าว",
+   "lo": "ຊີຣີສ໌ເບິ່ງຕອນກິນເຂົ້າ",
+   "ja": "ご飯のお供の番組",
+   "ko": "밥친구 영상"
+  },
+  "plain": "一边吃饭一边看的剧或视频",
+  "context": "",
+  "ex": [
+   {
+    "src": "推荐一部下饭剧呗。",
+    "ref": {
+     "en": "Recommend me a show to watch while I eat."
+    }
+   },
+   {
+    "src": "老友记是我的下饭剧。",
+    "ref": {
+     "en": "Friends is my go-to show while eating."
+    }
+   },
+   {
+    "src": "没有下饭视频我都吃不下饭。",
+    "ref": {
+     "en": "I can't even eat without a video to watch."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-zaoba",
+  "src": "zh",
+  "forms": [
+   "早八"
+  ],
+  "cat": "职场",
+  "tr": {
+   "en": "8 a.m. class or shift",
+   "vi": "ca 8 giờ sáng",
+   "th": "คาบแปดโมงเช้า",
+   "lo": "ຊົ່ວໂມງແປດໂມງເຊົ້າ",
+   "ja": "1限",
+   "ko": "아침 8시 수업"
+  },
+  "plain": "早上八点的课或上班",
+  "context": "早八(?!点|时|百)",
+  "ex": [
+   {
+    "src": "明天又是早八，起不来。",
+    "ref": {
+     "en": "Another 8 a.m. tomorrow, I can't get up."
+    }
+   },
+   {
+    "src": "我们这学期天天早八。",
+    "ref": {
+     "en": "We have 8 a.m. classes every day this semester."
+    }
+   },
+   {
+    "src": "早八人的痛谁懂啊。",
+    "ref": {
+     "en": "Who understands the pain of 8 a.m. people."
+    }
+   }
+  ],
+  "neg": [
+   "明天早八点在门口集合。"
+  ]
+ },
+ {
+  "id": "zh-p2-tingquan",
+  "src": "zh",
+  "forms": [
+   "听劝"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "open to advice",
+   "vi": "nghe lời khuyên",
+   "th": "รับฟังคำแนะนำ",
+   "lo": "ຮັບຟັງຄຳແນະນຳ",
+   "ja": "アドバイス聞きます",
+   "ko": "조언 수용"
+  },
+  "plain": "愿意听别人的建议",
+  "context": "",
+  "ex": [
+   {
+    "src": "我很听劝，你们说哪个好看？",
+    "ref": {
+     "en": "I'm open to advice, which one do you think looks better?"
+    }
+   },
+   {
+    "src": "听劝，我把头发留长了。",
+    "ref": {
+     "en": "Took everyone's advice and grew my hair out."
+    }
+   },
+   {
+    "src": "这个博主特别听劝，粉丝说啥就改啥。",
+    "ref": {
+     "en": "This blogger really listens, changes whatever the fans suggest."
+    }
+   }
+  ],
+  "exclude": "不听劝|不太听劝|听不进劝|没听劝",
+  "neg": [
+   "他就是不听劝，非要去。"
+  ]
+ },
+ {
+  "id": "zh-p2-tingquan-neg",
+  "src": "zh",
+  "forms": [
+   "不听劝",
+   "听不进劝"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "won't listen to advice",
+   "vi": "không chịu nghe lời khuyên",
+   "th": "ไม่ฟังคำเตือน",
+   "lo": "ບໍ່ຟັງຄຳເຕືອນ",
+   "ja": "人の忠告を聞かない",
+   "ko": "말을 안 듣다"
+  },
+  "plain": "不肯听别人的劝",
+  "context": "",
+  "ex": [
+   {
+    "src": "他就是不听劝，非要去。",
+    "ref": {
+     "en": "He just won't listen to advice, he insists on going."
+    }
+   },
+   {
+    "src": "说了多少遍都听不进劝。",
+    "ref": {
+     "en": "I've told him so many times, he won't listen."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-nanie",
+  "src": "zh",
+  "forms": [
+   "拿捏了",
+   "被拿捏",
+   "拿捏住"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "have it under control",
+   "vi": "nắm thóp",
+   "th": "กุมจุดอ่อน",
+   "lo": "ກຳຈຸດອ່ອນ",
+   "ja": "完全に掴んだ",
+   "ko": "꽉 잡았다"
+  },
+  "plain": "把对方控制住、搞定了",
+  "context": "",
+  "ex": [
+   {
+    "src": "他一撒娇，我就被拿捏了。",
+    "ref": {
+     "en": "Once he acts cute I'm totally under his thumb."
+    }
+   },
+   {
+    "src": "这道菜的味道被你拿捏了。",
+    "ref": {
+     "en": "You nailed the flavor of this dish."
+    }
+   },
+   {
+    "src": "老板的心思我已经拿捏住了。",
+    "ref": {
+     "en": "I've got the boss figured out."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "nailed it",
+    "got it under control"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-zhudayige",
+  "src": "zh",
+  "forms": [
+   "主打一个"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "all about",
+   "vi": "chủ yếu là",
+   "th": "เน้น",
+   "lo": "ເນັ້ນ",
+   "ja": "〜がテーマ",
+   "ko": "~가 포인트"
+  },
+  "plain": "主要就是",
+  "context": "",
+  "ex": [
+   {
+    "src": "我们这次旅游主打一个随性。",
+    "ref": {
+     "en": "This trip is all about going with the flow."
+    }
+   },
+   {
+    "src": "这家店主打一个便宜。",
+    "ref": {
+     "en": "This place is all about being cheap."
+    }
+   },
+   {
+    "src": "今天主打一个躺着不动。",
+    "ref": {
+     "en": "Today is all about lying around."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-yaoyaolingxian",
+  "src": "zh",
+  "forms": [
+   "遥遥领先"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "way ahead",
+   "vi": "bỏ xa",
+   "th": "นำโด่ง",
+   "lo": "ນຳໜ້າຫຼາຍ",
+   "ja": "はるかに先",
+   "ko": "압도적 1위"
+  },
+  "plain": "远远超过别人",
+  "context": "",
+  "ex": [
+   {
+    "src": "这个配置，遥遥领先。",
+    "ref": {
+     "en": "These specs are way ahead."
+    }
+   },
+   {
+    "src": "我们组的业绩遥遥领先。",
+    "ref": {
+     "en": "Our team's numbers are miles ahead."
+    }
+   },
+   {
+    "src": "他吃饭速度遥遥领先。",
+    "ref": {
+     "en": "He's way ahead in eating speed."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-yizhengge",
+  "src": "zh",
+  "forms": [
+   "一整个"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "totally",
+   "vi": "hoàn toàn",
+   "th": "แบบสุดๆ",
+   "lo": "ແບບສຸດໆ",
+   "ja": "完全に",
+   "ko": "완전"
+  },
+  "plain": "完全、整个人都",
+  "context": "一整个(?!月|年|星期|礼拜|下午|上午|晚上|夏天|冬天|蛋糕|西瓜|苹果|房间|学期|周末|暑假|寒假|假期|班|团队|公司|箱|瓶|盒|包|城市|村|家)",
+  "ex": [
+   {
+    "src": "看到他我一整个心动住了。",
+    "ref": {
+     "en": "I totally fell for him when I saw him."
+    }
+   },
+   {
+    "src": "这个剧我一整个哭死。",
+    "ref": {
+     "en": "I totally cried my eyes out at this show."
+    }
+   },
+   {
+    "src": "听完这个消息一整个无语。",
+    "ref": {
+     "en": "Totally speechless after hearing the news."
+    }
+   }
+  ],
+  "neg": [
+   "我一整个下午都在开会。",
+   "我一整个周末都在加班。"
+  ]
+ },
+ {
+  "id": "zh-p2-tianhuaban",
+  "src": "zh",
+  "forms": [
+   "天花板"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "the very best",
+   "vi": "đỉnh nhất",
+   "th": "ที่สุดของที่สุด",
+   "lo": "ດີທີ່ສຸດ",
+   "ja": "頂点",
+   "ko": "끝판왕"
+  },
+  "plain": "最高水平",
+  "context": "(颜值|演技|剧|界|圈|唱功|行业|心里的|中的)天花板|天花板级",
+  "ex": [
+   {
+    "src": "这部剧是国产剧天花板。",
+    "ref": {
+     "en": "This show is the best Chinese drama ever."
+    }
+   },
+   {
+    "src": "她的颜值是天花板级别的。",
+    "ref": {
+     "en": "Her looks are top tier."
+    }
+   },
+   {
+    "src": "这家火锅是我心里的天花板。",
+    "ref": {
+     "en": "This hotpot place is the best in my book."
+    }
+   }
+  ],
+  "neg": [
+   "天花板漏水了，得找人修。",
+   "如果你没事做，那就看你房间的天花板。"
+  ]
+ },
+ {
+  "id": "zh-p2-tianxuan",
+  "src": "zh",
+  "forms": [
+   "天选之子"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "the chosen one",
+   "vi": "người được chọn",
+   "th": "ผู้ถูกเลือก",
+   "lo": "ຜູ້ຖືກເລືອກ",
+   "ja": "選ばれし者",
+   "ko": "선택받은 자"
+  },
+  "plain": "被命运选中的人",
+  "context": "",
+  "ex": [
+   {
+    "src": "抽奖又中了，你是天选之子吧。",
+    "ref": {
+     "en": "You won the draw again, you must be the chosen one."
+    }
+   },
+   {
+    "src": "一百个人里就抽中你，天选之子。",
+    "ref": {
+     "en": "Out of a hundred people they picked you, chosen one."
+    }
+   },
+   {
+    "src": "这种好事都落你头上，天选之子啊。",
+    "ref": {
+     "en": "All the luck falls on you, chosen one."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-zhenxiang",
+  "src": "zh",
+  "forms": [
+   "真香"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "eating my words",
+   "vi": "nói trước bước không qua",
+   "th": "ตบหน้าตัวเอง",
+   "lo": "ຕົບໜ້າຕົວເອງ",
+   "ja": "手のひら返し",
+   "ko": "결국 인정"
+  },
+  "plain": "之前说不要后来真香打脸",
+  "context": "(定律|警告|现场|打脸|说好的|结果|还不是|真香了|又真香)",
+  "ex": [
+   {
+    "src": "说好不吃夜宵的，结果真香了。",
+    "ref": {
+     "en": "I said no midnight snacks, then ate my words."
+    }
+   },
+   {
+    "src": "他说不玩这个游戏，现在天天玩，真香定律。",
+    "ref": {
+     "en": "He said he'd never play this game, now he plays daily, classic flip-flop."
+    }
+   },
+   {
+    "src": "真香警告，这个手机用了就回不去了。",
+    "ref": {
+     "en": "Warning, you'll eat your words, once you use this phone you can't go back."
+    }
+   }
+  ],
+  "neg": [
+   "这锅汤真香啊。"
+  ]
+ },
+ {
+  "id": "zh-p2-dalian",
+  "src": "zh",
+  "forms": [
+   "打脸"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "proven wrong",
+   "vi": "bị vả mặt",
+   "th": "หน้าแตก",
+   "lo": "ໜ້າແຕກ",
+   "ja": "ブーメラン",
+   "ko": "망신당하다"
+  },
+  "plain": "说的话被事实推翻",
+  "context": "",
+  "ex": [
+   {
+    "src": "刚说完不会下雨，就被打脸了。",
+    "ref": {
+     "en": "Right after I said it wouldn't rain, I was proven wrong."
+    }
+   },
+   {
+    "src": "他天天吹牛，这下被打脸了吧。",
+    "ref": {
+     "en": "He brags all day, now he's been shown up."
+    }
+   },
+   {
+    "src": "这波打脸来得太快了。",
+    "ref": {
+     "en": "That backfired so fast."
+    }
+   }
+  ],
+  "exclude": "打人不打脸|别打脸|不打脸|巴掌|耳光|扇",
+  "neg": [
+   "打人不打脸，你过分了！"
+  ]
+ },
+ {
+  "id": "zh-p2-ningmengjing",
+  "src": "zh",
+  "forms": [
+   "柠檬精"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "jealous person",
+   "vi": "người ghen tị",
+   "th": "คนขี้อิจฉา",
+   "lo": "ຄົນອິດສາ",
+   "ja": "嫉妬魔",
+   "ko": "질투쟁이"
+  },
+  "plain": "爱嫉妒别人的人",
+  "context": "",
+  "ex": [
+   {
+    "src": "看到她男朋友那么好，我成柠檬精了。",
+    "ref": {
+     "en": "Seeing how great her boyfriend is, I'm green with envy."
+    }
+   },
+   {
+    "src": "你别当柠檬精了，自己也去努力。",
+    "ref": {
+     "en": "Stop being jealous and work hard yourself."
+    }
+   },
+   {
+    "src": "朋友圈全是旅游照，柠檬精上线。",
+    "ref": {
+     "en": "My feed is all travel photos, jealous mode on."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-wosuanle",
+  "src": "zh",
+  "forms": [
+   "我酸了",
+   "酸了酸了"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "I'm jealous",
+   "vi": "ghen tị ghê",
+   "th": "อิจฉาอะ",
+   "lo": "ອິດສາເດ",
+   "ja": "羨ましい",
+   "ko": "부럽다"
+  },
+  "plain": "我羡慕嫉妒了",
+  "context": "",
+  "ex": [
+   {
+    "src": "你又去日本了？我酸了。",
+    "ref": {
+     "en": "You went to Japan again? I'm jealous."
+    }
+   },
+   {
+    "src": "酸了酸了，你家狗都比我过得好。",
+    "ref": {
+     "en": "So jealous, even your dog lives better than me."
+    }
+   },
+   {
+    "src": "看你们秀恩爱，我酸了。",
+    "ref": {
+     "en": "Watching you two show off your love makes me jealous."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-yeqinghui",
+  "src": "zh",
+  "forms": [
+   "爷青回"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "my youth is back",
+   "vi": "thanh xuân quay lại",
+   "th": "ความทรงจำวัยเด็กกลับมา",
+   "lo": "ຄວາມຊົງຈຳຍາມໜຸ່ມກັບມາ",
+   "ja": "青春が蘇る",
+   "ko": "추억 소환"
+  },
+  "plain": "我的青春回来了",
+  "context": "",
+  "ex": [
+   {
+    "src": "周杰伦开演唱会了，爷青回！",
+    "ref": {
+     "en": "Jay Chou is touring, my youth is back!"
+    }
+   },
+   {
+    "src": "这个动画要出新版，爷青回。",
+    "ref": {
+     "en": "They're remaking this cartoon, total nostalgia."
+    }
+   },
+   {
+    "src": "听到这首歌，爷青回啊。",
+    "ref": {
+     "en": "Hearing this song brings my youth right back."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-yuanzhong",
+  "src": "zh",
+  "forms": [
+   "冤种",
+   "大冤种"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "sucker",
+   "vi": "người bị hớ",
+   "th": "คนซวย",
+   "lo": "ຄົນໂຊກຮ້າຍ",
+   "ja": "カモ",
+   "ko": "호구"
+  },
+  "plain": "吃了亏的倒霉蛋",
+  "context": "",
+  "ex": [
+   {
+    "src": "花三百买了个假货，我就是个大冤种。",
+    "ref": {
+     "en": "Paid three hundred for a fake, I'm such a sucker."
+    }
+   },
+   {
+    "src": "又是我请客，我是冤种吧。",
+    "ref": {
+     "en": "I'm treating again, I must be the sucker."
+    }
+   },
+   {
+    "src": "别当冤种，先问清楚价格。",
+    "ref": {
+     "en": "Don't be a sucker, ask the price first."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-xiaochou",
+  "src": "zh",
+  "forms": [
+   "小丑竟是我自己",
+   "我是小丑"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "the joke's on me",
+   "vi": "hóa ra mình là hề",
+   "th": "ตัวตลกคือเราเอง",
+   "lo": "ຕົວຕະຫຼົກແມ່ນເຮົາເອງ",
+   "ja": "ピエロは自分だった",
+   "ko": "광대는 나였어"
+  },
+  "plain": "原来可笑的是我",
+  "context": "",
+  "ex": [
+   {
+    "src": "我还以为他喜欢我，小丑竟是我自己。",
+    "ref": {
+     "en": "I thought he liked me, turns out the joke was on me."
+    }
+   },
+   {
+    "src": "认真准备了一晚上，结果取消了，我是小丑。",
+    "ref": {
+     "en": "Prepared all night and it got canceled, I'm the clown."
+    }
+   },
+   {
+    "src": "小丑竟是我自己，原来大家都知道了。",
+    "ref": {
+     "en": "The joke's on me, everyone already knew."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-ganliao",
+  "src": "zh",
+  "forms": [
+   "尬聊"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "awkward small talk",
+   "vi": "nói chuyện gượng gạo",
+   "th": "คุยแบบอึดอัด",
+   "lo": "ລົມແບບອຶດອັດ",
+   "ja": "気まずい会話",
+   "ko": "어색한 대화"
+  },
+  "plain": "没话找话、聊天很尴尬",
+  "context": "",
+  "ex": [
+   {
+    "src": "第一次见面全程尬聊。",
+    "ref": {
+     "en": "The whole first meeting was awkward small talk."
+    }
+   },
+   {
+    "src": "别尬聊了，直接说正事吧。",
+    "ref": {
+     "en": "Stop forcing the chat and get to the point."
+    }
+   },
+   {
+    "src": "跟领导坐电梯只能尬聊。",
+    "ref": {
+     "en": "Riding the elevator with the boss means awkward small talk."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-ganga",
+  "src": "zh",
+  "forms": [
+   "尴尬癌"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "cringe",
+   "vi": "ngại muốn độn thổ",
+   "th": "เขินจนอยากมุดดิน",
+   "lo": "ອາຍຈົນຢາກມຸດດິນ",
+   "ja": "共感性羞恥",
+   "ko": "오글거림"
+  },
+  "plain": "看着替别人尴尬得受不了",
+  "context": "",
+  "ex": [
+   {
+    "src": "这剧情我尴尬癌都犯了。",
+    "ref": {
+     "en": "This plot is making me cringe so hard."
+    }
+   },
+   {
+    "src": "看他唱歌，尴尬癌要犯了。",
+    "ref": {
+     "en": "Watching him sing gives me secondhand embarrassment."
+    }
+   },
+   {
+    "src": "尴尬癌晚期，看不下去了。",
+    "ref": {
+     "en": "Terminal cringe, I can't keep watching."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-naodong",
+  "src": "zh",
+  "forms": [
+   "脑洞"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "wild imagination",
+   "vi": "trí tưởng tượng",
+   "th": "จินตนาการบรรเจิด",
+   "lo": "ຈິນຕະນາການ",
+   "ja": "妄想力",
+   "ko": "상상력"
+  },
+  "plain": "想象力、奇思妙想",
+  "context": "",
+  "ex": [
+   {
+    "src": "你这脑洞也太大了。",
+    "ref": {
+     "en": "Your imagination is wild."
+    }
+   },
+   {
+    "src": "这个广告脑洞清奇。",
+    "ref": {
+     "en": "This ad is out of the box."
+    }
+   },
+   {
+    "src": "开个脑洞，如果猫会说话呢？",
+    "ref": {
+     "en": "Just imagine, what if cats could talk?"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "wild idea",
+    "creative idea"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-yinghe",
+  "src": "zh",
+  "forms": [
+   "硬核"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "hardcore",
+   "vi": "cực chất",
+   "th": "ฮาร์ดคอร์",
+   "lo": "ຮາດຄໍ",
+   "ja": "ガチ",
+   "ko": "하드코어"
+  },
+  "plain": "很厉害、很专业、很猛",
+  "context": "",
+  "ex": [
+   {
+    "src": "这个大爷七十岁还跑马拉松，太硬核了。",
+    "ref": {
+     "en": "This seventy-year-old still runs marathons, so hardcore."
+    }
+   },
+   {
+    "src": "硬核玩家才玩这个难度。",
+    "ref": {
+     "en": "Only hardcore gamers play on this difficulty."
+    }
+   },
+   {
+    "src": "她追星追得很硬核。",
+    "ref": {
+     "en": "She's a hardcore fan."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "intense",
+    "badass"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-qianfanggaoneng",
+  "src": "zh",
+  "forms": [
+   "前方高能",
+   "高能预警"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "brace yourself",
+   "vi": "chuẩn bị tinh thần",
+   "th": "เตรียมใจ",
+   "lo": "ກຽມໃຈ",
+   "ja": "この先注意",
+   "ko": "주의 요망"
+  },
+  "plain": "后面有精彩或吓人的内容",
+  "context": "",
+  "ex": [
+   {
+    "src": "前方高能，胆小的别看。",
+    "ref": {
+     "en": "Brace yourselves, the faint-hearted shouldn't watch."
+    }
+   },
+   {
+    "src": "高能预警，下一段笑死人。",
+    "ref": {
+     "en": "Heads up, the next part is hilarious."
+    }
+   },
+   {
+    "src": "看到这里前方高能。",
+    "ref": {
+     "en": "From here it gets intense."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-mingchangmian",
+  "src": "zh",
+  "forms": [
+   "名场面"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "en": "iconic scene",
+   "vi": "cảnh kinh điển",
+   "th": "ฉากในตำนาน",
+   "lo": "ສາກໃນຕຳນານ",
+   "ja": "名シーン",
+   "ko": "명장면"
+  },
+  "plain": "经典的、大家都记得的场面",
+  "context": "",
+  "ex": [
+   {
+    "src": "这是这部剧的名场面。",
+    "ref": {
+     "en": "This is the most iconic scene of the show."
+    }
+   },
+   {
+    "src": "他摔倒那一下成了名场面。",
+    "ref": {
+     "en": "His fall became an iconic moment."
+    }
+   },
+   {
+    "src": "年会上老板唱歌，名场面啊。",
+    "ref": {
+     "en": "The boss singing at the annual party, legendary moment."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-neiwei",
+  "src": "zh",
+  "forms": [
+   "内味",
+   "那味儿"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "that vibe",
+   "vi": "đúng chất",
+   "th": "ได้ฟีล",
+   "lo": "ໄດ້ຟີລ",
+   "ja": "あの感じ",
+   "ko": "그 느낌"
+  },
+  "plain": "那种感觉、特有的味道",
+  "context": "",
+  "ex": [
+   {
+    "src": "这装修一看就是有内味了。",
+    "ref": {
+     "en": "This decor totally has that vibe."
+    }
+   },
+   {
+    "src": "你这么一穿，那味儿就对了。",
+    "ref": {
+     "en": "Dressed like that, you've nailed the vibe."
+    }
+   },
+   {
+    "src": "有内味了，像极了我妈。",
+    "ref": {
+     "en": "That's the vibe, just like my mom."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "the right vibe",
+    "feels like it"
+   ]
+  },
+  "exclude": "(车|室|屋|口|体|店|房|厅|锅|箱|柜|罐|国|舱)内味",
+  "neg": [
+   "新车车内味道太大了。"
+  ]
+ },
+ {
+  "id": "zh-p2-dongdedoudong",
+  "src": "zh",
+  "forms": [
+   "懂的都懂"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "if you know you know",
+   "vi": "ai hiểu thì hiểu",
+   "th": "เข้าใจกันนะ",
+   "lo": "ເຂົ້າໃຈກັນເນາະ",
+   "ja": "分かる人には分かる",
+   "ko": "알 사람은 알지"
+  },
+  "plain": "不用多说，明白人自然明白",
+  "context": "",
+  "ex": [
+   {
+    "src": "为什么他离职了？懂的都懂。",
+    "ref": {
+     "en": "Why did he quit? If you know, you know."
+    }
+   },
+   {
+    "src": "这家店为啥便宜，懂的都懂。",
+    "ref": {
+     "en": "Why this shop is so cheap, you know why."
+    }
+   },
+   {
+    "src": "懂的都懂，我就不多说了。",
+    "ref": {
+     "en": "You get it, I won't say more."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-xisijikong",
+  "src": "zh",
+  "forms": [
+   "细思极恐"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "creepy the more you think about it",
+   "vi": "càng nghĩ càng sợ",
+   "th": "ยิ่งคิดยิ่งน่ากลัว",
+   "lo": "ຍິ່ງຄິດຍິ່ງໜ້າຢ້ານ",
+   "ja": "よく考えると怖い",
+   "ko": "생각할수록 소름"
+  },
+  "plain": "仔细想想很可怕",
+  "context": "",
+  "ex": [
+   {
+    "src": "他怎么知道我住哪，细思极恐。",
+    "ref": {
+     "en": "How does he know where I live, creepy the more I think about it."
+    }
+   },
+   {
+    "src": "这个结局细思极恐。",
+    "ref": {
+     "en": "This ending gets scarier the more you think."
+    }
+   },
+   {
+    "src": "细思极恐，手机好像在偷听我们。",
+    "ref": {
+     "en": "Creepy, it's like the phone is listening to us."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-renjianqingxing",
+  "src": "zh",
+  "forms": [
+   "人间清醒"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "clear-headed",
+   "vi": "tỉnh táo giữa đời",
+   "th": "คนตาสว่าง",
+   "lo": "ຄົນຕາສະຫວ່າງ",
+   "ja": "超冷静な人",
+   "ko": "현실 직시"
+  },
+  "plain": "看事情很清楚、不被迷惑",
+  "context": "",
+  "ex": [
+   {
+    "src": "她不追星不恋爱只搞钱，人间清醒。",
+    "ref": {
+     "en": "She doesn't chase idols or romance, just makes money, so clear-headed."
+    }
+   },
+   {
+    "src": "这番话太人间清醒了。",
+    "ref": {
+     "en": "That's such a level-headed take."
+    }
+   },
+   {
+    "src": "做个人间清醒的女孩。",
+    "ref": {
+     "en": "Be a clear-headed girl."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-renjianzhide",
+  "src": "zh",
+  "forms": [
+   "人间值得"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "life is worth it",
+   "vi": "đời vẫn đáng sống",
+   "th": "ชีวิตยังมีค่า",
+   "lo": "ຊີວິດຍັງມີຄ່າ",
+   "ja": "人生捨てたもんじゃない",
+   "ko": "살 만한 세상"
+  },
+  "plain": "生活还是美好的",
+  "context": "",
+  "ex": [
+   {
+    "src": "吃到这口蛋糕，觉得人间值得。",
+    "ref": {
+     "en": "One bite of this cake and life feels worth living."
+    }
+   },
+   {
+    "src": "陌生人帮了我一把，人间值得。",
+    "ref": {
+     "en": "A stranger helped me out, life is good after all."
+    }
+   },
+   {
+    "src": "看日落的时候，觉得人间值得。",
+    "ref": {
+     "en": "Watching the sunset, I feel life is worth it."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-yanhuoqi",
+  "src": "zh",
+  "forms": [
+   "烟火气"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "lively local vibe",
+   "vi": "hơi thở cuộc sống",
+   "th": "บรรยากาศชีวิตชาวบ้าน",
+   "lo": "ບັນຍາກາດຊີວິດຊາວບ້ານ",
+   "ja": "生活感",
+   "ko": "사람 사는 냄새"
+  },
+  "plain": "热闹的日常生活气息",
+  "context": "",
+  "ex": [
+   {
+    "src": "这条夜市很有烟火气。",
+    "ref": {
+     "en": "This night market has a real lively local feel."
+    }
+   },
+   {
+    "src": "我喜欢老街的烟火气。",
+    "ref": {
+     "en": "I love the down-to-earth vibe of the old streets."
+    }
+   },
+   {
+    "src": "城市的烟火气又回来了。",
+    "ref": {
+     "en": "The bustle of city life is back."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-zhiyuxi",
+  "src": "zh",
+  "forms": [
+   "治愈系"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "healing",
+   "vi": "chữa lành",
+   "th": "ฮีลใจ",
+   "lo": "ຮີລໃຈ",
+   "ja": "癒し系",
+   "ko": "힐링"
+  },
+  "plain": "让人心情变好的",
+  "context": "",
+  "ex": [
+   {
+    "src": "这部电影是治愈系的。",
+    "ref": {
+     "en": "This movie is the healing kind."
+    }
+   },
+   {
+    "src": "猫咪视频太治愈系了。",
+    "ref": {
+     "en": "Cat videos are so soothing."
+    }
+   },
+   {
+    "src": "她笑起来很治愈系。",
+    "ref": {
+     "en": "Her smile is so heartwarming."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-toubuzhubo",
+  "src": "zh",
+  "forms": [
+   "头部主播"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "en": "top streamer",
+   "vi": "streamer hàng đầu",
+   "th": "สตรีมเมอร์ระดับท็อป",
+   "lo": "ສະຕຣີມເມີລະດັບທັອບ",
+   "ja": "トップ配信者",
+   "ko": "톱 스트리머"
+  },
+  "plain": "最有名、卖得最多的主播",
+  "context": "",
+  "ex": [
+   {
+    "src": "头部主播一场直播能卖几个亿。",
+    "ref": {
+     "en": "A top streamer can sell hundreds of millions in one stream."
+    }
+   },
+   {
+    "src": "这个牌子请了头部主播带货。",
+    "ref": {
+     "en": "This brand hired a top streamer to sell its products."
+    }
+   },
+   {
+    "src": "头部主播的价格不一定最便宜。",
+    "ref": {
+     "en": "Top streamers' prices aren't always the cheapest."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-liuliangmingxing",
+  "src": "zh",
+  "forms": [
+   "流量明星"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "en": "hot celebrity with huge fanbase",
+   "vi": "ngôi sao lưu lượng",
+   "th": "ดาราขวัญใจโซเชียล",
+   "lo": "ດາລາຍອດນິຍົມໃນໂຊຊຽວ",
+   "ja": "人気アイドル",
+   "ko": "인기 아이돌 스타"
+  },
+  "plain": "粉丝多、热度高的明星",
+  "context": "",
+  "ex": [
+   {
+    "src": "这部剧全是流量明星，演技一般。",
+    "ref": {
+     "en": "This show is all hot idols, the acting is meh."
+    }
+   },
+   {
+    "src": "流量明星不一定能演好戏。",
+    "ref": {
+     "en": "Popular idols can't necessarily act."
+    }
+   },
+   {
+    "src": "请个流量明星代言很贵的。",
+    "ref": {
+     "en": "Hiring a hot celebrity for an endorsement is expensive."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-luzhuanfen",
+  "src": "zh",
+  "forms": [
+   "路转粉"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "en": "became a fan",
+   "vi": "từ người qua đường thành fan",
+   "th": "กลายเป็นแฟนคลับ",
+   "lo": "ກາຍເປັນແຟນຄລັບ",
+   "ja": "ファンになった",
+   "ko": "입덕"
+  },
+  "plain": "本来不关心后来成了粉丝",
+  "context": "",
+  "ex": [
+   {
+    "src": "看了他的综艺，我路转粉了。",
+    "ref": {
+     "en": "After watching his variety show, I became a fan."
+    }
+   },
+   {
+    "src": "这次采访让好多人路转粉。",
+    "ref": {
+     "en": "This interview won over a lot of people."
+    }
+   },
+   {
+    "src": "她演完这部剧，我直接路转粉。",
+    "ref": {
+     "en": "After this drama I'm officially her fan."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-fenzhuanhei",
+  "src": "zh",
+  "forms": [
+   "粉转黑"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "en": "went from fan to hater",
+   "vi": "từ fan thành anti",
+   "th": "จากแฟนกลายเป็นแอนตี้",
+   "lo": "ຈາກແຟນກາຍເປັນແອນຕີ້",
+   "ja": "アンチに転向",
+   "ko": "탈덕 후 안티"
+  },
+  "plain": "从粉丝变成讨厌他的人",
+  "context": "",
+  "ex": [
+   {
+    "src": "他做了那种事，我粉转黑了。",
+    "ref": {
+     "en": "After what he did, I went from fan to hater."
+    }
+   },
+   {
+    "src": "好多人因为这件事粉转黑。",
+    "ref": {
+     "en": "Lots of fans turned on him because of this."
+    }
+   },
+   {
+    "src": "别逼我粉转黑啊。",
+    "ref": {
+     "en": "Don't make me turn against you."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-baiyueguang",
+  "src": "zh",
+  "forms": [
+   "白月光"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "the one that got away",
+   "vi": "bạch nguyệt quang",
+   "th": "รักแรกที่ลืมไม่ลง",
+   "lo": "ຮັກທຳອິດທີ່ລືມບໍ່ລົງ",
+   "ja": "忘れられない初恋",
+   "ko": "첫사랑"
+  },
+  "plain": "心里一直忘不了的那个人",
+  "context": "",
+  "ex": [
+   {
+    "src": "她是他心里的白月光。",
+    "ref": {
+     "en": "She's the one that got away for him."
+    }
+   },
+   {
+    "src": "每个人都有个白月光吧。",
+    "ref": {
+     "en": "Everyone has that one person they never forget."
+    }
+   },
+   {
+    "src": "得不到的才是白月光。",
+    "ref": {
+     "en": "The one you can't have is always the one you idealize."
+    }
+   }
+  ],
+  "exclude": "窗|洒|照在|照进|夜色|地上",
+  "neg": [
+   "窗外洒进一片白月光。"
+  ]
+ },
+ {
+  "id": "zh-p2-yinanping",
+  "src": "zh",
+  "forms": [
+   "意难平"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "still not over it",
+   "vi": "tiếc nuối mãi",
+   "th": "ยังทำใจไม่ได้",
+   "lo": "ຍັງທຳໃຈບໍ່ໄດ້",
+   "ja": "やりきれない",
+   "ko": "여운이 남아"
+  },
+  "plain": "心里放不下、觉得遗憾",
+  "context": "",
+  "ex": [
+   {
+    "src": "这个结局真让人意难平。",
+    "ref": {
+     "en": "This ending leaves me so unsatisfied."
+    }
+   },
+   {
+    "src": "他俩最后没在一起，意难平啊。",
+    "ref": {
+     "en": "They didn't end up together, I still can't get over it."
+    }
+   },
+   {
+    "src": "想起那件事还是意难平。",
+    "ref": {
+     "en": "Thinking about it, I still have regrets."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-nuegou",
+  "src": "zh",
+  "forms": [
+   "虐狗"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "rubbing their love in singles' faces",
+   "vi": "phát cẩu lương",
+   "th": "อวดความหวานใส่คนโสด",
+   "lo": "ອວດຄວາມຫວານໃສ່ຄົນໂສດ",
+   "ja": "独り身に見せつける",
+   "ko": "염장 지르기"
+  },
+  "plain": "情侣秀恩爱刺激单身的人",
+  "context": "",
+  "ex": [
+   {
+    "src": "你们俩别在这虐狗了。",
+    "ref": {
+     "en": "You two stop rubbing it in for us singles."
+    }
+   },
+   {
+    "src": "情人节朋友圈全是虐狗的。",
+    "ref": {
+     "en": "Valentine's Day feeds are full of couples rubbing it in."
+    }
+   },
+   {
+    "src": "又被你们虐狗了。",
+    "ref": {
+     "en": "You're making us singles suffer again."
+    }
+   }
+  ],
+  "exclude": "虐待|流浪|小狗|狗狗|宠物|动物|报警|举报|被抓|残忍|打狗|视频曝光",
+  "neg": [
+   "小区有人虐狗，已经报警了。"
+  ]
+ },
+ {
+  "id": "zh-p2-chongfen",
+  "src": "zh",
+  "forms": [
+   "宠粉"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "en": "spoils fans",
+   "vi": "chiều fan",
+   "th": "ใจดีกับแฟนคลับ",
+   "lo": "ໃຈດີກັບແຟນຄລັບ",
+   "ja": "ファン思い",
+   "ko": "팬 서비스 최고"
+  },
+  "plain": "对粉丝很好",
+  "context": "",
+  "ex": [
+   {
+    "src": "他特别宠粉，每次都签名到最后。",
+    "ref": {
+     "en": "He really spoils his fans, signs autographs till the very end."
+    }
+   },
+   {
+    "src": "这个主播宠粉，经常发福利。",
+    "ref": {
+     "en": "This streamer treats fans well, always giving freebies."
+    }
+   },
+   {
+    "src": "宠粉的偶像谁不爱呢。",
+    "ref": {
+     "en": "Who doesn't love an idol who spoils fans."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-yingyuan",
+  "src": "zh",
+  "forms": [
+   "应援"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "en": "fan support",
+   "vi": "cổ vũ thần tượng",
+   "th": "เชียร์ศิลปิน",
+   "lo": "ເຊຍສິລະປິນ",
+   "ja": "応援活動",
+   "ko": "서포트"
+  },
+  "plain": "粉丝为偶像组织的支持活动",
+  "context": "",
+  "ex": [
+   {
+    "src": "粉丝给他买了大屏应援。",
+    "ref": {
+     "en": "Fans bought a billboard to support him."
+    }
+   },
+   {
+    "src": "演唱会的应援棒带了吗？",
+    "ref": {
+     "en": "Did you bring your lightstick for the concert?"
+    }
+   },
+   {
+    "src": "她们在机场搞应援。",
+    "ref": {
+     "en": "They're doing a fan support event at the airport."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "support",
+    "cheering"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-dabang",
+  "src": "zh",
+  "forms": [
+   "打榜"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "en": "streaming to boost the charts",
+   "vi": "cày view",
+   "th": "ปั่นชาร์ต",
+   "lo": "ປັ່ນຊາດ",
+   "ja": "ランキング応援",
+   "ko": "스밍"
+  },
+  "plain": "粉丝刷数据让偶像排名上升",
+  "context": "",
+  "ex": [
+   {
+    "src": "粉丝每天都在给新歌打榜。",
+    "ref": {
+     "en": "Fans stream the new song every day to boost the chart."
+    }
+   },
+   {
+    "src": "打榜太累了，手机都卡了。",
+    "ref": {
+     "en": "Chart boosting is exhausting, my phone is lagging."
+    }
+   },
+   {
+    "src": "帮我一起打榜好不好？",
+    "ref": {
+     "en": "Help me boost the charts, ok?"
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-kongping",
+  "src": "zh",
+  "forms": [
+   "控评"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "en": "flooding the comments",
+   "vi": "kiểm soát bình luận",
+   "th": "คุมคอมเมนต์",
+   "lo": "ຄຸມຄອມເມັນ",
+   "ja": "コメント操作",
+   "ko": "댓글 관리"
+  },
+  "plain": "粉丝在评论区刷好话压负面",
+  "context": "",
+  "ex": [
+   {
+    "src": "粉丝控评太厉害了，一条差评都看不到。",
+    "ref": {
+     "en": "Fans flood the comments so hard you can't see a single bad review."
+    }
+   },
+   {
+    "src": "赶紧去控评。",
+    "ref": {
+     "en": "Hurry and go flood the comments."
+    }
+   },
+   {
+    "src": "这条微博控评了吧。",
+    "ref": {
+     "en": "The comments on this post are obviously controlled."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-kedaole",
+  "src": "zh",
+  "forms": [
+   "磕到了",
+   "嗑到了"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "en": "shipping it hard",
+   "vi": "đẩy thuyền rồi",
+   "th": "ฟินคู่นี้",
+   "lo": "ຟິນຄູ່ນີ້",
+   "ja": "尊い",
+   "ko": "과몰입 중"
+  },
+  "plain": "觉得两个人很配很甜",
+  "context": "",
+  "ex": [
+   {
+    "src": "他俩对视那一下，我磕到了。",
+    "ref": {
+     "en": "The way they looked at each other, I'm shipping it."
+    }
+   },
+   {
+    "src": "这对太甜了，嗑到了嗑到了。",
+    "ref": {
+     "en": "This couple is so sweet, I totally ship it."
+    }
+   },
+   {
+    "src": "真的磕到了，求他们在一起。",
+    "ref": {
+     "en": "I ship it so hard, please get together."
+    }
+   }
+  ],
+  "exclude": "头|膝盖|腿|脚|手肘|手指|胳膊|桌|墙|门框|门上|地上|摔|疼|牙|下巴|额头|碰|流血|淤青",
+  "neg": [
+   "小心！你头磕到了没？"
+  ]
+ },
+ {
+  "id": "zh-p2-fatang",
+  "src": "zh",
+  "forms": [
+   "发糖"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "en": "sweet couple moments",
+   "vi": "phát đường",
+   "th": "ฉากหวาน",
+   "lo": "ສາກຫວານ",
+   "ja": "胸キュン供給",
+   "ko": "달달한 장면"
+  },
+  "plain": "剧里或CP给粉丝甜蜜的互动",
+  "context": "(CP|cp|官方|剧|作者|导演|狂|又|疯狂|编剧|今天|这集)发糖|发糖(了|啊|呢|吧)",
+  "ex": [
+   {
+    "src": "这集疯狂发糖。",
+    "ref": {
+     "en": "This episode is full of sweet couple moments."
+    }
+   },
+   {
+    "src": "官方又发糖了。",
+    "ref": {
+     "en": "The official account dropped more couple sweetness."
+    }
+   },
+   {
+    "src": "编剧终于发糖了，虐了十集。",
+    "ref": {
+     "en": "The writers finally gave us sweet moments after ten painful episodes."
+    }
+   }
+  ],
+  "neg": [
+   "小区门口有人结婚在发糖。"
+  ]
+ },
+ {
+  "id": "zh-p2-zhenghuo",
+  "src": "zh",
+  "forms": [
+   "整活",
+   "整个活"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "pull a stunt",
+   "vi": "làm trò",
+   "th": "ทำอะไรฮาๆ",
+   "lo": "ເຮັດຫຍັງມ່ວນໆ",
+   "ja": "ネタをやる",
+   "ko": "웃긴 짓 하다"
+  },
+  "plain": "搞出点有意思的花样",
+  "context": "",
+  "ex": [
+   {
+    "src": "年会上他又整活了。",
+    "ref": {
+     "en": "He pulled another stunt at the annual party."
+    }
+   },
+   {
+    "src": "今天整个活，给大家表演一下。",
+    "ref": {
+     "en": "Today I'll do a little bit for you all."
+    }
+   },
+   {
+    "src": "他特别会整活，直播间笑疯了。",
+    "ref": {
+     "en": "He's great at pulling stunts, the stream was cracking up."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "do something funny",
+    "stunt"
+   ]
+  },
+  "exclude": "整个?活(动|力|跃|着|泼|下来|儿干)|调整活",
+  "neg": [
+   "整个活动办得很成功。",
+   "我们需要调整活动时间。"
+  ]
+ },
+ {
+  "id": "zh-p2-huorengan",
+  "src": "zh",
+  "forms": [
+   "活人感"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "feels real",
+   "vi": "cảm giác người thật",
+   "th": "ความเป็นมนุษย์จริงๆ",
+   "lo": "ຄວາມເປັນຄົນແທ້ໆ",
+   "ja": "人間味",
+   "ko": "사람 냄새"
+  },
+  "plain": "真实、有人情味、不装",
+  "context": "",
+  "ex": [
+   {
+    "src": "这个明星很有活人感。",
+    "ref": {
+     "en": "This celebrity feels very real."
+    }
+   },
+   {
+    "src": "官方账号突然有了活人感。",
+    "ref": {
+     "en": "The official account suddenly sounds like a real person."
+    }
+   },
+   {
+    "src": "我喜欢他说话的活人感。",
+    "ref": {
+     "en": "I like how genuine he sounds."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-dunganli",
+  "src": "zh",
+  "forms": [
+   "钝感力"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "thick skin",
+   "vi": "sự vô tư",
+   "th": "ความไม่อ่อนไหวง่าย",
+   "lo": "ຄວາມບໍ່ອ່ອນໄຫວງ່າຍ",
+   "ja": "鈍感力",
+   "ko": "둔감력"
+  },
+  "plain": "不太敏感、不被小事影响的能力",
+  "context": "",
+  "ex": [
+   {
+    "src": "想过得开心得有点钝感力。",
+    "ref": {
+     "en": "To be happy you need a bit of thick skin."
+    }
+   },
+   {
+    "src": "她的钝感力很强，别人说什么都不在意。",
+    "ref": {
+     "en": "She's so thick-skinned, nothing people say bothers her."
+    }
+   },
+   {
+    "src": "我缺的就是钝感力。",
+    "ref": {
+     "en": "What I lack is the ability to let things roll off me."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-peidegan",
+  "src": "zh",
+  "forms": [
+   "配得感"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "sense of deserving",
+   "vi": "cảm giác xứng đáng",
+   "th": "ความรู้สึกว่าตัวเองคู่ควร",
+   "lo": "ຄວາມຮູ້ສຶກວ່າຕົວເອງສົມຄວນ",
+   "ja": "自己肯定感",
+   "ko": "자기 가치감"
+  },
+  "plain": "觉得自己值得拥有好东西",
+  "context": "",
+  "ex": [
+   {
+    "src": "你配得感太低了，对自己好点。",
+    "ref": {
+     "en": "You don't feel you deserve good things, be nicer to yourself."
+    }
+   },
+   {
+    "src": "提高配得感，想要就去争取。",
+    "ref": {
+     "en": "Believe you deserve it, go for what you want."
+    }
+   },
+   {
+    "src": "她配得感很高，从不委屈自己。",
+    "ref": {
+     "en": "She knows her worth and never sells herself short."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-bianjiegan",
+  "src": "zh",
+  "forms": [
+   "边界感"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "sense of boundaries",
+   "vi": "biết giữ ranh giới",
+   "th": "รู้ขอบเขต",
+   "lo": "ຮູ້ຂອບເຂດ",
+   "ja": "距離感",
+   "ko": "선 지키기"
+  },
+  "plain": "知道和别人保持合适距离",
+  "context": "",
+  "ex": [
+   {
+    "src": "他一点边界感都没有，老翻我手机。",
+    "ref": {
+     "en": "He has zero boundaries, always going through my phone."
+    }
+   },
+   {
+    "src": "同事之间要有边界感。",
+    "ref": {
+     "en": "Coworkers need to respect boundaries."
+    }
+   },
+   {
+    "src": "我喜欢有边界感的朋友。",
+    "ref": {
+     "en": "I like friends who respect boundaries."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-fenweigan",
+  "src": "zh",
+  "forms": [
+   "氛围感"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "vibe",
+   "vi": "vibe",
+   "th": "ฟีล",
+   "lo": "ຟີລ",
+   "ja": "雰囲気",
+   "ko": "분위기"
+  },
+  "plain": "整体给人的感觉、气氛",
+  "context": "",
+  "ex": [
+   {
+    "src": "这张照片氛围感很强。",
+    "ref": {
+     "en": "This photo has a great vibe."
+    }
+   },
+   {
+    "src": "这家咖啡馆好有氛围感。",
+    "ref": {
+     "en": "This café has such a vibe."
+    }
+   },
+   {
+    "src": "氛围感美女不一定五官很精致。",
+    "ref": {
+     "en": "A vibe beauty doesn't need perfect features."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "atmosphere",
+    "aesthetic"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-gaojigan",
+  "src": "zh",
+  "forms": [
+   "高级感"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "classy look",
+   "vi": "sang xịn",
+   "th": "ดูแพง",
+   "lo": "ເບິ່ງແພງ",
+   "ja": "高級感",
+   "ko": "고급스러움"
+  },
+  "plain": "看起来高档有品位",
+  "context": "",
+  "ex": [
+   {
+    "src": "这件大衣很有高级感。",
+    "ref": {
+     "en": "This coat looks really classy."
+    }
+   },
+   {
+    "src": "黑白配色显得高级感。",
+    "ref": {
+     "en": "Black and white looks high-end."
+    }
+   },
+   {
+    "src": "你这家装修太有高级感了。",
+    "ref": {
+     "en": "Your place's decor looks so luxe."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-shaoniangan",
+  "src": "zh",
+  "forms": [
+   "少年感"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "boyish charm",
+   "vi": "nét thiếu niên",
+   "th": "ความหนุ่มสดใส",
+   "lo": "ຄວາມໜຸ່ມສົດໃສ",
+   "ja": "少年っぽさ",
+   "ko": "소년미"
+  },
+  "plain": "像少年一样干净青春的感觉",
+  "context": "",
+  "ex": [
+   {
+    "src": "他三十多了还是很有少年感。",
+    "ref": {
+     "en": "He's over thirty and still has that boyish charm."
+    }
+   },
+   {
+    "src": "白T恤配牛仔裤很有少年感。",
+    "ref": {
+     "en": "A white tee and jeans looks really youthful."
+    }
+   },
+   {
+    "src": "少年感的男生谁不喜欢。",
+    "ref": {
+     "en": "Who doesn't like boys with youthful charm."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-posuigan",
+  "src": "zh",
+  "forms": [
+   "破碎感"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "fragile beauty",
+   "vi": "vẻ đẹp mong manh",
+   "th": "ความเปราะบาง",
+   "lo": "ຄວາມເປາະບາງ",
+   "ja": "儚さ",
+   "ko": "처연미"
+  },
+  "plain": "让人心疼的脆弱美感",
+  "context": "",
+  "ex": [
+   {
+    "src": "这个演员有种破碎感。",
+    "ref": {
+     "en": "This actor has a fragile kind of beauty."
+    }
+   },
+   {
+    "src": "这张照片拍出了破碎感。",
+    "ref": {
+     "en": "This photo captures a broken, delicate vibe."
+    }
+   },
+   {
+    "src": "破碎感的眼神好戳我。",
+    "ref": {
+     "en": "That fragile look in her eyes gets me."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-ershua",
+  "src": "zh",
+  "forms": [
+   "二刷"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "en": "watching it a second time",
+   "vi": "xem lần hai",
+   "th": "ดูรอบสอง",
+   "lo": "ເບິ່ງຮອບສອງ",
+   "ja": "2回目鑑賞",
+   "ko": "두 번째 관람"
+  },
+  "plain": "第二次看",
+  "context": "",
+  "ex": [
+   {
+    "src": "这部电影值得二刷。",
+    "ref": {
+     "en": "This movie is worth a rewatch."
+    }
+   },
+   {
+    "src": "二刷才发现好多细节。",
+    "ref": {
+     "en": "I noticed so many details on the second viewing."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-jutou",
+  "src": "zh",
+  "forms": [
+   "剧透"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "en": "spoiler",
+   "vi": "spoil",
+   "th": "สปอยล์",
+   "lo": "ສະປອຍ",
+   "ja": "ネタバレ",
+   "ko": "스포"
+  },
+  "plain": "提前说出剧情",
+  "context": "",
+  "ex": [
+   {
+    "src": "别剧透！我还没看。",
+    "ref": {
+     "en": "No spoilers! I haven't seen it."
+    }
+   },
+   {
+    "src": "他把结局剧透了，气死我了。",
+    "ref": {
+     "en": "He spoiled the ending, I'm so mad."
+    }
+   },
+   {
+    "src": "不剧透，你自己去看。",
+    "ref": {
+     "en": "No spoilers, go see for yourself."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-shuaju",
+  "src": "zh",
+  "forms": [
+   "刷剧"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "en": "binge-watch",
+   "vi": "cày phim",
+   "th": "ดูซีรีส์รวด",
+   "lo": "ເບິ່ງຊີຣີສ໌ຕໍ່ເນື່ອງ",
+   "ja": "一気見",
+   "ko": "정주행"
+  },
+  "plain": "一集接一集地看电视剧",
+  "context": "",
+  "ex": [
+   {
+    "src": "周末在家刷剧。",
+    "ref": {
+     "en": "Binge-watching at home this weekend."
+    }
+   },
+   {
+    "src": "昨晚刷剧刷到三点。",
+    "ref": {
+     "en": "I binge-watched till three last night."
+    }
+   },
+   {
+    "src": "你最近刷剧了吗？",
+    "ref": {
+     "en": "Been binge-watching anything lately?"
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-duanju",
+  "src": "zh",
+  "forms": [
+   "短剧"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "en": "short drama",
+   "vi": "phim ngắn",
+   "th": "ซีรีส์สั้น",
+   "lo": "ຊີຣີສ໌ສັ້ນ",
+   "ja": "ショートドラマ",
+   "ko": "숏폼 드라마"
+  },
+  "plain": "一集几分钟的短视频连续剧",
+  "context": "",
+  "ex": [
+   {
+    "src": "我妈天天看短剧。",
+    "ref": {
+     "en": "My mom watches short dramas every day."
+    }
+   },
+   {
+    "src": "这个短剧看到第十集要付费。",
+    "ref": {
+     "en": "This short drama makes you pay at episode ten."
+    }
+   },
+   {
+    "src": "现在拍短剧赚钱很快。",
+    "ref": {
+     "en": "Making short dramas makes money fast now."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "mini drama",
+    "micro drama",
+    "vertical drama"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-bazong",
+  "src": "zh",
+  "forms": [
+   "霸总"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "en": "domineering CEO",
+   "vi": "tổng tài bá đạo",
+   "th": "ประธานจอมเผด็จการ",
+   "lo": "ປະທານຈອມອຳນາດ",
+   "ja": "俺様社長",
+   "ko": "재벌 남주"
+  },
+  "plain": "霸道总裁，偶像剧里强势的有钱男主",
+  "context": "",
+  "ex": [
+   {
+    "src": "又是霸总爱上灰姑娘的剧情。",
+    "ref": {
+     "en": "Another plot where the domineering CEO falls for Cinderella."
+    }
+   },
+   {
+    "src": "他说话一股霸总味。",
+    "ref": {
+     "en": "He talks like a bossy CEO from a drama."
+    }
+   },
+   {
+    "src": "短剧里全是霸总。",
+    "ref": {
+     "en": "Short dramas are full of domineering CEOs."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-tianchong",
+  "src": "zh",
+  "forms": [
+   "甜宠剧",
+   "甜宠"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "en": "sweet romance drama",
+   "vi": "phim ngọt sủng",
+   "th": "ซีรีส์รักหวาน",
+   "lo": "ຊີຣີສ໌ຮັກຫວານ",
+   "ja": "甘々ドラマ",
+   "ko": "달달한 로맨스"
+  },
+  "plain": "没有虐只有甜的恋爱剧",
+  "context": "",
+  "ex": [
+   {
+    "src": "累了就看甜宠剧放松一下。",
+    "ref": {
+     "en": "When I'm tired I watch sweet romance dramas to relax."
+    }
+   },
+   {
+    "src": "这部甜宠一点都不虐。",
+    "ref": {
+     "en": "This sweet romance has zero angst."
+    }
+   },
+   {
+    "src": "甜宠剧看多了，对恋爱要求都变高了。",
+    "ref": {
+     "en": "Too many sweet romance dramas raise your standards for dating."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-shuangwen",
+  "src": "zh",
+  "forms": [
+   "爽文",
+   "爽剧"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "en": "feel-good revenge story",
+   "vi": "truyện sảng văn",
+   "th": "นิยายสะใจ",
+   "lo": "ນິຍາຍສະໃຈ",
+   "ja": "スカッと系",
+   "ko": "사이다 전개"
+  },
+  "plain": "主角一路逆袭让人看着痛快的小说或剧",
+  "context": "",
+  "ex": [
+   {
+    "src": "这是本爽文，主角一路开挂。",
+    "ref": {
+     "en": "It's a feel-good story, the hero wins at everything."
+    }
+   },
+   {
+    "src": "这种爽剧看着解压。",
+    "ref": {
+     "en": "Satisfying shows like this help me unwind."
+    }
+   },
+   {
+    "src": "爽文看多了脑子会变笨吗？",
+    "ref": {
+     "en": "Will reading too many power-fantasy novels rot my brain?"
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-danvzhu",
+  "src": "zh",
+  "forms": [
+   "大女主"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "en": "strong female lead",
+   "vi": "nữ chính mạnh mẽ",
+   "th": "นางเอกแกร่ง",
+   "lo": "ນາງເອກເຂັ້ມແຂງ",
+   "ja": "強いヒロイン",
+   "ko": "걸크러시 여주"
+  },
+  "plain": "女主角很强、靠自己的剧",
+  "context": "",
+  "ex": [
+   {
+    "src": "我喜欢看大女主戏。",
+    "ref": {
+     "en": "I like shows with strong female leads."
+    }
+   },
+   {
+    "src": "这部剧是标准的大女主剧本。",
+    "ref": {
+     "en": "This is a classic strong female lead story."
+    }
+   },
+   {
+    "src": "大女主不需要男主救。",
+    "ref": {
+     "en": "The strong heroine doesn't need the male lead to save her."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-maliesu",
+  "src": "zh",
+  "forms": [
+   "玛丽苏"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "en": "Mary Sue",
+   "vi": "Mary Sue",
+   "th": "แมรี่ซู",
+   "lo": "ແມຣີຊູ",
+   "ja": "メアリー・スー",
+   "ko": "메리 수"
+  },
+  "plain": "女主完美、人人都爱她的不现实剧情",
+  "context": "",
+  "ex": [
+   {
+    "src": "这剧情太玛丽苏了。",
+    "ref": {
+     "en": "This plot is way too Mary Sue."
+    }
+   },
+   {
+    "src": "玛丽苏小说我看不下去。",
+    "ref": {
+     "en": "I can't read Mary Sue novels."
+    }
+   },
+   {
+    "src": "所有男人都爱她，玛丽苏本苏。",
+    "ref": {
+     "en": "Every man loves her, the ultimate Mary Sue."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-gouxue",
+  "src": "zh",
+  "forms": [
+   "狗血"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "en": "melodramatic",
+   "vi": "drama cẩu huyết",
+   "th": "ดราม่าน้ำเน่า",
+   "lo": "ລະຄອນນ້ຳເນົ່າ",
+   "ja": "ドロドロ",
+   "ko": "막장"
+  },
+  "plain": "情节离奇夸张的",
+  "context": "",
+  "ex": [
+   {
+    "src": "这剧太狗血了，车祸失忆都有。",
+    "ref": {
+     "en": "This show is so melodramatic, car crashes and amnesia."
+    }
+   },
+   {
+    "src": "他们家的事比电视剧还狗血。",
+    "ref": {
+     "en": "Their family drama is wilder than a soap opera."
+    }
+   },
+   {
+    "src": "狗血但是好看。",
+    "ref": {
+     "en": "It's trashy but entertaining."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "soap-opera",
+    "over-the-top"
+   ]
+  },
+  "exclude": "黑狗血|狗血淋头|狗血喷头|驱邪|辟邪",
+  "neg": [
+   "他被老板骂得狗血淋头。"
+  ]
+ },
+ {
+  "id": "zh-p2-lanwei",
+  "src": "zh",
+  "forms": [
+   "烂尾"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "en": "botched ending",
+   "vi": "kết thúc dở tệ",
+   "th": "ตอนจบพัง",
+   "lo": "ຕອນຈົບພັງ",
+   "ja": "ひどい結末",
+   "ko": "용두사미"
+  },
+  "plain": "结尾很烂或没完成",
+  "context": "(剧|小说|电影|结局|故事|漫画|番|季|连载|作者)",
+  "ex": [
+   {
+    "src": "这部剧前面好看，结果烂尾了。",
+    "ref": {
+     "en": "The show started great but the ending flopped."
+    }
+   },
+   {
+    "src": "这个漫画作者又烂尾了，我再也不追了。",
+    "ref": {
+     "en": "This manga artist botched the ending again, I'm done following him."
+    }
+   },
+   {
+    "src": "这小说又烂尾了。",
+    "ref": {
+     "en": "This novel got a botched ending again."
+    }
+   }
+  ],
+  "neg": [
+   "那边有一栋烂尾楼，好几年没人管了。"
+  ]
+ },
+ {
+  "id": "zh-p2-beisu",
+  "src": "zh",
+  "forms": [
+   "开倍速",
+   "倍速看"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "en": "watch at higher speed",
+   "vi": "xem tốc độ nhanh",
+   "th": "ดูแบบเร่งความเร็ว",
+   "lo": "ເບິ່ງແບບເລັ່ງຄວາມໄວ",
+   "ja": "倍速視聴",
+   "ko": "배속 시청"
+  },
+  "plain": "加快播放速度看",
+  "context": "",
+  "ex": [
+   {
+    "src": "这剧太拖了，我开倍速看。",
+    "ref": {
+     "en": "This show drags, I watch it sped up."
+    }
+   },
+   {
+    "src": "我现在看什么都倍速看。",
+    "ref": {
+     "en": "I watch everything at double speed now."
+    }
+   },
+   {
+    "src": "开倍速才能追得完。",
+    "ref": {
+     "en": "Only by speeding it up can I finish it."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-guichu",
+  "src": "zh",
+  "forms": [
+   "鬼畜"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "meme remix video",
+   "vi": "video chế",
+   "th": "วิดีโอรีมิกซ์ล้อเลียน",
+   "lo": "ວິດີໂອລີມິກລໍ້ຫຼີ້ນ",
+   "ja": "MAD動画",
+   "ko": "병맛 리믹스"
+  },
+  "plain": "把视频剪辑重复配乐做成搞笑的",
+  "context": "",
+  "ex": [
+   {
+    "src": "他那句话被做成鬼畜视频了。",
+    "ref": {
+     "en": "That line of his got turned into a meme remix video."
+    }
+   },
+   {
+    "src": "B站的鬼畜区太好笑了。",
+    "ref": {
+     "en": "The meme remix section on Bilibili is hilarious."
+    }
+   },
+   {
+    "src": "这个鬼畜我看了十遍。",
+    "ref": {
+     "en": "I've watched this remix ten times."
+    }
+   }
+  ],
+  "exclude": "鬼畜(男|系|攻|属性|play)|调教|凌辱|变态|禽兽",
+  "neg": [
+   "他是个鬼畜系的男人，喜欢调教女人。"
+  ]
+ },
+ {
+  "id": "zh-p2-biaoqingbao",
+  "src": "zh",
+  "forms": [
+   "表情包"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "meme sticker",
+   "vi": "sticker",
+   "th": "สติกเกอร์",
+   "lo": "ສະຕິກເກີ",
+   "ja": "スタンプ",
+   "ko": "이모티콘"
+  },
+  "plain": "聊天用的搞笑图片",
+  "context": "",
+  "ex": [
+   {
+    "src": "你这个表情包哪来的？发我。",
+    "ref": {
+     "en": "Where'd you get that sticker? Send it to me."
+    }
+   },
+   {
+    "src": "他的照片被做成表情包了。",
+    "ref": {
+     "en": "His photo got turned into a meme."
+    }
+   },
+   {
+    "src": "我手机里存了几百个表情包。",
+    "ref": {
+     "en": "I've saved hundreds of stickers on my phone."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "sticker",
+    "meme"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-doutu",
+  "src": "zh",
+  "forms": [
+   "斗图"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "sticker battle",
+   "vi": "đấu sticker",
+   "th": "แข่งส่งสติกเกอร์",
+   "lo": "ແຂ່ງສົ່ງສະຕິກເກີ",
+   "ja": "スタンプ合戦",
+   "ko": "짤 배틀"
+  },
+  "plain": "聊天时互相发表情包比拼",
+  "context": "",
+  "ex": [
+   {
+    "src": "群里又开始斗图了。",
+    "ref": {
+     "en": "The group chat started a sticker battle again."
+    }
+   },
+   {
+    "src": "跟我斗图你输定了。",
+    "ref": {
+     "en": "You'll definitely lose a sticker war against me."
+    }
+   },
+   {
+    "src": "他们俩斗图斗了一晚上。",
+    "ref": {
+     "en": "Those two had a sticker battle all night."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-shuaping",
+  "src": "zh",
+  "forms": [
+   "刷屏"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "flooding everyone's feed",
+   "vi": "tràn ngập news feed",
+   "th": "ท่วมฟีด",
+   "lo": "ຖ້ວມຟີດ",
+   "ja": "タイムラインを埋め尽くす",
+   "ko": "도배"
+  },
+  "plain": "同一内容到处都是",
+  "context": "",
+  "ex": [
+   {
+    "src": "这个视频昨天刷屏了。",
+    "ref": {
+     "en": "This video was all over everyone's feed yesterday."
+    }
+   },
+   {
+    "src": "别在群里刷屏了。",
+    "ref": {
+     "en": "Stop spamming the group chat."
+    }
+   },
+   {
+    "src": "婚礼照片在朋友圈刷屏。",
+    "ref": {
+     "en": "Wedding photos are flooding my feed."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-reping",
+  "src": "zh",
+  "forms": [
+   "热评"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "top comment",
+   "vi": "bình luận hot",
+   "th": "คอมเมนต์ยอดฮิต",
+   "lo": "ຄອມເມັນຍອດນິຍົມ",
+   "ja": "人気コメント",
+   "ko": "베댓"
+  },
+  "plain": "点赞最多的评论",
+  "context": "",
+  "ex": [
+   {
+    "src": "热评比视频还好笑。",
+    "ref": {
+     "en": "The top comments are funnier than the video."
+    }
+   },
+   {
+    "src": "你去看第一条热评。",
+    "ref": {
+     "en": "Go read the top comment."
+    }
+   },
+   {
+    "src": "我的评论上热评了。",
+    "ref": {
+     "en": "My comment made it to the top."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-qiangshafa",
+  "src": "zh",
+  "forms": [
+   "抢沙发"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "first comment",
+   "vi": "tem",
+   "th": "เม้นต์แรก",
+   "lo": "ເມັນທຳອິດ",
+   "ja": "一番乗り",
+   "ko": "1등 댓글"
+  },
+  "plain": "抢着发第一条评论",
+  "context": "",
+  "ex": [
+   {
+    "src": "他一发视频我就去抢沙发。",
+    "ref": {
+     "en": "As soon as he posts I rush to be first to comment."
+    }
+   },
+   {
+    "src": "又没抢沙发，手太慢了。",
+    "ref": {
+     "en": "Missed the first comment again, too slow."
+    }
+   },
+   {
+    "src": "抢沙发！",
+    "ref": {
+     "en": "First!"
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-siwo",
+  "src": "zh",
+  "forms": [
+   "私我"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "DM me",
+   "vi": "nhắn riêng",
+   "th": "ทักแชท",
+   "lo": "ທັກແຊັດ",
+   "ja": "DMして",
+   "ko": "DM 줘"
+  },
+  "plain": "私信我",
+  "context": "",
+  "ex": [
+   {
+    "src": "想要链接的私我。",
+    "ref": {
+     "en": "DM me if you want the link."
+    }
+   },
+   {
+    "src": "有兴趣的私我。",
+    "ref": {
+     "en": "Message me privately if you're interested."
+    }
+   },
+   {
+    "src": "价格私我，评论区不说。",
+    "ref": {
+     "en": "DM me for the price, not in the comments."
+    }
+   }
+  ],
+  "exclude": "自私我|隐私我|无私我|公私",
+  "neg": [
+   "你这么自私我真受不了。"
+  ]
+ },
+ {
+  "id": "zh-p2-aite",
+  "src": "zh",
+  "forms": [
+   "艾特"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "tag",
+   "vi": "tag",
+   "th": "แท็ก",
+   "lo": "ແທັກ",
+   "ja": "メンション",
+   "ko": "태그"
+  },
+  "plain": "在网上提到某人@他",
+  "context": "",
+  "ex": [
+   {
+    "src": "你艾特我一下。",
+    "ref": {
+     "en": "Tag me."
+    }
+   },
+   {
+    "src": "他在群里艾特全体成员。",
+    "ref": {
+     "en": "He tagged everyone in the group."
+    }
+   },
+   {
+    "src": "艾特你男朋友来看。",
+    "ref": {
+     "en": "Tag your boyfriend to see this."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "mention",
+    "@"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-huguan",
+  "src": "zh",
+  "forms": [
+   "互关",
+   "互粉"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "follow each other",
+   "vi": "follow chéo",
+   "th": "ฟอลกัน",
+   "lo": "ຟອລກັນ",
+   "ja": "相互フォロー",
+   "ko": "맞팔"
+  },
+  "plain": "互相关注",
+  "context": "",
+  "ex": [
+   {
+    "src": "我们互关一下吧。",
+    "ref": {
+     "en": "Let's follow each other."
+    }
+   },
+   {
+    "src": "求互粉！",
+    "ref": {
+     "en": "Follow for follow!"
+    }
+   },
+   {
+    "src": "你们俩还互关着呢？",
+    "ref": {
+     "en": "You two still follow each other?"
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-quguan",
+  "src": "zh",
+  "forms": [
+   "取关"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "unfollow",
+   "vi": "bỏ theo dõi",
+   "th": "เลิกฟอล",
+   "lo": "ເຊົາຕິດຕາມ",
+   "ja": "フォロー解除",
+   "ko": "언팔"
+  },
+  "plain": "取消关注",
+  "context": "",
+  "ex": [
+   {
+    "src": "他发太多广告，我取关了。",
+    "ref": {
+     "en": "He posts too many ads, I unfollowed."
+    }
+   },
+   {
+    "src": "分手以后就取关了。",
+    "ref": {
+     "en": "Unfollowed after the breakup."
+    }
+   },
+   {
+    "src": "别取关我啊。",
+    "ref": {
+     "en": "Don't unfollow me."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-zhangfen",
+  "src": "zh",
+  "forms": [
+   "涨粉"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "gain followers",
+   "vi": "tăng follow",
+   "th": "ยอดฟอลเพิ่ม",
+   "lo": "ຍອດຟອລເພີ່ມ",
+   "ja": "フォロワー増加",
+   "ko": "팔로워 증가"
+  },
+  "plain": "关注的人变多",
+  "context": "",
+  "ex": [
+   {
+    "src": "这个视频让我涨粉一万。",
+    "ref": {
+     "en": "This video got me ten thousand new followers."
+    }
+   },
+   {
+    "src": "怎么才能快速涨粉？",
+    "ref": {
+     "en": "How do I gain followers fast?"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "gaining followers"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-daijiezou",
+  "src": "zh",
+  "forms": [
+   "带节奏"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "stir things up",
+   "vi": "dắt mũi dư luận",
+   "th": "ปั่นกระแส",
+   "lo": "ປັ່ນກະແສ",
+   "ja": "世論を煽る",
+   "ko": "여론 몰이"
+  },
+  "plain": "故意引导大家的看法",
+  "context": "",
+  "ex": [
+   {
+    "src": "别信他，他在带节奏。",
+    "ref": {
+     "en": "Don't believe him, he's stirring things up."
+    }
+   },
+   {
+    "src": "评论区有人带节奏。",
+    "ref": {
+     "en": "Someone's stirring the pot in the comments."
+    }
+   },
+   {
+    "src": "这种营销号最会带节奏了。",
+    "ref": {
+     "en": "These clickbait accounts love to steer opinion."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-shuijun",
+  "src": "zh",
+  "forms": [
+   "水军"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "paid trolls",
+   "vi": "đội quân like dạo",
+   "th": "หน้าม้า",
+   "lo": "ໜ້າມ້າ",
+   "ja": "サクラ",
+   "ko": "댓글 알바"
+  },
+  "plain": "花钱雇来刷评论的人",
+  "context": "",
+  "ex": [
+   {
+    "src": "这些好评都是水军刷的。",
+    "ref": {
+     "en": "These good reviews are all from paid trolls."
+    }
+   },
+   {
+    "src": "一看就是水军。",
+    "ref": {
+     "en": "Obviously paid commenters."
+    }
+   },
+   {
+    "src": "他们公司请了水军洗白。",
+    "ref": {
+     "en": "Their company hired paid posters to clean up its image."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "paid commenters",
+    "bot accounts"
+   ]
+  },
+  "exclude": "曹|东吴|吴军|蜀|战船|水师|舰|江东|赤壁|操练|都督|将军|士兵|攻打|渡江",
+  "neg": [
+   "曹操的水军在赤壁被火烧了。"
+  ]
+ },
+ {
+  "id": "zh-p2-xibai",
+  "src": "zh",
+  "forms": [
+   "洗白"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "whitewash",
+   "vi": "tẩy trắng",
+   "th": "ฟอกขาว",
+   "lo": "ຟອກຂາວ",
+   "ja": "イメージ回復",
+   "ko": "이미지 세탁"
+  },
+  "plain": "把坏名声变好",
+  "context": "",
+  "ex": [
+   {
+    "src": "他想洗白自己，没用的。",
+    "ref": {
+     "en": "He's trying to whitewash himself, it won't work."
+    }
+   },
+   {
+    "src": "这部剧把反派洗白了。",
+    "ref": {
+     "en": "This show whitewashed the villain."
+    }
+   },
+   {
+    "src": "花钱洗白也没人信。",
+    "ref": {
+     "en": "No one believes it even if you pay to clean up your image."
+    }
+   }
+  ],
+  "exclude": "衣服|床单|鞋|洗衣|漂白|T恤|袜|领口|洗得",
+  "neg": [
+   "这双白鞋终于洗白了。"
+  ]
+ },
+ {
+  "id": "zh-p2-shichui",
+  "src": "zh",
+  "forms": [
+   "实锤"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "hard evidence",
+   "vi": "bằng chứng thép",
+   "th": "หลักฐานมัดตัว",
+   "lo": "ຫຼັກຖານມັດຕົວ",
+   "ja": "決定的証拠",
+   "ko": "빼박 증거"
+  },
+  "plain": "确凿的证据",
+  "context": "",
+  "ex": [
+   {
+    "src": "有实锤吗？没有别乱说。",
+    "ref": {
+     "en": "Got hard proof? If not, don't spread rumors."
+    }
+   },
+   {
+    "src": "照片都出来了，实锤了。",
+    "ref": {
+     "en": "The photos are out, it's confirmed."
+    }
+   },
+   {
+    "src": "这下实锤他出轨了。",
+    "ref": {
+     "en": "Now it's proven he cheated."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-dagua",
+  "src": "zh",
+  "forms": [
+   "大瓜"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "big gossip",
+   "vi": "drama lớn",
+   "th": "เผือกร้อนชิ้นใหญ่",
+   "lo": "ຂ່າວລືໃຫຍ່",
+   "ja": "大スキャンダル",
+   "ko": "대박 가십"
+  },
+  "plain": "很劲爆的八卦",
+  "context": "",
+  "ex": [
+   {
+    "src": "今天有大瓜，你听说了吗？",
+    "ref": {
+     "en": "There's huge gossip today, did you hear?"
+    }
+   },
+   {
+    "src": "这个大瓜太震惊了。",
+    "ref": {
+     "en": "This scandal is shocking."
+    }
+   },
+   {
+    "src": "有大瓜赶紧分享一下。",
+    "ref": {
+     "en": "If there's big tea, spill it."
+    }
+   }
+  ],
+  "exclude": "甜|切开|斤|地里|瓜田|瓜地|熟了|挑|西瓜|冬瓜|南瓜|水果",
+  "neg": [
+   "老板，给我挑个大瓜，要甜的。"
+  ]
+ },
+ {
+  "id": "zh-p2-biaotidang",
+  "src": "zh",
+  "forms": [
+   "标题党"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "clickbait",
+   "vi": "giật tít",
+   "th": "พาดหัวล่อคลิก",
+   "lo": "ຫົວຂໍ້ລໍ່ຄລິກ",
+   "ja": "釣りタイトル",
+   "ko": "낚시 제목"
+  },
+  "plain": "标题夸张吸引点击的人或文章",
+  "context": "",
+  "ex": [
+   {
+    "src": "又是标题党，点进去啥都没有。",
+    "ref": {
+     "en": "Clickbait again, nothing inside."
+    }
+   },
+   {
+    "src": "这种标题党文章别转了。",
+    "ref": {
+     "en": "Don't share these clickbait articles."
+    }
+   },
+   {
+    "src": "标题党害人。",
+    "ref": {
+     "en": "Clickbait is a scam."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-yingxiaohao",
+  "src": "zh",
+  "forms": [
+   "营销号"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "clickbait account",
+   "vi": "tài khoản câu view",
+   "th": "เพจปั่นกระแส",
+   "lo": "ເພຈປັ່ນກະແສ",
+   "ja": "まとめアカウント",
+   "ko": "어그로 계정"
+  },
+  "plain": "为了流量乱发消息的账号",
+  "context": "",
+  "ex": [
+   {
+    "src": "营销号的话不能信。",
+    "ref": {
+     "en": "You can't trust what clickbait accounts say."
+    }
+   },
+   {
+    "src": "这都是营销号瞎编的。",
+    "ref": {
+     "en": "This is all made up by content-farm accounts."
+    }
+   },
+   {
+    "src": "营销号又在带节奏。",
+    "ref": {
+     "en": "The clickbait accounts are stirring things up again."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-fanche",
+  "src": "zh",
+  "forms": [
+   "翻车"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "epic fail",
+   "vi": "toang",
+   "th": "พัง",
+   "lo": "ພັງ",
+   "ja": "大失敗",
+   "ko": "대참사"
+  },
+  "plain": "搞砸了、出丑了",
+  "context": "(直播|现场|人设|化妆|做饭|唱歌|买家秀|大型|翻大车)",
+  "ex": [
+   {
+    "src": "他直播吃播翻车了。",
+    "ref": {
+     "en": "His live eating stream was an epic fail."
+    }
+   },
+   {
+    "src": "跟着视频做蛋糕，大型翻车现场。",
+    "ref": {
+     "en": "Baked a cake following the video, total disaster."
+    }
+   },
+   {
+    "src": "这次唱歌翻车了，破音了。",
+    "ref": {
+     "en": "He botched the song, his voice cracked."
+    }
+   }
+  ],
+  "neg": [
+   "前面有辆货车翻车了，路堵了。",
+   "高速上一辆大型货车翻车了。"
+  ],
+  "exclude": "货车|卡车|客车|大巴|轿车|司机|侧翻|伤亡|受伤|高速|公路|路段|车辆"
+ },
+ {
+  "id": "zh-p2-fengshen",
+  "src": "zh",
+  "forms": [
+   "封神"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "legendary",
+   "vi": "thành huyền thoại",
+   "th": "กลายเป็นตำนาน",
+   "lo": "ກາຍເປັນຕຳນານ",
+   "ja": "神回",
+   "ko": "레전드"
+  },
+  "plain": "表现好到成为经典",
+  "context": "(封神了|一战封神|直接封神|封神之作|封神级|这场|这部|演技)",
+  "ex": [
+   {
+    "src": "这一集直接封神。",
+    "ref": {
+     "en": "This episode is legendary."
+    }
+   },
+   {
+    "src": "他一战封神，全网都知道了。",
+    "ref": {
+     "en": "One game made him a legend, the whole internet knows."
+    }
+   },
+   {
+    "src": "这部电影是她的封神之作。",
+    "ref": {
+     "en": "This movie is her masterpiece."
+    }
+   }
+  ],
+  "neg": [
+   "你看过封神榜吗？",
+   "这部封神第一部你看了吗？"
+  ],
+  "exclude": "封神榜|封神演义|封神第|《封神|姜子牙|纣王"
+ },
+ {
+  "id": "zh-p2-xiaotouming",
+  "src": "zh",
+  "forms": [
+   "小透明"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "nobody",
+   "vi": "người vô hình",
+   "th": "คนไม่มีตัวตน",
+   "lo": "ຄົນບໍ່ມີຕົວຕົນ",
+   "ja": "空気キャラ",
+   "ko": "존재감 없는 사람"
+  },
+  "plain": "存在感很低、没人注意的人",
+  "context": "",
+  "ex": [
+   {
+    "src": "我在公司就是个小透明。",
+    "ref": {
+     "en": "I'm a nobody at work."
+    }
+   },
+   {
+    "src": "小透明也有春天。",
+    "ref": {
+     "en": "Even nobodies get their moment."
+    }
+   },
+   {
+    "src": "她以前是小透明，现在火了。",
+    "ref": {
+     "en": "She used to be unknown, now she's famous."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-suren",
+  "src": "zh",
+  "forms": [
+   "素人"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "en": "ordinary person",
+   "vi": "người thường",
+   "th": "คนธรรมดา",
+   "lo": "ຄົນທຳມະດາ",
+   "ja": "素人",
+   "ko": "일반인"
+  },
+  "plain": "普通人，非明星",
+  "context": "",
+  "ex": [
+   {
+    "src": "这节目请的都是素人。",
+    "ref": {
+     "en": "This show only has regular people."
+    }
+   },
+   {
+    "src": "素人改造前后差别好大。",
+    "ref": {
+     "en": "The makeover of the ordinary guest is a huge difference."
+    }
+   },
+   {
+    "src": "她是素人，没想到这么上镜。",
+    "ref": {
+     "en": "She's not a celebrity, but she's so photogenic."
+    }
+   }
+  ],
+  "nofix": true,
+  "ok": {
+   "en": [
+    "amateur",
+    "non-celebrity"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-yijiansanlian",
+  "src": "zh",
+  "forms": [
+   "一键三连"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "like, coin and save",
+   "vi": "like share lưu",
+   "th": "กดไลก์ แชร์ เซฟ",
+   "lo": "ກົດໄລ້ ແຊຣ໌ ເຊບ",
+   "ja": "いいね・投げ銭・お気に入り",
+   "ko": "좋아요 구독 알림"
+  },
+  "plain": "点赞投币收藏一起点",
+  "context": "",
+  "ex": [
+   {
+    "src": "喜欢的话一键三连哦。",
+    "ref": {
+     "en": "If you like it, smash like, coin and save."
+    }
+   },
+   {
+    "src": "这么好的视频必须一键三连。",
+    "ref": {
+     "en": "A video this good deserves likes, coins and saves."
+    }
+   },
+   {
+    "src": "求一键三连！",
+    "ref": {
+     "en": "Please like, coin and save!"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "like and subscribe"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-fafengwenxue",
+  "src": "zh",
+  "forms": [
+   "发疯文学"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "unhinged posting",
+   "vi": "văn phát điên",
+   "th": "โพสต์แบบเพี้ยนๆ",
+   "lo": "ໂພສແບບບ້າໆ",
+   "ja": "発狂文体",
+   "ko": "발광 글"
+  },
+  "plain": "故意用崩溃夸张的语气说话",
+  "context": "",
+  "ex": [
+   {
+    "src": "客服不理我，我用发疯文学给他回了。",
+    "ref": {
+     "en": "Customer service ignored me, so I replied in unhinged mode."
+    }
+   },
+   {
+    "src": "发疯文学好解压。",
+    "ref": {
+     "en": "Unhinged posting is so stress-relieving."
+    }
+   },
+   {
+    "src": "她朋友圈全是发疯文学。",
+    "ref": {
+     "en": "Her feed is all unhinged rants."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-feihuawenxue",
+  "src": "zh",
+  "forms": [
+   "废话文学"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "stating the obvious",
+   "vi": "văn nói thừa",
+   "th": "พูดน้ำท่วมทุ่ง",
+   "lo": "ເວົ້າແຕ່ເລື່ອງແນ່ນອນ",
+   "ja": "当たり前構文",
+   "ko": "당연한 말 대잔치"
+  },
+  "plain": "说了等于没说的话",
+  "context": "",
+  "ex": [
+   {
+    "src": "听君一席话如听一席话，废话文学。",
+    "ref": {
+     "en": "Hearing you talk is like hearing you talk, stating the obvious."
+    }
+   },
+   {
+    "src": "他开会全是废话文学。",
+    "ref": {
+     "en": "He spends meetings stating the obvious."
+    }
+   },
+   {
+    "src": "这是什么废话文学。",
+    "ref": {
+     "en": "What kind of pointless talk is this."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "pointless talk"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-liuliangmima",
+  "src": "zh",
+  "forms": [
+   "流量密码"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "secret to going viral",
+   "vi": "công thức hút view",
+   "th": "สูตรเรียกยอดวิว",
+   "lo": "ສູດເອີ້ນຍອດວິວ",
+   "ja": "バズる秘訣",
+   "ko": "떡상 공식"
+  },
+  "plain": "让内容火的诀窍",
+  "context": "",
+  "ex": [
+   {
+    "src": "猫狗视频就是流量密码。",
+    "ref": {
+     "en": "Cat and dog videos are the secret to going viral."
+    }
+   },
+   {
+    "src": "他找到流量密码了，条条爆。",
+    "ref": {
+     "en": "He cracked the code, every post blows up."
+    }
+   },
+   {
+    "src": "吵架视频是流量密码。",
+    "ref": {
+     "en": "Argument videos are a surefire way to get views."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-bianxian",
+  "src": "zh",
+  "forms": [
+   "变现"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "en": "monetize",
+   "vi": "kiếm tiền",
+   "th": "ทำเงิน",
+   "lo": "ຫາເງິນ",
+   "ja": "収益化",
+   "ko": "수익화"
+  },
+  "plain": "把流量或东西换成钱",
+  "context": "",
+  "ex": [
+   {
+    "src": "粉丝多了就能变现。",
+    "ref": {
+     "en": "With enough followers you can monetize."
+    }
+   },
+   {
+    "src": "这个账号怎么变现？",
+    "ref": {
+     "en": "How do you monetize this account?"
+    }
+   },
+   {
+    "src": "光有流量不会变现也没用。",
+    "ref": {
+     "en": "Traffic is useless if you can't make money from it."
+    }
+   }
+  ],
+  "exclude": "改变现|变现状|变现在"
+ },
+ {
+  "id": "zh-p2-qihao",
+  "src": "zh",
+  "forms": [
+   "起号"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "en": "grow a new account",
+   "vi": "xây kênh",
+   "th": "ปั้นบัญชีใหม่",
+   "lo": "ປັ້ນບັນຊີໃໝ່",
+   "ja": "アカウント育成",
+   "ko": "계정 키우기"
+  },
+  "plain": "把新账号做起来",
+  "context": "",
+  "ex": [
+   {
+    "src": "新账号起号最难。",
+    "ref": {
+     "en": "Getting a new account off the ground is the hardest."
+    }
+   },
+   {
+    "src": "他起号三个月就十万粉。",
+    "ref": {
+     "en": "He built his account to a hundred thousand followers in three months."
+    }
+   },
+   {
+    "src": "有没有起号的方法？",
+    "ref": {
+     "en": "Any tips for growing a new account?"
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-yanghao",
+  "src": "zh",
+  "forms": [
+   "养号"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "en": "warm up the account",
+   "vi": "nuôi nick",
+   "th": "เลี้ยงบัญชี",
+   "lo": "ລ້ຽງບັນຊີ",
+   "ja": "アカウントを温める",
+   "ko": "계정 키우기"
+  },
+  "plain": "新号先正常用一段时间让平台信任",
+  "context": "",
+  "ex": [
+   {
+    "src": "新号先养号再发视频。",
+    "ref": {
+     "en": "Warm up the new account before posting videos."
+    }
+   },
+   {
+    "src": "养号要每天刷一会儿。",
+    "ref": {
+     "en": "To warm up an account you scroll on it a bit every day."
+    }
+   },
+   {
+    "src": "我养号养了一个月。",
+    "ref": {
+     "en": "I spent a month warming up the account."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-xianliu",
+  "src": "zh",
+  "forms": [
+   "限流"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "en": "shadowbanned",
+   "vi": "bị bóp tương tác",
+   "th": "โดนจำกัดการมองเห็น",
+   "lo": "ຖືກຈຳກັດການເບິ່ງເຫັນ",
+   "ja": "シャドウバン",
+   "ko": "노출 제한"
+  },
+  "plain": "平台故意减少推荐",
+  "context": "",
+  "ex": [
+   {
+    "src": "我的视频被限流了，播放量好低。",
+    "ref": {
+     "en": "My video got shadowbanned, the views are so low."
+    }
+   },
+   {
+    "src": "发这种词会被限流。",
+    "ref": {
+     "en": "Using those words gets you throttled."
+    }
+   },
+   {
+    "src": "最近账号好像被限流了。",
+    "ref": {
+     "en": "My account seems to be shadowbanned lately."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "throttled",
+    "reach limited"
+   ]
+  },
+  "exclude": "限流量|地铁|车站|站点|景区|客流|人流|进站|入口|电流|限流阀|电路|节假日",
+  "neg": [
+   "早高峰地铁站限流，排了半小时。"
+  ]
+ },
+ {
+  "id": "zh-p2-fenghao",
+  "src": "zh",
+  "forms": [
+   "封号"
+  ],
+  "cat": "游戏",
+  "tr": {
+   "en": "account banned",
+   "vi": "bị khóa nick",
+   "th": "โดนแบนบัญชี",
+   "lo": "ຖືກແບນບັນຊີ",
+   "ja": "アカBAN",
+   "ko": "계정 정지"
+  },
+  "plain": "账号被平台禁用",
+  "context": "",
+  "ex": [
+   {
+    "src": "开挂会被封号的。",
+    "ref": {
+     "en": "Cheating will get your account banned."
+    }
+   },
+   {
+    "src": "他的抖音被封号了。",
+    "ref": {
+     "en": "His Douyin got banned."
+    }
+   },
+   {
+    "src": "封号七天，好无聊。",
+    "ref": {
+     "en": "Account banned for seven days, so boring."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "banned",
+    "get banned"
+   ]
+  },
+  "exclude": "皇上|皇帝|皇后|皇阿玛|妃|嫔|赐|册封|晋封|贵人|娘娘|王爷|爵|圣旨|陛下",
+  "neg": [
+   "皇上赐了她一个新的封号。"
+  ]
+ },
+ {
+  "id": "zh-p2-shuadan",
+  "src": "zh",
+  "forms": [
+   "刷单"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "en": "fake orders",
+   "vi": "đơn ảo",
+   "th": "ปั่นยอดขาย",
+   "lo": "ປັ່ນຍອດຂາຍ",
+   "ja": "やらせ注文",
+   "ko": "가짜 주문"
+  },
+  "plain": "用假订单刷销量好评",
+  "context": "",
+  "ex": [
+   {
+    "src": "这家店销量都是刷单刷出来的。",
+    "ref": {
+     "en": "This shop's sales are all fake orders."
+    }
+   },
+   {
+    "src": "网上刷单兼职都是骗子。",
+    "ref": {
+     "en": "Online fake-order side jobs are all scams."
+    }
+   },
+   {
+    "src": "刷单被抓到要罚的。",
+    "ref": {
+     "en": "If you're caught faking orders you get fined."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-haopingfanxian",
+  "src": "zh",
+  "forms": [
+   "好评返现"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "en": "cash back for 5-star reviews",
+   "vi": "đánh giá tốt hoàn tiền",
+   "th": "รีวิวดีรับเงินคืน",
+   "lo": "ລີວິວດີຮັບເງິນຄືນ",
+   "ja": "高評価で返金",
+   "ko": "리뷰 쓰면 캐시백"
+  },
+  "plain": "写好评返钱",
+  "context": "",
+  "ex": [
+   {
+    "src": "包裹里有张好评返现的卡。",
+    "ref": {
+     "en": "There's a card in the package offering cash back for a good review."
+    }
+   },
+   {
+    "src": "好评返现两块，我懒得写。",
+    "ref": {
+     "en": "Two yuan back for a good review, can't be bothered."
+    }
+   },
+   {
+    "src": "所以好评都是好评返现来的。",
+    "ref": {
+     "en": "So all the good reviews come from cash-back offers."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-maijiaxiu",
+  "src": "zh",
+  "forms": [
+   "买家秀"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "en": "customer photos",
+   "vi": "ảnh khách thật",
+   "th": "รูปจากลูกค้าจริง",
+   "lo": "ຮູບຈາກລູກຄ້າແທ້",
+   "ja": "購入者レビュー写真",
+   "ko": "실착 후기"
+  },
+  "plain": "买家自己拍的实物图",
+  "context": "",
+  "ex": [
+   {
+    "src": "买家秀和卖家秀差太多了。",
+    "ref": {
+     "en": "The customer photos look nothing like the seller's."
+    }
+   },
+   {
+    "src": "你看看买家秀再决定。",
+    "ref": {
+     "en": "Check the customer photos before deciding."
+    }
+   },
+   {
+    "src": "买家秀翻车现场。",
+    "ref": {
+     "en": "The customer photo is a total fail."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "buyer's show",
+    "real customer photo"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-zhibuqiepian",
+  "src": "zh",
+  "forms": [
+   "直播切片",
+   "切片视频"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "en": "stream clips",
+   "vi": "clip cắt từ livestream",
+   "th": "คลิปตัดจากไลฟ์",
+   "lo": "ຄລິບຕັດຈາກໄລຟ໌",
+   "ja": "切り抜き",
+   "ko": "클립 영상"
+  },
+  "plain": "从直播里剪出来的短视频",
+  "context": "",
+  "ex": [
+   {
+    "src": "他靠剪直播切片赚钱。",
+    "ref": {
+     "en": "He makes money editing clips from livestreams."
+    }
+   },
+   {
+    "src": "我只看切片视频，不看完整直播。",
+    "ref": {
+     "en": "I only watch clips, not the full stream."
+    }
+   },
+   {
+    "src": "这个直播切片播放量破百万了。",
+    "ref": {
+     "en": "This stream clip passed a million views."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-gongjuren",
+  "src": "zh",
+  "forms": [
+   "工具人"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "just being used",
+   "vi": "người bị lợi dụng",
+   "th": "คนที่ถูกใช้งาน",
+   "lo": "ຄົນທີ່ຖືກໃຊ້",
+   "ja": "都合のいい人",
+   "ko": "도구 취급당하는 사람"
+  },
+  "plain": "只被别人利用来办事的人",
+  "context": "",
+  "ex": [
+   {
+    "src": "他只是把我当工具人。",
+    "ref": {
+     "en": "He just treats me like a tool."
+    }
+   },
+   {
+    "src": "帮她搬家修电脑，我就是个工具人。",
+    "ref": {
+     "en": "Moving her stuff and fixing her computer, I'm just her errand boy."
+    }
+   },
+   {
+    "src": "别当工具人了，她不喜欢你。",
+    "ref": {
+     "en": "Stop being used, she doesn't like you."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "errand boy",
+    "doormat"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-juanwang",
+  "src": "zh",
+  "forms": [
+   "卷王"
+  ],
+  "cat": "职场",
+  "tr": {
+   "en": "overachiever",
+   "vi": "vua cày",
+   "th": "เจ้าแห่งการแข่งขัน",
+   "lo": "ເຈົ້າແຫ່ງການແຂ່ງຂັນ",
+   "ja": "頑張りすぎる人",
+   "ko": "경쟁 끝판왕"
+  },
+  "plain": "特别拼、逼得别人也得拼的人",
+  "context": "",
+  "ex": [
+   {
+    "src": "他是我们部门的卷王，天天加班到十点。",
+    "ref": {
+     "en": "He's the overachiever in our department, works till ten every night."
+    }
+   },
+   {
+    "src": "宿舍有个卷王，我压力好大。",
+    "ref": {
+     "en": "There's a try-hard in my dorm, I'm so stressed."
+    }
+   },
+   {
+    "src": "卷王又提前交作业了。",
+    "ref": {
+     "en": "The overachiever turned in the homework early again."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "try-hard"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-juanbudong",
+  "src": "zh",
+  "forms": [
+   "卷不动",
+   "卷不动了"
+  ],
+  "cat": "职场",
+  "tr": {
+   "en": "can't keep up the rat race",
+   "vi": "hết sức cày",
+   "th": "แข่งไม่ไหวแล้ว",
+   "lo": "ແຂ່ງບໍ່ໄຫວແລ້ວ",
+   "ja": "もう頑張れない",
+   "ko": "더는 못 버텨"
+  },
+  "plain": "没力气再拼了",
+  "context": "",
+  "ex": [
+   {
+    "src": "卷不动了，我想回老家。",
+    "ref": {
+     "en": "I can't keep up the rat race, I want to go back to my hometown."
+    }
+   },
+   {
+    "src": "大家都卷，我实在卷不动。",
+    "ref": {
+     "en": "Everyone's competing so hard, I just can't keep up."
+    }
+   },
+   {
+    "src": "三十岁了，卷不动了。",
+    "ref": {
+     "en": "I'm thirty, too tired to keep grinding."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-xiangshangguanli",
+  "src": "zh",
+  "forms": [
+   "向上管理"
+  ],
+  "cat": "职场",
+  "tr": {
+   "en": "managing up",
+   "vi": "quản lý ngược lên sếp",
+   "th": "บริหารเจ้านาย",
+   "lo": "ບໍລິຫານຫົວໜ້າ",
+   "ja": "上司マネジメント",
+   "ko": "상사 관리"
+  },
+  "plain": "主动跟领导沟通、管理领导预期",
+  "context": "",
+  "ex": [
+   {
+    "src": "做事要会向上管理。",
+    "ref": {
+     "en": "You need to know how to manage up."
+    }
+   },
+   {
+    "src": "向上管理不是拍马屁。",
+    "ref": {
+     "en": "Managing up isn't the same as sucking up."
+    }
+   },
+   {
+    "src": "她向上管理做得好，升得快。",
+    "ref": {
+     "en": "She's good at managing up, so she gets promoted fast."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-kelidu",
+  "src": "zh",
+  "forms": [
+   "颗粒度"
+  ],
+  "cat": "职场",
+  "tr": {
+   "en": "level of detail",
+   "vi": "mức độ chi tiết",
+   "th": "ความละเอียด",
+   "lo": "ຄວາມລະອຽດ",
+   "ja": "粒度",
+   "ko": "세부 수준"
+  },
+  "plain": "细致程度",
+  "context": "",
+  "ex": [
+   {
+    "src": "这个方案颗粒度不够，再细一点。",
+    "ref": {
+     "en": "This plan isn't detailed enough, go finer."
+    }
+   },
+   {
+    "src": "老板总说我们的颗粒度太粗。",
+    "ref": {
+     "en": "The boss always says our level of detail is too rough."
+    }
+   },
+   {
+    "src": "颗粒度对齐一下。",
+    "ref": {
+     "en": "Let's align on the level of detail."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-zhuashou",
+  "src": "zh",
+  "forms": [
+   "抓手"
+  ],
+  "cat": "职场",
+  "tr": {
+   "en": "lever",
+   "vi": "điểm bám",
+   "th": "จุดเริ่มต้นที่จับต้องได้",
+   "lo": "ຈຸດເລີ່ມຕົ້ນ",
+   "ja": "取っ掛かり",
+   "ko": "돌파구"
+  },
+  "plain": "做事的切入点",
+  "context": "(抓手(是|呢|在哪|吗|，)|找(个|到)?抓手|一个抓手|没有抓手|什么抓手|作为抓手)",
+  "ex": [
+   {
+    "src": "这个项目的抓手是什么？",
+    "ref": {
+     "en": "What's the lever for this project?"
+    }
+   },
+   {
+    "src": "我们得找个抓手推动销量。",
+    "ref": {
+     "en": "We need to find a lever to push sales."
+    }
+   },
+   {
+    "src": "没有抓手，工作很难开展。",
+    "ref": {
+     "en": "Without a starting point, the work is hard to get going."
+    }
+   }
+  ],
+  "neg": [
+   "公交车上的抓手要扶好。"
+  ]
+ },
+ {
+  "id": "zh-p2-funeng",
+  "src": "zh",
+  "forms": [
+   "赋能"
+  ],
+  "cat": "职场",
+  "tr": {
+   "en": "empower",
+   "vi": "trao quyền",
+   "th": "เสริมพลัง",
+   "lo": "ເສີມພະລັງ",
+   "ja": "エンパワー",
+   "ko": "역량 강화"
+  },
+  "plain": "帮助、给能力",
+  "context": "",
+  "ex": [
+   {
+    "src": "用AI赋能各行各业。",
+    "ref": {
+     "en": "Using AI to empower every industry."
+    }
+   },
+   {
+    "src": "领导开口就是赋能，听不懂。",
+    "ref": {
+     "en": "The boss says empower every other word, I don't get it."
+    }
+   },
+   {
+    "src": "这个工具能给销售团队赋能。",
+    "ref": {
+     "en": "This tool can empower the sales team."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-bihuan",
+  "src": "zh",
+  "forms": [
+   "闭环"
+  ],
+  "cat": "职场",
+  "tr": {
+   "en": "close the loop",
+   "vi": "khép vòng",
+   "th": "ปิดลูป",
+   "lo": "ປິດລູບ",
+   "ja": "クローズドループ",
+   "ko": "마무리"
+  },
+  "plain": "事情从头到尾做完有结果",
+  "context": "",
+  "ex": [
+   {
+    "src": "这件事要形成闭环。",
+    "ref": {
+     "en": "We need to close the loop on this."
+    }
+   },
+   {
+    "src": "问题解决了要闭环，告诉客户。",
+    "ref": {
+     "en": "Once fixed, close the loop and tell the client."
+    }
+   },
+   {
+    "src": "这个流程没闭环。",
+    "ref": {
+     "en": "This process doesn't close the loop."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "closed loop"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-dicengluoji",
+  "src": "zh",
+  "forms": [
+   "底层逻辑"
+  ],
+  "cat": "职场",
+  "tr": {
+   "en": "underlying logic",
+   "vi": "logic cốt lõi",
+   "th": "ตรรกะพื้นฐาน",
+   "lo": "ເຫດຜົນພື້ນຖານ",
+   "ja": "根本的なロジック",
+   "ko": "근본 논리"
+  },
+  "plain": "根本道理",
+  "context": "",
+  "ex": [
+   {
+    "src": "你得搞懂这个生意的底层逻辑。",
+    "ref": {
+     "en": "You have to understand the underlying logic of this business."
+    }
+   },
+   {
+    "src": "底层逻辑其实很简单。",
+    "ref": {
+     "en": "The underlying logic is actually simple."
+    }
+   },
+   {
+    "src": "他开会动不动就讲底层逻辑。",
+    "ref": {
+     "en": "He keeps talking about underlying logic in meetings."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-fupan",
+  "src": "zh",
+  "forms": [
+   "复盘"
+  ],
+  "cat": "职场",
+  "tr": {
+   "en": "post-mortem",
+   "vi": "rút kinh nghiệm",
+   "th": "ทบทวนงาน",
+   "lo": "ທົບທວນວຽກ",
+   "ja": "振り返り",
+   "ko": "복기"
+  },
+  "plain": "事后回头总结经验",
+  "context": "",
+  "ex": [
+   {
+    "src": "项目结束了，明天开会复盘。",
+    "ref": {
+     "en": "The project's done, we'll do a post-mortem tomorrow."
+    }
+   },
+   {
+    "src": "考完试我复盘了一下错题。",
+    "ref": {
+     "en": "After the exam I went over my mistakes."
+    }
+   },
+   {
+    "src": "复盘一下这次为什么失败。",
+    "ref": {
+     "en": "Let's review why it failed this time."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "debrief",
+    "review"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-tongdian",
+  "src": "zh",
+  "forms": [
+   "痛点"
+  ],
+  "cat": "职场",
+  "tr": {
+   "en": "pain point",
+   "vi": "nỗi đau khách hàng",
+   "th": "จุดเจ็บปวด",
+   "lo": "ບັນຫາຫຼັກ",
+   "ja": "ペインポイント",
+   "ko": "페인 포인트"
+  },
+  "plain": "用户最难受、最需要解决的问题",
+  "context": "",
+  "ex": [
+   {
+    "src": "这个产品解决了用户的痛点。",
+    "ref": {
+     "en": "This product solves the user's pain point."
+    }
+   },
+   {
+    "src": "找准痛点才能卖得好。",
+    "ref": {
+     "en": "You need to hit the pain point to sell well."
+    }
+   },
+   {
+    "src": "停车难是这里最大的痛点。",
+    "ref": {
+     "en": "Parking is the biggest pain point here."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-duiqi",
+  "src": "zh",
+  "forms": [
+   "对齐一下",
+   "拉齐"
+  ],
+  "cat": "职场",
+  "tr": {
+   "en": "get aligned",
+   "vi": "thống nhất",
+   "th": "ปรับให้ตรงกัน",
+   "lo": "ປັບໃຫ້ກົງກັນ",
+   "ja": "すり合わせ",
+   "ko": "싱크 맞추기"
+  },
+  "plain": "统一想法和信息",
+  "context": "",
+  "ex": [
+   {
+    "src": "我们开个会对齐一下。",
+    "ref": {
+     "en": "Let's have a meeting to get aligned."
+    }
+   },
+   {
+    "src": "先和产品拉齐需求。",
+    "ref": {
+     "en": "First get aligned with product on the requirements."
+    }
+   },
+   {
+    "src": "你们俩对齐一下再来找我。",
+    "ref": {
+     "en": "You two sync up first, then come to me."
+    }
+   }
+  ],
+  "exclude": "拉齐奥",
+  "neg": [
+   "今晚国米对阵拉齐奥。"
+  ]
+ },
+ {
+  "id": "zh-p2-saidao",
+  "src": "zh",
+  "forms": [
+   "赛道"
+  ],
+  "cat": "职场",
+  "tr": {
+   "en": "sector",
+   "vi": "lĩnh vực",
+   "th": "เซกเตอร์",
+   "lo": "ຂະແໜງ",
+   "ja": "分野",
+   "ko": "분야"
+  },
+  "plain": "行业领域",
+  "context": "(新赛道|好赛道|这个赛道|换赛道|赛道(很|太)|热门赛道|AI赛道|新能源赛道)",
+  "ex": [
+   {
+    "src": "他换赛道去做AI了。",
+    "ref": {
+     "en": "He switched sectors to do AI."
+    }
+   },
+   {
+    "src": "这个赛道太卷了。",
+    "ref": {
+     "en": "This sector is too competitive."
+    }
+   },
+   {
+    "src": "新能源赛道现在很火。",
+    "ref": {
+     "en": "The new energy sector is hot right now."
+    }
+   }
+  ],
+  "neg": [
+   "运动员在赛道上热身。"
+  ]
+ },
+ {
+  "id": "zh-p2-fengkou",
+  "src": "zh",
+  "forms": [
+   "风口"
+  ],
+  "cat": "职场",
+  "tr": {
+   "en": "the next big thing",
+   "vi": "làn sóng cơ hội",
+   "th": "กระแสบูม",
+   "lo": "ກະແສບູມ",
+   "ja": "ブーム",
+   "ko": "대세"
+  },
+  "plain": "发展机会大的行业或时机",
+  "context": "风口(上|期|行业|来了|过了|已|项目)|(站在|抓住|下一个|赶上|的)风口",
+  "ex": [
+   {
+    "src": "站在风口上，猪都能飞起来。",
+    "ref": {
+     "en": "Stand where the wind blows and even a pig can fly."
+    }
+   },
+   {
+    "src": "短视频的风口已经过了。",
+    "ref": {
+     "en": "The short-video boom is already over."
+    }
+   },
+   {
+    "src": "你觉得下一个风口是什么？",
+    "ref": {
+     "en": "What do you think the next big thing is?"
+    }
+   }
+  ],
+  "neg": [
+   "别坐在空调风口下面，容易感冒。",
+   "空调的风口正对着床，吹得我头疼。"
+  ],
+  "exclude": "空调|出风口|通风|暖气|吹|冷风|热风|排风"
+ },
+ {
+  "id": "zh-p2-jiangbenzengxiao",
+  "src": "zh",
+  "forms": [
+   "降本增效"
+  ],
+  "cat": "职场",
+  "tr": {
+   "en": "cut costs and boost efficiency",
+   "vi": "cắt giảm chi phí, tăng hiệu quả",
+   "th": "ลดต้นทุนเพิ่มประสิทธิภาพ",
+   "lo": "ຫຼຸດຕົ້ນທຶນເພີ່ມປະສິດທິພາບ",
+   "ja": "コスト削減と効率化",
+   "ko": "비용 절감과 효율화"
+  },
+  "plain": "省钱提效率（常指裁员）",
+  "context": "",
+  "ex": [
+   {
+    "src": "公司说要降本增效，下周要裁员。",
+    "ref": {
+     "en": "The company says it's cutting costs and boosting efficiency, layoffs next week."
+    }
+   },
+   {
+    "src": "降本增效，零食都没了。",
+    "ref": {
+     "en": "Cost cutting, even the free snacks are gone."
+    }
+   },
+   {
+    "src": "今年的关键词就是降本增效。",
+    "ref": {
+     "en": "This year's buzzword is cutting costs and boosting efficiency."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-siyu",
+  "src": "zh",
+  "forms": [
+   "私域"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "en": "private traffic",
+   "vi": "kênh khách riêng",
+   "th": "ฐานลูกค้าส่วนตัว",
+   "lo": "ຖານລູກຄ້າສ່ວນຕົວ",
+   "ja": "自社顧客チャネル",
+   "ko": "자체 고객 채널"
+  },
+  "plain": "自己微信群等能直接联系到的客户",
+  "context": "",
+  "ex": [
+   {
+    "src": "把客户拉到私域，复购高。",
+    "ref": {
+     "en": "Bring customers into your private channels, repurchase is higher."
+    }
+   },
+   {
+    "src": "私域流量怎么做？",
+    "ref": {
+     "en": "How do you build private traffic?"
+    }
+   },
+   {
+    "src": "做私域就是天天在群里卖货。",
+    "ref": {
+     "en": "Private traffic means selling in group chats every day."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-xiachenshichang",
+  "src": "zh",
+  "forms": [
+   "下沉市场"
+  ],
+  "cat": "职场",
+  "tr": {
+   "en": "lower-tier markets",
+   "vi": "thị trường tỉnh lẻ",
+   "th": "ตลาดต่างจังหวัด",
+   "lo": "ຕະຫຼາດຕ່າງແຂວງ",
+   "ja": "地方市場",
+   "ko": "지방 시장"
+  },
+  "plain": "三四线城市和农村市场",
+  "context": "",
+  "ex": [
+   {
+    "src": "拼多多就是靠下沉市场起来的。",
+    "ref": {
+     "en": "Pinduoduo rose on lower-tier markets."
+    }
+   },
+   {
+    "src": "下沉市场潜力很大。",
+    "ref": {
+     "en": "Smaller-city markets have big potential."
+    }
+   },
+   {
+    "src": "这个品牌主攻下沉市场。",
+    "ref": {
+     "en": "This brand mainly targets small towns."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-chuhai",
+  "src": "zh",
+  "forms": [
+   "出海"
+  ],
+  "cat": "职场",
+  "tr": {
+   "en": "going global",
+   "vi": "vươn ra nước ngoài",
+   "th": "บุกตลาดต่างประเทศ",
+   "lo": "ບຸກຕະຫຼາດຕ່າງປະເທດ",
+   "ja": "海外進出",
+   "ko": "해외 진출"
+  },
+  "plain": "国内企业去海外做生意",
+  "context": "(企业|品牌|公司|业务|市场|东南亚|海外|中东|产品|短剧|游戏|电商)出海|出海(做|业务|市场|东南亚|中东)",
+  "ex": [
+   {
+    "src": "现在好多国内品牌出海做生意。",
+    "ref": {
+     "en": "Lots of Chinese brands are going global now."
+    }
+   },
+   {
+    "src": "我们公司今年要出海东南亚。",
+    "ref": {
+     "en": "Our company is expanding to Southeast Asia this year."
+    }
+   },
+   {
+    "src": "短剧出海赚了不少钱。",
+    "ref": {
+     "en": "Short dramas going overseas made a lot of money."
+    }
+   }
+  ],
+  "neg": [
+   "明天风太大，渔船不能出海。",
+   "今晚我给你做出海鲜粥。"
+  ],
+  "exclude": "出海(鲜|参|报|关|带|蜇|椒)"
+ },
+ {
+  "id": "zh-p2-daxiaozhou",
+  "src": "zh",
+  "forms": [
+   "大小周"
+  ],
+  "cat": "职场",
+  "tr": {
+   "en": "alternating 5- and 6-day weeks",
+   "vi": "tuần làm 5 tuần làm 6",
+   "th": "ทำงานหกวันสลับห้าวัน",
+   "lo": "ເຮັດວຽກຫົກມື້ສະຫຼັບຫ້າມື້",
+   "ja": "隔週土曜出勤",
+   "ko": "격주 토요 근무"
+  },
+  "plain": "一周休两天、一周休一天轮流",
+  "context": "",
+  "ex": [
+   {
+    "src": "他们公司是大小周。",
+    "ref": {
+     "en": "His company does alternating six-day weeks."
+    }
+   },
+   {
+    "src": "大小周太累了，周末都没了。",
+    "ref": {
+     "en": "Alternating Saturdays are exhausting, no weekends."
+    }
+   },
+   {
+    "src": "终于取消大小周了。",
+    "ref": {
+     "en": "They finally scrapped the alternate Saturday shifts."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-zhengdunzhichang",
+  "src": "zh",
+  "forms": [
+   "整顿职场"
+  ],
+  "cat": "职场",
+  "tr": {
+   "en": "shaking up the workplace",
+   "vi": "chấn chỉnh công sở",
+   "th": "ปฏิรูปที่ทำงาน",
+   "lo": "ປະຕິຮູບບ່ອນເຮັດວຽກ",
+   "ja": "職場を正す",
+   "ko": "직장 개혁"
+  },
+  "plain": "年轻人不忍受不合理规定",
+  "context": "",
+  "ex": [
+   {
+    "src": "00后来整顿职场了。",
+    "ref": {
+     "en": "Gen Z is here to shake up the workplace."
+    }
+   },
+   {
+    "src": "她到点就走，整顿职场。",
+    "ref": {
+     "en": "She leaves right on time, shaking up the workplace."
+    }
+   },
+   {
+    "src": "整顿职场从拒绝无效加班开始。",
+    "ref": {
+     "en": "Shaking up the workplace starts with refusing pointless overtime."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-beibiye",
+  "src": "zh",
+  "forms": [
+   "被毕业"
+  ],
+  "cat": "职场",
+  "tr": {
+   "en": "got laid off",
+   "vi": "bị cho nghỉ việc",
+   "th": "โดนเลิกจ้าง",
+   "lo": "ຖືກເລີກຈ້າງ",
+   "ja": "クビになった",
+   "ko": "정리해고 당함"
+  },
+  "plain": "被公司裁员",
+  "context": "",
+  "ex": [
+   {
+    "src": "我上个月被毕业了。",
+    "ref": {
+     "en": "I got laid off last month."
+    }
+   },
+   {
+    "src": "公司说我被毕业了，其实就是裁员。",
+    "ref": {
+     "en": "The company says I graduated, it's really a layoff."
+    }
+   },
+   {
+    "src": "他被毕业了，正在找工作。",
+    "ref": {
+     "en": "He got let go and is job hunting."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-shechu",
+  "src": "zh",
+  "forms": [
+   "社畜"
+  ],
+  "cat": "职场",
+  "tr": {
+   "en": "corporate slave",
+   "vi": "nô lệ công sở",
+   "th": "มนุษย์เงินเดือน",
+   "lo": "ຂ້າທາດບໍລິສັດ",
+   "ja": "社畜",
+   "ko": "사축"
+  },
+  "plain": "被公司榨干的上班族",
+  "context": "",
+  "ex": [
+   {
+    "src": "做社畜太累了。",
+    "ref": {
+     "en": "Being a corporate drone is exhausting."
+    }
+   },
+   {
+    "src": "我们社畜哪有周末。",
+    "ref": {
+     "en": "We wage slaves don't get weekends."
+    }
+   },
+   {
+    "src": "又是社畜的一天。",
+    "ref": {
+     "en": "Another day as a corporate slave."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-banzhuan",
+  "src": "zh",
+  "forms": [
+   "搬砖"
+  ],
+  "cat": "职场",
+  "tr": {
+   "en": "grinding at work",
+   "vi": "cày cuốc",
+   "th": "ทำงานหนัก",
+   "lo": "ເຮັດວຽກໜັກ",
+   "ja": "社畜労働",
+   "ko": "노가다"
+  },
+  "plain": "辛苦上班",
+  "context": "(去|回去|继续|又|天天|该|在哪|还在|上班|打工)搬砖|搬砖(了|人|去|的日子|狗)",
+  "ex": [
+   {
+    "src": "明天又要去搬砖了。",
+    "ref": {
+     "en": "Back to the grind tomorrow."
+    }
+   },
+   {
+    "src": "天天搬砖，累死了。",
+    "ref": {
+     "en": "Grinding every day, I'm exhausted."
+    }
+   },
+   {
+    "src": "你在哪搬砖？",
+    "ref": {
+     "en": "Where do you work?"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "working",
+    "back to the grind"
+   ]
+  },
+  "neg": [
+   "工人们在工地上搬砖盖房子。"
+  ]
+ },
+ {
+  "id": "zh-p2-shangbanrushangfen",
+  "src": "zh",
+  "forms": [
+   "上班如上坟"
+  ],
+  "cat": "职场",
+  "tr": {
+   "en": "work feels like a funeral",
+   "vi": "đi làm như đi đưa tang",
+   "th": "ไปทำงานเหมือนไปงานศพ",
+   "lo": "ໄປເຮັດວຽກຄືໄປງານສົບ",
+   "ja": "出社は葬式気分",
+   "ko": "출근은 지옥"
+  },
+  "plain": "上班心情特别沉重",
+  "context": "",
+  "ex": [
+   {
+    "src": "周一早上，上班如上坟。",
+    "ref": {
+     "en": "Monday morning, going to work feels like going to a funeral."
+    }
+   },
+   {
+    "src": "看他那表情，上班如上坟。",
+    "ref": {
+     "en": "Look at his face, work is like a funeral."
+    }
+   },
+   {
+    "src": "下班如上天，上班如上坟。",
+    "ref": {
+     "en": "Leaving work is heaven, going is a funeral."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-manjiuye",
+  "src": "zh",
+  "forms": [
+   "慢就业"
+  ],
+  "cat": "职场",
+  "tr": {
+   "en": "taking time before job hunting",
+   "vi": "tìm việc chậm",
+   "th": "ชะลอการหางาน",
+   "lo": "ຊະລໍການຫາວຽກ",
+   "ja": "ゆっくり就職",
+   "ko": "천천히 취업"
+  },
+  "plain": "毕业后不急着找工作",
+  "context": "",
+  "ex": [
+   {
+    "src": "毕业了我打算慢就业，先旅游。",
+    "ref": {
+     "en": "After graduating I'll take my time finding a job, travel first."
+    }
+   },
+   {
+    "src": "现在慢就业的人越来越多。",
+    "ref": {
+     "en": "More and more people delay job hunting."
+    }
+   },
+   {
+    "src": "慢就业不是不就业。",
+    "ref": {
+     "en": "Taking it slow isn't the same as not working."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-quanzhierv",
+  "src": "zh",
+  "forms": [
+   "全职儿女"
+  ],
+  "cat": "职场",
+  "tr": {
+   "en": "full-time child",
+   "vi": "con cái toàn thời gian",
+   "th": "ลูกทำงานเต็มเวลาให้พ่อแม่",
+   "lo": "ລູກເຮັດວຽກເຕັມເວລາໃຫ້ພໍ່ແມ່",
+   "ja": "専業子ども",
+   "ko": "전업 자녀"
+  },
+  "plain": "在家照顾父母、父母发工资的子女",
+  "context": "",
+  "ex": [
+   {
+    "src": "她辞职回家当全职儿女了。",
+    "ref": {
+     "en": "She quit and went home to be a full-time child."
+    }
+   },
+   {
+    "src": "全职儿女每月拿父母工资。",
+    "ref": {
+     "en": "Full-time children get a monthly salary from their parents."
+    }
+   },
+   {
+    "src": "当全职儿女也挺累的。",
+    "ref": {
+     "en": "Being a full-time child is pretty tiring too."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-duanqin",
+  "src": "zh",
+  "forms": [
+   "断亲"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "cutting off relatives",
+   "vi": "cắt đứt họ hàng",
+   "th": "ตัดญาติ",
+   "lo": "ຕັດຍາດ",
+   "ja": "親戚付き合いを断つ",
+   "ko": "친척 손절"
+  },
+  "plain": "不跟亲戚来往",
+  "context": "",
+  "ex": [
+   {
+    "src": "现在很多年轻人断亲了。",
+    "ref": {
+     "en": "Lots of young people are cutting off their relatives."
+    }
+   },
+   {
+    "src": "过年不回去，我算是断亲了。",
+    "ref": {
+     "en": "Not going home for New Year, I've basically cut off my relatives."
+    }
+   },
+   {
+    "src": "断亲也是一种自我保护。",
+    "ref": {
+     "en": "Cutting off relatives can be self-protection."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-konghun",
+  "src": "zh",
+  "forms": [
+   "恐婚"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "afraid of marriage",
+   "vi": "sợ kết hôn",
+   "th": "กลัวการแต่งงาน",
+   "lo": "ຢ້ານການແຕ່ງງານ",
+   "ja": "結婚恐怖症",
+   "ko": "결혼 공포"
+  },
+  "plain": "害怕结婚",
+  "context": "",
+  "ex": [
+   {
+    "src": "看多了离婚的，我有点恐婚。",
+    "ref": {
+     "en": "Seeing so many divorces makes me afraid of marriage."
+    }
+   },
+   {
+    "src": "他不是不爱你，是恐婚。",
+    "ref": {
+     "en": "It's not that he doesn't love you, he's scared of marriage."
+    }
+   },
+   {
+    "src": "现在恐婚恐育的人很多。",
+    "ref": {
+     "en": "Many people now fear marriage and having kids."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-cuihun",
+  "src": "zh",
+  "forms": [
+   "催婚"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "pressure to get married",
+   "vi": "giục cưới",
+   "th": "เร่งให้แต่งงาน",
+   "lo": "ເລັ່ງໃຫ້ແຕ່ງງານ",
+   "ja": "結婚の催促",
+   "ko": "결혼 재촉"
+  },
+  "plain": "催着结婚",
+  "context": "",
+  "ex": [
+   {
+    "src": "过年回家又要被催婚了。",
+    "ref": {
+     "en": "Going home for New Year means getting nagged to marry again."
+    }
+   },
+   {
+    "src": "我妈天天催婚。",
+    "ref": {
+     "en": "My mom pushes me to get married every day."
+    }
+   },
+   {
+    "src": "怕被催婚，不敢回家。",
+    "ref": {
+     "en": "Afraid of marriage pressure, I don't dare go home."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-kongyijizhangshan",
+  "src": "zh",
+  "forms": [
+   "孔乙己的长衫"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "degree that won't let you take a humble job",
+   "vi": "tấm áo dài Khổng Ất Kỷ",
+   "th": "กับดักปริญญา",
+   "lo": "ກັບດັກປະລິນຍາ",
+   "ja": "学歴のプライド",
+   "ko": "학벌 체면"
+  },
+  "plain": "学历高放不下面子去做普通工作",
+  "context": "",
+  "ex": [
+   {
+    "src": "脱下孔乙己的长衫，去送外卖也没什么。",
+    "ref": {
+     "en": "Drop the graduate pride, delivering food is fine."
+    }
+   },
+   {
+    "src": "我脱不下孔乙己的长衫。",
+    "ref": {
+     "en": "I can't let go of my degree pride."
+    }
+   },
+   {
+    "src": "孔乙己的长衫困住了很多大学生。",
+    "ref": {
+     "en": "Degree pride traps a lot of college grads."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "graduate pride"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-xiaozhenzuotijia",
+  "src": "zh",
+  "forms": [
+   "小镇做题家"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "small-town exam grinder",
+   "vi": "học bá tỉnh lẻ",
+   "th": "เด็กต่างจังหวัดที่เก่งแต่สอบ",
+   "lo": "ເດັກຕ່າງແຂວງທີ່ເກັ່ງແຕ່ສອບເສັງ",
+   "ja": "地方出身の勉強秀才",
+   "ko": "시골 공부벌레"
+  },
+  "plain": "靠考试从小地方出来的学生",
+  "context": "",
+  "ex": [
+   {
+    "src": "我就是个小镇做题家，啥都不懂。",
+    "ref": {
+     "en": "I'm just a small-town exam grinder, I don't know anything."
+    }
+   },
+   {
+    "src": "小镇做题家到了大城市很迷茫。",
+    "ref": {
+     "en": "Small-town top students get lost in big cities."
+    }
+   },
+   {
+    "src": "别说自己是小镇做题家，你很厉害了。",
+    "ref": {
+     "en": "Don't call yourself a small-town test-taker, you're impressive."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-yuanshengjiating",
+  "src": "zh",
+  "forms": [
+   "原生家庭"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "family of origin",
+   "vi": "gia đình gốc",
+   "th": "ครอบครัวต้นกำเนิด",
+   "lo": "ຄອບຄົວຕົ້ນກຳເນີດ",
+   "ja": "生まれ育った家庭",
+   "ko": "원가정"
+  },
+  "plain": "从小长大的家庭及其影响",
+  "context": "",
+  "ex": [
+   {
+    "src": "他的性格受原生家庭影响很大。",
+    "ref": {
+     "en": "His personality is shaped a lot by his family background."
+    }
+   },
+   {
+    "src": "别什么都怪原生家庭。",
+    "ref": {
+     "en": "Don't blame everything on how you were raised."
+    }
+   },
+   {
+    "src": "原生家庭的伤害要很久才能好。",
+    "ref": {
+     "en": "Harm from your family of origin takes a long time to heal."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-taohaoxingrenge",
+  "src": "zh",
+  "forms": [
+   "讨好型人格"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "people-pleaser",
+   "vi": "người hay chiều lòng",
+   "th": "คนขี้เกรงใจ",
+   "lo": "ຄົນຂີ້ເກງໃຈ",
+   "ja": "八方美人",
+   "ko": "남 눈치 보는 성격"
+  },
+  "plain": "总想让别人满意、不会拒绝的性格",
+  "context": "",
+  "ex": [
+   {
+    "src": "我是讨好型人格，不会拒绝人。",
+    "ref": {
+     "en": "I'm a people-pleaser, I can't say no."
+    }
+   },
+   {
+    "src": "讨好型人格活得好累。",
+    "ref": {
+     "en": "People-pleasers live exhausting lives."
+    }
+   },
+   {
+    "src": "别那么讨好型人格，做你自己。",
+    "ref": {
+     "en": "Stop being such a people-pleaser, be yourself."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-mbti",
+  "src": "zh",
+  "forms": [
+   "MBTI"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "MBTI",
+   "vi": "MBTI",
+   "th": "MBTI",
+   "lo": "MBTI",
+   "ja": "MBTI",
+   "ko": "MBTI"
+  },
+  "plain": "性格类型测试",
+  "context": "",
+  "ex": [
+   {
+    "src": "你MBTI是什么？",
+    "ref": {
+     "en": "What's your MBTI?"
+    }
+   },
+   {
+    "src": "我们MBTI很合。",
+    "ref": {
+     "en": "Our MBTI types match well."
+    }
+   },
+   {
+    "src": "现在交朋友都要先问MBTI。",
+    "ref": {
+     "en": "Now people ask your MBTI before becoming friends."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-huixuanbiao",
+  "src": "zh",
+  "forms": [
+   "回旋镖"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "backfire",
+   "vi": "gậy ông đập lưng ông",
+   "th": "บูมเมอแรง",
+   "lo": "ບູມເມີແຣງ",
+   "ja": "ブーメラン",
+   "ko": "부메랑"
+  },
+  "plain": "自己说过做过的事反过来打到自己",
+  "context": "(回旋镖(打|扎|飞|来|回)|中了回旋镖|这回旋镖|的回旋镖|又是回旋镖)",
+  "ex": [
+   {
+    "src": "他当年骂别人的话，现在回旋镖打到自己身上了。",
+    "ref": {
+     "en": "What he said about others back then has come back to bite him."
+    }
+   },
+   {
+    "src": "这回旋镖来得真快。",
+    "ref": {
+     "en": "That backfired fast."
+    }
+   },
+   {
+    "src": "中了自己的回旋镖。",
+    "ref": {
+     "en": "Hit by his own boomerang."
+    }
+   }
+  ],
+  "neg": [
+   "小时候我玩过木头回旋镖。"
+  ]
+ },
+ {
+  "id": "zh-p2-jingshengudong",
+  "src": "zh",
+  "forms": [
+   "精神股东"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "emotional stakeholder",
+   "vi": "cổ đông tinh thần",
+   "th": "ผู้ถือหุ้นทางใจ",
+   "lo": "ຜູ້ຖືຫຸ້ນທາງໃຈ",
+   "ja": "心の株主",
+   "ko": "정신적 주주"
+  },
+  "plain": "很关心一家公司或品牌但没投钱的人",
+  "context": "",
+  "ex": [
+   {
+    "src": "作为精神股东，我很关心它的销量。",
+    "ref": {
+     "en": "As an emotional stakeholder, I care about its sales."
+    }
+   },
+   {
+    "src": "我是这家店的精神股东，天天来。",
+    "ref": {
+     "en": "I'm an honorary shareholder of this shop, here every day."
+    }
+   },
+   {
+    "src": "精神股东表示很满意。",
+    "ref": {
+     "en": "The emotional stakeholders are very satisfied."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-caotaibanzi",
+  "src": "zh",
+  "forms": [
+   "草台班子"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "amateur hour",
+   "vi": "gánh hát rong",
+   "th": "ทีมสมัครเล่น",
+   "lo": "ທີມສະໝັກຫຼີ້ນ",
+   "ja": "素人集団",
+   "ko": "오합지졸"
+  },
+  "plain": "很业余、临时凑起来的团队",
+  "context": "",
+  "ex": [
+   {
+    "src": "这公司就是个草台班子。",
+    "ref": {
+     "en": "This company is total amateur hour."
+    }
+   },
+   {
+    "src": "世界就是个草台班子。",
+    "ref": {
+     "en": "The whole world is just winging it."
+    }
+   },
+   {
+    "src": "活动办成这样，真是草台班子。",
+    "ref": {
+     "en": "An event run like this, what a bunch of amateurs."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-zhinan",
+  "src": "zh",
+  "forms": [
+   "直男",
+   "钢铁直男"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "clueless guy",
+   "vi": "trai thẳng đuột",
+   "th": "ผู้ชายไม่โรแมนติก",
+   "lo": "ຜູ້ຊາຍບໍ່ໂຣແມນຕິກ",
+   "ja": "女心が分からない男",
+   "ko": "눈치 없는 남자"
+  },
+  "plain": "不懂女生心思、不浪漫的男生",
+  "context": "",
+  "ex": [
+   {
+    "src": "送女朋友一箱洗发水，真是钢铁直男。",
+    "ref": {
+     "en": "Gave his girlfriend a box of shampoo, so clueless."
+    }
+   },
+   {
+    "src": "他直男审美，拍照全把我拍矮了。",
+    "ref": {
+     "en": "He has typical-guy taste, all his photos make me look short."
+    }
+   },
+   {
+    "src": "你别那么直男，哄哄她。",
+    "ref": {
+     "en": "Don't be so clueless, comfort her."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "clueless straight guy",
+    "unromantic guy"
+   ]
+  },
+  "exclude": "掰弯|弯了|同性恋|gay|基佬|异性恋|喜欢男人|性取向|是不是直男",
+  "neg": [
+   "直男也能被掰弯吗？"
+  ]
+ },
+ {
+  "id": "zh-p2-zhinv",
+  "src": "zh",
+  "forms": [
+   "直女"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "blunt girl",
+   "vi": "cô gái thẳng tính",
+   "th": "ผู้หญิงตรงๆ",
+   "lo": "ຜູ້ຍິງກົງໆ",
+   "ja": "鈍感女子",
+   "ko": "눈치 없는 여자"
+  },
+  "plain": "说话直接、不懂浪漫的女生",
+  "context": "",
+  "ex": [
+   {
+    "src": "她是个直女，暗示根本听不懂。",
+    "ref": {
+     "en": "She's so blunt she never picks up on hints."
+    }
+   },
+   {
+    "src": "直女聊天就是这么尬。",
+    "ref": {
+     "en": "Chatting with a no-nonsense girl is that awkward."
+    }
+   },
+   {
+    "src": "我太直女了，不会撒娇。",
+    "ref": {
+     "en": "I'm too straightforward, I can't act cute."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-xiaonaigou",
+  "src": "zh",
+  "forms": [
+   "小奶狗"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "sweet younger boyfriend",
+   "vi": "phi công trẻ đáng yêu",
+   "th": "หนุ่มน้อยน่ารัก",
+   "lo": "ໜຸ່ມນ້ອຍໜ້າຮັກ",
+   "ja": "年下ワンコ系",
+   "ko": "연하 강아지남"
+  },
+  "plain": "年纪小、黏人可爱的男朋友",
+  "context": "",
+  "ex": [
+   {
+    "src": "她找了个小奶狗男朋友。",
+    "ref": {
+     "en": "She found herself a sweet younger boyfriend."
+    }
+   },
+   {
+    "src": "小奶狗和小狼狗你选哪个？",
+    "ref": {
+     "en": "Puppy-type or wolf-type, which do you pick?"
+    }
+   },
+   {
+    "src": "他在你面前就是个小奶狗。",
+    "ref": {
+     "en": "Around you he's a total puppy."
+    }
+   }
+  ],
+  "exclude": "(只|条|窝|群)小奶狗|小奶狗(崽|仔)|狗粮|狗窝|汪汪|断奶|喂奶|(狗|母狗).{0,6}生",
+  "neg": [
+   "邻居家的狗生了一窝小奶狗。"
+  ]
+ },
+ {
+  "id": "zh-p2-yujie",
+  "src": "zh",
+  "forms": [
+   "御姐"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "confident mature woman",
+   "vi": "chị đại",
+   "th": "สาวมั่นสายเท่",
+   "lo": "ສາວໝັ້ນສາຍເທ່",
+   "ja": "お姉さん系",
+   "ko": "걸크러시 언니"
+  },
+  "plain": "成熟有气场的女人",
+  "context": "",
+  "ex": [
+   {
+    "src": "她是御姐风，气场很强。",
+    "ref": {
+     "en": "She has that confident mature-woman style, strong aura."
+    }
+   },
+   {
+    "src": "我喜欢御姐型的。",
+    "ref": {
+     "en": "I like the confident older-woman type."
+    }
+   },
+   {
+    "src": "今天打扮得好御姐。",
+    "ref": {
+     "en": "You look so boss-lady today."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-nanguimi",
+  "src": "zh",
+  "forms": [
+   "男闺蜜"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "guy best friend",
+   "vi": "bạn thân khác giới",
+   "th": "เพื่อนสนิทผู้ชาย",
+   "lo": "ໝູ່ສະໜິດຜູ້ຊາຍ",
+   "ja": "男友達",
+   "ko": "남사친"
+  },
+  "plain": "关系很好的男性朋友",
+  "context": "",
+  "ex": [
+   {
+    "src": "他是我男闺蜜，别多想。",
+    "ref": {
+     "en": "He's my guy best friend, don't overthink it."
+    }
+   },
+   {
+    "src": "你男朋友介意你有男闺蜜吗？",
+    "ref": {
+     "en": "Does your boyfriend mind you having a guy best friend?"
+    }
+   },
+   {
+    "src": "男闺蜜靠谱还是不靠谱？",
+    "ref": {
+     "en": "Are guy best friends trustworthy or not?"
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-suliaojiemei",
+  "src": "zh",
+  "forms": [
+   "塑料姐妹",
+   "塑料友情"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "fake friends",
+   "vi": "tình bạn giả tạo",
+   "th": "เพื่อนปลอม",
+   "lo": "ໝູ່ປອມ",
+   "ja": "うわべだけの友情",
+   "ko": "가짜 우정"
+  },
+  "plain": "表面很好其实不真心的友谊",
+  "context": "",
+  "ex": [
+   {
+    "src": "她们就是塑料姐妹，背后互相说坏话。",
+    "ref": {
+     "en": "They're fake friends, badmouthing each other behind their backs."
+    }
+   },
+   {
+    "src": "塑料友情经不起考验。",
+    "ref": {
+     "en": "Fake friendship can't stand a test."
+    }
+   },
+   {
+    "src": "别跟我搞塑料姐妹那一套。",
+    "ref": {
+     "en": "Don't give me that fake-friend act."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-lvchanv",
+  "src": "zh",
+  "forms": [
+   "绿茶女",
+   "绿茶味"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "manipulative girl",
+   "vi": "trà xanh",
+   "th": "ชาเขียว",
+   "lo": "ຊາຂຽວ",
+   "ja": "あざと女",
+   "ko": "여우"
+  },
+  "plain": "装纯装可怜勾引别人男朋友的女人",
+  "context": "",
+  "ex": [
+   {
+    "src": "她就是个绿茶女，见男的就装可怜。",
+    "ref": {
+     "en": "She's so manipulative, plays the victim with every guy."
+    }
+   },
+   {
+    "src": "别理那个绿茶女。",
+    "ref": {
+     "en": "Ignore that manipulative girl."
+    }
+   },
+   {
+    "src": "这话说得一股绿茶味。",
+    "ref": {
+     "en": "That line is so fake-innocent."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "pick-me girl"
+   ]
+  },
+  "exclude": "绿茶味(的)?(冰淇淋|饮料|奶茶|蛋糕|口香糖|牙膏|饼干|雪糕|道|冰棍|面包|酸奶|糖)|口味|好喝|好吃|茶叶|抹茶",
+  "neg": [
+   "我想要一个绿茶味的冰淇淋。"
+  ]
+ },
+ {
+  "id": "zh-p2-bailianhua",
+  "src": "zh",
+  "forms": [
+   "白莲花"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "fake innocent",
+   "vi": "bạch liên hoa",
+   "th": "นางเอกจอมปลอม",
+   "lo": "ນາງເອກຈອມປອມ",
+   "ja": "ぶりっ子",
+   "ko": "청순한 척"
+  },
+  "plain": "表面纯洁善良其实有心机的人",
+  "context": "",
+  "ex": [
+   {
+    "src": "剧里那个白莲花太气人了。",
+    "ref": {
+     "en": "The fake-innocent character in that show is infuriating."
+    }
+   },
+   {
+    "src": "别装白莲花了。",
+    "ref": {
+     "en": "Stop playing innocent."
+    }
+   },
+   {
+    "src": "她看着像白莲花，其实很有心机。",
+    "ref": {
+     "en": "She seems pure but she's actually scheming."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-shuangbiao",
+  "src": "zh",
+  "forms": [
+   "双标"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "double standard",
+   "vi": "tiêu chuẩn kép",
+   "th": "สองมาตรฐาน",
+   "lo": "ສອງມາດຕະຖານ",
+   "ja": "ダブスタ",
+   "ko": "내로남불"
+  },
+  "plain": "对别人和自己用不同标准",
+  "context": "",
+  "ex": [
+   {
+    "src": "你这也太双标了吧。",
+    "ref": {
+     "en": "That's such a double standard."
+    }
+   },
+   {
+    "src": "他自己迟到没事，别人迟到就骂，双标。",
+    "ref": {
+     "en": "He's fine being late but yells at others, hypocrite."
+    }
+   },
+   {
+    "src": "双标狗！",
+    "ref": {
+     "en": "Hypocrite!"
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-diewei",
+  "src": "zh",
+  "forms": [
+   "爹味"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "condescending",
+   "vi": "giọng dạy đời",
+   "th": "พูดแบบสั่งสอน",
+   "lo": "ເວົ້າແບບສັ່ງສອນ",
+   "ja": "上から目線",
+   "ko": "꼰대 같은"
+  },
+  "plain": "像长辈一样爱说教、居高临下",
+  "context": "",
+  "ex": [
+   {
+    "src": "他说话好爹味，老教育人。",
+    "ref": {
+     "en": "He's so condescending, always lecturing people."
+    }
+   },
+   {
+    "src": "别那么爹味。",
+    "ref": {
+     "en": "Don't be so preachy."
+    }
+   },
+   {
+    "src": "这段话爹味太重了。",
+    "ref": {
+     "en": "This message reeks of condescension."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-puxin",
+  "src": "zh",
+  "forms": [
+   "普信男",
+   "普信"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "mediocre but overconfident guy",
+   "vi": "đàn ông bình thường mà tự tin",
+   "th": "ผู้ชายธรรมดาแต่มั่นหน้า",
+   "lo": "ຜູ້ຊາຍທຳມະດາແຕ່ໝັ້ນໜ້າ",
+   "ja": "根拠のない自信男",
+   "ko": "자뻑남"
+  },
+  "plain": "长得普通却很自信的男人",
+  "context": "",
+  "ex": [
+   {
+    "src": "那个普信男觉得全公司女生都喜欢他。",
+    "ref": {
+     "en": "That mediocre guy thinks every girl at work likes him."
+    }
+   },
+   {
+    "src": "为什么他那么普信？",
+    "ref": {
+     "en": "Why is he so confident for no reason?"
+    }
+   },
+   {
+    "src": "相亲遇到个普信男，尴尬。",
+    "ref": {
+     "en": "Met a mediocre but cocky guy on a blind date, awkward."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-younirennan",
+  "src": "zh",
+  "forms": [
+   "油腻男",
+   "油腻"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "sleazy",
+   "vi": "sến súa, dê xồm",
+   "th": "เลี่ยน",
+   "lo": "ເລ່ຍນ",
+   "ja": "脂ぎったおじさん",
+   "ko": "느끼한"
+  },
+  "plain": "说话做事让人反感、自以为是的中年男",
+  "context": "(油腻男|油腻大叔|油腻的中年|中年油腻|油腻感|说话(好|很|太)?油腻)",
+  "ex": [
+   {
+    "src": "那个油腻大叔一直盯着我看。",
+    "ref": {
+     "en": "That sleazy middle-aged guy kept staring at me."
+    }
+   },
+   {
+    "src": "他说话好油腻啊。",
+    "ref": {
+     "en": "The way he talks is so sleazy."
+    }
+   },
+   {
+    "src": "别做油腻的中年男人。",
+    "ref": {
+     "en": "Don't be a sleazy middle-aged man."
+    }
+   }
+  ],
+  "neg": [
+   "这道菜太油腻了，吃不下。",
+   "油腻的盘子放水池里泡一下。"
+  ]
+ },
+ {
+  "id": "zh-p2-muntaisolo",
+  "src": "zh",
+  "forms": [
+   "母胎solo"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "never been in a relationship",
+   "vi": "ế từ trong bụng mẹ",
+   "th": "โสดตั้งแต่เกิด",
+   "lo": "ໂສດຕັ້ງແຕ່ເກີດ",
+   "ja": "年齢＝恋人いない歴",
+   "ko": "모태솔로"
+  },
+  "plain": "从出生到现在没谈过恋爱",
+  "context": "",
+  "ex": [
+   {
+    "src": "我母胎solo二十五年了。",
+    "ref": {
+     "en": "I've been single since birth, twenty-five years."
+    }
+   },
+   {
+    "src": "母胎solo也没什么丢人的。",
+    "ref": {
+     "en": "Never dating isn't anything to be ashamed of."
+    }
+   },
+   {
+    "src": "他看起来不像母胎solo啊。",
+    "ref": {
+     "en": "He doesn't look like he's never dated."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-tuweiqinghua",
+  "src": "zh",
+  "forms": [
+   "土味情话"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "cheesy pickup lines",
+   "vi": "lời tán tỉnh sến",
+   "th": "มุกจีบเลี่ยนๆ",
+   "lo": "ມຸກຈີບເລ່ຍນໆ",
+   "ja": "ベタな口説き文句",
+   "ko": "느끼한 작업 멘트"
+  },
+  "plain": "又土又甜的撩人的话",
+  "context": "",
+  "ex": [
+   {
+    "src": "他天天给我发土味情话。",
+    "ref": {
+     "en": "He sends me cheesy pickup lines every day."
+    }
+   },
+   {
+    "src": "土味情话虽然土，但挺好笑。",
+    "ref": {
+     "en": "Cheesy lines are corny but funny."
+    }
+   },
+   {
+    "src": "来一句土味情话听听。",
+    "ref": {
+     "en": "Give me a cheesy pickup line."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-nanyouli",
+  "src": "zh",
+  "forms": [
+   "男友力"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "boyfriend material",
+   "vi": "phong độ bạn trai",
+   "th": "ความเป็นแฟนที่ดี",
+   "lo": "ຄວາມເປັນແຟນທີ່ດີ",
+   "ja": "彼氏力",
+   "ko": "남친력"
+  },
+  "plain": "让人想让他当男朋友的魅力",
+  "context": "",
+  "ex": [
+   {
+    "src": "他帮我拎包，男友力爆棚。",
+    "ref": {
+     "en": "He carried my bag, total boyfriend material."
+    }
+   },
+   {
+    "src": "这个动作男友力满满。",
+    "ref": {
+     "en": "That move is so boyfriend-like."
+    }
+   },
+   {
+    "src": "你男友力不够啊。",
+    "ref": {
+     "en": "You're not boyfriend material enough."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-shaonvxin",
+  "src": "zh",
+  "forms": [
+   "少女心"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "girlish heart",
+   "vi": "trái tim thiếu nữ",
+   "th": "หัวใจสาวน้อย",
+   "lo": "ຫົວໃຈສາວນ້ອຍ",
+   "ja": "乙女心",
+   "ko": "소녀감성"
+  },
+  "plain": "像少女一样爱可爱浪漫的心",
+  "context": "",
+  "ex": [
+   {
+    "src": "这粉色房间好少女心。",
+    "ref": {
+     "en": "This pink room is so girly."
+    }
+   },
+   {
+    "src": "我妈五十岁还是少女心。",
+    "ref": {
+     "en": "My mom's fifty and still a girl at heart."
+    }
+   },
+   {
+    "src": "看到这个我少女心爆棚。",
+    "ref": {
+     "en": "Seeing this sends my inner girl over the moon."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-yankong",
+  "src": "zh",
+  "forms": [
+   "颜控"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "looks-obsessed",
+   "vi": "người mê cái đẹp",
+   "th": "คนบ้าหน้าตา",
+   "lo": "ຄົນມັກຄວາມງາມ",
+   "ja": "面食い",
+   "ko": "얼빠"
+  },
+  "plain": "特别看重长相的人",
+  "context": "",
+  "ex": [
+   {
+    "src": "我是颜控，长得丑的不考虑。",
+    "ref": {
+     "en": "I'm all about looks, I won't consider ugly guys."
+    }
+   },
+   {
+    "src": "颜控党表示很满意。",
+    "ref": {
+     "en": "Looks-obsessed fans are very satisfied."
+    }
+   },
+   {
+    "src": "她是重度颜控。",
+    "ref": {
+     "en": "She's seriously into good looks."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-yimuxiao",
+  "src": "zh",
+  "forms": [
+   "姨母笑"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "doting auntie smile",
+   "vi": "cười kiểu dì",
+   "th": "ยิ้มแบบป้าเอ็นดู",
+   "lo": "ຍິ້ມແບບປ້າເອັນດູ",
+   "ja": "ニヤニヤ顔",
+   "ko": "이모 미소"
+  },
+  "plain": "看到可爱的人或事露出的慈爱笑容",
+  "context": "",
+  "ex": [
+   {
+    "src": "看到他俩互动，我露出了姨母笑。",
+    "ref": {
+     "en": "Watching them together gave me a doting auntie smile."
+    }
+   },
+   {
+    "src": "看小孩跳舞，全场姨母笑。",
+    "ref": {
+     "en": "Everyone smiled fondly watching the kids dance."
+    }
+   },
+   {
+    "src": "别姨母笑了，口水都要流了。",
+    "ref": {
+     "en": "Stop grinning like an auntie, you're about to drool."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-mimei",
+  "src": "zh",
+  "forms": [
+   "迷妹"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "en": "fangirl",
+   "vi": "fan girl",
+   "th": "แฟนเกิร์ล",
+   "lo": "ແຟນເກີລ",
+   "ja": "女性ファン",
+   "ko": "팬걸"
+  },
+  "plain": "崇拜某人的女粉丝",
+  "context": "",
+  "ex": [
+   {
+    "src": "我是他的迷妹。",
+    "ref": {
+     "en": "I'm his fangirl."
+    }
+   },
+   {
+    "src": "她一秒变迷妹。",
+    "ref": {
+     "en": "She turned into a fangirl in a second."
+    }
+   },
+   {
+    "src": "全场迷妹在尖叫。",
+    "ref": {
+     "en": "All the fangirls in the venue were screaming."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-xiaogege",
+  "src": "zh",
+  "forms": [
+   "小哥哥"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "cute guy",
+   "vi": "anh đẹp trai",
+   "th": "หนุ่มหล่อ",
+   "lo": "ໜຸ່ມຫຼໍ່",
+   "ja": "イケメンのお兄さん",
+   "ko": "훈남 오빠"
+  },
+  "plain": "年轻帅气的男生（客气叫法）",
+  "context": "",
+  "ex": [
+   {
+    "src": "这个小哥哥好帅。",
+    "ref": {
+     "en": "This guy is so cute."
+    }
+   },
+   {
+    "src": "店员小哥哥人很好。",
+    "ref": {
+     "en": "The young guy at the shop is really nice."
+    }
+   },
+   {
+    "src": "小哥哥，能加个微信吗？",
+    "ref": {
+     "en": "Hey there, can I add you on WeChat?"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "young guy",
+    "handsome guy"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-xiaojiejie",
+  "src": "zh",
+  "forms": [
+   "小姐姐"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "young lady",
+   "vi": "chị gái xinh",
+   "th": "สาวสวย",
+   "lo": "ສາວງາມ",
+   "ja": "お姉さん",
+   "ko": "예쁜 언니"
+  },
+  "plain": "年轻好看的女生（客气叫法）",
+  "context": "",
+  "ex": [
+   {
+    "src": "那个小姐姐跳舞好好看。",
+    "ref": {
+     "en": "That girl dances beautifully."
+    }
+   },
+   {
+    "src": "客服小姐姐态度很好。",
+    "ref": {
+     "en": "The customer service lady was super nice."
+    }
+   },
+   {
+    "src": "小姐姐，这个怎么卖？",
+    "ref": {
+     "en": "Miss, how much is this?"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "pretty girl",
+    "miss"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-baozi",
+  "src": "zh",
+  "forms": [
+   "宝子",
+   "宝子们"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "babe",
+   "vi": "các bạn ơi",
+   "th": "ที่รัก",
+   "lo": "ທີ່ຮັກ",
+   "ja": "みんな",
+   "ko": "여러분"
+  },
+  "plain": "对朋友粉丝的亲昵称呼",
+  "context": "",
+  "ex": [
+   {
+    "src": "宝子们，今天给大家推荐一款口红。",
+    "ref": {
+     "en": "Hey babes, today I'm recommending a lipstick."
+    }
+   },
+   {
+    "src": "宝子，你吃饭了吗？",
+    "ref": {
+     "en": "Babe, have you eaten?"
+    }
+   },
+   {
+    "src": "谢谢宝子们的支持！",
+    "ref": {
+     "en": "Thanks for the support, everyone!"
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-jimei",
+  "src": "zh",
+  "forms": [
+   "集美",
+   "集美们"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "sisters",
+   "vi": "chị em",
+   "th": "สาวๆ",
+   "lo": "ສາວໆ",
+   "ja": "女子たち",
+   "ko": "자매들"
+  },
+  "plain": "姐妹们（网络叫法）",
+  "context": "",
+  "ex": [
+   {
+    "src": "集美们，这家店真的好吃。",
+    "ref": {
+     "en": "Sisters, this place is really good."
+    }
+   },
+   {
+    "src": "集美，你也来了！",
+    "ref": {
+     "en": "Girl, you're here too!"
+    }
+   },
+   {
+    "src": "集美们帮我选一下穿哪件。",
+    "ref": {
+     "en": "Ladies, help me pick what to wear."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-dalao",
+  "src": "zh",
+  "forms": [
+   "大佬"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "big shot",
+   "vi": "đại ca",
+   "th": "ตัวพ่อ",
+   "lo": "ໂຕພໍ່",
+   "ja": "大物",
+   "ko": "고수"
+  },
+  "plain": "很厉害的人",
+  "context": "",
+  "ex": [
+   {
+    "src": "求大佬带带我。",
+    "ref": {
+     "en": "Please, pro, carry me."
+    }
+   },
+   {
+    "src": "他是这行的大佬。",
+    "ref": {
+     "en": "He's a big shot in this industry."
+    }
+   },
+   {
+    "src": "大佬，这个问题怎么解决？",
+    "ref": {
+     "en": "Hey expert, how do I fix this?"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "pro",
+    "expert",
+    "boss"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-mengxin",
+  "src": "zh",
+  "forms": [
+   "萌新"
+  ],
+  "cat": "游戏",
+  "tr": {
+   "en": "newbie",
+   "vi": "người mới",
+   "th": "มือใหม่",
+   "lo": "ມືໃໝ່",
+   "ja": "初心者",
+   "ko": "뉴비"
+  },
+  "plain": "刚入门的新手",
+  "context": "",
+  "ex": [
+   {
+    "src": "我是萌新，请多关照。",
+    "ref": {
+     "en": "I'm a newbie, please go easy on me."
+    }
+   },
+   {
+    "src": "萌新求带。",
+    "ref": {
+     "en": "Newbie looking for a carry."
+    }
+   },
+   {
+    "src": "别欺负萌新啊。",
+    "ref": {
+     "en": "Don't bully the newbies."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-wotainanle",
+  "src": "zh",
+  "forms": [
+   "我太难了"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "I'm struggling",
+   "vi": "tôi khổ quá",
+   "th": "ชีวิตฉันยากจัง",
+   "lo": "ຊີວິດຂ້ອຍຍາກແທ້",
+   "ja": "しんどすぎる",
+   "ko": "나 너무 힘들어"
+  },
+  "plain": "我很不容易、很辛苦",
+  "context": "",
+  "ex": [
+   {
+    "src": "又要加班又要带孩子，我太难了。",
+    "ref": {
+     "en": "Overtime and taking care of the kid, life is so hard."
+    }
+   },
+   {
+    "src": "我太难了，钱包空了还要交房租。",
+    "ref": {
+     "en": "I'm struggling, wallet's empty and rent's due."
+    }
+   },
+   {
+    "src": "这道题我太难了。",
+    "ref": {
+     "en": "This problem is killing me."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-zhaxin",
+  "src": "zh",
+  "forms": [
+   "扎心",
+   "扎心了"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "that hurts",
+   "vi": "đau lòng",
+   "th": "จี้ใจดำ",
+   "lo": "ແທງໃຈດຳ",
+   "ja": "グサッとくる",
+   "ko": "뼈 때리네"
+  },
+  "plain": "话说到痛处让人难受",
+  "context": "",
+  "ex": [
+   {
+    "src": "你这话太扎心了。",
+    "ref": {
+     "en": "That really hits home."
+    }
+   },
+   {
+    "src": "扎心了老铁。",
+    "ref": {
+     "en": "That one stings, bro."
+    }
+   },
+   {
+    "src": "三十岁还没存款，扎心。",
+    "ref": {
+     "en": "Thirty with no savings, that hurts."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-nipinxipin",
+  "src": "zh",
+  "forms": [
+   "你品你细品"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "think about it",
+   "vi": "ngẫm kỹ đi",
+   "th": "ลองคิดดูดีๆ",
+   "lo": "ລອງຄິດເບິ່ງດີໆ",
+   "ja": "よく考えてみな",
+   "ko": "잘 생각해 봐"
+  },
+  "plain": "你仔细想想背后的意思",
+  "context": "",
+  "ex": [
+   {
+    "src": "他说你很有个性，你品你细品。",
+    "ref": {
+     "en": "He said you have personality, think about what that means."
+    }
+   },
+   {
+    "src": "这话你品你细品。",
+    "ref": {
+     "en": "Mull that one over."
+    }
+   },
+   {
+    "src": "你品你细品，是夸你还是骂你？",
+    "ref": {
+     "en": "Think it over, is that praise or an insult?"
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-aoligei",
+  "src": "zh",
+  "forms": [
+   "奥利给"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "let's go",
+   "vi": "cố lên",
+   "th": "ลุยเลย",
+   "lo": "ລຸຍເລີຍ",
+   "ja": "いくぞ",
+   "ko": "가즈아"
+  },
+  "plain": "加油、冲啊",
+  "context": "",
+  "ex": [
+   {
+    "src": "今天也要努力，奥利给！",
+    "ref": {
+     "en": "Gotta work hard today too, let's go!"
+    }
+   },
+   {
+    "src": "干了这碗饭，奥利给！",
+    "ref": {
+     "en": "Finish this bowl, let's go!"
+    }
+   },
+   {
+    "src": "兄弟们奥利给！",
+    "ref": {
+     "en": "Come on guys, let's do this!"
+    }
+   }
+  ],
+  "asr": [
+   "奥力给",
+   "奥里给"
+  ]
+ },
+ {
+  "id": "zh-p2-ganjiuwanle",
+  "src": "zh",
+  "forms": [
+   "干就完了"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "just do it",
+   "vi": "cứ làm thôi",
+   "th": "ลุยเลย",
+   "lo": "ລຸຍເລີຍ",
+   "ja": "やるしかない",
+   "ko": "그냥 해"
+  },
+  "plain": "别犹豫，直接做",
+  "context": "",
+  "ex": [
+   {
+    "src": "想那么多干嘛，干就完了。",
+    "ref": {
+     "en": "Why overthink it, just do it."
+    }
+   },
+   {
+    "src": "不管了，干就完了！",
+    "ref": {
+     "en": "Whatever, just go for it!"
+    }
+   },
+   {
+    "src": "明天比赛干就完了。",
+    "ref": {
+     "en": "Tomorrow's match, just go all in."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-nazenle",
+  "src": "zh",
+  "forms": [
+   "那咋了"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "so what",
+   "vi": "thì sao",
+   "th": "แล้วไง",
+   "lo": "ແລ້ວໄງ",
+   "ja": "だから何",
+   "ko": "그래서 뭐"
+  },
+  "plain": "那又怎么样",
+  "context": "",
+  "ex": [
+   {
+    "src": "我就是喜欢吃辣，那咋了？",
+    "ref": {
+     "en": "I just love spicy food, so what?"
+    }
+   },
+   {
+    "src": "三十岁不结婚，那咋了。",
+    "ref": {
+     "en": "Thirty and unmarried, so what."
+    }
+   },
+   {
+    "src": "我胖那咋了，我开心。",
+    "ref": {
+     "en": "So what if I'm fat, I'm happy."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-citybucity",
+  "src": "zh",
+  "forms": [
+   "city不city"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "so city or not?",
+   "vi": "có city không",
+   "th": "ซิตี้ไหม",
+   "lo": "ຊິຕີ້ບໍ່",
+   "ja": "シティっぽい？",
+   "ko": "힙하지 않아?"
+  },
+  "plain": "洋不洋气、时不时髦",
+  "context": "",
+  "ex": [
+   {
+    "src": "这地方city不city啊？",
+    "ref": {
+     "en": "Is this place city or not city?"
+    }
+   },
+   {
+    "src": "city不city？太city了！",
+    "ref": {
+     "en": "Is it city? So city!"
+    }
+   },
+   {
+    "src": "你这身打扮city不city？",
+    "ref": {
+     "en": "Is your outfit city enough?"
+    }
+   }
+  ],
+  "asr": [
+   "西提不西提"
+  ],
+  "ok": {
+   "en": [
+    "is it cool",
+    "is it trendy"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-tougan",
+  "src": "zh",
+  "forms": [
+   "偷感"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "sneaky vibe",
+   "vi": "lén lút",
+   "th": "ทำตัวลับๆล่อๆ",
+   "lo": "ເຮັດໂຕລັບໆ",
+   "ja": "こっそり感",
+   "ko": "몰래 하는 느낌"
+  },
+  "plain": "偷偷摸摸怕被发现的感觉",
+  "context": "",
+  "ex": [
+   {
+    "src": "他偷感好重，拍照都躲着人。",
+    "ref": {
+     "en": "He's so sneaky, hides from people even when taking photos."
+    }
+   },
+   {
+    "src": "我健身有偷感，怕被人看见。",
+    "ref": {
+     "en": "I work out on the sly, afraid of being seen."
+    }
+   },
+   {
+    "src": "这只猫偷感十足。",
+    "ref": {
+     "en": "This cat looks so sneaky."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-shuilingling",
+  "src": "zh",
+  "forms": [
+   "水灵灵地"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "just like that",
+   "vi": "cứ thế mà",
+   "th": "แบบหน้าตาเฉย",
+   "lo": "ແບບໜ້າຕາເສີຍ",
+   "ja": "しれっと",
+   "ko": "아무렇지 않게"
+  },
+  "plain": "就这样自然又直接地",
+  "context": "",
+  "ex": [
+   {
+    "src": "我就这样水灵灵地迟到了。",
+    "ref": {
+     "en": "And just like that, I was late."
+    }
+   },
+   {
+    "src": "他水灵灵地把我蛋糕吃了。",
+    "ref": {
+     "en": "He casually ate my cake just like that."
+    }
+   },
+   {
+    "src": "水灵灵地放假了。",
+    "ref": {
+     "en": "And just like that, we're on vacation."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "casually",
+    "out of nowhere"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-xiaohaige",
+  "src": "zh",
+  "forms": [
+   "小孩哥",
+   "小孩姐"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "kid prodigy",
+   "vi": "nhóc tì siêu đẳng",
+   "th": "เด็กเทพ",
+   "lo": "ເດັກເກັ່ງ",
+   "ja": "天才キッズ",
+   "ko": "꼬마 고수"
+  },
+  "plain": "技术很厉害的小孩",
+  "context": "",
+  "ex": [
+   {
+    "src": "这个小孩哥滑板太厉害了。",
+    "ref": {
+     "en": "This kid is amazing at skateboarding."
+    }
+   },
+   {
+    "src": "小孩姐唱歌比我好多了。",
+    "ref": {
+     "en": "That little girl sings way better than me."
+    }
+   },
+   {
+    "src": "现在的小孩哥个个都是高手。",
+    "ref": {
+     "en": "Kids these days are all pros."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-renji",
+  "src": "zh",
+  "forms": [
+   "人机"
+  ],
+  "cat": "游戏",
+  "tr": {
+   "en": "robotic",
+   "vi": "như robot",
+   "th": "เหมือนบอท",
+   "lo": "ຄືບອດ",
+   "ja": "NPCみたい",
+   "ko": "봇 같아"
+  },
+  "plain": "反应像机器人一样呆板",
+  "context": "(是人机|像人机|人机吗|人机吧|人机啊|人机一样|你人机|跟人机)",
+  "ex": [
+   {
+    "src": "你是人机吗？怎么不回答。",
+    "ref": {
+     "en": "Are you a bot? Why aren't you answering."
+    }
+   },
+   {
+    "src": "他回消息像人机一样。",
+    "ref": {
+     "en": "He replies like a robot."
+    }
+   },
+   {
+    "src": "跟人机聊天一样，没感情。",
+    "ref": {
+     "en": "Like chatting with a bot, no feelings."
+    }
+   }
+  ],
+  "neg": [
+   "今天先打两局人机练练手。"
+  ],
+  "exclude": "无人机"
+ },
+ {
+  "id": "zh-p2-gaochouxiang",
+  "src": "zh",
+  "forms": [
+   "搞抽象",
+   "好抽象"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "absurd",
+   "vi": "vô tri",
+   "th": "เพี้ยน",
+   "lo": "ແປກໆ",
+   "ja": "カオス",
+   "ko": "병맛"
+  },
+  "plain": "奇怪荒诞、看不懂的",
+  "context": "",
+  "ex": [
+   {
+    "src": "他又在搞抽象了。",
+    "ref": {
+     "en": "He's doing his absurd stuff again."
+    }
+   },
+   {
+    "src": "这个视频好抽象。",
+    "ref": {
+     "en": "This video is so absurd."
+    }
+   },
+   {
+    "src": "你们年轻人搞抽象我看不懂。",
+    "ref": {
+     "en": "I don't get you young people's absurd humor."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "weird",
+    "surreal"
+   ]
+  },
+  "exclude": "这幅画|画作|油画|抽象画|绘画|艺术|概念|数学|理论|公式|名词|派",
+  "neg": [
+   "这幅画好抽象，我看不懂画的是什么。"
+  ]
+ },
+ {
+  "id": "zh-p2-yilaoshi",
+  "src": "zh",
+  "forms": [
+   "已老实"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "I've learned my lesson",
+   "vi": "biết điều rồi",
+   "th": "สำนึกแล้ว",
+   "lo": "ສຳນຶກແລ້ວ",
+   "ja": "反省しました",
+   "ko": "정신 차렸어"
+  },
+  "plain": "被教训后乖了、不敢了",
+  "context": "",
+  "ex": [
+   {
+    "src": "被老板骂了一顿，已老实。",
+    "ref": {
+     "en": "Got chewed out by the boss, lesson learned."
+    }
+   },
+   {
+    "src": "我已老实，求放过。",
+    "ref": {
+     "en": "I've learned my lesson, have mercy."
+    }
+   },
+   {
+    "src": "体检报告一出，已老实。",
+    "ref": {
+     "en": "Got my checkup results, I'm behaving now."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-shushu",
+  "src": "zh",
+  "forms": [
+   "鼠鼠",
+   "鼠鼠我啊"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "poor little me",
+   "vi": "kẻ hèn mọn này",
+   "th": "ตัวเล็กๆ อย่างฉัน",
+   "lo": "ໂຕນ້ອຍໆ ຄືຂ້ອຍ",
+   "ja": "しがない私",
+   "ko": "하찮은 나"
+  },
+  "plain": "自嘲自己是小人物",
+  "context": "",
+  "ex": [
+   {
+    "src": "鼠鼠我啊，只能吃泡面了。",
+    "ref": {
+     "en": "Poor little me can only eat instant noodles."
+    }
+   },
+   {
+    "src": "鼠鼠的工资不够花。",
+    "ref": {
+     "en": "This little mouse's salary isn't enough."
+    }
+   },
+   {
+    "src": "鼠鼠也想去旅游。",
+    "ref": {
+     "en": "Poor little me wants to travel too."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-hajimi",
+  "src": "zh",
+  "forms": [
+   "哈基米"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "kitty",
+   "vi": "mèo cưng",
+   "th": "น้องแมว",
+   "lo": "ນ້ອງແມວ",
+   "ja": "にゃんこ",
+   "ko": "냥이"
+  },
+  "plain": "猫（可爱叫法）",
+  "context": "",
+  "ex": [
+   {
+    "src": "我家哈基米又把杯子打翻了。",
+    "ref": {
+     "en": "My kitty knocked over a cup again."
+    }
+   },
+   {
+    "src": "哈基米好可爱。",
+    "ref": {
+     "en": "The kitty is so cute."
+    }
+   },
+   {
+    "src": "刷到好多哈基米视频。",
+    "ref": {
+     "en": "I came across so many kitty videos."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "cat"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-malou",
+  "src": "zh",
+  "forms": [
+   "吗喽"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "poor monkey",
+   "vi": "con khỉ",
+   "th": "ลิงน้อย",
+   "lo": "ລີງນ້ອຍ",
+   "ja": "おサル",
+   "ko": "원숭이"
+  },
+  "plain": "自嘲是打工的小猴子",
+  "context": "",
+  "ex": [
+   {
+    "src": "吗喽的命也是命。",
+    "ref": {
+     "en": "A working monkey's life is still a life."
+    }
+   },
+   {
+    "src": "我们吗喽只能加班。",
+    "ref": {
+     "en": "We monkeys can only work overtime."
+    }
+   },
+   {
+    "src": "今天的吗喽也在上班。",
+    "ref": {
+     "en": "Today's monkey is at work again."
+    }
+   }
+  ],
+  "asr": [
+   "马喽",
+   "马楼"
+  ]
+ },
+ {
+  "id": "zh-p2-pengkeyangsheng",
+  "src": "zh",
+  "forms": [
+   "朋克养生"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "punk wellness",
+   "vi": "dưỡng sinh kiểu punk",
+   "th": "ดูแลสุขภาพแบบขัดแย้ง",
+   "lo": "ດູແລສຸຂະພາບແບບຂັດແຍ້ງ",
+   "ja": "パンク養生",
+   "ko": "펑크 건강관리"
+  },
+  "plain": "一边伤身体一边补救的养生",
+  "context": "",
+  "ex": [
+   {
+    "src": "熬夜敷面膜，喝啤酒泡枸杞，朋克养生。",
+    "ref": {
+     "en": "Face masks while staying up late, goji in beer, punk wellness."
+    }
+   },
+   {
+    "src": "我们这代人都是朋克养生。",
+    "ref": {
+     "en": "Our generation is all about contradictory self-care."
+    }
+   },
+   {
+    "src": "可乐里放党参，朋克养生了属于是。",
+    "ref": {
+     "en": "Putting ginseng root in cola, that's punk wellness."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-baofuxingaoye",
+  "src": "zh",
+  "forms": [
+   "报复性熬夜"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "revenge bedtime procrastination",
+   "vi": "thức khuya trả thù",
+   "th": "นอนดึกเพื่อแก้แค้น",
+   "lo": "ນອນເດິກເພື່ອແກ້ແຄ້ນ",
+   "ja": "リベンジ夜更かし",
+   "ko": "보복성 밤샘"
+  },
+  "plain": "白天没自己的时间，晚上故意不睡",
+  "context": "",
+  "ex": [
+   {
+    "src": "白天上班没时间，晚上报复性熬夜。",
+    "ref": {
+     "en": "No free time during work, so I stay up late for revenge."
+    }
+   },
+   {
+    "src": "报复性熬夜第二天好困。",
+    "ref": {
+     "en": "Revenge late nights leave me so sleepy the next day."
+    }
+   },
+   {
+    "src": "我知道不该熬夜，但就是报复性熬夜。",
+    "ref": {
+     "en": "I know I shouldn't, but I revenge stay up anyway."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-baowenbei",
+  "src": "zh",
+  "forms": [
+   "保温杯里泡枸杞",
+   "保温杯泡枸杞"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "goji berries in a thermos",
+   "vi": "cốc giữ nhiệt ngâm kỷ tử",
+   "th": "กระติกน้ำร้อนแช่เก๋ากี้",
+   "lo": "ກະຕິກນ້ຳຮ້ອນແຊ່ເກົາກີ້",
+   "ja": "魔法瓶にクコの実",
+   "ko": "보온병에 구기자"
+  },
+  "plain": "开始注重养生、步入中年的标志",
+  "context": "",
+  "ex": [
+   {
+    "src": "三十岁就开始保温杯里泡枸杞了。",
+    "ref": {
+     "en": "At thirty I've started putting goji berries in my thermos."
+    }
+   },
+   {
+    "src": "人到中年，保温杯泡枸杞。",
+    "ref": {
+     "en": "Middle age means goji berries in a thermos."
+    }
+   },
+   {
+    "src": "你都保温杯里泡枸杞了？",
+    "ref": {
+     "en": "You've already got goji berries in your thermos?"
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-cuipi",
+  "src": "zh",
+  "forms": [
+   "脆皮"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "fragile",
+   "vi": "mong manh dễ vỡ",
+   "th": "ร่างกายเปราะบาง",
+   "lo": "ຮ່າງກາຍເປາະບາງ",
+   "ja": "虚弱体質",
+   "ko": "약골"
+  },
+  "plain": "身体很弱、动不动就受伤生病",
+  "context": "脆皮(大学生|年轻人|打工人|体质|青年|身体)|太脆皮|好脆皮|很脆皮|我(们)?(就是|太|好)?脆皮",
+  "ex": [
+   {
+    "src": "打个喷嚏闪了腰，脆皮大学生实锤了。",
+    "ref": {
+     "en": "Threw out my back sneezing, proof I'm a fragile college student."
+    }
+   },
+   {
+    "src": "现在年轻人都很脆皮。",
+    "ref": {
+     "en": "Young people these days are so fragile."
+    }
+   },
+   {
+    "src": "我太脆皮了，跑两步就喘。",
+    "ref": {
+     "en": "I'm so fragile, I'm out of breath after a few steps."
+    }
+   }
+  ],
+  "neg": [
+   "这只烤鸭脆皮很香。"
+  ]
+ },
+ {
+  "id": "zh-p2-dianzimuyu",
+  "src": "zh",
+  "forms": [
+   "电子木鱼"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "digital wooden fish",
+   "vi": "mõ điện tử",
+   "th": "เคาะเกราะออนไลน์",
+   "lo": "ເຄາະປ່ຽງອອນລາຍ",
+   "ja": "電子木魚",
+   "ko": "전자 목탁"
+  },
+  "plain": "手机上点着玩的木鱼解压小程序",
+  "context": "",
+  "ex": [
+   {
+    "src": "压力大就敲电子木鱼。",
+    "ref": {
+     "en": "When I'm stressed I tap the digital wooden fish."
+    }
+   },
+   {
+    "src": "电子木鱼功德加一。",
+    "ref": {
+     "en": "Digital wooden fish, plus one merit."
+    }
+   },
+   {
+    "src": "他上班偷偷敲电子木鱼。",
+    "ref": {
+     "en": "He secretly taps the digital wooden fish at work."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-duobaanchuanda",
+  "src": "zh",
+  "forms": [
+   "多巴胺穿搭"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "dopamine dressing",
+   "vi": "phối đồ dopamine",
+   "th": "แต่งตัวสีสดใส",
+   "lo": "ແຕ່ງໂຕສີສົດໃສ",
+   "ja": "ドーパミンファッション",
+   "ko": "도파민 패션"
+  },
+  "plain": "颜色鲜艳让人开心的穿衣风格",
+  "context": "",
+  "ex": [
+   {
+    "src": "今天试试多巴胺穿搭。",
+    "ref": {
+     "en": "Trying dopamine dressing today."
+    }
+   },
+   {
+    "src": "多巴胺穿搭拍照好出片。",
+    "ref": {
+     "en": "Dopamine dressing looks great in photos."
+    }
+   },
+   {
+    "src": "夏天就适合多巴胺穿搭。",
+    "ref": {
+     "en": "Summer is perfect for colorful dopamine outfits."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-meilade",
+  "src": "zh",
+  "forms": [
+   "美拉德穿搭",
+   "美拉德风"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "Maillard style",
+   "vi": "phong cách Maillard",
+   "th": "สไตล์โทนน้ำตาล",
+   "lo": "ສະໄຕລ໌ໂທນສີນ້ຳຕານ",
+   "ja": "マイヤール系ファッション",
+   "ko": "마이야르 룩"
+  },
+  "plain": "棕色咖啡色系的秋冬穿衣风格",
+  "context": "",
+  "ex": [
+   {
+    "src": "秋天流行美拉德穿搭。",
+    "ref": {
+     "en": "Maillard-style outfits are trendy in autumn."
+    }
+   },
+   {
+    "src": "这件外套很美拉德风。",
+    "ref": {
+     "en": "This coat is so Maillard-style."
+    }
+   },
+   {
+    "src": "美拉德穿搭显得很温柔。",
+    "ref": {
+     "en": "Brown-tone outfits look so gentle."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "brown-tone outfit"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-laoqianfeng",
+  "src": "zh",
+  "forms": [
+   "老钱风"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "old money style",
+   "vi": "phong cách old money",
+   "th": "สไตล์โอลด์มันนี่",
+   "lo": "ສະໄຕລ໌ໂອລມັນນີ",
+   "ja": "オールドマネー",
+   "ko": "올드머니 룩"
+  },
+  "plain": "低调有钱人家的穿衣风格",
+  "context": "",
+  "ex": [
+   {
+    "src": "他穿得很有老钱风。",
+    "ref": {
+     "en": "He dresses in old-money style."
+    }
+   },
+   {
+    "src": "老钱风的关键是简单。",
+    "ref": {
+     "en": "The key to the old-money look is simplicity."
+    }
+   },
+   {
+    "src": "这家店的衣服都是老钱风。",
+    "ref": {
+     "en": "All the clothes in this shop are old-money style."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-zhuangzao",
+  "src": "zh",
+  "forms": [
+   "妆造"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "hair and makeup",
+   "vi": "trang điểm làm tóc",
+   "th": "แต่งหน้าทำผม",
+   "lo": "ແຕ່ງໜ້າເຮັດຜົມ",
+   "ja": "ヘアメイク",
+   "ko": "헤어 메이크업"
+  },
+  "plain": "化妆和造型",
+  "context": "",
+  "ex": [
+   {
+    "src": "今天的妆造绝了。",
+    "ref": {
+     "en": "Today's hair and makeup is perfect."
+    }
+   },
+   {
+    "src": "拍婚纱照妆造要多少钱？",
+    "ref": {
+     "en": "How much is hair and makeup for wedding photos?"
+    }
+   },
+   {
+    "src": "这个妆造太显老了。",
+    "ref": {
+     "en": "This hair and makeup look makes her look older."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-baiyoushou",
+  "src": "zh",
+  "forms": [
+   "白幼瘦"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "pale, young-looking and thin",
+   "vi": "trắng trẻ gầy",
+   "th": "ขาว หน้าเด็ก หุ่นผอม",
+   "lo": "ຂາວ ໜ້າເດັກ ຮູບຮ່າງຈ່ອຍ",
+   "ja": "色白で幼く細い",
+   "ko": "하얗고 어리고 마른"
+  },
+  "plain": "白皮肤、娃娃脸、瘦的审美标准",
+  "context": "",
+  "ex": [
+   {
+    "src": "别被白幼瘦审美绑架。",
+    "ref": {
+     "en": "Don't be held hostage by the pale, young and thin ideal."
+    }
+   },
+   {
+    "src": "不是只有白幼瘦才好看。",
+    "ref": {
+     "en": "Pale, young and skinny isn't the only beautiful."
+    }
+   },
+   {
+    "src": "现在大家开始反对白幼瘦了。",
+    "ref": {
+     "en": "People are starting to push back on the pale-young-thin standard."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-rongmaojiaolv",
+  "src": "zh",
+  "forms": [
+   "容貌焦虑"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "appearance anxiety",
+   "vi": "lo âu ngoại hình",
+   "th": "กังวลเรื่องหน้าตา",
+   "lo": "ກັງວົນເລື່ອງໜ້າຕາ",
+   "ja": "容姿コンプレックス",
+   "ko": "외모 강박"
+  },
+  "plain": "担心自己长得不好看",
+  "context": "",
+  "ex": [
+   {
+    "src": "刷多了美女视频，容貌焦虑了。",
+    "ref": {
+     "en": "Watching so many pretty-girl videos gives me appearance anxiety."
+    }
+   },
+   {
+    "src": "你很好看，别容貌焦虑。",
+    "ref": {
+     "en": "You look great, don't be anxious about your looks."
+    }
+   },
+   {
+    "src": "医美广告制造容貌焦虑。",
+    "ref": {
+     "en": "Cosmetic surgery ads create appearance anxiety."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-shencaiguanli",
+  "src": "zh",
+  "forms": [
+   "身材管理"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "staying in shape",
+   "vi": "giữ dáng",
+   "th": "ดูแลหุ่น",
+   "lo": "ດູແລຮູບຮ່າງ",
+   "ja": "体型管理",
+   "ko": "몸매 관리"
+  },
+  "plain": "控制饮食运动保持身材",
+  "context": "",
+  "ex": [
+   {
+    "src": "她身材管理做得好。",
+    "ref": {
+     "en": "She's great at keeping in shape."
+    }
+   },
+   {
+    "src": "过年身材管理失败了。",
+    "ref": {
+     "en": "Failed at staying in shape over New Year."
+    }
+   },
+   {
+    "src": "明星都要严格身材管理。",
+    "ref": {
+     "en": "Celebrities have to strictly manage their figures."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-lutie",
+  "src": "zh",
+  "forms": [
+   "撸铁"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "lift weights",
+   "vi": "tập tạ",
+   "th": "ยกเวท",
+   "lo": "ຍົກເວດ",
+   "ja": "筋トレ",
+   "ko": "쇠질"
+  },
+  "plain": "去健身房练力量",
+  "context": "",
+  "ex": [
+   {
+    "src": "下班去撸铁。",
+    "ref": {
+     "en": "Hitting the weights after work."
+    }
+   },
+   {
+    "src": "他每天撸铁两个小时。",
+    "ref": {
+     "en": "He lifts for two hours every day."
+    }
+   },
+   {
+    "src": "撸铁的男生身材好。",
+    "ref": {
+     "en": "Guys who lift have great bodies."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-diaocheng",
+  "src": "zh",
+  "forms": [
+   "掉秤"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "lose weight",
+   "vi": "xuống cân",
+   "th": "น้ำหนักลด",
+   "lo": "ນ້ຳໜັກຫຼຸດ",
+   "ja": "体重が落ちる",
+   "ko": "체중 감량"
+  },
+  "plain": "体重下降",
+  "context": "",
+  "ex": [
+   {
+    "src": "这周掉秤三斤。",
+    "ref": {
+     "en": "I dropped three jin this week."
+    }
+   },
+   {
+    "src": "不吃晚饭掉秤好快。",
+    "ref": {
+     "en": "Skipping dinner, the weight drops fast."
+    }
+   },
+   {
+    "src": "最近怎么都不掉秤。",
+    "ref": {
+     "en": "Why won't the scale budge lately."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-qingduanshi",
+  "src": "zh",
+  "forms": [
+   "轻断食"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "en": "intermittent fasting",
+   "vi": "nhịn ăn gián đoạn",
+   "th": "ไอเอฟ",
+   "lo": "ອົດອາຫານເປັນຊ່ວງ",
+   "ja": "プチ断食",
+   "ko": "간헐적 단식"
+  },
+  "plain": "一段时间不吃东西的减肥方法",
+  "context": "",
+  "ex": [
+   {
+    "src": "我在做轻断食，十六小时不吃。",
+    "ref": {
+     "en": "I'm doing intermittent fasting, sixteen hours without food."
+    }
+   },
+   {
+    "src": "轻断食适合我吗？",
+    "ref": {
+     "en": "Is intermittent fasting right for me?"
+    }
+   },
+   {
+    "src": "她靠轻断食瘦了十斤。",
+    "ref": {
+     "en": "She lost ten jin with intermittent fasting."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-lingka",
+  "src": "zh",
+  "forms": [
+   "零卡",
+   "0卡"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "en": "zero-calorie",
+   "vi": "không calo",
+   "th": "ศูนย์แคล",
+   "lo": "ສູນແຄລ",
+   "ja": "ゼロカロリー",
+   "ko": "제로 칼로리"
+  },
+  "plain": "没有热量",
+  "context": "",
+  "ex": [
+   {
+    "src": "这个饮料零卡的，放心喝。",
+    "ref": {
+     "en": "This drink is zero calories, drink away."
+    }
+   },
+   {
+    "src": "0卡的东西不一定健康。",
+    "ref": {
+     "en": "Zero-calorie stuff isn't necessarily healthy."
+    }
+   },
+   {
+    "src": "零卡糖做蛋糕也好吃。",
+    "ref": {
+     "en": "Cakes with zero-calorie sweetener taste fine."
+    }
+   }
+  ],
+  "exclude": "\\d0卡|0卡路里|[零0]卡(顿|死|片|位|通|座|包|号)",
+  "neg": [
+   "这款手机玩游戏零卡顿。"
+  ]
+ },
+ {
+  "id": "zh-p2-majiaxian",
+  "src": "zh",
+  "forms": [
+   "马甲线"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "toned abs",
+   "vi": "cơ bụng số 11",
+   "th": "ซิกแพคผู้หญิง",
+   "lo": "ກ້າມທ້ອງຜູ້ຍິງ",
+   "ja": "縦線腹筋",
+   "ko": "11자 복근"
+  },
+  "plain": "女生腹部两条竖的肌肉线",
+  "context": "",
+  "ex": [
+   {
+    "src": "练了三个月终于有马甲线了。",
+    "ref": {
+     "en": "Trained three months and finally got ab lines."
+    }
+   },
+   {
+    "src": "她的马甲线好明显。",
+    "ref": {
+     "en": "Her ab lines are so defined."
+    }
+   },
+   {
+    "src": "马甲线怎么练？",
+    "ref": {
+     "en": "How do you train for ab lines?"
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-a4yao",
+  "src": "zh",
+  "forms": [
+   "A4腰"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "A4 waist",
+   "vi": "eo A4",
+   "th": "เอวA4",
+   "lo": "ແອວA4",
+   "ja": "A4ウエスト",
+   "ko": "A4 허리"
+  },
+  "plain": "腰细得像A4纸那么宽",
+  "context": "",
+  "ex": [
+   {
+    "src": "她是A4腰，好瘦。",
+    "ref": {
+     "en": "She has an A4-paper waist, so thin."
+    }
+   },
+   {
+    "src": "A4腰不是人人都有的。",
+    "ref": {
+     "en": "Not everyone has an A4 waist."
+    }
+   },
+   {
+    "src": "别追求A4腰了，健康最重要。",
+    "ref": {
+     "en": "Stop chasing an A4 waist, health matters most."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-xiaoxiannv",
+  "src": "zh",
+  "forms": [
+   "小仙女"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "fairy princess",
+   "vi": "tiên nữ",
+   "th": "นางฟ้าตัวน้อย",
+   "lo": "ນາງຟ້ານ້ອຍ",
+   "ja": "お姫様",
+   "ko": "요정"
+  },
+  "plain": "精致可爱的女生（有时带讽刺）",
+  "context": "",
+  "ex": [
+   {
+    "src": "今天打扮成小仙女了。",
+    "ref": {
+     "en": "Dressed up like a little fairy today."
+    }
+   },
+   {
+    "src": "小仙女也要吃饭的。",
+    "ref": {
+     "en": "Fairy princesses eat too."
+    }
+   },
+   {
+    "src": "她是个小仙女，不能说重话。",
+    "ref": {
+     "en": "She's a delicate princess, you can't be harsh with her."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-zuogonglue",
+  "src": "zh",
+  "forms": [
+   "做攻略",
+   "旅游攻略"
+  ],
+  "cat": "出行支付",
+  "tr": {
+   "en": "plan the trip",
+   "vi": "lên lịch trình",
+   "th": "วางแผนเที่ยว",
+   "lo": "ວາງແຜນທ່ຽວ",
+   "ja": "旅行の下調べ",
+   "ko": "여행 계획 짜기"
+  },
+  "plain": "出发前查好怎么玩",
+  "context": "",
+  "ex": [
+   {
+    "src": "去之前先做攻略。",
+    "ref": {
+     "en": "Plan the trip before going."
+    }
+   },
+   {
+    "src": "她做的旅游攻略特别详细。",
+    "ref": {
+     "en": "Her travel itinerary is super detailed."
+    }
+   },
+   {
+    "src": "不做攻略就去，肯定踩坑。",
+    "ref": {
+     "en": "Go without planning and you'll get burned."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "travel guide",
+    "itinerary"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-renchongzhong",
+  "src": "zh",
+  "forms": [
+   "人从众"
+  ],
+  "cat": "出行支付",
+  "tr": {
+   "en": "crazy crowds",
+   "vi": "đông nghịt người",
+   "th": "คนเยอะมาก",
+   "lo": "ຄົນຫຼາຍຫຼາຍ",
+   "ja": "人だらけ",
+   "ko": "인산인해"
+  },
+  "plain": "人特别多",
+  "context": "",
+  "ex": [
+   {
+    "src": "国庆去景区，人从众。",
+    "ref": {
+     "en": "Going to tourist spots during National Day, crazy crowds."
+    }
+   },
+   {
+    "src": "地铁里人从众，挤死了。",
+    "ref": {
+     "en": "The subway is packed, I'm being crushed."
+    }
+   },
+   {
+    "src": "一到假期到处人从众。",
+    "ref": {
+     "en": "On holidays everywhere is packed."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-qiongyou",
+  "src": "zh",
+  "forms": [
+   "穷游"
+  ],
+  "cat": "出行支付",
+  "tr": {
+   "en": "budget travel",
+   "vi": "du lịch bụi",
+   "th": "เที่ยวแบบประหยัด",
+   "lo": "ທ່ຽວແບບປະຢັດ",
+   "ja": "節約旅行",
+   "ko": "짠내 여행"
+  },
+  "plain": "花很少的钱旅游",
+  "context": "",
+  "ex": [
+   {
+    "src": "学生时代穷游过东南亚。",
+    "ref": {
+     "en": "I backpacked around Southeast Asia on a budget as a student."
+    }
+   },
+   {
+    "src": "穷游住青旅最省钱。",
+    "ref": {
+     "en": "Hostels are cheapest for budget travel."
+    }
+   },
+   {
+    "src": "穷游也能玩得很开心。",
+    "ref": {
+     "en": "You can have fun even traveling on a shoestring."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-bazuo",
+  "src": "zh",
+  "forms": [
+   "霸座"
+  ],
+  "cat": "出行支付",
+  "tr": {
+   "en": "seat hogging",
+   "vi": "chiếm ghế",
+   "th": "นั่งที่คนอื่น",
+   "lo": "ນັ່ງບ່ອນຄົນອື່ນ",
+   "ja": "座席の不正占拠",
+   "ko": "자리 무단 점유"
+  },
+  "plain": "坐别人买好的座位不让",
+  "context": "",
+  "ex": [
+   {
+    "src": "高铁上有人霸座。",
+    "ref": {
+     "en": "Someone's hogging a seat on the bullet train."
+    }
+   },
+   {
+    "src": "霸座的人被列车员请走了。",
+    "ref": {
+     "en": "The seat hog was escorted away by the conductor."
+    }
+   },
+   {
+    "src": "遇到霸座的别吵，叫乘务员。",
+    "ref": {
+     "en": "If someone takes your seat, don't argue, call the attendant."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "taking someone's seat"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-xianhao",
+  "src": "zh",
+  "forms": [
+   "限号"
+  ],
+  "cat": "出行支付",
+  "tr": {
+   "en": "license plate driving restriction",
+   "vi": "cấm biển số",
+   "th": "จำกัดทะเบียนรถ",
+   "lo": "ຈຳກັດທະບຽນລົດ",
+   "ja": "ナンバー規制",
+   "ko": "차량 2부제"
+  },
+  "plain": "按车牌尾号限制哪天不能开",
+  "context": "",
+  "ex": [
+   {
+    "src": "今天我车限号，坐地铁去。",
+    "ref": {
+     "en": "My car's restricted today, I'm taking the subway."
+    }
+   },
+   {
+    "src": "限号是尾号几？",
+    "ref": {
+     "en": "Which plate numbers are restricted?"
+    }
+   },
+   {
+    "src": "北京限号太麻烦了。",
+    "ref": {
+     "en": "Beijing's plate restrictions are such a pain."
+    }
+   }
+  ],
+  "exclude": "挂号|医院|专家|号源|放号|门诊",
+  "neg": [
+   "这个专家门诊每天限号二十个。"
+  ]
+ },
+ {
+  "id": "zh-p2-yaohao",
+  "src": "zh",
+  "forms": [
+   "摇号"
+  ],
+  "cat": "出行支付",
+  "tr": {
+   "en": "lottery",
+   "vi": "bốc thăm",
+   "th": "จับฉลาก",
+   "lo": "ຈັບສະຫຼາກ",
+   "ja": "抽選",
+   "ko": "추첨"
+  },
+  "plain": "抽签决定谁能买车牌房子等",
+  "context": "",
+  "ex": [
+   {
+    "src": "摇号摇了五年还没中。",
+    "ref": {
+     "en": "Been in the lottery for five years and still haven't won."
+    }
+   },
+   {
+    "src": "买房要摇号。",
+    "ref": {
+     "en": "You have to win a lottery to buy the apartment."
+    }
+   },
+   {
+    "src": "上海车牌摇号太难了。",
+    "ref": {
+     "en": "The Shanghai plate lottery is too hard."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "license plate lottery"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-lvpai",
+  "src": "zh",
+  "forms": [
+   "绿牌"
+  ],
+  "cat": "出行支付",
+  "tr": {
+   "en": "green plate",
+   "vi": "biển xanh",
+   "th": "ป้ายทะเบียนสีเขียว",
+   "lo": "ປ້າຍທະບຽນສີຂຽວ",
+   "ja": "緑ナンバー",
+   "ko": "녹색 번호판"
+  },
+  "plain": "新能源车的绿色车牌",
+  "context": "绿牌(车|子|不限|电车|的车)|上绿牌|挂绿牌|绿牌(好|方便)",
+  "ex": [
+   {
+    "src": "我买电车主要是为了上绿牌。",
+    "ref": {
+     "en": "I bought an EV mainly to get a green plate."
+    }
+   },
+   {
+    "src": "绿牌车不限号。",
+    "ref": {
+     "en": "Green-plate cars aren't subject to restrictions."
+    }
+   },
+   {
+    "src": "挂绿牌停车还便宜。",
+    "ref": {
+     "en": "With a green plate, parking's cheaper too."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-shuashipin",
+  "src": "zh",
+  "forms": [
+   "刷视频"
+  ],
+  "cat": "科技AI",
+  "tr": {
+   "en": "scroll through videos",
+   "vi": "lướt video",
+   "th": "ไถคลิป",
+   "lo": "ໄຖຄລິບ",
+   "ja": "動画を見続ける",
+   "ko": "영상 보다"
+  },
+  "plain": "一个接一个看短视频",
+  "context": "",
+  "ex": [
+   {
+    "src": "别刷视频了，快睡觉。",
+    "ref": {
+     "en": "Stop scrolling videos, go to sleep."
+    }
+   },
+   {
+    "src": "他一刷视频就是两小时。",
+    "ref": {
+     "en": "Once he starts scrolling videos it's two hours."
+    }
+   },
+   {
+    "src": "吃饭的时候别刷视频。",
+    "ref": {
+     "en": "Don't scroll videos while eating."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-xinxijianfang",
+  "src": "zh",
+  "forms": [
+   "信息茧房"
+  ],
+  "cat": "科技AI",
+  "tr": {
+   "en": "filter bubble",
+   "vi": "bong bóng thông tin",
+   "th": "ฟองสบู่ข้อมูล",
+   "lo": "ຟອງສະບູຂໍ້ມູນ",
+   "ja": "フィルターバブル",
+   "ko": "필터 버블"
+  },
+  "plain": "只看到算法推的同类信息",
+  "context": "",
+  "ex": [
+   {
+    "src": "天天刷短视频，容易困在信息茧房里。",
+    "ref": {
+     "en": "Watching short videos all day traps you in a filter bubble."
+    }
+   },
+   {
+    "src": "信息茧房让人越来越偏激。",
+    "ref": {
+     "en": "Filter bubbles make people more extreme."
+    }
+   },
+   {
+    "src": "多看看不同的观点，跳出信息茧房。",
+    "ref": {
+     "en": "Read different views to escape the filter bubble."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-ximao",
+  "src": "zh",
+  "forms": [
+   "吸猫",
+   "云吸猫"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "cuddle cats",
+   "vi": "hít mèo",
+   "th": "ฟัดแมว",
+   "lo": "ກອດແມວ",
+   "ja": "猫吸い",
+   "ko": "고양이 흡입"
+  },
+  "plain": "抱着猫猛闻或看猫视频解压",
+  "context": "",
+  "ex": [
+   {
+    "src": "我每天回家第一件事就是吸猫。",
+    "ref": {
+     "en": "First thing I do when I get home is cuddle my cat."
+    }
+   },
+   {
+    "src": "没养猫，只能云吸猫。",
+    "ref": {
+     "en": "I don't have a cat, so I just get my fix online."
+    }
+   },
+   {
+    "src": "去猫咖吸猫吧。",
+    "ref": {
+     "en": "Let's go to the cat café to cuddle cats."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "watching cat videos",
+    "cat-sniffing"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-chanshiguan",
+  "src": "zh",
+  "forms": [
+   "铲屎官"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "pet parent",
+   "vi": "sen",
+   "th": "ทาสแมว",
+   "lo": "ທາດແມວ",
+   "ja": "下僕",
+   "ko": "집사"
+  },
+  "plain": "养猫狗的主人（自嘲）",
+  "context": "",
+  "ex": [
+   {
+    "src": "作为铲屎官，我每天早上被猫叫醒。",
+    "ref": {
+     "en": "As a cat servant, I'm woken by my cat every morning."
+    }
+   },
+   {
+    "src": "铲屎官的工资都给猫买罐头了。",
+    "ref": {
+     "en": "The pet parent's salary all goes to cat food."
+    }
+   },
+   {
+    "src": "你也是铲屎官吗？养了几只？",
+    "ref": {
+     "en": "You're a pet parent too? How many?"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "cat owner",
+    "cat servant"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-maohaizi",
+  "src": "zh",
+  "forms": [
+   "毛孩子"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "fur baby",
+   "vi": "boss",
+   "th": "น้องหมาน้องแมว",
+   "lo": "ນ້ອງໝານ້ອງແມວ",
+   "ja": "うちの子",
+   "ko": "댕냥이"
+  },
+  "plain": "家里养的宠物",
+  "context": "",
+  "ex": [
+   {
+    "src": "出差最担心家里的毛孩子。",
+    "ref": {
+     "en": "When I travel for work I worry most about my fur babies."
+    }
+   },
+   {
+    "src": "我家毛孩子今天生日。",
+    "ref": {
+     "en": "My fur baby's birthday is today."
+    }
+   },
+   {
+    "src": "带毛孩子去打疫苗。",
+    "ref": {
+     "en": "Taking the fur baby for vaccinations."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "pet"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-kuaidixiaoge",
+  "src": "zh",
+  "forms": [
+   "快递小哥"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "delivery guy",
+   "vi": "anh shipper",
+   "th": "พนักงานส่งของ",
+   "lo": "ພະນັກງານສົ່ງເຄື່ອງ",
+   "ja": "配達員さん",
+   "ko": "택배 기사님"
+  },
+  "plain": "送快递的人",
+  "context": "",
+  "ex": [
+   {
+    "src": "快递小哥打电话了，下去拿一下。",
+    "ref": {
+     "en": "The delivery guy called, go down and get it."
+    }
+   },
+   {
+    "src": "快递小哥过年也在送。",
+    "ref": {
+     "en": "Couriers keep delivering even over New Year."
+    }
+   },
+   {
+    "src": "给快递小哥送瓶水吧。",
+    "ref": {
+     "en": "Give the delivery guy a bottle of water."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-shequtuangou",
+  "src": "zh",
+  "forms": [
+   "社区团购"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "en": "neighborhood group buying",
+   "vi": "mua chung khu dân cư",
+   "th": "ซื้อกลุ่มในชุมชน",
+   "lo": "ຊື້ກຸ່ມໃນຊຸມຊົນ",
+   "ja": "地域共同購入",
+   "ko": "동네 공동구매"
+  },
+  "plain": "小区居民一起在群里买菜",
+  "context": "",
+  "ex": [
+   {
+    "src": "我们小区有社区团购，买菜很方便。",
+    "ref": {
+     "en": "Our complex has neighborhood group buying, groceries are convenient."
+    }
+   },
+   {
+    "src": "社区团购今天下单明天到。",
+    "ref": {
+     "en": "Order through the group buy today, arrives tomorrow."
+    }
+   },
+   {
+    "src": "团长在社区团购群里发链接。",
+    "ref": {
+     "en": "The organizer posts links in the group-buy chat."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-zhaipian",
+  "src": "zh",
+  "forms": [
+   "照骗"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "catfish photo",
+   "vi": "ảnh lừa",
+   "th": "รูปหลอก",
+   "lo": "ຮູບຫຼອກ",
+   "ja": "写真詐欺",
+   "ko": "사진발"
+  },
+  "plain": "和真实差很多的美化照片",
+  "context": "",
+  "ex": [
+   {
+    "src": "网上看着好美，到了才知道是照骗。",
+    "ref": {
+     "en": "Looked gorgeous online, got there and it was a photo scam."
+    }
+   },
+   {
+    "src": "她的自拍都是照骗。",
+    "ref": {
+     "en": "Her selfies are all heavily filtered fakes."
+    }
+   },
+   {
+    "src": "这家民宿照骗，别订。",
+    "ref": {
+     "en": "This guesthouse's photos lie, don't book."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "misleading photo",
+    "photo is a lie"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-ptu",
+  "src": "zh",
+  "forms": [
+   "P图"
+  ],
+  "cat": "科技AI",
+  "tr": {
+   "en": "photoshop",
+   "vi": "chỉnh ảnh",
+   "th": "แต่งรูป",
+   "lo": "ແຕ່ງຮູບ",
+   "ja": "写真加工",
+   "ko": "포샵"
+  },
+  "plain": "用软件修改照片",
+  "context": "",
+  "ex": [
+   {
+    "src": "这照片P图了吧？",
+    "ref": {
+     "en": "This photo's photoshopped, right?"
+    }
+   },
+   {
+    "src": "帮我P图，把路人去掉。",
+    "ref": {
+     "en": "Help me edit the photo, remove the passerby."
+    }
+   },
+   {
+    "src": "她P图技术太好了。",
+    "ref": {
+     "en": "Her photo-editing skills are amazing."
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "edit photos",
+    "photoshopped"
+   ]
+  },
+  "asr": [
+   "皮图"
+  ]
+ },
+ {
+  "id": "zh-p2-yuanxiangji",
+  "src": "zh",
+  "forms": [
+   "原相机"
+  ],
+  "cat": "科技AI",
+  "tr": {
+   "en": "unfiltered camera",
+   "vi": "camera gốc",
+   "th": "กล้องปกติไม่แต่ง",
+   "lo": "ກ້ອງປົກກະຕິບໍ່ແຕ່ງ",
+   "ja": "無加工カメラ",
+   "ko": "기본 카메라"
+  },
+  "plain": "手机自带不美颜的相机",
+  "context": "",
+  "ex": [
+   {
+    "src": "原相机拍出来好丑。",
+    "ref": {
+     "en": "The unfiltered camera makes me look awful."
+    }
+   },
+   {
+    "src": "敢不敢用原相机拍？",
+    "ref": {
+     "en": "Dare to shoot with the default camera?"
+    }
+   },
+   {
+    "src": "原相机直出，没修图。",
+    "ref": {
+     "en": "Straight from the default camera, no edits."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-p2-meiyan",
+  "src": "zh",
+  "forms": [
+   "美颜",
+   "开美颜"
+  ],
+  "cat": "科技AI",
+  "tr": {
+   "en": "beauty filter",
+   "vi": "filter làm đẹp",
+   "th": "ฟิลเตอร์หน้าสวย",
+   "lo": "ຟິວເຕີໜ້າງາມ",
+   "ja": "美顔フィルター",
+   "ko": "뷰티 필터"
+  },
+  "plain": "拍照或视频自动美化",
+  "context": "(开美颜|关美颜|关了美颜|美颜(相机|滤镜|特效|开)|带美颜|没美颜|美颜太|加美颜)",
+  "ex": [
+   {
+    "src": "视频通话我都开美颜。",
+    "ref": {
+     "en": "I always turn on the beauty filter for video calls."
+    }
+   },
+   {
+    "src": "主播美颜开太大了。",
+    "ref": {
+     "en": "The streamer's beauty filter is way too strong."
+    }
+   },
+   {
+    "src": "关了美颜就认不出来了。",
+    "ref": {
+     "en": "With the beauty filter off you can't recognize her."
+    }
+   }
+  ],
+  "neg": [
+   "这款面膜有美颜功效。"
+  ]
+ },
+ {
+  "id": "zh-p2-lvjing",
+  "src": "zh",
+  "forms": [
+   "滤镜碎了",
+   "粉丝滤镜",
+   "滤镜"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "rose-tinted glasses",
+   "vi": "lăng kính màu hồng",
+   "th": "มองโลกสีชมพู",
+   "lo": "ມອງໂລກສີບົວ",
+   "ja": "色眼鏡",
+   "ko": "콩깍지"
+  },
+  "plain": "对喜欢的人或事的美好想象",
+  "context": "(滤镜碎|粉丝滤镜|恋爱滤镜|有滤镜|带着滤镜|滤镜太厚|滤镜(很|太)?重|滤镜没了)",
+  "ex": [
+   {
+    "src": "看了他的采访，滤镜碎了一地。",
+    "ref": {
+     "en": "After his interview my rose-tinted view shattered."
+    }
+   },
+   {
+    "src": "你对他有粉丝滤镜。",
+    "ref": {
+     "en": "You see him through fan goggles."
+    }
+   },
+   {
+    "src": "恋爱滤镜太厚了，看不清他的缺点。",
+    "ref": {
+     "en": "Love goggles are too thick, you can't see his flaws."
+    }
+   }
+  ],
+  "neg": [
+   "这张照片加个复古滤镜吧。"
+  ]
+ },
+ {
+  "id": "zh-p2-jiugongge",
+  "src": "zh",
+  "forms": [
+   "九宫格"
+  ],
+  "cat": "科技AI",
+  "tr": {
+   "en": "nine-photo grid",
+   "vi": "9 ảnh",
+   "th": "รูปเก้าช่อง",
+   "lo": "ຮູບເກົ້າຊ່ອງ",
+   "ja": "9枚投稿",
+   "ko": "9장 사진"
+  },
+  "plain": "朋友圈一次发九张图",
+  "context": "(发|发了|拍|晒|拼|一组|个|朋友圈)九宫格|凑.{0,3}九宫格|九宫格(照|图|发|拍)",
+  "ex": [
+   {
+    "src": "出去玩一趟，必须发个九宫格。",
+    "ref": {
+     "en": "One trip out, I have to post a nine-photo grid."
+    }
+   },
+   {
+    "src": "她拍了一组九宫格。",
+    "ref": {
+     "en": "She shot a set of nine photos."
+    }
+   },
+   {
+    "src": "凑不够九宫格怎么办？",
+    "ref": {
+     "en": "What if I don't have enough for a nine-grid?"
+    }
+   }
+  ],
+  "neg": [
+   "重庆的九宫格火锅很有名。",
+   "晚上去吃火锅，点个九宫格锅底。"
+  ],
+  "exclude": "火锅|输入法|键盘|数独|锅底"
+ },
+ {
+  "id": "zh-p2-dama",
+  "src": "zh",
+  "forms": [
+   "打码"
+  ],
+  "cat": "科技AI",
+  "tr": {
+   "en": "blur out",
+   "vi": "làm mờ",
+   "th": "เบลอ",
+   "lo": "ເບລີ",
+   "ja": "モザイク",
+   "ko": "모자이크"
+  },
+  "plain": "把图片里不想让人看的部分遮住",
+  "context": "",
+  "ex": [
+   {
+    "src": "发之前把车牌打码。",
+    "ref": {
+     "en": "Blur out the license plate before posting."
+    }
+   },
+   {
+    "src": "截图记得打码。",
+    "ref": {
+     "en": "Remember to blur the screenshot."
+    }
+   },
+   {
+    "src": "脸要打码吗？",
+    "ref": {
+     "en": "Should I blur the face?"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "pixelate"
+   ]
+  }
+ },
+ {
+  "id": "zh-p2-diaofen",
+  "src": "zh",
+  "forms": [
+   "掉粉"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "lose followers",
+   "vi": "mất follow",
+   "th": "ยอดฟอลลด",
+   "lo": "ຜູ້ຕິດຕາມຫຼຸດ",
+   "ja": "フォロワーが減る",
+   "ko": "팔로워가 빠지다"
+  },
+  "plain": "关注的人变少",
+  "context": "",
+  "ex": [
+   {
+    "src": "他那条视频一发，一晚上掉粉好几万。",
+    "ref": {
+     "en": "After he posted that video, he lost tens of thousands of followers overnight."
+    }
+   },
+   {
+    "src": "别乱接广告，容易掉粉。",
+    "ref": {
+     "en": "Don't take random sponsorships, you'll lose followers."
+    }
+   },
+   {
+    "src": "最近掉粉掉得厉害。",
+    "ref": {
+     "en": "I've been losing followers like crazy lately."
+    }
+   }
+  ]
+ }
+]

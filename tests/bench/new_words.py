@@ -1,0 +1,232 @@
+"""新词表（R70，D-001W）：日常常说的新词、热词、流行说法、平台品牌名（团播、yyds、rizz、chốt đơn、推し活、갓생……）。
+
+App 的 mt/NewWords.kt 的对照实现，读同一个 app/src/main/assets/lexicon/new_words.json（由 tests/bench/new_words/build.py 从
+tests/bench/new_words/src/<语言>.json 生成）。三件事：
+1. lookup：原文里出现的新词 → (原文说法, 目标语言译法)，按混元术语干预格式加进提示词（和场景术语一起，排在成人词表、场景术语后面）；
+2. plain：不认术语表的翻译模型（VoxNexus 快模型、老挝语 MiLMMT）先把原文里的新词换成同语言的普通说法（团播→多人一起直播）再翻；
+3. fix_asr：识别结果里听错的新词改回来——中文按读音（团拨/团波 → 团播，复用 zh_correct 的同音纠错做法），各语言另有少量写好的错写。
+
+匹配规则（Kotlin 必须一致，NewWordsTest 逐句比对 app/src/test/resources/new_words_expected.json）：
+- 不分大小写；长说法先占位，同一处文字只算一个词，每个词条一句里最多算一次；
+- 英语、越南语按整词（前后不能紧挨字母/数字）；韩语只要求前面不紧挨字母（后面常跟助词）；中日泰老不看边界，
+  但说法是拉丁字母（yyds、PK、emo）时前后不能紧挨拉丁字母/数字；泰语、老挝语的字之间允许有空格（识别结果有时带空格）；
+- 成人向词条（adult: true，用户 12-22“热词搞个成人内容，场合，话题，只有打开亲密模式才用”）只在 intimate=True
+  （App：亲密模式开着、且不是拍照/文件翻译，AdultContext.forced）时查、改写、纠错；关着时当它不存在；
+- 词条有 context（正则）时，这句里还要能找到它才算（PK、上头、ライン 这类本来就有普通意思的词）；
+  有 exclude（正则）时，这句里找到它就不算（中老铁路≠老铁、マチルダ≠チル）。
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+ASSET = ROOT / "app/src/main/assets/lexicon/new_words.json"
+LIMIT = 4   # 一句最多带几条新词译法（提示词别太长；术语表 6/8 条之外另算）
+ENABLED = True   # 评测对照用：False = 不加新词术语（App 没有这个开关）
+FORCE_INTIMATE = False   # 评测对照用：True = 当作亲密模式开着（App 里对应 AdultContext.forced）
+SPACED = {"en", "vi", "ms", "hi", "ar"}
+LEFT_ONLY = {"ko"}
+GAPPY = {"th", "lo"}
+_LATIN = re.compile(r"^[A-Za-z0-9 .&'+-]+$")
+
+
+def _form_re(form, lang):
+    f = form.lower()
+    if lang in GAPPY and not _LATIN.match(f):
+        body = r"\s*".join(re.escape(c) for c in f if not c.isspace())
+    else:
+        body = re.escape(f)
+    if lang in SPACED:
+        return re.compile(r"(?<![^\W_])" + body + r"(?![^\W_])")
+    if lang in LEFT_ONLY:
+        return re.compile(r"(?<![^\W\d_])" + body)
+    if _LATIN.match(f):
+        return re.compile(r"(?<![A-Za-z0-9])" + body + r"(?![A-Za-z0-9])")
+    return re.compile(body)
+
+
+def dedupe(entries):
+    """去重（用户 12-23“别忘了每次更新去重”）：同一语言同一写法只留第一条（大小写、泰/老挝空白不算差别），
+    同一编号只留第一条，写法全被占了的条目整条不要。与 NewWords.dedupe 一致。"""
+    ids, seen, out = set(), set(), []
+    for e in entries:
+        if e["id"] in ids:
+            continue
+        ids.add(e["id"])
+        forms = []
+        for f in e["forms"]:
+            k = f.lower()
+            if e["src"] in GAPPY:
+                k = re.sub(r"\s+", "", k)
+            if (e["src"], k) not in seen:
+                seen.add((e["src"], k))
+                forms.append(f)
+        if forms:
+            out.append(e if len(forms) == len(e["forms"]) else {**e, "forms": forms})
+    return out
+
+
+class NewWords:
+    def __init__(self, cfg):
+        self.version = cfg["version"]
+        self.entries = dedupe(cfg["entries"])
+        self.by_lang = {}
+        for e in self.entries:
+            ctx = re.compile(e["context"], re.I) if e.get("context") else None
+            exc = re.compile(e["exclude"], re.I) if e.get("exclude") else None
+            for f in e["forms"]:
+                key = re.sub(r"\s+", "", f) if e["src"] in GAPPY else f   # 先用普通子串筛（与 NewWords.Form.key 一致，只为快）
+                self.by_lang.setdefault(e["src"], []).append((len(f), key, e, _form_re(f, e["src"]), ctx, exc))
+        for v in self.by_lang.values():
+            v.sort(key=lambda x: -x[0])   # 长说法先占位（稳定排序：同长度按词表顺序）
+
+    def hits(self, text, lang, intimate=False):
+        """[(起, 止, 词条)]，按出现位置排序；intimate=False 时成人向词条不算"""
+        low = text.lower()
+        taken, used = [], set()
+        squeezed = re.sub(r"\s+", "", low) if lang in GAPPY else low
+        for _, key, e, rx, ctx, exc in self.by_lang.get(lang, ()):
+            if e["id"] in used or e.get("adult") and not intimate:
+                continue
+            if key not in squeezed:
+                continue
+            if ctx is not None and not ctx.search(text) or exc is not None and exc.search(text):
+                continue
+            for m in rx.finditer(low):
+                if any(m.start() < b and a < m.end() for a, b, _ in taken):
+                    continue
+                taken.append((m.start(), m.end(), e))
+                used.add(e["id"])
+                break
+        return sorted(taken, key=lambda x: x[0])
+
+    def lookup(self, text, src, tgt, intimate=False):
+        out = []
+        for a, b, e in self.hits(text, src, intimate):
+            t = e["tr"].get(tgt)
+            if t:
+                out.append((text[a:b].lower(), t))
+        return out[:LIMIT]
+
+    def plain(self, text, src, intimate=False):
+        """把新词换成同语言的普通说法（给不认术语表的模型用）"""
+        out, last = [], 0
+        for a, b, e in self.hits(text, src, intimate):
+            out.append(text[last:a])
+            out.append(e.get("plain") or text[a:b])
+            last = b
+        out.append(text[last:])
+        return "".join(out)
+
+    def mix(self, text, src, tgt, intimate=False):
+        """把新词直接换成目标语言的译法（代码混写，给不认术语表的快模型用：模型多半原样抄过去）"""
+        out, last = [], 0
+        for a, b, e in self.hits(text, src, intimate):
+            out.append(text[last:a])
+            out.append(e["tr"].get(tgt) or text[a:b])
+            last = b
+        out.append(text[last:])
+        return "".join(out)
+
+    def zh_forms(self, intimate=False):
+        """中文新词（给同音纠错当目标词）：纯汉字 2–4 字；nofix 的、带 context 的（本来就有普通意思）不当目标（驿站、盒马、医美 这类和普通说法同音同调的）"""
+        return [f for e in self.entries if e["src"] == "zh" and not e.get("nofix") and not e.get("context")
+                and (intimate or not e.get("adult")) for f in e["forms"] if 2 <= len(f) <= 4 and re.fullmatch(r"[一-鿿]+", f)]
+
+    def fix_asr(self, text, lang, zh_fix=None, intimate=False):
+        """识别结果里听错的新词改回来：先换写好的错写（asr），中文再按读音纠（zh_fix = zh_correct.correct_with 的偏函数）"""
+        for e in self.entries:
+            if e["src"] != lang or e.get("adult") and not intimate:
+                continue
+            ctx = re.compile(e["context"], re.I) if e.get("context") else None
+            exc = re.compile(e["exclude"], re.I) if e.get("exclude") else None
+            for v in e.get("asr", ()):
+                rx = _form_re(v, lang)
+                if rx.search(text.lower()) and (ctx is None or ctx.search(text)) and (exc is None or not exc.search(text)):
+                    text = _sub_ci(rx, text, e["forms"][0])
+        if lang == "zh" and zh_fix is not None:
+            text = zh_fix(text)
+        return text
+
+
+def _sub_ci(rx, text, to):
+    """在原文上替换（匹配用小写；小写不改长度的字符才这样做——新词表里的字都满足）"""
+    low = text.lower()
+    out, last = [], 0
+    for m in rx.finditer(low):
+        out.append(text[last:m.start()])
+        out.append(to)
+        last = m.end()
+    out.append(text[last:])
+    return "".join(out)
+
+
+_SHARED = None
+
+
+def shared():
+    global _SHARED
+    if _SHARED is None:
+        _SHARED = NewWords(json.loads(ASSET.read_text(encoding="utf-8")))
+    return _SHARED
+
+
+def lookup(text, src, tgt, intimate=False):
+    return shared().lookup(text, src, tgt, intimate)
+
+
+def zh_fixer(intimate=False):
+    """中文新词同音纠错（团拨→团播）：用 zh_correct 的做法，目标词换成新词表的中文说法；不按 cold 规则（新词都是普通话题词），但读音要连声调都一样（不带声调时 搞得→高德、脸埋→连麦 这类误改很多）。
+    App: SpeechRecognizer.fixZh 里 ChineseHomophoneFixer.withForms(NewWords.zhForms) 的 correct(text, cold=false)。"""
+    import zh_correct
+    idx, forms = zh_correct.build_index(shared().zh_forms(intimate), zh_correct.syl_tone)
+    return lambda t: zh_correct.correct(t, idx=idx, forms=forms, sylf=zh_correct.syl_tone)[0]
+
+
+def has_hit(text, src, tgt, intimate=False):
+    """有要按术语翻的新词：App 高质量档不交给不认术语表的快模型/老挝专用模型，用混元带术语翻（标准档照旧走快模型，用户 12-23 嫌慢）（与 NewWords.hasHit 一致）"""
+    return bool(lookup(text, src, tgt, intimate or FORCE_INTIMATE))
+
+
+def fix_copied(out, text, src, tgt, intimate=False):
+    """译文里原样抄了原文新词说法（文字和译文语言不同）就换成词条译法，去掉紧跟的括注音译。与 NewWords.fixCopied 一致。"""
+    res = out
+    for a, b, e in shared().hits(text, src, intimate or FORCE_INTIMATE):
+        t = e["tr"].get(tgt)
+        if not t:
+            continue
+        surf = text[a:b].strip()
+        if not surf or surf.lower() == t.lower():
+            continue
+        latin = all(ord(c) < 0x250 for c in surf)
+        if latin == (tgt in ("en", "vi")):
+            continue
+        res = re.sub(re.escape(surf) + r"\s*(?:[（(][^）)]{0,24}[）)])?", lambda m: t, res, flags=re.I)
+    return res
+
+
+def merge(terms, text, src, tgt, intimate=False):
+    """术语表（成人词表 + 场景术语）在前，新词补在后面（最多 LIMIT 条，同一说法不重复）。与 NewWords.merge 一致。"""
+    out = list(terms)
+    if not ENABLED:
+        return out
+    seen = {a.lower() for a, _ in out}
+    n = 0
+    for a, b in lookup(text, src, tgt, intimate or FORCE_INTIMATE):
+        if n >= LIMIT:
+            break
+        if a not in seen:
+            out.append((a, b))
+            seen.add(a)
+            n += 1
+    return out
+
+
+if __name__ == "__main__":
+    nw = shared()
+    src, tgt = sys.argv[1], sys.argv[2]
+    for line in sys.stdin:
+        t = line.strip()
+        if t:
+            print(t, "→", nw.lookup(t, src, tgt), "|", nw.plain(t, src))

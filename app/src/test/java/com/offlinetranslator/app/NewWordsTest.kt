@@ -1,0 +1,198 @@
+package com.offlinetranslator.app
+
+import com.offlinetranslator.app.asr.ChineseHomophoneFixer
+import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.mt.NewWords
+import com.offlinetranslator.app.mt.OfflineTranslator
+import com.offlinetranslator.app.mt.SceneTerms
+import com.offlinetranslator.app.mt.TermGlossary
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/**
+ * 新词表（R70，D-001W）必须与对照实现 tests/bench/new_words.py 逐句一致：
+ * new_words_expected.json 由 tests/bench/new_words/gen_expected.py 生成（新词例句、不该命中的句子、普通句子；
+ * 识别听错的新词——写好的错写、读音声调都一样的别的字——和不该被改的干净句子）。
+ */
+class NewWordsTest {
+    private val assets = File("src/main/assets")
+    private val nw by lazy { NewWords.parse(File(assets, "lexicon/new_words.json").readText()) }
+    private val glossary by lazy { TermGlossary.parse(File(assets, "lexicon/adult_lexicon.json").readText()) }
+    private val exp by lazy { JSONObject(javaClass.classLoader!!.getResource("new_words_expected.json")!!.readText()) }
+
+    @After
+    fun tearDown() {
+        NewWords.install(null)
+        SceneTerms.install(null)
+    }
+
+    private fun pairs(a: JSONArray) = (0 until a.length()).map { a.getJSONArray(it).let { p -> p.getString(0) to p.getString(1) } }
+
+    @Test
+    fun lookupMatchesPython() {
+        assertEquals("期望值文件和词表版本不一致，重跑 gen_expected.py", exp.getInt("version"), nw.version)
+        NewWords.install(nw)
+        SceneTerms.install(SceneTerms.parse(File(assets, "lexicon/scene_terms.json").readText()))
+        val arr = exp.getJSONArray("lookup")
+        val bad = mutableListOf<String>()
+        for (i in 0 until arr.length()) {
+            val c = arr.getJSONObject(i)
+            val src = Lang.fromCode(c.getString("src"))!!
+            val tgt = Lang.fromCode(c.getString("tgt"))!!
+            val text = c.getString("text")
+            val got = nw.lookup(text, src, tgt)
+            if (got != pairs(c.getJSONArray("terms"))) bad += "$text [$src→$tgt] 期望 ${pairs(c.getJSONArray("terms"))} 实际 $got"
+            val plain = nw.plain(text, src)
+            if (plain != c.getString("plain")) bad += "$text 普通说法期望 ${c.getString("plain")} 实际 $plain"
+            // 亲密模式开着：成人向新词也算
+            val gotI = nw.lookup(text, src, tgt, intimate = true)
+            if (gotI != pairs(c.getJSONArray("terms_i"))) bad += "$text [$src→$tgt 亲密] 期望 ${pairs(c.getJSONArray("terms_i"))} 实际 $gotI"
+            val plainI = nw.plain(text, src, intimate = true)
+            if (plainI != c.getString("plain_i")) bad += "$text 亲密普通说法期望 ${c.getString("plain_i")} 实际 $plainI"
+            val merged = SceneTerms.merge(glossary.lookup(text, src, tgt), text, src, tgt, TermGlossary.LIMIT)
+            if (merged != pairs(c.getJSONArray("merged"))) bad += "$text [$src→$tgt] 合并期望 ${pairs(c.getJSONArray("merged"))} 实际 $merged"
+        }
+        assertTrue("${bad.size}/${arr.length()} 处不一致：\n" + bad.take(20).joinToString("\n"), bad.isEmpty())
+        assertTrue(arr.length() > 1000)
+    }
+
+    @Test
+    fun asrFixMatchesPython() {
+        ChineseHomophoneFixer.tonePinyin = File(assets, "zh_fix/char_pinyin_tone.tsv").inputStream().use { ChineseHomophoneFixer.readPinyin(it) }
+        val base = ChineseHomophoneFixer.create(
+            File(assets, "zh_fix/jieba_words.gz.dat").inputStream(), File(assets, "zh_fix/char_pinyin.tsv").inputStream(), emptyList(),
+        )
+        val zh = base.toneVariant(nw.zhForms())!!
+        val zhI = base.toneVariant(nw.zhForms(true))!!
+        val arr = exp.getJSONArray("asr")
+        val bad = mutableListOf<String>()
+        for (i in 0 until arr.length()) {
+            val c = arr.getJSONObject(i)
+            val lang = Lang.fromCode(c.getString("lang"))!!
+            val text = c.getString("text")
+            val got = nw.fixAsr(text, lang, zh)
+            if (got != c.getString("out")) bad += "$text [$lang] 期望 ${c.getString("out")} 实际 $got"
+            val gotI = nw.fixAsr(text, lang, zhI, intimate = true)
+            if (gotI != c.getString("out_i")) bad += "$text [$lang 亲密] 期望 ${c.getString("out_i")} 实际 $gotI"
+        }
+        assertTrue("${bad.size}/${arr.length()} 处不一致：\n" + bad.take(20).joinToString("\n"), bad.isEmpty())
+    }
+
+    @Test
+    fun tuanboGetsTermAndPlainForFastModel() {
+        NewWords.install(nw)
+        val p = OfflineTranslator.buildPrompt("最近团播特别火，你看过吗？", Lang.ZH, Lang.EN, adult = false)
+        assertTrue(p, p.contains("团播 翻译成 group livestream"))
+        assertEquals("最近多人一起直播特别火", nw.plain("最近团播特别火", Lang.ZH))
+        // D-002W：标准档快模型不认术语表，新词先直接换成目标语言译法；没有新词的句子原样不动
+        assertEquals("我昨晚看group livestream看到两点", nw.mix("我昨晚看团播看到两点", Lang.ZH, Lang.EN))
+        assertEquals("I watched a 团播 last night", nw.mix("I watched a tuanbo last night", Lang.EN, Lang.ZH))
+        assertEquals("今天天气不错", nw.mix("今天天气不错", Lang.ZH, Lang.EN))
+        // 普通句子不带新词术语
+        val q = OfflineTranslator.buildPrompt("我们下午三点在地铁站见。", Lang.ZH, Lang.EN, adult = false)
+        assertTrue(q, !q.contains("参考下面的翻译"))
+        // 用户真机 12-22 两次报“tuanbowl 团播没译出来”：识别写成拼音/英文样子也要纠回团播并给术语
+        assertEquals("我昨晚看团播看到两点", nw.fixAsr("我昨晚看tuanbowl看到两点", Lang.ZH))
+        // 英语听成 tuan bowl：先按识别纠错换成 tuanbo，再给术语（字幕组核验后 tuan bowl 从写法挪进纠错写法）
+        val fixed = nw.fixAsr("I watched a tuan bowl last night", Lang.EN)
+        assertTrue(fixed, nw.lookup(fixed, Lang.EN, Lang.ZH).any { it.second == "团播" })
+    }
+
+    @Test
+    fun adultNewWordsOnlyInIntimateMode() {
+        NewWords.install(nw)
+        val text = "她是擦边主播，专拍擦边视频。"
+        assertTrue(nw.lookup(text, Lang.ZH, Lang.EN).none { it.first == "擦边" })
+        assertTrue(nw.lookup(text, Lang.ZH, Lang.EN, intimate = true).any { it.first == "擦边" })
+        // 亲密模式关（AdultContext.forced 为假）时合并出的术语里没有成人向新词，开着才有
+        com.offlinetranslator.app.mt.AdultContext.always = false
+        assertTrue(NewWords.merge(emptyList(), text, Lang.ZH, Lang.EN).none { it.first == "擦边" })
+        com.offlinetranslator.app.mt.AdultContext.always = true
+        try {
+            assertTrue(NewWords.merge(emptyList(), text, Lang.ZH, Lang.EN).any { it.first == "擦边" })
+        } finally { com.offlinetranslator.app.mt.AdultContext.always = false }
+    }
+
+    @Test
+    fun userWordsWinAndAreGated() {
+        NewWords.install(nw)
+        try {
+            val ws = listOf(
+                com.offlinetranslator.app.mt.UserWords.Word("团播", Lang.ZH, Lang.EN, "group live show", listOf("团剥")),
+                com.offlinetranslator.app.mt.UserWords.Word("阿强", Lang.ZH, Lang.EN, "Ah Qiang", listOf("阿墙")),
+                com.offlinetranslator.app.mt.UserWords.Word("小野猫", Lang.ZH, Lang.EN, "sex kitten", adult = true),
+            )
+            val json = com.offlinetranslator.app.mt.UserWords.toJson(ws)
+            assertEquals(ws, com.offlinetranslator.app.mt.UserWords.parse(json))
+            NewWords.setUser(com.offlinetranslator.app.mt.UserWords.entries(ws))
+            val cur = NewWords.current!!
+            // 用户的译法优先于新词表；用户写的“常被听成”换回来
+            assertTrue(cur.lookup("我昨晚看团播", Lang.ZH, Lang.EN).contains("团播" to "group live show"))
+            assertEquals("阿强明天来", cur.fixAsr("阿墙明天来", Lang.ZH))
+            assertTrue(cur.lookup("阿强明天来", Lang.ZH, Lang.EN).contains("阿强" to "Ah Qiang"))
+            // 标了只在亲密模式用的，关着不出
+            assertTrue(cur.lookup("你这个小野猫", Lang.ZH, Lang.EN).none { it.first == "小野猫" })
+            assertTrue(cur.lookup("你这个小野猫", Lang.ZH, Lang.EN, intimate = true).contains("小野猫" to "sex kitten"))
+            // 新词表本身照常（没被用户词表盖掉的词）
+            assertTrue(cur.lookup("我们去团建", Lang.ZH, Lang.EN).isNotEmpty())
+        } finally {
+            NewWords.setUser(emptyList())
+        }
+    }
+
+    @Test
+    fun copiedNewWordReplaced() {
+        // RW15：用户 12-23 真机截图，英语说团播被认成 Tuanvo，译文“Tuanvo（图安沃）房间”
+        NewWords.install(nw)
+        val src = "After this, you open your phone and you scroll into a Tuanvo room."
+        assertEquals("之后，你打开手机，滑动进入一个团播房间。",
+            nw.fixCopied("之后，你打开手机，滑动进入一个Tuanvo（图安沃）房间。", src, Lang.EN, Lang.ZH))
+        assertTrue(nw.lookup(src, Lang.EN, Lang.ZH).contains("tuanvo" to "团播"))
+        // 拉丁字母译文（越南语）里留原词不算抄错，不动
+        assertEquals("Đây là Tuanvo", nw.fixCopied("Đây là Tuanvo", src, Lang.EN, Lang.VI))
+    }
+
+    @Test
+    fun updateDedupesAndKeepsBlockedWordsOut() {
+        // 用户 12-23“别忘了每次更新去重，以前删掉的词也不会再被收回来”
+        val dup = JSONObject().put("version", 99).put("entries", org.json.JSONArray()
+            .put(JSONObject().put("id", "a").put("src", "zh").put("forms", org.json.JSONArray(listOf("团播"))).put("tr", JSONObject().put("en", "group livestream")))
+            .put(JSONObject().put("id", "b").put("src", "zh").put("forms", org.json.JSONArray(listOf("团播", "团建"))).put("tr", JSONObject().put("en", "X")))
+            .put(JSONObject().put("id", "a").put("src", "zh").put("forms", org.json.JSONArray(listOf("躺平"))).put("tr", JSONObject().put("en", "Y")))
+            .put(JSONObject().put("id", "c").put("src", "th").put("forms", org.json.JSONArray(listOf("เฟล มาก"))).put("tr", JSONObject().put("zh", "1")))
+            .put(JSONObject().put("id", "d").put("src", "th").put("forms", org.json.JSONArray(listOf("เฟลมาก"))).put("tr", JSONObject().put("zh", "2"))))
+        val got = NewWords.parse(dup.toString())
+        assertEquals(3, got.size)   // 重复编号 a 第二条、写法全被占的 d 不要
+        assertEquals(listOf("团播" to "group livestream"), got.lookup("看团播", Lang.ZH, Lang.EN))
+        assertEquals(listOf("团建" to "X"), got.lookup("去团建", Lang.ZH, Lang.EN))
+        NewWords.install(nw)
+        try {
+            val bl = listOf(com.offlinetranslator.app.mt.UserWords.Blocked(Lang.ZH, "团播"))
+            assertEquals(bl, com.offlinetranslator.app.mt.UserWords.parseBlocked(com.offlinetranslator.app.mt.UserWords.toJson(emptyList(), bl)))
+            NewWords.setUser(emptyList(), com.offlinetranslator.app.mt.UserWords.blockedKeys(bl))
+            assertTrue(NewWords.current!!.lookup("我昨晚看团播", Lang.ZH, Lang.EN).none { it.first == "团播" })
+            // 词表更新（版本更高）装上后，停用的词照样不回来
+            NewWords.install(NewWords.parse(JSONObject(File(assets, "lexicon/new_words.json").readText()).put("version", nw.version + 1).toString()))
+            assertTrue(NewWords.current!!.lookup("我昨晚看团播", Lang.ZH, Lang.EN).none { it.first == "团播" })
+            assertTrue(NewWords.current!!.lookup("我们去团建", Lang.ZH, Lang.EN).isNotEmpty())
+            assertTrue(NewWords.builtin("zh", "团播") != null)
+        } finally {
+            NewWords.setUser(emptyList(), emptySet())
+            NewWords.install(nw)
+        }
+    }
+
+    @Test
+    fun updaterAcceptsOnlyNewerValidList() {
+        NewWords.install(nw)
+        val newer = JSONObject(File(assets, "lexicon/new_words.json").readText()).put("version", nw.version + 1).toString()
+        assertEquals(nw.version + 1, NewWords.parse(newer).version)
+        val tooNewFormat = JSONObject(newer).put("format", NewWords.FORMAT + 1).toString()
+        assertTrue(runCatching { NewWords.parse(tooNewFormat) }.isFailure)
+    }
+}
