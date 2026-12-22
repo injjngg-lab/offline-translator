@@ -44,8 +44,7 @@
 # D-002E 热词实验（用户 12-21 问“热词没帮助吗”“热词可以只有亲密模式才开启”）：hims 只量了普通句（15.8→15.9），没量成人词。
 # 和 d002e-final 同配置（≥30 dB VoxNexus），吵时 Unified 换成“束宽 4 + 英语成人词热词 1.0”，看从录音进成人语境、成人词听对、普通误判。
 # 并行：label=d002e-cohere（asr_override=en:standard=cohere2-en，quiet_sweep=1，12 片）
-# >>>>>>> 8078e25ac7d3565d248ba01483f9d3f21b81f4a8
-# d014l-kovi-base（12-22）：韩语/越南语换 Cohere 之前的对照（覆盖回 SenseVoice / Zipformer），同配置
+# # d014l-kovi-base（12-22）：韩语/越南语换 Cohere 之前的对照（覆盖回 SenseVoice / Zipformer），同配置
 # langs=ko vi
 # label=d014l-kovi-base
 # shards=6
@@ -66,3 +65,4 @@ conds=clean,phone,noisy
 mt_groups=clean,phone noisy
 mt_tiers=standard,high
 quiet_sweep=1
+>>>>>>> 41301fbc407f6731c3b461af4cf8be6b09417a59

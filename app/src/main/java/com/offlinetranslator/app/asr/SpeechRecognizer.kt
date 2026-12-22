@@ -24,6 +24,8 @@ import com.offlinetranslator.app.model.ModelCatalog
 import com.offlinetranslator.app.model.ModelCatalog.AsrKind
 import com.offlinetranslator.app.model.ModelManager
 import com.offlinetranslator.app.model.ModelPack
+import android.util.Log
+import java.io.File
 import java.io.IOException
 
 /**
@@ -42,6 +44,16 @@ class SpeechRecognizer(
     var enAsrMode: () -> ModelCatalog.EnAsrMode = { ModelCatalog.EnAsrMode.AUTO }
 
     private val cache = HashMap<String, OfflineRecognizer>()
+
+    // D-004E：大 Cohere（2B）加载保险，见 [ModelCatalog.cohere2bBroken]
+    private val loading2b = File(models.root, ".loading-${ModelCatalog.ASR_EN_COHERE.id}")
+    private val broken2b = File(models.root, ".broken-${ModelCatalog.ASR_EN_COHERE.id}")
+    init {
+        runCatching {
+            if (loading2b.exists()) { loading2b.renameTo(broken2b); Log.w("SpeechRecognizer", "上次加载大 Cohere 时崩溃，改用 Nano") }
+            if (broken2b.exists()) ModelCatalog.cohere2bBroken = true
+        }
+    }
     private var lid: SpokenLanguageIdentification? = null
 
     /**
@@ -150,7 +162,7 @@ class SpeechRecognizer(
             return if (snr != null && snr >= ModelCatalog.fastMinSnrDb(lang)) pack else noisy
         }
         if (lang != Lang.EN || tier() != QualityTier.STANDARD || pack.id != ModelCatalog.ASR_EN_VNX.id) return pack
-        // D-002E：很吵时换 Cohere 2.0（真人外放/嘈杂 23.9/36.9 → 17.7/27.3%），没下载就 Unified / SenseVoice
+        // D-004E：很吵时换 Cohere Nano（2B 在 arm64 崩，见 ModelCatalog.ASR_EN_COHERE_NANO），没下载就 Unified / SenseVoice
         val noisy = ModelCatalog.noisyEnPack(models::isInstalled)
         if (!models.isInstalled(noisy)) return pack
         val mode = enAsrMode()
@@ -308,7 +320,7 @@ class SpeechRecognizer(
         ModelCatalog.quietAsrPackFor(lang)?.let { out += it }
         val p = effectivePackFor(lang)
         if (lang == Lang.ZH && tier() == QualityTier.HIGH && p.id == ModelCatalog.ASR_KO_QWEN3.id) out += ModelCatalog.ASR_SENSEVOICE
-        // D-002E：英语标准档吵时换 Cohere 2.0（没下载就 Unified / SenseVoice），加载要几秒，也提前加载
+        // D-004E：英语标准档吵时换 Cohere Nano（没下载就 Unified / SenseVoice），也提前加载
         if (lang == Lang.EN && tier() == QualityTier.STANDARD && p.id == ModelCatalog.ASR_EN_VNX.id) out += ModelCatalog.noisyEnPack(models::isInstalled)
         ModelCatalog.noisyAsrPackFor(lang, tier(), p)?.let { out += it }   // D-014L 韩/越吵时用的 Cohere
         return out.filter { models.isInstalled(it) }
@@ -445,7 +457,10 @@ class SpeechRecognizer(
             }.onFailure { android.util.Log.w("SpeechRecognizer", "越南语热词加载失败，使用普通解码", it) }
         }
         com.offlinetranslator.app.diag.LastUsed.step("加载识别模型 $key", sync = true)
+        val is2b = pack.id == ModelCatalog.ASR_EN_COHERE.id
+        if (is2b) runCatching { loading2b.writeText(System.currentTimeMillis().toString()) }
         val rec = OfflineRecognizer(assetManager = null, config = config)
+        if (is2b) loading2b.delete()
         cache[key] = rec
         return rec
     }
