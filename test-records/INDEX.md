@@ -4,6 +4,8 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-22 00:46 | speech-e2e | [bench-d001q-scene-report.md](speech-e2e/bench-d001q-scene-report.md) | 报告 | 16 KB |
+| 2026-12-22 00:46 | speech-e2e | [bench-d001q-scene-summary.json](speech-e2e/bench-d001q-scene-summary.json) | 汇总 | 34 KB |
 | 2026-12-21 23:51 | speech-e2e | [bench-d001q-usage-report.md](speech-e2e/bench-d001q-usage-report.md) | 报告 | 24 KB |
 | 2026-12-21 23:51 | speech-e2e | [bench-d001q-usage-summary.json](speech-e2e/bench-d001q-usage-summary.json) | 汇总 | 47 KB |
 | 2026-12-21 23:46 | speech-e2e | [cand-mt-rows-zh.jsonl.gz](speech-e2e/cand-mt-rows-zh.jsonl.gz) | 记录 | 426 KB |
