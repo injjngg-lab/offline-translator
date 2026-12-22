@@ -1,0 +1,2117 @@
+[
+ {
+  "id": "en-a-sneaky-link",
+  "src": "en",
+  "forms": [
+   "sneaky link",
+   "sneaky links"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "偷偷约的炮友"
+  },
+  "ok": {
+   "zh": [
+    "秘密炮友",
+    "地下情人",
+    "偷情对象"
+   ]
+  },
+  "plain": "secret hookup partner",
+  "context": "",
+  "ex": [
+   {
+    "src": "He's not my boyfriend, he's just my sneaky link.",
+    "ref": {
+     "zh": "他不是我男朋友，就是我偷偷约的炮友。"
+    }
+   },
+   {
+    "src": "Need a sneaky link tonight, who's up?",
+    "ref": {
+     "zh": "今晚想偷偷约一个，谁有空？"
+    }
+   },
+   {
+    "src": "Don't tell anyone, we're sneaky links.",
+    "ref": {
+     "zh": "别告诉别人，我们是偷偷约的。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-sugar-mommy",
+  "src": "en",
+  "forms": [
+   "sugar mommy",
+   "sugar mama",
+   "sugar momma"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "富婆金主"
+  },
+  "ok": {
+   "zh": [
+    "富婆",
+    "包养人的富婆"
+   ]
+  },
+  "plain": "rich older woman who pays a younger lover",
+  "context": "",
+  "ex": [
+   {
+    "src": "He found himself a sugar mommy who pays his rent.",
+    "ref": {
+     "zh": "他找了个富婆金主，房租都是她付。"
+    }
+   },
+   {
+    "src": "Honestly, I'd love a sugar mama right now.",
+    "ref": {
+     "zh": "说真的，我现在好想有个富婆包养我。"
+    }
+   },
+   {
+    "src": "Is she his girlfriend or his sugar mommy?",
+    "ref": {
+     "zh": "她是他女朋友还是他的富婆金主？"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-onlyfans",
+  "src": "en",
+  "forms": [
+   "OnlyFans",
+   "Only Fans"
+  ],
+  "cat": "平台品牌",
+  "tr": {
+   "zh": "OnlyFans"
+  },
+  "ok": {
+   "zh": [
+    "OF",
+    "成人订阅平台"
+   ]
+  },
+  "plain": "paid adult content site",
+  "asr": [
+   "only fence"
+  ],
+  "context": "",
+  "ex": [
+   {
+    "src": "She makes more on OnlyFans than at her day job.",
+    "ref": {
+     "zh": "她在OnlyFans上赚的比正经工作还多。"
+    }
+   },
+   {
+    "src": "Did you seriously subscribe to her OnlyFans?",
+    "ref": {
+     "zh": "你真订阅了她的OnlyFans？"
+    }
+   },
+   {
+    "src": "I'm thinking about starting an Only Fans, just feet pics.",
+    "ref": {
+     "zh": "我在考虑开个OnlyFans，只发脚的照片。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-of",
+  "src": "en",
+  "forms": [
+   "OF"
+  ],
+  "cat": "平台品牌",
+  "tr": {
+   "zh": "OnlyFans"
+  },
+  "ok": {
+   "zh": [
+    "OF"
+   ]
+  },
+  "plain": "OnlyFans",
+  "context": "\\b(her|his|my|your|an|subscribe to|sub to)\\s+OF(?=\\s*(?:[.,!?;:]|$)|\\s+(?:and|or|is|was|page|account|link|money|subs?|subscribers?|content|now)\\b)",
+  "ex": [
+   {
+    "src": "Bro is spending his whole paycheck on her OF.",
+    "ref": {
+     "zh": "这哥们把整个月工资都砸在她的OnlyFans上了。"
+    }
+   },
+   {
+    "src": "She just launched an OF and it's blowing up.",
+    "ref": {
+     "zh": "她刚开了个OnlyFans，火得不行。"
+    }
+   },
+   {
+    "src": "Should I subscribe to her OF or is that weird?",
+    "ref": {
+     "zh": "我该不该订阅她的OnlyFans，会不会很怪？"
+    }
+   }
+  ],
+  "neg": [
+   "I'm tired of all of this.",
+   "Most of her friends are already married.",
+   "The man robbed her of her handbag.",
+   "She accused her of having stolen the bike."
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-fansly",
+  "src": "en",
+  "forms": [
+   "Fansly"
+  ],
+  "cat": "平台品牌",
+  "tr": {
+   "zh": "Fansly"
+  },
+  "ok": {
+   "zh": [
+    "成人订阅平台"
+   ]
+  },
+  "plain": "paid adult content site",
+  "asr": [
+   "fans lee",
+   "fanslee"
+  ],
+  "context": "",
+  "ex": [
+   {
+    "src": "She moved from OnlyFans to Fansly.",
+    "ref": {
+     "zh": "她从OnlyFans转到Fansly了。"
+    }
+   },
+   {
+    "src": "Do you have a Fansly or just Insta?",
+    "ref": {
+     "zh": "你有Fansly吗，还是只有Ins？"
+    }
+   },
+   {
+    "src": "Her Fansly is way spicier than her Instagram.",
+    "ref": {
+     "zh": "她Fansly上的尺度比Ins大多了。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-pornhub",
+  "src": "en",
+  "forms": [
+   "Pornhub",
+   "Porn Hub"
+  ],
+  "cat": "平台品牌",
+  "tr": {
+   "zh": "P站"
+  },
+  "ok": {
+   "zh": [
+    "Pornhub"
+   ]
+  },
+  "plain": "porn site",
+  "context": "",
+  "ex": [
+   {
+    "src": "Clear your history, Pornhub is right there.",
+    "ref": {
+     "zh": "把浏览记录清了吧，P站就在那挂着呢。"
+    }
+   },
+   {
+    "src": "He says he only goes on Porn Hub for the comments.",
+    "ref": {
+     "zh": "他说他上P站只是为了看评论。"
+    }
+   },
+   {
+    "src": "Pornhub got blocked in my state, so I use a VPN now.",
+    "ref": {
+     "zh": "我们州把P站封了，我现在只能挂VPN。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-nsfw",
+  "src": "en",
+  "forms": [
+   "NSFW"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "十八禁"
+  },
+  "ok": {
+   "zh": [
+    "成人内容",
+    "限制级",
+    "不适合公开看"
+   ]
+  },
+  "plain": "adult, not for public viewing",
+  "asr": [
+   "N S F W"
+  ],
+  "context": "",
+  "ex": [
+   {
+    "src": "Don't open that at work, it's NSFW.",
+    "ref": {
+     "zh": "上班别点开那个，是十八禁的。"
+    }
+   },
+   {
+    "src": "I've got some NSFW pics for you later.",
+    "ref": {
+     "zh": "我待会给你发几张十八禁的照片。"
+    }
+   },
+   {
+    "src": "Is your Twitter NSFW now?",
+    "ref": {
+     "zh": "你的推特现在是发成人内容的了？"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-smash-or-pass",
+  "src": "en",
+  "forms": [
+   "smash or pass"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "上还是不上"
+  },
+  "ok": {
+   "zh": [
+    "睡不睡",
+    "睡还是不睡"
+   ]
+  },
+  "plain": "would you sleep with them or not",
+  "context": "",
+  "ex": [
+   {
+    "src": "Okay, smash or pass: the bartender.",
+    "ref": {
+     "zh": "好，上还是不上：那个酒保。"
+    }
+   },
+   {
+    "src": "We played smash or pass with celebrities all night.",
+    "ref": {
+     "zh": "我们拿明星玩了一晚上“上还是不上”。"
+    }
+   },
+   {
+    "src": "Smash or pass? Be honest.",
+    "ref": {
+     "zh": "上还是不上？说实话。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-cuffing-season",
+  "src": "en",
+  "forms": [
+   "cuffing season"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "脱单季"
+  },
+  "ok": {
+   "zh": [
+    "秋冬脱单季",
+    "找对象过冬"
+   ]
+  },
+  "plain": "the cold months when people want a partner",
+  "context": "",
+  "ex": [
+   {
+    "src": "It's cuffing season, everybody's suddenly looking for a girlfriend.",
+    "ref": {
+     "zh": "脱单季到了，大家突然都在找女朋友。"
+    }
+   },
+   {
+    "src": "He only texts me during cuffing season.",
+    "ref": {
+     "zh": "他只有到了秋冬脱单季才给我发消息。"
+    }
+   },
+   {
+    "src": "Cuffing season is coming and I'm still single.",
+    "ref": {
+     "zh": "脱单季要来了，我还单着。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-breadcrumbing",
+  "src": "en",
+  "forms": [
+   "breadcrumbing",
+   "breadcrumbed",
+   "breadcrumb me"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "吊着"
+  },
+  "ok": {
+   "zh": [
+    "钓着",
+    "养鱼",
+    "若即若离"
+   ]
+  },
+  "plain": "giving someone just enough attention to keep them hooked",
+  "context": "",
+  "ex": [
+   {
+    "src": "He's just breadcrumbing you, one like a week isn't interest.",
+    "ref": {
+     "zh": "他就是在吊着你，一周点一个赞不叫喜欢。"
+    }
+   },
+   {
+    "src": "I got breadcrumbed for three months before I blocked him.",
+    "ref": {
+     "zh": "我被他吊了三个月才把他拉黑。"
+    }
+   },
+   {
+    "src": "Stop breadcrumbing her if you don't want to date her.",
+    "ref": {
+     "zh": "不想跟她在一起就别吊着人家。"
+    }
+   }
+  ],
+  "adult": true,
+  "exclude": "\\b(chicken|fish|fillets?|pork|cutlets?|coated|fried|oven|recipe|navigation|menu|website|ui|trail)\\b",
+  "neg": [
+   "Serve the breadcrumbed chicken with lemon."
+  ]
+ },
+ {
+  "id": "en-a-talking-stage",
+  "src": "en",
+  "forms": [
+   "talking stage"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "暧昧期"
+  },
+  "ok": {
+   "zh": [
+    "聊天阶段",
+    "还在聊"
+   ]
+  },
+  "plain": "early phase before officially dating",
+  "context": "",
+  "ex": [
+   {
+    "src": "We're still in the talking stage, don't make it weird.",
+    "ref": {
+     "zh": "我们还在暧昧期，你别搞得那么尴尬。"
+    }
+   },
+   {
+    "src": "The talking stage lasted way too long.",
+    "ref": {
+     "zh": "暧昧期拖得太久了。"
+    }
+   },
+   {
+    "src": "Is it a talking stage or are you guys dating?",
+    "ref": {
+     "zh": "你们是在暧昧期还是已经在交往了？"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-dtr",
+  "src": "en",
+  "forms": [
+   "DTR",
+   "define the relationship"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "确认关系"
+  },
+  "ok": {
+   "zh": [
+    "挑明关系",
+    "明确关系"
+   ]
+  },
+  "plain": "talk about what the relationship is",
+  "context": "",
+  "ex": [
+   {
+    "src": "We need to have the DTR talk soon.",
+    "ref": {
+     "zh": "我们得尽快聊聊确认关系的事了。"
+    }
+   },
+   {
+    "src": "Three months in and he still won't define the relationship.",
+    "ref": {
+     "zh": "都三个月了他还是不肯确认关系。"
+    }
+   },
+   {
+    "src": "Did you guys DTR yet?",
+    "ref": {
+     "zh": "你们确认关系了没？"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-bottle-service",
+  "src": "en",
+  "forms": [
+   "bottle service"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "卡座开酒"
+  },
+  "ok": {
+   "zh": [
+    "订卡座",
+    "包卡座",
+    "开卡座"
+   ]
+  },
+  "plain": "VIP table with bottles at a club",
+  "context": "",
+  "ex": [
+   {
+    "src": "We got bottle service, so the girls are coming to our table.",
+    "ref": {
+     "zh": "我们开了卡座，妹子们都会来我们这桌。"
+    }
+   },
+   {
+    "src": "Bottle service in Vegas cost us two grand.",
+    "ref": {
+     "zh": "在拉斯维加斯开个卡座花了我们两千块。"
+    }
+   },
+   {
+    "src": "Is it worth getting bottle service tonight?",
+    "ref": {
+     "zh": "今晚值得开个卡座吗？"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-hall-pass",
+  "src": "en",
+  "forms": [
+   "hall pass"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "偷吃特许"
+  },
+  "ok": {
+   "zh": [
+    "出轨豁免权",
+    "一次放纵许可"
+   ]
+  },
+  "plain": "permission from your partner to sleep with someone else once",
+  "context": "(wife|husband|girlfriend|boyfriend|partner|celebrity|list|vegas|one night|weekend|cheat)",
+  "ex": [
+   {
+    "src": "My wife says if I ever meet Margot Robbie, I get a hall pass.",
+    "ref": {
+     "zh": "我老婆说我要是遇到玛格特·罗比，就特许我偷吃一次。"
+    }
+   },
+   {
+    "src": "Who's on your hall pass list?",
+    "ref": {
+     "zh": "你的偷吃特许名单上有谁？"
+    }
+   },
+   {
+    "src": "He thinks the bachelor weekend is a hall pass.",
+    "ref": {
+     "zh": "他以为单身派对那个周末就是偷吃特许。"
+    }
+   }
+  ],
+  "neg": [
+   "You need a hall pass to leave the classroom."
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-unicorn",
+  "src": "en",
+  "forms": [
+   "unicorn",
+   "unicorns"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "情侣找的第三人"
+  },
+  "ok": {
+   "zh": [
+    "独角兽",
+    "三人行的单女"
+   ]
+  },
+  "plain": "a bisexual woman who joins a couple",
+  "context": "(couple|threesome|third|bisexual|\\bbi\\b|poly|hunting|hunters)",
+  "ex": [
+   {
+    "src": "They're a couple looking for a unicorn on some app.",
+    "ref": {
+     "zh": "他们是一对情侣，在软件上找第三人。"
+    }
+   },
+   {
+    "src": "Unicorn hunting is so cringe.",
+    "ref": {
+     "zh": "情侣到处找第三人这种事太尴尬了。"
+    }
+   },
+   {
+    "src": "I'm bi, so couples keep asking me to be their unicorn.",
+    "ref": {
+     "zh": "我是双性恋，老有情侣找我当他们的第三人。"
+    }
+   }
+  ],
+  "neg": [
+   "That startup just became a unicorn.",
+   "This rainbow unicorn mug is so cute."
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-tinder",
+  "src": "en",
+  "forms": [
+   "Tinder"
+  ],
+  "cat": "平台品牌",
+  "tr": {
+   "zh": "Tinder"
+  },
+  "ok": {
+   "zh": [
+    "交友软件"
+   ]
+  },
+  "plain": "dating app",
+  "context": "",
+  "ex": [
+   {
+    "src": "We met on Tinder, but don't tell my mom.",
+    "ref": {
+     "zh": "我们是在Tinder上认识的，别告诉我妈。"
+    }
+   },
+   {
+    "src": "I deleted Tinder like five times this year.",
+    "ref": {
+     "zh": "我今年删了大概五次Tinder。"
+    }
+   },
+   {
+    "src": "Is this a Tinder date or a real date?",
+    "ref": {
+     "zh": "这是Tinder上约的还是正经约会？"
+    }
+   }
+  ],
+  "adult": true,
+  "exclude": "\\b(flint|kindling|ignit\\w*|tinderbox|tinder box|campfire|firewood|strike|struck)\\b|\\b(dry|some|of|the) tinder\\b(?!\\s+(app|date|profile|match|bio))",
+  "neg": [
+   "He struck the flint to ignite the tinder.",
+   "Gather some dry tinder before it gets dark."
+  ]
+ },
+ {
+  "id": "en-a-bumble",
+  "src": "en",
+  "forms": [
+   "Bumble"
+  ],
+  "cat": "平台品牌",
+  "tr": {
+   "zh": "Bumble"
+  },
+  "ok": {
+   "zh": [
+    "交友软件"
+   ]
+  },
+  "plain": "dating app",
+  "context": "",
+  "ex": [
+   {
+    "src": "On Bumble the girl has to message first.",
+    "ref": {
+     "zh": "在Bumble上得女生先发消息。"
+    }
+   },
+   {
+    "src": "I matched with my coworker on Bumble, so awkward.",
+    "ref": {
+     "zh": "我在Bumble上跟同事配对了，太尴尬了。"
+    }
+   },
+   {
+    "src": "Hinge or Bumble, which one's better?",
+    "ref": {
+     "zh": "Hinge和Bumble，哪个好用？"
+    }
+   }
+  ],
+  "adult": true,
+  "exclude": "bumble ?bees?|bumbl(e|ing) (around|about|through|along)",
+  "neg": [
+   "A bumble bee landed on my arm."
+  ]
+ },
+ {
+  "id": "en-a-hinge",
+  "src": "en",
+  "forms": [
+   "Hinge"
+  ],
+  "cat": "平台品牌",
+  "tr": {
+   "zh": "Hinge"
+  },
+  "ok": {
+   "zh": [
+    "交友软件"
+   ]
+  },
+  "plain": "dating app",
+  "context": "\\b(app|apps|profile|match\\w*|dat(e|es|ed|ing)|prompts?|swip\\w*|bumble|tinder|on hinge)\\b",
+  "ex": [
+   {
+    "src": "His Hinge profile is all gym selfies.",
+    "ref": {
+     "zh": "他的Hinge资料全是健身房自拍。"
+    }
+   },
+   {
+    "src": "I met him on Hinge last month.",
+    "ref": {
+     "zh": "我上个月在Hinge上认识他的。"
+    }
+   },
+   {
+    "src": "She liked my Hinge prompt about dogs.",
+    "ref": {
+     "zh": "她给我Hinge上关于狗的那条问答点了赞。"
+    }
+   }
+  ],
+  "neg": [
+   "The door hinge is broken again."
+  ],
+  "adult": true,
+  "exclude": "\\b(door|gate|lid|cabinet|squeak\\w*|screws?|oil|hinges)\\b"
+ },
+ {
+  "id": "en-a-grindr",
+  "src": "en",
+  "forms": [
+   "Grindr"
+  ],
+  "cat": "平台品牌",
+  "tr": {
+   "zh": "Grindr"
+  },
+  "ok": {
+   "zh": [
+    "同志交友软件"
+   ]
+  },
+  "plain": "gay dating app",
+  "context": "",
+  "ex": [
+   {
+    "src": "He's on Grindr every night after work.",
+    "ref": {
+     "zh": "他每天下班都在刷Grindr。"
+    }
+   },
+   {
+    "src": "Some guy on Grindr sent me a pic out of nowhere.",
+    "ref": {
+     "zh": "Grindr上有个男的莫名其妙给我发了张照片。"
+    }
+   },
+   {
+    "src": "Delete Grindr if you want a real boyfriend.",
+    "ref": {
+     "zh": "想找个正经男朋友就把Grindr删了。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-swipe-right",
+  "src": "en",
+  "forms": [
+   "swipe right",
+   "swiped right",
+   "swiping right"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "右滑"
+  },
+  "ok": {
+   "zh": [
+    "右划",
+    "点喜欢"
+   ]
+  },
+  "plain": "like someone on a dating app",
+  "context": "\\b(on|him|her|them|profile|tinder|hinge|bumble|app|guy|girl|cute|hot|match)",
+  "ex": [
+   {
+    "src": "I swiped right on him because of his dog.",
+    "ref": {
+     "zh": "我因为他的狗右滑了他。"
+    }
+   },
+   {
+    "src": "I was swiping right on every guy with a beard.",
+    "ref": {
+     "zh": "我见到留胡子的男的就右滑。"
+    }
+   },
+   {
+    "src": "Would you swipe right on her?",
+    "ref": {
+     "zh": "你会右滑她吗？"
+    }
+   }
+  ],
+  "neg": [
+   "Swipe right to unlock the screen."
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-swipe-left",
+  "src": "en",
+  "forms": [
+   "swipe left",
+   "swiped left",
+   "swiping left"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "左滑"
+  },
+  "ok": {
+   "zh": [
+    "左划",
+    "划走"
+   ]
+  },
+  "plain": "reject someone on a dating app",
+  "context": "\\b(on|him|her|them|profile|tinder|hinge|bumble|app|guy|girl|cute|hot|match)",
+  "ex": [
+   {
+    "src": "I swiped left on my ex's profile, obviously.",
+    "ref": {
+     "zh": "我刷到前任的资料，当然是左滑了。"
+    }
+   },
+   {
+    "src": "Shirtless gym selfie on his profile? Swipe left.",
+    "ref": {
+     "zh": "资料里放赤膊健身自拍？左滑。"
+    }
+   },
+   {
+    "src": "My friends keep swiping left on guys for me.",
+    "ref": {
+     "zh": "我朋友一直帮我把男的左滑掉。"
+    }
+   }
+  ],
+  "neg": [
+   "Swipe left to see the next photo."
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-catfish",
+  "src": "en",
+  "forms": [
+   "catfish",
+   "catfished",
+   "catfishing"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "照骗"
+  },
+  "ok": {
+   "zh": [
+    "网络骗子",
+    "照片骗人",
+    "网恋骗子"
+   ]
+  },
+  "plain": "someone using fake photos online",
+  "context": "(profile|pics|photos|online|app|date|dating|tinder|met|real|fake|guy|girl|\\bhim\\b|\\bher\\b|\\bme\\b|\\bgot\\b)",
+  "ex": [
+   {
+    "src": "Her pics looked nothing like her, I got catfished.",
+    "ref": {
+     "zh": "她照片和本人完全不一样，我被照骗了。"
+    }
+   },
+   {
+    "src": "Video call him first, he might be catfishing you.",
+    "ref": {
+     "zh": "先跟他视频一下，说不定他是照骗。"
+    }
+   },
+   {
+    "src": "Is he real or a catfish?",
+    "ref": {
+     "zh": "他是真人还是照骗？"
+    }
+   }
+  ],
+  "neg": [
+   "We had fried catfish for dinner.",
+   "Me and my dad caught a huge catfish at the lake.",
+   "I got catfish for dinner."
+  ],
+  "adult": true,
+  "exclude": "\\b(fried|fry|fillets?|cajun|recipe|pond|bait|fishing|rod|reel|lake|river)\\b|\\b(caught|catch|catching|ate|eat|eating|cook\\w*|order\\w*) (a |the |some |this |that )?(huge |big |giant )?catfish\\b|\\bcatfish (for|at) (dinner|lunch|supper)\\b"
+ },
+ {
+  "id": "en-a-aftercare",
+  "src": "en",
+  "forms": [
+   "aftercare"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "事后安抚"
+  },
+  "ok": {
+   "zh": [
+    "事后关怀",
+    "事后照顾"
+   ]
+  },
+  "plain": "caring for each other after sex",
+  "context": "\\b(sex|scene|kink\\w*|cuddl\\w*|rough|play|session|sub|dom)\\b",
+  "ex": [
+   {
+    "src": "Aftercare matters, don't just roll over and sleep after sex.",
+    "ref": {
+     "zh": "事后安抚很重要，做完别翻身就睡。"
+    }
+   },
+   {
+    "src": "After rough play, he's great at aftercare.",
+    "ref": {
+     "zh": "玩得狠之后，他事后安抚做得很好。"
+    }
+   },
+   {
+    "src": "Cuddling is my favorite part of aftercare.",
+    "ref": {
+     "zh": "抱抱是我最喜欢的事后安抚环节。"
+    }
+   }
+  ],
+  "neg": [
+   "Follow the tattoo aftercare instructions carefully."
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-praise-kink",
+  "src": "en",
+  "forms": [
+   "praise kink"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "被夸癖"
+  },
+  "ok": {
+   "zh": [
+    "喜欢被夸的性癖",
+    "夸奖癖"
+   ]
+  },
+  "plain": "getting turned on by compliments",
+  "context": "",
+  "ex": [
+   {
+    "src": "Call me a good girl again, I have a praise kink.",
+    "ref": {
+     "zh": "再叫我一次乖女孩，我有被夸癖。"
+    }
+   },
+   {
+    "src": "He definitely has a praise kink, he melts when I compliment him.",
+    "ref": {
+     "zh": "他绝对有被夸癖，我一夸他他就酥了。"
+    }
+   },
+   {
+    "src": "Is praise kink a real thing or just TikTok?",
+    "ref": {
+     "zh": "被夸癖是真有这回事，还是只是抖音上说说？"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-degradation-kink",
+  "src": "en",
+  "forms": [
+   "degradation kink"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "被羞辱癖"
+  },
+  "ok": {
+   "zh": [
+    "羞辱癖",
+    "贬低癖"
+   ]
+  },
+  "plain": "getting turned on by being humiliated",
+  "context": "",
+  "ex": [
+   {
+    "src": "She told me on the second date she has a degradation kink.",
+    "ref": {
+     "zh": "第二次约会她就告诉我她有被羞辱癖。"
+    }
+   },
+   {
+    "src": "Degradation kink is not my thing, I'm more into praise.",
+    "ref": {
+     "zh": "被羞辱癖不是我的菜，我更喜欢被夸。"
+    }
+   },
+   {
+    "src": "Talk about the degradation kink stuff before you try it.",
+    "ref": {
+     "zh": "被羞辱癖那些玩法，试之前先聊清楚。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-findom",
+  "src": "en",
+  "forms": [
+   "findom",
+   "financial domination"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "金钱调教"
+  },
+  "ok": {
+   "zh": [
+    "财务支配",
+    "花钱被支配"
+   ]
+  },
+  "plain": "a kink where someone gets off on giving money",
+  "context": "",
+  "ex": [
+   {
+    "src": "He's into findom, he literally pays her to boss him around.",
+    "ref": {
+     "zh": "他喜欢金钱调教，真的花钱让她使唤他。"
+    }
+   },
+   {
+    "src": "Findom guys keep sending her money for nothing.",
+    "ref": {
+     "zh": "那些好金钱调教的男的一直白给她打钱。"
+    }
+   },
+   {
+    "src": "Is financial domination even a kink or just a scam?",
+    "ref": {
+     "zh": "金钱调教到底算性癖还是就是诈骗？"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-spicy-content",
+  "src": "en",
+  "forms": [
+   "spicy pics",
+   "spicy content",
+   "spicy photos",
+   "spicy videos",
+   "spicy pictures"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "涩涩的内容"
+  },
+  "ok": {
+   "zh": [
+    "涩图",
+    "擦边照",
+    "尺度大的内容",
+    "色图"
+   ]
+  },
+  "plain": "sexy adult content",
+  "context": "",
+  "ex": [
+   {
+    "src": "She only posts spicy content on her private account.",
+    "ref": {
+     "zh": "她只在小号上发涩涩的内容。"
+    }
+   },
+   {
+    "src": "Send me some spicy pics tonight.",
+    "ref": {
+     "zh": "今晚给我发几张涩图。"
+    }
+   },
+   {
+    "src": "He paid twenty bucks for her spicy videos.",
+    "ref": {
+     "zh": "他花了二十块买她的涩涩视频。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-ppv",
+  "src": "en",
+  "forms": [
+   "PPV"
+  ],
+  "cat": "平台品牌",
+  "tr": {
+   "zh": "付费解锁"
+  },
+  "ok": {
+   "zh": [
+    "付费私信内容",
+    "单独付费"
+   ]
+  },
+  "plain": "pay-per-view adult message",
+  "context": "(onlyfans|\\bdms?\\b|message|unlock|subscriber|\\bfans\\b|content|nudes|spicy|\\btips?\\b)",
+  "ex": [
+   {
+    "src": "She sends PPV messages in the DMs for ten bucks each.",
+    "ref": {
+     "zh": "她在私信里发付费解锁的内容，一条十块。"
+    }
+   },
+   {
+    "src": "Most of her OnlyFans money comes from PPV.",
+    "ref": {
+     "zh": "她OnlyFans的钱大部分来自付费解锁。"
+    }
+   },
+   {
+    "src": "I'm not paying for PPV to unlock a blurry pic.",
+    "ref": {
+     "zh": "我才不花钱付费解锁一张糊图。"
+    }
+   }
+  ],
+  "neg": [
+   "The fight is on PPV this Saturday.",
+   "The fight is on PPV, one of the best cards of the year."
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-premium-snap",
+  "src": "en",
+  "forms": [
+   "premium snap",
+   "premium Snapchat"
+  ],
+  "cat": "平台品牌",
+  "tr": {
+   "zh": "付费私密Snapchat"
+  },
+  "ok": {
+   "zh": [
+    "收费Snapchat",
+    "付费私密快拍"
+   ]
+  },
+  "plain": "paid private Snapchat for adult content",
+  "context": "",
+  "ex": [
+   {
+    "src": "Link in bio for my premium snap.",
+    "ref": {
+     "zh": "主页有链接，订我的付费私密Snapchat。"
+    }
+   },
+   {
+    "src": "He bought her premium Snapchat for a year.",
+    "ref": {
+     "zh": "他买了她一年的付费私密Snapchat。"
+    }
+   },
+   {
+    "src": "Is premium snap still a thing or is it all OnlyFans now?",
+    "ref": {
+     "zh": "付费Snapchat还有人搞吗，还是现在都去OnlyFans了？"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-horny-jail",
+  "src": "en",
+  "forms": [
+   "horny jail",
+   "horny police"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "色色监狱"
+  },
+  "ok": {
+   "zh": [
+    "不许色",
+    "色色禁闭"
+   ]
+  },
+  "plain": "a joke punishment for being horny",
+  "context": "",
+  "ex": [
+   {
+    "src": "Go to horny jail, right now.",
+    "ref": {
+     "zh": "马上给我进色色监狱。"
+    }
+   },
+   {
+    "src": "You're one comment away from horny jail.",
+    "ref": {
+     "zh": "你再评论一句就要进色色监狱了。"
+    }
+   },
+   {
+    "src": "Horny police, open up!",
+    "ref": {
+     "zh": "色色警察，开门！"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-down-bad",
+  "src": "en",
+  "forms": [
+   "down bad"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "馋疯了"
+  },
+  "ok": {
+   "zh": [
+    "饥渴到不行",
+    "想疯了",
+    "太馋了"
+   ]
+  },
+  "plain": "desperately horny or lovesick",
+  "context": "",
+  "ex": [
+   {
+    "src": "I'm so down bad I texted my ex at 2 a.m.",
+    "ref": {
+     "zh": "我馋疯了，凌晨两点给前任发消息。"
+    }
+   },
+   {
+    "src": "Look at him liking all her old pics, he's down bad.",
+    "ref": {
+     "zh": "看他把她以前的照片全点了赞，馋疯了。"
+    }
+   },
+   {
+    "src": "Being down bad in December hits different.",
+    "ref": {
+     "zh": "十二月馋疯了是另一种滋味。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-gooning",
+  "src": "en",
+  "forms": [
+   "gooning",
+   "goon session",
+   "goon sessions"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "沉迷撸管"
+  },
+  "ok": {
+   "zh": [
+    "狂撸",
+    "长时间撸管"
+   ]
+  },
+  "plain": "masturbating for hours",
+  "context": "",
+  "ex": [
+   {
+    "src": "He skipped the party to stay home gooning.",
+    "ref": {
+     "zh": "他不去派对，在家沉迷撸管。"
+    }
+   },
+   {
+    "src": "Bro, a six-hour goon session is not normal.",
+    "ref": {
+     "zh": "哥们，一撸六个小时不正常。"
+    }
+   },
+   {
+    "src": "Gooning is ruining his sleep.",
+    "ref": {
+     "zh": "沉迷撸管把他的睡眠都毁了。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-coomer",
+  "src": "en",
+  "forms": [
+   "coomer",
+   "coomers"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "撸管狂"
+  },
+  "ok": {
+   "zh": [
+    "色狗",
+    "撸管上瘾的人"
+   ]
+  },
+  "plain": "porn addict",
+  "context": "",
+  "ex": [
+   {
+    "src": "Stop being a coomer and go outside.",
+    "ref": {
+     "zh": "别当撸管狂了，出去走走。"
+    }
+   },
+   {
+    "src": "His browser history screams coomer.",
+    "ref": {
+     "zh": "他的浏览记录一看就是个撸管狂。"
+    }
+   },
+   {
+    "src": "The comments under her post are full of coomers.",
+    "ref": {
+     "zh": "她帖子下面全是色狗。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-nnn",
+  "src": "en",
+  "forms": [
+   "No Nut November",
+   "NNN"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "禁撸十一月"
+  },
+  "ok": {
+   "zh": [
+    "十一月不撸挑战"
+   ]
+  },
+  "plain": "a challenge to not masturbate in November",
+  "context": "",
+  "ex": [
+   {
+    "src": "Day three of No Nut November and I'm already struggling.",
+    "ref": {
+     "zh": "禁撸十一月第三天我就已经撑不住了。"
+    }
+   },
+   {
+    "src": "You failed NNN by the fifth? Pathetic.",
+    "ref": {
+     "zh": "你五号就挑战禁撸十一月失败了？丢人。"
+    }
+   },
+   {
+    "src": "Is he really doing NNN this year?",
+    "ref": {
+     "zh": "他今年真要搞禁撸十一月？"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-hoe-phase",
+  "src": "en",
+  "forms": [
+   "hoe phase",
+   "ho phase"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "浪荡期"
+  },
+  "ok": {
+   "zh": [
+    "放飞乱约的阶段",
+    "放飞期"
+   ]
+  },
+  "plain": "a period of casual sex with many people",
+  "context": "",
+  "ex": [
+   {
+    "src": "Everyone has a hoe phase in their twenties.",
+    "ref": {
+     "zh": "二十几岁的时候谁都有过一段浪荡期。"
+    }
+   },
+   {
+    "src": "I'm officially out of my hoe phase.",
+    "ref": {
+     "zh": "我正式结束浪荡期了。"
+    }
+   },
+   {
+    "src": "She's in her hoe phase and honestly good for her.",
+    "ref": {
+     "zh": "她正处在浪荡期，说真的挺好的。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-hot-girl-summer",
+  "src": "en",
+  "forms": [
+   "hot girl summer"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "辣妹之夏"
+  },
+  "ok": {
+   "zh": [
+    "放飞的夏天",
+    "辣妹夏天"
+   ]
+  },
+  "plain": "a summer of being single, confident and having fun",
+  "context": "",
+  "ex": [
+   {
+    "src": "No boyfriends, it's hot girl summer.",
+    "ref": {
+     "zh": "不要男朋友，这是辣妹之夏。"
+    }
+   },
+   {
+    "src": "Her hot girl summer ended when she met him in June.",
+    "ref": {
+     "zh": "她六月遇到他，辣妹之夏就结束了。"
+    }
+   },
+   {
+    "src": "Hot girl summer starts the second I quit this job.",
+    "ref": {
+     "zh": "我一辞职辣妹之夏就开始。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-daddy-issues",
+  "src": "en",
+  "forms": [
+   "daddy issues"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "恋父情结"
+  },
+  "ok": {
+   "zh": [
+    "缺父爱",
+    "父亲情结"
+   ]
+  },
+  "plain": "attraction shaped by problems with one's father",
+  "context": "",
+  "ex": [
+   {
+    "src": "She only dates guys twenty years older, total daddy issues.",
+    "ref": {
+     "zh": "她只跟大她二十岁的男人约会，典型恋父情结。"
+    }
+   },
+   {
+    "src": "Don't psychoanalyze me, I don't have daddy issues.",
+    "ref": {
+     "zh": "别分析我，我没有恋父情结。"
+    }
+   },
+   {
+    "src": "Daddy issues jokes are getting old.",
+    "ref": {
+     "zh": "拿恋父情结开玩笑都老套了。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-zaddy",
+  "src": "en",
+  "forms": [
+   "zaddy"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "性感大叔"
+  },
+  "ok": {
+   "zh": [
+    "帅大叔",
+    "熟男"
+   ]
+  },
+  "plain": "attractive stylish older man",
+  "context": "",
+  "ex": [
+   {
+    "src": "Your dad's golf buddy is a total zaddy.",
+    "ref": {
+     "zh": "你爸那个高尔夫球友简直是性感大叔。"
+    }
+   },
+   {
+    "src": "Grey beard, nice watch, zaddy energy.",
+    "ref": {
+     "zh": "灰胡子、好手表，性感大叔范儿。"
+    }
+   },
+   {
+    "src": "Pedro Pascal is everyone's zaddy.",
+    "ref": {
+     "zh": "佩德罗·帕斯卡是所有人的性感大叔。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-dilf",
+  "src": "en",
+  "forms": [
+   "DILF",
+   "DILFs"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "想操的辣爸"
+  },
+  "ok": {
+   "zh": [
+    "辣爸",
+    "性感奶爸",
+    "想上的奶爸",
+    "想睡的辣爸"
+   ]
+  },
+  "plain": "attractive father",
+  "context": "",
+  "ex": [
+   {
+    "src": "The DILF at the gym said hi to me today.",
+    "ref": {
+     "zh": "健身房那个辣爸今天跟我打招呼了。"
+    }
+   },
+   {
+    "src": "He went from nerd to DILF in ten years.",
+    "ref": {
+     "zh": "他十年间从书呆子变成了辣爸。"
+    }
+   },
+   {
+    "src": "Ever since he grew that beard he's DILF material.",
+    "ref": {
+     "zh": "自从他留了胡子，就是辣爸那一挂的。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-dommy-mommy",
+  "src": "en",
+  "forms": [
+   "dommy mommy"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "强势御姐"
+  },
+  "ok": {
+   "zh": [
+    "女王大人",
+    "御姐"
+   ]
+  },
+  "plain": "dominant attractive older woman",
+  "context": "",
+  "ex": [
+   {
+    "src": "Lady Dimitrescu is the ultimate dommy mommy.",
+    "ref": {
+     "zh": "八尺夫人是终极强势御姐。"
+    }
+   },
+   {
+    "src": "She's tall and bossy, total dommy mommy vibes.",
+    "ref": {
+     "zh": "她又高又强势，十足御姐女王范。"
+    }
+   },
+   {
+    "src": "He has a thing for dommy mommy types.",
+    "ref": {
+     "zh": "他就好强势御姐这一口。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-rawdog",
+  "src": "en",
+  "forms": [
+   "rawdog",
+   "raw dog",
+   "rawdogged",
+   "raw dogged",
+   "rawdogging",
+   "raw dogging"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "不戴套"
+  },
+  "ok": {
+   "zh": [
+    "无套",
+    "不戴套干"
+   ]
+  },
+  "plain": "have sex without a condom",
+  "context": "(condom|pill|tested|pregnan|plan b|sex|hook|\\bher\\b|\\bhim\\b|stranger)",
+  "ex": [
+   {
+    "src": "You rawdogged a stranger? Go get tested.",
+    "ref": {
+     "zh": "你跟陌生人不戴套？快去检查。"
+    }
+   },
+   {
+    "src": "She's on the pill, so they rawdog.",
+    "ref": {
+     "zh": "她在吃避孕药，所以他们不戴套。"
+    }
+   },
+   {
+    "src": "Never raw dog a hookup, seriously.",
+    "ref": {
+     "zh": "约炮千万别不戴套，认真的。"
+    }
+   }
+  ],
+  "neg": [
+   "He rawdogged a ten-hour flight with no movies."
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-back-shots",
+  "src": "en",
+  "forms": [
+   "back shots",
+   "backshots"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "后入"
+  },
+  "ok": {
+   "zh": [
+    "从后面来",
+    "后入式"
+   ]
+  },
+  "plain": "sex from behind",
+  "context": "",
+  "ex": [
+   {
+    "src": "She said back shots are her favorite.",
+    "ref": {
+     "zh": "她说她最喜欢后入。"
+    }
+   },
+   {
+    "src": "He's been hitting the gym just for backshots stamina.",
+    "ref": {
+     "zh": "他天天去健身房，就为了后入有体力。"
+    }
+   },
+   {
+    "src": "Backshots or missionary, pick one.",
+    "ref": {
+     "zh": "后入还是传教士，选一个。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-blow-back-out",
+  "src": "en",
+  "forms": [
+   "blow my back out",
+   "blew my back out",
+   "blow her back out",
+   "blew her back out",
+   "blowing her back out",
+   "blowing my back out"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "往死里干"
+  },
+  "ok": {
+   "zh": [
+    "狠狠干",
+    "干到腿软"
+   ]
+  },
+  "plain": "have very rough sex with",
+  "context": "",
+  "ex": [
+   {
+    "src": "I need someone to blow my back out tonight.",
+    "ref": {
+     "zh": "今晚我需要有人把我往死里干。"
+    }
+   },
+   {
+    "src": "He blew her back out and then left before breakfast.",
+    "ref": {
+     "zh": "他把她狠狠干了一顿，早饭都没吃就走了。"
+    }
+   },
+   {
+    "src": "She was bragging that he blew her back out.",
+    "ref": {
+     "zh": "她在炫耀他把她干到腿软。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-clap-cheeks",
+  "src": "en",
+  "forms": [
+   "clap cheeks",
+   "clap her cheeks",
+   "clapping cheeks",
+   "clapped her cheeks",
+   "clap them cheeks"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "啪啪猛干"
+  },
+  "ok": {
+   "zh": [
+    "狠狠干",
+    "打桩"
+   ]
+  },
+  "plain": "have sex, especially from behind",
+  "context": "",
+  "ex": [
+   {
+    "src": "All he talks about is wanting to clap cheeks.",
+    "ref": {
+     "zh": "他满嘴都是想啪啪啪。"
+    }
+   },
+   {
+    "src": "He came back from Cancun bragging he was clapping cheeks all week.",
+    "ref": {
+     "zh": "他从坎昆回来，吹自己啪了一整个星期。"
+    }
+   },
+   {
+    "src": "You're not gonna clap her cheeks if you keep talking about crypto.",
+    "ref": {
+     "zh": "你再聊加密货币就别想跟她啪啪啪了。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-dick-appointment",
+  "src": "en",
+  "forms": [
+   "dick appointment",
+   "dick appointments"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "约炮"
+  },
+  "ok": {
+   "zh": [
+    "约个炮",
+    "约睡"
+   ]
+  },
+  "plain": "a scheduled hookup",
+  "context": "",
+  "ex": [
+   {
+    "src": "Can't hang tonight, I've got a dick appointment.",
+    "ref": {
+     "zh": "今晚不能出来，我约了炮。"
+    }
+   },
+   {
+    "src": "She calls her ex for a dick appointment every few weeks.",
+    "ref": {
+     "zh": "她每隔几周就找前任约一炮。"
+    }
+   },
+   {
+    "src": "Is this a date or a dick appointment?",
+    "ref": {
+     "zh": "这是约会还是约炮？"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-sapiosexual",
+  "src": "en",
+  "forms": [
+   "sapiosexual"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "智性恋"
+  },
+  "ok": {
+   "zh": [
+    "被聪明吸引"
+   ]
+  },
+  "plain": "attracted to intelligence",
+  "context": "",
+  "ex": [
+   {
+    "src": "Every guy with sapiosexual in his bio is a red flag.",
+    "ref": {
+     "zh": "简介里写智性恋的男的都是危险信号。"
+    }
+   },
+   {
+    "src": "I'm sapiosexual, talk nerdy to me.",
+    "ref": {
+     "zh": "我是智性恋，跟我聊点有深度的。"
+    }
+   },
+   {
+    "src": "She says she's sapiosexual but she dates gym bros.",
+    "ref": {
+     "zh": "她说她是智性恋，结果找的全是健身男。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-sex-positive",
+  "src": "en",
+  "forms": [
+   "sex positive",
+   "sex-positive"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "性开放"
+  },
+  "ok": {
+   "zh": [
+    "对性持积极态度",
+    "性积极"
+   ]
+  },
+  "plain": "open and unashamed about sex",
+  "context": "",
+  "ex": [
+   {
+    "src": "My therapist is very sex positive.",
+    "ref": {
+     "zh": "我的心理咨询师对性很开放。"
+    }
+   },
+   {
+    "src": "We're both sex-positive, so we talk about everything.",
+    "ref": {
+     "zh": "我们俩对性都很开放，什么都聊。"
+    }
+   },
+   {
+    "src": "Being sex positive doesn't mean sleeping with everyone.",
+    "ref": {
+     "zh": "性开放不代表跟谁都睡。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-slut-shaming",
+  "src": "en",
+  "forms": [
+   "slut shaming",
+   "slut-shaming",
+   "slut shame",
+   "slut-shamed",
+   "slut shamed"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "荡妇羞辱"
+  },
+  "plain": "shaming someone for their sex life",
+  "context": "",
+  "ex": [
+   {
+    "src": "Stop slut shaming her for having a body count.",
+    "ref": {
+     "zh": "别因为她睡过几个人就搞荡妇羞辱。"
+    }
+   },
+   {
+    "src": "She got slut-shamed in the group chat.",
+    "ref": {
+     "zh": "她在群聊里被荡妇羞辱了。"
+    }
+   },
+   {
+    "src": "That's literally slut shaming, dude.",
+    "ref": {
+     "zh": "兄弟，你这就是荡妇羞辱。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a-thirsting",
+  "src": "en",
+  "forms": [
+   "thirsting over",
+   "thirsting after",
+   "thirsting for"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "馋人家身子"
+  },
+  "ok": {
+   "zh": [
+    "对着犯花痴",
+    "垂涎"
+   ]
+  },
+  "plain": "openly lusting after",
+  "context": "",
+  "ex": [
+   {
+    "src": "Stop thirsting over the barista.",
+    "ref": {
+     "zh": "别再馋那个咖啡师的身子了。"
+    }
+   },
+   {
+    "src": "Half the comments are guys thirsting over her.",
+    "ref": {
+     "zh": "一半评论都是男的在对她犯花痴。"
+    }
+   },
+   {
+    "src": "I've been thirsting after him since the office party.",
+    "ref": {
+     "zh": "从公司年会起我就馋他身子了。"
+    }
+   }
+  ],
+  "adult": true,
+  "exclude": "thirsting (for|after) (the )?(knowledge|water|blood|revenge|vengeance|power|justice|righteousness|truth|freedom|god|lord|drink|glory|more|success|answers|war)\\b",
+  "neg": [
+   "The young monk was thirsting for knowledge.",
+   "They were thirsting for revenge."
+  ]
+ },
+ {
+  "id": "en-a-lewds",
+  "src": "en",
+  "forms": [
+   "lewds",
+   "send lewds"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "色图"
+  },
+  "ok": {
+   "zh": [
+    "涩图",
+    "裸照",
+    "性感照"
+   ]
+  },
+  "plain": "sexy photos",
+  "context": "",
+  "ex": [
+   {
+    "src": "He keeps asking me to send lewds.",
+    "ref": {
+     "zh": "他一直要我发色图。"
+    }
+   },
+   {
+    "src": "Delete my lewds before you get a new phone.",
+    "ref": {
+     "zh": "换新手机前把我的色图删了。"
+    }
+   },
+   {
+    "src": "Are those lewds or just gym pics?",
+    "ref": {
+     "zh": "那些是色图还是健身照？"
+    }
+   }
+  ],
+  "adult": true
+ }
+]

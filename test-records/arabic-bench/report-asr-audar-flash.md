@@ -34,4 +34,4 @@
 **sada** 参考：الديرة نت الديرة دوت الديرة نت الديرة نت
 - Audar-ASR V1 Flash（0.78B int8，阿拉伯本土）：
 
-CPU：4 核                               AMD EPYC 9V74 80-Core Processor；sherpa-onnx 2.0.4；运行 https://github.com/injjngg-lab/offline-translator/actions/runs/50607825744（提交 b1bee14）
+CPU：4 核                               云端机器；sherpa-onnx 2.0.4；运行 云端运行 50607825744（提交 b1bee14）

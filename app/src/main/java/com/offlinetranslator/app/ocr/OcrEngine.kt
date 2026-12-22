@@ -117,9 +117,15 @@ class OcrEngine(private val detDir: File, private val recDir: File, private val 
     fun recognizeLines(src: Bitmap, quads: List<Quad>, onProgress: ((Int, Int) -> Unit)? = null): List<Pair<String, Float>> {
         val crops48 = lazy { quads.map { crop(src, it) } }
         val a = recWith(main, src, quads, crops48, onProgress)
-        val b = alt?.let { recWith(it, src, quads, crops48, null) } ?: return a
+        val second = alt ?: return a
+        // 第一个模型这一行把握够大（≥ [PAIR_SKIP]）就不再让第二个认：电脑 97 页字错率不变，越南每页快 20%、韩文 14%、泰文 3%（D-004P）
+        val need = a.indices.filter { a[it].second < PAIR_SKIP }
+        if (need.isEmpty()) return a
+        val b = recWith(second, src, need.map { quads[it] }, lazy { need.map { crops48.value[it] } }, null)
+        val alt2 = HashMap<Int, Pair<String, Float>>(need.size * 2)
+        need.forEachIndexed { k, i -> alt2[i] = b[k] }
         // 两个模型每行取平均把握大的（相等取第一个），和 ocr_engine.PairRecognizer 一致
-        return a.indices.map { i -> if (a[i].second >= b[i].second) a[i] else b[i] }
+        return a.indices.map { i -> val y = alt2[i]; if (y == null || a[i].second >= y.second) a[i] else y }
     }
 
     private fun recWith(m: Rec, src: Bitmap, quads: List<Quad>, crops48: Lazy<List<Pair<IntArray, Int>>>,
@@ -246,6 +252,8 @@ class OcrEngine(private val detDir: File, private val recDir: File, private val 
 
     companion object {
         const val BATCH = 8
+        /** 双模型配对：第一个模型平均把握到这个数就跳过第二个（ocr_engine.PairRecognizer skip，ocr_bench PAIR_SKIP） */
+        const val PAIR_SKIP = 0.98f
 
         /**
          * 每种文字用哪个识别模型（D-001P 实测选定，见 docs/acceptance/roadmap.md 第六节“拍照翻译”）。

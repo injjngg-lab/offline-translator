@@ -5,4 +5,4 @@
 clean = 原样录音。信噪比越低越吵（0 dB = 噪声和人声一样响）。
 
 
-工作流运行：https://github.com/injjngg-lab/offline-translator/actions/runs/49692007321（提交 6cac69e）
+工作流运行：云端运行 49692007321（提交 6cac69e）

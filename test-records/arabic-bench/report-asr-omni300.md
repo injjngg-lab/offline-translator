@@ -34,4 +34,4 @@
 **sada** 参考：الديرة نت الديرة دوت الديرة نت الديرة نت
 - Omnilingual 300M v2 CTC（int8，App 已有）：يرين د ير
 
-CPU：4 核                               INTEL(R) XEON(R) PLATINUM 8573C；运行 https://github.com/injjngg-lab/offline-translator/actions/runs/50591403740（提交 6f69f3c）
+CPU：4 核                               INTEL(R) XEON(R) PLATINUM 8573C；运行 云端运行 50591403740（提交 6f69f3c）

@@ -16,6 +16,9 @@
 """
 import argparse
 import gzip
+import sys as _sys
+_sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+import redact  # noqa: E402
 import json
 import os
 import pathlib
@@ -92,7 +95,7 @@ def main():
                 os.replace(d / old["file"], d / keep)
                 man[f"{key}@{stamp}"] = dict(old, file=keep, superseded=True)
                 changed += 1
-            data = fp.read_bytes()
+            data = redact.scrub(fp.read_bytes().decode("utf-8", errors="surrogateescape")).encode("utf-8", errors="surrogateescape")   # 去隐私（用户 12-23）
             if store.endswith(".gz"):
                 with gzip.open(d / store, "wb", compresslevel=9) as f:
                     f.write(data)
@@ -123,7 +126,7 @@ def main():
             if x["size"] > MAX_BYTES:
                 man[key] = dict(file=None, updated_at=x["updated_at"], size=x["size"], note="太大没下载，见 release")
                 continue
-            data = download(x["id"])
+            data = redact.scrub(download(x["id"]).decode("utf-8", errors="surrogateescape")).encode("utf-8", errors="surrogateescape")   # 去隐私（用户 12-23）
             if store.endswith(".gz"):
                 with gzip.open(d / store, "wb", compresslevel=9) as f:
                     f.write(data)
