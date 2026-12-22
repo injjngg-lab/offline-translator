@@ -749,6 +749,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             // stop 不等待，上一轮在后台收尾；新一轮会在后台先等它结束
             if (c.isRunning) c.stop()
             val session = ++listenSession
+            draftsOpen = true
             // 按住说话：松手才算说完，但中间停顿照样分段先识别翻译（长段说话边说边译，D-015），所以不用手动结束方式攒着
             val ptt = hold && side != null
             pushToTalk = ptt
@@ -1022,6 +1023,7 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 于是第二段起草稿几乎总被挡住或做到一半作废，只有第一段边说边出。现在草稿不看前面忙不忙，照出（见 [DraftRules]）。
      */
     private fun onDraftAudio(side: Side?, samples: FloatArray) {
+        if (!draftsOpen) return   // 收音已经停了：晚到的草稿没有准确版来收，不能上屏
         if (!DraftRules.mayStart(drafting.get(), queued.get(), processingId != null) || !drafting.compareAndSet(false, true)) return
         val epoch = draftEpoch.get()
         val halt = draftHalt.get()
@@ -1042,6 +1044,9 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 这段话的草稿到此为止（切出去了、收音停了、对话清空了），返回它的编号。和草稿上屏用同一把锁（[specLock]）：
      * 草稿要么在这之前已经上屏（随后由这一段的准确版收走），要么看到编号变了就不上屏——不会有“晚到的旧草稿”盖在新内容上。
      */
+    /** 正在收音（开始收音置真、停止收音置假）：只有这期间才出草稿 */
+    @Volatile private var draftsOpen = false
+
     private fun endDraft(): Int = synchronized(specLock) { draft = null; draftEpoch.getAndIncrement() }
 
     /** 每段话的草稿做了几次、开口后多久第一次上屏（“显示每句耗时”里写出来，真机上一眼看出边说边出有没有起作用） */
@@ -1067,9 +1072,9 @@ class ConversationController(context: Context, val settings: Settings, val model
         val to = langOf(other(who))
         if (from != lang) return
         val d = draft?.takeIf { it.epoch == epoch && it.who == who && it.live.from == from && it.live.to == to }
-            ?: Draft(epoch, who, LiveDraft(from, to)).also { draft = it }
+            ?: Draft(epoch, who, LiveDraft(from, to, eager = true)).also { draft = it }
         val todo = d.live.feed(names.apply(raw, from))
-        if (d.live.source.isBlank()) return
+        if (draftSource(d).isBlank()) return
         // 只有小模型能翻的方向才出译文草稿（老挝语等只出原文）：慢模型翻草稿会占着翻译器、拖慢准确版
         val dir = "${from.code}-${to.code}"
         val quick = dir in if (settings.intimateMode) ModelCatalog.VNX_ADULT_DIRECTIONS else ModelCatalog.VNX_DIRECTIONS
@@ -1101,6 +1106,13 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 草稿上屏：接在这一轮话的气泡后面——同一方上一句还压着（会并进去），或者上一段正在处理、它要并进的那个气泡；
      * 都没有（这一轮的第一段）就用灰字气泡。
      */
+    /**
+     * 草稿显示的原文：最近一次识别的全文，说到哪显示到哪（RW14：等两次识别一致才显示会落后两三秒）。
+     * 泰语、老挝语不分词、每次识别前面也会大改（近一半被回头改），仍只显示两次一致的部分。
+     */
+    private fun draftSource(d: Draft): String =
+        if (d.live.from == Lang.TH || d.live.from == Lang.LO) d.live.source else d.live.latest.ifBlank { d.live.source }
+
     private fun showDraft(d: Draft, side: Side?, halt: Int) {
         val (text, faint) = d.live.translation()
         synchronized(specLock) {
@@ -1116,7 +1128,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             if (host != null) {
                 _state.update { st ->
                     st.copy(messages = st.messages.map {
-                        if (it.id == host) it.copy(tailSource = d.live.source, tailTranslation = text, faint = faint, tailEpoch = d.epoch)
+                        if (it.id == host) it.copy(tailSource = draftSource(d), tailTranslation = text, faint = faint, tailEpoch = d.epoch)
                         else if (it.tailEpoch == d.epoch) it.dropTail() else it
                     })
                 }
@@ -1129,7 +1141,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             _state.update { st ->
                 val m = st.preview?.takeIf { it.id == p.id }
                     ?: Message(p.id, d.who, d.live.from, d.live.to, status = MsgStatus.TRANSLATING, draft = true)
-                st.copy(preview = m.copy(source = d.live.source, translation = text.ifEmpty { m.translation },
+                st.copy(preview = m.copy(source = draftSource(d), translation = text.ifEmpty { m.translation },
                     faint = if (text.isEmpty()) m.faint else faint))
             }
         }
@@ -1323,6 +1335,7 @@ class ConversationController(context: Context, val settings: Settings, val model
     fun stopListening() {
         synchronized(listenLock) {
             listenSession++
+            draftsOpen = false
             pushToTalk = false
             capture?.stop()
         }

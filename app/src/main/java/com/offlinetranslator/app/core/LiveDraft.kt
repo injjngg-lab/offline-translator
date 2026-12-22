@@ -31,12 +31,17 @@ class LiveDraft(
     var source = ""
         private set
 
+    /** 最近一次识别的全文（没等两次一致）：对话页原文直接显示它，说到哪显示到哪；末尾几个字下一次可能会变 */
+    var latest = ""
+        private set
+
     /** 下一步要翻的：[fixed] = 新说完的小半句（翻完用 [putFixed]），[tail] = 没说完的尾巴（用 [putTail]）；没有就空 */
     class Todo(val fixed: List<String>, val tail: String)
 
     /** 喂一次重识别结果；返回要翻什么。原文没变长、也没有新小半句时尾巴为空（不白翻） */
     fun feed(text: String): Todo {
         source = agree.feed(text).first
+        latest = text.trim()
         val (done, tail) = clauses(source, from, clauseUnits, breaks)
         // 识别回头改了已经固定的部分（日语真人对话里原文有两成多会被改）：固定的不动，停顿处会换准确版。
         // 新的小半句按“说到第几个字”来认，不按第几句：前面的断句变了也不会把同一句再翻一遍或漏掉一句

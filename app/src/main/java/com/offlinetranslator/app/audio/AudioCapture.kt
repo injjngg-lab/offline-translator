@@ -71,7 +71,7 @@ class AudioCapture(private val vadModelPath: String) {
         const val LONG_TURN_PAUSE_SECONDS = 0.5f
 
         /** 边说边出草稿（R68）：每多说这么久重识别一次；太密手机一直满负荷，1 秒时云端量过原文平均只落后 2～3 秒 */
-        const val DRAFT_STEP_SECONDS = 1.0f
+        const val DRAFT_STEP_SECONDS = 0.5f
 
         /**
          * 供自动化测试使用：不开麦克风，改从这里按真实速度读录音（每次一窗），说话检测、切段、提前识别、草稿整条链路照常走。
@@ -79,7 +79,7 @@ class AudioCapture(private val vadModelPath: String) {
          */
         @Volatile
         var testFeed: ((ShortArray, Int) -> Int)? = null
-        private const val DRAFT_STEP_SAMPLES = SAMPLE_RATE
+        private const val DRAFT_STEP_SAMPLES = SAMPLE_RATE / 2
         private const val DRAFT_PRE_SAMPLES = SAMPLE_RATE * 3 / 4
 
         /** 把 AudioRecord.read 的错误码转成用户看得懂的话 */
