@@ -25,9 +25,12 @@ import live_caption as lc  # noqa: E402
 import longform_bench as lb  # noqa: E402
 
 SR = 16000
-PACK = {"zh": "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17", "en": "voxnexus-en"}
+PACK = {"zh": ac.M_SENSEVOICE, "en": "voxnexus-en", "ja": ac.M_HAAS15_JA, "ko": ac.M_SENSEVOICE, "vi": ac.M_ZIP_VI, "th": ac.M_CHAOPHRAYA_TH}
 
-NAMES = ("raw", "agree", "clause", "clause_raw")   # clause：说完的小半句翻一次就固定，尾巴两次一致才显示；clause_raw：尾巴直接显示
+# sent / sent_raw：只在句末标点断（日语动词在句尾，逗号处的半句单独翻可能翻错方向，拿来对照）
+NAMES = ("raw", "agree", "clause", "clause_raw", "clause_mix", "sent", "sent_raw")   # clause_mix = App：尾巴短直接显示，长了只显示两次一致的开头
+ALL_BREAKS = "，。？！；、,.?!;:"
+SENT_BREAKS = "。？！?!."   # clause：说完的小半句翻一次就固定，尾巴两次一致才显示；clause_raw：尾巴直接显示
 
 
 def content(t):
@@ -51,13 +54,13 @@ def wait_curve(shown, seg_start, seg_end, final_t):
     return out
 
 
-def clauses(toks, lang, min_units):
+def clauses(toks, lang, min_units, breaks=ALL_BREAKS):
     """把稳定原文切成小半句：遇到标点且这截够长就断开。返回 [说完的小半句…], 还没说完的尾巴"""
     out, cur = [], []
     for i, t in enumerate(toks):
         cur.append(t)
         # 标点后面还有字才算说完了（最后一个标点常常是识别模型给没说完的话硬加的）
-        if t.strip()[-1:] in "，。？！；、,.?!;:" and content(cur) >= min_units and content(toks[i + 1:]) > 0:
+        if t.strip()[-1:] in breaks and content(cur) >= min_units and content(toks[i + 1:]) > 0:
             out.append("".join(cur).strip())
             cur = []
     return out, "".join(cur).strip()
@@ -69,7 +72,7 @@ def run_stream(x, lang, tgt, asr, vnx, vad, tick, scale, min_units, step_units, 
     names = NAMES
     res = {"src_wait": [], "off_wait": [], "tr_wait": {k: [] for k in names}, "off_tr": [],
            "src_erase": 0, "src_final": 0, "tr_erase": {k: 0 for k in names}, "tr_swap": {k: 0 for k in names},
-           "tr_final": 0, "asr_ms": [], "mt_ms": [], "cl_ms": []}
+           "tr_final": 0, "asr_ms": [], "mt_ms": [], "cl_ms": [], "samples": []}
     for seg, end in zip(segs, ends):
         t1 = end / SR
         t0 = t1 - len(seg) / SR - 0.5 if t1 - len(seg) / SR - 0.5 > 0 else 0.0
@@ -77,7 +80,7 @@ def run_stream(x, lang, tgt, asr, vnx, vad, tick, scale, min_units, step_units, 
         ga, gt = lc.GrayAgreement(lang), lc.GrayAgreement(tgt)
         free_asr = free_mt = 0.0
         last_units, prev_src = 0, []
-        fixed_src, fixed_tr, ct = [], [], lc.GrayAgreement(tgt)
+        fx = {b: {"src": [], "tr": [], "ct": lc.GrayAgreement(tgt)} for b in ("clause", "sent")}
         src_shown, tr_shown = [], {k: [] for k in names}
         disp = {k: [] for k in names}
         t = tick
@@ -104,23 +107,36 @@ def run_stream(x, lang, tgt, asr, vnx, vad, tick, scale, min_units, step_units, 
                 tt = lc.tokens(out, tgt)
                 ag = lc.tokens(gt.feed(out)[0], tgt)
                 # 小半句：说完的只翻一次就不动了
-                done_cl, tail = clauses(st, lang, min_units)
-                cms = 0.0
-                for c in done_cl[len(fixed_src):]:
-                    o, m = lb.vnx_chunks(vnx, c, lang, tgt)
-                    cms += m
-                    fixed_src.append(c)
-                    fixed_tr.append(o)
-                    ct = lc.GrayAgreement(tgt)
-                tail_out = ""
-                if content(lc.tokens(tail, lang)) >= min_units // 2:
-                    tail_out, m = lb.vnx_chunks(vnx, tail, lang, tgt)
-                    cms += m
-                res["cl_ms"].append(cms)
                 sep = "" if tgt in lc.CHAR_LANGS else " "
-                head = sep.join(fixed_tr)
-                cand = {"raw": tt, "agree": ag, "clause": lc.tokens((head + sep + ct.feed(tail_out)[0]).strip(), tgt),
-                        "clause_raw": lc.tokens((head + sep + tail_out).strip(), tgt)}
+                cand = {"raw": tt, "agree": ag}
+                cms = 0.0
+                for name, brk in (("clause", ALL_BREAKS), ("sent", SENT_BREAKS)):
+                    f = fx[name]
+                    done_cl, tail = clauses(st, lang, min_units, brk)
+                    covered, pos, fresh = sum(content(lc.tokens(c, lang)) for c in f["src"]), 0, []
+                    for c in done_cl:      # 同 LiveDraft.feed：按“说到第几个字”认新的小半句，前面断句变了也不重复、不漏
+                        n = content(lc.tokens(c, lang))
+                        if pos + n // 2 >= covered:
+                            fresh.append(c)
+                        pos += n
+                    for c in fresh:
+                        o, m = lb.vnx_chunks(vnx, c, lang, tgt)
+                        cms += m if name == "clause" else 0
+                        f["src"].append(c)
+                        f["tr"].append(o)
+                        f["ct"] = lc.GrayAgreement(tgt)
+                    tail_out = ""
+                    if content(lc.tokens(tail, lang)) >= min_units // 2:
+                        tail_out, m = lb.vnx_chunks(vnx, tail, lang, tgt)
+                        cms += m if name == "clause" else 0
+                    head = sep.join(f["tr"])
+                    agreed = f["ct"].feed(tail_out)[0]
+                    cand[name] = lc.tokens((head + sep + agreed).strip(), tgt)
+                    if name == "clause":
+                        long_tail = content(lc.tokens(tail, lang)) > 2 * min_units
+                        cand["clause_mix"] = lc.tokens((head + sep + (agreed if long_tail else tail_out)).strip(), tgt)
+                    cand[name + "_raw"] = lc.tokens((head + sep + tail_out).strip(), tgt)
+                res["cl_ms"].append(cms)
                 for k, v in cand.items():
                     res["tr_erase"][k] += erased(disp[k], v)
                     disp[k] = v
@@ -137,6 +153,10 @@ def run_stream(x, lang, tgt, asr, vnx, vad, tick, scale, min_units, step_units, 
         res["src_wait"] += wait_curve(src_shown, t0, se, ts)
         res["off_wait"] += wait_curve([], t0, se, ts)
         res["off_tr"] += wait_curve([], t0, se, tr)
+        for name in ("clause", "sent"):
+            # 固定下来的小半句译文，和停顿时整段准确版有多不一样（字级编辑距离 ÷ 准确版长度，越小越说明草稿靠谱）
+            if fx[name]["tr"]:
+                res["samples"].append({"kind": name, "src": fx[name]["src"], "draft": fx[name]["tr"], "final_src": ftxt, "final": out})
         for k in names:
             res["tr_swap"][k] += erased(disp[k], ft)
             res["tr_wait"][k] += wait_curve(tr_shown[k], t0, se, tr)
@@ -153,6 +173,7 @@ def main():
     ap.add_argument("--max-sec", type=float, default=90)
     ap.add_argument("--tick", default="1.0")
     ap.add_argument("--scale", type=float, default=2.0, help="手机比本机慢几倍")
+    ap.add_argument("--longest", action="store_true", help="挑最长的 n 条（没有长段集的语言，用对话集里最长的连续录音）")
     ap.add_argument("--out")
     a = ap.parse_args()
     cli, gguf = a.vnx.rsplit(":", 1)
@@ -161,7 +182,7 @@ def main():
         lang, d = item.split("=", 1)
         tgt = "zh" if lang != "zh" else "en"
         man = [json.loads(line) for line in open(Path(d) / "manifest.jsonl")]
-        man = man[::max(1, len(man) // a.n)][:a.n]
+        man = sorted(man, key=lambda r: -r.get("dur", 0))[:a.n] if a.longest else man[::max(1, len(man) // a.n)][:a.n]
         asr = lb.Asr(Path(a.models), lang, PACK[lang])
         mu, su = (8, 4) if lang in lc.CHAR_LANGS else (4, 2)
         for tick in (float(v) for v in a.tick.split(",")):
@@ -182,8 +203,9 @@ def main():
             for k in NAMES:
                 row[k] = {"等译文": show(cat(lambda r: r["tr_wait"][k])), "改写%": round(100 * tot(lambda r: r["tr_erase"][k]) / fin, 1),
                           "定稿时换掉%": round(100 * tot(lambda r: r["tr_swap"][k]) / fin, 1)}
+            row["samples"] = [x for r in allr for x in r["samples"]][:40]
             rows.append(row)
-            print(json.dumps(row, ensure_ascii=False), flush=True)
+            print(json.dumps({k: v for k, v in row.items() if k != "samples"}, ensure_ascii=False), flush=True)
     if a.out:
         Path(a.out).write_text(json.dumps(rows, ensure_ascii=False, indent=1))
 

@@ -20,6 +20,9 @@ class LiveDraft(
     private val fixedSource = ArrayList<String>()
     private val fixedTranslation = ArrayList<String>()
     private var tailTranslation = ""
+    /** 尾巴上一次的译文、这次要不要只显示两次一致的开头（见 [putTail]） */
+    private var tailBefore = ""
+    private var tailLong = false
     private var tailUnits = 0
 
     /** 两次一致、可以显示的原文 */
@@ -33,8 +36,16 @@ class LiveDraft(
     fun feed(text: String): Todo {
         source = agree.feed(text).first
         val (done, tail) = clauses(source, from, clauseUnits, breaks)
-        // 识别回头改了已经固定的小半句（少见）：固定的不动，停顿处会换准确版
-        val fresh = done.drop(fixedSource.size)
+        // 识别回头改了已经固定的部分（日语真人对话里原文有两成多会被改）：固定的不动，停顿处会换准确版。
+        // 新的小半句按“说到第几个字”来认，不按第几句：前面的断句变了也不会把同一句再翻一遍或漏掉一句
+        val covered = fixedSource.sumOf { units(it) }
+        var pos = 0
+        val fresh = done.filter { c ->
+            val n = units(c)
+            val mid = pos + n / 2
+            pos += n
+            mid >= covered
+        }
         val units = units(tail)
         val grown = fresh.isNotEmpty() || units - tailUnits >= clauseUnits / 2
         val go = grown && units >= clauseUnits / 2
@@ -46,10 +57,24 @@ class LiveDraft(
         fixedSource.add(clause)
         fixedTranslation.add(translation.trim())
         tailTranslation = ""
+        tailBefore = ""
     }
 
+    /**
+     * 尾巴的译文。尾巴短时直接显示（淡色）；尾巴长了（识别不出标点的语言，如越南语，一直断不出小半句）整截每次重翻会大段乱跳
+     * （越南语实测改写率 107%），这时只显示和上一次译文一致的开头（改写率 10%）。
+     */
     fun putTail(translation: String) {
+        tailBefore = tailTranslation
         tailTranslation = translation.trim()
+        tailLong = tailUnits > clauseUnits * LONG_TAIL
+    }
+
+    private fun shownTail(): String {
+        if (!tailLong) return tailTranslation
+        val a = LiveCaption.tokens(tailBefore, to.code)
+        val b = LiveCaption.tokens(tailTranslation, to.code)
+        return b.subList(0, LiveCaption.agree(a, b).second).joinToString("").trim()
     }
 
     /**
@@ -71,8 +96,9 @@ class LiveDraft(
     /** 目前的译文：（全文，末尾多少个字符是还会变的尾巴） */
     fun translation(): Pair<String, Int> {
         val head = fixedTranslation.fold("") { a, t -> TurnWindow.joinTranslation(a, t, to) }
-        val all = TurnWindow.joinTranslation(head, tailTranslation, to)
-        return all to minOf(all.length, tailTranslation.length)
+        val tail = shownTail()
+        val all = TurnWindow.joinTranslation(head, tail, to)
+        return all to minOf(all.length, tail.length)
     }
 
     private fun units(t: String) = LiveCaption.tokens(t, from.code).count { LiveCaption.key(it).isNotEmpty() }
@@ -80,6 +106,9 @@ class LiveDraft(
     companion object {
         /** 小半句至少多少字（按字算的语言）/词 */
         fun minUnits(lang: Lang): Int = if (lang.code in LiveCaption.CHAR_LANGS) 8 else 4
+
+        /** 尾巴超过小半句下限的几倍算长 */
+        const val LONG_TAIL = 2
 
         const val BREAKS = "，。？！；、,.?!;:"
 

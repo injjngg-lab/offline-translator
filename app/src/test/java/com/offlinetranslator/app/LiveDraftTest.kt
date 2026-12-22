@@ -61,4 +61,17 @@ class LiveDraftTest {
         )
         assertEquals(listOf(null), d.finish("我们明天再去吧。").map { it.second })
     }
+
+    @Test
+    fun revisedEarlierTextDoesNotRepeatClause() {
+        val d = LiveDraft(Lang.JA, Lang.ZH)
+        d.feed("駐車場は地下にあって、そこもシャッターが閉まってて、カード")
+        val a = d.feed("駐車場は地下にあって、そこもシャッターが閉まってて、カードを")
+        a.fixed.forEach { d.putFixed(it, "译") }
+        assertEquals(2, a.fixed.size)
+        // 识别把前两句并成了一句（中间的顿号没了）：已经翻过的不再当新的一句
+        d.feed("駐車場は地下にあってそこもシャッターが閉まってて、カードを差してもらわないと開かないと、言われ")
+        val b = d.feed("駐車場は地下にあってそこもシャッターが閉まってて、カードを差してもらわないと開かないと、言われた")
+        assertEquals(listOf("カードを差してもらわないと開かないと、"), b.fixed)
+    }
 }
