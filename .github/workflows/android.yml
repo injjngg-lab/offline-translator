@@ -215,6 +215,7 @@ jobs:
             release-smoke.json
             release-smoke.txt
             release-smoke-log.txt
+            baseline-prof-candidate.txt
             shots/*.png
       - name: 截图上传到 ci-screenshots 发布页（方便查看界面）
         if: always()
