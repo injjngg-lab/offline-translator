@@ -842,5 +842,6 @@
  "服务器上最新版 {0}（{1}）": "Latest on server: {0} ({1})",
  "字幕行数": "Caption lines",
  "{0} 行": "{0} lines",
- "行数多一点，前面几句会留在上面，修正后的译文也看得到": "With more lines, earlier sentences stay above and you can see the corrected translation"
+ "行数多一点，前面几句会留在上面，修正后的译文也看得到。也可以直接拖字幕框左下角的小把手调宽窄和行数": "With more lines, earlier sentences stay above and you can see the corrected translation. You can also drag the small handle at the bottom-left of the caption box to change its width and number of lines",
+ "拖动调整字幕框大小": "Drag to resize the caption box"
 }

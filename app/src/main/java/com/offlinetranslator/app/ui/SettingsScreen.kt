@@ -1185,7 +1185,7 @@ private fun CaptionSettings(context: android.content.Context) {
         SliderRow(
             title = tr("字幕行数"), value = rows, valueRange = 2f..8f, steps = 5,
             valueText = tr("{0} 行", Math.round(rows)),
-            subtitle = tr("行数多一点，前面几句会留在上面，修正后的译文也看得到"),
+            subtitle = tr("行数多一点，前面几句会留在上面，修正后的译文也看得到。也可以直接拖字幕框左下角的小把手调宽窄和行数"),
             onValueChange = { rows = it; prefs.edit().putInt(com.offlinetranslator.app.media.CaptionOverlay.KEY_ROWS, Math.round(it)).apply() },
         )
         RowDivider()

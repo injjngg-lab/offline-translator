@@ -842,5 +842,6 @@
  "服务器上最新版 {0}（{1}）": "Bản mới nhất trên máy chủ: {0} ({1})",
  "字幕行数": "Số dòng phụ đề",
  "{0} 行": "{0} dòng",
- "行数多一点，前面几句会留在上面，修正后的译文也看得到": "Nhiều dòng hơn thì các câu trước vẫn nằm phía trên và bạn thấy được bản dịch đã sửa"
+ "行数多一点，前面几句会留在上面，修正后的译文也看得到。也可以直接拖字幕框左下角的小把手调宽窄和行数": "Nhiều dòng hơn thì các câu trước vẫn nằm phía trên và bạn thấy được bản dịch đã sửa. Bạn cũng có thể kéo núm nhỏ ở góc dưới bên trái khung phụ đề để chỉnh độ rộng và số dòng",
+ "拖动调整字幕框大小": "Kéo để chỉnh kích thước khung phụ đề"
 }

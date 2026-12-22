@@ -95,6 +95,14 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
             setOnClickListener { CaptionLangActivity.start(ctx) }
         }
         langView = lang
+        // 左下角小把手：拖它改字幕框的宽窄和行数（用户 12-22：“字幕太长了，能不能做成拖动可调长宽的”）
+        val grip = TextView(ctx).apply {
+            text = "⤡"
+            setTextColor(0xFFBBBBBB.toInt())
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            setPadding(dp(10f).toInt(), dp(2f).toInt(), dp(14f).toInt(), dp(4f).toInt())
+            contentDescription = tr("拖动调整字幕框大小")
+        }
         val r = FrameLayout(ctx).apply {
             background = GradientDrawable().apply {
                 cornerRadius = dp(14f)
@@ -103,32 +111,73 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
             addView(col, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT))
             addView(close, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END))
             addView(lang, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.END))
+            addView(grip, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START))
         }
         @Suppress("DEPRECATION")
         val type = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE
         params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT, type,
+            widthFor(), WindowManager.LayoutParams.WRAP_CONTENT, type,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
                 WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-            horizontalMargin = 0.03f
+            x = xFor(width)
             y = yFor(prefs.getInt(KEY_Y, dp(110f).toInt()))
             title = tr("实时字幕")
         }
-        // 上下拖动
+        // 拖字幕框本身：上下左右挪位置
+        var downX = 0f
         var downY = 0f
+        var startX = 0
         var startY = 0
         r.setOnTouchListener { _, e ->
             when (e.actionMasked) {
-                MotionEvent.ACTION_DOWN -> { downY = e.rawY; startY = params.y; true }
+                MotionEvent.ACTION_DOWN -> { downX = e.rawX; downY = e.rawY; startX = params.x; startY = params.y; true }
                 MotionEvent.ACTION_MOVE -> {
                     params.y = clampY(startY - (e.rawY - downY).toInt(), r)
+                    params.x = clampX(startX + (e.rawX - downX).toInt(), params.width)
                     runCatching { wm.updateViewLayout(r, params) }; true
                 }
-                // 记成占屏幕高度的比例：横屏、竖屏换来换去都还在屏幕里同样的位置
-                MotionEvent.ACTION_UP -> { prefs.edit().putFloat(KEY_Y_FRAC, params.y.toFloat() / screenH()).apply(); true }
+                // 记成占屏幕的比例：横屏、竖屏换来换去都还在屏幕里同样的位置
+                MotionEvent.ACTION_UP -> {
+                    prefs.edit().putFloat(KEY_Y_FRAC, params.y.toFloat() / screenH()).putFloat(KEY_X_FRAC, params.x.toFloat() / screenW()).apply(); true
+                }
+                else -> false
+            }
+        }
+        // 拖左下角把手：左右改宽窄（两边一起变），上下改行数（往下拖多几行）
+        var startW = 0
+        var startRows = 0
+        grip.setOnTouchListener { _, e ->
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = e.rawX; downY = e.rawY; startW = params.width; startRows = maxRows; startY = params.y
+                    trView.minLines = maxRows   // 拖的时候按满行数显示，看得出框有多大
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val sw = screenW()
+                    params.width = (startW - 2 * (e.rawX - downX).toInt()).coerceIn((sw * MIN_W_FRAC).toInt(), sw)
+                    params.x = clampX(params.x, params.width)
+                    val lineH = trView.lineHeight.coerceAtLeast(1)
+                    val rows = (startRows + Math.round((e.rawY - downY) / lineH)).coerceIn(2, 8)
+                    if (rows != maxRows) {
+                        // 框的上边不动，往下长
+                        params.y = clampY(startY - (rows - startRows) * lineH, r)
+                        maxRows = rows
+                        trView.minLines = rows
+                        lastView?.let { render(it) }
+                    }
+                    runCatching { wm.updateViewLayout(r, params) }; true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    trView.minLines = 1
+                    prefs.edit().putInt(KEY_ROWS, maxRows).putFloat(KEY_W_FRAC, params.width.toFloat() / screenW())
+                        .putFloat(KEY_Y_FRAC, params.y.toFloat() / screenH()).putFloat(KEY_X_FRAC, params.x.toFloat() / screenW()).apply()
+                    lastView?.let { render(it) }
+                    true
+                }
                 else -> false
             }
         }
@@ -145,6 +194,20 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
     /** 屏幕高度（横屏时变矮） */
     private fun screenH(): Int =
         if (Build.VERSION.SDK_INT >= 30) wm.currentWindowMetrics.bounds.height() else ctx.resources.displayMetrics.heightPixels
+
+    private fun screenW(): Int =
+        if (Build.VERSION.SDK_INT >= 30) wm.currentWindowMetrics.bounds.width() else ctx.resources.displayMetrics.widthPixels
+
+    /** 字幕框宽度：占屏幕宽度的比例（默认 94%，拖左下角把手可调） */
+    private fun widthFor(): Int = (screenW() * prefs.getFloat(KEY_W_FRAC, 0.94f).coerceIn(MIN_W_FRAC, 1f)).toInt()
+
+    /** 离屏幕正中的左右偏移：按存的比例算，保证整个框在屏幕里 */
+    private fun xFor(width: Int): Int = clampX((prefs.getFloat(KEY_X_FRAC, 0f) * screenW()).toInt(), width)
+
+    private fun clampX(x: Int, width: Int): Int {
+        val room = maxOf(0, (screenW() - width) / 2)
+        return x.coerceIn(-room, room)
+    }
 
     /** 离底边的距离：按存的比例算，并保证整个字幕框在屏幕里（用户 12-22：横屏看视频找不到字幕，竖屏拖到上面后横屏就跑出屏幕了） */
     private fun yFor(default: Int): Int {
@@ -166,6 +229,8 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
             // 等新的屏幕尺寸生效再算
             main.postDelayed({
                 if (root === r) {
+                    params.width = widthFor()
+                    params.x = xFor(params.width)
                     params.y = yFor(params.y)
                     runCatching { wm.updateViewLayout(r, params) }
                 }
@@ -291,6 +356,10 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
         fun eagerOf(ctx: Context): Boolean =
             ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_PACE, PACE_STEADY) == PACE_EAGER
         /** 字幕框最多几行 */
+        /** 字幕框宽度占屏幕宽度的比例、左右偏移占屏幕宽度的比例 */
+        const val KEY_W_FRAC = "wFrac"
+        const val KEY_X_FRAC = "xFrac"
+        const val MIN_W_FRAC = 0.4f
         const val KEY_ROWS = "rows"
         const val ROWS_DEFAULT = 4
         fun rowsOf(ctx: Context): Int =
