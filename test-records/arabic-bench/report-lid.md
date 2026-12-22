@@ -19,4 +19,4 @@
 
 ## 示例（每个测试集第 1 句）
 
-CPU：4 核                               AMD EPYC 7763 64-Core Processor；运行 https://github.com/injjngg-lab/offline-translator/actions/runs/50591403740（提交 6f69f3c）
+CPU：4 核                               云端机器；运行 云端运行 50591403740（提交 6f69f3c）

@@ -22,4 +22,4 @@
 | sherpa-onnx-whisper-turbo | 10.8 | 15.9 | 11.4 | 14.2 | 7.6 |
 | sherpa-onnx-zipformer-vi-30M-int8-2026-02-09 | 2.4 | 8.7 | 6.5 | 4.1 | 3.8 |
 
-CPU：4 核                               AMD EPYC 9V74 80-Core Processor
+CPU：4 核                               云端机器

@@ -27,4 +27,4 @@
 - ar MMS 阿拉伯语 ara：يرجى من جميع المسافرين التوجه إلى بوابة الصعود فوراً. → أيجا من جميع المسافرين التوجه إلى بوابة الصعود فورا
 - ar Piper ar_JO kareem medium：عفواً، أين أقرب محطة مترو؟ → （没有合成出声音）
 - ar Piper ar_JO kareem low：عفواً، أين أقرب محطة مترو؟ → （没有合成出声音）
-运行 https://github.com/injjngg-lab/offline-translator/actions/runs/50591403740（提交 6f69f3c）
+运行 云端运行 50591403740（提交 6f69f3c）

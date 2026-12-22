@@ -34,4 +34,4 @@
 **sada** 参考：الديرة نت الديرة دوت الديرة نت الديرة نت
 - Cohere Transcribe 2.0 Nano（450M int8，sherpa 主线）：أتية أتية عنك، دربنا أتية عنك، أتية أتية عنك، دربنا أتية عنك.
 
-CPU：4 核                               INTEL(R) XEON(R) PLATINUM 8573C；sherpa-onnx master；运行 https://github.com/injjngg-lab/offline-translator/actions/runs/50599750233（提交 c2a861a）
+CPU：4 核                               INTEL(R) XEON(R) PLATINUM 8573C；sherpa-onnx master；运行 云端运行 50599750233（提交 c2a861a）
