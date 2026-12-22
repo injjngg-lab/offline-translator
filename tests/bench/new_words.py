@@ -55,7 +55,8 @@ class NewWords:
             ctx = re.compile(e["context"], re.I) if e.get("context") else None
             exc = re.compile(e["exclude"], re.I) if e.get("exclude") else None
             for f in e["forms"]:
-                self.by_lang.setdefault(e["src"], []).append((len(f), f, e, _form_re(f, e["src"]), ctx, exc))
+                key = re.sub(r"\s+", "", f) if e["src"] in GAPPY else f   # 先用普通子串筛（与 NewWords.Form.key 一致，只为快）
+                self.by_lang.setdefault(e["src"], []).append((len(f), key, e, _form_re(f, e["src"]), ctx, exc))
         for v in self.by_lang.values():
             v.sort(key=lambda x: -x[0])   # 长说法先占位（稳定排序：同长度按词表顺序）
 
@@ -63,8 +64,11 @@ class NewWords:
         """[(起, 止, 词条)]，按出现位置排序；intimate=False 时成人向词条不算"""
         low = text.lower()
         taken, used = [], set()
-        for _, _, e, rx, ctx, exc in self.by_lang.get(lang, ()):
+        squeezed = re.sub(r"\s+", "", low) if lang in GAPPY else low
+        for _, key, e, rx, ctx, exc in self.by_lang.get(lang, ()):
             if e["id"] in used or e.get("adult") and not intimate:
+                continue
+            if key not in squeezed:
                 continue
             if ctx is not None and not ctx.search(text) or exc is not None and exc.search(text):
                 continue

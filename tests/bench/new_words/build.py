@@ -19,7 +19,7 @@ KEEP = ["id", "src", "cat", "forms", "tr", "plain", "asr", "context", "exclude",
 def main():
     ver = int(sys.argv[1])
     entries, cases = [], []
-    for lang, p in [(l, HERE / "src" / f"{pre}{l}.json") for pre in ("", "adult-", "phr2-", "adult2-") for l in LANGS]:
+    for lang, p in [(l, HERE / "src" / f"{pre}{l}.json") for pre in ("", "adult-", "phr2-", "adult2-", "adult3-") for l in LANGS]:
         if not p.exists():
             continue
         for e in json.loads(p.read_text(encoding="utf-8")):
