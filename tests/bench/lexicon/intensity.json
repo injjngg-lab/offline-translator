@@ -10,7 +10,7 @@
   "怎么找的：tests/adult_dialogue/faithful.py 的露骨级别逐条比“译法 vs 这个意思的各语言说法”，人工逐条定；开发集上术语表带来的夸大也在这里修。",
   "没动的：cum（射）、ชักว่าว（打飞机）、chịch（约炮的“炮”）、หีกระป๋อง（飞机杯的泰语叫法）、卧槽类感叹——和原文同一档；印地、马来只在已有温和说法时才改。",
   "D-021：fill me up 原先也在“射里面”里、首选“射在里面”比原文重，挪回“灌满”；touch yourself 首选“自己摸给我看”多了“给我看”，原文没说 for me 的说法拆成“摸自己”。",
-  "R37★（用户 12-23 01:53：“成人词表，原文多露骨就译多露骨，不翻软也不加码，记住原则”）：不翻软也是底线。中↔英原文是粗口（pussy/cock/dick/tits/fucking/鸡巴/逼/操/淫水）而首选译法是正式或委婉说法的，拆成 r37_* 意思、给同档粗口译法（一种语言的说法全是粗口时直接 retarget，免得原意思丢了这种语言的译法）；cum↔射、炮友、约炮、飞机杯、锁精环这类本来同档的不动。越/泰/日/韩→中：原文用 lồn/cặc/หี/ควย/まんこ/チンコ/보지/자지/좆/존나 等粗口说法、中文译法偏正式（舔阴、阴唇、假阳具、下面湿了…）的拆成 r37_<意思>_<语言>，给同档中文（舔逼、逼唇、假鸡巴、逼湿了…）；约炮、炮友、内射、颜射、打飞机、卧槽这类本来同档的不动。中→越/泰/日/韩 方向下一轮过（要母语粗口说法，先查资料）。"
+  "R37★（用户 12-23 01:53：“成人词表，原文多露骨就译多露骨，不翻软也不加码，记住原则”）：不翻软也是底线。中↔英原文是粗口（pussy/cock/dick/tits/fucking/鸡巴/逼/操/淫水）而首选译法是正式或委婉说法的，拆成 r37_* 意思、给同档粗口译法（一种语言的说法全是粗口时直接 retarget，免得原意思丢了这种语言的译法）；cum↔射、炮友、约炮、飞机杯、锁精环这类本来同档的不动。越/泰/日/韩→中：原文用 lồn/cặc/หี/ควย/まんこ/チンコ/보지/자지/좆/존나 等粗口说法、中文译法偏正式（舔阴、阴唇、假阳具、下面湿了…）的拆成 r37_<意思>_<语言>，给同档中文（舔逼、逼唇、假鸡巴、逼湿了…）；约炮、炮友、内射、颜射、打飞机、卧槽这类本来同档的不动。中→越/泰/日/韩：中文原文是粗口、外语译法偏正式的，用词表里同一个意思下该语言自己的粗口说法当译法（r37_<意思>_zhx），只挑有把握的 9 条；拿不准的（fuck、骚、婊子、欠操…）不动，交给模型。"
  ],
  "remove": {
   "blowjob": {"ko": ["~빨아줘", "~빨아 줘"]},
@@ -193,9 +193,18 @@
   {"from": "pubic_hair", "id": "r37_pubic_hair_th0", "zh_gloss": "逼毛（原文粗口）", "en_gloss": "", "inherit": true, "forms": {"th": ["ขนหี"]}, "target": {"zh": "逼毛"}},
   {"from": "pubic_hair", "id": "r37_pubic_hair_ko0", "zh_gloss": "逼毛（原文粗口）", "en_gloss": "", "inherit": true, "forms": {"ko": ["보지털"]}, "target": {"zh": "逼毛"}},
   {"from": "pubic_hair", "id": "r37_pubic_hair_ko1", "zh_gloss": "屌毛（原文粗口）", "en_gloss": "", "inherit": true, "forms": {"ko": ["자지털"]}, "target": {"zh": "屌毛"}},
-  {"from": "p_pound_deep", "id": "r37_p_pound_deep_ko", "zh_gloss": "往里操（原文 박아）", "en_gloss": "", "inherit": true, "forms": {"ko": ["더 깊이 박아", "깊숙이 박아 줘", "깊숙이 박아줘", "더 깊이 박아줘", "더 깊게 박아", "깊게 박아줘", "끝까지 박아"]}, "target": {"zh": "往里操"}}
+  {"from": "p_pound_deep", "id": "r37_p_pound_deep_ko", "zh_gloss": "往里操（原文 박아）", "en_gloss": "", "inherit": true, "forms": {"ko": ["더 깊이 박아", "깊숙이 박아 줘", "깊숙이 박아줘", "더 깊이 박아줘", "더 깊게 박아", "깊게 박아줘", "끝까지 박아"]}, "target": {"zh": "往里操"}},
+  {"from": "orgy", "id": "r37_orgy_zhx", "zh_gloss": "中文原文粗口", "en_gloss": "", "inherit": true, "forms": {"zh": ["淫趴"]}, "target": {"vi": "chịch tập thể", "th": "เย็ดหมู่"}},
+  {"from": "cock_ring", "id": "r37_cock_ring_zhx", "zh_gloss": "中文原文粗口", "en_gloss": "", "inherit": true, "forms": {"zh": ["屌环"]}, "target": {"vi": "vòng đeo cặc", "th": "ห่วงรัดควย"}},
+  {"from": "big_dick", "id": "r37_big_dick_zhx", "zh_gloss": "中文原文粗口", "en_gloss": "", "inherit": true, "forms": {"zh": ["大鸡巴", "大屌"]}, "target": {"ja": "大きいちんこ"}},
+  {"from": "small_dick", "id": "r37_small_dick_zhx", "zh_gloss": "中文原文粗口", "en_gloss": "", "inherit": true, "forms": {"zh": ["小鸡巴", "小屌"]}, "target": {"ja": "小さいちんこ"}},
+  {"from": "fucking_idiot", "id": "r37_fucking_idiot_zhx", "zh_gloss": "中文原文粗口", "en_gloss": "", "inherit": true, "forms": {"zh": ["傻逼", "傻屄", "二逼", "蠢逼"]}, "target": {"vi": "ngu vãi lồn", "th": "โง่เหี้ย", "ko": "좆병신"}},
+  {"from": "motherfucker", "id": "r37_motherfucker_zhx", "zh_gloss": "中文原文粗口", "en_gloss": "", "inherit": true, "forms": {"zh": ["操你妈", "肏你妈", "~干你妈", "日你妈", "操你妈的", "我操你妈", "操他妈", "屌你老母", "干你娘"]}, "target": {"ko": "니미 씨발"}},
+  {"from": "fuck_you", "id": "r37_fuck_you_zhx", "zh_gloss": "中文原文粗口", "en_gloss": "", "inherit": true, "forms": {"zh": ["操你", "~干你", "~日你", "你妈逼", "屌你"]}, "target": {"vi": "địt mày"}}
  ],
  "retarget": {
+  "dt_so_slutty": {"vi": "dâm vl"},
+  "p_suck_my_dick": {"vi": "bú cặc anh đi"},
   "p_fuck_deep": {"zh": "操深一点"},
   "harder_pound": {"zh": "用力干"},
   "r6_lick_tip": {"zh": "舔我的鸡巴头"},
