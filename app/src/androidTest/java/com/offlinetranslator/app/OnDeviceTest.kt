@@ -296,6 +296,8 @@ class OnDeviceTest {
             log("MT $from->$to 用的模型：${mt.lastModel}（VoxNexus 可用=${VnxBridge.available}）")
             val vnx = mt.lastModel?.let { it.contains("vnx", true) || it.contains("voxnexus", true) } == true
             if (VnxBridge.available) assertEquals("$from->$to 是否由 VoxNexus 翻：${mt.lastModel}", from != Lang.ZH || to != Lang.EN, vnx)
+            // 12-22：普通句用原版快模型（成人口语微调版普通句会冒性话），文件名里没有 adult
+            if (VnxBridge.available && vnx) assertFalse("$from->$to 普通句应由原版快模型翻：${mt.lastModel}", mt.lastModel!!.contains("adult", true))
         }
 
         // CI 放的文件名是 model-mirror 原名（VoxNexus-MT-…），App 下载的是 mt-vnx-…，两种都认
@@ -311,6 +313,7 @@ class OnDeviceTest {
                 log("亲密模式 EN->ZH (${System.currentTimeMillis() - t} ms, ${mt.lastModel}): $en")
                 assertTrue(en.isNotBlank())
                 if (VnxBridge.available) assertTrue("亲密模式英→中应由 VoxNexus 翻：${mt.lastModel}", isVnx(mt.lastModel))
+                if (VnxBridge.available) assertTrue("亲密模式英→中成人句应由成人口语微调版翻：${mt.lastModel}", mt.lastModel!!.contains("adult", true))
                 t = System.currentTimeMillis()
                 val zh = mt.translate("爸爸，再深一点", Lang.ZH, Lang.EN) { }
                 log("亲密模式 ZH->EN (${System.currentTimeMillis() - t} ms, ${mt.lastModel}): $zh")

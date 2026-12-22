@@ -215,7 +215,7 @@ class ModelCatalogTest {
     fun packsForPairIncludeEverythingNeeded() {
         val ids = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.TH), "u").map { it.id }
         assertEquals("泰语默认用系统朗读，中文需要 Matcha；中文+泰语的自动模式要 Whisper 复核语种；中→泰普通对话用 VoxNexus（D-010L）",
-            listOf("vad", "asr-sensevoice", "asr-th-chaophraya", "asr-lid-whisper-base", "mt", "mt-vnx", "tts-zh"), ids)   // D-022：打分小模型默认不下载
+            listOf("vad", "asr-sensevoice", "asr-th-chaophraya", "asr-lid-whisper-base", "mt", "mt-vnx-base", "mt-vnx", "tts-zh"), ids)   // D-022：打分小模型默认不下载
         val zhEn = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u").map { it.id }
         assertTrue(zhEn.containsAll(listOf("vad", "asr-sensevoice", "mt", "tts-supertonic")))
         assertEquals("标准档中文 SenseVoice（也管自动判断语种）+ 英语 VoxNexus（安静）和 Parakeet Unified（吵；12-22 Cohere 闪退后退回）", listOf("asr-en-parakeet-unified", "asr-en-voxnexus", "asr-sensevoice"),

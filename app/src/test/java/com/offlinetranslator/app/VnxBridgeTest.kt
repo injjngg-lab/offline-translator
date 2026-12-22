@@ -31,8 +31,8 @@ class VnxBridgeTest {
         assertFalse(ModelCatalog.VNX_DIRECTIONS.any { "lo" in it })   // 不含老挝语
         val packs = ModelCatalog.mtExtraPacksFor(listOf(Lang.ZH, Lang.EN)).map { it.id }
         assertEquals(ModelCatalog.VNX_PUBLISHED, ModelCatalog.MT_VNX.id in packs)
-        // D-007H 起中日也用快模型，选了日语同样下载；老挝语和中文之间没有它能翻的方向
-        assertEquals(ModelCatalog.VNX_PUBLISHED, ModelCatalog.MT_VNX.id in ModelCatalog.mtExtraPacksFor(listOf(Lang.ZH, Lang.JA)).map { it.id })
+        // D-007H 起中日也用快模型，选了日语同样下载（12-22 起普通句用原版）；老挝语和中文之间没有它能翻的方向
+        assertEquals(ModelCatalog.VNX_PUBLISHED, ModelCatalog.MT_VNX_BASE.id in ModelCatalog.mtExtraPacksFor(listOf(Lang.ZH, Lang.JA)).map { it.id })
         assertFalse(ModelCatalog.MT_VNX.id in ModelCatalog.mtExtraPacksFor(listOf(Lang.ZH, Lang.LO)).map { it.id })
     }
 
