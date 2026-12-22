@@ -47,13 +47,22 @@
   3. 识别：各语言写好的错写换回；中文新词按读音（连声调）同音纠错（团拨/团波→团播）。
   4. 在线更新：App 启动后有网时每 12 小时查一次 release new-words 的 new_words.json，版本更新且能解析才换上；只下载不上传。主开发分支改了词表由 new-words-publish.yml 发布。
   5. 测试集 tests/new_words/cases.jsonl（6216 句新词例句 + 112 句不该命中的句子）、评测 tests/new_words/run_eval.py + new-words-eval.yml。
+  6. 成人向新词（用户 22:55 补充：“热词搞个成人内容，场合，话题，只有打开亲密模式才用”）：src/adult-<语言>.json 255 条（中 61、英 50、越/泰/日/韩各 35、老挝 4，带 adult:true，和成人词表不重复），只在亲密模式开着（AdultContext.forced，拍照/文件翻译照旧按关）时查表、改写、纠错。合计词表 997 条、例句 8051 句。
 - 通过条件：
   1. “团播”句子：中→英提示词带“团播 翻译成 group livestream”，译文不再是 Tuanbo/tuan bowl；识别成“团拨/团波”时改回团播。
   2. 新词翻对率（译文含词条译法或可接受说法）：混元加术语明显高于不加；快模型换普通说法后不低于直接翻；chrF 不降。
   3. 普通句不受影响：普通/成人句子库里查词误命中 ≤0.2%、识别纠错对干净句子误改 0；成人开发集、普通回归提示词不变（或只在真有新词的句子变）。
   4. Python ↔ Kotlin 逐句一致（NewWordsTest），单元测试、打包通过。
-- 必须过的门禁：（开 PR 后 check_gates 算）
-- 证据：（做完补）
+- 必须过的门禁（check_gates）：G-unit、G-model、G-general、G-adult、G-faithful、G-mtscale、G-lexicon、G-entry、G-mirror、G-asrfix、G-perf、G-apk、G-speech-e2e、G-realdevice。
+- 证据（PR #93）：
+  - G-unit / 打包：6798bf4「打包与测试」success（NewWordsTest 逐句对上 Python）；成人向那版 787e408 见 CI。
+  - 翻译（本机混元 1.8B，每词条每方向 1 句，报告 tests/new_words/reports/local-hy18.md）：新词翻对 37.6% → 97.6%；zh-en 43.2→95.5（chrF 49.4→59.4），en/ja/ko/lo/th/vi→zh 13–47% → 96–100%（chrF +8～21）。云端全方向（含中→越泰老日韩、快模型直接翻 vs 换普通说法）new-words-eval 排队中，出来补。
+  - G-asrfix：干净句子 13.6 万句（普通+成人+字幕，七语）识别纠错误改 0（亲密关、开两种都扫过）；中文合成语音 798 句新词认对 75.2% → 82.8%，改错 0（reports/zh-asr-synth.md）。
+  - G-lexicon / G-general：普通句子库查词命中 中 0.10%、英 0.06%（多为真用法）；亲密关时成人向新词一律不查（代码 + 单测 adultNewWordsOnlyInIntimateMode）；成人向新词在亲密开着时普通/成人句子库里命中 195 句，抽查都是真成人用法。
+  - G-mirror：check_gates 自动检查通过；期望值 new_words_expected.json 含亲密开/关两套（查词 3360 句、纠错 873 句）。
+  - G-perf / R29 提速：有新词的句子混元每句多约 0.4 秒（多读几行提示词）；快速档不受影响——VoxNexus/MiLMMT 只做文字替换（微秒级），不走慢模型。本轮提速项：快模型能直接用普通说法翻、不用为新词退回混元。
+  - G-model / G-speech-e2e / G-entry / G-adult / G-faithful / G-mtscale：随 CI；成人开发集、普通回归的提示词只在句子里真有新词时变。
+  - G-realdevice：待真机确认（设置→显示每句耗时；说“我昨晚看团播看到两点”，看译文是不是 group livestream 而不是 Tuanbo）。
 
 ---
 
