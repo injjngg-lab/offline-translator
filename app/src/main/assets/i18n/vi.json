@@ -839,5 +839,8 @@
  "刚听到就先翻出来，跟得更紧；最后淡色的几个字会边听边改": "Vừa nghe được là dịch ngay nên theo sát hơn; vài chữ mờ ở cuối sẽ thay đổi trong lúc nghe",
  "译文出字方式": "Cách hiện bản dịch",
  "稳定：字不乱跳；紧跟：更接近同声传译，但淡色部分会变": "Ổn định: chữ không nhảy. Bám sát: gần với dịch song song hơn, nhưng phần chữ mờ sẽ thay đổi",
- "服务器上最新版 {0}（{1}）": "Bản mới nhất trên máy chủ: {0} ({1})"
+ "服务器上最新版 {0}（{1}）": "Bản mới nhất trên máy chủ: {0} ({1})",
+ "字幕行数": "Số dòng phụ đề",
+ "{0} 行": "{0} dòng",
+ "行数多一点，前面几句会留在上面，修正后的译文也看得到": "Nhiều dòng hơn thì các câu trước vẫn nằm phía trên và bạn thấy được bản dịch đã sửa"
 }

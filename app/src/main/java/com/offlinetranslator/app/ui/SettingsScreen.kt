@@ -1085,6 +1085,7 @@ private fun LicensesDialog(onDismiss: () -> Unit) {
 private fun CaptionSettings(context: android.content.Context) {
     val prefs = remember { context.getSharedPreferences(com.offlinetranslator.app.media.CaptionOverlay.PREFS, android.content.Context.MODE_PRIVATE) }
     var size by remember { mutableStateOf(prefs.getFloat(com.offlinetranslator.app.media.CaptionOverlay.KEY_SIZE, 18f)) }
+    var rows by remember { mutableStateOf(com.offlinetranslator.app.media.CaptionOverlay.rowsOf(context).toFloat()) }
     var bg by remember { mutableStateOf(prefs.getFloat(com.offlinetranslator.app.media.CaptionOverlay.KEY_BG, 0.6f)) }
     var mode by remember { mutableStateOf(com.offlinetranslator.app.media.CaptionOverlay.modeOf(context)) }
     SettingsGroup(
@@ -1179,6 +1180,13 @@ private fun CaptionSettings(context: android.content.Context) {
             title = tr("字号"), value = size, valueRange = 14f..26f, steps = 5,
             valueText = when { size < 17f -> tr("小"); size < 21f -> tr("中"); else -> tr("大") },
             onValueChange = { size = it; prefs.edit().putFloat(com.offlinetranslator.app.media.CaptionOverlay.KEY_SIZE, it).apply() },
+        )
+        RowDivider()
+        SliderRow(
+            title = tr("字幕行数"), value = rows, valueRange = 2f..8f, steps = 5,
+            valueText = tr("{0} 行", Math.round(rows)),
+            subtitle = tr("行数多一点，前面几句会留在上面，修正后的译文也看得到"),
+            onValueChange = { rows = it; prefs.edit().putInt(com.offlinetranslator.app.media.CaptionOverlay.KEY_ROWS, Math.round(it)).apply() },
         )
         RowDivider()
         SliderRow(

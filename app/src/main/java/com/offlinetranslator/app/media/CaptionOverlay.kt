@@ -44,7 +44,7 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
     private var mode = MODE_TR
 
     /** 字幕开着时改了显示方式 */
-    fun refreshMode() { mode = modeOf(ctx); pending?.let { render(it) } ?: lastView?.let { render(it) } }
+    fun refreshMode() { mode = modeOf(ctx); maxRows = rowsOf(ctx); pending?.let { render(it) } ?: lastView?.let { render(it) } }
     private var lastView: CaptionEngine.View? = null
 
     val shown: Boolean get() = root != null
@@ -59,7 +59,8 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
         trView = TextView(ctx).apply {
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
-            maxLines = 2
+            maxLines = maxRows
+            setLineSpacing(dp(2f), 1f)
             setShadowLayer(dp(2f), 0f, 0f, Color.BLACK)
             contentDescription = tr("字幕译文")
         }
@@ -131,6 +132,8 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
                 else -> false
             }
         }
+        // 宽度量出来或变了（转屏）：按新宽度重排，只留最后几行
+        col.addOnLayoutChangeListener { _, l, _, rr, _, ol, _, or2, _ -> if (rr - l != or2 - ol) lastView?.let { v -> main.post { if (root != null) render(v) } } }
         val ok = runCatching { wm.addView(r, params) }.isSuccess
         if (ok) {
             root = r; render(CaptionEngine.View(status = tr("正在听…")))
@@ -172,93 +175,87 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
     }
 
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
-    private var shownTr = ""
-    private var shownSeg = -1
-    private var shownAt = 0L
     private var pending: CaptionEngine.View? = null
-    private val flush = Runnable { pending?.let { pending = null; render(it) } }
+
+    /** 字幕框最多几行（设置“字幕行数”，默认 4）：前面几句留在上面，新的在下面，修正过的句子看得到 */
+    private var maxRows = rowsOf(ctx)
+
+    /** 装不下时只留最后 [maxRows] 行（新的在下面）；还没量出宽度时先整段放进去，量好后会再排一次 */
+    private fun fit(tv: TextView, text: CharSequence) {
+        tv.maxLines = maxRows
+        val w = tv.width - tv.paddingLeft - tv.paddingRight
+        var out = text
+        if (w > 0 && text.isNotEmpty()) {
+            val l = android.text.StaticLayout.Builder.obtain(text, 0, text.length, tv.paint, w).build()
+            if (l.lineCount > maxRows) out = text.subSequence(l.getLineStart(l.lineCount - maxRows), text.length)
+        }
+        tv.text = out
+    }
+
+    /** 正在说的这段原文：两次一致的部分正常，新尾巴淡色 */
+    private fun appendGray(sb: SpannableStringBuilder, v: CaptionEngine.View, faintColor: Int) {
+        sb.append(v.grayStable)
+        if (v.grayTail.isNotEmpty()) {
+            if (v.grayStable.isNotEmpty() && needsSpace(v.grayStable, v.grayTail)) sb.append(' ')
+            val s = sb.length
+            sb.append(v.grayTail)
+            sb.setSpan(ForegroundColorSpan(faintColor), s, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+    }
 
     /** 主线程调用 */
     fun render(v: CaptionEngine.View) {
         val r = root ?: return
         lastView = v
         if (mode == MODE_SRC) { renderSourceOnly(v); return }
-        val last = v.lines.lastOrNull()
-        // 译文：最近一句（还在翻就显示已出来的部分，没出来就先显示上一句的译文）
-        val tr = when {
-            v.grayTranslation.isNotBlank() -> v.grayTranslation      // 正在说的这段先翻出来的
-            last == null -> v.status
-            last.translation.isNotBlank() -> last.translation
-            else -> v.lines.getOrNull(v.lines.size - 2)?.translation.orEmpty()
-        }
-        // 最短显示时长：上一句译文刚出来就要被另一句换掉时，先让它停够读完的时间（同一句越翻越长不算换）
-        val now = android.os.SystemClock.uptimeMillis()
-        // 是哪一段话的译文：同一段话边说边变（淡色尾巴在改、草稿换成定稿）不算“换了一句”，不用等
-        val gray = v.grayTranslation.isNotBlank()
-        val seg = when {
-            gray -> v.seg
-            last == null -> -1
-            last.translation.isNotBlank() -> last.seg
-            else -> v.lines.getOrNull(v.lines.size - 2)?.seg ?: -1
-        }
-        if (tr != shownTr && shownTr.isNotBlank() && seg != shownSeg && !tr.startsWith(shownTr) && tr.isNotBlank()) {
-            val wait = LiveCaption.minShowMs(shownTr) - (now - shownAt)
-            if (wait > 0) {
-                pending = v
-                main.removeCallbacks(flush)
-                main.postDelayed(flush, wait)
-                return
-            }
-        }
-        main.removeCallbacks(flush); pending = null
-        if (tr != shownTr) {
-            // 同一句在变长：计时不重置；换了一句：从现在算
-            if (seg != shownSeg || shownTr.isBlank()) shownAt = now
-            shownTr = tr
-            shownSeg = seg
-        }
-        // 边说边出的译文：末尾还会变的那截淡色（固定的部分正常显示、不再改）
-        val faint = if (gray) v.grayFaint.coerceIn(0, tr.length) else 0
-        trView.text = if (faint == 0) tr else SpannableStringBuilder(tr).apply {
-            setSpan(ForegroundColorSpan(0x99FFFFFF.toInt()), tr.length - faint, tr.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
-        // 原文：正在说的灰字；没有就显示最近定稿的原文
+        // 译文：前面几句（定稿、修正好的）留在上面，一句一行，旧的稍暗；正在说的这段接在最下面
+        // （用户 12-22：“不是非要窄窄的一行，可以宽点，快速模式先出然后快速修正，这么窄修复也看不到修复好的”）
         val sb = SpannableStringBuilder()
-        if (v.grayStable.isNotEmpty() || v.grayTail.isNotEmpty()) {
-            sb.append(v.grayStable)
-            if (v.grayTail.isNotEmpty()) {
-                if (sb.isNotEmpty() && needsSpace(v.grayStable, v.grayTail)) sb.append(' ')
-                val s = sb.length
-                sb.append(v.grayTail)
-                sb.setSpan(ForegroundColorSpan(0x80D0D0D0.toInt()), s, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            }
-        } else if (last != null) {
-            sb.append(last.original)
+        val done = v.lines.filter { it.translation.isNotBlank() }
+        val gray = v.grayTranslation.isNotBlank()
+        done.forEachIndexed { k, l ->
+            if (sb.isNotEmpty()) sb.append('\n')
+            val s = sb.length
+            sb.append(l.translation)
+            val newest = k == done.size - 1 && !gray
+            if (!newest) sb.setSpan(ForegroundColorSpan(0xC8FFFFFF.toInt()), s, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
-        srcView.text = sb
-        srcView.visibility = if (sb.isEmpty() || mode != MODE_BOTH) View.GONE else View.VISIBLE
+        if (gray) {
+            if (sb.isNotEmpty()) sb.append('\n')
+            sb.append(v.grayTranslation)
+            // 边说边出的译文：末尾还会变的那截淡色（固定的部分正常显示、不再改）
+            val faint = v.grayFaint.coerceIn(0, v.grayTranslation.length)
+            if (faint > 0) sb.setSpan(ForegroundColorSpan(0x99FFFFFF.toInt()), sb.length - faint, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        if (sb.isEmpty()) sb.append(v.status)
+        fit(trView, sb)
+        // 原文：正在说的灰字；没有就显示最近定稿的原文
+        val src = SpannableStringBuilder()
+        if (v.grayStable.isNotEmpty() || v.grayTail.isNotEmpty()) appendGray(src, v, 0x80D0D0D0.toInt())
+        else v.lines.lastOrNull()?.let { src.append(it.original) }
+        srcView.text = src
+        srcView.visibility = if (src.isEmpty() || mode != MODE_BOTH) View.GONE else View.VISIBLE
         r.visibility = View.VISIBLE
     }
 
-    /** 只出原文：原文放大字那行（正在说的灰字，尾巴淡色；没有就显示最近定稿的原文） */
+    /** 只出原文：原文放大字那几行（前面几句在上，正在说的灰字在下、尾巴淡色） */
     private fun renderSourceOnly(v: CaptionEngine.View) {
-        val last = v.lines.lastOrNull()
         val sb = SpannableStringBuilder()
-        if (v.grayStable.isNotEmpty() || v.grayTail.isNotEmpty()) {
-            sb.append(v.grayStable)
-            if (v.grayTail.isNotEmpty()) {
-                if (sb.isNotEmpty() && needsSpace(v.grayStable, v.grayTail)) sb.append(' ')
-                val s = sb.length
-                sb.append(v.grayTail)
-                sb.setSpan(ForegroundColorSpan(0x99FFFFFF.toInt()), s, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            }
-        } else if (last != null) {
-            // 本来就是我的语言时原文放在 translation 里
-            sb.append(last.original.ifEmpty { last.translation })
-        } else {
-            sb.append(v.status)
+        // 本来就是我的语言时原文放在 translation 里
+        for (l in v.lines) {
+            val t = l.original.ifEmpty { l.translation }
+            if (t.isBlank()) continue
+            if (sb.isNotEmpty()) sb.append('\n')
+            val s = sb.length
+            sb.append(t)
+            sb.setSpan(ForegroundColorSpan(0xC8FFFFFF.toInt()), s, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
-        trView.text = sb
+        if (v.grayStable.isNotEmpty() || v.grayTail.isNotEmpty()) {
+            if (sb.isNotEmpty()) sb.append('\n')
+            appendGray(sb, v, 0x99FFFFFF.toInt())
+        }
+        if (sb.isEmpty()) sb.append(v.status)
+        fit(trView, sb)
         srcView.visibility = View.GONE
         root?.visibility = View.VISIBLE
     }
@@ -271,7 +268,7 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
     }
 
     fun hide() {
-        main.removeCallbacks(flush); pending = null
+        pending = null
         val r = root ?: return
         root = null
         runCatching { ctx.unregisterComponentCallbacks(rotation) }
@@ -293,6 +290,11 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
         const val PACE_EAGER = "eager"
         fun eagerOf(ctx: Context): Boolean =
             ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_PACE, PACE_STEADY) == PACE_EAGER
+        /** 字幕框最多几行 */
+        const val KEY_ROWS = "rows"
+        const val ROWS_DEFAULT = 4
+        fun rowsOf(ctx: Context): Int =
+            ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_ROWS, ROWS_DEFAULT).coerceIn(2, 8)
         const val MODE_TR = "tr"
         const val MODE_SRC = "src"
         const val MODE_BOTH = "both"

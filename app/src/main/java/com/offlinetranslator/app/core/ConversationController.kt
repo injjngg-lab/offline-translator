@@ -1478,6 +1478,13 @@ class ConversationController(context: Context, val settings: Settings, val model
         AdultContext.document { translateDetachedInDocument(text, from, to, emptyList(), false, onPartial, fast = true) }
 
     /**
+     * 实时字幕一句说完后的修正版：不用快速小模型，用混元 1.8B 带前面几句当上文整句重翻（高质量档也不等 7B，字幕等不起）。
+     * 先出的草稿由 [translateLive] 给，这里的结果出来后替换它。
+     */
+    suspend fun translatePolish(text: String, from: Lang, to: Lang, history: List<Turn>): String =
+        AdultContext.document { translateDetachedInDocument(text, from, to, history, true, { }, fast = true) }
+
+    /**
      * [history]：前面几句（F6 文件翻译里是同一个录音里前面已翻好的句子），像对话一样当上文带给翻译模型（R60 长对话要结合上下文）。
      * [accurate]：准确优先（R60，文件翻译默认）：不用快速小模型（VoxNexus），用混元带上文翻。
      */
