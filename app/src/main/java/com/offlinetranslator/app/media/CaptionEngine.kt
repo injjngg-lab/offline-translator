@@ -37,8 +37,8 @@ class CaptionEngine(
     vadModelPath: String,
     /** 视频里说的语言（默认对方语言）；[autoLang] 时只是开头的猜测，之后每句定稿时自动判断 */
     spoken: Lang,
-    /** 翻成什么（默认自己的语言） */
-    private val target: Lang,
+    /** 翻成什么（默认自己的语言；字幕开着时可换，见 [setTarget]） */
+    target: Lang,
     /** 在“对方语言”和“我的语言”之间每句自动判断（同对话页自动模式；不猜这两种以外的语言） */
     autoLang: Boolean = true,
     /** 定稿那次用高质量档识别（灰字仍用快的）：字幕定稿不急，准一点更要紧 */
@@ -47,6 +47,15 @@ class CaptionEngine(
     /** 现在按哪种语言听（自动判断时 = 上一句定稿判出来的语言） */
     @Volatile private var spoken: Lang = spoken
     @Volatile private var autoLang: Boolean = autoLang
+    @Volatile private var target: Lang = target
+
+    /** 字幕开着时换“翻成哪种语言”：之后的句子按新语言翻（已显示的不重翻） */
+    fun setTarget(lang: Lang) {
+        if (lang == target) return
+        Log.i(TAG, "字幕译文语言 ${target.code} → ${lang.code}")
+        target = lang
+        lastSpeculated = ""
+    }
 
     /** 字幕开着时换语言（悬浮窗/设置里选）：null = 自动（从 [auto] 这种开始猜） */
     fun setSource(fixed: Lang?, auto: Lang) {
@@ -188,6 +197,7 @@ class CaptionEngine(
      */
     private fun maybeSpeculate(stable: String) {
         val spoken = spoken
+        val target = target
         if (spoken == target || pendingFinals > 0 || finalTranslating.get() > 0) return
         val units = LiveCaption.tokens(stable, spoken.code).count { LiveCaption.key(it).isNotEmpty() }
         if (units < (if (spoken.code in LiveCaption.CHAR_LANGS) 8 else 4)) return
@@ -282,6 +292,7 @@ class CaptionEngine(
     private suspend fun translate(text: String) {
         val spoken = spoken
         // 本来就是我的语言（如中文视频给中文用户）：不翻，直接显示
+        val target = target
         if (spoken == target) { update(text) { it.copy(translation = text, done = true) }; return }
         finalTranslating.incrementAndGet()
         val out = try { runCatching {

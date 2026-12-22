@@ -36,7 +36,7 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
     private var langView: TextView? = null
 
     /** 语言选择变了（悬浮窗标签跟着改） */
-    fun refreshLang() { langView?.text = CaptionLang.shortLabel(ctx) + " ▾" }
+    fun refreshLang() { langView?.text = CaptionLang.tagLabel(ctx) + " ▾" }
     private lateinit var trView: TextView
     private lateinit var srcView: TextView
     private lateinit var params: WindowManager.LayoutParams
@@ -81,7 +81,7 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
         }
         // 右下角小标签：现在按哪种语言听（自动 / 英语…），点一下就能换
         val lang = TextView(ctx).apply {
-            text = CaptionLang.shortLabel(ctx) + " ▾"
+            text = CaptionLang.tagLabel(ctx) + " ▾"
             setTextColor(0xFFBBBBBB.toInt())
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             setPadding(dp(10f).toInt(), dp(2f).toInt(), dp(12f).toInt(), dp(6f).toInt())
@@ -205,5 +205,7 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
         const val KEY_SHOW_SRC = "showSource"
         /** 视频里说的语言：空 = 自动（见 CaptionLang） */
         const val KEY_SRC_LANG = "srcLang"
+        /** 字幕翻成哪种语言：空 = 我的语言（见 CaptionLang） */
+        const val KEY_DST_LANG = "dstLang"
     }
 }

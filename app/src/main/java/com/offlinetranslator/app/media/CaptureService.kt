@@ -102,19 +102,20 @@ class CaptureService : Service() {
         // 视频里说的语言：默认自动（对方语言和我的语言之间每句判断），也可以指定（CaptionLang）
         val fixed = CaptionLang.fixed(this)
         val e = CaptionEngine(
-            controller, vad, spoken = fixed ?: controller.settings.partnerLang, target = controller.settings.myLang,
+            controller, vad, spoken = fixed ?: controller.settings.partnerLang, target = CaptionLang.target(this),
             autoLang = fixed == null,
         )
         langListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == CaptionOverlay.KEY_SRC_LANG) {
+            if (key == CaptionOverlay.KEY_SRC_LANG || key == CaptionOverlay.KEY_DST_LANG) {
                 e.setSource(CaptionLang.fixed(this), controller.settings.partnerLang)
+                e.setTarget(CaptionLang.target(this))
                 ov.refreshLang()
             }
         }.also { getSharedPreferences(CaptionOverlay.PREFS, MODE_PRIVATE).registerOnSharedPreferenceChangeListener(it) }
         val sc = CoroutineScope(SupervisorJob() + Dispatchers.Main)
         sc.launch { e.view.collect { ov.render(it); _captionView.value = it } }
         engine = e; overlay = ov; uiScope = sc
-        runCatching { getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, build(tr("实时字幕中：{0} → {1}", controller.settings.partnerLang.label, controller.settings.myLang.label))) }
+        runCatching { getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, build(tr("实时字幕中：{0} → {1}", CaptionLang.label(this), CaptionLang.target(this).label))) }
         Log.i(TAG, "字幕模式已启动 ${controller.settings.partnerLang} → ${controller.settings.myLang}")
         return true
     }

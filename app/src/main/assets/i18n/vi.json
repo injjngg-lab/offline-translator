@@ -744,5 +744,9 @@
  "自动（{0} / {1}）": "Tự động ({0} / {1})",
  "{0}的识别模型还没下载：请先到“模型管理”下载": "Chưa tải mô hình nhận dạng {0}: vui lòng tải trong “Quản lý mô hình” trước",
  "视频里说的语言": "Ngôn ngữ nói trong video",
- "默认自动：在对方语言和我的语言之间每句判断；看别的语言的视频可直接选。字幕上的语言标签也能点着换": "Mặc định tự động: mỗi câu được nhận biết là ngôn ngữ của đối phương hay của bạn. Xem video ngôn ngữ khác thì chọn trực tiếp ở đây. Cũng có thể chạm nhãn ngôn ngữ trên phụ đề để đổi"
+ "默认自动：在对方语言和我的语言之间每句判断；看别的语言的视频可直接选。字幕右下角的语言标签也能点着换": "Mặc định tự động: mỗi câu được nhận biết là ngôn ngữ của đối phương hay của bạn. Xem video ngôn ngữ khác thì chọn trực tiếp ở đây. Cũng có thể chạm nhãn ngôn ngữ trên phụ đề để đổi",
+ "我的语言（{0}）": "Ngôn ngữ của tôi ({0})",
+ "{0} → {1}": "{0} → {1}",
+ "字幕翻成": "Dịch phụ đề sang",
+ "默认跟着我的语言；想看别的语言的字幕可以在这里换": "Mặc định theo ngôn ngữ của bạn; muốn xem phụ đề ngôn ngữ khác thì đổi ở đây"
 }

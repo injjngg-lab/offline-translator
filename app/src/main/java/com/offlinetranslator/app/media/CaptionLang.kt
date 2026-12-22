@@ -14,6 +14,7 @@ import com.offlinetranslator.app.model.ModelCatalog
 /**
  * 字幕“视频里说的语言”（用户 12-22：“还加个自己可选择语言点选项”）：
  * 默认自动（在对方语言和我的语言之间每句判断，同对话页自动模式）；也可以直接指定一种（看别的语言的视频不用回对话页改）。
+ * 译文字幕翻成哪种语言也能选（用户 12-22：“实时字幕不光是识别，还有对应的翻译字幕呢”），默认跟着“我的语言”。
  * 字幕开着时改，马上生效。
  */
 object CaptionLang {
@@ -39,6 +40,27 @@ object CaptionLang {
     /** 悬浮窗上的小标签：自动 / 语言名 */
     fun shortLabel(ctx: Context): String = fixed(ctx)?.label ?: tr("自动")
 
+    /** 翻成哪种语言：用户选的，没选就是“我的语言” */
+    fun target(ctx: Context): Lang =
+        Lang.fromCode(ctx.getSharedPreferences(CaptionOverlay.PREFS, Context.MODE_PRIVATE).getString(CaptionOverlay.KEY_DST_LANG, ""))
+            ?: app(ctx).controller.settings.myLang
+
+    /** 是否单独选过译文语言（没选 = 跟着“我的语言”走） */
+    fun targetChosen(ctx: Context): Boolean =
+        !ctx.getSharedPreferences(CaptionOverlay.PREFS, Context.MODE_PRIVATE).getString(CaptionOverlay.KEY_DST_LANG, "").isNullOrEmpty()
+
+    /** null = 跟着“我的语言” */
+    fun setTarget(ctx: Context, lang: Lang?) {
+        ctx.getSharedPreferences(CaptionOverlay.PREFS, Context.MODE_PRIVATE).edit()
+            .putString(CaptionOverlay.KEY_DST_LANG, lang?.code.orEmpty()).apply()
+    }
+
+    /** “跟着我的语言（中文）” */
+    fun myLangLabel(ctx: Context): String = tr("我的语言（{0}）", app(ctx).controller.settings.myLang.label)
+
+    /** 悬浮窗右下角：“自动 → 中文” */
+    fun tagLabel(ctx: Context): String = tr("{0} → {1}", shortLabel(ctx), target(ctx).label)
+
     /** 这种语言的识别模型下载了没有（指定了没下载的语言，字幕会听不出来） */
     fun canHear(ctx: Context, lang: Lang): Boolean = app(ctx).controller.models.isInstalled(ModelCatalog.asrPackFor(lang))
 
@@ -53,18 +75,43 @@ object CaptionLang {
     }
 }
 
-/** 悬浮窗上点语言标签弹出的选择框（悬浮窗本身不能弹对话框，借一个透明页） */
+/** 悬浮窗上点语言标签弹出的选择框（悬浮窗本身不能弹对话框，借一个透明页）：先选改“听什么”还是“翻成什么” */
 class CaptionLangActivity : Activity() {
+    private val dlgTheme = android.R.style.Theme_DeviceDefault_Dialog_Alert
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val items = arrayOf(
+            tr("视频里说的语言") + "：" + CaptionLang.label(this),
+            tr("字幕翻成") + "：" + CaptionLang.target(this).label,
+        )
+        AlertDialog.Builder(this, dlgTheme)
+            .setItems(items) { _, i -> if (i == 0) pickSource() else pickTarget() }
+            .setOnCancelListener { finish() }
+            .show()
+    }
+
+    private fun pickSource() {
         val choices = listOf<Lang?>(null) + Lang.entries
-        val cur = CaptionLang.fixed(this)
         val names = choices.map { it?.label ?: CaptionLang.autoLabel(this) }.toTypedArray()
-        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        AlertDialog.Builder(this, dlgTheme)
             .setTitle(tr("视频里说的语言"))
+            .setSingleChoiceItems(names, choices.indexOf(CaptionLang.fixed(this))) { d, i ->
+                CaptionLang.choose(this, choices[i]); d.dismiss()
+            }
+            .setNegativeButton(tr("关闭")) { d, _ -> d.dismiss() }
+            .setOnDismissListener { finish() }
+            .show()
+    }
+
+    private fun pickTarget() {
+        val choices = listOf<Lang?>(null) + Lang.entries
+        val names = choices.map { it?.label ?: CaptionLang.myLangLabel(this) }.toTypedArray()
+        val cur = if (CaptionLang.targetChosen(this)) CaptionLang.target(this) else null
+        AlertDialog.Builder(this, dlgTheme)
+            .setTitle(tr("字幕翻成"))
             .setSingleChoiceItems(names, choices.indexOf(cur)) { d, i ->
-                CaptionLang.choose(this, choices[i])
-                d.dismiss()
+                CaptionLang.setTarget(this, choices[i]); d.dismiss()
             }
             .setNegativeButton(tr("关闭")) { d, _ -> d.dismiss() }
             .setOnDismissListener { finish() }
