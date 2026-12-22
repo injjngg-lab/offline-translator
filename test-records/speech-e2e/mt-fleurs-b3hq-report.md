@@ -182,4 +182,4 @@
 - 70.36：一共九万五千盾。 → Tổng cộng chín mươi lăm nghìn khiên.（参考：Dạ tất cả chín mươi lăm nghìn anh ạ.）
 </details>
 
-工作流运行：https://github.com/injjngg-lab/offline-translator/actions/runs/50086809019（提交 1d58081）
+工作流运行：云端运行 50086809019（提交 1d58081）

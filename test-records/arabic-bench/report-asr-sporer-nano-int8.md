@@ -34,4 +34,4 @@
 **sada** 参考：الديرة نت الديرة دوت الديرة نت الديرة نت
 - Cohere Transcribe 2.0 Nano（Sporer 包成 v1 接口，int8，sherpa 2.0.4 可用）：هدية هدية عنك، دربنا هدية عنك، هدية هدية عنك، دربنا هدية عنك.
 
-CPU：4 核                               AMD EPYC 9V74 80-Core Processor；sherpa-onnx 2.0.4；运行 https://github.com/injjngg-lab/offline-translator/actions/runs/50603432783（提交 cb4ecc0）
+CPU：4 核                               云端机器；sherpa-onnx 2.0.4；运行 云端运行 50603432783（提交 cb4ecc0）

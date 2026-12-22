@@ -63,4 +63,4 @@
 - 58.75：吃了什么？发烧吗？ → <｜hy_Assistant｜> ໄດ້ກິນຫຍັງ? ເປັນໄຂ້ບໍ?（参考：ໄປກິນຫຍັງມາ? ມີໄຂ້ນຳບໍ?）
 </details>
 
-工作流运行：https://github.com/injjngg-lab/offline-translator/actions/runs/50281161293（提交 c67ffcb）
+工作流运行：云端运行 50281161293（提交 c67ffcb）

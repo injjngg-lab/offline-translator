@@ -703,4 +703,4 @@ If this is a private r | | | | | | | | | | | | | |
 </details>
 
 
-工作流运行：https://github.com/injjngg-lab/offline-translator/actions/runs/50153397367（提交 6b02e6c）
+工作流运行：云端运行 50153397367（提交 6b02e6c）
