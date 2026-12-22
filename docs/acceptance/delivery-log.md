@@ -29,6 +29,7 @@
   - 速度：只是字符串替换（查词每句约 0.2 毫秒），快模型输入长度基本不变 → 不加时间。
   - 没有新词的句子：mix 只改命中的写法，命中为空时原样返回（单测 tuanboGetsTermAndPlainForFastModel 新增 3 条断言）；普通句子库误命中率此前测过亲密关 0～0.08%。
   - G-mirror：NewWords.mix/mixFor/MIX_FOR_VNX/MIX_FOR_MIL ↔ new_words.mix、prompts.MIX_FOR_VNX/MIX_FOR_MIL；check_gates 通过。
+  - 用户 12-23 真机（b7fdf6c，英语标准档，长段线转来，团播第 4 次，记在 RW15 下）：一段讲团播的英语里 Tuanbo 被认成 “twine bowl”，译成“卷进一个绳状碗里”（上一版认成 Tuanvo room）。修：en-tuanbo 纠错写法加 twine bowl(s)/twinebowl/twan bowl/tuan ball，加例句；普通英语句子库纠错误改 0；单测加这句。
   - 云端评测第 4 轮（云端运行 51131903229，每方向全量例句，报告 tests/new_words/reports/ci-round4-report.md）：VoxNexus 新词翻对 11.3%→32.0%（中→英 17.3%→73.9%），每句耗时持平（110 vs 165 毫秒，输入变短）；MiLMMT 7.9%→62.0%（中→老挝 4.9%→58.5%、老挝→中 19.9%→76.6%，chrF 21.3→33.4），耗时持平 → MIX_FOR_MIL 打开。高质量档混元带术语 95.7%。
   - 云端评测 new-words-eval 的矩阵改为 vnx_raw/vnx_mix/mil_raw/mil_mix（换普通说法那两组 _plain 已证实更差，不再跑）。
   - G-realdevice：待真机确认（标准档说“我昨晚看团播看到两点”，看译文是不是 group livestream；设置→显示每句耗时，看模型仍是 mt-vnx、耗时和平时一样）。

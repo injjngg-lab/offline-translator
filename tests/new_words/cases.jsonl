@@ -5362,6 +5362,7 @@
 {"id": "en-tuanbo-1-zh", "entry": "en-tuanbo", "src_lang": "en", "tgt_lang": "zh", "src": "She quit her job to do tuanbo full time.", "ref": "她辞职去全职做团播了。", "want": ["团播", "多人直播", "团体直播"], "adult": false}
 {"id": "en-tuanbo-2-zh", "entry": "en-tuanbo", "src_lang": "en", "tgt_lang": "zh", "src": "The tuanbo last night had like eight girls dancing.", "ref": "昨晚那个团播有差不多八个女生在跳舞。", "want": ["团播", "多人直播", "团体直播"], "adult": false}
 {"id": "en-tuanbo-3-zh", "entry": "en-tuanbo", "src_lang": "en", "tgt_lang": "zh", "src": "You open your phone and scroll into a Tuanvo room.", "ref": "你打开手机，滑进一个团播直播间。", "want": ["团播", "多人直播", "团体直播"], "adult": false}
+{"id": "en-tuanbo-4-zh", "entry": "en-tuanbo", "src_lang": "en", "tgt_lang": "zh", "src": "And you scroll into a tuanbo, and the girls are all dancing.", "ref": "然后你滑进一个团播，女生们都在跳舞。", "want": ["团播", "多人直播", "团体直播"], "adult": false}
 {"id": "vi-flex-0-zh", "entry": "vi-flex", "src_lang": "vi", "tgt_lang": "zh", "src": "Mới mua iPhone mới là lên mạng flex liền.", "ref": "刚买了新iPhone就马上上网炫耀。", "want": ["炫耀", "显摆", "炫"], "adult": false}
 {"id": "vi-flex-1-zh", "entry": "vi-flex", "src_lang": "vi", "tgt_lang": "zh", "src": "Thôi đừng flex nữa, ai cũng biết bà giàu rồi.", "ref": "行了别炫了，谁都知道你有钱。", "want": ["炫耀", "显摆", "炫"], "adult": false}
 {"id": "vi-flex-2-zh", "entry": "vi-flex", "src_lang": "vi", "tgt_lang": "zh", "src": "Nó flex cái đồng hồ cả buổi.", "ref": "他炫他那块表炫了半天。", "want": ["炫耀", "显摆", "炫"], "adult": false}
