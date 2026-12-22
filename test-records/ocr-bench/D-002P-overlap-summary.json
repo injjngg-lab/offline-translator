@@ -1,0 +1,32 @@
+{
+ "scan": {
+  "pages": 97,
+  "blocks": 1375,
+  "fragments": 9,
+  "pages_overlap_old": 15,
+  "pages_overlap_new": 0,
+  "height_kept_min": 0.34,
+  "p1": 0.7,
+  "p5": 0.94
+ },
+ "photo": {
+  "pages": 97,
+  "blocks": 1384,
+  "fragments": 3,
+  "pages_overlap_old": 80,
+  "pages_overlap_new": 0,
+  "height_kept_min": 0.39,
+  "p1": 0.67,
+  "p5": 0.83
+ },
+ "hard": {
+  "pages": 97,
+  "blocks": 1509,
+  "fragments": 5,
+  "pages_overlap_old": 94,
+  "pages_overlap_new": 0,
+  "height_kept_min": 0.02,
+  "p1": 0.32,
+  "p5": 0.56
+ }
+}

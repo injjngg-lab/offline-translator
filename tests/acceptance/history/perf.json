@@ -2254,6 +2254,50 @@
    }
   },
   {
+   "round": "D-002P",
+   "date": "2026-12-21",
+   "source": "host-ocr-doc",
+   "commit": null,
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "doc_block_mt_ms_7b": {
+     "value": 7355,
+     "unit": "ms"
+    },
+    "doc_block_mt_ms_fast_first_pass": {
+     "value": 1524,
+     "unit": "ms"
+    },
+    "menu_item_mt_ms_batch6": {
+     "value": 526,
+     "unit": "ms"
+    },
+    "menu_item_mt_ms_single": {
+     "value": 631,
+     "unit": "ms"
+    }
+   }
+  },
+  {
+   "round": "D-003P",
+   "date": "2026-12-21",
+   "source": "host-ocr",
+   "commit": "1fffb82",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "ocr_det_ms": {
+     "value": 373,
+     "unit": "ms"
+    },
+    "ocr_rec_ms": {
+     "value": 972,
+     "unit": "ms"
+    }
+   }
+  },
+  {
    "round": "D-021L",
    "date": "2026-12-22",
    "source": "LiveSpeechTimelineDeviceTest（云端模拟器，录音按真实速度连着说约 1 分钟；before = 第一次时间线 1affc49，后 = 第四次 ef3cb5a）",
