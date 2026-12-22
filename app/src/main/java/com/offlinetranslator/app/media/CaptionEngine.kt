@@ -226,7 +226,7 @@ class CaptionEngine(
         if (!translateOn || lang == target || pendingFinals > 0 || finalTranslating.get() > 0) return
         if (!speculating.compareAndSet(false, true)) return
         val (d, todo) = synchronized(draftLock) {
-            val cur = draft?.takeIf { it.from == lang && it.to == target } ?: newDraft(lang, target).also { draft = it }
+            val cur = draft?.takeIf { it.from == lang && it.to == target } ?: LiveDraft(lang, target).also { draft = it }   // 日语、韩语只在句末固定（LiveDraft.breaksFor）
             cur to cur.feed(text)
         }
         if (todo.fixed.isEmpty() && todo.tail.isEmpty()) { speculating.set(false); return }
@@ -248,13 +248,6 @@ class CaptionEngine(
             }
         }
     }
-
-    /**
-     * 日语、韩语动词在句尾：按逗号切的小半句单独翻会翻错意思（云端日语真人录音 294 句里，按逗号切有 85 句和整句翻的不一样、
-     * 多处主语宾语弄反；只在句末切是 11 句），所以只在句末标点固定，没说完的仍然先翻出来淡色显示（出译文一样早）。
-     */
-    private fun newDraft(from: Lang, to: Lang): LiveDraft =
-        if (from == Lang.JA || from == Lang.KO) LiveDraft(from, to, breaks = SENTENCE_ENDS) else LiveDraft(from, to)
 
     private fun showDraft(d: LiveDraft) {
         synchronized(draftLock) {
@@ -413,6 +406,5 @@ class CaptionEngine(
         private const val WINDOW = 512
         private const val KEEP_LINES = 3
         private const val FRAGMENT_WAIT_MS = 1500L
-        private const val SENTENCE_ENDS = "。？！?!"
     }
 }
