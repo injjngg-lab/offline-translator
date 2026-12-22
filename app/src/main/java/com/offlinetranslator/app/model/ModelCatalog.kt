@@ -630,14 +630,21 @@ object ModelCatalog {
     val OCR_REC_KO = ocr("ocr-rec-ko", trKey("拍照翻译：认字·韩文（PP-OCRv5）"), 12, trKey("百度飞桨 PP-OCRv5 韩文，许可 Apache-2.0"))
     val OCR_REC_HI = ocr("ocr-rec-hi", trKey("拍照翻译：认字·印地文（PP-OCRv5）"), 7, trKey("百度飞桨 PP-OCRv5 天城文，许可 Apache-2.0"))
     val OCR_REC_LO = ocr("ocr-rec-lo", trKey("拍照翻译：认字·老挝文（champaai）"), 9, trKey("champaai-lao-ocr，许可 Apache-2.0"))
+    /** 泰文第二个识别模型（D-003P）：iApp OpenThai（PP-OCRv6 tiny 泰英专用），和 PP-OCRv5 泰文每行取把握大的，泰文字错 9.2%→5.9% */
+    val OCR_REC_TH2 = ocr("ocr-rec-th2", trKey("拍照翻译：认字·泰文增强（OpenThai）"), 3, trKey("iApp OpenThai OCR，许可 Apache-2.0"))
+    /** 韩文第二个识别模型（D-003P）：Qota-OCR（PP-OCRv6 small 加韩文），和 PP-OCRv5 韩文配对，韩文字错 5.3%→4.2% */
+    val OCR_REC_KO2 = ocr("ocr-rec-ko2", trKey("拍照翻译：认字·韩文增强（Qota）"), 25, trKey("Qota-OCR，许可 Apache-2.0"))
+    /** 越南文第二个识别模型（D-003P）：VieSVTR v7（胡志明市大学 UIT 实验室），和 AsterNet 配对，越南文难拍 15%→9% */
+    val OCR_REC_VI2 = ocr("ocr-rec-vi2", trKey("拍照翻译：认字·越南文增强（VieSVTR）"), 29, trKey("VieSVTR v7，许可 CC BY-NC 4.0（非商用）"))
     /** 越南文：AsterNet（PP-OCRv6 字表缺一半带声调的越南字母，越南文字错率 13%→不到 1%） */
     val OCR_REC_VI = ocr("ocr-rec-vi", trKey("拍照翻译：认字·越南文（AsterNet）"), 40, trKey("AsterNet 越南文识别，许可 MIT"))
 
-    val OCR_REC_PACKS get() = listOf(OCR_REC_V6, OCR_REC_VI, OCR_REC_TH, OCR_REC_KO, OCR_REC_HI, OCR_REC_LO)
+    val OCR_REC_PACKS get() = listOf(OCR_REC_V6, OCR_REC_VI, OCR_REC_TH, OCR_REC_KO, OCR_REC_HI, OCR_REC_LO, OCR_REC_TH2, OCR_REC_KO2, OCR_REC_VI2)
 
-    /** 拍某种语言的文字要哪两个包（找文字 + 认这种字） */
+    /** 拍某种语言的文字要哪些包（找文字 + 认这种字 [+ 第二个识别模型：泰、韩、越，见 OcrEngine.altPackFor]） */
     fun ocrPacksFor(lang: Lang): List<ModelPack> =
-        listOf(OCR_DET, OCR_REC_PACKS.first { it.id == com.offlinetranslator.app.ocr.OcrEngine.recPackFor(lang) })
+        listOf(OCR_DET, OCR_REC_PACKS.first { it.id == com.offlinetranslator.app.ocr.OcrEngine.recPackFor(lang) }) +
+            listOfNotNull(com.offlinetranslator.app.ocr.OcrEngine.altPackFor(lang)?.let { id -> OCR_REC_PACKS.first { it.id == id } })
 
     /** 两个档位的翻译模型包 id：放在不同目录、不同文件名，切换档位不用删另一个 */
     const val MT_ID = "mt"

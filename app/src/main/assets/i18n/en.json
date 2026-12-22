@@ -842,5 +842,15 @@
  "译文出字方式": "How translation appears",
  "稳定：字不乱跳；紧跟：更接近同声传译，但淡色部分会变": "Steady: text doesn't jump. Close follow: closer to live interpreting, but the faint part changes",
  "服务器上最新版 {0}（{1}）": "Latest on server: {0} ({1})",
- "语音识别：英语 / 韩语 · 抗噪（Cohere Transcribe 2.0 Nano）": "Speech recognition: English / Korean · noise-robust (Cohere Transcribe 2.0 Nano)"
+ "语音识别：英语 / 韩语 · 抗噪（Cohere Transcribe 2.0 Nano）": "Speech recognition: English / Korean · noise-robust (Cohere Transcribe 2.0 Nano)",
+ "安静时用快速模型（VoxNexus），很吵时换抗噪模型（Parakeet Unified）": "Fast model (VoxNexus) when quiet, noise-resistant model (Parakeet Unified) when very noisy",
+ "一律用 Parakeet Unified：外放、嘈杂时更准，慢一些": "Always use Parakeet Unified: more accurate with speaker playback or noise, a bit slower",
+ "拍照翻译：认字·泰文增强（OpenThai）": "Photo translate: text reading · Thai boost (OpenThai)",
+ "拍照翻译：认字·韩文增强（Qota）": "Photo translate: text reading · Korean boost (Qota)",
+ "拍照翻译：认字·越南文增强（VieSVTR）": "Photo translate: text reading · Vietnamese boost (VieSVTR)",
+ "iApp OpenThai OCR，许可 Apache-2.0": "iApp OpenThai OCR, license Apache-2.0",
+ "Qota-OCR，许可 Apache-2.0": "Qota-OCR, license Apache-2.0",
+ "VieSVTR v7，许可 CC BY-NC 4.0（非商用）": "VieSVTR v7, license CC BY-NC 4.0 (non-commercial)",
+ "已可查看，正在用高质量模型润色 {0}/{1}": "Ready to read; polishing with the high-quality model {0}/{1}",
+ " · 润色 {0} 段 {1} 秒": " · polished {0} blocks in {1} s"
 }

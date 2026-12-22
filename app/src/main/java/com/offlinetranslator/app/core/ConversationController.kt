@@ -932,6 +932,14 @@ class ConversationController(context: Context, val settings: Settings, val model
         return offlineRun(onPartial) to false
     }
 
+    /** 拍照翻译页打开时：后台加载并预热离线翻译模型（和对话共用翻译锁，不和正在翻的抢） */
+    suspend fun prepareTranslate(from: Lang, to: Lang) {
+        runCatching { mtLock.withLock { offline.ensureLoaded(); offline.warm(from, to) } }
+    }
+
+    /** 拍照翻译第二遍：这一块要不要用高质量模型重翻（联网时不重翻，联网已经是最好的） */
+    fun photoRefines(text: String, from: Lang, to: Lang): Boolean = !onlineActive() && offline.photoRefines(text, from, to)
+
     /** 拍照翻译用：联网翻译现在能不能用（界面显示“联网翻译”标记） */
     fun onlineAvailable(): Boolean = onlineActive()
 
