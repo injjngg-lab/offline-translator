@@ -136,6 +136,22 @@ object ModelCatalog {
         noteZh = trKey("模型许可 Apache-2.0"),
     )
 
+    /**
+     * 日语（两档，D-013L 12-21）：HAAS 日语 v1.5（third-intelligence/Haas-ja-v1.5，629M，FastConformer + TDT；
+     * 第三方 sakurasui 转成 sherpa int8，转存 model-mirror）。真人日常口语同集（hims run 50854088788）比 v1.0：
+     * 日常 21.4→20.2%、安静 19.4→18.3%、外放 31.8→25.5%、嘈杂 43.9→37.1%，实时率 0.084→0.040（快一倍）。
+     * 特征是 128 维梅尔（[NEMO_FEAT128]），加载时要设 featureDim。
+     */
+    val ASR_JA_HAAS15 = ModelPack(
+        "asr-ja-haas15", trKey("语音识别：日语（HAAS 日语 v1.5）"), 870,
+        listOf(RemoteFile(RELEASE_MIRROR_BASE + "sherpa-onnx-nemo-haas-ja-v1.5-int8.tar.bz2", true,
+            "sherpa-onnx-nemo-haas-ja-v1.5-int8.tar.bz2")),
+        noteZh = trKey("模型许可 Apache-2.0"),
+    )
+
+    /** 用 128 维梅尔特征的识别包（sherpa 默认 80） */
+    val NEMO_FEAT128 = setOf("asr-ja-haas15")
+
     /** 识别模型的加载方式（对应 sherpa-onnx OfflineModelConfig 里不同的子配置） */
     /**
      * Qwen3-ASR 0.6B（int8）。原先给韩语高质量档（12-15 改回 SenseVoice），D-011L 起给普通话高质量档：
@@ -204,6 +220,59 @@ object ModelCatalog {
     )
 
     /**
+     * D-003E 英语：同一份 Cohere Transcribe 2.0（不重复下载，识别时按语言传 language="en"）。
+     * 整链路 d002e-cohere（11313 句，每段 VoxNexus 和 Cohere 都识别）真人 干净/外放/嘈杂：
+     * 全用 Cohere 10.6/17.1/27.1%，30 dB 以上用 VoxNexus 其余 Cohere 13.6/17.7/27.3%（原 Unified 14.3/23.9/36.9%），
+     * 整句漏 外放 6.0→0.5%、嘈杂 12.7→2.3%。hims 1000 句实时率 0.219 vs Unified 0.168（慢约 3 成）。
+     * 标准档吵时、高质量档都用它；没下载时退回 Unified / SenseVoice（[noisyEnPack]）。
+     */
+    val ASR_EN_COHERE: ModelPack get() = ASR_AR_COHERE
+
+    /**
+     * D-014L 韩语 / 越南语：同一份 Cohere 2.0（language 按语言传）。hims 真人同子集（run 50931485330 / 50857303134）干净/外放/嘈杂：
+     * 韩语 SenseVoice 8.9/21.3/34.3% → Cohere 5.5/10.8/23.4%（实时率 0.034 → 0.23）；
+     * 越南语 Zipformer 10.3/21.4/34.8% → Cohere 10.8/13.1/26.0%。但 2B 包在手机上会崩（见下），没接。
+     */
+    // 12-22 英语线 arm64 复现：sakurasui 2B 包一加载就崩（ORT 1.28.2 MatMulNBits 4 位预打包），Nano 包不崩
+    // → 韩语只用 Nano，越南语暂不换（Nano 越南语外放/嘈杂只好 1–3 点）。
+
+    /**
+     * D-014L 韩语标准档吵时：Cohere Transcribe 2.0 Nano（450M int8，Sporer 转的 sherpa v1 接口包，文件名同大模型）。
+     * hims 真人韩语 6.7/16.3/30.4%（SenseVoice 8.9/21.3/34.3%），实时率 0.06（SenseVoice 0.034）；安静时仍用 SenseVoice（[KO_FAST_MIN_SNR_DB]）。
+     */
+    private const val HF_COHERE2_NANO = "https://huggingface.co/Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8/resolve/main/"
+    val ASR_KO_COHERE_NANO = ModelPack(
+        "asr-cohere2-nano", trKey("语音识别：英语 / 韩语 · 抗噪（Cohere Transcribe 2.0 Nano）"), 520,
+        listOf("encoder.onnx", "encoder.onnx.data", "decoder.onnx", "decoder.onnx.data", "tokens.txt")
+            .map { RemoteFile(HF_COHERE2_NANO + it, false, it) },
+        noteZh = trKey("模型许可 Apache-2.0（CohereLabs/cohere-transcribe-2.0-nano，sherpa 格式由 Sporer 转换）"),
+    )
+
+    /** D-014L：韩语标准档估出信噪比不低于它用 SenseVoice（快），更吵或估不出用 [ASR_KO_COHERE_NANO]；和 app_chain.KO_FAST_MIN_SNR_DB 一致 */
+    const val KO_FAST_MIN_SNR_DB = 30.0
+
+
+    /**
+     * D-014L：这种语言这一档在吵时改用的识别模型（主模型 [primary] 是快模型时），没有就 null。
+     * 韩语标准档 SenseVoice → Nano。英语另有 [noisyEnPack]。
+     */
+    fun noisyAsrPackFor(lang: Lang, tier: QualityTier, primary: ModelPack): ModelPack? = when {
+        lang == Lang.KO && tier == QualityTier.STANDARD && primary.id == ASR_SENSEVOICE.id -> ASR_KO_COHERE_NANO
+        else -> null
+    }
+
+    /** [noisyAsrPackFor] 的门槛（dB） */
+    @Suppress("UNUSED_PARAMETER")
+    fun fastMinSnrDb(lang: Lang): Double = KO_FAST_MIN_SNR_DB
+
+    /**
+     * D-004E 英语吵时 / 高质量档的兜底：和韩语同一份 Nano（[ASR_KO_COHERE_NANO]，language 按语言传，不重复下载）。
+     * 英语平时用 2B（[ASR_EN_COHERE]）；2B 在这台手机加载崩过（[cohere2bBroken]）或没下载时用它。
+     * hims 真人 1000 句 安静/外放/嘈杂 14.9/25.6/38.3%（Unified 15.8/27.5/41.2%）；整链路 d004e-nano ≥30 dB 切 14.7/25.6/36.3。
+     */
+    val ASR_EN_COHERE_NANO: ModelPack get() = ASR_KO_COHERE_NANO
+
+    /**
      * 老挝语（两档相同）：直接用泰语 Zipformer（[ASR_TH_ZIP]），输出泰文。按“识别后翻译出来对不对”实测（FLEURS 老挝语 20 句，
      * Hy-MT3-1.8B 翻成中/英 COMET）：泰语 Zipformer 66.1/71.3，远好于 Dolphin small 60.5/60.5、Omnilingual 1B 59.0/60.1、
      * Whisper small 47.7/49.4（正确原文上限 80.8/83.2）。泰文换写成老挝文反而变差（51.5/57.6），所以保留泰文。
@@ -236,6 +305,9 @@ object ModelCatalog {
      * 普通话高质量档：这段录音估出信噪比不低于它就用 SenseVoice（快），更吵或估不出用 Qwen3-ASR（D-011L）。
      * 门槛 25 dB：干净录音信噪比中位约 42、外放 21、嘈杂 14；真人 9.47/23.27/36.61%（全 Qwen3 8.27/22.83/36.28、全 SenseVoice 9.76/24.83/37.96）。
      * 和 tests/speech_e2e/app_chain.QUIET_TIER（("zh", "high")）一致。
+     * D-014L 试过关掉安静切换（一直用 Qwen3）：整链路 d014l-zh-high 真人干净识别 10.2→8.7%、外放/嘈杂 COMET +2.2/+1.5，
+     * 但干净录音关键信息 85→81%、COMET 持平：Qwen3 把成人词听成同音普通词（阴蒂→阴地、肛交→刚胶、射→事）、数字写汉字（六点半）。
+     * 成人语境是项目重点 → 保留 25 dB 切换，等 Qwen3 的成人同音纠错和数字写法统一做好再试。
      */
     const val ZH_HIGH_QUIET_SNR_DB = 25.0
 
@@ -243,7 +315,7 @@ object ModelCatalog {
      * 英语标准档识别的选法（用户 12-18：“做成可选的，或者自动切换”，设置里也要手动开关）：
      * AUTO（默认）= 这段录音估出信噪比不低于 [EN_FAST_MIN_SNR_DB] 用 VoxNexus（安静/外放更准更快），更吵或估不出用抗噪模型；
      * FAST = 一律 VoxNexus；SENSEVOICE = 一律抗噪模型（枚举名沿用，设置里存的就是它）。
-     * 抗噪模型 = [ASR_EN_UNIFIED]（D-002E），没下载时退回 SenseVoice（[noisyEnPack]）。高质量档英语不受影响。
+     * 抗噪模型 = [ASR_EN_COHERE]（D-002E），没下载时退回 Unified / SenseVoice（[noisyEnPack]）。高质量档英语不受影响。
      * 和 tests/speech_e2e/app_chain.QUIET_TIER（("en", "standard")）一致。
      */
     enum class EnAsrMode { AUTO, FAST, SENSEVOICE }
@@ -256,6 +328,8 @@ object ModelCatalog {
      * 录音信噪比中位数：干净 42、外放 21、嘈杂 14 dB。按用户 12-21 的取舍（快速档尽量快且准，差距大才牺牲速度）：
      * 外放/嘈杂差 6–7 点归 Unified；安静只差 1.5 点仍用快 4 倍的 VoxNexus。想一律用 Unified 的在设置里选“抗噪模型”。
      */
+    // 抗噪模型再换 Cohere 2.0 后重扫（d002e-cohere）：25/30/35 dB 真人 14.3/18.7/27.9、13.6/17.7/27.3、13.2/17.2/27.3，
+    // 30 dB 起差别都在 1 点内，仍取 30（安静时 VoxNexus 快得多）。
     const val EN_FAST_MIN_SNR_DB = 30.0
 
     /** D-001E：VoxNexus 英语束搜索的束宽（tests/speech_e2e/app_chain.py EN_VNX_BEAM 同值） */
@@ -268,9 +342,38 @@ object ModelCatalog {
         EnAsrMode.AUTO -> snr != null && snr >= EN_FAST_MIN_SNR_DB
     }
 
-    /** 英语标准档很吵时用的模型：Parakeet Unified 装好了就用它，否则 SenseVoice 兜底 */
-    fun noisyEnPack(installed: (ModelPack) -> Boolean): ModelPack =
-        if (installed(ASR_EN_UNIFIED)) ASR_EN_UNIFIED else ASR_SENSEVOICE
+    /** 英语标准档很吵时用的模型：Cohere 2.0 装好了就用它（D-002E），其次旧版下载过的 Parakeet Unified，否则 SenseVoice 兜底 */
+    // 12-22 紧急回退：0.1.0-8078e25 真机（骁龙 arm64）原生崩溃（libonnxruntime SIGSEGV），Cohere 2.0 在 App 里从没在任何真机/模拟器跑过
+    // （2.2 GB 不进 CI），英语先退回已在真机用过的 Parakeet Unified；Cohere 在 arm64 上验证过再换回（见 [EN_USE_COHERE]）
+    fun noisyEnPack(installed: (ModelPack) -> Boolean): ModelPack = when {
+        en2b() && installed(ASR_EN_COHERE) -> ASR_EN_COHERE
+        installed(ASR_EN_COHERE_NANO) -> ASR_EN_COHERE_NANO   // D-004E
+        installed(ASR_EN_UNIFIED) -> ASR_EN_UNIFIED
+        else -> ASR_SENSEVOICE
+    }
+
+    /**
+     * 英语是否用 Cohere 2.0 2B（抗噪 / 高质量档）。12-22 真机闪退后先关；D-004E 查清是 onnxruntime 1.28.2 在 arm64 上预打包
+     * 4 位权重崩，识别库改配 onnxruntime 1.32.0（scripts/fetch-deps.sh），GitHub arm64 机器上 2B 英语/阿拉伯语加载识别正常 → 重新打开。
+     * 用户 12-22：“以后大号 Cohere 跑得起来就换大号”。Nano 一起下载，作兜底。
+     */
+    const val EN_USE_COHERE = true
+
+    /**
+     * D-004E 保险：SpeechRecognizer 加载 2B 前留标记、加载完删掉；下次启动标记还在 = 上次崩（或被杀）在加载里，
+     * 这台手机以后不再用 2B，英语吵时/高质量档退回 Nano（不让用户反复闪退）。
+     */
+    @Volatile var cohere2bBroken = false
+
+    /** 英语这台手机实际用不用 2B */
+    fun en2b(): Boolean = EN_USE_COHERE && !cohere2bBroken
+
+    /**
+     * 阿拉伯语是否用 Cohere 2.0。12-22 英语线在 GitHub arm64 机器上复现：sherpa-onnx 2.0.4 aarch64 一建 Cohere 识别器就
+     * Segmentation fault（x86 正常）→ 手机上阿拉伯语同样会闪退，先退回 Omnilingual（标准档 300M、高质量档 1B；
+     * arabic-bench 方言对白按字 30.8% / 28.3%，Cohere 约 31%，FLEURS 按词 24.5% / 14.8%）。查清绕过办法前别打开。
+     */
+    const val AR_USE_COHERE = false
 
     /** 这种语言安静时改用的识别模型；没有就 null */
     fun quietAsrPackFor(lang: Lang): ModelPack? = if (lang == Lang.LO) ASR_LO_QUIET else null
@@ -303,13 +406,13 @@ object ModelCatalog {
 
     fun asrKind(pack: ModelPack): AsrKind = when (pack.id) {
         ASR_SENSEVOICE.id -> AsrKind.SENSE_VOICE
-        ASR_EN_PARAKEET_06B.id, ASR_EN_UNIFIED.id, ASR_JA_HAAS.id -> AsrKind.NEMO_TRANSDUCER
+        ASR_EN_PARAKEET_06B.id, ASR_EN_UNIFIED.id, ASR_JA_HAAS.id, ASR_JA_HAAS15.id -> AsrKind.NEMO_TRANSDUCER
         ASR_VI.id, ASR_TH_ZIP.id, ASR_EN_VNX.id -> AsrKind.ZIPFORMER_TRANSDUCER
         ASR_TH.id, ASR_HI.id -> AsrKind.NEMO_CTC
         ASR_KO_QWEN3.id -> AsrKind.QWEN3_ASR
         ASR_KO_MOONSHINE.id -> AsrKind.MOONSHINE_V2
         ASR_OMNI_300M.id, ASR_OMNI_1B.id, ASR_LO_QUIET.id -> AsrKind.OMNILINGUAL_CTC
-        ASR_AR_COHERE.id -> AsrKind.COHERE_TRANSCRIBE
+        ASR_AR_COHERE.id, ASR_KO_COHERE_NANO.id -> AsrKind.COHERE_TRANSCRIBE
         else -> throw IllegalArgumentException("不是识别模型：${pack.id}")  // i18n:skip 内部错误
     }
 
@@ -407,10 +510,32 @@ object ModelCatalog {
     )
 
     /**
+     * 12-22（字幕线量日语时发现、协调者转来）：成人口语微调版在**普通句**里会把普通说法翻成性话——
+     * 日→中“イチャつかれても困る”→“被这么操/被舔了”，“撃つ”（开枪）→“射”，“たたけ”→“打屁股”。
+     * 大规模翻译测试集日→中普通 5000 句：微调版冒出原版没有的性词 25 句（0.5%），原版 0–2 句；其余 9 个方向各 250 句也各有 0–2 句；
+     * 普通句 chrF 原版 / 微调版 日→中 13.5/12.8、英→中 22.2/21.5、越→中 19.6/21.0、中→日 16.3/17.0，其余 ±0.5（分不开，R40）。
+     * 用户写死“非亲密模式下普通句子不能进成人向”（R52★）→ 普通句一律交原版（本包），微调版 [MT_VNX] 只翻成人句（见 [vnxPackFor]）。
+     * 报告 test-records/mt-big/vnx-normal-spill.md。
+     */
+    val MT_VNX_BASE = ModelPack(
+        "mt-vnx-base", trKey("离线翻译：快速小模型（VoxNexus-MT-0.6B 原版，普通句）"), 346,
+        listOf(RemoteFile(RELEASE_MIRROR_BASE + "VoxNexus-MT-0.6B-Q4_0.gguf", false, "mt-vnx-0.6b-q4_0.gguf")),
+        noteZh = trKey("VoxNexus-MT-0.6B 原版，普通句用（不会把普通话翻成性话；VoxNexus MT 社区许可 1.0 + Gemma 条款）"),
+    )
+
+    /**
+     * 这一段交给哪个快模型：成人句（亲密模式开，或这句自己有明确成人词）用成人口语微调版 [MT_VNX]，
+     * 其余普通句用原版 [MT_VNX_BASE]（微调版普通句会冒性话，见上）。
+     */
+    fun vnxPackFor(adult: Boolean): ModelPack = if (adult) MT_VNX else MT_VNX_BASE
+
+    /**
      * D-021（用户 12-21 卡片选“发布并让 App 换用”）：[MT_VNX] 换成 Kaggle 上 Q4_0 格点感知微调的成人口语版（vnxadult-r1）。
      * 本机 voxnexus-mt-cli 按 App 分段（tests/adult_dialogue/reports/d021-vnx）：成人盲测 must 两套合计 英→中 64 vs 1.8B 带术语表 60、
      * 越→中 18/18、中→泰 17/17、中→英 58 vs 62；safety 36/36；普通对话/播报各方向去标点 chrF 比原版高 1–11 点，阿拉伯语 ±0.5。
      * 所以成人语境里也交给它的方向（不带术语表），中→英成人句仍走混元。
+     * D-022 试过中→英成人句也交给它（全量关键词 69.6% vs 1.8B 66.9%），但用户 12-22 真机截图那句它把“你的淫水”翻成 your cum、
+     * “看你的骚逼都流出水”翻成 I'm dripping（谁对谁做错了，R37）→ 不接，中→英整个方向退回混元（见 [VNX_DIRECTIONS]）。
      */
     val VNX_ADULT_DIRECTIONS = setOf("en-zh", "vi-zh", "zh-th")
 
@@ -419,15 +544,33 @@ object ModelCatalog {
 
     /**
      * VoxNexus 翻译小模型用于哪些方向（“源-目标”）：和现用 1.8B 带上文比不低于 0.5 分的（见 [MT_VNX]）。
+     * 日/韩↔中（D-007H，用户 12-22 快速档日语长段“太慢了”）：大规模翻译测试集固定子集（tests/mt_big，每方向普通 250 句，
+     * 同机 4 线程，报告 test-records/mt-big/rep-vnx-jako.md）普通句 chrF 小模型成人微调版 / 1.8B：日→中 13.3/13.6、韩→中 17.3/15.6、
+     * 中→日 17.2/17.1、中→韩 17.4/17.4，每句 66–76 ms 对 585–903 ms（快 8–13 倍）→ 普通句交给它；
+     * 成人句它明显差（日→中 must 合格 63.8% 对 71.1%、中→日 54.0% 对 64.4%），不进 [VNX_ADULT_DIRECTIONS]，照旧混元。
+     * 中→越、泰→中（D-008H，用户 12-22“还能不能再优化速度”，同上固定子集普通 250 句，报告 test-records/mt-big/rep-vnx-vith.md）：
+     * 普通句 chrF 小模型 / 1.8B：中→越 37.8/37.1、泰→中 17.2/16.0，每句约 0.1–0.2 秒对 0.7–1.0 秒 → 普通句交给它；
+     * 成人句合格率低（中→越 56.6% 对 61.4%、泰→中 60.5% 对 65.5%），不进 [VNX_ADULT_DIRECTIONS]。
      * 阿拉伯语（D-001A，mt-fleurs ar1，口语对话 95 句 COMET，裸跑同机）：中→阿 81.38 vs 1.8B 带上文 80.38、每句 0.17 vs 1.66 秒；
      * 阿→中 84.03 vs 83.77、0.14 vs 1.53 秒 → 两个方向都给它（成人语境照旧混元，它在亲密台词阿→中低 1.8 分）。
      */
-    val VNX_DIRECTIONS = setOf("en-zh", "zh-en", "zh-th", "vi-zh", "zh-ar", "ar-zh")
+    // D-022（用户 12-22 真机截图 + “修真机翻译慢”线复现）：成人微调版把中国名胜翻坏（故宫→Forb City、天坛→the Tianjin、
+    // 拙政园→My Home Garden；英→中 Temple of Heaven→天宫、Summer Palace→颯城），中→英又是用户最看重的方向（“中英之间是重中之重”）
+    // → 中→英整个方向退回混元 1.8B（69 个名胜句混元几乎全对）；英→中句子里有专有名词时也交给混元（见 OfflineTranslator.hasEnName）。
+    val VNX_DIRECTIONS = setOf("en-zh", "zh-th", "th-zh", "vi-zh", "zh-vi", "zh-ar", "ar-zh", "ja-zh", "zh-ja", "ko-zh", "zh-ko")
+
+    /**
+     * 用户 12-22（“快模型可以在选项里自己选”）：设置“翻译优先速度（快模型）”打开后，这些方向也交给 VoxNexus 小模型（普通句和成人句都给），
+     * 英→中句子里有专有名词也不再改交混元。默认关（按上面准的路由）。中→英每句快约 0.7 秒，但可能译错地名人名、成人句弄错谁对谁。
+     */
+    val VNX_OPT_IN_DIRECTIONS = setOf("zh-en")
 
     /** 这组语言额外要下载的专用翻译模型：有老挝语/印地语时加 MiLMMT；有 VoxNexus 能翻的方向时加它 */
     fun mtExtraPacksFor(langs: Collection<Lang>): List<ModelPack> = buildList {
         if (langs.any { it in MILMMT_ZH_TARGETS }) add(MT_LO)
-        if (VNX_PUBLISHED && langs.any { a -> langs.any { b -> "${a.code}-${b.code}" in VNX_DIRECTIONS } }) add(MT_VNX)
+        if (VNX_PUBLISHED && langs.any { a -> langs.any { b -> "${a.code}-${b.code}" in VNX_DIRECTIONS } }) add(MT_VNX_BASE)
+        // 成人口语微调版只翻成人句：只有含成人句交给它的方向（或用户可打开的中→英快模型）时才下载
+        if (VNX_PUBLISHED && langs.any { a -> langs.any { b -> "${a.code}-${b.code}".let { it in VNX_ADULT_DIRECTIONS || it in VNX_OPT_IN_DIRECTIONS } } }) add(MT_VNX)
     }
 
     /**
@@ -457,8 +600,16 @@ object ModelCatalog {
     /** 全部打分模型包（ContextScorerLoader 按 GGUF 文件名找包；DownloadCenter 下载完后触发加载） */
     val INTIMACY_PACKS get() = listOf(INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR)
 
-    /** 这组语言要下载的打分模型包：默认那份所有组合都要；越南语专用那份只在含越南语时要；中文/泰语那份只在含中文或泰语时要 */
+    /**
+     * 自动进入成人语境的“自动档”（热度 + 打分小模型）现在 App 两档都不用（D-021 亲密模式开关：关 = 只认本句明确成人话，开 = 从第一句起成人语境），
+     * 所以默认不下载打分模型（省 130–430 MB 下载、启动加载和内存，D-022 提速项）。以后要自动档时把这个开关打开即可；
+     * 包仍留在“全部模型”里可手动下载，下载了照样加载（DownloadCenter → ContextScorerLoader）。
+     */
+    const val AUTO_INTIMACY_TIER = false
+
+    /** 这组语言要下载的打分模型包（只在 [AUTO_INTIMACY_TIER] 开着时）：默认那份所有组合都要；越南语专用那份只在含越南语时要；中文/泰语/老挝那份只在含这三语时要 */
     fun intimacyPacksFor(langs: Collection<Lang>): List<ModelPack> = buildList {
+        if (!AUTO_INTIMACY_TIER) return@buildList
         add(INTIMACY_FT)
         if (Lang.VI in langs) add(INTIMACY_FT_JAVI)
         if (Lang.ZH in langs || Lang.TH in langs || Lang.LO in langs) add(INTIMACY_FT_ASR)
@@ -532,7 +683,8 @@ object ModelCatalog {
     /**
      * 按档位选识别模型（按 FLEURS 真人录音实测结果）：
      * - STANDARD：中/韩 = SenseVoice，英 = VoxNexus 24M（D-010L），日 = HAAS 日语，越南语 = Zipformer 30M，泰语 = Zipformer 泰语；
-     * - HIGH：中 = Qwen3-ASR（安静时 SenseVoice，D-011L），韩 = SenseVoice，英 = Parakeet Unified 0.6B（D-002E，标准档吵时也用它），日、越南语、泰语同标准档。
+     * - D-014L：韩语标准档吵时 Cohere 2.0 Nano（[noisyAsrPackFor]），高质量档一直用 Nano。
+     * - HIGH：中 = Qwen3-ASR（D-014L 起安静时也用），韩 = Cohere 2.0 Nano，英 = Cohere Transcribe 2.0（D-002E，标准档吵时也用它；原 Parakeet Unified），日、越南语、泰语同标准档。
      * - 阿拉伯语两档都用 Cohere Transcribe 2.0（[ASR_AR_COHERE]）。
      * 韩语 2026-12-15 从 Moonshine tiny 改成 SenseVoice（整链路测试真人录音：干净 8.8% vs 9.2%，手机外放 19.9% vs 60.5%，
      * 真实噪声 31.3% vs 68.0%；连说 4 句的长段 9.5% vs 11.3%，没有整句漏。Moonshine 一有底噪就大量乱出字）。
@@ -542,26 +694,26 @@ object ModelCatalog {
         QualityTier.STANDARD -> when (lang) {
             Lang.ZH -> ASR_SENSEVOICE
             Lang.EN -> ASR_EN_VNX
-            Lang.JA -> ASR_JA_HAAS
+            Lang.JA -> ASR_JA_HAAS15
             Lang.KO -> ASR_SENSEVOICE
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
             Lang.HI -> ASR_HI
             Lang.MS -> ASR_OMNI_300M
             Lang.LO -> ASR_LO
-            Lang.AR -> ASR_AR_COHERE
+            Lang.AR -> if (AR_USE_COHERE) ASR_AR_COHERE else ASR_OMNI_300M
         }
         QualityTier.HIGH -> when (lang) {
             Lang.ZH -> ASR_KO_QWEN3
-            Lang.EN -> ASR_EN_UNIFIED
-            Lang.JA -> ASR_JA_HAAS
-            Lang.KO -> ASR_SENSEVOICE
+            Lang.EN -> if (en2b()) ASR_EN_COHERE else ASR_EN_COHERE_NANO
+            Lang.JA -> ASR_JA_HAAS15
+            Lang.KO -> ASR_KO_COHERE_NANO
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
             Lang.HI -> ASR_HI
             Lang.MS -> ASR_OMNI_1B
             Lang.LO -> ASR_LO
-            Lang.AR -> ASR_AR_COHERE
+            Lang.AR -> if (AR_USE_COHERE) ASR_AR_COHERE else ASR_OMNI_1B
         }
     }
 
@@ -573,7 +725,11 @@ object ModelCatalog {
     fun asrPacksFor(langs: Collection<Lang>, tier: QualityTier): List<ModelPack> {
         val list = linkedSetOf<ModelPack>()
         langs.forEach { list += asrPackFor(it, tier); quietAsrPackFor(it)?.let { q -> list += q } }
-        if (Lang.EN in langs) list += ASR_EN_UNIFIED   // 标准档吵时 / 高质量档都用它（D-002E）
+        if (Lang.EN in langs) {   // 标准档吵时 / 高质量档都用它（D-002E，原 Parakeet Unified）
+            list += ASR_EN_COHERE_NANO   // D-004E：Nano 一直下载，2B 用不了时兜底
+            if (en2b()) list += ASR_EN_COHERE
+        }
+        langs.forEach { l -> noisyAsrPackFor(l, tier, asrPackFor(l, tier))?.let { list += it } }   // D-014L 韩语吵时用的
         if (langs.any { it in SENSEVOICE_LANGS }) list += ASR_SENSEVOICE
         if (langs.any { it in WHISPER_LID_LANGS } || needsWhisperAssist(langs)) list += LID_WHISPER
         return list.toList()
@@ -612,7 +768,8 @@ object ModelCatalog {
     val OBSOLETE_MT_FILES = setOf("hy-mt2-1.8b.gguf", "hy-mt2-7b.gguf")
 
     val OBSOLETE_PACK_IDS = listOf("tts-kokoro-zh", "asr-vi", "asr-en-parakeet-110m", "asr-zh-firered", "asr-ja-parakeet", "asr-ko-moonshine",
-        "asr-en-parakeet-0.6b")   // D-002E：高质量档英语 Parakeet TDT 0.6B v2 换成 Parakeet Unified 0.6B
+        "asr-en-parakeet-0.6b",   // D-002E：高质量档英语 Parakeet TDT 0.6B v2 换成 Parakeet Unified 0.6B
+        "asr-ja-haas")            // D-013L：日语 HAAS v1.0 换成 v1.5
 
     fun packsFor(langs: Collection<Lang>, mtUrl: String): List<ModelPack> =
         packsFor(langs, mtUrl, QualityTier.STANDARD)
@@ -631,5 +788,5 @@ object ModelCatalog {
 
     /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS] 是可选下载；[MT_LO] 约 2.5 GB、[MT_VNX] 门控转存，都不进 CI 模型清单 */
     fun allPacks(mtUrl: String, tier: QualityTier): List<ModelPack> =
-        listOf(VAD) + allAsrPacks(tier) + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_VNX, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS)
+        listOf(VAD) + allAsrPacks(tier) + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_VNX, MT_VNX_BASE, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS)
 }

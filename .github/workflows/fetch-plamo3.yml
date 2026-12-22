@@ -1,0 +1,31 @@
+name: 取 PLaMo 3 Translate 候选（0.8B/2B GGUF，选型筛查用）
+# D-023（用户 12-22 “试试，先做快的”）：PLaMo 3 Translate 只做本机固定小子集筛查，先放 artifact，不进 model-mirror、不进 App。
+# 来源：Hugging Face pfnet/plamo-3-translate-{0.8b,2b}-GGUF 的 Q4_K_M。许可 PLaMo Community License（只记录）。
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/fetch-plamo3.yml']
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 下载并核对
+        run: |
+          set -euo pipefail
+          for m in 0.8b 2b; do
+            f=plamo-3-translate-$m-Q4_K_M.gguf
+            curl -fsSL --retry 5 -o "$f" "https://huggingface.co/pfnet/plamo-3-translate-$m-GGUF/resolve/main/$f"
+            test "$(head -c 4 "$f")" = "GGUF"
+            ls -l "$f"; sha256sum "$f"
+          done
+          curl -fsSL --retry 5 -o chat_template.jinja https://huggingface.co/pfnet/plamo-3-translate-2b-GGUF/resolve/main/chat_template.jinja || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plamo3-gguf
+          path: |
+            plamo-3-translate-*.gguf
+            chat_template.jinja
+          retention-days: 7
+          compression-level: 0

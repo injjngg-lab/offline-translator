@@ -210,24 +210,26 @@ If this is a private r | | | | | | | | | | | | | |
 
 ## 中文（zh）
 
-| 候选 | 日常口语 | 总 WER（CER） | 语料平均 WER | fleurs | covost_zh_en | kespeech | magicdata_ramc | ramc_long | wenetspeech_meeting | wenetspeech_net | 实时率 | 大小 MB | 句数 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| qwen3-asr | 9.0 | 8.8（8.8） | 9.1 | 7.8（7.8） | 9.1（9.1） | 12.3（12.3） | 8.5（8.5） | 13.0（13.0） | 7.5（7.5） | 5.4（5.4） | 0.293 | 984.2 | 700 |
-| app-zh-gtcrnm3 | 11.3 | 10.0（10.0） | 11.2 | 7.0（7.0） | 12.8（12.8） | 13.0（13.0） | 10.0（10.0） | 17.5（17.5） | 11.5（11.5） | 6.3（6.3） | 0.165 | 239.5 | 260 |
-| app-zh-gtcrnm6 | 10.6 | 10.1（10.1） | 10.8 | 7.1（7.1） | 13.2（13.2） | 13.4（13.4） | 10.0（10.0） | 15.4（15.4） | 10.1（10.1） | 6.5（6.5） | 0.126 | 239.5 | 280 |
-| app-zh-gtcrn | 9.3 | 10.2（10.2） | 10.8 | 7.7（7.7） | 12.5（12.5） | 15.1（15.1） | 11.7（11.7） | — | 11.0（11.0） | 6.9（6.9） | 0.075 | 239.5 | 360 |
-| **app-zh** | 11.2 | 10.4（10.4） | 11.1 | 8.1（8.1） | 13.7（13.7） | 13.7（13.7） | 12.1（12.1） | 13.8（13.8） | 8.5（8.5） | 7.6（7.6） | 0.058 | 239.5 | 700 |
-| app-zh-dpdf | 11.2 | 11.0（11.0） | 11.6 | 8.1（8.1） | 12.5（12.5） | 14.4（14.4） | 12.9（12.9） | — | 12.0（12.0） | 9.5（9.5） | 0.361 | 239.5 | 360 |
-| sv2025 | 10.1 | 11.2（11.2） | 11.4 | 10.4（10.4） | 11.2（11.2） | 15.5（15.5） | 12.8（12.8） | — | 11.2（11.2） | 7.4（7.4） | 0.045 | 237.4 | 360 |
-| firered2-ctc | 10.2 | 11.4（11.4） | 11.4 | 12.1（12.1） | 12.8（12.8） | 13.5（13.5） | 12.3（12.3） | — | 9.9（9.9） | 8.1（8.1） | 0.252 | 775.9 | 360 |
-| voxnexus-zh | 11.6 | 11.8（11.8） | 12.3 | 10.9（10.9） | 11.7（11.7） | 19.7（19.7） | 11.8（11.8） | 14.6（14.6） | 9.2（9.2） | 8.5（8.5） | 0.013 | 33.5 | 700 |
-| paraformer-zh | 10.8 | 12.2（12.2） | 12.6 | 10.7（10.7） | 10.7（10.7） | 20.2（20.2） | 13.2（13.2） | — | 12.6（12.6） | 8.4（8.4） | 0.030 | 238.5 | 360 |
-| belle-zh | 16.2 | 15.9（15.9） | 17.1 | 11.4（11.4） | 15.4（15.4） | 29.2（29.2） | 17.1（17.1） | 22.2（22.2） | 14.9（14.9） | 9.3（9.3） | 0.533 | 1036.5 | 700 |
-| dolphin-base | 18.1 | 18.3（18.3） | 18.9 | 15.2（15.2） | 18.9（18.9） | 23.7（23.7） | 21.7（21.7） | — | 19.4（19.4） | 14.6（14.6） | 0.016 | 104.2 | 360 |
-| whisper-turbo-x | 23.6 | 20.4（20.4） | 22.9 | 8.3（8.3） | 20.1（20.1） | 40.3（40.3） | 24.1（24.1） | 29.0（29.0） | 20.9（20.9） | 17.7（17.7） | 0.517 | 1036.6 | 700 |
-| funasr-nano | 266.4 | 177.7（177.7） | 189.6 | 119.0（119.0） | 173.4（173.4） | 118.0（118.0） | 197.9（197.9） | 290.9（290.9） | 117.7（117.7） | 310.4（310.4） | 0.249 | 995.9 | 1050 |
-| sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17 | 失败：没有结果 | | | | | | | | | | | |
-| whisper-turbo | 失败：没有结果 | | | | | | | | | | | |
+| 候选 | 日常口语 | 总 WER（CER） | 语料平均 WER | fleurs | aishell5_dev | covost_zh_en | kespeech | magicdata_ramc | ramc_long | wenetspeech_meeting | wenetspeech_net | 实时率 | 大小 MB | 句数 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| app-zh-gtcrnm3 | 11.3 | 10.0（10.0） | 11.2 | 7.0（7.0） | — | 12.8（12.8） | 13.0（13.0） | 10.0（10.0） | 17.5（17.5） | 11.5（11.5） | 6.3（6.3） | 0.165 | 239.5 | 260 |
+| app-zh-gtcrnm6 | 10.6 | 10.1（10.1） | 10.8 | 7.1（7.1） | — | 13.2（13.2） | 13.4（13.4） | 10.0（10.0） | 15.4（15.4） | 10.1（10.1） | 6.5（6.5） | 0.126 | 239.5 | 280 |
+| app-zh-gtcrn | 9.3 | 10.2（10.2） | 10.8 | 7.7（7.7） | — | 12.5（12.5） | 15.1（15.1） | 11.7（11.7） | — | 11.0（11.0） | 6.9（6.9） | 0.075 | 239.5 | 360 |
+| qwen3-asr | 15.1 | 10.9（10.9） | 11.7 | 7.7（7.7） | 31.9（31.9） | 7.9（7.9） | 10.4（10.4） | 11.5（11.5） | 12.3（12.3） | 7.4（7.4） | 4.6（4.6） | 0.170 | 984.2 | 800 |
+| app-zh-dpdf | 11.2 | 11.0（11.0） | 11.6 | 8.1（8.1） | — | 12.5（12.5） | 14.4（14.4） | 12.9（12.9） | — | 12.0（12.0） | 9.5（9.5） | 0.361 | 239.5 | 360 |
+| sv2025 | 10.1 | 11.2（11.2） | 11.4 | 10.4（10.4） | — | 11.2（11.2） | 15.5（15.5） | 12.8（12.8） | — | 11.2（11.2） | 7.4（7.4） | 0.045 | 237.4 | 360 |
+| firered2-ctc | 10.2 | 11.4（11.4） | 11.4 | 12.1（12.1） | — | 12.8（12.8） | 13.5（13.5） | 12.3（12.3） | — | 9.9（9.9） | 8.1（8.1） | 0.252 | 775.9 | 360 |
+| voxnexus-zh | 11.6 | 11.8（11.8） | 12.3 | 10.9（10.9） | — | 11.7（11.7） | 19.7（19.7） | 11.8（11.8） | 14.6（14.6） | 9.2（9.2） | 8.5（8.5） | 0.013 | 33.5 | 700 |
+| paraformer-zh | 10.8 | 12.2（12.2） | 12.6 | 10.7（10.7） | — | 10.7（10.7） | 20.2（20.2） | 13.2（13.2） | — | 12.6（12.6） | 8.4（8.4） | 0.030 | 238.5 | 360 |
+| **app-zh** | 16.7 | 12.8（12.8） | 13.9 | 8.1（8.1） | 33.3（33.3） | 13.7（13.7） | 13.7（13.7） | 12.1（12.1） | 13.8（13.8） | 8.5（8.5） | 7.6（7.6） | 0.047 | 239.5 | 800 |
+| belle-zh | 16.2 | 15.9（15.9） | 17.1 | 11.4（11.4） | — | 15.4（15.4） | 29.2（29.2） | 17.1（17.1） | 22.2（22.2） | 14.9（14.9） | 9.3（9.3） | 0.533 | 1036.5 | 700 |
+| cohere2 | 20.3 | 15.9（15.9） | 17.7 | 9.2（9.2） | 39.8（39.8） | 9.9（9.9） | 31.1（31.1） | 11.9（11.9） | 17.1（17.1） | 10.2（10.2） | 12.4（12.4） | 0.141 | 2148.2 | 800 |
+| dolphin-base | 18.1 | 18.3（18.3） | 18.9 | 15.2（15.2） | — | 18.9（18.9） | 23.7（23.7） | 21.7（21.7） | — | 19.4（19.4） | 14.6（14.6） | 0.016 | 104.2 | 360 |
+| whisper-turbo-x | 23.6 | 20.4（20.4） | 22.9 | 8.3（8.3） | — | 20.1（20.1） | 40.3（40.3） | 24.1（24.1） | 29.0（29.0） | 20.9（20.9） | 17.7（17.7） | 0.517 | 1036.6 | 700 |
+| cohere2-nano | 26.0 | 20.8（20.8） | 23.1 | 11.1（11.1） | 46.8（46.8） | 14.7（14.7） | 39.7（39.7） | 17.6（17.6） | 22.5（22.5） | 15.6（15.6） | 17.0（17.0） | 0.043 | 518.0 | 800 |
+| funasr-nano | 266.4 | 177.7（177.7） | 189.6 | 119.0（119.0） | — | 173.4（173.4） | 118.0（118.0） | 197.9（197.9） | 290.9（290.9） | 117.7（117.7） | 310.4（310.4） | 0.249 | 995.9 | 1050 |
+| sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17 | 失败：没有结果 | | | | | | | | | | | | |
+| whisper-turbo | 失败：没有结果 | | | | | | | | | | | | |
 
 每格：词错误率（字错误率），%（中日韩泰老挝两栏都按字）。干净录音。加粗 = App 现用（对照）。“日常口语” = 两人对聊/自由说话/电话/聚会/成人话题各语料的平均（英语、马来语按统一写法后算），**选型主看这一栏**；会议、财报电话会、新闻朗读类只作补充。
 
@@ -235,57 +237,61 @@ If this is a private r | | | | | | | | | | | | | |
 
 | 候选 | clean | phone | noisy | noisy 20 dB | noisy 10 dB | noisy 5 dB | noisy 0 dB | 实时率（含降噪） |
 |---|---|---|---|---|---|---|---|---|
-| qwen3-asr | 8.8（700） | 22.2（700） | 37.3（700） | 13.3 | 26.4 | 37.6 | 67.1 | 0.279 |
 | app-zh-gtcrnm3 | 10.0（260） | 25.2（260） | 39.7（260） | 22.1 | 33.4 | 36.6 | 60.6 | 0.153 |
 | app-zh-gtcrnm6 | 10.1（280） | 27.3（280） | 39.6（280） | 21.8 | 33.7 | 37.8 | 60.2 | 0.115 |
 | app-zh-gtcrn | 10.2（360） | 40.8（360） | 50.0（360） | 22.2 | 45.1 | 59.7 | 68.5 | 0.069 |
-| **app-zh** | 10.4（700） | 25.6（700） | 41.0（700） | 18.1 | 29.8 | 40.9 | 70.2 | 0.057 |
+| qwen3-asr | 10.9（800） | 25.2（800） | 42.1（800） | 18.1 | 31.8 | 41.2 | 72.6 | 0.160 |
 | app-zh-dpdf | 11.0（360） | 58.0（360） | 54.8（360） | 33.2 | 50.6 | 61.8 | 69.8 | 0.395 |
 | sv2025 | 11.2（360） | 29.5（360） | 45.1（360） | 18.2 | 34.3 | 49.7 | 70.9 | 0.045 |
 | firered2-ctc | 11.4（360） | 25.5（360） | 44.1（360） | 17.4 | 30.7 | 47.3 | 72.5 | 0.252 |
 | voxnexus-zh | 11.8（700） | 28.2（700） | 39.9（700） | 18.1 | 29.9 | 41.9 | 65.4 | 0.013 |
 | paraformer-zh | 12.2（360） | 32.3（360） | 49.1（360） | 20.1 | 40.9 | 56.6 | 72.6 | 0.030 |
+| **app-zh** | 12.8（800） | 29.4（800） | 44.6（800） | 23.2 | 35.2 | 42.6 | 73.1 | 0.046 |
 | belle-zh | 15.9（700） | 38.6（700） | 52.1（700） | 26.9 | 39.0 | 59.4 | 78.3 | 0.495 |
+| cohere2 | 15.9（800） | 25.9（800） | 43.6（800） | 22.6 | 32.3 | 41.4 | 73.4 | 0.136 |
 | dolphin-base | 18.3（360） | 41.4（360） | 56.9（360） | 29.5 | 48.7 | 64.9 | 78.5 | 0.016 |
 | whisper-turbo-x | 20.4（700） | 52.6（700） | 75.6（700） | 39.2 | 55.9 | 79.1 | 120.5 | 0.501 |
+| cohere2-nano | 20.8（800） | 35.1（800） | 51.9（800） | 27.8 | 40.5 | 53.0 | 81.7 | 0.041 |
 | funasr-nano | 177.7（1050） | 187.7（1050） | 194.5（1050） | 136.0 | 185.6 | 214.8 | 242.5 | 0.252 |
 
 | 候选 | 删字率 | 插字率 | 空结果 | 宽松 WER（总 / 各语料） | 加载 s | 说明 |
 |---|---|---|---|---|---|---|
-| qwen3-asr | 2.6% | 0.7% | 3 | 0 | 4.13 | Qwen3-ASR 0.6B int8（以前韩语整段 8.6%） |
 | app-zh-gtcrnm3 | 2.7% | 0.9% | 0 | 0 | 1.03 | App 现用标准档：SenseVoice 2024 + 降噪 gtcrn 与原声混合（降噪占 0.3） |
 | app-zh-gtcrnm6 | 2.6% | 0.9% | 0 | 0 | 0.78 | App 现用标准档：SenseVoice 2024 + 降噪 gtcrn 与原声混合（降噪占 0.6） |
 | app-zh-gtcrn | 2.8% | 0.8% | 0 | 0 | 0.55 | App 现用 SenseVoice 2024 + 识别前降噪 GTCRN（0.5 MB） |
-| app-zh | 2.8% | 0.6% | 0 | 0 | 1.02 | App 现用标准档：SenseVoice 2024 |
+| qwen3-asr | 3.5% | 0.9% | 7 | 0 | 2.6 | Qwen3-ASR 0.6B int8（以前韩语整段 8.6%） |
 | app-zh-dpdf | 2.9% | 0.8% | 2 | 0 | 1.04 | App 现用 SenseVoice 2024 + 识别前降噪 DPDFNet-2 |
 | sv2025 | 3.1% | 0.8% | 0 | 0 | 0.97 | SenseVoice 2025-09-09 int8（新版） |
 | firered2-ctc | 4.2% | 1.1% | 0 | 0 | 1.83 | FireRedASR2 CTC 中英 int8（520 MB） |
 | voxnexus-zh | 3.2% | 0.7% | 0 | 0 | 1.08 | VoxNexus-ASR-zh-28M v1 离线 int8（极快） |
 | paraformer-zh | 3.2% | 0.9% | 0 | 0 | 1.68 | Paraformer 中文 int8 2025-10-07（FunASR 大规模中文） |
+| app-zh | 3.7% | 0.7% | 5 | 0 | 0.93 | App 现用标准档：SenseVoice 2024 |
 | belle-zh | 4.1% | 1.1% | 0 | 0 | 3.29 | Belle-whisper large-v3-turbo 中文微调，本工作流转换 int8 |
+| cohere2 | 5.1% | 1.1% | 5 | 0 | 8.93 | Cohere Transcribe 2.0（2B int8，sakurasui v1 接口包，Apache-2.0） |
 | dolphin-base | 4.7% | 3.3% | 2 | 0 | 0.3 | Dolphin base CTC int8（东方 40 语 + 中文方言） |
 | whisper-turbo-x | 5.1% | 1.7% | 0 | 0 | 3.46 | Whisper large-v3-turbo int8（原版，对照） |
+| cohere2-nano | 5.5% | 1.3% | 5 | 0 | 1.37 | Cohere Transcribe 2.0 Nano（450M int8，Sporer v1 接口包） |
 | funasr-nano | 95.6% | 77.9% | 872 | 0 | 4.46 | FunASR-Nano int8 2025-12-30（842 MB，LLM 解码） |
 
 <details><summary>示例（每个语料前 2 句）</summary>
 
 - **fleurs** 参考：合金基本上由两种或以上金属混合而成。不要忘记一点，元素周期表上有很多元素。
 - **fleurs** 参考：买一张万能卡（Wild Card）也有不少好处。带着这张卡，你可以进入南非的一些公园或全部的国家公园。
-  - qwen3-asr（18%）：买一张万能卡也有不少好处。带着这张卡，你可以进入南非的一些公园，或全部的国家公园。
   - app-zh-gtcrnm3（18%）：买一张万能卡也有不少好处，带着这张卡，你可以进入南非的一些公园或全部的国家公园。
+  - app-zh-gtcrnm6（18%）：买一张万能卡也有不少好处，带着这张卡，你可以进入南非的一些公园或全部的国家公园。
   - app-zh（18%）：买一张万能卡也有不少好处，带着这张卡，你可以进入南非的一些公园或全部的国家公园。
+- **aishell5_dev** 参考：等我看一下。
+  - app-zh（20%）：懂我看一下。
+- **aishell5_dev** 参考：行行行行行。
+  - app-zh（0%）：行行行行行。
 - **covost_zh_en** 参考：长治市长城列表列出位于中国山西省长治市的古代长城墙体及附属设施。
-  - qwen3-asr（0%）：长治市长城列表列出位于中国山西省长治市的古代长城墙体及附属设施。
   - app-zh（0%）：长治市长城列表列出位于中国山西省长治市的古代长城墙体及附属设施。
 - **covost_zh_en** 参考：万历三十六年，担任广东广州府永安县知县。
 - **kespeech** 参考：与其说是免疫细胞自己找到时机
-  - qwen3-asr（0%）：与其说是免疫细胞，自己找到时机。
   - app-zh（21%）：如其说是免疫细胞，自己找到实剂。
 - **kespeech** 参考：就显得太过荒唐和不负责任了
-  - qwen3-asr（0%）：就显得太过荒唐和不负责任了。
   - app-zh（0%）：就显得太过荒唐和不负责任了。
 - **magicdata_ramc** 参考：是那种什么类型，动漫还是真人的
-  - qwen3-asr（7%）：是那种什么类型？动漫还是真人？
   - app-zh（0%）：是那种什么类型动漫还是真人的？
 - **magicdata_ramc** 参考：还有那个顾森西啊好像都转学了
 - **ramc_long** 参考：我还看过那个你你的名字，那个电影你知道吗？就是那个新海诚的
@@ -294,8 +300,8 @@ If this is a private r | | | | | | | | | | | | | |
 - **wenetspeech_meeting** 参考：呃大部分都是老人嘛他们抓住了就是那个大妈在乎的是能不能跳广场舞那个广场弄大一点然后大爷在乎的就是
 - **wenetspeech_net** 参考：她要恢复社会功能她原来是个学习的机器我们不让她有机器感
 - **wenetspeech_net** 参考：林婷有种莫名的心动感
-  - qwen3-asr（0%）：林婷有种莫名的心动感。
   - app-zh-gtcrnm3（0%）：林婷有种莫名的心动感。
+  - app-zh-gtcrnm6（0%）：林婷有种莫名的心动感。
   - app-zh（10%）：林亭有种莫名的心动感。
 
 </details>
@@ -304,9 +310,15 @@ If this is a private r | | | | | | | | | | | | | |
 
 | 候选 | 日常口语 | 总 WER（CER） | 语料平均 WER | fleurs | ami_ihm | chime6 | covost_en_zh | earnings22 | edacc | nigerian_en | peoples_speech | sbcsae | svarah | 实时率 | 大小 MB | 句数 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| cohere2 | 14.3 | 13.9（8.8） | 13.6 | 3.4（1.6） | 15.6（9.0） | 15.8（12.1） | 7.2（4.7） | 14.9（9.3） | 20.9（16.1） | 18.6（11.5） | 15.7（10.6） | 13.6（8.9） | 10.4（5.6） | 0.128 | 2148.2 | 1000 |
+| cohere2-en | 14.8 | 14.6（9.4） | 14.2 | 3.6（1.8） | 16.0（9.3） | 15.7（11.9） | 7.3（4.7） | 16.4（10.6） | 22.4（17.4） | 19.4（12.2） | 15.8（10.6） | 13.6（8.9） | 11.6（6.6） | 0.079 | 2148.2 | 1000 |
+| cohere2-nano | 16.4 | 14.9（9.5） | 14.8 | 4.7（2.6） | 16.6（9.1） | 18.0（13.5） | 7.7（5.0） | 15.2（9.7） | 21.9（17.0） | 20.4（12.7） | 15.6（10.6） | 16.8（11.0） | 10.6（5.7） | 0.125 | 518.0 | 1000 |
+| pk-unified-hw2-en | 18.5 | 15.6（10.6） | 15.5 | 5.8（3.1） | 12.3（7.8） | 18.9（14.6） | 9.0（6.0） | 19.3（14.7） | 22.4（17.5） | 21.1（13.4） | 13.7（9.2） | 21.0（15.9） | 12.1（6.5） | 0.377 | 663.0 | 1000 |
+| pk-unified-en | 17.9 | 15.8（10.6） | 15.6 | 5.7（2.9） | 13.0（8.2） | 18.5（14.6） | 9.5（5.6） | 19.3（14.8） | 22.5（17.5） | 21.5（13.7） | 14.3（9.8） | 19.9（14.8） | 11.9（6.4） | 0.108 | 663.0 | 1000 |
+| pk-unified-hw1-en | 18.9 | 15.9（10.9） | 15.8 | 6.0（3.0） | 12.9（8.4） | 19.2（15.0） | 8.6（5.6） | 19.3（14.8） | 23.5（18.8） | 21.2（13.6） | 13.6（9.2） | 20.8（16.6） | 12.6（6.9） | 0.412 | 663.0 | 1000 |
 | cohere14 | 21.1 | 16.0（10.5） | 16.3 | 4.9（2.5） | 14.2（9.0） | 18.8（14.4） | 8.2（5.3） | 19.7（13.8） | 23.4（18.2） | 20.1（12.7） | 13.7（9.3） | 28.3（18.6） | 11.8（6.5） | 0.288 | 2888.1 | 1000 |
 | pk-unified-th35-en | 20.5 | 16.1（10.9） | 16.2 | 6.0（3.1） | 13.2（8.3） | 18.2（14.5） | 7.9（4.5） | 19.8（15.2） | 23.0（18.1） | 20.9（13.0） | 14.6（10.1） | 26.7（19.3） | 11.5（6.7） | 0.171 | 663.0 | 1000 |
-| pk-unified-en | 20.0 | 16.1（10.9） | 16.3 | 5.9（3.1） | 13.1（8.3） | 17.9（14.0） | 9.4（5.7） | 19.7（15.0） | 22.5（17.5） | 21.3（13.6） | 14.6（10.2） | 26.7（19.0） | 11.6（6.5） | 0.057 | 663.0 | 1000 |
+| pk-unified-beam-en | 19.5 | 16.1（11.1） | 16.1 | 6.2（3.1） | 12.9（8.4） | 19.2（15.2） | 8.6（5.6） | 19.4（14.8） | 23.9（19.4） | 21.9（14.3） | 13.7（9.4） | 22.2（17.6） | 12.7（6.8） | 0.310 | 663.0 | 1000 |
 | vnx-beam-th30-en | 20.2 | 17.0（10.6） | 17.7 | 6.9（3.3） | 18.2（10.1） | 19.9（14.7） | 13.2（7.6） | 15.4（9.8） | 21.0（15.3） | 21.5（12.7） | 16.9（11.4） | 24.9（18.0） | 18.7（11.6） | 0.029 | 31.1 | 1000 |
 | **app-en** | 22.7 | 17.0（11.7） | 17.4 | 5.0（2.6） | 11.7（6.3） | 20.4（16.1） | 9.0（6.0） | 22.6（18.2） | 22.5（18.0） | 20.8（13.2） | 15.7（11.0） | 30.6（20.5） | 16.1（9.1） | 0.046 | 661.3 | 1000 |
 | vnx-beam-span-en | 20.1 | 17.0（10.5） | 17.7 | 6.7（3.0） | 18.5（10.3） | 19.9（14.6） | 13.6（7.7） | 16.0（10.2） | 20.8（15.2） | 21.2（12.3） | 16.7（11.3） | 25.0（17.3） | 18.8（11.4） | 0.029 | 31.1 | 1000 |
@@ -321,9 +333,10 @@ If this is a private r | | | | | | | | | | | | | |
 | vnx-beam8-en | 20.7 | 17.5（10.9） | 18.2 | 6.7（3.1） | 19.1（10.6） | 20.1（15.0） | 14.8（8.7） | 15.6（10.1） | 22.2（16.3） | 22.3（13.2） | 17.1（11.2） | 25.3（17.4） | 18.7（11.7） | 0.038 | 31.1 | 1000 |
 | whisper-turbo-en | 25.1 | 17.9（11.5） | 18.7 | 5.0（2.4） | 22.6（14.3） | 27.3（20.5） | 11.7（8.0） | 15.2（9.9） | 26.3（20.1） | 24.1（15.8） | 16.7（11.6） | 27.6（18.3） | 10.4（5.1） | 0.246 | 1036.6 | 1000 |
 | vnx-beam2-en | 22.0 | 17.9（11.4） | 18.7 | 6.9（3.1） | 19.3（11.3） | 20.8（17.0） | 15.1（9.3） | 15.5（10.2） | 22.9（17.2） | 23.7（14.1） | 16.6（10.9） | 27.7（20.4） | 18.2（11.7） | 0.017 | 31.1 | 1000 |
-| voxnexus-en | 22.0 | 18.1（11.6） | 18.8 | 7.1（3.2） | 19.8（11.6） | 20.5（16.8） | 14.1（8.7） | 15.9（10.5） | 23.6（17.7） | 24.3（14.4） | 16.9（11.5） | 27.3（20.5） | 18.2（11.7） | 0.022 | 31.1 | 1000 |
+| voxnexus-en | 21.4 | 18.0（11.5） | 18.6 | 7.1（3.2） | 19.8（11.6） | 20.5（16.8） | 14.1（8.7） | 15.9（10.5） | 23.6（17.7） | 24.3（14.4） | 16.9（11.5） | 25.8（18.2） | 18.2（11.7） | 0.017 | 31.1 | 1000 |
 | qwen3-asr-x | 21.4 | 18.3（11.9） | 18.7 | 6.2（3.4） | 19.9（11.4） | 20.1（16.2） | 10.3（6.8） | 19.6（12.9） | 24.0（17.8） | 22.5（14.1） | 17.9（11.4） | 26.2（18.8） | 20.1（13.8） | 0.431 | 984.2 | 1000 |
 | canary180m-en | 23.6 | 18.8（12.3） | 18.8 | 6.8（3.9） | 20.4（11.6） | 25.5（19.0） | 10.5（6.7） | 21.9（16.2） | 24.8（18.3） | 24.0（15.1） | 15.8（10.4） | — | 19.3（12.2） | 0.110 | 207.2 | 900 |
+| pk110m-ft-r2-en | 24.8 | 19.9（13.0） | 20.4 | 7.0（3.8） | 20.5（11.7） | 28.7（20.4） | 11.3（6.9） | 22.1（16.7） | 25.7（19.3） | 28.3（17.7） | 14.1（9.2） | 27.4（17.8） | 19.3（12.2） | 0.033 | 136.5 | 1000 |
 | pk110m-nemo-en | 25.9 | 20.1（13.3） | 20.8 | 6.8（3.9） | 20.9（12.6） | 26.5（19.6） | 10.8（7.1） | 22.7（17.2） | 25.0（18.7） | 28.1（17.6） | 15.0（9.7） | 32.4（21.9） | 20.0（12.7） | 0.027 | 136.5 | 1000 |
 | pk110m-tdt-en | 25.8 | 20.2（13.4） | 20.9 | 6.5（3.9） | 21.5（12.8） | 25.8（18.6） | 10.9（7.0） | 22.9（17.4） | 25.4（19.1） | 28.0（17.7） | 14.9（9.6） | 32.2（22.8） | 20.5（13.0） | 0.027 | 136.5 | 1000 |
 | sv-th35-en | 24.3 | 20.2（12.4） | 20.6 | 7.4（3.8） | 18.6（11.2） | 26.3（19.8） | 12.1（7.3） | 19.7（11.1） | 25.7（19.4） | 30.7（20.0） | 17.1（11.4） | 28.0（20.6） | 20.2（7.5） | 0.019 | 239.5 | 1000 |
@@ -331,7 +344,6 @@ If this is a private r | | | | | | | | | | | | | |
 | **sv2024-en** | 24.4 | 20.3（12.4） | 20.8 | 7.2（3.5） | 19.1（11.2） | 26.8（19.5） | 13.6（8.6） | 19.5（11.1） | 25.5（19.2） | 31.3（20.3） | 16.9（11.3） | 28.2（20.7） | 19.8（7.2） | 0.036 | 239.5 | 1000 |
 | sv-novad-en | 25.5 | 20.4（12.5） | 21.0 | 7.1（3.4） | 18.9（11.1） | 28.2（21.4） | 11.9（7.2） | 19.4（11.1） | 25.3（19.0） | 31.2（20.7） | 17.4（11.5） | 29.5（21.4） | 20.7（7.8） | 0.033 | 239.5 | 1000 |
 | pk110m-ctc-en | 26.8 | 20.7（13.4） | 21.4 | 7.6（4.0） | 20.7（12.6） | 27.3（19.1） | 10.8（6.7） | 22.8（17.1） | 25.5（18.9） | 29.8（18.0） | 15.2（9.4） | 33.4（22.7） | 21.2（13.8） | 0.025 | 131.7 | 1000 |
-| pk110m-ft-r2-en | 27.6 | 20.7（13.6） | 21.6 | 7.3（4.2） | 20.0（11.4） | 29.8（22.2） | 13.0（8.1） | 22.4（16.8） | 26.3（19.8） | 29.6（18.3） | 14.1（9.2） | 34.0（24.0） | 19.7（12.3） | 0.035 | 136.5 | 1000 |
 | **app2-en** | 29.1 | 20.8（13.2） | 20.3 | 7.6（3.6） | 17.3（10.2） | 27.0（18.9） | 13.6（6.3） | 18.3（11.6） | 37.8（30.9） | 30.2（19.6） | 16.7（11.5） | — | 14.0（6.9） | 0.019 | 239.5 | 360 |
 | app2-en-gtcrnm3 | 28.8 | 20.9（13.3） | 20.3 | 7.5（3.8） | 17.3（10.2） | 26.3（18.8） | 13.4（6.1） | 19.0（12.1） | 37.3（30.8） | 31.0（20.0） | 16.8（11.5） | — | 14.2（7.0） | 0.153 | 239.5 | 360 |
 | app2-en-gtcrnm6 | 29.8 | 21.4（13.8） | 20.7 | 7.8（4.2） | 17.5（10.7） | 28.5（21.0） | 12.6（5.5） | 18.8（12.9） | 37.8（31.5） | 31.2（20.5） | 17.5（11.8） | — | 15.0（7.1） | 0.171 | 239.5 | 360 |
@@ -356,9 +368,15 @@ If this is a private r | | | | | | | | | | | | | |
 
 | 候选 | clean | phone | noisy | noisy 20 dB | noisy 10 dB | noisy 5 dB | noisy 0 dB | 实时率（含降噪） |
 |---|---|---|---|---|---|---|---|---|
+| cohere2 | 13.9（1000） | 20.6（1000） | 32.7（1000） | 15.6 | 28.2 | 33.5 | 54.9 | 0.124 |
+| cohere2-en | 14.6（1000） | 24.1（1000） | 35.2（1000） | 18.7 | 30.4 | 35.9 | 57.0 | 0.077 |
+| cohere2-nano | 14.9（1000） | 25.6（1000） | 38.3（1000） | 19.1 | 31.9 | 40.9 | 62.9 | 0.121 |
+| pk-unified-hw2-en | 15.6（1000） | 27.9（1000） | 41.7（1000） | 21.1 | 35.0 | 45.5 | 66.9 | 0.373 |
+| pk-unified-en | 15.8（1000） | 27.5（1000） | 41.2（1000） | 20.4 | 35.5 | 45.4 | 65.2 | 0.105 |
+| pk-unified-hw1-en | 15.9（1000） | 28.4（1000） | 41.9（1000） | 20.3 | 35.7 | 45.9 | 67.6 | 0.410 |
 | cohere14 | 16.0（1000） | 27.7（1000） | 41.7（1000） | 21.4 | 37.5 | 45.8 | 63.6 | 0.280 |
 | pk-unified-th35-en | 16.1（1000） | 28.0（1000） | 40.2（1000） | 20.1 | 34.7 | 44.0 | 63.6 | 0.166 |
-| pk-unified-en | 16.1（1000） | 27.8（1000） | 41.2（1000） | 20.1 | 35.8 | 45.2 | 65.4 | 0.055 |
+| pk-unified-beam-en | 16.1（1000） | 28.9（1000） | 42.0（1000） | 20.6 | 35.8 | 45.9 | 67.3 | 0.301 |
 | vnx-beam-th30-en | 17.0（1000） | 34.1（1000） | 43.7（1000） | 23.8 | 39.0 | 46.5 | 67.1 | 0.029 |
 | **app-en** | 17.0（1000） | 30.9（1000） | 44.0（1000） | 23.0 | 39.6 | 47.1 | 68.1 | 0.046 |
 | vnx-beam-span-en | 17.0（1000） | 33.0（1000） | 43.4（1000） | 23.6 | 38.7 | 46.0 | 67.0 | 0.029 |
@@ -373,9 +391,10 @@ If this is a private r | | | | | | | | | | | | | |
 | vnx-beam8-en | 17.5（1000） | 33.1（1000） | 44.4（1000） | 24.2 | 39.2 | 47.2 | 68.5 | 0.037 |
 | whisper-turbo-en | 17.9（1000） | 33.4（1000） | 53.6（1000） | 27.0 | 46.7 | 63.7 | 79.6 | 0.237 |
 | vnx-beam2-en | 17.9（1000） | 34.2（1000） | 47.6（1000） | 26.6 | 42.0 | 51.7 | 71.6 | 0.016 |
-| voxnexus-en | 18.1（1000） | 34.2（1000） | 47.1（1000） | 27.0 | 41.1 | 50.9 | 71.0 | 0.021 |
+| voxnexus-en | 18.0（1000） | 34.5（1000） | 46.9（1000） | 26.8 | 40.6 | 51.1 | 70.8 | 0.017 |
 | qwen3-asr-x | 18.3（1000） | 33.9（1000） | 47.1（1000） | 25.4 | 40.7 | 50.8 | 73.3 | 0.405 |
 | canary180m-en | 18.8（900） | 37.9（900） | 54.5（900） | 29.1 | 43.3 | 57.2 | 90.4 | 0.105 |
+| pk110m-ft-r2-en | 19.9（1000） | 38.3（1000） | 51.3（1000） | 30.3 | 45.9 | 55.6 | 75.2 | 0.032 |
 | pk110m-nemo-en | 20.1（1000） | 37.2（1000） | 51.0（1000） | 30.0 | 45.5 | 55.5 | 74.9 | 0.026 |
 | pk110m-tdt-en | 20.2（1000） | 36.9（1000） | 51.1（1000） | 30.0 | 45.5 | 55.8 | 74.9 | 0.026 |
 | sv-th35-en | 20.2（1000） | 35.9（1000） | 45.7（1000） | 28.0 | 41.6 | 49.9 | 64.6 | 0.019 |
@@ -383,7 +402,6 @@ If this is a private r | | | | | | | | | | | | | |
 | **sv2024-en** | 20.3（1000） | 35.7（1000） | 46.8（1000） | 28.9 | 43.3 | 50.2 | 66.4 | 0.036 |
 | sv-novad-en | 20.4（1000） | 35.8（1000） | 45.2（1000） | 27.7 | 40.9 | 49.7 | 63.8 | 0.033 |
 | pk110m-ctc-en | 20.7（1000） | 38.3（1000） | 51.9（1000） | 31.3 | 46.9 | 55.4 | 75.5 | 0.025 |
-| pk110m-ft-r2-en | 20.7（1000） | 38.9（1000） | 52.1（1000） | 30.7 | 47.3 | 56.1 | 76.0 | 0.034 |
 | **app2-en** | 20.8（360） | 37.5（360） | 46.2（360） | 29.8 | 43.8 | 52.9 | 62.0 | 0.019 |
 | app2-en-gtcrnm3 | 20.9（360） | 37.5（360） | 45.4（360） | 30.2 | 43.0 | 51.5 | 60.6 | 0.145 |
 | app2-en-gtcrnm6 | 21.4（360） | 38.4（360） | 46.1（360） | 31.1 | 44.6 | 52.3 | 59.8 | 0.163 |
@@ -398,9 +416,15 @@ If this is a private r | | | | | | | | | | | | | |
 
 | 候选 | 删字率 | 插字率 | 空结果 | 宽松 WER（总 / 各语料） | 加载 s | 说明 |
 |---|---|---|---|---|---|---|
+| cohere2 | 5.8% | 2.9% | 2 | 0 | 10.82 | Cohere Transcribe 2.0（2B int8，sakurasui v1 接口包，Apache-2.0） |
+| cohere2-en | 5.8% | 3.4% | 2 | 0 | 6.02 | Cohere Transcribe 2.0 int8（2B，高质量档参照） |
+| cohere2-nano | 6.0% | 3.0% | 2 | 0 | 1.68 | Cohere Transcribe 2.0 Nano（450M int8，Sporer v1 接口包） |
+| pk-unified-hw2-en | 6.7% | 2.7% | 13 | 0 | 3.04 | Parakeet Unified 0.6B 束宽 4 + 英语成人词热词（每个意思前两个说法，hotwords_score 2.0） |
+| pk-unified-en | 6.9% | 2.7% | 14 | 0 | 2.56 | NVIDIA Parakeet Unified 英语 0.6B（非流式用法，int8；参照） |
+| pk-unified-hw1-en | 7.2% | 2.7% | 18 | 0 | 2.76 | Parakeet Unified 0.6B 束宽 4 + 英语成人词热词（每个意思前两个说法，hotwords_score 1.0） |
 | cohere14 | 6.6% | 3.1% | 3 | 0 | 5.44 | Cohere Transcribe 03-2026 int8（2B，14 语，2.6 GB） |
 | pk-unified-th35-en | 7.0% | 2.8% | 19 | 0 | 2.23 | Parakeet Unified 0.6B + 说话检测阈值 0.35 |
-| pk-unified-en | 7.1% | 2.7% | 20 | 0 | 1.82 | NVIDIA Parakeet Unified 英语 0.6B（非流式用法，int8；参照） |
+| pk-unified-beam-en | 7.6% | 2.6% | 24 | 0 | 2.54 | Parakeet Unified 0.6B 束宽 4（热词对照） |
 | vnx-beam-th30-en | 5.5% | 3.4% | 4 | 0 | 1.25 | VoxNexus-en 束宽 4 + 说话检测阈值 0.3 |
 | app-en | 6.0% | 3.7% | 10 | 0 | 1.5 | App 现用标准档：Parakeet TDT 0.6B v2（英语是高质量档） |
 | vnx-beam-span-en | 5.5% | 3.5% | 6 | 0 | 1.22 | VoxNexus-en 束宽 4 + 说话检测只定首尾、中间整块识别 |
@@ -415,9 +439,10 @@ If this is a private r | | | | | | | | | | | | | |
 | vnx-beam8-en | 5.8% | 3.5% | 5 | 0 | 1.2 | VoxNexus-en 束宽 8 |
 | whisper-turbo-en | 8.1% | 2.6% | 3 | 0 | 1.99 | Whisper large-v3-turbo int8（英语） |
 | vnx-beam2-en | 7.5% | 2.7% | 17 | 0 | 1.02 | VoxNexus-en 束宽 2 |
-| voxnexus-en | 7.7% | 2.7% | 21 | 0 | 1.18 | VoxNexus-ASR-en-24M v1 离线 int8（极快） |
+| voxnexus-en | 7.5% | 2.7% | 15 | 0 | 1.1 | VoxNexus-ASR-en-24M v1 离线 int8（极快） |
 | qwen3-asr-x | 6.8% | 3.7% | 9 | 0 | 4.48 | Qwen3-ASR 0.6B int8（中文上 8.4% 最好，试其他语言） |
 | canary180m-en | 5.7% | 4.3% | 3 | 0 | 0.89 | NVIDIA Canary 180M flash（英/德/西/法，int8） |
+| pk110m-ft-r2-en | 6.9% | 3.4% | 4 | 0 | 0.96 | Parakeet 110M Kaggle 带噪+口语微调（r2） |
 | pk110m-nemo-en | 7.4% | 3.5% | 5 | 0 | 0.77 | Parakeet TDT-CTC 110M 原版（本工作流 NeMo 导出 int8，和微调版同一套导出，作对照） |
 | pk110m-tdt-en | 7.3% | 3.6% | 5 | 0 | 0.76 | NVIDIA Parakeet TDT-CTC 110M 的 TDT 头（第三方 sherpa 转换 int8） |
 | sv-th35-en | 8.1% | 2.9% | 4 | 0 | 0.65 | SenseVoice（英语）+ 说话检测阈值 0.35 |
@@ -425,7 +450,6 @@ If this is a private r | | | | | | | | | | | | | |
 | sv2024-en | 8.2% | 2.8% | 6 | 0 | 0.84 | App 现用英语标准档：SenseVoice 2024 |
 | sv-novad-en | 8.6% | 2.7% | 5 | 0 | 0.84 | SenseVoice（英语）不经说话检测、整条录音直接识别（量切段损失） |
 | pk110m-ctc-en | 7.0% | 3.5% | 5 | 0 | 0.96 | NVIDIA Parakeet TDT-CTC 110M 的 CTC 头（k2 包只有 CTC，int8 约 126 MB） |
-| pk110m-ft-r2-en | 7.2% | 3.5% | 5 | 0 | 0.9 | Parakeet 110M Kaggle 带噪+口语微调（r2） |
 | app2-en | 8.0% | 3.0% | 0 | 0 | 0.57 | App 现用标准档（D-006L）：SenseVoice（英语标准档） |
 | app2-en-gtcrnm3 | 8.2% | 3.0% | 0 | 0 | 1.08 | App 现用标准档（D-006L）：SenseVoice（英语标准档） + 降噪 gtcrn 与原声混合（降噪占 0.3） |
 | app2-en-gtcrnm6 | 8.4% | 3.2% | 0 | 0 | 0.88 | App 现用标准档（D-006L）：SenseVoice（英语标准档） + 降噪 gtcrn 与原声混合（降噪占 0.6） |
@@ -441,35 +465,35 @@ If this is a private r | | | | | | | | | | | | | |
 <details><summary>示例（每个语料前 2 句）</summary>
 
 - **fleurs** 参考：Cochamó Valley - Chile's premier climbing destination, known as the Yosemite of South America, with a variety of granite big walls and crags.
-  - cohere14（13%）：Cochemo Valley – Chile's premier climbing destination, known as the yozumi of South America, with a variety of granite brick, big walls and crags.
-  - pk-unified-th35-en（9%）：Cachamo Valley, Chile's premier climbing destination, known as the Yozmite of South America, with a variety of granite big walls and crags.
+  - cohere2（9%）：Cochamo Valley, Chile's premier climbing destination, known as the Yosemite of South America, with a variety of granite brick, big walls, and crags.
+  - cohere2-en（9%）：Cochamo Valley, Chile's premier climbing destination, known as the Yosemite of South America, with a variety of granite brick, big walls, and crags.
   - app-en（9%）：Cachimo Valley, Chile's premier climbing destination, known as the yosmite of South America, with a variety of granite big walls and crags.
   - sv2024-en（13%）：Cachimo Valley, Chile's premier climbing destination, known as the Yosite of South America, with a variety of gra big walls and crags.
 - **fleurs** 参考：Be careful not to allow fabric to become too hot (which can cause shrinkage, or in extreme cases, scorch).
-  - cohere14（0%）：Be careful not to allow fabric to become too hot, which can cause shrinkage or, in extreme cases, scorch.
-  - pk-unified-th35-en（0%）：Be careful not to allow fabric to become too hot, which can cause shrinkage or in extreme cases scorch.
+  - cohere2（0%）：Be careful not to allow fabric to become too hot, which can cause shrinkage or, in extreme cases, scorch.
+  - cohere2-en（0%）：Be careful not to allow fabric to become too hot, which can cause shrinkage or, in extreme cases, scorch.
   - app-en（0%）：Be careful not to allow fabric to become too hot, which can cause shrinkage or in extreme cases scorch.
   - sv2024-en（5%）：Be careful not to allow fabric to become too high, which can cause shrinkage or in extreme cases, scorch.
   - app2-en（5%）：Be careful not to allow fabric to become too high, which can cause shrinkage or in extreme cases, scorch.
 - **ami_ihm** 参考：It's probably best and do as you said
-  - cohere14（11%）：It's probably best to do, as you said.
-  - pk-unified-th35-en（11%）：It's probably best to do, as you said
+  - cohere2（33%）：It's probably the best thing to do, as you said,
+  - cohere2-en（33%）：It's probably the best thing to do, as you said,
   - app-en（22%）：It's probably best in two, as you said.
   - sv2024-en（11%）：It's probably best in do, as you said.
 - **ami_ihm** 参考：So so the remote control have to um lay in your hand
-  - cohere14（17%）：So, so the remote control have to uh lay in your hands.
-  - pk-unified-th35-en（17%）：So so the remote control I have to uh lay in your hand.
+  - cohere2（17%）：So, so the remote control have to, lay in your hands,
+  - cohere2-en（25%）：So, so the remote control I have to, Lay in your hands.
   - app-en（25%）：So so the remote control I have to uh lay in your hands.
   - sv2024-en（17%）：So, so the remote control have to lay in your hands.
 - **chime6** 参考：I have a bag going.
-  - cohere14（80%）：How do bad going?
-  - pk-unified-th35-en（80%）：Not a bad coin.
+  - cohere2（80%）：How's everybody going?
+  - cohere2-en（80%）：How's everybody going?
   - app-en（80%）：How's your bike going?
   - sv2024-en（80%）：How about going.
   - app2-en（80%）：How about going.
 - **chime6** 参考：Yeah I guess this is, yeah sure.
-  - cohere14（71%）：Yeah, sure.
-  - pk-unified-th35-en（71%）：Yeah, yeah.
+  - cohere2（71%）：Yeah, if you can open it. Yeah, sure.
+  - cohere2-en（71%）：Yeah, if you can open it. Yeah, sure.
   - app-en（29%）：Yeah, I guess. Yeah, sure.
   - sv2024-en（57%）：Yeah, you yeah, sure.
 - **covost_en_zh** 参考：You guys wanna play some more poker?
@@ -477,61 +501,61 @@ If this is a private r | | | | | | | | | | | | | |
 - **covost_en_zh** 参考：May I ask any questions?
   - app2-en（0%）：May I ask any questions?
 - **earnings22** 参考：At this time, we'll pause momentarily to assemble our roster.
-  - cohere14（9%）：At this time, we will pause momentarily to assemble our roster.
-  - pk-unified-th35-en（9%）：At this time we will pause momentarily to assemble our roster.
+  - cohere2（9%）：At this time, we will pause momentarily to assemble our roster.
+  - cohere2-en（0%）：At this time, we'll pause momentarily to assemble our roster.
   - app-en（18%）：At this time we'll pausearily to assemble our roster.
   - sv2024-en（18%）：At this time, well pause momentarily to assemble our roster.
 - **earnings22** 参考：When can we expect next milestone there?
-  - cohere14（43%）：Can we expect the next milestone then?
-  - pk-unified-th35-en（29%）：What can we expect next milestone then?
+  - cohere2（14%）：What can we expect next milestone there?
+  - cohere2-en（14%）：What can we expect next milestone there?
   - app-en（43%）：What can we expect the next milestone then?
   - sv2024-en（29%）：Where can we expect next milestone day?
 - **edacc** 参考：Wow that's nice
   - app2-en（100%）：No, I preferred both.
 - **edacc** 参考：Mm hmm I think pottery is more like my thing working with soil earth and a spinning that's very it looks very magnificent too
-  - cohere14（28%）：I think pottery is more like my thing. Working with soil, earth, And the spinning, I think, it looks very meditative, too.
-  - pk-unified-th35-en（32%）：I think pottery is more like my thing working with soil, earth, And the spinning it looks very meditative.
+  - cohere2（28%）：I think pottery is more like my thing. Working with soil, earth, And the spinning, I think it looks very meditative, too.
+  - cohere2-en（32%）：I think pottery is more like my thing, Working with soil, earth, And they're spinning the thing, It looks very meditative too.
   - app-en（24%）：I think pottery is more like my thing. Working with soil, earth, And the spinning that's like it looks very much pretty too.
   - sv2024-en（28%）：I think pot is more like my thing, working with soil, earth, And the spinning, let's say, it looks very me too.
 - **nigerian_en** 参考：Calls to emergency services are not available.
-  - cohere14（29%）：Cost emergency services are not available.
-  - pk-unified-th35-en（29%）：Cost emergency services are not available.
+  - cohere2（29%）：Coast emergency services are not available.
+  - cohere2-en（29%）：Coast emergency services are not available.
   - app-en（29%）：Cost emergency services are not available.
   - sv2024-en（29%）：Cost emergency services are not available.
 - **nigerian_en** 参考：Ndidi Dike first became interested in art as a very young child taking art classes in primary school.
-  - cohere14（17%）：Indidike first became interested in arts as a very young child taking art classes in primary school.
-  - pk-unified-th35-en（11%）：Indeed first became interested in art as a very young child taking art classes in primary school.
+  - cohere2（11%）：Indidike first became interested in art as a very young child, taking art classes in primary school.
+  - cohere2-en（11%）：Indidike first became interested in art as a very young child, taking art classes in primary school.
   - app-en（11%）：Indiddy Cave first became interested in art as a very young child taking art classes in primary school.
   - sv2024-en（22%）：Indeeddi Di first became interested in arts as a very young child taking arts classes in primary school.
   - app2-en（22%）：Indeeddi Di first became interested in arts as a very young child taking arts classes in primary school.
 - **peoples_speech** 参考：if i moved what out of the track moved the pole vaulting and that on the other side of that track that would be an independent system out there which would not then in the future potentially affect the football field
-  - cohere14（24%）：Move the pole vaulting that on the other side of that track that would be an independent system out there which would not then in the future potentially affect the football field
-  - pk-unified-th35-en（27%）：Move the pole vaulting on the other side of that track. That would be an independent system out there which would not then in the future potentially affect the football field
+  - cohere2（24%）：Move the pole vaulting in that on the other side of that track. That would be an independent system out there, which would not then in the future potentially affect the football field.
+  - cohere2-en（24%）：Move the pole vaulting in that on the other side of that track, That would be an independent system out there which would not then in the future potentially affect the football field.
   - app-en（24%）：If you move the pole vaulting on the other side of that track, that would be an independent system out there which would not then in the future potentially affect the football field.
   - sv2024-en（24%）：move to the pole vaulting in that on the other side of that track, that would be an independent system out there which would not then in the future potentially affect the football field.
 - **peoples_speech** 参考：in due time we will respond appropriately
-  - cohere14（0%）：In due time, we will respond appropriately.
-  - pk-unified-th35-en（0%）：In due time, we will respond appropriately.
+  - cohere2（0%）：In due time, we will respond appropriately.
+  - cohere2-en（0%）：In due time, we will respond appropriately.
   - app-en（0%）：In due time, we will respond appropriately.
   - sv2024-en（0%）：In due time, we will respond appropriately.
 - **sbcsae** 参考：i- if they make an issue out of it,
-  - cohere14（11%）：If they make an issue out of it.
-  - pk-unified-th35-en（11%）：If they make an issue out of it,
+  - cohere2（29%）：What made it interesting in this case?
+  - cohere2-en（29%）：What made it interesting in this case?
   - app-en（22%）：If they make an issue out of the
   - sv2024-en（11%）：If they make an issue out of it.
 - **sbcsae** 参考：a tower of Babel type of thing,
-  - cohere14（0%）：a Tower of Babel type of thing.
-  - pk-unified-th35-en（0%）：a Tower of Babel type of thing.
+  - cohere2（0%）：Maybe the gate will open.
+  - cohere2-en（0%）：Maybe the gate will open.
   - app-en（0%）：a Tower of Babel type of thing.
   - sv2024-en（0%）：A tower of babel type of thing.
 - **svarah** 参考：disable autopay for my broadband
-  - cohere14（0%）：Disable AutoPay for my broadband.
-  - pk-unified-th35-en（0%）：Disable autopay for my broadband
+  - cohere2（40%）：Disable auto pay for my broadband.
+  - cohere2-en（40%）：Disable auto pay for my broadband.
   - app-en（0%）：Disable autopay for my broadband
   - sv2024-en（20%）：Disable autoy for my broadband.
 - **svarah** 参考：and as a means of emphasis on the issues
-  - cohere14（11%）：As a means of emphasis on the issues.
-  - pk-unified-th35-en（11%）：As a means of emphasis on the issues.
+  - cohere2（11%）：As a means of emphasis on the issues.
+  - cohere2-en（11%）：As a means of emphasis on the issues.
   - app-en（11%）：As a means of emphasis on the issues.
   - sv2024-en（11%）：As a means of emphasis on the issues.
   - app2-en（11%）：As a means of emphasis on the issues.
@@ -545,8 +569,11 @@ If this is a private r | | | | | | | | | | | | | |
 | app-ja-gtcrn | 14.7 | 8.0（8.0） | 8.2 | 6.6（6.6） | — | — | 1.8（1.8） | 16.3（16.3） | 3.4（3.4） | — | 13.2（13.2） | 0.114 | 659.4 | 289 |
 | app-ja-gtcrnm3 | — | 8.5（8.5） | 8.5 | 8.5（8.5） | — | — | — | — | — | — | — | 0.115 | 659.4 | 11 |
 | app-ja-dpdf | 16.4 | 8.7（8.7） | 9.2 | 5.8（5.8） | — | — | 1.6（1.6） | 18.2（18.2） | 5.9（5.9） | — | 14.6（14.6） | 0.390 | 659.4 | 289 |
-| **app-ja** | 21.4 | 19.4（19.4） | 14.8 | 5.7（5.7） | 20.2（20.2） | 41.0（41.0） | 2.7（2.7） | 15.0（15.0） | 2.9（2.9） | 18.6（18.6） | 12.0（12.0） | 0.089 | 659.4 | 749 |
+| haas15-ja | 20.2 | 18.3（18.3） | 13.8 | 4.3（4.3） | 19.3（19.3） | 38.6（38.6） | 2.6（2.6） | 10.5（10.5） | 2.3（2.3） | 14.5（14.5） | 18.1（18.1） | 0.064 | 907.7 | 749 |
+| **app-ja** | 21.4 | 19.4（19.4） | 14.8 | 5.7（5.7） | 20.2（20.2） | 41.0（41.0） | 2.7（2.7） | 15.0（15.0） | 2.9（2.9） | 18.6（18.6） | 12.0（12.0） | 0.085 | 659.4 | 749 |
+| cohere2 | 21.7 | 19.5（19.5） | 15.3 | 3.9（3.9） | 23.5（23.5） | 40.4（40.4） | 4.3（4.3） | 15.3（15.3） | 5.4（5.4） | 16.0（16.0） | 13.4（13.4） | 0.196 | 2148.2 | 749 |
 | kanaria-ja | 22.1 | 20.2（20.2） | 16.5 | 8.7（8.7） | 20.5（20.5） | 37.0（37.0） | 6.8（6.8） | 18.5（18.5） | 6.4（6.4） | 14.1（14.1） | 20.4（20.4） | 0.093 | 287.0 | 1099 |
+| cohere2-nano | 22.8 | 20.8（20.8） | 16.8 | 5.9（5.9） | 25.1（25.1） | 40.4（40.4） | 7.4（7.4） | 16.5（16.5） | 6.8（6.8） | 16.9（16.9） | 15.3（15.3） | 0.088 | 518.0 | 749 |
 | kotoba-ja | 36.6 | 24.9（24.9） | 24.7 | 12.0（12.0） | — | 57.9（57.9） | 12.1（12.1） | 30.3（30.3） | 14.3（14.3） | — | 21.6（21.6） | 0.811 | 983.7 | 493（截断 1477） |
 | whisper-turbo-x | 28.6 | 25.2（25.2） | 21.0 | 7.7（7.7） | 29.1（29.1） | 46.7（46.7） | 8.5（8.5） | 20.5（20.5） | 8.7（8.7） | 24.7（24.7） | 22.1（22.1） | 0.303 | 1036.6 | 749 |
 | app-ja-gtcrnm6 | 38.5 | 26.7（26.7） | 23.4 | 6.2（6.2） | — | 38.3（38.3） | 1.3（1.3） | 16.9（16.9） | 2.4（2.4） | 87.6（87.6） | 11.2（11.2） | 0.323 | 659.4 | 280 |
@@ -565,8 +592,11 @@ If this is a private r | | | | | | | | | | | | | |
 | app-ja-gtcrn | 8.0（289） | 27.6（289） | 38.6（289） | 19.1 | 29.7 | 42.3 | 61.4 | 0.105 |
 | app-ja-gtcrnm3 | 8.5（11） | 17.3（11） | 21.3（10） | 6.2 | 5.5 | 25.3 | 50.7 | 0.108 |
 | app-ja-dpdf | 8.7（289） | 39.8（289） | 38.8（289） | 21.3 | 32.7 | 42.7 | 57.2 | 0.412 |
-| **app-ja** | 19.4（749） | 31.8（749） | 43.9（749） | 32.3 | 40.0 | 48.4 | 59.6 | 0.088 |
+| haas15-ja | 18.3（749） | 25.5（749） | 37.1（749） | 27.2 | 33.3 | 41.5 | 50.1 | 0.062 |
+| **app-ja** | 19.4（749） | 31.8（749） | 43.9（749） | 32.3 | 40.0 | 48.4 | 59.6 | 0.084 |
+| cohere2 | 19.5（749） | 25.3（749） | 36.1（749） | 25.4 | 31.6 | 40.9 | 51.0 | 0.189 |
 | kanaria-ja | 20.2（1099） | 34.0（1099） | 43.6（1099） | 30.4 | 39.2 | 45.0 | 61.1 | 0.093 |
+| cohere2-nano | 20.8（749） | 30.1（749） | 41.1（749） | 28.4 | 36.1 | 46.4 | 58.7 | 0.086 |
 | kotoba-ja | 24.9（493） | 48.9（492） | 75.9（492） | 52.9 | 69.5 | 99.8 | 85.1 | 0.799 |
 | whisper-turbo-x | 25.2（749） | 45.4（749） | 61.5（749） | 51.3 | 51.1 | 66.5 | 83.2 | 0.299 |
 | app-ja-gtcrnm6 | 26.7（280） | 42.2（280） | 48.6（280） | 36.2 | 53.0 | 47.0 | 59.6 | 0.307 |
@@ -578,8 +608,11 @@ If this is a private r | | | | | | | | | | | | | |
 | app-ja-gtcrn | 2.9% | 2.0% | 1 | 0 | 1.7 | App 现用 HAAS 日语 + 识别前降噪 GTCRN（0.5 MB） |
 | app-ja-gtcrnm3 | 2.5% | 1.1% | 0 | 0 | 1.52 | App 现用标准档：HAAS 日语 + 降噪 gtcrn 与原声混合（降噪占 0.3） |
 | app-ja-dpdf | 3.7% | 1.7% | 3 | 0 | 2.92 | App 现用 HAAS 日语 + 识别前降噪 DPDFNet-2 |
-| app-ja | 9.2% | 4.4% | 10 | 0 | 2.21 | App 现用标准档：HAAS 日语 |
+| haas15-ja | 8.1% | 4.8% | 10 | 0 | 1.96 | HAAS 日语 v1.5（第三方 sherpa int8 转换，对照 App 现用 v1.0） |
+| app-ja | 9.2% | 4.4% | 10 | 0 | 1.95 | App 现用标准档：HAAS 日语 |
+| cohere2 | 9.2% | 4.2% | 10 | 0 | 8.62 | Cohere Transcribe 2.0（2B int8，sakurasui v1 接口包，Apache-2.0） |
 | kanaria-ja | 7.7% | 5.3% | 14 | 0 | 0.85 | Kanaria v1.0 日语 RNN-T 262M（ReazonSpeech v2 + YODAS 约 4.4 万小时，自报 TEDxJP 7.5%，int8 编码器，Apache-2.0） |
+| cohere2-nano | 9.2% | 4.6% | 11 | 0 | 2.08 | Cohere Transcribe 2.0 Nano（450M int8，Sporer v1 接口包） |
 | kotoba-ja | 9.5% | 6.3% | 2 | 0 | 5.39 | kotoba-whisper v2.0（large-v3 蒸馏，2 层解码，日语 ReazonSpeech 训练），本工作流转换 int8 |
 | whisper-turbo-x | 10.9% | 5.8% | 10 | 0 | 2.46 | Whisper large-v3-turbo int8（原版，对照） |
 | app-ja-gtcrnm6 | 12.6% | 4.1% | 7 | 0 | 2.26 | App 现用标准档：HAAS 日语 + 降噪 gtcrn 与原声混合（降噪占 0.6） |
@@ -624,8 +657,10 @@ If this is a private r | | | | | | | | | | | | | |
 
 | 候选 | 日常口语 | 总 WER（CER） | 语料平均 WER | fleurs | commonvoice | commonvoice-连说4句 | fleurs-连说4句 | ksponspeech_clean | ksponspeech_clean-连说4句 | ksponspeech_other | ksponspeech_other-连说4句 | magichub_ko | zeroth | zeroth-连说4句 | 实时率 | 大小 MB | 句数 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| sv2024-ko | 13.5 | 8.9（8.9） | 10.0 | 7.1（7.1） | 9.9（9.9） | — | — | 13.4（13.4） | — | 15.3（15.3） | — | 11.9（11.9） | 2.2（2.2） | — | 0.044 | 239.5 | 600 |
-| qwen3-asr | 12.1 | 8.9（8.9） | 9.9 | 5.9（5.9） | 11.1（11.1） | — | — | 12.1（12.1） | — | 12.3（12.3） | — | 11.8（11.8） | 5.9（5.9） | — | 0.444 | 984.2 | 600 |
+| cohere2 | 7.8 | 5.5（5.5） | 6.0 | 3.4（3.4） | 4.7（4.7） | — | — | 7.2（7.2） | — | 8.9（8.9） | — | 7.3（7.3） | 4.3（4.3） | — | 0.233 | 2148.2 | 600 |
+| cohere2-nano | 9.6 | 6.7（6.7） | 7.4 | 4.2（4.2） | 6.5（6.5） | — | — | 8.7（8.7） | — | 10.7（10.7） | — | 9.3（9.3） | 5.0（5.0） | — | 0.062 | 518.0 | 600 |
+| sv2024-ko | 13.5 | 8.9（8.9） | 10.0 | 7.1（7.1） | 9.9（9.9） | — | — | 13.4（13.4） | — | 15.3（15.3） | — | 11.9（11.9） | 2.2（2.2） | — | 0.034 | 239.5 | 600 |
+| qwen3-asr | 12.1 | 8.9（8.9） | 9.9 | 5.9（5.9） | 11.1（11.1） | — | — | 12.1（12.1） | — | 12.3（12.3） | — | 11.8（11.8） | 5.9（5.9） | — | 0.207 | 984.2 | 600 |
 | **app-ko** | 13.8 | 9.2（9.2） | 10.3 | 6.1（6.1） | 12.5（12.5） | — | — | 13.4（13.4） | — | 14.1（14.1） | — | — | 5.4（5.4） | — | 0.023 | 72.1 | 300 |
 | sv2024-ko-long12@连说4句 | — | 9.4（9.4） | 10.4 | — | — | 9.3（9.3） | 7.6（7.6） | — | 14.9（14.9） | — | 17.1（17.1） | — | — | 3.3（3.3） | 0.045 | 239.5 | 75 |
 | sv2024-ko@连说4句 | — | 9.5（9.5） | 10.6 | — | — | 9.8（9.8） | 7.6（7.6） | — | 15.8（15.8） | — | 16.6（16.6） | — | — | 3.1（3.1） | 0.034 | 239.5 | 75 |
@@ -650,8 +685,10 @@ If this is a private r | | | | | | | | | | | | | |
 
 | 候选 | clean | phone | noisy | noisy 20 dB | noisy 10 dB | noisy 5 dB | noisy 0 dB | 实时率（含降噪） |
 |---|---|---|---|---|---|---|---|---|
-| sv2024-ko | 8.9（600） | 21.3（600） | 34.3（600） | 16.6 | 24.3 | 41.5 | 56.4 | 0.043 |
-| qwen3-asr | 8.9（600） | 27.4（600） | 43.1（600） | 18.0 | 30.4 | 58.2 | 67.8 | 0.415 |
+| cohere2 | 5.5（600） | 10.8（600） | 23.4（600） | 7.4 | 15.0 | 27.4 | 45.5 | 0.217 |
+| cohere2-nano | 6.7（600） | 16.3（600） | 30.4（600） | 12.3 | 20.2 | 38.5 | 52.0 | 0.059 |
+| sv2024-ko | 8.9（600） | 21.3（600） | 34.3（600） | 16.6 | 24.3 | 41.5 | 56.4 | 0.034 |
+| qwen3-asr | 8.9（600） | 27.4（600） | 43.1（600） | 18.0 | 30.4 | 58.2 | 67.8 | 0.193 |
 | **app-ko** | 9.2（300） | 60.5（300） | 68.0（300） | 34.6 | 66.6 | 85.0 | 87.7 | 0.024 |
 | sv2024-ko-long12@连说4句 | 9.4（75） | 33.9（75） | 52.7（75） | 34.2 | 48.8 | 67.0 | 57.0 | 0.045 |
 | sv2024-ko@连说4句 | 9.5（75） | 34.4（75） | 52.2（75） | 34.2 | 48.2 | 66.7 | 55.9 | 0.034 |
@@ -669,8 +706,10 @@ If this is a private r | | | | | | | | | | | | | |
 
 | 候选 | 删字率 | 插字率 | 空结果 | 宽松 WER（总 / 各语料） | 加载 s | 说明 |
 |---|---|---|---|---|---|---|
-| sv2024-ko | 3.7% | 1.0% | 0 | 0 | 1.03 | SenseVoice 2024 int8（App 中文用的那个）认韩语 |
-| qwen3-asr | 1.9% | 0.6% | 0 | 0 | 4.27 | Qwen3-ASR 0.6B int8（以前韩语整段 8.6%） |
+| cohere2 | 1.9% | 0.5% | 0 | 0 | 8.42 | Cohere Transcribe 2.0（2B int8，sakurasui v1 接口包，Apache-2.0） |
+| cohere2-nano | 1.9% | 0.5% | 0 | 0 | 1.56 | Cohere Transcribe 2.0 Nano（450M int8，Sporer v1 接口包） |
+| sv2024-ko | 3.7% | 1.0% | 0 | 0 | 0.84 | SenseVoice 2024 int8（App 中文用的那个）认韩语 |
+| qwen3-asr | 1.9% | 0.6% | 0 | 0 | 2.31 | Qwen3-ASR 0.6B int8（以前韩语整段 8.6%） |
 | app-ko | 1.8% | 1.1% | 0 | 0 | 0.32 | App 现用标准档：Moonshine tiny 韩语 |
 | sv2024-ko-long12@连说4句 | 4.5% | 1.0% | 0 | 0 | 0.9 |  |
 | sv2024-ko@连说4句 | 4.5% | 1.0% | 0 | 0 | 0.86 |  |
@@ -689,19 +728,19 @@ If this is a private r | | | | | | | | | | | | | |
 <details><summary>示例（每个语料前 2 句）</summary>
 
 - **fleurs** 参考：합금은 기본적으로 금속 두 개 이상의 혼합물이다. 주기율표 상에 원소가 많이 있다는 것을 잊지 마라.
-  - sv2024-ko（2%）：합금은 기본적으로 금속 두 개 이상의 혼합물이다 주기율표상의 원소가 많이 있다는 것을 잊지 마라.
-  - qwen3-asr（2%）：합금은 기본적으로 금속 두 개 이상의 혼합물이다. 주기율표상의 원소가 많이 있다는 것을 잊지 마라.
+  - cohere2（2%）：합금은 기본적으로 금속 두 개 이상의 혼합물이다. 주기율표상의 원소가 많이 있다는 것을 잊지 마라.
+  - cohere2-nano（2%）：합금은 기본적으로 금속 두 개 이상의 혼합물이다. 주기율표상의 원소가 많이 있다는 것을 잊지 마라.
 - **fleurs** 参考：남아프리카 공화국의 특정 공원 또는 남아프리카 공화국 국립공원 전체에 입장할 수 있는 와일드 카드를 구매하는 것이 이득일 수 있습니다.
-  - sv2024-ko（2%）：남아프리카 공화국의 특정 공원 또는 남아프리카 공화국 국립공원 전체에 입장할 수 있는 와일드카드를 구하는 것이 이득일 수 있습니다.
-  - qwen3-asr（2%）：남아프리카 공화국의 특정 공원 또는 남아프리카 공화국 국립공원 전체 입장할 수 있는 와일드카드를 구매하는 것이 이득일 수 있습니다.
+  - cohere2（0%）：남아프리카 공화국의 특정 공원 또는 남아프리카 공화국 국립공원 전체에 입장할 수 있는 와일드 카드를 구매하는 것이 이득일 수 있습니다.
+  - cohere2-nano（0%）：남아프리카 공화국의 특정 공원 또는 남아프리카 공화국 국립 공원 전체에 입장할 수 있는 와일드 카드를 구매하는 것이 이득일 수 있습니다.
   - app-ko（0%）：남아프리카공화국의 특정 공원 또는 남아프리카공화국 국립공원 전체에 입장할 수 있는 와일드카드를 구매하는 것이 이득일 수 있습니다.
 - **commonvoice** 参考：그때도 김첨지가 오래간만에 돈을 얻어서 좁쌀 한 되와
-  - sv2024-ko（32%）：그때도 김천치가 올해 간만에 돈을 얻어서족쌀 한 대화.
-  - qwen3-asr（14%）：그때도 김첨지가 오래 간만에 돈을 얻어서 족살 한 대와.
+  - cohere2（9%）：그때도 김첨치가 오래간만에 돈을 얻어서 좁쌀 한 대와.
+  - cohere2-nano（14%）：그때 그 김첨치가 오래 간만에 돈을 얻어서 좁쌀 한 대와.
   - app-ko（32%）：그때도 김철 씨가 올해 간만에 돈을 얻어서 줍살 한 데와
 - **commonvoice** 参考：여호와 경외하기를 깨달으며 하나님을 알게 되리니
-  - sv2024-ko（5%）：여호와 경외 학 기를 깨달 으며 하나님 을 알게 되 리니.
-  - qwen3-asr（10%）：여호와 경외학이를 깨달으며 하나님을 알게 되리니.
+  - cohere2（0%）：여호와 경외하기를 깨달으며 하나님을 알게 되리니.
+  - cohere2-nano（0%）：여호와 경외하기를 깨달으며 하나님을 알게 되리니.
   - app-ko（19%）：요와 경애하기를 깨달으며 하나님을 알게 되리며
 - **commonvoice-连说4句** 参考：여호와 경외하기를 깨달으며 하나님을 알게 되리니 문제점을 찾지 말고 해결책을 찾아라. 이 여공의 특색은 웃으면 저렇게 눈이 되곤 하는 것이다. 간난이는 곤하던 차라 한잠 푹 자고 나서 벌떡 일어났다.
 - **commonvoice-连说4句** 参考：더욱 신철의 집에서 몇 번 보기도 하였다. 창 밖에 밤비가 속살거려 첫째는 벌써 눈이 감겨 오는 모양이다. 작은 것을 가지고도 고마워하고 만족할 줄 안다면 그는 행복한 사람이다.
@@ -713,21 +752,21 @@ If this is a private r | | | | | | | | | | | | | |
 - **ksponspeech_clean-连说4句** 参考：그러니까 이제 애들이 처음엔 아직도 적응을 못하는 애들이 있거든? 하긴 나이가 있으니까. 또 동질감이 좀 있기는 하군요. 네. 음 군대에 있을 때 되게 뭐 이렇게 힘들거나 아님 이렇게 많이 또 불편한 점은 없으셨는지 한 번 묻고 싶네요. 무조건 우리 책임이야.
 - **ksponspeech_clean-连说4句** 参考：그래서 1학기 때 그 시험이 있었는데 중간고사하고 기말고사가 있을 거 아냐? 우리는 그리고 시험이 다 공대다 보니까 주관식이야. 객관식이 하나도 없어. 별로 재미 없을 것 같애 가지고. 우리 작년 1년 동안 그 사람하고 한번 갈려고 호주를. 그때 안 해본 것도 한 번 해보고 싶고.
 - **ksponspeech_other** 参考：뭐 업체에서 아마 지금은 단종된 빼빼로인데 두꺼운 빼빼로 알아? 초콜렛 되게 많이 묻혀져있는? 그런 거였어.
-  - sv2024-ko（12%）：업체에서 아마 지금은 단종된 빼빼로데, 두꺼운 빼빼 알 초콜이 되게 많이 묻혀져 있는, 그런 거였어.
-  - qwen3-asr（21%）：뭐 취해서 아마 지금은 단종된 빼빼로인데, 두꺼운 뱃뼈로 아요, 초콜릿이 되게 많이 묻혀져 있는, 그런 거였어.
+  - cohere2（2%）：뭐 업체에서 아마 지금은 단종된 빼빼로인데, 두꺼운 빼빼로 알아? 초콜릿 되게 많이 묻혀져 있는, 그런 거였어.
+  - cohere2-nano（2%）：뭐 업체에서 아마 지금은 단종된 빼빼로인데, 두꺼운 빼빼로 알아? 초콜릿 되게 많이 묻혀져 있는, 그런 거였어.
 - **ksponspeech_other** 参考：일본 가있었다 했잖아. 일본 걔 가 있는 그 기간에 우리 장 장바구니 담는 게 있었어. 저거 그거 같은데? 음성인식.
 - **ksponspeech_other-连说4句** 参考：그런가? 그렇게 하고 나가는 건가 그래서 오늘 뭐 옷 사러 나간다고 그러고 나갔어. 응. 아 도 나는 상향을 쓰고 싶긴 한데 마음은 그랬다가 내가 그래도 조금 자신 있는 건 내신인데 아니 뭐가 아까워서 이렇게 안하면 니가 한번 가슴하면 가슴이 지쳐서 다음 날 힘이 안 들어가는데
 - **ksponspeech_other-连说4句** 参考：내신 같은 경우에서도 경쟁이 심하니까. 영화 타짜에서는 전라도 아귀 사투리 하고 경찰이 위장 잠입 수사를 하는데, 위장 잠입 수사를 할려고 치킨집을 인수를 했는데, 그 치킨집이 장사가 너무 잘 돼서 대박 맛집이 된 거야. 나는 엄청 요즘 바쁘게 지내지.
 - **magichub_ko** 参考：음 그치. 그런
-  - sv2024-ko（60%）：응 그렇지치 그런.
-  - qwen3-asr（40%）：음, 그렇지 그런.
+  - cohere2（40%）：음 그렇지 그런.
+  - cohere2-nano（40%）：음, 그렇지 그런.
 - **magichub_ko** 参考：어 그치. 여가는 하면 할수록 난 좋- 그렇게 하나씩 배워가면은 삶의 질이 올라가는 것 같애.
-  - sv2024-ko（20%）：아 그렇지지 여가는 하면 할수록 단죠 그렇게 하나씩 배워가면은 삶의 질이 올라가는 것 같아.
-  - qwen3-asr（17%）：아, 그렇지 여가는 하면 할수록 더 좋. 그렇게 하나씩 배워가면 삶의 질이 올라가는 것 같아.
+  - cohere2（17%）：여가는 하면 할수록 난 좋고 그렇게 하나씩 배워가면 삶의 질이 올라가는 것 같아.
+  - cohere2-nano（17%）：역시 여가는 하면 할수록 단초 그렇게 하나씩 배워가면은 삶의 질이 올라가는 것 같아.
 - **zeroth** 参考：안 의원의 선진화법 개정 찬성 주장으로 현재 정국 이슈로 부상한 선진화법 논의에 변화가 뒤따를지 주목된다
 - **zeroth** 参考：한 중견법조인은 성추행을 한 대학교수를 구속하면 그게 반 대학정서를 확산시키는 것이냐 고 반문하면서 사안을 있는 그대로 보면 된다
-  - sv2024-ko（0%）：한 중견법조인은 성추행을 한 대학교수를 구속하면 그게 반 대학정서를 확산시키는 것이냐 고 반문하면서 사안을 있는 그대로 보면 된다.
-  - qwen3-asr（2%）：한 중견 법조인은 성추행을 한 대학교수를 구속하면 그게 반 대학 정서를 확산시키는 것이냐고 반문하면서 사안을 있는 그제로 보면 된다.
+  - cohere2（0%）：한 중견 법조인은 성추행을 한 대학 교수를 구속하면 그게 반대학 정서를 확산시키는 것이냐고 반문하면서 사안을 있는 그대로 보면 된다.
+  - cohere2-nano（5%）：한 중견 법조인은 성추행을 한 대학 교수를 구속하면 그게 반대학 정서를 확산시키는 것이냐고 반문하면서 사안을 잇는 구제로 보면 된다.
 - **zeroth-连说4句** 参考：정권교체의 희망도 드리지 못했습니다라며 호남이 지지를 거둔다면 정계에서 은퇴하겠다고 밝혔다 이세우 전체적으로 두 분이 병원에 지금 입원하셨었는데요 박준영 돈 안 되는 공익사건 남들 다 박수쳐주는 사건은 제가 하고 당신네들은 사무실 운영해야 되니까 돈 버는 사건 당신네들이 해라 통신 회사들 역시 수중 케이블을 설치할 때 가장 안전하고 효과적인 경로를 결정할 수 있게 된다
 - **zeroth-连说4句** 参考：그는 미국 관료들은 전 씨를 약화시켜 한국을 불안정하게 만들고 예측 불가능한 결과를 부를까 봐 극도로 조심했다고 기술했다 서울대 약대 관계자는 약대 입시가 편입으로 바뀐 이후에 약대는 연구의 장이 아니라 직업훈련학교로 전락한 지 오래라고 씁쓸해했다 문제는 이 기 특조위에 선체 조사 권한이 넘어갈지 아니면 선조위에서 만든 보고서만 활용할지다 이날 박경림 팀은 가장 극적인 상황 히든카드를 발동해 눈길을 끌었다
 
@@ -735,16 +774,18 @@ If this is a private r | | | | | | | | | | | | | |
 
 ## 越南语（vi）
 
-| 候选 | 日常口语 | 总 WER（CER） | 语料平均 WER | fleurs | bud500 | fpt_fosd | gigaspeech2 | lsvsc | vietmed | vivos | 实时率 | 大小 MB | 句数 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **app-vi** | 10.8 | 10.5（8.3） | 9.5 | 9.4（7.4） | 3.2（2.7） | 9.4（7.1） | 10.5（7.4） | 9.4（7.3） | 20.0（17.6） | 4.3（2.4） | 0.033 | 34.2 | 700 |
-| qwen3-asr-x | 18.8 | 16.9（11.8） | 16.6 | 13.8（8.8） | 11.0（7.0） | 20.8（13.6） | 17.1（11.2） | 13.9（9.9） | 26.4（22.2） | 13.2（7.2） | 0.275 | 984.2 | 700 |
-| whisper-turbo-x | 29.4 | 21.0（15.9） | 21.7 | 10.1（6.2） | 29.7（24.4） | 19.2（13.2） | 21.8（16.5） | 11.3（7.9） | 46.7（39.8） | 13.1（8.4） | 0.539 | 1036.6 | 700 |
-| phowhisper-medium | 失败：模型没有下载/转换成功（看 fetch 日志） | | | | | | | | | | | |
-| phowhisper-small | 失败：模型没有下载/转换成功（看 fetch 日志） | | | | | | | | | | | |
-| sherpa-onnx-zipformer-vi-30M-int8-2026-02-09 | 失败：没有结果 | | | | | | | | | | | |
-| whisper-turbo | 失败：没有结果 | | | | | | | | | | | |
-| qwen3-asr | 失败：没有结果 | | | | | | | | | | | |
+| 候选 | 日常口语 | 总 WER（CER） | 语料平均 WER | fleurs | bud500 | fpt_fosd | gigaspeech2 | lsvsc | vietmed | vimd | vivos | 实时率 | 大小 MB | 句数 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **app-vi** | 10.8 | 10.3（8.2） | 9.5 | 9.4（7.4） | 3.2（2.7） | 9.4（7.1） | 10.5（7.4） | 9.4（7.3） | 20.0（17.6） | 9.7（8.0） | 4.3（2.4） | 0.031 | 34.2 | 800 |
+| cohere2 | 12.9 | 10.8（8.9） | 10.5 | 4.7（3.9） | 5.2（4.2） | 13.6（10.8） | 11.7（9.7） | 11.3（9.2） | 21.2（19.1） | 10.7（8.7） | 5.8（3.4） | 0.134 | 2148.2 | 800 |
+| cohere2-nano | 14.1 | 12.2（9.7） | 11.8 | 7.0（4.7） | 5.9（5.1） | 15.1（11.9） | 13.2（10.4） | 11.6（9.2） | 22.1（19.6） | 12.4（9.9） | 7.2（4.1） | 0.085 | 518.0 | 800 |
+| qwen3-asr-x | 18.8 | 16.9（11.8） | 16.6 | 13.8（8.8） | 11.0（7.0） | 20.8（13.6） | 17.1（11.2） | 13.9（9.9） | 26.4（22.2） | — | 13.2（7.2） | 0.275 | 984.2 | 700 |
+| whisper-turbo-x | 29.4 | 21.0（15.9） | 21.7 | 10.1（6.2） | 29.7（24.4） | 19.2（13.2） | 21.8（16.5） | 11.3（7.9） | 46.7（39.8） | — | 13.1（8.4） | 0.539 | 1036.6 | 700 |
+| phowhisper-medium | 失败：模型没有下载/转换成功（看 fetch 日志） | | | | | | | | | | | | |
+| phowhisper-small | 失败：模型没有下载/转换成功（看 fetch 日志） | | | | | | | | | | | | |
+| sherpa-onnx-zipformer-vi-30M-int8-2026-02-09 | 失败：没有结果 | | | | | | | | | | | | |
+| whisper-turbo | 失败：没有结果 | | | | | | | | | | | | |
+| qwen3-asr | 失败：没有结果 | | | | | | | | | | | | |
 
 每格：词错误率（字错误率），%（中日韩泰老挝两栏都按字）。干净录音。加粗 = App 现用（对照）。“日常口语” = 两人对聊/自由说话/电话/聚会/成人话题各语料的平均（英语、马来语按统一写法后算），**选型主看这一栏**；会议、财报电话会、新闻朗读类只作补充。
 
@@ -752,13 +793,17 @@ If this is a private r | | | | | | | | | | | | | |
 
 | 候选 | clean | phone | noisy | noisy 20 dB | noisy 10 dB | noisy 5 dB | noisy 0 dB | 实时率（含降噪） |
 |---|---|---|---|---|---|---|---|---|
-| **app-vi** | 10.5（700） | 20.4（700） | 32.8（700） | 16.6 | 23.5 | 36.4 | 55.6 | 0.033 |
+| **app-vi** | 10.3（800） | 21.4（800） | 34.8（800） | 16.7 | 28.6 | 35.6 | 55.8 | 0.031 |
+| cohere2 | 10.8（800） | 13.1（800） | 26.0（800） | 11.7 | 18.8 | 25.3 | 46.0 | 0.131 |
+| cohere2-nano | 12.2（800） | 18.7（800） | 33.4（800） | 15.8 | 25.9 | 34.2 | 55.2 | 0.084 |
 | qwen3-asr-x | 16.9（700） | 34.9（700） | 48.8（700） | 29.5 | 41.5 | 52.9 | 72.5 | 0.265 |
 | whisper-turbo-x | 21.0（700） | 37.7（700） | 55.7（700） | 30.9 | 44.5 | 64.7 | 84.4 | 0.519 |
 
 | 候选 | 删字率 | 插字率 | 空结果 | 宽松 WER（总 / 各语料） | 加载 s | 说明 |
 |---|---|---|---|---|---|---|
-| app-vi | 3.6% | 2.8% | 2 | 0 | 0.93 | App 现用标准档：Zipformer 越南语 |
+| app-vi | 4.2% | 2.4% | 2 | 0 | 0.7 | App 现用标准档：Zipformer 越南语 |
+| cohere2 | 4.2% | 2.6% | 2 | 0 | 8.26 | Cohere Transcribe 2.0（2B int8，sakurasui v1 接口包，Apache-2.0） |
+| cohere2-nano | 4.1% | 2.8% | 2 | 0 | 2.05 | Cohere Transcribe 2.0 Nano（450M int8，Sporer v1 接口包） |
 | qwen3-asr-x | 3.0% | 2.9% | 2 | 0 | 3.12 | Qwen3-ASR 0.6B int8（中文上 8.4% 最好，试其他语言） |
 | whisper-turbo-x | 6.2% | 4.6% | 2 | 0 | 3.61 | Whisper large-v3-turbo int8（原版，对照） |
 
@@ -766,46 +811,52 @@ If this is a private r | | | | | | | | | | | | | |
 
 - **fleurs** 参考：Về cơ bản, hợp kim là hỗn hợp của hai kim loại trở lên. Đừng quên rằng có nhiều nguyên tố trên bảng tuần hoàn.
   - app-vi（4%）：Về cơ bản hợp kim là hỗn hợp của hai kim loại cháy lên đừng quên rằng có nhiều nguyên tố trên bảng tuần hoàn
-  - qwen3-asr-x（12%）：Về cơ bản, hợp kim là hỗn hợp của hai kim loại trái lên, đừng quên rằng có nhiều nguyên tố trên bản tinh hoàn.
+  - cohere2（4%）：Về cơ bản, hợp kim là hỗn hợp của 2 kim loại trở lên. Đừng quên rằng có nhiều nguyên tố trên bảng tuần hoàn.
 - **fleurs** 参考：Chỉ huy cảnh sát Chandra Shekhar Solanki nói rằng những bị cáo đã xuất hiện tại tòa với khuôn mặt bị che kín.
   - app-vi（13%）：Chỉ huy cảnh sát janra seka solaki nói rằng những bị cáo đã xuất hiện tại tòa với khuôn mặt bị che kín
-  - qwen3-asr-x（9%）：Chỉ huy cảnh sát Chandra Sekhar Solaki nói rằng những bị cáo đã xuất hiện tại tòa với khuôn mặt bị che kín.
+  - cohere2（4%）：Chỉ huy cảnh sát Chandra Shekhar-sulaki nói rằng những bị cáo đã xuất hiện tại tòa với khuôn mặt bị che kín.
 - **bud500** 参考：nhưng cậu thay tôi chọn một phần quà đi
   - app-vi（0%）：Nhưng cậu thay tôi chọn một phần quà đi
-  - qwen3-asr-x（0%）：nhưng cậu thay tôi chọn một phần quà đi
+  - cohere2（44%）：Nhưng cậu thay tôi chọn
 - **bud500** 参考：thăm con nhưng ăn không cho anh vào nhà
   - app-vi（11%）：Thăm con nhưng an không cho anh vào nhà
-  - qwen3-asr-x（22%）：tham con nhưng anh không cho anh vào nhà
+  - cohere2（11%）：Thăm con nhưng An không cho anh vào nhà
 - **fpt_fosd** 参考：vâng anh ấy có thể yêu cầu phục vụ phòng bây giờ không
   - app-vi（0%）：Vâng anh ấy có thể yêu cầu phục vụ phòng bây giờ không
-  - qwen3-asr-x（0%）：Vâng, anh ấy có thể yêu cầu phục vụ phòng bây giờ không?
+  - cohere2（0%）：Vâng anh ấy có thể yêu cầu phục vụ phòng bây giờ không?
 - **fpt_fosd** 参考：buổi tiệc của bạn như thế nào
   - app-vi（0%）：Buổi tiệc của bạn như thế nào
-  - qwen3-asr-x（29%）：Bồi tịc của bạn như thế nào
+  - cohere2（0%）：Buổi tiệc của bạn như thế nào?
 - **gigaspeech2** 参考：số hóa để nhà đầu tư có thể mở tài khoản online hay là thuận tiện cho việc rút hoặc là nộp tiền á thì nó cũng sẽ là những cái yếu tố mà nên cân nhắc
   - app-vi（3%）：Số hóa để nhà đầu tư có thể mở tài khoản online hay là thuận tiện cho việc rút hoặc là nộp tiền thì nó cũng sẽ là những cái yếu tố mà nên cân nhắc
-  - qwen3-asr-x（8%）：Số hóa để nhà tư có thể mở tài khoản online hay là thuận tiện cho việc trút hoặc là nộp tiền thì nó cũng sẽ là những cái yếu tố mà nên cân nhắc.
+  - cohere2（5%）：Số hóa để nhà đầu tư có thể mở tài khoản online hay là thuận tiện cho việc rút hoặc là nộp tiền thì nó cũng sẽ là những cái yếu tố mình nên cân nhắc
 - **gigaspeech2** 参考：hệ thống nuôi trồng thủy sản tuần hoàn trong nuôi tôm gồm nhiều bể nuôi lót bạc và có mái che
   - app-vi（0%）：Hệ thống nuôi trồng thủy sản tuần hoàn trong nuôi tôm gồm nhiều bể nuôi lót bạc và có mái che
-  - qwen3-asr-x（10%）：hệ thống nuôi trồng thủy sản tinh hoàn trong nuôi tôm gồm nhiều bể nuôi lóc bạc và có mái che
+  - cohere2（5%）：Hệ thống nuôi trồng thủy sản tuần hoàn trong nuôi tôm gồm nhiều bể nuôi lót bạc và có mái
 - **lsvsc** 参考：Với chủ đề vì một thế hệ trẻ em cao lớn chuẩn BMI đồng hành dinh dưỡng cùng con trong mùa dịch
   - app-vi（0%）：Với chủ đề vì một thế hệ trẻ em cao lớn chuẩn bmi đồng hành dinh dưỡng cùng con trong mùa dịch
-  - qwen3-asr-x（5%）：Với chủ đề vì một thế hệ trẻ em cao lớn chuẩn BME, đồng hành dinh dưỡng cùng con trong mùa dịch.
+  - cohere2（0%）：Với chủ đề vì một thế hệ trẻ em cao lớn chuẩn BMI đồng hành dinh dưỡng cùng con trong mùa dịch
 - **lsvsc** 参考：Đừng tưởng kì kèo vài thứ lặt vặt là bần tiện nghe chẳng qua là đánh lạc hướng để bà chủ không chú ý tới pho tượng mà Tâm An thích.
   - app-vi（3%）：Đừng tưởng kỳ kèo vài thứ lặt vặt là bần tiện nghe chẳng qua là đánh lạc hướng để bà chủ không chú ý tới pho tượng mà tâm an thích
-  - qwen3-asr-x（13%）：đường tường kỳ kệo, vài thứ lặt vặt là bần tiện nghe, chẳng qua là đánh lạc hướng, để bà chủ không chú ý tới pho tượng mà tâm an thích.
+  - cohere2（16%）：Đừng tưởng kỳ kèo vài thứ lặt vặt là bần tiện nghe chẳng qua là đánh lạc hướng để bà chủ không chú ý tới pho tượng
 - **vietmed** 参考：đối với trẻ mười lăm tháng tuổi thì nó nằm trong cái độ tuổi cho phép cấy ốc tai
   - app-vi（21%）：Thì đối với trẻ mười lăm tháng tuổi thì nó nằm trong cái độ tuổi cho phép
-  - qwen3-asr-x（21%）：thì đối với trẻ mười lăm tháng tuổi thì nó nằm trong cái độ tuổi cho phép
+  - cohere2（42%）：Thì ờ đối với trẻ 15 tháng tuổi thì ờ nó nằm trong cái độ tuổi cho phép
 - **vietmed** 参考：một vùng lãnh thổ một quốc gia nào đó để có thể được trải nghiệm những dịch vụ chăm sóc sức khỏe nhất định và hiện tại
   - app-vi（19%）：Đến với một vùng lãnh thổ một quốc gia nào đó để có thể được trải nghiệm những dịch vụ chăm sóc sức khỏe nhất định
-  - qwen3-asr-x（15%）：tính với một vùng lãnh thổ một quốc gia nào đó để có thể được trải nghiệm những dịch vụ chăm sóc sức khỏe nhất định và
+  - cohere2（19%）：Đến với một vùng lãnh thổ một quốc gia nào đó để có thể được trải nghiệm những dịch vụ chăm sóc sức khỏe nhất định
+- **vimd** 参考：Theo bản thân tôi, thì trong quá trình diễn tập này rất ý nghĩa và quan trọng đối với tôi và xã Mường Khiêng.
+  - app-vi（17%）：Theo bản thân tôi trong quá trình diễn tập này rất ý nghĩa và quan trọng đối với tôi và trong xã mượng
+  - cohere2（12%）：Theo bản thân tôi thì trong quá trình diễn tập này rất ý nghĩa và quan trọng đối với tôi và trong xã mông khiêng ạ
+- **vimd** 参考：Em cảm thấy bản thân em học hỏi được thêm rất nhiều điều mới cũng như là luật giao thông. Để từ đó em cùng các bạn của em tuyên truyền thêm và nâng cao vì một xã hội an toàn.
+  - app-vi（0%）：Em cảm thấy bản thân em học hỏi được thêm rất nhiều điều mới cũng như là luật giao thông để từ đó em cùng các bạn của em tuyên truyền thêm và nâng cao vì một xã hội an toàn
+  - cohere2（5%）：Em cảm thấy bản thân em học hỏi được thêm rất nhiều điều mới cũng như là luật giao thông ờ để từ đó em cùng các bạn của em ờ tuyên truyền thêm và nâng cao vì một xã hội an toàn
 - **vivos** 参考：cả đời chưa bao giờ tôi có cảm giác sung sướng như vậy
   - app-vi（0%）：Cả đời chưa bao giờ tôi có cảm giác sung sướng như vậy
-  - qwen3-asr-x（0%）：Cả đời chưa bao giờ tôi có cảm giác sung sướng như vậy.
+  - cohere2（0%）：Cả đời chưa bao giờ tôi có cảm giác sung sướng như vậy.
 - **vivos** 参考：tôi đã nhiều lần phản đối quyết liệt việc nước thải tuồn ra ngoài
   - app-vi（0%）：Tôi đã nhiều lần phản đối quyết liệt việc nước thải tuồn ra ngoài
-  - qwen3-asr-x（14%）：Tôi đã nhiều lần phản đối quyết liệt việc nước Thái Tun ra ngoài.
+  - cohere2（0%）：Tôi đã nhiều lần phản đối quyết liệt việc nước thải tuồn ra ngoài
 
 </details>
 
@@ -931,4 +982,4 @@ If this is a private r | | | | | | | | | | | | | |
 </details>
 
 
-工作流运行：https://github.com/injjngg-lab/offline-translator/actions/runs/50726229311（提交 47cf6e2）
+工作流运行：https://github.com/injjngg-lab/offline-translator/actions/runs/50972650524（提交 c9d2681）

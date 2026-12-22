@@ -27,9 +27,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bookmarks
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentPaste
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
@@ -67,6 +70,7 @@ import com.offlinetranslator.app.core.Side
 import com.offlinetranslator.app.core.TextLang
 import com.offlinetranslator.app.history.HistoryStore
 import com.offlinetranslator.app.phrases.Phrase
+import com.offlinetranslator.app.phrases.PhraseCategory
 import com.offlinetranslator.app.phrases.Phrasebook
 
 /** 对话页的两个小工具入口（F1 打字翻译、F3 常用句），由对话页顶层提供，大按钮两边显示 */
@@ -222,6 +226,7 @@ private fun SideChip(label: String, selected: Boolean, accent: androidx.compose.
 // ============================== F3 常用句 ==============================
 
 private const val TAB_FAV = "__fav"
+private const val TAB_MINE = "__mine"
 
 /**
  * 常用句：按场景分页，每句上面是我的语言、下面是对方语言的说法；点一下就朗读并放进对话（之后可以长按气泡全屏出示）。
@@ -235,8 +240,26 @@ internal fun PhrasebookDialog(
     onPick: (source: String, target: String) -> Unit,
     onReplayHistory: (text: String, lang: Lang) -> Unit,
     onDismiss: () -> Unit,
+    onSpeak: (text: String, lang: Lang) -> Unit = onReplayHistory,
+    /** 自己加的句子翻成对方语言（离线翻译模型；空串=没翻出来） */
+    onTranslate: (suspend (text: String, from: Lang, to: Lang) -> String)? = null,
 ) {
     val context = LocalContext.current
+    var mine by remember { mutableStateOf(Phrasebook.customs(context)) }
+    var adding by remember { mutableStateOf(false) }
+    var translating by remember { mutableStateOf(setOf<String>()) }
+    // 自己加的句子还没有对方语言的说法（刚加、或换了对方语言）：自动翻好存下，下次一点就念
+    LaunchedEffect(mine.map { it.id }, partnerLang, onTranslate) {
+        val translate = onTranslate ?: return@LaunchedEffect
+        mine.filter { !it.has(partnerLang) && it.id !in translating }.forEach { p ->
+            val src = if (p.has(myLang)) myLang else Lang.entries.firstOrNull { p.has(it) } ?: return@forEach
+            translating = translating + p.id
+            val out = runCatching { translate(p.text(src), src, partnerLang) }.getOrDefault("").trim()
+            if (out.isNotEmpty()) Phrasebook.putCustomText(context, p.id, partnerLang.code, out)
+            translating = translating - p.id
+            mine = Phrasebook.customs(context)
+        }
+    }
     val cats = remember { runCatching { Phrasebook.categories(context) }.getOrDefault(emptyList()) }
     var favs by remember { mutableStateOf(Phrasebook.favorites(context)) }
     val historyFavs by produceState(initialValue = emptyList<com.offlinetranslator.app.history.SearchHit>()) {
@@ -245,6 +268,17 @@ internal fun PhrasebookDialog(
     var tab by remember { mutableStateOf(if (favs.isNotEmpty()) TAB_FAV else cats.firstOrNull()?.id.orEmpty()) }
     var query by remember { mutableStateOf("") }
 
+    if (adding) AddPhraseDialog(
+        onSave = { t ->
+            adding = false
+            if (t.isNotBlank()) {
+                Phrasebook.addCustom(context, mapOf(myLang.code to t))
+                mine = Phrasebook.customs(context)
+                tab = TAB_MINE
+            }
+        },
+        onDismiss = { adding = false },
+    )
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
             Modifier.fillMaxSize().background(AppColors.Background)
@@ -253,7 +287,7 @@ internal fun PhrasebookDialog(
             Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(tr("常用句"), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = AppColors.Text)
-                    Text(tr("点一句就朗读给对方听，并放进对话"), fontSize = AppType.caption, color = AppColors.TextDim)
+                    Text(tr("点一句就朗读给对方听并放进对话；点喇叭只朗读"), fontSize = AppType.caption, color = AppColors.TextDim)
                 }
                 IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, tr("关闭"), tint = AppColors.TextDim) }
             }
@@ -269,11 +303,13 @@ internal fun PhrasebookDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     SideChip(tr("★ 收藏"), tab == TAB_FAV, AppColors.Me) { tab = TAB_FAV }
-                    cats.forEach { c -> SideChip(c.name, tab == c.id, AppColors.Me) { tab = c.id } }
+                    SideChip(tr("我的"), tab == TAB_MINE, AppColors.Me) { tab = TAB_MINE }
+                    cats.forEach { c -> SideChip(tr(c.name), tab == c.id, AppColors.Me) { tab = c.id } }
                 }
             }
             val list: List<Phrase> = when {
-                query.isNotBlank() -> Phrasebook.search(cats, query)
+                query.isNotBlank() -> Phrasebook.search(listOf(PhraseCategory(TAB_MINE, "", mine)) + cats, query)
+                tab == TAB_MINE -> mine
                 tab == TAB_FAV -> cats.flatMap { it.items }.filter { it.id in favs }
                 else -> cats.firstOrNull { it.id == tab }?.items.orEmpty()
             }
@@ -282,11 +318,27 @@ internal fun PhrasebookDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 12.dp),
             ) {
+                if (query.isBlank() && tab == TAB_MINE) item(key = "add") {
+                    AddPhraseRow { adding = true }
+                }
                 items(list, key = { it.id }) { p ->
+                    val custom = p.id.startsWith(Phrasebook.CUSTOM_PREFIX)
+                    val ready = p.has(partnerLang) || !custom
                     PhraseRow(
-                        mine = p.text(myLang), theirs = p.text(partnerLang), favorite = p.id in favs,
-                        onClick = { onPick(p.text(myLang), p.text(partnerLang)) },
-                        onStar = { Phrasebook.toggleFavorite(context, p.id); favs = Phrasebook.favorites(context) },
+                        mine = p.text(myLang),
+                        theirs = if (ready) p.text(partnerLang) else if (p.id in translating) tr("正在翻译…") else tr("还没翻译（翻译模型下载好后自动翻）"),
+                        favorite = p.id in favs,
+                        onClick = { if (ready) onPick(p.text(myLang), p.text(partnerLang)) },
+                        onStar = if (custom) null else ({ Phrasebook.toggleFavorite(context, p.id); favs = Phrasebook.favorites(context) }),
+                        onSpeak = { if (ready) onSpeak(p.text(partnerLang), partnerLang) },
+                        onDelete = if (custom) ({ Phrasebook.removeCustom(context, p.id); mine = Phrasebook.customs(context) }) else null,
+                    )
+                }
+                if (query.isBlank() && tab == TAB_MINE && mine.isEmpty()) item(key = "mine-empty") {
+                    Text(
+                        tr("把自己常说的话加进来：用你的语言写一句，会自动翻成对方语言，以后一点就念。"),
+                        fontSize = AppType.body, color = AppColors.TextDim, textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
                     )
                 }
                 if (query.isBlank() && tab == TAB_FAV) {
@@ -301,6 +353,7 @@ internal fun PhrasebookDialog(
                             mine = u.srcText, theirs = u.dstText, favorite = true,
                             onClick = { if (same) onPick(u.srcText, u.dstText) else onReplayHistory(u.dstText, u.dstLang) },
                             onStar = null,
+                            onSpeak = { onSpeak(u.dstText, u.dstLang) },
                         )
                     }
                     if (list.isEmpty() && usable.isEmpty()) item(key = "empty") {
@@ -317,7 +370,10 @@ internal fun PhrasebookDialog(
 }
 
 @Composable
-private fun PhraseRow(mine: String, theirs: String, favorite: Boolean, onClick: () -> Unit, onStar: (() -> Unit)?) {
+private fun PhraseRow(
+    mine: String, theirs: String, favorite: Boolean, onClick: () -> Unit, onStar: (() -> Unit)?, onSpeak: () -> Unit,
+    onDelete: (() -> Unit)? = null,
+) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(AppColors.Surface)
             .clickable(onClickLabel = tr("朗读并放进对话"), role = Role.Button, onClick = onClick)
@@ -328,6 +384,13 @@ private fun PhraseRow(mine: String, theirs: String, favorite: Boolean, onClick: 
             Text(mine, fontSize = AppType.source, color = AppColors.Text, fontWeight = FontWeight.Medium)
             if (theirs != mine) Text(theirs, fontSize = AppType.body, color = AppColors.TextDim, modifier = Modifier.padding(top = 2.dp))
         }
+        // 只朗读、不放进对话（12-22 用户：常用句“没有朗读按钮”）
+        IconButton(onClick = onSpeak) {
+            Icon(Icons.AutoMirrored.Filled.VolumeUp, tr("朗读"), tint = AppColors.Me)
+        }
+        if (onDelete != null) {
+            IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, tr("删除"), tint = AppColors.TextDim) }
+        }
         if (onStar != null) {
             IconButton(onClick = onStar) {
                 Icon(
@@ -337,6 +400,37 @@ private fun PhraseRow(mine: String, theirs: String, favorite: Boolean, onClick: 
             }
         }
     }
+}
+
+@Composable
+private fun AddPhraseRow(onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(AppColors.Surface)
+            .clickable(role = Role.Button, onClick = onClick).heightIn(min = 52.dp).padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Filled.Add, null, tint = AppColors.Me)
+        Text(tr("添加我的常用句"), fontSize = AppType.body, color = AppColors.Me, fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = 8.dp))
+    }
+}
+
+/** 加一句自己的常用句：用我的语言写，保存后自动翻成对方语言 */
+@Composable
+private fun AddPhraseDialog(onSave: (String) -> Unit, onDismiss: () -> Unit) {
+    var text by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(tr("添加我的常用句"), fontSize = 18.sp, fontWeight = FontWeight.SemiBold) },
+        text = {
+            OutlinedTextField(
+                value = text, onValueChange = { text = it }, minLines = 2,
+                placeholder = { Text(tr("用你的语言写一句常说的话"), fontSize = 14.sp) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        confirmButton = { TextButton(onClick = { onSave(text.trim()) }, enabled = text.isNotBlank()) { Text(tr("保存")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("取消")) } },
+    )
 }
 
 // ============================== F7 对话摘要 ==============================

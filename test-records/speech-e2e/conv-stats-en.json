@@ -1,18 +1,20 @@
 {
  "lang": "en",
  "total": 900,
- "hours": 0.45,
- "voices": 0,
- "voice_genders": {},
+ "hours": 0.46,
+ "voices": 2,
+ "voice_genders": {
+  "female": 2
+ },
  "errors": {},
  "corpora": {
   "sbcsae": {
    "n": 900,
-   "minutes": 26.9,
+   "minutes": 27.8,
    "styles": {
     "conversational": 900
    },
-   "speakers": 102,
+   "speakers": 127,
    "genders": {
     "?": 900
    },

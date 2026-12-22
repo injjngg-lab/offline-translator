@@ -96,6 +96,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.offlinetranslator.app.core.Side
+import com.offlinetranslator.app.core.Paragraphs
 import com.offlinetranslator.app.history.HistoryExport
 import com.offlinetranslator.app.history.HistoryFormat
 import com.offlinetranslator.app.history.HistoryShare
@@ -731,8 +732,24 @@ private fun UtteranceCard(
                     Text(HistoryFormat.time(u.timestamp), fontSize = 12.sp, color = AppColors.TextDim)
                 }
                 Spacer(Modifier.height(HistoryDims.Gap))
+                // 长段话一小段原文跟着一小段译文（R69）；最后一段（或只有一段）带朗读图标
+                val paras = remember(u.srcText, u.dstText) { Paragraphs.fromLines(u.srcText, u.dstText) }
+                for (p in paras.dropLast(1)) {
+                    Text(
+                        highlight(p.source, highlight, AppColors.Primary),
+                        fontSize = 15.sp, lineHeight = 22.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                    )
+                    Spacer(Modifier.height(HistoryDims.SmallGap))
+                    Text(
+                        highlight(p.translation, highlight, AppColors.Primary),
+                        fontSize = 18.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Spacer(Modifier.height(HistoryDims.Gap))
+                    HorizontalDivider(color = AppColors.TextDim.copy(alpha = 0.12f))
+                    Spacer(Modifier.height(HistoryDims.Gap))
+                }
                 Text(
-                    highlight(u.srcText, highlight, AppColors.Primary),
+                    highlight(paras.last().source, highlight, AppColors.Primary),
                     fontSize = 15.sp,
                     lineHeight = 22.sp,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
@@ -742,7 +759,7 @@ private fun UtteranceCard(
                 Spacer(Modifier.height(HistoryDims.Gap))
                 Row(verticalAlignment = Alignment.Top) {
                     Text(
-                        highlight(u.dstText, highlight, AppColors.Primary),
+                        highlight(paras.last().translation, highlight, AppColors.Primary),
                         fontSize = 18.sp,
                         lineHeight = 26.sp,
                         fontWeight = FontWeight.SemiBold,

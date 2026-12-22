@@ -108,6 +108,8 @@ jobs:
         run: |
           gh release download $REL -R ${{ github.repository }} -p noise-bank.tar.gz -D . && tar xzf noise-bank.tar.gz && rm noise-bank.tar.gz
           wc -l noise/manifest.jsonl
+          # R61 场景库（scene_bank.py，TUT 2018：机场/商场/地铁站/公交/地铁…），没有就跳过（scene_* 条件退回人声嘈杂并在报告里注明）
+          if gh release download $REL -R ${{ github.repository }} -p scene-bank.tar.gz -D .; then tar xzf scene-bank.tar.gz && rm scene-bank.tar.gz && wc -l scene/manifest.jsonl; fi
       - name: 下载 App 用的识别模型
         env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
         run: |
@@ -119,14 +121,14 @@ jobs:
             case "$u" in
               hf:*)   # D-010L：HF 门控候选（VoxNexus），用仓库 secret HF_TOKEN
                 pip install -q huggingface_hub
-                (cd .. && python3 -c "import sys;from pathlib import Path;sys.path.insert(0,'tests/speech_e2e');import app_chain as a,hims_asr as h;h.fetch_hf('${u#hf:}',a.HF_INC,Path('models/$m'))") ;;
+                (cd .. && python3 -c "import sys;from pathlib import Path;sys.path.insert(0,'tests/speech_e2e');import app_chain as a,hims_asr as h;h.fetch_hf('${u#hf:}',a.hf_inc('$m'),Path('models/$m'))") ;;
               *) curl -fsSL "$u" | tar xj ;;
             esac
           done
           find . -name test_wavs -type d -exec rm -rf {} + ; du -sh *
       - name: 识别
         timeout-minutes: 300
-        env: { NOISE_BANK: noise }
+        env: { NOISE_BANK: noise, SCENE_BANK: scene }
         run: |
           python3 tests/speech_e2e/e2e_bench.py asr --lang ${{ matrix.lang }} --data data --models models \
             --shard ${{ matrix.shard }} --limit-real ${{ needs.plan.outputs.limit }} --conds "${{ needs.plan.outputs.conds || 'clean,phone,noisy' }}" \
@@ -196,7 +198,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install -q numpy "setuptools<70" "pyarrow<17" unbabel-comet --extra-index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -q numpy "setuptools<70" "pyarrow<17" unbabel-comet whisper-normalizer --extra-index-url https://download.pytorch.org/whl/cpu
       - uses: actions/download-artifact@v4
         with: { pattern: 'asr-${{ matrix.lang }}-*', merge-multiple: true, path: in, run-id: '${{ needs.plan.outputs.asr_run || github.run_id }}', github-token: '${{ github.token }}' }
       - uses: actions/download-artifact@v4

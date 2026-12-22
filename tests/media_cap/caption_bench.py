@@ -350,8 +350,11 @@ def quiet_cut(x, lo, hi):
     return at
 
 
-def simulate(x, segs, asr: Asr, lang, variant):
-    """返回屏幕文字的变化序列 [(时刻秒, 已定稿文字, 灰字)]，和每次定稿 (时刻, 段起, 段止)"""
+def simulate(x, segs, asr: Asr, lang, variant, asr_final: Asr = None, log=None):
+    """返回屏幕文字的变化序列 [(时刻秒, 已定稿文字, 灰字)]，和每次定稿 (时刻, 段起, 段止)
+
+    log 传一个列表：逐次记下 (出字时刻, "gray"/"final", 段起秒, 段止秒, 原样识别文字)，给译文量尺 caption_mt.py 用
+    variant 带 H（如 rollH）：灰字照旧用标准档，定稿那一次改用高质量档识别（asr_final）——字幕定稿不急，准一点更要紧。"""
     events = []
     busy = 0.0               # 识别“工人”什么时候空下来（秒）
     pieces = []              # 已定稿：[起, 止, 文字]
@@ -366,17 +369,21 @@ def simulate(x, segs, asr: Asr, lang, variant):
     def committed():
         return ac.join_recognized([p[2] for p in pieces if p[2]], lang) if pieces else ""
 
-    def run_job(t_ready, audio):
+    fin_asr = asr_final if ("H" in variant and asr_final is not None) else asr
+
+    def run_job(t_ready, audio, rec=None):
         nonlocal busy
         start = max(t_ready, busy)
-        text, ms = asr(audio)
+        text, ms = (rec or asr)(audio)
         busy = start + ms / 1000
         return text, busy
 
     def finalize(t_ready, a0, a1):
-        text, done = run_job(t_ready, x[a0:a1])
+        text, done = run_job(t_ready, x[a0:a1], fin_asr)
         if agree is not None:
             agree.reset()
+        if log is not None:
+            log.append((round(done, 3), "final", a0 / SR, a1 / SR, text))
         pieces.append([a0, a1, text])
         if revise_w > 0:
             # 回头改：最近 W 秒内定稿的几段（同一次说话里连着的）连同这段一起重识别，替换
@@ -384,7 +391,7 @@ def simulate(x, segs, asr: Asr, lang, variant):
             while k > 0 and pieces[k - 1][0] >= a1 - revise_w * SR and pieces[k][0] - pieces[k - 1][1] < SR:
                 k -= 1
             if k < len(pieces) - 1:
-                t2, done = run_job(done, x[pieces[k][0]:a1])
+                t2, done = run_job(done, x[pieces[k][0]:a1], fin_asr)
                 pieces[k:] = [[pieces[k][0], a1, t2]]
         events.append((done, committed(), ""))
         return done
@@ -418,6 +425,8 @@ def simulate(x, segs, asr: Asr, lang, variant):
                 open0 = c
             elif busy <= t:     # 工人空着才刷新灰字（来不及就跳过这一拍）
                 g, done = run_job(t, x[open0:now])
+                if log is not None:
+                    log.append((round(done, 3), "gray", open0 / SR, now / SR, g))
                 if agree is not None:
                     g = agree.feed(g)[0]
                 events.append((done, committed(), g))
@@ -493,17 +502,18 @@ def cmd_run(a):
         rows = rows[k - 1::n]
     variants = a.variants.split(",")
     asr = Asr(Path(a.models), a.lang, a.tier)
+    asr_hi = Asr(Path(a.models), a.lang, "high") if any("H" in v for v in variants) else None
     vad = str(Path(a.models) / "silero_vad.onnx")
     with open(a.out, "w", encoding="utf-8") as fo:
         for r in rows:
             x = read_wav(mc / r["wav"])
             segs = vad_segments_timed(x, vad)
             for v in variants:
-                ms0, c0 = asr.ms, asr.calls
-                ev = simulate(x, segs, asr, a.lang, v)
+                ms0, c0 = asr.ms + (asr_hi.ms if asr_hi else 0), asr.calls + (asr_hi.calls if asr_hi else 0)
+                ev = simulate(x, segs, asr, a.lang, v, asr_hi)
                 s = score(ev, r["utts"], a.lang, len(x) / SR, r.get("timing", "line"))
                 rec = dict(id=r["id"], lang=a.lang, scene=r["scene"], variant=v, tier=a.tier, dur=r["dur"],
-                           asr_ms=round(asr.ms - ms0), asr_calls=asr.calls - c0, segs=len(segs), **s)
+                           asr_ms=round(asr.ms + (asr_hi.ms if asr_hi else 0) - ms0), asr_calls=asr.calls + (asr_hi.calls if asr_hi else 0) - c0, segs=len(segs), **s)
                 fo.write(json.dumps(rec, ensure_ascii=False) + "\n")
                 fo.flush()
                 print(f"{r['id']} {v}: 错 {s['err']}/{s['n']} 出字中位 {pct(s['show'], 50)} 定稿中位 {pct(s['fin'], 50)} "

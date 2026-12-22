@@ -84,3 +84,14 @@ class EarlyCut(private val sampleRate: Int) {
         chainStart = -1L
     }
 }
+
+/**
+ * 长段先切（D-007H，见 AudioCapture.LONG_TURN_CUT_SECONDS）：正式那路切出的一段 [start, start+seg.size)
+ * 去掉已经先切出去的部分（到 [cutUntil] 为止）。没有重叠返回 seg 本身（同一个对象）；全被切过返回 null；否则返回剩下的部分。
+ */
+fun afterCut(start: Long, seg: FloatArray, cutUntil: Long): FloatArray? {
+    if (cutUntil <= start) return seg
+    val skip = cutUntil - start
+    if (skip >= seg.size) return null
+    return seg.copyOfRange(skip.toInt(), seg.size)
+}

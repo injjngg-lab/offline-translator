@@ -72,7 +72,9 @@ class OnDeviceTest {
             File(ci, "models").listFiles()?.forEach { moveTree(it, File(app.models.root, it.name)) }
             log("模型目录：" + app.models.root.list()?.joinToString())
             (ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), s.mtModelUrlFor(QualityTier.STANDARD), QualityTier.STANDARD) +
-                listOf(ModelCatalog.ASR_VI, ModelCatalog.TTS_SUPERTONIC, ModelCatalog.TTS_ZH)).distinctBy { it.id }.forEach {
+                listOf(ModelCatalog.ASR_VI, ModelCatalog.TTS_SUPERTONIC, ModelCatalog.TTS_ZH)).distinctBy { it.id }
+                // D-003E：英语吵时用的 Cohere 2.0（2.2 GB）模拟器放不下、不进 CI，App 没装时自动退回 Unified（CI 装了 Unified）
+                .filter { it.id != ModelCatalog.ASR_EN_COHERE.id }.forEach {
                 assertTrue("CI 没有放好模型：${it.id}", app.models.isInstalled(it))
             }
         }
@@ -289,14 +291,18 @@ class OnDeviceTest {
             log("MT $from->$to (${System.currentTimeMillis() - t} ms, partial updates=$partials): $out")
             assertTrue("译文为空：$from->$to", out.isNotBlank())
             assertTrue("译文应逐字显示", partials > 0)
-            // D-010L：这三个方向（普通对话）由 VoxNexus 小模型翻（CI 放好了 mt-vnx 包，模拟器上是不用 AVX 的通用版本）
+            // D-010L：英→中、中→泰（普通对话）由 VoxNexus 小模型翻（CI 放好了 mt-vnx 包，模拟器上是不用 AVX 的通用版本）；
+            // D-022 起中→英退回混元（成人微调版把故宫等名胜翻坏）
             log("MT $from->$to 用的模型：${mt.lastModel}（VoxNexus 可用=${VnxBridge.available}）")
-            if (VnxBridge.available) assertTrue("应由 VoxNexus 翻：${mt.lastModel}", mt.lastModel?.let { it.contains("vnx", true) || it.contains("voxnexus", true) } == true)
+            val vnx = mt.lastModel?.let { it.contains("vnx", true) || it.contains("voxnexus", true) } == true
+            if (VnxBridge.available) assertEquals("$from->$to 是否由 VoxNexus 翻：${mt.lastModel}", from != Lang.ZH || to != Lang.EN, vnx)
+            // 12-22：普通句用原版快模型（成人口语微调版普通句会冒性话），文件名里没有 adult
+            if (VnxBridge.available && vnx) assertFalse("$from->$to 普通句应由原版快模型翻：${mt.lastModel}", mt.lastModel!!.contains("adult", true))
         }
 
         // CI 放的文件名是 model-mirror 原名（VoxNexus-MT-…），App 下载的是 mt-vnx-…，两种都认
         fun isVnx(m: String?) = m != null && (m.contains("vnx", true) || m.contains("voxnexus", true))
-        // D-021：成人口语微调版 VoxNexus——亲密模式开着时英→中成人句也交给它；中→英成人句仍走混元（盲测略差）
+        // D-021：成人口语微调版 VoxNexus——亲密模式开着时英→中成人句也交给它；中→英成人句走混元（D-022 起中→英整个方向都走混元）
         run {
             val ac = com.offlinetranslator.app.mt.AdultContext
             val m0 = ac.mode; val a0 = ac.always
@@ -307,13 +313,32 @@ class OnDeviceTest {
                 log("亲密模式 EN->ZH (${System.currentTimeMillis() - t} ms, ${mt.lastModel}): $en")
                 assertTrue(en.isNotBlank())
                 if (VnxBridge.available) assertTrue("亲密模式英→中应由 VoxNexus 翻：${mt.lastModel}", isVnx(mt.lastModel))
+                if (VnxBridge.available) assertTrue("亲密模式英→中成人句应由成人口语微调版翻：${mt.lastModel}", mt.lastModel!!.contains("adult", true))
                 t = System.currentTimeMillis()
                 val zh = mt.translate("爸爸，再深一点", Lang.ZH, Lang.EN) { }
                 log("亲密模式 ZH->EN (${System.currentTimeMillis() - t} ms, ${mt.lastModel}): $zh")
                 assertTrue(zh.isNotBlank())
-                assertFalse("亲密模式中→英成人句应仍用混元：${mt.lastModel}", isVnx(mt.lastModel))
+                assertFalse("亲密模式中→英成人句应用混元：${mt.lastModel}", isVnx(mt.lastModel))
             } finally {
                 ac.mode = m0; ac.always = a0; ac.reset()
+            }
+        }
+
+        // 用户 12-22“快模型可以在选项里自己选”：打开“翻译优先速度”后中→英也交给 VoxNexus；关掉恢复混元
+        run {
+            val p0 = app.settings.preferFastMt
+            try {
+                app.settings.preferFastMt = true
+                t = System.currentTimeMillis()
+                val fast = mt.translate("请问最近的地铁站在哪里？", Lang.ZH, Lang.EN) { }
+                log("优先速度 ZH->EN (${System.currentTimeMillis() - t} ms, ${mt.lastModel}): $fast")
+                assertTrue(fast.isNotBlank())
+                if (VnxBridge.available) assertTrue("打开优先速度后中→英应由 VoxNexus 翻：${mt.lastModel}", isVnx(mt.lastModel))
+                app.settings.preferFastMt = false
+                mt.translate("请问最近的地铁站在哪里？", Lang.ZH, Lang.EN) { }
+                assertFalse("关掉优先速度后中→英应回混元：${mt.lastModel}", isVnx(mt.lastModel))
+            } finally {
+                app.settings.preferFastMt = p0
             }
         }
 
@@ -456,7 +481,7 @@ class OnDeviceTest {
                 sc.onActivity { app.controller.toggle(Side.ME) }
                 Thread.sleep(6000)
                 val st = app.controller.state.value
-                log("MIC auto=$auto activeSide=${st.activeSide} autoListening=${st.autoListening} level=${st.level} notice=${st.notice}")
+                log("MIC auto=$auto activeSide=${st.activeSide} autoListening=${st.autoListening} level=${app.controller.level.value} notice=${st.notice}")
                 sc.onActivity { assertTrue(!it.isFinishing); app.controller.stopListening() }
                 Thread.sleep(1000)
             }

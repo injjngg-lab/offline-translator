@@ -18,7 +18,24 @@ object LastUsed {
 
     fun init(context: Context) {
         prefs = context.getSharedPreferences("last_used_models", Context.MODE_PRIVATE)
+        // 上次进程最后在做的原生步骤（闪退报告用）：先取出来，免得这次启动的预热把它盖掉
+        previousStep = get(STEP)?.let { (t, at) -> "$t（$at）" }
     }
+
+    /**
+     * 12-22 原生闪退（SIGSEGV）的系统报告里看不出崩在哪个模型：进原生库加载/识别前记一笔，下次打开的闪退报告里带上。
+     * [sync] = 立刻写盘（加载大模型前用；原生崩溃会直接杀进程，异步写可能来不及）。
+     */
+    fun step(text: String, sync: Boolean = false) {
+        val e = prefs?.edit()?.putString(STEP, text)?.putLong("$STEP.at", System.currentTimeMillis()) ?: return
+        if (sync) e.commit() else e.apply()
+    }
+
+    /** 上次进程最后记下的原生步骤；没有时为 null */
+    @Volatile var previousStep: String? = null
+        private set
+
+    private const val STEP = "native_step"
 
     fun save(key: String, text: String) {
         prefs?.edit()?.putString(key, text)?.putLong("$key.at", System.currentTimeMillis())?.apply()
