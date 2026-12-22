@@ -484,12 +484,15 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None):
 _TAG = re.compile(r"<\|[^|]*\|>")
 _JA_CHARS = "぀-ヿ㐀-䶿一-鿿ｦ-ﾟ々、。？！0-9"
 _JA_INNER_SPACE = re.compile(f"(?<=[{_JA_CHARS}])\\s+(?=[{_JA_CHARS}])")
+# 12-22 真机：HAAS 把单个英文字母（罩杯、字母代号）出成小写「私のdから」「gは2つ」→ 日语里孤立的单个小写字母改大写
+_JA_LONE_LOWER = re.compile(r"(?<![A-Za-z])[a-z](?![A-Za-z])")
 
 
 def cleanup(text, lang):
     t = _TAG.sub("", text).replace("<unk>", "").strip()
     if lang == "ja":
         t = _JA_INNER_SPACE.sub("", t)
+        t = _JA_LONE_LOWER.sub(lambda m: m.group(0).upper(), t)
     if lang == "ms" and t and t[0].islower():
         t = t[0].upper() + t[1:]
     letters = [c for c in t if c.isalpha()]
