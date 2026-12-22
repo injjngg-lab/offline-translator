@@ -24,66 +24,40 @@ jobs:
           flite -t "Excuse me, could you tell me where the nearest subway station is? I think I missed my stop and my phone battery is almost dead." -o /tmp/en.wav
           sox /tmp/en.wav -r 16000 -c 1 -b 16 en.wav
           lscpu | grep -iE "model name|flags" | head -3
-      - name: 加载识别（和 App 一样：先半秒静音预热，再英语、阿拉伯语、4 线程）
+      - name: 装工具
         run: |
-          pip install -q sherpa-onnx==2.0.4 numpy soundfile
-          python3 - <<'PY'
-          import time, numpy as np, soundfile as sf, sherpa_onnx as so
+          sudo apt-get install -y -qq gdb > /dev/null
+          pip install -q sherpa-onnx==2.0.4 numpy soundfile onnxruntime
+          pip index versions sherpa-onnx 2>/dev/null | head -2; pip show onnxruntime | head -2
+          cat > t.py <<'PY'
+          import sys, time, numpy as np, soundfile as sf, sherpa_onnx as so
+          lang, nt = sys.argv[1], int(sys.argv[2])
           a, sr = sf.read("en.wav", dtype="float32")
-          for lang in ("en", "ar"):
-              t = time.time()
-              r = so.OfflineRecognizer.from_cohere_transcribe(encoder="m/encoder.onnx", decoder="m/decoder.onnx", tokens="m/tokens.txt",
-                                                              num_threads=4, language=lang, use_punct=True, use_itn=True)
-              print(lang, "加载", round(time.time() - t, 1), "s", flush=True)
-              for name, x in (("静音半秒", np.zeros(8000, np.float32)), ("英语", a), ("25 秒", np.tile(a, 4)[:16000 * 25])):
-                  s = r.create_stream(); s.accept_waveform(16000, x); t = time.time(); r.decode_stream(s)
-                  print(lang, name, round(time.time() - t, 2), "s", repr(s.result.text[:120]), flush=True)
+          t = time.time()
+          r = so.OfflineRecognizer.from_cohere_transcribe(encoder="m/encoder.onnx", decoder="m/decoder.onnx", tokens="m/tokens.txt",
+                                                          num_threads=nt, language=lang, use_punct=True, use_itn=True)
+          print(lang, nt, "加载", round(time.time() - t, 1), "s", flush=True)
+          for name, x in (("静音半秒", np.zeros(8000, np.float32)), ("英语", a), ("25 秒", np.tile(a, 4)[:16000 * 25])):
+              s = r.create_stream(); s.accept_waveform(16000, x); t = time.time(); r.decode_stream(s)
+              print(lang, name, round(time.time() - t, 2), "s", repr(s.result.text[:120]), flush=True)
           PY
-  emu:
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 90
-    continue-on-error: true
-    steps:
-      - name: 有没有 KVM
-        run: ls -la /dev/kvm || echo "没有 /dev/kvm"
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '17' }
-      - uses: gradle/actions/setup-gradle@v4
-      - name: 启用 KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm || true
-      - run: ./scripts/fetch-deps.sh
-      - name: 编译 arm64 版
-        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest -Pabis=arm64-v8a
-      - name: 下载 Cohere + 英语录音
-        run: |
-          d=ci/models/asr-ar-cohere2; mkdir -p $d ci/testdata
-          for f in encoder.onnx encoder.onnx.data decoder.onnx decoder.onnx.data tokens.txt; do
-            curl -sSfL --retry 4 -o $d/$f "https://huggingface.co/sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8/resolve/main/$f"
-          done
-          touch $d/.done
-          sudo apt-get install -y -qq flite sox > /dev/null
-          flite -t "Excuse me, could you tell me where the nearest subway station is? I think I missed my stop and my phone battery is almost dead." -o /tmp/en.wav
-          sox /tmp/en.wav -r 16000 -c 1 -b 16 ci/testdata/en.wav
-      - name: arm64 模拟器
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: arm64-v8a
-          cores: 4
-          ram-size: 6144M
-          disk-size: 12G
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          disable-animations: true
-          script: ./tests/ci/run_cohere_device.sh
-      - uses: actions/upload-artifact@v4
+          cat > ort.py <<'PY'
+          import sys, onnxruntime as ort
+          o = ort.SessionOptions(); o.intra_op_num_threads = int(sys.argv[2])
+          if len(sys.argv) > 3: o.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
+          s = ort.InferenceSession(sys.argv[1], o, providers=["CPUExecutionProvider"])
+          print("ok", sys.argv[1:], [i.name for i in s.get_inputs()], flush=True)
+          PY
+      - name: sherpa 4 线程（App 同配置）+ gdb 栈
         if: always()
-        with:
-          name: cohere-arm-log
-          path: |
-            cohere-device.txt
-            cohere-logcat.txt
+        run: gdb -q -batch -ex run -ex bt -ex "info sharedlibrary onnx" --args python3 t.py en 4 2>&1 | grep -vE "^\[(New|Thread)" | tail -60
+      - name: sherpa 1 线程
+        if: always()
+        run: python3 t.py en 1 || echo "1 线程也崩 $?"
+      - name: onnxruntime 单独加载 encoder / decoder（最新版 ORT，看是不是 ORT 本身）
+        if: always()
+        run: |
+          for f in m/decoder.onnx m/encoder.onnx; do python3 ort.py $f 4 || echo "崩：$f 4 线程 $?"; python3 ort.py $f 1 noopt || echo "崩：$f 1 线程不优化 $?"; done
+      - name: 换 sherpa 最新版再试
+        if: always()
+        run: pip install -q -U sherpa-onnx && pip show sherpa-onnx | head -2 && (python3 t.py en 4 || echo "最新版也崩 $?")
