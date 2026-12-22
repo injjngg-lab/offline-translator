@@ -229,6 +229,17 @@
 
 ---
 
+## D-004E 2026-12-22 · 英语吵时/高质量档识别换 Cohere 2.0 Nano（2B 在手机上崩之后）（专项提升英语识别与翻译 / claude/project-thread-cqnfm0）
+- 用户原话：12-22 09:39 “cohere没有办法在手机上跑吗”；09:40 “可以换成新的计算库试试”；09:41 “那安静快速档还是用目前的”，对“吵时英语换 Nano”回“可以”。
+- 背景：0.1.0-8078e25 真机闪退。cohere-arm.yml 在 arm64 上复现：2B 包（sakurasui）的 MatMulNBits 4 位权重在 ORT 1.28.2（sherpa 2.0.4 自带）预打包时崩（sqnbitgemm_neon），x86 不崩；改 int8 动态量化仍崩；Nano 包（Sporer）正常，25 秒录音 0.7 秒。紧急修复线 PR #80/#82 关掉英语/阿拉伯语 2B。
+- 交付物：①App 英语吵时（<30 dB）和高质量档用 Nano（ModelCatalog.ASR_EN_COHERE_NANO，noisyEnPack Nano→Unified→SenseVoice），安静仍 VoxNexus；Nano 进 CI 清单、模拟器盘 16G；app_chain 镜像。②整链路 d004e-nano（quiet_sweep）定门槛、比识别/COMET/进成人/误判。③新计算库（ORT 1.32）能否让 2B 在 arm64 跑：cohere-arm 第 6 次（关预打包 / sherpa 源码配 ORT 1.32）。
+- 通过条件：真人外放、嘈杂比 d002e-final（Unified 23.9/36.9）低、安静不升；普通误判 0；模拟器 PerfBenchmark asr_en_noisy_first_ms 不明显变慢；arm64 已验证加载识别。
+- 必须过的门禁：G-unit、G-mirror、G-apk、G-speech-e2e、G-device。
+- 证据：（待 d004e-nano、PR CI）
+- 用户验收：待反馈
+
+---
+
 ## D-003E 2026-12-22 · 英语专项第三轮：吵时和高质量档英语识别换 Cohere Transcribe 2.0（和阿拉伯语同一份模型）（专项提升英语识别与翻译 / claude/project-thread-cqnfm0）
 - 用户原话：12-20 “给我去调查，研究，想办法提升英语，尤其快速档”；12-21 16:10 “差距太大，可以牺牲一些速度，但快速档还是尽量快且准”；16:01 “中英之间是重中之重”；16:25–16:26 “抗噪音环境不能仅作近距离…公交车，火车站，地铁，机场，餐厅，商场”。
 - 理解：hims 真人 1000 句 Cohere 2.0 13.9/20.6/32.9 vs Unified 15.8/27.9/41.3，实时率 0.219 vs 0.168（只慢约 3 成）→ 差距大、代价小，按 3b 标准档吵时也换。模型阿拉伯语已在用，同一份文件按语言传 language，装过阿拉伯语的不用再下。
