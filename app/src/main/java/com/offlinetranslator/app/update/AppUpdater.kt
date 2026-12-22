@@ -57,6 +57,10 @@ object AppUpdater {
     var dialogVisible by mutableStateOf(false)
         private set
 
+    /** 最近一次查到的服务器上最新版（“已是最新版”里显示，方便核对） */
+    var lastRemote: UpdateInfo? = null
+        private set
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var job: Job? = null
     /** 用户点了“现在更新”：下完直接调起安装页 */
@@ -93,6 +97,8 @@ object AppUpdater {
     /** 打开 App 时调用：开着自动检查、离上次检查够久、有网，才后台查一次；有新版才弹窗 */
     fun autoCheck(c: Context, models: ModelManager) {
         val ctx = c.applicationContext
+        // 正在下载、已下好等安装时不重查，免得把进度冲掉
+        if (state is UpdateState.Downloading || state is UpdateState.Ready || state is UpdateState.NeedPermission) return
         val p = prefs(ctx)
         val now = System.currentTimeMillis()
         if (!UpdateRules.autoCheckAllowed(installedCode(ctx), p.getLong("lastCheck", 0L), now, autoCheckEnabled(ctx))) return
@@ -110,6 +116,7 @@ object AppUpdater {
                 val info = fetchInfo(models)
                 prefs(ctx).edit().putLong("lastCheck", System.currentTimeMillis()).apply()
                 val newer = UpdateRules.isNewer(info, installedCode(ctx), UpdateRules.shaOf(installedName(ctx)))
+                lastRemote = info
                 if (!newer) {
                     state = if (manual) UpdateState.UpToDate else UpdateState.Idle
                     return@launch
@@ -127,8 +134,12 @@ object AppUpdater {
 
     private fun fetchInfo(models: ModelManager): UpdateInfo {
         var last: Exception? = null
-        // 用户设了 GitHub 加速前缀就先走加速，失败再直连
-        for (url in models.candidateUrls(RELEASE_BASE + "update.json")) {
+        // 版本说明很小：先直连 GitHub（加速镜像可能缓存旧文件，导致明明有新版却说已是最新），失败再走加速前缀；
+        // 带时间戳参数，绕开沿途缓存
+        val direct = RELEASE_BASE + "update.json"
+        val urls = (listOf(direct) + models.candidateUrls(direct)).distinct()
+        for (base in urls) {
+            val url = base + "?t=" + System.currentTimeMillis()
             try {
                 http.newCall(Request.Builder().url(url).header("Cache-Control", "no-cache").build()).execute().use { r ->
                     if (!r.isSuccessful) throw com.offlinetranslator.app.model.HttpStatusException(r.code)
@@ -217,7 +228,9 @@ object AppUpdater {
     }
 
     /** 回到 App 时：刚从“安装未知应用”设置回来、已经允许了，就接着装 */
-    fun onResume(c: Context) {
+    fun onResume(c: Context, models: ModelManager? = null) {
+        // 每次回到 App 都看一下（有节流）：安卓常常不重新创建页面，只在冷启动时查会漏掉新版
+        if (models != null) autoCheck(c, models)
         val s = state
         if (s is UpdateState.NeedPermission && c.packageManager.canRequestPackageInstalls()) {
             dialogVisible = true
