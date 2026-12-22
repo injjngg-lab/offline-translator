@@ -26,7 +26,13 @@
   2. Cohere 在 App 里从没在任何真机或模拟器跑过（2.2 GB 不进 CI）；云端 x86 用同版 sherpa-onnx 2.0.4 加载并解静音（en/ar）不崩，arm64 上另开工作流验证后再决定是否换回（开关 ModelCatalog.EN_USE_COHERE）。
   3. 阿拉伯语不变（仍 Cohere）。
 - 必须过的门禁：G-unit、G-apk（check_gates.py）。
-- 证据：见下方补充。
+- 证据：PR #80 合入主开发分支 8fd1a38，「打包与测试」run 50983831454 全部 success（https://github.com/injjngg-lab/offline-translator/actions/runs/50983831454）：
+  - G-unit：编译安装包 + 单元测试 → 通过（ModelCatalogTest 英语回到 Unified、Cohere 不进英语下载清单）。
+  - G-model：真实模型测试 → 通过。G-device：安卓模拟器测试 → 通过。
+  - G-apk：apk-latest 发布说明“提交 8fd1a38，2026-12-22 06:12 UTC” = 本次合并提交 → 通过。
+  - G-mtscale / G-lang：回退到 270122d 已测过的英语识别组合，不重跑。
+  - 用户补充（05:19）：“下载完模型点击对话”时崩 = 进对话页预加载 Cohere 的时刻。英语线在 x86 模拟器（API 34）里让 App 真加载 Cohere（en/ar）没崩，所以 arm64 上的根因仍未证实。
+  - 因 Actions 排队，PR 只等到门禁清单通过就合入（打包流程编译+单测过了才覆盖 apk-latest），模拟器测试在主分支跑完补证。
 - 待真机确认：装新包后打开 App、进对话页、英语说几句（含嘈杂处），不再闪退；设置→版本显示新提交号；模型管理→诊断里英语识别显示 Parakeet Unified 或 VoxNexus。
 - 追加（同日，英语线提醒“用户可能刚重装、Cohere 未必下载完”）：闪退报告加“上次退出前最后的原生步骤”——加载识别/语种判断/朗读/说话检测模型前立刻写盘记一笔、每次识别记一笔（diag/LastUsed.step），下次打开的闪退报告里带上，下次再崩能直接看出是哪个模型。
 - 卡点与续做位置：崩溃线程没在调用栈片段里（系统墓碑只摘出可读字符串），没法 100% 确认就是 Cohere；新包仍闪退就再查其他原生路径。
