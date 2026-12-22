@@ -171,11 +171,13 @@ cand("funasr-nano", ["zh", "ja"], "funasr_nano", "k2:sherpa-onnx-funasr-nano-int
 # Cohere Transcribe（2B，FastConformer 编码 + Transformer 解码，14 语含中英日韩越，Apache-2.0，sherpa 2.0.4 自带接口）
 # 12-21 模型排查线（PR #66）：Cohere Transcribe 2.0（12-07，2B）/2.0 Nano（450M），阿拉伯语测过，中英日韩越没测；
 # 用 sherpa 2.0.4 能读的 v1 接口包（阿拉伯语线同款）。慢，只当高质量档/吵时候选；长段可能截断（阿拉伯线 CohereCap）
+# 权重在外置 .onnx.data 里，文件名要原样下（run 50857303134 漏了 inc，没下成）
 _C2L = ["en", "zh", "ja", "ko", "vi"]
+COH_INC = [r"^(encoder|decoder)[^/]*\.onnx(\.data)?$", r"tokens\.txt$"]
 cand("cohere2", _C2L, "cohere", "hf:sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8", {l: l for l in _C2L},
-     "Cohere Transcribe 2.0（2B int8，sakurasui v1 接口包，Apache-2.0）")
+     "Cohere Transcribe 2.0（2B int8，sakurasui v1 接口包，Apache-2.0）", inc=COH_INC)
 cand("cohere2-nano", _C2L, "cohere", "hf:Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8", {l: l for l in _C2L},
-     "Cohere Transcribe 2.0 Nano（450M int8，Sporer v1 接口包）")
+     "Cohere Transcribe 2.0 Nano（450M int8，Sporer v1 接口包）", inc=COH_INC)
 cand("cohere14", ["en", "zh", "ja", "ko", "vi"], "cohere", "k2:sherpa-onnx-cohere-transcribe-14-lang-int8-2026-04-01",
      {"en": "en", "zh": "zh", "ja": "ja", "ko": "ko", "vi": "vi"}, "Cohere Transcribe 03-2026 int8（2B，14 语，2.6 GB）")
 # D-009L（12-17 17:41 用户问“large-v3 适合这个项目的版本有吗”）：完整 large-v3（1.55B、32 层解码）手机上太慢不测；
