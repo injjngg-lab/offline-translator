@@ -71,5 +71,5 @@ object UpdateRules {
 
     fun sizeMb(bytes: Long): String = if (bytes <= 0) "?" else String.format(java.util.Locale.ROOT, "%.0f", bytes / 1048576.0)
 
-    const val AUTO_INTERVAL_MS = 6L * 3600 * 1000
+    const val AUTO_INTERVAL_MS = 30L * 60 * 1000
 }

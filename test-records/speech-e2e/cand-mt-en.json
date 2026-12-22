@@ -1,39 +1,22 @@
 {
  "gold": {
-  "comet": 88.69,
+  "comet": 88.73,
   "n": 200
  },
- "pk-unified-en": {
+ "cohere2-en": {
   "clean": {
-   "comet": 85.55,
-   "chrf": 36.2,
+   "comet": 86.74,
+   "chrf": 37.9,
    "n": 200
   },
   "phone": {
-   "comet": 79.67,
-   "chrf": 31.8,
+   "comet": 83.88,
+   "chrf": 36.1,
    "n": 200
   },
   "noisy": {
-   "comet": 70.94,
-   "chrf": 25.8,
-   "n": 200
-  }
- },
- "voxnexus-en": {
-  "clean": {
-   "comet": 83.37,
-   "chrf": 34.0,
-   "n": 200
-  },
-  "phone": {
-   "comet": 74.07,
-   "chrf": 26.1,
-   "n": 200
-  },
-  "noisy": {
-   "comet": 65.86,
-   "chrf": 23.2,
+   "comet": 81.2,
+   "chrf": 32.3,
    "n": 200
   }
  }
