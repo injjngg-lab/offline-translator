@@ -213,7 +213,7 @@ object ModelCatalog {
      */
     private const val HF_COHERE2 = "https://huggingface.co/sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8/resolve/main/"
     val ASR_AR_COHERE = ModelPack(
-        "asr-ar-cohere2", trKey("语音识别：阿拉伯语 / 英语抗噪（Cohere Transcribe 2.0）"), 2150,
+        "asr-ar-cohere2", trKey("语音识别：阿拉伯语（Cohere Transcribe 2.0）"), 2150,
         listOf("encoder.onnx", "encoder.onnx.data", "decoder.onnx", "decoder.onnx.data", "tokens.txt")
             .map { RemoteFile(HF_COHERE2 + it, false, it) },
         noteZh = trKey("模型许可 Apache-2.0（CohereLabs/cohere-transcribe-2.0，sherpa 格式由 sakurasui 转换）"),
@@ -296,11 +296,16 @@ object ModelCatalog {
     }
 
     /** 英语标准档很吵时用的模型：Cohere 2.0 装好了就用它（D-002E），其次旧版下载过的 Parakeet Unified，否则 SenseVoice 兜底 */
+    // 12-22 紧急回退：0.1.0-8078e25 真机（骁龙 arm64）原生崩溃（libonnxruntime SIGSEGV），Cohere 2.0 在 App 里从没在任何真机/模拟器跑过
+    // （2.2 GB 不进 CI），英语先退回已在真机用过的 Parakeet Unified；Cohere 在 arm64 上验证过再换回（见 [EN_USE_COHERE]）
     fun noisyEnPack(installed: (ModelPack) -> Boolean): ModelPack = when {
-        installed(ASR_EN_COHERE) -> ASR_EN_COHERE
+        EN_USE_COHERE && installed(ASR_EN_COHERE) -> ASR_EN_COHERE
         installed(ASR_EN_UNIFIED) -> ASR_EN_UNIFIED
         else -> ASR_SENSEVOICE
     }
+
+    /** 英语是否用 Cohere 2.0（抗噪 / 高质量档）。12-22 真机闪退后先关，arm64 验证过再开 */
+    const val EN_USE_COHERE = false
 
     /** 这种语言安静时改用的识别模型；没有就 null */
     fun quietAsrPackFor(lang: Lang): ModelPack? = if (lang == Lang.LO) ASR_LO_QUIET else null
@@ -580,7 +585,7 @@ object ModelCatalog {
         }
         QualityTier.HIGH -> when (lang) {
             Lang.ZH -> ASR_KO_QWEN3
-            Lang.EN -> ASR_EN_COHERE
+            Lang.EN -> if (EN_USE_COHERE) ASR_EN_COHERE else ASR_EN_UNIFIED
             Lang.JA -> ASR_JA_HAAS15
             Lang.KO -> ASR_SENSEVOICE
             Lang.VI -> ASR_VI
@@ -600,7 +605,7 @@ object ModelCatalog {
     fun asrPacksFor(langs: Collection<Lang>, tier: QualityTier): List<ModelPack> {
         val list = linkedSetOf<ModelPack>()
         langs.forEach { list += asrPackFor(it, tier); quietAsrPackFor(it)?.let { q -> list += q } }
-        if (Lang.EN in langs) list += ASR_EN_COHERE   // 标准档吵时 / 高质量档都用它（D-002E，原 Parakeet Unified）
+        if (Lang.EN in langs) list += if (EN_USE_COHERE) ASR_EN_COHERE else ASR_EN_UNIFIED   // 标准档吵时 / 高质量档都用它（D-002E，原 Parakeet Unified）
         if (langs.any { it in SENSEVOICE_LANGS }) list += ASR_SENSEVOICE
         if (langs.any { it in WHISPER_LID_LANGS } || needsWhisperAssist(langs)) list += LID_WHISPER
         return list.toList()

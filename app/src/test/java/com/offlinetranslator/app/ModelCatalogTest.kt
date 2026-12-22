@@ -59,18 +59,18 @@ class ModelCatalogTest {
         assertEquals(ModelCatalog.ASR_KO_QWEN3, ModelCatalog.asrPackFor(Lang.ZH, h))
         assertEquals(25.0, ModelCatalog.ZH_HIGH_QUIET_SNR_DB, 0.0)
         assertEquals(22.0, ModelCatalog.QUIET_SNR_DB, 0.0)   // D-012L 老挝安静门槛，和 app_chain.QUIET_SNR_DB 一致
-        // D-002E：英语高质量档、标准档吵时都用 Cohere 2.0（和阿拉伯语同一份文件，按语言传 language）；Unified 只作兜底
-        assertEquals(ModelCatalog.ASR_EN_COHERE, ModelCatalog.asrPackFor(Lang.EN, h))
+        // 12-22 紧急回退：Cohere 2.0 在 8078e25 真机原生闪退后英语先退回 Parakeet Unified（EN_USE_COHERE=false）；Cohere 只留给阿拉伯语
+        assertFalse(ModelCatalog.EN_USE_COHERE)
+        assertEquals(ModelCatalog.ASR_EN_UNIFIED, ModelCatalog.asrPackFor(Lang.EN, h))
         assertEquals(ModelCatalog.ASR_AR_COHERE.id, ModelCatalog.ASR_EN_COHERE.id)
         assertEquals(ModelCatalog.AsrKind.NEMO_TRANSDUCER, ModelCatalog.asrKind(ModelCatalog.ASR_EN_UNIFIED))
         assertEquals(ModelCatalog.RELEASE_MIRROR_BASE + "sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8.tar.bz2",
             ModelCatalog.ASR_EN_UNIFIED.files.single().url)
         assertTrue(ModelCatalog.ASR_EN_UNIFIED.files.single().archive)
-        assertTrue("标准档英语也要下载抗噪模型", ModelCatalog.asrPacksFor(listOf(Lang.EN), QualityTier.STANDARD).contains(ModelCatalog.ASR_EN_COHERE))
-        assertFalse("Unified 不再默认下载", ModelCatalog.asrPacksFor(listOf(Lang.EN), QualityTier.STANDARD).contains(ModelCatalog.ASR_EN_UNIFIED))
-        assertEquals(ModelCatalog.ASR_EN_COHERE, ModelCatalog.noisyEnPack { true })
-        assertEquals(ModelCatalog.ASR_EN_UNIFIED, ModelCatalog.noisyEnPack { it != ModelCatalog.ASR_EN_COHERE })
-        assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.noisyEnPack { it != ModelCatalog.ASR_EN_COHERE && it != ModelCatalog.ASR_EN_UNIFIED })
+        assertTrue("标准档英语也要下载抗噪模型", ModelCatalog.asrPacksFor(listOf(Lang.EN), QualityTier.STANDARD).contains(ModelCatalog.ASR_EN_UNIFIED))
+        assertFalse("英语不再要 Cohere", ModelCatalog.asrPacksFor(listOf(Lang.EN), QualityTier.STANDARD).contains(ModelCatalog.ASR_EN_COHERE))
+        assertEquals("装了 Cohere 也不给英语用", ModelCatalog.ASR_EN_UNIFIED, ModelCatalog.noisyEnPack { true })
+        assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.noisyEnPack { it != ModelCatalog.ASR_EN_UNIFIED })
         assertTrue("旧的 v2 包要进清理名单", ModelCatalog.OBSOLETE_PACK_IDS.contains(ModelCatalog.ASR_EN_PARAKEET_06B.id))
         assertEquals("日语两档都用 HAAS v1.5", ModelCatalog.ASR_JA_HAAS15, ModelCatalog.asrPackFor(Lang.JA, h))
         // D-013L：HAAS v1.5 从 model-mirror 下载、128 维特征、旧 v1.0 进清理名单
