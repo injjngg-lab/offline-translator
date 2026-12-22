@@ -164,7 +164,8 @@ class NewWords private constructor(val version: Int, private val entries: List<E
             })
         }
 
-        private fun ci(p: String) = Regex("(?iu)$p")
+        // (?U)：\\b、\\w 按 Unicode 算，和 Python re 一致（越南语带声调字母在 Java 默认算非单词字符，审校加的 \\b 条件会判反）
+        private fun ci(p: String) = Regex("(?iuU)$p")
 
         fun parse(json: String): NewWords {
             val root = JSONObject(json)

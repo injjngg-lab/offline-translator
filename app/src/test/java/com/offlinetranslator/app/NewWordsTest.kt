@@ -94,7 +94,9 @@ class NewWordsTest {
         assertTrue(q, !q.contains("参考下面的翻译"))
         // 用户真机 12-22 两次报“tuanbowl 团播没译出来”：识别写成拼音/英文样子也要纠回团播并给术语
         assertEquals("我昨晚看团播看到两点", nw.fixAsr("我昨晚看tuanbowl看到两点", Lang.ZH))
-        assertTrue(nw.lookup("I watched a tuan bowl last night", Lang.EN, Lang.ZH).contains("tuan bowl" to "团播"))
+        // 英语听成 tuan bowl：先按识别纠错换成 tuanbo，再给术语（字幕组核验后 tuan bowl 从写法挪进纠错写法）
+        val fixed = nw.fixAsr("I watched a tuan bowl last night", Lang.EN)
+        assertTrue(fixed, nw.lookup(fixed, Lang.EN, Lang.ZH).any { it.second == "团播" })
     }
 
     @Test
