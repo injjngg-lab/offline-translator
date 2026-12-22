@@ -5,18 +5,18 @@
  },
  "pk110m-ft-r2-en": {
   "clean": {
-   "comet": 83.96,
-   "chrf": 33.4,
+   "comet": 84.63,
+   "chrf": 34.4,
    "n": 200
   },
   "phone": {
-   "comet": 74.25,
-   "chrf": 26.6,
+   "comet": 75.41,
+   "chrf": 27.6,
    "n": 200
   },
   "noisy": {
-   "comet": 67.57,
-   "chrf": 21.6,
+   "comet": 67.53,
+   "chrf": 22.6,
    "n": 200
   }
  }

@@ -4,7 +4,7 @@
 
 | 候选 | clean COMET（chrF） | phone COMET（chrF） | noisy COMET（chrF） | 句数 |
 |---|---|---|---|---|
-| pk110m-ft-r2-en | 84.0（33.4） | 74.2（26.6） | 67.6（21.6） | 200 |
+| pk110m-ft-r2-en | 84.6（34.4） | 75.4（27.6） | 67.5（22.6） | 200 |
 
 <details><summary>示例（干净录音前 4 句）</summary>
 
