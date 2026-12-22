@@ -819,5 +819,7 @@
  "工作商务": "Work & business",
  "约会交友": "Dating",
  "酒吧夜生活": "Bars & nightlife",
- "亲密": "Intimate"
+ "亲密": "Intimate",
+ "（排队的 %d 段并在一起）": " (%d queued parts merged)",
+ "，翻了 %d/%d 段": ", translated %d/%d parts"
 }

@@ -31,6 +31,19 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         fun openSecondsFor(from: Lang): Int = if (from == Lang.ZH || from == Lang.VI || from == Lang.EN) SHORT_OPEN_SECONDS else MAX_OPEN_SECONDS
         /** 一起重新识别时，段与段之间垫多少静音（采样）：0.2 秒 */
         const val GAP_SAMPLES = SAMPLE_RATE / 5
+
+        /**
+         * 排着队的两段话并成一段一起处理（D-018L，ConversationController.coalesce）：中间垫 [GAP_SAMPLES] 安静；
+         * 并起来超过这种语言的整轮窗口就不并（返回 null），免得一段太长、首字变慢。
+         */
+        fun joinQueued(a: FloatArray, b: FloatArray, from: Lang): FloatArray? {
+            val n = a.size + GAP_SAMPLES + b.size
+            if (n > openSecondsFor(from) * SAMPLE_RATE) return null
+            val out = FloatArray(n)
+            a.copyInto(out)
+            b.copyInto(out, a.size + GAP_SAMPLES)
+            return out
+        }
         /** 定稿部分带给翻译的“上文”最多多少个字（英文等按 3 个字母算 1），只留结尾 */
         const val CONTEXT_UNITS = 60
 

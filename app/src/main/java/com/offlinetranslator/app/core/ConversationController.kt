@@ -185,10 +185,11 @@ class ConversationController(context: Context, val settings: Settings, val model
         val byStop: Boolean = false,
         /** 按住说话松手后多录了多久（耗时行显示） */
         val stopTailMs: Long = 0L,
-    ) {
-        /** 排进队列的时刻（说话检测判断这句说完的时刻），算“每句耗时”用 */
-        val queuedAt: Long = System.nanoTime()
-    }
+        /** 排进队列的时刻（说话检测判断这句说完的时刻），算“每句耗时”用；几段并成一段时是第一段的 */
+        val queuedAt: Long = System.nanoTime(),
+        /** 几段排着队的话并成这一段一起处理（D-018L），耗时行显示 */
+        val parts: Int = 1,
+    )
 
     /** 手动结束方式下的一轮录音：说话检测切出来的各段先攒着，结束时一起处理 */
     private class ManualTake(val side: Side?, val session: Long) {
@@ -310,7 +311,20 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     init {
         scope.launch {
-            for (s in segments) {
+            // 从队列里取出来、但并不进上一段的那一段，下一圈先处理它
+            var carry: Segment? = null
+            while (true) {
+                var s = carry ?: segments.receiveCatching().getOrNull() ?: break
+                carry = null
+                // D-018L：同一个人连着说、已经排着队的几段并成一段处理——整轮只识别一次、只翻一次。
+                // 原来每段各自把整轮重识别、重翻一遍，处理一段比说一段还慢时越说越落后（用户 12-22 真机“衔接太慢”）
+                while (true) {
+                    val n = segments.tryReceive().getOrNull() ?: break
+                    val c = coalesce(s, n)
+                    if (c == null) { carry = n; break }
+                    queued.decrementAndGet()
+                    s = c
+                }
                 // 先标记“正在处理”再减排队数，中间不留“既没排队也没在处理”的空档
                 // （和 startEarlyMt 用同一把锁：提前翻译要么在这之前登记好、由这一句接手，要么看到正在处理就不做）
                 synchronized(specLock) { processingId = s.id }
@@ -1020,6 +1034,21 @@ class ConversationController(context: Context, val settings: Settings, val model
         if (segments.trySend(Segment(id, side, samples, more, duringTts = tts, byStop = byStop, stopTailMs = stopTailMs)).isFailure) queued.decrementAndGet()
     }
 
+    /**
+     * 排着队的下一段 [b] 能并进 [a] 一起处理时返回并好的一段（D-018L），不能并返回 null。
+     * 只并同一方（按钮/轮流模式知道是谁说的）、都不是手动结束的多块录音、[a] 不是松手交出的最后半句（之后是新的一轮）；
+     * 并起来不超过这种语言的整轮窗口（TurnWindow.openSecondsFor），免得一段太长、首字变慢。
+     * 两段中间垫一小段安静（和整轮重识别拼段一样），被并掉的那段的“识别中”气泡去掉。
+     */
+    private fun coalesce(a: Segment, b: Segment): Segment? {
+        val side = a.side ?: return null
+        if (b.side != side || a.more.isNotEmpty() || b.more.isNotEmpty() || a.byStop) return null
+        val out = TurnWindow.joinQueued(a.samples, b.samples, langOf(side)) ?: return null
+        removeMessage(b.id)
+        return Segment(a.id, side, out, duringTts = a.duringTts || b.duringTts, byStop = b.byStop, stopTailMs = b.stopTailMs,
+            queuedAt = a.queuedAt, parts = a.parts + b.parts)
+    }
+
     /** 手动结束方式的收音回调：先攒着；录得太久就自动结束，免得占满内存 */
     private fun onManualSegment(take: ManualTake, samples: FloatArray) {
         val total = take.add(samples)
@@ -1456,6 +1485,9 @@ class ConversationController(context: Context, val settings: Settings, val model
         @Volatile var load = 0L
         @Volatile var judge = 0L
         @Volatile var taken = false
+        /** 这一轮未定稿部分分了几段、这次真翻了几段（其余沿用上次译文；整轮重识别改了前面段的字就要重翻），D-018L */
+        @Volatile var pieces = 0
+        @Volatile var fresh = 0
     }
 
     /**
@@ -1465,13 +1497,14 @@ class ConversationController(context: Context, val settings: Settings, val model
     private fun timingLine(
         queued: Long, start: Long, asr: Long, mt: Long, first: Long, done: Long, model: String?,
         earlyAsr: Boolean = false, earlyMt: Boolean = false, byStop: Boolean = false, stopTailMs: Long = 0L,
-        waits: MtWaits? = null,
+        waits: MtWaits? = null, merged: Int = 1,
     ): String {
         fun sec(a: Long, b: Long) = "%.1fs".format((b - a) / 1e9)
         // 松手/点停结束的那句没有等停顿（用户 12-22 看到“停顿判断 0.8s”问为什么还要等）
         val parts = mutableListOf(if (byStop) tr("按键结束 %.1fs").format(stopTailMs / 1000.0) else tr("停顿判断 %.1fs").format(settings.silenceSeconds))
         if (start - queued > 100_000_000L) parts += tr("排队 ") + sec(queued, start)
-        parts += tr("识别 ") + sec(start, asr) + (if (earlyAsr) tr("（停顿时已提前识别）") else "")
+        parts += tr("识别 ") + sec(start, asr) + (if (earlyAsr) tr("（停顿时已提前识别）") else "") +
+            (if (merged > 1) tr("（排队的 %d 段并在一起）").format(merged) else "")
         // D-005H：首字里混着的等待（等上一句让出模型、等加载、判断语境），≥0.1 秒的写出来，一眼看出慢在哪
         val w = waits?.takeIf { it.taken }
         val waitText = if (w == null) "" else listOfNotNull(
@@ -1480,7 +1513,8 @@ class ConversationController(context: Context, val settings: Settings, val model
             (tr("判断语境 ") + sec(0, w.judge)).takeIf { w.judge >= 100_000_000L },
         ).joinToString(tr("、"))
         val head = if (first > 0) tr("，首字 ") + sec(mt, first) + (if (waitText.isNotEmpty()) tr("：其中") + waitText else "") else ""
-        parts += tr("翻译 ") + sec(mt, done) + "（" + (model ?: "?") + head + "）" + (if (earlyMt) tr("（停顿时已提前翻译）") else "")
+        val pieceText = w?.takeIf { it.pieces > 1 }?.let { tr("，翻了 %d/%d 段").format(it.fresh, it.pieces) } ?: ""
+        parts += tr("翻译 ") + sec(mt, done) + "（" + (model ?: "?") + head + pieceText + "）" + (if (earlyMt) tr("（停顿时已提前翻译）") else "")
         return parts.joinToString(" · ")
     }
     private fun other(side: Side) = if (side == Side.ME) Side.PARTNER else Side.ME
@@ -1715,7 +1749,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             if (seg.more.isEmpty()) synchronized(holdLock) { turns[id] = turn }
             val timing = if (settings.showTiming) {
                 timingLine(seg.queuedAt, tStart, tAsr, tMt, tFirst, System.nanoTime(), if (viaOnline) tr("联网") else offline.lastModel, earlyUsed, earlyMtUsed, byStop = seg.byStop, stopTailMs = seg.stopTailMs,
-                    waits = waits.takeIf { !viaOnline && !earlyMtUsed })
+                    waits = waits.takeIf { !viaOnline && !earlyMtUsed }, merged = seg.parts)
             } else null
             updateMessage(id) { it.copy(translation = fullTranslation, status = MsgStatus.DONE, online = viaOnline, timing = timing, draft = false) }
             // 译文里原样留着的外语词（如“すみません”）后台查词义，界面显示成“すみません（对不起）”（D-006H）
@@ -1798,10 +1832,12 @@ class ConversationController(context: Context, val settings: Settings, val model
                                         waits: MtWaits? = null): String {
         fun joined(parts: List<String>) = parts.fold("") { acc, t -> TurnWindow.joinTranslation(acc, t, to) }
         val outs = ArrayList<String>()
+        waits?.pieces = pieces.size
         for (i in pieces.indices) {
             val piece = pieces[i]
             val ctx = turn.contextFor(pieces, i)
             val hit = turn.cached(piece, ctx)
+            if (hit == null && waits != null) waits.fresh++
             val t = hit ?: run {
                 val hist = if (ctx.size >= TurnWindow.CONTEXT_PIECES) emptyList() else history()
                 offline.translateStreaming(piece, from, to, hist, lead = ctx.joinToString("\n").ifEmpty { null }) { p ->

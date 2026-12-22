@@ -127,6 +127,22 @@ class TurnWindowTest {
         assertEquals(listOf("我们今天去公园", "然后吃饭"), early)
     }
 
+    @Test
+    fun joinQueuedSegments() {
+        // D-018L：排着队的两段并成一段，中间垫一小段安静；超过整轮窗口就不并
+        val sr = TurnWindow.SAMPLE_RATE
+        val a = FloatArray(3 * sr) { 0.5f }
+        val b = FloatArray(2 * sr) { -0.5f }
+        val j = TurnWindow.joinQueued(a, b, Lang.ZH)!!
+        assertEquals(a.size + TurnWindow.GAP_SAMPLES + b.size, j.size)
+        assertEquals(0.5f, j[a.size - 1], 0f)
+        assertEquals(0f, j[a.size], 0f)
+        assertEquals(-0.5f, j[a.size + TurnWindow.GAP_SAMPLES], 0f)
+        assertEquals(null, TurnWindow.joinQueued(FloatArray(6 * sr), FloatArray(4 * sr), Lang.ZH))
+        // 日语窗口 20 秒，同样长度能并
+        assertEquals(true, TurnWindow.joinQueued(FloatArray(6 * sr), FloatArray(4 * sr), Lang.JA) != null)
+    }
+
     /** D-016/D-017L 提速：中文/越南语/英语未定稿窗口 10 秒，其他语言 20 秒（和 longform_bench.open_seconds 同） */
     @Test
     fun openWindowPerLanguage() {

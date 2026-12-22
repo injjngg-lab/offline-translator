@@ -819,5 +819,7 @@
  "工作商务": "Công việc, kinh doanh",
  "约会交友": "Hẹn hò, kết bạn",
  "酒吧夜生活": "Quán bar, về đêm",
- "亲密": "Thân mật"
+ "亲密": "Thân mật",
+ "（排队的 %d 段并在一起）": " (gộp %d đoạn đang chờ)",
+ "，翻了 %d/%d 段": ", dịch %d/%d đoạn"
 }

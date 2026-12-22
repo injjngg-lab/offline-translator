@@ -400,11 +400,12 @@ def _make_vad(vad_model, silence):
     return so.VoiceActivityDetector(cfg, buffer_size_in_seconds=180)
 
 
-def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None):
+def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, times=None):
     """返回 App 会交给识别的各段录音。说话检测给出的段短于 0.25 秒的丢掉；每段往前补最多 1 秒（不早于上一段结束；
     本身短于 0.4 秒的不补）。录音结束时还没说完的半句也交出去（长于 0.5 秒）。
     D-007H 长段先切（AudioCapture）：这句已连说满 3 秒时，提前那路（停顿 0.5 秒）一切就正式交出一段，
-    正式那路之后切出的整段去掉已交出的部分。"""
+    正式那路之后切出的整段去掉已交出的部分。
+    times：给一个空列表时，按顺序填上每段交出的时刻（秒，录音时间轴），排队模拟用（D-018L）。"""
     if long_cut is None:
         long_cut = LONG_TURN_CUT
     vad = _make_vad(vad_model, silence)
@@ -460,11 +461,17 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None):
         if ev is not None:
             ev.accept_waveform(w)
         detected = vad.is_speech_detected()
+        n0 = len(segs)
         take(SR // 4, detected)
         if ev is not None:
             take_early(detected)
+        if times is not None:
+            times.extend([(i + 512) / SR] * (len(segs) - n0))
     vad.flush()
+    n0 = len(segs)
     take(SR // 2)
+    if times is not None:
+        times.extend([len(x) / SR] * (len(segs) - n0))
     return segs
 
 
