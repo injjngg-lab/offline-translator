@@ -884,5 +884,6 @@
  "恢复": "Restore",
  "热词自动更新": "Auto-update hot words",
  "有网时每周查一次新词表，自动去重；只下载，不上传任何内容": "Checks for a new word list weekly when online, removes duplicates; download only, nothing is uploaded",
- "关：只用 App 自带的词表（新版 App 会带上最新词表）": "Off: use only the word list built into the app (new app versions include the latest list)"
+ "关：只用 App 自带的词表（新版 App 会带上最新词表）": "Off: use only the word list built into the app (new app versions include the latest list)",
+ "这一轮共 %d 段，每段 排队/识别/翻译/开口后出字（秒）：": "This turn had %d segments; per segment queue/recognition/translation/first text after speaking (s): "
 }

@@ -884,5 +884,6 @@
  "恢复": "Khôi phục",
  "热词自动更新": "Tự động cập nhật từ hot",
  "有网时每周查一次新词表，自动去重；只下载，不上传任何内容": "Khi có mạng, mỗi tuần kiểm tra danh sách từ mới, tự bỏ trùng; chỉ tải xuống, không gửi gì lên",
- "关：只用 App 自带的词表（新版 App 会带上最新词表）": "Tắt: chỉ dùng danh sách từ có sẵn trong ứng dụng (bản ứng dụng mới sẽ kèm danh sách mới nhất)"
+ "关：只用 App 自带的词表（新版 App 会带上最新词表）": "Tắt: chỉ dùng danh sách từ có sẵn trong ứng dụng (bản ứng dụng mới sẽ kèm danh sách mới nhất)",
+ "这一轮共 %d 段，每段 排队/识别/翻译/开口后出字（秒）：": "Lượt này có %d đoạn; mỗi đoạn chờ/nhận dạng/dịch/từ lúc nói đến khi hiện chữ (giây): "
 }

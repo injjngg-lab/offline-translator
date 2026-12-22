@@ -1189,6 +1189,8 @@ class ConversationController(context: Context, val settings: Settings, val model
     /** 每段话的草稿做了几次、开口后多久第一次上屏（“显示每句耗时”里写出来，真机上一眼看出边说边出有没有起作用） */
     private class DraftStat(val t0: Long) { @Volatile var tries = 0; @Volatile var firstMs = -1L }
     private val draftStats = java.util.concurrent.ConcurrentHashMap<Int, DraftStat>()
+    /** 每个气泡（一轮话）里各段的耗时，按气泡编号记（只在开着“显示每句耗时”时记） */
+    private val turnLog = java.util.concurrent.ConcurrentHashMap<Long, MutableList<String>>()
 
     private fun draftNote(epoch: Int): String? {
         val st = draftStats.remove(epoch) ?: return null
@@ -2208,8 +2210,17 @@ class ConversationController(context: Context, val settings: Settings, val model
             val fullTranslation = turn.translation()
             if (seg.more.isEmpty()) synchronized(holdLock) { turns[id] = turn }
             val timing = if (settings.showTiming) {
-                timingLine(seg.queuedAt, tStart, tAsr, tMt, tFirst, System.nanoTime(), if (viaOnline) tr("联网") else offline.lastModel, earlyUsed, earlyMtUsed, byStop = seg.byStop, stopTailMs = seg.stopTailMs,
+                // 一轮话并在一个气泡里时，耗时行以前只剩最后一段的；把每一段的“排队/识别/翻译/开口后出字”都留下（D-023L，
+                // 用户 12-23 真机截图：大气泡里只看得到最后一句“排队 3.1s、边说边出没出字”，中间几段有没有边说边出看不出来）
+                val tEnd = System.nanoTime()
+                val ds = draftStats[seg.epoch]
+                val log = turnLog.getOrPut(id) { java.util.Collections.synchronizedList(ArrayList()) }
+                if (turnLog.size > 16) turnLog.keys.filter { it != id }.sorted().dropLast(8).forEach { turnLog.remove(it) }
+                log += "%.1f/%.1f/%.1f/%s".format((tStart - seg.queuedAt) / 1e9, (tAsr - tStart) / 1e9, (tEnd - tMt) / 1e9,
+                    if (ds == null) "?" else if (ds.firstMs >= 0) "%.1f".format(ds.firstMs / 1000.0) else "—")
+                val line = timingLine(seg.queuedAt, tStart, tAsr, tMt, tFirst, tEnd, if (viaOnline) tr("联网") else offline.lastModel, earlyUsed, earlyMtUsed, byStop = seg.byStop, stopTailMs = seg.stopTailMs,
                     waits = waits.takeIf { !viaOnline && !earlyMtUsed }, merged = seg.parts, pause = seg.pause, draft = draftNote(seg.epoch))
+                if (log.size > 1) line + "\n" + tr("这一轮共 %d 段，每段 排队/识别/翻译/开口后出字（秒）：").format(log.size) + synchronized(log) { log.joinToString(" · ") } else line
             } else null
             updateMessage(id) { it.copy(translation = fullTranslation, status = MsgStatus.DONE, online = viaOnline, timing = timing, draft = false, faint = 0, paras = paras) }
             // 译文里原样留着的外语词（如“すみません”）后台查词义，界面显示成“すみません（对不起）”（D-006H）
