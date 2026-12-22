@@ -1,0 +1,12 @@
+# D-001Q 下一步 C2：识别带对话上文（前两句文字）能不能降错，只测有对话编号的合成台词，中英都测。
+# 第二次：第一次（d001q-ctx）s06i8ctx 因 sherpa Qwen3 不支持每条流热词报错，改成上文变了就重建识别器，只补跑这一列；报告时和 d001q-ctx 的明细合并。
+# q06/q06ctx = float32 0.6B 不带/带上文（qwen-asr context）；s06i8/s06i8ctx = App 的 sherpa int8 包不带/带（hotwords）。
+label=d001q-ctx2
+langs=zh en
+shards=6
+per_corpus=0
+synth=600
+conds=clean,near,far
+models=s06i8ctx
+extra=--only-dialog
+e2e_labels=d001q-usage

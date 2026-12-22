@@ -3,6 +3,7 @@ package com.offlinetranslator.app.core
 import com.offlinetranslator.app.i18n.tr
 import android.content.Context
 import com.offlinetranslator.app.asr.ChineseHomophoneFixer
+import com.offlinetranslator.app.asr.AudioSnr
 import com.offlinetranslator.app.asr.SpeechRecognizer
 import com.offlinetranslator.app.history.HistoryStore
 import com.offlinetranslator.app.audio.AudioCapture
@@ -16,6 +17,10 @@ import com.offlinetranslator.app.tts.SentenceChunker
 import com.offlinetranslator.app.tts.OnlineVoice
 import com.offlinetranslator.app.tts.Speaker
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -318,6 +323,52 @@ class ConversationController(context: Context, val settings: Settings, val model
     @Volatile private var previewUiAt = 0L
     private val specLock = Any()
     private val mtLock = Mutex()
+
+    /**
+     * 草稿译文“插队”（D-022L 提速）：准确版一轮话常常要连着翻好几小段（中文说话每段还要混元翻一遍），整轮都占着 [mtLock]，
+     * 这期间草稿译文进不来——一分钟连续说话整链路测试里中文译文中途最长 7.9 秒不动。草稿只是一小截、用小模型零点几秒就翻完，
+     * 所以让准确版在两小段之间顺手把等着的草稿翻掉（[serveMtGuests]），不放锁、不加并行（并行在 4 核上量过反而更慢）。
+     * 只有草稿走这条路；别的排队者（预热、作废提前翻译等）照旧按先来后到等锁，不会插到一轮话中间。
+     */
+    private class MtGuest(val ctx: kotlin.coroutines.CoroutineContext, val run: suspend () -> Unit) {
+        val claimed = java.util.concurrent.atomic.AtomicBoolean(false)
+        val done = CompletableDeferred<Unit>()
+    }
+    private val mtGuests = java.util.concurrent.ConcurrentLinkedQueue<MtGuest>()
+
+    /** 占着 [mtLock] 的一方在两小段之间调：把等着的草稿译文翻掉 */
+    private suspend fun serveMtGuests() {
+        var served = 0
+        while (served < 2) {   // 一次最多代翻两截：草稿一直来也不能把准确版晾着
+            val g = mtGuests.poll() ?: return
+            if (!g.claimed.compareAndSet(false, true)) continue
+            served++
+            // 用草稿那边的协程上下文跑（AdultContext.document 的标记在上下文里），Job 仍是这边的
+            try { withContext(g.ctx) { g.run() } } finally { g.done.complete(Unit) }
+        }
+    }
+
+    /** 草稿译文用：翻译器空着就直接用；被占着就登记，由占用方在两小段之间代翻，或者等到锁自己翻，哪个先到算哪个 */
+    private suspend fun <T> withMtOrAsGuest(body: suspend () -> T): T {
+        if (mtLock.tryLock()) { try { return body() } finally { mtLock.unlock() } }
+        var out: Result<T>? = null
+        val g = MtGuest(currentCoroutineContext().minusKey(Job)) { out = runCatching { body() } }
+        mtGuests.add(g)
+        try {
+            coroutineScope {
+                val own = launch {
+                    mtLock.withLock {
+                        if (g.claimed.compareAndSet(false, true)) { try { g.run() } finally { g.done.complete(Unit) } }
+                    }
+                }
+                g.done.await()
+                own.cancel()
+            }
+        } finally {
+            mtGuests.remove(g)
+        }
+        return (out ?: throw CancellationException("草稿译文没翻成")).getOrThrow()
+    }
     /** 每次打断朗读加一；正在翻译的句子据此不再把后续分句送去朗读 */
     @Volatile private var speakGeneration = 0
     /** 最近送去朗读的是哪一方的话（念完后自动切换到另一方用） */
@@ -1109,7 +1160,14 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 只留还在等的那几段和正在说的这段。
      */
     private fun settlePending(upTo: Int? = null, only: Int? = null) = synchronized(specLock) {
-        if (upTo != null) { pendingTails.headMap(upTo, true).clear(); settledUpTo = maxOf(settledUpTo, upTo) }
+        if (upTo != null) {
+            // 没带编号排进来的段（手动结束的整段录音等）编号是 Int.MAX_VALUE：按“到目前为止切出去的都算数”记，不能把 MAX 记下来——
+            // 记了以后 settledUpTo 再也回不来，之后所有草稿都被当成“已经有准确版收了”，收音停下时留在屏幕上没人清
+            // （PushToTalkDeviceTest.b3 偶发“还留着没换掉的草稿”，D-022L 查到）
+            val u = minOf(upTo, draftEpoch.get() - 1)
+            pendingTails.headMap(u, true).clear()
+            settledUpTo = maxOf(settledUpTo, u)
+        }
         if (only != null) pendingTails.remove(only)
         val d = draft
         _state.update { st ->
@@ -1154,7 +1212,8 @@ class ConversationController(context: Context, val settings: Settings, val model
             ?: Draft(epoch, who, LiveDraft(from, to, eager = true)).also { draft = it }
         // 只有小模型能翻的方向才出译文草稿（老挝语等只出原文）：慢模型翻草稿会占着翻译器、拖慢准确版
         val dir = "${from.code}-${to.code}"
-        val quick = dir in if (settings.intimateMode) ModelCatalog.VNX_ADULT_DIRECTIONS else ModelCatalog.VNX_DIRECTIONS
+        val quick = if (settings.intimateMode) dir in ModelCatalog.VNX_ADULT_DIRECTIONS
+        else dir in ModelCatalog.VNX_DIRECTIONS || dir in ModelCatalog.VNX_DRAFT_DIRECTIONS
         synchronized(d) {
             val todo = d.live.feed(names.apply(raw, from))
             if (quick) {
@@ -1182,18 +1241,29 @@ class ConversationController(context: Context, val settings: Settings, val model
     private suspend fun translateDraft(d: Draft, side: Side?, halt: Int) {
         val from = d.live.from
         val to = d.live.to
-        while (draftAlive(d.epoch, halt)) {
+        // 这段话已经切出去、但准确版还在排队（[pendingTails] 里还挂着它）时，草稿译文接着翻、接着显示：
+        // 以前一切出去就不翻了，准确版落后十几秒时这段的译文就空着十几秒（D-022L 时间线：中文说话译文最长 12 秒不动）
+        fun waiting() = d.epoch < draftEpoch.get() && synchronized(specLock) { pendingTails.containsKey(d.epoch) }
+        while (draftAlive(d.epoch, halt) || waiting()) {
             val fixed = synchronized(d) { d.fixedTodo.removeFirstOrNull() }
             val tail = if (fixed != null) null else synchronized(d) { d.tailTodo.also { d.tailTodo = null } }
             val text = fixed ?: tail ?: return
-            val t = translateLive(text, from, to) { }
-            if (!draftAlive(d.epoch, halt)) return
+            val t = AdultContext.document { translateDetachedInDocument(text, from, to, emptyList(), false, { }, fast = true, rough = true) }
             synchronized(d) {
                 if (fixed != null) d.live.putFixed(fixed, t)
                 // 尾巴翻完时已经有新说完的小半句在等：这份尾巴过时了，不显示
                 else if (t.isNotBlank() && d.fixedTodo.isEmpty()) d.live.putTail(t)
             }
-            showDraft(d, side, halt)
+            if (draftAlive(d.epoch, halt)) showDraft(d, side, halt)
+            else {
+                val still = synchronized(specLock) {
+                    val p = pendingTails[d.epoch] ?: return@synchronized false
+                    pendingTails[d.epoch] = PendingTail(p.who, p.from, p.source, synchronized(d) { d.live.translation().first })
+                    true
+                }
+                if (!still) return
+                settlePending()   // 把挂着的草稿按新的译文重排一遍
+            }
         }
     }
 
@@ -1656,16 +1726,18 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     private suspend fun translateDetachedInDocument(
         text: String, from: Lang, to: Lang, history: List<Turn>, accurate: Boolean, onPartial: (String) -> Unit,
-        fast: Boolean = false,
+        fast: Boolean = false, rough: Boolean = false,
     ): String {
         val turn = TurnWindow(from, to)
         turn.openSource = text
         val pieces = turn.splitOpen(text)
         val offlineRun: suspend ((String) -> Unit) -> String = { cb ->
-            mtLock.withLock {
+            val locked: suspend (suspend () -> String) -> String = { b -> if (rough) withMtOrAsGuest(b) else mtLock.withLock { b() } }
+            locked {
                 val before = AdultContext.snapshot()
                 offline.preferQuality = accurate
                 offline.preferFast = fast
+                offline.draftRough = rough
                 try {
                     val outs = ArrayList<String>()
                     for (i in pieces.indices) {
@@ -1679,6 +1751,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 } finally {
                     offline.preferQuality = false
                     offline.preferFast = false
+                    offline.draftRough = false
                     AdultContext.restore(before)
                 }
             }
@@ -1863,6 +1936,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         return parts.joinToString(" · ")
     }
     private fun other(side: Side) = if (side == Side.ME) Side.PARTNER else Side.ME
+    /** 吵的时候提示拿近一点说（D-001Q，C10） */
+    private val nearTalk = NearTalkHint()
 
     private suspend fun process(seg: Segment) {
         _state.update { it.copy(busy = true) }
@@ -1952,6 +2027,8 @@ class ConversationController(context: Context, val settings: Settings, val model
                 removeMessage(seg.id)
                 return
             }
+            // D-001Q（C10 近讲引导）：连着几段都吵，提示拿近一点说（朗读期间的段有回声，不算）
+            if (!seg.duringTts) nearTalk.onSegment(AudioSnr.estimate(seg.samples), System.currentTimeMillis())?.let { notice(it) }
             if (unclear) {
                 // 并进来的整轮反而没听清（几乎不会）：上一句照常放行
                 if (merged != null) restoreHold(merged, side, from, to)
@@ -2217,6 +2294,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         val outs = ArrayList<String>()
         waits?.pieces = pieces.size
         for (i in pieces.indices) {
+            if (i > 0) serveMtGuests()   // 两小段之间：先把等着的草稿译文翻掉（调用方都占着 mtLock）
             val piece = pieces[i]
             val ctx = turn.contextFor(pieces, i)
             val hit = turn.cached(piece, ctx)
