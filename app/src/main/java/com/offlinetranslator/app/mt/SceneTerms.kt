@@ -58,8 +58,14 @@ class SceneTerms private constructor(private val rules: List<Rule>) {
             return SceneTerms(rules)
         }
 
-        /** 词表命中在前，场景术语补在后面，总数不超过 [limit]，同一说法不重复（与 scene_terms.merge 一致） */
-        fun merge(terms: List<Pair<String, String>>, text: String, from: Lang, to: Lang, limit: Int): List<Pair<String, String>> {
+        /**
+         * 词表命中在前，场景术语补在后面，总数不超过 [limit]，同一说法不重复；最后再补新词表（[NewWords.merge]，另算最多 4 条）。
+         * 与 scene_terms.merge 一致。
+         */
+        fun merge(terms: List<Pair<String, String>>, text: String, from: Lang, to: Lang, limit: Int): List<Pair<String, String>> =
+            NewWords.merge(mergeScene(terms, text, from, to, limit), text, from, to)
+
+        private fun mergeScene(terms: List<Pair<String, String>>, text: String, from: Lang, to: Lang, limit: Int): List<Pair<String, String>> {
             val extra = current?.lookup(text, from, to).orEmpty()
             if (extra.isEmpty()) return terms
             val out = terms.toMutableList()

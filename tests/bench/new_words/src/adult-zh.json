@@ -1,0 +1,2739 @@
+[
+ {
+  "id": "zh-a-cabian",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "擦边"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "borderline NSFW",
+   "vi": "nội dung gợi cảm câu view",
+   "th": "ล่อแหลม",
+   "lo": "ລໍ່ແຫຼມ",
+   "ja": "エロ寄りの際どい系",
+   "ko": "아슬아슬한 수위"
+  },
+  "plain": "打色情擦边球",
+  "ok": {
+   "en": [
+    "suggestive",
+    "racy",
+    "thirst trap"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "她最近天天发擦边视频，粉丝涨得飞快。",
+    "ref": {
+     "en": "She's been posting borderline NSFW videos every day lately, and her followers are shooting up."
+    }
+   },
+   {
+    "src": "你别老刷那种擦边的，有啥意思。",
+    "ref": {
+     "en": "Stop scrolling that borderline NSFW stuff all the time, what's the point?"
+    }
+   },
+   {
+    "src": "这张照片有点擦边了吧，发朋友圈不合适。",
+    "ref": {
+     "en": "This photo's a bit too racy, isn't it? Not right for your Moments."
+    }
+   }
+  ],
+  "exclude": "擦边球|擦边而过|擦边过去|擦边及格|擦边(通过|过关|进|入围|上线)|擦着边|车身",
+  "neg": [
+   "这次考试他擦边及格。",
+   "这家公司一直在打政策的擦边球。"
+  ]
+ },
+ {
+  "id": "zh-a-fuliji",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "福利姬"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "OnlyFans girl",
+   "vi": "hot girl bán ảnh nóng",
+   "th": "สาวขายรูปวาบหวิว",
+   "lo": "ສາວຂາຍຮູບແຊັກຊີ່",
+   "ja": "裏垢女子",
+   "ko": "야사 파는 여자"
+  },
+  "plain": "卖性感照片的女网红",
+  "ok": {
+   "en": [
+    "lewd content girl",
+    "e-girl selling lewds"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "他每个月都给一个福利姬充会员。",
+    "ref": {
+     "en": "He pays for a membership with some lewd-pic girl every month."
+    }
+   },
+   {
+    "src": "那个福利姬的照片尺度越来越大了。",
+    "ref": {
+     "en": "That OnlyFans girl's pics are getting more and more explicit."
+    }
+   },
+   {
+    "src": "你手机里怎么全是福利姬的图？",
+    "ref": {
+     "en": "Why is your phone full of pics from lewd content girls?"
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-gaohuangse",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "搞黄色",
+   "ghs"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "get pervy",
+   "vi": "nói chuyện đen tối",
+   "th": "คุยเรื่องลามก",
+   "lo": "ເວົ້າເລື່ອງລາມົກ",
+   "ja": "エロいこと",
+   "ko": "야한 짓"
+  },
+  "plain": "说或做色情的事",
+  "ok": {
+   "en": [
+    "be horny",
+    "talk dirty"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "你们俩又在群里搞黄色是吧？",
+    "ref": {
+     "en": "You two are getting pervy in the group chat again, huh?"
+    }
+   },
+   {
+    "src": "别ghs了，赶紧睡觉。",
+    "ref": {
+     "en": "Quit being horny and go to sleep."
+    }
+   },
+   {
+    "src": "他一喝多就开始搞黄色。",
+    "ref": {
+     "en": "Once he's had a few drinks he starts getting pervy."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-fache",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "发车"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "share NSFW links",
+   "vi": "chia sẻ link nóng",
+   "th": "แจกวาร์ป",
+   "lo": "ແຈກລິ້ງລາມົກ",
+   "ja": "エロ画像を貼る",
+   "ko": "야한 링크 공유"
+  },
+  "plain": "分享黄色资源",
+  "context": "资源|链接|车牌|老司机|网盘|种子|番号|福利|磁力|黄(片|图|色资源)|封号",
+  "ex": [
+   {
+    "src": "老司机又在群里发车了，快上车。",
+    "ref": {
+     "en": "The old pro is sharing NSFW links in the group again, hop on quick."
+    }
+   },
+   {
+    "src": "今晚谁发车？之前的资源都失效了。",
+    "ref": {
+     "en": "Who's sharing tonight? The old links are all dead."
+    }
+   },
+   {
+    "src": "他每天半夜在群里发车，也不怕被封号。",
+    "ref": {
+     "en": "He drops porn links in the group every midnight, not even scared of getting banned."
+    }
+   }
+  ],
+  "neg": [
+   "末班车十点发车。",
+   "群里说明天早上八点大巴发车。"
+  ],
+  "exclude": "车牌号|班车|大巴|客车|列车|高铁|火车|站台|乘客|检票"
+ },
+ {
+  "id": "zh-a-baipiao",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "白嫖"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "freeload",
+   "vi": "ăn chùa",
+   "th": "เกาะกินฟรี",
+   "lo": "ເອົາຟຣີ",
+   "ja": "タダ乗り",
+   "ko": "날먹"
+  },
+  "plain": "不花钱占便宜",
+  "ok": {
+   "en": [
+    "get it for free"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "他想白嫖人家的付费视频，门都没有。",
+    "ref": {
+     "en": "He wants to freeload her paid videos, no way."
+    }
+   },
+   {
+    "src": "约一次就想白嫖，连房钱都不出。",
+    "ref": {
+     "en": "He hooks up once and wants it free, won't even pay for the room."
+    }
+   },
+   {
+    "src": "这些图都是我在群里白嫖来的。",
+    "ref": {
+     "en": "I got all these pics for free in the group."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-wanghuang",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "网黄"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "online porn creator",
+   "vi": "idol mạng 18+",
+   "th": "ดาวโป๊ออนไลน์",
+   "lo": "ດາວໂປ໊ອອນລາຍ",
+   "ja": "エロ系インフルエンサー",
+   "ko": "성인 크리에이터"
+  },
+  "plain": "在网上发色情内容的人",
+  "ok": {
+   "en": [
+    "amateur porn creator",
+    "adult content creator"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "他关注了好几个网黄，被女朋友发现了。",
+    "ref": {
+     "en": "He followed a bunch of online porn creators and his girlfriend found out."
+    }
+   },
+   {
+    "src": "那个网黄最近开始拍双人的了。",
+    "ref": {
+     "en": "That online porn creator has started doing videos with a partner lately."
+    }
+   },
+   {
+    "src": "她说想当网黄赚快钱，我劝她再想想。",
+    "ref": {
+     "en": "She said she wants to be an online porn creator for quick money, I told her to think it over."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-soul",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "soul"
+  ],
+  "cat": "平台品牌",
+  "tr": {
+   "en": "Soul",
+   "vi": "Soul",
+   "th": "Soul",
+   "lo": "Soul",
+   "ja": "Soul",
+   "ko": "Soul"
+  },
+  "plain": "Soul交友软件",
+  "context": "soul(上|里|app|软件|认识|聊|匹配|号)|(在|刷|用|下载)soul",
+  "ex": [
+   {
+    "src": "我们是在Soul上认识的，聊了一个月才见面。",
+    "ref": {
+     "en": "We met on Soul and chatted for a month before meeting up."
+    }
+   },
+   {
+    "src": "你还在刷Soul啊？上面骗子挺多的。",
+    "ref": {
+     "en": "You're still swiping on Soul? There are lots of scammers on there."
+    }
+   },
+   {
+    "src": "他在Soul里跟好几个女生同时聊着。",
+    "ref": {
+     "en": "He's chatting with several girls at once on Soul."
+    }
+   }
+  ],
+  "neg": [
+   "这首歌的soul味很浓。"
+  ]
+ },
+ {
+  "id": "zh-a-chunyu",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "纯欲风",
+   "纯欲"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "innocent-but-sexy look",
+   "vi": "ngây thơ mà gợi cảm",
+   "th": "ลุคใสแต่เซ็กซี่",
+   "lo": "ລຸກໃສແຕ່ເຊັກຊີ່",
+   "ja": "清楚エロ",
+   "ko": "청순섹시"
+  },
+  "plain": "又清纯又性感",
+  "context": "",
+  "ex": [
+   {
+    "src": "她今天这身纯欲风，我真顶不住。",
+    "ref": {
+     "en": "Her innocent-but-sexy look today, I seriously can't handle it."
+    }
+   },
+   {
+    "src": "你化个纯欲妆去约会，他肯定喜欢。",
+    "ref": {
+     "en": "Do a pure-but-sexy makeup look for the date, he'll love it."
+    }
+   },
+   {
+    "src": "现在男生都吃纯欲这一套。",
+    "ref": {
+     "en": "Guys these days all fall for the innocent-but-sexy thing."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-zhannan",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "斩男色",
+   "斩男"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "man-magnet",
+   "vi": "đốn tim con trai",
+   "th": "ตกผู้ชาย",
+   "lo": "ດຶງດູດຜູ້ຊາຍ",
+   "ja": "男ウケ",
+   "ko": "남심 저격"
+  },
+  "plain": "特别能吸引男人",
+  "ok": {
+   "en": [
+    "man-magnet",
+    "irresistible to guys"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "这支口红是斩男色，约会必备。",
+    "ref": {
+     "en": "This lipstick is a man-magnet shade, a must for dates."
+    }
+   },
+   {
+    "src": "她那条裙子太斩男了，一晚上好几个人要微信。",
+    "ref": {
+     "en": "That dress of hers is a total man-magnet, several guys asked for her WeChat in one night."
+    }
+   },
+   {
+    "src": "你这身打扮挺斩男的嘛。",
+    "ref": {
+     "en": "That outfit is pretty irresistible to guys."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-sese",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "涩涩",
+   "色色"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "horny stuff",
+   "vi": "đen tối",
+   "th": "หื่นๆ",
+   "lo": "ລາມົກໆ",
+   "ja": "えっち",
+   "ko": "야한 거"
+  },
+  "plain": "色情的事",
+  "ok": {
+   "en": [
+    "naughty stuff",
+    "lewd"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "你脑子里怎么整天都是涩涩的东西？",
+    "ref": {
+     "en": "Why is your head full of horny stuff all day?"
+    }
+   },
+   {
+    "src": "今晚不涩涩，就纯睡觉。",
+    "ref": {
+     "en": "No naughty stuff tonight, just sleeping."
+    }
+   },
+   {
+    "src": "他一看到那张图就开始色色了。",
+    "ref": {
+     "en": "The second he saw that pic he got all horny."
+    }
+   }
+  ],
+  "exclude": "形形色色|色色俱全|各色色|颜色色|色色(号|块|彩|调|系|差|卡|值|素|温|域|斑)|(吃|尝|喝|味道|口感|嘴里|舌头|眼睛|眼|柿子|干)[^，。！？]{0,4}涩涩|涩涩的(味|感|口)",
+  "neg": [
+   "在火车上你会遇到形形色色的人。",
+   "这柿子没熟，吃起来涩涩的。",
+   "这支口红是豆沙红色色号。"
+  ]
+ },
+ {
+  "id": "zh-a-haihou",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "海后"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "maneater",
+   "vi": "gái bắt cá nhiều tay",
+   "th": "สาวเจ้าชู้",
+   "lo": "ສາວເຈົ້າຊູ້",
+   "ja": "男たらし",
+   "ko": "어장관리녀"
+  },
+  "plain": "同时和很多男人暧昧的女人",
+  "ok": {
+   "en": [
+    "player",
+    "maneater"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "她就是个海后，同时吊着五六个男的。",
+    "ref": {
+     "en": "She's a total maneater, stringing along five or six guys at once."
+    }
+   },
+   {
+    "src": "你别当真，人家海后养鱼呢。",
+    "ref": {
+     "en": "Don't take it seriously, she's a player keeping you on the hook."
+    }
+   },
+   {
+    "src": "海王遇上海后，谁玩谁还不一定。",
+    "ref": {
+     "en": "When a player meets a maneater, who knows who's playing who."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-onlyfans",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "onlyfans",
+   "only fans"
+  ],
+  "cat": "平台品牌",
+  "tr": {
+   "en": "OnlyFans",
+   "vi": "OnlyFans",
+   "th": "OnlyFans",
+   "lo": "OnlyFans",
+   "ja": "OnlyFans",
+   "ko": "OnlyFans"
+  },
+  "plain": "OnlyFans成人订阅平台",
+  "context": "",
+  "ex": [
+   {
+    "src": "她说她在OnlyFans上一个月能赚好几万。",
+    "ref": {
+     "en": "She says she makes tens of thousands a month on OnlyFans."
+    }
+   },
+   {
+    "src": "你是不是偷偷订阅了别人的OnlyFans？",
+    "ref": {
+     "en": "Did you secretly subscribe to someone's OnlyFans?"
+    }
+   },
+   {
+    "src": "要不咱俩也开个OnlyFans试试？",
+    "ref": {
+     "en": "Should we open an OnlyFans too and give it a try?"
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-setu",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "涩图",
+   "色图"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "lewd pics",
+   "vi": "ảnh nóng",
+   "th": "รูปเสียว",
+   "lo": "ຮູບໂປ໊",
+   "ja": "エロ画像",
+   "ko": "야짤"
+  },
+  "plain": "色情图片",
+  "ok": {
+   "en": [
+    "nudes",
+    "NSFW pics"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "大半夜的你在看什么涩图呢？",
+    "ref": {
+     "en": "What lewd pics are you looking at in the middle of the night?"
+    }
+   },
+   {
+    "src": "别在群里发色图，会被封的。",
+    "ref": {
+     "en": "Don't post lewd pics in the group, it'll get banned."
+    }
+   },
+   {
+    "src": "他收藏夹里存了几千张涩图。",
+    "ref": {
+     "en": "He's got thousands of lewd pics saved in his favorites."
+    }
+   }
+  ],
+  "exclude": "彩色图|颜色图|底色图|配色图|肤色图|变色图|特色图|色图(标|案|像|层|表|例|形|谱|纸|鉴|卡)",
+  "neg": [
+   "这本书里全是彩色图片。",
+   "点一下右上角那个绿色图标。"
+  ]
+ },
+ {
+  "id": "zh-a-chepai",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "车牌"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "porn video code",
+   "vi": "code phim",
+   "th": "รหัสหนังเอวี",
+   "lo": "ລະຫັດໜັງໂປ໊",
+   "ja": "品番",
+   "ko": "품번"
+  },
+  "plain": "成人影片编号",
+  "ok": {
+   "en": [
+    "JAV code",
+    "video code"
+   ]
+  },
+  "context": "求车牌|老司机|女优|番号|黄片|片子|成人片|\\bav\\b|车牌(发我|呢)|回家看",
+  "ex": [
+   {
+    "src": "这个女优好正，老司机求车牌！",
+    "ref": {
+     "en": "This actress is so hot, someone drop the code!"
+    }
+   },
+   {
+    "src": "车牌发我一下，我回家看。",
+    "ref": {
+     "en": "Send me the code, I'll watch it at home."
+    }
+   }
+  ],
+  "neg": [
+   "停车场要登记车牌号。",
+   "你车牌多少？我在门口登记一下。",
+   "把车牌拍张照片发给我。"
+  ],
+  "exclude": "车牌号|车牌照|车牌尾号|摇车牌|上车牌|京牌|沪牌"
+ },
+ {
+  "id": "zh-a-fanhao",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "番号"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "porn video code",
+   "vi": "code phim",
+   "th": "รหัสหนังเอวี",
+   "lo": "ລະຫັດໜັງໂປ໊",
+   "ja": "品番",
+   "ko": "품번"
+  },
+  "plain": "成人影片编号",
+  "ok": {
+   "en": [
+    "JAV code",
+    "video code"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "你记一下这个番号，回头自己搜。",
+    "ref": {
+     "en": "Write down this code and look it up later yourself."
+    }
+   },
+   {
+    "src": "他手机备忘录里存了一堆番号。",
+    "ref": {
+     "en": "His phone notes are full of porn video codes."
+    }
+   },
+   {
+    "src": "这部的番号是多少？",
+    "ref": {
+     "en": "What's the code for this one?"
+    }
+   }
+  ],
+  "exclude": "部队|军队|军区|解放军|红军|八路军|新四军|[0-9一二三四五六七八九十百]+(师|团|营|连)|连队|编制|撤销番号|番号被撤|战士|首长|野战",
+  "neg": [
+   "这支部队的番号被撤销了。"
+  ]
+ },
+ {
+  "id": "zh-a-bengdi",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "蹦迪"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "go clubbing",
+   "vi": "đi bar quẩy",
+   "th": "ไปเที่ยวผับ",
+   "lo": "ໄປທ່ຽວຜັບ",
+   "ja": "クラブで踊る",
+   "ko": "클럽에서 놀기"
+  },
+  "plain": "去夜店跳舞",
+  "ok": {
+   "en": [
+    "hit the club",
+    "go dancing"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "周五晚上去蹦迪吗？我请你喝酒。",
+    "ref": {
+     "en": "Want to go clubbing Friday night? Drinks on me."
+    }
+   },
+   {
+    "src": "她蹦迪蹦到凌晨四点才回家。",
+    "ref": {
+     "en": "She was out clubbing till four in the morning."
+    }
+   },
+   {
+    "src": "上次蹦迪认识的那个男的又约我了。",
+    "ref": {
+     "en": "That guy I met clubbing last time asked me out again."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-nanmo",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "男模"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "male host",
+   "vi": "nam tiếp viên quán bar",
+   "th": "โฮสต์ผู้ชาย",
+   "lo": "ໂຮສຜູ້ຊາຍ",
+   "ja": "ホスト",
+   "ko": "호빠 선수"
+  },
+  "plain": "陪酒的帅哥",
+  "context": "会所|点了?(个|几个|两个)?男模|夜店|酒吧|喝酒|陪|卡座|开台",
+  "ex": [
+   {
+    "src": "她们几个姐妹去会所点男模了。",
+    "ref": {
+     "en": "She and her girlfriends went to a club and booked male hosts."
+    }
+   },
+   {
+    "src": "那家酒吧的男模陪一晚上喝酒挺贵的。",
+    "ref": {
+     "en": "The male hosts at that bar are pretty pricey for a night of drinks."
+    }
+   },
+   {
+    "src": "去夜店点个男模喝两杯也不算什么吧？",
+    "ref": {
+     "en": "Getting a male host for a couple of drinks at the club isn't a big deal, right?"
+    }
+   }
+  ],
+  "neg": [
+   "他是平面男模，拍杂志的。"
+  ]
+ },
+ {
+  "id": "zh-a-xingzhangli",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "性张力"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "sexual tension",
+   "vi": "sức hút tình dục",
+   "th": "แรงดึงดูดทางเพศ",
+   "lo": "ແຮງດຶງດູດທາງເພດ",
+   "ja": "色気",
+   "ko": "섹슈얼 텐션"
+  },
+  "plain": "性吸引力",
+  "ok": {
+   "en": [
+    "sex appeal",
+    "chemistry"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "你俩对视的时候性张力拉满了。",
+    "ref": {
+     "en": "The sexual tension when you two look at each other is off the charts."
+    }
+   },
+   {
+    "src": "这男的穿衬衫的性张力太强了。",
+    "ref": {
+     "en": "This guy in a dress shirt has crazy sex appeal."
+    }
+   },
+   {
+    "src": "我们之间好像没什么性张力。",
+    "ref": {
+     "en": "There doesn't seem to be any sexual tension between us."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-tuikong",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "腿控"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "leg man",
+   "vi": "mê chân",
+   "th": "คลั่งขา",
+   "lo": "ມັກຂາ",
+   "ja": "脚フェチ",
+   "ko": "다리 페티시"
+  },
+  "plain": "特别喜欢看腿的人",
+  "ok": {
+   "en": [
+    "leg fetish"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "我是腿控，你今天这双丝袜绝了。",
+    "ref": {
+     "en": "I'm a leg man, those stockings today are amazing."
+    }
+   },
+   {
+    "src": "他腿控得厉害，一直盯着人家看。",
+    "ref": {
+     "en": "He's really into legs, kept staring at her."
+    }
+   },
+   {
+    "src": "你是腿控还是胸控？",
+    "ref": {
+     "en": "Are you a leg man or a boob man?"
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-dachidu",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "大尺度"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "en": "explicit",
+   "vi": "táo bạo 18+",
+   "th": "วาบหวิว",
+   "lo": "ວາບຫວິວ",
+   "ja": "過激",
+   "ko": "수위 높은"
+  },
+  "plain": "很露骨",
+  "ok": {
+   "en": [
+    "racy",
+    "steamy"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "这部剧大尺度镜头挺多的，别跟爸妈一起看。",
+    "ref": {
+     "en": "This show has a lot of explicit scenes, don't watch it with your parents."
+    }
+   },
+   {
+    "src": "她发了几张大尺度写真，评论都炸了。",
+    "ref": {
+     "en": "She posted some racy photos and the comments blew up."
+    }
+   },
+   {
+    "src": "今晚咱们玩点大尺度的？",
+    "ref": {
+     "en": "Want to try something more daring tonight?"
+    }
+   }
+  ],
+  "exclude": "大尺度(结构|空间|改革|调整|地图|降水|数据|范围|区域|变化|规划|天气|环流)|宇宙|气候",
+  "neg": [
+   "宇宙大尺度结构的研究取得了新进展。"
+  ]
+ },
+ {
+  "id": "zh-a-xianzhemoshi",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "贤者模式"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "post-nut clarity",
+   "vi": "chế độ hiền giả",
+   "th": "โหมดนักปราชญ์",
+   "lo": "ໂໝດນັກປາດ",
+   "ja": "賢者タイム",
+   "ko": "현자타임"
+  },
+  "plain": "完事后没欲望的冷静状态",
+  "context": "",
+  "ex": [
+   {
+    "src": "他一进入贤者模式就开始思考人生。",
+    "ref": {
+     "en": "Once the post-nut clarity hits, he starts contemplating life."
+    }
+   },
+   {
+    "src": "别跟我说话，我现在是贤者模式。",
+    "ref": {
+     "en": "Don't talk to me, I'm in post-nut clarity mode."
+    }
+   },
+   {
+    "src": "贤者模式过了你又来劲了是吧？",
+    "ref": {
+     "en": "Post-nut clarity wore off and you're ready again, huh?"
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-gonggouyao",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "公狗腰"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "strong thrusting hips",
+   "vi": "eo khỏe",
+   "th": "เอวดี",
+   "lo": "ແອວດີ",
+   "ja": "エロい腰つき",
+   "ko": "탄탄한 허리"
+  },
+  "plain": "又细又有力的男人腰",
+  "ok": {
+   "en": [
+    "powerful hips"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "健身房那个教练是公狗腰，好多女生盯着看。",
+    "ref": {
+     "en": "That trainer at the gym has those powerful hips, loads of women stare."
+    }
+   },
+   {
+    "src": "你男朋友这公狗腰，体力肯定不错吧？",
+    "ref": {
+     "en": "Your boyfriend's got some strong hips, bet his stamina's good, huh?"
+    }
+   },
+   {
+    "src": "他天天练核心就是为了练出公狗腰。",
+    "ref": {
+     "en": "He trains his core every day just to get those powerful hips."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-shiyexian",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "事业线"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "cleavage",
+   "vi": "khe ngực",
+   "th": "ร่องอก",
+   "lo": "ຮ່ອງເອິກ",
+   "ja": "谷間",
+   "ko": "가슴골"
+  },
+  "plain": "乳沟",
+  "context": "",
+  "ex": [
+   {
+    "src": "她今天那件低胸裙，事业线一览无余。",
+    "ref": {
+     "en": "That low-cut dress she wore today showed all her cleavage."
+    }
+   },
+   {
+    "src": "你别老盯着人家事业线看。",
+    "ref": {
+     "en": "Stop staring at her cleavage."
+    }
+   },
+   {
+    "src": "这件衣服太露事业线了，换一件吧。",
+    "ref": {
+     "en": "This top shows too much cleavage, change into something else."
+    }
+   }
+  ],
+  "exclude": "手相|掌纹|手掌|手心|算命|生命线|感情线|智慧线",
+  "neg": [
+   "算命的说我手上的事业线很长。"
+  ]
+ },
+ {
+  "id": "zh-a-benlei",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "本垒"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "home base",
+   "vi": "đi đến cùng",
+   "th": "ไปถึงเตียง",
+   "lo": "ໄປເຖິງຂັ້ນສຸດ",
+   "ja": "最後まで",
+   "ko": "홈런"
+  },
+  "plain": "发生关系",
+  "ok": {
+   "en": [
+    "go all the way",
+    "home run"
+   ]
+  },
+  "context": "本垒(?!打)",
+  "ex": [
+   {
+    "src": "你们约会三次了，上本垒没有？",
+    "ref": {
+     "en": "You've been on three dates, have you gone all the way yet?"
+    }
+   },
+   {
+    "src": "还没到本垒呢，就亲了一下。",
+    "ref": {
+     "en": "We haven't gone all the way, just kissed."
+    }
+   },
+   {
+    "src": "第一次见面就想上本垒，想太多了吧。",
+    "ref": {
+     "en": "Wanting to go all the way on the first date? Dream on."
+    }
+   }
+  ],
+  "neg": [
+   "他打了个本垒打。"
+  ]
+ },
+ {
+  "id": "zh-a-zhongjiang",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "中奖"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "knocked up",
+   "vi": "dính bầu",
+   "th": "พลาดท้อง",
+   "lo": "ພາດທ້ອງ",
+   "ja": "デキちゃう",
+   "ko": "덜컥 임신"
+  },
+  "plain": "意外怀孕",
+  "ok": {
+   "en": [
+    "got pregnant by accident"
+   ]
+  },
+  "context": "怀孕|怀上|验孕|大姨妈|例假|戴套|带套|套套|避孕|两道杠|月经|安全期|内射|射里面|孕",
+  "ex": [
+   {
+    "src": "大姨妈推迟一周了，我不会中奖了吧？",
+    "ref": {
+     "en": "My period's a week late, I'm not knocked up, am I?"
+    }
+   },
+   {
+    "src": "上次没戴套，结果真中奖了。",
+    "ref": {
+     "en": "We didn't use a condom last time, and I actually got knocked up."
+    }
+   },
+   {
+    "src": "验孕棒两道杠，这下真中奖了。",
+    "ref": {
+     "en": "Two lines on the pregnancy test, I'm really knocked up this time."
+    }
+   }
+  ],
+  "neg": [
+   "我昨天买彩票中奖了五十块。",
+   "我怀疑他买彩票中奖了。"
+  ]
+ },
+ {
+  "id": "zh-a-ruansheqing",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "软色情"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "soft porn",
+   "vi": "khiêu dâm nhẹ",
+   "th": "ซอฟต์พอร์น",
+   "lo": "ລາມົກແບບອ່ອນ",
+   "ja": "ソフトエロ",
+   "ko": "소프트 포르노"
+  },
+  "plain": "不露骨的色情内容",
+  "ok": {
+   "en": [
+    "softcore"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "这种广告就是打软色情的擦边球。",
+    "ref": {
+     "en": "Ads like this are basically soft porn skirting the line."
+    }
+   },
+   {
+    "src": "他说这不算黄片，顶多算软色情。",
+    "ref": {
+     "en": "He says it's not porn, soft porn at most."
+    }
+   },
+   {
+    "src": "现在短视频里软色情太多了。",
+    "ref": {
+     "en": "There's way too much soft porn on short-video apps now."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-fanchabiao",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "反差婊"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "secret freak",
+   "vi": "giả nai mà dâm",
+   "th": "หน้าซื่อใจหื่น",
+   "lo": "ໜ້າຊື່ໃຈຫື່ນ",
+   "ja": "清楚系ビッチ",
+   "ko": "내숭 밝힘녀"
+  },
+  "plain": "外表清纯私下很放得开的女人",
+  "ok": {
+   "en": [
+    "freak in the sheets"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "看着那么乖，没想到是个反差婊。",
+    "ref": {
+     "en": "She looks so sweet, who knew she was a secret freak."
+    }
+   },
+   {
+    "src": "他就喜欢反差婊那一款。",
+    "ref": {
+     "en": "He's into the secret-freak type."
+    }
+   },
+   {
+    "src": "你别乱说人家是反差婊，多难听。",
+    "ref": {
+     "en": "Don't go calling her a secret freak, that's nasty."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-tianping",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "舔屏"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "drool over the screen",
+   "vi": "liếm màn hình",
+   "th": "เลียจอ",
+   "lo": "ເລຍຈໍ",
+   "ja": "画面ペロペロ",
+   "ko": "화면 핥기"
+  },
+  "plain": "对着屏幕流口水",
+  "ok": {
+   "en": [
+    "lick the screen"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "他的腹肌照我看了都想舔屏。",
+    "ref": {
+     "en": "His ab pics make me want to lick the screen."
+    }
+   },
+   {
+    "src": "你对着人家照片舔屏多久了？",
+    "ref": {
+     "en": "How long have you been drooling over her pics?"
+    }
+   },
+   {
+    "src": "这身材，谁看了不舔屏啊。",
+    "ref": {
+     "en": "With a body like that, who wouldn't drool over the screen."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-nanpusa",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "男菩萨"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "eye-candy guy",
+   "vi": "soái ca khoe thân",
+   "th": "หนุ่มแจกความแซ่บ",
+   "lo": "ຜູ້ຊາຍແຈກຄວາມແຊບ",
+   "ja": "眼福イケメン",
+   "ko": "눈호강 남신"
+  },
+  "plain": "大方发性感照的帅哥",
+  "ok": {
+   "en": [
+    "thirst-trap king"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "这个男菩萨天天发腹肌照，姐妹们冲啊。",
+    "ref": {
+     "en": "This hottie posts ab pics every day, ladies, go go go."
+    }
+   },
+   {
+    "src": "他穿个背心直播，评论都在喊男菩萨。",
+    "ref": {
+     "en": "He streamed in a tank top and the comments were all calling him a blessing."
+    }
+   },
+   {
+    "src": "你关注的那个男菩萨又更新了。",
+    "ref": {
+     "en": "That eye-candy guy you follow posted again."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-nvpusa",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "女菩萨"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "eye-candy girl",
+   "vi": "hot girl khoe thân",
+   "th": "สาวแจกความแซ่บ",
+   "lo": "ສາວແຈກຄວາມແຊບ",
+   "ja": "眼福女子",
+   "ko": "눈호강 여신"
+  },
+  "plain": "大方发性感照的美女",
+  "ok": {
+   "en": [
+    "thirst-trap queen"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "这个女菩萨又发泳装照了，兄弟们快看。",
+    "ref": {
+     "en": "This babe just posted swimsuit pics again, guys, check it out."
+    }
+   },
+   {
+    "src": "评论区全在喊女菩萨，笑死我了。",
+    "ref": {
+     "en": "The whole comment section is calling her a goddess, I'm dying."
+    }
+   },
+   {
+    "src": "你天天给那个女菩萨点赞，当我看不见？",
+    "ref": {
+     "en": "You like that eye-candy girl's posts every day, think I don't notice?"
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-diexinanyou",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "爹系男友"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "daddy-type boyfriend",
+   "vi": "bạn trai kiểu bố",
+   "th": "แฟนสายป๋า",
+   "lo": "ແຟນແບບພໍ່",
+   "ja": "包容力系彼氏",
+   "ko": "아빠 같은 남친"
+  },
+  "plain": "像爸爸一样照顾人的男朋友",
+  "context": "",
+  "ex": [
+   {
+    "src": "我就想找个爹系男友，啥都帮我安排好。",
+    "ref": {
+     "en": "I just want a daddy-type boyfriend who sorts everything out for me."
+    }
+   },
+   {
+    "src": "他那种爹系男友在床上也挺强势的。",
+    "ref": {
+     "en": "Daddy-type boyfriends like him are pretty dominant in bed too."
+    }
+   },
+   {
+    "src": "你这是爹系男友的范儿啊，叫你一声爸爸？",
+    "ref": {
+     "en": "You've got daddy-boyfriend energy, should I call you daddy?"
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-caqiangzouhuo",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "擦枪走火"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "one thing led to another",
+   "vi": "lỡ quá đà",
+   "th": "เลยเถิด",
+   "lo": "ເກີນເລີຍ",
+   "ja": "勢いで一線を越える",
+   "ko": "선을 넘다"
+  },
+  "plain": "没忍住发生了关系",
+  "ok": {
+   "en": [
+    "things went too far"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "那晚喝多了，我们俩就擦枪走火了。",
+    "ref": {
+     "en": "We'd had too much to drink that night and one thing led to another."
+    }
+   },
+   {
+    "src": "你俩合租小心点，别擦枪走火。",
+    "ref": {
+     "en": "You two are sharing a flat, careful not to let things go too far."
+    }
+   },
+   {
+    "src": "本来只是看个电影，结果擦枪走火了。",
+    "ref": {
+     "en": "We were just going to watch a movie, then one thing led to another."
+    }
+   }
+  ],
+  "exclude": "边境|军队|军方|军事|两国|士兵|枪支|手枪|子弹|武器|开火|局势|对峙|战争|导弹|警察|民警",
+  "neg": [
+   "两国军队在边境对峙，随时可能擦枪走火。"
+  ]
+ },
+ {
+  "id": "zh-a-fenshoupao",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "分手炮"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "breakup sex",
+   "vi": "làm tình chia tay",
+   "th": "เซ็กส์บอกลา",
+   "lo": "ເຊັກບອກລາ",
+   "ja": "別れのエッチ",
+   "ko": "이별 섹스"
+  },
+  "plain": "分手前最后一次上床",
+  "context": "",
+  "ex": [
+   {
+    "src": "都分手了还来个分手炮，你们俩真行。",
+    "ref": {
+     "en": "You broke up and still had breakup sex, you two are something."
+    }
+   },
+   {
+    "src": "他说想要个分手炮，我直接拉黑了。",
+    "ref": {
+     "en": "He said he wanted breakup sex, I just blocked him."
+    }
+   },
+   {
+    "src": "分手炮完了反而更舍不得了。",
+    "ref": {
+     "en": "After the breakup sex I found it even harder to let go."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-jiazhong",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "加钟"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "en": "extend the session",
+   "vi": "thêm giờ",
+   "th": "ต่อเวลา",
+   "lo": "ຕໍ່ເວລາ",
+   "ja": "延長",
+   "ko": "연장"
+  },
+  "plain": "延长服务时间",
+  "ok": {
+   "en": [
+    "extra time",
+    "extend"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "那个技师按得太舒服了，我又加钟了。",
+    "ref": {
+     "en": "That masseuse was so good I extended the session."
+    }
+   },
+   {
+    "src": "小姐问要不要加钟，他说不用了。",
+    "ref": {
+     "en": "The girl asked if he wanted to extend, he said no."
+    }
+   },
+   {
+    "src": "加钟要另外算钱，你想好了。",
+    "ref": {
+     "en": "Extending costs extra, think it through."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-guanshi",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "莞式"
+  ],
+  "cat": "其他",
+  "tr": {
+   "en": "Dongguan-style service",
+   "vi": "dịch vụ kiểu Đông Quản",
+   "th": "บริการแบบตงกวน",
+   "lo": "ບໍລິການແບບຕົງກວນ",
+   "ja": "東莞式サービス",
+   "ko": "둥관식 서비스"
+  },
+  "plain": "东莞那种全套色情服务",
+  "ok": {
+   "en": [
+    "full-service sex"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "那家会所号称有莞式服务。",
+    "ref": {
+     "en": "That club claims to offer Dongguan-style service."
+    }
+   },
+   {
+    "src": "现在扫黄这么严，哪还有莞式的。",
+    "ref": {
+     "en": "With crackdowns this strict, nobody does Dongguan-style anymore."
+    }
+   },
+   {
+    "src": "他喝多了跟我吹以前去东莞体验过莞式服务。",
+    "ref": {
+     "en": "He got drunk and bragged about trying the Dongguan-style service back in the day."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-xiaokapian",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "小卡片"
+  ],
+  "cat": "其他",
+  "tr": {
+   "en": "escort flyer",
+   "vi": "card gái gọi",
+   "th": "นามบัตรเรียกสาว",
+   "lo": "ບັດເອີ້ນສາວ",
+   "ja": "ピンクチラシ",
+   "ko": "유흥 전단지"
+  },
+  "plain": "色情服务广告卡片",
+  "ok": {
+   "en": [
+    "escort card",
+    "call-girl card"
+   ]
+  },
+  "context": "酒店|门缝|塞|服务|上门|电话|宾馆",
+  "ex": [
+   {
+    "src": "酒店门缝里又塞了一堆小卡片。",
+    "ref": {
+     "en": "Another pile of escort flyers got slipped under the hotel door."
+    }
+   },
+   {
+    "src": "你不会打过小卡片上的电话吧？",
+    "ref": {
+     "en": "You didn't call the number on one of those escort cards, did you?"
+    }
+   },
+   {
+    "src": "那种小卡片上的服务全是骗人的。",
+    "ref": {
+     "en": "The services on those escort flyers are all scams."
+    }
+   }
+  ],
+  "neg": [
+   "她手写了一张小卡片夹在礼物里。"
+  ]
+ },
+ {
+  "id": "zh-a-tietie",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "贴贴"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "cuddle",
+   "vi": "ôm ấp",
+   "th": "กอดกัน",
+   "lo": "ກອດກັນ",
+   "ja": "イチャイチャ",
+   "ko": "꽁냥꽁냥"
+  },
+  "plain": "亲密地贴在一起",
+  "ok": {
+   "en": [
+    "snuggle"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "好想你，快过来贴贴。",
+    "ref": {
+     "en": "I miss you so much, come cuddle."
+    }
+   },
+   {
+    "src": "今晚不出门了，就在家贴贴。",
+    "ref": {
+     "en": "Let's not go out tonight, just cuddle at home."
+    }
+   },
+   {
+    "src": "你们俩一见面就贴贴，能不能收敛点？",
+    "ref": {
+     "en": "You two get all cuddly the second you meet, can you tone it down?"
+    }
+   }
+  ],
+  "exclude": "药贴贴|贴贴纸|膏药贴"
+ },
+ {
+  "id": "zh-a-shanzhao",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "闪照"
+  ],
+  "cat": "其他",
+  "tr": {
+   "en": "disappearing photo",
+   "vi": "ảnh tự hủy",
+   "th": "รูปที่ดูได้ครั้งเดียว",
+   "lo": "ຮູບເບິ່ງໄດ້ເທື່ອດຽວ",
+   "ja": "消える写真",
+   "ko": "사라지는 사진"
+  },
+  "plain": "看一次就消失的照片",
+  "ok": {
+   "en": [
+    "view-once photo"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "你发个闪照给我看看嘛。",
+    "ref": {
+     "en": "Send me a disappearing photo, come on."
+    }
+   },
+   {
+    "src": "她给我发了张闪照，我还没看清就没了。",
+    "ref": {
+     "en": "She sent me a disappearing photo and it was gone before I got a good look."
+    }
+   },
+   {
+    "src": "这种照片用闪照发，安全点。",
+    "ref": {
+     "en": "Send this kind of photo as a disappearing one, it's safer."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-yangwei",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "养胃"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "can't get it up",
+   "vi": "yếu sinh lý",
+   "th": "นกเขาไม่ขัน",
+   "lo": "ນົກເຂົາບໍ່ຂັນ",
+   "ja": "勃たない",
+   "ko": "안 서는"
+  },
+  "plain": "男人性功能不行",
+  "ok": {
+   "en": [
+    "impotent",
+    "limp"
+   ]
+  },
+  "context": "(他|你|我|男朋友|男友|老公|男的|是不是|好像|有点)养胃",
+  "ex": [
+   {
+    "src": "他每次都说累，是不是养胃啊？",
+    "ref": {
+     "en": "He always says he's tired, can he not get it up?"
+    }
+   },
+   {
+    "src": "你别笑话他养胃了，人家压力大。",
+    "ref": {
+     "en": "Stop teasing him about not getting it up, he's under a lot of stress."
+    }
+   },
+   {
+    "src": "我男朋友养胃，我都快憋死了。",
+    "ref": {
+     "en": "My boyfriend can't get it up, I'm going crazy here."
+    }
+   }
+  ],
+  "neg": [
+   "胃不好就多喝点小米粥养胃。",
+   "这锅小米粥给你养胃的。"
+  ],
+  "exclude": "粥|汤|吃饭|吃点|食疗|胃病|胃不好|胃疼|胃药|胃炎|养胃(的|食物|茶)|多喝"
+ },
+ {
+  "id": "zh-a-xiaolanwan",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "小蓝丸"
+  ],
+  "cat": "其他",
+  "tr": {
+   "en": "little blue pill",
+   "vi": "viên thuốc xanh",
+   "th": "ยาเม็ดสีฟ้า",
+   "lo": "ຢາເມັດສີຟ້າ",
+   "ja": "青い錠剤",
+   "ko": "파란 알약"
+  },
+  "plain": "伟哥",
+  "ok": {
+   "en": [
+    "Viagra"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "他偷偷吃了小蓝丸，结果一晚上没睡。",
+    "ref": {
+     "en": "He secretly took the little blue pill and didn't sleep all night."
+    }
+   },
+   {
+    "src": "你不会是靠小蓝丸撑着的吧？",
+    "ref": {
+     "en": "You're not relying on the little blue pill, are you?"
+    }
+   },
+   {
+    "src": "年纪大了，抽屉里备着小蓝丸很正常。",
+    "ref": {
+     "en": "At his age, keeping blue pills in the drawer is normal."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-diaoxi",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "钓系"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "seductive tease",
+   "vi": "kiểu thả thính",
+   "th": "สายอ่อย",
+   "lo": "ສາຍອ່ອຍ",
+   "ja": "あざと系",
+   "ko": "끼 많은 스타일"
+  },
+  "plain": "很会勾人的类型",
+  "ok": {
+   "en": [
+    "flirty type",
+    "alluring"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "她是钓系美女，一个眼神就把人勾走了。",
+    "ref": {
+     "en": "She's the seductive-tease type, one look and you're hooked."
+    }
+   },
+   {
+    "src": "你这种钓系男最会撩了。",
+    "ref": {
+     "en": "Seductive guys like you are the best at flirting."
+    }
+   },
+   {
+    "src": "钓系的人太危险了，我把持不住。",
+    "ref": {
+     "en": "Those alluring types are too dangerous, I can't resist."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-xingyuannao",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "性缘脑"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "sex on the brain",
+   "vi": "óc toàn chuyện trai gái",
+   "th": "คิดแต่เรื่องชู้สาว",
+   "lo": "ຄິດແຕ່ເລື່ອງຊູ້ສາວ",
+   "ja": "何でも色恋に結びつける頭",
+   "ko": "이성만 밝히는 뇌"
+  },
+  "plain": "什么都往男女关系上想",
+  "ok": {
+   "en": [
+    "sex on the brain",
+    "romance-brained"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "他就是性缘脑，女同事多说一句话就以为对他有意思。",
+    "ref": {
+     "en": "He's got sex on the brain, a female coworker says one extra word and he thinks she's into him."
+    }
+   },
+   {
+    "src": "你别性缘脑了，人家就是普通朋友。",
+    "ref": {
+     "en": "Stop seeing romance in everything, they're just regular friends."
+    }
+   },
+   {
+    "src": "性缘脑的人看什么都像暧昧。",
+    "ref": {
+     "en": "People with that mindset see flirting in everything."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-huangtui",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "黄推"
+  ],
+  "cat": "平台品牌",
+  "tr": {
+   "en": "NSFW Twitter account",
+   "vi": "tài khoản Twitter 18+",
+   "th": "แอคทวิต 18+",
+   "lo": "ບັນຊີທວິດເຕີ 18+",
+   "ja": "エロ垢",
+   "ko": "섹트"
+  },
+  "plain": "推特上发色情内容的账号",
+  "ok": {
+   "en": [
+    "NSFW account",
+    "porn Twitter"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "他关注了一堆黄推，时间线全是那种东西。",
+    "ref": {
+     "en": "He follows a ton of NSFW Twitter accounts, his timeline is all that stuff."
+    }
+   },
+   {
+    "src": "那个女生原来是个黄推博主。",
+    "ref": {
+     "en": "Turns out that girl runs an NSFW Twitter account."
+    }
+   },
+   {
+    "src": "你是不是又去翻黄推了？",
+    "ref": {
+     "en": "Were you scrolling NSFW Twitter again?"
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-shijianguanlidashi",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "时间管理大师"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "master juggler",
+   "vi": "cao thủ bắt cá nhiều tay",
+   "th": "เซียนจัดคิวกิ๊ก",
+   "lo": "ເຊຍຈັດຄິວກິກ",
+   "ja": "掛け持ちの達人",
+   "ko": "문어발 고수"
+  },
+  "plain": "同时周旋多个对象的人",
+  "ok": {
+   "en": [
+    "serial cheater",
+    "two-timer"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "他同时谈三个女朋友都没被发现，真是时间管理大师。",
+    "ref": {
+     "en": "He's dating three girls at once without getting caught, a real master juggler."
+    }
+   },
+   {
+    "src": "你这时间管理大师，今晚陪哪个？",
+    "ref": {
+     "en": "Mr. Master Juggler, which one are you seeing tonight?"
+    }
+   },
+   {
+    "src": "别学那些时间管理大师，迟早翻车。",
+    "ref": {
+     "en": "Don't copy those serial two-timers, they always get caught eventually."
+    }
+   }
+  ],
+  "exclude": "效率|考试|日程|课程|作业|自律|番茄钟|读研|备考|带娃",
+  "neg": [
+   "她一边上班一边读研，真是时间管理大师，效率超高。"
+  ]
+ },
+ {
+  "id": "zh-a-qidahuohao",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "器大活好"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "big and good in bed",
+   "vi": "hàng to lại giỏi",
+   "th": "ของใหญ่ลีลาดี",
+   "lo": "ຂອງໃຫຍ່ ລີລາດີ",
+   "ja": "デカくてテクもある",
+   "ko": "크고 잘하는"
+  },
+  "plain": "那方面又大又厉害",
+  "ok": {
+   "en": [
+    "hung and skilled"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "姐妹说她新男友器大活好，羡慕死了。",
+    "ref": {
+     "en": "My friend says her new boyfriend is big and great in bed, so jealous."
+    }
+   },
+   {
+    "src": "别光吹自己器大活好，试了才知道。",
+    "ref": {
+     "en": "Stop bragging you're big and good in bed, we'll see when we try."
+    }
+   },
+   {
+    "src": "找对象不光要人好，器大活好也很重要。",
+    "ref": {
+     "en": "When picking a partner, being big and good in bed matters too, not just being nice."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-seqi",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "色气"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "sultry",
+   "vi": "quyến rũ",
+   "th": "ยั่วๆ",
+   "lo": "ເຊັກຊີ່",
+   "ja": "色っぽい",
+   "ko": "색기"
+  },
+  "plain": "性感撩人",
+  "ok": {
+   "en": [
+    "sexy"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "你戴眼镜的样子好色气啊。",
+    "ref": {
+     "en": "You look so sultry with glasses on."
+    }
+   },
+   {
+    "src": "她说话的声音有种色气感。",
+    "ref": {
+     "en": "Her voice has a kind of sultry vibe."
+    }
+   },
+   {
+    "src": "这张照片拍得太色气了，别发出去。",
+    "ref": {
+     "en": "This photo's way too sultry, don't post it."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-jinyuxi",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "禁欲系"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "buttoned-up hot",
+   "vi": "kiểu cấm dục",
+   "th": "สายเย็นชาแต่เซ็กซี่",
+   "lo": "ສາຍເຢັນຊາແຕ່ເຊັກຊີ່",
+   "ja": "ストイック系",
+   "ko": "금욕미"
+  },
+  "plain": "看着冷淡克制却很性感",
+  "ok": {
+   "en": [
+    "stoic and sexy"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "他那种禁欲系的样子，反而更让人想撩。",
+    "ref": {
+     "en": "That buttoned-up vibe of his makes you want to tease him even more."
+    }
+   },
+   {
+    "src": "西装加金丝眼镜，妥妥的禁欲系。",
+    "ref": {
+     "en": "Suit and gold-rimmed glasses, totally the buttoned-up hot type."
+    }
+   },
+   {
+    "src": "你别看他禁欲系，私下可放得开了。",
+    "ref": {
+     "en": "Don't be fooled by his aloof look, he's wild in private."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-renfugan",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "人夫感"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "husband vibe",
+   "vi": "khí chất ông chồng",
+   "th": "ฟีลพ่อบ้าน",
+   "lo": "ຟີວພໍ່ບ້ານ",
+   "ja": "既婚者の色気",
+   "ko": "유부남 섹시미"
+  },
+  "plain": "像成熟好丈夫一样的性感",
+  "ok": {
+   "en": [
+    "hot husband energy",
+    "DILF vibe"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "他系着围裙做饭的样子，人夫感拉满。",
+    "ref": {
+     "en": "Him cooking in an apron, total hot-husband vibe."
+    }
+   },
+   {
+    "src": "我就吃人夫感这一挂的。",
+    "ref": {
+     "en": "I'm totally into that husband-vibe type."
+    }
+   },
+   {
+    "src": "这个演员越来越有人夫感了。",
+    "ref": {
+     "en": "This actor's getting more and more of that hot-husband vibe."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-dirtytalk",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "dirty talk"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "dirty talk",
+   "vi": "nói bậy khi yêu",
+   "th": "พูดทะลึ่งบนเตียง",
+   "lo": "ເວົ້າລາມົກໃສ່ກັນ",
+   "ja": "エッチ中のエロい言葉",
+   "ko": "더티 토크"
+  },
+  "plain": "做爱时说下流话",
+  "context": "",
+  "ex": [
+   {
+    "src": "他在床上特别喜欢dirty talk。",
+    "ref": {
+     "en": "He really loves dirty talk in bed."
+    }
+   },
+   {
+    "src": "你试试来点dirty talk，他肯定受不了。",
+    "ref": {
+     "en": "Try a little dirty talk, he won't be able to take it."
+    }
+   },
+   {
+    "src": "我不太会dirty talk，一说就笑场。",
+    "ref": {
+     "en": "I'm bad at dirty talk, I crack up every time."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-tiancai",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "天菜"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "total dream type",
+   "vi": "đúng gu",
+   "th": "สเปกในฝัน",
+   "lo": "ສະເປັກໃນຝັນ",
+   "ja": "どタイプ",
+   "ko": "완전 이상형"
+  },
+  "plain": "完全是自己喜欢的类型",
+  "ok": {
+   "en": [
+    "exactly my type",
+    "dream type"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "那个调酒师简直是我的天菜。",
+    "ref": {
+     "en": "That bartender is totally my dream type."
+    }
+   },
+   {
+    "src": "我的天菜就是高高瘦瘦带点痞气的。",
+    "ref": {
+     "en": "My dream type is tall, lean, a bit of a bad boy."
+    }
+   },
+   {
+    "src": "在酒吧遇到天菜，我直接去要微信了。",
+    "ref": {
+     "en": "Met my total type at the bar, went straight up and asked for his WeChat."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-shuifen",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "睡粉"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "en": "sleep with fans",
+   "vi": "ngủ với fan",
+   "th": "นอนกับแฟนคลับ",
+   "lo": "ນອນກັບແຟນຄລັບ",
+   "ja": "ファン食い",
+   "ko": "팬과 잠자리"
+  },
+  "plain": "明星跟粉丝发生关系",
+  "context": "",
+  "ex": [
+   {
+    "src": "那个歌手被曝睡粉，人设彻底崩了。",
+    "ref": {
+     "en": "That singer got exposed for sleeping with fans, his image is totally ruined."
+    }
+   },
+   {
+    "src": "你追的那个男团成员好像也睡粉。",
+    "ref": {
+     "en": "That boy-band member you're into apparently sleeps with fans too."
+    }
+   },
+   {
+    "src": "睡粉这种事，被抓到就是塌房。",
+    "ref": {
+     "en": "Sleeping with fans gets you cancelled the moment it comes out."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-huangsefeiliao",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "黄色废料"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "dirty mind",
+   "vi": "đầu óc đen tối",
+   "th": "หัวคิดลามก",
+   "lo": "ຫົວຄິດລາມົກ",
+   "ja": "脳内ピンク",
+   "ko": "음란마귀"
+  },
+  "plain": "满脑子色情想法",
+  "ok": {
+   "en": [
+    "dirty thoughts",
+    "mind in the gutter"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "你脑子里怎么全是黄色废料？",
+    "ref": {
+     "en": "How is your head so full of dirty thoughts?"
+    }
+   },
+   {
+    "src": "我说吃香蕉你也能想歪，满脑子黄色废料。",
+    "ref": {
+     "en": "I say eat a banana and you take it the wrong way, such a dirty mind."
+    }
+   },
+   {
+    "src": "跟他聊天我的黄色废料都被勾出来了。",
+    "ref": {
+     "en": "Chatting with him brings out all my dirty thoughts."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-kaihun",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "开荤"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "finally get laid",
+   "vi": "ăn mặn",
+   "th": "เสียซิง",
+   "lo": "ເສຍຊິງ",
+   "ja": "初体験",
+   "ko": "첫 경험"
+  },
+  "plain": "第一次发生关系",
+  "ok": {
+   "en": [
+    "lose one's virginity"
+   ]
+  },
+  "context": "终于|总算|第一次|还没|没开过|开过|开荤了没|开了荤",
+  "ex": [
+   {
+    "src": "他二十八了还没开荤，兄弟们都替他着急。",
+    "ref": {
+     "en": "He's twenty-eight and still hasn't gotten laid, his buddies are worried for him."
+    }
+   },
+   {
+    "src": "听说你昨晚终于开荤了？",
+    "ref": {
+     "en": "Heard you finally got laid last night?"
+    }
+   },
+   {
+    "src": "跟她在一起之后他才第一次开荤。",
+    "ref": {
+     "en": "He only lost his virginity after getting together with her."
+    }
+   }
+  ],
+  "neg": [
+   "吃了一个月素，今天开荤吃顿肉。",
+   "减肥一个月，今天终于开荤吃顿肉。"
+  ],
+  "exclude": "吃素|素食|斋|减肥|吃(了|点|顿|个|上)?[^，。！？]{0,3}(肉|荤菜|烧烤|火锅|排骨|鸡腿|红烧)"
+ },
+ {
+  "id": "zh-a-dabaojian",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "大宝剑"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "happy-ending massage",
+   "vi": "mát-xa kích dục",
+   "th": "นวดพิเศษ",
+   "lo": "ນວດພິເສດ",
+   "ja": "抜きありマッサージ",
+   "ko": "퇴폐 마사지"
+  },
+  "plain": "色情按摩",
+  "ok": {
+   "en": [
+    "happy ending"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "出差那几天他是不是去大宝剑了？",
+    "ref": {
+     "en": "Did he go for a happy-ending massage on that business trip?"
+    }
+   },
+   {
+    "src": "走，带你去来个大宝剑，开玩笑的。",
+    "ref": {
+     "en": "Come on, let's get you a happy-ending massage, just kidding."
+    }
+   },
+   {
+    "src": "那条街上全是挂羊头卖狗肉的大宝剑。",
+    "ref": {
+     "en": "That street is full of sketchy happy-ending massage places."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-shentihenchengshi",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "身体很诚实",
+   "身体倒是很诚实",
+   "身体倒挺诚实"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "your body doesn't lie",
+   "vi": "cơ thể thành thật lắm",
+   "th": "ร่างกายซื่อสัตย์",
+   "lo": "ຮ່າງກາຍບໍ່ຕົວະ",
+   "ja": "体は正直",
+   "ko": "몸은 솔직하네"
+  },
+  "plain": "嘴上拒绝但身体很想要",
+  "context": "",
+  "ex": [
+   {
+    "src": "嘴上说不要，身体很诚实嘛。",
+    "ref": {
+     "en": "Saying no, but your body doesn't lie."
+    }
+   },
+   {
+    "src": "你看你，身体倒是很诚实。",
+    "ref": {
+     "en": "Look at you, your body's being honest."
+    }
+   },
+   {
+    "src": "还装，身体倒挺诚实的。",
+    "ref": {
+     "en": "Still pretending? Your body's telling the truth."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-bukemiaoshu",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "不可描述"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "NSFW stuff",
+   "vi": "chuyện không thể tả",
+   "th": "เรื่องอย่างว่า",
+   "lo": "ເລື່ອງແບບນັ້ນ",
+   "ja": "あんなことやこんなこと",
+   "ko": "19금"
+  },
+  "plain": "不方便说出口的色情的事",
+  "ok": {
+   "en": [
+    "unspeakable things",
+    "naughty stuff"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "他俩昨晚在房间里干了些不可描述的事。",
+    "ref": {
+     "en": "Those two got up to some NSFW stuff in the room last night."
+    }
+   },
+   {
+    "src": "这本小说后半段全是不可描述的情节。",
+    "ref": {
+     "en": "The second half of this novel is all NSFW scenes."
+    }
+   },
+   {
+    "src": "你笑得这么坏，又想到什么不可描述的了？",
+    "ref": {
+     "en": "Why the wicked grin, thinking about something naughty again?"
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-chuangshangyundong",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "睡前运动",
+   "床上运动"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "bedroom workout",
+   "vi": "tập thể dục trên giường",
+   "th": "ออกกำลังกายบนเตียง",
+   "lo": "ອອກກຳລັງກາຍເທິງຕຽງ",
+   "ja": "夜の運動",
+   "ko": "밤 운동"
+  },
+  "plain": "做爱",
+  "ok": {
+   "en": [
+    "sex"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "今晚做点睡前运动再睡？",
+    "ref": {
+     "en": "Want a little bedroom workout before sleep tonight?"
+    }
+   },
+   {
+    "src": "床上运动也算有氧吧，哈哈。",
+    "ref": {
+     "en": "Bedroom workouts count as cardio, right? Haha."
+    }
+   },
+   {
+    "src": "你俩的睡前运动动静太大了，邻居都听见了。",
+    "ref": {
+     "en": "Your bedroom workout was so loud the neighbors heard."
+    }
+   }
+  ],
+  "exclude": "有助于|助眠|睡眠质量|拉伸|瑜伽|跑步|健身|医生|减肥|康复|卧床|病人|老人|术后",
+  "neg": [
+   "医生说睡前运动太剧烈会影响睡眠质量。",
+   "卧床病人每天要做些床上运动防止肌肉萎缩。"
+  ]
+ },
+ {
+  "id": "zh-a-jiaozuoye",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "交作业"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "en": "do one's marital duty",
+   "vi": "nộp thuế",
+   "th": "ทำการบ้าน",
+   "lo": "ເຮັດວຽກບ້ານ",
+   "ja": "夫婦のお務め",
+   "ko": "부부 숙제"
+  },
+  "plain": "夫妻过性生活",
+  "context": "(老公|老婆|今晚|晚上|周末).{0,10}交作业|交作业.{0,6}(老公|老婆|床)",
+  "ex": [
+   {
+    "src": "老公今晚又说累，又不想交作业。",
+    "ref": {
+     "en": "My husband says he's tired again tonight, doesn't want to do his duty."
+    }
+   },
+   {
+    "src": "今晚该交作业了啊，别装睡。",
+    "ref": {
+     "en": "It's time for your marital duty tonight, quit pretending to sleep."
+    }
+   },
+   {
+    "src": "结婚三年了，周末交作业都像打卡一样。",
+    "ref": {
+     "en": "Three years married, and weekend sex feels like clocking in."
+    }
+   }
+  ],
+  "neg": [
+   "明天早上八点前要交作业。"
+  ]
+ },
+ {
+  "id": "zh-a-aideguzhang",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "爱的鼓掌",
+   "生命的大和谐"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "horizontal tango",
+   "vi": "chuyện ấy",
+   "th": "มีอะไรกัน",
+   "lo": "ມີຫຍັງກັນ",
+   "ja": "愛の営み",
+   "ko": "사랑 나누기"
+  },
+  "plain": "做爱",
+  "ok": {
+   "en": [
+    "doing it",
+    "sex",
+    "making love"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "隔壁又在爱的鼓掌了，隔音太差。",
+    "ref": {
+     "en": "The neighbors are at it again, the walls are so thin."
+    }
+   },
+   {
+    "src": "你俩最近爱的鼓掌频率怎么样？",
+    "ref": {
+     "en": "How often have you two been doing it lately?"
+    }
+   },
+   {
+    "src": "结婚以后生命的大和谐反而少了。",
+    "ref": {
+     "en": "After the wedding there was actually less sex."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-xianrentiao",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "仙人跳"
+  ],
+  "cat": "其他",
+  "tr": {
+   "en": "honey-trap scam",
+   "vi": "bẫy tình tống tiền",
+   "th": "ตบทรัพย์ล่อเซ็กส์",
+   "lo": "ຫຼອກລວງດ້ວຍເພດ",
+   "ja": "美人局",
+   "ko": "꽃뱀 사기"
+  },
+  "plain": "用色诱设局敲诈",
+  "ok": {
+   "en": [
+    "honey trap",
+    "badger game"
+   ]
+  },
+  "context": "",
+  "ex": [
+   {
+    "src": "网上约的那个女的是仙人跳，他被敲了五万。",
+    "ref": {
+     "en": "The woman he met online was a honey trap, he got extorted for fifty grand."
+    }
+   },
+   {
+    "src": "刚进房间她老公就冲进来，典型的仙人跳。",
+    "ref": {
+     "en": "Right when they got into the room her 'husband' burst in, classic honey-trap scam."
+    }
+   },
+   {
+    "src": "约人见面小心点，别遇上仙人跳。",
+    "ref": {
+     "en": "Be careful meeting people, don't fall for a honey trap."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zh-a-qianguize",
+  "src": "zh",
+  "adult": true,
+  "forms": [
+   "潜规则"
+  ],
+  "cat": "其他",
+  "tr": {
+   "en": "casting couch",
+   "vi": "đổi tình lấy vai",
+   "th": "แลกเซ็กส์กับงาน",
+   "lo": "ແລກເພດກັບວຽກ",
+   "ja": "枕営業",
+   "ko": "성상납"
+  },
+  "plain": "用性换机会",
+  "ok": {
+   "en": [
+    "sex for favors"
+   ]
+  },
+  "context": "被潜规则|潜规则(她|他|我|你)|导演|老板|上位|陪睡",
+  "ex": [
+   {
+    "src": "听说她是被导演潜规则才拿到角色的。",
+    "ref": {
+     "en": "Word is she got the role through the director's casting couch."
+    }
+   },
+   {
+    "src": "老板暗示要潜规则她，她直接辞职了。",
+    "ref": {
+     "en": "Her boss hinted at sex for favors, so she quit on the spot."
+    }
+   },
+   {
+    "src": "这圈子靠潜规则上位的多了去了。",
+    "ref": {
+     "en": "Plenty of people in this industry got ahead through the casting couch."
+    }
+   }
+  ],
+  "neg": [
+   "这行的潜规则就是先付定金。"
+  ]
+ }
+]
