@@ -475,6 +475,248 @@
    "out": true
   }
  ],
+ "noise": [
+  {
+   "lang": "zh",
+   "text": "啊啊啊啊",
+   "out": true
+  },
+  {
+   "lang": "zh",
+   "text": "嗯……",
+   "out": true
+  },
+  {
+   "lang": "zh",
+   "text": "嗯，好",
+   "out": false
+  },
+  {
+   "lang": "zh",
+   "text": "不要",
+   "out": false
+  },
+  {
+   "lang": "zh",
+   "text": "啊，不要",
+   "out": false
+  },
+  {
+   "lang": "zh",
+   "text": "哈哈哈哈",
+   "out": true
+  },
+  {
+   "lang": "zh",
+   "text": "哎呀",
+   "out": false
+  },
+  {
+   "lang": "zh",
+   "text": "",
+   "out": false
+  },
+  {
+   "lang": "zh",
+   "text": "呜呜呜……啊！",
+   "out": true
+  },
+  {
+   "lang": "zh",
+   "text": "哦，是吗",
+   "out": false
+  },
+  {
+   "lang": "ja",
+   "text": "ああっ",
+   "out": true
+  },
+  {
+   "lang": "ja",
+   "text": "はぁ、はぁ",
+   "out": true
+  },
+  {
+   "lang": "ja",
+   "text": "んんっ……",
+   "out": true
+  },
+  {
+   "lang": "ja",
+   "text": "うん",
+   "out": false
+  },
+  {
+   "lang": "ja",
+   "text": "ええ",
+   "out": false
+  },
+  {
+   "lang": "ja",
+   "text": "あっ、だめ",
+   "out": false
+  },
+  {
+   "lang": "ja",
+   "text": "はい",
+   "out": false
+  },
+  {
+   "lang": "ja",
+   "text": "ううっ",
+   "out": true
+  },
+  {
+   "lang": "ja",
+   "text": "あぁ、気持ちいい",
+   "out": false
+  },
+  {
+   "lang": "ja",
+   "text": "アーッ！",
+   "out": true
+  },
+  {
+   "lang": "ko",
+   "text": "아아",
+   "out": true
+  },
+  {
+   "lang": "ko",
+   "text": "응",
+   "out": false
+  },
+  {
+   "lang": "ko",
+   "text": "으음",
+   "out": true
+  },
+  {
+   "lang": "ko",
+   "text": "아니",
+   "out": false
+  },
+  {
+   "lang": "ko",
+   "text": "하아 하아",
+   "out": true
+  },
+  {
+   "lang": "en",
+   "text": "Ahh!",
+   "out": true
+  },
+  {
+   "lang": "en",
+   "text": "Oh, oh, oh",
+   "out": true
+  },
+  {
+   "lang": "en",
+   "text": "Mmm",
+   "out": true
+  },
+  {
+   "lang": "en",
+   "text": "Oh no",
+   "out": false
+  },
+  {
+   "lang": "en",
+   "text": "Yeah",
+   "out": false
+  },
+  {
+   "lang": "en",
+   "text": "Hahaha",
+   "out": true
+  },
+  {
+   "lang": "en",
+   "text": "Ugh.",
+   "out": true
+  },
+  {
+   "lang": "en",
+   "text": "Oh my god",
+   "out": false
+  },
+  {
+   "lang": "en",
+   "text": "A",
+   "out": true
+  },
+  {
+   "lang": "en",
+   "text": "No!",
+   "out": false
+  },
+  {
+   "lang": "en",
+   "text": "He",
+   "out": false
+  },
+  {
+   "lang": "en",
+   "text": "Hehehe",
+   "out": true
+  },
+  {
+   "lang": "en",
+   "text": "Heh",
+   "out": true
+  },
+  {
+   "lang": "vi",
+   "text": "Á á",
+   "out": true
+  },
+  {
+   "lang": "vi",
+   "text": "Ừ",
+   "out": false
+  },
+  {
+   "lang": "vi",
+   "text": "Ư ư",
+   "out": true
+  },
+  {
+   "lang": "vi",
+   "text": "Dạ",
+   "out": false
+  },
+  {
+   "lang": "th",
+   "text": "อ๊า",
+   "out": true
+  },
+  {
+   "lang": "th",
+   "text": "อื้อ",
+   "out": true
+  },
+  {
+   "lang": "th",
+   "text": "ครับ",
+   "out": false
+  },
+  {
+   "lang": "th",
+   "text": "อ๊าาา อ๊า",
+   "out": true
+  },
+  {
+   "lang": "lo",
+   "text": "ອາາ",
+   "out": true
+  },
+  {
+   "lang": "lo",
+   "text": "ເຈົ້າ",
+   "out": false
+  }
+ ],
  "min_show": [
   {
    "text": "好的",

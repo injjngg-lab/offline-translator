@@ -1085,6 +1085,8 @@ private fun LicensesDialog(onDismiss: () -> Unit) {
 private fun CaptionSettings(context: android.content.Context) {
     val prefs = remember { context.getSharedPreferences(com.offlinetranslator.app.media.CaptionOverlay.PREFS, android.content.Context.MODE_PRIVATE) }
     var size by remember { mutableStateOf(prefs.getFloat(com.offlinetranslator.app.media.CaptionOverlay.KEY_SIZE, 18f)) }
+    var rows by remember { mutableStateOf(com.offlinetranslator.app.media.CaptionOverlay.rowsOf(context).toFloat()) }
+    var color by remember { mutableStateOf(com.offlinetranslator.app.media.CaptionOverlay.colorOf(context)) }
     var bg by remember { mutableStateOf(prefs.getFloat(com.offlinetranslator.app.media.CaptionOverlay.KEY_BG, 0.6f)) }
     var mode by remember { mutableStateOf(com.offlinetranslator.app.media.CaptionOverlay.modeOf(context)) }
     SettingsGroup(
@@ -1182,8 +1184,31 @@ private fun CaptionSettings(context: android.content.Context) {
         )
         RowDivider()
         SliderRow(
-            title = tr("背景深浅"), value = bg, valueRange = 0.2f..0.8f, steps = 5,
-            valueText = when { bg < 0.4f -> tr("浅"); bg < 0.65f -> tr("中"); else -> tr("深") },
+            title = tr("字幕行数"), value = rows, valueRange = 2f..8f, steps = 5,
+            valueText = tr("{0} 行", Math.round(rows)),
+            subtitle = tr("行数多一点，前面几句会留在上面，修正后的译文也看得到。也可以直接拖字幕框左下角的小把手调宽窄和行数"),
+            onValueChange = { rows = it; prefs.edit().putInt(com.offlinetranslator.app.media.CaptionOverlay.KEY_ROWS, Math.round(it)).apply() },
+        )
+        RowDivider()
+        // 字的颜色：现成色块点一下就换（不用调色盘）
+        SettingRow(title = tr("文字颜色"), subtitle = tr("点一个颜色，字幕马上换")) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                com.offlinetranslator.app.media.CaptionOverlay.COLORS.forEach { c ->
+                    val sel = c == color
+                    androidx.compose.foundation.layout.Box(
+                        Modifier.size(if (sel) 30.dp else 24.dp)
+                            .background(if (sel) AppColors.Primary else androidx.compose.ui.graphics.Color.Transparent, androidx.compose.foundation.shape.CircleShape)
+                            .padding(3.dp)
+                            .background(androidx.compose.ui.graphics.Color(c), androidx.compose.foundation.shape.CircleShape)
+                            .clickable { color = c; prefs.edit().putInt(com.offlinetranslator.app.media.CaptionOverlay.KEY_COLOR, c).apply() },
+                    )
+                }
+            }
+        }
+        RowDivider()
+        SliderRow(
+            title = tr("背景深浅"), value = bg, valueRange = 0f..0.8f, steps = 7,
+            valueText = when { bg < 0.05f -> tr("无"); bg < 0.4f -> tr("浅"); bg < 0.65f -> tr("中"); else -> tr("深") },
             subtitle = tr("浅一点能看清后面的画面，深一点字更清楚"),
             onValueChange = { bg = it; prefs.edit().putFloat(com.offlinetranslator.app.media.CaptionOverlay.KEY_BG, it).apply() },
         )

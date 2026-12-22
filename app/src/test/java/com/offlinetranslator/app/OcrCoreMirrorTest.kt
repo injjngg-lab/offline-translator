@@ -3,6 +3,7 @@ package com.offlinetranslator.app
 import com.offlinetranslator.app.ocr.AsterPrep
 import com.offlinetranslator.app.ocr.Ctc
 import com.offlinetranslator.app.ocr.DbPost
+import com.offlinetranslator.app.ocr.Flatten
 import com.offlinetranslator.app.ocr.OcrFix
 import com.offlinetranslator.app.ocr.OcrLayout
 import com.offlinetranslator.app.ocr.Quad
@@ -44,6 +45,21 @@ class OcrCoreMirrorTest {
                 assertEquals(name, wl, got[i].lines)
                 val lo = if (w.isNull("label_of")) null else w.getInt("label_of")
                 assertEquals(name, lo, got[i].labelOf)
+            }
+            if (c.has("fragments")) {
+                val wf = c.getJSONArray("fragments").let { a -> (0 until a.length()).map { a.getInt(it) }.toSet() }
+                val fr = OcrLayout.fragments(got)
+                assertEquals("${c.getString("name")} 碎片", wf, fr)
+                val wd = c.getJSONArray("draw_boxes")
+                val gd = OcrLayout.drawBoxes(got, fr)
+                assertEquals(wd.length(), gd.size)
+                for (i in gd.indices) {
+                    val name = "${c.getString("name")} 画框 $i"
+                    if (wd.isNull(i)) { assertTrue(name, gd[i] == null); continue }
+                    val w = wd.getJSONArray(i)
+                    val g = gd[i]!!
+                    for (j in 0 until 4) assertTrue("$name ${g[j]} vs ${w.getDouble(j)}", abs(g[j] - w.getDouble(j).toFloat()) < 0.5f)
+                }
             }
         }
     }
@@ -107,6 +123,22 @@ class OcrCoreMirrorTest {
             val ink = FloatArray(a.length()) { a.getDouble(it).toFloat() }
             val want = c.getJSONArray("out").let { o -> (0 until o.length()).map { o.getJSONArray(it).let { p -> p.getInt(0) to p.getInt(1) } } }
             assertEquals("切段第 $k 组", want, AsterPrep.cuts(ink))
+        }
+    }
+
+    @Test
+    fun flattenMatchesPython() {
+        val fl = exp.getJSONArray("flatten")
+        assertTrue(fl.length() > 0)
+        for (k in 0 until fl.length()) {
+            val c = fl.getJSONObject(k)
+            val pa = c.getJSONArray("px")
+            val px = IntArray(pa.length()) { pa.getInt(it) }
+            val want = c.getJSONArray("out")
+            val got = Flatten.apply(Flatten.gray(px), c.getInt("w"), c.getInt("h"))
+            var bad = 0
+            for (i in got.indices) if (got[i] != want.getInt(i)) bad++
+            assertEquals("拉平第 $k 组不同像素数", 0, bad)
         }
     }
 
