@@ -35,11 +35,26 @@ import java.util.concurrent.atomic.AtomicBoolean
 class CaptionEngine(
     private val controller: ConversationController,
     vadModelPath: String,
-    /** 视频里说的语言（默认对方语言） */
-    private val spoken: Lang,
+    /** 视频里说的语言（默认对方语言）；[autoLang] 时只是开头的猜测，之后每句定稿时自动判断 */
+    spoken: Lang,
     /** 翻成什么（默认自己的语言） */
     private val target: Lang,
+    /** 在“对方语言”和“我的语言”之间每句自动判断（同对话页自动模式；不猜这两种以外的语言） */
+    autoLang: Boolean = true,
+    /** 定稿那次用高质量档识别（灰字仍用快的）：字幕定稿不急，准一点更要紧 */
+    private val accurateFinal: Boolean = false,
 ) {
+    /** 现在按哪种语言听（自动判断时 = 上一句定稿判出来的语言） */
+    @Volatile private var spoken: Lang = spoken
+    @Volatile private var autoLang: Boolean = autoLang
+
+    /** 字幕开着时换语言（悬浮窗/设置里选）：null = 自动（从 [auto] 这种开始猜） */
+    fun setSource(fixed: Lang?, auto: Lang) {
+        autoLang = fixed == null
+        val l = fixed ?: auto
+        if (l != spoken) switchLang(l)
+    }
+    private val agreeLock = Any()
     data class Line(val original: String, val translation: String = "", val done: Boolean = false)
 
     /** 悬浮窗显示的内容 */
@@ -89,7 +104,7 @@ class CaptionEngine(
     @Volatile private var pendingFinals = 0
     private val finalTranslating = java.util.concurrent.atomic.AtomicInteger(0)
     private val finals = Channel<FloatArray>(Channel.UNLIMITED)
-    private val agree = LiveCaption.GrayAgreement(spoken.code)
+    private var agree = LiveCaption.GrayAgreement(spoken.code)
     @Volatile private var closed = false
 
     init {
@@ -141,9 +156,10 @@ class CaptionEngine(
                 val clip = open.copyOf(openN)
                 scope.launch {
                     try {
-                        val text = LiveCaption.dropFillers(runCatching { controller.recognizeClip(spoken, clip).second }.getOrDefault(""), spoken.code)
+                        val lang = spoken
+                        val text = LiveCaption.dropFillers(runCatching { controller.recognizeClip(lang, clip).second }.getOrDefault(""), lang.code)
                         if (!closed) {
-                            val (s0, t) = synchronized(agree) { agree.feed(text) }
+                            val (s0, t) = synchronized(agreeLock) { agree.feed(text) }
                             val s = withHeld(s0)
                             _view.value = _view.value.copy(grayStable = s, grayTail = t, status = "")
                             maybeSpeculate(s)
@@ -171,6 +187,7 @@ class CaptionEngine(
      * 先翻一致部分让译文早出来；提前切段试过会多错 2–4 点，见 roadmap）。
      */
     private fun maybeSpeculate(stable: String) {
+        val spoken = spoken
         if (spoken == target || pendingFinals > 0 || finalTranslating.get() > 0) return
         val units = LiveCaption.tokens(stable, spoken.code).count { LiveCaption.key(it).isNotEmpty() }
         if (units < (if (spoken.code in LiveCaption.CHAR_LANGS) 8 else 4)) return
@@ -192,6 +209,14 @@ class CaptionEngine(
     }
 
     @Volatile private var lastSpeculated = ""
+
+    /** 判出来换了语言：灰字一致和碎句都按新语言从头来 */
+    private fun switchLang(lang: Lang) {
+        Log.i(TAG, "字幕语言 ${spoken.code} → ${lang.code}")
+        spoken = lang
+        synchronized(agreeLock) { agree = LiveCaption.GrayAgreement(lang.code) }
+        heldFragment = ""
+    }
     /** 等着并到下一句的碎句（见 LiveCaption.isFragment） */
     @Volatile private var heldFragment = ""
 
@@ -211,12 +236,16 @@ class CaptionEngine(
         val raw = if (seg.isEmpty()) "" else {
             while (!busy.compareAndSet(false, true)) kotlinx.coroutines.delay(20)
             try {
-                LiveCaption.dropFillers(runCatching { controller.recognizeClip(spoken, seg).second }.getOrDefault("").trim(), spoken.code)
+                // 自动判断语言：传 null = 在我的语言和对方语言之间判（ConversationController.recognizeClip）
+                val (lang, heard) = runCatching { controller.recognizeClip(if (autoLang) null else spoken, seg, accurateFinal) }
+                    .getOrDefault(spoken to "")
+                if (lang != spoken && heard.isNotBlank()) switchLang(lang)
+                LiveCaption.dropFillers(heard.trim(), lang.code)
             } finally {
                 busy.set(false)
             }
         }
-        synchronized(agree) { agree.reset() }
+        synchronized(agreeLock) { agree.reset() }
         pendingFinals = maxOf(0, pendingFinals - 1)
         lastSpeculated = ""
         if (closed) return
@@ -251,6 +280,8 @@ class CaptionEngine(
     }
 
     private suspend fun translate(text: String) {
+        val spoken = spoken
+        // 本来就是我的语言（如中文视频给中文用户）：不翻，直接显示
         if (spoken == target) { update(text) { it.copy(translation = text, done = true) }; return }
         finalTranslating.incrementAndGet()
         val out = try { runCatching {

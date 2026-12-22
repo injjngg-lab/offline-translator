@@ -50,6 +50,8 @@ class CaptureService : Service() {
     @Volatile private var engine: CaptionEngine? = null
     private var overlay: CaptionOverlay? = null
     private var uiScope: CoroutineScope? = null
+    /** 字幕开着时用户换“视频里说的语言” */
+    private var langListener: android.content.SharedPreferences.OnSharedPreferenceChangeListener? = null
     private var captionMode = false
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -97,7 +99,18 @@ class CaptureService : Service() {
         if (controller == null || vad == null) { fail(tr("请先到“模型管理”下载说话检测和识别模型")); return false }
         val ov = CaptionOverlay(this) { stopAll(tr("用户关掉了字幕")) }
         if (!ov.show()) { fail(tr("没有“显示在其他应用上层”的权限")); return false }
-        val e = CaptionEngine(controller, vad, spoken = controller.settings.partnerLang, target = controller.settings.myLang)
+        // 视频里说的语言：默认自动（对方语言和我的语言之间每句判断），也可以指定（CaptionLang）
+        val fixed = CaptionLang.fixed(this)
+        val e = CaptionEngine(
+            controller, vad, spoken = fixed ?: controller.settings.partnerLang, target = controller.settings.myLang,
+            autoLang = fixed == null,
+        )
+        langListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == CaptionOverlay.KEY_SRC_LANG) {
+                e.setSource(CaptionLang.fixed(this), controller.settings.partnerLang)
+                ov.refreshLang()
+            }
+        }.also { getSharedPreferences(CaptionOverlay.PREFS, MODE_PRIVATE).registerOnSharedPreferenceChangeListener(it) }
         val sc = CoroutineScope(SupervisorJob() + Dispatchers.Main)
         sc.launch { e.view.collect { ov.render(it); _captionView.value = it } }
         engine = e; overlay = ov; uiScope = sc
@@ -107,6 +120,8 @@ class CaptureService : Service() {
     }
 
     private fun stopCaption() {
+        langListener?.let { getSharedPreferences(CaptionOverlay.PREFS, MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(it) }
+        langListener = null
         uiScope?.cancel(); uiScope = null
         overlay?.hide(); overlay = null
         engine?.close(); engine = null

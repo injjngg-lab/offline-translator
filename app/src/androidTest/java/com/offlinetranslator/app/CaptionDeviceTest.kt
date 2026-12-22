@@ -45,6 +45,7 @@ class CaptionDeviceTest {
         assumeTrue("没有英语离线朗读", app.controller.speaker.hasOfflineVoice(Lang.EN))
         app.controller.settings.myLang = Lang.ZH
         app.controller.settings.partnerLang = Lang.EN
+        com.offlinetranslator.app.media.CaptionLang.set(app, null) // 默认自动：英语/中文之间每句判断
         shell("appops set ${app.packageName} SYSTEM_ALERT_WINDOW allow")
         shell("appops set ${app.packageName} PROJECT_MEDIA allow")
         app.startActivity(

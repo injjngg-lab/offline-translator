@@ -33,6 +33,10 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
     private val wm = ctx.getSystemService(WindowManager::class.java)
     private val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private var root: FrameLayout? = null
+    private var langView: TextView? = null
+
+    /** 语言选择变了（悬浮窗标签跟着改） */
+    fun refreshLang() { langView?.text = CaptionLang.shortLabel(ctx) + " ▾" }
     private lateinit var trView: TextView
     private lateinit var srcView: TextView
     private lateinit var params: WindowManager.LayoutParams
@@ -62,7 +66,8 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
         }
         val col = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(14f).toInt(), dp(8f).toInt(), dp(30f).toInt(), dp(8f).toInt())
+            // 下边多留一点给右下角的语言标签
+            setPadding(dp(14f).toInt(), dp(8f).toInt(), dp(30f).toInt(), dp(22f).toInt())
             addView(trView)
             addView(srcView)
         }
@@ -74,6 +79,16 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
             contentDescription = tr("关闭字幕")
             setOnClickListener { onClose() }
         }
+        // 右下角小标签：现在按哪种语言听（自动 / 英语…），点一下就能换
+        val lang = TextView(ctx).apply {
+            text = CaptionLang.shortLabel(ctx) + " ▾"
+            setTextColor(0xFFBBBBBB.toInt())
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            setPadding(dp(10f).toInt(), dp(2f).toInt(), dp(12f).toInt(), dp(6f).toInt())
+            contentDescription = tr("视频里说的语言")
+            setOnClickListener { CaptionLangActivity.start(ctx) }
+        }
+        langView = lang
         val r = FrameLayout(ctx).apply {
             background = GradientDrawable().apply {
                 cornerRadius = dp(14f)
@@ -81,6 +96,7 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
             }
             addView(col, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT))
             addView(close, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END))
+            addView(lang, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.END))
         }
         @Suppress("DEPRECATION")
         val type = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE
@@ -175,6 +191,7 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
     }
 
     fun hide() {
+        main.removeCallbacks(flush); pending = null
         val r = root ?: return
         root = null
         runCatching { wm.removeView(r) }
@@ -186,5 +203,7 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
         const val KEY_SIZE = "textSize"
         const val KEY_BG = "bgAlpha"
         const val KEY_SHOW_SRC = "showSource"
+        /** 视频里说的语言：空 = 自动（见 CaptionLang） */
+        const val KEY_SRC_LANG = "srcLang"
     }
 }

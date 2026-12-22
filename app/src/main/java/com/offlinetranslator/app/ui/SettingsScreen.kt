@@ -1027,6 +1027,47 @@ private fun CaptionSettings(context: android.content.Context) {
         tr("视频/歌曲实时字幕"),
         footer = tr("在对话页右上角菜单点“视频/歌曲实时字幕”打开，字幕浮在别的软件上面，可上下拖动、点 × 关掉。改这里下次打开字幕生效。"),
     ) {
+        // 视频里说的语言：默认自动（对方语言 / 我的语言之间判断），也能直接指定（用户 12-22）
+        var srcLang by remember { mutableStateOf(com.offlinetranslator.app.media.CaptionLang.fixed(context)) }
+        var langMenu by remember { mutableStateOf(false) }
+        SettingRow(
+            title = tr("视频里说的语言"),
+            subtitle = tr("默认自动：在对方语言和我的语言之间每句判断；看别的语言的视频可直接选。字幕上的语言标签也能点着换"),
+            onClick = { langMenu = true },
+        ) {
+            Text(srcLang?.label ?: tr("自动"), color = AppColors.Primary, fontSize = AppType.body)
+        }
+        if (langMenu) {
+            AlertDialog(
+                onDismissRequest = { langMenu = false },
+                containerColor = AppColors.Surface,
+                titleContentColor = AppColors.Text,
+                textContentColor = AppColors.Text,
+                title = { Text(tr("视频里说的语言")) },
+                text = {
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
+                        (listOf<com.offlinetranslator.app.core.Lang?>(null) + com.offlinetranslator.app.core.Lang.entries).forEach { l ->
+                            val sel = l == srcLang
+                            Row(
+                                Modifier.fillMaxWidth().clickable {
+                                    langMenu = false
+                                    if (com.offlinetranslator.app.media.CaptionLang.choose(context, l)) srcLang = l
+                                }.heightIn(min = 52.dp).padding(horizontal = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    l?.label ?: com.offlinetranslator.app.media.CaptionLang.autoLabel(context),
+                                    Modifier.weight(1f), color = if (sel) AppColors.Primary else AppColors.Text, fontSize = AppType.source,
+                                )
+                                if (sel) Icon(Icons.Outlined.Check, tr("已选择"), tint = AppColors.Primary)
+                            }
+                        }
+                    }
+                },
+                confirmButton = { TextButton(onClick = { langMenu = false }) { Text(tr("关闭")) } },
+            )
+        }
+        RowDivider()
         SliderRow(
             title = tr("字号"), value = size, valueRange = 14f..26f, steps = 5,
             valueText = when { size < 17f -> tr("小"); size < 21f -> tr("中"); else -> tr("大") },
