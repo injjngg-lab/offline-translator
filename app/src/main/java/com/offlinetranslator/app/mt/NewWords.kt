@@ -162,11 +162,23 @@ class NewWords private constructor(val version: Int, private val entries: List<E
         }
 
         @Volatile private var shared: NewWords? = null
+        /** 新词表本身（自带或下载来的）和用户自己加的词（[UserWords]）；[shared] = 两者合起来，用户的在前（同一说法用户的优先） */
+        @Volatile private var base: NewWords? = null
+        @Volatile private var user: List<Entry> = emptyList()
         val current: NewWords? get() = shared
         @Volatile var loadError: Throwable? = null
             private set
 
-        internal fun install(n: NewWords?) { shared = n }
+        internal fun install(n: NewWords?) { base = n; rebuild() }
+
+        /** 用户词表变了（[UserWords.save]） */
+        internal fun setUser(entries: List<Entry>) { user = entries; rebuild() }
+
+        @Synchronized
+        private fun rebuild() {
+            val b = base
+            shared = if (user.isEmpty()) b else NewWords(b?.version ?: 0, user + b?.entries.orEmpty())
+        }
 
         /** 下载来的词表存这里 */
         fun downloaded(context: Context) = File(context.filesDir, "lexicon/new_words.json")
@@ -176,7 +188,8 @@ class NewWords private constructor(val version: Int, private val entries: List<E
             val bundled = runCatching { parse(context.assets.open("lexicon/new_words.json").bufferedReader().use { it.readText() }) }
                 .onFailure { loadError = it; android.util.Log.w("NewWords", "新词表加载失败", it) }.getOrNull()
             val got = downloaded(context).takeIf { it.isFile }?.let { f -> runCatching { parse(f.readText()) }.getOrNull() }
-            shared = listOfNotNull(bundled, got).maxByOrNull { it.version }
+            base = listOfNotNull(bundled, got).maxByOrNull { it.version }
+            rebuild()
         }
 
         /** 术语表（成人词表 + 场景术语）在前，新词补在后面（最多 [LIMIT] 条，同一说法不重复）。与 new_words.merge 一致 */

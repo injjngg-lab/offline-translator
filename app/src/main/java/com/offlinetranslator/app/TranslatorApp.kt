@@ -50,6 +50,7 @@ class TranslatorApp : Application() {
             com.offlinetranslator.app.asr.ChineseHomophoneFixer.load(this)
             // 新词表（团播、yyds…，D-001W）：自带的和有网时下载来的，用新的；然后有网就查一下有没有更新的
             com.offlinetranslator.app.mt.NewWords.load(this)
+            com.offlinetranslator.app.mt.UserWords.load(this)   // 我的词表（设置里自己加的词）
             com.offlinetranslator.app.mt.NewWordsUpdater.checkInBackground(this)
         }, "load-glossary").start()
         // 看上下文的打分小模型（约 130 MB，下载了才加载；单独一个线程，不拖慢术语表等）。

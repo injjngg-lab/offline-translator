@@ -1,0 +1,8719 @@
+[
+ {
+  "id": "en-p2-hits-different",
+  "src": "en",
+  "forms": [
+   "hits different",
+   "hit different",
+   "hitting different"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "感觉就是不一样"
+  },
+  "ok": {
+   "zh": [
+    "格外有感觉",
+    "别有一番滋味"
+   ]
+  },
+  "plain": "feels special in a way that's hard to explain",
+  "context": "",
+  "ex": [
+   {
+    "src": "Coffee hits different when you're on vacation.",
+    "ref": {
+     "zh": "度假的时候喝咖啡感觉就是不一样。"
+    }
+   },
+   {
+    "src": "That song hit different after the breakup.",
+    "ref": {
+     "zh": "分手以后再听那首歌，感觉完全不一样了。"
+    }
+   },
+   {
+    "src": "Sunsets here just hit different, man.",
+    "ref": {
+     "zh": "这里的日落就是格外有感觉，兄弟。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-big-mood",
+  "src": "en",
+  "forms": [
+   "big mood",
+   "mood af"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "太真实了"
+  },
+  "ok": {
+   "zh": [
+    "说的就是我",
+    "同感"
+   ]
+  },
+  "plain": "I totally relate",
+  "context": "",
+  "ex": [
+   {
+    "src": "Napping instead of doing laundry? Big mood.",
+    "ref": {
+     "zh": "不洗衣服先睡一觉？太真实了。"
+    }
+   },
+   {
+    "src": "\"I just want to stay in bed all day.\" \"Big mood.\"",
+    "ref": {
+     "zh": "\"我就想在床上躺一整天。\"\"太真实了，我也是。\""
+    }
+   },
+   {
+    "src": "That cat ignoring everyone is mood af.",
+    "ref": {
+     "zh": "那只猫谁都不理，简直就是我本人。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-toxic-trait",
+  "src": "en",
+  "forms": [
+   "my toxic trait",
+   "toxic trait is"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "我的毛病"
+  },
+  "ok": {
+   "zh": [
+    "我的坏习惯",
+    "我的槽点"
+   ]
+  },
+  "plain": "my bad habit",
+  "context": "",
+  "ex": [
+   {
+    "src": "My toxic trait is thinking I can cook a three-course meal in twenty minutes.",
+    "ref": {
+     "zh": "我的毛病就是总觉得二十分钟能做出三道菜。"
+    }
+   },
+   {
+    "src": "My toxic trait? I reply to texts in my head and forget to send them.",
+    "ref": {
+     "zh": "我的毛病？我在脑子里回了消息，然后忘了发。"
+    }
+   },
+   {
+    "src": "Her toxic trait is buying plants and letting them die.",
+    "ref": {
+     "zh": "她的毛病就是买一堆植物，然后都养死。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-core-memory",
+  "src": "en",
+  "forms": [
+   "core memory",
+   "core memories",
+   "unlocked a core memory",
+   "unlocking a core memory"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "珍贵回忆"
+  },
+  "ok": {
+   "zh": [
+    "刻在DNA里的回忆",
+    "难忘的回忆"
+   ]
+  },
+  "plain": "an unforgettable memory",
+  "context": "",
+  "ex": [
+   {
+    "src": "Watching that cartoon again just unlocked a core memory.",
+    "ref": {
+     "zh": "重看那部动画片，一下子把小时候的回忆全勾起来了。"
+    }
+   },
+   {
+    "src": "That road trip with you guys is a core memory for me.",
+    "ref": {
+     "zh": "跟你们那次自驾游是我最难忘的回忆。"
+    }
+   },
+   {
+    "src": "The smell of grandma's kitchen? Core memory.",
+    "ref": {
+     "zh": "外婆厨房的味道？刻在骨子里的回忆。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-roman-empire",
+  "src": "en",
+  "forms": [
+   "my roman empire",
+   "your roman empire",
+   "his roman empire",
+   "her roman empire"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "天天惦记的事"
+  },
+  "ok": {
+   "zh": [
+    "念念不忘的事",
+    "总忍不住想的事"
+   ]
+  },
+  "plain": "something I think about all the time",
+  "context": "",
+  "ex": [
+   {
+    "src": "That embarrassing thing I said in 2016 is my Roman Empire.",
+    "ref": {
+     "zh": "我2016年说过的那句丢人话，我到现在还天天想。"
+    }
+   },
+   {
+    "src": "What's your Roman Empire?",
+    "ref": {
+     "zh": "你有什么总忍不住琢磨的事吗？"
+    }
+   },
+   {
+    "src": "The finale of that show is honestly his Roman Empire.",
+    "ref": {
+     "zh": "那部剧的结局他真是念念不忘。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-girl-dinner",
+  "src": "en",
+  "forms": [
+   "girl dinner",
+   "girl dinners"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "随便凑合的一顿晚饭"
+  },
+  "ok": {
+   "zh": [
+    "女生式晚餐",
+    "随便吃点"
+   ]
+  },
+  "plain": "a lazy snack-plate dinner",
+  "context": "",
+  "ex": [
+   {
+    "src": "Crackers, cheese, and grapes. That's girl dinner.",
+    "ref": {
+     "zh": "饼干、奶酪、葡萄，这就是我的晚饭了，随便凑合一下。"
+    }
+   },
+   {
+    "src": "I'm too tired to cook, so it's girl dinner tonight.",
+    "ref": {
+     "zh": "太累了不想做饭，今晚随便吃点零食算了。"
+    }
+   },
+   {
+    "src": "Is a bag of chips really girl dinner?",
+    "ref": {
+     "zh": "一包薯片也能算一顿晚饭吗？"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-girl-math",
+  "src": "en",
+  "forms": [
+   "girl math"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "女生的花钱算法"
+  },
+  "ok": {
+   "zh": [
+    "女生数学",
+    "自我安慰式算账"
+   ]
+  },
+  "plain": "silly logic to justify spending",
+  "context": "",
+  "ex": [
+   {
+    "src": "It was on sale, so I basically made money. Girl math.",
+    "ref": {
+     "zh": "它打折了，所以我等于赚了。这就是女生算法。"
+    }
+   },
+   {
+    "src": "Paying with cash means it's free, that's just girl math.",
+    "ref": {
+     "zh": "用现金付就等于不花钱，女生数学就是这么算的。"
+    }
+   },
+   {
+    "src": "Girl math says if I return it later, this dress cost nothing.",
+    "ref": {
+     "zh": "按女生的算法，反正以后能退，这裙子等于白拿。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-boy-math",
+  "src": "en",
+  "forms": [
+   "boy math"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "男生的奇葩算法"
+  },
+  "ok": {
+   "zh": [
+    "男生数学"
+   ]
+  },
+  "plain": "silly guy logic",
+  "context": "",
+  "ex": [
+   {
+    "src": "He spent two thousand on a gaming chair but won't pay for therapy. Boy math.",
+    "ref": {
+     "zh": "他花两千买电竞椅，却不肯花钱看心理医生，男生算法。"
+    }
+   },
+   {
+    "src": "Boy math is thinking a fifty-dollar steak is cheaper than cooking.",
+    "ref": {
+     "zh": "男生数学就是觉得五十块的牛排比自己做饭还便宜。"
+    }
+   },
+   {
+    "src": "That's some serious boy math right there.",
+    "ref": {
+     "zh": "你这算法也太男生了吧。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-beige-flag",
+  "src": "en",
+  "forms": [
+   "beige flag",
+   "beige flags"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "无伤大雅的小怪癖"
+  },
+  "ok": {
+   "zh": [
+    "米色信号",
+    "小怪癖"
+   ]
+  },
+  "plain": "a harmless weird habit in a partner",
+  "context": "",
+  "ex": [
+   {
+    "src": "His beige flag is that he names all his houseplants.",
+    "ref": {
+     "zh": "他有个无伤大雅的小怪癖：给家里每盆植物都起名字。"
+    }
+   },
+   {
+    "src": "Eating pizza with a fork is a beige flag, not a red flag.",
+    "ref": {
+     "zh": "用叉子吃披萨只是个小怪癖，不算危险信号。"
+    }
+   },
+   {
+    "src": "Tell me your partner's biggest beige flag.",
+    "ref": {
+     "zh": "说说你对象最奇怪的小毛病。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-pick-me",
+  "src": "en",
+  "forms": [
+   "pick me girl",
+   "pick-me girl",
+   "pick me girls",
+   "such a pick me",
+   "being a pick me"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "绿茶"
+  },
+  "ok": {
+   "zh": [
+    "讨好男生的女生",
+    "茶里茶气"
+   ]
+  },
+  "plain": "a girl who puts other girls down to impress guys",
+  "context": "",
+  "ex": [
+   {
+    "src": "She's such a pick me, always saying she's not like other girls.",
+    "ref": {
+     "zh": "她真是太绿茶了，老说自己跟别的女生不一样。"
+    }
+   },
+   {
+    "src": "Stop being a pick me just because he's in the room.",
+    "ref": {
+     "zh": "别因为他在场就装得那么绿茶。"
+    }
+   },
+   {
+    "src": "The classic pick-me girl line is \"I only have guy friends.\"",
+    "ref": {
+     "zh": "绿茶的经典台词就是\"我只有男生朋友\"。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-sigma",
+  "src": "en",
+  "forms": [
+   "sigma male",
+   "sigma grindset",
+   "sigma mindset",
+   "so sigma"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "孤狼型男人"
+  },
+  "ok": {
+   "zh": [
+    "西格玛男",
+    "独狼"
+   ]
+  },
+  "plain": "a lone-wolf, self-reliant guy",
+  "context": "",
+  "ex": [
+   {
+    "src": "My little brother keeps calling himself a sigma male.",
+    "ref": {
+     "zh": "我弟老说自己是独狼型男人。"
+    }
+   },
+   {
+    "src": "Waking up at 4 a.m. is part of his sigma grindset.",
+    "ref": {
+     "zh": "早上四点起床是他那套孤狼奋斗哲学的一部分。"
+    }
+   },
+   {
+    "src": "Eating lunch alone isn't a sigma grindset, bro, it's just lonely.",
+    "ref": {
+     "zh": "一个人吃午饭不叫独狼，兄弟，那叫孤单。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-skibidi",
+  "src": "en",
+  "forms": [
+   "skibidi",
+   "skibidi toilet"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "斯基比迪"
+  },
+  "ok": {
+   "zh": [
+    "马桶人"
+   ]
+  },
+  "plain": "a nonsense meme word kids say",
+  "context": "",
+  "ex": [
+   {
+    "src": "My nephew won't stop saying skibidi at dinner.",
+    "ref": {
+     "zh": "我侄子吃饭时一直嚷嚷\"斯基比迪\"。"
+    }
+   },
+   {
+    "src": "Have you seen that Skibidi Toilet video?",
+    "ref": {
+     "zh": "你看过那个马桶人的视频吗？"
+    }
+   },
+   {
+    "src": "I have no idea what skibidi even means.",
+    "ref": {
+     "zh": "我根本不知道\"斯基比迪\"是啥意思。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-aura",
+  "src": "en",
+  "forms": [
+   "aura points",
+   "minus aura",
+   "negative aura",
+   "aura farming",
+   "aura farm",
+   "lost aura",
+   "lose aura"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "气场值"
+  },
+  "ok": {
+   "zh": [
+    "气场",
+    "气质分",
+    "装酷"
+   ]
+  },
+  "plain": "coolness points",
+  "context": "",
+  "ex": [
+   {
+    "src": "Tripping on stage? That's minus aura, bro.",
+    "ref": {
+     "zh": "在台上摔了一跤？气场直接掉一千分。"
+    }
+   },
+   {
+    "src": "He's just standing there aura farming with his sunglasses on.",
+    "ref": {
+     "zh": "他戴个墨镜站那儿，纯粹在凹造型装酷。"
+    }
+   },
+   {
+    "src": "You lost aura when you yelled at the waiter.",
+    "ref": {
+     "zh": "你对服务员大吼的时候，气场全没了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-mewing",
+  "src": "en",
+  "forms": [
+   "mewing",
+   "mewed",
+   "mew streak"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "舌抵上颚练下颌线"
+  },
+  "ok": {
+   "zh": [
+    "下颌线训练",
+    "舌顶上颚"
+   ]
+  },
+  "plain": "pressing your tongue up to sharpen your jawline",
+  "context": "",
+  "ex": [
+   {
+    "src": "He stopped talking because he was mewing.",
+    "ref": {
+     "zh": "他不说话了，因为在练舌顶上颚瘦下颌线。"
+    }
+   },
+   {
+    "src": "Is mewing actually going to fix my jawline?",
+    "ref": {
+     "zh": "舌抵上颚真的能把下颌线练出来吗？"
+    }
+   },
+   {
+    "src": "Don't break my mew streak by making me laugh.",
+    "ref": {
+     "zh": "别逗我笑，我在练下颌线呢。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-looksmaxxing",
+  "src": "en",
+  "forms": [
+   "looksmaxxing",
+   "looksmaxing",
+   "looksmaxx",
+   "looksmax"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "颜值最大化"
+  },
+  "ok": {
+   "zh": [
+    "拼命变帅",
+    "容貌管理"
+   ]
+  },
+  "plain": "trying hard to improve your looks",
+  "context": "",
+  "ex": [
+   {
+    "src": "He's been looksmaxxing all year, new haircut, skincare, the gym.",
+    "ref": {
+     "zh": "他这一年都在拼命提升颜值，换发型、护肤、健身。"
+    }
+   },
+   {
+    "src": "Is getting veneers part of your looksmaxxing plan?",
+    "ref": {
+     "zh": "做贴面也是你变帅计划的一部分吗？"
+    }
+   },
+   {
+    "src": "Teen boys are obsessed with looksmaxing videos.",
+    "ref": {
+     "zh": "青春期男孩都迷那些教人提升颜值的视频。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-tweaking",
+  "src": "en",
+  "forms": [
+   "you're tweaking",
+   "he's tweaking",
+   "she's tweaking",
+   "bro is tweaking",
+   "you tweaking"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "你疯了吧"
+  },
+  "ok": {
+   "zh": [
+    "你脑子抽了",
+    "你魔怔了"
+   ]
+  },
+  "plain": "you're acting crazy",
+  "context": "",
+  "ex": [
+   {
+    "src": "You think I'd pay fifty bucks for that? You're tweaking.",
+    "ref": {
+     "zh": "你觉得我会花五十块买那个？你疯了吧。"
+    }
+   },
+   {
+    "src": "Bro is tweaking if he thinks she likes him.",
+    "ref": {
+     "zh": "他要是觉得她喜欢他，那他脑子真是抽了。"
+    }
+   },
+   {
+    "src": "Nah, you tweaking, the party is Saturday not Friday.",
+    "ref": {
+     "zh": "不对不对，你搞错了吧，派对是周六不是周五。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-glazing",
+  "src": "en",
+  "forms": [
+   "glazing",
+   "stop glazing",
+   "glazer",
+   "glazed him"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "疯狂吹捧"
+  },
+  "ok": {
+   "zh": [
+    "无脑吹",
+    "舔"
+   ]
+  },
+  "plain": "praising someone way too much",
+  "context": "",
+  "ex": [
+   {
+    "src": "Stop glazing him, he only scored one goal.",
+    "ref": {
+     "zh": "别再吹他了，他就进了一个球。"
+    }
+   },
+   {
+    "src": "The comments are full of people glazing that singer.",
+    "ref": {
+     "zh": "评论区全是在吹那个歌手的。"
+    }
+   },
+   {
+    "src": "You're such a glazer for your favorite YouTuber.",
+    "ref": {
+     "zh": "你对你喜欢的那个博主也太能吹了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-yapping",
+  "src": "en",
+  "forms": [
+   "yapping",
+   "yapper",
+   "yap session",
+   "stop yapping"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "叭叭个不停"
+  },
+  "ok": {
+   "zh": [
+    "唠叨",
+    "话痨"
+   ]
+  },
+  "plain": "talking nonstop",
+  "context": "",
+  "ex": [
+   {
+    "src": "Sorry, I've been yapping for an hour.",
+    "ref": {
+     "zh": "不好意思，我已经叭叭一个小时了。"
+    }
+   },
+   {
+    "src": "She's the biggest yapper in our group chat.",
+    "ref": {
+     "zh": "她是我们群里最大的话痨。"
+    }
+   },
+   {
+    "src": "Let's grab coffee and have a yap session.",
+    "ref": {
+     "zh": "一起喝个咖啡，好好唠唠。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-crash-out",
+  "src": "en",
+  "forms": [
+   "crashing out",
+   "crash out over",
+   "crashed out over",
+   "crash-out",
+   "crashout"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "情绪崩溃发疯"
+  },
+  "ok": {
+   "zh": [
+    "破防",
+    "失控发飙"
+   ]
+  },
+  "plain": "losing it and acting out",
+  "context": "",
+  "ex": [
+   {
+    "src": "I'm about to crash out over this group project.",
+    "ref": {
+     "zh": "这个小组作业快把我逼疯了。"
+    }
+   },
+   {
+    "src": "He crashed out over a parking ticket and yelled at everyone.",
+    "ref": {
+     "zh": "他因为一张停车罚单直接破防，对所有人大吼。"
+    }
+   },
+   {
+    "src": "That was a full-on crash-out in the middle of Target.",
+    "ref": {
+     "zh": "那可是在超市当场彻底崩溃。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-lock-in",
+  "src": "en",
+  "forms": [
+   "time to lock in",
+   "need to lock in",
+   "locking in",
+   "i'm locked in",
+   "locked in for"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "进入专注状态"
+  },
+  "ok": {
+   "zh": [
+    "收心",
+    "全神贯注",
+    "沉下心"
+   ]
+  },
+  "plain": "getting fully focused",
+  "context": "",
+  "ex": [
+   {
+    "src": "Finals are next week, it's time to lock in.",
+    "ref": {
+     "zh": "下周就期末了，该收心了。"
+    }
+   },
+   {
+    "src": "Don't text me, I'm locked in on this report.",
+    "ref": {
+     "zh": "别给我发消息，我在专心写报告。"
+    }
+   },
+   {
+    "src": "I need to lock in and stop scrolling.",
+    "ref": {
+     "zh": "我得沉下心来，别再刷手机了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-not-that-deep",
+  "src": "en",
+  "forms": [
+   "it's not that deep",
+   "not that deep",
+   "it ain't that deep"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "没那么严重"
+  },
+  "ok": {
+   "zh": [
+    "别想太多",
+    "没多大点事"
+   ]
+  },
+  "plain": "it's not a big deal",
+  "context": "",
+  "ex": [
+   {
+    "src": "Bro, it's not that deep, she just forgot to text back.",
+    "ref": {
+     "zh": "兄弟，没那么严重，她只是忘了回消息。"
+    }
+   },
+   {
+    "src": "Relax, the meeting got moved, it's not that deep.",
+    "ref": {
+     "zh": "放轻松，会议只是改时间了，没多大事。"
+    }
+   },
+   {
+    "src": "It ain't that deep, just pick a restaurant.",
+    "ref": {
+     "zh": "没那么复杂，随便挑家餐厅就行。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-math-aint-mathing",
+  "src": "en",
+  "forms": [
+   "math ain't mathing",
+   "math isn't mathing",
+   "maths ain't mathing",
+   "math is not mathing"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "这账对不上"
+  },
+  "ok": {
+   "zh": [
+    "说不通",
+    "不合理"
+   ]
+  },
+  "plain": "this doesn't add up",
+  "context": "",
+  "ex": [
+   {
+    "src": "He says he's 30 but graduated in 2020? The math ain't mathing.",
+    "ref": {
+     "zh": "他说他三十岁，但是2020年才毕业？这账对不上啊。"
+    }
+   },
+   {
+    "src": "Rent went up and my pay didn't, the math isn't mathing.",
+    "ref": {
+     "zh": "房租涨了工资没涨，这怎么算都不对。"
+    }
+   },
+   {
+    "src": "Something about her story, the math ain't mathing.",
+    "ref": {
+     "zh": "她那套说法有点不对劲，说不通。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-make-it-make-sense",
+  "src": "en",
+  "forms": [
+   "make it make sense"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "谁来给我解释一下"
+  },
+  "ok": {
+   "zh": [
+    "这合理吗",
+    "说不通啊"
+   ]
+  },
+  "plain": "this makes no sense",
+  "context": "",
+  "ex": [
+   {
+    "src": "Twelve dollars for a coffee? Make it make sense.",
+    "ref": {
+     "zh": "一杯咖啡十二块？谁来给我解释一下。"
+    }
+   },
+   {
+    "src": "They cancelled the show with the best ratings. Make it make sense.",
+    "ref": {
+     "zh": "收视率最高的剧被砍了，这合理吗？"
+    }
+   },
+   {
+    "src": "You hate him but still go out with him? Make it make sense.",
+    "ref": {
+     "zh": "你讨厌他还跟他约会？这说不通啊。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-deadass",
+  "src": "en",
+  "forms": [
+   "deadass"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "说真的"
+  },
+  "ok": {
+   "zh": [
+    "认真的",
+    "不开玩笑"
+   ]
+  },
+  "plain": "seriously",
+  "context": "",
+  "ex": [
+   {
+    "src": "Deadass, I thought you were joking.",
+    "ref": {
+     "zh": "说真的，我还以为你在开玩笑。"
+    }
+   },
+   {
+    "src": "Are you deadass moving to Texas?",
+    "ref": {
+     "zh": "你真的要搬去得州？"
+    }
+   },
+   {
+    "src": "I deadass waited two hours for him.",
+    "ref": {
+     "zh": "我是真的等了他两个小时。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-on-god",
+  "src": "en",
+  "forms": [
+   "on god",
+   "ong"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "我发誓"
+  },
+  "ok": {
+   "zh": [
+    "对天发誓",
+    "真的"
+   ]
+  },
+  "plain": "I swear",
+  "context": "",
+  "ex": [
+   {
+    "src": "On god, I didn't eat your fries.",
+    "ref": {
+     "zh": "我发誓，我没吃你的薯条。"
+    }
+   },
+   {
+    "src": "That was the best concert ever, on god.",
+    "ref": {
+     "zh": "那是我听过最好的演唱会，真的。"
+    }
+   },
+   {
+    "src": "Ong, he said that to my face.",
+    "ref": {
+     "zh": "我发誓，他当着我面说的。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-slaps",
+  "src": "en",
+  "forms": [
+   "this slaps",
+   "it slaps",
+   "that slaps",
+   "song slaps",
+   "still slaps",
+   "slaps hard"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "太好听了"
+  },
+  "ok": {
+   "zh": [
+    "太好吃了",
+    "绝了",
+    "太带感"
+   ]
+  },
+  "plain": "is really good",
+  "context": "",
+  "ex": [
+   {
+    "src": "This song slaps, send me the link.",
+    "ref": {
+     "zh": "这首歌太带劲了，把链接发我。"
+    }
+   },
+   {
+    "src": "Their new burger? It slaps, you have to try it.",
+    "ref": {
+     "zh": "他们家新出的汉堡绝了，你一定要试试。"
+    }
+   },
+   {
+    "src": "That album from 2010 still slaps.",
+    "ref": {
+     "zh": "那张2010年的专辑现在听还是很炸。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-sending-me",
+  "src": "en",
+  "forms": [
+   "this is sending me",
+   "that's sending me",
+   "it's sending me",
+   "you're sending me",
+   "that sent me",
+   "this sent me",
+   "is sending me"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "笑死我了"
+  },
+  "ok": {
+   "zh": [
+    "笑疯了"
+   ]
+  },
+  "plain": "making me laugh so hard",
+  "context": "",
+  "ex": [
+   {
+    "src": "This video of the dog is sending me.",
+    "ref": {
+     "zh": "这个狗狗视频笑死我了。"
+    }
+   },
+   {
+    "src": "The way he fell off the chair, that sent me.",
+    "ref": {
+     "zh": "他从椅子上摔下来那一下，我笑疯了。"
+    }
+   },
+   {
+    "src": "Stop, you're sending me!",
+    "ref": {
+     "zh": "别说了，笑死我了！"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-ratioed",
+  "src": "en",
+  "forms": [
+   "ratioed",
+   "got ratioed",
+   "getting ratioed",
+   "ratio'd"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "被评论区反杀"
+  },
+  "ok": {
+   "zh": [
+    "被网友群嘲",
+    "回复比点赞多"
+   ]
+  },
+  "plain": "got way more angry replies than likes",
+  "context": "",
+  "ex": [
+   {
+    "src": "The brand's tweet got ratioed so hard.",
+    "ref": {
+     "zh": "那个品牌的推文被网友骂翻了，评论比点赞多得多。"
+    }
+   },
+   {
+    "src": "He posted a hot take and immediately got ratioed.",
+    "ref": {
+     "zh": "他发了个暴论，马上就被评论区反杀了。"
+    }
+   },
+   {
+    "src": "If you post that, you're getting ratioed.",
+    "ref": {
+     "zh": "你要是发这个，等着被群嘲吧。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-chronically-online",
+  "src": "en",
+  "forms": [
+   "chronically online",
+   "terminally online",
+   "extremely online"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "网瘾太重"
+  },
+  "ok": {
+   "zh": [
+    "天天泡在网上",
+    "脱离现实"
+   ]
+  },
+  "plain": "spends way too much time online",
+  "context": "",
+  "ex": [
+   {
+    "src": "Only chronically online people care about that drama.",
+    "ref": {
+     "zh": "只有天天泡在网上的人才在乎那点破事。"
+    }
+   },
+   {
+    "src": "I'm so chronically online I speak in memes now.",
+    "ref": {
+     "zh": "我网瘾太重了，说话都是梗。"
+    }
+   },
+   {
+    "src": "That take is so terminally online.",
+    "ref": {
+     "zh": "这观点太脱离现实了，纯网上那一套。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-rage-bait",
+  "src": "en",
+  "forms": [
+   "rage bait",
+   "ragebait",
+   "rage baiting",
+   "engagement bait"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "故意引战"
+  },
+  "ok": {
+   "zh": [
+    "引战帖",
+    "钓鱼帖"
+   ]
+  },
+  "plain": "posts made to make people angry for views",
+  "context": "",
+  "ex": [
+   {
+    "src": "Don't comment, it's obviously rage bait.",
+    "ref": {
+     "zh": "别评论，这明显是故意引战。"
+    }
+   },
+   {
+    "src": "Half my feed is rage bait now.",
+    "ref": {
+     "zh": "现在我首页一半都是引战的内容。"
+    }
+   },
+   {
+    "src": "She's rage baiting with those cooking videos.",
+    "ref": {
+     "zh": "她那些做饭视频就是故意气人博流量的。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-unalive",
+  "src": "en",
+  "forms": [
+   "unalive",
+   "unalived",
+   "unaliving"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "死"
+  },
+  "ok": {
+   "zh": [
+    "噶了",
+    "去世"
+   ]
+  },
+  "plain": "die (soft online word)",
+  "context": "",
+  "ex": [
+   {
+    "src": "People say unalive on TikTok so the video doesn't get taken down.",
+    "ref": {
+     "zh": "大家在TikTok上用\"unalive\"代替\"死\"，免得视频被删。"
+    }
+   },
+   {
+    "src": "The character gets unalived in episode three.",
+    "ref": {
+     "zh": "那个角色在第三集就死了。"
+    }
+   },
+   {
+    "src": "Why does everyone say unalive instead of just \"die\"?",
+    "ref": {
+     "zh": "为什么大家都说\"unalive\"，不直接说\"死\"？"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-ok-boomer",
+  "src": "en",
+  "forms": [
+   "ok boomer",
+   "okay boomer"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "好的老古董"
+  },
+  "ok": {
+   "zh": [
+    "行吧老一辈",
+    "您说得都对"
+   ]
+  },
+  "plain": "dismissive reply to an old-fashioned person",
+  "context": "",
+  "ex": [
+   {
+    "src": "He said phones ruin kids and his daughter just said \"OK boomer.\"",
+    "ref": {
+     "zh": "他说手机害了孩子，他女儿就回了句\"好的您说得对\"。"
+    }
+   },
+   {
+    "src": "\"Back in my day we wrote letters.\" \"Okay boomer.\"",
+    "ref": {
+     "zh": "\"我们那时候都写信。\"\"行吧，老古董。\""
+    }
+   },
+   {
+    "src": "Don't \"OK boomer\" me, I'm only thirty-five.",
+    "ref": {
+     "zh": "别跟我来\"老古董\"那套，我才三十五。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-gen-z-stare",
+  "src": "en",
+  "forms": [
+   "gen z stare"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "Z世代式发呆凝视"
+  },
+  "ok": {
+   "zh": [
+    "00后冷漠脸"
+   ]
+  },
+  "plain": "a blank, silent stare from young people",
+  "context": "",
+  "ex": [
+   {
+    "src": "I said hello to the cashier and got the Gen Z stare.",
+    "ref": {
+     "zh": "我跟收银员打招呼，结果他就面无表情地盯着我。"
+    }
+   },
+   {
+    "src": "Is the Gen Z stare rude or just awkward?",
+    "ref": {
+     "zh": "那种00后冷漠脸到底是没礼貌，还是只是尴尬？"
+    }
+   },
+   {
+    "src": "My coworker gave me the Gen Z stare in the meeting.",
+    "ref": {
+     "zh": "开会时同事给了我一个Z世代式的冷漠凝视。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-periodt",
+  "src": "en",
+  "forms": [
+   "periodt",
+   "and that's on period"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "就这样，没得商量"
+  },
+  "ok": {
+   "zh": [
+    "句号",
+    "就这么定了"
+   ]
+  },
+  "plain": "end of discussion",
+  "context": "",
+  "ex": [
+   {
+    "src": "She's the best singer of our generation, periodt.",
+    "ref": {
+     "zh": "她就是我们这代最好的歌手，没得商量。"
+    }
+   },
+   {
+    "src": "I'm not cooking tonight, periodt.",
+    "ref": {
+     "zh": "今晚我不做饭，就这么定了。"
+    }
+   },
+   {
+    "src": "Pineapple belongs on pizza, and that's on period.",
+    "ref": {
+     "zh": "菠萝就该放披萨上，没有讨论空间。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-say-less",
+  "src": "en",
+  "forms": [
+   "say less"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "不用多说，懂了"
+  },
+  "ok": {
+   "zh": [
+    "懂了",
+    "安排"
+   ]
+  },
+  "plain": "got it, no need to explain",
+  "context": "",
+  "ex": [
+   {
+    "src": "\"There's free pizza in the break room.\" \"Say less.\"",
+    "ref": {
+     "zh": "\"休息室有免费披萨。\"\"懂了，马上到。\""
+    }
+   },
+   {
+    "src": "You need a ride? Say less, I'll be there in ten.",
+    "ref": {
+     "zh": "要人接？不用多说，十分钟到。"
+    }
+   },
+   {
+    "src": "\"Want to skip the meeting?\" \"Say less.\"",
+    "ref": {
+     "zh": "\"想翘了这个会吗？\"\"安排。\""
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-caught-lacking",
+  "src": "en",
+  "forms": [
+   "caught lacking",
+   "got caught lacking",
+   "caught me lacking"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "被抓了个措手不及"
+  },
+  "ok": {
+   "zh": [
+    "没防备被撞见",
+    "狼狈被抓"
+   ]
+  },
+  "plain": "caught off guard looking bad",
+  "context": "",
+  "ex": [
+   {
+    "src": "My ex saw me in pajamas at the store, I got caught lacking.",
+    "ref": {
+     "zh": "我穿着睡衣去超市被前任撞见，太措手不及了。"
+    }
+   },
+   {
+    "src": "The boss called on me and caught me lacking.",
+    "ref": {
+     "zh": "老板突然点我名，我完全没准备。"
+    }
+   },
+   {
+    "src": "Never get caught lacking without a charger.",
+    "ref": {
+     "zh": "出门千万别忘带充电器，不然狼狈死。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-high-key",
+  "src": "en",
+  "forms": [
+   "high key",
+   "highkey",
+   "high-key"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "明着说"
+  },
+  "ok": {
+   "zh": [
+    "毫不掩饰地",
+    "真的很"
+   ]
+  },
+  "plain": "openly, very much",
+  "context": "",
+  "ex": [
+   {
+    "src": "I high key want to quit my job.",
+    "ref": {
+     "zh": "我是真的很想辞职，不藏着了。"
+    }
+   },
+   {
+    "src": "Highkey that was the best meal I've had all year.",
+    "ref": {
+     "zh": "说真的，那是我今年吃过最好的一顿。"
+    }
+   },
+   {
+    "src": "She's high-key obsessed with that show.",
+    "ref": {
+     "zh": "她毫不掩饰地迷那部剧。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-left-no-crumbs",
+  "src": "en",
+  "forms": [
+   "left no crumbs",
+   "ate and left no crumbs"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "表现完美"
+  },
+  "ok": {
+   "zh": [
+    "杀疯了",
+    "无可挑剔"
+   ]
+  },
+  "plain": "did it perfectly",
+  "context": "",
+  "ex": [
+   {
+    "src": "Her performance last night? Ate and left no crumbs.",
+    "ref": {
+     "zh": "她昨晚的表演？完美，无可挑剔。"
+    }
+   },
+   {
+    "src": "You ate that presentation and left no crumbs, seriously.",
+    "ref": {
+     "zh": "你那场汇报真的绝了。"
+    }
+   },
+   {
+    "src": "The whole cast left no crumbs.",
+    "ref": {
+     "zh": "全体演员都杀疯了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-serving-looks",
+  "src": "en",
+  "forms": [
+   "serving looks",
+   "serving face"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "颜值在线"
+  },
+  "ok": {
+   "zh": [
+    "美翻了",
+    "造型绝了"
+   ]
+  },
+  "plain": "looking amazing",
+  "context": "",
+  "ex": [
+   {
+    "src": "She walked in serving looks as usual.",
+    "ref": {
+     "zh": "她一进来就美翻全场，一如既往。"
+    }
+   },
+   {
+    "src": "You're serving face in that photo.",
+    "ref": {
+     "zh": "你这张照片颜值太在线了。"
+    }
+   },
+   {
+    "src": "The whole wedding party was serving looks.",
+    "ref": {
+     "zh": "整个伴郎伴娘团造型都绝了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-shook",
+  "src": "en",
+  "forms": [
+   "i'm shook",
+   "i was shook",
+   "so shook",
+   "shook af"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "惊呆了"
+  },
+  "ok": {
+   "zh": [
+    "震惊",
+    "吓到了"
+   ]
+  },
+  "plain": "totally shocked",
+  "context": "",
+  "ex": [
+   {
+    "src": "They broke up? I'm shook.",
+    "ref": {
+     "zh": "他们分手了？我惊呆了。"
+    }
+   },
+   {
+    "src": "I was shook when I saw the bill.",
+    "ref": {
+     "zh": "看到账单我整个人都吓傻了。"
+    }
+   },
+   {
+    "src": "That plot twist left me so shook.",
+    "ref": {
+     "zh": "那个反转把我震惊到了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-big-yikes",
+  "src": "en",
+  "forms": [
+   "big yikes",
+   "yikes on bikes"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "太尴尬了"
+  },
+  "ok": {
+   "zh": [
+    "完蛋",
+    "救命"
+   ]
+  },
+  "plain": "that's really bad or awkward",
+  "context": "",
+  "ex": [
+   {
+    "src": "He called his new girlfriend by his ex's name. Big yikes.",
+    "ref": {
+     "zh": "他喊新女友叫了前任的名字，太尴尬了。"
+    }
+   },
+   {
+    "src": "Your boss saw that tweet? Big yikes.",
+    "ref": {
+     "zh": "你老板看到那条推文了？完蛋。"
+    }
+   },
+   {
+    "src": "Yikes on bikes, look at that traffic.",
+    "ref": {
+     "zh": "救命，看看这堵车。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-vibe-shift",
+  "src": "en",
+  "forms": [
+   "vibe shift",
+   "the vibes shifted"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "风向变了"
+  },
+  "ok": {
+   "zh": [
+    "氛围变了",
+    "画风突变"
+   ]
+  },
+  "plain": "the mood or trend changed",
+  "context": "",
+  "ex": [
+   {
+    "src": "There's been a vibe shift since the new manager came.",
+    "ref": {
+     "zh": "新经理来了以后，整个氛围都变了。"
+    }
+   },
+   {
+    "src": "The vibes shifted the second his ex walked in.",
+    "ref": {
+     "zh": "他前任一进门，画风立刻就变了。"
+    }
+   },
+   {
+    "src": "Skinny jeans are back? Major vibe shift.",
+    "ref": {
+     "zh": "紧身牛仔裤又回来了？风向大变啊。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-side-quest",
+  "src": "en",
+  "forms": [
+   "side quest",
+   "side quests"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "临时支线任务"
+  },
+  "ok": {
+   "zh": [
+    "节外生枝的小插曲",
+    "顺路干的事"
+   ]
+  },
+  "plain": "a random unplanned detour",
+  "context": "",
+  "ex": [
+   {
+    "src": "We went to buy milk and ended up on a side quest to the flea market.",
+    "ref": {
+     "zh": "我们本来去买牛奶，结果顺路逛了个跳蚤市场。"
+    }
+   },
+   {
+    "src": "My day was just one side quest after another.",
+    "ref": {
+     "zh": "我今天全是一个接一个的小插曲。"
+    }
+   },
+   {
+    "src": "Sorry I'm late, I got sent on a side quest by my mom.",
+    "ref": {
+     "zh": "抱歉来晚了，我妈临时派了我个支线任务。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-final-boss",
+  "src": "en",
+  "forms": [
+   "final boss"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "终极大Boss"
+  },
+  "ok": {
+   "zh": [
+    "最难对付的人",
+    "天花板"
+   ]
+  },
+  "plain": "the ultimate hardest one",
+  "context": "",
+  "ex": [
+   {
+    "src": "My grandma is the final boss of family arguments.",
+    "ref": {
+     "zh": "我奶奶是家庭吵架的终极大Boss。"
+    }
+   },
+   {
+    "src": "This spreadsheet is the final boss of my week.",
+    "ref": {
+     "zh": "这张表格是我这周最难啃的骨头。"
+    }
+   },
+   {
+    "src": "He's the final boss of dad jokes.",
+    "ref": {
+     "zh": "他是冷笑话界的天花板。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-lore",
+  "src": "en",
+  "forms": [
+   "what's the lore",
+   "the lore behind",
+   "lore drop",
+   "deep lore"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "背后的故事"
+  },
+  "ok": {
+   "zh": [
+    "来龙去脉",
+    "八卦渊源"
+   ]
+  },
+  "plain": "the backstory",
+  "context": "",
+  "ex": [
+   {
+    "src": "Wait, why do they hate each other? What's the lore?",
+    "ref": {
+     "zh": "等下，他们为什么互相讨厌？背后有什么故事？"
+    }
+   },
+   {
+    "src": "Okay, huge lore drop: my mom used to be in a band.",
+    "ref": {
+     "zh": "好，爆个料：我妈以前组过乐队。"
+    }
+   },
+   {
+    "src": "I need the lore behind that tattoo.",
+    "ref": {
+     "zh": "那个纹身背后的故事我必须得听听。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-canon-event",
+  "src": "en",
+  "forms": [
+   "canon event",
+   "canon events"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "人生必经之事"
+  },
+  "ok": {
+   "zh": [
+    "注定要经历的事",
+    "成长必修课"
+   ]
+  },
+  "plain": "something everyone has to go through",
+  "context": "",
+  "ex": [
+   {
+    "src": "Getting your heart broken at nineteen is a canon event.",
+    "ref": {
+     "zh": "十九岁失恋是人生必经之路。"
+    }
+   },
+   {
+    "src": "Let her make the mistake, it's a canon event.",
+    "ref": {
+     "zh": "让她去犯这个错吧，这是她注定要经历的。"
+    }
+   },
+   {
+    "src": "Losing your luggage on your first trip abroad is a canon event.",
+    "ref": {
+     "zh": "第一次出国丢行李，算是必修课了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-go-off-queen",
+  "src": "en",
+  "forms": [
+   "go off queen",
+   "go off, queen",
+   "go off sis",
+   "go off, sis",
+   "go off king",
+   "go off, king"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "姐妹冲啊"
+  },
+  "ok": {
+   "zh": [
+    "说得好",
+    "尽管说"
+   ]
+  },
+  "plain": "cheering someone on (sometimes sarcastic)",
+  "context": "",
+  "ex": [
+   {
+    "src": "You told your boss off? Go off, queen!",
+    "ref": {
+     "zh": "你把老板怼回去了？姐妹好样的！"
+    }
+   },
+   {
+    "src": "Go off sis, but you're still wrong.",
+    "ref": {
+     "zh": "你尽管说吧，姐妹，但你还是错了。"
+    }
+   },
+   {
+    "src": "He started ranting about taxes and we were like, go off king.",
+    "ref": {
+     "zh": "他开始吐槽税的事，我们就说：你继续，你说得都对。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-yas-queen",
+  "src": "en",
+  "forms": [
+   "yas queen",
+   "yass queen",
+   "yaas queen",
+   "yasss"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "女王太棒了"
+  },
+  "ok": {
+   "zh": [
+    "姐妹真棒",
+    "冲"
+   ]
+  },
+  "plain": "hype cheer",
+  "context": "",
+  "ex": [
+   {
+    "src": "You got the promotion? Yas queen!",
+    "ref": {
+     "zh": "你升职了？姐妹太棒了！"
+    }
+   },
+   {
+    "src": "Yass queen, that dress is perfect on you.",
+    "ref": {
+     "zh": "太绝了，这条裙子你穿完美。"
+    }
+   },
+   {
+    "src": "Every time she walks out, the crowd screams yaas queen.",
+    "ref": {
+     "zh": "她每次一出场，观众都尖叫\"女王\"。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-the-audacity",
+  "src": "en",
+  "forms": [
+   "the audacity",
+   "the audacity of"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "脸皮真厚"
+  },
+  "ok": {
+   "zh": [
+    "也太敢了吧",
+    "好大的胆子"
+   ]
+  },
+  "plain": "how shameless",
+  "context": "",
+  "ex": [
+   {
+    "src": "He asked me to pay for his half. The audacity.",
+    "ref": {
+     "zh": "他让我替他付他那一半，脸皮真厚。"
+    }
+   },
+   {
+    "src": "The audacity of this guy to cut in line!",
+    "ref": {
+     "zh": "这人竟然敢插队，好大的胆子！"
+    }
+   },
+   {
+    "src": "She borrowed my car and returned it on empty. The audacity!",
+    "ref": {
+     "zh": "她借我的车，还回来油箱都空了，也太过分了！"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-here-for-it",
+  "src": "en",
+  "forms": [
+   "i'm here for it",
+   "we're here for it",
+   "so here for it",
+   "i'm living for this",
+   "living for this"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "我太爱了"
+  },
+  "ok": {
+   "zh": [
+    "我支持",
+    "我喜欢"
+   ]
+  },
+  "plain": "I love it",
+  "context": "",
+  "ex": [
+   {
+    "src": "Pink hair? I'm here for it.",
+    "ref": {
+     "zh": "粉色头发？我太喜欢了。"
+    }
+   },
+   {
+    "src": "A sequel with the original cast? We're so here for it.",
+    "ref": {
+     "zh": "原班人马拍续集？我们全力支持。"
+    }
+   },
+   {
+    "src": "The drama in this season, I'm living for this.",
+    "ref": {
+     "zh": "这季的狗血剧情我太爱看了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-chefs-kiss",
+  "src": "en",
+  "forms": [
+   "chef's kiss",
+   "chefs kiss"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "完美"
+  },
+  "ok": {
+   "zh": [
+    "绝了",
+    "满分"
+   ]
+  },
+  "plain": "perfect",
+  "context": "",
+  "ex": [
+   {
+    "src": "The timing of that joke? Chef's kiss.",
+    "ref": {
+     "zh": "那个笑话的时机？完美。"
+    }
+   },
+   {
+    "src": "This pasta is chef's kiss.",
+    "ref": {
+     "zh": "这意面绝了。"
+    }
+   },
+   {
+    "src": "Your playlist for the road trip was chef's kiss.",
+    "ref": {
+     "zh": "你给自驾游做的歌单满分。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-hard-pass",
+  "src": "en",
+  "forms": [
+   "hard pass",
+   "that's a hard pass"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "坚决不要"
+  },
+  "ok": {
+   "zh": [
+    "绝对不去",
+    "算了吧"
+   ]
+  },
+  "plain": "a firm no",
+  "context": "",
+  "ex": [
+   {
+    "src": "A 6 a.m. hike? Hard pass.",
+    "ref": {
+     "zh": "早上六点去爬山？坚决不去。"
+    }
+   },
+   {
+    "src": "Free tickets to a timeshare talk? That's a hard pass.",
+    "ref": {
+     "zh": "白送票去听分时度假推销？绝对不去。"
+    }
+   },
+   {
+    "src": "Karaoke with my boss is a hard pass for me.",
+    "ref": {
+     "zh": "跟老板去唱K，我是绝对不干的。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-big-brain",
+  "src": "en",
+  "forms": [
+   "big brain move",
+   "big brain",
+   "galaxy brain",
+   "galaxy-brained"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "聪明的操作"
+  },
+  "ok": {
+   "zh": [
+    "高招",
+    "脑洞大"
+   ]
+  },
+  "plain": "a very clever move",
+  "context": "",
+  "ex": [
+   {
+    "src": "Ordering before the rush? Big brain move.",
+    "ref": {
+     "zh": "赶在高峰前点餐？聪明。"
+    }
+   },
+   {
+    "src": "That's some galaxy brain logic right there.",
+    "ref": {
+     "zh": "这逻辑也太清奇了。"
+    }
+   },
+   {
+    "src": "Bringing an extension cord to the airport is big brain.",
+    "ref": {
+     "zh": "去机场带插线板，真是高招。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-built-different",
+  "src": "en",
+  "forms": [
+   "built different",
+   "is built different",
+   "just built different"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "天生不一样"
+  },
+  "ok": {
+   "zh": [
+    "不是一般人",
+    "天赋异禀"
+   ]
+  },
+  "plain": "naturally exceptional",
+  "context": "",
+  "ex": [
+   {
+    "src": "He ran a marathon without training. He's built different.",
+    "ref": {
+     "zh": "他不训练就跑完了马拉松，天生就不是一般人。"
+    }
+   },
+   {
+    "src": "My grandma drinks espresso at midnight and sleeps fine. Built different.",
+    "ref": {
+     "zh": "我奶奶半夜喝浓缩咖啡照样睡得着，天赋异禀。"
+    }
+   },
+   {
+    "src": "Some people are just built different.",
+    "ref": {
+     "zh": "有些人就是天生不一样。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-skill-issue",
+  "src": "en",
+  "forms": [
+   "skill issue",
+   "sounds like a skill issue"
+  ],
+  "cat": "游戏",
+  "tr": {
+   "zh": "菜就多练"
+  },
+  "ok": {
+   "zh": [
+    "技术问题",
+    "自己菜"
+   ]
+  },
+  "plain": "you're just not good enough",
+  "context": "",
+  "ex": [
+   {
+    "src": "You lost again? Skill issue.",
+    "ref": {
+     "zh": "又输了？菜就多练。"
+    }
+   },
+   {
+    "src": "\"This level is impossible.\" \"Sounds like a skill issue.\"",
+    "ref": {
+     "zh": "\"这关根本过不去。\"\"听着像是你自己菜。\""
+    }
+   },
+   {
+    "src": "Burned the rice? That's a skill issue, my friend.",
+    "ref": {
+     "zh": "米饭煮糊了？朋友，这是技术问题。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-copium",
+  "src": "en",
+  "forms": [
+   "copium",
+   "huffing copium",
+   "on copium"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "自我安慰"
+  },
+  "ok": {
+   "zh": [
+    "嘴硬",
+    "精神胜利"
+   ]
+  },
+  "plain": "self-comforting denial",
+  "context": "",
+  "ex": [
+   {
+    "src": "\"We'll win next season for sure.\" Pure copium.",
+    "ref": {
+     "zh": "\"下赛季我们肯定赢。\"纯属自我安慰。"
+    }
+   },
+   {
+    "src": "He's huffing copium saying she'll text back.",
+    "ref": {
+     "zh": "他还觉得她会回消息，纯属嘴硬。"
+    }
+   },
+   {
+    "src": "I'm on copium hoping my package arrives today.",
+    "ref": {
+     "zh": "我还在自我安慰，盼着快递今天能到。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-hopium",
+  "src": "en",
+  "forms": [
+   "hopium"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "盲目乐观"
+  },
+  "ok": {
+   "zh": [
+    "不切实际的希望"
+   ]
+  },
+  "plain": "unrealistic hope",
+  "context": "",
+  "ex": [
+   {
+    "src": "Thinking prices will drop next month is pure hopium.",
+    "ref": {
+     "zh": "觉得下个月价格会降，纯属盲目乐观。"
+    }
+   },
+   {
+    "src": "Fans are running on hopium for a reunion tour.",
+    "ref": {
+     "zh": "粉丝们还在盲目盼着他们重组巡演。"
+    }
+   },
+   {
+    "src": "A little hopium never hurt anyone.",
+    "ref": {
+     "zh": "有点不切实际的希望也没坏处。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-so-back",
+  "src": "en",
+  "forms": [
+   "we're so back",
+   "we are so back",
+   "it's so over"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "又支棱起来了"
+  },
+  "ok": {
+   "zh": [
+    "满血复活",
+    "彻底完了"
+   ]
+  },
+  "plain": "things are great again / it's hopeless",
+  "context": "",
+  "ex": [
+   {
+    "src": "They announced season two? We're so back.",
+    "ref": {
+     "zh": "官宣第二季了？我们又支棱起来了。"
+    }
+   },
+   {
+    "src": "Lost my keys and my phone died. It's so over.",
+    "ref": {
+     "zh": "钥匙丢了，手机也没电了，彻底完了。"
+    }
+   },
+   {
+    "src": "It's so over... wait, the store's still open, we're so back!",
+    "ref": {
+     "zh": "完了……等等，店还开着，又活过来了！"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-hes-him",
+  "src": "en",
+  "forms": [
+   "he's him",
+   "he is him",
+   "she's her"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "他就是那个人"
+  },
+  "ok": {
+   "zh": [
+    "他就是天花板",
+    "他是真大佬"
+   ]
+  },
+  "plain": "he's the best, the real deal",
+  "context": "",
+  "ex": [
+   {
+    "src": "Forty points tonight. He's him, no debate.",
+    "ref": {
+     "zh": "今晚砍了四十分，他就是那个男人，没得说。"
+    }
+   },
+   {
+    "src": "Did you see that dunk? He's him.",
+    "ref": {
+     "zh": "你看到那个扣篮了吗？他就是大佬。"
+    }
+   },
+   {
+    "src": "She's her. Nobody else even comes close.",
+    "ref": {
+     "zh": "她就是天花板，别人根本比不了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-love-language",
+  "src": "en",
+  "forms": [
+   "love language",
+   "love languages"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "爱的语言"
+  },
+  "ok": {
+   "zh": [
+    "表达爱的方式"
+   ]
+  },
+  "plain": "the way someone shows love",
+  "context": "",
+  "ex": [
+   {
+    "src": "My love language is quality time.",
+    "ref": {
+     "zh": "我表达爱的方式是陪伴。"
+    }
+   },
+   {
+    "src": "Food is basically my mom's love language.",
+    "ref": {
+     "zh": "做吃的基本就是我妈表达爱的方式。"
+    }
+   },
+   {
+    "src": "Do you know your partner's love language?",
+    "ref": {
+     "zh": "你知道你对象的爱的语言是什么吗？"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-attachment-style",
+  "src": "en",
+  "forms": [
+   "attachment style",
+   "anxious attachment",
+   "avoidant attachment",
+   "anxiously attached"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "依恋类型"
+  },
+  "ok": {
+   "zh": [
+    "焦虑型依恋",
+    "回避型依恋"
+   ]
+  },
+  "plain": "how someone bonds in relationships",
+  "context": "",
+  "ex": [
+   {
+    "src": "I think I have an anxious attachment style.",
+    "ref": {
+     "zh": "我觉得我是焦虑型依恋。"
+    }
+   },
+   {
+    "src": "He's got avoidant attachment, he disappears when things get serious.",
+    "ref": {
+     "zh": "他是回避型依恋，一认真就消失。"
+    }
+   },
+   {
+    "src": "Knowing your attachment style really helps in dating.",
+    "ref": {
+     "zh": "了解自己的依恋类型对谈恋爱很有帮助。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-emotional-damage",
+  "src": "en",
+  "forms": [
+   "emotional damage"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "暴击伤害"
+  },
+  "ok": {
+   "zh": [
+    "心灵暴击",
+    "扎心了"
+   ]
+  },
+  "plain": "that really hurt my feelings",
+  "context": "",
+  "ex": [
+   {
+    "src": "My mom said my cooking tastes like hospital food. Emotional damage.",
+    "ref": {
+     "zh": "我妈说我做的饭像医院伙食，暴击伤害。"
+    }
+   },
+   {
+    "src": "You forgot my birthday? Emotional damage!",
+    "ref": {
+     "zh": "你忘了我生日？扎心了！"
+    }
+   },
+   {
+    "src": "Getting rejected by email is a whole new level of emotional damage.",
+    "ref": {
+     "zh": "被邮件拒绝，这是全新级别的心灵暴击。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-pookie",
+  "src": "en",
+  "forms": [
+   "pookie",
+   "pookie bear"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "宝贝"
+  },
+  "ok": {
+   "zh": [
+    "亲爱的",
+    "小可爱"
+   ]
+  },
+  "plain": "sweetie",
+  "context": "",
+  "ex": [
+   {
+    "src": "Good morning, pookie!",
+    "ref": {
+     "zh": "早上好，宝贝！"
+    }
+   },
+   {
+    "src": "He calls his girlfriend pookie in public, it's so cringe.",
+    "ref": {
+     "zh": "他在外面叫女朋友\"宝贝\"，太肉麻了。"
+    }
+   },
+   {
+    "src": "That's my pookie bear, leave him alone.",
+    "ref": {
+     "zh": "那是我的小宝贝，别欺负他。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-bae",
+  "src": "en",
+  "forms": [
+   "bae"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "宝贝"
+  },
+  "ok": {
+   "zh": [
+    "对象",
+    "亲爱的"
+   ]
+  },
+  "plain": "my partner",
+  "context": "",
+  "ex": [
+   {
+    "src": "I'm having dinner with bae tonight.",
+    "ref": {
+     "zh": "我今晚跟对象吃饭。"
+    }
+   },
+   {
+    "src": "Bae surprised me with flowers.",
+    "ref": {
+     "zh": "宝贝给了我一束花当惊喜。"
+    }
+   },
+   {
+    "src": "Is that your new bae?",
+    "ref": {
+     "zh": "那是你新对象吗？"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-rizzler",
+  "src": "en",
+  "forms": [
+   "rizzler",
+   "the rizzler"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "撩妹高手"
+  },
+  "ok": {
+   "zh": [
+    "撩神",
+    "很会撩的人"
+   ]
+  },
+  "plain": "someone great at flirting",
+  "context": "",
+  "ex": [
+   {
+    "src": "My cousin is the rizzler, he gets numbers everywhere.",
+    "ref": {
+     "zh": "我表哥是撩神，走到哪都能要到电话。"
+    }
+   },
+   {
+    "src": "Look at you, the rizzler of the office.",
+    "ref": {
+     "zh": "看看你，办公室撩妹高手啊。"
+    }
+   },
+   {
+    "src": "He thinks he's a rizzler but he's just awkward.",
+    "ref": {
+     "zh": "他自以为是撩妹高手，其实就是尴尬。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-dry-texter",
+  "src": "en",
+  "forms": [
+   "dry texter",
+   "dry texting",
+   "dry texts"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "聊天很干的人"
+  },
+  "ok": {
+   "zh": [
+    "回消息很敷衍",
+    "话题终结者"
+   ]
+  },
+  "plain": "someone who replies with short boring texts",
+  "context": "",
+  "ex": [
+   {
+    "src": "He's such a dry texter, he just says \"k.\"",
+    "ref": {
+     "zh": "他回消息太干了，就一个\"嗯\"。"
+    }
+   },
+   {
+    "src": "I can't date a dry texter.",
+    "ref": {
+     "zh": "我没法跟聊天这么敷衍的人谈恋爱。"
+    }
+   },
+   {
+    "src": "Sorry for dry texting, I was at work.",
+    "ref": {
+     "zh": "不好意思回得这么敷衍，我在上班。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-double-text",
+  "src": "en",
+  "forms": [
+   "double text",
+   "double texted",
+   "double texting"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "连发消息"
+  },
+  "ok": {
+   "zh": [
+    "对方没回又发一条"
+   ]
+  },
+  "plain": "texting again before they reply",
+  "context": "",
+  "ex": [
+   {
+    "src": "Should I double text him or wait?",
+    "ref": {
+     "zh": "我该再给他发一条，还是等等？"
+    }
+   },
+   {
+    "src": "I double texted and still no answer.",
+    "ref": {
+     "zh": "我又发了一条，还是没回。"
+    }
+   },
+   {
+    "src": "Double texting is fine, stop overthinking.",
+    "ref": {
+     "zh": "连发两条消息没事，别想太多。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-reply-guy",
+  "src": "en",
+  "forms": [
+   "reply guy",
+   "reply guys"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "评论区狂热男"
+  },
+  "ok": {
+   "zh": [
+    "爱在评论区刷存在感的男人"
+   ]
+  },
+  "plain": "a guy who keeps commenting on someone's posts",
+  "context": "",
+  "ex": [
+   {
+    "src": "She has a reply guy who comments on everything she posts.",
+    "ref": {
+     "zh": "她有个男的，她发什么都去评论。"
+    }
+   },
+   {
+    "src": "Don't be a reply guy, it's creepy.",
+    "ref": {
+     "zh": "别老去人家评论区刷存在感，挺吓人的。"
+    }
+   },
+   {
+    "src": "The reply guys under her photo are out of control.",
+    "ref": {
+     "zh": "她照片下面那帮评论男太离谱了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-keyboard-warrior",
+  "src": "en",
+  "forms": [
+   "keyboard warrior",
+   "keyboard warriors"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "键盘侠"
+  },
+  "ok": {
+   "zh": [
+    "网络喷子"
+   ]
+  },
+  "plain": "someone who's tough only online",
+  "context": "",
+  "ex": [
+   {
+    "src": "He's a keyboard warrior, quiet as a mouse in person.",
+    "ref": {
+     "zh": "他就是个键盘侠，现实里安静得像只老鼠。"
+    }
+   },
+   {
+    "src": "Ignore the keyboard warriors in the comments.",
+    "ref": {
+     "zh": "别理评论区那帮键盘侠。"
+    }
+   },
+   {
+    "src": "Every news story brings out the keyboard warriors.",
+    "ref": {
+     "zh": "每条新闻底下都有一堆键盘侠。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-doxxing",
+  "src": "en",
+  "forms": [
+   "doxxing",
+   "doxxed",
+   "dox",
+   "doxing",
+   "doxed"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "人肉搜索"
+  },
+  "ok": {
+   "zh": [
+    "开盒",
+    "曝光个人信息"
+   ]
+  },
+  "plain": "publishing someone's private info online",
+  "context": "",
+  "ex": [
+   {
+    "src": "Someone doxxed the streamer and posted his home address.",
+    "ref": {
+     "zh": "有人把那个主播人肉了，把他家地址发到网上。"
+    }
+   },
+   {
+    "src": "Doxxing is illegal in a lot of places.",
+    "ref": {
+     "zh": "很多地方人肉搜索是违法的。"
+    }
+   },
+   {
+    "src": "I'm scared of getting doxed if this goes viral.",
+    "ref": {
+     "zh": "这事要是火了，我怕被开盒。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-subtweet",
+  "src": "en",
+  "forms": [
+   "subtweet",
+   "subtweeting",
+   "subtweeted",
+   "subtweets"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "发帖内涵别人"
+  },
+  "ok": {
+   "zh": [
+    "指桑骂槐的帖子",
+    "阴阳怪气发帖"
+   ]
+  },
+  "plain": "posting about someone without naming them",
+  "context": "",
+  "ex": [
+   {
+    "src": "Was that post a subtweet about me?",
+    "ref": {
+     "zh": "那条帖子是在内涵我吗？"
+    }
+   },
+   {
+    "src": "She's been subtweeting her ex all week.",
+    "ref": {
+     "zh": "她这一周都在发帖内涵她前任。"
+    }
+   },
+   {
+    "src": "Just talk to him instead of subtweeting.",
+    "ref": {
+     "zh": "直接跟他说，别发帖阴阳怪气。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-finsta",
+  "src": "en",
+  "forms": [
+   "finsta",
+   "finstas",
+   "spam account"
+  ],
+  "cat": "平台品牌",
+  "tr": {
+   "zh": "小号"
+  },
+  "ok": {
+   "zh": [
+    "Ins小号",
+    "私人号"
+   ]
+  },
+  "plain": "a private second Instagram account",
+  "context": "",
+  "ex": [
+   {
+    "src": "I only post the funny stuff on my finsta.",
+    "ref": {
+     "zh": "搞笑的东西我只发小号。"
+    }
+   },
+   {
+    "src": "Only my close friends follow my finsta.",
+    "ref": {
+     "zh": "只有我的好朋友关注我的小号。"
+    }
+   },
+   {
+    "src": "Did you see what she posted on her spam account?",
+    "ref": {
+     "zh": "你看到她在小号上发的东西了吗？"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-bereal",
+  "src": "en",
+  "forms": [
+   "bereal",
+   "be real app"
+  ],
+  "cat": "平台品牌",
+  "tr": {
+   "zh": "BeReal"
+  },
+  "ok": {
+   "zh": [
+    "BeReal应用"
+   ]
+  },
+  "plain": "a photo app that asks you to post at a random time each day",
+  "context": "",
+  "ex": [
+   {
+    "src": "My BeReal went off while I was in the shower.",
+    "ref": {
+     "zh": "我洗澡的时候BeReal提醒响了。"
+    }
+   },
+   {
+    "src": "Everyone stopped using BeReal after a few months.",
+    "ref": {
+     "zh": "过了几个月大家都不用BeReal了。"
+    }
+   },
+   {
+    "src": "Quick, take your BeReal before it's late!",
+    "ref": {
+     "zh": "快，赶紧拍BeReal，不然要迟发了！"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-group-chat",
+  "src": "en",
+  "forms": [
+   "the group chat",
+   "group chat",
+   "groupchat",
+   "the gc",
+   "in the gc"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "群聊"
+  },
+  "ok": {
+   "zh": [
+    "群里",
+    "微信群"
+   ]
+  },
+  "plain": "group messaging thread",
+  "context": "",
+  "ex": [
+   {
+    "src": "I'm screenshotting this for the group chat.",
+    "ref": {
+     "zh": "我截图发群里。"
+    }
+   },
+   {
+    "src": "Did you see what Mike said in the gc?",
+    "ref": {
+     "zh": "你看到迈克在群里说的话了吗？"
+    }
+   },
+   {
+    "src": "The group chat has been dead since the trip.",
+    "ref": {
+     "zh": "那次旅行之后群里就没人说话了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-humblebrag",
+  "src": "en",
+  "forms": [
+   "humblebrag",
+   "humble brag",
+   "humblebragging"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "凡尔赛"
+  },
+  "ok": {
+   "zh": [
+    "假装谦虚的炫耀"
+   ]
+  },
+  "plain": "showing off while pretending to complain",
+  "context": "",
+  "ex": [
+   {
+    "src": "\"Ugh, my new car is too fast.\" That's a humblebrag.",
+    "ref": {
+     "zh": "\"唉，我新车太快了。\"这就是凡尔赛。"
+    }
+   },
+   {
+    "src": "Her whole post was one big humblebrag.",
+    "ref": {
+     "zh": "她整条帖子就是一大段凡尔赛。"
+    }
+   },
+   {
+    "src": "Stop humblebragging about your bonus.",
+    "ref": {
+     "zh": "别再凡尔赛你的奖金了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-mansplaining",
+  "src": "en",
+  "forms": [
+   "mansplaining",
+   "mansplain",
+   "mansplained",
+   "mansplains"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "男人说教"
+  },
+  "ok": {
+   "zh": [
+    "爹味说教",
+    "好为人师"
+   ]
+  },
+  "plain": "a man condescendingly explaining something",
+  "context": "",
+  "ex": [
+   {
+    "src": "He mansplained my own job to me.",
+    "ref": {
+     "zh": "他居然跟我说教我自己的工作。"
+    }
+   },
+   {
+    "src": "Stop mansplaining, I know how to park.",
+    "ref": {
+     "zh": "别说教了，我会停车。"
+    }
+   },
+   {
+    "src": "The whole meeting was just him mansplaining.",
+    "ref": {
+     "zh": "整个会就是他一个人在那儿爹味说教。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-manspreading",
+  "src": "en",
+  "forms": [
+   "manspreading"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "男人大开腿占座"
+  },
+  "ok": {
+   "zh": [
+    "霸座式开腿"
+   ]
+  },
+  "plain": "men sitting with legs wide apart",
+  "context": "",
+  "ex": [
+   {
+    "src": "The guy next to me on the subway was manspreading.",
+    "ref": {
+     "zh": "地铁上坐我旁边那男的大开着腿占座。"
+    }
+   },
+   {
+    "src": "Some cities have signs against manspreading.",
+    "ref": {
+     "zh": "有些城市专门贴告示不让男人大开腿占座。"
+    }
+   },
+   {
+    "src": "Can you stop manspreading? I'm squished.",
+    "ref": {
+     "zh": "你腿能收一下吗？我被挤扁了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-clapback",
+  "src": "en",
+  "forms": [
+   "clapback",
+   "clap back",
+   "clapped back",
+   "clapping back"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "怼回去"
+  },
+  "ok": {
+   "zh": [
+    "回怼",
+    "反击"
+   ]
+  },
+  "plain": "a sharp comeback",
+  "context": "",
+  "ex": [
+   {
+    "src": "Her clapback to that troll was perfect.",
+    "ref": {
+     "zh": "她对那个喷子的回怼太完美了。"
+    }
+   },
+   {
+    "src": "He clapped back at the critics with a hit album.",
+    "ref": {
+     "zh": "他用一张爆款专辑回击了那些批评者。"
+    }
+   },
+   {
+    "src": "Don't clap back, just block him.",
+    "ref": {
+     "zh": "别怼了，直接拉黑。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-cancel-culture",
+  "src": "en",
+  "forms": [
+   "cancel culture",
+   "got cancelled",
+   "got canceled",
+   "getting cancelled",
+   "getting canceled"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "取消文化"
+  },
+  "ok": {
+   "zh": [
+    "被封杀",
+    "被网暴抵制"
+   ]
+  },
+  "plain": "online boycotting of people",
+  "context": "",
+  "ex": [
+   {
+    "src": "That comedian got cancelled over an old joke.",
+    "ref": {
+     "zh": "那个喜剧演员因为一个旧笑话被封杀了。"
+    }
+   },
+   {
+    "src": "People argue about cancel culture all the time.",
+    "ref": {
+     "zh": "大家总在争论取消文化。"
+    }
+   },
+   {
+    "src": "If you post that, you're getting canceled.",
+    "ref": {
+     "zh": "你要是发这个，等着被网暴抵制吧。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-receipts",
+  "src": "en",
+  "forms": [
+   "i have the receipts",
+   "posted the receipts",
+   "pulled up the receipts",
+   "show receipts",
+   "show me the receipts"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "实锤证据"
+  },
+  "ok": {
+   "zh": [
+    "截图证据",
+    "实锤"
+   ]
+  },
+  "plain": "proof like screenshots",
+  "context": "",
+  "ex": [
+   {
+    "src": "Don't lie, I have the receipts.",
+    "ref": {
+     "zh": "别撒谎，我手里有截图。"
+    }
+   },
+   {
+    "src": "She posted the receipts and he went quiet.",
+    "ref": {
+     "zh": "她放出实锤之后他就不吭声了。"
+    }
+   },
+   {
+    "src": "Show me the receipts or I'm not believing it.",
+    "ref": {
+     "zh": "拿出证据来，不然我不信。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-iykyk",
+  "src": "en",
+  "forms": [
+   "iykyk",
+   "if you know you know"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "懂的都懂"
+  },
+  "ok": {
+   "zh": [
+    "懂的人自然懂"
+   ]
+  },
+  "plain": "only insiders will get it",
+  "context": "",
+  "ex": [
+   {
+    "src": "That diner at 2 a.m.? If you know you know.",
+    "ref": {
+     "zh": "凌晨两点那家小餐馆？懂的都懂。"
+    }
+   },
+   {
+    "src": "Best tacos in the city, iykyk.",
+    "ref": {
+     "zh": "全城最好吃的塔可，懂的都懂。"
+    }
+   },
+   {
+    "src": "I can't explain it, if you know you know.",
+    "ref": {
+     "zh": "我解释不了，懂的人自然懂。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-jomo",
+  "src": "en",
+  "forms": [
+   "jomo",
+   "joy of missing out"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "错过的快乐"
+  },
+  "ok": {
+   "zh": [
+    "宅着也开心"
+   ]
+  },
+  "plain": "enjoying staying home and missing events",
+  "context": "",
+  "ex": [
+   {
+    "src": "Everyone's at the festival but I'm full of JOMO on my couch.",
+    "ref": {
+     "zh": "大家都去音乐节了，我躺在沙发上开心得很。"
+    }
+   },
+   {
+    "src": "The joy of missing out is real after thirty.",
+    "ref": {
+     "zh": "过了三十才知道，错过热闹也挺快乐的。"
+    }
+   },
+   {
+    "src": "Tonight is all about JOMO, face mask and a movie.",
+    "ref": {
+     "zh": "今晚就宅着，敷面膜看电影。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-people-pleaser",
+  "src": "en",
+  "forms": [
+   "people pleaser",
+   "people-pleaser",
+   "people pleasing",
+   "people-pleasing"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "讨好型人格"
+  },
+  "ok": {
+   "zh": [
+    "老好人"
+   ]
+  },
+  "plain": "someone who can't say no",
+  "context": "",
+  "ex": [
+   {
+    "src": "I'm such a people pleaser, I can't say no to anyone.",
+    "ref": {
+     "zh": "我是典型的讨好型人格，谁都拒绝不了。"
+    }
+   },
+   {
+    "src": "Therapy helped me stop people pleasing.",
+    "ref": {
+     "zh": "心理咨询帮我改掉了讨好别人的毛病。"
+    }
+   },
+   {
+    "src": "Being a people-pleaser at work is exhausting.",
+    "ref": {
+     "zh": "在单位当老好人太累了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-toxic-positivity",
+  "src": "en",
+  "forms": [
+   "toxic positivity"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "有毒的正能量"
+  },
+  "ok": {
+   "zh": [
+    "强行正能量"
+   ]
+  },
+  "plain": "forcing people to always be positive",
+  "context": "",
+  "ex": [
+   {
+    "src": "\"Just be grateful\" is toxic positivity when someone's grieving.",
+    "ref": {
+     "zh": "人家在难过的时候说\"要知足\"，这就是强行正能量。"
+    }
+   },
+   {
+    "src": "My manager's toxic positivity makes everything worse.",
+    "ref": {
+     "zh": "我经理那套强行正能量让事情更糟。"
+    }
+   },
+   {
+    "src": "Let yourself feel sad, skip the toxic positivity.",
+    "ref": {
+     "zh": "允许自己难过，别硬撑着正能量。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-protect-your-peace",
+  "src": "en",
+  "forms": [
+   "protect your peace",
+   "protecting my peace",
+   "protect my peace"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "守护内心的平静"
+  },
+  "ok": {
+   "zh": [
+    "远离糟心事"
+   ]
+  },
+  "plain": "stay away from stress and drama",
+  "context": "",
+  "ex": [
+   {
+    "src": "I'm not going to that party, I'm protecting my peace.",
+    "ref": {
+     "zh": "我不去那个派对了，远离糟心事。"
+    }
+   },
+   {
+    "src": "Mute the group chat and protect your peace.",
+    "ref": {
+     "zh": "把群静音，保护好自己的心情。"
+    }
+   },
+   {
+    "src": "Saying no is how I protect my peace.",
+    "ref": {
+     "zh": "学会拒绝是我守住内心平静的方式。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-spiraling",
+  "src": "en",
+  "forms": [
+   "i'm spiraling",
+   "i'm spiralling",
+   "stop spiraling",
+   "stop spiralling",
+   "started spiraling",
+   "started spiralling",
+   "spiral out"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "情绪失控越想越糟"
+  },
+  "ok": {
+   "zh": [
+    "内耗",
+    "陷入焦虑"
+   ]
+  },
+  "plain": "getting more and more anxious",
+  "context": "",
+  "ex": [
+   {
+    "src": "He hasn't texted back and I'm spiraling.",
+    "ref": {
+     "zh": "他一直没回消息，我越想越慌。"
+    }
+   },
+   {
+    "src": "Stop spiraling, it's just one bad grade.",
+    "ref": {
+     "zh": "别内耗了，就一次考砸而已。"
+    }
+   },
+   {
+    "src": "I started spiralling about money at 3 a.m.",
+    "ref": {
+     "zh": "我凌晨三点开始为钱焦虑得睡不着。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-emotional-support",
+  "src": "en",
+  "forms": [
+   "emotional support water bottle",
+   "emotional support drink",
+   "emotional support animal"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "情绪安慰物"
+  },
+  "ok": {
+   "zh": [
+    "精神支柱",
+    "情感慰藉"
+   ]
+  },
+  "plain": "something that comforts you",
+  "context": "",
+  "ex": [
+   {
+    "src": "This iced coffee is my emotional support drink today.",
+    "ref": {
+     "zh": "今天这杯冰咖啡就是我的精神支柱。"
+    }
+   },
+   {
+    "src": "She never leaves home without her emotional support water bottle.",
+    "ref": {
+     "zh": "她出门必带她的\"安心水杯\"。"
+    }
+   },
+   {
+    "src": "Is your dog an emotional support animal?",
+    "ref": {
+     "zh": "你的狗是情绪支持动物吗？"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-mental-health-day",
+  "src": "en",
+  "forms": [
+   "mental health day",
+   "mental health days"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "心理健康假"
+  },
+  "ok": {
+   "zh": [
+    "休息调整一天"
+   ]
+  },
+  "plain": "a day off to rest your mind",
+  "context": "",
+  "ex": [
+   {
+    "src": "I'm taking a mental health day tomorrow.",
+    "ref": {
+     "zh": "我明天请一天假调整一下心情。"
+    }
+   },
+   {
+    "src": "Some schools now allow mental health days.",
+    "ref": {
+     "zh": "现在有些学校允许请心理健康假。"
+    }
+   },
+   {
+    "src": "You look burnt out, take a mental health day.",
+    "ref": {
+     "zh": "你看起来累坏了，请一天假休息下吧。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-imposter-syndrome",
+  "src": "en",
+  "forms": [
+   "imposter syndrome",
+   "impostor syndrome"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "冒名顶替综合症"
+  },
+  "ok": {
+   "zh": [
+    "觉得自己不配",
+    "自我怀疑"
+   ]
+  },
+  "plain": "feeling you're not good enough for your role",
+  "context": "",
+  "ex": [
+   {
+    "src": "My imposter syndrome is kicking in at the new job.",
+    "ref": {
+     "zh": "新工作让我觉得自己不配，冒名顶替综合症又犯了。"
+    }
+   },
+   {
+    "src": "Everyone has imposter syndrome sometimes.",
+    "ref": {
+     "zh": "每个人有时都会自我怀疑。"
+    }
+   },
+   {
+    "src": "Don't let impostor syndrome stop you from applying.",
+    "ref": {
+     "zh": "别因为觉得自己不配就不去申请。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-romanticize-your-life",
+  "src": "en",
+  "forms": [
+   "romanticize your life",
+   "romanticizing my life",
+   "romanticise your life"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "把日子过出仪式感"
+  },
+  "ok": {
+   "zh": [
+    "生活仪式感"
+   ]
+  },
+  "plain": "make ordinary life feel special",
+  "context": "",
+  "ex": [
+   {
+    "src": "Light a candle, play jazz, romanticize your life.",
+    "ref": {
+     "zh": "点个蜡烛，放点爵士乐，给生活加点仪式感。"
+    }
+   },
+   {
+    "src": "I'm romanticizing my life with fresh flowers every week.",
+    "ref": {
+     "zh": "我每周买鲜花，给日子添点仪式感。"
+    }
+   },
+   {
+    "src": "Romanticize your life, even the commute.",
+    "ref": {
+     "zh": "把日子过得有仪式感，哪怕是通勤路上。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-hot-girl-walk",
+  "src": "en",
+  "forms": [
+   "hot girl walk",
+   "hot girl walks"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "辣妹散步"
+  },
+  "ok": {
+   "zh": [
+    "快走健身"
+   ]
+  },
+  "plain": "a long confidence-boosting walk",
+  "context": "",
+  "ex": [
+   {
+    "src": "I'm going on my hot girl walk, back in an hour.",
+    "ref": {
+     "zh": "我去快走一圈，一小时回来。"
+    }
+   },
+   {
+    "src": "Hot girl walk plus a podcast is my morning routine.",
+    "ref": {
+     "zh": "边快走边听播客，是我每天早上的固定节目。"
+    }
+   },
+   {
+    "src": "Want to join me for a hot girl walk around the lake?",
+    "ref": {
+     "zh": "要不要一起绕湖快走一圈？"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-sunday-scaries",
+  "src": "en",
+  "forms": [
+   "sunday scaries"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "周日焦虑"
+  },
+  "ok": {
+   "zh": [
+    "周一恐惧症"
+   ]
+  },
+  "plain": "anxiety on Sunday about the work week",
+  "context": "",
+  "ex": [
+   {
+    "src": "The Sunday scaries hit me around 4 p.m.",
+    "ref": {
+     "zh": "每到周日下午四点，我就开始焦虑明天上班。"
+    }
+   },
+   {
+    "src": "Brunch with friends helps with the Sunday scaries.",
+    "ref": {
+     "zh": "跟朋友吃个早午餐能缓解周日焦虑。"
+    }
+   },
+   {
+    "src": "Anyone else get the Sunday scaries?",
+    "ref": {
+     "zh": "还有谁一到周日就焦虑的吗？"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-revenge-bedtime",
+  "src": "en",
+  "forms": [
+   "revenge bedtime procrastination",
+   "revenge procrastination"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "报复性熬夜"
+  },
+  "ok": {
+   "zh": [
+    "报复性晚睡"
+   ]
+  },
+  "plain": "staying up late to get free time",
+  "context": "",
+  "ex": [
+   {
+    "src": "I'm doing revenge bedtime procrastination again, it's 2 a.m.",
+    "ref": {
+     "zh": "我又在报复性熬夜了，都凌晨两点了。"
+    }
+   },
+   {
+    "src": "Revenge bedtime procrastination is ruining my mornings.",
+    "ref": {
+     "zh": "报复性熬夜把我的早上都毁了。"
+    }
+   },
+   {
+    "src": "Working parents are the kings of revenge procrastination.",
+    "ref": {
+     "zh": "上班族家长都是报复性熬夜的高手。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-sober-curious",
+  "src": "en",
+  "forms": [
+   "sober curious",
+   "sober-curious"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "尝试少喝酒或不喝酒"
+  },
+  "ok": {
+   "zh": [
+    "清醒好奇"
+   ]
+  },
+  "plain": "choosing to drink less or not at all",
+  "context": "",
+  "ex": [
+   {
+    "src": "I'm kind of sober curious these days.",
+    "ref": {
+     "zh": "我最近在尝试不怎么喝酒。"
+    }
+   },
+   {
+    "src": "The bar has a menu for sober-curious people.",
+    "ref": {
+     "zh": "那家酒吧专门有给不想喝酒的人的菜单。"
+    }
+   },
+   {
+    "src": "A lot of my friends went sober curious after the pandemic.",
+    "ref": {
+     "zh": "疫情之后我很多朋友开始少喝酒了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-dry-january",
+  "src": "en",
+  "forms": [
+   "dry january",
+   "dry jan"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "一月戒酒"
+  },
+  "ok": {
+   "zh": [
+    "戒酒月"
+   ]
+  },
+  "plain": "not drinking for all of January",
+  "context": "",
+  "ex": [
+   {
+    "src": "I'm doing Dry January this year.",
+    "ref": {
+     "zh": "我今年一月份戒酒。"
+    }
+   },
+   {
+    "src": "Day five of Dry Jan and I miss wine.",
+    "ref": {
+     "zh": "一月戒酒第五天，好想喝红酒。"
+    }
+   },
+   {
+    "src": "Are you joining Dry January or nah?",
+    "ref": {
+     "zh": "你一月戒酒吗？"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-mocktail",
+  "src": "en",
+  "forms": [
+   "mocktail",
+   "mocktails"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "zh": "无酒精鸡尾酒"
+  },
+  "ok": {
+   "zh": [
+    "无醇鸡尾酒"
+   ]
+  },
+  "plain": "alcohol-free cocktail",
+  "context": "",
+  "ex": [
+   {
+    "src": "I'll have a mocktail, I'm driving.",
+    "ref": {
+     "zh": "我来杯无酒精鸡尾酒，我要开车。"
+    }
+   },
+   {
+    "src": "Their mocktails are actually really good.",
+    "ref": {
+     "zh": "他们家的无醇鸡尾酒其实很好喝。"
+    }
+   },
+   {
+    "src": "Can you make me a mocktail with mint?",
+    "ref": {
+     "zh": "能给我调一杯加薄荷的无酒精鸡尾酒吗？"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-galentines",
+  "src": "en",
+  "forms": [
+   "galentine's day",
+   "galentines day",
+   "galentine's"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "闺蜜节"
+  },
+  "ok": {
+   "zh": [
+    "姐妹情人节"
+   ]
+  },
+  "plain": "a day for women to celebrate their female friends",
+  "context": "",
+  "ex": [
+   {
+    "src": "We're doing brunch for Galentine's Day.",
+    "ref": {
+     "zh": "闺蜜节我们约了早午餐。"
+    }
+   },
+   {
+    "src": "Galentine's is way more fun than Valentine's.",
+    "ref": {
+     "zh": "闺蜜节比情人节好玩多了。"
+    }
+   },
+   {
+    "src": "I got my besties little gifts for Galentine's Day.",
+    "ref": {
+     "zh": "我给闺蜜们准备了闺蜜节小礼物。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-friendsgiving",
+  "src": "en",
+  "forms": [
+   "friendsgiving",
+   "friendsgivings"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "朋友感恩节聚餐"
+  },
+  "ok": {
+   "zh": [
+    "朋友版感恩节"
+   ]
+  },
+  "plain": "a Thanksgiving dinner with friends",
+  "context": "",
+  "ex": [
+   {
+    "src": "I'm bringing mac and cheese to Friendsgiving.",
+    "ref": {
+     "zh": "朋友感恩节聚餐我带芝士通心粉。"
+    }
+   },
+   {
+    "src": "We host Friendsgiving every year at my place.",
+    "ref": {
+     "zh": "每年的朋友感恩节聚餐都在我家办。"
+    }
+   },
+   {
+    "src": "Are you coming to Friendsgiving on Saturday?",
+    "ref": {
+     "zh": "周六朋友感恩节聚餐你来吗？"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-gender-reveal",
+  "src": "en",
+  "forms": [
+   "gender reveal",
+   "gender reveal party",
+   "gender reveals"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "宝宝性别揭晓派对"
+  },
+  "ok": {
+   "zh": [
+    "揭晓男女派对"
+   ]
+  },
+  "plain": "party to reveal a baby's sex",
+  "context": "",
+  "ex": [
+   {
+    "src": "They're throwing a gender reveal party next week.",
+    "ref": {
+     "zh": "他们下周要办宝宝性别揭晓派对。"
+    }
+   },
+   {
+    "src": "The gender reveal had blue smoke, it's a boy!",
+    "ref": {
+     "zh": "揭晓的时候冒出蓝烟，是个男孩！"
+    }
+   },
+   {
+    "src": "Some gender reveals get way too extreme.",
+    "ref": {
+     "zh": "有些性别揭晓派对搞得太过火了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-babymoon",
+  "src": "en",
+  "forms": [
+   "babymoon",
+   "baby moon"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "孕期旅行"
+  },
+  "ok": {
+   "zh": [
+    "待产前的二人旅行"
+   ]
+  },
+  "plain": "a couple's trip before the baby comes",
+  "context": "",
+  "ex": [
+   {
+    "src": "We're going to Hawaii for our babymoon.",
+    "ref": {
+     "zh": "我们宝宝出生前去夏威夷玩一趟。"
+    }
+   },
+   {
+    "src": "A babymoon is a good idea before the chaos starts.",
+    "ref": {
+     "zh": "孩子出生前来趟二人旅行挺好的。"
+    }
+   },
+   {
+    "src": "Where did you guys go for your baby moon?",
+    "ref": {
+     "zh": "你们孕期旅行去哪儿了？"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-fur-baby",
+  "src": "en",
+  "forms": [
+   "fur baby",
+   "fur babies",
+   "furbaby",
+   "dog mom",
+   "cat mom",
+   "dog dad",
+   "cat dad",
+   "plant parent"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "毛孩子"
+  },
+  "ok": {
+   "zh": [
+    "宠物家长",
+    "铲屎官"
+   ]
+  },
+  "plain": "pet treated like a child",
+  "context": "",
+  "ex": [
+   {
+    "src": "I can't stay late, my fur baby needs dinner.",
+    "ref": {
+     "zh": "我不能待太晚，家里毛孩子要吃饭。"
+    }
+   },
+   {
+    "src": "She's a proud dog mom of two goldens.",
+    "ref": {
+     "zh": "她是两只金毛的骄傲铲屎官。"
+    }
+   },
+   {
+    "src": "I'm a plant parent with thirty plants.",
+    "ref": {
+     "zh": "我养了三十盆植物，是个植物家长。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-dink",
+  "src": "en",
+  "forms": [
+   "dinks",
+   "dink couple",
+   "dink lifestyle",
+   "double income no kids"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "丁克"
+  },
+  "ok": {
+   "zh": [
+    "双职工不要孩子"
+   ]
+  },
+  "plain": "a couple with two incomes and no kids",
+  "context": "",
+  "ex": [
+   {
+    "src": "We're DINKs, so we travel a lot.",
+    "ref": {
+     "zh": "我们是丁克，所以经常旅游。"
+    }
+   },
+   {
+    "src": "The DINK lifestyle is trending on TikTok.",
+    "ref": {
+     "zh": "丁克生活方式在TikTok上很火。"
+    }
+   },
+   {
+    "src": "Double income no kids sounds pretty nice honestly.",
+    "ref": {
+     "zh": "说实话，两个人都赚钱又不要孩子，听起来挺不错。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-clean-girl",
+  "src": "en",
+  "forms": [
+   "clean girl aesthetic",
+   "clean girl look",
+   "clean girl"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "清爽素颜风"
+  },
+  "ok": {
+   "zh": [
+    "干净女孩妆容"
+   ]
+  },
+  "plain": "a minimal, polished natural look",
+  "context": "",
+  "ex": [
+   {
+    "src": "Slick bun, gold hoops, lip oil, the clean girl look.",
+    "ref": {
+     "zh": "光滑丸子头、金色耳圈、唇油，标准清爽素颜风。"
+    }
+   },
+   {
+    "src": "I tried the clean girl aesthetic but my hair won't cooperate.",
+    "ref": {
+     "zh": "我试了清爽风，可头发不配合。"
+    }
+   },
+   {
+    "src": "Clean girl makeup takes longer than it looks.",
+    "ref": {
+     "zh": "清爽素颜妆其实比看起来费时间。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-mob-wife",
+  "src": "en",
+  "forms": [
+   "mob wife aesthetic",
+   "mob wife",
+   "mob wife look"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "黑帮太太风"
+  },
+  "ok": {
+   "zh": [
+    "浮夸贵妇风"
+   ]
+  },
+  "plain": "a bold fur-and-gold glam style",
+  "context": "",
+  "ex": [
+   {
+    "src": "Fur coat, big hair, gold chains, she's going full mob wife.",
+    "ref": {
+     "zh": "皮草大衣、蓬松大波浪、金链子，她这是黑帮太太风拉满了。"
+    }
+   },
+   {
+    "src": "The mob wife aesthetic replaced clean girl this winter.",
+    "ref": {
+     "zh": "今年冬天黑帮太太风取代了清爽风。"
+    }
+   },
+   {
+    "src": "I'm not brave enough for the mob wife look.",
+    "ref": {
+     "zh": "我可没胆子穿浮夸贵妇风。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-cottagecore",
+  "src": "en",
+  "forms": [
+   "cottagecore",
+   "cottage core"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "田园风"
+  },
+  "ok": {
+   "zh": [
+    "田园牧歌风"
+   ]
+  },
+  "plain": "a cozy country-life style",
+  "context": "",
+  "ex": [
+   {
+    "src": "Her apartment is so cottagecore, flowers everywhere.",
+    "ref": {
+     "zh": "她公寓太田园风了，到处是花。"
+    }
+   },
+   {
+    "src": "Baking bread and picking berries, very cottagecore.",
+    "ref": {
+     "zh": "烤面包、摘浆果，非常田园牧歌。"
+    }
+   },
+   {
+    "src": "The cottagecore dresses are back in stores.",
+    "ref": {
+     "zh": "店里又开始卖田园风裙子了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-brat-summer",
+  "src": "en",
+  "forms": [
+   "brat summer",
+   "very brat",
+   "so brat"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "zh": "叛逆小辣妹夏天"
+  },
+  "ok": {
+   "zh": [
+    "放飞自我的夏天"
+   ]
+  },
+  "plain": "a messy, fun, rebellious party vibe",
+  "context": "",
+  "ex": [
+   {
+    "src": "It's brat summer, we're going out every weekend.",
+    "ref": {
+     "zh": "这是放飞自我的夏天，每个周末都出去玩。"
+    }
+   },
+   {
+    "src": "That lime green outfit is so brat.",
+    "ref": {
+     "zh": "那身荧光绿太有叛逆辣妹味了。"
+    }
+   },
+   {
+    "src": "Brat summer is over, now it's cozy season.",
+    "ref": {
+     "zh": "放飞的夏天结束了，现在是窝家季节。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-demure",
+  "src": "en",
+  "forms": [
+   "very demure",
+   "very cutesy"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "很端庄很得体"
+  },
+  "ok": {
+   "zh": [
+    "很淑女",
+    "很有分寸"
+   ]
+  },
+  "plain": "modest and polite (jokingly)",
+  "context": "",
+  "ex": [
+   {
+    "src": "I wore a cardigan to the office, very demure, very mindful.",
+    "ref": {
+     "zh": "我穿了件开衫上班，很端庄，很得体。"
+    }
+   },
+   {
+    "src": "Eating my salad quietly at my desk, very demure.",
+    "ref": {
+     "zh": "在工位安静吃沙拉，非常端庄。"
+    }
+   },
+   {
+    "src": "See how I left early without making a fuss? Very demure.",
+    "ref": {
+     "zh": "你看我悄悄提前走，没大张旗鼓，很有分寸吧。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-goblin-mode",
+  "src": "en",
+  "forms": [
+   "goblin mode",
+   "in goblin mode",
+   "going goblin mode"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "摆烂模式"
+  },
+  "ok": {
+   "zh": [
+    "放飞自我躺平",
+    "邋遢模式"
+   ]
+  },
+  "plain": "being lazy and messy without caring",
+  "context": "",
+  "ex": [
+   {
+    "src": "I've been in goblin mode all weekend, no shower, just snacks.",
+    "ref": {
+     "zh": "我整个周末都在摆烂，不洗澡，光吃零食。"
+    }
+   },
+   {
+    "src": "After finals I'm going full goblin mode.",
+    "ref": {
+     "zh": "期末考完我要彻底躺平。"
+    }
+   },
+   {
+    "src": "Don't come over, I'm in goblin mode.",
+    "ref": {
+     "zh": "别过来，我现在邋遢得很。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-little-treat",
+  "src": "en",
+  "forms": [
+   "a little treat",
+   "my little treat",
+   "little treats",
+   "little treat culture",
+   "treat culture"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "犒劳自己的小确幸"
+  },
+  "ok": {
+   "zh": [
+    "奖励自己一下",
+    "小确幸"
+   ]
+  },
+  "plain": "small reward for yourself",
+  "context": "",
+  "ex": [
+   {
+    "src": "I survived Monday, so I deserve a little treat.",
+    "ref": {
+     "zh": "熬过了周一，得奖励自己一下。"
+    }
+   },
+   {
+    "src": "An iced latte is my little treat every afternoon.",
+    "ref": {
+     "zh": "每天下午一杯冰拿铁是我的小确幸。"
+    }
+   },
+   {
+    "src": "Little treat culture is killing my budget.",
+    "ref": {
+     "zh": "天天犒劳自己，钱包都要撑不住了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-doom-spending",
+  "src": "en",
+  "forms": [
+   "doom spending",
+   "doomspending"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "报复性消费"
+  },
+  "ok": {
+   "zh": [
+    "焦虑性消费"
+   ]
+  },
+  "plain": "spending to cope with stress about the future",
+  "context": "",
+  "ex": [
+   {
+    "src": "I'm doom spending because the news is so depressing.",
+    "ref": {
+     "zh": "新闻太让人郁闷了，我开始焦虑性消费。"
+    }
+   },
+   {
+    "src": "Doom spending on online shopping at midnight again.",
+    "ref": {
+     "zh": "又在半夜焦虑性网购了。"
+    }
+   },
+   {
+    "src": "A lot of young people admit to doom spending.",
+    "ref": {
+     "zh": "很多年轻人承认自己在报复性消费。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-loud-budgeting",
+  "src": "en",
+  "forms": [
+   "loud budgeting"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "大方说自己在省钱"
+  },
+  "ok": {
+   "zh": [
+    "公开省钱"
+   ]
+  },
+  "plain": "openly saying no to spending to save money",
+  "context": "",
+  "ex": [
+   {
+    "src": "I'm loud budgeting this year, so no fancy dinners.",
+    "ref": {
+     "zh": "我今年公开省钱，不去高档餐厅了。"
+    }
+   },
+   {
+    "src": "Loud budgeting makes it easier to say no to friends.",
+    "ref": {
+     "zh": "大方说自己在攒钱，拒绝朋友更容易。"
+    }
+   },
+   {
+    "src": "She started loud budgeting after seeing her credit card bill.",
+    "ref": {
+     "zh": "看到信用卡账单后，她开始公开省钱了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-de-influencing",
+  "src": "en",
+  "forms": [
+   "de-influencing",
+   "deinfluencing",
+   "de-influence"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "劝退式种草"
+  },
+  "ok": {
+   "zh": [
+    "拔草",
+    "劝你别买"
+   ]
+  },
+  "plain": "telling people not to buy hyped products",
+  "context": "",
+  "ex": [
+   {
+    "src": "Let me do some de-influencing: that viral serum isn't worth it.",
+    "ref": {
+     "zh": "我来拔个草：那款爆火精华不值得买。"
+    }
+   },
+   {
+    "src": "De-influencing videos saved me so much money.",
+    "ref": {
+     "zh": "看拔草视频帮我省了好多钱。"
+    }
+   },
+   {
+    "src": "She's de-influencing everything she bought last year.",
+    "ref": {
+     "zh": "她在给去年买的东西挨个拔草。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-grwm",
+  "src": "en",
+  "forms": [
+   "grwm",
+   "get ready with me"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "一起化妆出门"
+  },
+  "ok": {
+   "zh": [
+    "出门准备vlog",
+    "跟我一起准备"
+   ]
+  },
+  "plain": "a video of getting ready to go out",
+  "context": "",
+  "ex": [
+   {
+    "src": "She films a GRWM every morning before work.",
+    "ref": {
+     "zh": "她每天上班前都拍一条化妆出门视频。"
+    }
+   },
+   {
+    "src": "Get ready with me for my first date!",
+    "ref": {
+     "zh": "跟我一起为第一次约会做准备吧！"
+    }
+   },
+   {
+    "src": "Her GRWM videos are basically podcasts.",
+    "ref": {
+     "zh": "她的化妆出门视频基本就是在唠嗑。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-link-in-bio",
+  "src": "en",
+  "forms": [
+   "link in bio",
+   "link in my bio",
+   "link's in my bio"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "链接在主页"
+  },
+  "ok": {
+   "zh": [
+    "主页有链接"
+   ]
+  },
+  "plain": "the link is on my profile page",
+  "context": "",
+  "ex": [
+   {
+    "src": "Want the recipe? Link in bio.",
+    "ref": {
+     "zh": "想要菜谱？链接在主页。"
+    }
+   },
+   {
+    "src": "All my outfit details are linked in my bio, link in bio!",
+    "ref": {
+     "zh": "所有穿搭详情都在主页，链接在主页！"
+    }
+   },
+   {
+    "src": "The discount code is in the link in my bio.",
+    "ref": {
+     "zh": "折扣码在我主页的链接里。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-for-the-algorithm",
+  "src": "en",
+  "forms": [
+   "for the algorithm",
+   "the algorithm hates me",
+   "the algorithm loves",
+   "algorithm pushed"
+  ],
+  "cat": "科技AI",
+  "tr": {
+   "zh": "为了算法推荐"
+  },
+  "ok": {
+   "zh": [
+    "平台算法",
+    "推流"
+   ]
+  },
+  "plain": "to get recommended by the platform",
+  "context": "",
+  "ex": [
+   {
+    "src": "Comment anything for the algorithm!",
+    "ref": {
+     "zh": "随便评论点啥，帮我冲一下推流！"
+    }
+   },
+   {
+    "src": "The algorithm hates me, my views dropped to nothing.",
+    "ref": {
+     "zh": "算法不待见我，播放量一下掉没了。"
+    }
+   },
+   {
+    "src": "The algorithm loves cat videos, obviously.",
+    "ref": {
+     "zh": "平台算法显然最爱推猫视频。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-fancam",
+  "src": "en",
+  "forms": [
+   "fancam",
+   "fan cam",
+   "fancams"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "zh": "饭拍"
+  },
+  "ok": {
+   "zh": [
+    "直拍"
+   ]
+  },
+  "plain": "fan-filmed video of a performer",
+  "context": "",
+  "ex": [
+   {
+    "src": "Her fancam from the concert got two million views.",
+    "ref": {
+     "zh": "她演唱会的饭拍有两百万播放量。"
+    }
+   },
+   {
+    "src": "Stop posting fancams in random replies.",
+    "ref": {
+     "zh": "别在各种评论里乱发直拍了。"
+    }
+   },
+   {
+    "src": "I watched his fan cam on repeat all night.",
+    "ref": {
+     "zh": "我一晚上循环看他的直拍。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-otp",
+  "src": "en",
+  "forms": [
+   "otp",
+   "one true pairing"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "zh": "本命CP"
+  },
+  "ok": {
+   "zh": [
+    "最爱的CP"
+   ]
+  },
+  "plain": "my favorite couple to ship",
+  "context": "",
+  "ex": [
+   {
+    "src": "Those two characters are my OTP.",
+    "ref": {
+     "zh": "那两个角色是我的本命CP。"
+    }
+   },
+   {
+    "src": "My OTP finally kissed in the finale!",
+    "ref": {
+     "zh": "我磕的CP在大结局终于亲了！"
+    }
+   },
+   {
+    "src": "Who's your one true pairing in that show?",
+    "ref": {
+     "zh": "那部剧里你最磕哪对？"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-comfort-show",
+  "src": "en",
+  "forms": [
+   "comfort show",
+   "comfort shows",
+   "comfort movie",
+   "comfort character"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "zh": "下饭剧"
+  },
+  "ok": {
+   "zh": [
+    "治愈系剧",
+    "百看不厌的剧"
+   ]
+  },
+  "plain": "a show you rewatch to feel good",
+  "context": "",
+  "ex": [
+   {
+    "src": "The Office is my comfort show, I've seen it ten times.",
+    "ref": {
+     "zh": "《办公室》是我的下饭剧，看了十遍了。"
+    }
+   },
+   {
+    "src": "When I'm sad I put on a comfort movie.",
+    "ref": {
+     "zh": "难过的时候我就放一部百看不厌的电影。"
+    }
+   },
+   {
+    "src": "What's your comfort show?",
+    "ref": {
+     "zh": "你的治愈系剧是哪部？"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-circle-back",
+  "src": "en",
+  "forms": [
+   "circle back",
+   "circling back",
+   "circled back"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "回头再跟进"
+  },
+  "ok": {
+   "zh": [
+    "之后再聊",
+    "回头再说"
+   ]
+  },
+  "plain": "come back to it later",
+  "context": "",
+  "ex": [
+   {
+    "src": "Let's circle back on this after lunch.",
+    "ref": {
+     "zh": "这个我们午饭后再聊。"
+    }
+   },
+   {
+    "src": "Just circling back on my email from Monday.",
+    "ref": {
+     "zh": "跟进一下我周一发的邮件。"
+    }
+   },
+   {
+    "src": "He said he'd circle back, but he never did.",
+    "ref": {
+     "zh": "他说回头再跟进，结果再也没下文。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-take-offline",
+  "src": "en",
+  "forms": [
+   "take this offline",
+   "take it offline",
+   "taking this offline"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "会后单独聊"
+  },
+  "ok": {
+   "zh": [
+    "私下再说"
+   ]
+  },
+  "plain": "discuss privately later",
+  "context": "",
+  "ex": [
+   {
+    "src": "Let's take this offline so we don't hold up the meeting.",
+    "ref": {
+     "zh": "这个会后单独聊，别耽误大家开会。"
+    }
+   },
+   {
+    "src": "Can we take it offline? It's just between us two.",
+    "ref": {
+     "zh": "我们私下聊行吗？这只是我们俩的事。"
+    }
+   },
+   {
+    "src": "Good point, I'll take this offline with Sarah.",
+    "ref": {
+     "zh": "说得好，我会后跟莎拉单独谈。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-bandwidth",
+  "src": "en",
+  "forms": [
+   "don't have the bandwidth",
+   "no bandwidth",
+   "have the bandwidth",
+   "have bandwidth"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "精力"
+  },
+  "ok": {
+   "zh": [
+    "没空",
+    "没精力"
+   ]
+  },
+  "plain": "time or energy for it",
+  "context": "",
+  "ex": [
+   {
+    "src": "I don't have the bandwidth for another project right now.",
+    "ref": {
+     "zh": "我现在没精力再接一个项目了。"
+    }
+   },
+   {
+    "src": "Do you have bandwidth to review this by Friday?",
+    "ref": {
+     "zh": "你周五前有空看一下这个吗？"
+    }
+   },
+   {
+    "src": "Emotionally, I don't have the bandwidth to deal with him.",
+    "ref": {
+     "zh": "我现在情绪上没精力应付他。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-move-the-needle",
+  "src": "en",
+  "forms": [
+   "move the needle",
+   "moves the needle",
+   "moving the needle"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "带来实质改变"
+  },
+  "ok": {
+   "zh": [
+    "起作用",
+    "有明显效果"
+   ]
+  },
+  "plain": "make a real difference",
+  "context": "",
+  "ex": [
+   {
+    "src": "A new logo won't move the needle on sales.",
+    "ref": {
+     "zh": "换个新logo对销量起不了什么作用。"
+    }
+   },
+   {
+    "src": "Focus on the stuff that actually moves the needle.",
+    "ref": {
+     "zh": "把精力放在真正有效果的事情上。"
+    }
+   },
+   {
+    "src": "That campaign is finally moving the needle.",
+    "ref": {
+     "zh": "那次推广终于见效了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-ping-me",
+  "src": "en",
+  "forms": [
+   "ping me",
+   "pinged me",
+   "just ping",
+   "i'll ping you",
+   "ping him"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "给我发个消息"
+  },
+  "ok": {
+   "zh": [
+    "叫我一声",
+    "戳我"
+   ]
+  },
+  "plain": "send me a quick message",
+  "context": "",
+  "ex": [
+   {
+    "src": "Ping me when you're done.",
+    "ref": {
+     "zh": "你弄完了给我发个消息。"
+    }
+   },
+   {
+    "src": "My boss pinged me at 11 p.m. again.",
+    "ref": {
+     "zh": "我老板又在晚上十一点戳我了。"
+    }
+   },
+   {
+    "src": "I'll ping you the link on Slack.",
+    "ref": {
+     "zh": "我在Slack上把链接发你。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-hard-stop",
+  "src": "en",
+  "forms": [
+   "hard stop",
+   "have a hard stop"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "到点必须走"
+  },
+  "ok": {
+   "zh": [
+    "必须准时结束"
+   ]
+  },
+  "plain": "I must leave at that exact time",
+  "context": "",
+  "ex": [
+   {
+    "src": "I have a hard stop at three.",
+    "ref": {
+     "zh": "我三点必须准时走。"
+    }
+   },
+   {
+    "src": "Let's be quick, I've got a hard stop in ten.",
+    "ref": {
+     "zh": "我们快点，我十分钟后必须走。"
+    }
+   },
+   {
+    "src": "Sorry, hard stop, I'll catch up on the notes.",
+    "ref": {
+     "zh": "抱歉，我得走了，回头看会议记录。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-per-my-last-email",
+  "src": "en",
+  "forms": [
+   "per my last email",
+   "as per my last email"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "如我上封邮件所说"
+  },
+  "ok": {
+   "zh": [
+    "我上次已经说过了"
+   ]
+  },
+  "plain": "as I already told you",
+  "context": "",
+  "ex": [
+   {
+    "src": "\"Per my last email\" is the polite way to say \"read it, idiot.\"",
+    "ref": {
+     "zh": "\"如我上封邮件所说\"就是\"你没看吗\"的客气说法。"
+    }
+   },
+   {
+    "src": "I almost wrote per my last email, but I held back.",
+    "ref": {
+     "zh": "我差点写了\"如我上封邮件所说\"，还是忍住了。"
+    }
+   },
+   {
+    "src": "As per my last email, the deadline is Friday.",
+    "ref": {
+     "zh": "就像我上封邮件说的，截止日期是周五。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-loop-in",
+  "src": "en",
+  "forms": [
+   "loop in",
+   "loop me in",
+   "looping me in",
+   "looped in",
+   "loop you in",
+   "keep me in the loop"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "拉进来"
+  },
+  "ok": {
+   "zh": [
+    "抄送",
+    "同步给我"
+   ]
+  },
+  "plain": "include someone in the conversation",
+  "context": "",
+  "ex": [
+   {
+    "src": "Can you loop in the design team?",
+    "ref": {
+     "zh": "你能把设计组也拉进来吗？"
+    }
+   },
+   {
+    "src": "Thanks for looping me in.",
+    "ref": {
+     "zh": "谢谢你同步给我。"
+    }
+   },
+   {
+    "src": "Keep me in the loop on the client's answer.",
+    "ref": {
+     "zh": "客户回复了随时告诉我。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-async",
+  "src": "en",
+  "forms": [
+   "async",
+   "asynchronously",
+   "async update"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "异步沟通"
+  },
+  "ok": {
+   "zh": [
+    "不用开会、各自回复"
+   ]
+  },
+  "plain": "without a live meeting",
+  "context": "",
+  "ex": [
+   {
+    "src": "We can do this async, no need for a meeting.",
+    "ref": {
+     "zh": "这个我们线上各自回复就行，不用开会。"
+    }
+   },
+   {
+    "src": "Post an async update in the channel by Friday.",
+    "ref": {
+     "zh": "周五前在群里发个书面进度。"
+    }
+   },
+   {
+    "src": "I love working async with people in other time zones.",
+    "ref": {
+     "zh": "我喜欢跟其他时区的人各自错峰办公沟通。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-slack-me",
+  "src": "en",
+  "forms": [
+   "slack me",
+   "slacked me",
+   "slack him",
+   "on slack"
+  ],
+  "cat": "平台品牌",
+  "tr": {
+   "zh": "在Slack上找我"
+  },
+  "ok": {
+   "zh": [
+    "发Slack消息给我"
+   ]
+  },
+  "plain": "message me on Slack",
+  "context": "",
+  "ex": [
+   {
+    "src": "Just Slack me if you need anything.",
+    "ref": {
+     "zh": "有事就在Slack上找我。"
+    }
+   },
+   {
+    "src": "She Slacked me the file a minute ago.",
+    "ref": {
+     "zh": "她一分钟前在Slack上把文件发我了。"
+    }
+   },
+   {
+    "src": "Let's talk on Slack instead of email.",
+    "ref": {
+     "zh": "我们用Slack聊吧，别发邮件了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-zoom-fatigue",
+  "src": "en",
+  "forms": [
+   "zoom fatigue",
+   "zoomed out"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "视频会议疲劳"
+  },
+  "ok": {
+   "zh": [
+    "网课疲劳",
+    "开会开到累"
+   ]
+  },
+  "plain": "tiredness from too many video calls",
+  "context": "",
+  "ex": [
+   {
+    "src": "Five Zoom calls in a row, the Zoom fatigue is real.",
+    "ref": {
+     "zh": "连开五个视频会，真是开到累趴。"
+    }
+   },
+   {
+    "src": "Zoom fatigue is why I keep my camera off.",
+    "ref": {
+     "zh": "视频会开得太累了，所以我一直关摄像头。"
+    }
+   },
+   {
+    "src": "I'm totally Zoomed out today.",
+    "ref": {
+     "zh": "今天开视频会开到虚脱了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-youre-on-mute",
+  "src": "en",
+  "forms": [
+   "you're on mute",
+   "you are on mute",
+   "you're still on mute"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "你还静音着呢"
+  },
+  "ok": {
+   "zh": [
+    "你开着静音"
+   ]
+  },
+  "plain": "your microphone is muted",
+  "context": "",
+  "ex": [
+   {
+    "src": "Sorry, you're on mute, we can't hear you.",
+    "ref": {
+     "zh": "不好意思，你开着静音，我们听不到。"
+    }
+   },
+   {
+    "src": "John, you're still on mute!",
+    "ref": {
+     "zh": "约翰，你还静音着呢！"
+    }
+   },
+   {
+    "src": "I talked for two minutes and then someone said \"you're on mute.\"",
+    "ref": {
+     "zh": "我讲了两分钟，然后有人说\"你开着静音\"。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-hop-on-a-call",
+  "src": "en",
+  "forms": [
+   "hop on a call",
+   "hop on a quick call",
+   "jump on a call",
+   "jumping on a call"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "打个电话聊一下"
+  },
+  "ok": {
+   "zh": [
+    "开个短会"
+   ]
+  },
+  "plain": "have a quick call",
+  "context": "",
+  "ex": [
+   {
+    "src": "Can you hop on a call for five minutes?",
+    "ref": {
+     "zh": "你能抽五分钟打个电话吗？"
+    }
+   },
+   {
+    "src": "Let's jump on a call instead of texting back and forth.",
+    "ref": {
+     "zh": "别来回发消息了，打个电话说吧。"
+    }
+   },
+   {
+    "src": "I'm jumping on a call, talk later.",
+    "ref": {
+     "zh": "我要开个电话会，回头聊。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-open-to-work",
+  "src": "en",
+  "forms": [
+   "open to work",
+   "open-to-work"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "求职中"
+  },
+  "ok": {
+   "zh": [
+    "正在找工作"
+   ]
+  },
+  "plain": "looking for a job",
+  "context": "",
+  "ex": [
+   {
+    "src": "He turned on the Open to Work badge on LinkedIn.",
+    "ref": {
+     "zh": "他在领英上挂了\"求职中\"的标签。"
+    }
+   },
+   {
+    "src": "I'm open to work if you hear of anything.",
+    "ref": {
+     "zh": "我在找工作，有机会记得告诉我。"
+    }
+   },
+   {
+    "src": "Half my feed has the open-to-work banner now.",
+    "ref": {
+     "zh": "现在我首页一半人头像都挂着求职中。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-four-day-week",
+  "src": "en",
+  "forms": [
+   "four-day work week",
+   "four day work week",
+   "4-day work week",
+   "four-day week",
+   "four day week"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "四天工作制"
+  },
+  "ok": {
+   "zh": [
+    "一周上四天班"
+   ]
+  },
+  "plain": "working only four days a week",
+  "context": "",
+  "ex": [
+   {
+    "src": "My company is testing a four-day work week.",
+    "ref": {
+     "zh": "我们公司在试行四天工作制。"
+    }
+   },
+   {
+    "src": "Would you take less pay for a four-day week?",
+    "ref": {
+     "zh": "一周上四天班，降薪你愿意吗？"
+    }
+   },
+   {
+    "src": "The 4-day work week changed my life.",
+    "ref": {
+     "zh": "四天工作制改变了我的生活。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-rage-applying",
+  "src": "en",
+  "forms": [
+   "rage applying",
+   "rage applied",
+   "rage apply"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "一气之下海投简历"
+  },
+  "ok": {
+   "zh": [
+    "赌气投简历"
+   ]
+  },
+  "plain": "applying to lots of jobs out of anger",
+  "context": "",
+  "ex": [
+   {
+    "src": "My boss yelled at me, so I spent the night rage applying.",
+    "ref": {
+     "zh": "老板吼了我，我一晚上都在赌气海投简历。"
+    }
+   },
+   {
+    "src": "I rage applied to twenty jobs and got three interviews.",
+    "ref": {
+     "zh": "我一气之下投了二十份，拿到三个面试。"
+    }
+   },
+   {
+    "src": "Rage applying is how I got this job, honestly.",
+    "ref": {
+     "zh": "说实话，我这份工作就是一气之下投简历投来的。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-ghost-job",
+  "src": "en",
+  "forms": [
+   "ghost job",
+   "ghost jobs",
+   "ghost listing",
+   "ghost listings"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "幽灵职位"
+  },
+  "ok": {
+   "zh": [
+    "假招聘"
+   ]
+  },
+  "plain": "a job ad for a position that isn't really open",
+  "context": "",
+  "ex": [
+   {
+    "src": "That posting has been up for a year, it's a ghost job.",
+    "ref": {
+     "zh": "那个招聘挂了一年了，就是个假职位。"
+    }
+   },
+   {
+    "src": "So many ghost jobs on these job sites.",
+    "ref": {
+     "zh": "这些招聘网站上好多都是幽灵职位。"
+    }
+   },
+   {
+    "src": "Companies post ghost listings to look like they're growing.",
+    "ref": {
+     "zh": "公司挂假招聘，装作在扩张。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-lazy-girl-job",
+  "src": "en",
+  "forms": [
+   "lazy girl job",
+   "lazy girl jobs"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "轻松躺平的工作"
+  },
+  "ok": {
+   "zh": [
+    "钱多事少的工作"
+   ]
+  },
+  "plain": "an easy, low-stress job",
+  "context": "",
+  "ex": [
+   {
+    "src": "I want a lazy girl job where I can work from my couch.",
+    "ref": {
+     "zh": "我想要个能躺沙发上干的轻松工作。"
+    }
+   },
+   {
+    "src": "Her lazy girl job pays better than mine.",
+    "ref": {
+     "zh": "她那份轻松活儿比我挣得还多。"
+    }
+   },
+   {
+    "src": "Is there such a thing as a lazy girl job in finance?",
+    "ref": {
+     "zh": "金融行业有钱多事少的工作吗？"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-quiet-firing",
+  "src": "en",
+  "forms": [
+   "quiet firing",
+   "quietly fired",
+   "quiet-firing"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "变相逼人离职"
+  },
+  "ok": {
+   "zh": [
+    "冷处理逼走"
+   ]
+  },
+  "plain": "pushing someone out without firing them",
+  "context": "",
+  "ex": [
+   {
+    "src": "They stopped giving me projects, I think it's quiet firing.",
+    "ref": {
+     "zh": "他们不给我派活了，我觉得是在变相逼我走。"
+    }
+   },
+   {
+    "src": "Quiet firing is just as bad as quiet quitting.",
+    "ref": {
+     "zh": "变相逼人离职跟躺平一样糟。"
+    }
+   },
+   {
+    "src": "He got quietly fired, no raise for three years.",
+    "ref": {
+     "zh": "他被冷处理了，三年都没涨薪。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-skip-level",
+  "src": "en",
+  "forms": [
+   "skip-level",
+   "skip-levels",
+   "skip level meeting",
+   "skip level"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "越级面谈"
+  },
+  "ok": {
+   "zh": [
+    "和领导的领导开会"
+   ]
+  },
+  "plain": "meeting with your boss's boss",
+  "context": "",
+  "ex": [
+   {
+    "src": "I have a skip-level with the VP tomorrow.",
+    "ref": {
+     "zh": "我明天跟副总裁越级面谈。"
+    }
+   },
+   {
+    "src": "Use the skip level meeting to share your concerns.",
+    "ref": {
+     "zh": "趁越级面谈把你的顾虑说出来。"
+    }
+   },
+   {
+    "src": "My manager gets nervous before my skip-levels.",
+    "ref": {
+     "zh": "我每次和大领导面谈，我经理都紧张。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-all-hands",
+  "src": "en",
+  "forms": [
+   "all-hands",
+   "all hands meeting",
+   "all-hands meeting"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "全员大会"
+  },
+  "ok": {
+   "zh": [
+    "全体会议"
+   ]
+  },
+  "plain": "a meeting for the whole company",
+  "context": "",
+  "ex": [
+   {
+    "src": "There's an all-hands at ten, don't be late.",
+    "ref": {
+     "zh": "十点有全员大会，别迟到。"
+    }
+   },
+   {
+    "src": "They announced the layoffs at the all-hands meeting.",
+    "ref": {
+     "zh": "他们在全体会议上宣布了裁员。"
+    }
+   },
+   {
+    "src": "Is the all-hands mandatory?",
+    "ref": {
+     "zh": "全员大会必须参加吗？"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-standup",
+  "src": "en",
+  "forms": [
+   "daily standup",
+   "daily stand-up",
+   "morning standup",
+   "morning stand-up"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "每日站会"
+  },
+  "ok": {
+   "zh": [
+    "晨会"
+   ]
+  },
+  "plain": "a short daily team meeting",
+  "context": "",
+  "ex": [
+   {
+    "src": "I'll mention it at the daily standup.",
+    "ref": {
+     "zh": "我在每日站会上提一下。"
+    }
+   },
+   {
+    "src": "Morning standup is supposed to be fifteen minutes, not an hour.",
+    "ref": {
+     "zh": "晨会本来应该十五分钟，不是一小时。"
+    }
+   },
+   {
+    "src": "Who's running the daily stand-up today?",
+    "ref": {
+     "zh": "今天谁主持站会？"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-okrs",
+  "src": "en",
+  "forms": [
+   "okrs",
+   "okr"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "OKR目标"
+  },
+  "ok": {
+   "zh": [
+    "目标与关键结果"
+   ]
+  },
+  "plain": "team goals and key results",
+  "context": "",
+  "ex": [
+   {
+    "src": "We have to write our OKRs for next quarter.",
+    "ref": {
+     "zh": "我们得写下个季度的OKR。"
+    }
+   },
+   {
+    "src": "Does this task even fit into our OKRs?",
+    "ref": {
+     "zh": "这个任务跟我们的OKR有关系吗？"
+    }
+   },
+   {
+    "src": "My bonus depends on hitting my OKR.",
+    "ref": {
+     "zh": "我的奖金取决于能不能完成OKR。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-hustle-culture",
+  "src": "en",
+  "forms": [
+   "hustle culture",
+   "grind culture"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "内卷奋斗文化"
+  },
+  "ok": {
+   "zh": [
+    "拼命工作的风气",
+    "卷"
+   ]
+  },
+  "plain": "the pressure to always work hard",
+  "context": "",
+  "ex": [
+   {
+    "src": "I'm so tired of hustle culture.",
+    "ref": {
+     "zh": "我真受够了这种内卷风气。"
+    }
+   },
+   {
+    "src": "Hustle culture tells you to work on weekends too.",
+    "ref": {
+     "zh": "内卷文化让你周末也要干活。"
+    }
+   },
+   {
+    "src": "She quit grind culture and moved to the countryside.",
+    "ref": {
+     "zh": "她不卷了，搬去了乡下。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-secure-the-bag",
+  "src": "en",
+  "forms": [
+   "secure the bag",
+   "securing the bag",
+   "secured the bag",
+   "chasing the bag",
+   "bag secured"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "赚到钱"
+  },
+  "ok": {
+   "zh": [
+    "搞钱",
+    "拿下大单"
+   ]
+  },
+  "plain": "get the money",
+  "context": "",
+  "ex": [
+   {
+    "src": "He signed with a bigger team to secure the bag.",
+    "ref": {
+     "zh": "他签了大球队，就为了搞钱。"
+    }
+   },
+   {
+    "src": "I'm not here to make friends, I'm here to secure the bag.",
+    "ref": {
+     "zh": "我来这不是交朋友的，是来搞钱的。"
+    }
+   },
+   {
+    "src": "Got the raise. Bag secured!",
+    "ref": {
+     "zh": "涨薪了，钱到手！"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-finesse",
+  "src": "en",
+  "forms": [
+   "finessed",
+   "finessing",
+   "finesse the system"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "巧妙搞到"
+  },
+  "ok": {
+   "zh": [
+    "薅羊毛",
+    "钻空子"
+   ]
+  },
+  "plain": "cleverly got something",
+  "context": "",
+  "ex": [
+   {
+    "src": "I finessed a free upgrade at the hotel.",
+    "ref": {
+     "zh": "我在酒店巧妙地蹭到了免费升级。"
+    }
+   },
+   {
+    "src": "He's always finessing free food at events.",
+    "ref": {
+     "zh": "他总能在活动上蹭到免费吃的。"
+    }
+   },
+   {
+    "src": "She finessed the system and got two coupons.",
+    "ref": {
+     "zh": "她钻了空子，拿了两张优惠券。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-brokie",
+  "src": "en",
+  "forms": [
+   "brokie",
+   "brokies"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "穷鬼"
+  },
+  "ok": {
+   "zh": [
+    "穷光蛋"
+   ]
+  },
+  "plain": "broke person",
+  "context": "",
+  "ex": [
+   {
+    "src": "I can't go out this weekend, I'm a brokie until payday.",
+    "ref": {
+     "zh": "这周末出不去了，发工资前我是穷鬼。"
+    }
+   },
+   {
+    "src": "Don't be a brokie, just split the bill.",
+    "ref": {
+     "zh": "别那么抠门，平摊就是了。"
+    }
+   },
+   {
+    "src": "Brokie meals for the end of the month: rice and eggs.",
+    "ref": {
+     "zh": "月底穷鬼套餐：米饭加鸡蛋。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-stonks",
+  "src": "en",
+  "forms": [
+   "stonks"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "股票"
+  },
+  "ok": {
+   "zh": [
+    "炒股",
+    "发财了"
+   ]
+  },
+  "plain": "stocks (joking)",
+  "context": "",
+  "ex": [
+   {
+    "src": "Bought one share and it went up two cents. Stonks.",
+    "ref": {
+     "zh": "买了一股涨了两分钱，发财了（狗头）。"
+    }
+   },
+   {
+    "src": "My stonks are all red today.",
+    "ref": {
+     "zh": "我的股票今天全绿了。"
+    }
+   },
+   {
+    "src": "He thinks he's a genius because his stonks went up.",
+    "ref": {
+     "zh": "他股票涨了，就觉得自己是天才。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-hodl",
+  "src": "en",
+  "forms": [
+   "hodl",
+   "hodling",
+   "hodler"
+  ],
+  "cat": "科技AI",
+  "tr": {
+   "zh": "死拿不卖"
+  },
+  "ok": {
+   "zh": [
+    "长期持有",
+    "囤币"
+   ]
+  },
+  "plain": "hold on and never sell",
+  "context": "",
+  "ex": [
+   {
+    "src": "Bitcoin dropped but I'm gonna HODL.",
+    "ref": {
+     "zh": "比特币跌了，但我死拿着不卖。"
+    }
+   },
+   {
+    "src": "He's been hodling since 2017.",
+    "ref": {
+     "zh": "他从2017年起就一直拿着没卖。"
+    }
+   },
+   {
+    "src": "Just HODL and don't check the price every hour.",
+    "ref": {
+     "zh": "拿着别卖，别每小时都看价格。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-diamond-hands",
+  "src": "en",
+  "forms": [
+   "diamond hands",
+   "paper hands"
+  ],
+  "cat": "科技AI",
+  "tr": {
+   "zh": "坚定持有"
+  },
+  "ok": {
+   "zh": [
+    "钻石手",
+    "拿得住"
+   ]
+  },
+  "plain": "holding through big losses",
+  "context": "",
+  "ex": [
+   {
+    "src": "It dropped thirty percent and he still has diamond hands.",
+    "ref": {
+     "zh": "跌了三成他还是拿得住，不卖。"
+    }
+   },
+   {
+    "src": "Don't be paper hands, it'll bounce back.",
+    "ref": {
+     "zh": "别一跌就慌着卖，会涨回来的。"
+    }
+   },
+   {
+    "src": "I wish I'd had diamond hands back in 2020.",
+    "ref": {
+     "zh": "真希望我2020年那会儿能拿住。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-rug-pull",
+  "src": "en",
+  "forms": [
+   "rug pull",
+   "rug pulls",
+   "rug pulled",
+   "rugpull",
+   "got rugged"
+  ],
+  "cat": "科技AI",
+  "tr": {
+   "zh": "跑路割韭菜"
+  },
+  "ok": {
+   "zh": [
+    "卷款跑路"
+   ]
+  },
+  "plain": "creators of a crypto project took the money and vanished",
+  "context": "",
+  "ex": [
+   {
+    "src": "That new coin was a rug pull, the devs disappeared.",
+    "ref": {
+     "zh": "那个新币就是割韭菜，开发者跑路了。"
+    }
+   },
+   {
+    "src": "I got rugged on a meme coin last month.",
+    "ref": {
+     "zh": "我上个月买的土狗币被卷款跑路了。"
+    }
+   },
+   {
+    "src": "Watch out for rug pulls if it sounds too good.",
+    "ref": {
+     "zh": "听着太好的项目小心是跑路盘。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-to-the-moon",
+  "src": "en",
+  "forms": [
+   "to the moon",
+   "going to the moon"
+  ],
+  "cat": "科技AI",
+  "tr": {
+   "zh": "暴涨上天"
+  },
+  "ok": {
+   "zh": [
+    "涨上天"
+   ]
+  },
+  "plain": "price will rise hugely",
+  "context": "",
+  "ex": [
+   {
+    "src": "Everyone online says this coin is going to the moon.",
+    "ref": {
+     "zh": "网上人人都说这币要涨上天。"
+    }
+   },
+   {
+    "src": "Doge to the moon!",
+    "ref": {
+     "zh": "狗狗币冲上天！"
+    }
+   },
+   {
+    "src": "Stocks went to the moon this week.",
+    "ref": {
+     "zh": "股票这周涨疯了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-buy-the-dip",
+  "src": "en",
+  "forms": [
+   "buy the dip",
+   "bought the dip",
+   "buying the dip"
+  ],
+  "cat": "科技AI",
+  "tr": {
+   "zh": "抄底"
+  },
+  "ok": {
+   "zh": [
+    "逢低买入"
+   ]
+  },
+  "plain": "buy when prices fall",
+  "context": "",
+  "ex": [
+   {
+    "src": "Prices crashed, time to buy the dip.",
+    "ref": {
+     "zh": "价格崩了，该抄底了。"
+    }
+   },
+   {
+    "src": "I bought the dip and it kept dipping.",
+    "ref": {
+     "zh": "我抄底了，结果它还在跌。"
+    }
+   },
+   {
+    "src": "Are you buying the dip or waiting?",
+    "ref": {
+     "zh": "你抄底还是再等等？"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-meme-coin",
+  "src": "en",
+  "forms": [
+   "meme coin",
+   "meme coins",
+   "memecoin",
+   "shitcoin",
+   "shitcoins"
+  ],
+  "cat": "科技AI",
+  "tr": {
+   "zh": "土狗币"
+  },
+  "ok": {
+   "zh": [
+    "空气币",
+    "山寨币"
+   ]
+  },
+  "plain": "joke cryptocurrency",
+  "context": "",
+  "ex": [
+   {
+    "src": "He lost his savings on a meme coin.",
+    "ref": {
+     "zh": "他把积蓄全赔在土狗币上了。"
+    }
+   },
+   {
+    "src": "Every celebrity has a memecoin now.",
+    "ref": {
+     "zh": "现在每个名人都发了自己的币。"
+    }
+   },
+   {
+    "src": "Don't put real money into shitcoins.",
+    "ref": {
+     "zh": "别往山寨币里投真金白银。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-nft",
+  "src": "en",
+  "forms": [
+   "nft",
+   "nfts"
+  ],
+  "cat": "科技AI",
+  "tr": {
+   "zh": "NFT数字藏品"
+  },
+  "ok": {
+   "zh": [
+    "数字藏品"
+   ]
+  },
+  "plain": "digital collectible",
+  "context": "",
+  "ex": [
+   {
+    "src": "He spent five grand on an NFT of a monkey.",
+    "ref": {
+     "zh": "他花五千买了个猴子的数字藏品。"
+    }
+   },
+   {
+    "src": "Are NFTs even worth anything anymore?",
+    "ref": {
+     "zh": "NFT现在还值钱吗？"
+    }
+   },
+   {
+    "src": "The band sold NFTs of their concert tickets.",
+    "ref": {
+     "zh": "那个乐队卖演唱会门票的数字藏品。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-prompt",
+  "src": "en",
+  "forms": [
+   "prompt engineering",
+   "prompt engineer",
+   "write a prompt",
+   "better prompt"
+  ],
+  "cat": "科技AI",
+  "tr": {
+   "zh": "提示词工程"
+  },
+  "ok": {
+   "zh": [
+    "写提示词"
+   ]
+  },
+  "plain": "writing good instructions for AI",
+  "context": "",
+  "ex": [
+   {
+    "src": "She got a job in prompt engineering.",
+    "ref": {
+     "zh": "她找了份写AI提示词的工作。"
+    }
+   },
+   {
+    "src": "You need a better prompt if you want a good answer.",
+    "ref": {
+     "zh": "想要好答案，提示词得写好点。"
+    }
+   },
+   {
+    "src": "Is prompt engineer even a real job?",
+    "ref": {
+     "zh": "\"提示词工程师\"真的是个职业吗？"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-digital-detox",
+  "src": "en",
+  "forms": [
+   "digital detox"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "数字排毒"
+  },
+  "ok": {
+   "zh": [
+    "戒手机",
+    "断网休息"
+   ]
+  },
+  "plain": "a break from phones and the internet",
+  "context": "",
+  "ex": [
+   {
+    "src": "I'm doing a digital detox this weekend, no phone.",
+    "ref": {
+     "zh": "我这周末数字排毒，不碰手机。"
+    }
+   },
+   {
+    "src": "The retreat is a three-day digital detox.",
+    "ref": {
+     "zh": "那个度假营是三天断网休养。"
+    }
+   },
+   {
+    "src": "I need a digital detox after all that doomscrolling.",
+    "ref": {
+     "zh": "刷了那么多糟心新闻，我得戒一下手机。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-dark-mode",
+  "src": "en",
+  "forms": [
+   "dark mode"
+  ],
+  "cat": "科技AI",
+  "tr": {
+   "zh": "深色模式"
+  },
+  "ok": {
+   "zh": [
+    "夜间模式"
+   ]
+  },
+  "plain": "dark screen theme",
+  "context": "",
+  "ex": [
+   {
+    "src": "Switch to dark mode, your screen is blinding me.",
+    "ref": {
+     "zh": "换成深色模式吧，你屏幕亮瞎我了。"
+    }
+   },
+   {
+    "src": "Does this app have dark mode?",
+    "ref": {
+     "zh": "这个App有夜间模式吗？"
+    }
+   },
+   {
+    "src": "I can't use anything without dark mode now.",
+    "ref": {
+     "zh": "我现在什么软件都离不开深色模式了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-two-factor",
+  "src": "en",
+  "forms": [
+   "two-factor",
+   "two factor",
+   "2fa",
+   "two-factor authentication"
+  ],
+  "cat": "科技AI",
+  "tr": {
+   "zh": "双重验证"
+  },
+  "ok": {
+   "zh": [
+    "两步验证"
+   ]
+  },
+  "plain": "login with a second code",
+  "context": "",
+  "ex": [
+   {
+    "src": "Turn on two-factor so nobody can hack you.",
+    "ref": {
+     "zh": "打开双重验证，这样没人能盗你号。"
+    }
+   },
+   {
+    "src": "I can't log in, the 2FA code went to my old phone.",
+    "ref": {
+     "zh": "我登不上去，验证码发到我旧手机了。"
+    }
+   },
+   {
+    "src": "Two-factor authentication saved my account.",
+    "ref": {
+     "zh": "两步验证救了我的账号。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-tap-to-pay",
+  "src": "en",
+  "forms": [
+   "tap to pay",
+   "tap your card",
+   "tap your phone",
+   "tapped my card"
+  ],
+  "cat": "出行支付",
+  "tr": {
+   "zh": "碰一碰支付"
+  },
+  "ok": {
+   "zh": [
+    "感应支付",
+    "挥卡支付"
+   ]
+  },
+  "plain": "pay by touching the card or phone to the reader",
+  "context": "",
+  "ex": [
+   {
+    "src": "Can I tap to pay here?",
+    "ref": {
+     "zh": "这里能感应支付吗？"
+    }
+   },
+   {
+    "src": "Just tap your phone on the reader.",
+    "ref": {
+     "zh": "把手机在读卡器上碰一下就行。"
+    }
+   },
+   {
+    "src": "I tapped my card but it didn't go through.",
+    "ref": {
+     "zh": "我刷了一下卡，但是没成功。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-surge-pricing",
+  "src": "en",
+  "forms": [
+   "surge pricing",
+   "surge price",
+   "surge fee"
+  ],
+  "cat": "出行支付",
+  "tr": {
+   "zh": "高峰加价"
+  },
+  "ok": {
+   "zh": [
+    "动态加价"
+   ]
+  },
+  "plain": "higher ride price at busy times",
+  "context": "",
+  "ex": [
+   {
+    "src": "Uber has surge pricing, it's forty bucks right now.",
+    "ref": {
+     "zh": "优步现在高峰加价，要四十块。"
+    }
+   },
+   {
+    "src": "Wait twenty minutes for the surge pricing to drop.",
+    "ref": {
+     "zh": "等二十分钟，等加价降下来。"
+    }
+   },
+   {
+    "src": "Concert nights always come with a surge fee.",
+    "ref": {
+     "zh": "有演唱会的晚上打车总要加价。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-tsa-precheck",
+  "src": "en",
+  "forms": [
+   "tsa precheck",
+   "precheck",
+   "global entry"
+  ],
+  "cat": "出行支付",
+  "tr": {
+   "zh": "美国机场快速安检"
+  },
+  "ok": {
+   "zh": [
+    "快速通关"
+   ]
+  },
+  "plain": "fast airport security program",
+  "context": "",
+  "ex": [
+   {
+    "src": "With TSA PreCheck I don't have to take off my shoes.",
+    "ref": {
+     "zh": "有了快速安检，我不用脱鞋。"
+    }
+   },
+   {
+    "src": "Did you sign up for Global Entry yet?",
+    "ref": {
+     "zh": "你办快速入境了吗？"
+    }
+   },
+   {
+    "src": "The PreCheck line was empty this morning.",
+    "ref": {
+     "zh": "今天早上快速安检通道一个人都没有。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-workcation",
+  "src": "en",
+  "forms": [
+   "workcation",
+   "workation",
+   "work from anywhere"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "边旅行边工作"
+  },
+  "ok": {
+   "zh": [
+    "旅居办公"
+   ]
+  },
+  "plain": "working remotely while traveling",
+  "context": "",
+  "ex": [
+   {
+    "src": "I'm on a workcation in Bali this month.",
+    "ref": {
+     "zh": "这个月我在巴厘岛边度假边办公。"
+    }
+   },
+   {
+    "src": "A workcation sounds fun until the Wi-Fi dies.",
+    "ref": {
+     "zh": "边旅行边工作听着挺好，直到网断了。"
+    }
+   },
+   {
+    "src": "My company lets us work from anywhere for a month.",
+    "ref": {
+     "zh": "我们公司允许一个月在任何地方办公。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-revenge-travel",
+  "src": "en",
+  "forms": [
+   "revenge travel",
+   "revenge travelling",
+   "revenge traveling"
+  ],
+  "cat": "出行支付",
+  "tr": {
+   "zh": "报复性旅游"
+  },
+  "ok": {
+   "zh": [
+    "报复性出游"
+   ]
+  },
+  "plain": "traveling a lot after being stuck at home",
+  "context": "",
+  "ex": [
+   {
+    "src": "After the lockdown everyone went on revenge travel.",
+    "ref": {
+     "zh": "封控结束后大家都报复性旅游。"
+    }
+   },
+   {
+    "src": "Flights are pricey because of revenge travel.",
+    "ref": {
+     "zh": "机票这么贵就是因为报复性出游。"
+    }
+   },
+   {
+    "src": "My parents are revenge traveling all over Europe.",
+    "ref": {
+     "zh": "我爸妈在欧洲到处报复性旅游。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-glamping",
+  "src": "en",
+  "forms": [
+   "glamping"
+  ],
+  "cat": "出行支付",
+  "tr": {
+   "zh": "豪华露营"
+  },
+  "ok": {
+   "zh": [
+    "精致露营"
+   ]
+  },
+  "plain": "fancy camping",
+  "context": "",
+  "ex": [
+   {
+    "src": "Glamping is camping with a real bed.",
+    "ref": {
+     "zh": "豪华露营就是有真床的露营。"
+    }
+   },
+   {
+    "src": "We went glamping for our anniversary.",
+    "ref": {
+     "zh": "我们周年纪念去精致露营了。"
+    }
+   },
+   {
+    "src": "Is glamping worth the price?",
+    "ref": {
+     "zh": "豪华露营值那个价吗？"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-van-life",
+  "src": "en",
+  "forms": [
+   "van life",
+   "vanlife",
+   "van lifer",
+   "van lifers"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "房车生活"
+  },
+  "ok": {
+   "zh": [
+    "车居旅行"
+   ]
+  },
+  "plain": "living and traveling in a van",
+  "context": "",
+  "ex": [
+   {
+    "src": "They quit their jobs for van life.",
+    "ref": {
+     "zh": "他们辞职去过车居生活了。"
+    }
+   },
+   {
+    "src": "Van life looks great on Instagram, less so in winter.",
+    "ref": {
+     "zh": "房车生活在Ins上看着很美，冬天就没那么好了。"
+    }
+   },
+   {
+    "src": "A lot of van lifers work remotely.",
+    "ref": {
+     "zh": "很多房车族都是远程工作。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-life-hack",
+  "src": "en",
+  "forms": [
+   "life hack",
+   "life hacks",
+   "travel hack",
+   "travel hacks",
+   "best hack for"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "生活小妙招"
+  },
+  "ok": {
+   "zh": [
+    "小窍门"
+   ]
+  },
+  "plain": "a clever tip",
+  "context": "",
+  "ex": [
+   {
+    "src": "Here's a life hack: freeze your grapes.",
+    "ref": {
+     "zh": "教你个生活小妙招：葡萄冻着吃。"
+    }
+   },
+   {
+    "src": "Got any travel hacks for long flights?",
+    "ref": {
+     "zh": "长途飞行有什么小窍门吗？"
+    }
+   },
+   {
+    "src": "That's the best hack for peeling garlic.",
+    "ref": {
+     "zh": "这是剥蒜最好用的窍门。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-gym-rat",
+  "src": "en",
+  "forms": [
+   "gym rat",
+   "gym rats",
+   "gym bro",
+   "gym bros",
+   "gym girl"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "健身狂"
+  },
+  "ok": {
+   "zh": [
+    "健身达人"
+   ]
+  },
+  "plain": "someone who lives at the gym",
+  "context": "",
+  "ex": [
+   {
+    "src": "He's a total gym rat, there twice a day.",
+    "ref": {
+     "zh": "他是个健身狂，一天去两次。"
+    }
+   },
+   {
+    "src": "The gym bros took over all the benches.",
+    "ref": {
+     "zh": "那帮健身男把卧推凳全占了。"
+    }
+   },
+   {
+    "src": "I'm not a gym girl, I prefer yoga.",
+    "ref": {
+     "zh": "我不是爱泡健身房的人，我更喜欢瑜伽。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-leg-day",
+  "src": "en",
+  "forms": [
+   "leg day",
+   "skip leg day",
+   "skipped leg day"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "练腿日"
+  },
+  "ok": {
+   "zh": [
+    "练腿"
+   ]
+  },
+  "plain": "the day you train legs",
+  "context": "",
+  "ex": [
+   {
+    "src": "I can't walk, yesterday was leg day.",
+    "ref": {
+     "zh": "我走不动了，昨天练腿了。"
+    }
+   },
+   {
+    "src": "Never skip leg day, bro.",
+    "ref": {
+     "zh": "兄弟，千万别跳过练腿日。"
+    }
+   },
+   {
+    "src": "He clearly skipped leg day for years.",
+    "ref": {
+     "zh": "他明显好几年没练过腿。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-pr",
+  "src": "en",
+  "forms": [
+   "hit a pr",
+   "new pr",
+   "personal record",
+   "personal best"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "个人最好成绩"
+  },
+  "ok": {
+   "zh": [
+    "刷新纪录",
+    "PB"
+   ]
+  },
+  "plain": "my best result ever",
+  "context": "",
+  "ex": [
+   {
+    "src": "I hit a PR on deadlift today!",
+    "ref": {
+     "zh": "我今天硬拉刷新了个人纪录！"
+    }
+   },
+   {
+    "src": "New PR in the 5K, under twenty-five minutes.",
+    "ref": {
+     "zh": "五公里新PB，跑进二十五分钟了。"
+    }
+   },
+   {
+    "src": "She set a personal record at the marathon.",
+    "ref": {
+     "zh": "她在马拉松上跑出了个人最好成绩。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-gains",
+  "src": "en",
+  "forms": [
+   "gains",
+   "gainz",
+   "making gains",
+   "gym gains"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "增肌成果"
+  },
+  "ok": {
+   "zh": [
+    "练出来的肌肉"
+   ]
+  },
+  "plain": "muscle growth from training",
+  "context": "\\b(gym|lift|lifting|workout|protein|muscle|making|bro)\\b",
+  "ex": [
+   {
+    "src": "Check out my gains after three months of lifting.",
+    "ref": {
+     "zh": "看看我举铁三个月练出来的肌肉。"
+    }
+   },
+   {
+    "src": "Don't skip protein, bro, you'll lose your gains.",
+    "ref": {
+     "zh": "兄弟，别不吃蛋白质，练的肌肉会掉。"
+    }
+   },
+   {
+    "src": "He's been making gains at the gym every week.",
+    "ref": {
+     "zh": "他每周在健身房都有进步。"
+    }
+   }
+  ],
+  "neg": [
+   "The company reported big gains in the third quarter. => 公司第三季度利润大涨。"
+  ]
+ },
+ {
+  "id": "en-p2-bulking",
+  "src": "en",
+  "forms": [
+   "bulking",
+   "on a bulk",
+   "bulk season",
+   "dirty bulk",
+   "on a cut"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "增肌期"
+  },
+  "ok": {
+   "zh": [
+    "增重增肌",
+    "减脂期"
+   ]
+  },
+  "plain": "eating more to build muscle",
+  "context": "",
+  "ex": [
+   {
+    "src": "I'm bulking, so I eat five meals a day.",
+    "ref": {
+     "zh": "我在增肌期，一天吃五顿。"
+    }
+   },
+   {
+    "src": "Pizza again? Dirty bulk, I guess.",
+    "ref": {
+     "zh": "又吃披萨？算是放纵式增肌吧。"
+    }
+   },
+   {
+    "src": "I can't have dessert, I'm on a cut.",
+    "ref": {
+     "zh": "我不能吃甜点，在减脂期。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-zone-2",
+  "src": "en",
+  "forms": [
+   "zone 2",
+   "zone two",
+   "zone 2 cardio",
+   "zone two cardio"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "二区有氧"
+  },
+  "ok": {
+   "zh": [
+    "低强度有氧"
+   ]
+  },
+  "plain": "easy steady cardio",
+  "context": "",
+  "ex": [
+   {
+    "src": "I do zone 2 cardio three times a week.",
+    "ref": {
+     "zh": "我一周做三次二区有氧。"
+    }
+   },
+   {
+    "src": "Zone two is slow, but it really builds endurance.",
+    "ref": {
+     "zh": "低强度有氧很慢，但确实能练耐力。"
+    }
+   },
+   {
+    "src": "Everyone on fitness TikTok is talking about zone 2.",
+    "ref": {
+     "zh": "健身博主都在讲二区有氧。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-cold-plunge",
+  "src": "en",
+  "forms": [
+   "cold plunge",
+   "cold plunges",
+   "ice bath",
+   "ice baths"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "冰浴"
+  },
+  "ok": {
+   "zh": [
+    "冷水浴",
+    "冰水泡澡"
+   ]
+  },
+  "plain": "sitting in ice-cold water",
+  "context": "",
+  "ex": [
+   {
+    "src": "He does a cold plunge every morning at six.",
+    "ref": {
+     "zh": "他每天早上六点泡冰水澡。"
+    }
+   },
+   {
+    "src": "The ice bath after the game helps my legs.",
+    "ref": {
+     "zh": "比赛后泡冰浴对腿恢复有帮助。"
+    }
+   },
+   {
+    "src": "Cold plunges are way too trendy right now.",
+    "ref": {
+     "zh": "冷水浴现在太火了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-biohacking",
+  "src": "en",
+  "forms": [
+   "biohacking",
+   "biohacker",
+   "biohackers"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "生物黑客"
+  },
+  "ok": {
+   "zh": [
+    "自我身体优化"
+   ]
+  },
+  "plain": "trying tricks to optimize your body",
+  "context": "",
+  "ex": [
+   {
+    "src": "He's into biohacking, supplements, red light, everything.",
+    "ref": {
+     "zh": "他迷身体优化那一套，保健品、红光，什么都试。"
+    }
+   },
+   {
+    "src": "Is biohacking just expensive self-care?",
+    "ref": {
+     "zh": "生物黑客是不是就是很贵的养生？"
+    }
+   },
+   {
+    "src": "My tech friends are all biohackers now.",
+    "ref": {
+     "zh": "我搞科技的朋友现在都在搞自我身体优化。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-sleepmaxxing",
+  "src": "en",
+  "forms": [
+   "sleepmaxxing",
+   "sleepmaxing",
+   "mouth taping",
+   "mouth tape"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "极致睡眠优化"
+  },
+  "ok": {
+   "zh": [
+    "封嘴睡觉",
+    "睡眠优化"
+   ]
+  },
+  "plain": "doing everything to sleep better",
+  "context": "",
+  "ex": [
+   {
+    "src": "Sleepmaxxing: blackout curtains, magnesium, no phone.",
+    "ref": {
+     "zh": "极致睡眠优化：遮光帘、镁片、不玩手机。"
+    }
+   },
+   {
+    "src": "Does mouth taping actually stop snoring?",
+    "ref": {
+     "zh": "睡觉封嘴真的能止鼾吗？"
+    }
+   },
+   {
+    "src": "I'm sleepmaxxing because I'm always tired.",
+    "ref": {
+     "zh": "我总觉得累，所以在拼命优化睡眠。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-gut-health",
+  "src": "en",
+  "forms": [
+   "gut health"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "肠道健康"
+  },
+  "ok": {
+   "zh": [
+    "养胃养肠"
+   ]
+  },
+  "plain": "how healthy your digestion is",
+  "context": "",
+  "ex": [
+   {
+    "src": "Kombucha is good for gut health, apparently.",
+    "ref": {
+     "zh": "据说康普茶对肠道健康有好处。"
+    }
+   },
+   {
+    "src": "She's obsessed with gut health, kimchi with every meal.",
+    "ref": {
+     "zh": "她超在意肠道健康，每顿都吃泡菜。"
+    }
+   },
+   {
+    "src": "My doctor said my gut health affects my mood.",
+    "ref": {
+     "zh": "医生说我的肠道健康会影响情绪。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-intermittent-fasting",
+  "src": "en",
+  "forms": [
+   "intermittent fasting",
+   "16:8",
+   "sixteen eight",
+   "fasting window",
+   "eating window"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "zh": "间歇性断食"
+  },
+  "ok": {
+   "zh": [
+    "轻断食",
+    "16+8"
+   ]
+  },
+  "plain": "eating only during set hours",
+  "context": "",
+  "ex": [
+   {
+    "src": "I'm doing intermittent fasting, so no breakfast.",
+    "ref": {
+     "zh": "我在轻断食，所以不吃早饭。"
+    }
+   },
+   {
+    "src": "My eating window is from noon to eight.",
+    "ref": {
+     "zh": "我的进食时间是中午到晚上八点。"
+    }
+   },
+   {
+    "src": "Does intermittent fasting really work?",
+    "ref": {
+     "zh": "间歇性断食真的有用吗？"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-cheat-day",
+  "src": "en",
+  "forms": [
+   "cheat day",
+   "cheat meal",
+   "cheat days",
+   "cheat meals"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "zh": "放纵日"
+  },
+  "ok": {
+   "zh": [
+    "欺骗餐"
+   ]
+  },
+  "plain": "a day off from your diet",
+  "context": "",
+  "ex": [
+   {
+    "src": "Sunday is my cheat day, pizza all the way.",
+    "ref": {
+     "zh": "周日是我的放纵日，必须吃披萨。"
+    }
+   },
+   {
+    "src": "This burger is my cheat meal for the week.",
+    "ref": {
+     "zh": "这个汉堡就是我这周的欺骗餐。"
+    }
+   },
+   {
+    "src": "Every day is a cheat day at grandma's house.",
+    "ref": {
+     "zh": "在外婆家天天都是放纵日。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-meal-prep",
+  "src": "en",
+  "forms": [
+   "meal prep",
+   "meal prepping",
+   "meal prepped"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "zh": "备餐"
+  },
+  "ok": {
+   "zh": [
+    "提前做好一周的饭"
+   ]
+  },
+  "plain": "cooking meals ahead for the week",
+  "context": "",
+  "ex": [
+   {
+    "src": "I meal prep every Sunday for the whole week.",
+    "ref": {
+     "zh": "我每周日把一周的饭都提前做好。"
+    }
+   },
+   {
+    "src": "Meal prepping saves me so much money.",
+    "ref": {
+     "zh": "提前备餐给我省了好多钱。"
+    }
+   },
+   {
+    "src": "Chicken and rice again? Meal prep life.",
+    "ref": {
+     "zh": "又是鸡肉配饭？备餐人生就是这样。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-air-fryer",
+  "src": "en",
+  "forms": [
+   "air fryer",
+   "air-fryer",
+   "air fried",
+   "air-fried",
+   "air fry"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "zh": "空气炸锅"
+  },
+  "ok": {
+   "zh": [
+    "用空气炸锅做"
+   ]
+  },
+  "plain": "countertop hot-air cooker",
+  "context": "",
+  "ex": [
+   {
+    "src": "I make everything in the air fryer now.",
+    "ref": {
+     "zh": "我现在什么都用空气炸锅做。"
+    }
+   },
+   {
+    "src": "Air-fried wings are just as good.",
+    "ref": {
+     "zh": "空气炸锅做的鸡翅一样好吃。"
+    }
+   },
+   {
+    "src": "Just air fry it for ten minutes.",
+    "ref": {
+     "zh": "用空气炸锅炸十分钟就行。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-keto",
+  "src": "en",
+  "forms": [
+   "keto",
+   "on keto",
+   "keto diet",
+   "keto-friendly"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "zh": "生酮饮食"
+  },
+  "ok": {
+   "zh": [
+    "低碳水饮食"
+   ]
+  },
+  "plain": "low-carb high-fat diet",
+  "context": "",
+  "ex": [
+   {
+    "src": "I can't eat bread, I'm on keto.",
+    "ref": {
+     "zh": "我不能吃面包，我在生酮。"
+    }
+   },
+   {
+    "src": "Is this dessert keto-friendly?",
+    "ref": {
+     "zh": "这个甜点适合生酮饮食吗？"
+    }
+   },
+   {
+    "src": "She lost ten pounds on the keto diet.",
+    "ref": {
+     "zh": "她靠生酮饮食瘦了十磅。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-food-coma",
+  "src": "en",
+  "forms": [
+   "food coma",
+   "in a food coma"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "zh": "饭后犯困"
+  },
+  "ok": {
+   "zh": [
+    "吃撑了犯困",
+    "晕碳"
+   ]
+  },
+  "plain": "sleepy from eating too much",
+  "context": "",
+  "ex": [
+   {
+    "src": "After Thanksgiving dinner I'm in a food coma.",
+    "ref": {
+     "zh": "感恩节大餐吃完我整个人晕碳了。"
+    }
+   },
+   {
+    "src": "Don't schedule meetings after lunch, everyone's in a food coma.",
+    "ref": {
+     "zh": "别把会安排在午饭后，大家都吃撑了犯困。"
+    }
+   },
+   {
+    "src": "That buffet put me in a food coma.",
+    "ref": {
+     "zh": "那顿自助餐吃得我直犯困。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-bottomless-brunch",
+  "src": "en",
+  "forms": [
+   "bottomless brunch",
+   "bottomless mimosas"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "zh": "酒水畅饮早午餐"
+  },
+  "ok": {
+   "zh": [
+    "无限续杯早午餐"
+   ]
+  },
+  "plain": "brunch with unlimited drinks",
+  "context": "",
+  "ex": [
+   {
+    "src": "Let's do bottomless brunch for her birthday.",
+    "ref": {
+     "zh": "她生日我们去吃酒水畅饮的早午餐吧。"
+    }
+   },
+   {
+    "src": "Bottomless mimosas for two hours, I'm in.",
+    "ref": {
+     "zh": "两小时无限续含羞草鸡尾酒，算我一个。"
+    }
+   },
+   {
+    "src": "Bottomless brunch always turns into a nap.",
+    "ref": {
+     "zh": "畅饮早午餐最后总是变成睡午觉。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-smash-burger",
+  "src": "en",
+  "forms": [
+   "smash burger",
+   "smash burgers",
+   "smashburger"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "zh": "压扁汉堡"
+  },
+  "ok": {
+   "zh": [
+    "薄饼牛肉汉堡"
+   ]
+  },
+  "plain": "a burger with thin crispy pressed patties",
+  "context": "",
+  "ex": [
+   {
+    "src": "This place has the best smash burgers in town.",
+    "ref": {
+     "zh": "这家的压扁汉堡全城最好吃。"
+    }
+   },
+   {
+    "src": "I made smash burgers on the griddle last night.",
+    "ref": {
+     "zh": "我昨晚在铁板上做了压扁汉堡。"
+    }
+   },
+   {
+    "src": "A smash burger with double cheese, please.",
+    "ref": {
+     "zh": "来一个双层芝士的压扁汉堡，谢谢。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-dubai-chocolate",
+  "src": "en",
+  "forms": [
+   "dubai chocolate",
+   "dubai chocolate bar"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "zh": "迪拜巧克力"
+  },
+  "ok": {
+   "zh": [
+    "开心果脆脆巧克力"
+   ]
+  },
+  "plain": "a pistachio-filled chocolate bar that went viral",
+  "context": "",
+  "ex": [
+   {
+    "src": "The line for Dubai chocolate was around the block.",
+    "ref": {
+     "zh": "买迪拜巧克力的队排了一整条街。"
+    }
+   },
+   {
+    "src": "Have you tried the Dubai chocolate bar yet?",
+    "ref": {
+     "zh": "你吃过迪拜巧克力了吗？"
+    }
+   },
+   {
+    "src": "Even Starbucks has a Dubai chocolate drink now.",
+    "ref": {
+     "zh": "现在连星巴克都出迪拜巧克力饮品了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-ghost-kitchen",
+  "src": "en",
+  "forms": [
+   "ghost kitchen",
+   "ghost kitchens",
+   "virtual restaurant",
+   "virtual restaurants"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "zh": "幽灵厨房"
+  },
+  "ok": {
+   "zh": [
+    "纯外卖店"
+   ]
+  },
+  "plain": "a delivery-only restaurant kitchen",
+  "context": "",
+  "ex": [
+   {
+    "src": "That pizza place is just a ghost kitchen, there's no dining room.",
+    "ref": {
+     "zh": "那家披萨店就是个纯外卖店，没有堂食。"
+    }
+   },
+   {
+    "src": "Half the restaurants on the app are ghost kitchens.",
+    "ref": {
+     "zh": "外卖App上一半的店都是幽灵厨房。"
+    }
+   },
+   {
+    "src": "The same ghost kitchen runs five virtual restaurants.",
+    "ref": {
+     "zh": "同一个厨房挂了五个虚拟店铺。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-day-drinking",
+  "src": "en",
+  "forms": [
+   "day drinking",
+   "day drink",
+   "day-drinking"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "白天喝酒"
+  },
+  "ok": {
+   "zh": [
+    "大白天喝酒"
+   ]
+  },
+  "plain": "drinking alcohol during the day",
+  "context": "",
+  "ex": [
+   {
+    "src": "Day drinking at the beach is a bad idea in this heat.",
+    "ref": {
+     "zh": "这么热的天在海边大白天喝酒可不是好主意。"
+    }
+   },
+   {
+    "src": "We started day drinking at noon.",
+    "ref": {
+     "zh": "我们中午就开始喝了。"
+    }
+   },
+   {
+    "src": "A little day drinking never hurt on vacation.",
+    "ref": {
+     "zh": "度假时白天喝一点没事。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-hangxiety",
+  "src": "en",
+  "forms": [
+   "hangxiety"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "宿醉焦虑"
+  },
+  "ok": {
+   "zh": [
+    "酒后焦虑"
+   ]
+  },
+  "plain": "anxiety the day after drinking",
+  "context": "",
+  "ex": [
+   {
+    "src": "The hangxiety is real, what did I say last night?",
+    "ref": {
+     "zh": "宿醉焦虑太真实了，我昨晚说了啥？"
+    }
+   },
+   {
+    "src": "I get terrible hangxiety after two drinks.",
+    "ref": {
+     "zh": "我喝两杯第二天就焦虑得不行。"
+    }
+   },
+   {
+    "src": "Hangxiety is why I stopped drinking.",
+    "ref": {
+     "zh": "就是因为酒后焦虑我才戒酒的。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-link-up",
+  "src": "en",
+  "forms": [
+   "link up",
+   "linked up",
+   "linking up",
+   "let's link"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "约出来见面"
+  },
+  "ok": {
+   "zh": [
+    "碰个头",
+    "聚一下"
+   ]
+  },
+  "plain": "meet up",
+  "context": "",
+  "ex": [
+   {
+    "src": "Let's link up this weekend.",
+    "ref": {
+     "zh": "这周末约出来见个面吧。"
+    }
+   },
+   {
+    "src": "We linked up at the mall after school.",
+    "ref": {
+     "zh": "我们放学后在商场碰头了。"
+    }
+   },
+   {
+    "src": "Text me when you're free, let's link.",
+    "ref": {
+     "zh": "有空给我发消息，聚一下。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-kickback",
+  "src": "en",
+  "forms": [
+   "a kickback",
+   "the kickback",
+   "small kickback",
+   "little kickback",
+   "having a kickback"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "小型家庭聚会"
+  },
+  "ok": {
+   "zh": [
+    "小聚"
+   ]
+  },
+  "plain": "a small casual get-together",
+  "context": "\\b(party|tonight|come|coming|my place|having|after|small|little|chill|weekend)\\b",
+  "ex": [
+   {
+    "src": "It's not a party, just a small kickback at my place.",
+    "ref": {
+     "zh": "不算派对，就在我家小聚一下。"
+    }
+   },
+   {
+    "src": "Are you coming to the kickback tonight?",
+    "ref": {
+     "zh": "今晚的小聚你来吗？"
+    }
+   },
+   {
+    "src": "They're having a kickback after the game.",
+    "ref": {
+     "zh": "比赛结束后他们要小聚一下。"
+    }
+   }
+  ],
+  "neg": [
+   "The official was arrested for taking a kickback. => 那个官员因为收回扣被捕了。"
+  ]
+ },
+ {
+  "id": "en-p2-sesh",
+  "src": "en",
+  "forms": [
+   "sesh",
+   "study sesh",
+   "gym sesh",
+   "gaming sesh"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "一场"
+  },
+  "ok": {
+   "zh": [
+    "一轮",
+    "一起…一会儿"
+   ]
+  },
+  "plain": "session",
+  "context": "",
+  "ex": [
+   {
+    "src": "Wanna have a study sesh at the library?",
+    "ref": {
+     "zh": "要不要去图书馆一起学一会儿？"
+    }
+   },
+   {
+    "src": "Great gym sesh this morning.",
+    "ref": {
+     "zh": "今早健身练得很爽。"
+    }
+   },
+   {
+    "src": "We had a gaming sesh until 3 a.m.",
+    "ref": {
+     "zh": "我们打游戏打到凌晨三点。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-gg",
+  "src": "en",
+  "forms": [
+   "gg",
+   "it's gg",
+   "gg ez"
+  ],
+  "cat": "游戏",
+  "tr": {
+   "zh": "GG"
+  },
+  "ok": {
+   "zh": [
+    "打得好",
+    "没戏了"
+   ]
+  },
+  "plain": "good game; it's over",
+  "context": "",
+  "ex": [
+   {
+    "src": "GG everyone, see you next round.",
+    "ref": {
+     "zh": "打得好各位，下局见。"
+    }
+   },
+   {
+    "src": "We're down twenty points, it's GG.",
+    "ref": {
+     "zh": "落后二十分，没戏了。"
+    }
+   },
+   {
+    "src": "He typed \"gg ez\" and everybody got mad.",
+    "ref": {
+     "zh": "他打了句\"太简单了\"，大家都火了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-hard-carry",
+  "src": "en",
+  "forms": [
+   "hard carry",
+   "hard carried",
+   "carried the team",
+   "carrying the team"
+  ],
+  "cat": "游戏",
+  "tr": {
+   "zh": "一个人带飞"
+  },
+  "ok": {
+   "zh": [
+    "躺赢",
+    "带飞全队"
+   ]
+  },
+  "plain": "won it almost single-handedly",
+  "context": "",
+  "ex": [
+   {
+    "src": "She hard carried the whole match.",
+    "ref": {
+     "zh": "她一个人带飞了整局。"
+    }
+   },
+   {
+    "src": "Thanks for carrying the team, I was useless.",
+    "ref": {
+     "zh": "谢谢你带飞全队，我完全没用。"
+    }
+   },
+   {
+    "src": "In group projects I always end up carrying the team.",
+    "ref": {
+     "zh": "小组作业最后总是我一个人带飞。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-nerfed",
+  "src": "en",
+  "forms": [
+   "nerfed",
+   "got nerfed",
+   "buffed",
+   "got buffed"
+  ],
+  "cat": "游戏",
+  "tr": {
+   "zh": "被削弱了"
+  },
+  "ok": {
+   "zh": [
+    "削弱",
+    "加强"
+   ]
+  },
+  "plain": "made weaker (or buffed: made stronger)",
+  "context": "",
+  "ex": [
+   {
+    "src": "My favorite character got nerfed in the update.",
+    "ref": {
+     "zh": "我最喜欢的角色更新后被削了。"
+    }
+   },
+   {
+    "src": "They buffed the sniper and now it's everywhere.",
+    "ref": {
+     "zh": "他们加强了狙击枪，现在人人都在用。"
+    }
+   },
+   {
+    "src": "The new bank rules basically nerfed my cashback.",
+    "ref": {
+     "zh": "银行新规定基本把我的返现砍没了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-op",
+  "src": "en",
+  "forms": [
+   "so op",
+   "too op",
+   "is op",
+   "way op",
+   "kinda op"
+  ],
+  "cat": "游戏",
+  "tr": {
+   "zh": "太强了"
+  },
+  "ok": {
+   "zh": [
+    "超模",
+    "强得离谱"
+   ]
+  },
+  "plain": "overpowered",
+  "context": "",
+  "ex": [
+   {
+    "src": "This new weapon is so OP.",
+    "ref": {
+     "zh": "这把新武器强得离谱。"
+    }
+   },
+   {
+    "src": "Rice cooker plus air fryer combo is too OP.",
+    "ref": {
+     "zh": "电饭煲加空气炸锅这组合太无敌了。"
+    }
+   },
+   {
+    "src": "The final boss is way OP for level ten.",
+    "ref": {
+     "zh": "对十级来说，最终Boss强得过分了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-tryhard",
+  "src": "en",
+  "forms": [
+   "tryhard",
+   "try hard",
+   "tryharding"
+  ],
+  "cat": "游戏",
+  "tr": {
+   "zh": "太拼的人"
+  },
+  "ok": {
+   "zh": [
+    "用力过猛",
+    "卷王"
+   ]
+  },
+  "plain": "someone trying way too hard",
+  "context": "",
+  "ex": [
+   {
+    "src": "It's a casual game, stop being such a tryhard.",
+    "ref": {
+     "zh": "这只是娱乐局，别那么较真。"
+    }
+   },
+   {
+    "src": "He's a tryhard even at bowling night.",
+    "ref": {
+     "zh": "连打保龄球他都用力过猛。"
+    }
+   },
+   {
+    "src": "Everyone in ranked is tryharding.",
+    "ref": {
+     "zh": "排位赛里人人都在拼命。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-rage-quit",
+  "src": "en",
+  "forms": [
+   "rage quit",
+   "rage quitting",
+   "rage quitted",
+   "ragequit"
+  ],
+  "cat": "游戏",
+  "tr": {
+   "zh": "气到退出"
+  },
+  "ok": {
+   "zh": [
+    "一怒之下退游"
+   ]
+  },
+  "plain": "quit angrily",
+  "context": "",
+  "ex": [
+   {
+    "src": "He lost twice and rage quit.",
+    "ref": {
+     "zh": "他输了两把就气得退了。"
+    }
+   },
+   {
+    "src": "I rage quit that puzzle game, it's impossible.",
+    "ref": {
+     "zh": "那个解谜游戏我一气之下删了，根本过不去。"
+    }
+   },
+   {
+    "src": "My little brother keeps rage quitting and throwing the controller.",
+    "ref": {
+     "zh": "我弟老是气到退出，还摔手柄。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-griefing",
+  "src": "en",
+  "forms": [
+   "griefing",
+   "griefer",
+   "griefers",
+   "griefed"
+  ],
+  "cat": "游戏",
+  "tr": {
+   "zh": "恶意捣乱"
+  },
+  "ok": {
+   "zh": [
+    "故意坑队友"
+   ]
+  },
+  "plain": "deliberately ruining others' game",
+  "context": "",
+  "ex": [
+   {
+    "src": "Some griefer blew up our house in Minecraft.",
+    "ref": {
+     "zh": "有个捣乱的人把我们在《我的世界》里的房子炸了。"
+    }
+   },
+   {
+    "src": "Stop griefing, we're trying to win.",
+    "ref": {
+     "zh": "别捣乱了，我们想赢呢。"
+    }
+   },
+   {
+    "src": "He got banned for griefing teammates.",
+    "ref": {
+     "zh": "他因为故意坑队友被封号了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-smurf",
+  "src": "en",
+  "forms": [
+   "smurf account",
+   "smurfing",
+   "smurfs",
+   "smurfed"
+  ],
+  "cat": "游戏",
+  "tr": {
+   "zh": "炸鱼小号"
+  },
+  "ok": {
+   "zh": [
+    "高手开小号虐菜"
+   ]
+  },
+  "plain": "a skilled player using a low-rank account",
+  "context": "",
+  "ex": [
+   {
+    "src": "That guy is level three but plays like a pro, definitely a smurf account.",
+    "ref": {
+     "zh": "那人才三级却打得像职业选手，肯定是炸鱼小号。"
+    }
+   },
+   {
+    "src": "Smurfing ruins the game for beginners.",
+    "ref": {
+     "zh": "高手开小号炸鱼让新手没法玩。"
+    }
+   },
+   {
+    "src": "We got smurfed on again.",
+    "ref": {
+     "zh": "我们又被开小号的高手虐了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-pay-to-win",
+  "src": "en",
+  "forms": [
+   "pay to win",
+   "pay-to-win",
+   "p2w"
+  ],
+  "cat": "游戏",
+  "tr": {
+   "zh": "氪金才能赢"
+  },
+  "ok": {
+   "zh": [
+    "充钱就能变强"
+   ]
+  },
+  "plain": "you must pay money to win",
+  "context": "",
+  "ex": [
+   {
+    "src": "That mobile game is totally pay to win.",
+    "ref": {
+     "zh": "那个手游完全是氪金才能赢。"
+    }
+   },
+   {
+    "src": "I quit because it got too pay-to-win.",
+    "ref": {
+     "zh": "它越来越靠充钱，我就不玩了。"
+    }
+   },
+   {
+    "src": "Is the new season P2W or not?",
+    "ref": {
+     "zh": "新赛季是不是充钱就能变强？"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-battle-pass",
+  "src": "en",
+  "forms": [
+   "battle pass",
+   "battle passes"
+  ],
+  "cat": "游戏",
+  "tr": {
+   "zh": "战斗通行证"
+  },
+  "ok": {
+   "zh": [
+    "战令",
+    "通行证"
+   ]
+  },
+  "plain": "a seasonal paid reward track in games",
+  "context": "",
+  "ex": [
+   {
+    "src": "I bought the battle pass but never finished it.",
+    "ref": {
+     "zh": "我买了战令，但一直没肝完。"
+    }
+   },
+   {
+    "src": "The new battle pass has great skins.",
+    "ref": {
+     "zh": "新的通行证皮肤很好看。"
+    }
+   },
+   {
+    "src": "Every game has a battle pass now.",
+    "ref": {
+     "zh": "现在每个游戏都有战令。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-loot-box",
+  "src": "en",
+  "forms": [
+   "loot box",
+   "loot boxes",
+   "gacha",
+   "gacha game"
+  ],
+  "cat": "游戏",
+  "tr": {
+   "zh": "开箱抽卡"
+  },
+  "ok": {
+   "zh": [
+    "抽卡",
+    "盲盒式开箱"
+   ]
+  },
+  "plain": "random paid prize box in games",
+  "context": "",
+  "ex": [
+   {
+    "src": "I spent a hundred bucks on loot boxes and got nothing.",
+    "ref": {
+     "zh": "我开箱花了一百块，啥也没出。"
+    }
+   },
+   {
+    "src": "Gacha games are basically gambling.",
+    "ref": {
+     "zh": "抽卡游戏基本就是赌博。"
+    }
+   },
+   {
+    "src": "Some countries banned loot boxes.",
+    "ref": {
+     "zh": "有些国家禁止游戏开箱。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-clutch",
+  "src": "en",
+  "forms": [
+   "so clutch",
+   "that was clutch",
+   "was clutch",
+   "clutched up",
+   "clutch play",
+   "clutch shot"
+  ],
+  "cat": "游戏",
+  "tr": {
+   "zh": "关键时刻救场"
+  },
+  "ok": {
+   "zh": [
+    "关键一击",
+    "关键时刻顶住了"
+   ]
+  },
+  "plain": "succeeded under pressure at the key moment",
+  "context": "",
+  "ex": [
+   {
+    "src": "That last-second shot was so clutch!",
+    "ref": {
+     "zh": "最后一秒那个球太关键了！"
+    }
+   },
+   {
+    "src": "You bringing an umbrella was clutch.",
+    "ref": {
+     "zh": "你带了伞，真是救场了。"
+    }
+   },
+   {
+    "src": "He clutched up in the final round.",
+    "ref": {
+     "zh": "他在最后一轮顶住了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-main-quest",
+  "src": "en",
+  "forms": [
+   "main quest",
+   "main questline"
+  ],
+  "cat": "游戏",
+  "tr": {
+   "zh": "主线任务"
+  },
+  "ok": {
+   "zh": [
+    "正事",
+    "最重要的事"
+   ]
+  },
+  "plain": "the most important thing to do",
+  "context": "",
+  "ex": [
+   {
+    "src": "Okay, side quests later, getting my passport is the main quest.",
+    "ref": {
+     "zh": "好，支线以后再说，办护照才是主线任务。"
+    }
+   },
+   {
+    "src": "Finishing my thesis is the main quest this year.",
+    "ref": {
+     "zh": "今年的主线任务就是写完论文。"
+    }
+   },
+   {
+    "src": "Stop getting distracted from the main questline.",
+    "ref": {
+     "zh": "别再从主线任务上分心了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-the-grind",
+  "src": "en",
+  "forms": [
+   "grinding levels",
+   "the grind",
+   "on the grind",
+   "grinding for"
+  ],
+  "cat": "游戏",
+  "tr": {
+   "zh": "肝"
+  },
+  "ok": {
+   "zh": [
+    "刷",
+    "熬着苦干"
+   ]
+  },
+  "plain": "doing repetitive work to progress",
+  "context": "",
+  "ex": [
+   {
+    "src": "I've been grinding levels all weekend.",
+    "ref": {
+     "zh": "我整个周末都在肝等级。"
+    }
+   },
+   {
+    "src": "Back on the grind tomorrow, no more vacation.",
+    "ref": {
+     "zh": "明天又要开始肝了，假期结束。"
+    }
+   },
+   {
+    "src": "He's grinding for that rank before the season ends.",
+    "ref": {
+     "zh": "他在赛季结束前拼命肝段位。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-tiktok-live",
+  "src": "en",
+  "forms": [
+   "tiktok live",
+   "on tiktok live",
+   "going live on tiktok"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "抖音海外版直播"
+  },
+  "ok": {
+   "zh": [
+    "TikTok直播"
+   ]
+  },
+  "plain": "a live broadcast on TikTok",
+  "context": "",
+  "ex": [
+   {
+    "src": "She sells jewelry on TikTok Live every night.",
+    "ref": {
+     "zh": "她每晚在TikTok直播卖首饰。"
+    }
+   },
+   {
+    "src": "I bought this from a TikTok Live and it's actually good.",
+    "ref": {
+     "zh": "这是我在TikTok直播间买的，质量还真不错。"
+    }
+   },
+   {
+    "src": "He's going live on TikTok at nine.",
+    "ref": {
+     "zh": "他九点在TikTok开播。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-gifting",
+  "src": "en",
+  "forms": [
+   "send gifts",
+   "sending gifts",
+   "sent gifts",
+   "gifting on live",
+   "tap the screen"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "刷礼物"
+  },
+  "ok": {
+   "zh": [
+    "给主播送礼物",
+    "点屏幕点赞"
+   ]
+  },
+  "plain": "sending virtual gifts to a streamer",
+  "context": "\\b(live|stream|streamer|streamers|screen|likes)\\b",
+  "ex": [
+   {
+    "src": "People keep sending gifts on her live, it's crazy.",
+    "ref": {
+     "zh": "一堆人在她直播间刷礼物，太疯狂了。"
+    }
+   },
+   {
+    "src": "Tap the screen to send likes, guys!",
+    "ref": {
+     "zh": "家人们点点屏幕点个赞！"
+    }
+   },
+   {
+    "src": "He sent gifts worth fifty dollars to the streamer.",
+    "ref": {
+     "zh": "他给主播刷了一个五十美元的礼物。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-tiktok-shop-affiliate",
+  "src": "en",
+  "forms": [
+   "affiliate link",
+   "affiliate links",
+   "tiktok affiliate",
+   "commission link"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "带货链接"
+  },
+  "ok": {
+   "zh": [
+    "推广链接",
+    "分佣链接"
+   ]
+  },
+  "plain": "a link that pays the creator a commission",
+  "context": "",
+  "ex": [
+   {
+    "src": "Use my affiliate link and I get a small cut.",
+    "ref": {
+     "zh": "用我的带货链接买，我能拿点佣金。"
+    }
+   },
+   {
+    "src": "Half her income is from affiliate links.",
+    "ref": {
+     "zh": "她一半收入来自推广链接。"
+    }
+   },
+   {
+    "src": "She became a TikTok affiliate selling kitchen stuff.",
+    "ref": {
+     "zh": "她成了TikTok带货达人，专卖厨房用品。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-drop",
+  "src": "en",
+  "forms": [
+   "limited drop",
+   "new drop",
+   "merch drop",
+   "sneaker drop"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "新品发售"
+  },
+  "ok": {
+   "zh": [
+    "限量发售",
+    "上新"
+   ]
+  },
+  "plain": "new product release",
+  "context": "",
+  "ex": [
+   {
+    "src": "The new drop is at 10 a.m., set an alarm.",
+    "ref": {
+     "zh": "新品上午十点发售，定个闹钟。"
+    }
+   },
+   {
+    "src": "I missed the limited drop again.",
+    "ref": {
+     "zh": "我又错过限量发售了。"
+    }
+   },
+   {
+    "src": "Their merch drop sold out in an hour.",
+    "ref": {
+     "zh": "他们的周边上新一小时就卖光了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-it-girl",
+  "src": "en",
+  "forms": [
+   "it girl",
+   "it-girl",
+   "it bag"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "zh": "当红潮流女孩"
+  },
+  "ok": {
+   "zh": [
+    "时尚红人",
+    "爆款包"
+   ]
+  },
+  "plain": "the trendy girl everyone copies",
+  "context": "",
+  "ex": [
+   {
+    "src": "She's the it girl of the season, everyone copies her outfits.",
+    "ref": {
+     "zh": "她是这季最当红的时尚红人，大家都在模仿她的穿搭。"
+    }
+   },
+   {
+    "src": "That's the it bag this year.",
+    "ref": {
+     "zh": "那是今年的爆款包。"
+    }
+   },
+   {
+    "src": "Every summer there's a new it-girl on TikTok.",
+    "ref": {
+     "zh": "每年夏天TikTok都会冒出一个新的潮流女孩。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-eras-tour",
+  "src": "en",
+  "forms": [
+   "eras tour",
+   "the eras tour"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "zh": "泰勒·斯威夫特时代巡演"
+  },
+  "ok": {
+   "zh": [
+    "霉霉时代巡演"
+   ]
+  },
+  "plain": "Taylor Swift's big concert tour",
+  "context": "",
+  "ex": [
+   {
+    "src": "I spent my savings on Eras Tour tickets.",
+    "ref": {
+     "zh": "我把积蓄都花在霉霉时代巡演门票上了。"
+    }
+   },
+   {
+    "src": "Did you watch the Eras Tour movie?",
+    "ref": {
+     "zh": "你看了时代巡演的电影吗？"
+    }
+   },
+   {
+    "src": "The Eras Tour was the biggest tour ever.",
+    "ref": {
+     "zh": "时代巡演是史上最大的巡演。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-presale",
+  "src": "en",
+  "forms": [
+   "presale",
+   "presale code",
+   "pre-sale",
+   "verified fan"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "zh": "预售"
+  },
+  "ok": {
+   "zh": [
+    "预售码",
+    "认证粉丝"
+   ]
+  },
+  "plain": "early ticket sale",
+  "context": "",
+  "ex": [
+   {
+    "src": "I got a presale code from my credit card.",
+    "ref": {
+     "zh": "我从信用卡那拿到了预售码。"
+    }
+   },
+   {
+    "src": "Verified fan registration closes tonight.",
+    "ref": {
+     "zh": "认证粉丝登记今晚截止。"
+    }
+   },
+   {
+    "src": "Tickets sold out during the pre-sale.",
+    "ref": {
+     "zh": "门票预售阶段就卖光了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-dynamic-pricing",
+  "src": "en",
+  "forms": [
+   "dynamic pricing",
+   "resale tickets",
+   "resale price"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "zh": "动态票价"
+  },
+  "ok": {
+   "zh": [
+    "浮动票价",
+    "二手票价"
+   ]
+  },
+  "plain": "ticket prices that rise with demand",
+  "context": "",
+  "ex": [
+   {
+    "src": "Dynamic pricing made the tickets cost a thousand dollars.",
+    "ref": {
+     "zh": "动态票价让门票涨到一千美元。"
+    }
+   },
+   {
+    "src": "Resale tickets are triple the price.",
+    "ref": {
+     "zh": "二手票要贵三倍。"
+    }
+   },
+   {
+    "src": "Fans are angry about dynamic pricing.",
+    "ref": {
+     "zh": "粉丝对浮动票价很生气。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-plot-armor",
+  "src": "en",
+  "forms": [
+   "plot armor",
+   "plot armour"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "zh": "主角光环"
+  },
+  "ok": {
+   "zh": [
+    "不死光环"
+   ]
+  },
+  "plain": "protection from dying because the story needs the character",
+  "context": "",
+  "ex": [
+   {
+    "src": "He survived three explosions, that's plot armor.",
+    "ref": {
+     "zh": "他三次爆炸都没死，这就是主角光环。"
+    }
+   },
+   {
+    "src": "My cat has plot armor, he always lands safe.",
+    "ref": {
+     "zh": "我家猫有主角光环，每次都安全落地。"
+    }
+   },
+   {
+    "src": "Too much plot armour ruins the tension.",
+    "ref": {
+     "zh": "主角光环太强就没有紧张感了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-p2-fell-off",
+  "src": "en",
+  "forms": [
+   "really fell off",
+   "has fallen off",
+   "kinda fell off",
+   "jumped the shark"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "zh": "过气了"
+  },
+  "ok": {
+   "zh": [
+    "走下坡路",
+    "不行了"
+   ]
+  },
+  "plain": "isn't good or popular anymore",
+  "context": "",
+  "ex": [
+   {
+    "src": "That rapper really fell off after his second album.",
+    "ref": {
+     "zh": "那个说唱歌手第二张专辑之后就不行了。"
+    }
+   },
+   {
+    "src": "The show jumped the shark in season five.",
+    "ref": {
+     "zh": "那部剧第五季开始就烂了。"
+    }
+   },
+   {
+    "src": "People say the brand has fallen off.",
+    "ref": {
+     "zh": "大家都说这个牌子走下坡路了。"
+    }
+   }
+  ]
+ }
+]

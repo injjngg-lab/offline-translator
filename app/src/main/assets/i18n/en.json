@@ -842,5 +842,20 @@
  "译文出字方式": "How translation appears",
  "稳定：字不乱跳；紧跟：更接近同声传译，但淡色部分会变": "Steady: text doesn't jump. Close follow: closer to live interpreting, but the faint part changes",
  "服务器上最新版 {0}（{1}）": "Latest on server: {0} ({1})",
- "语音识别：英语 / 韩语 · 抗噪（Cohere Transcribe 2.0 Nano）": "Speech recognition: English / Korean · noise-robust (Cohere Transcribe 2.0 Nano)"
+ "语音识别：英语 / 韩语 · 抗噪（Cohere Transcribe 2.0 Nano）": "Speech recognition: English / Korean · noise-robust (Cohere Transcribe 2.0 Nano)",
+ "我的词表": "My words",
+ "新词、人名、行话、热门说法翻不对或听不对时，在这里加上正确译法。识别和翻译都会用，只存在本机。": "If new words, names, jargon or trending phrases are translated or heard wrong, add the right translation here. Used for both recognition and translation, and kept only on this phone.",
+ "词语（{0}）": "Word ({0})",
+ "翻成{0}的说法": "Translation in {0}",
+ "常被听成（可不填，多个用逗号隔开）": "Often heard as (optional, separate with commas)",
+ "只在亲密模式用": "Only in intimate mode",
+ "＋ 添加词语": "+ Add word",
+ "已添加 {0} 个": "{0} added",
+ "常被听成：{0}": "Heard as: {0}",
+ "只在亲密模式": "Intimate mode only",
+ "词语是哪种语言": "Language of the word",
+ "翻成哪种语言": "Translate into",
+ "新词、人名、行话翻不对或听不对时，自己加上正确译法": "Add the right translation when new words, names or jargon come out wrong",
+ "{0} 个": "{0}",
+ "添加": "Add"
 }

@@ -113,6 +113,33 @@ class NewWordsTest {
     }
 
     @Test
+    fun userWordsWinAndAreGated() {
+        NewWords.install(nw)
+        try {
+            val ws = listOf(
+                com.offlinetranslator.app.mt.UserWords.Word("团播", Lang.ZH, Lang.EN, "group live show", listOf("团剥")),
+                com.offlinetranslator.app.mt.UserWords.Word("阿强", Lang.ZH, Lang.EN, "Ah Qiang", listOf("阿墙")),
+                com.offlinetranslator.app.mt.UserWords.Word("小野猫", Lang.ZH, Lang.EN, "sex kitten", adult = true),
+            )
+            val json = com.offlinetranslator.app.mt.UserWords.toJson(ws)
+            assertEquals(ws, com.offlinetranslator.app.mt.UserWords.parse(json))
+            NewWords.setUser(com.offlinetranslator.app.mt.UserWords.entries(ws))
+            val cur = NewWords.current!!
+            // 用户的译法优先于新词表；用户写的“常被听成”换回来
+            assertTrue(cur.lookup("我昨晚看团播", Lang.ZH, Lang.EN).contains("团播" to "group live show"))
+            assertEquals("阿强明天来", cur.fixAsr("阿墙明天来", Lang.ZH))
+            assertTrue(cur.lookup("阿强明天来", Lang.ZH, Lang.EN).contains("阿强" to "Ah Qiang"))
+            // 标了只在亲密模式用的，关着不出
+            assertTrue(cur.lookup("你这个小野猫", Lang.ZH, Lang.EN).none { it.first == "小野猫" })
+            assertTrue(cur.lookup("你这个小野猫", Lang.ZH, Lang.EN, intimate = true).contains("小野猫" to "sex kitten"))
+            // 新词表本身照常（没被用户词表盖掉的词）
+            assertTrue(cur.lookup("我们去团建", Lang.ZH, Lang.EN).isNotEmpty())
+        } finally {
+            NewWords.setUser(emptyList())
+        }
+    }
+
+    @Test
     fun updaterAcceptsOnlyNewerValidList() {
         NewWords.install(nw)
         val newer = JSONObject(File(assets, "lexicon/new_words.json").readText()).put("version", nw.version + 1).toString()

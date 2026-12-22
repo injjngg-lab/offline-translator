@@ -1,0 +1,5665 @@
+[
+ {
+  "id": "vi-p2-con-cai-nit",
+  "src": "vi",
+  "forms": [
+   "còn cái nịt"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "啥也不剩",
+   "en": "left with nothing"
+  },
+  "plain": "mất hết, không còn gì",
+  "context": "",
+  "ex": [
+   {
+    "src": "Đầu tư coin xong giờ còn cái nịt.",
+    "ref": {
+     "zh": "投了币圈，现在啥也不剩了。"
+    }
+   },
+   {
+    "src": "Cứ ham rẻ đi, rồi còn cái nịt nha.",
+    "ref": {
+     "zh": "你就贪便宜吧，到时候连裤衩都不剩。"
+    }
+   },
+   {
+    "src": "Tưởng thắng to ai ngờ cuối cùng còn cái nịt.",
+    "ref": {
+     "zh": "以为要赢大的，谁知道最后啥也没捞着。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-oi-doi-oi",
+  "src": "vi",
+  "forms": [
+   "ối dồi ôi"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "我的天哪",
+   "en": "oh my god"
+  },
+  "plain": "trời ơi",
+  "context": "",
+  "ex": [
+   {
+    "src": "Ối dồi ôi, đồ ăn quán này ngon quá trời!",
+    "ref": {
+     "zh": "我的天哪，这家店的菜太好吃了！"
+    }
+   },
+   {
+    "src": "Ối dồi ôi, giá vé gì mà mắc dữ vậy.",
+    "ref": {
+     "zh": "我的天，这票价怎么这么贵。"
+    }
+   },
+   {
+    "src": "Nhìn cái váy kìa, ối dồi ôi xinh thế!",
+    "ref": {
+     "zh": "你看那条裙子，天哪好漂亮！"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "oh my gosh"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-xu-ca-na",
+  "src": "vi",
+  "forms": [
+   "xu cà na"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "倒霉",
+   "en": "unlucky"
+  },
+  "plain": "xui xẻo",
+  "context": "",
+  "ex": [
+   {
+    "src": "Hôm nay xu cà na thật, ra đường là thủng lốp.",
+    "ref": {
+     "zh": "今天真倒霉，一出门就爆胎。"
+    }
+   },
+   {
+    "src": "Đúng là xu cà na, vừa tới thì quán đóng cửa.",
+    "ref": {
+     "zh": "真够背的，刚到店就关门了。"
+    }
+   },
+   {
+    "src": "Tháng này tui xu cà na quá trời.",
+    "ref": {
+     "zh": "我这个月太倒霉了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-can-det",
+  "src": "vi",
+  "forms": [
+   "căng đét"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "紧张到爆",
+   "en": "super intense"
+  },
+  "plain": "rất căng thẳng",
+  "context": "",
+  "ex": [
+   {
+    "src": "Trận chung kết hôm qua căng đét luôn.",
+    "ref": {
+     "zh": "昨天的决赛紧张到爆。"
+    }
+   },
+   {
+    "src": "Hai đứa nó cãi nhau căng đét trong nhóm chat.",
+    "ref": {
+     "zh": "他俩在群里吵得不可开交。"
+    }
+   },
+   {
+    "src": "Mùa thi này căng đét, ngủ không nổi.",
+    "ref": {
+     "zh": "这次考试季压力爆表，都睡不着。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "so tense"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-dinh-noc-kich-tran",
+  "src": "vi",
+  "forms": [
+   "đỉnh nóc kịch trần",
+   "đỉnh nóc"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "顶呱呱",
+   "en": "top-notch"
+  },
+  "plain": "tuyệt vời nhất",
+  "context": "",
+  "ex": [
+   {
+    "src": "Giọng ca sĩ này đỉnh nóc kịch trần luôn.",
+    "ref": {
+     "zh": "这歌手的嗓子简直绝了。"
+    }
+   },
+   {
+    "src": "Món bún bò ở đây đỉnh nóc nha mọi người.",
+    "ref": {
+     "zh": "大家注意，这里的牛肉粉是天花板级别的。"
+    }
+   },
+   {
+    "src": "Bạn cho tui cái review đỉnh nóc kịch trần ghê.",
+    "ref": {
+     "zh": "你给我的评价也太顶了吧。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "the absolute best"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-bay-mau",
+  "src": "vi",
+  "forms": [
+   "bay màu"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "被删没了",
+   "en": "got deleted"
+  },
+  "plain": "bị xóa mất, biến mất",
+  "context": "^(?!.*(áo|quần|vải|giặt|tóc|nhuộm|sơn|phai)).*bay màu",
+  "ex": [
+   {
+    "src": "Clip đó đăng được hai tiếng là bay màu rồi.",
+    "ref": {
+     "zh": "那个视频发了两小时就被删了。"
+    }
+   },
+   {
+    "src": "Tài khoản Facebook của tui bị bay màu luôn.",
+    "ref": {
+     "zh": "我的脸书账号直接没了。"
+    }
+   },
+   {
+    "src": "Lương vừa về ba ngày đã bay màu.",
+    "ref": {
+     "zh": "工资才到账三天就没了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "wiped out"
+   ]
+  },
+  "neg": [
+   "Cái áo giặt mấy lần là bay màu."
+  ]
+ },
+ {
+  "id": "vi-p2-ren",
+  "src": "vi",
+  "forms": [
+   "rén"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "怂了",
+   "en": "scared"
+  },
+  "plain": "sợ, chùn lại",
+  "context": "",
+  "ex": [
+   {
+    "src": "Thấy sếp đi tới là tui rén liền.",
+    "ref": {
+     "zh": "一看老板走过来我就怂了。"
+    }
+   },
+   {
+    "src": "Nói mạnh lắm mà gặp người ta lại rén.",
+    "ref": {
+     "zh": "嘴上那么硬，见了人家就怂了。"
+    }
+   },
+   {
+    "src": "Đừng rén, cứ nói thẳng với ổng đi.",
+    "ref": {
+     "zh": "别怂，直接跟他说。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "chickened out"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-vo-tri",
+  "src": "vi",
+  "forms": [
+   "vô tri"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "呆萌",
+   "en": "silly"
+  },
+  "plain": "ngố, ngơ ngơ buồn cười",
+  "context": "",
+  "ex": [
+   {
+    "src": "Con mèo nhà tui vô tri lắm, cứ đâm đầu vô tường.",
+    "ref": {
+     "zh": "我家猫特别呆，老往墙上撞。"
+    }
+   },
+   {
+    "src": "Clip này vô tri mà xem cười muốn xỉu.",
+    "ref": {
+     "zh": "这视频傻乎乎的，看得我笑晕了。"
+    }
+   },
+   {
+    "src": "Hai đứa nó nói chuyện vô tri ghê.",
+    "ref": {
+     "zh": "他俩的对话好无厘头。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "goofy"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-di-vao-long-dat",
+  "src": "vi",
+  "forms": [
+   "đi vào lòng đất"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "一落千丈",
+   "en": "went downhill"
+  },
+  "plain": "tụt dốc thảm hại",
+  "context": "",
+  "ex": [
+   {
+    "src": "Phong độ đội bóng này đi vào lòng đất rồi.",
+    "ref": {
+     "zh": "这支球队的状态一落千丈。"
+    }
+   },
+   {
+    "src": "Điểm thi của tui đi vào lòng đất luôn.",
+    "ref": {
+     "zh": "我的考试成绩跌到谷底了。"
+    }
+   },
+   {
+    "src": "Nhan sắc buổi sáng của tui đi vào lòng đất.",
+    "ref": {
+     "zh": "我早上的颜值简直惨不忍睹。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "tanked"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-gay-som",
+  "src": "vi",
+  "forms": [
+   "gáy sớm"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "高兴得太早",
+   "en": "celebrated too early"
+  },
+  "plain": "khoe khoang quá sớm",
+  "context": "",
+  "ex": [
+   {
+    "src": "Đừng gáy sớm, trận đấu chưa kết thúc đâu.",
+    "ref": {
+     "zh": "别高兴得太早，比赛还没结束呢。"
+    }
+   },
+   {
+    "src": "Ổng gáy sớm quá giờ thua sấp mặt.",
+    "ref": {
+     "zh": "他得意得太早，现在输惨了。"
+    }
+   },
+   {
+    "src": "Thôi tui không gáy sớm nữa, đợi có kết quả đã.",
+    "ref": {
+     "zh": "我不先吹了，等结果出来再说。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "spoke too soon"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-an-hanh",
+  "src": "vi",
+  "forms": [
+   "ăn hành"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "被虐惨了",
+   "en": "got crushed"
+  },
+  "plain": "bị đánh bại thảm hại",
+  "context": "",
+  "ex": [
+   {
+    "src": "Hôm qua chơi game ăn hành cả tối.",
+    "ref": {
+     "zh": "昨天打游戏被虐了一晚上。"
+    }
+   },
+   {
+    "src": "Đội mình ăn hành trước đội bạn.",
+    "ref": {
+     "zh": "我们队被对手按在地上摩擦。"
+    }
+   },
+   {
+    "src": "Đi thi vấn đáp ăn hành sấp mặt.",
+    "ref": {
+     "zh": "去口试被老师问得体无完肤。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "got wrecked"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-tach",
+  "src": "vi",
+  "forms": [
+   "tạch",
+   "bị tạch"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "挂了",
+   "en": "failed"
+  },
+  "plain": "thi rớt, thất bại",
+  "context": "",
+  "ex": [
+   {
+    "src": "Môn toán kỳ này tui tạch rồi.",
+    "ref": {
+     "zh": "这学期数学我挂了。"
+    }
+   },
+   {
+    "src": "Phỏng vấn ba công ty mà tạch hết.",
+    "ref": {
+     "zh": "面了三家公司全挂了。"
+    }
+   },
+   {
+    "src": "Nó sợ bị tạch bằng lái nên học ngày học đêm.",
+    "ref": {
+     "zh": "他怕驾照考不过，没日没夜地学。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "flunked"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-chay-deadline",
+  "src": "vi",
+  "forms": [
+   "chạy deadline",
+   "dí deadline",
+   "trễ deadline",
+   "ngập deadline"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "赶截止日期",
+   "en": "rushing deadlines"
+  },
+  "plain": "làm gấp cho kịp hạn",
+  "context": "",
+  "ex": [
+   {
+    "src": "Tối nay không đi được, tui phải chạy deadline.",
+    "ref": {
+     "zh": "今晚去不了，我得赶工。"
+    }
+   },
+   {
+    "src": "Sếp dí deadline quá trời luôn.",
+    "ref": {
+     "zh": "老板催进度催得要命。"
+    }
+   },
+   {
+    "src": "Cuối tháng ai cũng ngập deadline.",
+    "ref": {
+     "zh": "月底大家都被截止日期淹没了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "racing against deadlines"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-cay-ot",
+  "src": "vi",
+  "forms": [
+   "cày ot",
+   "tăng ca ot",
+   "làm ot"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "加班",
+   "en": "working overtime"
+  },
+  "plain": "làm thêm giờ",
+  "context": "",
+  "ex": [
+   {
+    "src": "Tuần này tui cày OT tới mười giờ đêm.",
+    "ref": {
+     "zh": "这周我加班到晚上十点。"
+    }
+   },
+   {
+    "src": "Làm OT nhiều vậy có được trả thêm không?",
+    "ref": {
+     "zh": "加这么多班有加班费吗？"
+    }
+   },
+   {
+    "src": "Nó đi tăng ca OT để kiếm thêm tiền.",
+    "ref": {
+     "zh": "他加班多挣点钱。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-chay-kpi",
+  "src": "vi",
+  "forms": [
+   "chạy kpi",
+   "đủ kpi",
+   "kpi"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "冲业绩",
+   "en": "hitting KPIs"
+  },
+  "plain": "cố đạt chỉ tiêu",
+  "context": "",
+  "ex": [
+   {
+    "src": "Cuối quý phòng sale chạy KPI muốn xỉu.",
+    "ref": {
+     "zh": "季度末销售部冲业绩冲得要晕了。"
+    }
+   },
+   {
+    "src": "Tháng này chưa đủ KPI nên bị trừ thưởng.",
+    "ref": {
+     "zh": "这个月没完成指标，奖金被扣了。"
+    }
+   },
+   {
+    "src": "KPI năm nay cao quá, sao mà đạt nổi.",
+    "ref": {
+     "zh": "今年的KPI太高了，怎么完成得了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "meeting targets"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-layoff",
+  "src": "vi",
+  "forms": [
+   "layoff",
+   "bị layoff",
+   "lay off"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "裁员",
+   "en": "layoff"
+  },
+  "plain": "sa thải, cắt giảm nhân sự",
+  "context": "",
+  "ex": [
+   {
+    "src": "Công ty tui mới layoff ba chục người.",
+    "ref": {
+     "zh": "我们公司刚裁了三十个人。"
+    }
+   },
+   {
+    "src": "Ổng bị layoff hồi đầu năm, giờ đang tìm việc.",
+    "ref": {
+     "zh": "他年初被裁了，现在在找工作。"
+    }
+   },
+   {
+    "src": "Dạo này ngành công nghệ layoff nhiều quá.",
+    "ref": {
+     "zh": "最近科技行业裁员很多。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "laid off"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-lam-remote",
+  "src": "vi",
+  "forms": [
+   "làm remote",
+   "làm việc remote",
+   "wfh"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "远程办公",
+   "en": "work remotely"
+  },
+  "plain": "làm việc từ xa",
+  "context": "",
+  "ex": [
+   {
+    "src": "Công ty cho làm remote hai ngày một tuần.",
+    "ref": {
+     "zh": "公司一周允许两天远程办公。"
+    }
+   },
+   {
+    "src": "Từ hồi WFH tui ít ra khỏi nhà hẳn.",
+    "ref": {
+     "zh": "自从居家办公我就很少出门了。"
+    }
+   },
+   {
+    "src": "Làm việc remote sướng mà cũng dễ lười.",
+    "ref": {
+     "zh": "远程办公很爽，但也容易偷懒。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "WFH"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-fresher",
+  "src": "vi",
+  "forms": [
+   "fresher",
+   "intern"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "职场新人",
+   "en": "junior"
+  },
+  "plain": "nhân viên mới ra trường",
+  "context": "",
+  "ex": [
+   {
+    "src": "Công ty đang tuyển fresher lập trình.",
+    "ref": {
+     "zh": "公司在招应届程序员。"
+    }
+   },
+   {
+    "src": "Hồi còn làm intern tui bị sai vặt suốt.",
+    "ref": {
+     "zh": "我当实习生的时候老被使唤跑腿。"
+    }
+   },
+   {
+    "src": "Fresher mà lương vậy là được rồi.",
+    "ref": {
+     "zh": "新人能拿这个工资已经不错了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "entry-level hire"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-onboard",
+  "src": "vi",
+  "forms": [
+   "onboard",
+   "ngày onboard"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "入职",
+   "en": "start the job"
+  },
+  "plain": "bắt đầu đi làm",
+  "context": "",
+  "ex": [
+   {
+    "src": "Thứ hai tuần sau em onboard công ty mới.",
+    "ref": {
+     "zh": "下周一我去新公司入职。"
+    }
+   },
+   {
+    "src": "Ngày onboard được phát laptop với áo công ty.",
+    "ref": {
+     "zh": "入职那天发了电脑和公司T恤。"
+    }
+   },
+   {
+    "src": "Bạn onboard chưa mà hỏi chuyện lương thưởng?",
+    "ref": {
+     "zh": "你都还没入职就问工资奖金？"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "onboard"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-burnout",
+  "src": "vi",
+  "forms": [
+   "burnout",
+   "bị burnout",
+   "kiệt sức vì công việc"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "职业倦怠",
+   "en": "burnout"
+  },
+  "plain": "mệt mỏi chán việc",
+  "context": "",
+  "ex": [
+   {
+    "src": "Làm liên tục ba tháng không nghỉ, tui bị burnout luôn.",
+    "ref": {
+     "zh": "连续干三个月没休息，我彻底倦怠了。"
+    }
+   },
+   {
+    "src": "Dấu hiệu burnout là sáng nào cũng không muốn đi làm.",
+    "ref": {
+     "zh": "倦怠的表现就是每天早上都不想上班。"
+    }
+   },
+   {
+    "src": "Nghỉ phép đi, đừng để kiệt sức vì công việc.",
+    "ref": {
+     "zh": "去休个假吧，别被工作累垮了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "burned out"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-nghe-tay-trai",
+  "src": "vi",
+  "forms": [
+   "nghề tay trái",
+   "làm thêm nghề tay trái",
+   "side hustle"
+  ],
+  "cat": "职场",
+  "tr": {
+   "zh": "副业",
+   "en": "side hustle"
+  },
+  "plain": "công việc làm thêm",
+  "context": "",
+  "ex": [
+   {
+    "src": "Nghề tay trái của chị ấy là bán bánh online.",
+    "ref": {
+     "zh": "她的副业是在网上卖蛋糕。"
+    }
+   },
+   {
+    "src": "Giờ ai cũng có side hustle để kiếm thêm.",
+    "ref": {
+     "zh": "现在人人都搞副业多挣点。"
+    }
+   },
+   {
+    "src": "Nghề tay trái kiếm còn nhiều hơn lương chính.",
+    "ref": {
+     "zh": "副业挣的比主业工资还多。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "side job"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-lam-affiliate",
+  "src": "vi",
+  "forms": [
+   "làm affiliate",
+   "tiếp thị liên kết"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "做带货分佣",
+   "en": "affiliate marketing"
+  },
+  "plain": "bán hàng ăn hoa hồng qua link",
+  "context": "",
+  "ex": [
+   {
+    "src": "Dạo này sinh viên đua nhau làm affiliate trên TikTok.",
+    "ref": {
+     "zh": "最近大学生扎堆在抖音做分销带货。"
+    }
+   },
+   {
+    "src": "Làm affiliate một tháng được mấy triệu tiền hoa hồng.",
+    "ref": {
+     "zh": "做分佣带货一个月能拿几百万盾佣金。"
+    }
+   },
+   {
+    "src": "Bài review này là tiếp thị liên kết đó, coi chừng.",
+    "ref": {
+     "zh": "这篇测评是带佣金链接的，小心点。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-koc",
+  "src": "vi",
+  "forms": [
+   "koc",
+   "kol"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "网红达人",
+   "en": "influencer"
+  },
+  "plain": "người có ảnh hưởng trên mạng",
+  "context": "",
+  "ex": [
+   {
+    "src": "Shop thuê mấy bạn KOC quay video review.",
+    "ref": {
+     "zh": "店铺请了几个素人达人拍测评视频。"
+    }
+   },
+   {
+    "src": "KOL đó đăng một bài là cháy hàng.",
+    "ref": {
+     "zh": "那个大V发一条就卖断货。"
+    }
+   },
+   {
+    "src": "Giờ làm KOC cũng kiếm được kha khá.",
+    "ref": {
+     "zh": "现在做带货素人也挣得不少。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "KOL"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-chay-ads",
+  "src": "vi",
+  "forms": [
+   "chạy ads",
+   "chạy quảng cáo"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "投广告",
+   "en": "run ads"
+  },
+  "plain": "trả tiền quảng cáo trên mạng",
+  "context": "",
+  "ex": [
+   {
+    "src": "Shop mới mở phải chạy ads mới có đơn.",
+    "ref": {
+     "zh": "新开的店得投广告才有单。"
+    }
+   },
+   {
+    "src": "Tháng này chạy quảng cáo Facebook tốn mười triệu.",
+    "ref": {
+     "zh": "这个月脸书投广告花了一千万盾。"
+    }
+   },
+   {
+    "src": "Chạy ads mà không ra đơn thì lỗ nặng.",
+    "ref": {
+     "zh": "投了广告不出单就亏大了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "run paid ads"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-len-don",
+  "src": "vi",
+  "forms": [
+   "lên đơn"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "下单",
+   "en": "place an order"
+  },
+  "plain": "đặt hàng",
+  "context": "",
+  "ex": [
+   {
+    "src": "Chị lên đơn giúp em hai cái áo size M nha.",
+    "ref": {
+     "zh": "姐帮我下两件M码的衣服。"
+    }
+   },
+   {
+    "src": "Khách vừa lên đơn mà giờ đòi hủy.",
+    "ref": {
+     "zh": "客人刚下单现在又要取消。"
+    }
+   },
+   {
+    "src": "Tối nay em lên đơn rồi mai shop gửi liền.",
+    "ref": {
+     "zh": "你今晚下单，明天店里马上发货。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-bom-hang",
+  "src": "vi",
+  "forms": [
+   "bom hàng",
+   "boom hàng"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "恶意弃单",
+   "en": "refuse delivery"
+  },
+  "plain": "đặt hàng rồi không nhận",
+  "context": "",
+  "ex": [
+   {
+    "src": "Khách bom hàng làm shop lỗ tiền ship.",
+    "ref": {
+     "zh": "客人拒收货，店家白亏了运费。"
+    }
+   },
+   {
+    "src": "Đặt rồi thì nhận đi, đừng bom hàng người ta.",
+    "ref": {
+     "zh": "下了单就收货，别坑人家拒收。"
+    }
+   },
+   {
+    "src": "Tháng này bị boom hàng mười mấy đơn.",
+    "ref": {
+     "zh": "这个月被拒收了十几单。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "bail on a COD order"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-bo-gio",
+  "src": "vi",
+  "forms": [
+   "bỏ giỏ",
+   "thêm vào giỏ"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "加购物车",
+   "en": "add to cart"
+  },
+  "plain": "cho vào giỏ hàng",
+  "context": "",
+  "ex": [
+   {
+    "src": "Thấy rẻ là bỏ giỏ liền, chưa chắc mua.",
+    "ref": {
+     "zh": "一看便宜就先加购物车，不一定买。"
+    }
+   },
+   {
+    "src": "Mọi người bỏ giỏ trước, tối nay có mã giảm giá.",
+    "ref": {
+     "zh": "大家先加购，今晚有优惠券。"
+    }
+   },
+   {
+    "src": "Giỏ hàng của tui bỏ giỏ cả trăm món.",
+    "ref": {
+     "zh": "我购物车里加了上百件东西。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-hang-order",
+  "src": "vi",
+  "forms": [
+   "hàng order",
+   "đồ order"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "代购货",
+   "en": "made-to-order import"
+  },
+  "plain": "hàng đặt mua từ nước ngoài",
+  "context": "",
+  "ex": [
+   {
+    "src": "Hàng order từ Quảng Châu phải đợi mười ngày.",
+    "ref": {
+     "zh": "广州代购的货要等十天。"
+    }
+   },
+   {
+    "src": "Đồ order nên không có sẵn đâu chị.",
+    "ref": {
+     "zh": "是订货的，没现货哦姐。"
+    }
+   },
+   {
+    "src": "Shop này chuyên hàng order Taobao.",
+    "ref": {
+     "zh": "这家店专做淘宝代购。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "pre-order goods"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-hang-rep",
+  "src": "vi",
+  "forms": [
+   "hàng rep",
+   "rep 1:1",
+   "hàng fake"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "高仿货",
+   "en": "replica"
+  },
+  "plain": "hàng nhái",
+  "context": "",
+  "ex": [
+   {
+    "src": "Túi này là hàng rep 1:1 thôi, không phải auth.",
+    "ref": {
+     "zh": "这包只是一比一高仿，不是正品。"
+    }
+   },
+   {
+    "src": "Mua hàng fake thì đừng mong bền.",
+    "ref": {
+     "zh": "买假货就别指望耐用。"
+    }
+   },
+   {
+    "src": "Nhìn hàng rep giờ giống y chang hàng thật.",
+    "ref": {
+     "zh": "现在的高仿看起来跟真的一模一样。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "knockoff"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-pass-do",
+  "src": "vi",
+  "forms": [
+   "pass đồ",
+   "pass lại"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "转卖二手",
+   "en": "sell secondhand"
+  },
+  "plain": "bán lại đồ cũ",
+  "context": "",
+  "ex": [
+   {
+    "src": "Tui pass lại cái máy ảnh, ai cần thì ib.",
+    "ref": {
+     "zh": "我出个相机，谁要私信我。"
+    }
+   },
+   {
+    "src": "Mấy món mặc một lần là chị pass đồ hết.",
+    "ref": {
+     "zh": "穿过一次的衣服她全转卖了。"
+    }
+   },
+   {
+    "src": "Pass lại giá rẻ cho bạn bè trước.",
+    "ref": {
+     "zh": "先便宜转给朋友。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "pass on"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-do-si",
+  "src": "vi",
+  "forms": [
+   "đồ si",
+   "hàng si",
+   "săn đồ si"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "二手古着",
+   "en": "thrifted clothes"
+  },
+  "plain": "quần áo cũ nhập khẩu",
+  "context": "",
+  "ex": [
+   {
+    "src": "Cái áo khoác này tui săn đồ si có năm chục nghìn.",
+    "ref": {
+     "zh": "这件外套是我淘二手淘来的，才五万盾。"
+    }
+   },
+   {
+    "src": "Giờ giới trẻ mê mặc đồ si lắm.",
+    "ref": {
+     "zh": "现在年轻人很爱穿古着。"
+    }
+   },
+   {
+    "src": "Chợ này bán hàng si rẻ mà đẹp.",
+    "ref": {
+     "zh": "这个市场卖的二手衣便宜又好看。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "secondhand clothes"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-local-brand",
+  "src": "vi",
+  "forms": [
+   "local brand"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "本土品牌",
+   "en": "local brand"
+  },
+  "plain": "thương hiệu trong nước",
+  "context": "",
+  "ex": [
+   {
+    "src": "Áo này của local brand Việt mà chất lắm.",
+    "ref": {
+     "zh": "这件衣服是越南本土品牌的，很有型。"
+    }
+   },
+   {
+    "src": "Bây giờ local brand làm đẹp không thua hàng ngoại.",
+    "ref": {
+     "zh": "现在本土品牌做得不比进口差。"
+    }
+   },
+   {
+    "src": "Ủng hộ local brand đi mọi người.",
+    "ref": {
+     "zh": "大家支持一下国货品牌吧。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-phoi-outfit",
+  "src": "vi",
+  "forms": [
+   "phối outfit",
+   "outfit",
+   "ootd"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "穿搭",
+   "en": "outfit"
+  },
+  "plain": "cách phối quần áo",
+  "context": "",
+  "ex": [
+   {
+    "src": "Hôm nay phối outfit gì đi cà phê đây?",
+    "ref": {
+     "zh": "今天去喝咖啡穿什么好呢？"
+    }
+   },
+   {
+    "src": "Outfit của bà hôm nay xinh ghê.",
+    "ref": {
+     "zh": "你今天的穿搭好好看。"
+    }
+   },
+   {
+    "src": "Cô ấy hay đăng OOTD lên Instagram.",
+    "ref": {
+     "zh": "她经常在Instagram发每日穿搭。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "outfit of the day"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-skincare",
+  "src": "vi",
+  "forms": [
+   "skincare",
+   "routine skincare",
+   "chu trình skincare"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "护肤",
+   "en": "skincare"
+  },
+  "plain": "chăm sóc da",
+  "context": "",
+  "ex": [
+   {
+    "src": "Tối nào tui cũng skincare mười bước.",
+    "ref": {
+     "zh": "我每晚都做十步护肤。"
+    }
+   },
+   {
+    "src": "Chia sẻ routine skincare cho da dầu đi.",
+    "ref": {
+     "zh": "分享一下油皮的护肤流程吧。"
+    }
+   },
+   {
+    "src": "Đắp mặt nạ xong là xong chu trình skincare.",
+    "ref": {
+     "zh": "敷完面膜护肤流程就结束了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "skincare routine"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-lam-nail",
+  "src": "vi",
+  "forms": [
+   "làm nail",
+   "tiệm nail"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "做美甲",
+   "en": "get nails done"
+  },
+  "plain": "sơn sửa móng tay",
+  "context": "",
+  "ex": [
+   {
+    "src": "Chiều nay đi làm nail với tui không?",
+    "ref": {
+     "zh": "下午跟我去做美甲吗？"
+    }
+   },
+   {
+    "src": "Tiệm nail đầu hẻm làm đẹp lắm.",
+    "ref": {
+     "zh": "巷子口那家美甲店做得很漂亮。"
+    }
+   },
+   {
+    "src": "Làm nail kiểu này hết ba trăm nghìn.",
+    "ref": {
+     "zh": "做这种款式的美甲要三十万盾。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "nail salon"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-dao-keo",
+  "src": "vi",
+  "forms": [
+   "đi dao kéo",
+   "đụng dao kéo",
+   "nhờ dao kéo"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "整容",
+   "en": "cosmetic surgery"
+  },
+  "plain": "phẫu thuật thẩm mỹ",
+  "context": "",
+  "ex": [
+   {
+    "src": "Mặt cô ấy là đụng dao kéo rồi đó.",
+    "ref": {
+     "zh": "她的脸是动过刀的。"
+    }
+   },
+   {
+    "src": "Tui sợ đau, không dám đi dao kéo đâu.",
+    "ref": {
+     "zh": "我怕疼，不敢去整容。"
+    }
+   },
+   {
+    "src": "Đẹp tự nhiên chứ không phải nhờ dao kéo.",
+    "ref": {
+     "zh": "是天然美，不是靠整容。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "plastic surgery"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-tiem-filler",
+  "src": "vi",
+  "forms": [
+   "tiêm filler",
+   "chích filler",
+   "filler"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "打玻尿酸",
+   "en": "get filler"
+  },
+  "plain": "tiêm chất làm đầy",
+  "context": "",
+  "ex": [
+   {
+    "src": "Chị ấy mới tiêm filler môi nên còn sưng.",
+    "ref": {
+     "zh": "她刚打了嘴唇玻尿酸，还肿着。"
+    }
+   },
+   {
+    "src": "Tiêm filler ở chỗ không uy tín nguy hiểm lắm.",
+    "ref": {
+     "zh": "在不正规的地方打玻尿酸很危险。"
+    }
+   },
+   {
+    "src": "Mũi này là chích filler chứ đâu phải nâng.",
+    "ref": {
+     "zh": "这鼻子是打的填充，不是垫的。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "fillers"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-gymer",
+  "src": "vi",
+  "forms": [
+   "gymer",
+   "dân gym"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "健身达人",
+   "en": "gym rat"
+  },
+  "plain": "người tập gym nhiều",
+  "context": "",
+  "ex": [
+   {
+    "src": "Anh ấy là gymer chính hiệu, ngày nào cũng tập.",
+    "ref": {
+     "zh": "他是正宗健身狂，天天练。"
+    }
+   },
+   {
+    "src": "Dân gym ăn ức gà quanh năm.",
+    "ref": {
+     "zh": "健身党一年到头吃鸡胸肉。"
+    }
+   },
+   {
+    "src": "Mấy ông gymer cứ chụp hình khoe cơ bụng.",
+    "ref": {
+     "zh": "那些健身男老拍照秀腹肌。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "gym-goer"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-pickleball",
+  "src": "vi",
+  "forms": [
+   "pickleball",
+   "đánh pickleball",
+   "pích cơ bôn"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "匹克球",
+   "en": "pickleball"
+  },
+  "plain": "môn thể thao vợt mới",
+  "context": "",
+  "ex": [
+   {
+    "src": "Dạo này cả xóm rủ nhau đánh pickleball.",
+    "ref": {
+     "zh": "最近整条街的人都约着打匹克球。"
+    }
+   },
+   {
+    "src": "Sân pickleball gần nhà kín lịch cả tuần.",
+    "ref": {
+     "zh": "家附近的匹克球场整周都订满了。"
+    }
+   },
+   {
+    "src": "Tui mới mua vợt pickleball, cuối tuần chơi không?",
+    "ref": {
+     "zh": "我刚买了匹克球拍，周末打吗？"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-eat-clean",
+  "src": "vi",
+  "forms": [
+   "eat clean",
+   "ăn clean",
+   "ăn healthy"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "健康饮食",
+   "en": "eat clean"
+  },
+  "plain": "ăn uống lành mạnh",
+  "context": "",
+  "ex": [
+   {
+    "src": "Tháng này tui eat clean để giảm cân.",
+    "ref": {
+     "zh": "这个月我吃健康餐减肥。"
+    }
+   },
+   {
+    "src": "Ăn clean mà tối nào cũng trà sữa thì thua.",
+    "ref": {
+     "zh": "说是吃清淡，每晚还喝奶茶，那没用。"
+    }
+   },
+   {
+    "src": "Cô ấy ăn healthy mấy năm nay rồi.",
+    "ref": {
+     "zh": "她吃健康饮食好几年了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "eat healthy"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-nhin-an-gian-doan",
+  "src": "vi",
+  "forms": [
+   "nhịn ăn gián đoạn"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "间歇性断食",
+   "en": "intermittent fasting"
+  },
+  "plain": "ăn theo giờ, nhịn các giờ còn lại",
+  "context": "",
+  "ex": [
+   {
+    "src": "Tui đang nhịn ăn gián đoạn, chỉ ăn từ trưa tới sáu giờ.",
+    "ref": {
+     "zh": "我在间歇性断食，只在中午到六点吃饭。"
+    }
+   },
+   {
+    "src": "Nhịn ăn gián đoạn có giúp giảm cân thật không?",
+    "ref": {
+     "zh": "间歇性断食真能减肥吗？"
+    }
+   },
+   {
+    "src": "Bác sĩ nói đừng nhịn ăn gián đoạn khi đau bao tử.",
+    "ref": {
+     "zh": "医生说胃疼的时候别搞间歇断食。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-song-cham",
+  "src": "vi",
+  "forms": [
+   "sống chậm"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "慢生活",
+   "en": "slow living"
+  },
+  "plain": "sống thong thả",
+  "context": "",
+  "ex": [
+   {
+    "src": "Về Đà Lạt sống chậm một thời gian cho khỏe.",
+    "ref": {
+     "zh": "去大叻过一阵慢生活，养养身体。"
+    }
+   },
+   {
+    "src": "Tuổi này tui chỉ muốn sống chậm thôi.",
+    "ref": {
+     "zh": "到这个年纪我只想慢慢过日子。"
+    }
+   },
+   {
+    "src": "Mấy quán cà phê sống chậm đang hot lắm.",
+    "ref": {
+     "zh": "那些慢生活咖啡馆现在很火。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "live slowly"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-song-xanh",
+  "src": "vi",
+  "forms": [
+   "sống xanh",
+   "lối sống xanh"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "环保生活",
+   "en": "eco-friendly living"
+  },
+  "plain": "sống bảo vệ môi trường",
+  "context": "",
+  "ex": [
+   {
+    "src": "Mang bình nước riêng là sống xanh đó.",
+    "ref": {
+     "zh": "自带水杯就是环保生活。"
+    }
+   },
+   {
+    "src": "Trường dạy tụi nhỏ lối sống xanh.",
+    "ref": {
+     "zh": "学校教孩子们绿色生活。"
+    }
+   },
+   {
+    "src": "Sống xanh mà vẫn dùng ống hút nhựa là sao?",
+    "ref": {
+     "zh": "说要环保却还用塑料吸管是怎么回事？"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "green living"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-song-toi-gian",
+  "src": "vi",
+  "forms": [
+   "sống tối giản",
+   "lối sống tối giản"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "极简生活",
+   "en": "minimalist living"
+  },
+  "plain": "sống ít đồ",
+  "context": "",
+  "ex": [
+   {
+    "src": "Từ khi sống tối giản, nhà tui gọn hẳn.",
+    "ref": {
+     "zh": "自从过极简生活，我家清爽多了。"
+    }
+   },
+   {
+    "src": "Sống tối giản không có nghĩa là keo kiệt.",
+    "ref": {
+     "zh": "极简生活不等于抠门。"
+    }
+   },
+   {
+    "src": "Cô ấy theo lối sống tối giản, chỉ có mười bộ đồ.",
+    "ref": {
+     "zh": "她崇尚极简，只有十套衣服。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "minimalism"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-staycation",
+  "src": "vi",
+  "forms": [
+   "staycation",
+   "glamping"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "近郊度假",
+   "en": "staycation"
+  },
+  "plain": "nghỉ dưỡng gần nhà",
+  "context": "",
+  "ex": [
+   {
+    "src": "Cuối tuần này nhà tui đi staycation ở khách sạn trong thành phố.",
+    "ref": {
+     "zh": "这周末我们家在市内酒店度个假。"
+    }
+   },
+   {
+    "src": "Glamping ở Đà Lạt view đẹp mà đắt quá.",
+    "ref": {
+     "zh": "大叻的豪华露营风景好但是太贵了。"
+    }
+   },
+   {
+    "src": "Không đi xa được thì staycation cũng vui.",
+    "ref": {
+     "zh": "去不了远方，近郊度假也挺好。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "glamping"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-di-phuot",
+  "src": "vi",
+  "forms": [
+   "đi phượt",
+   "dân phượt",
+   "phượt thủ"
+  ],
+  "cat": "出行支付",
+  "tr": {
+   "zh": "骑行穷游",
+   "en": "road trip"
+  },
+  "plain": "đi du lịch bụi bằng xe máy",
+  "context": "",
+  "ex": [
+   {
+    "src": "Hè này tụi tui đi phượt Hà Giang.",
+    "ref": {
+     "zh": "今年夏天我们骑摩托去河江。"
+    }
+   },
+   {
+    "src": "Dân phượt hay chạy đèo vào mùa hoa tam giác mạch.",
+    "ref": {
+     "zh": "穷游党喜欢在荞麦花季跑山路。"
+    }
+   },
+   {
+    "src": "Ổng là phượt thủ, đi gần hết Việt Nam rồi.",
+    "ref": {
+     "zh": "他是资深骑行驴友，越南差不多跑遍了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "backpacking trip"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-food-tour",
+  "src": "vi",
+  "forms": [
+   "food tour",
+   "đi food tour"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "zh": "美食之旅",
+   "en": "food tour"
+  },
+  "plain": "đi ăn nhiều quán",
+  "context": "",
+  "ex": [
+   {
+    "src": "Ra Hà Nội nhớ đi food tour phố cổ nha.",
+    "ref": {
+     "zh": "去河内记得在老城区来个美食之旅。"
+    }
+   },
+   {
+    "src": "Tối nay tụi mình food tour quận năm đi.",
+    "ref": {
+     "zh": "今晚咱们去第五郡扫街吃吧。"
+    }
+   },
+   {
+    "src": "Đi food tour một buổi mà no tới sáng.",
+    "ref": {
+     "zh": "扫街吃一晚上，撑到第二天早上。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-an-sap",
+  "src": "vi",
+  "forms": [
+   "ăn sập"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "zh": "吃遍",
+   "en": "eat everything"
+  },
+  "plain": "ăn hết mọi món",
+  "context": "",
+  "ex": [
+   {
+    "src": "Hẹn cuối tuần ăn sập Sài Gòn luôn.",
+    "ref": {
+     "zh": "约好周末吃遍西贡。"
+    }
+   },
+   {
+    "src": "Tui ăn sập cái chợ đêm này rồi.",
+    "ref": {
+     "zh": "这个夜市我已经吃了个遍。"
+    }
+   },
+   {
+    "src": "Đi Thái một tuần mà ăn sập luôn đồ ăn đường phố.",
+    "ref": {
+     "zh": "去泰国一周把街头小吃都吃遍了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "eat your way through"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-quan-ruot",
+  "src": "vi",
+  "forms": [
+   "quán ruột"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "zh": "常去的店",
+   "en": "go-to place"
+  },
+  "plain": "quán quen hay tới",
+  "context": "",
+  "ex": [
+   {
+    "src": "Đây là quán ruột của tui, tuần nào cũng ghé.",
+    "ref": {
+     "zh": "这是我的老据点，每周都来。"
+    }
+   },
+   {
+    "src": "Cái quán ruột bán phở của ổng đóng cửa rồi.",
+    "ref": {
+     "zh": "他常去的那家粉店关门了。"
+    }
+   },
+   {
+    "src": "Có quán ruột nào ngon giới thiệu tui với.",
+    "ref": {
+     "zh": "你有什么常去的好店给我推荐一下。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "favorite spot"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-mukbang",
+  "src": "vi",
+  "forms": [
+   "mukbang",
+   "mấc băng"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "zh": "吃播",
+   "en": "mukbang"
+  },
+  "plain": "quay clip ăn uống",
+  "context": "",
+  "ex": [
+   {
+    "src": "Nó coi mukbang mỗi tối trước khi ngủ.",
+    "ref": {
+     "zh": "他每晚睡前看吃播。"
+    }
+   },
+   {
+    "src": "Kênh mukbang đó ăn một lần mười tô mì.",
+    "ref": {
+     "zh": "那个吃播频道一次吃十碗面。"
+    }
+   },
+   {
+    "src": "Coi mukbang xong là đói bụng liền.",
+    "ref": {
+     "zh": "看完吃播马上就饿了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "eating show"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-ca-phe-bet",
+  "src": "vi",
+  "forms": [
+   "cà phê bệt",
+   "cafe bệt"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "zh": "席地咖啡",
+   "en": "sidewalk coffee"
+  },
+  "plain": "uống cà phê ngồi bệt vỉa hè",
+  "context": "",
+  "ex": [
+   {
+    "src": "Tối nào bọn sinh viên cũng ra nhà thờ Đức Bà ngồi cà phê bệt.",
+    "ref": {
+     "zh": "学生们每晚都去红教堂坐地上喝咖啡。"
+    }
+   },
+   {
+    "src": "Cafe bệt rẻ mà vui.",
+    "ref": {
+     "zh": "路边席地咖啡便宜又好玩。"
+    }
+   },
+   {
+    "src": "Ra Sài Gòn mà chưa uống cà phê bệt là chưa tới.",
+    "ref": {
+     "zh": "来西贡没喝过路边咖啡等于没来。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-tra-chanh-chem-gio",
+  "src": "vi",
+  "forms": [
+   "trà chanh chém gió"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "zh": "柠檬茶闲聊",
+   "en": "chill over lemon tea"
+  },
+  "plain": "uống trà chanh tán chuyện",
+  "context": "",
+  "ex": [
+   {
+    "src": "Chiều nay đi trà chanh chém gió không?",
+    "ref": {
+     "zh": "今天下午去喝柠檬茶唠嗑吗？"
+    }
+   },
+   {
+    "src": "Tụi nó ngồi trà chanh chém gió tới tận khuya.",
+    "ref": {
+     "zh": "他们喝柠檬茶聊到半夜。"
+    }
+   },
+   {
+    "src": "Hồi sinh viên tối nào cũng trà chanh chém gió.",
+    "ref": {
+     "zh": "上大学的时候每晚都喝柠檬茶侃大山。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-chem-gio",
+  "src": "vi",
+  "forms": [
+   "chém gió"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "吹牛侃大山",
+   "en": "shoot the breeze"
+  },
+  "plain": "nói chuyện phiếm, nói phét",
+  "context": "",
+  "ex": [
+   {
+    "src": "Thôi đừng chém gió nữa, làm đi.",
+    "ref": {
+     "zh": "别吹了，干活吧。"
+    }
+   },
+   {
+    "src": "Ổng chém gió hay lắm mà làm thì không ra gì.",
+    "ref": {
+     "zh": "他吹得天花乱坠，干起来一塌糊涂。"
+    }
+   },
+   {
+    "src": "Tụi mình ngồi chém gió cả buổi chiều.",
+    "ref": {
+     "zh": "我们坐着闲扯了一下午。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "brag"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-tra-mang-cau",
+  "src": "vi",
+  "forms": [
+   "trà mãng cầu"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "zh": "刺果番荔枝茶",
+   "en": "soursop tea"
+  },
+  "plain": "trà pha với mãng cầu xiêm",
+  "context": "",
+  "ex": [
+   {
+    "src": "Ly trà mãng cầu này mát ghê.",
+    "ref": {
+     "zh": "这杯番荔枝茶好清爽。"
+    }
+   },
+   {
+    "src": "Đầu hẻm mới mở quán trà mãng cầu.",
+    "ref": {
+     "zh": "巷口新开了一家番荔枝茶店。"
+    }
+   },
+   {
+    "src": "Mùa hè này đâu đâu cũng bán trà mãng cầu.",
+    "ref": {
+     "zh": "今年夏天到处都在卖番荔枝茶。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-banh-trang-tron",
+  "src": "vi",
+  "forms": [
+   "bánh tráng trộn",
+   "bánh tráng nướng"
+  ],
+  "cat": "饮食",
+  "tr": {
+   "zh": "拌米纸",
+   "en": "mixed rice paper salad"
+  },
+  "plain": "món bánh tráng ăn vặt",
+  "context": "",
+  "ex": [
+   {
+    "src": "Tan học tụi nhỏ xếp hàng mua bánh tráng trộn.",
+    "ref": {
+     "zh": "放学孩子们排队买拌米纸。"
+    }
+   },
+   {
+    "src": "Bánh tráng nướng Đà Lạt ăn ngon lắm.",
+    "ref": {
+     "zh": "大叻的烤米纸很好吃。"
+    }
+   },
+   {
+    "src": "Cho em một bịch bánh tráng trộn ít cay.",
+    "ref": {
+     "zh": "给我一袋少辣的拌米纸。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "grilled rice paper"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-shopeefood",
+  "src": "vi",
+  "forms": [
+   "shopeefood",
+   "grabfood",
+   "be food"
+  ],
+  "cat": "平台品牌",
+  "tr": {
+   "zh": "外卖平台",
+   "en": "food delivery app"
+  },
+  "plain": "ứng dụng đặt đồ ăn",
+  "context": "",
+  "ex": [
+   {
+    "src": "Lười nấu quá, đặt ShopeeFood đi.",
+    "ref": {
+     "zh": "懒得做饭，点个外卖吧。"
+    }
+   },
+   {
+    "src": "GrabFood đang giảm giá năm chục phần trăm.",
+    "ref": {
+     "zh": "GrabFood在打五折。"
+    }
+   },
+   {
+    "src": "Đặt be food cho nhanh, quán này có trên đó.",
+    "ref": {
+     "zh": "用be点外卖快，这家店上面有。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-zalopay",
+  "src": "vi",
+  "forms": [
+   "zalopay",
+   "vnpay",
+   "viettel money"
+  ],
+  "cat": "平台品牌",
+  "tr": {
+   "zh": "电子钱包",
+   "en": "e-wallet"
+  },
+  "plain": "ví điện tử thanh toán",
+  "context": "",
+  "ex": [
+   {
+    "src": "Anh trả bằng ZaloPay được không?",
+    "ref": {
+     "zh": "我用ZaloPay付可以吗？"
+    }
+   },
+   {
+    "src": "Quét mã VNPay là xong, khỏi tiền mặt.",
+    "ref": {
+     "zh": "扫VNPay码就行，不用现金。"
+    }
+   },
+   {
+    "src": "Nạp tiền điện thoại qua Viettel Money có khuyến mãi.",
+    "ref": {
+     "zh": "用Viettel Money充话费有优惠。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "mobile wallet"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-lazada-tiki",
+  "src": "vi",
+  "forms": [
+   "lazada",
+   "tiki",
+   "temu"
+  ],
+  "cat": "平台品牌",
+  "tr": {
+   "zh": "电商平台",
+   "en": "online marketplace"
+  },
+  "plain": "trang mua sắm trên mạng",
+  "context": "",
+  "ex": [
+   {
+    "src": "Món này trên Lazada rẻ hơn ngoài tiệm.",
+    "ref": {
+     "zh": "这东西在Lazada上比店里便宜。"
+    }
+   },
+   {
+    "src": "Tui hay mua sách trên Tiki.",
+    "ref": {
+     "zh": "我常在Tiki上买书。"
+    }
+   },
+   {
+    "src": "Temu bán rẻ nhưng giao lâu lắm.",
+    "ref": {
+     "zh": "Temu卖得便宜但送货很慢。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-capcut",
+  "src": "vi",
+  "forms": [
+   "capcut",
+   "canva"
+  ],
+  "cat": "平台品牌",
+  "tr": {
+   "zh": "剪映",
+   "en": "CapCut"
+  },
+  "plain": "ứng dụng chỉnh video",
+  "context": "",
+  "ex": [
+   {
+    "src": "Video này tui cắt bằng CapCut trên điện thoại.",
+    "ref": {
+     "zh": "这个视频我是用手机剪映剪的。"
+    }
+   },
+   {
+    "src": "Làm slide bằng Canva cho nhanh.",
+    "ref": {
+     "zh": "用Canva做幻灯片快一点。"
+    }
+   },
+   {
+    "src": "CapCut có sẵn mẫu, ghép ảnh vô là xong.",
+    "ref": {
+     "zh": "剪映有现成模板，把照片放进去就好了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-threads",
+  "src": "vi",
+  "forms": [
+   "threads",
+   "lướt threads"
+  ],
+  "cat": "平台品牌",
+  "tr": {
+   "zh": "Threads",
+   "en": "Threads"
+  },
+  "plain": "ứng dụng mạng xã hội của Meta",
+  "context": "",
+  "ex": [
+   {
+    "src": "Dạo này tui lướt Threads nhiều hơn Facebook.",
+    "ref": {
+     "zh": "最近我刷Threads比脸书多。"
+    }
+   },
+   {
+    "src": "Bài đăng đó đang viral trên Threads.",
+    "ref": {
+     "zh": "那条帖子在Threads上火了。"
+    }
+   },
+   {
+    "src": "Bà có tài khoản Threads chưa?",
+    "ref": {
+     "zh": "你有Threads账号了吗？"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-vneid",
+  "src": "vi",
+  "forms": [
+   "vneid",
+   "định danh điện tử",
+   "định danh mức 2"
+  ],
+  "cat": "出行支付",
+  "tr": {
+   "zh": "越南电子身份证",
+   "en": "VNeID"
+  },
+  "plain": "tài khoản định danh của nhà nước",
+  "context": "",
+  "ex": [
+   {
+    "src": "Làm định danh mức 2 xong là đi máy bay khỏi cầm căn cước.",
+    "ref": {
+     "zh": "办好二级电子身份认证，坐飞机就不用带身份证了。"
+    }
+   },
+   {
+    "src": "Mở VNeID ra đưa công an xem là được.",
+    "ref": {
+     "zh": "打开VNeID给警察看就行。"
+    }
+   },
+   {
+    "src": "Ông bà già không biết làm định danh điện tử.",
+    "ref": {
+     "zh": "老人家不会弄电子身份认证。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "e-ID"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-cccd-gan-chip",
+  "src": "vi",
+  "forms": [
+   "căn cước gắn chip",
+   "cccd gắn chip",
+   "cccd"
+  ],
+  "cat": "出行支付",
+  "tr": {
+   "zh": "芯片身份证",
+   "en": "chip ID card"
+  },
+  "plain": "thẻ căn cước mới",
+  "context": "",
+  "ex": [
+   {
+    "src": "Mai tui đi làm căn cước gắn chip.",
+    "ref": {
+     "zh": "明天我去办芯片身份证。"
+    }
+   },
+   {
+    "src": "Mở tài khoản ngân hàng phải có CCCD.",
+    "ref": {
+     "zh": "开银行账户要有公民身份证。"
+    }
+   },
+   {
+    "src": "CCCD gắn chip quét một cái là ra hết thông tin.",
+    "ref": {
+     "zh": "芯片身份证一刷所有信息都出来了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "citizen ID"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-phat-nguoi",
+  "src": "vi",
+  "forms": [
+   "phạt nguội",
+   "bị phạt nguội"
+  ],
+  "cat": "出行支付",
+  "tr": {
+   "zh": "电子眼罚单",
+   "en": "camera traffic fine"
+  },
+  "plain": "bị phạt qua camera",
+  "context": "",
+  "ex": [
+   {
+    "src": "Tháng trước tui bị phạt nguội vì vượt đèn đỏ.",
+    "ref": {
+     "zh": "上个月我闯红灯被电子眼拍了罚款。"
+    }
+   },
+   {
+    "src": "Bán xe nhớ tra phạt nguội trước.",
+    "ref": {
+     "zh": "卖车前记得先查有没有违章罚单。"
+    }
+   },
+   {
+    "src": "Có camera đó, chạy ẩu là phạt nguội liền.",
+    "ref": {
+     "zh": "那里有摄像头，乱开马上就收罚单。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "traffic camera ticket"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-thoi-nong-do-con",
+  "src": "vi",
+  "forms": [
+   "thổi nồng độ cồn",
+   "đo nồng độ cồn"
+  ],
+  "cat": "出行支付",
+  "tr": {
+   "zh": "查酒驾",
+   "en": "breathalyzer test"
+  },
+  "plain": "kiểm tra người lái có uống rượu",
+  "context": "",
+  "ex": [
+   {
+    "src": "Đêm qua bị chặn lại thổi nồng độ cồn.",
+    "ref": {
+     "zh": "昨晚被拦下来吹酒精测试。"
+    }
+   },
+   {
+    "src": "Uống bia rồi thì gọi Grab, đừng để bị đo nồng độ cồn.",
+    "ref": {
+     "zh": "喝了啤酒就叫车，别被查酒驾。"
+    }
+   },
+   {
+    "src": "Giờ thổi nồng độ cồn gắt lắm, một ly cũng bị phạt.",
+    "ref": {
+     "zh": "现在查酒驾很严，喝一杯也罚。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "DUI check"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-sim-rac",
+  "src": "vi",
+  "forms": [
+   "sim rác"
+  ],
+  "cat": "出行支付",
+  "tr": {
+   "zh": "垃圾卡",
+   "en": "junk SIM"
+  },
+  "plain": "sim không chính chủ",
+  "context": "",
+  "ex": [
+   {
+    "src": "Mấy cuộc gọi lừa đảo toàn từ sim rác.",
+    "ref": {
+     "zh": "那些诈骗电话全是用黑卡打的。"
+    }
+   },
+   {
+    "src": "Nhà mạng đang khóa hết sim rác.",
+    "ref": {
+     "zh": "运营商在封停所有黑卡。"
+    }
+   },
+   {
+    "src": "Đừng mua sim rác ngoài lề đường.",
+    "ref": {
+     "zh": "别在路边买来路不明的卡。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "burner SIM"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-quet-ma",
+  "src": "vi",
+  "forms": [
+   "quét mã",
+   "quét qr",
+   "quét mã qr"
+  ],
+  "cat": "出行支付",
+  "tr": {
+   "zh": "扫码",
+   "en": "scan the QR code"
+  },
+  "plain": "dùng điện thoại quét mã",
+  "context": "",
+  "ex": [
+   {
+    "src": "Anh quét mã chuyển khoản giúp em.",
+    "ref": {
+     "zh": "你扫码转账给我吧。"
+    }
+   },
+   {
+    "src": "Chợ giờ cũng quét QR được hết.",
+    "ref": {
+     "zh": "现在菜市场也都能扫码。"
+    }
+   },
+   {
+    "src": "Quét mã QR để xem thực đơn.",
+    "ref": {
+     "zh": "扫码看菜单。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "scan to pay"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-app-vay-nong",
+  "src": "vi",
+  "forms": [
+   "app vay nóng",
+   "vay qua app",
+   "tín dụng đen"
+  ],
+  "cat": "出行支付",
+  "tr": {
+   "zh": "网贷高利贷",
+   "en": "predatory loan app"
+  },
+  "plain": "ứng dụng cho vay lãi cao",
+  "context": "",
+  "ex": [
+   {
+    "src": "Đừng dính vô app vay nóng, lãi cắt cổ.",
+    "ref": {
+     "zh": "别碰网贷APP，利息高得吓人。"
+    }
+   },
+   {
+    "src": "Nó vay qua app rồi bị gọi điện đòi nợ suốt.",
+    "ref": {
+     "zh": "他在APP上借了钱，天天被打电话催债。"
+    }
+   },
+   {
+    "src": "Tín dụng đen dọa đăng ảnh lên mạng.",
+    "ref": {
+     "zh": "高利贷威胁要把照片挂到网上。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "loan shark app"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-viec-nhe-luong-cao",
+  "src": "vi",
+  "forms": [
+   "việc nhẹ lương cao"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "钱多事少的活",
+   "en": "easy job big pay"
+  },
+  "plain": "công việc nhàn mà nhiều tiền",
+  "context": "",
+  "ex": [
+   {
+    "src": "Mấy tin tuyển dụng việc nhẹ lương cao toàn lừa đảo.",
+    "ref": {
+     "zh": "那些钱多活少的招聘全是骗局。"
+    }
+   },
+   {
+    "src": "Ai mà chẳng muốn việc nhẹ lương cao.",
+    "ref": {
+     "zh": "谁不想要钱多事少的工作。"
+    }
+   },
+   {
+    "src": "Bị dụ sang Campuchia làm việc nhẹ lương cao.",
+    "ref": {
+     "zh": "被骗去柬埔寨干所谓钱多活少的工作。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "too-good-to-be-true job"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-lua-ga",
+  "src": "vi",
+  "forms": [
+   "lùa gà"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "割韭菜",
+   "en": "scam newbies"
+  },
+  "plain": "lừa người cả tin đầu tư",
+  "context": "^(?!.*(chuồng|nuôi|cho gà ăn)).*lùa gà",
+  "ex": [
+   {
+    "src": "Nhóm đầu tư đó chuyên lùa gà.",
+    "ref": {
+     "zh": "那个投资群专门割韭菜。"
+    }
+   },
+   {
+    "src": "Khóa học làm giàu này là lùa gà thôi.",
+    "ref": {
+     "zh": "这个致富课程就是割韭菜。"
+    }
+   },
+   {
+    "src": "Đừng vô mấy group lùa gà trên Telegram.",
+    "ref": {
+     "zh": "别进Telegram上那些割韭菜的群。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "fleece suckers"
+   ]
+  },
+  "neg": [
+   "Chiều rồi, ra lùa gà vô chuồng đi."
+  ]
+ },
+ {
+  "id": "vi-p2-du-dinh",
+  "src": "vi",
+  "forms": [
+   "đu đỉnh",
+   "đu đỉnh rồi"
+  ],
+  "cat": "出行支付",
+  "tr": {
+   "zh": "高位站岗",
+   "en": "bought at the top"
+  },
+  "plain": "mua lúc giá cao nhất",
+  "context": "",
+  "ex": [
+   {
+    "src": "Tui mua vàng đúng lúc đu đỉnh, giờ lỗ.",
+    "ref": {
+     "zh": "我买黄金正好买在最高点，现在亏了。"
+    }
+   },
+   {
+    "src": "Cổ phiếu đó ai đu đỉnh thì khóc.",
+    "ref": {
+     "zh": "那只股票谁在山顶接盘谁哭。"
+    }
+   },
+   {
+    "src": "Đu đỉnh xong ôm hàng cả năm trời.",
+    "ref": {
+     "zh": "高位接盘后套了一整年。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-ve-bo",
+  "src": "vi",
+  "forms": [
+   "về bờ"
+  ],
+  "cat": "出行支付",
+  "tr": {
+   "zh": "回本",
+   "en": "break even"
+  },
+  "plain": "lấy lại số tiền đã lỗ",
+  "context": "^(?!.*(bơi|thuyền|ghe|tàu|sóng|biển|sông)).*về bờ",
+  "ex": [
+   {
+    "src": "Chờ cổ phiếu tăng để về bờ rồi bán.",
+    "ref": {
+     "zh": "等股票涨回去回本了再卖。"
+    }
+   },
+   {
+    "src": "Bao giờ về bờ là tui nghỉ chơi coin.",
+    "ref": {
+     "zh": "什么时候回本我就不玩币了。"
+    }
+   },
+   {
+    "src": "Lỗ nửa năm cuối cùng cũng về bờ.",
+    "ref": {
+     "zh": "亏了半年终于回本了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "get back to even"
+   ]
+  },
+  "neg": [
+   "Thuyền đánh cá đã về bờ an toàn."
+  ]
+ },
+ {
+  "id": "vi-p2-bat-day",
+  "src": "vi",
+  "forms": [
+   "bắt đáy"
+  ],
+  "cat": "出行支付",
+  "tr": {
+   "zh": "抄底",
+   "en": "buy the dip"
+  },
+  "plain": "mua lúc giá thấp",
+  "context": "",
+  "ex": [
+   {
+    "src": "Giá giảm mạnh, có nên bắt đáy không?",
+    "ref": {
+     "zh": "价格大跌，要不要抄底？"
+    }
+   },
+   {
+    "src": "Bắt đáy kiểu này coi chừng còn đáy nữa.",
+    "ref": {
+     "zh": "这样抄底小心下面还有底。"
+    }
+   },
+   {
+    "src": "Tui bắt đáy được mấy mã ngân hàng.",
+    "ref": {
+     "zh": "我抄底抄到几只银行股。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-viem-mang-tui",
+  "src": "vi",
+  "forms": [
+   "viêm màng túi"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "钱包空空",
+   "en": "broke"
+  },
+  "plain": "hết tiền",
+  "context": "",
+  "ex": [
+   {
+    "src": "Cuối tháng viêm màng túi rồi, không đi chơi được.",
+    "ref": {
+     "zh": "月底了钱包空空，出不去玩了。"
+    }
+   },
+   {
+    "src": "Mua sắm Tết xong là viêm màng túi.",
+    "ref": {
+     "zh": "过年购物完就穷得叮当响。"
+    }
+   },
+   {
+    "src": "Đừng rủ tui, tui đang viêm màng túi.",
+    "ref": {
+     "zh": "别叫我，我正穷着呢。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "flat broke"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-chay-tui",
+  "src": "vi",
+  "forms": [
+   "cháy túi"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "花光钱",
+   "en": "broke"
+  },
+  "plain": "hết sạch tiền",
+  "context": "",
+  "ex": [
+   {
+    "src": "Đi Đà Nẵng ba ngày cháy túi luôn.",
+    "ref": {
+     "zh": "去岘港三天钱全花光了。"
+    }
+   },
+   {
+    "src": "Săn sale mà cháy túi hồi nào không hay.",
+    "ref": {
+     "zh": "抢购着抢购着钱就不知不觉花光了。"
+    }
+   },
+   {
+    "src": "Lương chưa về mà đã cháy túi.",
+    "ref": {
+     "zh": "工资还没到账就已经没钱了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "spent all my money"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-xai-chua",
+  "src": "vi",
+  "forms": [
+   "xài chùa",
+   "dùng chùa"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "白嫖",
+   "en": "freeload"
+  },
+  "plain": "dùng miễn phí của người khác",
+  "context": "",
+  "ex": [
+   {
+    "src": "Nó xài chùa wifi nhà hàng xóm.",
+    "ref": {
+     "zh": "他蹭邻居家的wifi。"
+    }
+   },
+   {
+    "src": "Dùng chùa Netflix của bạn cả năm rồi.",
+    "ref": {
+     "zh": "蹭朋友的Netflix蹭了一年了。"
+    }
+   },
+   {
+    "src": "Đừng xài chùa hoài, góp tiền đi.",
+    "ref": {
+     "zh": "别老白蹭，凑点钱吧。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "use for free"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-chac-keo",
+  "src": "vi",
+  "forms": [
+   "chắc kèo"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "稳了",
+   "en": "a sure thing"
+  },
+  "plain": "chắc chắn",
+  "context": "",
+  "ex": [
+   {
+    "src": "Trận này đội nhà thắng chắc kèo.",
+    "ref": {
+     "zh": "这场主队稳赢。"
+    }
+   },
+   {
+    "src": "Chắc kèo mai tui tới đúng giờ.",
+    "ref": {
+     "zh": "明天我保证准时到。"
+    }
+   },
+   {
+    "src": "Đầu tư vô đó chưa chắc kèo đâu.",
+    "ref": {
+     "zh": "投那里不一定稳。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "guaranteed"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-keo-thom",
+  "src": "vi",
+  "forms": [
+   "kèo thơm"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "好机会",
+   "en": "sweet deal"
+  },
+  "plain": "cơ hội tốt, lời mời hấp dẫn",
+  "context": "",
+  "ex": [
+   {
+    "src": "Kèo thơm vậy mà không đi là tiếc.",
+    "ref": {
+     "zh": "这么好的机会不去太可惜了。"
+    }
+   },
+   {
+    "src": "Có kèo thơm việc làm nè, lương cao lắm.",
+    "ref": {
+     "zh": "有个好的工作机会，工资很高。"
+    }
+   },
+   {
+    "src": "Mua một tặng một là kèo thơm rồi.",
+    "ref": {
+     "zh": "买一送一已经很划算了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "good offer"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-lat-keo",
+  "src": "vi",
+  "forms": [
+   "lật kèo"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "反悔",
+   "en": "flip-flop"
+  },
+  "plain": "thay đổi, không giữ lời",
+  "context": "",
+  "ex": [
+   {
+    "src": "Đã hứa đi rồi giờ lại lật kèo.",
+    "ref": {
+     "zh": "都答应要去了现在又反悔。"
+    }
+   },
+   {
+    "src": "Đội kia lật kèo phút cuối thắng luôn.",
+    "ref": {
+     "zh": "对面最后一分钟逆转赢了。"
+    }
+   },
+   {
+    "src": "Khách lật kèo không mua nữa.",
+    "ref": {
+     "zh": "客人反悔不买了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "go back on a deal"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-gio-cao-su",
+  "src": "vi",
+  "forms": [
+   "giờ cao su",
+   "giờ dây thun"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "不守时",
+   "en": "always late"
+  },
+  "plain": "không đúng giờ",
+  "context": "",
+  "ex": [
+   {
+    "src": "Hẹn bảy giờ mà tám giờ mới tới, đúng giờ cao su.",
+    "ref": {
+     "zh": "约七点八点才到，真是不守时。"
+    }
+   },
+   {
+    "src": "Ổng nổi tiếng giờ dây thun.",
+    "ref": {
+     "zh": "他出了名的爱迟到。"
+    }
+   },
+   {
+    "src": "Bỏ thói giờ cao su đi, ai cũng phải đợi.",
+    "ref": {
+     "zh": "改改迟到的毛病吧，大家都得等你。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "rubber time"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-choi-lon",
+  "src": "vi",
+  "forms": [
+   "chơi lớn"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "玩把大的",
+   "en": "go big"
+  },
+  "plain": "làm việc táo bạo, tốn kém",
+  "context": "",
+  "ex": [
+   {
+    "src": "Sinh nhật vợ ổng chơi lớn mua xe luôn.",
+    "ref": {
+     "zh": "老婆生日他出手阔绰直接买车。"
+    }
+   },
+   {
+    "src": "Lần này chơi lớn bao cả lớp đi Phú Quốc.",
+    "ref": {
+     "zh": "这次玩大了，请全班去富国岛。"
+    }
+   },
+   {
+    "src": "Đừng chơi lớn quá, lỡ lỗ thì sao.",
+    "ref": {
+     "zh": "别玩太大，万一亏了怎么办。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "splash out"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-lam-mau",
+  "src": "vi",
+  "forms": [
+   "làm màu"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "装腔作势",
+   "en": "show off"
+  },
+  "plain": "làm ra vẻ, khoe mẽ",
+  "context": "",
+  "ex": [
+   {
+    "src": "Nó chỉ làm màu thôi chứ chẳng biết gì.",
+    "ref": {
+     "zh": "他就是装样子，啥也不懂。"
+    }
+   },
+   {
+    "src": "Đăng hình làm màu cho người ta thấy.",
+    "ref": {
+     "zh": "发照片摆个样子给别人看。"
+    }
+   },
+   {
+    "src": "Thôi đừng làm màu nữa, nói thật đi.",
+    "ref": {
+     "zh": "别装了，说实话吧。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "put on airs"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-lam-lo",
+  "src": "vi",
+  "forms": [
+   "làm lố"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "太过火",
+   "en": "overdo it"
+  },
+  "plain": "làm quá mức",
+  "context": "",
+  "ex": [
+   {
+    "src": "Trang điểm vậy là làm lố rồi.",
+    "ref": {
+     "zh": "化成这样太过了。"
+    }
+   },
+   {
+    "src": "Đám cưới làm lố quá, tốn cả tỷ.",
+    "ref": {
+     "zh": "婚礼办得太夸张，花了十几亿盾。"
+    }
+   },
+   {
+    "src": "Nó diễn làm lố nên bị chê.",
+    "ref": {
+     "zh": "他演得太浮夸被吐槽了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "over the top"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-gia-tran",
+  "src": "vi",
+  "forms": [
+   "giả trân"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "太假了",
+   "en": "so fake"
+  },
+  "plain": "giả tạo",
+  "context": "",
+  "ex": [
+   {
+    "src": "Cười giả trân thấy ghê.",
+    "ref": {
+     "zh": "假笑看着好尬。"
+    }
+   },
+   {
+    "src": "Clip đó diễn giả trân quá.",
+    "ref": {
+     "zh": "那个视频演得太假了。"
+    }
+   },
+   {
+    "src": "Khen mà giả trân, ai tin nổi.",
+    "ref": {
+     "zh": "夸得这么假，谁信啊。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "phony"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-kho-do",
+  "src": "vi",
+  "forms": [
+   "khó đỡ"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "让人无语",
+   "en": "too much"
+  },
+  "plain": "khó chịu nổi, quá đáng",
+  "context": "",
+  "ex": [
+   {
+    "src": "Câu trả lời của nó khó đỡ thật.",
+    "ref": {
+     "zh": "他的回答真让人接不住。"
+    }
+   },
+   {
+    "src": "Ông này nói chuyện khó đỡ ghê.",
+    "ref": {
+     "zh": "这人说话太让人无语了。"
+    }
+   },
+   {
+    "src": "Pha xử lý khó đỡ làm cả đội thua.",
+    "ref": {
+     "zh": "那一手离谱操作让全队输了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "outrageous"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-ai-roi-cung-khac",
+  "src": "vi",
+  "forms": [
+   "ai rồi cũng khác"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "人都会变",
+   "en": "everyone changes"
+  },
+  "plain": "con người ai cũng thay đổi",
+  "context": "",
+  "ex": [
+   {
+    "src": "Hồi xưa nó hiền lắm, đúng là ai rồi cũng khác.",
+    "ref": {
+     "zh": "他以前很老实，果然人都会变。"
+    }
+   },
+   {
+    "src": "Ai rồi cũng khác, đừng buồn nữa.",
+    "ref": {
+     "zh": "人都是会变的，别难过了。"
+    }
+   },
+   {
+    "src": "Lên chức xong ai rồi cũng khác thôi.",
+    "ref": {
+     "zh": "升职以后谁都会变。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-toi-la-ai-day-la-dau",
+  "src": "vi",
+  "forms": [
+   "tôi là ai đây là đâu",
+   "tôi là ai, đây là đâu"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "我是谁我在哪",
+   "en": "where am I, who am I"
+  },
+  "plain": "hoàn toàn không hiểu chuyện gì",
+  "context": "",
+  "ex": [
+   {
+    "src": "Vô lớp trễ mười phút, tôi là ai đây là đâu luôn.",
+    "ref": {
+     "zh": "上课迟到十分钟，完全懵了，我是谁我在哪。"
+    }
+   },
+   {
+    "src": "Đọc đề xong tôi là ai, đây là đâu.",
+    "ref": {
+     "zh": "看完题目我整个人都懵了。"
+    }
+   },
+   {
+    "src": "Ngủ trưa dậy tôi là ai đây là đâu.",
+    "ref": {
+     "zh": "午觉醒来，我是谁我在哪。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "totally confused"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-troi-oi-tin-duoc-khong",
+  "src": "vi",
+  "forms": [
+   "trời ơi tin được không"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "天哪你敢信",
+   "en": "can you believe it"
+  },
+  "plain": "thật không thể tin nổi",
+  "context": "",
+  "ex": [
+   {
+    "src": "Trời ơi tin được không, nó đậu thủ khoa!",
+    "ref": {
+     "zh": "天哪你敢信，他考了第一名！"
+    }
+   },
+   {
+    "src": "Giá nhà khu này trời ơi tin được không.",
+    "ref": {
+     "zh": "这片的房价简直难以置信。"
+    }
+   },
+   {
+    "src": "Trời ơi tin được không, ổng nấu ăn ngon vậy.",
+    "ref": {
+     "zh": "天哪你敢信，他做饭这么好吃。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-chan-nhu-con-gian",
+  "src": "vi",
+  "forms": [
+   "chán như con gián"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "无聊透顶",
+   "en": "bored to death"
+  },
+  "plain": "rất chán",
+  "context": "",
+  "ex": [
+   {
+    "src": "Ở nhà mấy ngày chán như con gián.",
+    "ref": {
+     "zh": "在家待了几天无聊透顶。"
+    }
+   },
+   {
+    "src": "Bộ phim đó chán như con gián.",
+    "ref": {
+     "zh": "那部电影无聊死了。"
+    }
+   },
+   {
+    "src": "Nghỉ lễ mà không đi đâu, chán như con gián.",
+    "ref": {
+     "zh": "放假哪都没去，闷死了。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-thoi-xong",
+  "src": "vi",
+  "forms": [
+   "thôi xong",
+   "thôi xong rồi"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "完蛋了",
+   "en": "I'm done for"
+  },
+  "plain": "hỏng rồi",
+  "context": "",
+  "ex": [
+   {
+    "src": "Thôi xong, quên mang ví rồi.",
+    "ref": {
+     "zh": "完了，忘带钱包了。"
+    }
+   },
+   {
+    "src": "Thôi xong rồi, sếp đọc được tin nhắn đó.",
+    "ref": {
+     "zh": "完蛋了，老板看到那条消息了。"
+    }
+   },
+   {
+    "src": "Điện thoại rớt xuống nước, thôi xong.",
+    "ref": {
+     "zh": "手机掉水里了，完了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "oh no"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-het-cuu",
+  "src": "vi",
+  "forms": [
+   "hết cứu"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "没救了",
+   "en": "hopeless"
+  },
+  "plain": "không còn cách nào",
+  "context": "",
+  "ex": [
+   {
+    "src": "Thằng này mê game hết cứu rồi.",
+    "ref": {
+     "zh": "这家伙沉迷游戏没救了。"
+    }
+   },
+   {
+    "src": "Cái áo bị ố vàng hết cứu.",
+    "ref": {
+     "zh": "这衣服发黄了没救了。"
+    }
+   },
+   {
+    "src": "Nói hoài không nghe, hết cứu.",
+    "ref": {
+     "zh": "说了多少遍都不听，没救了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "beyond saving"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-xiu-up-xiu-down",
+  "src": "vi",
+  "forms": [
+   "xỉu up xỉu down",
+   "xỉu ngang"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "震惊到晕",
+   "en": "totally floored"
+  },
+  "plain": "bất ngờ quá",
+  "context": "",
+  "ex": [
+   {
+    "src": "Nghe giá xong tui xỉu up xỉu down.",
+    "ref": {
+     "zh": "听完价格我差点晕过去。"
+    }
+   },
+   {
+    "src": "Đẹp trai gì đâu mà xỉu ngang luôn.",
+    "ref": {
+     "zh": "帅到我当场晕倒。"
+    }
+   },
+   {
+    "src": "Coi clip đó cười xỉu up xỉu down.",
+    "ref": {
+     "zh": "看那视频笑得我死去活来。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "I'm dead"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-cute-pho-mai-que",
+  "src": "vi",
+  "forms": [
+   "cute phô mai que"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "超级可爱",
+   "en": "super cute"
+  },
+  "plain": "rất dễ thương",
+  "context": "",
+  "ex": [
+   {
+    "src": "Em bé nhà chị cute phô mai que ghê.",
+    "ref": {
+     "zh": "你家宝宝可爱到爆。"
+    }
+   },
+   {
+    "src": "Con chó này cute phô mai que.",
+    "ref": {
+     "zh": "这只狗萌死了。"
+    }
+   },
+   {
+    "src": "Đừng có làm mặt cute phô mai que nữa.",
+    "ref": {
+     "zh": "别装可爱了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "cute as a button"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-tuyet-voi-ong-mat-troi",
+  "src": "vi",
+  "forms": [
+   "tuyệt vời ông mặt trời"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "太棒了",
+   "en": "totally awesome"
+  },
+  "plain": "rất tuyệt vời",
+  "context": "",
+  "ex": [
+   {
+    "src": "Món này tuyệt vời ông mặt trời luôn.",
+    "ref": {
+     "zh": "这道菜简直太棒了。"
+    }
+   },
+   {
+    "src": "Kế hoạch đó tuyệt vời ông mặt trời.",
+    "ref": {
+     "zh": "那个计划太完美了。"
+    }
+   },
+   {
+    "src": "Có vé xem concert rồi, tuyệt vời ông mặt trời!",
+    "ref": {
+     "zh": "拿到演唱会门票了，太棒啦！"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-chuan-bai",
+  "src": "vi",
+  "forms": [
+   "chuẩn bài",
+   "chuẩn không cần chỉnh"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "完全正确",
+   "en": "spot on"
+  },
+  "plain": "rất đúng, rất chuẩn",
+  "context": "",
+  "ex": [
+   {
+    "src": "Nói vậy là chuẩn bài rồi.",
+    "ref": {
+     "zh": "这么说就完全对了。"
+    }
+   },
+   {
+    "src": "Nấu nồi phở chuẩn không cần chỉnh.",
+    "ref": {
+     "zh": "这锅河粉做得地道得无可挑剔。"
+    }
+   },
+   {
+    "src": "Mặc vậy đi phỏng vấn là chuẩn bài.",
+    "ref": {
+     "zh": "这样穿去面试刚刚好。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "exactly right"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-on-ap",
+  "src": "vi",
+  "forms": [
+   "ổn áp"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "还不错",
+   "en": "pretty good"
+  },
+  "plain": "ổn, được",
+  "context": "",
+  "ex": [
+   {
+    "src": "Quán này giá ổn áp mà đồ ăn ngon.",
+    "ref": {
+     "zh": "这家店价格还行，菜也好吃。"
+    }
+   },
+   {
+    "src": "Điện thoại cũ mà chạy vẫn ổn áp.",
+    "ref": {
+     "zh": "旧手机跑起来还挺稳。"
+    }
+   },
+   {
+    "src": "Kế hoạch nghe cũng ổn áp đó.",
+    "ref": {
+     "zh": "这计划听起来还挺靠谱。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "solid"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-okela",
+  "src": "vi",
+  "forms": [
+   "okela",
+   "oke la",
+   "ô kê la"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "没问题",
+   "en": "okay"
+  },
+  "plain": "được, đồng ý",
+  "context": "",
+  "ex": [
+   {
+    "src": "Mai bảy giờ gặp nhé? Okela!",
+    "ref": {
+     "zh": "明天七点见？没问题！"
+    }
+   },
+   {
+    "src": "Mọi thứ okela hết rồi, yên tâm.",
+    "ref": {
+     "zh": "一切都搞定了，放心。"
+    }
+   },
+   {
+    "src": "Oke la, để tui lo.",
+    "ref": {
+     "zh": "行，交给我。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "all good"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-hoi-bi",
+  "src": "vi",
+  "forms": [
+   "hơi bị"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "相当",
+   "en": "really"
+  },
+  "plain": "rất, khá là",
+  "context": "hơi bị (đẹp|hay|ngon|xịn|đỉnh|đắt|mắc|giỏi|chất|ổn|nhiều|lâu|khó|dễ thương|cute|được|ngầu)",
+  "ex": [
+   {
+    "src": "Áo này hơi bị đẹp đó nha.",
+    "ref": {
+     "zh": "这件衣服相当好看哦。"
+    }
+   },
+   {
+    "src": "Ổng hát hơi bị hay.",
+    "ref": {
+     "zh": "他唱得相当好听。"
+    }
+   },
+   {
+    "src": "Quán này hơi bị đắt nhưng đáng.",
+    "ref": {
+     "zh": "这家店挺贵的，但值得。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "pretty damn"
+   ]
+  },
+  "neg": [
+   "Hôm nay tui hơi bị cảm, chắc nghỉ học."
+  ]
+ },
+ {
+  "id": "vi-p2-khong-phai-dang-vua",
+  "src": "vi",
+  "forms": [
+   "không phải dạng vừa"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "不是省油的灯",
+   "en": "not to be messed with"
+  },
+  "plain": "rất lợi hại",
+  "context": "",
+  "ex": [
+   {
+    "src": "Bà chủ nhà này không phải dạng vừa đâu.",
+    "ref": {
+     "zh": "这个房东可不是省油的灯。"
+    }
+   },
+   {
+    "src": "Đối thủ lần này không phải dạng vừa.",
+    "ref": {
+     "zh": "这次的对手可不好惹。"
+    }
+   },
+   {
+    "src": "Nhìn hiền vậy chứ không phải dạng vừa đâu.",
+    "ref": {
+     "zh": "看着老实，其实可厉害了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "no pushover"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-bo-tay",
+  "src": "vi",
+  "forms": [
+   "bó tay",
+   "bó tay chấm com"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "无语了",
+   "en": "I give up"
+  },
+  "plain": "hết cách, chịu thua",
+  "context": "",
+  "ex": [
+   {
+    "src": "Nói hoài không hiểu, bó tay luôn.",
+    "ref": {
+     "zh": "说了多少遍都不懂，我服了。"
+    }
+   },
+   {
+    "src": "Lỗi này tui bó tay chấm com.",
+    "ref": {
+     "zh": "这个bug我是真没辙了。"
+    }
+   },
+   {
+    "src": "Nó làm vậy thì ai cũng bó tay.",
+    "ref": {
+     "zh": "他这么干谁都没办法。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "hopeless"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-mood",
+  "src": "vi",
+  "forms": [
+   "tụt mood",
+   "lên mood",
+   "mood"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "心情",
+   "en": "mood"
+  },
+  "plain": "tâm trạng",
+  "context": "",
+  "ex": [
+   {
+    "src": "Đang vui mà nghe tin đó tụt mood luôn.",
+    "ref": {
+     "zh": "正开心呢听到那消息一下子没心情了。"
+    }
+   },
+   {
+    "src": "Nghe nhạc này là lên mood liền.",
+    "ref": {
+     "zh": "一听这歌心情马上好起来。"
+    }
+   },
+   {
+    "src": "Hôm nay không có mood đi chơi.",
+    "ref": {
+     "zh": "今天没心情出去玩。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "killed my mood"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-vibe",
+  "src": "vi",
+  "forms": [
+   "vibe",
+   "đúng vibe",
+   "có vibe"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "氛围感",
+   "en": "vibe"
+  },
+  "plain": "không khí, cảm giác",
+  "context": "",
+  "ex": [
+   {
+    "src": "Quán này vibe chill ghê.",
+    "ref": {
+     "zh": "这家店的氛围好惬意。"
+    }
+   },
+   {
+    "src": "Nhạc này đúng vibe mùa thu.",
+    "ref": {
+     "zh": "这音乐很有秋天的感觉。"
+    }
+   },
+   {
+    "src": "Ảnh chụp có vibe Hàn Quốc ghê.",
+    "ref": {
+     "zh": "照片很有韩系氛围感。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "vibes"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-overthinking",
+  "src": "vi",
+  "forms": [
+   "overthinking",
+   "overthink"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "想太多",
+   "en": "overthinking"
+  },
+  "plain": "suy nghĩ quá nhiều",
+  "context": "",
+  "ex": [
+   {
+    "src": "Tui hay overthinking mỗi khi ổng không rep.",
+    "ref": {
+     "zh": "他一不回消息我就胡思乱想。"
+    }
+   },
+   {
+    "src": "Đừng overthink, chắc nó bận thôi.",
+    "ref": {
+     "zh": "别想太多，他应该只是忙。"
+    }
+   },
+   {
+    "src": "Overthinking cả đêm không ngủ được.",
+    "ref": {
+     "zh": "想太多一整晚睡不着。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-toxic",
+  "src": "vi",
+  "forms": [
+   "toxic",
+   "người yêu toxic"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "有毒",
+   "en": "toxic"
+  },
+  "plain": "độc hại, làm tổn thương người khác",
+  "context": "",
+  "ex": [
+   {
+    "src": "Mối quan hệ đó toxic quá, chia tay đi.",
+    "ref": {
+     "zh": "那段关系太有毒了，分手吧。"
+    }
+   },
+   {
+    "src": "Môi trường làm việc toxic thì nghỉ sớm.",
+    "ref": {
+     "zh": "工作环境太毒就早点辞职。"
+    }
+   },
+   {
+    "src": "Có người yêu toxic là mệt lắm.",
+    "ref": {
+     "zh": "摊上个有毒的对象很累。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-green-flag",
+  "src": "vi",
+  "forms": [
+   "green flag"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "加分项",
+   "en": "green flag"
+  },
+  "plain": "dấu hiệu tốt",
+  "context": "",
+  "ex": [
+   {
+    "src": "Biết lắng nghe là green flag đó.",
+    "ref": {
+     "zh": "懂得倾听是加分项。"
+    }
+   },
+   {
+    "src": "Ổng nhớ ngày sinh nhật mẹ tui, green flag ghê.",
+    "ref": {
+     "zh": "他记得我妈的生日，真是好男人信号。"
+    }
+   },
+   {
+    "src": "Bạn thấy người yêu có green flag nào?",
+    "ref": {
+     "zh": "你觉得你对象有什么优点信号？"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-gaslight",
+  "src": "vi",
+  "forms": [
+   "gaslight",
+   "gaslighting"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "煤气灯操控",
+   "en": "gaslighting"
+  },
+  "plain": "lừa cho người khác nghi ngờ bản thân",
+  "context": "",
+  "ex": [
+   {
+    "src": "Nó gaslight làm tui tưởng mình sai.",
+    "ref": {
+     "zh": "他精神操控我，让我以为是我错了。"
+    }
+   },
+   {
+    "src": "Đó là gaslighting chứ yêu thương gì.",
+    "ref": {
+     "zh": "那是心理操控，哪是爱。"
+    }
+   },
+   {
+    "src": "Đừng để ai gaslight mình.",
+    "ref": {
+     "zh": "别让任何人对你PUA。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-luy-tinh",
+  "src": "vi",
+  "forms": [
+   "lụy tình"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "恋爱脑",
+   "en": "lovesick"
+  },
+  "plain": "yêu mù quáng",
+  "context": "",
+  "ex": [
+   {
+    "src": "Chia tay ba tháng rồi mà còn lụy tình.",
+    "ref": {
+     "zh": "分手三个月了还放不下。"
+    }
+   },
+   {
+    "src": "Đừng lụy tình nữa, nó có người mới rồi.",
+    "ref": {
+     "zh": "别执着了，他已经有新人了。"
+    }
+   },
+   {
+    "src": "Bạn tui lụy tình tới mức bỏ học luôn.",
+    "ref": {
+     "zh": "我朋友恋爱脑到连学都不上了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "hung up on someone"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-con-nha-nguoi-ta",
+  "src": "vi",
+  "forms": [
+   "con nhà người ta"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "别人家的孩子",
+   "en": "other people's perfect kids"
+  },
+  "plain": "đứa trẻ hoàn hảo trong lời so sánh",
+  "context": "",
+  "ex": [
+   {
+    "src": "Mẹ tui suốt ngày so sánh với con nhà người ta.",
+    "ref": {
+     "zh": "我妈天天拿我跟别人家孩子比。"
+    }
+   },
+   {
+    "src": "Con nhà người ta vừa giỏi vừa ngoan.",
+    "ref": {
+     "zh": "别人家的孩子又聪明又乖。"
+    }
+   },
+   {
+    "src": "Tui ghét nhất hai chữ con nhà người ta.",
+    "ref": {
+     "zh": "我最讨厌“别人家的孩子”这几个字。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "golden child"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-banh-beo",
+  "src": "vi",
+  "forms": [
+   "bánh bèo"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "娇气女",
+   "en": "girly girl"
+  },
+  "plain": "cô gái điệu đà, yếu đuối",
+  "context": "",
+  "ex": [
+   {
+    "src": "Nhìn bánh bèo vậy chứ leo núi giỏi lắm.",
+    "ref": {
+     "zh": "看着娇滴滴的，其实很会爬山。"
+    }
+   },
+   {
+    "src": "Tui không thích kiểu bánh bèo hay nhõng nhẽo.",
+    "ref": {
+     "zh": "我不喜欢那种娇气爱撒娇的。"
+    }
+   },
+   {
+    "src": "Cô ấy mặc váy hồng bánh bèo ghê.",
+    "ref": {
+     "zh": "她穿粉裙子好少女。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "delicate type"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-soai-ca",
+  "src": "vi",
+  "forms": [
+   "soái ca"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "男神",
+   "en": "Prince Charming"
+  },
+  "plain": "chàng trai đẹp trai, lịch lãm",
+  "context": "",
+  "ex": [
+   {
+    "src": "Anh hàng xóm mới chuyển tới soái ca quá.",
+    "ref": {
+     "zh": "新搬来的邻居小哥好帅。"
+    }
+   },
+   {
+    "src": "Phim ngôn tình nào cũng có soái ca.",
+    "ref": {
+     "zh": "每部言情剧里都有个霸道男神。"
+    }
+   },
+   {
+    "src": "Đừng mơ soái ca nữa, thực tế đi.",
+    "ref": {
+     "zh": "别做男神梦了，现实点。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "dreamboat"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-quoc-dan",
+  "src": "vi",
+  "forms": [
+   "bạn trai quốc dân",
+   "chồng quốc dân",
+   "em gái quốc dân"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "zh": "国民男友",
+   "en": "national boyfriend"
+  },
+  "plain": "người được cả nước yêu thích",
+  "context": "",
+  "ex": [
+   {
+    "src": "Diễn viên này được gọi là bạn trai quốc dân.",
+    "ref": {
+     "zh": "这个演员被称为国民男友。"
+    }
+   },
+   {
+    "src": "Cô ca sĩ đó là em gái quốc dân.",
+    "ref": {
+     "zh": "那个女歌手是国民妹妹。"
+    }
+   },
+   {
+    "src": "Chồng quốc dân mà cưới rồi fan khóc hết.",
+    "ref": {
+     "zh": "国民老公结婚了，粉丝全哭了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "everyone's crush"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-me-bim",
+  "src": "vi",
+  "forms": [
+   "mẹ bỉm sữa",
+   "mẹ bỉm",
+   "bố bỉm"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "宝妈",
+   "en": "new mom"
+  },
+  "plain": "người mẹ có con nhỏ",
+  "context": "",
+  "ex": [
+   {
+    "src": "Hội mẹ bỉm sữa trên Facebook đông lắm.",
+    "ref": {
+     "zh": "脸书上的宝妈群人很多。"
+    }
+   },
+   {
+    "src": "Làm mẹ bỉm mà vẫn bán hàng online được.",
+    "ref": {
+     "zh": "当宝妈也能做网店。"
+    }
+   },
+   {
+    "src": "Bố bỉm giờ cũng biết thay tã rồi.",
+    "ref": {
+     "zh": "奶爸现在也会换尿布了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "stay-at-home mom"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-ca-cung",
+  "src": "vi",
+  "forms": [
+   "cạ cứng",
+   "bestie"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "铁哥们",
+   "en": "bestie"
+  },
+  "plain": "bạn thân",
+  "context": "",
+  "ex": [
+   {
+    "src": "Nó là cạ cứng của tui từ hồi cấp hai.",
+    "ref": {
+     "zh": "他是我初中就认识的铁哥们。"
+    }
+   },
+   {
+    "src": "Đi du lịch với bestie là vui nhất.",
+    "ref": {
+     "zh": "跟闺蜜去旅行最开心。"
+    }
+   },
+   {
+    "src": "Hai đứa là cạ cứng nhậu nhẹt.",
+    "ref": {
+     "zh": "他俩是一起喝酒的铁搭档。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "best buddy"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-gau",
+  "src": "vi",
+  "forms": [
+   "có gấu",
+   "dẫn gấu"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "对象",
+   "en": "partner"
+  },
+  "plain": "người yêu",
+  "context": "(có|dẫn) gấu(?! ?(bông|trúc|con|đen|nâu|teddy))",
+  "ex": [
+   {
+    "src": "Mày có gấu chưa mà đi chơi một mình?",
+    "ref": {
+     "zh": "你有对象了吗，还一个人出去玩？"
+    }
+   },
+   {
+    "src": "Tết này dẫn gấu về ra mắt.",
+    "ref": {
+     "zh": "今年过年带对象回家见家长。"
+    }
+   },
+   {
+    "src": "Có gấu rồi là quên bạn bè.",
+    "ref": {
+     "zh": "有了对象就忘了朋友。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "boyfriend or girlfriend"
+   ]
+  },
+  "neg": [
+   "Con bé có gấu bông mới nên vui lắm."
+  ]
+ },
+ {
+  "id": "vi-p2-cua-do",
+  "src": "vi",
+  "forms": [
+   "cưa đổ"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "追到手",
+   "en": "win someone over"
+  },
+  "plain": "theo đuổi và chinh phục",
+  "context": "",
+  "ex": [
+   {
+    "src": "Ổng theo cả năm mới cưa đổ cô ấy.",
+    "ref": {
+     "zh": "他追了她一年才追到。"
+    }
+   },
+   {
+    "src": "Làm sao để cưa đổ crush đây?",
+    "ref": {
+     "zh": "怎么才能把喜欢的人追到手？"
+    }
+   },
+   {
+    "src": "Cưa đổ được hoa khôi là giỏi lắm.",
+    "ref": {
+     "zh": "能追到校花算你厉害。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "woo"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-doc-than-vui-tinh",
+  "src": "vi",
+  "forms": [
+   "độc thân vui tính"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "快乐单身",
+   "en": "happily single"
+  },
+  "plain": "sống một mình vui vẻ",
+  "context": "",
+  "ex": [
+   {
+    "src": "Tui vẫn độc thân vui tính, chưa muốn yêu.",
+    "ref": {
+     "zh": "我还在快乐单身，暂时不想谈恋爱。"
+    }
+   },
+   {
+    "src": "Hội độc thân vui tính đi chơi Valentine.",
+    "ref": {
+     "zh": "快乐单身团情人节出去玩。"
+    }
+   },
+   {
+    "src": "Độc thân vui tính mà cũng có lúc tủi thân.",
+    "ref": {
+     "zh": "单身快乐也有心酸的时候。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-anh-hung-ban-phim",
+  "src": "vi",
+  "forms": [
+   "anh hùng bàn phím"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "键盘侠",
+   "en": "keyboard warrior"
+  },
+  "plain": "người hay chỉ trích trên mạng",
+  "context": "",
+  "ex": [
+   {
+    "src": "Mấy anh hùng bàn phím chửi người ta tơi bời.",
+    "ref": {
+     "zh": "那些键盘侠把人家骂得狗血淋头。"
+    }
+   },
+   {
+    "src": "Ngoài đời hiền mà lên mạng làm anh hùng bàn phím.",
+    "ref": {
+     "zh": "现实里老实，上网就当键盘侠。"
+    }
+   },
+   {
+    "src": "Đừng quan tâm anh hùng bàn phím.",
+    "ref": {
+     "zh": "别理那些键盘侠。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-nem-da",
+  "src": "vi",
+  "forms": [
+   "ném đá",
+   "bị ném đá"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "被网暴",
+   "en": "get trashed online"
+  },
+  "plain": "bị chỉ trích trên mạng",
+  "context": "",
+  "ex": [
+   {
+    "src": "Ca sĩ đó bị ném đá vì phát ngôn lố.",
+    "ref": {
+     "zh": "那个歌手因为说话出格被网友喷。"
+    }
+   },
+   {
+    "src": "Đăng gì cũng bị ném đá.",
+    "ref": {
+     "zh": "发什么都被骂。"
+    }
+   },
+   {
+    "src": "Cư dân mạng ném đá dữ quá.",
+    "ref": {
+     "zh": "网友骂得太狠了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "backlash"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-dim-hang",
+  "src": "vi",
+  "forms": [
+   "dìm hàng"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "发丑照坑人",
+   "en": "post unflattering photos"
+  },
+  "plain": "làm người khác trông xấu",
+  "context": "",
+  "ex": [
+   {
+    "src": "Đừng đăng ảnh đó, dìm hàng tui quá.",
+    "ref": {
+     "zh": "别发那张照片，太损我形象了。"
+    }
+   },
+   {
+    "src": "Bạn thân chuyên dìm hàng nhau.",
+    "ref": {
+     "zh": "闺蜜就是专门互相发丑照。"
+    }
+   },
+   {
+    "src": "Cái góc chụp này dìm hàng ghê.",
+    "ref": {
+     "zh": "这个角度拍得好丑。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "roast"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-cau-view",
+  "src": "vi",
+  "forms": [
+   "câu view",
+   "câu like"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "博流量",
+   "en": "clickbait"
+  },
+  "plain": "làm để có nhiều lượt xem",
+  "context": "",
+  "ex": [
+   {
+    "src": "Mấy clip giật gân này toàn câu view.",
+    "ref": {
+     "zh": "这些耸动视频全是为了博流量。"
+    }
+   },
+   {
+    "src": "Đăng bài câu like thấy mà ghét.",
+    "ref": {
+     "zh": "发帖骗赞看着就烦。"
+    }
+   },
+   {
+    "src": "Câu view kiểu này dễ bị báo cáo lắm.",
+    "ref": {
+     "zh": "这样博眼球很容易被举报。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "farm views"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-giat-tit",
+  "src": "vi",
+  "forms": [
+   "giật tít"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "标题党",
+   "en": "clickbait headline"
+  },
+  "plain": "đặt tiêu đề gây sốc",
+  "context": "",
+  "ex": [
+   {
+    "src": "Báo mạng giờ giật tít ghê lắm.",
+    "ref": {
+     "zh": "现在网络新闻标题党很严重。"
+    }
+   },
+   {
+    "src": "Đọc vô mới biết bị giật tít.",
+    "ref": {
+     "zh": "点进去才知道被标题党骗了。"
+    }
+   },
+   {
+    "src": "Đừng tin mấy bài giật tít đó.",
+    "ref": {
+     "zh": "别信那些标题党文章。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-content",
+  "src": "vi",
+  "forms": [
+   "làm content",
+   "content bẩn",
+   "content creator"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "做内容",
+   "en": "create content"
+  },
+  "plain": "làm nội dung đăng mạng",
+  "context": "",
+  "ex": [
+   {
+    "src": "Giờ nó nghỉ việc làm content full-time.",
+    "ref": {
+     "zh": "现在他辞职全职做内容了。"
+    }
+   },
+   {
+    "src": "Làm content bẩn để nổi tiếng là không nên.",
+    "ref": {
+     "zh": "靠低俗内容出名不可取。"
+    }
+   },
+   {
+    "src": "Content creator kiếm tiền từ quảng cáo.",
+    "ref": {
+     "zh": "内容创作者靠广告赚钱。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "content creator"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-viral",
+  "src": "vi",
+  "forms": [
+   "viral",
+   "lên xu hướng",
+   "lên top trending"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "爆火",
+   "en": "went viral"
+  },
+  "plain": "được lan truyền rộng rãi",
+  "context": "",
+  "ex": [
+   {
+    "src": "Clip con mèo nhà tui viral luôn.",
+    "ref": {
+     "zh": "我家猫的视频火了。"
+    }
+   },
+   {
+    "src": "Bài hát này lên xu hướng YouTube rồi.",
+    "ref": {
+     "zh": "这首歌上了YouTube热门。"
+    }
+   },
+   {
+    "src": "Mới đăng hôm qua mà lên top trending.",
+    "ref": {
+     "zh": "昨天才发就上热搜了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "trending"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-bat-trend",
+  "src": "vi",
+  "forms": [
+   "bắt trend",
+   "hot trend"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "蹭热点",
+   "en": "ride the trend"
+  },
+  "plain": "làm theo xu hướng đang nổi",
+  "context": "",
+  "ex": [
+   {
+    "src": "Thương hiệu này bắt trend nhanh ghê.",
+    "ref": {
+     "zh": "这品牌蹭热点真快。"
+    }
+   },
+   {
+    "src": "Điệu nhảy này đang là hot trend.",
+    "ref": {
+     "zh": "这个舞现在正火。"
+    }
+   },
+   {
+    "src": "Bắt trend cũng phải có duyên.",
+    "ref": {
+     "zh": "蹭热点也得有天赋。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "hop on the trend"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-unbox",
+  "src": "vi",
+  "forms": [
+   "unbox",
+   "unboxing"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "开箱",
+   "en": "unboxing"
+  },
+  "plain": "mở hộp sản phẩm mới",
+  "context": "",
+  "ex": [
+   {
+    "src": "Tối nay tui quay clip unbox điện thoại mới.",
+    "ref": {
+     "zh": "今晚我拍新手机开箱视频。"
+    }
+   },
+   {
+    "src": "Video unboxing được nhiều view lắm.",
+    "ref": {
+     "zh": "开箱视频播放量很高。"
+    }
+   },
+   {
+    "src": "Chờ tui unbox xong rồi cho mượn.",
+    "ref": {
+     "zh": "等我开完箱再借你。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-seeding",
+  "src": "vi",
+  "forms": [
+   "seeding",
+   "đi seeding"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "刷评论带节奏",
+   "en": "astroturfing"
+  },
+  "plain": "thuê người bình luận quảng cáo",
+  "context": "",
+  "ex": [
+   {
+    "src": "Mấy comment khen đó là seeding hết.",
+    "ref": {
+     "zh": "那些好评都是水军刷的。"
+    }
+   },
+   {
+    "src": "Công ty thuê người đi seeding trên group.",
+    "ref": {
+     "zh": "公司雇人在群里刷好评。"
+    }
+   },
+   {
+    "src": "Nhìn là biết seeding, giả lắm.",
+    "ref": {
+     "zh": "一看就是托儿，太假了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "fake engagement"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-spoil",
+  "src": "vi",
+  "forms": [
+   "spoil",
+   "spoil phim"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "zh": "剧透",
+   "en": "spoiler"
+  },
+  "plain": "kể trước nội dung",
+  "context": "",
+  "ex": [
+   {
+    "src": "Đừng spoil nha, tui chưa coi.",
+    "ref": {
+     "zh": "别剧透啊，我还没看。"
+    }
+   },
+   {
+    "src": "Bị spoil phim mất hết hứng.",
+    "ref": {
+     "zh": "被剧透了一点兴致都没了。"
+    }
+   },
+   {
+    "src": "Ai spoil là tui block.",
+    "ref": {
+     "zh": "谁剧透我就拉黑谁。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "spoil"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-plot-twist",
+  "src": "vi",
+  "forms": [
+   "plot twist"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "zh": "反转",
+   "en": "plot twist"
+  },
+  "plain": "tình tiết bất ngờ",
+  "context": "",
+  "ex": [
+   {
+    "src": "Cuối phim có plot twist sốc lắm.",
+    "ref": {
+     "zh": "电影结尾有个惊人反转。"
+    }
+   },
+   {
+    "src": "Đời tui đúng là plot twist.",
+    "ref": {
+     "zh": "我的人生真是一波三折。"
+    }
+   },
+   {
+    "src": "Plot twist là cuối cùng hai người đó là anh em.",
+    "ref": {
+     "zh": "反转是最后那两人竟然是兄妹。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-ngon-tinh",
+  "src": "vi",
+  "forms": [
+   "ngôn tình",
+   "truyện ngôn tình",
+   "phim ngôn tình"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "zh": "言情",
+   "en": "romance novel"
+  },
+  "plain": "truyện, phim tình cảm lãng mạn",
+  "context": "",
+  "ex": [
+   {
+    "src": "Con gái tui mê truyện ngôn tình.",
+    "ref": {
+     "zh": "我女儿迷言情小说。"
+    }
+   },
+   {
+    "src": "Đừng tin đời như phim ngôn tình.",
+    "ref": {
+     "zh": "别以为生活像言情剧。"
+    }
+   },
+   {
+    "src": "Ngôn tình Trung Quốc chiếu khắp nơi.",
+    "ref": {
+     "zh": "中国言情剧到处在播。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "romance drama"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-dam-my",
+  "src": "vi",
+  "forms": [
+   "đam mỹ",
+   "phim đam mỹ"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "zh": "耽美",
+   "en": "BL"
+  },
+  "plain": "truyện, phim tình cảm nam với nam",
+  "context": "",
+  "ex": [
+   {
+    "src": "Cô ấy chỉ đọc đam mỹ thôi.",
+    "ref": {
+     "zh": "她只看耽美。"
+    }
+   },
+   {
+    "src": "Phim đam mỹ Thái đang hot.",
+    "ref": {
+     "zh": "泰国的BL剧很火。"
+    }
+   },
+   {
+    "src": "Hội fan đam mỹ đông lắm.",
+    "ref": {
+     "zh": "耽美粉丝群人很多。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "boys' love"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-anti-fan",
+  "src": "vi",
+  "forms": [
+   "anti-fan",
+   "antifan",
+   "fandom"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "zh": "黑粉",
+   "en": "hater"
+  },
+  "plain": "người ghét thần tượng",
+  "context": "",
+  "ex": [
+   {
+    "src": "Ca sĩ đó có nhiều anti-fan lắm.",
+    "ref": {
+     "zh": "那个歌手黑粉很多。"
+    }
+   },
+   {
+    "src": "Fandom của nhóm này đông nhất Việt Nam.",
+    "ref": {
+     "zh": "这个组合的粉丝团是越南最大的。"
+    }
+   },
+   {
+    "src": "Antifan bình luận ác ghê.",
+    "ref": {
+     "zh": "黑粉评论太恶毒了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "anti-fan"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-cu-lua",
+  "src": "vi",
+  "forms": [
+   "cú lừa",
+   "một cú lừa"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "坑人",
+   "en": "a letdown"
+  },
+  "plain": "điều làm người ta thất vọng, bị lừa",
+  "context": "",
+  "ex": [
+   {
+    "src": "Ảnh quảng cáo đẹp mà nhận hàng đúng là cú lừa.",
+    "ref": {
+     "zh": "广告图那么好看，收到货简直是坑人。"
+    }
+   },
+   {
+    "src": "Đi biển mà mưa cả tuần, một cú lừa.",
+    "ref": {
+     "zh": "去海边结果下了一周雨，被坑惨了。"
+    }
+   },
+   {
+    "src": "Cái gọi là giảm giá này là cú lừa thôi.",
+    "ref": {
+     "zh": "所谓的打折就是个套路。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "a total scam"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-lien-quan",
+  "src": "vi",
+  "forms": [
+   "liên quân",
+   "liên quân mobile",
+   "liên minh huyền thoại"
+  ],
+  "cat": "游戏",
+  "tr": {
+   "zh": "王者荣耀(越南版)",
+   "en": "Arena of Valor"
+  },
+  "plain": "trò chơi đánh trận nhiều người",
+  "context": "",
+  "ex": [
+   {
+    "src": "Tối nào nó cũng chơi Liên Quân tới khuya.",
+    "ref": {
+     "zh": "他每晚玩王者荣耀到很晚。"
+    }
+   },
+   {
+    "src": "Lớp tui đứa nào cũng chơi Liên Quân Mobile.",
+    "ref": {
+     "zh": "我们班每个人都玩王者荣耀。"
+    }
+   },
+   {
+    "src": "Liên Minh Huyền Thoại có giải đấu ở Việt Nam.",
+    "ref": {
+     "zh": "英雄联盟在越南有比赛。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "League of Legends"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-leo-rank",
+  "src": "vi",
+  "forms": [
+   "leo rank",
+   "cày rank",
+   "tụt rank"
+  ],
+  "cat": "游戏",
+  "tr": {
+   "zh": "上分",
+   "en": "climb the ranks"
+  },
+  "plain": "lên hạng trong game",
+  "context": "",
+  "ex": [
+   {
+    "src": "Cuối tuần tui ở nhà leo rank.",
+    "ref": {
+     "zh": "周末我在家上分。"
+    }
+   },
+   {
+    "src": "Thua liên tục tụt rank luôn.",
+    "ref": {
+     "zh": "连输掉段了。"
+    }
+   },
+   {
+    "src": "Rủ tui cày rank đi, đang buồn.",
+    "ref": {
+     "zh": "叫我一起上分吧，正无聊。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "rank up"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-top-server",
+  "src": "vi",
+  "forms": [
+   "top 1 server",
+   "top server"
+  ],
+  "cat": "游戏",
+  "tr": {
+   "zh": "全服第一",
+   "en": "number one on the server"
+  },
+  "plain": "giỏi nhất",
+  "context": "",
+  "ex": [
+   {
+    "src": "Ổng chơi tướng này top 1 server.",
+    "ref": {
+     "zh": "他这个英雄玩得全服第一。"
+    }
+   },
+   {
+    "src": "Nấu ăn thì vợ tui top 1 server.",
+    "ref": {
+     "zh": "说做饭，我老婆天下第一。"
+    }
+   },
+   {
+    "src": "Đừng tưởng mình top server nha.",
+    "ref": {
+     "zh": "别以为自己天下无敌了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "the best"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-noob",
+  "src": "vi",
+  "forms": [
+   "noob",
+   "gà mờ"
+  ],
+  "cat": "游戏",
+  "tr": {
+   "zh": "菜鸟",
+   "en": "noob"
+  },
+  "plain": "người mới, chơi dở",
+  "context": "",
+  "ex": [
+   {
+    "src": "Tui còn noob lắm, đừng chửi.",
+    "ref": {
+     "zh": "我还很菜，别骂我。"
+    }
+   },
+   {
+    "src": "Đồng đội noob quá thua hoài.",
+    "ref": {
+     "zh": "队友太菜了老是输。"
+    }
+   },
+   {
+    "src": "Gà mờ mà bày đặt chỉ người khác.",
+    "ref": {
+     "zh": "自己是个菜鸟还教别人。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "newbie"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-afk",
+  "src": "vi",
+  "forms": [
+   "afk",
+   "treo máy"
+  ],
+  "cat": "游戏",
+  "tr": {
+   "zh": "挂机",
+   "en": "AFK"
+  },
+  "plain": "bỏ đi không chơi",
+  "context": "",
+  "ex": [
+   {
+    "src": "Đang đánh mà nó AFK, thua luôn.",
+    "ref": {
+     "zh": "打着打着他挂机了，直接输了。"
+    }
+   },
+   {
+    "src": "Đừng treo máy, đồng đội đang đợi.",
+    "ref": {
+     "zh": "别挂机，队友在等。"
+    }
+   },
+   {
+    "src": "Ăn cơm xong AFK luôn khỏi về.",
+    "ref": {
+     "zh": "吃完饭直接挂机不回来了。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "went idle"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-cay-phim",
+  "src": "vi",
+  "forms": [
+   "cày phim",
+   "cày view",
+   "cày tiền"
+  ],
+  "cat": "生活方式",
+  "tr": {
+   "zh": "狂刷剧",
+   "en": "binge-watch"
+  },
+  "plain": "làm, xem liên tục nhiều",
+  "context": "",
+  "ex": [
+   {
+    "src": "Nghỉ lễ ở nhà cày phim Hàn.",
+    "ref": {
+     "zh": "放假在家狂刷韩剧。"
+    }
+   },
+   {
+    "src": "Fan cày view MV cho idol.",
+    "ref": {
+     "zh": "粉丝给偶像刷MV播放量。"
+    }
+   },
+   {
+    "src": "Năm nay cày tiền mua nhà.",
+    "ref": {
+     "zh": "今年拼命挣钱买房。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "grind"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-di-bao",
+  "src": "vi",
+  "forms": [
+   "đi bão"
+  ],
+  "cat": "娱乐追星",
+  "tr": {
+   "zh": "上街狂欢庆祝",
+   "en": "street celebration"
+  },
+  "plain": "ra đường mừng chiến thắng",
+  "context": "",
+  "ex": [
+   {
+    "src": "Việt Nam thắng là cả nước đi bão.",
+    "ref": {
+     "zh": "越南队一赢，全国上街狂欢。"
+    }
+   },
+   {
+    "src": "Tối qua đi bão tới hai giờ sáng.",
+    "ref": {
+     "zh": "昨晚上街庆祝到凌晨两点。"
+    }
+   },
+   {
+    "src": "Đi bão nhớ đội mũ bảo hiểm.",
+    "ref": {
+     "zh": "上街庆祝记得戴头盔。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "celebrate in the streets"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-sao-ke",
+  "src": "vi",
+  "forms": [
+   "sao kê",
+   "công khai sao kê"
+  ],
+  "cat": "其他",
+  "tr": {
+   "zh": "公开账目",
+   "en": "publish bank statements"
+  },
+  "plain": "công bố bảng thu chi ngân hàng",
+  "context": "",
+  "ex": [
+   {
+    "src": "Kêu gọi từ thiện xong phải sao kê rõ ràng.",
+    "ref": {
+     "zh": "发起募捐后要公开账目。"
+    }
+   },
+   {
+    "src": "Cư dân mạng đòi ca sĩ công khai sao kê.",
+    "ref": {
+     "zh": "网友要求歌手公开捐款流水。"
+    }
+   },
+   {
+    "src": "Lớp góp quỹ thì sao kê cho mọi người xem.",
+    "ref": {
+     "zh": "班费也拉个流水给大家看。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "show the receipts"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-deepfake",
+  "src": "vi",
+  "forms": [
+   "deepfake",
+   "video deepfake"
+  ],
+  "cat": "科技AI",
+  "tr": {
+   "zh": "深度伪造",
+   "en": "deepfake"
+  },
+  "plain": "video giả bằng trí tuệ nhân tạo",
+  "context": "",
+  "ex": [
+   {
+    "src": "Coi chừng cuộc gọi video deepfake giả người quen.",
+    "ref": {
+     "zh": "小心用深度伪造冒充熟人的视频通话。"
+    }
+   },
+   {
+    "src": "Clip đó là deepfake, không phải thật.",
+    "ref": {
+     "zh": "那视频是AI换脸，不是真的。"
+    }
+   },
+   {
+    "src": "Giờ deepfake giống y như thật.",
+    "ref": {
+     "zh": "现在深度伪造跟真的一样。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-chatgpt",
+  "src": "vi",
+  "forms": [
+   "chatgpt",
+   "chat gpt"
+  ],
+  "cat": "科技AI",
+  "tr": {
+   "zh": "ChatGPT",
+   "en": "ChatGPT"
+  },
+  "plain": "ứng dụng trò chuyện trí tuệ nhân tạo",
+  "context": "",
+  "ex": [
+   {
+    "src": "Bài này tui hỏi ChatGPT là ra liền.",
+    "ref": {
+     "zh": "这题我问ChatGPT马上就出来了。"
+    }
+   },
+   {
+    "src": "Giờ sinh viên làm bài toàn dùng chat GPT.",
+    "ref": {
+     "zh": "现在学生写作业全用ChatGPT。"
+    }
+   },
+   {
+    "src": "Không biết thì hỏi ChatGPT đi.",
+    "ref": {
+     "zh": "不知道就问ChatGPT啊。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "ask AI"
+   ]
+  },
+  "asr": [
+   "chát gờ pê tê",
+   "chat gi pi ti"
+  ]
+ },
+ {
+  "id": "vi-p2-rich-kid",
+  "src": "vi",
+  "forms": [
+   "rich kid",
+   "con nhà giàu"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "富二代",
+   "en": "rich kid"
+  },
+  "plain": "con cái nhà giàu",
+  "context": "",
+  "ex": [
+   {
+    "src": "Nó là rich kid, đi học bằng xe sang.",
+    "ref": {
+     "zh": "他是富二代，开豪车上学。"
+    }
+   },
+   {
+    "src": "Hội rich kid Sài Gòn hay khoe đồ hiệu.",
+    "ref": {
+     "zh": "西贡富二代圈爱晒名牌。"
+    }
+   },
+   {
+    "src": "Đừng thấy nó rich kid mà nghĩ nó hư.",
+    "ref": {
+     "zh": "别因为他是富二代就觉得他不学好。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-gen-z",
+  "src": "vi",
+  "forms": [
+   "gen z",
+   "thế hệ z"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "Z世代",
+   "en": "Gen Z"
+  },
+  "plain": "người trẻ sinh khoảng 1997-2012",
+  "context": "",
+  "ex": [
+   {
+    "src": "Gen Z nói chuyện tui nghe không hiểu gì hết.",
+    "ref": {
+     "zh": "Z世代说话我完全听不懂。"
+    }
+   },
+   {
+    "src": "Dân văn phòng gen Z hay nhảy việc.",
+    "ref": {
+     "zh": "Z世代上班族爱跳槽。"
+    }
+   },
+   {
+    "src": "Thế hệ Z lớn lên với điện thoại.",
+    "ref": {
+     "zh": "Z世代是伴着手机长大的。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "vi-p2-khau-nghiep",
+  "src": "vi",
+  "forms": [
+   "khẩu nghiệp",
+   "tạo nghiệp"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "嘴上造孽",
+   "en": "bad-mouthing"
+  },
+  "plain": "nói lời ác, chê bai người khác",
+  "context": "",
+  "ex": [
+   {
+    "src": "Đừng khẩu nghiệp, người ta cũng có nỗi khổ.",
+    "ref": {
+     "zh": "别口出恶言，人家也有难处。"
+    }
+   },
+   {
+    "src": "Lên mạng khẩu nghiệp hoài không sợ sao?",
+    "ref": {
+     "zh": "天天上网嘴上造孽不怕吗？"
+    }
+   },
+   {
+    "src": "Thôi tạo nghiệp ít thôi.",
+    "ref": {
+     "zh": "少造点口业吧。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "bad karma from talk"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-tau-hai",
+  "src": "vi",
+  "forms": [
+   "tấu hài"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "搞笑耍宝",
+   "en": "clowning around"
+  },
+  "plain": "làm trò cười",
+  "context": "",
+  "ex": [
+   {
+    "src": "Thằng này tấu hài cả buổi họp.",
+    "ref": {
+     "zh": "这家伙开会全程在搞笑。"
+    }
+   },
+   {
+    "src": "Đang nghiêm túc mà bạn tấu hài vậy?",
+    "ref": {
+     "zh": "正经事呢，你还在这耍宝？"
+    }
+   },
+   {
+    "src": "Clip tấu hài của nó triệu view.",
+    "ref": {
+     "zh": "他的搞笑视频播放破百万。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "being hilarious"
+   ]
+  }
+ },
+ {
+  "id": "vi-p2-den-thoi-do-quen-di",
+  "src": "vi",
+  "forms": [
+   "đen thôi đỏ quên đi"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "运气不好就别想了",
+   "en": "just my bad luck"
+  },
+  "plain": "xui thì chịu",
+  "context": "",
+  "ex": [
+   {
+    "src": "Bốc thăm không trúng, đen thôi đỏ quên đi.",
+    "ref": {
+     "zh": "抽签没中，算我倒霉。"
+    }
+   },
+   {
+    "src": "Thi rớt rồi, đen thôi đỏ quên đi, năm sau thi lại.",
+    "ref": {
+     "zh": "考砸了，认栽吧，明年再考。"
+    }
+   },
+   {
+    "src": "Mất xe đen thôi đỏ quên đi.",
+    "ref": {
+     "zh": "丢车了，只能认倒霉。"
+    }
+   }
+  ],
+  "ok": {
+   "en": [
+    "tough luck"
+   ]
+  }
+ }
+]

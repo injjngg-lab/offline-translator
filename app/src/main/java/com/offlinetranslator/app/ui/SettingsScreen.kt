@@ -335,6 +335,24 @@ fun SettingsScreen(
                     onCheckedChange = { intimateMode = it },
                 )
                 RowDivider()
+                // 我的词表（R70，用户 12-22“也可以手动添加”）
+                var myWordsOpen by remember { mutableStateOf(false) }
+                var myWordsCount by remember { mutableStateOf(com.offlinetranslator.app.mt.UserWords.all.size) }
+                SettingRow(
+                    title = tr("我的词表"),
+                    subtitle = tr("新词、人名、行话翻不对或听不对时，自己加上正确译法"),
+                    icon = Icons.Outlined.Description,
+                    onClick = { myWordsOpen = true },
+                ) {
+                    Text(if (myWordsCount > 0) tr("{0} 个", myWordsCount) else tr("添加"), color = AppColors.Primary, fontSize = AppType.body)
+                }
+                if (myWordsOpen) {
+                    MyWordsDialog(context, s.myLang, s.partnerLang) {
+                        myWordsOpen = false
+                        myWordsCount = com.offlinetranslator.app.mt.UserWords.all.size
+                    }
+                }
+                RowDivider()
                 SwitchRow(
                     title = tr("停顿时间按语言自动定"),
                     subtitle = if (silenceAuto) tr("按母语者说话的习惯：{0} {1} 秒，{2} {3} 秒",

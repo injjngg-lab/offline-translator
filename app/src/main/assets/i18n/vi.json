@@ -842,5 +842,20 @@
  "译文出字方式": "Cách hiện bản dịch",
  "稳定：字不乱跳；紧跟：更接近同声传译，但淡色部分会变": "Ổn định: chữ không nhảy. Bám sát: gần với dịch song song hơn, nhưng phần chữ mờ sẽ thay đổi",
  "服务器上最新版 {0}（{1}）": "Bản mới nhất trên máy chủ: {0} ({1})",
- "语音识别：英语 / 韩语 · 抗噪（Cohere Transcribe 2.0 Nano）": "Nhận dạng giọng nói: Tiếng Anh / Tiếng Hàn · chống ồn (Cohere Transcribe 2.0 Nano)"
+ "语音识别：英语 / 韩语 · 抗噪（Cohere Transcribe 2.0 Nano）": "Nhận dạng giọng nói: Tiếng Anh / Tiếng Hàn · chống ồn (Cohere Transcribe 2.0 Nano)",
+ "我的词表": "Từ của tôi",
+ "新词、人名、行话、热门说法翻不对或听不对时，在这里加上正确译法。识别和翻译都会用，只存在本机。": "Khi từ mới, tên người, thuật ngữ hay câu nói thịnh hành bị dịch sai hoặc nghe nhầm, hãy thêm cách dịch đúng ở đây. Dùng cho cả nhận dạng và dịch, chỉ lưu trên máy này.",
+ "词语（{0}）": "Từ ({0})",
+ "翻成{0}的说法": "Cách dịch sang {0}",
+ "常被听成（可不填，多个用逗号隔开）": "Hay bị nghe thành (không bắt buộc, cách nhau bằng dấu phẩy)",
+ "只在亲密模式用": "Chỉ dùng ở chế độ thân mật",
+ "＋ 添加词语": "+ Thêm từ",
+ "已添加 {0} 个": "Đã thêm {0} từ",
+ "常被听成：{0}": "Hay nghe thành: {0}",
+ "只在亲密模式": "Chỉ chế độ thân mật",
+ "词语是哪种语言": "Từ thuộc ngôn ngữ nào",
+ "翻成哪种语言": "Dịch sang ngôn ngữ nào",
+ "新词、人名、行话翻不对或听不对时，自己加上正确译法": "Tự thêm cách dịch đúng khi từ mới, tên người, thuật ngữ bị dịch sai hoặc nghe nhầm",
+ "{0} 个": "{0} từ",
+ "添加": "Thêm"
 }
