@@ -337,6 +337,11 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("showTiming", false)
         set(v) = prefs.edit().putBoolean("showTiming", v).apply()
 
+    /** R71：本机留最近 30 句录音，“上传诊断数据”时一起带上（查听错用）；关掉就不留、已留的删掉 */
+    var diagKeepAudio: Boolean
+        get() = prefs.getBoolean("diagKeepAudio", true)
+        set(v) = prefs.edit().putBoolean("diagKeepAudio", v).apply()
+
     /**
      * 亲密模式（R52，用户 12-21：“软件默认普通场景不进入成人向，打开亲密模式才优先成人向”；同日同意并成一个开关）：默认关。
      * 关：不自动进入成人语境，只有对方这句话本身说了明确的成人说法才按原意忠实翻（多义词一律按普通意思）；

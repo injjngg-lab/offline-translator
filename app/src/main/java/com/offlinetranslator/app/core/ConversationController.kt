@@ -1661,6 +1661,8 @@ class ConversationController(context: Context, val settings: Settings, val model
                     tr("文字输入 · 翻译 %.1fs（%s%s）").format((System.nanoTime() - t0) / 1e9, if (viaOnline) tr("联网") else (offline.lastModel ?: "?"), head)
                 } else null
                 updateMessage(id) { it.copy(translation = out, status = MsgStatus.DONE, online = viaOnline, timing = timing) }
+                com.offlinetranslator.app.diag.DiagJournal.record("text", mapOf("msg" to id, "side" to side.name, "from" to from.code, "to" to to.code,
+                    "src" to text, "dst" to out, "model" to (if (viaOnline) "online" else offline.lastModel), "mtMs" to (System.nanoTime() - t0) / 1_000_000))
                 chunker.flush(out).forEach { speak(it, to, side, gen) }
                 runCatching { historyStore.append(side, from, to, text, out) }
             } catch (e: Throwable) {
@@ -2207,10 +2209,14 @@ class ConversationController(context: Context, val settings: Settings, val model
             val fullSource = turn.source()
             val fullTranslation = turn.translation()
             if (seg.more.isEmpty()) synchronized(holdLock) { turns[id] = turn }
-            val timing = if (settings.showTiming) {
-                timingLine(seg.queuedAt, tStart, tAsr, tMt, tFirst, System.nanoTime(), if (viaOnline) tr("联网") else offline.lastModel, earlyUsed, earlyMtUsed, byStop = seg.byStop, stopTailMs = seg.stopTailMs,
-                    waits = waits.takeIf { !viaOnline && !earlyMtUsed }, merged = seg.parts, pause = seg.pause, draft = draftNote(seg.epoch))
-            } else null
+            // R71：耗时行不管“显示每句耗时”开没开都算出来记进诊断记录，只有开着才显示
+            val timingText = timingLine(seg.queuedAt, tStart, tAsr, tMt, tFirst, System.nanoTime(), if (viaOnline) tr("联网") else offline.lastModel, earlyUsed, earlyMtUsed, byStop = seg.byStop, stopTailMs = seg.stopTailMs,
+                waits = waits.takeIf { !viaOnline && !earlyMtUsed }, merged = seg.parts, pause = seg.pause, draft = draftNote(seg.epoch))
+            val timing = if (settings.showTiming) timingText else null
+            diagTurn(id, seg, side, from, to, heardRaw, fullSource, fullTranslation, timingText, if (viaOnline) "online" else offline.lastModel,
+                mapOf("asrMs" to (tAsr - tStart) / 1_000_000, "mtMs" to (System.nanoTime() - tMt) / 1_000_000,
+                    "firstMs" to (if (tFirst > 0) (tFirst - tMt) / 1_000_000 else null), "queueMs" to (tStart - seg.queuedAt) / 1_000_000,
+                    "earlyAsr" to earlyUsed, "earlyMt" to earlyMtUsed, "merged" to seg.parts, "byStop" to seg.byStop, "pause" to seg.pause.toDouble()))
             updateMessage(id) { it.copy(translation = fullTranslation, status = MsgStatus.DONE, online = viaOnline, timing = timing, draft = false, faint = 0, paras = paras) }
             // 译文里原样留着的外语词（如“すみません”）后台查词义，界面显示成“すみません（对不起）”（D-006H）
             lookUpGlosses(fullTranslation, from, to)
@@ -2275,8 +2281,27 @@ class ConversationController(context: Context, val settings: Settings, val model
         if (e is CancellationException && !scope.isActive) throw e
     }
 
-    private fun markFailed(id: Long, e: Throwable, fallback: String) =
+    private fun markFailed(id: Long, e: Throwable, fallback: String) {
         updateMessage(id) { it.dropTail().copy(status = MsgStatus.FAILED, error = friendly(e, fallback), attachedTo = null) }
+        // R71：出错原因原样记进诊断记录（界面只显示温和的话，开发者要看真正的异常）
+        com.offlinetranslator.app.diag.DiagJournal.record("fail", mapOf("msg" to id, "shown" to friendly(e, fallback),
+            "error" to (e.javaClass.simpleName + ": " + (e.message ?: "")).take(500),
+            "stack" to e.stackTrace.take(8).joinToString(" | ")))
+    }
+
+    /** R71：一句话处理完，记进诊断记录（方向、识别原文、最终原文/译文、耗时、模型、档位），开着“附带录音”时存这段录音 */
+    private fun diagTurn(
+        id: Long, seg: Segment, side: Side, from: Lang, to: Lang, heard: String, src: String, dst: String,
+        timing: String, model: String?, extra: Map<String, Any?>,
+    ) = runCatching {
+        val clip = if (settings.diagKeepAudio) com.offlinetranslator.app.diag.DiagJournal.saveClip("${System.currentTimeMillis()}-$id", seg.samples, seg.more) else null
+        com.offlinetranslator.app.diag.DiagJournal.record("turn", mapOf(
+            "msg" to id, "side" to side.name, "from" to from.code, "to" to to.code, "auto" to (seg.side == null),
+            "tier" to settings.qualityTier.name, "heard" to heard, "src" to src, "dst" to dst,
+            "timing" to timing, "model" to model, "audio" to clip,
+            "audioSec" to (seg.samples.size + seg.more.sumOf { it.size }) / 16000.0,
+        ) + extra)
+    }
 
     /** 只把我们自己写的、给用户看的说明（IOException 的中文提示）透出，其他技术报错换成温和的话 */
     private fun friendly(e: Throwable, fallback: String): String {
@@ -2355,6 +2380,7 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 额度用完、密钥不对这类要用户知道的，说清原因。
      */
     private fun noticeOnlineFallback(e: Throwable) {
+        com.offlinetranslator.app.diag.DiagJournal.record("online_fail", mapOf("error" to (e.javaClass.simpleName + ": " + e.message.orEmpty()).take(300)))
         val now = System.currentTimeMillis()
         if (now - lastFallbackNoticeAt < 60_000) return
         lastFallbackNoticeAt = now

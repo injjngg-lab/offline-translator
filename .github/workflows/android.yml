@@ -37,6 +37,29 @@ jobs:
         run: ./scripts/fetch-deps.sh
       - name: 单元测试
         run: ./gradlew --no-daemon testDebugUnitTest
+      - name: 诊断上传自检（R71：凭据能写收件箱、不能写本仓库；单元测试加密的样例包传上去供开发者用私钥核对）
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          DIAG_UPLOAD_TOKEN: ${{ secrets.DIAG_UPLOAD_TOKEN }}
+          INBOX: ${{ github.repository_owner }}/diag-inbox
+        run: |
+          if [ -z "$DIAG_UPLOAD_TOKEN" ]; then echo "没配 DIAG_UPLOAD_TOKEN，App 只有“分享诊断包”"; exit 0; fi
+          H=(-H "Authorization: Bearer $DIAG_UPLOAD_TOKEN" -H "Accept: application/vnd.github+json")
+          inbox=$(curl -s -o /dev/null -w '%{http_code}' "${H[@]}" "https://api.github.com/repos/$INBOX")
+          echo "读收件箱：HTTP $inbox（应为 200）"
+          # 用假的 sha 试改本仓库 README：有写权限会回 409/422，没有回 403/404（什么都不会被改）
+          self=$(curl -s -o /dev/null -w '%{http_code}' -X PUT "${H[@]}" "https://api.github.com/repos/${{ github.repository }}/contents/README.md" \
+            -d '{"message":"scope-check","content":"eA==","sha":"0000000000000000000000000000000000000000"}')
+          echo "试写本仓库：HTTP $self（应为 403 或 404）"
+          if [ "$self" = "409" ] || [ "$self" = "422" ] || [ "$self" = "200" ]; then echo "::error::DIAG_UPLOAD_TOKEN 权限太大（能写本仓库），请重新生成只勾 diag-inbox 的令牌"; exit 1; fi
+          f=app/build/diag-selftest.otdiag
+          if [ -f "$f" ]; then
+            name="selftest-${GITHUB_SHA::7}-$(date +%s).otdiag"
+            python3 -c "import base64,json,sys;print(json.dumps({'message':'selftest','content':base64.b64encode(open(sys.argv[1],'rb').read()).decode()}))" "$f" > /tmp/body.json
+            up=$(curl -s -o /dev/null -w '%{http_code}' -X PUT "${H[@]}" "https://api.github.com/repos/$INBOX/contents/inbox/$name" -d @/tmp/body.json)
+            echo "上传样例包 $name：HTTP $up（应为 201）"
+            [ "$up" = "201" ] || { echo "::error::样例包传不上收件箱"; exit 1; }
+          fi
       - name: 版本号（按打包时间递增，App 内更新据此判断新旧）
         run: echo "APP_VERSION_CODE=$(( ($(date +%s) - 1735689600) / 60 ))" >> "$GITHUB_ENV"
       - name: 准备固定签名（每个包签名一样，新包能直接覆盖安装，模型不用重下）
@@ -45,6 +68,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: ./scripts/ci/signing_key.sh
       - name: 编译 APK（真机用，arm64）
+        env:
+          # R71：一键上传诊断数据的凭据（只能写私有收件箱仓库），没配时 App 只有“分享诊断包”
+          DIAG_UPLOAD_TOKEN: ${{ secrets.DIAG_UPLOAD_TOKEN }}
+          DIAG_REPO: ${{ github.repository_owner }}/diag-inbox
         run: ./gradlew --no-daemon assembleRelease
       - name: 检查发布版 JNI 回调签名（防止 R8 改坏导致真机闪退）
         run: python3 tests/ci/check_jni_signatures.py "$(ls app/build/outputs/apk/release/*.apk | head -1)"

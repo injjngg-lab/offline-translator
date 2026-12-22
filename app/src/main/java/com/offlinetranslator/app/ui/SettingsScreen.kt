@@ -772,6 +772,9 @@ fun SettingsScreen(
 
             // ---------- 问题反馈 ----------
             SettingsGroup(tr("问题反馈")) {
+                // R71：一键上传诊断数据 / 附带录音 / 分享诊断包
+                DiagUploadRows(context, s)
+                RowDivider()
                 SettingRow(
                     title = tr("复制诊断信息"),
                     subtitle = tr("遇到闪退或异常时，复制后发给开发者"),
