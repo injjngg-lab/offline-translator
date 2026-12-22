@@ -107,7 +107,13 @@ import kotlin.math.min
 fun PhotoScreen(controller: ConversationController, models: ModelManager, downloads: DownloadCenter, onBack: () -> Unit) {
     val context = LocalContext.current
     val session = remember { PhotoSession(context.applicationContext, controller, models) }
-    DisposableEffect(Unit) { onDispose { session.close() } }
+    DisposableEffect(Unit) {
+        onDispose {
+            session.close()
+            // 离开拍照翻译页：这一页用相机拍的照片（每张几 MB）都不再用了，删掉
+            Thread({ com.offlinetranslator.app.diag.StorageJanitor.clearPhotos(context.applicationContext) }, "cleanup-photos").start()
+        }
+    }
     var current by remember { mutableIntStateOf(0) }
     var listMode by remember { mutableStateOf(false) }
     var showOriginal by remember { mutableStateOf(false) }
@@ -116,12 +122,17 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
 
     // 拍照：系统相机拍好存到本 App 缓存目录（不需要相机权限）
     var pending by remember { mutableStateOf<Uri?>(null) }
+    var pendingFile by remember { mutableStateOf<File?>(null) }
     val takePicture = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val u = pending
         if (ok && u != null) {
             session.addImage(u)
             current = session.pages.size
+        } else {
+            // 没拍（点了返回）：相机可能已经建了空文件，删掉
+            pendingFile?.delete()
         }
+        pendingFile = null
     }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(10)) { uris ->
         if (uris.isNotEmpty()) current = session.pages.size
@@ -132,6 +143,7 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
         val f = File(dir, "photo-${System.currentTimeMillis()}.jpg")
         val uri = FileProvider.getUriForFile(context, context.packageName + ".photos", f)
         pending = uri
+        pendingFile = f
         runCatching { takePicture.launch(uri) }.onFailure { session.lastNotice = tr("打不开相机，请从相册选图") }
     }
     fun fromAlbum() = pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
