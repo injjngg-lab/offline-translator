@@ -138,7 +138,7 @@
 
 ```
 # 翻译（照 App 规则；不带引导加 --no-style）
-python3 tests/adult_dialogue/faithful.py run [--no-style] build-host3/mt_cli /tmp/mdl/m.gguf 3 app_hot out.jsonl --set=heldout2
+python3 tests/adult_dialogue/faithful.py run [--no-style] build-host3/mt_cli <本机临时目录> 3 app_hot out.jsonl --set=heldout2
 # 判定 / 对照 / 留档
 python3 tests/adult_dialogue/faithful.py judge out.jsonl --set=heldout2 --show=夸大,加戏
 python3 tests/adult_dialogue/faithful.py compare 带引导.jsonl 不带引导.jsonl --set=heldout2 --labels=带引导,不带引导 --show=夸大

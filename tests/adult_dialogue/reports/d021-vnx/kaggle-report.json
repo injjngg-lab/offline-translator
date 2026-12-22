@@ -1,7 +1,7 @@
 {
  "args": {
-  "gguf": "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/VoxNexus-MT-0.6B-Q4_0.gguf",
-  "data": "https://raw.githubusercontent.com/injjngg-lab/offline-translator/5a61bf18df806dd581fd79e8688254aab6983cc5/tests/kaggle/vnx",
+  "gguf": "本仓库（offline-translator）/releases/download/model-mirror/VoxNexus-MT-0.6B-Q4_0.gguf",
+  "data": "https://raw.githubusercontent.com/本仓库（offline-translator）/5a61bf18df806dd581fd79e8688254aab6983cc5/tests/kaggle/vnx",
   "epochs": 8,
   "lr": 5e-05,
   "batch_tokens": 1500,

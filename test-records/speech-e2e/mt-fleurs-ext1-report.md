@@ -83,4 +83,4 @@
 - 74.74：有的，一片装的，同房后七十二小时内服用。 → Có, dạng gói một viên, nên uống trong vòng bảy mươi hai giờ sau khi nhập viện.（参考：Có em, loại một viên, uống trong vòng bảy mươi hai tiếng sau quan hệ.）
 </details>
 
-工作流运行：https://github.com/injjngg-lab/offline-translator/actions/runs/50053142005（提交 680d2db）
+工作流运行：云端运行 50053142005（提交 680d2db）

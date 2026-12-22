@@ -59,4 +59,4 @@
 - 45.7：哎，别理他了。 → لا تهتم به.（参考：يا عم سيبك منه.）
 </details>
 
-工作流运行：https://github.com/injjngg-lab/offline-translator/actions/runs/50598384743（提交 f718f18）
+工作流运行：云端运行 50598384743（提交 f718f18）
