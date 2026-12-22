@@ -428,6 +428,7 @@ fun ConversationScreen(
             onPick = { src, dst -> phrasesOpen = false; controller.addPhrase(Side.ME, src, dst) },
             onReplayHistory = { text, lang -> controller.replayText(text, lang, Side.ME) },
             onDismiss = { phrasesOpen = false },
+            onTranslate = { text, from, to -> controller.translateDetached(text, from, to) {} },
         )
     }
     editFor?.let { m ->

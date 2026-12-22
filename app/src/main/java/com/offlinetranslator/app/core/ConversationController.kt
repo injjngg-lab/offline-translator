@@ -399,8 +399,12 @@ class ConversationController(context: Context, val settings: Settings, val model
     private fun keepListeningWhileSpeaking(): Boolean = settings.listenWhileSpeaking && (autoMode || !settings.autoSwitch)
 
     /** 把一段译文送去朗读（边译边读时每个分句调用一次） */
-    private fun speak(text: String, lang: Lang, side: Side, gen: Int = speakGeneration) {
-        if (!settings.speakEnabled || text.isBlank() || gen != speakGeneration) return
+    /**
+     * [force]：用户自己点的朗读（重播、常用句、朗读按钮）——对话页“朗读”开关关着也照样念；
+     * 开关只管自动朗读（12-22 用户：常用句“没有朗读按钮，不会朗读”，因为朗读默认关后这里一律不念）。
+     */
+    private fun speak(text: String, lang: Lang, side: Side, gen: Int = speakGeneration, force: Boolean = false) {
+        if ((!settings.speakEnabled && !force) || text.isBlank() || gen != speakGeneration) return
         lastSpokenSide = side
         synchronized(spokenRecent) {
             val now = System.nanoTime()
@@ -1084,13 +1088,13 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     fun replay(msg: Message) {
         interruptSpeaking()
-        speak(msg.translation, msg.toLang, msg.side)
+        speak(msg.translation, msg.toLang, msg.side, force = true)
     }
 
     /** 重播对话记录里的一句 */
     fun replayText(text: String, lang: Lang, side: Side) {
         interruptSpeaking()
-        speak(text, lang, side)
+        speak(text, lang, side, force = true)
     }
 
     fun clear() {
@@ -1235,7 +1239,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         val id = ids.getAndIncrement()
         addMessage(Message(id, side, from, to, source = source, translation = target, status = MsgStatus.DONE))
         interruptSpeaking()
-        speak(target, to, side)
+        // 点常用句就是要念给对方听：朗读开关关着也念
+        speak(target, to, side, force = true)
         scope.launch { runCatching { historyStore.append(side, from, to, source, target) } }
     }
 
