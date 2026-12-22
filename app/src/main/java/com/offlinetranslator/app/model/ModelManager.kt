@@ -295,7 +295,7 @@ class ModelManager(private val context: Context, private val settings: Settings)
     private fun cleanup(pack: ModelPack, dir: File) {
         dir.walkTopDown().filter { it.isDirectory && it.name == "test_wavs" }.toList().forEach { it.deleteRecursively() }
         // 翻译模型换版本时文件名不同（如老挝语专用的 mt-lo-<版本>.gguf），装好新的就删掉旧的
-        if (ModelCatalog.isMtPack(pack) || pack.id == ModelCatalog.MT_LO.id || pack.id == ModelCatalog.MT_VNX.id) {
+        if (ModelCatalog.isMtPack(pack) || pack.id == ModelCatalog.MT_LO.id || pack.id == ModelCatalog.MT_VNX.id || pack.id == ModelCatalog.MT_VNX_BASE.id) {
             pack.files.firstOrNull()?.let { removeOtherGguf(dir, it.fileName) }
         }
         if (pack.id.startsWith("asr-")) {

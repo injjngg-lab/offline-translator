@@ -110,6 +110,53 @@ def milmmt_prompt(text, src, tgt):
     return f"Translate this from {sn} to {tn}:\n{sn}: {spoken_numbers.normalize(text, src)}\n{tn}:"
 
 
+PLAMO_LANG = {"zh": "zh-hans"}
+
+
+def plamo_prompt(text, src, tgt, adult, shared=None):
+    """PLaMo 3 Translate（候选，D-023 筛查）：模型卡 PFML3 格式，术语表放进它原生的 glossary 字段（和混元同一份术语，成人语境带成人术语）。
+    BOS 由推理程序加。"""
+    if adult:
+        terms = shared if shared is not None else scene_terms.merge(adult_lexicon.glossary(text, src, tgt, adult=True), text, src, tgt, 8)
+    else:
+        terms = scene_terms.merge(adult_lexicon.glossary(text, src, tgt), text, src, tgt, 6)
+    g = "".join(f"<|plamo:index|>{a}<|plamo:item|>{b}" for a, b in terms)
+    tl = PLAMO_LANG.get(tgt, tgt)
+    return ("<|plamo:tag|>dataset<|plamo:msg|>translation" + (f"<|plamo:tag|>glossary{g}" if g else "")
+            + f"<|plamo:tag|>input<|plamo:msg|>{spoken_numbers.normalize(text, src)}<|plamo:tag|>output<|plamo:key|>lang<|plamo:val|>{tl}<|plamo:msg|>")
+
+
+_DADDY = re.compile(r"(?<![A-Za-z])[Dd]addy(?![A-Za-z])")
+
+
+_EN_TOKEN = re.compile(r"[A-Za-z][A-Za-z']*|[.!?]")
+_EN_NAME_SKIP = {"i", "i'm", "i'll", "i've", "i'd", "daddy", "daddy's", "mommy", "mommy's", "mom", "dad", "baby",
+                 "babe", "god", "jesus", "christ", "lord", "sir", "master", "mistress", "ma'am", "ok", "okay", "oh", "yes", "no"}
+
+
+def en_has_name(text):
+    """D-022：英语句子里有没有专有名词（句中大写开头的词，不算句首、I/I'm 和称呼 Daddy/Baby/God 等、全大写缩写）。
+    有就不交给快模型（它把 Temple of Heaven 翻成“天宫”）。和 App OfflineTranslator.hasEnName 一致。"""
+    start = True
+    for m in _EN_TOKEN.finditer(text):
+        w = m.group(0)
+        if w in ".!?":
+            start = True
+            continue
+        if not start and w[0].isupper() and w.lower() not in _EN_NAME_SKIP and not w.isupper():
+            return True
+        start = False
+    return False
+
+
+def vnx_plain(out, src_lang, tgt_lang, adult):
+    """D-022：快速档成人微调版不在成人语境时，中→英译文里独立的 daddy 改回 dad（普通句“我爸”被翻成 daddy 是成人向外溢，R52★）。
+    和 App OfflineTranslator.plainVnx 一致。"""
+    if adult or src_lang != "zh" or tgt_lang != "en":
+        return out
+    return _DADDY.sub(lambda m: "Dad" if m.group(0)[0] == "D" else "dad", out)
+
+
 _STUCK = re.compile(r"(.{1,4}?)\1{11,}", re.S)
 
 

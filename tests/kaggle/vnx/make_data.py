@@ -31,7 +31,8 @@ def eval_sources():
     out = set()
     d = ROOT / "tests" / "adult_dialogue"
     for f in list(d.glob("cases_*.jsonl")) + list((d / "heldout").glob("*.jsonl")) + list((d / "heldout2").glob("*.jsonl")) + list((d / "safety").glob("*.jsonl")) + \
-            list((d / "heldout3").glob("*.jsonl")) + list((d / "normal3").glob("*.jsonl")):   # D-022：大规模盲测（R53）
+            list((d / "heldout3").glob("*.jsonl")) + list((d / "normal3").glob("*.jsonl")) + \
+            list((ROOT / "tests" / "mt_big").glob("**/*.jsonl")):   # D-022：大规模盲测（R53）
         for l in f.read_text(encoding="utf-8").splitlines():
             if l.strip():
                 out.add(norm(json.loads(l)["src"]))
