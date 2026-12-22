@@ -1,17 +1,13 @@
-langs=en
-label=d001e-beam
-shards=5
-limit_real=600
+# D-012L 1b 实测确认：App 老挝安静门槛改成 22 dB（4e92ddd）后整链路真跑一遍，核对离线拼出来的数字
+# （30 dB：run 50591698268 + 补 COMET run 50623295924；门槛 0：run 50600825822）。
+# d012l-zh-w5ft1（12-21）：同配置换 W5 微调模型（svzh-ft1，Kaggle valid 耳语 5.9→2.5%、加噪耳语 26.4→6.3%、正常 1.06→0.86%）
+# d012l-zh-base（12-21）：普通话标准档原版 SenseVoice 五条件基线（含贴近小声、耳语），W5 微调模型出来后用同一配置加 asr_override=zh:standard=sv-zh-w5 ft_tag=svzh-ft1 比
+langs=zh
+label=d012l-zh-w5ft1
+shards=6
+limit_real=300
 comet=true
-quiet_sweep=1
-# D-001E（12-20 用户“提升英语，尤其快速档”）：英语标准档 VoxNexus 改束搜索（束宽 4）后的整链路，和 d010l-en-auto 同集同参数比；
-# quiet_sweep=1：每段 VoxNexus（束搜索）和 SenseVoice 都识别并记信噪比，重扫自动切换门槛（现 12 dB）。shards=5 免得 300 分钟超时。
-# 上一次：langs=zh
-# 上一次：label=d011l-zh-noisy2
-# 上一次：asr_run=50530871979
-# 上一次：comet=true
-# 上一次：quiet=zh:high=sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17@25
-# 上一次：mt_tiers=standard,high
-# 上一次：mt_groups=clean phone noisy
-# D-011L 第 1 项补跑：d011l-zh-noisy（run 50530871979）的翻译一个作业 5 小时没翻完（7341 段 × 两档）。
-# 复用它第 2、3 片识别结果，按声学条件分 3 个作业并行翻，比 高质量档（25 dB 切换）vs 标准档 的 COMET / 关键信息 / 进成人。
+conds=clean,phone,noisy,close,whisper
+mt_groups=clean,phone noisy,close whisper
+asr_override=zh:standard=sv-zh-w5
+ft_tag=svzh-ft1

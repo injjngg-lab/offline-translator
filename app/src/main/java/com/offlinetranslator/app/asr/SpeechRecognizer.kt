@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.asr
 
+import com.offlinetranslator.app.i18n.tr
 import com.k2fsa.sherpa.onnx.OfflineCohereTranscribeModelConfig
 import com.k2fsa.sherpa.onnx.OfflineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineMoonshineModelConfig
@@ -10,6 +11,7 @@ import com.k2fsa.sherpa.onnx.SpokenLanguageIdentificationWhisperConfig
 import com.k2fsa.sherpa.onnx.OfflineNemoEncDecCtcModelConfig
 import com.k2fsa.sherpa.onnx.OfflineQwen3AsrModelConfig
 import com.k2fsa.sherpa.onnx.OfflineRecognizer
+import com.k2fsa.sherpa.onnx.FeatureConfig
 import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig
 import com.k2fsa.sherpa.onnx.OfflineRecognizerResult
 import com.k2fsa.sherpa.onnx.OfflineSenseVoiceModelConfig
@@ -45,14 +47,18 @@ class SpeechRecognizer(
     /**
      * 每种模型用几个线程（D-007L 提速）：一次算整句的 CTC 类编码器（SenseVoice、NeMo CTC 的 Chao Phraya / IndicConformer、
      * Omnilingual）多开线程明显快——本机 4 核 2→4 线程 SenseVoice 每句 168→114 ms、Chao Phraya 73→54 ms，结果逐字相同
-     * （tests/speech_e2e/asr_threads_bench.py）；转写器（越南语 / 泰语 Zipformer、HAAS）线程一多反而更慢（越南语 54→114 ms），
+     * （tests/speech_e2e/asr_threads_bench.py）；小转写器（越南语 / 泰语 Zipformer）线程一多反而更慢（越南语 54→114 ms），
      * Whisper 判语种两次测 −9% / +8% 等于没变，这些仍用最多 2 个。threads() 是允许的上限。
      * Qwen3-ASR（D-011L 提速）：本机 4 核 2→4 线程实时率 0.577→0.369（快 36%），15 段测试录音结果逐字相同 → 也按上限开。
+     * NeMo 转写器（日语 HAAS、英语 Parakeet 0.6B，D-013L 提速）：编码器 6 亿参数，sherpa 2.0.4 下重扫 2→4 线程
+     * HAAS 每句 1257→915 ms（−27%）、Parakeet 4601→3199 ms（−30%），结果逐字相同 → 也按上限开；
+     * 越南语 Zipformer 30M 编码器小，重扫仍是 2 线程最快（3/4 线程 58→75/83 ms），不变。
      */
     private fun threadsFor(kind: AsrKind?): Int {
         val cap = threads().coerceAtLeast(1)
         return when (kind) {
-            AsrKind.SENSE_VOICE, AsrKind.NEMO_CTC, AsrKind.OMNILINGUAL_CTC, AsrKind.QWEN3_ASR, AsrKind.COHERE_TRANSCRIBE -> cap
+            AsrKind.SENSE_VOICE, AsrKind.NEMO_CTC, AsrKind.NEMO_TRANSDUCER, AsrKind.OMNILINGUAL_CTC, AsrKind.QWEN3_ASR,
+            AsrKind.COHERE_TRANSCRIBE -> cap
             else -> minOf(2, cap)
         }
     }
@@ -90,6 +96,23 @@ class SpeechRecognizer(
     fun recognize(lang: Lang, samples: FloatArray): String = recognizeGated(lang, samples, AudioGate.trim(samples))
 
     /**
+     * R60 录音/视频文件“准确优先”：用高质量档的识别模型（普通话 Qwen3-ASR 等），不按信噪比换回快模型
+     * （D-011L：Qwen3 每种条件都更准，切换只为省时间；文件翻译用户 12-21 说“更注重准确”）。高质量档模型没下载时照常识别。
+     */
+    @Synchronized
+    fun recognizeAccurate(lang: Lang, samples: FloatArray): String {
+        val hi = ModelCatalog.asrPackFor(lang, QualityTier.HIGH)
+        if (!models.isInstalled(hi)) return recognize(lang, samples)
+        val r = decode(hi, AudioGate.trim(samples))
+        AsrStatus.set(lang.chineseName, hi.title, null)
+        if (hi.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
+        return fixZh(cleanup(r.text, lang), lang, hi)
+    }
+
+    /** 高质量档这种语言的识别模型下载了没有（文件翻译界面提示用） */
+    fun hasAccurateModel(lang: Lang): Boolean = models.isInstalled(ModelCatalog.asrPackFor(lang, QualityTier.HIGH))
+
+    /**
      * [orig] 是原段（老挝语安静判断看它的信噪比），[x] 是 [AudioGate.trim] 切掉首尾旁人说话后的段（交给识别）。
      * D-008L：噪声矩阵 talker 20 dB 中 34.4→31.0、英 41.4→39.1、泰 29.6→28.2，干净不变；
      * 只切同一段里首尾明显更轻且真有声音的部分，不丢整段（用户 12-17：可能有多人对话）。和 app_chain.loudness_gate 一致。
@@ -106,16 +129,18 @@ class SpeechRecognizer(
             return if (snr >= ModelCatalog.ZH_HIGH_QUIET_SNR_DB) ModelCatalog.ASR_SENSEVOICE else pack
         }
         if (lang != Lang.EN || tier() != QualityTier.STANDARD || pack.id != ModelCatalog.ASR_EN_VNX.id) return pack
-        if (!models.isInstalled(ModelCatalog.ASR_SENSEVOICE)) return pack
+        // D-002E：很吵时换 Parakeet Unified 0.6B（真人嘈杂 41.2% vs SenseVoice 46.8%），没下载就还是 SenseVoice
+        val noisy = ModelCatalog.noisyEnPack(models::isInstalled)
+        if (!models.isInstalled(noisy)) return pack
         val mode = enAsrMode()
         val snr = if (mode == ModelCatalog.EnAsrMode.AUTO) AudioSnr.estimate(orig) else null
-        return if (ModelCatalog.useEnFast(mode, snr)) pack else ModelCatalog.ASR_SENSEVOICE
+        return if (ModelCatalog.useEnFast(mode, snr)) pack else noisy
     }
 
     private fun recognizeGated(lang: Lang, orig: FloatArray, x: FloatArray): String {
         val pack = quietPackFor(lang, orig) ?: routed(lang, orig, effectivePackFor(lang))
         val r = decode(pack, x)
-        AsrStatus.set(lang.chineseName, pack.title, if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && pack.id != packFor(lang).id) "${packFor(lang).title} 还没下载" else null)
+        AsrStatus.set(lang.label, pack.title, if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && pack.id != packFor(lang).id) tr("{0} 还没下载", packFor(lang).title) else null)
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
         return fixZh(cleanup(r.text, lang), lang, pack)
     }
@@ -135,7 +160,7 @@ class SpeechRecognizer(
      */
     @Synchronized
     fun recognizeAuto(a: Lang, b: Lang, samples: FloatArray, lastSpeakerLang: Lang? = null): Pair<Lang, String> {
-        if (!canAutoDetect(a, b)) throw IOException("自动识别需要其中一种语言是中文、英语、日语或韩语（泰语和老挝语之间分不出来）")
+        if (!canAutoDetect(a, b)) throw IOException(tr("自动识别需要其中一种语言是中文、英语、日语或韩语（泰语和老挝语之间分不出来）"))
         val x = AudioGate.trim(samples)   // 切掉段首段尾旁人说话；语种判断和识别都用它，老挝安静判断用原段
         // 有老挝/印地/马来语：SenseVoice 不认识它们（印地、马来一律标成英语），改用 Whisper 判断语种，再用该语言的模型识别。
         // Whisper 语种模型没下载时，若另一种是 SenseVoice 能判断的语言（中/日/韩），仍按原来的办法判断
@@ -151,7 +176,7 @@ class SpeechRecognizer(
             if (needsSenseVoiceCheck(code, a, b) && models.isInstalled(ModelCatalog.ASR_SENSEVOICE)) {
                 val r = runCatching { decode(ModelCatalog.ASR_SENSEVOICE, x) }.getOrNull()
                 if (r != null && pickLangWhisperChecked(code, r.lang, a, b, lastSpeakerLang) == Lang.ZH) {
-                    AsrStatus.set(Lang.ZH.chineseName, ModelCatalog.ASR_SENSEVOICE.title)
+                    AsrStatus.set(Lang.ZH.label, ModelCatalog.ASR_SENSEVOICE.title)
                     if (isNoSpeechTag(r.lang)) return Lang.ZH to ""
                     return Lang.ZH to fixZh(cleanup(r.text, Lang.ZH), Lang.ZH, ModelCatalog.ASR_SENSEVOICE)
                 }
@@ -176,18 +201,18 @@ class SpeechRecognizer(
         val pack = packFor(picked).let { if (models.isInstalled(it)) routed(picked, samples, it) else it }
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id || !models.isInstalled(pack)) {
             AsrStatus.set(
-                picked.chineseName, ModelCatalog.ASR_SENSEVOICE.title,
-                if (pack.id != ModelCatalog.ASR_SENSEVOICE.id) "${pack.title} 还没下载" else null,
+                picked.label, ModelCatalog.ASR_SENSEVOICE.title,
+                if (pack.id != ModelCatalog.ASR_SENSEVOICE.id) tr("{0} 还没下载", pack.title) else null,
             )
             return picked to fixZh(cleanup(r.text, picked), picked, ModelCatalog.ASR_SENSEVOICE)
         }
         // 专用模型加载或识别出错（如内存不足）时不让这句话失败，退回 SenseVoice 的结果
         // 专用模型的结果同样要过后处理（英语的口语钟点、常见听错）：以前这条路漏了，高质量档自动模式下英语后处理不生效
         val text = try {
-            fixZh(cleanup(decode(pack, x).text, picked), picked, pack).also { AsrStatus.set(picked.chineseName, pack.title) }
+            fixZh(cleanup(decode(pack, x).text, picked), picked, pack).also { AsrStatus.set(picked.label, pack.title) }
         } catch (e: Exception) {
             android.util.Log.w("SpeechRecognizer", "专用识别模型出错，退回 SenseVoice", e)
-            AsrStatus.set(picked.chineseName, ModelCatalog.ASR_SENSEVOICE.title, "${pack.title} 加载或识别出错（${e.message ?: e.javaClass.simpleName}）")
+            AsrStatus.set(picked.label, ModelCatalog.ASR_SENSEVOICE.title, tr("{0} 加载或识别出错（{1}）", pack.title, e.message ?: e.javaClass.simpleName))
             fixZh(cleanup(r.text, picked), picked, ModelCatalog.ASR_SENSEVOICE)
         }
         return picked to text
@@ -224,8 +249,8 @@ class SpeechRecognizer(
     private fun whisperLang(samples: FloatArray): String {
         val l = lid ?: run {
             val pack = ModelCatalog.LID_WHISPER
-            if (!models.isInstalled(pack)) throw IOException("缺少模型：${pack.title}")
-            fun onnx(prefix: String) = models.findOnnx(pack, prefix)?.path ?: throw IOException("模型文件不完整：${pack.title}")
+            if (!models.isInstalled(pack)) throw IOException(tr("缺少模型：{0}", pack.title))
+            fun onnx(prefix: String) = models.findOnnx(pack, prefix)?.path ?: throw IOException(tr("模型文件不完整：{0}", pack.title))
             SpokenLanguageIdentification(
                 assetManager = null,
                 config = SpokenLanguageIdentificationConfig(
@@ -245,7 +270,23 @@ class SpeechRecognizer(
 
     @Synchronized
     fun preload(lang: Lang) {
-        runCatching { recognizerFor(effectivePackFor(lang)) }
+        // D-012L 提速：主模型 + 按信噪比/档位会切到的备用模型都先加载，并各识别半秒静音预热——
+        // 模型权重是用到才从存储读进内存的，以前备用模型（老挝文模型、普通话高质量档的 SenseVoice、英语抗噪档）
+        // 第一次被切到的那句要多等加载+首次推理（老挝文模型 292 MB）。
+        (listOf(effectivePackFor(lang)) + alternatesFor(lang)).distinctBy { it.id }.forEach { p ->
+            runCatching { decode(p, FloatArray(AudioCapture.SAMPLE_RATE / 2)) }
+        }
+    }
+
+    /** 这种语言在当前档位可能被切到的备用识别模型（见 [quietPackFor]、[routed]），只列已下载的 */
+    private fun alternatesFor(lang: Lang): List<ModelPack> {
+        val out = mutableListOf<ModelPack>()
+        ModelCatalog.quietAsrPackFor(lang)?.let { out += it }
+        val p = effectivePackFor(lang)
+        if (lang == Lang.ZH && tier() == QualityTier.HIGH && p.id == ModelCatalog.ASR_KO_QWEN3.id) out += ModelCatalog.ASR_SENSEVOICE
+        // D-002E：英语标准档吵时换 Parakeet Unified 0.6B（没下载就 SenseVoice），加载要一两秒，也提前加载
+        if (lang == Lang.EN && tier() == QualityTier.STANDARD && p.id == ModelCatalog.ASR_EN_VNX.id) out += ModelCatalog.noisyEnPack(models::isInstalled)
+        return out.filter { models.isInstalled(it) }
     }
 
     /** 自动模式预加载：除两种语言各自的模型外，还要加载负责判断语种的 SenseVoice */
@@ -284,15 +325,17 @@ class SpeechRecognizer(
 
     private fun recognizerFor(pack: ModelPack): OfflineRecognizer {
         cache[pack.id]?.let { return it }
-        if (!models.isInstalled(pack)) throw IOException("缺少模型：${pack.title}")
+        if (!models.isInstalled(pack)) throw IOException(tr("缺少模型：{0}", pack.title))
         // Qwen3-ASR 没有 tokens.txt（用 tokenizer 目录），所以按需查找
         val tokens: String by lazy {
-            models.findFile(pack) { it.name == "tokens.txt" }?.path ?: throw IOException("模型文件不完整：${pack.title}")
+            models.findFile(pack) { it.name == "tokens.txt" }?.path ?: throw IOException(tr("模型文件不完整：{0}", pack.title))
         }
         fun onnx(prefix: String) = models.findOnnx(pack, prefix)?.path
-            ?: throw IOException("模型文件不完整：${pack.title}")
+            ?: throw IOException(tr("模型文件不完整：{0}", pack.title))
         val kind = ModelCatalog.asrKind(pack)
-        val nThreads = threadsFor(kind)
+        // D-002E 提速：Parakeet Unified 0.6B 编码器大（0.6B），和 SenseVoice 一样一次算整句，按上限开线程
+        // （sherpa 文档同结构的 v2 在 RK3588 上 2→4 线程实时率 0.14→0.09）；HAAS 等其他转写器照旧最多 2 个
+        val nThreads = if (pack.id == ModelCatalog.ASR_EN_UNIFIED.id) threads().coerceAtLeast(1) else threadsFor(kind)
         val modelConfig = when (kind) {
             AsrKind.SENSE_VOICE -> OfflineModelConfig(
                 // 语种设为 auto：一个实例同时服务中英日，模型自己判断语种，准确度几乎不受影响
@@ -312,11 +355,11 @@ class SpeechRecognizer(
             AsrKind.QWEN3_ASR -> OfflineModelConfig(
                 qwen3Asr = OfflineQwen3AsrModelConfig(
                     convFrontend = models.findFile(pack) { it.name == "conv_frontend.onnx" }?.path
-                        ?: throw IOException("模型文件不完整：${pack.title}"),
+                        ?: throw IOException(tr("模型文件不完整：{0}", pack.title)),
                     encoder = onnx("encoder"),
                     decoder = onnx("decoder"),
                     tokenizer = models.dirOf(pack).walkTopDown().firstOrNull { it.isDirectory && it.name == "tokenizer" }?.path
-                        ?: throw IOException("模型文件不完整：${pack.title}"),
+                        ?: throw IOException(tr("模型文件不完整：{0}", pack.title)),
                 ),
                 tokens = "", numThreads = nThreads,
             )
@@ -324,9 +367,9 @@ class SpeechRecognizer(
             AsrKind.MOONSHINE_V2 -> OfflineModelConfig(
                 moonshine = OfflineMoonshineModelConfig(
                     encoder = models.findFile(pack) { it.name.startsWith("encoder_model") }?.path
-                        ?: throw IOException("模型文件不完整：${pack.title}"),
+                        ?: throw IOException(tr("模型文件不完整：{0}", pack.title)),
                     mergedDecoder = models.findFile(pack) { it.name.startsWith("decoder_model_merged") }?.path
-                        ?: throw IOException("模型文件不完整：${pack.title}"),
+                        ?: throw IOException(tr("模型文件不完整：{0}", pack.title)),
                 ),
                 tokens = tokens, numThreads = nThreads,
             )
@@ -345,6 +388,7 @@ class SpeechRecognizer(
             )
         }
         val config = OfflineRecognizerConfig(modelConfig = modelConfig)
+        if (pack.id in ModelCatalog.NEMO_FEAT128) config.featConfig = FeatureConfig(featureDim = 128)   // D-013L：HAAS 日语 v1.5
         if (pack.id == ModelCatalog.ASR_EN_VNX.id) {
             // D-001E（12-20 英语专项，快速档）：VoxNexus 英语改束搜索（贪心→束宽 [ModelCatalog.EN_VNX_BEAM]）。
             // 真人 1000 句 安静/外放/嘈杂 18.1/34.2/47.1 → 17.5/33.3/44.8%，日常口语 22.3→21.0%；24M 小模型，多花的时间很少

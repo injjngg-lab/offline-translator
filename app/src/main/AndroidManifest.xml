@@ -9,8 +9,12 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <!-- 切到其他应用、锁屏时继续听和翻译（R48）：麦克风类型前台服务 -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!-- 实时字幕（R55）：录制其他软件正在播放的声音，媒体投影类型前台服务 -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- 实时字幕悬浮窗（R55 V1）：用户第一次开字幕时在系统设置里允许 -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <queries>
         <intent>
@@ -31,9 +35,11 @@
         android:label="@string/app_name"
         android:largeHeap="true"
         android:supportsRtl="true"
+        android:localeConfig="@xml/locales_config"
         android:theme="@style/Theme.OfflineTranslator">
         <activity
             android:name=".MainActivity"
+            android:configChanges="locale|layoutDirection"
             android:exported="true"
             android:launchMode="singleTop"
             android:screenOrientation="portrait"
@@ -43,7 +49,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             <!-- F6 别的 App 里把录音/视频分享进来翻译 -->
-            <intent-filter android:label="翻译录音/视频">
+            <intent-filter android:label="@string/share_av_label">
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="audio/*" />
@@ -108,6 +114,16 @@
             android:name=".bg.ListenService"
             android:exported="false"
             android:foregroundServiceType="microphone" />
+        <!-- 实时字幕（R55）：内录其他软件的声音；V0 先用于“检测其他软件能不能被录” -->
+        <service
+            android:name=".media.CaptureService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+        <activity
+            android:name=".media.ProjectionRequestActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <service
             android:name=".model.DownloadService"
             android:exported="false"

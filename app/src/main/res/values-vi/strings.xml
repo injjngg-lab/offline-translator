@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Dịch hội thoại ngoại tuyến</string>
+    <string name="widget_description">Chạm để bắt đầu hội thoại, gõ chữ để dịch hoặc mở câu thường dùng</string>
+    <string name="tile_label">Bắt đầu dịch hội thoại</string>
+    <string name="process_text_label">Dịch ngoại tuyến</string>
+    <string name="shortcut_listen">Bắt đầu hội thoại</string>
+    <string name="shortcut_listen_long">Mở là bắt đầu nghe</string>
+    <string name="shortcut_type">Gõ để dịch</string>
+    <string name="shortcut_type_long">Gõ hoặc dán văn bản để dịch</string>
+    <string name="shortcut_phrases">Câu thường dùng</string>
+    <string name="shortcut_phrases_long">Mở câu thường dùng</string>
+    <string name="widget_listen">Bắt đầu nói</string>
+    <string name="widget_type">Gõ chữ</string>
+    <string name="share_av_label">Dịch ghi âm/video</string>
+</resources>

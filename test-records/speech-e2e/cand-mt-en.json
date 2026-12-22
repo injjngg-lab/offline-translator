@@ -1,22 +1,22 @@
 {
  "gold": {
-  "comet": 88.75,
+  "comet": 88.73,
   "n": 200
  },
- "pk110m-ft-r1-en": {
+ "pk110m-ft-r2-en": {
   "clean": {
-   "comet": 83.58,
-   "chrf": 33.3,
+   "comet": 84.63,
+   "chrf": 34.4,
    "n": 200
   },
   "phone": {
-   "comet": 73.32,
-   "chrf": 25.0,
+   "comet": 75.41,
+   "chrf": 27.6,
    "n": 200
   },
   "noisy": {
-   "comet": 65.56,
-   "chrf": 20.9,
+   "comet": 67.53,
+   "chrf": 22.6,
    "n": 200
   }
  }

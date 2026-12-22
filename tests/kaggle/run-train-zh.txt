@@ -1,0 +1,22 @@
+# 六语线 Kaggle 训练触发（kaggle-train-zh.yml，只认每个键最后一行）；和英语线/成人线共用 kaggle-train 并发组，一次只跑一个
+# 第 1 次（run 50664976814）：流程通了（装包、训练、导出 int8 239 MB、产物上传），但 0 条训练数据——Kaggle 把上传的 .tar 自动解开了，脚本还在找 .tar → 改成在挂载目录里按文件名找
+# 第 2 次（run 50689033622）：通了——600 句（1.8 小时含加噪）每步 0.7 秒（2×T4，每卡显存 3.5 GB），8.9 分钟训练、导出、评测都过；学习率预热原配置 25000 步，冒烟里学习率太小所以和原版一样；valid 只评到正常说法 → 预热改 1000 步、valid 打乱
+# 第 3 次（正式）：全量 耳语×3（1 干净+2 加噪）+ 正常×1 约 5.3 万条/80 小时，每轮约 2500 步≈30 分钟，限时 230 分钟
+# 第 3 次推上 Kaggle 后 GitHub 工作流被取消（run 50691656384，让成人线先排），笔记本 12-20 23:12 UTC 已在 Kaggle 上跑 → 这里只取结果（mode=run
+# 第 3 次结果（svzh-ft1）：AISHELL6 真耳语 13.4→4.4%，但日常口语整链路真人干净 9.8→17.5%（同音字乱替），训过头+语料太窄 → 不接
+# 第 4 次（ft2 冒烟 svzh-smoke3，run 50785407918）：在 Kaggle 上 77 分钟后报错——Python requests 连 us.openslr.org 证书不符，AISHELL-1 没下到；且 AISHELL-1 包里是每人一个 .tar.gz 要再解一层 → 改用 curl + 镜像探测、解两层
+# 第 5 次（ft2 冒烟，svzh-smoke4）：同上改法再冒烟；原第 4 次说明：混 AISHELL-1 通用普通话 + 冻结 tp_encoders/ctc/embed + 学习率 2e-5 + 只训 1 轮；笔记本里加 AISHELL-1 dev 通用评测
+# 第 5 次结果（smoke4，run 50821638124）：curl 镜像通了（openslr.elda.org），但 AISHELL-1 参考 0 句——参考文本在 data_aishell.tgz 开头不在 resource 包；训练没起来——hydra 把 freeze_param 里的逗号当成扫参 → 参考改从同一个包读、freeze_param 加引号
+# 第 6 次（ft2 冒烟，svzh-smoke5）：同上修好再冒烟
+# 第 6 次结果（smoke5，run 50831339922）：冻结生效（530 个参数）、训练导出评测都通（48.7 分钟）；但 AISHELL-1 仍 0 句——参考文本在包的最后（34 分钟才读到）→ 改成先存音频、读完再按参考过滤
+# 第 7 次（ft2 冒烟，svzh-smoke6）：同上修好再冒烟
+# 第 7 次结果（smoke6，run 50850039981）：全通——AISHELL-1 146 句+dev 40 句、标点、冻结、通用 dev 评测（base 13.1 / ft 13.6，冒烟只训 2 分钟不作数）
+# 第 8 次（正式 ft2，svzh-ft2）：耳语×2（1 干净+1 加噪）+ 正常×1 + AISHELL-1 40 小时（一半加噪），冻结上层，学习率 2e-5，1 轮，限时 150 分钟
+# 原第 2 次参数：W5 普通话 SenseVoice 耳语微调冒烟（600 句、训 15 分钟、导出 int8、valid 上和原版比）
+script=tests/kaggle/ft_sensevoice_zh.py
+slug=ot-ft-zh
+tag=svzh-ft2
+datasets=ot-aishell6-w5
+mode=run
+wait=340
+args={"smoke": false, "name": "sv-zh-w5", "lr": 0.00002, "n_aug": 1, "general_hours": 40, "max_epoch": 1, "train_minutes": 150, "save_every": 1000}
