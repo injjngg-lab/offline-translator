@@ -97,8 +97,9 @@ kotlin {
 }
 
 dependencies {
-    // R66：Compose 1.11（懒加载列表预取可暂停组合，滚动更稳）。1.12 起要 AGP 9.1 + compileSdk 37，先停在 1.11
-    val composeBom = platform("androidx.compose:compose-bom:2026.06.01")
+    // R66：试过升 Compose 1.11（BOM 2026.06.01）：编译过，但防闪烁测试“灰字变正式”第 4 帧亮度掉 1.3%（门槛 1%），
+    // 原因没查清前先留在 1.7，下一轮带逐帧日志再试。1.12 起要 AGP 9.1 + compileSdk 37
+    val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
