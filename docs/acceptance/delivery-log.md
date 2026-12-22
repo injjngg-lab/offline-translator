@@ -229,13 +229,21 @@
 
 ---
 
-## D-004E 2026-12-22 · 英语吵时/高质量档识别换 Cohere 2.0 Nano（2B 在手机上崩之后）（专项提升英语识别与翻译 / claude/project-thread-cqnfm0）
-- 用户原话：12-22 09:39 “cohere没有办法在手机上跑吗”；09:40 “可以换成新的计算库试试”；09:41 “那安静快速档还是用目前的”，对“吵时英语换 Nano”回“可以”。
-- 背景：0.1.0-8078e25 真机闪退。cohere-arm.yml 在 arm64 上复现：2B 包（sakurasui）的 MatMulNBits 4 位权重在 ORT 1.28.2（sherpa 2.0.4 自带）预打包时崩（sqnbitgemm_neon），x86 不崩；改 int8 动态量化仍崩；Nano 包（Sporer）正常，25 秒录音 0.7 秒。紧急修复线 PR #80/#82 关掉英语/阿拉伯语 2B。
-- 交付物：①App 英语吵时（<30 dB）和高质量档用 Nano（ModelCatalog.ASR_EN_COHERE_NANO，noisyEnPack Nano→Unified→SenseVoice），安静仍 VoxNexus；Nano 进 CI 清单、模拟器盘 16G；app_chain 镜像。②整链路 d004e-nano（quiet_sweep）定门槛、比识别/COMET/进成人/误判。③新计算库（ORT 1.32）能否让 2B 在 arm64 跑：cohere-arm 第 6 次（关预打包 / sherpa 源码配 ORT 1.32）。
-- 通过条件：真人外放、嘈杂比 d002e-final（Unified 23.9/36.9）低、安静不升；普通误判 0；模拟器 PerfBenchmark asr_en_noisy_first_ms 不明显变慢；arm64 已验证加载识别。
-- 必须过的门禁：G-unit、G-mirror、G-apk、G-speech-e2e、G-device。
-- 证据：（待 d004e-nano、PR CI）
+## D-004E 2026-12-22 · 识别库换新版 onnxruntime 1.32，英语吵时/高质量档接回 Cohere 2B（手机上不再崩），Nano 兜底（专项提升英语识别与翻译 / claude/project-thread-cqnfm0）
+- 用户原话：12-22 09:39 “cohere没有办法在手机上跑吗”；09:40 “可以换成新的计算库试试”；09:41 “那安静快速档还是用目前的”；09:42 对“安静时快速档还是用现在的模型，只在吵的时候自动换更准的：英语、韩语换 Nano，以后大号 Cohere 跑得起来就换大号”回“可以”。
+- 背景：0.1.0-8078e25 真机闪退。cohere-arm.yml 在 arm64 上复现：2B 包（sakurasui）的 MatMulNBits 4 位权重在 ORT 1.28.2（sherpa 2.0.4 自带）预打包时崩（sqnbitgemm_neon），x86 不崩；改 int8 动态量化仍崩；Nano 包（Sporer）正常。紧急修复线 PR #80/#82 关掉英语/阿拉伯语 2B。
+- 交付物：
+  1. 新识别库：build-sherpa-ort.yml 从源码编 sherpa-onnx 2.0.4 安卓库（arm64-v8a、x86_64）配官方 onnxruntime-android 1.32.0，放 release model-mirror；scripts/fetch-deps.sh 默认用它（SHERPA_ORT=1.28.2 可退回），拍照识字的 ORT 头文件同版本。
+  2. 英语吵时（<30 dB）和高质量档重新用 2B（EN_USE_COHERE=true），Nano 一起下载兜底（noisyEnPack 2B→Nano→Unified→SenseVoice）；加载保险：加载 2B 前留标记、加载完删，下次启动标记还在 → 这台手机不再用 2B（ModelCatalog.cohere2bBroken），不会反复闪退。阿拉伯语仍 Omnilingual（AR_USE_COHERE=false，阿拉伯语暂停）。app_chain 英语两档回 cohere2-en。
+  3. Nano 整链路 d004e-nano（quiet_sweep）留档，作兜底的成绩。
+- 通过条件：arm64 上 2B 加载识别不崩；新库下模拟器全套（识别/说话检测/打分/朗读/拍照识字）全绿、和旧库结果一致、速度不退；单元测试、镜像门禁过。
+- 必须过的门禁：G-unit、G-model、G-device、G-jni、G-mirror、G-ui-zh、G-perf、G-apk、G-realdevice（真机确认）。
+- 证据：
+  - arm64（GitHub ubuntu-24.04-arm，run 51024581473）：sherpa 2.0.4 源码 + ORT 1.32.0 的 sherpa-onnx-offline 跑 2B 英语 8.4 秒录音 0.78–0.89 秒，结果全对，内存 2.3 GB；同机 ORT 1.28.0 Python 加载 decoder 段错误（复现原崩溃），加 session.disable_prepacking 不崩（备用办法）。
+  - 官方 sherpa 安卓 JNI 绑 VERS_1.28.2 符号版本，ORT 1.32 安卓版是 VERS_1.32.0 → 不能直接换 .so，所以自己编（run 51025598122）。
+  - 新库编译（run 51026694985）：两个架构 JNI 都链到 VERS_1.32.0，libonnxruntime.so LOAD 段 16 KB 对齐（0x4000）。sha256 8af40d6b…a2d2c。
+  - Nano 整链路 d004e-nano（run 51008312026 识别部分，11313 句，quiet_sweep）：≥30 dB 切 真人 干净/外放/嘈杂 14.7/25.6/36.3、合成 10.2/20.2/30.9；全 Nano 12.7/25.3/36.2。对比 Unified（d002e-final）14.3/23.9/36.9、2B（d002e-cohere）13.6/17.7/27.3 → Nano 和 Unified 差不多，远不如 2B，所以只当兜底。翻译部分待出。
+  - PR CI：（待新库下的打包与测试、cohere-device）
 - 用户验收：待反馈
 
 ---
