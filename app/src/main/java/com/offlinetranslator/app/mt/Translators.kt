@@ -109,6 +109,9 @@ class OfflineTranslator(
     /** R60 文件翻译“准确优先”：这期间不交给 VoxNexus 快速小模型，一律混元（带上文）。调用方在 mtLock 里设、用完复位 */
     @Volatile var preferQuality = false
 
+    /** 实时字幕“速度优先”（用户 12-22 真机“太慢了”）：高质量档也交给留着的 1.8B（加载了的话），不等 7B。调用方在 mtLock 里设、用完复位 */
+    @Volatile var preferFast = false
+
     /** R60：因为译文冒出原文没有的粗话而换模型重翻的段数（测试、诊断用） */
     @Volatile var spillRetries = 0
         private set
@@ -296,7 +299,7 @@ class OfflineTranslator(
      */
     private fun pick(piece: String, from: Lang, to: Lang, adult: Boolean, menu: Boolean = false): Long {
         val fast = fastHandle
-        val useFast = fast != 0L && !adult && SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS
+        val useFast = fast != 0L && (preferFast || !adult && SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS)
         // 老挝语专用模型（D-009L 第 2 批实测，口语对话 COMET，裸跑）：
         // 老挝→中 MiLMMT-4B 87.2 / 1.8B 77.0 / 7B 82.9（亲密台词 77.0 / 67.3 / 72.1）→ 不分档位、不分语境都用它；
         // 中→老挝 MiLMMT-4B 83.4 / 1.8B 69.5 / 7B 84.4（亲密 75.2 / 64.0 / 77.6）→ 本来由 1.8B 翻时（标准档、高质量档的短句）用它，7B 照旧
@@ -318,7 +321,7 @@ class OfflineTranslator(
     /** 不按老挝语专用模型时本来该用的混元模型（高质量档短句给 1.8B，其余给主模型） */
     private fun mainFor(piece: String, from: Lang, adult: Boolean): Long {
         val fast = fastHandle
-        val useFast = fast != 0L && !adult && SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS
+        val useFast = fast != 0L && (preferFast || !adult && SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS)
         lastModel = (if (useFast) fastPath else loadedPath)?.let { File(it).name.removeSuffix(".gguf") }
         return if (useFast) fast else handle
     }
@@ -392,7 +395,7 @@ class OfflineTranslator(
         if (dir !in ModelCatalog.VNX_DIRECTIONS) return false
         // D-021：成人口语微调版在这几个方向的成人句上不输 1.8B 带术语表（盲测），成人语境也交给它
         if (adult && dir !in ModelCatalog.VNX_ADULT_DIRECTIONS) return false
-        val useFast = fastHandle != 0L && SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS
+        val useFast = fastHandle != 0L && (preferFast || SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS)
         return useFast || (loadedPath?.let { File(it).length() } ?: 0L) <= BIG_MODEL_BYTES
     }
 
