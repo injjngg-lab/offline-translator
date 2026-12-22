@@ -93,7 +93,9 @@ class MainActivity : ComponentActivity() {
             app.controller.missingPacks().isEmpty() -> Screen.CONVERSATION
             else -> Screen.MODELS
         }
-        if (startScreen == Screen.CONVERSATION) app.controller.warmUp()
+        // App 一打开就把识别、翻译模型加载并预热好（D-005H，用户 12-22“尤其是 app 一打开就准备，预热好”）：
+        // 直接打开拍照翻译时也热，回到对话页第一句不用等
+        if (startScreen == Screen.CONVERSATION || (startScreen == Screen.PHOTO && app.controller.missingPacks().isEmpty())) app.controller.warmUp()
         // R63：后台看看有没有新版（每 6 小时最多一次，设置里可关；开发包/测试包不自动查）
         if (savedInstanceState == null && onboarded) com.offlinetranslator.app.update.AppUpdater.autoCheck(this, app.models)
         val crashReport = CrashLog.pendingReport(this)
