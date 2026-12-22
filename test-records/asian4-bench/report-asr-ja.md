@@ -28,4 +28,4 @@
 | sherpa-onnx-whisper-turbo | 6.3 | 12.2 | 9.4 | 3.2 | 7.2 |
 | sherpa-onnx-zipformer-ja-reazonspeech-2024-08-01 | 21.4 | 22.2 | 19.0 | 26.7 | 32.0 |
 
-CPU：4 核                               AMD EPYC 7763 64-Core Processor
+CPU：4 核                               云端机器

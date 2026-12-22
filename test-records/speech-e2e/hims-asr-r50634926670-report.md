@@ -904,4 +904,4 @@ If this is a private r | | | | | | | | | | | | | |
 </details>
 
 
-工作流运行：https://github.com/injjngg-lab/offline-translator/actions/runs/50634926670（提交 e6ad20e）
+工作流运行：云端运行 50634926670（提交 e6ad20e）

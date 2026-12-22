@@ -34,4 +34,4 @@
 **sada** 参考：الديرة نت الديرة دوت الديرة نت الديرة نت
 - Qwen3-ASR 0.6B（int8，不指定语种）：H
 
-CPU：4 核                               AMD EPYC 9V45 96-Core Processor；运行 https://github.com/injjngg-lab/offline-translator/actions/runs/50591403740（提交 6f69f3c）
+CPU：4 核                               云端机器；运行 云端运行 50591403740（提交 6f69f3c）

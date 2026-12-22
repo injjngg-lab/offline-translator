@@ -126,6 +126,9 @@ def doc_problems():
             if g not in known:
                 probs.append(f"docs/acceptance/{name} 引用了不存在的门禁 {g}")
     probs += roadmap_problems()
+    # 用户 12-23：测试记录、文档不许带个人信息、电脑配置、本地路径、GitHub 账号（redact.py）
+    import redact
+    probs += redact.problems()
     return probs
 
 
@@ -199,7 +202,7 @@ def main(argv):
             for p in probs:
                 print(f"  ✗ {p}")
         else:
-            print("\n自动检查通过（镜像同步 / 词表副本 / 门禁编号 / 滚动规划 / 用例没被删）")
+            print("\n自动检查通过（镜像同步 / 词表副本 / 门禁编号 / 滚动规划 / 用例没被删 / 记录去隐私）")
     return 1 if probs else 0
 
 

@@ -90,4 +90,4 @@ Here's a breakdown of the translation choices:
 （参考：بخير الله يسلمك، بس تعبان من الدوام.）
 </details>
 
-工作流运行：https://github.com/injjngg-lab/offline-translator/actions/runs/50642955522（提交 61d1c1a）
+工作流运行：云端运行 50642955522（提交 61d1c1a）

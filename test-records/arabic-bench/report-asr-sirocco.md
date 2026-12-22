@@ -47,4 +47,4 @@
 - Sirocco-ASR-v1（AI71，2.1B，transformers fp32 只比准确率）：الديرة. الديرة نت. الديرة نت. الديرة نت. الديرة نت.
 - Sirocco-ASR-v1 只用注意力解码器贪心（转 sherpa 后的样子，fp32）：الديرة. الديرة نت. توتنهام. الديرة نت. الديرة نت. توتنهام.
 
-CPU：4 核                               AMD EPYC 9V45 96-Core Processor；sherpa-onnx 2.0.4；运行 https://github.com/injjngg-lab/offline-translator/actions/runs/50607616748（提交 4362e43）
+CPU：4 核                               云端机器；sherpa-onnx 2.0.4；运行 云端运行 50607616748（提交 4362e43）

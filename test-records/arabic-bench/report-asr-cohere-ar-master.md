@@ -34,4 +34,4 @@
 **sada** 参考：الديرة نت الديرة دوت الديرة نت الديرة نت
 - Cohere Transcribe Arabic 07-2026（2B int8）：الديرة
 
-CPU：4 核                               Intel(R) Xeon(R) 6973P-C；sherpa-onnx master；运行 https://github.com/injjngg-lab/offline-translator/actions/runs/50599750233（提交 c2a861a）
+CPU：4 核                               云端机器；sherpa-onnx master；运行 云端运行 50599750233（提交 c2a861a）

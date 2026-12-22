@@ -816,4 +816,4 @@ If this is a private r | | | | | | | | | | | | | |
 </details>
 
 
-工作流运行：https://github.com/injjngg-lab/offline-translator/actions/runs/50117009913（提交 8da1373）
+工作流运行：云端运行 50117009913（提交 8da1373）

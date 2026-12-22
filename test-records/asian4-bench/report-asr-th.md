@@ -22,4 +22,4 @@
 | sherpa-onnx-whisper-turbo | 42.9 | 43.0 | 45.8 | 46.9 | 37.2 |
 | sherpa-onnx-zipformer-thai-2024-06-20 | 10.2 | 14.0 | 10.9 | 12.1 | 6.8 |
 
-CPU：4 核                               AMD EPYC 9V45 96-Core Processor
+CPU：4 核                               云端机器
