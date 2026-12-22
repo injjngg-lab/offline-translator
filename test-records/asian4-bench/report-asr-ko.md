@@ -20,4 +20,4 @@
 | sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17 | 5.7 | 8.4 | 13.5 | 9.3 | 3.7 |
 | sherpa-onnx-whisper-turbo | 3.3 | 5.3 | 8.7 | 3.0 | 1.4 |
 
-CPU：4 核                               AMD EPYC 9V45 96-Core Processor
+CPU：4 核                               云端机器

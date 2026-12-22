@@ -34,4 +34,4 @@
 **sada** 参考：الديرة نت الديرة دوت الديرة نت الديرة نت
 - Whisper turbo 阿拉伯方言微调（oddadmix v2，int8）：أدير، أدير عليك، روكنا، أدير عليك، أدير عليك، أدير، أدير عليك، روكنا، أدير عليك.
 
-CPU：4 核                               INTEL(R) XEON(R) PLATINUM 8573C；运行 https://github.com/injjngg-lab/offline-translator/actions/runs/50591403740（提交 6f69f3c）
+CPU：4 核                               INTEL(R) XEON(R) PLATINUM 8573C；运行 云端运行 50591403740（提交 6f69f3c）

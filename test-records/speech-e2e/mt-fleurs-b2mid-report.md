@@ -182,4 +182,4 @@
 - 75.17：认识你之后才开始失眠的。 → Tôi chỉ bắt đầu mất ngủ sau khi gặp được bạn.（参考：Chỉ mất ngủ từ hôm quen em thôi.）
 </details>
 
-工作流运行：https://github.com/injjngg-lab/offline-translator/actions/runs/50086644881（提交 bb439f8）
+工作流运行：云端运行 50086644881（提交 bb439f8）
