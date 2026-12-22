@@ -177,6 +177,8 @@ fun ConversationScreen(
     onLaunchConsumed: () -> Unit = {},
     onOpenFile: () -> Unit = {},
     onOpenCaption: () -> Unit = {},
+    /** 这对语言的对话模型都装好了（进页面、换语言时各调一次）：后台顺带把拍照翻译要用的认字模型装上 */
+    onPairReady: (Lang, Lang) -> Unit = { _, _ -> },
 ) {
     // 整页只看“不含气泡”的那部分状态（R66 第二轮）：逐字译文每 50 ms 更新一次气泡列表，
     // 以前整页都跟着重组；现在气泡只在列表里读（LiveConversationList），整页只在按钮/提示等变化时重组
@@ -200,6 +202,8 @@ fun ConversationScreen(
     var phrasesOpen by remember { mutableStateOf(false) }
     var summaryOpen by remember { mutableStateOf(false) }
     val missing = remember(myLang, partnerLang) { controller.missingPacks() }
+    // 用户 12-22“默认安好”：拍照认字模型（含泰/韩/越增强包）跟着语言对自动装，不等第一次拍照再提示
+    LaunchedEffect(myLang, partnerLang, missing.isEmpty()) { if (missing.isEmpty()) onPairReady(myLang, partnerLang) }
     // 选了高质量档却在用标准翻译模型：挂一条提示，点一下重试
     val mtStatus by com.offlinetranslator.app.mt.MtStatus.state.collectAsState()
     val mtFallback = mtStatus.fallback != null && missing.isEmpty()
