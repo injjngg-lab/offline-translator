@@ -484,7 +484,7 @@ private fun LiveConversationList(
     lang: Lang,
     forUser: Boolean,
     reduceMotion: Boolean,
-    listenKey: String?,
+    listenKey: Any?,
     verticalPadding: androidx.compose.ui.unit.Dp,
     onReplay: (Message) -> Unit,
     onShowCard: (Message) -> Unit,
