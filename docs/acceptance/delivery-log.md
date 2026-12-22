@@ -279,7 +279,7 @@
   2. ModelCatalog.VNX_DIRECTIONS 加 zh-vi、th-zh（只普通句；成人句照旧混元）。大规模翻译测试集固定子集（test-records/mt-big/rep-vnx-vith.md 对照 rep5 的 hy18）普通句 chrF 中→越 37.8/37.1、泰→中 17.2/16.0，每句约 0.1–0.2 秒对 0.7–1.0 秒；成人句合格率 56.6%/61.4%、60.5%/65.5% 低 → 不进 VNX_ADULT_DIRECTIONS。老挝语快模型不支持，仍用现在的模型。
 - 对应要求：R29（每轮提速）、3b（快速档又快又准）、R32★（按方向选模型）、R42（长句边说边译）、用户 12-22“不要一句没说完就疯狂跳”。
 - 通过条件：G-unit（LongTurnCutTest.cutSecondsByLanguage、VnxBridgeTest）、G-mirror、打包与整机测试绿；真机：中/英/越/泰/老挝/韩连着说，每段约 2 秒后的第一个停顿就出译文，短句来回不被切碎；日语仍约 3 秒；中→越、泰→中普通句气泡下模型显示 mt-vnx…。
-- 证据：（CI 跑完补）
+- 证据：PR #79 合并（3cc4e13），云端 run 50973815937 全绿（编译+单元首次因 Maven 429 拉不到依赖，重跑通过；真实模型、模拟器、门禁一次过）；G-mtscale 见 test-records/mt-big/rep-vnx-vith.md；G-speech-e2e 用切段模拟 test-records/vad/long-turn-cut-sweep-d008h.md；G-apk：apk-latest 发布说明提交 f532f35（2026-12-22 08:46 UTC），git merge-base 确认包含 3cc4e13。附带修设置“计算线程数”拖不到 6（滑块截断改四舍五入，PR #84 合并 f532f35，同包）。
 - 待真机确认：上面真机项。
 - 用户验收：待反馈
 
