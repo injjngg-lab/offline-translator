@@ -1240,18 +1240,29 @@ class ConversationController(context: Context, val settings: Settings, val model
     private suspend fun translateDraft(d: Draft, side: Side?, halt: Int) {
         val from = d.live.from
         val to = d.live.to
-        while (draftAlive(d.epoch, halt)) {
+        // 这段话已经切出去、但准确版还在排队（[pendingTails] 里还挂着它）时，草稿译文接着翻、接着显示：
+        // 以前一切出去就不翻了，准确版落后十几秒时这段的译文就空着十几秒（D-022L 时间线：中文说话译文最长 12 秒不动）
+        fun waiting() = d.epoch < draftEpoch.get() && synchronized(specLock) { pendingTails.containsKey(d.epoch) }
+        while (draftAlive(d.epoch, halt) || waiting()) {
             val fixed = synchronized(d) { d.fixedTodo.removeFirstOrNull() }
             val tail = if (fixed != null) null else synchronized(d) { d.tailTodo.also { d.tailTodo = null } }
             val text = fixed ?: tail ?: return
             val t = AdultContext.document { translateDetachedInDocument(text, from, to, emptyList(), false, { }, fast = true, rough = true) }
-            if (!draftAlive(d.epoch, halt)) return
             synchronized(d) {
                 if (fixed != null) d.live.putFixed(fixed, t)
                 // 尾巴翻完时已经有新说完的小半句在等：这份尾巴过时了，不显示
                 else if (t.isNotBlank() && d.fixedTodo.isEmpty()) d.live.putTail(t)
             }
-            showDraft(d, side, halt)
+            if (draftAlive(d.epoch, halt)) showDraft(d, side, halt)
+            else {
+                val still = synchronized(specLock) {
+                    val p = pendingTails[d.epoch] ?: return@synchronized false
+                    pendingTails[d.epoch] = PendingTail(p.who, p.from, p.source, synchronized(d) { d.live.translation().first })
+                    true
+                }
+                if (!still) return
+                settlePending()   // 把挂着的草稿按新的译文重排一遍
+            }
         }
     }
 
