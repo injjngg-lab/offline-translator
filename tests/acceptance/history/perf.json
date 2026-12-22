@@ -2164,6 +2164,26 @@
      "note": "英语说话长段改回只用小模型：定稿=草稿（D-016 为 3852）"
     }
    }
+  },
+  {
+   "round": "D-014L",
+   "date": "2026-12-22",
+   "source": "hims-asr CI run 50931485330（同程序 4 线程，真人韩语 600 句）",
+   "commit": "pending",
+   "ref": "test-records/hims-asr/cohere2-d014l-report.md",
+   "wavs": null,
+   "metrics": {
+    "ko_high_asr_rtf": {
+     "value": 0.059,
+     "unit": "rtf",
+     "note": "韩语高质量档 Qwen3-ASR 0.193 → Cohere Nano 0.059（快 3.3 倍，更准）"
+    },
+    "ko_std_noisy_asr_rtf": {
+     "value": 0.059,
+     "unit": "rtf",
+     "note": "快速档吵时 SenseVoice 0.034 → Nano 0.059；安静时仍 0.034"
+    }
+   }
   }
  ]
 }
