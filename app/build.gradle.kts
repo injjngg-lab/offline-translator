@@ -12,7 +12,8 @@ android {
         applicationId = "com.offlinetranslator.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
+        // R63：CI 传按打包时间递增的版本号（2025-01-01 起的分钟数），App 内更新据此判断新旧、系统也不会当成降级；本地/测试包为 1
+        versionCode = (System.getenv("APP_VERSION_CODE") ?: "").toIntOrNull() ?: 1
         // 版本号带提交号（CI 传 APP_BUILD_SHA），设置页“版本”和闪退记录里能看出手机装的是哪个提交
         val buildSha = (System.getenv("APP_BUILD_SHA") ?: "").take(7)
         versionName = if (buildSha.isNotEmpty()) "0.1.0-$buildSha" else "0.1.0-dev"
@@ -40,6 +41,24 @@ android {
         }
     }
 
+    // R63：固定签名。CI 从加密存档解出同一把密钥（scripts/ci/signing_key.sh），每个包签名都一样，新包能直接覆盖安装、模型不用重下；
+    // 没有密钥时（本地、外部 PR）退回调试签名
+    val fixedKeystore = System.getenv("APP_SIGNING_KEYSTORE")?.let { file(it) }?.takeIf { it.exists() }
+    signingConfigs {
+        if (fixedKeystore != null) {
+            create("fixed") {
+                storeFile = fixedKeystore
+                storeType = "PKCS12"
+                storePassword = System.getenv("APP_SIGNING_PASS")
+                keyAlias = "app"
+                keyPassword = System.getenv("APP_SIGNING_PASS")
+                enableV1Signing = false
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        }
+    }
+
     buildTypes {
         debug {
             // 原生代码始终按 Release 优化编译，否则翻译会非常慢
@@ -48,8 +67,8 @@ android {
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // 未配置正式签名时，用调试签名打包，方便直接安装试用
-            signingConfig = signingConfigs.getByName("debug")
+            // 有固定签名就用固定签名；否则用调试签名打包，方便直接安装试用
+            signingConfig = if (fixedKeystore != null) signingConfigs.getByName("fixed") else signingConfigs.getByName("debug")
         }
     }
 

@@ -346,9 +346,22 @@ def loudness_gate(segs, frame=400):
     return [s for s, v in zip(out, levels) if v is None or v >= top - GATE_DROP_DB]
 
 
-def vad_segments(x, vad_model, silence=VAD_SILENCE):
-    """返回 App 会交给识别的各段录音。说话检测给出的段短于 0.25 秒的丢掉；每段往前补最多 1 秒（不早于上一段结束；
-    本身短于 0.4 秒的不补）。录音结束时还没说完的半句也交出去（长于 0.5 秒）。"""
+LONG_TURN_CUT = True          # AudioCapture.LONG_TURN_CUT（D-007H 长段先切）
+LONG_TURN_CUT_SECONDS = 3.0   # AudioCapture.LONG_TURN_CUT_SECONDS
+LONG_TURN_PAUSE = 0.5         # 提前那路的停顿（Settings 默认 1.0 − 0.5），也是 AudioCapture.LONG_TURN_PAUSE_SECONDS
+
+
+def after_cut(st, sm, cut_until):
+    """EarlyCut.kt afterCut：正式那路切出的段去掉已按长段先切出去的部分；没重叠返回原对象，全被切过返回 None。"""
+    if cut_until <= st:
+        return sm
+    skip = cut_until - st
+    if skip >= len(sm):
+        return None
+    return sm[skip:]
+
+
+def _make_vad(vad_model, silence):
     import sherpa_onnx as so
     cfg = so.VadModelConfig()
     cfg.silero_vad.model = vad_model
@@ -359,8 +372,20 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE):
     cfg.silero_vad.max_speech_duration = 25
     cfg.sample_rate = SR
     cfg.num_threads = 1
-    vad = so.VoiceActivityDetector(cfg, buffer_size_in_seconds=180)
+    return so.VoiceActivityDetector(cfg, buffer_size_in_seconds=180)
+
+
+def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None):
+    """返回 App 会交给识别的各段录音。说话检测给出的段短于 0.25 秒的丢掉；每段往前补最多 1 秒（不早于上一段结束；
+    本身短于 0.4 秒的不补）。录音结束时还没说完的半句也交出去（长于 0.5 秒）。
+    D-007H 长段先切（AudioCapture）：这句已连说满 3 秒时，提前那路（停顿 0.5 秒）一切就正式交出一段，
+    正式那路之后切出的整段去掉已交出的部分。"""
+    if long_cut is None:
+        long_cut = LONG_TURN_CUT
+    vad = _make_vad(vad_model, silence)
+    ev = _make_vad(vad_model, LONG_TURN_PAUSE) if long_cut and silence > LONG_TURN_PAUSE else None
     segs, prev_end = [], 0
+    cut_until, chain = -1, -1
 
     def extend(st, sm):
         nonlocal prev_end
@@ -371,17 +396,48 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE):
             return sm
         return np.concatenate([x[fr:st], sm])
 
-    def take(min_len):
+    def take(min_len, detected=False):
+        nonlocal cut_until, chain
         while not vad.empty():
             st, sm = vad.front.start, np.asarray(vad.front.samples, dtype=np.float32)
             vad.pop()
-            full = extend(st, sm)
-            if len(sm) > min_len:
-                segs.append(full)
+            chain = -1
+            rest = after_cut(st, sm, cut_until)
+            if rest is not sm:
+                if rest is not None and len(rest) > min_len:
+                    segs.append(rest)
+            else:
+                full = extend(st, sm)
+                if len(sm) > min_len:
+                    segs.append(full)
+            if not detected:
+                cut_until = -1
+
+    def take_early(detected):
+        nonlocal cut_until, chain, prev_end
+        while not ev.empty():
+            st, n = ev.front.start, len(ev.front.samples)
+            ev.pop()
+            if not detected or n <= SR // 4:
+                continue
+            if chain < 0 or st < chain:
+                chain = st
+            end = st + n
+            fr = max(prev_end, chain - PRE_ROLL, 0) if end - chain >= PRE_ROLL_MIN else chain
+            fr = max(fr, cut_until)
+            if end - fr >= int(SR * LONG_TURN_CUT_SECONDS):
+                segs.append(np.asarray(x[fr:end], dtype=np.float32))
+                cut_until, chain, prev_end = end, -1, end
 
     for i in range(0, len(x) - 511, 512):
-        vad.accept_waveform(x[i:i + 512])
-        take(SR // 4)
+        w = x[i:i + 512]
+        vad.accept_waveform(w)
+        if ev is not None:
+            ev.accept_waveform(w)
+        detected = vad.is_speech_detected()
+        take(SR // 4, detected)
+        if ev is not None:
+            take_early(detected)
     vad.flush()
     take(SR // 2)
     return segs

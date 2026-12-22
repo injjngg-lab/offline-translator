@@ -1374,6 +1374,11 @@ private fun Bubble(
     val bg = if (problem) AppColors.Surface
     else speakerColor.copy(alpha = if (dark) 0.20f else 0.10f).compositeOver(AppColors.Surface)
     val shape = if (mine) RoundedCornerShape(16.dp, 16.dp, 4.dp, 16.dp) else RoundedCornerShape(16.dp, 16.dp, 16.dp, 4.dp)
+    // 译文里没翻的外语词后面加（词义）：只改显示（D-006H，见 ForeignGloss）
+    val glossVersion by com.offlinetranslator.app.core.ForeignGloss.version.collectAsState()
+    val shownTranslation = remember(m.translation, m.fromLang, m.toLang, glossVersion) {
+        com.offlinetranslator.app.core.ForeignGloss.apply(m.translation, m.fromLang, m.toLang)
+    }
     val canReplay = m.translation.isNotBlank() && !problem
     val canShow = status == "DONE" && m.translation.isNotBlank()
     var menu by remember { mutableStateOf(false) }
@@ -1423,7 +1428,7 @@ private fun Bubble(
                         fontWeight = FontWeight.Medium, color = AppColors.Text,
                     )
                     if (m.translation.isNotBlank()) {
-                        StreamingText(m.translation, AppType.body, 20.sp, FontWeight.Normal, AppColors.TextDim, !reduceMotion)
+                        StreamingText(shownTranslation, AppType.body, 20.sp, FontWeight.Normal, AppColors.TextDim, !reduceMotion)
                     } else if (status == "TRANSLATING") {
                         TypingDots(AppColors.TextDim, reduceMotion, small = true)
                     }
@@ -1432,7 +1437,7 @@ private fun Bubble(
                     // 对方说的：大字粗体译文
                     if (m.translation.isNotBlank()) {
                         StreamingText(
-                            m.translation, if (long) 22.sp else AppType.translation, if (long) 30.sp else 36.sp,
+                            shownTranslation, if (long) 22.sp else AppType.translation, if (long) 30.sp else 36.sp,
                             FontWeight.Bold, AppColors.Text, !reduceMotion,
                         )
                     } else {
@@ -1460,7 +1465,7 @@ private fun Bubble(
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             if (m.translation.isNotBlank() && !problem) DropdownMenuItem(
                 text = { Text(tr("复制译文")) }, leadingIcon = { Icon(Icons.Filled.ContentCopy, null) },
-                onClick = { menu = false; clipboard.setText(AnnotatedString(m.translation)) },
+                onClick = { menu = false; clipboard.setText(AnnotatedString(shownTranslation)) },
             )
             if (m.source.isNotBlank() && !problem) DropdownMenuItem(
                 text = { Text(tr("复制原文")) }, leadingIcon = { Icon(Icons.Filled.ContentCopy, null) },
