@@ -36,8 +36,26 @@ from scipy import signal
 SR = 16000
 CONDITIONS = ("clean", "phone", "noisy")
 EXTRA_CONDITIONS = ("close", "muffled", "room", "whisper")   # D-011 第 6 项：卧室里的三种 + D-014 耳语（默认不跑）
-ALL_CONDITIONS = CONDITIONS + EXTRA_CONDITIONS
-COND_ZH = {"clean": "干净", "phone": "外放", "noisy": "嘈杂", "close": "贴近小声", "muffled": "被窝闷声", "room": "真人话筒房间声", "whisper": "贴近耳语"}
+# D-001Q（12-22，线程“排查中英识别为什么差并改进”）：按真实用法量的两种条件（点名才跑，原来三种条件一个数都不变）
+USAGE_CONDITIONS = ("near", "far", "phone_noecho", "scene_near", "scene_far")
+# R61（12-22 用户：“有时候在公交车，火车站，地铁，机场，餐厅，商场等环境”）：按场景取实录噪声。
+# 每个场景 = [(噪声库, 类别, 来源前缀)]；noise-bank（NOISE_BANK）+ 场景库（SCENE_BANK，scene_bank.py，TUT 2018）。
+# 车站、机场再叠广播声（pa_speaker + 大厅混响）。每句按 id 轮换场景，scene_near / scene_far 的距离和信噪比同 near / far。
+SCENES = {
+    "bus": [("noise", "transport", ("demand-tbus", "chime3-bus")), ("scene", "tut_bus", None)],
+    "metro": [("noise", "transport", ("demand-tmetro",)), ("scene", "tut_metro", None)],
+    "station": [("noise", "transport", ("demand-pstation",)), ("scene", "tut_metro_station", None)],
+    "airport": [("scene", "tut_airport", None)],
+    "restaurant": [("noise", "restaurant", None)],
+    "mall": [("scene", "tut_shopping_mall", None)],
+}
+SCENE_ZH = {"bus": "公交车", "metro": "地铁车厢", "station": "火车站/地铁站", "airport": "机场", "restaurant": "餐厅", "mall": "商场"}
+PA_SCENES = ("station", "airport")
+ALL_CONDITIONS = CONDITIONS + EXTRA_CONDITIONS + USAGE_CONDITIONS
+COND_ZH = {"clean": "干净", "phone": "外放", "noisy": "嘈杂", "close": "贴近小声", "muffled": "被窝闷声", "room": "真人话筒房间声", "whisper": "贴近耳语",
+           "near": "日常近讲（手持 20–40 厘米，真实噪声 10–20 dB）", "phone_noecho": "外放（不加朗读回声）",
+           "far": "桌上远讲（0.5–1.5 米，真实噪声 5–15 dB）",
+           "scene_near": "场景实录·近讲", "scene_far": "场景实录·远讲"}
 NOISE_CATS = ("restaurant", "street", "transport", "music_tv", "wind_rain", "indoor", "babble")
 NOISE_CAT_ZH = {"restaurant": "餐厅人声", "street": "街道车流", "transport": "公交地铁", "music_tv": "音乐电视",
                 "wind_rain": "风声雨声", "indoor": "室内底噪", "babble": "人群嘈杂", "talker": "旁边有人说话", "synthetic": "合成噪声"}
@@ -67,7 +85,13 @@ class NoiseBank:
         items = self.by.get(cat)
         if not items:
             return None
-        r = items[int(rng.integers(len(items)))]
+        return self.clip_row(items[int(rng.integers(len(items)))], n, rng)
+
+    def rows(self, cat, srcs=None):
+        """cat 类里来源以 srcs 里某个开头的那些段（srcs 为空 = 全部）"""
+        return [r for r in self.by.get(cat, []) if not srcs or r["src"].startswith(tuple(srcs))]
+
+    def clip_row(self, r, n, rng):
         x = self._cache.get(r["file"])
         if x is None:
             import soundfile as sf
@@ -83,6 +107,33 @@ class NoiseBank:
 
 
 _BANK = None
+
+
+_SCENE_BANK = None
+
+
+def scene_bank():
+    """场景库（环境变量 SCENE_BANK 指向 scene_bank.py 的产物目录；没有就是空库）"""
+    global _SCENE_BANK
+    if _SCENE_BANK is None:
+        _SCENE_BANK = NoiseBank(os.environ.get("SCENE_BANK", ""))
+    return _SCENE_BANK
+
+
+def scene_noise(scene, n, rng, nb):
+    """这个场景的一段实录噪声；场景里一段素材都没有返回 None"""
+    cands = []
+    for which, cat, srcs in SCENES[scene]:
+        b = nb if which == "noise" else scene_bank()
+        cands += [(b, r) for r in b.rows(cat, srcs)]
+    if not cands:
+        return None
+    b, r = cands[int(rng.integers(len(cands)))]
+    return b.clip_row(r, n, rng)
+
+
+def scene_plan(key):
+    return tuple(SCENES)[zlib.crc32(f"{key}|scene".encode()) % len(SCENES)]
 
 
 def bank(root=None):
@@ -215,6 +266,14 @@ def apply_meta(wav, cond, key, pool=None, lead=0.6, trail=1.2):
         return _apply_pa(wav, key, pool, nb, lead, trail)
     if cond in EXTRA_CONDITIONS:
         return _apply_bedroom(wav, cond, key, pool, lead, trail)
+    if nb and cond == "phone_noecho":
+        return _apply_real(wav, "phone", key, pool, nb, lead, trail, echo=False)
+    if nb and cond == "near":
+        return _apply_near(wav, key, pool, nb, lead, trail)
+    if nb and cond == "far":
+        return _apply_near(wav, key, pool, nb, lead, trail, far=True)
+    if nb and cond in ("scene_near", "scene_far"):
+        return _apply_scene(wav, key, pool, nb, lead, trail, far=cond == "scene_far")
     if nb and cond in ("phone", "noisy"):
         return _apply_real(wav, cond, key, pool, nb, lead, trail)
     meta = {} if cond == "clean" else {"noise": "synthetic"}
@@ -501,7 +560,7 @@ def matrix_conds(cats=MATRIX_CATS, snrs=SNRS):
     return [f"nz:{c}:{s}" for c in cats for s in snrs]
 
 
-def _apply_real(wav, cond, key, pool, nb, lead, trail, force=None):
+def _apply_real(wav, cond, key, pool, nb, lead, trail, force=None, echo=True):
     rng = _rng(key, cond + "|real" + (f"|{force[0]}|{force[1]}" if force else ""))
     x = wav.astype(np.float32)
     x = x / (np.abs(x).max() + 1e-9) * 0.5
@@ -519,7 +578,10 @@ def _apply_real(wav, cond, key, pool, nb, lead, trail, force=None):
         snr = float(rng.uniform(15, 22))
         y = _mix(y, nz, snr)
         # App 自己朗读的回声残留：另一段人声（经小喇叭+房间），比对方声音低 15–25 dB
-        if pool:
+        # phone_noecho（D-001Q）：随机数照样抽（同一句的喇叭/房间/底噪和 phone 完全一样），只是不叠回声，量回声占多少
+        if pool and not echo:
+            rng.integers(len(pool))
+        elif pool:
             e = pool[int(rng.integers(len(pool)))]
             e = small_speaker(np.tile(e, int(np.ceil(len(y) / max(len(e), 1))) + 1)[: len(y)], rng)
             e = signal.fftconvolve(e, rir(0.3, rng, direct=0.5))[: len(y)].astype(np.float32)
@@ -545,6 +607,55 @@ def _apply_real(wav, cond, key, pool, nb, lead, trail, force=None):
             tv = small_speaker(tv, rng)
             nz = nz / (np.sqrt(np.mean(nz ** 2)) + 1e-9) + 0.8 * tv / (np.sqrt(np.mean(tv ** 2)) + 1e-9)
     return agc(_mix(y, nz, snr), rng), {"noise": cat, "snr": snr, "rt60": round(rt, 2), "far": far}
+
+
+def _apply_near(wav, key, pool, nb, lead, trail, far=False):
+    """D-001Q“日常近讲”：按真实用法——手机拿在手里或放在面前 20–40 厘米，人对着手机说。
+    依据：日常场景实测的谈话信噪比（听者 1 米处）大多 +5 到 +15 dB，只有很吵（>69–75 dB SPL）时才到 0 dB 以下
+    （Smeds 2015 JAAA 26(2)；Weisser & Buchholz 2019 JASA 145(1)）；嘴到麦克风 20–40 厘米比 1 米近 2.5–5 倍，
+    直达声高 8–14 dB。所以这里噪声取 noisy 同一批真实素材（七类轮换），信噪比 10–20 dB 均匀，近场混响 RT60 0.2–0.4 秒，
+    不叠电视人声、不叠朗读回声（App 有回声消除和回声文字过滤）。noisy 那种 0/5 dB + 一半远讲保留作压力测试。"""
+    # far（D-001Q，12-22 用户“抗噪音环境不能仅作近距离”）：手机放桌上、对方坐/站在对面 0.5–1.5 米——
+    # 直达声弱（direct 0.3–0.6）、混响重（RT60 0.4–0.8 秒）、信噪比 5–15 dB（比近讲低约 5–10 dB）。
+    rng = _rng(key, ("far" if far else "near") + "|real")
+    x = wav.astype(np.float32)
+    x = x / (np.abs(x).max() + 1e-9) * 0.5
+    y = np.concatenate([np.zeros(int(lead * SR), np.float32), x, np.zeros(int(trail * SR), np.float32)])
+    rt = float(rng.uniform(0.4, 0.8) if far else rng.uniform(0.2, 0.4))
+    y = signal.fftconvolve(y, rir(rt, rng, direct=float(rng.uniform(0.3, 0.6)) if far else 1.0))[: len(y)].astype(np.float32)
+    cat = NOISE_CATS[zlib.crc32(f"{key}|cat".encode()) % len(NOISE_CATS)]
+    nz = babble(len(y), pool, rng, (5, 8)) if cat == "babble" else nb.clip(cat, len(y), rng)
+    if nz is None:
+        nz, cat = babble(len(y), pool, rng, (5, 8)), "babble"
+    snr = float(rng.uniform(5, 15) if far else rng.uniform(10, 20))
+    return agc(_mix(y, nz, snr), rng), {"noise": cat, "snr": round(snr), "rt60": round(rt, 2), "far": far}
+
+
+def _apply_scene(wav, key, pool, nb, lead, trail, far=False):
+    """R61 场景实录：同 near/far 的距离、混响、信噪比，噪声换成该场景的实录；车站/机场 60% 的句子再叠广播
+    （同语种另一段录音经广播喇叭 + 大厅混响，响度和场景底噪相当，−3～+3 dB）。场景素材缺了退回 babble 并记下。"""
+    rng = _rng(key, ("scene_far" if far else "scene_near") + "|real")
+    scene = scene_plan(key)
+    x = wav.astype(np.float32)
+    x = x / (np.abs(x).max() + 1e-9) * 0.5
+    y = np.concatenate([np.zeros(int(lead * SR), np.float32), x, np.zeros(int(trail * SR), np.float32)])
+    rt = float(rng.uniform(0.4, 0.8) if far else rng.uniform(0.2, 0.4))
+    y = signal.fftconvolve(y, rir(rt, rng, direct=float(rng.uniform(0.3, 0.6)) if far else 1.0))[: len(y)].astype(np.float32)
+    nz = scene_noise(scene, len(y), rng, nb)
+    src = scene
+    if nz is None:
+        nz, src = babble(len(y), pool, rng, (5, 8)), scene + "(缺素材,babble)"
+    nz = nz / (np.sqrt(np.mean(nz ** 2)) + 1e-9)
+    pa = False
+    if scene in PA_SCENES and pool and rng.random() < 0.6:
+        e = pool[int(rng.integers(len(pool)))]
+        e = np.tile(e, int(np.ceil(len(y) / max(len(e), 1))) + 1)[: len(y)]
+        e = signal.fftconvolve(pa_speaker(e, rng), hall_rir(float(rng.uniform(1.2, 2.0)), rng))[: len(y)].astype(np.float32)
+        nz = nz + e / (np.sqrt(np.mean(e ** 2)) + 1e-9) * 10 ** (float(rng.uniform(-3, 3)) / 20)
+        pa = True
+    snr = float(rng.uniform(5, 15) if far else rng.uniform(10, 20))
+    return agc(_mix(y, nz, snr), rng), {"noise": "scene_" + scene, "scene": scene, "scene_src": src, "pa": pa,
+                                        "snr": round(snr), "rt60": round(rt, 2), "far": far}
 
 
 def _apply_pa(wav, key, pool, nb, lead, trail):

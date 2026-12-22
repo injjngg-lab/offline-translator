@@ -1,7 +1,7 @@
 ONNX Runtime
 ========================================
 出处：https://github.com/microsoft/onnxruntime
-随 sherpa-onnx 安卓预编译库分发（libonnxruntime.so）
+随 sherpa-onnx 安卓库分发（libonnxruntime.so；D-004E 起用官方 onnxruntime-android 1.32.0，与 sherpa-onnx 2.0.4 源码一起编译）
 许可：MIT（原文见下）
 ========================================
 

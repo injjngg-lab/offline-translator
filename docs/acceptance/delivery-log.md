@@ -448,6 +448,27 @@
 
 ---
 
+## D-004E 2026-12-22 · 识别库换新版 onnxruntime 1.32，英语吵时/高质量档接回 Cohere 2B（手机上不再崩），Nano 兜底（专项提升英语识别与翻译 / claude/project-thread-cqnfm0）
+- 用户原话：12-22 09:39 “cohere没有办法在手机上跑吗”；09:40 “可以换成新的计算库试试”；09:41 “那安静快速档还是用目前的”；09:42 对“安静时快速档还是用现在的模型，只在吵的时候自动换更准的：英语、韩语换 Nano，以后大号 Cohere 跑得起来就换大号”回“可以”。
+- 背景：0.1.0-8078e25 真机闪退。cohere-arm.yml 在 arm64 上复现：2B 包（sakurasui）的 MatMulNBits 4 位权重在 ORT 1.28.2（sherpa 2.0.4 自带）预打包时崩（sqnbitgemm_neon），x86 不崩；改 int8 动态量化仍崩；Nano 包（Sporer）正常。紧急修复线 PR #80/#82 关掉英语/阿拉伯语 2B。
+- 交付物：
+  1. 新识别库：build-sherpa-ort.yml 从源码编 sherpa-onnx 2.0.4 安卓库（arm64-v8a、x86_64）配官方 onnxruntime-android 1.32.0，放 release model-mirror；scripts/fetch-deps.sh 默认用它（SHERPA_ORT=1.28.2 可退回），拍照识字的 ORT 头文件同版本。
+  2. 英语吵时（<30 dB）和高质量档重新用 2B（EN_USE_COHERE=true），Nano 一起下载兜底（noisyEnPack 2B→Nano→Unified→SenseVoice）；加载保险：加载 2B 前留标记、加载完删，下次启动标记还在 → 这台手机不再用 2B（ModelCatalog.cohere2bBroken），不会反复闪退。阿拉伯语仍 Omnilingual（AR_USE_COHERE=false，阿拉伯语暂停）。app_chain 英语两档回 cohere2-en。
+  3. Nano 整链路 d004e-nano（quiet_sweep）留档，作兜底的成绩。
+- 通过条件：arm64 上 2B 加载识别不崩；新库下模拟器全套（识别/说话检测/打分/朗读/拍照识字）全绿、和旧库结果一致、速度不退；单元测试、镜像门禁过。
+- 必须过的门禁：G-unit、G-model、G-device、G-jni、G-mirror、G-ui-zh、G-perf、G-apk、G-realdevice（真机确认）。
+- 证据：
+  - arm64（GitHub ubuntu-24.04-arm，run 51024581473）：sherpa 2.0.4 源码 + ORT 1.32.0 的 sherpa-onnx-offline 跑 2B 英语 8.4 秒录音 0.78–0.89 秒，结果全对，内存 2.3 GB；同机 ORT 1.28.0 Python 加载 decoder 段错误（复现原崩溃），加 session.disable_prepacking 不崩（备用办法）。
+  - 官方 sherpa 安卓 JNI 绑 VERS_1.28.2 符号版本，ORT 1.32 安卓版是 VERS_1.32.0 → 不能直接换 .so，所以自己编（run 51025598122）。
+  - 新库编译（run 51026694985）：两个架构 JNI 都链到 VERS_1.32.0，libonnxruntime.so LOAD 段 16 KB 对齐（0x4000）。sha256 8af40d6b…a2d2c。
+  - Nano 整链路 d004e-nano（run 51008312026 识别部分，11313 句，quiet_sweep）：≥30 dB 切 真人 干净/外放/嘈杂 14.7/25.6/36.3、合成 10.2/20.2/30.9；全 Nano 12.7/25.3/36.2。对比 Unified（d002e-final）14.3/23.9/36.9、2B（d002e-cohere）13.6/17.7/27.3 → Nano 和 Unified 差不多，远不如 2B，所以只当兜底。翻译部分待出。
+  - PR #87 CI（c3e8309，run 51043723727，新库）：编译+单元测试、真实模型测试、安卓模拟器测试全绿（G-unit/G-model/G-device/G-jni），模拟器各组测试数和旧库（b88c6b5，run 51026708367）一样全过，拍照识字在内。用到 onnxruntime 的耗时 新库 vs 旧库：普通话识别 436 vs 460 ms、日语 1156 vs 1096 ms、英语吵时第一句 1581 vs 1576 ms、亲密打分 35 vs 34 ms、朗读首句 489 vs 500 ms → 在误差内，不退步（G-perf）。翻译耗时变化来自合进来的主分支改动，与换库无关。
+  - 模拟器装 2B 跑英语（cohere-device run 51036120097，新库，x86）：加载+识别 31.4 s、第二次 9.3 s（8.4 秒录音）、25 秒段 27.6 s，结果全对、没崩、加载保险标记已删。比旧库同测试（16.0/7.3/21.4 s）慢，x86 模拟器软件仿真、机器忙闲差别大，arm64 真机机器上 0.8 秒；真机耗时待确认。
+  - 合并主分支时界面译文表带进重复键（安卓读表报错，单元测试 L10nTest 红一次），已去重，并给 i18n_check.py 加了重复键检查。
+- 用户验收：待反馈
+
+---
+
 ## D-003E 2026-12-22 · 英语专项第三轮：吵时和高质量档英语识别换 Cohere Transcribe 2.0（和阿拉伯语同一份模型）（专项提升英语识别与翻译 / claude/project-thread-cqnfm0）
 - 用户原话：12-20 “给我去调查，研究，想办法提升英语，尤其快速档”；12-21 16:10 “差距太大，可以牺牲一些速度，但快速档还是尽量快且准”；16:01 “中英之间是重中之重”；16:25–16:26 “抗噪音环境不能仅作近距离…公交车，火车站，地铁，机场，餐厅，商场”。
 - 理解：hims 真人 1000 句 Cohere 2.0 13.9/20.6/32.9 vs Unified 15.8/27.9/41.3，实时率 0.219 vs 0.168（只慢约 3 成）→ 差距大、代价小，按 3b 标准档吵时也换。模型阿拉伯语已在用，同一份文件按语言传 language，装过阿拉伯语的不用再下。
@@ -463,7 +484,9 @@
   - 热词对照（run 50902146752 bench-d002e-hotword，Unified+成人词热词）：COMET 80.4/73.1/65.6、进成人 96/85/63%，和不加热词差不多，带偏 2/5/3 → **热词不接**（亲密模式只开热词也不做：Unified 本身已被 Cohere 取代，Cohere 不支持热词）。
 - 速度：Cohere 比 Unified 慢约 3 成（hims CI 实时率 0.219 vs 0.168），安静（≥30 dB）仍走 VoxNexus；模拟器放不下 2.2 GB，Cohere 每句耗时待真机确认（设置→显示每句耗时）。
 - PR #74：第一次编译红（ASR_EN_COHERE 定义没写进去，19d8400 补）；模拟器红一次是 CI 要求装 Cohere（961f941 免掉，2.2 GB 模拟器放不下），一次是 Maven 429 依赖下载失败（已重跑）。
-- 卡点与续做位置：等 PR #74 CI 全绿、用户批准合并。
+- G-apk ✓（12-22 04:57 UTC）：用户 04:00 卡片“合并并出新包”→ PR #74 CI 全绿后合并 71c8cde；apk-latest 发布说明“提交 8078e25”（04:29），8078e25 包含 71c8cde，App 设置→版本显示 0.1.0-8078e25。
+- 待真机确认：设置→显示每句耗时，在吵的地方说英语看“识别”毫秒数；英语+中文第一次要下 Cohere 2.2 GB（装过阿拉伯语的不用）。
+- 卡点与续做位置：无。下一轮见 roadmap 三之〇E 末尾 D-004E。
 - 用户验收：待反馈
 
 ---
