@@ -57,7 +57,7 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
         val size = prefs.getFloat(KEY_SIZE, 18f)
         mode = modeOf(ctx)
         trView = TextView(ctx).apply {
-            setTextColor(Color.WHITE)
+            setTextColor(textColor)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
             maxLines = maxRows
             setLineSpacing(dp(2f), 1f)
@@ -106,7 +106,7 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
         val r = FrameLayout(ctx).apply {
             background = GradientDrawable().apply {
                 cornerRadius = dp(14f)
-                setColor(Color.argb((255 * prefs.getFloat(KEY_BG, 0.6f)).toInt(), 0, 0, 0))
+                setColor(Color.argb((255 * prefs.getFloat(KEY_BG, 0.6f)).toInt().coerceIn(0, 204), 0, 0, 0))
             }
             addView(col, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT))
             addView(close, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END))
@@ -242,6 +242,35 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
     private var pending: CaptionEngine.View? = null
 
+    /** 字的颜色（设置里点色块选，默认白） */
+    private var textColor = colorOf(ctx)
+    /** 同一种颜色、透明度 [alpha]（0–255）：旧句子稍暗、会变的尾巴更淡 */
+    private fun tint(alpha: Int): Int = (textColor and 0x00FFFFFF) or (alpha shl 24)
+
+    /** 字幕开着时改了字号、颜色、背景：马上生效 */
+    fun refreshLook() {
+        val r = root ?: return
+        textColor = colorOf(ctx)
+        val size = prefs.getFloat(KEY_SIZE, 18f)
+        trView.setTextColor(textColor)
+        trView.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
+        srcView.setTextSize(TypedValue.COMPLEX_UNIT_SP, size * 0.75f)
+        (r.background as? GradientDrawable)?.setColor(Color.argb((255 * prefs.getFloat(KEY_BG, 0.6f)).toInt().coerceIn(0, 204), 0, 0, 0))
+        lastView?.let { render(it) }
+    }
+
+    // 一阵子没有新字幕（没人说话）就变淡，不挡画面；一有新内容马上恢复。不完全消失：还得找得到、拖得动
+    private var lastShown: CharSequence = ""
+    private val dim = Runnable { root?.animate()?.alpha(IDLE_ALPHA)?.setDuration(600)?.start() }
+    private fun wake(text: CharSequence) {
+        val r = root ?: return
+        if (text.toString() == lastShown.toString()) return
+        lastShown = text.toString()
+        main.removeCallbacks(dim)
+        if (r.alpha < 1f) r.animate().alpha(1f).setDuration(120).start()
+        main.postDelayed(dim, IDLE_MS)
+    }
+
     /** 字幕框最多几行（设置“字幕行数”，默认 4）：前面几句留在上面，新的在下面，修正过的句子看得到 */
     private var maxRows = rowsOf(ctx)
 
@@ -255,6 +284,7 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
             if (l.lineCount > maxRows) out = text.subSequence(l.getLineStart(l.lineCount - maxRows), text.length)
         }
         tv.text = out
+        if (tv === trView) wake(out)
     }
 
     /** 正在说的这段原文：两次一致的部分正常，新尾巴淡色 */
@@ -283,14 +313,14 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
             val s = sb.length
             sb.append(l.translation)
             val newest = k == done.size - 1 && !gray
-            if (!newest) sb.setSpan(ForegroundColorSpan(0xC8FFFFFF.toInt()), s, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            if (!newest) sb.setSpan(ForegroundColorSpan(tint(0xC8)), s, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         if (gray) {
             if (sb.isNotEmpty()) sb.append('\n')
             sb.append(v.grayTranslation)
             // 边说边出的译文：末尾还会变的那截淡色（固定的部分正常显示、不再改）
             val faint = v.grayFaint.coerceIn(0, v.grayTranslation.length)
-            if (faint > 0) sb.setSpan(ForegroundColorSpan(0x99FFFFFF.toInt()), sb.length - faint, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            if (faint > 0) sb.setSpan(ForegroundColorSpan(tint(0x99)), sb.length - faint, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         if (sb.isEmpty()) sb.append(v.status)
         fit(trView, sb)
@@ -313,11 +343,11 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
             if (sb.isNotEmpty()) sb.append('\n')
             val s = sb.length
             sb.append(t)
-            sb.setSpan(ForegroundColorSpan(0xC8FFFFFF.toInt()), s, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            sb.setSpan(ForegroundColorSpan(tint(0xC8)), s, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         if (v.grayStable.isNotEmpty() || v.grayTail.isNotEmpty()) {
             if (sb.isNotEmpty()) sb.append('\n')
-            appendGray(sb, v, 0x99FFFFFF.toInt())
+            appendGray(sb, v, tint(0x99))
         }
         if (sb.isEmpty()) sb.append(v.status)
         fit(trView, sb)
@@ -334,6 +364,7 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
 
     fun hide() {
         pending = null
+        main.removeCallbacks(dim)
         val r = root ?: return
         root = null
         runCatching { ctx.unregisterComponentCallbacks(rotation) }
@@ -355,6 +386,15 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
         const val PACE_EAGER = "eager"
         fun eagerOf(ctx: Context): Boolean =
             ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_PACE, PACE_STEADY) == PACE_EAGER
+        /** 字的颜色（ARGB） */
+        const val KEY_COLOR = "textColor"
+        /** 设置里给的现成色块：白、黄、青、绿、粉 */
+        val COLORS = intArrayOf(0xFFFFFFFF.toInt(), 0xFFFFE066.toInt(), 0xFF7FE7FF.toInt(), 0xFF9BF59B.toInt(), 0xFFFFB3D1.toInt())
+        fun colorOf(ctx: Context): Int =
+            ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_COLOR, COLORS[0]).let { c -> if (COLORS.contains(c)) c else COLORS[0] }
+        /** 多久没有新字幕就变淡、淡到多少 */
+        private const val IDLE_MS = 8000L
+        private const val IDLE_ALPHA = 0.35f
         /** 字幕框最多几行 */
         /** 字幕框宽度占屏幕宽度的比例、左右偏移占屏幕宽度的比例 */
         const val KEY_W_FRAC = "wFrac"
