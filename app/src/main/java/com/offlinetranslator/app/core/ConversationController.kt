@@ -164,7 +164,6 @@ class ConversationController(context: Context, val settings: Settings, val model
         /** 停顿时提前识别：提前那路的停顿判断比正式的短多少秒（实测见 tests/speech_e2e/early_asr_bench.py） */
         const val EARLY_ASR_LEAD_SECONDS = 0.5f
         /** 草稿翻译一次超过这么久（没有快模型的方向、慢手机），就只翻说完的小半句 */
-        private const val DRAFT_TAIL_MAX_MS = 1200L
         /** 提前识别、长段先切最短停这么久 */
         const val EARLY_PAUSE_SECONDS = 0.5f
     }
@@ -1016,14 +1015,18 @@ class ConversationController(context: Context, val settings: Settings, val model
     }
 
     /** 一段还没切出来的话的草稿（R68）；[epoch] 变了（这段已经切出来）就作废 */
-    private class Draft(val epoch: Int, val who: Side, val live: LiveDraft)
+    private class Draft(val epoch: Int, val who: Side, val live: LiveDraft) {
+        /** 等着翻的：新说完的小半句（按顺序）、最新的尾巴（只留最新一份）。读写、以及动 [live] 都要锁住这个对象 */
+        val fixedTodo = ArrayDeque<String>()
+        var tailTodo: String? = null
+        val translating = java.util.concurrent.atomic.AtomicBoolean(false)
+    }
     @Volatile private var draft: Draft? = null
     private val drafting = java.util.concurrent.atomic.AtomicBoolean(false)
     private val draftEpoch = AtomicInteger(0)
     /** 停顿时提前识别接手了：正在做的这一拍草稿作废（不盖掉更准的提前结果），接着说还接着用同一份草稿 */
     private val draftHalt = AtomicInteger(0)
     /** 上次草稿翻译用了多久（毫秒）：这个方向没有快模型、翻得慢时只翻说完的小半句，不翻尾巴 */
-    @Volatile private var draftMtMs = 0L
 
     /**
      * 收音线程回调：话还没停，先把目前为止的录音重识别一次出草稿（R68，见 [LiveDraft]）。同一时间只做一个，
@@ -1084,34 +1087,51 @@ class ConversationController(context: Context, val settings: Settings, val model
         if (from != lang) return
         val d = draft?.takeIf { it.epoch == epoch && it.who == who && it.live.from == from && it.live.to == to }
             ?: Draft(epoch, who, LiveDraft(from, to, eager = true)).also { draft = it }
-        val todo = d.live.feed(names.apply(raw, from))
-        if (draftSource(d).isBlank()) return
         // 只有小模型能翻的方向才出译文草稿（老挝语等只出原文）：慢模型翻草稿会占着翻译器、拖慢准确版
         val dir = "${from.code}-${to.code}"
         val quick = dir in if (settings.intimateMode) ModelCatalog.VNX_ADULT_DIRECTIONS else ModelCatalog.VNX_DIRECTIONS
-        showDraft(d, side, halt)
-        if (!quick) return
-        for (c in todo.fixed) {
-            val t = draftTranslate(c, from, to)
-            if (!draftAlive(epoch, halt)) return
-            d.live.putFixed(c, t)
-            showDraft(d, side, halt)
+        synchronized(d) {
+            val todo = d.live.feed(names.apply(raw, from))
+            if (quick) {
+                d.fixedTodo.addAll(todo.fixed)
+                if (todo.tail.isNotEmpty()) d.tailTodo = todo.tail
+            }
         }
-        // 上一次翻得慢（多半是在等准确版用完翻译器）就让一拍，下一拍再翻；不能一慢就再也不翻
-        val slow = draftMtMs >= DRAFT_TAIL_MAX_MS
-        if (slow) draftMtMs = 0
-        if (todo.tail.isNotEmpty() && !slow) {
-            val t = draftTranslate(todo.tail, from, to)
-            if (!draftAlive(epoch, halt)) return
-            if (t.isNotBlank()) d.live.putTail(t)
+        if (draftSource(d).isBlank()) return
+        showDraft(d, side, halt)
+        // 译文另起一路翻（RW14）：识别这一路不等翻译——以前翻译在等准确版用完翻译器时，原文也跟着十几秒不动
+        if (quick && d.translating.compareAndSet(false, true)) {
+            scope.launch(Dispatchers.Default) {
+                try {
+                    translateDraft(d, side, halt)
+                } catch (e: Throwable) {
+                    rethrowIfStopped(e)
+                } finally {
+                    d.translating.set(false)
+                }
+            }
+        }
+    }
+
+    /** 把这份草稿等着翻的小半句按顺序翻完，再翻最新的尾巴；翻的时候又来了新的就接着翻 */
+    private suspend fun translateDraft(d: Draft, side: Side?, halt: Int) {
+        val from = d.live.from
+        val to = d.live.to
+        while (draftAlive(d.epoch, halt)) {
+            val fixed = synchronized(d) { d.fixedTodo.removeFirstOrNull() }
+            val tail = if (fixed != null) null else synchronized(d) { d.tailTodo.also { d.tailTodo = null } }
+            val text = fixed ?: tail ?: return
+            val t = translateLive(text, from, to) { }
+            if (!draftAlive(d.epoch, halt)) return
+            synchronized(d) {
+                if (fixed != null) d.live.putFixed(fixed, t)
+                // 尾巴翻完时已经有新说完的小半句在等：这份尾巴过时了，不显示
+                else if (t.isNotBlank() && d.fixedTodo.isEmpty()) d.live.putTail(t)
+            }
             showDraft(d, side, halt)
         }
     }
 
-    private suspend fun draftTranslate(text: String, from: Lang, to: Lang): String {
-        val t0 = System.nanoTime()
-        return translateLive(text, from, to) { }.also { draftMtMs = (System.nanoTime() - t0) / 1_000_000 }
-    }
 
     /**
      * 草稿上屏：接在这一轮话的气泡后面——同一方上一句还压着（会并进去），或者上一段正在处理、它要并进的那个气泡；
@@ -1125,7 +1145,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         if (d.live.from == Lang.TH || d.live.from == Lang.LO) d.live.source else d.live.latest.ifBlank { d.live.source }
 
     private fun showDraft(d: Draft, side: Side?, halt: Int) {
-        val (text, faint) = d.live.translation()
+        val (text, faint) = synchronized(d) { d.live.translation() }
         synchronized(specLock) {
             if (!draftAlive(d.epoch, halt)) return
             draftStats[d.epoch]?.let { if (it.firstMs < 0) it.firstMs = System.nanoTime() / 1_000_000 - it.t0 }

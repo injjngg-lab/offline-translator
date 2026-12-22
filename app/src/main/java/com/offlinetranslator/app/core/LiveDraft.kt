@@ -26,6 +26,8 @@ class LiveDraft(
     private var tailBefore = ""
     private var tailLong = false
     private var tailUnits = 0
+    /** 已经交给调用方、还没翻回来的小半句有多少字/词 */
+    private var takenUnits = 0
 
     /** 两次一致、可以显示的原文 */
     var source = ""
@@ -45,7 +47,7 @@ class LiveDraft(
         val (done, tail) = clauses(source, from, clauseUnits, breaks)
         // 识别回头改了已经固定的部分（日语真人对话里原文有两成多会被改）：固定的不动，停顿处会换准确版。
         // 新的小半句按“说到第几个字”来认，不按第几句：前面的断句变了也不会把同一句再翻一遍或漏掉一句
-        val covered = fixedSource.sumOf { units(it) }
+        val covered = fixedSource.sumOf { units(it) } + takenUnits
         var pos = 0
         val fresh = done.filter { c ->
             val n = units(c)
@@ -53,9 +55,11 @@ class LiveDraft(
             pos += n
             mid >= covered
         }
+        // 交出去翻的小半句先记上（翻完 putFixed 时销账）：调用方另起一路慢慢翻时，下一次识别不会把同一句再交一遍
+        takenUnits += fresh.sumOf { units(it) }
         if (eager) {
             // 紧跟：尾巴不等两次一致，直接拿这一次识别里已固定部分之后的话去翻（更早出，但淡色部分更会变）
-            val raw = rawTail(text, covered + fresh.sumOf { units(it) })
+            val raw = rawTail(text, fixedSource.sumOf { units(it) } + takenUnits)
             val n = units(raw)
             val go = n >= maxOf(1, clauseUnits / 2) && n != tailUnits
             if (fresh.isNotEmpty() || go) tailUnits = if (go) n else 0
@@ -81,6 +85,7 @@ class LiveDraft(
     }
 
     fun putFixed(clause: String, translation: String) {
+        takenUnits = (takenUnits - units(clause)).coerceAtLeast(0)
         fixedSource.add(clause)
         fixedTranslation.add(translation.trim())
         tailTranslation = ""
