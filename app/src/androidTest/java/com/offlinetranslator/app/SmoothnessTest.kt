@@ -3,7 +3,9 @@ package com.offlinetranslator.app
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.background
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
@@ -74,14 +76,12 @@ class SmoothnessTest {
     @Test
     fun micGlowStillFollowsLevel() {
         val level = MutableStateFlow(0f)
-        var bg = 0
+        // 底色固定纯黑：测试宿主页面没有主题底色（截图背景随 Compose 版本不同），用自己的底色才数得准
+        val bg = android.graphics.Color.BLACK
         rule.setContent {
             AppTheme {
-                bg = android.graphics.Color.argb(255,
-                    (AppColors.Background.red * 255).toInt(), (AppColors.Background.green * 255).toInt(),
-                    (AppColors.Background.blue * 255).toInt())
                 CompositionLocalProvider(LocalMicLevel provides level) {
-                    Box(Modifier.testTag("mic")) {
+                    Box(Modifier.testTag("mic").background(Color.Black)) {
                         MicButton(
                             state = MicState.LISTENING, hearing = true, accent = AppColors.Me,
                             reduceMotion = false, description = "mic", onClick = {},
