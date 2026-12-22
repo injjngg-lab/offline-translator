@@ -4,6 +4,15 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-22 15:55 | live-draft（本机） | [live-timeline-run5-bfa433b.txt.gz](live-draft/live-timeline-run5-bfa433b.txt.gz) | 记录 | 21 KB |
+| 2026-12-22 15:55 | live-draft（本机） | [live-timeline-run6-6172019.txt.gz](live-draft/live-timeline-run6-6172019.txt.gz) | 记录 | 22 KB |
+| 2026-12-22 14:30 | live-draft（本机） | [draft-quality-ja.json](live-draft/draft-quality-ja.json) | 记录 | 17 KB |
+| 2026-12-22 14:30 | live-draft（本机） | [draft-quality-vi-th-ko.json](live-draft/draft-quality-vi-th-ko.json) | 记录 | 70 KB |
+| 2026-12-22 14:30 | live-draft（本机） | [draft-quality-zh-en.json](live-draft/draft-quality-zh-en.json) | 记录 | 11 KB |
+| 2026-12-22 14:30 | live-draft（本机） | [live-timeline-run1-1affc49.txt.gz](live-draft/live-timeline-run1-1affc49.txt.gz) | 记录 | 17 KB |
+| 2026-12-22 14:30 | live-draft（本机） | [live-timeline-run2-ab1a81a.txt.gz](live-draft/live-timeline-run2-ab1a81a.txt.gz) | 记录 | 20 KB |
+| 2026-12-22 14:30 | live-draft（本机） | [live-timeline-run3-e4a4869.txt.gz](live-draft/live-timeline-run3-e4a4869.txt.gz) | 记录 | 21 KB |
+| 2026-12-22 14:30 | live-draft（本机） | [live-timeline-run4-ef3cb5a.txt.gz](live-draft/live-timeline-run4-ef3cb5a.txt.gz) | 记录 | 21 KB |
 | 2026-12-22 10:47 | speech-e2e | [bench-d014l-kovi-base-report.md](speech-e2e/bench-d014l-kovi-base-report.md) | 报告 | 30 KB |
 | 2026-12-22 10:47 | speech-e2e | [bench-d014l-kovi-base-summary.json](speech-e2e/bench-d014l-kovi-base-summary.json) | 汇总 | 30 KB |
 | 2026-12-22 10:34 | speech-e2e | [bench-d014l-ko-nano-report.md](speech-e2e/bench-d014l-ko-nano-report.md) | 报告 | 14 KB |
