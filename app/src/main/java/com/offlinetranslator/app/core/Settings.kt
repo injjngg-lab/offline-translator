@@ -201,21 +201,28 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putLong("onlineTtsWaitMs", v).apply()
 
     /**
-     * 停顿多久算一句话说完（秒）。默认 1.0 秒（原来 0.7 秒，说话中间换口气就被切断、还没说完就开始朗读）。
-     * 旧版设置页每次关闭都会把当时的值写回，所以存着的 0.7 只是旧默认值而不是用户选的：升级后清掉一次。
+     * 用户自己调过的“停顿多久算说完”（秒）；null = 没调过，按说话的语言自动定（[silenceFor]，R67）。
+     * 旧版设置页每次关闭都会把当时的值写回，所以存着的 0.7、1.0 只是旧默认值而不是用户选的：升级后各清掉一次。
      */
-    var silenceSeconds: Float
+    var silenceCustom: Float?
         get() {
             if (!prefs.getBoolean(SILENCE_MIGRATED_KEY, false)) {
                 val e = prefs.edit().putBoolean(SILENCE_MIGRATED_KEY, true)
-                if (prefs.contains("silenceSeconds") && prefs.getFloat("silenceSeconds", OLD_DEFAULT_SILENCE) == OLD_DEFAULT_SILENCE) {
+                if (prefs.contains("silenceSeconds") && prefs.getFloat("silenceSeconds", 0f) in OLD_DEFAULT_SILENCES) {
                     e.remove("silenceSeconds")
                 }
                 e.apply()
             }
-            return prefs.getFloat("silenceSeconds", DEFAULT_SILENCE)
+            return if (prefs.contains("silenceSeconds")) prefs.getFloat("silenceSeconds", PauseDefaults.FALLBACK) else null
         }
-        set(v) = prefs.edit().putFloat("silenceSeconds", v).putBoolean(SILENCE_MIGRATED_KEY, true).apply()
+        set(v) {
+            val e = prefs.edit().putBoolean(SILENCE_MIGRATED_KEY, true)
+            if (v == null) e.remove("silenceSeconds") else e.putFloat("silenceSeconds", v)
+            e.apply()
+        }
+
+    /** 停顿多久算一句话说完（秒）：用户调过就用他的；没调过按 [langs]（这一轮可能说的语言）自动定 */
+    fun silenceFor(langs: Collection<Lang>): Float = silenceCustom ?: PauseDefaults.secondsFor(langs)
 
     /** 按住说话松手后再多录多久（秒，0–1），防最后一个字被截；不做停顿判断。用户 12-22：“算了默认0.2秒，设置里可调” */
     var pttTailSeconds: Float
@@ -403,10 +410,9 @@ class Settings(context: Context) {
         private const val OLD_DEFAULT_ONLINE_TIMEOUT_MS = 2500L
         private const val PROVIDER_MIGRATED_KEY = "onlineDefaultsMigrated1214"
 
-        /** “停顿多久算说完”的默认值（秒） */
-        const val DEFAULT_SILENCE = 1.0f
-        private const val OLD_DEFAULT_SILENCE = 0.7f
-        private const val SILENCE_MIGRATED_KEY = "silenceDefaultMigrated"
+        /** “停顿多久算说完”历次的统一默认值（现在按语言定，见 [PauseDefaults]） */
+        private val OLD_DEFAULT_SILENCES = setOf(0.7f, 1.0f)
+        private const val SILENCE_MIGRATED_KEY = "silenceDefaultMigrated2"
 
         // 2026-12 实测（FLoRes 20 个方向，COMET wmt22-da）：Hy-MT3-1.8B Q4_K_M 87.2，优于 Hy-MT2-1.8B Q4 86.7、
         // Q8_0 87.1 不值得；Hy-MT3-7B Q4_K_M 87.8，但速度慢 4–5 倍。

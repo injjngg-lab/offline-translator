@@ -94,6 +94,7 @@ import com.offlinetranslator.app.core.ConversationController
 import com.offlinetranslator.app.core.LlmProvider
 import com.offlinetranslator.app.core.LlmProviders
 import com.offlinetranslator.app.core.OnlineVoices
+import com.offlinetranslator.app.core.PauseDefaults
 import com.offlinetranslator.app.diag.CrashLog
 import kotlinx.coroutines.launch
 
@@ -126,7 +127,8 @@ fun SettingsScreen(
     var ttsTestOk by remember { mutableStateOf<Boolean?>(null) }
     var ttsTesting by remember { mutableStateOf(false) }
     var voiceMenu by remember { mutableStateOf<String?>(null) } // "zh" / "en"
-    var silence by remember { mutableFloatStateOf(s.silenceSeconds) }
+    var silenceAuto by remember { mutableStateOf(s.silenceCustom == null) }
+    var silence by remember { mutableFloatStateOf(s.silenceFor(listOf(s.myLang, s.partnerLang))) }
     var pttTail by remember { mutableFloatStateOf(s.pttTailSeconds) }
     var speed by remember { mutableFloatStateOf(s.ttsSpeed) }
     var speak by remember { mutableStateOf(s.speakEnabled) }
@@ -191,7 +193,7 @@ fun SettingsScreen(
         s.mimoKey = mimoKey
         s.mimoVoiceZh = voiceZh
         s.mimoVoiceEn = voiceEn
-        s.silenceSeconds = silence
+        s.silenceCustom = if (silenceAuto) null else silence
         s.pttTailSeconds = pttTail
         s.ttsSpeed = speed
         s.speakEnabled = speak
@@ -333,15 +335,28 @@ fun SettingsScreen(
                     onCheckedChange = { intimateMode = it },
                 )
                 RowDivider()
-                SliderRow(
-                    title = tr("停顿多久算说完"),
-                    subtitle = tr("连续对话、短按时用：太短容易把一句话切断，太长会感觉反应慢"),
+                SwitchRow(
+                    title = tr("停顿时间按语言自动定"),
+                    subtitle = if (silenceAuto) tr("按母语者说话的习惯：{0} {1} 秒，{2} {3} 秒",
+                        s.myLang.label, "%.1f".format(PauseDefaults.secondsFor(s.myLang)),
+                        s.partnerLang.label, "%.1f".format(PauseDefaults.secondsFor(s.partnerLang)))
+                    else tr("关：用下面自己调的时间"),
                     icon = Icons.Outlined.Timer,
-                    value = silence,
-                    onValueChange = { silence = it },
-                    valueRange = 0.3f..2.0f,
-                    valueText = tr("%.1f 秒").format(silence),
+                    checked = silenceAuto,
+                    onCheckedChange = { silenceAuto = it },
                 )
+                if (!silenceAuto) {
+                    RowDivider()
+                    SliderRow(
+                        title = tr("停顿多久算说完"),
+                        subtitle = tr("连续对话、短按时用：太短容易把一句话切断，太长会感觉反应慢"),
+                        icon = Icons.Outlined.Timer,
+                        value = silence,
+                        onValueChange = { silence = it },
+                        valueRange = 0.3f..2.0f,
+                        valueText = tr("%.1f 秒").format(silence),
+                    )
+                }
                 RowDivider()
                 SliderRow(
                     title = tr("松手后多录"),

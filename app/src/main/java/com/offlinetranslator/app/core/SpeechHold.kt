@@ -23,6 +23,12 @@ object SpeechHold {
      */
     const val STUCK_HEARING_MS = 30_000L
 
+    /** 安静满这么久（秒）才算真说完、可以念（原来的统一停顿判断；用户嫌过 0.7 秒“还没说完就开始朗读”） */
+    const val SPEAK_QUIET_SECONDS = 1.0f
+
+    /** 停顿判断是 [silence] 秒时，切出来之后还要再安静多少毫秒才满 [SPEAK_QUIET_SECONDS] */
+    fun settleMs(silence: Float): Long = ((SPEAK_QUIET_SECONDS - silence).coerceAtLeast(0f) * 1000).toLong()
+
     /** 一段译文是现在念还是先压着：这句话已经念出去一部分就不再压（否则合并后会重复念） */
     fun shouldHold(alreadySpokeSome: Boolean, userSpeaking: Boolean, laterSegmentQueued: Boolean): Boolean =
         !alreadySpokeSome && (userSpeaking || laterSegmentQueued)

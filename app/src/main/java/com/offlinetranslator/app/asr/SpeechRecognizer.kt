@@ -109,6 +109,20 @@ class SpeechRecognizer(
         return fixZh(cleanup(r.text, lang), lang, hi)
     }
 
+    /**
+     * 边说边出草稿（R68）用的快识别：高质量档也用标准档模型（高质量的普通话模型识别一次要好几秒，草稿等不起，
+     * 还会占着识别器耽误正式那次）；标准档模型没下载就不出草稿（返回空）。标准档照常识别。
+     */
+    @Synchronized
+    fun recognizeDraft(lang: Lang, samples: FloatArray): String {
+        if (tier() != QualityTier.HIGH) return recognize(lang, samples)
+        val pack = ModelCatalog.asrPackFor(lang, QualityTier.STANDARD)
+        if (!models.isInstalled(pack)) return ""
+        val r = decode(pack, AudioGate.trim(samples), lang)
+        if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
+        return fixZh(cleanup(r.text, lang), lang, pack)
+    }
+
     /** 高质量档这种语言的识别模型下载了没有（文件翻译界面提示用） */
     fun hasAccurateModel(lang: Lang): Boolean = models.isInstalled(ModelCatalog.asrPackFor(lang, QualityTier.HIGH))
 

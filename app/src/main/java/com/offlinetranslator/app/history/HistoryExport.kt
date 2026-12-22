@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.history
 
+import com.offlinetranslator.app.core.Paragraphs
 import com.offlinetranslator.app.i18n.tr
 import java.time.ZoneId
 
@@ -28,8 +29,12 @@ object HistoryExport {
             append('\n')
             append('[').append(HistoryFormat.time(u.timestamp, zone)).append("] ")
             append(HistoryFormat.sideLabel(u.side)).append('（').append(u.srcLang.label).append("）\n")
-            append(u.srcText).append('\n')
-            append("→ ").append(u.dstText).append('\n')
+            // 长段话一小段原文跟着一小段译文（R69）
+            Paragraphs.fromLines(u.srcText, u.dstText).forEachIndexed { i, p ->
+                if (i > 0) append('\n')
+                append(p.source).append('\n')
+                append("→ ").append(p.translation).append('\n')
+            }
         }
         append(tr("\n— 来自离线翻译"))
     }
@@ -56,8 +61,11 @@ object HistoryExport {
             append("**").append(HistoryFormat.time(u.timestamp, zone)).append(" · ").append(HistoryFormat.sideLabel(u.side))
             if (u.favorite) append(" ★")
             append("**（").append(u.srcLang.label).append(" → ").append(u.dstLang.label).append("）\n\n")
-            append(escapeMd(u.srcText)).append("\n\n")
-            append(quote(escapeMd(u.dstText))).append('\n')
+            Paragraphs.fromLines(u.srcText, u.dstText).forEachIndexed { i, p ->
+                if (i > 0) append('\n')
+                append(escapeMd(p.source)).append("\n\n")
+                append(quote(escapeMd(p.translation))).append('\n')
+            }
         }
     }
 

@@ -310,7 +310,15 @@ def quiet_pack(lang, x, tier="standard"):
 
 # ---------------------------------------------------------------- 收音切段（AudioCapture + PreRoll）
 VAD_THRESHOLD = 0.5
-VAD_SILENCE = 1.0          # Settings.DEFAULT_SILENCE
+VAD_SILENCE = 1.0          # 原来的统一停顿判断；R67 起 App 按语言定（PAUSE_DEFAULTS），已有基线仍按 1.0 量，要量新默认传 silence=pause_default(lang)
+# PauseDefaults.kt
+PAUSE_DEFAULTS = {"zh": 0.8, "en": 0.8, "ko": 0.7, "ja": 0.6, "vi": 0.6, "th": 0.6, "lo": 0.6}
+
+
+def pause_default(lang):
+    return PAUSE_DEFAULTS.get(lang, 0.8)
+
+
 PRE_ROLL = SR              # PRE_ROLL_SAMPLES
 PRE_ROLL_MIN = SR * 2 // 5  # PRE_ROLL_MIN_SEGMENT
 
