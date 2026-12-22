@@ -4,6 +4,9 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-22 00:56 | media-cap | [cap-v1-hi-rows.jsonl.gz](media-cap/cap-v1-hi-rows.jsonl.gz) | 记录 | 345 KB |
+| 2026-12-22 00:56 | media-cap | [cap-v1-hi-report.md](media-cap/cap-v1-hi-report.md) | 报告 | 2 KB |
+| 2026-12-22 00:56 | media-cap | [cap-v1-hi-summary.json](media-cap/cap-v1-hi-summary.json) | 汇总 | 3 KB |
 | 2026-12-21 20:22 | speech-e2e | [bench-d002e-final-report.md](speech-e2e/bench-d002e-final-report.md) | 报告 | 1 KB |
 | 2026-12-21 20:22 | speech-e2e | [bench-d002e-final-summary.json](speech-e2e/bench-d002e-final-summary.json) | 汇总 | 0 KB |
 | 2026-12-21 19:50 | speech-e2e | [cand-mt-rows-ja.jsonl.gz](speech-e2e/cand-mt-rows-ja.jsonl.gz) | 记录 | 253 KB |
@@ -26,6 +29,9 @@
 | 2026-12-21 16:08 | speech-e2e | [cand-mt-rows-en.jsonl.gz](speech-e2e/cand-mt-rows-en.jsonl.gz) | 记录 | 197 KB |
 | 2026-12-21 15:40 | speech-e2e | [bench-d002e-unified-report.md](speech-e2e/bench-d002e-unified-report.md) | 报告 | 21 KB |
 | 2026-12-21 15:40 | speech-e2e | [bench-d002e-unified-summary.json](speech-e2e/bench-d002e-unified-summary.json) | 汇总 | 27 KB |
+| 2026-12-21 15:03 | media-cap | [cap-v0-base-rows.jsonl.gz](media-cap/cap-v0-base-rows.jsonl.gz) | 记录 | 6635 KB |
+| 2026-12-21 15:03 | media-cap | [cap-v0-base-report.md](media-cap/cap-v0-base-report.md) | 报告 | 18 KB |
+| 2026-12-21 15:03 | media-cap | [cap-v0-base-summary.json](media-cap/cap-v0-base-summary.json) | 汇总 | 39 KB |
 | 2026-12-21 14:24 | speech-e2e | [conv-stats-en.json](speech-e2e/conv-stats-en.json) | 记录 | 0 KB |
 | 2026-12-21 14:20 | speech-e2e | [bench-d012l-zh-w5ft1-report.md](speech-e2e/bench-d012l-zh-w5ft1-report.md) | 报告 | 24 KB |
 | 2026-12-21 14:20 | speech-e2e | [bench-d012l-zh-w5ft1-summary.json](speech-e2e/bench-d012l-zh-w5ft1-summary.json) | 汇总 | 34 KB |
