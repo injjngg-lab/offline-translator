@@ -128,6 +128,12 @@ class SpeechRecognizer(
             val snr = AudioSnr.estimate(orig) ?: return pack
             return if (snr >= ModelCatalog.ZH_HIGH_QUIET_SNR_DB) ModelCatalog.ASR_SENSEVOICE else pack
         }
+        // D-014L：韩语标准档 / 越南语两档，吵时（估不出也算）换 Cohere（Nano / 2.0），安静时用快模型；没下载就照旧
+        ModelCatalog.noisyAsrPackFor(lang, tier(), pack)?.let { noisy ->
+            if (!models.isInstalled(noisy)) return pack
+            val snr = AudioSnr.estimate(orig)
+            return if (snr != null && snr >= ModelCatalog.fastMinSnrDb(lang)) pack else noisy
+        }
         if (lang != Lang.EN || tier() != QualityTier.STANDARD || pack.id != ModelCatalog.ASR_EN_VNX.id) return pack
         // D-002E：很吵时换 Cohere 2.0（真人外放/嘈杂 23.9/36.9 → 17.7/27.3%），没下载就 Unified / SenseVoice
         val noisy = ModelCatalog.noisyEnPack(models::isInstalled)
@@ -287,6 +293,7 @@ class SpeechRecognizer(
         if (lang == Lang.ZH && tier() == QualityTier.HIGH && p.id == ModelCatalog.ASR_KO_QWEN3.id) out += ModelCatalog.ASR_SENSEVOICE
         // D-002E：英语标准档吵时换 Cohere 2.0（没下载就 Unified / SenseVoice），加载要几秒，也提前加载
         if (lang == Lang.EN && tier() == QualityTier.STANDARD && p.id == ModelCatalog.ASR_EN_VNX.id) out += ModelCatalog.noisyEnPack(models::isInstalled)
+        ModelCatalog.noisyAsrPackFor(lang, tier(), p)?.let { out += it }   // D-014L 韩/越吵时用的 Cohere
         return out.filter { models.isInstalled(it) }
     }
 
@@ -324,8 +331,13 @@ class SpeechRecognizer(
         }.getOrDefault(text)
     }
 
-    /** Cohere 的语言代码（App 只给阿拉伯语、英语用它）；其他模型不按语言区分 */
-    private fun cohereLang(lang: Lang?): String = if (lang == Lang.EN) "en" else "ar"
+    /** Cohere 的语言代码（阿拉伯语、英语，D-014L 起韩语、越南语）；其他模型不按语言区分 */
+    private fun cohereLang(lang: Lang?): String = when (lang) {
+        Lang.EN -> "en"
+        Lang.KO -> "ko"
+        Lang.VI -> "vi"
+        else -> "ar"
+    }
 
     private fun recognizerFor(pack: ModelPack, lang: Lang? = null): OfflineRecognizer {
         val cohere = ModelCatalog.asrKind(pack) == AsrKind.COHERE_TRANSCRIBE
