@@ -4,6 +4,8 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-22 04:03 | mt-big（本机） | [rep-vnx-r2.md](mt-big/rep-vnx-r2.md) | 记录 | 3 KB |
+| 2026-12-22 04:03 | mt-big（本机） | [vnx-r2-fixed.jsonl.gz](mt-big/vnx-r2-fixed.jsonl.gz) | 记录 | 63 KB |
 | 2026-12-22 00:56 | media-cap | [cap-v1-hi-rows.jsonl.gz](media-cap/cap-v1-hi-rows.jsonl.gz) | 记录 | 345 KB |
 | 2026-12-22 00:56 | media-cap | [cap-v1-hi-report.md](media-cap/cap-v1-hi-report.md) | 报告 | 2 KB |
 | 2026-12-22 00:56 | media-cap | [cap-v1-hi-summary.json](media-cap/cap-v1-hi-summary.json) | 汇总 | 3 KB |
