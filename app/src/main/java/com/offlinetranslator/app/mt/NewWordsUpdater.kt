@@ -15,7 +15,8 @@ import java.util.concurrent.TimeUnit
  */
 object NewWordsUpdater {
     const val URL = "https://github.com/injjngg-lab/offline-translator/releases/download/new-words/new_words.json"
-    const val INTERVAL_MS = 12L * 3600 * 1000
+    // 用户 12-23 01:50：“每一周检查一次”
+    const val INTERVAL_MS = 7L * 24 * 3600 * 1000
     private const val MAX_BYTES = 4L * 1024 * 1024
     private const val PREFS = "new-words"
 
