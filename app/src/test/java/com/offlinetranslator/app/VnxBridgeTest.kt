@@ -36,6 +36,26 @@ class VnxBridgeTest {
         assertFalse(ModelCatalog.MT_VNX.id in ModelCatalog.mtExtraPacksFor(listOf(Lang.ZH, Lang.LO)).map { it.id })
     }
 
+    /**
+     * 12-22（字幕线日语）：成人口语微调版普通句会冒性话（イチャつかれても→被这么操、撃つ→射）→ 普通句用原版，微调版只翻成人句；
+     * 原版每组有快模型方向都下载，微调版只在有成人句交给它的方向（英/越→中、中→泰，或可选的中→英）时下载。
+     */
+    @Test
+    fun normalSentencesUseBaseModel() {
+        assertEquals(ModelCatalog.MT_VNX_BASE, ModelCatalog.vnxPackFor(adult = false))
+        assertEquals(ModelCatalog.MT_VNX, ModelCatalog.vnxPackFor(adult = true))
+        assertTrue(ModelCatalog.MT_VNX_BASE.files.first().url.endsWith("/VoxNexus-MT-0.6B-Q4_0.gguf"))
+        assertTrue(ModelCatalog.MT_VNX_BASE.id != ModelCatalog.MT_VNX.id)   // 各占一个目录，换版本清理时互不删
+        if (!ModelCatalog.VNX_PUBLISHED) return
+        fun ids(vararg l: Lang) = ModelCatalog.mtExtraPacksFor(l.toList()).map { it.id }
+        assertTrue(ModelCatalog.MT_VNX_BASE.id in ids(Lang.ZH, Lang.JA))
+        assertFalse(ModelCatalog.MT_VNX.id in ids(Lang.ZH, Lang.JA))       // 日↔中成人句走混元，不用微调版
+        assertFalse(ModelCatalog.MT_VNX.id in ids(Lang.ZH, Lang.KO))
+        assertTrue(ModelCatalog.MT_VNX.id in ids(Lang.ZH, Lang.EN) && ModelCatalog.MT_VNX_BASE.id in ids(Lang.ZH, Lang.EN))
+        assertTrue(ModelCatalog.MT_VNX.id in ids(Lang.ZH, Lang.VI) && ModelCatalog.MT_VNX.id in ids(Lang.ZH, Lang.TH))
+        assertFalse(ModelCatalog.MT_VNX_BASE.id in ids(Lang.ZH, Lang.LO))
+    }
+
     /** D-022：成人微调版在普通句把“我爸”翻成 daddy 是外溢，非成人语境中→英改回 dad；成人语境和别的方向不动 */
     @Test
     fun englishNamesGoToHunyuan() {

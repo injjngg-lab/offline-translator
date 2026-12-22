@@ -103,6 +103,9 @@ class OfflineTranslator(
         private set
     private var vnxHandle = 0L
     private var vnxPath: String? = null
+    /** 原版 VoxNexus（[ModelCatalog.MT_VNX_BASE]，普通句用） */
+    private var vnxBaseHandle = 0L
+    private var vnxBasePath: String? = null
     /** 最近一句（最后一段）实际用的模型名，给“每句耗时”显示 */
     @Volatile var lastModel: String? = null
 
@@ -364,9 +367,26 @@ class OfflineTranslator(
         loPath = null
     }
 
-    /** VoxNexus 小模型的句柄：已下载、CPU 支持就加载（同一个文件只试一次）；拿不到为 0 */
+    /**
+     * VoxNexus 小模型的句柄：已下载、CPU 支持就加载（同一个文件只试一次）；拿不到为 0。
+     * [adult] 为真用成人口语微调版，否则用原版（[ModelCatalog.vnxPackFor]：微调版普通句会冒性话）；
+     * 原版还没下载（旧版升级上来、模型页还没补下）时普通句暂用微调版，译文外溢自检照常把关。
+     */
     @Synchronized
-    private fun vnxModel(): Long {
+    private fun vnxModel(adult: Boolean): Long {
+        if (!adult) {
+            val b = ggufOf(ModelCatalog.MT_VNX_BASE)
+            if (b != null) {
+                if (vnxBaseHandle != 0L && vnxBasePath == b.path) return vnxBaseHandle
+                if (vnxBasePath == b.path) return 0L
+                releaseVnxBase()
+                vnxBasePath = b.path
+                if (!VnxBridge.available) return 0L
+                val h = VnxBridge.nativeLoad(b.path, settings.threads, promptThreads())
+                if (h != 0L) vnxBaseHandle = h
+                return vnxBaseHandle
+            }
+        }
         val f = ggufOf(ModelCatalog.MT_VNX) ?: return 0L
         if (vnxHandle != 0L && vnxPath == f.path) return vnxHandle
         if (vnxPath == f.path) return 0L
@@ -383,6 +403,14 @@ class OfflineTranslator(
         if (vnxHandle != 0L) VnxBridge.nativeFree(vnxHandle)
         vnxHandle = 0L
         vnxPath = null
+        releaseVnxBase()
+    }
+
+    @Synchronized
+    private fun releaseVnxBase() {
+        if (vnxBaseHandle != 0L) VnxBridge.nativeFree(vnxBaseHandle)
+        vnxBaseHandle = 0L
+        vnxBasePath = null
     }
 
     /**
@@ -404,11 +432,11 @@ class OfflineTranslator(
     /** 用 VoxNexus 翻这一段；不适用、没加载或失败返回 null（调用方照旧用混元） */
     private fun vnxTranslate(piece: String, from: Lang, to: Lang, adult: Boolean, onText: (String) -> Boolean): String? {
         if (!vnxEligible(piece, from, to, adult)) return null
-        val v = vnxModel()
+        val v = vnxModel(adult)
         if (v == 0L) return null
         val out = VnxBridge.nativeTranslate(v, SpokenNumbers.normalize(piece, from), from.code, to.code) { onText(it) }?.trim()   // 同 buildPrompt：口语时间数字先改成阿拉伯数字
         if (out == null || unusable(out, piece)) return null
-        lastModel = vnxPath?.let { File(it).name.removeSuffix(".gguf") }
+        lastModel = (if (v == vnxBaseHandle) vnxBasePath else vnxPath)?.let { File(it).name.removeSuffix(".gguf") }
         return plainVnx(out, from, to, adult)
     }
 
@@ -448,8 +476,12 @@ class OfflineTranslator(
             d in ModelCatalog.VNX_DIRECTIONS || (settings.preferFastMt && d in ModelCatalog.VNX_OPT_IN_DIRECTIONS)
         }
         if (dirs.isNotEmpty()) {
-            val v = vnxModel()
-            if (v != 0L) for ((a, b) in dirs) VnxBridge.nativeTranslate(v, if (a == Lang.ZH) WARM_SENTENCE_ZH else WARM_SENTENCE_EN, a.code, b.code, null)
+            // 普通句用原版；亲密模式开着、又有成人句交给微调版的方向时，微调版也先加载
+            val adultDirs = AdultContext.mode && dirs.any { (a, b) -> "${a.code}-${b.code}".let { it in ModelCatalog.VNX_ADULT_DIRECTIONS || (settings.preferFastMt && it in ModelCatalog.VNX_OPT_IN_DIRECTIONS) } }
+            for (adultModel in if (adultDirs) listOf(false, true) else listOf(false)) {
+                val v = vnxModel(adultModel)
+                if (v != 0L) for ((a, b) in dirs) VnxBridge.nativeTranslate(v, if (a == Lang.ZH) WARM_SENTENCE_ZH else WARM_SENTENCE_EN, a.code, b.code, null)
+            }
         }
         // 看上下文的打分小模型（D-014 和翻译第一段并行，结果出来前译文扣住不显示）也先跑一次：
         // 第一次跑要把它的权重读进内存，不预热时第一句的译文要多扣一会儿（D-005H）
@@ -730,6 +762,7 @@ class OfflineTranslator(
         if (fastHandle != 0L) LlamaBridge.nativeCancel(fastHandle)
         if (loHandle != 0L) LlamaBridge.nativeCancel(loHandle)
         if (vnxHandle != 0L) VnxBridge.nativeCancel(vnxHandle)
+        if (vnxBaseHandle != 0L) VnxBridge.nativeCancel(vnxBaseHandle)
     }
 
     @Synchronized
@@ -741,6 +774,7 @@ class OfflineTranslator(
         if (loHandle != 0L) LlamaBridge.nativeCancel(loHandle)
         releaseLo()
         if (vnxHandle != 0L) VnxBridge.nativeCancel(vnxHandle)
+        if (vnxBaseHandle != 0L) VnxBridge.nativeCancel(vnxBaseHandle)
         releaseVnx()
         if (handle != 0L) LlamaBridge.nativeFree(handle)
         handle = 0L

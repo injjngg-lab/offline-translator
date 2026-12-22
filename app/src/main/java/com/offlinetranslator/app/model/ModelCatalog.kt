@@ -449,6 +449,26 @@ object ModelCatalog {
     )
 
     /**
+     * 12-22（字幕线量日语时发现、协调者转来）：成人口语微调版在**普通句**里会把普通说法翻成性话——
+     * 日→中“イチャつかれても困る”→“被这么操/被舔了”，“撃つ”（开枪）→“射”，“たたけ”→“打屁股”。
+     * 大规模翻译测试集日→中普通 5000 句：微调版冒出原版没有的性词 25 句（0.5%），原版 0–2 句；其余 9 个方向各 250 句也各有 0–2 句；
+     * 普通句 chrF 原版 / 微调版 日→中 13.5/12.8、英→中 22.2/21.5、越→中 19.6/21.0、中→日 16.3/17.0，其余 ±0.5（分不开，R40）。
+     * 用户写死“非亲密模式下普通句子不能进成人向”（R52★）→ 普通句一律交原版（本包），微调版 [MT_VNX] 只翻成人句（见 [vnxPackFor]）。
+     * 报告 test-records/mt-big/vnx-normal-spill.md。
+     */
+    val MT_VNX_BASE = ModelPack(
+        "mt-vnx-base", trKey("离线翻译：快速小模型（VoxNexus-MT-0.6B 原版，普通句）"), 346,
+        listOf(RemoteFile(RELEASE_MIRROR_BASE + "VoxNexus-MT-0.6B-Q4_0.gguf", false, "mt-vnx-0.6b-q4_0.gguf")),
+        noteZh = trKey("VoxNexus-MT-0.6B 原版，普通句用（不会把普通话翻成性话；VoxNexus MT 社区许可 1.0 + Gemma 条款）"),
+    )
+
+    /**
+     * 这一段交给哪个快模型：成人句（亲密模式开，或这句自己有明确成人词）用成人口语微调版 [MT_VNX]，
+     * 其余普通句用原版 [MT_VNX_BASE]（微调版普通句会冒性话，见上）。
+     */
+    fun vnxPackFor(adult: Boolean): ModelPack = if (adult) MT_VNX else MT_VNX_BASE
+
+    /**
      * D-021（用户 12-21 卡片选“发布并让 App 换用”）：[MT_VNX] 换成 Kaggle 上 Q4_0 格点感知微调的成人口语版（vnxadult-r1）。
      * 本机 voxnexus-mt-cli 按 App 分段（tests/adult_dialogue/reports/d021-vnx）：成人盲测 must 两套合计 英→中 64 vs 1.8B 带术语表 60、
      * 越→中 18/18、中→泰 17/17、中→英 58 vs 62；safety 36/36；普通对话/播报各方向去标点 chrF 比原版高 1–11 点，阿拉伯语 ±0.5。
@@ -487,7 +507,9 @@ object ModelCatalog {
     /** 这组语言额外要下载的专用翻译模型：有老挝语/印地语时加 MiLMMT；有 VoxNexus 能翻的方向时加它 */
     fun mtExtraPacksFor(langs: Collection<Lang>): List<ModelPack> = buildList {
         if (langs.any { it in MILMMT_ZH_TARGETS }) add(MT_LO)
-        if (VNX_PUBLISHED && langs.any { a -> langs.any { b -> "${a.code}-${b.code}" in VNX_DIRECTIONS } }) add(MT_VNX)
+        if (VNX_PUBLISHED && langs.any { a -> langs.any { b -> "${a.code}-${b.code}" in VNX_DIRECTIONS } }) add(MT_VNX_BASE)
+        // 成人口语微调版只翻成人句：只有含成人句交给它的方向（或用户可打开的中→英快模型）时才下载
+        if (VNX_PUBLISHED && langs.any { a -> langs.any { b -> "${a.code}-${b.code}".let { it in VNX_ADULT_DIRECTIONS || it in VNX_OPT_IN_DIRECTIONS } } }) add(MT_VNX)
     }
 
     /**
@@ -693,5 +715,5 @@ object ModelCatalog {
 
     /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS] 是可选下载；[MT_LO] 约 2.5 GB、[MT_VNX] 门控转存，都不进 CI 模型清单 */
     fun allPacks(mtUrl: String, tier: QualityTier): List<ModelPack> =
-        listOf(VAD) + allAsrPacks(tier) + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_VNX, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS)
+        listOf(VAD) + allAsrPacks(tier) + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_VNX, MT_VNX_BASE, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS)
 }
