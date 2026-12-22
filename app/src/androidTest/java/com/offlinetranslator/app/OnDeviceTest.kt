@@ -458,7 +458,7 @@ class OnDeviceTest {
                 sc.onActivity { app.controller.toggle(Side.ME) }
                 Thread.sleep(6000)
                 val st = app.controller.state.value
-                log("MIC auto=$auto activeSide=${st.activeSide} autoListening=${st.autoListening} level=${st.level} notice=${st.notice}")
+                log("MIC auto=$auto activeSide=${st.activeSide} autoListening=${st.autoListening} level=${app.controller.level.value} notice=${st.notice}")
                 sc.onActivity { assertTrue(!it.isFinishing); app.controller.stopListening() }
                 Thread.sleep(1000)
             }

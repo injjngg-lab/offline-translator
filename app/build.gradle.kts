@@ -65,7 +65,9 @@ android {
             externalNativeBuild { cmake { arguments += "-DCMAKE_BUILD_TYPE=Release" } }
         }
         release {
-            isMinifyEnabled = false
+            // R66 流畅度：开 R8 代码优化（Compose 官方要求发布包必须开，不开时界面明显慢）；
+            // 只优化不改名字（proguard-rules.pro 里 -dontobfuscate），JNI 按名字找的类和回调都保留
+            isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // 有固定签名就用固定签名；否则用调试签名打包，方便直接安装试用
             signingConfig = if (fixedKeystore != null) signingConfigs.getByName("fixed") else signingConfigs.getByName("debug")
@@ -95,7 +97,8 @@ kotlin {
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
+    // R66：Compose 1.11（懒加载列表预取可暂停组合，滚动更稳）。1.12 起要 AGP 9.1 + compileSdk 37，先停在 1.11
+    val composeBom = platform("androidx.compose:compose-bom:2026.06.01")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")

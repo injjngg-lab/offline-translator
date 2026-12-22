@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
@@ -99,7 +100,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -146,6 +149,9 @@ import com.offlinetranslator.app.core.Message
 import com.offlinetranslator.app.core.Side
 import com.offlinetranslator.app.core.UiState
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.sqrt
@@ -171,6 +177,8 @@ fun ConversationScreen(
     onOpenCaption: () -> Unit = {},
 ) {
     val state by controller.state.collectAsState()
+    // 整页根部每次重组记一次（R66 流畅度回归测试 SmoothnessTest 用：音量变化不许让整页重组）
+    SideEffect { RecomposeProbe.conversationRoot++ }
     var myLang by remember { mutableStateOf(controller.settings.myLang) }
     var partnerLang by remember { mutableStateOf(controller.settings.partnerLang) }
     var flip by remember { mutableStateOf(controller.settings.flipPartner) }
@@ -325,7 +333,10 @@ fun ConversationScreen(
     }
 
     val quickTools = remember { QuickTools(onType = { typeWith = "" }, onPhrases = { phrasesOpen = true }) }
-    CompositionLocalProvider(LocalEditSource provides { m: Message -> editFor = m }, LocalQuickTools provides quickTools) {
+    CompositionLocalProvider(
+        LocalEditSource provides { m: Message -> editFor = m }, LocalQuickTools provides quickTools,
+        LocalMicLevel provides controller.level,
+    ) {
     Box(Modifier.fillMaxSize().background(AppColors.Background)) {
         if (!flip) {
             // 自己用：对话记录占满整屏，底部一条操作栏（自动模式一个按钮，轮流模式两个并排按钮）
@@ -438,6 +449,38 @@ fun ConversationScreen(
         )
     }
     }
+}
+
+/**
+ * 麦克风音量（R66 流畅度）：由对话页顶层提供，只给按钮光圈在绘制阶段读。
+ * 以前音量放在整页共用的 UiState 里，正在听时整页每秒重组约 30 次。
+ */
+internal val LocalMicLevel = staticCompositionLocalOf<StateFlow<Float>> { MutableStateFlow(0f) }
+
+/** 重组计数（只给测试看；一次自增，没有额外开销） */
+internal object RecomposeProbe {
+    @Volatile var conversationRoot = 0
+}
+
+/** 音量（RMS，约 0~0.3）映射到 0~1，开根号让小声也有反馈 */
+internal fun micAmp(level: Float): Float = ((sqrt(level.coerceAtLeast(0f)) - 0.05f) * 2.6f).coerceIn(0f, 1f)
+
+/**
+ * 跟着音量平滑变化的 0~1 幅度（110 ms 线性过渡，同原来的 animateFloatAsState）。
+ * 返回的 State 只应在绘制阶段（drawBehind / Canvas）读：音量变化只重画光圈，不重组任何界面。
+ */
+@Composable
+internal fun rememberMicAmp(active: Boolean): State<Float> {
+    val flow = LocalMicLevel.current
+    val anim = remember { Animatable(0f) }
+    LaunchedEffect(flow, active) {
+        if (!active) {
+            anim.animateTo(0f, tween(110, easing = LinearEasing))
+        } else {
+            flow.collectLatest { lv -> anim.animateTo(micAmp(lv), tween(110, easing = LinearEasing)) }
+        }
+    }
+    return anim.asState()
 }
 
 /** 气泡长按菜单里“改原文”用（J6）：由对话页顶层提供，打开改字对话框 */
@@ -845,7 +888,7 @@ private fun SoloLayout(
                 }
                 MicWithTools(show = true) {
                     MicButton(
-                        state = micState, hearing = state.hearingSpeech, level = state.level,
+                        state = micState, hearing = state.hearingSpeech,
                         accent = AppColors.Me, reduceMotion = reduceMotion,
                         description = when (micState) {
                             MicState.SPEAKING -> tr("停止朗读并开始说话")
@@ -935,8 +978,8 @@ private fun SideMicPill(
     val accent = if (side == Side.ME) AppColors.Me else AppColors.Partner
     val listening = state.activeSide == side
     val speaking = state.speaking && state.activeSide == side
-    val amp = if (listening && !speaking) ((sqrt(state.level.coerceAtLeast(0f)) - 0.05f) * 2.6f).coerceIn(0f, 1f) else 0f
-    val ampSmooth by animateFloatAsState(amp, tween(110, easing = LinearEasing), label = "pillAmp")
+    // 只在绘制阶段读（R66）：音量变化只重画发光边，不重组按钮
+    val ampSmooth = rememberMicAmp(listening && !speaking)
     val active = listening || speaking
     val bg by animateColorAsState(if (active) accent else accent.copy(alpha = 0.12f).compositeOver(AppColors.Surface),
         tween(AppMotion.ENTER_MS), label = "pillBg")
@@ -961,9 +1004,10 @@ private fun SideMicPill(
             .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
             .drawBehind {
                 if (active && !reduceMotion) {
-                    val grow = 6.dp.toPx() * ampSmooth
+                    val a = ampSmooth.value
+                    val grow = 6.dp.toPx() * a
                     drawRoundRect(
-                        accent.copy(alpha = 0.25f * ampSmooth),
+                        accent.copy(alpha = 0.25f * a),
                         topLeft = Offset(-grow, -grow),
                         size = androidx.compose.ui.geometry.Size(size.width + 2 * grow, size.height + 2 * grow),
                         cornerRadius = androidx.compose.ui.geometry.CornerRadius(36.dp.toPx() + grow),
@@ -1120,7 +1164,7 @@ private fun Pane(
                 // 我这半屏的大按钮两边是“打字”“常用句”；倒过来给对方看的那半屏不放
                 MicWithTools(show = side == Side.ME && !rotated) {
                     MicButton(
-                        state = micState, hearing = state.hearingSpeech, level = state.level,
+                        state = micState, hearing = state.hearingSpeech,
                         accent = accent, reduceMotion = reduceMotion,
                         description = when (micState) {
                             MicState.SPEAKING -> tr("停止朗读并开始说话")
@@ -1243,13 +1287,12 @@ private fun SpeakChip(on: Boolean, onToggle: () -> Unit) {
 
 // ============================== 主按钮 ==============================
 
-private enum class MicState { IDLE, LISTENING, SPEAKING }
+internal enum class MicState { IDLE, LISTENING, SPEAKING }
 
 @Composable
-private fun MicButton(
+internal fun MicButton(
     state: MicState,
     hearing: Boolean,
-    level: Float,
     accent: Color,
     reduceMotion: Boolean,
     description: String,
@@ -1257,9 +1300,8 @@ private fun MicButton(
     onPressStart: (() -> Boolean)? = null,
     onPressEnd: ((Long) -> Unit)? = null,
 ) {
-    // 音量（RMS，约 0~0.3）映射到 0~1，开根号让小声也有反馈
-    val amp = if (state == MicState.LISTENING) ((sqrt(level.coerceAtLeast(0f)) - 0.05f) * 2.6f).coerceIn(0f, 1f) else 0f
-    val ampSmooth by animateFloatAsState(amp, tween(110, easing = LinearEasing), label = "amp")
+    // 音量只在下面 Canvas 的绘制阶段读（R66）：声波环跟着变，按钮本身不重组
+    val ampState = rememberMicAmp(state == MicState.LISTENING)
 
     // 待命呼吸 / 朗读脉动 共用一个无限动画；减少动态效果时不动
     val phase: State<Float> = if (reduceMotion || state == MicState.LISTENING) {
@@ -1276,7 +1318,6 @@ private fun MicButton(
         )
     }
     val hearingState = rememberUpdatedState(hearing)
-    val ampState = rememberUpdatedState(ampSmooth)
 
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
