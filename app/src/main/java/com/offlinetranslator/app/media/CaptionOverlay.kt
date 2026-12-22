@@ -287,6 +287,12 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
         const val KEY_BG = "bgAlpha"
         /** 显示方式：tr 只译文（默认）/ src 只原文 / both 两个一起 */
         const val KEY_MODE = "showMode"
+        /** 译文出字方式：稳定（默认，半句说完才固定、尾巴等两次一致）/ 紧跟（不等确认就翻，淡色部分会跳） */
+        const val KEY_PACE = "pace"
+        const val PACE_STEADY = "steady"
+        const val PACE_EAGER = "eager"
+        fun eagerOf(ctx: Context): Boolean =
+            ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_PACE, PACE_STEADY) == PACE_EAGER
         const val MODE_TR = "tr"
         const val MODE_SRC = "src"
         const val MODE_BOTH = "both"

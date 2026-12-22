@@ -221,12 +221,16 @@ class CaptionEngine(
      * 云端真人录音重放（tests/media_cap/caption_mt.py，日/英→中、中→英）：译文第一次出现早 0.3–0.6 秒，
      * 固定部分的改写率 0.03–0.07（原来整句每次重翻 0.7–1.0）。有定稿等着翻就让路；同一时间只跑一个。
      */
+    /** 紧跟模式（设置“译文出字方式”）：最新听到的话不等确认就翻；云端重放译文落后原话中位约 0.8 秒，淡色部分每秒会变两次左右 */
+    @Volatile var eager = false
+        set(v) { if (field != v) { field = v; synchronized(draftLock) { draft = null } } }
+
     private fun maybeDraft(text: String, lang: Lang) {
         val target = target
         if (!translateOn || lang == target || pendingFinals > 0 || finalTranslating.get() > 0) return
         if (!speculating.compareAndSet(false, true)) return
         val (d, todo) = synchronized(draftLock) {
-            val cur = draft?.takeIf { it.from == lang && it.to == target } ?: LiveDraft(lang, target).also { draft = it }   // 日语、韩语只在句末固定（LiveDraft.breaksFor）
+            val cur = draft?.takeIf { it.from == lang && it.to == target } ?: LiveDraft(lang, target, eager = eager).also { draft = it }   // 日语、韩语只在句末固定（LiveDraft.breaksFor）
             cur to cur.feed(text)
         }
         if (todo.fixed.isEmpty() && todo.tail.isEmpty()) { speculating.set(false); return }

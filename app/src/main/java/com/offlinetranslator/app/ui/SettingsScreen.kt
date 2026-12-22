@@ -1215,5 +1215,52 @@ private fun CaptionSettings(context: android.content.Context) {
                 confirmButton = { TextButton(onClick = { modeMenu = false }) { Text(tr("关闭")) } },
             )
         }
+        RowDivider()
+        // 译文出字方式：稳定（默认）/ 紧跟（用户 12-22：“可以，做两个模式用户可选择”）
+        val CO = com.offlinetranslator.app.media.CaptionOverlay
+        val paces = listOf(
+            Triple(CO.PACE_STEADY, tr("稳定"), tr("说完半句才出译文，出来的字基本不再改")),
+            Triple(CO.PACE_EAGER, tr("紧跟"), tr("刚听到就先翻出来，跟得更紧；最后淡色的几个字会边听边改")),
+        )
+        var pace by remember { mutableStateOf(if (CO.eagerOf(context)) CO.PACE_EAGER else CO.PACE_STEADY) }
+        var paceMenu by remember { mutableStateOf(false) }
+        SettingRow(
+            title = tr("译文出字方式"),
+            subtitle = tr("稳定：字不乱跳；紧跟：更接近同声传译，但淡色部分会变"),
+            onClick = { paceMenu = true },
+        ) {
+            Text(paces.first { it.first == pace }.second, color = AppColors.Primary, fontSize = AppType.body)
+        }
+        if (paceMenu) {
+            AlertDialog(
+                onDismissRequest = { paceMenu = false },
+                containerColor = AppColors.Surface,
+                titleContentColor = AppColors.Text,
+                textContentColor = AppColors.Text,
+                title = { Text(tr("译文出字方式")) },
+                text = {
+                    Column {
+                        paces.forEach { (k, name, note) ->
+                            val sel = k == pace
+                            Row(
+                                Modifier.fillMaxWidth().clickable {
+                                    paceMenu = false
+                                    pace = k
+                                    prefs.edit().putString(com.offlinetranslator.app.media.CaptionOverlay.KEY_PACE, k).apply()
+                                }.heightIn(min = 52.dp).padding(horizontal = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+                                    Text(name, color = if (sel) AppColors.Primary else AppColors.Text, fontSize = AppType.source)
+                                    Text(note, color = AppColors.TextDim, fontSize = AppType.caption)
+                                }
+                                if (sel) Icon(Icons.Outlined.Check, tr("已选择"), tint = AppColors.Primary)
+                            }
+                        }
+                    }
+                },
+                confirmButton = { TextButton(onClick = { paceMenu = false }) { Text(tr("关闭")) } },
+            )
+        }
     }
 }

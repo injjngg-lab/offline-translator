@@ -15,6 +15,8 @@ class LiveDraft(
     private val clauseUnits: Int = minUnits(from),
     /** 在哪些标点断，默认按语言（[breaksFor]） */
     private val breaks: String = breaksFor(from),
+    /** 紧跟模式（实时字幕设置可选）：没说完的尾巴不等两次识别一致就翻，译文落后更少，淡色部分跳得多 */
+    private val eager: Boolean = false,
 ) {
     private val agree = LiveCaption.GrayAgreement(from.code)
     private val fixedSource = ArrayList<String>()
@@ -46,11 +48,31 @@ class LiveDraft(
             pos += n
             mid >= covered
         }
+        if (eager) {
+            // 紧跟：尾巴不等两次一致，直接拿这一次识别里已固定部分之后的话去翻（更早出，但淡色部分更会变）
+            val raw = rawTail(text, covered + fresh.sumOf { units(it) })
+            val n = units(raw)
+            val go = n >= maxOf(1, clauseUnits / 2) && n != tailUnits
+            if (fresh.isNotEmpty() || go) tailUnits = if (go) n else 0
+            return Todo(fresh, if (go) raw else "")
+        }
         val units = units(tail)
         val grown = fresh.isNotEmpty() || units - tailUnits >= clauseUnits / 2
         val go = grown && units >= clauseUnits / 2
         if (fresh.isNotEmpty() || go) tailUnits = if (go) units else 0
         return Todo(fresh, if (go) tail else "")
+    }
+
+    /** 这一次识别结果里，前 [skip] 个字/词之后的部分（开头的标点去掉） */
+    private fun rawTail(text: String, skip: Int): String {
+        val toks = LiveCaption.tokens(text, from.code)
+        var n = 0
+        var i = 0
+        while (i < toks.size && (n < skip || LiveCaption.key(toks[i]).isEmpty())) {
+            if (LiveCaption.key(toks[i]).isNotEmpty()) n++
+            i++
+        }
+        return toks.subList(i, toks.size).joinToString("").trim()
     }
 
     fun putFixed(clause: String, translation: String) {
