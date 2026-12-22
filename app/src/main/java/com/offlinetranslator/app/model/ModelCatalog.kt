@@ -220,6 +220,15 @@ object ModelCatalog {
     )
 
     /**
+     * D-003E 英语：同一份 Cohere Transcribe 2.0（不重复下载，识别时按语言传 language="en"）。
+     * 整链路 d002e-cohere（11313 句，每段 VoxNexus 和 Cohere 都识别）真人 干净/外放/嘈杂：
+     * 全用 Cohere 10.6/17.1/27.1%，30 dB 以上用 VoxNexus 其余 Cohere 13.6/17.7/27.3%（原 Unified 14.3/23.9/36.9%），
+     * 整句漏 外放 6.0→0.5%、嘈杂 12.7→2.3%。hims 1000 句实时率 0.219 vs Unified 0.168（慢约 3 成）。
+     * 标准档吵时、高质量档都用它；没下载时退回 Unified / SenseVoice（[noisyEnPack]）。
+     */
+    val ASR_EN_COHERE: ModelPack get() = ASR_AR_COHERE
+
+    /**
      * 老挝语（两档相同）：直接用泰语 Zipformer（[ASR_TH_ZIP]），输出泰文。按“识别后翻译出来对不对”实测（FLEURS 老挝语 20 句，
      * Hy-MT3-1.8B 翻成中/英 COMET）：泰语 Zipformer 66.1/71.3，远好于 Dolphin small 60.5/60.5、Omnilingual 1B 59.0/60.1、
      * Whisper small 47.7/49.4（正确原文上限 80.8/83.2）。泰文换写成老挝文反而变差（51.5/57.6），所以保留泰文。
