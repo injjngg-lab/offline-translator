@@ -5431,7 +5431,6 @@
   "id": "zh-a3-bululian",
   "src": "zh",
   "forms": [
-   "不露脸",
    "露不露脸",
    "露脸吗"
   ],
@@ -5448,21 +5447,9 @@
   "context": "照片|视频|拍|发|价格|主播|自拍|直播",
   "ex": [
    {
-    "src": "发照片可以，但我不露脸。",
-    "ref": {
-     "en": "I'll send photos, but no face."
-    }
-   },
-   {
     "src": "露不露脸价格不一样。",
     "ref": {
      "en": "Price is different with or without face."
-    }
-   },
-   {
-    "src": "她拍视频从来不露脸。",
-    "ref": {
-     "en": "She never shows her face in her videos."
     }
    }
   ],
@@ -9558,8 +9545,7 @@
   "id": "zh-a3-haomabuchihuitoucao",
   "src": "zh",
   "forms": [
-   "好马不吃回头草",
-   "吃回头草"
+   "好马不吃回头草"
   ],
   "cat": "社交情感",
   "tr": {
@@ -9577,12 +9563,6 @@
     "src": "好马不吃回头草，别联系他了。",
     "ref": {
      "en": "Don't go back to an ex, stop contacting him."
-    }
-   },
-   {
-    "src": "她又吃回头草了。",
-    "ref": {
-     "en": "She went back to her ex again."
     }
    },
    {
@@ -14619,9 +14599,7 @@
   "id": "zh-a3-guanbuzhuxiabanshen",
   "src": "zh",
   "forms": [
-   "管不住下半身",
-   "管好下半身",
-   "管好你的下半身"
+   "管不住下半身"
   ],
   "cat": "网络流行语",
   "tr": {
@@ -14639,18 +14617,6 @@
     "src": "他管不住下半身，离婚了。",
     "ref": {
      "en": "He couldn't keep it in his pants, got divorced."
-    }
-   },
-   {
-    "src": "管好你的下半身！",
-    "ref": {
-     "en": "Keep it in your pants!"
-    }
-   },
-   {
-    "src": "结婚了就要管好下半身。",
-    "ref": {
-     "en": "Once you're married keep it zipped."
     }
    }
   ],
@@ -15524,8 +15490,7 @@
   "src": "zh",
   "forms": [
    "装矜持",
-   "矜持一点",
-   "不矜持"
+   "矜持一点"
   ],
   "cat": "社交情感",
   "tr": {
@@ -15549,12 +15514,6 @@
     "src": "女孩子矜持一点。",
     "ref": {
      "en": "Girls should be a bit more reserved."
-    }
-   },
-   {
-    "src": "她一点都不矜持，直接亲上去。",
-    "ref": {
-     "en": "She's not shy at all, went right in for the kiss."
     }
    }
   ],

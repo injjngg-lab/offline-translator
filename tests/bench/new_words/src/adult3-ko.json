@@ -9833,7 +9833,8 @@
     }
    }
   ],
-  "adult": true
+  "adult": true,
+  "exclude": "슬렌더맨"
  },
  {
   "id": "ko-a3-coffeehanjan",

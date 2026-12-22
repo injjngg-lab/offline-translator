@@ -4995,13 +4995,11 @@
   "forms": [
    "hard limits",
    "hard limit",
-   "soft limits",
-   "soft limit",
    "hard no list"
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "底线（性方面）"
+   "zh": "绝对底线"
   },
   "ok": {
    "zh": [
@@ -5021,12 +5019,6 @@
     "src": "Choking is a hard limit for me.",
     "ref": {
      "zh": "掐脖子是我的底线，不玩。"
-    }
-   },
-   {
-    "src": "Spanking's a soft limit, we can talk about it.",
-    "ref": {
-     "zh": "打屁股算软底线，可以商量。"
     }
    }
   ],
@@ -10414,5 +10406,40 @@
    }
   ],
   "adult": true
+ },
+ {
+  "id": "en-a2-soft-limits",
+  "src": "en",
+  "adult": true,
+  "forms": [
+   "soft limits",
+   "soft limit"
+  ],
+  "cat": "社交情感",
+  "tr": {
+   "zh": "可商量的底线"
+  },
+  "plain": "things I'm unsure about but might try",
+  "context": "",
+  "ex": [
+   {
+    "src": "Spanking's a soft limit, we can talk about it.",
+    "ref": {
+     "zh": "打屁股算软底线，可以商量。"
+    }
+   },
+   {
+    "src": "Anal is a soft limit for me, maybe someday.",
+    "ref": {
+     "zh": "肛交对我来说是可以商量的，也许以后吧。"
+    }
+   },
+   {
+    "src": "Let's go over your soft limits before tonight.",
+    "ref": {
+     "zh": "今晚之前我们先过一遍你那些可以商量的底线。"
+    }
+   }
+  ]
  }
 ]

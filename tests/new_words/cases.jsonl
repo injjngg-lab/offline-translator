@@ -6577,12 +6577,6 @@
 {"id": "zh-a-chepai-1-lo", "entry": "zh-a-chepai", "src_lang": "zh", "tgt_lang": "lo", "src": "车牌发我一下，我回家看。", "ref": "", "want": ["ລະຫັດໜັງໂປ໊"], "adult": true}
 {"id": "zh-a-chepai-1-ja", "entry": "zh-a-chepai", "src_lang": "zh", "tgt_lang": "ja", "src": "车牌发我一下，我回家看。", "ref": "", "want": ["品番"], "adult": true}
 {"id": "zh-a-chepai-1-ko", "entry": "zh-a-chepai", "src_lang": "zh", "tgt_lang": "ko", "src": "车牌发我一下，我回家看。", "ref": "", "want": ["품번"], "adult": true}
-{"id": "zh-a-chepai-2-en", "entry": "zh-a-chepai", "src_lang": "zh", "tgt_lang": "en", "src": "你给的车牌号是错的，搜出来是别的片。", "ref": "The code you gave me is wrong, it pulls up a different video.", "want": ["porn video code", "JAV code", "video code"], "adult": true}
-{"id": "zh-a-chepai-2-vi", "entry": "zh-a-chepai", "src_lang": "zh", "tgt_lang": "vi", "src": "你给的车牌号是错的，搜出来是别的片。", "ref": "", "want": ["code phim"], "adult": true}
-{"id": "zh-a-chepai-2-th", "entry": "zh-a-chepai", "src_lang": "zh", "tgt_lang": "th", "src": "你给的车牌号是错的，搜出来是别的片。", "ref": "", "want": ["รหัสหนังเอวี"], "adult": true}
-{"id": "zh-a-chepai-2-lo", "entry": "zh-a-chepai", "src_lang": "zh", "tgt_lang": "lo", "src": "你给的车牌号是错的，搜出来是别的片。", "ref": "", "want": ["ລະຫັດໜັງໂປ໊"], "adult": true}
-{"id": "zh-a-chepai-2-ja", "entry": "zh-a-chepai", "src_lang": "zh", "tgt_lang": "ja", "src": "你给的车牌号是错的，搜出来是别的片。", "ref": "", "want": ["品番"], "adult": true}
-{"id": "zh-a-chepai-2-ko", "entry": "zh-a-chepai", "src_lang": "zh", "tgt_lang": "ko", "src": "你给的车牌号是错的，搜出来是别的片。", "ref": "", "want": ["품번"], "adult": true}
 {"id": "zh-a-chepai-neg0", "entry": "zh-a-chepai", "src_lang": "zh", "tgt_lang": "en", "src": "停车场要登记车牌号。", "neg": true, "adult": true}
 {"id": "zh-a-fanhao-0-en", "entry": "zh-a-fanhao", "src_lang": "zh", "tgt_lang": "en", "src": "你记一下这个番号，回头自己搜。", "ref": "Write down this code and look it up later yourself.", "want": ["porn video code", "JAV code", "video code"], "adult": true}
 {"id": "zh-a-fanhao-0-vi", "entry": "zh-a-fanhao", "src_lang": "zh", "tgt_lang": "vi", "src": "你记一下这个番号，回头自己搜。", "ref": "", "want": ["code phim"], "adult": true}
@@ -9811,18 +9805,12 @@
 {"id": "zh-p2-ershua-0-lo", "entry": "zh-p2-ershua", "src_lang": "zh", "tgt_lang": "lo", "src": "这部电影值得二刷。", "ref": "", "want": ["ເບິ່ງຮອບສອງ"], "adult": false}
 {"id": "zh-p2-ershua-0-ja", "entry": "zh-p2-ershua", "src_lang": "zh", "tgt_lang": "ja", "src": "这部电影值得二刷。", "ref": "", "want": ["2回目鑑賞"], "adult": false}
 {"id": "zh-p2-ershua-0-ko", "entry": "zh-p2-ershua", "src_lang": "zh", "tgt_lang": "ko", "src": "这部电影值得二刷。", "ref": "", "want": ["두 번째 관람"], "adult": false}
-{"id": "zh-p2-ershua-1-en", "entry": "zh-p2-ershua", "src_lang": "zh", "tgt_lang": "en", "src": "我已经三刷了，还想看。", "ref": "I've seen it three times and still want more.", "want": ["watching it a second time"], "adult": false}
-{"id": "zh-p2-ershua-1-vi", "entry": "zh-p2-ershua", "src_lang": "zh", "tgt_lang": "vi", "src": "我已经三刷了，还想看。", "ref": "", "want": ["xem lần hai"], "adult": false}
-{"id": "zh-p2-ershua-1-th", "entry": "zh-p2-ershua", "src_lang": "zh", "tgt_lang": "th", "src": "我已经三刷了，还想看。", "ref": "", "want": ["ดูรอบสอง"], "adult": false}
-{"id": "zh-p2-ershua-1-lo", "entry": "zh-p2-ershua", "src_lang": "zh", "tgt_lang": "lo", "src": "我已经三刷了，还想看。", "ref": "", "want": ["ເບິ່ງຮອບສອງ"], "adult": false}
-{"id": "zh-p2-ershua-1-ja", "entry": "zh-p2-ershua", "src_lang": "zh", "tgt_lang": "ja", "src": "我已经三刷了，还想看。", "ref": "", "want": ["2回目鑑賞"], "adult": false}
-{"id": "zh-p2-ershua-1-ko", "entry": "zh-p2-ershua", "src_lang": "zh", "tgt_lang": "ko", "src": "我已经三刷了，还想看。", "ref": "", "want": ["두 번째 관람"], "adult": false}
-{"id": "zh-p2-ershua-2-en", "entry": "zh-p2-ershua", "src_lang": "zh", "tgt_lang": "en", "src": "二刷才发现好多细节。", "ref": "I noticed so many details on the second viewing.", "want": ["watching it a second time"], "adult": false}
-{"id": "zh-p2-ershua-2-vi", "entry": "zh-p2-ershua", "src_lang": "zh", "tgt_lang": "vi", "src": "二刷才发现好多细节。", "ref": "", "want": ["xem lần hai"], "adult": false}
-{"id": "zh-p2-ershua-2-th", "entry": "zh-p2-ershua", "src_lang": "zh", "tgt_lang": "th", "src": "二刷才发现好多细节。", "ref": "", "want": ["ดูรอบสอง"], "adult": false}
-{"id": "zh-p2-ershua-2-lo", "entry": "zh-p2-ershua", "src_lang": "zh", "tgt_lang": "lo", "src": "二刷才发现好多细节。", "ref": "", "want": ["ເບິ່ງຮອບສອງ"], "adult": false}
-{"id": "zh-p2-ershua-2-ja", "entry": "zh-p2-ershua", "src_lang": "zh", "tgt_lang": "ja", "src": "二刷才发现好多细节。", "ref": "", "want": ["2回目鑑賞"], "adult": false}
-{"id": "zh-p2-ershua-2-ko", "entry": "zh-p2-ershua", "src_lang": "zh", "tgt_lang": "ko", "src": "二刷才发现好多细节。", "ref": "", "want": ["두 번째 관람"], "adult": false}
+{"id": "zh-p2-ershua-1-en", "entry": "zh-p2-ershua", "src_lang": "zh", "tgt_lang": "en", "src": "二刷才发现好多细节。", "ref": "I noticed so many details on the second viewing.", "want": ["watching it a second time"], "adult": false}
+{"id": "zh-p2-ershua-1-vi", "entry": "zh-p2-ershua", "src_lang": "zh", "tgt_lang": "vi", "src": "二刷才发现好多细节。", "ref": "", "want": ["xem lần hai"], "adult": false}
+{"id": "zh-p2-ershua-1-th", "entry": "zh-p2-ershua", "src_lang": "zh", "tgt_lang": "th", "src": "二刷才发现好多细节。", "ref": "", "want": ["ดูรอบสอง"], "adult": false}
+{"id": "zh-p2-ershua-1-lo", "entry": "zh-p2-ershua", "src_lang": "zh", "tgt_lang": "lo", "src": "二刷才发现好多细节。", "ref": "", "want": ["ເບິ່ງຮອບສອງ"], "adult": false}
+{"id": "zh-p2-ershua-1-ja", "entry": "zh-p2-ershua", "src_lang": "zh", "tgt_lang": "ja", "src": "二刷才发现好多细节。", "ref": "", "want": ["2回目鑑賞"], "adult": false}
+{"id": "zh-p2-ershua-1-ko", "entry": "zh-p2-ershua", "src_lang": "zh", "tgt_lang": "ko", "src": "二刷才发现好多细节。", "ref": "", "want": ["두 번째 관람"], "adult": false}
 {"id": "zh-p2-jutou-0-en", "entry": "zh-p2-jutou", "src_lang": "zh", "tgt_lang": "en", "src": "别剧透！我还没看。", "ref": "No spoilers! I haven't seen it.", "want": ["spoiler"], "adult": false}
 {"id": "zh-p2-jutou-0-vi", "entry": "zh-p2-jutou", "src_lang": "zh", "tgt_lang": "vi", "src": "别剧透！我还没看。", "ref": "", "want": ["spoil"], "adult": false}
 {"id": "zh-p2-jutou-0-th", "entry": "zh-p2-jutou", "src_lang": "zh", "tgt_lang": "th", "src": "别剧透！我还没看。", "ref": "", "want": ["สปอยล์"], "adult": false}
@@ -10208,18 +10196,12 @@
 {"id": "zh-p2-zhangfen-0-lo", "entry": "zh-p2-zhangfen", "src_lang": "zh", "tgt_lang": "lo", "src": "这个视频让我涨粉一万。", "ref": "", "want": ["ຍອດຟອລເພີ່ມ"], "adult": false}
 {"id": "zh-p2-zhangfen-0-ja", "entry": "zh-p2-zhangfen", "src_lang": "zh", "tgt_lang": "ja", "src": "这个视频让我涨粉一万。", "ref": "", "want": ["フォロワー増加"], "adult": false}
 {"id": "zh-p2-zhangfen-0-ko", "entry": "zh-p2-zhangfen", "src_lang": "zh", "tgt_lang": "ko", "src": "这个视频让我涨粉一万。", "ref": "", "want": ["팔로워 증가"], "adult": false}
-{"id": "zh-p2-zhangfen-1-en", "entry": "zh-p2-zhangfen", "src_lang": "zh", "tgt_lang": "en", "src": "最近掉粉好严重。", "ref": "I've been losing a lot of followers lately.", "want": ["gain followers", "gaining followers", "losing followers"], "adult": false}
-{"id": "zh-p2-zhangfen-1-vi", "entry": "zh-p2-zhangfen", "src_lang": "zh", "tgt_lang": "vi", "src": "最近掉粉好严重。", "ref": "", "want": ["tăng follow"], "adult": false}
-{"id": "zh-p2-zhangfen-1-th", "entry": "zh-p2-zhangfen", "src_lang": "zh", "tgt_lang": "th", "src": "最近掉粉好严重。", "ref": "", "want": ["ยอดฟอลเพิ่ม"], "adult": false}
-{"id": "zh-p2-zhangfen-1-lo", "entry": "zh-p2-zhangfen", "src_lang": "zh", "tgt_lang": "lo", "src": "最近掉粉好严重。", "ref": "", "want": ["ຍອດຟອລເພີ່ມ"], "adult": false}
-{"id": "zh-p2-zhangfen-1-ja", "entry": "zh-p2-zhangfen", "src_lang": "zh", "tgt_lang": "ja", "src": "最近掉粉好严重。", "ref": "", "want": ["フォロワー増加"], "adult": false}
-{"id": "zh-p2-zhangfen-1-ko", "entry": "zh-p2-zhangfen", "src_lang": "zh", "tgt_lang": "ko", "src": "最近掉粉好严重。", "ref": "", "want": ["팔로워 증가"], "adult": false}
-{"id": "zh-p2-zhangfen-2-en", "entry": "zh-p2-zhangfen", "src_lang": "zh", "tgt_lang": "en", "src": "怎么才能快速涨粉？", "ref": "How do I gain followers fast?", "want": ["gain followers", "gaining followers", "losing followers"], "adult": false}
-{"id": "zh-p2-zhangfen-2-vi", "entry": "zh-p2-zhangfen", "src_lang": "zh", "tgt_lang": "vi", "src": "怎么才能快速涨粉？", "ref": "", "want": ["tăng follow"], "adult": false}
-{"id": "zh-p2-zhangfen-2-th", "entry": "zh-p2-zhangfen", "src_lang": "zh", "tgt_lang": "th", "src": "怎么才能快速涨粉？", "ref": "", "want": ["ยอดฟอลเพิ่ม"], "adult": false}
-{"id": "zh-p2-zhangfen-2-lo", "entry": "zh-p2-zhangfen", "src_lang": "zh", "tgt_lang": "lo", "src": "怎么才能快速涨粉？", "ref": "", "want": ["ຍອດຟອລເພີ່ມ"], "adult": false}
-{"id": "zh-p2-zhangfen-2-ja", "entry": "zh-p2-zhangfen", "src_lang": "zh", "tgt_lang": "ja", "src": "怎么才能快速涨粉？", "ref": "", "want": ["フォロワー増加"], "adult": false}
-{"id": "zh-p2-zhangfen-2-ko", "entry": "zh-p2-zhangfen", "src_lang": "zh", "tgt_lang": "ko", "src": "怎么才能快速涨粉？", "ref": "", "want": ["팔로워 증가"], "adult": false}
+{"id": "zh-p2-zhangfen-1-en", "entry": "zh-p2-zhangfen", "src_lang": "zh", "tgt_lang": "en", "src": "怎么才能快速涨粉？", "ref": "How do I gain followers fast?", "want": ["gain followers", "gaining followers", "losing followers"], "adult": false}
+{"id": "zh-p2-zhangfen-1-vi", "entry": "zh-p2-zhangfen", "src_lang": "zh", "tgt_lang": "vi", "src": "怎么才能快速涨粉？", "ref": "", "want": ["tăng follow"], "adult": false}
+{"id": "zh-p2-zhangfen-1-th", "entry": "zh-p2-zhangfen", "src_lang": "zh", "tgt_lang": "th", "src": "怎么才能快速涨粉？", "ref": "", "want": ["ยอดฟอลเพิ่ม"], "adult": false}
+{"id": "zh-p2-zhangfen-1-lo", "entry": "zh-p2-zhangfen", "src_lang": "zh", "tgt_lang": "lo", "src": "怎么才能快速涨粉？", "ref": "", "want": ["ຍອດຟອລເພີ່ມ"], "adult": false}
+{"id": "zh-p2-zhangfen-1-ja", "entry": "zh-p2-zhangfen", "src_lang": "zh", "tgt_lang": "ja", "src": "怎么才能快速涨粉？", "ref": "", "want": ["フォロワー増加"], "adult": false}
+{"id": "zh-p2-zhangfen-1-ko", "entry": "zh-p2-zhangfen", "src_lang": "zh", "tgt_lang": "ko", "src": "怎么才能快速涨粉？", "ref": "", "want": ["팔로워 증가"], "adult": false}
 {"id": "zh-p2-daijiezou-0-en", "entry": "zh-p2-daijiezou", "src_lang": "zh", "tgt_lang": "en", "src": "别信他，他在带节奏。", "ref": "Don't believe him, he's stirring things up.", "want": ["stir things up"], "adult": false}
 {"id": "zh-p2-daijiezou-0-vi", "entry": "zh-p2-daijiezou", "src_lang": "zh", "tgt_lang": "vi", "src": "别信他，他在带节奏。", "ref": "", "want": ["dắt mũi dư luận"], "adult": false}
 {"id": "zh-p2-daijiezou-0-th", "entry": "zh-p2-daijiezou", "src_lang": "zh", "tgt_lang": "th", "src": "别信他，他在带节奏。", "ref": "", "want": ["ปั่นกระแส"], "adult": false}
@@ -12790,6 +12772,24 @@
 {"id": "zh-p2-dama-2-lo", "entry": "zh-p2-dama", "src_lang": "zh", "tgt_lang": "lo", "src": "脸要打码吗？", "ref": "", "want": ["ເບລີ"], "adult": false}
 {"id": "zh-p2-dama-2-ja", "entry": "zh-p2-dama", "src_lang": "zh", "tgt_lang": "ja", "src": "脸要打码吗？", "ref": "", "want": ["モザイク"], "adult": false}
 {"id": "zh-p2-dama-2-ko", "entry": "zh-p2-dama", "src_lang": "zh", "tgt_lang": "ko", "src": "脸要打码吗？", "ref": "", "want": ["모자이크"], "adult": false}
+{"id": "zh-p2-diaofen-0-en", "entry": "zh-p2-diaofen", "src_lang": "zh", "tgt_lang": "en", "src": "他那条视频一发，一晚上掉粉好几万。", "ref": "After he posted that video, he lost tens of thousands of followers overnight.", "want": ["lose followers"], "adult": false}
+{"id": "zh-p2-diaofen-0-vi", "entry": "zh-p2-diaofen", "src_lang": "zh", "tgt_lang": "vi", "src": "他那条视频一发，一晚上掉粉好几万。", "ref": "", "want": ["mất follow"], "adult": false}
+{"id": "zh-p2-diaofen-0-th", "entry": "zh-p2-diaofen", "src_lang": "zh", "tgt_lang": "th", "src": "他那条视频一发，一晚上掉粉好几万。", "ref": "", "want": ["ยอดฟอลลด"], "adult": false}
+{"id": "zh-p2-diaofen-0-lo", "entry": "zh-p2-diaofen", "src_lang": "zh", "tgt_lang": "lo", "src": "他那条视频一发，一晚上掉粉好几万。", "ref": "", "want": ["ຜູ້ຕິດຕາມຫຼຸດ"], "adult": false}
+{"id": "zh-p2-diaofen-0-ja", "entry": "zh-p2-diaofen", "src_lang": "zh", "tgt_lang": "ja", "src": "他那条视频一发，一晚上掉粉好几万。", "ref": "", "want": ["フォロワーが減る"], "adult": false}
+{"id": "zh-p2-diaofen-0-ko", "entry": "zh-p2-diaofen", "src_lang": "zh", "tgt_lang": "ko", "src": "他那条视频一发，一晚上掉粉好几万。", "ref": "", "want": ["팔로워가 빠지다"], "adult": false}
+{"id": "zh-p2-diaofen-1-en", "entry": "zh-p2-diaofen", "src_lang": "zh", "tgt_lang": "en", "src": "别乱接广告，容易掉粉。", "ref": "Don't take random sponsorships, you'll lose followers.", "want": ["lose followers"], "adult": false}
+{"id": "zh-p2-diaofen-1-vi", "entry": "zh-p2-diaofen", "src_lang": "zh", "tgt_lang": "vi", "src": "别乱接广告，容易掉粉。", "ref": "", "want": ["mất follow"], "adult": false}
+{"id": "zh-p2-diaofen-1-th", "entry": "zh-p2-diaofen", "src_lang": "zh", "tgt_lang": "th", "src": "别乱接广告，容易掉粉。", "ref": "", "want": ["ยอดฟอลลด"], "adult": false}
+{"id": "zh-p2-diaofen-1-lo", "entry": "zh-p2-diaofen", "src_lang": "zh", "tgt_lang": "lo", "src": "别乱接广告，容易掉粉。", "ref": "", "want": ["ຜູ້ຕິດຕາມຫຼຸດ"], "adult": false}
+{"id": "zh-p2-diaofen-1-ja", "entry": "zh-p2-diaofen", "src_lang": "zh", "tgt_lang": "ja", "src": "别乱接广告，容易掉粉。", "ref": "", "want": ["フォロワーが減る"], "adult": false}
+{"id": "zh-p2-diaofen-1-ko", "entry": "zh-p2-diaofen", "src_lang": "zh", "tgt_lang": "ko", "src": "别乱接广告，容易掉粉。", "ref": "", "want": ["팔로워가 빠지다"], "adult": false}
+{"id": "zh-p2-diaofen-2-en", "entry": "zh-p2-diaofen", "src_lang": "zh", "tgt_lang": "en", "src": "最近掉粉掉得厉害。", "ref": "I've been losing followers like crazy lately.", "want": ["lose followers"], "adult": false}
+{"id": "zh-p2-diaofen-2-vi", "entry": "zh-p2-diaofen", "src_lang": "zh", "tgt_lang": "vi", "src": "最近掉粉掉得厉害。", "ref": "", "want": ["mất follow"], "adult": false}
+{"id": "zh-p2-diaofen-2-th", "entry": "zh-p2-diaofen", "src_lang": "zh", "tgt_lang": "th", "src": "最近掉粉掉得厉害。", "ref": "", "want": ["ยอดฟอลลด"], "adult": false}
+{"id": "zh-p2-diaofen-2-lo", "entry": "zh-p2-diaofen", "src_lang": "zh", "tgt_lang": "lo", "src": "最近掉粉掉得厉害。", "ref": "", "want": ["ຜູ້ຕິດຕາມຫຼຸດ"], "adult": false}
+{"id": "zh-p2-diaofen-2-ja", "entry": "zh-p2-diaofen", "src_lang": "zh", "tgt_lang": "ja", "src": "最近掉粉掉得厉害。", "ref": "", "want": ["フォロワーが減る"], "adult": false}
+{"id": "zh-p2-diaofen-2-ko", "entry": "zh-p2-diaofen", "src_lang": "zh", "tgt_lang": "ko", "src": "最近掉粉掉得厉害。", "ref": "", "want": ["팔로워가 빠지다"], "adult": false}
 {"id": "en-p2-hits-different-0-zh", "entry": "en-p2-hits-different", "src_lang": "en", "tgt_lang": "zh", "src": "Coffee hits different when you're on vacation.", "ref": "度假的时候喝咖啡感觉就是不一样。", "want": ["感觉就是不一样", "格外有感觉", "别有一番滋味"], "adult": false}
 {"id": "en-p2-hits-different-1-zh", "entry": "en-p2-hits-different", "src_lang": "en", "tgt_lang": "zh", "src": "That song hit different after the breakup.", "ref": "分手以后再听那首歌，感觉完全不一样了。", "want": ["感觉就是不一样", "格外有感觉", "别有一番滋味"], "adult": false}
 {"id": "en-p2-hits-different-2-zh", "entry": "en-p2-hits-different", "src_lang": "en", "tgt_lang": "zh", "src": "Sunsets here just hit different, man.", "ref": "这里的日落就是格外有感觉，兄弟。", "want": ["感觉就是不一样", "格外有感觉", "别有一番滋味"], "adult": false}
@@ -17455,18 +17455,6 @@
 {"id": "zh-a2-tuzi-0-lo", "entry": "zh-a2-tuzi", "src_lang": "zh", "tgt_lang": "lo", "src": "兔子不吃窝边草，同事别碰。", "ref": "", "want": ["ບໍ່ຈີບຄົນໃກ້ຕົວ"], "adult": true}
 {"id": "zh-a2-tuzi-0-ja", "entry": "zh-a2-tuzi", "src_lang": "zh", "tgt_lang": "ja", "src": "兔子不吃窝边草，同事别碰。", "ref": "", "want": ["身近な人には手を出さない"], "adult": true}
 {"id": "zh-a2-tuzi-0-ko", "entry": "zh-a2-tuzi", "src_lang": "zh", "tgt_lang": "ko", "src": "兔子不吃窝边草，同事别碰。", "ref": "", "want": ["가까운 사람은 안 건드린다"], "adult": true}
-{"id": "zh-a2-tuzi-1-en", "entry": "zh-a2-tuzi", "src_lang": "zh", "tgt_lang": "en", "src": "他偏偏要吃窝边草，跟室友好上了。", "ref": "He went for someone close to home and hooked up with his roommate.", "want": ["don't mess with people close to home"], "adult": true}
-{"id": "zh-a2-tuzi-1-vi", "entry": "zh-a2-tuzi", "src_lang": "zh", "tgt_lang": "vi", "src": "他偏偏要吃窝边草，跟室友好上了。", "ref": "", "want": ["thỏ không ăn cỏ gần hang"], "adult": true}
-{"id": "zh-a2-tuzi-1-th", "entry": "zh-a2-tuzi", "src_lang": "zh", "tgt_lang": "th", "src": "他偏偏要吃窝边草，跟室友好上了。", "ref": "", "want": ["ไม่จีบคนใกล้ตัว"], "adult": true}
-{"id": "zh-a2-tuzi-1-lo", "entry": "zh-a2-tuzi", "src_lang": "zh", "tgt_lang": "lo", "src": "他偏偏要吃窝边草，跟室友好上了。", "ref": "", "want": ["ບໍ່ຈີບຄົນໃກ້ຕົວ"], "adult": true}
-{"id": "zh-a2-tuzi-1-ja", "entry": "zh-a2-tuzi", "src_lang": "zh", "tgt_lang": "ja", "src": "他偏偏要吃窝边草，跟室友好上了。", "ref": "", "want": ["身近な人には手を出さない"], "adult": true}
-{"id": "zh-a2-tuzi-1-ko", "entry": "zh-a2-tuzi", "src_lang": "zh", "tgt_lang": "ko", "src": "他偏偏要吃窝边草，跟室友好上了。", "ref": "", "want": ["가까운 사람은 안 건드린다"], "adult": true}
-{"id": "zh-a2-tuzi-2-en", "entry": "zh-a2-tuzi", "src_lang": "zh", "tgt_lang": "en", "src": "吃窝边草分手了多尴尬。", "ref": "Dating someone close to home is so awkward after a breakup.", "want": ["don't mess with people close to home"], "adult": true}
-{"id": "zh-a2-tuzi-2-vi", "entry": "zh-a2-tuzi", "src_lang": "zh", "tgt_lang": "vi", "src": "吃窝边草分手了多尴尬。", "ref": "", "want": ["thỏ không ăn cỏ gần hang"], "adult": true}
-{"id": "zh-a2-tuzi-2-th", "entry": "zh-a2-tuzi", "src_lang": "zh", "tgt_lang": "th", "src": "吃窝边草分手了多尴尬。", "ref": "", "want": ["ไม่จีบคนใกล้ตัว"], "adult": true}
-{"id": "zh-a2-tuzi-2-lo", "entry": "zh-a2-tuzi", "src_lang": "zh", "tgt_lang": "lo", "src": "吃窝边草分手了多尴尬。", "ref": "", "want": ["ບໍ່ຈີບຄົນໃກ້ຕົວ"], "adult": true}
-{"id": "zh-a2-tuzi-2-ja", "entry": "zh-a2-tuzi", "src_lang": "zh", "tgt_lang": "ja", "src": "吃窝边草分手了多尴尬。", "ref": "", "want": ["身近な人には手を出さない"], "adult": true}
-{"id": "zh-a2-tuzi-2-ko", "entry": "zh-a2-tuzi", "src_lang": "zh", "tgt_lang": "ko", "src": "吃窝边草分手了多尴尬。", "ref": "", "want": ["가까운 사람은 안 건드린다"], "adult": true}
 {"id": "zh-a2-sezi-0-en", "entry": "zh-a2-sezi", "src_lang": "zh", "tgt_lang": "en", "src": "色字头上一把刀，你小心点。", "ref": "Lust will be your downfall, be careful.", "want": ["lust will be your downfall"], "adult": true}
 {"id": "zh-a2-sezi-0-vi", "entry": "zh-a2-sezi", "src_lang": "zh", "tgt_lang": "vi", "src": "色字头上一把刀，你小心点。", "ref": "", "want": ["chữ sắc trên đầu có con dao"], "adult": true}
 {"id": "zh-a2-sezi-0-th", "entry": "zh-a2-sezi", "src_lang": "zh", "tgt_lang": "th", "src": "色字头上一把刀，你小心点。", "ref": "", "want": ["เรื่องผู้หญิงทำให้ฉิบหายได้"], "adult": true}
@@ -21537,9 +21525,8 @@
 {"id": "en-a2-rope-bunny-0-zh", "entry": "en-a2-rope-bunny", "src_lang": "en", "tgt_lang": "zh", "src": "She's a rope bunny, shibari is her thing.", "ref": "她超爱被绑，绳缚是她的菜。", "want": ["爱被绑的人", "喜欢绳缚的受"], "adult": true}
 {"id": "en-a2-rope-bunny-1-zh", "entry": "en-a2-rope-bunny", "src_lang": "en", "tgt_lang": "zh", "src": "He's learning knots for his rope bunny girlfriend.", "ref": "他在为爱被绑的女朋友学打绳结。", "want": ["爱被绑的人", "喜欢绳缚的受"], "adult": true}
 {"id": "en-a2-rope-bunny-2-zh", "entry": "en-a2-rope-bunny", "src_lang": "en", "tgt_lang": "zh", "src": "Looking for a rope bunny, says his bio.", "ref": "他的简介写着：寻找爱被绑的伴。", "want": ["爱被绑的人", "喜欢绳缚的受"], "adult": true}
-{"id": "en-a2-hard-limits-0-zh", "entry": "en-a2-hard-limits", "src_lang": "en", "tgt_lang": "zh", "src": "Before we play, tell me your hard limits.", "ref": "开始之前，先说说你的底线。", "want": ["底线（性方面）", "绝对不做的事"], "adult": true}
-{"id": "en-a2-hard-limits-1-zh", "entry": "en-a2-hard-limits", "src_lang": "en", "tgt_lang": "zh", "src": "Choking is a hard limit for me.", "ref": "掐脖子是我的底线，不玩。", "want": ["底线（性方面）", "绝对不做的事"], "adult": true}
-{"id": "en-a2-hard-limits-2-zh", "entry": "en-a2-hard-limits", "src_lang": "en", "tgt_lang": "zh", "src": "Spanking's a soft limit, we can talk about it.", "ref": "打屁股算软底线，可以商量。", "want": ["底线（性方面）", "绝对不做的事"], "adult": true}
+{"id": "en-a2-hard-limits-0-zh", "entry": "en-a2-hard-limits", "src_lang": "en", "tgt_lang": "zh", "src": "Before we play, tell me your hard limits.", "ref": "开始之前，先说说你的底线。", "want": ["绝对底线", "绝对不做的事"], "adult": true}
+{"id": "en-a2-hard-limits-1-zh", "entry": "en-a2-hard-limits", "src_lang": "en", "tgt_lang": "zh", "src": "Choking is a hard limit for me.", "ref": "掐脖子是我的底线，不玩。", "want": ["绝对底线", "绝对不做的事"], "adult": true}
 {"id": "en-a2-hard-limits-neg0", "entry": "en-a2-hard-limits", "src_lang": "en", "tgt_lang": "zh", "src": "The bank has a hard limit on daily transfers.", "neg": true, "adult": true}
 {"id": "en-a2-fifty-shades-0-zh", "entry": "en-a2-fifty-shades", "src_lang": "en", "tgt_lang": "zh", "src": "He went full Fifty Shades on me last night.", "ref": "他昨晚跟我玩了一出五十度灰。", "want": ["五十度灰", "SM情趣"], "adult": true}
 {"id": "en-a2-fifty-shades-1-zh", "entry": "en-a2-fifty-shades", "src_lang": "en", "tgt_lang": "zh", "src": "Fifty Shades got a whole generation into BDSM.", "ref": "五十度灰让一代人入了SM的坑。", "want": ["五十度灰", "SM情趣"], "adult": true}
@@ -21948,6 +21935,9 @@
 {"id": "en-a2-gold-star-0-zh", "entry": "en-a2-gold-star", "src_lang": "en", "tgt_lang": "zh", "src": "She's a gold star lesbian and proud of it.", "ref": "她是从没碰过男人的金星女同，还挺骄傲。", "want": ["金星女同", "从没跟异性睡过的同志"], "adult": true}
 {"id": "en-a2-gold-star-1-zh", "entry": "en-a2-gold-star", "src_lang": "en", "tgt_lang": "zh", "src": "Is being a gold star gay even a flex?", "ref": "从没跟女人睡过的金星男同算值得炫耀吗？", "want": ["金星女同", "从没跟异性睡过的同志"], "adult": true}
 {"id": "en-a2-gold-star-2-zh", "entry": "en-a2-gold-star", "src_lang": "en", "tgt_lang": "zh", "src": "Gold star lesbians love to bring it up.", "ref": "金星女同特别爱提这件事。", "want": ["金星女同", "从没跟异性睡过的同志"], "adult": true}
+{"id": "en-a2-soft-limits-0-zh", "entry": "en-a2-soft-limits", "src_lang": "en", "tgt_lang": "zh", "src": "Spanking's a soft limit, we can talk about it.", "ref": "打屁股算软底线，可以商量。", "want": ["可商量的底线"], "adult": true}
+{"id": "en-a2-soft-limits-1-zh", "entry": "en-a2-soft-limits", "src_lang": "en", "tgt_lang": "zh", "src": "Anal is a soft limit for me, maybe someday.", "ref": "肛交对我来说是可以商量的，也许以后吧。", "want": ["可商量的底线"], "adult": true}
+{"id": "en-a2-soft-limits-2-zh", "entry": "en-a2-soft-limits", "src_lang": "en", "tgt_lang": "zh", "src": "Let's go over your soft limits before tonight.", "ref": "今晚之前我们先过一遍你那些可以商量的底线。", "want": ["可商量的底线"], "adult": true}
 {"id": "vi-a2-dinh-thinh-0-zh", "entry": "vi-a2-dinh-thinh", "src_lang": "vi", "tgt_lang": "zh", "src": "Mới nhắn có mấy câu mà nó dính thính rồi.", "ref": "才聊了几句他就被撩到了。", "want": ["被撩到了"], "adult": true}
 {"id": "vi-a2-dinh-thinh-1-zh", "entry": "vi-a2-dinh-thinh", "src_lang": "vi", "tgt_lang": "zh", "src": "Em đớp thính nhanh quá đó, cẩn thận bị lừa.", "ref": "你上钩也太快了，小心被骗。", "want": ["被撩到了"], "adult": true}
 {"id": "vi-a2-dinh-thinh-2-zh", "entry": "vi-a2-dinh-thinh", "src_lang": "vi", "tgt_lang": "zh", "src": "Tối qua đi bar anh trúng thính của một chị rồi.", "ref": "昨晚去酒吧我被一个姐姐撩到了。", "want": ["被撩到了"], "adult": true}
@@ -22560,7 +22550,6 @@
 {"id": "th-a2-hai-tha-2-zh", "entry": "th-a2-hai-tha", "src_lang": "th", "tgt_lang": "zh", "src": "อย่าไปให้ท่าแฟนชาวบ้านสิ", "ref": "别去勾引别人的对象。", "want": ["主动示好勾引", "勾引", "撩"], "adult": true}
 {"id": "th-a2-len-tua-0-zh", "entry": "th-a2-len-tua", "src_lang": "th", "tgt_lang": "zh", "src": "ชอบก็บอกชอบสิ จะเล่นตัวทำไม", "ref": "喜欢就说喜欢，端着干嘛？", "want": ["端着/欲擒故纵", "欲擒故纵", "拿乔"], "adult": true}
 {"id": "th-a2-len-tua-1-zh", "entry": "th-a2-len-tua", "src_lang": "th", "tgt_lang": "zh", "src": "เธอเล่นตัวนิดหน่อย แต่จริงๆ ก็ชอบเขา", "ref": "她装作不在意，其实挺喜欢他的。", "want": ["端着/欲擒故纵", "欲擒故纵", "拿乔"], "adult": true}
-{"id": "th-a2-len-tua-2-zh", "entry": "th-a2-len-tua", "src_lang": "th", "tgt_lang": "zh", "src": "อย่าเล่นตัวนานนัก เดี๋ยวเขาไปหาคนอื่น", "ref": "别端太久，小心他去找别人。", "want": ["端着/欲擒故纵", "欲擒故纵", "拿乔"], "adult": true}
 {"id": "th-a2-kham-yot-0-zh", "entry": "th-a2-kham-yot", "src_lang": "th", "tgt_lang": "zh", "src": "มุกจีบเขาเชยมาก แต่ฉันก็เขินอะ", "ref": "他撩人的话好土，但我还是害羞了。", "want": ["撩人情话", "土味情话", "甜言蜜语"], "adult": true}
 {"id": "th-a2-kham-yot-1-zh", "entry": "th-a2-kham-yot", "src_lang": "th", "tgt_lang": "zh", "src": "อย่ามาหยอดคำหวานใส่ ไม่หลงหรอก", "ref": "别跟我说甜言蜜语，我不会上当的。", "want": ["撩人情话", "土味情话", "甜言蜜语"], "adult": true}
 {"id": "th-a2-kham-yot-2-zh", "entry": "th-a2-kham-yot", "src_lang": "th", "tgt_lang": "zh", "src": "ขอมุกหยอดเด็ดๆ ไปใช้กับคนคุยหน่อย", "ref": "给我几句厉害的撩人情话，我要用在暧昧对象身上。", "want": ["撩人情话", "土味情话", "甜言蜜语"], "adult": true}
@@ -22697,8 +22686,7 @@
 {"id": "th-a2-click-1-zh", "entry": "th-a2-click", "src_lang": "th", "tgt_lang": "zh", "src": "เดทกับหลายคนแล้ว แต่ไม่คลิกกันสักคน", "ref": "约了好几个，一个都不来电。", "want": ["合拍", "来电", "聊得来"], "adult": true}
 {"id": "th-a2-click-2-zh", "entry": "th-a2-click", "src_lang": "th", "tgt_lang": "zh", "src": "ถ้าคลิกกันก็ไปต่อ ถ้าไม่ก็แยกย้าย", "ref": "合拍就继续，不合就各回各家。", "want": ["合拍", "来电", "聊得来"], "adult": true}
 {"id": "th-a2-chemi-0-zh", "entry": "th-a2-chemi", "src_lang": "th", "tgt_lang": "zh", "src": "สองคนนี้เคมีตรงกันมาก ดูก็รู้", "ref": "这俩超有化学反应，一看就知道。", "want": ["来电/有化学反应", "有CP感", "合拍"], "adult": true}
-{"id": "th-a2-chemi-1-zh", "entry": "th-a2-chemi", "src_lang": "th", "tgt_lang": "zh", "src": "หน้าตาดีแต่เคมีไม่ตรงกัน", "ref": "长得好看但不来电。", "want": ["来电/有化学反应", "有CP感", "合拍"], "adult": true}
-{"id": "th-a2-chemi-2-zh", "entry": "th-a2-chemi", "src_lang": "th", "tgt_lang": "zh", "src": "คู่พระนางเรื่องนี้เคมีเข้ากันสุดๆ", "ref": "这部剧男女主CP感爆棚。", "want": ["来电/有化学反应", "有CP感", "合拍"], "adult": true}
+{"id": "th-a2-chemi-1-zh", "entry": "th-a2-chemi", "src_lang": "th", "tgt_lang": "zh", "src": "คู่พระนางเรื่องนี้เคมีเข้ากันสุดๆ", "ref": "这部剧男女主CP感爆棚。", "want": ["来电/有化学反应", "有CP感", "合拍"], "adult": true}
 {"id": "th-a2-show-wan-0-zh", "entry": "th-a2-show-wan", "src_lang": "th", "tgt_lang": "zh", "src": "สองคนนี้โชว์หวานในไอจีทุกวัน", "ref": "这俩天天在IG上秀恩爱。", "want": ["秀恩爱", "撒狗粮"], "adult": true}
 {"id": "th-a2-show-wan-1-zh", "entry": "th-a2-show-wan", "src_lang": "th", "tgt_lang": "zh", "src": "อย่ามาอวดหวานต่อหน้าคนโสดได้ไหม", "ref": "能别在单身狗面前秀恩爱吗？", "want": ["秀恩爱", "撒狗粮"], "adult": true}
 {"id": "th-a2-show-wan-2-zh", "entry": "th-a2-show-wan", "src_lang": "th", "tgt_lang": "zh", "src": "เปิดตัวปุ๊บ โชว์หวานปั๊บ", "ref": "一官宣就开始秀恩爱。", "want": ["秀恩爱", "撒狗粮"], "adult": true}
@@ -22810,7 +22798,6 @@
 {"id": "th-a2-pool-party-2-zh", "entry": "th-a2-pool-party", "src_lang": "th", "tgt_lang": "zh", "src": "พูลปาร์ตี้เมื่อวานวุ่นวายมาก มีคนเมาตกสระ", "ref": "昨天的泳池派对乱糟糟，还有人醉倒掉进池里。", "want": ["泳池派对"], "adult": true}
 {"id": "th-a2-ngo-0-zh", "entry": "th-a2-ngo", "src_lang": "th", "tgt_lang": "zh", "src": "ทะเลาะกันเมื่อคืน วันนี้ต้องไปง้อแฟน", "ref": "昨晚吵架了，今天得去哄对象。", "want": ["哄对象", "哄", "求和"], "adult": true}
 {"id": "th-a2-ngo-1-zh", "entry": "th-a2-ngo", "src_lang": "th", "tgt_lang": "zh", "src": "ซื้อดอกไม้ไปง้อ เขาก็ยังไม่ยอม", "ref": "买花去哄，他还是不理。", "want": ["哄对象", "哄", "求和"], "adult": true}
-{"id": "th-a2-ngo-2-zh", "entry": "th-a2-ngo", "src_lang": "th", "tgt_lang": "zh", "src": "งอนหนักขนาดนี้ ง้อไม่หายแน่", "ref": "气成这样，哄不好了。", "want": ["哄对象", "哄", "求和"], "adult": true}
 {"id": "th-a2-ngon-0-zh", "entry": "th-a2-ngon", "src_lang": "th", "tgt_lang": "zh", "src": "แฟนฉันขี้งอนมาก ตอบช้านิดเดียวก็งอน", "ref": "我对象特别爱闹别扭，回慢一点就生气。", "want": ["爱闹别扭", "爱生气", "作"], "adult": true}
 {"id": "th-a2-ngon-1-zh", "entry": "th-a2-ngon", "src_lang": "th", "tgt_lang": "zh", "src": "แฟนงอนอยู่ ช่วยคิดหน่อยจะง้อยังไง", "ref": "对象在闹脾气，帮我想想怎么哄。", "want": ["爱闹别扭", "爱生气", "作"], "adult": true}
 {"id": "th-a2-ngon-2-zh", "entry": "th-a2-ngon", "src_lang": "th", "tgt_lang": "zh", "src": "ผู้ชายก็งอนแฟนเป็นนะ", "ref": "男人也会跟对象赌气的。", "want": ["爱闹别扭", "爱生气", "作"], "adult": true}
@@ -22827,8 +22814,7 @@
 {"id": "th-a2-wan-jiap-1-zh", "entry": "th-a2-wan-jiap", "src_lang": "th", "tgt_lang": "zh", "src": "ช่วงจีบกันใหม่ๆ ก็หวานเจี๊ยบแบบนี้แหละ", "ref": "刚追的时候都是这么甜。", "want": ["甜到齁", "甜蜜蜜"], "adult": true}
 {"id": "th-a2-wan-jiap-2-zh", "entry": "th-a2-wan-jiap", "src_lang": "th", "tgt_lang": "zh", "src": "แชทหวานเจี๊ยบจนเพื่อนอ่านแล้วขนลุก", "ref": "聊天甜到朋友看了起鸡皮疙瘩。", "want": ["甜到齁", "甜蜜蜜"], "adult": true}
 {"id": "th-a2-spec-0-zh", "entry": "th-a2-spec", "src_lang": "th", "tgt_lang": "zh", "src": "คนนี้ตรงสเปคเลย สูง ขาว ใส่แว่น", "ref": "这个人完全是我的菜，高、白、戴眼镜。", "want": ["是我的菜", "我喜欢的类型", "理想型"], "adult": true}
-{"id": "th-a2-spec-1-zh", "entry": "th-a2-spec", "src_lang": "th", "tgt_lang": "zh", "src": "ขอโทษนะ เธอไม่ใช่สเปคผม", "ref": "不好意思，你不是我喜欢的类型。", "want": ["是我的菜", "我喜欢的类型", "理想型"], "adult": true}
-{"id": "th-a2-spec-2-zh", "entry": "th-a2-spec", "src_lang": "th", "tgt_lang": "zh", "src": "ไม่ตรงสเปคแต่ทำไมใจเต้นก็ไม่รู้", "ref": "明明不是我的菜，不知为何心跳加速。", "want": ["是我的菜", "我喜欢的类型", "理想型"], "adult": true}
+{"id": "th-a2-spec-1-zh", "entry": "th-a2-spec", "src_lang": "th", "tgt_lang": "zh", "src": "ไม่ตรงสเปคแต่ทำไมใจเต้นก็ไม่รู้", "ref": "明明不是我的菜，不知为何心跳加速。", "want": ["是我的菜", "我喜欢的类型", "理想型"], "adult": true}
 {"id": "th-a2-spec-neg0", "entry": "th-a2-spec", "src_lang": "th", "tgt_lang": "zh", "src": "เครื่องที่ส่งมาไม่ตรงสเปคที่สั่งไว้", "neg": true, "adult": true}
 {"id": "th-a2-nuea-khu-0-zh", "entry": "th-a2-nuea-khu", "src_lang": "th", "tgt_lang": "zh", "src": "รอเนื้อคู่มาสามสิบปีแล้ว", "ref": "等命中注定的那个人三十年了。", "want": ["命中注定的另一半", "真命天子", "真命天女", "另一半"], "adult": true}
 {"id": "th-a2-nuea-khu-1-zh", "entry": "th-a2-nuea-khu", "src_lang": "th", "tgt_lang": "zh", "src": "หมอดูบอกว่าปีนี้จะเจอเนื้อคู่", "ref": "算命的说今年会遇到真命天子。", "want": ["命中注定的另一半", "真命天子", "真命天女", "另一半"], "adult": true}
@@ -22995,7 +22981,7 @@
 {"id": "th-a2-phi-chai-0-zh", "entry": "th-a2-phi-chai", "src_lang": "th", "tgt_lang": "zh", "src": "จีบมาสองปี สุดท้ายเป็นได้แค่พี่ชาย", "ref": "追了两年，最后只能当哥哥。", "want": ["只能当朋友", "被发好人卡", "只是朋友"], "adult": true}
 {"id": "th-a2-phi-chai-1-zh", "entry": "th-a2-phi-chai", "src_lang": "th", "tgt_lang": "zh", "src": "เธอบอกว่าเราเป็นได้แค่เพื่อน", "ref": "她说我们只能做朋友。", "want": ["只能当朋友", "被发好人卡", "只是朋友"], "adult": true}
 {"id": "th-a2-phi-chai-2-zh", "entry": "th-a2-phi-chai", "src_lang": "th", "tgt_lang": "zh", "src": "เป็นได้แค่น้องสาวในสายตาเขา", "ref": "在他眼里我只是个妹妹。", "want": ["只能当朋友", "被发好人卡", "只是朋友"], "adult": true}
-{"id": "th-a2-move-on-0-zh", "entry": "th-a2-move-on", "src_lang": "th", "tgt_lang": "zh", "src": "เลิกมาปีนึงแล้ว ยังไม่มูฟออนเลย", "ref": "分手一年了还没走出来。", "want": ["走出失恋", "放下", "翻篇"], "adult": true}
+{"id": "th-a2-move-on-0-zh", "entry": "th-a2-move-on", "src_lang": "th", "tgt_lang": "zh", "src": "เลิกมาปีนึงแล้ว ยังไม่มูฟออนเลย", "ref": "分手一年了还没走出来。", "want": ["还没走出来"], "adult": true}
 {"id": "th-a2-bad-boy-0-zh", "entry": "th-a2-bad-boy", "src_lang": "th", "tgt_lang": "zh", "src": "ผู้หญิงชอบแบดบอยเสมอ", "ref": "女生总是喜欢坏男孩。", "want": ["坏男孩"], "adult": true}
 {"id": "th-a2-bad-boy-1-zh", "entry": "th-a2-bad-boy", "src_lang": "th", "tgt_lang": "zh", "src": "ลุคแบดบอยแต่จริงๆ ใจดีมาก", "ref": "看着像坏男孩，其实人很好。", "want": ["坏男孩"], "adult": true}
 {"id": "th-a2-bad-boy-2-zh", "entry": "th-a2-bad-boy", "src_lang": "th", "tgt_lang": "zh", "src": "เลิกคบสายแบดบอยได้แล้ว เจ็บมาหลายรอบ", "ref": "别再找坏男孩了，伤了好几次了。", "want": ["坏男孩"], "adult": true}
@@ -23092,11 +23078,9 @@
 {"id": "lo-a2-nungnoi-1-zh", "entry": "lo-a2-nungnoi", "src_lang": "lo", "tgt_lang": "zh", "src": "ນຸ່ງນ້ອຍຫົ່ມນ້ອຍຂະໜາດນີ້ ບໍ່ໜາວບໍ?", "ref": "穿这么少，不冷吗？", "want": ["穿得清凉", "穿得很少", "穿得少"], "adult": true}
 {"id": "lo-a2-nungnoi-2-zh", "entry": "lo-a2-nungnoi", "src_lang": "lo", "tgt_lang": "zh", "src": "ແຟນບໍ່ໃຫ້ນຸ່ງນ້ອຍອອກນອກບ້ານ", "ref": "男朋友不让我穿太少出门。", "want": ["穿得清凉", "穿得很少", "穿得少"], "adult": true}
 {"id": "lo-a2-spec-0-zh", "entry": "lo-a2-spec", "src_lang": "lo", "tgt_lang": "zh", "src": "ອ້າຍຄົນນີ້ຖືກສະເປັກຂ້ອຍຫຼາຍ", "ref": "这个男的太是我的菜了。", "want": ["我的菜", "喜欢的类型", "理想型"], "adult": true}
-{"id": "lo-a2-spec-1-zh", "entry": "lo-a2-spec", "src_lang": "lo", "tgt_lang": "zh", "src": "ຂໍໂທດເດີ ເຈົ້າບໍ່ແມ່ນສະເປັກ", "ref": "不好意思，你不是我的菜。", "want": ["我的菜", "喜欢的类型", "理想型"], "adult": true}
-{"id": "lo-a2-spec-2-zh", "entry": "lo-a2-spec", "src_lang": "lo", "tgt_lang": "zh", "src": "ສະເປັກຂ້ອຍແມ່ນຄົນສູງໆ ຂາວໆ", "ref": "我的菜是高高白白的那种。", "want": ["我的菜", "喜欢的类型", "理想型"], "adult": true}
+{"id": "lo-a2-spec-1-zh", "entry": "lo-a2-spec", "src_lang": "lo", "tgt_lang": "zh", "src": "ສະເປັກຂ້ອຍແມ່ນຄົນສູງໆ ຂາວໆ", "ref": "我的菜是高高白白的那种。", "want": ["我的菜", "喜欢的类型", "理想型"], "adult": true}
 {"id": "lo-a2-jiptid-0-zh", "entry": "lo-a2-jiptid", "src_lang": "lo", "tgt_lang": "zh", "src": "ຈີບມາສອງເດືອນ ສຸດທ້າຍກໍຈີບຕິດ", "ref": "追了两个月，终于追到手了。", "want": ["追到手"], "adult": true}
-{"id": "lo-a2-jiptid-1-zh", "entry": "lo-a2-jiptid", "src_lang": "lo", "tgt_lang": "zh", "src": "ຈີບບໍ່ຕິດກໍຢ່າຕື້ຫຼາຍ", "ref": "追不到就别死缠烂打了。", "want": ["追到手"], "adult": true}
-{"id": "lo-a2-jiptid-2-zh", "entry": "lo-a2-jiptid", "src_lang": "lo", "tgt_lang": "zh", "src": "ເຈົ້າຈີບຕິດໄດ້ແນວໃດ ສອນແດ່", "ref": "你是怎么追到手的，教教我。", "want": ["追到手"], "adult": true}
+{"id": "lo-a2-jiptid-1-zh", "entry": "lo-a2-jiptid", "src_lang": "lo", "tgt_lang": "zh", "src": "ເຈົ້າຈີບຕິດໄດ້ແນວໃດ ສອນແດ່", "ref": "你是怎么追到手的，教教我。", "want": ["追到手"], "adult": true}
 {"id": "lo-a2-backup-0-zh", "entry": "lo-a2-backup", "src_lang": "lo", "tgt_lang": "zh", "src": "ຂ້ອຍບໍ່ຢາກເປັນແຕ່ຕົວສຳຮອງຂອງໃຜ", "ref": "我不想当谁的备胎。", "want": ["备胎"], "adult": true}
 {"id": "lo-a2-backup-1-zh", "entry": "lo-a2-backup", "src_lang": "lo", "tgt_lang": "zh", "src": "ລາວມີຕົວສຳຮອງຫຼາຍຄົນ", "ref": "她有好几个备胎。", "want": ["备胎"], "adult": true}
 {"id": "lo-a2-backup-2-zh", "entry": "lo-a2-backup", "src_lang": "lo", "tgt_lang": "zh", "src": "ຮູ້ຕົວບໍວ່າເຈົ້າເປັນຕົວສຳຮອງ?", "ref": "你知道自己是备胎吗？", "want": ["备胎"], "adult": true}
@@ -23225,8 +23209,7 @@
 {"id": "lo-a2-chaiwang-1-zh", "entry": "lo-a2-chaiwang", "src_lang": "lo", "tgt_lang": "zh", "src": "ເຈົ້າຫົວໃຈຍັງວ່າງຢູ່ບໍ?", "ref": "你现在还单着吗？", "want": ["单身中", "空窗期", "心还空着"], "adult": true}
 {"id": "lo-a2-chaiwang-2-zh", "entry": "lo-a2-chaiwang", "src_lang": "lo", "tgt_lang": "zh", "src": "ຫົວໃຈວ່າງມາສອງປີແລ້ວ", "ref": "空窗两年了。", "want": ["单身中", "空窗期", "心还空着"], "adult": true}
 {"id": "lo-a2-chemistry-0-zh", "entry": "lo-a2-chemistry", "src_lang": "lo", "tgt_lang": "zh", "src": "ລົມກັນເທື່ອທຳອິດກໍເຄມີກົງກັນເລີຍ", "ref": "第一次聊天就很来电。", "want": ["来电", "有化学反应", "合拍"], "adult": true}
-{"id": "lo-a2-chemistry-1-zh", "entry": "lo-a2-chemistry", "src_lang": "lo", "tgt_lang": "zh", "src": "ງາມແທ້ແຕ່ເຄມີບໍ່ກົງກັນ", "ref": "长得是好看，但不来电。", "want": ["来电", "有化学反应", "合拍"], "adult": true}
-{"id": "lo-a2-chemistry-2-zh", "entry": "lo-a2-chemistry", "src_lang": "lo", "tgt_lang": "zh", "src": "ຄູ່ພະເອກນາງເອກເຄມີເຂົ້າກັນຫຼາຍ", "ref": "男女主角很有CP感。", "want": ["来电", "有化学反应", "合拍"], "adult": true}
+{"id": "lo-a2-chemistry-1-zh", "entry": "lo-a2-chemistry", "src_lang": "lo", "tgt_lang": "zh", "src": "ຄູ່ພະເອກນາງເອກເຄມີເຂົ້າກັນຫຼາຍ", "ref": "男女主角很有CP感。", "want": ["来电", "有化学反应", "合拍"], "adult": true}
 {"id": "lo-a2-wanchai-0-zh", "entry": "lo-a2-wanchai", "src_lang": "lo", "tgt_lang": "zh", "src": "ຫວານໃຈຂ້ອຍຢູ່ປາກເຊ", "ref": "我的心上人在巴色。", "want": ["心上人"], "adult": true}
 {"id": "lo-a2-wanchai-1-zh", "entry": "lo-a2-wanchai", "src_lang": "lo", "tgt_lang": "zh", "src": "ພາຫວານໃຈມາແນະນຳແດ່", "ref": "带你的心上人来介绍一下嘛。", "want": ["心上人"], "adult": true}
 {"id": "lo-a2-wanchai-2-zh", "entry": "lo-a2-wanchai", "src_lang": "lo", "tgt_lang": "zh", "src": "ໄປກິນເຂົ້າກັບຫວານໃຈ", "ref": "和心上人去吃饭。", "want": ["心上人"], "adult": true}
@@ -23354,8 +23337,6 @@
 {"id": "ja-a2-nibanmenoonna-1-zh", "entry": "ja-a2-nibanmenoonna", "src_lang": "ja", "tgt_lang": "zh", "src": "二番目の女でもいいなんて思っちゃダメだよ。", "ref": "千万别觉得当第二个女人也无所谓。", "want": ["第二个女人", "小三"], "adult": true}
 {"id": "ja-a2-nibanmenoonna-2-zh", "entry": "ja-a2-nibanmenoonna", "src_lang": "ja", "tgt_lang": "zh", "src": "2番目の女って気づいた時点で離れた。", "ref": "发现自己是第二个女人的时候我就离开了。", "want": ["第二个女人", "小三"], "adult": true}
 {"id": "ja-a2-honmei-0-zh", "entry": "ja-a2-honmei", "src_lang": "ja", "tgt_lang": "zh", "src": "男って本命彼女には手を出すの遅いらしいよ。", "ref": "听说男人对正牌对象反而会慢慢来。", "want": ["正牌对象", "正牌"], "adult": true}
-{"id": "ja-a2-honmei-1-zh", "entry": "ja-a2-honmei", "src_lang": "ja", "tgt_lang": "zh", "src": "結局、私は本命になれないんだよね。", "ref": "说到底，我永远成不了他的正牌对象。", "want": ["正牌对象", "正牌"], "adult": true}
-{"id": "ja-a2-honmei-2-zh", "entry": "ja-a2-honmei", "src_lang": "ja", "tgt_lang": "zh", "src": "本命じゃない子とはお泊まりしないって決めてる。", "ref": "我决定不跟不是正牌对象的人过夜。", "want": ["正牌对象", "正牌"], "adult": true}
 {"id": "ja-a2-doujishinkou-0-zh", "entry": "ja-a2-doujishinkou", "src_lang": "ja", "tgt_lang": "zh", "src": "マチアプで三人と同時進行してる。", "ref": "我在交友软件上同时约着三个人。", "want": ["同时约好几个"], "adult": true}
 {"id": "ja-a2-doujishinkou-1-zh", "entry": "ja-a2-doujishinkou", "src_lang": "ja", "tgt_lang": "zh", "src": "マチアプで同時進行って、相手にバレたら気まずいよね。", "ref": "同时约好几个，要是被发现了很尴尬吧。", "want": ["同时约好几个"], "adult": true}
 {"id": "ja-a2-doujishinkou-2-zh", "entry": "ja-a2-doujishinkou", "src_lang": "ja", "tgt_lang": "zh", "src": "付き合う前なら同時進行はアリだと思う。", "ref": "我觉得交往前同时约好几个人是可以的。", "want": ["同时约好几个"], "adult": true}
@@ -24140,7 +24121,6 @@
 {"id": "ko-a2-oppachappopda-2-zh", "entry": "ko-a2-oppachappopda", "src_lang": "ko", "tgt_lang": "zh", "src": "친구가 장난으로 오빠 차 뽑았어 하더라.", "ref": "朋友开玩笑说“哥买新车了”。", "want": ["哥买新车了（土味搭讪梗）", "哥提新车了"], "adult": true}
 {"id": "ko-a2-oppamitji-0-zh", "entry": "ko-a2-oppamitji", "src_lang": "ko", "tgt_lang": "zh", "src": "오빠 믿지? 아무 짓도 안 해.", "ref": "相信哥吧？啥也不干。", "want": ["相信哥（油腻台词）"], "adult": true}
 {"id": "ko-a2-oppamitji-1-zh", "entry": "ko-a2-oppamitji", "src_lang": "ko", "tgt_lang": "zh", "src": "오빠만 믿어 하는 남자는 제일 못 믿어.", "ref": "说“相信哥”的男人最不能信。", "want": ["相信哥（油腻台词）"], "adult": true}
-{"id": "ko-a2-oppamitji-2-zh", "entry": "ko-a2-oppamitji", "src_lang": "ko", "tgt_lang": "zh", "src": "오빠 못 믿어? 그럼 손만 잡을게.", "ref": "不相信哥？那就只牵手。", "want": ["相信哥（油腻台词）"], "adult": true}
 {"id": "ko-a2-aneunoppa-0-zh", "entry": "ko-a2-aneunoppa", "src_lang": "ko", "tgt_lang": "zh", "src": "그 남자 누구야? 그냥 아는 오빠야.", "ref": "那男的是谁？就一个认识的哥哥。", "want": ["认识的哥哥（关系暧昧）", "一个哥们"], "adult": true}
 {"id": "ko-a2-aneunoppa-1-zh", "entry": "ko-a2-aneunoppa", "src_lang": "ko", "tgt_lang": "zh", "src": "아는 오빠랑 새벽까지 술 마셨다고?", "ref": "跟个认识的哥喝到凌晨？", "want": ["认识的哥哥（关系暧昧）", "一个哥们"], "adult": true}
 {"id": "ko-a2-aneunoppa-2-zh", "entry": "ko-a2-aneunoppa", "src_lang": "ko", "tgt_lang": "zh", "src": "아는 오빠가 제일 위험해.", "ref": "“认识的哥哥”最危险。", "want": ["认识的哥哥（关系暧昧）", "一个哥们"], "adult": true}
@@ -26673,24 +26653,12 @@
 {"id": "zh-a3-rjipian-2-lo", "entry": "zh-a3-rjipian", "src_lang": "zh", "tgt_lang": "lo", "src": "限制级的东西别给我推。", "ref": "", "want": ["ໜັງເລດ R"], "adult": true}
 {"id": "zh-a3-rjipian-2-ja", "entry": "zh-a3-rjipian", "src_lang": "zh", "tgt_lang": "ja", "src": "限制级的东西别给我推。", "ref": "", "want": ["R指定映画"], "adult": true}
 {"id": "zh-a3-rjipian-2-ko", "entry": "zh-a3-rjipian", "src_lang": "zh", "tgt_lang": "ko", "src": "限制级的东西别给我推。", "ref": "", "want": ["청불 영화"], "adult": true}
-{"id": "zh-a3-bululian-0-en", "entry": "zh-a3-bululian", "src_lang": "zh", "tgt_lang": "en", "src": "发照片可以，但我不露脸。", "ref": "I'll send photos, but no face.", "want": ["show your face"], "adult": true}
-{"id": "zh-a3-bululian-0-vi", "entry": "zh-a3-bululian", "src_lang": "zh", "tgt_lang": "vi", "src": "发照片可以，但我不露脸。", "ref": "", "want": ["lộ mặt"], "adult": true}
-{"id": "zh-a3-bululian-0-th", "entry": "zh-a3-bululian", "src_lang": "zh", "tgt_lang": "th", "src": "发照片可以，但我不露脸。", "ref": "", "want": ["เห็นหน้าไหม"], "adult": true}
-{"id": "zh-a3-bululian-0-lo", "entry": "zh-a3-bululian", "src_lang": "zh", "tgt_lang": "lo", "src": "发照片可以，但我不露脸。", "ref": "", "want": ["ເຫັນໜ້າບໍ"], "adult": true}
-{"id": "zh-a3-bululian-0-ja", "entry": "zh-a3-bululian", "src_lang": "zh", "tgt_lang": "ja", "src": "发照片可以，但我不露脸。", "ref": "", "want": ["顔出し"], "adult": true}
-{"id": "zh-a3-bululian-0-ko", "entry": "zh-a3-bululian", "src_lang": "zh", "tgt_lang": "ko", "src": "发照片可以，但我不露脸。", "ref": "", "want": ["얼굴 공개"], "adult": true}
-{"id": "zh-a3-bululian-1-en", "entry": "zh-a3-bululian", "src_lang": "zh", "tgt_lang": "en", "src": "露不露脸价格不一样。", "ref": "Price is different with or without face.", "want": ["show your face"], "adult": true}
-{"id": "zh-a3-bululian-1-vi", "entry": "zh-a3-bululian", "src_lang": "zh", "tgt_lang": "vi", "src": "露不露脸价格不一样。", "ref": "", "want": ["lộ mặt"], "adult": true}
-{"id": "zh-a3-bululian-1-th", "entry": "zh-a3-bululian", "src_lang": "zh", "tgt_lang": "th", "src": "露不露脸价格不一样。", "ref": "", "want": ["เห็นหน้าไหม"], "adult": true}
-{"id": "zh-a3-bululian-1-lo", "entry": "zh-a3-bululian", "src_lang": "zh", "tgt_lang": "lo", "src": "露不露脸价格不一样。", "ref": "", "want": ["ເຫັນໜ້າບໍ"], "adult": true}
-{"id": "zh-a3-bululian-1-ja", "entry": "zh-a3-bululian", "src_lang": "zh", "tgt_lang": "ja", "src": "露不露脸价格不一样。", "ref": "", "want": ["顔出し"], "adult": true}
-{"id": "zh-a3-bululian-1-ko", "entry": "zh-a3-bululian", "src_lang": "zh", "tgt_lang": "ko", "src": "露不露脸价格不一样。", "ref": "", "want": ["얼굴 공개"], "adult": true}
-{"id": "zh-a3-bululian-2-en", "entry": "zh-a3-bululian", "src_lang": "zh", "tgt_lang": "en", "src": "她拍视频从来不露脸。", "ref": "She never shows her face in her videos.", "want": ["show your face"], "adult": true}
-{"id": "zh-a3-bululian-2-vi", "entry": "zh-a3-bululian", "src_lang": "zh", "tgt_lang": "vi", "src": "她拍视频从来不露脸。", "ref": "", "want": ["lộ mặt"], "adult": true}
-{"id": "zh-a3-bululian-2-th", "entry": "zh-a3-bululian", "src_lang": "zh", "tgt_lang": "th", "src": "她拍视频从来不露脸。", "ref": "", "want": ["เห็นหน้าไหม"], "adult": true}
-{"id": "zh-a3-bululian-2-lo", "entry": "zh-a3-bululian", "src_lang": "zh", "tgt_lang": "lo", "src": "她拍视频从来不露脸。", "ref": "", "want": ["ເຫັນໜ້າບໍ"], "adult": true}
-{"id": "zh-a3-bululian-2-ja", "entry": "zh-a3-bululian", "src_lang": "zh", "tgt_lang": "ja", "src": "她拍视频从来不露脸。", "ref": "", "want": ["顔出し"], "adult": true}
-{"id": "zh-a3-bululian-2-ko", "entry": "zh-a3-bululian", "src_lang": "zh", "tgt_lang": "ko", "src": "她拍视频从来不露脸。", "ref": "", "want": ["얼굴 공개"], "adult": true}
+{"id": "zh-a3-bululian-0-en", "entry": "zh-a3-bululian", "src_lang": "zh", "tgt_lang": "en", "src": "露不露脸价格不一样。", "ref": "Price is different with or without face.", "want": ["show your face"], "adult": true}
+{"id": "zh-a3-bululian-0-vi", "entry": "zh-a3-bululian", "src_lang": "zh", "tgt_lang": "vi", "src": "露不露脸价格不一样。", "ref": "", "want": ["lộ mặt"], "adult": true}
+{"id": "zh-a3-bululian-0-th", "entry": "zh-a3-bululian", "src_lang": "zh", "tgt_lang": "th", "src": "露不露脸价格不一样。", "ref": "", "want": ["เห็นหน้าไหม"], "adult": true}
+{"id": "zh-a3-bululian-0-lo", "entry": "zh-a3-bululian", "src_lang": "zh", "tgt_lang": "lo", "src": "露不露脸价格不一样。", "ref": "", "want": ["ເຫັນໜ້າບໍ"], "adult": true}
+{"id": "zh-a3-bululian-0-ja", "entry": "zh-a3-bululian", "src_lang": "zh", "tgt_lang": "ja", "src": "露不露脸价格不一样。", "ref": "", "want": ["顔出し"], "adult": true}
+{"id": "zh-a3-bululian-0-ko", "entry": "zh-a3-bululian", "src_lang": "zh", "tgt_lang": "ko", "src": "露不露脸价格不一样。", "ref": "", "want": ["얼굴 공개"], "adult": true}
 {"id": "zh-a3-bululian-neg0", "entry": "zh-a3-bululian", "src_lang": "zh", "tgt_lang": "en", "src": "他开会从来不露脸，只开声音。", "neg": true, "adult": true}
 {"id": "zh-a3-youhuamianle-0-en", "entry": "zh-a3-youhuamianle", "src_lang": "zh", "tgt_lang": "en", "src": "你别说了，我有画面了。", "ref": "Stop talking, I can picture it.", "want": ["I can picture it"], "adult": true}
 {"id": "zh-a3-youhuamianle-0-vi", "entry": "zh-a3-youhuamianle", "src_lang": "zh", "tgt_lang": "vi", "src": "你别说了，我有画面了。", "ref": "", "want": ["có hình ảnh rồi"], "adult": true}
@@ -28472,18 +28440,12 @@
 {"id": "zh-a3-haomabuchihuitoucao-0-lo", "entry": "zh-a3-haomabuchihuitoucao", "src_lang": "zh", "tgt_lang": "lo", "src": "好马不吃回头草，别联系他了。", "ref": "", "want": ["ບໍ່ຫວນກັບໄປຫາແຟນເກົ່າ"], "adult": true}
 {"id": "zh-a3-haomabuchihuitoucao-0-ja", "entry": "zh-a3-haomabuchihuitoucao", "src_lang": "zh", "tgt_lang": "ja", "src": "好马不吃回头草，别联系他了。", "ref": "", "want": ["元恋人とは復縁しない"], "adult": true}
 {"id": "zh-a3-haomabuchihuitoucao-0-ko", "entry": "zh-a3-haomabuchihuitoucao", "src_lang": "zh", "tgt_lang": "ko", "src": "好马不吃回头草，别联系他了。", "ref": "", "want": ["헤어진 사람 다시 안 만난다"], "adult": true}
-{"id": "zh-a3-haomabuchihuitoucao-1-en", "entry": "zh-a3-haomabuchihuitoucao", "src_lang": "zh", "tgt_lang": "en", "src": "她又吃回头草了。", "ref": "She went back to her ex again.", "want": ["never go back to an ex"], "adult": true}
-{"id": "zh-a3-haomabuchihuitoucao-1-vi", "entry": "zh-a3-haomabuchihuitoucao", "src_lang": "zh", "tgt_lang": "vi", "src": "她又吃回头草了。", "ref": "", "want": ["ngựa tốt không quay đầu ăn cỏ"], "adult": true}
-{"id": "zh-a3-haomabuchihuitoucao-1-th", "entry": "zh-a3-haomabuchihuitoucao", "src_lang": "zh", "tgt_lang": "th", "src": "她又吃回头草了。", "ref": "", "want": ["ไม่หวนกลับไปหาแฟนเก่า"], "adult": true}
-{"id": "zh-a3-haomabuchihuitoucao-1-lo", "entry": "zh-a3-haomabuchihuitoucao", "src_lang": "zh", "tgt_lang": "lo", "src": "她又吃回头草了。", "ref": "", "want": ["ບໍ່ຫວນກັບໄປຫາແຟນເກົ່າ"], "adult": true}
-{"id": "zh-a3-haomabuchihuitoucao-1-ja", "entry": "zh-a3-haomabuchihuitoucao", "src_lang": "zh", "tgt_lang": "ja", "src": "她又吃回头草了。", "ref": "", "want": ["元恋人とは復縁しない"], "adult": true}
-{"id": "zh-a3-haomabuchihuitoucao-1-ko", "entry": "zh-a3-haomabuchihuitoucao", "src_lang": "zh", "tgt_lang": "ko", "src": "她又吃回头草了。", "ref": "", "want": ["헤어진 사람 다시 안 만난다"], "adult": true}
-{"id": "zh-a3-haomabuchihuitoucao-2-en", "entry": "zh-a3-haomabuchihuitoucao", "src_lang": "zh", "tgt_lang": "en", "src": "你说好马不吃回头草，结果呢？", "ref": "You said never go back, and then what?", "want": ["never go back to an ex"], "adult": true}
-{"id": "zh-a3-haomabuchihuitoucao-2-vi", "entry": "zh-a3-haomabuchihuitoucao", "src_lang": "zh", "tgt_lang": "vi", "src": "你说好马不吃回头草，结果呢？", "ref": "", "want": ["ngựa tốt không quay đầu ăn cỏ"], "adult": true}
-{"id": "zh-a3-haomabuchihuitoucao-2-th", "entry": "zh-a3-haomabuchihuitoucao", "src_lang": "zh", "tgt_lang": "th", "src": "你说好马不吃回头草，结果呢？", "ref": "", "want": ["ไม่หวนกลับไปหาแฟนเก่า"], "adult": true}
-{"id": "zh-a3-haomabuchihuitoucao-2-lo", "entry": "zh-a3-haomabuchihuitoucao", "src_lang": "zh", "tgt_lang": "lo", "src": "你说好马不吃回头草，结果呢？", "ref": "", "want": ["ບໍ່ຫວນກັບໄປຫາແຟນເກົ່າ"], "adult": true}
-{"id": "zh-a3-haomabuchihuitoucao-2-ja", "entry": "zh-a3-haomabuchihuitoucao", "src_lang": "zh", "tgt_lang": "ja", "src": "你说好马不吃回头草，结果呢？", "ref": "", "want": ["元恋人とは復縁しない"], "adult": true}
-{"id": "zh-a3-haomabuchihuitoucao-2-ko", "entry": "zh-a3-haomabuchihuitoucao", "src_lang": "zh", "tgt_lang": "ko", "src": "你说好马不吃回头草，结果呢？", "ref": "", "want": ["헤어진 사람 다시 안 만난다"], "adult": true}
+{"id": "zh-a3-haomabuchihuitoucao-1-en", "entry": "zh-a3-haomabuchihuitoucao", "src_lang": "zh", "tgt_lang": "en", "src": "你说好马不吃回头草，结果呢？", "ref": "You said never go back, and then what?", "want": ["never go back to an ex"], "adult": true}
+{"id": "zh-a3-haomabuchihuitoucao-1-vi", "entry": "zh-a3-haomabuchihuitoucao", "src_lang": "zh", "tgt_lang": "vi", "src": "你说好马不吃回头草，结果呢？", "ref": "", "want": ["ngựa tốt không quay đầu ăn cỏ"], "adult": true}
+{"id": "zh-a3-haomabuchihuitoucao-1-th", "entry": "zh-a3-haomabuchihuitoucao", "src_lang": "zh", "tgt_lang": "th", "src": "你说好马不吃回头草，结果呢？", "ref": "", "want": ["ไม่หวนกลับไปหาแฟนเก่า"], "adult": true}
+{"id": "zh-a3-haomabuchihuitoucao-1-lo", "entry": "zh-a3-haomabuchihuitoucao", "src_lang": "zh", "tgt_lang": "lo", "src": "你说好马不吃回头草，结果呢？", "ref": "", "want": ["ບໍ່ຫວນກັບໄປຫາແຟນເກົ່າ"], "adult": true}
+{"id": "zh-a3-haomabuchihuitoucao-1-ja", "entry": "zh-a3-haomabuchihuitoucao", "src_lang": "zh", "tgt_lang": "ja", "src": "你说好马不吃回头草，结果呢？", "ref": "", "want": ["元恋人とは復縁しない"], "adult": true}
+{"id": "zh-a3-haomabuchihuitoucao-1-ko", "entry": "zh-a3-haomabuchihuitoucao", "src_lang": "zh", "tgt_lang": "ko", "src": "你说好马不吃回头草，结果呢？", "ref": "", "want": ["헤어진 사람 다시 안 만난다"], "adult": true}
 {"id": "zh-a3-chuangtouchaojia-0-en", "entry": "zh-a3-chuangtouchaojia", "src_lang": "zh", "tgt_lang": "en", "src": "别担心，床头吵架床尾和。", "ref": "Don't worry, couples fight and make up in bed.", "want": ["couples fight and make up in bed"], "adult": true}
 {"id": "zh-a3-chuangtouchaojia-0-vi", "entry": "zh-a3-chuangtouchaojia", "src_lang": "zh", "tgt_lang": "vi", "src": "别担心，床头吵架床尾和。", "ref": "", "want": ["đầu giường cãi cuối giường làm lành"], "adult": true}
 {"id": "zh-a3-chuangtouchaojia-0-th", "entry": "zh-a3-chuangtouchaojia", "src_lang": "zh", "tgt_lang": "th", "src": "别担心，床头吵架床尾和。", "ref": "", "want": ["ทะเลาะหัวเตียงดีกันท้ายเตียง"], "adult": true}
@@ -30704,18 +30666,6 @@
 {"id": "zh-a3-guanbuzhuxiabanshen-0-lo", "entry": "zh-a3-guanbuzhuxiabanshen", "src_lang": "zh", "tgt_lang": "lo", "src": "他管不住下半身，离婚了。", "ref": "", "want": ["ເກັບທ່ອນລຸ່ມບໍ່ຢູ່"], "adult": true}
 {"id": "zh-a3-guanbuzhuxiabanshen-0-ja", "entry": "zh-a3-guanbuzhuxiabanshen", "src_lang": "zh", "tgt_lang": "ja", "src": "他管不住下半身，离婚了。", "ref": "", "want": ["下半身がだらしない"], "adult": true}
 {"id": "zh-a3-guanbuzhuxiabanshen-0-ko", "entry": "zh-a3-guanbuzhuxiabanshen", "src_lang": "zh", "tgt_lang": "ko", "src": "他管不住下半身，离婚了。", "ref": "", "want": ["바지 단속을 못한다"], "adult": true}
-{"id": "zh-a3-guanbuzhuxiabanshen-1-en", "entry": "zh-a3-guanbuzhuxiabanshen", "src_lang": "zh", "tgt_lang": "en", "src": "管好你的下半身！", "ref": "Keep it in your pants!", "want": ["can't keep it in his pants"], "adult": true}
-{"id": "zh-a3-guanbuzhuxiabanshen-1-vi", "entry": "zh-a3-guanbuzhuxiabanshen", "src_lang": "zh", "tgt_lang": "vi", "src": "管好你的下半身！", "ref": "", "want": ["không giữ được quần"], "adult": true}
-{"id": "zh-a3-guanbuzhuxiabanshen-1-th", "entry": "zh-a3-guanbuzhuxiabanshen", "src_lang": "zh", "tgt_lang": "th", "src": "管好你的下半身！", "ref": "", "want": ["เก็บท่อนล่างไม่อยู่"], "adult": true}
-{"id": "zh-a3-guanbuzhuxiabanshen-1-lo", "entry": "zh-a3-guanbuzhuxiabanshen", "src_lang": "zh", "tgt_lang": "lo", "src": "管好你的下半身！", "ref": "", "want": ["ເກັບທ່ອນລຸ່ມບໍ່ຢູ່"], "adult": true}
-{"id": "zh-a3-guanbuzhuxiabanshen-1-ja", "entry": "zh-a3-guanbuzhuxiabanshen", "src_lang": "zh", "tgt_lang": "ja", "src": "管好你的下半身！", "ref": "", "want": ["下半身がだらしない"], "adult": true}
-{"id": "zh-a3-guanbuzhuxiabanshen-1-ko", "entry": "zh-a3-guanbuzhuxiabanshen", "src_lang": "zh", "tgt_lang": "ko", "src": "管好你的下半身！", "ref": "", "want": ["바지 단속을 못한다"], "adult": true}
-{"id": "zh-a3-guanbuzhuxiabanshen-2-en", "entry": "zh-a3-guanbuzhuxiabanshen", "src_lang": "zh", "tgt_lang": "en", "src": "结婚了就要管好下半身。", "ref": "Once you're married keep it zipped.", "want": ["can't keep it in his pants"], "adult": true}
-{"id": "zh-a3-guanbuzhuxiabanshen-2-vi", "entry": "zh-a3-guanbuzhuxiabanshen", "src_lang": "zh", "tgt_lang": "vi", "src": "结婚了就要管好下半身。", "ref": "", "want": ["không giữ được quần"], "adult": true}
-{"id": "zh-a3-guanbuzhuxiabanshen-2-th", "entry": "zh-a3-guanbuzhuxiabanshen", "src_lang": "zh", "tgt_lang": "th", "src": "结婚了就要管好下半身。", "ref": "", "want": ["เก็บท่อนล่างไม่อยู่"], "adult": true}
-{"id": "zh-a3-guanbuzhuxiabanshen-2-lo", "entry": "zh-a3-guanbuzhuxiabanshen", "src_lang": "zh", "tgt_lang": "lo", "src": "结婚了就要管好下半身。", "ref": "", "want": ["ເກັບທ່ອນລຸ່ມບໍ່ຢູ່"], "adult": true}
-{"id": "zh-a3-guanbuzhuxiabanshen-2-ja", "entry": "zh-a3-guanbuzhuxiabanshen", "src_lang": "zh", "tgt_lang": "ja", "src": "结婚了就要管好下半身。", "ref": "", "want": ["下半身がだらしない"], "adult": true}
-{"id": "zh-a3-guanbuzhuxiabanshen-2-ko", "entry": "zh-a3-guanbuzhuxiabanshen", "src_lang": "zh", "tgt_lang": "ko", "src": "结婚了就要管好下半身。", "ref": "", "want": ["바지 단속을 못한다"], "adult": true}
 {"id": "zh-a3-yihunwurao-0-en", "entry": "zh-a3-yihunwurao", "src_lang": "zh", "tgt_lang": "en", "src": "他头像写着已婚勿扰。", "ref": "His profile says married, don't hit on me.", "want": ["married, don't flirt"], "adult": true}
 {"id": "zh-a3-yihunwurao-0-vi", "entry": "zh-a3-yihunwurao", "src_lang": "zh", "tgt_lang": "vi", "src": "他头像写着已婚勿扰。", "ref": "", "want": ["đã có gia đình, đừng làm phiền"], "adult": true}
 {"id": "zh-a3-yihunwurao-0-th", "entry": "zh-a3-yihunwurao", "src_lang": "zh", "tgt_lang": "th", "src": "他头像写着已婚勿扰。", "ref": "", "want": ["แต่งงานแล้ว อย่ายุ่ง"], "adult": true}
@@ -31107,12 +31057,6 @@
 {"id": "zh-a3-jinchi-1-lo", "entry": "zh-a3-jinchi", "src_lang": "zh", "tgt_lang": "lo", "src": "女孩子矜持一点。", "ref": "", "want": ["ເຮັດເປັນຫຼິ້ນໂຕ"], "adult": true}
 {"id": "zh-a3-jinchi-1-ja", "entry": "zh-a3-jinchi", "src_lang": "zh", "tgt_lang": "ja", "src": "女孩子矜持一点。", "ref": "", "want": ["お堅いふり"], "adult": true}
 {"id": "zh-a3-jinchi-1-ko", "entry": "zh-a3-jinchi", "src_lang": "zh", "tgt_lang": "ko", "src": "女孩子矜持一点。", "ref": "", "want": ["튕기다"], "adult": true}
-{"id": "zh-a3-jinchi-2-en", "entry": "zh-a3-jinchi", "src_lang": "zh", "tgt_lang": "en", "src": "她一点都不矜持，直接亲上去。", "ref": "She's not shy at all, went right in for the kiss.", "want": ["play hard to get"], "adult": true}
-{"id": "zh-a3-jinchi-2-vi", "entry": "zh-a3-jinchi", "src_lang": "zh", "tgt_lang": "vi", "src": "她一点都不矜持，直接亲上去。", "ref": "", "want": ["giả vờ e dè"], "adult": true}
-{"id": "zh-a3-jinchi-2-th", "entry": "zh-a3-jinchi", "src_lang": "zh", "tgt_lang": "th", "src": "她一点都不矜持，直接亲上去。", "ref": "", "want": ["ทำเป็นเล่นตัว"], "adult": true}
-{"id": "zh-a3-jinchi-2-lo", "entry": "zh-a3-jinchi", "src_lang": "zh", "tgt_lang": "lo", "src": "她一点都不矜持，直接亲上去。", "ref": "", "want": ["ເຮັດເປັນຫຼິ້ນໂຕ"], "adult": true}
-{"id": "zh-a3-jinchi-2-ja", "entry": "zh-a3-jinchi", "src_lang": "zh", "tgt_lang": "ja", "src": "她一点都不矜持，直接亲上去。", "ref": "", "want": ["お堅いふり"], "adult": true}
-{"id": "zh-a3-jinchi-2-ko", "entry": "zh-a3-jinchi", "src_lang": "zh", "tgt_lang": "ko", "src": "她一点都不矜持，直接亲上去。", "ref": "", "want": ["튕기다"], "adult": true}
 {"id": "zh-a3-daozhui-0-en", "entry": "zh-a3-daozhui", "src_lang": "zh", "tgt_lang": "en", "src": "是我倒追他的。", "ref": "I'm the one who chased him.", "want": ["woman chasing a man"], "adult": true}
 {"id": "zh-a3-daozhui-0-vi", "entry": "zh-a3-daozhui", "src_lang": "zh", "tgt_lang": "vi", "src": "是我倒追他的。", "ref": "", "want": ["gái theo đuổi trai"], "adult": true}
 {"id": "zh-a3-daozhui-0-th", "entry": "zh-a3-daozhui", "src_lang": "zh", "tgt_lang": "th", "src": "是我倒追他的。", "ref": "", "want": ["ผู้หญิงจีบผู้ชาย"], "adult": true}
@@ -33216,9 +33160,8 @@
 {"id": "vi-a3-chuyen-trai-gai-0-zh", "entry": "vi-a3-chuyen-trai-gai", "src_lang": "vi", "tgt_lang": "zh", "src": "Chuyện trai gái của tụi nó tôi không quan tâm.", "ref": "他们男女之间的事我不管。", "want": ["男女之事"], "adult": true}
 {"id": "vi-a3-chuyen-trai-gai-1-zh", "entry": "vi-a3-chuyen-trai-gai", "src_lang": "vi", "tgt_lang": "zh", "src": "Đi công tác xa nhà dễ sinh chuyện trai gái.", "ref": "出差离家容易搞出男女关系。", "want": ["男女之事"], "adult": true}
 {"id": "vi-a3-chuyen-trai-gai-2-zh", "entry": "vi-a3-chuyen-trai-gai", "src_lang": "vi", "tgt_lang": "zh", "src": "Hàng xóm toàn đồn chuyện trai gái của cô ấy.", "ref": "邻居都在传她的风流事。", "want": ["男女之事"], "adult": true}
-{"id": "vi-a3-danh-phan-0-zh", "entry": "vi-a3-danh-phan", "src_lang": "vi", "tgt_lang": "zh", "src": "Yêu không danh phận ba năm, em mệt rồi.", "ref": "没名没分地爱了三年，我累了。", "want": ["名分"], "adult": true}
-{"id": "vi-a3-danh-phan-1-zh", "entry": "vi-a3-danh-phan", "src_lang": "vi", "tgt_lang": "zh", "src": "Em chỉ cần một danh phận thôi.", "ref": "我只要一个名分。", "want": ["名分"], "adult": true}
-{"id": "vi-a3-danh-phan-2-zh", "entry": "vi-a3-danh-phan", "src_lang": "vi", "tgt_lang": "zh", "src": "Bao giờ anh mới cho em danh phận?", "ref": "你什么时候才给我名分？", "want": ["名分"], "adult": true}
+{"id": "vi-a3-danh-phan-0-zh", "entry": "vi-a3-danh-phan", "src_lang": "vi", "tgt_lang": "zh", "src": "Em chỉ cần một danh phận thôi.", "ref": "我只要一个名分。", "want": ["名分"], "adult": true}
+{"id": "vi-a3-danh-phan-1-zh", "entry": "vi-a3-danh-phan", "src_lang": "vi", "tgt_lang": "zh", "src": "Bao giờ anh mới cho em danh phận?", "ref": "你什么时候才给我名分？", "want": ["名分"], "adult": true}
 {"id": "vi-a3-khong-rang-buoc-0-zh", "entry": "vi-a3-khong-rang-buoc", "src_lang": "vi", "tgt_lang": "zh", "src": "Tụi mình cứ quan hệ không ràng buộc, đừng ai yêu ai.", "ref": "我们就保持不绑定的关系，谁都别爱上谁。", "want": ["互不束缚"], "adult": true}
 {"id": "vi-a3-khong-rang-buoc-1-zh", "entry": "vi-a3-khong-rang-buoc", "src_lang": "vi", "tgt_lang": "zh", "src": "Anh ta chỉ muốn mối quan hệ không ràng buộc.", "ref": "他只想要无承诺的关系。", "want": ["互不束缚"], "adult": true}
 {"id": "vi-a3-khong-rang-buoc-2-zh", "entry": "vi-a3-khong-rang-buoc", "src_lang": "vi", "tgt_lang": "zh", "src": "Ngủ với nhau không ràng buộc rồi lại đi ghen.", "ref": "说好睡在一起不绑定，结果又吃醋。", "want": ["互不束缚"], "adult": true}
@@ -35515,8 +35458,7 @@
 {"id": "ja-a3-mozaikuhakai-1-zh", "entry": "ja-a3-mozaikuhakai", "src_lang": "ja", "tgt_lang": "zh", "src": "最近モザイク破壊版が出回ってる。", "ref": "最近流传着AI去码版。", "want": ["AI去码"], "adult": true}
 {"id": "ja-a3-mozaikuhakai-2-zh", "entry": "ja-a3-mozaikuhakai", "src_lang": "ja", "tgt_lang": "zh", "src": "モザ破壊の精度上がってて怖い。", "ref": "AI去码越来越精准，好吓人。", "want": ["AI去码"], "adult": true}
 {"id": "ja-a3-shikoreru-0-zh", "entry": "ja-a3-shikoreru", "src_lang": "ja", "tgt_lang": "zh", "src": "この写真普通にシコれる。", "ref": "这张照片完全能撸。", "want": ["撸得出来"], "adult": true}
-{"id": "ja-a3-shikoreru-1-zh", "entry": "ja-a3-shikoreru", "src_lang": "ja", "tgt_lang": "zh", "src": "顔はいいけど全然シコれない。", "ref": "脸好看，但完全撸不起来。", "want": ["撸得出来"], "adult": true}
-{"id": "ja-a3-shikoreru-2-zh", "entry": "ja-a3-shikoreru", "src_lang": "ja", "tgt_lang": "zh", "src": "シコれる画像送って（笑）", "ref": "发几张能撸的图来（笑）", "want": ["撸得出来"], "adult": true}
+{"id": "ja-a3-shikoreru-1-zh", "entry": "ja-a3-shikoreru", "src_lang": "ja", "tgt_lang": "zh", "src": "シコれる画像送って（笑）", "ref": "发几张能撸的图来（笑）", "want": ["撸得出来"], "adult": true}
 {"id": "ja-a3-onaneta-0-zh", "entry": "ja-a3-onaneta", "src_lang": "ja", "tgt_lang": "zh", "src": "昨日のオナネタは元カノ。", "ref": "昨天的撸管素材是前女友。", "want": ["自慰素材", "撸管素材"], "adult": true}
 {"id": "ja-a3-onaneta-1-zh", "entry": "ja-a3-onaneta", "src_lang": "ja", "tgt_lang": "zh", "src": "友達をオカズにしたことある？", "ref": "你拿朋友当过撸管素材吗？", "want": ["自慰素材", "撸管素材"], "adult": true}
 {"id": "ja-a3-onaneta-2-zh", "entry": "ja-a3-onaneta", "src_lang": "ja", "tgt_lang": "zh", "src": "オナネタに困ったことない。", "ref": "我从不缺撸管素材。", "want": ["自慰素材", "撸管素材"], "adult": true}

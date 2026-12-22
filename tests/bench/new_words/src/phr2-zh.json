@@ -3844,8 +3844,7 @@
   "id": "zh-p2-ershua",
   "src": "zh",
   "forms": [
-   "二刷",
-   "三刷"
+   "二刷"
   ],
   "cat": "娱乐追星",
   "tr": {
@@ -3863,12 +3862,6 @@
     "src": "这部电影值得二刷。",
     "ref": {
      "en": "This movie is worth a rewatch."
-    }
-   },
-   {
-    "src": "我已经三刷了，还想看。",
-    "ref": {
-     "en": "I've seen it three times and still want more."
     }
    },
    {
@@ -4713,8 +4706,7 @@
   "id": "zh-p2-zhangfen",
   "src": "zh",
   "forms": [
-   "涨粉",
-   "掉粉"
+   "涨粉"
   ],
   "cat": "网络流行语",
   "tr": {
@@ -4732,12 +4724,6 @@
     "src": "这个视频让我涨粉一万。",
     "ref": {
      "en": "This video got me ten thousand new followers."
-    }
-   },
-   {
-    "src": "最近掉粉好严重。",
-    "ref": {
-     "en": "I've been losing a lot of followers lately."
     }
    },
    {
@@ -10405,5 +10391,43 @@
     "pixelate"
    ]
   }
+ },
+ {
+  "id": "zh-p2-diaofen",
+  "src": "zh",
+  "forms": [
+   "掉粉"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "en": "lose followers",
+   "vi": "mất follow",
+   "th": "ยอดฟอลลด",
+   "lo": "ຜູ້ຕິດຕາມຫຼຸດ",
+   "ja": "フォロワーが減る",
+   "ko": "팔로워가 빠지다"
+  },
+  "plain": "关注的人变少",
+  "context": "",
+  "ex": [
+   {
+    "src": "他那条视频一发，一晚上掉粉好几万。",
+    "ref": {
+     "en": "After he posted that video, he lost tens of thousands of followers overnight."
+    }
+   },
+   {
+    "src": "别乱接广告，容易掉粉。",
+    "ref": {
+     "en": "Don't take random sponsorships, you'll lose followers."
+    }
+   },
+   {
+    "src": "最近掉粉掉得厉害。",
+    "ref": {
+     "en": "I've been losing followers like crazy lately."
+    }
+   }
+  ]
  }
 ]

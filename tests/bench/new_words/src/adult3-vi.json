@@ -2388,7 +2388,6 @@
   "id": "vi-a3-danh-phan",
   "src": "vi",
   "forms": [
-   "không danh phận",
    "một danh phận",
    "cho em danh phận"
   ],
@@ -2406,12 +2405,6 @@
   "plain": "được công nhận là người yêu, vợ",
   "context": "",
   "ex": [
-   {
-    "src": "Yêu không danh phận ba năm, em mệt rồi.",
-    "ref": {
-     "zh": "没名没分地爱了三年，我累了。"
-    }
-   },
    {
     "src": "Em chỉ cần một danh phận thôi.",
     "ref": {
@@ -4037,8 +4030,7 @@
   "id": "vi-a3-move-on",
   "src": "vi",
   "forms": [
-   "move on",
-   "không move on được"
+   "move on"
   ],
   "cat": "社交情感",
   "tr": {

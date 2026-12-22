@@ -577,7 +577,6 @@
   "src": "zh",
   "adult": true,
   "forms": [
-   "车牌号",
    "车牌"
   ],
   "cat": "网络流行语",
@@ -609,17 +608,12 @@
     "ref": {
      "en": "Send me the code, I'll watch it at home."
     }
-   },
-   {
-    "src": "你给的车牌号是错的，搜出来是别的片。",
-    "ref": {
-     "en": "The code you gave me is wrong, it pulls up a different video."
-    }
    }
   ],
   "neg": [
    "停车场要登记车牌号。"
-  ]
+  ],
+  "exclude": "车牌号|车牌照|车牌尾号|摇车牌|上车牌|京牌|沪牌"
  },
  {
   "id": "zh-a-fanhao",
@@ -1625,7 +1619,8 @@
      "en": "You two get all cuddly the second you meet, can you tone it down?"
     }
    }
-  ]
+  ],
+  "exclude": "药贴贴|贴贴纸|膏药贴"
  },
  {
   "id": "zh-a-shanzhao",
