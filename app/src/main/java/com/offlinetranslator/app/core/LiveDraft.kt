@@ -13,8 +13,8 @@ class LiveDraft(
     val from: Lang, val to: Lang,
     /** 小半句至少多少字/词才固定；太短的单独翻容易翻错 */
     private val clauseUnits: Int = minUnits(from),
-    /** 在哪些标点断；句尾才有动词的语言可以只给句末标点 */
-    private val breaks: String = BREAKS,
+    /** 在哪些标点断，默认按语言（[breaksFor]） */
+    private val breaks: String = breaksFor(from),
 ) {
     private val agree = LiveCaption.GrayAgreement(from.code)
     private val fixedSource = ArrayList<String>()
@@ -110,13 +110,22 @@ class LiveDraft(
         /** 尾巴超过小半句下限的几倍算长 */
         const val LONG_TAIL = 2
 
+        /** 只在句末断 */
+        const val SENTENCE_BREAKS = "。？！?!"
+
+        /**
+         * 日语、韩语动词在句尾，逗号处的半句单独翻会把主语宾语弄反：日语真人媒体流 294 句，按逗号断有 85 句定稿译文和整句翻的不一样，
+         * 只在句末断是 11 句，首次出译文一样早（tests/media_cap/reports/caption-mt-2026-12-22.md）。其他语言逗号也断。
+         */
+        fun breaksFor(lang: Lang): String = if (lang == Lang.JA || lang == Lang.KO) SENTENCE_BREAKS else BREAKS
+
         const val BREAKS = "，。？！；、,.?!;:"
 
         /**
          * 稳定原文切成（说完的小半句…，没说完的尾巴），同 draft_bench.clauses：遇到标点、这截够长、
          * 而且标点后面还有字才断——最后一个标点常常是识别模型给没说完的话硬加的。
          */
-        fun clauses(text: String, lang: Lang, min: Int = minUnits(lang), breaks: String = BREAKS): Pair<List<String>, String> {
+        fun clauses(text: String, lang: Lang, min: Int = minUnits(lang), breaks: String = breaksFor(lang)): Pair<List<String>, String> {
             val toks = LiveCaption.tokens(text, lang.code)
             val solid = toks.map { LiveCaption.key(it).isNotEmpty() }
             val lastSolid = solid.lastIndexOf(true)
