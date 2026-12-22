@@ -817,7 +817,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                     } else {
                         // 收音停了：正在做的草稿作废；这段话要是没切出来（太短被丢），接在气泡后面的那截草稿也收掉
                         val open = endDraft()
-                        clearDraftTails { it == open }
+                        settlePending(only = open)
                         clearPreview()
                         // 按住说话松手：最后半句已经在这之前交出排队，压着的译文处理完就念
                         if (pttEndSession == session) { pttEnded = true; holdSignal.trySend(Unit) }
@@ -1061,7 +1061,61 @@ class ConversationController(context: Context, val settings: Settings, val model
     /** 正在收音（开始收音置真、停止收音置假）：只有这期间才出草稿 */
     @Volatile private var draftsOpen = false
 
-    private fun endDraft(): Int = synchronized(specLock) { draft = null; draftEpoch.getAndIncrement() }
+    private fun endDraft(): Int = synchronized(specLock) {
+        // 这段切出去了，但准确版可能还要排一会儿队：草稿先记下，后面几段的草稿接在它后面显示（RW14），准确版出来再销掉
+        draft?.let { d ->
+            val src = draftSource(d)
+            if (src.isNotBlank()) pendingTails[d.epoch] = PendingTail(d.who, d.live.from, src, synchronized(d) { d.live.translation().first })
+        }
+        draft = null
+        draftEpoch.getAndIncrement().also { now -> pendingTails.headMap(now - 32).clear() }
+    }
+
+    /**
+     * 已经切出去、准确版还没出来的各段话的草稿（按段的编号排）。以前新一段的草稿一上屏就把前一段的草稿顶掉，
+     * 前面处理得慢时屏幕上的字不涨反缩，等准确版追上来才“突然出一大段”（用户 12-22 真机；模拟器日语时间线原文 10 秒不动）。
+     * 读写都在 [specLock] 里。
+     */
+    private class PendingTail(val who: Side, val from: Lang, val source: String, val translation: String)
+    private val pendingTails = java.util.TreeMap<Int, PendingTail>()
+    /** 准确版已经出到第几段（编号）：这之前的草稿归正式流程收，不再重排 */
+    private var settledUpTo = -1
+
+    /** 第 [epoch] 段之前、同一个人说的、还在等准确版的草稿，按先后接起来：（原文，译文）。要在 [specLock] 里调 */
+    private fun pendingPrefix(epoch: Int, who: Side, from: Lang): Pair<String, String> {
+        var src = ""
+        var out = ""
+        for (t in pendingTails.headMap(epoch).values) {
+            if (t.who != who || t.from != from) continue
+            src = SpeechHold.join(src, t.source, from)
+            out = TurnWindow.joinTranslation(out, t.translation, langOf(other(who)))
+        }
+        return src to out
+    }
+
+    /**
+     * 这些编号的草稿不用等了（准确版出来了，或者那段话太短被丢掉、收音停了）：销掉，并把屏幕上还挂着的草稿重排一遍——
+     * 只留还在等的那几段和正在说的这段。
+     */
+    private fun settlePending(upTo: Int? = null, only: Int? = null) = synchronized(specLock) {
+        if (upTo != null) { pendingTails.headMap(upTo, true).clear(); settledUpTo = maxOf(settledUpTo, upTo) }
+        if (only != null) pendingTails.remove(only)
+        val d = draft
+        _state.update { st ->
+            if (st.messages.none { (it.tailSource.isNotEmpty() || it.tailTranslation.isNotEmpty()) && it.tailEpoch > settledUpTo }) st
+            else st.copy(messages = st.messages.map { m ->
+                if ((m.tailSource.isEmpty() && m.tailTranslation.isEmpty()) || m.tailEpoch <= settledUpTo) return@map m
+                val (ps, pt) = pendingPrefix(m.tailEpoch, m.side, m.fromLang)
+                val own = pendingTails[m.tailEpoch]?.takeIf { it.who == m.side && it.from == m.fromLang }
+                val curS = if (d != null && d.epoch == m.tailEpoch) draftSource(d) else own?.source.orEmpty()
+                val curT = if (d != null && d.epoch == m.tailEpoch) synchronized(d) { d.live.translation().first } else own?.translation.orEmpty()
+                val src = SpeechHold.join(ps, curS, m.fromLang)
+                val out = TurnWindow.joinTranslation(pt, curT, m.toLang)
+                if (src.isBlank() && out.isBlank()) m.dropTail()
+                else m.copy(tailSource = src, tailTranslation = out, faint = minOf(m.faint, out.length))
+            })
+        }
+    }
 
     /** 每段话的草稿做了几次、开口后多久第一次上屏（“显示每句耗时”里写出来，真机上一眼看出边说边出有没有起作用） */
     private class DraftStat(val t0: Long) { @Volatile var tries = 0; @Volatile var firstMs = -1L }
@@ -1156,11 +1210,19 @@ class ConversationController(context: Context, val settings: Settings, val model
                 held ?: processingId?.let { pid -> msgs.firstOrNull { it.id == pid } }
                     ?.let { DraftRules.hostOf(it.id, it.attachedTo, it.status == MsgStatus.RECOGNIZING) }?.takeIf { fits(it) }
             }
+            // 前面已经切出去、还在等准确版的几段：它们的草稿接在前面一起显示，屏幕上的字只涨不缩
+            val (waitS, waitT) = pendingPrefix(d.epoch, d.who, d.live.from)
+            val shownS = SpeechHold.join(waitS, draftSource(d), d.live.from)
+            val shownT = TurnWindow.joinTranslation(waitT, text, d.live.to)
             if (host != null) {
                 _state.update { st ->
                     st.copy(messages = st.messages.map {
-                        if (it.id == host) it.copy(tailSource = draftSource(d), tailTranslation = text, faint = faint, tailEpoch = d.epoch)
-                        else if (it.tailEpoch == d.epoch) it.dropTail() else it
+                        if (it.id == host) it.copy(tailSource = shownS, tailTranslation = shownT, faint = faint, tailEpoch = d.epoch)
+                        else if (it.tailEpoch == d.epoch) it.dropTail()
+                        // 别的气泡上挂着的、已经接进上面这一截的旧草稿：收掉，免得同一段话出现两处
+                        else if (it.tailEpoch < d.epoch && it.side == d.who && it.fromLang == d.live.from &&
+                            pendingTails.containsKey(it.tailEpoch)) it.dropTail()
+                        else it
                     })
                 }
                 return
@@ -1172,7 +1234,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             _state.update { st ->
                 val m = st.preview?.takeIf { it.id == p.id }
                     ?: Message(p.id, d.who, d.live.from, d.live.to, status = MsgStatus.TRANSLATING, draft = true)
-                st.copy(preview = m.copy(source = draftSource(d), translation = text.ifEmpty { m.translation },
+                st.copy(preview = m.copy(source = shownS, translation = shownT.ifEmpty { m.translation },
                     faint = if (text.isEmpty()) m.faint else faint))
             }
         }
@@ -1261,7 +1323,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         // 一口气说太长被硬切成两段时用户其实还在说，状态也保持不变。
         // 太短的多半是咳嗽、碰撞声，直接丢弃
         val epoch = endDraft()   // 这段话的草稿到此为止
-        if (samples.size < AudioCapture.SAMPLE_RATE * MIN_SEGMENT_SECONDS) { clearDraftTails { it == epoch }; clearPreview(); return }
+        if (samples.size < AudioCapture.SAMPLE_RATE * MIN_SEGMENT_SECONDS) { settlePending(only = epoch); clearPreview(); return }
         // D-002H：停止收音（按住说话松手、点一下结束）交出的最后半句 = 提前那段 + 一截安静时，截到提前那段一样长，
         // 提前识别/翻译的结果就能直接用（省一次识别，而且和停顿满了正式切句的结果一致）
         val e = early
@@ -1406,6 +1468,7 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     fun clear() {
         endDraft()
+        synchronized(specLock) { pendingTails.clear() }
         interruptSpeaking()
         names.clear()
         synchronized(holdLock) { turns.clear() }
@@ -1853,7 +1916,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             val to = langOf(other(side))
             val tAsr = System.nanoTime()
             // 没并进上一句：自己画一个气泡，接在上一句后面的草稿收掉
-            if (merge == null) clearDraftTails { DraftRules.folds(it, seg.epoch) }
+            if (merge == null) clearDraftTails { DraftRules.folds(it, seg.epoch) }.also { settlePending(upTo = seg.epoch) }
             val alone = merge == null
             updateMessage(seg.id) { it.copy(side = side, fromLang = from, toLang = to, attachedTo = if (alone) null else it.attachedTo) }
             // 印地语被识别模型（整句或部分）写成乌尔都文：用翻译模型改写成天城文（出错就保留原样，翻译模型照样能翻乌尔都文）
@@ -1867,14 +1930,14 @@ class ConversationController(context: Context, val settings: Settings, val model
             if (seg.duringTts && EchoText.looksLikeEcho(heard, recentlySpoken())) {
                 // 朗读回声没消干净、被当成有人在说（J1）：悄悄扔掉，上一句照常
                 if (merged != null) restoreHold(merged, side, from, to)
-                clearDraftTails { DraftRules.folds(it, seg.epoch) }
+                clearDraftTails { DraftRules.folds(it, seg.epoch) }.also { settlePending(upTo = seg.epoch) }
                 removeMessage(seg.id)
                 return
             }
             if (unclear) {
                 // 并进来的整轮反而没听清（几乎不会）：上一句照常放行
                 if (merged != null) restoreHold(merged, side, from, to)
-                clearDraftTails { DraftRules.folds(it, seg.epoch) }
+                clearDraftTails { DraftRules.folds(it, seg.epoch) }.also { settlePending(upTo = seg.epoch) }
                 markUnclear(seg.id); return
             }
             // 这一轮话：并进上一句的沿用它（可能先把未定稿部分定稿），否则新开一轮
@@ -1905,6 +1968,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 var drafted = ""
                 // 这一段自己的草稿并进正文，等下面的准确版来换；后面正在说的那段的草稿不动
                 updateMessage(id) { if (DraftRules.folds(it.tailEpoch, seg.epoch)) { drafted = it.tailTranslation; it.foldTail() } else it }
+                settlePending(upTo = seg.epoch)
                 if (!onlineActive()) {
                     val old = turn.openOuts
                     live = MutableList(pieces.size) { i ->
