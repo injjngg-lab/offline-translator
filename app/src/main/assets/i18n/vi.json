@@ -852,5 +852,9 @@
  "Qota-OCR，许可 Apache-2.0": "Qota-OCR, giấy phép Apache-2.0",
  "VieSVTR v7，许可 CC BY-NC 4.0（非商用）": "VieSVTR v7, giấy phép CC BY-NC 4.0 (phi thương mại)",
  "已可查看，正在用高质量模型润色 {0}/{1}": "Đã xem được, đang trau chuốt bằng mô hình chất lượng cao {0}/{1}",
- " · 润色 {0} 段 {1} 秒": " · trau chuốt {0} đoạn {1} giây"
+ " · 润色 {0} 段 {1} 秒": " · trau chuốt {0} đoạn {1} giây",
+ "字幕行数": "Số dòng phụ đề",
+ "{0} 行": "{0} dòng",
+ "行数多一点，前面几句会留在上面，修正后的译文也看得到。也可以直接拖字幕框左下角的小把手调宽窄和行数": "Nhiều dòng hơn thì các câu trước vẫn nằm phía trên và bạn thấy được bản dịch đã sửa. Bạn cũng có thể kéo núm nhỏ ở góc dưới bên trái khung phụ đề để chỉnh độ rộng và số dòng",
+ "拖动调整字幕框大小": "Kéo để chỉnh kích thước khung phụ đề"
 }
