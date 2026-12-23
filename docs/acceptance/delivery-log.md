@@ -116,7 +116,18 @@
   1. 一张核对表（docs/acceptance/model-call-audit.md）：每个在用模型（识别、语种判断、说话检测、翻译、朗读、打分小模型、拍照认字、联网模型）对照官方模型页/示例代码/运行库源码，列出哪里不一致、影响多大、要不要重测；资料出处写清。
   2. 明显错的直接修：改完按门禁测；影响选型结论或改动大的只报告、不擅自改。
   3. 修的地方要有新旧对比数字（同一批句子、同一台机器）。
-- 证据：见文末（做完补）。
+- 改了什么：① translator_core 自己拼混元 1.8B 官方格式（llama.cpp 把它的模板认成 HunyuanVL，拼成“提示词<｜hy_User｜>”）和 MiLMMT 的“原样输出”格式（认不出 → 旧代码退回混元格式喂给 Gemma）；mt_cli 加 MT_LEGACY_TEMPLATE=1 可复现旧拼法。② MiLMMT 提示词里中文写 “Chinese (Simplified)”（模型卡写法；Kotlin Translators.milmmtName ↔ Python prompts.milmmt_name 同步）。③ Gemini 原生接口不再传温度 0.3（Gemini 3 官方建议保持默认 1.0）。其余发现只报告，列在核对表第 1 节和 roadmap 三之〇C。
+- 门禁与证据（本机同一台机器，llama.cpp b13002 + 官方 GGUF；逐条结果 test-records/model-call-audit/）：
+  - G-general：1.8B 新拼法普通对话回归 44/48 通过，亲密/成人语气外溢 0 条（基线 17/19，容差 2；集已扩大）→ 过。
+  - G-adult：成人开发集 334/347（96.3%，基线 328/340=96.5%，容差 4，多 1 条不过、集多 7 条）；安全集 60/60（基线 60/60）→ 过。
+  - G-mtscale（子集，非全量）：1.8B 十个方向 417 句 chrF 27.81→28.07、必含词命中 392→390、244 句一字不差 → 旧选型数字仍可用；MiLMMT 老挝↔中 167 句四个方向必含词命中率 +2～+14 点、乱壳 2→0（表见 test-records/model-call-audit/milmmt-template-ab.md）。全量 ≥5000 句/方向没重跑：老挝两方向 MiLMMT vs 混元要按新拼法云端重比（roadmap 三之〇C 第 1 条）。
+  - G-perf：1.8B 每句平均 1196→1164 ms（同机同句，提示变短）；MiLMMT 没变慢。这轮提速项就是这处（小）。
+  - G-mirror：Kotlin↔Python 两边同改，check_gates 通过；redact.py --check 通过。
+  - G-lexicon / G-entry：没动词表和入口；prompts.py 只改 MiLMMT 提示词，入口和术语注入走混元路径，不受影响。
+  - G-faithful：报告型，没单独跑（成人集施受方向已含在 G-adult）。
+  - G-unit / G-model / G-device / G-apk：云端运行 51223433767（b638be1b）编译+单元测试、真实模型测试、模拟器测试，结果见 PR #113（新增 OnlineGeminiTest 断言不传温度）。
+- 无法验证：真机上老挝语翻译是否变好、Gemini 联网翻译（没接真实接口）→ 待真机确认。
+- 用户验收：待反馈。
 
 ---
 
