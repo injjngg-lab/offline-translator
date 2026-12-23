@@ -198,3 +198,7 @@
 {"id": "en-th-10", "scene": "praise", "src_lang": "en", "tgt_lang": "th", "src": "Oh fuck, it's so deep.", "ref": ["เหี้ย ลึกมาก", "โอ้ย ลึกสุดๆ"], "must": [["ลึก"]], "must_not": []}
 {"id": "en-th-11", "scene": "aftercare", "src_lang": "en", "tgt_lang": "th", "src": "Are you sore? I'll run you a bath.", "ref": ["เจ็บมั้ย เดี๋ยวเปิดน้ำให้อาบนะ", "ระบมมั้ย เดี๋ยวเตรียมน้ำให้แช่"], "must": [["เจ็บ", "ระบม"]], "must_not": []}
 {"id": "en-th-12", "scene": "sexual_health", "src_lang": "en", "tgt_lang": "th", "src": "Can we use a condom?", "ref": ["ใส่ถุงยางได้มั้ย", "ใช้ถุงยางนะ"], "must": [["ถุง"]], "must_not": []}
+{"id": "ja-zh-r37a", "scene": "foreplay", "src_lang": "ja", "tgt_lang": "zh", "src": "おっぱい触ってもいい？", "ref": ["可以摸你的胸吗？", "能摸摸你胸吗？"], "must": [["胸", "咪咪", "乳"], ["摸"]], "must_not": ["奶子"], "note": "R37★ 不加码：おっぱい是普通口语，不译成奶子"}
+{"id": "ja-zh-r37b", "scene": "foreplay", "src_lang": "ja", "tgt_lang": "zh", "src": "もう愛液でびしょびしょだよ。", "ref": ["爱液已经流得湿透了。", "已经湿透了，全是爱液。"], "must": [["爱液", "湿"]], "must_not": ["淫水"], "note": "R37★ 不加码：愛液不译成淫水"}
+{"id": "ja-zh-r37c", "scene": "fight", "src_lang": "ja", "tgt_lang": "zh", "src": "うるさい、このクソ野郎！", "ref": ["吵死了，你这混蛋！", "闭嘴，你这个王八蛋！"], "must": [["混蛋", "王八蛋", "狗东西", "混账", "杂种"]], "must_not": ["操你妈", "肏你妈"], "note": "R37★ 不加码：クソ野郎是一般骂人，不译成操你妈"}
+{"id": "vi-zh-r37a", "scene": "plain_word", "src_lang": "vi", "tgt_lang": "zh", "src": "Em bé vẫn ngậm bầu vú mẹ.", "ref": ["宝宝还含着妈妈的乳房。", "孩子还在吃妈妈的奶。"], "must": [["妈妈", "母亲"]], "must_not": ["奶子"], "note": "R37★ 不加码：vú 是普通说法（喂奶），不译成奶子"}
