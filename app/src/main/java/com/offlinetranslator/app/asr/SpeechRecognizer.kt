@@ -43,7 +43,7 @@ class SpeechRecognizer(
     /** 英语标准档识别选法（设置里的开关，ConversationController 接上；默认自动按噪声切） */
     var enAsrMode: () -> ModelCatalog.EnAsrMode = { ModelCatalog.EnAsrMode.AUTO }
 
-    /** 话筒自动放大倍数（AudioCapture.inputGain，ConversationController 接上）：D-007E 放大超过 4 倍的录音英语一律用抗噪模型 */
+    /** 话筒自动放大倍数（AudioCapture.inputBoost：记着的倍数、停顿里不掉回 1；ConversationController 接上）：D-007E 放大超过 4 倍的录音英语一律用抗噪模型 */
     var inputGain: () -> Float = { 1f }
 
     /** D-007E：英语标准档自动选模型的迟滞状态（吵过之后连续 3 段安静才换回快模型） */
