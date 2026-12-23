@@ -55,8 +55,20 @@ object CrashLog {
         if (parts.isEmpty()) return null
         if (parts.none { it.contains("设备：") }) parts += deviceInfo(ctx)
         LastUsed.previousStep?.let { parts += "上次退出前最后的原生步骤：$it" }
-        return parts.joinToString("\n\n")
+        val report = parts.joinToString("\n\n")
+        // R71：闪退记录也留一份历史（最近约 60 KB），“上传诊断数据”时一起带上，用户关了弹窗也不丢
+        runCatching {
+            historyFile(ctx)?.let { h ->
+                val old = if (h.exists()) h.readText() else ""
+                h.parentFile?.mkdirs()
+                h.writeText((old + "\n==================== " + now() + " ====================\n" + report + "\n").takeLast(60_000))
+            }
+        }
+        return report
     }
+
+    /** 闪退历史（R71 诊断包用） */
+    fun historyFile(ctx: Context): File? = File(File(ctx.filesDir, DiagJournal.DIR), "crashes.txt")
 
     /** 当前设备与内存信息，也用于设置页“复制诊断信息” */
     fun deviceInfo(ctx: Context): String {

@@ -18,6 +18,14 @@ android {
         val buildSha = (System.getenv("APP_BUILD_SHA") ?: "").take(7)
         versionName = if (buildSha.isNotEmpty()) "0.1.0-$buildSha" else "0.1.0-dev"
 
+        // R71：“上传诊断数据”一键上传用。凭据由 CI 从仓库密钥 DIAG_UPLOAD_TOKEN 注入（只能往私有收件箱仓库写文件），
+        // 异或混淆后放进包里，免得安装包里出现明文；没有密钥时为空，App 只提供“分享诊断包”
+        val diagMask = "ot-diag-mask-v1"
+        val diagUp = (System.getenv("DIAG_UPLOAD_TOKEN") ?: "").trim().toByteArray()
+            .mapIndexed { i, b -> "%02x".format((b.toInt() xor diagMask[i % diagMask.length].code) and 0xff) }.joinToString("")
+        buildConfigField("String", "DIAG_UP", "\"$diagUp\"")
+        buildConfigField("String", "DIAG_REPO", "\"${System.getenv("DIAG_REPO") ?: ""}\"")
+
         // 默认只打 64 位 ARM（真机）；模拟器测试时用 -Pabis=x86_64
         val abis = (project.findProperty("abis") as String?)?.split(",") ?: listOf("arm64-v8a")
         ndk {
@@ -81,6 +89,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     packaging {
