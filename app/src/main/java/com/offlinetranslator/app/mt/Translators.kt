@@ -620,7 +620,7 @@ class OfflineTranslator(
             val shared = if (adult && ex == null) sharedTerms(pieces, from, to) else null
             for ((index, piece) in pieces.withIndex()) {
                 val head = if (done.isEmpty()) "" else done.toString() + sep
-                val maxTokens = (piece.length * 3).coerceIn(64, 400)
+                val maxTokens = GenBudget.maxTokens(piece, from, to)
                 val fastOut = if (ex != null) null else vnxTranslate(piece, from, to, adult) {
                     val cur = it.trim()
                     if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
@@ -774,7 +774,7 @@ class OfflineTranslator(
             val onPartial: (String) -> Unit = { cur -> if (gate == null) onPartial0(cur) else gate.emit(cur, onPartial0) }
             for ((index, piece) in pieces.withIndex()) {
                 val head = if (done.isEmpty()) "" else done.toString() + sep
-                val maxTokens = (piece.length * 3).coerceIn(64, 400)
+                val maxTokens = GenBudget.maxTokens(piece, from, to)
                 fun stream(h: Long): String {
                     val decoder = Utf8StreamDecoder()
                     return LlamaBridge.nativeGenerateStream(h, promptFor(h, piece, from, to, adult, history, lead, shared = shared.takeIf { index > 0 }), maxTokens) { bytes ->
