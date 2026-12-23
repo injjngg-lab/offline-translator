@@ -365,30 +365,30 @@ class NewWords private constructor(val version: Int, private val entries: List<E
         const val PREV_CHARS = 400
         /** 停多久没说英语算新的一段对话（前文、人名都清掉） */
         const val IDLE_MS = 5 * 60_000L
+    }
 
-        /** 英语这一段对话的前文和人名表。识别会对同一段话先出草稿再出定稿：后来的包含前一次（或反过来）就替换，不重复记 */
-        internal object EnSession {
-            /** (识别原文, 纠过的) */
-            private val recent = ArrayDeque<Pair<String, String>>()
-            private var names = EnSound.NameBook()
-            private var last = 0L
+    /** 英语这一段对话的前文和人名表。识别会对同一段话先出草稿再出定稿：后来的包含前一次（或反过来）就替换，不重复记 */
+    internal object EnSession {
+        /** (识别原文, 纠过的) */
+        private val recent = ArrayDeque<Pair<String, String>>()
+        private var names = EnSound.NameBook()
+        private var last = 0L
 
-            @Synchronized
-            fun fix(text: String, now: Long = System.currentTimeMillis(), body: (String) -> String): String {
-                if (now - last > IDLE_MS) { recent.clear(); names = EnSound.NameBook() }
-                last = now
-                val tail = recent.lastOrNull()?.first
-                val same = tail != null && (text.startsWith(tail) || tail.startsWith(text))
-                val prev = (if (same) recent.toList().dropLast(1) else recent.toList()).joinToString(" ") { it.second }.takeLast(PREV_CHARS)
-                val out = names.unify(body(prev))
-                if (same) recent.removeLast()
-                recent.addLast(text to out)
-                while (recent.sumOf { it.second.length } > PREV_CHARS && recent.size > 1) recent.removeFirst()
-                return out
-            }
-
-            @Synchronized
-            fun reset() { recent.clear(); names = EnSound.NameBook(); last = 0L }
+        @Synchronized
+        fun fix(text: String, now: Long = System.currentTimeMillis(), body: (String) -> String): String {
+            if (now - last > IDLE_MS) { recent.clear(); names = EnSound.NameBook() }
+            last = now
+            val tail = recent.lastOrNull()?.first
+            val same = tail != null && (text.startsWith(tail) || tail.startsWith(text))
+            val prev = (if (same) recent.toList().dropLast(1) else recent.toList()).joinToString(" ") { it.second }.takeLast(PREV_CHARS)
+            val out = names.unify(body(prev))
+            if (same) recent.removeLast()
+            recent.addLast(text to out)
+            while (recent.sumOf { it.second.length } > PREV_CHARS && recent.size > 1) recent.removeFirst()
+            return out
         }
+
+        @Synchronized
+        fun reset() { recent.clear(); names = EnSound.NameBook(); last = 0L }
     }
 }
