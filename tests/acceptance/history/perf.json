@@ -2932,6 +2932,52 @@
      "unit": "%"
     }
    }
+  },
+  {
+   "round": "D-033L",
+   "date": "2026-12-24",
+   "source": "模拟器整链路时间线（LiveSpeechTimelineDeviceTest，按真实速度喂一分钟录音），云端运行 51434927471；和 D-031L 同一量法对比。这轮提速项：必切后切点后面已有半秒以上的话就马上出草稿",
+   "commit": "d0157b0",
+   "ref": "delivery-log D-033L",
+   "wavs": null,
+   "metrics": {
+    "live_en_first_source": {
+     "value": 1.7,
+     "unit": "s"
+    },
+    "live_en_first_translation": {
+     "value": 4.7,
+     "unit": "s"
+    },
+    "live_en_source_max_gap": {
+     "value": 2.2,
+     "unit": "s"
+    },
+    "live_en_translation_max_gap": {
+     "value": 6.6,
+     "unit": "s"
+    },
+    "live_zh_first_source": {
+     "value": 1.6,
+     "unit": "s"
+    },
+    "live_zh_first_translation": {
+     "value": 6.6,
+     "unit": "s"
+    },
+    "live_zh_source_max_gap": {
+     "value": 2.3,
+     "unit": "s"
+    },
+    "live_ja_first_source": {
+     "value": 1.4,
+     "unit": "s"
+    },
+    "live_ja_source_max_gap": {
+     "value": 8.6,
+     "unit": "s"
+    }
+   }
   }
  ]
 }
