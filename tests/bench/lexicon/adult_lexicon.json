@@ -61778,9 +61778,7 @@
 "en_gloss": "motherfucker",
 "forms": {
 "en": [
-"motherfucker",
-"motherfuckers",
-"mother fucker"
+"motherfucker"
 ],
 "ja": [
 "マザーファッカー"
@@ -61803,6 +61801,29 @@
 },
 {
 "id": "motherfucker__ft1",
+"cat": "骂人",
+"zh_gloss": "操他妈的混蛋",
+"en_gloss": "motherfucker",
+"forms": {
+"en": [
+"motherfuckers",
+"mother fucker"
+]
+},
+"target": {
+"zh": "操他妈的混蛋",
+"en": "motherfucker",
+"vi": "địt mẹ mày",
+"th": "เย็ดแม่มึง",
+"ko": "니애미",
+"lo": "ເຍັດແມ່ມຶງ",
+"hi": "मादरचोद",
+"ms": "pukimak",
+"ar": "كس امك"
+}
+},
+{
+"id": "motherfucker__ft2",
 "cat": "骂人",
 "zh_gloss": "他妈的",
 "en_gloss": "motherfucker",
@@ -61827,7 +61848,7 @@
 }
 },
 {
-"id": "motherfucker__ft2",
+"id": "motherfucker__ft3",
 "cat": "骂人",
 "zh_gloss": "狗日的",
 "en_gloss": "motherfucker",
@@ -61851,7 +61872,7 @@
 }
 },
 {
-"id": "motherfucker__ft3",
+"id": "motherfucker__ft4",
 "cat": "骂人",
 "zh_gloss": "操",
 "en_gloss": "motherfucker",
@@ -61877,7 +61898,7 @@
 }
 },
 {
-"id": "motherfucker__ft4",
+"id": "motherfucker__ft5",
 "cat": "骂人",
 "zh_gloss": "操你祖宗",
 "en_gloss": "motherfucker",
@@ -61899,7 +61920,7 @@
 }
 },
 {
-"id": "motherfucker__ft5",
+"id": "motherfucker__ft6",
 "cat": "骂人",
 "zh_gloss": "草泥马",
 "en_gloss": "motherfucker",
@@ -61921,7 +61942,7 @@
 }
 },
 {
-"id": "motherfucker__ft6",
+"id": "motherfucker__ft7",
 "cat": "骂人",
 "zh_gloss": "你妈死了",
 "en_gloss": "motherfucker",
@@ -61943,7 +61964,7 @@
 }
 },
 {
-"id": "motherfucker__ft7",
+"id": "motherfucker__ft8",
 "cat": "骂人",
 "zh_gloss": "你爸死了",
 "en_gloss": "motherfucker",
@@ -61965,7 +61986,7 @@
 }
 },
 {
-"id": "motherfucker__ft8",
+"id": "motherfucker__ft9",
 "cat": "骂人",
 "zh_gloss": "骗你我妈是鸡",
 "en_gloss": "motherfucker",
