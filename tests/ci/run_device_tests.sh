@@ -60,6 +60,8 @@ adb shell am instrument -w -r -e class $PKG.PushToTalkDeviceTest $PKG.test/andro
 adb shell am instrument -w -r -e class $PKG.LiveSpeechTimelineDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
 # 使用流畅度（R66，D-001S）：音量变化不许让对话页整页重组，光圈仍跟着音量变
 adb shell am instrument -w -r -e class $PKG.SmoothnessTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
+# 诊断录屏（R71 第二批，D-002G）：只截本 App 窗口编码成 mp4，能播放、时长对、有画面
+adb shell am instrument -w -r -e class $PKG.DiagScreenDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
 # 取回界面截图
 mkdir -p shots
 for f in $(adb shell run-as $PKG ls files/ci/shots 2>/dev/null | tr -d '\r'); do
@@ -76,7 +78,7 @@ adb logcat -d -s OnDeviceTest:I ListenService:I CaptureService:I PlaybackCapture
 } >> device-log.txt
 cat device-log.txt
 grep -q "FAILURES!!!\|INSTRUMENTATION_FAILED\|Process crashed" device-test.txt && exit 1
-[ "$(grep -c "OK (" device-test.txt)" -ge 8 ]
+[ "$(grep -c "OK (" device-test.txt)" -ge 9 ]
 DEVICE_RC=$?
 # 性能基准：结果只供报告（tests/ci/perf_report.py），不影响上面整机测试的结论
 if [ "$DEVICE_RC" -eq 0 ]; then

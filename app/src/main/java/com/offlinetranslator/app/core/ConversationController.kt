@@ -2325,6 +2325,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             "tier" to settings.qualityTier.name, "heard" to heard, "src" to src, "dst" to dst,
             "timing" to timing, "model" to model, "audio" to clip,
             "audioSec" to (seg.samples.size + seg.more.sumOf { it.size }) / 16000.0,
+            "gain" to (capture?.inputGain ?: 1f), "snr" to AudioSnr.estimate(seg.samples),
         ) + extra)
     }
 

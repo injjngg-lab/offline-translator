@@ -946,5 +946,8 @@
  "说话方式": "How you speak",
  "后台": "Background",
  "速度": "Speed",
- "为视频、语音消息实时字幕做准备：逐个试抖音、B站、微信语音等能不能录到声音": "Prepares live captions for videos and voice messages: tests whether TikTok, Bilibili, WeChat voice, etc. can be recorded"
+ "为视频、语音消息实时字幕做准备：逐个试抖音、B站、微信语音等能不能录到声音": "Prepares live captions for videos and voice messages: tests whether TikTok, Bilibili, WeChat voice, etc. can be recorded",
+ "附带对话页录屏": "Include conversation screen recording",
+ "只录本 App 对话页最近约 3 分钟的画面（不录别的软件、通知和系统界面），上传时一起带上，方便查出字和闪烁": "Records only this app's conversation screen for the last ~3 minutes (not other apps, notifications or system screens) and sends it with the upload, to check text animation and flicker",
+ "不录屏": "No screen recording"
 }
