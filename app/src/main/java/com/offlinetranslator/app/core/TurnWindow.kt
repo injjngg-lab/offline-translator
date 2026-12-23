@@ -198,6 +198,10 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
     }
 
     private val open = ArrayList<FloatArray>()
+    /** 每段未定稿录音是不是一口气说太久被硬切的（切口多在句中，D-007E 拼接再截用） */
+    private val openCut = ArrayList<Boolean>()
+    /** 刚定稿的最后一段是硬切的：未定稿部分第一段接着上一句说，翻时带上上一句（[seamFor]） */
+    private var cutBeforeOpen = false
     /** 和 [open] 一一对应：这一段和前一段的录音是不是紧挨着的（必切切开的，拼起来时中间不垫静音） */
     private val tightOpen = ArrayList<Boolean>()
     /** 未定稿第一段开头有多少采样是前面已经识别过的（D-033L 切口重叠，见 [trimSeam]） */
@@ -205,6 +209,8 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         private set
     /** 这一轮开始前紧挨着的那段话的原文（上一个气泡的；切口重叠去重用），没有就空 */
     var seamTail = ""
+    /** 这一轮开头紧接着上一个气泡的必切点（录音带了切口重叠）：第一句翻时带上 [seamTail] 的最后一句（D-008E） */
+    var tailCut = false
     /** 最近一次切口去重怎么对上的（诊断用）：lcs / head1 / frag / dup1 / plain；没做过为 null */
     var lastSeam: String? = null
         private set
@@ -248,7 +254,7 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
     /**
      * 新的一段录音并进这一轮。需要时先把未定稿部分定稿（返回 true）。之后由调用方用 [windowAudio] 重新识别、写 [openSource]。
      */
-    fun admit(samples: FloatArray, overlap: Int = 0): Boolean {
+    fun admit(samples: FloatArray, overlap: Int = 0, cut: Boolean = false): Boolean {
         val ov = overlap.coerceIn(0, samples.size)
         val c = wouldCommit(samples.size - ov)
         if (c) commit()
@@ -261,6 +267,7 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
             // 和前面几段一起识别：重叠那截前面已经有了，去掉；紧挨着的不垫静音
             open.add(if (ov > 0) samples.copyOfRange(ov, samples.size) else samples); tightOpen.add(ov > 0)
         }
+        openCut.add(cut)
         return c
     }
 
@@ -287,7 +294,9 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         openOuts = emptyList()
         committedSource = SpeechHold.join(committedSource, openSource, from)
         committedTranslation = joinTranslation(committedTranslation, openTranslation, to)
+        cutBeforeOpen = openCut.lastOrNull() ?: false
         open.clear()
+        openCut.clear()
         tightOpen.clear()
         openHeadOverlap = 0
         openSource = ""
@@ -310,6 +319,18 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
     fun contextFor(pieces: List<String>, i: Int): List<String> {
         val before = committedPieces + pieces.subList(0, i)
         return before.filter { it.isNotBlank() }.takeLast(CONTEXT_PIECES).map { tail(it, from) }
+    }
+
+    /**
+     * 第 [i] 段是不是接着硬切的上一段说的（D-007E 拼接再截）：是就返回上一段原文（翻译时取它最后一句接上），否则 null。
+     * 只管未定稿部分第一段（英语等整轮窗口 10 秒、硬切 12 秒，硬切后的段总是先把前面定稿）。
+     */
+    fun seamFor(pieces: List<String>, i: Int): String? = when {
+        i != 0 || pieces.isEmpty() -> null
+        cutBeforeOpen -> committedPieces.lastOrNull()?.takeIf { it.isNotBlank() }
+        // 这一轮紧接着上一个气泡的必切点（D-033L 切口重叠），上一个气泡最后一句就是被切开的前半截
+        tailCut && committedPieces.isEmpty() -> seamTail.takeIf { it.isNotBlank() }
+        else -> null
     }
 
     private fun key(piece: String, ctx: List<String>) = ctx.joinToString("\u0001") + "\u0002" + piece
