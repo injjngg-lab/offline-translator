@@ -111,9 +111,14 @@ def build(variant, text, s, t, shared=None):
     raise SystemExit("未知方案 " + variant)
 
 
+def milmmt_name(lang):
+    """MiLMMT 模型卡的语言名：中文写 “Chinese (Simplified)”（D-001M；App: OfflineTranslator.milmmtName）"""
+    return "Chinese (Simplified)" if lang == "zh" else LANGS[lang][1]
+
+
 def milmmt_prompt(text, src, tgt):
     """小米 MiLMMT-46（App 的老挝语专用模型 ModelCatalog.MT_LO）模型卡格式；和 OfflineTranslator.milmmtPrompt 逐字一致。"""
-    sn, tn = LANGS[src][1], LANGS[tgt][1]
+    sn, tn = milmmt_name(src), milmmt_name(tgt)
     if PLAIN_FOR_UNGLOSSED:   # D-001W：不认术语表，新词先换成普通说法（App: NewWords.PLAIN_FOR_UNGLOSSED）
         text = new_words.shared().plain(text, src, new_words.FORCE_INTIMATE)
     elif MIX_FOR_MIL:   # D-002W（App: NewWords.MIX_FOR_MIL）
