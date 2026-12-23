@@ -67,6 +67,8 @@ class AudioCapture(private val vadModelPath: String) {
             if (Lang.JA in langs) LONG_TURN_CUT_SECONDS_JA else LONG_TURN_CUT_SECONDS
         /** 长段先切的总开关（整机测试对比用） */
         @Volatile var LONG_TURN_CUT = true
+        /** 连着说太久先切开的总开关（见 [ForceCut]；整机测试对比用） */
+        @Volatile var FORCE_CUT = true
         /** 没开提前识别时，长段先切用的短停顿（秒），和提前识别默认的一样 */
         const val LONG_TURN_PAUSE_SECONDS = 0.5f
 
@@ -280,6 +282,8 @@ class AudioCapture(private val vadModelPath: String) {
         // 草稿也从这里截录音：提前那路没建起来（比如停顿判断调得很短）也照样边说边出
         val history = if (ev != null || onDraft != null) SampleHistory(SAMPLE_RATE * HISTORY_SECONDS) else null
         val early = EarlyCut(SAMPLE_RATE)
+        // 连着说太久还没等到停顿时先切开（D-027L，见 [ForceCut]）
+        val force = if (history != null) ForceCut(SAMPLE_RATE, WINDOW) else null
         // 长段已经先切出去的部分到哪个采样为止（之后正式那路切出的整段要去掉这部分，免得重复）；-1 = 没有
         var cutUntil = -1L
         // 草稿（R68）：没切出来的这段话从哪个采样开始、离上次交草稿又录了多少
@@ -327,6 +331,7 @@ class AudioCapture(private val vadModelPath: String) {
                     preRoll.reset()
                     ev?.reset()
                     history?.reset()
+                    force?.reset()
                     early.reset()
                     cutUntil = -1L
                     wasPaused = false
@@ -355,6 +360,7 @@ class AudioCapture(private val vadModelPath: String) {
                 preRoll.feed(floats, n)
                 ev?.acceptWaveform(chunk)
                 history?.feed(floats, n)
+                force?.feed(floats, n)
                 val detected = v.isSpeechDetected()
                 if (detected && !speaking) {
                     speechSinceEarly = true
@@ -407,6 +413,20 @@ class AudioCapture(private val vadModelPath: String) {
                             early.reset()
                         } else if (earlyEnabled) {
                             history.slice(from, end)?.let { speechSinceEarly = false; runCatching { onEarlySegment(it) } }
+                        }
+                    }
+                }
+                if (force != null && history != null && detected && FORCE_CUT) {
+                    // 这段话连着说了 12 秒还没切出来：在最近声音最轻的地方正式交出一段，正式那路之后切出的整段会去掉这部分
+                    val from = if (cutUntil > draftFrom) cutUntil else draftFrom
+                    val end = force.cutAt(from, history.fed)
+                    if (end > from) {
+                        history.slice(from, end)?.let {
+                            speechSinceEarly = true; cutUntil = end; segmentPause = 0f
+                            draftFrom = end
+                            sinceDraft = 0
+                            early.reset()
+                            runCatching { onSegment(it) }
                         }
                     }
                 }

@@ -434,6 +434,38 @@ class AutoGain:
         return np.clip(x * ramp, -1.0, 1.0).astype(np.float32)
 
 
+class ForceCut:
+    """一段话连着说太久还没等到停顿时先切开（D-027L，和 App 的 audio/EarlyCut.kt ForceCut 同一套规则）：没切出来的这段满 CAP_SECONDS 秒，
+    就在最近 LOOK_SECONDS 秒里连着三窗最轻的地方切（最后 GUARD_WINDOWS 窗不当切点），切出来至少 MIN_SECONDS 秒。"""
+    CAP_SECONDS, LOOK_SECONDS, GUARD_WINDOWS, MIN_SECONDS = 12.0, 4.0, 6, 4.0
+
+    def __init__(self, window=512):
+        self.window, self.rms = window, []
+
+    def feed(self, w):
+        self.rms.append(float(np.float32(np.sqrt(np.mean(np.asarray(w, dtype=np.float64) ** 2)))))
+
+    def cut_at(self, open_from, fed):
+        count = len(self.rms)
+        if fed != count * self.window or fed - open_from < int(SR * self.CAP_SECONDS):
+            return -1
+        last = count - 1 - self.GUARD_WINDOWS
+        first = max(count - int(SR * self.LOOK_SECONDS) // self.window, 1)
+        best, best_v = -1, float("inf")
+        for k in range(last, first - 1, -1):
+            v = self.rms[k - 1] + self.rms[k] + self.rms[k + 1]
+            if v < best_v:
+                best, best_v = k, v
+        if best < 0:
+            return -1
+        end = best * self.window + self.window // 2
+        return end if end - open_from >= int(SR * self.MIN_SECONDS) else -1
+
+
+FORCE_CUT = True              # AudioCapture.FORCE_CUT
+DRAFT_PRE = SR * 3 // 4       # AudioCapture.DRAFT_PRE_SAMPLES：没切出来的这段话从确认开口前 0.75 秒算起
+
+
 def auto_gain(x):
     """整段录音按 App 收音的方式逐窗自动放大（AudioCapture 在说话检测前做）；没有一窗需要放大时返回 x 本身"""
     ag, out = AutoGain(), None
@@ -500,6 +532,8 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
     ev = _make_vad(vad_model, cut_pause) if long_cut and silence > cut_pause else None
     segs, prev_end = [], 0
     cut_until, chain = -1, -1
+    force = ForceCut() if FORCE_CUT else None
+    open_from, speaking = 0, False   # 没切出来的这段话从哪开始（AudioCapture 的 draftFrom）
     now = [0]   # 当前已送进说话检测的采样点数 = 这时交出的段的交出时刻
 
     def extend(st, sm):
@@ -512,7 +546,7 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
         return np.concatenate([x[fr:st], sm])
 
     def take(min_len, detected=False):
-        nonlocal cut_until, chain
+        nonlocal cut_until, chain, open_from
         while not vad.empty():
             st, sm = vad.front.start, np.asarray(vad.front.samples, dtype=np.float32)
             vad.pop()
@@ -531,9 +565,10 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
                         ends.append(now[0])
             if not detected:
                 cut_until = -1
+            open_from = st + len(sm)
 
     def take_early(detected):
-        nonlocal cut_until, chain, prev_end
+        nonlocal cut_until, chain, prev_end, open_from
         while not ev.empty():
             st, n = ev.front.start, len(ev.front.samples)
             ev.pop()
@@ -549,6 +584,7 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
                 if ends is not None:
                     ends.append(now[0])
                 cut_until, chain, prev_end = end, -1, end
+                open_from = end
 
     for i in range(0, len(x) - 511, 512):
         w = x[i:i + 512]
@@ -556,10 +592,23 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
         vad.accept_waveform(w)
         if ev is not None:
             ev.accept_waveform(w)
+        if force is not None:
+            force.feed(w)
         detected = vad.is_speech_detected()
+        if detected and not speaking:
+            open_from = max(now[0] - DRAFT_PRE, 0)
+        speaking = detected
         take(SR // 4, detected)
         if ev is not None:
             take_early(detected)
+        if force is not None and detected:
+            fr = max(cut_until, open_from)
+            end = force.cut_at(fr, now[0])
+            if end > fr:
+                segs.append(np.asarray(x[fr:end], dtype=np.float32))
+                if ends is not None:
+                    ends.append(now[0])
+                cut_until, chain, prev_end, open_from = end, -1, end, end
     vad.flush()
     now[0] = len(x)
     take(SR // 2)

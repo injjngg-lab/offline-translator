@@ -2730,6 +2730,48 @@
      "unit": "s"
     }
    }
+  },
+  {
+   "round": "D-027L",
+   "date": "2026-12-23",
+   "source": "按真机条件回放同一段视频 300 秒（人声 −52 dBFS、回响、真机底噪，停顿判断 0.44 秒）：说话检测切出的一段有多长 = 准确版最晚等多久；before = 不设上限",
+   "commit": null,
+   "ref": "delivery-log D-027L",
+   "wavs": null,
+   "metrics": {
+    "replay_mid_seg_max_before": {
+     "value": 37.0,
+     "unit": "s"
+    },
+    "replay_mid_seg_max": {
+     "value": 11.8,
+     "unit": "s"
+    },
+    "replay_mid_seg_median_before": {
+     "value": 22.6,
+     "unit": "s"
+    },
+    "replay_mid_seg_median": {
+     "value": 10.2,
+     "unit": "s"
+    },
+    "replay_light_seg_max_before": {
+     "value": 66.0,
+     "unit": "s"
+    },
+    "replay_light_seg_max": {
+     "value": 11.6,
+     "unit": "s"
+    },
+    "replay_heavy_seg_max_before": {
+     "value": 26.1,
+     "unit": "s"
+    },
+    "replay_heavy_seg_max": {
+     "value": 11.8,
+     "unit": "s"
+    }
+   }
   }
  ]
 }
