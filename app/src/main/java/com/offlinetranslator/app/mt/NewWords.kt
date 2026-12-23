@@ -162,8 +162,8 @@ class NewWords private constructor(val version: Int, private val entries: List<E
          * 不加模型、不加时间（只是换几个字），没有新词的句子原样不动（与 prompts.MIX_FOR_VNX 一致）。
          */
         const val MIX_FOR_VNX = true
-        /** MiLMMT（中↔老挝）同样做法，等云端评测（mil_mix）出数再开（与 prompts.MIX_FOR_MIL 一致） */
-        const val MIX_FOR_MIL = false
+        /** MiLMMT（中↔老挝）同样做法：云端评测第 4 轮（每方向全量例句）新词翻对 7.9%→62.0%（中→老挝 4.9%→58.5%，老挝→中 19.9%→76.6%，chrF 21.3→33.4），耗时持平（与 prompts.MIX_FOR_MIL 一致） */
+        const val MIX_FOR_MIL = true
         /** 认得的词表格式；下载到的更高格式不用（老版本 App 不会读错新格式） */
         const val FORMAT = 1
         private val SPACED = setOf("en", "vi", "ms", "hi", "ar")
