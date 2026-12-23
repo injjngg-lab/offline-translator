@@ -292,10 +292,11 @@ class OnDeviceTest {
             assertTrue("译文为空：$from->$to", out.isNotBlank())
             assertTrue("译文应逐字显示", partials > 0)
             // D-010L：英→中、中→泰（普通对话）由 VoxNexus 小模型翻（CI 放好了 mt-vnx 包，模拟器上是不用 AVX 的通用版本）；
-            // D-022 起中→英退回混元（成人微调版把故宫等名胜翻坏）
+            // D-022 起中→英退回混元（成人微调版把故宫等名胜翻坏）；D-006E（用户 12-23“英中互译快速档普通句子默认小模型”）
+            // 中→英普通句回到原版小模型（专名先按词表换），三个方向普通句都由 VoxNexus 翻
             log("MT $from->$to 用的模型：${mt.lastModel}（VoxNexus 可用=${VnxBridge.available}）")
             val vnx = mt.lastModel?.let { it.contains("vnx", true) || it.contains("voxnexus", true) } == true
-            if (VnxBridge.available) assertEquals("$from->$to 是否由 VoxNexus 翻：${mt.lastModel}", from != Lang.ZH || to != Lang.EN, vnx)
+            if (VnxBridge.available) assertTrue("$from->$to 应由 VoxNexus 翻：${mt.lastModel}", vnx)
             // 12-22：普通句用原版快模型（成人口语微调版普通句会冒性话），文件名里没有 adult
             if (VnxBridge.available && vnx) assertFalse("$from->$to 普通句应由原版快模型翻：${mt.lastModel}", mt.lastModel!!.contains("adult", true))
         }
