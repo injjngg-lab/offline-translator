@@ -34,7 +34,11 @@ object GeminiApi {
         "HARM_CATEGORY_DANGEROUS_CONTENT",
     )
 
-    fun buildBody(system: String, text: String, temperature: Double = 0.3, maxTokens: Int = 1024): JSONObject {
+    /**
+     * [temperature] 为 null 时不传，用模型默认值（D-001M 核对 12-23）：谷歌 Gemini 3 开发者指南写明“所有 Gemini 3 模型强烈建议把温度留在默认 1.0，
+     * 调低可能出现循环重复或效果变差”，以前这里固定传 0.3。默认预设 gemini-3.5-flash-lite 属于 Gemini 3 系列，所以默认不传。
+     */
+    fun buildBody(system: String, text: String, temperature: Double? = null, maxTokens: Int = 1024): JSONObject {
         val safety = JSONArray()
         CATEGORIES.forEach { safety.put(JSONObject().put("category", it).put("threshold", "BLOCK_NONE")) }
         return JSONObject()
@@ -44,7 +48,7 @@ object GeminiApi {
                     JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", text)))
                 )
             )
-            .put("generationConfig", JSONObject().put("temperature", temperature).put("maxOutputTokens", maxTokens))
+            .put("generationConfig", JSONObject().put("maxOutputTokens", maxTokens).also { g -> temperature?.let { g.put("temperature", it) } })
             .put("safetySettings", safety)
     }
 

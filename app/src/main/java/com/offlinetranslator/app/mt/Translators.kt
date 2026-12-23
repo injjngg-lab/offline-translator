@@ -1064,8 +1064,16 @@ class OfflineTranslator(
                 NewWords.MIX_FOR_MIL -> NewWords.mixFor(text, from, to)
                 else -> text
             }
-            return "Translate this from ${from.englishName} to ${to.englishName}:\n${from.englishName}: ${SpokenNumbers.normalize(t, from)}\n${to.englishName}:"
+            val sn = milmmtName(from)
+            val tn = milmmtName(to)
+            return "Translate this from $sn to $tn:\n$sn: ${SpokenNumbers.normalize(t, from)}\n$tn:"
         }
+
+        /**
+         * MiLMMT 模型卡的语言名（“Please use the language name specified above”）：中文要写 “Chinese (Simplified)”，其余和英文名相同。
+         * D-001M：以前写 “Chinese”；本机老挝↔中 167 句，老挝→中成人合格 42.9→52.4%、普通 73.8→76.2%，中→老挝持平（±1 句）。
+         */
+        fun milmmtName(l: Lang): String = if (l == Lang.ZH) "Chinese (Simplified)" else l.englishName
 
         /**
          * 译文不能用：空的、和原文一样（没翻），或者只吐出对话模板记号/零宽字符（D-010L：MiLMMT-4B 中→老挝亲密句

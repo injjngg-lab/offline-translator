@@ -256,9 +256,30 @@ void TranslatorEngine::clear_all_slots() {
     draft_toks_.clear();
 }
 
+// 按模型自带的对话模板（GGUF 里的 jinja）把一句用户话包成提示词。
+// llama_chat_apply_template 不跑 jinja，只按模板里的关键词猜是哪一家的格式，有两处猜错（D-001M 核对，12-23）：
+//  1) 混元 Hy-MT3-1.8B（还有 Hy-MT2/1.5-1.8B）官方模板 = <bos><｜hy_User｜>{话}<｜hy_Assistant｜>，但模板里同时有
+//     hy_Assistant 和 hy_begin▁of▁sentence，llama.cpp b13002 把它认成 HunyuanVL（混元 OCR）格式，拼成
+//     <bos>{话}<｜hy_User｜>——用户标记跑到话后面、也没有“该助手回答了”的标记；
+//  2) 小米 MiLMMT-46 的模板是“原样输出内容”（模型卡：提示词直接喂、不加任何特殊记号），llama.cpp 认不出返回 -1，
+//     以前就退回 "hunyuan-dense"，把混元的 <｜hy_User｜> 当普通文字塞给 Gemma 模型（偶尔吐出 <｜hy_User｜> 空壳就是这么来的）。
+// 这两种自己按官方模板拼；其余（Hy-MT3-7B 的 <|startoftext|>…<|extra_0|> 等）llama.cpp 认得对，照旧。
+// legacy_template_=true 时完全按旧做法（只给 tests/host/mt_cli 做新旧对比用，App 不开）。
+static bool contains(const std::string &s, const char *x) { return s.find(x) != std::string::npos; }
+
 std::string TranslatorEngine::formatted_prompt(const std::string &user) const {
+    if (!legacy_template_ && !tmpl_.empty()) {
+        if (contains(tmpl_, "<｜hy_User｜>") && contains(tmpl_, "<｜hy_Assistant｜>") && contains(tmpl_, "<｜hy_begin▁of▁sentence｜>")
+            && contains(tmpl_, "hy_place▁holder▁no▁2")) {
+            return "<｜hy_begin▁of▁sentence｜><｜hy_User｜>" + user + "<｜hy_Assistant｜>";
+        }
+        if (tmpl_.find('<') == std::string::npos && (contains(tmpl_, "message.content") || contains(tmpl_, "message['content']"))
+            && !contains(tmpl_, "role")) {
+            return user;   // 模板只是原样输出内容（MiLMMT）：提示词直接喂
+        }
+    }
     llama_chat_message msg{"user", user.c_str()};
-    const char *names[] = {tmpl_.empty() ? nullptr : tmpl_.c_str(), "hunyuan-dense"};
+    const char *names[] = {tmpl_.empty() ? nullptr : tmpl_.c_str(), legacy_template_ ? "hunyuan-dense" : nullptr};
     for (const char *t : names) {
         if (t == nullptr) continue;
         std::vector<char> buf(user.size() * 2 + 256);
