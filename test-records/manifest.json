@@ -2947,8 +2947,8 @@
  "speech-e2e/hims-asr-detail.jsonl": {
   "file": null,
   "note": "太大没下载，见 release",
-  "size": 148053524,
-  "updated_at": "2026-12-22T20:47:06Z"
+  "size": 149442616,
+  "updated_at": "2026-12-23T03:25:00Z"
  },
  "speech-e2e/hims-asr-detail.jsonl@20261217T1444": {
   "file": "hims-asr-detail.jsonl.gz@20261217T1444",
@@ -3200,10 +3200,20 @@
   "size": 166982,
   "updated_at": "2026-12-22T20:47:08Z"
  },
+ "speech-e2e/hims-asr-r51209769198-report.md": {
+  "file": "hims-asr-r51209769198-report.md",
+  "size": 144601,
+  "updated_at": "2026-12-23T03:25:02Z"
+ },
+ "speech-e2e/hims-asr-r51209769198-summary.json": {
+  "file": "hims-asr-r51209769198-summary.json",
+  "size": 168184,
+  "updated_at": "2026-12-23T03:25:02Z"
+ },
  "speech-e2e/hims-asr-report.md": {
   "file": "hims-asr-report.md",
-  "size": 140579,
-  "updated_at": "2026-12-22T20:46:46Z"
+  "size": 144601,
+  "updated_at": "2026-12-23T03:24:56Z"
  },
  "speech-e2e/hims-asr-report.md@20261217T1444": {
   "file": "hims-asr-report.md@20261217T1444",
@@ -3289,10 +3299,16 @@
   "superseded": true,
   "updated_at": "2026-12-22T13:32:42Z"
  },
+ "speech-e2e/hims-asr-report.md@20261222T2046": {
+  "file": "hims-asr-report.md@20261222T2046",
+  "size": 140579,
+  "superseded": true,
+  "updated_at": "2026-12-22T20:46:46Z"
+ },
  "speech-e2e/hims-asr-summary.json": {
   "file": "hims-asr-summary.json",
-  "size": 166982,
-  "updated_at": "2026-12-22T20:46:46Z"
+  "size": 168184,
+  "updated_at": "2026-12-23T03:24:56Z"
  },
  "speech-e2e/hims-asr-summary.json@20261217T1444": {
   "file": "hims-asr-summary.json@20261217T1444",
@@ -3377,6 +3393,12 @@
   "size": 155768,
   "superseded": true,
   "updated_at": "2026-12-22T13:32:42Z"
+ },
+ "speech-e2e/hims-asr-summary.json@20261222T2046": {
+  "file": "hims-asr-summary.json@20261222T2046",
+  "size": 166982,
+  "superseded": true,
+  "updated_at": "2026-12-22T20:46:46Z"
  },
  "speech-e2e/lf-en-conv-stats.json": {
   "file": "lf-en-conv-stats.json",

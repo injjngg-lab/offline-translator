@@ -1095,44 +1095,6 @@
   }
  },
  "lo": {
-  "omni300-laoft": {
-   "daily": 5.98,
-   "daily_corpora": [
-    "lao_stt"
-   ],
-   "wer": 8.37,
-   "cer": 8.37,
-   "macro_wer": 7.91,
-   "rtf": 0.1301,
-   "size_mb": 366.0,
-   "load_s": 0.95,
-   "n": 380,
-   "per_corpus": {
-    "fleurs": {
-     "wer": 11.4,
-     "cer": 11.4
-    },
-    "lao_stt": {
-     "wer": 5.98,
-     "cer": 5.98
-    },
-    "lao_thesis": {
-     "wer": 7.76,
-     "cer": 7.76
-    },
-    "lao_thesis_dev": {
-     "wer": 6.49,
-     "cer": 6.49
-    }
-   },
-   "relaxed_wer": null,
-   "relaxed_per_corpus": null,
-   "empty": 0,
-   "del_rate": 2.9,
-   "ins_rate": 1.37,
-   "wrong_script": 0,
-   "wrong_script_detail": {}
-  },
   "omni300-laoft-qc": {
    "daily": 6.2,
    "daily_corpora": [
@@ -1244,6 +1206,53 @@
    "empty": 0,
    "del_rate": 13.7,
    "ins_rate": 1.45,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "omni300-laoft": {
+   "daily": 46.65,
+   "daily_corpora": [
+    "lao_stt",
+    "yodas3_lo"
+   ],
+   "wer": 21.53,
+   "cer": 21.53,
+   "macro_wer": 22.51,
+   "rtf": 0.1472,
+   "size_mb": 366.0,
+   "load_s": 1.07,
+   "n": 580,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 12.31,
+     "cer": 12.31
+    },
+    "lao_stt": {
+     "wer": 6.14,
+     "cer": 6.14
+    },
+    "lao_thesis": {
+     "wer": 7.86,
+     "cer": 7.86
+    },
+    "lao_thesis_dev": {
+     "wer": 6.93,
+     "cer": 6.93
+    },
+    "shunya_lo": {
+     "wer": 14.66,
+     "cer": 14.66
+    },
+    "yodas3_lo": {
+     "wer": 87.15,
+     "cer": 87.15
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 1,
+   "del_rate": 12.31,
+   "ins_rate": 2.97,
    "wrong_script": 0,
    "wrong_script_detail": {}
   },
@@ -1404,19 +1413,15 @@
   },
   "chanpaai-v2": {
    "error": "sherpa-onnx 2.0.4 加载失败：ModuleNotFoundError: No module named 'lao_asr'"
+  },
+  "fastconf-lao-ctc": {
+   "error": "模型没有下载/转换成功（看 fetch 日志）"
+  },
+  "fastconf-lao": {
+   "error": "模型没有下载/转换成功（看 fetch 日志）"
   }
  },
  "lo_conds": {
-  "omni300-laoft": {
-   "clean": 8.37,
-   "phone": 26.95,
-   "noisy": 42.97,
-   "noisy_20": 22.8,
-   "noisy_10": 35.7,
-   "noisy_5": 47.95,
-   "noisy_0": 66.51,
-   "rtf": 0.1306
-  },
   "omni300-laoft-qc": {
    "clean": 8.73,
    "phone": 26.99,
@@ -1446,6 +1451,16 @@
    "noisy_5": 50.59,
    "noisy_0": 70.3,
    "rtf": 0.3897
+  },
+  "omni300-laoft": {
+   "clean": 21.53,
+   "phone": 38.96,
+   "noisy": 51.22,
+   "noisy_20": 35.67,
+   "noisy_10": 42.09,
+   "noisy_5": 53.51,
+   "noisy_0": 74.65,
+   "rtf": 0.1491
   },
   "omni300": {
    "clean": 23.25,
@@ -8454,71 +8469,6 @@
   }
  },
  "th": {
-  "app2-th": {
-   "daily": 24.87,
-   "daily_corpora": [
-    "lotusdis",
-    "lotusdis_val",
-    "nexdata_th",
-    "tvspeech"
-   ],
-   "wer": 16.74,
-   "cer": 16.74,
-   "macro_wer": 27.7,
-   "rtf": 0.0159,
-   "size_mb": 176.0,
-   "load_s": 0.71,
-   "n": 1000,
-   "per_corpus": {
-    "fleurs": {
-     "wer": 9.58,
-     "cer": 9.58
-    },
-    "commonvoice": {
-     "wer": 5.23,
-     "cer": 5.23
-    },
-    "gowajee": {
-     "wer": 57.03,
-     "cer": 57.03
-    },
-    "isan": {
-     "wer": 7.1,
-     "cer": 7.1
-    },
-    "lotusdis": {
-     "wer": 34.84,
-     "cer": 34.84
-    },
-    "lotusdis_val": {
-     "wer": 25.14,
-     "cer": 25.14
-    },
-    "nexdata_th": {
-     "wer": 31.93,
-     "cer": 31.93
-    },
-    "porjai_korat": {
-     "wer": 10.2,
-     "cer": 10.2
-    },
-    "thai_elderly": {
-     "wer": 88.38,
-     "cer": 88.38
-    },
-    "tvspeech": {
-     "wer": 7.56,
-     "cer": 7.56
-    }
-   },
-   "relaxed_wer": null,
-   "relaxed_per_corpus": null,
-   "empty": 5,
-   "del_rate": 6.07,
-   "ins_rate": 3.72,
-   "wrong_script": 0,
-   "wrong_script_detail": {}
-  },
   "chaophraya-th": {
    "daily": 24.78,
    "daily_corpora": [
@@ -8711,6 +8661,71 @@
    "empty": 5,
    "del_rate": 7.1,
    "ins_rate": 3.56,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "app2-th": {
+   "daily": 25.42,
+   "daily_corpora": [
+    "lotusdis",
+    "lotusdis_val",
+    "nexdata_th",
+    "tvspeech"
+   ],
+   "wer": 17.56,
+   "cer": 17.56,
+   "macro_wer": 28.09,
+   "rtf": 0.0206,
+   "size_mb": 176.0,
+   "load_s": 0.73,
+   "n": 1000,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 9.51,
+     "cer": 9.51
+    },
+    "commonvoice": {
+     "wer": 5.2,
+     "cer": 5.2
+    },
+    "gowajee": {
+     "wer": 57.41,
+     "cer": 57.41
+    },
+    "isan": {
+     "wer": 7.49,
+     "cer": 7.49
+    },
+    "lotusdis": {
+     "wer": 35.09,
+     "cer": 35.09
+    },
+    "lotusdis_val": {
+     "wer": 25.24,
+     "cer": 25.24
+    },
+    "nexdata_th": {
+     "wer": 31.85,
+     "cer": 31.85
+    },
+    "porjai_korat": {
+     "wer": 11.25,
+     "cer": 11.25
+    },
+    "thai_elderly": {
+     "wer": 88.34,
+     "cer": 88.34
+    },
+    "tvspeech": {
+     "wer": 9.48,
+     "cer": 9.48
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 5,
+   "del_rate": 6.21,
+   "ins_rate": 4.45,
    "wrong_script": 0,
    "wrong_script_detail": {}
   },
@@ -9405,6 +9420,44 @@
    "wrong_script": 0,
    "wrong_script_detail": {}
   },
+  "typhoon-whisper-turbo": {
+   "daily": 42.42,
+   "daily_corpora": [
+    "lotusdis"
+   ],
+   "wer": 52.01,
+   "cer": 52.01,
+   "macro_wer": 44.49,
+   "rtf": 1.2832,
+   "size_mb": 1036.5,
+   "load_s": 6.99,
+   "n": 377,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 63.73,
+     "cer": 63.73
+    },
+    "commonvoice": {
+     "wer": 12.73,
+     "cer": 12.73
+    },
+    "gowajee": {
+     "wer": 59.09,
+     "cer": 59.09
+    },
+    "lotusdis": {
+     "wer": 42.42,
+     "cer": 42.42
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 1,
+   "del_rate": 7.02,
+   "ins_rate": 20.95,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
   "whisper-turbo-x": {
    "daily": 78.95,
    "daily_corpora": [
@@ -9457,16 +9510,6 @@
   }
  },
  "th_conds": {
-  "app2-th": {
-   "clean": 16.74,
-   "phone": 31.29,
-   "noisy": 38.71,
-   "noisy_20": 21.18,
-   "noisy_10": 32.41,
-   "noisy_5": 48.32,
-   "noisy_0": 54.21,
-   "rtf": 0.0158
-  },
   "chaophraya-th": {
    "clean": 17.15,
    "phone": 32.94,
@@ -9496,6 +9539,16 @@
    "noisy_5": 42.25,
    "noisy_0": 51.43,
    "rtf": 0.091
+  },
+  "app2-th": {
+   "clean": 17.56,
+   "phone": 34.14,
+   "noisy": 40.76,
+   "noisy_20": 24.21,
+   "noisy_10": 36.03,
+   "noisy_5": 48.87,
+   "noisy_0": 54.98,
+   "rtf": 0.0204
   },
   "openthai21-hw": {
    "clean": 18.93,
@@ -9606,6 +9659,16 @@
    "noisy_5": 76.03,
    "noisy_0": 77.62,
    "rtf": 0.3096
+  },
+  "typhoon-whisper-turbo": {
+   "clean": 52.01,
+   "phone": 83.2,
+   "noisy": 92.82,
+   "noisy_20": 62.75,
+   "noisy_10": 86.11,
+   "noisy_5": 98.96,
+   "noisy_0": 110.07,
+   "rtf": 1.2976
   },
   "whisper-turbo-x": {
    "clean": 86.63,

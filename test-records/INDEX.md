@@ -4,6 +4,11 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-23 03:25 | speech-e2e | [hims-asr-r51209769198-report.md](speech-e2e/hims-asr-r51209769198-report.md) | 报告 | 144 KB |
+| 2026-12-23 03:25 | speech-e2e | [hims-asr-r51209769198-summary.json](speech-e2e/hims-asr-r51209769198-summary.json) | 汇总 | 168 KB |
+| 2026-12-23 03:25 | speech-e2e | hims-asr-detail.jsonl（太大没下载，见 release） | 逐条结果 | 149442 KB |
+| 2026-12-23 03:24 | speech-e2e | [hims-asr-report.md](speech-e2e/hims-asr-report.md) | 报告 | 144 KB |
+| 2026-12-23 03:24 | speech-e2e | [hims-asr-summary.json](speech-e2e/hims-asr-summary.json) | 汇总 | 168 KB |
 | 2026-12-23 01:54 | live-draft（本机） | [live-timeline-run13-42a5064.txt.gz](live-draft/live-timeline-run13-42a5064.txt.gz) | 记录 | 45 KB |
 | 2026-12-23 01:54 | live-draft（本机） | [live-timeline-run14-52ec617.txt.gz](live-draft/live-timeline-run14-52ec617.txt.gz) | 记录 | 45 KB |
 | 2026-12-22 23:24 | live-draft（本机） | [live-timeline-run12-4b54519.txt.gz](live-draft/live-timeline-run12-4b54519.txt.gz) | 记录 | 25 KB |
@@ -18,9 +23,8 @@
 | 2026-12-22 21:18 | live-draft（本机） | [live-timeline-run11-dab6b29.txt.gz](live-draft/live-timeline-run11-dab6b29.txt.gz) | 记录 | 24 KB |
 | 2026-12-22 20:47 | speech-e2e | [hims-asr-r51083819251-report.md](speech-e2e/hims-asr-r51083819251-report.md) | 报告 | 140 KB |
 | 2026-12-22 20:47 | speech-e2e | [hims-asr-r51083819251-summary.json](speech-e2e/hims-asr-r51083819251-summary.json) | 汇总 | 166 KB |
-| 2026-12-22 20:47 | speech-e2e | hims-asr-detail.jsonl（太大没下载，见 release） | 逐条结果 | 148053 KB |
-| 2026-12-22 20:46 | speech-e2e | [hims-asr-report.md](speech-e2e/hims-asr-report.md) | 报告 | 140 KB |
-| 2026-12-22 20:46 | speech-e2e | [hims-asr-summary.json](speech-e2e/hims-asr-summary.json) | 汇总 | 166 KB |
+| 2026-12-22 20:46 | speech-e2e | [hims-asr-report.md@20261222T2046](speech-e2e/hims-asr-report.md@20261222T2046)（旧版本） | 报告 | 140 KB |
+| 2026-12-22 20:46 | speech-e2e | [hims-asr-summary.json@20261222T2046](speech-e2e/hims-asr-summary.json@20261222T2046)（旧版本） | 汇总 | 166 KB |
 | 2026-12-22 20:43 | speech-e2e | [qwen17-d001q-ctx2-report.md](speech-e2e/qwen17-d001q-ctx2-report.md) | 报告 | 1 KB |
 | 2026-12-22 20:43 | speech-e2e | [qwen17-d001q-ctx2-summary.json](speech-e2e/qwen17-d001q-ctx2-summary.json) | 汇总 | 0 KB |
 | 2026-12-22 20:34 | live-draft（本机） | [live-timeline-run10-ad7dd45.txt.gz](live-draft/live-timeline-run10-ad7dd45.txt.gz) | 记录 | 23 KB |
