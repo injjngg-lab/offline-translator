@@ -143,8 +143,7 @@ data class UiState(
 class ConversationController(context: Context, val settings: Settings, val models: ModelManager) {
     companion object {
         /** 声音太小的提示：信噪比低于多少、连着几段 */
-        private const val QUIET_SNR_DB = 10.0
-        private const val QUIET_SEGS = 3
+        private const val QUIET_SEGS = 2
         /** 念过的译文记多久（J1 回声文字过滤用） */
         const val SPOKEN_KEEP_NS = 20_000_000_000L
 
@@ -658,7 +657,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 hold = null
                 val prev = _state.value.messages.firstOrNull { it.id == h.msgId }
                 val turn = turns[h.msgId]
-                if (prev != null && prev.status == MsgStatus.DONE && turn != null && turn.from == from &&
+                if (prev != null && prev.status == MsgStatus.DONE && turn != null && turn.from == from && !turn.full &&
                     SpeechHold.canMerge(h.side == side && h.from == from, unclear, h.gen == speakGeneration)
                 ) {
                     Merge(h.msgId, turn, ArrayList(h.committed), ArrayList(h.chunks), h.pending)
@@ -935,7 +934,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         val hint = if (side == null) autoHint() else null
         // 压着的上一句还能并（同一方/自动模式）：提前把整轮的录音拼好，识别完这一段接着识别整轮（D-015）
         val pending = synchronized(holdLock) {
-            hold?.let { h -> turns[h.msgId]?.takeIf { side == null || h.side == side }?.let { t -> Triple(t, t.openCount, t.peekWindow(samples)) } }
+            hold?.let { h -> turns[h.msgId]?.takeIf { (side == null || h.side == side) && !it.full }?.let { t -> Triple(t, t.openCount, t.peekWindow(samples)) } }
         }
         val job = scope.async(Dispatchers.Default, start = CoroutineStart.LAZY) {
             if (side != null) {
@@ -2025,6 +2024,8 @@ class ConversationController(context: Context, val settings: Settings, val model
                             recognizer.recognize(lang, window)
                         }
                         earlyUsed = pre != null
+                        // D-031L：重识别把前面已经显示的几段改差了（变短、数字变了、否定词没了）就留旧的
+                        windowText = synchronized(holdLock) { m.turn.steady(windowText!!) }
                         known to windowText!!
                     } else {
                         val pre = e?.awaitOrNull()?.second?.takeIf { it.isNotEmpty() }
@@ -2378,14 +2379,15 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /**
      * 声音太小的提示（D-029L，真机 12-23：外放视频录到的人声约 −57 dBFS，放大顶到上限信噪比也只有 9 dB，漏听、听错都从这来）：
-     * 放大已经顶到上限、这段信噪比又低，连着 [QUIET_SEGS] 段都这样就提示一次；每次开始收音最多提示一次。
+     * 放大已经顶到上限，连着 [QUIET_SEGS] 段都这样就提示一次；每次开始收音最多提示一次。
      */
     private var quietSegs = 0
     private var quietHinted = false
     private fun quietHint(seg: Segment) {
         val boost = capture?.inputBoost ?: return
-        val snr = AudioSnr.estimate(seg.samples) ?: return
-        quietSegs = if (boost >= com.offlinetranslator.app.audio.AutoGain.MAX - 0.5f && snr < QUIET_SNR_DB) quietSegs + 1 else 0
+        // D-031L：只看放大倍数顶没顶到上限，不再要求“估出的信噪比低于 10”——停顿不放大的录音上信噪比会虚高 20 dB，
+        // 真机第二次测试倍数全程顶格，却到 13 分半才凑齐三段，那时已经漏了三成多
+        quietSegs = if (boost >= com.offlinetranslator.app.audio.AutoGain.MAX - 0.5f) quietSegs + 1 else 0
         if (quietSegs >= QUIET_SEGS && !quietHinted) {
             quietHinted = true
             notice(tr("声音太小，容易漏听、听错：请把手机靠近声音，或把音量调大"))
