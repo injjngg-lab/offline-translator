@@ -1,0 +1,104 @@
+name: 谷歌云临时机器（通用）
+# 在用户谷歌云开一台临时竞价机器，把仓库（指定 ref）传上去，后台跑一个脚本，取回结果目录，最后一律删机器。
+# 别的工作流用 uses: ./.github/workflows/gcp-run.yml 调用（secrets: inherit），也能在 Actions 页手动点。
+# 规矩（用户 12-23）：只用免费赠金；花到赠金 60% 断路器自动删光所有机器（tools/gcp/setup_gcp.sh），这里开机前再查一次。
+on:
+  workflow_call:
+    inputs:
+      script:   { type: string, required: true, description: '仓库里要在机器上跑的脚本（相对路径）' }
+      results:  { type: string, default: 'results', description: '脚本产出的结果目录（相对仓库根），取回后作为产物上传' }
+      artifact: { type: string, default: 'gcp-results' }
+      machines: { type: string, default: 't2d-standard-32 n2d-standard-32 c2d-standard-32 n2d-standard-16' }
+      nested:   { type: boolean, default: false, description: '要跑安卓模拟器时开嵌套虚拟化（只能 Intel 机型）' }
+      max_hours: { type: string, default: '4' }
+      disk_gb:  { type: string, default: '60' }
+      ref:      { type: string, default: '' }
+      env:      { type: string, default: '', description: '额外传给脚本的环境变量，空格分隔 K=V' }
+  workflow_dispatch:
+    inputs:
+      script:   { required: true, description: '仓库里要在机器上跑的脚本（相对路径）' }
+      results:  { default: 'results' }
+      artifact: { default: 'gcp-results' }
+      machines: { default: 't2d-standard-32 n2d-standard-32 c2d-standard-32 n2d-standard-16' }
+      nested:   { type: boolean, default: false }
+      max_hours: { default: '4' }
+      disk_gb:  { default: '60' }
+      ref:      { default: '' }
+      env:      { default: '' }
+permissions: { contents: read, id-token: write }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      VM: gh-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ inputs.ref }}' }
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: 花费开关（断路器跳了或花费接近上限就不开机）
+        run: |
+          gcloud config set project "${{ secrets.GCP_PROJECT }}" >/dev/null 2>&1
+          md=$(gcloud compute project-info describe --format=json | python3 -c "import sys,json;print(json.dumps({i['key']:i.get('value','') for i in json.load(sys.stdin).get('commonInstanceMetadata',{}).get('items',[])}))")
+          python3 - "$md" <<'PY'
+          import json,sys
+          m=json.loads(sys.argv[1]); spend=float(m.get('gh-spend') or 0); cap=float(m.get('gh-spend-cap') or 0)
+          print(f"已花（原价，未扣赠金）{spend:.2f} / 上限 {cap:.2f}")
+          if m.get('gh-spend-ok')!='1' or cap<=0 or spend>=cap*0.9: sys.exit("花费开关关着或接近上限，不开机")
+          PY
+      - name: 开机
+        run: |
+          ssh-keygen -q -t ed25519 -N '' -f key
+          extra=""; [ "${{ inputs.nested }}" = "true" ] && extra="--enable-nested-virtualization --min-cpu-platform=automatic"
+          ok=""
+          for mt in ${{ inputs.machines }}; do
+            for z in us-central1-a us-central1-b us-central1-c us-central1-f us-west1-a us-west1-b us-east1-b us-east1-c us-west4-a us-east4-a; do
+              if gcloud compute instances create "$VM" --zone=$z --machine-type=$mt $extra \
+                   --provisioning-model=SPOT --instance-termination-action=DELETE --max-run-duration=${{ inputs.max_hours }}h \
+                   --no-service-account --no-scopes --tags=gh-runner \
+                   --image-family=ubuntu-2404-lts-amd64 --image-project=ubuntu-os-cloud --boot-disk-size=${{ inputs.disk_gb }}GB --boot-disk-type=pd-balanced \
+                   --metadata=enable-oslogin=FALSE,ssh-keys="gh:$(cat key.pub)" --quiet > /dev/null 2> err.txt; then
+                ok=1; echo "ZONE=$z" >> $GITHUB_ENV; echo "MT=$mt" >> $GITHUB_ENV; echo "开机：$mt @ $z"; break 2
+              fi
+              echo "$mt @ $z 不行：$(grep -m1 -oE 'QUOTA[A-Z_]*|ZONE_RESOURCE[A-Z_]*|exceeded|not available|not supported|Invalid[^.]*' err.txt | head -1)"
+            done
+          done
+          [ -n "$ok" ] || { echo "所有机型/区域都开不了"; exit 1; }
+      - name: 等机器能登录
+        run: |
+          IP=$(gcloud compute instances describe "$VM" --zone=$ZONE --format='value(networkInterfaces[0].accessConfigs[0].natIP)')
+          echo "IP=$IP" >> $GITHUB_ENV
+          for i in $(seq 60); do ssh -i key -o StrictHostKeyChecking=no -o ConnectTimeout=5 gh@$IP true 2>/dev/null && break; sleep 5; done
+      - name: 在机器上跑
+        env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
+        run: |
+          t0=$(date +%s)
+          SSH="ssh -i key -o StrictHostKeyChecking=no -o ServerAliveInterval=15 -o ConnectTimeout=10 gh@$IP"
+          git ls-files -z | tar --null -T - -czf - | $SSH 'mkdir -p w && tar xzf - -C w'
+          # 后台跑，断线不影响；HF_TOKEN 只经标准输入进机器，存成仅本人可读的文件，机器用完即删
+          echo "$HF_TOKEN" | $SSH 'read -r T; echo "$T" > ~/.hf; chmod 600 ~/.hf'
+          $SSH "cd w && nohup bash -c 'export HF_TOKEN=\$(cat ~/.hf) NEEDRESTART_MODE=l ${{ inputs.env }}; bash ${{ inputs.script }}; echo \$? > ~/done' > ~/run.log 2>&1 < /dev/null &"
+          while :; do
+            sleep 30
+            if ! gcloud compute instances describe "$VM" --zone=$ZONE --format='value(status)' 2>/dev/null | grep -q RUNNING; then echo "机器没了（竞价被回收或到最长时限）"; exit 1; fi
+            st=$($SSH '[ -f ~/done ] && echo DONE:$(cat ~/done); tail -1 ~/run.log | cut -c1-200' 2>/dev/null) || { echo "（这次没连上，继续等）"; continue; }
+            echo "[$(date +%H:%M:%S)] $(echo "$st" | tail -1)"
+            code=$(echo "$st" | sed -n 's/^DONE://p'); [ -n "$code" ] && break
+          done
+          $SSH 'cat ~/run.log' > run.log; tail -80 run.log
+          mkdir -p gcp-out; $SSH "cd w && [ -d '${{ inputs.results }}' ] && tar czf - -C '${{ inputs.results }}' ." | tar xzf - -C gcp-out || true
+          cp run.log gcp-out/
+          echo "机器 $MT，整段 $(( $(date +%s) - t0 )) 秒，脚本退出码 $code" | tee gcp-out/gcp-timing.txt
+          [ "$code" = 0 ]
+      - name: 删机器（无论成败）
+        if: always()
+        run: |
+          [ -n "${ZONE:-}" ] && gcloud compute instances delete "$VM" --zone=$ZONE --quiet || true
+          left=$(gcloud compute instances list --filter="name=$VM" --format='value(name)'); [ -z "$left" ] && echo "已删" || { echo "还在：$left"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: '${{ inputs.artifact }}', path: gcp-out, if-no-files-found: ignore }
