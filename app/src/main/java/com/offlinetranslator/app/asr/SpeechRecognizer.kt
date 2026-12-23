@@ -43,11 +43,16 @@ class SpeechRecognizer(
     /** 英语标准档识别选法（设置里的开关，ConversationController 接上；默认自动按噪声切） */
     var enAsrMode: () -> ModelCatalog.EnAsrMode = { ModelCatalog.EnAsrMode.AUTO }
 
-    /** 话筒自动放大倍数（AudioCapture.inputBoost：记着的倍数、停顿里不掉回 1；ConversationController 接上）：D-007E 放大超过 4 倍的录音英语一律用抗噪模型 */
+    /** 话筒自动放大倍数（AudioCapture.inputBoost：记着的倍数、停顿里不掉回 1；ConversationController 接上）：D-009E 放大 ≥8 倍的录音英语一律用抗噪模型 */
     var inputGain: () -> Float = { 1f }
 
-    /** D-007E：英语标准档自动选模型的迟滞状态（吵过之后连续 3 段安静才换回快模型） */
+    /** 放大前、人声频段的信噪比（AudioCapture.segmentSnrRaw，还量不出时 NaN；ConversationController 接上）：D-009E 英语选模型看它 */
+    var inputSnrRaw: () -> Float = { Float.NaN }
+
+    /** D-009E：英语标准档自动选模型（记着上一段的结果给草稿用） */
     private val enRoute = ModelCatalog.EnFastRoute()
+
+    private fun rawSnr(): Double? = inputSnrRaw().takeIf { !it.isNaN() }?.toDouble()
 
     private val cache = HashMap<String, OfflineRecognizer>()
 
@@ -172,13 +177,13 @@ class SpeechRecognizer(
      * 草稿那份识别器最多留两种模型（一场对话就两种语言）：换到第三种就把之前的都放掉再加载。
      * 不放的话换几次语言内存一直涨（云端模拟器 6 GB 内存，英→中→日 第三种加载时 App 涨到 4.3 GB 被系统杀掉）。调用方拿着 draftLock。
      */
-    /** 英语标准档草稿该不该换 Cohere Nano：自动模式下放大超过 [ModelCatalog.EnFastRoute.GAIN_MAX] 倍，或上一段正式识别走的是抗噪模型 */
+    /** 英语标准档草稿该不该换 Cohere Nano：自动模式下按同一规则现在就算吵（[ModelCatalog.EnFastRoute.decide]），或上一段正式识别走的是抗噪模型 */
     private fun noisyEnDraftPack(lang: Lang, samples: FloatArray): ModelPack? {
         if (lang != Lang.EN || tier() != QualityTier.STANDARD || enAsrMode() != ModelCatalog.EnAsrMode.AUTO) return null
         val nano = ModelCatalog.ASR_EN_COHERE_NANO
         if (!models.isInstalled(nano)) return null
-        val noisy = synchronized(enRoute) { !enRoute.lastFast } ||
-            (inputGain() > ModelCatalog.EnFastRoute.GAIN_MAX && ModelCatalog.EnFastRoute.boosted(inputGain().toDouble(), AudioSnr.estimate(samples)))
+        val noisy = !enRoute.lastFast ||
+            !ModelCatalog.EnFastRoute.decide(rawSnr(), inputGain().toDouble(), AudioSnr.estimate(samples))
         return if (noisy) nano else null
     }
 
@@ -238,8 +243,8 @@ class SpeechRecognizer(
         if (!models.isInstalled(noisy)) return pack
         val mode = enAsrMode()
         if (mode != ModelCatalog.EnAsrMode.AUTO) return if (ModelCatalog.useEnFast(mode, null)) pack else noisy
-        // D-007E（真机诊断 4e3b1e7）：放大超过 4 倍算吵；吵过之后连续 3 段安静才换回快模型
-        val fast = synchronized(enRoute) { enRoute.useFast(AudioSnr.estimate(orig), inputGain().toDouble()) }
+        // D-009E（真机诊断 4e3b1e7）：看放大前的信噪比 + 放大 ≥8 倍算吵，不再有迟滞
+        val fast = enRoute.useFast(rawSnr(), inputGain().toDouble(), AudioSnr.estimate(orig))
         return if (fast) pack else noisy
     }
 

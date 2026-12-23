@@ -372,36 +372,39 @@ object ModelCatalog {
 
     /** 英语标准档这段录音用不用 VoxNexus（false = 用 SenseVoice） */
     /**
-     * D-007E（真机诊断 4e3b1e7：AutoGain 停顿时不放大，信噪比估高到 27–32 dB，11 段共 54 秒被送给快模型、每秒只出 0.9 个词，抗噪模型 3.1 个）：
-     * 英语标准档自动模式在 [EN_FAST_MIN_SNR_DB] 门槛之外再加两条——放大超过 [GAIN_MAX] 倍一律算吵；吵过之后要连续 [QUIET_RUN] 段都安静才换回快模型。
-     * 和 tests/speech_e2e/app_chain.EnFastRoute 一致（AsrPostMirrorTest.enFastRoute 核对）。
+     * 英语标准档自动模式每段选快模型还是抗噪模型（D-009E，取代 D-007E 的“放大 >4 倍 + 连续 3 段安静才换回”）。
+     * 真机 4e3b1e7：放大后的录音停顿处没放大，拿它估信噪比虚高 20 dB，11 段吵的被送给快模型。现在：
+     * 1. 看放大前、人声频段的信噪比（AudioCapture.segmentSnrRaw）：≥ [RAW_MIN_SNR_DB] 才用快模型；
+     * 2. 放大 ≥ [GAIN_NOISY] 倍（录音整体很小声）一律用抗噪模型；
+     * 3. 放大前信噪比 ≥ [DIGITAL_SILENCE_DB]（段间是数字静音，真麦克风不会这么干净）不算吵；
+     * 4. 放大前信噪比还量不出（刚开麦不到 1 秒）时退回按整段录音估的信噪比（EN_FAST_MIN_SNR_DB）。
+     * 不再有迟滞（挡不住连着几段假高，诊断线查过）。和 app_chain.EnFastRoute 一致（AsrPostMirrorTest.enFastRoute 核对）。
      */
     class EnFastRoute {
-        private var fast = true   // 刚开始按安静算（第一段照旧只看门槛）
-        private var quiet = 0
+        @Volatile private var fast = true
 
         /** 上一次判断的结果（草稿识别跟着正式识别走：正式在用抗噪模型时草稿也换） */
         val lastFast: Boolean get() = fast
 
-        fun useFast(snr: Double?, gain: Double = 1.0, th: Double = EN_FAST_MIN_SNR_DB): Boolean {
-            val q = snr != null && snr >= th && !boosted(gain, snr)
-            if (!q) {
-                fast = false; quiet = 0
-                return false
-            }
-            quiet++
-            if (!fast && quiet >= QUIET_RUN) fast = true
-            return fast
-        }
+        fun useFast(raw: Double?, gain: Double, snr: Double?): Boolean = decide(raw, gain, snr).also { fast = it }
 
         companion object {
-            const val GAIN_MAX = 4.0
-            const val QUIET_RUN = 3
-            /** 信噪比到这么高（段间几乎没有底噪，如数字静音）放大再多也不算吵：真机小声外放估出来是 27–32 dB，真麦克风底噪很少超过 45 dB */
-            const val GAIN_SNR_MAX = 45.0
+            /**
+             * 放大前信噪比门槛（D-009E 整链路 d009e-raw 扫出来：36 dB 时真人五种条件识别错误率都不比旧规则差，
+             * 场景近讲 18.4→16.8；走抗噪模型的录音时长 干净 6% / 外放 79% / 嘈杂 86%，和旧规则 8/87/91% 相当）
+             */
+            const val RAW_MIN_SNR_DB = 36.0
+            /** 放大到这么多倍说明录音整体很小声，一律抗噪模型（诊断线定法） */
+            const val GAIN_NOISY = 8.0
+            /** 段间几乎没有底噪（数字静音，如测试录音），放大再多也不算吵：真机干净录音放大前 90% 在 49 dB 以下 */
+            const val DIGITAL_SILENCE_DB = 60.0
 
-            /** 放大超过 [GAIN_MAX] 倍、而且底噪不是近乎没有 → 按吵算 */
-            fun boosted(gain: Double, snr: Double?): Boolean = gain > GAIN_MAX && (snr == null || snr < GAIN_SNR_MAX)
+            fun decide(raw: Double?, gain: Double, snr: Double?, th: Double = EN_FAST_MIN_SNR_DB): Boolean = when {
+                raw != null && raw >= DIGITAL_SILENCE_DB -> true
+                gain >= GAIN_NOISY -> false
+                raw != null -> raw >= RAW_MIN_SNR_DB
+                else -> snr != null && snr >= th
+            }
         }
     }
 

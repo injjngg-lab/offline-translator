@@ -393,31 +393,30 @@ def voiced_ratio(x, frame=512, hop=256, lo_lag=40, hi_lag=200, rel_db=25.0, thr=
 
 
 class EnFastRoute:
-    """D-007E（真机诊断 4e3b1e7：AutoGain 停顿时不放大，信噪比估高到 27–32 dB，11 段被送给快模型、每秒只出 0.9 个词）：
-    英语标准档自动模式“安静用快模型”再加两条：放大超过 GAIN_MAX 倍一律算吵；吵过之后要连续 QUIET_RUN 段都安静才换回快模型。
-    和 App ModelCatalog.EnFastRoute 一致（AsrPostMirrorTest.enFastRoute 核对）。整链路评测每条录音单独一段，新建一个就等于只看门槛。"""
-    GAIN_MAX = 4.0
-    QUIET_RUN = 3
-    # 信噪比到这么高（段间几乎没有底噪，如数字静音）放大再多也不算吵：真机小声外放估出来 27–32 dB
-    GAIN_SNR_MAX = 45.0
+    """D-009E（取代 D-007E 的放大 >4 倍 + 迟滞）：英语标准档自动模式每段选模型。放大前人声频段信噪比（AudioCapture.segmentSnrRaw，
+    这里是 gain_at 的 snr_db）≥ RAW_MIN_SNR_DB 才用快模型；放大 ≥ GAIN_NOISY 倍一律抗噪；放大前信噪比 ≥ DIGITAL_SILENCE_DB
+    （数字静音）不算吵；量不出时退回整段估的信噪比 ≥ EN_FAST_MIN_SNR_DB。没有迟滞。
+    和 App ModelCatalog.EnFastRoute 一致（AsrPostMirrorTest.enFastRoute 核对）。"""
+    RAW_MIN_SNR_DB = 36.0
+    GAIN_NOISY = 8.0
+    DIGITAL_SILENCE_DB = 60.0
 
     @classmethod
-    def boosted(cls, gain, snr):
-        return gain > cls.GAIN_MAX and (snr is None or snr < cls.GAIN_SNR_MAX)
+    def decide(cls, raw, gain, snr, th=None):
+        th = EN_FAST_MIN_SNR_DB if th is None else th
+        if raw is not None and raw >= cls.DIGITAL_SILENCE_DB:
+            return True
+        if gain >= cls.GAIN_NOISY:
+            return False
+        if raw is not None:
+            return raw >= cls.RAW_MIN_SNR_DB
+        return snr is not None and snr >= th
 
     def __init__(self):
-        self.fast = True      # 刚开始按安静算（第一段照旧只看门槛）
-        self.quiet = 0
+        self.fast = True
 
-    def use_fast(self, snr, gain=1.0, th=None):
-        th = EN_FAST_MIN_SNR_DB if th is None else th
-        quiet = snr is not None and snr >= th and not self.boosted(gain, snr)
-        if not quiet:
-            self.fast, self.quiet = False, 0
-            return False
-        self.quiet += 1
-        if not self.fast and self.quiet >= self.QUIET_RUN:
-            self.fast = True
+    def use_fast(self, raw, gain, snr):
+        self.fast = self.decide(raw, gain, snr)
         return self.fast
 
 
