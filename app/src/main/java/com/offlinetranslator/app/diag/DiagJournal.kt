@@ -15,7 +15,7 @@ import java.nio.ByteOrder
 object DiagJournal {
     const val DIR = "diag"
     const val AUDIO_DIR = "diag-audio"
-    const val MAX_LINES = 3000
+    const val MAX_LINES = 12000
     const val MAX_CLIPS = 30
     /** 一段录音最多留多少秒（更长的只留最后这么多） */
     const val MAX_CLIP_SEC = 30

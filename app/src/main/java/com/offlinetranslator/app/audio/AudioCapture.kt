@@ -28,6 +28,9 @@ import kotlin.math.sqrt
  * 所以同一时刻只有一个收音循环在使用说话检测器（VAD）；VAD 原生对象也在后台创建和释放。
  */
 class AudioCapture(private val vadModelPath: String) {
+    /** 收音诊断（只读记录，见 [CaptureDiag]） */
+    val diag = CaptureDiag()
+
     companion object {
         const val SAMPLE_RATE = 16000
         private const val WINDOW = 512
@@ -83,6 +86,8 @@ class AudioCapture(private val vadModelPath: String) {
         @Volatile var LONG_TURN_CUT = true
         /** 连着说太久先切开的总开关（见 [ForceCut]；整机测试对比用） */
         @Volatile var FORCE_CUT = true
+        /** 长段先切的起点回补到正式那路认定的开头（D-032L；整机测试对比用） */
+        @Volatile var EARLY_BACKFILL = true
         /** 没开提前识别时，长段先切用的短停顿（秒），和提前识别默认的一样 */
         const val LONG_TURN_PAUSE_SECONDS = 0.5f
 
@@ -154,6 +159,11 @@ class AudioCapture(private val vadModelPath: String) {
     /** 刚交出的这一段是停了多久（秒）切出来的：长段先切用短停顿，说完用正式停顿（耗时行显示）。在 onSegment 之前设好 */
     @Volatile var segmentPause = 0f
         private set
+    /**
+     * 交出这一段时，放大前、人声频段（300–3400 Hz）里“说话那么响”比“底噪”高多少 dB（最近 8 秒，见 [AutoGain.snrDb]）；还量不出时是 NaN。
+     * 放大后的录音停顿处没放大，拿它估信噪比会虚高 20 dB（真机 4e3b1e7 因此把 11 段送给了不抗噪的小模型），选模型、提示都该看这个。
+     */
+    val segmentSnrRaw: Float get() = autoGain.snrDb
 
     /** 正在停止收音、交出最后半句（不是停顿切出来的）：上层据此在耗时行里写“按键结束”而不是“停顿判断” */
     @Volatile var flushing = false
@@ -347,6 +357,7 @@ class AudioCapture(private val vadModelPath: String) {
                 onError(tr("麦克风正被其他应用占用，请关闭其他录音或通话后再试"))
                 return
             }
+            diag.begin()
             while (isActive) {
                 val n = record?.read(buf, 0, WINDOW) ?: feed!!(buf, WINDOW)
                 if (n == 0) continue
@@ -355,6 +366,7 @@ class AudioCapture(private val vadModelPath: String) {
                     break
                 }
                 if (paused) {
+                    diag.paused(buf, n)
                     if (speaking) {
                         // 暂停时正听到一半：这半句会被丢掉，先告诉上层“没人在说了”，状态不会卡住
                         speaking = false
@@ -375,6 +387,7 @@ class AudioCapture(private val vadModelPath: String) {
                     history?.reset()
                     force?.reset()
                     early.reset()
+                    diag.rebase()
                     cutUntil = -1L
                     wasPaused = false
                     speaking = false
@@ -396,6 +409,8 @@ class AudioCapture(private val vadModelPath: String) {
                 for (i in 0 until n) sum += floats[i] * floats[i]
                 onLevel(sqrt(sum / n).toFloat())
                 // 太小声的录音先放大（音量条仍按原始音量画）：说话检测、往前补的录音、草稿、交出去识别的段都用放大后的
+                // 放大前（也在去低频之前）的音量和原始录音
+                diag.raw(floats, n)
                 if (LOW_CUT) lowCut.push(floats, n)
                 autoGain.push(floats, n)
                 val chunk = if (n == WINDOW) floats else floats.copyOf(n)
@@ -406,6 +421,7 @@ class AudioCapture(private val vadModelPath: String) {
                 history?.feed(floats, n)
                 force?.feed(floats, n)
                 val detected = v.isSpeechDetected()
+                diag.window(n, autoGain.gain, detected, ev?.isSpeechDetected())
                 if (detected && !speaking) {
                     speechSinceEarly = true
                     preRoll.onSpeechStart()
@@ -427,11 +443,11 @@ class AudioCapture(private val vadModelPath: String) {
                     val rest = afterCut(front.start.toLong(), seg, maxOf(cutUntil, lastEnd))
                     if (rest !== seg) {
                         // 前半已经按长段先切出去了：只交剩下的（不再往前补，前面那段已经交过）
-                        if (rest != null && rest.size > SAMPLE_RATE / 4) onSegment(rest)
+                        if (rest != null && rest.size > SAMPLE_RATE / 4) { diag.cut("rest", front.start.toLong() + seg.size - rest.size, rest.size); onSegment(rest) }
                     } else {
                         // 往前补一小段：说话检测常常晚半拍，不补会丢开头的词
                         val full = preRoll.extend(front.start, seg, PRE_ROLL_MIN_SEGMENT)
-                        if (seg.size > SAMPLE_RATE / 4) onSegment(full)
+                        if (seg.size > SAMPLE_RATE / 4) { diag.cut(if (detected) "hard" else "pause", front.start.toLong() + seg.size - full.size, full.size); onSegment(full) }
                     }
                     if (!detected) cutUntil = -1L
                     draftFrom = front.start.toLong() + seg.size
@@ -452,11 +468,13 @@ class AudioCapture(private val vadModelPath: String) {
                         val from0 = preRoll.fromFor(head, (start + len - head).toInt(), PRE_ROLL_MIN_SEGMENT)
                         // 起点不许早于“已交出到哪”（D-030L，真机 4e3b1e7：正式那路交完把 cutUntil 清掉后，这一路把 12 秒必切
                         // 已经交过的 25 秒整段又交了一遍，10 次共 125 秒重复识别、重复上屏）
-                        val from = maxOf(cutUntil, from0, lastEnd)
+                        // 起点也不晚于正式那路认定的这段话的开头（D-032L）：小声时正式那路用低门槛、这一路还是 0.5，它认定的开口更晚，
+                        // 直接从它的起点交会把两者之间的话跳过去（真机 4e3b1e7 后半场至少 22 处共 35 秒就是这么丢的）
+                        val from = maxOf(cutUntil, if (EARLY_BACKFILL) minOf(from0, draftFrom) else from0, lastEnd)
                         if (end - from <= SAMPLE_RATE / 4) continue
                         if (LONG_TURN_CUT && end - from >= (SAMPLE_RATE * longCutSeconds).toLong()) {
                             // 长段：这一停就正式交出一段（D-007H），正式那路之后切出的整段会去掉这部分
-                            history.slice(from, end)?.let { speechSinceEarly = true; cutUntil = end; lastEnd = end; segmentPause = cutSilence; runCatching { onSegment(it) } }
+                            history.slice(from, end)?.let { speechSinceEarly = true; cutUntil = end; lastEnd = end; segmentPause = cutSilence; diag.cut("long", from, it.size); runCatching { onSegment(it) } }
                             draftFrom = end
                             sinceDraft = 0
                             early.reset()
@@ -475,17 +493,19 @@ class AudioCapture(private val vadModelPath: String) {
                             draftFrom = end
                             sinceDraft = 0
                             early.reset()
+                            diag.cut("force", from, it.size)
                             runCatching { onSegment(it) }
                         }
                     }
                 }
-                if (onDraft != null && history != null && detected && (ev == null || ev.isSpeechDetected())) {
+                // 小声那一路在用时不看提前那路（它门槛 0.5，小声时常常认为没人说话，真机上约三成草稿节拍因此没打，D-032L）
+                if (onDraft != null && history != null && detected && (ev == null || v === quiet || ev.isSpeechDetected())) {
                     sinceDraft += n
                     if (sinceDraft >= DRAFT_STEP_SAMPLES) {
                         sinceDraft = 0
-                        history.slice(draftFrom, history.fed)?.let { runCatching { onDraft(it) } }
+                        history.slice(draftFrom, history.fed)?.let { diag.draft(true); runCatching { onDraft(it) } }
                     }
-                }
+                } else if (onDraft != null && detected) diag.draft(false)
                 // 放在 onSegment 之后：上层先拿到这句话，再知道“说完了”
                 if (ended) onSpeechEnd()
                 if (quiet != null) {
@@ -519,10 +539,14 @@ class AudioCapture(private val vadModelPath: String) {
                     val rest = afterCut(front.start.toLong(), seg, maxOf(cutUntil, lastEnd))
                     val full = if (rest !== seg) rest else preRoll.extend(front.start, seg, PRE_ROLL_MIN_SEGMENT)
                     // 和平时切段一样只丢 0.25 秒以下的：按住说话松手立即停（D-004H），最后一句短话（“好的”“Yes”）不能丢
-                    if (full != null && (if (rest !== seg) full.size else seg.size) > SAMPLE_RATE / 4) onSegment(full)
+                    if (full != null && (if (rest !== seg) full.size else seg.size) > SAMPLE_RATE / 4) {
+                        diag.cut("stop", front.start.toLong() + seg.size - full.size, full.size)
+                        onSegment(full)
+                    }
                 }
                 v.reset()
             }
+            diag.end()
             if (speaking) runCatching { onSpeechEnd() }
             runCatching { onLevel(0f) }
         }

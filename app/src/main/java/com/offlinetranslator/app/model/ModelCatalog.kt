@@ -213,7 +213,7 @@ object ModelCatalog {
      */
     private const val HF_COHERE2 = "https://huggingface.co/sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8/resolve/main/"
     val ASR_AR_COHERE = ModelPack(
-        "asr-ar-cohere2", trKey("语音识别：阿拉伯语（Cohere Transcribe 2.0）"), 2150,
+        "asr-ar-cohere2", trKey("语音识别：英语 / 韩语 · 吵时和高质量档（Cohere Transcribe 2.0）"), 2150,
         listOf("encoder.onnx", "encoder.onnx.data", "decoder.onnx", "decoder.onnx.data", "tokens.txt")
             .map { RemoteFile(HF_COHERE2 + it, false, it) },
         noteZh = trKey("模型许可 Apache-2.0（CohereLabs/cohere-transcribe-2.0，sherpa 格式由 sakurasui 转换）"),
@@ -371,6 +371,40 @@ object ModelCatalog {
     const val EN_VNX_BEAM = 4
 
     /** 英语标准档这段录音用不用 VoxNexus（false = 用 SenseVoice） */
+    /**
+     * D-007E（真机诊断 4e3b1e7：AutoGain 停顿时不放大，信噪比估高到 27–32 dB，11 段共 54 秒被送给快模型、每秒只出 0.9 个词，抗噪模型 3.1 个）：
+     * 英语标准档自动模式在 [EN_FAST_MIN_SNR_DB] 门槛之外再加两条——放大超过 [GAIN_MAX] 倍一律算吵；吵过之后要连续 [QUIET_RUN] 段都安静才换回快模型。
+     * 和 tests/speech_e2e/app_chain.EnFastRoute 一致（AsrPostMirrorTest.enFastRoute 核对）。
+     */
+    class EnFastRoute {
+        private var fast = true   // 刚开始按安静算（第一段照旧只看门槛）
+        private var quiet = 0
+
+        /** 上一次判断的结果（草稿识别跟着正式识别走：正式在用抗噪模型时草稿也换） */
+        val lastFast: Boolean get() = fast
+
+        fun useFast(snr: Double?, gain: Double = 1.0, th: Double = EN_FAST_MIN_SNR_DB): Boolean {
+            val q = snr != null && snr >= th && !boosted(gain, snr)
+            if (!q) {
+                fast = false; quiet = 0
+                return false
+            }
+            quiet++
+            if (!fast && quiet >= QUIET_RUN) fast = true
+            return fast
+        }
+
+        companion object {
+            const val GAIN_MAX = 4.0
+            const val QUIET_RUN = 3
+            /** 信噪比到这么高（段间几乎没有底噪，如数字静音）放大再多也不算吵：真机小声外放估出来是 27–32 dB，真麦克风底噪很少超过 45 dB */
+            const val GAIN_SNR_MAX = 45.0
+
+            /** 放大超过 [GAIN_MAX] 倍、而且底噪不是近乎没有 → 按吵算 */
+            fun boosted(gain: Double, snr: Double?): Boolean = gain > GAIN_MAX && (snr == null || snr < GAIN_SNR_MAX)
+        }
+    }
+
     fun useEnFast(mode: EnAsrMode, snr: Double?): Boolean = when (mode) {
         EnAsrMode.FAST -> true
         EnAsrMode.SENSEVOICE -> false

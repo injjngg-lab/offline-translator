@@ -1,125 +1,40 @@
 {
  "gold": {
-  "comet": 84.85,
-  "n": 600
+  "comet": 84.58,
+  "n": 200
  },
- "app-zh": {
+ "cohere2-nano": {
   "clean": {
-   "comet": 80.01,
-   "chrf": 54.2,
-   "n": 600
+   "comet": 78.41,
+   "chrf": 50.9,
+   "n": 200
   },
   "phone": {
-   "comet": 70.32,
-   "chrf": 47.7,
-   "n": 600
+   "comet": 70.26,
+   "chrf": 46.8,
+   "n": 200
   },
   "noisy": {
-   "comet": 62.86,
-   "chrf": 38.6,
-   "n": 600
-  }
- },
- "dolphin-base": {
-  "clean": {
-   "comet": 74.34,
-   "chrf": 49.1,
-   "n": 600
-  },
-  "phone": {
-   "comet": 59.61,
+   "comet": 63.55,
    "chrf": 38.3,
-   "n": 600
-  },
-  "noisy": {
-   "comet": 52.23,
-   "chrf": 30.3,
-   "n": 600
+   "n": 200
   }
  },
- "firered2-ctc": {
+ "cohere2": {
   "clean": {
-   "comet": 77.37,
-   "chrf": 51.4,
-   "n": 600
+   "comet": 81.22,
+   "chrf": 53.8,
+   "n": 200
   },
   "phone": {
-   "comet": 67.24,
-   "chrf": 46.0,
-   "n": 600
+   "comet": 76.86,
+   "chrf": 50.8,
+   "n": 200
   },
   "noisy": {
-   "comet": 60.36,
-   "chrf": 37.3,
-   "n": 600
-  }
- },
- "paraformer-zh": {
-  "clean": {
-   "comet": 78.08,
-   "chrf": 52.5,
-   "n": 600
-  },
-  "phone": {
-   "comet": 66.54,
-   "chrf": 45.4,
-   "n": 600
-  },
-  "noisy": {
-   "comet": 59.77,
-   "chrf": 35.9,
-   "n": 600
-  }
- },
- "qwen3-asr": {
-  "clean": {
-   "comet": 81.26,
-   "chrf": 55.2,
-   "n": 600
-  },
-  "phone": {
-   "comet": 73.77,
-   "chrf": 50.2,
-   "n": 600
-  },
-  "noisy": {
-   "comet": 67.82,
-   "chrf": 42.2,
-   "n": 600
-  }
- },
- "sv2025": {
-  "clean": {
-   "comet": 77.97,
-   "chrf": 52.6,
-   "n": 600
-  },
-  "phone": {
-   "comet": 67.93,
-   "chrf": 46.6,
-   "n": 600
-  },
-  "noisy": {
-   "comet": 60.04,
-   "chrf": 36.6,
-   "n": 600
-  }
- },
- "voxnexus-zh": {
-  "clean": {
-   "comet": 78.69,
-   "chrf": 52.8,
-   "n": 600
-  },
-  "phone": {
-   "comet": 66.86,
-   "chrf": 45.4,
-   "n": 600
-  },
-  "noisy": {
-   "comet": 60.98,
-   "chrf": 37.6,
-   "n": 600
+   "comet": 68.13,
+   "chrf": 41.5,
+   "n": 200
   }
  }
 }

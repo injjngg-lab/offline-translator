@@ -167,7 +167,7 @@
  "模型许可 Moonshine Community License（非英语模型，商用需另行授权）": "Giấy phép mô hình Moonshine Community License (mô hình không phải tiếng Anh, dùng thương mại cần cấp phép riêng)",
  "语音识别：印地语 / 马来语（Meta Omnilingual 300M）": "Nhận dạng giọng nói: tiếng Hindi / tiếng Mã Lai (Meta Omnilingual 300M)",
  "语音识别：印地语 / 马来语 · 高质量（Meta Omnilingual 1B）": "Nhận dạng giọng nói: tiếng Hindi / tiếng Mã Lai · Chất lượng cao (Meta Omnilingual 1B)",
- "语音识别：阿拉伯语（Cohere Transcribe 2.0）": "Nhận dạng giọng nói: tiếng Ả Rập (Cohere Transcribe 2.0)",
+ "语音识别：英语 / 韩语 · 吵时和高质量档（Cohere Transcribe 2.0）": "Nhận dạng giọng nói: tiếng Anh / tiếng Hàn · nơi ồn và chế độ chất lượng cao (Cohere Transcribe 2.0)",
  "模型许可 Apache-2.0（CohereLabs/cohere-transcribe-2.0，sherpa 格式由 sakurasui 转换）": "Giấy phép mô hình Apache-2.0 (CohereLabs/cohere-transcribe-2.0, định dạng sherpa do sakurasui chuyển đổi)",
  "语音识别：老挝语安静时用（Omni 300M 老挝微调）": "Nhận dạng giọng nói: tiếng Lào, dùng khi yên tĩnh (Omni 300M tinh chỉnh tiếng Lào)",
  "模型许可 AIDCTECH（作者自定），仅记录": "Giấy phép mô hình AIDCTECH (do tác giả tự đặt), chỉ ghi nhận",
