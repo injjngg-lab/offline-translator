@@ -2664,6 +2664,72 @@
      "unit": "s"
     }
    }
+  },
+  {
+   "round": "D-026L",
+   "date": "2026-12-23",
+   "source": "LiveSpeechTimelineDeviceTest（云端模拟器；before = D-024L/D-025L 默认设置的数字；这轮机器参照 英 225、中 571、日 1257 ms，比上轮慢约两成）",
+   "commit": "fe05462",
+   "ref": "delivery-log D-026L；test-records/live-draft/live-timeline-run18",
+   "wavs": null,
+   "metrics": {
+    "live_en_first_src_before": {
+     "value": 2.2,
+     "unit": "s"
+    },
+    "live_en_first_src": {
+     "value": 1.7,
+     "unit": "s"
+    },
+    "live_en_src_gap": {
+     "value": 2.5,
+     "unit": "s"
+    },
+    "live_en_first_mt": {
+     "value": 4.7,
+     "unit": "s"
+    },
+    "live_en_mt_gap": {
+     "value": 7.5,
+     "unit": "s"
+    },
+    "live_zh_first_src_before": {
+     "value": 2.1,
+     "unit": "s"
+    },
+    "live_zh_first_src": {
+     "value": 1.6,
+     "unit": "s"
+    },
+    "live_zh_src_gap_before": {
+     "value": 4.0,
+     "unit": "s"
+    },
+    "live_zh_src_gap": {
+     "value": 3.7,
+     "unit": "s"
+    },
+    "live_zh_first_mt": {
+     "value": 7.2,
+     "unit": "s"
+    },
+    "live_zh_mt_gap": {
+     "value": 7.2,
+     "unit": "s"
+    },
+    "live_ja_first_src": {
+     "value": 1.5,
+     "unit": "s"
+    },
+    "live_ja_src_gap_before": {
+     "value": 12.6,
+     "unit": "s"
+    },
+    "live_ja_src_gap": {
+     "value": 7.8,
+     "unit": "s"
+    }
+   }
   }
  ]
 }
