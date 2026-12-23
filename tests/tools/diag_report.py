@@ -127,6 +127,30 @@ def capture_sections(d, j):
         L.append("## 边说边出草稿（逐拍）\n")
         L.append(f"草稿上屏 {len(drafts)} 次；识别每拍 中位 {int(statistics.median(asr)) if asr else '—'} / 慢 10% {int(pct(asr, 0.9)) if asr else '—'} ms；"
                  f"译文每拍 中位 {int(statistics.median(mt)) if mt else '—'} / 慢 10% {int(pct(mt, 0.9)) if mt else '—'} ms\n")
+    skips = [e for e in j if e.get("kind") == "draft_skip"]
+    vads = [e for e in j if e.get("kind") == "vad"]
+    beats = sum(e.get("beats") or 0 for e in vads)
+    held = sum(1 for e in vads if (e.get("draftHeld") or 0) >= 0.5)
+    if skips or beats or held:
+        if not drafts:
+            L.append("## 边说边出草稿（逐拍）\n")
+        names = {"accurateBusy": "准确版在忙（排队/识别中）", "draftBusy": "上一拍草稿还没做完", "closed": "收音已停"}
+        cnt = defaultdict(int)
+        for e in skips:
+            cnt[e.get("why")] += 1
+        L.append(f"收音交出草稿拍 {beats} 拍，其中没做的 {len(skips)} 拍：" +
+                 ("，".join(f"{names.get(k, k)} {v}" for k, v in sorted(cnt.items(), key=lambda x: -x[1])) or "无") +
+                 f"；正式那路在说、提前那路没在说所以没攒拍的秒数 {held}\n")
+    ff = [(e.get("draftFirstMs"), e.get("draftFirstFromSpeechMs")) for e in j if e.get("kind") == "turn"]
+    a = [x for x, _ in ff if isinstance(x, (int, float))]
+    b = [y for _, y in ff if isinstance(y, (int, float))]
+    if a or b:
+        L.append(f"草稿首次上屏：从这段起点算 中位 {int(statistics.median(a)) if a else '—'} ms；从开口算 中位 {int(statistics.median(b)) if b else '—'} ms（必切后段起点是切点，看前者会偏大）\n")
+    snr = [e for e in j if e.get("kind") == "cut" and isinstance(e.get("snrBandDb"), (int, float))]
+    if snr:
+        xs = [e["snrBandDb"] for e in snr]
+        L.append("## 放大前人声频段信噪比（每段）\n")
+        L.append(f"{len(xs)} 段：中位 {statistics.median(xs):.1f} dB，最低 10% {pct(xs, 0.1):.1f} dB；低于 10 dB 的 {sum(1 for x in xs if x < 10)} 段（核对吵时换模型用）\n")
     if gaps_out:
         L.append("## 段间空白（≥1.5 秒）\n")
         L.append("比底噪响 10 dB 以上的秒数多、而说话检测没开段的，就是可能漏听的地方；可以对照 raw/ 里同一时刻的连续录音听。\n")
@@ -176,10 +200,31 @@ def capture_sections(d, j):
     return L
 
 
+def settings_diff(d):
+    """和同一输出目录里按名字排在前面的上一包比 settings.json，列出不同的项"""
+    cur = os.path.join(d, "settings.json")
+    parent, me = os.path.split(os.path.normpath(d))
+    if not os.path.exists(cur) or not os.path.isdir(parent):
+        return []
+    olds = sorted(n for n in os.listdir(parent) if n < me and os.path.exists(os.path.join(parent, n, "settings.json")))
+    if not olds:
+        return []
+    try:
+        a = json.load(open(os.path.join(parent, olds[-1], "settings.json"), encoding="utf-8"))
+        b = json.load(open(cur, encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return []
+    out = [f"- {k}：{a.get(k, '（没有）')} → {b.get(k, '（没有）')}" for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)]
+    return [f"上一包 {olds[-1]}"] + out if out else []
+
+
 def report(d) -> str:
     L = []
     info = os.path.join(d, "info.txt")
     L.append("# 诊断报告\n")
+    prev = settings_diff(d)
+    if prev:
+        L.append("## 和上一包不同的设置（对比前先看）\n" + "\n".join(prev) + "\n")
     if os.path.exists(info):
         L.append("## 设备与版本\n```\n" + open(info, encoding="utf-8").read().strip() + "\n```\n")
     cr = os.path.join(d, "crashes.txt")

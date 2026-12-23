@@ -489,9 +489,9 @@ class AudioCapture(private val vadModelPath: String) {
                     sinceDraft += n
                     if (sinceDraft >= DRAFT_STEP_SAMPLES) {
                         sinceDraft = 0
-                        history.slice(draftFrom, history.fed)?.let { runCatching { onDraft(it) } }
+                        history.slice(draftFrom, history.fed)?.let { diag.draft(true); runCatching { onDraft(it) } }
                     }
-                }
+                } else if (onDraft != null && detected) diag.draft(false)
                 // 放在 onSegment 之后：上层先拿到这句话，再知道“说完了”
                 if (ended) onSpeechEnd()
                 if (quiet != null) {

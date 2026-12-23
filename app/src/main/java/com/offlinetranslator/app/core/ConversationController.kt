@@ -853,7 +853,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 silence = silence,
                 // 界面不可见（切到后台）时不刷音量条：每秒几十次状态更新白占 CPU，后台识别翻译少被抢（D-001B 提速）
                 onLevel = { lv -> if (session == listenSession && uiVisible) { _level.value = lv } },
-                onSpeechStart = { if (session == listenSession) _state.update { it.copy(hearingSpeech = true) } },
+                onSpeechStart = { speechStartMs = System.nanoTime() / 1_000_000; if (session == listenSession) _state.update { it.copy(hearingSpeech = true) } },
                 onSegment = { samples ->
                     if (take != null) onManualSegment(take, samples)
                     else onSegment(side, samples, stopTailMs = if (pttEndSession == session) pttTailMs() else 0L)
@@ -1118,12 +1118,13 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 于是第二段起草稿几乎总被挡住或做到一半作废，只有第一段边说边出。现在草稿不看前面忙不忙，照出（见 [DraftRules]）。
      */
     private fun onDraftAudio(side: Side?, samples: FloatArray) {
-        if (!draftsOpen) return   // 收音已经停了：晚到的草稿没有准确版来收，不能上屏
-        if (!DraftRules.mayStart(drafting.get(), queued.get(), processingId != null) || !drafting.compareAndSet(false, true)) return
+        if (!draftsOpen) { diagDraftSkip("closed"); return }   // 收音已经停了：晚到的草稿没有准确版来收，不能上屏
+        if (!DraftRules.mayStart(drafting.get(), queued.get(), processingId != null)) { diagDraftSkip(if (drafting.get()) "draftBusy" else "accurateBusy"); return }
+        if (!drafting.compareAndSet(false, true)) { diagDraftSkip("draftBusy"); return }
         val epoch = draftEpoch.get()
         val halt = draftHalt.get()
         // 第一拍来的时候这段话已经说了 samples 这么长
-        draftStats.getOrPut(epoch) { DraftStat(System.nanoTime() / 1_000_000 - samples.size * 1000L / AudioCapture.SAMPLE_RATE) }.tries++
+        draftStats.getOrPut(epoch) { DraftStat(System.nanoTime() / 1_000_000 - samples.size * 1000L / AudioCapture.SAMPLE_RATE, speechStartMs) }.tries++
         scope.launch(Dispatchers.Default) {
             try {
                 runDraft(side, samples, epoch, halt)
@@ -1214,7 +1215,18 @@ class ConversationController(context: Context, val settings: Settings, val model
     }
 
     /** 每段话的草稿做了几次、开口后多久第一次上屏（“显示每句耗时”里写出来，真机上一眼看出边说边出有没有起作用） */
-    private class DraftStat(val t0: Long) { @Volatile var tries = 0; @Volatile var firstMs = -1L; @Volatile var mtFirstMs = -1L }
+    /**
+     * [t0] 这段录音的起点（被 12 秒必切等切开时是切点）；[speechT0] 这次连着说话开口的时刻（onSpeechStart）。
+     * 草稿首次上屏两种口径都记：firstMs 从 t0 算，firstFromSpeechMs 从开口算（4e3b1e7 分析：必切后 firstMs 看起来变慢，其实是起点变了）
+     */
+    private class DraftStat(val t0: Long, val speechT0: Long = 0L) {
+        @Volatile var tries = 0; @Volatile var firstMs = -1L; @Volatile var mtFirstMs = -1L; @Volatile var firstFromSpeechMs = -1L
+    }
+    /** 最近一次“开始有人说”的时刻（毫秒，nanoTime 口径），草稿计时用 */
+    @Volatile private var speechStartMs = 0L
+
+    private fun diagDraftSkip(why: String) =
+        runCatching { com.offlinetranslator.app.diag.DiagJournal.record("draft_skip", mapOf("why" to why, "epoch" to draftEpoch.get())) }
     private val draftStats = java.util.concurrent.ConcurrentHashMap<Int, DraftStat>()
     /** 每个气泡（一轮话）里各段的耗时，按气泡编号记（只在开着“显示每句耗时”时记） */
     private val turnLog = java.util.concurrent.ConcurrentHashMap<Long, MutableList<String>>()
@@ -1319,7 +1331,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             if (!draftAlive(d.epoch, halt)) return
             draftStats[d.epoch]?.let {
                 val now = System.nanoTime() / 1_000_000
-                if (it.firstMs < 0) it.firstMs = now - it.t0
+                if (it.firstMs < 0) { it.firstMs = now - it.t0; if (it.speechT0 > 0) it.firstFromSpeechMs = now - it.speechT0 }
                 if (it.mtFirstMs < 0 && text.isNotBlank()) it.mtFirstMs = now - it.t0
             }
             val msgs = _state.value.messages
@@ -2278,7 +2290,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             diagTurn(id, seg, side, from, to, heardRaw, fullSource, fullTranslation, timingText, if (viaOnline) "online" else offline.lastModel,
                 mapOf("asrMs" to (tAsr - tStart) / 1_000_000, "mtMs" to (tEnd - tMt) / 1_000_000,
                     "firstMs" to (if (tFirst > 0) (tFirst - tMt) / 1_000_000 else null), "queueMs" to (tStart - seg.queuedAt) / 1_000_000,
-                    "draftFirstMs" to ds?.firstMs?.takeIf { it >= 0 }, "draftTries" to ds?.tries, "draftMtFirstMs" to ds?.mtFirstMs?.takeIf { it >= 0 },
+                    "draftFirstMs" to ds?.firstMs?.takeIf { it >= 0 }, "draftTries" to ds?.tries, "draftMtFirstMs" to ds?.mtFirstMs?.takeIf { it >= 0 }, "draftFirstFromSpeechMs" to ds?.firstFromSpeechMs?.takeIf { it >= 0 },
                     "earlyAsr" to earlyUsed, "earlyMt" to earlyMtUsed, "merged" to seg.parts, "byStop" to seg.byStop, "pause" to seg.pause.toDouble(),
                     "asrModel" to asrModel, "draftAsrModel" to recognizer.lastDraftModel,
                     // 并进上一句时识别的是整轮窗口（heard 是整轮的字），windowSec = 实际送去识别的录音长度；没并时就是这一段
