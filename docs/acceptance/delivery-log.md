@@ -8,6 +8,26 @@
 ```
 
 
+## D-008N 2026-12-23 · 成人大词表写法级译法（和字幕组互审，日英 773 个写法单独给中文）（和字幕项目合并同步各语言词表 / claude/project-thread-i40bt2）
+
+- 交付物：tests/bench/lexicon/form_targets.json（写法级译法 + 非成人义删除清单）+ build.py 的 apply_form_targets；重新生成 adult_lexicon.json 和期望值。
+- 对应要求：★R37（用户 12-23 01:53：“成人词表，原文多露骨就译多露骨，不翻软也不加码”）；用户 12-23 20:44（布里斯班）：“这次你俩商量，审查，去重合并出各语言词汇表做一次大同步”。
+- 通过条件：
+  1. 字幕组审出的日英写法（偏重/偏轻/意思不对/非成人义）在 App 词表里按写法给出对应中文；往轻改、待他们本机去审查模型复核的 74 条先不动。
+  2. 能触发成人词表的写法和分级（话题词/撞车词/weak）除删掉的 3 个外完全不变 → 不外溢；日常句探针 0 处不符；对话入口不低于基线。
+  3. 关掉新功能（LEX_NO_FORM_TARGETS=1）生成的词表和改前逐字节相同。
+- 必须过的门禁（check_gates.py）：G-unit、G-general、G-adult、G-faithful（报告型）、G-lexicon、G-entry、G-mirror、G-apk。
+- 证据：
+  - 写法改动 757 个（含跟着原说法走的识别变体），去掉 cold sore(s)、なんだこりゃ；例：can i put it in 能不能操你的逼→能插进去吗，パパのちんぽ 爸爸→爸爸的鸡巴，get railed 操→被猛干，HIV-positive 艾滋病→HIV阳性，lesbo 女同性恋→死拉拉。
+  - 可触发写法集合对比：只少了上面 3 个；term_only/ctx_only/weak/pair_terms 其余不变。
+  - G-lexicon：test_everyday_probe 491 句 0 处不符；G-entry：dialogue_entry.py “纯普通对话 0 句被判成人话；亲密台词进入比例不低于基线”，dialogue_entry_expected.json 无变化。
+  - G-mirror：Kotlin 没改，词表格式不变（只多了意思）；glossary_expected.json 重新生成。
+  - 关掉新功能时与改前逐字节相同：已核对。
+  - G-unit / G-general / G-adult / G-faithful / G-apk：待推送后 CI 跑（改动含字幕组提供的译法，进公开仓库前等用户确认）。
+- 卡点与续做位置：韩泰越老挝等字幕组分语言审完再并；第六批成人热词（adult6）被译软的写法在 PR 125 合并后拆开；待复核 74 条等字幕组本机结论。
+- 用户验收：待反馈。
+
+---
 ## D-007N 2026-12-23 · 越泰老日韩↔中专名词表 + 各语言成人向热词第六批（搜集各语言专名词表和成人词表 / claude/project-thread-4vwdtl）
 - 对应要求：R80（新，用户 12-23 原话：“开条线，去搜集其他语言的专有名词词表，还有成人相关场景，成人内容，成人话题等等的成人词表，成人词表不要怕露骨，不要夸大，不要译软”；“筛选去重后，等我确认再合并”）；R37★（原文多露骨就译多露骨）；R52★（成人向只在亲密模式用）；和英语线 D-006E 中英专名词表同一做法。
 - 交付物：
