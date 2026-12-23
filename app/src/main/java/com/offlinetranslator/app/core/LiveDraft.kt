@@ -17,6 +17,8 @@ class LiveDraft(
     private val breaks: String = breaksFor(from),
     /** 紧跟模式（实时字幕设置可选）：没说完的尾巴不等两次识别一致就翻，译文落后更少，淡色部分跳得多 */
     private val eager: Boolean = false,
+    /** 只出定下来的（R72）：没说完的尾巴不翻也不显示，译文只有说完的小半句，出来了就不再改 */
+    private val steady: Boolean = false,
 ) {
     private val agree = LiveCaption.GrayAgreement(from.code)
     private val fixedSource = ArrayList<String>()
@@ -44,6 +46,12 @@ class LiveDraft(
     fun feed(text: String): Todo {
         source = agree.feed(text).first
         latest = text.trim()
+        if (steady) {
+            val piece = steadyPiece()
+            if (piece.isEmpty()) return Todo(emptyList(), "")
+            takenUnits += units(piece)
+            return Todo(listOf(piece), "")
+        }
         val (done, tail) = clauses(source, from, clauseUnits, breaks)
         // 识别回头改了已经固定的部分（日语真人对话里原文有两成多会被改）：固定的不动，停顿处会换准确版。
         // 新的小半句按“说到第几个字”来认，不按第几句：前面的断句变了也不会把同一句再翻一遍或漏掉一句
@@ -70,6 +78,27 @@ class LiveDraft(
         val go = grown && units >= clauseUnits / 2
         if (fresh.isNotEmpty() || go) tailUnits = if (go) units else 0
         return Todo(fresh, if (go) tail else "")
+    }
+
+    /**
+     * 只出定下来的（R72）时下一截要翻的：两次识别一致的原文里、还没交出去的部分，到最后一个够长的标点为止
+     * （原文已经是两次一致的，末尾的标点不是识别给没说完的话硬加的，不用再等后面有字）；
+     * 一直没有标点又很长（[FORCE] 倍小半句）就整截交出去，免得译文十几秒不动。日语、韩语只在句末断，不硬切（动词在句尾）。
+     * 第一次云端实测（不硬切、等标点后有字）：英语开口 7.5 秒才出译文，所以加这两条。
+     */
+    private fun steadyPiece(): String {
+        val rest = rawTail(source, fixedSource.sumOf { units(it) } + takenUnits)
+        if (rest.isEmpty()) return ""
+        val toks = LiveCaption.tokens(rest, from.code)
+        var n = 0
+        var cut = -1
+        for ((i, t) in toks.withIndex()) {
+            if (LiveCaption.key(t).isNotEmpty()) n++
+            val end = t.trim().lastOrNull() ?: continue
+            if (end in breaks && n >= clauseUnits) cut = i
+        }
+        if (cut >= 0) return toks.subList(0, cut + 1).joinToString("").trim()
+        return if (breaks != SENTENCE_BREAKS && n >= clauseUnits * FORCE) rest else ""
     }
 
     /** 这一次识别结果里，前 [skip] 个字/词之后的部分（开头的标点去掉） */
@@ -128,9 +157,22 @@ class LiveDraft(
     /** 目前的译文：（全文，末尾多少个字符是还会变的尾巴） */
     fun translation(): Pair<String, Int> {
         val head = fixedTranslation.fold("") { a, t -> TurnWindow.joinTranslation(a, t, to) }
-        val tail = shownTail()
+        val tail = if (steady) "" else shownTail()
         val all = TurnWindow.joinTranslation(head, tail, to)
         return all to minOf(all.length, tail.length)
+    }
+
+    /**
+     * 一小段一小段对应着的原文和译文（R69/R74：长段说话过程中也要原文挨着自己的译文，不是一整块原文加一整块译文）：
+     * 每个说完的小半句配它固定下来的译文，[shown]（屏幕上显示的原文）里剩下还没翻的接在最后。
+     */
+    fun paras(shown: String): List<Para> {
+        val out = ArrayList<Para>()
+        for (i in fixedSource.indices) out.add(Para(fixedSource[i], fixedTranslation[i]))
+        val rest = rawTail(shown, fixedSource.sumOf { units(it) })
+        val tail = if (steady) "" else shownTail()
+        if (rest.isNotEmpty() || tail.isNotEmpty()) out.add(Para(rest, tail))
+        return out
     }
 
     private fun units(t: String) = LiveCaption.tokens(t, from.code).count { LiveCaption.key(it).isNotEmpty() }
@@ -141,6 +183,9 @@ class LiveDraft(
 
         /** 尾巴超过小半句下限的几倍算长 */
         const val LONG_TAIL = 2
+
+        /** 只出定下来的：没有标点的一截到小半句下限的几倍就整截交出去翻 */
+        const val FORCE = 3
 
         /** 只在句末断 */
         const val SENTENCE_BREAKS = "。？！?!"

@@ -2496,6 +2496,108 @@
      "unit": "ms"
     }
    }
+  },
+  {
+   "round": "D-024L",
+   "date": "2026-12-23",
+   "source": "LiveSpeechTimelineDeviceTest（云端模拟器，约 1 分钟连着说；before = D-022L 定稿 4b54519 显示淡色字，后 = 52ec617 默认只出定下来的；sep = 同一台机器上草稿用单独识别器的成对试验）",
+   "commit": "52ec617",
+   "ref": "delivery-log D-023L、D-024L；test-records/live-draft/ run13、run14",
+   "wavs": null,
+   "metrics": {
+    "live_en_first_src_before": {
+     "value": 1.7,
+     "unit": "s"
+    },
+    "live_en_first_src": {
+     "value": 2.2,
+     "unit": "s"
+    },
+    "live_en_first_mt_before": {
+     "value": 1.8,
+     "unit": "s"
+    },
+    "live_en_first_mt": {
+     "value": 4.6,
+     "unit": "s"
+    },
+    "live_en_mt_gap_before": {
+     "value": 2.0,
+     "unit": "s"
+    },
+    "live_en_mt_gap": {
+     "value": 7.6,
+     "unit": "s"
+    },
+    "live_zh_first_src_before": {
+     "value": 1.5,
+     "unit": "s"
+    },
+    "live_zh_first_src": {
+     "value": 2.1,
+     "unit": "s"
+    },
+    "live_zh_first_mt_before": {
+     "value": 2.3,
+     "unit": "s"
+    },
+    "live_zh_first_mt": {
+     "value": 6.4,
+     "unit": "s"
+    },
+    "live_zh_mt_gap_before": {
+     "value": 6.7,
+     "unit": "s"
+    },
+    "live_zh_mt_gap": {
+     "value": 6.7,
+     "unit": "s"
+    },
+    "live_zh_src_gap": {
+     "value": 5.0,
+     "unit": "s"
+    },
+    "live_zh_done_after": {
+     "value": 12.2,
+     "unit": "s"
+    },
+    "live_zh_sep_src_gap": {
+     "value": 3.4,
+     "unit": "s"
+    },
+    "live_zh_sep_done_after": {
+     "value": 3.3,
+     "unit": "s"
+    },
+    "live_ja_src_gap": {
+     "value": 19.1,
+     "unit": "s"
+    },
+    "live_ja_done_after": {
+     "value": 18.0,
+     "unit": "s"
+    },
+    "live_ja_sep_src_gap": {
+     "value": 11.3,
+     "unit": "s"
+    },
+    "live_ja_sep_done_after": {
+     "value": 12.3,
+     "unit": "s"
+    },
+    "idle_asr_en_7s": {
+     "value": 190,
+     "unit": "ms"
+    },
+    "idle_asr_zh_6s": {
+     "value": 462,
+     "unit": "ms"
+    },
+    "idle_asr_ja_7s": {
+     "value": 1060,
+     "unit": "ms"
+    }
+   }
   }
  ]
 }

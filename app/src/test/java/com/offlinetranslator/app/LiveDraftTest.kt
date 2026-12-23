@@ -99,4 +99,39 @@ class LiveDraftTest {
         d.putFixed(c.fixed[0], "We're going for a walk in the park this afternoon,")
         assertEquals("", d.feed("我们今天下午去公园散步，然后一起吃").tail)
     }
+
+    /** R72（用户 12-23：“不要这个老是跳来跳去的灰色的字”）：只出定下来的，尾巴不翻不显示，固定的译文出来后不变 */
+    @Test
+    fun steadyShowsOnlyFinishedClauses() {
+        val d = LiveDraft(Lang.ZH, Lang.EN, eager = true, steady = true)
+        assertEquals("", d.feed("我们今天下午去公园散步，然后").tail)
+        val t = d.feed("我们今天下午去公园散步，然后一起")
+        assertEquals(listOf("我们今天下午去公园散步，"), t.fixed)
+        assertEquals("", t.tail)
+        assertEquals("" to 0, d.translation())
+        d.putFixed(t.fixed[0], "We're going for a walk in the park this afternoon,")
+        val shown = d.translation()
+        assertEquals(0, shown.second)
+        d.feed("我们今天下午去公园散步，然后一起吃晚饭再回家")
+        val u = d.feed("我们今天下午去公园散步，然后一起吃晚饭再回家吧")
+        assertEquals("", u.tail)
+        assertEquals(shown, d.translation())
+    }
+
+    /** 只出定下来的：两次一致的原文末尾有标点就可以交出去，不用等后面有字；很长没标点就整截交 */
+    @Test
+    fun steadyBreaksAtAgreedPunctuationAndForcesLongRuns() {
+        val d = LiveDraft(Lang.EN, Lang.ZH, eager = true, steady = true)
+        d.feed("Well I think we should go now, because")
+        val t = d.feed("Well I think we should go now, because it is")
+        assertEquals(listOf("Well I think we should go now,"), t.fixed)
+        d.putFixed(t.fixed[0], "嗯，我觉得我们现在该走了，")
+        val long = "because it is getting really late and the last train leaves in about ten minutes from here"
+        d.feed("Well I think we should go now, $long")
+        val u = d.feed("Well I think we should go now, $long so")
+        assertEquals(1, u.fixed.size)
+        assertTrue(u.fixed[0].startsWith("because it is getting"))
+        // 交出去的不会再交第二遍
+        assertTrue(d.feed("Well I think we should go now, $long so we").fixed.isEmpty())
+    }
 }
