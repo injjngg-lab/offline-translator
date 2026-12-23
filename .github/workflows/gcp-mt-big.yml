@@ -1,0 +1,84 @@
+name: 大规模翻译评测（谷歌云临时大机器）
+# 和 mt-big-eval.yml 同一份 tests/mt_big/run.txt，但在用户谷歌云上开一台临时竞价机器一次跑完，省掉 GitHub 排队。
+# 安全：免密钥登录（只认本仓库），开机前查花费开关；机器最多活 max_hours，到点谷歌云自己删；任务结束（成功/失败/取消）一律删机器。
+# 用户 12-23 规则：只用免费赠金，用到 60% 停止并关闭所有（tools/gcp/setup_gcp.sh 里的断路器负责自动删）。
+on:
+  workflow_dispatch:
+    inputs:
+      machine: { description: '机型（按顺序试）', default: 'n2d-standard-32 t2d-standard-32 c2d-standard-32 n2d-standard-16' }
+      max_hours: { description: '机器最长存活小时数', default: '4' }
+  push:
+    branches: [ claude/project-thread-0wurkd ]
+    paths: [ 'tests/gcp/run-mt-big.txt' ]
+permissions: { contents: write, id-token: write }
+concurrency: { group: gcp-mt-big, cancel-in-progress: false }
+env:
+  VM: gh-mtbig-${{ github.run_id }}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: 花费开关（断路器跳了或花费接近上限就不开机）
+        run: |
+          gcloud config set project "${{ secrets.GCP_PROJECT }}" >/dev/null 2>&1
+          md=$(gcloud compute project-info describe --format=json | python3 -c "import sys,json;print(json.dumps({i['key']:i.get('value','') for i in json.load(sys.stdin).get('commonInstanceMetadata',{}).get('items',[])}))")
+          ok=$(echo "$md" | python3 -c "import sys,json;print(json.load(sys.stdin).get('gh-spend-ok','0'))")
+          python3 - "$md" <<'PY'
+          import json,sys
+          m=json.loads(sys.argv[1]); spend=float(m.get('gh-spend') or 0); cap=float(m.get('gh-spend-cap') or 0)
+          print(f"已花（原价，未扣赠金）{spend:.2f} / 上限 {cap:.2f}")
+          if m.get('gh-spend-ok')!='1' or cap<=0 or spend>=cap*0.9: sys.exit("花费开关关着或接近上限，不开机")
+          PY
+      - name: 开机
+        run: |
+          ssh-keygen -q -t ed25519 -N '' -f key
+          ok=""
+          for mt in ${{ inputs.machine || 'n2d-standard-32 t2d-standard-32 c2d-standard-32 n2d-standard-16' }}; do
+            for z in us-central1-a us-central1-b us-central1-c us-central1-f us-east1-b us-east1-c us-west1-a us-west1-b; do
+              if gcloud compute instances create "$VM" --zone=$z --machine-type=$mt \
+                   --provisioning-model=SPOT --instance-termination-action=DELETE --max-run-duration=${{ inputs.max_hours || '4' }}h \
+                   --no-service-account --no-scopes --tags=gh-runner \
+                   --image-family=ubuntu-2404-lts-amd64 --image-project=ubuntu-os-cloud --boot-disk-size=60GB --boot-disk-type=pd-balanced \
+                   --metadata=enable-oslogin=FALSE,ssh-keys="gh:$(cat key.pub)" --quiet > /dev/null 2> err.txt; then
+                ok=1; echo "ZONE=$z" >> $GITHUB_ENV; echo "开机：$mt @ $z"; break 2
+              fi
+              tail -1 err.txt
+            done
+          done
+          [ -n "$ok" ] || { echo "所有机型/区域都开不了"; exit 1; }
+      - name: 等机器能登录
+        run: |
+          IP=$(gcloud compute instances describe "$VM" --zone=$ZONE --format='value(networkInterfaces[0].accessConfigs[0].natIP)')
+          echo "IP=$IP" >> $GITHUB_ENV
+          for i in $(seq 60); do ssh -i key -o StrictHostKeyChecking=no -o ConnectTimeout=5 gh@$IP true 2>/dev/null && break; sleep 5; done
+      - name: 在大机器上跑
+        env: { HF_TOKEN: '${{ secrets.HF_TOKEN }}' }
+        run: |
+          t0=$(date +%s)
+          git ls-files -z | tar --null -T - -czf - | ssh -i key -o StrictHostKeyChecking=no gh@$IP 'mkdir -p w && tar xzf - -C w'
+          echo "$HF_TOKEN" | ssh -i key -o StrictHostKeyChecking=no gh@$IP 'read -r HF_TOKEN; export HF_TOKEN; cd w && bash tests/gcp/mt_big_vm.sh'
+          ssh -i key -o StrictHostKeyChecking=no gh@$IP 'cd w/results && tar czf - .' | tar xzf - -C . 
+          echo "整段（含开机后传代码、编译、下载、翻译、COMET）：$(( $(date +%s) - t0 )) 秒" | tee -a timing.txt
+          nproc_vm=$(ssh -i key -o StrictHostKeyChecking=no gh@$IP nproc); echo "机器核数 $nproc_vm" >> timing.txt
+      - name: 删机器（无论成败）
+        if: always()
+        run: |
+          [ -n "${ZONE:-}" ] && gcloud compute instances delete "$VM" --zone=$ZONE --quiet || true
+          gcloud compute instances list --filter="name=$VM" --format='value(name)'
+      - name: 报告
+        if: success()
+        run: |
+          tag=$(grep '^tag=' tests/mt_big/run.txt | cut -d= -f2-)-gcp
+          args=""; for m in $(grep '^models=' tests/mt_big/run.txt | cut -d= -f2-); do args="$args $m=out-$m-*.jsonl"; done
+          python3 tests/mt_big/run_eval.py report "report-mtbig-$tag.md" $args
+          { cat timing.txt; echo; cat "report-mtbig-$tag.md"; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: mtbig-gcp, path: "out-*.jsonl\nreport-mtbig-*\ntiming.txt\nlog-*.txt", if-no-files-found: ignore }
