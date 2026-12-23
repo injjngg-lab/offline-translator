@@ -461,6 +461,47 @@ class OfflineTranslator(
         return useFast || (loadedPath?.let { File(it).length() } ?: 0L) <= BIG_MODEL_BYTES
     }
 
+    /** D-007E 拼接再截用了几次、截不干净退回几次（诊断记录看） */
+    @Volatile var seamUsed = 0
+    @Volatile var seamMissed = 0
+
+    /**
+     * D-007E 拼接再截（[SeamSplice]）：上一段最后一句单独翻一遍、再和这一句接起来翻一遍（都用快模型），截掉重合的前缀。
+     * 快模型不适用（名字句交混元等）或截不干净返回 null，调用方照常单独翻这一句。
+     */
+    private fun seamTranslate(prev: String, head: String, from: Lang, to: Lang, adult: Boolean): String? {
+        val ls = SeamSplice.lastSentence(prev)
+        if (ls.isEmpty()) return null
+        val a = seamPrepared?.takeIf { it.first == "${from.code}>${to.code}:$ls" }?.second
+            ?: vnxTranslate(ls, from, to, adult) { !cancelRequested } ?: return null
+        if (cancelRequested) return null
+        val s = vnxTranslate(SeamSplice.join(ls, head), from, to, adult) { !cancelRequested } ?: return null
+        if (cancelRequested) return null
+        val out = SeamSplice.trim(a, s, SeamSplice.words(ls), SeamSplice.words(head))
+        if (out != null) seamUsed++ else seamMissed++
+        return out
+    }
+
+    /** 上一段最后一句的单独译文（[prepareSeam] 趁空先翻好的） */
+    @Volatile private var seamPrepared: Pair<String, String>? = null
+
+    /**
+     * D-007E 提速：硬切的一段刚翻完，趁下一段还在说（12 秒内翻译闲着）先把它最后一句单独翻好，
+     * 下一段拼接再截时就少翻一次（云端每句约省 0.3 秒，手机约 0.1 秒）。调用方占着翻译锁。
+     */
+    fun prepareSeam(prev: String?, from: Lang, to: Lang) {
+        if (!SEAM_SPLICE || from !in SEAM_FROM || prev.isNullOrBlank() || cancelRequested) return
+        if (AdultContext.forced || AdultContext.peek(prev, from)) return
+        val ls = SeamSplice.lastSentence(prev)
+        if (ls.isEmpty()) return
+        val key = "${from.code}>${to.code}:$ls"
+        if (seamPrepared?.first == key) return
+        val model = lastModel   // 别把“每句耗时”里这句用的模型名改掉
+        val out = vnxTranslate(ls, from, to, false) { !cancelRequested }
+        lastModel = model
+        if (out != null) seamPrepared = key to out
+    }
+
     /** 用 VoxNexus 翻这一段；不适用、没加载或失败返回 null（调用方照旧用混元） */
     private fun vnxTranslate(piece: String, from: Lang, to: Lang, adult: Boolean, onText: (String) -> Boolean): String? {
         if (!vnxEligible(piece, from, to, adult)) return null
@@ -637,9 +678,10 @@ class OfflineTranslator(
     /**
      * [history]：最近几句对话（[Turn]），用来给 1.8B 带上文（见 [contextFor]）；
      * [lead]：同一轮话里已定稿的前半截原文（D-015，[com.offlinetranslator.app.core.TurnWindow.contextLine]），1.8B、7B 都带。
+     * [seam]：这段接着一口气说太久被硬切的上一段（D-007E 拼接再截，[com.offlinetranslator.app.core.TurnWindow.seamFor]），上一段原文。
      */
     suspend fun translateStreaming(
-        text: String, from: Lang, to: Lang, history: List<Turn>, lead: String? = null, onPartial: (String) -> Unit,
+        text: String, from: Lang, to: Lang, history: List<Turn>, lead: String? = null, seam: String? = null, onPartial: (String) -> Unit,
     ): String =
         withContext(Dispatchers.Default) {
             val t0 = System.nanoTime()
@@ -656,7 +698,7 @@ class OfflineTranslator(
             var plan0 = guess ?: timedPlan(text, from)
             while (true) {
                 val gate = if (planned != null && plan0 === guess) SpecGate(guess, planned) else null
-                val out = streamPieces(plan0, from, to, history, lead, job, gate, onPartial)
+                val out = streamPieces(plan0, from, to, history, lead, job, gate, onPartial, seam)
                 if (out != null) return@withContext out
                 plan0 = gate!!.real()   // 猜错了：按真正的方案重翻（前面没往外送过任何字）
             }
@@ -721,9 +763,14 @@ class OfflineTranslator(
     /** 按方案逐段流式翻译；[gate] 不为空时第一段先扣住译文，猜错返回 null（调用方按真正的方案重翻） */
     private fun streamPieces(
         plan0: Pair<Boolean, List<String>>, from: Lang, to: Lang, history: List<Turn>, lead: String?, job: Job?, gate: SpecGate?,
-        onPartial0: (String) -> Unit,
+        onPartial0: (String) -> Unit, seam: String? = null,
     ): String? {
-            val (adult, pieces) = plan0
+            val (adult, pieces0) = plan0
+            // D-007E 拼接再截：硬切后的这段，第一句单独拿出来和上一段最后一句接着翻（[seamTranslate]），剩下的照常
+            val seamHead = if (seam != null && SEAM_SPLICE && !adult && !draftRough && from in SEAM_FROM && pieces0.isNotEmpty())
+                SeamSplice.firstSentence(pieces0[0]).takeIf { it.first.isNotEmpty() } else null
+            val pieces = if (seamHead == null) pieces0
+                else listOf(seamHead.first) + listOfNotNull(seamHead.second.takeIf { it.isNotBlank() }) + pieces0.drop(1)
             // 分成几段翻的，每段译文要收尾（句首大写、补句末标点）才能接成一整段
             val tidyOut = adult || pieces.size > 1
             val sep = SpeechSegmenter.joiner(to.code)
@@ -751,8 +798,14 @@ class OfflineTranslator(
                         job?.isActive != false && !cancelRequested && !(gate?.wrong ?: false)
                     }.trim()
                 }
+                // D-007E：硬切后的第一句先试拼接再截；截不干净（null）照常单独翻
+                val seamOut = if (index == 0 && seamHead != null && seam != null && !cancelRequested) seamTranslate(seam, piece, from, to, adult) else null
+                if (seamOut != null) {
+                    val cur = head + if (tidyOut) SpeechSegmenter.capitalize(seamOut, to.code) else seamOut
+                    if (cur != lastSent) { lastSent = cur; onPartial(cur) }
+                }
                 // 普通对话、合适的方向先给 VoxNexus 小模型（D-010L 提速）；不适用/失败才用混元
-                val fastOut = vnxTranslate(piece, from, to, adult) { part0 ->
+                val fastOut = seamOut ?: vnxTranslate(piece, from, to, adult) { part0 ->
                     val part = part0.trimStart()
                     if (part.isNotEmpty()) {
                         val cur = head + if (tidyOut) SpeechSegmenter.capitalize(part, to.code) else part
@@ -874,6 +927,9 @@ class OfflineTranslator(
     companion object {
         /** D-016：长段（同一轮第 2 段起）VoxNexus 草稿再用混元带前文重翻替换（见 streamPieces） */
         const val LONG_TURN_REFINE = true
+        /** D-007E 拼接再截开关；只对英语说话做（回放只量了英→中，其他语言切口的样子没量） */
+        const val SEAM_SPLICE = true
+        val SEAM_FROM = setOf(Lang.EN)
         /** 只对这些说话语言做长段混元替换（D-016 COMET：中→英 +1.2；英→中分不开、不做） */
         val LONG_TURN_REFINE_FROM = setOf(Lang.ZH)
         /** 高质量档里不超过这么多字/词的普通对话短句交给 1.8B（见 [pick]） */

@@ -144,6 +144,8 @@ class ConversationController(context: Context, val settings: Settings, val model
     companion object {
         /** 声音太小的提示：信噪比低于多少、连着几段 */
         private const val QUIET_SEGS = 2
+        /** 放大到这么多倍以上算“声音太小”（D-032L 放大上限提到 32 倍后单独定，仍是原来的 16 倍那一档） */
+        private const val QUIET_BOOST = 15.5f
         /** 念过的译文记多久（J1 回声文字过滤用） */
         const val SPOKEN_KEEP_NS = 20_000_000_000L
 
@@ -252,7 +254,16 @@ class ConversationController(context: Context, val settings: Settings, val model
         val epoch: Int = Int.MAX_VALUE,
         /** 收音诊断（R71 第三批）：每段的切段原因、收音时钟起止、放大倍数等（见 CaptureDiag）；几段并成一段时按顺序都留着 */
         val cuts: List<Map<String, Any?>> = emptyList(),
-    )
+        /** 开头有多少采样是上一段已经交过的（D-033L 切口重叠，见 AudioCapture.segmentOverlap） */
+        val overlap: Int = 0,
+    ) {
+        /** 一口气说太久被硬切的（不是停顿切的，切口多在句中；D-008E 拼接再截）。收音记了切段原因（"force"）就按它认，没记时退回“停顿 0 秒” */
+        val forcedCut: Boolean get() = !byStop && more.isEmpty() &&
+            (cuts.lastOrNull()?.get("cut")?.let { it == "force" } ?: (pause == 0f))
+        /** 去掉开头重叠那截的同一段（按字写的语言不做文字去重，直接不要重叠） */
+        fun stripped() = Segment(id, side, samples.copyOfRange(overlap.coerceIn(0, samples.size), samples.size), more, duringTts, byStop, stopTailMs,
+            queuedAt, parts, pause, epoch, cuts, 0)
+    }
 
     /** 手动结束方式下的一轮录音：说话检测切出来的各段先攒着，结束时一起处理 */
     private class ManualTake(val side: Side?, val session: Long) {
@@ -857,7 +868,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                     if (take != null) onManualSegment(take, samples)
                     else onSegment(side, samples, stopTailMs = if (pttEndSession == session) pttTailMs() else 0L)
                 },
-                earlySilence = if (take == null && settings.earlyAsr) earlySilenceFor(silence) else 0f,
+                earlySilence = if (take == null && settings.earlyAsr) earlySilenceFor(silence, (if (side != null) listOf(langOf(side)) else listOf(settings.myLang, settings.partnerLang)).any { it == Lang.EN }) else 0f,
                 onEarlySegment = { samples -> if (session == listenSession) onEarlySegment(side, samples) },
                 // 边说边出草稿（R68）；手动结束方式结束才处理，不出
                 onDraft = if (take == null && settings.earlyPreview) { samples -> if (session == listenSession) onDraftAudio(side, samples) } else null,
@@ -909,8 +920,8 @@ class ConversationController(context: Context, val settings: Settings, val model
      * D-006 起连翻译也提前做，提前 0.5 秒比 0.4 秒更划算：命中率 中 86→81%、泰 92→89%、越 75→68%，
      * 但每次命中多省 0.1 秒（识别 + 翻译一般超过 0.5 秒），三种语言按“命中率 × 提前量”算都是 0.5 秒更快。
      */
-    private fun earlySilenceFor(silence: Float): Float =
-        if (silence <= EARLY_PAUSE_SECONDS) 0f else (silence - EARLY_ASR_LEAD_SECONDS).coerceAtLeast(EARLY_PAUSE_SECONDS)
+    private fun earlySilenceFor(silence: Float, english: Boolean = false): Float =
+        PauseDefaults.earlyPause(silence, english, EARLY_ASR_LEAD_SECONDS)
 
     /** 自动模式判断语种时参考的“上一句是谁说的”（提前识别和正式识别必须用同一个参考，结果才一样） */
     private fun autoHint(): Lang? {
@@ -932,9 +943,10 @@ class ConversationController(context: Context, val settings: Settings, val model
         if (queued.get() > 0 || processingId != null) return
         synchronized(specLock) { draftHalt.incrementAndGet() }   // 提前识别真的接手了，才让正在做的那一拍草稿作废
         val hint = if (side == null) autoHint() else null
+        val earlyOverlap = (capture?.segmentOverlap ?: 0).coerceIn(0, samples.size)
         // 压着的上一句还能并（同一方/自动模式）：提前把整轮的录音拼好，识别完这一段接着识别整轮（D-015）
         val pending = synchronized(holdLock) {
-            hold?.let { h -> turns[h.msgId]?.takeIf { (side == null || h.side == side) && !it.full }?.let { t -> Triple(t, t.openCount, t.peekWindow(samples)) } }
+            hold?.let { h -> turns[h.msgId]?.takeIf { (side == null || h.side == side) && !it.full }?.let { t -> Triple(t, t.openCount, t.peekWindow(samples, earlyOverlap)) } }
         }
         val job = scope.async(Dispatchers.Default, start = CoroutineStart.LAZY) {
             if (side != null) {
@@ -1469,11 +1481,12 @@ class ConversationController(context: Context, val settings: Settings, val model
             SpeechHold.trimToEarly(samples, e.audio, c.speechSinceEarly, (AudioCapture.SAMPLE_RATE * MAX_RELEASE_EXTRA_SECONDS).toInt())
         } else null
         enqueue(side, trimmed ?: samples, carry = takePreview(side), byStop = c?.flushing == true, stopTailMs = stopTailMs,
-            pause = c?.segmentPause ?: 0f, epoch = epoch, cuts = listOfNotNull(cut))
+            pause = c?.segmentPause ?: 0f, epoch = epoch, cuts = listOfNotNull(cut),
+            overlap = if (trimmed == null) c?.segmentOverlap ?: 0 else minOf(c?.segmentOverlap ?: 0, trimmed.size))
     }
 
     private fun enqueue(side: Side?, samples: FloatArray, more: List<FloatArray> = emptyList(), carry: Long? = null, byStop: Boolean = false, stopTailMs: Long = 0L,
-                        pause: Float = 0f, epoch: Int = Int.MAX_VALUE, cuts: List<Map<String, Any?>> = emptyList()) {
+                        pause: Float = 0f, epoch: Int = Int.MAX_VALUE, cuts: List<Map<String, Any?>> = emptyList(), overlap: Int = 0) {
         val id = carry ?: ids.getAndIncrement()
         val s = side ?: Side.ME  // 自动模式先占位，识别后改成真正说话的一方
         // 同一方上一句还压着：多半会并进去，先不单独画一个气泡（识别完不并时再画出来，见 process）
@@ -1490,7 +1503,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
         queued.incrementAndGet()
         val tts = capture?.cancelEcho == true && speaker.echo.active()
-        if (segments.trySend(Segment(id, side, samples, more, duringTts = tts, byStop = byStop, stopTailMs = stopTailMs, pause = pause, epoch = epoch, cuts = cuts)).isFailure) queued.decrementAndGet()
+        if (segments.trySend(Segment(id, side, samples, more, duringTts = tts, byStop = byStop, stopTailMs = stopTailMs, pause = pause, epoch = epoch, cuts = cuts, overlap = overlap)).isFailure) queued.decrementAndGet()
     }
 
     /**
@@ -1502,10 +1515,15 @@ class ConversationController(context: Context, val settings: Settings, val model
     private fun coalesce(a: Segment, b: Segment): Segment? {
         val side = a.side ?: return null
         if (b.side != side || a.more.isNotEmpty() || b.more.isNotEmpty() || a.byStop) return null
-        val out = TurnWindow.joinQueued(a.samples, b.samples, langOf(side)) ?: return null
+        // 后一段开头带着切口重叠（D-033L）时两段本来就紧挨着：去掉重叠那截直接接上，不垫静音
+        val out = (if (b.overlap > 0) {
+            val n = a.samples.size + b.samples.size - b.overlap
+            if (n > TurnWindow.openSecondsFor(langOf(side)) * TurnWindow.SAMPLE_RATE) null
+            else a.samples + b.samples.copyOfRange(b.overlap.coerceAtMost(b.samples.size), b.samples.size)
+        } else TurnWindow.joinQueued(a.samples, b.samples, langOf(side))) ?: return null
         removeMessage(b.id)
         return Segment(a.id, side, out, duringTts = a.duringTts || b.duringTts, byStop = b.byStop, stopTailMs = b.stopTailMs,
-            queuedAt = a.queuedAt, parts = a.parts + b.parts, pause = b.pause, epoch = b.epoch, cuts = a.cuts + b.cuts)
+            queuedAt = a.queuedAt, parts = a.parts + b.parts, pause = b.pause, epoch = b.epoch, cuts = a.cuts + b.cuts, overlap = a.overlap)
     }
 
     /** 手动结束方式的收音回调：先攒着；录得太久就自动结束，免得占满内存 */
@@ -1998,8 +2016,14 @@ class ConversationController(context: Context, val settings: Settings, val model
     private fun other(side: Side) = if (side == Side.ME) Side.PARTNER else Side.ME
     /** 吵的时候提示拿近一点说（D-001Q，C10） */
     private val nearTalk = NearTalkHint()
+    /** 最近处理完的一段话：谁说的、整轮原文（下一段紧接着必切点另起气泡时，切口去重用，D-033L） */
+    @Volatile private var lastSource: Pair<Side, String>? = null
 
-    private suspend fun process(seg: Segment) {
+    private suspend fun process(seg0: Segment) {
+        // 切口重叠（D-033L）：按字写的语言（中日泰老挝）不做文字去重，直接不要开头重叠那截
+        val seg = if (seg0.overlap > 0 && seg0.side?.let { TurnWindow.isTight(langOf(it)) } == true) seg0.stripped() else seg0
+        var samples = seg.samples
+        var ov = seg.overlap
         _state.update { it.copy(busy = true) }
         val tStart = System.nanoTime()
         var earlyUsed = false
@@ -2015,7 +2039,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                     val e = takeEarly(seg, null)
                     val m = merge
                     if (m != null) {
-                        val window = synchronized(holdLock) { m.turn.peekWindow(seg.samples) }
+                        val window = synchronized(holdLock) { m.turn.peekWindow(samples, ov) }
                         // 提前识别算好了整轮（同一轮、段数没变）就直接用
                         val pre = e?.takeIf { it.turn === m.turn && it.openCount == m.turn.openCount }?.window?.let { awaitWindow(it) }
                         windowText = pre ?: if (window === seg.samples) {
@@ -2043,9 +2067,13 @@ class ConversationController(context: Context, val settings: Settings, val model
                     val e = takeEarly(seg, hint)
                     val pre = e?.awaitOrNull()
                     earlyUsed = pre != null
-                    val (lang, picked) = pre ?: recognizer.recognizeAuto(
+                    val (lang, picked0) = pre ?: recognizer.recognizeAuto(
                         settings.myLang, settings.partnerLang, all[pick], hint,
                     )
+                    // 听出来是按字写的语言：开头那截重叠不能靠文字去重，去掉重叠重新识别这一段
+                    val restrip = ov > 0 && seg.more.isEmpty() && TurnWindow.isTight(lang)
+                    if (restrip) { samples = seg.stripped().samples; ov = 0 }
+                    val picked = if (restrip) recognizer.recognize(lang, samples) else picked0
                     val texts = all.indices.map { if (it == pick) picked else recognizer.recognize(lang, all[it]) }
                     val who = if (lang == settings.myLang) Side.ME else Side.PARTNER
                     val single = SpeechHold.joinRecognized(texts, lang) { SpeechRecognizer.isUnclear(it) }
@@ -2053,9 +2081,9 @@ class ConversationController(context: Context, val settings: Settings, val model
                     val m = if (seg.more.isEmpty()) takeMergeable(who, lang, SpeechRecognizer.isUnclear(single)) else { releaseHold(); null }
                     merge = m
                     if (m != null) {
-                        val window = synchronized(holdLock) { m.turn.peekWindow(seg.samples) }
-                        val pw = e?.takeIf { it.turn === m.turn && it.openCount == m.turn.openCount }?.window?.let { awaitWindow(it) }
-                        windowText = pw ?: if (window === seg.samples) single else recognizer.recognize(lang, window)
+                        val window = synchronized(holdLock) { m.turn.peekWindow(samples, ov) }
+                        val pw = e?.takeIf { !restrip && it.turn === m.turn && it.openCount == m.turn.openCount }?.window?.let { awaitWindow(it) }
+                        windowText = pw ?: if (window === samples) single else recognizer.recognize(lang, window)
                         who to windowText!!
                     } else {
                         who to single
@@ -2071,7 +2099,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             val to = langOf(other(side))
             val tAsr = System.nanoTime()
             val asrModel = recognizer.lastModel
-            val windowSec = merge?.let { m -> synchronized(holdLock) { m.turn.peekWindow(seg.samples) }.size / 16000.0 }
+            val windowSec = merge?.let { m -> synchronized(holdLock) { m.turn.peekWindow(samples, ov) }.size / 16000.0 }
             // 没并进上一句：自己画一个气泡，接在上一句后面的草稿收掉
             if (merge == null) clearDraftTails { DraftRules.folds(it, seg.epoch) }.also { settlePending(upTo = seg.epoch) }
             val alone = merge == null
@@ -2105,18 +2133,25 @@ class ConversationController(context: Context, val settings: Settings, val model
             val keepChunks: List<String>
             if (merged != null) {
                 turn = merged.turn
-                val committedNow = synchronized(holdLock) { turn.admit(seg.samples) }
-                turn.openSource = heard
+                val committedNow = synchronized(holdLock) { turn.admit(samples, ov, cut = seg.forcedCut) }
                 keepChunks = if (committedNow) merged.committed + merged.openChunks else merged.committed
             } else {
                 turn = TurnWindow(from, to)
-                if (seg.more.isEmpty()) synchronized(holdLock) { turn.admit(seg.samples) }
-                turn.openSource = heard
+                // 紧接着上一个气泡的必切点：上一个气泡的原文留给切口去重用
+                if (ov > 0) lastSource?.takeIf { it.first == side }?.let { turn.seamTail = it.second; turn.tailCut = true }
+                if (seg.more.isEmpty()) synchronized(holdLock) { turn.admit(samples, ov, cut = seg.forcedCut) }
                 keepChunks = emptyList()
             }
+            // 切口重叠（D-033L）：这段开头带着切口前的录音，识别出来的重复词按前面已显示的原文去掉
+            val text = synchronized(holdLock) { turn.trimSeam(heard) }   // 要翻译的：未定稿部分
+            turn.openSource = text
+            if (turn.openHeadOverlap > 0) runCatching {
+                com.offlinetranslator.app.diag.DiagJournal.record("seam", mapOf("msg" to (merged?.id ?: seg.id), "overlapSec" to turn.openHeadOverlap / 16000.0,
+                    "how" to turn.lastSeam, "droppedChars" to heard.length - text.length))
+            }
             val id = merged?.id ?: seg.id
-            val text = heard                        // 要翻译的：未定稿部分
             val shownSource = turn.source(text)     // 屏幕上的：整轮原文
+            lastSource = side to shownSource
             val lead = turn.contextLine()           // 已定稿部分当上文
             val gen = speakGeneration
             // 离线按段增量翻（D-015 M4，见 TurnWindow）：每段带前 2 段原文当上文，没变的段直接用上次的译文
@@ -2204,7 +2239,10 @@ class ConversationController(context: Context, val settings: Settings, val model
                 val tAsk = System.nanoTime()
                 mtLock.withLock {
                     waits.lock = System.nanoTime() - tAsk
-                    translatePieces(turn, pieces, from, to, cb, waits, onPiece)
+                    translatePieces(turn, pieces, from, to, cb, waits, onPiece).also {
+                        // D-007E：硬切的一段，趁下一段还在说先把最后一句单独翻好（下一段拼接再截用）
+                        if (seg.forcedCut) runCatching { offline.prepareSeam(pieces.lastOrNull(), from, to) }
+                    }
                 }
             }
             // 联网翻译把已定稿部分当作上一句对话带上
@@ -2387,7 +2425,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         val boost = capture?.inputBoost ?: return
         // D-031L：只看放大倍数顶没顶到上限，不再要求“估出的信噪比低于 10”——停顿不放大的录音上信噪比会虚高 20 dB，
         // 真机第二次测试倍数全程顶格，却到 13 分半才凑齐三段，那时已经漏了三成多
-        quietSegs = if (boost >= com.offlinetranslator.app.audio.AutoGain.MAX - 0.5f) quietSegs + 1 else 0
+        quietSegs = if (boost >= QUIET_BOOST) quietSegs + 1 else 0
         if (quietSegs >= QUIET_SEGS && !quietHinted) {
             quietHinted = true
             notice(tr("声音太小，容易漏听、听错：请把手机靠近声音，或把音量调大"))
@@ -2444,7 +2482,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             val tp = System.nanoTime()
             val t = hit ?: run {
                 val hist = if (ctx.size >= TurnWindow.CONTEXT_PIECES) emptyList() else history()
-                offline.translateStreaming(piece, from, to, hist, lead = ctx.joinToString("\n").ifEmpty { null }) { p ->
+                offline.translateStreaming(piece, from, to, hist, lead = ctx.joinToString("\n").ifEmpty { null }, seam = turn.seamFor(pieces, i)) { p ->
                     onPiece(i, p, false)
                     onPartial(joined(outs + p))
                 }.also {

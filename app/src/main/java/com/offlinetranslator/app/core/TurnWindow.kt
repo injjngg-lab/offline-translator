@@ -54,6 +54,8 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         const val CONTEXT_PIECES = 2
 
         private fun tight(lang: Lang) = lang == Lang.ZH || lang == Lang.JA || lang == Lang.TH || lang == Lang.LO
+        /** 按字写、词之间没有空格的语言（切口文字去重不适用） */
+        fun isTight(lang: Lang) = tight(lang)
 
         /**
          * 把整轮重识别的文字 [full] 按上一次的分段 [prev] 切开（字级最长公共子序列对齐）：返回 prev.size + 1 段，
@@ -196,6 +198,22 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
     }
 
     private val open = ArrayList<FloatArray>()
+    /** 每段未定稿录音是不是一口气说太久被硬切的（切口多在句中，D-007E 拼接再截用） */
+    private val openCut = ArrayList<Boolean>()
+    /** 刚定稿的最后一段是硬切的：未定稿部分第一段接着上一句说，翻时带上上一句（[seamFor]） */
+    private var cutBeforeOpen = false
+    /** 和 [open] 一一对应：这一段和前一段的录音是不是紧挨着的（必切切开的，拼起来时中间不垫静音） */
+    private val tightOpen = ArrayList<Boolean>()
+    /** 未定稿第一段开头有多少采样是前面已经识别过的（D-033L 切口重叠，见 [trimSeam]） */
+    var openHeadOverlap = 0
+        private set
+    /** 这一轮开始前紧挨着的那段话的原文（上一个气泡的；切口重叠去重用），没有就空 */
+    var seamTail = ""
+    /** 这一轮开头紧接着上一个气泡的必切点（录音带了切口重叠）：第一句翻时带上 [seamTail] 的最后一句（D-008E） */
+    var tailCut = false
+    /** 最近一次切口去重怎么对上的（诊断用）：lcs / head1 / frag / dup1 / plain；没做过为 null */
+    var lastSeam: String? = null
+        private set
 
     var committedSource = ""
         private set
@@ -236,13 +254,34 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
     /**
      * 新的一段录音并进这一轮。需要时先把未定稿部分定稿（返回 true）。之后由调用方用 [windowAudio] 重新识别、写 [openSource]。
      */
-    fun admit(samples: FloatArray): Boolean {
-        val c = wouldCommit(samples.size)
+    fun admit(samples: FloatArray, overlap: Int = 0, cut: Boolean = false): Boolean {
+        val ov = overlap.coerceIn(0, samples.size)
+        val c = wouldCommit(samples.size - ov)
         if (c) commit()
         segments++
-        heardSamples += samples.size
-        open.add(samples)
+        heardSamples += samples.size - ov
+        if (open.isEmpty()) {
+            // 单独识别：带着开头那截重叠（识别模型听得到切口前的话），文字上再去重
+            open.add(samples); tightOpen.add(false); openHeadOverlap = ov
+        } else {
+            // 和前面几段一起识别：重叠那截前面已经有了，去掉；紧挨着的不垫静音
+            open.add(if (ov > 0) samples.copyOfRange(ov, samples.size) else samples); tightOpen.add(ov > 0)
+        }
+        openCut.add(cut)
         return c
+    }
+
+    /**
+     * 未定稿部分的识别结果 [text] 开头如果带着切口前的重复（[openHeadOverlap]），按前面已经显示的原文把重复的词去掉。
+     * 前面的原文不改（已经定稿或在上一个气泡里）。要在 [admit] 之后调。
+     */
+    fun trimSeam(text: String): String {
+        if (openHeadOverlap <= 0 || tight(from)) return text
+        val prev = committedSource.ifBlank { seamTail }
+        if (prev.isBlank()) return text
+        val (rest, how) = SeamMerge.trimHead(prev, text, openHeadOverlap.toFloat() / SAMPLE_RATE)
+        lastSeam = how
+        return rest
     }
 
     /** 把未定稿部分定稿：原文、译文接到定稿部分后面，录音丢掉 */
@@ -255,7 +294,11 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         openOuts = emptyList()
         committedSource = SpeechHold.join(committedSource, openSource, from)
         committedTranslation = joinTranslation(committedTranslation, openTranslation, to)
+        cutBeforeOpen = openCut.lastOrNull() ?: false
         open.clear()
+        openCut.clear()
+        tightOpen.clear()
+        openHeadOverlap = 0
         openSource = ""
         openTranslation = ""
     }
@@ -278,6 +321,18 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         return before.filter { it.isNotBlank() }.takeLast(CONTEXT_PIECES).map { tail(it, from) }
     }
 
+    /**
+     * 第 [i] 段是不是接着硬切的上一段说的（D-007E 拼接再截）：是就返回上一段原文（翻译时取它最后一句接上），否则 null。
+     * 只管未定稿部分第一段（英语等整轮窗口 10 秒、硬切 12 秒，硬切后的段总是先把前面定稿）。
+     */
+    fun seamFor(pieces: List<String>, i: Int): String? = when {
+        i != 0 || pieces.isEmpty() -> null
+        cutBeforeOpen -> committedPieces.lastOrNull()?.takeIf { it.isNotBlank() }
+        // 这一轮紧接着上一个气泡的必切点（D-033L 切口重叠），上一个气泡最后一句就是被切开的前半截
+        tailCut && committedPieces.isEmpty() -> seamTail.takeIf { it.isNotBlank() }
+        else -> null
+    }
+
     private fun key(piece: String, ctx: List<String>) = ctx.joinToString("\u0001") + "\u0002" + piece
 
     /** 这段原文 + 上文翻过就返回上次的译文 */
@@ -289,14 +344,17 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
     }
 
     /** 未定稿的几段录音拼成一段（段间垫 0.2 秒静音），整体重新识别用 */
-    fun windowAudio(): FloatArray = concat(open)
+    fun windowAudio(): FloatArray = concat(open, tightOpen)
 
     /**
      * 提前识别用：如果现在再来 [samples] 这一段，要一起识别的录音是哪些（不改动本对象）。
      * 会触发定稿时只有这一段本身。
      */
-    fun peekWindow(samples: FloatArray): FloatArray =
-        if (open.isEmpty() || wouldCommit(samples.size)) samples else concat(open + listOf(samples))
+    fun peekWindow(samples: FloatArray, overlap: Int = 0): FloatArray {
+        val ov = overlap.coerceIn(0, samples.size)
+        if (open.isEmpty() || wouldCommit(samples.size - ov)) return samples
+        return concat(open + listOf(if (ov > 0) samples.copyOfRange(ov, samples.size) else samples), tightOpen + (ov > 0))
+    }
 
     /** 未定稿部分各段的译文（和 [openPieces] 一一对应；联网整段翻的没有，留空） */
     var openOuts: List<String> = emptyList()
@@ -320,12 +378,12 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
     /** 带给翻译的上文：定稿原文的结尾；还没有定稿部分时为 null */
     fun contextLine(): String? = committedSource.takeIf { it.isNotBlank() }?.let { tail(it, from) }
 
-    private fun concat(parts: List<FloatArray>): FloatArray {
+    private fun concat(parts: List<FloatArray>, tightTo: List<Boolean>): FloatArray {
         if (parts.size == 1) return parts[0]
-        val out = FloatArray(parts.sumOf { it.size } + GAP_SAMPLES * (parts.size - 1))
+        val out = FloatArray(parts.sumOf { it.size } + GAP_SAMPLES * (1 until parts.size).count { !tightTo[it] })
         var o = 0
         parts.forEachIndexed { i, p ->
-            if (i > 0) o += GAP_SAMPLES
+            if (i > 0 && !tightTo[i]) o += GAP_SAMPLES
             p.copyInto(out, o)
             o += p.size
         }

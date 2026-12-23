@@ -48,8 +48,10 @@ class AudioCapture(private val vadModelPath: String) {
          * 按真机条件回放（1.25 倍速、回响、真机底噪、人声 −57～−60 dBFS、再加低频杂音）：门槛 0.5 盖住人声 61～97%、
          * 2.5 秒以上的空白最多 12 处；0.3 盖住 95～100%、最多 1 处；纯底噪 300 秒误触发 0 → 1 段（0.7 秒）。
          * 正常音量照旧用 0.5（嘈杂环境里放低门槛会把旁边的声音当成说话）。
+         * D-032L 0.3 → 0.15（同时放大上限 16 → 32 倍）：用真机录音折回的通道和底噪回放 280 秒，音量比那次再小 3 / 6 / 9 dB 时交出的录音
+         * 238 → 278、82 → 266、5 → 227 秒；连漏带错的词错误率 37.8 → 28.4%、81.7 → 41.6%；纯底噪 300 秒误触发 0～3 段（待真机确认）。
          */
-        private const val QUIET_VAD_THRESHOLD = 0.3f
+        private const val QUIET_VAD_THRESHOLD = 0.15f
         private const val QUIET_GAIN = 4f
         /** 总开关（测试对照用） */
         @Volatile var QUIET_VAD = true
@@ -64,6 +66,10 @@ class AudioCapture(private val vadModelPath: String) {
 
         /** 提前识别截候选音频要留多长的录音：最长一句 25 秒 + 往前补 1 秒 + 余量 */
         private const val HISTORY_SECONDS = 28
+        /** 12 秒必切的切口：下一段多带切口前的录音，识别后文字去重（D-033L） */
+        const val SEAM_OVERLAP = true
+        /** 多带几秒。等于“切口每侧 1 秒”；原型量过每侧 0.5 秒是负收益（重叠里只有三四个词，四成对不上） */
+        const val SEAM_OVERLAP_SECONDS = 2
         /**
          * 长段说话先切出来翻（D-007H，用户 12-22：“长对话首次翻译出现太慢”“分段尽快出给对方时间看”
          * “但也不要一句没说完就疯狂跳”“有时候是短句，这种就先出”）：这句已经连着说了这么久（秒），
@@ -158,6 +164,12 @@ class AudioCapture(private val vadModelPath: String) {
 
     /** 刚交出的这一段是停了多久（秒）切出来的：长段先切用短停顿，说完用正式停顿（耗时行显示）。在 onSegment 之前设好 */
     @Volatile var segmentPause = 0f
+    /**
+     * 刚交出（或提前交出）的这段录音开头有多少采样是上一段已经交过的（D-033L 切口重叠）：12 秒必切的切口两边的词常常丢或认错，
+     * 紧接着必切点的下一段多带切口前 [SEAM_OVERLAP_SECONDS] 秒，识别后在文字上把重复的词去掉（[com.offlinetranslator.app.core.SeamMerge]）。
+     * 0 = 没有重叠。回调 onSegment / onEarlySegment 时读。
+     */
+    @Volatile var segmentOverlap = 0
         private set
     /**
      * 交出这一段时，放大前、人声频段（300–3400 Hz）里“说话那么响”比“底噪”高多少 dB（最近 8 秒，见 [AutoGain.snrDb]）；还量不出时是 NaN。
@@ -332,6 +344,15 @@ class AudioCapture(private val vadModelPath: String) {
         val force = if (history != null) ForceCut(SAMPLE_RATE, WINDOW) else null
         // 长段已经先切出去的部分到哪个采样为止（之后正式那路切出的整段要去掉这部分，免得重复）；-1 = 没有
         var cutUntil = -1L
+        // 上一刀是 12 秒必切时它切在哪（紧接着从这里开始的下一段要多带切口前的录音）；不是必切就是 -1
+        var hardEnd = -1L
+        // 从 [from] 开始的一段实际从哪开始取：紧接着必切点就往回 SEAM_OVERLAP_SECONDS 秒（历史里还有才行）
+        fun seamFrom(from: Long): Long {
+            val h = history ?: return from
+            if (!SEAM_OVERLAP || from != hardEnd) return from
+            val back = maxOf(from - SAMPLE_RATE * SEAM_OVERLAP_SECONDS, h.fed - SAMPLE_RATE * HISTORY_SECONDS, 0L)
+            return minOf(back, from)
+        }
         // 草稿（R68）：没切出来的这段话从哪个采样开始、离上次交草稿又录了多少
         var draftFrom = 0L
         var sinceDraft = 0
@@ -389,6 +410,7 @@ class AudioCapture(private val vadModelPath: String) {
                     early.reset()
                     diag.rebase()
                     cutUntil = -1L
+                    hardEnd = -1L
                     wasPaused = false
                     speaking = false
                 }
@@ -443,15 +465,23 @@ class AudioCapture(private val vadModelPath: String) {
                     val rest = afterCut(front.start.toLong(), seg, maxOf(cutUntil, lastEnd))
                     if (rest !== seg) {
                         // 前半已经按长段先切出去了：只交剩下的（不再往前补，前面那段已经交过）
-                        if (rest != null && rest.size > SAMPLE_RATE / 4) { diag.cut("rest", front.start.toLong() + seg.size - rest.size, rest.size); onSegment(rest) }
+                        if (rest != null && rest.size > SAMPLE_RATE / 4) {
+                            val at = front.start.toLong() + seg.size - rest.size
+                            val head = seamFrom(at).takeIf { it < at }?.let { history?.slice(it, at) }
+                            segmentOverlap = head?.size ?: 0
+                            diag.cut("rest", at, rest.size); onSegment(if (head != null) head + rest else rest)
+                        }
                     } else {
                         // 往前补一小段：说话检测常常晚半拍，不补会丢开头的词
                         val full = preRoll.extend(front.start, seg, PRE_ROLL_MIN_SEGMENT)
+                        segmentOverlap = 0
                         if (seg.size > SAMPLE_RATE / 4) { diag.cut(if (detected) "hard" else "pause", front.start.toLong() + seg.size - full.size, full.size); onSegment(full) }
                     }
                     if (!detected) cutUntil = -1L
                     draftFrom = front.start.toLong() + seg.size
                     lastEnd = draftFrom
+                    hardEnd = -1L
+                    preRoll.deliveredTo(lastEnd)
                     sinceDraft = 0
                 }
                 if (ev != null && history != null) {
@@ -474,12 +504,12 @@ class AudioCapture(private val vadModelPath: String) {
                         if (end - from <= SAMPLE_RATE / 4) continue
                         if (LONG_TURN_CUT && end - from >= (SAMPLE_RATE * longCutSeconds).toLong()) {
                             // 长段：这一停就正式交出一段（D-007H），正式那路之后切出的整段会去掉这部分
-                            history.slice(from, end)?.let { speechSinceEarly = true; cutUntil = end; lastEnd = end; segmentPause = cutSilence; diag.cut("long", from, it.size); runCatching { onSegment(it) } }
+                            history.slice(seamFrom(from), end)?.let { speechSinceEarly = true; cutUntil = end; lastEnd = end; hardEnd = -1L; preRoll.deliveredTo(end); segmentPause = cutSilence; segmentOverlap = (from - seamFrom(from)).toInt(); diag.cut("long", from, it.size); runCatching { onSegment(it) } }
                             draftFrom = end
                             sinceDraft = 0
                             early.reset()
                         } else if (earlyEnabled) {
-                            history.slice(from, end)?.let { speechSinceEarly = false; runCatching { onEarlySegment(it) } }
+                            history.slice(seamFrom(from), end)?.let { speechSinceEarly = false; segmentOverlap = (from - seamFrom(from)).toInt(); runCatching { onEarlySegment(it) } }
                         }
                     }
                 }
@@ -488,10 +518,13 @@ class AudioCapture(private val vadModelPath: String) {
                     val from = maxOf(cutUntil, draftFrom, lastEnd)
                     val end = force.cutAt(from, history.fed)
                     if (end > from) {
-                        history.slice(from, end)?.let {
-                            speechSinceEarly = true; cutUntil = end; lastEnd = end; segmentPause = 0f
+                        val from1 = seamFrom(from)
+                        history.slice(from1, end)?.let {
+                            speechSinceEarly = true; cutUntil = end; lastEnd = end; hardEnd = end; preRoll.deliveredTo(end); segmentPause = 0f
+                            segmentOverlap = (from - from1).toInt()
                             draftFrom = end
-                            sinceDraft = 0
+                            // 提速（D-033L）：切点常常在一两秒之前，切点之后已经有半秒以上的话了就马上出下一小段的草稿，不再等满 0.5 秒
+                            sinceDraft = if (history.fed - end >= DRAFT_STEP_SAMPLES) DRAFT_STEP_SAMPLES else 0
                             early.reset()
                             diag.cut("force", from, it.size)
                             runCatching { onSegment(it) }
@@ -540,8 +573,11 @@ class AudioCapture(private val vadModelPath: String) {
                     val full = if (rest !== seg) rest else preRoll.extend(front.start, seg, PRE_ROLL_MIN_SEGMENT)
                     // 和平时切段一样只丢 0.25 秒以下的：按住说话松手立即停（D-004H），最后一句短话（“好的”“Yes”）不能丢
                     if (full != null && (if (rest !== seg) full.size else seg.size) > SAMPLE_RATE / 4) {
-                        diag.cut("stop", front.start.toLong() + seg.size - full.size, full.size)
-                        onSegment(full)
+                        val at = front.start.toLong() + seg.size - full.size
+                        val head = if (rest !== seg) seamFrom(at).takeIf { it < at }?.let { history?.slice(it, at) } else null
+                        segmentOverlap = head?.size ?: 0
+                        diag.cut("stop", at, full.size)
+                        onSegment(if (head != null) head + full else full)
                     }
                 }
                 v.reset()
