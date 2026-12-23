@@ -2400,8 +2400,8 @@
   {
    "round": "D-022L",
    "date": "2026-12-22",
-   "source": "LiveSpeechTimelineDeviceTest（云端模拟器，录音按真实速度连着说约 1 分钟；before = D-021L 定稿 c8ed320，后 = D-022L 定稿 4b54519）",
-   "commit": "4b54519",
+   "source": "LiveSpeechTimelineDeviceTest（云端模拟器，录音按真实速度连着说约 1 分钟；before = D-021L 定稿 c8ed320，后 = 5303028）",
+   "commit": "5303028",
    "ref": "delivery-log D-022L；test-records/live-draft/",
    "wavs": null,
    "metrics": {
@@ -2410,7 +2410,7 @@
      "unit": "s"
     },
     "live_zh_first_mt": {
-     "value": 2.3,
+     "value": 2.2,
      "unit": "s"
     },
     "live_zh_mt_gap_before": {
@@ -2418,7 +2418,7 @@
      "unit": "s"
     },
     "live_zh_mt_gap": {
-     "value": 6.7,
+     "value": 7.9,
      "unit": "s"
     },
     "live_zh_first_src_before": {
@@ -2434,7 +2434,7 @@
      "unit": "s"
     },
     "live_zh_src_gap": {
-     "value": 4.3,
+     "value": 3.6,
      "unit": "s"
     },
     "live_en_first_src_before": {
@@ -2474,8 +2474,26 @@
      "unit": "s"
     },
     "live_ja_src_gap": {
-     "value": 10.5,
+     "value": 10.2,
      "unit": "s"
+    }
+   }
+  },
+  {
+   "round": "D-005P",
+   "date": "2026-12-22",
+   "source": "host-ocr",
+   "commit": "4bb2651a",
+   "ref": null,
+   "wavs": null,
+   "metrics": {
+    "ocr_det_ms": {
+     "value": 377,
+     "unit": "ms"
+    },
+    "ocr_rec_ms": {
+     "value": 869,
+     "unit": "ms"
     }
    }
   },
