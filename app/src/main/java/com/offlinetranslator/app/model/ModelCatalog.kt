@@ -364,6 +364,9 @@ object ModelCatalog {
         private var fast = true   // 刚开始按安静算（第一段照旧只看门槛）
         private var quiet = 0
 
+        /** 上一次判断的结果（草稿识别跟着正式识别走：正式在用抗噪模型时草稿也换） */
+        val lastFast: Boolean get() = fast
+
         fun useFast(snr: Double?, gain: Double = 1.0, th: Double = EN_FAST_MIN_SNR_DB): Boolean {
             val q = snr != null && snr >= th && gain <= GAIN_MAX
             if (!q) {

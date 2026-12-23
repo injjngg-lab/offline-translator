@@ -140,6 +140,12 @@ class SpeechRecognizer(
         // D-023L 同一台机器成对比两轮：日语原文最长不动 22.3→10.3、19.1→11.3 秒，中文 5.2→3.4、5.0→3.4 秒，
         // 说完后全部定稿 日 18→12 秒、中 10～12→3～5 秒；D-025L 起默认打开。
         if (separateDraft) {
+            // D-007E（长段线查 4e3b1e7 真机：开口到出字 1.0→2.1 秒）：小声/吵时快模型草稿认不出字（段前 4 秒仍为空 30%），
+            // 英语放大超过 4 倍或正式识别正走抗噪模型时，草稿改用 Cohere Nano（2 线程；云端 4 秒录音 0.4 秒、8 秒 0.9 秒，2B 太慢不用）
+            noisyEnDraftPack(lang)?.let { nano ->
+                val r = synchronized(draftLock) { decodeOnce(draftRecognizer(nano, lang, NOISY_DRAFT_THREADS), AudioGate.trim(samples)) }
+                return cleanup(r.text, lang)
+            }
             val pack = ModelCatalog.asrPackFor(lang, QualityTier.STANDARD)
             if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE) {
                 val r = synchronized(draftLock) { decodeOnce(draftRecognizer(pack, lang), AudioGate.trim(samples)) }
@@ -151,6 +157,7 @@ class SpeechRecognizer(
     }
 
     private val draftLock = Any()
+    private val NOISY_DRAFT_THREADS = 2
     private val draftCache = HashMap<String, OfflineRecognizer>()
     private val draftPacks = ArrayList<String>()
 
@@ -158,7 +165,16 @@ class SpeechRecognizer(
      * 草稿那份识别器最多留两种模型（一场对话就两种语言）：换到第三种就把之前的都放掉再加载。
      * 不放的话换几次语言内存一直涨（云端模拟器 6 GB 内存，英→中→日 第三种加载时 App 涨到 4.3 GB 被系统杀掉）。调用方拿着 draftLock。
      */
-    private fun draftRecognizer(pack: ModelPack, lang: Lang): OfflineRecognizer {
+    /** 英语标准档草稿该不该换 Cohere Nano：自动模式下放大超过 [ModelCatalog.EnFastRoute.GAIN_MAX] 倍，或上一段正式识别走的是抗噪模型 */
+    private fun noisyEnDraftPack(lang: Lang): ModelPack? {
+        if (lang != Lang.EN || tier() != QualityTier.STANDARD || enAsrMode() != ModelCatalog.EnAsrMode.AUTO) return null
+        val nano = ModelCatalog.ASR_EN_COHERE_NANO
+        if (!models.isInstalled(nano)) return null
+        val noisy = inputGain() > ModelCatalog.EnFastRoute.GAIN_MAX || synchronized(enRoute) { !enRoute.lastFast }
+        return if (noisy) nano else null
+    }
+
+    private fun draftRecognizer(pack: ModelPack, lang: Lang, threads: Int = 1): OfflineRecognizer {
         if (pack.id !in draftPacks) {
             if (draftPacks.size >= 2) {
                 draftCache.values.forEach { it.release() }
@@ -167,7 +183,7 @@ class SpeechRecognizer(
             }
             draftPacks.add(pack.id)
         }
-        return recognizerFor(pack, lang, draftCache, 1)
+        return recognizerFor(pack, lang, draftCache, threads)
     }
 
     @Synchronized
