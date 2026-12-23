@@ -104,8 +104,17 @@
 # budget=170
 
 # D-016L 泰语 / 老挝语新候选小样本筛（12-23）：Typhoon Whisper turbo 对现用泰语模型；老挝 FastConformer 对现用老挝文模型
-langs=th lo
-cands=app2-th,typhoon-whisper-turbo,omni300-laoft,fastconf-lao,fastconf-lao-ctc
+# （已触发：云端运行 51209769198；Typhoon Whisper turbo 淘汰，老挝模型当时没访问权限）
+# langs=th lo
+# cands=app2-th,typhoon-whisper-turbo,omni300-laoft,fastconf-lao,fastconf-lao-ctc
+# conds=clean,phone,noisy
+# concat=0
+# limit=100
+# budget=150
+
+# D-016L 老挝语 FastConformer 重测（12-23 用户已申请到模型访问权限）
+langs=lo
+cands=omni300-laoft,fastconf-lao,fastconf-lao-ctc
 conds=clean,phone,noisy
 concat=0
 limit=100
