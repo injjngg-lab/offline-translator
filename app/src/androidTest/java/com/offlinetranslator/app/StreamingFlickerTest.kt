@@ -132,7 +132,9 @@ class StreamingFlickerTest {
             val r = (c shr 16) and 0xFF
             val g = (c shr 8) and 0xFF
             val bl = c and 0xFF
-            if (minOf(r, g, bl) > 90) n += r + g + bl
+            // 只算字（白、灰，三个颜色分量差不多）：R77 起还在说的最新一段有一圈说话人颜色的描边，说完后褪掉，
+            // 描边不是字，算进来会被当成“变暗”（云端运行 51264839062：描边褪到门槛以下那一帧亮度少四成）
+            if (minOf(r, g, bl) > 90 && maxOf(r, g, bl) - minOf(r, g, bl) < 48) n += r + g + bl
         }
         return n
     }
@@ -193,14 +195,13 @@ class StreamingFlickerTest {
         val dim = brightSum(bitmapOf(bubbleTag(id)))
         var shown = tr1.length
         messages = filler + draft.copy(source = "OK, see you tomorrow at nine at the hotel entrance", draft = false)
-        // R77：最新一段的描边在说完后慢慢褪掉（280 毫秒），每帧亮度会少一点点（实测约 2%）；字消失一帧那种闪会掉一半以上，4% 仍能抓住
-        frames("灰字变正式", 24, monotonic = true, slack = 25)
+        frames("灰字变正式", 24, monotonic = true)
         while (shown < tr2.length) {
             shown = minOf(tr2.length, shown + 3)
             messages = filler + draft.copy(
                 source = "OK, see you tomorrow at nine at the hotel entrance", translation = tr2.substring(0, shown), draft = false,
             )
-            frames("正式译文出到第 $shown 字", 3, monotonic = true, slack = 25)
+            frames("正式译文出到第 $shown 字", 3, monotonic = true)
         }
         val bright = brightSum(bitmapOf(bubbleTag(id)))
         // R77（用户 12-23）：还在说的最新一段已经是正常颜色，不再半透明；变正式后译文出全，字更多、只会更亮
