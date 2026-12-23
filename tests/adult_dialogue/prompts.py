@@ -13,7 +13,7 @@ import new_words  # noqa: E402
 PLAIN_FOR_UNGLOSSED = False   # 与 NewWords.PLAIN_FOR_UNGLOSSED 一致：云端评测换普通说法反而更差，改为含新词的句子交给混元（new_words.has_hit）
 # D-002W：快模型改为新词直接换成目标语言译法（App: NewWords.MIX_FOR_VNX / MIX_FOR_MIL）
 MIX_FOR_VNX = True
-MIX_FOR_MIL = False
+MIX_FOR_MIL = True    # 云端第 4 轮：MiLMMT 新词翻对 7.9%→62.0%
 
 LANGS = {"zh": ("中文", "Chinese"), "en": ("英语", "English"), "ja": ("日语", "Japanese"),
          "vi": ("越南语", "Vietnamese"), "th": ("泰语", "Thai"), "ko": ("韩语", "Korean"),

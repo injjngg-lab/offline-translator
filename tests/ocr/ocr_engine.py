@@ -373,6 +373,10 @@ class Pipeline:
 
     def __call__(self, img_rgb):
         t0 = time.perf_counter()
+        if os.environ.get("OCR_PRE") == "clahe":   # 实验：先做局部对比度均衡（暗、反光照片）
+            lab = cv2.cvtColor(img_rgb, cv2.COLOR_RGB2LAB)
+            lab[..., 0] = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(lab[..., 0])
+            img_rgb = cv2.cvtColor(lab, cv2.COLOR_LAB2RGB)
         quads = self.det(img_rgb)
         t1 = time.perf_counter()
         crops = [crop_line(img_rgb, q) for q in quads]

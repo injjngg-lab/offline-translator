@@ -4,6 +4,9 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-23 01:54 | live-draft（本机） | [live-timeline-run13-42a5064.txt.gz](live-draft/live-timeline-run13-42a5064.txt.gz) | 记录 | 45 KB |
+| 2026-12-23 01:54 | live-draft（本机） | [live-timeline-run14-52ec617.txt.gz](live-draft/live-timeline-run14-52ec617.txt.gz) | 记录 | 45 KB |
+| 2026-12-22 23:24 | live-draft（本机） | [live-timeline-run12-4b54519.txt.gz](live-draft/live-timeline-run12-4b54519.txt.gz) | 记录 | 25 KB |
 | 2026-12-22 22:31 | speech-e2e | [bench-d015l-zh-ft3-report.md](speech-e2e/bench-d015l-zh-ft3-report.md) | 报告 | 32 KB |
 | 2026-12-22 22:31 | speech-e2e | [bench-d015l-zh-ft3-summary.json](speech-e2e/bench-d015l-zh-ft3-summary.json) | 汇总 | 56 KB |
 | 2026-12-22 21:52 | speech-e2e | [cand-mt-hi.json](speech-e2e/cand-mt-hi.json) | 记录 | 1 KB |

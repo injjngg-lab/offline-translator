@@ -117,4 +117,21 @@ class LiveDraftTest {
         assertEquals("", u.tail)
         assertEquals(shown, d.translation())
     }
+
+    /** 只出定下来的：两次一致的原文末尾有标点就可以交出去，不用等后面有字；很长没标点就整截交 */
+    @Test
+    fun steadyBreaksAtAgreedPunctuationAndForcesLongRuns() {
+        val d = LiveDraft(Lang.EN, Lang.ZH, eager = true, steady = true)
+        d.feed("Well I think we should go now, because")
+        val t = d.feed("Well I think we should go now, because it is")
+        assertEquals(listOf("Well I think we should go now,"), t.fixed)
+        d.putFixed(t.fixed[0], "嗯，我觉得我们现在该走了，")
+        val long = "because it is getting really late and the last train leaves in about ten minutes from here"
+        d.feed("Well I think we should go now, $long")
+        val u = d.feed("Well I think we should go now, $long so")
+        assertEquals(1, u.fixed.size)
+        assertTrue(u.fixed[0].startsWith("because it is getting"))
+        // 交出去的不会再交第二遍
+        assertTrue(d.feed("Well I think we should go now, $long so we").fixed.isEmpty())
+    }
 }

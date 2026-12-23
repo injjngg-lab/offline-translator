@@ -99,6 +99,9 @@ class NewWordsTest {
         // 用户真机 12-22 两次报“tuanbowl 团播没译出来”：识别写成拼音/英文样子也要纠回团播并给术语
         assertEquals("我昨晚看团播看到两点", nw.fixAsr("我昨晚看tuanbowl看到两点", Lang.ZH))
         // 英语听成 tuan bowl：先按识别纠错换成 tuanbo，再给术语（字幕组核验后 tuan bowl 从写法挪进纠错写法）
+        // 用户 12-23 真机第 4 次：英语一段讲团播的话里 Tuanbo 被认成 twine bowl（“卷进一个绳状碗里”）
+        val twine = nw.fixAsr("and you scroll into a twine bowl.", Lang.EN)
+        assertTrue(twine, nw.lookup(twine, Lang.EN, Lang.ZH).any { it.second == "团播" })
         val fixed = nw.fixAsr("I watched a tuan bowl last night", Lang.EN)
         assertTrue(fixed, nw.lookup(fixed, Lang.EN, Lang.ZH).any { it.second == "团播" })
     }
