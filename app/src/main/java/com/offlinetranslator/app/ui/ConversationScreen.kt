@@ -231,7 +231,9 @@ fun ConversationScreen(
     var typeWith by remember { mutableStateOf<String?>(null) }
     var phrasesOpen by remember { mutableStateOf(false) }
     var summaryOpen by remember { mutableStateOf(false) }
-    val missing = remember(myLang, partnerLang) { controller.missingPacks() }
+    // 后台下完模型后也要重算（审查 B5：黄条不消失、一键开始仍判缺模型）
+    val downloadsDone = (androidx.compose.ui.platform.LocalContext.current.applicationContext as? com.offlinetranslator.app.TranslatorApp)?.downloads?.finished?.intValue ?: 0
+    val missing = remember(myLang, partnerLang, downloadsDone) { controller.missingPacks() }
     // 用户 12-22“默认安好”：拍照认字模型（含泰/韩/越增强包）跟着语言对自动装，不等第一次拍照再提示
     LaunchedEffect(myLang, partnerLang, missing.isEmpty()) { if (missing.isEmpty()) onPairReady(myLang, partnerLang) }
     // 选了高质量档却在用标准翻译模型：挂一条提示，点一下重试

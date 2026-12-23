@@ -200,6 +200,11 @@ class ConversationController(context: Context, val settings: Settings, val model
     private var capture: AudioCapture? = null
     /** 开始听时回调（App 用来启动“对话进行中”前台服务，R48）；在调用 startListening 的线程上执行 */
     @Volatile var onListenStart: (() -> Unit)? = null
+    /**
+     * 点说话时没有麦克风权限（引导页点了“跳过”、或在系统设置里收回了）：界面在时由它当场向系统申请（审查 B4：
+     * 原来只弹 3 秒提示，要杀掉重开才会再问）。返回 true 表示已经去申请了，这次不往下走。
+     */
+    @Volatile var onNeedMic: (() -> Boolean)? = null
     /** 对话界面是否可见（MainActivity onStart/onStop 设置）；不可见时不刷音量条 */
     @Volatile var uiVisible = true
         set(v) {
@@ -810,6 +815,10 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 不阻塞调用线程：说话检测器的创建、等上一轮收音结束、打开麦克风都在后台进行。
      */
     fun startListening(side: Side?, hold: Boolean = false) {
+        if (AudioCapture.testFeed == null &&
+            androidx.core.content.ContextCompat.checkSelfPermission(appContext, android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED &&
+            onNeedMic?.invoke() == true
+        ) return
         if (warmedAt == 0L) rewarm()
         interruptSpeaking()
         // 用户自己点了按钮（常见是朗读中途打断接着说）：这次朗读不再触发“念完自动切到另一方”
@@ -1413,7 +1422,7 @@ class ConversationController(context: Context, val settings: Settings, val model
     }
 
     /** 清掉亲密语境；正在跑的提前翻译一并作废（等它停下再清一次，免得它在清完之后又记进一句） */
-    private fun resetAdultContext() {
+    fun resetAdultContext() {
         clearPreview()
         specMt?.let { specMt = null; it.job.cancel() }
         AdultContext.reset()
@@ -1832,7 +1841,8 @@ class ConversationController(context: Context, val settings: Settings, val model
                 }
             }
         }
-        return if (onlineActive()) {
+        // 草稿（每说一小截翻一次）不走联网：否则免费额度很快用完，正式那句反而退回离线（审查 C3）
+        return if (onlineActive() && !rough) {
             OnlineFirst().run(
                 online = { cb -> online.translateStreaming(text, from, to, history, cb) },
                 offline = offlineRun,
@@ -1870,11 +1880,15 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 文件翻译时不收音，识别模型和对话共用。
      */
     fun recognizeClip(lang: Lang?, samples: FloatArray, accurate: Boolean = false): Pair<Lang, String> {
-        var r = if (lang != null) lang to (if (accurate) recognizer.recognizeAccurate(lang, samples) else recognizer.recognize(lang, samples))
-        else recognizer.recognizeAuto(settings.myLang, settings.partnerLang, samples, null)
-        // 两种都有（自动判断）：先判断出语言，准确优先时再用这种语言的高质量识别模型重识别一遍
-        if (lang == null && accurate && r.second.isNotBlank() && recognizer.hasAccurateModel(r.first)) {
-            r = r.first to recognizer.recognizeAccurate(r.first, samples).ifBlank { r.second }
+        // 录音/视频/字幕不是当前这场对话：识别后的纠错也按“文档”规则，不跟对话的亲密语境走（审查 C2，和翻译那半一致）
+        var r = AdultContext.documentBlocking {
+            var x = if (lang != null) lang to (if (accurate) recognizer.recognizeAccurate(lang, samples) else recognizer.recognize(lang, samples))
+            else recognizer.recognizeAuto(settings.myLang, settings.partnerLang, samples, null)
+            // 两种都有（自动判断）：先判断出语言，准确优先时再用这种语言的高质量识别模型重识别一遍
+            if (lang == null && accurate && x.second.isNotBlank() && recognizer.hasAccurateModel(x.first)) {
+                x = x.first to recognizer.recognizeAccurate(x.first, samples).ifBlank { x.second }
+            }
+            x
         }
         val heard = if (SpeechRecognizer.isUnclear(r.second)) "" else r.second
         // R60：电话录音、口语里的口吃重复（交交交、跟跟你、明天上午明天上午）先清掉再翻译
@@ -1925,8 +1939,8 @@ class ConversationController(context: Context, val settings: Settings, val model
     fun retryHighTier() {
         if (_state.value.busy) { notice(tr("正在翻译，等这一句完了再试")); return }
         scope.launch(Dispatchers.Default) {
-            offline.reset()
-            runCatching { offline.ensureLoaded() }
+            // 和换档一样先等正在跑的翻译（草稿、提前翻译、字幕、拍照）停下再动模型，否则会释放正在用的原生句柄（审查 A3）
+            mtLock.withLock { offline.reset(); runCatching { offline.ensureLoaded() } }
                 .onSuccess { if (com.offlinetranslator.app.mt.MtStatus.state.value.high) notice(tr("已启用高质量翻译模型（7B）")) }
                 .onFailure { notice(it.message ?: tr("离线翻译模型加载失败")) }
         }
@@ -1938,7 +1952,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             // 先加载小的识别模型，再加载大的翻译模型，错开内存高峰
             if (autoMode) recognizer.preloadAuto(settings.myLang, settings.partnerLang)
             else langsInUse().forEach { recognizer.preload(it) }
-            val loaded = runCatching { offline.ensureLoaded() }.onFailure { notice(it.message ?: tr("离线翻译模型加载失败")) }.isSuccess
+            val loaded = mtLock.withLock { runCatching { offline.ensureLoaded() } }.onFailure { notice(it.message ?: tr("离线翻译模型加载失败")) }.isSuccess
             // 翻译模型预热：权重是用到才从存储读进内存的，不预热的话第一句要多等好几秒。
             // D-005H（用户 12-22 真机第一句翻译 8 秒、首字 7.4 秒，之后的句子 1 秒多）：预热排在朗读模型加载之前——
             // 原来要等两种语言的朗读模型都建好（建模型时几个核全忙）才预热，刚打开就说话时第一句又冷又抢 CPU；
@@ -2049,7 +2063,9 @@ class ConversationController(context: Context, val settings: Settings, val model
                         }
                         earlyUsed = pre != null
                         // D-031L：重识别把前面已经显示的几段改差了（变短、数字变了、否定词没了）就留旧的
-                        windowText = synchronized(holdLock) { m.turn.steady(windowText!!) }
+                        // 只在这次识别的录音确实含前面几段时才比：新段单独识别（超过整轮窗口）时拿上一段的字去比，
+                        // 会把上一段的字插进新段（审查 A1）
+                        if (window !== seg.samples) windowText = synchronized(holdLock) { m.turn.steady(windowText!!) }
                         known to windowText!!
                     } else {
                         val pre = e?.awaitOrNull()?.second?.takeIf { it.isNotEmpty() }

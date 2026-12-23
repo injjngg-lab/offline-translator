@@ -215,7 +215,7 @@ object SpeechSegmenter {
                     val v = n.divide(step)
                     val whole = v.divide(100.toBigInteger())
                     val frac = v.mod(100.toBigInteger()).toInt()
-                    res = "$whole" + (if (frac != 0) ".%02d".format(frac).trimEnd('0') else "") + unit
+                    res = "$whole" + (if (frac != 0) ".%02d".format(java.util.Locale.ROOT, frac).trimEnd('0') else "") + unit
                     break
                 }
             }

@@ -46,10 +46,13 @@ class DownloadService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val center = (application as TranslatorApp).downloads
-        ServiceCompat.startForeground(
-            this, NOTIFICATION_ID, build(this, center),
-            if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0,
-        )
+        // 安卓 15+ 当天 6 小时额度用完、或恰好在后台时进不了前台会抛异常：下载照常在进程里跑，只是没有通知（审查 A5）
+        runCatching {
+            ServiceCompat.startForeground(
+                this, NOTIFICATION_ID, build(this, center),
+                if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0,
+            )
+        }
         if (!center.anyActive()) stopSelfNicely()
         return START_NOT_STICKY
     }

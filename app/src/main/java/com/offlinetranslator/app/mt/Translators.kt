@@ -395,7 +395,8 @@ class OfflineTranslator(
     /**
      * VoxNexus 小模型的句柄：已下载、CPU 支持就加载（同一个文件只试一次）；拿不到为 0。
      * [adult] 为真用成人口语微调版，否则用原版（[ModelCatalog.vnxPackFor]：微调版普通句会冒性话）；
-     * 原版还没下载（旧版升级上来、模型页还没补下）时普通句暂用微调版，译文外溢自检照常把关。
+     * 原版还没下载（旧版升级上来、模型页还没补下）时普通句不用微调版，返回 0 退回混元（审查 C1：R52★ 写死普通句不交微调版；
+     * 拍照等非流式翻译没有译文外溢自检，之前这里会漏）。
      */
     @Synchronized
     private fun vnxModel(adult: Boolean): Long {
@@ -411,6 +412,7 @@ class OfflineTranslator(
                 if (h != 0L) vnxBaseHandle = h
                 return vnxBaseHandle
             }
+            return 0L
         }
         val f = ggufOf(ModelCatalog.MT_VNX) ?: return 0L
         if (vnxHandle != 0L && vnxPath == f.path) return vnxHandle

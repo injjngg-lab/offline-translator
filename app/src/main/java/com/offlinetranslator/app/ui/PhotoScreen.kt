@@ -63,6 +63,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -127,8 +128,9 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
     val clipboard = LocalClipboardManager.current
 
     // 拍照：系统相机拍好存到本 App 缓存目录（不需要相机权限）
-    var pending by remember { mutableStateOf<Uri?>(null) }
-    var pendingFile by remember { mutableStateOf<File?>(null) }
+    // rememberSaveable：拍照时本 App 进程被系统回收，回来仍能接住这张照片（审查 B1）
+    var pending by rememberSaveable { mutableStateOf<Uri?>(null) }
+    var pendingFile by rememberSaveable { mutableStateOf<File?>(null) }
     val takePicture = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val u = pending
         if (ok && u != null) {
