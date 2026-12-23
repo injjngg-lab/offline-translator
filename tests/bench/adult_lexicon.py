@@ -85,6 +85,28 @@ else:
     # “一句里凑齐两处证据就算成人话”用的两张表：weak = 不能当证据的弱撞车词；pair_terms = 可当证据的话题词
     _WEAK = {l: {_norm_form(w, l) for w in ws} for l, ws in _D.get("weak", {}).items()}
     _PAIR_TERMS = {l: {_norm_form(w, l) for w in ws} for l, ws in _D.get("pair_terms", {}).items()}
+    # D-001K：亲密模式里日常常用的撞车词（weak 表里 Tatoeba 日常句常出现的），本句另有成人/话题说法才给成人译法（见 glossary）
+    _GATE = {l: {_norm_form(w, l) for w in ws} for l, ws in _D.get("intimate_gate", {}).items()}
+    # 日语片假名短说法（≤3 字，如 イク、バック、ゴム）：前一个字是片假名、或后一个字是片假名大字（不是 ッ/ァィゥェォ/ャュョ/ー、
+    # 也不是同一个说法重复）就算长词中间（マイク、フィードバック、イクラ），不算命中
+    _KATA = re.compile("[\u30a1-\u30fa\u30fc]+")
+    _KATA_BIG = "[\u30a2\u30a4\u30a6\u30a8\u30aa-\u30c2\u30c4-\u30e2\u30e4\u30e6\u30e8-\u30fa]"
+    _BOUND = {}
+
+    def _bound(f, src):
+        """要按边界匹配的说法的正则（中日泰韩里的纯拉丁字母说法；日语片假名短说法），其余返回 None。App 里 Entry.ascii"""
+        if src in WORD_LANGS:
+            return None
+        k = (src, f)
+        if k not in _BOUND:
+            if f.isascii():
+                _BOUND[k] = re.compile(r"(?<![a-z0-9])" + re.escape(f) + r"(?![a-z0-9])")
+            elif src == "ja" and len(f) <= 3 and _KATA.fullmatch(f):
+                e = re.escape(f)
+                _BOUND[k] = re.compile("(?<![\u30a1-\u30fa\u30fc])" + e + "(?!(?!" + e + ")" + _KATA_BIG + ")")
+            else:
+                _BOUND[k] = None
+        return _BOUND[k]
     for _c in _D["concepts"]:
         for _l, _forms in _c["forms"].items():
             for _f in _forms:
@@ -187,8 +209,8 @@ else:
                 if not rx.search(t):
                     continue
                 t = rx.sub(" ", t)
-            elif src not in WORD_LANGS and f.isascii():
-                m = re.search(r"(?<![a-z0-9])" + re.escape(f) + r"(?![a-z0-9])", t)
+            elif _bound(f, src):
+                m = _bound(f, src).search(t)
                 if not m:
                     continue
                 t = t[:m.start()] + " " * len(f) + t[m.end():]
@@ -207,8 +229,8 @@ else:
     def _hit(t, f, src):
         if src in AFFIX_LANGS:
             return _affix_rx(f).search(t) is not None
-        if src not in WORD_LANGS and f.isascii():
-            return re.search(r"(?<![a-z0-9])" + re.escape(f) + r"(?![a-z0-9])", t) is not None
+        if _bound(f, src):
+            return _bound(f, src).search(t) is not None
         return (f" {f} " if src in WORD_LANGS else f) in t
 
     def context_hits(text, src, max_hits=2):
@@ -223,8 +245,8 @@ else:
                 if not rx.search(t):
                     continue
                 t = rx.sub(" ", t)
-            elif src not in WORD_LANGS and f.isascii():
-                m = re.search(r"(?<![a-z0-9])" + re.escape(f) + r"(?![a-z0-9])", t)
+            elif _bound(f, src):
+                m = _bound(f, src).search(t)
                 if not m:
                     continue
                 t = t[:m.start()] + " " * len(f) + t[m.end():]
@@ -238,15 +260,22 @@ else:
                 break
         return len(used)
 
-    def glossary(text, src, tgt, limit=None, adult=False):
+    def glossary(text, src, tgt, limit=None, adult=False, warm=False):
         """adult=True 表示处在成人语境（这句或最近几句有明确成人说法），这时有歧义的说法也触发，最多 8 条（平时 6 条）"""
         if limit is None:
             limit = 8 if adult else 6
         t = _prep(text, src)
-        found, used = [], set()
+        found, used, ev = [], set(), None
         for f, c, lv, disp in _INDEX.get(src, []):
             if lv == 1 and not adult:
                 continue
+            if lv == 1 and f in _GATE.get(src, ()):
+                # 亲密模式里的日常常用撞车词：本句没有别的成人/话题说法、前面几句也没有明确成人说法（warm，App 里 AdultContext.warm）
+                # 就不给（“一起去吃饭”不该提示成高潮）
+                if ev is None:
+                    ev = warm or is_adult(text, src) or context_hits(text, src, 3) >= 2
+                if not ev:
+                    continue
             if c["id"] in used or tgt not in c["target"]:
                 continue
             key = f" {f} " if src in WORD_LANGS else f
@@ -262,9 +291,9 @@ else:
                 if len(found) >= limit:
                     break
                 continue
-            if src not in WORD_LANGS and f.isascii():
-                # 中日泰韩里的拉丁字母说法（NTR、BJ、AV）要整词匹配，免得命中 Sintra 这种词的一部分
-                m = re.search(r"(?<![a-z0-9])" + re.escape(f) + r"(?![a-z0-9])", t)
+            if _bound(f, src):
+                # 中日泰韩里的拉丁字母说法（NTR、BJ、AV）要整词匹配，免得命中 Sintra 这种词的一部分；日语片假名短说法同理（マイク≠イク）
+                m = _bound(f, src).search(t)
                 if not m:
                     continue
                 found.append((disp, c["target"][tgt]))

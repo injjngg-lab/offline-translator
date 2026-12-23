@@ -115,8 +115,11 @@ class IntimateModeTest {
         assertTrue(ctx.observe("Good morning", Lang.EN, 0L))
         assertTrue(ctx.observe("Good morning", Lang.EN, 0L))   // 同一句重复调用（重试、流式）结论不变
         assertTrue(ctx.observe("你明天几点上班", Lang.ZH, 1_000L))
+        // D-001K（用户 12-23：“手机翻译软件优先于日常的对话”）：日常常用撞车词，前面没说过明确成人话时先按日常意思
+        assertEquals(emptyList<String>(), terms("Harder.", Lang.EN, Lang.ZH))
+        assertTrue("这句自己另有成人说法（再深一点）照给", terms("爸爸，再深一点", Lang.ZH, Lang.EN).contains("daddy"))
+        assertTrue(ctx.observe("Fuck me, don't stop.", Lang.EN, 1_500L))
         assertEquals(listOf("用力"), terms("Harder.", Lang.EN, Lang.ZH))
-        assertTrue(terms("爸爸，再深一点", Lang.ZH, Lang.EN).contains("daddy"))
         ctx.prescoreAll(listOf("Kiss me", "Slowly"), Lang.EN, 2_000L)
         assertEquals(0, scorerCalls.get())
     }
@@ -126,6 +129,7 @@ class IntimateModeTest {
     fun documentsIgnoreIntimateMode() {
         on()
         val menu = "两人套餐加一份鸡"
+        ctx.observe("操我，别停", Lang.ZH, 0L)   // 前面刚说过明确成人话（AdultContext.warm），撞车词照给
         assertTrue("开着时对话里会按成人语境（这就是要隔开的原因）", terms(menu, Lang.ZH, Lang.EN).isNotEmpty())
         ctx.reset()
         ctx.documentBlocking {

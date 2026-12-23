@@ -28,13 +28,36 @@ class TermGlossaryTest {
             val tgt = Lang.fromCode(c.getString("tgt"))!!
             val exp = c.getJSONArray("terms").let { a -> (0 until a.length()).map { a.getJSONArray(it).let { p -> p.getString(0) to p.getString(1) } } }
             val adult = c.optBoolean("adult", false)
-            val got = glossary.lookup(c.getString("text"), src, tgt, adult)
+            val got = glossary.lookup(c.getString("text"), src, tgt, adult, warm = false)
             if (got != exp) failures += "${c.getString("text")} [$src→$tgt adult=$adult] 期望 $exp 实际 $got"
             if (c.has("is_adult") && glossary.isAdult(c.getString("text"), src) != c.getBoolean("is_adult")) {
                 failures += "${c.getString("text")} [$src] isAdult 应为 ${c.getBoolean("is_adult")}"
             }
         }
         assertTrue("与 Python 参考实现不一致：\n" + failures.joinToString("\n"), failures.isEmpty())
+    }
+
+    /**
+     * D-001K：亲密模式开着（成人语境）时，日常常用撞车词（intimate_gate）本句另有成人说法、或前面几句说过明确成人话（warm）才给成人译法；
+     * 日语片假名短说法不在长词中间认（マイク≠イク）。用户 12-23：“手机翻译软件优先于日常的对话”。
+     */
+    @Test
+    fun intimateGateAndKatakanaBoundary() {
+        fun t(s: String, from: Lang, to: Lang, warm: Boolean = false) = glossary.lookup(s, from, to, adult = true, warm = warm).map { it.first }
+        assertEquals(emptyList<String>(), t("我们一起去吃饭吧。", Lang.ZH, Lang.EN))
+        assertTrue(t("我们一起去吃饭吧。", Lang.ZH, Lang.EN, warm = true).any { "一起去" in it })
+        assertEquals(emptyList<String>(), t("中午随便吃个快餐吧。", Lang.ZH, Lang.EN))
+        assertTrue("这句自己有成人说法：撞车词照给", t("爸爸，再深一点", Lang.ZH, Lang.EN).contains("爸爸"))
+        assertEquals(emptyList<String>(), t("Do you think Tom will try harder next time?", Lang.EN, Lang.ZH))
+        assertTrue(t("Fuck me harder, baby", Lang.EN, Lang.ZH).contains("baby"))
+        // 片假名边界：长词中间不认，句首/重复/接小字照认
+        assertTrue(t("マイクは笑った。", Lang.JA, Lang.ZH, warm = true).none { it == "イク" })
+        assertTrue(t("トムはバイクを降りた。", Lang.JA, Lang.ZH, warm = true).none { it == "イク" })
+        assertTrue(t("フィードバックをください。", Lang.JA, Lang.ZH, warm = true).none { it.startsWith("バック") })
+        assertTrue(t("イクイク、もうダメ", Lang.JA, Lang.ZH, warm = true).any { it.startsWith("イク") })
+        assertTrue(t("イクッ…！", Lang.JA, Lang.ZH, warm = true).any { it.startsWith("イク") })
+        // 平时（亲密模式关）照旧不给撞车词
+        assertEquals(emptyList<String>(), glossary.lookup("我们一起去吃饭吧。", Lang.ZH, Lang.EN, adult = false, warm = true))
     }
 
     @Test
