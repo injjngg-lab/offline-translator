@@ -43,6 +43,10 @@ done
 if grep -q '^comet=1' tests/mt_big/run.txt; then
   pip -q install numpy "setuptools<70" unbabel-comet --extra-index-url https://download.pytorch.org/whl/cpu >/dev/null
   echo "翻译全部完成：$(( $(date +%s) - t0 )) 秒，开始 COMET" | tee -a results/timing.txt
-  python3 tests/mt_big/run_eval.py comet results/out-*.jsonl
+  # 并行打分（用户 12-24 同意）：先单独下好模型，再按文件分多个进程，每个进程 4 线程；大文件先跑
+  python3 -c 'from comet import download_model; download_model("Unbabel/wmt22-comet-da")' >/dev/null 2>&1
+  CP=$(( $(nproc) / 4 )); [ $CP -lt 1 ] && CP=1
+  ls -S results/out-*.jsonl | xargs -P $CP -I{} sh -c 'OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 TOKENIZERS_PARALLELISM=false python3 tests/mt_big/run_eval.py comet {} > {}.comet.log 2>&1 || echo "打分失败 {}"'
+  tail -q -n1 results/*.comet.log
 fi
 echo "全部完成：$(( $(date +%s) - t0 )) 秒" | tee -a results/timing.txt
