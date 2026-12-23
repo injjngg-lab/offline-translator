@@ -39,7 +39,8 @@ class DiagScreenDeviceTest {
         val dir = ScreenRecorder.dir(act)
         dir.listFiles()?.forEach { it.delete() }
         rule.runOnUiThread { ScreenRecorder.start(act) { true } }
-        Thread.sleep(4000)
+        // 测试里 Compose 的时钟不会自己走，手动推进让界面真的每 0.1 秒重画
+        repeat(40) { rule.mainClock.advanceTimeBy(100); Thread.sleep(100) }
         rule.runOnUiThread { ScreenRecorder.stop() }
         Thread.sleep(2500)
         val vids = dir.listFiles()?.filter { it.name.endsWith(".mp4") }.orEmpty()

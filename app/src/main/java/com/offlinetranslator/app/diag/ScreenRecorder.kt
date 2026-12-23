@@ -78,6 +78,7 @@ object ScreenRecorder {
         private var muxing = false
         private var segStart = 0L
         private var frames = 0
+        private var lastCapture = 0L
         private var bitmap: Bitmap? = null
         private val info = MediaCodec.BufferInfo()
 
@@ -108,7 +109,8 @@ object ScreenRecorder {
                 if (!running.get()) return
                 val fps = if (runCatching(active).getOrDefault(false)) FPS_ACTIVE else FPS_IDLE
                 if (System.currentTimeMillis() - segStart >= SEGMENT_SEC * 1000L && frames > 0) { closeSegment(); openSegment() }
-                if (dirty || frames == 0) capture()
+                // 没重画就不截；但至少每 5 秒补一帧，录像时间轴才和诊断记录对得上
+                if (dirty || frames == 0 || System.currentTimeMillis() - lastCapture >= 5000) capture()
                 handler.postDelayed(this, 1000L / fps)
             }
         }
@@ -117,6 +119,7 @@ object ScreenRecorder {
             val bmp = bitmap ?: return
             val surface = input ?: return
             dirty = false
+            lastCapture = System.currentTimeMillis()
             runCatching {
                 PixelCopy.request(activity.window, bmp, { result ->
                     if (result != PixelCopy.SUCCESS || !running.get()) return@request
