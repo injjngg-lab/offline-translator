@@ -55,6 +55,8 @@ jobs:
           ssh-keygen -q -t ed25519 -N '' -f key
           extra=""; [ "${{ inputs.nested }}" = "true" ] && extra="--enable-nested-virtualization --min-cpu-platform=automatic"
           ok=""
+          # 配额（全区 32 核）被别的测试占着时会报 exceeded：每轮都不行就等 3 分钟再试，最多等约 45 分钟
+          for round in $(seq 15); do
           for mt in ${{ inputs.machines }}; do
             for z in us-central1-a us-central1-b us-central1-c us-central1-f us-west1-a us-west1-b us-east1-b us-east1-c us-west4-a us-east4-a; do
               if gcloud compute instances create "$VM" --zone=$z --machine-type=$mt $extra \
@@ -66,6 +68,8 @@ jobs:
               fi
               echo "$mt @ $z 不行：$(grep -m1 -oE 'QUOTA[A-Z_]*|ZONE_RESOURCE[A-Z_]*|exceeded|not available|not supported|Invalid[^.]*' err.txt | head -1)"
             done
+          done
+          [ -n "$ok" ] && break; echo "第 $round 轮都开不了，3 分钟后再试"; sleep 180
           done
           [ -n "$ok" ] || { echo "所有机型/区域都开不了"; exit 1; }
       - name: 等机器能登录
