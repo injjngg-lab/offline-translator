@@ -85,3 +85,15 @@
 # asr_override=zh:standard=sv-zh-w5
 # ft_tag=svzh-ft3
 # （d015l-zh-ft3 已触发：云端运行 51085423164；当前没有待跑配置）
+# d016l-vi-2b（12-23）：越南语高质量档吵时用大号 Cohere 2.0（arm64 已验），安静（≥30 dB）仍用 Zipformer；quiet_sweep 扫门槛。标准档不动（快速档不许慢三倍）
+langs=vi
+label=d016l-vi-2b
+shards=6
+limit_real=300
+comet=true
+conds=clean,phone,noisy
+mt_groups=clean,phone noisy
+mt_tiers=standard,high
+asr_override=vi:high=cohere2-vi
+quiet=vi:high=sherpa-onnx-zipformer-vi-30M-int8-2026-02-09@30
+quiet_sweep=1

@@ -235,6 +235,13 @@ object ModelCatalog {
      */
     // 12-22 英语线 arm64 复现：sakurasui 2B 包一加载就崩（ORT 1.28.2 MatMulNBits 4 位预打包），Nano 包不崩
     // → 韩语只用 Nano，越南语暂不换（Nano 越南语外放/嘈杂只好 1–3 点）。
+    /**
+     * D-016L 韩语高质量档：大号 Cohere 2.0（和英语 / 阿拉伯语同一份文件，language="ko"）。识别库换 onnxruntime 1.32 后
+     * arm64 用韩语录音加载 + 识别通过（工作流 cohere-arm-kovi.yml）。整链路 d014l-kovi 同批（高质量档 2B 对 Nano）：
+     * 真人 干净/外放/嘈杂 6.2/11.7/22.8%（Nano 7.0/15.7/29.9%），亲密台词从录音进入 28/20/20（Nano 21/19/12，共 29），普通句进成人 0；
+     * 实时率 0.18（Nano 0.06）。2B 没下载或在这台手机加载崩过（[cohere2bBroken]）时用 Nano。标准档不变（用户 12-23：快速档不许慢三倍）。
+     */
+    val ASR_KO_COHERE: ModelPack get() = ASR_AR_COHERE
 
     /**
      * D-014L 韩语标准档吵时：Cohere Transcribe 2.0 Nano（450M int8，Sporer 转的 sherpa v1 接口包，文件名同大模型）。
@@ -717,7 +724,7 @@ object ModelCatalog {
             Lang.ZH -> ASR_KO_QWEN3
             Lang.EN -> if (en2b()) ASR_EN_COHERE else ASR_EN_COHERE_NANO
             Lang.JA -> ASR_JA_HAAS15
-            Lang.KO -> ASR_KO_COHERE_NANO
+            Lang.KO -> if (en2b()) ASR_KO_COHERE else ASR_KO_COHERE_NANO   // D-016L
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
             Lang.HI -> ASR_HI
@@ -739,6 +746,7 @@ object ModelCatalog {
             list += ASR_EN_COHERE_NANO   // D-004E：Nano 一直下载，2B 用不了时兜底
             if (en2b()) list += ASR_EN_COHERE
         }
+        if (Lang.KO in langs && tier == QualityTier.HIGH) list += ASR_KO_COHERE_NANO   // D-016L：大号用不了时兜底
         langs.forEach { l -> noisyAsrPackFor(l, tier, asrPackFor(l, tier))?.let { list += it } }   // D-014L 韩语吵时用的
         if (langs.any { it in SENSEVOICE_LANGS }) list += ASR_SENSEVOICE
         if (langs.any { it in WHISPER_LID_LANGS } || needsWhisperAssist(langs)) list += LID_WHISPER
