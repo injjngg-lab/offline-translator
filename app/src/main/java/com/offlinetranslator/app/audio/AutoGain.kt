@@ -30,9 +30,10 @@ class AutoGain {
         const val MIN_WINDOWS = 31
         /** “说话那么响”的窗放大到这个均方根（约 −26 dBFS） */
         const val TARGET = 0.05f
-        const val MAX = 16f
-        /** 底噪放大后不超过这个均方根（约 −45 dBFS） */
-        const val NOISE_CEIL = 0.0056f
+        /** 最多放大多少倍（D-032L 16 → 32：比真机那次再小 6 dB 的录音 16 倍不够，说话检测认不出） */
+        const val MAX = 32f
+        /** 底噪放大后不超过这个均方根（约 −39 dBFS；D-032L 随上限一起放宽一倍） */
+        const val NOISE_CEIL = 0.011f
         const val RISE = 1.06f
         const val GATE = 1.6f
         const val HANG = 6

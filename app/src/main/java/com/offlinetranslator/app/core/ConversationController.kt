@@ -144,6 +144,8 @@ class ConversationController(context: Context, val settings: Settings, val model
     companion object {
         /** 声音太小的提示：信噪比低于多少、连着几段 */
         private const val QUIET_SEGS = 2
+        /** 放大到这么多倍以上算“声音太小”（D-032L 放大上限提到 32 倍后单独定，仍是原来的 16 倍那一档） */
+        private const val QUIET_BOOST = 15.5f
         /** 念过的译文记多久（J1 回声文字过滤用） */
         const val SPOKEN_KEEP_NS = 20_000_000_000L
 
@@ -861,7 +863,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                     if (take != null) onManualSegment(take, samples)
                     else onSegment(side, samples, stopTailMs = if (pttEndSession == session) pttTailMs() else 0L)
                 },
-                earlySilence = if (take == null && settings.earlyAsr) earlySilenceFor(silence) else 0f,
+                earlySilence = if (take == null && settings.earlyAsr) earlySilenceFor(silence, (if (side != null) listOf(langOf(side)) else listOf(settings.myLang, settings.partnerLang)).any { it == Lang.EN }) else 0f,
                 onEarlySegment = { samples -> if (session == listenSession) onEarlySegment(side, samples) },
                 // 边说边出草稿（R68）；手动结束方式结束才处理，不出
                 onDraft = if (take == null && settings.earlyPreview) { samples -> if (session == listenSession) onDraftAudio(side, samples) } else null,
@@ -913,8 +915,8 @@ class ConversationController(context: Context, val settings: Settings, val model
      * D-006 起连翻译也提前做，提前 0.5 秒比 0.4 秒更划算：命中率 中 86→81%、泰 92→89%、越 75→68%，
      * 但每次命中多省 0.1 秒（识别 + 翻译一般超过 0.5 秒），三种语言按“命中率 × 提前量”算都是 0.5 秒更快。
      */
-    private fun earlySilenceFor(silence: Float): Float =
-        if (silence <= EARLY_PAUSE_SECONDS) 0f else (silence - EARLY_ASR_LEAD_SECONDS).coerceAtLeast(EARLY_PAUSE_SECONDS)
+    private fun earlySilenceFor(silence: Float, english: Boolean = false): Float =
+        PauseDefaults.earlyPause(silence, english, EARLY_ASR_LEAD_SECONDS)
 
     /** 自动模式判断语种时参考的“上一句是谁说的”（提前识别和正式识别必须用同一个参考，结果才一样） */
     private fun autoHint(): Lang? {
@@ -2394,7 +2396,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         val boost = capture?.inputBoost ?: return
         // D-031L：只看放大倍数顶没顶到上限，不再要求“估出的信噪比低于 10”——停顿不放大的录音上信噪比会虚高 20 dB，
         // 真机第二次测试倍数全程顶格，却到 13 分半才凑齐三段，那时已经漏了三成多
-        quietSegs = if (boost >= com.offlinetranslator.app.audio.AutoGain.MAX - 0.5f) quietSegs + 1 else 0
+        quietSegs = if (boost >= QUIET_BOOST) quietSegs + 1 else 0
         if (quietSegs >= QUIET_SEGS && !quietHinted) {
             quietHinted = true
             notice(tr("声音太小，容易漏听、听错：请把手机靠近声音，或把音量调大"))
