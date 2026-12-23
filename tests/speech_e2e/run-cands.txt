@@ -91,3 +91,22 @@
 # concat=0
 # limit=100
 # budget=150
+
+# D-016L（12-23 用户：推不动先查资料找更好的办法）：普通话快速档吵时“两个快模型各识别一遍 + 第三个快模型当裁判选一个”。
+# 旧结果 171 句同批估算：SenseVoice 7.9/23.9/41.1 → 选后 7.7/19.5/38.0（Qwen3 7.1/18.6/36.8），三个加起来仍比 Qwen3 快约 2.5 倍。
+# 这批把样本放大到每个语料 300 句，裁判候选一起跑（Paraformer、Dolphin、SenseVoice 2025、FireRed2 CTC）
+# （已触发：云端运行 51206986074）
+# langs=zh
+# cands=app-zh,voxnexus-zh,paraformer-zh,dolphin-base,sv2025,firered2-ctc,qwen3-asr
+# conds=clean,phone,noisy
+# concat=0
+# limit=300
+# budget=170
+
+# D-016L 泰语 / 老挝语新候选小样本筛（12-23）：Typhoon Whisper turbo 对现用泰语模型；老挝 FastConformer 对现用老挝文模型
+langs=th lo
+cands=app2-th,typhoon-whisper-turbo,omni300-laoft,fastconf-lao,fastconf-lao-ctc
+conds=clean,phone,noisy
+concat=0
+limit=100
+budget=150
