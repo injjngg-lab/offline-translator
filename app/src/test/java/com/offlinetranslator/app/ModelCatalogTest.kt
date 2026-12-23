@@ -353,16 +353,23 @@ class ModelCatalogTest {
 
     @Test
     fun koreanAsrAndTts() {
-        // 韩语标准档主模型 SenseVoice，吵时 Cohere Nano；高质量档一直用 Nano（D-014L；2B 包手机上会崩）；Moonshine 包在清理名单里
+        // 韩语标准档主模型 SenseVoice，吵时 Cohere Nano（D-014L）；Moonshine 包在清理名单里
         val S = com.offlinetranslator.app.core.QualityTier.STANDARD
         val H = com.offlinetranslator.app.core.QualityTier.HIGH
         assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.asrPackFor(Lang.KO, S))
-        assertEquals(ModelCatalog.ASR_KO_COHERE_NANO, ModelCatalog.asrPackFor(Lang.KO, H))
+        // D-016L：高质量档换大号 Cohere（arm64 验过），加载崩过就回 Nano；Nano 一起下载兜底
+        assertEquals(ModelCatalog.ASR_KO_COHERE, ModelCatalog.asrPackFor(Lang.KO, H))
+        assertEquals("asr-ar-cohere2", ModelCatalog.ASR_KO_COHERE.id)
+        assertTrue(ModelCatalog.asrPacksFor(listOf(Lang.ZH, Lang.KO), H).containsAll(listOf(ModelCatalog.ASR_KO_COHERE, ModelCatalog.ASR_KO_COHERE_NANO)))
+        try {
+            ModelCatalog.cohere2bBroken = true
+            assertEquals(ModelCatalog.ASR_KO_COHERE_NANO, ModelCatalog.asrPackFor(Lang.KO, H))
+        } finally { ModelCatalog.cohere2bBroken = false }
         assertEquals(ModelCatalog.ASR_KO_COHERE_NANO, ModelCatalog.noisyAsrPackFor(Lang.KO, S, ModelCatalog.ASR_SENSEVOICE))
         assertNull(ModelCatalog.noisyAsrPackFor(Lang.KO, H, ModelCatalog.ASR_KO_COHERE_NANO))
         assertEquals(ModelCatalog.AsrKind.COHERE_TRANSCRIBE, ModelCatalog.asrKind(ModelCatalog.ASR_KO_COHERE_NANO))
         assertTrue(ModelCatalog.ASR_KO_COHERE_NANO in ModelCatalog.asrPacksFor(listOf(Lang.ZH, Lang.KO), S))
-        // 越南语不换（Cohere 2B 包手机上会崩）
+        // 越南语还没换（D-016L 在量）
         for (t in listOf(S, H)) assertNull(ModelCatalog.noisyAsrPackFor(Lang.VI, t, ModelCatalog.ASR_VI))
         assertTrue("asr-ko-moonshine" in ModelCatalog.OBSOLETE_PACK_IDS)
         assertEquals(ModelCatalog.AsrKind.QWEN3_ASR, ModelCatalog.asrKind(ModelCatalog.ASR_KO_QWEN3))
