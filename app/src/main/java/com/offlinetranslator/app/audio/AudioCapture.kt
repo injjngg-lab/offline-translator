@@ -48,8 +48,10 @@ class AudioCapture(private val vadModelPath: String) {
          * 按真机条件回放（1.25 倍速、回响、真机底噪、人声 −57～−60 dBFS、再加低频杂音）：门槛 0.5 盖住人声 61～97%、
          * 2.5 秒以上的空白最多 12 处；0.3 盖住 95～100%、最多 1 处；纯底噪 300 秒误触发 0 → 1 段（0.7 秒）。
          * 正常音量照旧用 0.5（嘈杂环境里放低门槛会把旁边的声音当成说话）。
+         * D-032L 0.3 → 0.15（同时放大上限 16 → 32 倍）：用真机录音折回的通道和底噪回放 280 秒，音量比那次再小 3 / 6 / 9 dB 时交出的录音
+         * 238 → 278、82 → 266、5 → 227 秒；连漏带错的词错误率 37.8 → 28.4%、81.7 → 41.6%；纯底噪 300 秒误触发 0～3 段（待真机确认）。
          */
-        private const val QUIET_VAD_THRESHOLD = 0.3f
+        private const val QUIET_VAD_THRESHOLD = 0.15f
         private const val QUIET_GAIN = 4f
         /** 总开关（测试对照用） */
         @Volatile var QUIET_VAD = true
@@ -452,6 +454,7 @@ class AudioCapture(private val vadModelPath: String) {
                     if (!detected) cutUntil = -1L
                     draftFrom = front.start.toLong() + seg.size
                     lastEnd = draftFrom
+                    preRoll.deliveredTo(lastEnd)
                     sinceDraft = 0
                 }
                 if (ev != null && history != null) {
@@ -474,7 +477,7 @@ class AudioCapture(private val vadModelPath: String) {
                         if (end - from <= SAMPLE_RATE / 4) continue
                         if (LONG_TURN_CUT && end - from >= (SAMPLE_RATE * longCutSeconds).toLong()) {
                             // 长段：这一停就正式交出一段（D-007H），正式那路之后切出的整段会去掉这部分
-                            history.slice(from, end)?.let { speechSinceEarly = true; cutUntil = end; lastEnd = end; segmentPause = cutSilence; diag.cut("long", from, it.size); runCatching { onSegment(it) } }
+                            history.slice(from, end)?.let { speechSinceEarly = true; cutUntil = end; lastEnd = end; preRoll.deliveredTo(end); segmentPause = cutSilence; diag.cut("long", from, it.size); runCatching { onSegment(it) } }
                             draftFrom = end
                             sinceDraft = 0
                             early.reset()
@@ -489,7 +492,7 @@ class AudioCapture(private val vadModelPath: String) {
                     val end = force.cutAt(from, history.fed)
                     if (end > from) {
                         history.slice(from, end)?.let {
-                            speechSinceEarly = true; cutUntil = end; lastEnd = end; segmentPause = 0f
+                            speechSinceEarly = true; cutUntil = end; lastEnd = end; preRoll.deliveredTo(end); segmentPause = 0f
                             draftFrom = end
                             sinceDraft = 0
                             early.reset()

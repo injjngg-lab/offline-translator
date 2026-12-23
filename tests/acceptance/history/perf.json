@@ -2854,6 +2854,52 @@
    }
   },
   {
+   "round": "D-031L",
+   "date": "2026-12-23",
+   "source": "模拟器整链路时间线（LiveSpeechTimelineDeviceTest，按真实速度喂一分钟录音），云端运行 51353105404",
+   "commit": "dc8dd3b",
+   "ref": "delivery-log D-031L",
+   "wavs": null,
+   "metrics": {
+    "live_en_first_source": {
+     "value": 1.7,
+     "unit": "s"
+    },
+    "live_en_first_translation": {
+     "value": 4.8,
+     "unit": "s"
+    },
+    "live_en_source_max_gap": {
+     "value": 2.5,
+     "unit": "s"
+    },
+    "live_en_translation_max_gap": {
+     "value": 6.6,
+     "unit": "s"
+    },
+    "live_zh_first_source": {
+     "value": 1.7,
+     "unit": "s"
+    },
+    "live_zh_first_translation": {
+     "value": 7.6,
+     "unit": "s"
+    },
+    "live_zh_source_max_gap": {
+     "value": 3.1,
+     "unit": "s"
+    },
+    "live_ja_first_source": {
+     "value": 1.6,
+     "unit": "s"
+    },
+    "live_ja_source_max_gap": {
+     "value": 8.0,
+     "unit": "s"
+    }
+   }
+  },
+  {
    "round": "D-016L-lo",
    "date": "2026-12-23",
    "source": "整链路 d016l-lo-fc 对 d012l-lo-22db（云端同机，标准档；老挝语不够安静的那一路由泰语 Zipformer 换成老挝 FastConformer）",

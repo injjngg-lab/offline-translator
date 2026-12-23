@@ -80,6 +80,14 @@ class PreRoll(private val pre: Int, keep: Int = pre * 2) {
         return from
     }
 
+    /**
+     * 别的路（长段先切、12 秒必切、正式那路只交了后半段）已经把录音交出到 [end]：之后往前补不再越过这里。
+     * 没有它，那几路交出一段后紧接着的下一句往前补 1 秒，会把上一段的结尾再交一遍（回放测试查出，D-032L）。
+     */
+    fun deliveredTo(end: Long) {
+        if (end > prevEnd) prevEnd = end
+    }
+
     fun reset() {
         fed = 0
         snap = null
