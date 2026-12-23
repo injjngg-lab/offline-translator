@@ -5,35 +5,92 @@
  },
  "indicconf-hi": {
   "clean": {
-   "comet": 79.35,
-   "chrf": 21.1,
+   "comet": 79.01,
+   "chrf": 21.2,
    "n": 100
-  },
-  "phone": {
-   "comet": 72.74,
-   "chrf": 16.8,
+  }
+ },
+ "indicconf600-hi": {
+  "clean": {
+   "comet": 79.05,
+   "chrf": 21.0,
    "n": 100
-  },
-  "noisy": {
-   "comet": 59.73,
-   "chrf": 12.2,
+  }
+ },
+ "lekhan-hi": {
+  "clean": {
+   "comet": 70.94,
+   "chrf": 18.0,
+   "n": 100
+  }
+ },
+ "omni1b-deva": {
+  "clean": {
+   "comet": 73.33,
+   "chrf": 19.0,
+   "n": 100
+  }
+ },
+ "omni1b": {
+  "clean": {
+   "comet": 75.24,
+   "chrf": 19.0,
+   "n": 100
+  }
+ },
+ "omni300-deva": {
+  "clean": {
+   "comet": 66.17,
+   "chrf": 15.2,
+   "n": 100
+  }
+ },
+ "omni300": {
+  "clean": {
+   "comet": 69.77,
+   "chrf": 15.6,
    "n": 100
   }
  },
  "qwen3-asr-x": {
   "clean": {
-   "comet": 74.54,
-   "chrf": 18.0,
+   "comet": 72.93,
+   "chrf": 18.5,
    "n": 100
-  },
-  "phone": {
-   "comet": 64.69,
-   "chrf": 13.4,
+  }
+ },
+ "shruti-hi": {
+  "clean": {
+   "comet": 75.22,
+   "chrf": 19.4,
    "n": 100
-  },
-  "noisy": {
-   "comet": 51.48,
-   "chrf": 9.7,
+  }
+ },
+ "whisper-hi-medium": {
+  "clean": {
+   "comet": 78.92,
+   "chrf": 21.8,
+   "n": 95
+  }
+ },
+ "whisper-hi-small-pad30": {
+  "clean": {
+   "comet": 76.63,
+   "chrf": 19.6,
+   "n": 100
+  }
+ },
+ "whisper-hi-small": {
+  "clean": {
+   "comet": 76.62,
+   "chrf": 19.9,
+   "n": 100
+  }
+ },
+ "whisper-turbo": {
+  "clean": {
+   "comet": 70.82,
+   "chrf": 16.5,
    "n": 100
   }
  }

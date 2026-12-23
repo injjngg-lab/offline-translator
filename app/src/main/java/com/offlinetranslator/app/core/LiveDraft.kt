@@ -17,6 +17,8 @@ class LiveDraft(
     private val breaks: String = breaksFor(from),
     /** 紧跟模式（实时字幕设置可选）：没说完的尾巴不等两次识别一致就翻，译文落后更少，淡色部分跳得多 */
     private val eager: Boolean = false,
+    /** 只出定下来的（R72）：没说完的尾巴不翻也不显示，译文只有说完的小半句，出来了就不再改 */
+    private val steady: Boolean = false,
 ) {
     private val agree = LiveCaption.GrayAgreement(from.code)
     private val fixedSource = ArrayList<String>()
@@ -57,6 +59,7 @@ class LiveDraft(
         }
         // 交出去翻的小半句先记上（翻完 putFixed 时销账）：调用方另起一路慢慢翻时，下一次识别不会把同一句再交一遍
         takenUnits += fresh.sumOf { units(it) }
+        if (steady) return Todo(fresh, "")
         if (eager) {
             // 紧跟：尾巴不等两次一致，直接拿这一次识别里已固定部分之后的话去翻（更早出，但淡色部分更会变）
             val raw = rawTail(text, fixedSource.sumOf { units(it) } + takenUnits)
@@ -128,9 +131,22 @@ class LiveDraft(
     /** 目前的译文：（全文，末尾多少个字符是还会变的尾巴） */
     fun translation(): Pair<String, Int> {
         val head = fixedTranslation.fold("") { a, t -> TurnWindow.joinTranslation(a, t, to) }
-        val tail = shownTail()
+        val tail = if (steady) "" else shownTail()
         val all = TurnWindow.joinTranslation(head, tail, to)
         return all to minOf(all.length, tail.length)
+    }
+
+    /**
+     * 一小段一小段对应着的原文和译文（R69/R74：长段说话过程中也要原文挨着自己的译文，不是一整块原文加一整块译文）：
+     * 每个说完的小半句配它固定下来的译文，[shown]（屏幕上显示的原文）里剩下还没翻的接在最后。
+     */
+    fun paras(shown: String): List<Para> {
+        val out = ArrayList<Para>()
+        for (i in fixedSource.indices) out.add(Para(fixedSource[i], fixedTranslation[i]))
+        val rest = rawTail(shown, fixedSource.sumOf { units(it) })
+        val tail = if (steady) "" else shownTail()
+        if (rest.isNotEmpty() || tail.isNotEmpty()) out.add(Para(rest, tail))
+        return out
     }
 
     private fun units(t: String) = LiveCaption.tokens(t, from.code).count { LiveCaption.key(it).isNotEmpty() }

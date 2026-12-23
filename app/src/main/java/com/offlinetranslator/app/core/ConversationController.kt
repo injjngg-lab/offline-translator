@@ -80,13 +80,15 @@ data class Message(
     val tailEpoch: Int = 0,
     /** 长段话按小段对应的原文和译文（R69，见 [Paragraphs]）；空 = 只有一段，看 [source]/[translation] */
     val paras: List<Para> = emptyList(),
+    /** 草稿按小段对应的原文和译文（R74）；空 = 草稿只有 [tailSource]/[tailTranslation] 一整段 */
+    val tailParas: List<Para> = emptyList(),
 ) {
     /** 界面显示的一小段一小段：正文 + 还在说的草稿 */
     fun shownParas(): List<Para> = Paragraphs.group(rawParas(), fromLang, toLang)
 
     private fun rawParas(): List<Para> {
         val body = paras.ifEmpty { if (source.isBlank() && translation.isBlank()) emptyList() else listOf(Para(source, translation)) }
-        return if (tailSource.isEmpty() && tailTranslation.isEmpty()) body else body + Para(tailSource, tailTranslation)
+        return if (tailSource.isEmpty() && tailTranslation.isEmpty()) body else body + tailParas.ifEmpty { listOf(Para(tailSource, tailTranslation)) }
     }
 
     /** 界面显示的原文/译文：正文 + 还在说的草稿 */
@@ -96,9 +98,9 @@ data class Message(
 
     /** 草稿并进正文（内容不变、尾巴仍淡），等准确版来换 */
     fun foldTail(): Message = if (tailSource.isEmpty() && tailTranslation.isEmpty()) this
-        else copy(source = fullSource, translation = fullTranslation, paras = rawParas(), tailSource = "", tailTranslation = "")
+        else copy(source = fullSource, translation = fullTranslation, paras = rawParas(), tailSource = "", tailTranslation = "", tailParas = emptyList())
     fun dropTail(): Message = if (tailSource.isEmpty() && tailTranslation.isEmpty()) this
-        else copy(tailSource = "", tailTranslation = "", faint = 0)
+        else copy(tailSource = "", tailTranslation = "", faint = 0, tailParas = emptyList())
 }
 
 data class UiState(
@@ -1127,7 +1129,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         // 这段切出去了，但准确版可能还要排一会儿队：草稿先记下，后面几段的草稿接在它后面显示（RW14），准确版出来再销掉
         draft?.let { d ->
             val src = draftSource(d)
-            if (src.isNotBlank()) pendingTails[d.epoch] = PendingTail(d.who, d.live.from, src, synchronized(d) { d.live.translation().first })
+            if (src.isNotBlank()) pendingTails[d.epoch] = synchronized(d) { PendingTail(d.who, d.live.from, src, d.live.translation().first, d.live.paras(src)) }
         }
         draft = null
         draftEpoch.getAndIncrement().also { now -> pendingTails.headMap(now - 32).clear() }
@@ -1138,7 +1140,12 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 前面处理得慢时屏幕上的字不涨反缩，等准确版追上来才“突然出一大段”（用户 12-22 真机；模拟器日语时间线原文 10 秒不动）。
      * 读写都在 [specLock] 里。
      */
-    private class PendingTail(val who: Side, val from: Lang, val source: String, val translation: String)
+    private class PendingTail(val who: Side, val from: Lang, val source: String, val translation: String, val paras: List<Para> = emptyList())
+
+    /** 前面还在等准确版的几段草稿的小段，接上 [cur]（正在说的这段的小段） */
+    private fun pendingParas(epoch: Int, who: Side, from: Lang, cur: List<Para>): List<Para> =
+        pendingTails.headMap(epoch).values.filter { it.who == who && it.from == from }
+            .flatMap { it.paras.ifEmpty { listOf(Para(it.source, it.translation)) } } + cur
     private val pendingTails = java.util.TreeMap<Int, PendingTail>()
     /** 准确版已经出到第几段（编号）：这之前的草稿归正式流程收，不再重排 */
     private var settledUpTo = -1
@@ -1178,10 +1185,13 @@ class ConversationController(context: Context, val settings: Settings, val model
                 val own = pendingTails[m.tailEpoch]?.takeIf { it.who == m.side && it.from == m.fromLang }
                 val curS = if (d != null && d.epoch == m.tailEpoch) draftSource(d) else own?.source.orEmpty()
                 val curT = if (d != null && d.epoch == m.tailEpoch) synchronized(d) { d.live.translation().first } else own?.translation.orEmpty()
+                val curP = if (d != null && d.epoch == m.tailEpoch) synchronized(d) { d.live.paras(curS) }
+                    else own?.let { o -> o.paras.ifEmpty { listOf(Para(o.source, o.translation)) } }.orEmpty()
                 val src = SpeechHold.join(ps, curS, m.fromLang)
                 val out = TurnWindow.joinTranslation(pt, curT, m.toLang)
                 if (src.isBlank() && out.isBlank()) m.dropTail()
-                else m.copy(tailSource = src, tailTranslation = out, faint = minOf(m.faint, out.length))
+                else m.copy(tailSource = src, tailTranslation = out, faint = minOf(m.faint, out.length),
+                    tailParas = pendingParas(m.tailEpoch, m.side, m.fromLang, curP))
             })
         }
     }
@@ -1211,7 +1221,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         val to = langOf(other(who))
         if (from != lang) return
         val d = draft?.takeIf { it.epoch == epoch && it.who == who && it.live.from == from && it.live.to == to }
-            ?: Draft(epoch, who, LiveDraft(from, to, eager = true)).also { draft = it }
+            ?: Draft(epoch, who, LiveDraft(from, to, eager = true, steady = !settings.showDraftGray)).also { draft = it }
         // 只有小模型能翻的方向才出译文草稿（老挝语等只出原文）：慢模型翻草稿会占着翻译器、拖慢准确版
         val dir = "${from.code}-${to.code}"
         val quick = if (settings.intimateMode) dir in ModelCatalog.VNX_ADULT_DIRECTIONS
@@ -1260,7 +1270,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             else {
                 val still = synchronized(specLock) {
                     val p = pendingTails[d.epoch] ?: return@synchronized false
-                    pendingTails[d.epoch] = PendingTail(p.who, p.from, p.source, synchronized(d) { d.live.translation().first })
+                    pendingTails[d.epoch] = synchronized(d) { PendingTail(p.who, p.from, p.source, d.live.translation().first, d.live.paras(p.source)) }
                     true
                 }
                 if (!still) return
@@ -1279,7 +1289,8 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 泰语、老挝语不分词、每次识别前面也会大改（近一半被回头改），仍只显示两次一致的部分。
      */
     private fun draftSource(d: Draft): String =
-        if (d.live.from == Lang.TH || d.live.from == Lang.LO) d.live.source else d.live.latest.ifBlank { d.live.source }
+        // 不显示淡色字时（R72，默认）原文也只出两次识别一致的部分，出来了基本不再改
+        if (!settings.showDraftGray || d.live.from == Lang.TH || d.live.from == Lang.LO) d.live.source else d.live.latest.ifBlank { d.live.source }
 
     private fun showDraft(d: Draft, side: Side?, halt: Int) {
         val (text, faint) = synchronized(d) { d.live.translation() }
@@ -1295,12 +1306,14 @@ class ConversationController(context: Context, val settings: Settings, val model
             }
             // 前面已经切出去、还在等准确版的几段：它们的草稿接在前面一起显示，屏幕上的字只涨不缩
             val (waitS, waitT) = pendingPrefix(d.epoch, d.who, d.live.from)
-            val shownS = SpeechHold.join(waitS, draftSource(d), d.live.from)
+            val ownS = draftSource(d)
+            val shownS = SpeechHold.join(waitS, ownS, d.live.from)
             val shownT = TurnWindow.joinTranslation(waitT, text, d.live.to)
+            val shownP = pendingParas(d.epoch, d.who, d.live.from, synchronized(d) { d.live.paras(ownS) })
             if (host != null) {
                 _state.update { st ->
                     st.copy(messages = st.messages.map {
-                        if (it.id == host) it.copy(tailSource = shownS, tailTranslation = shownT, faint = faint, tailEpoch = d.epoch)
+                        if (it.id == host) it.copy(tailSource = shownS, tailTranslation = shownT, faint = faint, tailEpoch = d.epoch, tailParas = shownP)
                         else if (it.tailEpoch == d.epoch) it.dropTail()
                         // 别的气泡上挂着的、已经接进上面这一截的旧草稿：收掉，免得同一段话出现两处
                         else if (it.tailEpoch < d.epoch && it.side == d.who && it.fromLang == d.live.from &&
@@ -1317,7 +1330,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             _state.update { st ->
                 val m = st.preview?.takeIf { it.id == p.id }
                     ?: Message(p.id, d.who, d.live.from, d.live.to, status = MsgStatus.TRANSLATING, draft = true)
-                st.copy(preview = m.copy(source = shownS, translation = shownT.ifEmpty { m.translation },
+                st.copy(preview = m.copy(source = shownS, translation = shownT.ifEmpty { m.translation }, paras = shownP.takeIf { it.size > 1 }.orEmpty(),
                     faint = if (text.isEmpty()) m.faint else faint))
             }
         }

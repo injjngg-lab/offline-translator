@@ -360,7 +360,7 @@ class SpeechRecognizer(
     }
 
     /**
-     * SenseVoice 的中文结果做同音纠错（刚交→肛交 等，见 ChineseHomophoneFixer）；纠错表未加载时原样返回。
+     * SenseVoice、Qwen3-ASR 的中文结果做同音纠错（刚交→肛交 等，见 ChineseHomophoneFixer）；纠错表未加载时原样返回。
      * 普通对话里（不在成人语境）只在证据足够时才改成成人词。
      * 对话处在成人语境时再做一轮只在这种场合才成立的纠错（玩低了→玩滴蜡、那射→内射）。
      */
@@ -371,7 +371,8 @@ class SpeechRecognizer(
     private fun fixBase(text: String, lang: Lang, pack: ModelPack): String {
         // 英语：口语钟点（640 → 6:40）、被拆开的常见专名（Chicago or Hare → Chicago O'Hare）
         if (lang == Lang.EN) return runCatching { EnglishAsrFixer.fix(text) }.getOrDefault(text)
-        if (lang != Lang.ZH || pack.id != ModelCatalog.ASR_SENSEVOICE.id || text.isEmpty()) return text
+        // D-015L：Qwen3-ASR 的中文结果也纠（同批 9297 句高质量档结果：改 58 句全部改对，真人普通录音 5100 句 0 改动）
+        if (lang != Lang.ZH || (pack.id != ModelCatalog.ASR_SENSEVOICE.id && pack.id != ModelCatalog.ASR_KO_QWEN3.id) || text.isEmpty()) return text
         val fixer = ChineseHomophoneFixer.current ?: return text
         return runCatching {
             // 对话不在成人语境、这句自己也没有明确成人说法：按 cold 规则纠错，免得把普通话改成成人词（取票→去嫖）

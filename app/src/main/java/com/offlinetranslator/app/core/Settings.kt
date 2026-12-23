@@ -333,6 +333,32 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("continueNotice", true)
         set(v) = prefs.edit().putBoolean("continueNotice", v).apply()
 
+    /**
+     * 边说边出时要不要显示还会变的淡色字（R72，用户 12-23：“不要这个老是跳来跳去的灰色的字，改来改去的”“选项里面加个选项”）。
+     * 默认不显示：屏幕上只出已经定下来的原文和说完的小半句的译文。
+     */
+    var showDraftGray: Boolean
+        get() = prefs.getBoolean("showDraftGray", false)
+        set(v) = prefs.edit().putBoolean("showDraftGray", v).apply()
+
+    /**
+     * 对话气泡里显示什么（R73，用户 12-23：“只显示译文…或者高亮原文，或者高亮译文”）：
+     * 0 自动（自己说的突出原文、对方说的突出译文，原来的样子）、1 都显示突出原文、2 都显示突出译文、3 只显示译文、4 只显示原文。
+     */
+    var bubbleView: Int
+        get() = prefs.getInt("bubbleView", 0).coerceIn(0, 4)
+        set(v) = prefs.edit().putInt("bubbleView", v).apply()
+
+    /** 对话文字大小（R75，用户 12-23：“字号选择小，但高亮的文字还是非常大”）：0 小、1 标准、2 大；原文、译文、突出的大字一起变 */
+    var bubbleFont: Int
+        get() = prefs.getInt("bubbleFont", 1).coerceIn(0, 2)
+        set(v) = prefs.edit().putInt("bubbleFont", v).apply()
+
+    /** 长段话不分小段、整段显示（R74，用户 12-23：“默认是这种短的，然后可以选择长的”）；默认关 = 分成短小段，原文挨着译文 */
+    var longParas: Boolean
+        get() = prefs.getBoolean("longParas", false)
+        set(v) = prefs.edit().putBoolean("longParas", v).apply()
+
     var showTiming: Boolean
         get() = prefs.getBoolean("showTiming", false)
         set(v) = prefs.edit().putBoolean("showTiming", v).apply()

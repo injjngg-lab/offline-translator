@@ -144,6 +144,11 @@ fun SettingsScreen(
     var useContext by remember { mutableStateOf(s.translateWithContext) }
     var preferFastMt by remember { mutableStateOf(s.preferFastMt) }
     var showTiming by remember { mutableStateOf(s.showTiming) }
+    var showDraftGray by remember { mutableStateOf(s.showDraftGray) }
+    var bubbleView by remember { mutableStateOf(s.bubbleView) }
+    var bubbleMenu by remember { mutableStateOf(false) }
+    var bubbleFont by remember { mutableStateOf(s.bubbleFont) }
+    var longParas by remember { mutableStateOf(s.longParas) }
     var continueNotice by remember { mutableStateOf(s.continueNotice) }
     val notifyPermission = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
@@ -207,6 +212,13 @@ fun SettingsScreen(
         s.translateWithContext = useContext
         s.preferFastMt = preferFastMt
         s.showTiming = showTiming
+        s.showDraftGray = showDraftGray
+        s.bubbleView = bubbleView
+        bubbleViewState.intValue = bubbleView
+        s.bubbleFont = bubbleFont
+        bubbleFontState.intValue = bubbleFont
+        s.longParas = longParas
+        longParasState.value = longParas
         s.continueNotice = continueNotice
         s.earlyAsr = earlyAsr
         s.earlyPreview = earlyPreview
@@ -761,6 +773,42 @@ fun SettingsScreen(
                     )
                 }
                 RowDivider()
+                SettingRow(
+                    title = tr("对话里显示什么"),
+                    subtitle = tr("原文和译文都显示、只显示一种，或者选哪个用大字突出"),
+                    icon = Icons.Outlined.Speed,
+                    onClick = { bubbleMenu = true },
+                ) {
+                    Text(bubbleViewLabel(bubbleView), color = AppColors.Primary, fontSize = AppType.body)
+                }
+                RowDivider()
+                SettingRow(
+                    title = tr("对话文字大小"),
+                    subtitle = tr("原文、译文和突出的大字一起变；点一下换一档"),
+                    icon = Icons.Outlined.Speed,
+                    onClick = { bubbleFont = (bubbleFont + 1) % 3 },
+                ) {
+                    Text(when (bubbleFont) { 0 -> tr("小"); 2 -> tr("大"); else -> tr("标准") }, color = AppColors.Primary, fontSize = AppType.body)
+                }
+                RowDivider()
+                SwitchRow(
+                    title = tr("长段话整段显示"),
+                    subtitle = if (longParas) tr("一长段话的原文和译文各显示成一整段")
+                    else tr("一长段话分成短小段，每小段原文下面紧跟它的译文"),
+                    icon = Icons.Outlined.Speed,
+                    checked = longParas,
+                    onCheckedChange = { longParas = it },
+                )
+                RowDivider()
+                SwitchRow(
+                    title = tr("边说边出时显示淡色字"),
+                    subtitle = if (showDraftGray) tr("还没说完的半句也先用淡色字显示，出字更早，但淡色部分会跟着改")
+                    else tr("只显示已经定下来的原文和译文，不跳不改，比淡色字稍慢一点"),
+                    icon = Icons.Outlined.Speed,
+                    checked = showDraftGray,
+                    onCheckedChange = { showDraftGray = it },
+                )
+                RowDivider()
                 SwitchRow(
                     title = tr("显示每句耗时"),
                     subtitle = tr("在译文下面显示识别、翻译各用了多久和用的哪个模型"),
@@ -954,6 +1002,32 @@ fun SettingsScreen(
         )
     }
 
+    if (bubbleMenu) {
+        AlertDialog(
+            onDismissRequest = { bubbleMenu = false },
+            containerColor = AppColors.Surface,
+            titleContentColor = AppColors.Text,
+            textContentColor = AppColors.Text,
+            title = { Text(tr("对话里显示什么")) },
+            text = {
+                Column {
+                    (0..4).forEach { v ->
+                        val sel = v == bubbleView
+                        Row(
+                            Modifier.fillMaxWidth().clickable { bubbleView = v; bubbleMenu = false }
+                                .heightIn(min = 52.dp).padding(horizontal = 8.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(bubbleViewLabel(v), Modifier.weight(1f), color = if (sel) AppColors.Primary else AppColors.Text)
+                            if (sel) Icon(Icons.Outlined.Check, tr("已选择"), tint = AppColors.Primary)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { bubbleMenu = false }) { Text(tr("关闭")) } },
+        )
+    }
+
     if (enAsrMenu) {
         AlertDialog(
             onDismissRequest = { enAsrMenu = false },
@@ -984,6 +1058,14 @@ fun SettingsScreen(
     }
 
     if (showLicenses) LicensesDialog { showLicenses = false }
+}
+
+private fun bubbleViewLabel(v: Int) = when (v) {
+    1 -> tr("都显示，突出原文")
+    2 -> tr("都显示，突出译文")
+    3 -> tr("只显示译文")
+    4 -> tr("只显示原文")
+    else -> tr("自动（自己说的突出原文，对方说的突出译文）")
 }
 
 private fun enAsrLabel(m: ModelCatalog.EnAsrMode) = when (m) {

@@ -150,7 +150,7 @@ class LiveSpeechTimelineDeviceTest {
                     log("$name $way 日语其余几项只记录不卡")
                     return@use
                 }
-                assertTrue("开口 $firstTr 秒才出译文", firstTr in 0.0..spokeFor && firstTr - 0.5 <= when (name) { "en" -> 4.0; "zh" -> 5.0; else -> 20.0 })   // 日语：模拟器忙时实测到过 15.4 秒（别的线没动对话页的 PR 上），门槛放在波动之外
+                assertTrue("开口 $firstTr 秒才出译文", firstTr in 0.0..spokeFor && firstTr - 0.5 <= when (name) { "en" -> 7.0; "zh" -> 9.0; else -> 20.0 })   /* R72：默认只出说完的小半句的译文，第一句译文要等第一个小半句说完，比淡色字晚 */   // 日语：模拟器忙时实测到过 15.4 秒（别的线没动对话页的 PR 上），门槛放在波动之外
                 // 日语在云端模拟器上还达不到目标（6 次实测 5.1～10.6 秒，另试两份模型并行反而 18.7 秒）：模拟器 4 个核，日语准确版每次重识别
                 // 20 秒窗口（比 10 秒准 1 个点，不减），算力不够，草稿和准确版互相拖。这里先卡住不许比现在更差，
                 // 目标（全部语言原文 1～2 秒跟上）不变，见 delivery-log D-021L、roadmap “D-021L / D-022L 资料与取舍”

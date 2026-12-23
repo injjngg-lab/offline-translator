@@ -193,6 +193,11 @@ fun ConversationScreen(
     var myLang by remember { mutableStateOf(controller.settings.myLang) }
     var partnerLang by remember { mutableStateOf(controller.settings.partnerLang) }
     var flip by remember { mutableStateOf(controller.settings.flipPartner) }
+    LaunchedEffect(Unit) {
+        bubbleViewState.intValue = controller.settings.bubbleView
+        bubbleFontState.intValue = controller.settings.bubbleFont
+        longParasState.value = controller.settings.longParas
+    }
     var autoOn by remember { mutableStateOf(controller.autoMode) }
     var toast by remember { mutableStateOf<String?>(null) }
     var cardFor by remember { mutableStateOf<Message?>(null) }
@@ -1440,6 +1445,13 @@ internal fun MicButton(
 
 // ============================== 气泡 ==============================
 
+/** 气泡里显示什么（Settings.bubbleView）；放在这里，设置页一改对话页马上跟着变 */
+internal val bubbleViewState = mutableIntStateOf(0)
+/** 对话文字大小（Settings.bubbleFont）和长段要不要整段显示（Settings.longParas） */
+internal val bubbleFontState = mutableIntStateOf(1)
+internal val longParasState = mutableStateOf(false)
+internal fun bubbleFontScale(v: Int) = when (v) { 0 -> 0.8f; 2 -> 1.2f; else -> 1f }
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun Bubble(
@@ -1454,6 +1466,10 @@ private fun Bubble(
 ) {
     // 观看者看到“用自己语言写的那一版”：自己说的看原文，对方说的看大字译文
     val mine = m.side == viewer
+    val view = bubbleViewState.intValue
+    val srcMain = when (view) { 1, 4 -> true; 2, 3 -> false; else -> mine }
+    val showSrc = view != 3
+    val showTr = view != 4
     val status = m.status.name
     // 灰字（停顿时先显示、还没确认说完，见 Message.draft）：变淡、不能点；转正式时同一个气泡慢慢加深，不换气泡、不闪
     val provisional = m.draft && (status == "TRANSLATING" || status == "RECOGNIZING")
@@ -1477,8 +1493,9 @@ private fun Bubble(
     }
     // 长段话分成几小段，每段原文挨着自己的译文（R69）；只有一段时照旧
     val paras = remember(m) { m.shownParas() }
-    val shownParas = remember(paras, m.fromLang, m.toLang, glossVersion) {
-        if (paras.size < 2) emptyList()
+    val longParas = longParasState.value
+    val shownParas = remember(paras, m.fromLang, m.toLang, glossVersion, longParas) {
+        if (paras.size < 2 || longParas) emptyList()
         else paras.map { it.copy(translation = com.offlinetranslator.app.core.ForeignGloss.apply(it.translation, m.fromLang, m.toLang)) }
     }
     val canReplay = m.translation.isNotBlank() && !problem
@@ -1519,6 +1536,12 @@ private fun Bubble(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
+          // 对话文字大小（R75）：气泡里的字一起按设置放大缩小，突出的大字也跟着变
+          val base = androidx.compose.ui.platform.LocalDensity.current
+          val scaled = remember(base, bubbleFontState.intValue) {
+              androidx.compose.ui.unit.Density(base.density, base.fontScale * bubbleFontScale(bubbleFontState.intValue))
+          }
+          CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides scaled) {
             when {
                 status == "RECOGNIZING" -> TypingDots(speakerColor, reduceMotion)
                 status == "UNCLEAR" -> ProblemLine(Icons.Filled.HearingDisabled, t.unclear)
@@ -1527,9 +1550,10 @@ private fun Bubble(
                     shownParas.forEachIndexed { i, p ->
                         val faint = if (i == shownParas.lastIndex) m.faint else 0
                         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            if (mine) {
+                            if (srcMain) {
                                 Text(p.source, fontSize = AppType.source, lineHeight = 23.sp, fontWeight = FontWeight.Medium, color = AppColors.Text)
-                                if (p.translation.isNotBlank()) {
+                                if (!showTr) {
+                                } else if (p.translation.isNotBlank()) {
                                     StreamingText(p.translation, AppType.body, 20.sp, FontWeight.Normal, AppColors.TextDim, !reduceMotion, faint)
                                 } else if (i == shownParas.lastIndex) {
                                     TypingDots(AppColors.TextDim, reduceMotion, small = true)
@@ -1540,18 +1564,19 @@ private fun Bubble(
                                 } else if (i == shownParas.lastIndex) {
                                     TypingDots(speakerColor, reduceMotion, small = true)
                                 }
-                                Text(p.source, fontSize = AppType.source, lineHeight = 22.sp, color = AppColors.TextDim)
+                                if (showSrc) Text(p.source, fontSize = AppType.source, lineHeight = 22.sp, color = AppColors.TextDim)
                             }
                         }
                     }
                 }
-                mine -> {
-                    // 自己说的：原文为主，译文作为小字参考
+                srcMain -> {
+                    // 自己说的（或设置成突出原文）：原文为主，译文作为小字参考
                     if (source.isNotBlank()) Text(
                         source, fontSize = AppType.source, lineHeight = 23.sp,
                         fontWeight = FontWeight.Medium, color = AppColors.Text,
                     )
-                    if (translation.isNotBlank()) {
+                    if (!showTr) {
+                    } else if (translation.isNotBlank()) {
                         StreamingText(shownTranslation, AppType.body, 20.sp, FontWeight.Normal, AppColors.TextDim, !reduceMotion, m.faint)
                     } else if (status == "TRANSLATING") {
                         TypingDots(AppColors.TextDim, reduceMotion, small = true)
@@ -1567,11 +1592,12 @@ private fun Bubble(
                     } else {
                         TypingDots(speakerColor, reduceMotion)
                     }
-                    if (source.isNotBlank()) Text(
+                    if (showSrc && source.isNotBlank()) Text(
                         source, fontSize = AppType.source, lineHeight = 22.sp, color = AppColors.TextDim,
                     )
                 }
             }
+          }
             if (m.online && viewer == Side.ME && status == "DONE") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Cloud, null, Modifier.size(12.dp), tint = AppColors.TextDim)

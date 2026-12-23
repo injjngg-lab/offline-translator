@@ -99,4 +99,22 @@ class LiveDraftTest {
         d.putFixed(c.fixed[0], "We're going for a walk in the park this afternoon,")
         assertEquals("", d.feed("我们今天下午去公园散步，然后一起吃").tail)
     }
+
+    /** R72（用户 12-23：“不要这个老是跳来跳去的灰色的字”）：只出定下来的，尾巴不翻不显示，固定的译文出来后不变 */
+    @Test
+    fun steadyShowsOnlyFinishedClauses() {
+        val d = LiveDraft(Lang.ZH, Lang.EN, eager = true, steady = true)
+        assertEquals("", d.feed("我们今天下午去公园散步，然后").tail)
+        val t = d.feed("我们今天下午去公园散步，然后一起")
+        assertEquals(listOf("我们今天下午去公园散步，"), t.fixed)
+        assertEquals("", t.tail)
+        assertEquals("" to 0, d.translation())
+        d.putFixed(t.fixed[0], "We're going for a walk in the park this afternoon,")
+        val shown = d.translation()
+        assertEquals(0, shown.second)
+        d.feed("我们今天下午去公园散步，然后一起吃晚饭再回家")
+        val u = d.feed("我们今天下午去公园散步，然后一起吃晚饭再回家吧")
+        assertEquals("", u.tail)
+        assertEquals(shown, d.translation())
+    }
 }
