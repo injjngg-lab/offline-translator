@@ -100,11 +100,22 @@
 # （d016l-vi-2b 已触发：云端运行 51207857736）
 # d016l-zh-ens（12-23）：普通话标准档“几个快模型互相裁判”——SenseVoice 和 VoxNexus 中文各识别一遍，SenseVoice 2025 当裁判。
 # 门槛先写 99（每段都裁判，逐段记信噪比和三个模型的字，事后离线扫门槛）；七种条件，对 d012l-zh-base / d015l-zh-scene-base
-langs=zh
-label=d016l-zh-ens
-shards=8
+# langs=zh
+# label=d016l-zh-ens
+# shards=8
+# limit_real=300
+# comet=true
+# conds=clean,phone,noisy,close,whisper,scene_near,scene_far
+# mt_groups=clean,phone noisy,close whisper scene_near,scene_far
+# ensemble=zh:standard=voxnexus-zh|sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09@99
+# （d016l-zh-ens 已触发：云端运行 51253593645）
+# d016l-lo-fc（12-23）：老挝吵时那一路从泰语 Zipformer 换成老挝 FastConformer（安静仍 Omni 老挝微调，用户 12-23 定）；门槛照旧 22 dB
+langs=lo
+label=d016l-lo-fc
+shards=4
 limit_real=300
 comet=true
-conds=clean,phone,noisy,close,whisper,scene_near,scene_far
-mt_groups=clean,phone noisy,close whisper scene_near,scene_far
-ensemble=zh:standard=voxnexus-zh|sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09@99
+conds=clean,phone,noisy
+mt_groups=clean,phone noisy
+mt_tiers=standard
+asr_override=lo:fastconf-lao

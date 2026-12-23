@@ -48,7 +48,7 @@ def model_url(name):
         return "hf:" + HF_CANDS[name]
     if name.startswith("sv-"):   # D-012L W5：Kaggle 微调的 SenseVoice（kaggle-train-zh.yml 传到 release kaggle-ft，文件名 <产物名>-<包名>）
         return f"{E2E_RELEASE.rsplit('/', 1)[0]}/kaggle-ft/{os.environ.get('E2E_FT_TAG', 'svzh-ft1')}-{name}.tar.bz2"
-    if name in (M_CHAOPHRAYA_TH, M_INDIC_HI) or name in OMNI_CANDS:
+    if name in (M_CHAOPHRAYA_TH, M_INDIC_HI) or name in OMNI_CANDS or name in REL_NEMO_CANDS:
         return f"{E2E_RELEASE}/asr-{name}.tar.bz2"
     return f"{K2_ASR}/{name}.tar.bz2"
 
@@ -74,6 +74,9 @@ ASR_PACKS = {
 # 实验用：E2E_ASR_OVERRIDE="lo:omni300-laoft,…" 临时把某语言两档识别换成 speech-e2e release 里的候选包
 # （只给整链路测试比较候选用，App 不读；候选包是 hims_asr.py pack 打的 Omnilingual CTC 格式）。
 OMNI_CANDS = {"omni300-laoft", "omni300-laoft-qc", "chanpaai-sherpa"}
+# D-016L：老挝 FastConformer（hims_asr.py pack 打的 NeMo 转写器包，release speech-e2e 的 asr-fastconf-lao.tar.bz2）。
+# 用户 12-23：安静保留现用（Omni 老挝微调），吵时可换它，先测。E2E_ASR_OVERRIDE="lo:fastconf-lao" 只换吵时那一路（安静那路由 QUIET_PACKS 管）。
+REL_NEMO_CANDS = {"fastconf-lao"}
 # D-010L：HF 上的 Zipformer 转写器候选（VoxNexus，门控，CI 用 HF_TOKEN），按普通 transducer 加载。
 # hims_asr 同 1000 句英语：VoxNexus-en 日常 22.0 / RTF 0.017 vs 标准档 SenseVoice 24.4 / 0.036 → 进整链路比。
 EN_VNX_BEAM = 4   # D-001E：VoxNexus 英语束宽（ModelCatalog.EN_VNX_BEAM 同值）
@@ -254,7 +257,7 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None):
                                                     model_type="nemo_transducer", decoding_method="modified_beam_search",
                                                     max_active_paths=4, hotwords_file=h.hotwords_file("adult-core", d, "en"),
                                                     hotwords_score=1.0, modeling_unit="bpe", bpe_vocab=h.fake_bpe_vocab(d))
-    if name in (M_PARAKEET_EN, M_HAAS_JA) or name in NEMO_HF_CANDS:
+    if name in (M_PARAKEET_EN, M_HAAS_JA) or name in NEMO_HF_CANDS or name in REL_NEMO_CANDS:
         return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                     joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
                                                     model_type="nemo_transducer",
