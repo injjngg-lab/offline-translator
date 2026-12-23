@@ -79,9 +79,10 @@ class DiagPackageTest {
     @Test fun rawPruneKeepsAboutTenMinutes() {
         val dir = Files.createTempDirectory("diagraw").toFile()
         val minute = RawAudio.BITRATE / 8 * 60   // 一分钟大约这么多字节
-        val files = (0 until 14).map { i -> File(dir, "raw-1766000000000-${i * 60_000}.m4a").apply { writeBytes(ByteArray(minute)) } }
+        val n = RawAudio.KEEP_SEC / 60 + 4
+        val files = (0 until n).map { i -> File(dir, "raw-1766000000000-${i * 60_000}.m4a").apply { writeBytes(ByteArray(minute)) } }
         assertEquals(4, RawAudio.prune(dir, RawAudio.KEEP_SEC))
-        assertFalse(files[3].exists()); assertTrue(files[4].exists()); assertTrue(files[13].exists())
+        assertFalse(files[3].exists()); assertTrue(files[4].exists()); assertTrue(files[n - 1].exists())
         assertEquals(1766000000000L to 120000L, RawAudio.key("raw-1766000000000-120000.m4a"))
     }
 

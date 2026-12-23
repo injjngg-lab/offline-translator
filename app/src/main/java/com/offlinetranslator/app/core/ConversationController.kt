@@ -402,7 +402,9 @@ class ConversationController(context: Context, val settings: Settings, val model
     }
 
     /** 新的一段并进上一句时用：上一句的气泡、它的一轮话、要保留的已定稿分句、提前识别算好的整轮结果（可能没有） */
-    private class Merge(val id: Long, val turn: TurnWindow, val committed: List<String>, val openChunks: List<String>)
+    private class Merge(val id: Long, val turn: TurnWindow, val committed: List<String>, val openChunks: List<String>,
+                        /** 上一句已译完、还没存进对话记录的内容：并句没成（没听清、回声、翻译失败）时要照存，不能丢（4e3b1e7 真机少存 5 个气泡） */
+                        val pending: Pair<String, String>? = null)
 
     /** 本次对话的专名表（J6）：用户改过原文里的人名地名，后面的识别结果自动换成改过的写法；清空对话时清掉 */
     val names = SessionNames { s -> ChineseHomophoneFixer.current?.syllables(s) }
@@ -629,6 +631,13 @@ class ConversationController(context: Context, val settings: Settings, val model
         scope.launch { runCatching { historyStore.append(h.side, h.from, h.to, p.first, p.second) } }
     }
 
+    /** 并句后整轮翻译失败：并进来之前上一句的译文照存进对话记录 */
+    private fun saveMergedPending(m: Merge?) {
+        val p = m?.pending ?: return
+        val t = m.turn
+        scope.launch { runCatching { historyStore.append(_state.value.messages.firstOrNull { it.id == m.id }?.side ?: Side.ME, t.from, t.to, p.first, p.second) } }
+    }
+
     /** 这条消息不再压着（翻译失败等情况）：压着的分句作废 */
     private fun dropHold(msgId: Long) {
         synchronized(holdLock) { if (hold?.msgId == msgId) hold = null }
@@ -652,7 +661,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 if (prev != null && prev.status == MsgStatus.DONE && turn != null && turn.from == from &&
                     SpeechHold.canMerge(h.side == side && h.from == from, unclear, h.gen == speakGeneration)
                 ) {
-                    Merge(h.msgId, turn, ArrayList(h.committed), ArrayList(h.chunks))
+                    Merge(h.msgId, turn, ArrayList(h.committed), ArrayList(h.chunks), h.pending)
                 } else {
                     flushLocked(h)
                     null
@@ -1435,7 +1444,11 @@ class ConversationController(context: Context, val settings: Settings, val model
         // 一口气说太长被硬切成两段时用户其实还在说，状态也保持不变。
         // 太短的多半是咳嗽、碰撞声，直接丢弃
         val epoch = endDraft()   // 这段话的草稿到此为止
-        if (samples.size < AudioCapture.SAMPLE_RATE * MIN_SEGMENT_SECONDS) { settlePending(only = epoch); clearPreview(); return }
+        if (samples.size < AudioCapture.SAMPLE_RATE * MIN_SEGMENT_SECONDS) {
+            // 太短丢掉的段也记一行（诊断时能看出哪些声音被当成咳嗽、碰撞声扔了）
+            runCatching { com.offlinetranslator.app.diag.DiagJournal.record("drop", mapOf("why" to "short", "sec" to samples.size / 16000.0) + (capture?.diag?.takeSeg() ?: emptyMap())) }
+            settlePending(only = epoch); clearPreview(); return
+        }
         // D-002H：停止收音（按住说话松手、点一下结束）交出的最后半句 = 提前那段 + 一截安静时，截到提前那段一样长，
         // 提前识别/翻译的结果就能直接用（省一次识别，而且和停顿满了正式切句的结果一致）
         val e = early
@@ -2063,6 +2076,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 if (merged != null) restoreHold(merged, side, from, to)
                 clearDraftTails { DraftRules.folds(it, seg.epoch) }.also { settlePending(upTo = seg.epoch) }
                 removeMessage(seg.id)
+                runCatching { com.offlinetranslator.app.diag.DiagJournal.record("drop", mapOf("msg" to seg.id, "why" to "echo", "heard" to heard, "cut" to seg.cuts.lastOrNull()?.get("cut"))) }
                 return
             }
             // D-001Q（C10 近讲引导）：连着几段都吵，提示拿近一点说（朗读期间的段有回声，不算）
@@ -2071,7 +2085,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 // 并进来的整轮反而没听清（几乎不会）：上一句照常放行
                 if (merged != null) restoreHold(merged, side, from, to)
                 clearDraftTails { DraftRules.folds(it, seg.epoch) }.also { settlePending(upTo = seg.epoch) }
-                markUnclear(seg.id); return
+                markUnclear(seg.id, seg, heard); return
             }
             // 这一轮话：并进上一句的沿用它（可能先把未定稿部分定稿），否则新开一轮
             val turn: TurnWindow
@@ -2225,11 +2239,13 @@ class ConversationController(context: Context, val settings: Settings, val model
             } catch (e: Throwable) {
                 rethrowIfStopped(e)
                 dropHold(id)
+                saveMergedPending(merged)
                 markFailed(id, e, tr("翻译失败，请再说一遍"))
                 return
             }
             if (finalText.isBlank()) {
                 dropHold(id)
+                saveMergedPending(merged)
                 updateMessage(id) { it.copy(status = MsgStatus.FAILED, error = tr("没有得到译文，请再说一遍")) }
                 return
             }
@@ -2302,7 +2318,7 @@ class ConversationController(context: Context, val settings: Settings, val model
     /** 并句后又不并了（整轮没听清）：把上一句的分句重新压回去，交给看门狗照常放行 */
     private fun restoreHold(m: Merge, side: Side, from: Lang, to: Lang) {
         synchronized(holdLock) {
-            val h = Hold(m.id, side, from, to, speakGeneration).also { it.committed.addAll(m.committed); it.chunks.addAll(m.openChunks) }
+            val h = Hold(m.id, side, from, to, speakGeneration).also { it.committed.addAll(m.committed); it.chunks.addAll(m.openChunks); it.pending = m.pending }
             if (hold == null) {
                 hold = h
                 holdSignal.trySend(Unit)
@@ -2317,7 +2333,14 @@ class ConversationController(context: Context, val settings: Settings, val model
         _state.value.messages.lastOrNull { it.status == MsgStatus.DONE }?.fromLang
 
     /** 标为“没听清”，几秒后自动移除（期间被清空或状态改变则不处理） */
-    private fun markUnclear(id: Long) {
+    private fun markUnclear(id: Long, seg: Segment? = null, heard: String? = null) {
+        // 被当成“没听清”丢掉的段也记一行（4e3b1e7 真机诊断：这些段以前不进记录，查漏听时看不到）
+        runCatching {
+            com.offlinetranslator.app.diag.DiagJournal.record("unclear", mapOf("msg" to id, "heard" to heard,
+                "audioSec" to seg?.let { (it.samples.size + it.more.sumOf { m -> m.size }) / 16000.0 },
+                "audio" to seg?.let { if (settings.diagKeepAudio) com.offlinetranslator.app.diag.DiagJournal.saveClip("${System.currentTimeMillis()}-$id-unclear", it.samples, it.more) else null },
+                "cuts" to seg?.let { org.json.JSONArray(it.cuts.map { c -> org.json.JSONObject(c.filterValues { v -> v != null }) }) }))
+        }
         updateMessage(id) { it.copy(status = MsgStatus.UNCLEAR, source = "", translation = "", error = null) }
         scope.launch {
             delay(UNCLEAR_DISMISS_MS)

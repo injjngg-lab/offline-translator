@@ -93,6 +93,40 @@ def capture_sections(d, j):
                 if len(loud) >= 2 and not (sp == 0 and ea == 0 and len(loud) < 3):
                     suspects.append(row)
             prev_end = max(prev_end, e0)
+    # 同一段声音交出两次：同一次开麦里，后一段的开始早于前一段的结束（重叠 ≥1.5 秒；每段往前补的最多 1 秒不算）
+    overlaps = []
+    for wall, ss in sessions.items():
+        cc = sorted(ss["cut"], key=lambda e: (e.get("segStartMs", 0), e.get("segEndMs", 0)))
+        for a, b in zip(cc, cc[1:]):
+            ov = min(a.get("segEndMs", 0), b.get("segEndMs", 0)) - b.get("segStartMs", 0)
+            if ov >= 1500:
+                overlaps.append((fmt_t(wall) if wall else "?", a, b, ov))
+    L.append("## 起止重叠的段（同一段声音交出两次）\n")
+    if overlaps:
+        L.append(f"共 {len(overlaps)} 处，重叠合计 {sum(o[3] for o in overlaps) / 1000:.1f} 秒\n")
+        L.append("| 开麦 | 前一段（秒） | 原因 | 后一段（秒） | 原因 | 重叠（秒） |\n|---|---|---|---|---|---|")
+        for w, a, b, ov in overlaps:
+            L.append(f"| {w} | {a.get('segStartMs', 0) / 1000:.1f}–{a.get('segEndMs', 0) / 1000:.1f} | {CUT_NAMES.get(a.get('cut'), a.get('cut'))} | "
+                     f"{b.get('segStartMs', 0) / 1000:.1f}–{b.get('segEndMs', 0) / 1000:.1f} | {CUT_NAMES.get(b.get('cut'), b.get('cut'))} | {ov / 1000:.1f} |")
+    else:
+        L.append("- 没有")
+    L.append("")
+    drops = [e for e in j if e.get("kind") in ("drop", "unclear")]
+    if drops:
+        L.append("## 被丢掉的段（太短 / 回声 / 没听清）\n")
+        for e in drops:
+            why = {"short": "太短", "echo": "当成朗读回声"}.get(e.get("why"), "没听清") if e.get("kind") == "drop" else "没听清"
+            L.append(f"- {fmt_t(e['t'])} {why}" + (f"，听到“{e['heard']}”" if e.get("heard") else "") +
+                     (f"，{e.get('audioSec') or e.get('sec'):.1f} 秒" if (e.get('audioSec') or e.get('sec')) else "") +
+                     (f"，录音 audio/{e['audio']}" if e.get("audio") else ""))
+        L.append("")
+    drafts = [e for e in j if e.get("kind") == "draft"]
+    if drafts:
+        asr = [e["ms"] for e in drafts if e.get("stage") == "asr" and isinstance(e.get("ms"), (int, float))]
+        mt = [e["ms"] for e in drafts if e.get("stage") == "mt" and isinstance(e.get("ms"), (int, float))]
+        L.append("## 边说边出草稿（逐拍）\n")
+        L.append(f"草稿上屏 {len(drafts)} 次；识别每拍 中位 {int(statistics.median(asr)) if asr else '—'} / 慢 10% {int(pct(asr, 0.9)) if asr else '—'} ms；"
+                 f"译文每拍 中位 {int(statistics.median(mt)) if mt else '—'} / 慢 10% {int(pct(mt, 0.9)) if mt else '—'} ms\n")
     if gaps_out:
         L.append("## 段间空白（≥1.5 秒）\n")
         L.append("比底噪响 10 dB 以上的秒数多、而说话检测没开段的，就是可能漏听的地方；可以对照 raw/ 里同一时刻的连续录音听。\n")

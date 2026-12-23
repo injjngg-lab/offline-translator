@@ -9,7 +9,7 @@ import java.util.concurrent.Executors
 
 /**
  * 连续原始录音（R71 第三批，D-003G）：麦克风收到的声音（放大前）压成 16 kHz 单声道 AAC（约 24 kbps，每分钟约 180 KB），
- * 每次开麦一个新文件、连着录满 [FILE_SEC] 秒再换一个；只留最近 [KEEP_SEC] 秒（约 10 分钟）。漏听时能直接听到那几秒到底有没有人说话。
+ * 每次开麦一个新文件、连着录满 [FILE_SEC] 秒再换一个；只留最近 [KEEP_SEC] 秒（约 30 分钟，约 5 MB；4e3b1e7 那次会话 20 多分钟，要覆盖整次会话）。漏听时能直接听到那几秒到底有没有人说话。
  * 文件名 raw-<开麦时刻毫秒>-<这个文件从开麦后第几毫秒开始>.m4a，和诊断记录 vad/cut 行的 micWall/micMs 对得上。
  * 只录本 App 收音时的麦克风；压缩在单独的后台线程，收音线程只拷一份采样。
  */
@@ -18,7 +18,7 @@ object RawAudio {
     const val SR = 16000
     const val BITRATE = 24_000
     const val FILE_SEC = 60
-    const val KEEP_SEC = 600
+    const val KEEP_SEC = 1800
 
     @Volatile private var root: File? = null
     private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "diag-raw").apply { isDaemon = true } }
