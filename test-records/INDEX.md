@@ -4,6 +4,9 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-23 11:30 | live-draft（本机） | [live-timeline-run19-71140f6.txt.gz](live-draft/live-timeline-run19-71140f6.txt.gz) | 记录 | 6 KB |
+| 2026-12-23 10:03 | mt-big（本机） | [report-mtbig-d006e-names.jsonl.gz](mt-big/report-mtbig-d006e-names.jsonl.gz) | 报告 | 6767 KB |
+| 2026-12-23 10:03 | mt-big（本机） | [report-mtbig-d006e-names.md](mt-big/report-mtbig-d006e-names.md) | 报告 | 1 KB |
 | 2026-12-23 09:21 | live-draft（本机） | [diag-340c67d-analysis.md](live-draft/diag-340c67d-analysis.md) | 记录 | 2 KB |
 | 2026-12-23 08:13 | live-draft（本机） | [live-timeline-run18-fe05462.txt.gz](live-draft/live-timeline-run18-fe05462.txt.gz) | 记录 | 7 KB |
 | 2026-12-23 07:34 | speech-e2e | [cand-mt-lo.json](speech-e2e/cand-mt-lo.json) | 记录 | 0 KB |

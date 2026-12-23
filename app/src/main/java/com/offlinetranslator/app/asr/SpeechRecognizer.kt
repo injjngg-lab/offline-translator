@@ -43,6 +43,12 @@ class SpeechRecognizer(
     /** 英语标准档识别选法（设置里的开关，ConversationController 接上；默认自动按噪声切） */
     var enAsrMode: () -> ModelCatalog.EnAsrMode = { ModelCatalog.EnAsrMode.AUTO }
 
+    /** 话筒自动放大倍数（AudioCapture.inputBoost：记着的倍数、停顿里不掉回 1；ConversationController 接上）：D-007E 放大超过 4 倍的录音英语一律用抗噪模型 */
+    var inputGain: () -> Float = { 1f }
+
+    /** D-007E：英语标准档自动选模型的迟滞状态（吵过之后连续 3 段安静才换回快模型） */
+    private val enRoute = ModelCatalog.EnFastRoute()
+
     private val cache = HashMap<String, OfflineRecognizer>()
 
     // D-004E：大 Cohere（2B）加载保险，见 [ModelCatalog.cohere2bBroken]
@@ -134,8 +140,15 @@ class SpeechRecognizer(
         // D-023L 同一台机器成对比两轮：日语原文最长不动 22.3→10.3、19.1→11.3 秒，中文 5.2→3.4、5.0→3.4 秒，
         // 说完后全部定稿 日 18→12 秒、中 10～12→3～5 秒；D-025L 起默认打开。
         if (separateDraft) {
+            // D-007E（长段线查 4e3b1e7 真机：开口到出字 1.0→2.1 秒）：小声/吵时快模型草稿认不出字（段前 4 秒仍为空 30%），
+            // 英语放大超过 4 倍或正式识别正走抗噪模型时，草稿改用 Cohere Nano（2 线程；云端 4 秒录音 0.4 秒、8 秒 0.9 秒，2B 太慢不用）
+            noisyEnDraftPack(lang, samples)?.let { nano ->
+                val r = synchronized(draftLock) { decodeOnce(draftRecognizer(nano, lang, NOISY_DRAFT_THREADS), AudioGate.trim(samples)) }
+                return cleanup(r.text, lang)
+            }
             val pack = ModelCatalog.asrPackFor(lang, QualityTier.STANDARD)
             if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE) {
+                lastDraftModel = pack.id
                 val r = synchronized(draftLock) { decodeOnce(draftRecognizer(pack, lang), AudioGate.trim(samples)) }
                 if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
                 return fixZh(cleanup(r.text, lang), lang, pack)
@@ -144,7 +157,14 @@ class SpeechRecognizer(
         return recognizeDraftShared(lang, samples)
     }
 
+    /** 最近一次正式识别 / 草稿识别用的模型（诊断记录用） */
+    @Volatile var lastModel: String? = null
+        private set
+    @Volatile var lastDraftModel: String? = null
+        private set
+
     private val draftLock = Any()
+    private val NOISY_DRAFT_THREADS = 2
     private val draftCache = HashMap<String, OfflineRecognizer>()
     private val draftPacks = ArrayList<String>()
 
@@ -152,7 +172,17 @@ class SpeechRecognizer(
      * 草稿那份识别器最多留两种模型（一场对话就两种语言）：换到第三种就把之前的都放掉再加载。
      * 不放的话换几次语言内存一直涨（云端模拟器 6 GB 内存，英→中→日 第三种加载时 App 涨到 4.3 GB 被系统杀掉）。调用方拿着 draftLock。
      */
-    private fun draftRecognizer(pack: ModelPack, lang: Lang): OfflineRecognizer {
+    /** 英语标准档草稿该不该换 Cohere Nano：自动模式下放大超过 [ModelCatalog.EnFastRoute.GAIN_MAX] 倍，或上一段正式识别走的是抗噪模型 */
+    private fun noisyEnDraftPack(lang: Lang, samples: FloatArray): ModelPack? {
+        if (lang != Lang.EN || tier() != QualityTier.STANDARD || enAsrMode() != ModelCatalog.EnAsrMode.AUTO) return null
+        val nano = ModelCatalog.ASR_EN_COHERE_NANO
+        if (!models.isInstalled(nano)) return null
+        val noisy = synchronized(enRoute) { !enRoute.lastFast } ||
+            (inputGain() > ModelCatalog.EnFastRoute.GAIN_MAX && ModelCatalog.EnFastRoute.boosted(inputGain().toDouble(), AudioSnr.estimate(samples)))
+        return if (noisy) nano else null
+    }
+
+    private fun draftRecognizer(pack: ModelPack, lang: Lang, threads: Int = 1): OfflineRecognizer {
         if (pack.id !in draftPacks) {
             if (draftPacks.size >= 2) {
                 draftCache.values.forEach { it.release() }
@@ -161,7 +191,7 @@ class SpeechRecognizer(
             }
             draftPacks.add(pack.id)
         }
-        return recognizerFor(pack, lang, draftCache, 1)
+        return recognizerFor(pack, lang, draftCache, threads)
     }
 
     @Synchronized
@@ -170,6 +200,7 @@ class SpeechRecognizer(
         // 草稿半秒一次等不起，还占着识别器耽误准确版；RW14）。停顿处的准确版照常按噪声选模型。
         val pack = ModelCatalog.asrPackFor(lang, QualityTier.STANDARD)
         if (!models.isInstalled(pack)) return if (tier() != QualityTier.HIGH) recognize(lang, samples) else ""
+        lastDraftModel = pack.id + "（共用）"
         val r = decode(pack, AudioGate.trim(samples), lang)
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
         return fixZh(cleanup(r.text, lang), lang, pack)
@@ -194,7 +225,8 @@ class SpeechRecognizer(
             val snr = AudioSnr.estimate(orig) ?: return pack
             return if (snr >= ModelCatalog.ZH_HIGH_QUIET_SNR_DB) ModelCatalog.ASR_SENSEVOICE else pack
         }
-        // D-014L：韩语标准档 / 越南语两档，吵时（估不出也算）换 Cohere（Nano / 2.0），安静时用快模型；没下载就照旧
+        // D-014L：韩语标准档 / 越南语两档，吵时（估不出也算）换 Cohere（Nano / 2.0），安静时用快模型；没下载就照旧。
+        // D-016L：老挝语没被 quietPackFor 接走的段（不够安静）都换老挝 FastConformer（门槛正无穷），没下载仍用泰语 Zipformer
         ModelCatalog.noisyAsrPackFor(lang, tier(), pack)?.let { noisy ->
             if (!models.isInstalled(noisy)) return pack
             val snr = AudioSnr.estimate(orig)
@@ -205,8 +237,10 @@ class SpeechRecognizer(
         val noisy = ModelCatalog.noisyEnPack(models::isInstalled)
         if (!models.isInstalled(noisy)) return pack
         val mode = enAsrMode()
-        val snr = if (mode == ModelCatalog.EnAsrMode.AUTO) AudioSnr.estimate(orig) else null
-        return if (ModelCatalog.useEnFast(mode, snr)) pack else noisy
+        if (mode != ModelCatalog.EnAsrMode.AUTO) return if (ModelCatalog.useEnFast(mode, null)) pack else noisy
+        // D-007E（真机诊断 4e3b1e7）：放大超过 4 倍算吵；吵过之后连续 3 段安静才换回快模型
+        val fast = synchronized(enRoute) { enRoute.useFast(AudioSnr.estimate(orig), inputGain().toDouble()) }
+        return if (fast) pack else noisy
     }
 
     private fun recognizeGated(lang: Lang, orig: FloatArray, x: FloatArray): String {
@@ -293,6 +327,7 @@ class SpeechRecognizer(
     /** [lang] 只对 Cohere 有用：同一份模型阿拉伯语、英语各建一个识别器（language 参数不同），不传按阿拉伯语 */
     private fun decode(pack: ModelPack, samples: FloatArray, lang: Lang? = null): OfflineRecognizerResult {
         val rec = recognizerFor(pack, lang)
+        lastModel = pack.id
         com.offlinetranslator.app.diag.LastUsed.step("识别 ${pack.id}${lang?.let { "@" + it.name } ?: ""}")
         // Cohere 类模型 sherpa 每秒最多出 6 个词元，阿拉伯语说得密会被截掉后半句：被截就补底噪重解（CohereCap）
         if (ModelCatalog.asrKind(pack) == AsrKind.COHERE_TRANSCRIBE) {
@@ -511,8 +546,10 @@ class SpeechRecognizer(
         com.offlinetranslator.app.diag.LastUsed.step("加载识别模型 $key", sync = true)
         val is2b = pack.id == ModelCatalog.ASR_EN_COHERE.id
         if (is2b) runCatching { loading2b.writeText(System.currentTimeMillis().toString()) }
+        val t0 = System.nanoTime()
         val rec = OfflineRecognizer(assetManager = null, config = config)
         if (is2b) loading2b.delete()
+        com.offlinetranslator.app.diag.DiagJournal.record("loaded", mapOf("what" to "识别模型 $key", "ms" to (System.nanoTime() - t0) / 1_000_000))
         into[key] = rec
         return rec
     }

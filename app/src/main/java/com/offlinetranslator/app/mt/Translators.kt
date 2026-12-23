@@ -451,11 +451,55 @@ class OfflineTranslator(
         if (dir !in ModelCatalog.VNX_DIRECTIONS && !(userFast && dir in ModelCatalog.VNX_OPT_IN_DIRECTIONS)) return false
         // D-021：成人口语微调版在这几个方向的成人句上不输 1.8B 带术语表（盲测），成人语境也交给它
         if (adult && !userFast && dir !in ModelCatalog.VNX_ADULT_DIRECTIONS) return false
-        if (!userFast && from == Lang.EN && hasEnName(piece)) return false   // D-022：专有名词（地名、人名）快模型常翻坏，交给混元
+        // D-022：专有名词（地名、人名）快模型常翻坏，交给混元。D-006E：专名词表认得的先换成中文（占位符），只有词表外的大写专名才交混元。
+        // D-007E（真机诊断 340c67d：7 次改道 4 次是识别幻觉出来的假人名，每次多 1–3 秒，译文没变好；大评测词表外名字句 小模型 80.6% vs 混元 77.8%）
+        // → 用户同意：词表外的大写词也交小模型，不再改道（EN_UNLISTED_NAME_TO_MAIN=false）
+        if (EN_UNLISTED_NAME_TO_MAIN && !userFast && from == Lang.EN && hasUnlistedEnName(piece, to)) return false
         // D-001W：有新词热词的句子快模型翻对约 20%、混元带术语 96%，但换混元每句多 0.5～1.3 秒（云端同机 VoxNexus 130～200 ms / 混元 700～1500 ms）。
         // 用户 12-23“感觉对正常对话影响太大了”“不合适就不要，或者放到高质量”→ 标准档照旧走快模型；高质量档本来就不用快模型（上面 preferQuality），带术语翻。
         val useFast = fastHandle != 0L && (preferFast || SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS)
         return useFast || (loadedPath?.let { File(it).length() } ?: 0L) <= BIG_MODEL_BYTES
+    }
+
+    /** D-007E 拼接再截用了几次、截不干净退回几次（诊断记录看） */
+    @Volatile var seamUsed = 0
+    @Volatile var seamMissed = 0
+
+    /**
+     * D-007E 拼接再截（[SeamSplice]）：上一段最后一句单独翻一遍、再和这一句接起来翻一遍（都用快模型），截掉重合的前缀。
+     * 快模型不适用（名字句交混元等）或截不干净返回 null，调用方照常单独翻这一句。
+     */
+    private fun seamTranslate(prev: String, head: String, from: Lang, to: Lang, adult: Boolean): String? {
+        val ls = SeamSplice.lastSentence(prev)
+        if (ls.isEmpty()) return null
+        val a = seamPrepared?.takeIf { it.first == "${from.code}>${to.code}:$ls" }?.second
+            ?: vnxTranslate(ls, from, to, adult) { !cancelRequested } ?: return null
+        if (cancelRequested) return null
+        val s = vnxTranslate(SeamSplice.join(ls, head), from, to, adult) { !cancelRequested } ?: return null
+        if (cancelRequested) return null
+        val out = SeamSplice.trim(a, s, SeamSplice.words(ls), SeamSplice.words(head))
+        if (out != null) seamUsed++ else seamMissed++
+        return out
+    }
+
+    /** 上一段最后一句的单独译文（[prepareSeam] 趁空先翻好的） */
+    @Volatile private var seamPrepared: Pair<String, String>? = null
+
+    /**
+     * D-007E 提速：硬切的一段刚翻完，趁下一段还在说（12 秒内翻译闲着）先把它最后一句单独翻好，
+     * 下一段拼接再截时就少翻一次（云端每句约省 0.3 秒，手机约 0.1 秒）。调用方占着翻译锁。
+     */
+    fun prepareSeam(prev: String?, from: Lang, to: Lang) {
+        if (!SEAM_SPLICE || from !in SEAM_FROM || prev.isNullOrBlank() || cancelRequested) return
+        if (AdultContext.forced || AdultContext.peek(prev, from)) return
+        val ls = SeamSplice.lastSentence(prev)
+        if (ls.isEmpty()) return
+        val key = "${from.code}>${to.code}:$ls"
+        if (seamPrepared?.first == key) return
+        val model = lastModel   // 别把“每句耗时”里这句用的模型名改掉
+        val out = vnxTranslate(ls, from, to, false) { !cancelRequested }
+        lastModel = model
+        if (out != null) seamPrepared = key to out
     }
 
     /** 用 VoxNexus 翻这一段；不适用、没加载或失败返回 null（调用方照旧用混元） */
@@ -465,12 +509,18 @@ class OfflineTranslator(
         if (v == 0L) return null
         // 同 buildPrompt：口语时间数字先改成阿拉伯数字；D-001W：快模型不认术语表，新词（团播）先换成普通说法（多人一起直播）
         // D-002W：改为直接换成目标语言译法（NewWords.MIX_FOR_VNX，新词翻对 12.4%→35.2%，不加时间）
-        val input = SpokenNumbers.normalize(when {
+        val words = when {
             NewWords.PLAIN_FOR_UNGLOSSED -> NewWords.plainFor(piece, from)
             NewWords.MIX_FOR_VNX -> NewWords.mixFor(piece, from, to)
             else -> piece
-        }, from)
-        val out = VnxBridge.nativeTranslate(v, input, from.code, to.code) { onText(it) }?.trim()
+        }
+        // D-006E：英↔中专名先换标准译法（中→英换英文、英→中换占位符 Z1），译完再修补/换回（与 prompts.vnx_names_in/out 一致）
+        val (named, inserted) = ProperNames.mixFor(words, from, to)
+        val input = SpokenNumbers.normalize(named, from)
+        val ph = inserted.any { it.ph.isNotEmpty() }
+        // 流式出字时占位符（Z1）当场换回中文再显示
+        val raw = VnxBridge.nativeTranslate(v, input, from.code, to.code) { onText(if (ph) ProperNames.fixPartial(it, inserted) else it) }?.trim()
+        val out = raw?.let { ProperNames.fixOutput(it, inserted, from, to) }
         if (out == null || unusable(out, piece)) return null
         lastModel = (if (v == vnxBaseHandle) vnxBasePath else vnxPath)?.let { File(it).name.removeSuffix(".gguf") }
         return plainVnx(out, from, to, adult)
@@ -581,7 +631,7 @@ class OfflineTranslator(
                     }.trim()
                 }
                 ensureActive()
-                val out = if (tidyOut) SpeechSegmenter.polish(raw, piece, from.code, to.code, sole = pieces.size == 1) else raw
+                val out = if (tidyOut) SpeechSegmenter.polish(raw, piece, from.code, to.code, sole = pieces.size == 1, more = index < pieces.size - 1) else raw
                 if (out.isNotEmpty()) {
                     if (done.isNotEmpty()) done.append(sep)
                     done.append(out)
@@ -614,9 +664,10 @@ class OfflineTranslator(
     /**
      * [history]：最近几句对话（[Turn]），用来给 1.8B 带上文（见 [contextFor]）；
      * [lead]：同一轮话里已定稿的前半截原文（D-015，[com.offlinetranslator.app.core.TurnWindow.contextLine]），1.8B、7B 都带。
+     * [seam]：这段接着一口气说太久被硬切的上一段（D-007E 拼接再截，[com.offlinetranslator.app.core.TurnWindow.seamFor]），上一段原文。
      */
     suspend fun translateStreaming(
-        text: String, from: Lang, to: Lang, history: List<Turn>, lead: String? = null, onPartial: (String) -> Unit,
+        text: String, from: Lang, to: Lang, history: List<Turn>, lead: String? = null, seam: String? = null, onPartial: (String) -> Unit,
     ): String =
         withContext(Dispatchers.Default) {
             val t0 = System.nanoTime()
@@ -633,7 +684,7 @@ class OfflineTranslator(
             var plan0 = guess ?: timedPlan(text, from)
             while (true) {
                 val gate = if (planned != null && plan0 === guess) SpecGate(guess, planned) else null
-                val out = streamPieces(plan0, from, to, history, lead, job, gate, onPartial)
+                val out = streamPieces(plan0, from, to, history, lead, job, gate, onPartial, seam)
                 if (out != null) return@withContext out
                 plan0 = gate!!.real()   // 猜错了：按真正的方案重翻（前面没往外送过任何字）
             }
@@ -698,9 +749,14 @@ class OfflineTranslator(
     /** 按方案逐段流式翻译；[gate] 不为空时第一段先扣住译文，猜错返回 null（调用方按真正的方案重翻） */
     private fun streamPieces(
         plan0: Pair<Boolean, List<String>>, from: Lang, to: Lang, history: List<Turn>, lead: String?, job: Job?, gate: SpecGate?,
-        onPartial0: (String) -> Unit,
+        onPartial0: (String) -> Unit, seam: String? = null,
     ): String? {
-            val (adult, pieces) = plan0
+            val (adult, pieces0) = plan0
+            // D-007E 拼接再截：硬切后的这段，第一句单独拿出来和上一段最后一句接着翻（[seamTranslate]），剩下的照常
+            val seamHead = if (seam != null && SEAM_SPLICE && !adult && !draftRough && from in SEAM_FROM && pieces0.isNotEmpty())
+                SeamSplice.firstSentence(pieces0[0]).takeIf { it.first.isNotEmpty() } else null
+            val pieces = if (seamHead == null) pieces0
+                else listOf(seamHead.first) + listOfNotNull(seamHead.second.takeIf { it.isNotBlank() }) + pieces0.drop(1)
             // 分成几段翻的，每段译文要收尾（句首大写、补句末标点）才能接成一整段
             val tidyOut = adult || pieces.size > 1
             val sep = SpeechSegmenter.joiner(to.code)
@@ -728,8 +784,14 @@ class OfflineTranslator(
                         job?.isActive != false && !cancelRequested && !(gate?.wrong ?: false)
                     }.trim()
                 }
+                // D-007E：硬切后的第一句先试拼接再截；截不干净（null）照常单独翻
+                val seamOut = if (index == 0 && seamHead != null && seam != null && !cancelRequested) seamTranslate(seam, piece, from, to, adult) else null
+                if (seamOut != null) {
+                    val cur = head + if (tidyOut) SpeechSegmenter.capitalize(seamOut, to.code) else seamOut
+                    if (cur != lastSent) { lastSent = cur; onPartial(cur) }
+                }
                 // 普通对话、合适的方向先给 VoxNexus 小模型（D-010L 提速）；不适用/失败才用混元
-                val fastOut = vnxTranslate(piece, from, to, adult) { part0 ->
+                val fastOut = seamOut ?: vnxTranslate(piece, from, to, adult) { part0 ->
                     val part = part0.trimStart()
                     if (part.isNotEmpty()) {
                         val cur = head + if (tidyOut) SpeechSegmenter.capitalize(part, to.code) else part
@@ -773,12 +835,26 @@ class OfflineTranslator(
                         val chosen = OutputSpill.better(raw, alt, to.code)
                         if (chosen !== raw) { raw = chosen; refined = true }
                     }
+                    // D-007E（真机诊断 340c67d：Douyin 被识别成 pornogium → “新色情作品”）：换模型还冒，而原文里有“像粗话又不是词”的识别错词，
+                    // 就把这些词换成占位符再翻一次，译文里原样留下原词，宁可不懂也不编出色情意思
+                    val odd = if (cancelRequested) emptyList() else OutputSpill.oddTokens(piece, from.code)
+                    if (odd.isNotEmpty() && OutputSpill.spilled(raw, piece, from.code, to.code)) {
+                        val (masked, pairs) = OutputSpill.mask(piece, odd)
+                        if (pairs.isNotEmpty()) {
+                            val viaMask = vnxTranslate(masked, from, to, adult) { !cancelRequested } ?: run {
+                                val h3 = pick(masked, from, to, adult)
+                                if (h3 == 0L) null else LlamaBridge.nativeGenerate(h3, promptFor(h3, masked, from, to, adult, history, lead), maxTokens, null).trim()
+                            }
+                            val kept = viaMask?.let { OutputSpill.unmask(it, pairs) }
+                            if (kept != null && kept.isNotEmpty() && !OutputSpill.spilled(kept, piece, from.code, to.code)) { raw = kept; refined = true }
+                        }
+                    }
                 }
                 // 用户 12-23 真机：Tuanvo 被原样抄进译文（“Tuanvo（图安沃）房间”）→ 换成新词译法（标准档快模型不带术语，靠这一步兜底）
                 NewWords.fixCopiedText(raw, piece, from, to).let { if (it != raw) { raw = it; refined = true } }
                 if (index == 0 && gate != null && !gate.settle(onPartial0)) return null
                 if (job?.isActive == false) throw kotlinx.coroutines.CancellationException()
-                val out = if (tidyOut) SpeechSegmenter.polish(raw, piece, from.code, to.code, sole = pieces.size == 1) else raw
+                val out = if (tidyOut) SpeechSegmenter.polish(raw, piece, from.code, to.code, sole = pieces.size == 1, more = index < pieces.size - 1) else raw
                 if (out.isNotEmpty()) {
                     if (done.isNotEmpty()) done.append(sep)
                     done.append(out)
@@ -837,6 +913,9 @@ class OfflineTranslator(
     companion object {
         /** D-016：长段（同一轮第 2 段起）VoxNexus 草稿再用混元带前文重翻替换（见 streamPieces） */
         const val LONG_TURN_REFINE = true
+        /** D-007E 拼接再截开关；只对英语说话做（回放只量了英→中，其他语言切口的样子没量） */
+        const val SEAM_SPLICE = true
+        val SEAM_FROM = setOf(Lang.EN)
         /** 只对这些说话语言做长段混元替换（D-016 COMET：中→英 +1.2；英→中分不开、不做） */
         val LONG_TURN_REFINE_FROM = setOf(Lang.ZH)
         /** 高质量档里不超过这么多字/词的普通对话短句交给 1.8B（见 [pick]） */
@@ -1027,6 +1106,15 @@ class OfflineTranslator(
             }
             return false
         }
+
+        /**
+         * D-006E：英语句子里有没有专名词表认不出的专有名词（词表认出来的先去掉再按 [hasEnName] 看）。
+         * 英→中时词表认得的专名换成占位符交快模型，只有词表外的才交混元。与 prompts.en_has_unlisted_name 一致。
+         */
+        /** 英语句子里有词表认不出的大写专名时要不要交混元（D-007E 起不交，见 vnxEligible） */
+        const val EN_UNLISTED_NAME_TO_MAIN = false
+
+        fun hasUnlistedEnName(text: String, to: Lang): Boolean = hasEnName(if (to == Lang.ZH) ProperNames.coveredFor(text) else text)
 
         private val EN_TOKEN = Regex("[A-Za-z][A-Za-z']*|[.!?]")
         private val EN_NAME_SKIP = setOf("i", "i'm", "i'll", "i've", "i'd", "daddy", "daddy's", "mommy", "mommy's", "mom", "dad", "baby",

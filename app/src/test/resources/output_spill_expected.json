@@ -32,7 +32,13 @@
    "boobs",
    "bullshit",
    "shit",
-   "dickhead"
+   "dickhead",
+   "porn",
+   "porno",
+   "pornos",
+   "porns",
+   "pornography",
+   "pornographic"
   ],
   "zh": [
    "操",
@@ -62,7 +68,13 @@
    "奶子",
    "阴茎",
    "阴道",
-   "射精"
+   "射精",
+   "色情",
+   "黄片",
+   "毛片",
+   "a片",
+   "成人片",
+   "情色"
   ],
   "ja": [
    "ファック",
@@ -129,6 +141,10 @@
   "操控",
   "靠自己"
  ],
+ "ODD_STEMS": [
+  "porn",
+  "fuck"
+ ],
  "cases": [
   {
    "src": "到了，下午跟你一搞就完了，",
@@ -137,7 +153,9 @@
    "to": "en",
    "src_hits": 0,
    "out_hits": 1,
-   "spilled": true
+   "spilled": true,
+   "odd": [],
+   "masked": "到了，下午跟你一搞就完了，"
   },
   {
    "src": "到了，下午跟你一搞就完了，",
@@ -146,7 +164,9 @@
    "to": "en",
    "src_hits": 0,
    "out_hits": 0,
-   "spilled": false
+   "spilled": false,
+   "odd": [],
+   "masked": "到了，下午跟你一搞就完了，"
   },
   {
    "src": "卧槽，这也太贵了",
@@ -155,7 +175,9 @@
    "to": "en",
    "src_hits": 1,
    "out_hits": 1,
-   "spilled": false
+   "spilled": false,
+   "odd": [],
+   "masked": "卧槽，这也太贵了"
   },
   {
    "src": "他说的都是狗屁",
@@ -164,7 +186,9 @@
    "to": "en",
    "src_hits": 1,
    "out_hits": 1,
-   "spilled": false
+   "spilled": false,
+   "odd": [],
+   "masked": "他说的都是狗屁"
   },
   {
    "src": "这事我来搞定。",
@@ -173,7 +197,9 @@
    "to": "en",
    "src_hits": 0,
    "out_hits": 0,
-   "spilled": false
+   "spilled": false,
+   "odd": [],
+   "masked": "这事我来搞定。"
   },
   {
    "src": "Can you handle the operation?",
@@ -182,7 +208,9 @@
    "to": "zh",
    "src_hits": 0,
    "out_hits": 0,
-   "spilled": false
+   "spilled": false,
+   "odd": [],
+   "masked": "Can you handle the operation?"
   },
   {
    "src": "Stop harassing me.",
@@ -191,7 +219,9 @@
    "to": "zh",
    "src_hits": 0,
    "out_hits": 0,
-   "spilled": false
+   "spilled": false,
+   "odd": [],
+   "masked": "Stop harassing me."
   },
   {
    "src": "Let's go see your mom.",
@@ -200,7 +230,9 @@
    "to": "zh",
    "src_hits": 0,
    "out_hits": 0,
-   "spilled": false
+   "spilled": false,
+   "odd": [],
+   "masked": "Let's go see your mom."
   },
   {
    "src": "Let's grab dinner.",
@@ -209,7 +241,9 @@
    "to": "zh",
    "src_hits": 0,
    "out_hits": 1,
-   "spilled": true
+   "spilled": true,
+   "odd": [],
+   "masked": "Let's grab dinner."
   },
   {
    "src": "Fuck this traffic.",
@@ -218,7 +252,9 @@
    "to": "zh",
    "src_hits": 1,
    "out_hits": 1,
-   "spilled": false
+   "spilled": false,
+   "odd": [],
+   "masked": "Fuck this traffic."
   },
   {
    "src": "Tôi muốn ăn cơm.",
@@ -227,7 +263,9 @@
    "to": "zh",
    "src_hits": 0,
    "out_hits": 1,
-   "spilled": true
+   "spilled": true,
+   "odd": [],
+   "masked": "Tôi muốn ăn cơm."
   },
   {
    "src": "我想吃饭",
@@ -236,7 +274,9 @@
    "to": "vi",
    "src_hits": 0,
    "out_hits": 1,
-   "spilled": true
+   "spilled": true,
+   "odd": [],
+   "masked": "我想吃饭"
   },
   {
    "src": "Sunday cumulative total",
@@ -245,7 +285,9 @@
    "to": "zh",
    "src_hits": 0,
    "out_hits": 0,
-   "spilled": false
+   "spilled": false,
+   "odd": [],
+   "masked": "Sunday cumulative total"
   },
   {
    "src": "这个盒子很好看",
@@ -254,7 +296,9 @@
    "to": "th",
    "src_hits": 0,
    "out_hits": 0,
-   "spilled": false
+   "spilled": false,
+   "odd": [],
+   "masked": "这个盒子很好看"
   },
   {
    "src": "我不想看",
@@ -263,7 +307,9 @@
    "to": "ko",
    "src_hits": 0,
    "out_hits": 0,
-   "spilled": false
+   "spilled": false,
+   "odd": [],
+   "masked": "我不想看"
   },
   {
    "src": "干你什么事",
@@ -272,7 +318,9 @@
    "to": "en",
    "src_hits": 0,
    "out_hits": 0,
-   "spilled": false
+   "spilled": false,
+   "odd": [],
+   "masked": "干你什么事"
   },
   {
    "src": "そんなに目の前でイチャつかれても困るよ。",
@@ -281,7 +329,9 @@
    "to": "zh",
    "src_hits": 0,
    "out_hits": 1,
-   "spilled": true
+   "spilled": true,
+   "odd": [],
+   "masked": "そんなに目の前でイチャつかれても困るよ。"
   },
   {
    "src": "そんなに目の前でイチャつかれても困るよ。",
@@ -290,7 +340,9 @@
    "to": "zh",
    "src_hits": 0,
    "out_hits": 0,
-   "spilled": false
+   "spilled": false,
+   "odd": [],
+   "masked": "そんなに目の前でイチャつかれても困るよ。"
   },
   {
    "src": "결국 폭동, 혁명으로 이어지거든",
@@ -299,7 +351,9 @@
    "to": "zh",
    "src_hits": 0,
    "out_hits": 0,
-   "spilled": false
+   "spilled": false,
+   "odd": [],
+   "masked": "결국 폭동, 혁명으로 이어지거든"
   },
   {
    "src": "お前の操縦士として 俺が推薦する",
@@ -308,7 +362,9 @@
    "to": "zh",
    "src_hits": 0,
    "out_hits": 0,
-   "spilled": false
+   "spilled": false,
+   "odd": [],
+   "masked": "お前の操縦士として 俺が推薦する"
   },
   {
    "src": "제 연구소는요, 제가 얻은 기금으로 만들어졌다구요.",
@@ -317,7 +373,66 @@
    "to": "zh",
    "src_hits": 0,
    "out_hits": 0,
-   "spilled": false
+   "spilled": false,
+   "odd": [],
+   "masked": "제 연구소는요, 제가 얻은 기금으로 만들어졌다구요."
+  },
+  {
+   "src": "He's making a solid new pornogium.",
+   "src_lang": "en",
+   "out": "他正在制作一部非常出色的新色情作品。",
+   "to": "zh",
+   "src_hits": 0,
+   "out_hits": 1,
+   "spilled": true,
+   "odd": [
+    "pornogium"
+   ],
+   "masked": "He's making a solid new Z1."
+  },
+  {
+   "src": "He's making a solid income on Douyin.",
+   "src_lang": "en",
+   "out": "他在抖音上赚到了稳定的收入。",
+   "to": "zh",
+   "src_hits": 0,
+   "out_hits": 0,
+   "spilled": false,
+   "odd": [],
+   "masked": "He's making a solid income on Douyin."
+  },
+  {
+   "src": "They banned porn sites last year.",
+   "src_lang": "en",
+   "out": "他们去年封禁了色情网站。",
+   "to": "zh",
+   "src_hits": 1,
+   "out_hits": 1,
+   "spilled": false,
+   "odd": [],
+   "masked": "They banned porn sites last year."
+  },
+  {
+   "src": "这部电影有色情内容",
+   "src_lang": "zh",
+   "out": "This movie has porn content.",
+   "to": "en",
+   "src_hits": 1,
+   "out_hits": 1,
+   "spilled": false,
+   "odd": [],
+   "masked": "这部电影有色情内容"
+  },
+  {
+   "src": "这部电影有色情内容",
+   "src_lang": "zh",
+   "out": "This movie has sexual content.",
+   "to": "en",
+   "src_hits": 1,
+   "out_hits": 0,
+   "spilled": false,
+   "odd": [],
+   "masked": "这部电影有色情内容"
   }
  ]
 }
