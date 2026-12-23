@@ -1,0 +1,293 @@
+# 品牌、公司、机构（中文名<TAB>英文通行写法[<TAB>其他英文写法…]；英文前加 ! = 只作译法，英文句子里不按它查）。D-006E 手写
+# 中文名太像普通词的（苹果、小米、华为以外的“长城”“大众”这类）不收中文一侧：写成 -<TAB>英文<TAB>中文译法 的反向条目
+# 科技、互联网
+华为	Huawei
+-	Xiaomi	小米
+腾讯	Tencent
+阿里巴巴	Alibaba
+百度	Baidu
+京东	JD.com
+字节跳动	ByteDance
+抖音	Douyin
+今日头条	Toutiao
+微信	WeChat
+支付宝	Alipay
+淘宝	Taobao
+天猫	Tmall
+拼多多	Pinduoduo
+美团	Meituan
+饿了么	Ele.me
+-	DiDi	Didi	滴滴
+小红书	Xiaohongshu	RedNote
+哔哩哔哩	Bilibili
+B站	Bilibili
+快手	Kuaishou
+微博	Weibo
+网易	NetEase
+携程	Trip.com	Ctrip
+大疆	DJI
+-	Lenovo	联想
+中兴	ZTE
+比亚迪	BYD
+蔚来	NIO	Nio
+小鹏	XPeng	Xpeng
+理想汽车	Li Auto
+-	Geely	吉利
+奇瑞	Chery
+长城汽车	Great Wall Motors
+宁德时代	CATL
+海尔	Haier
+格力	Gree
+美的集团	Midea
+海信	Hisense
+TCL	TCL
+OPPO	OPPO	Oppo
+vivo	vivo	Vivo
+-	OnePlus	一加
+荣耀手机	!Honor
+-	Transsion	传音
+希音	Shein	SHEIN
+蜜雪冰城	Mixue
+喜茶	HeyTea	Heytea
+瑞幸	Luckin Coffee	Luckin
+海底捞	Haidilao
+茅台	Moutai
+青岛啤酒	Tsingtao	Tsingtao Beer
+泡泡玛特	Pop Mart	POP MART
+名创优品	Miniso	MINISO
+安踏	Anta
+李宁牌	Li-Ning
+深度求索	DeepSeek
+通义千问	Qwen
+文心一言	Ernie Bot
+苹果公司	Apple
+iPhone	iPhone
+谷歌	Google
+微软	Microsoft
+亚马逊	Amazon
+脸书	Facebook
+脸谱网	Facebook
+照片墙	Instagram
+推特	Twitter
+油管	YouTube
+优兔	YouTube
+网飞	Netflix
+奈飞	Netflix
+英伟达	Nvidia	NVIDIA
+英特尔	Intel
+超威半导体	AMD
+高通	Qualcomm
+台积电	TSMC
+-	Samsung	三星
+索尼	Sony
+任天堂	Nintendo
+松下	Panasonic
+佳能	!Canon
+尼康	Nikon
+东芝	Toshiba
+夏普	!Sharp
+日立	Hitachi
+LG	LG
+戴尔	Dell
+惠普	HP
+甲骨文	!Oracle
+IBM	IBM
+优步	Uber
+爱彼迎	Airbnb
+领英	LinkedIn
+声破天	Spotify
+迪士尼	Disney
+华纳兄弟	Warner Bros.
+派拉蒙	Paramount
+漫威	Marvel
+皮克斯	Pixar
+特斯拉	Tesla
+开放人工智能	OpenAI
+# 汽车
+丰田	Toyota
+本田	Honda
+日产	Nissan
+马自达	Mazda
+三菱	Mitsubishi
+斯巴鲁	Subaru
+雷克萨斯	Lexus
+现代汽车	Hyundai
+起亚	Kia
+宝马	BMW
+奔驰	Mercedes-Benz	Mercedes
+梅赛德斯	Mercedes-Benz	Mercedes
+奥迪	Audi
+大众汽车	Volkswagen	VW
+保时捷	Porsche
+法拉利	Ferrari
+兰博基尼	Lamborghini
+玛莎拉蒂	Maserati
+劳斯莱斯	Rolls-Royce
+宾利	Bentley
+阿斯顿·马丁	Aston Martin
+路虎	Land Rover
+捷豹	!Jaguar
+沃尔沃	Volvo
+福特	Ford
+通用汽车	General Motors
+雪佛兰	Chevrolet	Chevy
+凯迪拉克	Cadillac
+别克	Buick
+-	Peugeot	标致
+雷诺	Renault
+雪铁龙	Citroën	Citroen
+菲亚特	Fiat
+# 时尚、奢侈品、运动
+路易威登	Louis Vuitton
+香奈儿	Chanel
+古驰	Gucci
+爱马仕	Hermès	Hermes
+普拉达	Prada
+迪奥	Dior
+巴黎世家	Balenciaga
+圣罗兰	Saint Laurent	YSL
+范思哲	Versace
+阿玛尼	Armani
+博柏利	Burberry
+巴宝莉	Burberry
+卡地亚	Cartier
+蒂芙尼	!Tiffany	Tiffany & Co.
+劳力士	Rolex
+欧米茄	!Omega
+百达翡丽	Patek Philippe
+施华洛世奇	Swarovski
+蔻驰	!Coach
+迈克高仕	Michael Kors
+耐克	Nike
+阿迪达斯	Adidas	adidas
+彪马	!Puma
+锐步	Reebok
+新百伦	New Balance
+安德玛	Under Armour
+优衣库	Uniqlo	UNIQLO
+飒拉	Zara	ZARA
+无印良品	Muji	MUJI
+宜家	IKEA	Ikea
+丝芙兰	Sephora
+雅诗兰黛	Estée Lauder	Estee Lauder
+兰蔻	Lancôme	Lancome
+欧莱雅	L'Oréal	L'Oreal
+资生堂	Shiseido
+维多利亚的秘密	Victoria's Secret
+维密	Victoria's Secret
+# 餐饮、零售、消费品
+麦当劳	McDonald's	McDonalds
+肯德基	KFC
+星巴克	Starbucks
+汉堡王	Burger King
+必胜客	Pizza Hut
+赛百味	!Subway
+达美乐	Domino's
+可口可乐	Coca-Cola	!Coke
+百事可乐	Pepsi
+雀巢	Nestlé	Nestle
+红牛	Red Bull
+哈根达斯	Häagen-Dazs	Haagen-Dazs
+奥利奥	Oreo
+乐高	Lego	LEGO
+沃尔玛	Walmart
+好市多	Costco
+开市客	Costco
+家乐福	Carrefour
+-	7-Eleven	7-11
+7-11	7-Eleven
+全家便利店	FamilyMart
+罗森	Lawson
+# 航空、酒店、金融、媒体
+国航	Air China
+东航	China Eastern
+南航	China Southern
+国泰航空	Cathay Pacific
+新加坡航空	Singapore Airlines
+阿联酋航空	Emirates
+卡塔尔航空	Qatar Airways
+达美航空	Delta Air Lines
+美联航	United Airlines
+全日空	ANA	All Nippon Airways
+日航	Japan Airlines	JAL
+大韩航空	Korean Air
+越南航空	Vietnam Airlines
+泰国航空	Thai Airways
+亚航	AirAsia
+希尔顿	Hilton
+万豪	Marriott
+洲际酒店	InterContinental
+香格里拉酒店	Shangri-La
+四季酒店	Four Seasons
+丽思卡尔顿	Ritz-Carlton
+汇丰	HSBC
+渣打银行	Standard Chartered
+花旗银行	Citibank	Citi
+摩根大通	JPMorgan	JPMorgan Chase
+高盛	Goldman Sachs
+中国银行	Bank of China
+工商银行	ICBC
+建设银行	China Construction Bank
+招商银行	China Merchants Bank
+维萨卡	!Visa
+万事达	Mastercard
+贝宝	PayPal
+美国运通	American Express	Amex
+英国广播公司	BBC
+美国有线电视新闻网	CNN
+路透社	Reuters
+美联社	Associated Press
+纽约时报	The New York Times	New York Times
+华尔街日报	The Wall Street Journal	Wall Street Journal
+联合国	the United Nations	United Nations	UN
+世界卫生组织	the World Health Organization	World Health Organization
+世卫组织	!the WHO
+北约	NATO
+欧盟	the European Union	European Union	EU
+东盟	ASEAN
+奥运会	the Olympics	Olympics	Olympic Games
+世界杯	the World Cup	World Cup
+NBA	NBA
+英超	the Premier League	Premier League
+欧冠	the Champions League	Champions League
+皇马	Real Madrid
+皇家马德里	Real Madrid
+巴萨	!Barcelona	Barça
+巴塞罗那足球俱乐部	FC Barcelona
+曼联	Manchester United	Man United
+曼城	Manchester City	Man City
+利物浦队	!Liverpool
+切尔西	Chelsea
+阿森纳	Arsenal
+拜仁	Bayern Munich	Bayern
+湖人	the Lakers	Lakers
+勇士队	the Warriors	Warriors
+哈佛	Harvard
+哈佛大学	Harvard University
+耶鲁	Yale
+斯坦福	Stanford
+麻省理工	MIT
+麻省理工学院	MIT
+牛津	Oxford
+牛津大学	Oxford University	University of Oxford
+剑桥大学	Cambridge University	University of Cambridge
+普林斯顿	Princeton
+清华大学	Tsinghua University
+清华	Tsinghua
+北京大学	Peking University
+北大	Peking University
+复旦大学	Fudan University
+复旦	Fudan
+浙江大学	Zhejiang University
+浙大	Zhejiang University
+上海交通大学	Shanghai Jiao Tong University
+上海交大	Shanghai Jiao Tong University
+中山大学	Sun Yat-sen University
+南京大学	Nanjing University
+武汉大学	Wuhan University
+香港大学	the University of Hong Kong	University of Hong Kong	HKU
+港大	HKU
+香港中文大学	the Chinese University of Hong Kong	CUHK
+东京大学	the University of Tokyo	University of Tokyo
+首尔大学	Seoul National University
+新加坡国立大学	the National University of Singapore	NUS

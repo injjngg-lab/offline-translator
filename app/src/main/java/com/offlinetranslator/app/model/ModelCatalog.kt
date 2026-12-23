@@ -576,7 +576,9 @@ object ModelCatalog {
     // D-022（用户 12-22 真机截图 + “修真机翻译慢”线复现）：成人微调版把中国名胜翻坏（故宫→Forb City、天坛→the Tianjin、
     // 拙政园→My Home Garden；英→中 Temple of Heaven→天宫、Summer Palace→颯城），中→英又是用户最看重的方向（“中英之间是重中之重”）
     // → 中→英整个方向退回混元 1.8B（69 个名胜句混元几乎全对）；英→中句子里有专有名词时也交给混元（见 OfflineTranslator.hasEnName）。
-    val VNX_DIRECTIONS = setOf("en-zh", "zh-th", "th-zh", "vi-zh", "zh-vi", "zh-ar", "ar-zh", "ja-zh", "zh-ja", "ko-zh", "zh-ko")
+    // D-006E（用户 12-23“英中互译快速档普通句子默认小模型”，同意“做个专有名词词表，结合小模型”）：普通句交原版快模型（不是成人微调版），
+    // 专名先按词表换标准译法（[com.offlinetranslator.app.mt.ProperNames]）→ 中→英回到小模型（成人句照旧混元，见 [VNX_ADULT_DIRECTIONS]）。
+    val VNX_DIRECTIONS = setOf("en-zh", "zh-en", "zh-th", "th-zh", "vi-zh", "zh-vi", "zh-ar", "ar-zh", "ja-zh", "zh-ja", "ko-zh", "zh-ko")
 
     /**
      * 用户 12-22（“快模型可以在选项里自己选”）：设置“翻译优先速度（快模型）”打开后，这些方向也交给 VoxNexus 小模型（普通句和成人句都给），

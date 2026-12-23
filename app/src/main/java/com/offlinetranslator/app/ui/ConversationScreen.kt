@@ -1471,7 +1471,7 @@ internal fun MicButton(
 // ============================== 气泡 ==============================
 
 /** 气泡里显示什么（Settings.bubbleView）；放在这里，设置页一改对话页马上跟着变 */
-internal val bubbleViewState = mutableIntStateOf(1)
+internal val bubbleViewState = mutableIntStateOf(2)
 /** 对话文字大小（Settings.bubbleFont）和长段要不要整段显示（Settings.longParas） */
 internal val bubbleFontState = mutableIntStateOf(0)
 internal val longParasState = mutableStateOf(false)
@@ -1558,7 +1558,7 @@ private fun Bubble(
                     transformOrigin = TransformOrigin(if (mine) 1f else 0f, 1f)
                 }
                 .clip(shape).background(bg)
-                .border(1.5.dp, liveColor, shape)
+                .border(2.dp, liveColor, shape)
                 .combinedClickable(
                     enabled = !provisional && !problem && (canReplay || m.source.isNotBlank()),
                     onClickLabel = tr("重播"),
@@ -1855,24 +1855,29 @@ private fun StreamingText(
 private class FreshState {
     var text = ""
     var from = 0
+    var to = 0
     var gen = 0
     val progress = androidx.compose.runtime.mutableFloatStateOf(1f)
 }
 
 /**
  * 字一截一截出来时，新出来的那截从淡（[FRESH_ALPHA]）渐显到正常（[FRESH_MS] 毫秒），前面已经显示的字不动（用户 12-23：
- * “出字动画，过度啥的很僵硬，割裂感”）。中间改了几个字时，从第一个不一样的字起算新字。[animate] 为假时就是普通文字。
+ * “出字动画，过度啥的很僵硬，割裂感”）。中间改了几个字时，只有改掉的那几个字渐显。[animate] 为假时就是普通文字。
  */
 @Composable
 private fun FreshText(text: String, size: TextUnit, lineHeight: TextUnit, weight: FontWeight, color: Color, animate: Boolean) {
     val st = remember { FreshState() }
     if (st.text != text) {
         // 在组合阶段就定好哪些字是新的、从多淡开始：新字第一帧就是淡的，不会先全亮一帧再变淡
+        // 只让真正变了的那截渐显：末尾新长出来的，或中间改掉的几个字。改的地方后面没变的字不跟着再淡入一遍
+        //（真机录屏：前面改一个词，后面五行一起变淡再亮，看着像闪）
         val keep = st.text.commonPrefixWith(text).length
+        val same = minOf(st.text.commonSuffixWith(text).length, st.text.length - keep, text.length - keep)
         val first = st.text.isEmpty()
         st.text = text
         st.from = keep
-        if (animate && !first && keep < text.length) {
+        st.to = text.length - same
+        if (animate && !first && st.from < st.to) {
             st.gen++
             st.progress.floatValue = 0f
         } else {
@@ -1890,7 +1895,7 @@ private fun FreshText(text: String, size: TextUnit, lineHeight: TextUnit, weight
         }
     }
     val p = st.progress.floatValue
-    if (p >= 1f || st.from >= text.length) {
+    if (p >= 1f || st.from >= st.to) {
         Text(text, fontSize = size, lineHeight = lineHeight, fontWeight = weight, color = color)
         return
     }
@@ -1898,7 +1903,7 @@ private fun FreshText(text: String, size: TextUnit, lineHeight: TextUnit, weight
     Text(
         androidx.compose.ui.text.buildAnnotatedString {
             append(text)
-            addStyle(androidx.compose.ui.text.SpanStyle(color = color.copy(alpha = color.alpha * a)), st.from, text.length)
+            addStyle(androidx.compose.ui.text.SpanStyle(color = color.copy(alpha = color.alpha * a)), st.from, st.to)
         },
         fontSize = size, lineHeight = lineHeight, fontWeight = weight, color = color,
     )

@@ -2664,6 +2664,194 @@
      "unit": "s"
     }
    }
+  },
+  {
+   "round": "D-026L",
+   "date": "2026-12-23",
+   "source": "LiveSpeechTimelineDeviceTest（云端模拟器；before = D-024L/D-025L 默认设置的数字；这轮机器参照 英 225、中 571、日 1257 ms，比上轮慢约两成）",
+   "commit": "fe05462",
+   "ref": "delivery-log D-026L；test-records/live-draft/live-timeline-run18",
+   "wavs": null,
+   "metrics": {
+    "live_en_first_src_before": {
+     "value": 2.2,
+     "unit": "s"
+    },
+    "live_en_first_src": {
+     "value": 1.7,
+     "unit": "s"
+    },
+    "live_en_src_gap": {
+     "value": 2.5,
+     "unit": "s"
+    },
+    "live_en_first_mt": {
+     "value": 4.7,
+     "unit": "s"
+    },
+    "live_en_mt_gap": {
+     "value": 7.5,
+     "unit": "s"
+    },
+    "live_zh_first_src_before": {
+     "value": 2.1,
+     "unit": "s"
+    },
+    "live_zh_first_src": {
+     "value": 1.6,
+     "unit": "s"
+    },
+    "live_zh_src_gap_before": {
+     "value": 4.0,
+     "unit": "s"
+    },
+    "live_zh_src_gap": {
+     "value": 3.7,
+     "unit": "s"
+    },
+    "live_zh_first_mt": {
+     "value": 7.2,
+     "unit": "s"
+    },
+    "live_zh_mt_gap": {
+     "value": 7.2,
+     "unit": "s"
+    },
+    "live_ja_first_src": {
+     "value": 1.5,
+     "unit": "s"
+    },
+    "live_ja_src_gap_before": {
+     "value": 12.6,
+     "unit": "s"
+    },
+    "live_ja_src_gap": {
+     "value": 7.8,
+     "unit": "s"
+    }
+   }
+  },
+  {
+   "round": "D-027L",
+   "date": "2026-12-23",
+   "source": "按真机条件回放同一段视频 300 秒（人声 −52 dBFS、回响、真机底噪，停顿判断 0.44 秒）：说话检测切出的一段有多长 = 准确版最晚等多久；before = 不设上限",
+   "commit": null,
+   "ref": "delivery-log D-027L",
+   "wavs": null,
+   "metrics": {
+    "replay_mid_seg_max_before": {
+     "value": 37.0,
+     "unit": "s"
+    },
+    "replay_mid_seg_max": {
+     "value": 11.8,
+     "unit": "s"
+    },
+    "replay_mid_seg_median_before": {
+     "value": 22.6,
+     "unit": "s"
+    },
+    "replay_mid_seg_median": {
+     "value": 10.2,
+     "unit": "s"
+    },
+    "replay_light_seg_max_before": {
+     "value": 66.0,
+     "unit": "s"
+    },
+    "replay_light_seg_max": {
+     "value": 11.6,
+     "unit": "s"
+    },
+    "replay_heavy_seg_max_before": {
+     "value": 26.1,
+     "unit": "s"
+    },
+    "replay_heavy_seg_max": {
+     "value": 11.8,
+     "unit": "s"
+    }
+   }
+  },
+  {
+   "round": "D-029L",
+   "date": "2026-12-23",
+   "source": "按真机条件回放同一段视频（1.25 倍速 280 秒，回响、真机底噪、两声短响）：说话检测录到的总时长，越接近 280 越好；before = 小声时不放低门槛",
+   "commit": null,
+   "ref": "delivery-log D-029L",
+   "wavs": null,
+   "metrics": {
+    "replay_heavy_m60_recorded_before": {
+     "value": 257.1,
+     "unit": "s"
+    },
+    "replay_heavy_m60_recorded": {
+     "value": 279.9,
+     "unit": "s"
+    },
+    "replay_heavy_m60_rumble_recorded_before": {
+     "value": 234.3,
+     "unit": "s"
+    },
+    "replay_heavy_m60_rumble_recorded": {
+     "value": 275.8,
+     "unit": "s"
+    },
+    "replay_mid_m60_recorded_before": {
+     "value": 271.6,
+     "unit": "s"
+    },
+    "replay_mid_m60_recorded": {
+     "value": 282.0,
+     "unit": "s"
+    }
+   }
+  },
+  {
+   "round": "D-028L",
+   "date": "2026-12-23",
+   "source": "模拟器整链路时间线（LiveSpeechTimelineDeviceTest，按真实速度喂一分钟录音），云端运行 51309100489",
+   "commit": "71140f6",
+   "ref": "delivery-log D-028L",
+   "wavs": null,
+   "metrics": {
+    "live_en_first_source": {
+     "value": 1.7,
+     "unit": "s"
+    },
+    "live_en_first_translation": {
+     "value": 4.6,
+     "unit": "s"
+    },
+    "live_en_source_max_gap": {
+     "value": 2.6,
+     "unit": "s"
+    },
+    "live_en_translation_max_gap": {
+     "value": 6.4,
+     "unit": "s"
+    },
+    "live_zh_first_source": {
+     "value": 1.6,
+     "unit": "s"
+    },
+    "live_zh_first_translation": {
+     "value": 6.4,
+     "unit": "s"
+    },
+    "live_zh_source_max_gap": {
+     "value": 3.3,
+     "unit": "s"
+    },
+    "live_ja_first_source": {
+     "value": 1.4,
+     "unit": "s"
+    },
+    "live_ja_source_max_gap": {
+     "value": 5.8,
+     "unit": "s"
+    }
+   }
   }
  ]
 }

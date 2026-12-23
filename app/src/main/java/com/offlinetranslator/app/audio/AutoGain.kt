@@ -10,12 +10,15 @@ import kotlin.math.sqrt
  * 接下来几秒又迟迟不算“开始说”，整句整句漏掉（对照视频文稿，后半段漏了约三成）。同一批录音放大 10 倍后只剩 7% 认不出。
  *
  * 做法（每 512 个采样一窗）：
- * 1. 记最近 8 秒每窗的音量，最响的一窗当作“说话有多响”，最轻的一窗当作“底噪有多响”；
- * 2. 放大倍数 = 让最响的窗到 [TARGET]，最多 [MAX] 倍，而且底噪放大后不超过 [NOISE_CEIL]（不把底噪放成“像有人说话”）；
+ * 1. 记最近 8 秒每窗的音量（只在人声频段 300–3400 Hz 量，D-029L）；去掉最响的 5%（约 0.4 秒）之后最响的一窗当作“说话有多响”，最轻的一窗当作“底噪有多响”。
+ *    去掉最响的 5% 是 D-028L 加的：真机上视频里一声短响（32 毫秒）曾被当成“说话有这么响”，放大停了 8 秒，那 8 秒的话整段漏掉；
+ * 2. 放大倍数 = 让“说话那么响”的窗到 [TARGET]，最多 [MAX] 倍，而且底噪放大后不超过 [NOISE_CEIL]（不把底噪放成“像有人说话”）；
  *    不到 1 倍按 1 倍——正常音量的录音一个采样都不改；
- * 3. 这一窗只比底噪响一点点（[GATE] 倍以内）并且连着 [HANG] 窗都这样：是停顿，不放大——否则放大后的底噪和回响会把
- *    句间停顿填满，说话检测切不出句子；
- * 4. 倍数往上每窗最多涨 [RISE] 倍（约 1 秒涨 16 dB），往下马上降；窗内从旧倍数线性过渡到新倍数，不产生咔哒声。
+ * 3. 这一窗只比底噪响一点点（[GATE] 倍以内）并且连着 [HANG] 窗都这样：是停顿，这几窗不放大——否则放大后的底噪和回响会把
+ *    句间停顿填满；倍数照样记着，再开口马上用回（D-028L：原来要重新爬 1 秒多，每句开头那一秒偏轻）；
+ * 4. 某一窗放大后会超过 [LIMIT]（突然一声响）：只把这一窗压到 [LIMIT]，不影响后面；
+ * 5. 全是 0 的窗（刚开麦）不算数；每次开始收音从头量（[reset]）；
+ * 6. 记着的倍数往上每窗最多涨 [RISE] 倍（约 1 秒涨 16 dB），往下马上降；窗内从旧倍数线性过渡到新倍数，不产生咔哒声。
  *
  * 和 tests/speech_e2e/app_chain.py 的 AutoGain 同一套规则（AutoGainTest 用同样的例子核对）。
  */
@@ -25,7 +28,7 @@ class AutoGain {
         const val SPAN = 250
         /** 攒够这么多窗（1 秒）才开始放大 */
         const val MIN_WINDOWS = 31
-        /** 最响的一窗放大到这个均方根（约 −26 dBFS） */
+        /** “说话那么响”的窗放大到这个均方根（约 −26 dBFS） */
         const val TARGET = 0.05f
         const val MAX = 16f
         /** 底噪放大后不超过这个均方根（约 −45 dBFS） */
@@ -33,12 +36,38 @@ class AutoGain {
         const val RISE = 1.06f
         const val GATE = 1.6f
         const val HANG = 6
+        /** 最响的 1/SKIP（5%）不算数 */
+        const val SKIP = 20
+        /** 单窗放大后的均方根上限（约 −12 dBFS） */
+        const val LIMIT = 0.25f
+
+        // 二阶巴特沃斯，16 kHz：高通 300 Hz、低通 3400 Hz（和 Python 对照同一组系数）
+        private const val HB0 = 0.9200661584291678
+        private const val HB1 = -1.8401323168583357
+        private const val HB2 = 0.9200661584291678
+        private const val HA1 = -1.8337326589246477
+        private const val HA2 = 0.8465319747920235
+        private const val LB0 = 0.22711796393486466
+        private const val LB1 = 0.45423592786972933
+        private const val LB2 = 0.22711796393486466
+        private const val LA1 = -0.2766646145182034
+        private const val LA2 = 0.185136470257662
     }
 
+    // 人声频段滤波器的状态（先高通 300 Hz 再低通 3400 Hz）
+    private var h1 = 0.0
+    private var h2 = 0.0
+    private var l1 = 0.0
+    private var l2 = 0.0
+
     private val rms = FloatArray(SPAN)
+    private val ordered = FloatArray(SPAN)
     private var count = 0
     private var pos = 0
     private var quiet = 0
+    /** 记着的放大倍数（停顿里实际不放大，这个值不掉）：≥ 某个数说明录音整体很小声 */
+    @Volatile var boost = 1f
+        private set
 
     /** 现在的放大倍数（1 = 没放大） */
     @Volatile var gain = 1f
@@ -49,25 +78,38 @@ class AutoGain {
         if (n <= 0) return gain
         var sum = 0.0
         for (i in 0 until n) sum += x[i].toDouble() * x[i]
-        val r = sqrt(sum / n).toFloat()
+        val full = sqrt(sum / n).toFloat()
+        // 全是 0 的窗（刚开麦头几十毫秒，D-029L）不算数：算进去“底噪”就成了 0，停顿判断 8 秒内都不灵
+        if (full == 0f) return gain
+        // 音量只在人声频段量（D-029L）：低频杂音、高频嘶声不算“说话有多响”，也不算“底噪有多响”
+        var bs = 0.0
+        for (i in 0 until n) {
+            val x0 = x[i].toDouble()
+            val y1 = HB0 * x0 + h1
+            h1 = HB1 * x0 - HA1 * y1 + h2
+            h2 = HB2 * x0 - HA2 * y1
+            val y2 = LB0 * y1 + l1
+            l1 = LB1 * y1 - LA1 * y2 + l2
+            l2 = LB2 * y1 - LA2 * y2
+            bs += y2 * y2
+        }
+        val r = sqrt(bs / n).toFloat()
         rms[pos] = r
         pos = (pos + 1) % SPAN
         if (count < SPAN) count++
-        var top = 0f
-        var low = Float.MAX_VALUE
-        for (i in 0 until count) {
-            val v = rms[i]
-            if (v > top) top = v
-            if (v < low) low = v
-        }
+        System.arraycopy(rms, 0, ordered, 0, count)
+        java.util.Arrays.sort(ordered, 0, count)
+        val top = ordered[count - 1 - count / SKIP]
+        val low = ordered[0]
         var want = 1f
         if (count >= MIN_WINDOWS && top > 0f) {
             want = minOf(TARGET / top, MAX, NOISE_CEIL / maxOf(low, 1e-7f)).coerceAtLeast(1f)
             quiet = if (r < low * GATE) quiet + 1 else 0
-            if (quiet > HANG) want = 1f
         }
+        boost = if (want >= boost) minOf(want, boost * RISE) else want
+        var g = if (quiet > HANG) 1f else boost
+        if (full * g > LIMIT) g = maxOf(LIMIT / full, 1f)
         val prev = gain
-        val g = if (want >= prev) minOf(want, prev * RISE) else want
         gain = g
         if (g == 1f && prev == 1f) return g
         val step = (g - prev) / n
@@ -82,6 +124,41 @@ class AutoGain {
         count = 0
         pos = 0
         quiet = 0
+        h1 = 0.0; h2 = 0.0; l1 = 0.0; l2 = 0.0
+        boost = 1f
         gain = 1f
+    }
+}
+
+/**
+ * 滤掉 120 Hz 以下的声音再交给说话检测和识别（D-029L，用户 12-23 同意：“交给识别的声音只滤掉最低频”）。
+ * 手机外放、桌面震动、风声的能量多在 100 Hz 以下，真机录音里这一截比人声主频带还响；人声基本不在这里，滤掉对识别没坏处
+ * （真机 22 段录音本地重识别，词错误率 33.0% → 28.9%）。二阶巴特沃斯高通，原地处理；和 tests/speech_e2e/app_chain.py 的 LowCut 同一组系数。
+ */
+class LowCut {
+    private var z1 = 0.0
+    private var z2 = 0.0
+
+    fun push(x: FloatArray, n: Int = x.size) {
+        for (i in 0 until n) {
+            val v = x[i].toDouble()
+            val y = B0 * v + z1
+            z1 = B1 * v - A1 * y + z2
+            z2 = B2 * v - A2 * y
+            x[i] = y.toFloat()
+        }
+    }
+
+    fun reset() {
+        z1 = 0.0
+        z2 = 0.0
+    }
+
+    private companion object {
+        const val B0 = 0.9672272827147773
+        const val B1 = -1.9344545654295546
+        const val B2 = 0.9672272827147773
+        const val A1 = -1.9333802258799302
+        const val A2 = 0.9355289049791784
     }
 }
