@@ -99,6 +99,9 @@ def select(argv):
     if "--pick" in argv:   # 方向:类别 列表，如 en-zh:normal,lo-zh:adult（全量复核只跑要定路由的那几块）
         pk = {tuple(x.split(":")) for x in argv[argv.index("--pick") + 1].split(",") if x}
         cases = [c for c in cases if (c["d"], c["kind"]) in pk]
+    if "--set" in argv:   # 只跑名字里含这些的测试集（逗号分隔），如 normal-names
+        ws = argv[argv.index("--set") + 1].split(",")
+        cases = [c for c in cases if any(w in c["set"] for w in ws)]
     if "--src" in argv:   # orig = 只要原创句（有 must 判分），subs = 只要字幕句
         want = argv[argv.index("--src") + 1]
         cases = [c for c in cases if c["set"].startswith("subs") == (want == "subs")]
@@ -132,6 +135,9 @@ def run_hy(cli, gguf, cases, threads, milmmt=False, plamo=False):
     return [(E.clean(r["out"]), r["total_ms"]) for r in raw], items
 
 
+NAMES = False   # D-006E：--names = 快模型前先按专名词表换标准译法（App 的英↔中快模型路子）
+
+
 def run_vnx(cli, gguf, cases, threads):
     items = []
     for c in cases:
@@ -145,8 +151,9 @@ def run_vnx(cli, gguf, cases, threads):
     for (s, t), its in by.items():
         pl = ((lambda x: prompts.new_words.shared().plain(x, s)) if prompts.PLAIN_FOR_UNGLOSSED
               else (lambda x: prompts.new_words.shared().mix(x, s, t)) if prompts.MIX_FOR_VNX else (lambda x: x))   # App: vnxTranslate 同样先换新词
-        xs = [pl(x).replace("\n", " ") for _, x in its]
-        # D-007N：App vnxTranslate 新词之后，中↔越泰日韩专名换占位符，译完换回标准译法；占位符丢了用直接换译法的再翻一遍
+        mixed = [prompts.vnx_names_in(pl(x).replace("\n", " "), s, t) if NAMES else (pl(x).replace("\n", " "), []) for _, x in its]   # D-006E：英↔中专名先换标准译法
+        xs = [m for m, _ in mixed]
+        # D-008N：App vnxTranslate 新词之后，中↔越泰日韩冷门专名换占位符，译完换回标准译法；占位符丢了用直接换译法的再翻一遍
         phs = [prompts.names_asia_ph(x, s, t) if prompts.NAMES_ASIA_VNX else (x, []) for x in xs]
 
         def vnx(lines):
@@ -164,9 +171,12 @@ def run_vnx(cli, gguf, cases, threads):
             for k, y in zip(redo, vnx([prompts.names_asia(xs[k], s, t) for k in redo])):
                 o[k] = y
         dt = (time.time() - t0) * 1000 / len(its)
-        for (n, _), y in zip(its, o):
+        for (n, _), y, (_, ins) in zip(its, o, mixed):
             c, _, _ = items[n]
-            out[n] = (prompts.vnx_plain(y.strip(), s, t, plan(c)[0]), dt)   # App 规则：非成人语境中→英 daddy→dad（D-022）
+            y = prompts.vnx_names_out(y.strip(), ins, s, t) if NAMES else y.strip()
+            if y is None:   # 占位符丢了：App 这句交混元；评测里记成空（按不合格算，偏保守）
+                y = ""
+            out[n] = (prompts.vnx_plain(y, s, t, plan(c)[0]), dt)   # App 规则：非成人语境中→英 daddy→dad（D-022）
     return out, items
 
 
@@ -179,6 +189,8 @@ def cmd_run(argv):
     if eng == "vnx":
         cases = [c for c in cases if c["d"] in VNX_DIRS]
     threads = int(argv[argv.index("--threads") + 1]) if "--threads" in argv else 4
+    global NAMES
+    NAMES = "--names" in argv
     if eng == "milmmt":
         cases = [c for c in cases if "zh" in (c["src_lang"], c["tgt_lang"])]
         outs, items = run_hy(cli, gguf, cases, threads, milmmt=True)

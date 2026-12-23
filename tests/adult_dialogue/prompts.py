@@ -8,6 +8,7 @@ import adult_lexicon  # noqa: E402
 import scene_terms  # noqa: E402
 import spoken_numbers  # noqa: E402
 import new_words  # noqa: E402
+import proper_names  # noqa: E402
 import proper_names_asia  # noqa: E402
 
 # D-001W：不认术语表的模型（VoxNexus 快模型、MiLMMT）先把新词换成普通说法再翻（App: NewWords.PLAIN_FOR_UNGLOSSED）
@@ -179,6 +180,22 @@ def en_has_name(text):
             return True
         start = False
     return False
+
+
+def vnx_names_in(text, src_lang, tgt_lang):
+    """D-006E：英↔中交给快模型前，专名先换成另一种语言的标准译法（App OfflineTranslator.vnxTranslate → ProperNames.mix）。
+    返回 (换后的文字, 换进去的译法)"""
+    return proper_names.shared().mix(text, src_lang, tgt_lang)
+
+
+def vnx_names_out(out, inserted, src_lang, tgt_lang):
+    """D-006E：快模型译文的修补（句中 The Forbidden City → the、英→中抄错一个字），App ProperNames.fixOutput"""
+    return proper_names.fix_output(out, inserted, src_lang, tgt_lang)
+
+
+def en_has_unlisted_name(text):
+    """D-006E：英语句子里有没有词表认不出的专名（词表认出来的先去掉再看大写词）。有就交混元（App OfflineTranslator.hasUnlistedEnName）"""
+    return en_has_name(proper_names.shared().covered_caps(text))
 
 
 def vnx_plain(out, src_lang, tgt_lang, adult):

@@ -56,6 +56,8 @@ class TranslatorApp : Application() {
             com.offlinetranslator.app.mt.NewWords.load(this)
             com.offlinetranslator.app.mt.UserWords.load(this)   // 我的词表（设置里自己加的词）
             com.offlinetranslator.app.mt.NewWordsUpdater.checkInBackground(this)
+            // 专名词表（D-006E：英↔中快模型前先换地名人名品牌的标准译法）
+            com.offlinetranslator.app.mt.ProperNames.load(this)
             // 越泰老日韩↔中专名词表（D-007N：快模型前先换地名人名的标准译法；约 2.4 万条，后台加载）
             com.offlinetranslator.app.mt.ProperNamesAsia.load(this)
         }, "load-glossary").start()
