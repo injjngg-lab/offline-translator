@@ -346,7 +346,7 @@ class Settings(context: Context) {
      * 0 自动（自己说的突出原文、对方说的突出译文，原来的样子）、1 都显示突出原文、2 都显示突出译文、3 只显示译文、4 只显示原文。
      */
     var bubbleView: Int
-        get() = prefs.getInt("bubbleView", 0).coerceIn(0, 4)
+        get() = prefs.getInt("bubbleView", 1).coerceIn(0, 4)   // 默认 1：用户 12-23“默认状态下显示原文和译文，然后高亮原文”
         set(v) = prefs.edit().putInt("bubbleView", v).apply()
 
     /** 对话文字大小（R75，用户 12-23：“字号选择小，但高亮的文字还是非常大”）“字号现在选到最小，可能还是有点大…调整的范围”）：
