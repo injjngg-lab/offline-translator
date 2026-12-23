@@ -72,6 +72,7 @@ object EnSound {
             install(context.assets.open("lexicon/en_freq.tsv").bufferedReader().use { it.readText() },
                 context.assets.open("lexicon/adult_lexicon.json").bufferedReader().use { it.readText() })
         }.onFailure { android.util.Log.w("EnSound", "英语词频表加载失败", it) }
+            .onSuccess { android.util.Log.i("EnSound", "英语词频表加载：${freq?.size ?: 0} 个词") }
     }
 
     fun install(freqTsv: String, adultJson: String?) {

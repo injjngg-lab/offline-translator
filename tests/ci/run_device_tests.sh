@@ -70,7 +70,7 @@ for f in $(adb shell run-as $PKG ls files/ci/shots 2>/dev/null | tr -d '\r'); do
   adb exec-out run-as $PKG cat "files/ci/shots/$f" > "shots/$f"
 done
 ls -la shots
-adb logcat -d -s OnDeviceTest:I ListenService:I CaptureService:I PlaybackCapture:I ProjectionRequest:I CaptionEngine:I TranslatorCore:E IntimacyCore:E ContextScorer:I AndroidRuntime:E DEBUG:F libc:F > device-log.txt
+adb logcat -d -s NewWords:I EnSound:I OnDeviceTest:I ListenService:I CaptureService:I PlaybackCapture:I ProjectionRequest:I CaptionEngine:I TranslatorCore:E IntimacyCore:E ContextScorer:I AndroidRuntime:E DEBUG:F libc:F > device-log.txt
 # 进程崩溃（Process crashed）却没有原生崩溃栈时，多半是内存不够被系统杀掉：把崩溃缓冲区和杀进程记录也留下来
 {
   echo "----- 崩溃缓冲区 / 被系统杀进程记录 -----"

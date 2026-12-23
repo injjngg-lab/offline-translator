@@ -137,6 +137,12 @@ object DiagPackage {
         val rt = Runtime.getRuntime()
         sb.append("App 内存：已用 ").append((rt.totalMemory() - rt.freeMemory()) / 1048576).append(" MB / 上限 ")
             .append(rt.maxMemory() / 1048576).append(" MB\n")
+        // 新词表、英语词频表在手机上到底加载上没有（D-004W：电脑单测过、手机正则编不过的教训）
+        val nw = com.offlinetranslator.app.mt.NewWords.current
+        sb.append("新词表：").append(if (nw != null) "版本 ${nw.version}，${nw.size} 条" else "没加载")
+        com.offlinetranslator.app.mt.NewWords.loadError?.let { sb.append("（加载出错：").append(it.javaClass.simpleName).append(' ').append(it.message?.take(120)).append('）') }
+        sb.append('\n')
+        sb.append("英语词频表：").append(if (com.offlinetranslator.app.mt.EnSound.loaded) "已加载" else "没加载").append('\n')
         ctx.getExternalFilesDir("models")?.listFiles()?.sortedBy { it.name }?.let { list ->
             sb.append("已下载模型：\n")
             list.forEach { f -> sb.append("  ").append(f.name).append("  ").append(sizeOf(f) / 1048576).append(" MB\n") }

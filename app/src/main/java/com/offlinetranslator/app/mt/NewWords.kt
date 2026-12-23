@@ -311,6 +311,7 @@ class NewWords private constructor(val version: Int, private val entries: List<E
             val got = downloaded(context).takeIf { it.isFile }?.let { f -> runCatching { parse(f.readText()) }.getOrNull() }
             base = listOfNotNull(bundled, got).maxByOrNull { it.version }
             rebuild()
+            android.util.Log.i("NewWords", "新词表加载：版本 ${base?.version}，${base?.size ?: 0} 条" + (loadError?.let { "，自带的出错：$it" } ?: ""))
         }
 
         /** 英语新词表的写法里的词（小写）：生词保留时不当成不认识的词 */
