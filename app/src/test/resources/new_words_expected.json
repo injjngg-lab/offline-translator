@@ -32507,6 +32507,31 @@
 ]
 },
 {
+"text": "And you scroll into a tuanbo, and the girls are all dancing.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"tuanbo",
+"团播"
+]
+],
+"plain": "And you scroll into a group livestream, and the girls are all dancing.",
+"terms_i": [
+[
+"tuanbo",
+"团播"
+]
+],
+"plain_i": "And you scroll into a group livestream, and the girls are all dancing.",
+"merged": [
+[
+"tuanbo",
+"团播"
+]
+]
+},
+{
 "text": "Mới mua iPhone mới là lên mạng flex liền.",
 "src": "vi",
 "tgt": "zh",
@@ -328062,7 +328087,7 @@
 "merged": [
 [
 "おっぱい",
-"奶子"
+"胸"
 ]
 ]
 },
@@ -328082,7 +328107,7 @@
 "merged": [
 [
 "おっぱい",
-"奶子"
+"胸"
 ]
 ]
 },
@@ -328106,7 +328131,7 @@
 "merged": [
 [
 "おっぱい",
-"奶子"
+"胸"
 ]
 ]
 },
@@ -355666,6 +355691,36 @@
 },
 {
 "text": "Have you seen those tuan bowls streams on Douyin?",
+"lang": "en",
+"out": "Have you seen those tuanbo streams on Douyin?",
+"out_i": "Have you seen those tuanbo streams on Douyin?"
+},
+{
+"text": "Have you seen those twine bowl streams on Douyin?",
+"lang": "en",
+"out": "Have you seen those tuanbo streams on Douyin?",
+"out_i": "Have you seen those tuanbo streams on Douyin?"
+},
+{
+"text": "Have you seen those twine bowls streams on Douyin?",
+"lang": "en",
+"out": "Have you seen those tuanbo streams on Douyin?",
+"out_i": "Have you seen those tuanbo streams on Douyin?"
+},
+{
+"text": "Have you seen those twinebowl streams on Douyin?",
+"lang": "en",
+"out": "Have you seen those tuanbo streams on Douyin?",
+"out_i": "Have you seen those tuanbo streams on Douyin?"
+},
+{
+"text": "Have you seen those twan bowl streams on Douyin?",
+"lang": "en",
+"out": "Have you seen those tuanbo streams on Douyin?",
+"out_i": "Have you seen those tuanbo streams on Douyin?"
+},
+{
+"text": "Have you seen those tuan ball streams on Douyin?",
 "lang": "en",
 "out": "Have you seen those tuanbo streams on Douyin?",
 "out_i": "Have you seen those tuanbo streams on Douyin?"

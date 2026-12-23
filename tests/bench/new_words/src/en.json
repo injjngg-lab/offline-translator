@@ -6026,12 +6026,23 @@
     "ref": {
      "zh": "你打开手机，滑进一个团播直播间。"
     }
+   },
+   {
+    "src": "And you scroll into a tuanbo, and the girls are all dancing.",
+    "ref": {
+     "zh": "然后你滑进一个团播，女生们都在跳舞。"
+    }
    }
   ],
   "asr": [
    "tuanbowl",
    "tuan bowl",
-   "tuan bowls"
+   "tuan bowls",
+   "twine bowl",
+   "twine bowls",
+   "twinebowl",
+   "twan bowl",
+   "tuan ball"
   ]
  }
 ]

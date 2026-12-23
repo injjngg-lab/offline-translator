@@ -1,375 +1,1097 @@
 {
  "hi": {
-  "indicconf600-hi": {
-   "daily": 29.72,
-   "daily_corpora": [
-    "indicvoices_conv",
-    "indicvoices_r",
-    "mucs_hinglish"
-   ],
-   "wer": 20.84,
-   "cer": 17.52,
-   "macro_wer": 21.71,
-   "rtf": 0.08,
-   "size_mb": 675.7,
-   "load_s": 2.19,
-   "n": 800,
+  "whisper-hi-medium": {
+   "daily": null,
+   "daily_corpora": [],
+   "wer": 13.89,
+   "cer": 7.56,
+   "macro_wer": 13.89,
+   "rtf": 3.5342,
+   "size_mb": 946.0,
+   "load_s": 11.82,
+   "n": 95,
    "per_corpus": {
     "fleurs": {
-     "wer": 12.91,
-     "cer": 6.44
-    },
-    "commonvoice": {
-     "wer": 11.42,
-     "cer": 3.7
-    },
-    "csfleurs_hineng": {
-     "wer": 33.53,
-     "cer": 44.01
-    },
-    "indicvoices_conv": {
-     "wer": 15.32,
-     "cer": 6.07
-    },
-    "indicvoices_r": {
-     "wer": 13.02,
-     "cer": 4.78
-    },
-    "lahaja": {
-     "wer": 10.78,
-     "cer": 4.14
-    },
-    "mucs_hinglish": {
-     "wer": 60.82,
-     "cer": 59.28
-    },
-    "shrutilipi": {
-     "wer": 15.88,
-     "cer": 7.78
+     "wer": 13.89,
+     "cer": 7.56
     }
    },
    "relaxed_wer": null,
    "relaxed_per_corpus": null,
    "empty": 0,
-   "del_rate": 2.13,
-   "ins_rate": 3.39,
+   "del_rate": 2.83,
+   "ins_rate": 2.25,
    "wrong_script": 0,
    "wrong_script_detail": {}
   },
-  "indicconf-hi": {
-   "daily": 34.95,
+  "indicconf600-hi": {
+   "daily": 34.09,
    "daily_corpora": [
     "conv_hindi",
     "indicvoices_conv",
     "indicvoices_r",
     "mucs_hinglish"
    ],
-   "wer": 24.01,
-   "cer": 20.63,
-   "macro_wer": 24.93,
-   "rtf": 0.0707,
-   "size_mb": 137.5,
-   "load_s": 0.93,
+   "wer": 23.93,
+   "cer": 20.81,
+   "macro_wer": 24.55,
+   "rtf": 0.069,
+   "size_mb": 675.7,
+   "load_s": 2.0,
    "n": 900,
    "per_corpus": {
     "fleurs": {
-     "wer": 13.42,
-     "cer": 6.4
+     "wer": 12.65,
+     "cer": 6.26
     },
     "commonvoice": {
-     "wer": 12.88,
-     "cer": 4.71
+     "wer": 11.42,
+     "cer": 3.76
     },
     "conv_hindi": {
-     "wer": 46.07,
-     "cer": 46.82
+     "wer": 46.22,
+     "cer": 46.93
     },
     "csfleurs_hineng": {
-     "wer": 32.17,
-     "cer": 42.84
+     "wer": 33.72,
+     "cer": 44.15
+    },
+    "indicvoices_conv": {
+     "wer": 16.1,
+     "cer": 6.51
+    },
+    "indicvoices_r": {
+     "wer": 12.81,
+     "cer": 4.82
+    },
+    "lahaja": {
+     "wer": 10.98,
+     "cer": 4.24
+    },
+    "mucs_hinglish": {
+     "wer": 61.21,
+     "cer": 58.97
+    },
+    "shrutilipi": {
+     "wer": 15.79,
+     "cer": 7.81
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 0,
+   "del_rate": 4.05,
+   "ins_rate": 3.41,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "shruti-hi": {
+   "daily": 30.18,
+   "daily_corpora": [
+    "conv_hindi",
+    "indicvoices_conv",
+    "indicvoices_r",
+    "mucs_hinglish"
+   ],
+   "wer": 24.69,
+   "cer": 19.31,
+   "macro_wer": 25.82,
+   "rtf": 0.1104,
+   "size_mb": 53.3,
+   "load_s": 1.22,
+   "n": 900,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 22.77,
+     "cer": 17.75
+    },
+    "commonvoice": {
+     "wer": 25.27,
+     "cer": 17.43
+    },
+    "conv_hindi": {
+     "wer": 36.88,
+     "cer": 26.56
+    },
+    "csfleurs_hineng": {
+     "wer": 14.51,
+     "cer": 11.88
+    },
+    "indicvoices_conv": {
+     "wer": 21.75,
+     "cer": 18.11
+    },
+    "indicvoices_r": {
+     "wer": 19.68,
+     "cer": 15.09
+    },
+    "lahaja": {
+     "wer": 25.96,
+     "cer": 25.19
+    },
+    "mucs_hinglish": {
+     "wer": 42.41,
+     "cer": 37.01
+    },
+    "shrutilipi": {
+     "wer": 23.12,
+     "cer": 14.57
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 0,
+   "del_rate": 4.08,
+   "ins_rate": 4.02,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "indicconf-hi": {
+   "daily": 35.33,
+   "daily_corpora": [
+    "conv_hindi",
+    "indicvoices_conv",
+    "indicvoices_r",
+    "mucs_hinglish"
+   ],
+   "wer": 24.72,
+   "cer": 21.06,
+   "macro_wer": 25.49,
+   "rtf": 0.0699,
+   "size_mb": 137.5,
+   "load_s": 0.71,
+   "n": 900,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 13.51,
+     "cer": 6.69
+    },
+    "commonvoice": {
+     "wer": 12.27,
+     "cer": 4.74
+    },
+    "conv_hindi": {
+     "wer": 45.43,
+     "cer": 46.6
+    },
+    "csfleurs_hineng": {
+     "wer": 35.32,
+     "cer": 44.56
     },
     "indicvoices_conv": {
      "wer": 20.27,
-     "cer": 8.26
+     "cer": 7.89
     },
     "indicvoices_r": {
-     "wer": 13.02,
-     "cer": 5.16
+     "wer": 13.78,
+     "cer": 5.18
     },
     "lahaja": {
-     "wer": 16.09,
-     "cer": 6.68
+     "wer": 16.9,
+     "cer": 7.71
     },
     "mucs_hinglish": {
-     "wer": 60.42,
-     "cer": 58.14
+     "wer": 61.84,
+     "cer": 58.74
     },
     "shrutilipi": {
-     "wer": 10.0,
-     "cer": 4.94
+     "wer": 10.14,
+     "cer": 4.95
     }
    },
    "relaxed_wer": null,
    "relaxed_per_corpus": null,
    "empty": 6,
-   "del_rate": 5.39,
-   "ins_rate": 1.94,
+   "del_rate": 5.6,
+   "ins_rate": 2.24,
    "wrong_script": 0,
    "wrong_script_detail": {}
   },
-  "omni1b": {
-   "daily": 40.19,
+  "whisper-hi-small": {
+   "daily": 37.74,
    "daily_corpora": [
     "indicvoices_conv",
     "indicvoices_r",
     "mucs_hinglish"
    ],
-   "wer": 33.54,
-   "cer": 25.02,
-   "macro_wer": 35.13,
-   "rtf": 0.1792,
-   "size_mb": 1032.3,
-   "load_s": 1.95,
-   "n": 800,
+   "wer": 29.24,
+   "cer": 22.16,
+   "macro_wer": 31.11,
+   "rtf": 0.9638,
+   "size_mb": 375.4,
+   "load_s": 3.91,
+   "n": 436,
    "per_corpus": {
     "fleurs": {
-     "wer": 23.84,
-     "cer": 12.75
-    },
-    "commonvoice": {
-     "wer": 33.54,
-     "cer": 20.2
-    },
-    "csfleurs_hineng": {
-     "wer": 35.16,
-     "cer": 43.28
+     "wer": 18.95,
+     "cer": 11.2
     },
     "indicvoices_conv": {
-     "wer": 30.3,
-     "cer": 15.82
+     "wer": 27.9,
+     "cer": 17.28
     },
     "indicvoices_r": {
-     "wer": 24.1,
-     "cer": 8.09
+     "wer": 20.8,
+     "cer": 9.81
     },
     "lahaja": {
-     "wer": 24.6,
-     "cer": 9.62
+     "wer": 23.38,
+     "cer": 14.52
     },
     "mucs_hinglish": {
-     "wer": 66.17,
-     "cer": 62.76
-    },
-    "shrutilipi": {
-     "wer": 43.3,
-     "cer": 29.32
+     "wer": 64.52,
+     "cer": 64.9
     }
    },
    "relaxed_wer": null,
    "relaxed_per_corpus": null,
    "empty": 0,
-   "del_rate": 3.7,
-   "ins_rate": 3.07,
-   "wrong_script": 76,
-   "wrong_script_detail": {
-    "乌尔都/阿拉伯文": 55,
-    "孟加拉文": 7,
-    "古吉拉特文": 7,
-    "泰卢固文": 2,
-    "古木基文": 5
-   }
+   "del_rate": 9.12,
+   "ins_rate": 4.49,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
   },
-  "qwen3-asr-x": {
-   "daily": 44.81,
+  "whisper-hi-small-pad30": {
+   "daily": 39.0,
    "daily_corpora": [
     "indicvoices_conv",
     "indicvoices_r",
     "mucs_hinglish"
    ],
-   "wer": 37.21,
-   "cer": 30.56,
-   "macro_wer": 38.8,
-   "rtf": 0.5941,
-   "size_mb": 984.2,
-   "load_s": 4.07,
-   "n": 570,
+   "wer": 29.71,
+   "cer": 22.35,
+   "macro_wer": 32.03,
+   "rtf": 0.9233,
+   "size_mb": 375.4,
+   "load_s": 2.6,
+   "n": 453,
    "per_corpus": {
     "fleurs": {
-     "wer": 27.36,
-     "cer": 18.94
-    },
-    "csfleurs_hineng": {
-     "wer": 40.71,
-     "cer": 47.03
+     "wer": 20.03,
+     "cer": 11.5
     },
     "indicvoices_conv": {
-     "wer": 35.45,
-     "cer": 23.87
+     "wer": 29.03,
+     "cer": 18.74
     },
     "indicvoices_r": {
-     "wer": 38.56,
-     "cer": 26.51
+     "wer": 22.76,
+     "cer": 12.26
+    },
+    "lahaja": {
+     "wer": 23.13,
+     "cer": 14.15
+    },
+    "mucs_hinglish": {
+     "wer": 65.22,
+     "cer": 65.61
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 0,
+   "del_rate": 9.96,
+   "ins_rate": 4.58,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "lekhan-hi": {
+   "daily": 43.18,
+   "daily_corpora": [
+    "conv_hindi",
+    "indicvoices_conv",
+    "indicvoices_r",
+    "mucs_hinglish"
+   ],
+   "wer": 33.57,
+   "cer": 25.65,
+   "macro_wer": 35.18,
+   "rtf": 0.0739,
+   "size_mb": 28.5,
+   "load_s": 1.59,
+   "n": 900,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 26.42,
+     "cer": 12.9
+    },
+    "commonvoice": {
+     "wer": 32.08,
+     "cer": 14.6
+    },
+    "conv_hindi": {
+     "wer": 51.11,
+     "cer": 49.88
+    },
+    "csfleurs_hineng": {
+     "wer": 41.11,
+     "cer": 46.63
+    },
+    "indicvoices_conv": {
+     "wer": 25.56,
+     "cer": 12.66
+    },
+    "indicvoices_r": {
+     "wer": 20.52,
+     "cer": 9.73
+    },
+    "lahaja": {
+     "wer": 22.77,
+     "cer": 10.99
+    },
+    "mucs_hinglish": {
+     "wer": 75.53,
+     "cer": 65.38
+    },
+    "shrutilipi": {
+     "wer": 21.54,
+     "cer": 9.88
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 0,
+   "del_rate": 4.57,
+   "ins_rate": 9.94,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "omni1b-deva": {
+   "daily": 41.67,
+   "daily_corpora": [
+    "conv_hindi",
+    "indicvoices_conv",
+    "indicvoices_r",
+    "mucs_hinglish"
+   ],
+   "wer": 33.73,
+   "cer": 24.9,
+   "macro_wer": 34.51,
+   "rtf": 0.4097,
+   "size_mb": 1032.4,
+   "load_s": 3.12,
+   "n": 900,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 23.33,
+     "cer": 12.15
+    },
+    "commonvoice": {
+     "wer": 25.03,
+     "cer": 9.3
+    },
+    "conv_hindi": {
+     "wer": 49.53,
+     "cer": 46.36
+    },
+    "csfleurs_hineng": {
+     "wer": 34.5,
+     "cer": 42.4
+    },
+    "indicvoices_conv": {
+     "wer": 31.71,
+     "cer": 15.66
+    },
+    "indicvoices_r": {
+     "wer": 24.4,
+     "cer": 8.39
+    },
+    "lahaja": {
+     "wer": 25.61,
+     "cer": 9.8
+    },
+    "mucs_hinglish": {
+     "wer": 61.05,
+     "cer": 57.48
+    },
+    "shrutilipi": {
+     "wer": 35.48,
+     "cer": 19.77
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 4,
+   "del_rate": 7.21,
+   "ins_rate": 2.74,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "qwen3-asr-x": {
+   "daily": 43.08,
+   "daily_corpora": [
+    "indicvoices_conv",
+    "indicvoices_r",
+    "mucs_hinglish"
+   ],
+   "wer": 34.84,
+   "cer": 28.04,
+   "macro_wer": 34.94,
+   "rtf": 0.528,
+   "size_mb": 984.2,
+   "load_s": 3.83,
+   "n": 778,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 26.8,
+     "cer": 16.69
+    },
+    "commonvoice": {
+     "wer": 19.32,
+     "cer": 9.05
+    },
+    "csfleurs_hineng": {
+     "wer": 36.99,
+     "cer": 44.52
+    },
+    "indicvoices_conv": {
+     "wer": 34.82,
+     "cer": 22.27
+    },
+    "indicvoices_r": {
+     "wer": 34.85,
+     "cer": 23.18
     },
     "lahaja": {
      "wer": 30.31,
-     "cer": 19.57
+     "cer": 19.74
     },
     "mucs_hinglish": {
-     "wer": 60.42,
-     "cer": 55.89
+     "wer": 59.56,
+     "cer": 56.1
+    },
+    "shrutilipi": {
+     "wer": 36.89,
+     "cer": 24.4
     }
    },
    "relaxed_wer": null,
    "relaxed_per_corpus": null,
    "empty": 0,
-   "del_rate": 12.74,
-   "ins_rate": 3.42,
-   "wrong_script": 7,
+   "del_rate": 9.63,
+   "ins_rate": 3.24,
+   "wrong_script": 12,
    "wrong_script_detail": {
-    "汉字": 7
+    "汉字": 10,
+    "乌尔都/阿拉伯文": 2
    }
   },
-  "omni300": {
-   "daily": 51.87,
+  "omni1b": {
+   "daily": 43.67,
+   "daily_corpora": [
+    "conv_hindi",
+    "indicvoices_conv",
+    "indicvoices_r",
+    "mucs_hinglish"
+   ],
+   "wer": 36.29,
+   "cer": 27.85,
+   "macro_wer": 37.65,
+   "rtf": 0.4703,
+   "size_mb": 1032.3,
+   "load_s": 3.31,
+   "n": 900,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 24.7,
+     "cer": 13.1
+    },
+    "commonvoice": {
+     "wer": 34.14,
+     "cer": 20.97
+    },
+    "conv_hindi": {
+     "wer": 49.43,
+     "cer": 46.7
+    },
+    "csfleurs_hineng": {
+     "wer": 35.01,
+     "cer": 43.05
+    },
+    "indicvoices_conv": {
+     "wer": 32.13,
+     "cer": 16.8
+    },
+    "indicvoices_r": {
+     "wer": 25.83,
+     "cer": 9.5
+    },
+    "lahaja": {
+     "wer": 28.39,
+     "cer": 13.15
+    },
+    "mucs_hinglish": {
+     "wer": 67.27,
+     "cer": 64.11
+    },
+    "shrutilipi": {
+     "wer": 41.95,
+     "cer": 26.69
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 0,
+   "del_rate": 5.58,
+   "ins_rate": 3.02,
+   "wrong_script": 87,
+   "wrong_script_detail": {
+    "乌尔都/阿拉伯文": 63,
+    "古吉拉特文": 6,
+    "泰卢固文": 4,
+    "孟加拉文": 8,
+    "古木基文": 5,
+    "马拉雅拉姆文": 1
+   }
+  },
+  "whisper-turbo": {
+   "daily": 54.08,
    "daily_corpora": [
     "indicvoices_conv",
     "indicvoices_r",
     "mucs_hinglish"
    ],
-   "wer": 46.72,
-   "cer": 32.88,
-   "macro_wer": 48.37,
-   "rtf": 0.1509,
-   "size_mb": 365.9,
-   "load_s": 0.89,
-   "n": 800,
+   "wer": 43.23,
+   "cer": 26.63,
+   "macro_wer": 44.37,
+   "rtf": 0.7904,
+   "size_mb": 1036.6,
+   "load_s": 3.29,
+   "n": 515,
    "per_corpus": {
     "fleurs": {
-     "wer": 44.13,
-     "cer": 27.89
-    },
-    "commonvoice": {
-     "wer": 48.12,
-     "cer": 29.5
+     "wer": 32.46,
+     "cer": 14.15
     },
     "csfleurs_hineng": {
-     "wer": 40.22,
-     "cer": 44.97
+     "wer": 33.23,
+     "cer": 36.9
     },
     "indicvoices_conv": {
-     "wer": 46.61,
-     "cer": 22.29
+     "wer": 50.85,
+     "cer": 26.96
     },
     "indicvoices_r": {
-     "wer": 36.07,
-     "cer": 14.35
+     "wer": 39.32,
+     "cer": 21.63
     },
     "lahaja": {
-     "wer": 39.42,
-     "cer": 21.49
+     "wer": 38.31,
+     "cer": 21.74
     },
     "mucs_hinglish": {
-     "wer": 72.93,
-     "cer": 64.86
-    },
-    "shrutilipi": {
-     "wer": 59.46,
-     "cer": 38.87
+     "wer": 72.07,
+     "cer": 61.13
     }
    },
    "relaxed_wer": null,
    "relaxed_per_corpus": null,
    "empty": 0,
-   "del_rate": 5.28,
-   "ins_rate": 3.28,
-   "wrong_script": 129,
-   "wrong_script_detail": {
-    "乌尔都/阿拉伯文": 99,
-    "古吉拉特文": 15,
-    "孟加拉文": 8,
-    "泰卢固文": 2,
-    "卡纳达文": 2,
-    "古木基文": 3
-   }
+   "del_rate": 5.49,
+   "ins_rate": 8.74,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
   },
   "omni300-deva": {
-   "error": "没有结果"
+   "daily": 51.97,
+   "daily_corpora": [
+    "conv_hindi",
+    "indicvoices_conv",
+    "indicvoices_r",
+    "mucs_hinglish"
+   ],
+   "wer": 44.19,
+   "cer": 29.6,
+   "macro_wer": 45.2,
+   "rtf": 0.1178,
+   "size_mb": 366.0,
+   "load_s": 0.88,
+   "n": 900,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 38.59,
+     "cer": 21.03
+    },
+    "commonvoice": {
+     "wer": 38.4,
+     "cer": 15.43
+    },
+    "conv_hindi": {
+     "wer": 57.29,
+     "cer": 49.88
+    },
+    "csfleurs_hineng": {
+     "wer": 39.36,
+     "cer": 43.69
+    },
+    "indicvoices_conv": {
+     "wer": 45.06,
+     "cer": 21.66
+    },
+    "indicvoices_r": {
+     "wer": 36.37,
+     "cer": 15.05
+    },
+    "lahaja": {
+     "wer": 35.32,
+     "cer": 15.03
+    },
+    "mucs_hinglish": {
+     "wer": 69.16,
+     "cer": 59.68
+    },
+    "shrutilipi": {
+     "wer": 47.29,
+     "cer": 23.19
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 7,
+   "del_rate": 10.13,
+   "ins_rate": 3.08,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
   },
-  "omni1b-deva": {
-   "error": "没有结果"
-  },
-  "shruti-hi": {
-   "error": "没有结果"
-  },
-  "lekhan-hi": {
-   "error": "没有结果"
-  },
-  "whisper-turbo": {
-   "error": "没有结果"
+  "omni300": {
+   "daily": 55.05,
+   "daily_corpora": [
+    "conv_hindi",
+    "indicvoices_conv",
+    "indicvoices_r",
+    "mucs_hinglish"
+   ],
+   "wer": 49.2,
+   "cer": 36.22,
+   "macro_wer": 50.79,
+   "rtf": 0.1858,
+   "size_mb": 365.9,
+   "load_s": 1.19,
+   "n": 900,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 45.28,
+     "cer": 29.06
+    },
+    "commonvoice": {
+     "wer": 49.94,
+     "cer": 32.61
+    },
+    "conv_hindi": {
+     "wer": 58.38,
+     "cer": 51.64
+    },
+    "csfleurs_hineng": {
+     "wer": 40.41,
+     "cer": 44.39
+    },
+    "indicvoices_conv": {
+     "wer": 46.54,
+     "cer": 24.12
+    },
+    "indicvoices_r": {
+     "wer": 37.46,
+     "cer": 16.43
+    },
+    "lahaja": {
+     "wer": 43.62,
+     "cer": 26.03
+    },
+    "mucs_hinglish": {
+     "wer": 77.81,
+     "cer": 68.93
+    },
+    "shrutilipi": {
+     "wer": 57.69,
+     "cer": 37.6
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 0,
+   "del_rate": 6.91,
+   "ins_rate": 3.15,
+   "wrong_script": 156,
+   "wrong_script_detail": {
+    "乌尔都/阿拉伯文": 119,
+    "古吉拉特文": 19,
+    "古木基文": 3,
+    "泰卢固文": 2,
+    "孟加拉文": 10,
+    "卡纳达文": 2,
+    "马拉雅拉姆文": 1
+   }
   },
   "whisper-hi-base": {
-   "error": "OSError: vasista22/whisper-hindi-base is not a local folder and is not a valid model identifier listed on 'https://huggingface.co/models'\nIf this is a private repository, make sure to pass a token having permission to this repo either by logging in with `huggingface-cli login` or by passing `token=<your_token>`"
-  },
-  "whisper-hi-small": {
-   "error": "没有结果"
-  },
-  "whisper-hi-medium": {
-   "error": "没有结果"
+   "error": "模型没有下载/转换成功（看 fetch 日志）"
   },
   "qwen3-asr": {
    "error": "没有结果"
   }
  },
- "hi_conds": {
-  "indicconf600-hi": {
-   "clean": 20.84,
-   "phone": 41.03,
-   "noisy": 61.06,
-   "noisy_20": 37.33,
-   "noisy_10": 54.9,
-   "noisy_5": 67.36,
-   "noisy_0": 82.74,
-   "rtf": 0.0796
+ "ms": {
+  "mswhisper-medium-v2": {
+   "daily": 25.38,
+   "daily_corpora": [
+    "malay_conv"
+   ],
+   "wer": 16.86,
+   "cer": 6.97,
+   "macro_wer": 20.55,
+   "rtf": 1.3431,
+   "size_mb": 946.0,
+   "load_s": 5.51,
+   "n": 200,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 10.43,
+     "cer": 3.57
+    },
+    "malay_conv": {
+     "wer": 30.66,
+     "cer": 16.87
+    }
+   },
+   "relaxed_wer": 14.97,
+   "relaxed_per_corpus": {
+    "fleurs": 10.43,
+    "malay_conv": 25.38
+   },
+   "empty": 0,
+   "del_rate": 3.63,
+   "ins_rate": 1.29,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
   },
-  "indicconf-hi": {
-   "clean": 24.01,
-   "phone": 35.95,
-   "noisy": 51.6,
-   "noisy_20": 30.8,
-   "noisy_10": 44.8,
-   "noisy_5": 54.28,
-   "noisy_0": 75.16,
-   "rtf": 0.0707
+  "scicom-tdt": {
+   "daily": 21.03,
+   "daily_corpora": [
+    "malay_conv"
+   ],
+   "wer": 17.45,
+   "cer": 7.52,
+   "macro_wer": 19.92,
+   "rtf": 0.0293,
+   "size_mb": 49.9,
+   "load_s": 1.22,
+   "n": 200,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 13.15,
+     "cer": 5.06
+    },
+    "malay_conv": {
+     "wer": 26.7,
+     "cer": 14.72
+    }
+   },
+   "relaxed_wer": 15.54,
+   "relaxed_per_corpus": {
+    "fleurs": 13.15,
+    "malay_conv": 21.03
+   },
+   "empty": 2,
+   "del_rate": 4.64,
+   "ins_rate": 0.8,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "scicom-ctc": {
+   "daily": 23.97,
+   "daily_corpora": [
+    "malay_conv"
+   ],
+   "wer": 20.63,
+   "cer": 8.21,
+   "macro_wer": 22.81,
+   "rtf": 0.0128,
+   "size_mb": 42.1,
+   "load_s": 0.76,
+   "n": 200,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 16.83,
+     "cer": 5.83
+    },
+    "malay_conv": {
+     "wer": 28.79,
+     "cer": 15.19
+    }
+   },
+   "relaxed_wer": 19.0,
+   "relaxed_per_corpus": {
+    "fleurs": 16.83,
+    "malay_conv": 23.97
+   },
+   "empty": 1,
+   "del_rate": 3.53,
+   "ins_rate": 0.84,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "mswhisper-small-v3-pad30": {
+   "daily": 28.2,
+   "daily_corpora": [
+    "malay_conv"
+   ],
+   "wer": 21.54,
+   "cer": 8.96,
+   "macro_wer": 24.74,
+   "rtf": 0.2905,
+   "size_mb": 375.4,
+   "load_s": 1.94,
+   "n": 200,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 15.96,
+     "cer": 5.72
+    },
+    "malay_conv": {
+     "wer": 33.52,
+     "cer": 18.43
+    }
+   },
+   "relaxed_wer": 19.67,
+   "relaxed_per_corpus": {
+    "fleurs": 15.96,
+    "malay_conv": 28.2
+   },
+   "empty": 0,
+   "del_rate": 4.33,
+   "ins_rate": 2.23,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "mswhisper-small-v3": {
+   "daily": 27.5,
+   "daily_corpora": [
+    "malay_conv"
+   ],
+   "wer": 22.37,
+   "cer": 9.87,
+   "macro_wer": 25.18,
+   "rtf": 0.4448,
+   "size_mb": 375.4,
+   "load_s": 2.9,
+   "n": 200,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 17.49,
+     "cer": 6.96
+    },
+    "malay_conv": {
+     "wer": 32.86,
+     "cer": 18.38
+    }
+   },
+   "relaxed_wer": 20.53,
+   "relaxed_per_corpus": {
+    "fleurs": 17.49,
+    "malay_conv": 27.5
+   },
+   "empty": 0,
+   "del_rate": 4.29,
+   "ins_rate": 3.11,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "whisper-turbo": {
+   "daily": 42.19,
+   "daily_corpora": [
+    "malay_conv"
+   ],
+   "wer": 23.0,
+   "cer": 11.07,
+   "macro_wer": 29.22,
+   "rtf": 0.4964,
+   "size_mb": 1036.6,
+   "load_s": 3.39,
+   "n": 200,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 12.17,
+     "cer": 4.68
+    },
+    "malay_conv": {
+     "wer": 46.26,
+     "cer": 29.71
+    }
+   },
+   "relaxed_wer": 21.24,
+   "relaxed_per_corpus": {
+    "fleurs": 12.12,
+    "malay_conv": 42.19
+   },
+   "empty": 0,
+   "del_rate": 4.71,
+   "ins_rate": 4.47,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "mswhisper-base": {
+   "daily": 32.78,
+   "daily_corpora": [
+    "malay_conv"
+   ],
+   "wer": 30.89,
+   "cer": 14.16,
+   "macro_wer": 32.71,
+   "rtf": 0.1077,
+   "size_mb": 160.6,
+   "load_s": 0.83,
+   "n": 200,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 27.72,
+     "cer": 11.56
+    },
+    "malay_conv": {
+     "wer": 37.69,
+     "cer": 21.77
+    }
+   },
+   "relaxed_wer": 29.26,
+   "relaxed_per_corpus": {
+    "fleurs": 27.72,
+    "malay_conv": 32.78
+   },
+   "empty": 0,
+   "del_rate": 4.36,
+   "ins_rate": 4.61,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
   },
   "omni1b": {
-   "clean": 33.54,
-   "phone": 47.89,
-   "noisy": 63.18,
-   "noisy_20": 46.89,
-   "noisy_10": 55.53,
-   "noisy_5": 63.21,
-   "noisy_0": 85.7,
-   "rtf": 0.1796
-  },
-  "qwen3-asr-x": {
-   "clean": 37.21,
-   "phone": 53.48,
-   "noisy": 65.66,
-   "noisy_20": 46.25,
-   "noisy_10": 59.73,
-   "noisy_5": 68.11,
-   "noisy_0": 85.26,
-   "rtf": 0.5503
+   "daily": 57.11,
+   "daily_corpora": [
+    "malay_conv"
+   ],
+   "wer": 31.73,
+   "cer": 9.71,
+   "macro_wer": 39.43,
+   "rtf": 0.3686,
+   "size_mb": 1032.3,
+   "load_s": 2.45,
+   "n": 200,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 18.31,
+     "cer": 4.29
+    },
+    "malay_conv": {
+     "wer": 60.55,
+     "cer": 25.53
+    }
+   },
+   "relaxed_wer": 30.08,
+   "relaxed_per_corpus": {
+    "fleurs": 18.31,
+    "malay_conv": 57.11
+   },
+   "empty": 0,
+   "del_rate": 4.29,
+   "ins_rate": 1.64,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
   },
   "omni300": {
-   "clean": 46.72,
-   "phone": 67.07,
-   "noisy": 78.71,
-   "noisy_20": 64.35,
-   "noisy_10": 75.41,
-   "noisy_5": 81.29,
-   "noisy_0": 92.75,
-   "rtf": 0.1513
+   "daily": 70.98,
+   "daily_corpora": [
+    "malay_conv"
+   ],
+   "wer": 43.87,
+   "cer": 13.27,
+   "macro_wer": 51.56,
+   "rtf": 0.1264,
+   "size_mb": 365.9,
+   "load_s": 0.92,
+   "n": 200,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 30.49,
+     "cer": 7.76
+    },
+    "malay_conv": {
+     "wer": 72.64,
+     "cer": 29.36
+    }
+   },
+   "relaxed_wer": 42.73,
+   "relaxed_per_corpus": {
+    "fleurs": 30.43,
+    "malay_conv": 70.98
+   },
+   "empty": 0,
+   "del_rate": 6.18,
+   "ins_rate": 2.83,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "mswhisper-turbo-v3": {
+   "daily": 144.65,
+   "daily_corpora": [
+    "malay_conv"
+   ],
+   "wer": 57.45,
+   "cer": 34.24,
+   "macro_wer": 82.3,
+   "rtf": 0.5783,
+   "size_mb": 1036.5,
+   "load_s": 3.97,
+   "n": 200,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 14.17,
+     "cer": 6.78
+    },
+    "malay_conv": {
+     "wer": 150.44,
+     "cer": 114.42
+    }
+   },
+   "relaxed_wer": 53.74,
+   "relaxed_per_corpus": {
+    "fleurs": 14.17,
+    "malay_conv": 144.65
+   },
+   "empty": 0,
+   "del_rate": 1.82,
+   "ins_rate": 42.62,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "mswhisper-tiny": {
+   "daily": 77.56,
+   "daily_corpora": [
+    "malay_conv"
+   ],
+   "wer": 73.75,
+   "cer": 44.36,
+   "macro_wer": 75.42,
+   "rtf": 0.1463,
+   "size_mb": 103.6,
+   "load_s": 0.81,
+   "n": 200,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 70.84,
+     "cer": 43.16
+    },
+    "malay_conv": {
+     "wer": 80.0,
+     "cer": 47.86
+    }
+   },
+   "relaxed_wer": 72.81,
+   "relaxed_per_corpus": {
+    "fleurs": 70.74,
+    "malay_conv": 77.56
+   },
+   "empty": 0,
+   "del_rate": 5.03,
+   "ins_rate": 28.48,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
   }
  },
  "lo": {
