@@ -786,9 +786,9 @@ fun SettingsScreen(
                     title = tr("对话文字大小"),
                     subtitle = tr("原文、译文和突出的大字一起变；点一下换一档"),
                     icon = Icons.Outlined.Speed,
-                    onClick = { bubbleFont = (bubbleFont + 1) % 3 },
+                    onClick = { bubbleFont = (bubbleFont + 1) % 5 },
                 ) {
-                    Text(when (bubbleFont) { 0 -> tr("小"); 2 -> tr("大"); else -> tr("标准") }, color = AppColors.Primary, fontSize = AppType.body)
+                    Text(when (bubbleFont) { 0 -> tr("特小"); 1 -> tr("小"); 3 -> tr("大"); 4 -> tr("特大"); else -> tr("标准") }, color = AppColors.Primary, fontSize = AppType.body)
                 }
                 RowDivider()
                 SwitchRow(
@@ -1289,7 +1289,7 @@ private fun CaptionSettings(context: android.content.Context) {
         }
         RowDivider()
         SliderRow(
-            title = tr("字号"), value = size, valueRange = 14f..26f, steps = 5,
+            title = tr("字号"), value = size, valueRange = 10f..26f, steps = 7,
             valueText = when { size < 17f -> tr("小"); size < 21f -> tr("中"); else -> tr("大") },
             onValueChange = { size = it; prefs.edit().putFloat(com.offlinetranslator.app.media.CaptionOverlay.KEY_SIZE, it).apply() },
         )
