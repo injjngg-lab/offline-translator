@@ -171,7 +171,7 @@ class StreamingFlickerTest {
         assertInsideList(bubbleTag(id), "灰字第一帧")
         rule.mainClock.advanceTimeBy(1_000)
 
-        fun frames(what: String, n: Int, monotonic: Boolean) {
+        fun frames(what: String, n: Int, monotonic: Boolean, slack: Int = 100) {
             var prev = -1L
             repeat(n) { f ->
                 rule.mainClock.advanceTimeByFrame()
@@ -179,7 +179,7 @@ class StreamingFlickerTest {
                 val v = brightSum(bitmapOf(bubbleTag(id)))
                 assertTrue("$what 第 ${f + 1} 帧：气泡几乎看不见（亮度 $v）", v > 0)
                 if (monotonic && prev >= 0) {
-                    assertTrue("$what 第 ${f + 1} 帧：亮度从 $prev 掉到 $v（闪了一下）", v >= prev - maxOf(200L, prev / 100))
+                    assertTrue("$what 第 ${f + 1} 帧：亮度从 $prev 掉到 $v（闪了一下）", v >= prev - maxOf(200L, prev / slack))
                 }
                 prev = v
             }
@@ -193,13 +193,14 @@ class StreamingFlickerTest {
         val dim = brightSum(bitmapOf(bubbleTag(id)))
         var shown = tr1.length
         messages = filler + draft.copy(source = "OK, see you tomorrow at nine at the hotel entrance", draft = false)
-        frames("灰字变正式", 24, monotonic = true)
+        // R77：最新一段的描边在说完后慢慢褪掉（280 毫秒），每帧亮度会少一点点（实测约 2%）；字消失一帧那种闪会掉一半以上，4% 仍能抓住
+        frames("灰字变正式", 24, monotonic = true, slack = 25)
         while (shown < tr2.length) {
             shown = minOf(tr2.length, shown + 3)
             messages = filler + draft.copy(
                 source = "OK, see you tomorrow at nine at the hotel entrance", translation = tr2.substring(0, shown), draft = false,
             )
-            frames("正式译文出到第 $shown 字", 3, monotonic = true)
+            frames("正式译文出到第 $shown 字", 3, monotonic = true, slack = 25)
         }
         val bright = brightSum(bitmapOf(bubbleTag(id)))
         // R77（用户 12-23）：还在说的最新一段已经是正常颜色，不再半透明；变正式后译文出全，字更多、只会更亮
