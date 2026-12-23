@@ -21,4 +21,15 @@ object PauseDefaults {
 
     /** 这一轮可能说好几种语言（自动判断说话方）时取最长的，免得把停顿长的那种切碎 */
     fun secondsFor(langs: Collection<Lang>): Float = langs.maxOfOrNull { secondsFor(it) } ?: FALLBACK
+
+    /** 提前那路（草稿停拍、提前识别翻译、长段先切）最短等的停顿 */
+    const val EARLY_SECONDS = 0.5f
+    /** 说英语时等 0.6 秒（用户 12-23 定：“英语0.6，其他的0.5”；英语母语者句中停顿中位数 0.59 秒，0.5 秒时一半以上还没说完） */
+    const val EARLY_SECONDS_EN = 0.6f
+
+    /** 提前那路等多长的停顿：比正式停顿 [silence] 短 [lead] 秒，但不短于上面的下限；正式停顿不比下限长时不提前（返回 0） */
+    fun earlyPause(silence: Float, english: Boolean, lead: Float = 0.5f): Float {
+        val floor = if (english) EARLY_SECONDS_EN else EARLY_SECONDS
+        return if (silence <= floor) 0f else (silence - lead).coerceAtLeast(floor)
+    }
 }

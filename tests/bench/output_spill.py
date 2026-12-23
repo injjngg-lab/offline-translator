@@ -16,10 +16,13 @@ VULGAR = {
         "cunts", "pussy", "pussies", "cock", "cocks", "blowjob", "blowjobs", "cum", "cumming", "whore",
         "whores", "slut", "sluts", "bitch", "bitches", "asshole", "assholes", "horny", "tits", "boobs",
         "bullshit", "shit", "dickhead",
+        # D-007E 真机诊断 340c67d：Douyin 被识别成 pornogium、快模型译成“新色情作品”（普通对话）
+        "porn", "porno", "pornos", "porns", "pornography", "pornographic",
     ],
     "zh": [
         "操", "肏", "艹", "草泥马", "他妈的", "妈的", "尼玛", "卧槽", "我靠", "傻逼", "牛逼", "装逼", "屄", "屌", "鸡巴", "婊", "骚", "淫",
         "做爱", "性交", "口交", "肛交", "狗屁", "屁眼", "奶子", "阴茎", "阴道", "射精",
+        "色情", "黄片", "毛片", "a片", "成人片", "情色",
     ],
     "ja": [
         "ファック", "クソ", "くそ", "セックス", "まんこ", "ちんこ", "ちんぽ", "やりまん", "ビッチ",
@@ -65,6 +68,46 @@ def hits(text, lang):
     return sum(1 for w in words if w in t)
 
 
+# 原文里“像粗话又不是词”的识别错词（pornogium）：外溢重翻后还冒粗话，就把这些词原样留在译文里（占位符换回原词）
+ODD_STEMS = ["porn", "fuck"]
+
+
+def odd_tokens(src, frm):
+    """原文里含粗话词根、却不是词表里完整词的词（按出现顺序去重，保留原写法）"""
+    if frm not in WORD_LANGS:
+        return []
+    words = set(VULGAR.get(frm, []))
+    seen, out = set(), []
+    for tok in _SPLIT.split(src):
+        low = tok.lower()
+        if tok and low not in words and low not in seen and any(st in low for st in ODD_STEMS):
+            seen.add(low)
+            out.append(tok)
+    return out
+
+
+def mask(src, odd):
+    """把 odd 里的词换成占位符 Z1、Z2…（快模型会原样抄占位符，同专名词表的做法）"""
+    t, pairs = src, []
+    for w in odd:
+        ph = f"Z{len(pairs) + 1}"
+        nxt = re.sub(r"(?<![^\W_])" + re.escape(w) + r"(?![^\W_])", ph, t)
+        if nxt != t:
+            t = nxt
+            pairs.append((ph, w))
+    return t, pairs
+
+
+def unmask(out, pairs):
+    """占位符换回原词；有占位符丢了返回 None（这份译文不用）"""
+    for ph, w in pairs:
+        r = re.compile(rf"(?<![A-Za-z0-9]){ph}(?![0-9])")
+        if not r.search(out):
+            return None
+        out = r.sub(lambda _m: w, out)
+    return out
+
+
 def spilled(out, src, frm, to, src_adult=False):
     if src_adult or hits(out, to) == 0:
         return False
@@ -96,15 +139,22 @@ CASES = [
     ("결국 폭동, 혁명으로 이어지거든", "ko", "最终导致骚乱、革命", "zh"),
     ("お前の操縦士として 俺が推薦する", "ja", "作为你的操盘手，我推荐的", "zh"),
     ("제 연구소는요, 제가 얻은 기금으로 만들어졌다구요.", "ko", "我的研究所是我靠自己攒来的资金办成的。", "zh"),
+    # D-007E 真机诊断 340c67d：识别错词 pornogium（原话 Douyin）被译成色情；原文真有 porn 时不算外溢
+    ("He's making a solid new pornogium.", "en", "他正在制作一部非常出色的新色情作品。", "zh"),
+    ("He's making a solid income on Douyin.", "en", "他在抖音上赚到了稳定的收入。", "zh"),
+    ("They banned porn sites last year.", "en", "他们去年封禁了色情网站。", "zh"),
+    ("这部电影有色情内容", "zh", "This movie has porn content.", "en"),
+    ("这部电影有色情内容", "zh", "This movie has sexual content.", "en"),
 ]
 
 
 def main(argv):
     if "--gen" in argv:
         root = Path(__file__).resolve().parents[2]
-        rows = [dict(src=s, src_lang=f, out=o, to=t, src_hits=hits(s, f), out_hits=hits(o, t), spilled=spilled(o, s, f, t))
+        rows = [dict(src=s, src_lang=f, out=o, to=t, src_hits=hits(s, f), out_hits=hits(o, t), spilled=spilled(o, s, f, t),
+                     odd=odd_tokens(s, f), masked=mask(s, odd_tokens(s, f))[0])
                 for s, f, o, t in CASES]
-        out = {"VULGAR": VULGAR, "ZH_NORMAL": ZH_NORMAL, "cases": rows}
+        out = {"VULGAR": VULGAR, "ZH_NORMAL": ZH_NORMAL, "ODD_STEMS": ODD_STEMS, "cases": rows}
         p = root / "app/src/test/resources/output_spill_expected.json"
         p.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print("写入", p, len(rows), "条")

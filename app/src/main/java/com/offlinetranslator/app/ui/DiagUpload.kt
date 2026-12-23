@@ -98,7 +98,11 @@ fun DiagUploadRows(context: Context, s: Settings) {
         checked = keepAudio,
         onCheckedChange = {
             keepAudio = it; s.diagKeepAudio = it
-            if (!it) Thread({ runCatching { DiagJournal.audioDir()?.listFiles()?.forEach { f -> f.delete() } } }, "diag-clear").start()
+            com.offlinetranslator.app.audio.CaptureDiag.rawEnabled = it
+            if (!it) Thread({ runCatching {
+                DiagJournal.audioDir()?.listFiles()?.forEach { f -> f.delete() }
+                com.offlinetranslator.app.diag.RawAudio.dir()?.listFiles()?.forEach { f -> f.delete() }
+            } }, "diag-clear").start()
         },
     )
     RowDivider()
