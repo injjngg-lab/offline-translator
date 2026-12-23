@@ -357,16 +357,16 @@ class ModelCatalogTest {
         val S = com.offlinetranslator.app.core.QualityTier.STANDARD
         val H = com.offlinetranslator.app.core.QualityTier.HIGH
         assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.asrPackFor(Lang.KO, S))
-        // D-016L：高质量档换大号 Cohere（arm64 验过），加载崩过就回 Nano；Nano 一起下载兜底
-        assertEquals(ModelCatalog.ASR_KO_COHERE, ModelCatalog.asrPackFor(Lang.KO, H))
+        // D-016L（用户 12-23“吵的时候才用大号”）：高质量档平时 Nano，吵时大号 Cohere；大号加载崩过就不换
+        assertEquals(ModelCatalog.ASR_KO_COHERE_NANO, ModelCatalog.asrPackFor(Lang.KO, H))
+        assertEquals(ModelCatalog.ASR_KO_COHERE, ModelCatalog.noisyAsrPackFor(Lang.KO, H, ModelCatalog.ASR_KO_COHERE_NANO))
         assertEquals("asr-ar-cohere2", ModelCatalog.ASR_KO_COHERE.id)
         assertTrue(ModelCatalog.asrPacksFor(listOf(Lang.ZH, Lang.KO), H).containsAll(listOf(ModelCatalog.ASR_KO_COHERE, ModelCatalog.ASR_KO_COHERE_NANO)))
         try {
             ModelCatalog.cohere2bBroken = true
-            assertEquals(ModelCatalog.ASR_KO_COHERE_NANO, ModelCatalog.asrPackFor(Lang.KO, H))
+            assertNull(ModelCatalog.noisyAsrPackFor(Lang.KO, H, ModelCatalog.ASR_KO_COHERE_NANO))
         } finally { ModelCatalog.cohere2bBroken = false }
         assertEquals(ModelCatalog.ASR_KO_COHERE_NANO, ModelCatalog.noisyAsrPackFor(Lang.KO, S, ModelCatalog.ASR_SENSEVOICE))
-        assertNull(ModelCatalog.noisyAsrPackFor(Lang.KO, H, ModelCatalog.ASR_KO_COHERE_NANO))
         assertEquals(ModelCatalog.AsrKind.COHERE_TRANSCRIBE, ModelCatalog.asrKind(ModelCatalog.ASR_KO_COHERE_NANO))
         assertTrue(ModelCatalog.ASR_KO_COHERE_NANO in ModelCatalog.asrPacksFor(listOf(Lang.ZH, Lang.KO), S))
         // 越南语还没换（D-016L 在量）

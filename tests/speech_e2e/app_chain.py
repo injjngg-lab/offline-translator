@@ -134,6 +134,8 @@ QUIET_TIER[("zh", "high")] = (M_SENSEVOICE, ZH_HIGH_QUIET_SNR_DB)
 KO_FAST_MIN_SNR_DB = 30.0
 VI_FAST_MIN_SNR_DB = 30.0
 QUIET_TIER[("ko", "standard")] = (M_SENSEVOICE, KO_FAST_MIN_SNR_DB)
+# D-016L（用户 12-23“吵的时候才用大号”）：韩语高质量档安静时 Nano，吵时大号 Cohere（App: ModelCatalog.noisyAsrPackFor）
+QUIET_TIER[("ko", "high")] = ("cohere2nano-ko", KO_FAST_MIN_SNR_DB)
 # 12-22：Cohere 2B 包在 arm64（手机）一加载就崩（英语线复现，ORT 1.28.2 MatMulNBits），Nano 不崩 → 韩语两档只用 Nano，越南语不换
 # D-016L：识别库换 ORT 1.32 后 2B 在 arm64 用韩/越录音验过 → 韩语高质量档用 2B（App: ModelCatalog.ASR_KO_COHERE，没下载退 Nano）；标准档不变
 for _kv in filter(None, os.environ.get("E2E_QUIET", "").split(",")):
