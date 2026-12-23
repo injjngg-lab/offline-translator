@@ -388,6 +388,12 @@ class EnFastRoute:
     和 App ModelCatalog.EnFastRoute 一致（AsrPostMirrorTest.enFastRoute 核对）。整链路评测每条录音单独一段，新建一个就等于只看门槛。"""
     GAIN_MAX = 4.0
     QUIET_RUN = 3
+    # 信噪比到这么高（段间几乎没有底噪，如数字静音）放大再多也不算吵：真机小声外放估出来 27–32 dB
+    GAIN_SNR_MAX = 45.0
+
+    @classmethod
+    def boosted(cls, gain, snr):
+        return gain > cls.GAIN_MAX and (snr is None or snr < cls.GAIN_SNR_MAX)
 
     def __init__(self):
         self.fast = True      # 刚开始按安静算（第一段照旧只看门槛）
@@ -395,7 +401,7 @@ class EnFastRoute:
 
     def use_fast(self, snr, gain=1.0, th=None):
         th = EN_FAST_MIN_SNR_DB if th is None else th
-        quiet = snr is not None and snr >= th and gain <= self.GAIN_MAX
+        quiet = snr is not None and snr >= th and not self.boosted(gain, snr)
         if not quiet:
             self.fast, self.quiet = False, 0
             return False

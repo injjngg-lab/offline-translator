@@ -142,7 +142,7 @@ class SpeechRecognizer(
         if (separateDraft) {
             // D-007E（长段线查 4e3b1e7 真机：开口到出字 1.0→2.1 秒）：小声/吵时快模型草稿认不出字（段前 4 秒仍为空 30%），
             // 英语放大超过 4 倍或正式识别正走抗噪模型时，草稿改用 Cohere Nano（2 线程；云端 4 秒录音 0.4 秒、8 秒 0.9 秒，2B 太慢不用）
-            noisyEnDraftPack(lang)?.let { nano ->
+            noisyEnDraftPack(lang, samples)?.let { nano ->
                 val r = synchronized(draftLock) { decodeOnce(draftRecognizer(nano, lang, NOISY_DRAFT_THREADS), AudioGate.trim(samples)) }
                 return cleanup(r.text, lang)
             }
@@ -166,11 +166,12 @@ class SpeechRecognizer(
      * 不放的话换几次语言内存一直涨（云端模拟器 6 GB 内存，英→中→日 第三种加载时 App 涨到 4.3 GB 被系统杀掉）。调用方拿着 draftLock。
      */
     /** 英语标准档草稿该不该换 Cohere Nano：自动模式下放大超过 [ModelCatalog.EnFastRoute.GAIN_MAX] 倍，或上一段正式识别走的是抗噪模型 */
-    private fun noisyEnDraftPack(lang: Lang): ModelPack? {
+    private fun noisyEnDraftPack(lang: Lang, samples: FloatArray): ModelPack? {
         if (lang != Lang.EN || tier() != QualityTier.STANDARD || enAsrMode() != ModelCatalog.EnAsrMode.AUTO) return null
         val nano = ModelCatalog.ASR_EN_COHERE_NANO
         if (!models.isInstalled(nano)) return null
-        val noisy = inputGain() > ModelCatalog.EnFastRoute.GAIN_MAX || synchronized(enRoute) { !enRoute.lastFast }
+        val noisy = synchronized(enRoute) { !enRoute.lastFast } ||
+            (inputGain() > ModelCatalog.EnFastRoute.GAIN_MAX && ModelCatalog.EnFastRoute.boosted(inputGain().toDouble(), AudioSnr.estimate(samples)))
         return if (noisy) nano else null
     }
 

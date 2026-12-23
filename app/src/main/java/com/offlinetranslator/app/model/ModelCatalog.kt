@@ -368,7 +368,7 @@ object ModelCatalog {
         val lastFast: Boolean get() = fast
 
         fun useFast(snr: Double?, gain: Double = 1.0, th: Double = EN_FAST_MIN_SNR_DB): Boolean {
-            val q = snr != null && snr >= th && gain <= GAIN_MAX
+            val q = snr != null && snr >= th && !boosted(gain, snr)
             if (!q) {
                 fast = false; quiet = 0
                 return false
@@ -381,6 +381,11 @@ object ModelCatalog {
         companion object {
             const val GAIN_MAX = 4.0
             const val QUIET_RUN = 3
+            /** 信噪比到这么高（段间几乎没有底噪，如数字静音）放大再多也不算吵：真机小声外放估出来是 27–32 dB，真麦克风底噪很少超过 45 dB */
+            const val GAIN_SNR_MAX = 45.0
+
+            /** 放大超过 [GAIN_MAX] 倍、而且底噪不是近乎没有 → 按吵算 */
+            fun boosted(gain: Double, snr: Double?): Boolean = gain > GAIN_MAX && (snr == null || snr < GAIN_SNR_MAX)
         }
     }
 
