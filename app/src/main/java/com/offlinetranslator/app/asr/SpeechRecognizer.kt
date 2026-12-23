@@ -126,8 +126,9 @@ class SpeechRecognizer(
      * 还会占着识别器耽误正式那次）；标准档模型没下载就不出草稿（返回空）。标准档照常识别。
      */
     fun recognizeDraft(lang: Lang, samples: FloatArray): String {
-        // D-023L 试验（默认关，只有时间线测试打开对比）：草稿用自己的一份识别器（1 个线程）和自己的锁，
-        // 准确版重识别整轮（日语一次 20 秒窗口）时草稿不用等它。要不要正式用，等同一台机器上的成对对比和真机耗时再定。
+        // 草稿用自己的一份识别器（1 个线程）和自己的锁：准确版重识别整轮（日语一次 20 秒窗口）时草稿不用等它。
+        // D-023L 同一台机器成对比两轮：日语原文最长不动 22.3→10.3、19.1→11.3 秒，中文 5.2→3.4、5.0→3.4 秒，
+        // 说完后全部定稿 日 18→12 秒、中 10～12→3～5 秒；D-025L 起默认打开。
         if (separateDraft) {
             val pack = ModelCatalog.asrPackFor(lang, QualityTier.STANDARD)
             if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE) {
@@ -329,6 +330,8 @@ class SpeechRecognizer(
         (listOf(effectivePackFor(lang)) + alternatesFor(lang)).distinctBy { it.id }.forEach { p ->
             runCatching { decode(p, FloatArray(AudioCapture.SAMPLE_RATE / 2), lang) }
         }
+        // 草稿那份识别器也先加载预热，第一句边说边出不用等加载
+        if (separateDraft) runCatching { recognizeDraft(lang, FloatArray(AudioCapture.SAMPLE_RATE / 2)) }
     }
 
     /** 这种语言在当前档位可能被切到的备用识别模型（见 [quietPackFor]、[routed]），只列已下载的 */
@@ -489,8 +492,8 @@ class SpeechRecognizer(
     }
 
     companion object {
-        /** D-023L 试验开关：草稿识别用单独一份识别器（见 [recognizeDraft]）；默认关 */
-        @Volatile var separateDraft = false
+        /** 草稿识别用单独一份识别器（见 [recognizeDraft]）；D-025L 起默认开，时间线测试关掉它做对照 */
+        @Volatile var separateDraft = true
         /** 识别允许的最多线程数：翻译默认 4 线程，手机 8 核，识别和上一句的翻译同时跑也不抢核（原来一律 2） */
         fun threadCap(settingsThreads: Int): Int = minOf(4, settingsThreads)
 

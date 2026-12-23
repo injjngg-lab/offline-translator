@@ -43,7 +43,7 @@ class LiveSpeechTimelineDeviceTest {
 
     private class Shot(val t: Double, val src: Int, val tr: Int)
 
-    private fun speak(name: String, side: Side, hold: Boolean, separateDraft: Boolean = false) {
+    private fun speak(name: String, side: Side, hold: Boolean, separateDraft: Boolean = true) {
         com.offlinetranslator.app.asr.SpeechRecognizer.separateDraft = separateDraft
         val f = wav(name)
         assumeTrue("没有测试录音", f.exists())
@@ -118,7 +118,7 @@ class LiveSpeechTimelineDeviceTest {
                 Thread.sleep(2000)
                 look()
                 val doneAt = shots.last().t
-                val way = (if (hold) "按住说话" else "点一下说话") + (if (separateDraft) "+草稿单独识别器" else "")
+                val way = (if (hold) "按住说话" else "点一下说话") + (if (separateDraft) "" else "+对照：草稿共用识别器")
                 for (x in shots) log("$name $way t=%.1f 原文=%d 译文=%d".format(x.t, x.src, x.tr))
                 val during = shots.filter { it.t <= spokeFor }
                 val finalSrc = shots.last().src
@@ -142,7 +142,7 @@ class LiveSpeechTimelineDeviceTest {
                         at(0.5) { it.src }, finalSrc, at(0.5) { it.tr }, finalTr, doneAt - spokeFor))
                 assertTrue("说话期间屏幕上一直没有原文", firstSrc in 0.0..spokeFor)
                 assertTrue("开口 $firstSrc 秒才出原文（应当几秒内）", firstSrc - 0.5 <= 3.0)
-                if (name == "ja" || separateDraft) {
+                if (name == "ja" || !separateDraft) {
                     // 日语只记录、不卡时间（D-022L）：4 核模拟器上日语准确版（每次重识别 20 秒窗口）满负荷，同一份代码十几次实测
                     // 出译文 1.8～18 秒、原文最长不动 5.1～18 秒，云端机器快慢每次还差 15～35%，门槛放哪都会偶发红，还连累别的线合并。
                     // 开口后几秒出原文（稳定在 1.3～1.6 秒）照卡；其余数字每轮记在上面这行汇总和 test-records/live-draft 里对比。
@@ -164,7 +164,7 @@ class LiveSpeechTimelineDeviceTest {
                 assertTrue("说到一半时屏幕上的译文还不到最后的 1/$trShare（${at(0.5) { it.tr }}/$finalTr）", at(0.5) { it.tr } * trShare >= finalTr)
             }
         } finally {
-            com.offlinetranslator.app.asr.SpeechRecognizer.separateDraft = false
+            com.offlinetranslator.app.asr.SpeechRecognizer.separateDraft = true
             AudioCapture.testFeed = null
             c.stopListening()
         }
@@ -175,6 +175,6 @@ class LiveSpeechTimelineDeviceTest {
     @Test fun c_japaneseHoldToTalk() = speak("ja", Side.PARTNER, hold = true)
 
     /** D-023L 试验，只记录：草稿用单独一份识别器，和上一条在同一台机器上成对比较（日志里 way 带“草稿单独识别器”） */
-    @Test fun d_japaneseSeparateDraftRecognizer() = speak("ja", Side.PARTNER, hold = true, separateDraft = true)
-    @Test fun e_chineseSeparateDraftRecognizer() = speak("zh", Side.ME, hold = false, separateDraft = true)
+    @Test fun d_japaneseSharedDraftRecognizer() = speak("ja", Side.PARTNER, hold = true, separateDraft = false)
+    @Test fun e_chineseSharedDraftRecognizer() = speak("zh", Side.ME, hold = false, separateDraft = false)
 }
