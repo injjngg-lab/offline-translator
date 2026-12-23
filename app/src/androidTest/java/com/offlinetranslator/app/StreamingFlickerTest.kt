@@ -202,6 +202,7 @@ class StreamingFlickerTest {
             frames("正式译文出到第 $shown 字", 3, monotonic = true)
         }
         val bright = brightSum(bitmapOf(bubbleTag(id)))
-        assertTrue("变正式后没有明显变亮（灰字 $dim → 正式 $bright）", bright > dim * 1.3)
+        // R77（用户 12-23）：还在说的最新一段已经是正常颜色，不再半透明；变正式后译文出全，字更多、只会更亮
+        assertTrue("变正式、译文出全后没有变亮（之前 $dim → 之后 $bright）", bright > dim * 1.15)
     }
 }

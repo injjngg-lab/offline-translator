@@ -343,10 +343,14 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("showDraftGray", false)
         set(v) = prefs.edit().putBoolean("showDraftGray", v).apply()
 
-    /** 原文这个：每次识别的结果直接显示（末尾几个字会跟着改）；关 = 只出两次识别一致的部分 */
+    /**
+     * 原文这个：每次识别的结果直接显示（末尾几个字会跟着改）；关 = 只出两次识别一致的部分。
+     * 默认开（R77，用户 12-23 真机：“用户使用时往往是希望看到对方说的最新的话”“希望最新这段直接用正常颜色显示（哪怕之后还会改几个字）”）；
+     * 上午按 R72 默认关过一版，设置页退出时会把当时的“关”存下来，所以换了存储名，老用户也按新默认来。
+     */
     var showDraftLiveSource: Boolean
-        get() = prefs.getBoolean("showDraftLiveSource", false)
-        set(v) = prefs.edit().putBoolean("showDraftLiveSource", v).apply()
+        get() = prefs.getBoolean("showDraftLiveSourceV2", true)
+        set(v) = prefs.edit().putBoolean("showDraftLiveSourceV2", v).apply()
 
     /**
      * 对话气泡里显示什么（R73，用户 12-23：“只显示译文…或者高亮原文，或者高亮译文”）：

@@ -120,6 +120,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
@@ -1479,6 +1480,13 @@ private fun Bubble(
     )
     val dark = LocalPalette.current.dark
     val speakerColor = if (m.side == Side.ME) AppColors.Me else AppColors.Partner
+    // 还在说的最新一段（R77）：正常颜色，气泡加一圈说话人颜色的描边、最新的小段左边加一道竖条，和前面的对话区分开；
+    // 说完（准确版换上）后描边慢慢褪掉，不占位置、不引起排版变化
+    val live = provisional || m.tailSource.isNotEmpty() || m.tailTranslation.isNotEmpty()
+    val liveColor by animateColorAsState(
+        if (live) speakerColor else speakerColor.copy(alpha = 0f),
+        animationSpec = tween(if (reduceMotion) 0 else PROVISIONAL_FADE_MS), label = "liveMark",
+    )
     val problem = status == "FAILED" || status == "UNCLEAR"
     val bg = if (problem) AppColors.Surface
     else speakerColor.copy(alpha = if (dark) 0.20f else 0.10f).compositeOver(AppColors.Surface)
@@ -1526,6 +1534,7 @@ private fun Bubble(
                     transformOrigin = TransformOrigin(if (mine) 1f else 0f, 1f)
                 }
                 .clip(shape).background(bg)
+                .border(1.5.dp, liveColor, shape)
                 .combinedClickable(
                     enabled = !provisional && !problem && (canReplay || m.source.isNotBlank()),
                     onClickLabel = tr("重播"),
@@ -1548,10 +1557,17 @@ private fun Bubble(
                 status == "FAILED" -> ProblemLine(Icons.Filled.ErrorOutline, t.failed)
                 shownParas.isNotEmpty() -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     shownParas.forEachIndexed { i, p ->
-                        val faint = if (i == shownParas.lastIndex) m.faint else 0
-                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        val newest = i == shownParas.lastIndex
+                        val faint = if (newest) m.faint else 0
+                        Column(
+                            // 最新的小段左边一道竖条（画在气泡的留白里，不占位置）
+                            if (newest) Modifier.drawBehind {
+                                drawRect(liveColor, Offset(-10.dp.toPx(), 2.dp.toPx()), Size(3.dp.toPx(), size.height - 4.dp.toPx()))
+                            } else Modifier,
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
                             if (srcMain) {
-                                Text(p.source, fontSize = AppType.source, lineHeight = 23.sp, fontWeight = FontWeight.Medium, color = AppColors.Text)
+                                FreshText(p.source, AppType.source, 23.sp, FontWeight.Medium, AppColors.Text, live && newest && !reduceMotion)
                                 if (!showTr) {
                                 } else if (p.translation.isNotBlank()) {
                                     StreamingText(p.translation, AppType.body, 20.sp, FontWeight.Normal, AppColors.TextDim, !reduceMotion, faint)
@@ -1564,17 +1580,14 @@ private fun Bubble(
                                 } else if (i == shownParas.lastIndex) {
                                     TypingDots(speakerColor, reduceMotion, small = true)
                                 }
-                                if (showSrc) Text(p.source, fontSize = AppType.source, lineHeight = 22.sp, color = AppColors.TextDim)
+                                if (showSrc) FreshText(p.source, AppType.source, 22.sp, FontWeight.Normal, AppColors.TextDim, live && newest && !reduceMotion)
                             }
                         }
                     }
                 }
                 srcMain -> {
                     // 自己说的（或设置成突出原文）：原文为主，译文作为小字参考
-                    if (source.isNotBlank()) Text(
-                        source, fontSize = AppType.source, lineHeight = 23.sp,
-                        fontWeight = FontWeight.Medium, color = AppColors.Text,
-                    )
+                    if (source.isNotBlank()) FreshText(source, AppType.source, 23.sp, FontWeight.Medium, AppColors.Text, live && !reduceMotion)
                     if (!showTr) {
                     } else if (translation.isNotBlank()) {
                         StreamingText(shownTranslation, AppType.body, 20.sp, FontWeight.Normal, AppColors.TextDim, !reduceMotion, m.faint)
@@ -1592,9 +1605,7 @@ private fun Bubble(
                     } else {
                         TypingDots(speakerColor, reduceMotion)
                     }
-                    if (showSrc && source.isNotBlank()) Text(
-                        source, fontSize = AppType.source, lineHeight = 22.sp, color = AppColors.TextDim,
-                    )
+                    if (showSrc && source.isNotBlank()) FreshText(source, AppType.source, 22.sp, FontWeight.Normal, AppColors.TextDim, live && !reduceMotion)
                 }
             }
           }
@@ -1701,8 +1712,15 @@ internal fun ConversationList(
 }
 
 internal const val TAG_LIST = "conversation-list"
-/** 灰字气泡（停顿时先显示、还没确认说完）的不透明度 */
-internal const val PROVISIONAL_ALPHA = 0.5f
+/**
+ * 还在说的最新一段（以前叫灰字气泡）的不透明度。原来是 0.5（半透明），用户 12-23 真机：“最新的边听边译段是灰色的…
+ * 用户使用时往往是希望看到对方说的最新的话”“希望最新这段直接用正常颜色显示（哪怕之后还会改几个字），甚至要跟前面对话更区分一点”
+ * → 正常颜色（R77），另加描边和小竖条把它和前面的对话区分开（见 Bubble 的 live）。
+ */
+internal const val PROVISIONAL_ALPHA = 1f
+/** 新出来的字从这个不透明度渐显到正常（见 [FreshText]） */
+private const val FRESH_ALPHA = 0.35f
+private const val FRESH_MS = 180
 /** 译文末尾还会变的那截（边说边出的草稿）的不透明度 */
 private const val FAINT_ALPHA = 0.6f
 /** 灰字变正式时加深用多久（毫秒）：够慢才不像闪了一下，又不拖沓 */
@@ -1780,11 +1798,10 @@ private fun JumpToLatest(visible: Boolean, onClick: () -> Unit, modifier: Modifi
 }
 
 /**
- * 流式文字：译文一段段出来时直接显示，不做逐字淡入。
- * 以前新字先按旧的透明度画出一帧、下一帧再被设成透明后淡入，结果每出一个字就“闪”一下；
- * 逐字出现本身已经是动效，不需要再叠加淡入。
+ * 流式文字：译文一段段出来时，新出来的字从淡到正常渐显（[FreshText]）。
+ * ★教训（12-13 用户“每出一个字闪一下”）：以前新字先按正常颜色画出一帧、下一帧才被设成透明再淡入，就是闪。
+ * 现在新字的淡色在组合阶段就定好（第一帧就是淡的），之后只会越来越深，已经显示的字不动；StreamingFlickerTest 逐帧核对。
  */
-@Suppress("UNUSED_PARAMETER")
 @Composable
 private fun StreamingText(
     text: String,
@@ -1807,7 +1824,60 @@ private fun StreamingText(
         )
         return
     }
-    Text(text, fontSize = size, lineHeight = lineHeight, fontWeight = weight, color = color)
+    FreshText(text, size, lineHeight, weight, color, animate)
+}
+
+/** [FreshText] 记着的：上次显示的字、从第几个字起是新出来的、渐显到哪了（0～1） */
+private class FreshState {
+    var text = ""
+    var from = 0
+    var gen = 0
+    val progress = androidx.compose.runtime.mutableFloatStateOf(1f)
+}
+
+/**
+ * 字一截一截出来时，新出来的那截从淡（[FRESH_ALPHA]）渐显到正常（[FRESH_MS] 毫秒），前面已经显示的字不动（用户 12-23：
+ * “出字动画，过度啥的很僵硬，割裂感”）。中间改了几个字时，从第一个不一样的字起算新字。[animate] 为假时就是普通文字。
+ */
+@Composable
+private fun FreshText(text: String, size: TextUnit, lineHeight: TextUnit, weight: FontWeight, color: Color, animate: Boolean) {
+    val st = remember { FreshState() }
+    if (st.text != text) {
+        // 在组合阶段就定好哪些字是新的、从多淡开始：新字第一帧就是淡的，不会先全亮一帧再变淡
+        val keep = st.text.commonPrefixWith(text).length
+        val first = st.text.isEmpty()
+        st.text = text
+        st.from = keep
+        if (animate && !first && keep < text.length) {
+            st.gen++
+            st.progress.floatValue = 0f
+        } else {
+            st.progress.floatValue = 1f
+        }
+    }
+    val gen = st.gen
+    LaunchedEffect(gen) {
+        if (st.progress.floatValue >= 1f) return@LaunchedEffect
+        val t0 = androidx.compose.runtime.withFrameNanos { it }
+        while (st.gen == gen) {
+            val p = (androidx.compose.runtime.withFrameNanos { it } - t0) / (FRESH_MS * 1_000_000f)
+            if (p >= 1f) { st.progress.floatValue = 1f; break }
+            st.progress.floatValue = p
+        }
+    }
+    val p = st.progress.floatValue
+    if (p >= 1f || st.from >= text.length) {
+        Text(text, fontSize = size, lineHeight = lineHeight, fontWeight = weight, color = color)
+        return
+    }
+    val a = FRESH_ALPHA + (1f - FRESH_ALPHA) * p
+    Text(
+        androidx.compose.ui.text.buildAnnotatedString {
+            append(text)
+            addStyle(androidx.compose.ui.text.SpanStyle(color = color.copy(alpha = color.alpha * a)), st.from, text.length)
+        },
+        fontSize = size, lineHeight = lineHeight, fontWeight = weight, color = color,
+    )
 }
 
 /** 识别中：三点依次跳动 */

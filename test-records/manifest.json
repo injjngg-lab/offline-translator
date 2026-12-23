@@ -1167,6 +1167,19 @@
   "size": 1744895,
   "updated_at": "2026-12-14T05:07:07Z"
  },
+ "live-draft/diag-8222a75-analysis.md": {
+  "file": "diag-8222a75-analysis.md",
+  "local": true,
+  "size": 2957,
+  "updated_at": "2026-12-23T05:32:15Z"
+ },
+ "live-draft/diag-8222a75-analysis.md@20261223T0530": {
+  "file": "diag-8222a75-analysis.md@20261223T0530",
+  "local": true,
+  "size": 2932,
+  "superseded": true,
+  "updated_at": "2026-12-23T05:30:41Z"
+ },
  "live-draft/draft-quality-ja.json": {
   "file": "draft-quality-ja.json",
   "local": true,
