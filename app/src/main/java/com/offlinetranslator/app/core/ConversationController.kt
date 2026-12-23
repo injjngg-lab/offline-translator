@@ -142,6 +142,9 @@ data class UiState(
  */
 class ConversationController(context: Context, val settings: Settings, val models: ModelManager) {
     companion object {
+        /** 声音太小的提示：信噪比低于多少、连着几段 */
+        private const val QUIET_SNR_DB = 10.0
+        private const val QUIET_SEGS = 3
         /** 念过的译文记多久（J1 回声文字过滤用） */
         const val SPOKEN_KEEP_NS = 20_000_000_000L
 
@@ -794,6 +797,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         if (!models.isInstalled(vadPack)) {
             notice(tr("请先到“模型管理”下载所需模型")); return
         }
+        quietSegs = 0
+        quietHinted = false
         val c = synchronized(listenLock) {
             capture ?: run {
                 val vadFile = models.findFile(vadPack) { it.name.endsWith(".onnx") }
@@ -2237,6 +2242,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 waits = waits.takeIf { !viaOnline && !earlyMtUsed }, merged = seg.parts, pause = seg.pause, draft = draftNote(seg.epoch))
             val timingText = if (log.size > 1) line + "\n" + tr("这一轮共 %d 段，每段 排队/识别/翻译/开口后出字（秒）：").format(log.size) + synchronized(log) { log.joinToString(" · ") } else line
             val timing = if (settings.showTiming) timingText else null
+            quietHint(seg)
             diagTurn(id, seg, side, from, to, heardRaw, fullSource, fullTranslation, timingText, if (viaOnline) "online" else offline.lastModel,
                 mapOf("asrMs" to (tAsr - tStart) / 1_000_000, "mtMs" to (tEnd - tMt) / 1_000_000,
                     "firstMs" to (if (tFirst > 0) (tFirst - tMt) / 1_000_000 else null), "queueMs" to (tStart - seg.queuedAt) / 1_000_000,
@@ -2312,6 +2318,22 @@ class ConversationController(context: Context, val settings: Settings, val model
         com.offlinetranslator.app.diag.DiagJournal.record("fail", mapOf("msg" to id, "shown" to friendly(e, fallback),
             "error" to (e.javaClass.simpleName + ": " + (e.message ?: "")).take(500),
             "stack" to e.stackTrace.take(8).joinToString(" | ")))
+    }
+
+    /**
+     * 声音太小的提示（D-029L，真机 12-23：外放视频录到的人声约 −57 dBFS，放大顶到上限信噪比也只有 9 dB，漏听、听错都从这来）：
+     * 放大已经顶到上限、这段信噪比又低，连着 [QUIET_SEGS] 段都这样就提示一次；每次开始收音最多提示一次。
+     */
+    private var quietSegs = 0
+    private var quietHinted = false
+    private fun quietHint(seg: Segment) {
+        val boost = capture?.inputBoost ?: return
+        val snr = AudioSnr.estimate(seg.samples) ?: return
+        quietSegs = if (boost >= com.offlinetranslator.app.audio.AutoGain.MAX - 0.5f && snr < QUIET_SNR_DB) quietSegs + 1 else 0
+        if (quietSegs >= QUIET_SEGS && !quietHinted) {
+            quietHinted = true
+            notice(tr("声音太小，容易漏听、听错：请把手机靠近声音，或把音量调大"))
+        }
     }
 
     /** R71：一句话处理完，记进诊断记录（方向、识别原文、最终原文/译文、耗时、模型、档位），开着“附带录音”时存这段录音 */

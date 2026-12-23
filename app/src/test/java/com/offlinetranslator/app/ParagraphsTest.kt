@@ -34,8 +34,16 @@ class ParagraphsTest {
         assertTrue(r.size >= 2)
         assertEquals(src, r.joinToString("") { it.source })
         assertEquals(good, r.joinToString("") { it.translation })
-        // 句子数对不上：不拆，不配错
-        assertEquals(1, g(Para(src, "照这样能刷新世界纪录，喝完水就冲刺。相信我就能精神百倍！")).size)
+        // 句子数对不上（D-028L，真机 25 秒长段 9 句对 7 句，整段不拆就成了十几行原文加十行译文）：
+        // 两边刚好在差不多的进度都说完一句的地方才断开，内容一个字不少
+        val loose = g(Para(src, "照这样能刷新世界纪录，喝完水就冲刺。相信我就能精神百倍！"))
+        assertEquals(2, loose.size)
+        assertEquals("大丈夫、私の力を信じてくれれば元気百倍になります!", loose[1].source)
+        assertEquals("相信我就能精神百倍！", loose[1].translation)
+        assertEquals(src, loose.joinToString("") { it.source })
+        // 进度对不上（译文只有一句）：不拆，不配错
+        assertEquals(1, g(Para(src, "照这样能刷新世界纪录喝完水就冲刺相信我就能精神百倍！")).size)
+        assertEquals(1, g(Para(src, "好。照这样能刷新世界纪录喝完水就冲刺相信我就能精神百倍！")).size)
     }
 
     @Test
