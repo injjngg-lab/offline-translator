@@ -40,6 +40,8 @@ jobs:
         run: |
           ssh-keygen -q -t ed25519 -N '' -f key
           ok=""
+          # 配额（全区 32 核）被别的测试占着时报 exceeded：每轮都不行就等 5 分钟再试，最多约 2 小时
+          for round in $(seq 24); do
           for mt in ${{ inputs.machine || 't2d-standard-32 n2d-standard-32 c2d-standard-32 n2d-standard-16' }}; do
             for z in us-central1-a us-central1-b us-central1-c us-central1-f us-east1-b us-east1-c us-west1-a us-west1-b; do
               if gcloud compute instances create "$VM" --zone=$z --machine-type=$mt \
@@ -51,6 +53,8 @@ jobs:
               fi
               echo "$mt @ $z 不行：$(grep -m1 -oE 'QUOTA[A-Z_]*|ZONE_RESOURCE[A-Z_]*|exceeded|not available' err.txt | head -1)"
             done
+          done
+          [ -n "$ok" ] && break; echo "第 $round 轮都开不了（配额被占），5 分钟后再试"; sleep 300
           done
           [ -n "$ok" ] || { echo "所有机型/区域都开不了"; exit 1; }
       - name: 等机器能登录
