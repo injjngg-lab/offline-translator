@@ -49,7 +49,7 @@ jobs:
                    --metadata=enable-oslogin=FALSE,ssh-keys="gh:$(cat key.pub)" --quiet > /dev/null 2> err.txt; then
                 ok=1; echo "ZONE=$z" >> $GITHUB_ENV; echo "开机：$mt @ $z"; break 2
               fi
-              echo "$mt @ $z 不行：$(grep -m1 -oE \"(QUOTA|ZONE_RESOURCE|does not exist|not available|exceeded)[^']{0,80}\" err.txt)"
+              echo "$mt @ $z 不行：$(grep -m1 -oE 'QUOTA[A-Z_]*|ZONE_RESOURCE[A-Z_]*|exceeded|not available' err.txt | head -1)"
             done
           done
           [ -n "$ok" ] || { echo "所有机型/区域都开不了"; exit 1; }
