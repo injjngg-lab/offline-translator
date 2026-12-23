@@ -110,12 +110,22 @@
 # ensemble=zh:standard=voxnexus-zh|sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09@99
 # （d016l-zh-ens 已触发：云端运行 51253593645）
 # d016l-lo-fc（12-23）：老挝吵时那一路从泰语 Zipformer 换成老挝 FastConformer（安静仍 Omni 老挝微调，用户 12-23 定）；门槛照旧 22 dB
-langs=lo
-label=d016l-lo-fc
-shards=4
-limit_real=300
-comet=true
-conds=clean,phone,noisy
-mt_groups=clean,phone noisy
-mt_tiers=standard
-asr_override=lo:fastconf-lao
+# langs=lo
+# label=d016l-lo-fc
+# shards=4
+# limit_real=300
+# comet=true
+# conds=clean,phone,noisy
+# mt_groups=clean,phone noisy
+# mt_tiers=standard
+# asr_override=lo:fastconf-lao
+# （d016l-lo-fc 已触发）
+# d009e-raw（12-23，英语线）：第四步定门槛——每段记放大前人声频段信噪比（AudioCapture.segmentSnrRaw）和放大倍数（含 PR 133 新上限 32 倍），
+# 两个模型都识别，离线扫“放大前信噪比 ≥ 门槛且放大 < 倍数用快模型”（quiet_sweep.py --raw-th --gain）。不算 COMET，只看识别
+langs=en
+label=d009e-raw
+shards=12
+limit_real=600
+comet=false
+conds=clean,phone,noisy,scene_near,scene_far
+quiet_sweep=1
