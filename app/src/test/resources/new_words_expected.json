@@ -188271,7 +188271,7 @@
 "terms_i": [
 [
 "my hoe era",
-"放飞乱约的阶段"
+"骚浪期"
 ]
 ],
 "plain_i": "I'm entering a period of having lots of casual sex after this breakup.",
@@ -188286,7 +188286,7 @@
 "terms_i": [
 [
 "hoe era",
-"放飞乱约的阶段"
+"骚浪期"
 ]
 ],
 "plain_i": "Her a period of having lots of casual sex lasted like three weeks, lol.",
@@ -188301,7 +188301,7 @@
 "terms_i": [
 [
 "hoe era",
-"放飞乱约的阶段"
+"骚浪期"
 ]
 ],
 "plain_i": "He's out of his a period of having lots of casual sex and wants something serious now.",
@@ -190940,7 +190940,7 @@
 "merged": [
 [
 "boner",
-"勃起"
+"硬了"
 ]
 ]
 },
@@ -190960,7 +190960,7 @@
 "merged": [
 [
 "boner",
-"勃起"
+"硬了"
 ]
 ]
 },
@@ -190980,7 +190980,7 @@
 "merged": [
 [
 "boner",
-"勃起"
+"硬了"
 ]
 ]
 },
@@ -191168,26 +191168,6 @@
 "merged": []
 },
 {
-"text": "Guys are obsessed with a dumptruck ass.",
-"src": "en",
-"tgt": "zh",
-"terms": [],
-"plain": "Guys are obsessed with a dumptruck ass.",
-"terms_i": [
-[
-"dumptruck ass",
-"大肥臀"
-]
-],
-"plain_i": "Guys are obsessed with a very big butt.",
-"merged": [
-[
-"ass",
-"屁股"
-]
-]
-},
-{
 "text": "A dump truck blocked the road this morning.",
 "src": "en",
 "tgt": "zh",
@@ -191206,6 +191186,26 @@
 "terms_i": [],
 "plain_i": "He got the dumptruck stuck in the mud.",
 "merged": []
+},
+{
+"text": "Guys are obsessed with a dumptruck ass.",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "Guys are obsessed with a dumptruck ass.",
+"terms_i": [
+[
+"dumptruck ass",
+"大肥屁股"
+]
+],
+"plain_i": "Guys are obsessed with a very big butt.",
+"merged": [
+[
+"ass",
+"屁股"
+]
+]
 },
 {
 "text": "It's not that long but it's girthy.",
@@ -199925,7 +199925,7 @@
 "merged": [
 [
 "boner",
-"勃起"
+"硬了"
 ]
 ]
 },
@@ -199945,7 +199945,7 @@
 "merged": [
 [
 "boner",
-"勃起"
+"硬了"
 ]
 ]
 },
@@ -199965,7 +199965,7 @@
 "merged": [
 [
 "boner",
-"勃起"
+"硬了"
 ]
 ]
 },
@@ -263618,21 +263618,6 @@
 "merged": []
 },
 {
-"text": "My brother is so pussy-whipped it's sad.",
-"src": "en",
-"tgt": "zh",
-"terms": [],
-"plain": "My brother is so pussy-whipped it's sad.",
-"terms_i": [
-[
-"pussy-whipped",
-"被女人吃得死死的"
-]
-],
-"plain_i": "My brother is so completely controlled by a partner it's sad.",
-"merged": []
-},
-{
 "text": "You're totally whipped, bro.",
 "src": "en",
 "tgt": "zh",
@@ -263645,6 +263630,21 @@
 ]
 ],
 "plain_i": "You're completely controlled by a partner, bro.",
+"merged": []
+},
+{
+"text": "My brother is so pussy-whipped it's sad.",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "My brother is so pussy-whipped it's sad.",
+"terms_i": [
+[
+"pussy-whipped",
+"被女人的逼拴得死死的"
+]
+],
+"plain_i": "My brother is so completely controlled by a partner it's sad.",
 "merged": []
 },
 {
@@ -263966,26 +263966,6 @@
 "merged": []
 },
 {
-"text": "He used to be a man-whore, now he's married with twins.",
-"src": "en",
-"tgt": "zh",
-"terms": [],
-"plain": "He used to be a man-whore, now he's married with twins.",
-"terms_i": [
-[
-"man-whore",
-"种马"
-]
-],
-"plain_i": "He used to be a a man who has sex with many people, now he's married with twins.",
-"merged": [
-[
-"whore",
-"婊子"
-]
-]
-},
-{
 "text": "Every guy in that band is a manwhore.",
 "src": "en",
 "tgt": "zh",
@@ -263999,6 +263979,26 @@
 ],
 "plain_i": "Every guy in that band is a a man who has sex with many people.",
 "merged": []
+},
+{
+"text": "He used to be a man-whore, now he's married with twins.",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "He used to be a man-whore, now he's married with twins.",
+"terms_i": [
+[
+"man-whore",
+"男婊子"
+]
+],
+"plain_i": "He used to be a a man who has sex with many people, now he's married with twins.",
+"merged": [
+[
+"whore",
+"婊子"
+]
+]
 },
 {
 "text": "Beware the softboy who quotes poetry then ghosts you.",
@@ -278759,26 +278759,6 @@
 "merged": []
 },
 {
-"text": "I have a flat ass, squats aren't working.",
-"src": "en",
-"tgt": "zh",
-"terms": [],
-"plain": "I have a flat ass, squats aren't working.",
-"terms_i": [
-[
-"flat ass",
-"扁平臀"
-]
-],
-"plain_i": "I have a a very flat butt, squats aren't working.",
-"merged": [
-[
-"ass",
-"屁股"
-]
-]
-},
-{
 "text": "He's hot but pancake butt, can't have everything.",
 "src": "en",
 "tgt": "zh",
@@ -278822,6 +278802,26 @@
 ],
 "plain_i": "No booty on this ship, captain.",
 "merged": []
+},
+{
+"text": "I have a flat ass, squats aren't working.",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "I have a flat ass, squats aren't working.",
+"terms_i": [
+[
+"flat ass",
+"没屁股"
+]
+],
+"plain_i": "I have a a very flat butt, squats aren't working.",
+"merged": [
+[
+"ass",
+"屁股"
+]
+]
 },
 {
 "text": "Proud member of the itty bitty committee.",
@@ -280726,26 +280726,6 @@
 "merged": []
 },
 {
-"text": "Tits out for the boys! — every drunk girl at Coachella.",
-"src": "en",
-"tgt": "zh",
-"terms": [],
-"plain": "Tits out for the boys! — every drunk girl at Coachella.",
-"terms_i": [
-[
-"tits out for",
-"露奶"
-]
-],
-"plain_i": "showing breasts / flashing the boys! — every drunk girl at Coachella.",
-"merged": [
-[
-"tits",
-"奶子"
-]
-]
-},
-{
 "text": "She went boobs out on the beach in Ibiza.",
 "src": "en",
 "tgt": "zh",
@@ -280766,6 +280746,26 @@
 ]
 },
 {
+"text": "Tits out for the boys! — every drunk girl at Coachella.",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "Tits out for the boys! — every drunk girl at Coachella.",
+"terms_i": [
+[
+"tits out for",
+"露奶子"
+]
+],
+"plain_i": "showing breasts / flashing the boys! — every drunk girl at Coachella.",
+"merged": [
+[
+"tits",
+"奶子"
+]
+]
+},
+{
 "text": "Titties out on Instagram? It'll get deleted.",
 "src": "en",
 "tgt": "zh",
@@ -280774,7 +280774,7 @@
 "terms_i": [
 [
 "titties out",
-"露奶"
+"露奶子"
 ]
 ],
 "plain_i": "showing breasts / flashing on Instagram? It'll get deleted.",
@@ -280782,46 +280782,6 @@
 [
 "titties",
 "奶子"
-]
-]
-},
-{
-"text": "He sends horny texts at work, I'm blushing at my desk.",
-"src": "en",
-"tgt": "zh",
-"terms": [],
-"plain": "He sends horny texts at work, I'm blushing at my desk.",
-"terms_i": [
-[
-"horny texts",
-"色色的短信"
-]
-],
-"plain_i": "He sends flirty or sexual text messages at work, I'm blushing at my desk.",
-"merged": [
-[
-"horny",
-"饥渴"
-]
-]
-},
-{
-"text": "Horny texts all day, then he cancels the date.",
-"src": "en",
-"tgt": "zh",
-"terms": [],
-"plain": "Horny texts all day, then he cancels the date.",
-"terms_i": [
-[
-"horny texts",
-"色色的短信"
-]
-],
-"plain_i": "flirty or sexual text messages all day, then he cancels the date.",
-"merged": [
-[
-"horny",
-"饥渴"
 ]
 ]
 },
@@ -280849,6 +280809,46 @@
 "terms_i": [],
 "plain_i": "Flirty texts all day, then he cancels the date.",
 "merged": []
+},
+{
+"text": "He sends horny texts at work, I'm blushing at my desk.",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "He sends horny texts at work, I'm blushing at my desk.",
+"terms_i": [
+[
+"horny texts",
+"发骚的消息"
+]
+],
+"plain_i": "He sends flirty or sexual text messages at work, I'm blushing at my desk.",
+"merged": [
+[
+"horny",
+"饥渴"
+]
+]
+},
+{
+"text": "Horny texts all day, then he cancels the date.",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "Horny texts all day, then he cancels the date.",
+"terms_i": [
+[
+"horny texts",
+"发骚的消息"
+]
+],
+"plain_i": "flirty or sexual text messages all day, then he cancels the date.",
+"merged": [
+[
+"horny",
+"饥渴"
+]
+]
 },
 {
 "text": "I ended up on the spicy side of TikTok again.",
@@ -368288,7 +368288,7 @@
 "terms_i": [
 [
 "pussy",
-"小穴"
+"逼"
 ],
 [
 "gushing pussy",
@@ -369528,7 +369528,7 @@
 ],
 [
 "pussy",
-"小穴"
+"逼"
 ]
 ],
 "plain_i": "Face sitting is my favorite way to get my pussy eaten.",
@@ -370723,7 +370723,7 @@
 ],
 [
 "pussy",
-"小穴"
+"逼"
 ]
 ],
 "plain_i": "Keep licking, that feels so good on my clit and pussy.",
@@ -375014,21 +375014,6 @@
 "merged": []
 },
 {
-"text": "He's got a side hoe in every city.",
-"src": "en",
-"tgt": "zh",
-"terms": [],
-"plain": "He's got a side hoe in every city.",
-"terms_i": [
-[
-"side hoe",
-"小三"
-]
-],
-"plain_i": "He's got a side hoe in every city.",
-"merged": []
-},
-{
 "text": "I refuse to be anybody's side bitch.",
 "src": "en",
 "tgt": "zh",
@@ -375037,7 +375022,7 @@
 "terms_i": [
 [
 "side bitch",
-"小三"
+"外面的婊子"
 ]
 ],
 "plain_i": "I refuse to be anybody's side bitch.",
@@ -375047,6 +375032,21 @@
 "贱人"
 ]
 ]
+},
+{
+"text": "He's got a side hoe in every city.",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "He's got a side hoe in every city.",
+"terms_i": [
+[
+"side hoe",
+"外面的骚货"
+]
+],
+"plain_i": "He's got a side hoe in every city.",
+"merged": []
 },
 {
 "text": "He's been sneaking around with his ex behind his wife's back.",
@@ -389177,26 +389177,6 @@
 ]
 },
 {
-"text": "Thằng đó chịch xong block luôn, không một lời.",
-"src": "vi",
-"tgt": "zh",
-"terms": [],
-"plain": "Thằng đó chịch xong block luôn, không một lời.",
-"terms_i": [
-[
-"chịch xong block",
-"睡完就拉黑"
-]
-],
-"plain_i": "Thằng đó chịch xong block luôn, không một lời.",
-"merged": [
-[
-"chịch",
-"操"
-]
-]
-},
-{
 "text": "Em bị ngủ xong block, cay lắm.",
 "src": "vi",
 "tgt": "zh",
@@ -389212,18 +389192,18 @@
 "merged": []
 },
 {
-"text": "Nó chuyên dụ gái rồi chịch xong bỏ.",
+"text": "Thằng đó chịch xong block luôn, không một lời.",
 "src": "vi",
 "tgt": "zh",
 "terms": [],
-"plain": "Nó chuyên dụ gái rồi chịch xong bỏ.",
+"plain": "Thằng đó chịch xong block luôn, không một lời.",
 "terms_i": [
 [
-"chịch xong bỏ",
-"睡完就甩"
+"chịch xong block",
+"干完就拉黑"
 ]
 ],
-"plain_i": "Nó chuyên dụ gái rồi chịch xong bỏ.",
+"plain_i": "Thằng đó chịch xong block luôn, không một lời.",
 "merged": [
 [
 "chịch",
@@ -389245,6 +389225,26 @@
 ],
 "plain_i": "Anh đừng có ngủ xong rồi bỏ em đấy.",
 "merged": []
+},
+{
+"text": "Nó chuyên dụ gái rồi chịch xong bỏ.",
+"src": "vi",
+"tgt": "zh",
+"terms": [],
+"plain": "Nó chuyên dụ gái rồi chịch xong bỏ.",
+"terms_i": [
+[
+"chịch xong bỏ",
+"干完就甩"
+]
+],
+"plain_i": "Nó chuyên dụ gái rồi chịch xong bỏ.",
+"merged": [
+[
+"chịch",
+"操"
+]
+]
 },
 {
 "text": "Em không cần người yêu, chỉ cần một bạn tình cố định.",
@@ -389592,26 +389592,6 @@
 ]
 },
 {
-"text": "Thỏa thuận rồi, chịch xong mỗi người một ngả.",
-"src": "vi",
-"tgt": "zh",
-"terms": [],
-"plain": "Thỏa thuận rồi, chịch xong mỗi người một ngả.",
-"terms_i": [
-[
-"chịch xong mỗi người một ngả",
-"睡完各走各的"
-]
-],
-"plain_i": "Thỏa thuận rồi, chịch xong mỗi người một ngả.",
-"merged": [
-[
-"chịch",
-"操"
-]
-]
-},
-{
 "text": "Tình một đêm thì ngủ xong mỗi người một ngả thôi.",
 "src": "vi",
 "tgt": "zh",
@@ -389632,6 +389612,26 @@
 [
 "tình một đêm",
 "一夜情"
+]
+]
+},
+{
+"text": "Thỏa thuận rồi, chịch xong mỗi người một ngả.",
+"src": "vi",
+"tgt": "zh",
+"terms": [],
+"plain": "Thỏa thuận rồi, chịch xong mỗi người một ngả.",
+"terms_i": [
+[
+"chịch xong mỗi người một ngả",
+"干完各走各的"
+]
+],
+"plain_i": "Thỏa thuận rồi, chịch xong mỗi người một ngả.",
+"merged": [
+[
+"chịch",
+"操"
 ]
 ]
 },
@@ -390661,7 +390661,7 @@
 "terms_i": [
 [
 "chịch vợ người ta",
-"睡别人老婆"
+"干别人老婆"
 ]
 ],
 "plain_i": "Nó bị đánh vì chịch vợ người ta.",
@@ -391537,7 +391537,7 @@
 "terms_i": [
 [
 "chịch bạn thân của vợ",
-"睡老婆闺蜜"
+"干老婆闺蜜"
 ]
 ],
 "plain_i": "Chịch bạn thân của vợ là tội không tha được.",
@@ -397236,7 +397236,7 @@
 "terms_i": [
 [
 "ขนหีดก",
-"毛多"
+"逼毛多"
 ]
 ],
 "plain_i": "ขนหีดกไปไหม โกนดีกว่าไหม",
@@ -401602,26 +401602,6 @@
 "merged": []
 },
 {
-"text": "ควยตั้งตอนเช้าทุกวัน ปกติไหม",
-"src": "th",
-"tgt": "zh",
-"terms": [],
-"plain": "ควยตั้งตอนเช้าทุกวัน ปกติไหม",
-"terms_i": [
-[
-"ควยตั้งตอนเช้า",
-"晨勃"
-]
-],
-"plain_i": "ควยตั้งตอนเช้าทุกวัน ปกติไหม",
-"merged": [
-[
-"ควย",
-"鸡巴"
-]
-]
-},
-{
 "text": "ตื่นมาตั้งโด่ เลยปลุกแฟนมาเย็ด",
 "src": "th",
 "tgt": "zh",
@@ -401642,6 +401622,26 @@
 [
 "เย็ด",
 "操"
+]
+]
+},
+{
+"text": "ควยตั้งตอนเช้าทุกวัน ปกติไหม",
+"src": "th",
+"tgt": "zh",
+"terms": [],
+"plain": "ควยตั้งตอนเช้าทุกวัน ปกติไหม",
+"terms_i": [
+[
+"ควยตั้งตอนเช้า",
+"早上鸡巴硬"
+]
+],
+"plain_i": "ควยตั้งตอนเช้าทุกวัน ปกติไหม",
+"merged": [
+[
+"ควย",
+"鸡巴"
 ]
 ]
 },
@@ -404263,34 +404263,6 @@
 "merged": []
 },
 {
-"text": "ชอบให้ด่าตอนเย็ด ยิ่งหยาบยิ่งเงี่ยน",
-"src": "th",
-"tgt": "zh",
-"terms": [],
-"plain": "ชอบให้ด่าตอนเย็ด ยิ่งหยาบยิ่งเงี่ยน",
-"terms_i": [
-[
-"ด่าตอนเย็ด",
-"边做边骂"
-],
-[
-"เงี่ยน",
-"发情"
-]
-],
-"plain_i": "ชอบให้ด่าตอนเย็ด ยิ่งหยาบยิ่งเงี่ยน",
-"merged": [
-[
-"เงี่ยน",
-"饥渴"
-],
-[
-"เย็ด",
-"操"
-]
-]
-},
-{
 "text": "ด่าตอนทำได้ไหม เรียกอีร่านเลย",
 "src": "th",
 "tgt": "zh",
@@ -404307,6 +404279,34 @@
 [
 "อีร่าน",
 "骚货"
+]
+]
+},
+{
+"text": "ชอบให้ด่าตอนเย็ด ยิ่งหยาบยิ่งเงี่ยน",
+"src": "th",
+"tgt": "zh",
+"terms": [],
+"plain": "ชอบให้ด่าตอนเย็ด ยิ่งหยาบยิ่งเงี่ยน",
+"terms_i": [
+[
+"ด่าตอนเย็ด",
+"边操边骂"
+],
+[
+"เงี่ยน",
+"发情"
+]
+],
+"plain_i": "ชอบให้ด่าตอนเย็ด ยิ่งหยาบยิ่งเงี่ยน",
+"merged": [
+[
+"เงี่ยน",
+"饥渴"
+],
+[
+"เย็ด",
+"操"
 ]
 ]
 },
@@ -408320,7 +408320,7 @@
 "terms_i": [
 [
 "ขี่ควยเก่ง",
-"很会骑"
+"很会骑鸡巴"
 ]
 ],
 "plain_i": "สาวคนนี้ขี่ควยเก่งชิบหาย",
@@ -408408,7 +408408,7 @@
 "terms_i": [
 [
 "เย็ดจนฟ้าเหลือง",
-"做到虚脱"
+"操到虚脱"
 ]
 ],
 "plain_i": "เย็ดจนฟ้าเหลือง ลุกไม่ขึ้นเลย",
@@ -422899,7 +422899,7 @@
 "terms_i": [
 [
 "ມັກເຍັດແຮງ",
-"喜欢粗暴的"
+"喜欢被狠狠地操"
 ]
 ],
 "plain_i": "ຂ້ອຍມັກເຍັດແຮງ ບໍ່ຕ້ອງອ່ອນໂຍນ",
@@ -424937,7 +424937,7 @@
 "terms_i": [
 [
 "ເຍັດແລ້ວທິ້ງ",
-"睡完就甩"
+"操完就甩"
 ]
 ],
 "plain_i": "ລະວັງເດີ້ ລາວເຍັດແລ້ວທິ້ງ",
@@ -425830,7 +425830,7 @@
 "terms_i": [
 [
 "ໄປເຍັດກັບຄົນອື່ນ",
-"跟别人睡"
+"跟别人操"
 ]
 ],
 "plain_i": "ມຶງໄປເຍັດກັບຄົນອື່ນແມ່ນບໍ",
@@ -425895,7 +425895,7 @@
 "terms_i": [
 [
 "ເຍັດເມຍໝູ່",
-"睡朋友老婆"
+"操朋友老婆"
 ]
 ],
 "plain_i": "ເຍັດເມຍໝູ່ບໍ່ແມ່ນຄົນ",
@@ -427632,7 +427632,7 @@
 "terms_i": [
 [
 "ບໍ່ຢາກເຍັດ",
-"不想做"
+"不想操"
 ]
 ],
 "plain_i": "ມື້ນີ້ເມື່ອຍ ບໍ່ຢາກເຍັດ",
@@ -427652,7 +427652,7 @@
 "terms_i": [
 [
 "ບໍ່ຢາກເຍັດ",
-"不想做"
+"不想操"
 ]
 ],
 "plain_i": "ບອກແລ້ວວ່າບໍ່ຢາກເຍັດ",
@@ -427692,7 +427692,7 @@
 "terms_i": [
 [
 "ບໍ່ຢາກເຍັດ",
-"不想做"
+"不想操"
 ],
 [
 "ຢ່າບັງຄັບ",
@@ -427839,7 +427839,7 @@
 ],
 [
 "ບໍ່ຢາກເຍັດ",
-"不想做"
+"不想操"
 ]
 ],
 "plain_i": "ຢຸດດຽວນີ້ ບໍ່ຢາກເຍັດແລ້ວ",
@@ -441040,7 +441040,7 @@
 "terms_i": [
 [
 "보지",
-"小穴"
+"逼"
 ],
 [
 "자지",
@@ -441345,7 +441345,7 @@
 ],
 [
 "보지",
-"小穴"
+"逼"
 ]
 ],
 "plain_i": "아직 싸지 마, 보지 더 박아 줘",
@@ -441578,7 +441578,7 @@
 "terms_i": [
 [
 "더 거칠게 박아",
-"再粗暴点"
+"再粗暴点操"
 ]
 ],
 "plain_i": "더 거칠게 박아, 망가뜨려 줘",
@@ -442242,7 +442242,7 @@
 "merged": [
 [
 "더 세게 박아 줘",
-"再用力干我"
+"干死我"
 ]
 ]
 },
@@ -446988,7 +446988,7 @@
 "merged": [
 [
 "씨발",
-"卧槽"
+"操"
 ]
 ]
 },
@@ -447495,7 +447495,7 @@
 "merged": [
 [
 "씨발",
-"卧槽"
+"操"
 ]
 ]
 },
@@ -447515,7 +447515,7 @@
 "merged": [
 [
 "씨발",
-"卧槽"
+"操"
 ]
 ]
 },
@@ -447555,7 +447555,7 @@
 "merged": [
 [
 "씨발",
-"卧槽"
+"操"
 ]
 ]
 },

@@ -11661,7 +11661,6 @@
 "fucking him",
 "~screw",
 "~screwed",
-"~screwing",
 "~screwed her",
 "~bang",
 "~banged",
@@ -11878,7 +11877,7 @@
 {
 "id": "fuck__ft0",
 "cat": "性行为",
-"zh_gloss": "把我操晕",
+"zh_gloss": "把我操傻",
 "en_gloss": "fuck (verb, vulgar)",
 "forms": {
 "en": [
@@ -11886,7 +11885,7 @@
 ]
 },
 "target": {
-"zh": "把我操晕",
+"zh": "把我操傻",
 "en": "fuck",
 "ja": "ヤる",
 "vi": "địt",
@@ -11900,6 +11899,29 @@
 },
 {
 "id": "fuck__ft1",
+"cat": "性行为",
+"zh_gloss": "（说人时）干",
+"en_gloss": "fuck (verb, vulgar)",
+"forms": {
+"en": [
+"~screwing"
+]
+},
+"target": {
+"zh": "（说人时）干",
+"en": "fuck",
+"ja": "ヤる",
+"vi": "địt",
+"th": "เย็ด",
+"ko": "떡치다",
+"lo": "ເຍັດ",
+"hi": "चोदना",
+"ms": "kongkek",
+"ar": "نيك"
+}
+},
+{
+"id": "fuck__ft2",
 "cat": "性行为",
 "zh_gloss": "干她",
 "en_gloss": "fuck (verb, vulgar)",
@@ -11923,7 +11945,7 @@
 }
 },
 {
-"id": "fuck__ft2",
+"id": "fuck__ft3",
 "cat": "性行为",
 "zh_gloss": "把她干了",
 "en_gloss": "fuck (verb, vulgar)",
@@ -11946,7 +11968,7 @@
 }
 },
 {
-"id": "fuck__ft3",
+"id": "fuck__ft4",
 "cat": "性行为",
 "zh_gloss": "猛干她",
 "en_gloss": "fuck (verb, vulgar)",
@@ -11969,7 +11991,7 @@
 }
 },
 {
-"id": "fuck__ft4",
+"id": "fuck__ft5",
 "cat": "性行为",
 "zh_gloss": "被狠狠操",
 "en_gloss": "fuck (verb, vulgar)",
@@ -11992,7 +12014,7 @@
 }
 },
 {
-"id": "fuck__ft5",
+"id": "fuck__ft6",
 "cat": "性行为",
 "zh_gloss": "被猛干",
 "en_gloss": "fuck (verb, vulgar)",
@@ -12015,7 +12037,7 @@
 }
 },
 {
-"id": "fuck__ft6",
+"id": "fuck__ft7",
 "cat": "性行为",
 "zh_gloss": "狂干",
 "en_gloss": "fuck (verb, vulgar)",
@@ -12038,7 +12060,7 @@
 }
 },
 {
-"id": "fuck__ft7",
+"id": "fuck__ft8",
 "cat": "性行为",
 "zh_gloss": "干了",
 "en_gloss": "fuck (verb, vulgar)",
@@ -12065,7 +12087,7 @@
 }
 },
 {
-"id": "fuck__ft8",
+"id": "fuck__ft9",
 "cat": "性行为",
 "zh_gloss": "啪啪了",
 "en_gloss": "fuck (verb, vulgar)",
@@ -12088,7 +12110,7 @@
 }
 },
 {
-"id": "fuck__ft9",
+"id": "fuck__ft10",
 "cat": "性行为",
 "zh_gloss": "想啪啪",
 "en_gloss": "fuck (verb, vulgar)",
@@ -12111,7 +12133,7 @@
 }
 },
 {
-"id": "fuck__ft10",
+"id": "fuck__ft11",
 "cat": "性行为",
 "zh_gloss": "打炮",
 "en_gloss": "fuck (verb, vulgar)",
@@ -12137,7 +12159,7 @@
 }
 },
 {
-"id": "fuck__ft11",
+"id": "fuck__ft12",
 "cat": "性行为",
 "zh_gloss": "被操",
 "en_gloss": "fuck (verb, vulgar)",
@@ -12172,7 +12194,7 @@
 }
 },
 {
-"id": "fuck__ft12",
+"id": "fuck__ft13",
 "cat": "性行为",
 "zh_gloss": "来打一炮",
 "en_gloss": "fuck (verb, vulgar)",
@@ -12195,7 +12217,7 @@
 }
 },
 {
-"id": "fuck__ft13",
+"id": "fuck__ft14",
 "cat": "性行为",
 "zh_gloss": "想打炮",
 "en_gloss": "fuck (verb, vulgar)",
@@ -12218,7 +12240,7 @@
 }
 },
 {
-"id": "fuck__ft14",
+"id": "fuck__ft15",
 "cat": "性行为",
 "zh_gloss": "想被操",
 "en_gloss": "fuck (verb, vulgar)",
@@ -12241,7 +12263,7 @@
 }
 },
 {
-"id": "fuck__ft15",
+"id": "fuck__ft16",
 "cat": "性行为",
 "zh_gloss": "被…操",
 "en_gloss": "fuck (verb, vulgar)",
@@ -13527,7 +13549,6 @@
 "~quick one"
 ],
 "ja": [
-"一発ヤる",
 "サクッとヤる",
 "サクッと一発",
 "クイッキー",
@@ -13640,6 +13661,29 @@
 {
 "id": "quickie__ft1",
 "cat": "性行为",
+"zh_gloss": "打一炮",
+"en_gloss": "quickie",
+"forms": {
+"ja": [
+"一発ヤる"
+]
+},
+"target": {
+"zh": "打一炮",
+"en": "quickie",
+"ja": "一発ヤる",
+"vi": "chịch nhanh",
+"th": "ควิกกี้",
+"ko": "빠른 섹스",
+"lo": "ຄວິກກີ້",
+"hi": "क्विकी",
+"ms": "quickie",
+"ar": "نيكة سريعة"
+}
+},
+{
+"id": "quickie__ft2",
+"cat": "性行为",
 "zh_gloss": "来一炮",
 "en_gloss": "quickie",
 "forms": {
@@ -13661,7 +13705,7 @@
 }
 },
 {
-"id": "quickie__ft2",
+"id": "quickie__ft3",
 "cat": "性行为",
 "zh_gloss": "让我干一炮",
 "en_gloss": "quickie",
@@ -15718,15 +15762,12 @@
 "en": [
 "titjob",
 "titjobs",
-"tit job",
-"tit wank",
 "titwank",
 "paizuri"
 ],
 "ja": [
 "パイズリ",
-"パイズリして",
-"おっぱいで挟んで"
+"パイズリして"
 ],
 "vi": [
 "kẹp vú",
@@ -15794,6 +15835,53 @@
 {
 "id": "titjob__ft0",
 "cat": "性行为",
+"zh_gloss": "打奶炮",
+"en_gloss": "titjob",
+"forms": {
+"en": [
+"tit job",
+"tit wank"
+]
+},
+"target": {
+"zh": "打奶炮",
+"en": "titjob",
+"ja": "パイズリ",
+"vi": "kẹp vú",
+"th": "ใช้นมหนีบ",
+"ko": "파이즈리",
+"lo": "ໃຊ້ນົມໜີບ",
+"hi": "चूचियों के बीच रगड़ना",
+"ms": "kepit tetek",
+"ar": "نيك بزاز"
+}
+},
+{
+"id": "titjob__ft1",
+"cat": "性行为",
+"zh_gloss": "用奶子夹",
+"en_gloss": "titjob",
+"forms": {
+"ja": [
+"おっぱいで挟んで"
+]
+},
+"target": {
+"zh": "用奶子夹",
+"en": "titjob",
+"ja": "パイズリ",
+"vi": "kẹp vú",
+"th": "ใช้นมหนีบ",
+"ko": "파이즈리",
+"lo": "ໃຊ້ນົມໜີບ",
+"hi": "चूचियों के बीच रगड़ना",
+"ms": "kepit tetek",
+"ar": "نيك بزاز"
+}
+},
+{
+"id": "titjob__ft2",
+"cat": "性行为",
 "zh_gloss": "夹在胸中间",
 "en_gloss": "titjob",
 "forms": {
@@ -15815,7 +15903,7 @@
 }
 },
 {
-"id": "titjob__ft1",
+"id": "titjob__ft3",
 "cat": "性行为",
 "zh_gloss": "操奶子",
 "en_gloss": "titjob",
@@ -15842,7 +15930,7 @@
 }
 },
 {
-"id": "titjob__ft2",
+"id": "titjob__ft4",
 "cat": "性行为",
 "zh_gloss": "用奶子夹鸡巴",
 "en_gloss": "titjob",
@@ -18717,11 +18805,9 @@
 "~去了"
 ],
 "en": [
-"I'm cumming",
 "I'm gonna cum",
 "gonna cum",
 "about to cum",
-"make me cum",
 "~I'm coming",
 "~I'm gonna come",
 "~I'm going to come",
@@ -18838,6 +18924,29 @@
 {
 "id": "im_coming__ft0",
 "cat": "性行为",
+"zh_gloss": "我要去了",
+"en_gloss": "I'm coming",
+"forms": {
+"en": [
+"I'm cumming"
+]
+},
+"target": {
+"zh": "我要去了",
+"en": "cum",
+"ja": "イっちゃう",
+"vi": "ra mất",
+"th": "จะเสร็จแล้ว",
+"ko": "갈 것 같아",
+"lo": "ຈະແຕກແລ້ວ",
+"hi": "मैं झड़ने वाला हूँ",
+"ms": "nak sampai dah",
+"ar": "سأقذف"
+}
+},
+{
+"id": "im_coming__ft1",
+"cat": "性行为",
 "zh_gloss": "我要射了",
 "en_gloss": "I'm coming",
 "forms": {
@@ -18864,7 +18973,30 @@
 }
 },
 {
-"id": "im_coming__ft1",
+"id": "im_coming__ft2",
+"cat": "性行为",
+"zh_gloss": "让我去",
+"en_gloss": "I'm coming",
+"forms": {
+"en": [
+"make me cum"
+]
+},
+"target": {
+"zh": "让我去",
+"en": "cum",
+"ja": "イっちゃう",
+"vi": "ra mất",
+"th": "จะเสร็จแล้ว",
+"ko": "갈 것 같아",
+"lo": "ຈະແຕກແລ້ວ",
+"hi": "मैं झड़ने वाला हूँ",
+"ms": "nak sampai dah",
+"ar": "سأقذف"
+}
+},
+{
+"id": "im_coming__ft3",
 "cat": "性行为",
 "zh_gloss": "让我射了",
 "en_gloss": "I'm coming",
@@ -18888,7 +19020,7 @@
 }
 },
 {
-"id": "im_coming__ft2",
+"id": "im_coming__ft4",
 "cat": "性行为",
 "zh_gloss": "要射了",
 "en_gloss": "I'm coming",
@@ -18973,15 +19105,7 @@
 "~스쿼트"
 ],
 "lo": [
-"ນ້ຳຫີພຸ່ງ",
-"~ນ້ຳພຸ່ງ",
-"ນຳຫີພຸງ",
-"ນຳຫີພຸ່ງ",
-"ນ້ະຫີພຸ່ງ",
-"ນ້າຫີພຸ່ງ",
-"ນ້ຳຫີພຸງ",
-"ນ້ຳຫີພຸ່ນ",
-"ນ້ຳຫີພູ່ງ"
+"~ນ້ຳພຸ່ງ"
 ],
 "hi": [
 "स्क्वर्ट करना",
@@ -19099,6 +19223,36 @@
 },
 "target": {
 "zh": "女性射精",
+"en": "squirting",
+"ja": "潮吹き",
+"vi": "xuất tinh nữ",
+"th": "สควิร์ท",
+"ko": "시오후키",
+"lo": "ນ້ຳຫີພຸ່ງ",
+"hi": "स्क्वर्ट करना",
+"ms": "squirt",
+"ar": "سكويرت"
+}
+},
+{
+"id": "squirt__ft4",
+"cat": "性行为",
+"zh_gloss": "逼水喷了",
+"en_gloss": "squirt",
+"forms": {
+"lo": [
+"ນ້ຳຫີພຸ່ງ",
+"ນຳຫີພຸງ",
+"ນຳຫີພຸ່ງ",
+"ນ້ະຫີພຸ່ງ",
+"ນ້າຫີພຸ່ງ",
+"ນ້ຳຫີພຸງ",
+"ນ້ຳຫີພຸ່ນ",
+"ນ້ຳຫີພູ່ງ"
+]
+},
+"target": {
+"zh": "逼水喷了",
 "en": "squirting",
 "ja": "潮吹き",
 "vi": "xuất tinh nữ",
@@ -19754,7 +19908,6 @@
 ],
 "en": [
 "morning wood",
-"morning boner",
 "morning erection",
 "morning hard-on",
 "~morning glory",
@@ -19850,6 +20003,29 @@
 {
 "id": "morning_wood__ft0",
 "cat": "性行为",
+"zh_gloss": "早上硬了",
+"en_gloss": "morning wood",
+"forms": {
+"en": [
+"morning boner"
+]
+},
+"target": {
+"zh": "早上硬了",
+"en": "morning wood",
+"ja": "朝勃ち",
+"vi": "cương cứng buổi sáng",
+"th": "แข็งตอนเช้า",
+"ko": "아침 발기",
+"lo": "ແຂງຕອນເຊົ້າ",
+"hi": "सुबह सुबह लंड खड़ा होना",
+"ms": "tegang waktu pagi",
+"ar": "انتصاب الصبح"
+}
+},
+{
+"id": "morning_wood__ft1",
+"cat": "性行为",
 "zh_gloss": "小兄弟升旗了",
 "en_gloss": "morning wood",
 "forms": {
@@ -19871,7 +20047,7 @@
 }
 },
 {
-"id": "morning_wood__ft1",
+"id": "morning_wood__ft2",
 "cat": "性行为",
 "zh_gloss": "鸡鸡升旗了",
 "en_gloss": "morning wood",
@@ -19894,7 +20070,7 @@
 }
 },
 {
-"id": "morning_wood__ft2",
+"id": "morning_wood__ft3",
 "cat": "性行为",
 "zh_gloss": "早上鸡巴硬了",
 "en_gloss": "morning wood",
@@ -19966,7 +20142,6 @@
 "en": [
 "erection",
 "erections",
-"boner",
 "boners",
 "hard-on",
 "hard-ons",
@@ -20062,6 +20237,29 @@
 {
 "id": "erection__ft0",
 "cat": "性行为",
+"zh_gloss": "硬了",
+"en_gloss": "erection / boner",
+"forms": {
+"en": [
+"boner"
+]
+},
+"target": {
+"zh": "硬了",
+"en": "erection",
+"ja": "勃起",
+"vi": "cương cứng",
+"th": "อวัยวะเพศแข็งตัว",
+"ko": "발기",
+"lo": "ອົງຄະຊາດແຂງໂຕ",
+"hi": "लंड खड़ा होना",
+"ms": "ereksi",
+"ar": "انتصاب"
+}
+},
+{
+"id": "erection__ft1",
+"cat": "性行为",
 "zh_gloss": "硬到爆",
 "en_gloss": "erection / boner",
 "forms": {
@@ -20083,7 +20281,7 @@
 }
 },
 {
-"id": "erection__ft1",
+"id": "erection__ft2",
 "cat": "性行为",
 "zh_gloss": "硬起来",
 "en_gloss": "erection / boner",
@@ -20106,7 +20304,7 @@
 }
 },
 {
-"id": "erection__ft2",
+"id": "erection__ft3",
 "cat": "性行为",
 "zh_gloss": "完全勃起",
 "en_gloss": "erection / boner",
@@ -20570,15 +20768,18 @@
 {
 "id": "horny__ft4",
 "cat": "性行为",
-"zh_gloss": "动情",
+"zh_gloss": "发情",
 "en_gloss": "horny",
 "forms": {
 "vi": [
 "hứng tình"
+],
+"ko": [
+"발정나"
 ]
 },
 "target": {
-"zh": "动情",
+"zh": "发情",
 "en": "horny",
 "ja": "ムラムラ",
 "vi": "nứng",
@@ -20638,29 +20839,6 @@
 },
 {
 "id": "horny__ft7",
-"cat": "性行为",
-"zh_gloss": "发情",
-"en_gloss": "horny",
-"forms": {
-"ko": [
-"발정나"
-]
-},
-"target": {
-"zh": "发情",
-"en": "horny",
-"ja": "ムラムラ",
-"vi": "nứng",
-"th": "เงี่ยน",
-"ko": "꼴려",
-"lo": "ງ່ຽນ",
-"hi": "हॉर्नी",
-"ms": "stim",
-"ar": "هايج"
-}
-},
-{
-"id": "horny__ft8",
 "cat": "性行为",
 "zh_gloss": "骚逼发痒",
 "en_gloss": "horny",
@@ -20993,7 +21171,6 @@
 "~びしょ濡れ",
 "ぐしょぐしょ",
 "グショグショ",
-"ぐちょぐちょ",
 "グチョグチョ",
 "~ヌルヌル",
 "~トロトロ"
@@ -21113,6 +21290,29 @@
 {
 "id": "wet__ft1",
 "cat": "性行为",
+"zh_gloss": "湿透了",
+"en_gloss": "wet (aroused)",
+"forms": {
+"ja": [
+"ぐちょぐちょ"
+]
+},
+"target": {
+"zh": "湿透了",
+"en": "wet down there",
+"ja": "濡れてる",
+"vi": "ướt rồi",
+"th": "แฉะ",
+"ko": "젖었어",
+"lo": "ປຽກແລ້ວ",
+"hi": "चूत गीली हो गई",
+"ms": "basah kat bawah",
+"ar": "مبلول"
+}
+},
+{
+"id": "wet__ft2",
+"cat": "性行为",
 "zh_gloss": "小穴湿了",
 "en_gloss": "wet (aroused)",
 "forms": {
@@ -21135,7 +21335,7 @@
 }
 },
 {
-"id": "wet__ft2",
+"id": "wet__ft3",
 "cat": "性行为",
 "zh_gloss": "逼里出水了",
 "en_gloss": "wet (aroused)",
@@ -21737,7 +21937,7 @@
 {
 "id": "harder_pound__ft0",
 "cat": "性行为",
-"zh_gloss": "用力干我",
+"zh_gloss": "干死我",
 "en_gloss": "pound me harder",
 "forms": {
 "ko": [
@@ -21745,7 +21945,7 @@
 ]
 },
 "target": {
-"zh": "用力干我",
+"zh": "干死我",
 "en": "harder",
 "ja": "もっと激しく",
 "vi": "mạnh nữa đi",
@@ -24737,7 +24937,6 @@
 ],
 "vi": [
 "bạn giường",
-"bạn bè chịch nhau",
 "bạn bè lên giường với nhau",
 "friends with benefits",
 "~quan hệ bạn tình"
@@ -24792,6 +24991,29 @@
 {
 "id": "friends_benefits__ft0",
 "cat": "关系",
+"zh_gloss": "炮友",
+"en_gloss": "friends with benefits",
+"forms": {
+"vi": [
+"bạn bè chịch nhau"
+]
+},
+"target": {
+"zh": "炮友",
+"en": "friends with benefits",
+"ja": "体の関係がある友達",
+"vi": "bạn giường",
+"th": "ฟีลแฟน",
+"ko": "섹스 친구",
+"lo": "ຟີວແຟນ",
+"hi": "फ्रेंड्स विद बेनिफिट्स",
+"ms": "friends with benefits",
+"ar": "أصدقاء مع منافع"
+}
+},
+{
+"id": "friends_benefits__ft1",
+"cat": "关系",
 "zh_gloss": "只上床的关系",
 "en_gloss": "friends with benefits",
 "forms": {
@@ -24813,7 +25035,7 @@
 }
 },
 {
-"id": "friends_benefits__ft1",
+"id": "friends_benefits__ft2",
 "cat": "关系",
 "zh_gloss": "只有肉体关系",
 "en_gloss": "friends with benefits",
@@ -24836,7 +25058,7 @@
 }
 },
 {
-"id": "friends_benefits__ft2",
+"id": "friends_benefits__ft3",
 "cat": "关系",
 "zh_gloss": "暧昧对象",
 "en_gloss": "friends with benefits",
@@ -27051,21 +27273,16 @@
 {
 "id": "dirty_talk__ft0",
 "cat": "性行为",
-"zh_gloss": "说话撩人",
+"zh_gloss": "撩骚",
 "en_gloss": "dirty talk",
 "forms": {
 "th": [
 "พูดยั่ว",
 "พูดยัว"
-],
-"lo": [
-"ເວົ້າຍົ່ວ",
-"ເວົາຍົ່ວ",
-"ເວົ້ານົ່ວ"
 ]
 },
 "target": {
-"zh": "说话撩人",
+"zh": "撩骚",
 "en": "dirty talk",
 "ja": "エロいことを言う",
 "vi": "nói bậy khi làm tình",
@@ -27150,6 +27367,31 @@
 },
 {
 "id": "dirty_talk__ft4",
+"cat": "性行为",
+"zh_gloss": "说话撩人",
+"en_gloss": "dirty talk",
+"forms": {
+"lo": [
+"ເວົ້າຍົ່ວ",
+"ເວົາຍົ່ວ",
+"ເວົ້ານົ່ວ"
+]
+},
+"target": {
+"zh": "说话撩人",
+"en": "dirty talk",
+"ja": "エロいことを言う",
+"vi": "nói bậy khi làm tình",
+"th": "พูดลามก",
+"ko": "야한 말",
+"lo": "ເວົ້າລາມົກ",
+"hi": "गंदी बातें",
+"ms": "dirty talk",
+"ar": "كلام سكس"
+}
+},
+{
+"id": "dirty_talk__ft5",
 "cat": "性行为",
 "zh_gloss": "说双关荤话",
 "en_gloss": "dirty talk",
@@ -29642,7 +29884,6 @@
 "粗ちん",
 "短小",
 "小さいちんこ",
-"ちっちゃいちんこ",
 "~ポークビッツ"
 ],
 "vi": [
@@ -29801,6 +30042,32 @@
 {
 "id": "small_dick__ft3",
 "cat": "身体",
+"zh_gloss": "小鸡鸡",
+"en_gloss": "small dick",
+"forms": {
+"ja": [
+"ちっちゃいちんこ"
+],
+"th": [
+"จู๋เล็ก"
+]
+},
+"target": {
+"zh": "小鸡鸡",
+"en": "small dick",
+"ja": "粗チン",
+"vi": "cặc nhỏ",
+"th": "ควยเล็ก",
+"ko": "작은 자지",
+"lo": "ຄວຍນ້ອຍ",
+"hi": "छोटा लंड",
+"ms": "butuh kecik",
+"ar": "زب صغير"
+}
+},
+{
+"id": "small_dick__ft4",
+"cat": "身体",
 "zh_gloss": "短鸡巴",
 "en_gloss": "small dick",
 "forms": {
@@ -29822,7 +30089,7 @@
 }
 },
 {
-"id": "small_dick__ft4",
+"id": "small_dick__ft5",
 "cat": "身体",
 "zh_gloss": "鸡巴短",
 "en_gloss": "small dick",
@@ -29836,29 +30103,6 @@
 },
 "target": {
 "zh": "鸡巴短",
-"en": "small dick",
-"ja": "粗チン",
-"vi": "cặc nhỏ",
-"th": "ควยเล็ก",
-"ko": "작은 자지",
-"lo": "ຄວຍນ້ອຍ",
-"hi": "छोटा लंड",
-"ms": "butuh kecik",
-"ar": "زب صغير"
-}
-},
-{
-"id": "small_dick__ft5",
-"cat": "身体",
-"zh_gloss": "小鸡鸡",
-"en_gloss": "small dick",
-"forms": {
-"th": [
-"จู๋เล็ก"
-]
-},
-"target": {
-"zh": "小鸡鸡",
 "en": "small dick",
 "ja": "粗チン",
 "vi": "cặc nhỏ",
@@ -31677,7 +31921,6 @@
 "head of the penis",
 "head of my penis",
 "glans",
-"cockhead",
 "~the tip",
 "~tip",
 "~head"
@@ -31767,6 +32010,29 @@
 {
 "id": "glans__ft0",
 "cat": "身体",
+"zh_gloss": "鸡巴头",
+"en_gloss": "head of the penis / glans",
+"forms": {
+"en": [
+"cockhead"
+]
+},
+"target": {
+"zh": "鸡巴头",
+"en": "tip",
+"ja": "亀頭",
+"vi": "quy đầu",
+"th": "หัวองคชาต",
+"ko": "귀두",
+"lo": "ຫົວອົງຄະຊາດ",
+"hi": "सुपाड़ा",
+"ms": "kepala zakar",
+"ar": "رأس القضيب"
+}
+},
+{
+"id": "glans__ft1",
+"cat": "身体",
 "zh_gloss": "就放个头进去",
 "en_gloss": "head of the penis / glans",
 "forms": {
@@ -31788,7 +32054,7 @@
 }
 },
 {
-"id": "glans__ft1",
+"id": "glans__ft2",
 "cat": "身体",
 "zh_gloss": "玩龟头",
 "en_gloss": "head of the penis / glans",
@@ -33743,22 +34009,8 @@
 ],
 "lo": [
 "ໂກນໝອຍ",
-"ໂກນຂົນຫີ",
-"ແວັກຂົນຫີ",
 "~ໂກນຂົນ",
 "~ບໍ່ມີຂົນ",
-"ແວັກຂົນ່ຫີ",
-"ແວັກຂົ່ນຫີ",
-"ແວັກຄົນຫີ",
-"ແວັກ່ຂົນຫີ",
-"ແວັ່ກຂົນຫີ",
-"ແວາກຂົນຫີ",
-"ໂກນຂົນ່ຫີ",
-"ໂກນຂົ່ນຫີ",
-"ໂກນຄົນຫີ",
-"ໂກນ່ຂົນຫີ",
-"ໂກ່ນຂົນຫີ",
-"ໂກ້ນຂົນຫີ",
 "ໂກນມອຍ",
 "ໂກນ່ໝອຍ",
 "ໂກນໝອ່ຍ",
@@ -34028,6 +34280,15 @@
 "forms": {
 "th": [
 "โกนหมอย"
+],
+"lo": [
+"ໂກນຂົນຫີ",
+"ໂກນຂົນ່ຫີ",
+"ໂກນຂົ່ນຫີ",
+"ໂກນຄົນຫີ",
+"ໂກນ່ຂົນຫີ",
+"ໂກ່ນຂົນຫີ",
+"ໂກ້ນຂົນຫີ"
 ]
 },
 "target": {
@@ -34124,6 +34385,35 @@
 },
 "target": {
 "zh": "无毛症",
+"en": "shaved down there",
+"ja": "パイパン",
+"vi": "cạo lông mu",
+"th": "โกนขนอวัยวะเพศ",
+"ko": "브라질리언 왁싱",
+"lo": "ໂກນໝອຍ",
+"hi": "नीचे से शेव",
+"ms": "cukur bulu kemaluan",
+"ar": "كسها محلوق"
+}
+},
+{
+"id": "shaved__ft14",
+"cat": "身体",
+"zh_gloss": "逼毛打蜡",
+"en_gloss": "shaved (down there)",
+"forms": {
+"lo": [
+"ແວັກຂົນຫີ",
+"ແວັກຂົນ່ຫີ",
+"ແວັກຂົ່ນຫີ",
+"ແວັກຄົນຫີ",
+"ແວັກ່ຂົນຫີ",
+"ແວັ່ກຂົນຫີ",
+"ແວາກຂົນຫີ"
+]
+},
+"target": {
+"zh": "逼毛打蜡",
 "en": "shaved down there",
 "ja": "パイパン",
 "vi": "cạo lông mu",
@@ -34918,8 +35208,6 @@
 "爆乳",
 "デカパイ",
 "ボイン",
-"おっぱいが大きい",
-"おっぱいでかい",
 "~グラマー"
 ],
 "vi": [
@@ -35045,6 +35333,56 @@
 {
 "id": "big_tits__ft2",
 "cat": "身体",
+"zh_gloss": "奶子大",
+"en_gloss": "big tits / busty",
+"forms": {
+"ja": [
+"おっぱいが大きい"
+],
+"ko": [
+"젖이 커",
+"젖이 크"
+]
+},
+"target": {
+"zh": "奶子大",
+"en": "big tits",
+"ja": "巨乳",
+"vi": "vú to",
+"th": "นมใหญ่",
+"ko": "왕가슴",
+"lo": "ນົມໃຫຍ່",
+"hi": "बड़ी चूचियाँ",
+"ms": "tetek besar",
+"ar": "بزاز كبيرة"
+}
+},
+{
+"id": "big_tits__ft3",
+"cat": "身体",
+"zh_gloss": "奶子好大",
+"en_gloss": "big tits / busty",
+"forms": {
+"ja": [
+"おっぱいでかい"
+]
+},
+"target": {
+"zh": "奶子好大",
+"en": "big tits",
+"ja": "巨乳",
+"vi": "vú to",
+"th": "นมใหญ่",
+"ko": "왕가슴",
+"lo": "ນົມໃຫຍ່",
+"hi": "बड़ी चूचियाँ",
+"ms": "tetek besar",
+"ar": "بزاز كبيرة"
+}
+},
+{
+"id": "big_tits__ft4",
+"cat": "身体",
 "zh_gloss": "胸部丰满",
 "en_gloss": "big tits / busty",
 "forms": {
@@ -35066,31 +35404,7 @@
 }
 },
 {
-"id": "big_tits__ft3",
-"cat": "身体",
-"zh_gloss": "奶子大",
-"en_gloss": "big tits / busty",
-"forms": {
-"ko": [
-"젖이 커",
-"젖이 크"
-]
-},
-"target": {
-"zh": "奶子大",
-"en": "big tits",
-"ja": "巨乳",
-"vi": "vú to",
-"th": "นมใหญ่",
-"ko": "왕가슴",
-"lo": "ນົມໃຫຍ່",
-"hi": "बड़ी चूचियाँ",
-"ms": "tetek besar",
-"ar": "بزاز كبيرة"
-}
-},
-{
-"id": "big_tits__ft4",
+"id": "big_tits__ft5",
 "cat": "身体",
 "zh_gloss": "大奶子",
 "en_gloss": "big tits / busty",
@@ -35135,7 +35449,7 @@
 }
 },
 {
-"id": "big_tits__ft5",
+"id": "big_tits__ft6",
 "cat": "身体",
 "zh_gloss": "胸大",
 "en_gloss": "big tits / busty",
@@ -36476,7 +36790,6 @@
 "en": [
 "precum",
 "pre-cum",
-"pre cum",
 "pre-ejaculate",
 "pre-ejaculation",
 "pre-seminal fluid",
@@ -36560,6 +36873,29 @@
 }
 },
 {
+"id": "precum__ft0",
+"cat": "身体",
+"zh_gloss": "前液",
+"en_gloss": "pre-cum",
+"forms": {
+"en": [
+"pre cum"
+]
+},
+"target": {
+"zh": "前液",
+"en": "precum",
+"ja": "我慢汁",
+"vi": "dịch tiền xuất tinh",
+"th": "น้ำเงี่ยน",
+"ko": "쿠퍼액",
+"lo": "ນ້ຳກ່ອນຫຼັ່ງ",
+"hi": "प्रीकम",
+"ms": "air mazi",
+"ar": "المذي"
+}
+},
+{
 "id": "pussy_juice",
 "cat": "身体",
 "zh_gloss": "淫水、爱液",
@@ -36580,6 +36916,7 @@
 "pussy juices",
 "love juice",
 "love juices",
+"girl cum",
 "~juices",
 "~wetness",
 "~cream",
@@ -36702,29 +37039,6 @@
 {
 "id": "pussy_juice__ft2",
 "cat": "身体",
-"zh_gloss": "女生的高潮液",
-"en_gloss": "pussy juice / wetness",
-"forms": {
-"en": [
-"girl cum"
-]
-},
-"target": {
-"zh": "女生的高潮液",
-"en": "pussy juice",
-"ja": "愛液",
-"vi": "nước lồn",
-"th": "น้ำหี",
-"ko": "애액",
-"lo": "ນ້ຳຫີ",
-"hi": "चूत का पानी",
-"ms": "air pantat",
-"ar": "مية كسك"
-}
-},
-{
-"id": "pussy_juice__ft3",
-"cat": "身体",
 "zh_gloss": "阴道分泌液",
 "en_gloss": "pussy juice / wetness",
 "forms": {
@@ -36746,7 +37060,7 @@
 }
 },
 {
-"id": "pussy_juice__ft4",
+"id": "pussy_juice__ft3",
 "cat": "身体",
 "zh_gloss": "逼水",
 "en_gloss": "pussy juice / wetness",
@@ -38583,7 +38897,6 @@
 "en": [
 "~such a tease",
 "~you're a tease",
-"cock tease",
 "~tease",
 "~teasing",
 "~teased",
@@ -38687,6 +39000,7 @@
 "en_gloss": "tease",
 "forms": {
 "en": [
+"cock tease",
 "cocktease",
 "prick tease"
 ]
@@ -44536,8 +44850,6 @@
 "en": [
 "brothel",
 "brothels",
-"whorehouse",
-"whorehouses",
 "cathouse",
 "bordello",
 "knocking shop",
@@ -44624,6 +44936,30 @@
 },
 {
 "id": "brothel__ft0",
+"cat": "色情服务",
+"zh_gloss": "窑子",
+"en_gloss": "brothel",
+"forms": {
+"en": [
+"whorehouse",
+"whorehouses"
+]
+},
+"target": {
+"zh": "窑子",
+"en": "brothel",
+"ja": "売春宿",
+"vi": "nhà thổ",
+"th": "ซ่องโสเภณี",
+"ko": "성매매 업소",
+"lo": "ຊ່ອງໂສເພນີ",
+"hi": "कोठा",
+"ms": "rumah pelacuran",
+"ar": "بيت دعارة"
+}
+},
+{
+"id": "brothel__ft1",
 "cat": "色情服务",
 "zh_gloss": "青楼",
 "en_gloss": "brothel",
@@ -47657,7 +47993,6 @@
 "인조 성기"
 ],
 "lo": [
-"ຄວຍປອມ",
 "ອົງຄະຊາດທຽມ",
 "ດິລໂດ້"
 ],
@@ -47729,6 +48064,9 @@
 "forms": {
 "vi": [
 "cu giả"
+],
+"lo": [
+"ຄວຍປອມ"
 ]
 },
 "target": {
@@ -47926,7 +48264,6 @@
 "cốc tự sướng"
 ],
 "th": [
-"หีกระป๋อง",
 "จิ๋มกระป๋อง",
 "จิ๋มปลอม",
 "เฟลชไลท์"
@@ -47936,9 +48273,6 @@
 "남성용 자위기구",
 "플레시라이트",
 "~텐가"
-],
-"lo": [
-"ຫີປອມ"
 ],
 "hi": [
 "फ्लेशलाइट",
@@ -47968,7 +48302,6 @@
 "vi": "cốc thủ dâm",
 "th": "หีกระป๋อง",
 "ko": "오나홀",
-"lo": "ຫີປອມ",
 "hi": "फ्लेशलाइट",
 "ms": "fleshlight",
 "ar": "كس صناعي"
@@ -47991,7 +48324,6 @@
 "vi": "cốc thủ dâm",
 "th": "หีกระป๋อง",
 "ko": "오나홀",
-"lo": "ຫີປອມ",
 "hi": "फ्लेशलाइट",
 "ms": "fleshlight",
 "ar": "كس صناعي"
@@ -48007,9 +48339,11 @@
 "lồn giả"
 ],
 "th": [
+"หีกระป๋อง",
 "หีปลอม"
 ],
 "lo": [
+"ຫີປອມ",
 "ຫີກະປ໋ອງ",
 "ຈິ໋ມປອມ"
 ]
@@ -48021,7 +48355,6 @@
 "vi": "cốc thủ dâm",
 "th": "หีกระป๋อง",
 "ko": "오나홀",
-"lo": "ຫີປອມ",
 "hi": "फ्लेशलाइट",
 "ms": "fleshlight",
 "ar": "كس صناعي"
@@ -60859,12 +61192,32 @@
 {
 "id": "slut__ft2",
 "cat": "骂人",
-"zh_gloss": "滥交的女人",
+"zh_gloss": "乱搞的女人",
 "en_gloss": "slut",
 "forms": {
 "th": [
 "ผู้หญิงสำส่อน"
-],
+]
+},
+"target": {
+"zh": "乱搞的女人",
+"en": "slut",
+"ja": "ヤリマン",
+"vi": "con đĩ",
+"th": "อีดอกทอง",
+"ko": "걸레년",
+"lo": "ອີດອກທອງ",
+"hi": "छिनाल",
+"ms": "sundal",
+"ar": "شرموطة"
+}
+},
+{
+"id": "slut__ft3",
+"cat": "骂人",
+"zh_gloss": "滥交的女人",
+"en_gloss": "slut",
+"forms": {
 "lo": [
 "ແມ່ຍິງສຳສ່ອນ"
 ]
@@ -61421,15 +61774,23 @@
 {
 "id": "motherfucker__ft0",
 "cat": "骂人",
-"zh_gloss": "狗娘养的",
+"zh_gloss": "操你妈的",
 "en_gloss": "motherfucker",
 "forms": {
 "en": [
-"motherfucker"
+"motherfucker",
+"motherfuckers",
+"mother fucker"
+],
+"ja": [
+"マザーファッカー"
+],
+"th": [
+"ไอ้เย็ดแม่"
 ]
 },
 "target": {
-"zh": "狗娘养的",
+"zh": "操你妈的",
 "en": "motherfucker",
 "vi": "địt mẹ mày",
 "th": "เย็ดแม่มึง",
@@ -61442,32 +61803,6 @@
 },
 {
 "id": "motherfucker__ft1",
-"cat": "骂人",
-"zh_gloss": "狗日的",
-"en_gloss": "motherfucker",
-"forms": {
-"en": [
-"motherfuckers",
-"mother fucker",
-"mofo",
-"mothafucka",
-"muthafucka"
-]
-},
-"target": {
-"zh": "狗日的",
-"en": "motherfucker",
-"vi": "địt mẹ mày",
-"th": "เย็ดแม่มึง",
-"ko": "니애미",
-"lo": "ເຍັດແມ່ມຶງ",
-"hi": "मादरचोद",
-"ms": "pukimak",
-"ar": "كس امك"
-}
-},
-{
-"id": "motherfucker__ft2",
 "cat": "骂人",
 "zh_gloss": "他妈的",
 "en_gloss": "motherfucker",
@@ -61492,20 +61827,19 @@
 }
 },
 {
-"id": "motherfucker__ft3",
+"id": "motherfucker__ft2",
 "cat": "骂人",
-"zh_gloss": "操你妈的",
+"zh_gloss": "狗日的",
 "en_gloss": "motherfucker",
 "forms": {
-"ja": [
-"マザーファッカー"
-],
-"th": [
-"ไอ้เย็ดแม่"
+"en": [
+"mofo",
+"mothafucka",
+"muthafucka"
 ]
 },
 "target": {
-"zh": "操你妈的",
+"zh": "狗日的",
 "en": "motherfucker",
 "vi": "địt mẹ mày",
 "th": "เย็ดแม่มึง",
@@ -61517,7 +61851,7 @@
 }
 },
 {
-"id": "motherfucker__ft4",
+"id": "motherfucker__ft3",
 "cat": "骂人",
 "zh_gloss": "操",
 "en_gloss": "motherfucker",
@@ -61543,7 +61877,7 @@
 }
 },
 {
-"id": "motherfucker__ft5",
+"id": "motherfucker__ft4",
 "cat": "骂人",
 "zh_gloss": "操你祖宗",
 "en_gloss": "motherfucker",
@@ -61565,9 +61899,9 @@
 }
 },
 {
-"id": "motherfucker__ft6",
+"id": "motherfucker__ft5",
 "cat": "骂人",
-"zh_gloss": "妈的",
+"zh_gloss": "草泥马",
 "en_gloss": "motherfucker",
 "forms": {
 "vi": [
@@ -61575,7 +61909,7 @@
 ]
 },
 "target": {
-"zh": "妈的",
+"zh": "草泥马",
 "en": "motherfucker",
 "vi": "địt mẹ mày",
 "th": "เย็ดแม่มึง",
@@ -61587,7 +61921,7 @@
 }
 },
 {
-"id": "motherfucker__ft7",
+"id": "motherfucker__ft6",
 "cat": "骂人",
 "zh_gloss": "你妈死了",
 "en_gloss": "motherfucker",
@@ -61609,7 +61943,7 @@
 }
 },
 {
-"id": "motherfucker__ft8",
+"id": "motherfucker__ft7",
 "cat": "骂人",
 "zh_gloss": "你爸死了",
 "en_gloss": "motherfucker",
@@ -61631,7 +61965,7 @@
 }
 },
 {
-"id": "motherfucker__ft9",
+"id": "motherfucker__ft8",
 "cat": "骂人",
 "zh_gloss": "骗你我妈是鸡",
 "en_gloss": "motherfucker",
@@ -61769,6 +62103,7 @@
 "좆이나 까",
 "좆이나 먹어",
 "엿 먹어라",
+"엿먹어라",
 "뻑큐",
 "퍽큐",
 "~엿 먹어",
@@ -61999,18 +62334,15 @@
 {
 "id": "fuck_you__ft7",
 "cat": "骂人",
-"zh_gloss": "去死吧",
+"zh_gloss": "操，滚",
 "en_gloss": "fuck you",
 "forms": {
 "ko": [
-"엿먹어라"
-],
-"lo": [
-"ໄປຕາຍໄປ"
+"씨발 꺼져"
 ]
 },
 "target": {
-"zh": "去死吧",
+"zh": "操，滚",
 "en": "fuck you",
 "ja": "くたばれ",
 "vi": "cút mẹ mày đi",
@@ -62025,15 +62357,15 @@
 {
 "id": "fuck_you__ft8",
 "cat": "骂人",
-"zh_gloss": "操，滚",
+"zh_gloss": "去死吧",
 "en_gloss": "fuck you",
 "forms": {
-"ko": [
-"씨발 꺼져"
+"lo": [
+"ໄປຕາຍໄປ"
 ]
 },
 "target": {
-"zh": "操，滚",
+"zh": "去死吧",
 "en": "fuck you",
 "ja": "くたばれ",
 "vi": "cút mẹ mày đi",
@@ -62117,7 +62449,6 @@
 "개새끼",
 "개색끼",
 "씹새끼",
-"씨발새끼",
 "~개새"
 ],
 "lo": [
@@ -62241,6 +62572,29 @@
 },
 "target": {
 "zh": "婊子养的",
+"en": "son of a bitch",
+"ja": "クソったれ",
+"vi": "đồ chó đẻ",
+"th": "ไอ้ลูกหมา",
+"ko": "개새끼",
+"lo": "ບັກລູກໝາ",
+"hi": "कुत्ते की औलाद",
+"ms": "anak sundal",
+"ar": "ابن الكلب"
+}
+},
+{
+"id": "son_of_bitch__ft3",
+"cat": "骂人",
+"zh_gloss": "操你妈的狗东西",
+"en_gloss": "son of a bitch",
+"forms": {
+"ko": [
+"씨발새끼"
+]
+},
+"target": {
+"zh": "操你妈的狗东西",
 "en": "son of a bitch",
 "ja": "クソったれ",
 "vi": "đồ chó đẻ",
@@ -62455,7 +62809,6 @@
 "dumbfuck",
 "dumb fuck",
 "dumbass",
-"dumb-ass",
 "fucktard",
 "~idiot",
 "~moron"
@@ -62497,6 +62850,7 @@
 ],
 "lo": [
 "ບັກຄວາຍ",
+"ອີຄວາຍ",
 "~ບັກໂງ່"
 ],
 "hi": [
@@ -62548,6 +62902,29 @@
 {
 "id": "fucking_idiot__ft0",
 "cat": "骂人",
+"zh_gloss": "蠢蛋",
+"en_gloss": "fucking idiot",
+"forms": {
+"en": [
+"dumb-ass"
+]
+},
+"target": {
+"zh": "蠢蛋",
+"en": "fucking idiot",
+"ja": "クソバカ",
+"vi": "đồ óc chó",
+"th": "ไอ้ควาย",
+"ko": "병신",
+"lo": "ບັກຄວາຍ",
+"hi": "चूतिया",
+"ms": "bodoh sial",
+"ar": "منيوك"
+}
+},
+{
+"id": "fucking_idiot__ft1",
+"cat": "骂人",
 "zh_gloss": "蠢逼",
 "en_gloss": "fucking idiot",
 "forms": {
@@ -62570,9 +62947,9 @@
 }
 },
 {
-"id": "fucking_idiot__ft1",
+"id": "fucking_idiot__ft2",
 "cat": "骂人",
-"zh_gloss": "大傻瓜",
+"zh_gloss": "大傻逼",
 "en_gloss": "fucking idiot",
 "forms": {
 "ja": [
@@ -62580,30 +62957,7 @@
 ]
 },
 "target": {
-"zh": "大傻瓜",
-"en": "fucking idiot",
-"ja": "クソバカ",
-"vi": "đồ óc chó",
-"th": "ไอ้ควาย",
-"ko": "병신",
-"lo": "ບັກຄວາຍ",
-"hi": "चूतिया",
-"ms": "bodoh sial",
-"ar": "منيوك"
-}
-},
-{
-"id": "fucking_idiot__ft2",
-"cat": "骂人",
-"zh_gloss": "笨蛋",
-"en_gloss": "fucking idiot",
-"forms": {
-"ja": [
-"バカタレ"
-]
-},
-"target": {
-"zh": "笨蛋",
+"zh": "大傻逼",
 "en": "fucking idiot",
 "ja": "クソバカ",
 "vi": "đồ óc chó",
@@ -62617,6 +62971,32 @@
 },
 {
 "id": "fucking_idiot__ft3",
+"cat": "骂人",
+"zh_gloss": "蠢货",
+"en_gloss": "fucking idiot",
+"forms": {
+"ja": [
+"バカタレ"
+],
+"lo": [
+"ບັກງ່າວ"
+]
+},
+"target": {
+"zh": "蠢货",
+"en": "fucking idiot",
+"ja": "クソバカ",
+"vi": "đồ óc chó",
+"th": "ไอ้ควาย",
+"ko": "병신",
+"lo": "ບັກຄວາຍ",
+"hi": "चूतिया",
+"ms": "bodoh sial",
+"ar": "منيوك"
+}
+},
+{
+"id": "fucking_idiot__ft4",
 "cat": "骂人",
 "zh_gloss": "蠢得跟狗一样",
 "en_gloss": "fucking idiot",
@@ -62640,7 +63020,7 @@
 }
 },
 {
-"id": "fucking_idiot__ft4",
+"id": "fucking_idiot__ft5",
 "cat": "骂人",
 "zh_gloss": "傻逼透了",
 "en_gloss": "fucking idiot",
@@ -62664,7 +63044,7 @@
 }
 },
 {
-"id": "fucking_idiot__ft5",
+"id": "fucking_idiot__ft6",
 "cat": "骂人",
 "zh_gloss": "蠢得像猪",
 "en_gloss": "fucking idiot",
@@ -62687,7 +63067,7 @@
 }
 },
 {
-"id": "fucking_idiot__ft6",
+"id": "fucking_idiot__ft7",
 "cat": "骂人",
 "zh_gloss": "真他妈蠢",
 "en_gloss": "fucking idiot",
@@ -62710,7 +63090,7 @@
 }
 },
 {
-"id": "fucking_idiot__ft7",
+"id": "fucking_idiot__ft8",
 "cat": "骂人",
 "zh_gloss": "弱智",
 "en_gloss": "fucking idiot",
@@ -62721,30 +63101,6 @@
 },
 "target": {
 "zh": "弱智",
-"en": "fucking idiot",
-"ja": "クソバカ",
-"vi": "đồ óc chó",
-"th": "ไอ้ควาย",
-"ko": "병신",
-"lo": "ບັກຄວາຍ",
-"hi": "चूतिया",
-"ms": "bodoh sial",
-"ar": "منيوك"
-}
-},
-{
-"id": "fucking_idiot__ft8",
-"cat": "骂人",
-"zh_gloss": "蠢货",
-"en_gloss": "fucking idiot",
-"forms": {
-"lo": [
-"ອີຄວາຍ",
-"ບັກງ່າວ"
-]
-},
-"target": {
-"zh": "蠢货",
 "en": "fucking idiot",
 "ja": "クソバカ",
 "vi": "đồ óc chó",
@@ -63130,7 +63486,6 @@
 "~咸湿"
 ],
 "en": [
-"horny bastard",
 "horndog",
 "horn dog",
 "horndogs",
@@ -63224,6 +63579,29 @@
 {
 "id": "horny_bastard__ft0",
 "cat": "骂人",
+"zh_gloss": "死色鬼",
+"en_gloss": "horny bastard / lech",
+"forms": {
+"en": [
+"horny bastard"
+]
+},
+"target": {
+"zh": "死色鬼",
+"en": "horny bastard",
+"ja": "スケベ",
+"vi": "dê xồm",
+"th": "ไอ้หื่น",
+"ko": "색마",
+"lo": "ບັກບ້າກາມ",
+"hi": "ठरकी",
+"ms": "jantan miang",
+"ar": "زير نساء"
+}
+},
+{
+"id": "horny_bastard__ft1",
+"cat": "骂人",
 "zh_gloss": "色批",
 "en_gloss": "horny bastard / lech",
 "forms": {
@@ -63245,7 +63623,7 @@
 }
 },
 {
-"id": "horny_bastard__ft1",
+"id": "horny_bastard__ft2",
 "cat": "骂人",
 "zh_gloss": "好色的",
 "en_gloss": "horny bastard / lech",
@@ -63268,7 +63646,7 @@
 }
 },
 {
-"id": "horny_bastard__ft2",
+"id": "horny_bastard__ft3",
 "cat": "骂人",
 "zh_gloss": "色情狂",
 "en_gloss": "horny bastard / lech",
@@ -63294,7 +63672,7 @@
 }
 },
 {
-"id": "horny_bastard__ft3",
+"id": "horny_bastard__ft4",
 "cat": "骂人",
 "zh_gloss": "爱追女人的",
 "en_gloss": "horny bastard / lech",
@@ -63317,7 +63695,7 @@
 }
 },
 {
-"id": "horny_bastard__ft4",
+"id": "horny_bastard__ft5",
 "cat": "骂人",
 "zh_gloss": "色大叔",
 "en_gloss": "horny bastard / lech",
@@ -63342,7 +63720,7 @@
 }
 },
 {
-"id": "horny_bastard__ft5",
+"id": "horny_bastard__ft6",
 "cat": "骂人",
 "zh_gloss": "色老头",
 "en_gloss": "horny bastard / lech",
@@ -63366,7 +63744,7 @@
 }
 },
 {
-"id": "horny_bastard__ft6",
+"id": "horny_bastard__ft7",
 "cat": "骂人",
 "zh_gloss": "好色",
 "en_gloss": "horny bastard / lech",
@@ -63398,7 +63776,7 @@
 }
 },
 {
-"id": "horny_bastard__ft7",
+"id": "horny_bastard__ft8",
 "cat": "骂人",
 "zh_gloss": "老色鬼",
 "en_gloss": "horny bastard / lech",
@@ -63424,7 +63802,7 @@
 }
 },
 {
-"id": "horny_bastard__ft8",
+"id": "horny_bastard__ft9",
 "cat": "骂人",
 "zh_gloss": "老不正经",
 "en_gloss": "horny bastard / lech",
@@ -63447,7 +63825,7 @@
 }
 },
 {
-"id": "horny_bastard__ft9",
+"id": "horny_bastard__ft10",
 "cat": "骂人",
 "zh_gloss": "好色之徒",
 "en_gloss": "horny bastard / lech",
@@ -63780,12 +64158,9 @@
 "~what the fuck"
 ],
 "en": [
-"what the fuck",
 "WTF",
 "holy shit",
-"holy fuck",
 "oh shit",
-"oh fuck",
 "OMFG",
 "~the fuck",
 "~what the hell",
@@ -63804,11 +64179,10 @@
 "~ヤバい"
 ],
 "vi": [
-"vãi lồn",
-"vãi cả lồn",
 "vãi đái",
 "vãi cứt",
 "vãi chưởng",
+"vãi nồi",
 "đệch",
 "đệt",
 "đù má",
@@ -63824,11 +64198,8 @@
 "th": [
 "เหี้ยไรวะ",
 "เหี้ยไร",
-"ควยไร",
 "ชิบหาย",
 "ฉิบหาย",
-"เย็ดเข้",
-"เย็ดเป็ด",
 "ตายห่า",
 "~เหี้ย",
 "~เชี่ย",
@@ -63836,10 +64207,6 @@
 "~ห่า"
 ],
 "ko": [
-"씨발",
-"와 씨발",
-"뭐야 씨발",
-"아 씨발",
 "아 시발",
 "와 시발",
 "시발 뭐야",
@@ -63913,6 +64280,70 @@
 {
 "id": "wtf__ft0",
 "cat": "骂人",
+"zh_gloss": "我操",
+"en_gloss": "what the fuck / holy shit",
+"forms": {
+"en": [
+"what the fuck",
+"holy fuck"
+],
+"vi": [
+"vãi lồn",
+"vãi cả lồn"
+],
+"th": [
+"เย็ดเข้",
+"เย็ดเป็ด"
+],
+"ko": [
+"와 씨발"
+]
+},
+"target": {
+"zh": "我操",
+"en": "what the fuck",
+"ja": "なんじゃこりゃ",
+"vi": "vãi lồn",
+"th": "เหี้ยไรวะ",
+"ko": "씨발",
+"lo": "ຫ່າເອີ້ຍ",
+"hi": "ये क्या चूतियापा है",
+"ms": "apa kejadah",
+"ar": "تبا"
+}
+},
+{
+"id": "wtf__ft1",
+"cat": "骂人",
+"zh_gloss": "操",
+"en_gloss": "what the fuck / holy shit",
+"forms": {
+"en": [
+"oh fuck"
+],
+"ko": [
+"씨발",
+"아 씨발",
+"씨팔",
+"씨바"
+]
+},
+"target": {
+"zh": "操",
+"en": "what the fuck",
+"ja": "なんじゃこりゃ",
+"vi": "vãi lồn",
+"th": "เหี้ยไรวะ",
+"ko": "씨발",
+"lo": "ຫ່າເອີ້ຍ",
+"hi": "ये क्या चूतियापा है",
+"ms": "apa kejadah",
+"ar": "تبا"
+}
+},
+{
+"id": "wtf__ft2",
+"cat": "骂人",
 "zh_gloss": "这他妈什么鬼",
 "en_gloss": "what the fuck / holy shit",
 "forms": {
@@ -63934,7 +64365,7 @@
 }
 },
 {
-"id": "wtf__ft1",
+"id": "wtf__ft3",
 "cat": "骂人",
 "zh_gloss": "妈的",
 "en_gloss": "what the fuck / holy shit",
@@ -63961,30 +64392,7 @@
 }
 },
 {
-"id": "wtf__ft2",
-"cat": "骂人",
-"zh_gloss": "我靠",
-"en_gloss": "what the fuck / holy shit",
-"forms": {
-"vi": [
-"vãi nồi"
-]
-},
-"target": {
-"zh": "我靠",
-"en": "what the fuck",
-"ja": "なんじゃこりゃ",
-"vi": "vãi lồn",
-"th": "เหี้ยไรวะ",
-"ko": "씨발",
-"lo": "ຫ່າເອີ້ຍ",
-"hi": "ये क्या चूतियापा है",
-"ms": "apa kejadah",
-"ar": "تبا"
-}
-},
-{
-"id": "wtf__ft3",
+"id": "wtf__ft4",
 "cat": "骂人",
 "zh_gloss": "什么鬼",
 "en_gloss": "what the fuck / holy shit",
@@ -64007,13 +64415,16 @@
 }
 },
 {
-"id": "wtf__ft4",
+"id": "wtf__ft5",
 "cat": "骂人",
 "zh_gloss": "什么鸡巴玩意",
 "en_gloss": "what the fuck / holy shit",
 "forms": {
 "vi": [
 "cái lồn gì"
+],
+"th": [
+"ควยไร"
 ]
 },
 "target": {
@@ -64030,18 +64441,17 @@
 }
 },
 {
-"id": "wtf__ft5",
+"id": "wtf__ft6",
 "cat": "骂人",
-"zh_gloss": "操",
+"zh_gloss": "什么鬼，操",
 "en_gloss": "what the fuck / holy shit",
 "forms": {
 "ko": [
-"씨팔",
-"씨바"
+"뭐야 씨발"
 ]
 },
 "target": {
-"zh": "操",
+"zh": "什么鬼，操",
 "en": "what the fuck",
 "ja": "なんじゃこりゃ",
 "vi": "vãi lồn",
@@ -70419,7 +70829,6 @@
 ],
 "en": [
 "cum together",
-"cum with me",
 "@come together"
 ],
 "ar": [
@@ -70469,6 +70878,29 @@
 "target": {
 "ja": "一緒にイこう",
 "zh": "一起高潮",
+"en": "cum with me",
+"ko": "같이 가자",
+"vi": "cùng ra nhé",
+"th": "เสร็จพร้อมกัน",
+"ar": "نجيبهم مع بعض",
+"hi": "एक साथ झड़ते हैं",
+"lo": "ແຕກພ້ອມກັນ",
+"ms": "pancut sama-sama"
+}
+},
+{
+"id": "ja_cum_together__ft0",
+"cat": "反应",
+"zh_gloss": "跟我一起去",
+"en_gloss": "cum together",
+"forms": {
+"en": [
+"cum with me"
+]
+},
+"target": {
+"ja": "一緒にイこう",
+"zh": "跟我一起去",
 "en": "cum with me",
 "ko": "같이 가자",
 "vi": "cùng ra nhé",
@@ -74394,15 +74826,11 @@
 "kau sundal"
 ],
 "th": [
-"อีร่านน้อย",
-"อีดอกทองน้อย",
 "@อีแรดน้อย",
-"อีดอกทองนอย",
 "@อีแรดนอย"
 ],
 "vi": [
 "con đĩ dâm",
-"con đĩ nhỏ",
 "đĩ dâm"
 ]
 },
@@ -74427,14 +74855,6 @@
 "forms": {
 "en": [
 "dirty slut"
-],
-"ko": [
-"걸레년아"
-],
-"vi": [
-"con đĩ dâm này",
-"đồ đĩ dâm",
-"con đĩ dâm đãng"
 ]
 },
 "target": {
@@ -74549,16 +74969,7 @@
 "en_gloss": "little slut (address)",
 "forms": {
 "ja": [
-"この淫乱",
-"淫乱め"
-],
-"th": [
-"อีร่านเอ๊ย"
-],
-"vi": [
-"con đĩ này",
-"đồ đĩ này",
-"con dâm này"
+"この淫乱"
 ]
 },
 "target": {
@@ -74600,6 +75011,40 @@
 {
 "id": "addr_little_slut__ft7",
 "cat": "称呼",
+"zh_gloss": "小骚逼",
+"en_gloss": "little slut (address)",
+"forms": {
+"ja": [
+"淫乱め"
+],
+"ko": [
+"음탕한 년아"
+],
+"th": [
+"อีร่านน้อย",
+"อีดอกทองน้อย",
+"อีดอกทองนอย"
+],
+"vi": [
+"con đĩ nhỏ"
+]
+},
+"target": {
+"zh": "小骚逼",
+"en": "little slut",
+"ja": "淫乱",
+"ko": "걸레년",
+"th": "อีร่าน",
+"vi": "con đĩ dâm",
+"ar": "شرموطة صغيرة",
+"hi": "मेरी छिनाल",
+"lo": "ອີແຮດນ້ອຍ",
+"ms": "sundal kecik"
+}
+},
+{
+"id": "addr_little_slut__ft8",
+"cat": "称呼",
 "zh_gloss": "你这婊子",
 "en_gloss": "little slut (address)",
 "forms": {
@@ -74624,7 +75069,7 @@
 }
 },
 {
-"id": "addr_little_slut__ft8",
+"id": "addr_little_slut__ft9",
 "cat": "称呼",
 "zh_gloss": "骚母狗",
 "en_gloss": "little slut (address)",
@@ -74647,40 +75092,18 @@
 }
 },
 {
-"id": "addr_little_slut__ft9",
-"cat": "称呼",
-"zh_gloss": "你这个骚货",
-"en_gloss": "little slut (address)",
-"forms": {
-"ko": [
-"이 걸레년아"
-]
-},
-"target": {
-"zh": "你这个骚货",
-"en": "little slut",
-"ja": "淫乱",
-"ko": "걸레년",
-"th": "อีร่าน",
-"vi": "con đĩ dâm",
-"ar": "شرموطة صغيرة",
-"hi": "मेरी छिनाल",
-"lo": "ອີແຮດນ້ອຍ",
-"ms": "sundal kecik"
-}
-},
-{
 "id": "addr_little_slut__ft10",
 "cat": "称呼",
-"zh_gloss": "你这个烂货",
+"zh_gloss": "你这个烂逼",
 "en_gloss": "little slut (address)",
 "forms": {
 "ko": [
+"이 걸레년아",
 "이 걸레 같은 년"
 ]
 },
 "target": {
-"zh": "你这个烂货",
+"zh": "你这个烂逼",
 "en": "little slut",
 "ja": "淫乱",
 "ko": "걸레년",
@@ -74695,15 +75118,16 @@
 {
 "id": "addr_little_slut__ft11",
 "cat": "称呼",
-"zh_gloss": "烂货",
+"zh_gloss": "烂逼",
 "en_gloss": "little slut (address)",
 "forms": {
 "ko": [
+"걸레년아",
 "걸레 같은 년아"
 ]
 },
 "target": {
-"zh": "烂货",
+"zh": "烂逼",
 "en": "little slut",
 "ja": "淫乱",
 "ko": "걸레년",
@@ -74718,15 +75142,16 @@
 {
 "id": "addr_little_slut__ft12",
 "cat": "称呼",
-"zh_gloss": "你这个淫荡的贱货",
+"zh_gloss": "你这个小骚逼",
 "en_gloss": "little slut (address)",
 "forms": {
 "ko": [
-"이 음탕한 년"
+"이 음탕한 년",
+"이 색녀"
 ]
 },
 "target": {
-"zh": "你这个淫荡的贱货",
+"zh": "你这个小骚逼",
 "en": "little slut",
 "ja": "淫乱",
 "ko": "걸레년",
@@ -74741,15 +75166,19 @@
 {
 "id": "addr_little_slut__ft13",
 "cat": "称呼",
-"zh_gloss": "淫荡的贱货",
+"zh_gloss": "你这骚逼",
 "en_gloss": "little slut (address)",
 "forms": {
-"ko": [
-"음탕한 년아"
+"th": [
+"อีร่านเอ๊ย"
+],
+"vi": [
+"con đĩ này",
+"đồ đĩ này"
 ]
 },
 "target": {
-"zh": "淫荡的贱货",
+"zh": "你这骚逼",
 "en": "little slut",
 "ja": "淫乱",
 "ko": "걸레년",
@@ -74764,15 +75193,15 @@
 {
 "id": "addr_little_slut__ft14",
 "cat": "称呼",
-"zh_gloss": "你这个色女",
+"zh_gloss": "骚逼",
 "en_gloss": "little slut (address)",
 "forms": {
-"ko": [
-"이 색녀"
+"th": [
+"อีหีร่าน"
 ]
 },
 "target": {
-"zh": "你这个色女",
+"zh": "骚逼",
 "en": "little slut",
 "ja": "淫乱",
 "ko": "걸레년",
@@ -74787,15 +75216,62 @@
 {
 "id": "addr_little_slut__ft15",
 "cat": "称呼",
-"zh_gloss": "骚逼",
+"zh_gloss": "你这淫荡的骚逼",
 "en_gloss": "little slut (address)",
 "forms": {
-"th": [
-"อีหีร่าน"
+"vi": [
+"con đĩ dâm này"
 ]
 },
 "target": {
-"zh": "骚逼",
+"zh": "你这淫荡的骚逼",
+"en": "little slut",
+"ja": "淫乱",
+"ko": "걸레년",
+"th": "อีร่าน",
+"vi": "con đĩ dâm",
+"ar": "شرموطة صغيرة",
+"hi": "मेरी छिनाल",
+"lo": "ອີແຮດນ້ອຍ",
+"ms": "sundal kecik"
+}
+},
+{
+"id": "addr_little_slut__ft16",
+"cat": "称呼",
+"zh_gloss": "淫荡的骚逼",
+"en_gloss": "little slut (address)",
+"forms": {
+"vi": [
+"đồ đĩ dâm",
+"con đĩ dâm đãng"
+]
+},
+"target": {
+"zh": "淫荡的骚逼",
+"en": "little slut",
+"ja": "淫乱",
+"ko": "걸레년",
+"th": "อีร่าน",
+"vi": "con đĩ dâm",
+"ar": "شرموطة صغيرة",
+"hi": "मेरी छिनाल",
+"lo": "ອີແຮດນ້ອຍ",
+"ms": "sundal kecik"
+}
+},
+{
+"id": "addr_little_slut__ft17",
+"cat": "称呼",
+"zh_gloss": "你这小骚逼",
+"en_gloss": "little slut (address)",
+"forms": {
+"vi": [
+"con dâm này"
+]
+},
+"target": {
+"zh": "你这小骚逼",
 "en": "little slut",
 "ja": "淫乱",
 "ko": "걸레년",
@@ -75231,9 +75707,7 @@
 "चूतड़ ऊपर"
 ],
 "ja": [
-"ケツ上げろ",
 "ケツ上げて",
-"ケツあげろ",
 "尻上げろ",
 "お尻もっと上げて",
 "@お尻上げて",
@@ -75323,6 +75797,30 @@
 },
 {
 "id": "cmd_ass_up__ft0",
+"cat": "指令",
+"zh_gloss": "屁股给我撅起来",
+"en_gloss": "ass up",
+"forms": {
+"ja": [
+"ケツ上げろ",
+"ケツあげろ"
+]
+},
+"target": {
+"zh": "屁股给我撅起来",
+"en": "ass up",
+"ja": "お尻上げて",
+"ko": "엉덩이 들어",
+"th": "ยกตูดขึ้น",
+"vi": "chổng mông lên",
+"ar": "ارفعي طيزك",
+"hi": "गांड ऊपर करो",
+"lo": "ໂກ່ງກົ້ນຂຶ້ນ",
+"ms": "tonggeng bontot"
+}
+},
+{
+"id": "cmd_ass_up__ft1",
 "cat": "指令",
 "zh_gloss": "跪下把屁股撅起来",
 "en_gloss": "ass up",
@@ -76674,6 +77172,7 @@
 ],
 "ja": [
 "めちゃくちゃに犯してやる",
+"犯してやる",
 "犯しまくってやる",
 "壊れるまで突いてやる",
 "@ぶっ壊してやる"
@@ -76865,29 +77364,6 @@
 {
 "id": "dt_fuck_you_hard__ft6",
 "cat": "dirty talk",
-"zh_gloss": "我要操你",
-"en_gloss": "fuck you so hard",
-"forms": {
-"ja": [
-"犯してやる"
-]
-},
-"target": {
-"zh": "我要操你",
-"en": "fuck you so hard",
-"ja": "めちゃくちゃに犯してやる",
-"ko": "존나 박아줄게",
-"th": "เย็ดให้เละ",
-"vi": "địt chết em",
-"ar": "هنيكك جامد",
-"hi": "चोद चोद के",
-"lo": "ເຍັດໃຫ້ຕາຍ",
-"ms": "kongkek kau sampai lunyai"
-}
-},
-{
-"id": "dt_fuck_you_hard__ft7",
-"cat": "dirty talk",
 "zh_gloss": "捅进去",
 "en_gloss": "fuck you so hard",
 "forms": {
@@ -76909,7 +77385,7 @@
 }
 },
 {
-"id": "dt_fuck_you_hard__ft8",
+"id": "dt_fuck_you_hard__ft7",
 "cat": "dirty talk",
 "zh_gloss": "我来操你",
 "en_gloss": "fuck you so hard",
@@ -76933,7 +77409,7 @@
 }
 },
 {
-"id": "dt_fuck_you_hard__ft9",
+"id": "dt_fuck_you_hard__ft8",
 "cat": "dirty talk",
 "zh_gloss": "往死里干",
 "en_gloss": "fuck you so hard",
@@ -76957,7 +77433,7 @@
 }
 },
 {
-"id": "dt_fuck_you_hard__ft10",
+"id": "dt_fuck_you_hard__ft9",
 "cat": "dirty talk",
 "zh_gloss": "把你操烂",
 "en_gloss": "fuck you so hard",
@@ -76989,7 +77465,7 @@
 }
 },
 {
-"id": "dt_fuck_you_hard__ft11",
+"id": "dt_fuck_you_hard__ft10",
 "cat": "dirty talk",
 "zh_gloss": "操到你叫",
 "en_gloss": "fuck you so hard",
@@ -77013,7 +77489,7 @@
 }
 },
 {
-"id": "dt_fuck_you_hard__ft12",
+"id": "dt_fuck_you_hard__ft11",
 "cat": "dirty talk",
 "zh_gloss": "操到你走不了路",
 "en_gloss": "fuck you so hard",
@@ -77037,7 +77513,7 @@
 }
 },
 {
-"id": "dt_fuck_you_hard__ft13",
+"id": "dt_fuck_you_hard__ft12",
 "cat": "dirty talk",
 "zh_gloss": "把你逼操烂",
 "en_gloss": "fuck you so hard",
@@ -77061,7 +77537,7 @@
 }
 },
 {
-"id": "dt_fuck_you_hard__ft14",
+"id": "dt_fuck_you_hard__ft13",
 "cat": "dirty talk",
 "zh_gloss": "操烂你的逼",
 "en_gloss": "fuck you so hard",
@@ -77085,7 +77561,7 @@
 }
 },
 {
-"id": "dt_fuck_you_hard__ft15",
+"id": "dt_fuck_you_hard__ft14",
 "cat": "dirty talk",
 "zh_gloss": "操哭你",
 "en_gloss": "fuck you so hard",
@@ -77109,7 +77585,7 @@
 }
 },
 {
-"id": "dt_fuck_you_hard__ft16",
+"id": "dt_fuck_you_hard__ft15",
 "cat": "dirty talk",
 "zh_gloss": "操你到天亮",
 "en_gloss": "fuck you so hard",
@@ -77132,7 +77608,7 @@
 }
 },
 {
-"id": "dt_fuck_you_hard__ft17",
+"id": "dt_fuck_you_hard__ft16",
 "cat": "dirty talk",
 "zh_gloss": "把你逼操开花",
 "en_gloss": "fuck you so hard",
@@ -77197,12 +77673,10 @@
 "ja": [
 "めちゃくちゃに犯して",
 "もっと激しく突いて",
-"激しく突いて",
 "壊れるくらい突いて"
 ],
 "ko": [
-"세게 박아줘",
-"세게 박아 줘"
+"세게 박아줘"
 ],
 "lo": [
 "ເຍັດຂ້ອຍແຮງໆ",
@@ -77302,7 +77776,7 @@
 {
 "id": "dt_fuck_me_hard__ft2",
 "cat": "dirty talk",
-"zh_gloss": "把我操晕",
+"zh_gloss": "把我操傻",
 "en_gloss": "fuck me hard",
 "forms": {
 "en": [
@@ -77310,7 +77784,7 @@
 ]
 },
 "target": {
-"zh": "把我操晕",
+"zh": "把我操傻",
 "en": "fuck me harder",
 "ja": "もっと激しく突いて",
 "ko": "세게 박아줘",
@@ -77371,15 +77845,56 @@
 {
 "id": "dt_fuck_me_hard__ft5",
 "cat": "dirty talk",
+"zh_gloss": "干死我",
+"en_gloss": "fuck me hard",
+"forms": {
+"ja": [
+"激しく突いて"
+],
+"ko": [
+"세게 박아주세요",
+"더 세게 박아주세요",
+"더 세게 박아줘",
+"더 세게 박아 줘",
+"세게 박아 줘"
+],
+"th": [
+"เย็ดเค้าแรงๆ",
+"เย็ดหนูแรงๆ",
+"เย็ดกูแรงๆ",
+"เย็ดเค้าให้หนัก",
+"เย็ดเคาแรงๆ",
+"เย็ดเคาใหหนัก"
+],
+"vi": [
+"địt em mạnh lên",
+"địt em mạnh nữa",
+"đụ em mạnh vào",
+"đụ em mạnh lên",
+"địt em mạnh nữa đi"
+]
+},
+"target": {
+"zh": "干死我",
+"en": "fuck me harder",
+"ja": "もっと激しく突いて",
+"ko": "세게 박아줘",
+"th": "เย็ดแรงๆ",
+"vi": "địt em mạnh vào",
+"ar": "نيكني جامد",
+"hi": "ज़ोर से चोदो मुझे",
+"lo": "ເຍັດຂ້ອຍແຮງໆ",
+"ms": "kongkek aku kuat-kuat"
+}
+},
+{
+"id": "dt_fuck_me_hard__ft6",
+"cat": "dirty talk",
 "zh_gloss": "狠狠操我",
 "en_gloss": "fuck me hard",
 "forms": {
 "ja": [
 "激しく犯して"
-],
-"th": [
-"เย็ดเค้าให้หนัก",
-"เย็ดเคาใหหนัก"
 ]
 },
 "target": {
@@ -77396,53 +77911,7 @@
 }
 },
 {
-"id": "dt_fuck_me_hard__ft6",
-"cat": "dirty talk",
-"zh_gloss": "请用力操我",
-"en_gloss": "fuck me hard",
-"forms": {
-"ko": [
-"세게 박아주세요"
-]
-},
-"target": {
-"zh": "请用力操我",
-"en": "fuck me harder",
-"ja": "もっと激しく突いて",
-"ko": "세게 박아줘",
-"th": "เย็ดแรงๆ",
-"vi": "địt em mạnh vào",
-"ar": "نيكني جامد",
-"hi": "ज़ोर से चोदो मुझे",
-"lo": "ເຍັດຂ້ອຍແຮງໆ",
-"ms": "kongkek aku kuat-kuat"
-}
-},
-{
 "id": "dt_fuck_me_hard__ft7",
-"cat": "dirty talk",
-"zh_gloss": "请再用力操我",
-"en_gloss": "fuck me hard",
-"forms": {
-"ko": [
-"더 세게 박아주세요"
-]
-},
-"target": {
-"zh": "请再用力操我",
-"en": "fuck me harder",
-"ja": "もっと激しく突いて",
-"ko": "세게 박아줘",
-"th": "เย็ดแรงๆ",
-"vi": "địt em mạnh vào",
-"ar": "نيكني جامد",
-"hi": "ज़ोर से चोदो मुझे",
-"lo": "ເຍັດຂ້ອຍແຮງໆ",
-"ms": "kongkek aku kuat-kuat"
-}
-},
-{
-"id": "dt_fuck_me_hard__ft8",
 "cat": "dirty talk",
 "zh_gloss": "狠狠地操",
 "en_gloss": "fuck me hard",
@@ -77465,7 +77934,7 @@
 }
 },
 {
-"id": "dt_fuck_me_hard__ft9",
+"id": "dt_fuck_me_hard__ft8",
 "cat": "dirty talk",
 "zh_gloss": "发疯一样操我",
 "en_gloss": "fuck me hard",
@@ -77488,7 +77957,7 @@
 }
 },
 {
-"id": "dt_fuck_me_hard__ft10",
+"id": "dt_fuck_me_hard__ft9",
 "cat": "dirty talk",
 "zh_gloss": "把逼操烂",
 "en_gloss": "fuck me hard",
@@ -77511,33 +77980,9 @@
 }
 },
 {
-"id": "dt_fuck_me_hard__ft11",
+"id": "dt_fuck_me_hard__ft10",
 "cat": "dirty talk",
-"zh_gloss": "再用力干我",
-"en_gloss": "fuck me hard",
-"forms": {
-"ko": [
-"더 세게 박아줘",
-"더 세게 박아 줘"
-]
-},
-"target": {
-"zh": "再用力干我",
-"en": "fuck me harder",
-"ja": "もっと激しく突いて",
-"ko": "세게 박아줘",
-"th": "เย็ดแรงๆ",
-"vi": "địt em mạnh vào",
-"ar": "نيكني جامد",
-"hi": "ज़ोर से चोदो मुझे",
-"lo": "ເຍັດຂ້ອຍແຮງໆ",
-"ms": "kongkek aku kuat-kuat"
-}
-},
-{
-"id": "dt_fuck_me_hard__ft12",
-"cat": "dirty talk",
-"zh_gloss": "再用力点干",
+"zh_gloss": "往死里干",
 "en_gloss": "fuck me hard",
 "forms": {
 "ko": [
@@ -77545,7 +77990,7 @@
 ]
 },
 "target": {
-"zh": "再用力点干",
+"zh": "往死里干",
 "en": "fuck me harder",
 "ja": "もっと激しく突いて",
 "ko": "세게 박아줘",
@@ -77558,7 +78003,7 @@
 }
 },
 {
-"id": "dt_fuck_me_hard__ft13",
+"id": "dt_fuck_me_hard__ft11",
 "cat": "dirty talk",
 "zh_gloss": "操死我",
 "en_gloss": "fuck me hard",
@@ -77586,7 +78031,7 @@
 }
 },
 {
-"id": "dt_fuck_me_hard__ft14",
+"id": "dt_fuck_me_hard__ft12",
 "cat": "dirty talk",
 "zh_gloss": "再用力操",
 "en_gloss": "fuck me hard",
@@ -77609,42 +78054,9 @@
 }
 },
 {
-"id": "dt_fuck_me_hard__ft15",
+"id": "dt_fuck_me_hard__ft13",
 "cat": "dirty talk",
-"zh_gloss": "用力操我",
-"en_gloss": "fuck me hard",
-"forms": {
-"th": [
-"เย็ดเค้าแรงๆ",
-"เย็ดหนูแรงๆ",
-"เย็ดกูแรงๆ",
-"เย็ดเคาแรงๆ"
-],
-"vi": [
-"địt em mạnh lên",
-"địt em mạnh nữa",
-"đụ em mạnh vào",
-"đụ em mạnh lên",
-"địt em mạnh nữa đi"
-]
-},
-"target": {
-"zh": "用力操我",
-"en": "fuck me harder",
-"ja": "もっと激しく突いて",
-"ko": "세게 박아줘",
-"th": "เย็ดแรงๆ",
-"vi": "địt em mạnh vào",
-"ar": "نيكني جامد",
-"hi": "ज़ोर से चोदो मुझे",
-"lo": "ເຍັດຂ້ອຍແຮງໆ",
-"ms": "kongkek aku kuat-kuat"
-}
-},
-{
-"id": "dt_fuck_me_hard__ft16",
-"cat": "dirty talk",
-"zh_gloss": "操狠点",
+"zh_gloss": "往死里操",
 "en_gloss": "fuck me hard",
 "forms": {
 "th": [
@@ -77653,7 +78065,7 @@
 ]
 },
 "target": {
-"zh": "操狠点",
+"zh": "往死里操",
 "en": "fuck me harder",
 "ja": "もっと激しく突いて",
 "ko": "세게 박아줘",
@@ -77666,7 +78078,7 @@
 }
 },
 {
-"id": "dt_fuck_me_hard__ft17",
+"id": "dt_fuck_me_hard__ft14",
 "cat": "dirty talk",
 "zh_gloss": "把我逼操烂",
 "en_gloss": "fuck me hard",
@@ -77689,7 +78101,7 @@
 }
 },
 {
-"id": "dt_fuck_me_hard__ft18",
+"id": "dt_fuck_me_hard__ft15",
 "cat": "dirty talk",
 "zh_gloss": "操深点",
 "en_gloss": "fuck me hard",
@@ -78423,7 +78835,7 @@
 {
 "id": "dt_so_slutty__ft1",
 "cat": "dirty talk",
-"zh_gloss": "太色了",
+"zh_gloss": "太骚了",
 "en_gloss": "so slutty / such a slut",
 "forms": {
 "ja": [
@@ -78431,7 +78843,7 @@
 ]
 },
 "target": {
-"zh": "太色了",
+"zh": "太骚了",
 "en": "so slutty",
 "ja": "エロすぎ",
 "ko": "존나 음탕해",
@@ -80160,9 +80572,7 @@
 "@你是谁的"
 ],
 "en": [
-"@whose little",
-"@whose slut",
-"@whose bitch"
+"@whose little"
 ],
 "hi": [
 "@किसकी रंडी है",
@@ -80184,6 +80594,42 @@
 },
 "target": {
 "zh": "你是谁的",
+"en": "whose",
+"hi": "किसकी रंडी है",
+"lo": "ເປັນຂອງໃຜ",
+"ms": "hak siapa ni"
+}
+},
+{
+"id": "p_whose__ft0",
+"cat": "称呼",
+"zh_gloss": "你是谁的骚货",
+"en_gloss": "whose (little slut) are you",
+"forms": {
+"en": [
+"@whose slut"
+]
+},
+"target": {
+"zh": "你是谁的骚货",
+"en": "whose",
+"hi": "किसकी रंडी है",
+"lo": "ເປັນຂອງໃຜ",
+"ms": "hak siapa ni"
+}
+},
+{
+"id": "p_whose__ft1",
+"cat": "称呼",
+"zh_gloss": "你是谁的母狗",
+"en_gloss": "whose (little slut) are you",
+"forms": {
+"en": [
+"@whose bitch"
+]
+},
+"target": {
+"zh": "你是谁的母狗",
 "en": "whose",
 "hi": "किसकी रंडी है",
 "lo": "ເປັນຂອງໃຜ",
@@ -80338,8 +80784,7 @@
 "@好粗啊"
 ],
 "en": [
-"@so thick",
-"@so fucking thick"
+"@so thick"
 ],
 "hi": [
 "@कितना मोटा",
@@ -80363,6 +80808,24 @@
 },
 "target": {
 "zh": "好粗",
+"en": "so thick",
+"hi": "कितना मोटा",
+"lo": "ໃຫຍ່ຫຼາຍ",
+"ms": "besarnya"
+}
+},
+{
+"id": "p_thick__ft0",
+"cat": "反应",
+"zh_gloss": "好他妈粗",
+"en_gloss": "so thick",
+"forms": {
+"en": [
+"@so fucking thick"
+]
+},
+"target": {
+"zh": "好他妈粗",
 "en": "so thick",
 "hi": "कितना मोटा",
 "lo": "ໃຫຍ່ຫຼາຍ",
@@ -80538,8 +81001,7 @@
 ],
 "en": [
 "@i'm so close",
-"@so close",
-"@so fucking close"
+"@so close"
 ],
 "ar": [
 "@قربت",
@@ -80568,6 +81030,25 @@
 },
 "target": {
 "zh": "快到了",
+"en": "so close",
+"ar": "قربت",
+"hi": "बस थोड़ा और",
+"lo": "ໃກ້ແລ້ວຢ່າຢຸດ",
+"ms": "dah dekat"
+}
+},
+{
+"id": "p_so_close__ft0",
+"cat": "反应",
+"zh_gloss": "他妈快到了",
+"en_gloss": "I'm so close",
+"forms": {
+"en": [
+"@so fucking close"
+]
+},
+"target": {
+"zh": "他妈快到了",
 "en": "so close",
 "ar": "قربت",
 "hi": "बस थोड़ा और",

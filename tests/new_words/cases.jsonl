@@ -21810,9 +21810,9 @@
 {"id": "en-a2-boysober-0-zh", "entry": "en-a2-boysober", "src_lang": "en", "tgt_lang": "zh", "src": "I'm going boysober for the whole year.", "ref": "我今年一整年都戒男人。", "want": ["戒男人", "暂时不约会不上床"], "adult": true}
 {"id": "en-a2-boysober-1-zh", "entry": "en-a2-boysober", "src_lang": "en", "tgt_lang": "zh", "src": "Being boy sober has been so good for my mental health.", "ref": "戒男人这段时间我心态好多了。", "want": ["戒男人", "暂时不约会不上床"], "adult": true}
 {"id": "en-a2-boysober-2-zh", "entry": "en-a2-boysober", "src_lang": "en", "tgt_lang": "zh", "src": "She broke her boysober streak with her ex, of course.", "ref": "她戒男人破功了，果然是跟前任。", "want": ["戒男人", "暂时不约会不上床"], "adult": true}
-{"id": "en-a2-hoe-era-0-zh", "entry": "en-a2-hoe-era", "src_lang": "en", "tgt_lang": "zh", "src": "I'm entering my hoe era after this breakup.", "ref": "分手后我要进入放飞乱约的阶段了。", "want": ["放飞乱约的阶段", "浪的时期", "海王时期"], "adult": true}
-{"id": "en-a2-hoe-era-1-zh", "entry": "en-a2-hoe-era", "src_lang": "en", "tgt_lang": "zh", "src": "Her hoe era lasted like three weeks, lol.", "ref": "她的放飞期大概只撑了三周，哈哈。", "want": ["放飞乱约的阶段", "浪的时期", "海王时期"], "adult": true}
-{"id": "en-a2-hoe-era-2-zh", "entry": "en-a2-hoe-era", "src_lang": "en", "tgt_lang": "zh", "src": "He's out of his hoe era and wants something serious now.", "ref": "他浪够了，现在想认真谈。", "want": ["放飞乱约的阶段", "浪的时期", "海王时期"], "adult": true}
+{"id": "en-a2-hoe-era-0-zh", "entry": "en-a2-hoe-era-f1", "src_lang": "en", "tgt_lang": "zh", "src": "I'm entering my hoe era after this breakup.", "ref": "分手后我要进入放飞乱约的阶段了。", "want": ["骚浪期", "到处约炮的阶段"], "adult": true}
+{"id": "en-a2-hoe-era-1-zh", "entry": "en-a2-hoe-era-f1", "src_lang": "en", "tgt_lang": "zh", "src": "Her hoe era lasted like three weeks, lol.", "ref": "她的放飞期大概只撑了三周，哈哈。", "want": ["骚浪期", "到处约炮的阶段"], "adult": true}
+{"id": "en-a2-hoe-era-2-zh", "entry": "en-a2-hoe-era-f1", "src_lang": "en", "tgt_lang": "zh", "src": "He's out of his hoe era and wants something serious now.", "ref": "他浪够了，现在想认真谈。", "want": ["骚浪期", "到处约炮的阶段"], "adult": true}
 {"id": "en-a2-negging-0-zh", "entry": "en-a2-negging", "src_lang": "en", "tgt_lang": "zh", "src": "He said I'd be pretty if I smiled more. That's negging.", "ref": "他说我多笑笑会更好看，这是在打压式撩我。", "want": ["打压式撩妹", "贬低式搭讪", "PUA"], "adult": true}
 {"id": "en-a2-negging-1-zh", "entry": "en-a2-negging", "src_lang": "en", "tgt_lang": "zh", "src": "Negging doesn't work on anyone over twenty-five.", "ref": "打压式撩妹对二十五岁以上的人根本没用。", "want": ["打压式撩妹", "贬低式搭讪", "PUA"], "adult": true}
 {"id": "en-a2-negging-2-zh", "entry": "en-a2-negging", "src_lang": "en", "tgt_lang": "zh", "src": "Did he just neg me? Wow.", "ref": "他刚刚是在贬低我来撩我？真行。", "want": ["打压式撩妹", "贬低式搭讪", "PUA"], "adult": true}
@@ -21997,9 +21997,9 @@
 {"id": "en-a2-bubble-butt-2-zh", "entry": "en-a2-bubble-butt", "src_lang": "en", "tgt_lang": "zh", "src": "Those jeans make your bubble butt look amazing.", "ref": "这条牛仔裤显得你的蜜桃臀超好看。", "want": ["蜜桃臀", "圆翘的屁股"], "adult": true}
 {"id": "en-a2-dumptruck-0-zh", "entry": "en-a2-dumptruck", "src_lang": "en", "tgt_lang": "zh", "src": "She's got a dumptruck, no wonder he's staring.", "ref": "她屁股超大，难怪他一直盯着看。", "want": ["大肥臀", "屁股超大"], "adult": true}
 {"id": "en-a2-dumptruck-1-zh", "entry": "en-a2-dumptruck", "src_lang": "en", "tgt_lang": "zh", "src": "Dump truck booty and she knows it.", "ref": "大肥臀，她自己也知道。", "want": ["大肥臀", "屁股超大"], "adult": true}
-{"id": "en-a2-dumptruck-2-zh", "entry": "en-a2-dumptruck", "src_lang": "en", "tgt_lang": "zh", "src": "Guys are obsessed with a dumptruck ass.", "ref": "男的都迷那种大肥臀。", "want": ["大肥臀", "屁股超大"], "adult": true}
 {"id": "en-a2-dumptruck-neg0", "entry": "en-a2-dumptruck", "src_lang": "en", "tgt_lang": "zh", "src": "A dump truck blocked the road this morning.", "neg": true, "adult": true}
 {"id": "en-a2-dumptruck-neg1", "entry": "en-a2-dumptruck", "src_lang": "en", "tgt_lang": "zh", "src": "He got the dumptruck stuck in the mud.", "neg": true, "adult": true}
+{"id": "en-a2-dumptruck-2-zh", "entry": "en-a2-dumptruck-f1", "src_lang": "en", "tgt_lang": "zh", "src": "Guys are obsessed with a dumptruck ass.", "ref": "男的都迷那种大肥臀。", "want": ["大肥屁股", "屁股大得离谱"], "adult": true}
 {"id": "en-a2-girthy-0-zh", "entry": "en-a2-girthy", "src_lang": "en", "tgt_lang": "zh", "src": "It's not that long but it's girthy.", "ref": "不算长，但是很粗。", "want": ["很粗", "粗壮"], "adult": true}
 {"id": "en-a2-girthy-1-zh", "entry": "en-a2-girthy", "src_lang": "en", "tgt_lang": "zh", "src": "She said he's girthy, that's all I know.", "ref": "她只说了他很粗，别的我不知道。", "want": ["很粗", "粗壮"], "adult": true}
 {"id": "en-a2-girthy-2-zh", "entry": "en-a2-girthy", "src_lang": "en", "tgt_lang": "zh", "src": "Girthy is better than long, fight me.", "ref": "粗比长重要，不服来辩。", "want": ["很粗", "粗壮"], "adult": true}
@@ -32851,8 +32851,8 @@
 {"id": "en-a3-sprung-2-zh", "entry": "en-a3-sprung", "src_lang": "en", "tgt_lang": "zh", "src": "She's so sprung on that guy it's embarrassing.", "ref": "她被那男的迷得丢人现眼。", "want": ["上头了", "被迷得神魂颠倒", "着了迷"], "adult": true}
 {"id": "en-a3-sprung-neg0", "entry": "en-a3-sprung", "src_lang": "en", "tgt_lang": "zh", "src": "The old boat? She's sprung a leak again.", "neg": true, "adult": true}
 {"id": "en-a3-whipped-0-zh", "entry": "en-a3-whipped", "src_lang": "en", "tgt_lang": "zh", "src": "He can't even come out for a beer, he's whipped.", "ref": "他连出来喝杯啤酒都不行，被管得死死的。", "want": ["被女人吃得死死的", "被拿捏得死死的", "怕老婆", "妻管严"], "adult": true}
-{"id": "en-a3-whipped-1-zh", "entry": "en-a3-whipped", "src_lang": "en", "tgt_lang": "zh", "src": "My brother is so pussy-whipped it's sad.", "ref": "我弟被他女朋友拿捏得死死的，真可怜。", "want": ["被女人吃得死死的", "被拿捏得死死的", "怕老婆", "妻管严"], "adult": true}
 {"id": "en-a3-whipped-2-zh", "entry": "en-a3-whipped", "src_lang": "en", "tgt_lang": "zh", "src": "You're totally whipped, bro.", "ref": "兄弟，你完全是个妻管严。", "want": ["被女人吃得死死的", "被拿捏得死死的", "怕老婆", "妻管严"], "adult": true}
+{"id": "en-a3-whipped-1-zh", "entry": "en-a3-whipped-f1", "src_lang": "en", "tgt_lang": "zh", "src": "My brother is so pussy-whipped it's sad.", "ref": "我弟被他女朋友拿捏得死死的，真可怜。", "want": ["被女人的逼拴得死死的", "被女人吃得死死的"], "adult": true}
 {"id": "en-a3-want-the-d-0-zh", "entry": "en-a3-want-the-d", "src_lang": "en", "tgt_lang": "zh", "src": "Be honest, you just want the D.", "ref": "说实话，你就是想要那根。", "want": ["想要那根", "想被干"], "adult": true}
 {"id": "en-a3-want-the-d-1-zh", "entry": "en-a3-want-the-d", "src_lang": "en", "tgt_lang": "zh", "src": "She needs the D, that's why she's so cranky.", "ref": "她就是欠干，所以脾气这么差。", "want": ["想要那根", "想被干"], "adult": true}
 {"id": "en-a3-want-the-d-2-zh", "entry": "en-a3-want-the-d", "src_lang": "en", "tgt_lang": "zh", "src": "He wants a girlfriend, she just wants the D.", "ref": "他想要女朋友，她只想要他那根。", "want": ["想要那根", "想被干"], "adult": true}
@@ -32875,8 +32875,8 @@
 {"id": "en-a3-fuckgirl-1-zh", "entry": "en-a3-fuckgirl", "src_lang": "en", "tgt_lang": "zh", "src": "Fuckgirls exist too, it's not just guys.", "ref": "渣女也是有的，不止男的渣。", "want": ["渣女", "到处玩的女生"], "adult": true}
 {"id": "en-a3-fuckgirl-2-zh", "entry": "en-a3-fuckgirl", "src_lang": "en", "tgt_lang": "zh", "src": "I went through a fuckgirl phase in my twenties.", "ref": "我二十几岁时也渣过一阵。", "want": ["渣女", "到处玩的女生"], "adult": true}
 {"id": "en-a3-manwhore-0-zh", "entry": "en-a3-manwhore", "src_lang": "en", "tgt_lang": "zh", "src": "Don't date him, he's a total manwhore.", "ref": "别跟他约会，他就是个种马。", "want": ["种马", "滥交男"], "adult": true}
-{"id": "en-a3-manwhore-1-zh", "entry": "en-a3-manwhore", "src_lang": "en", "tgt_lang": "zh", "src": "He used to be a man-whore, now he's married with twins.", "ref": "他以前是个滥交男，现在结婚有双胞胎了。", "want": ["种马", "滥交男"], "adult": true}
 {"id": "en-a3-manwhore-2-zh", "entry": "en-a3-manwhore", "src_lang": "en", "tgt_lang": "zh", "src": "Every guy in that band is a manwhore.", "ref": "那乐队每个男的都是种马。", "want": ["种马", "滥交男"], "adult": true}
+{"id": "en-a3-manwhore-1-zh", "entry": "en-a3-manwhore-f1", "src_lang": "en", "tgt_lang": "zh", "src": "He used to be a man-whore, now he's married with twins.", "ref": "他以前是个滥交男，现在结婚有双胞胎了。", "want": ["男婊子", "种马"], "adult": true}
 {"id": "en-a3-softboy-0-zh", "entry": "en-a3-softboy", "src_lang": "en", "tgt_lang": "zh", "src": "Beware the softboy who quotes poetry then ghosts you.", "ref": "小心那种念完诗就消失的文艺渣男。", "want": ["文艺渣男", "装深情的渣男"], "adult": true}
 {"id": "en-a3-softboy-1-zh", "entry": "en-a3-softboy", "src_lang": "en", "tgt_lang": "zh", "src": "He's a classic soft boy: tote bag, vinyl, zero commitment.", "ref": "他是典型的文艺渣男：帆布包、黑胶唱片、零承诺。", "want": ["文艺渣男", "装深情的渣男"], "adult": true}
 {"id": "en-a3-softboy-2-zh", "entry": "en-a3-softboy", "src_lang": "en", "tgt_lang": "zh", "src": "Softboys are just fuckboys with a library card.", "ref": "文艺渣男就是有借书证的渣男。", "want": ["文艺渣男", "装深情的渣男"], "adult": true}
@@ -33815,10 +33815,10 @@
 {"id": "en-a3-post-sex-blues-0-zh", "entry": "en-a3-post-sex-blues", "src_lang": "en", "tgt_lang": "zh", "src": "I get post-sex blues sometimes, it's not about you.", "ref": "我有时会事后低落，不是你的问题。", "want": ["性后低落", "事后忧郁"], "adult": true}
 {"id": "en-a3-post-sex-blues-1-zh", "entry": "en-a3-post-sex-blues", "src_lang": "en", "tgt_lang": "zh", "src": "Postcoital dysphoria is real and pretty common.", "ref": "性后烦躁是真实存在且挺常见的。", "want": ["性后低落", "事后忧郁"], "adult": true}
 {"id": "en-a3-post-sex-blues-2-zh", "entry": "en-a3-post-sex-blues", "src_lang": "en", "tgt_lang": "zh", "src": "Crying after sex freaked him out at first.", "ref": "一开始我做完会哭，把他吓坏了。", "want": ["性后低落", "事后忧郁"], "adult": true}
-{"id": "en-a3-flat-ass-0-zh", "entry": "en-a3-flat-ass", "src_lang": "en", "tgt_lang": "zh", "src": "I have a flat ass, squats aren't working.", "ref": "我屁股扁平，深蹲都没用。", "want": ["扁平臀", "没屁股"], "adult": true}
 {"id": "en-a3-flat-ass-1-zh", "entry": "en-a3-flat-ass", "src_lang": "en", "tgt_lang": "zh", "src": "He's hot but pancake butt, can't have everything.", "ref": "他挺帅，就是没屁股，不能啥都有。", "want": ["扁平臀", "没屁股"], "adult": true}
 {"id": "en-a3-flat-ass-2-zh", "entry": "en-a3-flat-ass", "src_lang": "en", "tgt_lang": "zh", "src": "No booty, all personality.", "ref": "没屁股，全靠个性。", "want": ["扁平臀", "没屁股"], "adult": true}
 {"id": "en-a3-flat-ass-neg0", "entry": "en-a3-flat-ass", "src_lang": "en", "tgt_lang": "zh", "src": "No booty on this ship, captain.", "neg": true, "adult": true}
+{"id": "en-a3-flat-ass-0-zh", "entry": "en-a3-flat-ass-f1", "src_lang": "en", "tgt_lang": "zh", "src": "I have a flat ass, squats aren't working.", "ref": "我屁股扁平，深蹲都没用。", "want": ["没屁股", "屁股扁平"], "adult": true}
 {"id": "en-a3-itty-bitty-committee-0-zh", "entry": "en-a3-itty-bitty-committee", "src_lang": "en", "tgt_lang": "zh", "src": "Proud member of the itty bitty committee.", "ref": "贫乳俱乐部的骄傲成员。", "want": ["贫乳俱乐部", "小胸姐妹团"], "adult": true}
 {"id": "en-a3-itty-bitty-committee-1-zh", "entry": "en-a3-itty-bitty-committee", "src_lang": "en", "tgt_lang": "zh", "src": "Small boob gang, we can go braless.", "ref": "小胸姐妹团，我们可以不穿内衣。", "want": ["贫乳俱乐部", "小胸姐妹团"], "adult": true}
 {"id": "en-a3-itty-bitty-committee-2-zh", "entry": "en-a3-itty-bitty-committee", "src_lang": "en", "tgt_lang": "zh", "src": "The itty bitty titty committee doesn't need underwire.", "ref": "贫乳俱乐部不需要钢圈。", "want": ["贫乳俱乐部", "小胸姐妹团"], "adult": true}
@@ -33940,13 +33940,13 @@
 {"id": "en-a3-horny-hours-1-zh", "entry": "en-a3-horny-hours", "src_lang": "en", "tgt_lang": "zh", "src": "Don't text me during horny o'clock, I'll say something stupid.", "ref": "深夜发情时段别给我发消息，我会说蠢话。", "want": ["深夜发情时段", "夜里想要的时间"], "adult": true}
 {"id": "en-a3-horny-hours-2-zh", "entry": "en-a3-horny-hours", "src_lang": "en", "tgt_lang": "zh", "src": "Twitter after midnight is sexy hours.", "ref": "半夜过后的推特就是色色时间。", "want": ["深夜发情时段", "夜里想要的时间"], "adult": true}
 {"id": "en-a3-horny-hours-neg0", "entry": "en-a3-horny-hours", "src_lang": "en", "tgt_lang": "zh", "src": "The museum has after dark hours on Fridays.", "neg": true, "adult": true}
-{"id": "en-a3-tits-out-0-zh", "entry": "en-a3-tits-out", "src_lang": "en", "tgt_lang": "zh", "src": "Tits out for the boys! — every drunk girl at Coachella.", "ref": "“为兄弟们露奶！”——科切拉每个喝醉的女生都这么喊。", "want": ["露奶", "露胸"], "adult": true}
 {"id": "en-a3-tits-out-1-zh", "entry": "en-a3-tits-out", "src_lang": "en", "tgt_lang": "zh", "src": "She went boobs out on the beach in Ibiza.", "ref": "她在伊维萨的海滩上露胸了。", "want": ["露奶", "露胸"], "adult": true}
-{"id": "en-a3-tits-out-2-zh", "entry": "en-a3-tits-out", "src_lang": "en", "tgt_lang": "zh", "src": "Titties out on Instagram? It'll get deleted.", "ref": "在Instagram上露胸？会被删的。", "want": ["露奶", "露胸"], "adult": true}
-{"id": "en-a3-sexy-dms-0-zh", "entry": "en-a3-sexy-dms", "src_lang": "en", "tgt_lang": "zh", "src": "He sends horny texts at work, I'm blushing at my desk.", "ref": "他上班时发色情消息，我在工位上脸红。", "want": ["色色的短信", "调情消息"], "adult": true}
-{"id": "en-a3-sexy-dms-1-zh", "entry": "en-a3-sexy-dms", "src_lang": "en", "tgt_lang": "zh", "src": "Horny texts all day, then he cancels the date.", "ref": "发了一整天骚话短信，结果他取消了约会。", "want": ["色色的短信", "调情消息"], "adult": true}
+{"id": "en-a3-tits-out-0-zh", "entry": "en-a3-tits-out-f1", "src_lang": "en", "tgt_lang": "zh", "src": "Tits out for the boys! — every drunk girl at Coachella.", "ref": "“为兄弟们露奶！”——科切拉每个喝醉的女生都这么喊。", "want": ["露奶子", "奶子露出来"], "adult": true}
+{"id": "en-a3-tits-out-2-zh", "entry": "en-a3-tits-out-f1", "src_lang": "en", "tgt_lang": "zh", "src": "Titties out on Instagram? It'll get deleted.", "ref": "在Instagram上露胸？会被删的。", "want": ["露奶子", "奶子露出来"], "adult": true}
 {"id": "en-a3-sexy-dms-2-zh", "entry": "en-a3-sexy-dms", "src_lang": "en", "tgt_lang": "zh", "src": "My wife found the spicy texts.", "ref": "我老婆发现了那些色色的短信。", "want": ["色色的短信", "调情消息"], "adult": true}
 {"id": "en-a3-sexy-dms-neg0", "entry": "en-a3-sexy-dms", "src_lang": "en", "tgt_lang": "zh", "src": "Flirty texts all day, then he cancels the date.", "neg": true, "adult": true}
+{"id": "en-a3-sexy-dms-0-zh", "entry": "en-a3-sexy-dms-f1", "src_lang": "en", "tgt_lang": "zh", "src": "He sends horny texts at work, I'm blushing at my desk.", "ref": "他上班时发色情消息，我在工位上脸红。", "want": ["发骚的消息", "骚话短信"], "adult": true}
+{"id": "en-a3-sexy-dms-1-zh", "entry": "en-a3-sexy-dms-f1", "src_lang": "en", "tgt_lang": "zh", "src": "Horny texts all day, then he cancels the date.", "ref": "发了一整天骚话短信，结果他取消了约会。", "want": ["发骚的消息", "骚话短信"], "adult": true}
 {"id": "en-a3-nsfw-tiktok-0-zh", "entry": "en-a3-nsfw-tiktok", "src_lang": "en", "tgt_lang": "zh", "src": "I ended up on the spicy side of TikTok again.", "ref": "我又刷到TikTok的擦边区了。", "want": ["TikTok擦边内容", "抖音外网擦边视频"], "adult": true}
 {"id": "en-a3-nsfw-tiktok-1-zh", "entry": "en-a3-nsfw-tiktok", "src_lang": "en", "tgt_lang": "zh", "src": "His TikTok thirst trap got two million views.", "ref": "他那个TikTok撩人视频有两百万播放。", "want": ["TikTok擦边内容", "抖音外网擦边视频"], "adult": true}
 {"id": "en-a3-nsfw-tiktok-2-zh", "entry": "en-a3-nsfw-tiktok", "src_lang": "en", "tgt_lang": "zh", "src": "NSFW TikTok gets banned in like a day.", "ref": "TikTok上的露骨视频一天就会被封。", "want": ["TikTok擦边内容", "抖音外网擦边视频"], "adult": true}
@@ -44398,8 +44398,8 @@
 {"id": "en-a6-A-caught-cheating-0-zh", "entry": "en-a6-A-caught-cheating", "src_lang": "en", "tgt_lang": "zh", "src": "I caught him in bed with my sister.", "ref": "我抓到他和我姐在床上。", "want": ["捉奸在床", "抓到出轨"], "adult": true}
 {"id": "en-a6-A-caught-cheating-1-zh", "entry": "en-a6-A-caught-cheating", "src_lang": "en", "tgt_lang": "zh", "src": "She got caught cheating with her personal trainer.", "ref": "她跟私教出轨被抓了。", "want": ["捉奸在床", "抓到出轨"], "adult": true}
 {"id": "en-a6-A-caught-cheating-neg0", "entry": "en-a6-A-caught-cheating", "src_lang": "en", "tgt_lang": "zh", "src": "Jim was caught cheating in the examination.", "neg": true, "adult": true}
-{"id": "en-a6-A-side-hoe-0-zh", "entry": "en-a6-A-side-hoe", "src_lang": "en", "tgt_lang": "zh", "src": "He's got a side hoe in every city.", "ref": "他每个城市都有个小三。", "want": ["小三", "备胎炮友"], "adult": true}
-{"id": "en-a6-A-side-hoe-1-zh", "entry": "en-a6-A-side-hoe", "src_lang": "en", "tgt_lang": "zh", "src": "I refuse to be anybody's side bitch.", "ref": "我才不当谁的小三。", "want": ["小三", "备胎炮友"], "adult": true}
+{"id": "en-a6-A-side-hoe-1-zh", "entry": "en-a6-A-side-hoe-f2", "src_lang": "en", "tgt_lang": "zh", "src": "I refuse to be anybody's side bitch.", "ref": "我才不当谁的小三。", "want": ["外面的婊子", "小三"], "adult": true}
+{"id": "en-a6-A-side-hoe-0-zh", "entry": "en-a6-A-side-hoe-f1", "src_lang": "en", "tgt_lang": "zh", "src": "He's got a side hoe in every city.", "ref": "他每个城市都有个小三。", "want": ["外面的骚货", "小三"], "adult": true}
 {"id": "en-a6-A-sneaking-around-0-zh", "entry": "en-a6-A-sneaking-around", "src_lang": "en", "tgt_lang": "zh", "src": "He's been sneaking around with his ex behind his wife's back.", "ref": "他背着老婆跟前任偷偷摸摸搞在一起。", "want": ["偷偷摸摸搞外遇", "偷吃"], "adult": true}
 {"id": "en-a6-A-sneaking-around-1-zh", "entry": "en-a6-A-sneaking-around", "src_lang": "en", "tgt_lang": "zh", "src": "I know my boyfriend is sneaking around, he's cheating on me.", "ref": "我知道我男朋友在外面偷偷摸摸，他在出轨。", "want": ["偷偷摸摸搞外遇", "偷吃"], "adult": true}
 {"id": "en-a6-A-sneaking-around-neg0", "entry": "en-a6-A-sneaking-around", "src_lang": "en", "tgt_lang": "zh", "src": "The cat keeps sneaking around the kitchen at night.", "neg": true, "adult": true}
@@ -45186,10 +45186,10 @@
 {"id": "vi-a6-B-hen-nha-nghi-1-zh", "entry": "vi-a6-B-hen-nha-nghi", "src_lang": "vi", "tgt_lang": "zh", "src": "Kèo nhà nghỉ tối nay bị bùng rồi.", "ref": "今晚开房的约被放鸽子了。", "want": ["约开房", "约在旅馆"], "adult": true}
 {"id": "vi-a6-B-chich-dao-0-zh", "entry": "vi-a6-B-chich-dao", "src_lang": "vi", "tgt_lang": "zh", "src": "Nó có người yêu rồi mà vẫn đi chịch dạo.", "ref": "他有女朋友了还到处约炮。", "want": ["到处约炮", "到处打炮"], "adult": true}
 {"id": "vi-a6-B-chich-dao-1-zh", "entry": "vi-a6-B-chich-dao", "src_lang": "vi", "tgt_lang": "zh", "src": "Chịch dạo nhiều coi chừng dính bệnh.", "ref": "到处约炮小心染病。", "want": ["到处约炮", "到处打炮"], "adult": true}
-{"id": "vi-a6-B-chich-xong-block-0-zh", "entry": "vi-a6-B-chich-xong-block", "src_lang": "vi", "tgt_lang": "zh", "src": "Thằng đó chịch xong block luôn, không một lời.", "ref": "那小子睡完就拉黑，一句话都没有。", "want": ["睡完就拉黑", "睡完拉黑"], "adult": true}
 {"id": "vi-a6-B-chich-xong-block-1-zh", "entry": "vi-a6-B-chich-xong-block", "src_lang": "vi", "tgt_lang": "zh", "src": "Em bị ngủ xong block, cay lắm.", "ref": "我被睡完就拉黑了，气死了。", "want": ["睡完就拉黑", "睡完拉黑"], "adult": true}
-{"id": "vi-a6-B-chich-xong-bo-0-zh", "entry": "vi-a6-B-chich-xong-bo", "src_lang": "vi", "tgt_lang": "zh", "src": "Nó chuyên dụ gái rồi chịch xong bỏ.", "ref": "他专门骗女生，睡完就甩。", "want": ["睡完就甩", "玩完就甩"], "adult": true}
+{"id": "vi-a6-B-chich-xong-block-0-zh", "entry": "vi-a6-B-chich-xong-block-f1", "src_lang": "vi", "tgt_lang": "zh", "src": "Thằng đó chịch xong block luôn, không một lời.", "ref": "那小子睡完就拉黑，一句话都没有。", "want": ["干完就拉黑"], "adult": true}
 {"id": "vi-a6-B-chich-xong-bo-1-zh", "entry": "vi-a6-B-chich-xong-bo", "src_lang": "vi", "tgt_lang": "zh", "src": "Anh đừng có ngủ xong rồi bỏ em đấy.", "ref": "你可别睡完就把我甩了。", "want": ["睡完就甩", "玩完就甩"], "adult": true}
+{"id": "vi-a6-B-chich-xong-bo-0-zh", "entry": "vi-a6-B-chich-xong-bo-f1", "src_lang": "vi", "tgt_lang": "zh", "src": "Nó chuyên dụ gái rồi chịch xong bỏ.", "ref": "他专门骗女生，睡完就甩。", "want": ["干完就甩"], "adult": true}
 {"id": "vi-a6-B-ban-tinh-co-dinh-0-zh", "entry": "vi-a6-B-ban-tinh-co-dinh", "src_lang": "vi", "tgt_lang": "zh", "src": "Em không cần người yêu, chỉ cần một bạn tình cố định.", "ref": "我不需要男朋友，只要一个固定炮友。", "want": ["固定炮友", "长期炮友"], "adult": true}
 {"id": "vi-a6-B-ban-tinh-co-dinh-1-zh", "entry": "vi-a6-B-ban-tinh-co-dinh", "src_lang": "vi", "tgt_lang": "zh", "src": "Hai đứa làm bạn tình lâu dài mấy năm rồi.", "ref": "他俩当长期炮友好几年了。", "want": ["固定炮友", "长期炮友"], "adult": true}
 {"id": "vi-a6-B-keo-mot-dem-0-zh", "entry": "vi-a6-B-keo-mot-dem", "src_lang": "vi", "tgt_lang": "zh", "src": "Đi Đà Lạt một mình, nó lên app tìm tình một đêm.", "ref": "一个人去大叻，他上软件找一夜情。", "want": ["找一夜情", "约一夜情"], "adult": true}
@@ -45210,8 +45210,8 @@
 {"id": "vi-a6-B-san-trai-1-zh", "entry": "vi-a6-B-san-trai", "src_lang": "vi", "tgt_lang": "zh", "src": "Cô ấy ra phố Tây săn trai tây.", "ref": "她去西人街钓老外。", "want": ["猎男", "钓男人"], "adult": true}
 {"id": "vi-a6-B-chich-thu-0-zh", "entry": "vi-a6-B-chich-thu", "src_lang": "vi", "tgt_lang": "zh", "src": "Chưa yêu thì chịch thử xem có hợp không.", "ref": "还没谈就先试一炮看合不合。", "want": ["试一炮", "试着上一次床"], "adult": true}
 {"id": "vi-a6-B-chich-thu-1-zh", "entry": "vi-a6-B-chich-thu", "src_lang": "vi", "tgt_lang": "zh", "src": "Nó bảo chỉ muốn chịch thử cho biết cảm giác.", "ref": "他说只想试一炮尝尝感觉。", "want": ["试一炮", "试着上一次床"], "adult": true}
-{"id": "vi-a6-B-moi-nguoi-mot-nga-0-zh", "entry": "vi-a6-B-moi-nguoi-mot-nga", "src_lang": "vi", "tgt_lang": "zh", "src": "Thỏa thuận rồi, chịch xong mỗi người một ngả.", "ref": "说好了，睡完各走各的。", "want": ["睡完各走各的", "完事各奔东西"], "adult": true}
 {"id": "vi-a6-B-moi-nguoi-mot-nga-1-zh", "entry": "vi-a6-B-moi-nguoi-mot-nga", "src_lang": "vi", "tgt_lang": "zh", "src": "Tình một đêm thì ngủ xong mỗi người một ngả thôi.", "ref": "一夜情就是睡完各走各的。", "want": ["睡完各走各的", "完事各奔东西"], "adult": true}
+{"id": "vi-a6-B-moi-nguoi-mot-nga-0-zh", "entry": "vi-a6-B-moi-nguoi-mot-nga-f1", "src_lang": "vi", "tgt_lang": "zh", "src": "Thỏa thuận rồi, chịch xong mỗi người một ngả.", "ref": "说好了，睡完各走各的。", "want": ["干完各走各的"], "adult": true}
 {"id": "vi-a6-B-chi-tim-chich-0-zh", "entry": "vi-a6-B-chi-tim-chich", "src_lang": "vi", "tgt_lang": "zh", "src": "Trên bio nó ghi rõ chỉ tìm chịch, không yêu đương.", "ref": "他简介写明了只约炮，不谈恋爱。", "want": ["只约炮", "只求性"], "adult": true}
 {"id": "vi-a6-B-chi-tim-chich-1-zh", "entry": "vi-a6-B-chi-tim-chich", "src_lang": "vi", "tgt_lang": "zh", "src": "Em chỉ cần sex, đừng nhắn tin sến súa.", "ref": "我只要性，别发肉麻信息。", "want": ["只约炮", "只求性"], "adult": true}
 {"id": "vi-a6-B-chich-khong-yeu-0-zh", "entry": "vi-a6-B-chich-khong-yeu", "src_lang": "vi", "tgt_lang": "zh", "src": "Chịch không yêu lâu dần cũng thấy trống rỗng.", "ref": "无爱性爱久了也觉得空虚。", "want": ["无爱性爱", "只上床不谈感情"], "adult": true}
@@ -45275,7 +45275,7 @@
 {"id": "vi-a6-B-gap-len-0-zh", "entry": "vi-a6-B-gap-len", "src_lang": "vi", "tgt_lang": "zh", "src": "Hai người đó gặp lén nhau ở khách sạn mỗi thứ Tư.", "ref": "他俩每周三在酒店偷偷幽会。", "want": ["偷偷来往", "暗中幽会"], "adult": true}
 {"id": "vi-a6-B-gap-len-1-zh", "entry": "vi-a6-B-gap-len", "src_lang": "vi", "tgt_lang": "zh", "src": "Họ lén lút qua lại sau lưng vợ con.", "ref": "他们背着老婆孩子偷偷来往。", "want": ["偷偷来往", "暗中幽会"], "adult": true}
 {"id": "vi-a6-B-ngu-voi-vo-nguoi-ta-0-zh", "entry": "vi-a6-B-ngu-voi-vo-nguoi-ta", "src_lang": "vi", "tgt_lang": "zh", "src": "Mày ngủ với vợ người ta mà còn khoe à?", "ref": "你睡了别人老婆还炫耀？", "want": ["睡别人老婆", "偷人家老婆"], "adult": true}
-{"id": "vi-a6-B-ngu-voi-vo-nguoi-ta-1-zh", "entry": "vi-a6-B-ngu-voi-vo-nguoi-ta", "src_lang": "vi", "tgt_lang": "zh", "src": "Nó bị đánh vì chịch vợ người ta.", "ref": "他因为操了别人老婆被打。", "want": ["睡别人老婆", "偷人家老婆"], "adult": true}
+{"id": "vi-a6-B-ngu-voi-vo-nguoi-ta-1-zh", "entry": "vi-a6-B-ngu-voi-vo-nguoi-ta-f1", "src_lang": "vi", "tgt_lang": "zh", "src": "Nó bị đánh vì chịch vợ người ta.", "ref": "他因为操了别人老婆被打。", "want": ["干别人老婆"], "adult": true}
 {"id": "vi-a6-B-ngu-voi-chong-nguoi-ta-0-zh", "entry": "vi-a6-B-ngu-voi-chong-nguoi-ta", "src_lang": "vi", "tgt_lang": "zh", "src": "Cô ta ngủ với chồng người ta rồi còn đòi danh phận.", "ref": "她睡了别人老公还要名分。", "want": ["睡别人老公", "勾引人家老公"], "adult": true}
 {"id": "vi-a6-B-ngu-voi-chong-nguoi-ta-1-zh", "entry": "vi-a6-B-ngu-voi-chong-nguoi-ta", "src_lang": "vi", "tgt_lang": "zh", "src": "Bạn thân đi ngủ với chồng bạn, kinh khủng thật.", "ref": "闺蜜跟朋友老公上床，太可怕了。", "want": ["睡别人老公", "勾引人家老公"], "adult": true}
 {"id": "vi-a6-B-ngu-voi-sep-0-zh", "entry": "vi-a6-B-ngu-voi-sep", "src_lang": "vi", "tgt_lang": "zh", "src": "Người ta đồn cô ấy thăng chức nhờ ngủ với sếp.", "ref": "有人传她是靠跟老板上床升职的。", "want": ["跟老板上床", "睡老板"], "adult": true}
@@ -45325,7 +45325,7 @@
 {"id": "vi-a6-B-cuop-chong-ban-than-0-zh", "entry": "vi-a6-B-cuop-chong-ban-than", "src_lang": "vi", "tgt_lang": "zh", "src": "Cô ta cướp chồng bạn thân rồi còn đăng ảnh.", "ref": "她抢了闺蜜老公还发照片。", "want": ["抢闺蜜老公", "睡闺蜜老公"], "adult": true}
 {"id": "vi-a6-B-cuop-chong-ban-than-1-zh", "entry": "vi-a6-B-cuop-chong-ban-than", "src_lang": "vi", "tgt_lang": "zh", "src": "Ngủ với chồng bạn thân thì hết đường làm bạn.", "ref": "睡了闺蜜老公就别想再做朋友。", "want": ["抢闺蜜老公", "睡闺蜜老公"], "adult": true}
 {"id": "vi-a6-B-ban-than-cua-vo-0-zh", "entry": "vi-a6-B-ban-than-cua-vo", "src_lang": "vi", "tgt_lang": "zh", "src": "Anh ta ngủ với bạn thân của vợ trong lúc vợ đi sinh.", "ref": "老婆生孩子期间他睡了老婆闺蜜。", "want": ["睡老婆闺蜜", "跟老婆闺蜜上床"], "adult": true}
-{"id": "vi-a6-B-ban-than-cua-vo-1-zh", "entry": "vi-a6-B-ban-than-cua-vo", "src_lang": "vi", "tgt_lang": "zh", "src": "Chịch bạn thân của vợ là tội không tha được.", "ref": "操老婆闺蜜是不可饶恕的。", "want": ["睡老婆闺蜜", "跟老婆闺蜜上床"], "adult": true}
+{"id": "vi-a6-B-ban-than-cua-vo-1-zh", "entry": "vi-a6-B-ban-than-cua-vo-f1", "src_lang": "vi", "tgt_lang": "zh", "src": "Chịch bạn thân của vợ là tội không tha được.", "ref": "操老婆闺蜜是不可饶恕的。", "want": ["干老婆闺蜜"], "adult": true}
 {"id": "vi-a6-B-meo-mo-0-zh", "entry": "vi-a6-B-meo-mo", "src_lang": "vi", "tgt_lang": "zh", "src": "Lấy vợ rồi mà vẫn giữ thói mèo mỡ.", "ref": "结了婚还改不了偷腥的毛病。", "want": ["偷腥", "拈花惹草"], "adult": true}
 {"id": "vi-a6-B-meo-mo-1-zh", "entry": "vi-a6-B-meo-mo", "src_lang": "vi", "tgt_lang": "zh", "src": "Ông ấy đi mèo mỡ bị vợ bắt được.", "ref": "他出去偷腥被老婆逮了。", "want": ["偷腥", "拈花惹草"], "adult": true}
 {"id": "vi-a6-B-an-com-truoc-keng-0-zh", "entry": "vi-a6-B-an-com-truoc-keng", "src_lang": "vi", "tgt_lang": "zh", "src": "Hai đứa ăn cơm trước kẻng nên phải cưới gấp.", "ref": "俩人先上车后补票，只好赶紧结婚。", "want": ["先上车后补票", "婚前性行为"], "adult": true}
@@ -45661,7 +45661,7 @@
 {"id": "th-a6-A-hairless-0-zh", "entry": "th-a6-A-hairless", "src_lang": "th", "tgt_lang": "zh", "src": "ชอบหีไม่มีขนแบบนี้แหละ", "ref": "就喜欢这种无毛屄。", "want": ["无毛屄", "白虎", "没毛"], "adult": true}
 {"id": "th-a6-A-hairless-1-zh", "entry": "th-a6-A-hairless", "src_lang": "th", "tgt_lang": "zh", "src": "โกนจนไม่มีหมอยเลยเหรอ", "ref": "剃得一根毛都没有了？", "want": ["无毛屄", "白虎", "没毛"], "adult": true}
 {"id": "th-a6-A-hairy-0-zh", "entry": "th-a6-A-hairy", "src_lang": "th", "tgt_lang": "zh", "src": "หมอยดกแต่ชอบนะ ดูเป็นธรรมชาติ", "ref": "毛多我也喜欢，看着自然。", "want": ["毛多", "阴毛浓密", "屄毛多"], "adult": true}
-{"id": "th-a6-A-hairy-1-zh", "entry": "th-a6-A-hairy", "src_lang": "th", "tgt_lang": "zh", "src": "ขนหีดกไปไหม โกนดีกว่าไหม", "ref": "屄毛是不是太多了，要不要剃？", "want": ["毛多", "阴毛浓密", "屄毛多"], "adult": true}
+{"id": "th-a6-A-hairy-1-zh", "entry": "th-a6-A-hairy-f1", "src_lang": "th", "tgt_lang": "zh", "src": "ขนหีดกไปไหม โกนดีกว่าไหม", "ref": "屄毛是不是太多了，要不要剃？", "want": ["逼毛多"], "adult": true}
 {"id": "th-a6-A-third-leg-0-zh", "entry": "th-a6-A-third-leg", "src_lang": "th", "tgt_lang": "zh", "src": "ขาที่สามตื่นแล้วเนี่ย", "ref": "第三条腿醒了。", "want": ["第三条腿", "老二"], "adult": true}
 {"id": "th-a6-A-third-leg-1-zh", "entry": "th-a6-A-third-leg", "src_lang": "th", "tgt_lang": "zh", "src": "ขาที่สามพี่ใหญ่ไหมคะ", "ref": "哥哥的第三条腿大不大？", "want": ["第三条腿", "老二"], "adult": true}
 {"id": "th-a6-A-bouncy-tits-0-zh", "entry": "th-a6-A-bouncy-tits", "src_lang": "th", "tgt_lang": "zh", "src": "ขย่มจนนมเด้งไปมา", "ref": "坐在上面动得奶子乱颤。", "want": ["胸乱颤", "奶子晃"], "adult": true}
@@ -45887,8 +45887,8 @@
 {"id": "th-a6-A-willy-up-1-zh", "entry": "th-a6-A-willy-up", "src_lang": "th", "tgt_lang": "zh", "src": "จู๋ชี้ขึ้นมาแล้ว อายจัง", "ref": "老二翘起来了，好尴尬。", "want": ["老二翘", "小弟弟硬了"], "adult": true}
 {"id": "th-a6-A-crotch-bulge-0-zh", "entry": "th-a6-A-crotch-bulge", "src_lang": "th", "tgt_lang": "zh", "src": "เป้าตุงขนาดนั้น เงี่ยนอยู่ใช่ไหม", "ref": "裤裆鼓成那样，是不是硬了？", "want": ["裤裆鼓起", "支帐篷", "裤裆鼓包"], "adult": true}
 {"id": "th-a6-A-crotch-bulge-1-zh", "entry": "th-a6-A-crotch-bulge", "src_lang": "th", "tgt_lang": "zh", "src": "ใส่กางเกงรัดๆ เห็นเป้าโป่งเลย", "ref": "穿紧身裤，裤裆鼓得一清二楚。", "want": ["裤裆鼓起", "支帐篷", "裤裆鼓包"], "adult": true}
-{"id": "th-a6-A-morning-wood-0-zh", "entry": "th-a6-A-morning-wood", "src_lang": "th", "tgt_lang": "zh", "src": "ควยตั้งตอนเช้าทุกวัน ปกติไหม", "ref": "每天早上晨勃，正常吗？", "want": ["晨勃", "早上鸡巴硬"], "adult": true}
 {"id": "th-a6-A-morning-wood-1-zh", "entry": "th-a6-A-morning-wood", "src_lang": "th", "tgt_lang": "zh", "src": "ตื่นมาตั้งโด่ เลยปลุกแฟนมาเย็ด", "ref": "早上一醒就硬了，干脆叫醒女朋友来操。", "want": ["晨勃", "早上鸡巴硬"], "adult": true}
+{"id": "th-a6-A-morning-wood-0-zh", "entry": "th-a6-A-morning-wood-f1", "src_lang": "th", "tgt_lang": "zh", "src": "ควยตั้งตอนเช้าทุกวัน ปกติไหม", "ref": "每天早上晨勃，正常吗？", "want": ["早上鸡巴硬"], "adult": true}
 {"id": "th-a6-A-blue-balls-0-zh", "entry": "th-a6-A-blue-balls", "src_lang": "th", "tgt_lang": "zh", "src": "เงี่ยนแต่ไม่ได้แตก ปวดไข่เลย", "ref": "憋着没射，蛋都疼了。", "want": ["蛋疼", "憋得蛋疼"], "adult": true}
 {"id": "th-a6-A-blue-balls-1-zh", "entry": "th-a6-A-blue-balls", "src_lang": "th", "tgt_lang": "zh", "src": "อั้นนานจนไข่ปวด", "ref": "憋太久蛋都胀疼。", "want": ["蛋疼", "憋得蛋疼"], "adult": true}
 {"id": "th-a6-A-nipples-hard-0-zh", "entry": "th-a6-A-nipples-hard", "src_lang": "th", "tgt_lang": "zh", "src": "โดนเลียนิดเดียวหัวนมแข็งเลย", "ref": "才舔一下奶头就硬了。", "want": ["奶头变硬", "乳头挺立", "奶头立起来"], "adult": true}
@@ -46028,8 +46028,8 @@
 {"id": "th-a6-A-chastity-1-zh", "entry": "th-a6-A-chastity", "src_lang": "th", "tgt_lang": "zh", "src": "แฟนเอาล็อคจู๋ไป ห้ามช่วยตัวเอง", "ref": "对象把老二锁上了，不许自慰。", "want": ["贞操锁", "鸡巴锁"], "adult": true}
 {"id": "th-a6-A-edging-0-zh", "entry": "th-a6-A-edging", "src_lang": "th", "tgt_lang": "zh", "src": "เล่นคุมการหลั่งจนควยปวด", "ref": "控射玩到鸡巴都疼了。", "want": ["控射", "寸止"], "adult": true}
 {"id": "th-a6-A-edging-1-zh", "entry": "th-a6-A-edging", "src_lang": "th", "tgt_lang": "zh", "src": "นายท่านคุมไม่ให้แตกทั้งคืน", "ref": "主人一整晚不让射。", "want": ["控射", "寸止"], "adult": true}
-{"id": "th-a6-A-degrade-talk-0-zh", "entry": "th-a6-A-degrade-talk", "src_lang": "th", "tgt_lang": "zh", "src": "ชอบให้ด่าตอนเย็ด ยิ่งหยาบยิ่งเงี่ยน", "ref": "喜欢边操边骂，越脏越骚。", "want": ["边做边骂", "做爱时羞辱"], "adult": true}
 {"id": "th-a6-A-degrade-talk-1-zh", "entry": "th-a6-A-degrade-talk", "src_lang": "th", "tgt_lang": "zh", "src": "ด่าตอนทำได้ไหม เรียกอีร่านเลย", "ref": "做的时候能骂我吗？直接叫我骚货。", "want": ["边做边骂", "做爱时羞辱"], "adult": true}
+{"id": "th-a6-A-degrade-talk-0-zh", "entry": "th-a6-A-degrade-talk-f1", "src_lang": "th", "tgt_lang": "zh", "src": "ชอบให้ด่าตอนเย็ด ยิ่งหยาบยิ่งเงี่ยน", "ref": "喜欢边操边骂，越脏越骚。", "want": ["边操边骂"], "adult": true}
 {"id": "th-a6-A-like-hit-0-zh", "entry": "th-a6-A-like-hit", "src_lang": "th", "tgt_lang": "zh", "src": "ชอบโดนตบตูดตอนซอย", "ref": "喜欢被操的时候打屁股。", "want": ["喜欢被打", "喜欢挨打"], "adult": true}
 {"id": "th-a6-A-like-hit-1-zh", "entry": "th-a6-A-like-hit", "src_lang": "th", "tgt_lang": "zh", "src": "บนเตียงชอบโดนตีแรงๆ ไม่ต้องเกรงใจ เย็ดแรงๆ", "ref": "床上喜欢被狠狠地打，别客气，用力操。", "want": ["喜欢被打", "喜欢挨打"], "adult": true}
 {"id": "th-a6-A-like-hit-neg0", "entry": "th-a6-A-like-hit", "src_lang": "th", "tgt_lang": "zh", "src": "ใครจะชอบโดนตีล่ะ", "neg": true, "adult": true}
@@ -46237,12 +46237,12 @@
 {"id": "th-a6-A-drained-1-zh", "entry": "th-a6-A-drained", "src_lang": "th", "tgt_lang": "zh", "src": "แตกไปสองน้ำ หมดก๊อกแล้วจริงๆ", "ref": "射了两发，真的一滴都没了。", "want": ["被榨干", "射空了"], "adult": true}
 {"id": "th-a6-A-drained-neg0", "entry": "th-a6-A-drained", "src_lang": "th", "tgt_lang": "zh", "src": "ยิงจนหมดแม็ก", "neg": true, "adult": true}
 {"id": "th-a6-A-good-rider-0-zh", "entry": "th-a6-A-good-rider", "src_lang": "th", "tgt_lang": "zh", "src": "แฟนขย่มเก่งมาก แตกทุกที", "ref": "女朋友很会骑，每次都让我射。", "want": ["很会骑", "骑得好"], "adult": true}
-{"id": "th-a6-A-good-rider-1-zh", "entry": "th-a6-A-good-rider", "src_lang": "th", "tgt_lang": "zh", "src": "สาวคนนี้ขี่ควยเก่งชิบหาย", "ref": "这妞骑鸡巴骑得太好了。", "want": ["很会骑", "骑得好"], "adult": true}
+{"id": "th-a6-A-good-rider-1-zh", "entry": "th-a6-A-good-rider-f1", "src_lang": "th", "tgt_lang": "zh", "src": "สาวคนนี้ขี่ควยเก่งชิบหาย", "ref": "这妞骑鸡巴骑得太好了。", "want": ["很会骑鸡巴"], "adult": true}
 {"id": "th-a6-A-good-hips-0-zh", "entry": "th-a6-A-good-hips", "src_lang": "th", "tgt_lang": "zh", "src": "ผัวเอวเด็ด ซอยไม่หยุด", "ref": "老公腰力好，操个不停。", "want": ["腰力好", "腰好"], "adult": true}
 {"id": "th-a6-A-good-hips-1-zh", "entry": "th-a6-A-good-hips", "src_lang": "th", "tgt_lang": "zh", "src": "ช่วงล่างดีขนาดนี้ เย็ดได้ทั้งคืน", "ref": "腰力这么好，能操一整夜。", "want": ["腰力好", "腰好"], "adult": true}
 {"id": "th-a6-A-good-hips-neg0", "entry": "th-a6-A-good-hips", "src_lang": "th", "tgt_lang": "zh", "src": "รถคันนี้ช่วงล่างดีมาก", "neg": true, "adult": true}
 {"id": "th-a6-A-fucked-dizzy-0-zh", "entry": "th-a6-A-fucked-dizzy", "src_lang": "th", "tgt_lang": "zh", "src": "เมื่อคืนเอาจนฟ้าเหลือง", "ref": "昨晚做到虚脱。", "want": ["做到虚脱", "被榨干"], "adult": true}
-{"id": "th-a6-A-fucked-dizzy-1-zh", "entry": "th-a6-A-fucked-dizzy", "src_lang": "th", "tgt_lang": "zh", "src": "เย็ดจนฟ้าเหลือง ลุกไม่ขึ้นเลย", "ref": "操到虚脱，起都起不来。", "want": ["做到虚脱", "被榨干"], "adult": true}
+{"id": "th-a6-A-fucked-dizzy-1-zh", "entry": "th-a6-A-fucked-dizzy-f1", "src_lang": "th", "tgt_lang": "zh", "src": "เย็ดจนฟ้าเหลือง ลุกไม่ขึ้นเลย", "ref": "操到虚脱，起都起不来。", "want": ["操到虚脱"], "adult": true}
 {"id": "th-a6-B-jav-0-zh", "entry": "th-a6-B-jav", "src_lang": "th", "tgt_lang": "zh", "src": "ผู้ชายส่วนใหญ่ก็โตมากับหนังโป๊ญี่ปุ่นทั้งนั้นแหละ", "ref": "大部分男人都是看日本AV长大的。", "want": ["日本AV", "日本A片"], "adult": true}
 {"id": "th-a6-B-jav-1-zh", "entry": "th-a6-B-jav", "src_lang": "th", "tgt_lang": "zh", "src": "เขาชอบดู jav มากกว่าหนังฝรั่งอีก", "ref": "比起欧美片他更爱看日本AV。", "want": ["日本AV", "日本A片"], "adult": true}
 {"id": "th-a6-B-westporn-0-zh", "entry": "th-a6-B-westporn", "src_lang": "th", "tgt_lang": "zh", "src": "แฟนเค้าชอบดูหนังโป๊ฝรั่งเพราะมันดุเดือดกว่า", "ref": "我男朋友爱看欧美A片，说更猛。", "want": ["欧美A片", "欧美片"], "adult": true}
@@ -47045,7 +47045,7 @@
 {"id": "lo-a6-A-ti-kon-haeng-0-zh", "entry": "lo-a6-A-ti-kon-haeng", "src_lang": "lo", "tgt_lang": "zh", "src": "ເຍັດທາງຫຼັງ ແລ້ວຕົບກົ້ນແຮງໆ", "ref": "从后面干，使劲拍屁股。", "want": ["狠狠打屁股", "用力拍屁股"], "adult": true}
 {"id": "lo-a6-A-ti-kon-haeng-1-zh", "entry": "lo-a6-A-ti-kon-haeng", "src_lang": "lo", "tgt_lang": "zh", "src": "ຕີກົ້ນແຮງໆ ຈົນແດງ", "ref": "狠狠打屁股，打到发红。", "want": ["狠狠打屁股", "用力拍屁股"], "adult": true}
 {"id": "lo-a6-A-mak-haeng-0-zh", "entry": "lo-a6-A-mak-haeng", "src_lang": "lo", "tgt_lang": "zh", "src": "ລາວມັກແບບຮຸນແຮງ ຕີກົ້ນ ບີບຄໍ", "ref": "她喜欢粗暴的，打屁股掐脖子。", "want": ["喜欢粗暴的", "喜欢被狠干"], "adult": true}
-{"id": "lo-a6-A-mak-haeng-1-zh", "entry": "lo-a6-A-mak-haeng", "src_lang": "lo", "tgt_lang": "zh", "src": "ຂ້ອຍມັກເຍັດແຮງ ບໍ່ຕ້ອງອ່ອນໂຍນ", "ref": "我喜欢被狠干，不用温柔。", "want": ["喜欢粗暴的", "喜欢被狠干"], "adult": true}
+{"id": "lo-a6-A-mak-haeng-1-zh", "entry": "lo-a6-A-mak-haeng-f1", "src_lang": "lo", "tgt_lang": "zh", "src": "ຂ້ອຍມັກເຍັດແຮງ ບໍ່ຕ້ອງອ່ອນໂຍນ", "ref": "我喜欢被狠干，不用温柔。", "want": ["喜欢被狠狠地操"], "adult": true}
 {"id": "lo-a6-A-mat-chueak-0-zh", "entry": "lo-a6-A-mat-chueak", "src_lang": "lo", "tgt_lang": "zh", "src": "ລອງມັດເຊືອກແບບຍີ່ປຸ່ນແລ້ວຖ່າຍຮູບ", "ref": "试试日式绳缚然后拍照。", "want": ["日式绳缚", "捆绑"], "adult": true}
 {"id": "lo-a6-A-mat-chueak-1-zh", "entry": "lo-a6-A-mat-chueak", "src_lang": "lo", "tgt_lang": "zh", "src": "ມັດເຊືອກແບບຍີ່ປຸ່ນຕ້ອງຮຽນກ່ອນ", "ref": "日式绳缚得先学。", "want": ["日式绳缚", "捆绑"], "adult": true}
 {"id": "lo-a6-A-ball-gag-0-zh", "entry": "lo-a6-A-ball-gag", "src_lang": "lo", "tgt_lang": "zh", "src": "ໃສ່ບອລອຸດປາກແລ້ວມັດມື", "ref": "戴上口球再绑手。", "want": ["口球"], "adult": true}
@@ -47163,7 +47163,7 @@
 {"id": "lo-a6-A-ao-laew-chop-0-zh", "entry": "lo-a6-A-ao-laew-chop", "src_lang": "lo", "tgt_lang": "zh", "src": "ບໍ່ຈິງຈັງ ເອົາແລ້ວຈົບ", "ref": "不认真，睡完就散。", "want": ["睡完就散", "打完炮拉倒"], "adult": true}
 {"id": "lo-a6-A-ao-laew-chop-1-zh", "entry": "lo-a6-A-ao-laew-chop", "src_lang": "lo", "tgt_lang": "zh", "src": "ຕົກລົງກັນວ່ານອນແລ້ວຈົບ", "ref": "说好了睡完就拉倒。", "want": ["睡完就散", "打完炮拉倒"], "adult": true}
 {"id": "lo-a6-A-dai-laew-thim-0-zh", "entry": "lo-a6-A-dai-laew-thim", "src_lang": "lo", "tgt_lang": "zh", "src": "ບັກນັ້ນໄດ້ແລ້ວທິ້ງ", "ref": "那家伙睡完就甩。", "want": ["睡完就甩", "肏完就甩"], "adult": true}
-{"id": "lo-a6-A-dai-laew-thim-1-zh", "entry": "lo-a6-A-dai-laew-thim", "src_lang": "lo", "tgt_lang": "zh", "src": "ລະວັງເດີ້ ລາວເຍັດແລ້ວທິ້ງ", "ref": "小心点，他肏完就甩人。", "want": ["睡完就甩", "肏完就甩"], "adult": true}
+{"id": "lo-a6-A-dai-laew-thim-1-zh", "entry": "lo-a6-A-dai-laew-thim-f1", "src_lang": "lo", "tgt_lang": "zh", "src": "ລະວັງເດີ້ ລາວເຍັດແລ້ວທິ້ງ", "ref": "小心点，他肏完就甩人。", "want": ["操完就甩"], "adult": true}
 {"id": "lo-a6-A-kum-ha-khunon-0-zh", "entry": "lo-a6-A-kum-ha-khunon", "src_lang": "lo", "tgt_lang": "zh", "src": "ເຂົ້າກຸ່ມຫາຄູ່ນອນໃນເຟສ", "ref": "进了脸书上的约炮群。", "want": ["约炮群"], "adult": true}
 {"id": "lo-a6-A-kum-ha-khunon-1-zh", "entry": "lo-a6-A-kum-ha-khunon", "src_lang": "lo", "tgt_lang": "zh", "src": "ກຸ່ມຫາວັນໄນມີແຕ່ເຟສປອມ", "ref": "约炮群里全是假账号。", "want": ["约炮群"], "adult": true}
 {"id": "lo-a6-A-sai-onenight-0-zh", "entry": "lo-a6-A-sai-onenight", "src_lang": "lo", "tgt_lang": "zh", "src": "ລາວເປັນສາຍວັນໄນ ບໍ່ຫາແຟນ", "ref": "他是约炮咖，不找对象。", "want": ["爱玩一夜情的", "约炮咖"], "adult": true}
@@ -47214,11 +47214,11 @@
 {"id": "lo-a6-A-aep-non-0-zh", "entry": "lo-a6-A-aep-non", "src_lang": "lo", "tgt_lang": "zh", "src": "ລາວແອບນອນກັບເລຂາ", "ref": "他偷偷跟秘书上床。", "want": ["偷偷上床", "偷睡"], "adult": true}
 {"id": "lo-a6-A-aep-non-1-zh", "entry": "lo-a6-A-aep-non", "src_lang": "lo", "tgt_lang": "zh", "src": "ລັກນອນກັບແຟນເກົ່າ", "ref": "偷偷跟前任睡了。", "want": ["偷偷上床", "偷睡"], "adult": true}
 {"id": "lo-a6-A-non-khon-uen-0-zh", "entry": "lo-a6-A-non-khon-uen", "src_lang": "lo", "tgt_lang": "zh", "src": "ຜົວໄປນອນກັບຄົນອື່ນ", "ref": "老公跟别人睡了。", "want": ["跟别人睡", "跟别人上床"], "adult": true}
-{"id": "lo-a6-A-non-khon-uen-1-zh", "entry": "lo-a6-A-non-khon-uen", "src_lang": "lo", "tgt_lang": "zh", "src": "ມຶງໄປເຍັດກັບຄົນອື່ນແມ່ນບໍ", "ref": "你是不是跟别人干了？", "want": ["跟别人睡", "跟别人上床"], "adult": true}
+{"id": "lo-a6-A-non-khon-uen-1-zh", "entry": "lo-a6-A-non-khon-uen-f1", "src_lang": "lo", "tgt_lang": "zh", "src": "ມຶງໄປເຍັດກັບຄົນອື່ນແມ່ນບໍ", "ref": "你是不是跟别人干了？", "want": ["跟别人操"], "adult": true}
 {"id": "lo-a6-A-mi-phuying-uen-0-zh", "entry": "lo-a6-A-mi-phuying-uen", "src_lang": "lo", "tgt_lang": "zh", "src": "ກັບເຮືອນເດິກທຸກມື້ ມີຜູ້ຍິງອື່ນແມ່ນບໍ", "ref": "天天半夜回家，外面有女人了吧？", "want": ["外面有人", "有别的女人", "有别的男人"], "adult": true}
 {"id": "lo-a6-A-mi-phuying-uen-1-zh", "entry": "lo-a6-A-mi-phuying-uen", "src_lang": "lo", "tgt_lang": "zh", "src": "ລາວມີຜູ້ຊາຍອື່ນມາດົນແລ້ວ", "ref": "她外面早就有男人了。", "want": ["外面有人", "有别的女人", "有别的男人"], "adult": true}
 {"id": "lo-a6-A-non-mia-mu-0-zh", "entry": "lo-a6-A-non-mia-mu", "src_lang": "lo", "tgt_lang": "zh", "src": "ບັກນີ້ນອນກັບເມຍໝູ່", "ref": "这家伙睡了朋友的老婆。", "want": ["睡朋友老婆"], "adult": true}
-{"id": "lo-a6-A-non-mia-mu-1-zh", "entry": "lo-a6-A-non-mia-mu", "src_lang": "lo", "tgt_lang": "zh", "src": "ເຍັດເມຍໝູ່ບໍ່ແມ່ນຄົນ", "ref": "睡朋友老婆不是人。", "want": ["睡朋友老婆"], "adult": true}
+{"id": "lo-a6-A-non-mia-mu-1-zh", "entry": "lo-a6-A-non-mia-mu-f1", "src_lang": "lo", "tgt_lang": "zh", "src": "ເຍັດເມຍໝູ່ບໍ່ແມ່ນຄົນ", "ref": "睡朋友老婆不是人。", "want": ["操朋友老婆"], "adult": true}
 {"id": "lo-a6-A-non-faen-mu-0-zh", "entry": "lo-a6-A-non-faen-mu", "src_lang": "lo", "tgt_lang": "zh", "src": "ເມົາແລ້ວໄປນອນກັບແຟນໝູ່", "ref": "喝醉了睡了朋友的女朋友。", "want": ["睡朋友女友"], "adult": true}
 {"id": "lo-a6-A-non-faen-mu-1-zh", "entry": "lo-a6-A-non-faen-mu", "src_lang": "lo", "tgt_lang": "zh", "src": "ໂດນຫາວ່ານອນກັບແຟນໝູ່", "ref": "被指控睡了朋友的女友。", "want": ["睡朋友女友"], "adult": true}
 {"id": "lo-a6-A-xu-thangchai-0-zh", "entry": "lo-a6-A-xu-thangchai", "src_lang": "lo", "tgt_lang": "zh", "src": "ບໍ່ໄດ້ນອນນຳ ແຕ່ເປັນຊູ້ທາງໃຈ", "ref": "没上床，但是精神出轨。", "want": ["精神出轨"], "adult": true}
@@ -47316,8 +47316,8 @@
 {"id": "lo-a6-A-yang-bo-phom-0-zh", "entry": "lo-a6-A-yang-bo-phom", "src_lang": "lo", "tgt_lang": "zh", "src": "ຍັງບໍ່ພ້ອມມີເພດສຳພັນ", "ref": "还没准备好发生关系。", "want": ["还没准备好"], "adult": true}
 {"id": "lo-a6-A-yang-bo-phom-1-zh", "entry": "lo-a6-A-yang-bo-phom", "src_lang": "lo", "tgt_lang": "zh", "src": "ຂໍໂທດ ຍັງບໍ່ພ້ອມເຍັດ", "ref": "对不起，还没准备好做。", "want": ["还没准备好"], "adult": true}
 {"id": "lo-a6-A-yang-bo-phom-neg0", "entry": "lo-a6-A-yang-bo-phom", "src_lang": "lo", "tgt_lang": "zh", "src": "ອາຫານຍັງບໍ່ພ້ອມ ຖ້າແປັບໜຶ່ງ", "neg": true, "adult": true}
-{"id": "lo-a6-A-bo-yak-yet-0-zh", "entry": "lo-a6-A-bo-yak-yet", "src_lang": "lo", "tgt_lang": "zh", "src": "ມື້ນີ້ເມື່ອຍ ບໍ່ຢາກເຍັດ", "ref": "今天累，不想做。", "want": ["不想做", "不想干"], "adult": true}
-{"id": "lo-a6-A-bo-yak-yet-1-zh", "entry": "lo-a6-A-bo-yak-yet", "src_lang": "lo", "tgt_lang": "zh", "src": "ບອກແລ້ວວ່າບໍ່ຢາກເຍັດ", "ref": "说了不想干。", "want": ["不想做", "不想干"], "adult": true}
+{"id": "lo-a6-A-bo-yak-yet-0-zh", "entry": "lo-a6-A-bo-yak-yet", "src_lang": "lo", "tgt_lang": "zh", "src": "ມື້ນີ້ເມື່ອຍ ບໍ່ຢາກເຍັດ", "ref": "今天累，不想做。", "want": ["不想操", "不想干", "不想做"], "adult": true}
+{"id": "lo-a6-A-bo-yak-yet-1-zh", "entry": "lo-a6-A-bo-yak-yet", "src_lang": "lo", "tgt_lang": "zh", "src": "ບອກແລ້ວວ່າບໍ່ຢາກເຍັດ", "ref": "说了不想干。", "want": ["不想操", "不想干", "不想做"], "adult": true}
 {"id": "lo-a6-A-ya-bangkhap-0-zh", "entry": "lo-a6-A-ya-bangkhap", "src_lang": "lo", "tgt_lang": "zh", "src": "ຢ່າບັງຄັບໃຫ້ອົມຄວຍ", "ref": "别强迫我含鸡巴。", "want": ["别强迫"], "adult": true}
 {"id": "lo-a6-A-ya-bangkhap-1-zh", "entry": "lo-a6-A-ya-bangkhap", "src_lang": "lo", "tgt_lang": "zh", "src": "ບໍ່ຢາກເຍັດ ຢ່າບັງຄັບ", "ref": "不想做，别强迫。", "want": ["别强迫"], "adult": true}
 {"id": "lo-a6-A-ya-bangkhap-neg0", "entry": "lo-a6-A-ya-bangkhap", "src_lang": "lo", "tgt_lang": "zh", "src": "ລາວບໍ່ຢາກໄປທ່ຽວ ຢ່າບັງຄັບ", "neg": true, "adult": true}
@@ -48135,7 +48135,7 @@
 {"id": "ko-a6-A-heoriheundeul-0-zh", "entry": "ko-a6-A-heoriheundeul", "src_lang": "ko", "tgt_lang": "zh", "src": "허리 흔들면서 박아 줘", "ref": "边扭腰边操我", "want": ["扭腰", "摆腰"], "adult": true}
 {"id": "ko-a6-A-heoriheundeul-1-zh", "entry": "ko-a6-A-heoriheundeul", "src_lang": "ko", "tgt_lang": "zh", "src": "올라타서 허리 흔들어 봐", "ref": "骑上来扭扭腰", "want": ["扭腰", "摆腰"], "adult": true}
 {"id": "ko-a6-A-deogeochilge-0-zh", "entry": "ko-a6-A-deogeochilge", "src_lang": "ko", "tgt_lang": "zh", "src": "살살 말고 더 거칠게 해 줘", "ref": "别温柔了，再粗暴点", "want": ["再粗暴点", "再狠一点"], "adult": true}
-{"id": "ko-a6-A-deogeochilge-1-zh", "entry": "ko-a6-A-deogeochilge", "src_lang": "ko", "tgt_lang": "zh", "src": "더 거칠게 박아, 망가뜨려 줘", "ref": "再粗暴点操，把我操坏", "want": ["再粗暴点", "再狠一点"], "adult": true}
+{"id": "ko-a6-A-deogeochilge-1-zh", "entry": "ko-a6-A-deogeochilge-f1", "src_lang": "ko", "tgt_lang": "zh", "src": "더 거칠게 박아, 망가뜨려 줘", "ref": "再粗暴点操，把我操坏", "want": ["再粗暴点操"], "adult": true}
 {"id": "ko-a6-A-meorijapgo-0-zh", "entry": "ko-a6-A-meorijapgo", "src_lang": "ko", "tgt_lang": "zh", "src": "뒤에서 머리 잡고 박아 줘", "ref": "从后面揪着我头发操", "want": ["揪着头发操", "抓着头发干"], "adult": true}
 {"id": "ko-a6-A-meorijapgo-1-zh", "entry": "ko-a6-A-meorijapgo", "src_lang": "ko", "tgt_lang": "zh", "src": "머리채 잡고 해 주는 게 좋아", "ref": "喜欢被揪着头发干", "want": ["揪着头发操", "抓着头发干"], "adult": true}
 {"id": "ko-a6-A-nunbomyeon-0-zh", "entry": "ko-a6-A-nunbomyeon", "src_lang": "ko", "tgt_lang": "zh", "src": "내 눈 보면서 빨아", "ref": "看着我的眼睛舔", "want": ["看着我舔", "看着我吸"], "adult": true}

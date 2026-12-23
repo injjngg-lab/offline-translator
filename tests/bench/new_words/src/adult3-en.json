@@ -1959,8 +1959,6 @@
   "forms": [
    "he's whipped",
    "so whipped",
-   "pussy whipped",
-   "pussy-whipped",
    "totally whipped"
   ],
   "cat": "社交情感",
@@ -1984,19 +1982,43 @@
     }
    },
    {
-    "src": "My brother is so pussy-whipped it's sad.",
-    "ref": {
-     "zh": "我弟被他女朋友拿捏得死死的，真可怜。"
-    }
-   },
-   {
     "src": "You're totally whipped, bro.",
     "ref": {
      "zh": "兄弟，你完全是个妻管严。"
-    }
+    },
+    "cid": "en-a3-whipped-2"
    }
   ],
   "adult": true
+ },
+ {
+  "id": "en-a3-whipped-f1",
+  "src": "en",
+  "cat": "社交情感",
+  "plain": "completely controlled by a partner",
+  "context": "",
+  "adult": true,
+  "forms": [
+   "pussy whipped",
+   "pussy-whipped"
+  ],
+  "tr": {
+   "zh": "被女人的逼拴得死死的"
+  },
+  "ok": {
+   "zh": [
+    "被女人吃得死死的"
+   ]
+  },
+  "ex": [
+   {
+    "src": "My brother is so pussy-whipped it's sad.",
+    "ref": {
+     "zh": "我弟被他女朋友拿捏得死死的，真可怜。"
+    },
+    "cid": "en-a3-whipped-1"
+   }
+  ]
  },
  {
   "id": "en-a3-want-the-d",
@@ -2231,8 +2253,6 @@
   "src": "en",
   "forms": [
    "manwhore",
-   "man whore",
-   "man-whore",
    "manwhores"
   ],
   "cat": "社交情感",
@@ -2254,19 +2274,43 @@
     }
    },
    {
-    "src": "He used to be a man-whore, now he's married with twins.",
-    "ref": {
-     "zh": "他以前是个滥交男，现在结婚有双胞胎了。"
-    }
-   },
-   {
     "src": "Every guy in that band is a manwhore.",
     "ref": {
      "zh": "那乐队每个男的都是种马。"
-    }
+    },
+    "cid": "en-a3-manwhore-2"
    }
   ],
   "adult": true
+ },
+ {
+  "id": "en-a3-manwhore-f1",
+  "src": "en",
+  "cat": "社交情感",
+  "plain": "a man who has sex with many people",
+  "context": "",
+  "adult": true,
+  "forms": [
+   "man whore",
+   "man-whore"
+  ],
+  "tr": {
+   "zh": "男婊子"
+  },
+  "ok": {
+   "zh": [
+    "种马"
+   ]
+  },
+  "ex": [
+   {
+    "src": "He used to be a man-whore, now he's married with twins.",
+    "ref": {
+     "zh": "他以前是个滥交男，现在结婚有双胞胎了。"
+    },
+    "cid": "en-a3-manwhore-1"
+   }
+  ]
  },
  {
   "id": "en-a3-softboy",
@@ -11144,8 +11188,7 @@
   "src": "en",
   "forms": [
    "revenge sex",
-   "revenge hookup",
-   "revenge fuck"
+   "revenge hookup"
   ],
   "cat": "社交情感",
   "tr": {
@@ -11180,6 +11223,26 @@
    }
   ],
   "adult": true
+ },
+ {
+  "id": "en-a3-revenge-sex-f1",
+  "src": "en",
+  "cat": "社交情感",
+  "plain": "having sex with someone to get back at an ex or partner",
+  "context": "",
+  "adult": true,
+  "forms": [
+   "revenge fuck"
+  ],
+  "tr": {
+   "zh": "报复炮"
+  },
+  "ok": {
+   "zh": [
+    "报复性打炮"
+   ]
+  },
+  "ex": []
  },
  {
   "id": "en-a3-no-contact",
@@ -14280,9 +14343,6 @@
   "id": "en-a3-flat-ass",
   "src": "en",
   "forms": [
-   "flat ass",
-   "no ass",
-   "pancake ass",
    "pancake butt",
    "no booty"
   ],
@@ -14299,28 +14359,55 @@
   "context": "",
   "ex": [
    {
-    "src": "I have a flat ass, squats aren't working.",
-    "ref": {
-     "zh": "我屁股扁平，深蹲都没用。"
-    }
-   },
-   {
     "src": "He's hot but pancake butt, can't have everything.",
     "ref": {
      "zh": "他挺帅，就是没屁股，不能啥都有。"
-    }
+    },
+    "cid": "en-a3-flat-ass-1"
    },
    {
     "src": "No booty, all personality.",
     "ref": {
      "zh": "没屁股，全靠个性。"
-    }
+    },
+    "cid": "en-a3-flat-ass-2"
    }
   ],
   "adult": true,
   "exclude": "\\b(pirates?|treasure|loot|gold|captain)\\b|no ass-",
   "neg": [
    "No booty on this ship, captain."
+  ]
+ },
+ {
+  "id": "en-a3-flat-ass-f1",
+  "src": "en",
+  "cat": "生活方式",
+  "plain": "a very flat butt",
+  "context": "",
+  "adult": true,
+  "exclude": "\\b(pirates?|treasure|loot|gold|captain)\\b|no ass-",
+  "forms": [
+   "flat ass",
+   "no ass",
+   "pancake ass"
+  ],
+  "tr": {
+   "zh": "没屁股"
+  },
+  "ok": {
+   "zh": [
+    "屁股扁平"
+   ]
+  },
+  "ex": [
+   {
+    "src": "I have a flat ass, squats aren't working.",
+    "ref": {
+     "zh": "我屁股扁平，深蹲都没用。"
+    },
+    "cid": "en-a3-flat-ass-0"
+   }
   ]
  },
  {
@@ -15861,10 +15948,7 @@
   "id": "en-a3-tits-out",
   "src": "en",
   "forms": [
-   "tits out",
-   "boobs out",
-   "titties out",
-   "tits out for"
+   "boobs out"
   ],
   "cat": "网络流行语",
   "tr": {
@@ -15879,31 +15963,56 @@
   "context": "",
   "ex": [
    {
-    "src": "Tits out for the boys! — every drunk girl at Coachella.",
-    "ref": {
-     "zh": "“为兄弟们露奶！”——科切拉每个喝醉的女生都这么喊。"
-    }
-   },
-   {
     "src": "She went boobs out on the beach in Ibiza.",
     "ref": {
      "zh": "她在伊维萨的海滩上露胸了。"
-    }
-   },
-   {
-    "src": "Titties out on Instagram? It'll get deleted.",
-    "ref": {
-     "zh": "在Instagram上露胸？会被删的。"
-    }
+    },
+    "cid": "en-a3-tits-out-1"
    }
   ],
   "adult": true
  },
  {
+  "id": "en-a3-tits-out-f1",
+  "src": "en",
+  "cat": "网络流行语",
+  "plain": "showing breasts / flashing",
+  "context": "",
+  "adult": true,
+  "forms": [
+   "tits out",
+   "titties out",
+   "tits out for"
+  ],
+  "tr": {
+   "zh": "露奶子"
+  },
+  "ok": {
+   "zh": [
+    "奶子露出来"
+   ]
+  },
+  "ex": [
+   {
+    "src": "Tits out for the boys! — every drunk girl at Coachella.",
+    "ref": {
+     "zh": "“为兄弟们露奶！”——科切拉每个喝醉的女生都这么喊。"
+    },
+    "cid": "en-a3-tits-out-0"
+   },
+   {
+    "src": "Titties out on Instagram? It'll get deleted.",
+    "ref": {
+     "zh": "在Instagram上露胸？会被删的。"
+    },
+    "cid": "en-a3-tits-out-2"
+   }
+  ]
+ },
+ {
   "id": "en-a3-sexy-dms",
   "src": "en",
   "forms": [
-   "horny texts",
    "sexy texts",
    "spicy texts",
    "dirty pics and texts"
@@ -15921,27 +16030,51 @@
   "context": "",
   "ex": [
    {
-    "src": "He sends horny texts at work, I'm blushing at my desk.",
-    "ref": {
-     "zh": "他上班时发色情消息，我在工位上脸红。"
-    }
-   },
-   {
-    "src": "Horny texts all day, then he cancels the date.",
-    "ref": {
-     "zh": "发了一整天骚话短信，结果他取消了约会。"
-    }
-   },
-   {
     "src": "My wife found the spicy texts.",
     "ref": {
      "zh": "我老婆发现了那些色色的短信。"
-    }
+    },
+    "cid": "en-a3-sexy-dms-2"
    }
   ],
   "adult": true,
   "neg": [
    "Flirty texts all day, then he cancels the date."
+  ]
+ },
+ {
+  "id": "en-a3-sexy-dms-f1",
+  "src": "en",
+  "cat": "社交情感",
+  "plain": "flirty or sexual text messages",
+  "context": "",
+  "adult": true,
+  "forms": [
+   "horny texts"
+  ],
+  "tr": {
+   "zh": "发骚的消息"
+  },
+  "ok": {
+   "zh": [
+    "骚话短信"
+   ]
+  },
+  "ex": [
+   {
+    "src": "He sends horny texts at work, I'm blushing at my desk.",
+    "ref": {
+     "zh": "他上班时发色情消息，我在工位上脸红。"
+    },
+    "cid": "en-a3-sexy-dms-0"
+   },
+   {
+    "src": "Horny texts all day, then he cancels the date.",
+    "ref": {
+     "zh": "发了一整天骚话短信，结果他取消了约会。"
+    },
+    "cid": "en-a3-sexy-dms-1"
+   }
   ]
  },
  {

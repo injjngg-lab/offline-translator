@@ -846,10 +846,7 @@
   "id": "en-a2-hoe-era",
   "src": "en",
   "forms": [
-   "hoe era",
-   "ho era",
-   "my hoe era",
-   "hoe season"
+   "ho era"
   ],
   "cat": "社交情感",
   "tr": {
@@ -863,27 +860,52 @@
   },
   "plain": "a period of having lots of casual sex",
   "context": "",
+  "ex": [],
+  "adult": true
+ },
+ {
+  "id": "en-a2-hoe-era-f1",
+  "src": "en",
+  "cat": "社交情感",
+  "plain": "a period of having lots of casual sex",
+  "context": "",
+  "adult": true,
+  "forms": [
+   "hoe era",
+   "my hoe era",
+   "hoe season"
+  ],
+  "tr": {
+   "zh": "骚浪期"
+  },
+  "ok": {
+   "zh": [
+    "到处约炮的阶段"
+   ]
+  },
   "ex": [
    {
     "src": "I'm entering my hoe era after this breakup.",
     "ref": {
      "zh": "分手后我要进入放飞乱约的阶段了。"
-    }
+    },
+    "cid": "en-a2-hoe-era-0"
    },
    {
     "src": "Her hoe era lasted like three weeks, lol.",
     "ref": {
      "zh": "她的放飞期大概只撑了三周，哈哈。"
-    }
+    },
+    "cid": "en-a2-hoe-era-1"
    },
    {
     "src": "He's out of his hoe era and wants something serious now.",
     "ref": {
      "zh": "他浪够了，现在想认真谈。"
-    }
+    },
+    "cid": "en-a2-hoe-era-2"
    }
-  ],
-  "adult": true
+  ]
  },
  {
   "id": "en-a2-negging",
@@ -3262,9 +3284,7 @@
   "src": "en",
   "forms": [
    "dumptruck",
-   "dump truck booty",
-   "dump truck ass",
-   "dumptruck ass"
+   "dump truck booty"
   ],
   "cat": "生活方式",
   "tr": {
@@ -3289,12 +3309,6 @@
     "ref": {
      "zh": "大肥臀，她自己也知道。"
     }
-   },
-   {
-    "src": "Guys are obsessed with a dumptruck ass.",
-    "ref": {
-     "zh": "男的都迷那种大肥臀。"
-    }
    }
   ],
   "neg": [
@@ -3303,6 +3317,36 @@
   ],
   "adult": true,
   "exclude": "\\b(road|construction|gravel|dirt|mud|driver|drove|driv\\w*|parked|load\\w*|unload\\w*|site|highway|crash\\w*|toy|stuck)\\b"
+ },
+ {
+  "id": "en-a2-dumptruck-f1",
+  "src": "en",
+  "cat": "生活方式",
+  "plain": "very big butt",
+  "context": "\\b(she|her|he|his|got|booty|ass|butt|girl|guy|staring|thick)\\b",
+  "adult": true,
+  "exclude": "\\b(road|construction|gravel|dirt|mud|driver|drove|driv\\w*|parked|load\\w*|unload\\w*|site|highway|crash\\w*|toy|stuck)\\b",
+  "forms": [
+   "dump truck ass",
+   "dumptruck ass"
+  ],
+  "tr": {
+   "zh": "大肥屁股"
+  },
+  "ok": {
+   "zh": [
+    "屁股大得离谱"
+   ]
+  },
+  "ex": [
+   {
+    "src": "Guys are obsessed with a dumptruck ass.",
+    "ref": {
+     "zh": "男的都迷那种大肥臀。"
+    },
+    "cid": "en-a2-dumptruck-2"
+   }
+  ]
  },
  {
   "id": "en-a2-girthy",

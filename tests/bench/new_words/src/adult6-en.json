@@ -7067,8 +7067,6 @@
   "id": "en-a6-A-side-hoe",
   "src": "en",
   "forms": [
-   "side hoe",
-   "side bitch",
    "side hoes"
   ],
   "cat": "出轨与偷情",
@@ -7082,22 +7080,65 @@
   },
   "context": "",
   "exclude": "",
+  "ex": [],
+  "neg": [],
+  "adult": true
+ },
+ {
+  "id": "en-a6-A-side-hoe-f2",
+  "src": "en",
+  "cat": "出轨与偷情",
+  "context": "",
+  "exclude": "",
+  "adult": true,
+  "forms": [
+   "side bitch"
+  ],
+  "tr": {
+   "zh": "外面的婊子"
+  },
+  "ok": {
+   "zh": [
+    "小三"
+   ]
+  },
+  "ex": [
+   {
+    "src": "I refuse to be anybody's side bitch.",
+    "ref": {
+     "zh": "我才不当谁的小三。"
+    },
+    "cid": "en-a6-A-side-hoe-1"
+   }
+  ]
+ },
+ {
+  "id": "en-a6-A-side-hoe-f1",
+  "src": "en",
+  "cat": "出轨与偷情",
+  "context": "",
+  "exclude": "",
+  "adult": true,
+  "forms": [
+   "side hoe"
+  ],
+  "tr": {
+   "zh": "外面的骚货"
+  },
+  "ok": {
+   "zh": [
+    "小三"
+   ]
+  },
   "ex": [
    {
     "src": "He's got a side hoe in every city.",
     "ref": {
      "zh": "他每个城市都有个小三。"
-    }
-   },
-   {
-    "src": "I refuse to be anybody's side bitch.",
-    "ref": {
-     "zh": "我才不当谁的小三。"
-    }
+    },
+    "cid": "en-a6-A-side-hoe-0"
    }
-  ],
-  "neg": [],
-  "adult": true
+  ]
  },
  {
   "id": "en-a6-A-sneaking-around",

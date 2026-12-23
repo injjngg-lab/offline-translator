@@ -10989,9 +10989,7 @@
   "id": "vi-a6-B-chich-xong-block",
   "src": "vi",
   "forms": [
-   "chịch xong block",
-   "ngủ xong block",
-   "chịch xong chặn"
+   "ngủ xong block"
   ],
   "cat": "约炮软件与一夜情",
   "tr": {
@@ -11006,28 +11004,45 @@
   "exclude": "",
   "ex": [
    {
-    "src": "Thằng đó chịch xong block luôn, không một lời.",
-    "ref": {
-     "zh": "那小子睡完就拉黑，一句话都没有。"
-    }
-   },
-   {
     "src": "Em bị ngủ xong block, cay lắm.",
     "ref": {
      "zh": "我被睡完就拉黑了，气死了。"
-    }
+    },
+    "cid": "vi-a6-B-chich-xong-block-1"
    }
   ],
   "neg": [],
   "adult": true
  },
  {
+  "id": "vi-a6-B-chich-xong-block-f1",
+  "src": "vi",
+  "cat": "约炮软件与一夜情",
+  "context": "",
+  "exclude": "",
+  "adult": true,
+  "forms": [
+   "chịch xong block",
+   "chịch xong chặn"
+  ],
+  "tr": {
+   "zh": "干完就拉黑"
+  },
+  "ex": [
+   {
+    "src": "Thằng đó chịch xong block luôn, không một lời.",
+    "ref": {
+     "zh": "那小子睡完就拉黑，一句话都没有。"
+    },
+    "cid": "vi-a6-B-chich-xong-block-0"
+   }
+  ]
+ },
+ {
   "id": "vi-a6-B-chich-xong-bo",
   "src": "vi",
   "forms": [
-   "chịch xong bỏ",
-   "ngủ xong rồi bỏ",
-   "chịch chán rồi bỏ"
+   "ngủ xong rồi bỏ"
   ],
   "cat": "约炮软件与一夜情",
   "tr": {
@@ -11042,20 +11057,39 @@
   "exclude": "",
   "ex": [
    {
-    "src": "Nó chuyên dụ gái rồi chịch xong bỏ.",
-    "ref": {
-     "zh": "他专门骗女生，睡完就甩。"
-    }
-   },
-   {
     "src": "Anh đừng có ngủ xong rồi bỏ em đấy.",
     "ref": {
      "zh": "你可别睡完就把我甩了。"
-    }
+    },
+    "cid": "vi-a6-B-chich-xong-bo-1"
    }
   ],
   "neg": [],
   "adult": true
+ },
+ {
+  "id": "vi-a6-B-chich-xong-bo-f1",
+  "src": "vi",
+  "cat": "约炮软件与一夜情",
+  "context": "",
+  "exclude": "",
+  "adult": true,
+  "forms": [
+   "chịch xong bỏ",
+   "chịch chán rồi bỏ"
+  ],
+  "tr": {
+   "zh": "干完就甩"
+  },
+  "ex": [
+   {
+    "src": "Nó chuyên dụ gái rồi chịch xong bỏ.",
+    "ref": {
+     "zh": "他专门骗女生，睡完就甩。"
+    },
+    "cid": "vi-a6-B-chich-xong-bo-0"
+   }
+  ]
  },
  {
   "id": "vi-a6-B-ban-tinh-co-dinh",
@@ -11420,7 +11454,6 @@
   "id": "vi-a6-B-moi-nguoi-mot-nga",
   "src": "vi",
   "forms": [
-   "chịch xong mỗi người một ngả",
    "ngủ xong mỗi người một ngả"
   ],
   "cat": "约炮软件与一夜情",
@@ -11436,20 +11469,38 @@
   "exclude": "",
   "ex": [
    {
-    "src": "Thỏa thuận rồi, chịch xong mỗi người một ngả.",
-    "ref": {
-     "zh": "说好了，睡完各走各的。"
-    }
-   },
-   {
     "src": "Tình một đêm thì ngủ xong mỗi người một ngả thôi.",
     "ref": {
      "zh": "一夜情就是睡完各走各的。"
-    }
+    },
+    "cid": "vi-a6-B-moi-nguoi-mot-nga-1"
    }
   ],
   "neg": [],
   "adult": true
+ },
+ {
+  "id": "vi-a6-B-moi-nguoi-mot-nga-f1",
+  "src": "vi",
+  "cat": "约炮软件与一夜情",
+  "context": "",
+  "exclude": "",
+  "adult": true,
+  "forms": [
+   "chịch xong mỗi người một ngả"
+  ],
+  "tr": {
+   "zh": "干完各走各的"
+  },
+  "ex": [
+   {
+    "src": "Thỏa thuận rồi, chịch xong mỗi người một ngả.",
+    "ref": {
+     "zh": "说好了，睡完各走各的。"
+    },
+    "cid": "vi-a6-B-moi-nguoi-mot-nga-0"
+   }
+  ]
  },
  {
   "id": "vi-a6-B-chi-tim-chich",
@@ -12566,8 +12617,7 @@
   "src": "vi",
   "forms": [
    "ngủ với vợ người ta",
-   "ngủ với vợ thằng khác",
-   "chịch vợ người ta"
+   "ngủ với vợ thằng khác"
   ],
   "cat": "出轨与偷情",
   "tr": {
@@ -12586,16 +12636,33 @@
     "ref": {
      "zh": "你睡了别人老婆还炫耀？"
     }
-   },
-   {
-    "src": "Nó bị đánh vì chịch vợ người ta.",
-    "ref": {
-     "zh": "他因为操了别人老婆被打。"
-    }
    }
   ],
   "neg": [],
   "adult": true
+ },
+ {
+  "id": "vi-a6-B-ngu-voi-vo-nguoi-ta-f1",
+  "src": "vi",
+  "cat": "出轨与偷情",
+  "context": "",
+  "exclude": "",
+  "adult": true,
+  "forms": [
+   "chịch vợ người ta"
+  ],
+  "tr": {
+   "zh": "干别人老婆"
+  },
+  "ex": [
+   {
+    "src": "Nó bị đánh vì chịch vợ người ta.",
+    "ref": {
+     "zh": "他因为操了别人老婆被打。"
+    },
+    "cid": "vi-a6-B-ngu-voi-vo-nguoi-ta-1"
+   }
+  ]
  },
  {
   "id": "vi-a6-B-ngu-voi-chong-nguoi-ta",
@@ -13465,7 +13532,6 @@
   "src": "vi",
   "forms": [
    "ngủ với bạn thân của vợ",
-   "chịch bạn thân của vợ",
    "ngủ với bạn thân vợ"
   ],
   "cat": "出轨与偷情",
@@ -13485,16 +13551,33 @@
     "ref": {
      "zh": "老婆生孩子期间他睡了老婆闺蜜。"
     }
-   },
-   {
-    "src": "Chịch bạn thân của vợ là tội không tha được.",
-    "ref": {
-     "zh": "操老婆闺蜜是不可饶恕的。"
-    }
    }
   ],
   "neg": [],
   "adult": true
+ },
+ {
+  "id": "vi-a6-B-ban-than-cua-vo-f1",
+  "src": "vi",
+  "cat": "出轨与偷情",
+  "context": "",
+  "exclude": "",
+  "adult": true,
+  "forms": [
+   "chịch bạn thân của vợ"
+  ],
+  "tr": {
+   "zh": "干老婆闺蜜"
+  },
+  "ex": [
+   {
+    "src": "Chịch bạn thân của vợ là tội không tha được.",
+    "ref": {
+     "zh": "操老婆闺蜜是不可饶恕的。"
+    },
+    "cid": "vi-a6-B-ban-than-cua-vo-1"
+   }
+  ]
  },
  {
   "id": "vi-a6-B-meo-mo",
