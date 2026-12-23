@@ -980,7 +980,7 @@ If this is a private r | | | | | | | | | | | | | |
 
 
 <<<<<<< HEAD
-工作流运行：https://github.com/injjngg-lab/offline-translator/actions/runs/51059527400（提交 bde5eaa）
+工作流运行：云端运行 51059527400（提交 bde5eaa）
 =======
 工作流运行：云端运行 51059527400（提交 bde5eaa）
 >>>>>>> 8222a7594428e0aa7cc46b789f7f5e7868a9f1d5
