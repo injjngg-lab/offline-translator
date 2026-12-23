@@ -5,6 +5,7 @@
 按 App 的收音链路（app_chain.vad_segments = AudioCapture 的对照实现）切段，然后查三件事：
 
 1. 每个采样最多交出一次（同一段声音不许交给识别两遍；12-23 真机 4e3b1e7 一场重复交了 10 次 125 秒）。
+   例外只有标明的切口重叠（D-033L：12 秒必切后的下一段开头多带切口前 2 秒，文字上再去重）。
 2. 有人说话的采样被交出去的比例（漏听；12-23 真机后半场 17 处共 122 秒没录到）。
 3. 人声里连着 2.5 秒以上没交出去的空白有几处。
 
@@ -140,12 +141,14 @@ def speech_mask(clean, vad_model):
 
 def replay(x, truth, vad_model, pause, lang="en"):
     """按 App 的链路切段，返回覆盖情况"""
-    spans = []
-    segs = ac.vad_segments(x, vad_model, silence=pause, lang=lang, spans=spans)
-    assert len(segs) == len(spans)
+    spans, overlaps = [], []
+    segs = ac.vad_segments(x, vad_model, silence=pause, lang=lang, spans=spans, overlaps=overlaps)
+    assert len(segs) == len(spans) == len(overlaps)
     count = np.zeros(len(x), np.int16)
-    for (a, b), s in zip(spans, segs):
-        assert b - a == len(s), "段的起止和交出的采样数对不上"
+    for (a, b), s, ov in zip(spans, segs, overlaps):
+        # 切口重叠（D-033L）：必切后的下一段开头多带的那截是有意重复的，不算在“只交一次”里，但必须正好是切口前的录音
+        assert b - a == len(s) - ov, "段的起止和交出的采样数对不上"
+        assert 0 <= ov <= ac.SEAM_OVERLAP_SECONDS * SR
         count[a:b] += 1
     got = count > 0
     miss = truth & ~got
@@ -165,6 +168,8 @@ def replay(x, truth, vad_model, pause, lang="en"):
         "segments": len(spans),
         "delivered_s": round(float(got.sum()) / SR, 1),
         "twice_s": round(float((count > 1).sum()) / SR, 2),
+        "overlap_segments": int(sum(1 for o in overlaps if o > 0)),
+        "overlap_s": round(sum(overlaps) / SR, 1),
         "cover": round(float((truth & got).sum()) / max(int(truth.sum()), 1), 4),
         "gaps": gaps,
         "seg_median_s": round(float(np.median(d)), 1),
@@ -198,9 +203,9 @@ def main():
                 ok = r["twice_s"] == 0 and r["cover"] >= MIN_COVER[name]
                 if not ok:
                     bad.append(r)
-                print("%s 倍速 %.2f %-5s 停顿 %.2f：盖住人声 %5.1f%%（门槛 %.0f%%） 重复交出 %.2f 秒 空白 %s 段数 %d 段长中位 %.1f 最长 %.1f"
+                print("%s 倍速 %.2f %-5s 停顿 %.2f：盖住人声 %5.1f%%（门槛 %.0f%%） 重复交出 %.2f 秒 空白 %s 段数 %d（带切口重叠 %d 段）段长中位 %.1f 最长 %.1f"
                       % ("通过" if ok else "不过", sp, name, pause, 100 * r["cover"], 100 * MIN_COVER[name], r["twice_s"],
-                         r["gaps"], r["segments"], r["seg_median_s"], r["seg_max_s"]), flush=True)
+                         r["gaps"], r["segments"], r["overlap_segments"], r["seg_median_s"], r["seg_max_s"]), flush=True)
     if a.json:
         json.dump({"rows": rows, "min_cover": MIN_COVER}, open(a.json, "w"), ensure_ascii=False, indent=1)
     if bad and not a.no_gate:

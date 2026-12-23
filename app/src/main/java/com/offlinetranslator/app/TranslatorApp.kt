@@ -55,6 +55,7 @@ class TranslatorApp : Application() {
             com.offlinetranslator.app.asr.ChineseHomophoneFixer.load(this)
             // 新词表（团播、yyds…，D-001W）：自带的和有网时下载来的，用新的；然后有网就查一下有没有更新的
             com.offlinetranslator.app.mt.NewWords.load(this)
+            runCatching { com.offlinetranslator.app.mt.EnSound.load(this) }   // 英语专名读音纠错、生词保留用的词频表（D-004W，约 2MB）；出错不连累后面
             com.offlinetranslator.app.mt.UserWords.load(this)   // 我的词表（设置里自己加的词）
             com.offlinetranslator.app.mt.NewWordsUpdater.checkInBackground(this)
             // 专名词表（D-006E：英↔中快模型前先换地名人名品牌的标准译法）
