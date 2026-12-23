@@ -8,6 +8,7 @@
 | 2026-12-23 12:28 | speech-e2e | [bench-d016l-lo-fc-summary.json](speech-e2e/bench-d016l-lo-fc-summary.json) | 汇总 | 0 KB |
 | 2026-12-23 11:55 | speech-e2e | [bench-d016l-zh-ens-report.md](speech-e2e/bench-d016l-zh-ens-report.md) | 报告 | 32 KB |
 | 2026-12-23 11:55 | speech-e2e | [bench-d016l-zh-ens-summary.json](speech-e2e/bench-d016l-zh-ens-summary.json) | 汇总 | 56 KB |
+| 2026-12-23 11:30 | live-draft（本机） | [live-timeline-run19-71140f6.txt.gz](live-draft/live-timeline-run19-71140f6.txt.gz) | 记录 | 6 KB |
 | 2026-12-23 10:12 | speech-e2e | [bench-d016l-vi-2b-report.md](speech-e2e/bench-d016l-vi-2b-report.md) | 报告 | 25 KB |
 | 2026-12-23 10:12 | speech-e2e | [bench-d016l-vi-2b-summary.json](speech-e2e/bench-d016l-vi-2b-summary.json) | 汇总 | 30 KB |
 | 2026-12-23 10:03 | mt-big | [report-mtbig-d006e-names.jsonl.gz](mt-big/report-mtbig-d006e-names.jsonl.gz) | 报告 | 6767 KB |
