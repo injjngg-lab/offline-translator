@@ -208,7 +208,7 @@ def cmd_run(argv):
             sg = [x for _, x, _, _ in ps]
             adult = plan(c)[0]
             tidy = adult or len(sg) > 1
-            text = segment.join([segment.polish(o, x, c["src_lang"], c["tgt_lang"], sole=len(sg) == 1) for _, x, o, _ in ps],
+            text = segment.join([segment.polish(o, x, c["src_lang"], c["tgt_lang"], sole=len(sg) == 1, more=i < len(ps) - 1) for i, (_, x, o, _) in enumerate(ps)],
                                 c["tgt_lang"]) if tidy else ps[0][2]
             f.write(json.dumps(dict(id=c["id"], d=c["d"], kind=c["kind"], set=c["set"], adult_plan=adult, segs=len(sg),
                                     out=text, ms=round(sum(m for *_, m in ps))), ensure_ascii=False) + "\n")

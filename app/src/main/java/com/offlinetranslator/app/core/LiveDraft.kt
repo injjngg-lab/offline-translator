@@ -41,6 +41,7 @@ class LiveDraft(
     /** 最近一次识别的全文（没等两次一致）：对话页原文直接显示它，说到哪显示到哪；末尾几个字下一次可能会变 */
     var latest = ""
         private set
+    private var held = 0
 
     /** 下一步要翻的：[fixed] = 新说完的小半句（翻完用 [putFixed]），[tail] = 没说完的尾巴（用 [putTail]）；没有就空 */
     class Todo(val fixed: List<String>, val tail: String)
@@ -48,7 +49,15 @@ class LiveDraft(
     /** 喂一次重识别结果；返回要翻什么。原文没变长、也没有新小半句时尾巴为空（不白翻） */
     fun feed(text: String): Todo {
         source = agree.feed(text).first
-        latest = text.trim()
+        // 只涨不缩（D-030L，真机录屏 172 秒里已显示的字缩回去 25 次）：这次识别比屏幕上的短（常是末尾几个词这一拍没认出来），
+        // 先留着上一次的，最多留 [HOLD] 拍（约 1 秒）；还是短就认它（说话人确实改口了，或上一次多认了）
+        val now = text.trim()
+        if (units(now) < units(latest) && held < HOLD) {
+            held++
+        } else {
+            latest = now
+            held = 0
+        }
         if (steady) {
             // 只看已经交出去的话之后的部分，连着两次识别一致的开头才算定下来（D-028L）。原来要整段从头一致：
             // 长段里识别每次都会回头改前面一两个词，“一致的开头”就卡住不长，真机上中文最长 17 秒不动
@@ -215,6 +224,9 @@ class LiveDraft(
     companion object {
         /** 小半句至少多少字（按字算的语言）/词 */
         fun minUnits(lang: Lang): Int = if (lang.code in LiveCaption.CHAR_LANGS) 8 else 4
+
+        /** 最近一次识别比已显示的短时，已显示的最多留几拍 */
+        const val HOLD = 2
 
         /** 对位用：认已固定部分的最后几个词，在数到的位置前后几个词里找 */
         const val ANCHOR = 3

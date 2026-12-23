@@ -10,7 +10,7 @@ import kotlin.math.sqrt
  * 接下来几秒又迟迟不算“开始说”，整句整句漏掉（对照视频文稿，后半段漏了约三成）。同一批录音放大 10 倍后只剩 7% 认不出。
  *
  * 做法（每 512 个采样一窗）：
- * 1. 记最近 8 秒每窗的音量（只在人声频段 300–3400 Hz 量，D-029L）；去掉最响的 5%（约 0.4 秒）之后最响的一窗当作“说话有多响”，最轻的一窗当作“底噪有多响”。
+ * 1. 记最近 8 秒每窗的音量（只在人声频段 300–3400 Hz 量，D-029L）；去掉最响的八分之一（约 1 秒；D-028L 起 5%，D-031L 加大）之后最响的一窗当作“说话有多响”，最轻的一窗当作“底噪有多响”。
  *    去掉最响的 5% 是 D-028L 加的：真机上视频里一声短响（32 毫秒）曾被当成“说话有这么响”，放大停了 8 秒，那 8 秒的话整段漏掉；
  * 2. 放大倍数 = 让“说话那么响”的窗到 [TARGET]，最多 [MAX] 倍，而且底噪放大后不超过 [NOISE_CEIL]（不把底噪放成“像有人说话”）；
  *    不到 1 倍按 1 倍——正常音量的录音一个采样都不改；
@@ -36,10 +36,10 @@ class AutoGain {
         const val RISE = 1.06f
         const val GATE = 1.6f
         const val HANG = 6
-        /** 最响的 1/SKIP（5%）不算数 */
-        const val SKIP = 20
-        /** 单窗放大后的均方根上限（约 −12 dBFS） */
-        const val LIMIT = 0.25f
+        /** 最响的 1/SKIP（八分之一，约 1 秒）不算数：D-031L 从 5% 加大，现场每隔一两秒一声 0.2 秒的短响也不压低倍数 */
+        const val SKIP = 8
+        /** 单窗放大后的均方根上限（约 −20 dBFS，比“说话那么响”高 6 dB）：D-031L 从 0.25 降下来，短响放大后不再比人声响 14 dB 把说话检测带偏 */
+        const val LIMIT = 0.10f
 
         // 二阶巴特沃斯，16 kHz：高通 300 Hz、低通 3400 Hz（和 Python 对照同一组系数）
         private const val HB0 = 0.9200661584291678
@@ -67,6 +67,10 @@ class AutoGain {
     private var quiet = 0
     /** 记着的放大倍数（停顿里实际不放大，这个值不掉）：≥ 某个数说明录音整体很小声 */
     @Volatile var boost = 1f
+        private set
+
+    /** 放大前、人声频段里最近 8 秒“说话那么响”的窗比最轻的窗高多少 dB（D-032L）；攒不够 1 秒时是 NaN */
+    @Volatile var snrDb = Float.NaN
         private set
 
     /** 现在的放大倍数（1 = 没放大） */
@@ -105,16 +109,20 @@ class AutoGain {
         if (count >= MIN_WINDOWS && top > 0f) {
             want = minOf(TARGET / top, MAX, NOISE_CEIL / maxOf(low, 1e-7f)).coerceAtLeast(1f)
             quiet = if (r < low * GATE) quiet + 1 else 0
+            snrDb = if (low > 0f) (20.0 * kotlin.math.log10((top / low).toDouble())).toFloat() else Float.NaN
         }
         boost = if (want >= boost) minOf(want, boost * RISE) else want
         var g = if (quiet > HANG) 1f else boost
-        if (full * g > LIMIT) g = maxOf(LIMIT / full, 1f)
+        // 这一窗太响被压下来时整窗直接用压低后的倍数（D-031L）：从旧倍数慢慢过渡的话，窗的前半截还是按旧倍数放大，一声响照样冲到很响
+        val limited = full * g > LIMIT
+        if (limited) g = maxOf(LIMIT / full, 1f)
         val prev = gain
         gain = g
         if (g == 1f && prev == 1f) return g
-        val step = (g - prev) / n
+        val from = if (limited && g < prev) g else prev
+        val step = (g - from) / n
         for (i in 0 until n) {
-            val y = x[i] * (prev + step * i)
+            val y = x[i] * (from + step * i)
             x[i] = if (y > 1f) 1f else if (y < -1f) -1f else y
         }
         return g
@@ -127,6 +135,7 @@ class AutoGain {
         h1 = 0.0; h2 = 0.0; l1 = 0.0; l2 = 0.0
         boost = 1f
         gain = 1f
+        snrDb = Float.NaN
     }
 }
 

@@ -147,23 +147,80 @@ object SpeechSegmenter {
     /**
      * 一段译文的收尾：去掉首尾空白和结尾的逗号；句首大写；原文是问句而译文没有问号就补上。
      * 分成几段翻的（[sole] 为 false）每段没有句末标点还要补句号，好接成一整段；整句只有一段时不补句号。
+     * D-007E（真机诊断 340c67d：长句在逗号处切开后每块补句号，译文中间断成两句）：原文这一块以逗号结尾（切块时在句中逗号处切开的），
+     * 不补句号；后面还有块（[more]）就补逗号接上。中文译文统一全角标点、金额满万按“万/亿”写（[zhTidy]）。
      */
-    fun polish(out: String, srcPiece: String, src: String, tgt: String, sole: Boolean = false): String {
+    fun polish(out: String, srcPiece: String, src: String, tgt: String, sole: Boolean = false, more: Boolean = false): String {
         var t = out.pyStrip()
         while (t.isNotEmpty() && t.last() in ",，、") t = t.dropLast(1).pyRstrip()
         if (t.isEmpty()) return t
         t = capitalize(t, tgt)
+        if (tgt == "zh") t = zhTidy(t)
         val q = isQuestion(srcPiece, src)
         val wide = tgt == "zh" || tgt == "ja"
         if (q && t.last() in ".。" && !t.endsWith("..") && !t.endsWith("。。")) {
             t = t.dropLast(1).pyRstrip()
             if (t.isEmpty()) return t
         }
+        val mid = !sole && endsSoft(srcPiece)
+        if (mid && !q) {
+            if (t.last() in ".。" && !t.endsWith("..") && !t.endsWith("。。") && !t.endsWith("...")) {
+                t = t.dropLast(1).pyRstrip()
+                if (t.isEmpty()) return t
+            }
+            if (more && t.last() !in "$END_OK—") t += if (wide) "，" else ","
+            return t
+        }
         if (t.last() !in END_OK) {
             if (q) t += if (wide) "？" else "?"
             else if (!sole) t += if (wide) "。" else "."
         }
         return t
+    }
+
+    /** 原文这一块是不是在句中逗号处切开的（以逗号、顿号、冒号结尾；切块时逗号留在前一块） */
+    fun endsSoft(piece: String): Boolean {
+        val p = piece.trim { it in " \t\r\n\u00a0\u3000" }
+        return p.isNotEmpty() && p.last() in ",，、:：،"
+    }
+
+    private const val ZH_CLOSE = "”’）」』"
+    private val RE_ZH_COMMA = Regex("(?<=[$CJK$ZH_CLOSE])[ ]*,[ ]*|(?<![0-9]),[ ]*(?=[$CJK“‘（「『])")
+    private val RE_ZH_Q = Regex("(?<=[$CJK${ZH_CLOSE}0-9%])[ ]*\\?")
+    private val RE_ZH_EX = Regex("(?<=[$CJK$ZH_CLOSE])[ ]*!")
+    private val RE_ZH_COLON = Regex("(?<=[$CJK])[ ]*:[ ]*")
+    private val RE_ZH_SEMI = Regex("(?<=[$CJK])[ ]*;[ ]*")
+    private val RE_ZH_DOTS = Regex("\\.{3,}|。{3,}|…+")
+    private val RE_ZH_PERIOD = Regex("(?<=[$CJK$ZH_CLOSE])\\.(?![0-9.])")
+    private val RE_ZH_MONEY = Regex(
+        "(?<![0-9.,])([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{5,})(?![0-9.,])(?=[ ]*(?:元|美元|人民币|欧元|英镑|日元|港元|港币|韩元|泰铢|越南盾|澳元|加元|新元|卢比|块钱|块))",
+    )
+
+    /** 中文译文：半角标点换全角（快模型出半角、混元出全角，同一气泡里混着）；省略号统一“……”；金额满万写成“2.8万美元”“21亿元” */
+    fun zhTidy(text: String): String {
+        var t = RE_ZH_DOTS.replace(text, "……")
+        t = RE_ZH_COMMA.replace(t, "，")
+        t = RE_ZH_Q.replace(t, "？")
+        t = RE_ZH_EX.replace(t, "！")
+        t = RE_ZH_COLON.replace(t, "：")
+        t = RE_ZH_SEMI.replace(t, "；")
+        t = RE_ZH_PERIOD.replace(t, "。")
+        return RE_ZH_MONEY.replace(t) { m ->
+            val n = m.groupValues[1].replace(",", "").toBigInteger()
+            var res = m.value
+            for ((unit, div) in listOf("亿" to 100_000_000L, "万" to 10_000L)) {
+                val d = div.toBigInteger()
+                val step = (div / 100).toBigInteger()
+                if (n >= d && n.mod(step).signum() == 0) {
+                    val v = n.divide(step)
+                    val whole = v.divide(100.toBigInteger())
+                    val frac = v.mod(100.toBigInteger()).toInt()
+                    res = "$whole" + (if (frac != 0) ".%02d".format(frac).trimEnd('0') else "") + unit
+                    break
+                }
+            }
+            res
+        }
     }
 
     private const val END_OK = ".?!。？！…~～♡♥\"'”’)）"
@@ -187,7 +244,7 @@ object SpeechSegmenter {
         for (raw in sents) {
             val s = raw.pyStrip()
             if (s.isEmpty()) continue
-            if (len(s, lang) <= chunkMax) {
+            if (len(s, lang) <= longMax) {   // D-007E：单句不超过 longMax 整句送，不在逗号处切（原来按 chunkMax）
                 atoms += s
                 continue
             }

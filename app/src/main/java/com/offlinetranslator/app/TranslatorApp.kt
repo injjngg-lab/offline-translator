@@ -17,6 +17,7 @@ class TranslatorApp : Application() {
         super.onCreate()
         com.offlinetranslator.app.diag.CrashLog.install(this)
         com.offlinetranslator.app.diag.DiagJournal.init(this)
+        com.offlinetranslator.app.diag.RawAudio.init(java.io.File(cacheDir, com.offlinetranslator.app.diag.RawAudio.DIR))
         com.offlinetranslator.app.diag.LastUsed.init(this)
         com.offlinetranslator.app.diag.DiagJournal.record("launch", mapOf(
             "version" to runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull(),

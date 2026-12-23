@@ -451,8 +451,10 @@ class OfflineTranslator(
         if (dir !in ModelCatalog.VNX_DIRECTIONS && !(userFast && dir in ModelCatalog.VNX_OPT_IN_DIRECTIONS)) return false
         // D-021：成人口语微调版在这几个方向的成人句上不输 1.8B 带术语表（盲测），成人语境也交给它
         if (adult && !userFast && dir !in ModelCatalog.VNX_ADULT_DIRECTIONS) return false
-        // D-022：专有名词（地名、人名）快模型常翻坏，交给混元。D-006E：专名词表认得的先换成中文（占位符），只有词表外的大写专名才交混元
-        if (!userFast && from == Lang.EN && hasUnlistedEnName(piece, to)) return false
+        // D-022：专有名词（地名、人名）快模型常翻坏，交给混元。D-006E：专名词表认得的先换成中文（占位符），只有词表外的大写专名才交混元。
+        // D-007E（真机诊断 340c67d：7 次改道 4 次是识别幻觉出来的假人名，每次多 1–3 秒，译文没变好；大评测词表外名字句 小模型 80.6% vs 混元 77.8%）
+        // → 用户同意：词表外的大写词也交小模型，不再改道（EN_UNLISTED_NAME_TO_MAIN=false）
+        if (EN_UNLISTED_NAME_TO_MAIN && !userFast && from == Lang.EN && hasUnlistedEnName(piece, to)) return false
         // D-001W：有新词热词的句子快模型翻对约 20%、混元带术语 96%，但换混元每句多 0.5～1.3 秒（云端同机 VoxNexus 130～200 ms / 混元 700～1500 ms）。
         // 用户 12-23“感觉对正常对话影响太大了”“不合适就不要，或者放到高质量”→ 标准档照旧走快模型；高质量档本来就不用快模型（上面 preferQuality），带术语翻。
         val useFast = fastHandle != 0L && (preferFast || SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS)
@@ -602,7 +604,7 @@ class OfflineTranslator(
                     }.trim()
                 }
                 ensureActive()
-                val out = if (tidyOut) SpeechSegmenter.polish(raw, piece, from.code, to.code, sole = pieces.size == 1) else raw
+                val out = if (tidyOut) SpeechSegmenter.polish(raw, piece, from.code, to.code, sole = pieces.size == 1, more = index < pieces.size - 1) else raw
                 if (out.isNotEmpty()) {
                     if (done.isNotEmpty()) done.append(sep)
                     done.append(out)
@@ -794,12 +796,26 @@ class OfflineTranslator(
                         val chosen = OutputSpill.better(raw, alt, to.code)
                         if (chosen !== raw) { raw = chosen; refined = true }
                     }
+                    // D-007E（真机诊断 340c67d：Douyin 被识别成 pornogium → “新色情作品”）：换模型还冒，而原文里有“像粗话又不是词”的识别错词，
+                    // 就把这些词换成占位符再翻一次，译文里原样留下原词，宁可不懂也不编出色情意思
+                    val odd = if (cancelRequested) emptyList() else OutputSpill.oddTokens(piece, from.code)
+                    if (odd.isNotEmpty() && OutputSpill.spilled(raw, piece, from.code, to.code)) {
+                        val (masked, pairs) = OutputSpill.mask(piece, odd)
+                        if (pairs.isNotEmpty()) {
+                            val viaMask = vnxTranslate(masked, from, to, adult) { !cancelRequested } ?: run {
+                                val h3 = pick(masked, from, to, adult)
+                                if (h3 == 0L) null else LlamaBridge.nativeGenerate(h3, promptFor(h3, masked, from, to, adult, history, lead), maxTokens, null).trim()
+                            }
+                            val kept = viaMask?.let { OutputSpill.unmask(it, pairs) }
+                            if (kept != null && kept.isNotEmpty() && !OutputSpill.spilled(kept, piece, from.code, to.code)) { raw = kept; refined = true }
+                        }
+                    }
                 }
                 // 用户 12-23 真机：Tuanvo 被原样抄进译文（“Tuanvo（图安沃）房间”）→ 换成新词译法（标准档快模型不带术语，靠这一步兜底）
                 NewWords.fixCopiedText(raw, piece, from, to).let { if (it != raw) { raw = it; refined = true } }
                 if (index == 0 && gate != null && !gate.settle(onPartial0)) return null
                 if (job?.isActive == false) throw kotlinx.coroutines.CancellationException()
-                val out = if (tidyOut) SpeechSegmenter.polish(raw, piece, from.code, to.code, sole = pieces.size == 1) else raw
+                val out = if (tidyOut) SpeechSegmenter.polish(raw, piece, from.code, to.code, sole = pieces.size == 1, more = index < pieces.size - 1) else raw
                 if (out.isNotEmpty()) {
                     if (done.isNotEmpty()) done.append(sep)
                     done.append(out)
@@ -1053,6 +1069,9 @@ class OfflineTranslator(
          * D-006E：英语句子里有没有专名词表认不出的专有名词（词表认出来的先去掉再按 [hasEnName] 看）。
          * 英→中时词表认得的专名换成占位符交快模型，只有词表外的才交混元。与 prompts.en_has_unlisted_name 一致。
          */
+        /** 英语句子里有词表认不出的大写专名时要不要交混元（D-007E 起不交，见 vnxEligible） */
+        const val EN_UNLISTED_NAME_TO_MAIN = false
+
         fun hasUnlistedEnName(text: String, to: Lang): Boolean = hasEnName(if (to == Lang.ZH) ProperNames.coveredFor(text) else text)
 
         private val EN_TOKEN = Regex("[A-Za-z][A-Za-z']*|[.!?]")
