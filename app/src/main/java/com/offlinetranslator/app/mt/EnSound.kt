@@ -342,7 +342,8 @@ object EnSound {
         }
     }
 
-    private val OOV_TOKEN = Regex("(?U)(?<![\\w'’-])[a-z][a-z]{4,}(?![\\w'’-])")
+    // 安卓的正则（ICU）不认 (?U)，用 \p{L}\p{N}_ 写出 Python \w 的意思
+    private val OOV_TOKEN = Regex("(?<![\\p{L}\\p{M}\\p{N}_'’-])[a-z][a-z]{4,}(?![\\p{L}\\p{M}\\p{N}_'’-])")
     val PLACEHOLDERS = listOf("XQZ", "XQV", "XQJ")
 
     /** 不认识的小写词换成占位符（最多 3 个）：返回 (换过的句子, [(占位符, 原词)])；[extra] 另外放过的词（新词表写法） */

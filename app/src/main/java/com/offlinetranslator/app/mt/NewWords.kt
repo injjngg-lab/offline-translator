@@ -213,8 +213,11 @@ class NewWords private constructor(val version: Int, private val entries: List<E
             })
         }
 
-        // (?U)：\\b、\\w 按 Unicode 算，和 Python re 一致（越南语带声调字母在 Java 默认算非单词字符，审校加的 \\b 条件会判反）
-        private fun ci(p: String) = Regex("(?iuU)$p")
+        // (?U)：\\b、\\w 按 Unicode 算，和 Python re 一致（越南语带声调字母在 Java 默认算非单词字符，审校加的 \\b 条件会判反）。
+        // 手机上（安卓的正则是 ICU）不认 (?U)、(?u) 写法，编不过会让整个新词表加载失败（12-23 模拟器查出）；
+        // ICU 的 \\b、\\w 本来就按 Unicode 算，所以编不过时改用不带这两个写法的忽略大小写。
+        internal fun ci(p: String): Regex =
+            try { Regex("(?iuU)$p") } catch (e: java.util.regex.PatternSyntaxException) { Regex(p, RegexOption.IGNORE_CASE) }
 
         fun parse(json: String): NewWords {
             val root = JSONObject(json)
