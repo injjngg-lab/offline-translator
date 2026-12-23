@@ -557,6 +557,7 @@ class ForceCut:
 
 
 FORCE_CUT = True              # AudioCapture.FORCE_CUT
+EARLY_BACKFILL = True         # AudioCapture.EARLY_BACKFILL
 DRAFT_PRE = SR * 3 // 4       # AudioCapture.DRAFT_PRE_SAMPLES：没切出来的这段话从确认开口前 0.75 秒算起
 
 
@@ -695,7 +696,9 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
                 chain = st
             end = st + n
             fr = max(prev_end, chain - PRE_ROLL, 0) if end - chain >= PRE_ROLL_MIN else chain
-            fr = max(fr, cut_until, last_end)
+            # 起点不晚于正式那路认定的这段话的开头（D-032L）：小声时正式那路用低门槛、这一路还是 0.5，它认定的开口更晚，
+            # 直接从它的起点交会把两者之间的话跳过去（真机 4e3b1e7 后半场至少 22 处共 35 秒）
+            fr = max(min(fr, open_from) if EARLY_BACKFILL else fr, cut_until, last_end)
             if end - fr <= SR // 4:
                 continue
             if end - fr >= int(SR * cut_seconds):

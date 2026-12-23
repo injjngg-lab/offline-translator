@@ -69,6 +69,10 @@ class AutoGain {
     @Volatile var boost = 1f
         private set
 
+    /** 放大前、人声频段里最近 8 秒“说话那么响”的窗比最轻的窗高多少 dB（D-032L）；攒不够 1 秒时是 NaN */
+    @Volatile var snrDb = Float.NaN
+        private set
+
     /** 现在的放大倍数（1 = 没放大） */
     @Volatile var gain = 1f
         private set
@@ -105,6 +109,7 @@ class AutoGain {
         if (count >= MIN_WINDOWS && top > 0f) {
             want = minOf(TARGET / top, MAX, NOISE_CEIL / maxOf(low, 1e-7f)).coerceAtLeast(1f)
             quiet = if (r < low * GATE) quiet + 1 else 0
+            snrDb = if (low > 0f) (20.0 * kotlin.math.log10((top / low).toDouble())).toFloat() else Float.NaN
         }
         boost = if (want >= boost) minOf(want, boost * RISE) else want
         var g = if (quiet > HANG) 1f else boost
@@ -130,6 +135,7 @@ class AutoGain {
         h1 = 0.0; h2 = 0.0; l1 = 0.0; l2 = 0.0
         boost = 1f
         gain = 1f
+        snrDb = Float.NaN
     }
 }
 

@@ -92,6 +92,8 @@ class AutoGainTest {
         val speech = win(0.006f)
         gain = g.push(speech)
         assertEquals(8.3824f, gain, 0.02f)
+        // 放大前人声频段信噪比：0.006 对 0.00056 ≈ 20.6 dB（D-032L）
+        assertEquals(20.6f, g.snrDb, 0.2f)
         assertEquals(0.0503f, rms(speech), 3e-4f)
     }
 
