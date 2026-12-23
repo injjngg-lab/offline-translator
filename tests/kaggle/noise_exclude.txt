@@ -5,12 +5,23 @@
 # 训练噪声建议来源：WHAM! noise、FSD50K（去掉 ESC-50 同源片段）、DNS Challenge noise、MUSAN music、自录/合成粉红噪声；
 # 混响用 OpenSLR 26/28 的模拟/实测房间冲激响应（测试用的是 acoustics.py 现算的合成混响，参数不同也无妨）。
 # 人声嘈杂（babble）测试时用同语种测试集真人录音现叠 → 训练叠人声只用训练集/其他语料的说话声（MUSAN speech、LibriSpeech 等），别用 release speech-e2e 的 real-*/conv-* 录音。
-# 格式：exclude-corpus <名字> | exclude-file <noise-bank 内路径>（明细，便于按文件核对）
+# 格式：exclude-corpus <名字> | exclude-file <noise-bank 内路径>（明细，便于按文件核对）| exclude-city <数据集> <城市>（文件名里的城市段）
 exclude-corpus DEMAND
 exclude-corpus CHiME-3-backgrounds
 exclude-corpus ESC-50
 exclude-corpus music_genres_small
 exclude-corpus MUSAN-noise
+# D-001Q / R61 场景条件（scene_near/scene_far）用的 release speech-e2e scene-bank.tar.gz：TUT Urban Acoustic Scenes 2018 development
+# （HF wetdog/TUT-urban-acoustic-scenes-2018-development，6 城市 Barcelona/Helsinki/London/Paris/Stockholm/Vienna 里随机抽，没记单文件）。
+# TAU 2019 / TAU 2020 Mobile development 是 2018 的扩展，很可能含同一批 2018 录音 → 训练用 TAU 2019/2020 时这 6 个城市整城不用，
+# 只用 2019 新增城市（Lisbon/Amsterdam/Lyon/Madrid/Milan/Prague，TAU 2020 dev 里有哪个用哪个）。
+exclude-corpus TUT-Urban-Acoustic-Scenes-2018
+exclude-city TAU-2019/2020 barcelona
+exclude-city TAU-2019/2020 helsinki
+exclude-city TAU-2019/2020 london
+exclude-city TAU-2019/2020 paris
+exclude-city TAU-2019/2020 stockholm
+exclude-city TAU-2019/2020 vienna
 exclude-file indoor/demand-dkitchen_001.flac	DEMAND DKITCHEN
 exclude-file indoor/demand-dkitchen_002.flac	DEMAND DKITCHEN
 exclude-file indoor/demand-dliving_001.flac	DEMAND DLIVING

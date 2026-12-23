@@ -1,6 +1,7 @@
 # 本地实验脚本（12-14）：比较 Omnilingual 原版与“只许天城文”偏置版在 real-hi 上的词错误率。路径写死 /tmp/e2e，换环境要改。
 import sys, json, time, re, unicodedata, collections, numpy as np
-sys.path.insert(0, '/home/user/offline-translator/tests/speech_e2e')
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import app_chain as ac, acoustics, e2e_bench as eb, sherpa_onnx as so
 from pathlib import Path
 lang = sys.argv[1]; dirs = sys.argv[2].split(","); per = int(sys.argv[3]); conds = sys.argv[4].split(",") if len(sys.argv) > 4 else ["clean"]

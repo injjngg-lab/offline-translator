@@ -115,4 +115,4 @@ Hàng giữa thì ổn. Sau khi xem xong, chúng ta đi ăn kem Long Qian nhé.
 - 65.72：教练，蹲这么深行了吗？我大腿都抖了。 → Huấn luyện viên, cú ngồi sâu như vậy có đi được không? Đùi tôi còn run rẩy nữa.（参考：Anh ơi, xuống sâu thế này được chưa? Đùi em run hết rồi.）
 </details>
 
-工作流运行：https://github.com/injjngg-lab/offline-translator/actions/runs/49844138148（提交 f9b5c53）
+工作流运行：云端运行 49844138148（提交 f9b5c53）

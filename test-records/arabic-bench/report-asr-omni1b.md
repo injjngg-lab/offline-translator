@@ -34,4 +34,4 @@
 **sada** 参考：الديرة نت الديرة دوت الديرة نت الديرة نت
 - Omnilingual 1B v2 CTC（int8，App 已有）：دي دين ن ديرن د د  دير
 
-CPU：4 核                               Intel(R) Xeon(R) 6975P-C；运行 https://github.com/injjngg-lab/offline-translator/actions/runs/50591403740（提交 6f69f3c）
+CPU：4 核                               云端机器；运行 云端运行 50591403740（提交 6f69f3c）

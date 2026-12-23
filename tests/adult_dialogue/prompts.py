@@ -7,6 +7,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bench"))
 import adult_lexicon  # noqa: E402
 import scene_terms  # noqa: E402
 import spoken_numbers  # noqa: E402
+import new_words  # noqa: E402
+
+# D-001W：不认术语表的模型（VoxNexus 快模型、MiLMMT）先把新词换成普通说法再翻（App: NewWords.PLAIN_FOR_UNGLOSSED）
+PLAIN_FOR_UNGLOSSED = False   # 与 NewWords.PLAIN_FOR_UNGLOSSED 一致：云端评测换普通说法反而更差，改为含新词的句子交给混元（new_words.has_hit）
+# D-002W：快模型改为新词直接换成目标语言译法（App: NewWords.MIX_FOR_VNX / MIX_FOR_MIL）
+MIX_FOR_VNX = True
+MIX_FOR_MIL = True    # 云端第 4 轮：MiLMMT 新词翻对 7.9%→62.0%
 
 LANGS = {"zh": ("中文", "Chinese"), "en": ("英语", "English"), "ja": ("日语", "Japanese"),
          "vi": ("越南语", "Vietnamese"), "th": ("泰语", "Thai"), "ko": ("韩语", "Korean"),
@@ -75,7 +82,7 @@ def shared_terms(pieces, s, t):
         return None
     seen, out = set(), []
     for p in pieces:
-        for a, b in scene_terms.merge(adult_lexicon.glossary(p, s, t, adult=True), p, s, t, LIMIT_ADULT):
+        for a, b in scene_terms.merge(adult_lexicon.glossary(p, s, t, adult=True), p, s, t, LIMIT_ADULT, intimate=True):
             if a.lower() not in seen:
                 seen.add(a.lower())
                 out.append((a, b))
@@ -86,7 +93,7 @@ def build(variant, text, s, t, shared=None):
     # 与 App 一致：词表命中在前，场景术语（scene_terms.json，如机场的 gate→登机口）补在后面，总数不超过 6 / 8 条
     # shared：成人语境分段翻译时各段共用的术语（shared_terms，D-019），只用于成人方案
     terms = scene_terms.merge(adult_lexicon.glossary(text, s, t), text, s, t, 6)
-    cterms = shared if shared is not None else scene_terms.merge(adult_lexicon.glossary(text, s, t, adult=True), text, s, t, 8)  # 评测句都处在成人对话里
+    cterms = shared if shared is not None else scene_terms.merge(adult_lexicon.glossary(text, s, t, adult=True), text, s, t, 8, intimate=True)  # 评测句都处在成人对话里
     # D-011L（App: buildPrompt）：泰语民间计时、越南语数字词先改成阿拉伯数字再放进提示词；术语表仍按原文查
     text = spoken_numbers.normalize(text, s)
     if variant == "plain":
@@ -107,6 +114,10 @@ def build(variant, text, s, t, shared=None):
 def milmmt_prompt(text, src, tgt):
     """小米 MiLMMT-46（App 的老挝语专用模型 ModelCatalog.MT_LO）模型卡格式；和 OfflineTranslator.milmmtPrompt 逐字一致。"""
     sn, tn = LANGS[src][1], LANGS[tgt][1]
+    if PLAIN_FOR_UNGLOSSED:   # D-001W：不认术语表，新词先换成普通说法（App: NewWords.PLAIN_FOR_UNGLOSSED）
+        text = new_words.shared().plain(text, src, new_words.FORCE_INTIMATE)
+    elif MIX_FOR_MIL:   # D-002W（App: NewWords.MIX_FOR_MIL）
+        text = new_words.shared().mix(text, src, tgt, new_words.FORCE_INTIMATE)
     return f"Translate this from {sn} to {tn}:\n{sn}: {spoken_numbers.normalize(text, src)}\n{tn}:"
 
 

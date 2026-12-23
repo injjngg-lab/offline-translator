@@ -4,6 +4,9 @@
 识别模型：
   ppocr    —— PaddleOCR 的识别模型（v5 各文字版、v6 多语一体版），inference.yml 里带字表
   lao      —— champaai-lao-ocr（老挝文专用，灰度、高 48、减中位数）
+  ppflat   —— 同 ppocr，但先把每行“拉平”成白底黑字（flatten；泰文 OpenThai，见 D-003P）
+  pair     —— 两个识别模型都认一遍，每行取把握大的（泰文：PP-OCRv5 th + OpenThai）
+  vie      —— VieSVTR 越南文（高 64、宽取 4 的倍数 32–1600、(x/255-0.5)/0.5、输出未归一化；D-003P 和 AsterNet 配对）
   aster    —— AsterNet 越南文专用（高 32、0..1、彩色；深底浅字先反色；最长 1024 像素，超长行在最空的列切开分段认）
 """
 import math
@@ -100,9 +103,111 @@ def crop_line(img, q):
     return c
 
 
+def flatten(g):
+    """一行灰度图 → 白底黑字（OpenThai 作者的做法，App OcrCore.Flatten 照抄）：
+    每列背景 = 上下边几行的中位数、沿行方向再做中值平滑；和背景差得越多越黑，按差值 98% 分位拉满。
+    深底浅字、彩色底都能变成白底黑字。"""
+    h, w = g.shape
+    k = max(2, h // 6)
+    bg = np.median(np.concatenate([g[:k], g[-k:]], 0), axis=0)
+    bg = np.floor(bg).astype(np.uint8)
+    win = max(3, min(h | 1, 255))
+    bg = median1d(bg, win).astype(np.float32)
+    d = np.abs(g.astype(np.float32) - bg[None, :])
+    hist = np.cumsum(np.bincount(d.astype(np.uint8).ravel(), minlength=256))
+    hi = max(float(np.searchsorted(hist, 0.98 * hist[-1])), 24.0)
+    return (255 - np.clip(d * (255.0 / hi), 0, 255)).astype(np.uint8)
+
+
+def median1d(a, win):
+    """一维中值滤波，两端按边缘值复制补齐（和 cv2.medianBlur 对单行的效果一致）"""
+    r = win // 2
+    p = np.concatenate([np.repeat(a[:1], r), a, np.repeat(a[-1:], r)])
+    return np.array([np.median(p[i:i + win]) for i in range(len(a))]).astype(np.uint8)
+
+
+def flatten_crop(c):
+    """彩色行图（高 48）→ 灰度拉平 → 三通道"""
+    g = np.rint(0.299 * c[:, :, 0] + 0.587 * c[:, :, 1] + 0.114 * c[:, :, 2]).astype(np.uint8)
+    f = flatten(g)
+    return np.repeat(f[:, :, None], 3, 2)
+
+
+class PairRecognizer:
+    """两个识别模型各认一遍，每行取平均置信度高的（相等取第一个）"""
+
+    def __init__(self, a, b, skip=None):
+        self.a, self.b, self.skip = a, b, skip
+
+    def __call__(self, crops):
+        ra = self.a(crops)
+        # skip：第一个模型这一行平均把握 ≥ skip 就不再让第二个认（省时间）
+        need = [i for i, x in enumerate(ra) if self.skip is None or x[1] < self.skip]
+        rb = dict(zip(need, self.b([crops[i] for i in need]))) if need else {}
+        return [x if i not in rb or x[1] >= rb[i][1] else rb[i] for i, x in enumerate(ra)]
+
+
+from vie_vocab import VIE_VOCAB  # noqa: E402
+
+
+def vie_width(w, h):
+    """VieSVTR 输入宽：按高 64 等比、向上取 4 的倍数，限 32–1600"""
+    nw = int(math.ceil(64 * float(w) / float(h)))
+    nw = int(math.ceil(nw / 4) * 4)
+    return max(32, min(nw, 1600))
+
+
+class VieRecognizer:
+    """VieSVTR v7（ngocthua830/viesvtr，CC BY-NC 4.0）：一行一行认，输出 logits 先 softmax，置信度 = 非空白步最大概率均值"""
+
+    def __init__(self, path, threads=4, batch=1):
+        self.sess = session(path, threads)
+        self.name = self.sess.get_inputs()[0].name
+        self.batch = batch
+
+    def _prep(self, c, tw):
+        h, w = c.shape[:2]
+        r = cv2.resize(c, (vie_width(w, h), 64), interpolation=cv2.INTER_AREA if h > 64 else cv2.INTER_LINEAR)
+        if r.shape[1] < tw:   # 批量：右边按最后一列补齐（贴近背景，不引入新笔画）
+            r = cv2.copyMakeBorder(r, 0, 0, 0, tw - r.shape[1], cv2.BORDER_REPLICATE)
+        return ((r.astype(np.float32).transpose(2, 0, 1) / 255.0) - 0.5) / 0.5
+
+    def __call__(self, crops):
+        if self.batch > 1:
+            return self._batched(crops)
+        out = []
+        for c in crops:
+            h, w = c.shape[:2]
+            tw = vie_width(w, h)
+            r = cv2.resize(c, (tw, 64), interpolation=cv2.INTER_AREA if h > 64 else cv2.INTER_LINEAR)
+            x = ((r.astype(np.float32).transpose(2, 0, 1)[None] / 255.0) - 0.5) / 0.5
+            lg = self.sess.run(None, {self.name: x})[0][0]
+            e = np.exp(lg - lg.max(-1, keepdims=True))
+            p = e / e.sum(-1, keepdims=True)
+            out.append(ctc(p, ["<blank>"] + list(VIE_VOCAB)))
+        return out
+
+    def _batched(self, crops):
+        res = [None] * len(crops)
+        ws = [vie_width(c.shape[1], c.shape[0]) for c in crops]
+        order = sorted(range(len(crops)), key=lambda i: ws[i])
+        for b in range(0, len(order), self.batch):
+            idx = order[b:b + self.batch]
+            tw = max(ws[i] for i in idx)
+            x = np.stack([self._prep(crops[i], tw) for i in idx])
+            lg = self.sess.run(None, {self.name: x})[0]
+            for k, i in enumerate(idx):
+                l = lg[k][: max(1, int(round(lg.shape[1] * ws[i] / tw)))]   # 只看本行宽度对应的时间步
+                e = np.exp(l - l.max(-1, keepdims=True))
+                res[i] = ctc(e / e.sum(-1, keepdims=True), ["<blank>"] + list(VIE_VOCAB))
+        return res
+
+
 class PPRecognizer:
-    def __init__(self, model_dir, threads=4, batch=8):
+    def __init__(self, model_dir, threads=4, batch=8, flat=False):
+        self.flat = flat
         self.sess = session(os.path.join(model_dir, "inference.onnx"), threads)
+        self.inp = self.sess.get_inputs()[0].name
         y = yaml.safe_load(open(os.path.join(model_dir, "inference.yml")))
         chars = y["PostProcess"]["character_dict"]
         self.chars = ["<blank>"] + [str(c) for c in chars] + [" "]
@@ -124,9 +229,12 @@ class PPRecognizer:
             for k, i in enumerate(idx):
                 c = crops[i]
                 nw = min(W, int(math.ceil(48 * c.shape[1] / c.shape[0])))
-                r = cv2.resize(c, (nw, 48)).astype(np.float32) / 255.0
+                r = cv2.resize(c, (nw, 48))
+                if self.flat:
+                    r = flatten_crop(r)
+                r = r.astype(np.float32) / 255.0
                 x[k, :, :, :nw] = ((r - 0.5) / 0.5).transpose(2, 0, 1)
-            prob = self.sess.run(None, {"x": x})[0]
+            prob = self.sess.run(None, {self.inp: x})[0]
             for k, i in enumerate(idx):
                 res[i] = ctc(prob[k], self.chars)
         return res
@@ -265,6 +373,10 @@ class Pipeline:
 
     def __call__(self, img_rgb):
         t0 = time.perf_counter()
+        if os.environ.get("OCR_PRE") == "clahe":   # 实验：先做局部对比度均衡（暗、反光照片）
+            lab = cv2.cvtColor(img_rgb, cv2.COLOR_RGB2LAB)
+            lab[..., 0] = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(lab[..., 0])
+            img_rgb = cv2.cvtColor(lab, cv2.COLOR_LAB2RGB)
         quads = self.det(img_rgb)
         t1 = time.perf_counter()
         crops = [crop_line(img_rgb, q) for q in quads]

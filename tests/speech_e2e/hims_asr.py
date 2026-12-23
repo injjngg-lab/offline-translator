@@ -226,6 +226,14 @@ cand("omni300-laoft-qc", ["lo"], "omni", "w2v-hf:Phonepadith/omniASR_CTC_300M_v2
      "同上，卷积特征提取层也量化成 int8（提速试验：原版 int8 只量化了矩阵乘）", qops=("MatMul", "Conv"))
 cand("whisper-turbo-lao", ["lo"], "whisper", "whisper-hf:AIDC-LAOS/whisper-3-large-turbo-lao-finetuned", {"lo": "lo"},
      "Whisper large-v3-turbo 老挝语微调（AIDC-LAOS，0.8B，慢，只当上限参考），本工作流转换 int8", base="turbo")
+# D-016L（12-23）：泰语 / 老挝语新候选小样本筛（用户：一种语言卡住不停其他语言）
+cand("typhoon-whisper-turbo", ["th"], "whisper", "whisper-hf:typhoon-ai/typhoon-whisper-turbo", {"th": "th"},
+     "Typhoon Whisper turbo（SCB10X 泰语微调 large-v3-turbo，0.8B，慢，高质量档候选），本工作流转换 int8", base="turbo")
+LAO_FC = "LuoYiSULIXAY/fastconformer-streaming-lao"
+cand("fastconf-lao", ["lo"], "nemo_tdt", "nemo-hf:" + LAO_FC, {"lo": "lo"},
+     "FastConformer 老挝语（114M，流式结构，训练含电话口语；转写器支贪心），本工作流 NeMo 导出 int8", head="tdt")
+cand("fastconf-lao-ctc", ["lo"], "nemo_ctc", "nemo-hf:" + LAO_FC, {"lo": "lo"},
+     "FastConformer 老挝语的 CTC 头（如果是混合模型），本工作流 NeMo 导出 int8", head="ctc")
 # 泰语：泰语排行榜（thai-asr-leaderboard.visai.ai，12-15 查）上手机能跑的小模型
 cand("chaophraya-th", ["th"], "nemo_ctc", "hf:Mahasamut-Lab/chaophraya-asr-th-edge/ctc", {"th": "th"},
      "Chao Phraya ASR th-edge（FastConformer 110M CTC，int8 176 MB，作者 FLEURS 6.3% / LOTUSDIS 近讲 18.4%），CC BY-NC-SA",

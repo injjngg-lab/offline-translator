@@ -68,7 +68,7 @@ M_HAAS15_JA = "haas15-ja"   # D-013L 日语换 HAAS v1.5（App: ModelCatalog.ASR
 ASR_PACKS = {
     "standard": {"zh": M_SENSEVOICE, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2nano-ko", "vi": M_ZIP_VI,
                  "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": M_ZIP_TH},
-    "high": {"zh": M_QWEN3_ASR, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2nano-ko", "vi": M_ZIP_VI,
+    "high": {"zh": M_QWEN3_ASR, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2-ko", "vi": M_ZIP_VI,
              "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": M_ZIP_TH},
 }
 # 实验用：E2E_ASR_OVERRIDE="lo:omni300-laoft,…" 临时把某语言两档识别换成 speech-e2e release 里的候选包
@@ -134,7 +134,10 @@ QUIET_TIER[("zh", "high")] = (M_SENSEVOICE, ZH_HIGH_QUIET_SNR_DB)
 KO_FAST_MIN_SNR_DB = 30.0
 VI_FAST_MIN_SNR_DB = 30.0
 QUIET_TIER[("ko", "standard")] = (M_SENSEVOICE, KO_FAST_MIN_SNR_DB)
+# D-016L（用户 12-23“吵的时候才用大号”）：韩语高质量档安静时 Nano，吵时大号 Cohere（App: ModelCatalog.noisyAsrPackFor）
+QUIET_TIER[("ko", "high")] = ("cohere2nano-ko", KO_FAST_MIN_SNR_DB)
 # 12-22：Cohere 2B 包在 arm64（手机）一加载就崩（英语线复现，ORT 1.28.2 MatMulNBits），Nano 不崩 → 韩语两档只用 Nano，越南语不换
+# D-016L：识别库换 ORT 1.32 后 2B 在 arm64 用韩/越录音验过 → 韩语高质量档用 2B（App: ModelCatalog.ASR_KO_COHERE，没下载退 Nano）；标准档不变
 for _kv in filter(None, os.environ.get("E2E_QUIET", "").split(",")):
     _l, _m = _kv.split(":", 1)
     _t, _m = _m.split("=", 1)
@@ -651,7 +654,7 @@ def english_fix(text):
     return t
 
 
-# ---------------------------------------------------------------- 中文同音纠错（ChineseHomophoneFixer，只对 SenseVoice 的中文结果）
+# ---------------------------------------------------------------- 中文同音纠错（ChineseHomophoneFixer，SenseVoice、Qwen3-ASR 的中文结果）
 _zh = None
 
 
@@ -676,11 +679,32 @@ def zh_fix(text, ctx_hot=False):
 
 
 def post(text, lang, pack, ctx_hot=False):
-    """SpeechRecognizer.recognize 里的后处理：cleanup → 英语规则 / 中文同音纠错（只对 SenseVoice）"""
+    """SpeechRecognizer.recognize 里的后处理：cleanup → 英语规则 / 中文同音纠错（SenseVoice、Qwen3-ASR）→ 新词纠错（各语言，D-001W）"""
+    return new_words_fix(_post(text, lang, pack, ctx_hot), lang)
+
+
+_nw = None
+
+
+def new_words_fix(text, lang):
+    """NewWords.fixAsrText：写好的错写 + 中文新词按读音（连声调）纠（团拨→团播）；依赖没装时只做写好的错写"""
+    global _nw
+    if _nw is None:
+        sys.path.insert(0, str(HERE.parent / "bench"))
+        import new_words  # noqa
+        try:
+            _nw = (new_words.shared(), new_words.zh_fixer())
+        except Exception as e:
+            print(f"  !! 新词同音纠错没加载（{e}），只换写好的错写", flush=True)
+            _nw = (new_words.shared(), None)
+    return _nw[0].fix_asr(text, lang, _nw[1]) if text else text
+
+
+def _post(text, lang, pack, ctx_hot=False):
     t = cleanup(text, lang)
     if lang == "en":
         return english_fix(t)
-    if lang == "zh" and pack == M_SENSEVOICE and t:
+    if lang == "zh" and pack in (M_SENSEVOICE, M_QWEN3_ASR) and t:   # D-015L：Qwen3 的中文结果也纠
         return zh_fix(t, ctx_hot)
     return t
 

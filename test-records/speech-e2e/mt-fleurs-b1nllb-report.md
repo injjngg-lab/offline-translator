@@ -191,4 +191,4 @@
 - 44.55：大姐，这个演州柚多少钱一个？ → Cô gái, tiểu bang này kiếm được bao nhiêu tiền?（参考：Chị ơi, bưởi Diễn này bao nhiêu một quả?）
 </details>
 
-工作流运行：https://github.com/injjngg-lab/offline-translator/actions/runs/50152792075（提交 be38643）
+工作流运行：云端运行 50152792075（提交 be38643）

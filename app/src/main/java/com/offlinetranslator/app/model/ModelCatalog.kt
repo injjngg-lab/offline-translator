@@ -235,6 +235,14 @@ object ModelCatalog {
      */
     // 12-22 英语线 arm64 复现：sakurasui 2B 包一加载就崩（ORT 1.28.2 MatMulNBits 4 位预打包），Nano 包不崩
     // → 韩语只用 Nano，越南语暂不换（Nano 越南语外放/嘈杂只好 1–3 点）。
+    /**
+     * D-016L 韩语高质量档：大号 Cohere 2.0（和英语 / 阿拉伯语同一份文件，language="ko"）。识别库换 onnxruntime 1.32 后
+     * arm64 用韩语录音加载 + 识别通过（工作流 cohere-arm-kovi.yml）。整链路 d014l-kovi 同批（高质量档 2B 对 Nano）：
+     * 真人 干净/外放/嘈杂 6.2/11.7/22.8%（Nano 7.0/15.7/29.9%），亲密台词从录音进入 28/20/20（Nano 21/19/12，共 29），普通句进成人 0；
+     * 实时率 0.18（Nano 0.06）。用户 12-23 问清“慢三倍是多慢”后定：**吵的时候才用大号**，平时用 Nano（[noisyAsrPackFor]，门槛 [KO_FAST_MIN_SNR_DB]）。
+     * 2B 没下载或在这台手机加载崩过（[cohere2bBroken]）时一直用 Nano。标准档不变。
+     */
+    val ASR_KO_COHERE: ModelPack get() = ASR_AR_COHERE
 
     /**
      * D-014L 韩语标准档吵时：Cohere Transcribe 2.0 Nano（450M int8，Sporer 转的 sherpa v1 接口包，文件名同大模型）。
@@ -258,6 +266,8 @@ object ModelCatalog {
      */
     fun noisyAsrPackFor(lang: Lang, tier: QualityTier, primary: ModelPack): ModelPack? = when {
         lang == Lang.KO && tier == QualityTier.STANDARD && primary.id == ASR_SENSEVOICE.id -> ASR_KO_COHERE_NANO
+        // D-016L：韩语高质量档平时 Nano，吵时大号 Cohere（大号在这台手机加载崩过就不换）
+        lang == Lang.KO && tier == QualityTier.HIGH && primary.id == ASR_KO_COHERE_NANO.id && en2b() -> ASR_KO_COHERE
         else -> null
     }
 
@@ -565,6 +575,13 @@ object ModelCatalog {
      */
     val VNX_OPT_IN_DIRECTIONS = setOf("zh-en")
 
+    /**
+     * 只给“边说边出”的译文草稿用小模型的方向（D-022L，用户 12-22“保证准确情况下继续提速”）：中→英正式译文由混元翻（见上，地名、成人句小模型会错），
+     * 所以以前中文说话时草稿只出原文、译文要等停顿（一分钟连续说话整链路测：开口后 6.4 秒才出第一句译文，最长 8.1 秒不动）。
+     * 草稿是淡色的、停顿处一定会被混元带前文的准确版换掉，先用小模型给个大概不影响最终准确率。亲密模式开着时不用（照旧只出原文）。
+     */
+    val VNX_DRAFT_DIRECTIONS = setOf("zh-en")
+
     /** 这组语言额外要下载的专用翻译模型：有老挝语/印地语时加 MiLMMT；有 VoxNexus 能翻的方向时加它 */
     fun mtExtraPacksFor(langs: Collection<Lang>): List<ModelPack> = buildList {
         if (langs.any { it in MILMMT_ZH_TARGETS }) add(MT_LO)
@@ -630,14 +647,24 @@ object ModelCatalog {
     val OCR_REC_KO = ocr("ocr-rec-ko", trKey("拍照翻译：认字·韩文（PP-OCRv5）"), 12, trKey("百度飞桨 PP-OCRv5 韩文，许可 Apache-2.0"))
     val OCR_REC_HI = ocr("ocr-rec-hi", trKey("拍照翻译：认字·印地文（PP-OCRv5）"), 7, trKey("百度飞桨 PP-OCRv5 天城文，许可 Apache-2.0"))
     val OCR_REC_LO = ocr("ocr-rec-lo", trKey("拍照翻译：认字·老挝文（champaai）"), 9, trKey("champaai-lao-ocr，许可 Apache-2.0"))
+    /** 泰文第二个识别模型（D-003P）：iApp OpenThai（PP-OCRv6 tiny 泰英专用），和 PP-OCRv5 泰文每行取把握大的，泰文字错 9.2%→5.9% */
+    val OCR_REC_TH2 = ocr("ocr-rec-th2", trKey("拍照翻译：认字·泰文增强（OpenThai）"), 3, trKey("iApp OpenThai OCR，许可 Apache-2.0"))
+    /** 韩文第二个识别模型（D-003P）：Qota-OCR（PP-OCRv6 small 加韩文），和 PP-OCRv5 韩文配对，韩文字错 5.3%→4.2% */
+    val OCR_REC_KO2 = ocr("ocr-rec-ko2", trKey("拍照翻译：认字·韩文增强（Qota）"), 25, trKey("Qota-OCR，许可 Apache-2.0"))
+    /** 越南文第二个识别模型（D-003P）：VieSVTR v7（胡志明市大学 UIT 实验室），和 AsterNet 配对，越南文难拍 15%→9% */
+    val OCR_REC_VI2 = ocr("ocr-rec-vi2", trKey("拍照翻译：认字·越南文增强（VieSVTR）"), 29, trKey("VieSVTR v7，许可 CC BY-NC 4.0（非商用）"))
     /** 越南文：AsterNet（PP-OCRv6 字表缺一半带声调的越南字母，越南文字错率 13%→不到 1%） */
     val OCR_REC_VI = ocr("ocr-rec-vi", trKey("拍照翻译：认字·越南文（AsterNet）"), 40, trKey("AsterNet 越南文识别，许可 MIT"))
 
-    val OCR_REC_PACKS get() = listOf(OCR_REC_V6, OCR_REC_VI, OCR_REC_TH, OCR_REC_KO, OCR_REC_HI, OCR_REC_LO)
+    val OCR_REC_PACKS get() = listOf(OCR_REC_V6, OCR_REC_VI, OCR_REC_TH, OCR_REC_KO, OCR_REC_HI, OCR_REC_LO, OCR_REC_TH2, OCR_REC_KO2, OCR_REC_VI2)
 
-    /** 拍某种语言的文字要哪两个包（找文字 + 认这种字） */
+    /** 拍某种语言的文字要哪些包（找文字 + 认这种字 [+ 第二个识别模型：泰、韩、越，见 OcrEngine.altPackFor]） */
+    /** 这对语言拍照翻译要用的全部认字模型（两边语言的都装，菜单/告示可能是任一边的文字）；用户 12-22“默认安好”，对话模型装好后自动下载 */
+    fun photoPacksFor(langs: Collection<Lang>): List<ModelPack> = langs.flatMap { ocrPacksFor(it) }.distinctBy { it.id }
+
     fun ocrPacksFor(lang: Lang): List<ModelPack> =
-        listOf(OCR_DET, OCR_REC_PACKS.first { it.id == com.offlinetranslator.app.ocr.OcrEngine.recPackFor(lang) })
+        listOf(OCR_DET, OCR_REC_PACKS.first { it.id == com.offlinetranslator.app.ocr.OcrEngine.recPackFor(lang) }) +
+            listOfNotNull(com.offlinetranslator.app.ocr.OcrEngine.altPackFor(lang)?.let { id -> OCR_REC_PACKS.first { it.id == id } })
 
     /** 两个档位的翻译模型包 id：放在不同目录、不同文件名，切换档位不用删另一个 */
     const val MT_ID = "mt"
@@ -700,7 +727,7 @@ object ModelCatalog {
             Lang.ZH -> ASR_KO_QWEN3
             Lang.EN -> if (en2b()) ASR_EN_COHERE else ASR_EN_COHERE_NANO
             Lang.JA -> ASR_JA_HAAS15
-            Lang.KO -> ASR_KO_COHERE_NANO
+            Lang.KO -> ASR_KO_COHERE_NANO   // 吵时换大号，见 noisyAsrPackFor（用户 12-23：“吵的时候才用大号”）
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
             Lang.HI -> ASR_HI
