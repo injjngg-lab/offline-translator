@@ -154,4 +154,21 @@ class LiveDraftTest {
         val paras = d.paras("Like the dedicated team of experts, but I was looking at the people, and they were")
         assertEquals("but I was looking at the people, and they were", paras.last().source)
     }
+
+    /** D-030L：这一拍识别少认了末尾几个词，屏幕上的原文不缩回去；连着几拍都短才跟着变 */
+    @Test
+    fun latestDoesNotShrinkForABeat() {
+        val d = LiveDraft(Lang.EN, Lang.ZH, eager = true, steady = true)
+        d.feed("day, and participate in those competitive PK battles. So the poor guy")
+        assertEquals("day, and participate in those competitive PK battles. So the poor guy", d.latest)
+        d.feed("day")
+        assertEquals("day, and participate in those competitive PK battles. So the poor guy", d.latest)
+        d.feed("day, and participate in those competitive PK battles. So the poor guy is")
+        assertEquals("day, and participate in those competitive PK battles. So the poor guy is", d.latest)
+        // 一直短：留两拍后认它
+        d.feed("day, and")
+        d.feed("day, and")
+        d.feed("day, and")
+        assertEquals("day, and", d.latest)
+    }
 }

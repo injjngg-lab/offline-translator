@@ -695,7 +695,7 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
             st, sm = vad.front.start, np.asarray(vad.front.samples, dtype=np.float32)
             vad.pop()
             chain = -1
-            rest = after_cut(st, sm, cut_until)
+            rest = after_cut(st, sm, max(cut_until, last_end))   # 已经交出去的声音不再交第二遍（D-030L）
             if rest is not sm:
                 if rest is not None and len(rest) > min_len:
                     segs.append(rest)
@@ -722,7 +722,9 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
                 chain = st
             end = st + n
             fr = max(prev_end, chain - PRE_ROLL, 0) if end - chain >= PRE_ROLL_MIN else chain
-            fr = max(fr, cut_until)
+            fr = max(fr, cut_until, last_end)
+            if end - fr <= SR // 4:
+                continue
             if end - fr >= int(SR * cut_seconds):
                 segs.append(np.asarray(x[fr:end], dtype=np.float32))
                 if ends is not None:
@@ -748,7 +750,7 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
         if ev is not None:
             take_early(detected)
         if force is not None and detected:
-            fr = max(cut_until, open_from)
+            fr = max(cut_until, open_from, last_end)
             end = force.cut_at(fr, now[0])
             if end > fr:
                 segs.append(np.asarray(x[fr:end], dtype=np.float32))
