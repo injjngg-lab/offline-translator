@@ -219,4 +219,52 @@ class TurnWindowTest {
         assertEquals("Money comes from the platform", v.trimSeam("Money comes from the platform"))
         assertEquals("plain", v.lastSeam)
     }
+
+    @Test
+    fun unfinishedTailOfAHardCutIsHeldBackAndJoinedToTheNextPiece() {
+        // D-033L 第 3 步：一口气说太久被硬切的一段，最后没说完的半句不单独定稿，留给下一段接成整句重翻
+        assertEquals("So that was it." to "And then Mr. Smith said the U.S. market is what people",
+            TurnWindow.splitTail("So that was it. And then Mr. Smith said the U.S. market is what people"))
+        assertEquals("" to "no stop here at all.", TurnWindow.splitTail("no stop here at all."))
+        val sr = 16000
+        val t = TurnWindow(Lang.EN, Lang.ZH)
+        t.admit(FloatArray(sr * 11), 0, cut = true)
+        val first = "The algorithm decides. It isn't a neutral judge of."
+        t.openSource = first
+        val p = t.splitOpen(first)
+        assertEquals(listOf("The algorithm decides.", "It isn't a neutral judge of."), p)
+        t.openPieces = p
+        t.openOuts = listOf("算法说了算。", "它不是一个中立的裁判的。")
+        t.openTranslation = "算法说了算。它不是一个中立的裁判的。"
+        assertTrue(t.admit(FloatArray(sr * 11), sr * 2, cut = true))
+        // 定稿的只有说完整的那句，句号是真的，照留
+        assertEquals("The algorithm decides.", t.committedSource)
+        assertEquals("算法说了算。", t.committedTranslation)
+        assertEquals("It isn't a neutral judge of", t.carrySource)
+        val text = t.withCarry(t.trimSeam("A neutral judge of what people want. They sell it in over"))
+        assertEquals("It isn't a neutral judge of what people want. They sell it in over", text)
+        // 屏幕上的原文只增不减
+        assertEquals("The algorithm decides. It isn't a neutral judge of what people want. They sell it in over", t.source(text))
+        val p2 = t.splitOpen(text)
+        assertEquals(listOf("It isn't a neutral judge of what people want.", "They sell it in over"), p2)
+        assertTrue(t.tailJoined(0))
+        assertFalse(t.tailJoined(1))
+        assertNull(t.seamFor(p2, 0))
+        // 半句原来的译文先留在第一片上
+        assertEquals("它不是一个中立的裁判的。", t.paras(p2, listOf(t.carryOut, ""))[1].translation)
+        // 停顿切出来的段照旧整段定稿，不留半句
+        val u = TurnWindow(Lang.EN, Lang.ZH)
+        u.admit(FloatArray(sr * 9))
+        u.openSource = "First point. Second"
+        u.openPieces = u.splitOpen(u.openSource)
+        assertEquals(1, u.openPieces.size)
+        u.openOuts = listOf("第一点。第二")
+        u.openTranslation = "第一点。第二"
+        u.admit(FloatArray(sr * 9))
+        assertEquals("", u.carrySource)
+        // 中文不拆
+        val z = TurnWindow(Lang.ZH, Lang.EN)
+        z.admit(FloatArray(sr * 11), 0, cut = true)
+        assertEquals(1, z.splitOpen("第一句。第二句还没").size)
+    }
 }

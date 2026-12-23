@@ -6382,7 +6382,406 @@
    "twine bowls",
    "twinebowl",
    "twan bowl",
-   "tuan ball"
+   "tuan ball",
+   "duan bull",
+   "duan bulls",
+   "twonbo",
+   "twon bo",
+   "duan bo"
+  ],
+  "sound": [
+   "twan bo",
+   "tuan bo"
+  ],
+  "scene": "\\b(rooms?|live ?streams?|livestreams?|livestreaming|streams?|streamers?|streaming|streamed|live|broadcast\\w*|PK|gifts?|tipping|viewers?|tiktok|douyin|tuanbo|apps?|videos?|platforms?|followers?|influencers?|creators?|viral|algorithm)\\b",
+  "sound_max": [
+   0.22,
+   0.22
+  ]
+ },
+ {
+  "id": "en-douyin",
+  "src": "en",
+  "forms": [
+   "douyin",
+   "dou yin"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "抖音"
+  },
+  "plain": "Chinese TikTok",
+  "ex": [
+   {
+    "src": "She makes a solid income on Douyin.",
+    "ref": {
+     "zh": "她在抖音上收入不错。"
+    }
+   },
+   {
+    "src": "He posts dance videos on Douyin every night.",
+    "ref": {
+     "zh": "他每晚都在抖音上发跳舞视频。"
+    }
+   }
+  ],
+  "asr": [
+   "jovian",
+   "pornogium",
+   "do yen",
+   "doyin",
+   "dou-yin"
+  ],
+  "scene": "\\b(live ?streams?|livestreams?|livestreaming|streams?|streamers?|streaming|streamed|live|broadcast\\w*|PK|gifts?|tipping|viewers?|tiktok|douyin|tuanbo|apps?|videos?|platforms?|followers?|influencers?|creators?|viral|algorithm)\\b",
+  "sound": [
+   "doe yin"
+  ],
+  "sound_max": [
+   0.12,
+   0.12
+  ],
+  "asr_scene": true
+ },
+ {
+  "id": "en-mcn",
+  "src": "en",
+  "forms": [
+   "mcn",
+   "mcns",
+   "multi-channel network",
+   "multi-channel networks",
+   "mcn agency",
+   "mcn agencies"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "MCN机构"
+  },
+  "ok": {
+   "zh": [
+    "MCN",
+    "多频道网络"
+   ]
+  },
+  "plain": "talent agency for streamers",
+  "ex": [
+   {
+    "src": "This is the defining feature of these MCN contracts.",
+    "ref": {
+     "zh": "这正是MCN合同最突出的特点。"
+    }
+   },
+   {
+    "src": "The MCNs control who gets seen.",
+    "ref": {
+     "zh": "MCN机构掌控着谁能被看到。"
+    }
+   }
+  ],
+  "acr": true,
+  "sound": [
+   "MCN",
+   "MCNs"
+  ],
+  "scene": "\\b(agenc\\w*|contracts?|streamers?|streaming|live|creators?|influencers?|talent|dancers?)\\b",
+  "sound_max": [
+   0.22,
+   0.22
+  ]
+ },
+ {
+  "id": "en-live-host",
+  "src": "en",
+  "forms": [
+   "host",
+   "hosts"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "主播"
+  },
+  "plain": "streamer",
+  "context": "\\b(live ?streams?|livestreams?|livestreaming|streams?|streamers?|streaming|broadcast\\w*|PK|tipping|gifts?|viewers?|tuanbo|douyin|tiktok|danc\\w*)\\b",
+  "ex": [
+   {
+    "src": "A line of young hosts doing synchronized dances on the live stream.",
+    "ref": {
+     "zh": "直播里一排年轻主播跳着整齐的舞。"
+    }
+   }
+  ],
+  "neg": [
+   "We'll host a dinner party on Friday.",
+   "Who's going to host the meeting tomorrow?"
+  ]
+ },
+ {
+  "id": "en-tipping-leaderboard",
+  "src": "en",
+  "forms": [
+   "tipping leaderboard",
+   "tipping leaderboards",
+   "tip leaderboard",
+   "gift leaderboard",
+   "gifting leaderboard"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "打赏榜"
+  },
+  "ok": {
+   "zh": [
+    "礼物榜"
+   ]
+  },
+  "plain": "ranking of top tippers",
+  "ex": [
+   {
+    "src": "He was at the top of the tipping leaderboard.",
+    "ref": {
+     "zh": "他排在打赏榜第一。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-leaderboard-live",
+  "src": "en",
+  "forms": [
+   "leaderboard",
+   "leaderboards"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "打赏榜"
+  },
+  "ok": {
+   "zh": [
+    "礼物榜",
+    "榜单"
+   ]
+  },
+  "plain": "ranking of top tippers",
+  "context": "\\b(tips?|tipping|tipped|gifts?|gifting|live ?streams?|livestreams?|streamers?|streaming|viewers?|PK)\\b",
+  "ex": [
+   {
+    "src": "Viewers send gifts to climb the leaderboard on the live stream.",
+    "ref": {
+     "zh": "观众在直播里刷礼物冲打赏榜。"
+    }
+   }
+  ],
+  "neg": [
+   "Check the leaderboard after the race."
+  ]
+ },
+ {
+  "id": "en-live-room",
+  "src": "en",
+  "forms": [
+   "live room",
+   "live rooms",
+   "stream room",
+   "streaming room",
+   "livestream room"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "直播间"
+  },
+  "plain": "live stream",
+  "ex": [
+   {
+    "src": "You open your phone and scroll into a live room.",
+    "ref": {
+     "zh": "你打开手机，刷进一个直播间。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-room-live",
+  "src": "en",
+  "forms": [
+   "room",
+   "rooms"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "直播间"
+  },
+  "plain": "live stream",
+  "context": "\\b(tuanbo|live ?streams?|livestreams?|streamers?|streaming|PK|gifts?|viewers?|broadcast\\w*|scroll(?:ed|ing)? into)\\b",
+  "ex": [
+   {
+    "src": "They compete for virtual gifts against other rooms in PK battles.",
+    "ref": {
+     "zh": "他们在PK里和其他直播间争夺虚拟礼物。"
+    }
+   }
+  ],
+  "neg": [
+   "Can we book a room for two nights?",
+   "The meeting room is on the third floor."
+  ]
+ },
+ {
+  "id": "en-ring-light",
+  "src": "en",
+  "forms": [
+   "ring light",
+   "ring lights"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "补光灯"
+  },
+  "plain": "lamp for filming",
+  "ex": [
+   {
+    "src": "Anyone with a ring light and a decent mic can try.",
+    "ref": {
+     "zh": "只要有补光灯和一支像样的麦克风谁都能试试。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-agency-live",
+  "src": "en",
+  "forms": [
+   "agency",
+   "agencies"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "机构"
+  },
+  "ok": {
+   "zh": [
+    "公会",
+    "经纪公司"
+   ]
+  },
+  "plain": "talent agency",
+  "context": "\\b(streamers?|streaming|live ?streams?|livestreams?|MCNs?|creators?|influencers?|talent|PK|tuanbo|douyin|tiktok|broadcast\\w*|dancers?)\\b",
+  "ex": [
+   {
+    "src": "The agency signs young streamers to long contracts.",
+    "ref": {
+     "zh": "机构跟年轻主播签了很长的合同。"
+    }
+   }
+  ],
+  "neg": [
+   "The travel agency booked our flights.",
+   "The space agency launched a new satellite."
+  ]
+ },
+ {
+  "id": "en-scam-compound",
+  "src": "en",
+  "forms": [
+   "scam compound",
+   "scam compounds",
+   "cyber scam compound",
+   "cyber scam compounds",
+   "scam center",
+   "scam centers",
+   "scam centre",
+   "scam centres"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "诈骗园区"
+  },
+  "plain": "fraud camp",
+  "ex": [
+   {
+    "src": "They're referencing the infamous cyber scam compounds across the border.",
+    "ref": {
+     "zh": "他们指的是边境那边臭名昭著的电信诈骗园区。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-northern-myanmar",
+  "src": "en",
+  "forms": [
+   "northern myanmar",
+   "north myanmar"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "缅北"
+  },
+  "plain": "northern Burma",
+  "ex": [
+   {
+    "src": "The industry is being compared to a new era northern Myanmar.",
+    "ref": {
+     "zh": "这个行业被比作新时代的缅北。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-fine-print",
+  "src": "en",
+  "forms": [
+   "fine print",
+   "the small print"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "细则"
+  },
+  "ok": {
+   "zh": [
+    "小字",
+    "条款细则"
+   ]
+  },
+  "plain": "hidden terms",
+  "ex": [
+   {
+    "src": "The penalties are buried right in the fine print.",
+    "ref": {
+     "zh": "违约金就藏在细则里。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-pk-battle",
+  "src": "en",
+  "forms": [
+   "pk battle",
+   "pk battles",
+   "pk match",
+   "pk matches",
+   "pk round",
+   "pk rounds"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "PK"
+  },
+  "ok": {
+   "zh": [
+    "PK赛",
+    "PK对战"
+   ]
+  },
+  "plain": "live streaming battle",
+  "ex": [
+   {
+    "src": "They compete in high stakes PK battles for virtual gifts.",
+    "ref": {
+     "zh": "他们打高额PK争夺虚拟礼物。"
+    }
+   }
   ]
  }
 ]

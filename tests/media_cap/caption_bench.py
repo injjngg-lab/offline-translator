@@ -11,6 +11,7 @@
            now   现状：说话检测停顿 0.5 秒（App“停顿时先出灰字”那一路）切出一段才识别、出字；连续说不停就一直等（最长 25 秒）
            roll  V2 候选：说话中每 0.5 秒把还没定稿的录音重识别一次出灰字；没定稿的超过 6 秒就在最近 2 秒里最安静处切一刀定稿；
                  停顿 0.5 秒时定稿
+           rollO10/rollO20  强制切后下一段从切点前 1/2 秒开始、按词去掉开头重复（SeamMerge.trimHead；只英越韩；12-23 量过字幕不接）
            rollW10/rollW20/rollW30  在 roll 上加“回头改”：每次定稿时把最近 W 秒内定稿过的几段连同这段一起重识别、原地替换
                  （回答用户“20 秒够吗”：看 W 从 0 到 30 秒错误率降多少、改写率涨多少）
            rollLA / rollLAW20  灰字“两次一致才显示”（live_caption.GrayAgreement，同 App LiveCaption）：只显示连续两次
@@ -52,13 +53,16 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE.parent / "speech_e2e"))
 import app_chain as ac  # noqa: E402
+from seam_merge import trim_head  # noqa: E402
 sys.path.insert(0, str(HERE))
 from live_caption import GrayAgreement  # noqa: E402
 
 SR = 16000
+SEAM_LANGS = {"en", "vi", "ko"}   # 强制切时带重叠录音、按词去重（SeamMerge 只支持按空格分词的语言）
 CHAR_LANGS = {"zh", "ja", "ko", "th", "lo"}   # 按字算（同 e2e_bench / hims_asr；韩语按词会被空格写法拖高）
 GAPS = (0.15, 0.3, 0.45, 0.6, 0.9)
 VARIANTS = ("now", "roll", "rollLA", "rollW10", "rollW20", "rollW30", "rollLAW20")
+CAPTION_VAD = "0.5"     # App CaptionEngine 的 Silero 门槛（"高/低" = 双门槛；环境变量 CAPTION_VAD 可改，做对比）
 EARLY_SILENCE = 0.5     # App EarlyCut：停顿 0.5 秒先出灰字
 TICK = 0.5              # roll：灰字刷新间隔
 CUT_SEC = 6.0           # roll：没定稿的录音最长多少秒就强制切
@@ -307,11 +311,42 @@ class Asr:
 
 
 def vad_segments_timed(x, vad_model, silence=EARLY_SILENCE):
+    """CAPTION_VAD="高/低"（如 0.5/0.2）= 双门槛：低门槛判“开始有人说话”（小声、压在背景音乐下的也能抓到），
+    高门槛判“说完了”（停顿照常 0.5 秒定稿，不因低门槛被音乐拖长）。同 App CaptionEngine 的两只检测。"""
+    v = str(os.environ.get("CAPTION_VAD", CAPTION_VAD))
+    if "/" not in v:
+        return _vad_segments(x, vad_model, float(v), silence)
+    hi_t, lo_t = map(float, v.split("/"))
+    hi = _vad_segments(x, vad_model, hi_t, silence)
+    lo = _vad_segments(x, vad_model, lo_t, silence)
+    out, used, covered = [], set(), 0
+    for fr, to, now in lo:
+        inner = [i for i, h in enumerate(hi) if i not in used and h[1] > fr and h[0] < to]
+        start = max(covered, fr)
+        if not inner:
+            if to - start > SR // 4:
+                out.append((start, to, now))   # 高门槛整段没认出来（小声、音乐压着）：按低门槛这段交
+                covered = to
+            continue
+        start = max(covered, min(fr, hi[inner[0]][0]))
+        for i in inner:
+            used.add(i)
+            if hi[i][1] > start:
+                out.append((start, hi[i][1], hi[i][2]))   # 高门槛说完就定稿
+                start = covered = hi[i][1]
+        if to - start > SR:   # 高门槛说完后低门槛还长出一截（≥1 秒）：单独交
+            out.append((start, to, now))
+            covered = to
+    out.sort(key=lambda s: s[2])
+    return out
+
+
+def _vad_segments(x, vad_model, threshold, silence=EARLY_SILENCE):
     """流式说话检测：返回 [(起, 止, 切出时刻)]（采样点）。起点往前补最多 1 秒（不早于上一段止），同 App PreRoll"""
     import sherpa_onnx as so
     cfg = so.VadModelConfig()
     cfg.silero_vad.model = vad_model
-    cfg.silero_vad.threshold = ac.VAD_THRESHOLD
+    cfg.silero_vad.threshold = threshold
     cfg.silero_vad.min_silence_duration = silence
     cfg.silero_vad.min_speech_duration = 0.25
     cfg.silero_vad.window_size = 512
@@ -370,6 +405,9 @@ def simulate(x, segs, asr: Asr, lang, variant, asr_final: Asr = None, log=None):
     ma = re.search(r"A(\d+)", variant)
     anchor_sec = float(ma.group(1)) if ma else 0.0           # rollA3 = 灰字只重识别最后一截：没定稿的超过 3 秒就在安静处钉住前半截（单独识别一次），之后每拍只识别钉子之后的
     scale = float(os.environ.get("CAPTION_ASR_SCALE", "1"))  # 把识别耗时放大几倍，估慢手机（只影响模拟时钟）
+    mo = re.search(r"O(\d+)", variant)
+    seam_sec = float(mo.group(1)) / 10 if (mo and lang in SEAM_LANGS) else 0.0   # rollO10 = 强制切后下一段从切点前 1.0 秒开始，识别后按词去掉开头重复（CaptionEngine，SeamMerge.trimHead）
+    seam = {"ov": 0.0}       # 当前没定稿这段开头带了多少秒重叠
 
     def committed():
         return ac.join_recognized([p[2] for p in pieces if p[2]], lang) if pieces else ""
@@ -383,8 +421,15 @@ def simulate(x, segs, asr: Asr, lang, variant, asr_final: Asr = None, log=None):
         busy = start + ms * scale / 1000
         return text, busy
 
+    def trim(text):
+        if seam["ov"] > 0 and text and pieces and pieces[-1][2]:
+            return trim_head(pieces[-1][2], text, seam["ov"])[0]
+        return text
+
     def finalize(t_ready, a0, a1):
         text, done = run_job(t_ready, x[a0:a1], fin_asr)
+        text = trim(text)
+        seam["ov"] = 0.0
         if agree is not None:
             agree.reset()
         if log is not None:
@@ -408,6 +453,7 @@ def simulate(x, segs, asr: Asr, lang, variant, asr_final: Asr = None, log=None):
 
     for a0, a1, emit in segs:
         open0 = a0
+        seam["ov"] = 0.0
         anchor, frozen = a0, []
         t = a0 / SR + DETECT_DELAY
         t = (int(t / TICK) + 1) * TICK
@@ -429,7 +475,8 @@ def simulate(x, segs, asr: Asr, lang, variant, asr_final: Asr = None, log=None):
             elif now - open0 >= cut_sec * SR:
                 c = quiet_cut(x, max(open0, now - int(CUT_SEARCH * SR)), now)
                 finalize(t, open0, c)
-                open0 = c
+                open0 = max(a0, c - int(seam_sec * SR))
+                seam["ov"] = (c - open0) / SR
                 anchor, frozen = open0, []
             elif busy <= t:     # 工人空着才刷新灰字（来不及就跳过这一拍）
                 if anchor_sec and now - anchor >= anchor_sec * SR:
@@ -441,6 +488,8 @@ def simulate(x, segs, asr: Asr, lang, variant, asr_final: Asr = None, log=None):
                         frozen.append(ft)
                         anchor = q
                 g, done = run_job(t, x[anchor:now])
+                if anchor == open0:
+                    g = trim(g)
                 if anchor_sec and frozen:
                     g = ac.join_recognized([f for f in frozen if f] + ([g] if g else []), lang)
                 if log is not None:

@@ -80,6 +80,17 @@ class NewWords:
                 self.by_lang.setdefault(e["src"], []).append((len(f), key, e, _form_re(f, e["src"]), ctx, exc))
         for v in self.by_lang.values():
             v.sort(key=lambda x: -x[0])   # 长说法先占位（稳定排序：同长度按词表顺序）
+        # D-004W：英语专名读音模糊纠错（词条带 sound 读法 + scene 场景词；en_sound.py，与 EnSound.kt 一致）
+        import en_sound
+        self.sound = {}
+        self.sound_skip = set()
+        for e in self.entries:
+            if e.get("sound") and e["src"] == "en":
+                lim = e.get("sound_max", [0.22, 0.26])   # [窗口有罕见词时, 有不认识的词时] 的读音距离上限
+                self.sound.setdefault(e["src"], []).append((e, en_sound.Target(e["forms"][0], e["sound"], re.compile(e["scene"], re.I),
+                                                                              bool(e.get("acr")), lim[0], lim[1], e["forms"] + e.get("asr", []))))
+            if e["src"] == "en":   # 本来就是词条写法/错写的不再按读音改（整段比）
+                self.sound_skip.update(f.lower() for f in e["forms"] + e.get("asr", []))
 
     def hits(self, text, lang, intimate=False):
         """[(起, 止, 词条)]，按出现位置排序；intimate=False 时成人向词条不算"""
@@ -134,19 +145,41 @@ class NewWords:
         return [f for e in self.entries if e["src"] == "zh" and not e.get("nofix") and not e.get("context")
                 and (intimate or not e.get("adult")) for f in e["forms"] if 2 <= len(f) <= 4 and re.fullmatch(r"[一-鿿]+", f)]
 
-    def fix_asr(self, text, lang, zh_fix=None, intimate=False):
-        """识别结果里听错的新词改回来：先换写好的错写（asr），中文再按读音纠（zh_fix = zh_correct.correct_with 的偏函数）"""
-        for e in self.entries:
-            if e["src"] != lang or e.get("adult") and not intimate:
+    def _asr_rules(self, lang):
+        """这个语言带错写的词条：(词条, [(错写, 筛选用子串, 正则)], context, exclude, scene)，算一次存起来"""
+        cache = self.__dict__.setdefault("_asr_cache", {})
+        if lang not in cache:
+            out = []
+            for e in self.entries:
+                if e["src"] != lang or not e.get("asr"):
+                    continue
+                rules = [(v, re.sub(r"\s+", "", v.lower()) if lang in GAPPY else v.lower(), _form_re(v, lang)) for v in e["asr"]]
+                out.append((e, rules, re.compile(e["context"], re.I) if e.get("context") else None,
+                            re.compile(e["exclude"], re.I) if e.get("exclude") else None,
+                            re.compile(e["scene"], re.I) if e.get("scene") and e.get("asr_scene") else None))
+            cache[lang] = out
+        return cache[lang]
+
+    def fix_asr(self, text, lang, zh_fix=None, intimate=False, prev=""):
+        """识别结果里听错的新词改回来：先换写好的错写（asr），中文再按读音纠（zh_fix = zh_correct.correct_with 的偏函数）；
+        英语再按读音模糊匹配（D-004W，sound + scene，prev = 前文，场景词可以在前文里）；
+        asr_scene 的词条（错写本身是正经词，如 jovian→douyin）错写也要场景词"""
+        for e, rules, ctx, exc, scn in self._asr_rules(lang):
+            if e.get("adult") and not intimate:
                 continue
-            ctx = re.compile(e["context"], re.I) if e.get("context") else None
-            exc = re.compile(e["exclude"], re.I) if e.get("exclude") else None
-            for v in e.get("asr", ()):
-                rx = _form_re(v, lang)
-                if rx.search(text.lower()) and (ctx is None or ctx.search(text)) and (exc is None or not exc.search(text)):
+            for v, key, rx in rules:
+                low = text.lower()
+                if key not in (re.sub(r"\s+", "", low) if lang in GAPPY else low):   # 先用普通子串筛（与 NewWords.fixAsr 一致）
+                    continue
+                if rx.search(low) and (ctx is None or ctx.search(text)) and (exc is None or not exc.search(text)) \
+                        and (scn is None or scn.search(prev + " " + text)):
                     text = _sub_ci(rx, text, e["forms"][0])
         if lang == "zh" and zh_fix is not None:
             text = zh_fix(text)
+        if self.sound.get(lang):
+            import en_sound
+            ts = [t for e, t in self.sound[lang] if intimate or not e.get("adult")]
+            text = en_sound.sound_fix(text, ts, prev, self.sound_skip)
         return text
 
 
@@ -206,6 +239,25 @@ def fix_copied(out, text, src, tgt, intimate=False):
     return res
 
 
+_EN_KEEP = None
+
+
+def en_keep():
+    """英语新词表写法里的词（小写）：生词保留时不当成不认识的词（与 NewWords.enKeep 一致）"""
+    global _EN_KEEP
+    if _EN_KEEP is None:
+        _EN_KEEP = {w for e in shared().entries if e["src"] == "en" for f in e["forms"] for w in f.lower().split(" ")}
+    return _EN_KEEP
+
+
+def keep_terms(text, src, tgt, intimate=False):
+    """D-004W：英语原文里不认识的词（en_sound.oov_mask 认定的，最多 3 个）补“X 翻译成 X”，让混元原样保留不意译；亲密模式开着不加。与 NewWords.keepTerms 一致"""
+    if src != "en" or tgt == "en" or intimate:
+        return []
+    import en_sound
+    return [(w, w) for _, w in en_sound.oov_mask(text, en_keep())[1]]
+
+
 def merge(terms, text, src, tgt, intimate=False):
     """术语表（成人词表 + 场景术语）在前，新词补在后面（最多 LIMIT 条，同一说法不重复）。与 NewWords.merge 一致。"""
     out = list(terms)
@@ -213,7 +265,7 @@ def merge(terms, text, src, tgt, intimate=False):
         return out
     seen = {a.lower() for a, _ in out}
     n = 0
-    for a, b in lookup(text, src, tgt, intimate or FORCE_INTIMATE):
+    for a, b in lookup(text, src, tgt, intimate or FORCE_INTIMATE) + keep_terms(text, src, tgt, intimate or FORCE_INTIMATE):
         if n >= LIMIT:
             break
         if a not in seen:

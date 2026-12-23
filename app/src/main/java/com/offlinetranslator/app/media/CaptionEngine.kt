@@ -96,16 +96,25 @@ class CaptionEngine(
     val view: StateFlow<View> = _view
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val vad = Vad(
+    private fun makeVad(model: String, threshold: Float) = Vad(
         assetManager = null,
         config = VadModelConfig(
             sileroVadModelConfig = SileroVadModelConfig(
-                model = vadModelPath, threshold = 0.5f, minSilenceDuration = 0.5f,
+                model = model, threshold = threshold, minSilenceDuration = 0.5f,
                 minSpeechDuration = 0.25f, windowSize = WINDOW, maxSpeechDuration = 25f,
             ),
             sampleRate = CaptionCut.RATE, numThreads = 1,
         ),
     )
+    /**
+     * 双门槛说话检测（D-011V）：高门槛（0.5）判“说完了”，停顿照常 0.5 秒就定稿；
+     * 低门槛（0.2）判“开始有人说话”，小声、压在背景音乐下的话也能抓到（门槛 0.5 时英语带音乐视频约六分之一的句子大半没被当成说话）。
+     * 量尺 tests/media_cap/caption_bench.py CAPTION_VAD="0.5/0.2" 同一套规则。
+     */
+    private val vad = makeVad(vadModelPath, CaptionCut.VAD_HIGH)
+    private val vadLow = makeVad(vadModelPath, CaptionCut.VAD_LOW)
+    /** 这段里高门槛认出过说话（之后高门槛一停就定稿） */
+    private var highSeen = false
     private val vadBuf = FloatArray(WINDOW)
     private var vadFill = 0
 
@@ -138,10 +147,17 @@ class CaptionEngine(
     @Volatile private var grayAsrMs = 0L
     @Volatile private var finalAsrMs = 0L
     @Volatile private var closed = false
+    /** 诊断用（一键上传诊断数据里的“实时字幕”逐句记录）：这段话开始的时间、每段排进定稿队列时的时间、这段第一次出草稿译文的时间 */
+    @Volatile private var segOpenAt = 0L
+    /** 高门槛刚说完、低门槛还亮着：现在攒的是尾巴 */
+    private var tailOnly = false
+    @Volatile private var draftFirstAt = 0L
+    private val segTimes = java.util.concurrent.ConcurrentLinkedQueue<LongArray>()
 
     init {
         scope.launch {
             for (seg in finals) {
+                val times = segTimes.poll() ?: System.currentTimeMillis().let { longArrayOf(it, it) }
                 // 识别跟不上、后面已经又排了两段以上（手机慢，或拖了进度条后一下子换了内容）：
                 // 放下最旧的这段，先做新的——实时字幕宁可少一句，也不能越落越远
                 if (seg.isNotEmpty() && pendingFinals > MAX_WAITING_FINALS) {
@@ -153,7 +169,7 @@ class CaptionEngine(
                 }
                 // 一段出了意外不能让后面的都停：记下来，接着做下一段
                 val before = pendingFinals
-                runCatching { finalize(seg) }.onFailure {
+                runCatching { finalize(seg, times) }.onFailure {
                     if (it is kotlinx.coroutines.CancellationException) throw it
                     Log.w(TAG, "字幕这一段处理出错，跳过", it)
                     if (pendingFinals >= before) pendingFinals = maxOf(0, pendingFinals - 1)
@@ -176,11 +192,27 @@ class CaptionEngine(
     private fun onWindow(w: FloatArray) {
         vad.acceptWaveform(w.copyOf())
         while (!vad.empty()) vad.pop() // 只用“有没有在说话”，段落自己切
-        val detected = vad.isSpeechDetected()
+        vadLow.acceptWaveform(w.copyOf())
+        while (!vadLow.empty()) vadLow.pop()
+        val high = vad.isSpeechDetected()
+        val low = vadLow.isSpeechDetected() || high
+        // 高门槛这段说完了（高门槛停顿满 0.5 秒）：定稿，哪怕低门槛还觉得有声（背景音乐常让低门槛一直亮着）
+        if (speaking && highSeen && !high) {
+            if (openN > CaptionCut.MIN_FINAL_MS * CaptionCut.RATE / 1000) submitFinal(open.copyOf(openN))
+            openN = 0
+            highSeen = false
+            tailOnly = true
+            segOpenAt = System.currentTimeMillis()
+        }
+        if (high) { highSeen = true; tailOnly = false }
+        val detected = low
         if (detected && !speaking) {
+            highSeen = high
+            tailOnly = false
             // 说话开始：把前置 0.5 秒放进这段开头
             openN = 0
             val n = if (preFull) pre.size else prePos
+            segOpenAt = System.currentTimeMillis() - n * 1000L / CaptionCut.RATE
             val start = if (preFull) prePos else 0
             for (k in 0 until n) append(pre[(start + k) % pre.size])
             sinceTick = 0
@@ -188,9 +220,12 @@ class CaptionEngine(
         if (detected || speaking) for (x in w) append(x)
         for (x in w) { pre[prePos] = x; prePos = (prePos + 1) % pre.size; if (prePos == 0) preFull = true }
         if (speaking && !detected) {
-            // 停顿满 0.5 秒：定稿
-            if (openN > CaptionCut.MIN_FINAL_MS * CaptionCut.RATE / 1000) submitFinal(open.copyOf(openN))
+            // 低门槛也停了：剩下的交出去。高门槛说完后剩的尾巴要满 1 秒才交（多半是音乐、回声）；高门槛整段没认出来的（小声）满 0.25 秒就交
+            val min = if (tailOnly) CaptionCut.RATE else if (highSeen) CaptionCut.MIN_FINAL_MS * CaptionCut.RATE / 1000 else CaptionCut.RATE / 4
+            if (openN > min) submitFinal(open.copyOf(openN))
             openN = 0
+            highSeen = false
+            tailOnly = false
         }
         speaking = detected
         if (!speaking) return
@@ -200,6 +235,7 @@ class CaptionEngine(
             submitFinal(open.copyOf(cut))
             System.arraycopy(open, cut, open, 0, openN - cut)
             openN -= cut
+            segOpenAt = System.currentTimeMillis() - openN * 1000L / CaptionCut.RATE
         }
         sinceTick += WINDOW
         if (sinceTick >= CaptionCut.TICK_MS * CaptionCut.RATE / 1000) {
@@ -234,6 +270,8 @@ class CaptionEngine(
     }
 
     private fun submitFinal(seg: FloatArray) {
+        val now = System.currentTimeMillis()
+        segTimes.add(longArrayOf(if (seg.isEmpty() || segOpenAt == 0L) now else segOpenAt, now))
         pendingFinals++
         finals.trySend(seg)
     }
@@ -281,7 +319,10 @@ class CaptionEngine(
         synchronized(draftLock) {
             if (draft !== d) return
             val (all, faint) = d.translation()
-            if (all.isNotBlank()) _view.value = _view.value.copy(grayTranslation = all, grayFaint = faint)
+            if (all.isNotBlank()) {
+                if (draftFirstAt == 0L) draftFirstAt = System.currentTimeMillis()
+                _view.value = _view.value.copy(grayTranslation = all, grayFaint = faint)
+            }
         }
     }
 
@@ -308,7 +349,9 @@ class CaptionEngine(
         }
     }
 
-    private suspend fun finalize(seg: FloatArray) {
+    /** [times] = 这段话开始、排进队列（说完/强制切）的时间，诊断记录用 */
+    private suspend fun finalize(seg: FloatArray, times: LongArray = longArrayOf(0, 0)) {
+        val startAt = System.currentTimeMillis()
         // 定稿要等灰字那次识别做完（识别器同一时间只做一件事）
         // 空段 = 碎句等不到下一句，直接把它上屏
         val raw = if (seg.isEmpty()) "" else {
@@ -326,6 +369,8 @@ class CaptionEngine(
             }
         }
         synchronized(agreeLock) { agree.reset() }
+        val draftAt = draftFirstAt.also { draftFirstAt = 0L }
+        val asrMs = if (seg.isEmpty()) 0L else finalAsrMs
         // 这段的译文草稿收尾：原文没变的小半句沿用已经显示的译文（不再跳一次），只翻剩下的
         val had = heldFragment.isNotEmpty()
         val parts = synchronized(draftLock) {
@@ -371,21 +416,41 @@ class CaptionEngine(
         _view.value = _view.value.copy(lines = lines2, grayStable = "", grayTail = "", grayTranslation = "", grayFaint = 0, status = "", seg = segNo + 1)
         val from = spoken
         val to = target
+        val shownAt = System.currentTimeMillis()
         scope.launch {
-            translate(text, rest, if (kept.isEmpty()) "" else keptTr)
-            polish(segNo, text, from, to)
+            val (how, mtMs) = translate(text, rest, if (kept.isEmpty()) "" else keptTr)
+            val fastAt = System.currentTimeMillis()
+            val fast = _view.value.lines.lastOrNull { it.seg == segNo }?.translation.orEmpty()
+            val (pMs, pHow) = polish(segNo, text, from, to)
+            val finalTr = _view.value.lines.lastOrNull { it.seg == segNo }?.translation.orEmpty()
+            // 一键上传诊断数据（R71）：每句字幕的原文、译文和各段耗时（毫秒）。字幕的声音只在内存里，不存
+            val openAt = times[0]
+            com.offlinetranslator.app.diag.DiagJournal.record("caption", mapOf(
+                "from" to from.code, "to" to to.code, "auto" to autoLang, "eager" to eager,
+                "src" to text, "dst" to finalTr, "fastDst" to fast.takeIf { it != finalTr },
+                "segMs" to seg.size * 1000L / CaptionCut.RATE,
+                "queueMs" to (startAt - times[1]).takeIf { times[1] > 0 },
+                "asrMs" to asrMs, "grayAsrMs" to grayAsrMs,
+                "openToDraftMs" to (draftAt - openAt).takeIf { draftAt > 0 && openAt > 0 },
+                "endToLineMs" to (shownAt - times[1]).takeIf { times[1] > 0 },
+                "endToTrMs" to (fastAt - times[1]).takeIf { times[1] > 0 },
+                "openToTrMs" to (fastAt - openAt).takeIf { openAt > 0 },
+                "mt" to how, "mtMs" to mtMs, "polish" to pHow, "polishMs" to pMs.takeIf { it >= 0 },
+                "kept" to kept.isNotEmpty(), "waiting" to pendingFinals,
+            ))
         }
     }
 
     /** [text] 这句定稿的原文；[rest] 其中还要翻的部分（空 = 全都翻过了）；[head] 已经固定、接着用的译文 */
-    private suspend fun translate(text: String, rest: String = text, head: String = "") {
+    /** 返回（结果：same/off/kept/skipped/ok/empty/error，翻译用了多少毫秒），诊断记录用 */
+    private suspend fun translate(text: String, rest: String = text, head: String = ""): Pair<String, Long> {
         val spoken = spoken
         // 本来就是我的语言（如中文视频给中文用户）：不翻，直接显示
         val target = target
         // 原文放到译文那行（白色大字）、原文行空着：不会上下两行一样
-        if (spoken == target) { update(text) { it.copy(original = "", translation = text, done = true) }; return }
-        if (!translateOn) { update(text) { it.copy(done = true) }; return }
-        if (rest.isBlank() && head.isNotBlank()) { update(text) { it.copy(translation = head, done = true) }; keptAll++; return }
+        if (spoken == target) { update(text) { it.copy(original = "", translation = text, done = true) }; return "same" to 0L }
+        if (!translateOn) { update(text) { it.copy(done = true) }; return "off" to 0L }
+        if (rest.isBlank() && head.isNotBlank()) { update(text) { it.copy(translation = head, done = true) }; keptAll++; return "kept" to 0L }
         finalTranslating.incrementAndGet()
         var err: Throwable? = null
         val t0 = System.currentTimeMillis()
@@ -403,8 +468,8 @@ class CaptionEngine(
             }
             if (tail.isBlank()) tail else TurnWindow.joinTranslation(head, tail, target)
         }.onFailure { err = it; Log.w(TAG, "字幕翻译失败", it) }.getOrNull() } } finally { finalTranslating.decrementAndGet() }
-        if (out == "" && err == null && _view.value.lines.none { it.original == text && !it.done }) return
         val ms = System.currentTimeMillis() - t0
+        if (out == "" && err == null && _view.value.lines.none { it.original == text && !it.done }) return "skipped" to ms
         lastDiag = "${spoken.code}→${target.code} ${ms} ms，${when { err != null -> "出错 " + err!!.javaClass.simpleName + "：" + err?.message?.take(60); out.isNullOrBlank() -> "空"; else -> "${out.length} 字" }}；跳过过时句 $skipped，沿用半句译文 ${if (head.isNotBlank()) "是" else "否"}（整句全沿用 $keptAll 次）；识别：灰字 $grayAsrMs ms、定稿 $finalAsrMs ms"
         Log.i(TAG, "字幕翻译 $lastDiag")
         // 翻译出错/没出东西：在字幕上直接写出来（以前只有原文、看不出是哪一步坏了，用户 12-22 真机“没有翻译的字幕”）
@@ -414,32 +479,36 @@ class CaptionEngine(
             else -> tr("（没有翻译出来）")
         }
         update(text) { it.copy(translation = if (out.isNullOrBlank() && it.translation.isNotBlank()) it.translation else shown, done = true) }
+        return when { err != null -> "error:" + err!!.javaClass.simpleName; out.isNullOrBlank() -> "empty"; else -> "ok" } to ms
     }
 
     /**
      * 一句说完、快的译文已经在屏幕上之后，再用准一点的模型带着前面几句整句重翻一遍，出来就换掉
      * （用户 12-22：“快速模式先出然后快速修正”）。后面已经有新句子在等就不修这句，先顾新的。
      */
-    private suspend fun polish(seg: Int, text: String, from: Lang, to: Lang) {
-        if (from == to || !translateOn || closed) return
-        trLock.withLock {
+    /** 返回（用了多少毫秒，-1 = 没修；结果：none/skipped/same/changed/empty） */
+    private suspend fun polish(seg: Int, text: String, from: Lang, to: Lang): Pair<Long, String> {
+        if (from == to || !translateOn || closed) return -1L to "none"
+        return trLock.withLock {
             val ls = _view.value.lines
-            if (pendingFinals > 0 || ls.lastOrNull()?.seg != seg) { polishSkipped++; return }
+            if (pendingFinals > 0 || ls.lastOrNull()?.seg != seg) { polishSkipped++; return@withLock -1L to "skipped" }
             val hist = ls.dropLast(1).takeLast(2)
                 .filter { it.original.isNotBlank() && it.translation.isNotBlank() && !it.translation.startsWith("（") }
                 .map { Turn(from, it.original, it.translation) }
             val t0 = System.currentTimeMillis()
             val out = runCatching { controller.translatePolish(text, from, to, hist) }.getOrNull().orEmpty().trim()
             polishMs = System.currentTimeMillis() - t0
-            if (out.isBlank() || closed) return
+            if (out.isBlank() || closed) return@withLock polishMs to "empty"
             val v = _view.value
             val i = v.lines.indexOfLast { it.seg == seg && it.original == text }
-            if (i < 0) return
-            if (v.lines[i].translation != out) {
+            if (i < 0) return@withLock polishMs to "gone"
+            val changed = v.lines[i].translation != out
+            if (changed) {
                 polished++
                 _view.value = v.copy(lines = v.lines.toMutableList().also { it[i] = it[i].copy(translation = out, done = true) })
             }
             lastDiag = lastDiag.substringBefore("；修正：") + "；修正：$polishMs ms，改了 $polished 句，来不及修 $polishSkipped 句，识别跟不上放下 $droppedFinals 段，无内容声音滤掉 $noiseDropped 段，出错跳过 $segErrors 段"
+            polishMs to (if (changed) "changed" else "same")
         }
     }
     @Volatile private var droppedFinals = 0
@@ -459,10 +528,15 @@ class CaptionEngine(
     }
 
     fun close() {
+        if (!closed) com.offlinetranslator.app.diag.DiagJournal.record("caption_end", mapOf(
+            "from" to spoken.code, "to" to target.code, "droppedFinals" to droppedFinals, "noiseDropped" to noiseDropped,
+            "segErrors" to segErrors, "skipped" to skipped, "keptAll" to keptAll, "polished" to polished, "polishSkipped" to polishSkipped,
+        ))
         closed = true
         finals.close()
         scope.cancel()
         runCatching { vad.release() }
+        runCatching { vadLow.release() }
     }
 
     companion object {

@@ -88,6 +88,10 @@ class CaptionDeviceTest {
         assertTrue("识别结果里没有 station/ticket/airport：$heard",
             listOf("station", "ticket", "airport").any { heard.contains(it) })
         assertTrue("没有中文译文", v.lines.any { t -> !t.translation.startsWith("（") && t.translation.any { it.code in 0x4E00..0x9FFF } })
+        // 一键上传诊断数据里要有字幕的逐句记录（原文、译文、各段耗时），真机慢在哪一步靠它看
+        val capRec = waitUntil(20000) { com.offlinetranslator.app.diag.DiagJournal.snapshot().any { it.contains("\"kind\":\"caption\"") } }
+        log("诊断记录：" + com.offlinetranslator.app.diag.DiagJournal.snapshot().lastOrNull { it.contains("\"kind\":\"caption\"") }.orEmpty().take(600))
+        assertTrue("诊断记录里没有字幕逐句记录", capRec)
 
         CaptureService.stop(app)
         assertTrue("关掉后服务没结束", waitUntil(5000) { !CaptureService.state.value.active })
