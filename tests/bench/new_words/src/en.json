@@ -6042,13 +6042,18 @@
    "twine bowls",
    "twinebowl",
    "twan bowl",
-   "tuan ball"
+   "tuan ball",
+   "duan bull",
+   "duan bulls",
+   "twonbo",
+   "twon bo",
+   "duan bo"
   ],
   "sound": [
    "twan bo",
    "tuan bo"
   ],
-  "scene": "\\b(live ?streams?|livestreams?|livestreaming|streams?|streamers?|streaming|streamed|live|broadcast\\w*|PK|gifts?|tipping|viewers?|tiktok|douyin|tuanbo|apps?|videos?|platforms?|followers?|influencers?|creators?|viral|algorithm)\\b",
+  "scene": "\\b(rooms?|live ?streams?|livestreams?|livestreaming|streams?|streamers?|streaming|streamed|live|broadcast\\w*|PK|gifts?|tipping|viewers?|tiktok|douyin|tuanbo|apps?|videos?|platforms?|followers?|influencers?|creators?|viral|algorithm)\\b",
   "sound_max": [
    0.22,
    0.22

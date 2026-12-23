@@ -102,6 +102,10 @@ class NewWordsTest {
         assertEquals("The douyin livestream had big tips.", nw.fixAsr("The pornogium livestream had big tips.", Lang.EN))
         assertEquals("Everyone in China is doing twan bo now.", nw.fixAsr("Everyone in China is doing twan bo now.", Lang.EN, prev = "The live stream economy is booming."))
         assertEquals("I had a twin bowl of soup for lunch.", nw.fixAsr("I had a twin bowl of soup for lunch.", Lang.EN))
+        // 用户 12-23 第二次诊断（4e3b1e7）：Duan Bull、Twonbo room
+        assertEquals("You scroll into a tuanbo, a group live stream.", nw.fixAsr("You scroll into a Duan Bull, a group live stream.", Lang.EN))
+        assertEquals("the tuanbo room looks like a lifeline.", nw.fixAsr("the Twonbo room looks like a lifeline.", Lang.EN))
+        assertEquals("I booked a room near the beach.", nw.fixAsr("I booked a room near the beach.", Lang.EN))
         assertEquals("He signs a contract with the agency.", nw.fixAsr("He signs a contract with the agency.", Lang.EN))
         // 生词保留：翻完换回原词；成人词表里的词不当生词
         val (m, pairs) = EnSound.oovMask("The pornogium livestream had big tips.")
