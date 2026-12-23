@@ -86,6 +86,8 @@ DEVICE_RC=$?
 if [ "$DEVICE_RC" -eq 0 ]; then
   ./tests/ci/run_perf_tests.sh || echo "性能基准未完整完成（不影响整机测试结果）"
 fi
+# R66（D-003S）：导出整机测试跑过的代码，做基线配置文件候选（只出文件，不影响结论）
+./tests/ci/dump_profile.sh || echo "基线配置候选导出失败（不影响整机测试结果）"
 # R66：R8 优化过的发布包装上去冷启动、看会不会闪退（放最后：会卸掉调试包和测试数据）
 ./tests/ci/release_smoke.sh | tee release-smoke.txt
 SMOKE_RC=${PIPESTATUS[0]}

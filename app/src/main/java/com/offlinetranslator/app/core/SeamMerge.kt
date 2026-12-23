@@ -23,6 +23,9 @@ object SeamMerge {
         "as", "at", "be", "this", "are", "was", "so", "but", "or", "just", "like", "yeah", "right",
     )
 
+    /** 是不是常见虚词（句子中间接上来时首字母可以放心改小写的那些） */
+    fun isFunctionWord(tok: String): Boolean = key(tok) in STOP && tok !in I_FORMS
+
     /** 比较用的词形：小写、去两头标点、去撇号 */
     fun key(tok: String): String = tok.lowercase().trim { it in PUNCT || it == '\'' }.replace("’", "'").replace("'", "")
 
