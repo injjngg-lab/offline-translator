@@ -185,7 +185,7 @@ class LiveDraft(
         const val LONG_TAIL = 2
 
         /** 只出定下来的：没有标点的一截到小半句下限的几倍就整截交出去翻 */
-        const val FORCE = 3
+        const val FORCE = 2   // 3 时英语译文最长 7.6～8.5 秒不动（12 个词没标点才交），改 2（8 个词 / 16 个字）
 
         /** 只在句末断 */
         const val SENTENCE_BREAKS = "。？！?!"
