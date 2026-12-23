@@ -532,7 +532,7 @@ class OfflineTranslator(
             }
             out = raw?.let { ProperNames.fixOutput(it, inserted, from, to) }
         } else {
-            // D-008N：中↔越泰日韩的冷门地名人名先换成占位符 Z1…（快模型不认术语表，抄汉字/泰文常抄错），译完换回标准译法；
+            // D-009N：中↔越泰日韩的冷门地名人名先换成占位符 Z1…（快模型不认术语表，抄汉字/泰文常抄错），译完换回标准译法；
             // 大名（快模型本来认识）不换；占位符被它弄丢了，改用直接把译法换进原文再翻一次（与 prompts.NAMES_ASIA_VNX、run_eval 一致）
             val (phText, ins) = if (ProperNamesAsia.MIX_FOR_VNX) ProperNamesAsia.mixPhFor(words, from, to) else words to emptyList()
             val input = SpokenNumbers.normalize(phText, from)

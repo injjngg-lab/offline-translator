@@ -153,7 +153,7 @@ def run_vnx(cli, gguf, cases, threads):
               else (lambda x: prompts.new_words.shared().mix(x, s, t)) if prompts.MIX_FOR_VNX else (lambda x: x))   # App: vnxTranslate 同样先换新词
         mixed = [prompts.vnx_names_in(pl(x).replace("\n", " "), s, t) if NAMES else (pl(x).replace("\n", " "), []) for _, x in its]   # D-006E：英↔中专名先换标准译法
         xs = [m for m, _ in mixed]
-        # D-008N：App vnxTranslate 新词之后，中↔越泰日韩冷门专名换占位符，译完换回标准译法；占位符丢了用直接换译法的再翻一遍
+        # D-009N：App vnxTranslate 新词之后，中↔越泰日韩冷门专名换占位符，译完换回标准译法；占位符丢了用直接换译法的再翻一遍
         phs = [prompts.names_asia_ph(x, s, t) if prompts.NAMES_ASIA_VNX else (x, []) for x in xs]
 
         def vnx(lines):
