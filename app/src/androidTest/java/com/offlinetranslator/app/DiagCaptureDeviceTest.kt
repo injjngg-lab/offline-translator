@@ -117,7 +117,10 @@ class DiagCaptureDeviceTest {
             dur += m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
             m.release()
         }
-        log("连续录音 ${raws.size} 个 共 $dur ms，回放 ${(total * 1000).toLong()} ms，${raws.sumOf { it.length() }} 字节")
-        assertTrue("连续录音时长 $dur ms 和回放 $total 秒对不上", dur / 1000.0 in (total - 2.0)..(total + 3.0))
+        // 回放放完后麦克风还开着几秒（读到的是 0）才松手，所以和“开麦到关麦”的收音时长比，不和回放长度比
+        val micMs = j.lastOrNull { it.optString("kind") == "mic" && !it.optBoolean("on") && it.optLong("micWall") == wall }?.optLong("micMs") ?: 0L
+        log("连续录音 ${raws.size} 个 共 $dur ms，开麦到关麦 $micMs ms，回放 ${(total * 1000).toLong()} ms，${raws.sumOf { it.length() }} 字节")
+        assertTrue("收音时长 $micMs ms 应不短于回放 $total 秒", micMs / 1000.0 >= total - 1.0)
+        assertTrue("连续录音时长 $dur ms 和收音时长 $micMs ms 对不上", kotlin.math.abs(dur - micMs) <= 1500)
     }
 }
