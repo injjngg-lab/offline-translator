@@ -2898,6 +2898,40 @@
      "unit": "s"
     }
    }
+  },
+  {
+   "round": "D-016L-lo",
+   "date": "2026-12-23",
+   "source": "整链路 d016l-lo-fc 对 d012l-lo-22db（云端同机，标准档；老挝语不够安静的那一路由泰语 Zipformer 换成老挝 FastConformer）",
+   "commit": "",
+   "ref": "delivery-log D-016L；test-records/speech-e2e/bench-d016l-lo-fc-run51284827822-report.md",
+   "wavs": null,
+   "metrics": {
+    "lo_asr_rtf_before": {
+     "value": 0.096,
+     "unit": "rtf"
+    },
+    "lo_asr_rtf": {
+     "value": 0.098,
+     "unit": "rtf"
+    },
+    "lo_real_cer_phone_before": {
+     "value": 36.8,
+     "unit": "%"
+    },
+    "lo_real_cer_phone": {
+     "value": 22.5,
+     "unit": "%"
+    },
+    "lo_real_cer_noisy_before": {
+     "value": 48.3,
+     "unit": "%"
+    },
+    "lo_real_cer_noisy": {
+     "value": 39.7,
+     "unit": "%"
+    }
+   }
   }
  ]
 }

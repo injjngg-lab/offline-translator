@@ -67,15 +67,16 @@ M_COHERE2NANO_EN = "cohere2nano-en"   # D-004E：2B 加载崩过时的兜底（A
 M_HAAS15_JA = "haas15-ja"   # D-013L 日语换 HAAS v1.5（App: ModelCatalog.ASR_JA_HAAS15，model-mirror 转存）
 ASR_PACKS = {
     "standard": {"zh": M_SENSEVOICE, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2nano-ko", "vi": M_ZIP_VI,
-                 "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": M_ZIP_TH},
+                 "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": "fastconf-lao"},
     "high": {"zh": M_QWEN3_ASR, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2-ko", "vi": "cohere2-vi",
-             "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": M_ZIP_TH},
+             "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": "fastconf-lao"},
 }
 # 实验用：E2E_ASR_OVERRIDE="lo:omni300-laoft,…" 临时把某语言两档识别换成 speech-e2e release 里的候选包
 # （只给整链路测试比较候选用，App 不读；候选包是 hims_asr.py pack 打的 Omnilingual CTC 格式）。
 OMNI_CANDS = {"omni300-laoft", "omni300-laoft-qc", "chanpaai-sherpa"}
 # D-016L：老挝 FastConformer（hims_asr.py pack 打的 NeMo 转写器包，release speech-e2e 的 asr-fastconf-lao.tar.bz2）。
-# 用户 12-23：安静保留现用（Omni 老挝微调），吵时可换它，先测。E2E_ASR_OVERRIDE="lo:fastconf-lao" 只换吵时那一路（安静那路由 QUIET_PACKS 管）。
+# 用户 12-23：安静保留现用（Omni 老挝微调），吵时可换它，先测 → d016l-lo-fc 过关，已是老挝语不够安静那一路的默认
+# （App: ModelCatalog.ASR_LO_FC / noisyAsrPackFor；安静那路由 QUIET_PACKS 管）。回到旧的泰语 Zipformer：E2E_ASR_OVERRIDE="lo:sherpa-onnx-zipformer-thai-2024-06-20"。
 REL_NEMO_CANDS = {"fastconf-lao"}
 # D-010L：HF 上的 Zipformer 转写器候选（VoxNexus，门控，CI 用 HF_TOKEN），按普通 transducer 加载。
 # hims_asr 同 1000 句英语：VoxNexus-en 日常 22.0 / RTF 0.017 vs 标准档 SenseVoice 24.4 / 0.036 → 进整链路比。
@@ -182,13 +183,22 @@ def _edit(a, b):
 
 
 def ensemble_pick(main, alt, judge):
-    """主模型 / 第二个模型的文字里选离裁判近的：返回 0（主）或 1（第二个）。空的不选；一样近用主模型"""
+    """主模型 / 第二个模型的文字里选一个：返回 0（主）或 1（第二个）。空的不选。
+    D-016L 整链路（d016l-zh-ens 逐段结果离线比）定的规则：三份文字里先找“最居中”的（到另外两份的编辑距离之和最小，
+    一样时主模型优先）；居中的是主模型或第二个模型就用它；居中的是裁判（它不带标点，不直接用）时，用主/第二个里离裁判近的，
+    一样近用主模型。比“只看谁离裁判近”稳：贴着手机小声说时第二个模型常出错，旧规则 11.1→14.5%，新规则 10.9%。"""
     m, a, j = ens_norm(main), ens_norm(alt), ens_norm(judge)
     if not a:
         return 0
     if not m:
         return 1 if j else 0   # 主模型没出字、裁判出了字才信第二个
-    return 1 if _edit(a, j) < _edit(m, j) else 0
+    ma, mj, aj = _edit(m, a), _edit(m, j), _edit(a, j)
+    dm, da, dj = ma + mj, ma + aj, mj + aj
+    if dm <= da and dm <= dj:
+        return 0
+    if da <= dj:
+        return 1
+    return 1 if aj < mj else 0
 
 
 def ensemble_for(lang, x, tier="standard"):
