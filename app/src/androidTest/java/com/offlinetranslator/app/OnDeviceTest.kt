@@ -325,7 +325,8 @@ class OnDeviceTest {
             }
         }
 
-        // 用户 12-22“快模型可以在选项里自己选”：打开“翻译优先速度”后中→英也交给 VoxNexus；关掉恢复混元
+        // 用户 12-22“快模型可以在选项里自己选”：打开“翻译优先速度”后中→英也交给 VoxNexus；
+        // D-006E 起中→英普通句默认就走小模型，关掉“优先速度”普通句照样是小模型（这个开关只管亲密句）
         run {
             val p0 = app.settings.preferFastMt
             try {
@@ -337,7 +338,7 @@ class OnDeviceTest {
                 if (VnxBridge.available) assertTrue("打开优先速度后中→英应由 VoxNexus 翻：${mt.lastModel}", isVnx(mt.lastModel))
                 app.settings.preferFastMt = false
                 mt.translate("请问最近的地铁站在哪里？", Lang.ZH, Lang.EN) { }
-                assertFalse("关掉优先速度后中→英应回混元：${mt.lastModel}", isVnx(mt.lastModel))
+                if (VnxBridge.available) assertTrue("关掉优先速度后中→英普通句仍由小模型翻（D-006E）：${mt.lastModel}", isVnx(mt.lastModel))
             } finally {
                 app.settings.preferFastMt = p0
             }

@@ -283,7 +283,7 @@ class Settings(context: Context) {
      */
     /**
      * 翻译优先速度（用户 12-22：“快模型可以在选项里自己选”）：默认关 = 每个方向自动用最准的模型；
-     * 开 = 中→英等方向也用 VoxNexus 小模型（见 ModelCatalog.VNX_OPT_IN_DIRECTIONS），快但可能译错地名人名。
+     * 开 = 中→英亲密句也用 VoxNexus 小模型（见 ModelCatalog.VNX_OPT_IN_DIRECTIONS），快但偶尔弄错谁对谁；D-006E 起中→英普通句默认就用小模型。
      */
     var preferFastMt: Boolean
         get() = prefs.getBoolean("preferFastMt", false)
