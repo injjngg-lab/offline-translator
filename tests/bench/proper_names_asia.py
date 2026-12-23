@@ -29,22 +29,44 @@ _KO_JOSA = "|".join(sorted(["은", "는", "이", "가", "을", "를", "에", "�
                            key=len, reverse=True))
 
 
-def _rx(form, lang):
+_KO_JOSA_SET = sorted(set(_KO_JOSA.split("|")), key=len, reverse=True)
+_IS_KATA = re.compile("[" + _KATA + "ー]")
+_IS_HAN = re.compile("[" + _HAN + "]")
+_IS_HANGUL = re.compile("[" + _HANGUL + "]")
+_KATA_FORM = re.compile("[" + _KATA + r"・ー\s]+")
+_HAN_FORM = re.compile("[" + _HAN + "]+")
+
+
+def _kind(form, lang):
+    """边界规则种类（不给每个写法编一个正则：2 万多条编正则加载要 20 多秒、多占 100 多 MB）"""
     f = form.lower()
-    if lang in ("th", "lo"):
-        return re.compile(r"\s*".join(re.escape(c) for c in f if not c.isspace()))
-    body = re.escape(f)
-    if lang == "vi":
-        return re.compile(r"(?<![^\W_])" + body + r"(?![^\W_])")
-    if lang == "ko":
-        return re.compile(r"(?<![" + _HANGUL + r"])" + body + r"(?:" + _KO_JOSA + r")?(?![" + _HANGUL + r"])")
     if lang == "ja":
-        if re.fullmatch("[" + _KATA + r"・ー\s]+", f):
-            return re.compile(r"(?<![" + _KATA + r"ー])" + body + r"(?![" + _KATA + r"ー])")
-        if re.fullmatch("[" + _HAN + "]+", f):
-            return re.compile(r"(?<![" + _HAN + r"])" + body + r"(?![" + _HAN + r"])")
-        return re.compile(body)
-    return re.compile(body)
+        return "kata" if _KATA_FORM.fullmatch(f) else ("han" if _HAN_FORM.fullmatch(f) else "")
+    return lang if lang in ("vi", "ko") else ""
+
+
+def _word(c):
+    return c.isalnum()
+
+
+def _bound_ok(low, a, b, kind):
+    """low[a:b] 是写法本身；按种类查前后边界"""
+    prev = low[a - 1] if a > 0 else ""
+    if kind == "vi":
+        return not (prev and _word(prev)) and not (b < len(low) and _word(low[b]))
+    if kind == "ko":
+        if prev and _IS_HANGUL.match(prev):
+            return False
+        if b >= len(low) or not _IS_HANGUL.match(low[b]):
+            return True
+        for j in _KO_JOSA_SET:
+            if low.startswith(j, b) and (b + len(j) >= len(low) or not _IS_HANGUL.match(low[b + len(j)])):
+                return True
+        return False
+    if kind in ("kata", "han"):
+        rx = _IS_KATA if kind == "kata" else _IS_HAN
+        return not (prev and rx.match(prev)) and not (b < len(low) and rx.match(low[b]))
+    return True
 
 
 # 中文没有词边界：音译名里的片段（加西亚里的“西亚”、阿曼达里的“阿曼”、索尼娅里的“索尼”）不算。
@@ -85,7 +107,7 @@ class ProperNamesAsia:
                     cap = f.startswith("^")
                     f = f.lstrip("^")
                     key = re.sub(r"\s+", "", f.lower()) if l in ("th", "lo") else f.lower()
-                    self.forms[l].append((len(key), key, _rx(f, l) if l != "zh" else None, cap, i, f))
+                    self.forms[l].append((len(key), key, _kind(f, l) if l != "zh" else None, cap, i, f))
         for v in self.forms.values():
             v.sort(key=lambda x: -x[0])
         self.zh_map = {}
@@ -128,7 +150,7 @@ class ProperNamesAsia:
                     continue
                 a = pos[i] if pos else i
                 b = (pos[i + len(key) - 1] + 1) if pos else i + len(key)
-                if pos is None and not rx.match(low, a):
+                if pos is None and not _bound_ok(low, a, b, rx):
                     continue
                 if lang == "ko" and key in _KO_NEG:
                     neg = _KO_NEG[key]
