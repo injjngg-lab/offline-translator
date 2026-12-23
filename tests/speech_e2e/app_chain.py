@@ -723,6 +723,7 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
         return min(max(fr - SR * SEAM_OVERLAP_SECONDS, now[0] - SR * 28, 0), fr)
     force = ForceCut() if FORCE_CUT else None
     open_from, speaking = 0, False   # 没切出来的这段话从哪开始（AudioCapture 的 draftFrom）
+    open_back = 0
     now = [0]   # 当前已送进说话检测的采样点数 = 这时交出的段的交出时刻
 
     def extend(st, sm):
@@ -809,12 +810,13 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
         detected = vad.is_speech_detected()
         if detected and not speaking:
             open_from = max(now[0] - DRAFT_PRE, 0)
+            open_back = max(now[0] - PRE_ROLL - SR // 4, last_end, 0)   # AudioCapture.openFrom：第一刀是必切时也带开头补录
         speaking = detected
         take(SR // 4, detected)
         if ev is not None:
             take_early(detected)
         if force is not None and detected:
-            fr = max(cut_until, open_from, last_end)
+            fr = max(cut_until, min(open_from, open_back), last_end)
             end = force.cut_at(fr, now[0])
             if end > fr:
                 segs.append(np.asarray(x[seam_from(fr):end], dtype=np.float32))

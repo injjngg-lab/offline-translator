@@ -217,6 +217,15 @@ class ConversationController(context: Context, val settings: Settings, val model
     private val listenLock = Any()
     /** 每次开始收音加一；旧一轮收音的迟到回调（电平、出错）据此忽略，不影响新一轮 */
     @Volatile private var listenSession = 0L
+    /** 两边语言换过几次（换语言、对调都算；只改别的设置不算）。每段话记下录音那一轮开始时的值，见 Segment.langGen */
+    private var langGenCount = 0
+    private var langGenFor: Pair<Lang, Lang>? = null
+    private val langGenLock = Any()
+    private val langGen: Int get() = synchronized(langGenLock) {
+        val now = settings.myLang to settings.partnerLang
+        if (langGenFor != now) { if (langGenFor != null) langGenCount++; langGenFor = now }
+        langGenCount
+    }
 
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state
@@ -256,13 +265,15 @@ class ConversationController(context: Context, val settings: Settings, val model
         val cuts: List<Map<String, Any?>> = emptyList(),
         /** 开头有多少采样是上一段已经交过的（D-033L 切口重叠，见 AudioCapture.segmentOverlap） */
         val overlap: Int = 0,
+        /** 这段话录下来时的语言设置是第几版（见 langGen）：处理时已经换过语言就作废，不拿新语言去识别翻译旧话 */
+        val langGen: Int = 0,
     ) {
         /** 一口气说太久被硬切的（不是停顿切的，切口多在句中；D-008E 拼接再截）。收音记了切段原因（"force"）就按它认，没记时退回“停顿 0 秒” */
         val forcedCut: Boolean get() = !byStop && more.isEmpty() &&
             (cuts.lastOrNull()?.get("cut")?.let { it == "force" } ?: (pause == 0f))
         /** 去掉开头重叠那截的同一段（按字写的语言不做文字去重，直接不要重叠） */
         fun stripped() = Segment(id, side, samples.copyOfRange(overlap.coerceIn(0, samples.size), samples.size), more, duringTts, byStop, stopTailMs,
-            queuedAt, parts, pause, epoch, cuts, 0)
+            queuedAt, parts, pause, epoch, cuts, 0, langGen)
     }
 
     /** 手动结束方式下的一轮录音：说话检测切出来的各段先攒着，结束时一起处理 */
@@ -856,6 +867,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             c.holdStart = ptt
             // 停顿判断按说话的语言定（R67）：知道谁在说就按他的语言，自动判断时取两种语言里长的
             val silence = settings.silenceFor(if (side != null) listOf(langOf(side)) else listOf(settings.myLang, settings.partnerLang))
+            val gen = langGen
             settleUntilMs = 0L
             com.offlinetranslator.app.audio.CaptureDiag.rawEnabled = settings.diagKeepAudio
             c.start(
@@ -866,7 +878,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 onSpeechStart = { speechStartMs = System.nanoTime() / 1_000_000; if (session == listenSession) _state.update { it.copy(hearingSpeech = true) } },
                 onSegment = { samples ->
                     if (take != null) onManualSegment(take, samples)
-                    else onSegment(side, samples, stopTailMs = if (pttEndSession == session) pttTailMs() else 0L)
+                    else onSegment(side, samples, stopTailMs = if (pttEndSession == session) pttTailMs() else 0L, gen = gen)
                 },
                 earlySilence = if (take == null && settings.earlyAsr) earlySilenceFor(silence, (if (side != null) listOf(langOf(side)) else listOf(settings.myLang, settings.partnerLang)).any { it == Lang.EN }) else 0f,
                 onEarlySegment = { samples -> if (session == listenSession) onEarlySegment(side, samples) },
@@ -1461,7 +1473,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         try { result.await() } catch (e: Throwable) { rethrowIfStopped(e); null }
 
     /** 收音线程回调：一句话说完 */
-    private fun onSegment(side: Side?, samples: FloatArray, stopTailMs: Long = 0L) {
+    private fun onSegment(side: Side?, samples: FloatArray, stopTailMs: Long = 0L, gen: Int = langGen) {
         // “有人在说”的状态不在这里清，由收音随后回调的 onSpeechEnd 清：这样是先排队、后清状态，
         // 中间没有“既没人说也没排队”的空档（压着的朗读靠这两个状态决定何时放行）；
         // 一口气说太长被硬切成两段时用户其实还在说，状态也保持不变。
@@ -1482,11 +1494,11 @@ class ConversationController(context: Context, val settings: Settings, val model
         } else null
         enqueue(side, trimmed ?: samples, carry = takePreview(side), byStop = c?.flushing == true, stopTailMs = stopTailMs,
             pause = c?.segmentPause ?: 0f, epoch = epoch, cuts = listOfNotNull(cut),
-            overlap = if (trimmed == null) c?.segmentOverlap ?: 0 else minOf(c?.segmentOverlap ?: 0, trimmed.size))
+            overlap = if (trimmed == null) c?.segmentOverlap ?: 0 else minOf(c?.segmentOverlap ?: 0, trimmed.size), gen = gen)
     }
 
     private fun enqueue(side: Side?, samples: FloatArray, more: List<FloatArray> = emptyList(), carry: Long? = null, byStop: Boolean = false, stopTailMs: Long = 0L,
-                        pause: Float = 0f, epoch: Int = Int.MAX_VALUE, cuts: List<Map<String, Any?>> = emptyList(), overlap: Int = 0) {
+                        pause: Float = 0f, epoch: Int = Int.MAX_VALUE, cuts: List<Map<String, Any?>> = emptyList(), overlap: Int = 0, gen: Int = langGen) {
         val id = carry ?: ids.getAndIncrement()
         val s = side ?: Side.ME  // 自动模式先占位，识别后改成真正说话的一方
         // 同一方上一句还压着：多半会并进去，先不单独画一个气泡（识别完不并时再画出来，见 process）
@@ -1503,7 +1515,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
         queued.incrementAndGet()
         val tts = capture?.cancelEcho == true && speaker.echo.active()
-        if (segments.trySend(Segment(id, side, samples, more, duringTts = tts, byStop = byStop, stopTailMs = stopTailMs, pause = pause, epoch = epoch, cuts = cuts, overlap = overlap)).isFailure) queued.decrementAndGet()
+        if (segments.trySend(Segment(id, side, samples, more, duringTts = tts, byStop = byStop, stopTailMs = stopTailMs, pause = pause, epoch = epoch, cuts = cuts, overlap = overlap, langGen = gen)).isFailure) queued.decrementAndGet()
     }
 
     /**
@@ -1514,7 +1526,7 @@ class ConversationController(context: Context, val settings: Settings, val model
      */
     private fun coalesce(a: Segment, b: Segment): Segment? {
         val side = a.side ?: return null
-        if (b.side != side || a.more.isNotEmpty() || b.more.isNotEmpty() || a.byStop) return null
+        if (b.side != side || a.more.isNotEmpty() || b.more.isNotEmpty() || a.byStop || a.langGen != b.langGen) return null
         // 后一段开头带着切口重叠（D-033L）时两段本来就紧挨着：去掉重叠那截直接接上，不垫静音
         val out = (if (b.overlap > 0) {
             val n = a.samples.size + b.samples.size - b.overlap
@@ -1523,7 +1535,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         } else TurnWindow.joinQueued(a.samples, b.samples, langOf(side))) ?: return null
         removeMessage(b.id)
         return Segment(a.id, side, out, duringTts = a.duringTts || b.duringTts, byStop = b.byStop, stopTailMs = b.stopTailMs,
-            queuedAt = a.queuedAt, parts = a.parts + b.parts, pause = b.pause, epoch = b.epoch, cuts = a.cuts + b.cuts, overlap = a.overlap)
+            queuedAt = a.queuedAt, parts = a.parts + b.parts, pause = b.pause, epoch = b.epoch, cuts = a.cuts + b.cuts, overlap = a.overlap, langGen = a.langGen)
     }
 
     /** 手动结束方式的收音回调：先攒着；录得太久就自动结束，免得占满内存 */
@@ -1894,6 +1906,8 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /** 语言改变后释放用不到的模型，节省内存 */
     fun onLanguagesChanged() {
+        // 先记“语言换过了”再停收音：收尾时交出的最后半句和还排着队的话都是按旧语言说的，处理到时作废（审查 A3）
+        langGen
         stopListening()
         // 换了语言（包括对调）多半是换了场合：不把前面的亲密语境带过来
         resetAdultContext()
@@ -2020,6 +2034,14 @@ class ConversationController(context: Context, val settings: Settings, val model
     @Volatile private var lastSource: Pair<Side, String>? = null
 
     private suspend fun process(seg0: Segment) {
+        if (seg0.langGen != langGen) {
+            // 这段话是换语言之前说的：现在的语言设置已经不是它的了，拿新语言去识别翻译只会出一个乱码气泡还存进记录，直接作废
+            clearDraftTails { DraftRules.folds(it, seg0.epoch) }.also { settlePending(upTo = seg0.epoch) }
+            removeMessage(seg0.id)
+            runCatching { com.offlinetranslator.app.diag.DiagJournal.record("drop", mapOf("msg" to seg0.id, "why" to "lang", "sec" to seg0.samples.size / 16000.0)) }
+            _state.update { it.copy(busy = !segments.isEmpty) }
+            return
+        }
         // 切口重叠（D-033L）：按字写的语言（中日泰老挝）不做文字去重，直接不要开头重叠那截
         val seg = if (seg0.overlap > 0 && seg0.side?.let { TurnWindow.isTight(langOf(it)) } == true) seg0.stripped() else seg0
         var samples = seg.samples
