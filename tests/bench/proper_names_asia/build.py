@@ -81,6 +81,19 @@ def too_short(lang, f):
     return len(f) < 2
 
 
+KANJI = re.compile(r"[\u4e00-\u9fff]")
+
+
+def popular(kind, score, names):
+    """用户 12-23：冷门专名砍掉（约砍一半）。知名度=维基站点数；外国小地方站点数虚高，所以地名门槛最高，
+    日文写法带汉字的（中日韩本地地名）放宽。"""
+    if kind == "人":
+        return score >= 90
+    if kind == "地":
+        return score >= 120 or (score >= 60 and bool(KANJI.search(names.get("ja", ""))))
+    return score >= 60
+
+
 FREQ_SCORE = 250   # 词频很高的写法（src/freq-*.txt），条目知名度低于它就不查
 SURNAMES = set("金李朴崔郑姜赵尹张林韩吴申徐权黄安宋柳洪全高文孙梁裴白曹许南沈卢河郭成车朱禹具任罗辛闵陈周刘王杨吕胡何马谢董苏叶程袁邓冯蔡潘杜戴夏钟汪田方石姚谭廖邹熊陆郝孔邵孟龙万段雷钱汤尹易常武乔贺赖龚严秦")
 SEP = re.compile(r"[\s·・\-]")
@@ -158,10 +171,12 @@ def main():
     stop = {l: load_set(HERE / f"src/stop-{l}.txt") for l in ["zh"] + LS}
     freq = {l: load_set(HERE / f"src/freq-{l}.txt") for l in ["zh"] + LS}
     hard = {l: load_set(HERE / f"src/freq-hard-{l}.txt") for l in ["zh"] + LS}
+    manual_stop = {l: set() for l in ["zh"] + LS}   # 人工挡表对手写条目派生出的写法（去前缀后的短写法）也生效
     for line in (HERE / "src/stop-manual.tsv").read_text(encoding="utf-8").splitlines():
         if line.strip() and not line.startswith("#"):
             l, w = line.split("\t")
             hard[l].add(w.strip().lower())
+            manual_stop[l].add(w.strip().lower())
     allow = set()
     for line in (HERE / "src/allow.tsv").read_text(encoding="utf-8").splitlines():
         if line.strip() and not line.startswith("#"):
@@ -190,7 +205,12 @@ def main():
         if line.startswith("#"):
             continue
         f = line.split("\t")
-        raw.append((f[0], f[1], int(f[2]), dict(zip(["zh"] + LS, f[3:9]))))
+        names = dict(zip(["zh"] + LS, (x.replace("\u200b", "").strip() for x in f[3:9])))
+        for l in ("th", "lo"):   # 泰/老挝栏里抄来的拉丁字母原名不收
+            if re.search(r"[A-Za-z]", names.get(l, "")):
+                names[l] = ""
+        if popular(f[1], int(f[2]), names):
+            raw.append((f[0], f[1], int(f[2]), names))
 
     # 写法 -> [(条目号, 译法键)]，用来判歧义
     entries = []
@@ -234,7 +254,7 @@ def main():
 
                 def tgt_of(j):
                     return entries[j]["out"].get("zh") if l != "zh" else tuple(sorted(entries[j]["out"].items()))
-                amb = [j for j in rivals if tgt_of(j) != tgt_of(i) and entries[j]["score"] * 5 > e["score"] and e["src"] != "manual"]
+                amb = [j for j in rivals if tgt_of(j) != tgt_of(i) and entries[j]["score"] * 3 > e["score"] and e["src"] != "manual"]
                 if amb:
                     stats[f"{l}-歧义"] += 1
                     drop.append((l, f, "歧义", entries[amb[0]]["out"].get("zh", "")))
@@ -248,14 +268,16 @@ def main():
                     stats[f"{l}-太短"] += 1
                     drop.append((l, f, "太短"))
                     continue
-                if k in hard[l] and e["src"] != "manual" and k not in allow:
+                if ((k in hard[l] and e["src"] != "manual") or k in manual_stop[l]) and k not in allow:
                     stats[f"{l}-人工挡/极常见"] += 1
                     drop.append((l, f, "人工挡/极常见"))
                     continue
                 if e["src"] != "manual":
                     if l == "zh":
                         fr, tag = jieba.get(f, (0, ""))
-                        if k in stop["zh"] or (fr >= 50 and tag not in ZH_OK_TAGS):
+                        # 国名、很有名的地方（法国、中国、罗马）维基词典也收作词条，不能当普通词挡
+                        famous = e["src"] == "cldr" or e["score"] >= 300
+                        if (k in stop["zh"] and not famous) or (fr >= 50 and tag not in ZH_OK_TAGS):
                             stats["zh-普通词"] += 1
                             drop.append((l, f, "普通词"))
                             continue

@@ -47,6 +47,25 @@ def _rx(form, lang):
     return re.compile(body)
 
 
+# 中文没有词边界：音译名里的片段（加西亚里的“西亚”、阿曼达里的“阿曼”、索尼娅里的“索尼”）不算。
+# 写法的头/尾是音译常用字，且紧挨着的字也是音译常用字（去掉单独成词很常见的字），就跳过。
+_ZH_TRANS = set("阿埃艾安奥巴贝比波布查达德迪蒂杜多厄恩法菲费弗福伽盖戈格哈汉赫亨胡霍基吉加贾卡凯坎科克库奎拉莱兰朗劳勒雷里利莉丽列林琳隆卢鲁路伦罗洛马麦曼梅门米敏莫默姆穆纳奈南内尼妮娜诺欧帕佩彭皮普奇齐乔切丘萨塞桑瑟森沙莎尚舍什斯索苏塔泰坦汤特提图托瓦万威韦维温沃乌伍西希锡夏谢辛休雅亚扬耶伊因尤约泽扎詹兹佐娅")
+_ZH_NEAR = _ZH_TRANS - set("达多南西万塔巴比法安马米林路沙特门因约休谢夏汤提图托普内利列隆默恩杜查布温雅扬朗福汉胡基吉科库乌伍")
+
+
+def _zh_inside_name(text, a, b):
+    return (a > 0 and text[a] in _ZH_TRANS and text[a - 1] in _ZH_NEAR) or \
+        (b < len(text) and text[b - 1] in _ZH_TRANS and text[b] in _ZH_NEAR)
+
+
+# 韩语：和普通说法撞车的几个写法，看前后文排除（세 대만=只打三下；홍콩 가다/보내다=爽上天；'…'이란=叫做…的）
+_KO_NEG = {
+    "대만": re.compile(r"(?:한|두|세|네|다섯|여섯|일곱|여덟|아홉|열|몇|스무|백)\s*$"),
+    "홍콩": re.compile(r"^\s*(?:가|갔|간|갈|보내|보냈|보낼|가게|가는)"),
+    "이란": re.compile(r"['’\"”」』]$"),
+}
+
+
 def _sentence_start(text, i):
     j = i - 1
     while j >= 0 and text[j] in " \t\"'“‘(":
@@ -87,7 +106,7 @@ class ProperNamesAsia:
             while i < n:
                 for L in range(min(self.zh_max, n - i), 1, -1):
                     j = self.zh_map.get(text[i:i + L])
-                    if j is not None:
+                    if j is not None and not _zh_inside_name(text, i, i + L):
                         out.append((i, i + L, j))
                         i += L
                         break
@@ -111,6 +130,10 @@ class ProperNamesAsia:
                 b = (pos[i + len(key) - 1] + 1) if pos else i + len(key)
                 if pos is None and not rx.match(low, a):
                     continue
+                if lang == "ko" and key in _KO_NEG:
+                    neg = _KO_NEG[key]
+                    if neg.search(text[:a]) if neg.pattern.endswith("$") else neg.search(text[b:]):
+                        continue
                 if cap:
                     words = re.findall(r"[^\W\d_]+", text[a:b])
                     if not all(w[:1].isupper() for w in words) or (len(words) == 1 and _sentence_start(text, a)):
