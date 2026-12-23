@@ -1,14 +1,10 @@
 {
  "gold": {
-  "comet": 83.78,
+  "comet": 83.82,
   "n": 100
  },
- "omni1b": {
+ "indicconf-hi": {
   "clean": {
-<<<<<<< HEAD
-   "comet": 74.85,
-   "chrf": 19.2,
-=======
    "comet": 79.01,
    "chrf": 21.2,
    "n": 100
@@ -53,23 +49,11 @@
   "clean": {
    "comet": 69.77,
    "chrf": 15.6,
->>>>>>> 8222a7594428e0aa7cc46b789f7f5e7868a9f1d5
    "n": 100
   }
  },
- "omni300-deva": {
+ "qwen3-asr-x": {
   "clean": {
-<<<<<<< HEAD
-   "comet": 66.22,
-   "chrf": 15.2,
-   "n": 100
-  }
- },
- "omni300": {
-  "clean": {
-   "comet": 69.84,
-   "chrf": 15.4,
-=======
    "comet": 72.93,
    "chrf": 18.5,
    "n": 100
@@ -107,7 +91,6 @@
   "clean": {
    "comet": 70.82,
    "chrf": 16.5,
->>>>>>> 8222a7594428e0aa7cc46b789f7f5e7868a9f1d5
    "n": 100
   }
  }
