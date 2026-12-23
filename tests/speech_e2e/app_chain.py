@@ -515,7 +515,7 @@ class AutoGain:
     这一窗只比底噪响 GATE 倍以内并连着超过 HANG 窗 = 停顿，这几窗不放大，但倍数记着，再开口马上用回（不用再爬 1 秒多）；
     某一窗放大后会超过 LIMIT 就只把这一窗压到 LIMIT；倍数往上每窗最多涨 RISE 倍，往下马上降，窗内线性过渡。"""
     SPAN, MIN_WINDOWS = 250, 31
-    TARGET, MAX, NOISE_CEIL, RISE, GATE, HANG = 0.05, 16.0, 0.0056, 1.06, 1.6, 6
+    TARGET, MAX, NOISE_CEIL, RISE, GATE, HANG = 0.05, 32.0, 0.011, 1.06, 1.6, 6
     SKIP, LIMIT = 8, 0.10   # D-031L：5% → 八分之一、0.25 → 0.10（现场连着短响时倍数不掉、短响放大后不带偏说话检测）
     # 量音量只看人声频段（300–3400 Hz，两个二阶巴特沃斯，D-029L）：手机外放录到的低频杂音不该算成“说话有这么响”
     HP = ([0.9200661584291678, -1.8401323168583357, 0.9200661584291678], [1.0, -1.8337326589246477, 0.8465319747920235])
@@ -620,6 +620,7 @@ LONG_TURN_CUT = True          # AudioCapture.LONG_TURN_CUT（D-007H 长段先切
 LONG_TURN_CUT_SECONDS = 2.0   # AudioCapture.LONG_TURN_CUT_SECONDS（D-008H 3 → 2）
 LONG_TURN_CUT_SECONDS_JA = 3.0  # AudioCapture.LONG_TURN_CUT_SECONDS_JA：日语句中停顿多，仍 3 秒
 LONG_TURN_PAUSE = 0.5         # 提前那路的停顿（Settings 默认 1.0 − 0.5），也是 AudioCapture.LONG_TURN_PAUSE_SECONDS
+LONG_TURN_PAUSE_EN = 0.6      # 说英语时提前那路等 0.6 秒（用户 12-23：“英语0.6，其他的0.5”；PauseDefaults.EARLY_SECONDS_EN）
 
 
 def long_turn_cut_seconds(langs):
@@ -638,7 +639,7 @@ def after_cut(st, sm, cut_until):
 
 
 QUIET_VAD = True            # AudioCapture.QUIET_VAD
-QUIET_VAD_THRESHOLD = 0.3   # 录音很小声（自动放大 QUIET_GAIN 倍以上）时说话检测的门槛（D-029L）
+QUIET_VAD_THRESHOLD = 0.15   # 录音很小声（自动放大 QUIET_GAIN 倍以上）时说话检测的门槛（D-029L）
 QUIET_GAIN = 4.0
 
 
@@ -656,17 +657,18 @@ def _make_vad(vad_model, silence, threshold=None):
     return so.VoiceActivityDetector(cfg, buffer_size_in_seconds=180)
 
 
-def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=None, cut_seconds=None, ends=None, lang=None):
+def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=None, cut_seconds=None, ends=None, lang=None, spans=None):
     """返回 App 会交给识别的各段录音。说话检测给出的段短于 0.25 秒的丢掉；每段往前补最多 1 秒（不早于上一段结束；
     本身短于 0.4 秒的不补）。录音结束时还没说完的半句也交出去（长于 0.5 秒）。
     D-007H 长段先切（AudioCapture）：这句已连说满 2 秒（日语 3 秒，D-008H）时，提前那路（停顿 0.5 秒）一切就正式交出一段，
     正式那路之后切出的整段去掉已交出的部分。
     cut_pause / cut_seconds 默认取 LONG_TURN_PAUSE / 按 lang 取 long_turn_cut_seconds（扫参数用）；ends 给一个列表时，
-    依次记下每段的交出时刻（采样点，= 那时已送进说话检测的录音长度）。"""
+    依次记下每段的交出时刻（采样点，= 那时已送进说话检测的录音长度）；spans 给一个列表时，依次记下每段在整条录音里的
+    起止采样点（回放测试用它查“每个采样只交出一次”，capture_replay.py）。"""
     if long_cut is None:
         long_cut = LONG_TURN_CUT
     if cut_pause is None:
-        cut_pause = LONG_TURN_PAUSE
+        cut_pause = LONG_TURN_PAUSE_EN if lang == "en" else LONG_TURN_PAUSE
     if cut_seconds is None:
         cut_seconds = long_turn_cut_seconds([lang]) if lang else LONG_TURN_CUT_SECONDS
     boosts = []
@@ -693,21 +695,26 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
         return np.concatenate([x[fr:st], sm])
 
     def take(min_len, detected=False):
-        nonlocal cut_until, chain, open_from, last_end
+        nonlocal cut_until, chain, open_from, last_end, prev_end
         while not vad.empty():
             st, sm = vad.front.start, np.asarray(vad.front.samples, dtype=np.float32)
             vad.pop()
             chain = -1
             rest = after_cut(st, sm, max(cut_until, last_end))   # 已经交出去的声音不再交第二遍（D-030L）
             if rest is not sm:
+                prev_end = max(prev_end, st + len(sm))   # PreRoll.deliveredTo：下一句往前补不越过已交出的地方（D-032L）
                 if rest is not None and len(rest) > min_len:
                     segs.append(rest)
+                    if spans is not None:
+                        spans.append((st + len(sm) - len(rest), st + len(sm)))
                     if ends is not None:
                         ends.append(now[0])
             else:
                 full = extend(st, sm)
                 if len(sm) > min_len:
                     segs.append(full)
+                    if spans is not None:
+                        spans.append((st + len(sm) - len(full), st + len(sm)))
                     if ends is not None:
                         ends.append(now[0])
             if not detected:
@@ -732,6 +739,8 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
                 continue
             if end - fr >= int(SR * cut_seconds):
                 segs.append(np.asarray(x[fr:end], dtype=np.float32))
+                if spans is not None:
+                    spans.append((fr, end))
                 if ends is not None:
                     ends.append(now[0])
                 cut_until, chain, prev_end = end, -1, end
@@ -759,6 +768,8 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
             end = force.cut_at(fr, now[0])
             if end > fr:
                 segs.append(np.asarray(x[fr:end], dtype=np.float32))
+                if spans is not None:
+                    spans.append((fr, end))
                 if ends is not None:
                     ends.append(now[0])
                 cut_until, chain, prev_end, open_from = end, -1, end, end
