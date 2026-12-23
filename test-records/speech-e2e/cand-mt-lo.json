@@ -1,39 +1,107 @@
 {
  "gold": {
-  "comet": 85.17,
+  "comet": 85.22,
   "n": 100
  },
- "omni300-laoft": {
+ "fastconf-lao-ctc": {
   "clean": {
-   "comet": 75.17,
-   "chrf": 20.0,
+   "comet": 73.32,
+   "chrf": 15.9,
    "n": 100
   },
   "phone": {
-   "comet": 57.71,
-   "chrf": 8.9,
+   "comet": 63.97,
+   "chrf": 11.6,
    "n": 100
   },
   "noisy": {
-   "comet": 50.23,
-   "chrf": 6.4,
+   "comet": 53.36,
+   "chrf": 8.4,
    "n": 100
+  }
+ },
+ "fastconf-lao": {
+  "clean": {
+   "comet": 75.55,
+   "chrf": 18.3,
+   "n": 100
+  },
+  "phone": {
+   "comet": 66.63,
+   "chrf": 13.3,
+   "n": 100
+  },
+  "noisy": {
+   "comet": 53.54,
+   "chrf": 9.1,
+   "n": 100
+  }
+ },
+ "omni300-laoft": {
+  "clean": {
+   "comet": 74.64,
+   "chrf": 19.7,
+   "n": 100
+  },
+  "phone": {
+   "comet": 57.92,
+   "chrf": 9.0,
+   "n": 100
+  },
+  "noisy": {
+   "comet": 50.46,
+   "chrf": 6.5,
+   "n": 100
+  }
+ },
+ "fastconf-lao-ctc@泰写": {
+  "clean": {
+   "comet": 53.6,
+   "chrf": 7.0,
+   "n": 100
+  },
+  "phone": {
+   "comet": 48.72,
+   "chrf": 5.8,
+   "n": 100
+  },
+  "noisy": {
+   "comet": 44.83,
+   "chrf": 4.6,
+   "n": 94
+  }
+ },
+ "fastconf-lao@泰写": {
+  "clean": {
+   "comet": 55.35,
+   "chrf": 8.1,
+   "n": 100
+  },
+  "phone": {
+   "comet": 50.81,
+   "chrf": 6.5,
+   "n": 100
+  },
+  "noisy": {
+   "comet": 46.19,
+   "chrf": 5.3,
+   "n": 94
   }
  },
  "omni300-laoft@泰写": {
   "clean": {
-   "comet": 54.59,
-   "chrf": 9.8,
+   "comet": 54.88,
+   "chrf": 9.6,
    "n": 100
   },
   "phone": {
-   "comet": 42.95,
+   "comet": 43.37,
    "chrf": 5.4,
    "n": 100
   },
   "noisy": {
-   "comet": 41.94,
-   "chrf": 3.9,
+   "comet": 41.96,
+   "chrf": 3.8,
    "n": 98
   }
  }

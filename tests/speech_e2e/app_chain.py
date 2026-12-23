@@ -121,7 +121,7 @@ QUIET_SNR_DB = 22.0   # D-012L 30→22（贴近小声 22–30 dB 以前走错模
 # D-010L：安静时换模型按档位、按语言给门槛。QUIET_TIER[(语言, 档位)] = (安静时用的包, 门槛 dB)；
 # 老挝语两档都按上面的 QUIET_PACKS（30 dB）；实验用 E2E_QUIET="en:standard=voxnexus-en@25"（只换这一档，录音安静时才用）。
 QUIET_TIER = {(l, t): (p, QUIET_SNR_DB) for l, p in QUIET_PACKS.items() for t in ("standard", "high")}
-EN_FAST_MIN_SNR_DB = 30.0   # App: ModelCatalog.EN_FAST_MIN_SNR_DB（D-002E d002e-unified 重扫：抗噪模型换 Unified 后只有很安静才走 VoxNexus）
+EN_FAST_MIN_SNR_DB = 25.0   # App: ModelCatalog.EN_FAST_MIN_SNR_DB（D-005E 用户 12-23“吵的判定条件高一点”：30→25，明显吵才换 2B）
 if os.environ.get("E2E_EN_FAST", "auto") == "auto":
     QUIET_TIER[("en", "standard")] = ("voxnexus-en", EN_FAST_MIN_SNR_DB)
 # D-011L：普通话高质量档 Qwen3-ASR（每种条件都比 SenseVoice 准，慢 6.5 倍），录音安静（≥25 dB）时用 SenseVoice 省时间

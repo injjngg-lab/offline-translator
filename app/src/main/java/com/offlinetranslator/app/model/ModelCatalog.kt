@@ -346,7 +346,10 @@ object ModelCatalog {
      */
     // 抗噪模型再换 Cohere 2.0 后重扫（d002e-cohere）：25/30/35 dB 真人 14.3/18.7/27.9、13.6/17.7/27.3、13.2/17.2/27.3，
     // 30 dB 起差别都在 1 点内，仍取 30（安静时 VoxNexus 快得多）。
-    const val EN_FAST_MIN_SNR_DB = 30.0
+    // D-005E（用户 12-23 “吵的判定条件高一点”：明显吵才算吵，大多数时候保持快速）→ 30→25 dB。同一批 11313 句重扫：
+    // 真人 干净/外放/嘈杂 30 dB 13.6/17.7/27.3 → 25 dB 14.3/18.7/27.9（各 +0.7/+1.0/+0.6）；走 2B 的录音时长 干净 17%→8%、
+    // 外放 95%→87%、嘈杂 97%→91%。再降到 20 dB 外放要坏到 25.1（+7 点，外放 SNR 中位 21 dB），不取。
+    const val EN_FAST_MIN_SNR_DB = 25.0
 
     /** D-001E：VoxNexus 英语束搜索的束宽（tests/speech_e2e/app_chain.py EN_VNX_BEAM 同值） */
     const val EN_VNX_BEAM = 4
