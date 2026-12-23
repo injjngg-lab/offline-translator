@@ -4,20 +4,7 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
-<<<<<<< HEAD
-| 2026-12-22 14:24 | mt-big | [report-mtbig-r5-full1.jsonl.gz](mt-big/report-mtbig-r5-full1.jsonl.gz) | 报告 | 11176 KB |
-| 2026-12-22 14:24 | mt-big | [report-mtbig-r5-full1.md](mt-big/report-mtbig-r5-full1.md) | 报告 | 2 KB |
-| 2026-12-22 13:57 | speech-e2e | [bench-d014l-ko-nano-report.md](speech-e2e/bench-d014l-ko-nano-report.md) | 报告 | 13 KB |
-| 2026-12-22 13:57 | speech-e2e | [bench-d014l-ko-nano-summary.json](speech-e2e/bench-d014l-ko-nano-summary.json) | 汇总 | 14 KB |
-| 2026-12-22 13:53 | speech-e2e | [cand-mt-hi.json](speech-e2e/cand-mt-hi.json) | 记录 | 0 KB |
-| 2026-12-22 13:53 | speech-e2e | [cand-mt-hi.md](speech-e2e/cand-mt-hi.md) | 记录 | 6 KB |
-| 2026-12-22 13:53 | speech-e2e | [cand-mt-rows-hi.jsonl.gz](speech-e2e/cand-mt-rows-hi.jsonl.gz) | 记录 | 165 KB |
-| 2026-12-22 13:32 | speech-e2e | [hims-asr-r51059527400-summary.json](speech-e2e/hims-asr-r51059527400-summary.json) | 汇总 | 155 KB |
-| 2026-12-22 13:32 | speech-e2e | [hims-asr-r51059527400-report.md](speech-e2e/hims-asr-r51059527400-report.md) | 报告 | 133 KB |
-| 2026-12-22 13:32 | speech-e2e | hims-asr-detail.jsonl（太大没下载，见 release） | 逐条结果 | 146272 KB |
-| 2026-12-22 13:32 | speech-e2e | [hims-asr-report.md](speech-e2e/hims-asr-report.md) | 报告 | 133 KB |
-| 2026-12-22 13:32 | speech-e2e | [hims-asr-summary.json](speech-e2e/hims-asr-summary.json) | 汇总 | 155 KB |
-=======
+| 2026-12-23 05:32 | live-draft（本机） | [diag-8222a75-analysis.md](live-draft/diag-8222a75-analysis.md) | 记录 | 2 KB |
 | 2026-12-23 04:31 | live-draft（本机） | [live-timeline-run17-7e9db69.txt.gz](live-draft/live-timeline-run17-7e9db69.txt.gz) | 记录 | 48 KB |
 | 2026-12-23 03:23 | live-draft（本机） | [live-timeline-run15-92d9873.txt.gz](live-draft/live-timeline-run15-92d9873.txt.gz) | 记录 | 12 KB |
 | 2026-12-23 03:23 | live-draft（本机） | [live-timeline-run16-b62b841.txt.gz](live-draft/live-timeline-run16-b62b841.txt.gz) | 记录 | 49 KB |
@@ -71,7 +58,6 @@
 | 2026-12-22 13:32 | speech-e2e | [hims-asr-r51059527400-report.md](speech-e2e/hims-asr-r51059527400-report.md) | 报告 | 133 KB |
 | 2026-12-22 13:32 | speech-e2e | [hims-asr-report.md@20261222T1332](speech-e2e/hims-asr-report.md@20261222T1332)（旧版本） | 报告 | 133 KB |
 | 2026-12-22 13:32 | speech-e2e | [hims-asr-summary.json@20261222T1332](speech-e2e/hims-asr-summary.json@20261222T1332)（旧版本） | 汇总 | 155 KB |
->>>>>>> 8222a7594428e0aa7cc46b789f7f5e7868a9f1d5
 | 2026-12-22 12:37 | speech-e2e | [bench-d004e-nano-report.md](speech-e2e/bench-d004e-nano-report.md) | 报告 | 17 KB |
 | 2026-12-22 12:37 | speech-e2e | [bench-d004e-nano-summary.json](speech-e2e/bench-d004e-nano-summary.json) | 汇总 | 17 KB |
 | 2026-12-22 10:51 | speech-e2e | [bench-d004e-scene-report.md](speech-e2e/bench-d004e-scene-report.md) | 报告 | 23 KB |
