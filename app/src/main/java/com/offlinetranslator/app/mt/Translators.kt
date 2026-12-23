@@ -520,8 +520,16 @@ class OfflineTranslator(
             val (named, inserted) = ProperNames.mixFor(words, from, to)
             val input = SpokenNumbers.normalize(named, from)
             val ph = inserted.any { it.ph.isNotEmpty() }
-            // 流式出字时占位符（Z1）当场换回中文再显示
-            val raw = VnxBridge.nativeTranslate(v, input, from.code, to.code) { onText(if (ph) ProperNames.fixPartial(it, inserted) else it) }?.trim()
+            // D-004W：英语原文里不认识的词（不在词频表、不是新词、不是成人词表的词）先换成占位符，翻完换回原词——不让快模型瞎猜（pornogium→色情作品）。
+            // 亲密语境不换（俚语多，宁可不动）；占位符被模型弄丢了就用原句再翻一次（快模型一句 0.1～0.2 秒）
+            val (masked, pairs) = if (from == Lang.EN && !adult && to != Lang.EN) EnSound.oovMask(input, NewWords.enKeep()) else input to emptyList()
+            // 流式出字时占位符（专名 Z1、生词 XQZ）当场换回再显示
+            val show: (String) -> String = { t -> EnSound.oovRestore(t, pairs).let { if (ph) ProperNames.fixPartial(it, inserted) else it } }
+            var raw = VnxBridge.nativeTranslate(v, masked, from.code, to.code) { onText(show(it)) }?.trim()
+            if (raw != null && pairs.isNotEmpty()) {
+                raw = if (pairs.all { raw!!.contains(it.first) }) EnSound.oovRestore(raw, pairs)
+                    else VnxBridge.nativeTranslate(v, input, from.code, to.code) { onText(if (ph) ProperNames.fixPartial(it, inserted) else it) }?.trim()
+            }
             out = raw?.let { ProperNames.fixOutput(it, inserted, from, to) }
         } else {
             // D-008N：中↔越泰日韩的冷门地名人名先换成占位符 Z1…（快模型不认术语表，抄汉字/泰文常抄错），译完换回标准译法；
@@ -1078,8 +1086,16 @@ class OfflineTranslator(
                 NewWords.MIX_FOR_MIL -> NewWords.mixFor(text, from, to)
                 else -> text
             }.let { if (ProperNamesAsia.MIX_FOR_MIL) ProperNamesAsia.mixFor(it, from, to) else it }   // D-007N：中↔老挝专名先换标准译法
-            return "Translate this from ${from.englishName} to ${to.englishName}:\n${from.englishName}: ${SpokenNumbers.normalize(t, from)}\n${to.englishName}:"
+            val sn = milmmtName(from)
+            val tn = milmmtName(to)
+            return "Translate this from $sn to $tn:\n$sn: ${SpokenNumbers.normalize(t, from)}\n$tn:"
         }
+
+        /**
+         * MiLMMT 模型卡的语言名（“Please use the language name specified above”）：中文要写 “Chinese (Simplified)”，其余和英文名相同。
+         * D-001M：以前写 “Chinese”；本机老挝↔中 167 句，老挝→中成人合格 42.9→52.4%、普通 73.8→76.2%，中→老挝持平（±1 句）。
+         */
+        fun milmmtName(l: Lang): String = if (l == Lang.ZH) "Chinese (Simplified)" else l.englishName
 
         /**
          * 译文不能用：空的、和原文一样（没翻），或者只吐出对话模板记号/零宽字符（D-010L：MiLMMT-4B 中→老挝亲密句

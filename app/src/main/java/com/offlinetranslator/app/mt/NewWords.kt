@@ -25,7 +25,15 @@ class NewWords private constructor(val version: Int, private val entries: List<E
         val asr: List<String>, val context: Regex?, val exclude: Regex?, val nofix: Boolean,
         /** 成人向（用户 12-22“只有打开亲密模式才用”）：只在亲密模式开着时算 */
         val adult: Boolean = false,
-    )
+        /** D-004W 英语专名读音纠错：读法（几种拼法）、场景词（同句或前文出现才纠，错写 asr 也要它）、只认缩写、读音距离上限 [罕见词, 不认识的词] */
+        val sound: List<String> = emptyList(), val scene: Regex? = null, val acr: Boolean = false,
+        val soundMax: Pair<Double, Double> = 0.22 to 0.26,
+        /** 错写本身是正经词（jovian→douyin）：错写也要 [scene] 场景词才换 */
+        val asrScene: Boolean = false,
+    ) {
+        /** 换一组写法（去重、停用时用），其他照旧 */
+        fun withForms(fs: List<String>) = Entry(id, src, fs, tr, plain, asr, context, exclude, nofix, adult, sound, scene, acr, soundMax, asrScene)
+    }
 
     /** [key]：先用普通子串查一下（泰/老挝去掉空白后查），没有就不跑正则——词表 5000 多条时每句查词从几十毫秒降到 1 毫秒以内（R29） */
     private class Form(val len: Int, val entry: Entry, val re: Regex, val key: String)
@@ -34,10 +42,19 @@ class NewWords private constructor(val version: Int, private val entries: List<E
         for (e in entries) for (f in e.forms) m.getOrPut(e.src) { ArrayList() } += Form(f.codePointCount(0, f.length), e, formRegex(f, e.src), if (e.src in GAPPY) f.filterNot { it.isWhitespace() } else f)
     }.mapValues { (_, v) -> v.sortedByDescending { it.len } }   // 长说法先占位（稳定排序）
 
-    private val asrRules: Map<String, List<Pair<Entry, Regex>>> =
-        entries.groupBy { it.src }.mapValues { (lang, es) -> es.flatMap { e -> e.asr.map { e to formRegex(it.lowercase(), lang) } } }
+    /** (词条, 错写正则, 先筛用的普通子串)：句子里连这个子串都没有就不跑正则（R29，与 new_words._asr_rules 一致） */
+    private val asrRules: Map<String, List<Triple<Entry, Regex, String>>> =
+        entries.groupBy { it.src }.mapValues { (lang, es) ->
+            es.flatMap { e -> e.asr.map { v -> val l = v.lowercase(); Triple(e, formRegex(l, lang), if (lang in GAPPY) l.filterNot { it.isWhitespace() } else l) } }
+        }
 
     val size get() = entries.size
+    @Volatile internal var enKeepCache: Set<String>? = null
+
+    /** D-004W：英语读音纠错目标（带 sound 的英语词条）和不再按读音改的写法（各词条写法、错写，小写）；与 new_words.NewWords.sound / sound_skip 一致 */
+    private val soundTargets: List<Pair<Entry, EnSound.Target>> = entries.filter { it.src == "en" && it.sound.isNotEmpty() }
+        .map { e -> e to EnSound.Target(e.forms[0], e.sound, e.scene ?: ci(""), e.acr, e.soundMax.first, e.soundMax.second, e.forms + e.asr) }
+    private val soundSkip: Set<String> = entries.filter { it.src == "en" }.flatMapTo(HashSet()) { e -> (e.forms + e.asr).map { it.lowercase() } }
 
     data class Hit(val start: Int, val end: Int, val entry: Entry)
 
@@ -123,15 +140,21 @@ class NewWords private constructor(val version: Int, private val entries: List<E
     @Volatile private var zhFix: ChineseHomophoneFixer? = null
     @Volatile private var zhFixIntimate: ChineseHomophoneFixer? = null
 
-    /** 识别结果里听错的新词改回来：先换写好的错写，中文再按读音（连声调）纠（[zh] 不给就用 App 加载的同音纠错词典） */
-    fun fixAsr(text: String, lang: Lang, zh: ChineseHomophoneFixer? = null, intimate: Boolean = false): String {
+    /**
+     * 识别结果里听错的新词改回来：先换写好的错写，中文再按读音（连声调）纠（[zh] 不给就用 App 加载的同音纠错词典）；
+     * 英语再按读音模糊匹配专名（D-004W，[EnSound]）。[prev] = 前文（场景词可以在前文里：上一句说了 live stream，这句的 Twan Bull 才改成 tuanbo）。
+     */
+    fun fixAsr(text: String, lang: Lang, zh: ChineseHomophoneFixer? = null, intimate: Boolean = false, prev: String = ""): String {
         var t = text
-        for ((e, re) in asrRules[lang.code].orEmpty()) {
+        var low = t.lowercase()
+        var squeezed = if (lang.code in GAPPY) low.filterNot { it.isWhitespace() } else low
+        for ((e, re, key) in asrRules[lang.code].orEmpty()) {
             if (e.adult && !intimate) continue
-            val low = t.lowercase()
+            if (!squeezed.contains(key)) continue
             if (low.length != t.length || !re.containsMatchIn(low)) continue
             if (e.context != null && !e.context.containsMatchIn(t)) continue
             if (e.exclude != null && e.exclude.containsMatchIn(t)) continue
+            if (e.asrScene && e.scene != null && !e.scene.containsMatchIn("$prev $t")) continue
             val sb = StringBuilder()
             var last = 0
             for (m in re.findAll(low)) {
@@ -139,11 +162,16 @@ class NewWords private constructor(val version: Int, private val entries: List<E
                 last = m.range.last + 1
             }
             t = sb.append(t, last, t.length).toString()
+            low = t.lowercase()
+            squeezed = if (lang.code in GAPPY) low.filterNot { it.isWhitespace() } else low
         }
         if (lang == Lang.ZH) {
             val f = zh ?: if (intimate) zhFixIntimate ?: ChineseHomophoneFixer.current?.toneVariant(zhForms(true))?.also { zhFixIntimate = it }
                 else zhFix ?: ChineseHomophoneFixer.current?.toneVariant(zhForms())?.also { zhFix = it }
             if (f != null) t = f.correct(t, cold = false).first
+        }
+        if (lang == Lang.EN && soundTargets.isNotEmpty()) {
+            t = EnSound.soundFix(t, soundTargets.filter { intimate || !it.first.adult }.map { it.second }, prev, soundSkip)
         }
         return t
     }
@@ -185,8 +213,11 @@ class NewWords private constructor(val version: Int, private val entries: List<E
             })
         }
 
-        // (?U)：\\b、\\w 按 Unicode 算，和 Python re 一致（越南语带声调字母在 Java 默认算非单词字符，审校加的 \\b 条件会判反）
-        private fun ci(p: String) = Regex("(?iuU)$p")
+        // (?U)：\\b、\\w 按 Unicode 算，和 Python re 一致（越南语带声调字母在 Java 默认算非单词字符，审校加的 \\b 条件会判反）。
+        // 手机上（安卓的正则是 ICU）不认 (?U)、(?u) 写法，编不过会让整个新词表加载失败（12-23 模拟器查出）；
+        // ICU 的 \\b、\\w 本来就按 Unicode 算，所以编不过时改用不带这两个写法的忽略大小写。
+        internal fun ci(p: String): Regex =
+            try { Regex("(?iuU)$p") } catch (e: java.util.regex.PatternSyntaxException) { Regex(p, RegexOption.IGNORE_CASE) }
 
         fun parse(json: String): NewWords {
             val root = JSONObject(json)
@@ -201,6 +232,9 @@ class NewWords private constructor(val version: Int, private val entries: List<E
                     strs("asr"), o.optString("context", "").takeIf { it.isNotEmpty() }?.let(::ci),
                     o.optString("exclude", "").takeIf { it.isNotEmpty() }?.let(::ci), o.optBoolean("nofix", false),
                     o.optBoolean("adult", false),
+                    strs("sound"), o.optString("scene", "").takeIf { it.isNotEmpty() }?.let(::ci), o.optBoolean("acr", false),
+                    o.optJSONArray("sound_max")?.let { it.getDouble(0) to it.getDouble(1) } ?: (0.22 to 0.26),
+                    o.optBoolean("asr_scene", false),
                 )
             }
             return NewWords(root.getInt("version"), dedupe(list))
@@ -219,7 +253,7 @@ class NewWords private constructor(val version: Int, private val entries: List<E
                 if (!ids.add(e.id)) continue
                 val forms = e.forms.filter { f -> seen.add(key(e.src, f)) }
                 if (forms.isEmpty()) continue
-                out += if (forms.size == e.forms.size) e else Entry(e.id, e.src, forms, e.tr, e.plain, e.asr, e.context, e.exclude, e.nofix, e.adult)
+                out += if (forms.size == e.forms.size) e else e.withForms(forms)
             }
             return out
         }
@@ -261,7 +295,7 @@ class NewWords private constructor(val version: Int, private val entries: List<E
                 when {
                     fs.isEmpty() -> null
                     fs.size == e.forms.size -> e
-                    else -> Entry(e.id, e.src, fs, e.tr, e.plain, e.asr, e.context, e.exclude, e.nofix, e.adult)
+                    else -> e.withForms(fs)
                 }
             }
             shared = NewWords(b?.version ?: 0, dedupe(user + kept))
@@ -277,12 +311,24 @@ class NewWords private constructor(val version: Int, private val entries: List<E
             val got = downloaded(context).takeIf { it.isFile }?.let { f -> runCatching { parse(f.readText()) }.getOrNull() }
             base = listOfNotNull(bundled, got).maxByOrNull { it.version }
             rebuild()
+            android.util.Log.i("NewWords", "新词表加载：版本 ${base?.version}，${base?.size ?: 0} 条" + (loadError?.let { "，自带的出错：$it" } ?: ""))
         }
 
-        /** 术语表（成人词表 + 场景术语）在前，新词补在后面（最多 [LIMIT] 条，同一说法不重复）。与 new_words.merge 一致 */
+        /** 英语新词表的写法里的词（小写）：生词保留时不当成不认识的词 */
+        fun enKeep(): Set<String> {
+            val n = current ?: return emptySet()
+            n.enKeepCache?.let { return it }
+            return n.entries.filter { it.src == "en" }.flatMapTo(HashSet()) { e -> e.forms.flatMap { f -> f.split(' ') } }.also { n.enKeepCache = it }
+        }
+
+        /**
+         * 术语表（成人词表 + 场景术语）在前，新词补在后面（最多 [LIMIT] 条，同一说法不重复）。
+         * D-004W：英语原文里不认识的词（[EnSound.oovMask] 认定的，最多 3 个）再补“X 翻译成 X”，让混元原样保留、不意译（新词优先，用剩下的名额；亲密模式开着不加）。
+         * 与 new_words.merge 一致
+         */
         fun merge(terms: List<Pair<String, String>>, text: String, from: Lang, to: Lang,
                   intimate: Boolean = AdultContext.forced): List<Pair<String, String>> {
-            val extra = current?.lookup(text, from, to, intimate).orEmpty()
+            val extra = current?.lookup(text, from, to, intimate).orEmpty() + keepTerms(text, from, to, intimate)
             if (extra.isEmpty()) return terms
             val out = terms.toMutableList()
             val seen = terms.mapTo(HashSet()) { it.first.lowercase() }
@@ -292,6 +338,12 @@ class NewWords private constructor(val version: Int, private val entries: List<E
                 if (seen.add(p.first)) { out += p; n++ }
             }
             return out
+        }
+
+        /** 英语生词原样保留的术语（X 翻译成 X） */
+        fun keepTerms(text: String, from: Lang, to: Lang, intimate: Boolean): List<Pair<String, String>> {
+            if (from != Lang.EN || to == Lang.EN || intimate || !EnSound.loaded) return emptyList()
+            return runCatching { EnSound.oovMask(text, enKeep()).second.map { it.second to it.second } }.getOrDefault(emptyList())
         }
 
         /** 不认术语表的模型用：新词换成普通说法 */
@@ -306,8 +358,44 @@ class NewWords private constructor(val version: Int, private val entries: List<E
         fun fixCopiedText(out: String, src: String, from: Lang, to: Lang): String =
             current?.let { runCatching { it.fixCopied(out, src, from, to, AdultContext.forced) }.getOrNull() } ?: out
 
-        /** 识别结果纠新词；词表没加载原样返回 */
-        fun fixAsrText(text: String, lang: Lang): String =
-            current?.let { runCatching { it.fixAsr(text, lang, intimate = AdultContext.forced) }.getOrNull() } ?: text
+        /**
+         * 识别结果纠新词；词表没加载原样返回。英语另外（D-004W）：带上最近说过的话当前文（场景词判断用），
+         * 再把人名统一成这段对话第一次出现的写法（[EnSound.NameBook]）。停了 [IDLE_MS] 没说英语就当新的一段对话。
+         */
+        fun fixAsrText(text: String, lang: Lang): String {
+            val n = current ?: return text
+            if (lang != Lang.EN) return runCatching { n.fixAsr(text, lang, intimate = AdultContext.forced) }.getOrNull() ?: text
+            return runCatching { EnSession.fix(text) { prev -> n.fixAsr(text, lang, intimate = AdultContext.forced, prev = prev) } }.getOrNull() ?: text
+        }
+
+        /** 英语前文多长（字符） */
+        const val PREV_CHARS = 400
+        /** 停多久没说英语算新的一段对话（前文、人名都清掉） */
+        const val IDLE_MS = 5 * 60_000L
+    }
+
+    /** 英语这一段对话的前文和人名表。识别会对同一段话先出草稿再出定稿：后来的包含前一次（或反过来）就替换，不重复记 */
+    internal object EnSession {
+        /** (识别原文, 纠过的) */
+        private val recent = ArrayDeque<Pair<String, String>>()
+        private var names = EnSound.NameBook()
+        private var last = 0L
+
+        @Synchronized
+        fun fix(text: String, now: Long = System.currentTimeMillis(), body: (String) -> String): String {
+            if (now - last > IDLE_MS) { recent.clear(); names = EnSound.NameBook() }
+            last = now
+            val tail = recent.lastOrNull()?.first
+            val same = tail != null && (text.startsWith(tail) || tail.startsWith(text))
+            val prev = (if (same) recent.toList().dropLast(1) else recent.toList()).joinToString(" ") { it.second }.takeLast(PREV_CHARS)
+            val out = names.unify(body(prev))
+            if (same) recent.removeLast()
+            recent.addLast(text to out)
+            while (recent.sumOf { it.second.length } > PREV_CHARS && recent.size > 1) recent.removeFirst()
+            return out
+        }
+
+        @Synchronized
+        fun reset() { recent.clear(); names = EnSound.NameBook(); last = 0L }
     }
 }

@@ -65,6 +65,7 @@
     {"id": "lexicon-copy", "label": "词表 App 副本必须与源一致", "same_file": ["tests/bench/lexicon/adult_lexicon.json", "app/src/main/assets/lexicon/adult_lexicon.json"]},
     {"id": "propernames", "label": "专名词表（proper_names.py ↔ ProperNames）", "python": ["tests/bench/proper_names.py"], "kotlin": ["app/src/main/java/com/offlinetranslator/app/mt/ProperNames.kt"], "expected": "app/src/test/resources/proper_names_expected.json（tests/bench/proper_names/gen_expected.py 生成，ProperNamesTest 逐句核对）"},
     {"id": "propernames-asia", "label": "越泰老日韩↔中专名词表（proper_names_asia.py ↔ ProperNamesAsia）", "python": ["tests/bench/proper_names_asia.py"], "kotlin": ["app/src/main/java/com/offlinetranslator/app/mt/ProperNamesAsia.kt"], "expected": "app/src/test/resources/proper_names_asia_expected.json（tests/bench/proper_names_asia/gen_expected.py 生成，ProperNamesAsiaTest 逐句核对）"},
-    {"id": "newwords", "label": "新词表（new_words.py ↔ NewWords）", "python": ["tests/bench/new_words.py"], "kotlin": ["app/src/main/java/com/offlinetranslator/app/mt/NewWords.kt"], "expected": "app/src/test/resources/new_words_expected.json（tests/bench/new_words/gen_expected.py 生成）"}
+    {"id": "newwords", "label": "新词表（new_words.py ↔ NewWords）", "python": ["tests/bench/new_words.py"], "kotlin": ["app/src/main/java/com/offlinetranslator/app/mt/NewWords.kt"], "expected": "app/src/test/resources/new_words_expected.json（tests/bench/new_words/gen_expected.py 生成）"},
+    {"id": "ensound", "label": "英语专名读音纠错/人名统一/生词保留（en_sound.py ↔ EnSound，D-004W）", "python": ["tests/bench/en_sound.py"], "kotlin": ["app/src/main/java/com/offlinetranslator/app/mt/EnSound.kt"], "expected": "app/src/test/resources/new_words_expected.json 的 sound/names/oov（gen_expected.py 生成）"}
   ]
 }

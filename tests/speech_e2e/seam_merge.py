@@ -138,3 +138,8 @@ def trim_head(a, b, overlap_seconds, words_per_second=3.6):
     if keep <= 0 or keep >= len(tb):
         return b, "plain"
     return " ".join(tb[keep:]), how
+
+
+def is_function_word(tok):
+    """SeamMerge.isFunctionWord：常见虚词（句子中间接上来时首字母可以改小写的那些）"""
+    return key(tok) in STOP and tok not in _I_FORMS

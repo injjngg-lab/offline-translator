@@ -2143,11 +2143,13 @@ class ConversationController(context: Context, val settings: Settings, val model
                 keepChunks = emptyList()
             }
             // 切口重叠（D-033L）：这段开头带着切口前的录音，识别出来的重复词按前面已显示的原文去掉
-            val text = synchronized(holdLock) { turn.trimSeam(heard) }   // 要翻译的：未定稿部分
+            val deduped = synchronized(holdLock) { turn.trimSeam(heard) }
+            // 上一段硬切留下的半句接在前面（D-033L 第 3 步），和这一段开头当同一片翻
+            val text = synchronized(holdLock) { turn.withCarry(deduped) }   // 要翻译的：未定稿部分
             turn.openSource = text
             if (turn.openHeadOverlap > 0) runCatching {
                 com.offlinetranslator.app.diag.DiagJournal.record("seam", mapOf("msg" to (merged?.id ?: seg.id), "overlapSec" to turn.openHeadOverlap / 16000.0,
-                    "how" to turn.lastSeam, "droppedChars" to heard.length - text.length))
+                    "how" to turn.lastSeam, "droppedChars" to heard.length - deduped.length))
             }
             val id = merged?.id ?: seg.id
             val shownSource = turn.source(text)     // 屏幕上的：整轮原文
@@ -2167,7 +2169,9 @@ class ConversationController(context: Context, val settings: Settings, val model
                 if (!onlineActive()) {
                     val old = turn.openOuts
                     live = MutableList(pieces.size) { i ->
-                        if (i == pieces.lastIndex) drafted else if (pieces.size == old.size + 1) old[i] else ""
+                        val own = if (i == pieces.lastIndex) drafted else if (pieces.size == old.size + 1) old[i] else ""
+                        // 第一片接着上一段留下的半句：半句原来的译文先留着，整句翻好再换
+                        if (turn.tailJoined(i) && turn.carryOut.isNotEmpty()) TurnWindow.joinTranslation(turn.carryOut, own, to) else own
                     }
                 }
                 processingId = id
