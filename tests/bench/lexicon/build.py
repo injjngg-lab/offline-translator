@@ -246,6 +246,63 @@ def merge_phrases(concepts):
     return ctx
 
 
+def apply_form_targets(concepts):
+    """写法级译法（form_targets.json，说明见文件开头）：一个意思只有一个首选译法，组里个别写法强度/意思对不上时，
+    把这些写法挪到紧跟着的新意思里、单独给中文译法；drop 里的写法不是成人义，直接去掉。返回 (改了几个写法, 去掉几个写法)。"""
+    f = D / "form_targets.json"
+    if not f.exists() or os.environ.get("LEX_NO_FORM_TARGETS"):
+        return 0, 0
+    doc = json.load(open(f, encoding="utf-8"))
+    def key(x):
+        return x.lstrip("~@").lower()
+    want = {}
+    for t in doc.get("targets", []):
+        k = (t["lang"], key(t["form"]))
+        if k in want and want[k] != t["zh"]:
+            raise SystemExit(f"form_targets.json：{k} 给了两个译法")
+        want[k] = t["zh"]
+    drop = {(t["lang"], key(t["form"])) for t in doc.get("drop", [])}
+    seen, n_drop = set(), 0
+    for c in list(concepts):
+        if c["cat"] in ("触发", "证据"):
+            continue
+        groups = {}
+        for l, forms in list(c["forms"].items()):
+            keep = []
+            for x in forms:
+                k = (l, key(x))
+                if k in drop:
+                    seen.add(k); n_drop += 1
+                    continue
+                if k in want and want[k] != c["target"].get("zh"):
+                    seen.add(k)
+                    groups.setdefault(want[k], {}).setdefault(l, []).append(x)
+                    continue
+                if k in want:
+                    seen.add(k)
+                keep.append(x)
+            if keep:
+                c["forms"][l] = keep
+            else:
+                del c["forms"][l]
+                if l != "zh":
+                    c["target"].pop(l, None)
+        pos = concepts.index(c)
+        for i, (zh, forms) in enumerate(groups.items()):
+            target = dict(c["target"]); target["zh"] = zh
+            nc = {"id": f"{c['id']}__ft{i}", "cat": c["cat"], "zh_gloss": zh, "en_gloss": c.get("en_gloss", ""), "forms": forms, "target": target}
+            concepts.insert(pos + 1 + i, nc)
+            SIBLING_OF[nc["id"]] = SIBLING_OF.get(c["id"], c["id"])
+    miss = sorted((set(want) | drop) - seen)
+    if miss:  # 识别听错变体（asr_variants.json）这时还没加进来，它们之后会跟着原说法进同一个意思
+        av = json.load(open(D / "asr_variants.json", encoding="utf-8")) if (D / "asr_variants.json").exists() else {}
+        var = {(l, v.lower()) for l, d in av.items() if isinstance(d, dict) for e in d.get("entries", []) for v in e["v"]}
+        bad = [k for k in miss if k not in var]
+        if bad:
+            raise SystemExit(f"form_targets.json：词表里找不到这些写法 {bad[:20]}（共 {len(bad)}）")
+    return sum(1 for k in want if k in seen), n_drop
+
+
 SIBLING_OF = {}  # intensity.json 拆出来的新意思 → 原意思（分级跟原意思走）
 
 
@@ -421,6 +478,7 @@ def main():
                              "forms": {l: forms}, "target": {l: forms[0].lstrip("~")}})
     ctx_exclude = merge_phrases(concepts)
     n_split, n_retarget = apply_intensity(concepts)  # R37：首选译法按原文强度对齐（intensity.json）
+    n_ft, n_ftdrop = apply_form_targets(concepts)  # 写法级译法（form_targets.json，12-23 和字幕组互审）
     # 放在 merge_phrases 之后：那一步会给缺译法的意思补上译法，这个意思必须保持没有译法
     # D-006：按场景补的完整说法（entry_phrases.json，见文件里的说明）：trigger 并进“只触发”，evidence 每组一个只在成人语境算数的意思
     ep = json.load(open(D / "entry_phrases.json", encoding="utf-8"))
@@ -452,6 +510,7 @@ def main():
     trig = sum(1 for c in concepts for v in c["forms"].values() for f in v if not f.startswith("~"))
     print(f"{len(concepts)} 个意思，{n} 种说法（可触发 {trig}），语言 {LANGS}；拆掉长说法 {len(dropped)} 条（split_dropped.txt）")
     print(f"强度对齐（intensity.json）：拆出 {n_split} 个意思，改首选译法 {n_retarget} 条")
+    print(f"写法级译法（form_targets.json）：单独给译法 {n_ft} 个写法，去掉非成人义 {n_ftdrop} 个")
     print("识别听错变体（asr_variants.json）" + " ".join(f"{l}:{n}" for l, n in nvar.items()))
     print("话题词 " + " ".join(f"{l}:{len(v)}" for l, v in term_only.items()) + "；撞车词 " + " ".join(f"{l}:{len(v)}" for l, v in ctx_only.items()))
 

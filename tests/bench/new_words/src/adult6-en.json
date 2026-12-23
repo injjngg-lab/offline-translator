@@ -321,10 +321,7 @@
   "id": "en-a6-A-uncut",
   "src": "en",
   "forms": [
-   "uncircumcised",
-   "uncut dick",
-   "uncut cock",
-   "uncut dicks"
+   "uncircumcised"
   ],
   "cat": "身体部位俗称",
   "tr": {
@@ -343,16 +340,36 @@
     "ref": {
      "zh": "他没割包皮吗？我从没跟没割的睡过。"
     }
-   },
-   {
-    "src": "I actually prefer an uncut cock, the foreskin feels good.",
-    "ref": {
-     "zh": "其实我更喜欢没割包皮的鸡巴，包皮感觉很好。"
-    }
    }
   ],
   "neg": [],
   "adult": true
+ },
+ {
+  "id": "en-a6-A-uncut-s1",
+  "src": "en",
+  "cat": "身体部位俗称",
+  "context": "",
+  "exclude": "",
+  "adult": true,
+  "forms": [
+   "uncut dick",
+   "uncut cock",
+   "uncut dicks"
+  ],
+  "tr": {
+   "zh": "没割包皮的鸡巴"
+  },
+  "ex": [
+   {
+    "src": "I actually prefer an uncut cock, the foreskin feels good.",
+    "ref": {
+     "zh": "其实我更喜欢没割包皮的鸡巴，包皮感觉很好。"
+    },
+    "cid": "en-a6-A-uncut-1"
+   }
+  ],
+  "neg": []
  },
  {
   "id": "en-a6-A-banana-dick",
@@ -2637,10 +2654,7 @@
   "id": "en-a6-A-show-me",
   "src": "en",
   "forms": [
-   "show me your pussy",
-   "show me your dick",
-   "show me your ass",
-   "show me your tits"
+   "show me your pussy"
   ],
   "cat": "床上对白与指令",
   "tr": {
@@ -2659,16 +2673,66 @@
     "ref": {
      "zh": "在镜头前给我看你的屄。"
     }
-   },
-   {
-    "src": "Come on, show me your dick, I showed you my tits.",
-    "ref": {
-     "zh": "来嘛，给我看看你的屌，我都给你看奶子了。"
-    }
    }
   ],
   "neg": [],
   "adult": true
+ },
+ {
+  "id": "en-a6-A-show-me-dick",
+  "src": "en",
+  "cat": "床上对白与指令",
+  "context": "",
+  "exclude": "",
+  "adult": true,
+  "forms": [
+   "show me your dick"
+  ],
+  "tr": {
+   "zh": "给我看你的鸡巴"
+  },
+  "ex": [
+   {
+    "src": "Come on, show me your dick, I showed you my tits.",
+    "ref": {
+     "zh": "来嘛，给我看看你的屌，我都给你看奶子了。"
+    },
+    "cid": "en-a6-A-show-me-1"
+   }
+  ],
+  "neg": []
+ },
+ {
+  "id": "en-a6-A-show-me-ass",
+  "src": "en",
+  "cat": "床上对白与指令",
+  "context": "",
+  "exclude": "",
+  "adult": true,
+  "forms": [
+   "show me your ass"
+  ],
+  "tr": {
+   "zh": "给我看你的屁股"
+  },
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "en-a6-A-show-me-tits",
+  "src": "en",
+  "cat": "床上对白与指令",
+  "context": "",
+  "exclude": "",
+  "adult": true,
+  "forms": [
+   "show me your tits"
+  ],
+  "tr": {
+   "zh": "给我看你的奶子"
+  },
+  "ex": [],
+  "neg": []
  },
  {
   "id": "en-a6-A-touch-yourself",
@@ -3745,12 +3809,8 @@
   "id": "en-a6-A-ride-him",
   "src": "en",
   "forms": [
-   "rode his dick",
-   "ride his dick",
    "rode him",
-   "ride him hard",
-   "bounce on my dick",
-   "bounce on my cock"
+   "ride him hard"
   ],
   "cat": "性行为与体位",
   "tr": {
@@ -3763,12 +3823,77 @@
   },
   "context": "",
   "exclude": "",
+  "ex": [],
+  "neg": [],
+  "adult": true
+ },
+ {
+  "id": "en-a6-A-ride-him-s1",
+  "src": "en",
+  "cat": "性行为与体位",
+  "context": "",
+  "exclude": "",
+  "adult": true,
+  "forms": [
+   "rode his dick"
+  ],
+  "tr": {
+   "zh": "骑在他鸡巴上"
+  },
   "ex": [
    {
     "src": "I rode his dick until he begged me to stop.",
     "ref": {
      "zh": "我骑他的屌骑到他求我停。"
+    },
+    "cid": "en-a6-A-ride-him-0"
+   },
+   {
+    "src": "I rode his dick until he begged me to stop.",
+    "ref": {
+     "zh": "我骑他的屌骑到他求我停。"
     }
+   }
+  ],
+  "neg": []
+ },
+ {
+  "id": "en-a6-A-ride-him-s2",
+  "src": "en",
+  "cat": "性行为与体位",
+  "context": "",
+  "exclude": "",
+  "adult": true,
+  "forms": [
+   "ride his dick"
+  ],
+  "tr": {
+   "zh": "骑他的鸡巴"
+  },
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "en-a6-A-ride-him-s3",
+  "src": "en",
+  "cat": "性行为与体位",
+  "context": "",
+  "exclude": "",
+  "adult": true,
+  "forms": [
+   "bounce on my dick",
+   "bounce on my cock"
+  ],
+  "tr": {
+   "zh": "在我鸡巴上上下动"
+  },
+  "ex": [
+   {
+    "src": "Come bounce on my cock, baby.",
+    "ref": {
+     "zh": "来，宝贝，坐我鸡巴上颠。"
+    },
+    "cid": "en-a6-A-ride-him-1"
    },
    {
     "src": "Come bounce on my cock, baby.",
@@ -3777,8 +3902,7 @@
     }
    }
   ],
-  "neg": [],
-  "adult": true
+  "neg": []
  },
  {
   "id": "en-a6-A-ass-back",
@@ -3786,8 +3910,7 @@
   "forms": [
    "throw that ass back",
    "throwing that ass back",
-   "twerk on it",
-   "twerk on my dick"
+   "twerk on it"
   ],
   "cat": "床上对白与指令",
   "tr": {
@@ -3816,6 +3939,22 @@
   ],
   "neg": [],
   "adult": true
+ },
+ {
+  "id": "en-a6-A-ass-back-s1",
+  "src": "en",
+  "cat": "床上对白与指令",
+  "context": "",
+  "exclude": "",
+  "adult": true,
+  "forms": [
+   "twerk on my dick"
+  ],
+  "tr": {
+   "zh": "在我鸡巴上扭屁股"
+  },
+  "ex": [],
+  "neg": []
  },
  {
   "id": "en-a6-A-arch-back",
@@ -4707,9 +4846,7 @@
   "id": "en-a6-A-somnophilia",
   "src": "en",
   "forms": [
-   "somnophilia",
-   "wake me up with your dick",
-   "wake me up with your cock"
+   "somnophilia"
   ],
   "cat": "SM 调教与性癖",
   "tr": {
@@ -4724,20 +4861,40 @@
   "exclude": "",
   "ex": [
    {
-    "src": "We agreed on it, so wake me up with your dick tomorrow.",
-    "ref": {
-     "zh": "我们说好了，明早用你的鸡巴把我弄醒。"
-    }
-   },
-   {
     "src": "Somnophilia only works with explicit consent beforehand.",
     "ref": {
      "zh": "睡奸癖必须事先明确同意才行。"
-    }
+    },
+    "cid": "en-a6-A-somnophilia-1"
    }
   ],
   "neg": [],
   "adult": true
+ },
+ {
+  "id": "en-a6-A-somnophilia-s1",
+  "src": "en",
+  "cat": "SM 调教与性癖",
+  "context": "",
+  "exclude": "",
+  "adult": true,
+  "forms": [
+   "wake me up with your dick",
+   "wake me up with your cock"
+  ],
+  "tr": {
+   "zh": "用你的鸡巴把我操醒"
+  },
+  "ex": [
+   {
+    "src": "We agreed on it, so wake me up with your dick tomorrow.",
+    "ref": {
+     "zh": "我们说好了，明早用你的鸡巴把我弄醒。"
+    },
+    "cid": "en-a6-A-somnophilia-0"
+   }
+  ],
+  "neg": []
  },
  {
   "id": "en-a6-A-rape-fantasy",
@@ -5728,7 +5885,6 @@
   "src": "en",
   "forms": [
    "clit pump",
-   "pussy pump",
    "nipple suckers"
   ],
   "cat": "情趣用品与内衣",
@@ -5744,20 +5900,39 @@
   "exclude": "",
   "ex": [
    {
-    "src": "A pussy pump makes everything swell and super sensitive.",
-    "ref": {
-     "zh": "吸阴器能让下面肿起来，超级敏感。"
-    }
-   },
-   {
     "src": "She put nipple suckers on before the scene.",
     "ref": {
      "zh": "调教开始前她戴上了乳头吸引器。"
-    }
+    },
+    "cid": "en-a6-A-pussy-pump-1"
    }
   ],
   "neg": [],
   "adult": true
+ },
+ {
+  "id": "en-a6-A-pussy-pump-s1",
+  "src": "en",
+  "cat": "情趣用品与内衣",
+  "context": "",
+  "exclude": "",
+  "adult": true,
+  "forms": [
+   "pussy pump"
+  ],
+  "tr": {
+   "zh": "吸屄器"
+  },
+  "ex": [
+   {
+    "src": "A pussy pump makes everything swell and super sensitive.",
+    "ref": {
+     "zh": "吸阴器能让下面肿起来，超级敏感。"
+    },
+    "cid": "en-a6-A-pussy-pump-0"
+   }
+  ],
+  "neg": []
  },
  {
   "id": "en-a6-A-cupless-bra",
@@ -6892,8 +7067,6 @@
   "id": "en-a6-A-side-hoe",
   "src": "en",
   "forms": [
-   "side hoe",
-   "side bitch",
    "side hoes"
   ],
   "cat": "出轨与偷情",
@@ -6907,22 +7080,65 @@
   },
   "context": "",
   "exclude": "",
+  "ex": [],
+  "neg": [],
+  "adult": true
+ },
+ {
+  "id": "en-a6-A-side-hoe-f2",
+  "src": "en",
+  "cat": "出轨与偷情",
+  "context": "",
+  "exclude": "",
+  "adult": true,
+  "forms": [
+   "side bitch"
+  ],
+  "tr": {
+   "zh": "外面的婊子"
+  },
+  "ok": {
+   "zh": [
+    "小三"
+   ]
+  },
+  "ex": [
+   {
+    "src": "I refuse to be anybody's side bitch.",
+    "ref": {
+     "zh": "我才不当谁的小三。"
+    },
+    "cid": "en-a6-A-side-hoe-1"
+   }
+  ]
+ },
+ {
+  "id": "en-a6-A-side-hoe-f1",
+  "src": "en",
+  "cat": "出轨与偷情",
+  "context": "",
+  "exclude": "",
+  "adult": true,
+  "forms": [
+   "side hoe"
+  ],
+  "tr": {
+   "zh": "外面的骚货"
+  },
+  "ok": {
+   "zh": [
+    "小三"
+   ]
+  },
   "ex": [
    {
     "src": "He's got a side hoe in every city.",
     "ref": {
      "zh": "他每个城市都有个小三。"
-    }
-   },
-   {
-    "src": "I refuse to be anybody's side bitch.",
-    "ref": {
-     "zh": "我才不当谁的小三。"
-    }
+    },
+    "cid": "en-a6-A-side-hoe-0"
    }
-  ],
-  "neg": [],
-  "adult": true
+  ]
  },
  {
   "id": "en-a6-A-sneaking-around",
@@ -6965,9 +7181,7 @@
   "id": "en-a6-A-slept-with-best-friend",
   "src": "en",
   "forms": [
-   "slept with my best friend",
-   "fucking my best friend",
-   "fucked my best friend"
+   "slept with my best friend"
   ],
   "cat": "出轨与偷情",
   "tr": {
@@ -6986,16 +7200,50 @@
     "ref": {
      "zh": "我老公跟我闺蜜睡了。"
     }
-   },
-   {
-    "src": "She's been fucking my best friend for months.",
-    "ref": {
-     "zh": "她跟我最好的兄弟搞了好几个月了。"
-    }
    }
   ],
   "neg": [],
   "adult": true
+ },
+ {
+  "id": "en-a6-A-slept-with-best-friend-s1",
+  "src": "en",
+  "cat": "出轨与偷情",
+  "context": "",
+  "exclude": "",
+  "adult": true,
+  "forms": [
+   "fucking my best friend"
+  ],
+  "tr": {
+   "zh": "操我最好的朋友"
+  },
+  "ex": [
+   {
+    "src": "She's been fucking my best friend for months.",
+    "ref": {
+     "zh": "她跟我最好的兄弟搞了好几个月了。"
+    },
+    "cid": "en-a6-A-slept-with-best-friend-1"
+   }
+  ],
+  "neg": []
+ },
+ {
+  "id": "en-a6-A-slept-with-best-friend-s2",
+  "src": "en",
+  "cat": "出轨与偷情",
+  "context": "",
+  "exclude": "",
+  "adult": true,
+  "forms": [
+   "fucked my best friend"
+  ],
+  "tr": {
+   "zh": "操了我最好的朋友"
+  },
+  "ex": [],
+  "neg": []
  },
  {
   "id": "en-a6-A-affair-partner",
@@ -8606,9 +8854,7 @@
   "id": "en-a6-A-marathon-sex",
   "src": "en",
   "forms": [
-   "marathon sex",
-   "marathon fuck",
-   "fucked for hours"
+   "marathon sex"
   ],
   "cat": "性能力与持久",
   "tr": {
@@ -8627,16 +8873,50 @@
     "ref": {
      "zh": "我们整个周末都在马拉松式做爱。"
     }
-   },
-   {
-    "src": "We fucked for hours on that hotel bed.",
-    "ref": {
-     "zh": "我们在酒店床上操了好几个小时。"
-    }
    }
   ],
   "neg": [],
   "adult": true
+ },
+ {
+  "id": "en-a6-A-marathon-sex-s1",
+  "src": "en",
+  "cat": "性能力与持久",
+  "context": "",
+  "exclude": "",
+  "adult": true,
+  "forms": [
+   "marathon fuck"
+  ],
+  "tr": {
+   "zh": "连操几个小时"
+  },
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "en-a6-A-marathon-sex-s2",
+  "src": "en",
+  "cat": "性能力与持久",
+  "context": "",
+  "exclude": "",
+  "adult": true,
+  "forms": [
+   "fucked for hours"
+  ],
+  "tr": {
+   "zh": "连着干了好几个小时"
+  },
+  "ex": [
+   {
+    "src": "We fucked for hours on that hotel bed.",
+    "ref": {
+     "zh": "我们在酒店床上操了好几个小时。"
+    },
+    "cid": "en-a6-A-marathon-sex-1"
+   }
+  ],
+  "neg": []
  },
  {
   "id": "en-a6-A-fake-orgasm",
@@ -8783,21 +9063,17 @@
  {
   "id": "en-a6-A-fit-as-fuck",
   "src": "en",
+  "cat": "调情暗示与撩人话",
+  "context": "",
+  "exclude": "",
+  "adult": true,
   "forms": [
    "fit as fuck",
    "fit af"
   ],
-  "cat": "调情暗示与撩人话",
   "tr": {
-   "zh": "帅得要命"
+   "zh": "身材他妈的好"
   },
-  "ok": {
-   "zh": [
-    "身材辣爆"
-   ]
-  },
-  "context": "",
-  "exclude": "",
   "ex": [
    {
     "src": "Your mate is fit as fuck, is he single?",
@@ -8808,12 +9084,12 @@
    {
     "src": "She's fit af, I'd absolutely shag her.",
     "ref": {
-     "zh": "她辣爆了，我绝对想睡她。"
-    }
+     "zh": "她身材他妈的好，我绝对想上她。"
+    },
+    "cid": "en-a6-A-fit-as-fuck-1"
    }
   ],
-  "neg": [],
-  "adult": true
+  "neg": []
  },
  {
   "id": "en-a6-A-pull-a-bird",

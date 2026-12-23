@@ -3,9 +3,7 @@
   "id": "en-rizz",
   "src": "en",
   "forms": [
-   "rizz",
-   "rizzed",
-   "rizzing"
+   "rizz"
   ],
   "cat": "网络流行语",
   "tr": {
@@ -35,12 +33,42 @@
     "ref": {
      "zh": "你怎么要到她电话的？你也太会撩了。"
     }
-   },
+   }
+  ]
+ },
+ {
+  "id": "en-rizz-f2",
+  "src": "en",
+  "cat": "网络流行语",
+  "plain": "flirting skills",
+  "context": "",
+  "forms": [
+   "rizzing"
+  ],
+  "tr": {
+   "zh": "在撩"
+  },
+  "ex": []
+ },
+ {
+  "id": "en-rizz-f1",
+  "src": "en",
+  "cat": "网络流行语",
+  "plain": "flirting skills",
+  "context": "",
+  "forms": [
+   "rizzed"
+  ],
+  "tr": {
+   "zh": "撩到了"
+  },
+  "ex": [
    {
     "src": "He rizzed up the barista and got a free coffee.",
     "ref": {
      "zh": "他把咖啡店小姐姐撩到了，还白得一杯咖啡。"
-    }
+    },
+    "cid": "en-rizz-2"
    }
   ]
  },
@@ -708,17 +736,15 @@
   "id": "en-stan",
   "src": "en",
   "forms": [
-   "i stan",
-   "we stan",
-   "stanning",
-   "stans"
+   "we stan"
   ],
   "cat": "娱乐追星",
   "tr": {
-   "zh": "粉"
+   "zh": "我们粉了"
   },
   "ok": {
    "zh": [
+    "爱了",
     "死忠粉",
     "铁粉",
     "粉丝"
@@ -728,22 +754,74 @@
   "context": "",
   "ex": [
    {
-    "src": "I stan her so hard, she's amazing.",
+    "src": "We stan a woman who knows what she wants.",
     "ref": {
-     "zh": "我超粉她，她太厉害了。"
-    }
-   },
+     "zh": "我们就喜欢知道自己想要什么的女人。"
+    },
+    "cid": "en-stan-2"
+   }
+  ]
+ },
+ {
+  "id": "en-stan-f3",
+  "src": "en",
+  "cat": "娱乐追星",
+  "plain": "be a big fan of",
+  "context": "",
+  "forms": [
+   "stans"
+  ],
+  "tr": {
+   "zh": "死忠粉"
+  },
+  "ex": [
    {
     "src": "Taylor's stans are already lining up for tickets.",
     "ref": {
      "zh": "霉霉的粉丝已经开始排队抢票了。"
-    }
-   },
+    },
+    "cid": "en-stan-1"
+   }
+  ]
+ },
+ {
+  "id": "en-stan-f2",
+  "src": "en",
+  "cat": "娱乐追星",
+  "plain": "be a big fan of",
+  "context": "",
+  "forms": [
+   "stanning"
+  ],
+  "tr": {
+   "zh": "疯狂追捧"
+  },
+  "ex": []
+ },
+ {
+  "id": "en-stan-f1",
+  "src": "en",
+  "cat": "娱乐追星",
+  "plain": "be a big fan of",
+  "context": "",
+  "forms": [
+   "i stan"
+  ],
+  "tr": {
+   "zh": "我粉"
+  },
+  "ok": {
+   "zh": [
+    "我超爱"
+   ]
+  },
+  "ex": [
    {
-    "src": "We stan a woman who knows what she wants.",
+    "src": "I stan her so hard, she's amazing.",
     "ref": {
-     "zh": "我们就喜欢知道自己想要什么的女人。"
-    }
+     "zh": "我超粉她，她太厉害了。"
+    },
+    "cid": "en-stan-0"
    }
   ]
  },
@@ -1069,11 +1147,11 @@
   ],
   "cat": "网络流行语",
   "tr": {
-   "zh": "刷傻了"
+   "zh": "脑腐"
   },
   "ok": {
    "zh": [
-    "脑腐",
+    "刷傻了",
     "无脑内容",
     "烂梗",
     "脑子刷坏了"
@@ -1693,11 +1771,11 @@
   ],
   "cat": "科技AI",
   "tr": {
-   "zh": "AI换脸"
+   "zh": "深度伪造"
   },
   "ok": {
    "zh": [
-    "深度伪造",
+    "AI换脸",
     "AI合成"
    ]
   },
@@ -1728,10 +1806,7 @@
   "id": "en-gig-economy",
   "src": "en",
   "forms": [
-   "gig economy",
-   "gig work",
-   "gig worker",
-   "gig workers"
+   "gig economy"
   ],
   "cat": "职场",
   "tr": {
@@ -1751,18 +1826,56 @@
     "ref": {
      "zh": "我很多朋友现在都在打零工。"
     }
-   },
+   }
+  ]
+ },
+ {
+  "id": "en-gig-economy-f2",
+  "src": "en",
+  "cat": "职场",
+  "plain": "freelance short-term work",
+  "context": "",
+  "forms": [
+   "gig worker",
+   "gig workers"
+  ],
+  "tr": {
+   "zh": "零工"
+  },
+  "ok": {
+   "zh": [
+    "零工劳动者"
+   ]
+  },
+  "ex": [
    {
     "src": "Gig workers don't get health insurance.",
     "ref": {
      "zh": "打零工的人没有医保。"
-    }
-   },
+    },
+    "cid": "en-gig-economy-1"
+   }
+  ]
+ },
+ {
+  "id": "en-gig-economy-f1",
+  "src": "en",
+  "cat": "职场",
+  "plain": "freelance short-term work",
+  "context": "",
+  "forms": [
+   "gig work"
+  ],
+  "tr": {
+   "zh": "打零工"
+  },
+  "ex": [
    {
     "src": "He does gig work, delivery and Uber.",
     "ref": {
      "zh": "他打零工，送外卖、开网约车。"
-    }
+    },
+    "cid": "en-gig-economy-2"
    }
   ]
  },
@@ -2405,6 +2518,7 @@
   },
   "ok": {
    "zh": [
+    "死党",
     "好姐妹",
     "好朋友",
     "铁子",
@@ -2580,8 +2694,7 @@
   "forms": [
    "flex",
    "flexing",
-   "flexed",
-   "weird flex"
+   "flexed"
   ],
   "cat": "网络流行语",
   "tr": {
@@ -2604,16 +2717,11 @@
     }
    },
    {
-    "src": "Weird flex, but okay.",
-    "ref": {
-     "zh": "这有啥好炫的，行吧。"
-    }
-   },
-   {
     "src": "Getting a table at that place is a big flex.",
     "ref": {
      "zh": "能订到那家店的位子很值得炫耀。"
-    }
+    },
+    "cid": "en-flex-2"
    }
   ],
   "neg": [
@@ -2621,6 +2729,34 @@
    "I have flex time at work.",
    "Keep flexing your foot slowly."
   ]
+ },
+ {
+  "id": "en-flex-v1",
+  "src": "en",
+  "cat": "网络流行语",
+  "plain": "show off",
+  "context": "flex(ing|ed)? (on|about)\\b|weird flex|\\b(a|the|big|huge|such a|not a) flex\\b|flex(ing|ed)? (his|her|their|my|your) (new |designer |)(money|cash|car|watch|bag|rolex|chain|wealth|clothes|outfit|house|followers)",
+  "forms": [
+   "weird flex"
+  ],
+  "tr": {
+   "zh": "奇怪的炫耀"
+  },
+  "ok": {
+   "zh": [
+    "炫耀"
+   ]
+  },
+  "ex": [
+   {
+    "src": "Weird flex, but okay.",
+    "ref": {
+     "zh": "这有啥好炫的，行吧。"
+    },
+    "cid": "en-flex-1"
+   }
+  ],
+  "neg": []
  },
  {
   "id": "en-yolo",
@@ -3240,8 +3376,7 @@
   "src": "en",
   "forms": [
    "AI agent",
-   "AI agents",
-   "agentic"
+   "AI agents"
   ],
   "cat": "科技AI",
   "tr": {
@@ -3280,6 +3415,25 @@
     }
    }
   ]
+ },
+ {
+  "id": "en-ai-agent-f1",
+  "src": "en",
+  "cat": "科技AI",
+  "plain": "AI that does tasks by itself",
+  "context": "",
+  "forms": [
+   "agentic"
+  ],
+  "tr": {
+   "zh": "智能体式"
+  },
+  "ok": {
+   "zh": [
+    "自主代理的"
+   ]
+  },
+  "ex": []
  },
  {
   "id": "en-hallucinate",
@@ -3387,9 +3541,7 @@
   "forms": [
    "buy now pay later",
    "buy now, pay later",
-   "BNPL",
-   "afterpay",
-   "klarna"
+   "BNPL"
   ],
   "cat": "出行支付",
   "tr": {
@@ -3416,18 +3568,49 @@
     }
    },
    {
-    "src": "Can I use Klarna at checkout?",
-    "ref": {
-     "zh": "结账能用Klarna分期吗？"
-    }
-   },
-   {
     "src": "Too many people are drowning in buy now, pay later debt.",
     "ref": {
      "zh": "太多人被先买后付的欠款压垮了。"
-    }
+    },
+    "cid": "en-bnpl-2"
    }
   ]
+ },
+ {
+  "id": "en-bnpl-f2",
+  "src": "en",
+  "cat": "出行支付",
+  "plain": "paying later in installments",
+  "context": "",
+  "forms": [
+   "klarna"
+  ],
+  "tr": {
+   "zh": "Klarna先买后付"
+  },
+  "ex": [
+   {
+    "src": "Can I use Klarna at checkout?",
+    "ref": {
+     "zh": "结账能用Klarna分期吗？"
+    },
+    "cid": "en-bnpl-1"
+   }
+  ]
+ },
+ {
+  "id": "en-bnpl-f1",
+  "src": "en",
+  "cat": "出行支付",
+  "plain": "paying later in installments",
+  "context": "",
+  "forms": [
+   "afterpay"
+  ],
+  "tr": {
+   "zh": "Afterpay先买后付"
+  },
+  "ex": []
  },
  {
   "id": "en-insta",
@@ -3615,14 +3798,11 @@
   "id": "en-ozempic",
   "src": "en",
   "forms": [
-   "ozempic",
-   "wegovy",
-   "GLP-1",
-   "GLP-1s"
+   "wegovy"
   ],
   "cat": "生活方式",
   "tr": {
-   "zh": "减肥针"
+   "zh": "Wegovy司美格鲁肽"
   },
   "ok": {
    "zh": [
@@ -3643,22 +3823,56 @@
   "context": "",
   "ex": [
    {
-    "src": "She lost thirty pounds on Ozempic.",
-    "ref": {
-     "zh": "她打了司美格鲁肽瘦了三十磅。"
-    }
-   },
-   {
     "src": "Is your insurance covering Wegovy?",
     "ref": {
      "zh": "你的保险报销减肥针吗？"
-    }
-   },
+    },
+    "cid": "en-ozempic-1"
+   }
+  ]
+ },
+ {
+  "id": "en-ozempic-f2",
+  "src": "en",
+  "cat": "生活方式",
+  "plain": "weight-loss injection",
+  "context": "",
+  "forms": [
+   "ozempic"
+  ],
+  "tr": {
+   "zh": "Ozempic司美格鲁肽"
+  },
+  "ex": [
+   {
+    "src": "She lost thirty pounds on Ozempic.",
+    "ref": {
+     "zh": "她打了司美格鲁肽瘦了三十磅。"
+    },
+    "cid": "en-ozempic-0"
+   }
+  ]
+ },
+ {
+  "id": "en-ozempic-f1",
+  "src": "en",
+  "cat": "生活方式",
+  "plain": "weight-loss injection",
+  "context": "",
+  "forms": [
+   "GLP-1",
+   "GLP-1s"
+  ],
+  "tr": {
+   "zh": "GLP-1药物"
+  },
+  "ex": [
    {
     "src": "Everyone in Hollywood is on GLP-1s.",
     "ref": {
      "zh": "好莱坞人人都在打减肥针。"
-    }
+    },
+    "cid": "en-ozempic-2"
    }
   ]
  },
@@ -3666,33 +3880,52 @@
   "id": "en-mounjaro",
   "src": "en",
   "forms": [
-   "mounjaro",
    "zepbound"
   ],
   "cat": "生活方式",
   "tr": {
-   "zh": "替尔泊肽"
+   "zh": "Zepbound替尔泊肽"
   },
   "plain": "tirzepatide weight-loss injection",
   "asr": [
    "mount jaro"
   ],
   "context": "",
+  "ex": [],
+  "adult": false,
+  "ok": {
+   "zh": []
+  }
+ },
+ {
+  "id": "en-mounjaro-f1",
+  "src": "en",
+  "cat": "生活方式",
+  "plain": "tirzepatide weight-loss injection",
+  "context": "",
+  "adult": false,
+  "forms": [
+   "mounjaro"
+  ],
+  "tr": {
+   "zh": "Mounjaro替尔泊肽"
+  },
   "ex": [
    {
     "src": "She switched from Ozempic to Mounjaro.",
     "ref": {
      "zh": "她从司美格鲁肽换成了替尔泊肽。"
-    }
+    },
+    "cid": "en-mounjaro-0"
    },
    {
     "src": "Mounjaro is so expensive without insurance.",
     "ref": {
      "zh": "没保险的话替尔泊肽贵得要死。"
-    }
+    },
+    "cid": "en-mounjaro-1"
    }
-  ],
-  "adult": false
+  ]
  },
  {
   "id": "en-pickleball",
@@ -3915,9 +4148,7 @@
   "id": "en-fit-check",
   "src": "en",
   "forms": [
-   "fit check",
-   "fit pic",
-   "OOTD"
+   "fit check"
   ],
   "cat": "生活方式",
   "tr": {
@@ -3942,18 +4173,50 @@
     "ref": {
      "zh": "来看看我今天的穿搭！怎么样？"
     }
-   },
+   }
+  ]
+ },
+ {
+  "id": "en-fit-check-f2",
+  "src": "en",
+  "cat": "生活方式",
+  "plain": "showing today's outfit",
+  "context": "",
+  "forms": [
+   "OOTD"
+  ],
+  "tr": {
+   "zh": "今日穿搭"
+  },
+  "ex": [
    {
     "src": "She posts an OOTD every morning.",
     "ref": {
      "zh": "她每天早上都晒穿搭。"
-    }
-   },
+    },
+    "cid": "en-fit-check-1"
+   }
+  ]
+ },
+ {
+  "id": "en-fit-check-f1",
+  "src": "en",
+  "cat": "生活方式",
+  "plain": "showing today's outfit",
+  "context": "",
+  "forms": [
+   "fit pic"
+  ],
+  "tr": {
+   "zh": "穿搭照"
+  },
+  "ex": [
    {
     "src": "Send me a fit pic before you go.",
     "ref": {
      "zh": "出门前把你的穿搭拍给我看看。"
-    }
+    },
+    "cid": "en-fit-check-2"
    }
   ]
  },
@@ -4055,11 +4318,11 @@
   ],
   "cat": "游戏",
   "tr": {
-   "zh": "挂机"
+   "zh": "暂离"
   },
   "ok": {
    "zh": [
-    "暂离",
+    "挂机",
     "暂时离开"
    ]
   },
@@ -4295,10 +4558,7 @@
   "id": "en-vibes",
   "src": "en",
   "forms": [
-   "vibes",
-   "vibing",
-   "vibey",
-   "good vibes"
+   "vibey"
   ],
   "cat": "网络流行语",
   "tr": {
@@ -4317,24 +4577,86 @@
    "vibs"
   ],
   "context": "",
+  "ex": []
+ },
+ {
+  "id": "en-vibes-f3",
+  "src": "en",
+  "cat": "网络流行语",
+  "plain": "feeling, atmosphere",
+  "context": "",
+  "forms": [
+   "vibing"
+  ],
+  "tr": {
+   "zh": "很嗨"
+  },
+  "ok": {
+   "zh": [
+    "沉浸其中"
+   ]
+  },
+  "ex": [
+   {
+    "src": "We're just vibing, no plans tonight.",
+    "ref": {
+     "zh": "我们就随便待着，今晚没计划。"
+    },
+    "cid": "en-vibes-1"
+   }
+  ]
+ },
+ {
+  "id": "en-vibes-f2",
+  "src": "en",
+  "cat": "网络流行语",
+  "plain": "feeling, atmosphere",
+  "context": "",
+  "forms": [
+   "vibes"
+  ],
+  "tr": {
+   "zh": "感觉"
+  },
+  "ok": {
+   "zh": [
+    "氛围"
+   ]
+  },
+  "ex": [
+   {
+    "src": "I'm getting weird vibes from him.",
+    "ref": {
+     "zh": "我感觉他怪怪的。"
+    },
+    "cid": "en-vibes-2"
+   }
+  ]
+ },
+ {
+  "id": "en-vibes-f1",
+  "src": "en",
+  "cat": "网络流行语",
+  "plain": "feeling, atmosphere",
+  "context": "",
+  "forms": [
+   "good vibes"
+  ],
+  "tr": {
+   "zh": "好心情"
+  },
+  "ok": {
+   "zh": [
+    "正能量"
+   ]
+  },
   "ex": [
    {
     "src": "This café has such good vibes.",
     "ref": {
      "zh": "这家咖啡店好有氛围感。"
-    }
-   },
-   {
-    "src": "We're just vibing, no plans tonight.",
-    "ref": {
-     "zh": "我们就随便待着，今晚没计划。"
-    }
-   },
-   {
-    "src": "I'm getting weird vibes from him.",
-    "ref": {
-     "zh": "我感觉他怪怪的。"
-    }
+    },
+    "cid": "en-vibes-0"
    }
   ]
  },
@@ -5808,7 +6130,7 @@
   ],
   "cat": "平台品牌",
   "tr": {
-   "zh": "生鲜代购配送"
+   "zh": "Instacart生鲜配送"
   },
   "ok": {
    "zh": [
@@ -5892,8 +6214,7 @@
   "id": "en-tiktok-shop",
   "src": "en",
   "forms": [
-   "tiktok shop",
-   "tiktok made me buy it"
+   "tiktok shop"
   ],
   "cat": "直播电商",
   "tr": {
@@ -5919,16 +6240,33 @@
     }
    },
    {
-    "src": "TikTok made me buy it, I couldn't resist.",
-    "ref": {
-     "zh": "被TikTok种草了，忍不住就买了。"
-    }
-   },
-   {
     "src": "Is TikTok Shop stuff any good?",
     "ref": {
      "zh": "TikTok小店的东西靠谱吗？"
-    }
+    },
+    "cid": "en-tiktok-shop-2"
+   }
+  ]
+ },
+ {
+  "id": "en-tiktok-shop-f1",
+  "src": "en",
+  "cat": "直播电商",
+  "plain": "shopping inside TikTok",
+  "context": "",
+  "forms": [
+   "tiktok made me buy it"
+  ],
+  "tr": {
+   "zh": "被TikTok种草了"
+  },
+  "ex": [
+   {
+    "src": "TikTok made me buy it, I couldn't resist.",
+    "ref": {
+     "zh": "被TikTok种草了，忍不住就买了。"
+    },
+    "cid": "en-tiktok-shop-1"
    }
   ]
  },
@@ -5988,7 +6326,9 @@
    "twanbo",
    "twan bo",
    "tuan po",
-   "tuanpo"
+   "tuanpo",
+   "tuan bowl",
+   "tuanbowl"
   ],
   "cat": "直播电商",
   "tr": {

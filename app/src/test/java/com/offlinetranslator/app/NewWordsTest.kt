@@ -180,7 +180,7 @@ class NewWordsTest {
     @Test
     fun adultNewWordsOnlyInIntimateMode() {
         NewWords.install(nw)
-        val text = "她是擦边主播，专拍擦边视频。"
+        val text = "她专拍擦边，粉丝很多。"   // “擦边主播”“擦边视频”另有更长的词条（会先匹配），这里只测单独的“擦边”
         assertTrue(nw.lookup(text, Lang.ZH, Lang.EN).none { it.first == "擦边" })
         assertTrue(nw.lookup(text, Lang.ZH, Lang.EN, intimate = true).any { it.first == "擦边" })
         // 亲密模式关（AdultContext.forced 为假）时合并出的术语里没有成人向新词，开着才有
