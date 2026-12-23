@@ -104,6 +104,24 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
             return out
         }
 
+        /** 留到下一段再定稿的半句最多多少个词（再长就照常定稿，免得一片越拖越长） */
+        const val TAIL_MAX_WORDS = 25
+        /** 句子在这里结束、后面还有话（缩写、单个大写字母后面的点不算） */
+        private val SENT_END = Regex("(?<![A-Z])(?<!\\b(?:Mr|Mrs|Ms|Dr|St|vs|etc))[.!?][\"”’)]*\\s+(?=\\S)")
+
+        /**
+         * 一片原文拆成“说完整的句子”和后面“没说完的半句”（D-033L 第 3 步）：在最后一个后面还有话的句号处拆。
+         * 片尾的句号不算数——一口气说太久被硬切的段，识别模型也会在段尾补句号，真机上一半是假的。
+         * 没有这样的句号时前一半为空。只用于按空格分词的语言。
+         */
+        fun splitTail(piece: String): Pair<String, String> {
+            val t = piece.trim()
+            val m = SENT_END.findAll(t).lastOrNull() ?: return "" to t
+            return t.substring(0, m.range.last + 1).trim() to t.substring(m.range.last + 1).trim()
+        }
+
+        private fun words(s: String) = s.trim().split(Regex("\\s+")).count { it.isNotEmpty() }
+
         private val DIGITS = Regex("\\d+")
         private val NEGATION = mapOf(
             Lang.EN to Regex("\\b(?:not|no|never|cannot)\\b|n't", RegexOption.IGNORE_CASE),
@@ -198,6 +216,10 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
     }
 
     private val open = ArrayList<FloatArray>()
+    /** 每段未定稿录音是不是一口气说太久被硬切的（切口多在句中，D-007E 拼接再截用） */
+    private val openCut = ArrayList<Boolean>()
+    /** 刚定稿的最后一段是硬切的：未定稿部分第一段接着上一句说，翻时带上上一句（[seamFor]） */
+    private var cutBeforeOpen = false
     /** 和 [open] 一一对应：这一段和前一段的录音是不是紧挨着的（必切切开的，拼起来时中间不垫静音） */
     private val tightOpen = ArrayList<Boolean>()
     /** 未定稿第一段开头有多少采样是前面已经识别过的（D-033L 切口重叠，见 [trimSeam]） */
@@ -205,6 +227,36 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         private set
     /** 这一轮开始前紧挨着的那段话的原文（上一个气泡的；切口重叠去重用），没有就空 */
     var seamTail = ""
+    /** 这一轮开头紧接着上一个气泡的必切点（录音带了切口重叠）：第一句翻时带上 [seamTail] 的最后一句（D-008E） */
+    var tailCut = false
+    /**
+     * 上一段是硬切的、它最后那半句还没说完（D-033L 第 3 步）：定稿时先不定这半句，留到这里，下一段来了接在新文字前面当同一片，
+     * 整句翻好后替换它原来的译文（[carryOut]，替换前先留在屏幕上）。空 = 没有留着的半句。
+     * 起因：12-23 真机 102 个段尾里 77% 是半句，半句单独翻出来的译文 12 处是编的、10 处断着。
+     */
+    var carrySource = ""
+        private set
+    var carryOut = ""
+        private set
+    /** 定稿部分是在真句号处收尾的（留了半句的那种定稿）：后面接文字时句号照留，不当成停顿切出来的假句号 */
+    private var realStop = false
+
+    private fun joinSource(a: String, b: String) = if (realStop && a.isNotBlank()) joinTranslation(a, b, from) else SpeechHold.join(a, b, from)
+
+    /** 未定稿部分第一片是不是“上一段留下的半句 + 这一段开头”接成的（翻译把它当完整句翻；诊断统计替换前后用） */
+    fun tailJoined(i: Int): Boolean = i == 0 && carrySource.isNotEmpty()
+
+    /** 未定稿部分的文字 [text] 前面接上留着的半句（没有就原样）。要在 [admit]、[trimSeam] 之后调 */
+    fun withCarry(text: String): String {
+        if (carrySource.isEmpty()) return text
+        val t = text.trimStart()
+        val first = t.takeWhile { !it.isWhitespace() }
+        // 句子中间接上来的第一个词：只有常见虚词才改小写（专名不能改）
+        val head = if (first.isNotEmpty() && first[0].isUpperCase() && first.drop(1).none { it.isUpperCase() } && SeamMerge.isFunctionWord(first))
+            first.take(1).lowercase() + first.drop(1) else first
+        return (carrySource + " " + head + t.drop(first.length)).trim()
+    }
+
     /** 最近一次切口去重怎么对上的（诊断用）：lcs / head1 / frag / dup1 / plain；没做过为 null */
     var lastSeam: String? = null
         private set
@@ -248,7 +300,7 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
     /**
      * 新的一段录音并进这一轮。需要时先把未定稿部分定稿（返回 true）。之后由调用方用 [windowAudio] 重新识别、写 [openSource]。
      */
-    fun admit(samples: FloatArray, overlap: Int = 0): Boolean {
+    fun admit(samples: FloatArray, overlap: Int = 0, cut: Boolean = false): Boolean {
         val ov = overlap.coerceIn(0, samples.size)
         val c = wouldCommit(samples.size - ov)
         if (c) commit()
@@ -261,6 +313,7 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
             // 和前面几段一起识别：重叠那截前面已经有了，去掉；紧挨着的不垫静音
             open.add(if (ov > 0) samples.copyOfRange(ov, samples.size) else samples); tightOpen.add(ov > 0)
         }
+        openCut.add(cut)
         return c
     }
 
@@ -270,7 +323,7 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
      */
     fun trimSeam(text: String): String {
         if (openHeadOverlap <= 0 || tight(from)) return text
-        val prev = committedSource.ifBlank { seamTail }
+        val prev = (if (carrySource.isEmpty()) committedSource else "$committedSource $carrySource".trim()).ifBlank { seamTail }
         if (prev.isBlank()) return text
         val (rest, how) = SeamMerge.trimHead(prev, text, openHeadOverlap.toFloat() / SAMPLE_RATE)
         lastSeam = how
@@ -279,15 +332,35 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
 
     /** 把未定稿部分定稿：原文、译文接到定稿部分后面，录音丢掉 */
     fun commit() {
-        committedPieces.addAll(openPieces.filter { it.isNotBlank() }.ifEmpty { listOfNotNull(openSource.takeIf { it.isNotBlank() }) })
+        // 最后一段是硬切的、最后一片是没说完的半句（[splitOpen] 已经把它单独拆成一片）：这半句先不定稿，留给下一段
+        val tail = openPieces.lastOrNull()?.trim().orEmpty()
+        val hold = !tight(from) && openCut.lastOrNull() == true && tail.isNotEmpty() && openPieces.size == openOuts.size &&
+            splitTail(tail).first.isEmpty() && words(tail) <= TAIL_MAX_WORDS
+        val keepPieces = if (hold) openPieces.dropLast(1) else openPieces
+        val keepOuts = if (hold) openOuts.dropLast(1) else openOuts
+        committedPieces.addAll(keepPieces.filter { it.isNotBlank() }.ifEmpty { if (hold) emptyList() else listOfNotNull(openSource.takeIf { it.isNotBlank() }) })
         while (committedPieces.size > CONTEXT_PIECES) committedPieces.removeAt(0)
         memo.clear()
-        committedParas.addAll(openParas(openPieces, openOuts))
+        if (hold) {
+            committedParas.addAll(keepPieces.zip(keepOuts) { a, b -> Para(a, b) })
+            val src = keepPieces.filter { it.isNotBlank() }.joinToString(" ")
+            if (src.isNotEmpty()) { committedSource = joinSource(committedSource, src); realStop = true }
+            committedTranslation = keepOuts.fold(committedTranslation) { acc, t -> joinTranslation(acc, t, to) }
+            carrySource = tail.trimEnd('.', ' ')
+            carryOut = openOuts.last()
+        } else {
+            committedParas.addAll(openParas(openPieces, openOuts))
+            committedSource = joinSource(committedSource, openSource)
+            realStop = false
+            committedTranslation = joinTranslation(committedTranslation, openTranslation, to)
+            carrySource = ""
+            carryOut = ""
+        }
         openPieces = emptyList()
         openOuts = emptyList()
-        committedSource = SpeechHold.join(committedSource, openSource, from)
-        committedTranslation = joinTranslation(committedTranslation, openTranslation, to)
+        cutBeforeOpen = openCut.lastOrNull() ?: false
         open.clear()
+        openCut.clear()
         tightOpen.clear()
         openHeadOverlap = 0
         openSource = ""
@@ -299,17 +372,41 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
      * 第一段、或刚定稿过时就是一整段。不改动本对象（调用方确认用上后写 [openPieces]）。
      * [pendingSegments]：还没 [admit] 进来、但正式那路会先并进来的录音段数（停顿时提前打分按并进来以后的样子切，D-020）。
      */
-    fun splitOpen(text: String, pendingSegments: Int = 0): List<String> =
-        if (openPieces.isEmpty() || open.size + pendingSegments <= 1) listOf(text.trim())
+    fun splitOpen(text: String, pendingSegments: Int = 0): List<String> {
+        val base = if (openPieces.isEmpty() || open.size + pendingSegments <= 1) listOf(text.trim())
         else splitLike(text, openPieces, from).filter { it.isNotEmpty() }.ifEmpty { listOf(text.trim()) }
+        // 最新一段是硬切的（D-033L 第 3 步）：最后一片里说完整的句子和后面没说完的半句拆开，半句单独一片（定稿时留给下一段，见 [commit]）
+        if (tight(from) || pendingSegments != 0 || openCut.lastOrNull() != true) return base
+        val (head, tail) = splitTail(base.last())
+        return if (head.isNotEmpty() && tail.isNotEmpty() && words(tail) <= TAIL_MAX_WORDS) base.dropLast(1) + head + tail else base
+    }
 
     /** 整轮重识别结果过一遍把关（见 [keepStable]）：已经显示过的几段里变差的换回旧的 */
-    fun steady(text: String): String = keepStable(text, openPieces, from)
+    fun steady(text: String): String {
+        // 第一片前面接着上一段留下的半句时，那半句不在这次重识别的录音里：比对前先去掉
+        val prev = if (carrySource.isNotEmpty() && openPieces.isNotEmpty())
+            listOf(openPieces[0].removePrefix(carrySource).trimStart()) + openPieces.drop(1) else openPieces
+        return keepStable(text, prev, from)
+    }
 
     /** 第 [i] 段要带的上文：前面最多 [CONTEXT_PIECES] 段原文（含定稿部分最后几段），各留结尾 */
     fun contextFor(pieces: List<String>, i: Int): List<String> {
         val before = committedPieces + pieces.subList(0, i)
         return before.filter { it.isNotBlank() }.takeLast(CONTEXT_PIECES).map { tail(it, from) }
+    }
+
+    /**
+     * 第 [i] 段是不是接着硬切的上一段说的（D-007E 拼接再截）：是就返回上一段原文（翻译时取它最后一句接上），否则 null。
+     * 只管未定稿部分第一段（英语等整轮窗口 10 秒、硬切 12 秒，硬切后的段总是先把前面定稿）。
+     */
+    fun seamFor(pieces: List<String>, i: Int): String? = when {
+        i != 0 || pieces.isEmpty() -> null
+        // 上一段的半句已经接在这一片前面了（D-033L 第 3 步），不用再拼
+        carrySource.isNotEmpty() -> null
+        cutBeforeOpen -> committedPieces.lastOrNull()?.takeIf { it.isNotBlank() }
+        // 这一轮紧接着上一个气泡的必切点（D-033L 切口重叠），上一个气泡最后一句就是被切开的前半截
+        tailCut && committedPieces.isEmpty() -> seamTail.takeIf { it.isNotBlank() }
+        else -> null
     }
 
     private fun key(piece: String, ctx: List<String>) = ctx.joinToString("\u0001") + "\u0002" + piece
@@ -349,7 +446,7 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
     fun paras(pieces: List<String> = openPieces, outs: List<String> = openOuts): List<Para> = committedParas + openParas(pieces, outs)
 
     /** 整句原文：定稿 + 未定稿 */
-    fun source(open: String = openSource): String = SpeechHold.join(committedSource, open, from)
+    fun source(open: String = openSource): String = joinSource(committedSource, open)
 
     /** 整句译文：定稿 + 未定稿（[open] 是未定稿部分当前的译文，翻译中途是半截） */
     fun translation(open: String = openTranslation): String = joinTranslation(committedTranslation, open, to)

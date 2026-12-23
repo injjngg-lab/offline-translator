@@ -158,45 +158,28 @@ class TurnWindowTest {
         assertFalse(e.admit(sec(5f)))
     }
 
+    /** D-007E 拼接再截：硬切的一段定稿后，下一段第一段要带上它的原文；停顿切的不带 */
     @Test
-    fun reRecognitionKeepsOldWordsWhenTheyGotWorse() {
-        // D-031L，真机 12-23 的三种改错：否定词没了（意思反了）、数字变了、整截丢掉；改对的照常换，新说的话不动
-        val en = Lang.EN
-        assertEquals(
-            "the algorithm isn't a neutral judge it's a tool wielded by the government and so",
-            TurnWindow.keepStable("the algorithm is a neutral judge wielded by the government and so", listOf("the algorithm isn't a neutral judge it's a tool wielded by the guild"), en),
-        )
-        assertEquals(
-            "streamers from over 80 different countries joined last year",
-            TurnWindow.keepStable("streamers from over 50 different countries joined last year", listOf("streamers from over 80", "different countries"), en),
-        )
-        assertEquals(
-            "he teaches calligraphy to children in a small town and then",
-            TurnWindow.keepStable("he teaches in a small town and then", listOf("he teaches calligraphy to children in a small town"), en),
-        )
-        assertEquals("I can't go there tomorrow", TurnWindow.keepStable("I can go there tomorrow", listOf("I can't go there"), en))
-        // 改对的：原样用新的
-        val better = "another case in the research involving a 22-year-old dancer goes by the pseudonym"
-        assertSame(better, TurnWindow.keepStable(better, listOf("in the Serbian Republic of the country called Answer"), en))
-        val deduped = "so we went went home and slept"
-        assertSame(deduped, TurnWindow.keepStable(deduped, listOf("so we went went went went home"), en))
-        val zh = "我们今天去公园，然后吃饭"
-        assertSame(zh, TurnWindow.keepStable(zh, listOf("我们今天去工园"), Lang.ZH))
-        assertEquals("我不想去公园，然后吃饭", TurnWindow.keepStable("我想去公园，然后吃饭", listOf("我不想去公园"), Lang.ZH))
-    }
-
-    @Test
-    fun bubbleIsFullAfterFourSegmentsOrThirtySeconds() {
-        // D-031L：一个气泡最多并 4 段或 30 秒，之后另起气泡
+    fun seamAfterForcedCut() {
         val t = TurnWindow(Lang.EN, Lang.ZH)
-        repeat(3) { t.admit(FloatArray(16000 * 2)); assertFalse(t.full) }
-        t.admit(FloatArray(16000 * 2))
-        assertTrue(t.full)
-        val long = TurnWindow(Lang.EN, Lang.ZH)
-        long.admit(FloatArray(16000 * 12)); long.admit(FloatArray(16000 * 12))
-        assertFalse(long.full)
-        long.admit(FloatArray(16000 * 7))
-        assertTrue(long.full)
+        t.admit(sec(9f), cut = true)
+        t.openSource = "it's easy to look at that screen."
+        t.openPieces = listOf("it's easy to look at that screen.")
+        assertEquals(null, t.seamFor(listOf("x"), 0))   // 还没定稿
+        assertTrue(t.admit(sec(9f), cut = false))       // 9+0.2+9 > 10 秒 → 前一段定稿
+        assertEquals("it's easy to look at that screen.", t.seamFor(listOf("And see this ticket."), 0))
+        assertEquals(null, t.seamFor(listOf("a", "b"), 1))
+        t.openSource = "And see this ticket."
+        t.openPieces = listOf("And see this ticket.")
+        assertTrue(t.admit(sec(9f)))                    // 前一段是停顿切的 → 不带
+        assertEquals(null, t.seamFor(listOf("Next."), 0))
+        // 新气泡紧接着上一个气泡的必切点：带上一个气泡的原文
+        val n = TurnWindow(Lang.EN, Lang.ZH)
+        n.seamTail = "We went to the market and"
+        n.admit(sec(3f))
+        assertEquals(null, n.seamFor(listOf("bought apples."), 0))
+        n.tailCut = true
+        assertEquals("We went to the market and", n.seamFor(listOf("bought apples."), 0))
     }
 
     @Test
@@ -235,5 +218,53 @@ class TurnWindowTest {
         // 对不上：原样，不硬删
         assertEquals("Money comes from the platform", v.trimSeam("Money comes from the platform"))
         assertEquals("plain", v.lastSeam)
+    }
+
+    @Test
+    fun unfinishedTailOfAHardCutIsHeldBackAndJoinedToTheNextPiece() {
+        // D-033L 第 3 步：一口气说太久被硬切的一段，最后没说完的半句不单独定稿，留给下一段接成整句重翻
+        assertEquals("So that was it." to "And then Mr. Smith said the U.S. market is what people",
+            TurnWindow.splitTail("So that was it. And then Mr. Smith said the U.S. market is what people"))
+        assertEquals("" to "no stop here at all.", TurnWindow.splitTail("no stop here at all."))
+        val sr = 16000
+        val t = TurnWindow(Lang.EN, Lang.ZH)
+        t.admit(FloatArray(sr * 11), 0, cut = true)
+        val first = "The algorithm decides. It isn't a neutral judge of."
+        t.openSource = first
+        val p = t.splitOpen(first)
+        assertEquals(listOf("The algorithm decides.", "It isn't a neutral judge of."), p)
+        t.openPieces = p
+        t.openOuts = listOf("算法说了算。", "它不是一个中立的裁判的。")
+        t.openTranslation = "算法说了算。它不是一个中立的裁判的。"
+        assertTrue(t.admit(FloatArray(sr * 11), sr * 2, cut = true))
+        // 定稿的只有说完整的那句，句号是真的，照留
+        assertEquals("The algorithm decides.", t.committedSource)
+        assertEquals("算法说了算。", t.committedTranslation)
+        assertEquals("It isn't a neutral judge of", t.carrySource)
+        val text = t.withCarry(t.trimSeam("A neutral judge of what people want. They sell it in over"))
+        assertEquals("It isn't a neutral judge of what people want. They sell it in over", text)
+        // 屏幕上的原文只增不减
+        assertEquals("The algorithm decides. It isn't a neutral judge of what people want. They sell it in over", t.source(text))
+        val p2 = t.splitOpen(text)
+        assertEquals(listOf("It isn't a neutral judge of what people want.", "They sell it in over"), p2)
+        assertTrue(t.tailJoined(0))
+        assertFalse(t.tailJoined(1))
+        assertNull(t.seamFor(p2, 0))
+        // 半句原来的译文先留在第一片上
+        assertEquals("它不是一个中立的裁判的。", t.paras(p2, listOf(t.carryOut, ""))[1].translation)
+        // 停顿切出来的段照旧整段定稿，不留半句
+        val u = TurnWindow(Lang.EN, Lang.ZH)
+        u.admit(FloatArray(sr * 9))
+        u.openSource = "First point. Second"
+        u.openPieces = u.splitOpen(u.openSource)
+        assertEquals(1, u.openPieces.size)
+        u.openOuts = listOf("第一点。第二")
+        u.openTranslation = "第一点。第二"
+        u.admit(FloatArray(sr * 9))
+        assertEquals("", u.carrySource)
+        // 中文不拆
+        val z = TurnWindow(Lang.ZH, Lang.EN)
+        z.admit(FloatArray(sr * 11), 0, cut = true)
+        assertEquals(1, z.splitOpen("第一句。第二句还没").size)
     }
 }

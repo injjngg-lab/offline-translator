@@ -257,6 +257,9 @@ class ConversationController(context: Context, val settings: Settings, val model
         /** 开头有多少采样是上一段已经交过的（D-033L 切口重叠，见 AudioCapture.segmentOverlap） */
         val overlap: Int = 0,
     ) {
+        /** 一口气说太久被硬切的（不是停顿切的，切口多在句中；D-008E 拼接再截）。收音记了切段原因（"force"）就按它认，没记时退回“停顿 0 秒” */
+        val forcedCut: Boolean get() = !byStop && more.isEmpty() &&
+            (cuts.lastOrNull()?.get("cut")?.let { it == "force" } ?: (pause == 0f))
         /** 去掉开头重叠那截的同一段（按字写的语言不做文字去重，直接不要重叠） */
         fun stripped() = Segment(id, side, samples.copyOfRange(overlap.coerceIn(0, samples.size), samples.size), more, duringTts, byStop, stopTailMs,
             queuedAt, parts, pause, epoch, cuts, 0)
@@ -2130,21 +2133,23 @@ class ConversationController(context: Context, val settings: Settings, val model
             val keepChunks: List<String>
             if (merged != null) {
                 turn = merged.turn
-                val committedNow = synchronized(holdLock) { turn.admit(samples, ov) }
+                val committedNow = synchronized(holdLock) { turn.admit(samples, ov, cut = seg.forcedCut) }
                 keepChunks = if (committedNow) merged.committed + merged.openChunks else merged.committed
             } else {
                 turn = TurnWindow(from, to)
                 // 紧接着上一个气泡的必切点：上一个气泡的原文留给切口去重用
-                if (ov > 0) lastSource?.takeIf { it.first == side }?.let { turn.seamTail = it.second }
-                if (seg.more.isEmpty()) synchronized(holdLock) { turn.admit(samples, ov) }
+                if (ov > 0) lastSource?.takeIf { it.first == side }?.let { turn.seamTail = it.second; turn.tailCut = true }
+                if (seg.more.isEmpty()) synchronized(holdLock) { turn.admit(samples, ov, cut = seg.forcedCut) }
                 keepChunks = emptyList()
             }
             // 切口重叠（D-033L）：这段开头带着切口前的录音，识别出来的重复词按前面已显示的原文去掉
-            val text = synchronized(holdLock) { turn.trimSeam(heard) }   // 要翻译的：未定稿部分
+            val deduped = synchronized(holdLock) { turn.trimSeam(heard) }
+            // 上一段硬切留下的半句接在前面（D-033L 第 3 步），和这一段开头当同一片翻
+            val text = synchronized(holdLock) { turn.withCarry(deduped) }   // 要翻译的：未定稿部分
             turn.openSource = text
             if (turn.openHeadOverlap > 0) runCatching {
                 com.offlinetranslator.app.diag.DiagJournal.record("seam", mapOf("msg" to (merged?.id ?: seg.id), "overlapSec" to turn.openHeadOverlap / 16000.0,
-                    "how" to turn.lastSeam, "droppedChars" to heard.length - text.length))
+                    "how" to turn.lastSeam, "droppedChars" to heard.length - deduped.length))
             }
             val id = merged?.id ?: seg.id
             val shownSource = turn.source(text)     // 屏幕上的：整轮原文
@@ -2164,7 +2169,9 @@ class ConversationController(context: Context, val settings: Settings, val model
                 if (!onlineActive()) {
                     val old = turn.openOuts
                     live = MutableList(pieces.size) { i ->
-                        if (i == pieces.lastIndex) drafted else if (pieces.size == old.size + 1) old[i] else ""
+                        val own = if (i == pieces.lastIndex) drafted else if (pieces.size == old.size + 1) old[i] else ""
+                        // 第一片接着上一段留下的半句：半句原来的译文先留着，整句翻好再换
+                        if (turn.tailJoined(i) && turn.carryOut.isNotEmpty()) TurnWindow.joinTranslation(turn.carryOut, own, to) else own
                     }
                 }
                 processingId = id
@@ -2236,7 +2243,10 @@ class ConversationController(context: Context, val settings: Settings, val model
                 val tAsk = System.nanoTime()
                 mtLock.withLock {
                     waits.lock = System.nanoTime() - tAsk
-                    translatePieces(turn, pieces, from, to, cb, waits, onPiece)
+                    translatePieces(turn, pieces, from, to, cb, waits, onPiece).also {
+                        // D-007E：硬切的一段，趁下一段还在说先把最后一句单独翻好（下一段拼接再截用）
+                        if (seg.forcedCut) runCatching { offline.prepareSeam(pieces.lastOrNull(), from, to) }
+                    }
                 }
             }
             // 联网翻译把已定稿部分当作上一句对话带上
@@ -2476,7 +2486,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             val tp = System.nanoTime()
             val t = hit ?: run {
                 val hist = if (ctx.size >= TurnWindow.CONTEXT_PIECES) emptyList() else history()
-                offline.translateStreaming(piece, from, to, hist, lead = ctx.joinToString("\n").ifEmpty { null }) { p ->
+                offline.translateStreaming(piece, from, to, hist, lead = ctx.joinToString("\n").ifEmpty { null }, seam = turn.seamFor(pieces, i)) { p ->
                     onPiece(i, p, false)
                     onPartial(joined(outs + p))
                 }.also {

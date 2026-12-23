@@ -119,14 +119,13 @@
 # mt_groups=clean,phone noisy
 # mt_tiers=standard
 # asr_override=lo:fastconf-lao
-# （d016l-lo-fc 已触发：云端运行 51284827822）
-# d016l-zh-ens3（12-23）：普通话标准档互相裁判按定下来的做法复跑——“三份里取居中”规则、门槛 25 dB（明显吵才用），看翻译分/进成人/外溢
-langs=zh
-label=d016l-zh-ens3
-shards=8
-limit_real=300
-comet=true
-conds=clean,phone,noisy,close,whisper,scene_near,scene_far
-mt_groups=clean,phone noisy,close whisper scene_near,scene_far
-mt_tiers=standard
-ensemble=zh:standard=voxnexus-zh|sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09@25
+# （d016l-lo-fc 已触发）
+# d009e-raw（12-23，英语线）：第四步定门槛——每段记放大前人声频段信噪比（AudioCapture.segmentSnrRaw）和放大倍数（含 PR 133 新上限 32 倍），
+# 两个模型都识别，离线扫“放大前信噪比 ≥ 门槛且放大 < 倍数用快模型”（quiet_sweep.py --raw-th --gain）。不算 COMET，只看识别
+langs=en
+label=d009e-raw
+shards=12
+limit_real=600
+comet=false
+conds=clean,phone,noisy,scene_near,scene_far
+quiet_sweep=1

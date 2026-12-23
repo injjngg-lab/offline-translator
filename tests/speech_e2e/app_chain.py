@@ -534,6 +534,8 @@ class AutoGain:
     def __init__(self):
         self.rms, self.gain, self.quiet, self.base = [], 1.0, 0, 1.0
         self.z1, self.z2 = np.zeros(2), np.zeros(2)
+        # AutoGain.snrDb（D-032L）：放大前、人声频段里最近 8 秒“说话那么响”的窗比最轻的窗高多少 dB；攒不够 1 秒时 None
+        self.snr_db = None
 
     def push(self, x):
         """处理一窗，返回放大后的这一窗（没放大时返回 x 本身）"""
@@ -553,6 +555,7 @@ class AutoGain:
         if len(self.rms) >= self.MIN_WINDOWS and top > 0:
             want = max(min(self.TARGET / top, self.MAX, self.NOISE_CEIL / max(low, 1e-7)), 1.0)
             self.quiet = self.quiet + 1 if r < low * self.GATE else 0
+            self.snr_db = float(20 * np.log10(top / low)) if low > 0 else None
         self.base = min(want, self.base * self.RISE) if want >= self.base else want
         g = 1.0 if self.quiet > self.HANG else self.base
         limited = full * g > self.LIMIT
@@ -624,6 +627,23 @@ def auto_gain(x, boosts=None):
                 out = np.array(x, dtype=np.float32)
             out[i:i + 512] = y
     return x if out is None else out
+
+
+def gain_at(x, ends):
+    """AudioCapture.segmentSnrRaw / inputBoost 在每段交出那一刻的值（D-009E 选模型用）：整段录音按收音方式先滤最低频、
+    逐窗过 AutoGain，取 ends（vad_segments 记下的每段交出时刻，采样点）那一窗结束时的 (snr_db, 记着的倍数)。"""
+    if LOW_CUT:
+        x = low_cut(x)
+    ag, snr, boost = AutoGain(), [], []
+    for i in range(0, len(x) - 511, 512):
+        ag.push(x[i:i + 512])
+        snr.append(ag.snr_db)
+        boost.append(ag.base)
+    out = []
+    for e in ends:
+        k = min(int(e) // 512, len(snr)) - 1
+        out.append((None, 1.0) if k < 0 else (None if snr[k] is None else round(snr[k], 2), round(boost[k], 2)))
+    return out
 
 
 LONG_TURN_CUT = True          # AudioCapture.LONG_TURN_CUT（D-007H 长段先切）
