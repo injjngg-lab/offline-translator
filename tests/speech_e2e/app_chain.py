@@ -145,6 +145,57 @@ for _kv in filter(None, os.environ.get("E2E_QUIET", "").split(",")):
     _t, _m = _m.split("=", 1)
     _p, _db = (_m.split("@", 1) + [str(QUIET_SNR_DB)])[:2]
     QUIET_TIER[(_l, _t)] = (_p, float(_db))
+# D-016L：很吵时“几个快模型互相裁判”（用户 12-23：快速档不许慢三倍；推不动先查资料）。
+# ENSEMBLE[(语言, 档位)] = (第二个模型, 裁判模型, 门槛 dB)：这一段估出的信噪比低于门槛（或估不出）时，主模型和第二个模型各识别一遍，
+# 谁的文字离裁判模型的结果近用谁，一样近用主模型。识别候选实测每条件 2000 句（去方言）：SenseVoice 13.4/33.0/47.3 →
+# VoxNexus 中文 + SenseVoice 2025 裁判 13.1/29.9/44.6、Paraformer 裁判 12.9/30.4/44.7（Qwen3 11.3/27.6/43.0）。
+# 实验开关 E2E_ENSEMBLE="zh:standard=voxnexus-zh|<裁判包>@25"；App 还没接（整链路过关后再接）。
+M_SV2025 = "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09"
+M_PARAFORMER_ZH = "sherpa-onnx-paraformer-zh-int8-2025-10-07"
+ENSEMBLE = {}
+for _kv in filter(None, os.environ.get("E2E_ENSEMBLE", "").split(",")):
+    _l, _m = _kv.split(":", 1)
+    _t, _m = _m.split("=", 1)
+    _m, _db = (_m.split("@", 1) + ["25"])[:2]
+    _alt, _judge = _m.split("|", 1)
+    ENSEMBLE[(_l, _t)] = (_alt, _judge, float(_db))
+
+
+def ens_norm(text):
+    """互相裁判比较用：只留字母、数字（去标点空格、全角转半角、转小写）"""
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFKC", text or "").lower() if unicodedata.category(c)[0] in "LN")
+
+
+def _edit(a, b):
+    prev = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        cur = [i]
+        for j, y in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[-1] + 1, prev[j - 1] + (x != y)))
+        prev = cur
+    return prev[-1]
+
+
+def ensemble_pick(main, alt, judge):
+    """主模型 / 第二个模型的文字里选离裁判近的：返回 0（主）或 1（第二个）。空的不选；一样近用主模型"""
+    m, a, j = ens_norm(main), ens_norm(alt), ens_norm(judge)
+    if not a:
+        return 0
+    if not m:
+        return 1 if j else 0   # 主模型没出字、裁判出了字才信第二个
+    return 1 if _edit(a, j) < _edit(m, j) else 0
+
+
+def ensemble_for(lang, x, tier="standard"):
+    """这一段该不该走互相裁判：有配置且估出的信噪比低于门槛（或估不出）时返回 (第二个模型, 裁判模型)，否则 None"""
+    e = ENSEMBLE.get((lang, tier))
+    if e is None:
+        return None
+    snr = estimate_snr(x)
+    return (e[0], e[1]) if snr is None or snr < e[2] else None
+
+
 SENSEVOICE_LANGS = {"zh", "en", "ja", "ko"}
 WHISPER_LID_LANGS = {"lo", "hi", "ms", "ar"}
 WHISPER_ASSIST_LANGS = {"vi", "th"}   # SenseVoice 不认识、常被它标成粤语/中文的语言：说是中文时用 Whisper 复核
@@ -160,6 +211,9 @@ def models_needed(lang, tiers=("standard", "high"), auto=True):
     for (l, t), (p, _) in QUIET_TIER.items():
         if l == lang and t in tiers:
             s.add(p)
+    for (l, t), (alt, judge, _) in ENSEMBLE.items():
+        if l == lang and t in tiers:
+            s.update((alt, judge))
     if auto:
         partner = "en" if lang == "zh" else "zh"
         if lang in WHISPER_LID_LANGS:
@@ -187,7 +241,9 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None):
     import sherpa_onnx as so
     name = d.name
     tok = _f(d, "tokens.txt", required=False)
-    if name == M_SENSEVOICE or name.startswith("sv-"):   # sv-*：自己微调的 SenseVoice（W5），加载方式同原版
+    if name == M_PARAFORMER_ZH:
+        return so.OfflineRecognizer.from_paraformer(paraformer=_f(d, "model*.onnx"), tokens=tok, num_threads=threads)
+    if name in (M_SENSEVOICE, M_SV2025) or name.startswith("sv-"):   # sv-*：自己微调的 SenseVoice（W5），加载方式同原版
         return so.OfflineRecognizer.from_sense_voice(model=_f(d, "model*.onnx"), tokens=tok, language="auto",
                                                      use_itn=True, num_threads=threads)
     if name == "pk-unified-hw-en":
