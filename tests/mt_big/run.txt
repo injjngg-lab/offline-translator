@@ -10,11 +10,13 @@
 # r5：r4 五模型固定子集后的全量复核（第一批，按语言顺序英/越/泰/老挝）：MiLMMT 普通字幕句 X→中 chrF 比 1.8B、7B 都高 1–5，
 #     老挝↔中 MiLMMT/7B 分成人普通各有胜负 → MiLMMT 全量；1.8B 只补标准档现用它的 th-zh、zh-vi 普通。7B 全量另排 r6（太慢，别和其他线程抢云端）。
 # d006e（12-23，英语线）：用户同意“英中互译快速档普通句子默认小模型”→ 全量比混元 1.8B 和原版快模型在英↔中普通句（原创 200 + 字幕 5000）上的合格率/chrF/COMET。
-models=hy18 vnxbase
+# d006e 第二版：加 vnxlex（原版快模型 + 专名词表：英→中专名换占位符、中→英换英文标准译法）和名字测试集 gen/*/normal-names（中→英 757、英→中 745）。
+models=hy18 vnxbase vnxlex
 subset=full
 shards=16
 shards7=6
+shards_vnx=6
 dirs=
 pick=zh-en:normal,en-zh:normal
 comet=1
-tag=d006e-zhen
+tag=d006e-names
