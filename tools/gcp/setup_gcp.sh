@@ -2,8 +2,8 @@
 # 一次性在谷歌云 Cloud Shell 里运行：建 GitHub→谷歌云 免密钥登录通道 + 花费断路器。
 # 用法：bash setup_gcp.sh <项目ID> <结算账号ID> <允许的总花费上限，账户币种> [仓库 owner/name]
 # 只做三件事：
-#  1) 服务账号 gh-vm：只有“开/删虚拟机”权限（compute.instanceAdmin.v1），不生成任何密钥文件；
-#  2) 工作负载身份池 github：只认指定仓库发出的 GitHub OIDC 令牌，才能扮演 gh-vm；
+#  1) 服务账号 gh-test-vm：只有“开/删虚拟机”权限（compute.instanceAdmin.v1），不生成任何密钥文件；
+#  2) 工作负载身份池 github：只认指定仓库发出的 GitHub OIDC 令牌，才能扮演 gh-test-vm；
 #  3) 预算 gh-tests（不扣赠金、按原价算）→ 发到 Pub/Sub → 函数 gh-killswitch：
 #     花费 ≥ 上限的 95% 时删掉项目里所有虚拟机和磁盘，并在项目元数据写 gh-spend-ok=0（工作流见到就不再开机）。
 set -euo pipefail
@@ -13,8 +13,8 @@ gcloud services enable iam.googleapis.com iamcredentials.googleapis.com sts.goog
   billingbudgets.googleapis.com pubsub.googleapis.com cloudfunctions.googleapis.com cloudbuild.googleapis.com \
   run.googleapis.com artifactregistry.googleapis.com eventarc.googleapis.com cloudresourcemanager.googleapis.com
 N=$(gcloud projects describe "$P" --format='value(projectNumber)')
-SA=gh-vm@$P.iam.gserviceaccount.com
-gcloud iam service-accounts describe "$SA" >/dev/null 2>&1 || gcloud iam service-accounts create gh-vm --display-name="GitHub 测试临时机器"
+SA=gh-test-vm@$P.iam.gserviceaccount.com
+gcloud iam service-accounts describe "$SA" >/dev/null 2>&1 || gcloud iam service-accounts create gh-test-vm --display-name="GitHub 测试临时机器"
 gcloud projects add-iam-policy-binding "$P" --member="serviceAccount:$SA" --role=roles/compute.instanceAdmin.v1 --condition=None >/dev/null
 gcloud iam workload-identity-pools describe github --location=global >/dev/null 2>&1 || \
   gcloud iam workload-identity-pools create github --location=global --display-name="GitHub Actions"
