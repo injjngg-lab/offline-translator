@@ -167,7 +167,7 @@
  "模型许可 Moonshine Community License（非英语模型，商用需另行授权）": "モデルライセンス Moonshine Community License（英語以外のモデル、商用利用には別途許諾が必要）",
  "语音识别：印地语 / 马来语（Meta Omnilingual 300M）": "音声認識：ヒンディー語／マレー語（Meta Omnilingual 300M）",
  "语音识别：印地语 / 马来语 · 高质量（Meta Omnilingual 1B）": "音声認識：ヒンディー語／マレー語・高品質（Meta Omnilingual 1B）",
- "语音识别：阿拉伯语（Cohere Transcribe 2.0）": "音声認識：アラビア語（Cohere Transcribe 2.0）",
+ "语音识别：英语 / 韩语 · 吵时和高质量档（Cohere Transcribe 2.0）": "音声認識：英語 / 韓国語 · 騒がしい場所と高品質モード（Cohere Transcribe 2.0）",
  "模型许可 Apache-2.0（CohereLabs/cohere-transcribe-2.0，sherpa 格式由 sakurasui 转换）": "モデルライセンス Apache-2.0（CohereLabs/cohere-transcribe-2.0、sherpa 形式への変換は sakurasui）",
  "语音识别：老挝语安静时用（Omni 300M 老挝微调）": "音声認識：ラオ語・静かな環境用（Omni 300M ラオ語ファインチューニング）",
  "模型许可 AIDCTECH（作者自定），仅记录": "モデルライセンス AIDCTECH（作成者独自）。記録のみ",
