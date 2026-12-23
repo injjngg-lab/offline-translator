@@ -7,6 +7,22 @@
 
 ```
 
+## D-003G 2026-12-23 · 诊断记录补全：连续原始录音、每秒收音时间线、每段切段原因和放大倍数（新增一键上传诊断数据 / claude/project-thread-tzso9y）
+- 对应要求：R71 第三批。来源：“全面分析真机诊断数据找问题”线程分析 340c67d 真机诊断包，靠反推才看出漏听（漏听那几秒没有录音、gain 记的是写日志那刻的倍数、硬切的段 pause 仍写 0.44、snr 在放大后算、logcat 83% 是录屏编码器、录屏只留 3 分钟）；用户 12-23 同意该方案（原话“同意”），并说“实在不行，你就自己写算法或者什么的，解决”。
+- 交付物：
+  - audio/CaptureDiag.kt（AudioCapture 里只加单行只读钩子）：每秒一行 vad（放大前音量平均/最响、放大倍数最小/最大、正式那路和提前那路判为在说的比例、朗读暂停）；每切一段一行 cut（原因 pause/hard/long/force/rest/stop，预留 energy/smart；收音时钟起止 segStartMs/segEndMs；这段实际倍数 gainMin/Med/Max；放大前 rawRmsDb），同一份进 turn 行 cuts。切段原因取值和长段线对齐过。
+  - diag/RawAudio.kt：连续原始录音（放大前）16 kHz 单声道 AAC 24 kbps，每次开麦一个文件、满 60 秒换，只留最近约 10 分钟，跟“附带最近录音”开关；诊断包 raw/*.m4a。
+  - turn 行加：asrModel、draftAsrModel、asrScope（segment/window）+ windowSec、pieces（每小段字数/模型/毫秒/是否沿用）、mtWaitMs、draftMtFirstMs（开口到译文草稿首次上屏）、bubbleChars/bubbleSegs；旧 gain 改名 gainNow、snr 改名 snrAfterGain（说清楚是什么）。
+  - 新行：draft（每次草稿上屏：识别/翻译各多少毫秒、原文译文长度）、settings（换语言/对调/换档）、loaded（识别模型加载耗时）、mic（开关麦）。
+  - logcat 去掉编码器刷屏行、取最后 20000 行；录屏留 20 段（约 10 分钟）；记录上限 3000 → 12000 行。
+  - tests/tools/diag_report.py：切段原因分布、段间空白表（≥1.5 秒，空白里放大前音量/响的秒数/检测/倍数/朗读暂停）、漏听疑点、每 5 秒时间线 + timeline.tsv 每秒明细、连续录音清单、每句话的段信息和翻译小段。
+- 没做的（理由）：这一段自己的识别文字和整窗重识别文字分开——要多识别一次，拖慢准确版，只记 asrScope/windowSec；说话检测概率——sherpa 的 Kotlin 接口不给概率，用每秒判为在说的比例代替；ui/sys 行（帧耗时、原生内存）下一批。
+- 通过条件（门槛来自方案）：DiagCaptureDeviceTest 回放“说话→8 秒空白→说话”，时间线直接看出空白期间每秒放大前音量（< −45 dB）、倍数、检测（< 0.2）；至少两段且有原因、倍数；turn 行带 cuts 和 asrModel；连续录音时长和回放对得上。单元测试：CaptureDiag 段统计、RawAudio 只留 10 分钟、编码器日志过滤。不影响时间线测试和流畅度。
+- 必须过的门禁：G-unit、G-device、G-perf、G-apk。
+- 证据：（CI 后补）
+- 待真机确认：下次上传诊断后报告里有“段间空白/漏听疑点/时间线”，raw/ 里能听到整段原声；手机不明显发热。
+- 速度（R29）：收音线程每窗只多算一次均方根、拷一份采样；压缩在单独线程；不在识别/翻译路径上。
+
 ## D-002G 2026-12-23 · 诊断包加对话页录屏（只录本 App 对话页，最近约 3 分钟）（新增一键上传诊断数据 / claude/project-thread-tzso9y）
 - 对应要求：R71 第二批（用户原话：“诊断数据有需要可以全，例如画面，录屏之类的”“不能要我的个人信息，敏感信息”）
 - 交付物：diag/ScreenRecorder.kt——PixelCopy 截本 App 窗口（缩到宽 540）→ MediaCodec H.264 → 每 30 秒一个 mp4，只留 6 段；说话/处理/朗读时每秒 12 帧，闲着每秒 1 帧，界面没重画就跳过（静止时每 5 秒补一帧保持时间轴）；只在对话页、App 在前台时录。设置→问题反馈新增“附带对话页录屏”（默认开，关掉即停并删已录）。诊断包加 screen/*.mp4，报告列出每段开始时间对照每句话。

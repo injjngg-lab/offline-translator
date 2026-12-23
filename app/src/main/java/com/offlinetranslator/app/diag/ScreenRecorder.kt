@@ -22,7 +22,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * - 只用 PixelCopy 截本 App 自己的窗口（不用系统录屏 MediaProjection）：录不到别的软件、状态栏、通知、输入法、系统弹窗，也不用每次弹授权；
  * - 只在对话页录（离开对话页、切到后台就停），设置页（会填密钥的地方）不录；
  * - 画面缩到宽 [WIDTH] 像素直接由 PixelCopy 缩放；在说话/处理时每秒 [FPS_ACTIVE] 帧，闲着每秒 [FPS_IDLE] 帧，界面没重画就跳过这一帧；
- * - 每 [SEGMENT_SEC] 秒一个 mp4，只留最近 [KEEP_SEGMENTS] 段（约 3 分钟），在缓存目录，不会越用越大。
+ * - 每 [SEGMENT_SEC] 秒一个 mp4，只留最近 [KEEP_SEGMENTS] 段（约 10 分钟，覆盖一次会话全程），在缓存目录，不会越用越大。
  * 文件名带开始时间（毫秒），和诊断记录 journal.jsonl 的时间对得上。
  */
 object ScreenRecorder {
@@ -31,7 +31,7 @@ object ScreenRecorder {
     const val FPS_ACTIVE = 12
     const val FPS_IDLE = 1
     const val SEGMENT_SEC = 30
-    const val KEEP_SEGMENTS = 6
+    const val KEEP_SEGMENTS = 20
     const val BITRATE = 700_000
 
     @Volatile private var session: Session? = null

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """把解开的诊断包整理成一页报告（R71，D-001G）：设备与版本、闪退、每句话（方向/听到的/原文/译文/耗时/模型）、
 各方向识别与翻译耗时中位数和慢的那 10%、出错、联网失败、模型切换。
+R71 第三批（D-003G）：收音时间线（每秒放大前音量/放大倍数/说话检测）、切段原因分布、段间空白表、漏听疑点、
+连续原始录音清单；每秒明细另写 timeline.tsv（在解开的目录里）。
 
 用法：python3 tests/tools/diag_report.py 解开的目录 [> report.md]
 """
@@ -9,7 +11,7 @@ import os
 import statistics
 import sys
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 
 def pct(xs, q):
@@ -35,6 +37,109 @@ def load_journal(d):
                 except ValueError:
                     pass
     return out
+
+
+CUT_NAMES = {"pause": "停顿切", "hard": "25 秒硬切", "long": "长段先切", "force": "连着说太久先切", "rest": "先切后剩下的",
+             "stop": "停止收音/松手", "energy": "音量兜底开段", "smart": "打分选切点"}
+
+
+def capture_sections(d, j):
+    """收音诊断几节（没有 vad/cut 行的旧包返回空）"""
+    vads = [e for e in j if e.get("kind") == "vad"]
+    cuts = [e for e in j if e.get("kind") == "cut"]
+    mics = [e for e in j if e.get("kind") == "mic"]
+    if not vads and not cuts:
+        return []
+    L = []
+    sessions = defaultdict(lambda: {"vad": [], "cut": [], "end": None})
+    for e in vads:
+        sessions[e.get("micWall")]["vad"].append(e)
+    for e in cuts:
+        sessions[e.get("micWall")]["cut"].append(e)
+    for e in mics:
+        if not e.get("on"):
+            sessions[e.get("micWall")]["end"] = e.get("micMs")
+    cnt = Counter(e.get("cut") for e in cuts)
+    L.append("## 切段原因分布\n")
+    L.append("、".join(f"{CUT_NAMES.get(k, k)} {v}" for k, v in cnt.most_common()) + "\n")
+    rows = []
+    gaps_out = []
+    suspects = []
+    for wall, ss in sorted(sessions.items(), key=lambda kv: kv[0] or 0):
+        vv = sorted(ss["vad"], key=lambda e: e.get("micMs", 0))
+        cc = sorted(ss["cut"], key=lambda e: e.get("segStartMs", 0))
+        floor = pct([e.get("rawDb", -120) for e in vv if not e.get("paused")], 0.1) if vv else None
+        for e in vv:
+            rows.append((wall, e.get("micMs", 0), e.get("rawDb"), e.get("rawMaxDb"), e.get("gainMin"), e.get("gainMax"),
+                         e.get("speech"), e.get("early"), e.get("paused")))
+        # 段间空白：上一段结束到下一段开始（开麦到第一段、最后一段到关麦也算）
+        bounds = [(0, 0)] + [(c.get("segStartMs", 0), c.get("segEndMs", 0)) for c in cc]
+        end = ss["end"] if ss["end"] is not None else (vv[-1].get("micMs", 0) + 1000 if vv else 0)
+        bounds.append((end, end))
+        prev_end = 0
+        for (s0, e0) in bounds[1:]:
+            gap = s0 - prev_end
+            if gap >= 1500:
+                inside = [e for e in vv if prev_end <= e.get("micMs", 0) < s0]
+                act = [e for e in inside if not e.get("paused")]
+                loud = [e for e in act if floor is not None and e.get("rawDb", -120) >= floor + 10]
+                sp = max([e.get("speech") or 0 for e in act], default=0)
+                ea = max([e.get("early") or 0 for e in act], default=0)
+                g = [e.get("gainMin") for e in act if e.get("gainMin") is not None] + [e.get("gainMax") for e in act if e.get("gainMax") is not None]
+                row = (fmt_t(wall) if wall else "?", prev_end / 1000, s0 / 1000, gap / 1000,
+                       max([e.get("rawMaxDb", -120) for e in act], default=None), len(loud), sp, ea,
+                       f"{min(g):g}–{max(g):g}" if g else "—", sum(1 for e in inside if e.get("paused")))
+                gaps_out.append(row)
+                if len(loud) >= 2 and not (sp == 0 and ea == 0 and len(loud) < 3):
+                    suspects.append(row)
+            prev_end = max(prev_end, e0)
+    if gaps_out:
+        L.append("## 段间空白（≥1.5 秒）\n")
+        L.append("比底噪响 10 dB 以上的秒数多、而说话检测没开段的，就是可能漏听的地方；可以对照 raw/ 里同一时刻的连续录音听。\n")
+        L.append("| 开麦 | 从（秒） | 到（秒） | 空白（秒） | 最响 dB | 响的秒数 | 检测最大 | 提前那路最大 | 放大倍数 | 朗读暂停秒数 |\n|---|---|---|---|---|---|---|---|---|---|")
+        for r in gaps_out:
+            L.append("| " + " | ".join("—" if x is None else (f"{x:.1f}" if isinstance(x, float) else str(x)) for x in r) + " |")
+        L.append("")
+    L.append("## 漏听疑点\n")
+    if suspects:
+        for r in suspects:
+            L.append(f"- 开麦 {r[0]} 的第 {r[1]:.1f}–{r[2]:.1f} 秒：{r[5]} 秒比底噪响 10 dB 以上（最响 {r[4]} dB），检测最大 {r[6]}、提前那路 {r[7]}，放大 {r[8]}，没有切出段")
+    else:
+        L.append("- 没发现（空白期间没有明显比底噪响的声音）")
+    L.append("")
+    if rows:
+        tsv = os.path.join(d, "timeline.tsv")
+        with open(tsv, "w", encoding="utf-8") as f:
+            f.write("开麦时刻\t秒\t放大前dB\t放大前最响dB\t倍数最小\t倍数最大\t检测在说比例\t提前那路比例\t朗读暂停比例\n")
+            for r in rows:
+                f.write("\t".join("" if x is None else str(x) for x in (fmt_t(r[0]) if r[0] else "?", r[1] / 1000) + r[2:]) + "\n")
+        L.append("## 放大倍数与说话检测时间线（每 5 秒一行，每秒明细见 timeline.tsv）\n")
+        L.append("| 开麦 | 秒 | 放大前 dB | 最响 dB | 倍数 | 检测在说 | 提前那路 | 朗读暂停 |\n|---|---|---|---|---|---|---|---|")
+        bucket = defaultdict(list)
+        for r in rows:
+            bucket[(r[0], int(r[1] // 5000))].append(r)
+        for (wall, b), rs in sorted(bucket.items(), key=lambda kv: (kv[0][0] or 0, kv[0][1])):
+            def avg(i):
+                xs = [x[i] for x in rs if isinstance(x[i], (int, float))]
+                return f"{sum(xs) / len(xs):.2f}" if xs else "—"
+            gmin = min([x[4] for x in rs if x[4] is not None], default=None)
+            gmax = max([x[5] for x in rs if x[5] is not None], default=None)
+            mx = max([x[3] for x in rs if x[3] is not None], default=None)
+            L.append(f"| {fmt_t(wall) if wall else '?'} | {b * 5}–{b * 5 + 5} | {avg(2)} | {mx} | {gmin}–{gmax} | {avg(6)} | {avg(7)} | {avg(8)} |")
+        L.append("")
+    rd = os.path.join(d, "raw")
+    if os.path.isdir(rd):
+        fs = sorted(n for n in os.listdir(rd) if n.endswith(".m4a"))
+        if fs:
+            L.append("## 连续原始录音（放大前）\n")
+            for n in fs:
+                try:
+                    a, b = n[4:-4].split("-")[:2]
+                    L.append(f"- raw/{n}：开麦 {fmt_t(int(a))} 后第 {int(b) / 1000:.0f} 秒起")
+                except ValueError:
+                    L.append(f"- raw/{n}")
+            L.append("")
+    return L
 
 
 def report(d) -> str:
@@ -87,6 +192,13 @@ def report(d) -> str:
                 L.append(f"- 耗时：{e['timing']}")
             elif e.get("mtMs") is not None:
                 L.append(f"- 翻译 {e['mtMs']} ms（{e.get('model')}）")
+            for c in e.get("cuts") or []:
+                L.append(f"- 段：{CUT_NAMES.get(c.get('cut'), c.get('cut'))}，收音第 {c.get('segStartMs', 0) / 1000:.1f}–{c.get('segEndMs', 0) / 1000:.1f} 秒，"
+                         f"放大 {c.get('gainMin')}/{c.get('gainMed')}/{c.get('gainMax')}，放大前 {c.get('rawRmsDb')} dB")
+            if e.get("asrModel") or e.get("pieces"):
+                ps = "；".join(f"{p[0]}字 {p[1] or '沿用'} {p[2]}ms" for p in (e.get("pieces") or []) if isinstance(p, list) and len(p) >= 3)
+                L.append(f"- 识别 {e.get('asrModel')}（草稿 {e.get('draftAsrModel')}，{e.get('asrScope')} {e.get('windowSec') or ''}）；翻译小段：{ps or '—'}；"
+                         f"等翻译器 {e.get('mtWaitMs')} ms；开口到译文草稿 {e.get('draftMtFirstMs')} ms")
             if e.get("audio"):
                 L.append(f"- 录音：audio/{e['audio']}（{e.get('audioSec', 0):.1f} 秒）")
             L.append("")
@@ -102,6 +214,13 @@ def report(d) -> str:
                 except (IndexError, ValueError):
                     L.append(f"- screen/{n}")
             L.append("")
+    L.extend(capture_sections(d, j))
+    sets = [e for e in j if e.get("kind") in ("settings", "loaded")]
+    if sets:
+        L.append("## 设置改动与模型加载\n")
+        for e in sets:
+            L.append(f"- {fmt_t(e['t'])} " + (f"{e.get('key')} → {e.get('value')}" if e.get("kind") == "settings" else f"加载 {e.get('what')} {e.get('ms')} ms"))
+        L.append("")
     if fails:
         L.append("## 出错\n")
         for e in fails:

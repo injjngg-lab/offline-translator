@@ -4,6 +4,8 @@ import com.offlinetranslator.app.diag.DiagJournal
 import com.offlinetranslator.app.diag.DiagPackage
 import com.offlinetranslator.app.diag.DiagUploader
 import com.offlinetranslator.app.diag.ScreenRecorder
+import com.offlinetranslator.app.diag.RawAudio
+import com.offlinetranslator.app.audio.CaptureDiag
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -71,5 +73,41 @@ class DiagPackageTest {
         val files = (1..9).map { i -> File(dir, "screen-${1_766_000_000_000L + i * 30_000}.mp4").apply { writeText("x") } }
         assertEquals(3, ScreenRecorder.prune(dir, ScreenRecorder.KEEP_SEGMENTS))
         assertFalse(files[0].exists()); assertTrue(files[8].exists())
+    }
+
+    @Test fun rawPruneKeepsAboutTenMinutes() {
+        val dir = Files.createTempDirectory("diagraw").toFile()
+        val minute = RawAudio.BITRATE / 8 * 60   // 一分钟大约这么多字节
+        val files = (0 until 14).map { i -> File(dir, "raw-1766000000000-${i * 60_000}.m4a").apply { writeBytes(ByteArray(minute)) } }
+        assertEquals(4, RawAudio.prune(dir, RawAudio.KEEP_SEC))
+        assertFalse(files[3].exists()); assertTrue(files[4].exists()); assertTrue(files[13].exists())
+        assertEquals(1766000000000L to 120000L, RawAudio.key("raw-1766000000000-120000.m4a"))
+    }
+
+    @Test fun codecLogLinesAreFiltered() {
+        assertTrue(DiagPackage.isCodecNoise("12-23 06:17:21.714  5020  5121 D CCodecBufferChannel: [c2.android.avc.encoder#123] queue"))
+        assertTrue(DiagPackage.isCodecNoise("12-23 06:17:21.714  5020  5121 I MPEG4Writer: Received total/0-length (12/0) buffers"))
+        assertFalse(DiagPackage.isCodecNoise("12-23 06:17:21.714  5020  5121 I ConversationController: 切段"))
+        assertFalse(DiagPackage.isCodecNoise("--------- beginning of main"))
+    }
+
+    @Test fun captureDiagSegmentStats() {
+        CaptureDiag.rawEnabled = false
+        val d = CaptureDiag()
+        d.begin()
+        val loud = FloatArray(512) { 0.1f }
+        // 前 1 秒倍数 1，后 1 秒倍数 4
+        repeat(32) { d.raw(loud, 512); d.window(512, 1f, true, true) }
+        repeat(32) { d.raw(loud, 512); d.window(512, 4f, true, null) }
+        d.cut("pause", 16000, 16000)
+        val m = d.takeSeg()!!
+        assertEquals("pause", m["cut"])
+        assertEquals(1000L, m["segStartMs"]); assertEquals(2000L, m["segEndMs"])
+        assertEquals(4.0, m["gainMed"]); assertEquals(-20.0, m["rawRmsDb"])
+        assertEquals(null, d.takeSeg())   // 取一次就清掉
+        d.rebase()
+        d.cut("force", 0, 8000, mid = true)
+        assertEquals(2048L, d.takeSeg()!!["segStartMs"])   // 重置后的编号从收音时钟 64 窗 × 512 = 2.048 秒算起
+        d.end()
     }
 }
