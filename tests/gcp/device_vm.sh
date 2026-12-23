@@ -10,8 +10,8 @@ T0=$(date +%s); stamp() { echo "[$(( $(date +%s) - T0 ))s] $*"; }
 NP=$(nproc)
 stamp "机器 $NP 核；装工具"
 sudo apt-get -qq update >/dev/null
-sudo apt-get -qq install -y openjdk-17-jdk-headless unzip curl git python3 cmake ninja-build qemu-kvm libpulse0 libgl1 libnss3 libxcomposite1 libxcursor1 libxi6 libxtst6 libasound2t64 >/dev/null 2>&1 \
-  || sudo apt-get -qq install -y openjdk-17-jdk-headless unzip curl git python3 cmake ninja-build qemu-kvm libpulse0 libgl1 libnss3 >/dev/null
+sudo apt-get -qq install -y openjdk-17-jdk-headless bzip2 xz-utils zstd unzip curl git python3 cmake ninja-build qemu-kvm libpulse0 libgl1 libnss3 libxcomposite1 libxcursor1 libxi6 libxtst6 libasound2t64 >/dev/null 2>&1 \
+  || sudo apt-get -qq install -y openjdk-17-jdk-headless bzip2 xz-utils zstd unzip curl git python3 cmake ninja-build qemu-kvm libpulse0 libgl1 libnss3 >/dev/null
 sudo chmod 666 /dev/kvm || { echo "没有 /dev/kvm（嵌套虚拟化没开？）"; exit 2; }
 export ANDROID_HOME=$HOME/android-sdk ANDROID_SDK_ROOT=$HOME/android-sdk
 mkdir -p $ANDROID_HOME/cmdline-tools
@@ -21,8 +21,9 @@ export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:
 yes | sdkmanager --licenses >/dev/null 2>&1
 sdkmanager "platform-tools" "emulator" "platforms;android-36" "system-images;android-34;google_apis;x86_64" >/dev/null
 stamp "工具装好"
-./tests/ci/prepare_models.sh models && rm -rf models/asr-th
-./scripts/fetch-deps.sh >/dev/null
+./tests/ci/prepare_models.sh models || { echo "模型准备失败"; exit 4; }
+rm -rf models/asr-th
+./scripts/fetch-deps.sh >/dev/null || { echo "依赖下载失败"; exit 5; }
 stamp "模型和依赖好了"
 ./gradlew --no-daemon --max-workers=$NP assembleDebug assembleDebugAndroidTest assembleRelease -Pabis=x86_64 -q || { echo "编译失败"; exit 3; }
 stamp "编译好了"
