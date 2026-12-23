@@ -50,6 +50,7 @@ class TranslatorApp : Application() {
             com.offlinetranslator.app.asr.ChineseHomophoneFixer.load(this)
             // 新词表（团播、yyds…，D-001W）：自带的和有网时下载来的，用新的；然后有网就查一下有没有更新的
             com.offlinetranslator.app.mt.NewWords.load(this)
+            com.offlinetranslator.app.mt.EnSound.load(this)   // 英语专名读音纠错、生词保留用的词频表（D-004W，约 2MB）
             com.offlinetranslator.app.mt.UserWords.load(this)   // 我的词表（设置里自己加的词）
             com.offlinetranslator.app.mt.NewWordsUpdater.checkInBackground(this)
         }, "load-glossary").start()

@@ -77,6 +77,32 @@ for l in LANGS:
     asr += [(s, l) for s in rnd.sample(ns, min(80, len(ns)))]
 asr_out = [{"text": t, "lang": l, "out": nw.fix_asr(t, l, fx if l == "zh" else None),
             "out_i": nw.fix_asr(t, l, fxi if l == "zh" else None, intimate=True)} for t, l in asr]
-out = {"version": nw.version, "lookup": lookup, "asr": asr_out}
+# D-004W 英语读音纠错（自己编的句子，不用真机原文）+ 普通英语句（前一句当前文，不该被改）
+import en_sound as E  # noqa: E402
+SOUND = [
+    ("", "We watched a Twan Bull live stream last night."),
+    ("", "Her tuan bo livestream got huge tips."),
+    ("The live stream economy is booming.", "Everyone in China is doing twan bo now."),
+    ("Streamers earn money from tips on the app.", "Most of them stream on Jovian or Kuaishou."),
+    ("", "The pornogium livestream had big tips."),
+    ("", "She signed with an MCI agency before she started streaming."),
+    ("", "They make solid income on Jovian."),
+    ("", "I had a twin bowl of soup for lunch."),
+    ("", "He signs a contract with the agency."),
+    ("", "Jovian moons orbit the planet."),
+]
+ns = sorted(normal["en"])
+rs = rnd.sample(ns, min(300, len(ns)))
+SOUND += [(rs[k - 1] if k else "", t) for k, t in enumerate(rs)]
+sound = [{"prev": pv, "text": t, "out": nw.fix_asr(t, "en", prev=pv), "out_i": nw.fix_asr(t, "en", intimate=True, prev=pv)} for pv, t in SOUND]
+NAMES = ["Mr Liu Kwame Yang joined the stream.", "Then Leo Kwame Yang said hi.", "Katrina said she would come.", "I told Karina about it.",
+         "We flew to Germany.", "The German team won.", "Wang Lei is here.", "Mr Huang Lei is there."]
+book = E.NameBook()
+names = [{"text": t, "out": book.unify(t)} for t in NAMES]
+OOV = ["The pornogium livestream had big tips.", "she is such a cumslut and cocktease", "We will make a really solid new pornogium.",
+       "I love the rizz and the vibes.", "this is a totally normal sentence about dinner"] + rs[:100]
+oov = [{"text": t, "out": E.oov_mask(t, N.en_keep())[0]} for t in OOV]
+out = {"version": nw.version, "lookup": lookup, "asr": asr_out, "sound": sound, "names": names, "oov": oov}
 (ROOT / "app/src/test/resources/new_words_expected.json").write_text(json.dumps(out, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
-print(f"lookup {len(lookup)} 句（命中 {sum(1 for x in lookup if x['terms'])}），asr {len(asr_out)} 句（改了 {sum(1 for x in asr_out if x['out'] != x['text'])}）")
+print(f"lookup {len(lookup)} 句（命中 {sum(1 for x in lookup if x['terms'])}），asr {len(asr_out)} 句（改了 {sum(1 for x in asr_out if x['out'] != x['text'])}），"
+      f"读音纠错 {len(sound)} 句（改了 {sum(1 for x in sound if x['out'] != x['text'])}），人名 {sum(1 for x in names if x['out'] != x['text'])}/{len(names)}，生词 {sum(1 for x in oov if x['out'] != x['text'])}/{len(oov)}")

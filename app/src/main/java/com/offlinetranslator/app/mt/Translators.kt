@@ -470,7 +470,14 @@ class OfflineTranslator(
             NewWords.MIX_FOR_VNX -> NewWords.mixFor(piece, from, to)
             else -> piece
         }, from)
-        val out = VnxBridge.nativeTranslate(v, input, from.code, to.code) { onText(it) }?.trim()
+        // D-004W：英语原文里不认识的词（不在词频表、不是新词、不是成人词表的词）先换成占位符，翻完换回原词——不让快模型瞎猜（pornogium→色情作品）。
+        // 亲密语境不换（俚语多，宁可不动）；占位符被模型弄丢了就用原句再翻一次（快模型一句 0.1～0.2 秒）
+        val (masked, pairs) = if (from == Lang.EN && !adult && to != Lang.EN) EnSound.oovMask(input, NewWords.enKeep()) else input to emptyList()
+        var out = VnxBridge.nativeTranslate(v, masked, from.code, to.code) { onText(EnSound.oovRestore(it, pairs)) }?.trim()
+        if (out != null && pairs.isNotEmpty()) {
+            out = if (pairs.all { out!!.contains(it.first) }) EnSound.oovRestore(out, pairs)
+                else VnxBridge.nativeTranslate(v, input, from.code, to.code) { onText(it) }?.trim()
+        }
         if (out == null || unusable(out, piece)) return null
         lastModel = (if (v == vnxBaseHandle) vnxBasePath else vnxPath)?.let { File(it).name.removeSuffix(".gguf") }
         return plainVnx(out, from, to, adult)

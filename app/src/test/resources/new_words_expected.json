@@ -1,5 +1,5 @@
 {
-"version": 4,
+"version": 5,
 "lookup": [
 {
 "text": "她们公会每天晚上八点都有团播。",
@@ -21638,6 +21638,10 @@
 [
 "delulu",
 "白日做梦"
+],
+[
+"solulu",
+"solulu"
 ]
 ]
 },
@@ -32414,20 +32418,32 @@
 [
 "tuanbo",
 "团播"
+],
+[
+"douyin",
+"抖音"
 ]
 ],
-"plain": "Have you seen those group livestream streams on Douyin?",
+"plain": "Have you seen those group livestream streams on Chinese TikTok?",
 "terms_i": [
 [
 "tuanbo",
 "团播"
+],
+[
+"douyin",
+"抖音"
 ]
 ],
-"plain_i": "Have you seen those group livestream streams on Douyin?",
+"plain_i": "Have you seen those group livestream streams on Chinese TikTok?",
 "merged": [
 [
 "tuanbo",
 "团播"
+],
+[
+"douyin",
+"抖音"
 ]
 ]
 },
@@ -32489,20 +32505,32 @@
 [
 "tuanvo",
 "团播"
+],
+[
+"room",
+"直播间"
 ]
 ],
-"plain": "You open your phone and scroll into a group livestream room.",
+"plain": "You open your phone and scroll into a group livestream live stream.",
 "terms_i": [
 [
 "tuanvo",
 "团播"
+],
+[
+"room",
+"直播间"
 ]
 ],
-"plain_i": "You open your phone and scroll into a group livestream room.",
+"plain_i": "You open your phone and scroll into a group livestream live stream.",
 "merged": [
 [
 "tuanvo",
 "团播"
+],
+[
+"room",
+"直播间"
 ]
 ]
 },
@@ -32528,6 +32556,487 @@
 [
 "tuanbo",
 "团播"
+]
+]
+},
+{
+"text": "She makes a solid income on Douyin.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"douyin",
+"抖音"
+]
+],
+"plain": "She makes a solid income on Chinese TikTok.",
+"terms_i": [
+[
+"douyin",
+"抖音"
+]
+],
+"plain_i": "She makes a solid income on Chinese TikTok.",
+"merged": [
+[
+"douyin",
+"抖音"
+]
+]
+},
+{
+"text": "He posts dance videos on Douyin every night.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"douyin",
+"抖音"
+]
+],
+"plain": "He posts dance videos on Chinese TikTok every night.",
+"terms_i": [
+[
+"douyin",
+"抖音"
+]
+],
+"plain_i": "He posts dance videos on Chinese TikTok every night.",
+"merged": [
+[
+"douyin",
+"抖音"
+]
+]
+},
+{
+"text": "This is the defining feature of these MCN contracts.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"mcn",
+"MCN机构"
+]
+],
+"plain": "This is the defining feature of these talent agency for streamers contracts.",
+"terms_i": [
+[
+"mcn",
+"MCN机构"
+]
+],
+"plain_i": "This is the defining feature of these talent agency for streamers contracts.",
+"merged": [
+[
+"mcn",
+"MCN机构"
+]
+]
+},
+{
+"text": "The MCNs control who gets seen.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"mcns",
+"MCN机构"
+]
+],
+"plain": "The talent agency for streamers control who gets seen.",
+"terms_i": [
+[
+"mcns",
+"MCN机构"
+]
+],
+"plain_i": "The talent agency for streamers control who gets seen.",
+"merged": [
+[
+"mcns",
+"MCN机构"
+]
+]
+},
+{
+"text": "A line of young hosts doing synchronized dances on the live stream.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"hosts",
+"主播"
+]
+],
+"plain": "A line of young streamer doing synchronized dances on the live stream.",
+"terms_i": [
+[
+"hosts",
+"主播"
+]
+],
+"plain_i": "A line of young streamer doing synchronized dances on the live stream.",
+"merged": [
+[
+"hosts",
+"主播"
+]
+]
+},
+{
+"text": "We'll host a dinner party on Friday.",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "We'll host a dinner party on Friday.",
+"terms_i": [],
+"plain_i": "We'll host a dinner party on Friday.",
+"merged": []
+},
+{
+"text": "Who's going to host the meeting tomorrow?",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "Who's going to host the meeting tomorrow?",
+"terms_i": [],
+"plain_i": "Who's going to host the meeting tomorrow?",
+"merged": []
+},
+{
+"text": "He was at the top of the tipping leaderboard.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"tipping leaderboard",
+"打赏榜"
+]
+],
+"plain": "He was at the top of the ranking of top tippers.",
+"terms_i": [
+[
+"tipping leaderboard",
+"打赏榜"
+]
+],
+"plain_i": "He was at the top of the ranking of top tippers.",
+"merged": [
+[
+"tipping leaderboard",
+"打赏榜"
+]
+]
+},
+{
+"text": "Viewers send gifts to climb the leaderboard on the live stream.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"send gifts",
+"刷礼物"
+],
+[
+"leaderboard",
+"打赏榜"
+]
+],
+"plain": "Viewers sending virtual gifts to a streamer to climb the ranking of top tippers on the live stream.",
+"terms_i": [
+[
+"send gifts",
+"刷礼物"
+],
+[
+"leaderboard",
+"打赏榜"
+]
+],
+"plain_i": "Viewers sending virtual gifts to a streamer to climb the ranking of top tippers on the live stream.",
+"merged": [
+[
+"send gifts",
+"刷礼物"
+],
+[
+"leaderboard",
+"打赏榜"
+]
+]
+},
+{
+"text": "Check the leaderboard after the race.",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "Check the leaderboard after the race.",
+"terms_i": [],
+"plain_i": "Check the leaderboard after the race.",
+"merged": []
+},
+{
+"text": "You open your phone and scroll into a live room.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"live room",
+"直播间"
+]
+],
+"plain": "You open your phone and scroll into a live stream.",
+"terms_i": [
+[
+"live room",
+"直播间"
+]
+],
+"plain_i": "You open your phone and scroll into a live stream.",
+"merged": [
+[
+"live room",
+"直播间"
+]
+]
+},
+{
+"text": "They compete for virtual gifts against other rooms in PK battles.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"rooms",
+"直播间"
+],
+[
+"pk battles",
+"PK"
+]
+],
+"plain": "They compete for virtual gifts against other live stream in live streaming battle.",
+"terms_i": [
+[
+"rooms",
+"直播间"
+],
+[
+"pk battles",
+"PK"
+]
+],
+"plain_i": "They compete for virtual gifts against other live stream in live streaming battle.",
+"merged": [
+[
+"rooms",
+"直播间"
+],
+[
+"pk battles",
+"PK"
+]
+]
+},
+{
+"text": "Can we book a room for two nights?",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "Can we book a room for two nights?",
+"terms_i": [],
+"plain_i": "Can we book a room for two nights?",
+"merged": []
+},
+{
+"text": "The meeting room is on the third floor.",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "The meeting room is on the third floor.",
+"terms_i": [],
+"plain_i": "The meeting room is on the third floor.",
+"merged": []
+},
+{
+"text": "Anyone with a ring light and a decent mic can try.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"ring light",
+"补光灯"
+]
+],
+"plain": "Anyone with a lamp for filming and a decent mic can try.",
+"terms_i": [
+[
+"ring light",
+"补光灯"
+]
+],
+"plain_i": "Anyone with a lamp for filming and a decent mic can try.",
+"merged": [
+[
+"ring light",
+"补光灯"
+]
+]
+},
+{
+"text": "The agency signs young streamers to long contracts.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"agency",
+"机构"
+],
+[
+"streamers",
+"主播"
+]
+],
+"plain": "The talent agency signs young person who livestreams to long contracts.",
+"terms_i": [
+[
+"agency",
+"机构"
+],
+[
+"streamers",
+"主播"
+]
+],
+"plain_i": "The talent agency signs young person who livestreams to long contracts.",
+"merged": [
+[
+"agency",
+"机构"
+],
+[
+"streamers",
+"主播"
+]
+]
+},
+{
+"text": "The travel agency booked our flights.",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "The travel agency booked our flights.",
+"terms_i": [],
+"plain_i": "The travel agency booked our flights.",
+"merged": []
+},
+{
+"text": "The space agency launched a new satellite.",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "The space agency launched a new satellite.",
+"terms_i": [],
+"plain_i": "The space agency launched a new satellite.",
+"merged": []
+},
+{
+"text": "They're referencing the infamous cyber scam compounds across the border.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"cyber scam compounds",
+"诈骗园区"
+]
+],
+"plain": "They're referencing the infamous fraud camp across the border.",
+"terms_i": [
+[
+"cyber scam compounds",
+"诈骗园区"
+]
+],
+"plain_i": "They're referencing the infamous fraud camp across the border.",
+"merged": [
+[
+"cyber scam compounds",
+"诈骗园区"
+]
+]
+},
+{
+"text": "The industry is being compared to a new era northern Myanmar.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"northern myanmar",
+"缅北"
+]
+],
+"plain": "The industry is being compared to a new era northern Burma.",
+"terms_i": [
+[
+"northern myanmar",
+"缅北"
+]
+],
+"plain_i": "The industry is being compared to a new era northern Burma.",
+"merged": [
+[
+"northern myanmar",
+"缅北"
+]
+]
+},
+{
+"text": "The penalties are buried right in the fine print.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"fine print",
+"细则"
+]
+],
+"plain": "The penalties are buried right in the hidden terms.",
+"terms_i": [
+[
+"fine print",
+"细则"
+]
+],
+"plain_i": "The penalties are buried right in the hidden terms.",
+"merged": [
+[
+"fine print",
+"细则"
+]
+]
+},
+{
+"text": "They compete in high stakes PK battles for virtual gifts.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"pk battles",
+"PK"
+]
+],
+"plain": "They compete in high stakes live streaming battle for virtual gifts.",
+"terms_i": [
+[
+"pk battles",
+"PK"
+]
+],
+"plain_i": "They compete in high stakes live streaming battle for virtual gifts.",
+"merged": [
+[
+"pk battles",
+"PK"
 ]
 ]
 },
@@ -355000,12 +355509,6 @@
 "out_i": "He chewed with his mouth open and I got the ick."
 },
 {
-"text": "I don't even like concerts, I just have fomo.",
-"lang": "en",
-"out": "I don't even like concerts, I just have fomo.",
-"out_i": "I don't even like concerts, I just have fomo."
-},
-{
 "text": "I don't even like concerts, I just have f o m o.",
 "lang": "en",
 "out": "I don't even like concerts, I just have fomo.",
@@ -355247,12 +355750,6 @@
 },
 {
 "text": "Our company is building an a i agent for customer service.",
-"lang": "en",
-"out": "Our company is building an ai agent for customer service.",
-"out_i": "Our company is building an ai agent for customer service."
-},
-{
-"text": "Our company is building an ai agents for customer service.",
 "lang": "en",
 "out": "Our company is building an ai agent for customer service.",
 "out_i": "Our company is building an ai agent for customer service."
@@ -355504,12 +356001,6 @@
 "out_i": "My daughter is a huge swiftie."
 },
 {
-"text": "My daughter is a huge swifties.",
-"lang": "en",
-"out": "My daughter is a huge swiftie.",
-"out_i": "My daughter is a huge swiftie."
-},
-{
 "text": "My daughter is a huge swiftee.",
 "lang": "en",
 "out": "My daughter is a huge swiftie.",
@@ -355612,12 +356103,6 @@
 "out_i": "He just repeats whatever he sees online, total npc behavior."
 },
 {
-"text": "She's one of those trad wife influencers who bakes bread all day.",
-"lang": "en",
-"out": "She's one of those tradwife influencers who bakes bread all day.",
-"out_i": "She's one of those tradwife influencers who bakes bread all day."
-},
-{
 "text": "She's one of those trade wife influencers who bakes bread all day.",
 "lang": "en",
 "out": "She's one of those tradwife influencers who bakes bread all day.",
@@ -355640,12 +356125,6 @@
 "lang": "en",
 "out": "I just instacart my groceries now.",
 "out_i": "I just instacart my groceries now."
-},
-{
-"text": "Let's just get uber eats tonight.",
-"lang": "en",
-"out": "Let's just get uber eats tonight.",
-"out_i": "Let's just get uber eats tonight."
 },
 {
 "text": "Let's just get uber its tonight.",
@@ -355724,6 +356203,36 @@
 "lang": "en",
 "out": "Have you seen those tuanbo streams on Douyin?",
 "out_i": "Have you seen those tuanbo streams on Douyin?"
+},
+{
+"text": "She makes a solid income on jovian.",
+"lang": "en",
+"out": "She makes a solid income on jovian.",
+"out_i": "She makes a solid income on jovian."
+},
+{
+"text": "She makes a solid income on pornogium.",
+"lang": "en",
+"out": "She makes a solid income on pornogium.",
+"out_i": "She makes a solid income on pornogium."
+},
+{
+"text": "She makes a solid income on do yen.",
+"lang": "en",
+"out": "She makes a solid income on do yen.",
+"out_i": "She makes a solid income on do yen."
+},
+{
+"text": "She makes a solid income on doyin.",
+"lang": "en",
+"out": "She makes a solid income on doyin.",
+"out_i": "She makes a solid income on doyin."
+},
+{
+"text": "She makes a solid income on dou-yin.",
+"lang": "en",
+"out": "She makes a solid income on dou-yin.",
+"out_i": "She makes a solid income on dou-yin."
 },
 {
 "text": "Mới mua iPhone mới là lên mạng phờ léc liền.",
@@ -355922,12 +356431,6 @@
 "lang": "vi",
 "out": "Shop có ship cod không em?",
 "out_i": "Shop có ship cod không em?"
-},
-{
-"text": "Trễ rồi, đặt gờ ráp đi cho nhanh.",
-"lang": "vi",
-"out": "Trễ rồi, đặt grab đi cho nhanh.",
-"out_i": "Trễ rồi, đặt grab đi cho nhanh."
 },
 {
 "text": "Trễ rồi, đặt gờ rắp đi cho nhanh.",
@@ -360394,12 +360897,6 @@
 "out_i": "她换了件性感睡衣等他。"
 },
 {
-"text": "She walked by and he just went 'gyat!'",
-"lang": "en",
-"out": "She walked by and he just went 'gyat!'",
-"out_i": "She walked by and he just went 'gyatt!'"
-},
-{
 "text": "She walked by and he just went 'gya!'",
 "lang": "en",
 "out": "She walked by and he just went 'gya!'",
@@ -360410,12 +360907,6 @@
 "lang": "en",
 "out": "His friend's grandma is a g i l f, he won't stop saying it.",
 "out_i": "His friend's grandma is a gilf, he won't stop saying it."
-},
-{
-"text": "I dated guys for years, turns out it was comp het.",
-"lang": "en",
-"out": "I dated guys for years, turns out it was comp het.",
-"out_i": "I dated guys for years, turns out it was comphet."
 },
 {
 "text": "I dated guys for years, turns out it was calm het.",
@@ -364004,6 +364495,344 @@
 "lang": "ko",
 "out": "저녁 6시 반에 만나요.",
 "out_i": "저녁 6시 반에 만나요."
+}
+],
+"sound": [
+{
+"prev": "",
+"text": "We watched a Twan Bull live stream last night.",
+"out": "We watched a tuanbo live stream last night.",
+"out_i": "We watched a tuanbo live stream last night."
+},
+{
+"prev": "",
+"text": "Her tuan bo livestream got huge tips.",
+"out": "Her tuan bo livestream got huge tips.",
+"out_i": "Her tuan bo livestream got huge tips."
+},
+{
+"prev": "The live stream economy is booming.",
+"text": "Everyone in China is doing twan bo now.",
+"out": "Everyone in China is doing twan bo now.",
+"out_i": "Everyone in China is doing twan bo now."
+},
+{
+"prev": "Streamers earn money from tips on the app.",
+"text": "Most of them stream on Jovian or Kuaishou.",
+"out": "Most of them stream on douyin or Kuaishou.",
+"out_i": "Most of them stream on douyin or Kuaishou."
+},
+{
+"prev": "",
+"text": "The pornogium livestream had big tips.",
+"out": "The douyin livestream had big tips.",
+"out_i": "The douyin livestream had big tips."
+},
+{
+"prev": "",
+"text": "She signed with an MCI agency before she started streaming.",
+"out": "She signed with an mcn agency before she started streaming.",
+"out_i": "She signed with an mcn agency before she started streaming."
+},
+{
+"prev": "",
+"text": "They make solid income on Jovian.",
+"out": "They make solid income on Jovian.",
+"out_i": "They make solid income on Jovian."
+},
+{
+"prev": "",
+"text": "I had a twin bowl of soup for lunch.",
+"out": "I had a twin bowl of soup for lunch.",
+"out_i": "I had a twin bowl of soup for lunch."
+},
+{
+"prev": "",
+"text": "He signs a contract with the agency.",
+"out": "He signs a contract with the agency.",
+"out_i": "He signs a contract with the agency."
+},
+{
+"prev": "",
+"text": "Jovian moons orbit the planet.",
+"out": "Jovian moons orbit the planet.",
+"out_i": "Jovian moons orbit the planet."
+},
+{
+"prev": "",
+"text": "I knew exactly where the armrest was. I'd been leaning on it an hour. I was flirting with you, Jonah. Badly, apparently. Wait, hang on. If that was flirting, what was all that about leaving early?",
+"out": "I knew exactly where the armrest was. I'd been leaning on it an hour. I was flirting with you, Jonah. Badly, apparently. Wait, hang on. If that was flirting, what was all that about leaving early?",
+"out_i": "I knew exactly where the armrest was. I'd been leaning on it an hour. I was flirting with you, Jonah. Badly, apparently. Wait, hang on. If that was flirting, what was all that about leaving early?"
+},
+{
+"prev": "I knew exactly where the armrest was. I'd been leaning on it an hour. I was flirting with you, Jonah. Badly, apparently. Wait, hang on. If that was flirting, what was all that about leaving early?",
+"text": "The last train leaves at 11:40 pm.",
+"out": "The last train leaves at 11:40 pm.",
+"out_i": "The last train leaves at 11:40 pm."
+},
+{
+"prev": "The last train leaves at 11:40 pm.",
+"text": "2816? Hang on a wee second. I've got 2861 here. Ah, there we are. Yours is tagged to Raleigh, but you'll have to pick it up at Newark for customs and drop it off again just past the exit.",
+"out": "2816? Hang on a wee second. I've got 2861 here. Ah, there we are. Yours is tagged to Raleigh, but you'll have to pick it up at Newark for customs and drop it off again just past the exit.",
+"out_i": "2816? Hang on a wee second. I've got 2861 here. Ah, there we are. Yours is tagged to Raleigh, but you'll have to pick it up at Newark for customs and drop it off again just past the exit."
+},
+{
+"prev": "2816? Hang on a wee second. I've got 2861 here. Ah, there we are. Yours is tagged to Raleigh, but you'll have to pick it up at Newark for customs and drop it off again just past the exit.",
+"text": "Newark. My app says gate 13, the screen says 30, and the announcement sounded like 33. Which one am I supposed to believe?",
+"out": "Newark. My app says gate 13, the screen says 30, and the announcement sounded like 33. Which one am I supposed to believe?",
+"out_i": "Newark. My app says gate 13, the screen says 30, and the announcement sounded like 33. Which one am I supposed to believe?"
+},
+{
+"prev": "Newark. My app says gate 13, the screen says 30, and the announcement sounded like 33. Which one am I supposed to believe?",
+"text": "Yeah, well, Priya, I was gonna come over, but you were with the manager and I didn't wanna barge in. Max, that was the club manager, not flirting. I was just finding somewhere we can hear each other. Oh, but I thought you were off me after that 'wow' and vanished. Max, I said 'wow, that's loud.' Someone cranked the speakers mid-sentence.",
+"out": "Yeah, well, Priya, I was gonna come over, but you were with the manager and I didn't wanna barge in. Max, that was the club manager, not flirting. I was just finding somewhere we can hear each other. Oh, but I thought you were off me after that 'wow' and vanished. Max, I said 'wow, that's loud.' Someone cranked the speakers mid-sentence.",
+"out_i": "Yeah, well, Priya, I was gonna come over, but you were with the manager and I didn't wanna barge in. Max, that was the club manager, not flirting. I was just finding somewhere we can hear each other. Oh, but I thought you were off me after that 'wow' and vanished. Max, I said 'wow, that's loud.' Someone cranked the speakers mid-sentence."
+},
+{
+"prev": "Yeah, well, Priya, I was gonna come over, but you were with the manager and I didn't wanna barge in. Max, that was the club manager, not flirting. I was just finding somewhere we can hear each other. Oh, but I thought you were off me after that 'wow' and vanished. Max, I said 'wow, that's loud.' Someone cranked the speakers mid-sentence.",
+"text": "So, I was on the train this morning, right? And this guy just starts telling me about how his phone died, and then he missed his stop, and then somehow he's looping it into this whole rant about how maps apps make people lazy, and I'm nodding along, half listening, like, 'Uh-huh,' but also kind of thinking about my coffee getting cold, you know? And by the time I realized we'd passed my stop too, I'm just laughing because, well, map apps didn't even enter into it. It was just me zoning out on a perfectly normal Tuesday.",
+"out": "So, I was on the train this morning, right? And this guy just starts telling me about how his phone died, and then he missed his stop, and then somehow he's looping it into this whole rant about how maps apps make people lazy, and I'm nodding along, half listening, like, 'Uh-huh,' but also kind of thinking about my coffee getting cold, you know? And by the time I realized we'd passed my stop too, I'm just laughing because, well, map apps didn't even enter into it. It was just me zoning out on a perfectly normal Tuesday.",
+"out_i": "So, I was on the train this morning, right? And this guy just starts telling me about how his phone died, and then he missed his stop, and then somehow he's looping it into this whole rant about how maps apps make people lazy, and I'm nodding along, half listening, like, 'Uh-huh,' but also kind of thinking about my coffee getting cold, you know? And by the time I realized we'd passed my stop too, I'm just laughing because, well, map apps didn't even enter into it. It was just me zoning out on a perfectly normal Tuesday."
+},
+{
+"prev": "So, I was on the train this morning, right? And this guy just starts telling me about how his phone died, and then he missed his stop, and then somehow he's looping it into this whole rant about how maps apps make people lazy, and I'm nodding along, half listening, like, 'Uh-huh,' but also kind of thinking about my coffee getting cold, you know? And by the time I realized we'd passed my stop too, I'm just laughing because, well, map apps didn't even enter into it. It was just me zoning out on a perfectly normal Tuesday.",
+"text": "At this time, we are calling all remaining customers in groups 3 and 4, as well as any standby travelers who have received clearance.",
+"out": "At this time, we are calling all remaining customers in groups 3 and 4, as well as any standby travelers who have received clearance.",
+"out_i": "At this time, we are calling all remaining customers in groups 3 and 4, as well as any standby travelers who have received clearance."
+},
+{
+"prev": "At this time, we are calling all remaining customers in groups 3 and 4, as well as any standby travelers who have received clearance.",
+"text": "Aye. Keep both passes handy. And if your connection slips under 45 minutes, speak to the transfer desk before you join the security queue.",
+"out": "Aye. Keep both passes handy. And if your connection slips under 45 minutes, speak to the transfer desk before you join the security queue.",
+"out_i": "Aye. Keep both passes handy. And if your connection slips under 45 minutes, speak to the transfer desk before you join the security queue."
+},
+{
+"prev": "Aye. Keep both passes handy. And if your connection slips under 45 minutes, speak to the transfer desk before you join the security queue.",
+"text": "Even if I've already got both boarding passes?",
+"out": "Even if I've already got both boarding passes?",
+"out_i": "Even if I've already got both boarding passes?"
+},
+{
+"prev": "Even if I've already got both boarding passes?",
+"text": "Jonah, that's my coat. Unless you've taken up carrying spare earrings. Maeve? I thought you went home. I went to the loo. I came back, your seat was empty, your drink gone, stranger eating your chips. What was I meant to think?",
+"out": "Jonah, that's my coat. Unless you've taken up carrying spare earrings. Maeve? I thought you went home. I went to the loo. I came back, your seat was empty, your drink gone, stranger eating your chips. What was I meant to think?",
+"out_i": "Jonah, that's my coat. Unless you've taken up carrying spare earrings. Maeve? I thought you went home. I went to the loo. I came back, your seat was empty, your drink gone, stranger eating your chips. What was I meant to think?"
+},
+{
+"prev": "Jonah, that's my coat. Unless you've taken up carrying spare earrings. Maeve? I thought you went home. I went to the loo. I came back, your seat was empty, your drink gone, stranger eating your chips. What was I meant to think?",
+"text": "Room 1208. Checkout is at noon.",
+"out": "Room 1208. Checkout is at noon.",
+"out_i": "Room 1208. Checkout is at noon."
+},
+{
+"prev": "Room 1208. Checkout is at noon.",
+"text": "Gate 30. 13 was this morning, 33 is Boston, and you'll want to be at 30 by 6:10. 6:40 is when the plane leaves.",
+"out": "Gate 30. 13 was this morning, 33 is Boston, and you'll want to be at 30 by 6:10. 6:40 is when the plane leaves.",
+"out_i": "Gate 30. 13 was this morning, 33 is Boston, and you'll want to be at 30 by 6:10. 6:40 is when the plane leaves."
+},
+{
+"prev": "Gate 30. 13 was this morning, 33 is Boston, and you'll want to be at 30 by 6:10. 6:40 is when the plane leaves.",
+"text": "You did, also told the chips woman you were having a great time. She asked if I was enjoying the show. What was I gonna say, I haven't spoken since my date touched my knee? Oh, you noticed that? You went dead quiet, and I thought I'd messed up.",
+"out": "You did, also told the chips woman you were having a great time. She asked if I was enjoying the show. What was I gonna say, I haven't spoken since my date touched my knee? Oh, you noticed that? You went dead quiet, and I thought I'd messed up.",
+"out_i": "You did, also told the chips woman you were having a great time. She asked if I was enjoying the show. What was I gonna say, I haven't spoken since my date touched my knee? Oh, you noticed that? You went dead quiet, and I thought I'd messed up."
+},
+{
+"prev": "You did, also told the chips woman you were having a great time. She asked if I was enjoying the show. What was I gonna say, I haven't spoken since my date touched my knee? Oh, you noticed that? You went dead quiet, and I thought I'd messed up.",
+"text": "Right, where are you headed? If it's Newark, you're still on the 6:40. If it's New York JFK, that one's been pushed back to 7:15 and the gates changed twice since lunch.",
+"out": "Right, where are you headed? If it's Newark, you're still on the 6:40. If it's New York JFK, that one's been pushed back to 7:15 and the gates changed twice since lunch.",
+"out_i": "Right, where are you headed? If it's Newark, you're still on the 6:40. If it's New York JFK, that one's been pushed back to 7:15 and the gates changed twice since lunch."
+},
+{
+"prev": "Right, where are you headed? If it's Newark, you're still on the 6:40. If it's New York JFK, that one's been pushed back to 7:15 and the gates changed twice since lunch.",
+"text": "Alright, here we go. Listen, mate, I'm gonna give it to you quick and messy like real life: I was chatting with this bloke at the corner shop and he goes off about how the price of milk feels like a personal insult, yeah? And I'm nodding, doing that polite smile thing, but he's already pivoted into saying his cousin in Leeds swears by buying in bulk, only on Tuesdays, and I'm thinking, why Tuesday? But before I can ask, he's into parking tickets and the council and how nobody listens anymore, which is funny 'cause he's not listening to me either. And I'm just stood there going yeah, yeah, right, totally, while my brain's screaming that I'm late and still haven't grabbed my change, and honestly it's like the whole conversation is a roundabout with no exits. By the end, I'm walking out slower than I came in, replaying it all, half amused, half knackered.",
+"out": "Alright, here we go. Listen, mate, I'm gonna give it to you quick and messy like real life: I was chatting with this bloke at the corner shop and he goes off about how the price of milk feels like a personal insult, yeah? And I'm nodding, doing that polite smile thing, but he's already pivoted into saying his cousin in Leeds swears by buying in bulk, only on Tuesdays, and I'm thinking, why Tuesday? But before I can ask, he's into parking tickets and the council and how nobody listens anymore, which is funny 'cause he's not listening to me either. And I'm just stood there going yeah, yeah, right, totally, while my brain's screaming that I'm late and still haven't grabbed my change, and honestly it's like the whole conversation is a roundabout with no exits. By the end, I'm walking out slower than I came in, replaying it all, half amused, half knackered.",
+"out_i": "Alright, here we go. Listen, mate, I'm gonna give it to you quick and messy like real life: I was chatting with this bloke at the corner shop and he goes off about how the price of milk feels like a personal insult, yeah? And I'm nodding, doing that polite smile thing, but he's already pivoted into saying his cousin in Leeds swears by buying in bulk, only on Tuesdays, and I'm thinking, why Tuesday? But before I can ask, he's into parking tickets and the council and how nobody listens anymore, which is funny 'cause he's not listening to me either. And I'm just stood there going yeah, yeah, right, totally, while my brain's screaming that I'm late and still haven't grabbed my change, and honestly it's like the whole conversation is a roundabout with no exits. By the end, I'm walking out slower than I came in, replaying it all, half amused, half knackered."
+},
+{
+"prev": "Alright, here we go. Listen, mate, I'm gonna give it to you quick and messy like real life: I was chatting with this bloke at the corner shop and he goes off about how the price of milk feels like a personal insult, yeah? And I'm nodding, doing that polite smile thing, but he's already pivoted into saying his cousin in Leeds swears by buying in bulk, only on Tuesdays, and I'm thinking, why Tuesday? But before I can ask, he's into parking tickets and the council and how nobody listens anymore, which is funny 'cause he's not listening to me either. And I'm just stood there going yeah, yeah, right, totally, while my brain's screaming that I'm late and still haven't grabbed my change, and honestly it's like the whole conversation is a roundabout with no exits. By the end, I'm walking out slower than I came in, replaying it all, half amused, half knackered.",
+"text": "Attention, please. Flight 462 to Chicago, now boarding at gate 12. All passengers proceed immediately. Final call for rows 20 and above. Have your boarding pass and photo ID ready for inspection. Thank you for your cooperation.",
+"out": "Attention, please. Flight 462 to Chicago, now boarding at gate 12. All passengers proceed immediately. Final call for rows 20 and above. Have your boarding pass and photo ID ready for inspection. Thank you for your cooperation.",
+"out_i": "Attention, please. Flight 462 to Chicago, now boarding at gate 12. All passengers proceed immediately. Final call for rows 20 and above. Have your boarding pass and photo ID ready for inspection. Thank you for your cooperation."
+},
+{
+"prev": "Attention, please. Flight 462 to Chicago, now boarding at gate 12. All passengers proceed immediately. Final call for rows 20 and above. Have your boarding pass and photo ID ready for inspection. Thank you for your cooperation.",
+"text": "And tonight I'd like you to kiss me. That's as far as I've got. Right. Here or somewhere quieter? Here. Wait, your phone's buzzing. Yeah, housemate. I told him I'd text if I wanted an excuse to leave, and now he's making up emergencies about a dog we don't own.",
+"out": "And tonight I'd like you to kiss me. That's as far as I've got. Right. Here or somewhere quieter? Here. Wait, your phone's buzzing. Yeah, housemate. I told him I'd text if I wanted an excuse to leave, and now he's making up emergencies about a dog we don't own.",
+"out_i": "And tonight I'd like you to kiss me. That's as far as I've got. Right. Here or somewhere quieter? Here. Wait, your phone's buzzing. Yeah, housemate. I told him I'd text if I wanted an excuse to leave, and now he's making up emergencies about a dog we don't own."
+},
+{
+"prev": "And tonight I'd like you to kiss me. That's as far as I've got. Right. Here or somewhere quieter? Here. Wait, your phone's buzzing. Yeah, housemate. I told him I'd text if I wanted an excuse to leave, and now he's making up emergencies about a dog we don't own.",
+"text": "Right, where are you headed? If it's Newark, you're still on the 6:40. If it's New York JFK, that one's been pushed back to 7:15 and the gates changed twice since lunch. Newark. My app says gate 13, the screen says 30, and the announcement sounded like 33. Which one am I supposed to believe? Gate 30. 13 was this morning, 33 is Boston, and you'll want to be at 30 by 6:10. 6:40 is when the plane leaves. Okay, gate 30 by 6:10. My bag tag ends in 2816. Is the bag still going straight through to Raleigh? 2816? Hang on a wee second. I've got 2861 here. Ah, there we are. Yours is tagged to Raleigh, but you'll have to pick it up at Newark for customs and drop it off again just past the exit. Even if I've already got both boarding passes? Aye. Keep both passes handy. And if your connection slips under 45 minutes, speak to the transfer desk before you join the security queue.",
+"out": "Right, where are you headed? If it's Newark, you're still on the 6:40. If it's New York JFK, that one's been pushed back to 7:15 and the gates changed twice since lunch. Newark. My app says gate 13, the screen says 30, and the announcement sounded like 33. Which one am I supposed to believe? Gate 30. 13 was this morning, 33 is Boston, and you'll want to be at 30 by 6:10. 6:40 is when the plane leaves. Okay, gate 30 by 6:10. My bag tag ends in 2816. Is the bag still going straight through to Raleigh? 2816? Hang on a wee second. I've got 2861 here. Ah, there we are. Yours is tagged to Raleigh, but you'll have to pick it up at Newark for customs and drop it off again just past the exit. Even if I've already got both boarding passes? Aye. Keep both passes handy. And if your connection slips under 45 minutes, speak to the transfer desk before you join the security queue.",
+"out_i": "Right, where are you headed? If it's Newark, you're still on the 6:40. If it's New York JFK, that one's been pushed back to 7:15 and the gates changed twice since lunch. Newark. My app says gate 13, the screen says 30, and the announcement sounded like 33. Which one am I supposed to believe? Gate 30. 13 was this morning, 33 is Boston, and you'll want to be at 30 by 6:10. 6:40 is when the plane leaves. Okay, gate 30 by 6:10. My bag tag ends in 2816. Is the bag still going straight through to Raleigh? 2816? Hang on a wee second. I've got 2861 here. Ah, there we are. Yours is tagged to Raleigh, but you'll have to pick it up at Newark for customs and drop it off again just past the exit. Even if I've already got both boarding passes? Aye. Keep both passes handy. And if your connection slips under 45 minutes, speak to the transfer desk before you join the security queue."
+},
+{
+"prev": "Right, where are you headed? If it's Newark, you're still on the 6:40. If it's New York JFK, that one's been pushed back to 7:15 and the gates changed twice since lunch. Newark. My app says gate 13, the screen says 30, and the announcement sounded like 33. Which one am I supposed to believe? Gate 30. 13 was this morning, 33 is Boston, and you'll want to be at 30 by 6:10. 6:40 is when the plane leaves. Okay, gate 30 by 6:10. My bag tag ends in 2816. Is the bag still going straight through to Raleigh? 2816? Hang on a wee second. I've got 2861 here. Ah, there we are. Yours is tagged to Raleigh, but you'll have to pick it up at Newark for customs and drop it off again just past the exit. Even if I've already got both boarding passes? Aye. Keep both passes handy. And if your connection slips under 45 minutes, speak to the transfer desk before you join the security queue.",
+"text": "It's going to be 25 degrees below zero tonight.",
+"out": "It's going to be 25 degrees below zero tonight.",
+"out_i": "It's going to be 25 degrees below zero tonight."
+},
+{
+"prev": "It's going to be 25 degrees below zero tonight.",
+"text": "Ladies and gentlemen, this is a revised boarding announcement for Flight 462 with service to Chicago O'Hare. Now invited to continue boarding through Gate 12. At this time, we are calling all remaining customers in groups 3 and 4, as well as any standby travelers who have received clearance. Please approach promptly and present your boarding pass and government-issued photo identification. If you are not yet ready to board, please step aside to allow others to proceed. We appreciate your patience and cooperation as we complete final paperwork and prepare for an on-time departure.",
+"out": "Ladies and gentlemen, this is a revised boarding announcement for Flight 462 with service to Chicago O'Hare. Now invited to continue boarding through Gate 12. At this time, we are calling all remaining customers in groups 3 and 4, as well as any standby travelers who have received clearance. Please approach promptly and present your boarding pass and government-issued photo identification. If you are not yet ready to board, please step aside to allow others to proceed. We appreciate your patience and cooperation as we complete final paperwork and prepare for an on-time departure.",
+"out_i": "Ladies and gentlemen, this is a revised boarding announcement for Flight 462 with service to Chicago O'Hare. Now invited to continue boarding through Gate 12. At this time, we are calling all remaining customers in groups 3 and 4, as well as any standby travelers who have received clearance. Please approach promptly and present your boarding pass and government-issued photo identification. If you are not yet ready to board, please step aside to allow others to proceed. We appreciate your patience and cooperation as we complete final paperwork and prepare for an on-time departure."
+},
+{
+"prev": "Ladies and gentlemen, this is a revised boarding announcement for Flight 462 with service to Chicago O'Hare. Now invited to continue boarding through Gate 12. At this time, we are calling all remaining customers in groups 3 and 4, as well as any standby travelers who have received clearance. Please approach promptly and present your boarding pass and government-issued photo identification. If you are not yet ready to board, please step aside to allow others to proceed. We appreciate your patience and cooperation as we complete final paperwork and prepare for an on-time departure.",
+"text": "Okay, gate 30 by 6:10. My bag tag ends in 2816. Is the bag still going straight through to Raleigh?",
+"out": "Okay, gate 30 by 6:10. My bag tag ends in 2816. Is the bag still going straight through to Raleigh?",
+"out_i": "Okay, gate 30 by 6:10. My bag tag ends in 2816. Is the bag still going straight through to Raleigh?"
+},
+{
+"prev": "Okay, gate 30 by 6:10. My bag tag ends in 2816. Is the bag still going straight through to Raleigh?",
+"text": "Can we sit? Sure, give us a sec. Max, is this that couch you said to avoid? Other one. This one's just ugly. Good. Sit. Okay, when you said you like being told what to do, joke or not? Both, Priya. If it's someone I trust, yeah, I like them taking the lead sometimes.",
+"out": "Can we sit? Sure, give us a sec. Max, is this that couch you said to avoid? Other one. This one's just ugly. Good. Sit. Okay, when you said you like being told what to do, joke or not? Both, Priya. If it's someone I trust, yeah, I like them taking the lead sometimes.",
+"out_i": "Can we sit? Sure, give us a sec. Max, is this that couch you said to avoid? Other one. This one's just ugly. Good. Sit. Okay, when you said you like being told what to do, joke or not? Both, Priya. If it's someone I trust, yeah, I like them taking the lead sometimes."
+}
+],
+"names": [
+{
+"text": "Mr Liu Kwame Yang joined the stream.",
+"out": "Mr Liu Kwame Yang joined the stream."
+},
+{
+"text": "Then Leo Kwame Yang said hi.",
+"out": "Then Liu Kwame Yang said hi."
+},
+{
+"text": "Katrina said she would come.",
+"out": "Katrina said she would come."
+},
+{
+"text": "I told Karina about it.",
+"out": "I told Karina about it."
+},
+{
+"text": "We flew to Germany.",
+"out": "We flew to Germany."
+},
+{
+"text": "The German team won.",
+"out": "The German team won."
+},
+{
+"text": "Wang Lei is here.",
+"out": "Wang Lei is here."
+},
+{
+"text": "Mr Huang Lei is there.",
+"out": "Mr Huang Lei is there."
+}
+],
+"oov": [
+{
+"text": "The pornogium livestream had big tips.",
+"out": "The XQZ livestream had big tips."
+},
+{
+"text": "she is such a cumslut and cocktease",
+"out": "she is such a cumslut and cocktease"
+},
+{
+"text": "We will make a really solid new pornogium.",
+"out": "We will make a really solid new XQZ."
+},
+{
+"text": "I love the rizz and the vibes.",
+"out": "I love the rizz and the vibes."
+},
+{
+"text": "this is a totally normal sentence about dinner",
+"out": "this is a totally normal sentence about dinner"
+},
+{
+"text": "I knew exactly where the armrest was. I'd been leaning on it an hour. I was flirting with you, Jonah. Badly, apparently. Wait, hang on. If that was flirting, what was all that about leaving early?",
+"out": "I knew exactly where the armrest was. I'd been leaning on it an hour. I was flirting with you, Jonah. Badly, apparently. Wait, hang on. If that was flirting, what was all that about leaving early?"
+},
+{
+"text": "The last train leaves at 11:40 pm.",
+"out": "The last train leaves at 11:40 pm."
+},
+{
+"text": "2816? Hang on a wee second. I've got 2861 here. Ah, there we are. Yours is tagged to Raleigh, but you'll have to pick it up at Newark for customs and drop it off again just past the exit.",
+"out": "2816? Hang on a wee second. I've got 2861 here. Ah, there we are. Yours is tagged to Raleigh, but you'll have to pick it up at Newark for customs and drop it off again just past the exit."
+},
+{
+"text": "Newark. My app says gate 13, the screen says 30, and the announcement sounded like 33. Which one am I supposed to believe?",
+"out": "Newark. My app says gate 13, the screen says 30, and the announcement sounded like 33. Which one am I supposed to believe?"
+},
+{
+"text": "Yeah, well, Priya, I was gonna come over, but you were with the manager and I didn't wanna barge in. Max, that was the club manager, not flirting. I was just finding somewhere we can hear each other. Oh, but I thought you were off me after that 'wow' and vanished. Max, I said 'wow, that's loud.' Someone cranked the speakers mid-sentence.",
+"out": "Yeah, well, Priya, I was gonna come over, but you were with the manager and I didn't wanna barge in. Max, that was the club manager, not flirting. I was just finding somewhere we can hear each other. Oh, but I thought you were off me after that 'wow' and vanished. Max, I said 'wow, that's loud.' Someone cranked the speakers mid-sentence."
+},
+{
+"text": "So, I was on the train this morning, right? And this guy just starts telling me about how his phone died, and then he missed his stop, and then somehow he's looping it into this whole rant about how maps apps make people lazy, and I'm nodding along, half listening, like, 'Uh-huh,' but also kind of thinking about my coffee getting cold, you know? And by the time I realized we'd passed my stop too, I'm just laughing because, well, map apps didn't even enter into it. It was just me zoning out on a perfectly normal Tuesday.",
+"out": "So, I was on the train this morning, right? And this guy just starts telling me about how his phone died, and then he missed his stop, and then somehow he's looping it into this whole rant about how maps apps make people lazy, and I'm nodding along, half listening, like, 'Uh-huh,' but also kind of thinking about my coffee getting cold, you know? And by the time I realized we'd passed my stop too, I'm just laughing because, well, map apps didn't even enter into it. It was just me zoning out on a perfectly normal Tuesday."
+},
+{
+"text": "At this time, we are calling all remaining customers in groups 3 and 4, as well as any standby travelers who have received clearance.",
+"out": "At this time, we are calling all remaining customers in groups 3 and 4, as well as any standby travelers who have received clearance."
+},
+{
+"text": "Aye. Keep both passes handy. And if your connection slips under 45 minutes, speak to the transfer desk before you join the security queue.",
+"out": "Aye. Keep both passes handy. And if your connection slips under 45 minutes, speak to the transfer desk before you join the security queue."
+},
+{
+"text": "Even if I've already got both boarding passes?",
+"out": "Even if I've already got both boarding passes?"
+},
+{
+"text": "Jonah, that's my coat. Unless you've taken up carrying spare earrings. Maeve? I thought you went home. I went to the loo. I came back, your seat was empty, your drink gone, stranger eating your chips. What was I meant to think?",
+"out": "Jonah, that's my coat. Unless you've taken up carrying spare earrings. Maeve? I thought you went home. I went to the loo. I came back, your seat was empty, your drink gone, stranger eating your chips. What was I meant to think?"
+},
+{
+"text": "Room 1208. Checkout is at noon.",
+"out": "Room 1208. Checkout is at noon."
+},
+{
+"text": "Gate 30. 13 was this morning, 33 is Boston, and you'll want to be at 30 by 6:10. 6:40 is when the plane leaves.",
+"out": "Gate 30. 13 was this morning, 33 is Boston, and you'll want to be at 30 by 6:10. 6:40 is when the plane leaves."
+},
+{
+"text": "You did, also told the chips woman you were having a great time. She asked if I was enjoying the show. What was I gonna say, I haven't spoken since my date touched my knee? Oh, you noticed that? You went dead quiet, and I thought I'd messed up.",
+"out": "You did, also told the chips woman you were having a great time. She asked if I was enjoying the show. What was I gonna say, I haven't spoken since my date touched my knee? Oh, you noticed that? You went dead quiet, and I thought I'd messed up."
+},
+{
+"text": "Right, where are you headed? If it's Newark, you're still on the 6:40. If it's New York JFK, that one's been pushed back to 7:15 and the gates changed twice since lunch.",
+"out": "Right, where are you headed? If it's Newark, you're still on the 6:40. If it's New York JFK, that one's been pushed back to 7:15 and the gates changed twice since lunch."
+},
+{
+"text": "Alright, here we go. Listen, mate, I'm gonna give it to you quick and messy like real life: I was chatting with this bloke at the corner shop and he goes off about how the price of milk feels like a personal insult, yeah? And I'm nodding, doing that polite smile thing, but he's already pivoted into saying his cousin in Leeds swears by buying in bulk, only on Tuesdays, and I'm thinking, why Tuesday? But before I can ask, he's into parking tickets and the council and how nobody listens anymore, which is funny 'cause he's not listening to me either. And I'm just stood there going yeah, yeah, right, totally, while my brain's screaming that I'm late and still haven't grabbed my change, and honestly it's like the whole conversation is a roundabout with no exits. By the end, I'm walking out slower than I came in, replaying it all, half amused, half knackered.",
+"out": "Alright, here we go. Listen, mate, I'm gonna give it to you quick and messy like real life: I was chatting with this bloke at the corner shop and he goes off about how the price of milk feels like a personal insult, yeah? And I'm nodding, doing that polite smile thing, but he's already pivoted into saying his cousin in Leeds swears by buying in bulk, only on Tuesdays, and I'm thinking, why Tuesday? But before I can ask, he's into parking tickets and the council and how nobody listens anymore, which is funny 'cause he's not listening to me either. And I'm just stood there going yeah, yeah, right, totally, while my brain's screaming that I'm late and still haven't grabbed my change, and honestly it's like the whole conversation is a roundabout with no exits. By the end, I'm walking out slower than I came in, replaying it all, half amused, half knackered."
+},
+{
+"text": "Attention, please. Flight 462 to Chicago, now boarding at gate 12. All passengers proceed immediately. Final call for rows 20 and above. Have your boarding pass and photo ID ready for inspection. Thank you for your cooperation.",
+"out": "Attention, please. Flight 462 to Chicago, now boarding at gate 12. All passengers proceed immediately. Final call for rows 20 and above. Have your boarding pass and photo ID ready for inspection. Thank you for your cooperation."
+},
+{
+"text": "And tonight I'd like you to kiss me. That's as far as I've got. Right. Here or somewhere quieter? Here. Wait, your phone's buzzing. Yeah, housemate. I told him I'd text if I wanted an excuse to leave, and now he's making up emergencies about a dog we don't own.",
+"out": "And tonight I'd like you to kiss me. That's as far as I've got. Right. Here or somewhere quieter? Here. Wait, your phone's buzzing. Yeah, housemate. I told him I'd text if I wanted an excuse to leave, and now he's making up emergencies about a dog we don't own."
+},
+{
+"text": "Right, where are you headed? If it's Newark, you're still on the 6:40. If it's New York JFK, that one's been pushed back to 7:15 and the gates changed twice since lunch. Newark. My app says gate 13, the screen says 30, and the announcement sounded like 33. Which one am I supposed to believe? Gate 30. 13 was this morning, 33 is Boston, and you'll want to be at 30 by 6:10. 6:40 is when the plane leaves. Okay, gate 30 by 6:10. My bag tag ends in 2816. Is the bag still going straight through to Raleigh? 2816? Hang on a wee second. I've got 2861 here. Ah, there we are. Yours is tagged to Raleigh, but you'll have to pick it up at Newark for customs and drop it off again just past the exit. Even if I've already got both boarding passes? Aye. Keep both passes handy. And if your connection slips under 45 minutes, speak to the transfer desk before you join the security queue.",
+"out": "Right, where are you headed? If it's Newark, you're still on the 6:40. If it's New York JFK, that one's been pushed back to 7:15 and the gates changed twice since lunch. Newark. My app says gate 13, the screen says 30, and the announcement sounded like 33. Which one am I supposed to believe? Gate 30. 13 was this morning, 33 is Boston, and you'll want to be at 30 by 6:10. 6:40 is when the plane leaves. Okay, gate 30 by 6:10. My bag tag ends in 2816. Is the bag still going straight through to Raleigh? 2816? Hang on a wee second. I've got 2861 here. Ah, there we are. Yours is tagged to Raleigh, but you'll have to pick it up at Newark for customs and drop it off again just past the exit. Even if I've already got both boarding passes? Aye. Keep both passes handy. And if your connection slips under 45 minutes, speak to the transfer desk before you join the security queue."
+},
+{
+"text": "It's going to be 25 degrees below zero tonight.",
+"out": "It's going to be 25 degrees below zero tonight."
+},
+{
+"text": "Ladies and gentlemen, this is a revised boarding announcement for Flight 462 with service to Chicago O'Hare. Now invited to continue boarding through Gate 12. At this time, we are calling all remaining customers in groups 3 and 4, as well as any standby travelers who have received clearance. Please approach promptly and present your boarding pass and government-issued photo identification. If you are not yet ready to board, please step aside to allow others to proceed. We appreciate your patience and cooperation as we complete final paperwork and prepare for an on-time departure.",
+"out": "Ladies and gentlemen, this is a revised boarding announcement for Flight 462 with service to Chicago O'Hare. Now invited to continue boarding through Gate 12. At this time, we are calling all remaining customers in groups 3 and 4, as well as any standby travelers who have received clearance. Please approach promptly and present your boarding pass and government-issued photo identification. If you are not yet ready to board, please step aside to allow others to proceed. We appreciate your patience and cooperation as we complete final paperwork and prepare for an on-time departure."
+},
+{
+"text": "Okay, gate 30 by 6:10. My bag tag ends in 2816. Is the bag still going straight through to Raleigh?",
+"out": "Okay, gate 30 by 6:10. My bag tag ends in 2816. Is the bag still going straight through to Raleigh?"
+},
+{
+"text": "Can we sit? Sure, give us a sec. Max, is this that couch you said to avoid? Other one. This one's just ugly. Good. Sit. Okay, when you said you like being told what to do, joke or not? Both, Priya. If it's someone I trust, yeah, I like them taking the lead sometimes.",
+"out": "Can we sit? Sure, give us a sec. Max, is this that couch you said to avoid? Other one. This one's just ugly. Good. Sit. Okay, when you said you like being told what to do, joke or not? Both, Priya. If it's someone I trust, yeah, I like them taking the lead sometimes."
 }
 ]
 }

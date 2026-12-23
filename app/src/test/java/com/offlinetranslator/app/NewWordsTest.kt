@@ -2,6 +2,7 @@ package com.offlinetranslator.app
 
 import com.offlinetranslator.app.asr.ChineseHomophoneFixer
 import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.mt.EnSound
 import com.offlinetranslator.app.mt.NewWords
 import com.offlinetranslator.app.mt.OfflineTranslator
 import com.offlinetranslator.app.mt.SceneTerms
@@ -9,6 +10,7 @@ import com.offlinetranslator.app.mt.TermGlossary
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
+import org.junit.Before
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -24,6 +26,12 @@ class NewWordsTest {
     private val nw by lazy { NewWords.parse(File(assets, "lexicon/new_words.json").readText()) }
     private val glossary by lazy { TermGlossary.parse(File(assets, "lexicon/adult_lexicon.json").readText()) }
     private val exp by lazy { JSONObject(javaClass.classLoader!!.getResource("new_words_expected.json")!!.readText()) }
+
+    /** D-004W：英语读音纠错、生词保留要词频表 */
+    @Before
+    fun setUp() {
+        if (!EnSound.loaded) EnSound.install(File(assets, "lexicon/en_freq.tsv").readText(), File(assets, "lexicon/adult_lexicon.json").readText())
+    }
 
     @After
     fun tearDown() {
@@ -59,6 +67,65 @@ class NewWordsTest {
         }
         assertTrue("${bad.size}/${arr.length()} 处不一致：\n" + bad.take(20).joinToString("\n"), bad.isEmpty())
         assertTrue(arr.length() > 1000)
+    }
+
+    /** D-004W：英语专名读音纠错（带前文）、人名统一、生词占位与 Python 逐句一致；用户真机那几种听法要纠回，普通句不动 */
+    @Test
+    fun enSoundMatchesPython() {
+        val bad = mutableListOf<String>()
+        val snd = exp.getJSONArray("sound")
+        for (i in 0 until snd.length()) {
+            val c = snd.getJSONObject(i)
+            val got = nw.fixAsr(c.getString("text"), Lang.EN, prev = c.getString("prev"))
+            if (got != c.getString("out")) bad += "${c.getString("text")} 期望 ${c.getString("out")} 实际 $got"
+            val gotI = nw.fixAsr(c.getString("text"), Lang.EN, intimate = true, prev = c.getString("prev"))
+            if (gotI != c.getString("out_i")) bad += "${c.getString("text")} [亲密] 期望 ${c.getString("out_i")} 实际 $gotI"
+        }
+        val book = EnSound.NameBook()
+        val names = exp.getJSONArray("names")
+        for (i in 0 until names.length()) {
+            val c = names.getJSONObject(i)
+            val got = book.unify(c.getString("text"))
+            if (got != c.getString("out")) bad += "人名 ${c.getString("text")} 期望 ${c.getString("out")} 实际 $got"
+        }
+        NewWords.install(nw)
+        val oov = exp.getJSONArray("oov")
+        for (i in 0 until oov.length()) {
+            val c = oov.getJSONObject(i)
+            val got = EnSound.oovMask(c.getString("text"), NewWords.enKeep()).first
+            if (got != c.getString("out")) bad += "生词 ${c.getString("text")} 期望 ${c.getString("out")} 实际 $got"
+        }
+        assertTrue("${bad.size} 处不一致：\n" + bad.take(20).joinToString("\n"), bad.isEmpty())
+        assertTrue(snd.length() > 100)
+        // 用户真机：Twan Bull / twinn bowl → 团播，pornogium → 抖音（前文说着直播）；同一句普通话题不改
+        assertEquals("We watched a tuanbo live stream last night.", nw.fixAsr("We watched a Twan Bull live stream last night.", Lang.EN))
+        assertEquals("The douyin livestream had big tips.", nw.fixAsr("The pornogium livestream had big tips.", Lang.EN))
+        assertEquals("Everyone in China is doing twan bo now.", nw.fixAsr("Everyone in China is doing twan bo now.", Lang.EN, prev = "The live stream economy is booming."))
+        assertEquals("I had a twin bowl of soup for lunch.", nw.fixAsr("I had a twin bowl of soup for lunch.", Lang.EN))
+        assertEquals("He signs a contract with the agency.", nw.fixAsr("He signs a contract with the agency.", Lang.EN))
+        // 生词保留：翻完换回原词；成人词表里的词不当生词
+        val (m, pairs) = EnSound.oovMask("The pornogium livestream had big tips.")
+        assertEquals("The XQZ livestream had big tips.", m)
+        assertEquals("pornogium 直播", EnSound.oovRestore("XQZ 直播", pairs))
+        assertEquals(emptyList<Pair<String, String>>(), EnSound.oovMask("she is such a cumslut and cocktease").second)
+        // 混元：生词补“X 翻译成 X”
+        assertTrue(NewWords.merge(emptyList(), "The pornogium livestream had big tips.", Lang.EN, Lang.ZH, intimate = false).contains("pornogium" to "pornogium"))
+    }
+
+    /** 英语前文和人名：草稿再定稿不重复记；停 5 分钟算新的一段 */
+    @Test
+    fun enSessionKeepsContextAndNames() {
+        NewWords.install(nw)
+        NewWords.EnSession.reset()
+        val t0 = 1_000_000L
+        fun fix(s: String, t: Long) = NewWords.EnSession.fix(s, t) { prev -> nw.fixAsr(s, Lang.EN, prev = prev) }
+        fix("The live stream economy is booming.", t0)
+        assertEquals("Most of them stream on douyin.", fix("Most of them stream on Jovian.", t0 + 1000))
+        assertEquals("Then I met Liu Kwame Yang.", fix("Then I met Liu Kwame Yang.", t0 + 2000))
+        assertEquals("And Liu Kwame Yang said hi.", fix("And Leo Kwame Yang said hi.", t0 + 3000))
+        // 停了 5 分钟以上：人名表清掉，Leo 不再改
+        assertEquals("And Leo Kwame Yang said hi.", fix("And Leo Kwame Yang said hi.", t0 + 3000 + NewWords.IDLE_MS + 1))
+        NewWords.EnSession.reset()
     }
 
     @Test
