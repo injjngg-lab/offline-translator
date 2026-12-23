@@ -32,7 +32,7 @@ object ScreenRecorder {
     const val FPS_IDLE = 1
     const val SEGMENT_SEC = 30
     const val KEEP_SEGMENTS = 20
-    const val BITRATE = 700_000
+    const val BITRATE = 400_000   // 留 10 分钟后控制最坏体积（一直大面积变化时 10 分钟约 30 MB，平时文字页没变化不截，约几 MB）
 
     @Volatile private var session: Session? = null
 
