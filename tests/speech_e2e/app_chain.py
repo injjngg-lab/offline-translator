@@ -131,8 +131,9 @@ ZH_HIGH_QUIET_SNR_DB = 25.0
 QUIET_TIER[("zh", "high")] = (M_SENSEVOICE, ZH_HIGH_QUIET_SNR_DB)
 # D-014L：韩语标准档安静时用 SenseVoice（快）、吵时 Cohere Nano；越南语两档安静时用 Zipformer（安静时它更准也更快）、吵时 Cohere。
 # App: ModelCatalog.KO_FAST_MIN_SNR_DB / VI_FAST_MIN_SNR_DB（门槛按 quiet_sweep 定）
-KO_FAST_MIN_SNR_DB = 30.0
-VI_FAST_MIN_SNR_DB = 30.0
+# 用户 12-23“吵的判定条件高一点”：30 → 25（数字见 ModelCatalog.KO_FAST_MIN_SNR_DB 注释）
+KO_FAST_MIN_SNR_DB = 25.0
+VI_FAST_MIN_SNR_DB = 25.0
 QUIET_TIER[("ko", "standard")] = (M_SENSEVOICE, KO_FAST_MIN_SNR_DB)
 # D-016L（用户 12-23“吵的时候才用大号”）：韩语高质量档安静时 Nano，吵时大号 Cohere（App: ModelCatalog.noisyAsrPackFor）
 QUIET_TIER[("ko", "high")] = ("cohere2nano-ko", KO_FAST_MIN_SNR_DB)
