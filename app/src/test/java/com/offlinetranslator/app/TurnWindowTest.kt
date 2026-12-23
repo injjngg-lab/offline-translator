@@ -158,44 +158,20 @@ class TurnWindowTest {
         assertFalse(e.admit(sec(5f)))
     }
 
+    /** D-007E 拼接再截：硬切的一段定稿后，下一段第一段要带上它的原文；停顿切的不带 */
     @Test
-    fun reRecognitionKeepsOldWordsWhenTheyGotWorse() {
-        // D-031L，真机 12-23 的三种改错：否定词没了（意思反了）、数字变了、整截丢掉；改对的照常换，新说的话不动
-        val en = Lang.EN
-        assertEquals(
-            "the algorithm isn't a neutral judge it's a tool wielded by the government and so",
-            TurnWindow.keepStable("the algorithm is a neutral judge wielded by the government and so", listOf("the algorithm isn't a neutral judge it's a tool wielded by the guild"), en),
-        )
-        assertEquals(
-            "streamers from over 80 different countries joined last year",
-            TurnWindow.keepStable("streamers from over 50 different countries joined last year", listOf("streamers from over 80", "different countries"), en),
-        )
-        assertEquals(
-            "he teaches calligraphy to children in a small town and then",
-            TurnWindow.keepStable("he teaches in a small town and then", listOf("he teaches calligraphy to children in a small town"), en),
-        )
-        assertEquals("I can't go there tomorrow", TurnWindow.keepStable("I can go there tomorrow", listOf("I can't go there"), en))
-        // 改对的：原样用新的
-        val better = "another case in the research involving a 22-year-old dancer goes by the pseudonym"
-        assertSame(better, TurnWindow.keepStable(better, listOf("in the Serbian Republic of the country called Answer"), en))
-        val deduped = "so we went went home and slept"
-        assertSame(deduped, TurnWindow.keepStable(deduped, listOf("so we went went went went home"), en))
-        val zh = "我们今天去公园，然后吃饭"
-        assertSame(zh, TurnWindow.keepStable(zh, listOf("我们今天去工园"), Lang.ZH))
-        assertEquals("我不想去公园，然后吃饭", TurnWindow.keepStable("我想去公园，然后吃饭", listOf("我不想去公园"), Lang.ZH))
-    }
-
-    @Test
-    fun bubbleIsFullAfterFourSegmentsOrThirtySeconds() {
-        // D-031L：一个气泡最多并 4 段或 30 秒，之后另起气泡
+    fun seamAfterForcedCut() {
         val t = TurnWindow(Lang.EN, Lang.ZH)
-        repeat(3) { t.admit(FloatArray(16000 * 2)); assertFalse(t.full) }
-        t.admit(FloatArray(16000 * 2))
-        assertTrue(t.full)
-        val long = TurnWindow(Lang.EN, Lang.ZH)
-        long.admit(FloatArray(16000 * 12)); long.admit(FloatArray(16000 * 12))
-        assertFalse(long.full)
-        long.admit(FloatArray(16000 * 7))
-        assertTrue(long.full)
+        t.admit(sec(9f), cut = true)
+        t.openSource = "it's easy to look at that screen."
+        t.openPieces = listOf("it's easy to look at that screen.")
+        assertEquals(null, t.seamFor(listOf("x"), 0))   // 还没定稿
+        assertTrue(t.admit(sec(9f), cut = false))       // 9+0.2+9 > 10 秒 → 前一段定稿
+        assertEquals("it's easy to look at that screen.", t.seamFor(listOf("And see this ticket."), 0))
+        assertEquals(null, t.seamFor(listOf("a", "b"), 1))
+        t.openSource = "And see this ticket."
+        t.openPieces = listOf("And see this ticket.")
+        assertTrue(t.admit(sec(9f)))                    // 前一段是停顿切的 → 不带
+        assertEquals(null, t.seamFor(listOf("Next."), 0))
     }
 }

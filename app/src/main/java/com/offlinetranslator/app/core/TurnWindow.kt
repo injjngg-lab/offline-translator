@@ -196,6 +196,10 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
     }
 
     private val open = ArrayList<FloatArray>()
+    /** 每段未定稿录音是不是一口气说太久被硬切的（切口多在句中，D-007E 拼接再截用） */
+    private val openCut = ArrayList<Boolean>()
+    /** 刚定稿的最后一段是硬切的：未定稿部分第一段接着上一句说，翻时带上上一句（[seamFor]） */
+    private var cutBeforeOpen = false
 
     var committedSource = ""
         private set
@@ -236,12 +240,13 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
     /**
      * 新的一段录音并进这一轮。需要时先把未定稿部分定稿（返回 true）。之后由调用方用 [windowAudio] 重新识别、写 [openSource]。
      */
-    fun admit(samples: FloatArray): Boolean {
+    fun admit(samples: FloatArray, cut: Boolean = false): Boolean {
         val c = wouldCommit(samples.size)
         if (c) commit()
         segments++
         heardSamples += samples.size
         open.add(samples)
+        openCut.add(cut)
         return c
     }
 
@@ -255,7 +260,9 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         openOuts = emptyList()
         committedSource = SpeechHold.join(committedSource, openSource, from)
         committedTranslation = joinTranslation(committedTranslation, openTranslation, to)
+        cutBeforeOpen = openCut.lastOrNull() ?: false
         open.clear()
+        openCut.clear()
         openSource = ""
         openTranslation = ""
     }
@@ -277,6 +284,13 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         val before = committedPieces + pieces.subList(0, i)
         return before.filter { it.isNotBlank() }.takeLast(CONTEXT_PIECES).map { tail(it, from) }
     }
+
+    /**
+     * 第 [i] 段是不是接着硬切的上一段说的（D-007E 拼接再截）：是就返回上一段原文（翻译时取它最后一句接上），否则 null。
+     * 只管未定稿部分第一段（英语等整轮窗口 10 秒、硬切 12 秒，硬切后的段总是先把前面定稿）。
+     */
+    fun seamFor(pieces: List<String>, i: Int): String? =
+        if (i == 0 && cutBeforeOpen && pieces.isNotEmpty()) committedPieces.lastOrNull()?.takeIf { it.isNotBlank() } else null
 
     private fun key(piece: String, ctx: List<String>) = ctx.joinToString("\u0001") + "\u0002" + piece
 

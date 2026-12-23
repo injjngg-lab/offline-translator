@@ -252,7 +252,11 @@ class ConversationController(context: Context, val settings: Settings, val model
         val epoch: Int = Int.MAX_VALUE,
         /** 收音诊断（R71 第三批）：每段的切段原因、收音时钟起止、放大倍数等（见 CaptureDiag）；几段并成一段时按顺序都留着 */
         val cuts: List<Map<String, Any?>> = emptyList(),
-    )
+    ) {
+        /** 一口气说太久被硬切的（不是停顿切的，切口多在句中；D-008E 拼接再截）。收音记了切段原因（"force"）就按它认，没记时退回“停顿 0 秒” */
+        val forcedCut: Boolean get() = !byStop && more.isEmpty() &&
+            (cuts.lastOrNull()?.get("cut")?.let { it == "force" } ?: (pause == 0f))
+    }
 
     /** 手动结束方式下的一轮录音：说话检测切出来的各段先攒着，结束时一起处理 */
     private class ManualTake(val side: Side?, val session: Long) {
@@ -2105,12 +2109,12 @@ class ConversationController(context: Context, val settings: Settings, val model
             val keepChunks: List<String>
             if (merged != null) {
                 turn = merged.turn
-                val committedNow = synchronized(holdLock) { turn.admit(seg.samples) }
+                val committedNow = synchronized(holdLock) { turn.admit(seg.samples, cut = seg.forcedCut) }
                 turn.openSource = heard
                 keepChunks = if (committedNow) merged.committed + merged.openChunks else merged.committed
             } else {
                 turn = TurnWindow(from, to)
-                if (seg.more.isEmpty()) synchronized(holdLock) { turn.admit(seg.samples) }
+                if (seg.more.isEmpty()) synchronized(holdLock) { turn.admit(seg.samples, cut = seg.forcedCut) }
                 turn.openSource = heard
                 keepChunks = emptyList()
             }
@@ -2204,7 +2208,10 @@ class ConversationController(context: Context, val settings: Settings, val model
                 val tAsk = System.nanoTime()
                 mtLock.withLock {
                     waits.lock = System.nanoTime() - tAsk
-                    translatePieces(turn, pieces, from, to, cb, waits, onPiece)
+                    translatePieces(turn, pieces, from, to, cb, waits, onPiece).also {
+                        // D-007E：硬切的一段，趁下一段还在说先把最后一句单独翻好（下一段拼接再截用）
+                        if (seg.forcedCut) runCatching { offline.prepareSeam(pieces.lastOrNull(), from, to) }
+                    }
                 }
             }
             // 联网翻译把已定稿部分当作上一句对话带上
@@ -2444,7 +2451,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             val tp = System.nanoTime()
             val t = hit ?: run {
                 val hist = if (ctx.size >= TurnWindow.CONTEXT_PIECES) emptyList() else history()
-                offline.translateStreaming(piece, from, to, hist, lead = ctx.joinToString("\n").ifEmpty { null }) { p ->
+                offline.translateStreaming(piece, from, to, hist, lead = ctx.joinToString("\n").ifEmpty { null }, seam = turn.seamFor(pieces, i)) { p ->
                     onPiece(i, p, false)
                     onPartial(joined(outs + p))
                 }.also {
