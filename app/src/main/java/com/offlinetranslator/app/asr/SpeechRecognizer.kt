@@ -84,6 +84,10 @@ class SpeechRecognizer(
      */
     private fun effectivePackFor(lang: Lang): ModelPack {
         val pack = packFor(lang)
+        // D-016L：大号 Cohere 还没下完时先用已下好的 Nano（韩语 / 英语高质量档），比退回 SenseVoice 准
+        if (pack.id == ModelCatalog.ASR_EN_COHERE.id && !models.isInstalled(pack) &&
+            (lang == Lang.KO || lang == Lang.EN) && models.isInstalled(ModelCatalog.ASR_KO_COHERE_NANO)
+        ) return ModelCatalog.ASR_KO_COHERE_NANO
         if (pack.id != ModelCatalog.ASR_SENSEVOICE.id && !models.isInstalled(pack) &&
             lang in ModelCatalog.SENSEVOICE_LANGS && models.isInstalled(ModelCatalog.ASR_SENSEVOICE)
         ) return ModelCatalog.ASR_SENSEVOICE
@@ -125,8 +129,43 @@ class SpeechRecognizer(
      * 边说边出草稿（R68）用的快识别：高质量档也用标准档模型（高质量的普通话模型识别一次要好几秒，草稿等不起，
      * 还会占着识别器耽误正式那次）；标准档模型没下载就不出草稿（返回空）。标准档照常识别。
      */
-    @Synchronized
     fun recognizeDraft(lang: Lang, samples: FloatArray): String {
+        // 草稿用自己的一份识别器（1 个线程）和自己的锁：准确版重识别整轮（日语一次 20 秒窗口）时草稿不用等它。
+        // D-023L 同一台机器成对比两轮：日语原文最长不动 22.3→10.3、19.1→11.3 秒，中文 5.2→3.4、5.0→3.4 秒，
+        // 说完后全部定稿 日 18→12 秒、中 10～12→3～5 秒；D-025L 起默认打开。
+        if (separateDraft) {
+            val pack = ModelCatalog.asrPackFor(lang, QualityTier.STANDARD)
+            if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE) {
+                val r = synchronized(draftLock) { decodeOnce(draftRecognizer(pack, lang), AudioGate.trim(samples)) }
+                if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
+                return fixZh(cleanup(r.text, lang), lang, pack)
+            }
+        }
+        return recognizeDraftShared(lang, samples)
+    }
+
+    private val draftLock = Any()
+    private val draftCache = HashMap<String, OfflineRecognizer>()
+    private val draftPacks = ArrayList<String>()
+
+    /**
+     * 草稿那份识别器最多留两种模型（一场对话就两种语言）：换到第三种就把之前的都放掉再加载。
+     * 不放的话换几次语言内存一直涨（云端模拟器 6 GB 内存，英→中→日 第三种加载时 App 涨到 4.3 GB 被系统杀掉）。调用方拿着 draftLock。
+     */
+    private fun draftRecognizer(pack: ModelPack, lang: Lang): OfflineRecognizer {
+        if (pack.id !in draftPacks) {
+            if (draftPacks.size >= 2) {
+                draftCache.values.forEach { it.release() }
+                draftCache.clear()
+                draftPacks.clear()
+            }
+            draftPacks.add(pack.id)
+        }
+        return recognizerFor(pack, lang, draftCache, 1)
+    }
+
+    @Synchronized
+    private fun recognizeDraftShared(lang: Lang, samples: FloatArray): String {
         // 草稿一律用这种语言最快的那个模型，不按噪声换成抗噪的大模型（英语吵时的大模型识别一次要一两秒，
         // 草稿半秒一次等不起，还占着识别器耽误准确版；RW14）。停顿处的准确版照常按噪声选模型。
         val pack = ModelCatalog.asrPackFor(lang, QualityTier.STANDARD)
@@ -312,6 +351,13 @@ class SpeechRecognizer(
         (listOf(effectivePackFor(lang)) + alternatesFor(lang)).distinctBy { it.id }.forEach { p ->
             runCatching { decode(p, FloatArray(AudioCapture.SAMPLE_RATE / 2), lang) }
         }
+        // 草稿那份识别器也先加载预热，第一句边说边出不用等加载
+        if (separateDraft) runCatching {
+            val pack = ModelCatalog.asrPackFor(lang, QualityTier.STANDARD)
+            if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE) {
+                synchronized(draftLock) { decodeOnce(draftRecognizer(pack, lang), FloatArray(AudioCapture.SAMPLE_RATE / 2)) }
+            }
+        }
     }
 
     /** 这种语言在当前档位可能被切到的备用识别模型（见 [quietPackFor]、[routed]），只列已下载的 */
@@ -373,10 +419,11 @@ class SpeechRecognizer(
         else -> "ar"
     }
 
-    private fun recognizerFor(pack: ModelPack, lang: Lang? = null): OfflineRecognizer {
+    private fun recognizerFor(pack: ModelPack, lang: Lang? = null, into: HashMap<String, OfflineRecognizer> = cache,
+                              threadsOverride: Int? = null): OfflineRecognizer {
         val cohere = ModelCatalog.asrKind(pack) == AsrKind.COHERE_TRANSCRIBE
         val key = if (cohere) "${pack.id}@${cohereLang(lang)}" else pack.id
-        cache[key]?.let { return it }
+        into[key]?.let { return it }
         if (!models.isInstalled(pack)) throw IOException(tr("缺少模型：{0}", pack.title))
         // Qwen3-ASR 没有 tokens.txt（用 tokenizer 目录），所以按需查找
         val tokens: String by lazy {
@@ -387,7 +434,7 @@ class SpeechRecognizer(
         val kind = ModelCatalog.asrKind(pack)
         // D-002E 提速：Parakeet Unified 0.6B 编码器大（0.6B），和 SenseVoice 一样一次算整句，按上限开线程
         // （sherpa 文档同结构的 v2 在 RK3588 上 2→4 线程实时率 0.14→0.09）；HAAS 等其他转写器照旧最多 2 个
-        val nThreads = if (pack.id == ModelCatalog.ASR_EN_UNIFIED.id) threads().coerceAtLeast(1) else threadsFor(kind)
+        val nThreads = threadsOverride ?: if (pack.id == ModelCatalog.ASR_EN_UNIFIED.id) threads().coerceAtLeast(1) else threadsFor(kind)
         val modelConfig = when (kind) {
             AsrKind.SENSE_VOICE -> OfflineModelConfig(
                 // 语种设为 auto：一个实例同时服务中英日，模型自己判断语种，准确度几乎不受影响
@@ -466,11 +513,13 @@ class SpeechRecognizer(
         if (is2b) runCatching { loading2b.writeText(System.currentTimeMillis().toString()) }
         val rec = OfflineRecognizer(assetManager = null, config = config)
         if (is2b) loading2b.delete()
-        cache[key] = rec
+        into[key] = rec
         return rec
     }
 
     companion object {
+        /** 草稿识别用单独一份识别器（见 [recognizeDraft]）；D-025L 起默认开，时间线测试关掉它做对照 */
+        @Volatile var separateDraft = true
         /** 识别允许的最多线程数：翻译默认 4 线程，手机 8 核，识别和上一句的翻译同时跑也不抢核（原来一律 2） */
         fun threadCap(settingsThreads: Int): Int = minOf(4, settingsThreads)
 
@@ -673,6 +722,7 @@ class SpeechRecognizer(
     fun release() {
         cache.values.forEach { it.release() }
         cache.clear()
+        synchronized(draftLock) { draftCache.values.forEach { it.release() }; draftCache.clear(); draftPacks.clear() }
         lid?.release()
         lid = null
     }

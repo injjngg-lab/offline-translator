@@ -333,9 +333,57 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("continueNotice", true)
         set(v) = prefs.edit().putBoolean("continueNotice", v).apply()
 
+    /**
+     * 边说边出时要不要显示还会变的淡色字（R72，用户 12-23：“不要这个老是跳来跳去的灰色的字，改来改去的”“选项里面加个选项”）。
+     * 默认不显示：屏幕上只出已经定下来的原文和说完的小半句的译文。
+     * 用户 12-23 再定：原文、译文各一个开关，默认都关（“可以选项里面打开原文的灰字，或者说译文的灰字”）。
+     * 译文这个：没说完的半句也先翻出来用淡色显示。
+     */
+    var showDraftGray: Boolean
+        get() = prefs.getBoolean("showDraftGray", false)
+        set(v) = prefs.edit().putBoolean("showDraftGray", v).apply()
+
+    /**
+     * 原文这个：每次识别的结果直接显示（末尾几个字会跟着改）；关 = 只出两次识别一致的部分。
+     * 默认开（R77，用户 12-23 真机：“用户使用时往往是希望看到对方说的最新的话”“希望最新这段直接用正常颜色显示（哪怕之后还会改几个字）”）；
+     * 上午按 R72 默认关过一版，设置页退出时会把当时的“关”存下来，所以换了存储名，老用户也按新默认来。
+     */
+    var showDraftLiveSource: Boolean
+        get() = prefs.getBoolean("showDraftLiveSourceV2", true)
+        set(v) = prefs.edit().putBoolean("showDraftLiveSourceV2", v).apply()
+
+    /**
+     * 对话气泡里显示什么（R73，用户 12-23：“只显示译文…或者高亮原文，或者高亮译文”）：
+     * 0 自动（自己说的突出原文、对方说的突出译文，原来的样子）、1 都显示突出原文、2 都显示突出译文、3 只显示译文、4 只显示原文。
+     */
+    var bubbleView: Int
+        get() = prefs.getInt("bubbleView", 1).coerceIn(0, 4)   // 默认 1：用户 12-23“默认状态下显示原文和译文，然后高亮原文”
+        set(v) = prefs.edit().putInt("bubbleView", v).apply()
+
+    /** 对话文字大小（R75，用户 12-23：“字号选择小，但高亮的文字还是非常大”）“字号现在选到最小，可能还是有点大…调整的范围”）：
+     * 0 特小、1 小、2 标准、3 大、4 特大；原文、译文、突出的大字一起变 */
+    var bubbleFont: Int
+        get() = prefs.getInt("bubbleFontV2", 0).coerceIn(0, 4)   // 默认 0：用户 12-23“然后字体默认是最小”
+        set(v) = prefs.edit().putInt("bubbleFontV2", v).apply()
+
+    /** 长段话不分小段、整段显示（R74，用户 12-23：“默认是这种短的，然后可以选择长的”）；默认关 = 分成短小段，原文挨着译文 */
+    var longParas: Boolean
+        get() = prefs.getBoolean("longParas", false)
+        set(v) = prefs.edit().putBoolean("longParas", v).apply()
+
     var showTiming: Boolean
         get() = prefs.getBoolean("showTiming", false)
         set(v) = prefs.edit().putBoolean("showTiming", v).apply()
+
+    /** R71：本机留最近 30 句录音，“上传诊断数据”时一起带上（查听错用）；关掉就不留、已留的删掉 */
+    /** R71 第二批：对话页录屏（只录本 App 对话页最近约 3 分钟，开发测试用，上传诊断数据时一起带上）；关掉就不录、已录的删掉 */
+    var diagScreenRecord: Boolean
+        get() = prefs.getBoolean("diagScreenRecord", true)
+        set(v) = prefs.edit().putBoolean("diagScreenRecord", v).apply()
+
+    var diagKeepAudio: Boolean
+        get() = prefs.getBoolean("diagKeepAudio", true)
+        set(v) = prefs.edit().putBoolean("diagKeepAudio", v).apply()
 
     /**
      * 亲密模式（R52，用户 12-21：“软件默认普通场景不进入成人向，打开亲密模式才优先成人向”；同日同意并成一个开关）：默认关。

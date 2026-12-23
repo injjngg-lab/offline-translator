@@ -16,7 +16,11 @@ class TranslatorApp : Application() {
     override fun onCreate() {
         super.onCreate()
         com.offlinetranslator.app.diag.CrashLog.install(this)
+        com.offlinetranslator.app.diag.DiagJournal.init(this)
         com.offlinetranslator.app.diag.LastUsed.init(this)
+        com.offlinetranslator.app.diag.DiagJournal.record("launch", mapOf(
+            "version" to runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull(),
+            "lastStep" to com.offlinetranslator.app.diag.LastUsed.previousStep))
         com.offlinetranslator.app.mt.LlamaBridge.nativeLibDir = applicationInfo.nativeLibraryDir
         settings = Settings(this)
         // 界面语言（R57）：要在任何界面文字生成之前定下来
