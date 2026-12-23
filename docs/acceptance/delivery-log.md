@@ -16,7 +16,7 @@
   - ②日常句探针 83 句英语（不带前文、带上一句、硬塞直播前文三种）误改 0；仓库英语句子库 32,204 句（前一句当前文）误改 0；极端测试——每句都硬塞“直播、主播、机构”前文——误改 2/32,204（twobo、townbo 两个本来就是乱码词）。test_everyday_probe 491 句 0 处不符。
   - ③dialogue_entry：纯普通对话 0 句被判成人话；生词保留放过成人词表全部英语词（cumslut、cocktease 不当生词）；读音纠错的成人向词条只在亲密模式用。G-general/G-adult 云端跑（PR CI）。
   - ④本机 Kotlin（EnSound.kt 编译跑）和 Python 在 32,235 句上读音纠错（两种前文）、人名统一、生词占位、读音编码逐句一致；new_words_expected.json 加 sound/names/oov 三节，NewWordsTest.enSoundMatchesPython、enSessionKeepsContextAndNames。
-  - 提速（R29）：识别纠错的错写先用普通子串筛再跑正则（NewWords.fixAsr ↔ new_words._asr_rules），Python 每句 0.99→0.08 毫秒，3.2 万句英语整扫 30 秒→2.3 秒（期望值文件前后完全一样）；App 每句少跑约 140 个正则（英语）。新加的读音匹配：没场景词时每句约 12 微秒就返回，有场景词最坏约 70 微秒（电脑单线程），词频表 2 MB 后台加载约 0.3 秒。用户能感到的速度不变。
+  - 提速（R29）：识别纠错的错写先用普通子串筛再跑正则（NewWords.fixAsr ↔ new_words._asr_rules），Python 每句 0.99→0.08 毫秒，3.2 万句英语整扫 30 秒→2.3 秒（期望值文件前后完全一样）；App 每句少跑约 140 个正则（英语）。新加的读音匹配：没场景词时每句约 12 微秒就返回，有场景词最坏约 70 微秒（电脑单线程），词频表 2 MB 后台加载约 0.3 秒；内存改紧凑存法（排好序的长字符串 + 起点 + 一字节词频，二分查找）20 MB→3 MB，速度不变。用户能感到的速度不变。
   - 错写要场景词只对 asr_scene 的词条（抖音：错写 jovian 本身是正经词）；团播的错写（twine bowl 等）照旧不要场景词，第一句没前文也能纠回（真机第 4 次那句单测仍过）。
   - 词频表 en_freq.tsv 来自 wordfreq 3.1.1（代码 Apache-2.0、数据 CC-BY-SA，只记录）。
   - G-realdevice：待真机确认——外放同一段团播视频（英语标准档），看 “Tuanbo” 那几处译文是不是“团播”、“Douyin” 是不是“抖音”、streamer 是不是“主播”，同一个人名前后是否一个写法。

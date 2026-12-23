@@ -38,9 +38,33 @@ object EnSound {
     private val TITLES = "mr mrs ms miss dr doctor professor prof president sir madam uncle aunt auntie teacher coach captain officer".split(" ").toSet()
     private const val NAME_COMMON = 4.5 // 人名统一：zipf ≥ 4.5 的常用词（German、Town、Time）不参与
 
-    @Volatile private var freq: Map<String, Double> = emptyMap()
+    /**
+     * 词频表的紧凑存法（17 万词）：按词排好接成一个长字符串 + 每个词的起点 + 每个词的 zipf×10（一个字节），二分查找。
+     * 用 HashMap 要约 20 MB 内存，这样约 3 MB，查一次十几次比较（微秒以内）。
+     */
+    private class Freq(val blob: String, val starts: IntArray, val z: ByteArray) {
+        val size get() = z.size
+        fun get(w: String): Double {
+            var lo = 0
+            var hi = size - 1
+            while (lo <= hi) {
+                val mid = (lo + hi) ushr 1
+                val c = cmp(w, starts[mid], starts[mid + 1])
+                if (c == 0) return z[mid] / 10.0
+                if (c > 0) lo = mid + 1 else hi = mid - 1
+            }
+            return 0.0
+        }
+        private fun cmp(w: String, a: Int, b: Int): Int {
+            val n = minOf(w.length, b - a)
+            for (k in 0 until n) { val d = w[k] - blob[a + k]; if (d != 0) return d }
+            return w.length - (b - a)
+        }
+    }
+
+    @Volatile private var freq: Freq? = null
     @Volatile private var keep: Set<String> = emptySet()
-    val loaded get() = freq.isNotEmpty()
+    val loaded get() = (freq?.size ?: 0) > 0
 
     /** 启动时（后台线程）：词频表 + 成人词表里的英语词（不当成不认识的词） */
     fun load(context: Context) {
@@ -51,12 +75,24 @@ object EnSound {
     }
 
     fun install(freqTsv: String, adultJson: String?) {
-        val m = HashMap<String, Double>(200_000)
+        val rows = ArrayList<Pair<String, Int>>(170_000)
         for (l in freqTsv.lineSequence()) {
             if (l.isEmpty() || l.startsWith("#")) continue
             val t = l.indexOf('\t')
-            if (t > 0) m[l.substring(0, t)] = l.substring(t + 1).trim().toInt() / 10.0
+            if (t > 0) rows += l.substring(0, t) to l.substring(t + 1).trim().toInt()
         }
+        rows.sortWith { x, y -> x.first.compareTo(y.first) }   // String.compareTo 按字符比，和 Freq.cmp 一致
+        val sb = StringBuilder()
+        val starts = IntArray(rows.size + 1)
+        val zs = ByteArray(rows.size)
+        var last: String? = null
+        var n = 0
+        for ((w, v) in rows) {
+            if (w == last) continue   // 重复的词只留第一条
+            starts[n] = sb.length; sb.append(w); zs[n] = v.coerceIn(0, 127).toByte(); n++; last = w
+        }
+        starts[n] = sb.length
+        val m = Freq(sb.toString(), starts.copyOf(n + 1), zs.copyOf(n))
         val k = HashSet<String>()
         if (adultJson != null) {
             val root = JSONObject(adultJson)
@@ -77,7 +113,7 @@ object EnSound {
         freq = m
     }
 
-    fun zipf(w: String): Double = freq[w.lowercase().replace('’', '\'')] ?: 0.0
+    fun zipf(w: String): Double = freq?.get(w.lowercase().replace('’', '\'')) ?: 0.0
 
     private val SUFFIXES = listOf("'s" to "", "s" to "", "es" to "", "ed" to "", "ed" to "e", "ing" to "", "ing" to "e", "ly" to "", "er" to "",
         "est" to "", "ies" to "y", "ied" to "y", "ness" to "", "able" to "", "able" to "e")
