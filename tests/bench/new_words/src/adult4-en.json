@@ -449,6 +449,7 @@
   "src": "en",
   "cat": "性行为与身体",
   "forms": [
+   "pussy",
    "coochie",
    "cooch"
   ],
@@ -456,19 +457,6 @@
    "zh": "小穴"
   },
   "adult": true,
-  "ex": []
- },
- {
-  "id": "vst-en-00038-f1",
-  "src": "en",
-  "cat": "性行为与身体",
-  "adult": true,
-  "forms": [
-   "pussy"
-  ],
-  "tr": {
-   "zh": "逼"
-  },
   "ex": []
  },
  {
@@ -7712,15 +7700,10 @@
    "tight pussy"
   ],
   "tr": {
-   "zh": "紧逼"
+   "zh": "紧致的小穴"
   },
   "adult": true,
-  "ex": [],
-  "ok": {
-   "zh": [
-    "紧致的小穴"
-   ]
-  }
+  "ex": []
  },
  {
   "id": "vst-en-00785",
