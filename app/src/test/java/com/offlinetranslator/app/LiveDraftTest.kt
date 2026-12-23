@@ -135,4 +135,23 @@ class LiveDraftTest {
         val again = d.feed("Well I think we should go now, $long so we").fixed
         assertTrue(again.none { it.startsWith("because it is") })
     }
+
+    /**
+     * D-028L（用户 12-23 真机录屏：长段说话时中文最长 17 秒不动）：识别回头改了前面一个词，
+     * 后面新说的话照样两次一致就交出去翻，不被前面卡住；分小段显示时也不重复、不丢字
+     */
+    @Test
+    fun steadyKeepsGoingWhenAnEarlierWordChanges() {
+        val d = LiveDraft(Lang.EN, Lang.ZH, eager = true, steady = true)
+        d.feed("And like the dedicated team of experts, but")
+        val t = d.feed("And like the dedicated team of experts, but I was")
+        assertEquals(listOf("And like the dedicated team of experts,"), t.fixed)
+        d.putFixed(t.fixed[0], "还有那支专业的专家团队，")
+        // 开头的 And 没了（少一个词），后面接着说
+        d.feed("Like the dedicated team of experts, but I was looking at the people, and they")
+        val u = d.feed("Like the dedicated team of experts, but I was looking at the people, and they were")
+        assertEquals(listOf("but I was looking at the people,"), u.fixed)
+        val paras = d.paras("Like the dedicated team of experts, but I was looking at the people, and they were")
+        assertEquals("but I was looking at the people, and they were", paras.last().source)
+    }
 }
