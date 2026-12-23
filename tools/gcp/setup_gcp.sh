@@ -18,8 +18,8 @@ gcloud iam service-accounts describe "$SA" >/dev/null 2>&1 || gcloud iam service
 gcloud projects add-iam-policy-binding "$P" --member="serviceAccount:$SA" --role=roles/compute.instanceAdmin.v1 --condition=None >/dev/null
 gcloud iam workload-identity-pools describe github --location=global >/dev/null 2>&1 || \
   gcloud iam workload-identity-pools create github --location=global --display-name="GitHub Actions"
-gcloud iam workload-identity-pools providers describe gh --location=global --workload-identity-pool=github >/dev/null 2>&1 || \
-  gcloud iam workload-identity-pools providers create-oidc gh --location=global --workload-identity-pool=github \
+gcloud iam workload-identity-pools providers describe github-oidc --location=global --workload-identity-pool=github >/dev/null 2>&1 || \
+  gcloud iam workload-identity-pools providers create-oidc github-oidc --location=global --workload-identity-pool=github \
     --issuer-uri=https://token.actions.githubusercontent.com \
     --attribute-mapping=google.subject=assertion.sub,attribute.repository=assertion.repository \
     --attribute-condition="assertion.repository=='$R'"
@@ -45,6 +45,6 @@ gcloud billing budgets list --billing-account="$BA" --format='value(displayName)
     --budget-amount="$CAP" --filter-projects="projects/$P" --credit-types-treatment=exclude-all-credits \
     --start-date=2026-10-26 --end-date=2027-01-31 --threshold-rule=percent=0.5 --threshold-rule=percent=0.8 --threshold-rule=percent=1.0 \
     --notifications-rule-pubsub-topic="projects/$P/topics/gh-budget"
-echo "WIF_PROVIDER=projects/$N/locations/global/workloadIdentityPools/github/providers/gh"
+echo "WIF_PROVIDER=projects/$N/locations/global/workloadIdentityPools/github/providers/github-oidc"
 echo "SA=$SA"
 echo OK
