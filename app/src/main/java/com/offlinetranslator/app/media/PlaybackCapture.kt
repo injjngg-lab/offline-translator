@@ -61,7 +61,9 @@ class PlaybackCapture(
     /** 开始抓；失败返回 false（多半是系统不让或格式不支持） */
     fun start(): Boolean {
         if (running) return true
-        val r = build(16000)?.also { sourceRate = 16000 } ?: build(48000)?.also { sourceRate = 48000 } ?: return false
+        // 刚拿到录制授权或刚关掉上一次时，系统音频偶尔一下子建不起来（整机测试见过：没有异常、只是没初始化）：歇 0.3 秒再试一次，只在失败时多等
+        fun once() = build(16000)?.also { sourceRate = 16000 } ?: build(48000)?.also { sourceRate = 48000 }
+        val r = once() ?: run { Log.w(TAG, "内录第一次没建起来，0.3 秒后再试"); runCatching { Thread.sleep(300) }; once() } ?: return false
         runCatching { r.startRecording() }.onFailure { Log.w(TAG, "开始内录失败", it); r.release(); return false }
         record = r
         running = true
