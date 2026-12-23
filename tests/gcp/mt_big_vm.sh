@@ -35,11 +35,14 @@ for m in $(kv models); do
   pk=$(kv pick_$m); [ -z "$pk" ] && pk=$(kv pick)
   extra="--subset $(kv subset) --threads 4"; [ -n "$(kv dirs)" ] && extra="$extra --dirs $(kv dirs)"; [ -n "$pk" ] && extra="$extra --pick $pk"
   [ $m = vnxlex ] && extra="$extra --names"
-  seq 1 $n | xargs -P $PAR -I{} sh -c "python3 tests/mt_big/run_eval.py run $KIND $CLI model-$m.gguf results/out-$m-{}_$n.jsonl --shard {}/$n $extra > results/log-$m-{}.txt 2>&1 || echo 片 {} 失败"
+  # 每片在自己的目录里跑：run_eval.py 的快模型分支把输入写到当前目录固定文件名 vnx_in.txt，同目录并行会互相覆盖（12-23 试跑 3 踩到：译文错位一句）
+  W=$PWD; CLIA=$(readlink -f "$CLI")
+  seq 1 $n | xargs -P $PAR -I{} sh -c "mkdir -p $W/shards/$m-{} && cd $W/shards/$m-{} && python3 $W/tests/mt_big/run_eval.py run $KIND $CLIA $W/model-$m.gguf $W/results/out-$m-{}_$n.jsonl --shard {}/$n $extra > $W/results/log-$m-{}.txt 2>&1 || echo 片 {} 失败"
   echo "$m 翻完：$(( $(date +%s) - t0 )) 秒"
 done
 if grep -q '^comet=1' tests/mt_big/run.txt; then
   pip -q install numpy "setuptools<70" unbabel-comet --extra-index-url https://download.pytorch.org/whl/cpu >/dev/null
+  echo "翻译全部完成：$(( $(date +%s) - t0 )) 秒，开始 COMET" | tee -a results/timing.txt
   python3 tests/mt_big/run_eval.py comet results/out-*.jsonl
 fi
-echo "全部完成：$(( $(date +%s) - t0 )) 秒" | tee results/timing.txt
+echo "全部完成：$(( $(date +%s) - t0 )) 秒" | tee -a results/timing.txt
