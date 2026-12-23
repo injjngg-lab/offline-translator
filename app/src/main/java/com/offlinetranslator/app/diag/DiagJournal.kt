@@ -77,23 +77,35 @@ object DiagJournal {
         lines?.toList() ?: journalFile()?.takeIf { it.exists() }?.readLines()?.filter { it.isNotBlank() }?.takeLast(MAX_LINES).orEmpty()
     }
 
-    /** 存这一句的录音（16 kHz 单声道 16 位 WAV），返回文件名；只保留最近 [MAX_CLIPS] 段 */
+    /**
+     * 存这一句的录音（16 kHz 单声道 16 位 WAV），返回文件名；只保留最近 [MAX_CLIPS] 段。
+     * 调用处只拷一份采样（几毫秒），转 WAV、写盘、删旧的都在后台线程做，不耽误下一句识别。
+     */
     fun saveClip(id: String, samples: FloatArray, more: List<FloatArray> = emptyList()): String? {
         val dir = audioRoot ?: return null
-        return runCatching {
-            dir.mkdirs()
-            val total = samples.size + more.sumOf { it.size }
-            if (total < SAMPLE_RATE / 5) return null
-            val keep = minOf(total, MAX_CLIP_SEC * SAMPLE_RATE)
-            val all = FloatArray(total).also { dst ->
-                var p = 0
-                for (a in listOf(samples) + more) { System.arraycopy(a, 0, dst, p, a.size); p += a.size }
+        val total = samples.size + more.sumOf { it.size }
+        if (total < SAMPLE_RATE / 5) return null
+        val keep = minOf(total, MAX_CLIP_SEC * SAMPLE_RATE)
+        // 只拷最后 keep 个采样
+        val tail = FloatArray(keep)
+        var skip = total - keep
+        var p = 0
+        for (a in listOf(samples) + more) {
+            if (skip >= a.size) { skip -= a.size; continue }
+            val n = a.size - skip
+            System.arraycopy(a, skip, tail, p, n); p += n; skip = 0
+        }
+        val name = safeName(id) + ".wav"
+        runCatching {
+            writer.execute {
+                runCatching {
+                    dir.mkdirs()
+                    File(dir, name).writeBytes(wav(tail))
+                    pruneClips(dir, MAX_CLIPS)
+                }
             }
-            val name = safeName(id) + ".wav"
-            File(dir, name).writeBytes(wav(all, total - keep, keep))
-            pruneClips(dir, MAX_CLIPS)
-            name
-        }.getOrNull()
+        }
+        return name
     }
 
     fun clear() {
