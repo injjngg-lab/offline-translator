@@ -141,7 +141,8 @@ class ModelCatalogTest {
         assertEquals(high.size, high.toSet().size)
         val highJaVi = ModelCatalog.packsFor(listOf(Lang.JA, Lang.VI), "u", QualityTier.HIGH).map { it.id }
         // 日语+越南语的自动模式：SenseVoice 判断语种，说是日语时再用 Whisper 复核（越南语常被它标成别的语言）
-        assertEquals(listOf("vad", "asr-ja-haas15", "asr-vi-30m", "asr-sensevoice", "asr-lid-whisper-base"),
+        // D-016L：高质量档越南语吵时用的大号 Cohere 也要下载
+        assertEquals(listOf("vad", "asr-ja-haas15", "asr-vi-30m", "asr-ar-cohere2", "asr-sensevoice", "asr-lid-whisper-base"),
             highJaVi.filter { it.startsWith("vad") || it.startsWith("asr") })
         // 旧签名 = 标准档
         assertEquals(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u"), ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", QualityTier.STANDARD))
@@ -369,8 +370,11 @@ class ModelCatalogTest {
         assertEquals(ModelCatalog.ASR_KO_COHERE_NANO, ModelCatalog.noisyAsrPackFor(Lang.KO, S, ModelCatalog.ASR_SENSEVOICE))
         assertEquals(ModelCatalog.AsrKind.COHERE_TRANSCRIBE, ModelCatalog.asrKind(ModelCatalog.ASR_KO_COHERE_NANO))
         assertTrue(ModelCatalog.ASR_KO_COHERE_NANO in ModelCatalog.asrPacksFor(listOf(Lang.ZH, Lang.KO), S))
-        // 越南语还没换（D-016L 在量）
-        for (t in listOf(S, H)) assertNull(ModelCatalog.noisyAsrPackFor(Lang.VI, t, ModelCatalog.ASR_VI))
+        // 越南语：标准档不换；高质量档吵时大号 Cohere（D-016L），大号崩过就不换
+        assertNull(ModelCatalog.noisyAsrPackFor(Lang.VI, S, ModelCatalog.ASR_VI))
+        assertEquals(ModelCatalog.ASR_KO_COHERE, ModelCatalog.noisyAsrPackFor(Lang.VI, H, ModelCatalog.ASR_VI))
+        assertTrue(ModelCatalog.ASR_KO_COHERE in ModelCatalog.asrPacksFor(listOf(Lang.ZH, Lang.VI), H))
+        assertFalse(ModelCatalog.ASR_KO_COHERE in ModelCatalog.asrPacksFor(listOf(Lang.ZH, Lang.VI), S))
         assertTrue("asr-ko-moonshine" in ModelCatalog.OBSOLETE_PACK_IDS)
         assertEquals(ModelCatalog.AsrKind.QWEN3_ASR, ModelCatalog.asrKind(ModelCatalog.ASR_KO_QWEN3))
         // 自动模式判断语种仍靠 SenseVoice

@@ -257,7 +257,10 @@ object ModelCatalog {
     )
 
     /** D-014L：韩语标准档估出信噪比不低于它用 SenseVoice（快），更吵或估不出用 [ASR_KO_COHERE_NANO]；和 app_chain.KO_FAST_MIN_SNR_DB 一致 */
-    const val KO_FAST_MIN_SNR_DB = 30.0
+    // 用户 12-23“吵的判定条件高一点”（只有明显吵才算，一般背景声不算）：30 → 25。同批真人录音离线扫（错误率 安静/外放/嘈杂，括号 = 换到慢模型的句子比例）：
+    // 韩语标准档 30 dB 8.3/16.8/29.6（13/97/97%）→ 25 dB 8.6/17.1/29.7（5/91/91%）；高质量档 7.2/11.8/22.9 → 7.4/12.2/23.1；
+    // 越南语高质量档安静时换到大号的句子 43% → 31%，外放 11.6 → 12.1。再严到 20 dB 外放要多错 2 个点以上，没取。
+    const val KO_FAST_MIN_SNR_DB = 25.0
 
 
     /**
@@ -268,6 +271,9 @@ object ModelCatalog {
         lang == Lang.KO && tier == QualityTier.STANDARD && primary.id == ASR_SENSEVOICE.id -> ASR_KO_COHERE_NANO
         // D-016L：韩语高质量档平时 Nano，吵时大号 Cohere（大号在这台手机加载崩过就不换）
         lang == Lang.KO && tier == QualityTier.HIGH && primary.id == ASR_KO_COHERE_NANO.id && en2b() -> ASR_KO_COHERE
+        // D-016L：越南语高质量档安静时 Zipformer（安静时它更准），吵时大号 Cohere（language="vi"）。整链路 d016l-vi-2b（门槛 30 dB 时的数；用户要求判定更严后取 25）：
+        // 真人 干净/外放/嘈杂 10.1/21.2/34.7% → 9.1/13.3/26.6%；COMET 79.3/70.6/63.3 → 80.2/76.8/69.1。标准档不换（快速档不许慢三倍）
+        lang == Lang.VI && tier == QualityTier.HIGH && primary.id == ASR_VI.id && en2b() -> ASR_KO_COHERE
         else -> null
     }
 
