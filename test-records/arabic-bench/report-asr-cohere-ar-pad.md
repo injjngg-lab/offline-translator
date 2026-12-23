@@ -35,4 +35,4 @@
 **sada** 参考：الديرة نت الديرة دوت الديرة نت الديرة نت
 - Cohere Transcribe Arabic（int8）+ 截断重解：الديرة
 
-CPU：4 核；sherpa-onnx 2.0.4；运行 https://github.com/injjngg-lab/offline-translator/actions/runs/50613525771（提交 c13805c）
+CPU：4 核；sherpa-onnx 2.0.4；运行 云端运行 50613525771（提交 c13805c）

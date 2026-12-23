@@ -429,4 +429,4 @@ Hy_Assistant：『我想要看到』、『（参考：싫어. 보고 싶으면 �
 - 70.99：就一件，二十三公斤。给我靠过道的座位。 → Chỉ một chiếc, 23 kg. Hãy cho tôi chỗ ngồi ở lối đi phía bên kia（参考：Một kiện thôi, hai mươi ba cân. Cho tôi ghế cạnh lối đi nhé.）
 </details>
 
-工作流运行：https://github.com/injjngg-lab/offline-translator/actions/runs/50086598099（提交 cfb5947）
+工作流运行：云端运行 50086598099（提交 cfb5947）

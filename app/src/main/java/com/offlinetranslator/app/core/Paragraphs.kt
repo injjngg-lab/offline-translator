@@ -57,7 +57,8 @@ object Paragraphs {
         if (SpeechSegmenter.units(p.source, from.code) <= MAX_UNITS) return listOf(p)
         val a = sentences(p.source)
         val b = sentences(p.translation)
-        if (a.size < 2 || a.size != b.size) return listOf(p)
+        if (a.size < 2 || b.size < 2) return listOf(p)
+        if (a.size != b.size) return alignLoose(a, b, from, to) ?: listOf(p)
         val na = a.sumOf { it.length }.toFloat()
         val nb = b.sumOf { it.length }.toFloat()
         // 走到每一句结尾时，两边进度差太多说明其实错开了
@@ -66,10 +67,48 @@ object Paragraphs {
         for (i in a.indices) {
             sa += a[i].length
             sb += b[i].length
-            if (kotlin.math.abs(sa / na - sb / nb) > MAX_DRIFT) return listOf(p)
+            if (kotlin.math.abs(sa / na - sb / nb) > MAX_DRIFT) return alignLoose(a, b, from, to) ?: listOf(p)
         }
         return a.zip(b) { x, y -> Para(x, y) }
     }
+
+    /**
+     * 句子数对不上（口语里常见：译文把两句并成一句，真机 25 秒的长段是 9 句对 7 句）时的近似对应（D-028L）：
+     * 原文每说完一句，看译文有没有哪一句刚好也在差不多的进度（差 [NEAR] 以内）结束，有就在这里一起断开；
+     * 没有就接着往下并。断出来的每小段两边都不空；一处都断不开返回 null。
+     * 原来对不上就整段不拆，真机上变成十几行英文在上、十行中文在下，没法对照。
+     */
+    private fun alignLoose(a: List<String>, b: List<String>, from: Lang, to: Lang): List<Para>? {
+        val na = a.sumOf { it.length }.toFloat()
+        val nb = b.sumOf { it.length }.toFloat()
+        if (na <= 0f || nb <= 0f) return null
+        val endB = FloatArray(b.size)
+        var acc = 0
+        for (j in b.indices) { acc += b[j].length; endB[j] = acc / nb }
+        val out = ArrayList<Para>()
+        var ia = 0
+        var ib = 0
+        var sa = 0
+        for (i in 0 until a.size - 1) {
+            sa += a[i].length
+            val pa = sa / na
+            var best = -1
+            for (j in ib until b.size - 1) {
+                if (best < 0 || kotlin.math.abs(endB[j] - pa) < kotlin.math.abs(endB[best] - pa)) best = j
+            }
+            if (best < 0 || kotlin.math.abs(endB[best] - pa) > NEAR) continue
+            out.add(Para(joinAll(a.subList(ia, i + 1), from), joinAll(b.subList(ib, best + 1), to)))
+            ia = i + 1
+            ib = best + 1
+        }
+        if (out.isEmpty()) return null
+        out.add(Para(joinAll(a.subList(ia, a.size), from), joinAll(b.subList(ib, b.size), to)))
+        return out
+    }
+
+    private fun joinAll(parts: List<String>, lang: Lang): String = parts.fold("") { x, y -> TurnWindow.joinTranslation(x, y, lang) }
+
+    private const val NEAR = 0.08f
 
     private const val MAX_DRIFT = 0.2f
 

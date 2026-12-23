@@ -34,4 +34,4 @@
 **sada** 参考：الديرة نت الديرة دوت الديرة نت الديرة نت
 - Sirocco-ASR-v1（AI71，2.1B，transformers fp32 只比准确率）：الديرة. الديرة نت. توتنهام. الديرة نت. الديرة نت. توتنهام.
 
-CPU：4 核                               INTEL(R) XEON(R) PLATINUM 8573C；sherpa-onnx 2.0.4；运行 https://github.com/injjngg-lab/offline-translator/actions/runs/50603315208（提交 3cea7d1）
+CPU：4 核                               INTEL(R) XEON(R) PLATINUM 8573C；sherpa-onnx 2.0.4；运行 云端运行 50603315208（提交 3cea7d1）

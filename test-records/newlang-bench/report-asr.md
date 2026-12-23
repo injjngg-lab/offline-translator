@@ -134,4 +134,4 @@
 - Whisper small（指定语种）：Kini, satu-satunya serangga yang tidak boleh melepat sayapnya adalah pepatong dan lalat Mei Fly.
 - Whisper turbo（指定语种）：Kini, satu-satunya serangga yang tidak boleh melipat sayapnya adalah pepatung dan lalat mayfly.
 
-CPU：4 核                               Intel(R) Xeon(R) 6975P-C
+CPU：4 核                               云端机器

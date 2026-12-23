@@ -9,6 +9,7 @@
   python3 ocr_bench.py --set /tmp/ocrset --models /tmp/ocrm --configs v5m,v6s --langs zh,en --levels photo
   结果：--out 目录下 summary.json / summary.md / details.jsonl（逐张逐组）
 """
+import math
 import argparse
 import json
 import os
@@ -25,6 +26,7 @@ from shapely.geometry import Polygon
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ocr_engine as E  # noqa: E402
+import layout as L  # noqa: E402
 from make_testset import norm_text  # noqa: E402
 
 # 候选方案：名字 → (检测模型目录, 识别方式, 识别模型目录, 检测边长)
@@ -37,6 +39,10 @@ REC = {
     "th5": ("pp", "th_PP-OCRv5_mobile_rec_onnx"), "ko5": ("pp", "korean_PP-OCRv5_mobile_rec_onnx"),
     "hi5": ("pp", "devanagari_PP-OCRv5_mobile_rec_onnx"), "lat5": ("pp", "latin_PP-OCRv5_mobile_rec_onnx"),
     "lao": ("lao", "lao"), "lao32": ("lao32", "lao"),
+    "othai": ("ppflat", "othai"), "th5othai": ("pair", "th5|othai"),
+    "qota": ("pp", "qota"), "ko5qota": ("pair", "ko5|qota"),
+    "vie": ("vie", "viesvtr/viesvtr_v7.onnx"), "astervie": ("pair", "aster|vie"),
+    "vieb": ("vieb", "viesvtr/viesvtr_v7.onnx"), "astervieb": ("pair", "aster|vieb"),
     "aster": ("aster", "asternet"), "asterq": ("aster", "asternetq"), "v6mvi": ("pp", "pp-ocrv6-medium-rec-vietnamese"),
 }
 LEADER = re.compile(r"[.·…‥]{3,}|(?:[.·] ){3,}")
@@ -93,9 +99,16 @@ def evaluate(gt, pred, lang):
     for j in range(len(P)):
         groups[find(len(G) + j)][1].append(j)
 
+    _a = L.page_angle([{"quad": l["quad"]} for l in pred]) if pred else 0.0
+    ca, sa = math.cos(-_a), math.sin(-_a)
+
     def ordered(idx, items, polys):
-        """按行：竖直方向重叠一半以上的算同一行，行从上到下、行内从左到右。"""
-        boxes = {k: polys[k].bounds for k in idx}
+        """按行：竖直方向重叠一半以上的算同一行，行从上到下、行内从左到右。
+        和 App（layout.blocks）一样先按整页倾角转正再排：歪拍的照片按原图外接框排会把段落里的行排乱，字错率虚高（D-004P）。"""
+        boxes = {}
+        for k in idx:
+            q = [(x * ca - y * sa, x * sa + y * ca) for x, y in items[k]["quad"]]
+            boxes[k] = (min(p[0] for p in q), min(p[1] for p in q), max(p[0] for p in q), max(p[1] for p in q))
         rows = []
         for k in sorted(idx, key=lambda k: boxes[k][1]):
             x0, y0, x1, y1 = boxes[k]
@@ -143,8 +156,15 @@ def build(cfg, models, side, threads):
     rec_k = rec_k or det_k
     det = E.Detector(os.path.join(models, DET[det_k]), side=side_, threads=threads)
     kind, d = REC[rec_k]
-    if kind == "pp":
-        rec = E.PPRecognizer(os.path.join(models, d), threads=threads)
+    if kind == "pair":
+        a, b = d.split("|")
+        sk = os.environ.get("PAIR_SKIP", "0.98")  # App 默认 0.98（OcrEngine.PAIR_SKIP）；none = 两个都全认
+        skip = None if sk == "none" else float(sk)
+        rec = E.PairRecognizer(*[build("v6s+" + k, models, side, threads).rec for k in (a, b)], skip=skip)
+    elif kind in ("pp", "ppflat"):
+        rec = E.PPRecognizer(os.path.join(models, d), threads=threads, flat=(kind == "ppflat"))
+    elif kind in ("vie", "vieb"):
+        rec = E.VieRecognizer(os.path.join(models, d), threads=threads, batch=8 if kind == "vieb" else 1)
     elif kind == "aster":
         rec = E.AsterRecognizer(os.path.join(models, d), threads=threads)
     else:

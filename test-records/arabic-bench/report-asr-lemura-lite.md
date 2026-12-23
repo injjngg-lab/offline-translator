@@ -34,4 +34,4 @@
 **sada** 参考：الديرة نت الديرة دوت الديرة نت الديرة نت
 - Lemura Arabic ASR Lite（115M CTC，NeMo 只比准确率）：هير هير نر هدير ن هير هير ننا ه
 
-CPU：4 核                               Intel(R) Xeon(R) 6975P-C；sherpa-onnx 2.0.4；运行 https://github.com/injjngg-lab/offline-translator/actions/runs/50603432783（提交 cb4ecc0）
+CPU：4 核                               云端机器；sherpa-onnx 2.0.4；运行 云端运行 50603432783（提交 cb4ecc0）

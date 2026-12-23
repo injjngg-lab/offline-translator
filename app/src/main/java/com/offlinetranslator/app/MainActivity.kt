@@ -193,6 +193,9 @@ class MainActivity : ComponentActivity() {
                             onLaunchConsumed = { pendingLaunch = null },
                             onOpenFile = { app.controller.stopListening(); fileUri = null; screen = Screen.FILE },
                             onOpenCaption = { app.controller.stopListening(); openCaption() },
+                            onPairReady = { a, b ->
+                                com.offlinetranslator.app.model.ModelCatalog.photoPacksFor(listOf(a, b)).filterNot { app.models.isInstalled(it) }.forEach { app.downloads.start(it) }
+                            },
                         )
                         Screen.MODELS -> Box(pageInsets) {
                             ModelsScreen(app.controller, onBack = {

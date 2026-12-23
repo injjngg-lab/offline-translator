@@ -25,8 +25,7 @@ class ModelCatalogTest {
         // 可选的泰语 MMS 朗读包不进 CI（约 100 MB，默认不下载），不在清单里；中译老挝专用翻译模型（1.1 GB）同翻译模型一样不进清单；
         // 阿拉伯语识别 Cohere 2.0（2.2 GB）也不进（模拟器存储放不下，已在 arabic-bench 实测）
         val packs = ModelCatalog.allPacks("https://example.com/m.gguf")
-            .filter { !ModelCatalog.isMtPack(it) && it.id != ModelCatalog.TTS_TH_MMS.id && it.id != ModelCatalog.MT_LO.id && it.id != ModelCatalog.ASR_AR_COHERE.id &&
-                it.id != ModelCatalog.ASR_KO_COHERE_NANO.id } +   // D-014L 韩语抗噪 Cohere Nano（HF 直下，模拟器存储紧，不进 CI）
+            .filter { !ModelCatalog.isMtPack(it) && it.id != ModelCatalog.TTS_TH_MMS.id && it.id != ModelCatalog.MT_LO.id && it.id != ModelCatalog.ASR_AR_COHERE.id } +   // D-004E：英语/韩语抗噪 Cohere Nano 进 CI（模拟器测英语吵时第一句；盘已加到 16G）
             // 拍照翻译的文字识别包（D-001P）不在对话用的 allPacks 里，但也进 CI 清单；
             // 英语 Parakeet Unified（D-002E 换 Cohere 后只作没下载 Cohere 时的兜底，模拟器测速仍用它）也留在清单
             listOf(ModelCatalog.OCR_DET, ModelCatalog.ASR_EN_UNIFIED) + ModelCatalog.OCR_REC_PACKS
@@ -62,18 +61,28 @@ class ModelCatalogTest {
         assertEquals(ModelCatalog.ASR_KO_QWEN3, ModelCatalog.asrPackFor(Lang.ZH, h))
         assertEquals(25.0, ModelCatalog.ZH_HIGH_QUIET_SNR_DB, 0.0)
         assertEquals(22.0, ModelCatalog.QUIET_SNR_DB, 0.0)   // D-012L 老挝安静门槛，和 app_chain.QUIET_SNR_DB 一致
-        // 12-22 紧急回退：Cohere 2.0 在 8078e25 真机原生闪退后英语先退回 Parakeet Unified（EN_USE_COHERE=false）；Cohere 只留给阿拉伯语
-        assertFalse(ModelCatalog.EN_USE_COHERE)
-        assertEquals(ModelCatalog.ASR_EN_UNIFIED, ModelCatalog.asrPackFor(Lang.EN, h))
+        // D-004E：识别库改配 onnxruntime 1.32 后 2B 在 arm64 不崩 → 英语高质量档/吵时重新用 2B；加载时崩过（cohere2bBroken）退回 Nano
+        assertTrue(ModelCatalog.EN_USE_COHERE)
+        assertEquals("D-004E：英语高质量档 Cohere 2B", ModelCatalog.ASR_EN_COHERE, ModelCatalog.asrPackFor(Lang.EN, h))
+        assertEquals(ModelCatalog.AsrKind.COHERE_TRANSCRIBE, ModelCatalog.asrKind(ModelCatalog.ASR_EN_COHERE_NANO))
         assertEquals(ModelCatalog.ASR_AR_COHERE.id, ModelCatalog.ASR_EN_COHERE.id)
         assertEquals(ModelCatalog.AsrKind.NEMO_TRANSDUCER, ModelCatalog.asrKind(ModelCatalog.ASR_EN_UNIFIED))
         assertEquals(ModelCatalog.RELEASE_MIRROR_BASE + "sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8.tar.bz2",
             ModelCatalog.ASR_EN_UNIFIED.files.single().url)
         assertTrue(ModelCatalog.ASR_EN_UNIFIED.files.single().archive)
-        assertTrue("标准档英语也要下载抗噪模型", ModelCatalog.asrPacksFor(listOf(Lang.EN), QualityTier.STANDARD).contains(ModelCatalog.ASR_EN_UNIFIED))
-        assertFalse("英语不再要 Cohere", ModelCatalog.asrPacksFor(listOf(Lang.EN), QualityTier.STANDARD).contains(ModelCatalog.ASR_EN_COHERE))
-        assertEquals("装了 Cohere 也不给英语用", ModelCatalog.ASR_EN_UNIFIED, ModelCatalog.noisyEnPack { true })
-        assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.noisyEnPack { it != ModelCatalog.ASR_EN_UNIFIED })
+        assertTrue("标准档英语也要下载抗噪模型（D-004E Nano）", ModelCatalog.asrPacksFor(listOf(Lang.EN), QualityTier.STANDARD).contains(ModelCatalog.ASR_EN_COHERE_NANO))
+        assertFalse("Unified 不再默认下载", ModelCatalog.asrPacksFor(listOf(Lang.EN), QualityTier.STANDARD).contains(ModelCatalog.ASR_EN_UNIFIED))
+        assertTrue("英语要下载 2B", ModelCatalog.asrPacksFor(listOf(Lang.EN), QualityTier.STANDARD).contains(ModelCatalog.ASR_EN_COHERE))
+        assertEquals("装了 2B 就用 2B", ModelCatalog.ASR_EN_COHERE, ModelCatalog.noisyEnPack { true })
+        assertEquals("2B 没下载用 Nano", ModelCatalog.ASR_EN_COHERE_NANO, ModelCatalog.noisyEnPack { it != ModelCatalog.ASR_EN_COHERE })
+        assertEquals("Nano 也没下载时退 Unified", ModelCatalog.ASR_EN_UNIFIED, ModelCatalog.noisyEnPack { it != ModelCatalog.ASR_EN_COHERE_NANO && it != ModelCatalog.ASR_EN_COHERE })
+        assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.noisyEnPack { it == ModelCatalog.ASR_SENSEVOICE })
+        try {
+            ModelCatalog.cohere2bBroken = true
+            assertEquals("2B 加载时崩过 → 退回 Nano", ModelCatalog.ASR_EN_COHERE_NANO, ModelCatalog.noisyEnPack { true })
+            assertEquals(ModelCatalog.ASR_EN_COHERE_NANO, ModelCatalog.asrPackFor(Lang.EN, h))
+            assertFalse("崩过就不再下载 2B", ModelCatalog.asrPacksFor(listOf(Lang.EN), h).contains(ModelCatalog.ASR_EN_COHERE))
+        } finally { ModelCatalog.cohere2bBroken = false }
         assertTrue("旧的 v2 包要进清理名单", ModelCatalog.OBSOLETE_PACK_IDS.contains(ModelCatalog.ASR_EN_PARAKEET_06B.id))
         assertEquals("日语两档都用 HAAS v1.5", ModelCatalog.ASR_JA_HAAS15, ModelCatalog.asrPackFor(Lang.JA, h))
         // D-013L：HAAS v1.5 从 model-mirror 下载、128 维特征、旧 v1.0 进清理名单
@@ -128,11 +137,12 @@ class ModelCatalogTest {
                 ModelCatalog.packsFor(listOf(Lang.VI, Lang.TH), "u", t).any { it.id == "asr-sensevoice" })
         }
         val high = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", QualityTier.HIGH).map { it.id }
-        assertTrue(high.containsAll(listOf("vad", "asr-sensevoice", "asr-en-parakeet-unified", "mt-7b", "tts-supertonic")))
+        assertTrue(high.containsAll(listOf("vad", "asr-sensevoice", "asr-cohere2-nano", "asr-ar-cohere2", "mt-7b", "tts-supertonic")))
         assertEquals(high.size, high.toSet().size)
         val highJaVi = ModelCatalog.packsFor(listOf(Lang.JA, Lang.VI), "u", QualityTier.HIGH).map { it.id }
         // 日语+越南语的自动模式：SenseVoice 判断语种，说是日语时再用 Whisper 复核（越南语常被它标成别的语言）
-        assertEquals(listOf("vad", "asr-ja-haas15", "asr-vi-30m", "asr-sensevoice", "asr-lid-whisper-base"),
+        // D-016L：高质量档越南语吵时用的大号 Cohere 也要下载
+        assertEquals(listOf("vad", "asr-ja-haas15", "asr-vi-30m", "asr-ar-cohere2", "asr-sensevoice", "asr-lid-whisper-base"),
             highJaVi.filter { it.startsWith("vad") || it.startsWith("asr") })
         // 旧签名 = 标准档
         assertEquals(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u"), ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", QualityTier.STANDARD))
@@ -143,11 +153,11 @@ class ModelCatalogTest {
     fun allPacksPerTier() {
         val std = ModelCatalog.allPacks("u", QualityTier.STANDARD).map { it.id }
         assertTrue("标准档不含高质量大模型", std.none { it in setOf("asr-en-parakeet-0.6b", "asr-ko-qwen3") })
-        assertEquals(listOf("asr-sensevoice", "asr-en-voxnexus", "asr-en-parakeet-unified", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya", "asr-hi-indicconf", "asr-omni-300m", "asr-th", "asr-lo-omni300", "asr-lid-whisper-base", "asr-cohere2-nano").toSet(),
+        assertEquals(listOf("asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya", "asr-hi-indicconf", "asr-omni-300m", "asr-th", "asr-lo-omni300", "asr-lid-whisper-base").toSet(),
             std.filter { it.startsWith("asr-") }.toSet())
         val high = ModelCatalog.allPacks("u", QualityTier.HIGH).map { it.id }
-        assertEquals(listOf("asr-sensevoice", "asr-en-parakeet-unified", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya",
-            "asr-hi-indicconf", "asr-omni-1b", "asr-th", "asr-lo-omni300", "asr-lid-whisper-base", "asr-ko-qwen3", "asr-cohere2-nano").toSet(),
+        assertEquals(listOf("asr-sensevoice", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya",
+            "asr-hi-indicconf", "asr-omni-1b", "asr-th", "asr-lo-omni300", "asr-lid-whisper-base", "asr-ko-qwen3").toSet(),
             high.filter { it.startsWith("asr-") }.toSet())
         // 实测不如 SenseVoice 的模型已彻底下线，且在启动清理名单里
         for (old in listOf("asr-en-parakeet-110m", "asr-zh-firered", "asr-vi", "tts-kokoro-zh", "asr-ja-parakeet")) {
@@ -219,7 +229,7 @@ class ModelCatalogTest {
             listOf("vad", "asr-sensevoice", "asr-th-chaophraya", "asr-lid-whisper-base", "mt", "mt-vnx-base", "mt-vnx", "tts-zh"), ids)   // D-022：打分小模型默认不下载
         val zhEn = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u").map { it.id }
         assertTrue(zhEn.containsAll(listOf("vad", "asr-sensevoice", "mt", "tts-supertonic")))
-        assertEquals("标准档中文 SenseVoice（也管自动判断语种）+ 英语 VoxNexus（安静）和 Parakeet Unified（吵；12-22 Cohere 闪退后退回）", listOf("asr-en-parakeet-unified", "asr-en-voxnexus", "asr-sensevoice"),
+        assertEquals("标准档中文 SenseVoice（也管自动判断语种）+ 英语 VoxNexus（安静）和 Cohere 2B（吵，D-004E，Nano 兜底）", listOf("asr-ar-cohere2", "asr-cohere2-nano", "asr-en-voxnexus", "asr-sensevoice"),
             zhEn.filter { it.startsWith("asr-") }.sorted())
         assertEquals("模型包不应重复", zhEn.size, zhEn.toSet().size)
         val zhJa = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.JA), "u").map { it.id }
@@ -344,17 +354,27 @@ class ModelCatalogTest {
 
     @Test
     fun koreanAsrAndTts() {
-        // 韩语标准档主模型 SenseVoice，吵时 Cohere Nano；高质量档一直用 Nano（D-014L；2B 包手机上会崩）；Moonshine 包在清理名单里
+        // 韩语标准档主模型 SenseVoice，吵时 Cohere Nano（D-014L）；Moonshine 包在清理名单里
         val S = com.offlinetranslator.app.core.QualityTier.STANDARD
         val H = com.offlinetranslator.app.core.QualityTier.HIGH
         assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.asrPackFor(Lang.KO, S))
+        // D-016L（用户 12-23“吵的时候才用大号”）：高质量档平时 Nano，吵时大号 Cohere；大号加载崩过就不换
         assertEquals(ModelCatalog.ASR_KO_COHERE_NANO, ModelCatalog.asrPackFor(Lang.KO, H))
+        assertEquals(ModelCatalog.ASR_KO_COHERE, ModelCatalog.noisyAsrPackFor(Lang.KO, H, ModelCatalog.ASR_KO_COHERE_NANO))
+        assertEquals("asr-ar-cohere2", ModelCatalog.ASR_KO_COHERE.id)
+        assertTrue(ModelCatalog.asrPacksFor(listOf(Lang.ZH, Lang.KO), H).containsAll(listOf(ModelCatalog.ASR_KO_COHERE, ModelCatalog.ASR_KO_COHERE_NANO)))
+        try {
+            ModelCatalog.cohere2bBroken = true
+            assertNull(ModelCatalog.noisyAsrPackFor(Lang.KO, H, ModelCatalog.ASR_KO_COHERE_NANO))
+        } finally { ModelCatalog.cohere2bBroken = false }
         assertEquals(ModelCatalog.ASR_KO_COHERE_NANO, ModelCatalog.noisyAsrPackFor(Lang.KO, S, ModelCatalog.ASR_SENSEVOICE))
-        assertNull(ModelCatalog.noisyAsrPackFor(Lang.KO, H, ModelCatalog.ASR_KO_COHERE_NANO))
         assertEquals(ModelCatalog.AsrKind.COHERE_TRANSCRIBE, ModelCatalog.asrKind(ModelCatalog.ASR_KO_COHERE_NANO))
         assertTrue(ModelCatalog.ASR_KO_COHERE_NANO in ModelCatalog.asrPacksFor(listOf(Lang.ZH, Lang.KO), S))
-        // 越南语不换（Cohere 2B 包手机上会崩）
-        for (t in listOf(S, H)) assertNull(ModelCatalog.noisyAsrPackFor(Lang.VI, t, ModelCatalog.ASR_VI))
+        // 越南语：标准档不换；高质量档吵时大号 Cohere（D-016L），大号崩过就不换
+        assertNull(ModelCatalog.noisyAsrPackFor(Lang.VI, S, ModelCatalog.ASR_VI))
+        assertEquals(ModelCatalog.ASR_KO_COHERE, ModelCatalog.noisyAsrPackFor(Lang.VI, H, ModelCatalog.ASR_VI))
+        assertTrue(ModelCatalog.ASR_KO_COHERE in ModelCatalog.asrPacksFor(listOf(Lang.ZH, Lang.VI), H))
+        assertFalse(ModelCatalog.ASR_KO_COHERE in ModelCatalog.asrPacksFor(listOf(Lang.ZH, Lang.VI), S))
         assertTrue("asr-ko-moonshine" in ModelCatalog.OBSOLETE_PACK_IDS)
         assertEquals(ModelCatalog.AsrKind.QWEN3_ASR, ModelCatalog.asrKind(ModelCatalog.ASR_KO_QWEN3))
         // 自动模式判断语种仍靠 SenseVoice

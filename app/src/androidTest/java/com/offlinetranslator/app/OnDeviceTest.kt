@@ -292,10 +292,11 @@ class OnDeviceTest {
             assertTrue("译文为空：$from->$to", out.isNotBlank())
             assertTrue("译文应逐字显示", partials > 0)
             // D-010L：英→中、中→泰（普通对话）由 VoxNexus 小模型翻（CI 放好了 mt-vnx 包，模拟器上是不用 AVX 的通用版本）；
-            // D-022 起中→英退回混元（成人微调版把故宫等名胜翻坏）
+            // D-022 起中→英退回混元（成人微调版把故宫等名胜翻坏）；D-006E（用户 12-23“英中互译快速档普通句子默认小模型”）
+            // 中→英普通句回到原版小模型（专名先按词表换），三个方向普通句都由 VoxNexus 翻
             log("MT $from->$to 用的模型：${mt.lastModel}（VoxNexus 可用=${VnxBridge.available}）")
             val vnx = mt.lastModel?.let { it.contains("vnx", true) || it.contains("voxnexus", true) } == true
-            if (VnxBridge.available) assertEquals("$from->$to 是否由 VoxNexus 翻：${mt.lastModel}", from != Lang.ZH || to != Lang.EN, vnx)
+            if (VnxBridge.available) assertTrue("$from->$to 应由 VoxNexus 翻：${mt.lastModel}", vnx)
             // 12-22：普通句用原版快模型（成人口语微调版普通句会冒性话），文件名里没有 adult
             if (VnxBridge.available && vnx) assertFalse("$from->$to 普通句应由原版快模型翻：${mt.lastModel}", mt.lastModel!!.contains("adult", true))
         }
@@ -324,7 +325,8 @@ class OnDeviceTest {
             }
         }
 
-        // 用户 12-22“快模型可以在选项里自己选”：打开“翻译优先速度”后中→英也交给 VoxNexus；关掉恢复混元
+        // 用户 12-22“快模型可以在选项里自己选”：打开“翻译优先速度”后中→英也交给 VoxNexus；
+        // D-006E 起中→英普通句默认就走小模型，关掉“优先速度”普通句照样是小模型（这个开关只管亲密句）
         run {
             val p0 = app.settings.preferFastMt
             try {
@@ -336,7 +338,7 @@ class OnDeviceTest {
                 if (VnxBridge.available) assertTrue("打开优先速度后中→英应由 VoxNexus 翻：${mt.lastModel}", isVnx(mt.lastModel))
                 app.settings.preferFastMt = false
                 mt.translate("请问最近的地铁站在哪里？", Lang.ZH, Lang.EN) { }
-                assertFalse("关掉优先速度后中→英应回混元：${mt.lastModel}", isVnx(mt.lastModel))
+                if (VnxBridge.available) assertTrue("关掉优先速度后中→英普通句仍由小模型翻（D-006E）：${mt.lastModel}", isVnx(mt.lastModel))
             } finally {
                 app.settings.preferFastMt = p0
             }
@@ -634,7 +636,9 @@ class OnDeviceTest {
             val det = ModelCatalog.OCR_DET
             val rec = ModelCatalog.OCR_REC_PACKS.first { it.id == com.offlinetranslator.app.ocr.OcrEngine.recPackFor(lang) }
             assertTrue("CI 没有放好拍照翻译模型 ${det.id}/${rec.id}", app.models.isInstalled(det) && app.models.isInstalled(rec))
-            com.offlinetranslator.app.ocr.OcrEngine(app.models.dirOf(det), app.models.dirOf(rec), 4).use { eng ->
+            val alt = ModelCatalog.ocrPacksFor(lang).getOrNull(2)
+            assertTrue("CI 没有放好拍照翻译模型 ${alt?.id}", alt == null || app.models.isInstalled(alt))
+            com.offlinetranslator.app.ocr.OcrEngine(app.models.dirOf(det), app.models.dirOf(rec), 4, altDir = alt?.let { app.models.dirOf(it) }).use { eng ->
                 assertTrue("文字识别模型加载失败", eng.ok)
                 val out = eng.recognize(page(lines))
                 val blocks = com.offlinetranslator.app.ocr.OcrLayout.blocks(out.map { it.quad }, out.map { it.text })
@@ -647,6 +651,9 @@ class OnDeviceTest {
         run(Lang.ZH, listOf("宫保鸡丁 38元", "麻婆豆腐 26元", "本合同自双方签字之日起生效"), listOf("宫保鸡丁", "麻婆豆腐", "38", "合同"))
         run(Lang.EN, listOf("Grilled Salmon  $24.50", "Caesar Salad  $12.00", "This Agreement is effective"), listOf("Grilled Salmon", "24.50", "Agreement"))
         run(Lang.TH, listOf("ข้าวผัดกุ้ง 60 บาท", "ต้มยำกุ้ง 120 บาท"), listOf("ข้าวผัดกุ้ง", "120"))
+        // D-003P：韩文、越南文也是两个识别模型配对（Qota / VieSVTR）
+        run(Lang.KO, listOf("김치찌개 9,000원", "불고기 15,000원"), listOf("김치찌개", "불고기"))
+        run(Lang.VI, listOf("Phở bò tái 50.000đ", "Bánh mì thịt 25.000đ"), listOf("Phở bò", "Bánh mì"))
     }
 
     /** 各种界面状态截图，CI 收集后上传，用来检查界面效果 */

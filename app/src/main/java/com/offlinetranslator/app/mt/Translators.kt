@@ -36,9 +36,15 @@ data class Turn(val from: Lang, val source: String, val translation: String)
 
 /**
  * 拍照翻译（D-001P）给某一块额外加的东西：菜单页命中的菜名词表 [terms]（并进混元术语干预），
- * [menuHint] 时在上文最前面加一行 [MENU_HINT_ZH]。只给离线混元用；有它时不走 VoxNexus 小模型（它不认术语表）。
+ * [menuHint] 时在上文最前面加一行 [MENU_HINT_ZH]。[menu]=菜单页：只给离线混元用、不走 VoxNexus 小模型（它不认术语表）。
+ * 文档/合同页也带一个（[menu]=false、没有词表）：提示词和对话一样，只是挑模型时按“拍照”走（见 pick 的 photo）。
  */
-data class PhotoExtras(val terms: List<Pair<String, String>>, val menuHint: Boolean)
+data class PhotoExtras(val terms: List<Pair<String, String>>, val menuHint: Boolean, val menu: Boolean = true,
+                       /** 第一遍：高质量档也用快模型（[OfflineTranslator.PHOTO_FAST]）；false=第二遍，按对话的规则挑（长段给 7B） */
+                       val quick: Boolean = true) {
+    /** 要不要改提示词（菜单页的词表/场景说明）；文档页不改 */
+    val changesPrompt: Boolean get() = menu || menuHint || terms.isNotEmpty()
+}
 
 /** 菜单场景说明（与 tests/ocr/menu_mt_eval.py 的 HINT_ZH 一致） */
 const val MENU_HINT_ZH = "这是餐厅、咖啡馆、酒吧或按摩店价目表上的一项。"
@@ -114,6 +120,12 @@ class OfflineTranslator(
 
     /** 实时字幕“速度优先”（用户 12-22 真机“太慢了”）：高质量档也交给留着的 1.8B（加载了的话），不等 7B。调用方在 mtLock 里设、用完复位 */
     @Volatile var preferFast = false
+
+    /**
+     * 边说边出的译文草稿（R68/RW14，对话页）：[ModelCatalog.VNX_DRAFT_DIRECTIONS] 里的方向（中→英）也先用小模型翻个大概，
+     * 淡色显示、停顿处照旧由混元带前文的准确版换掉；这期间不做混元精修。调用方在 mtLock 里设、用完复位
+     */
+    @Volatile var draftRough = false
 
     /** R60：因为译文冒出原文没有的粗话而换模型重翻的段数（测试、诊断用） */
     @Volatile var spillRetries = 0
@@ -300,16 +312,19 @@ class OfflineTranslator(
      * 这一段用哪个模型翻：高质量档里普通对话的短句（不超过 [FAST_MAX_UNITS] 个字/词）交给 1.8B，
      * 亲密对话（7B 在没调过的句子上高 5～12 个点）和长句仍用 7B。
      */
-    private fun pick(piece: String, from: Lang, to: Lang, adult: Boolean, menu: Boolean = false): Long {
+    private fun pick(piece: String, from: Lang, to: Lang, adult: Boolean, menu: Boolean = false, photo: Boolean = false): Long {
         val fast = fastHandle
-        val useFast = fast != 0L && (preferFast || !adult && SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS)
+        val useFast = fast != 0L && (preferFast || !adult && (photo && PHOTO_FAST || SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS))
         // 老挝语专用模型（D-009L 第 2 批实测，口语对话 COMET，裸跑）：
         // 老挝→中 MiLMMT-4B 87.2 / 1.8B 77.0 / 7B 82.9（亲密台词 77.0 / 67.3 / 72.1）→ 不分档位、不分语境都用它；
         // 中→老挝 MiLMMT-4B 83.4 / 1.8B 69.5 / 7B 84.4（亲密 75.2 / 64.0 / 77.6）→ 本来由 1.8B 翻时（标准档、高质量档的短句）用它，7B 照旧
         // 中→印地同样（D-011L：MiLMMT-4B 73.3 / 1.8B 71.2 / 7B 74.7，见 ModelCatalog.MILMMT_ZH_TARGETS）
         val small = useFast || (loadedPath?.let { File(it).length() } ?: 0L) <= BIG_MODEL_BYTES
         // 拍照翻译菜单页（D-001P）不用：MiLMMT 不认术语表，老挝菜单盲测 chrF 8.7，混元 1.8B 带菜名词表 35.4
-        if (!menu && ((from == Lang.LO && to == Lang.ZH) || (from == Lang.ZH && to in ModelCatalog.MILMMT_ZH_TARGETS && small))) {
+        // 有新词热词的句子在高质量档不用（D-001W 云端评测：老挝→中 MiLMMT 翻对 46.7% / 混元带术语 100%，中→老挝 12.0% / 87.6%）；
+        // 标准档照旧用它（用户 12-23“感觉对正常对话影响太大了”）；中→老挝高质量档也照旧用它（换混元每句多约 3 秒，用户 12-23“高质量也不能太影响速度”），
+        // 老挝→中换混元反而更快（云端同机 860 ms / MiLMMT 1600 ms）
+        if (!menu && !(preferQuality && from == Lang.LO && NewWords.hasHit(piece, from, to)) && ((from == Lang.LO && to == Lang.ZH) || (from == Lang.ZH && to in ModelCatalog.MILMMT_ZH_TARGETS && small))) {
             val lo = loModel()
             if (lo != 0L) {
                 lastModel = loPath?.let { File(it).name.removeSuffix(".gguf") }
@@ -319,6 +334,16 @@ class OfflineTranslator(
         val path = if (useFast) fastPath else loadedPath
         lastModel = path?.let { File(it).name.removeSuffix(".gguf") }
         return if (useFast) fast else handle
+    }
+
+    /**
+     * 拍照翻译第二遍要不要重翻这一块：高质量档（同时有 7B 和快模型）里，按对话规则本来该给 7B 的长段。
+     * 老挝→中两遍都是老挝语专用模型，不重翻。
+     */
+    fun photoRefines(text: String, from: Lang, to: Lang): Boolean {
+        if (!PHOTO_FAST || preferFast || fastHandle == 0L || handle == 0L || handle == fastHandle) return false
+        if (from == Lang.LO && to == Lang.ZH && loHandle != 0L) return false
+        return SpeechSegmenter.units(text, from.code) > FAST_MAX_UNITS
     }
 
     /** 不按老挝语专用模型时本来该用的混元模型（高质量档短句给 1.8B，其余给主模型） */
@@ -421,10 +446,15 @@ class OfflineTranslator(
         if (preferQuality) return false
         val dir = "${from.code}-${to.code}"
         val userFast = settings.preferFastMt   // 用户在设置里自己选了“翻译优先速度（快模型）”
+        val rough = draftRough && !adult && dir in ModelCatalog.VNX_DRAFT_DIRECTIONS
+        if (rough) return true   // 草稿：只要小模型在就用它（没下载时 vnxModel 给 0，照旧混元）
         if (dir !in ModelCatalog.VNX_DIRECTIONS && !(userFast && dir in ModelCatalog.VNX_OPT_IN_DIRECTIONS)) return false
         // D-021：成人口语微调版在这几个方向的成人句上不输 1.8B 带术语表（盲测），成人语境也交给它
         if (adult && !userFast && dir !in ModelCatalog.VNX_ADULT_DIRECTIONS) return false
-        if (!userFast && from == Lang.EN && hasEnName(piece)) return false   // D-022：专有名词（地名、人名）快模型常翻坏，交给混元
+        // D-022：专有名词（地名、人名）快模型常翻坏，交给混元。D-006E：专名词表认得的先换成中文（占位符），只有词表外的大写专名才交混元
+        if (!userFast && from == Lang.EN && hasUnlistedEnName(piece, to)) return false
+        // D-001W：有新词热词的句子快模型翻对约 20%、混元带术语 96%，但换混元每句多 0.5～1.3 秒（云端同机 VoxNexus 130～200 ms / 混元 700～1500 ms）。
+        // 用户 12-23“感觉对正常对话影响太大了”“不合适就不要，或者放到高质量”→ 标准档照旧走快模型；高质量档本来就不用快模型（上面 preferQuality），带术语翻。
         val useFast = fastHandle != 0L && (preferFast || SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS)
         return useFast || (loadedPath?.let { File(it).length() } ?: 0L) <= BIG_MODEL_BYTES
     }
@@ -434,7 +464,20 @@ class OfflineTranslator(
         if (!vnxEligible(piece, from, to, adult)) return null
         val v = vnxModel(adult)
         if (v == 0L) return null
-        val out = VnxBridge.nativeTranslate(v, SpokenNumbers.normalize(piece, from), from.code, to.code) { onText(it) }?.trim()   // 同 buildPrompt：口语时间数字先改成阿拉伯数字
+        // 同 buildPrompt：口语时间数字先改成阿拉伯数字；D-001W：快模型不认术语表，新词（团播）先换成普通说法（多人一起直播）
+        // D-002W：改为直接换成目标语言译法（NewWords.MIX_FOR_VNX，新词翻对 12.4%→35.2%，不加时间）
+        val words = when {
+            NewWords.PLAIN_FOR_UNGLOSSED -> NewWords.plainFor(piece, from)
+            NewWords.MIX_FOR_VNX -> NewWords.mixFor(piece, from, to)
+            else -> piece
+        }
+        // D-006E：英↔中专名先换标准译法（中→英换英文、英→中换占位符 Z1），译完再修补/换回（与 prompts.vnx_names_in/out 一致）
+        val (named, inserted) = ProperNames.mixFor(words, from, to)
+        val input = SpokenNumbers.normalize(named, from)
+        val ph = inserted.any { it.ph.isNotEmpty() }
+        // 流式出字时占位符（Z1）当场换回中文再显示
+        val raw = VnxBridge.nativeTranslate(v, input, from.code, to.code) { onText(if (ph) ProperNames.fixPartial(it, inserted) else it) }?.trim()
+        val out = raw?.let { ProperNames.fixOutput(it, inserted, from, to) }
         if (out == null || unusable(out, piece)) return null
         lastModel = (if (v == vnxBaseHandle) vnxBasePath else vnxPath)?.let { File(it).name.removeSuffix(".gguf") }
         return plainVnx(out, from, to, adult)
@@ -521,23 +564,25 @@ class OfflineTranslator(
             val tidyOut = adult || pieces.size > 1
             val sep = SpeechSegmenter.joiner(to.code)
             val done = StringBuilder()
-            val shared = if (adult && extra == null) sharedTerms(pieces, from, to) else null
+            val photo = extra?.quick == true
+            val ex = extra?.takeIf { it.changesPrompt }   // 文档页：提示词照对话的写
+            val shared = if (adult && ex == null) sharedTerms(pieces, from, to) else null
             for ((index, piece) in pieces.withIndex()) {
                 val head = if (done.isEmpty()) "" else done.toString() + sep
                 val maxTokens = (piece.length * 3).coerceIn(64, 400)
-                val fastOut = if (extra != null) null else vnxTranslate(piece, from, to, adult) {
+                val fastOut = if (ex != null) null else vnxTranslate(piece, from, to, adult) {
                     val cur = it.trim()
                     if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
                     true
                 }
-                var h = if (fastOut != null) 0L else pick(piece, from, to, adult, menu = extra != null)
-                var raw = fastOut ?: LlamaBridge.nativeGenerate(h, promptFor(h, piece, from, to, adult, history, extra = extra, shared = shared.takeIf { index > 0 }), maxTokens) {
+                var h = if (fastOut != null) 0L else pick(piece, from, to, adult, menu = extra?.menu == true, photo = photo)
+                var raw = fastOut ?: LlamaBridge.nativeGenerate(h, promptFor(h, piece, from, to, adult, history, extra = ex, shared = shared.takeIf { index > 0 }), maxTokens) {
                     val cur = it.trim()
                     if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
                 }.trim()
                 if (h != 0L && h == loHandle && unusable(raw, piece)) {   // 老挝语专用模型偶尔给空/原样返回：换混元重翻
                     h = mainFor(piece, from, adult)
-                    raw = LlamaBridge.nativeGenerate(h, promptFor(h, piece, from, to, adult, history, extra = extra), maxTokens) {
+                    raw = LlamaBridge.nativeGenerate(h, promptFor(h, piece, from, to, adult, history, extra = ex), maxTokens) {
                         val cur = it.trim()
                         if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
                     }.trim()
@@ -710,7 +755,7 @@ class OfflineTranslator(
                 // 英→中 COMET 分不开（对话 +0.7、讲解 +0.1、演讲 −0.4、人工参考演讲 −1.0；chrF 高是参考由混元 7B 造的偏向），
                 // 按指令 3b 快速档不为分不开的差距变慢 → 只对中文说话（中→外）做。单句短话不受影响（没有 lead）
                 var refined = false
-                if (LONG_TURN_REFINE && from in LONG_TURN_REFINE_FROM && fastOut != null && !lead.isNullOrBlank() && gate?.wrong != true && !cancelRequested && job?.isActive != false) {
+                if (LONG_TURN_REFINE && !draftRough && from in LONG_TURN_REFINE_FROM && fastOut != null && !lead.isNullOrBlank() && gate?.wrong != true && !cancelRequested && job?.isActive != false) {
                     val h2 = pick(piece, from, to, adult)
                     val better = if (h2 == 0L) "" else LlamaBridge.nativeGenerate(h2, promptFor(h2, piece, from, to, adult, history, lead), maxTokens, null).trim()
                     if (better.isNotEmpty() && !cancelRequested && !unusable(better, piece)) {
@@ -736,6 +781,8 @@ class OfflineTranslator(
                         if (chosen !== raw) { raw = chosen; refined = true }
                     }
                 }
+                // 用户 12-23 真机：Tuanvo 被原样抄进译文（“Tuanvo（图安沃）房间”）→ 换成新词译法（标准档快模型不带术语，靠这一步兜底）
+                NewWords.fixCopiedText(raw, piece, from, to).let { if (it != raw) { raw = it; refined = true } }
                 if (index == 0 && gate != null && !gate.settle(onPartial0)) return null
                 if (job?.isActive == false) throw kotlinx.coroutines.CancellationException()
                 val out = if (tidyOut) SpeechSegmenter.polish(raw, piece, from.code, to.code, sole = pieces.size == 1) else raw
@@ -801,6 +848,11 @@ class OfflineTranslator(
         val LONG_TURN_REFINE_FROM = setOf(Lang.ZH)
         /** 高质量档里不超过这么多字/词的普通对话短句交给 1.8B（见 [pick]） */
         const val FAST_MAX_UNITS = 12
+        /**
+         * 拍照翻译（12-21 真机“拍照翻译有点慢”）：高质量档里拍照的每一块都交给 1.8B，不按长短分给 7B。
+         * 一页合同十几段、一段七十来字，7B 每段几秒、整页要等很久；数字见 delivery-log D-002P。
+         */
+        const val PHOTO_FAST = true
         /** 7B 投机解码每轮让 1.8B 草稿猜几个词元；0 = 不用（D-009 云端 k=3/5/8 都比不投机慢，见 roadmap 第四节） */
         const val SPEC_DRAFT_TOKENS = 0
         /**
@@ -933,8 +985,15 @@ class OfflineTranslator(
          * 小米 MiLMMT-46（老挝语专用模型）模型卡的提示词格式，和 tests/adult_dialogue/prompts.py 的 milmmt_prompt 逐字一致。
          * 外面再由翻译核心套模型自带的对话模板（Gemma 格式）。
          */
-        fun milmmtPrompt(text: String, from: Lang, to: Lang): String =
-            "Translate this from ${from.englishName} to ${to.englishName}:\n${from.englishName}: ${SpokenNumbers.normalize(text, from)}\n${to.englishName}:"
+        fun milmmtPrompt(text: String, from: Lang, to: Lang): String {
+            // D-001W/D-002W：MiLMMT 不认术语表，新词先直接换成目标语言译法（NewWords.MIX_FOR_MIL，与 prompts.milmmt_prompt 一致）
+            val t = when {
+                NewWords.PLAIN_FOR_UNGLOSSED -> NewWords.plainFor(text, from)
+                NewWords.MIX_FOR_MIL -> NewWords.mixFor(text, from, to)
+                else -> text
+            }
+            return "Translate this from ${from.englishName} to ${to.englishName}:\n${from.englishName}: ${SpokenNumbers.normalize(t, from)}\n${to.englishName}:"
+        }
 
         /**
          * 译文不能用：空的、和原文一样（没翻），或者只吐出对话模板记号/零宽字符（D-010L：MiLMMT-4B 中→老挝亲密句
@@ -975,6 +1034,12 @@ class OfflineTranslator(
             }
             return false
         }
+
+        /**
+         * D-006E：英语句子里有没有专名词表认不出的专有名词（词表认出来的先去掉再按 [hasEnName] 看）。
+         * 英→中时词表认得的专名换成占位符交快模型，只有词表外的才交混元。与 prompts.en_has_unlisted_name 一致。
+         */
+        fun hasUnlistedEnName(text: String, to: Lang): Boolean = hasEnName(if (to == Lang.ZH) ProperNames.coveredFor(text) else text)
 
         private val EN_TOKEN = Regex("[A-Za-z][A-Za-z']*|[.!?]")
         private val EN_NAME_SKIP = setOf("i", "i'm", "i'll", "i've", "i'd", "daddy", "daddy's", "mommy", "mommy's", "mom", "dad", "baby",

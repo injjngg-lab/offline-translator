@@ -11,6 +11,7 @@ import com.offlinetranslator.app.core.ConversationController
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.core.LiveCaption
 import com.offlinetranslator.app.core.LiveDraft
+import com.offlinetranslator.app.mt.Turn
 import com.offlinetranslator.app.core.TurnWindow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -139,7 +140,27 @@ class CaptionEngine(
     @Volatile private var closed = false
 
     init {
-        scope.launch { for (seg in finals) finalize(seg) }
+        scope.launch {
+            for (seg in finals) {
+                // 识别跟不上、后面已经又排了两段以上（手机慢，或拖了进度条后一下子换了内容）：
+                // 放下最旧的这段，先做新的——实时字幕宁可少一句，也不能越落越远
+                if (seg.isNotEmpty() && pendingFinals > MAX_WAITING_FINALS) {
+                    pendingFinals = maxOf(0, pendingFinals - 1)
+                    droppedFinals++
+                    synchronized(draftLock) { draft = null }
+                    synchronized(agreeLock) { agree.reset() }
+                    continue
+                }
+                // 一段出了意外不能让后面的都停：记下来，接着做下一段
+                val before = pendingFinals
+                runCatching { finalize(seg) }.onFailure {
+                    if (it is kotlinx.coroutines.CancellationException) throw it
+                    Log.w(TAG, "字幕这一段处理出错，跳过", it)
+                    if (pendingFinals >= before) pendingFinals = maxOf(0, pendingFinals - 1)
+                    segErrors++
+                }
+            }
+        }
     }
 
     /** 内录线程：16 kHz 单声道 16 位 */
@@ -189,7 +210,9 @@ class CaptionEngine(
                     try {
                         val lang = spoken
                         val t0 = System.currentTimeMillis()
+                        // 喘息、尖叫这类没有内容的声音：当成什么都没听到（不显示、不送翻译）
                         val text = LiveCaption.dropFillers(runCatching { controller.recognizeClip(lang, clip).second }.getOrDefault(""), lang.code)
+                            .let { if (LiveCaption.isNoise(it, lang.code)) "" else it }
                         grayAsrMs = System.currentTimeMillis() - t0
                         if (!closed) {
                             val (s0, t) = synchronized(agreeLock) { agree.feed(text) }
@@ -227,7 +250,8 @@ class CaptionEngine(
 
     private fun maybeDraft(text: String, lang: Lang) {
         val target = target
-        if (!translateOn || lang == target || pendingFinals > 0 || finalTranslating.get() > 0) return
+        // 有定稿在等识别就让路；定稿在翻译、修正时不让（以前让：连着说话时新的一段要等前一句翻完才开始出译文）
+        if (!translateOn || lang == target || pendingFinals > 0) return
         if (!speculating.compareAndSet(false, true)) return
         val (d, todo) = synchronized(draftLock) {
             val cur = draft?.takeIf { it.from == lang && it.to == target } ?: LiveDraft(lang, target, eager = eager).also { draft = it }   // 日语、韩语只在句末固定（LiveDraft.breaksFor）
@@ -296,7 +320,7 @@ class CaptionEngine(
                     .getOrDefault(spoken to "")
                 finalAsrMs = System.currentTimeMillis() - t0
                 if (lang != spoken && heard.isNotBlank()) switchLang(lang)
-                LiveCaption.dropFillers(heard.trim(), lang.code)
+                LiveCaption.dropFillers(heard.trim(), lang.code).let { if (LiveCaption.isNoise(it, lang.code)) { noiseDropped++; "" } else it }
             } finally {
                 busy.set(false)
             }
@@ -345,7 +369,12 @@ class CaptionEngine(
         val provisional = if (kept.isEmpty()) _view.value.grayTranslation else keptTr
         val lines2 = if (provisional.isNotBlank()) lines.dropLast(1) + lines.last().copy(translation = provisional) else lines
         _view.value = _view.value.copy(lines = lines2, grayStable = "", grayTail = "", grayTranslation = "", grayFaint = 0, status = "", seg = segNo + 1)
-        scope.launch { translate(text, rest, if (kept.isEmpty()) "" else keptTr) }
+        val from = spoken
+        val to = target
+        scope.launch {
+            translate(text, rest, if (kept.isEmpty()) "" else keptTr)
+            polish(segNo, text, from, to)
+        }
     }
 
     /** [text] 这句定稿的原文；[rest] 其中还要翻的部分（空 = 全都翻过了）；[head] 已经固定、接着用的译文 */
@@ -364,7 +393,8 @@ class CaptionEngine(
             // 排队期间后面又定了新句：这句已经过时，跳过，先翻最新的（不然翻得慢时越排越久、新句永远等不到译文）
             val ls = _view.value.lines
             val i = ls.indexOfLast { it.original == text && !it.done }
-            if (i < 0 || i < ls.size - 1) { skipped++; update(text) { it.copy(done = true) }; return@withLock "" }
+            // 只跳过已经有草稿译文的；一个字译文都没有的照样翻（不然这句就永远没有译文）
+            if (i < 0 || (i < ls.size - 1 && ls[i].translation.isNotBlank())) { skipped++; update(text) { it.copy(done = true) }; return@withLock "" }
             runCatching {
             val tail = controller.translateLive(rest, spoken, target) { part ->
                 val cur = TurnWindow.joinTranslation(head, part, target)
@@ -385,6 +415,39 @@ class CaptionEngine(
         }
         update(text) { it.copy(translation = if (out.isNullOrBlank() && it.translation.isNotBlank()) it.translation else shown, done = true) }
     }
+
+    /**
+     * 一句说完、快的译文已经在屏幕上之后，再用准一点的模型带着前面几句整句重翻一遍，出来就换掉
+     * （用户 12-22：“快速模式先出然后快速修正”）。后面已经有新句子在等就不修这句，先顾新的。
+     */
+    private suspend fun polish(seg: Int, text: String, from: Lang, to: Lang) {
+        if (from == to || !translateOn || closed) return
+        trLock.withLock {
+            val ls = _view.value.lines
+            if (pendingFinals > 0 || ls.lastOrNull()?.seg != seg) { polishSkipped++; return }
+            val hist = ls.dropLast(1).takeLast(2)
+                .filter { it.original.isNotBlank() && it.translation.isNotBlank() && !it.translation.startsWith("（") }
+                .map { Turn(from, it.original, it.translation) }
+            val t0 = System.currentTimeMillis()
+            val out = runCatching { controller.translatePolish(text, from, to, hist) }.getOrNull().orEmpty().trim()
+            polishMs = System.currentTimeMillis() - t0
+            if (out.isBlank() || closed) return
+            val v = _view.value
+            val i = v.lines.indexOfLast { it.seg == seg && it.original == text }
+            if (i < 0) return
+            if (v.lines[i].translation != out) {
+                polished++
+                _view.value = v.copy(lines = v.lines.toMutableList().also { it[i] = it[i].copy(translation = out, done = true) })
+            }
+            lastDiag = lastDiag.substringBefore("；修正：") + "；修正：$polishMs ms，改了 $polished 句，来不及修 $polishSkipped 句，识别跟不上放下 $droppedFinals 段，无内容声音滤掉 $noiseDropped 段，出错跳过 $segErrors 段"
+        }
+    }
+    @Volatile private var droppedFinals = 0
+    @Volatile private var segErrors = 0
+    @Volatile private var noiseDropped = 0
+    @Volatile private var polishMs = 0L
+    @Volatile private var polished = 0
+    @Volatile private var polishSkipped = 0
 
     private fun update(original: String, f: (Line) -> Line) {
         val v = _view.value
@@ -408,7 +471,9 @@ class CaptionEngine(
 
         private const val TAG = "CaptionEngine"
         private const val WINDOW = 512
-        private const val KEEP_LINES = 3
+        private const val KEEP_LINES = 6
+        /** 等着识别的定稿最多留几段（含正在轮到的这段）；再多就放下最旧的 */
+        private const val MAX_WAITING_FINALS = 2
         private const val FRAGMENT_WAIT_MS = 1500L
     }
 }

@@ -44,8 +44,7 @@
 # D-002E 热词实验（用户 12-21 问“热词没帮助吗”“热词可以只有亲密模式才开启”）：hims 只量了普通句（15.8→15.9），没量成人词。
 # 和 d002e-final 同配置（≥30 dB VoxNexus），吵时 Unified 换成“束宽 4 + 英语成人词热词 1.0”，看从录音进成人语境、成人词听对、普通误判。
 # 并行：label=d002e-cohere（asr_override=en:standard=cohere2-en，quiet_sweep=1，12 片）
-# >>>>>>> 8078e25ac7d3565d248ba01483f9d3f21b81f4a8
-# d014l-kovi-base（12-22）：韩语/越南语换 Cohere 之前的对照（覆盖回 SenseVoice / Zipformer），同配置
+# # d014l-kovi-base（12-22）：韩语/越南语换 Cohere 之前的对照（覆盖回 SenseVoice / Zipformer），同配置
 # langs=ko vi
 # label=d014l-kovi-base
 # shards=6
@@ -57,12 +56,66 @@
 # asr_override=ko:sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17,vi:sherpa-onnx-zipformer-vi-30M-int8-2026-02-09
 # （上一个提交 e6be556 的 d014l-kovi 已触发；两个提交一起推只跑最后一个，这里单独再推一次对照）
 # d014l-ko-nano（12-22）：Cohere 2B 手机上会崩，韩语改两档 Nano（标准档 ≥30 dB 用 SenseVoice）；quiet_sweep 扫门槛。对照 d014l-kovi-base
-langs=ko
-label=d014l-ko-nano
-shards=8
+# langs=ko
+# label=d014l-ko-nano
+# shards=8
+# limit_real=300
+# comet=true
+# conds=clean,phone,noisy
+# mt_groups=clean,phone noisy
+# mt_tiers=standard,high
+# quiet_sweep=1
+# d015l-zh-scene-base（12-22）：普通话标准档原版 SenseVoice 在场景实录条件（公交/地铁/机场/商场…近讲、远讲）的对照，配 d015l-zh-ft3
+# langs=zh
+# label=d015l-zh-scene-base
+# shards=6
+# limit_real=300
+# comet=true
+# conds=scene_near,scene_far
+# mt_groups=scene_near scene_far
+# （已触发 run 51085280052）
+# d015l-zh-ft3（12-22）：普通话带噪第三版（数字写法沿用原版 + 场景背景声），七种条件；前五种对 d012l-zh-base，场景两种对 d015l-zh-scene-base
+# langs=zh
+# label=d015l-zh-ft3
+# shards=8
+# limit_real=300
+# comet=true
+# conds=clean,phone,noisy,close,whisper,scene_near,scene_far
+# mt_groups=clean,phone noisy,close whisper scene_near,scene_far
+# asr_override=zh:standard=sv-zh-w5
+# ft_tag=svzh-ft3
+# （d015l-zh-ft3 已触发：云端运行 51085423164；当前没有待跑配置）
+# d016l-vi-2b（12-23）：越南语高质量档吵时用大号 Cohere 2.0（arm64 已验），安静（≥30 dB）仍用 Zipformer；quiet_sweep 扫门槛。标准档不动（快速档不许慢三倍）
+# langs=vi
+# label=d016l-vi-2b
+# shards=6
+# limit_real=300
+# comet=true
+# conds=clean,phone,noisy
+# mt_groups=clean,phone noisy
+# mt_tiers=standard,high
+# asr_override=vi:high=cohere2-vi
+# quiet=vi:high=sherpa-onnx-zipformer-vi-30M-int8-2026-02-09@30
+# quiet_sweep=1
+# （d016l-vi-2b 已触发：云端运行 51207857736）
+# d016l-zh-ens（12-23）：普通话标准档“几个快模型互相裁判”——SenseVoice 和 VoxNexus 中文各识别一遍，SenseVoice 2025 当裁判。
+# 门槛先写 99（每段都裁判，逐段记信噪比和三个模型的字，事后离线扫门槛）；七种条件，对 d012l-zh-base / d015l-zh-scene-base
+# langs=zh
+# label=d016l-zh-ens
+# shards=8
+# limit_real=300
+# comet=true
+# conds=clean,phone,noisy,close,whisper,scene_near,scene_far
+# mt_groups=clean,phone noisy,close whisper scene_near,scene_far
+# ensemble=zh:standard=voxnexus-zh|sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09@99
+# （d016l-zh-ens 已触发：云端运行 51253593645）
+# d016l-lo-fc（12-23）：老挝吵时那一路从泰语 Zipformer 换成老挝 FastConformer（安静仍 Omni 老挝微调，用户 12-23 定）；门槛照旧 22 dB
+langs=lo
+label=d016l-lo-fc
+shards=4
 limit_real=300
 comet=true
 conds=clean,phone,noisy
 mt_groups=clean,phone noisy
-mt_tiers=standard,high
-quiet_sweep=1
+mt_tiers=standard
+asr_override=lo:fastconf-lao

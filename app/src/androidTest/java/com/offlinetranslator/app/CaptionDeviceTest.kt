@@ -64,13 +64,14 @@ class CaptionDeviceTest {
         var firstTr = -1L
         val t0 = System.currentTimeMillis()
         val watcher = Thread {
-            while (System.currentTimeMillis() - t0 < 25000) {
+            while (System.currentTimeMillis() - t0 < 40000) {
                 val v = CaptureService.captionView.value
                 val now = System.currentTimeMillis() - t0
                 if (firstGray < 0 && (v.grayStable.isNotBlank() || v.grayTail.isNotBlank())) firstGray = now
                 if (firstFinal < 0 && v.lines.isNotEmpty()) firstFinal = now
                 if (firstTr < 0 && v.lines.any { it.translation.isNotBlank() }) firstTr = now
-                if (firstTr >= 0 && v.lines.any { it.done }) break
+                // 等到“有原文的那一行拿到中文译文”才收：慢机器上句尾可能另切出一小段先定稿，不能看到别的行定稿就走
+                if (v.lines.any { l -> l.done && l.original.isNotBlank() && l.translation.any { it.code in 0x4E00..0x9FFF } }) break
                 Thread.sleep(20)
             }
         }
@@ -78,7 +79,7 @@ class CaptionDeviceTest {
         val sentence = "Excuse me, where is the train station? I want to buy two tickets to the airport, please."
         app.controller.speaker.speak(sentence, Lang.EN, 1.0f)
         val speakMs = System.currentTimeMillis() - t0
-        watcher.join(30000)
+        watcher.join(45000)
         val v = CaptureService.captionView.value
         log("念完用时 $speakMs ms；第一次灰字 $firstGray ms、第一次定稿 $firstFinal ms、第一次译文 $firstTr ms（从开始念算）")
         log("定稿：" + v.lines.joinToString(" | ") { "${it.original} → ${it.translation}" })
@@ -90,5 +91,18 @@ class CaptionDeviceTest {
 
         CaptureService.stop(app)
         assertTrue("关掉后服务没结束", waitUntil(5000) { !CaptureService.state.value.active })
+        // 关掉后要能可靠地再打开（再开一次、再关一次）
+        Thread.sleep(500)
+        app.startActivity(
+            Intent(app, ProjectionRequestActivity::class.java)
+                .putExtra(CaptureService.EXTRA_EXCLUDE_SELF, false)
+                .putExtra(CaptureService.EXTRA_CAPTION, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+        val again = waitUntil(10000) { CaptureService.state.value.captioning }
+        log("关掉后再开=$again 错误=${CaptureService.state.value.error}")
+        assertTrue("关掉后再开没启动：${CaptureService.state.value.error}", again)
+        CaptureService.stop(app)
+        assertTrue("第二次关掉后服务没结束", waitUntil(5000) { !CaptureService.state.value.active })
     }
 }

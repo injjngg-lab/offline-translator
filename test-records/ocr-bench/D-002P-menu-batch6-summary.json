@@ -1,0 +1,56 @@
+{
+ "en": {
+  "n": 46,
+  "groups": 9,
+  "mismatch": 0,
+  "chrf_single": 27.33,
+  "chrf_batch": 27.34,
+  "ms_single": 30379,
+  "ms_batch": 28398
+ },
+ "vi": {
+  "n": 47,
+  "groups": 9,
+  "mismatch": 0,
+  "chrf_single": 28.98,
+  "chrf_batch": 31.31,
+  "ms_single": 28785,
+  "ms_batch": 20014
+ },
+ "th": {
+  "n": 45,
+  "groups": 9,
+  "mismatch": 2,
+  "chrf_single": 36.55,
+  "chrf_batch": 35.48,
+  "ms_single": 30976,
+  "ms_batch": 32687
+ },
+ "ja": {
+  "n": 49,
+  "groups": 9,
+  "mismatch": 0,
+  "chrf_single": 34.69,
+  "chrf_batch": 37.47,
+  "ms_single": 31431,
+  "ms_batch": 24615
+ },
+ "ko": {
+  "n": 46,
+  "groups": 9,
+  "mismatch": 0,
+  "chrf_single": 32.37,
+  "chrf_batch": 33.39,
+  "ms_single": 25662,
+  "ms_batch": 20651
+ },
+ "zh": {
+  "n": 52,
+  "groups": 9,
+  "mismatch": 0,
+  "chrf_single": 30.43,
+  "chrf_batch": 29.4,
+  "ms_single": 32610,
+  "ms_batch": 23687
+ }
+}

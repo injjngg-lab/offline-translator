@@ -29,6 +29,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 import app_chain as ac  # noqa: E402
+import fair_norm  # noqa: E402
 import refgrade  # noqa: E402
 
 SR = 16000
@@ -127,7 +128,7 @@ def alt_in(alts, text, lang):
 
 
 # 报告里各条件的先后；后三种是 D-011 第 6 项加的“卧室里”的条件（acoustics.EXTRA_CONDITIONS），asr --conds 点名才跑
-ALL_CONDS = ("clean", "phone", "noisy", "close", "muffled", "room", "whisper")
+ALL_CONDS = ("clean", "phone", "noisy", "close", "muffled", "room", "whisper", "near", "far", "phone_noecho", "scene_near", "scene_far")
 
 
 # ---------------------------------------------------------------- asr
@@ -203,6 +204,12 @@ def cmd_asr(a):
         if ql == lang and qt in tiers and qp not in recs and (models / qp).exists():
             recs[qp] = ac.build_recognizer(models / qp, lang, a.threads, assets)
             print(f"  加载 {qp}（{qt} 档安静时用，≥{qdb} dB）", flush=True)
+    for (el, et), (ealt, ejudge, edb) in ac.ENSEMBLE.items():   # D-016L：很吵时几个快模型互相裁判
+        if el == lang and et in tiers:
+            for ep in (ealt, ejudge):
+                if ep not in recs:
+                    recs[ep] = ac.build_recognizer(models / ep, lang, a.threads, assets)
+            print(f"  加载 {ealt} + 裁判 {ejudge}（{et} 档低于 {edb} dB 时互相裁判）", flush=True)
     partner = "en" if lang == "zh" else "zh"
     lid = sv = sv_check = None
     if a.auto:
@@ -270,6 +277,21 @@ def cmd_asr(a):
                     q = ac.quiet_pack(lang, s, t)
                     used.append(q if q in recs else pack)
                 raws = [ac.decode(recs[u], s)[0] for u, s in zip(used, segs)]
+                ens = None
+                if (lang, t) in ac.ENSEMBLE:
+                    ens = {"snr": [], "main": [], "alt": [], "judge": [], "pick": []}
+                    for k, (u, s_raw, s) in enumerate(zip(used, segs_raw, segs)):
+                        cfg = ac.ensemble_for(lang, s_raw, t) if u == pack else None
+                        ens["snr"].append(ac.estimate_snr(s_raw))
+                        if cfg is None:
+                            for f in ("main", "alt", "judge", "pick"):
+                                ens[f].append(None)
+                            continue
+                        alt_raw, judge_raw = ac.decode(recs[cfg[0]], s)[0], ac.decode(recs[cfg[1]], s)[0]
+                        pk = ac.ensemble_pick(raws[k], alt_raw, judge_raw)
+                        ens["main"].append(raws[k]); ens["alt"].append(alt_raw); ens["judge"].append(judge_raw); ens["pick"].append(pk)
+                        if pk:
+                            raws[k] = alt_raw   # 后处理仍按主模型的规则走（同音纠错等）
                 qcfg = ac.QUIET_TIER.get((lang, t))
                 sweep, ts = None, time.time()
                 if qcfg and qcfg[0] in recs and os.environ.get("E2E_QUIET_SWEEP") == "1":
@@ -293,6 +315,8 @@ def cmd_asr(a):
                     row["quiet_segs"] = sum(u != pack for u in used)
                 if sweep:
                     row["quiet_sweep"] = sweep
+                if ens:
+                    row["ens"] = ens
                 row.update(cond=cond, tier=t, pack=pack, hyp=hyp, nseg=len(segs), seg_s=[round(len(s) / SR, 2) for s in segs],
                            asr_ms=round(dt * 1000), lid=lid_lang, lid_code=lid_code, partner=partner,
                            urdu=lang == "hi" and ac.has_arabic_script(hyp))
@@ -483,13 +507,21 @@ def comet_scores(triples, batch=32):
 def agg_asr(rows, lang):
     e = n = de = ins = sub = 0
     dropped = 0
+    fe = fn = 0
     for r in rows:
         rt, ht = norm_tokens(r["text"], lang), norm_tokens(r["hyp"], lang)
         d, i, s = edit_ops(rt, ht)
         e, n, de, ins, sub = e + d + i + s, n + len(rt), de + d, ins + i, sub + s
         dropped += (not r["hyp"].strip())
-    return dict(n=len(rows), err=round(100 * e / max(n, 1), 1), dele=round(100 * de / max(n, 1), 1), ins=round(100 * ins / max(n, 1), 1),
-                sub=round(100 * sub / max(n, 1), 1), dropped=round(100 * dropped / max(len(rows), 1), 1))
+        if lang in ("zh", "en"):   # D-001Q：业界口径另算一个数（fair_norm.py），原口径不变
+            frt, fht = fair_norm.fair_tokens(r["text"], lang, True, norm_tokens), fair_norm.fair_tokens(r["hyp"], lang, False, norm_tokens)
+            fd, fi, fs = edit_ops(frt, fht)
+            fe, fn = fe + fd + fi + fs, fn + len(frt)
+    out = dict(n=len(rows), err=round(100 * e / max(n, 1), 1), dele=round(100 * de / max(n, 1), 1), ins=round(100 * ins / max(n, 1), 1),
+               sub=round(100 * sub / max(n, 1), 1), dropped=round(100 * dropped / max(len(rows), 1), 1))
+    if lang in ("zh", "en"):
+        out["err_fair"] = round(100 * fe / max(fn, 1), 1)
+    return out
 
 
 def entry_section(lang, mt_rows, s, key="entry", title=""):
@@ -601,6 +633,15 @@ def cmd_score(a):
                     s.setdefault("asr", {}).setdefault(t, {}).setdefault(g, {})[c] = m
                     cells.append(f"{m['err']}（{m['dele']}/{m['ins']}/{m['sub']}，{m['dropped']}%）")
                 L.append(f"| {g} | {len([r for r in sel if r['cond'] == conds[0]])} | " + " | ".join(cells) + " |")
+            if lang in ("zh", "en"):   # D-001Q：业界口径（参考里不念的括号外文名、儿化、他她它、数字写法、语气词；英语用 Whisper 规范化）
+                L += ["", "业界口径（同一批句子，打分前按 fair_norm.py 规范化；和公开榜单/论文比用这一列，门禁和基线仍看上表）：", "",
+                      "| 来源 | " + " | ".join(conds) + " |", "|---|" + "---|" * len(conds)]
+                for g in ["real:全部", "synth:全部", "全部"] + groups:
+                    sel = [r for r in rt if (r["group"] == g or g == "全部" or (g.endswith(":全部") and r["source"] == g.split(":")[0]))]
+                    if sel:
+                        L.append(f"| {g} | " + " | ".join(
+                            (lambda x: f"{agg_asr(x, lang)['err']}→{agg_asr(x, lang)['err_fair']}" if x else "—")([r for r in sel if r["cond"] == c])
+                            for c in conds) + " |")
             ms = sum(r["asr_ms"] for r in rt) / 1000
             au = sum(sum(r["seg_s"]) for r in rt)
             s.setdefault("rtf", {})[t] = round(ms / max(au, 1e-9), 3)
@@ -619,6 +660,24 @@ def cmd_score(a):
                         s.setdefault("asr_grade", {}).setdefault(t, {}).setdefault(gr, {})[c] = m
                     cells.append(f"{m['err']}" if m else "—")
                 L.append(f"| {refgrade.GRADE_ZH[gr]} | {len([r for r in sel if r['cond'] == conds[0]])} | " + " | ".join(cells) + " |")
+            # R61 按场景（公交/地铁/车站/机场/餐厅/商场）× 近讲/远讲（scene_near / scene_far 条件）
+            sc = [r for r in rt if r["cond"] in ("scene_near", "scene_far") and r.get("scene")]
+            if sc:
+                import acoustics
+                L += ["", "按场景（R61；实录噪声，近讲 10–20 dB、远讲 5–15 dB；车站/机场六成句子叠广播；原口径 / 业界口径，括号内句数）：", "",
+                      "| 场景 | 近讲 | 远讲 |", "|---|---|---|"]
+                for name in list(acoustics.SCENES) + ["全部"]:
+                    cells = []
+                    for c in ("scene_near", "scene_far"):
+                        x = [r for r in sc if r["cond"] == c and (name == "全部" or r["scene"] == name)]
+                        m = agg_asr(x, lang) if x else None
+                        if m:
+                            s.setdefault("asr_scene", {}).setdefault(t, {}).setdefault(name, {})[c] = m
+                        cells.append(f"{m['err']} / {m.get('err_fair', '—')}（{len(x)}）" if m else "—")
+                    L.append(f"| {acoustics.SCENE_ZH.get(name, name)} | " + " | ".join(cells) + " |")
+                miss = sorted({r.get("scene_src") for r in sc if "缺素材" in str(r.get("scene_src"))})
+                if miss:
+                    L.append(f"\n注意：这些场景缺实录素材、退回人声嘈杂：{miss}")
             # 噪声类别 × 信噪比（noisy 条件）
             nz = [r for r in rt if r["cond"] == "noisy" and r.get("noise")]
             if nz:
@@ -741,7 +800,7 @@ def main():
     p.add_argument("--out", required=True)
     p.add_argument("--shard", default="")
     p.add_argument("--conds", default="clean,phone,noisy")
-    p.add_argument("--real-conds", default="clean,phone,noisy", help="真人录音跑哪些条件（12-14 起真人也混真实噪声）")
+    p.add_argument("--real-conds", default="clean,phone,noisy,near,far,phone_noecho,scene_near,scene_far", help="真人录音跑哪些条件（12-14 起真人也混真实噪声；D-001Q 加按真实用法的 near/phone_noecho，点名才跑）")
     p.add_argument("--tiers", default="standard,high")
     p.add_argument("--limit-real", type=int, default=0, help="每个真人语料最多多少句（0 = 全部；-1 = 不测真人录音，只测合成台词）")
     p.add_argument("--threads", type=int, default=os.cpu_count() or 4)

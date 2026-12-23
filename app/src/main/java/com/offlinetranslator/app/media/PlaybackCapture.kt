@@ -27,6 +27,8 @@ class PlaybackCapture(
     private val projection: MediaProjection,
     private val excludeSelf: Boolean,
     private val onPcm: (ShortArray, Int) -> Unit,
+    /** 读声音一直出错、重建一次也不行时叫一次（录音线程里）；调用方该停下并告诉用户 */
+    private val onDead: () -> Unit = {},
 ) {
     @Volatile private var running = false
     private var thread: Thread? = null
@@ -68,13 +70,39 @@ class PlaybackCapture(
         return true
     }
 
-    private fun loop(r: AudioRecord) {
+    private fun loop(first: AudioRecord) {
+        var r = first
         val step = sourceRate / 50 // 20 毫秒
         val buf = ShortArray(step)
         val out = ShortArray(320)
+        var bad = 0
+        var rebuilt = false
         while (running) {
             val n = r.read(buf, 0, step)
-            if (n <= 0) { if (n < 0) Log.w(TAG, "内录读取出错 $n"); continue }
+            if (n <= 0) {
+                if (n == 0) continue
+                // 读出错（录音对象失效等）：以前在这里空转、字幕不出也不报。现在歇一下再读；连着 1 秒都不行就重建一次，再不行就交给调用方停下
+                if (bad++ == 0) Log.w(TAG, "内录读取出错 $n")
+                runCatching { Thread.sleep(50) }
+                if (bad < 20) continue
+                bad = 0
+                val again = if (rebuilt) null else build(sourceRate)?.takeIf { nr ->
+                    runCatching { nr.startRecording() }.onFailure { nr.release() }.isSuccess
+                }
+                rebuilt = true
+                if (again == null) {
+                    Log.w(TAG, "内录恢复不了，停止")
+                    running = false
+                    runCatching { onDead() }
+                    return
+                }
+                runCatching { r.stop() }; runCatching { r.release() }
+                r = again
+                record = again
+                Log.i(TAG, "内录已自动恢复")
+                continue
+            }
+            bad = 0
             if (sourceRate == 16000) {
                 onPcm(buf, n)
             } else {

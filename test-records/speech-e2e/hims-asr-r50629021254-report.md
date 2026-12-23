@@ -842,4 +842,4 @@ If this is a private r | | | | | | | | | | | | | |
 </details>
 
 
-工作流运行：https://github.com/injjngg-lab/offline-translator/actions/runs/50629021254（提交 b0e1379）
+工作流运行：云端运行 50629021254（提交 b0e1379）
