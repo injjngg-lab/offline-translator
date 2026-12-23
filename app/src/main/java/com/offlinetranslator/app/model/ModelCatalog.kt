@@ -274,12 +274,13 @@ object ModelCatalog {
         // D-016L：越南语高质量档安静时 Zipformer（安静时它更准），吵时大号 Cohere（language="vi"）。整链路 d016l-vi-2b（门槛 30 dB 时的数；用户要求判定更严后取 25）：
         // 真人 干净/外放/嘈杂 10.1/21.2/34.7% → 9.1/13.3/26.6%；COMET 79.3/70.6/63.3 → 80.2/76.8/69.1。标准档不换（快速档不许慢三倍）
         lang == Lang.VI && tier == QualityTier.HIGH && primary.id == ASR_VI.id && en2b() -> ASR_KO_COHERE
+        // D-016L：老挝语不够安静的那一路（安静时先走 [quietAsrPackFor]）从泰语 Zipformer 换成老挝 FastConformer，门槛见 [fastMinSnrDb]
+        lang == Lang.LO && primary.id == ASR_LO.id -> ASR_LO_FC
         else -> null
     }
 
-    /** [noisyAsrPackFor] 的门槛（dB） */
-    @Suppress("UNUSED_PARAMETER")
-    fun fastMinSnrDb(lang: Lang): Double = KO_FAST_MIN_SNR_DB
+    /** [noisyAsrPackFor] 的门槛（dB）。老挝语是正无穷：安静的段已经先交给 [ASR_LO_QUIET]，剩下的都用 [ASR_LO_FC] */
+    fun fastMinSnrDb(lang: Lang): Double = if (lang == Lang.LO) Double.POSITIVE_INFINITY else KO_FAST_MIN_SNR_DB
 
     /**
      * D-004E 英语吵时 / 高质量档的兜底：和韩语同一份 Nano（[ASR_KO_COHERE_NANO]，language 按语言传，不重复下载）。
@@ -306,6 +307,21 @@ object ModelCatalog {
         "asr-lo-omni300", trKey("语音识别：老挝语安静时用（Omni 300M 老挝微调）"), 292,
         listOf(e2e("asr-omni300-laoft.tar.bz2")),
         noteZh = trKey("模型许可 AIDCTECH（作者自定），仅记录"),
+    )
+
+    /**
+     * 老挝语吵时 / 外放时用的识别模型（两档，D-016L）：FastConformer 老挝语（LuoYiSULIXAY/fastconformer-streaming-lao，114M，
+     * 转写器支，NeMo 导出 int8，输出老挝文），代替原来这一路的泰语 Zipformer（[ASR_LO]）。
+     * 用户 12-23：“安静的时候还是保留现在的模型，嘈杂的时候可以换成新的，但是也要测试一下”。
+     * 整链路 d016l-lo-fc 对 d012l-lo-22db（同批 1542 句，真人 880 句 安静/外放/嘈杂 字错误率）：13.9/36.8/48.3% → 8.8/22.5/39.7%；
+     * 识别后翻中文 COMET（945/945/662 句）68.3/56.4/48.0 → 68.3/58.5/50.3；从录音进入成人语境 169/17/12 → 161/51/33（共 221 段），
+     * 普通句进成人 0、外溢 0。安静（≥ [QUIET_SNR_DB]）仍用 [ASR_LO_QUIET]。同机实时率 0.03（泰语 Zipformer 同量级）。
+     * arm64 加载识别已验（三份 onnx 都没有 MatMulNBits）。没下载时照旧用 [ASR_LO]。
+     */
+    val ASR_LO_FC = ModelPack(
+        "asr-lo-fastconf", trKey("语音识别：老挝语吵时用（FastConformer 老挝语）"), 102,
+        listOf(e2e("asr-fastconf-lao.tar.bz2")),
+        noteZh = trKey("模型许可见作者页面（LuoYiSULIXAY/fastconformer-streaming-lao），仅记录"),
     )
 
     /**
@@ -425,7 +441,7 @@ object ModelCatalog {
 
     fun asrKind(pack: ModelPack): AsrKind = when (pack.id) {
         ASR_SENSEVOICE.id -> AsrKind.SENSE_VOICE
-        ASR_EN_PARAKEET_06B.id, ASR_EN_UNIFIED.id, ASR_JA_HAAS.id, ASR_JA_HAAS15.id -> AsrKind.NEMO_TRANSDUCER
+        ASR_EN_PARAKEET_06B.id, ASR_EN_UNIFIED.id, ASR_JA_HAAS.id, ASR_JA_HAAS15.id, ASR_LO_FC.id -> AsrKind.NEMO_TRANSDUCER
         ASR_VI.id, ASR_TH_ZIP.id, ASR_EN_VNX.id -> AsrKind.ZIPFORMER_TRANSDUCER
         ASR_TH.id, ASR_HI.id -> AsrKind.NEMO_CTC
         ASR_KO_QWEN3.id -> AsrKind.QWEN3_ASR

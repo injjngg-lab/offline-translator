@@ -5,35 +5,35 @@
  },
  "app2-th": {
   "clean": {
-   "comet": 83.49,
-   "chrf": 23.2,
+   "comet": 83.34,
+   "chrf": 23.4,
    "n": 100
   },
   "phone": {
-   "comet": 80.31,
-   "chrf": 21.2,
+   "comet": 80.18,
+   "chrf": 21.4,
    "n": 100
   },
   "noisy": {
-   "comet": 70.92,
-   "chrf": 17.6,
+   "comet": 70.91,
+   "chrf": 18.0,
    "n": 100
   }
  },
  "typhoon-whisper-turbo": {
   "clean": {
-   "comet": 63.8,
-   "chrf": 14.8,
+   "comet": 81.64,
+   "chrf": 22.8,
    "n": 100
   },
   "phone": {
-   "comet": 52.16,
-   "chrf": 9.5,
+   "comet": 73.59,
+   "chrf": 18.9,
    "n": 100
   },
   "noisy": {
-   "comet": 46.87,
-   "chrf": 7.5,
+   "comet": 64.54,
+   "chrf": 14.6,
    "n": 100
   }
  }
