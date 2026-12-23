@@ -132,7 +132,7 @@ class SpeechRecognizer(
         if (separateDraft) {
             val pack = ModelCatalog.asrPackFor(lang, QualityTier.STANDARD)
             if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE) {
-                val r = synchronized(draftLock) { decodeOnce(recognizerFor(pack, lang, draftCache, 1), AudioGate.trim(samples)) }
+                val r = synchronized(draftLock) { decodeOnce(draftRecognizer(pack, lang), AudioGate.trim(samples)) }
                 if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
                 return fixZh(cleanup(r.text, lang), lang, pack)
             }
@@ -142,6 +142,23 @@ class SpeechRecognizer(
 
     private val draftLock = Any()
     private val draftCache = HashMap<String, OfflineRecognizer>()
+    private val draftPacks = ArrayList<String>()
+
+    /**
+     * 草稿那份识别器最多留两种模型（一场对话就两种语言）：换到第三种就把之前的都放掉再加载。
+     * 不放的话换几次语言内存一直涨（云端模拟器 6 GB 内存，英→中→日 第三种加载时 App 涨到 4.3 GB 被系统杀掉）。调用方拿着 draftLock。
+     */
+    private fun draftRecognizer(pack: ModelPack, lang: Lang): OfflineRecognizer {
+        if (pack.id !in draftPacks) {
+            if (draftPacks.size >= 2) {
+                draftCache.values.forEach { it.release() }
+                draftCache.clear()
+                draftPacks.clear()
+            }
+            draftPacks.add(pack.id)
+        }
+        return recognizerFor(pack, lang, draftCache, 1)
+    }
 
     @Synchronized
     private fun recognizeDraftShared(lang: Lang, samples: FloatArray): String {
@@ -334,7 +351,7 @@ class SpeechRecognizer(
         if (separateDraft) runCatching {
             val pack = ModelCatalog.asrPackFor(lang, QualityTier.STANDARD)
             if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE) {
-                synchronized(draftLock) { decodeOnce(recognizerFor(pack, lang, draftCache, 1), FloatArray(AudioCapture.SAMPLE_RATE / 2)) }
+                synchronized(draftLock) { decodeOnce(draftRecognizer(pack, lang), FloatArray(AudioCapture.SAMPLE_RATE / 2)) }
             }
         }
     }
@@ -701,7 +718,7 @@ class SpeechRecognizer(
     fun release() {
         cache.values.forEach { it.release() }
         cache.clear()
-        synchronized(draftLock) { draftCache.values.forEach { it.release() }; draftCache.clear() }
+        synchronized(draftLock) { draftCache.values.forEach { it.release() }; draftCache.clear(); draftPacks.clear() }
         lid?.release()
         lid = null
     }
