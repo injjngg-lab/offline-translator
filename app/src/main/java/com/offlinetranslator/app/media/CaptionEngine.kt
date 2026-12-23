@@ -90,10 +90,15 @@ class CaptionEngine(
         /** 正在说的是第几段话（定稿后这段变成 [Line.seg] 相同的一行） */
         val seg: Int = 0,
         val status: String = "",
+        /** 要用户知道的提示（如“这个软件不让录声音”），显示在字幕最下面一行；空 = 没有 */
+        val notice: String = "",
     )
 
     private val _view = MutableStateFlow(View(status = tr("正在听…")))
     val view: StateFlow<View> = _view
+
+    /** 显示/清掉字幕最下面的提示行（CaptureService 判到禁录时调用） */
+    fun setNotice(text: String) { _view.value = _view.value.copy(notice = text) }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private fun makeVad(model: String, threshold: Float) = Vad(

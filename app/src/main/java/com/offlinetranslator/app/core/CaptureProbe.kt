@@ -71,6 +71,28 @@ object CaptureProbe {
         fun finalVerdict(): Verdict = verdict().let { if (it == Verdict.WAITING) Verdict.NO_PLAYBACK else it }
     }
 
+    /** 字幕开着时：系统说有声音在播放、录到的却一直是静音，连续这么久就提示“这个软件不让录”（比检测页的 [SILENT_NEED_MS] 多 1 秒，少误报视频里的静音） */
+    const val BLOCKED_NEED_MS = 4000
+
+    /**
+     * 字幕模式的禁录提示（R55：被禁录的软件不绕过，提示用户；审查 12-24：以前字幕一直停在“正在听…”）。
+     * 和 [Judge] 不同，这里是滚动判断：一录到声音、或者系统说没在播放了（换了软件、暂停），马上清零，换软件不沿用旧结论。
+     */
+    class BlockWatch {
+        var blocked = false; private set
+        private var silentPlayingMs = 0
+
+        /** 喂一帧；返回 [blocked] 有没有变 */
+        fun feed(levelDb: Double, playing: Boolean, frameMs: Int = FRAME_MS): Boolean {
+            val was = blocked
+            when {
+                levelDb >= HEARD_DB || !playing -> { silentPlayingMs = 0; blocked = false }
+                else -> { silentPlayingMs += frameMs; if (silentPlayingMs >= BLOCKED_NEED_MS) blocked = true }
+            }
+            return was != blocked
+        }
+    }
+
     /** 检测页默认列出的常用软件（用户手机上逐个试；也能加自定义名字） */
     val COMMON_APPS = listOf(
         "抖音", "快手", "哔哩哔哩", "YouTube", trKey("西瓜视频"), trKey("微信视频号"),
