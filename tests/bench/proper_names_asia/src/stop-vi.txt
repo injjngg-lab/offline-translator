@@ -1,0 +1,162 @@
+# 维基词典（kaikki.org，CC BY-SA）里的普通词、又和专名候选同形；泰/老挝另加“是常用长词的一部分”的（gen_stop.py 生成）
+an khang
+anh
+anh giáo
+bari
+bay
+bia
+bo
+boa
+bor
+bình định
+bạch dương
+bảo kê
+bắc
+bắc mỹ
+bắc âu
+bắc đẩu bội tinh
+bỉ
+bộ binh
+cam
+chen
+chin
+chu du
+chua
+chư hầu
+coban
+cook
+cánh tả
+cây
+công binh
+cảnh sát
+cục điều tra liên bang
+cửa sông
+dell
+doanh nhân
+duy tân
+dương tử
+este
+gia đình
+ham
+ho
+hoang mạc
+hàn
+hàn quốc
+hòa bình
+hải dương
+học viện
+hồ điệp
+hồng quân
+hồng vệ binh
+hội tam điểm
+hội đồng quản trị
+khuyết danh
+không quân
+khải hoàn môn
+kỵ binh
+la liệt
+liên bang
+lưu ý
+lưỡng hà
+lỗ
+lục quân
+man
+manga
+miền nam
+miền trung
+miền đông
+moa
+mol
+mãn châu
+mông cổ
+mặc gia
+na uy
+nam
+nam cực
+nam phi
+nam tư
+nam á
+nam âu
+nam úc
+nan
+new york
+nga
+ngô
+ngụy
+nhiệt đới
+nhà thương
+nhật bản
+pháo binh
+pháp
+phần lan
+phổ
+quân đội
+quốc hội
+reni
+rừng ngập mặn
+sa
+séc
+sòng bạc
+sở
+sừng châu phi
+thun
+thành đô
+thái bình
+thông thiên học
+thượng hải
+thế thân
+thọ
+thổ nhĩ kỳ
+thụy sĩ
+thụy điển
+tin lành
+tiệp khắc
+trang
+triệu
+trung
+trung quốc
+trung á
+trung âu
+trung ương
+trường chinh
+trắng
+tui
+tát
+tây ban nha
+tây bắc
+tây âu
+tây ấn
+tét
+tăng đoàn
+tướng
+tấn
+tống
+từ vị
+v
+van
+viên
+việt
+vác
+văn chương
+vương phi
+xiêm
+xuân thu
+xích đạo
+yên
+ôn châu
+úc
+ý
+đan mạch
+đinh ninh
+đoàn thể
+đài loan
+đài nguyên
+đông bắc
+đông nam á
+đông á
+đại liên
+đại lý
+đại đồng
+địa cực
+độc lập
+đức
