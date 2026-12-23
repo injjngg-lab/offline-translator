@@ -331,7 +331,12 @@ class SpeechRecognizer(
             runCatching { decode(p, FloatArray(AudioCapture.SAMPLE_RATE / 2), lang) }
         }
         // 草稿那份识别器也先加载预热，第一句边说边出不用等加载
-        if (separateDraft) runCatching { recognizeDraft(lang, FloatArray(AudioCapture.SAMPLE_RATE / 2)) }
+        if (separateDraft) runCatching {
+            val pack = ModelCatalog.asrPackFor(lang, QualityTier.STANDARD)
+            if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE) {
+                synchronized(draftLock) { decodeOnce(recognizerFor(pack, lang, draftCache, 1), FloatArray(AudioCapture.SAMPLE_RATE / 2)) }
+            }
+        }
     }
 
     /** 这种语言在当前档位可能被切到的备用识别模型（见 [quietPackFor]、[routed]），只列已下载的 */

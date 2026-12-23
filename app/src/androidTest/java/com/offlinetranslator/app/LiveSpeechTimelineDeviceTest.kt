@@ -174,7 +174,7 @@ class LiveSpeechTimelineDeviceTest {
     @Test fun b_chineseTapToTalk() = speak("zh", Side.ME, hold = false)
     @Test fun c_japaneseHoldToTalk() = speak("ja", Side.PARTNER, hold = true)
 
-    /** D-023L 试验，只记录：草稿用单独一份识别器，和上一条在同一台机器上成对比较（日志里 way 带“草稿单独识别器”） */
+    /** 对照，只记录：草稿和准确版共用一份识别器（D-025L 以前的做法），和上面默认的在同一台机器上成对比较 */
     @Test fun d_japaneseSharedDraftRecognizer() = speak("ja", Side.PARTNER, hold = true, separateDraft = false)
     @Test fun e_chineseSharedDraftRecognizer() = speak("zh", Side.ME, hold = false, separateDraft = false)
 }
