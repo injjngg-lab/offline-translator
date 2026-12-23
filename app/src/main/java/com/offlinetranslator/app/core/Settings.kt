@@ -352,7 +352,7 @@ class Settings(context: Context) {
     /** 对话文字大小（R75，用户 12-23：“字号选择小，但高亮的文字还是非常大”）“字号现在选到最小，可能还是有点大…调整的范围”）：
      * 0 特小、1 小、2 标准、3 大、4 特大；原文、译文、突出的大字一起变 */
     var bubbleFont: Int
-        get() = prefs.getInt("bubbleFontV2", 2).coerceIn(0, 4)
+        get() = prefs.getInt("bubbleFontV2", 0).coerceIn(0, 4)   // 默认 0：用户 12-23“然后字体默认是最小”
         set(v) = prefs.edit().putInt("bubbleFontV2", v).apply()
 
     /** 长段话不分小段、整段显示（R74，用户 12-23：“默认是这种短的，然后可以选择长的”）；默认关 = 分成短小段，原文挨着译文 */
