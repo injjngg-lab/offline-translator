@@ -40,8 +40,11 @@ class NewWords private constructor(val version: Int, private val entries: List<E
         for (e in entries) for (f in e.forms) m.getOrPut(e.src) { ArrayList() } += Form(f.codePointCount(0, f.length), e, formRegex(f, e.src), if (e.src in GAPPY) f.filterNot { it.isWhitespace() } else f)
     }.mapValues { (_, v) -> v.sortedByDescending { it.len } }   // 长说法先占位（稳定排序）
 
-    private val asrRules: Map<String, List<Pair<Entry, Regex>>> =
-        entries.groupBy { it.src }.mapValues { (lang, es) -> es.flatMap { e -> e.asr.map { e to formRegex(it.lowercase(), lang) } } }
+    /** (词条, 错写正则, 先筛用的普通子串)：句子里连这个子串都没有就不跑正则（R29，与 new_words._asr_rules 一致） */
+    private val asrRules: Map<String, List<Triple<Entry, Regex, String>>> =
+        entries.groupBy { it.src }.mapValues { (lang, es) ->
+            es.flatMap { e -> e.asr.map { v -> val l = v.lowercase(); Triple(e, formRegex(l, lang), if (lang in GAPPY) l.filterNot { it.isWhitespace() } else l) } }
+        }
 
     val size get() = entries.size
     @Volatile internal var enKeepCache: Set<String>? = null
@@ -141,9 +144,11 @@ class NewWords private constructor(val version: Int, private val entries: List<E
      */
     fun fixAsr(text: String, lang: Lang, zh: ChineseHomophoneFixer? = null, intimate: Boolean = false, prev: String = ""): String {
         var t = text
-        for ((e, re) in asrRules[lang.code].orEmpty()) {
+        var low = t.lowercase()
+        var squeezed = if (lang.code in GAPPY) low.filterNot { it.isWhitespace() } else low
+        for ((e, re, key) in asrRules[lang.code].orEmpty()) {
             if (e.adult && !intimate) continue
-            val low = t.lowercase()
+            if (!squeezed.contains(key)) continue
             if (low.length != t.length || !re.containsMatchIn(low)) continue
             if (e.context != null && !e.context.containsMatchIn(t)) continue
             if (e.exclude != null && e.exclude.containsMatchIn(t)) continue
@@ -155,6 +160,8 @@ class NewWords private constructor(val version: Int, private val entries: List<E
                 last = m.range.last + 1
             }
             t = sb.append(t, last, t.length).toString()
+            low = t.lowercase()
+            squeezed = if (lang.code in GAPPY) low.filterNot { it.isWhitespace() } else low
         }
         if (lang == Lang.ZH) {
             val f = zh ?: if (intimate) zhFixIntimate ?: ChineseHomophoneFixer.current?.toneVariant(zhForms(true))?.also { zhFixIntimate = it }

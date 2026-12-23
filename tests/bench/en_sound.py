@@ -153,6 +153,10 @@ def sound_find(text, targets, prev="", skip=frozenset(), maxw=3):
     if not live:
         return []
     low = [t[2].lower() for t in toks]
+    # 每个词的读音、词频、是否缩写只算一次（窗口读音 = 各词读音连起来，和 phon(整段) 一样）
+    tph = [phon_word(t[2]) for t in toks]
+    tz = [zipf(t[2]) for t in toks]
+    tacr = [is_acronym(t[2]) for t in toks]
     prot = {}   # 每个目标：已经是它自己写法的那几个词，碰到的窗口不改
     for t in live:
         ps = set()
@@ -166,13 +170,13 @@ def sound_find(text, targets, prev="", skip=frozenset(), maxw=3):
             ws = [t[2] for t in toks[i:j + 1]]
             if ws[0].lower() in STOP or ws[-1].lower() in STOP or " ".join(ws).lower() in skip:
                 continue
-            p = phon(" ".join(ws))
+            p = "".join(tph[i:j + 1])
             if len(p) < 3:
                 continue
-            z = [zipf(w) for w in ws]
+            z = tz[i:j + 1]
             if len(ws) > 1 and max(z[0], z[-1]) >= EDGE:
                 continue
-            acr = any(is_acronym(w) for w in ws)
+            acr = any(tacr[i:j + 1])
             a, b = toks[i][0], toks[j][1]
             for t in live:
                 if t.acr and not acr or any(k in prot[id(t)] for k in range(i, j + 1)):

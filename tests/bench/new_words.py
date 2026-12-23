@@ -145,18 +145,32 @@ class NewWords:
         return [f for e in self.entries if e["src"] == "zh" and not e.get("nofix") and not e.get("context")
                 and (intimate or not e.get("adult")) for f in e["forms"] if 2 <= len(f) <= 4 and re.fullmatch(r"[一-鿿]+", f)]
 
+    def _asr_rules(self, lang):
+        """这个语言带错写的词条：(词条, [(错写, 筛选用子串, 正则)], context, exclude, scene)，算一次存起来"""
+        cache = self.__dict__.setdefault("_asr_cache", {})
+        if lang not in cache:
+            out = []
+            for e in self.entries:
+                if e["src"] != lang or not e.get("asr"):
+                    continue
+                rules = [(v, re.sub(r"\s+", "", v.lower()) if lang in GAPPY else v.lower(), _form_re(v, lang)) for v in e["asr"]]
+                out.append((e, rules, re.compile(e["context"], re.I) if e.get("context") else None,
+                            re.compile(e["exclude"], re.I) if e.get("exclude") else None,
+                            re.compile(e["scene"], re.I) if e.get("scene") else None))
+            cache[lang] = out
+        return cache[lang]
+
     def fix_asr(self, text, lang, zh_fix=None, intimate=False, prev=""):
         """识别结果里听错的新词改回来：先换写好的错写（asr），中文再按读音纠（zh_fix = zh_correct.correct_with 的偏函数）；
         英语再按读音模糊匹配（D-004W，sound + scene，prev = 前文，场景词可以在前文里）"""
-        for e in self.entries:
-            if e["src"] != lang or e.get("adult") and not intimate:
+        for e, rules, ctx, exc, scn in self._asr_rules(lang):
+            if e.get("adult") and not intimate:
                 continue
-            ctx = re.compile(e["context"], re.I) if e.get("context") else None
-            exc = re.compile(e["exclude"], re.I) if e.get("exclude") else None
-            scn = re.compile(e["scene"], re.I) if e.get("scene") else None
-            for v in e.get("asr", ()):
-                rx = _form_re(v, lang)
-                if rx.search(text.lower()) and (ctx is None or ctx.search(text)) and (exc is None or not exc.search(text)) \
+            for v, key, rx in rules:
+                low = text.lower()
+                if key not in (re.sub(r"\s+", "", low) if lang in GAPPY else low):   # 先用普通子串筛（与 NewWords.fixAsr 一致）
+                    continue
+                if rx.search(low) and (ctx is None or ctx.search(text)) and (exc is None or not exc.search(text)) \
                         and (scn is None or scn.search(prev + " " + text)):
                     text = _sub_ci(rx, text, e["forms"][0])
         if lang == "zh" and zh_fix is not None:

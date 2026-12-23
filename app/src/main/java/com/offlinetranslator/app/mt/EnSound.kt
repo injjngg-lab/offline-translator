@@ -174,6 +174,10 @@ object EnSound {
         val src = if (text.none { it in 'a'..'z' }) text.lowercase() else text
         val toks = TOKEN.findAll(src).map { Triple(it.range.first, it.range.last + 1, it.value) }.toList()
         val low = toks.map { it.third.lowercase() }
+        // 每个词的读音、词频、是否缩写只算一次（窗口读音 = 各词读音连起来，和 phon(整段) 一样）：每句少算两三倍
+        val tph = toks.map { phonWord(it.third) }
+        val tz = toks.map { zipf(it.third) }
+        val tacr = toks.map { isAcronym(it.third) }
         val prot = live.map { t ->
             val ps = HashSet<Int>()
             for (x in low.indices) for (y in x + 1..minOf(x + 5, low.size)) if (low.subList(x, y).joinToString(" ") in t.own) for (k in x until y) ps += k
@@ -185,11 +189,11 @@ object EnSound {
                 val ws = toks.subList(i, j + 1).map { it.third }
                 if (ws.first().lowercase() in STOP || ws.last().lowercase() in STOP) continue
                 if (ws.joinToString(" ").lowercase() in skip) continue
-                val p = phon(ws.joinToString(" "))
+                val p = tph.subList(i, j + 1).joinToString("")
                 if (p.length < 3) continue
-                val z = ws.map { zipf(it) }
+                val z = tz.subList(i, j + 1)
                 if (ws.size > 1 && maxOf(z.first(), z.last()) >= EDGE) continue
-                val acr = ws.any { isAcronym(it) }
+                val acr = tacr.subList(i, j + 1).any { it }
                 val a = toks[i].first; val b = toks[j].second
                 for ((ti, t) in live.withIndex()) {
                     if (t.acr && !acr || (i..j).any { it in prot[ti] }) continue
