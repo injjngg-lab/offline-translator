@@ -6094,7 +6094,8 @@
   "sound_max": [
    0.12,
    0.12
-  ]
+  ],
+  "asr_scene": true
  },
  {
   "id": "en-mcn",

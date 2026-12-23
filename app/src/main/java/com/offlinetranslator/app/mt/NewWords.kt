@@ -28,9 +28,11 @@ class NewWords private constructor(val version: Int, private val entries: List<E
         /** D-004W 英语专名读音纠错：读法（几种拼法）、场景词（同句或前文出现才纠，错写 asr 也要它）、只认缩写、读音距离上限 [罕见词, 不认识的词] */
         val sound: List<String> = emptyList(), val scene: Regex? = null, val acr: Boolean = false,
         val soundMax: Pair<Double, Double> = 0.22 to 0.26,
+        /** 错写本身是正经词（jovian→douyin）：错写也要 [scene] 场景词才换 */
+        val asrScene: Boolean = false,
     ) {
         /** 换一组写法（去重、停用时用），其他照旧 */
-        fun withForms(fs: List<String>) = Entry(id, src, fs, tr, plain, asr, context, exclude, nofix, adult, sound, scene, acr, soundMax)
+        fun withForms(fs: List<String>) = Entry(id, src, fs, tr, plain, asr, context, exclude, nofix, adult, sound, scene, acr, soundMax, asrScene)
     }
 
     /** [key]：先用普通子串查一下（泰/老挝去掉空白后查），没有就不跑正则——词表 5000 多条时每句查词从几十毫秒降到 1 毫秒以内（R29） */
@@ -152,7 +154,7 @@ class NewWords private constructor(val version: Int, private val entries: List<E
             if (low.length != t.length || !re.containsMatchIn(low)) continue
             if (e.context != null && !e.context.containsMatchIn(t)) continue
             if (e.exclude != null && e.exclude.containsMatchIn(t)) continue
-            if (e.scene != null && !e.scene.containsMatchIn("$prev $t")) continue
+            if (e.asrScene && e.scene != null && !e.scene.containsMatchIn("$prev $t")) continue
             val sb = StringBuilder()
             var last = 0
             for (m in re.findAll(low)) {
@@ -229,6 +231,7 @@ class NewWords private constructor(val version: Int, private val entries: List<E
                     o.optBoolean("adult", false),
                     strs("sound"), o.optString("scene", "").takeIf { it.isNotEmpty() }?.let(::ci), o.optBoolean("acr", false),
                     o.optJSONArray("sound_max")?.let { it.getDouble(0) to it.getDouble(1) } ?: (0.22 to 0.26),
+                    o.optBoolean("asr_scene", false),
                 )
             }
             return NewWords(root.getInt("version"), dedupe(list))

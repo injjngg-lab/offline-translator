@@ -156,13 +156,14 @@ class NewWords:
                 rules = [(v, re.sub(r"\s+", "", v.lower()) if lang in GAPPY else v.lower(), _form_re(v, lang)) for v in e["asr"]]
                 out.append((e, rules, re.compile(e["context"], re.I) if e.get("context") else None,
                             re.compile(e["exclude"], re.I) if e.get("exclude") else None,
-                            re.compile(e["scene"], re.I) if e.get("scene") else None))
+                            re.compile(e["scene"], re.I) if e.get("scene") and e.get("asr_scene") else None))
             cache[lang] = out
         return cache[lang]
 
     def fix_asr(self, text, lang, zh_fix=None, intimate=False, prev=""):
         """识别结果里听错的新词改回来：先换写好的错写（asr），中文再按读音纠（zh_fix = zh_correct.correct_with 的偏函数）；
-        英语再按读音模糊匹配（D-004W，sound + scene，prev = 前文，场景词可以在前文里）"""
+        英语再按读音模糊匹配（D-004W，sound + scene，prev = 前文，场景词可以在前文里）；
+        asr_scene 的词条（错写本身是正经词，如 jovian→douyin）错写也要场景词"""
         for e, rules, ctx, exc, scn in self._asr_rules(lang):
             if e.get("adult") and not intimate:
                 continue

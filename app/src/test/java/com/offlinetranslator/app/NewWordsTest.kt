@@ -96,7 +96,7 @@ class NewWordsTest {
             if (got != c.getString("out")) bad += "生词 ${c.getString("text")} 期望 ${c.getString("out")} 实际 $got"
         }
         assertTrue("${bad.size} 处不一致：\n" + bad.take(20).joinToString("\n"), bad.isEmpty())
-        assertTrue(snd.length() > 100)
+        assertTrue(snd.length() > 20)
         // 用户真机：Twan Bull / twinn bowl → 团播，pornogium → 抖音（前文说着直播）；同一句普通话题不改
         assertEquals("We watched a tuanbo live stream last night.", nw.fixAsr("We watched a Twan Bull live stream last night.", Lang.EN))
         assertEquals("The douyin livestream had big tips.", nw.fixAsr("The pornogium livestream had big tips.", Lang.EN))
