@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * 录音太小声时自动放大（D-026L；D-028L 一声响不打断；D-029L 只在人声频段量音量）。
+ * 录音太小声时自动放大（D-026L；D-028L 一声响不打断；D-029L 只在人声频段量音量；D-031L 连着短响也不掉倍数）。
  * 例子和数字同 tests/speech_e2e/app_chain.py 的 AutoGain（Python 算出来的）
  */
 class AutoGainTest {
@@ -55,9 +55,32 @@ class AutoGainTest {
         // 又开口：倍数一直记着（停顿里接着涨），马上用回，不用重新爬
         assertEquals(2.54035f, gains[45], 4e-3f)
         assertEquals(2.85434f, gains[47], 4e-3f)
-        // 突然很响：只把这一窗压到 0.25，不削波
-        assertEquals(1.25f, gains[48], 2e-3f)
-        assertEquals(0.25f, level[49], 1e-3f)
+        // 突然很响（本来就超过单窗上限 0.10）：这一窗不放大，整窗原样，不会前半截还按旧倍数放大
+        assertEquals(1f, gains[48], 0f)
+        assertEquals(0.2f, level[48], 1e-3f)
+        assertEquals(0.2f, level[49], 1e-3f)
+    }
+
+    @Test
+    fun repeatedShortBangsDoNotLowerTheBoost() {
+        // D-031L：现场每隔两秒一声 0.2 秒的短响（比人声响 6 倍多）。原来只去掉最响的 5%，8 秒里来三声倍数就按响声降下来，
+        // 话整句整句认不出（真机后半场漏听）；现在去掉最响的八分之一，倍数不掉，短响只压到 0.10
+        val g = AutoGain()
+        val gains = ArrayList<Float>()
+        val level = ArrayList<Float>()
+        var lowest = Float.MAX_VALUE
+        for (i in 0 until 500) {
+            val x = win(if (i % 60 < 6) 0.02f else if (i % 20 < 16) 0.003f else 0.0004f)
+            gains += g.push(x)
+            level += rms(x)
+            if (i >= 300) lowest = minOf(lowest, g.boost)
+        }
+        assertEquals(14.0824f, lowest, 0.04f)
+        assertEquals(5f, gains[360], 0.01f)
+        assertEquals(0.1f, level[360], 1e-3f)
+        assertEquals(0.1f, level[361], 1e-3f)
+        assertEquals(14.0824f, gains[367], 0.04f)
+        assertEquals(0.04225f, level[367], 3e-4f)
     }
 
     @Test
