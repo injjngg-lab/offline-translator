@@ -12,6 +12,7 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -48,12 +49,13 @@ fun DiagUploadRows(context: Context, s: Settings) {
     var result by remember { mutableStateOf<String?>(null) }
     var failed by remember { mutableStateOf(false) }
     var keepAudio by remember { mutableStateOf(s.diagKeepAudio) }
+    var screenRec by remember { mutableStateOf(s.diagScreenRecord) }
 
     fun send(shareOnly: Boolean) {
         busy = true; result = null; failed = false
         val n = note
         scope.launch {
-            val built = withContext(Dispatchers.IO) { runCatching { DiagPackage.build(context.applicationContext, n, keepAudio) } }
+            val built = withContext(Dispatchers.IO) { runCatching { DiagPackage.build(context.applicationContext, n, keepAudio, screenRec) } }
             val pkg = built.getOrNull()
             if (pkg == null) {
                 busy = false; failed = true; result = tr("打包失败，请再试一次"); return@launch
@@ -97,6 +99,21 @@ fun DiagUploadRows(context: Context, s: Settings) {
         onCheckedChange = {
             keepAudio = it; s.diagKeepAudio = it
             if (!it) Thread({ runCatching { DiagJournal.audioDir()?.listFiles()?.forEach { f -> f.delete() } } }, "diag-clear").start()
+        },
+    )
+    RowDivider()
+    SwitchRow(
+        title = tr("附带对话页录屏"),
+        subtitle = if (screenRec) tr("只录本 App 对话页最近约 3 分钟的画面（不录别的软件、通知和系统界面），上传时一起带上，方便查出字和闪烁")
+        else tr("不录屏"),
+        icon = Icons.Outlined.Videocam,
+        checked = screenRec,
+        onCheckedChange = {
+            screenRec = it; s.diagScreenRecord = it
+            if (!it) {
+                com.offlinetranslator.app.diag.ScreenRecorder.stop()
+                Thread({ runCatching { java.io.File(context.cacheDir, com.offlinetranslator.app.diag.ScreenRecorder.DIR).listFiles()?.forEach { f -> f.delete() } } }, "diag-clear-screen").start()
+            }
         },
     )
     RowDivider()

@@ -90,6 +90,18 @@ def report(d) -> str:
             if e.get("audio"):
                 L.append(f"- 录音：audio/{e['audio']}（{e.get('audioSec', 0):.1f} 秒）")
             L.append("")
+    sd = os.path.join(d, "screen")
+    if os.path.isdir(sd):
+        vids = sorted(n for n in os.listdir(sd) if n.endswith(".mp4"))
+        if vids:
+            L.append("## 对话页录屏\n")
+            for n in vids:
+                try:
+                    t0 = int(n.split("-")[1].split(".")[0])
+                    L.append(f"- screen/{n}：{fmt_t(t0)} 开始（和上面每句话的时间对照）")
+                except (IndexError, ValueError):
+                    L.append(f"- screen/{n}")
+            L.append("")
     if fails:
         L.append("## 出错\n")
         for e in fails:
