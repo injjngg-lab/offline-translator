@@ -95,7 +95,7 @@ class Settings(context: Context) {
 
     var myLang: Lang
         get() = Lang.fromCode(prefs.getString("myLang", null)) ?: Lang.ZH
-        set(v) = prefs.edit().putString("myLang", v.code).apply()
+        set(v) { if (v != myLang) diagSetting("myLang", v.code); prefs.edit().putString("myLang", v.code).apply() }
 
     /** 界面语言（R57，默认中文）：设置页、按钮提示、通知等全部文字用这种语言；对方半屏仍用对方语言 */
     var uiLang: Lang
@@ -107,7 +107,7 @@ class Settings(context: Context) {
 
     var partnerLang: Lang
         get() = Lang.fromCode(prefs.getString("partnerLang", null)) ?: Lang.EN
-        set(v) = prefs.edit().putString("partnerLang", v.code).apply()
+        set(v) { if (v != partnerLang) diagSetting("partnerLang", v.code); prefs.edit().putString("partnerLang", v.code).apply() }
 
     /**
      * 离线模型档位：STANDARD 体积小、速度快；HIGH 用更大更准的模型（识别、翻译、朗读按语种各自选择）。
@@ -116,7 +116,11 @@ class Settings(context: Context) {
     var qualityTier: QualityTier
         get() = prefs.getString("qualityTier", null)?.let { runCatching { QualityTier.valueOf(it) }.getOrNull() }
             ?: QualityTier.STANDARD
-        set(v) = prefs.edit().putString("qualityTier", v.name).apply()
+        set(v) { if (v != qualityTier) diagSetting("qualityTier", v.name); prefs.edit().putString("qualityTier", v.name).apply() }
+
+    /** 换语言、对调、换档记进诊断记录（R71 第三批）：会话中途改了设置，诊断时一眼看出 */
+    private fun diagSetting(key: String, value: String) =
+        runCatching { com.offlinetranslator.app.diag.DiagJournal.record("settings", mapOf("key" to key, "value" to value)) }
 
     /** 用户是否手动选过档位；没选过时由 App 首次启动按内存决定 */
     val qualityTierChosen: Boolean get() = prefs.contains("qualityTier")
