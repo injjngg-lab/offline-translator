@@ -68,7 +68,7 @@ M_HAAS15_JA = "haas15-ja"   # D-013L 日语换 HAAS v1.5（App: ModelCatalog.ASR
 ASR_PACKS = {
     "standard": {"zh": M_SENSEVOICE, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2nano-ko", "vi": M_ZIP_VI,
                  "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": M_ZIP_TH},
-    "high": {"zh": M_QWEN3_ASR, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2nano-ko", "vi": M_ZIP_VI,
+    "high": {"zh": M_QWEN3_ASR, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2-ko", "vi": M_ZIP_VI,
              "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": M_ZIP_TH},
 }
 # 实验用：E2E_ASR_OVERRIDE="lo:omni300-laoft,…" 临时把某语言两档识别换成 speech-e2e release 里的候选包
@@ -135,6 +135,7 @@ KO_FAST_MIN_SNR_DB = 30.0
 VI_FAST_MIN_SNR_DB = 30.0
 QUIET_TIER[("ko", "standard")] = (M_SENSEVOICE, KO_FAST_MIN_SNR_DB)
 # 12-22：Cohere 2B 包在 arm64（手机）一加载就崩（英语线复现，ORT 1.28.2 MatMulNBits），Nano 不崩 → 韩语两档只用 Nano，越南语不换
+# D-016L：识别库换 ORT 1.32 后 2B 在 arm64 用韩/越录音验过 → 韩语高质量档用 2B（App: ModelCatalog.ASR_KO_COHERE，没下载退 Nano）；标准档不变
 for _kv in filter(None, os.environ.get("E2E_QUIET", "").split(",")):
     _l, _m = _kv.split(":", 1)
     _t, _m = _m.split("=", 1)

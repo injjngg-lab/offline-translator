@@ -4,4 +4,6 @@
     <cache-path name="photos" path="photos/" />
     <!-- R63：App 内更新下好的新版安装包，交给系统安装页 -->
     <cache-path name="updates" path="updates/" />
+    <!-- R71：分享诊断包（加密后的 .otdiag，只留最新一个） -->
+    <cache-path name="diag" path="diag-out/" />
 </paths>
