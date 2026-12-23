@@ -465,12 +465,20 @@ class OfflineTranslator(
         if (v == 0L) return null
         // 同 buildPrompt：口语时间数字先改成阿拉伯数字；D-001W：快模型不认术语表，新词（团播）先换成普通说法（多人一起直播）
         // D-002W：改为直接换成目标语言译法（NewWords.MIX_FOR_VNX，新词翻对 12.4%→35.2%，不加时间）
-        val input = SpokenNumbers.normalize(when {
+        val words = when {
             NewWords.PLAIN_FOR_UNGLOSSED -> NewWords.plainFor(piece, from)
             NewWords.MIX_FOR_VNX -> NewWords.mixFor(piece, from, to)
             else -> piece
-        }, from)
-        val out = VnxBridge.nativeTranslate(v, input, from.code, to.code) { onText(it) }?.trim()
+        }
+        // D-007N：中↔越泰日韩的地名人名先换成占位符 Z1…（快模型不认术语表，抄汉字/泰文常抄错），译完换回标准译法；
+        // 占位符被它弄丢了，改用直接把译法换进原文再翻一次（与 prompts.NAMES_ASIA_VNX、run_eval 一致）。英中不归这里
+        val (phText, ins) = if (ProperNamesAsia.MIX_FOR_VNX) ProperNamesAsia.mixPhFor(words, from, to) else words to emptyList()
+        val input = SpokenNumbers.normalize(phText, from)
+        var out = VnxBridge.nativeTranslate(v, input, from.code, to.code) { onText(if (ins.isEmpty()) it else ProperNamesAsia.fixPartial(it, ins)) }?.trim()
+        if (out != null && ins.isNotEmpty()) {
+            out = ProperNamesAsia.fixOutput(out, ins, to.code)
+                ?: VnxBridge.nativeTranslate(v, SpokenNumbers.normalize(ProperNamesAsia.mixFor(words, from, to), from), from.code, to.code) { onText(it) }?.trim()
+        }
         if (out == null || unusable(out, piece)) return null
         lastModel = (if (v == vnxBaseHandle) vnxBasePath else vnxPath)?.let { File(it).name.removeSuffix(".gguf") }
         return plainVnx(out, from, to, adult)
@@ -984,7 +992,7 @@ class OfflineTranslator(
                 NewWords.PLAIN_FOR_UNGLOSSED -> NewWords.plainFor(text, from)
                 NewWords.MIX_FOR_MIL -> NewWords.mixFor(text, from, to)
                 else -> text
-            }
+            }.let { if (ProperNamesAsia.MIX_FOR_MIL) ProperNamesAsia.mixFor(it, from, to) else it }   // D-007N：中↔老挝专名先换标准译法
             return "Translate this from ${from.englishName} to ${to.englishName}:\n${from.englishName}: ${SpokenNumbers.normalize(t, from)}\n${to.englishName}:"
         }
 

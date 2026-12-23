@@ -8,12 +8,31 @@ import adult_lexicon  # noqa: E402
 import scene_terms  # noqa: E402
 import spoken_numbers  # noqa: E402
 import new_words  # noqa: E402
+import proper_names_asia  # noqa: E402
 
 # D-001W：不认术语表的模型（VoxNexus 快模型、MiLMMT）先把新词换成普通说法再翻（App: NewWords.PLAIN_FOR_UNGLOSSED）
 PLAIN_FOR_UNGLOSSED = False   # 与 NewWords.PLAIN_FOR_UNGLOSSED 一致：云端评测换普通说法反而更差，改为含新词的句子交给混元（new_words.has_hit）
 # D-002W：快模型改为新词直接换成目标语言译法（App: NewWords.MIX_FOR_VNX / MIX_FOR_MIL）
 MIX_FOR_VNX = True
 MIX_FOR_MIL = True    # 云端第 4 轮：MiLMMT 新词翻对 7.9%→62.0%
+# D-007N：中↔越泰老日韩的专名，快模型翻之前先换成标准译法（App: ProperNamesAsia.MIX_FOR_VNX / MIX_FOR_MIL）
+NAMES_ASIA_VNX = True
+NAMES_ASIA_MIL = True
+
+
+def names_asia(text, src, tgt):
+    """D-007N：专名换成目标语言标准译法（App ProperNamesAsia.mixFor）"""
+    return proper_names_asia.shared().mix(text, src, tgt)[0]
+
+
+def names_asia_ph(text, src, tgt):
+    """D-007N：快模型用占位符做法（App ProperNamesAsia.mixPhFor）：返回 (换成 Z1… 的文字, [(占位符, 译法)])"""
+    return proper_names_asia.shared().mix_ph(text, src, tgt)
+
+
+def names_asia_fix(out, ins, tgt):
+    """D-007N：占位符换回标准译法；丢了返回 None（App ProperNamesAsia.fixOutput）"""
+    return proper_names_asia.fix_output(out, ins, tgt)
 
 LANGS = {"zh": ("中文", "Chinese"), "en": ("英语", "English"), "ja": ("日语", "Japanese"),
          "vi": ("越南语", "Vietnamese"), "th": ("泰语", "Thai"), "ko": ("韩语", "Korean"),
@@ -118,6 +137,8 @@ def milmmt_prompt(text, src, tgt):
         text = new_words.shared().plain(text, src, new_words.FORCE_INTIMATE)
     elif MIX_FOR_MIL:   # D-002W（App: NewWords.MIX_FOR_MIL）
         text = new_words.shared().mix(text, src, tgt, new_words.FORCE_INTIMATE)
+    if NAMES_ASIA_MIL:   # D-007N（App: ProperNamesAsia.MIX_FOR_MIL）
+        text = names_asia(text, src, tgt)
     return f"Translate this from {sn} to {tn}:\n{sn}: {spoken_numbers.normalize(text, src)}\n{tn}:"
 
 

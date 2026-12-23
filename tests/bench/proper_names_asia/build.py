@@ -68,8 +68,16 @@ def out_name(lang, label, kind):
         return v[1]
     if lang == "vi" and kind in ("地", "名胜") and len(v) > 1:
         return v[1]   # Thành phố New York → New York
-    if lang == "ko":
-        return v[0]
+    if lang == "ko":   # 부산광역시 → 부산、제주특별자치도 → 제주도（口语都不带行政级别）
+        m = re.match(r"^(.+?)(광역시|특별시|특별자치시)$", v[0])
+        if m and kind == "地":
+            return m.group(1)
+        m = re.match(r"^(.+?)특별자치도$", v[0])
+        return m.group(1) + "도" if m and kind == "地" else v[0]
+    if lang == "ja" and kind == "地":   # 釜山広域市 → 釜山、開城特別市 → 開城
+        m = re.match(r"^(.+?)(広域市|特別市)$", label.strip())
+        if m:
+            return m.group(1)
     return label.strip()
 
 

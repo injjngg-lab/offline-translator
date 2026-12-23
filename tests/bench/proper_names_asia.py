@@ -88,6 +88,10 @@ _KO_NEG = {
 }
 
 
+# 泰/老挝：国名前面紧挨“ภาษา/ພາສາ”（语言）就是语言名（ภาษาอังกฤษ 英语、ພາສາຈີນ 中文），不换成国名
+_LANG_NAME = re.compile(r"(?:ภาษา|ພາສາ)\s*$")
+
+
 def _sentence_start(text, i):
     j = i - 1
     while j >= 0 and text[j] in " \t\"'“‘(":
@@ -152,6 +156,8 @@ class ProperNamesAsia:
                 b = (pos[i + len(key) - 1] + 1) if pos else i + len(key)
                 if pos is None and not _bound_ok(low, a, b, rx):
                     continue
+                if lang in ("th", "lo") and _LANG_NAME.search(text[:a]):   # ภาษาอังกฤษ = 英语，不是“英国”
+                    continue
                 if lang == "ko" and key in _KO_NEG:
                     neg = _KO_NEG[key]
                     if neg.search(text[:a]) if neg.pattern.endswith("$") else neg.search(text[b:]):
@@ -186,6 +192,26 @@ class ProperNamesAsia:
         out.append(text[last:])
         return "".join(out), ins
 
+    def mix_ph(self, text, src, tgt):
+        """占位符做法（D-007N 本机实测更好）：专名换成 Z1、Z2…交给快模型，译完再换成目标语言标准译法（fix_output）。
+        快模型抄汉字/泰文常抄错或改拼法（头顿→原东），占位符它原样保留。返回 (换后的文字, [(占位符, 译法)])"""
+        if not ENABLED or "zh" not in (src, tgt) or src == tgt or (src if src != "zh" else tgt) not in LANGS:
+            return text, []
+        out, last, ins = [], 0, []
+        for a, b, j in self.hits(text, src):
+            t = self.entries[j].get(tgt)
+            if not t:
+                continue
+            ph = f"Z{len(ins) + 1}"
+            sep_l = " " if src in ("vi", "ko") and a > 0 and text[a - 1].isalnum() else ""
+            sep_r = " " if src in ("vi", "ko") and b < len(text) and text[b].isalnum() and not (src == "ko" and _IS_HANGUL.match(text[b])) else ""
+            out.append(text[last:a])
+            out.append(sep_l + ph + sep_r)
+            ins.append((ph, t[0]))
+            last = b
+        out.append(text[last:])
+        return "".join(out), ins
+
     def lookup(self, text, src, tgt):
         """给认术语表的模型（混元）：[(原文写法, 译法)]"""
         return self.mix(text, src, tgt)[1]
@@ -199,3 +225,69 @@ def shared():
     if _SHARED is None:
         _SHARED = ProperNamesAsia(json.loads(ASSET.read_text(encoding="utf-8")))
     return _SHARED
+
+
+_NOSPACE = ("zh", "ja", "th", "lo")
+
+
+def _batchim(c):
+    o = ord(c) - 0xAC00
+    return 0 <= o < 11172 and o % 28 != 0, 0 <= o < 11172 and o % 28 == 8   # (有收音, 收音是 ㄹ)
+
+
+_KO_PAIRS = [("을", "를"), ("은", "는"), ("과", "와"), ("이", "가")]
+
+
+def _ko_josa(out, end, name):
+    """韩语：占位符换回名字后，后面紧跟的助词按名字最后一个字有没有收音改（오코너을 → 오코너를）"""
+    last = name[-1:]
+    if not last or not (0xAC00 <= ord(last) <= 0xD7A3):
+        return out
+    has, rieul = _batchim(last)
+    rest = out[end:]
+    if rest.startswith("으로") or (rest.startswith("로") and not rest.startswith("로서")):
+        want = "로" if (not has or rieul) else "으로"
+        cur = "으로" if rest.startswith("으로") else "로"
+        return out[:end] + want + rest[len(cur):]
+    for a, b in _KO_PAIRS:
+        for cur in (a, b):
+            if rest.startswith(cur):
+                nxt = rest[len(cur):len(cur) + 1]
+                if a == "이" and nxt and _IS_HANGUL.match(nxt):   # 이다/이에요 这类不是主格助词，不动
+                    return out
+                want = a if has else b
+                return out[:end] + want + rest[len(cur):]
+    return out
+
+
+def fix_output(out, ins, tgt):
+    """快模型译文里的占位符换回标准译法；有占位符丢了返回 None（调用方改用换译法的做法再翻）。
+    泰/老挝/日/中文译文去掉占位符两边模型加的空格；韩语改名字后面的助词。与 App ProperNamesAsia.fixOutput 一致"""
+    for ph, t in ins:
+        if not re.search(ph + r"(?![0-9])", out):
+            return None
+    for ph, t in ins:
+        while True:
+            m = re.search((r"[ \t]*" if tgt in _NOSPACE else "") + ph + r"(?![0-9])" + (r"[ \t]*" if tgt in _NOSPACE else ""), out)
+            if not m:
+                break
+            a, b = m.start(), m.end()
+            if tgt in _NOSPACE:   # 左边是拉丁字母/数字时留一个空格（日语 Wi-Fi Z1 之类）
+                lsp = " " if a > 0 and out[a - 1].isascii() and out[a - 1].isalnum() else ""
+                rsp = " " if b < len(out) and out[b].isascii() and out[b].isalnum() else ""
+                out = out[:a] + lsp + t + rsp + out[b:]
+                end = a + len(lsp) + len(t)
+            else:
+                out = out[:a] + t + out[b:]
+                end = a + len(t)
+            if tgt == "ko":
+                out = _ko_josa(out, end, t)
+    return out
+
+
+def fix_partial(part, ins):
+    """流式出字时：已出现的占位符先换回去，末尾半截的占位符（Z、Z1 还没出完）先不显示"""
+    for ph, t in ins:
+        part = re.sub(ph + r"(?![0-9])", t, part)
+    return re.sub(r"\s*(?<![A-Za-z0-9])Z[0-9]*$", "", part)
+
