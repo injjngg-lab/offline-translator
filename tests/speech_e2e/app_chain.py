@@ -641,6 +641,7 @@ def after_cut(st, sm, cut_until):
 QUIET_VAD = True            # AudioCapture.QUIET_VAD
 QUIET_VAD_THRESHOLD = 0.15   # 录音很小声（自动放大 QUIET_GAIN 倍以上）时说话检测的门槛（D-029L）
 QUIET_GAIN = 4.0
+SEAM_OVERLAP_SECONDS = 2    # AudioCapture.SEAM_OVERLAP_SECONDS（D-033L）
 
 
 def _make_vad(vad_model, silence, threshold=None):
@@ -657,14 +658,17 @@ def _make_vad(vad_model, silence, threshold=None):
     return so.VoiceActivityDetector(cfg, buffer_size_in_seconds=180)
 
 
-def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=None, cut_seconds=None, ends=None, lang=None, spans=None):
+def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=None, cut_seconds=None, ends=None, lang=None, spans=None, overlaps=None):
     """返回 App 会交给识别的各段录音。说话检测给出的段短于 0.25 秒的丢掉；每段往前补最多 1 秒（不早于上一段结束；
     本身短于 0.4 秒的不补）。录音结束时还没说完的半句也交出去（长于 0.5 秒）。
     D-007H 长段先切（AudioCapture）：这句已连说满 2 秒（日语 3 秒，D-008H）时，提前那路（停顿 0.5 秒）一切就正式交出一段，
     正式那路之后切出的整段去掉已交出的部分。
     cut_pause / cut_seconds 默认取 LONG_TURN_PAUSE / 按 lang 取 long_turn_cut_seconds（扫参数用）；ends 给一个列表时，
     依次记下每段的交出时刻（采样点，= 那时已送进说话检测的录音长度）；spans 给一个列表时，依次记下每段在整条录音里的
-    起止采样点（回放测试用它查“每个采样只交出一次”，capture_replay.py）。"""
+    起止采样点（回放测试用它查“每个采样只交出一次”，capture_replay.py）。
+    overlaps 给一个列表时启用切口重叠（AudioCapture.SEAM_OVERLAP，D-033L）：紧接着 12 秒必切点的下一段开头多带切口前
+    SEAM_OVERLAP_SECONDS 秒，列表里依次记下每段开头重叠的采样数（spans 记的仍是不含重叠的起止）；不给时各段不带重叠
+    （已有的测评按不带重叠量的，接文字去重后再切过去）。"""
     if long_cut is None:
         long_cut = LONG_TURN_CUT
     if cut_pause is None:
@@ -681,6 +685,12 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
     ev = _make_vad(vad_model, cut_pause) if long_cut and silence > cut_pause else None
     segs, prev_end = [], 0
     cut_until, chain, last_end = -1, -1, -1
+    hard_end = [-1]   # 上一刀是 12 秒必切时它切在哪（AudioCapture.hardEnd）
+
+    def seam_from(fr):
+        if overlaps is None or fr != hard_end[0]:
+            return fr
+        return min(max(fr - SR * SEAM_OVERLAP_SECONDS, now[0] - SR * 28, 0), fr)
     force = ForceCut() if FORCE_CUT else None
     open_from, speaking = 0, False   # 没切出来的这段话从哪开始（AudioCapture 的 draftFrom）
     now = [0]   # 当前已送进说话检测的采样点数 = 这时交出的段的交出时刻
@@ -704,15 +714,21 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
             if rest is not sm:
                 prev_end = max(prev_end, st + len(sm))   # PreRoll.deliveredTo：下一句往前补不越过已交出的地方（D-032L）
                 if rest is not None and len(rest) > min_len:
-                    segs.append(rest)
+                    at = st + len(sm) - len(rest)
+                    fr1 = seam_from(at)
+                    segs.append(np.concatenate([x[fr1:at], rest]) if fr1 < at else rest)
+                    if overlaps is not None:
+                        overlaps.append(at - fr1)
                     if spans is not None:
-                        spans.append((st + len(sm) - len(rest), st + len(sm)))
+                        spans.append((at, st + len(sm)))
                     if ends is not None:
                         ends.append(now[0])
             else:
                 full = extend(st, sm)
                 if len(sm) > min_len:
                     segs.append(full)
+                    if overlaps is not None:
+                        overlaps.append(0)
                     if spans is not None:
                         spans.append((st + len(sm) - len(full), st + len(sm)))
                     if ends is not None:
@@ -720,6 +736,7 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
             if not detected:
                 cut_until = -1
             open_from = last_end = st + len(sm)
+            hard_end[0] = -1
 
     def take_early(detected):
         nonlocal cut_until, chain, prev_end, open_from, last_end
@@ -738,7 +755,10 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
             if end - fr <= SR // 4:
                 continue
             if end - fr >= int(SR * cut_seconds):
-                segs.append(np.asarray(x[fr:end], dtype=np.float32))
+                segs.append(np.asarray(x[seam_from(fr):end], dtype=np.float32))
+                if overlaps is not None:
+                    overlaps.append(fr - seam_from(fr))
+                hard_end[0] = -1
                 if spans is not None:
                     spans.append((fr, end))
                 if ends is not None:
@@ -767,7 +787,10 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
             fr = max(cut_until, open_from, last_end)
             end = force.cut_at(fr, now[0])
             if end > fr:
-                segs.append(np.asarray(x[fr:end], dtype=np.float32))
+                segs.append(np.asarray(x[seam_from(fr):end], dtype=np.float32))
+                if overlaps is not None:
+                    overlaps.append(fr - seam_from(fr))
+                hard_end[0] = end
                 if spans is not None:
                     spans.append((fr, end))
                 if ends is not None:
