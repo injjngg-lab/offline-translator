@@ -21,7 +21,7 @@
 - 通过条件（门槛来自方案）：DiagCaptureDeviceTest 回放“说话→8 秒空白→说话”，时间线直接看出空白期间每秒放大前音量（< −45 dB）、倍数、检测（< 0.2）；至少两段且有原因、倍数；turn 行带 cuts 和 asrModel；连续录音时长和回放对得上。单元测试：CaptureDiag 段统计、RawAudio 只留 10 分钟、编码器日志过滤。不影响时间线测试和流畅度。
 - 必须过的门禁：G-unit、G-device、G-perf、G-apk。
 - 补充二（4e3b1e7 根因研究后分析线提的五条）：①三条切段路径都记 cut 行（停顿切 pause、说话检测自带 25 秒上限 hard、长段先切 long、必切 force、末尾 rest/stop），每段带开麦起的收音时钟起止；②草稿每拍记：交出几拍（vad 行 beats）、正式在说但提前那路没在说所以没攒拍（draftHeld）、交了但没做的原因（draft_skip：准确版在忙/上一拍没做完/收音已停）；③草稿首次上屏两种口径都记（从段起点 draftFirstMs、从开口 draftFirstFromSpeechMs）；④每段记放大前人声频段（300–3400 Hz）信噪比 snrBandDb，每秒记 bandDb；⑤报告最前面列和上一包不同的设置项。
-- 证据：（CI 后补）
+- 证据：PR #124 头 4d04083 全绿（云端运行 51352423604）——编译+单元测试（含 rawPruneKeepsAboutTenMinutes、screenSizeAndPrune、codecLogLinesAreFiltered、captureDiagSegmentStats）、真实模型测试、模拟器测试（DiagCaptureDeviceTest：说话→8 秒底噪→说话，每秒 vad 行底噪段放大前 −61 dB、检测 0，说话段 −13～−16 dB、检测 1；两段 cut 行带原因和倍数；连续录音 m4a 时长与开麦到关麦对得上；其他 10 组全 OK）、门禁、i18n_check、redact 检查通过。修过两次测试本身：保留段数改 20 后单元测试按新常数算；停止收音是异步收尾，测试改为等关麦记录写完再读。
 - 待真机确认：下次上传诊断后报告里有“段间空白/漏听疑点/时间线”，raw/ 里能听到整段原声；手机不明显发热。
 - 速度（R29）：收音线程每窗只多算一次均方根、拷一份采样；压缩在单独线程；不在识别/翻译路径上。
 
