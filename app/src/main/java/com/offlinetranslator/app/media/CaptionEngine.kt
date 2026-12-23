@@ -96,16 +96,25 @@ class CaptionEngine(
     val view: StateFlow<View> = _view
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val vad = Vad(
+    private fun makeVad(threshold: Float) = Vad(
         assetManager = null,
         config = VadModelConfig(
             sileroVadModelConfig = SileroVadModelConfig(
-                model = vadModelPath, threshold = 0.5f, minSilenceDuration = 0.5f,
+                model = vadModelPath, threshold = threshold, minSilenceDuration = 0.5f,
                 minSpeechDuration = 0.25f, windowSize = WINDOW, maxSpeechDuration = 25f,
             ),
             sampleRate = CaptionCut.RATE, numThreads = 1,
         ),
     )
+    /**
+     * 双门槛说话检测（D-011V）：高门槛（0.5）判“说完了”，停顿照常 0.5 秒就定稿；
+     * 低门槛（0.2）判“开始有人说话”，小声、压在背景音乐下的话也能抓到（门槛 0.5 时英语带音乐视频约六分之一的句子大半没被当成说话）。
+     * 量尺 tests/media_cap/caption_bench.py CAPTION_VAD="0.5/0.2" 同一套规则。
+     */
+    private val vad = makeVad(CaptionCut.VAD_HIGH)
+    private val vadLow = makeVad(CaptionCut.VAD_LOW)
+    /** 这段里高门槛认出过说话（之后高门槛一停就定稿） */
+    private var highSeen = false
     private val vadBuf = FloatArray(WINDOW)
     private var vadFill = 0
 
@@ -140,6 +149,8 @@ class CaptionEngine(
     @Volatile private var closed = false
     /** 诊断用（一键上传诊断数据里的“实时字幕”逐句记录）：这段话开始的时间、每段排进定稿队列时的时间、这段第一次出草稿译文的时间 */
     @Volatile private var segOpenAt = 0L
+    /** 高门槛刚说完、低门槛还亮着：现在攒的是尾巴 */
+    private var tailOnly = false
     @Volatile private var draftFirstAt = 0L
     private val segTimes = java.util.concurrent.ConcurrentLinkedQueue<LongArray>()
 
@@ -181,8 +192,23 @@ class CaptionEngine(
     private fun onWindow(w: FloatArray) {
         vad.acceptWaveform(w.copyOf())
         while (!vad.empty()) vad.pop() // 只用“有没有在说话”，段落自己切
-        val detected = vad.isSpeechDetected()
+        vadLow.acceptWaveform(w.copyOf())
+        while (!vadLow.empty()) vadLow.pop()
+        val high = vad.isSpeechDetected()
+        val low = vadLow.isSpeechDetected() || high
+        // 高门槛这段说完了（高门槛停顿满 0.5 秒）：定稿，哪怕低门槛还觉得有声（背景音乐常让低门槛一直亮着）
+        if (speaking && highSeen && !high) {
+            if (openN > CaptionCut.MIN_FINAL_MS * CaptionCut.RATE / 1000) submitFinal(open.copyOf(openN))
+            openN = 0
+            highSeen = false
+            tailOnly = true
+            segOpenAt = System.currentTimeMillis()
+        }
+        if (high) { highSeen = true; tailOnly = false }
+        val detected = low
         if (detected && !speaking) {
+            highSeen = high
+            tailOnly = false
             // 说话开始：把前置 0.5 秒放进这段开头
             openN = 0
             val n = if (preFull) pre.size else prePos
@@ -194,9 +220,12 @@ class CaptionEngine(
         if (detected || speaking) for (x in w) append(x)
         for (x in w) { pre[prePos] = x; prePos = (prePos + 1) % pre.size; if (prePos == 0) preFull = true }
         if (speaking && !detected) {
-            // 停顿满 0.5 秒：定稿
-            if (openN > CaptionCut.MIN_FINAL_MS * CaptionCut.RATE / 1000) submitFinal(open.copyOf(openN))
+            // 低门槛也停了：剩下的交出去。高门槛说完后剩的尾巴要满 1 秒才交（多半是音乐、回声）；高门槛整段没认出来的（小声）满 0.25 秒就交
+            val min = if (tailOnly) CaptionCut.RATE else if (highSeen) CaptionCut.MIN_FINAL_MS * CaptionCut.RATE / 1000 else CaptionCut.RATE / 4
+            if (openN > min) submitFinal(open.copyOf(openN))
             openN = 0
+            highSeen = false
+            tailOnly = false
         }
         speaking = detected
         if (!speaking) return
@@ -507,6 +536,7 @@ class CaptionEngine(
         finals.close()
         scope.cancel()
         runCatching { vad.release() }
+        runCatching { vadLow.release() }
     }
 
     companion object {

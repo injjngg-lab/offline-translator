@@ -59,6 +59,7 @@ SR = 16000
 CHAR_LANGS = {"zh", "ja", "ko", "th", "lo"}   # 按字算（同 e2e_bench / hims_asr；韩语按词会被空格写法拖高）
 GAPS = (0.15, 0.3, 0.45, 0.6, 0.9)
 VARIANTS = ("now", "roll", "rollLA", "rollW10", "rollW20", "rollW30", "rollLAW20")
+CAPTION_VAD = "0.5"     # App CaptionEngine 的 Silero 门槛（"高/低" = 双门槛；环境变量 CAPTION_VAD 可改，做对比）
 EARLY_SILENCE = 0.5     # App EarlyCut：停顿 0.5 秒先出灰字
 TICK = 0.5              # roll：灰字刷新间隔
 CUT_SEC = 6.0           # roll：没定稿的录音最长多少秒就强制切
@@ -307,11 +308,42 @@ class Asr:
 
 
 def vad_segments_timed(x, vad_model, silence=EARLY_SILENCE):
+    """CAPTION_VAD="高/低"（如 0.5/0.2）= 双门槛：低门槛判“开始有人说话”（小声、压在背景音乐下的也能抓到），
+    高门槛判“说完了”（停顿照常 0.5 秒定稿，不因低门槛被音乐拖长）。同 App CaptionEngine 的两只检测。"""
+    v = str(os.environ.get("CAPTION_VAD", CAPTION_VAD))
+    if "/" not in v:
+        return _vad_segments(x, vad_model, float(v), silence)
+    hi_t, lo_t = map(float, v.split("/"))
+    hi = _vad_segments(x, vad_model, hi_t, silence)
+    lo = _vad_segments(x, vad_model, lo_t, silence)
+    out, used, covered = [], set(), 0
+    for fr, to, now in lo:
+        inner = [i for i, h in enumerate(hi) if i not in used and h[1] > fr and h[0] < to]
+        start = max(covered, fr)
+        if not inner:
+            if to - start > SR // 4:
+                out.append((start, to, now))   # 高门槛整段没认出来（小声、音乐压着）：按低门槛这段交
+                covered = to
+            continue
+        start = max(covered, min(fr, hi[inner[0]][0]))
+        for i in inner:
+            used.add(i)
+            if hi[i][1] > start:
+                out.append((start, hi[i][1], hi[i][2]))   # 高门槛说完就定稿
+                start = covered = hi[i][1]
+        if to - start > SR:   # 高门槛说完后低门槛还长出一截（≥1 秒）：单独交
+            out.append((start, to, now))
+            covered = to
+    out.sort(key=lambda s: s[2])
+    return out
+
+
+def _vad_segments(x, vad_model, threshold, silence=EARLY_SILENCE):
     """流式说话检测：返回 [(起, 止, 切出时刻)]（采样点）。起点往前补最多 1 秒（不早于上一段止），同 App PreRoll"""
     import sherpa_onnx as so
     cfg = so.VadModelConfig()
     cfg.silero_vad.model = vad_model
-    cfg.silero_vad.threshold = ac.VAD_THRESHOLD
+    cfg.silero_vad.threshold = threshold
     cfg.silero_vad.min_silence_duration = silence
     cfg.silero_vad.min_speech_duration = 0.25
     cfg.silero_vad.window_size = 512
