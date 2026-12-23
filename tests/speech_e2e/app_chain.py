@@ -401,32 +401,36 @@ def loudness_gate(segs, frame=400):
 
 
 class AutoGain:
-    """录音太小声时自动放大再交给说话检测和识别（D-026L，和 App 的 audio/AutoGain.kt 同一套规则，AutoGainTest 用同样的例子核对）。
-    每 512 个采样一窗：最近 8 秒里最响的窗放大到 TARGET，最多 MAX 倍，底噪（最轻的窗）放大后不超过 NOISE_CEIL，不到 1 倍按 1 倍
-    （正常音量一个采样都不改）；这一窗只比底噪响 GATE 倍以内并连着超过 HANG 窗 = 停顿，不放大；往上每窗最多涨 RISE 倍，
-    往下马上降，窗内线性过渡。"""
+    """录音太小声时自动放大再交给说话检测和识别（D-026L；D-028L 改，和 App 的 audio/AutoGain.kt 同一套规则，AutoGainTest 用同样的例子核对）。
+    每 512 个采样一窗：最近 8 秒里“去掉最响的 5% 之后最响的窗”放大到 TARGET（一两声碰响、按键声不算数——真机上一声短响曾让放大停 8 秒、
+    整句漏掉），最多 MAX 倍，底噪（最轻的窗）放大后不超过 NOISE_CEIL，不到 1 倍按 1 倍（正常音量一个采样都不改）；
+    这一窗只比底噪响 GATE 倍以内并连着超过 HANG 窗 = 停顿，这几窗不放大，但倍数记着，再开口马上用回（不用再爬 1 秒多）；
+    某一窗放大后会超过 LIMIT 就只把这一窗压到 LIMIT；倍数往上每窗最多涨 RISE 倍，往下马上降，窗内线性过渡。"""
     SPAN, MIN_WINDOWS = 250, 31
     TARGET, MAX, NOISE_CEIL, RISE, GATE, HANG = 0.05, 16.0, 0.0056, 1.06, 1.6, 6
+    SKIP, LIMIT = 20, 0.25
 
     def __init__(self):
-        self.rms, self.gain, self.quiet = [], 1.0, 0
+        self.rms, self.gain, self.quiet, self.base = [], 1.0, 0, 1.0
 
     def push(self, x):
         """处理一窗，返回放大后的这一窗（没放大时返回 x 本身）"""
         x = np.asarray(x, dtype=np.float32)
-        r = float(np.sqrt(np.mean(x.astype(np.float64) ** 2)))
+        r = float(np.float32(np.sqrt(np.mean(x.astype(np.float64) ** 2))))
         self.rms.append(r)
         if len(self.rms) > self.SPAN:
             self.rms.pop(0)
-        top, low = max(self.rms), min(self.rms)
+        ordered = sorted(self.rms)
+        top, low = ordered[len(ordered) - 1 - len(ordered) // self.SKIP], ordered[0]
         want = 1.0
         if len(self.rms) >= self.MIN_WINDOWS and top > 0:
             want = max(min(self.TARGET / top, self.MAX, self.NOISE_CEIL / max(low, 1e-7)), 1.0)
             self.quiet = self.quiet + 1 if r < low * self.GATE else 0
-            if self.quiet > self.HANG:
-                want = 1.0
+        self.base = min(want, self.base * self.RISE) if want >= self.base else want
+        g = 1.0 if self.quiet > self.HANG else self.base
+        if r * g > self.LIMIT:
+            g = max(self.LIMIT / r, 1.0)
         prev = self.gain
-        g = min(want, prev * self.RISE) if want >= prev else want
         self.gain = g
         if g == 1.0 and prev == 1.0:
             return x

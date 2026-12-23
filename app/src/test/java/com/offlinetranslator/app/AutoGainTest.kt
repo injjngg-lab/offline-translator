@@ -41,13 +41,32 @@ class AutoGainTest {
         assertEquals(1.41852f, gains[35], 1e-3f)
         assertEquals(1f, gains[41], 0f)
         assertEquals(0.0003f, last[42], 1e-6f)
-        // 又开口：接着涨
-        assertEquals(1.06f, gains[45], 1e-4f)
-        assertEquals(1.19102f, gains[47], 1e-3f)
-        // 突然很响：马上回到 1 倍，不削波
-        assertEquals(1f, gains[48], 0f)
-        assertTrue(last[48] <= 0.21f)
-        assertEquals(0.2f, last[49], 0f)
+        // 又开口：倍数一直记着（停顿里接着涨），马上用回，不用重新爬
+        assertEquals(2.54035f, gains[45], 3e-3f)
+        assertEquals(2.85434f, gains[47], 3e-3f)
+        // 突然很响：只把这一窗压到 0.25，不削波
+        assertEquals(1.25f, gains[48], 1e-3f)
+        assertEquals(0.25f, last[49], 1e-3f)
+    }
+
+    @Test
+    fun oneLoudClickDoesNotMuteTheNextEightSeconds() {
+        // D-028L：真机上一声 32 毫秒的响让放大停了 8 秒，那 8 秒的话整段漏掉
+        val g = AutoGain()
+        val gains = ArrayList<Float>()
+        val last = ArrayList<Float>()
+        for (i in 0 until 300) {
+            val x = win(if (i == 200 || i == 201) 0.5f else if (i % 20 < 16) 0.004f else 0.0005f)
+            gains += g.push(x)
+            last += kotlin.math.abs(x[511])
+        }
+        assertEquals(11.2f, gains[199], 0.02f)
+        assertEquals(1f, gains[200], 0f)
+        assertEquals(0.5f, last[201], 0f)
+        // 响声一过马上回到原来的倍数
+        assertEquals(11.2f, gains[202], 0.02f)
+        assertEquals(0.0448f, last[203], 2e-4f)
+        assertEquals(11.2f, gains[220], 0.02f)
     }
 
     @Test
