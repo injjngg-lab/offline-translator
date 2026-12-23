@@ -2245,7 +2245,8 @@ class ConversationController(context: Context, val settings: Settings, val model
                     waits.lock = System.nanoTime() - tAsk
                     translatePieces(turn, pieces, from, to, cb, waits, onPiece).also {
                         // D-007E：硬切的一段，趁下一段还在说先把最后一句单独翻好（下一段拼接再截用）
-                        if (seg.forcedCut) runCatching { offline.prepareSeam(pieces.lastOrNull(), from, to) }
+                        // 半句会留给下一段接着翻（长段线 D-034L）就不用先翻（同一气泡里不再拼接再截）；另起气泡时 seamFor 照旧现翻
+                        if (seg.forcedCut && !turn.wouldHoldTail(pieces)) runCatching { offline.prepareSeam(pieces.lastOrNull(), from, to) }
                     }
                 }
             }
@@ -2495,6 +2496,11 @@ class ConversationController(context: Context, val settings: Settings, val model
                 }
             }
             if (hit == null && t.isNotBlank()) turn.remember(piece, ctx, t)
+            // D-008E 验收用：上一段留下的半句接上这一段开头整句翻好了，记下半句原来的译文和整句新译文（替换前后比）
+            if (turn.tailJoined(i)) runCatching {
+                com.offlinetranslator.app.diag.DiagJournal.record("carry", mapOf("src" to turn.carrySource, "old" to turn.carryOut,
+                    "piece" to piece, "new" to t, "model" to (if (hit == null) offline.lastModel else "cache")))
+            }
             waits?.log?.add(listOf(piece.length, if (hit == null) offline.lastModel else null, (System.nanoTime() - tp) / 1_000_000, hit != null))
             outs.add(t)
             onPiece(i, t, true)
