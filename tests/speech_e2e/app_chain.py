@@ -486,7 +486,7 @@ class AutoGain:
     这一窗只比底噪响 GATE 倍以内并连着超过 HANG 窗 = 停顿，这几窗不放大，但倍数记着，再开口马上用回（不用再爬 1 秒多）；
     某一窗放大后会超过 LIMIT 就只把这一窗压到 LIMIT；倍数往上每窗最多涨 RISE 倍，往下马上降，窗内线性过渡。"""
     SPAN, MIN_WINDOWS = 250, 31
-    TARGET, MAX, NOISE_CEIL, RISE, GATE, HANG = 0.05, 16.0, 0.0056, 1.06, 1.6, 6
+    TARGET, MAX, NOISE_CEIL, RISE, GATE, HANG = 0.05, 32.0, 0.011, 1.06, 1.6, 6
     SKIP, LIMIT = 8, 0.10   # D-031L：5% → 八分之一、0.25 → 0.10（现场连着短响时倍数不掉、短响放大后不带偏说话检测）
     # 量音量只看人声频段（300–3400 Hz，两个二阶巴特沃斯，D-029L）：手机外放录到的低频杂音不该算成“说话有这么响”
     HP = ([0.9200661584291678, -1.8401323168583357, 0.9200661584291678], [1.0, -1.8337326589246477, 0.8465319747920235])
@@ -591,6 +591,7 @@ LONG_TURN_CUT = True          # AudioCapture.LONG_TURN_CUT（D-007H 长段先切
 LONG_TURN_CUT_SECONDS = 2.0   # AudioCapture.LONG_TURN_CUT_SECONDS（D-008H 3 → 2）
 LONG_TURN_CUT_SECONDS_JA = 3.0  # AudioCapture.LONG_TURN_CUT_SECONDS_JA：日语句中停顿多，仍 3 秒
 LONG_TURN_PAUSE = 0.5         # 提前那路的停顿（Settings 默认 1.0 − 0.5），也是 AudioCapture.LONG_TURN_PAUSE_SECONDS
+LONG_TURN_PAUSE_EN = 0.6      # 说英语时提前那路等 0.6 秒（用户 12-23：“英语0.6，其他的0.5”；PauseDefaults.EARLY_SECONDS_EN）
 
 
 def long_turn_cut_seconds(langs):
@@ -609,7 +610,7 @@ def after_cut(st, sm, cut_until):
 
 
 QUIET_VAD = True            # AudioCapture.QUIET_VAD
-QUIET_VAD_THRESHOLD = 0.3   # 录音很小声（自动放大 QUIET_GAIN 倍以上）时说话检测的门槛（D-029L）
+QUIET_VAD_THRESHOLD = 0.15   # 录音很小声（自动放大 QUIET_GAIN 倍以上）时说话检测的门槛（D-029L）
 QUIET_GAIN = 4.0
 
 
@@ -637,7 +638,7 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
     if long_cut is None:
         long_cut = LONG_TURN_CUT
     if cut_pause is None:
-        cut_pause = LONG_TURN_PAUSE
+        cut_pause = LONG_TURN_PAUSE_EN if lang == "en" else LONG_TURN_PAUSE
     if cut_seconds is None:
         cut_seconds = long_turn_cut_seconds([lang]) if lang else LONG_TURN_CUT_SECONDS
     boosts = []

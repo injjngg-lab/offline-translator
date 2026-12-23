@@ -45,8 +45,10 @@ class AudioCapture(private val vadModelPath: String) {
          * 按真机条件回放（1.25 倍速、回响、真机底噪、人声 −57～−60 dBFS、再加低频杂音）：门槛 0.5 盖住人声 61～97%、
          * 2.5 秒以上的空白最多 12 处；0.3 盖住 95～100%、最多 1 处；纯底噪 300 秒误触发 0 → 1 段（0.7 秒）。
          * 正常音量照旧用 0.5（嘈杂环境里放低门槛会把旁边的声音当成说话）。
+         * D-032L 0.3 → 0.15（同时放大上限 16 → 32 倍）：用真机录音折回的通道和底噪回放 280 秒，音量比那次再小 3 / 6 / 9 dB 时交出的录音
+         * 238 → 278、82 → 266、5 → 227 秒；连漏带错的词错误率 37.8 → 28.4%、81.7 → 41.6%；纯底噪 300 秒误触发 0～3 段（待真机确认）。
          */
-        private const val QUIET_VAD_THRESHOLD = 0.3f
+        private const val QUIET_VAD_THRESHOLD = 0.15f
         private const val QUIET_GAIN = 4f
         /** 总开关（测试对照用） */
         @Volatile var QUIET_VAD = true
