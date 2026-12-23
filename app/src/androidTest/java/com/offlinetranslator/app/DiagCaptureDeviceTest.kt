@@ -82,7 +82,15 @@ class DiagCaptureDeviceTest {
             AudioCapture.testFeed = null
             c.stopListening()
         }
-        val j = DiagJournal.snapshot().mapNotNull { runCatching { JSONObject(it) }.getOrNull() }
+        // 停止收音不等待（收音循环在后台收尾），等它把关麦那行写完再读
+        var j = emptyList<JSONObject>()
+        val until = System.currentTimeMillis() + 10_000
+        while (System.currentTimeMillis() < until) {
+            j = DiagJournal.snapshot().mapNotNull { runCatching { JSONObject(it) }.getOrNull() }
+            val lastOn = j.indexOfLast { it.optString("kind") == "mic" && it.optBoolean("on") }
+            if (lastOn >= 0 && j.drop(lastOn).any { it.optString("kind") == "mic" && !it.optBoolean("on") }) break
+            Thread.sleep(200)
+        }
         val wall = j.lastOrNull { it.optString("kind") == "mic" && it.optBoolean("on") }?.optLong("micWall") ?: 0L
         assertTrue("没有开麦记录", wall > 0)
         val vads = j.filter { it.optString("kind") == "vad" && it.optLong("micWall") == wall }
