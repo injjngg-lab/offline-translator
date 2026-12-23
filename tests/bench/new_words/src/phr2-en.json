@@ -417,7 +417,6 @@
   "src": "en",
   "forms": [
    "sigma male",
-   "sigma grindset",
    "sigma mindset",
    "so sigma"
   ],
@@ -439,18 +438,35 @@
     "ref": {
      "zh": "我弟老说自己是独狼型男人。"
     }
-   },
+   }
+  ]
+ },
+ {
+  "id": "en-p2-sigma-f1",
+  "src": "en",
+  "cat": "网络流行语",
+  "plain": "a lone-wolf, self-reliant guy",
+  "context": "",
+  "forms": [
+   "sigma grindset"
+  ],
+  "tr": {
+   "zh": "西格玛式奋斗心态"
+  },
+  "ex": [
    {
     "src": "Waking up at 4 a.m. is part of his sigma grindset.",
     "ref": {
      "zh": "早上四点起床是他那套孤狼奋斗哲学的一部分。"
-    }
+    },
+    "cid": "en-p2-sigma-1"
    },
    {
     "src": "Eating lunch alone isn't a sigma grindset, bro, it's just lonely.",
     "ref": {
      "zh": "一个人吃午饭不叫独狼，兄弟，那叫孤单。"
-    }
+    },
+    "cid": "en-p2-sigma-2"
    }
   ]
  },
@@ -458,8 +474,7 @@
   "id": "en-p2-skibidi",
   "src": "en",
   "forms": [
-   "skibidi",
-   "skibidi toilet"
+   "skibidi"
   ],
   "cat": "网络流行语",
   "tr": {
@@ -480,16 +495,33 @@
     }
    },
    {
-    "src": "Have you seen that Skibidi Toilet video?",
-    "ref": {
-     "zh": "你看过那个马桶人的视频吗？"
-    }
-   },
-   {
     "src": "I have no idea what skibidi even means.",
     "ref": {
      "zh": "我根本不知道\"斯基比迪\"是啥意思。"
-    }
+    },
+    "cid": "en-p2-skibidi-2"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-skibidi-f1",
+  "src": "en",
+  "cat": "网络流行语",
+  "plain": "a nonsense meme word kids say",
+  "context": "",
+  "forms": [
+   "skibidi toilet"
+  ],
+  "tr": {
+   "zh": "斯基比迪马桶人"
+  },
+  "ex": [
+   {
+    "src": "Have you seen that Skibidi Toilet video?",
+    "ref": {
+     "zh": "你看过那个马桶人的视频吗？"
+    },
+    "cid": "en-p2-skibidi-1"
    }
   ]
  },
@@ -497,12 +529,7 @@
   "id": "en-p2-aura",
   "src": "en",
   "forms": [
-   "aura points",
-   "minus aura",
-   "aura farming",
-   "aura farm",
-   "lost aura",
-   "lose aura"
+   "aura points"
   ],
   "cat": "网络流行语",
   "tr": {
@@ -517,24 +544,78 @@
   },
   "plain": "coolness points",
   "context": "",
+  "ex": []
+ },
+ {
+  "id": "en-p2-aura-f3",
+  "src": "en",
+  "cat": "网络流行语",
+  "plain": "coolness points",
+  "context": "",
+  "forms": [
+   "minus aura"
+  ],
+  "tr": {
+   "zh": "气场扣分"
+  },
   "ex": [
    {
     "src": "Tripping on stage? That's minus aura, bro.",
     "ref": {
      "zh": "在台上摔了一跤？气场直接掉一千分。"
-    }
-   },
-   {
-    "src": "He's just standing there aura farming with his sunglasses on.",
-    "ref": {
-     "zh": "他戴个墨镜站那儿，纯粹在凹造型装酷。"
-    }
-   },
+    },
+    "cid": "en-p2-aura-0"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-aura-f2",
+  "src": "en",
+  "cat": "网络流行语",
+  "plain": "coolness points",
+  "context": "",
+  "forms": [
+   "lose aura",
+   "lost aura"
+  ],
+  "tr": {
+   "zh": "掉气场"
+  },
+  "ex": [
    {
     "src": "You lost aura when you yelled at the waiter.",
     "ref": {
      "zh": "你对服务员大吼的时候，气场全没了。"
-    }
+    },
+    "cid": "en-p2-aura-2"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-aura-f1",
+  "src": "en",
+  "cat": "网络流行语",
+  "plain": "coolness points",
+  "context": "",
+  "forms": [
+   "aura farm",
+   "aura farming"
+  ],
+  "tr": {
+   "zh": "刷气场"
+  },
+  "ok": {
+   "zh": [
+    "凹气场"
+   ]
+  },
+  "ex": [
+   {
+    "src": "He's just standing there aura farming with his sunglasses on.",
+    "ref": {
+     "zh": "他戴个墨镜站那儿，纯粹在凹造型装酷。"
+    },
+    "cid": "en-p2-aura-1"
    }
   ]
  },
@@ -1251,8 +1332,7 @@
   "forms": [
    "rage bait",
    "ragebait",
-   "rage baiting",
-   "engagement bait"
+   "rage baiting"
   ],
   "cat": "网络流行语",
   "tr": {
@@ -1288,43 +1368,84 @@
   ]
  },
  {
-  "id": "en-p2-unalive",
+  "id": "en-p2-rage-bait-f1",
   "src": "en",
-  "forms": [
-   "unalive",
-   "unalived",
-   "unaliving"
-  ],
   "cat": "网络流行语",
+  "plain": "posts made to make people angry for views",
+  "context": "",
+  "forms": [
+   "engagement bait"
+  ],
   "tr": {
-   "zh": "弄死"
+   "zh": "骗互动"
   },
   "ok": {
    "zh": [
+    "互动诱饵"
+   ]
+  },
+  "ex": []
+ },
+ {
+  "id": "en-p2-unalive",
+  "src": "en",
+  "forms": [
+   "unalived"
+  ],
+  "cat": "网络流行语",
+  "tr": {
+   "zh": "被噶了"
+  },
+  "ok": {
+   "zh": [
+    "被弄死",
     "噶了",
     "去世"
    ]
   },
   "plain": "die (soft online word)",
   "context": "",
+  "ex": []
+ },
+ {
+  "id": "en-p2-unalive-f1",
+  "src": "en",
+  "cat": "网络流行语",
+  "plain": "die (soft online word)",
+  "context": "",
+  "forms": [
+   "unalive",
+   "unaliving"
+  ],
+  "tr": {
+   "zh": "噶了"
+  },
+  "ok": {
+   "zh": [
+    "弄死"
+   ]
+  },
   "ex": [
    {
     "src": "People say unalive on TikTok so the video doesn't get taken down.",
     "ref": {
      "zh": "大家在TikTok上用\"unalive\"代替\"死\"，免得视频被删。"
-    }
+    },
+    "cid": "en-p2-unalive-0"
    },
    {
     "src": "The character gets unalived in episode three.",
     "ref": {
      "zh": "那个角色第三集就被弄死了。"
-    }
+    },
+    "cid": "en-p2-unalive-1"
    },
    {
     "src": "Why does everyone say unalive instead of just \"die\"?",
     "ref": {
      "zh": "为什么大家都说\"unalive\"，不直接说\"死\"？"
-    }
+    },
+    "cid": "en-p2-unalive-2"
    }
   ]
  },
@@ -1576,8 +1697,7 @@
   "id": "en-p2-left-no-crumbs",
   "src": "en",
   "forms": [
-   "left no crumbs",
-   "ate and left no crumbs"
+   "left no crumbs"
   ],
   "cat": "网络流行语",
   "tr": {
@@ -1593,22 +1713,45 @@
   "context": "",
   "ex": [
    {
-    "src": "Her performance last night? Ate and left no crumbs.",
-    "ref": {
-     "zh": "她昨晚的表演？完美，无可挑剔。"
-    }
-   },
-   {
     "src": "You ate that presentation and left no crumbs, seriously.",
     "ref": {
      "zh": "你那场汇报真的绝了。"
-    }
+    },
+    "cid": "en-p2-left-no-crumbs-1"
    },
    {
     "src": "The whole cast left no crumbs.",
     "ref": {
      "zh": "全体演员都杀疯了。"
-    }
+    },
+    "cid": "en-p2-left-no-crumbs-2"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-left-no-crumbs-f1",
+  "src": "en",
+  "cat": "网络流行语",
+  "plain": "did it perfectly",
+  "context": "",
+  "forms": [
+   "ate and left no crumbs"
+  ],
+  "tr": {
+   "zh": "完美拿捏"
+  },
+  "ok": {
+   "zh": [
+    "杀疯了"
+   ]
+  },
+  "ex": [
+   {
+    "src": "Her performance last night? Ate and left no crumbs.",
+    "ref": {
+     "zh": "她昨晚的表演？完美，无可挑剔。"
+    },
+    "cid": "en-p2-left-no-crumbs-0"
    }
   ]
  },
@@ -1858,9 +2001,7 @@
   "src": "en",
   "forms": [
    "what's the lore",
-   "the lore behind",
-   "lore drop",
-   "deep lore"
+   "the lore behind"
   ],
   "cat": "网络流行语",
   "tr": {
@@ -1882,18 +2023,59 @@
     }
    },
    {
-    "src": "Okay, huge lore drop: my mom used to be in a band.",
-    "ref": {
-     "zh": "好，爆个料：我妈以前组过乐队。"
-    }
-   },
-   {
     "src": "I need the lore behind that tattoo.",
     "ref": {
      "zh": "那个纹身背后的故事我必须得听听。"
-    }
+    },
+    "cid": "en-p2-lore-2"
    }
   ]
+ },
+ {
+  "id": "en-p2-lore-f2",
+  "src": "en",
+  "cat": "网络流行语",
+  "plain": "the backstory",
+  "context": "",
+  "forms": [
+   "lore drop"
+  ],
+  "tr": {
+   "zh": "设定曝光"
+  },
+  "ok": {
+   "zh": [
+    "放出剧情信息"
+   ]
+  },
+  "ex": [
+   {
+    "src": "Okay, huge lore drop: my mom used to be in a band.",
+    "ref": {
+     "zh": "好，爆个料：我妈以前组过乐队。"
+    },
+    "cid": "en-p2-lore-1"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-lore-f1",
+  "src": "en",
+  "cat": "网络流行语",
+  "plain": "the backstory",
+  "context": "",
+  "forms": [
+   "deep lore"
+  ],
+  "tr": {
+   "zh": "深层设定"
+  },
+  "ok": {
+   "zh": [
+    "隐藏剧情"
+   ]
+  },
+  "ex": []
  },
  {
   "id": "en-p2-canon-event",
@@ -1942,9 +2124,7 @@
    "go off queen",
    "go off, queen",
    "go off sis",
-   "go off, sis",
-   "go off king",
-   "go off, king"
+   "go off, sis"
   ],
   "cat": "网络流行语",
   "tr": {
@@ -1970,12 +2150,34 @@
     "ref": {
      "zh": "你尽管说吧，姐妹，但你还是错了。"
     }
-   },
+   }
+  ]
+ },
+ {
+  "id": "en-p2-go-off-queen-f1",
+  "src": "en",
+  "cat": "网络流行语",
+  "plain": "cheering someone on (sometimes sarcastic)",
+  "context": "",
+  "forms": [
+   "go off king",
+   "go off, king"
+  ],
+  "tr": {
+   "zh": "兄弟冲啊"
+  },
+  "ok": {
+   "zh": [
+    "太猛了"
+   ]
+  },
+  "ex": [
    {
     "src": "He started ranting about taxes and we were like, go off king.",
     "ref": {
      "zh": "他开始吐槽税的事，我们就说：你继续，你说得都对。"
-    }
+    },
+    "cid": "en-p2-go-off-queen-2"
    }
   ]
  },
@@ -1985,8 +2187,7 @@
   "forms": [
    "yas queen",
    "yass queen",
-   "yaas queen",
-   "yasss"
+   "yaas queen"
   ],
   "cat": "网络流行语",
   "tr": {
@@ -2020,6 +2221,25 @@
     }
    }
   ]
+ },
+ {
+  "id": "en-p2-yas-queen-f1",
+  "src": "en",
+  "cat": "网络流行语",
+  "plain": "hype cheer",
+  "context": "",
+  "forms": [
+   "yasss"
+  ],
+  "tr": {
+   "zh": "太棒了"
+  },
+  "ok": {
+   "zh": [
+    "好耶"
+   ]
+  },
+  "ex": []
  },
  {
   "id": "en-p2-the-audacity",
@@ -2580,10 +2800,7 @@
   "id": "en-p2-attachment-style",
   "src": "en",
   "forms": [
-   "attachment style",
-   "anxious attachment",
-   "avoidant attachment",
-   "anxiously attached"
+   "attachment style"
   ],
   "cat": "社交情感",
   "tr": {
@@ -2599,22 +2816,56 @@
   "context": "",
   "ex": [
    {
-    "src": "I think I have an anxious attachment style.",
+    "src": "Knowing your attachment style really helps in dating.",
     "ref": {
-     "zh": "我觉得我是焦虑型依恋。"
-    }
-   },
+     "zh": "了解自己的依恋类型对谈恋爱很有帮助。"
+    },
+    "cid": "en-p2-attachment-style-2"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-attachment-style-f2",
+  "src": "en",
+  "cat": "社交情感",
+  "plain": "how someone bonds in relationships",
+  "context": "",
+  "forms": [
+   "avoidant attachment"
+  ],
+  "tr": {
+   "zh": "回避型依恋"
+  },
+  "ex": [
    {
     "src": "He's got avoidant attachment, he disappears when things get serious.",
     "ref": {
      "zh": "他是回避型依恋，一认真就消失。"
-    }
-   },
+    },
+    "cid": "en-p2-attachment-style-1"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-attachment-style-f1",
+  "src": "en",
+  "cat": "社交情感",
+  "plain": "how someone bonds in relationships",
+  "context": "",
+  "forms": [
+   "anxious attachment",
+   "anxiously attached"
+  ],
+  "tr": {
+   "zh": "焦虑型依恋"
+  },
+  "ex": [
    {
-    "src": "Knowing your attachment style really helps in dating.",
+    "src": "I think I have an anxious attachment style.",
     "ref": {
-     "zh": "了解自己的依恋类型对谈恋爱很有帮助。"
-    }
+     "zh": "我觉得我是焦虑型依恋。"
+    },
+    "cid": "en-p2-attachment-style-0"
    }
   ]
  },
@@ -2626,10 +2877,11 @@
   ],
   "cat": "网络流行语",
   "tr": {
-   "zh": "暴击伤害"
+   "zh": "精神暴击"
   },
   "ok": {
    "zh": [
+    "情感伤害",
     "心灵暴击",
     "扎心了"
    ]
@@ -2784,9 +3036,7 @@
   "id": "en-p2-dry-texter",
   "src": "en",
   "forms": [
-   "dry texter",
-   "dry texting",
-   "dry texts"
+   "dry texter"
   ],
   "cat": "社交情感",
   "tr": {
@@ -2812,12 +3062,47 @@
     "ref": {
      "zh": "我没法跟聊天这么敷衍的人谈恋爱。"
     }
-   },
+   }
+  ]
+ },
+ {
+  "id": "en-p2-dry-texter-f2",
+  "src": "en",
+  "cat": "社交情感",
+  "plain": "someone who replies with short boring texts",
+  "context": "",
+  "forms": [
+   "dry texts"
+  ],
+  "tr": {
+   "zh": "干巴巴的回复"
+  },
+  "ex": []
+ },
+ {
+  "id": "en-p2-dry-texter-f1",
+  "src": "en",
+  "cat": "社交情感",
+  "plain": "someone who replies with short boring texts",
+  "context": "",
+  "forms": [
+   "dry texting"
+  ],
+  "tr": {
+   "zh": "敷衍式聊天"
+  },
+  "ok": {
+   "zh": [
+    "回消息干巴巴"
+   ]
+  },
+  "ex": [
    {
     "src": "Sorry for dry texting, I was at work.",
     "ref": {
      "zh": "不好意思回得这么敷衍，我在上班。"
-    }
+    },
+    "cid": "en-p2-dry-texter-2"
    }
   ]
  },
@@ -3112,8 +3397,7 @@
   "forms": [
    "the group chat",
    "group chat",
-   "groupchat",
-   "in the gc"
+   "groupchat"
   ],
   "cat": "社交情感",
   "tr": {
@@ -3135,20 +3419,37 @@
     }
    },
    {
-    "src": "Did you see what Mike said in the gc?",
-    "ref": {
-     "zh": "你看到迈克在群里说的话了吗？"
-    }
-   },
-   {
     "src": "The group chat has been dead since the trip.",
     "ref": {
      "zh": "那次旅行之后群里就没人说话了。"
-    }
+    },
+    "cid": "en-p2-group-chat-2"
    }
   ],
   "neg": [
    "Run the contract by the GC before we sign."
+  ]
+ },
+ {
+  "id": "en-p2-group-chat-f1",
+  "src": "en",
+  "cat": "社交情感",
+  "plain": "group messaging thread",
+  "context": "",
+  "forms": [
+   "in the gc"
+  ],
+  "tr": {
+   "zh": "在群里"
+  },
+  "ex": [
+   {
+    "src": "Did you see what Mike said in the gc?",
+    "ref": {
+     "zh": "你看到迈克在群里说的话了吗？"
+    },
+    "cid": "en-p2-group-chat-1"
+   }
   ]
  },
  {
@@ -3680,13 +3981,11 @@
   "id": "en-p2-emotional-support",
   "src": "en",
   "forms": [
-   "emotional support water bottle",
-   "emotional support drink",
-   "emotional support animal"
+   "emotional support water bottle"
   ],
   "cat": "生活方式",
   "tr": {
-   "zh": "情绪安慰物"
+   "zh": "情绪支持水杯"
   },
   "ok": {
    "zh": [
@@ -3698,22 +3997,60 @@
   "context": "",
   "ex": [
    {
-    "src": "This iced coffee is my emotional support drink today.",
-    "ref": {
-     "zh": "今天这杯冰咖啡就是我的精神支柱。"
-    }
-   },
-   {
     "src": "She never leaves home without her emotional support water bottle.",
     "ref": {
      "zh": "她出门必带她的\"安心水杯\"。"
-    }
-   },
+    },
+    "cid": "en-p2-emotional-support-1"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-emotional-support-f2",
+  "src": "en",
+  "cat": "生活方式",
+  "plain": "something that comforts you",
+  "context": "",
+  "forms": [
+   "emotional support drink"
+  ],
+  "tr": {
+   "zh": "续命饮料"
+  },
+  "ok": {
+   "zh": [
+    "情绪支持饮料"
+   ]
+  },
+  "ex": [
+   {
+    "src": "This iced coffee is my emotional support drink today.",
+    "ref": {
+     "zh": "今天这杯冰咖啡就是我的精神支柱。"
+    },
+    "cid": "en-p2-emotional-support-0"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-emotional-support-f1",
+  "src": "en",
+  "cat": "生活方式",
+  "plain": "something that comforts you",
+  "context": "",
+  "forms": [
+   "emotional support animal"
+  ],
+  "tr": {
+   "zh": "情感支持动物"
+  },
+  "ex": [
    {
     "src": "Is your dog an emotional support animal?",
     "ref": {
      "zh": "你的狗是情绪支持动物吗？"
-    }
+    },
+    "cid": "en-p2-emotional-support-2"
    }
   ]
  },
@@ -4501,16 +4838,16 @@
   "id": "en-p2-brat-summer",
   "src": "en",
   "forms": [
-   "brat summer",
    "very brat",
    "so brat"
   ],
   "cat": "娱乐追星",
   "tr": {
-   "zh": "叛逆小辣妹夏天"
+   "zh": "很brat"
   },
   "ok": {
    "zh": [
+    "够叛逆",
     "放飞自我的夏天"
    ]
   },
@@ -4518,22 +4855,40 @@
   "context": "",
   "ex": [
    {
-    "src": "It's brat summer, we're going out every weekend.",
-    "ref": {
-     "zh": "这是放飞自我的夏天，每个周末都出去玩。"
-    }
-   },
-   {
     "src": "That lime green outfit is so brat.",
     "ref": {
      "zh": "那身荧光绿太有叛逆辣妹味了。"
-    }
+    },
+    "cid": "en-p2-brat-summer-1"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-brat-summer-f1",
+  "src": "en",
+  "cat": "娱乐追星",
+  "plain": "a messy, fun, rebellious party vibe",
+  "context": "",
+  "forms": [
+   "brat summer"
+  ],
+  "tr": {
+   "zh": "Brat之夏"
+  },
+  "ex": [
+   {
+    "src": "It's brat summer, we're going out every weekend.",
+    "ref": {
+     "zh": "这是放飞自我的夏天，每个周末都出去玩。"
+    },
+    "cid": "en-p2-brat-summer-0"
    },
    {
     "src": "Brat summer is over, now it's cozy season.",
     "ref": {
      "zh": "放飞的夏天结束了，现在是窝家季节。"
-    }
+    },
+    "cid": "en-p2-brat-summer-2"
    }
   ]
  },
@@ -4867,10 +5222,7 @@
   "id": "en-p2-for-the-algorithm",
   "src": "en",
   "forms": [
-   "for the algorithm",
-   "the algorithm hates me",
-   "the algorithm loves",
-   "algorithm pushed"
+   "for the algorithm"
   ],
   "cat": "科技AI",
   "tr": {
@@ -4890,20 +5242,66 @@
     "ref": {
      "zh": "随便评论点啥，帮我冲一下推流！"
     }
-   },
-   {
-    "src": "The algorithm hates me, my views dropped to nothing.",
-    "ref": {
-     "zh": "算法不待见我，播放量一下掉没了。"
-    }
-   },
+   }
+  ]
+ },
+ {
+  "id": "en-p2-for-the-algorithm-f3",
+  "src": "en",
+  "cat": "科技AI",
+  "plain": "to get recommended by the platform",
+  "context": "",
+  "forms": [
+   "the algorithm loves"
+  ],
+  "tr": {
+   "zh": "算法偏爱"
+  },
+  "ex": [
    {
     "src": "The algorithm loves cat videos, obviously.",
     "ref": {
      "zh": "平台算法显然最爱推猫视频。"
-    }
+    },
+    "cid": "en-p2-for-the-algorithm-2"
    }
   ]
+ },
+ {
+  "id": "en-p2-for-the-algorithm-f2",
+  "src": "en",
+  "cat": "科技AI",
+  "plain": "to get recommended by the platform",
+  "context": "",
+  "forms": [
+   "the algorithm hates me"
+  ],
+  "tr": {
+   "zh": "算法不待见我"
+  },
+  "ex": [
+   {
+    "src": "The algorithm hates me, my views dropped to nothing.",
+    "ref": {
+     "zh": "算法不待见我，播放量一下掉没了。"
+    },
+    "cid": "en-p2-for-the-algorithm-1"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-for-the-algorithm-f1",
+  "src": "en",
+  "cat": "科技AI",
+  "plain": "to get recommended by the platform",
+  "context": "",
+  "forms": [
+   "algorithm pushed"
+  ],
+  "tr": {
+   "zh": "被算法推送"
+  },
+  "ex": []
  },
  {
   "id": "en-p2-fancam",
@@ -4993,15 +5391,15 @@
   "src": "en",
   "forms": [
    "comfort show",
-   "comfort shows",
-   "comfort movie"
+   "comfort shows"
   ],
   "cat": "娱乐追星",
   "tr": {
-   "zh": "下饭剧"
+   "zh": "治愈剧"
   },
   "ok": {
    "zh": [
+    "下饭剧",
     "治愈系剧",
     "百看不厌的剧"
    ]
@@ -5016,16 +5414,33 @@
     }
    },
    {
-    "src": "When I'm sad I put on a comfort movie.",
-    "ref": {
-     "zh": "难过的时候我就放一部百看不厌的电影。"
-    }
-   },
-   {
     "src": "What's your comfort show?",
     "ref": {
      "zh": "你的治愈系剧是哪部？"
-    }
+    },
+    "cid": "en-p2-comfort-show-2"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-comfort-show-f1",
+  "src": "en",
+  "cat": "娱乐追星",
+  "plain": "a show you rewatch to feel good",
+  "context": "",
+  "forms": [
+   "comfort movie"
+  ],
+  "tr": {
+   "zh": "治愈片"
+  },
+  "ex": [
+   {
+    "src": "When I'm sad I put on a comfort movie.",
+    "ref": {
+     "zh": "难过的时候我就放一部百看不厌的电影。"
+    },
+    "cid": "en-p2-comfort-show-1"
    }
   ]
  },
@@ -5413,10 +5828,7 @@
   "id": "en-p2-slack-me",
   "src": "en",
   "forms": [
-   "slack me",
-   "slacked me",
-   "slack him",
-   "on slack"
+   "slack me"
   ],
   "cat": "平台品牌",
   "tr": {
@@ -5435,18 +5847,64 @@
     "ref": {
      "zh": "有事就在Slack上找我。"
     }
-   },
+   }
+  ]
+ },
+ {
+  "id": "en-p2-slack-me-f3",
+  "src": "en",
+  "cat": "平台品牌",
+  "plain": "message me on Slack",
+  "context": "",
+  "forms": [
+   "slacked me"
+  ],
+  "tr": {
+   "zh": "在Slack上找了我"
+  },
+  "ex": [
    {
     "src": "She Slacked me the file a minute ago.",
     "ref": {
      "zh": "她一分钟前在Slack上把文件发我了。"
-    }
-   },
+    },
+    "cid": "en-p2-slack-me-1"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-slack-me-f2",
+  "src": "en",
+  "cat": "平台品牌",
+  "plain": "message me on Slack",
+  "context": "",
+  "forms": [
+   "slack him"
+  ],
+  "tr": {
+   "zh": "在Slack上找他"
+  },
+  "ex": []
+ },
+ {
+  "id": "en-p2-slack-me-f1",
+  "src": "en",
+  "cat": "平台品牌",
+  "plain": "message me on Slack",
+  "context": "",
+  "forms": [
+   "on slack"
+  ],
+  "tr": {
+   "zh": "在Slack上"
+  },
+  "ex": [
    {
     "src": "Let's talk on Slack instead of email.",
     "ref": {
      "zh": "我们用Slack聊吧，别发邮件了。"
-    }
+    },
+    "cid": "en-p2-slack-me-2"
    }
   ]
  },
@@ -6024,7 +6482,6 @@
    "secure the bag",
    "securing the bag",
    "secured the bag",
-   "chasing the bag",
    "bag secured"
   ],
   "cat": "网络流行语",
@@ -6061,12 +6518,30 @@
   ]
  },
  {
+  "id": "en-p2-secure-the-bag-f1",
+  "src": "en",
+  "cat": "网络流行语",
+  "plain": "get the money",
+  "context": "",
+  "forms": [
+   "chasing the bag"
+  ],
+  "tr": {
+   "zh": "搞钱"
+  },
+  "ok": {
+   "zh": [
+    "拼命赚钱"
+   ]
+  },
+  "ex": []
+ },
+ {
   "id": "en-p2-finesse",
   "src": "en",
   "forms": [
    "finessed",
-   "finessing",
-   "finesse the system"
+   "finessing"
   ],
   "cat": "网络流行语",
   "tr": {
@@ -6100,6 +6575,20 @@
     }
    }
   ]
+ },
+ {
+  "id": "en-p2-finesse-f1",
+  "src": "en",
+  "cat": "网络流行语",
+  "plain": "cleverly got something",
+  "context": "",
+  "forms": [
+   "finesse the system"
+  ],
+  "tr": {
+   "zh": "钻系统空子"
+  },
+  "ex": []
  },
  {
   "id": "en-p2-brokie",
@@ -6148,7 +6637,7 @@
   ],
   "cat": "网络流行语",
   "tr": {
-   "zh": "股票"
+   "zh": "赚麻了"
   },
   "ok": {
    "zh": [
@@ -6422,9 +6911,6 @@
   "id": "en-p2-meme-coin",
   "src": "en",
   "forms": [
-   "meme coin",
-   "meme coins",
-   "memecoin",
    "shitcoin",
    "shitcoins"
   ],
@@ -6442,22 +6928,42 @@
   "context": "",
   "ex": [
    {
+    "src": "Don't put real money into shitcoins.",
+    "ref": {
+     "zh": "别往山寨币里投真金白银。"
+    },
+    "cid": "en-p2-meme-coin-2"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-meme-coin-f1",
+  "src": "en",
+  "cat": "科技AI",
+  "plain": "joke cryptocurrency",
+  "context": "",
+  "forms": [
+   "meme coin",
+   "meme coins",
+   "memecoin"
+  ],
+  "tr": {
+   "zh": "迷因币"
+  },
+  "ex": [
+   {
     "src": "He lost his savings on a meme coin.",
     "ref": {
      "zh": "他把积蓄全赔在土狗币上了。"
-    }
+    },
+    "cid": "en-p2-meme-coin-0"
    },
    {
     "src": "Every celebrity has a memecoin now.",
     "ref": {
      "zh": "现在每个名人都发了自己的币。"
-    }
-   },
-   {
-    "src": "Don't put real money into shitcoins.",
-    "ref": {
-     "zh": "别往山寨币里投真金白银。"
-    }
+    },
+    "cid": "en-p2-meme-coin-1"
    }
   ]
  },
@@ -6504,8 +7010,7 @@
   "id": "en-p2-prompt",
   "src": "en",
   "forms": [
-   "prompt engineering",
-   "prompt engineer"
+   "prompt engineering"
   ],
   "cat": "科技AI",
   "tr": {
@@ -6530,12 +7035,28 @@
     "ref": {
      "zh": "提示词工程说白了就是会跟AI说话。"
     }
-   },
+   }
+  ]
+ },
+ {
+  "id": "en-p2-prompt-f1",
+  "src": "en",
+  "cat": "科技AI",
+  "plain": "writing good instructions for AI",
+  "context": "",
+  "forms": [
+   "prompt engineer"
+  ],
+  "tr": {
+   "zh": "提示词工程师"
+  },
+  "ex": [
    {
     "src": "Is prompt engineer even a real job?",
     "ref": {
      "zh": "\"提示词工程师\"真的是个职业吗？"
-    }
+    },
+    "cid": "en-p2-prompt-2"
    }
   ]
  },
@@ -6748,12 +7269,11 @@
   "src": "en",
   "forms": [
    "tsa precheck",
-   "precheck",
-   "global entry"
+   "precheck"
   ],
   "cat": "出行支付",
   "tr": {
-   "zh": "美国快速安检通关"
+   "zh": "TSA预检"
   },
   "ok": {
    "zh": [
@@ -6770,16 +7290,33 @@
     }
    },
    {
-    "src": "Did you sign up for Global Entry yet?",
-    "ref": {
-     "zh": "你办快速入境了吗？"
-    }
-   },
-   {
     "src": "The PreCheck line was empty this morning.",
     "ref": {
      "zh": "今天早上快速安检通道一个人都没有。"
-    }
+    },
+    "cid": "en-p2-tsa-precheck-2"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-tsa-precheck-f1",
+  "src": "en",
+  "cat": "出行支付",
+  "plain": "fast airport security program",
+  "context": "",
+  "forms": [
+   "global entry"
+  ],
+  "tr": {
+   "zh": "全球入境计划"
+  },
+  "ex": [
+   {
+    "src": "Did you sign up for Global Entry yet?",
+    "ref": {
+     "zh": "你办快速入境了吗？"
+    },
+    "cid": "en-p2-tsa-precheck-1"
    }
   ]
  },
@@ -6947,10 +7484,7 @@
   "src": "en",
   "forms": [
    "life hack",
-   "life hacks",
-   "travel hack",
-   "travel hacks",
-   "best hack for"
+   "life hacks"
   ],
   "cat": "生活方式",
   "tr": {
@@ -6969,18 +7503,56 @@
     "ref": {
      "zh": "教你个生活小妙招：葡萄冻着吃。"
     }
-   },
+   }
+  ]
+ },
+ {
+  "id": "en-p2-life-hack-f2",
+  "src": "en",
+  "cat": "生活方式",
+  "plain": "a clever tip",
+  "context": "",
+  "forms": [
+   "travel hack",
+   "travel hacks"
+  ],
+  "tr": {
+   "zh": "旅行小妙招"
+  },
+  "ex": [
    {
     "src": "Got any travel hacks for long flights?",
     "ref": {
      "zh": "长途飞行有什么小窍门吗？"
-    }
-   },
+    },
+    "cid": "en-p2-life-hack-1"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-life-hack-f1",
+  "src": "en",
+  "cat": "生活方式",
+  "plain": "a clever tip",
+  "context": "",
+  "forms": [
+   "best hack for"
+  ],
+  "tr": {
+   "zh": "最佳妙招"
+  },
+  "ok": {
+   "zh": [
+    "……的最佳妙招"
+   ]
+  },
+  "ex": [
    {
     "src": "That's the best hack for peeling garlic.",
     "ref": {
      "zh": "这是剥蒜最好用的窍门。"
-    }
+    },
+    "cid": "en-p2-life-hack-2"
    }
   ]
  },
@@ -6991,8 +7563,7 @@
    "gym rat",
    "gym rats",
    "gym bro",
-   "gym bros",
-   "gym girl"
+   "gym bros"
   ],
   "cat": "生活方式",
   "tr": {
@@ -7017,12 +7588,28 @@
     "ref": {
      "zh": "那帮健身男把卧推凳全占了。"
     }
-   },
+   }
+  ]
+ },
+ {
+  "id": "en-p2-gym-rat-f1",
+  "src": "en",
+  "cat": "生活方式",
+  "plain": "someone who lives at the gym",
+  "context": "",
+  "forms": [
+   "gym girl"
+  ],
+  "tr": {
+   "zh": "健身女孩"
+  },
+  "ex": [
    {
     "src": "I'm not a gym girl, I prefer yoga.",
     "ref": {
      "zh": "我不是爱泡健身房的人，我更喜欢瑜伽。"
-    }
+    },
+    "cid": "en-p2-gym-rat-2"
    }
   ]
  },
@@ -7030,9 +7617,7 @@
   "id": "en-p2-leg-day",
   "src": "en",
   "forms": [
-   "leg day",
-   "skip leg day",
-   "skipped leg day"
+   "leg day"
   ],
   "cat": "生活方式",
   "tr": {
@@ -7051,18 +7636,50 @@
     "ref": {
      "zh": "我走不动了，昨天练腿了。"
     }
-   },
-   {
-    "src": "Never skip leg day, bro.",
-    "ref": {
-     "zh": "兄弟，千万别跳过练腿日。"
-    }
-   },
+   }
+  ]
+ },
+ {
+  "id": "en-p2-leg-day-f2",
+  "src": "en",
+  "cat": "生活方式",
+  "plain": "the day you train legs",
+  "context": "",
+  "forms": [
+   "skipped leg day"
+  ],
+  "tr": {
+   "zh": "没练腿"
+  },
+  "ex": [
    {
     "src": "He clearly skipped leg day for years.",
     "ref": {
      "zh": "他明显好几年没练过腿。"
-    }
+    },
+    "cid": "en-p2-leg-day-2"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-leg-day-f1",
+  "src": "en",
+  "cat": "生活方式",
+  "plain": "the day you train legs",
+  "context": "",
+  "forms": [
+   "skip leg day"
+  ],
+  "tr": {
+   "zh": "不练腿"
+  },
+  "ex": [
+   {
+    "src": "Never skip leg day, bro.",
+    "ref": {
+     "zh": "兄弟，千万别跳过练腿日。"
+    },
+    "cid": "en-p2-leg-day-1"
    }
   ]
  },
@@ -7160,8 +7777,7 @@
   "forms": [
    "bulking",
    "on a bulk",
-   "bulk season",
-   "dirty bulk"
+   "bulk season"
   ],
   "cat": "生活方式",
   "tr": {
@@ -7183,20 +7799,42 @@
     }
    },
    {
-    "src": "Pizza again? Dirty bulk, I guess.",
-    "ref": {
-     "zh": "又吃披萨？算是放纵式增肌吧。"
-    }
-   },
-   {
     "src": "Bulk season means pancakes every morning.",
     "ref": {
      "zh": "增肌季就是每天早上都吃松饼。"
-    }
+    },
+    "cid": "en-p2-bulking-2"
    }
   ],
   "neg": [
    "Put some ointment on a cut so it doesn't get infected."
+  ]
+ },
+ {
+  "id": "en-p2-bulking-f1",
+  "src": "en",
+  "cat": "生活方式",
+  "plain": "eating more to build muscle",
+  "context": "",
+  "forms": [
+   "dirty bulk"
+  ],
+  "tr": {
+   "zh": "脏增肌"
+  },
+  "ok": {
+   "zh": [
+    "放开吃增肌"
+   ]
+  },
+  "ex": [
+   {
+    "src": "Pizza again? Dirty bulk, I guess.",
+    "ref": {
+     "zh": "又吃披萨？算是放纵式增肌吧。"
+    },
+    "cid": "en-p2-bulking-1"
+   }
   ]
  },
  {
@@ -7465,11 +8103,7 @@
   "id": "en-p2-intermittent-fasting",
   "src": "en",
   "forms": [
-   "intermittent fasting",
-   "16:8",
-   "sixteen eight",
-   "fasting window",
-   "eating window"
+   "intermittent fasting"
   ],
   "cat": "饮食",
   "tr": {
@@ -7491,27 +8125,71 @@
     }
    },
    {
-    "src": "My eating window is from noon to eight.",
-    "ref": {
-     "zh": "我的进食时间是中午到晚上八点。"
-    }
-   },
-   {
     "src": "Does intermittent fasting really work?",
     "ref": {
      "zh": "间歇性断食真的有用吗？"
-    }
+    },
+    "cid": "en-p2-intermittent-fasting-2"
    }
   ]
+ },
+ {
+  "id": "en-p2-intermittent-fasting-f3",
+  "src": "en",
+  "cat": "饮食",
+  "plain": "eating only during set hours",
+  "context": "",
+  "forms": [
+   "fasting window"
+  ],
+  "tr": {
+   "zh": "禁食窗口"
+  },
+  "ex": []
+ },
+ {
+  "id": "en-p2-intermittent-fasting-f2",
+  "src": "en",
+  "cat": "饮食",
+  "plain": "eating only during set hours",
+  "context": "",
+  "forms": [
+   "eating window"
+  ],
+  "tr": {
+   "zh": "进食窗口"
+  },
+  "ex": [
+   {
+    "src": "My eating window is from noon to eight.",
+    "ref": {
+     "zh": "我的进食时间是中午到晚上八点。"
+    },
+    "cid": "en-p2-intermittent-fasting-1"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-intermittent-fasting-f1",
+  "src": "en",
+  "cat": "饮食",
+  "plain": "eating only during set hours",
+  "context": "",
+  "forms": [
+   "16:8",
+   "sixteen eight"
+  ],
+  "tr": {
+   "zh": "16:8轻断食"
+  },
+  "ex": []
  },
  {
   "id": "en-p2-cheat-day",
   "src": "en",
   "forms": [
    "cheat day",
-   "cheat meal",
-   "cheat days",
-   "cheat meals"
+   "cheat days"
   ],
   "cat": "饮食",
   "tr": {
@@ -7532,16 +8210,34 @@
     }
    },
    {
-    "src": "This burger is my cheat meal for the week.",
-    "ref": {
-     "zh": "这个汉堡就是我这周的欺骗餐。"
-    }
-   },
-   {
     "src": "Every day is a cheat day at grandma's house.",
     "ref": {
      "zh": "在外婆家天天都是放纵日。"
-    }
+    },
+    "cid": "en-p2-cheat-day-2"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-cheat-day-f1",
+  "src": "en",
+  "cat": "饮食",
+  "plain": "a day off from your diet",
+  "context": "",
+  "forms": [
+   "cheat meal",
+   "cheat meals"
+  ],
+  "tr": {
+   "zh": "放纵餐"
+  },
+  "ex": [
+   {
+    "src": "This burger is my cheat meal for the week.",
+    "ref": {
+     "zh": "这个汉堡就是我这周的欺骗餐。"
+    },
+    "cid": "en-p2-cheat-day-1"
    }
   ]
  },
@@ -7590,10 +8286,7 @@
   "src": "en",
   "forms": [
    "air fryer",
-   "air-fryer",
-   "air fried",
-   "air-fried",
-   "air fry"
+   "air-fryer"
   ],
   "cat": "饮食",
   "tr": {
@@ -7612,18 +8305,51 @@
     "ref": {
      "zh": "我现在什么都用空气炸锅做。"
     }
-   },
-   {
-    "src": "Air-fried wings are just as good.",
-    "ref": {
-     "zh": "空气炸锅做的鸡翅一样好吃。"
-    }
-   },
+   }
+  ]
+ },
+ {
+  "id": "en-p2-air-fryer-f2",
+  "src": "en",
+  "cat": "饮食",
+  "plain": "countertop hot-air cooker",
+  "context": "",
+  "forms": [
+   "air fry"
+  ],
+  "tr": {
+   "zh": "用空气炸锅炸"
+  },
+  "ex": [
    {
     "src": "Just air fry it for ten minutes.",
     "ref": {
      "zh": "用空气炸锅炸十分钟就行。"
-    }
+    },
+    "cid": "en-p2-air-fryer-2"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-air-fryer-f1",
+  "src": "en",
+  "cat": "饮食",
+  "plain": "countertop hot-air cooker",
+  "context": "",
+  "forms": [
+   "air fried",
+   "air-fried"
+  ],
+  "tr": {
+   "zh": "空气炸的"
+  },
+  "ex": [
+   {
+    "src": "Air-fried wings are just as good.",
+    "ref": {
+     "zh": "空气炸锅做的鸡翅一样好吃。"
+    },
+    "cid": "en-p2-air-fryer-1"
    }
   ]
  },
@@ -7633,8 +8359,7 @@
   "forms": [
    "keto",
    "on keto",
-   "keto diet",
-   "keto-friendly"
+   "keto diet"
   ],
   "cat": "饮食",
   "tr": {
@@ -7655,16 +8380,33 @@
     }
    },
    {
-    "src": "Is this dessert keto-friendly?",
-    "ref": {
-     "zh": "这个甜点适合生酮饮食吗？"
-    }
-   },
-   {
     "src": "She lost ten pounds on the keto diet.",
     "ref": {
      "zh": "她靠生酮饮食瘦了十磅。"
-    }
+    },
+    "cid": "en-p2-keto-2"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-keto-f1",
+  "src": "en",
+  "cat": "饮食",
+  "plain": "low-carb high-fat diet",
+  "context": "",
+  "forms": [
+   "keto-friendly"
+  ],
+  "tr": {
+   "zh": "适合生酮饮食的"
+  },
+  "ex": [
+   {
+    "src": "Is this dessert keto-friendly?",
+    "ref": {
+     "zh": "这个甜点适合生酮饮食吗？"
+    },
+    "cid": "en-p2-keto-1"
    }
   ]
  },
@@ -7712,8 +8454,7 @@
   "id": "en-p2-bottomless-brunch",
   "src": "en",
   "forms": [
-   "bottomless brunch",
-   "bottomless mimosas"
+   "bottomless brunch"
   ],
   "cat": "饮食",
   "tr": {
@@ -7734,16 +8475,33 @@
     }
    },
    {
-    "src": "Bottomless mimosas for two hours, I'm in.",
-    "ref": {
-     "zh": "两小时无限续含羞草鸡尾酒，算我一个。"
-    }
-   },
-   {
     "src": "Bottomless brunch always turns into a nap.",
     "ref": {
      "zh": "畅饮早午餐最后总是变成睡午觉。"
-    }
+    },
+    "cid": "en-p2-bottomless-brunch-2"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-bottomless-brunch-f1",
+  "src": "en",
+  "cat": "饮食",
+  "plain": "brunch with unlimited drinks",
+  "context": "",
+  "forms": [
+   "bottomless mimosas"
+  ],
+  "tr": {
+   "zh": "含羞草鸡尾酒无限续杯"
+  },
+  "ex": [
+   {
+    "src": "Bottomless mimosas for two hours, I'm in.",
+    "ref": {
+     "zh": "两小时无限续含羞草鸡尾酒，算我一个。"
+    },
+    "cid": "en-p2-bottomless-brunch-1"
    }
   ]
  },
@@ -7831,9 +8589,7 @@
   "src": "en",
   "forms": [
    "ghost kitchen",
-   "ghost kitchens",
-   "virtual restaurant",
-   "virtual restaurants"
+   "ghost kitchens"
   ],
   "cat": "饮食",
   "tr": {
@@ -7858,12 +8614,29 @@
     "ref": {
      "zh": "外卖App上一半的店都是幽灵厨房。"
     }
-   },
+   }
+  ]
+ },
+ {
+  "id": "en-p2-ghost-kitchen-f1",
+  "src": "en",
+  "cat": "饮食",
+  "plain": "a delivery-only restaurant kitchen",
+  "context": "",
+  "forms": [
+   "virtual restaurant",
+   "virtual restaurants"
+  ],
+  "tr": {
+   "zh": "虚拟餐厅"
+  },
+  "ex": [
    {
     "src": "The same ghost kitchen runs five virtual restaurants.",
     "ref": {
      "zh": "同一个厨房挂了五个虚拟店铺。"
-    }
+    },
+    "cid": "en-p2-ghost-kitchen-2"
    }
   ]
  },
@@ -8039,17 +8812,15 @@
   "id": "en-p2-sesh",
   "src": "en",
   "forms": [
-   "sesh",
-   "study sesh",
-   "gym sesh",
-   "gaming sesh"
+   "study sesh"
   ],
   "cat": "生活方式",
   "tr": {
-   "zh": "一场"
+   "zh": "学习时间"
   },
   "ok": {
    "zh": [
+    "一起学习",
     "一轮",
     "一起…一会儿"
    ]
@@ -8062,18 +8833,60 @@
     "ref": {
      "zh": "要不要去图书馆一起学一会儿？"
     }
-   },
+   }
+  ]
+ },
+ {
+  "id": "en-p2-sesh-f2",
+  "src": "en",
+  "cat": "生活方式",
+  "plain": "session",
+  "context": "",
+  "forms": [
+   "gym sesh"
+  ],
+  "tr": {
+   "zh": "练一场"
+  },
+  "ok": {
+   "zh": [
+    "健身时间"
+   ]
+  },
+  "ex": [
    {
     "src": "Great gym sesh this morning.",
     "ref": {
      "zh": "今早健身练得很爽。"
-    }
-   },
+    },
+    "cid": "en-p2-sesh-1"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-sesh-f1",
+  "src": "en",
+  "cat": "生活方式",
+  "plain": "session",
+  "context": "",
+  "forms": [
+   "gaming sesh"
+  ],
+  "tr": {
+   "zh": "打一局游戏"
+  },
+  "ok": {
+   "zh": [
+    "游戏时间"
+   ]
+  },
+  "ex": [
    {
     "src": "We had a gaming sesh until 3 a.m.",
     "ref": {
      "zh": "我们打游戏打到凌晨三点。"
-    }
+    },
+    "cid": "en-p2-sesh-2"
    }
   ]
  },
@@ -8081,9 +8894,7 @@
   "id": "en-p2-gg",
   "src": "en",
   "forms": [
-   "gg",
-   "it's gg",
-   "gg ez"
+   "gg"
   ],
   "cat": "游戏",
   "tr": {
@@ -8103,18 +8914,55 @@
     "ref": {
      "zh": "打得好各位，下局见。"
     }
-   },
+   }
+  ]
+ },
+ {
+  "id": "en-p2-gg-f2",
+  "src": "en",
+  "cat": "游戏",
+  "plain": "good game; it's over",
+  "context": "",
+  "forms": [
+   "it's gg"
+  ],
+  "tr": {
+   "zh": "GG了"
+  },
+  "ok": {
+   "zh": [
+    "没戏了"
+   ]
+  },
+  "ex": [
    {
     "src": "We're down twenty points, it's GG.",
     "ref": {
      "zh": "落后二十分，没戏了。"
-    }
-   },
+    },
+    "cid": "en-p2-gg-1"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-gg-f1",
+  "src": "en",
+  "cat": "游戏",
+  "plain": "good game; it's over",
+  "context": "",
+  "forms": [
+   "gg ez"
+  ],
+  "tr": {
+   "zh": "GG，太简单了"
+  },
+  "ex": [
    {
     "src": "He typed \"gg ez\" and everybody got mad.",
     "ref": {
      "zh": "他打了句\"太简单了\"，大家都火了。"
-    }
+    },
+    "cid": "en-p2-gg-2"
    }
   ]
  },
@@ -8531,16 +9379,15 @@
   "src": "en",
   "forms": [
    "loot box",
-   "loot boxes",
-   "gacha",
-   "gacha game"
+   "loot boxes"
   ],
   "cat": "游戏",
   "tr": {
-   "zh": "开箱抽卡"
+   "zh": "开箱"
   },
   "ok": {
    "zh": [
+    "战利品箱",
     "抽卡",
     "盲盒式开箱"
    ]
@@ -8555,16 +9402,47 @@
     }
    },
    {
-    "src": "Gacha games are basically gambling.",
-    "ref": {
-     "zh": "抽卡游戏基本就是赌博。"
-    }
-   },
-   {
     "src": "Some countries banned loot boxes.",
     "ref": {
      "zh": "有些国家禁止游戏开箱。"
-    }
+    },
+    "cid": "en-p2-loot-box-2"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-loot-box-f2",
+  "src": "en",
+  "cat": "游戏",
+  "plain": "random paid prize box in games",
+  "context": "",
+  "forms": [
+   "gacha game"
+  ],
+  "tr": {
+   "zh": "抽卡游戏"
+  },
+  "ex": []
+ },
+ {
+  "id": "en-p2-loot-box-f1",
+  "src": "en",
+  "cat": "游戏",
+  "plain": "random paid prize box in games",
+  "context": "",
+  "forms": [
+   "gacha"
+  ],
+  "tr": {
+   "zh": "抽卡"
+  },
+  "ex": [
+   {
+    "src": "Gacha games are basically gambling.",
+    "ref": {
+     "zh": "抽卡游戏基本就是赌博。"
+    },
+    "cid": "en-p2-loot-box-1"
    }
   ]
  },
@@ -8784,9 +9662,6 @@
   "id": "en-p2-tiktok-shop-affiliate",
   "src": "en",
   "forms": [
-   "affiliate link",
-   "affiliate links",
-   "tiktok affiliate",
    "commission link"
   ],
   "cat": "直播电商",
@@ -8801,24 +9676,62 @@
   },
   "plain": "a link that pays the creator a commission",
   "context": "",
+  "ex": []
+ },
+ {
+  "id": "en-p2-tiktok-shop-affiliate-f2",
+  "src": "en",
+  "cat": "直播电商",
+  "plain": "a link that pays the creator a commission",
+  "context": "",
+  "forms": [
+   "tiktok affiliate"
+  ],
+  "tr": {
+   "zh": "TikTok联盟带货"
+  },
+  "ex": [
+   {
+    "src": "She became a TikTok affiliate selling kitchen stuff.",
+    "ref": {
+     "zh": "她成了TikTok带货达人，专卖厨房用品。"
+    },
+    "cid": "en-p2-tiktok-shop-affiliate-2"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-tiktok-shop-affiliate-f1",
+  "src": "en",
+  "cat": "直播电商",
+  "plain": "a link that pays the creator a commission",
+  "context": "",
+  "forms": [
+   "affiliate link",
+   "affiliate links"
+  ],
+  "tr": {
+   "zh": "推广链接"
+  },
+  "ok": {
+   "zh": [
+    "带货链接"
+   ]
+  },
   "ex": [
    {
     "src": "Use my affiliate link and I get a small cut.",
     "ref": {
      "zh": "用我的带货链接买，我能拿点佣金。"
-    }
+    },
+    "cid": "en-p2-tiktok-shop-affiliate-0"
    },
    {
     "src": "Half her income is from affiliate links.",
     "ref": {
      "zh": "她一半收入来自推广链接。"
-    }
-   },
-   {
-    "src": "She became a TikTok affiliate selling kitchen stuff.",
-    "ref": {
-     "zh": "她成了TikTok带货达人，专卖厨房用品。"
-    }
+    },
+    "cid": "en-p2-tiktok-shop-affiliate-1"
    }
   ]
  },
@@ -8826,14 +9739,11 @@
   "id": "en-p2-drop",
   "src": "en",
   "forms": [
-   "limited drop",
-   "new drop",
-   "merch drop",
    "sneaker drop"
   ],
   "cat": "直播电商",
   "tr": {
-   "zh": "新品发售"
+   "zh": "球鞋发售"
   },
   "ok": {
    "zh": [
@@ -8843,24 +9753,71 @@
   },
   "plain": "new product release",
   "context": "",
+  "ex": []
+ },
+ {
+  "id": "en-p2-drop-f3",
+  "src": "en",
+  "cat": "直播电商",
+  "plain": "new product release",
+  "context": "",
+  "forms": [
+   "new drop"
+  ],
+  "tr": {
+   "zh": "上新"
+  },
   "ex": [
    {
     "src": "The new drop is at 10 a.m., set an alarm.",
     "ref": {
      "zh": "新品上午十点发售，定个闹钟。"
-    }
-   },
-   {
-    "src": "I missed the limited drop again.",
-    "ref": {
-     "zh": "我又错过限量发售了。"
-    }
-   },
+    },
+    "cid": "en-p2-drop-0"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-drop-f2",
+  "src": "en",
+  "cat": "直播电商",
+  "plain": "new product release",
+  "context": "",
+  "forms": [
+   "merch drop"
+  ],
+  "tr": {
+   "zh": "周边上新"
+  },
+  "ex": [
    {
     "src": "Their merch drop sold out in an hour.",
     "ref": {
      "zh": "他们的周边上新一小时就卖光了。"
-    }
+    },
+    "cid": "en-p2-drop-2"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-drop-f1",
+  "src": "en",
+  "cat": "直播电商",
+  "plain": "new product release",
+  "context": "",
+  "forms": [
+   "limited drop"
+  ],
+  "tr": {
+   "zh": "限量发售"
+  },
+  "ex": [
+   {
+    "src": "I missed the limited drop again.",
+    "ref": {
+     "zh": "我又错过限量发售了。"
+    },
+    "cid": "en-p2-drop-1"
    }
   ]
  },
@@ -8952,9 +9909,7 @@
   "src": "en",
   "forms": [
    "presale",
-   "presale code",
-   "pre-sale",
-   "verified fan"
+   "pre-sale"
   ],
   "cat": "娱乐追星",
   "tr": {
@@ -8970,22 +9925,55 @@
   "context": "",
   "ex": [
    {
-    "src": "I got a presale code from my credit card.",
+    "src": "Tickets sold out during the pre-sale.",
     "ref": {
-     "zh": "我从信用卡那拿到了预售码。"
-    }
-   },
+     "zh": "门票预售阶段就卖光了。"
+    },
+    "cid": "en-p2-presale-2"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-presale-f2",
+  "src": "en",
+  "cat": "娱乐追星",
+  "plain": "early ticket sale",
+  "context": "",
+  "forms": [
+   "verified fan"
+  ],
+  "tr": {
+   "zh": "认证粉丝"
+  },
+  "ex": [
    {
     "src": "Verified fan registration closes tonight.",
     "ref": {
      "zh": "认证粉丝登记今晚截止。"
-    }
-   },
+    },
+    "cid": "en-p2-presale-1"
+   }
+  ]
+ },
+ {
+  "id": "en-p2-presale-f1",
+  "src": "en",
+  "cat": "娱乐追星",
+  "plain": "early ticket sale",
+  "context": "",
+  "forms": [
+   "presale code"
+  ],
+  "tr": {
+   "zh": "预售码"
+  },
+  "ex": [
    {
-    "src": "Tickets sold out during the pre-sale.",
+    "src": "I got a presale code from my credit card.",
     "ref": {
-     "zh": "门票预售阶段就卖光了。"
-    }
+     "zh": "我从信用卡那拿到了预售码。"
+    },
+    "cid": "en-p2-presale-0"
    }
   ]
  },
@@ -8997,7 +9985,7 @@
   ],
   "cat": "娱乐追星",
   "tr": {
-   "zh": "动态票价"
+   "zh": "动态定价"
   },
   "ok": {
    "zh": [
