@@ -17,6 +17,9 @@ object CaptionCut {
     const val MIN_GRAY_MS = 600
     /** 定稿时短于这个的尾巴直接丢（只是呼吸、杂音） */
     const val MIN_FINAL_MS = 100
+    /** 双门槛说话检测（D-011V）：高门槛判说完、低门槛判开始；同 caption_bench.CAPTION_VAD */
+    const val VAD_HIGH = 0.5f
+    const val VAD_LOW = 0.2f
 
     /** [from, to) 里 100 毫秒能量最低处（采样点，半帧步进），同 caption_bench.quiet_cut */
     fun quietCut(x: FloatArray, from: Int, to: Int, rate: Int = RATE): Int {

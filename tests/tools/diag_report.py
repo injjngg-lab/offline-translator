@@ -281,6 +281,10 @@ def report(d) -> str:
             if e.get("audio"):
                 L.append(f"- 录音：audio/{e['audio']}（{e.get('audioSec', 0):.1f} 秒）")
             L.append("")
+    caps = [e for e in j if e.get("kind") == "caption"]
+    cap_ends = [e for e in j if e.get("kind") == "caption_end"]
+    if caps:
+        L.append(caption_section(caps, cap_ends))
     sd = os.path.join(d, "screen")
     if os.path.isdir(sd):
         vids = sorted(n for n in os.listdir(sd) if n.endswith(".mp4"))
@@ -314,6 +318,61 @@ def report(d) -> str:
         L.append("## 模型切换\n")
         for e in models:
             L.append(f"- {fmt_t(e['t'])} {e.get('which')}：{e.get('desc')}")
+        L.append("")
+    return "\n".join(L)
+
+
+CAP_FIELDS = [
+    ("openToDraftMs", "开口→第一次草稿译文"),
+    ("endToLineMs", "说完→原文定稿上屏"),
+    ("endToTrMs", "说完→译文出来"),
+    ("openToTrMs", "开口→译文出来"),
+    ("queueMs", "定稿排队"),
+    ("asrMs", "定稿识别"),
+    ("grayAsrMs", "灰字识别"),
+    ("mtMs", "快速翻译"),
+    ("polishMs", "精修翻译"),
+    ("segMs", "这段声音长度"),
+]
+
+
+def caption_section(caps, ends) -> str:
+    """实时字幕（悬浮字幕）每句记录：各方向耗时中位数 / 慢的 10%，再逐句列出。耗时都是毫秒"""
+    L = ["## 实时字幕\n"]
+    by = defaultdict(lambda: defaultdict(list))
+    how = defaultdict(lambda: defaultdict(int))
+    for e in caps:
+        k = f"{e.get('from')}→{e.get('to')}"
+        for f, _ in CAP_FIELDS:
+            if isinstance(e.get(f), (int, float)):
+                by[k][f].append(e[f])
+        how[k]["mt:" + str(e.get("mt"))] += 1
+        how[k]["polish:" + str(e.get("polish"))] += 1
+    L.append(f"共 {len(caps)} 句。耗时单位毫秒（中位数 / 慢的 10%）\n")
+    for k in sorted(by):
+        v = by[k]
+        L.append(f"### {k}（{max(len(x) for x in v.values())} 句）\n")
+        L.append("| 哪一段 | 中位数 | 慢的 10% | 句数 |\n|---|---|---|---|")
+        for f, name in CAP_FIELDS:
+            xs = v.get(f) or []
+            if xs:
+                L.append(f"| {name} | {int(statistics.median(xs))} | {int(pct(xs, 0.9))} | {len(xs)} |")
+        L.append("")
+        L.append("结果统计：" + "，".join(f"{a} {n}" for a, n in sorted(how[k].items())) + "\n")
+    for e in ends:
+        L.append(f"- {fmt_t(e['t'])} 关字幕：识别跟不上放下 {e.get('droppedFinals')} 段，无内容声音滤掉 {e.get('noiseDropped')} 段，"
+                 f"出错跳过 {e.get('segErrors')} 段，过时没翻 {e.get('skipped')} 句，精修改了 {e.get('polished')} 句、来不及修 {e.get('polishSkipped')} 句")
+    if ends:
+        L.append("")
+    L.append("### 每句\n")
+    for e in caps[-200:]:
+        t = "、".join(f"{name} {e[f]}" for f, name in CAP_FIELDS if isinstance(e.get(f), (int, float)))
+        L.append(f"**{fmt_t(e['t'])}** {e.get('from')}→{e.get('to')}{' 自动判断' if e.get('auto') else ''}{' 紧跟' if e.get('eager') else ''}")
+        L.append(f"- 原文：{e.get('src', '')}")
+        if e.get("fastDst"):
+            L.append(f"- 快速译文：{e['fastDst']}")
+        L.append(f"- 译文：{e.get('dst', '')}")
+        L.append(f"- 耗时：{t}；翻译 {e.get('mt')}，精修 {e.get('polish')}，当时还排着 {e.get('waiting')} 段")
         L.append("")
     return "\n".join(L)
 
