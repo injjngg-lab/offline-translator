@@ -2672,12 +2672,6 @@
     "ref": {
      "zh": "在镜头前给我看你的屄。"
     }
-   },
-   {
-    "src": "Come on, show me your dick, I showed you my tits.",
-    "ref": {
-     "zh": "来嘛，给我看看你的屌，我都给你看奶子了。"
-    }
    }
   ],
   "neg": [],
@@ -2696,7 +2690,14 @@
   "tr": {
    "zh": "给我看你的鸡巴"
   },
-  "ex": [],
+  "ex": [
+   {
+    "src": "Come on, show me your dick, I showed you my tits.",
+    "ref": {
+     "zh": "来嘛，给我看看你的屌，我都给你看奶子了。"
+    }
+   }
+  ],
   "neg": []
  },
  {
@@ -3820,20 +3821,7 @@
   },
   "context": "",
   "exclude": "",
-  "ex": [
-   {
-    "src": "I rode his dick until he begged me to stop.",
-    "ref": {
-     "zh": "我骑他的屌骑到他求我停。"
-    }
-   },
-   {
-    "src": "Come bounce on my cock, baby.",
-    "ref": {
-     "zh": "来，宝贝，坐我鸡巴上颠。"
-    }
-   }
-  ],
+  "ex": [],
   "neg": [],
   "adult": true
  },
@@ -3851,6 +3839,12 @@
    "zh": "骑在他鸡巴上"
   },
   "ex": [
+   {
+    "src": "I rode his dick until he begged me to stop.",
+    "ref": {
+     "zh": "我骑他的屌骑到他求我停。"
+    }
+   },
    {
     "src": "I rode his dick until he begged me to stop.",
     "ref": {
@@ -3891,6 +3885,12 @@
    "zh": "在我鸡巴上上下动"
   },
   "ex": [
+   {
+    "src": "Come bounce on my cock, baby.",
+    "ref": {
+     "zh": "来，宝贝，坐我鸡巴上颠。"
+    }
+   },
    {
     "src": "Come bounce on my cock, baby.",
     "ref": {

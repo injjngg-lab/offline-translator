@@ -21548,21 +21548,21 @@
 "terms": [
 [
 "rizzed",
-"撩人魅力"
+"撩到了"
 ]
 ],
 "plain": "He flirting skills up the barista and got a free coffee.",
 "terms_i": [
 [
 "rizzed",
-"撩人魅力"
+"撩到了"
 ]
 ],
 "plain_i": "He flirting skills up the barista and got a free coffee.",
 "merged": [
 [
 "rizzed",
-"撩人魅力"
+"撩到了"
 ]
 ]
 },
@@ -22782,27 +22782,27 @@
 ]
 },
 {
-"text": "I stan her so hard, she's amazing.",
+"text": "We stan a woman who knows what she wants.",
 "src": "en",
 "tgt": "zh",
 "terms": [
 [
-"i stan",
-"粉"
+"we stan",
+"我们粉了"
 ]
 ],
-"plain": "be a big fan of her so hard, she's amazing.",
+"plain": "be a big fan of a woman who knows what she wants.",
 "terms_i": [
 [
-"i stan",
-"粉"
+"we stan",
+"我们粉了"
 ]
 ],
-"plain_i": "be a big fan of her so hard, she's amazing.",
+"plain_i": "be a big fan of a woman who knows what she wants.",
 "merged": [
 [
-"i stan",
-"粉"
+"we stan",
+"我们粉了"
 ]
 ]
 },
@@ -22813,46 +22813,46 @@
 "terms": [
 [
 "stans",
-"粉"
+"死忠粉"
 ]
 ],
 "plain": "Taylor's be a big fan of are already lining up for tickets.",
 "terms_i": [
 [
 "stans",
-"粉"
+"死忠粉"
 ]
 ],
 "plain_i": "Taylor's be a big fan of are already lining up for tickets.",
 "merged": [
 [
 "stans",
-"粉"
+"死忠粉"
 ]
 ]
 },
 {
-"text": "We stan a woman who knows what she wants.",
+"text": "I stan her so hard, she's amazing.",
 "src": "en",
 "tgt": "zh",
 "terms": [
 [
-"we stan",
-"粉"
+"i stan",
+"我粉"
 ]
 ],
-"plain": "be a big fan of a woman who knows what she wants.",
+"plain": "be a big fan of her so hard, she's amazing.",
 "terms_i": [
 [
-"we stan",
-"粉"
+"i stan",
+"我粉"
 ]
 ],
-"plain_i": "be a big fan of a woman who knows what she wants.",
+"plain_i": "be a big fan of her so hard, she's amazing.",
 "merged": [
 [
-"we stan",
-"粉"
+"i stan",
+"我粉"
 ]
 ]
 },
@@ -23463,21 +23463,21 @@
 "terms": [
 [
 "brain rot",
-"刷傻了"
+"脑腐"
 ]
 ],
 "plain": "I watched TikTok for five hours, I have total mindless low-quality content.",
 "terms_i": [
 [
 "brain rot",
-"刷傻了"
+"脑腐"
 ]
 ],
 "plain_i": "I watched TikTok for five hours, I have total mindless low-quality content.",
 "merged": [
 [
 "brain rot",
-"刷傻了"
+"脑腐"
 ]
 ]
 },
@@ -23488,21 +23488,21 @@
 "terms": [
 [
 "brain rot",
-"刷傻了"
+"脑腐"
 ]
 ],
 "plain": "My kid keeps saying these mindless low-quality content words I don't understand.",
 "terms_i": [
 [
 "brain rot",
-"刷傻了"
+"脑腐"
 ]
 ],
 "plain_i": "My kid keeps saying these mindless low-quality content words I don't understand.",
 "merged": [
 [
 "brain rot",
-"刷傻了"
+"脑腐"
 ]
 ]
 },
@@ -23513,21 +23513,21 @@
 "terms": [
 [
 "brain rot",
-"刷傻了"
+"脑腐"
 ]
 ],
 "plain": "This show is pure mindless low-quality content, but I love it.",
 "terms_i": [
 [
 "brain rot",
-"刷傻了"
+"脑腐"
 ]
 ],
 "plain_i": "This show is pure mindless low-quality content, but I love it.",
 "merged": [
 [
 "brain rot",
-"刷傻了"
+"脑腐"
 ]
 ]
 },
@@ -24621,21 +24621,21 @@
 "terms": [
 [
 "deepfake",
-"AI换脸"
+"深度伪造"
 ]
 ],
 "plain": "That video of the president is a fake AI-made video of a real person.",
 "terms_i": [
 [
 "deepfake",
-"AI换脸"
+"深度伪造"
 ]
 ],
 "plain_i": "That video of the president is a fake AI-made video of a real person.",
 "merged": [
 [
 "deepfake",
-"AI换脸"
+"深度伪造"
 ]
 ]
 },
@@ -24646,21 +24646,21 @@
 "terms": [
 [
 "deepfakes",
-"AI换脸"
+"深度伪造"
 ]
 ],
 "plain": "Scammers are using fake AI-made video of a real person to call people's parents.",
 "terms_i": [
 [
 "deepfakes",
-"AI换脸"
+"深度伪造"
 ]
 ],
 "plain_i": "Scammers are using fake AI-made video of a real person to call people's parents.",
 "merged": [
 [
 "deepfakes",
-"AI换脸"
+"深度伪造"
 ]
 ]
 },
@@ -24671,21 +24671,21 @@
 "terms": [
 [
 "deepfakes",
-"AI换脸"
+"深度伪造"
 ]
 ],
 "plain": "You can't trust anything now with fake AI-made video of a real person everywhere.",
 "terms_i": [
 [
 "deepfakes",
-"AI换脸"
+"深度伪造"
 ]
 ],
 "plain_i": "You can't trust anything now with fake AI-made video of a real person everywhere.",
 "merged": [
 [
 "deepfakes",
-"AI换脸"
+"深度伪造"
 ]
 ]
 },
@@ -24721,21 +24721,21 @@
 "terms": [
 [
 "gig workers",
-"零工经济"
+"零工"
 ]
 ],
 "plain": "freelance short-term work don't get health insurance.",
 "terms_i": [
 [
 "gig workers",
-"零工经济"
+"零工"
 ]
 ],
 "plain_i": "freelance short-term work don't get health insurance.",
 "merged": [
 [
 "gig workers",
-"零工经济"
+"零工"
 ]
 ]
 },
@@ -24746,7 +24746,7 @@
 "terms": [
 [
 "gig work",
-"零工经济"
+"打零工"
 ],
 [
 "uber",
@@ -24757,7 +24757,7 @@
 "terms_i": [
 [
 "gig work",
-"零工经济"
+"打零工"
 ],
 [
 "uber",
@@ -24768,7 +24768,7 @@
 "merged": [
 [
 "gig work",
-"零工经济"
+"打零工"
 ],
 [
 "uber",
@@ -27734,31 +27734,6 @@
 ]
 },
 {
-"text": "Can I use Klarna at checkout?",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"klarna",
-"先买后付"
-]
-],
-"plain": "Can I use paying later in installments at checkout?",
-"terms_i": [
-[
-"klarna",
-"先买后付"
-]
-],
-"plain_i": "Can I use paying later in installments at checkout?",
-"merged": [
-[
-"klarna",
-"先买后付"
-]
-]
-},
-{
 "text": "Too many people are drowning in buy now, pay later debt.",
 "src": "en",
 "tgt": "zh",
@@ -27780,6 +27755,31 @@
 [
 "buy now, pay later",
 "先买后付"
+]
+]
+},
+{
+"text": "Can I use Klarna at checkout?",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"klarna",
+"Klarna先买后付"
+]
+],
+"plain": "Can I use paying later in installments at checkout?",
+"terms_i": [
+[
+"klarna",
+"Klarna先买后付"
+]
+],
+"plain_i": "Can I use paying later in installments at checkout?",
+"merged": [
+[
+"klarna",
+"Klarna先买后付"
 ]
 ]
 },
@@ -28094,52 +28094,52 @@
 ]
 },
 {
-"text": "She lost thirty pounds on Ozempic.",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"ozempic",
-"减肥针"
-]
-],
-"plain": "She lost thirty pounds on weight-loss injection.",
-"terms_i": [
-[
-"ozempic",
-"减肥针"
-]
-],
-"plain_i": "She lost thirty pounds on weight-loss injection.",
-"merged": [
-[
-"ozempic",
-"减肥针"
-]
-]
-},
-{
 "text": "Is your insurance covering Wegovy?",
 "src": "en",
 "tgt": "zh",
 "terms": [
 [
 "wegovy",
-"减肥针"
+"Wegovy司美格鲁肽"
 ]
 ],
 "plain": "Is your insurance covering weight-loss injection?",
 "terms_i": [
 [
 "wegovy",
-"减肥针"
+"Wegovy司美格鲁肽"
 ]
 ],
 "plain_i": "Is your insurance covering weight-loss injection?",
 "merged": [
 [
 "wegovy",
-"减肥针"
+"Wegovy司美格鲁肽"
+]
+]
+},
+{
+"text": "She lost thirty pounds on Ozempic.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"ozempic",
+"Ozempic司美格鲁肽"
+]
+],
+"plain": "She lost thirty pounds on weight-loss injection.",
+"terms_i": [
+[
+"ozempic",
+"Ozempic司美格鲁肽"
+]
+],
+"plain_i": "She lost thirty pounds on weight-loss injection.",
+"merged": [
+[
+"ozempic",
+"Ozempic司美格鲁肽"
 ]
 ]
 },
@@ -28150,21 +28150,21 @@
 "terms": [
 [
 "glp-1s",
-"减肥针"
+"GLP-1药物"
 ]
 ],
 "plain": "Everyone in Hollywood is on weight-loss injection.",
 "terms_i": [
 [
 "glp-1s",
-"减肥针"
+"GLP-1药物"
 ]
 ],
 "plain_i": "Everyone in Hollywood is on weight-loss injection.",
 "merged": [
 [
 "glp-1s",
-"减肥针"
+"GLP-1药物"
 ]
 ]
 },
@@ -28175,33 +28175,33 @@
 "terms": [
 [
 "ozempic",
-"减肥针"
+"Ozempic司美格鲁肽"
 ],
 [
 "mounjaro",
-"替尔泊肽"
+"Mounjaro替尔泊肽"
 ]
 ],
 "plain": "She switched from weight-loss injection to tirzepatide weight-loss injection.",
 "terms_i": [
 [
 "ozempic",
-"减肥针"
+"Ozempic司美格鲁肽"
 ],
 [
 "mounjaro",
-"替尔泊肽"
+"Mounjaro替尔泊肽"
 ]
 ],
 "plain_i": "She switched from weight-loss injection to tirzepatide weight-loss injection.",
 "merged": [
 [
 "ozempic",
-"减肥针"
+"Ozempic司美格鲁肽"
 ],
 [
 "mounjaro",
-"替尔泊肽"
+"Mounjaro替尔泊肽"
 ]
 ]
 },
@@ -28212,21 +28212,21 @@
 "terms": [
 [
 "mounjaro",
-"替尔泊肽"
+"Mounjaro替尔泊肽"
 ]
 ],
 "plain": "tirzepatide weight-loss injection is so expensive without insurance.",
 "terms_i": [
 [
 "mounjaro",
-"替尔泊肽"
+"Mounjaro替尔泊肽"
 ]
 ],
 "plain_i": "tirzepatide weight-loss injection is so expensive without insurance.",
 "merged": [
 [
 "mounjaro",
-"替尔泊肽"
+"Mounjaro替尔泊肽"
 ]
 ]
 },
@@ -28677,21 +28677,21 @@
 "terms": [
 [
 "ootd",
-"晒穿搭"
+"今日穿搭"
 ]
 ],
 "plain": "She posts an showing today's outfit every morning.",
 "terms_i": [
 [
 "ootd",
-"晒穿搭"
+"今日穿搭"
 ]
 ],
 "plain_i": "She posts an showing today's outfit every morning.",
 "merged": [
 [
 "ootd",
-"晒穿搭"
+"今日穿搭"
 ]
 ]
 },
@@ -28702,21 +28702,21 @@
 "terms": [
 [
 "fit pic",
-"晒穿搭"
+"穿搭照"
 ]
 ],
 "plain": "Send me a showing today's outfit before you go.",
 "terms_i": [
 [
 "fit pic",
-"晒穿搭"
+"穿搭照"
 ]
 ],
 "plain_i": "Send me a showing today's outfit before you go.",
 "merged": [
 [
 "fit pic",
-"晒穿搭"
+"穿搭照"
 ]
 ]
 },
@@ -28897,21 +28897,21 @@
 "terms": [
 [
 "afk",
-"挂机"
+"暂离"
 ]
 ],
 "plain": "Sorry, I was away from keyboard, what did I miss?",
 "terms_i": [
 [
 "afk",
-"挂机"
+"暂离"
 ]
 ],
 "plain_i": "Sorry, I was away from keyboard, what did I miss?",
 "merged": [
 [
 "afk",
-"挂机"
+"暂离"
 ]
 ]
 },
@@ -28922,21 +28922,21 @@
 "terms": [
 [
 "afk",
-"挂机"
+"暂离"
 ]
 ],
 "plain": "Our teammate went away from keyboard and we lost.",
 "terms_i": [
 [
 "afk",
-"挂机"
+"暂离"
 ]
 ],
 "plain_i": "Our teammate went away from keyboard and we lost.",
 "merged": [
 [
 "afk",
-"挂机"
+"暂离"
 ]
 ]
 },
@@ -28947,21 +28947,21 @@
 "terms": [
 [
 "afk",
-"挂机"
+"暂离"
 ]
 ],
 "plain": "Brb, away from keyboard for five minutes.",
 "terms_i": [
 [
 "afk",
-"挂机"
+"暂离"
 ]
 ],
 "plain_i": "Brb, away from keyboard for five minutes.",
 "merged": [
 [
 "afk",
-"挂机"
+"暂离"
 ]
 ]
 },
@@ -29326,52 +29326,27 @@
 "merged": []
 },
 {
-"text": "This café has such good vibes.",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"good vibes",
-"氛围感"
-]
-],
-"plain": "This café has such feeling, atmosphere.",
-"terms_i": [
-[
-"good vibes",
-"氛围感"
-]
-],
-"plain_i": "This café has such feeling, atmosphere.",
-"merged": [
-[
-"good vibes",
-"氛围感"
-]
-]
-},
-{
 "text": "We're just vibing, no plans tonight.",
 "src": "en",
 "tgt": "zh",
 "terms": [
 [
 "vibing",
-"氛围感"
+"很嗨"
 ]
 ],
 "plain": "We're just feeling, atmosphere, no plans tonight.",
 "terms_i": [
 [
 "vibing",
-"氛围感"
+"很嗨"
 ]
 ],
 "plain_i": "We're just feeling, atmosphere, no plans tonight.",
 "merged": [
 [
 "vibing",
-"氛围感"
+"很嗨"
 ]
 ]
 },
@@ -29382,21 +29357,46 @@
 "terms": [
 [
 "vibes",
-"氛围感"
+"感觉"
 ]
 ],
 "plain": "I'm getting weird feeling, atmosphere from him.",
 "terms_i": [
 [
 "vibes",
-"氛围感"
+"感觉"
 ]
 ],
 "plain_i": "I'm getting weird feeling, atmosphere from him.",
 "merged": [
 [
 "vibes",
-"氛围感"
+"感觉"
+]
+]
+},
+{
+"text": "This café has such good vibes.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"good vibes",
+"好心情"
+]
+],
+"plain": "This café has such feeling, atmosphere.",
+"terms_i": [
+[
+"good vibes",
+"好心情"
+]
+],
+"plain_i": "This café has such feeling, atmosphere.",
+"merged": [
+[
+"good vibes",
+"好心情"
 ]
 ]
 },
@@ -32113,21 +32113,21 @@
 "terms": [
 [
 "instacart",
-"生鲜代购配送"
+"Instacart生鲜配送"
 ]
 ],
 "plain": "I just grocery delivery app my groceries now.",
 "terms_i": [
 [
 "instacart",
-"生鲜代购配送"
+"Instacart生鲜配送"
 ]
 ],
 "plain_i": "I just grocery delivery app my groceries now.",
 "merged": [
 [
 "instacart",
-"生鲜代购配送"
+"Instacart生鲜配送"
 ]
 ]
 },
@@ -32138,21 +32138,21 @@
 "terms": [
 [
 "instacart",
-"生鲜代购配送"
+"Instacart生鲜配送"
 ]
 ],
 "plain": "Can you add milk to the grocery delivery app order?",
 "terms_i": [
 [
 "instacart",
-"生鲜代购配送"
+"Instacart生鲜配送"
 ]
 ],
 "plain_i": "Can you add milk to the grocery delivery app order?",
 "merged": [
 [
 "instacart",
-"生鲜代购配送"
+"Instacart生鲜配送"
 ]
 ]
 },
@@ -32163,21 +32163,21 @@
 "terms": [
 [
 "instacart",
-"生鲜代购配送"
+"Instacart生鲜配送"
 ]
 ],
 "plain": "She does grocery delivery app shopping on weekends for extra money.",
 "terms_i": [
 [
 "instacart",
-"生鲜代购配送"
+"Instacart生鲜配送"
 ]
 ],
 "plain_i": "She does grocery delivery app shopping on weekends for extra money.",
 "merged": [
 [
 "instacart",
-"生鲜代购配送"
+"Instacart生鲜配送"
 ]
 ]
 },
@@ -32282,31 +32282,6 @@
 ]
 },
 {
-"text": "TikTok made me buy it, I couldn't resist.",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"tiktok made me buy it",
-"TikTok小店"
-]
-],
-"plain": "shopping inside TikTok, I couldn't resist.",
-"terms_i": [
-[
-"tiktok made me buy it",
-"TikTok小店"
-]
-],
-"plain_i": "shopping inside TikTok, I couldn't resist.",
-"merged": [
-[
-"tiktok made me buy it",
-"TikTok小店"
-]
-]
-},
-{
 "text": "Is TikTok Shop stuff any good?",
 "src": "en",
 "tgt": "zh",
@@ -32328,6 +32303,31 @@
 [
 "tiktok shop",
 "TikTok小店"
+]
+]
+},
+{
+"text": "TikTok made me buy it, I couldn't resist.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"tiktok made me buy it",
+"被TikTok种草了"
+]
+],
+"plain": "shopping inside TikTok, I couldn't resist.",
+"terms_i": [
+[
+"tiktok made me buy it",
+"被TikTok种草了"
+]
+],
+"plain_i": "shopping inside TikTok, I couldn't resist.",
+"merged": [
+[
+"tiktok made me buy it",
+"被TikTok种草了"
 ]
 ]
 },
@@ -47386,7 +47386,7 @@
 ],
 [
 "尊すぎ",
-"太美好了"
+"太尊了"
 ]
 ],
 "plain": "一番応援している人がすばらしすぎて胸がいっぱいて今日も仕事頑張れる。",
@@ -47397,7 +47397,7 @@
 ],
 [
 "尊すぎ",
-"太美好了"
+"太尊了"
 ]
 ],
 "plain_i": "一番応援している人がすばらしすぎて胸がいっぱいて今日も仕事頑張れる。",
@@ -47408,7 +47408,7 @@
 ],
 [
 "尊すぎ",
-"太美好了"
+"太尊了"
 ]
 ]
 },
@@ -48203,21 +48203,21 @@
 "terms": [
 [
 "陽キャ",
-"e人"
+"阳角"
 ]
 ],
 "plain": "あの人めっちゃ明るくて社交的な人だよね。",
 "terms_i": [
 [
 "陽キャ",
-"e人"
+"阳角"
 ]
 ],
 "plain_i": "あの人めっちゃ明るくて社交的な人だよね。",
 "merged": [
 [
 "陽キャ",
-"e人"
+"阳角"
 ]
 ]
 },
@@ -48228,21 +48228,21 @@
 "terms": [
 [
 "陽キャ",
-"e人"
+"阳角"
 ]
 ],
 "plain": "明るくて社交的な人のノリについていけない。",
 "terms_i": [
 [
 "陽キャ",
-"e人"
+"阳角"
 ]
 ],
 "plain_i": "明るくて社交的な人のノリについていけない。",
 "merged": [
 [
 "陽キャ",
-"e人"
+"阳角"
 ]
 ]
 },
@@ -48253,21 +48253,21 @@
 "terms": [
 [
 "陽キャ",
-"e人"
+"阳角"
 ]
 ],
 "plain": "大学デビューで明るくて社交的な人になった。",
 "terms_i": [
 [
 "陽キャ",
-"e人"
+"阳角"
 ]
 ],
 "plain_i": "大学デビューで明るくて社交的な人になった。",
 "merged": [
 [
 "陽キャ",
-"e人"
+"阳角"
 ]
 ]
 },
@@ -48278,21 +48278,21 @@
 "terms": [
 [
 "陰キャ",
-"i人"
+"阴角"
 ]
 ],
 "plain": "私、完全に内気で目立たない人だから飲み会苦手。",
 "terms_i": [
 [
 "陰キャ",
-"i人"
+"阴角"
 ]
 ],
 "plain_i": "私、完全に内気で目立たない人だから飲み会苦手。",
 "merged": [
 [
 "陰キャ",
-"i人"
+"阴角"
 ]
 ]
 },
@@ -48303,21 +48303,21 @@
 "terms": [
 [
 "陰キャ",
-"i人"
+"阴角"
 ]
 ],
 "plain": "内気で目立たない人でも楽しめる趣味ある？",
 "terms_i": [
 [
 "陰キャ",
-"i人"
+"阴角"
 ]
 ],
 "plain_i": "内気で目立たない人でも楽しめる趣味ある？",
 "merged": [
 [
 "陰キャ",
-"i人"
+"阴角"
 ]
 ]
 },
@@ -48328,21 +48328,21 @@
 "terms": [
 [
 "陰キャ",
-"i人"
+"阴角"
 ]
 ],
 "plain": "内気で目立たない人あるあるだね。",
 "terms_i": [
 [
 "陰キャ",
-"i人"
+"阴角"
 ]
 ],
 "plain_i": "内気で目立たない人あるあるだね。",
 "merged": [
 [
 "陰キャ",
-"i人"
+"阴角"
 ]
 ]
 },
@@ -48612,31 +48612,6 @@
 ]
 },
 {
-"text": "二人の関係が尊すぎる。",
-"src": "ja",
-"tgt": "zh",
-"terms": [
-[
-"尊すぎ",
-"太美好了"
-]
-],
-"plain": "二人の関係がすばらしすぎて胸がいっぱいる。",
-"terms_i": [
-[
-"尊すぎ",
-"太美好了"
-]
-],
-"plain_i": "二人の関係がすばらしすぎて胸がいっぱいる。",
-"merged": [
-[
-"尊すぎ",
-"太美好了"
-]
-]
-},
-{
 "text": "この笑顔、尊みしかない。",
 "src": "ja",
 "tgt": "zh",
@@ -48662,27 +48637,52 @@
 ]
 },
 {
+"text": "二人の関係が尊すぎる。",
+"src": "ja",
+"tgt": "zh",
+"terms": [
+[
+"尊すぎ",
+"太尊了"
+]
+],
+"plain": "二人の関係がすばらしすぎて胸がいっぱいる。",
+"terms_i": [
+[
+"尊すぎ",
+"太尊了"
+]
+],
+"plain_i": "二人の関係がすばらしすぎて胸がいっぱいる。",
+"merged": [
+[
+"尊すぎ",
+"太尊了"
+]
+]
+},
+{
 "text": "今日の配信てぇてぇだった。",
 "src": "ja",
 "tgt": "zh",
 "terms": [
 [
 "てぇてぇ",
-"太美好了"
+"好尊"
 ]
 ],
 "plain": "今日の配信すばらしすぎて胸がいっぱいだった。",
 "terms_i": [
 [
 "てぇてぇ",
-"太美好了"
+"好尊"
 ]
 ],
 "plain_i": "今日の配信すばらしすぎて胸がいっぱいだった。",
 "merged": [
 [
 "てぇてぇ",
-"太美好了"
+"好尊"
 ]
 ]
 },
@@ -49320,21 +49320,21 @@
 "terms": [
 [
 "インスタライブ",
-"直播"
+"Instagram直播"
 ]
 ],
 "plain": "インターネットの生中継でメイク教えてた。",
 "terms_i": [
 [
 "インスタライブ",
-"直播"
+"Instagram直播"
 ]
 ],
 "plain_i": "インターネットの生中継でメイク教えてた。",
 "merged": [
 [
 "インスタライブ",
-"直播"
+"Instagram直播"
 ]
 ]
 },
@@ -50134,21 +50134,21 @@
 "terms": [
 [
 "未読スルー",
-"已读不回"
+"不点开不回"
 ]
 ],
 "plain": "三日も読んだのに返事をしないなんだけど。",
 "terms_i": [
 [
 "未読スルー",
-"已读不回"
+"不点开不回"
 ]
 ],
 "plain_i": "三日も読んだのに返事をしないなんだけど。",
 "merged": [
 [
 "未読スルー",
-"已读不回"
+"不点开不回"
 ]
 ]
 },
@@ -51739,31 +51739,6 @@
 ]
 },
 {
-"text": "無課金でもけっこう遊べるよ。",
-"src": "ja",
-"tgt": "zh",
-"terms": [
-[
-"無課金",
-"氪金"
-]
-],
-"plain": "ゲームなどにお金を払うことでもけっこう遊べるよ。",
-"terms_i": [
-[
-"無課金",
-"氪金"
-]
-],
-"plain_i": "ゲームなどにお金を払うことでもけっこう遊べるよ。",
-"merged": [
-[
-"無課金",
-"氪金"
-]
-]
-},
-{
 "text": "課金しすぎて金欠。",
 "src": "ja",
 "tgt": "zh",
@@ -51785,6 +51760,31 @@
 [
 "課金",
 "氪金"
+]
+]
+},
+{
+"text": "無課金でもけっこう遊べるよ。",
+"src": "ja",
+"tgt": "zh",
+"terms": [
+[
+"無課金",
+"零氪"
+]
+],
+"plain": "ゲームなどにお金を払うことでもけっこう遊べるよ。",
+"terms_i": [
+[
+"無課金",
+"零氪"
+]
+],
+"plain_i": "ゲームなどにお金を払うことでもけっこう遊べるよ。",
+"merged": [
+[
+"無課金",
+"零氪"
 ]
 ]
 },
@@ -53130,21 +53130,21 @@
 "terms": [
 [
 "エグく",
-"太离谱了"
+"太猛了"
 ]
 ],
 "plain": "この行列すごすぎるない？",
 "terms_i": [
 [
 "エグく",
-"太离谱了"
+"太猛了"
 ]
 ],
 "plain_i": "この行列すごすぎるない？",
 "merged": [
 [
 "エグく",
-"太离谱了"
+"太猛了"
 ]
 ]
 },
@@ -53155,21 +53155,21 @@
 "terms": [
 [
 "エグい",
-"太离谱了"
+"太猛了"
 ]
 ],
 "plain": "あの人のダンス、すごすぎるくらい上手い。",
 "terms_i": [
 [
 "エグい",
-"太离谱了"
+"太猛了"
 ]
 ],
 "plain_i": "あの人のダンス、すごすぎるくらい上手い。",
 "merged": [
 [
 "エグい",
-"太离谱了"
+"太猛了"
 ]
 ]
 },
@@ -53180,21 +53180,21 @@
 "terms": [
 [
 "えぐい",
-"太离谱了"
+"太猛了"
 ]
 ],
 "plain": "今月の電気代すごすぎる。",
 "terms_i": [
 [
 "えぐい",
-"太离谱了"
+"太猛了"
 ]
 ],
 "plain_i": "今月の電気代すごすぎる。",
 "merged": [
 [
 "えぐい",
-"太离谱了"
+"太猛了"
 ]
 ]
 },
@@ -65367,7 +65367,7 @@
 "terms": [
 [
 "vibes",
-"氛围感"
+"感觉"
 ]
 ],
 "plain": "She's tall and bossy, total dommy mommy feeling, atmosphere.",
@@ -65378,14 +65378,14 @@
 ],
 [
 "vibes",
-"氛围感"
+"感觉"
 ]
 ],
 "plain_i": "She's tall and bossy, total dominant attractive older woman feeling, atmosphere.",
 "merged": [
 [
 "vibes",
-"氛围感"
+"感觉"
 ]
 ]
 },
@@ -69432,7 +69432,7 @@
 "merged": [
 [
 "คลิปเสียว",
-"性爱视频"
+"黄色视频"
 ]
 ]
 },
@@ -95006,21 +95006,21 @@
 "terms": [
 [
 "sigma grindset",
-"孤狼型男人"
+"西格玛式奋斗心态"
 ]
 ],
 "plain": "Waking up at 4 a.m. is part of his a lone-wolf, self-reliant guy.",
 "terms_i": [
 [
 "sigma grindset",
-"孤狼型男人"
+"西格玛式奋斗心态"
 ]
 ],
 "plain_i": "Waking up at 4 a.m. is part of his a lone-wolf, self-reliant guy.",
 "merged": [
 [
 "sigma grindset",
-"孤狼型男人"
+"西格玛式奋斗心态"
 ]
 ]
 },
@@ -95031,21 +95031,21 @@
 "terms": [
 [
 "sigma grindset",
-"孤狼型男人"
+"西格玛式奋斗心态"
 ]
 ],
 "plain": "Eating lunch alone isn't a a lone-wolf, self-reliant guy, bro, it's just lonely.",
 "terms_i": [
 [
 "sigma grindset",
-"孤狼型男人"
+"西格玛式奋斗心态"
 ]
 ],
 "plain_i": "Eating lunch alone isn't a a lone-wolf, self-reliant guy, bro, it's just lonely.",
 "merged": [
 [
 "sigma grindset",
-"孤狼型男人"
+"西格玛式奋斗心态"
 ]
 ]
 },
@@ -95070,31 +95070,6 @@
 "merged": [
 [
 "skibidi",
-"斯基比迪"
-]
-]
-},
-{
-"text": "Have you seen that Skibidi Toilet video?",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"skibidi toilet",
-"斯基比迪"
-]
-],
-"plain": "Have you seen that a nonsense meme word kids say video?",
-"terms_i": [
-[
-"skibidi toilet",
-"斯基比迪"
-]
-],
-"plain_i": "Have you seen that a nonsense meme word kids say video?",
-"merged": [
-[
-"skibidi toilet",
 "斯基比迪"
 ]
 ]
@@ -95125,52 +95100,52 @@
 ]
 },
 {
+"text": "Have you seen that Skibidi Toilet video?",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"skibidi toilet",
+"斯基比迪马桶人"
+]
+],
+"plain": "Have you seen that a nonsense meme word kids say video?",
+"terms_i": [
+[
+"skibidi toilet",
+"斯基比迪马桶人"
+]
+],
+"plain_i": "Have you seen that a nonsense meme word kids say video?",
+"merged": [
+[
+"skibidi toilet",
+"斯基比迪马桶人"
+]
+]
+},
+{
 "text": "Tripping on stage? That's minus aura, bro.",
 "src": "en",
 "tgt": "zh",
 "terms": [
 [
 "minus aura",
-"气场值"
+"气场扣分"
 ]
 ],
 "plain": "Tripping on stage? That's coolness points, bro.",
 "terms_i": [
 [
 "minus aura",
-"气场值"
+"气场扣分"
 ]
 ],
 "plain_i": "Tripping on stage? That's coolness points, bro.",
 "merged": [
 [
 "minus aura",
-"气场值"
-]
-]
-},
-{
-"text": "He's just standing there aura farming with his sunglasses on.",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"aura farming",
-"气场值"
-]
-],
-"plain": "He's just standing there coolness points with his sunglasses on.",
-"terms_i": [
-[
-"aura farming",
-"气场值"
-]
-],
-"plain_i": "He's just standing there coolness points with his sunglasses on.",
-"merged": [
-[
-"aura farming",
-"气场值"
+"气场扣分"
 ]
 ]
 },
@@ -95181,21 +95156,46 @@
 "terms": [
 [
 "lost aura",
-"气场值"
+"掉气场"
 ]
 ],
 "plain": "You coolness points when you yelled at the waiter.",
 "terms_i": [
 [
 "lost aura",
-"气场值"
+"掉气场"
 ]
 ],
 "plain_i": "You coolness points when you yelled at the waiter.",
 "merged": [
 [
 "lost aura",
-"气场值"
+"掉气场"
+]
+]
+},
+{
+"text": "He's just standing there aura farming with his sunglasses on.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"aura farming",
+"刷气场"
+]
+],
+"plain": "He's just standing there coolness points with his sunglasses on.",
+"terms_i": [
+[
+"aura farming",
+"刷气场"
+]
+],
+"plain_i": "He's just standing there coolness points with his sunglasses on.",
+"merged": [
+[
+"aura farming",
+"刷气场"
 ]
 ]
 },
@@ -96669,21 +96669,21 @@
 "terms": [
 [
 "unalive",
-"弄死"
+"噶了"
 ]
 ],
 "plain": "People say die (soft online word) on TikTok so the video doesn't get taken down.",
 "terms_i": [
 [
 "unalive",
-"弄死"
+"噶了"
 ]
 ],
 "plain_i": "People say die (soft online word) on TikTok so the video doesn't get taken down.",
 "merged": [
 [
 "unalive",
-"弄死"
+"噶了"
 ]
 ]
 },
@@ -96694,21 +96694,21 @@
 "terms": [
 [
 "unalived",
-"弄死"
+"被噶了"
 ]
 ],
 "plain": "The character gets die (soft online word) in episode three.",
 "terms_i": [
 [
 "unalived",
-"弄死"
+"被噶了"
 ]
 ],
 "plain_i": "The character gets die (soft online word) in episode three.",
 "merged": [
 [
 "unalived",
-"弄死"
+"被噶了"
 ]
 ]
 },
@@ -96719,21 +96719,21 @@
 "terms": [
 [
 "unalive",
-"弄死"
+"噶了"
 ]
 ],
 "plain": "Why does everyone say die (soft online word) instead of just \"die\"?",
 "terms_i": [
 [
 "unalive",
-"弄死"
+"噶了"
 ]
 ],
 "plain_i": "Why does everyone say die (soft online word) instead of just \"die\"?",
 "merged": [
 [
 "unalive",
-"弄死"
+"噶了"
 ]
 ]
 },
@@ -97198,31 +97198,6 @@
 ]
 },
 {
-"text": "Her performance last night? Ate and left no crumbs.",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"ate and left no crumbs",
-"表现完美"
-]
-],
-"plain": "Her performance last night? did it perfectly.",
-"terms_i": [
-[
-"ate and left no crumbs",
-"表现完美"
-]
-],
-"plain_i": "Her performance last night? did it perfectly.",
-"merged": [
-[
-"ate and left no crumbs",
-"表现完美"
-]
-]
-},
-{
 "text": "You ate that presentation and left no crumbs, seriously.",
 "src": "en",
 "tgt": "zh",
@@ -97269,6 +97244,31 @@
 [
 "left no crumbs",
 "表现完美"
+]
+]
+},
+{
+"text": "Her performance last night? Ate and left no crumbs.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"ate and left no crumbs",
+"完美拿捏"
+]
+],
+"plain": "Her performance last night? did it perfectly.",
+"terms_i": [
+[
+"ate and left no crumbs",
+"完美拿捏"
+]
+],
+"plain_i": "Her performance last night? did it perfectly.",
+"merged": [
+[
+"ate and left no crumbs",
+"完美拿捏"
 ]
 ]
 },
@@ -97748,31 +97748,6 @@
 ]
 },
 {
-"text": "Okay, huge lore drop: my mom used to be in a band.",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"lore drop",
-"背后的故事"
-]
-],
-"plain": "Okay, huge the backstory: my mom used to be in a band.",
-"terms_i": [
-[
-"lore drop",
-"背后的故事"
-]
-],
-"plain_i": "Okay, huge the backstory: my mom used to be in a band.",
-"merged": [
-[
-"lore drop",
-"背后的故事"
-]
-]
-},
-{
 "text": "I need the lore behind that tattoo.",
 "src": "en",
 "tgt": "zh",
@@ -97794,6 +97769,31 @@
 [
 "the lore behind",
 "背后的故事"
+]
+]
+},
+{
+"text": "Okay, huge lore drop: my mom used to be in a band.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"lore drop",
+"设定曝光"
+]
+],
+"plain": "Okay, huge the backstory: my mom used to be in a band.",
+"terms_i": [
+[
+"lore drop",
+"设定曝光"
+]
+],
+"plain_i": "Okay, huge the backstory: my mom used to be in a band.",
+"merged": [
+[
+"lore drop",
+"设定曝光"
 ]
 ]
 },
@@ -97929,21 +97929,21 @@
 "terms": [
 [
 "go off king",
-"姐妹冲啊"
+"兄弟冲啊"
 ]
 ],
 "plain": "He started ranting about taxes and we were like, cheering someone on (sometimes sarcastic).",
 "terms_i": [
 [
 "go off king",
-"姐妹冲啊"
+"兄弟冲啊"
 ]
 ],
 "plain_i": "He started ranting about taxes and we were like, cheering someone on (sometimes sarcastic).",
 "merged": [
 [
 "go off king",
-"姐妹冲啊"
+"兄弟冲啊"
 ]
 ]
 },
@@ -99065,56 +99065,6 @@
 "merged": []
 },
 {
-"text": "I think I have an anxious attachment style.",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"anxious attachment",
-"依恋类型"
-]
-],
-"plain": "I think I have an how someone bonds in relationships style.",
-"terms_i": [
-[
-"anxious attachment",
-"依恋类型"
-]
-],
-"plain_i": "I think I have an how someone bonds in relationships style.",
-"merged": [
-[
-"anxious attachment",
-"依恋类型"
-]
-]
-},
-{
-"text": "He's got avoidant attachment, he disappears when things get serious.",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"avoidant attachment",
-"依恋类型"
-]
-],
-"plain": "He's got how someone bonds in relationships, he disappears when things get serious.",
-"terms_i": [
-[
-"avoidant attachment",
-"依恋类型"
-]
-],
-"plain_i": "He's got how someone bonds in relationships, he disappears when things get serious.",
-"merged": [
-[
-"avoidant attachment",
-"依恋类型"
-]
-]
-},
-{
 "text": "Knowing your attachment style really helps in dating.",
 "src": "en",
 "tgt": "zh",
@@ -99140,27 +99090,77 @@
 ]
 },
 {
+"text": "He's got avoidant attachment, he disappears when things get serious.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"avoidant attachment",
+"回避型依恋"
+]
+],
+"plain": "He's got how someone bonds in relationships, he disappears when things get serious.",
+"terms_i": [
+[
+"avoidant attachment",
+"回避型依恋"
+]
+],
+"plain_i": "He's got how someone bonds in relationships, he disappears when things get serious.",
+"merged": [
+[
+"avoidant attachment",
+"回避型依恋"
+]
+]
+},
+{
+"text": "I think I have an anxious attachment style.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"anxious attachment",
+"焦虑型依恋"
+]
+],
+"plain": "I think I have an how someone bonds in relationships style.",
+"terms_i": [
+[
+"anxious attachment",
+"焦虑型依恋"
+]
+],
+"plain_i": "I think I have an how someone bonds in relationships style.",
+"merged": [
+[
+"anxious attachment",
+"焦虑型依恋"
+]
+]
+},
+{
 "text": "My mom said my cooking tastes like hospital food. Emotional damage.",
 "src": "en",
 "tgt": "zh",
 "terms": [
 [
 "emotional damage",
-"暴击伤害"
+"精神暴击"
 ]
 ],
 "plain": "My mom said my cooking tastes like hospital food. that really hurt my feelings.",
 "terms_i": [
 [
 "emotional damage",
-"暴击伤害"
+"精神暴击"
 ]
 ],
 "plain_i": "My mom said my cooking tastes like hospital food. that really hurt my feelings.",
 "merged": [
 [
 "emotional damage",
-"暴击伤害"
+"精神暴击"
 ]
 ]
 },
@@ -99171,21 +99171,21 @@
 "terms": [
 [
 "emotional damage",
-"暴击伤害"
+"精神暴击"
 ]
 ],
 "plain": "You forgot my birthday? that really hurt my feelings!",
 "terms_i": [
 [
 "emotional damage",
-"暴击伤害"
+"精神暴击"
 ]
 ],
 "plain_i": "You forgot my birthday? that really hurt my feelings!",
 "merged": [
 [
 "emotional damage",
-"暴击伤害"
+"精神暴击"
 ]
 ]
 },
@@ -99196,21 +99196,21 @@
 "terms": [
 [
 "emotional damage",
-"暴击伤害"
+"精神暴击"
 ]
 ],
 "plain": "Getting rejected by email is a whole new level of that really hurt my feelings.",
 "terms_i": [
 [
 "emotional damage",
-"暴击伤害"
+"精神暴击"
 ]
 ],
 "plain_i": "Getting rejected by email is a whole new level of that really hurt my feelings.",
 "merged": [
 [
 "emotional damage",
-"暴击伤害"
+"精神暴击"
 ]
 ]
 },
@@ -99518,21 +99518,21 @@
 "terms": [
 [
 "dry texting",
-"聊天很干的人"
+"敷衍式聊天"
 ]
 ],
 "plain": "Sorry for someone who replies with short boring texts, I was at work.",
 "terms_i": [
 [
 "dry texting",
-"聊天很干的人"
+"敷衍式聊天"
 ]
 ],
 "plain_i": "Sorry for someone who replies with short boring texts, I was at work.",
 "merged": [
 [
 "dry texting",
-"聊天很干的人"
+"敷衍式聊天"
 ]
 ]
 },
@@ -100121,31 +100121,6 @@
 ]
 },
 {
-"text": "Did you see what Mike said in the gc?",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"in the gc",
-"群聊"
-]
-],
-"plain": "Did you see what Mike said group messaging thread?",
-"terms_i": [
-[
-"in the gc",
-"群聊"
-]
-],
-"plain_i": "Did you see what Mike said group messaging thread?",
-"merged": [
-[
-"in the gc",
-"群聊"
-]
-]
-},
-{
 "text": "The group chat has been dead since the trip.",
 "src": "en",
 "tgt": "zh",
@@ -100179,6 +100154,31 @@
 "terms_i": [],
 "plain_i": "Run the contract by the GC before we sign.",
 "merged": []
+},
+{
+"text": "Did you see what Mike said in the gc?",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"in the gc",
+"在群里"
+]
+],
+"plain": "Did you see what Mike said group messaging thread?",
+"terms_i": [
+[
+"in the gc",
+"在群里"
+]
+],
+"plain_i": "Did you see what Mike said group messaging thread?",
+"merged": [
+[
+"in the gc",
+"在群里"
+]
+]
 },
 {
 "text": "\"Ugh, my new car is too fast.\" That's a humblebrag.",
@@ -101163,52 +101163,52 @@
 ]
 },
 {
-"text": "This iced coffee is my emotional support drink today.",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"emotional support drink",
-"情绪安慰物"
-]
-],
-"plain": "This iced coffee is my something that comforts you today.",
-"terms_i": [
-[
-"emotional support drink",
-"情绪安慰物"
-]
-],
-"plain_i": "This iced coffee is my something that comforts you today.",
-"merged": [
-[
-"emotional support drink",
-"情绪安慰物"
-]
-]
-},
-{
 "text": "She never leaves home without her emotional support water bottle.",
 "src": "en",
 "tgt": "zh",
 "terms": [
 [
 "emotional support water bottle",
-"情绪安慰物"
+"情绪支持水杯"
 ]
 ],
 "plain": "She never leaves home without her something that comforts you.",
 "terms_i": [
 [
 "emotional support water bottle",
-"情绪安慰物"
+"情绪支持水杯"
 ]
 ],
 "plain_i": "She never leaves home without her something that comforts you.",
 "merged": [
 [
 "emotional support water bottle",
-"情绪安慰物"
+"情绪支持水杯"
+]
+]
+},
+{
+"text": "This iced coffee is my emotional support drink today.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"emotional support drink",
+"续命饮料"
+]
+],
+"plain": "This iced coffee is my something that comforts you today.",
+"terms_i": [
+[
+"emotional support drink",
+"续命饮料"
+]
+],
+"plain_i": "This iced coffee is my something that comforts you today.",
+"merged": [
+[
+"emotional support drink",
+"续命饮料"
 ]
 ]
 },
@@ -101219,21 +101219,21 @@
 "terms": [
 [
 "emotional support animal",
-"情绪安慰物"
+"情感支持动物"
 ]
 ],
 "plain": "Is your dog an something that comforts you?",
 "terms_i": [
 [
 "emotional support animal",
-"情绪安慰物"
+"情感支持动物"
 ]
 ],
 "plain_i": "Is your dog an something that comforts you?",
 "merged": [
 [
 "emotional support animal",
-"情绪安慰物"
+"情感支持动物"
 ]
 ]
 },
@@ -102732,52 +102732,52 @@
 ]
 },
 {
-"text": "It's brat summer, we're going out every weekend.",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"brat summer",
-"叛逆小辣妹夏天"
-]
-],
-"plain": "It's a messy, fun, rebellious party vibe, we're going out every weekend.",
-"terms_i": [
-[
-"brat summer",
-"叛逆小辣妹夏天"
-]
-],
-"plain_i": "It's a messy, fun, rebellious party vibe, we're going out every weekend.",
-"merged": [
-[
-"brat summer",
-"叛逆小辣妹夏天"
-]
-]
-},
-{
 "text": "That lime green outfit is so brat.",
 "src": "en",
 "tgt": "zh",
 "terms": [
 [
 "so brat",
-"叛逆小辣妹夏天"
+"很brat"
 ]
 ],
 "plain": "That lime green outfit is a messy, fun, rebellious party vibe.",
 "terms_i": [
 [
 "so brat",
-"叛逆小辣妹夏天"
+"很brat"
 ]
 ],
 "plain_i": "That lime green outfit is a messy, fun, rebellious party vibe.",
 "merged": [
 [
 "so brat",
-"叛逆小辣妹夏天"
+"很brat"
+]
+]
+},
+{
+"text": "It's brat summer, we're going out every weekend.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"brat summer",
+"Brat之夏"
+]
+],
+"plain": "It's a messy, fun, rebellious party vibe, we're going out every weekend.",
+"terms_i": [
+[
+"brat summer",
+"Brat之夏"
+]
+],
+"plain_i": "It's a messy, fun, rebellious party vibe, we're going out every weekend.",
+"merged": [
+[
+"brat summer",
+"Brat之夏"
 ]
 ]
 },
@@ -102788,21 +102788,21 @@
 "terms": [
 [
 "brat summer",
-"叛逆小辣妹夏天"
+"Brat之夏"
 ]
 ],
 "plain": "a messy, fun, rebellious party vibe is over, now it's cozy season.",
 "terms_i": [
 [
 "brat summer",
-"叛逆小辣妹夏天"
+"Brat之夏"
 ]
 ],
 "plain_i": "a messy, fun, rebellious party vibe is over, now it's cozy season.",
 "merged": [
 [
 "brat summer",
-"叛逆小辣妹夏天"
+"Brat之夏"
 ]
 ]
 },
@@ -103442,52 +103442,52 @@
 ]
 },
 {
-"text": "The algorithm hates me, my views dropped to nothing.",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"the algorithm hates me",
-"为了算法推荐"
-]
-],
-"plain": "to get recommended by the platform, my views dropped to nothing.",
-"terms_i": [
-[
-"the algorithm hates me",
-"为了算法推荐"
-]
-],
-"plain_i": "to get recommended by the platform, my views dropped to nothing.",
-"merged": [
-[
-"the algorithm hates me",
-"为了算法推荐"
-]
-]
-},
-{
 "text": "The algorithm loves cat videos, obviously.",
 "src": "en",
 "tgt": "zh",
 "terms": [
 [
 "the algorithm loves",
-"为了算法推荐"
+"算法偏爱"
 ]
 ],
 "plain": "to get recommended by the platform cat videos, obviously.",
 "terms_i": [
 [
 "the algorithm loves",
-"为了算法推荐"
+"算法偏爱"
 ]
 ],
 "plain_i": "to get recommended by the platform cat videos, obviously.",
 "merged": [
 [
 "the algorithm loves",
-"为了算法推荐"
+"算法偏爱"
+]
+]
+},
+{
+"text": "The algorithm hates me, my views dropped to nothing.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"the algorithm hates me",
+"算法不待见我"
+]
+],
+"plain": "to get recommended by the platform, my views dropped to nothing.",
+"terms_i": [
+[
+"the algorithm hates me",
+"算法不待见我"
+]
+],
+"plain_i": "to get recommended by the platform, my views dropped to nothing.",
+"merged": [
+[
+"the algorithm hates me",
+"算法不待见我"
 ]
 ]
 },
@@ -103658,46 +103658,21 @@
 "terms": [
 [
 "comfort show",
-"下饭剧"
+"治愈剧"
 ]
 ],
 "plain": "The Office is my a show you rewatch to feel good, I've seen it ten times.",
 "terms_i": [
 [
 "comfort show",
-"下饭剧"
+"治愈剧"
 ]
 ],
 "plain_i": "The Office is my a show you rewatch to feel good, I've seen it ten times.",
 "merged": [
 [
 "comfort show",
-"下饭剧"
-]
-]
-},
-{
-"text": "When I'm sad I put on a comfort movie.",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"comfort movie",
-"下饭剧"
-]
-],
-"plain": "When I'm sad I put on a a show you rewatch to feel good.",
-"terms_i": [
-[
-"comfort movie",
-"下饭剧"
-]
-],
-"plain_i": "When I'm sad I put on a a show you rewatch to feel good.",
-"merged": [
-[
-"comfort movie",
-"下饭剧"
+"治愈剧"
 ]
 ]
 },
@@ -103708,21 +103683,46 @@
 "terms": [
 [
 "comfort show",
-"下饭剧"
+"治愈剧"
 ]
 ],
 "plain": "What's your a show you rewatch to feel good?",
 "terms_i": [
 [
 "comfort show",
-"下饭剧"
+"治愈剧"
 ]
 ],
 "plain_i": "What's your a show you rewatch to feel good?",
 "merged": [
 [
 "comfort show",
-"下饭剧"
+"治愈剧"
+]
+]
+},
+{
+"text": "When I'm sad I put on a comfort movie.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"comfort movie",
+"治愈片"
+]
+],
+"plain": "When I'm sad I put on a a show you rewatch to feel good.",
+"terms_i": [
+[
+"comfort movie",
+"治愈片"
+]
+],
+"plain_i": "When I'm sad I put on a a show you rewatch to feel good.",
+"merged": [
+[
+"comfort movie",
+"治愈片"
 ]
 ]
 },
@@ -104097,7 +104097,7 @@
 ],
 [
 "on slack",
-"在Slack上找我"
+"在Slack上"
 ]
 ],
 "plain": "send me a quick message the link message me on Slack.",
@@ -104108,7 +104108,7 @@
 ],
 [
 "on slack",
-"在Slack上找我"
+"在Slack上"
 ]
 ],
 "plain_i": "send me a quick message the link message me on Slack.",
@@ -104119,7 +104119,7 @@
 ],
 [
 "on slack",
-"在Slack上找我"
+"在Slack上"
 ]
 ]
 },
@@ -104465,21 +104465,21 @@
 "terms": [
 [
 "slacked me",
-"在Slack上找我"
+"在Slack上找了我"
 ]
 ],
 "plain": "She message me on Slack the file a minute ago.",
 "terms_i": [
 [
 "slacked me",
-"在Slack上找我"
+"在Slack上找了我"
 ]
 ],
 "plain_i": "She message me on Slack the file a minute ago.",
 "merged": [
 [
 "slacked me",
-"在Slack上找我"
+"在Slack上找了我"
 ]
 ]
 },
@@ -104490,21 +104490,21 @@
 "terms": [
 [
 "on slack",
-"在Slack上找我"
+"在Slack上"
 ]
 ],
 "plain": "Let's talk message me on Slack instead of email.",
 "terms_i": [
 [
 "on slack",
-"在Slack上找我"
+"在Slack上"
 ]
 ],
 "plain_i": "Let's talk message me on Slack instead of email.",
 "merged": [
 [
 "on slack",
-"在Slack上找我"
+"在Slack上"
 ]
 ]
 },
@@ -105812,21 +105812,21 @@
 "terms": [
 [
 "stonks",
-"股票"
+"赚麻了"
 ]
 ],
 "plain": "Bought one share and it went up two cents. stocks (joking).",
 "terms_i": [
 [
 "stonks",
-"股票"
+"赚麻了"
 ]
 ],
 "plain_i": "Bought one share and it went up two cents. stocks (joking).",
 "merged": [
 [
 "stonks",
-"股票"
+"赚麻了"
 ]
 ]
 },
@@ -105837,21 +105837,21 @@
 "terms": [
 [
 "stonks",
-"股票"
+"赚麻了"
 ]
 ],
 "plain": "My stocks (joking) are all red today.",
 "terms_i": [
 [
 "stonks",
-"股票"
+"赚麻了"
 ]
 ],
 "plain_i": "My stocks (joking) are all red today.",
 "merged": [
 [
 "stonks",
-"股票"
+"赚麻了"
 ]
 ]
 },
@@ -105862,21 +105862,21 @@
 "terms": [
 [
 "stonks",
-"股票"
+"赚麻了"
 ]
 ],
 "plain": "He thinks he's a genius because his stocks (joking) went up.",
 "terms_i": [
 [
 "stonks",
-"股票"
+"赚麻了"
 ]
 ],
 "plain_i": "He thinks he's a genius because his stocks (joking) went up.",
 "merged": [
 [
 "stonks",
-"股票"
+"赚麻了"
 ]
 ]
 },
@@ -106116,7 +106116,7 @@
 ],
 [
 "meme coin",
-"土狗币"
+"迷因币"
 ]
 ],
 "plain": "I creators of a crypto project took the money and vanished on a joke cryptocurrency last month.",
@@ -106127,7 +106127,7 @@
 ],
 [
 "meme coin",
-"土狗币"
+"迷因币"
 ]
 ],
 "plain_i": "I creators of a crypto project took the money and vanished on a joke cryptocurrency last month.",
@@ -106138,7 +106138,7 @@
 ],
 [
 "meme coin",
-"土狗币"
+"迷因币"
 ]
 ]
 },
@@ -106348,56 +106348,6 @@
 ]
 },
 {
-"text": "He lost his savings on a meme coin.",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"meme coin",
-"土狗币"
-]
-],
-"plain": "He lost his savings on a joke cryptocurrency.",
-"terms_i": [
-[
-"meme coin",
-"土狗币"
-]
-],
-"plain_i": "He lost his savings on a joke cryptocurrency.",
-"merged": [
-[
-"meme coin",
-"土狗币"
-]
-]
-},
-{
-"text": "Every celebrity has a memecoin now.",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"memecoin",
-"土狗币"
-]
-],
-"plain": "Every celebrity has a joke cryptocurrency now.",
-"terms_i": [
-[
-"memecoin",
-"土狗币"
-]
-],
-"plain_i": "Every celebrity has a joke cryptocurrency now.",
-"merged": [
-[
-"memecoin",
-"土狗币"
-]
-]
-},
-{
 "text": "Don't put real money into shitcoins.",
 "src": "en",
 "tgt": "zh",
@@ -106419,6 +106369,56 @@
 [
 "shitcoins",
 "土狗币"
+]
+]
+},
+{
+"text": "He lost his savings on a meme coin.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"meme coin",
+"迷因币"
+]
+],
+"plain": "He lost his savings on a joke cryptocurrency.",
+"terms_i": [
+[
+"meme coin",
+"迷因币"
+]
+],
+"plain_i": "He lost his savings on a joke cryptocurrency.",
+"merged": [
+[
+"meme coin",
+"迷因币"
+]
+]
+},
+{
+"text": "Every celebrity has a memecoin now.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"memecoin",
+"迷因币"
+]
+],
+"plain": "Every celebrity has a joke cryptocurrency now.",
+"terms_i": [
+[
+"memecoin",
+"迷因币"
+]
+],
+"plain_i": "Every celebrity has a joke cryptocurrency now.",
+"merged": [
+[
+"memecoin",
+"迷因币"
 ]
 ]
 },
@@ -106554,21 +106554,21 @@
 "terms": [
 [
 "prompt engineer",
-"提示词工程"
+"提示词工程师"
 ]
 ],
 "plain": "Is writing good instructions for AI even a real job?",
 "terms_i": [
 [
 "prompt engineer",
-"提示词工程"
+"提示词工程师"
 ]
 ],
 "plain_i": "Is writing good instructions for AI even a real job?",
 "merged": [
 [
 "prompt engineer",
-"提示词工程"
+"提示词工程师"
 ]
 ]
 },
@@ -106988,46 +106988,21 @@
 "terms": [
 [
 "tsa precheck",
-"美国快速安检通关"
+"TSA预检"
 ]
 ],
 "plain": "With fast airport security program I don't have to take off my shoes.",
 "terms_i": [
 [
 "tsa precheck",
-"美国快速安检通关"
+"TSA预检"
 ]
 ],
 "plain_i": "With fast airport security program I don't have to take off my shoes.",
 "merged": [
 [
 "tsa precheck",
-"美国快速安检通关"
-]
-]
-},
-{
-"text": "Did you sign up for Global Entry yet?",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"global entry",
-"美国快速安检通关"
-]
-],
-"plain": "Did you sign up for fast airport security program yet?",
-"terms_i": [
-[
-"global entry",
-"美国快速安检通关"
-]
-],
-"plain_i": "Did you sign up for fast airport security program yet?",
-"merged": [
-[
-"global entry",
-"美国快速安检通关"
+"TSA预检"
 ]
 ]
 },
@@ -107038,21 +107013,46 @@
 "terms": [
 [
 "precheck",
-"美国快速安检通关"
+"TSA预检"
 ]
 ],
 "plain": "The fast airport security program line was empty this morning.",
 "terms_i": [
 [
 "precheck",
-"美国快速安检通关"
+"TSA预检"
 ]
 ],
 "plain_i": "The fast airport security program line was empty this morning.",
 "merged": [
 [
 "precheck",
-"美国快速安检通关"
+"TSA预检"
+]
+]
+},
+{
+"text": "Did you sign up for Global Entry yet?",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"global entry",
+"全球入境计划"
+]
+],
+"plain": "Did you sign up for fast airport security program yet?",
+"terms_i": [
+[
+"global entry",
+"全球入境计划"
+]
+],
+"plain_i": "Did you sign up for fast airport security program yet?",
+"merged": [
+[
+"global entry",
+"全球入境计划"
 ]
 ]
 },
@@ -107388,21 +107388,21 @@
 "terms": [
 [
 "travel hacks",
-"生活小妙招"
+"旅行小妙招"
 ]
 ],
 "plain": "Got any a clever tip for long flights?",
 "terms_i": [
 [
 "travel hacks",
-"生活小妙招"
+"旅行小妙招"
 ]
 ],
 "plain_i": "Got any a clever tip for long flights?",
 "merged": [
 [
 "travel hacks",
-"生活小妙招"
+"旅行小妙招"
 ]
 ]
 },
@@ -107413,21 +107413,21 @@
 "terms": [
 [
 "best hack for",
-"生活小妙招"
+"最佳妙招"
 ]
 ],
 "plain": "That's the a clever tip peeling garlic.",
 "terms_i": [
 [
 "best hack for",
-"生活小妙招"
+"最佳妙招"
 ]
 ],
 "plain_i": "That's the a clever tip peeling garlic.",
 "merged": [
 [
 "best hack for",
-"生活小妙招"
+"最佳妙招"
 ]
 ]
 },
@@ -107488,21 +107488,21 @@
 "terms": [
 [
 "gym girl",
-"健身狂"
+"健身女孩"
 ]
 ],
 "plain": "I'm not a someone who lives at the gym, I prefer yoga.",
 "terms_i": [
 [
 "gym girl",
-"健身狂"
+"健身女孩"
 ]
 ],
 "plain_i": "I'm not a someone who lives at the gym, I prefer yoga.",
 "merged": [
 [
 "gym girl",
-"健身狂"
+"健身女孩"
 ]
 ]
 },
@@ -107532,52 +107532,52 @@
 ]
 },
 {
-"text": "Never skip leg day, bro.",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"skip leg day",
-"练腿日"
-]
-],
-"plain": "Never the day you train legs, bro.",
-"terms_i": [
-[
-"skip leg day",
-"练腿日"
-]
-],
-"plain_i": "Never the day you train legs, bro.",
-"merged": [
-[
-"skip leg day",
-"练腿日"
-]
-]
-},
-{
 "text": "He clearly skipped leg day for years.",
 "src": "en",
 "tgt": "zh",
 "terms": [
 [
 "skipped leg day",
-"练腿日"
+"没练腿"
 ]
 ],
 "plain": "He clearly the day you train legs for years.",
 "terms_i": [
 [
 "skipped leg day",
-"练腿日"
+"没练腿"
 ]
 ],
 "plain_i": "He clearly the day you train legs for years.",
 "merged": [
 [
 "skipped leg day",
-"练腿日"
+"没练腿"
+]
+]
+},
+{
+"text": "Never skip leg day, bro.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"skip leg day",
+"不练腿"
+]
+],
+"plain": "Never the day you train legs, bro.",
+"terms_i": [
+[
+"skip leg day",
+"不练腿"
+]
+],
+"plain_i": "Never the day you train legs, bro.",
+"merged": [
+[
+"skip leg day",
+"不练腿"
 ]
 ]
 },
@@ -107777,31 +107777,6 @@
 ]
 },
 {
-"text": "Pizza again? Dirty bulk, I guess.",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"dirty bulk",
-"增肌期"
-]
-],
-"plain": "Pizza again? eating more to build muscle, I guess.",
-"terms_i": [
-[
-"dirty bulk",
-"增肌期"
-]
-],
-"plain_i": "Pizza again? eating more to build muscle, I guess.",
-"merged": [
-[
-"dirty bulk",
-"增肌期"
-]
-]
-},
-{
 "text": "Bulk season means pancakes every morning.",
 "src": "en",
 "tgt": "zh",
@@ -107835,6 +107810,31 @@
 "terms_i": [],
 "plain_i": "Put some ointment on a cut so it doesn't get infected.",
 "merged": []
+},
+{
+"text": "Pizza again? Dirty bulk, I guess.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"dirty bulk",
+"脏增肌"
+]
+],
+"plain": "Pizza again? eating more to build muscle, I guess.",
+"terms_i": [
+[
+"dirty bulk",
+"脏增肌"
+]
+],
+"plain_i": "Pizza again? eating more to build muscle, I guess.",
+"merged": [
+[
+"dirty bulk",
+"脏增肌"
+]
+]
 },
 {
 "text": "I can't have dessert, I'm on a cut.",
@@ -108347,31 +108347,6 @@
 ]
 },
 {
-"text": "My eating window is from noon to eight.",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"eating window",
-"间歇性断食"
-]
-],
-"plain": "My eating only during set hours is from noon to eight.",
-"terms_i": [
-[
-"eating window",
-"间歇性断食"
-]
-],
-"plain_i": "My eating only during set hours is from noon to eight.",
-"merged": [
-[
-"eating window",
-"间歇性断食"
-]
-]
-},
-{
 "text": "Does intermittent fasting really work?",
 "src": "en",
 "tgt": "zh",
@@ -108393,6 +108368,31 @@
 [
 "intermittent fasting",
 "间歇性断食"
+]
+]
+},
+{
+"text": "My eating window is from noon to eight.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"eating window",
+"进食窗口"
+]
+],
+"plain": "My eating only during set hours is from noon to eight.",
+"terms_i": [
+[
+"eating window",
+"进食窗口"
+]
+],
+"plain_i": "My eating only during set hours is from noon to eight.",
+"merged": [
+[
+"eating window",
+"进食窗口"
 ]
 ]
 },
@@ -108422,31 +108422,6 @@
 ]
 },
 {
-"text": "This burger is my cheat meal for the week.",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"cheat meal",
-"放纵日"
-]
-],
-"plain": "This burger is my a day off from your diet for the week.",
-"terms_i": [
-[
-"cheat meal",
-"放纵日"
-]
-],
-"plain_i": "This burger is my a day off from your diet for the week.",
-"merged": [
-[
-"cheat meal",
-"放纵日"
-]
-]
-},
-{
 "text": "Every day is a cheat day at grandma's house.",
 "src": "en",
 "tgt": "zh",
@@ -108468,6 +108443,31 @@
 [
 "cheat day",
 "放纵日"
+]
+]
+},
+{
+"text": "This burger is my cheat meal for the week.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"cheat meal",
+"放纵餐"
+]
+],
+"plain": "This burger is my a day off from your diet for the week.",
+"terms_i": [
+[
+"cheat meal",
+"放纵餐"
+]
+],
+"plain_i": "This burger is my a day off from your diet for the week.",
+"merged": [
+[
+"cheat meal",
+"放纵餐"
 ]
 ]
 },
@@ -108572,52 +108572,52 @@
 ]
 },
 {
-"text": "Air-fried wings are just as good.",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"air-fried",
-"空气炸锅"
-]
-],
-"plain": "countertop hot-air cooker wings are just as good.",
-"terms_i": [
-[
-"air-fried",
-"空气炸锅"
-]
-],
-"plain_i": "countertop hot-air cooker wings are just as good.",
-"merged": [
-[
-"air-fried",
-"空气炸锅"
-]
-]
-},
-{
 "text": "Just air fry it for ten minutes.",
 "src": "en",
 "tgt": "zh",
 "terms": [
 [
 "air fry",
-"空气炸锅"
+"用空气炸锅炸"
 ]
 ],
 "plain": "Just countertop hot-air cooker it for ten minutes.",
 "terms_i": [
 [
 "air fry",
-"空气炸锅"
+"用空气炸锅炸"
 ]
 ],
 "plain_i": "Just countertop hot-air cooker it for ten minutes.",
 "merged": [
 [
 "air fry",
-"空气炸锅"
+"用空气炸锅炸"
+]
+]
+},
+{
+"text": "Air-fried wings are just as good.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"air-fried",
+"空气炸的"
+]
+],
+"plain": "countertop hot-air cooker wings are just as good.",
+"terms_i": [
+[
+"air-fried",
+"空气炸的"
+]
+],
+"plain_i": "countertop hot-air cooker wings are just as good.",
+"merged": [
+[
+"air-fried",
+"空气炸的"
 ]
 ]
 },
@@ -108647,31 +108647,6 @@
 ]
 },
 {
-"text": "Is this dessert keto-friendly?",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"keto-friendly",
-"生酮饮食"
-]
-],
-"plain": "Is this dessert low-carb high-fat diet?",
-"terms_i": [
-[
-"keto-friendly",
-"生酮饮食"
-]
-],
-"plain_i": "Is this dessert low-carb high-fat diet?",
-"merged": [
-[
-"keto-friendly",
-"生酮饮食"
-]
-]
-},
-{
 "text": "She lost ten pounds on the keto diet.",
 "src": "en",
 "tgt": "zh",
@@ -108693,6 +108668,31 @@
 [
 "keto diet",
 "生酮饮食"
+]
+]
+},
+{
+"text": "Is this dessert keto-friendly?",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"keto-friendly",
+"适合生酮饮食的"
+]
+],
+"plain": "Is this dessert low-carb high-fat diet?",
+"terms_i": [
+[
+"keto-friendly",
+"适合生酮饮食的"
+]
+],
+"plain_i": "Is this dessert low-carb high-fat diet?",
+"merged": [
+[
+"keto-friendly",
+"适合生酮饮食的"
 ]
 ]
 },
@@ -108797,31 +108797,6 @@
 ]
 },
 {
-"text": "Bottomless mimosas for two hours, I'm in.",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"bottomless mimosas",
-"酒水畅饮早午餐"
-]
-],
-"plain": "brunch with unlimited drinks for two hours, I'm in.",
-"terms_i": [
-[
-"bottomless mimosas",
-"酒水畅饮早午餐"
-]
-],
-"plain_i": "brunch with unlimited drinks for two hours, I'm in.",
-"merged": [
-[
-"bottomless mimosas",
-"酒水畅饮早午餐"
-]
-]
-},
-{
 "text": "Bottomless brunch always turns into a nap.",
 "src": "en",
 "tgt": "zh",
@@ -108843,6 +108818,31 @@
 [
 "bottomless brunch",
 "酒水畅饮早午餐"
+]
+]
+},
+{
+"text": "Bottomless mimosas for two hours, I'm in.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"bottomless mimosas",
+"含羞草鸡尾酒无限续杯"
+]
+],
+"plain": "brunch with unlimited drinks for two hours, I'm in.",
+"terms_i": [
+[
+"bottomless mimosas",
+"含羞草鸡尾酒无限续杯"
+]
+],
+"plain_i": "brunch with unlimited drinks for two hours, I'm in.",
+"merged": [
+[
+"bottomless mimosas",
+"含羞草鸡尾酒无限续杯"
 ]
 ]
 },
@@ -109052,22 +109052,34 @@
 "tgt": "zh",
 "terms": [
 [
-"virtual restaurants",
+"ghost kitchen",
 "幽灵厨房"
+],
+[
+"virtual restaurants",
+"虚拟餐厅"
 ]
 ],
-"plain": "The same ghost kitchen runs five a delivery-only restaurant kitchen.",
+"plain": "The same a delivery-only restaurant kitchen runs five a delivery-only restaurant kitchen.",
 "terms_i": [
 [
-"virtual restaurants",
+"ghost kitchen",
 "幽灵厨房"
-]
 ],
-"plain_i": "The same ghost kitchen runs five a delivery-only restaurant kitchen.",
-"merged": [
 [
 "virtual restaurants",
+"虚拟餐厅"
+]
+],
+"plain_i": "The same a delivery-only restaurant kitchen runs five a delivery-only restaurant kitchen.",
+"merged": [
+[
+"ghost kitchen",
 "幽灵厨房"
+],
+[
+"virtual restaurants",
+"虚拟餐厅"
 ]
 ]
 },
@@ -109398,21 +109410,21 @@
 "terms": [
 [
 "study sesh",
-"一场"
+"学习时间"
 ]
 ],
 "plain": "Wanna have a session at the library?",
 "terms_i": [
 [
 "study sesh",
-"一场"
+"学习时间"
 ]
 ],
 "plain_i": "Wanna have a session at the library?",
 "merged": [
 [
 "study sesh",
-"一场"
+"学习时间"
 ]
 ]
 },
@@ -109423,21 +109435,21 @@
 "terms": [
 [
 "gym sesh",
-"一场"
+"练一场"
 ]
 ],
 "plain": "Great session this morning.",
 "terms_i": [
 [
 "gym sesh",
-"一场"
+"练一场"
 ]
 ],
 "plain_i": "Great session this morning.",
 "merged": [
 [
 "gym sesh",
-"一场"
+"练一场"
 ]
 ]
 },
@@ -109448,21 +109460,21 @@
 "terms": [
 [
 "gaming sesh",
-"一场"
+"打一局游戏"
 ]
 ],
 "plain": "We had a session until 3 a.m.",
 "terms_i": [
 [
 "gaming sesh",
-"一场"
+"打一局游戏"
 ]
 ],
 "plain_i": "We had a session until 3 a.m.",
 "merged": [
 [
 "gaming sesh",
-"一场"
+"打一局游戏"
 ]
 ]
 },
@@ -109498,21 +109510,21 @@
 "terms": [
 [
 "it's gg",
-"GG"
+"GG了"
 ]
 ],
 "plain": "We're down twenty points, good game; it's over.",
 "terms_i": [
 [
 "it's gg",
-"GG"
+"GG了"
 ]
 ],
 "plain_i": "We're down twenty points, good game; it's over.",
 "merged": [
 [
 "it's gg",
-"GG"
+"GG了"
 ]
 ]
 },
@@ -109523,21 +109535,21 @@
 "terms": [
 [
 "gg ez",
-"GG"
+"GG，太简单了"
 ]
 ],
 "plain": "He typed \"good game; it's over\" and everybody got mad.",
 "terms_i": [
 [
 "gg ez",
-"GG"
+"GG，太简单了"
 ]
 ],
 "plain_i": "He typed \"good game; it's over\" and everybody got mad.",
 "merged": [
 [
 "gg ez",
-"GG"
+"GG，太简单了"
 ]
 ]
 },
@@ -110327,46 +110339,21 @@
 "terms": [
 [
 "loot boxes",
-"开箱抽卡"
+"开箱"
 ]
 ],
 "plain": "I spent a hundred bucks on random paid prize box in games and got nothing.",
 "terms_i": [
 [
 "loot boxes",
-"开箱抽卡"
+"开箱"
 ]
 ],
 "plain_i": "I spent a hundred bucks on random paid prize box in games and got nothing.",
 "merged": [
 [
 "loot boxes",
-"开箱抽卡"
-]
-]
-},
-{
-"text": "Gacha games are basically gambling.",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"gacha",
-"开箱抽卡"
-]
-],
-"plain": "random paid prize box in games games are basically gambling.",
-"terms_i": [
-[
-"gacha",
-"开箱抽卡"
-]
-],
-"plain_i": "random paid prize box in games games are basically gambling.",
-"merged": [
-[
-"gacha",
-"开箱抽卡"
+"开箱"
 ]
 ]
 },
@@ -110377,21 +110364,46 @@
 "terms": [
 [
 "loot boxes",
-"开箱抽卡"
+"开箱"
 ]
 ],
 "plain": "Some countries banned random paid prize box in games.",
 "terms_i": [
 [
 "loot boxes",
-"开箱抽卡"
+"开箱"
 ]
 ],
 "plain_i": "Some countries banned random paid prize box in games.",
 "merged": [
 [
 "loot boxes",
-"开箱抽卡"
+"开箱"
+]
+]
+},
+{
+"text": "Gacha games are basically gambling.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"gacha",
+"抽卡"
+]
+],
+"plain": "random paid prize box in games games are basically gambling.",
+"terms_i": [
+[
+"gacha",
+"抽卡"
+]
+],
+"plain_i": "random paid prize box in games games are basically gambling.",
+"merged": [
+[
+"gacha",
+"抽卡"
 ]
 ]
 },
@@ -110817,27 +110829,52 @@
 "merged": []
 },
 {
+"text": "She became a TikTok affiliate selling kitchen stuff.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"tiktok affiliate",
+"TikTok联盟带货"
+]
+],
+"plain": "She became a a link that pays the creator a commission selling kitchen stuff.",
+"terms_i": [
+[
+"tiktok affiliate",
+"TikTok联盟带货"
+]
+],
+"plain_i": "She became a a link that pays the creator a commission selling kitchen stuff.",
+"merged": [
+[
+"tiktok affiliate",
+"TikTok联盟带货"
+]
+]
+},
+{
 "text": "Use my affiliate link and I get a small cut.",
 "src": "en",
 "tgt": "zh",
 "terms": [
 [
 "affiliate link",
-"带货链接"
+"推广链接"
 ]
 ],
 "plain": "Use my a link that pays the creator a commission and I get a small cut.",
 "terms_i": [
 [
 "affiliate link",
-"带货链接"
+"推广链接"
 ]
 ],
 "plain_i": "Use my a link that pays the creator a commission and I get a small cut.",
 "merged": [
 [
 "affiliate link",
-"带货链接"
+"推广链接"
 ]
 ]
 },
@@ -110848,46 +110885,21 @@
 "terms": [
 [
 "affiliate links",
-"带货链接"
+"推广链接"
 ]
 ],
 "plain": "Half her income is from a link that pays the creator a commission.",
 "terms_i": [
 [
 "affiliate links",
-"带货链接"
+"推广链接"
 ]
 ],
 "plain_i": "Half her income is from a link that pays the creator a commission.",
 "merged": [
 [
 "affiliate links",
-"带货链接"
-]
-]
-},
-{
-"text": "She became a TikTok affiliate selling kitchen stuff.",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"tiktok affiliate",
-"带货链接"
-]
-],
-"plain": "She became a a link that pays the creator a commission selling kitchen stuff.",
-"terms_i": [
-[
-"tiktok affiliate",
-"带货链接"
-]
-],
-"plain_i": "She became a a link that pays the creator a commission selling kitchen stuff.",
-"merged": [
-[
-"tiktok affiliate",
-"带货链接"
+"推广链接"
 ]
 ]
 },
@@ -110898,46 +110910,21 @@
 "terms": [
 [
 "new drop",
-"新品发售"
+"上新"
 ]
 ],
 "plain": "The new product release is at 10 a.m., set an alarm.",
 "terms_i": [
 [
 "new drop",
-"新品发售"
+"上新"
 ]
 ],
 "plain_i": "The new product release is at 10 a.m., set an alarm.",
 "merged": [
 [
 "new drop",
-"新品发售"
-]
-]
-},
-{
-"text": "I missed the limited drop again.",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"limited drop",
-"新品发售"
-]
-],
-"plain": "I missed the new product release again.",
-"terms_i": [
-[
-"limited drop",
-"新品发售"
-]
-],
-"plain_i": "I missed the new product release again.",
-"merged": [
-[
-"limited drop",
-"新品发售"
+"上新"
 ]
 ]
 },
@@ -110948,21 +110935,46 @@
 "terms": [
 [
 "merch drop",
-"新品发售"
+"周边上新"
 ]
 ],
 "plain": "Their new product release sold out in an hour.",
 "terms_i": [
 [
 "merch drop",
-"新品发售"
+"周边上新"
 ]
 ],
 "plain_i": "Their new product release sold out in an hour.",
 "merged": [
 [
 "merch drop",
-"新品发售"
+"周边上新"
+]
+]
+},
+{
+"text": "I missed the limited drop again.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"limited drop",
+"限量发售"
+]
+],
+"plain": "I missed the new product release again.",
+"terms_i": [
+[
+"limited drop",
+"限量发售"
+]
+],
+"plain_i": "I missed the new product release again.",
+"merged": [
+[
+"limited drop",
+"限量发售"
 ]
 ]
 },
@@ -111127,56 +111139,6 @@
 ]
 },
 {
-"text": "I got a presale code from my credit card.",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"presale code",
-"预售"
-]
-],
-"plain": "I got a early ticket sale from my credit card.",
-"terms_i": [
-[
-"presale code",
-"预售"
-]
-],
-"plain_i": "I got a early ticket sale from my credit card.",
-"merged": [
-[
-"presale code",
-"预售"
-]
-]
-},
-{
-"text": "Verified fan registration closes tonight.",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"verified fan",
-"预售"
-]
-],
-"plain": "early ticket sale registration closes tonight.",
-"terms_i": [
-[
-"verified fan",
-"预售"
-]
-],
-"plain_i": "early ticket sale registration closes tonight.",
-"merged": [
-[
-"verified fan",
-"预售"
-]
-]
-},
-{
 "text": "Tickets sold out during the pre-sale.",
 "src": "en",
 "tgt": "zh",
@@ -111202,27 +111164,77 @@
 ]
 },
 {
+"text": "Verified fan registration closes tonight.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"verified fan",
+"认证粉丝"
+]
+],
+"plain": "early ticket sale registration closes tonight.",
+"terms_i": [
+[
+"verified fan",
+"认证粉丝"
+]
+],
+"plain_i": "early ticket sale registration closes tonight.",
+"merged": [
+[
+"verified fan",
+"认证粉丝"
+]
+]
+},
+{
+"text": "I got a presale code from my credit card.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"presale code",
+"预售码"
+]
+],
+"plain": "I got a early ticket sale from my credit card.",
+"terms_i": [
+[
+"presale code",
+"预售码"
+]
+],
+"plain_i": "I got a early ticket sale from my credit card.",
+"merged": [
+[
+"presale code",
+"预售码"
+]
+]
+},
+{
 "text": "Dynamic pricing made the tickets cost a thousand dollars.",
 "src": "en",
 "tgt": "zh",
 "terms": [
 [
 "dynamic pricing",
-"动态票价"
+"动态定价"
 ]
 ],
 "plain": "ticket prices that rise with demand made the tickets cost a thousand dollars.",
 "terms_i": [
 [
 "dynamic pricing",
-"动态票价"
+"动态定价"
 ]
 ],
 "plain_i": "ticket prices that rise with demand made the tickets cost a thousand dollars.",
 "merged": [
 [
 "dynamic pricing",
-"动态票价"
+"动态定价"
 ]
 ]
 },
@@ -111233,21 +111245,21 @@
 "terms": [
 [
 "dynamic pricing",
-"动态票价"
+"动态定价"
 ]
 ],
 "plain": "Thanks to ticket prices that rise with demand, the same seat cost triple an hour later.",
 "terms_i": [
 [
 "dynamic pricing",
-"动态票价"
+"动态定价"
 ]
 ],
 "plain_i": "Thanks to ticket prices that rise with demand, the same seat cost triple an hour later.",
 "merged": [
 [
 "dynamic pricing",
-"动态票价"
+"动态定价"
 ]
 ]
 },
@@ -111258,21 +111270,21 @@
 "terms": [
 [
 "dynamic pricing",
-"动态票价"
+"动态定价"
 ]
 ],
 "plain": "Fans are angry about ticket prices that rise with demand.",
 "terms_i": [
 [
 "dynamic pricing",
-"动态票价"
+"动态定价"
 ]
 ],
 "plain_i": "Fans are angry about ticket prices that rise with demand.",
 "merged": [
 [
 "dynamic pricing",
-"动态票价"
+"动态定价"
 ]
 ]
 },
@@ -141597,21 +141609,21 @@
 "terms": [
 [
 "ありよりのあり",
-"完全可以"
+"还挺可以的"
 ]
 ],
 "plain": "その服、全然ありじゃない？",
 "terms_i": [
 [
 "ありよりのあり",
-"完全可以"
+"还挺可以的"
 ]
 ],
 "plain_i": "その服、全然ありじゃない？",
 "merged": [
 [
 "ありよりのあり",
-"完全可以"
+"还挺可以的"
 ]
 ]
 },
@@ -141622,21 +141634,21 @@
 "terms": [
 [
 "ありよりのあり",
-"完全可以"
+"还挺可以的"
 ]
 ],
 "plain": "週末に温泉行くの、全然ありだね。",
 "terms_i": [
 [
 "ありよりのあり",
-"完全可以"
+"还挺可以的"
 ]
 ],
 "plain_i": "週末に温泉行くの、全然ありだね。",
 "merged": [
 [
 "ありよりのあり",
-"完全可以"
+"还挺可以的"
 ]
 ]
 },
@@ -141647,21 +141659,21 @@
 "terms": [
 [
 "ありよりのあり",
-"完全可以"
+"还挺可以的"
 ]
 ],
 "plain": "彼、全然ありだと思う。",
 "terms_i": [
 [
 "ありよりのあり",
-"完全可以"
+"还挺可以的"
 ]
 ],
 "plain_i": "彼、全然ありだと思う。",
 "merged": [
 [
 "ありよりのあり",
-"完全可以"
+"还挺可以的"
 ]
 ]
 },
@@ -143237,21 +143249,21 @@
 "terms": [
 [
 "オタ活",
-"追星活动"
+"宅活"
 ]
 ],
 "plain": "給料ほぼオタクとしての活動に消える。",
 "terms_i": [
 [
 "オタ活",
-"追星活动"
+"宅活"
 ]
 ],
 "plain_i": "給料ほぼオタクとしての活動に消える。",
 "merged": [
 [
 "オタ活",
-"追星活动"
+"宅活"
 ]
 ]
 },
@@ -143262,21 +143274,21 @@
 "terms": [
 [
 "オタ活",
-"追星活动"
+"宅活"
 ]
 ],
 "plain": "週末はオタクとしての活動で忙しい。",
 "terms_i": [
 [
 "オタ活",
-"追星活动"
+"宅活"
 ]
 ],
 "plain_i": "週末はオタクとしての活動で忙しい。",
 "merged": [
 [
 "オタ活",
-"追星活动"
+"宅活"
 ]
 ]
 },
@@ -143287,21 +143299,21 @@
 "terms": [
 [
 "オタ活",
-"追星活动"
+"宅活"
 ]
 ],
 "plain": "オタクとしての活動仲間とカフェ行った。",
 "terms_i": [
 [
 "オタ活",
-"追星活动"
+"宅活"
 ]
 ],
 "plain_i": "オタクとしての活動仲間とカフェ行った。",
 "merged": [
 [
 "オタ活",
-"追星活动"
+"宅活"
 ]
 ]
 },
@@ -143397,21 +143409,21 @@
 "terms": [
 [
 "にわかだ",
-"伪粉"
+"跟风粉"
 ]
 ],
 "plain": "私は最近ちょっと好きになっただけの人から詳しくないよ。",
 "terms_i": [
 [
 "にわかだ",
-"伪粉"
+"跟风粉"
 ]
 ],
 "plain_i": "私は最近ちょっと好きになっただけの人から詳しくないよ。",
 "merged": [
 [
 "にわかだ",
-"伪粉"
+"跟风粉"
 ]
 ]
 },
@@ -143422,21 +143434,21 @@
 "terms": [
 [
 "にわかファン",
-"伪粉"
+"跟风粉"
 ]
 ],
 "plain": "最近ちょっと好きになっただけの人って言われた。",
 "terms_i": [
 [
 "にわかファン",
-"伪粉"
+"跟风粉"
 ]
 ],
 "plain_i": "最近ちょっと好きになっただけの人って言われた。",
 "merged": [
 [
 "にわかファン",
-"伪粉"
+"跟风粉"
 ]
 ]
 },
@@ -143447,21 +143459,21 @@
 "terms": [
 [
 "にわかです",
-"伪粉"
+"跟风粉"
 ]
 ],
 "plain": "ワールドカップの時だけの最近ちょっと好きになっただけの人。",
 "terms_i": [
 [
 "にわかです",
-"伪粉"
+"跟风粉"
 ]
 ],
 "plain_i": "ワールドカップの時だけの最近ちょっと好きになっただけの人。",
 "merged": [
 [
 "にわかです",
-"伪粉"
+"跟风粉"
 ]
 ]
 },
@@ -144049,21 +144061,21 @@
 "terms": [
 [
 "自己肯定感",
-"自信"
+"自我肯定感"
 ]
 ],
 "plain": "褒められて自分を認める気持ちが上がった。",
 "terms_i": [
 [
 "自己肯定感",
-"自信"
+"自我肯定感"
 ]
 ],
 "plain_i": "褒められて自分を認める気持ちが上がった。",
 "merged": [
 [
 "自己肯定感",
-"自信"
+"自我肯定感"
 ]
 ]
 },
@@ -144074,21 +144086,21 @@
 "terms": [
 [
 "自己肯定感",
-"自信"
+"自我肯定感"
 ]
 ],
 "plain": "最近自分を認める気持ちが低くてさ。",
 "terms_i": [
 [
 "自己肯定感",
-"自信"
+"自我肯定感"
 ]
 ],
 "plain_i": "最近自分を認める気持ちが低くてさ。",
 "merged": [
 [
 "自己肯定感",
-"自信"
+"自我肯定感"
 ]
 ]
 },
@@ -144099,7 +144111,7 @@
 "terms": [
 [
 "自己肯定感",
-"自信"
+"自我肯定感"
 ],
 [
 "爆上がり",
@@ -144110,7 +144122,7 @@
 "terms_i": [
 [
 "自己肯定感",
-"自信"
+"自我肯定感"
 ],
 [
 "爆上がり",
@@ -144121,7 +144133,7 @@
 "merged": [
 [
 "自己肯定感",
-"自信"
+"自我肯定感"
 ],
 [
 "爆上がり",
@@ -146664,7 +146676,7 @@
 ],
 [
 "えぐい",
-"太离谱了"
+"太猛了"
 ]
 ],
 "plain": "あのグループは顔のきれいさの度合いすごすぎる。",
@@ -146675,7 +146687,7 @@
 ],
 [
 "えぐい",
-"太离谱了"
+"太猛了"
 ]
 ],
 "plain_i": "あのグループは顔のきれいさの度合いすごすぎる。",
@@ -146686,7 +146698,7 @@
 ],
 [
 "えぐい",
-"太离谱了"
+"太猛了"
 ]
 ]
 },
@@ -146951,31 +146963,6 @@
 ]
 },
 {
-"text": "あざとかわいいって最強だと思う。",
-"src": "ja",
-"tgt": "zh",
-"terms": [
-[
-"あざとかわいい",
-"心机"
-]
-],
-"plain": "わざとかわいく見せるって最強だと思う。",
-"terms_i": [
-[
-"あざとかわいい",
-"心机"
-]
-],
-"plain_i": "わざとかわいく見せるって最強だと思う。",
-"merged": [
-[
-"あざとかわいい",
-"心机"
-]
-]
-},
-{
 "text": "あざといけど嫌いじゃない。",
 "src": "ja",
 "tgt": "zh",
@@ -146997,6 +146984,31 @@
 [
 "あざとい",
 "心机"
+]
+]
+},
+{
+"text": "あざとかわいいって最強だと思う。",
+"src": "ja",
+"tgt": "zh",
+"terms": [
+[
+"あざとかわいい",
+"心机可爱"
+]
+],
+"plain": "わざとかわいく見せるって最強だと思う。",
+"terms_i": [
+[
+"あざとかわいい",
+"心机可爱"
+]
+],
+"plain_i": "わざとかわいく見せるって最強だと思う。",
+"merged": [
+[
+"あざとかわいい",
+"心机可爱"
 ]
 ]
 },
@@ -147157,21 +147169,21 @@
 "terms": [
 [
 "作り置き",
-"提前做好的菜"
+"常备菜"
 ]
 ],
 "plain": "日曜に一週間分のまとめて作っておく料理する。",
 "terms_i": [
 [
 "作り置き",
-"提前做好的菜"
+"常备菜"
 ]
 ],
 "plain_i": "日曜に一週間分のまとめて作っておく料理する。",
 "merged": [
 [
 "作り置き",
-"提前做好的菜"
+"常备菜"
 ]
 ]
 },
@@ -147182,21 +147194,21 @@
 "terms": [
 [
 "作り置き",
-"提前做好的菜"
+"常备菜"
 ]
 ],
 "plain": "まとめて作っておく料理のおかずで弁当作る。",
 "terms_i": [
 [
 "作り置き",
-"提前做好的菜"
+"常备菜"
 ]
 ],
 "plain_i": "まとめて作っておく料理のおかずで弁当作る。",
 "merged": [
 [
 "作り置き",
-"提前做好的菜"
+"常备菜"
 ]
 ]
 },
@@ -147207,21 +147219,21 @@
 "terms": [
 [
 "作り置き",
-"提前做好的菜"
+"常备菜"
 ]
 ],
 "plain": "まとめて作っておく料理レシピ教えて。",
 "terms_i": [
 [
 "作り置き",
-"提前做好的菜"
+"常备菜"
 ]
 ],
 "plain_i": "まとめて作っておく料理レシピ教えて。",
 "merged": [
 [
 "作り置き",
-"提前做好的菜"
+"常备菜"
 ]
 ]
 },
@@ -147607,21 +147619,21 @@
 "terms": [
 [
 "飯テロ",
-"深夜放毒"
+"美食放毒"
 ]
 ],
 "plain": "夜中においしそうな写真でお腹を空かせるやめて！",
 "terms_i": [
 [
 "飯テロ",
-"深夜放毒"
+"美食放毒"
 ]
 ],
 "plain_i": "夜中においしそうな写真でお腹を空かせるやめて！",
 "merged": [
 [
 "飯テロ",
-"深夜放毒"
+"美食放毒"
 ]
 ]
 },
@@ -147632,21 +147644,21 @@
 "terms": [
 [
 "飯テロ",
-"深夜放毒"
+"美食放毒"
 ]
 ],
 "plain": "このドラマ、おいしそうな写真でお腹を空かせるすぎる。",
 "terms_i": [
 [
 "飯テロ",
-"深夜放毒"
+"美食放毒"
 ]
 ],
 "plain_i": "このドラマ、おいしそうな写真でお腹を空かせるすぎる。",
 "merged": [
 [
 "飯テロ",
-"深夜放毒"
+"美食放毒"
 ]
 ]
 },
@@ -147661,7 +147673,7 @@
 ],
 [
 "飯テロ",
-"深夜放毒"
+"美食放毒"
 ]
 ],
 "plain": "写真投稿のSNSでおいしそうな写真でお腹を空かせるしてごめん。",
@@ -147672,7 +147684,7 @@
 ],
 [
 "飯テロ",
-"深夜放毒"
+"美食放毒"
 ]
 ],
 "plain_i": "写真投稿のSNSでおいしそうな写真でお腹を空かせるしてごめん。",
@@ -147683,7 +147695,7 @@
 ],
 [
 "飯テロ",
-"深夜放毒"
+"美食放毒"
 ]
 ]
 },
@@ -147988,52 +148000,52 @@
 ]
 },
 {
-"text": "糖質オフのビールにしてる。",
-"src": "ja",
-"tgt": "zh",
-"terms": [
-[
-"糖質オフ",
-"控糖"
-]
-],
-"plain": "炭水化物を減らすのビールにしてる。",
-"terms_i": [
-[
-"糖質オフ",
-"控糖"
-]
-],
-"plain_i": "炭水化物を減らすのビールにしてる。",
-"merged": [
-[
-"糖質オフ",
-"控糖"
-]
-]
-},
-{
 "text": "糖質制限で5キロ痩せた。",
 "src": "ja",
 "tgt": "zh",
 "terms": [
 [
 "糖質制限",
-"控糖"
+"控糖饮食"
 ]
 ],
 "plain": "炭水化物を減らすで5キロ痩せた。",
 "terms_i": [
 [
 "糖質制限",
-"控糖"
+"控糖饮食"
 ]
 ],
 "plain_i": "炭水化物を減らすで5キロ痩せた。",
 "merged": [
 [
 "糖質制限",
-"控糖"
+"控糖饮食"
+]
+]
+},
+{
+"text": "糖質オフのビールにしてる。",
+"src": "ja",
+"tgt": "zh",
+"terms": [
+[
+"糖質オフ",
+"减糖"
+]
+],
+"plain": "炭水化物を減らすのビールにしてる。",
+"terms_i": [
+[
+"糖質オフ",
+"减糖"
+]
+],
+"plain_i": "炭水化物を減らすのビールにしてる。",
+"merged": [
+[
+"糖質オフ",
+"减糖"
 ]
 ]
 },
@@ -148044,21 +148056,21 @@
 "terms": [
 [
 "糖質オフ",
-"控糖"
+"减糖"
 ]
 ],
 "plain": "炭水化物を減らすのパンって美味しい？",
 "terms_i": [
 [
 "糖質オフ",
-"控糖"
+"减糖"
 ]
 ],
 "plain_i": "炭水化物を減らすのパンって美味しい？",
 "merged": [
 [
 "糖質オフ",
-"控糖"
+"减糖"
 ]
 ]
 },
@@ -149529,21 +149541,21 @@
 "terms": [
 [
 "たたき台",
-"初稿"
+"草案"
 ]
 ],
 "plain": "話し合いのための最初の案作ってきたので見てください。",
 "terms_i": [
 [
 "たたき台",
-"初稿"
+"草案"
 ]
 ],
 "plain_i": "話し合いのための最初の案作ってきたので見てください。",
 "merged": [
 [
 "たたき台",
-"初稿"
+"草案"
 ]
 ]
 },
@@ -149554,21 +149566,21 @@
 "terms": [
 [
 "叩き台",
-"初稿"
+"草案"
 ]
 ],
 "plain": "まずは話し合いのための最初の案を出そう。",
 "terms_i": [
 [
 "叩き台",
-"初稿"
+"草案"
 ]
 ],
 "plain_i": "まずは話し合いのための最初の案を出そう。",
 "merged": [
 [
 "叩き台",
-"初稿"
+"草案"
 ]
 ]
 },
@@ -149579,21 +149591,21 @@
 "terms": [
 [
 "たたき台",
-"初稿"
+"草案"
 ]
 ],
 "plain": "話し合いのための最初の案だから適当でいいよ。",
 "terms_i": [
 [
 "たたき台",
-"初稿"
+"草案"
 ]
 ],
 "plain_i": "話し合いのための最初の案だから適当でいいよ。",
 "merged": [
 [
 "たたき台",
-"初稿"
+"草案"
 ]
 ]
 },
@@ -149983,21 +149995,21 @@
 "terms": [
 [
 "有給消化",
-"休年假"
+"休完剩余年假"
 ]
 ],
 "plain": "退職前に残っている有給休暇を使うする。",
 "terms_i": [
 [
 "有給消化",
-"休年假"
+"休完剩余年假"
 ]
 ],
 "plain_i": "退職前に残っている有給休暇を使うする。",
 "merged": [
 [
 "有給消化",
-"休年假"
+"休完剩余年假"
 ]
 ]
 },
@@ -150008,21 +150020,21 @@
 "terms": [
 [
 "有給消化",
-"休年假"
+"休完剩余年假"
 ]
 ],
 "plain": "残っている有給休暇を使うで一週間休み。",
 "terms_i": [
 [
 "有給消化",
-"休年假"
+"休完剩余年假"
 ]
 ],
 "plain_i": "残っている有給休暇を使うで一週間休み。",
 "merged": [
 [
 "有給消化",
-"休年假"
+"休完剩余年假"
 ]
 ]
 },
@@ -150033,21 +150045,21 @@
 "terms": [
 [
 "有給消化",
-"休年假"
+"休完剩余年假"
 ]
 ],
 "plain": "残っている有給休暇を使うさせてくれない会社。",
 "terms_i": [
 [
 "有給消化",
-"休年假"
+"休完剩余年假"
 ]
 ],
 "plain_i": "残っている有給休暇を使うさせてくれない会社。",
 "merged": [
 [
 "有給消化",
-"休年假"
+"休完剩余年假"
 ]
 ]
 },
@@ -150358,46 +150370,21 @@
 "terms": [
 [
 "配属ガチャ",
-"分配看运气"
+"抽岗位"
 ]
 ],
 "plain": "部署や上司を選べない運任せで地方に飛ばされた。",
 "terms_i": [
 [
 "配属ガチャ",
-"分配看运气"
+"抽岗位"
 ]
 ],
 "plain_i": "部署や上司を選べない運任せで地方に飛ばされた。",
 "merged": [
 [
 "配属ガチャ",
-"分配看运气"
-]
-]
-},
-{
-"text": "上司ガチャ外れた。",
-"src": "ja",
-"tgt": "zh",
-"terms": [
-[
-"上司ガチャ",
-"分配看运气"
-]
-],
-"plain": "部署や上司を選べない運任せ外れた。",
-"terms_i": [
-[
-"上司ガチャ",
-"分配看运气"
-]
-],
-"plain_i": "部署や上司を選べない運任せ外れた。",
-"merged": [
-[
-"上司ガチャ",
-"分配看运气"
+"抽岗位"
 ]
 ]
 },
@@ -150408,21 +150395,46 @@
 "terms": [
 [
 "配属ガチャ",
-"分配看运气"
+"抽岗位"
 ]
 ],
 "plain": "部署や上司を選べない運任せ当たりだった！",
 "terms_i": [
 [
 "配属ガチャ",
-"分配看运气"
+"抽岗位"
 ]
 ],
 "plain_i": "部署や上司を選べない運任せ当たりだった！",
 "merged": [
 [
 "配属ガチャ",
-"分配看运气"
+"抽岗位"
+]
+]
+},
+{
+"text": "上司ガチャ外れた。",
+"src": "ja",
+"tgt": "zh",
+"terms": [
+[
+"上司ガチャ",
+"抽上司"
+]
+],
+"plain": "部署や上司を選べない運任せ外れた。",
+"terms_i": [
+[
+"上司ガチャ",
+"抽上司"
+]
+],
+"plain_i": "部署や上司を選べない運任せ外れた。",
+"merged": [
+[
+"上司ガチャ",
+"抽上司"
 ]
 ]
 },
@@ -150652,27 +150664,52 @@
 ]
 },
 {
+"text": "実家暮らし＝子供部屋おばさんじゃないから。",
+"src": "ja",
+"tgt": "zh",
+"terms": [
+[
+"子供部屋おばさん",
+"住在父母家的大龄单身女"
+]
+],
+"plain": "実家暮らし＝大人になっても実家の自分の部屋で暮らす人じゃないから。",
+"terms_i": [
+[
+"子供部屋おばさん",
+"住在父母家的大龄单身女"
+]
+],
+"plain_i": "実家暮らし＝大人になっても実家の自分の部屋で暮らす人じゃないから。",
+"merged": [
+[
+"子供部屋おばさん",
+"住在父母家的大龄单身女"
+]
+]
+},
+{
 "text": "40歳で子供部屋おじさんだよ。",
 "src": "ja",
 "tgt": "zh",
 "terms": [
 [
 "子供部屋おじさん",
-"赖在爸妈家的大龄单身"
+"住在父母家的大龄单身男"
 ]
 ],
 "plain": "40歳で大人になっても実家の自分の部屋で暮らす人だよ。",
 "terms_i": [
 [
 "子供部屋おじさん",
-"赖在爸妈家的大龄单身"
+"住在父母家的大龄单身男"
 ]
 ],
 "plain_i": "40歳で大人になっても実家の自分の部屋で暮らす人だよ。",
 "merged": [
 [
 "子供部屋おじさん",
-"赖在爸妈家的大龄单身"
+"住在父母家的大龄单身男"
 ]
 ]
 },
@@ -150683,46 +150720,21 @@
 "terms": [
 [
 "子供部屋おじさん",
-"赖在爸妈家的大龄单身"
+"住在父母家的大龄单身男"
 ]
 ],
 "plain": "大人になっても実家の自分の部屋で暮らす人って言われた。",
 "terms_i": [
 [
 "子供部屋おじさん",
-"赖在爸妈家的大龄单身"
+"住在父母家的大龄单身男"
 ]
 ],
 "plain_i": "大人になっても実家の自分の部屋で暮らす人って言われた。",
 "merged": [
 [
 "子供部屋おじさん",
-"赖在爸妈家的大龄单身"
-]
-]
-},
-{
-"text": "実家暮らし＝子供部屋おばさんじゃないから。",
-"src": "ja",
-"tgt": "zh",
-"terms": [
-[
-"子供部屋おばさん",
-"赖在爸妈家的大龄单身"
-]
-],
-"plain": "実家暮らし＝大人になっても実家の自分の部屋で暮らす人じゃないから。",
-"terms_i": [
-[
-"子供部屋おばさん",
-"赖在爸妈家的大龄单身"
-]
-],
-"plain_i": "実家暮らし＝大人になっても実家の自分の部屋で暮らす人じゃないから。",
-"merged": [
-[
-"子供部屋おばさん",
-"赖在爸妈家的大龄单身"
+"住在父母家的大龄单身男"
 ]
 ]
 },
@@ -151214,31 +151226,6 @@
 ]
 },
 {
-"text": "格安スマホって使いやすい？",
-"src": "ja",
-"tgt": "zh",
-"terms": [
-[
-"格安スマホ",
-"廉价手机卡"
-]
-],
-"plain": "安い携帯の回線って使いやすい？",
-"terms_i": [
-[
-"格安スマホ",
-"廉价手机卡"
-]
-],
-"plain_i": "安い携帯の回線って使いやすい？",
-"merged": [
-[
-"格安スマホ",
-"廉价手机卡"
-]
-]
-},
-{
 "text": "格安SIMは昼に遅い。",
 "src": "ja",
 "tgt": "zh",
@@ -151260,6 +151247,31 @@
 [
 "格安sim",
 "廉价手机卡"
+]
+]
+},
+{
+"text": "格安スマホって使いやすい？",
+"src": "ja",
+"tgt": "zh",
+"terms": [
+[
+"格安スマホ",
+"廉价手机"
+]
+],
+"plain": "安い携帯の回線って使いやすい？",
+"terms_i": [
+[
+"格安スマホ",
+"廉价手机"
+]
+],
+"plain_i": "安い携帯の回線って使いやすい？",
+"merged": [
+[
+"格安スマホ",
+"廉价手机"
 ]
 ]
 },
@@ -151792,21 +151804,21 @@
 "terms": [
 [
 "ボカロ",
-"V家歌曲"
+"V家"
 ]
 ],
 "plain": "中学の時ボーカロイドの曲ばっか聞いてた。",
 "terms_i": [
 [
 "ボカロ",
-"V家歌曲"
+"V家"
 ]
 ],
 "plain_i": "中学の時ボーカロイドの曲ばっか聞いてた。",
 "merged": [
 [
 "ボカロ",
-"V家歌曲"
+"V家"
 ]
 ]
 },
@@ -151817,21 +151829,21 @@
 "terms": [
 [
 "ボカロ",
-"V家歌曲"
+"V家"
 ]
 ],
 "plain": "ボーカロイドの曲Pから有名になった。",
 "terms_i": [
 [
 "ボカロ",
-"V家歌曲"
+"V家"
 ]
 ],
 "plain_i": "ボーカロイドの曲Pから有名になった。",
 "merged": [
 [
 "ボカロ",
-"V家歌曲"
+"V家"
 ]
 ]
 },
@@ -151842,21 +151854,21 @@
 "terms": [
 [
 "ボカロ",
-"V家歌曲"
+"V家"
 ]
 ],
 "plain": "この曲ボーカロイドの曲版もいいよ。",
 "terms_i": [
 [
 "ボカロ",
-"V家歌曲"
+"V家"
 ]
 ],
 "plain_i": "この曲ボーカロイドの曲版もいいよ。",
 "merged": [
 [
 "ボカロ",
-"V家歌曲"
+"V家"
 ]
 ]
 },
@@ -152585,52 +152597,52 @@
 ]
 },
 {
-"text": "ググったら出てきたよ。",
-"src": "ja",
-"tgt": "zh",
-"terms": [
-[
-"ググった",
-"搜一下"
-]
-],
-"plain": "ネットで検索するら出てきたよ。",
-"terms_i": [
-[
-"ググった",
-"搜一下"
-]
-],
-"plain_i": "ネットで検索するら出てきたよ。",
-"merged": [
-[
-"ググった",
-"搜一下"
-]
-]
-},
-{
 "text": "それくらいググれ。",
 "src": "ja",
 "tgt": "zh",
 "terms": [
 [
 "ググれ",
-"搜一下"
+"自己去搜"
 ]
 ],
 "plain": "それくらいネットで検索する。",
 "terms_i": [
 [
 "ググれ",
-"搜一下"
+"自己去搜"
 ]
 ],
 "plain_i": "それくらいネットで検索する。",
 "merged": [
 [
 "ググれ",
-"搜一下"
+"自己去搜"
+]
+]
+},
+{
+"text": "ググったら出てきたよ。",
+"src": "ja",
+"tgt": "zh",
+"terms": [
+[
+"ググった",
+"搜了一下"
+]
+],
+"plain": "ネットで検索するら出てきたよ。",
+"terms_i": [
+[
+"ググった",
+"搜了一下"
+]
+],
+"plain_i": "ネットで検索するら出てきたよ。",
+"merged": [
+[
+"ググった",
+"搜了一下"
 ]
 ]
 },
@@ -152885,31 +152897,6 @@
 ]
 },
 {
-"text": "いいね数が全然伸びない。",
-"src": "ja",
-"tgt": "zh",
-"terms": [
-[
-"いいね数",
-"点赞"
-]
-],
-"plain": "好評ボタンを押すが全然伸びない。",
-"terms_i": [
-[
-"いいね数",
-"点赞"
-]
-],
-"plain_i": "好評ボタンを押すが全然伸びない。",
-"merged": [
-[
-"いいね数",
-"点赞"
-]
-]
-},
-{
 "text": "元カレがいいねを押してきた。",
 "src": "ja",
 "tgt": "zh",
@@ -152935,6 +152922,31 @@
 [
 "いいねを押",
 "点赞"
+]
+]
+},
+{
+"text": "いいね数が全然伸びない。",
+"src": "ja",
+"tgt": "zh",
+"terms": [
+[
+"いいね数",
+"点赞数"
+]
+],
+"plain": "好評ボタンを押すが全然伸びない。",
+"terms_i": [
+[
+"いいね数",
+"点赞数"
+]
+],
+"plain_i": "好評ボタンを押すが全然伸びない。",
+"merged": [
+[
+"いいね数",
+"点赞数"
 ]
 ]
 },
@@ -155024,31 +155036,6 @@
 ]
 },
 {
-"text": "骨格ストレートは何着たらいい？",
-"src": "ja",
-"tgt": "zh",
-"terms": [
-[
-"骨格ストレート",
-"骨架诊断"
-]
-],
-"plain": "体型に合う服を調べる診断は何着たらいい？",
-"terms_i": [
-[
-"骨格ストレート",
-"骨架诊断"
-]
-],
-"plain_i": "体型に合う服を調べる診断は何着たらいい？",
-"merged": [
-[
-"骨格ストレート",
-"骨架诊断"
-]
-]
-},
-{
 "text": "骨格診断受けてから服選びが楽。",
 "src": "ja",
 "tgt": "zh",
@@ -155074,27 +155061,52 @@
 ]
 },
 {
+"text": "骨格ストレートは何着たらいい？",
+"src": "ja",
+"tgt": "zh",
+"terms": [
+[
+"骨格ストレート",
+"直线型骨架"
+]
+],
+"plain": "体型に合う服を調べる診断は何着たらいい？",
+"terms_i": [
+[
+"骨格ストレート",
+"直线型骨架"
+]
+],
+"plain_i": "体型に合う服を調べる診断は何着たらいい？",
+"merged": [
+[
+"骨格ストレート",
+"直线型骨架"
+]
+]
+},
+{
 "text": "大学入って垢抜けたね。",
 "src": "ja",
 "tgt": "zh",
 "terms": [
 [
 "垢抜けた",
-"变好看了"
+"变洋气了"
 ]
 ],
 "plain": "大学入って見た目がおしゃれになるね。",
 "terms_i": [
 [
 "垢抜けた",
-"变好看了"
+"变洋气了"
 ]
 ],
 "plain_i": "大学入って見た目がおしゃれになるね。",
 "merged": [
 [
 "垢抜けた",
-"变好看了"
+"变洋气了"
 ]
 ]
 },
@@ -155105,21 +155117,21 @@
 "terms": [
 [
 "垢抜けた",
-"变好看了"
+"变洋气了"
 ]
 ],
 "plain": "見た目がおしゃれになるいからメイク習う。",
 "terms_i": [
 [
 "垢抜けた",
-"变好看了"
+"变洋气了"
 ]
 ],
 "plain_i": "見た目がおしゃれになるいからメイク習う。",
 "merged": [
 [
 "垢抜けた",
-"变好看了"
+"变洋气了"
 ]
 ]
 },
@@ -155130,21 +155142,21 @@
 "terms": [
 [
 "垢抜けた",
-"变好看了"
+"变洋气了"
 ]
 ],
 "plain": "髪切ったら一気に見た目がおしゃれになる。",
 "terms_i": [
 [
 "垢抜けた",
-"变好看了"
+"变洋气了"
 ]
 ],
 "plain_i": "髪切ったら一気に見た目がおしゃれになる。",
 "merged": [
 [
 "垢抜けた",
-"变好看了"
+"变洋气了"
 ]
 ]
 },
@@ -201182,7 +201194,7 @@
 "merged": [
 [
 "tiểu tam",
-"情妇"
+"小三"
 ]
 ]
 },
@@ -208280,7 +208292,7 @@
 "merged": [
 [
 "ảnh nóng",
-"裸照"
+"艳照"
 ]
 ]
 },
@@ -208325,7 +208337,7 @@
 "merged": [
 [
 "ảnh nóng",
-"裸照"
+"艳照"
 ]
 ]
 },
@@ -208395,7 +208407,7 @@
 "merged": [
 [
 "ảnh nóng",
-"裸照"
+"艳照"
 ]
 ]
 },
@@ -208877,7 +208889,7 @@
 "merged": [
 [
 "sàm sỡ",
-"性骚扰"
+"非礼"
 ]
 ]
 },
@@ -233808,7 +233820,7 @@
 "merged": [
 [
 "헌팅포차",
-"搭讪"
+"搭讪酒馆"
 ]
 ]
 },
@@ -236953,7 +236965,7 @@
 "merged": [
 [
 "상간녀",
-"情妇"
+"小三"
 ]
 ]
 },
@@ -239689,12 +239701,7 @@
 ]
 ],
 "plain_i": "틴더에서 데이팅 앱에서 서로 좋아요를 누름는데 말 걸까?",
-"merged": [
-[
-"틴더",
-"约炮软件"
-]
-]
+"merged": []
 },
 {
 "text": "앱에서 매칭된 사람이 회사 동료였어.",
@@ -270683,14 +270690,14 @@
 "terms": [
 [
 "bottomless mimosas",
-"酒水畅饮早午餐"
+"含羞草鸡尾酒无限续杯"
 ]
 ],
 "plain": "brunch with unlimited drinks at drag brunch, I'm in.",
 "terms_i": [
 [
 "bottomless mimosas",
-"酒水畅饮早午餐"
+"含羞草鸡尾酒无限续杯"
 ],
 [
 "drag brunch",
@@ -270701,7 +270708,7 @@
 "merged": [
 [
 "bottomless mimosas",
-"酒水畅饮早午餐"
+"含羞草鸡尾酒无限续杯"
 ]
 ]
 },
@@ -272592,7 +272599,7 @@
 "terms": [
 [
 "vibes",
-"氛围感"
+"感觉"
 ]
 ],
 "plain": "He's giving Tinder Swindler feeling, atmosphere with the private jet pics.",
@@ -272603,14 +272610,14 @@
 ],
 [
 "vibes",
-"氛围感"
+"感觉"
 ]
 ],
 "plain_i": "He's giving a con man who scams dates (from the documentary) feeling, atmosphere with the private jet pics.",
 "merged": [
 [
 "vibes",
-"氛围感"
+"感觉"
 ]
 ]
 },
@@ -276566,14 +276573,14 @@
 "terms": [
 [
 "vibing",
-"氛围感"
+"很嗨"
 ]
 ],
 "plain": "We're just feeling, atmosphere, no labels.",
 "terms_i": [
 [
 "vibing",
-"氛围感"
+"很嗨"
 ],
 [
 "no labels",
@@ -276584,7 +276591,7 @@
 "merged": [
 [
 "vibing",
-"氛围感"
+"很嗨"
 ]
 ]
 },
@@ -282451,7 +282458,7 @@
 "terms": [
 [
 "vibes",
-"氛围感"
+"感觉"
 ]
 ],
 "plain": "Dom feeling, atmosphere in a suit, help.",
@@ -282465,7 +282472,7 @@
 "merged": [
 [
 "vibes",
-"氛围感"
+"感觉"
 ]
 ]
 },
@@ -282491,7 +282498,7 @@
 "terms": [
 [
 "vibes",
-"氛围感"
+"感觉"
 ]
 ],
 "plain": "Big guy, total sub feeling, atmosphere, I love it.",
@@ -282505,7 +282512,7 @@
 "merged": [
 [
 "vibes",
-"氛围感"
+"感觉"
 ]
 ]
 },
@@ -285776,7 +285783,7 @@
 "merged": [
 [
 "dắt gái",
-"皮条客"
+"拉皮条"
 ]
 ]
 },
@@ -290024,7 +290031,7 @@
 "merged": [
 [
 "tiểu tam",
-"情妇"
+"小三"
 ]
 ]
 },
@@ -291357,7 +291364,7 @@
 "merged": [
 [
 "ảnh nóng",
-"裸照"
+"艳照"
 ]
 ]
 },
@@ -291472,7 +291479,7 @@
 "merged": [
 [
 "ảnh nóng",
-"裸照"
+"艳照"
 ]
 ]
 },
@@ -297002,7 +297009,7 @@
 "merged": [
 [
 "ảnh nóng",
-"裸照"
+"艳照"
 ]
 ]
 },
@@ -297346,7 +297353,7 @@
 "merged": [
 [
 "tiểu tam",
-"情妇"
+"小三"
 ]
 ]
 },
@@ -297968,7 +297975,7 @@
 "merged": [
 [
 "dâm phụ",
-"骚货"
+"淫妇"
 ]
 ]
 },
@@ -297988,7 +297995,7 @@
 "merged": [
 [
 "dâm phụ",
-"骚货"
+"淫妇"
 ]
 ]
 },
@@ -298008,7 +298015,7 @@
 "merged": [
 [
 "dâm phụ",
-"骚货"
+"淫妇"
 ]
 ]
 },
@@ -303464,7 +303471,7 @@
 "merged": [
 [
 "เล่นเอสเอ็ม",
-"SM"
+"玩SM"
 ]
 ]
 },
@@ -305635,7 +305642,7 @@
 "merged": [
 [
 "คลิปเสียว",
-"性爱视频"
+"黄色视频"
 ]
 ]
 },
@@ -305777,7 +305784,7 @@
 "merged": [
 [
 "คลิปเสียว",
-"性爱视频"
+"黄色视频"
 ]
 ]
 },
@@ -306158,7 +306165,7 @@
 "merged": [
 [
 "ชุดนอนเซ็กซี่",
-"情趣内衣"
+"性感睡衣"
 ]
 ]
 },
@@ -306640,7 +306647,7 @@
 "merged": [
 [
 "ถ่ายใต้กระโปรง",
-"偷拍"
+"裙底偷拍"
 ]
 ]
 },
@@ -306660,7 +306667,7 @@
 "merged": [
 [
 "ถ่ายใต้กระโปรง",
-"偷拍"
+"裙底偷拍"
 ]
 ]
 },
@@ -307562,7 +307569,7 @@
 "merged": [
 [
 "ไม่อยากมีเซ็กส์",
-"性冷淡"
+"不想做爱"
 ]
 ]
 },
@@ -309051,7 +309058,7 @@
 "merged": [
 [
 "ชุดนอนเซ็กซี่",
-"情趣内衣"
+"性感睡衣"
 ]
 ]
 },
@@ -309366,7 +309373,7 @@
 "merged": [
 [
 "กินยาคุม",
-"避孕药"
+"吃避孕药"
 ]
 ]
 },
@@ -309386,7 +309393,7 @@
 "merged": [
 [
 "กินยาคุม",
-"避孕药"
+"吃避孕药"
 ]
 ]
 },
@@ -309481,7 +309488,7 @@
 "merged": [
 [
 "ฉีดยาคุม",
-"避孕药"
+"打避孕针"
 ]
 ]
 },
@@ -309501,11 +309508,11 @@
 "merged": [
 [
 "เมนส์ไม่มา",
-"月经推迟"
+"大姨妈没来"
 ],
 [
 "ฉีดยาคุม",
-"避孕药"
+"打避孕针"
 ]
 ]
 },
@@ -309525,7 +309532,7 @@
 "merged": [
 [
 "มีเพศสัมพันธ์",
-"做爱"
+"发生性关系"
 ]
 ]
 },
@@ -310153,7 +310160,7 @@
 "merged": [
 [
 "ประจำเดือนไม่มา",
-"月经推迟"
+"大姨妈没来"
 ]
 ]
 },
@@ -312833,7 +312840,7 @@
 "merged": [
 [
 "ນອນນຳກັນຄືນດຽວ",
-"一夜情"
+"只睡了一晚"
 ]
 ]
 },
@@ -317293,7 +317300,7 @@
 "merged": [
 [
 "ແປງເພດ",
-"跨性别"
+"变性"
 ]
 ]
 },
@@ -318679,7 +318686,7 @@
 "merged": [
 [
 "ກິນຢາຄຸມ",
-"避孕药"
+"吃避孕药"
 ]
 ]
 },
@@ -319095,7 +319102,7 @@
 "merged": [
 [
 "ຕົກຂາວມີກິ່ນ",
-"白带异常"
+"白带有味"
 ]
 ]
 },
@@ -319170,7 +319177,7 @@
 "merged": [
 [
 "ກົ້ນໃຫຍ່",
-"屁股"
+"大屁股"
 ]
 ]
 },
@@ -341132,7 +341139,7 @@
 "merged": [
 [
 "성적 취향",
-"性癖"
+"性取向"
 ]
 ]
 },
@@ -341192,7 +341199,7 @@
 "merged": [
 [
 "마조",
-"抖M"
+"受虐狂"
 ]
 ]
 },
@@ -343375,7 +343382,7 @@
 "merged": [
 [
 "스폰 제안",
-"干爹"
+"包养提议"
 ]
 ]
 },
@@ -346477,7 +346484,7 @@
 "merged": [
 [
 "상간녀",
-"情妇"
+"小三"
 ]
 ]
 },
@@ -347057,7 +347064,7 @@
 "merged": [
 [
 "상간녀",
-"情妇"
+"小三"
 ]
 ]
 },
@@ -347515,7 +347522,7 @@
 "merged": [
 [
 "배란일",
-"排卵期"
+"排卵日"
 ]
 ]
 },
@@ -348303,7 +348310,7 @@
 "merged": [
 [
 "관계할 때 아파",
-"性交疼痛"
+"做的时候疼"
 ]
 ]
 },
@@ -378953,7 +378960,7 @@
 "merged": [
 [
 "cave",
-"站街女"
+"小姐"
 ]
 ]
 },
@@ -381753,7 +381760,7 @@
 "merged": [
 [
 "nứng quá",
-"饥渴"
+"好想要"
 ],
 [
 "lồn",
@@ -381976,7 +381983,7 @@
 "merged": [
 [
 "cương lên",
-"勃起"
+"硬起来"
 ],
 [
 "đầu vú",
@@ -382460,7 +382467,7 @@
 "merged": [
 [
 "cương lên",
-"勃起"
+"硬起来"
 ],
 [
 "buồi",
@@ -382488,7 +382495,7 @@
 "merged": [
 [
 "cương lên",
-"勃起"
+"硬起来"
 ],
 [
 "âm vật",
@@ -383012,7 +383019,7 @@
 "merged": [
 [
 "làm em nứng",
-"有感觉了"
+"弄得我好想要"
 ],
 [
 "liếm",
@@ -383036,7 +383043,7 @@
 "merged": [
 [
 "bóp vú",
-"乱摸"
+"捏奶子"
 ],
 [
 "liếm",
@@ -383143,7 +383150,7 @@
 "merged": [
 [
 "nắn vú",
-"乱摸"
+"揉奶子"
 ]
 ]
 },
@@ -385009,7 +385016,7 @@
 "merged": [
 [
 "hậu môn",
-"屁眼"
+"肛门"
 ]
 ]
 },
@@ -385029,7 +385036,7 @@
 "merged": [
 [
 "hậu môn",
-"屁眼"
+"肛门"
 ]
 ]
 },
@@ -385131,7 +385138,7 @@
 "merged": [
 [
 "cặc ngắn",
-"小鸡巴"
+"短鸡巴"
 ]
 ]
 },
@@ -387183,7 +387190,7 @@
 "merged": [
 [
 "em sắp lên đỉnh",
-"要去了"
+"我快高潮了"
 ]
 ]
 },
@@ -387832,7 +387839,7 @@
 "merged": [
 [
 "diễn viên av",
-"色情明星"
+"AV女优"
 ]
 ]
 },
@@ -388200,7 +388207,7 @@
 "merged": [
 [
 "phim cấp ba",
-"黄片"
+"三级片"
 ]
 ]
 },
@@ -388220,7 +388227,7 @@
 "merged": [
 [
 "phim cấp 3",
-"黄片"
+"三级片"
 ]
 ]
 },
@@ -388557,7 +388564,7 @@
 "merged": [
 [
 "gọi gái",
-"嫖娼"
+"叫小姐"
 ]
 ]
 },
@@ -388577,7 +388584,7 @@
 "merged": [
 [
 "gọi gái",
-"嫖娼"
+"叫小姐"
 ]
 ]
 },
@@ -389126,7 +389133,7 @@
 "merged": [
 [
 "đi chịch",
-"约炮"
+"去打炮"
 ]
 ]
 },
@@ -391021,7 +391028,7 @@
 "merged": [
 [
 "tiểu tam",
-"情妇"
+"小三"
 ]
 ]
 },
@@ -391091,7 +391098,7 @@
 "merged": [
 [
 "vụng trộm",
-"出轨"
+"偷情"
 ]
 ]
 },
@@ -391111,7 +391118,7 @@
 "merged": [
 [
 "vụng trộm",
-"出轨"
+"偷情"
 ]
 ]
 },
@@ -392393,7 +392400,7 @@
 "merged": [
 [
 "ảnh nóng",
-"裸照"
+"艳照"
 ]
 ]
 },
@@ -394141,7 +394148,7 @@
 "merged": [
 [
 "hậu môn",
-"屁眼"
+"肛门"
 ]
 ]
 },
@@ -394588,7 +394595,7 @@
 "merged": [
 [
 "bị hiếp",
-"强奸"
+"被强奸"
 ]
 ]
 },
@@ -395057,7 +395064,7 @@
 "merged": [
 [
 "ảnh nóng",
-"裸照"
+"艳照"
 ]
 ]
 },
@@ -395764,7 +395771,7 @@
 "merged": [
 [
 "clip quay lén",
-"偷拍"
+"偷拍视频"
 ]
 ]
 },
@@ -397464,7 +397471,7 @@
 "merged": [
 [
 "โดนเย็ด",
-"操"
+"被操"
 ]
 ]
 },
@@ -398880,7 +398887,7 @@
 "merged": [
 [
 "โดนเย็ด",
-"操"
+"被操"
 ]
 ]
 },
@@ -399124,7 +399131,7 @@
 ],
 [
 "กินยาคุม",
-"避孕药"
+"吃避孕药"
 ]
 ]
 },
@@ -400761,7 +400768,7 @@
 "merged": [
 [
 "โดนเย็ด",
-"操"
+"被操"
 ],
 [
 "เงี่ยน",
@@ -402008,7 +402015,7 @@
 "merged": [
 [
 "เม็ดแตด",
-"阴蒂"
+"豆豆"
 ]
 ]
 },
@@ -402032,7 +402039,7 @@
 "merged": [
 [
 "เม็ดแตด",
-"阴蒂"
+"豆豆"
 ]
 ]
 },
@@ -404366,7 +404373,7 @@
 "merged": [
 [
 "โดนเย็ด",
-"操"
+"被操"
 ]
 ]
 },
@@ -404467,7 +404474,7 @@
 "merged": [
 [
 "เย็ดในที่สาธารณะ",
-"野战"
+"打野炮"
 ]
 ]
 },
@@ -404487,7 +404494,7 @@
 "merged": [
 [
 "โชว์ของลับ",
-"暴露狂"
+"露阴"
 ]
 ]
 },
@@ -404801,7 +404808,7 @@
 "merged": [
 [
 "เม็ดแตด",
-"阴蒂"
+"豆豆"
 ]
 ]
 },
@@ -405285,7 +405292,7 @@
 "merged": [
 [
 "เม็ดแตด",
-"阴蒂"
+"豆豆"
 ]
 ]
 },
@@ -405827,7 +405834,7 @@
 "merged": [
 [
 "จีสตริง",
-"情趣内衣"
+"丁字裤"
 ]
 ]
 },
@@ -406589,7 +406596,7 @@
 "merged": [
 [
 "ควยสั้น",
-"小鸡巴"
+"鸡巴短"
 ]
 ]
 },
@@ -406613,7 +406620,7 @@
 "merged": [
 [
 "จู๋เล็ก",
-"小鸡巴"
+"小鸡鸡"
 ],
 [
 "เย็ด",
@@ -409132,7 +409139,7 @@
 "merged": [
 [
 "หนังผู้ใหญ่",
-"黄片"
+"成人片"
 ]
 ]
 },
@@ -409236,7 +409243,7 @@
 "merged": [
 [
 "นางเอกเอวี",
-"色情明星"
+"AV女优"
 ]
 ]
 },
@@ -410004,7 +410011,7 @@
 "merged": [
 [
 "นั่งดริ้งค์",
-"陪酒女"
+"坐台"
 ]
 ]
 },
@@ -410054,7 +410061,7 @@
 "merged": [
 [
 "นั่งดริ้งค์",
-"陪酒女"
+"坐台"
 ]
 ]
 },
@@ -410338,7 +410345,7 @@
 "merged": [
 [
 "นั่งดริ้งค์",
-"陪酒女"
+"坐台"
 ]
 ]
 },
@@ -412481,7 +412488,7 @@
 "merged": [
 [
 "มีเพศสัมพันธ์",
-"做爱"
+"发生性关系"
 ]
 ]
 },
@@ -413819,7 +413826,7 @@
 "merged": [
 [
 "มีเพศสัมพันธ์",
-"做爱"
+"发生性关系"
 ]
 ]
 },
@@ -414365,7 +414372,7 @@
 "merged": [
 [
 "มีเพศสัมพันธ์",
-"做爱"
+"发生性关系"
 ],
 [
 "hpv",
@@ -414389,7 +414396,7 @@
 "merged": [
 [
 "มีเพศสัมพันธ์",
-"做爱"
+"发生性关系"
 ]
 ]
 },
@@ -414702,7 +414709,7 @@
 "merged": [
 [
 "ติดเชื้อเอชไอวี",
-"艾滋病"
+"感染艾滋病毒"
 ]
 ]
 },
@@ -414741,7 +414748,7 @@
 "merged": [
 [
 "เจ็บตอนมีอะไรกัน",
-"性交疼痛"
+"做那个的时候疼"
 ],
 [
 "ช่องคลอดแห้ง",
@@ -415112,7 +415119,7 @@
 "merged": [
 [
 "จับนม",
-"乱摸"
+"摸奶"
 ]
 ]
 },
@@ -415132,7 +415139,7 @@
 "merged": [
 [
 "จับนม",
-"乱摸"
+"摸奶"
 ]
 ]
 },
@@ -415375,7 +415382,7 @@
 "merged": [
 [
 "ถอดถุงยาง",
-"不戴套"
+"摘套"
 ]
 ]
 },
@@ -415395,7 +415402,7 @@
 "merged": [
 [
 "ถอดถุงยาง",
-"不戴套"
+"摘套"
 ]
 ]
 },
@@ -415468,7 +415475,7 @@
 "merged": [
 [
 "มีเพศสัมพันธ์",
-"做爱"
+"发生性关系"
 ]
 ]
 },
@@ -415613,7 +415620,7 @@
 "merged": [
 [
 "เสียตัว",
-"破处"
+"失身"
 ]
 ]
 },
@@ -415633,7 +415640,7 @@
 "merged": [
 [
 "เสียตัว",
-"破处"
+"失身"
 ]
 ]
 },
@@ -415648,7 +415655,7 @@
 "merged": [
 [
 "เสียตัว",
-"破处"
+"失身"
 ]
 ]
 },
@@ -417345,7 +417352,7 @@
 "merged": [
 [
 "ไลฟ์โป๊",
-"裸聊主播"
+"裸播"
 ],
 [
 "ไลฟ์",
@@ -417525,7 +417532,7 @@
 "merged": [
 [
 "ไลฟ์โป๊",
-"裸聊主播"
+"裸播"
 ],
 [
 "ไลฟ์",
@@ -417558,7 +417565,7 @@
 "merged": [
 [
 "ไลฟ์เสียว",
-"裸聊主播"
+"色情直播"
 ],
 [
 "ไลฟ์",
@@ -418090,7 +418097,7 @@
 "merged": [
 [
 "ໂດນເຍັດ",
-"操"
+"被操"
 ]
 ]
 },
@@ -420052,7 +420059,7 @@
 "merged": [
 [
 "ຖືກເຍັດ",
-"操"
+"被操"
 ]
 ]
 },
@@ -421529,7 +421536,7 @@
 "merged": [
 [
 "ແຄມຫີ",
-"阴唇"
+"逼唇"
 ],
 [
 "ແຕດ",
@@ -423503,7 +423510,7 @@
 "merged": [
 [
 "ຄລິບໂປ້",
-"黄片"
+"黄色视频"
 ]
 ]
 },
@@ -423587,7 +423594,7 @@
 "merged": [
 [
 "ຄລິບໂປ້",
-"黄片"
+"黄色视频"
 ]
 ]
 },
@@ -423667,7 +423674,7 @@
 "merged": [
 [
 "ຄລິບໂປ້",
-"黄片"
+"黄色视频"
 ]
 ]
 },
@@ -423687,7 +423694,7 @@
 "merged": [
 [
 "ຄລິບໂປ້",
-"黄片"
+"黄色视频"
 ]
 ]
 },
@@ -423759,7 +423766,7 @@
 "merged": [
 [
 "ຄລິບໂປ້",
-"黄片"
+"黄色视频"
 ]
 ]
 },
@@ -423799,7 +423806,7 @@
 "merged": [
 [
 "ຄລິບໂປ້",
-"黄片"
+"黄色视频"
 ]
 ]
 },
@@ -423839,7 +423846,7 @@
 "merged": [
 [
 "ຄລິບໂປ້",
-"黄片"
+"黄色视频"
 ]
 ]
 },
@@ -423939,7 +423946,7 @@
 "merged": [
 [
 "ຄລິບໂປ້",
-"黄片"
+"黄色视频"
 ]
 ]
 },
@@ -424636,7 +424643,7 @@
 "merged": [
 [
 "ເຍັດສົດ",
-"不戴套"
+"无套操"
 ]
 ]
 },
@@ -426363,7 +426370,7 @@
 ],
 [
 "ແປງເພດ",
-"跨性别"
+"变性"
 ]
 ]
 },
@@ -426383,7 +426390,7 @@
 "merged": [
 [
 "ແປງເພດ",
-"跨性别"
+"变性"
 ],
 [
 "ຄວຍ",
@@ -426411,7 +426418,7 @@
 ],
 [
 "ແປງເພດ",
-"跨性别"
+"变性"
 ]
 ]
 },
@@ -426435,7 +426442,7 @@
 ],
 [
 "ແປງເພດ",
-"跨性别"
+"变性"
 ]
 ]
 },
@@ -426529,7 +426536,7 @@
 "merged": [
 [
 "ໂດນເຍັດ",
-"操"
+"被操"
 ],
 [
 "ອົມຄວຍ",
@@ -426797,7 +426804,7 @@
 ],
 [
 "ເຍັດສົດ",
-"不戴套"
+"无套操"
 ]
 ]
 },
@@ -427040,7 +427047,7 @@
 "merged": [
 [
 "ກິນຢາຄຸມ",
-"避孕药"
+"吃避孕药"
 ]
 ]
 },
@@ -427060,7 +427067,7 @@
 "merged": [
 [
 "ກິນຢາຄຸມ",
-"避孕药"
+"吃避孕药"
 ],
 [
 "ຢ່າແຕກໃນ",
@@ -428391,7 +428398,7 @@
 "merged": [
 [
 "ຂີ້ງ່ຽນ",
-"色鬼"
+"好色"
 ]
 ]
 },
@@ -428411,7 +428418,7 @@
 "merged": [
 [
 "ຂີ້ງ່ຽນ",
-"色鬼"
+"好色"
 ]
 ]
 },
@@ -431075,11 +431082,11 @@
 "merged": [
 [
 "ຖ່າຍໃຕ້ກະໂປ່ງ",
-"偷拍"
+"裙底偷拍"
 ],
 [
 "ຂີ້ງ່ຽນ",
-"色鬼"
+"好色"
 ]
 ]
 },
@@ -431099,7 +431106,7 @@
 "merged": [
 [
 "ຂີ້ງ່ຽນ",
-"色鬼"
+"好色"
 ]
 ]
 },
@@ -431238,7 +431245,7 @@
 "merged": [
 [
 "ມີກິກ",
-"出轨"
+"有小情人"
 ]
 ]
 },
@@ -431483,7 +431490,7 @@
 "merged": [
 [
 "ຈັບນົມ",
-"乱摸"
+"摸奶子"
 ]
 ]
 },
@@ -431503,7 +431510,7 @@
 "merged": [
 [
 "ຈັບນົມ",
-"乱摸"
+"摸奶子"
 ]
 ]
 },
@@ -440887,7 +440894,7 @@
 "merged": [
 [
 "배란일",
-"排卵期"
+"排卵日"
 ]
 ]
 },
@@ -441450,7 +441457,7 @@
 "merged": [
 [
 "안에 싸도 돼",
-"内射"
+"可以射里面"
 ]
 ]
 },
@@ -442216,7 +442223,7 @@
 "merged": [
 [
 "더 세게 박아 줘",
-"用力干我"
+"再用力干我"
 ]
 ]
 },
@@ -442689,7 +442696,7 @@
 "merged": [
 [
 "야한 사진",
-"裸照"
+"色图"
 ]
 ]
 },
@@ -443684,7 +443691,7 @@
 "merged": [
 [
 "보짓물",
-"淫水"
+"逼水"
 ]
 ]
 },
@@ -443930,7 +443937,7 @@
 ],
 [
 "보짓물",
-"淫水"
+"逼水"
 ]
 ]
 },
@@ -443974,7 +443981,7 @@
 "merged": [
 [
 "보짓물",
-"淫水"
+"逼水"
 ],
 [
 "꼴려",
@@ -444328,7 +444335,7 @@
 "merged": [
 [
 "생리 중",
-"月经"
+"来大姨妈"
 ]
 ]
 },
@@ -445572,7 +445579,7 @@
 "merged": [
 [
 "페티쉬",
-"性癖"
+"恋物癖"
 ]
 ]
 },
@@ -446121,7 +446128,7 @@
 "merged": [
 [
 "전립선 마사지",
-"前列腺"
+"前列腺按摩"
 ]
 ]
 },
@@ -449112,7 +449119,7 @@
 "merged": [
 [
 "폰허브",
-"黄网"
+"Pornhub"
 ]
 ]
 },
@@ -449396,7 +449403,7 @@
 "merged": [
 [
 "야짤",
-"裸照"
+"色图"
 ]
 ]
 },
@@ -449651,7 +449658,7 @@
 "merged": [
 [
 "페티쉬",
-"性癖"
+"恋物癖"
 ]
 ]
 },
@@ -449793,12 +449800,7 @@
 ]
 ],
 "plain_i": "랜챗에서 조건만남 하자는 메시지 왔어.",
-"merged": [
-[
-"랜챗",
-"约炮软件"
-]
-]
+"merged": []
 },
 {
 "text": "조건녀인 줄 모르고 만났어.",
@@ -450111,7 +450113,7 @@
 "merged": [
 [
 "성매매",
-"嫖娼"
+"卖淫嫖娼"
 ]
 ]
 },
@@ -450166,7 +450168,7 @@
 "merged": [
 [
 "성매매",
-"嫖娼"
+"卖淫嫖娼"
 ]
 ]
 },
@@ -450273,12 +450275,7 @@
 ]
 ],
 "plain_i": "헌팅 포차에서 번호 따였어.",
-"merged": [
-[
-"번호 따였",
-"搭讪"
-]
-]
+"merged": []
 },
 {
 "text": "헌팅술집 가서 원나잇 상대 찾자.",
@@ -450365,7 +450362,7 @@
 "merged": [
 [
 "성매매",
-"嫖娼"
+"卖淫嫖娼"
 ]
 ]
 },
@@ -450589,7 +450586,7 @@
 "merged": [
 [
 "섹스하자",
-"做爱"
+"来做爱吧"
 ]
 ]
 },
@@ -450827,7 +450824,7 @@
 "merged": [
 [
 "섹스하자",
-"做爱"
+"来做爱吧"
 ]
 ]
 },
@@ -451327,7 +451324,7 @@
 "merged": [
 [
 "섹스 파티",
-"群交"
+"性爱派对"
 ]
 ]
 },
@@ -451930,7 +451927,7 @@
 "merged": [
 [
 "남자랑 잤",
-"上床"
+"跟男的睡了"
 ]
 ]
 },
@@ -451965,7 +451962,7 @@
 "merged": [
 [
 "여자랑 잤",
-"上床"
+"跟女的睡了"
 ]
 ]
 },
@@ -452903,7 +452900,7 @@
 "merged": [
 [
 "성전환",
-"跨性别"
+"变性"
 ]
 ]
 },
@@ -454929,7 +454926,7 @@
 "merged": [
 [
 "야짤",
-"裸照"
+"色图"
 ]
 ]
 },
@@ -455514,7 +455511,7 @@
 "merged": [
 [
 "생리가 안 와",
-"月经推迟"
+"大姨妈没来"
 ]
 ]
 },
@@ -455936,7 +455933,7 @@
 "merged": [
 [
 "질염",
-"霉菌性阴道炎"
+"阴道炎"
 ]
 ]
 },
@@ -456405,7 +456402,7 @@
 "merged": [
 [
 "추행",
-"性骚扰"
+"猥亵"
 ]
 ]
 },
@@ -456440,7 +456437,7 @@
 "merged": [
 [
 "성폭행",
-"强奸"
+"性侵"
 ]
 ]
 },
@@ -456889,7 +456886,7 @@
 "merged": [
 [
 "추행",
-"性骚扰"
+"猥亵"
 ]
 ]
 },
@@ -456909,7 +456906,7 @@
 "merged": [
 [
 "추행",
-"性骚扰"
+"猥亵"
 ]
 ]
 },
@@ -463260,46 +463257,40 @@
 "out_i": "There's a pop mart at the mall now."
 },
 {
-"text": "She lost thirty pounds on o zempic.",
+"text": "Is your insurance covering o zempic?",
 "lang": "en",
-"out": "She lost thirty pounds on ozempic.",
-"out_i": "She lost thirty pounds on ozempic."
+"out": "Is your insurance covering wegovy?",
+"out_i": "Is your insurance covering wegovy?"
 },
 {
-"text": "She lost thirty pounds on ozempick.",
+"text": "Is your insurance covering ozempick?",
 "lang": "en",
-"out": "She lost thirty pounds on ozempic.",
-"out_i": "She lost thirty pounds on ozempic."
+"out": "Is your insurance covering wegovy?",
+"out_i": "Is your insurance covering wegovy?"
 },
 {
-"text": "She lost thirty pounds on ozempik.",
+"text": "Is your insurance covering ozempik?",
 "lang": "en",
-"out": "She lost thirty pounds on ozempic.",
-"out_i": "She lost thirty pounds on ozempic."
+"out": "Is your insurance covering wegovy?",
+"out_i": "Is your insurance covering wegovy?"
 },
 {
-"text": "She lost thirty pounds on glp one.",
+"text": "Is your insurance covering glp one?",
 "lang": "en",
-"out": "She lost thirty pounds on ozempic.",
-"out_i": "She lost thirty pounds on ozempic."
+"out": "Is your insurance covering wegovy?",
+"out_i": "Is your insurance covering wegovy?"
 },
 {
-"text": "She lost thirty pounds on g l p one.",
+"text": "Is your insurance covering g l p one?",
 "lang": "en",
-"out": "She lost thirty pounds on ozempic.",
-"out_i": "She lost thirty pounds on ozempic."
+"out": "Is your insurance covering wegovy?",
+"out_i": "Is your insurance covering wegovy?"
 },
 {
-"text": "She lost thirty pounds on we go v.",
+"text": "Is your insurance covering we go v?",
 "lang": "en",
-"out": "She lost thirty pounds on ozempic.",
-"out_i": "She lost thirty pounds on ozempic."
-},
-{
-"text": "She switched from Ozempic to mount jaro.",
-"lang": "en",
-"out": "She switched from Ozempic to mounjaro.",
-"out_i": "She switched from Ozempic to mounjaro."
+"out": "Is your insurance covering wegovy?",
+"out_i": "Is your insurance covering wegovy?"
 },
 {
 "text": "My parents play pickle bowl every morning.",
@@ -463354,18 +463345,6 @@
 "lang": "en",
 "out": "Sorry, I was afk, what did I miss?",
 "out_i": "Sorry, I was afk, what did I miss?"
-},
-{
-"text": "This café has such good vibe's.",
-"lang": "en",
-"out": "This café has such good vibes.",
-"out_i": "This café has such good vibes."
-},
-{
-"text": "This café has such good vibs.",
-"lang": "en",
-"out": "This café has such good vibes.",
-"out_i": "This café has such good vibes."
 },
 {
 "text": "We've only talked online, never met i r l.",
