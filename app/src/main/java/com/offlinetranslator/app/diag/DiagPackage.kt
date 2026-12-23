@@ -46,6 +46,10 @@ object DiagPackage {
         val clips = if (withAudio) DiagJournal.audioDir()?.listFiles()?.filter { it.isFile && it.name.endsWith(".wav") }
             ?.sortedBy { it.lastModified() }.orEmpty() else emptyList()
         // R71 第二批：对话页录屏（只有本 App 对话页画面），文件名里是开始时间（毫秒）
+        // R71 第三批：连续原始录音（放大前，m4a），文件名 raw-<开麦时刻>-<文件起点毫秒>
+        if (withAudio) RawAudio.sync()
+        val raws = if (withAudio) RawAudio.dir()?.listFiles()?.filter { it.isFile && it.name.endsWith(".m4a") && it.length() > 0 }
+            ?.sortedBy { it.name }.orEmpty() else emptyList()
         val screens = if (withScreen) File(ctx.cacheDir, ScreenRecorder.DIR).listFiles()
             ?.filter { it.isFile && it.name.endsWith(".mp4") && it.length() > 0 }?.sortedBy { it.name }.orEmpty() else emptyList()
         val info = StringBuilder()
@@ -54,7 +58,7 @@ object DiagPackage {
         info.append('\n').append(runCatching { CrashLog.deviceInfo(ctx) }.getOrElse { "设备信息读取失败：$it" }).append('\n')
         info.append(runCatching { extraInfo(ctx) }.getOrElse { "其他信息读取失败：$it" })
         LastUsed.previousStep?.let { info.append("\n上次退出前最后的原生步骤：").append(it) }
-        info.append("\n\n句子记录 ").append(journal.size).append(" 条，录音 ").append(clips.size).append(" 段，录屏 ").append(screens.size).append(" 段\n")
+        info.append("\n\n句子记录 ").append(journal.size).append(" 条，录音 ").append(clips.size).append(" 段，连续录音 ").append(raws.size).append(" 个，录屏 ").append(screens.size).append(" 段\n")
         files["info.txt"] = info.toString().toByteArray()
         CrashLog.historyFile(ctx)?.takeIf { it.exists() }?.let { files["crashes.txt"] = it.readBytes() }
         files["settings.json"] = settingsJson(ctx).toByteArray()
@@ -62,6 +66,7 @@ object DiagPackage {
         files["logcat.txt"] = logcat().toByteArray()
         for (c in clips) runCatching { files["audio/" + c.name] = c.readBytes() }
         for (v in screens) runCatching { files["screen/" + v.name] = v.readBytes() }
+        for (r in raws) runCatching { files["raw/" + r.name] = r.readBytes() }
         // 最近 5 段对话记录原文件（含整段上下文）
         File(ctx.filesDir, "history").listFiles()?.filter { it.isFile && it.name.endsWith(".json") }
             ?.sortedByDescending { it.lastModified() }?.take(5)
@@ -69,7 +74,7 @@ object DiagPackage {
         val zip = zip(files)
         val name = "diag-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date()) + "-" +
             versionTag(ctx) + "-" + randomTag() + ".otdiag"
-        val summary = "句子 ${journal.size} 条，录音 ${clips.size} 段，录屏 ${screens.size} 段，约 ${(zip.size + 1023) / 1024} KB"
+        val summary = "句子 ${journal.size} 条，录音 ${clips.size} 段，连续录音 ${raws.size} 个，录屏 ${screens.size} 段，约 ${(zip.size + 1023) / 1024} KB"
         return Built(encrypt(zip, publicKey(ctx)), name, summary)
     }
 
@@ -154,12 +159,22 @@ object DiagPackage {
 
     /** App 自己进程的运行日志（安卓只给读自己的，不用权限） */
     private fun logcat(): String = runCatching {
-        val p = ProcessBuilder("logcat", "-d", "-t", "4000", "-v", "threadtime", "--pid=" + android.os.Process.myPid())
+        // 录屏/连续录音的编码器每秒刷几十行（340c67d 那包最后 4000 行里 83% 是它们），先去掉再取最后 20000 行
+        val p = ProcessBuilder("logcat", "-d", "-t", "60000", "-v", "threadtime", "--pid=" + android.os.Process.myPid())
             .redirectErrorStream(true).start()
-        val text = p.inputStream.bufferedReader().readText()
+        val lines = p.inputStream.bufferedReader().readLines()
         p.waitFor()
-        text.takeLast(1_500_000)
+        lines.filterNot { isCodecNoise(it) }.takeLast(20000).joinToString("\n").takeLast(4_000_000)
     }.getOrElse { "读取运行日志失败：$it" }
+
+    private val CODEC_TAG = Regex("^(CCodec|Codec2|C2|MediaCodec|MPEG4Writer|MediaMuxer|ACodec|OMX|BufferPool|BufferQueue|VideoBox|hw-|MediaCodecList|ColorUtils|ReflectedParamUpdater|SurfaceUtils|GraphicBuffer|Gralloc|AHardwareBuffer|AidlBufferPool|codec2)")
+
+    /** threadtime 格式“日期 时间 进程 线程 级别 标签: 内容”：标签是编码器类的算刷屏 */
+    fun isCodecNoise(line: String): Boolean {
+        val parts = line.trimStart().split(Regex("\\s+"), limit = 6)
+        if (parts.size < 6) return false
+        return CODEC_TAG.containsMatchIn(parts[5])
+    }
 
     private fun versionTag(ctx: Context): String = runCatching {
         ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName.orEmpty().substringAfterLast('-')

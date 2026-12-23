@@ -437,7 +437,7 @@ fun ConversationScreen(
             )
         }
 
-        // 居中的轻提示（不打断对话，自动消失）
+        // 轻提示（不打断对话，自动消失）
         val toastText = state.notice ?: toast
         val lastToast = remember { arrayOf("") }
         if (toastText != null) lastToast[0] = toastText
@@ -447,7 +447,8 @@ fun ConversationScreen(
             else fadeIn(tween(AppMotion.ENTER_MS)) + scaleIn(tween(AppMotion.ENTER_MS), initialScale = 0.92f),
             exit = if (reduceMotion) fadeOut(tween(AppMotion.EXIT_MS))
             else fadeOut(tween(AppMotion.EXIT_MS)) + scaleOut(tween(AppMotion.EXIT_MS), targetScale = 0.96f),
-            modifier = Modifier.align(Alignment.Center).padding(horizontal = 32.dp),
+            // 放在偏上的位置（D-031L）：原来在正中间，会盖住正在出字的最新几行
+            modifier = Modifier.align(androidx.compose.ui.BiasAlignment(0f, -0.6f)).padding(horizontal = 32.dp),
         ) {
             Text(
                 toastText ?: lastToast[0],
@@ -1538,7 +1539,10 @@ private fun Bubble(
     // 长文字稍微缩小字号、放宽行距，一屏能看完整句，不用来回滑
     // 按原文长度判断（翻译开始前就知道），不会在译文逐字出来的途中突然换字号
     val cjk = m.fromLang == Lang.ZH || m.fromLang == Lang.JA || m.fromLang == Lang.KO
-    val long = source.length > (if (cjk) 30 else 80)
+    // 边说边出的气泡从一开始就用小一号的字，说完也不变回去（D-031L）：真机录屏里一句话说到第 80 个字符时译文字号 28→22 突然一缩，整泡重排
+    val wasLive = remember(m.id) { booleanArrayOf(false) }
+    if (live) wasLive[0] = true
+    val long = wasLive[0] || source.length > (if (cjk) 30 else 80)
 
     // 新气泡轻微弹性出现
     val scale = remember { androidx.compose.animation.core.Animatable(if (animateIn) 0.92f else 1f) }

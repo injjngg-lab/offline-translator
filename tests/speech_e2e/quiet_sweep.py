@@ -25,16 +25,22 @@ def main():
     p.add_argument("--lang", default="en")
     p.add_argument("--tier", default="standard")
     p.add_argument("--th", default="0,5,8,10,12,15,18,20,25,30")
+    # D-009E：按放大前信噪比（segmentSnrRaw）+ 放大倍数选模型：raw ≥ 门槛且放大 < --gain 才用基础模型（快模型）
+    p.add_argument("--raw-th", default="5,8,10,12,15,18,20,22,25,28,30")
+    p.add_argument("--gain", default="4,8,16,1e9")
     a = p.parse_args()
     rows = [json.loads(l) for f in glob.glob(a.dir + "/**/*.jsonl", recursive=True) for l in open(f, encoding="utf-8")]
     rows = [r for r in rows if r["tier"] == a.tier and r["lang"] == a.lang and r.get("quiet_sweep")]
     print(f"{len(rows)} 句")
 
-    def wer(pick):
+    def wer(pick, key="snr"):
         g = collections.defaultdict(lambda: [0, 0])
         for r in rows:
             sw = r["quiet_sweep"]
-            texts = [q if pick(s) else b for s, b, q in zip(sw["snr"], sw["base"], sw["quiet"])]
+            if key != "snr" and not sw.get(key):
+                continue
+            ks = sw[key] if key == "snr" else list(zip(sw["raw"], sw["boost"]))
+            texts = [q if pick(s) else b for s, b, q in zip(ks, sw["base"], sw["quiet"])]
             hyp = ac.join_recognized(texts, a.lang) if texts else ""
             rt, ht = eb.norm_tokens(r["text"], a.lang), eb.norm_tokens(hyp, a.lang)
             d, i, s = eb.edit_ops(rt, ht)
@@ -47,6 +53,28 @@ def main():
     print("全用安静模型", wer(lambda s: True))
     for th in map(float, a.th.split(",")):
         print(f"≥{th:g} dB", wer(lambda s, th=th: s is not None and s >= th))
+    if any(r["quiet_sweep"].get("raw") for r in rows):
+        # 注意 pick 返回 True = 用 quiet 那个模型（本工具里 quiet 是“安静时换的模型”，英语标准档 QUIET_TIER 配的是快模型）
+        print("— 放大前信噪比 raw + 放大倍数 boost（D-009E）：raw ≥ 门槛且 boost < 倍数 → 用 quiet 那个模型 —")
+        for gx in map(float, a.gain.split(",")):
+            for th in map(float, a.raw_th.split(",")):
+                print(f"raw≥{th:g} dB 且放大<{gx:g}", wer(lambda k, th=th, gx=gx: k[0] is not None and k[0] >= th and k[1] < gx, "raw"))
+        for c in ("clean", "phone", "noisy"):
+            sn = sorted(x for r in rows if r["cond"] == c for x in (r["quiet_sweep"].get("raw") or []) if x is not None)
+            bo = sorted(x for r in rows if r["cond"] == c for x in (r["quiet_sweep"].get("boost") or []))
+            if sn:
+                for th in map(float, a.raw_th.split(",")):
+                    tot = big = 0.0
+                    for r in rows:
+                        if r["cond"] != c or not r["quiet_sweep"].get("raw"):
+                            continue
+                        for x_, d_ in zip(r["quiet_sweep"]["raw"], r.get("seg_s") or []):
+                            tot += d_
+                            big += d_ if (x_ is None or x_ < th) else 0
+                    if tot:
+                        print(f"  {c} raw≥{th:g} dB：{100 * big / tot:.0f}% 录音时长走抗噪模型")
+                print(f"{c} raw 中位 {statistics.median(sn):.1f}，10% {sn[len(sn) // 10]:.1f}，90% {sn[len(sn) * 9 // 10]:.1f}；"
+                      f"放大 中位 {statistics.median(bo):.1f}，90% {bo[len(bo) * 9 // 10]:.1f}")
     for c in ("clean", "phone", "noisy"):
         sn = sorted(x for r in rows if r["cond"] == c for x in r["quiet_sweep"]["snr"] if x is not None)
         if sn:

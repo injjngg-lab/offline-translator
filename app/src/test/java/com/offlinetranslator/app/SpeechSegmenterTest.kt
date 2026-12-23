@@ -44,6 +44,10 @@ class SpeechSegmenterTest {
             if (got != c.getString("polished")) bad += "收尾 ${c.getString("out")}（原文 ${c.getString("piece")}）期望 ${c.getString("polished")} 实际 $got"
             val sole = SpeechSegmenter.polish(c.getString("out"), c.getString("piece"), c.getString("src"), c.getString("tgt"), sole = true)
             if (sole != c.getString("sole")) bad += "单段收尾 ${c.getString("out")}（原文 ${c.getString("piece")}）期望 ${c.getString("sole")} 实际 $sole"
+            if (c.has("more")) {
+                val more = SpeechSegmenter.polish(c.getString("out"), c.getString("piece"), c.getString("src"), c.getString("tgt"), more = true)
+                if (more != c.getString("more")) bad += "后面还有块的收尾 ${c.getString("out")}（原文 ${c.getString("piece")}）期望 ${c.getString("more")} 实际 $more"
+            }
         }
         val joins = root.getJSONArray("join")
         for (i in 0 until joins.length()) {

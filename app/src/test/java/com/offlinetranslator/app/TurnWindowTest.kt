@@ -157,4 +157,66 @@ class TurnWindowTest {
         assertFalse(e.admit(sec(6f)))
         assertFalse(e.admit(sec(5f)))
     }
+
+    /** D-007E 拼接再截：硬切的一段定稿后，下一段第一段要带上它的原文；停顿切的不带 */
+    @Test
+    fun seamAfterForcedCut() {
+        val t = TurnWindow(Lang.EN, Lang.ZH)
+        t.admit(sec(9f), cut = true)
+        t.openSource = "it's easy to look at that screen."
+        t.openPieces = listOf("it's easy to look at that screen.")
+        assertEquals(null, t.seamFor(listOf("x"), 0))   // 还没定稿
+        assertTrue(t.admit(sec(9f), cut = false))       // 9+0.2+9 > 10 秒 → 前一段定稿
+        assertEquals("it's easy to look at that screen.", t.seamFor(listOf("And see this ticket."), 0))
+        assertEquals(null, t.seamFor(listOf("a", "b"), 1))
+        t.openSource = "And see this ticket."
+        t.openPieces = listOf("And see this ticket.")
+        assertTrue(t.admit(sec(9f)))                    // 前一段是停顿切的 → 不带
+        assertEquals(null, t.seamFor(listOf("Next."), 0))
+        // 新气泡紧接着上一个气泡的必切点：带上一个气泡的原文
+        val n = TurnWindow(Lang.EN, Lang.ZH)
+        n.seamTail = "We went to the market and"
+        n.admit(sec(3f))
+        assertEquals(null, n.seamFor(listOf("bought apples."), 0))
+        n.tailCut = true
+        assertEquals("We went to the market and", n.seamFor(listOf("bought apples."), 0))
+    }
+
+    @Test
+    fun seamOverlapIsCutFromAudioWhenMergedAndFromTextWhenAlone() {
+        // D-033L：必切后的下一段开头多带切口前 2 秒录音
+        val sr = 16000
+        fun ramp(from: Int, n: Int) = FloatArray(n) { (from + it).toFloat() }
+        // 能并进未定稿部分一起识别：重叠那截前面已经有了，去掉，紧挨着接上（不垫静音）
+        val t = TurnWindow(Lang.EN, Lang.ZH)
+        t.admit(ramp(0, sr * 3))
+        val second = ramp(sr * 1, sr * 4)                      // 开头 2 秒是上一段的最后 2 秒
+        val peek = t.peekWindow(second, sr * 2)
+        assertEquals(sr * 5, peek.size)
+        assertEquals((sr * 3).toFloat(), peek[sr * 3], 0f)
+        t.admit(second, sr * 2)
+        assertEquals(sr * 5, t.windowAudio().size)
+        assertEquals(sr * 5L, t.heardSamples)
+        assertEquals(0, t.openHeadOverlap)
+        assertEquals("anything", t.trimSeam("anything"))
+        // 并不进去（前面的要先定稿）：这一段带着重叠单独识别，文字上按已定稿的原文去重，定稿的原文不动
+        val u = TurnWindow(Lang.EN, Lang.ZH)
+        u.admit(FloatArray(sr * 9))
+        u.openSource = "the algorithm isn't a neutral judge of."
+        val next = FloatArray(sr * 9)
+        assertSame(next, u.peekWindow(next, sr * 2))
+        assertTrue(u.admit(next, sr * 2))
+        assertEquals(sr * 2, u.openHeadOverlap)
+        assertEquals("what people want to watch", u.trimSeam("A neutral judge of what people want to watch"))
+        assertEquals("lcs", u.lastSeam)
+        assertEquals("the algorithm isn't a neutral judge of.", u.committedSource)
+        // 另起气泡：用上一个气泡的原文去重
+        val v = TurnWindow(Lang.EN, Lang.ZH)
+        v.seamTail = "they sell it in over eighty countries"
+        v.admit(FloatArray(sr * 9), sr * 2)
+        assertEquals("and the money goes back", v.trimSeam("over eighty countries and the money goes back"))
+        // 对不上：原样，不硬删
+        assertEquals("Money comes from the platform", v.trimSeam("Money comes from the platform"))
+        assertEquals("plain", v.lastSeam)
+    }
 }
