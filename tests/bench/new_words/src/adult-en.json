@@ -918,13 +918,15 @@
     "src": "Video call him first, he might be catfishing you.",
     "ref": {
      "zh": "先跟他视频一下，说不定他是照骗。"
-    }
+    },
+    "cid": "en-a-catfish-1"
    },
    {
     "src": "Is he real or a catfish?",
     "ref": {
      "zh": "他是真人还是照骗？"
-    }
+    },
+    "cid": "en-a-catfish-2"
    }
   ],
   "neg": [
@@ -959,7 +961,8 @@
     "src": "Her pics looked nothing like her, I got catfished.",
     "ref": {
      "zh": "她照片和本人完全不一样，我被照骗了。"
-    }
+    },
+    "cid": "en-a-catfish-0"
    }
   ],
   "neg": []
@@ -1366,13 +1369,15 @@
     "src": "Bro, a six-hour goon session is not normal.",
     "ref": {
      "zh": "哥们，一撸六个小时不正常。"
-    }
+    },
+    "cid": "en-a-gooning-1"
    },
    {
     "src": "He skipped the party to stay home gooning.",
     "ref": {
      "zh": "他不去派对，在家沉迷撸管。"
-    }
+    },
+    "cid": "en-a-gooning-0"
    },
    {
     "src": "Gooning is ruining his sleep.",
@@ -1875,13 +1880,15 @@
     "src": "You're not gonna clap her cheeks if you keep talking about crypto.",
     "ref": {
      "zh": "你再聊加密货币就别想跟她啪啪啪了。"
-    }
+    },
+    "cid": "en-a-clap-cheeks-2"
    },
    {
     "src": "He came back from Cancun bragging he was clapping cheeks all week.",
     "ref": {
      "zh": "他从坎昆回来，吹自己啪了一整个星期。"
-    }
+    },
+    "cid": "en-a-clap-cheeks-1"
    }
   ],
   "neg": []

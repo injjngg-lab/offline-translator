@@ -458,13 +458,15 @@
     "src": "Waking up at 4 a.m. is part of his sigma grindset.",
     "ref": {
      "zh": "早上四点起床是他那套孤狼奋斗哲学的一部分。"
-    }
+    },
+    "cid": "en-p2-sigma-1"
    },
    {
     "src": "Eating lunch alone isn't a sigma grindset, bro, it's just lonely.",
     "ref": {
      "zh": "一个人吃午饭不叫独狼，兄弟，那叫孤单。"
-    }
+    },
+    "cid": "en-p2-sigma-2"
    }
   ]
  },
@@ -496,7 +498,8 @@
     "src": "I have no idea what skibidi even means.",
     "ref": {
      "zh": "我根本不知道\"斯基比迪\"是啥意思。"
-    }
+    },
+    "cid": "en-p2-skibidi-2"
    }
   ]
  },
@@ -517,7 +520,8 @@
     "src": "Have you seen that Skibidi Toilet video?",
     "ref": {
      "zh": "你看过那个马桶人的视频吗？"
-    }
+    },
+    "cid": "en-p2-skibidi-1"
    }
   ]
  },
@@ -559,7 +563,8 @@
     "src": "Tripping on stage? That's minus aura, bro.",
     "ref": {
      "zh": "在台上摔了一跤？气场直接掉一千分。"
-    }
+    },
+    "cid": "en-p2-aura-0"
    }
   ]
  },
@@ -581,7 +586,8 @@
     "src": "You lost aura when you yelled at the waiter.",
     "ref": {
      "zh": "你对服务员大吼的时候，气场全没了。"
-    }
+    },
+    "cid": "en-p2-aura-2"
    }
   ]
  },
@@ -608,7 +614,8 @@
     "src": "He's just standing there aura farming with his sunglasses on.",
     "ref": {
      "zh": "他戴个墨镜站那儿，纯粹在凹造型装酷。"
-    }
+    },
+    "cid": "en-p2-aura-1"
    }
   ]
  },
@@ -1423,19 +1430,22 @@
     "src": "People say unalive on TikTok so the video doesn't get taken down.",
     "ref": {
      "zh": "大家在TikTok上用\"unalive\"代替\"死\"，免得视频被删。"
-    }
+    },
+    "cid": "en-p2-unalive-0"
    },
    {
     "src": "The character gets unalived in episode three.",
     "ref": {
      "zh": "那个角色第三集就被弄死了。"
-    }
+    },
+    "cid": "en-p2-unalive-1"
    },
    {
     "src": "Why does everyone say unalive instead of just \"die\"?",
     "ref": {
      "zh": "为什么大家都说\"unalive\"，不直接说\"死\"？"
-    }
+    },
+    "cid": "en-p2-unalive-2"
    }
   ]
  },
@@ -1706,13 +1716,15 @@
     "src": "You ate that presentation and left no crumbs, seriously.",
     "ref": {
      "zh": "你那场汇报真的绝了。"
-    }
+    },
+    "cid": "en-p2-left-no-crumbs-1"
    },
    {
     "src": "The whole cast left no crumbs.",
     "ref": {
      "zh": "全体演员都杀疯了。"
-    }
+    },
+    "cid": "en-p2-left-no-crumbs-2"
    }
   ]
  },
@@ -1738,7 +1750,8 @@
     "src": "Her performance last night? Ate and left no crumbs.",
     "ref": {
      "zh": "她昨晚的表演？完美，无可挑剔。"
-    }
+    },
+    "cid": "en-p2-left-no-crumbs-0"
    }
   ]
  },
@@ -2013,7 +2026,8 @@
     "src": "I need the lore behind that tattoo.",
     "ref": {
      "zh": "那个纹身背后的故事我必须得听听。"
-    }
+    },
+    "cid": "en-p2-lore-2"
    }
   ]
  },
@@ -2039,7 +2053,8 @@
     "src": "Okay, huge lore drop: my mom used to be in a band.",
     "ref": {
      "zh": "好，爆个料：我妈以前组过乐队。"
-    }
+    },
+    "cid": "en-p2-lore-1"
    }
   ]
  },
@@ -2161,7 +2176,8 @@
     "src": "He started ranting about taxes and we were like, go off king.",
     "ref": {
      "zh": "他开始吐槽税的事，我们就说：你继续，你说得都对。"
-    }
+    },
+    "cid": "en-p2-go-off-queen-2"
    }
   ]
  },
@@ -2803,7 +2819,8 @@
     "src": "Knowing your attachment style really helps in dating.",
     "ref": {
      "zh": "了解自己的依恋类型对谈恋爱很有帮助。"
-    }
+    },
+    "cid": "en-p2-attachment-style-2"
    }
   ]
  },
@@ -2824,7 +2841,8 @@
     "src": "He's got avoidant attachment, he disappears when things get serious.",
     "ref": {
      "zh": "他是回避型依恋，一认真就消失。"
-    }
+    },
+    "cid": "en-p2-attachment-style-1"
    }
   ]
  },
@@ -2846,7 +2864,8 @@
     "src": "I think I have an anxious attachment style.",
     "ref": {
      "zh": "我觉得我是焦虑型依恋。"
-    }
+    },
+    "cid": "en-p2-attachment-style-0"
    }
   ]
  },
@@ -3082,7 +3101,8 @@
     "src": "Sorry for dry texting, I was at work.",
     "ref": {
      "zh": "不好意思回得这么敷衍，我在上班。"
-    }
+    },
+    "cid": "en-p2-dry-texter-2"
    }
   ]
  },
@@ -3402,7 +3422,8 @@
     "src": "The group chat has been dead since the trip.",
     "ref": {
      "zh": "那次旅行之后群里就没人说话了。"
-    }
+    },
+    "cid": "en-p2-group-chat-2"
    }
   ],
   "neg": [
@@ -3426,7 +3447,8 @@
     "src": "Did you see what Mike said in the gc?",
     "ref": {
      "zh": "你看到迈克在群里说的话了吗？"
-    }
+    },
+    "cid": "en-p2-group-chat-1"
    }
   ]
  },
@@ -3978,7 +4000,8 @@
     "src": "She never leaves home without her emotional support water bottle.",
     "ref": {
      "zh": "她出门必带她的\"安心水杯\"。"
-    }
+    },
+    "cid": "en-p2-emotional-support-1"
    }
   ]
  },
@@ -4004,7 +4027,8 @@
     "src": "This iced coffee is my emotional support drink today.",
     "ref": {
      "zh": "今天这杯冰咖啡就是我的精神支柱。"
-    }
+    },
+    "cid": "en-p2-emotional-support-0"
    }
   ]
  },
@@ -4025,7 +4049,8 @@
     "src": "Is your dog an emotional support animal?",
     "ref": {
      "zh": "你的狗是情绪支持动物吗？"
-    }
+    },
+    "cid": "en-p2-emotional-support-2"
    }
   ]
  },
@@ -4833,7 +4858,8 @@
     "src": "That lime green outfit is so brat.",
     "ref": {
      "zh": "那身荧光绿太有叛逆辣妹味了。"
-    }
+    },
+    "cid": "en-p2-brat-summer-1"
    }
   ]
  },
@@ -4854,13 +4880,15 @@
     "src": "It's brat summer, we're going out every weekend.",
     "ref": {
      "zh": "这是放飞自我的夏天，每个周末都出去玩。"
-    }
+    },
+    "cid": "en-p2-brat-summer-0"
    },
    {
     "src": "Brat summer is over, now it's cozy season.",
     "ref": {
      "zh": "放飞的夏天结束了，现在是窝家季节。"
-    }
+    },
+    "cid": "en-p2-brat-summer-2"
    }
   ]
  },
@@ -5234,7 +5262,8 @@
     "src": "The algorithm loves cat videos, obviously.",
     "ref": {
      "zh": "平台算法显然最爱推猫视频。"
-    }
+    },
+    "cid": "en-p2-for-the-algorithm-2"
    }
   ]
  },
@@ -5255,7 +5284,8 @@
     "src": "The algorithm hates me, my views dropped to nothing.",
     "ref": {
      "zh": "算法不待见我，播放量一下掉没了。"
-    }
+    },
+    "cid": "en-p2-for-the-algorithm-1"
    }
   ]
  },
@@ -5387,7 +5417,8 @@
     "src": "What's your comfort show?",
     "ref": {
      "zh": "你的治愈系剧是哪部？"
-    }
+    },
+    "cid": "en-p2-comfort-show-2"
    }
   ]
  },
@@ -5408,7 +5439,8 @@
     "src": "When I'm sad I put on a comfort movie.",
     "ref": {
      "zh": "难过的时候我就放一部百看不厌的电影。"
-    }
+    },
+    "cid": "en-p2-comfort-show-1"
    }
   ]
  },
@@ -5835,7 +5867,8 @@
     "src": "She Slacked me the file a minute ago.",
     "ref": {
      "zh": "她一分钟前在Slack上把文件发我了。"
-    }
+    },
+    "cid": "en-p2-slack-me-1"
    }
   ]
  },
@@ -5870,7 +5903,8 @@
     "src": "Let's talk on Slack instead of email.",
     "ref": {
      "zh": "我们用Slack聊吧，别发邮件了。"
-    }
+    },
+    "cid": "en-p2-slack-me-2"
    }
   ]
  },
@@ -6897,7 +6931,8 @@
     "src": "Don't put real money into shitcoins.",
     "ref": {
      "zh": "别往山寨币里投真金白银。"
-    }
+    },
+    "cid": "en-p2-meme-coin-2"
    }
   ]
  },
@@ -6920,13 +6955,15 @@
     "src": "He lost his savings on a meme coin.",
     "ref": {
      "zh": "他把积蓄全赔在土狗币上了。"
-    }
+    },
+    "cid": "en-p2-meme-coin-0"
    },
    {
     "src": "Every celebrity has a memecoin now.",
     "ref": {
      "zh": "现在每个名人都发了自己的币。"
-    }
+    },
+    "cid": "en-p2-meme-coin-1"
    }
   ]
  },
@@ -7018,7 +7055,8 @@
     "src": "Is prompt engineer even a real job?",
     "ref": {
      "zh": "\"提示词工程师\"真的是个职业吗？"
-    }
+    },
+    "cid": "en-p2-prompt-2"
    }
   ]
  },
@@ -7255,7 +7293,8 @@
     "src": "The PreCheck line was empty this morning.",
     "ref": {
      "zh": "今天早上快速安检通道一个人都没有。"
-    }
+    },
+    "cid": "en-p2-tsa-precheck-2"
    }
   ]
  },
@@ -7276,7 +7315,8 @@
     "src": "Did you sign up for Global Entry yet?",
     "ref": {
      "zh": "你办快速入境了吗？"
-    }
+    },
+    "cid": "en-p2-tsa-precheck-1"
    }
   ]
  },
@@ -7484,7 +7524,8 @@
     "src": "Got any travel hacks for long flights?",
     "ref": {
      "zh": "长途飞行有什么小窍门吗？"
-    }
+    },
+    "cid": "en-p2-life-hack-1"
    }
   ]
  },
@@ -7510,7 +7551,8 @@
     "src": "That's the best hack for peeling garlic.",
     "ref": {
      "zh": "这是剥蒜最好用的窍门。"
-    }
+    },
+    "cid": "en-p2-life-hack-2"
    }
   ]
  },
@@ -7566,7 +7608,8 @@
     "src": "I'm not a gym girl, I prefer yoga.",
     "ref": {
      "zh": "我不是爱泡健身房的人，我更喜欢瑜伽。"
-    }
+    },
+    "cid": "en-p2-gym-rat-2"
    }
   ]
  },
@@ -7613,7 +7656,8 @@
     "src": "He clearly skipped leg day for years.",
     "ref": {
      "zh": "他明显好几年没练过腿。"
-    }
+    },
+    "cid": "en-p2-leg-day-2"
    }
   ]
  },
@@ -7634,7 +7678,8 @@
     "src": "Never skip leg day, bro.",
     "ref": {
      "zh": "兄弟，千万别跳过练腿日。"
-    }
+    },
+    "cid": "en-p2-leg-day-1"
    }
   ]
  },
@@ -7757,7 +7802,8 @@
     "src": "Bulk season means pancakes every morning.",
     "ref": {
      "zh": "增肌季就是每天早上都吃松饼。"
-    }
+    },
+    "cid": "en-p2-bulking-2"
    }
   ],
   "neg": [
@@ -7786,7 +7832,8 @@
     "src": "Pizza again? Dirty bulk, I guess.",
     "ref": {
      "zh": "又吃披萨？算是放纵式增肌吧。"
-    }
+    },
+    "cid": "en-p2-bulking-1"
    }
   ]
  },
@@ -8081,7 +8128,8 @@
     "src": "Does intermittent fasting really work?",
     "ref": {
      "zh": "间歇性断食真的有用吗？"
-    }
+    },
+    "cid": "en-p2-intermittent-fasting-2"
    }
   ]
  },
@@ -8116,7 +8164,8 @@
     "src": "My eating window is from noon to eight.",
     "ref": {
      "zh": "我的进食时间是中午到晚上八点。"
-    }
+    },
+    "cid": "en-p2-intermittent-fasting-1"
    }
   ]
  },
@@ -8164,7 +8213,8 @@
     "src": "Every day is a cheat day at grandma's house.",
     "ref": {
      "zh": "在外婆家天天都是放纵日。"
-    }
+    },
+    "cid": "en-p2-cheat-day-2"
    }
   ]
  },
@@ -8186,7 +8236,8 @@
     "src": "This burger is my cheat meal for the week.",
     "ref": {
      "zh": "这个汉堡就是我这周的欺骗餐。"
-    }
+    },
+    "cid": "en-p2-cheat-day-1"
    }
   ]
  },
@@ -8274,7 +8325,8 @@
     "src": "Just air fry it for ten minutes.",
     "ref": {
      "zh": "用空气炸锅炸十分钟就行。"
-    }
+    },
+    "cid": "en-p2-air-fryer-2"
    }
   ]
  },
@@ -8296,7 +8348,8 @@
     "src": "Air-fried wings are just as good.",
     "ref": {
      "zh": "空气炸锅做的鸡翅一样好吃。"
-    }
+    },
+    "cid": "en-p2-air-fryer-1"
    }
   ]
  },
@@ -8330,7 +8383,8 @@
     "src": "She lost ten pounds on the keto diet.",
     "ref": {
      "zh": "她靠生酮饮食瘦了十磅。"
-    }
+    },
+    "cid": "en-p2-keto-2"
    }
   ]
  },
@@ -8351,7 +8405,8 @@
     "src": "Is this dessert keto-friendly?",
     "ref": {
      "zh": "这个甜点适合生酮饮食吗？"
-    }
+    },
+    "cid": "en-p2-keto-1"
    }
   ]
  },
@@ -8423,7 +8478,8 @@
     "src": "Bottomless brunch always turns into a nap.",
     "ref": {
      "zh": "畅饮早午餐最后总是变成睡午觉。"
-    }
+    },
+    "cid": "en-p2-bottomless-brunch-2"
    }
   ]
  },
@@ -8444,7 +8500,8 @@
     "src": "Bottomless mimosas for two hours, I'm in.",
     "ref": {
      "zh": "两小时无限续含羞草鸡尾酒，算我一个。"
-    }
+    },
+    "cid": "en-p2-bottomless-brunch-1"
    }
   ]
  },
@@ -8578,7 +8635,8 @@
     "src": "The same ghost kitchen runs five virtual restaurants.",
     "ref": {
      "zh": "同一个厨房挂了五个虚拟店铺。"
-    }
+    },
+    "cid": "en-p2-ghost-kitchen-2"
    }
   ]
  },
@@ -8800,7 +8858,8 @@
     "src": "Great gym sesh this morning.",
     "ref": {
      "zh": "今早健身练得很爽。"
-    }
+    },
+    "cid": "en-p2-sesh-1"
    }
   ]
  },
@@ -8826,7 +8885,8 @@
     "src": "We had a gaming sesh until 3 a.m.",
     "ref": {
      "zh": "我们打游戏打到凌晨三点。"
-    }
+    },
+    "cid": "en-p2-sesh-2"
    }
   ]
  },
@@ -8879,7 +8939,8 @@
     "src": "We're down twenty points, it's GG.",
     "ref": {
      "zh": "落后二十分，没戏了。"
-    }
+    },
+    "cid": "en-p2-gg-1"
    }
   ]
  },
@@ -8900,7 +8961,8 @@
     "src": "He typed \"gg ez\" and everybody got mad.",
     "ref": {
      "zh": "他打了句\"太简单了\"，大家都火了。"
-    }
+    },
+    "cid": "en-p2-gg-2"
    }
   ]
  },
@@ -9343,7 +9405,8 @@
     "src": "Some countries banned loot boxes.",
     "ref": {
      "zh": "有些国家禁止游戏开箱。"
-    }
+    },
+    "cid": "en-p2-loot-box-2"
    }
   ]
  },
@@ -9378,7 +9441,8 @@
     "src": "Gacha games are basically gambling.",
     "ref": {
      "zh": "抽卡游戏基本就是赌博。"
-    }
+    },
+    "cid": "en-p2-loot-box-1"
    }
   ]
  },
@@ -9631,7 +9695,8 @@
     "src": "She became a TikTok affiliate selling kitchen stuff.",
     "ref": {
      "zh": "她成了TikTok带货达人，专卖厨房用品。"
-    }
+    },
+    "cid": "en-p2-tiktok-shop-affiliate-2"
    }
   ]
  },
@@ -9658,13 +9723,15 @@
     "src": "Use my affiliate link and I get a small cut.",
     "ref": {
      "zh": "用我的带货链接买，我能拿点佣金。"
-    }
+    },
+    "cid": "en-p2-tiktok-shop-affiliate-0"
    },
    {
     "src": "Half her income is from affiliate links.",
     "ref": {
      "zh": "她一半收入来自推广链接。"
-    }
+    },
+    "cid": "en-p2-tiktok-shop-affiliate-1"
    }
   ]
  },
@@ -9705,7 +9772,8 @@
     "src": "The new drop is at 10 a.m., set an alarm.",
     "ref": {
      "zh": "新品上午十点发售，定个闹钟。"
-    }
+    },
+    "cid": "en-p2-drop-0"
    }
   ]
  },
@@ -9726,7 +9794,8 @@
     "src": "Their merch drop sold out in an hour.",
     "ref": {
      "zh": "他们的周边上新一小时就卖光了。"
-    }
+    },
+    "cid": "en-p2-drop-2"
    }
   ]
  },
@@ -9747,7 +9816,8 @@
     "src": "I missed the limited drop again.",
     "ref": {
      "zh": "我又错过限量发售了。"
-    }
+    },
+    "cid": "en-p2-drop-1"
    }
   ]
  },
@@ -9858,7 +9928,8 @@
     "src": "Tickets sold out during the pre-sale.",
     "ref": {
      "zh": "门票预售阶段就卖光了。"
-    }
+    },
+    "cid": "en-p2-presale-2"
    }
   ]
  },
@@ -9879,7 +9950,8 @@
     "src": "Verified fan registration closes tonight.",
     "ref": {
      "zh": "认证粉丝登记今晚截止。"
-    }
+    },
+    "cid": "en-p2-presale-1"
    }
   ]
  },
@@ -9900,7 +9972,8 @@
     "src": "I got a presale code from my credit card.",
     "ref": {
      "zh": "我从信用卡那拿到了预售码。"
-    }
+    },
+    "cid": "en-p2-presale-0"
    }
   ]
  },

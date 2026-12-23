@@ -67,7 +67,8 @@
     "src": "He rizzed up the barista and got a free coffee.",
     "ref": {
      "zh": "他把咖啡店小姐姐撩到了，还白得一杯咖啡。"
-    }
+    },
+    "cid": "en-rizz-2"
    }
   ]
  },
@@ -756,7 +757,8 @@
     "src": "We stan a woman who knows what she wants.",
     "ref": {
      "zh": "我们就喜欢知道自己想要什么的女人。"
-    }
+    },
+    "cid": "en-stan-2"
    }
   ]
  },
@@ -777,7 +779,8 @@
     "src": "Taylor's stans are already lining up for tickets.",
     "ref": {
      "zh": "霉霉的粉丝已经开始排队抢票了。"
-    }
+    },
+    "cid": "en-stan-1"
    }
   ]
  },
@@ -817,7 +820,8 @@
     "src": "I stan her so hard, she's amazing.",
     "ref": {
      "zh": "我超粉她，她太厉害了。"
-    }
+    },
+    "cid": "en-stan-0"
    }
   ]
  },
@@ -1848,7 +1852,8 @@
     "src": "Gig workers don't get health insurance.",
     "ref": {
      "zh": "打零工的人没有医保。"
-    }
+    },
+    "cid": "en-gig-economy-1"
    }
   ]
  },
@@ -1869,7 +1874,8 @@
     "src": "He does gig work, delivery and Uber.",
     "ref": {
      "zh": "他打零工，送外卖、开网约车。"
-    }
+    },
+    "cid": "en-gig-economy-2"
    }
   ]
  },
@@ -2714,7 +2720,8 @@
     "src": "Getting a table at that place is a big flex.",
     "ref": {
      "zh": "能订到那家店的位子很值得炫耀。"
-    }
+    },
+    "cid": "en-flex-2"
    }
   ],
   "neg": [
@@ -2745,7 +2752,8 @@
     "src": "Weird flex, but okay.",
     "ref": {
      "zh": "这有啥好炫的，行吧。"
-    }
+    },
+    "cid": "en-flex-1"
    }
   ],
   "neg": []
@@ -3563,7 +3571,8 @@
     "src": "Too many people are drowning in buy now, pay later debt.",
     "ref": {
      "zh": "太多人被先买后付的欠款压垮了。"
-    }
+    },
+    "cid": "en-bnpl-2"
    }
   ]
  },
@@ -3584,7 +3593,8 @@
     "src": "Can I use Klarna at checkout?",
     "ref": {
      "zh": "结账能用Klarna分期吗？"
-    }
+    },
+    "cid": "en-bnpl-1"
    }
   ]
  },
@@ -3816,7 +3826,8 @@
     "src": "Is your insurance covering Wegovy?",
     "ref": {
      "zh": "你的保险报销减肥针吗？"
-    }
+    },
+    "cid": "en-ozempic-1"
    }
   ]
  },
@@ -3837,7 +3848,8 @@
     "src": "She lost thirty pounds on Ozempic.",
     "ref": {
      "zh": "她打了司美格鲁肽瘦了三十磅。"
-    }
+    },
+    "cid": "en-ozempic-0"
    }
   ]
  },
@@ -3859,7 +3871,8 @@
     "src": "Everyone in Hollywood is on GLP-1s.",
     "ref": {
      "zh": "好莱坞人人都在打减肥针。"
-    }
+    },
+    "cid": "en-ozempic-2"
    }
   ]
  },
@@ -3902,13 +3915,15 @@
     "src": "She switched from Ozempic to Mounjaro.",
     "ref": {
      "zh": "她从司美格鲁肽换成了替尔泊肽。"
-    }
+    },
+    "cid": "en-mounjaro-0"
    },
    {
     "src": "Mounjaro is so expensive without insurance.",
     "ref": {
      "zh": "没保险的话替尔泊肽贵得要死。"
-    }
+    },
+    "cid": "en-mounjaro-1"
    }
   ]
  },
@@ -4178,7 +4193,8 @@
     "src": "She posts an OOTD every morning.",
     "ref": {
      "zh": "她每天早上都晒穿搭。"
-    }
+    },
+    "cid": "en-fit-check-1"
    }
   ]
  },
@@ -4199,7 +4215,8 @@
     "src": "Send me a fit pic before you go.",
     "ref": {
      "zh": "出门前把你的穿搭拍给我看看。"
-    }
+    },
+    "cid": "en-fit-check-2"
    }
   ]
  },
@@ -4584,7 +4601,8 @@
     "src": "We're just vibing, no plans tonight.",
     "ref": {
      "zh": "我们就随便待着，今晚没计划。"
-    }
+    },
+    "cid": "en-vibes-1"
    }
   ]
  },
@@ -4610,7 +4628,8 @@
     "src": "I'm getting weird vibes from him.",
     "ref": {
      "zh": "我感觉他怪怪的。"
-    }
+    },
+    "cid": "en-vibes-2"
    }
   ]
  },
@@ -4636,7 +4655,8 @@
     "src": "This café has such good vibes.",
     "ref": {
      "zh": "这家咖啡店好有氛围感。"
-    }
+    },
+    "cid": "en-vibes-0"
    }
   ]
  },
@@ -6223,7 +6243,8 @@
     "src": "Is TikTok Shop stuff any good?",
     "ref": {
      "zh": "TikTok小店的东西靠谱吗？"
-    }
+    },
+    "cid": "en-tiktok-shop-2"
    }
   ]
  },
@@ -6244,7 +6265,8 @@
     "src": "TikTok made me buy it, I couldn't resist.",
     "ref": {
      "zh": "被TikTok种草了，忍不住就买了。"
-    }
+    },
+    "cid": "en-tiktok-shop-1"
    }
   ]
  },

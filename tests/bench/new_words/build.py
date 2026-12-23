@@ -40,9 +40,9 @@ def main():
                 seen_forms[k] = e["id"]
             entries.append(ent)
             tgts = [t for t in LANGS if t != lang and t in e["tr"]] if lang == "zh" else ["zh"]
-            for i, x in enumerate(e["ex"]):
+            for i, x in enumerate(e["ex"]):   # cid：例句挪到拆出的新词条或换了位置时保留原用例编号（R27 用例不减）
                 for t in tgts:
-                    cases.append({"id": f"{e['id']}-{i}-{t}", "entry": e["id"], "src_lang": lang, "tgt_lang": t, "src": x["src"],
+                    cases.append({"id": f"{x.get('cid') or e['id'] + '-' + str(i)}-{t}", "entry": e["id"], "src_lang": lang, "tgt_lang": t, "src": x["src"],
                                   "ref": x.get("ref", {}).get(t, ""), "want": [e["tr"][t]] + e.get("ok", {}).get(t, []), "adult": bool(e.get("adult"))})
             for i, x in enumerate(e.get("neg", [])):
                 cases.append({"id": f"{e['id']}-neg{i}", "entry": e["id"], "src_lang": lang, "tgt_lang": "zh" if lang != "zh" else "en",

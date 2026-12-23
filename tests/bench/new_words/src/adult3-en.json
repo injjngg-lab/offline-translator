@@ -6505,7 +6505,8 @@
     "src": "Found a dick pump in his drawer, should I ask?",
     "ref": {
      "zh": "在他抽屉里发现个阴茎泵，我该问吗？"
-    }
+    },
+    "cid": "en-a3-penis-pump-2"
    }
   ],
   "neg": []
@@ -9651,7 +9652,8 @@
     "src": "Kitten play sounds cute until you see the gear.",
     "ref": {
      "zh": "扮小猫听着很可爱，直到你看到装备。"
-    }
+    },
+    "cid": "en-a3-pet-play-2"
    }
   ],
   "adult": true
@@ -9680,7 +9682,8 @@
     "src": "Puppy play is huge in the gay kink scene.",
     "ref": {
      "zh": "扮小狗在男同圈的癖好里很流行。"
-    }
+    },
+    "cid": "en-a3-pet-play-1"
    }
   ],
   "neg": []
