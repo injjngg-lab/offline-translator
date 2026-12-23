@@ -1,0 +1,45 @@
+name: Cohere 2.0（2B）在 arm64 上用韩语/越南语加载识别
+
+# 硬规则：新 onnx 识别模型接进 App 前先在 arm64 上加载并识别一遍。英语线已验英语/阿拉伯语（cohere-arm.yml），
+# 这里用韩语、越南语录音（espeak-ng 合成）再验一遍：sherpa-onnx 2.0.4 源码编译 + onnxruntime 1.32.0（和 App 现用的一致）。
+# 改 tests/ci/run-cohere-arm-kovi.txt 触发。
+on:
+  push:
+    branches: [ claude/project-thread-t4vosp ]
+    paths: [ 'tests/ci/run-cohere-arm-kovi.txt' ]
+  workflow_dispatch:
+
+jobs:
+  py:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - name: 下载模型、合成韩语/越南语录音
+        run: |
+          mkdir -p m
+          for f in encoder.onnx encoder.onnx.data decoder.onnx decoder.onnx.data tokens.txt; do
+            curl -sSfL --retry 4 -o m/$f "https://huggingface.co/sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8/resolve/main/$f"
+          done
+          sudo apt-get install -y -qq espeak-ng sox > /dev/null
+          espeak-ng -v ko -s 140 -w /tmp/ko.wav "실례합니다. 가장 가까운 지하철역이 어디에 있는지 알려 주시겠어요? 휴대폰 배터리가 거의 없어요."
+          espeak-ng -v vi -s 140 -w /tmp/vi.wav "Xin lỗi, bạn có thể chỉ cho tôi ga tàu điện ngầm gần nhất ở đâu không? Điện thoại của tôi sắp hết pin rồi."
+          for l in ko vi; do sox /tmp/$l.wav -r 16000 -c 1 -b 16 $l.wav; soxi -D $l.wav; done
+      - name: 源码编 sherpa-onnx 2.0.4 + onnxruntime 1.32，韩语/越南语各识别一遍
+        run: |
+          ORT=1.32.0
+          curl -sSfL -o ort.tgz "https://github.com/microsoft/onnxruntime/releases/download/v$ORT/onnxruntime-linux-aarch64-$ORT.tgz" && tar xzf ort.tgz
+          OD=$PWD/onnxruntime-linux-aarch64-$ORT
+          git clone -q --depth 1 -b v2.0.4 https://github.com/k2-fsa/sherpa-onnx.git so
+          export SHERPA_ONNXRUNTIME_LIB_DIR=$OD/lib SHERPA_ONNXRUNTIME_INCLUDE_DIR=$OD/include
+          cmake -S so -B sob -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DSHERPA_ONNX_ENABLE_PYTHON=OFF -DSHERPA_ONNX_ENABLE_TESTS=OFF \
+            -DSHERPA_ONNX_ENABLE_PORTAUDIO=OFF -DSHERPA_ONNX_ENABLE_WEBSOCKET=OFF -DSHERPA_ONNX_ENABLE_GPU=OFF -DSHERPA_ONNX_USE_PRE_INSTALLED_ONNXRUNTIME_IF_AVAILABLE=ON > cm.log 2>&1 || { tail -30 cm.log; exit 1; }
+          cmake --build sob -j4 --target sherpa-onnx-offline > b.log 2>&1 || { tail -40 b.log; exit 1; }
+          B=sob/bin/sherpa-onnx-offline; ldd $B | grep -i onnx
+          rc=0
+          for lang in ko vi; do
+            /usr/bin/time -v $B --cohere-transcribe-encoder=m/encoder.onnx --cohere-transcribe-decoder=m/decoder.onnx --cohere-transcribe-language=$lang \
+              --tokens=m/tokens.txt --num-threads=4 $lang.wav > out-$lang.log 2>&1 || { echo "崩/出错 $lang"; rc=1; }
+            grep -iE "\"text\"|text|elapsed|RTF|Maximum resident|error|Segmentation" out-$lang.log | head -8
+            grep -q '"text"' out-$lang.log || { echo "没有识别结果 $lang"; rc=1; }
+          done
+          exit $rc
