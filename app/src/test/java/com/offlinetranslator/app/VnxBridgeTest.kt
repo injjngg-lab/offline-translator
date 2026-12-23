@@ -23,6 +23,8 @@ class VnxBridgeTest {
     @Test
     fun directionsAndPacks() {
         assertTrue("en-zh" in ModelCatalog.VNX_DIRECTIONS)
+        assertTrue("zh-en" in ModelCatalog.VNX_DIRECTIONS)   // D-006E 普通句交原版快模型 + 专名词表
+        assertFalse("zh-en" in ModelCatalog.VNX_ADULT_DIRECTIONS)   // 中→英成人句照旧混元（谁对谁做错，R37）
         assertTrue("zh-ar" in ModelCatalog.VNX_DIRECTIONS && "ar-zh" in ModelCatalog.VNX_DIRECTIONS)   // D-001A 阿拉伯语两向都不低于 1.8B
         assertTrue("ja-zh" in ModelCatalog.VNX_DIRECTIONS && "zh-ko" in ModelCatalog.VNX_DIRECTIONS)   // D-007H 日/韩↔中普通句和 1.8B 持平、快 8–13 倍
         assertTrue("zh-vi" in ModelCatalog.VNX_DIRECTIONS && "th-zh" in ModelCatalog.VNX_DIRECTIONS)   // D-008H 中→越、泰→中普通句不低于 1.8B

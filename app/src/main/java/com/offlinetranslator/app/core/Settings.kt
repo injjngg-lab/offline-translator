@@ -283,7 +283,7 @@ class Settings(context: Context) {
      */
     /**
      * 翻译优先速度（用户 12-22：“快模型可以在选项里自己选”）：默认关 = 每个方向自动用最准的模型；
-     * 开 = 中→英等方向也用 VoxNexus 小模型（见 ModelCatalog.VNX_OPT_IN_DIRECTIONS），快但可能译错地名人名。
+     * 开 = 中→英亲密句也用 VoxNexus 小模型（见 ModelCatalog.VNX_OPT_IN_DIRECTIONS），快但偶尔弄错谁对谁；D-006E 起中→英普通句默认就用小模型。
      */
     var preferFastMt: Boolean
         get() = prefs.getBoolean("preferFastMt", false)
@@ -343,18 +343,24 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("showDraftGray", false)
         set(v) = prefs.edit().putBoolean("showDraftGray", v).apply()
 
-    /** 原文这个：每次识别的结果直接显示（末尾几个字会跟着改）；关 = 只出两次识别一致的部分 */
+    /**
+     * 原文这个：每次识别的结果直接显示（末尾几个字会跟着改）；关 = 只出两次识别一致的部分。
+     * 默认开（R77，用户 12-23 真机：“用户使用时往往是希望看到对方说的最新的话”“希望最新这段直接用正常颜色显示（哪怕之后还会改几个字）”）；
+     * 上午按 R72 默认关过一版，设置页退出时会把当时的“关”存下来，所以换了存储名，老用户也按新默认来。
+     */
     var showDraftLiveSource: Boolean
-        get() = prefs.getBoolean("showDraftLiveSource", false)
-        set(v) = prefs.edit().putBoolean("showDraftLiveSource", v).apply()
+        get() = prefs.getBoolean("showDraftLiveSourceV2", true)
+        set(v) = prefs.edit().putBoolean("showDraftLiveSourceV2", v).apply()
 
     /**
      * 对话气泡里显示什么（R73，用户 12-23：“只显示译文…或者高亮原文，或者高亮译文”）：
      * 0 自动（自己说的突出原文、对方说的突出译文，原来的样子）、1 都显示突出原文、2 都显示突出译文、3 只显示译文、4 只显示原文。
      */
     var bubbleView: Int
-        get() = prefs.getInt("bubbleView", 1).coerceIn(0, 4)   // 默认 1：用户 12-23“默认状态下显示原文和译文，然后高亮原文”
-        set(v) = prefs.edit().putInt("bubbleView", v).apply()
+        // 默认 2（都显示、突出译文）：用户 12-23 19:28 真机后更正“应该是译文在上高亮，原文在下面灰色”“默认译文突出，是的”。
+        // 之前默认 1（突出原文）；设置页退出时会把当时的值存下来，所以换了存储名，老用户也跟着新默认走
+        get() = prefs.getInt("bubbleViewV2", 2).coerceIn(0, 4)
+        set(v) = prefs.edit().putInt("bubbleViewV2", v).apply()
 
     /** 对话文字大小（R75，用户 12-23：“字号选择小，但高亮的文字还是非常大”）“字号现在选到最小，可能还是有点大…调整的范围”）：
      * 0 特小、1 小、2 标准、3 大、4 特大；原文、译文、突出的大字一起变 */
@@ -372,6 +378,11 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putBoolean("showTiming", v).apply()
 
     /** R71：本机留最近 30 句录音，“上传诊断数据”时一起带上（查听错用）；关掉就不留、已留的删掉 */
+    /** R71 第二批：对话页录屏（只录本 App 对话页最近约 3 分钟，开发测试用，上传诊断数据时一起带上）；关掉就不录、已录的删掉 */
+    var diagScreenRecord: Boolean
+        get() = prefs.getBoolean("diagScreenRecord", true)
+        set(v) = prefs.edit().putBoolean("diagScreenRecord", v).apply()
+
     var diagKeepAudio: Boolean
         get() = prefs.getBoolean("diagKeepAudio", true)
         set(v) = prefs.edit().putBoolean("diagKeepAudio", v).apply()

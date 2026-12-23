@@ -132,7 +132,9 @@ class StreamingFlickerTest {
             val r = (c shr 16) and 0xFF
             val g = (c shr 8) and 0xFF
             val bl = c and 0xFF
-            if (minOf(r, g, bl) > 90) n += r + g + bl
+            // 只算字（白、灰，三个颜色分量差不多）：R77 起还在说的最新一段有一圈说话人颜色的描边，说完后褪掉，
+            // 描边不是字，算进来会被当成“变暗”（云端运行 51264839062：描边褪到门槛以下那一帧亮度少四成）
+            if (minOf(r, g, bl) > 90 && maxOf(r, g, bl) - minOf(r, g, bl) < 48) n += r + g + bl
         }
         return n
     }
@@ -171,7 +173,7 @@ class StreamingFlickerTest {
         assertInsideList(bubbleTag(id), "灰字第一帧")
         rule.mainClock.advanceTimeBy(1_000)
 
-        fun frames(what: String, n: Int, monotonic: Boolean) {
+        fun frames(what: String, n: Int, monotonic: Boolean, slack: Int = 100) {
             var prev = -1L
             repeat(n) { f ->
                 rule.mainClock.advanceTimeByFrame()
@@ -179,7 +181,7 @@ class StreamingFlickerTest {
                 val v = brightSum(bitmapOf(bubbleTag(id)))
                 assertTrue("$what 第 ${f + 1} 帧：气泡几乎看不见（亮度 $v）", v > 0)
                 if (monotonic && prev >= 0) {
-                    assertTrue("$what 第 ${f + 1} 帧：亮度从 $prev 掉到 $v（闪了一下）", v >= prev - maxOf(200L, prev / 100))
+                    assertTrue("$what 第 ${f + 1} 帧：亮度从 $prev 掉到 $v（闪了一下）", v >= prev - maxOf(200L, prev / slack))
                 }
                 prev = v
             }
@@ -202,6 +204,7 @@ class StreamingFlickerTest {
             frames("正式译文出到第 $shown 字", 3, monotonic = true)
         }
         val bright = brightSum(bitmapOf(bubbleTag(id)))
-        assertTrue("变正式后没有明显变亮（灰字 $dim → 正式 $bright）", bright > dim * 1.3)
+        // R77（用户 12-23）：还在说的最新一段已经是正常颜色，不再半透明；变正式后译文出全，字更多、只会更亮
+        assertTrue("变正式、译文出全后没有变亮（之前 $dim → 之后 $bright）", bright > dim * 1.15)
     }
 }

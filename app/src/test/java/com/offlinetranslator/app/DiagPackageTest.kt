@@ -3,6 +3,7 @@ package com.offlinetranslator.app
 import com.offlinetranslator.app.diag.DiagJournal
 import com.offlinetranslator.app.diag.DiagPackage
 import com.offlinetranslator.app.diag.DiagUploader
+import com.offlinetranslator.app.diag.ScreenRecorder
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -60,5 +61,15 @@ class DiagPackageTest {
         assertEquals(44 + 16000, w.size)
         assertEquals("RIFF", String(w, 0, 4)); assertEquals("WAVE", String(w, 8, 4))
         assertEquals(DiagJournal.safeName("1766-12/ab:c"), "1766-12_ab_c")
+    }
+
+    @Test fun screenSizeAndPrune() {
+        assertEquals(540 to 1200, ScreenRecorder.scaledSize(1080, 2400))
+        assertEquals(540 to 1172, ScreenRecorder.scaledSize(1220, 2650))   // 都是偶数
+        assertEquals(480 to 852, ScreenRecorder.scaledSize(480, 853))      // 小屏不放大
+        val dir = Files.createTempDirectory("diagscreen").toFile()
+        val files = (1..9).map { i -> File(dir, "screen-${1_766_000_000_000L + i * 30_000}.mp4").apply { writeText("x") } }
+        assertEquals(3, ScreenRecorder.prune(dir, ScreenRecorder.KEEP_SEGMENTS))
+        assertFalse(files[0].exists()); assertTrue(files[8].exists())
     }
 }

@@ -239,7 +239,8 @@ object ModelCatalog {
      * D-016L 韩语高质量档：大号 Cohere 2.0（和英语 / 阿拉伯语同一份文件，language="ko"）。识别库换 onnxruntime 1.32 后
      * arm64 用韩语录音加载 + 识别通过（工作流 cohere-arm-kovi.yml）。整链路 d014l-kovi 同批（高质量档 2B 对 Nano）：
      * 真人 干净/外放/嘈杂 6.2/11.7/22.8%（Nano 7.0/15.7/29.9%），亲密台词从录音进入 28/20/20（Nano 21/19/12，共 29），普通句进成人 0；
-     * 实时率 0.18（Nano 0.06）。2B 没下载或在这台手机加载崩过（[cohere2bBroken]）时用 Nano。标准档不变（用户 12-23：快速档不许慢三倍）。
+     * 实时率 0.18（Nano 0.06）。用户 12-23 问清“慢三倍是多慢”后定：**吵的时候才用大号**，平时用 Nano（[noisyAsrPackFor]，门槛 [KO_FAST_MIN_SNR_DB]）。
+     * 2B 没下载或在这台手机加载崩过（[cohere2bBroken]）时一直用 Nano。标准档不变。
      */
     val ASR_KO_COHERE: ModelPack get() = ASR_AR_COHERE
 
@@ -256,7 +257,10 @@ object ModelCatalog {
     )
 
     /** D-014L：韩语标准档估出信噪比不低于它用 SenseVoice（快），更吵或估不出用 [ASR_KO_COHERE_NANO]；和 app_chain.KO_FAST_MIN_SNR_DB 一致 */
-    const val KO_FAST_MIN_SNR_DB = 30.0
+    // 用户 12-23“吵的判定条件高一点”（只有明显吵才算，一般背景声不算）：30 → 25。同批真人录音离线扫（错误率 安静/外放/嘈杂，括号 = 换到慢模型的句子比例）：
+    // 韩语标准档 30 dB 8.3/16.8/29.6（13/97/97%）→ 25 dB 8.6/17.1/29.7（5/91/91%）；高质量档 7.2/11.8/22.9 → 7.4/12.2/23.1；
+    // 越南语高质量档安静时换到大号的句子 43% → 31%，外放 11.6 → 12.1。再严到 20 dB 外放要多错 2 个点以上，没取。
+    const val KO_FAST_MIN_SNR_DB = 25.0
 
 
     /**
@@ -265,6 +269,11 @@ object ModelCatalog {
      */
     fun noisyAsrPackFor(lang: Lang, tier: QualityTier, primary: ModelPack): ModelPack? = when {
         lang == Lang.KO && tier == QualityTier.STANDARD && primary.id == ASR_SENSEVOICE.id -> ASR_KO_COHERE_NANO
+        // D-016L：韩语高质量档平时 Nano，吵时大号 Cohere（大号在这台手机加载崩过就不换）
+        lang == Lang.KO && tier == QualityTier.HIGH && primary.id == ASR_KO_COHERE_NANO.id && en2b() -> ASR_KO_COHERE
+        // D-016L：越南语高质量档安静时 Zipformer（安静时它更准），吵时大号 Cohere（language="vi"）。整链路 d016l-vi-2b（门槛 30 dB 时的数；用户要求判定更严后取 25）：
+        // 真人 干净/外放/嘈杂 10.1/21.2/34.7% → 9.1/13.3/26.6%；COMET 79.3/70.6/63.3 → 80.2/76.8/69.1。标准档不换（快速档不许慢三倍）
+        lang == Lang.VI && tier == QualityTier.HIGH && primary.id == ASR_VI.id && en2b() -> ASR_KO_COHERE
         else -> null
     }
 
@@ -337,7 +346,10 @@ object ModelCatalog {
      */
     // 抗噪模型再换 Cohere 2.0 后重扫（d002e-cohere）：25/30/35 dB 真人 14.3/18.7/27.9、13.6/17.7/27.3、13.2/17.2/27.3，
     // 30 dB 起差别都在 1 点内，仍取 30（安静时 VoxNexus 快得多）。
-    const val EN_FAST_MIN_SNR_DB = 30.0
+    // D-005E（用户 12-23 “吵的判定条件高一点”：明显吵才算吵，大多数时候保持快速）→ 30→25 dB。同一批 11313 句重扫：
+    // 真人 干净/外放/嘈杂 30 dB 13.6/17.7/27.3 → 25 dB 14.3/18.7/27.9（各 +0.7/+1.0/+0.6）；走 2B 的录音时长 干净 17%→8%、
+    // 外放 95%→87%、嘈杂 97%→91%。再降到 20 dB 外放要坏到 25.1（+7 点，外放 SNR 中位 21 dB），不取。
+    const val EN_FAST_MIN_SNR_DB = 25.0
 
     /** D-001E：VoxNexus 英语束搜索的束宽（tests/speech_e2e/app_chain.py EN_VNX_BEAM 同值） */
     const val EN_VNX_BEAM = 4
@@ -564,7 +576,9 @@ object ModelCatalog {
     // D-022（用户 12-22 真机截图 + “修真机翻译慢”线复现）：成人微调版把中国名胜翻坏（故宫→Forb City、天坛→the Tianjin、
     // 拙政园→My Home Garden；英→中 Temple of Heaven→天宫、Summer Palace→颯城），中→英又是用户最看重的方向（“中英之间是重中之重”）
     // → 中→英整个方向退回混元 1.8B（69 个名胜句混元几乎全对）；英→中句子里有专有名词时也交给混元（见 OfflineTranslator.hasEnName）。
-    val VNX_DIRECTIONS = setOf("en-zh", "zh-th", "th-zh", "vi-zh", "zh-vi", "zh-ar", "ar-zh", "ja-zh", "zh-ja", "ko-zh", "zh-ko")
+    // D-006E（用户 12-23“英中互译快速档普通句子默认小模型”，同意“做个专有名词词表，结合小模型”）：普通句交原版快模型（不是成人微调版），
+    // 专名先按词表换标准译法（[com.offlinetranslator.app.mt.ProperNames]）→ 中→英回到小模型（成人句照旧混元，见 [VNX_ADULT_DIRECTIONS]）。
+    val VNX_DIRECTIONS = setOf("en-zh", "zh-en", "zh-th", "th-zh", "vi-zh", "zh-vi", "zh-ar", "ar-zh", "ja-zh", "zh-ja", "ko-zh", "zh-ko")
 
     /**
      * 用户 12-22（“快模型可以在选项里自己选”）：设置“翻译优先速度（快模型）”打开后，这些方向也交给 VoxNexus 小模型（普通句和成人句都给），
@@ -724,7 +738,7 @@ object ModelCatalog {
             Lang.ZH -> ASR_KO_QWEN3
             Lang.EN -> if (en2b()) ASR_EN_COHERE else ASR_EN_COHERE_NANO
             Lang.JA -> ASR_JA_HAAS15
-            Lang.KO -> if (en2b()) ASR_KO_COHERE else ASR_KO_COHERE_NANO   // D-016L
+            Lang.KO -> ASR_KO_COHERE_NANO   // 吵时换大号，见 noisyAsrPackFor（用户 12-23：“吵的时候才用大号”）
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
             Lang.HI -> ASR_HI
@@ -746,7 +760,6 @@ object ModelCatalog {
             list += ASR_EN_COHERE_NANO   // D-004E：Nano 一直下载，2B 用不了时兜底
             if (en2b()) list += ASR_EN_COHERE
         }
-        if (Lang.KO in langs && tier == QualityTier.HIGH) list += ASR_KO_COHERE_NANO   // D-016L：大号用不了时兜底
         langs.forEach { l -> noisyAsrPackFor(l, tier, asrPackFor(l, tier))?.let { list += it } }   // D-014L 韩语吵时用的
         if (langs.any { it in SENSEVOICE_LANGS }) list += ASR_SENSEVOICE
         if (langs.any { it in WHISPER_LID_LANGS } || needsWhisperAssist(langs)) list += LID_WHISPER

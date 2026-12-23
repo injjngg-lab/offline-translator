@@ -1,57 +1,20 @@
 {
  "gold": {
-  "comet": 85.22,
-  "n": 100
+  "comet": 85.2,
+  "n": 20
  },
- "omni300-laoft": {
+ "fastconf-lao": {
   "clean": {
-   "comet": 75.95,
-   "chrf": 20.5,
-   "n": 100
-  },
-  "phone": {
-   "comet": 58.4,
-   "chrf": 10.6,
-   "n": 100
-  },
-  "noisy": {
-   "comet": 50.7,
-   "chrf": 6.5,
-   "n": 100
+   "comet": 72.86,
+   "chrf": 19.3,
+   "n": 20
   }
  },
- "zipth": {
+ "fastconf-lao@泰写": {
   "clean": {
-   "comet": 71.26,
-   "chrf": 18.5,
-   "n": 100
-  },
-  "phone": {
-   "comet": 62.48,
-   "chrf": 14.1,
-   "n": 100
-  },
-  "noisy": {
-   "comet": 54.6,
-   "chrf": 10.8,
-   "n": 100
-  }
- },
- "omni300-laoft@泰写": {
-  "clean": {
-   "comet": 56.34,
-   "chrf": 9.5,
-   "n": 100
-  },
-  "phone": {
-   "comet": 44.92,
-   "chrf": 6.0,
-   "n": 100
-  },
-  "noisy": {
-   "comet": 42.24,
-   "chrf": 4.1,
-   "n": 98
+   "comet": 52.72,
+   "chrf": 7.6,
+   "n": 20
   }
  }
 }

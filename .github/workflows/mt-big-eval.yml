@@ -22,7 +22,7 @@ jobs:
           kv = dict(l.split("=", 1) for l in open("tests/mt_big/run.txt", encoding="utf-8").read().splitlines() if "=" in l and not l.startswith("#"))
           inc = []
           for m in kv["models"].split():
-              n = {"hy18": int(kv.get("shards", "20")), "hy7bh": int(kv.get("shards7", "20")), "milmmt": int(kv.get("shards", "20"))}.get(m, 4)
+              n = {"hy18": int(kv.get("shards", "20")), "hy7bh": int(kv.get("shards7", "20")), "milmmt": int(kv.get("shards", "20"))}.get(m, int(kv.get("shards_vnx", "4")))
               inc += [{"model": m, "shard": f"{i}/{n}"} for i in range(1, n + 1)]
           print("matrix=" + json.dumps({"include": inc}))
           print("tag=" + kv.get("tag", "r"))
@@ -59,7 +59,7 @@ jobs:
                    echo "$REPO/$F"; curl -fsSL --retry 5 -o model.gguf "$H/$REPO/resolve/main/$F" ;;
             milmmt) curl -fsSL --retry 5 -o model.gguf https://huggingface.co/mradermacher/MiLMMT-46-4B-v1.0-GGUF/resolve/main/MiLMMT-46-4B-v1.0.Q4_K_M.gguf ;;
             vnxft) gh release download model-mirror -R ${{ github.repository }} -p VoxNexus-MT-0.6B-adult-r1-Q4_0.gguf -O model.gguf ;;
-            vnxbase) curl -fsSL --retry 5 -H "Authorization: Bearer $HF_TOKEN" -o model.gguf \
+            vnxbase|vnxlex) curl -fsSL --retry 5 -H "Authorization: Bearer $HF_TOKEN" -o model.gguf \
                        https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF/resolve/main/VoxNexus-MT-0.6B-Q4_0.gguf ;;
           esac
           ls -lh model.gguf
@@ -75,6 +75,7 @@ jobs:
             milmmt) python3 tests/mt_big/run_eval.py run milmmt build-host/mt_cli model.gguf "out-${{ matrix.model }}-$s.jsonl" $args ;;
             hy*) python3 tests/mt_big/run_eval.py run hy build-host/mt_cli model.gguf "out-${{ matrix.model }}-$s.jsonl" $args ;;
             vnx*) CLI=$(find build-vnx/vnx-build -name voxnexus-mt-cli -type f | head -1)
+                  [ "${{ matrix.model }}" = vnxlex ] && args="$args --names"   # D-006E：原版快模型 + 专名词表（App 英↔中快模型路子）
                   python3 tests/mt_big/run_eval.py run vnx "$CLI" model.gguf "out-${{ matrix.model }}-$s.jsonl" $args ;;
           esac
       - name: COMET（run.txt comet=1 时；字幕普通句 chrF 偏差大，看意思）

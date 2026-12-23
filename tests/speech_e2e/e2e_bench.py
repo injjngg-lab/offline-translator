@@ -204,6 +204,12 @@ def cmd_asr(a):
         if ql == lang and qt in tiers and qp not in recs and (models / qp).exists():
             recs[qp] = ac.build_recognizer(models / qp, lang, a.threads, assets)
             print(f"  加载 {qp}（{qt} 档安静时用，≥{qdb} dB）", flush=True)
+    for (el, et), (ealt, ejudge, edb) in ac.ENSEMBLE.items():   # D-016L：很吵时几个快模型互相裁判
+        if el == lang and et in tiers:
+            for ep in (ealt, ejudge):
+                if ep not in recs:
+                    recs[ep] = ac.build_recognizer(models / ep, lang, a.threads, assets)
+            print(f"  加载 {ealt} + 裁判 {ejudge}（{et} 档低于 {edb} dB 时互相裁判）", flush=True)
     partner = "en" if lang == "zh" else "zh"
     lid = sv = sv_check = None
     if a.auto:
@@ -271,6 +277,21 @@ def cmd_asr(a):
                     q = ac.quiet_pack(lang, s, t)
                     used.append(q if q in recs else pack)
                 raws = [ac.decode(recs[u], s)[0] for u, s in zip(used, segs)]
+                ens = None
+                if (lang, t) in ac.ENSEMBLE:
+                    ens = {"snr": [], "main": [], "alt": [], "judge": [], "pick": []}
+                    for k, (u, s_raw, s) in enumerate(zip(used, segs_raw, segs)):
+                        cfg = ac.ensemble_for(lang, s_raw, t) if u == pack else None
+                        ens["snr"].append(ac.estimate_snr(s_raw))
+                        if cfg is None:
+                            for f in ("main", "alt", "judge", "pick"):
+                                ens[f].append(None)
+                            continue
+                        alt_raw, judge_raw = ac.decode(recs[cfg[0]], s)[0], ac.decode(recs[cfg[1]], s)[0]
+                        pk = ac.ensemble_pick(raws[k], alt_raw, judge_raw)
+                        ens["main"].append(raws[k]); ens["alt"].append(alt_raw); ens["judge"].append(judge_raw); ens["pick"].append(pk)
+                        if pk:
+                            raws[k] = alt_raw   # 后处理仍按主模型的规则走（同音纠错等）
                 qcfg = ac.QUIET_TIER.get((lang, t))
                 sweep, ts = None, time.time()
                 if qcfg and qcfg[0] in recs and os.environ.get("E2E_QUIET_SWEEP") == "1":
@@ -294,6 +315,8 @@ def cmd_asr(a):
                     row["quiet_segs"] = sum(u != pack for u in used)
                 if sweep:
                     row["quiet_sweep"] = sweep
+                if ens:
+                    row["ens"] = ens
                 row.update(cond=cond, tier=t, pack=pack, hyp=hyp, nseg=len(segs), seg_s=[round(len(s) / SR, 2) for s in segs],
                            asr_ms=round(dt * 1000), lid=lid_lang, lid_code=lid_code, partner=partner,
                            urdu=lang == "hi" and ac.has_arabic_script(hyp))
