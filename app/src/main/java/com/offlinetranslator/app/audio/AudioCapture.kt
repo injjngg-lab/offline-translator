@@ -523,7 +523,8 @@ class AudioCapture(private val vadModelPath: String) {
                             speechSinceEarly = true; cutUntil = end; lastEnd = end; hardEnd = end; preRoll.deliveredTo(end); segmentPause = 0f
                             segmentOverlap = (from - from1).toInt()
                             draftFrom = end
-                            sinceDraft = 0
+                            // 提速（D-033L）：切点常常在一两秒之前，切点之后已经有半秒以上的话了就马上出下一小段的草稿，不再等满 0.5 秒
+                            sinceDraft = if (history.fed - end >= DRAFT_STEP_SAMPLES) DRAFT_STEP_SAMPLES else 0
                             early.reset()
                             diag.cut("force", from, it.size)
                             runCatching { onSegment(it) }
