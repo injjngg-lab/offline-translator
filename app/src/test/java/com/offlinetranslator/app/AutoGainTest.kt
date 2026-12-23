@@ -126,7 +126,8 @@ class AutoGainTest {
             for (k in x.indices) x[k] += v[k]
             gain = g.push(x)
         }
-        assertEquals(5.88f, gain, 0.05f)
+        // 记着的倍数 5.88；这一窗连低频杂音一起放大后会超过单窗上限 0.10（D-031L），实际用 5.0
+        assertEquals(5.0f, gain, 0.05f)
         assertEquals(5.88f, g.boost, 0.05f)
         // 全是 0 的窗不算数：算进去“底噪”就成了 0，底噪上限不起作用，倍数会一路涨上去（这里应停在 1.88）
         val z = AutoGain()
