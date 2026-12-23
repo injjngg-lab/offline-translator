@@ -63,6 +63,16 @@ def main():
             sn = sorted(x for r in rows if r["cond"] == c for x in (r["quiet_sweep"].get("raw") or []) if x is not None)
             bo = sorted(x for r in rows if r["cond"] == c for x in (r["quiet_sweep"].get("boost") or []))
             if sn:
+                for th in map(float, a.raw_th.split(",")):
+                    tot = big = 0.0
+                    for r in rows:
+                        if r["cond"] != c or not r["quiet_sweep"].get("raw"):
+                            continue
+                        for x_, d_ in zip(r["quiet_sweep"]["raw"], r.get("seg_s") or []):
+                            tot += d_
+                            big += d_ if (x_ is None or x_ < th) else 0
+                    if tot:
+                        print(f"  {c} raw≥{th:g} dB：{100 * big / tot:.0f}% 录音时长走抗噪模型")
                 print(f"{c} raw 中位 {statistics.median(sn):.1f}，10% {sn[len(sn) // 10]:.1f}，90% {sn[len(sn) * 9 // 10]:.1f}；"
                       f"放大 中位 {statistics.median(bo):.1f}，90% {bo[len(bo) * 9 // 10]:.1f}")
     for c in ("clean", "phone", "noisy"):
