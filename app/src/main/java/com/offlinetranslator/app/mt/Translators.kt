@@ -518,8 +518,16 @@ class OfflineTranslator(
         val (named, inserted) = ProperNames.mixFor(words, from, to)
         val input = SpokenNumbers.normalize(named, from)
         val ph = inserted.any { it.ph.isNotEmpty() }
-        // 流式出字时占位符（Z1）当场换回中文再显示
-        val raw = VnxBridge.nativeTranslate(v, input, from.code, to.code) { onText(if (ph) ProperNames.fixPartial(it, inserted) else it) }?.trim()
+        // D-004W：英语原文里不认识的词（不在词频表、不是新词、不是成人词表的词）先换成占位符，翻完换回原词——不让快模型瞎猜（pornogium→色情作品）。
+        // 亲密语境不换（俚语多，宁可不动）；占位符被模型弄丢了就用原句再翻一次（快模型一句 0.1～0.2 秒）
+        val (masked, pairs) = if (from == Lang.EN && !adult && to != Lang.EN) EnSound.oovMask(input, NewWords.enKeep()) else input to emptyList()
+        // 流式出字时占位符（专名 Z1、生词 XQZ）当场换回再显示
+        val show: (String) -> String = { t -> EnSound.oovRestore(t, pairs).let { if (ph) ProperNames.fixPartial(it, inserted) else it } }
+        var raw = VnxBridge.nativeTranslate(v, masked, from.code, to.code) { onText(show(it)) }?.trim()
+        if (raw != null && pairs.isNotEmpty()) {
+            raw = if (pairs.all { raw!!.contains(it.first) }) EnSound.oovRestore(raw, pairs)
+                else VnxBridge.nativeTranslate(v, input, from.code, to.code) { onText(if (ph) ProperNames.fixPartial(it, inserted) else it) }?.trim()
+        }
         val out = raw?.let { ProperNames.fixOutput(it, inserted, from, to) }
         if (out == null || unusable(out, piece)) return null
         lastModel = (if (v == vnxBaseHandle) vnxBasePath else vnxPath)?.let { File(it).name.removeSuffix(".gguf") }

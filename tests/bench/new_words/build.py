@@ -13,7 +13,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 LANGS = ["zh", "en", "vi", "th", "lo", "ja", "ko"]
-KEEP = ["id", "src", "cat", "forms", "tr", "plain", "asr", "context", "exclude", "nofix", "adult"]
+KEEP = ["id", "src", "cat", "forms", "tr", "plain", "asr", "context", "exclude", "nofix", "adult", "sound", "scene", "acr", "sound_max", "asr_scene"]
 
 
 def main():
@@ -28,11 +28,15 @@ def main():
         for e in json.loads(p.read_text(encoding="utf-8")):
             if e.get("drop"):
                 continue
-            for k in ("context", "exclude"):
+            for k in ("context", "exclude", "scene"):
                 if e.get(k):
                     re.compile(e[k])
             ent = {k: e[k] for k in KEEP if e.get(k)}
             ent["forms"] = list(dict.fromkeys(f.lower() for f in e["forms"]))   # 同一条里大小写不同的写法并成一个
+            if ent.get("asr"):   # 错写和本条写法一样的去掉（不然识别结果里写对的也会被“纠”成小写：FOMO→fomo、Swifties→swiftie）
+                ent["asr"] = [a for a in ent["asr"] if a.lower() not in ent["forms"]]
+                if not ent["asr"]:
+                    del ent["asr"]
             for f in ent["forms"]:   # 去重：同一语言同一写法只能属于一条（新批次加词前先查已有的，见 new-words-expansion）
                 k = (lang, f)
                 assert (lang, f, e["id"]) not in removed, f"删掉过的写法又加回来了：{f}（{e['id']}，见 removed.json）"
