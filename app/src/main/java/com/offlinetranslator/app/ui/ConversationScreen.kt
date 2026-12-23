@@ -1446,11 +1446,11 @@ internal fun MicButton(
 // ============================== 气泡 ==============================
 
 /** 气泡里显示什么（Settings.bubbleView）；放在这里，设置页一改对话页马上跟着变 */
-internal val bubbleViewState = mutableIntStateOf(0)
+internal val bubbleViewState = mutableIntStateOf(1)
 /** 对话文字大小（Settings.bubbleFont）和长段要不要整段显示（Settings.longParas） */
-internal val bubbleFontState = mutableIntStateOf(2)
+internal val bubbleFontState = mutableIntStateOf(0)
 internal val longParasState = mutableStateOf(false)
-internal fun bubbleFontScale(v: Int) = when (v) { 0 -> 0.62f; 1 -> 0.8f; 3 -> 1.2f; 4 -> 1.4f; else -> 1f }
+internal fun bubbleFontScale(v: Int) = when (v) { 0 -> 0.72f; 1 -> 0.85f; 3 -> 1.2f; 4 -> 1.4f; else -> 1f }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

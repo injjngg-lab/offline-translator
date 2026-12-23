@@ -150,6 +150,7 @@ fun SettingsScreen(
     var preferFastMt by remember { mutableStateOf(s.preferFastMt) }
     var showTiming by remember { mutableStateOf(s.showTiming) }
     var showDraftGray by remember { mutableStateOf(s.showDraftGray) }
+    var showDraftLiveSource by remember { mutableStateOf(s.showDraftLiveSource) }
     var bubbleView by remember { mutableStateOf(s.bubbleView) }
     var bubbleMenu by remember { mutableStateOf(false) }
     var bubbleFont by remember { mutableStateOf(s.bubbleFont) }
@@ -218,6 +219,7 @@ fun SettingsScreen(
         s.preferFastMt = preferFastMt
         s.showTiming = showTiming
         s.showDraftGray = showDraftGray
+        s.showDraftLiveSource = showDraftLiveSource
         s.bubbleView = bubbleView
         bubbleViewState.intValue = bubbleView
         s.bubbleFont = bubbleFont
@@ -463,9 +465,18 @@ fun SettingsScreen(
                             )
                             RowDivider()
                             SwitchRow(
-                                title = tr("边说边出时显示淡色字"),
-                                subtitle = if (showDraftGray) tr("还没说完的半句也先用淡色字显示，出字更早，但淡色部分会跟着改")
-                                else tr("只显示已经定下来的原文和译文，不跳不改，比淡色字稍慢一点"),
+                                title = tr("边说边出：原文显示还会变的字"),
+                                subtitle = if (showDraftLiveSource) tr("刚识别出的字马上显示，出字更早，但末尾几个字会跟着改")
+                                else tr("只显示已经定下来的原文，不跳不改，稍慢一点"),
+                                icon = Icons.Outlined.Speed,
+                                checked = showDraftLiveSource,
+                                onCheckedChange = { showDraftLiveSource = it },
+                            )
+                            RowDivider()
+                            SwitchRow(
+                                title = tr("边说边出：译文显示还会变的淡色字"),
+                                subtitle = if (showDraftGray) tr("还没说完的半句也先翻出来用淡色字显示，出字更早，但淡色部分会跟着改")
+                                else tr("只显示已经定下来的译文，不跳不改，稍慢一点"),
                                 icon = Icons.Outlined.Speed,
                                 checked = showDraftGray,
                                 onCheckedChange = { showDraftGray = it },

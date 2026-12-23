@@ -1290,7 +1290,7 @@ class ConversationController(context: Context, val settings: Settings, val model
      */
     private fun draftSource(d: Draft): String =
         // 不显示淡色字时（R72，默认）原文也只出两次识别一致的部分，出来了基本不再改
-        if (!settings.showDraftGray || d.live.from == Lang.TH || d.live.from == Lang.LO) d.live.source else d.live.latest.ifBlank { d.live.source }
+        if (!settings.showDraftLiveSource || d.live.from == Lang.TH || d.live.from == Lang.LO) d.live.source else d.live.latest.ifBlank { d.live.source }
 
     private fun showDraft(d: Draft, side: Side?, halt: Int) {
         val (text, faint) = synchronized(d) { d.live.translation() }
