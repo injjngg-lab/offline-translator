@@ -155,12 +155,12 @@ class AudioCapture(private val vadModelPath: String) {
 
     /** 刚交出的这一段是停了多久（秒）切出来的：长段先切用短停顿，说完用正式停顿（耗时行显示）。在 onSegment 之前设好 */
     @Volatile var segmentPause = 0f
+        private set
     /**
      * 交出这一段时，放大前、人声频段（300–3400 Hz）里“说话那么响”比“底噪”高多少 dB（最近 8 秒，见 [AutoGain.snrDb]）；还量不出时是 NaN。
      * 放大后的录音停顿处没放大，拿它估信噪比会虚高 20 dB（真机 4e3b1e7 因此把 11 段送给了不抗噪的小模型），选模型、提示都该看这个。
      */
     val segmentSnrRaw: Float get() = autoGain.snrDb
-        private set
 
     /** 正在停止收音、交出最后半句（不是停顿切出来的）：上层据此在耗时行里写“按键结束”而不是“停顿判断” */
     @Volatile var flushing = false
