@@ -157,4 +157,83 @@ class TurnWindowTest {
         assertFalse(e.admit(sec(6f)))
         assertFalse(e.admit(sec(5f)))
     }
+
+    @Test
+    fun reRecognitionKeepsOldWordsWhenTheyGotWorse() {
+        // D-031L，真机 12-23 的三种改错：否定词没了（意思反了）、数字变了、整截丢掉；改对的照常换，新说的话不动
+        val en = Lang.EN
+        assertEquals(
+            "the algorithm isn't a neutral judge it's a tool wielded by the government and so",
+            TurnWindow.keepStable("the algorithm is a neutral judge wielded by the government and so", listOf("the algorithm isn't a neutral judge it's a tool wielded by the guild"), en),
+        )
+        assertEquals(
+            "streamers from over 80 different countries joined last year",
+            TurnWindow.keepStable("streamers from over 50 different countries joined last year", listOf("streamers from over 80", "different countries"), en),
+        )
+        assertEquals(
+            "he teaches calligraphy to children in a small town and then",
+            TurnWindow.keepStable("he teaches in a small town and then", listOf("he teaches calligraphy to children in a small town"), en),
+        )
+        assertEquals("I can't go there tomorrow", TurnWindow.keepStable("I can go there tomorrow", listOf("I can't go there"), en))
+        // 改对的：原样用新的
+        val better = "another case in the research involving a 22-year-old dancer goes by the pseudonym"
+        assertSame(better, TurnWindow.keepStable(better, listOf("in the Serbian Republic of the country called Answer"), en))
+        val deduped = "so we went went home and slept"
+        assertSame(deduped, TurnWindow.keepStable(deduped, listOf("so we went went went went home"), en))
+        val zh = "我们今天去公园，然后吃饭"
+        assertSame(zh, TurnWindow.keepStable(zh, listOf("我们今天去工园"), Lang.ZH))
+        assertEquals("我不想去公园，然后吃饭", TurnWindow.keepStable("我想去公园，然后吃饭", listOf("我不想去公园"), Lang.ZH))
+    }
+
+    @Test
+    fun bubbleIsFullAfterFourSegmentsOrThirtySeconds() {
+        // D-031L：一个气泡最多并 4 段或 30 秒，之后另起气泡
+        val t = TurnWindow(Lang.EN, Lang.ZH)
+        repeat(3) { t.admit(FloatArray(16000 * 2)); assertFalse(t.full) }
+        t.admit(FloatArray(16000 * 2))
+        assertTrue(t.full)
+        val long = TurnWindow(Lang.EN, Lang.ZH)
+        long.admit(FloatArray(16000 * 12)); long.admit(FloatArray(16000 * 12))
+        assertFalse(long.full)
+        long.admit(FloatArray(16000 * 7))
+        assertTrue(long.full)
+    }
+
+    @Test
+    fun seamOverlapIsCutFromAudioWhenMergedAndFromTextWhenAlone() {
+        // D-033L：必切后的下一段开头多带切口前 2 秒录音
+        val sr = 16000
+        fun ramp(from: Int, n: Int) = FloatArray(n) { (from + it).toFloat() }
+        // 能并进未定稿部分一起识别：重叠那截前面已经有了，去掉，紧挨着接上（不垫静音）
+        val t = TurnWindow(Lang.EN, Lang.ZH)
+        t.admit(ramp(0, sr * 3))
+        val second = ramp(sr * 1, sr * 4)                      // 开头 2 秒是上一段的最后 2 秒
+        val peek = t.peekWindow(second, sr * 2)
+        assertEquals(sr * 5, peek.size)
+        assertEquals((sr * 3).toFloat(), peek[sr * 3], 0f)
+        t.admit(second, sr * 2)
+        assertEquals(sr * 5, t.windowAudio().size)
+        assertEquals(sr * 5L, t.heardSamples)
+        assertEquals(0, t.openHeadOverlap)
+        assertEquals("anything", t.trimSeam("anything"))
+        // 并不进去（前面的要先定稿）：这一段带着重叠单独识别，文字上按已定稿的原文去重，定稿的原文不动
+        val u = TurnWindow(Lang.EN, Lang.ZH)
+        u.admit(FloatArray(sr * 9))
+        u.openSource = "the algorithm isn't a neutral judge of."
+        val next = FloatArray(sr * 9)
+        assertSame(next, u.peekWindow(next, sr * 2))
+        assertTrue(u.admit(next, sr * 2))
+        assertEquals(sr * 2, u.openHeadOverlap)
+        assertEquals("what people want to watch", u.trimSeam("A neutral judge of what people want to watch"))
+        assertEquals("lcs", u.lastSeam)
+        assertEquals("the algorithm isn't a neutral judge of.", u.committedSource)
+        // 另起气泡：用上一个气泡的原文去重
+        val v = TurnWindow(Lang.EN, Lang.ZH)
+        v.seamTail = "they sell it in over eighty countries"
+        v.admit(FloatArray(sr * 9), sr * 2)
+        assertEquals("and the money goes back", v.trimSeam("over eighty countries and the money goes back"))
+        // 对不上：原样，不硬删
+        assertEquals("Money comes from the platform", v.trimSeam("Money comes from the platform"))
+        assertEquals("plain", v.lastSeam)
+    }
 }

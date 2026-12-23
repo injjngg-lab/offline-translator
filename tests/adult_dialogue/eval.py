@@ -131,7 +131,7 @@ def run(cli, model, threads, variant, cases):
         part = raw[i:i + len(sg)]
         i += len(sg)
         if tidy:
-            text = segment.join([segment.polish(clean(o["out"]), x, c["src_lang"], c["tgt_lang"], sole=len(sg) == 1) for o, x in zip(part, sg)], c["tgt_lang"])
+            text = segment.join([segment.polish(clean(o["out"]), x, c["src_lang"], c["tgt_lang"], sole=len(sg) == 1, more=i < len(sg) - 1) for i, (o, x) in enumerate(zip(part, sg))], c["tgt_lang"])
         else:
             text = clean(part[0]["out"])
         outs.append(dict(out=text, total_ms=sum(o["total_ms"] for o in part), pieces=len(sg),

@@ -21,6 +21,9 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         /** 未定稿部分最多多少秒录音（再长就把前面定稿）。实测 10/20/30 秒：英语真人对话 10 秒起就有同样的收益，日语 20 秒比 10 秒好 */
         const val MAX_OPEN_SECONDS = 20
         const val SAMPLE_RATE = 16000
+        /** 一个气泡最多并进几段话、多少秒录音（见 [full]） */
+        const val BUBBLE_SEGMENTS = 4
+        const val BUBBLE_SECONDS = 30
         const val DEFAULT_MAX_OPEN_SAMPLES = MAX_OPEN_SECONDS * SAMPLE_RATE
         /** D-016 提速：中文、越南语窗口 10 秒——D-015 实测 10 秒和 20 秒识别错字一样（中 6.51/6.47、越 8.87/8.51），
          *  最后一步识别耗时少约 20%（中文真人对话合计 5347→4231 ms）；D-016 大规模长段里整轮重识别对中文也只好 0.3 点。日语 20 秒更好（13.3 对 14.3）、
@@ -51,6 +54,8 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         const val CONTEXT_PIECES = 2
 
         private fun tight(lang: Lang) = lang == Lang.ZH || lang == Lang.JA || lang == Lang.TH || lang == Lang.LO
+        /** 按字写、词之间没有空格的语言（切口文字去重不适用） */
+        fun isTight(lang: Lang) = tight(lang)
 
         /**
          * 把整轮重识别的文字 [full] 按上一次的分段 [prev] 切开（字级最长公共子序列对齐）：返回 prev.size + 1 段，
@@ -99,6 +104,81 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
             return out
         }
 
+        private val DIGITS = Regex("\\d+")
+        private val NEGATION = mapOf(
+            Lang.EN to Regex("\\b(?:not|no|never|cannot)\\b|n't", RegexOption.IGNORE_CASE),
+            Lang.ZH to Regex("[不没別别未]"),
+            Lang.JA to Regex("ない|ません|なかっ"),
+            Lang.KO to Regex("안 |못 |않|없"),
+            Lang.VI to Regex("(?<![\\p{L}])(?:không|chưa|chẳng|đừng)(?![\\p{L}])", RegexOption.IGNORE_CASE),
+            Lang.TH to Regex("ไม่"),
+            Lang.LO to Regex("ບໍ່"),
+        )
+
+        private fun tokens(s: String, lang: Lang): List<String> =
+            if (tight(lang)) s.filterNot { it.isWhitespace() }.map { it.toString() } else s.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+
+        private fun tokenKey(t: String) = t.lowercase().filter { it.isLetterOrDigit() || it == '\'' }
+
+        /**
+         * 整轮重识别的文字 [full] 过一遍把关（D-031L）：和已经显示过的几段 [prev] 按词对齐（中日泰老按字），中间被改掉的地方有三种情况换回旧的——
+         * 数字变了、否定词少了、连着三个词以上（按字的语言四个字以上）整截没了；其余照用新的，最后一个对上的词之后（新说的话）不动。
+         * 没有要换回的原样返回 [full]。
+         * 真机 12-23 第二次测试：重识别改对 16 处、改错 14 处，改错的正好最要命——“isn't a neutral judge”变成“is a neutral judge”（意思反了）、
+         * “over 80 countries”变成“over 50”、“it's a tool”整句丢掉。
+         */
+        fun keepStable(full: String, prev: List<String>, lang: Lang): String {
+            val sep = if (tight(lang)) "" else " "
+            val a = tokens(prev.joinToString(sep), lang)
+            val b = tokens(full, lang)
+            val n = a.size
+            val m = b.size
+            if (n == 0 || m == 0) return full
+            val ka = a.map { tokenKey(it) }
+            val kb = b.map { tokenKey(it) }
+            val dp = Array(n + 1) { IntArray(m + 1) }
+            for (i in n - 1 downTo 0) for (j in m - 1 downTo 0) {
+                dp[i][j] = if (ka[i].isNotEmpty() && ka[i] == kb[j]) dp[i + 1][j + 1] + 1 else maxOf(dp[i + 1][j], dp[i][j + 1])
+            }
+            val neg = NEGATION[lang]
+            val drop = if (tight(lang)) 4 else 3
+            val out = ArrayList<String>()
+            var pi = 0
+            var pj = 0
+            var kept = false
+            var matched = false
+            var i = 0
+            var j = 0
+            while (i < n && j < m) {
+                if (ka[i].isNotEmpty() && ka[i] == kb[j] && dp[i][j] == dp[i + 1][j + 1] + 1) {
+                    val old = a.subList(pi, i)
+                    val now = b.subList(pj, j)
+                    if (old.isNotEmpty() || now.isNotEmpty()) {
+                        val so = old.joinToString(sep)
+                        val sn = now.joinToString(sep)
+                        val digits = DIGITS.findAll(so).map { it.value }.toList()
+                        // 重复的词被去掉（“went went went”→“went”）是改对，不算丢
+                        val repeat = old.size <= pi && ka.subList(pi - old.size, pi) == ka.subList(pi, i)
+                        val back = old.isNotEmpty() && (
+                            (digits.isNotEmpty() && digits != DIGITS.findAll(sn).map { it.value }.toList()) ||
+                                (neg != null && neg.findAll(sn).count() < neg.findAll(so).count()) ||
+                                (old.size >= drop && now.isEmpty() && !repeat)
+                            )
+                        if (back) { kept = true; out.addAll(old) } else out.addAll(now)
+                    }
+                    out.add(b[j])
+                    matched = true
+                    pi = i + 1
+                    pj = j + 1
+                    i++
+                    j++
+                } else if (dp[i + 1][j] >= dp[i][j + 1]) i++ else j++
+            }
+            if (!matched || !kept) return full
+            out.addAll(b.subList(pj, m))
+            return out.joinToString(sep)
+        }
+
         /** 两段译文接起来：中日泰文直接接，其他语言空一格 */
         fun joinTranslation(a: String, b: String, to: Lang): String {
             val x = a.trim()
@@ -118,6 +198,16 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
     }
 
     private val open = ArrayList<FloatArray>()
+    /** 和 [open] 一一对应：这一段和前一段的录音是不是紧挨着的（必切切开的，拼起来时中间不垫静音） */
+    private val tightOpen = ArrayList<Boolean>()
+    /** 未定稿第一段开头有多少采样是前面已经识别过的（D-033L 切口重叠，见 [trimSeam]） */
+    var openHeadOverlap = 0
+        private set
+    /** 这一轮开始前紧挨着的那段话的原文（上一个气泡的；切口重叠去重用），没有就空 */
+    var seamTail = ""
+    /** 最近一次切口去重怎么对上的（诊断用）：lcs / head1 / frag / dup1 / plain；没做过为 null */
+    var lastSeam: String? = null
+        private set
 
     var committedSource = ""
         private set
@@ -133,6 +223,18 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
     /** 每段的译文缓存：上文 + 原文 → 译文 */
     private val memo = HashMap<String, String>()
 
+    /** 这一轮（一个气泡）已经并进来几段录音、一共多少采样 */
+    var segments = 0
+        private set
+    var heardSamples = 0L
+        private set
+
+    /**
+     * 这个气泡够长了，下一段话另起一个气泡（D-031L）：真机 12-23 一口气说十几分钟时一个气泡并进了 40 段，
+     * 原文译文越拉越长、最新的话要滚很远才看到。到 [BUBBLE_SEGMENTS] 段或 [BUBBLE_SECONDS] 秒就不再并。
+     */
+    val full: Boolean get() = segments >= BUBBLE_SEGMENTS || heardSamples >= BUBBLE_SECONDS.toLong() * SAMPLE_RATE
+
     /** 未定稿的录音有几段（提前识别用它核对“前面几段”有没有变） */
     val openCount: Int get() = open.size
 
@@ -146,11 +248,33 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
     /**
      * 新的一段录音并进这一轮。需要时先把未定稿部分定稿（返回 true）。之后由调用方用 [windowAudio] 重新识别、写 [openSource]。
      */
-    fun admit(samples: FloatArray): Boolean {
-        val c = wouldCommit(samples.size)
+    fun admit(samples: FloatArray, overlap: Int = 0): Boolean {
+        val ov = overlap.coerceIn(0, samples.size)
+        val c = wouldCommit(samples.size - ov)
         if (c) commit()
-        open.add(samples)
+        segments++
+        heardSamples += samples.size - ov
+        if (open.isEmpty()) {
+            // 单独识别：带着开头那截重叠（识别模型听得到切口前的话），文字上再去重
+            open.add(samples); tightOpen.add(false); openHeadOverlap = ov
+        } else {
+            // 和前面几段一起识别：重叠那截前面已经有了，去掉；紧挨着的不垫静音
+            open.add(if (ov > 0) samples.copyOfRange(ov, samples.size) else samples); tightOpen.add(ov > 0)
+        }
         return c
+    }
+
+    /**
+     * 未定稿部分的识别结果 [text] 开头如果带着切口前的重复（[openHeadOverlap]），按前面已经显示的原文把重复的词去掉。
+     * 前面的原文不改（已经定稿或在上一个气泡里）。要在 [admit] 之后调。
+     */
+    fun trimSeam(text: String): String {
+        if (openHeadOverlap <= 0 || tight(from)) return text
+        val prev = committedSource.ifBlank { seamTail }
+        if (prev.isBlank()) return text
+        val (rest, how) = SeamMerge.trimHead(prev, text, openHeadOverlap.toFloat() / SAMPLE_RATE)
+        lastSeam = how
+        return rest
     }
 
     /** 把未定稿部分定稿：原文、译文接到定稿部分后面，录音丢掉 */
@@ -164,6 +288,8 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         committedSource = SpeechHold.join(committedSource, openSource, from)
         committedTranslation = joinTranslation(committedTranslation, openTranslation, to)
         open.clear()
+        tightOpen.clear()
+        openHeadOverlap = 0
         openSource = ""
         openTranslation = ""
     }
@@ -176,6 +302,9 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
     fun splitOpen(text: String, pendingSegments: Int = 0): List<String> =
         if (openPieces.isEmpty() || open.size + pendingSegments <= 1) listOf(text.trim())
         else splitLike(text, openPieces, from).filter { it.isNotEmpty() }.ifEmpty { listOf(text.trim()) }
+
+    /** 整轮重识别结果过一遍把关（见 [keepStable]）：已经显示过的几段里变差的换回旧的 */
+    fun steady(text: String): String = keepStable(text, openPieces, from)
 
     /** 第 [i] 段要带的上文：前面最多 [CONTEXT_PIECES] 段原文（含定稿部分最后几段），各留结尾 */
     fun contextFor(pieces: List<String>, i: Int): List<String> {
@@ -194,14 +323,17 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
     }
 
     /** 未定稿的几段录音拼成一段（段间垫 0.2 秒静音），整体重新识别用 */
-    fun windowAudio(): FloatArray = concat(open)
+    fun windowAudio(): FloatArray = concat(open, tightOpen)
 
     /**
      * 提前识别用：如果现在再来 [samples] 这一段，要一起识别的录音是哪些（不改动本对象）。
      * 会触发定稿时只有这一段本身。
      */
-    fun peekWindow(samples: FloatArray): FloatArray =
-        if (open.isEmpty() || wouldCommit(samples.size)) samples else concat(open + listOf(samples))
+    fun peekWindow(samples: FloatArray, overlap: Int = 0): FloatArray {
+        val ov = overlap.coerceIn(0, samples.size)
+        if (open.isEmpty() || wouldCommit(samples.size - ov)) return samples
+        return concat(open + listOf(if (ov > 0) samples.copyOfRange(ov, samples.size) else samples), tightOpen + (ov > 0))
+    }
 
     /** 未定稿部分各段的译文（和 [openPieces] 一一对应；联网整段翻的没有，留空） */
     var openOuts: List<String> = emptyList()
@@ -225,12 +357,12 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
     /** 带给翻译的上文：定稿原文的结尾；还没有定稿部分时为 null */
     fun contextLine(): String? = committedSource.takeIf { it.isNotBlank() }?.let { tail(it, from) }
 
-    private fun concat(parts: List<FloatArray>): FloatArray {
+    private fun concat(parts: List<FloatArray>, tightTo: List<Boolean>): FloatArray {
         if (parts.size == 1) return parts[0]
-        val out = FloatArray(parts.sumOf { it.size } + GAP_SAMPLES * (parts.size - 1))
+        val out = FloatArray(parts.sumOf { it.size } + GAP_SAMPLES * (1 until parts.size).count { !tightTo[it] })
         var o = 0
         parts.forEachIndexed { i, p ->
-            if (i > 0) o += GAP_SAMPLES
+            if (i > 0 && !tightTo[i]) o += GAP_SAMPLES
             p.copyInto(out, o)
             o += p.size
         }

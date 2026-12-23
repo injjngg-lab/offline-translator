@@ -62,6 +62,8 @@ adb shell am instrument -w -r -e class $PKG.LiveSpeechTimelineDeviceTest $PKG.te
 adb shell am instrument -w -r -e class $PKG.SmoothnessTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
 # 诊断录屏（R71 第二批，D-002G）：只截本 App 窗口编码成 mp4，能播放、时长对、有画面
 adb shell am instrument -w -r -e class $PKG.DiagScreenDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
+# 收音诊断（R71 第三批，D-003G）：说话→8 秒空白→说话的回放，时间线直接看出空白期间音量/倍数/检测；切段原因；连续原始录音
+adb shell am instrument -w -r -e class $PKG.DiagCaptureDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
 # 取回界面截图
 mkdir -p shots
 for f in $(adb shell run-as $PKG ls files/ci/shots 2>/dev/null | tr -d '\r'); do
@@ -78,7 +80,7 @@ adb logcat -d -s OnDeviceTest:I ListenService:I CaptureService:I PlaybackCapture
 } >> device-log.txt
 cat device-log.txt
 grep -q "FAILURES!!!\|INSTRUMENTATION_FAILED\|Process crashed" device-test.txt && exit 1
-[ "$(grep -c "OK (" device-test.txt)" -ge 9 ]
+[ "$(grep -c "OK (" device-test.txt)" -ge 10 ]
 DEVICE_RC=$?
 # 性能基准：结果只供报告（tests/ci/perf_report.py），不影响上面整机测试的结论
 if [ "$DEVICE_RC" -eq 0 ]; then

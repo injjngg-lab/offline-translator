@@ -103,4 +103,22 @@ class PreRollTest {
         feedTo(q, 0, 1800); q.onSpeechStart(); feedTo(q, 1800, 4000)
         assertEquals(2000, q.extend(1500, seg(1500, 1000)).size)  // 从 500 补起
     }
+
+    @Test
+    fun doesNotReachBackIntoAudioAnotherPathAlreadyDelivered() {
+        // D-032L：上一段是长段先切 / 12 秒必切交出去的（没经过 extend），下一句往前补不能越过它的结尾
+        val p = PreRoll(pre = 1000, keep = 2000)
+        feedTo(p, 0, 5000)
+        p.deliveredTo(4600)
+        p.onSpeechStart()
+        assertEquals(4600L, p.fromFor(5000, 800))
+        val out = p.extend(5000, seg(5000, 800))
+        assertEquals(400 + 800, out.size)
+        assertEquals(4600f, out[0], 0f)
+        // 往回的位置不会把已记下的结尾改小
+        p.deliveredTo(100)
+        feedTo(p, 5000, 6200)
+        p.onSpeechStart()
+        assertEquals(5800L, p.fromFor(6200, 800))
+    }
 }

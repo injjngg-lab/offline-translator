@@ -167,7 +167,7 @@
  "模型许可 Moonshine Community License（非英语模型，商用需另行授权）": "モデルライセンス Moonshine Community License（英語以外のモデル、商用利用には別途許諾が必要）",
  "语音识别：印地语 / 马来语（Meta Omnilingual 300M）": "音声認識：ヒンディー語／マレー語（Meta Omnilingual 300M）",
  "语音识别：印地语 / 马来语 · 高质量（Meta Omnilingual 1B）": "音声認識：ヒンディー語／マレー語・高品質（Meta Omnilingual 1B）",
- "语音识别：阿拉伯语（Cohere Transcribe 2.0）": "音声認識：アラビア語（Cohere Transcribe 2.0）",
+ "语音识别：英语 / 韩语 · 吵时和高质量档（Cohere Transcribe 2.0）": "音声認識：英語 / 韓国語 · 騒がしい場所と高品質モード（Cohere Transcribe 2.0）",
  "模型许可 Apache-2.0（CohereLabs/cohere-transcribe-2.0，sherpa 格式由 sakurasui 转换）": "モデルライセンス Apache-2.0（CohereLabs/cohere-transcribe-2.0、sherpa 形式への変換は sakurasui）",
  "语音识别：老挝语安静时用（Omni 300M 老挝微调）": "音声認識：ラオ語・静かな環境用（Omni 300M ラオ語ファインチューニング）",
  "模型许可 AIDCTECH（作者自定），仅记录": "モデルライセンス AIDCTECH（作成者独自）。記録のみ",
@@ -950,5 +950,7 @@
  "附带对话页录屏": "会話画面の録画を添付",
  "只录本 App 对话页最近约 3 分钟的画面（不录别的软件、通知和系统界面），上传时一起带上，方便查出字和闪烁": "このアプリの会話画面だけを直近約 3 分間録画し（他のアプリ・通知・システム画面は録りません）、アップロード時に一緒に送って文字の表示やちらつきを調べます",
  "不录屏": "録画しない",
- "声音太小，容易漏听、听错：请把手机靠近声音，或把音量调大": "音が小さすぎて、聞き漏らしや聞き間違いが起きやすくなっています。スマホを音源に近づけるか、音量を上げてください。"
+ "声音太小，容易漏听、听错：请把手机靠近声音，或把音量调大": "音が小さすぎて、聞き漏らしや聞き間違いが起きやすくなっています。スマホを音源に近づけるか、音量を上げてください。",
+ "语音识别：老挝语吵时用（FastConformer 老挝语）": "音声認識：ラオス語・騒がしい時用（FastConformer ラオス語）",
+ "模型许可见作者页面（LuoYiSULIXAY/fastconformer-streaming-lao），仅记录": "モデルのライセンスは作者ページ参照（LuoYiSULIXAY/fastconformer-streaming-lao）、記録のみ"
 }

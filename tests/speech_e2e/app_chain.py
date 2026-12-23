@@ -67,15 +67,16 @@ M_COHERE2NANO_EN = "cohere2nano-en"   # D-004E：2B 加载崩过时的兜底（A
 M_HAAS15_JA = "haas15-ja"   # D-013L 日语换 HAAS v1.5（App: ModelCatalog.ASR_JA_HAAS15，model-mirror 转存）
 ASR_PACKS = {
     "standard": {"zh": M_SENSEVOICE, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2nano-ko", "vi": M_ZIP_VI,
-                 "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": M_ZIP_TH},
+                 "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": "fastconf-lao"},
     "high": {"zh": M_QWEN3_ASR, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2-ko", "vi": "cohere2-vi",
-             "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": M_ZIP_TH},
+             "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": "fastconf-lao"},
 }
 # 实验用：E2E_ASR_OVERRIDE="lo:omni300-laoft,…" 临时把某语言两档识别换成 speech-e2e release 里的候选包
 # （只给整链路测试比较候选用，App 不读；候选包是 hims_asr.py pack 打的 Omnilingual CTC 格式）。
 OMNI_CANDS = {"omni300-laoft", "omni300-laoft-qc", "chanpaai-sherpa"}
 # D-016L：老挝 FastConformer（hims_asr.py pack 打的 NeMo 转写器包，release speech-e2e 的 asr-fastconf-lao.tar.bz2）。
-# 用户 12-23：安静保留现用（Omni 老挝微调），吵时可换它，先测。E2E_ASR_OVERRIDE="lo:fastconf-lao" 只换吵时那一路（安静那路由 QUIET_PACKS 管）。
+# 用户 12-23：安静保留现用（Omni 老挝微调），吵时可换它，先测 → d016l-lo-fc 过关，已是老挝语不够安静那一路的默认
+# （App: ModelCatalog.ASR_LO_FC / noisyAsrPackFor；安静那路由 QUIET_PACKS 管）。回到旧的泰语 Zipformer：E2E_ASR_OVERRIDE="lo:sherpa-onnx-zipformer-thai-2024-06-20"。
 REL_NEMO_CANDS = {"fastconf-lao"}
 # D-010L：HF 上的 Zipformer 转写器候选（VoxNexus，门控，CI 用 HF_TOKEN），按普通 transducer 加载。
 # hims_asr 同 1000 句英语：VoxNexus-en 日常 22.0 / RTF 0.017 vs 标准档 SenseVoice 24.4 / 0.036 → 进整链路比。
@@ -182,13 +183,22 @@ def _edit(a, b):
 
 
 def ensemble_pick(main, alt, judge):
-    """主模型 / 第二个模型的文字里选离裁判近的：返回 0（主）或 1（第二个）。空的不选；一样近用主模型"""
+    """主模型 / 第二个模型的文字里选一个：返回 0（主）或 1（第二个）。空的不选。
+    D-016L 整链路（d016l-zh-ens 逐段结果离线比）定的规则：三份文字里先找“最居中”的（到另外两份的编辑距离之和最小，
+    一样时主模型优先）；居中的是主模型或第二个模型就用它；居中的是裁判（它不带标点，不直接用）时，用主/第二个里离裁判近的，
+    一样近用主模型。比“只看谁离裁判近”稳：贴着手机小声说时第二个模型常出错，旧规则 11.1→14.5%，新规则 10.9%。"""
     m, a, j = ens_norm(main), ens_norm(alt), ens_norm(judge)
     if not a:
         return 0
     if not m:
         return 1 if j else 0   # 主模型没出字、裁判出了字才信第二个
-    return 1 if _edit(a, j) < _edit(m, j) else 0
+    ma, mj, aj = _edit(m, a), _edit(m, j), _edit(a, j)
+    dm, da, dj = ma + mj, ma + aj, mj + aj
+    if dm <= da and dm <= dj:
+        return 0
+    if da <= dj:
+        return 1
+    return 1 if aj < mj else 0
 
 
 def ensemble_for(lang, x, tier="standard"):
@@ -382,6 +392,35 @@ def voiced_ratio(x, frame=512, hop=256, lo_lag=40, hi_lag=200, rel_db=25.0, thr=
     return round(voiced / int(sp.sum()), 3)
 
 
+class EnFastRoute:
+    """D-007E（真机诊断 4e3b1e7：AutoGain 停顿时不放大，信噪比估高到 27–32 dB，11 段被送给快模型、每秒只出 0.9 个词）：
+    英语标准档自动模式“安静用快模型”再加两条：放大超过 GAIN_MAX 倍一律算吵；吵过之后要连续 QUIET_RUN 段都安静才换回快模型。
+    和 App ModelCatalog.EnFastRoute 一致（AsrPostMirrorTest.enFastRoute 核对）。整链路评测每条录音单独一段，新建一个就等于只看门槛。"""
+    GAIN_MAX = 4.0
+    QUIET_RUN = 3
+    # 信噪比到这么高（段间几乎没有底噪，如数字静音）放大再多也不算吵：真机小声外放估出来 27–32 dB
+    GAIN_SNR_MAX = 45.0
+
+    @classmethod
+    def boosted(cls, gain, snr):
+        return gain > cls.GAIN_MAX and (snr is None or snr < cls.GAIN_SNR_MAX)
+
+    def __init__(self):
+        self.fast = True      # 刚开始按安静算（第一段照旧只看门槛）
+        self.quiet = 0
+
+    def use_fast(self, snr, gain=1.0, th=None):
+        th = EN_FAST_MIN_SNR_DB if th is None else th
+        quiet = snr is not None and snr >= th and not self.boosted(gain, snr)
+        if not quiet:
+            self.fast, self.quiet = False, 0
+            return False
+        self.quiet += 1
+        if not self.fast and self.quiet >= self.QUIET_RUN:
+            self.fast = True
+        return self.fast
+
+
 def quiet_pack(lang, x, tier="standard"):
     """这一段录音安静（估出信噪比 ≥ 门槛）且这种语言这一档有“安静时用”的模型时返回它，否则 None（同 App）"""
     q = QUIET_TIER.get((lang, tier))
@@ -481,13 +520,13 @@ def _biquad(coef, x, z):
 
 class AutoGain:
     """录音太小声时自动放大再交给说话检测和识别（D-026L；D-028L 改，和 App 的 audio/AutoGain.kt 同一套规则，AutoGainTest 用同样的例子核对）。
-    每 512 个采样一窗，音量只在人声频段（300–3400 Hz）量：最近 8 秒里“去掉最响的 5% 之后最响的窗”放大到 TARGET（一两声碰响、按键声不算数——真机上一声短响曾让放大停 8 秒、
+    每 512 个采样一窗，音量只在人声频段（300–3400 Hz）量：最近 8 秒里“去掉最响的八分之一之后最响的窗”放大到 TARGET（一两声碰响、按键声不算数——真机上一声短响曾让放大停 8 秒、
     整句漏掉），最多 MAX 倍，底噪（最轻的窗）放大后不超过 NOISE_CEIL，不到 1 倍按 1 倍（正常音量一个采样都不改）；
     这一窗只比底噪响 GATE 倍以内并连着超过 HANG 窗 = 停顿，这几窗不放大，但倍数记着，再开口马上用回（不用再爬 1 秒多）；
     某一窗放大后会超过 LIMIT 就只把这一窗压到 LIMIT；倍数往上每窗最多涨 RISE 倍，往下马上降，窗内线性过渡。"""
     SPAN, MIN_WINDOWS = 250, 31
-    TARGET, MAX, NOISE_CEIL, RISE, GATE, HANG = 0.05, 16.0, 0.0056, 1.06, 1.6, 6
-    SKIP, LIMIT = 20, 0.25
+    TARGET, MAX, NOISE_CEIL, RISE, GATE, HANG = 0.05, 32.0, 0.011, 1.06, 1.6, 6
+    SKIP, LIMIT = 8, 0.10   # D-031L：5% → 八分之一、0.25 → 0.10（现场连着短响时倍数不掉、短响放大后不带偏说话检测）
     # 量音量只看人声频段（300–3400 Hz，两个二阶巴特沃斯，D-029L）：手机外放录到的低频杂音不该算成“说话有这么响”
     HP = ([0.9200661584291678, -1.8401323168583357, 0.9200661584291678], [1.0, -1.8337326589246477, 0.8465319747920235])
     LP = ([0.22711796393486466, 0.45423592786972933, 0.22711796393486466], [1.0, -0.2766646145182034, 0.185136470257662])
@@ -516,13 +555,15 @@ class AutoGain:
             self.quiet = self.quiet + 1 if r < low * self.GATE else 0
         self.base = min(want, self.base * self.RISE) if want >= self.base else want
         g = 1.0 if self.quiet > self.HANG else self.base
-        if full * g > self.LIMIT:
+        limited = full * g > self.LIMIT
+        if limited:
             g = max(self.LIMIT / full, 1.0)
         prev = self.gain
         self.gain = g
         if g == 1.0 and prev == 1.0:
             return x
-        ramp = prev + (g - prev) / len(x) * np.arange(len(x), dtype=np.float64)
+        start = g if limited and g < prev else prev   # 被压下来的窗整窗用压低后的倍数（D-031L）
+        ramp = start + (g - start) / len(x) * np.arange(len(x), dtype=np.float64)
         return np.clip(x * ramp, -1.0, 1.0).astype(np.float32)
 
 
@@ -555,6 +596,7 @@ class ForceCut:
 
 
 FORCE_CUT = True              # AudioCapture.FORCE_CUT
+EARLY_BACKFILL = True         # AudioCapture.EARLY_BACKFILL
 DRAFT_PRE = SR * 3 // 4       # AudioCapture.DRAFT_PRE_SAMPLES：没切出来的这段话从确认开口前 0.75 秒算起
 
 
@@ -588,6 +630,7 @@ LONG_TURN_CUT = True          # AudioCapture.LONG_TURN_CUT（D-007H 长段先切
 LONG_TURN_CUT_SECONDS = 2.0   # AudioCapture.LONG_TURN_CUT_SECONDS（D-008H 3 → 2）
 LONG_TURN_CUT_SECONDS_JA = 3.0  # AudioCapture.LONG_TURN_CUT_SECONDS_JA：日语句中停顿多，仍 3 秒
 LONG_TURN_PAUSE = 0.5         # 提前那路的停顿（Settings 默认 1.0 − 0.5），也是 AudioCapture.LONG_TURN_PAUSE_SECONDS
+LONG_TURN_PAUSE_EN = 0.6      # 说英语时提前那路等 0.6 秒（用户 12-23：“英语0.6，其他的0.5”；PauseDefaults.EARLY_SECONDS_EN）
 
 
 def long_turn_cut_seconds(langs):
@@ -606,8 +649,9 @@ def after_cut(st, sm, cut_until):
 
 
 QUIET_VAD = True            # AudioCapture.QUIET_VAD
-QUIET_VAD_THRESHOLD = 0.3   # 录音很小声（自动放大 QUIET_GAIN 倍以上）时说话检测的门槛（D-029L）
+QUIET_VAD_THRESHOLD = 0.15   # 录音很小声（自动放大 QUIET_GAIN 倍以上）时说话检测的门槛（D-029L）
 QUIET_GAIN = 4.0
+SEAM_OVERLAP_SECONDS = 2    # AudioCapture.SEAM_OVERLAP_SECONDS（D-033L）
 
 
 def _make_vad(vad_model, silence, threshold=None):
@@ -624,17 +668,21 @@ def _make_vad(vad_model, silence, threshold=None):
     return so.VoiceActivityDetector(cfg, buffer_size_in_seconds=180)
 
 
-def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=None, cut_seconds=None, ends=None, lang=None):
+def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=None, cut_seconds=None, ends=None, lang=None, spans=None, overlaps=None):
     """返回 App 会交给识别的各段录音。说话检测给出的段短于 0.25 秒的丢掉；每段往前补最多 1 秒（不早于上一段结束；
     本身短于 0.4 秒的不补）。录音结束时还没说完的半句也交出去（长于 0.5 秒）。
     D-007H 长段先切（AudioCapture）：这句已连说满 2 秒（日语 3 秒，D-008H）时，提前那路（停顿 0.5 秒）一切就正式交出一段，
     正式那路之后切出的整段去掉已交出的部分。
     cut_pause / cut_seconds 默认取 LONG_TURN_PAUSE / 按 lang 取 long_turn_cut_seconds（扫参数用）；ends 给一个列表时，
-    依次记下每段的交出时刻（采样点，= 那时已送进说话检测的录音长度）。"""
+    依次记下每段的交出时刻（采样点，= 那时已送进说话检测的录音长度）；spans 给一个列表时，依次记下每段在整条录音里的
+    起止采样点（回放测试用它查“每个采样只交出一次”，capture_replay.py）。
+    overlaps 给一个列表时启用切口重叠（AudioCapture.SEAM_OVERLAP，D-033L）：紧接着 12 秒必切点的下一段开头多带切口前
+    SEAM_OVERLAP_SECONDS 秒，列表里依次记下每段开头重叠的采样数（spans 记的仍是不含重叠的起止）；不给时各段不带重叠
+    （已有的测评按不带重叠量的，接文字去重后再切过去）。"""
     if long_cut is None:
         long_cut = LONG_TURN_CUT
     if cut_pause is None:
-        cut_pause = LONG_TURN_PAUSE
+        cut_pause = LONG_TURN_PAUSE_EN if lang == "en" else LONG_TURN_PAUSE
     if cut_seconds is None:
         cut_seconds = long_turn_cut_seconds([lang]) if lang else LONG_TURN_CUT_SECONDS
     boosts = []
@@ -647,6 +695,12 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
     ev = _make_vad(vad_model, cut_pause) if long_cut and silence > cut_pause else None
     segs, prev_end = [], 0
     cut_until, chain, last_end = -1, -1, -1
+    hard_end = [-1]   # 上一刀是 12 秒必切时它切在哪（AudioCapture.hardEnd）
+
+    def seam_from(fr):
+        if overlaps is None or fr != hard_end[0]:
+            return fr
+        return min(max(fr - SR * SEAM_OVERLAP_SECONDS, now[0] - SR * 28, 0), fr)
     force = ForceCut() if FORCE_CUT else None
     open_from, speaking = 0, False   # 没切出来的这段话从哪开始（AudioCapture 的 draftFrom）
     now = [0]   # 当前已送进说话检测的采样点数 = 这时交出的段的交出时刻
@@ -661,26 +715,38 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
         return np.concatenate([x[fr:st], sm])
 
     def take(min_len, detected=False):
-        nonlocal cut_until, chain, open_from, last_end
+        nonlocal cut_until, chain, open_from, last_end, prev_end
         while not vad.empty():
             st, sm = vad.front.start, np.asarray(vad.front.samples, dtype=np.float32)
             vad.pop()
             chain = -1
             rest = after_cut(st, sm, max(cut_until, last_end))   # 已经交出去的声音不再交第二遍（D-030L）
             if rest is not sm:
+                prev_end = max(prev_end, st + len(sm))   # PreRoll.deliveredTo：下一句往前补不越过已交出的地方（D-032L）
                 if rest is not None and len(rest) > min_len:
-                    segs.append(rest)
+                    at = st + len(sm) - len(rest)
+                    fr1 = seam_from(at)
+                    segs.append(np.concatenate([x[fr1:at], rest]) if fr1 < at else rest)
+                    if overlaps is not None:
+                        overlaps.append(at - fr1)
+                    if spans is not None:
+                        spans.append((at, st + len(sm)))
                     if ends is not None:
                         ends.append(now[0])
             else:
                 full = extend(st, sm)
                 if len(sm) > min_len:
                     segs.append(full)
+                    if overlaps is not None:
+                        overlaps.append(0)
+                    if spans is not None:
+                        spans.append((st + len(sm) - len(full), st + len(sm)))
                     if ends is not None:
                         ends.append(now[0])
             if not detected:
                 cut_until = -1
             open_from = last_end = st + len(sm)
+            hard_end[0] = -1
 
     def take_early(detected):
         nonlocal cut_until, chain, prev_end, open_from, last_end
@@ -693,11 +759,18 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
                 chain = st
             end = st + n
             fr = max(prev_end, chain - PRE_ROLL, 0) if end - chain >= PRE_ROLL_MIN else chain
-            fr = max(fr, cut_until, last_end)
+            # 起点不晚于正式那路认定的这段话的开头（D-032L）：小声时正式那路用低门槛、这一路还是 0.5，它认定的开口更晚，
+            # 直接从它的起点交会把两者之间的话跳过去（真机 4e3b1e7 后半场至少 22 处共 35 秒）
+            fr = max(min(fr, open_from) if EARLY_BACKFILL else fr, cut_until, last_end)
             if end - fr <= SR // 4:
                 continue
             if end - fr >= int(SR * cut_seconds):
-                segs.append(np.asarray(x[fr:end], dtype=np.float32))
+                segs.append(np.asarray(x[seam_from(fr):end], dtype=np.float32))
+                if overlaps is not None:
+                    overlaps.append(fr - seam_from(fr))
+                hard_end[0] = -1
+                if spans is not None:
+                    spans.append((fr, end))
                 if ends is not None:
                     ends.append(now[0])
                 cut_until, chain, prev_end = end, -1, end
@@ -724,7 +797,12 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
             fr = max(cut_until, open_from, last_end)
             end = force.cut_at(fr, now[0])
             if end > fr:
-                segs.append(np.asarray(x[fr:end], dtype=np.float32))
+                segs.append(np.asarray(x[seam_from(fr):end], dtype=np.float32))
+                if overlaps is not None:
+                    overlaps.append(fr - seam_from(fr))
+                hard_end[0] = end
+                if spans is not None:
+                    spans.append((fr, end))
                 if ends is not None:
                     ends.append(now[0])
                 cut_until, chain, prev_end, open_from = end, -1, end, end
