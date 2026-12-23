@@ -96,11 +96,11 @@ class CaptionEngine(
     val view: StateFlow<View> = _view
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private fun makeVad(threshold: Float) = Vad(
+    private fun makeVad(model: String, threshold: Float) = Vad(
         assetManager = null,
         config = VadModelConfig(
             sileroVadModelConfig = SileroVadModelConfig(
-                model = vadModelPath, threshold = threshold, minSilenceDuration = 0.5f,
+                model = model, threshold = threshold, minSilenceDuration = 0.5f,
                 minSpeechDuration = 0.25f, windowSize = WINDOW, maxSpeechDuration = 25f,
             ),
             sampleRate = CaptionCut.RATE, numThreads = 1,
@@ -111,8 +111,8 @@ class CaptionEngine(
      * 低门槛（0.2）判“开始有人说话”，小声、压在背景音乐下的话也能抓到（门槛 0.5 时英语带音乐视频约六分之一的句子大半没被当成说话）。
      * 量尺 tests/media_cap/caption_bench.py CAPTION_VAD="0.5/0.2" 同一套规则。
      */
-    private val vad = makeVad(CaptionCut.VAD_HIGH)
-    private val vadLow = makeVad(CaptionCut.VAD_LOW)
+    private val vad = makeVad(vadModelPath, CaptionCut.VAD_HIGH)
+    private val vadLow = makeVad(vadModelPath, CaptionCut.VAD_LOW)
     /** 这段里高门槛认出过说话（之后高门槛一停就定稿） */
     private var highSeen = false
     private val vadBuf = FloatArray(WINDOW)
