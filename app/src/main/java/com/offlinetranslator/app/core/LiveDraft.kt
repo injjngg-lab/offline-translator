@@ -46,6 +46,12 @@ class LiveDraft(
     fun feed(text: String): Todo {
         source = agree.feed(text).first
         latest = text.trim()
+        if (steady) {
+            val piece = steadyPiece()
+            if (piece.isEmpty()) return Todo(emptyList(), "")
+            takenUnits += units(piece)
+            return Todo(listOf(piece), "")
+        }
         val (done, tail) = clauses(source, from, clauseUnits, breaks)
         // 识别回头改了已经固定的部分（日语真人对话里原文有两成多会被改）：固定的不动，停顿处会换准确版。
         // 新的小半句按“说到第几个字”来认，不按第几句：前面的断句变了也不会把同一句再翻一遍或漏掉一句
@@ -59,7 +65,6 @@ class LiveDraft(
         }
         // 交出去翻的小半句先记上（翻完 putFixed 时销账）：调用方另起一路慢慢翻时，下一次识别不会把同一句再交一遍
         takenUnits += fresh.sumOf { units(it) }
-        if (steady) return Todo(fresh, "")
         if (eager) {
             // 紧跟：尾巴不等两次一致，直接拿这一次识别里已固定部分之后的话去翻（更早出，但淡色部分更会变）
             val raw = rawTail(text, fixedSource.sumOf { units(it) } + takenUnits)
@@ -73,6 +78,27 @@ class LiveDraft(
         val go = grown && units >= clauseUnits / 2
         if (fresh.isNotEmpty() || go) tailUnits = if (go) units else 0
         return Todo(fresh, if (go) tail else "")
+    }
+
+    /**
+     * 只出定下来的（R72）时下一截要翻的：两次识别一致的原文里、还没交出去的部分，到最后一个够长的标点为止
+     * （原文已经是两次一致的，末尾的标点不是识别给没说完的话硬加的，不用再等后面有字）；
+     * 一直没有标点又很长（[FORCE] 倍小半句）就整截交出去，免得译文十几秒不动。日语、韩语只在句末断，不硬切（动词在句尾）。
+     * 第一次云端实测（不硬切、等标点后有字）：英语开口 7.5 秒才出译文，所以加这两条。
+     */
+    private fun steadyPiece(): String {
+        val rest = rawTail(source, fixedSource.sumOf { units(it) } + takenUnits)
+        if (rest.isEmpty()) return ""
+        val toks = LiveCaption.tokens(rest, from.code)
+        var n = 0
+        var cut = -1
+        for ((i, t) in toks.withIndex()) {
+            if (LiveCaption.key(t).isNotEmpty()) n++
+            val end = t.trim().lastOrNull() ?: continue
+            if (end in breaks && n >= clauseUnits) cut = i
+        }
+        if (cut >= 0) return toks.subList(0, cut + 1).joinToString("").trim()
+        return if (breaks != SENTENCE_BREAKS && n >= clauseUnits * FORCE) rest else ""
     }
 
     /** 这一次识别结果里，前 [skip] 个字/词之后的部分（开头的标点去掉） */
@@ -157,6 +183,9 @@ class LiveDraft(
 
         /** 尾巴超过小半句下限的几倍算长 */
         const val LONG_TAIL = 2
+
+        /** 只出定下来的：没有标点的一截到小半句下限的几倍就整截交出去翻 */
+        const val FORCE = 3
 
         /** 只在句末断 */
         const val SENTENCE_BREAKS = "。？！?!"
