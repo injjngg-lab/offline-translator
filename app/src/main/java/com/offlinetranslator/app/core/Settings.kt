@@ -372,6 +372,11 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putBoolean("showTiming", v).apply()
 
     /** R71：本机留最近 30 句录音，“上传诊断数据”时一起带上（查听错用）；关掉就不留、已留的删掉 */
+    /** R71 第二批：对话页录屏（只录本 App 对话页最近约 3 分钟，开发测试用，上传诊断数据时一起带上）；关掉就不录、已录的删掉 */
+    var diagScreenRecord: Boolean
+        get() = prefs.getBoolean("diagScreenRecord", true)
+        set(v) = prefs.edit().putBoolean("diagScreenRecord", v).apply()
+
     var diagKeepAudio: Boolean
         get() = prefs.getBoolean("diagKeepAudio", true)
         set(v) = prefs.edit().putBoolean("diagKeepAudio", v).apply()

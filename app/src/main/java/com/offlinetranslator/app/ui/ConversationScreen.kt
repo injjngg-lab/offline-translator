@@ -98,6 +98,7 @@ import androidx.compose.material.icons.filled.AudioFile
 import androidx.compose.material.icons.filled.Summarize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -190,6 +191,29 @@ fun ConversationScreen(
     }.collectAsState(controller.state.value.messages.isEmpty())
     // 整页根部每次重组记一次（R66 流畅度回归测试 SmoothnessTest 用：音量变化不许让整页重组）
     SideEffect { RecomposeProbe.conversationRoot++ }
+    // R71 第二批：开发测试阶段录下对话页画面（只录本 App 窗口，离开对话页/切到后台就停），上传诊断数据时一起带上
+    val diagActivity = LocalContext.current as? android.app.Activity
+    val diagLifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(diagActivity, diagLifecycle) {
+        val act = diagActivity
+        val isActive = {
+            val st = controller.state.value
+            st.activeSide != null || st.autoListening || st.holding || st.busy || st.speaking || st.manualRecording
+        }
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, e ->
+            when (e) {
+                androidx.lifecycle.Lifecycle.Event.ON_RESUME ->
+                    if (act != null && controller.settings.diagScreenRecord) com.offlinetranslator.app.diag.ScreenRecorder.start(act, isActive)
+                androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> com.offlinetranslator.app.diag.ScreenRecorder.stop()
+                else -> {}
+            }
+        }
+        diagLifecycle.lifecycle.addObserver(observer)
+        onDispose {
+            diagLifecycle.lifecycle.removeObserver(observer)
+            com.offlinetranslator.app.diag.ScreenRecorder.stop()
+        }
+    }
     var myLang by remember { mutableStateOf(controller.settings.myLang) }
     var partnerLang by remember { mutableStateOf(controller.settings.partnerLang) }
     var flip by remember { mutableStateOf(controller.settings.flipPartner) }
