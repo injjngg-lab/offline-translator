@@ -4,7 +4,7 @@
 # 环境变量：HF_TOKEN（快模型原版要用）。
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-export DEBIAN_FRONTEND=noninteractive
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l
 sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y build-essential cmake python3-pip python3-venv curl git >/dev/null
 python3 -m venv .venv && . .venv/bin/activate && pip -q install --upgrade pip >/dev/null
 kv() { grep "^$1=" tests/mt_big/run.txt | cut -d= -f2- || true; }
