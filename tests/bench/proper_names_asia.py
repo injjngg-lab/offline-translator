@@ -1,0 +1,156 @@
+"""越/泰/老挝/日/韩 ↔ 中 专名词表（D-007N）对照实现，读 app/src/main/assets/lexicon/proper_names_asia.json
+（tests/bench/proper_names_asia/build.py 生成）。做法和英语线的中英专名词表（tests/bench/proper_names.py，D-006E）一样：
+句子里的地名、名胜、人名、品牌先换成另一种语言的标准译法，再交给不认术语表的快模型（VoxNexus、老挝语 MiLMMT）；混元可当术语用。
+
+匹配规则：
+- 从左往右，每个位置取最长的写法，占过的字不再用（上海南站：先占“上海”，不会再认“海南”）。
+- 中文：不看边界（和英语线一致）。
+- 越南语：按整词（前后不能紧挨字母/数字），不看大小写；写法带 ^（本身也是常用词，Hồng、Bình An）→ 原文里每个音节要大写，单个词时不能在句首。
+- 韩语：前面不能紧挨韩文字母；后面只能是词尾、空白标点，或助词/系词（서울에서、부산까지）——마시자 不认 마시、고양이 不认 고양。
+- 日语：片假名写法前后不能紧挨片假名/长音（パリ 不认 パリパリ 里的）；汉字写法前后不能紧挨汉字（認 東京都 → 要 東京都 这条自己）。
+- 泰语、老挝语：不看边界，字之间允许空格（识别结果有时带空格）；词表只收不和常用词撞的写法（见 build.py）。
+"""
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+ASSET = ROOT / "app/src/main/assets/lexicon/proper_names_asia.json"
+LANGS = ["vi", "th", "lo", "ja", "ko"]
+ENABLED = True
+
+_KATA = "\u30a0-\u30ff\u31f0-\u31ff\uff66-\uff9f"
+_HAN = "\u3400-\u9fff\uf900-\ufaff"
+_HANGUL = "\uac00-\ud7a3\u1100-\u11ff\u3130-\u318f"
+# 韩语名字后面只许跟助词/系词（서울에서、부산까지、김종국이랑）；跟别的字（마시자、고양이）不算
+_KO_JOSA = "|".join(sorted(["은", "는", "이", "가", "을", "를", "에", "에서", "에게", "의", "도", "로", "으로", "와", "과", "까지", "부터", "처럼", "보다",
+                            "랑", "이랑", "한테", "께", "만", "이나", "나", "야", "아", "이다", "이야", "이에요", "예요", "입니다", "에서는", "에는", "에도",
+                            "으로는", "로는", "까지는", "하고", "씨", "님", "에서도", "이라", "라고", "이라고", "처럼", "같은", "같이", "쪽", "행", "산", "제", "시", "도"],
+                           key=len, reverse=True))
+
+
+def _rx(form, lang):
+    f = form.lower()
+    if lang in ("th", "lo"):
+        return re.compile(r"\s*".join(re.escape(c) for c in f if not c.isspace()))
+    body = re.escape(f)
+    if lang == "vi":
+        return re.compile(r"(?<![^\W_])" + body + r"(?![^\W_])")
+    if lang == "ko":
+        return re.compile(r"(?<![" + _HANGUL + r"])" + body + r"(?:" + _KO_JOSA + r")?(?![" + _HANGUL + r"])")
+    if lang == "ja":
+        if re.fullmatch("[" + _KATA + r"・ー\s]+", f):
+            return re.compile(r"(?<![" + _KATA + r"ー])" + body + r"(?![" + _KATA + r"ー])")
+        if re.fullmatch("[" + _HAN + "]+", f):
+            return re.compile(r"(?<![" + _HAN + r"])" + body + r"(?![" + _HAN + r"])")
+        return re.compile(body)
+    return re.compile(body)
+
+
+def _sentence_start(text, i):
+    j = i - 1
+    while j >= 0 and text[j] in " \t\"'“‘(":
+        j -= 1
+    return j < 0 or text[j] in ".!?。！？…\n"
+
+
+class ProperNamesAsia:
+    def __init__(self, cfg):
+        self.version = cfg["version"]
+        # 语言 -> [(长度, 写法键, 正则, 只认大写, 条目号)]，长写法在前
+        self.forms = {l: [] for l in ["zh"] + LANGS}
+        self.entries = cfg["entries"]
+        for i, e in enumerate(self.entries):
+            for l, (out, fs) in e.items():
+                for f in fs:
+                    cap = f.startswith("^")
+                    f = f.lstrip("^")
+                    key = re.sub(r"\s+", "", f.lower()) if l in ("th", "lo") else f.lower()
+                    self.forms[l].append((len(key), key, _rx(f, l) if l != "zh" else None, cap, i, f))
+        for v in self.forms.values():
+            v.sort(key=lambda x: -x[0])
+        self.zh_map = {}
+        for _, key, _, _, i, _ in self.forms["zh"]:
+            self.zh_map.setdefault(key, i)
+        # 其他语言：按写法前两个字分桶，桶里长的在前
+        self.index = {}
+        for l in LANGS:
+            d = self.index.setdefault(l, {})
+            for _, key, rx, cap, i, _ in self.forms[l]:
+                d.setdefault(key[:2], []).append((key, rx, cap, i))
+        self.zh_max = max((x[0] for x in self.forms["zh"]), default=1)
+
+    def hits(self, text, lang):
+        """[(起, 止, 条目号)]，按位置排序：从左往右，每个位置取最长的写法"""
+        if lang == "zh":
+            out, i, n = [], 0, len(text)
+            while i < n:
+                for L in range(min(self.zh_max, n - i), 1, -1):
+                    j = self.zh_map.get(text[i:i + L])
+                    if j is not None:
+                        out.append((i, i + L, j))
+                        i += L
+                        break
+                else:
+                    i += 1
+            return out
+        low = text.lower()
+        if lang in ("th", "lo"):   # 去掉空白再匹配，位置映射回原文
+            pos = [k for k, c in enumerate(low) if not c.isspace()]
+            sq = "".join(low[k] for k in pos)
+        else:
+            pos, sq = None, low
+        idx = self.index.get(lang, {})
+        out, i, n = [], 0, len(sq)
+        while i < n:
+            got = None
+            for key, rx, cap, j in idx.get(sq[i:i + 2], ()):
+                if not sq.startswith(key, i):
+                    continue
+                a = pos[i] if pos else i
+                b = (pos[i + len(key) - 1] + 1) if pos else i + len(key)
+                if pos is None and not rx.match(low, a):
+                    continue
+                if cap:
+                    words = re.findall(r"[^\W\d_]+", text[a:b])
+                    if not all(w[:1].isupper() for w in words) or (len(words) == 1 and _sentence_start(text, a)):
+                        continue
+                got = (a, b, j, len(key))
+                break
+            if got:
+                out.append(got[:3])
+                i += got[3]
+            else:
+                i += 1
+        return out
+
+    def mix(self, text, src, tgt):
+        """专名换成目标语言的标准译法（只做中↔越泰老日韩）；返回 (换后的文字, [(原文写法, 换进去的译法)])"""
+        if not ENABLED or "zh" not in (src, tgt) or src == tgt or (src if src != "zh" else tgt) not in LANGS:
+            return text, []
+        out, last, ins = [], 0, []
+        for a, b, j in self.hits(text, src):
+            t = self.entries[j].get(tgt)
+            if not t:
+                continue
+            out.append(text[last:a])
+            sep_l = " " if tgt in ("vi",) and a > 0 and not text[a - 1].isspace() and src == "zh" else ""
+            out.append(sep_l + t[0])
+            ins.append((text[a:b], t[0]))
+            last = b
+        out.append(text[last:])
+        return "".join(out), ins
+
+    def lookup(self, text, src, tgt):
+        """给认术语表的模型（混元）：[(原文写法, 译法)]"""
+        return self.mix(text, src, tgt)[1]
+
+
+_SHARED = None
+
+
+def shared():
+    global _SHARED
+    if _SHARED is None:
+        _SHARED = ProperNamesAsia(json.loads(ASSET.read_text(encoding="utf-8")))
+    return _SHARED
