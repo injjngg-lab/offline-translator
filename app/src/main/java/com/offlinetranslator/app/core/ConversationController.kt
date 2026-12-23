@@ -2421,6 +2421,8 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /** 供自动化测试使用：空闲时识别一段录音用多少毫秒（判断这台机器快慢的参照） */
     fun benchRecognizeMs(side: Side, samples: FloatArray): Long {
+        // 草稿那份识别器也先加载好（App 里打开对话页时 warmUp 已经做了；测试直接开讲，不先加载第一句草稿要多等一次加载）
+        runCatching { recognizer.recognizeDraft(langOf(side), samples) }
         val t = System.nanoTime()
         recognizer.recognize(langOf(side), samples)
         return (System.nanoTime() - t) / 1_000_000
