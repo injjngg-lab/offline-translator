@@ -462,23 +462,49 @@ def loudness_gate(segs, frame=400):
     return [s for s, v in zip(out, levels) if v is None or v >= top - GATE_DROP_DB]
 
 
+def _biquad(coef, x, z):
+    """一个二阶滤波器（转置直接 II 型，和 AutoGain.kt 里的写法一样）；有 scipy 用 scipy（快），没有就逐点算"""
+    b, a = coef
+    try:
+        from scipy.signal import lfilter
+    except ImportError:
+        y = np.empty(len(x))
+        z1, z2 = float(z[0]), float(z[1])
+        for i, v in enumerate(x.tolist()):
+            o = b[0] * v + z1
+            z1 = b[1] * v - a[1] * o + z2
+            z2 = b[2] * v - a[2] * o
+            y[i] = o
+        return y, np.array([z1, z2])
+    return lfilter(b, a, x, zi=z)
+
+
 class AutoGain:
     """录音太小声时自动放大再交给说话检测和识别（D-026L；D-028L 改，和 App 的 audio/AutoGain.kt 同一套规则，AutoGainTest 用同样的例子核对）。
-    每 512 个采样一窗：最近 8 秒里“去掉最响的 5% 之后最响的窗”放大到 TARGET（一两声碰响、按键声不算数——真机上一声短响曾让放大停 8 秒、
+    每 512 个采样一窗，音量只在人声频段（300–3400 Hz）量：最近 8 秒里“去掉最响的 5% 之后最响的窗”放大到 TARGET（一两声碰响、按键声不算数——真机上一声短响曾让放大停 8 秒、
     整句漏掉），最多 MAX 倍，底噪（最轻的窗）放大后不超过 NOISE_CEIL，不到 1 倍按 1 倍（正常音量一个采样都不改）；
     这一窗只比底噪响 GATE 倍以内并连着超过 HANG 窗 = 停顿，这几窗不放大，但倍数记着，再开口马上用回（不用再爬 1 秒多）；
     某一窗放大后会超过 LIMIT 就只把这一窗压到 LIMIT；倍数往上每窗最多涨 RISE 倍，往下马上降，窗内线性过渡。"""
     SPAN, MIN_WINDOWS = 250, 31
     TARGET, MAX, NOISE_CEIL, RISE, GATE, HANG = 0.05, 16.0, 0.0056, 1.06, 1.6, 6
     SKIP, LIMIT = 20, 0.25
+    # 量音量只看人声频段（300–3400 Hz，两个二阶巴特沃斯，D-029L）：手机外放录到的低频杂音不该算成“说话有这么响”
+    HP = ([0.9200661584291678, -1.8401323168583357, 0.9200661584291678], [1.0, -1.8337326589246477, 0.8465319747920235])
+    LP = ([0.22711796393486466, 0.45423592786972933, 0.22711796393486466], [1.0, -0.2766646145182034, 0.185136470257662])
 
     def __init__(self):
         self.rms, self.gain, self.quiet, self.base = [], 1.0, 0, 1.0
+        self.z1, self.z2 = np.zeros(2), np.zeros(2)
 
     def push(self, x):
         """处理一窗，返回放大后的这一窗（没放大时返回 x 本身）"""
         x = np.asarray(x, dtype=np.float32)
-        r = float(np.float32(np.sqrt(np.mean(x.astype(np.float64) ** 2))))
+        full = float(np.float32(np.sqrt(np.mean(x.astype(np.float64) ** 2))))
+        if full == 0.0:   # 全是 0 的窗（刚开麦）不算数
+            return x
+        y, self.z1 = _biquad(self.HP, x.astype(np.float64), self.z1)
+        y, self.z2 = _biquad(self.LP, y, self.z2)
+        r = float(np.float32(np.sqrt(np.mean(y ** 2))))
         self.rms.append(r)
         if len(self.rms) > self.SPAN:
             self.rms.pop(0)
@@ -490,8 +516,8 @@ class AutoGain:
             self.quiet = self.quiet + 1 if r < low * self.GATE else 0
         self.base = min(want, self.base * self.RISE) if want >= self.base else want
         g = 1.0 if self.quiet > self.HANG else self.base
-        if r * g > self.LIMIT:
-            g = max(self.LIMIT / r, 1.0)
+        if full * g > self.LIMIT:
+            g = max(self.LIMIT / full, 1.0)
         prev = self.gain
         self.gain = g
         if g == 1.0 and prev == 1.0:
@@ -532,12 +558,25 @@ FORCE_CUT = True              # AudioCapture.FORCE_CUT
 DRAFT_PRE = SR * 3 // 4       # AudioCapture.DRAFT_PRE_SAMPLES：没切出来的这段话从确认开口前 0.75 秒算起
 
 
-def auto_gain(x):
-    """整段录音按 App 收音的方式逐窗自动放大（AudioCapture 在说话检测前做）；没有一窗需要放大时返回 x 本身"""
+LOW_CUT = True   # AudioCapture.LOW_CUT
+_LOW_CUT = ([0.9672272827147773, -1.9344545654295546, 0.9672272827147773], [1.0, -1.9333802258799302, 0.9355289049791784])
+
+
+def low_cut(x):
+    """LowCut（AutoGain.kt）：滤掉 120 Hz 以下再交给说话检测和识别（D-029L），二阶巴特沃斯高通"""
+    y, _ = _biquad(_LOW_CUT, np.asarray(x, dtype=np.float64), np.zeros(2))
+    return y.astype(np.float32)
+
+
+def auto_gain(x, boosts=None):
+    """整段录音按 App 收音的方式逐窗自动放大（AudioCapture 在说话检测前做）；没有一窗需要放大时返回 x 本身。
+    boosts 给一个列表时，依次记下每窗结束时“记着的倍数”（AutoGain.boost，小声时换说话检测门槛用）。"""
     ag, out = AutoGain(), None
     for i in range(0, len(x) - 511, 512):
         w = x[i:i + 512]
         y = ag.push(w)
+        if boosts is not None:
+            boosts.append(ag.base)
         if y is not w:
             if out is None:
                 out = np.array(x, dtype=np.float32)
@@ -566,11 +605,16 @@ def after_cut(st, sm, cut_until):
     return sm[skip:]
 
 
-def _make_vad(vad_model, silence):
+QUIET_VAD = True            # AudioCapture.QUIET_VAD
+QUIET_VAD_THRESHOLD = 0.3   # 录音很小声（自动放大 QUIET_GAIN 倍以上）时说话检测的门槛（D-029L）
+QUIET_GAIN = 4.0
+
+
+def _make_vad(vad_model, silence, threshold=None):
     import sherpa_onnx as so
     cfg = so.VadModelConfig()
     cfg.silero_vad.model = vad_model
-    cfg.silero_vad.threshold = VAD_THRESHOLD
+    cfg.silero_vad.threshold = VAD_THRESHOLD if threshold is None else threshold
     cfg.silero_vad.min_silence_duration = silence
     cfg.silero_vad.min_speech_duration = 0.25
     cfg.silero_vad.window_size = 512
@@ -593,11 +637,16 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
         cut_pause = LONG_TURN_PAUSE
     if cut_seconds is None:
         cut_seconds = long_turn_cut_seconds([lang]) if lang else LONG_TURN_CUT_SECONDS
-    x = auto_gain(x)   # D-026L：太小声的录音先放大（正常音量不变）
-    vad = _make_vad(vad_model, silence)
+    boosts = []
+    if LOW_CUT:
+        x = low_cut(x)
+    x = auto_gain(x, boosts)   # D-026L：太小声的录音先放大（正常音量不变）
+    normal = vad = _make_vad(vad_model, silence)
+    # 小声时用的那一路（门槛更低，D-029L）：两路同时听，现在这一路没在说话时才换
+    quiet = _make_vad(vad_model, silence, QUIET_VAD_THRESHOLD) if QUIET_VAD else None
     ev = _make_vad(vad_model, cut_pause) if long_cut and silence > cut_pause else None
     segs, prev_end = [], 0
-    cut_until, chain = -1, -1
+    cut_until, chain, last_end = -1, -1, -1
     force = ForceCut() if FORCE_CUT else None
     open_from, speaking = 0, False   # 没切出来的这段话从哪开始（AudioCapture 的 draftFrom）
     now = [0]   # 当前已送进说话检测的采样点数 = 这时交出的段的交出时刻
@@ -612,7 +661,7 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
         return np.concatenate([x[fr:st], sm])
 
     def take(min_len, detected=False):
-        nonlocal cut_until, chain, open_from
+        nonlocal cut_until, chain, open_from, last_end
         while not vad.empty():
             st, sm = vad.front.start, np.asarray(vad.front.samples, dtype=np.float32)
             vad.pop()
@@ -631,10 +680,10 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
                         ends.append(now[0])
             if not detected:
                 cut_until = -1
-            open_from = st + len(sm)
+            open_from = last_end = st + len(sm)
 
     def take_early(detected):
-        nonlocal cut_until, chain, prev_end, open_from
+        nonlocal cut_until, chain, prev_end, open_from, last_end
         while not ev.empty():
             st, n = ev.front.start, len(ev.front.samples)
             ev.pop()
@@ -650,12 +699,14 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
                 if ends is not None:
                     ends.append(now[0])
                 cut_until, chain, prev_end = end, -1, end
-                open_from = end
+                open_from = last_end = end
 
     for i in range(0, len(x) - 511, 512):
         w = x[i:i + 512]
         now[0] = i + 512
-        vad.accept_waveform(w)
+        normal.accept_waveform(w)
+        if quiet is not None:
+            quiet.accept_waveform(w)
         if ev is not None:
             ev.accept_waveform(w)
         if force is not None:
@@ -675,6 +726,16 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
                 if ends is not None:
                     ends.append(now[0])
                 cut_until, chain, prev_end, open_from = end, -1, end, end
+                last_end = end
+        if quiet is not None:
+            other = quiet if vad is normal else normal
+            while not other.empty():
+                other.pop()
+            want = quiet if boosts[i // 512] >= QUIET_GAIN else normal
+            if want is not vad and not detected:
+                vad = want
+                if vad.is_speech_detected() and last_end > cut_until:
+                    cut_until = last_end
     vad.flush()
     now[0] = len(x)
     take(SR // 2)

@@ -2772,6 +2772,40 @@
      "unit": "s"
     }
    }
+  },
+  {
+   "round": "D-029L",
+   "date": "2026-12-23",
+   "source": "按真机条件回放同一段视频（1.25 倍速 280 秒，回响、真机底噪、两声短响）：说话检测录到的总时长，越接近 280 越好；before = 小声时不放低门槛",
+   "commit": null,
+   "ref": "delivery-log D-029L",
+   "wavs": null,
+   "metrics": {
+    "replay_heavy_m60_recorded_before": {
+     "value": 257.1,
+     "unit": "s"
+    },
+    "replay_heavy_m60_recorded": {
+     "value": 279.9,
+     "unit": "s"
+    },
+    "replay_heavy_m60_rumble_recorded_before": {
+     "value": 234.3,
+     "unit": "s"
+    },
+    "replay_heavy_m60_rumble_recorded": {
+     "value": 275.8,
+     "unit": "s"
+    },
+    "replay_mid_m60_recorded_before": {
+     "value": 271.6,
+     "unit": "s"
+    },
+    "replay_mid_m60_recorded": {
+     "value": 282.0,
+     "unit": "s"
+    }
+   }
   }
  ]
 }
