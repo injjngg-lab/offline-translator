@@ -43,6 +43,12 @@ class SpeechRecognizer(
     /** 英语标准档识别选法（设置里的开关，ConversationController 接上；默认自动按噪声切） */
     var enAsrMode: () -> ModelCatalog.EnAsrMode = { ModelCatalog.EnAsrMode.AUTO }
 
+    /** 话筒自动放大倍数（AudioCapture.inputGain，ConversationController 接上）：D-007E 放大超过 4 倍的录音英语一律用抗噪模型 */
+    var inputGain: () -> Float = { 1f }
+
+    /** D-007E：英语标准档自动选模型的迟滞状态（吵过之后连续 3 段安静才换回快模型） */
+    private val enRoute = ModelCatalog.EnFastRoute()
+
     private val cache = HashMap<String, OfflineRecognizer>()
 
     // D-004E：大 Cohere（2B）加载保险，见 [ModelCatalog.cohere2bBroken]
@@ -205,8 +211,10 @@ class SpeechRecognizer(
         val noisy = ModelCatalog.noisyEnPack(models::isInstalled)
         if (!models.isInstalled(noisy)) return pack
         val mode = enAsrMode()
-        val snr = if (mode == ModelCatalog.EnAsrMode.AUTO) AudioSnr.estimate(orig) else null
-        return if (ModelCatalog.useEnFast(mode, snr)) pack else noisy
+        if (mode != ModelCatalog.EnAsrMode.AUTO) return if (ModelCatalog.useEnFast(mode, null)) pack else noisy
+        // D-007E（真机诊断 4e3b1e7）：放大超过 4 倍算吵；吵过之后连续 3 段安静才换回快模型
+        val fast = synchronized(enRoute) { enRoute.useFast(AudioSnr.estimate(orig), inputGain().toDouble()) }
+        return if (fast) pack else noisy
     }
 
     private fun recognizeGated(lang: Lang, orig: FloatArray, x: FloatArray): String {

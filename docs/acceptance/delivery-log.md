@@ -894,6 +894,8 @@
   2. 切块：单句不超过 100 字整句送（原来 70 字就在逗号处切）；在逗号处切开的块不补句号，后面还有块就补逗号接上（SpeechSegmenter.chunks/polish ↔ segment.py）。
   3. 中文译文收尾统一全角标点（， ？ ！ ： ；），省略号统一“……”，金额满万写“2.8万美元”“20万元”“21亿美元”（只在后面跟货币单位时改，除不尽两位小数的不改）。
   4. 英→中词表外的大写专名不再改走混元（OfflineTranslator.EN_UNLISTED_NAME_TO_MAIN=false），词表认得的照旧先换标准译法。
+  5. 英语识别换错模型（真机诊断 4e3b1e7：自动放大停顿时不放大，信噪比估高到 27–32 dB，11 段共 54 秒被送给快模型、每秒只出 0.9 个词，抗噪模型 3.1 个；全场 17 次切换都由它引起）：标准档自动模式再加两条——放大超过 4 倍一律用抗噪模型；吵过之后连续 3 段都安静才换回快模型（ModelCatalog.EnFastRoute ↔ app_chain.EnFastRoute，AsrPostMirrorTest 核对）。信噪比改在放大过的有声窗上算归长段线（AutoGain 和取窗在那边）。
+  6. 下载列表 Cohere Transcribe 2.0 原写“阿拉伯语”（用户 12-23 问“为啥中英下载的模型需要 cohere transcribe 2.0”“我看软件说写的是阿拉伯语”），改成“英语 / 韩语 · 吵时和高质量档”，六种界面译文一起改。
 - 通过条件：
   - pornogium 同类句译文不含色情类词；tests/general 中↔英亲密语气外溢 0；
   - 逗号切开的块不出现“。”断句（segment_expected 新例全过，Kotlin 与 Python 逐条一致）；

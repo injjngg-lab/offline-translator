@@ -355,6 +355,32 @@ object ModelCatalog {
     const val EN_VNX_BEAM = 4
 
     /** 英语标准档这段录音用不用 VoxNexus（false = 用 SenseVoice） */
+    /**
+     * D-007E（真机诊断 4e3b1e7：AutoGain 停顿时不放大，信噪比估高到 27–32 dB，11 段共 54 秒被送给快模型、每秒只出 0.9 个词，抗噪模型 3.1 个）：
+     * 英语标准档自动模式在 [EN_FAST_MIN_SNR_DB] 门槛之外再加两条——放大超过 [GAIN_MAX] 倍一律算吵；吵过之后要连续 [QUIET_RUN] 段都安静才换回快模型。
+     * 和 tests/speech_e2e/app_chain.EnFastRoute 一致（AsrPostMirrorTest.enFastRoute 核对）。
+     */
+    class EnFastRoute {
+        private var fast = true   // 刚开始按安静算（第一段照旧只看门槛）
+        private var quiet = 0
+
+        fun useFast(snr: Double?, gain: Double = 1.0, th: Double = EN_FAST_MIN_SNR_DB): Boolean {
+            val q = snr != null && snr >= th && gain <= GAIN_MAX
+            if (!q) {
+                fast = false; quiet = 0
+                return false
+            }
+            quiet++
+            if (!fast && quiet >= QUIET_RUN) fast = true
+            return fast
+        }
+
+        companion object {
+            const val GAIN_MAX = 4.0
+            const val QUIET_RUN = 3
+        }
+    }
+
     fun useEnFast(mode: EnAsrMode, snr: Double?): Boolean = when (mode) {
         EnAsrMode.FAST -> true
         EnAsrMode.SENSEVOICE -> false

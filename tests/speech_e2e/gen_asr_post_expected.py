@@ -24,6 +24,21 @@ def snr_sample(i, seed, amps, frame=400):
     return v * amps[(i // frame) % len(amps)] / 1000.0 / 32768.0
 
 
+def en_route_cases():
+    """D-007E：放大倍数 + 迟滞的英语选模型，几串典型的 (信噪比, 放大倍数)"""
+    seqs = [
+        [(30, 1), (28, 1), (26, 2)],                                  # 一直安静
+        [(30, 1), (20, 1), (30, 1), (30, 1), (30, 1), (30, 1)],       # 吵一段，连续 3 段安静才回快模型
+        [(30, 1), (32, 6), (31, 5), (30, 1), (29, 1), (28, 1)],       # 放大 >4 倍算吵
+        [(None, 1), (26, 4), (26, 4.5), (30, 1), (20, 1), (30, 1)],  # 估不出算吵；正好 4 倍不算吵
+    ]
+    out = []
+    for q in seqs:
+        r = ac.EnFastRoute()
+        out.append({"seq": [[a, b] for a, b in q], "out": [r.use_fast(a, b) for a, b in q]})
+    return out
+
+
 def main():
     en = [r["asr"] for r in rows(ROOT / "tests/asr_correct/cases.jsonl") if r.get("lang") == "en"]
     en += [r["text"] for r in rows(HERE / "scripts/en.jsonl")][:400]
@@ -102,6 +117,7 @@ def main():
         gate.append({"seed": seed, "amps": amps, "n": n, "out": None if g is None else [g[0], g[1]]})
     out = {"snr": snr, "gate": gate, "english_fix": [{"text": t, "out": ac.english_fix(t)} for t in dict.fromkeys(en)], "cleanup": cleanup,
            "pick_lang": pick, "pick_lang_whisper": whisper, "pick_lang_whisper_checked": checked, "pick_lang_assisted": assisted, "is_unclear": unclear, "join": joins,
+           "en_fast_route": en_route_cases(),
            "arabic": [{"text": t, "out": ac.has_arabic_script(t)} for t in ["یह कितने کا ہै", "यह कितने का है", "سلام", "ی"]]}
     p = ROOT / "app/src/test/resources/asr_post_expected.json"
     p.write_text(json.dumps(out, ensure_ascii=False, indent=0) + "\n", "utf-8")
