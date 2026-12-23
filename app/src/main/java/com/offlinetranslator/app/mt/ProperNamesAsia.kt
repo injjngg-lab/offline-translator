@@ -15,7 +15,12 @@ import org.json.JSONObject
  * 日语片假名/汉字写法前后不能紧挨同类字；泰语、老挝语字之间允许空格。
  * 边界直接查字符，不给每个写法编正则（2 万多条编正则加载要 20 多秒、多占 100 多 MB，12-23 实测）。
  */
-class ProperNamesAsia private constructor(val version: Int, private val entries: List<Map<String, Pair<String, Boolean>>>) {
+class ProperNamesAsia private constructor(
+    val version: Int,
+    private val entries: List<Map<String, Pair<String, Boolean>>>,
+    /** 名气大的条目（快模型本来就认识）：占位符做法里按 [KNOWN_MODE] 处理 */
+    private val known: Set<Int> = emptySet(),
+) {
     private class Form(val key: String, val kind: Int, val cap: Boolean, val entry: Int)
 
     private val zhMap = HashMap<String, Int>()
@@ -108,6 +113,12 @@ class ProperNamesAsia private constructor(val version: Int, private val entries:
         val spaced = src == "vi" || src == "ko"
         for (h in hits(text, src)) {
             val t = entries[h.entry][tgt] ?: continue
+            if (h.entry in known && KNOWN_MODE == "skip") continue
+            if (h.entry in known && KNOWN_MODE == "direct") {
+                sb.append(text, last, h.start).append(t.first)
+                last = h.end
+                continue
+            }
             val ph = "Z${ins.size + 1}"
             sb.append(text, last, h.start)
             if (spaced && h.start > 0 && text[h.start - 1].isLetterOrDigit()) sb.append(' ')
@@ -244,7 +255,9 @@ class ProperNamesAsia private constructor(val version: Int, private val entries:
                 }
                 entries += m
             }
-            val p = ProperNamesAsia(o.getInt("version"), entries)
+            val kn = o.optJSONArray("known")
+            val known = HashSet<Int>().apply { if (kn != null) for (i in 0 until kn.length()) add(kn.getInt(i)) }
+            val p = ProperNamesAsia(o.getInt("version"), entries, known)
             for ((l, list) in raw) {
                 // 长的在前，同样长按词表顺序（与对照实现的稳定排序一致）
                 val sorted = list.withIndex().sortedWith(compareBy({ -it.value.key.length }, { it.index })).map { it.value }
@@ -260,6 +273,9 @@ class ProperNamesAsia private constructor(val version: Int, private val entries:
         }
 
         private val NOSPACE = setOf("zh", "ja", "th", "lo")
+
+        /** 名气大的条目在占位符做法里：ph=也换占位符，skip=不换，direct=直接换译法（与 proper_names_asia.KNOWN_MODE 一致） */
+        const val KNOWN_MODE = "skip"
 
         private fun phRegex(ph: String, tgt: String): Regex {
             val gap = if (tgt in NOSPACE) "[ \\t]*" else ""

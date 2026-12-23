@@ -92,6 +92,9 @@ def too_short(lang, f):
 KANJI = re.compile(r"[\u4e00-\u9fff]")
 
 
+KNOWN_SCORE = 300   # 名气大：快模型本来就翻得对（字幕句里常见名字原本 93～100% 对）
+
+
 def popular(kind, score, names):
     """用户 12-23：冷门专名砍掉（约砍一半）。知名度=维基站点数；外国小地方站点数虚高，所以地名门槛最高，
     日文写法带汉字的（中日韩本地地名）放宽。"""
@@ -246,7 +249,7 @@ def main():
     stats = defaultdict(int)
     drop = []
     used = set()
-    out = []
+    out, known = [], []
     for i, e in enumerate(entries):
         rec = {}
         for l, fs in e["forms"].items():
@@ -304,10 +307,14 @@ def main():
                 rec[l] = [e["out"][l], []]   # 这一侧不查，但仍可作为译法（中文写法被认出后换成它）
         if sum(1 for v in rec.values() if v[1]) and len(rec) >= 2 and rec.get("zh"):
             out.append(rec)
+            if e["src"] == "cldr" or e["score"] >= KNOWN_SCORE:
+                known.append(len(out) - 1)
     data = {"_comment": "越/泰/老挝/日/韩↔中 专名词表（D-007N）：tests/bench/proper_names_asia/build.py 生成，别手改。"
                         "每条 {语言: [译法, [写法…]]}，写法前有 ^ = 只在原文大写且不在句首时算。名字来自维基数据（Wikidata，CC0）/ ParaNames；"
                         "撞车词来自维基词典（kaikki.org）和结巴词典。对照 tests/bench/proper_names_asia.py。",
-            "format": 1, "version": ver, "langs": ["zh"] + LS, "entries": out}
+            "format": 1, "version": ver, "langs": ["zh"] + LS, "entries": out,
+            "_known": "known = 名气大的条目号（CLDR 国家地区或维基链接 ≥%d）：快模型本来就认识，占位符做法不换它们（换了反而丢语境）" % KNOWN_SCORE,
+            "known": known}
     (ROOT / "app/src/main/assets/lexicon/proper_names_asia.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     (HERE / "dropped.txt").write_text("\n".join("\t".join(map(str, d)) for d in drop) + "\n", encoding="utf-8")
     cnt = {l: sum(len(e[l][1]) for e in out if l in e) for l in ["zh"] + LS}

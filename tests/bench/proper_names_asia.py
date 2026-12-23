@@ -105,6 +105,7 @@ class ProperNamesAsia:
         # 语言 -> [(长度, 写法键, 正则, 只认大写, 条目号)]，长写法在前
         self.forms = {l: [] for l in ["zh"] + LANGS}
         self.entries = cfg["entries"]
+        self.known = set(cfg.get("known", []))   # 名气大的条目：占位符做法不换（快模型本来就认识）
         for i, e in enumerate(self.entries):
             for l, (out, fs) in e.items():
                 for f in fs:
@@ -202,6 +203,13 @@ class ProperNamesAsia:
             t = self.entries[j].get(tgt)
             if not t:
                 continue
+            if j in self.known and KNOWN_MODE == "skip":
+                continue
+            if j in self.known and KNOWN_MODE == "direct":
+                out.append(text[last:a])
+                out.append(t[0])
+                last = b
+                continue
             ph = f"Z{len(ins) + 1}"
             sep_l = " " if src in ("vi", "ko") and a > 0 and text[a - 1].isalnum() else ""
             sep_r = " " if src in ("vi", "ko") and b < len(text) and text[b].isalnum() and not (src == "ko" and _IS_HANGUL.match(text[b])) else ""
@@ -228,6 +236,7 @@ def shared():
 
 
 _NOSPACE = ("zh", "ja", "th", "lo")
+KNOWN_MODE = "skip"   # 名气大的条目在占位符做法里：ph=也换占位符，skip=不换（本机字幕句整句分数不掉、冷门名字仍 97～100% 对），direct=直接换译法
 
 
 def _batchim(c):
