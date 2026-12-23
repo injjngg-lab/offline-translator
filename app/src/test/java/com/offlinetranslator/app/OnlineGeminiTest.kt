@@ -49,6 +49,8 @@ class OnlineGeminiTest {
         val cats = (0 until safety.length()).map { safety.getJSONObject(it) }
         assertTrue(cats.all { it.getString("threshold") == "BLOCK_NONE" })
         assertTrue(cats.any { it.getString("category") == "HARM_CATEGORY_SEXUALLY_EXPLICIT" })
+        // D-001M：Gemini 3 官方建议温度用默认 1.0，默认不传温度
+        assertTrue(!b.getJSONObject("generationConfig").has("temperature"))
     }
 
     @Test
