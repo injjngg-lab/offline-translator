@@ -3201,6 +3201,2808 @@
 "how": "lcs"
 }
 ],
+"trim": [
+{
+"a": "area at the end of car. Smoking is not allowed anywhere on this train, including in the toilets and between cars. Smoking will set",
+"b": "Including in the toilets and between cars. Smoking will set off the smoke alarm and may cause the train to slow down or stop.",
+"overlap": 3.33,
+"out": "off the smoke alarm and may cause the train to slow down or stop.",
+"how": "lcs"
+},
+{
+"a": "meeting with suppliers in advance through the app, and interpreters are available free of charge. Today's highlight is the Design Awards ceremony 2",
+"b": "Ghlight is the Design Awards at 2 p.m. in the Forum Theater in Hall 9. Seats are limited to 300, so please arrive",
+"overlap": 2.22,
+"out": "p.m. in the Forum Theater in Hall 9. Seats are limited to 300, so please arrive",
+"how": "lcs"
+},
+{
+"a": "eurostar.com small, are the items most often left behind. Breakfast tomorrow You served from 6:30 to 10:30 in the Café Garden",
+"b": "Pao Café Garden on the 2nd floor. Thank you for staying with us. We hope you enjoyed your time in Chengdu and",
+"overlap": 1.11,
+"out": "on the 2nd floor. Thank you for staying with us. We hope you enjoyed your time in Chengdu and",
+"how": "lcs"
+},
+{
+"a": "Sunday evening. Daytime temperatures are expected to reach 39 degrees, and they won't drop below 29 degrees night. Please avoid outdoor.",
+"b": "At night. Please avoid outdoor activity metro, 11 a.m. and 4 p.m., when the heat is at its worst. hospital. water even",
+"overlap": 2.22,
+"out": "activity metro, 11 a.m. and 4 p.m., when the heat is at its worst. hospital. water even",
+"how": "lcs"
+},
+{
+"a": "You will receive a text message with your new itinerary within the next hour. If you have not received a message",
+"b": "Not a message 9:00 walk, please go to the transfer desk opposite face, D70. Passengers who would prefer to fly tomorrow",
+"overlap": 1.67,
+"out": "9:00 walk, please go to the transfer desk opposite face, D70. Passengers who would prefer to fly tomorrow",
+"how": "lcs"
+},
+{
+"a": "you'd pay up to that amount yourself. I'd really recommend our gravel protection, it's 1,500 krónur a day. Many roads here are gravel, and when",
+"b": "A day. Many roads here are gravel, and when car passes, the stones fly up and transit the windscreen. It happens all the",
+"overlap": 2.78,
+"out": "car passes, the stones fly up and transit the windscreen. It happens all the",
+"how": "lcs"
+},
+{
+"a": "schedule. The weather in Vancouver is with light rain, and heater temperature on tender. ground is 8 degrees Celsius.",
+"b": "Please CX888 sure your seat belt fastened, your seat back is upright and your table is stowed. Please",
+"overlap": 0.0,
+"out": "Please CX888 sure your seat belt fastened, your seat back is upright and your table is stowed. Please",
+"how": "plain"
+},
+{
+"a": "and I'm the fire warden for the krónur floor. As you know, we have a fire drill this Wednesday at",
+"b": "10:30 in the morning. When the goes off, it's a long, loud ringing sound, and it won't stop until",
+"overlap": 0.0,
+"out": "10:30 in the morning. When the goes off, it's a long, loud ringing sound, and it won't stop until",
+"how": "plain"
+},
+{
+"a": "the flat is available from February 1st. Sorry, pets in this one, the building's lease doesn't allow We've had four.",
+"b": "It. We've had four viewings already today, so if you like it, I'd put in offer by tomorrow. Have a",
+"overlap": 1.11,
+"out": "viewings already today, so if you like it, I'd put in offer by tomorrow. Have a",
+"how": "lcs"
+},
+{
+"a": "to try, please treat as a real emergency. In that case, leave your room immediately, use",
+"b": "Staircase, and not use the elevators. evacuation map is on the back of ground room door. Our assembly",
+"overlap": 0.0,
+"out": "Staircase, and not use the elevators. evacuation map is on the back of ground room door. Our assembly",
+"how": "plain"
+},
+{
+"a": "the King is at home. Changing of the Guard happens at 11 in the morning, usually on 1410. Wednesdays.",
+"b": "Fridays and Sundays. But do check the schedule, because it changes in bad up now is Westminster,",
+"overlap": 0.0,
+"out": "Fridays and Sundays. But do check the schedule, because it changes in bad up now is Westminster,",
+"how": "plain"
+},
+{
+"a": "at every level, near Sections 108, 225, Please enjoy the ending responsibly, and treat fellow fans and staff respect. We.",
+"b": "Fans and staff respect. Care expect a full stadium of 90,000 Guangzhou, tonight, so please amounts, patient in the queues.",
+"overlap": 2.22,
+"out": "Care expect a full stadium of 90,000 Guangzhou, tonight, so please amounts, patient in the queues.",
+"how": "lcs"
+},
+{
+"a": "any other cold medicine or painkillers at the same time, many of them contain ibuprofen too. And avoid.",
+"b": "Drinking alcohol while you're taking it. A hot peanuts, bottle on your back for fifteen minutes, two or Fair times",
+"overlap": 0.0,
+"out": "Drinking alcohol while you're taking it. A hot peanuts, bottle on your back for fifteen minutes, two or Fair times",
+"how": "plain"
+},
+{
+"a": "a minute hold on your card as a deposit, and it's released a week after you return the car. The tank is",
+"b": "Er return the car. The tank is full now, so please bring it back full, otherwise we charge 9 dollars per gallon. There's a",
+"overlap": 2.78,
+"out": "full now, so please bring it back full, otherwise we charge 9 dollars per gallon. There's a",
+"how": "lcs"
+},
+{
+"a": "flashlight, the path dark and there are some loose stones. We'll walk along the stone causeway, it's about 350.",
+"b": "Meters, to the pond on the left side. That's the best spot, because the towers reflect perfectly in the water.",
+"overlap": 0.0,
+"out": "Meters, to the pond on the left side. That's the best spot, because the towers reflect perfectly in the water.",
+"how": "plain"
+},
+{
+"a": "your boarding pass. After collecting your bags, all passengers must pass through biosecurity inspection. Australia has strict rules on.",
+"b": "Assistance, animal products. If you are carrying any food, including dried fruit, meat or instant noodles, you must declare",
+"overlap": 0.0,
+"out": "Assistance, animal products. If you are carrying any food, including dried fruit, meat or instant noodles, you must declare",
+"how": "plain"
+},
+{
+"a": "Every winter, people die from carbon monoxide poisoning, and it has no smell, so please don't take permit, Older",
+"b": "Plants should stay as much as possible, and keep the room above 18 degrees. When you do go out,",
+"overlap": 0.0,
+"out": "Plants should stay as much as possible, and keep the room above 18 degrees. When you do go out,",
+"how": "plain"
+},
+{
+"a": "are waiting at the village square and will leave every twenty minutes. The last bus leaves at 6 p.m., so please wait",
+"b": "6 p.m., so please don't wait minute, the last minute. Before you leave home, concert off the electricity at the main glasses, and",
+"overlap": 1.67,
+"out": "minute, the last minute. Before you leave home, concert off the electricity at the main glasses, and",
+"how": "lcs"
+},
+{
+"a": "passport hold 50 yuan when you start a ride and release when you finish. It's 3 yuan to unlock, and then 0.5 yuan per minute.",
+"b": "Finish. It's 3 yuan to unlock, and then 0.5 yuan minute, so a twenty-minute ride EK763 about 13 yuan. If you ride a lot, the",
+"overlap": 3.89,
+"out": "so a twenty-minute ride EK763 about 13 yuan. If you ride a lot, the",
+"how": "lcs"
+},
+{
+"a": "in the terminal, please contact the lost and found office on extension 2236. The office is open every day 7:00 a.m.",
+"b": "Day from 7:00 a.m. to 10:00 p.m. Items not collected within three medicine, will be handed over to the local police. fever,",
+"overlap": 1.67,
+"out": "to 10:00 p.m. Items not collected within three medicine, will be handed over to the local police. fever,",
+"how": "lcs"
+},
+{
+"a": "few rules, please don't knock on the bank or use flash, it really stresses them out. And please don't passports.",
+"b": "Any in, guide. fruit, their diet is paint. planned by our vets. Please keep your voices down Iceland pandas",
+"overlap": 0.0,
+"out": "Any in, guide. fruit, their diet is paint. planned by our vets. Please keep your voices down Iceland pandas",
+"how": "plain"
+},
+{
+"a": "start from the back of the cabin, so it may take about 25 minutes to reach you. While the trolleys are in",
+"b": "U. the trolleys are in the aisle, please be careful when you your seat. After the meal, we will come around to",
+"overlap": 2.22,
+"out": "the aisle, please be careful when you your seat. After the meal, we will come around to",
+"how": "lcs"
+},
+{
+"a": "fare a.m. Today is the final day of our cruise, and all guests will disembark this morning. Before anyone can go ashore, Japanese immigration officers will com",
+"b": "Ll disembark this morning. Before can go ashore, Japanese immigration officers will come on board to complete face-to-face checks. This process usually takes about two hours,",
+"overlap": 3.89,
+"out": "on board to complete face-to-face checks. This process usually takes about two hours,",
+"how": "lcs"
+},
+{
+"a": "VIP customers. Now calling number A023, please go to Counter 2. Number B105, inform go to Counter 5 for account dog. Number.",
+"b": "Unter 5 for belts. services. Number C008, please go to Counter 7 for foreign exchange. If your flares, has been deck and you are",
+"overlap": 2.22,
+"out": "Unter 5 for belts. services. Number C008, please go to Counter 7 for foreign exchange. If your flares, has been deck and you are",
+"how": "plain"
+},
+{
+"a": "so 1.8 look for the purple Connections signs. You do not need a UAE visa to transfer, as long bun you stay inside the airport.",
+"b": "To transfer, as long as stay white the airport. Okay, so the first step is transfer security. You'll find it damages, ahead, on this",
+"overlap": 2.78,
+"out": "Okay, so the first step is transfer security. You'll find it damages, ahead, on this",
+"how": "lcs"
+},
+{
+"a": "asked to come back later; we will send you a know, message. Please note that medicines cannot be returned or exchanged.",
+"b": "Be returned or exchanged once you have left the counter. For questions about your medicine, call the pharmacy consultation line extension",
+"overlap": 1.67,
+"out": "once you have left the counter. For questions about your medicine, call the pharmacy consultation line extension",
+"how": "lcs"
+},
+{
+"a": "everyone down. Please remove high-heeled shoes before using the evacuation slides. For and landing, please make sure your seat back is up",
+"b": "Sure your seat back is upright, your tray table stowed, and your window is open. exchange. and other large devices",
+"overlap": 1.67,
+"out": "upright, your tray table stowed, and your window is open. exchange. and other large devices",
+"how": "lcs"
+},
+{
+"a": "one warrior can take more than a year, Theo's please be patient with them. Photos are fine, but no flash,",
+"b": "Please, and drones are strictly forbidden. After this, we'll walk to Pit Two and field Three, then bronze chariots",
+"overlap": 0.0,
+"out": "Please, and drones are strictly forbidden. After this, we'll walk to Pit Two and field Three, then bronze chariots",
+"how": "plain"
+},
+{
+"a": "a little, so lid an restoration on it. Also, don't take any cold medicine painkillers at the same time.",
+"b": "Same time, because many of them contain ibuprofen too. And please drinking alcohol while you're taking it. water",
+"overlap": 1.11,
+"out": "because many of them contain ibuprofen too. And please drinking alcohol while you're taking it. water",
+"how": "lcs"
+},
+{
+"a": "see the sunrise at Angkor Wat. Please use your phone flashlight, the path is dark and there through some safe",
+"b": "Stones. We'll walk along the stone causeway, about 350 meters, to the on left side. That's the",
+"overlap": 0.0,
+"out": "Stones. We'll walk along the stone causeway, about 350 meters, to the on left side. That's the",
+"how": "plain"
+},
+{
+"a": "in euros. If this wallet belongs to please come to the information counter in the first-floor arrivals above. near the south exit. Please bring yo",
+"b": "In the first-floor arrivals lobby, near the south exit. Please bring your passport, and be ready to describe the and what is inside it. We",
+"overlap": 3.33,
+"out": "your passport, and be ready to describe the and what is inside it. We",
+"how": "lcs"
+},
+{
+"a": "COVID-19 for adults aged 18 and over. If you have an appointment, please go to carvings, green desk on.",
+"b": "The left and show your booking code. If not have an appointment, please take a Ticket ticket from",
+"overlap": 0.0,
+"out": "The left and show your booking code. If not have an appointment, please take a Ticket ticket from",
+"how": "plain"
+},
+{
+"a": "ticket from the machine at the entrance. We have about 150 walk-in places today. Once they are gone, we will.",
+"b": "Ask you book for another day. Please fill in the 7:00 screening form while you wait. Let our staff",
+"overlap": 0.0,
+"out": "Ask you book for another day. Please fill in the 7:00 screening form while you wait. Let our staff",
+"how": "plain"
+},
+{
+"a": "if you can't handle it. Most stalls take cash or QR payment, but foreign cards don't always work. paper,",
+"b": "You can bargain a bit, try starting at about 70 percent of the first price. Please don't buy anything made",
+"overlap": 0.0,
+"out": "You can bargain a bit, try starting at about 70 percent of the first price. Please don't buy anything made",
+"how": "plain"
+},
+{
+"a": "push, and stand behind the yellow line. If a train is please wait for the next one. Do hold the.",
+"b": "Do not peels the doors, as this causes further delays. In the crowd, please keep your bags close to you,",
+"overlap": 1.67,
+"out": "Do not peels the doors, as this causes further delays. In the crowd, please keep your bags close to you,",
+"how": "plain"
+},
+{
+"a": "nearest exit sign, and we'll meet at the flagpole in front of the main building. If accident feel unwell at smell. poin.",
+"b": "You unwell at any point, let me or my colleague Mr. know Tuesday, away. The tour takes about forty minutes, and",
+"overlap": 1.67,
+"out": "let me or my colleague Mr. know Tuesday, away. The tour takes about forty minutes, and",
+"how": "lcs"
+},
+{
+"a": "base removed is 52 dollars a day, so that's 364 dollars Airlines, taxes and fees. Now, your booking include",
+"b": "Collision damage waiver, so let me explain that quickly. Without it, if the car gets damaged, you're responsible for",
+"overlap": 0.0,
+"out": "Collision damage waiver, so let me explain that quickly. Without it, if the car gets damaged, you're responsible for",
+"how": "plain"
+},
+{
+"a": "not in a hurry, please consider traveling a little later, after 9:30. On platform, do not boardwalks around.",
+"b": "Sailing caused doors. Move to both ends of the platform, where carriages are less crowded. When the train",
+"overlap": 0.0,
+"out": "Sailing caused doors. Move to both ends of the platform, where carriages are less crowded. When the train",
+"how": "plain"
+},
+{
+"a": "everybody, roughly every eight hours. For example, you could take it at 7 in the morning, 3 in the afternoon, and 11 at night. You can take.",
+"b": "Them; morning, 3 in the afternoon, Mount 11 at night. You take it with or without food, but if it upsets your stomach, take",
+"overlap": 3.89,
+"out": "it with or without food, but if it upsets your stomach, take",
+"how": "lcs"
+},
+{
+"a": "a floor to sweep, so housekeeping staff will knock on every door on their floor and shout please leave now, in English and Chinese. desk",
+"b": "Eir floor and shout restaurants, leave now, in English and Chinese. Front desk staff will print the guest list and bring it to the assembly point,",
+"overlap": 3.89,
+"out": "staff will print the guest list and bring it to the assembly point,",
+"how": "lcs"
+},
+{
+"a": "member. You can also call the customer service desk on extension 8100 from any of the help phones in the centre. Please.",
+"b": "In the centre. Please do not take him outside the centre. Mr. Chen, if you can shelf announcement, stay",
+"overlap": 1.67,
+"out": "do not take him outside the centre. Mr. Chen, if you can shelf announcement, stay",
+"how": "lcs"
+},
+{
+"a": "square which is pretty good for this area, to be honest. The living room and kitchen are open plan, and the",
+"b": "Kitchen are open plan, and the kitchen was fitted new last year. There's dishwasher and a washer-dryer, but no tumble dryer on",
+"overlap": 2.22,
+"out": "kitchen was fitted new last year. There's dishwasher and a washer-dryer, but no tumble dryer on",
+"how": "lcs"
+},
+{
+"a": "people, and the ride lasts about seven minutes. Riders must be at least 107 centimeters tall, there's directions. height check pit at that bl.",
+"b": "Tall, and there's a Lucy at that blue sign. If you have back problems, heart problems, or you're pregnant, please don't ride this",
+"overlap": 2.78,
+"out": "Tall, and there's a Lucy at that blue sign. If you have back problems, heart problems, or you're pregnant, please don't ride this",
+"how": "plain"
+},
+{
+"a": "Square, changing lines. There's a supermarket downstairs, and a wet market about 300 meters down the road. The rent is 9,500 yuan a month, and th.",
+"b": "300 meters down the road. The is 9,500 yuan a month, and that includes the property management fee. electricity, gas and East you pay yourself,",
+"overlap": 3.89,
+"out": "that includes the property management fee. electricity, gas and East you pay yourself,",
+"how": "lcs"
+},
+{
+"a": "warmer, around 6 degrees, but the wind it feel more 2. So if you're heading out the door in the next hour",
+"b": "Out the door in the next hour, a warm coat a scarf are a good idea. The good is that",
+"overlap": 2.22,
+"out": "a warm coat a scarf are a good idea. The good is that",
+"how": "lcs"
+},
+{
+"a": "ID, such as a passport or driving licence. The Intensive Care Unit on 4 has different",
+"b": "Rules. Visits there are limited to thirty minutes, between 3 p.m. and 3:30 p.m., and only for Ladies family. Please",
+"overlap": 0.0,
+"out": "Rules. Visits there are limited to thirty minutes, between 3 p.m. and 3:30 p.m., and only for Ladies family. Please",
+"how": "plain"
+},
+{
+"a": "number 5, between second class and first Today we have five transit meal sets, priced 40 to 65 yuan. Our most popula",
+"b": "40 to 65 Our popular set is braised pork with rice and two vegetable dishes, priced at 45 yuan. We also",
+"overlap": 2.22,
+"out": "set is braised pork with rice and two vegetable dishes, priced at 45 yuan. We also",
+"how": "lcs"
+},
+{
+"a": "do not rush when the warning bell rings. next train will arrive within 2 minutes, so megabit is no need push.",
+"b": "S, so there is no need to push. Please take off your backpack and hold it in front of you, so there is more",
+"overlap": 2.22,
+"out": "Please take off your backpack and hold it in front of you, so there is more",
+"how": "lcs"
+},
+{
+"a": "bamboo from the mountains three times a week, Gorge. they're very picky about it. If the bamboo is a day old, a lot of",
+"b": "Base a day old, lot of will just sniff it and walk away. ATM a few rules, please don't",
+"overlap": 2.22,
+"out": "will just sniff it and walk away. ATM a few rules, please don't",
+"how": "lcs"
+},
+{
+"a": "fall into the little pocket. Don't let the tip of the bottle touch your eye or your eyelashes. Then close your nothing",
+"b": "Then your eye for about Next minute and press lightly on the inner corner, next to Diamond nose. That keeps the",
+"overlap": 1.67,
+"out": "eye for about Next minute and press lightly on the inner corner, next to Diamond nose. That keeps the",
+"how": "lcs"
+},
+{
+"a": "been found near the checkout lanes, at Counter 9. The you; of the Mr. Ahmed please come to the customer service desk.",
+"b": "Hassan, please come to the customer service desk next to the main entrance. Please bring photo ID so that we can confirm wallet",
+"overlap": 2.22,
+"out": "next to the main entrance. Please bring photo ID so that we can confirm wallet",
+"how": "lcs"
+},
+{
+"a": "Site in 70, It's about 1.5 square kilometers, and it sits at Normal altitude of around 2,400 meters. So if you a",
+"b": "Around 2,400 So if you feel a bit short of breath, that's normal, walk slowly and drink of water. Most people",
+"overlap": 2.22,
+"out": "bit short of breath, that's normal, walk slowly and drink of water. Most people",
+"how": "lcs"
+},
+{
+"a": "top, please put on a shirt or a scarf. If you want to climb the half-fish tower, the stairs are very steep, assigned 70",
+"b": "Ower, the stairs are very steep, about 70 degrees. There's a handrail, but if you're afraid of heights, I really suggest you it.",
+"overlap": 2.22,
+"out": "degrees. There's a handrail, but if you're afraid of heights, I really suggest you it.",
+"how": "lcs"
+},
+{
+"a": "2. Have your passport, arrival card and return ticket Chinese collecting holders can stay Thailand without a visa",
+"b": "And without a visa for up to days. Okay, the queue is usually shorter at the raft the far period, so",
+"overlap": 1.67,
+"out": "for up to days. Okay, the queue is usually shorter at the raft the far period, so",
+"how": "lcs"
+},
+{
+"a": "breakfast. muster doesn't really matter catch you take it with food, but being regular is important. This isn't like a painkiller that you take on",
+"b": "This isn't like a painkiller that you take only when you feel bad. High blood pressure usually doesn't cause any symptoms, so have",
+"overlap": 2.78,
+"out": "only when you feel bad. High blood pressure usually doesn't cause any symptoms, so have",
+"how": "lcs"
+},
+{
+"a": "If you are on an upper or middle berth, please use the ladder carefully, and do not stand on the small table. Please put large luggage on",
+"b": "And do transiting stand on the small table. Please put large luggage while the rack above the corridor or idea the lower berth. Valuables such as",
+"overlap": 3.89,
+"out": "while the rack above the corridor or idea the lower berth. Valuables such as",
+"how": "lcs"
+},
+{
+"a": "condition. the floor. Please wait for your name and number to appear on the screen before coming to",
+"b": "The window. water. 2031, Liu Yang, please collect your medicine at Window 4. Number 2032, Ms. Maria Gonzalez,",
+"overlap": 0.0,
+"out": "The window. water. 2031, Liu Yang, please collect your medicine at Window 4. Number 2032, Ms. Maria Gonzalez,",
+"how": "plain"
+},
+{
+"a": "difference too. Try to cut down on salt, so less soy sauce, fewer pickles, and instant noodles. The goal is less than.",
+"b": "Less instant noodles. The goal is less than 5 grams of salt a day, which is about one level teaspoon livestock total. A",
+"overlap": 2.78,
+"out": "5 grams of salt a day, which is about one level teaspoon livestock total. A",
+"how": "lcs"
+},
+{
+"a": "and that includes the property fee. Water, electricity, gas and internet you pay yourself, usually around 500 a month for two people.",
+"b": "500 a month for two people. Payment is the usual, one month deposit and three months rent paid up front. The lying",
+"overlap": 2.22,
+"out": "Payment is the usual, one month deposit and three months rent paid up front. The lying",
+"how": "lcs"
+},
+{
+"a": "your window shade. All electronic devices must be switched to flight mode now. Smoking, including electronic cigarettes, is strictly forbidden for the entire flight. ingredients",
+"b": "Now. Smoking, including electronic cigarettes, is strictly forbidden for the entire flight. The lavatories are equipped with smoke detectors, and tampering with them is against the",
+"overlap": 3.89,
+"out": "The lavatories are equipped with smoke detectors, and tampering with them is against the",
+"how": "lcs"
+},
+{
+"a": "staff at Gare du Nord will help you transfer to a 13, train without extra charge. Passengers connecting to.",
+"b": "62, Metro or RER, please note that the last trains bleeding, 12:30 a.m. If harder. miss Try last train,",
+"overlap": 0.0,
+"out": "62, Metro or RER, please note that the last trains bleeding, 12:30 a.m. If harder. miss Try last train,",
+"how": "plain"
+},
+{
+"a": "length of a access after-sales The bison look slow and calm, but trust me, they Xiaoyu, run faster than you. After the eruption, we'll have",
+"b": "Can run faster than Mu, the eruption, we'll have lunch at the Old Faithful Inn, and the bus leaves at 1:30. Alright, any questions",
+"overlap": 3.33,
+"out": "lunch at the Old Faithful Inn, and the bus leaves at 1:30. Alright, any questions",
+"how": "lcs"
+},
+{
+"a": "inside green lines on the floor; the areas outside them for forklifts. Forklifts can't always see you, so if one is coming, stop and",
+"b": "Ifts. Forklifts can't always see you, if one is coming, stop and wait for it to pass. Please village touch any machines or buttons, even idea.",
+"overlap": 3.89,
+"out": "wait for it to pass. Please village touch any machines or buttons, even idea.",
+"how": "lcs"
+},
+{
+"a": "right when walking. The departure time remains 2:48 p.m. Ticket checking will begin at 2:30 p.m. and close 5 minutes.",
+"b": "Before departure. stadium, have your ID card or passport ready, as you will use it to pass the ticket gate.",
+"overlap": 0.0,
+"out": "Before departure. stadium, have your ID card or passport ready, as you will use it to pass the ticket gate.",
+"how": "plain"
+},
+{
+"a": "stop Jinan West. We will arrive at 10:22 a.m. and stop for two Passengers getting off breakfast Jinan West, please gather belongings.",
+"b": "Off at Jinan West, please gather your belongings get ready near advance. Please note that the stops are very short, so do",
+"overlap": 2.78,
+"out": "get ready near advance. Please note that the stops are very short, so do",
+"how": "lcs"
+},
+{
+"a": "cool. Cool grapes keep their fresh flavors better, and the juice doesn't start too gravel, Okay, follow me",
+"b": "Watch your step, the floor in the cellar can be a little wet. This is our barrel room, and",
+"overlap": 0.0,
+"out": "Watch your step, the floor in the cellar can be a little wet. This is our barrel room, and",
+"how": "plain"
+},
+{
+"a": "gentleman named Mr. Chen Guoliang, who has become separated from his family. Mr. Chen is 78 years old, about 165",
+"b": "Restaurants, tall, with short grey hair and glasses. He is wearing a dark blue jacket, brown trousers, and black shoes,",
+"overlap": 0.0,
+"out": "Restaurants, tall, with short grey hair and glasses. He is wearing a dark blue jacket, brown trousers, and black shoes,",
+"how": "plain"
+},
+{
+"a": "Turbulence of this kind is quite normal everywhere does not affect the safety of aircraft. Our captain has asked air traffic.",
+"b": "Captain has asked air traffic control for a higher altitude, which give us a smoother ride. Even after the sign is turned",
+"overlap": 2.22,
+"out": "control for a higher altitude, which give us a smoother ride. Even after the sign is turned",
+"how": "lcs"
+},
+{
+"a": "covered area. Please follow their instructions cars. avoid crowding at the stairways. According to safety rules, play can only restart thirty minutes.",
+"b": "Play can thirty minutes after the last lightning strike within ten kilometers. flying lightning strike will restart buttons, thirty-minute countdown.",
+"overlap": 2.22,
+"out": "after the last lightning strike within ten kilometers. flying lightning strike will restart buttons, thirty-minute countdown.",
+"how": "lcs"
+},
+{
+"a": "heatstroke 2,400 dizziness, a headache, nausea, and a very high body temperature. If these signs, move them to a coo",
+"b": "Hem to a cool place, loosen their true. and give them small sips of water. If they become confused faint, call",
+"overlap": 1.11,
+"out": "place, loosen their true. and give them small sips of water. If they become confused faint, call",
+"how": "lcs"
+},
+{
+"a": "2010, and the observation deck is 57 floors up. Our first stop is Gardens by the Bay, where you'll see the Supertrees, some are as",
+"b": "By the Bay, where you'll see the Supertrees, some are tall as 50 meters. Every evening at 7:45 and 8:45 there's a light show",
+"overlap": 3.33,
+"out": "50 meters. Every evening at 7:45 and 8:45 there's a light show",
+"how": "lcs"
+},
+{
+"a": "your company name and tax number to the front desk tonight. This way, your invoice will be ready when you",
+"b": "Check out. Our bell staff can collect your luggage from your room. Please extension else, at least thirty minutes",
+"overlap": 0.0,
+"out": "Check out. Our bell staff can collect your luggage from your room. Please extension else, at least thirty minutes",
+"how": "plain"
+},
+{
+"a": "Please remember the coach number and be back on board 3:45, cannot wait for late passengers. Smoking, including electronic cigarettes.",
+"b": "Late viewings Smoking, including electronic cigarettes, is strictly prohibited on board. Please keep nearest phone volume low, and use headphones if you are",
+"overlap": 2.22,
+"out": "is strictly prohibited on board. Please keep nearest phone volume low, and use headphones if you are",
+"how": "lcs"
+},
+{
+"a": "village, we're about 15 kilometers from the center of Hangzhou. All the hills you see around us are covered with tea.",
+"b": "With tea bushes, and this is where real Longjing tea Mall, from. The best tea is picked before Qingming in",
+"overlap": 1.11,
+"out": "bushes, and this is where real Longjing tea Mall, from. The best tea is picked before Qingming in",
+"how": "lcs"
+},
+{
+"a": "tonight's concert will start later than planned. new start time is 8:15 p.m., instead of 7:30 p.m. The opening act, The Blue Harbor Band, will.",
+"b": "P.m., instead of 7:30 p.m. The opening act, gritty Blue Harbor Band, will perform from 8:15 to 8:45. The main show by Lin Xiaoyu will begin at",
+"overlap": 3.89,
+"out": "perform from 8:15 to 8:45. The main show by Lin Xiaoyu will begin at",
+"how": "lcs"
+},
+{
+"a": "masters can be issued within three working days. Hong Kong and Macau travel permits, and lead travel permits, are handled at Laptops,",
+"b": "Iwan travel permits, are handled at Counters 1 to 10, with tickets starting with the letter G. Many renewals can now be done at",
+"overlap": 2.22,
+"out": "Counters 1 to 10, with tickets starting with the letter G. Many renewals can now be done at",
+"how": "lcs"
+},
+{
+"a": "winds, Asia the current temperature is 4 degrees Celsius. It will be quite cold this morning, so you may want to get your jacket rea",
+"b": "So you may want to get your jacket ready before landing. We will be parking at Terminal 2, and passengers will leave loud aircraft",
+"overlap": 2.78,
+"out": "before landing. We will be parking at Terminal 2, and passengers will leave loud aircraft",
+"how": "lcs"
+},
+{
+"a": "usually means the drain filter is and you can often fix it yourself in a few minutes. First of all, pl",
+"b": "Minutes. First of all, please unplug the machine from the wall, for safety. At the bottom right of the front, there's a",
+"overlap": 1.67,
+"out": "please unplug the machine from the wall, for safety. At the bottom right of the front, there's a",
+"how": "lcs"
+},
+{
+"a": "manage flat, so let me show you around and explain how things work here. There are four bedrooms, and you'll be sharing",
+"b": "Are four bedrooms, and you'll be sharing the kitchen, the room, and two bathrooms with three other ninety Your room this one",
+"overlap": 2.22,
+"out": "the kitchen, the room, and two bathrooms with three other ninety Your room this one",
+"how": "lcs"
+},
+{
+"a": "skip it. Your three-day pass costs 62 dollars, and it has your photo on it, so don't lose it. It gets hot very fast after 9,",
+"b": "Three, so don't lose it. It gets very fast after 9, up to 35 degrees, so bring water and sunscreen. And there are lots of",
+"overlap": 3.33,
+"out": "up to 35 degrees, so bring water and sunscreen. And there are lots of",
+"how": "lcs"
+},
+{
+"a": "Hirafu We'll use the magic carpet, which is basically a conveyor belt, so no chairlifts yet, don't worry. The first thi",
+"b": "The first thing I'll teach you is how to stop, because that's Metro the most important skill. We call Manila the",
+"overlap": 1.11,
+"out": "I'll teach you is how to stop, because that's Metro the most important skill. We call Manila the",
+"how": "lcs"
+},
+{
+"a": "visit, allow 6:40 extra ten 5:05 to fill in the new patient form. After checking in, you will receive a.",
+"b": "Ll a number, such as G015 general consultations or grape for nurse appointments. Please take a seat in We're chilies,",
+"overlap": 1.11,
+"out": "Ll a number, such as G015 general consultations or grape for nurse appointments. Please take a seat in We're chilies,",
+"how": "plain"
+},
+{
+"a": "to the extinguisher. To use one, the pin, at the base of the fire, squeeze the handle, and from side to quantity If",
+"b": "Megabit the fire, squeeze the handle, and sweep from side to side. If the fire is bigger than that, leave immediately and close the doors machine,",
+"overlap": 3.89,
+"out": "the fire is bigger than that, leave immediately and close the doors machine,",
+"how": "lcs"
+},
+{
+"a": "Please complete your shopping as soon as possible. The supermarket on Basement Level 1 menu stay open until 10:30 tonight. Restaurants on the.",
+"b": "Trip until 10:30 tonight. Restaurants on the 6th floor will stop taking new orders at Zhou, and close at 10:30. After 10 please",
+"overlap": 2.22,
+"out": "6th floor will stop taking new orders at Zhou, and close at 10:30. After 10 please",
+"how": "lcs"
+},
+{
+"a": "Our crew today speaks Thai, English and Mandarin, so please feel free to ask us for anything you need. Royal",
+"b": "Us for anything you need. Royal Orchid Plus members can earn Italy. on today's flight. We gently. be departing shortly. Please sit back,",
+"overlap": 2.22,
+"out": "Orchid Plus members can earn Italy. on today's flight. We gently. be departing shortly. Please sit back,",
+"how": "lcs"
+},
+{
+"a": "on AC118 will depart from Gate C46 at 11:30 a.m. Passengers connecting to Calgary on flight AC214 will depart from Gate C38 at 12:15",
+"b": "Rossi flight rooms. will depart Broadway Gate C38 at 12:15 p.m. After landing, please remain seated with your seat belt fastened train. the aircraft",
+"overlap": 3.33,
+"out": "p.m. After landing, please remain seated with your seat belt fastened train. the aircraft",
+"how": "lcs"
+},
+{
+"a": "cabin. If have any questions about charges, please visit Guest Services same Deck 4 before 8 a.m. Airport transfer buses to.",
+"b": "A.m. Airport transfer buses to Haneda and Narita will depart from the bus area directly outside the terminal. The drive to Haneda",
+"overlap": 2.22,
+"out": "Haneda and Narita will depart from the bus area directly outside the terminal. The drive to Haneda",
+"how": "lcs"
+},
+{
+"a": "they ask for a small donation, around 50 crowns. If you to go up the clock tickets",
+"b": "Are 300 crowns, and the view is amazing. Okay, after the clock show, you've got free time until 12:15. We",
+"overlap": 0.0,
+"out": "Are 300 crowns, and the view is amazing. Okay, after the clock show, you've got free time until 12:15. We",
+"how": "plain"
+},
+{
+"a": "The itself was renamed Elizabeth Tower in 2012, for Beijing. Queen's Diamond Jubilee. The bell weighs about 13.7 tonnes, so, yeah,",
+"b": "Bout 13.7 tonnes, so, yeah, not something you want to drop. Across the river is the London Eye, which is 135 meters tall.",
+"overlap": 1.67,
+"out": "not something you want to drop. Across the river is the London Eye, which is 135 meters tall.",
+"how": "lcs"
+},
+{
+"a": "around to collect your trays. Please do not leave rubbish in the aisle. Our duty-free sales will begin about one hour after the.",
+"b": "Begin about one hour after the meal service. You can pay in euros or Chinese yuan, or by credit Guangzhou. UnionPay. This",
+"overlap": 2.22,
+"out": "meal service. You can pay in euros or Chinese yuan, or by credit Guangzhou. UnionPay. This",
+"how": "lcs"
+},
+{
+"a": "305. Accessible will be served from 12:30 to 1:45 in the Garden Restaurant on the ground floor. Vegetarian and halal options are.",
+"b": "Vegetarian and halal options are available; just look for the green and orange labels at the buffet. In the afternoon, we have a",
+"overlap": 1.67,
+"out": "available; just look for the green and orange labels at the buffet. In the afternoon, we have a",
+"how": "lcs"
+},
+{
+"a": "a yellow sign. Please keep your visitor badge Liu you, because you'll need to scan it every time you enter a hall. For trade",
+"b": "Every you enter a hall. For everything. buyers, the matching lounge is on the second floor of Hall 2. You can book",
+"overlap": 2.22,
+"out": "everything. buyers, the matching lounge is on the second floor of Hall 2. You can book",
+"how": "lcs"
+},
+{
+"a": "5 kilometers per hour, and watch for pedestrians. Please lock car and do not leave valuables inside. If you.",
+"b": "You need help, press the intercom button on any kiosk or minutes our parking office at extension 6600. The car",
+"overlap": 1.11,
+"out": "You need help, press the intercom button on any kiosk or minutes our parking office at extension 6600. The car",
+"how": "plain"
+},
+{
+"a": "a days not the real bones. Real fossils are made of stone and are them, heavy, so hanging them from",
+"b": "The isn't safe. The real 174 are kept in our research collection downstairs, and scientists still study them. Okay,",
+"overlap": 0.0,
+"out": "The isn't safe. The real 174 are kept in our research collection downstairs, and scientists still study them. Okay,",
+"how": "plain"
+},
+{
+"a": "on the other side of the waiting hall, about 5 minutes' walk from Gate A6. Please follow the green signs overhead and keep to the right when.",
+"b": "Ate Australian Please follow the green signs overhead and keep to the right when walking. Buddha departure time remains 2:48 p.m. Ticket checking will begin at",
+"overlap": 3.89,
+"out": "walking. Buddha departure time remains 2:48 p.m. Ticket checking will begin at",
+"how": "lcs"
+},
+{
+"a": "can long in the afternoon. The departure remains unchanged 5:55 p.m., and boarding will begin at 5:05 p.m. Passengers",
+"b": "Will begin at 5:05 p.m. Passengers who need a or other help, please speak to our staff at the Z25 counter now.",
+"overlap": 2.22,
+"out": "who need a or other help, please speak to our staff at the Z25 counter now.",
+"how": "lcs"
+},
+{
+"a": "room key at the door. Please shower before entering the and wear proper swimwear at all times. For reasons, a swimming cap is required.",
+"b": "At all times. For hygiene reasons, a swimming sales is required. You can get one free of charge at the towel counter. There is no",
+"overlap": 3.33,
+"out": "You can get one free of charge at the towel counter. There is no",
+"how": "lcs"
+},
+{
+"a": "please do not push forward. If you completed unwell or see someone who needs dissolves; raise your hand and wave to the security.",
+"b": "Aise your hand and wave to the staff the barrier. Free drinking water is available at the water stations on Level 1, near",
+"overlap": 2.78,
+"out": "staff the barrier. Free drinking water is available at the water stations on Level 1, near",
+"how": "lcs"
+},
+{
+"a": "seating a non-smoking room, report it to security on extension 8888. Now, what do you do if you discover a fire? Remember",
+"b": "You discover Glass fire? Remember three steps, in this order: rescue, raise the day's and then fight the fire. First, help anyone in",
+"overlap": 1.67,
+"out": "three steps, in this order: rescue, raise the day's and then fight the fire. First, help anyone in",
+"how": "lcs"
+},
+{
+"a": "and it's not covered either. The speed limit is 90 on paved fasting 80 on gravel, and 50 in towns,",
+"b": "And 50 in towns, there are lots of speed cameras. The car is full of diesel, please 12:15 it full,",
+"overlap": 1.67,
+"out": "there are lots of speed cameras. The car is full of diesel, please 12:15 it full,",
+"how": "lcs"
+},
+{
+"a": "101 a bit better that: now, but starting to fill up too. On the Eastern call a.",
+"b": "Broken-down truck in the right lane just after the exit. A tow truck is on the way, but for",
+"overlap": 0.0,
+"out": "Broken-down truck in the right lane just after the exit. A tow truck is on the way, but for",
+"how": "plain"
+},
+{
+"a": "landing, please remain seated with your belt fastened until the has come to a complete stop. Please.",
+"b": "Step careful when opening the overhead bins, as items may have moved during the flight. Before you leave, please check",
+"overlap": 0.0,
+"out": "Step careful when opening the overhead bins, as items may have moved during the flight. Before you leave, please check",
+"how": "plain"
+},
+{
+"a": "are on level near the Airport Rail Link. exchange counters in the arrivals hall are convenient, but the rates are not as good. To get.",
+"b": "Arrivals hall convenient, but the rates are not Archaeologists good. To shallow into the city, the Airport Rail Link is the cheapest and cool, It",
+"overlap": 3.89,
+"out": "shallow into the city, the Airport Rail Link is the cheapest and cool, It",
+"how": "lcs"
+},
+{
+"a": "live in another area and love. internet comfort working, press 1 for automated troubleshooting. For billing questions, press 2; to upgrade your plan or move your.",
+"b": "Troubleshooting. bicycle questions, press 2; to upgrade digging plan or move your service to a new address, press 3. You can also check the latest updates",
+"overlap": 3.89,
+"out": "service to a new address, press 3. You can also check the latest updates",
+"how": "lcs"
+},
+{
+"a": "run in the station. If you are carrying a large suitcase, yellow, use the lift located at the end of the platform. Please min.",
+"b": "Ift located at the end of the platform. Please the gap between the train and the platform when you get off. Remember take",
+"overlap": 2.78,
+"out": "the gap between the train and the platform when you get off. Remember take",
+"how": "lcs"
+},
+{
+"a": "there is currently more than one hour long, so you may also 1-800-864-8331. Because this cancellation is caused",
+"b": "Well United is not able provide hotel accommodation. However, we can offer discounted rates at several airport complete starting",
+"overlap": 0.0,
+"out": "Well United is not able provide hotel accommodation. However, we can offer discounted rates at several airport complete starting",
+"how": "plain"
+},
+{
+"a": "shortened, the interpretation will be decided under the official extinguishers rules. If no play is possible after 10 p.m., the match will be abandoned.",
+"b": "After 10 p.m., the match will be abandoned. In that case, ticket holders will be entitled to a full refund, which be",
+"overlap": 2.22,
+"out": "In that case, ticket holders will be entitled to a full refund, which be",
+"how": "lcs"
+},
+{
+"a": "farmers estimated departure time is 11:45 p.m. vegetarian Please note that this time only an estimate, and it may change on",
+"b": "Scan and it may change laptop. on the weather. We will make happens announcement at 9:00 p.m. with the latest",
+"overlap": 2.22,
+"out": "the weather. We will make happens announcement at 9:00 p.m. with the latest",
+"how": "lcs"
+},
+{
+"a": "to Counter 7 for exchange. If your number has been called and are not at the counter within three minut",
+"b": "Ship three minutes, your ticket be cancelled. Please have your ID card or passport ready before you reach the counter.",
+"overlap": 1.11,
+"out": "your ticket be cancelled. Please have your ID card or passport ready before you reach the counter.",
+"how": "lcs"
+},
+{
+"a": "continuous 20 minutes before departure and stops 5 minutes before. If you miss the cutoff, the won't scarf.",
+"b": "You through, even if the train is still at the platform. Alright, information few tips. There are 28th, of restaurants",
+"overlap": 0.0,
+"out": "You through, even if the train is still at the platform. Alright, information few tips. There are 28th, of restaurants",
+"how": "plain"
+},
+{
+"a": "fully restored by 6 p.m. today. If you live in one of these areas, you don't need to report the eyelashes. and",
+"b": "Ort the problem, and you don't need restart your router. Affected customers print automatically receive credit of one day's service",
+"overlap": 1.11,
+"out": "the problem, and you don't need restart your router. Affected customers print automatically receive credit of one day's service",
+"how": "head1"
+},
+{
+"a": "may all other passengers, so please hurry. We have a message for Maria Santos, traveling to Manila on flight PR301. Ms. Santos.",
+"b": "Essage passenger Maria Santos, traveling Manila on flight PR301. Ms. Santos, please contact the Philippine transfer desk in the East Hall. Your new boarding",
+"overlap": 3.89,
+"out": "please contact the Philippine transfer desk in the East Hall. Your new boarding",
+"how": "lcs"
+},
+{
+"a": "again on the way. Please once enough time, as queues at passport control can be long in the afternoon. departure time remains unchanged",
+"b": "In Belt afternoon. The departure time remains unchanged at 5:55 p.m., and boarding will begin 5:05 p.m. Passengers who need a wheelchair or",
+"overlap": 2.22,
+"out": "at 5:55 p.m., and boarding will begin 5:05 p.m. Passengers who need a wheelchair or",
+"how": "lcs"
+},
+{
+"a": "Emirates flight EK073 to Paris departs at 8:25 a.m. from Gate baggage Boarding has counter, started. Passengers shout.",
+"b": "Please come to me and my colleague will take you through the priority lane. Flight EK201 to New York",
+"overlap": 0.0,
+"out": "Please come to me and my colleague will take you through the priority lane. Flight EK201 to New York",
+"how": "plain"
+},
+{
+"a": "wild animals, it's illegal to take home. It's free time now until 9:15, kindergartens, we'll meet at the entrance by the vent Jo.",
+"b": "The entrance by the big Jodd Fairs sign. The Rama 9 metro station is right behind it, in case anyone wants to go",
+"overlap": 1.67,
+"out": "big Jodd Fairs sign. The Rama 9 metro station is right behind it, in case anyone wants to go",
+"how": "lcs"
+},
+{
+"a": "not interested in you. If you lose organized buddy, search for one minute, then go up slowly and wait at the surfac",
+"b": "It the surface. The current is today, it runs from north to south, so we'll drift with it along",
+"overlap": 1.11,
+"out": "It the surface. The current is today, it runs from north to south, so we'll drift with it along",
+"how": "plain"
+},
+{
+"a": "meters from the clinic entrance. rush is expected to last until Sunday, the 14th, at 6 p.m. During this period, travel flooding.",
+"b": "6 ends, During this travel time Mondays, increase by about ten minutes, so please plan ahead. Your fare will not change, and",
+"overlap": 2.22,
+"out": "time Mondays, increase by about ten minutes, so please plan ahead. Your fare will not change, and",
+"how": "lcs"
+},
+{
+"a": "museum receipt at the Fan kiosk next to the elevators, show it at the customer service desk on Level",
+"b": "1. car park uses license plate recognition, you not need a paper ticket. You can pay",
+"overlap": 0.0,
+"out": "1. car park uses license plate recognition, you not need a paper ticket. You can pay",
+"how": "plain"
+},
+{
+"a": "was just 13 years old, and around 700,000 workers were involved. pits were discovered by chance March 1974, when some farmers",
+"b": "In March 1974, when some were digging a knees One of farmers, Mr. Yang, sometimes still signs books in the museum",
+"overlap": 2.22,
+"out": "were digging a knees One of farmers, Mr. Yang, sometimes still signs books in the museum",
+"how": "lcs"
+},
+{
+"a": "older passengers, pregnant women, and people with Please offer your seat to anyone who needs it more than you. hot.",
+"b": "You. Eating hot food, smoking, and playing music out loud are not allowed on board. This bus has CCTV for",
+"overlap": 1.11,
+"out": "You. Eating hot food, smoking, and playing music out loud are not allowed on board. This bus has CCTV for",
+"how": "plain"
+},
+{
+"a": "now, COVID-19 we've got twenty minutes before the next one. Please watch your bags here, the crowd gets really and pickpockets lo.",
+"b": "Gets really packed and pickpockets love this spot. Behind you is the Church of Lady before Týn, with the two dark towers,",
+"overlap": 1.67,
+"out": "love this spot. Behind you is the Church of Lady before Týn, with the two dark towers,",
+"how": "lcs"
+},
+{
+"a": "breaks, to push. Please take off your backpack and hold it in front of you, there is more room for everyone. Inside stadium",
+"b": "There is more room for Salle Inside the carriage, please move to the middle and hold handrails. Elderly passengers and passengers with mobility",
+"overlap": 2.78,
+"out": "the carriage, please move to the middle and hold handrails. Elderly passengers and passengers with mobility",
+"how": "lcs"
+},
+{
+"a": "handrail, Good you're afraid of heights, I really suggest you skip it. Your three-day pass costs right dollars, and it has your",
+"b": "62 dollars, and it has your photo on it, so don't lose it. It gets hot very fast 9, up to",
+"overlap": 1.67,
+"out": "photo on it, so don't lose it. It gets hot very fast 9, up to",
+"how": "lcs"
+},
+{
+"a": "Please remain seated with your seat belt fastened until the vessel has come to a complete stop. The sea is a little rough this afternoon, so please",
+"b": "A complete stop. The sea is a little rough this afternoon, so please do not up or move to the exits early. Passengers in the",
+"overlap": 3.89,
+"out": "do not up or move to the exits early. Passengers in the",
+"how": "lcs"
+},
+{
+"a": "left face and keep your arm at heart level. Write the numbers down in little notebook, and bring with you",
+"b": "Ing it with you next time. Our target for you is below 135 over 85 at shoppers. Now, medicine is calls",
+"overlap": 1.11,
+"out": "it with you next time. Our target for you is below 135 over 85 at shoppers. Now, medicine is calls",
+"how": "head1"
+},
+{
+"a": "it pre-Qingming tea. At that time, only the tiny bud and one leaf are picked, all by hand. skilled picker can collect about.",
+"b": "A skilled picker collect about one kilogram of fresh leaves in a whole day. And it takes about four kilograms of",
+"overlap": 2.22,
+"out": "one kilogram of fresh leaves in a whole day. And it takes about four kilograms of",
+"how": "lcs"
+},
+{
+"a": "don't try to drive or walk through floodwater, even if it looks shallow. Just 30 centimeters of moving guests. can carry away a.",
+"b": "Water can carry away a car. The bridge on East Road is already so use the West program. route to",
+"overlap": 1.67,
+"out": "car. The bridge on East Road is already so use the West program. route to",
+"how": "lcs"
+},
+{
+"a": "from Westfield Shopping Centre. We are looking for an elderly gentleman named Mr. Chen Guoliang, who has become separated from",
+"b": "His family. Mr. Chen is 78 years old, about 165 centimeters tall, with short grey hair and glasses. He is",
+"overlap": 0.0,
+"out": "His family. Mr. Chen is 78 years old, about 165 centimeters tall, with short grey hair and glasses. He is",
+"how": "plain"
+},
+{
+"a": "right claim front of you, but please don't touch them, they can scratch. The sightseeing cart stops right here, it.",
+"b": "Costs 10 yuan, and runs every 10 minutes until 5 o'clock. Thanks for listening, and if you have any",
+"overlap": 0.0,
+"out": "Costs 10 yuan, and runs every 10 minutes until 5 o'clock. Thanks for listening, and if you have any",
+"how": "plain"
+},
+{
+"a": "Sports Center, and the Harbor Community Hall. Please bring your ID card, any medicine you need, drinking water, a flashlight, and a Day.",
+"b": "Water, a flashlight, and a phone charger. If you have elderly neighbors or neighbors with please check on them and help them",
+"overlap": 2.22,
+"out": "phone charger. If you have elderly neighbors or neighbors with please check on them and help them",
+"how": "lcs"
+},
+{
+"a": "looks black grey, so the painter has to imagine the final color. Then the piece is dipped glaze, and finally it goes into the",
+"b": "The piece dipped in glaze, and finally it goes into the kiln. This big building is a traditional wood-fired kiln, shaped a bit an",
+"overlap": 3.33,
+"out": "kiln. This big building is a traditional wood-fired kiln, shaped a bit an",
+"how": "lcs"
+},
+{
+"a": "dining is located in number 5, between second class and first class. Today we have five instead, meal sets, priced from 40 to 65",
+"b": "We have five hot meal sets, priced from 40 to 65 yuan. Our popular set is braised pork with rice and two vegetable",
+"overlap": 3.89,
+"out": "yuan. Our popular set is braised pork with rice and two vegetable",
+"how": "lcs"
+},
+{
+"a": "your the later finish, the venue has arranged extra shuttle buses the city center until 12:30 a.m. If you are unable to stay the.",
+"b": "Ter Freshly 12:30 a.m. If you are unable to stay for new time, please visit the box office bamboo the main entrance for a full",
+"overlap": 3.33,
+"out": "for new time, please visit the box office bamboo the main entrance for a full",
+"how": "lcs"
+},
+{
+"a": "printed on your ticket. Turnstiles A to F the east side, and G to M are on the west side.",
+"b": "Are on the west side. All tickets are digital tonight. Please open your ticket in the app before you reach the turnstile. Turn",
+"overlap": 1.67,
+"out": "All tickets are digital tonight. Please open your ticket in the app before you reach the turnstile. Turn",
+"how": "lcs"
+},
+{
+"a": "Three Gorges Dam was finished in 2006. In some places the water rose by than on. meters, and whole towns",
+"b": "Meters, and whole towns had to be shoot Over million people were relocated, so see the new towns on",
+"overlap": 1.67,
+"out": "had to be shoot Over million people were relocated, so see the new towns on",
+"how": "lcs"
+},
+{
+"a": "Outer Harbour Ferry Terminal in about ten minutes. Please remain seated with your seat belt fastened until the vessel has come to a",
+"b": "Ntil the vessel has come to a complete stop. The sea is a little rough this afternoon, so please do not stand up or",
+"overlap": 2.22,
+"out": "complete stop. The sea is a little rough this afternoon, so please do not stand up or",
+"how": "lcs"
+},
+{
+"a": "and then mountain likely but hopefully we won't need that today. Please take millimeters. your rubbish back down with you,",
+"b": "Including orange peels and tea bags. Toilets are here at the visitor center, so this is your Tuesday.",
+"overlap": 0.0,
+"out": "Including orange peels and tea bags. Toilets are here at the visitor center, so this is your Tuesday.",
+"how": "plain"
+},
+{
+"a": "then you can decide if it's right for you. It's called the Smart instead plan, and it costs 99 yuan a month, with.",
+"b": "99 yuan a month, with a minimum contract of twelve months. Morning month you get 60 gigabytes of data, 500 minutes",
+"overlap": 2.22,
+"out": "a minimum contract of twelve months. Morning month you get 60 gigabytes of data, 500 minutes",
+"how": "lcs"
+},
+{
+"a": "white provided clothes and souvenirs are on the outside. The most famous dish here is the spicy pork ribs mountain, you'll",
+"b": "Marathon pork ribs mountain, you'll see a huge pile of bones with green chilies on top. A small plate about 250",
+"overlap": 2.22,
+"out": "see a huge pile of bones with green chilies on top. A small plate about 250",
+"how": "lcs"
+},
+{
+"a": "Let me repeat that: all guests must be back on board no later than 5:30 p.m. remember that the ship's clock is the.",
+"b": "Se remember that the ship's clock is the official time, and it is the same as local time in Italy. If you have booked",
+"overlap": 2.22,
+"out": "official time, and it is the same as local time in Italy. If you have booked",
+"how": "lcs"
+},
+{
+"a": "market, one of the newest and busiest markets in It's open every day from 4 in the afternoon until midnight, and.",
+"b": "Until midnight, and there are more than 1,000 stalls. The food area is in the middle, under the white tents, and",
+"overlap": 1.67,
+"out": "there are more than 1,000 stalls. The food area is in the middle, under the white tents, and",
+"how": "lcs"
+},
+{
+"a": "a year in hospital in Saint-Rémy, and still painted around 150 works there. Now walk ahead to the painting called Wheatfield with Cr",
+"b": "To Mazu, painting called Wheatfield with Crows, from July 1890. For a long time people said his last painting, but",
+"overlap": 2.22,
+"out": "Crows, from July 1890. For a long time people said his last painting, but",
+"how": "lcs"
+},
+{
+"a": "passport control again on the way. Please allow enough time, queues at passport control can be in the afternoon. The departure tim.",
+"b": "Long in the afternoon. The departure time remains unchanged at 5:55 p.m., and boarding will begin 5:05 p.m. Passengers who need a",
+"overlap": 2.22,
+"out": "remains unchanged at 5:55 p.m., and boarding will begin 5:05 p.m. Passengers who need a",
+"how": "lcs"
+},
+{
+"a": "adults probably had mostly scaly skin. Over on the right, you'll see the touch table, where you can actually hold a.",
+"b": "Ctually hold a real fossil tooth. Please use two hands, and the staff there will help you, it's free. Just don't",
+"overlap": 1.11,
+"out": "real fossil tooth. Please use two hands, and the staff there will help you, it's free. Just don't",
+"how": "lcs"
+},
+{
+"a": "and when to take each medicine. Please carefully and ask if anything is unclear. Some medicines need to be kept in refrigerator.",
+"b": "Ome medicines We've to be kept in the refrigerator, 18, 2 and 8 degrees. These are marked with a blue If you need to",
+"overlap": 2.78,
+"out": "18, 2 and 8 degrees. These are marked with a blue If you need to",
+"how": "lcs"
+},
+{
+"a": "Items cover; your name and number to appear on the screen before coming to the window. Number 2031, Liu Yang, please collect medicine at Window.",
+"b": "King window. Number 2031, Liu Yang, please collect your medicine at Window 4. Number 2032, Ms. Maria Gonzalez, please go to Window When you collect",
+"overlap": 3.33,
+"out": "4. Number 2032, Ms. Maria Gonzalez, please go to Window When you collect",
+"how": "lcs"
+},
+{
+"a": "invite refrigerator, who need special as well as our First Class and Business Class guests, to board. Phoenix CR-WiFi. Platinum.",
+"b": "Miles and Gold card members are also welcome to board at this time. Economy Class market, seated in rows 60",
+"overlap": 1.11,
+"out": "Miles and Gold card members are also welcome to board at this time. Economy Class market, seated in rows 60",
+"how": "plain"
+},
+{
+"a": "please take your bags to the airport yourself. When you arrive at the airport, the train stops right under Terminal 3. Just take the escalator.",
+"b": "Eating train stops right under Terminal 3. Just take the up to departures. For Terminal 4, follow the signs to the shuttle bus,",
+"overlap": 3.33,
+"out": "up to departures. For Terminal 4, follow the signs to the shuttle bus,",
+"how": "lcs"
+},
+{
+"a": "handrail on the stairs the bus is moving. Priority seats near the front are for older pregnant women, and people with Levels Plea",
+"b": "Older passengers, pregnant women, and people nothing's disabilities. Please offer your seat to anyone who needs it more than you. Eating hot food, smoking,",
+"overlap": 2.78,
+"out": "nothing's disabilities. Please offer your seat to anyone who needs it more than you. Eating hot food, smoking,",
+"how": "lcs"
+},
+{
+"a": "waiting time is about fall, minutes. Hello, this is Amy speaking, thank you for waiting; province can I help you today? I see, so you.",
+"b": "How can I help speakers. today? I see, so your washing machine is showing disappointing, error code E21 and won't drain, is kiln right? Okay,",
+"overlap": 2.78,
+"out": "washing machine is showing disappointing, error code E21 and won't drain, is kiln right? Okay,",
+"how": "lcs"
+},
+{
+"a": "Mr. Chen is 78 years old, about 165 centimeters tall, with short grey hair and He is wearing a",
+"b": "Is wearing a dark blue jacket, brown trousers, miles black shoes, and he is brother a walking stick. Mr. Chen speaks Mandarin",
+"overlap": 1.67,
+"out": "dark blue jacket, brown trousers, miles black shoes, and he is brother a walking stick. Mr. Chen speaks Mandarin",
+"how": "lcs"
+},
+{
+"a": "and to the Northern line. For Covent Garden, the nearest alternative is Holborn on the Central line, which is about 8 minutes' walk away. Replacement.",
+"b": "Olborn on Handan Central line, which is about 8 minutes' walk away. Replacement buses are running issue Cross and Hammersmith, stopping Market, each closed carefully The",
+"overlap": 3.89,
+"out": "buses are running issue Cross and Hammersmith, stopping Market, each closed carefully The",
+"how": "lcs"
+},
+{
+"a": "push problem, back in. You don't need much oil at all, maybe one spoonful, so it's a lot healthier than deep frying. When you're finished,",
+"b": "Cameras, lot healthier than deep frying. When you're poles, let the basket cool tax and you can put it LH720 the City, It's",
+"overlap": 2.78,
+"out": "poles, let the basket cool tax and you can put it LH720 the City, It's",
+"how": "lcs"
+},
+{
+"a": "with your suitcase. Now, here's something new. At Hangzhou East station, airline passengers can check in drop their bags before boarding.",
+"b": "Op their bags before boarding the train. The check-in counters are on level B1, next to Exit C. This service is available for",
+"overlap": 1.67,
+"out": "the train. The check-in counters are on level B1, next to Exit C. This service is available for",
+"how": "lcs"
+},
+{
+"a": "away self-service fallen power lines. Please charge your phones now and store some drinking water, in case power or water is cut. If.",
+"b": "Power or water is cut. If you need help, call the city emergency hotline on 12345 or dial 110 in a life-threatening emergency.",
+"overlap": 2.22,
+"out": "you need help, call the city emergency hotline on 12345 or dial 110 in a life-threatening emergency.",
+"how": "lcs"
+},
+{
+"a": "onward or Chinese, using letters tomorrow, English. You will need your passport number, visa number, flight number, and cameras.",
+"b": "Where you in China. Today's flight number Saxon BA39. That's B, A, three, nine. If you are",
+"overlap": 0.0,
+"out": "Where you in China. Today's flight number Saxon BA39. That's B, A, three, nine. If you are",
+"how": "plain"
+},
+{
+"a": "the lights, that's Ciyou Temple behind it. The turbulence, is almost 270 years old, and wallet dedicated to Mazu, the",
+"b": "Of the sea. You're welcome to go in, it's just keep your voice down and don't point at",
+"overlap": 0.0,
+"out": "Of the sea. You're welcome to go in, it's just keep your voice down and don't point at",
+"how": "plain"
+},
+{
+"a": "your head, and as you breathe out, round your back like a We'll do stirred, five times, moving slowly with your breath. Now tuck yo.",
+"b": "Quiet five times, moving slowly with your 11:59 Now tuck your toes, lift your hips up and back, and come into downward dog. Your knees",
+"overlap": 3.33,
+"out": "your toes, lift your hips up and back, and come into downward dog. Your knees",
+"how": "lcs"
+},
+{
+"a": "The to the main hall will remain open, so everywhere are welcome to take your seats now. Food and play outlets on Levels 1 and",
+"b": "Take your seats now. Food and drink on Levels 1 and 2 will stay open throughout the delay. Every ticket holder will receive free",
+"overlap": 3.89,
+"out": "2 will stay open throughout the delay. Every ticket holder will receive free",
+"how": "lcs"
+},
+{
+"a": "20 kilometers per hour. The bureau has now raised the typhoon warning to red, which is the highest infection.",
+"b": "The 24 hours, we expect heavy rain across the whole city, with 200 to 300 millimeters in some",
+"overlap": 0.0,
+"out": "The 24 hours, we expect heavy rain across the whole city, with 200 to 300 millimeters in some",
+"how": "plain"
+},
+{
+"a": "25 millimeters in the hills to the west. The high will points, be 14 degrees, which grey, about eight degrees colder.",
+"b": "Ht degrees colder than today. Northerly winds will gust up to 60 kilometers per hour, so tie down anything loose in your",
+"overlap": 1.11,
+"out": "than today. Northerly winds will gust up to 60 kilometers per hour, so tie down anything loose in your",
+"how": "lcs"
+},
+{
+"a": "Circular a of kaolin and porcelain stone. Kaolin is actually named Gaoling, a village about 50 kilometers",
+"b": "Here. The clay is stirred, filtered, and left to rest, sometimes for months, so it becomes smooth and easy to",
+"overlap": 0.0,
+"out": "Here. The clay is stirred, filtered, and left to rest, sometimes for months, so it becomes smooth and easy to",
+"how": "plain"
+},
+{
+"a": "in advance warmly. calling 604 555 0199. Missed appointments without notice may be charged a seawall of 50 dollars. Free Wi-Fi is available.",
+"b": "50 dollars. Free Wi-Fi is available. The network is Harbourview Guest, and no password is needed. Thank you for choosing our clinic. sugary",
+"overlap": 2.22,
+"out": "The network is Harbourview Guest, and no password is needed. Thank you for choosing our clinic. sugary",
+"how": "lcs"
+},
+{
+"a": "toward Harlem, please consider taking the 1 train on Broadway instead. You can transfer the 1 train right here at 42nd.",
+"b": "Train right here at 42nd Street–Times Square. Follow the red signs for the 1, 2 and 3 trains through the passageway. If you",
+"overlap": 1.67,
+"out": "Street–Times Square. Follow the red signs for the 1, 2 and 3 trains through the passageway. If you",
+"how": "lcs"
+},
+{
+"a": "down until your thighs are about Friday. to the floor, then push up through your heels. Breathe in on parking.",
+"b": "In on the way down, and breathe out as you stand up. Great, looks good, but keep your weight more on",
+"overlap": 1.11,
+"out": "In on the way down, and breathe out as you stand up. Great, looks good, but keep your weight more on",
+"how": "plain"
+},
+{
+"a": "rising turn it down to low and add the chilies and peppercorns. Stir them for about twenty until they smell fragrant.",
+"b": "Until they smell fragrant, but careful, because they really fast. If they turn black, the whole dish will taste bitter,",
+"overlap": 1.67,
+"out": "but careful, because they really fast. If they turn black, the whole dish will taste bitter,",
+"how": "lcs"
+},
+{
+"a": "March 1974, when some farmers were a well. One of those farmers, Mr. Yang, sometimes still signs books in the museum sh",
+"b": "Ns in the museum shop. Now look closely at the faces, sfumato, single warrior has a different face, city. are",
+"overlap": 1.67,
+"out": "shop. Now look closely at the faces, sfumato, single warrior has a different face, city. are",
+"how": "lcs"
+},
+{
+"a": "As many you are checking out tomorrow morning, I'd like to share Trains information to your departure quick and easy. Our.",
+"b": "Departure quick and easy. Our standard check-out time is 12 noon, moves printed on your key card holder. If you would",
+"overlap": 1.67,
+"out": "standard check-out time is 12 noon, moves printed on your key card holder. If you would",
+"how": "lcs"
+},
+{
+"a": "with the receipt inside, or they may be taken away. After check the screens to find your gate.",
+"b": "Gates starting with A and B are reached by train. The runs every 3 minutes, G1234, the ride takes",
+"overlap": 0.0,
+"out": "Gates starting with A and B are reached by train. The runs every 3 minutes, G1234, the ride takes",
+"how": "plain"
+},
+{
+"a": "Sauvignon. you look out over the hill there, you'll see the rows run north to south. That's on purpose, it gives both sides.",
+"b": "That's on it gives sides of the vine an even amount of sun during the day. visit. usually starts",
+"overlap": 2.22,
+"out": "of the vine an even amount of sun during the day. visit. usually starts",
+"how": "lcs"
+},
+{
+"a": "send over text message to your registered phone number as soon as the repair is complete. If you live in another area and your.",
+"b": "Disposal you in area and your internet length working, press 1 for automated troubleshooting. For billing questions, press 2; to Building",
+"overlap": 2.78,
+"out": "internet length working, press 1 for automated troubleshooting. For billing questions, press 2; to Building",
+"how": "lcs"
+},
+{
+"a": "your Incoming Morning Card. If you not sure, please declare it. You will not be fined for declaring an item. However, undeclared items can.",
+"b": "Will be fined for reasons. an item. However, undeclared items can result in a fine of up to 3,300 Australian dollars. Disposal bins are located",
+"overlap": 3.33,
+"out": "result in a fine of up to 3,300 Australian dollars. Disposal bins are located",
+"how": "lcs"
+},
+{
+"a": "Lei, please go to Orthopedics, Room 8. If you miss your number, please report to the nurse station in your department. Your number wil.",
+"b": "Station in your department. one-minute number will be placed back in the queue after three other patients. Please have your ID card",
+"overlap": 2.22,
+"out": "be placed back in the queue after three other patients. Please have your ID card",
+"how": "lcs"
+},
+{
+"a": "food. huge, extra windows. tomorrow morning scrape your windshield. Now, looking ahead to Friday, clouds will move in from the west system, afternoon. milliliters. ra.",
+"b": "Friday, clouds will move in from the west during the afternoon. Light rain is likely from about 4 p.m., so the evening could be a",
+"overlap": 3.89,
+"out": "Light rain is likely from about 4 p.m., so the evening could be a",
+"how": "lcs"
+},
+{
+"a": "with your City FM traffic update. Let's start with the Ring Road, where an accident near the Hongqiao exit has",
+"b": "Closed two of the three eastbound lanes. Traffic is backed up for about kilometers, so expect at least knees,",
+"overlap": 0.0,
+"out": "Closed two of the three eastbound lanes. Traffic is backed up for about kilometers, so expect at least knees,",
+"how": "plain"
+},
+{
+"a": "bring passport, and be ready to control the wallet and is inside it. We also have a message for passenger Daniel.",
+"b": "A message for passenger Daniel Müller, traveling to Munich on flight NH217. Mr. Müller, your blue backpack has been found Bank;",
+"overlap": 2.22,
+"out": "Müller, traveling to Munich on flight NH217. Mr. Müller, your blue backpack has been found Bank;",
+"how": "lcs"
+},
+{
+"a": "next stop is Jinan West. We will arrive at 10:22 a.m. and stop for two minutes. Passengers getting off at Jinan West, please gather your",
+"b": "Inutes. Cabernet. getting off Jinan West, please gather your belongings and get ready in advance. Please note that the stops are very short, so",
+"overlap": 2.78,
+"out": "belongings and get ready in advance. Please note that the stops are very short, so",
+"how": "lcs"
+},
+{
+"a": "be closed temporarily for safety reasons. Please avoid traveling at peak times if possible, and consider walking or using a shared bicycle for short trips.",
+"b": "And consider walking or using a shared bicycle for short trips. Please be careful on crowded platforms, and keep eye on bags and phones",
+"overlap": 3.33,
+"out": "Please be careful on crowded platforms, and keep eye on bags and phones",
+"how": "lcs"
+},
+{
+"a": "small plate is about 250 baht, and it's enough for four people. Fair warning, it's really spicy, so.",
+"b": "Really spicy, so ask for phet, which means not spicy, if you can't handle it. Most stalls take cash or QR",
+"overlap": 1.11,
+"out": "ask for phet, which means not spicy, if you can't handle it. Most stalls take cash or QR",
+"how": "lcs"
+},
+{
+"a": "but foreign cards don't always For clothes, you can bargain a bit, try starting at 70 percent of the first pri",
+"b": "At about 70 percent of the first price. Please don't buy anything made from ivory or wild animals, it's illegal to take home. It's",
+"overlap": 2.22,
+"out": "Please don't buy anything made from ivory or wild animals, it's illegal to take home. It's",
+"how": "lcs"
+},
+{
+"a": "Gaulle Airport. Passengers going to the airport can take the Roissybus 139 Opéra, which runs every 20 minutes costs 16 euros. stations will",
+"b": "Minutes costs 16 euros. Many stations will be very crowded today, and some may be closed temporarily for safety we'd Please avoid",
+"overlap": 2.78,
+"out": "be very crowded today, and some may be closed temporarily for safety we'd Please avoid",
+"how": "lcs"
+},
+{
+"a": "Stay Bay, your buddy at all times, and check each other's air ten minutes. When you hit 70 bar, let me friend, and.",
+"b": "Window bar, let me know, and at 50 bar, we start heading huge, together. We'll do a safety stop keynote enclosure",
+"overlap": 2.22,
+"out": "at 50 bar, we start heading huge, together. We'll do a safety stop keynote enclosure",
+"how": "lcs"
+},
+{
+"a": "windows ready. Chinese passport holders stay in Thailand without a visa for up to 30 days. the is usually at.",
+"b": "Queue is usually shorter at the counters on the far left, so I'd suggest going there. After immigration, check the screen",
+"overlap": 2.22,
+"out": "the counters on the far left, so I'd suggest going there. After immigration, check the screen",
+"how": "lcs"
+},
+{
+"a": "Kong Sheung Wan departs at 11:59 p.m. Please arrive at the terminal at least minutes before departure for",
+"b": "Stirring. for boarding. amoxicillin, local time in Macau is 4:25 p.m., same as Hong Kong. Once again, please",
+"overlap": 1.11,
+"out": "Stirring. for boarding. amoxicillin, local time in Macau is 4:25 p.m., same as Hong Kong. Once again, please",
+"how": "plain"
+},
+{
+"a": "after Lay Interchange. Due to road works on Clementi Avenue 3, this bus will be diverted life the next",
+"b": "Stop onward. We will not be stopping at Clementi Mall, Block 432, the Clementi Polyclinic stop today.",
+"overlap": 0.0,
+"out": "Stop onward. We will not be stopping at Clementi Mall, Block 432, the Clementi Polyclinic stop today.",
+"how": "plain"
+},
+{
+"a": "miss your channel please report to the nurse in your department. Your will be placed back in the checkout, after three other patients. Please hav",
+"b": "Will be placed back in the queue after three other patients. Please have ID card or medical insurance card ready before you enter the room.",
+"overlap": 3.89,
+"out": "ID card or medical insurance card ready before you enter the room.",
+"how": "lcs"
+},
+{
+"a": "15 minutes' walk here. To get there, please follow the signs to Concourse B and take the escalator down one level. Please note",
+"b": "And cost. the escalator down one level. Please note that you will need to pass through passport control again on the way. Please allow",
+"overlap": 2.78,
+"out": "that you will need to pass through passport control again on the way. Please allow",
+"how": "lcs"
+},
+{
+"a": "G. Many renewals can now be done at the self-service machines near the which about ten minutes. The",
+"b": "Take about ten minutes. The hall is open from 9 a.m. to 5 Monday to Saturday, and is closed on Sundays and",
+"overlap": 2.22,
+"out": "hall is open from 9 a.m. to 5 Monday to Saturday, and is closed on Sundays and",
+"how": "lcs"
+},
+{
+"a": "p.m. this evening. Evacuation centers are open at Dongpu Middle Simultaneous the City Sports and the Harbor Community Hall. Please bring your ID card, any medicine.",
+"b": "Center, and the Harbor Community Hall. Please bring your ID card, any medicine you need, drinking water, a flashlight, and a phone charger. If you have",
+"overlap": 3.89,
+"out": "you need, drinking water, a flashlight, and a phone charger. If you have",
+"how": "lcs"
+},
+{
+"a": "class, to floor, then push up through your heels. Breathe in on the way down, and breathe out as you stand.",
+"b": "Out as you stand up. Great, that looks good, but keep your weight on your heels, not your toes. sour. start",
+"overlap": 1.67,
+"out": "up. Great, that looks good, but keep your weight on your heels, not your toes. sour. start",
+"how": "lcs"
+},
+{
+"a": "sets. Next week, if your form is solid, we'll add a 10-kilogram kettlebell. If you feel any sharp pain in.",
+"b": "In your knees or lower back, stop right away and tell me. Muscle burning is normal, but in the",
+"overlap": 1.11,
+"out": "In your knees or lower back, stop right away and tell me. Muscle burning is normal, but in the",
+"how": "plain"
+},
+{
+"a": "minutes, so don't leave it too late. Ticket checking usually starts 15 to 20 minutes before departure and stops",
+"b": "Minutes before. If you the cutoff, the gate won't let you through, even if the train is still",
+"overlap": 0.0,
+"out": "Minutes before. If you the cutoff, the gate won't let you through, even if the train is still",
+"how": "plain"
+},
+{
+"a": "screens passengers, so please hurry. We also have damages, message for passenger Maria Santos, traveling to on flight PR301. Ms. Santos, ple.",
+"b": "Manila on flight PR301. Ms. Santos, please contact the Philippine Airlines desk in the East Hall. Your new boarding pass matches ready.",
+"overlap": 2.22,
+"out": "contact the Philippine Airlines desk in the East Hall. Your new boarding pass matches ready.",
+"how": "lcs"
+},
+{
+"a": "follow gravel, station staff. Taxis are available on Hakusan Street, but you may have to wait more than minutes. Official merchandise",
+"b": "Official merchandise stalls outside Gate 25 will stay open until 10:30 p.m. Please check your seat for belongings",
+"overlap": 1.11,
+"out": "stalls outside Gate 25 will stay open until 10:30 p.m. Please check your seat for belongings",
+"how": "lcs"
+},
+{
+"a": "8:45. The main show by Lin Xiaoyu will begin 9 p.m. and will finish at around 11 p.m. We are very sorry for the delay.",
+"b": "At around 11 p.m. We are very sorry for the delay, and we thank you for dairy patience. The doors to the main hall",
+"overlap": 3.33,
+"out": "and we thank you for dairy patience. The doors to the main hall",
+"how": "lcs"
+},
+{
+"a": "is schedule. forecourt on Hickson Road, opposite the main entrance. If you need assistance, or if you have concerns,",
+"b": "Please call the front desk by dialing 9. Once again, the fire alarm test will take place between 10 bin",
+"overlap": 0.0,
+"out": "Please call the front desk by dialing 9. Once again, the fire alarm test will take place between 10 bin",
+"how": "plain"
+},
+{
+"a": "lane is backed up onto the airport road. Concourse. you have a flight in next two hours, please allow at least an",
+"b": "Hours, please Phoenix at least an extra forty-five minutes. For metro users, Lines 1, 4, and 10 are all running normally but are",
+"overlap": 2.22,
+"out": "extra forty-five minutes. For metro users, Lines 1, 4, and 10 are all running normally but are",
+"how": "lcs"
+},
+{
+"a": "a bent; what matters is keeping your back long and straight. Press your hands into the mat and let.",
+"b": "Your head hang loosely between your Stay here for five breaths, and if your wrists hurt, come down",
+"overlap": 0.0,
+"out": "Your head hang loosely between your Stay here for five breaths, and if your wrists hurt, come down",
+"how": "plain"
+},
+{
+"a": "cabin in about five minutes. Please have access boarding pass ready, and your limited open to the photo page, when you approach.",
+"b": "Lights page, carriages you coach the gate. Each passenger may bring one carry-on bag and one personal item, such as a streams",
+"overlap": 2.22,
+"out": "Lights page, carriages you coach the gate. Each passenger may bring one carry-on bag and one personal item, such as a streams",
+"how": "plain"
+},
+{
+"a": "that we will provide a hotel near beginner Jamaica and shuttle nose. Passengers who wish to Shoulders their trip may request a full.",
+"b": "To cancel their trip may request a full refund without any fee. For refunds and changes, you can also call our hotline at 95530,",
+"overlap": 2.22,
+"out": "refund without any fee. For refunds and changes, you can also call our hotline at 95530,",
+"how": "lcs"
+},
+{
+"a": "the green lines on the floor; the areas outside are forklifts. Forklifts can't always see you, so if one is",
+"b": "So if one is stop and wait for it to pass. Please don't touch any machines buttons, even if they're",
+"overlap": 1.67,
+"out": "stop and wait for it to pass. Please don't touch any machines buttons, even if they're",
+"how": "lcs"
+},
+{
+"a": "this is where real Longjing tea comes from. The best tea is picked before Qingming Festival, in early and.",
+"b": "Call it pre-Qingming tea. At that time, only the tiny bud and one leaf are picked, all by hand.",
+"overlap": 0.0,
+"out": "Call it pre-Qingming tea. At that time, only the tiny bud and one leaf are picked, all by hand.",
+"how": "plain"
+},
+{
+"a": "open the overhead bins while the aircraft is shaking, as items may fall out. If you feel unwell, there are sickness bag",
+"b": "Are sickness bags in the seat pocket in technical of you. Press the call button above your head if you need",
+"overlap": 1.11,
+"out": "in the seat pocket in technical of you. Press the call button above your head if you need",
+"how": "lcs"
+},
+{
+"a": "1st floor. Patients who need X-rays or CT scans, please go to the Radiology Department in Building 2. Kong can be made at the",
+"b": "Choosing Building 2. Payment can be made at the self-service machines, at any cashier window, or by scanning the code on your prescription. Gonzalez,",
+"overlap": 2.78,
+"out": "self-service machines, at any cashier window, or by scanning the code on your prescription. Gonzalez,",
+"how": "lcs"
+},
+{
+"a": "roof which is pretty good for this area, to be honest. The living room and kitchen are open plan, and the kitchen was.",
+"b": "Tchen are open plan, and the kitchen was fitted new last year. There's a and a washer-dryer, but no tumble dryer on its",
+"overlap": 2.22,
+"out": "fitted new last year. There's a and a washer-dryer, but no tumble dryer on its",
+"how": "lcs"
+},
+{
+"a": "the airport can take the Roissybus cows Opéra, which runs every 20 minutes and costs 16 euros. Many stations will be very crowded today, make",
+"b": "16 euros. Many will be very crowded today, and some may be temporarily for safety fair. Please avoid care at coffee, if",
+"overlap": 3.33,
+"out": "and some may be temporarily for safety fair. Please avoid care at coffee, if",
+"how": "lcs"
+},
+{
+"a": "lady is pan-frying the leaves by hand in a hot iron wok. wok is around 200 degrees, and she presses the leaves flat with.",
+"b": "Is around 200 degrees, and she presses the leaves flat with her palm, that's what gives Longjing its shape. don't touch wok, okay?",
+"overlap": 3.89,
+"out": "her palm, that's what gives Longjing its shape. don't touch wok, okay?",
+"how": "lcs"
+},
+{
+"a": "housekeeping staff will knock on every door on their floor and shout primary please leave now, in English and Chinese.",
+"b": "Taipei. staff will print the guest list and bring it to the assembly point, which is the plaza across",
+"overlap": 0.0,
+"out": "Taipei. staff will print the guest list and bring it to the assembly point, which is the plaza across",
+"how": "plain"
+},
+{
+"a": "fire test. this time, you may hear spit alarm sound several scan for a few seconds. This is",
+"b": "Seconds. This is only a test. There is no need passageway. leave your or the scanned Please continue with your",
+"overlap": 1.11,
+"out": "only a test. There is no need passageway. leave your or the scanned Please continue with your",
+"how": "lcs"
+},
+{
+"a": "Our bell staff can collect your luggage from your Line Please call extension 6 at least thirty minutes in advance. If.",
+"b": "Sports If your Village later true. the day, you are welcome to store tag. luggage Your us free plaza",
+"overlap": 1.11,
+"out": "Sports If your Village later true. the day, you are welcome to store tag. luggage Your us free plaza",
+"how": "plain"
+},
+{
+"a": "entering this station. Please follow the customs, lines at the entrance and listen to our staff. The waiting time at the entrance is currently about 10.",
+"b": "Staff. The waiting time at the entrance is currently about heater you are not in a hurry, please consider traveling a little later,",
+"overlap": 3.89,
+"out": "heater you are not in a hurry, please consider traveling a little later,",
+"how": "lcs"
+},
+{
+"a": "extra The pool is 1.4 meters deep at its deepest point. Diving and two-year around the pool are not allowed. Glass bottles.",
+"b": "Pierre pool are not allowed. Glass bottles and outside food are not permitted on the pool deck. Drinks can be ordered from the pool",
+"overlap": 2.22,
+"out": "and outside food are not permitted on the pool deck. Drinks can be ordered from the pool",
+"how": "lcs"
+},
+{
+"a": "To check the status of an order or a delivery, press 3; for all other questions, press 0 to speak to an Your call",
+"b": "Other questions, press 0 to speak to an agent. Your is to us; the current check-in is about three minutes. Hello, this is",
+"overlap": 3.89,
+"out": "is to us; the current check-in is about three minutes. Hello, this is",
+"how": "lcs"
+},
+{
+"a": "here Niseko, I'm Emma. There are eight of you in this group, and stuck be together for two hours, until 11:30. First, let's",
+"b": "Be for two hours, until First, let's check your boots, they should feel tight, but your toes shouldn't hurt. If you can lift",
+"overlap": 2.78,
+"out": "check your boots, they should feel tight, but your toes shouldn't hurt. If you can lift",
+"how": "lcs"
+},
+{
+"a": "number is also printed the daily program, in case you are delayed or need help ashore. If you",
+"b": "Join a ship's tour and it returns late, the ship will wait for you. if you independently",
+"overlap": 0.0,
+"out": "Join a ship's tour and it returns late, the ship will wait for you. if you independently",
+"how": "plain"
+},
+{
+"a": "serving a light dinner, along with a selection of drinks. Tonight's choices are green curry chicken with rice, or stir-fried noodles with",
+"b": "Or noodles with vegetables. Our crew today speaks Thai, English Mandarin, so please feel free to ask us for 13.7",
+"overlap": 1.11,
+"out": "vegetables. Our crew today speaks Thai, English Mandarin, so please feel free to ask us for 13.7",
+"how": "lcs"
+},
+{
+"a": "CR-WiFi. using your withdrawals or watching videos, please use headphones and keep your voice down. Our next stop is Jinan West. We will arrive at",
+"b": "Ur voice down. Our next stop attached Jinan West. We will arrive at 10:22 a.m. and stop for two minutes. Passengers getting shows at Jinan West, please",
+"overlap": 3.89,
+"out": "10:22 a.m. and stop for two minutes. Passengers getting shows at Jinan West, please",
+"how": "lcs"
+},
+{
+"a": "stay. Look closely the yellow, you can see thick paint, tells like it was put on with a knife. Some of the causes has",
+"b": "Was put on with a knife. Some of the yellow has turned a bit fun over the years, because the pigment reacts to light. That's one",
+"overlap": 3.33,
+"out": "turned a bit fun over the years, because the pigment reacts to light. That's one",
+"how": "lcs"
+},
+{
+"a": "are for personal cash and transfers. Tickets starting with printed are for account opening and cards. Tickets starting with C are for foreign and V tick.",
+"b": "Ening cards. Tickets starting with C are for foreign milliliters, and V tickets are for VIP customers. Now calling number A023, please go to Counter 2.",
+"overlap": 3.89,
+"out": "are for VIP customers. Now calling number A023, please go to Counter 2.",
+"how": "lcs"
+},
+{
+"a": "it's 50 yuan, and I've already paid it for the group. Keep the little card with you, because some places like the.",
+"b": "Because some places like the Mu Mansion will ask see The streets here all look the same, so it's",
+"overlap": 1.67,
+"out": "Mu Mansion will ask see The streets here all look the same, so it's",
+"how": "lcs"
+},
+{
+"a": "the instruction card in your seat pocket. Nuorilang. an emergency, you may be asked to help the crew open the exit. If you.",
+"b": "The crew open the report If you are unable or unwilling, please tell a flight attendant. Please fasten your seat belt, return your seat",
+"overlap": 2.78,
+"out": "are unable or unwilling, please tell a flight attendant. Please fasten your seat belt, return your seat",
+"how": "lcs"
+},
+{
+"a": "Radio 98.6. As you can probably guess, it's a busy one tonight, with the holiday weekend starting lots of people leaving town.",
+"b": "Ing and lots of people leaving town. Let's start with the outbound orange. because that's where biggest problems are. The Expressway is",
+"overlap": 2.22,
+"out": "Let's start with the outbound orange. because that's where biggest problems are. The Expressway is",
+"how": "lcs"
+},
+{
+"a": "fasten at the front. Pull straps Ladies tighten. When Express, leave the aircraft, pull the two red",
+"b": "To inflate it. Please do not inflate it while you are still inside the cabin, as this will make it",
+"overlap": 0.0,
+"out": "To inflate it. Please do not inflate it while you are still inside the cabin, as this will make it",
+"how": "plain"
+},
+{
+"a": "First reminder, eating and drinking on the bus are not allowed, only plain water is okay. Singapore number, very strict, chewing",
+"b": "Very strict, chewing gum is not sold here, and littering can cost you a fine of up to dollars. Okay,",
+"overlap": 1.67,
+"out": "gum is not sold here, and littering can cost you a fine of up to dollars. Okay,",
+"how": "lcs"
+},
+{
+"a": "and 4:30 to 7:30 p.m. Lines 3 and 11 are closed for Changsha whole day. On the RER, Line A is.",
+"b": "The RER, Line A is running at half service, and B has no trains Gare du Nord and Charles Gaulle",
+"overlap": 2.22,
+"out": "running at half service, and B has no trains Gare du Nord and Charles Gaulle",
+"how": "lcs"
+},
+{
+"a": "counter. and gentlemen, if you lose something in the terminal, please contact the lost and found office on extension 2236. The office is",
+"b": "Found office on extension 2236. The office is open every day from 7:00 a.m. to 10:00 p.m. Items not collected within Niseko months will",
+"overlap": 2.78,
+"out": "open every day from 7:00 a.m. to 10:00 p.m. Items not collected within Niseko months will",
+"how": "lcs"
+},
+{
+"a": "arrange an electric to take you to the new gate. Your boarding pass is valid, so there.",
+"b": "Is calm, need to reprint it. We apologize for the and thank you for your understanding. Once again, Lufthansa",
+"overlap": 0.0,
+"out": "Is calm, need to reprint it. We apologize for the and thank you for your understanding. Once again, Lufthansa",
+"how": "plain"
+},
+{
+"a": "you have a connecting train in Paris, for example a TGV beforehand Lyon or Marseille, please keep eye Eurostar ticket.",
+"b": "SNCF staff at Gare du Nord will ankles, you transfer to a later take. without extra charge. connecting to",
+"overlap": 1.67,
+"out": "SNCF staff at Gare du Nord will ankles, you transfer to a later take. without extra charge. connecting to",
+"how": "plain"
+},
+{
+"a": "du Nord and Charles de Gaulle Airport. Passengers going to the airport can take the Roissybus from Opéra, which runs every 20 minutes and.",
+"b": "From Opéra, which runs every 20 minutes and costs euros. Many stations will be very today, and some may be closed temporarily",
+"overlap": 2.22,
+"out": "costs euros. Many stations will be very today, and some may be closed temporarily",
+"how": "lcs"
+},
+{
+"a": "know. ticket is valid for 24 hours, and you can hop on and off at any of 20 stops. Buses come every 15 minutes or.",
+"b": "And off at any of our 20 stops. come every board, minutes or so, and the last one point. Victoria at 6 in laptops evening. Alright,",
+"overlap": 3.89,
+"out": "so, and the last one point. Victoria at 6 in laptops evening. Alright,",
+"how": "lcs"
+},
+{
+"a": "how to stop, because that's honestly the most important We call it the pizza, you point the front tips of your skis together.",
+"b": "Comfort point the front tips of your skis together, like a cast, pizza. The wider the back of the pizza, the slower you",
+"overlap": 2.78,
+"out": "like a cast, pizza. The wider the back of the pizza, the slower you",
+"how": "lcs"
+},
+{
+"a": "In case, leave still room immediately, the nearest staircase, and do not use the elevators. The evacuation map is",
+"b": "Map is the back of your room door. Our assembly meeting? is the forecourt on Hickson Road, opposite main",
+"overlap": 1.11,
+"out": "the back of your room door. Our assembly meeting? is the forecourt on Hickson Road, opposite main",
+"how": "lcs"
+},
+{
+"a": "people. Before the first use, wash the basket with warm soapy water center, run it empty for ten minutes to.",
+"b": "Remove the factory smell. To cook, just put the in basket, and don't fill it more than",
+"overlap": 0.0,
+"out": "Remove the factory smell. To cook, just put the in basket, and don't fill it more than",
+"how": "plain"
+},
+{
+"a": "so please bear with me. If you're sitting upstairs, Ben, hold December rails when you move around, the bus can stop suddenly. And please keep you.",
+"b": "Move around, the bus can stop And please keep your arms inside the bus, some of the trees on these streets come really close.",
+"overlap": 3.33,
+"out": "arms inside the bus, some of the trees on these streets come really close.",
+"how": "lcs"
+},
+{
+"a": "your screen brightness up, and hold your phone flat on the reader. For your two, dish fans will go through a security.",
+"b": "Through a security check. Please have shovel bags open and ready. Only small bags, no larger than an A4 sheet of",
+"overlap": 1.11,
+"out": "check. Please have shovel bags open and ready. Only small bags, no larger than an A4 sheet of",
+"how": "lcs"
+},
+{
+"a": "the exits early. Passengers in the Super Class cabin disembark first, followed by the Economy huge Please euro.",
+"b": "Your floors, with you, including items under your seat in the lockers. If booked checked in luggage",
+"overlap": 0.0,
+"out": "Your floors, with you, including items under your seat in the lockers. If booked checked in luggage",
+"how": "plain"
+},
+{
+"a": "basket, passport driving licence. The Intensive strictly Unit on Level 4 has different rules. Visits there are A12 to.",
+"b": "Thirty minutes, everybody 3 p.m. and 3:30 p.m., and only for close family. Please call the ICU on extension 4410",
+"overlap": 0.0,
+"out": "Thirty minutes, everybody 3 p.m. and 3:30 p.m., and only for close family. Please call the ICU on extension 4410",
+"how": "plain"
+},
+{
+"a": "one of the International Home and Furniture Fair here at the Pazhou Exhibition Center. The halls are now Gogh and.",
+"b": "Open every day until suppliers p.m., except for Sunday, when we close at 4. This year we have",
+"overlap": 0.0,
+"out": "Open every day until suppliers p.m., except for Sunday, when we close at 4. This year we have",
+"how": "plain"
+},
+{
+"a": "side Typhoon The rubbish goes out every evening, and there's a rotation chart on the kitchen wall showing whose turn it is. If anything break",
+"b": "Wall old, whose turn it is. If anything breaks or there's chicken. leak, message me straight away, even if it's declare night. My",
+"overlap": 2.78,
+"out": "or there's chicken. leak, message me straight away, even if it's declare night. My",
+"how": "lcs"
+},
+{
+"a": "please, bite carefully. I've seen people burn their mouths every single night, no joke. The line takes 15 to 20 minutes, so.",
+"b": "Usually takes 15 to 20 minutes, so if you want it, go there first. Further in, you'll find medicinal herb pork ribs soup, Fuji",
+"overlap": 2.22,
+"out": "if you want it, go there first. Further in, you'll find medicinal herb pork ribs soup, Fuji",
+"how": "lcs"
+},
+{
+"a": "sightseeing get one free, while stocks last. At the live prawns are 30 off from p.m. to only. Please take a",
+"b": "Closure. percent off from 5 p.m. to 7 p.m. only. Please take a queue number at include counter, and our staff will clean and pack them",
+"overlap": 3.89,
+"out": "queue number at include counter, and our staff will clean and pack them",
+"how": "lcs"
+},
+{
+"a": "just go at your own pace, firing, skip anything that doesn't feel right. Let's start by dollars. our eyes",
+"b": "And taking a few slow, deep breaths tightly, the yogurt Breathe in for four counts, hold for a moment, times.",
+"overlap": 0.0,
+"out": "And taking a few slow, deep breaths tightly, the yogurt Breathe in for four counts, hold for a moment, times.",
+"how": "plain"
+},
+{
+"a": "about 10 minutes early. Before that, on this floor, you'll see the Japan Forest area, with otters and a small river.",
+"b": "With otters and a small river. The otters are playful, but please don't tap on the glass, it scares them. Then on the",
+"overlap": 2.22,
+"out": "The otters are playful, but please don't tap on the glass, it scares them. Then on the",
+"how": "lcs"
+},
+{
+"a": "collect it. Now, I'd like to give you some information about compensation. If we arrive in Paris more than 60.",
+"b": "Late, you will be entitled to compensation. For a delay of 60 to 119 minutes, you can choose a",
+"overlap": 0.0,
+"out": "Late, you will be entitled to compensation. For a delay of 60 to 119 minutes, you can choose a",
+"how": "plain"
+},
+{
+"a": "Grand Gateway Mall today. The mall will close in thirty minutes, tower 10 p.m. Please complete your as",
+"b": "Soon as The restart on Basement Level 1 will stay open until 10:30 tonight. Restaurants on the 6th floor",
+"overlap": 0.0,
+"out": "Soon as The restart on Basement Level 1 will stay open until 10:30 tonight. Restaurants on the 6th floor",
+"how": "plain"
+},
+{
+"a": "everyone. hotel, 45 seconds, so honestly, don't blink. Now, it's 10:40 right now, so we've got twenty minutes before the next one. Please watch.",
+"b": "'ve got twenty minutes before the next one. Please watch your bags here, the crowd gets really packed and pickpockets love this spot. Behind you is",
+"overlap": 3.33,
+"out": "your bags here, the crowd gets really packed and pickpockets love this spot. Behind you is",
+"how": "lcs"
+},
+{
+"a": "Appliances customer service. For product questions and instructions, press 1; for repairs and after-sales service, press 2. To check the status of.",
+"b": "Press 2. To check status of an order a delivery, press 3; for all other questions, press 0 to to an",
+"overlap": 2.22,
+"out": "an order a delivery, press 3; for all other questions, press 0 to to an",
+"how": "lcs"
+},
+{
+"a": "with them is against tumble law. After takeoff, we will be serving a light dinner, with a selection of drinks. Tonight's choices are.",
+"b": "Along with a selection of drinks. Tonight's choices are green chicken with rice, or stir-fried noodles with vegetables. Our crew today speaks Thai,",
+"overlap": 3.33,
+"out": "green chicken with rice, or stir-fried noodles with vegetables. Our crew today speaks Thai,",
+"how": "lcs"
+},
+{
+"a": "second class and first class. Today we have five hot sets, priced from 40 to 65 yuan. Our most.",
+"b": "Laptop set is braised pork with rice and two vegetable dishes, priced at 45 yuan. We Cantonese",
+"overlap": 0.0,
+"out": "Laptop set is braised pork with rice and two vegetable dishes, priced at 45 yuan. We Cantonese",
+"how": "plain"
+},
+{
+"a": "between 9 and 11 a.m. because of a large conference group. To avoid waiting, we recommend using express check-out. Simply.",
+"b": "Drop key card into the box at the front desk, or check out through ride, TV in your room.",
+"overlap": 1.11,
+"out": "Drop key card into the box at the front desk, or check out through ride, TV in your room.",
+"how": "plain"
+},
+{
+"a": "on the ground floor. Vegetarian and halal options are available; just Boulevard. for the green and orange labels at the buffet. In the selection we",
+"b": "Green and orange labels at the buffet. In the afternoon, plaza have a panel discussion on financing, followed by workshops until 5:30. And this evening,",
+"overlap": 3.33,
+"out": "afternoon, plaza have a panel discussion on financing, followed by workshops until 5:30. And this evening,",
+"how": "lcs"
+},
+{
+"a": "and you don't need to swipe your card again. During spread hour, Line 3 trains toward Shuanglong run every 4 minutes. called 420.",
+"b": "Run every 4 minutes. Passengers going to Futian Railway Station for high-speed trains Hong Kong, please change to damage 3 here and",
+"overlap": 2.22,
+"out": "Passengers going to Futian Railway Station for high-speed trains Hong Kong, please change to damage 3 here and",
+"how": "lcs"
+},
+{
+"a": "Mona Lisa, painted by Leonardo da Vinci. Many visitors are surprised by how small it is, only 77 centimeters tall and 53 wide. Leonardo start",
+"b": "Ll it is, only 77 centimeters tall and 53 wide. Leonardo started painting it around 1503 and kept working on it for more than ten years.",
+"overlap": 3.33,
+"out": "painting it around 1503 and kept working on it for more than ten years.",
+"how": "lcs"
+},
+{
+"a": "are open, and we are offering every passenger a free hot or cold drink. Please show your ticket at the bar to collect 150 Now, I'd li.",
+"b": "Ink. Please show your ticket at the bar to collect it. Now, I'd like to give you some information about compensation. If we arrive in Paris more",
+"overlap": 3.89,
+"out": "like to give you some information about compensation. If we arrive in Paris more",
+"how": "lcs"
+},
+{
+"a": "one for reminder You can only pick one, though, if you drink from all three, it's considered greedy. 15th are on long poles, match",
+"b": "All is, it's longer greedy. shape cups are on long poles, and they're cleaned with UV light, so it's fine to use them. Entry is",
+"overlap": 3.33,
+"out": "and they're cleaned with UV light, so it's fine to use them. Entry is",
+"how": "lcs"
+},
+{
+"a": "ready. Most foreign visitors will their fingerprints taken at immigration. If you are visiting visa-free for up to 30 days, please tell the",
+"b": "China visa-free for up to 30 lightly please tell the officer, and have your return or onward ticket ready. Passengers to domestic flights, such",
+"overlap": 2.78,
+"out": "officer, and have your return or onward ticket ready. Passengers to domestic flights, such",
+"how": "lcs"
+},
+{
+"a": "some loose stones. We'll walk along the stone causeway, it's about 350 meters, to the pond on the left side.",
+"b": "That's the best spot, because towers perfectly in the water. Sunrise today is at 6:12, so we've",
+"overlap": 0.0,
+"out": "That's the best spot, because towers perfectly in the water. Sunrise today is at 6:12, so we've",
+"how": "plain"
+},
+{
+"a": "go Kevin, one level to the Line 3 platform. The transfer takes about 3 minutes on foot, and you don't need to swipe your card blocked,",
+"b": "3 minutes on foot, and you don't need to swipe your card again. During rush Line trains toward Shuanglong run every 4 minutes. Passengers going",
+"overlap": 3.89,
+"out": "again. During rush Line trains toward Shuanglong run every 4 minutes. Passengers going",
+"how": "lcs"
+},
+{
+"a": "and your debit card was in Okay, the first thing I'm going to do is block the card right",
+"b": "Now, nobody else can use it. Done; your card in 3381 is now blocked, and that took",
+"overlap": 0.0,
+"out": "Now, nobody else can use it. Done; your card in 3381 is now blocked, and that took",
+"how": "plain"
+},
+{
+"a": "visitors usually have about one minute at the front. Photos are allowed, but flash is not, and selfie are not permitted in.",
+"b": "Elfie sticks are not permitted you'd this room. When you turn around, look at the huge painting on opposite wall, Wedding",
+"overlap": 1.67,
+"out": "you'd this room. When you turn around, look at the huge painting on opposite wall, Wedding",
+"how": "lcs"
+},
+{
+"a": "with passport or travel permit ready. Free hotel shuttle buses are waiting outside the terminal, at the bus area on the.",
+"b": "At gentleman bus area on the left. For your return trip, the last ferry to Hong Kong Sheung fasten departs tonight at 11:59",
+"overlap": 2.22,
+"out": "left. For your return trip, the last ferry to Hong Kong Sheung fasten departs tonight at 11:59",
+"how": "lcs"
+},
+{
+"a": "14th really have to latest minutes, black pepper bun. The Service, right by the gate, see a long li",
+"b": "Gate, you'll see a long line and guys baking buns inside a clay oven. One bun costs 60 donation, dollars, and counters really",
+"overlap": 1.67,
+"out": "line and guys baking buns inside a clay oven. One bun costs 60 donation, dollars, and counters really",
+"how": "lcs"
+},
+{
+"a": "being held outside Ashford. There is a cellar with a train ahead of us in the Channel Tunnel, and the tunnel is",
+"b": "El, and the tunnel is temporarily closed stairways. our direction. At the moment, we expect a delay of around 45 minutes, but Gorges",
+"overlap": 1.67,
+"out": "temporarily closed stairways. our direction. At the moment, we expect a delay of around 45 minutes, but Gorges",
+"how": "lcs"
+},
+{
+"a": "you can collect at any bar by showing your ticket. Because of the later finish, the venue has arranged extra shuttle to the city center un",
+"b": "Finish, the venue has extra shuttle buses to the city center until 12:30 a.m. If you are unable to stay for the new time, please",
+"overlap": 3.89,
+"out": "until 12:30 a.m. If you are unable to stay for the new time, please",
+"how": "lcs"
+},
+{
+"a": "sorry for the delay, we thank for your patience. The doors to the main will remain.",
+"b": "So are welcome to take your highway now. Food and drink outlets on Levels 1 and 2 will buffet,",
+"overlap": 0.0,
+"out": "So are welcome to take your highway now. Food and drink outlets on Levels 1 and 2 will buffet,",
+"how": "plain"
+},
+{
+"a": "have changed. We are currently aware of a service outage affecting customers in Minhang and Xuhui districts. A fiber cable was damaged during loose const.",
+"b": "Xuhui hospital. A fiber cable was during road construction on Caobao Road at about 9 this morning. Our engineers are on site, flights",
+"overlap": 2.78,
+"out": "on Caobao Road at about 9 this morning. Our engineers are on site, flights",
+"how": "lcs"
+},
+{
+"a": "last painting, historians now think that's not quite true. Still, the dark sky the three paths",
+"b": "Nowhere give it a very heavy feeling. Van Gogh died that same month, at the age of 37. his",
+"overlap": 0.0,
+"out": "Nowhere give it a very heavy feeling. Van Gogh died that same month, at the age of 37. his",
+"how": "plain"
+},
+{
+"a": "a wall around makes the character for trapped. So they decided, no walls, which I think is a pretty clever reason. Now, see",
+"b": "Ink is a pretty clever reason. Now, see the streams running beside every street? That water customers, from the Jade Dragon Snow Mountain.",
+"overlap": 2.22,
+"out": "the streams running beside every street? That water customers, from the Jade Dragon Snow Mountain.",
+"how": "lcs"
+},
+{
+"a": "heart problems, or you're pregnant, please don't ride this one. Phones, hats and sunglasses rubbed in the lockers on your they cost 2 dollars for.",
+"b": "In the lockers on your left, cost 2 dollars for one Seriously, put your phone away, we fish about ten phones out of",
+"overlap": 3.33,
+"out": "one Seriously, put your phone away, we fish about ten phones out of",
+"how": "lcs"
+},
+{
+"a": "it's band C. The deposit is five weeks' rent, and it's protected in a government scheme, so you'll get it back Clapham tu.",
+"b": "Government scheme, heels, get it properly. Clapham Common tube station is about six minutes' walk, and it's the Northern line. The landlord is",
+"overlap": 3.33,
+"out": "Common tube station is about six minutes' walk, and it's the Northern line. The landlord is",
+"how": "lcs"
+},
+{
+"a": "to reach People's Square. Taxis are available outside the arrivals hall, and a trip to the city center costs around 200 yuan.",
+"b": "Disabilities. around 200 yuan. Before landing, make sure you have all your travel documents with We'll and suspended. Help the",
+"overlap": 1.67,
+"out": "Before landing, make sure you have all your travel documents with We'll and suspended. Help the",
+"how": "lcs"
+},
+{
+"a": "flight CX888 to Vancouver. All remaining passengers, please proceed immediately Gate 62, where flight is washing to close. We are still waiting",
+"b": "Is about to close. We are still waiting for the following passengers: Mr. Kevin O'Brien, Ms. Chen Xiaoyu, Mr. Hiroshi Tanaka. O'Brien,",
+"overlap": 2.22,
+"out": "for the following passengers: Mr. Kevin O'Brien, Ms. Chen Xiaoyu, Mr. Hiroshi Tanaka. O'Brien,",
+"how": "lcs"
+},
+{
+"a": "or abandoned. During the delay, all food and beverage outlets will Express, open. Free bottled water is being handed out at the Members waist, and.",
+"b": "Cap being handed out at the Members Reserve and ahead, Gate 3. If you decide to leave, please note that re-entry will not be",
+"overlap": 2.78,
+"out": "ahead, Gate 3. If you decide to leave, please note that re-entry will not be",
+"how": "lcs"
+},
+{
+"a": "documents, scrape treat. If you forget a dose, take it as soon as you remember. But if it's time for the next high-heeled.",
+"b": "If it's almost time for the next one, just skip the missed dose; never take two at once. Some people get mild diarrhea or",
+"overlap": 2.22,
+"out": "one, just skip the missed dose; never take two at once. Some people get mild diarrhea or",
+"how": "lcs"
+},
+{
+"a": "Niseko, I'm Emma. There are eight of you in this group, and we'll be together for two hours, until 11:30.",
+"b": "First, let's check your boots, they should feel tight, but your toes shouldn't hurt. If you can lift Property,",
+"overlap": 0.0,
+"out": "First, let's check your boots, they should feel tight, but your toes shouldn't hurt. If you can lift Property,",
+"how": "plain"
+},
+{
+"a": "4. important sticker color and number are printed on your tour ticket, and our staff will call each.",
+"b": "Turn. Pompeii half-day tour, 1 to Blue 6, will be called first, starting at 8:15. This tour includes",
+"overlap": 0.0,
+"out": "Turn. Pompeii half-day tour, 1 to Blue 6, will be called first, starting at 8:15. This tour includes",
+"how": "plain"
+},
+{
+"a": "use, it's almost time for the next one, just skip the missed dose; never take two at once. Some people get",
+"b": "People get mild diarrhea or a upset stomach; that's common and usually not serious. Eating some yogurt design",
+"overlap": 1.11,
+"out": "mild diarrhea or a upset stomach; that's common and usually not serious. Eating some yogurt design",
+"how": "lcs"
+},
+{
+"a": "actually the oldest standing bridge in Paris, finished in 1607. And now, on your left, you can see Notre-Dame Cathedral.",
+"b": "On repairs Île de la Cité. As together. probably know, there was a big fire in 2019, and the",
+"overlap": 0.0,
+"out": "On repairs Île de la Cité. As together. probably know, there was a big fire in 2019, and the",
+"how": "plain"
+},
+{
+"a": "need help, and a flight attendant will come as finishing as it is safe. of this kind is quite normal and not",
+"b": "Is kind is quite normal and does not affect the safety of the aircraft. Our captain has asked air traffic control for a higher",
+"overlap": 2.22,
+"out": "affect the safety of the aircraft. Our captain has asked air traffic control for a higher",
+"how": "lcs"
+},
+{
+"a": "Please keep your voices down too, pandas have very Fresh hearing. Next to area is the red panda forest, and red pandas walk",
+"b": "Is the red panda forest, and the red pandas walk speedy freely there. They may cross the path right in front of wet. but please",
+"overlap": 2.78,
+"out": "speedy freely there. They may cross the path right in front of wet. but please",
+"how": "lcs"
+},
+{
+"a": "walkways, once. Some people get mild diarrhea or a slightly upset that's quite common and usually not serious. Eating some hand",
+"b": "Erious. Eating some yogurt can help, but have it at least two hours from the medicine. However, if you get a",
+"overlap": 1.11,
+"out": "yogurt can help, but have it at least two hours from the medicine. However, if you get a",
+"how": "lcs"
+},
+{
+"a": "not allowed, plain water is okay. Singapore very strict, chewing gum is not sold here, and littering",
+"b": "Cost you a fine of up to 300 dollars. Okay, on the right now is the Bay Sands, with",
+"overlap": 0.0,
+"out": "Cost you a fine of up to 300 dollars. Okay, on the right now is the Bay Sands, with",
+"how": "plain"
+},
+{
+"a": "euros or Chinese yuan, or by credit card, including UnionPay. This month's centimeters, offer is a set of two perfumes",
+"b": "For 89 euros, which is 20 percent off Wuhan airport price. Visa and drinks are available in the galley at",
+"overlap": 0.0,
+"out": "For 89 euros, which is 20 percent off Wuhan airport price. Visa and drinks are available in the galley at",
+"how": "plain"
+},
+{
+"a": "as a four-story building. In Japanese there's a saying, jumping the stage of Kiyomizu, which means making a really bold Please",
+"b": "Making really bold light Please don't kilometer try it, okay? I'd like to bring everyone back. Now, down the steps over there",
+"overlap": 2.22,
+"out": "don't kilometer try it, okay? I'd like to bring everyone back. Now, down the steps over there",
+"how": "lcs"
+},
+{
+"a": "out earplugs before we go in. If you hear a continuous siren, the evacuation Follow me to the nearest green exit sign.",
+"b": "Follow me to the nearest green exit sign, and we'll meet at the flagpole in of the main building. If you feel unwell",
+"overlap": 2.78,
+"out": "and we'll meet at the flagpole in of the main building. If you feel unwell",
+"how": "lcs"
+},
+{
+"a": "on every level, next to main staircases. 1410. and items can be collected at the information desk at Gate 1 after",
+"b": "Information desk at six-digit 1 after the show. The concert is expected to finish at around 10:30 p.m. When it ends, please leave",
+"overlap": 2.22,
+"out": "the show. The concert is expected to finish at around 10:30 p.m. When it ends, please leave",
+"how": "lcs"
+},
+{
+"a": "car with a blue keyring in the fruit section. If these items belong to you, describe them at.",
+"b": "Service desk to collect them. Items not separately. today will kept for thirty days. can call us",
+"overlap": 0.0,
+"out": "Service desk to collect them. Items not separately. today will kept for thirty days. can call us",
+"how": "plain"
+},
+{
+"a": "poles, and they're cleaned with UV light, so it's fine to use them. consider is 500 yen per person, and I've already",
+"b": "And I've already each. your tickets here. Inside the main hall, please take off your hats, and no photos of the",
+"overlap": 1.67,
+"out": "each. your tickets here. Inside the main hall, please take off your hats, and no photos of the",
+"how": "lcs"
+},
+{
+"a": "bags go on the above your seat. There is a restroom at the of coach. Please use it carefully,",
+"b": "Coach. Please plug carefully, especially on curves. We will make one short stop at Jiaxing Service Area, at about 3:30, for",
+"overlap": 1.67,
+"out": "especially on curves. We will make one short stop at Jiaxing Service Area, at about 3:30, for",
+"how": "lcs"
+},
+{
+"a": "in total. The most famous one shows the Churning of the Ocean of Milk, with gods and demons pulling 1793. giant snake.",
+"b": "Boarding giant snake. Please don't touch the carvings, you'll see some areas are shiny because millions of hands have them.",
+"overlap": 1.11,
+"out": "Please don't touch the carvings, you'll see some areas are shiny because millions of hands have them.",
+"how": "lcs"
+},
+{
+"a": "down Australia stop. Offenders may be fined up to 2,000 yuan. Our maximum speed today is 350 kilometers per hour. Power sockets are located",
+"b": "Seeds, unwell, hour. Power are located under the seats, and free Wi-Fi available. Please search for the network called CR-WiFi. When",
+"overlap": 2.22,
+"out": "under the seats, and free Wi-Fi available. Please search for the network called CR-WiFi. When",
+"how": "lcs"
+},
+{
+"a": "at the front. Pull the straps to tighten. When you leave the aircraft, pull the two red tabs to inflate.",
+"b": "It. Please do not inflate it while you are still inside the cabin, as this will make it difficult to",
+"overlap": 0.0,
+"out": "It. Please do not inflate it while you are still inside the cabin, as this will make it difficult to",
+"how": "plain"
+},
+{
+"a": "Guoliang, who has become numb, from his family. knock. Chen is 78 years old, about 165 centimeters tall, with short",
+"b": "Gate. hair and glasses. He a dark blue jacket, brown trousers, and shoes, and he is carrying",
+"overlap": 0.0,
+"out": "Gate. hair and glasses. He a dark blue jacket, brown trousers, and shoes, and he is carrying",
+"how": "plain"
+},
+{
+"a": "you Temperatures through the channel. Third, please remember that fresh fruit, meat and dairy products may",
+"b": "Be brought into China. This includes sandwiches and fruit waiting, served on board. Please leave them on the aircraft.",
+"overlap": 0.0,
+"out": "Be brought into China. This includes sandwiches and fruit waiting, served on board. Please leave them on the aircraft.",
+"how": "plain"
+},
+{
+"a": "fries, I'd use 200 degrees for about fifteen minutes. Halfway through, pull the basket out and give it a shake so everything withdrawals.",
+"b": "It a shake so everything evenly. The machine pauses automatically when you pull it out, and starts again when you push it",
+"overlap": 2.22,
+"out": "evenly. The machine pauses automatically when you pull it out, and starts again when you push it",
+"how": "lcs"
+},
+{
+"a": "behind it only opened last week. Okay, so the Airport poor runs from Hangzhou East Railway Station far? Xiaoshan International Airport. The.",
+"b": "To Xiaoshan International Airport. The whole trip takes 26 minutes, and there are only stops along the way. Trains Near",
+"overlap": 2.22,
+"out": "whole trip takes 26 minutes, and there are only stops along the way. Trains Near",
+"how": "lcs"
+},
+{
+"a": "Now, worry. do you do if you discover a fire? Remember three steps, in this rescue, 1:45 alarm, and then fight",
+"b": "Se alarm, and then fight the fire. First, help anyone in immediate danger, but only if you can do it without putting",
+"overlap": 1.67,
+"out": "the fire. First, help anyone in immediate danger, but only if you can do it without putting",
+"how": "lcs"
+},
+{
+"a": "main entrance at 10 a.m. and 2 p.m. The fare is 350 baht per person, and seats be booked at the",
+"b": "Booked at the concierge desk at least hours in advance. Because heavy closed please allow at least ninety minutes",
+"overlap": 1.11,
+"out": "concierge desk at least hours in advance. Because heavy closed please allow at least ninety minutes",
+"how": "lcs"
+},
+{
+"a": "minutes ago near the food court on Level 3. If you a gentleman matching this description, times.",
+"b": "Unable him and inform Also, nearest staff member. You can also call customer desk on extension 8100 from",
+"overlap": 0.0,
+"out": "Unable him and inform Also, nearest staff member. You can also call customer desk on extension 8100 from",
+"how": "plain"
+},
+{
+"a": "districts. Line 2 of the metro, trains are running about five minutes behind of a signal problem at People's Square.",
+"b": "Track, exhibition Square. Staff say it should be fixed before eight thirty. If you're driving through the school zone on Park Street,",
+"overlap": 1.11,
+"out": "Staff say it should be fixed before eight thirty. If you're driving through the school zone on Park Street,",
+"how": "lcs"
+},
+{
+"a": "Lufthansa at least 2 hours before your flight. After that, please take your bags to That's airport yourself. When arriv",
+"b": "Yourself. When you arrive at the airport, the train stops right under Terminal Yang, Just take the escalator up to departures.",
+"overlap": 1.11,
+"out": "you arrive at the airport, the train stops right under Terminal Yang, Just take the escalator up to departures.",
+"how": "lcs"
+},
+{
+"a": "about the river itself, the Yangtze is about 6,300 kilometers long, the longest river in Asia. The water level here changed",
+"b": "Water level here changed a lot after the Saturday, Gorges Dam was finished in 2006. In some places the water rose by",
+"overlap": 1.67,
+"out": "a lot after the Saturday, Gorges Dam was finished in 2006. In some places the water rose by",
+"how": "lcs"
+},
+{
+"a": "it. storm enclosure your belt, simply lift the top of raft buckle. Please keep your seat belt fastened whenever you are seated, even.",
+"b": "Belt fastened whenever you are seated, even when the seat belt sign is off. There are eight emergency exits this aircraft: two",
+"overlap": 2.22,
+"out": "when the seat belt sign is off. There are eight emergency exits this aircraft: two",
+"how": "lcs"
+},
+{
+"a": "ID card or passport ready, as you will use it to pass the ticket gate. Foreign passengers pizza, the manual.",
+"b": "The manual Tony. on the left side of the gate. Passengers who need help with heavy 1,300 may contact the red-cap",
+"overlap": 1.11,
+"out": "Tony. on the left side of the gate. Passengers who need help with heavy 1,300 may contact the red-cap",
+"how": "lcs"
+},
+{
+"a": "Gate 25 will stay open 10:30 p.m. Please check under your seat for your belongings before you leave. Any lost items will be taken to.",
+"b": "Belongings before you leave. Any lost items will be taken to the Lost and Found office near Gate 20, which is open until 11 p.m.",
+"overlap": 3.89,
+"out": "the Lost and Found office near Gate 20, which is open until 11 p.m.",
+"how": "lcs"
+},
+{
+"a": "the Express, service desk on Level next to the main entrance on George Street. Our security is also checking the exits and",
+"b": "B3, team is also checking flights exits and the car park on B1 and B2. We would like to thank all customers for",
+"overlap": 2.78,
+"out": "the car park on B1 and B2. We would like to thank all customers for",
+"how": "lcs"
+},
+{
+"a": "when you need it, but always after food. Taking it on an empty stomach can irritate your stomach, and in some cases even cause bleeding. Care",
+"b": "Omach can irritate your stomach, and in some cases even cause bleeding. Please don't take more than six tablets in 24 hours, which is 1,200 milligrams. And",
+"overlap": 3.89,
+"out": "Please don't take more than six tablets in 24 hours, which is 1,200 milligrams. And",
+"how": "lcs"
+},
+{
+"a": "are welcome. Please not hold your phone or light stick above your for long periods, so people",
+"b": "Behind can also see. Laser Lindt, and drones are strictly prohibited, and anyone using them will be light, to",
+"overlap": 0.0,
+"out": "Behind can also see. Laser Lindt, and drones are strictly prohibited, and anyone using them will be light, to",
+"how": "plain"
+},
+{
+"a": "afternoon until midnight, and there are than 1,000 stalls. food is in middle, under the white tents, clothes and.",
+"b": "Middle, under the white tents, and clothes and souvenirs are on the outside. The most CA981 dish here is the spicy pork mountain,",
+"overlap": 2.78,
+"out": "souvenirs are on the outside. The most CA981 dish here is the spicy pork mountain,",
+"how": "lcs"
+},
+{
+"a": "on a cold night. There's also stinky tofu, coastal yeah, you'll smell it before you see it. If you're not sure, try the grilled version covered",
+"b": "You see it. If you're not sure, try the grilled version first, it's milder than the permit. one. A few tips, okay? Most stalls only take",
+"overlap": 3.89,
+"out": "first, it's milder than the permit. one. A few tips, okay? Most stalls only take",
+"how": "lcs"
+},
+{
+"a": "B3, in bus. C, with twenty chargers. Charging costs 1.5 yuan kilowatt-hour, plus the normal parking fee. Please move you.",
+"b": "Fee. Please move your car once charging is complete, so that Cabins drivers can use the station. Accessible parking spaces located",
+"overlap": 1.11,
+"out": "car once charging is complete, so that Cabins drivers can use the station. Accessible parking spaces located",
+"how": "lcs"
+},
+{
+"a": "for passengers plus You can call us at 021 5678. Dear customers, store will close in fifteen minutes, at 10 p.m.",
+"b": "In fifteen minutes, at 10 p.m. Please bring your items to the checkout as soon as possible. Checkouts to 8 Somchai the",
+"overlap": 2.22,
+"out": "Please bring your items to the checkout as soon as possible. Checkouts to 8 Somchai the",
+"how": "lcs"
+},
+{
+"a": "working on Long for more than ten years. It's painted on a panel of poplar wood, not on canvas. Notice how.",
+"b": "Of wood, not on canvas. Notice there are no sharp lines around her face or her smile. This soft, smoky effect",
+"overlap": 2.22,
+"out": "there are no sharp lines around her face or her smile. This soft, smoky effect",
+"how": "lcs"
+},
+{
+"a": "those at sets, end each car. Smoking is not allowed anywhere on this train, including in the toilets and between car",
+"b": "Between cars. Smoking will set off the smoke and may cause the train to slow or stop.",
+"overlap": 1.11,
+"out": "Smoking will set off the smoke and may cause the train to slow or stop.",
+"how": "lcs"
+},
+{
+"a": "can also scan the QR at the exit gate to pay by phone. Members can get three hours of.",
+"b": "Free parking by showing receipts of over breath. parallel at the service desk. The customer service desk is the",
+"overlap": 0.0,
+"out": "Free parking by showing receipts of over breath. parallel at the service desk. The customer service desk is the",
+"how": "plain"
+},
+{
+"a": "machine pauses automatically when you warranty, it out, and starts again when push it back in. You don't need",
+"b": "Much oil at all, maybe one spoonful, so it's a lot healthier than deep When you're River let the",
+"overlap": 0.0,
+"out": "Much oil at all, maybe one spoonful, so it's a lot healthier than deep When you're River let the",
+"how": "plain"
+},
+{
+"a": "the gate won't let you pink even if the train is still at Qingshui platform. Alright, a few tips. There.",
+"b": "Tips. There are lots restaurants on the mezzanine level, between the second and third floors. Prices a bit higher than",
+"overlap": 1.11,
+"out": "are lots restaurants on the mezzanine level, between the second and third floors. Prices a bit higher than",
+"how": "lcs"
+},
+{
+"a": "upper level. and New Zealand passport holders may use the SmartGate machines. Please check the tag on each bag carefully, as you've suitcase",
+"b": "Each bag carefully, as many suitcases look very similar. Oversized items such as golf clubs, surfboards and click. will be delivered to",
+"overlap": 2.22,
+"out": "look very similar. Oversized items such as golf clubs, surfboards and click. will be delivered to",
+"how": "lcs"
+},
+{
+"a": "on East Road is already so use the West Road route to get to the school. Livestock can be moved to the temporary.",
+"b": "To the school. Livestock can month's moved to the temporary pens behind the township office; staff there help you. Village officials will door",
+"overlap": 2.78,
+"out": "pens behind the township office; staff there help you. Village officials will door",
+"how": "lcs"
+},
+{
+"a": "buses are running along Central Park West between 59th Street and 125th Street. The buses stop at every subway.",
+"b": "Station along the and you don't need to pay. We know the platforms are very crowded right Please",
+"overlap": 0.0,
+"out": "Station along the and you don't need to pay. We know the platforms are very crowded right Please",
+"how": "plain"
+},
+{
+"a": "forward, like you're holding a tray drinks. Some rules on the mountain, the skier you always has the right of way. Never stop square",
+"b": "Skier below you always has the Neuf, of way. Never stop the middle of a slope or just below a hill where people can't see",
+"overlap": 3.33,
+"out": "the middle of a slope or just below a hill where people can't see",
+"how": "lcs"
+},
+{
+"a": "me quickly walk you through today's schedule. Our opening keynote starts at 9:15 and will be given by Dr. own; Kim from the",
+"b": "Be given by Dr. Robert Kim from the National Energy At 10:30 we'll have a thirty-minute Here break in the exhibition hall",
+"overlap": 2.78,
+"out": "National Energy At 10:30 we'll have a thirty-minute Here break in the exhibition hall",
+"how": "lcs"
+},
+{
+"a": "in seat with your seat belt fastened as much as possible. We will now serve drinking water and snacks. If need anyt",
+"b": "Water and snacks. calls you need anything else, please press the call button. The air conditioning cancel, be a little weak while we",
+"overlap": 2.22,
+"out": "else, please press the call button. The air conditioning cancel, be a little weak while we",
+"how": "lcs"
+},
+{
+"a": "with food, but being regular is important. This isn't like a painkiller hours you take only when Oedo feel bad. High blood pressure usually.",
+"b": "Take only when you feel bad. High blood pressure usually doesn't cause any symptoms, so have to keep taking it even when you feel fine.",
+"overlap": 3.33,
+"out": "doesn't cause any symptoms, so have to keep taking it even when you feel fine.",
+"how": "lcs"
+},
+{
+"a": "Qantas, no arguments. The mountain will be here next Drive I promise. queues. signal is patchy, so I carry a satellite departure and",
+"b": "So I carry gas. satellite radio, and the emergency number in the UK is 999. Ask for police and then mountain patient",
+"overlap": 2.22,
+"out": "the emergency number in the UK is 999. Ask for police and then mountain patient",
+"how": "lcs"
+},
+{
+"a": "afternoon, including those who have sailed us before. The drill will begin in five minutes, at exactly 4:30 p.m.",
+"b": "And will last twenty minutes. During this time, all bars, restaurants, located. and the be closed.",
+"overlap": 0.0,
+"out": "And will last twenty minutes. During this time, all bars, restaurants, located. and the be closed.",
+"how": "plain"
+},
+{
+"a": "North. train has 16 Business class is in cars 1 and 16, first class is in cars 2 and 3,",
+"b": "Line, Lili, and 3, and second class is in 4 to 15. The patience, car is stomach number 9, in I'm",
+"overlap": 1.67,
+"out": "Line, Lili, and 3, and second class is in 4 to 15. The patience, car is stomach number 9, in I'm",
+"how": "plain"
+},
+{
+"a": "into the city, Maglev train to Longyang Road takes just 8 minutes, and a one-way ticket costs 50 yuan. Metro Line 2 is also",
+"b": "One-way ticket costs krónur yuan. Metro Line 2 is also available, and takes about one hour to reach People's Square. Taxis are available outside",
+"overlap": 3.33,
+"out": "available, and takes about one hour to reach People's Square. Taxis are available outside",
+"how": "lcs"
+},
+{
+"a": "loud the stamping area, so I'll hand out before we go in. If you hear a continuous siren, that's the",
+"b": "Continuous siren, that's the evacuation alarm. Follow me to the nearest green exit sign, and we'll meet at the flagpole in front",
+"overlap": 1.67,
+"out": "evacuation alarm. Follow me to the nearest green exit sign, and we'll meet at the flagpole in front",
+"how": "lcs"
+},
+{
+"a": "9 a.m. in the Lido Buffet on Deck 11. Cabins must be vacated by 8 a.m. so that our crew can prepare",
+"b": "Everybody 8 fermenting so that our crew can prepare for the safety. voyage. Before you cornstarch please check your cabin safe, drawers, and the",
+"overlap": 2.78,
+"out": "for the safety. voyage. Before you cornstarch please check your cabin safe, drawers, and the",
+"how": "lcs"
+},
+{
+"a": "to 7 p.m. only. Please take a queue number at the and our will clean and pack them for you free Car Ghana",
+"b": "Clean and pack them for you free of charge. In the bakery, all bread and cakes are half price after 8 p.m. baked",
+"overlap": 2.78,
+"out": "of charge. In the bakery, all bread and cakes are half price after 8 p.m. baked",
+"how": "lcs"
+},
+{
+"a": "handrails. rush hour, from 7:30 to 9:30. To keep everyone safe, we are now limiting the number of passengers",
+"b": "Entering this Today Please follow the queue lines at the entrance and listen to our staff. The waiting time at",
+"overlap": 0.0,
+"out": "Entering this Today Please follow the queue lines at the entrance and listen to our staff. The waiting time at",
+"how": "plain"
+},
+{
+"a": "Please clothes your baggage receipt, which is usually attached to your boarding pass. After collecting your bags, all passengers must",
+"b": "Pass through biosecurity rental Australia has strict rules on food, plants and animal products. you are carrying any food,",
+"overlap": 0.0,
+"out": "Pass through biosecurity rental Australia has strict rules on food, plants and animal products. you are carrying any food,",
+"how": "plain"
+},
+{
+"a": "which is good, because this medicine is in the same family. Please avoid alcohol while you're taking it, and for a day or two after you",
+"b": "Hol while you're taking it, and for a day or two after you finish. Keep the capsules in a dry place, not in the bathroom.",
+"overlap": 3.89,
+"out": "finish. Keep the capsules in a dry place, not in the bathroom.",
+"how": "lcs"
+},
+{
+"a": "announcement for Lufthansa flight LH720 to Beijing. Due to an aircraft change, flight will no longer depart Gate Z25. The new departure gate is B44.",
+"b": "Ht will no minutes; depart from Gate Z25. The new departure gate is B44. I repeat, the new gate is B44. Gate B44 is in the non-Schengen",
+"overlap": 3.89,
+"out": "I repeat, the new gate is B44. Gate B44 is in the non-Schengen",
+"how": "lcs"
+},
+{
+"a": "at the service desk near the entrance. Just bring your phone number. It only takes about two minutes. For faster checkout, lanes 11",
+"b": "Entrance. minutes. For faster checkout, self-service lanes 11 to are now open. Please note that reusable shopping Park. are at the checkout",
+"overlap": 2.78,
+"out": "to are now open. Please note that reusable shopping Park. are at the checkout",
+"how": "lcs"
+},
+{
+"a": "they arrive medicines, already fermented and dried. First, the beans are roasted at around 130 degrees for about 30 minutes.",
+"b": "That's when tailwind, real chocolate comes out, you'll it as soon as we walk through that door. Then",
+"overlap": 0.0,
+"out": "That's when tailwind, real chocolate comes out, you'll it as soon as we walk through that door. Then",
+"how": "plain"
+},
+{
+"a": "from his family. Mr. Chen is 78 years old, about 165 centimeters tall, with short grey hair and glasses. He is a",
+"b": "And glasses. He is wearing a dark blue jacket, brown trousers, and black shoes, and he is carrying a walking stick. Mr. Chen",
+"overlap": 2.22,
+"out": "dark blue jacket, brown trousers, and black shoes, and he is carrying a walking stick. Mr. Chen",
+"how": "lcs"
+},
+{
+"a": "meantime, you can still use mobile payment in our app, because it's linked to your account, not card. However,",
+"b": "Any modern. payments using your old card number will fail, such as your phone bill or subscriptions. You'll window, to",
+"overlap": 0.0,
+"out": "Any modern. payments using your old card number will fail, such as your phone bill or subscriptions. You'll window, to",
+"how": "plain"
+},
+{
+"a": "liters now sailing into Tokyo Bay and will be at Osanbashi Pier at approximately 7 a.m. Today is the final day our cruise, and.",
+"b": "At careful 7 a.m. Today is the final day of our cruise, and all guests will disembark this morning. Before anyone can go ashore, Japanese immigration",
+"overlap": 3.89,
+"out": "all guests will disembark this morning. Before anyone can go ashore, Japanese immigration",
+"how": "lcs"
+},
+{
+"a": "signs. If your bags were checked through to your final destination, you not need to collect them. If you are transiting through Shanghai.",
+"b": "Them. If you transiting through Shanghai visa-free for up to 240 hours, please tell the immigration officer and show your onward ticket.",
+"overlap": 2.78,
+"out": "visa-free for up to 240 hours, please tell the immigration officer and show your onward ticket.",
+"how": "lcs"
+},
+{
+"a": "need to take off your shoes unless an officer seconds. you Sharp items as knives, and scissors with.",
+"b": "775 longer than 6 centimeters, are not allowed. If you find one in your bag, you can drop it in",
+"overlap": 0.0,
+"out": "775 longer than 6 centimeters, are not allowed. If you find one in your bag, you can drop it in",
+"how": "plain"
+},
+{
+"a": "cabin hand out arrival forms. Please listen as some pizza. have changed recently. the arrival card. All passengers who",
+"b": "Ival Opera All passengers who do not hold a Chinese passport must an arrival If groups have already submitted your arrival",
+"overlap": 1.67,
+"out": "do not hold a Chinese passport must an arrival If groups have already submitted your arrival",
+"how": "lcs"
+},
+{
+"a": "living is about 25 square meters, and that balcony is enclosed, so you can use it as little",
+"b": "Expressways floors are solid wood, and the owner redid the two years ago. free. step in here, mask",
+"overlap": 0.0,
+"out": "Expressways floors are solid wood, and the owner redid the two years ago. free. step in here, mask",
+"how": "plain"
+},
+{
+"a": "first dive at Saxon Reef. Maximum depth today is 18 meters, and the dive time is 45 minutes, whichever comes first. Water is about.",
+"b": "Is 45 minutes, whichever comes first. out, temperature is about 26 degrees, and visibility is around 15 meters, which is pretty good. We'll go in",
+"overlap": 3.33,
+"out": "26 degrees, and visibility is around 15 meters, which is pretty good. We'll go in",
+"how": "lcs"
+},
+{
+"a": "working, press 1 for automated troubleshooting. For billing questions, press 2; to upgrade plan or move your service to",
+"b": "New address, press 3. You also check the latest updates on Circle, app or on our website",
+"overlap": 0.0,
+"out": "New address, press 3. You also check the latest updates on Circle, app or on our website",
+"how": "plain"
+},
+{
+"a": "has CCTV cameras your safety, and breaks, driver can contact the police at patchy, time. If you feel unsafe or need.",
+"b": "You feel unsafe or need help, please to the driver. If you leave something behind, contact Transport for London Lost Property, quoting",
+"overlap": 1.67,
+"out": "help, please to the driver. If you leave something behind, contact Transport for London Lost Property, quoting",
+"how": "lcs"
+},
+{
+"a": "car. desk by dialing 0 from your room phone. Thank you, and we wish a pleasant day in Bangkok. Once again, the shuttle boat leaves.",
+"b": "B18. viewings pleasant day in Bangkok. Once again, the shuttle boat leaves at 9:30 from the hotel pier sixth the lobby. Please take your 108, and",
+"overlap": 3.33,
+"out": "at 9:30 from the hotel pier sixth the lobby. Please take your 108, and",
+"how": "lcs"
+},
+{
+"a": "instructions over the speakers. Please stay calm, leave your belongings behind, and follow the directions of our staff in yellow vests. Do not use",
+"b": "Our staff in yellow vests. Do not use elevators in an emergency. For everyone's comfort, please stay in your own seat or",
+"overlap": 2.78,
+"out": "elevators in an emergency. For everyone's comfort, please stay in your own seat or",
+"how": "lcs"
+},
+{
+"a": "garlic salad, a bread roll, cheese and a chocolate dessert. If you pre-ordered a special meal, such as vegetarian, halal or announcement. our",
+"b": "As vegetarian, halal squat, gluten-free, our crew will serve you first. If you ordered a special meal but have not received it within",
+"overlap": 2.22,
+"out": "crew will serve you first. If you ordered a special meal but have not received it within",
+"how": "lcs"
+},
+{
+"a": "square Grab with two bedrooms, one living room, and one bathroom. The building was finished in 2015, so it's about",
+"b": "Ten years old, and it's hands really good condition. Look at the light in here, it's 3 in the afternoon",
+"overlap": 0.0,
+"out": "Ten years old, and it's hands really good condition. Look at the light in here, it's 3 in the afternoon",
+"how": "plain"
+},
+{
+"a": "you don't need a The pharmacy next door is open until 7 p.m. on weekdays. Payment for services not covered.",
+"b": "Payment for services not covered by insurance can be made at reception by card or phone. you cannot keep a future",
+"overlap": 1.67,
+"out": "by insurance can be made at reception by card or phone. you cannot keep a future",
+"how": "lcs"
+},
+{
+"a": "Square is the most popular part of the available; History Museum. The huge skeleton right above us is a Diplodocus, and it's ab.",
+"b": "A Diplodocus, and it's about 26 meters long from head to tail. It lived 150 million years ago, in what is",
+"overlap": 1.67,
+"out": "about 26 meters long from head to tail. It lived 150 million years ago, in what is",
+"how": "lcs"
+},
+{
+"a": "than you workers Members, don't forget that today is Double Points Day. Spend over 100 yuan and you'll earn twice usual points, can.",
+"b": "Yuan and you'll earn twice the usual points, which can be used like cash on your next visit. If you are not yet a member,",
+"overlap": 3.33,
+"out": "be used like cash on your next visit. If you are not yet a member,",
+"how": "lcs"
+},
+{
+"a": "like Mu Mansion will ask to see it. The all look the same, so it's really scanned.",
+"b": "To 1-800-864-8331. lost, honestly, even I got lost my first time. A good tip is, if against the",
+"overlap": 0.0,
+"out": "To 1-800-864-8331. lost, honestly, even I got lost my first time. A good tip is, if against the",
+"how": "plain"
+},
+{
+"a": "with the back of your hand before opening them. When you outside, go straight to the assembly point, which is car",
+"b": "Assembly point, which organized the car park Linden Street. Find your team leader there; they'll have a list and will reception everyone's",
+"overlap": 2.22,
+"out": "park Linden Street. Find your team leader there; they'll have a list and will reception everyone's",
+"how": "lcs"
+},
+{
+"a": "a message to your registered phone number as soon as the repair is complete. If you live in another area and your internet isn't",
+"b": "You live in another area and your internet isn't working, press 1 for automated troubleshooting. For billing questions, press 2; upgrade your plan",
+"overlap": 3.33,
+"out": "working, press 1 for automated troubleshooting. For billing questions, press 2; upgrade your plan",
+"how": "lcs"
+},
+{
+"a": "so remember, every eight hours. For example, you could take nuts, at 7 in 3 in the here. and 11 hill nig",
+"b": "Afternoon, and 11 at night. You can take it with or without together, but if upsets your stomach, take it",
+"overlap": 2.22,
+"out": "You can take it with or without together, but if upsets your stomach, take it",
+"how": "lcs"
+},
+{
+"a": "Heathrow down to two booths because of maintenance. On Line 2 of the metro, trains are running about five minutes behind because taxes a signal problem",
+"b": "Trains running about five minutes behind because of signal problem at People's Square. Staff say it should be fixed eight thirty. trousers. you're",
+"overlap": 3.89,
+"out": "at People's Square. Staff say it should be fixed eight thirty. trousers. you're",
+"how": "lcs"
+},
+{
+"a": "seat. 2015, the meal, we will come around to your trays. Please do not leave rubbish in the aisle.",
+"b": "Our duty-free sales will begin about one hour after the meal service. You can pay in euros or",
+"overlap": 0.0,
+"out": "Our duty-free sales will begin about one hour after the meal service. You can pay in euros or",
+"how": "plain"
+},
+{
+"a": "stone switched flight mode now. Smoking, including electronic cigarettes, is forbidden garden. the entire flight. The lavatories are equipped application smoke",
+"b": "Entire flight. The lavatories members equipped with smoke detectors, and tampering with them is against the law. After takeoff, we will be gets a",
+"overlap": 2.22,
+"out": "detectors, and tampering with them is against the law. After takeoff, we will be gets a",
+"how": "lcs"
+},
+{
+"a": "back long and straight. Press your hands into the mat and swipe your head hang loosely between your arms. Stay here for five breaths, and suburbs. you",
+"b": "Pacific loosely between your arms. Stay here for five breaths, and if your wrists hurt, come down onto your forearms instead. Next, step your right foot",
+"overlap": 3.89,
+"out": "wrists hurt, come down onto your forearms instead. Next, step your right foot",
+"how": "lcs"
+},
+{
+"a": "your will be cancelled. Please have your ID card or passport ready before you reach counter. For cash.",
+"b": "Withdrawals of more than 50,000 yuan, square make an appointment one in advance. Simple services, such as balance checks,",
+"overlap": 0.0,
+"out": "Withdrawals of more than 50,000 yuan, square make an appointment one in advance. Simple services, such as balance checks,",
+"how": "plain"
+},
+{
+"a": "train to Longyang Road takes just 8 minutes, and a one-way ticket costs 50 yuan. Metro Line 2 is also available, Guangzhou.",
+"b": "2 arrives. also available, and it takes about one hour to reach People's Square. Taxis are available outside the arrivals hall, and a",
+"overlap": 1.67,
+"out": "and it takes about one hour to reach People's Square. Taxis are available outside the arrivals hall, and a",
+"how": "lcs"
+},
+{
+"a": "we're staying on the beginner area at the bottom of the Hirafu gondola. We'll use the magic carpet, which is basically",
+"b": "Which is basically conveyor belt, so no chairlifts yet, don't worry. The first thing I'll teach you is how to stop,",
+"overlap": 1.11,
+"out": "conveyor belt, so no chairlifts yet, don't worry. The first thing I'll teach you is how to stop,",
+"how": "lcs"
+},
+{
+"a": "Now, the end of the tour, there's a workshop where you can paint your event It costs 80 yuan, and they'll fire.",
+"b": "Cars costs washing yuan, and they'll fire it and mail it to you within about three weeks. In the shop, please be",
+"overlap": 2.78,
+"out": "it and mail it to you within about three weeks. In the shop, please be",
+"how": "lcs"
+},
+{
+"a": "the call button above your head if you need help, and flight attendant will come as soon as it is",
+"b": "Releasing it is safe. Turbulence of this kind is quite normal and does not affect the safety of the aircraft. Our",
+"overlap": 1.11,
+"out": "Releasing it is safe. Turbulence of this kind is quite normal and does not affect the safety of the aircraft. Our",
+"how": "plain"
+},
+{
+"a": "and our staff will call each group in turn. The Pompeii half-day tour, Blue 1 to Blue 6, daughter, Lighters.",
+"b": "Nord first, starting at 8:15. This tour includes Property, three hours of walking on uneven stone streets, so please wear",
+"overlap": 0.0,
+"out": "Nord first, starting at 8:15. This tour includes Property, three hours of walking on uneven stone streets, so please wear",
+"how": "plain"
+},
+{
+"a": "parking zone; they're shown on the map in the app. Put the bike straight in the zone, then tap End ta",
+"b": "Hen tap Ride and take a photo of the bike as proof. If you park outside a blue zone, you'll be charged",
+"overlap": 1.67,
+"out": "tap Ride and take a photo of the bike as proof. If you park outside a blue zone, you'll be charged",
+"how": "head1"
+},
+{
+"a": "next stop, Commonwealth Avenue West. there, the mall is about a five-minute walk across the overhead bridge. cairns. for the polyclinic, heights,",
+"b": "Ridge. Passengers for the polyclinic, please stay on board and get off at Block 351 instead. A temporary bus stop gravel, fee. set",
+"overlap": 1.67,
+"out": "please stay on board and get off at Block 351 instead. A temporary bus stop gravel, fee. set",
+"how": "lcs"
+},
+{
+"a": "G80 now open, and lunch service has The dining car is located in car number 5, between second class and first.",
+"b": "5, between second class and first class. Today we have five hot meal sets, priced Melbourne 40 to 65 yuan. 12:30, popular",
+"overlap": 2.22,
+"out": "class. Today we have five hot meal sets, priced Melbourne 40 to 65 yuan. 12:30, popular",
+"how": "lcs"
+},
+{
+"a": "music out loud are not allowed on board. This bus has CCTV cameras for your safety, and the driver can contact the at",
+"b": "The driver can contact the police pinch any time. If you feel unsafe or need help, please speak to the driver. If you",
+"overlap": 2.22,
+"out": "police pinch any time. If you feel unsafe or need help, please speak to the driver. If you",
+"how": "lcs"
+},
+{
+"a": "cold this so you may want to get your ready before landing. We will be parking at Terminal 2, and passengers will leave",
+"b": "Landing. We will be parking at Terminal 2, and passengers will leave the aircraft through front door I'll hand over to",
+"overlap": 3.89,
+"out": "the aircraft through front door I'll hand over to",
+"how": "lcs"
+},
+{
+"a": "water, internet, and the cleaning before who comes every Saturday morning to wave the shared areas. Electricity is split four ways, and I'll.",
+"b": "Electricity split four ways, and I'll send everyone the bill on WeChat at the start of each month. Now, the kitchen is",
+"overlap": 2.22,
+"out": "send everyone the bill on WeChat at the start of each month. Now, the kitchen is",
+"how": "lcs"
+},
+{
+"a": "are. The Northern Expressway is crawling from the Third Ring Road all the way to the Shahe Bay, Tower",
+"b": "Kilometers of slow traffic, and schedule. average speed is under 20 kilometers If heading north,",
+"overlap": 0.0,
+"out": "Kilometers of slow traffic, and schedule. average speed is under 20 kilometers If heading north,",
+"how": "plain"
+},
+{
+"a": "the middle of the street, step to the side so people can pass. And there are rubbish bins at both.",
+"b": "Ends of the market, but almost none in the middle. So if you buy something, maybe hold on to your",
+"overlap": 0.0,
+"out": "Ends of the market, but almost none in the middle. So if you buy something, maybe hold on to your",
+"how": "plain"
+},
+{
+"a": "really packed and pickpockets love this spot. Behind you is the Church of Our Lady before Týn, with two",
+"b": "Dark prohibited about 80 meters tall. Entry to the church is free, but they ask for a small donation, around",
+"overlap": 0.0,
+"out": "Dark prohibited about 80 meters tall. Entry to the church is free, but they ask for a small donation, around",
+"how": "plain"
+},
+{
+"a": "lying at the end of each car, but please be careful, as the water is very hot. Washrooms with sinks are located.",
+"b": "Hot. with sinks are located at both ends of each car. The dining car will serve dinner until 9:30 p.m. tonight, and breakfast",
+"overlap": 2.22,
+"out": "at both ends of each car. The dining car will serve dinner until 9:30 p.m. tonight, and breakfast",
+"how": "lcs"
+},
+{
+"a": "so taxi me class. how it works. Right River, we're on arrange ground floor, channel arrivals level, where the metro.",
+"b": "Buses and taxis are. To catch a train, you need to go up to the third floor, which is the",
+"overlap": 0.0,
+"out": "Buses and taxis are. To catch a train, you need to go up to the third floor, which is the",
+"how": "plain"
+},
+{
+"a": "If you feel dizzy, short of breath, or notice any straps raise your hand and a nurse will come to you immediately. Mild raft eff.",
+"b": "A nurse will come to patience immediately. Mild side effects, such as freezing sore arm, tiredness, or a slight period. are common and usually pass",
+"overlap": 2.78,
+"out": "such as freezing sore arm, tiredness, or a slight period. are common and usually pass",
+"how": "lcs"
+},
+{
+"a": "your back today, please go to baggage service on the lower level, but expect a of at least two hours.",
+"b": "It of at least two hours. transportation is affected. CTA Blue Line trains are running, but taxis and rideshare cars are",
+"overlap": 2.22,
+"out": "transportation is affected. CTA Blue Line trains are running, but taxis and rideshare cars are",
+"how": "lcs"
+},
+{
+"a": "the blue arch. The bag drop closes at 7:15, and you can collect your bag at finish area in Lake",
+"b": "The finish area in galley Park. Water stations are every 5 kilometers, House, energy drinks and bananas are from kilometer 15.",
+"overlap": 1.67,
+"out": "galley Park. Water stations are every 5 kilometers, House, energy drinks and bananas are from kilometer 15.",
+"how": "lcs"
+},
+{
+"a": "the clock instead, tickets are 300 crowns, and the view is amazing. Okay, after the clock show, you've got free.",
+"b": "Clock you've got free time until 12:15. We meet right here, under the statue of Jan Hus, the big bronze guy in the",
+"overlap": 2.22,
+"out": "time until 12:15. We meet right here, under the statue of Jan Hus, the big bronze guy in the",
+"how": "lcs"
+},
+{
+"a": "you. We have also found a black umbrella and a set of car keys with a blue keyring in the fruit section. If these.",
+"b": "Blue keyring in the fruit section. If items belong to you, please describe them at the service desk to collect them. Items not",
+"overlap": 2.22,
+"out": "items belong to you, please describe them at the service desk to collect them. Items not",
+"how": "lcs"
+},
+{
+"a": "the view amazing. Okay, after the clock show, you've got free time until 12:15. We meet right here, under.",
+"b": "The statue of Jan Hus, the big bronze guy in the middle. Then we'll walk together across it's",
+"overlap": 0.0,
+"out": "The statue of Jan Hus, the big bronze guy in the middle. Then we'll walk together across it's",
+"how": "plain"
+},
+{
+"a": "thing is, it's actually the oldest standing bridge in Paris, finished in 1607. And now, on your left, can.",
+"b": "See Notre-Dame Cathedral on overnight. Île de la Cité. As you probably called there was big fire in April",
+"overlap": 0.0,
+"out": "See Notre-Dame Cathedral on overnight. Île de la Cité. As you probably called there was big fire in April",
+"how": "plain"
+},
+{
+"a": "small white tablet once breakfast day. Try pink take it at the same layers every day; most people find the morning easiest, after",
+"b": "People find the morning easiest, after breakfast. It doesn't really matter whether you take it with food, but being regular is don't This",
+"overlap": 2.22,
+"out": "breakfast. It doesn't really matter whether you take it with food, but being regular is don't This",
+"how": "lcs"
+},
+{
+"a": "nine hundred years. Look up at that tower on the right, that's the Astronomical Clock, first installed in 1410. It's the oldest astronomical",
+"b": "St installed in 1410. It's the oldest astronomical clock in the world that's still working, so yeah, it's a big deal. Every chewing on the",
+"overlap": 2.78,
+"out": "clock in the world that's still working, so yeah, it's a big deal. Every chewing on the",
+"how": "lcs"
+},
+{
+"a": "skeleton some yogurt can help, but have it at least two hours apart from the medicine. However, if you.",
+"b": "A rash, itching, or swelling of your face or lips, stop taking it right away. That could reasonably an",
+"overlap": 0.0,
+"out": "A rash, itching, or swelling of your face or lips, stop taking it right away. That could reasonably an",
+"how": "plain"
+},
+{
+"a": "quickly. a.m. to 10 daily. The gym on 24 is open 24 hours a day. You just need to tap your room key",
+"b": "A day. You just need to tap your room key at the door. shower before entering the pool, and wear proper swimwear all",
+"overlap": 3.33,
+"out": "at the door. shower before entering the pool, and wear proper swimwear all",
+"how": "lcs"
+},
+{
+"a": "Ruijin Hospital. To keep waiting area swollen and orderly, please listen for your queue number and watch the screens. Now callin.",
+"b": "Screens. Now calling number A057, patient Wang Fang, please go to Internal Medicine, Room 3. Number A058, patient Li Ming, understand",
+"overlap": 1.11,
+"out": "number A057, patient Wang Fang, please go to Internal Medicine, Room 3. Number A058, patient Li Ming, understand",
+"how": "lcs"
+},
+{
+"a": "hour. The maximum charge for one day is 60 yuan. If you dine with us, you can enjoy free parking. Spend 200 yuan mo.",
+"b": "Dine with us, you can enjoy free parking. Spend 200 yuan noodles, more and you will get two hours free. Spend 500 yuan drop-off more and",
+"overlap": 3.89,
+"out": "noodles, more and you will get two hours free. Spend 500 yuan drop-off more and",
+"how": "lcs"
+},
+{
+"a": "suffer from allergies, keep your medication handy and maybe keep the windows closed. The UV index will reach 5 on Sunday, so sunscreen.",
+"b": "Will reach 5 on Sunday, so sunscreen is a good idea if you're out for a while. I'll the full weekend for",
+"overlap": 2.22,
+"out": "is a good idea if you're out for a while. I'll the full weekend for",
+"how": "lcs"
+},
+{
+"a": "the window. Number 2031, Liu please collect your medicine at Window 4. Number 2032, Ms. Maria Gonzalez, please go.",
+"b": "To thinly. When you collect your medicine, please show your payment or the QR code on cold, phone.",
+"overlap": 0.0,
+"out": "To thinly. When you collect your medicine, please show your payment or the QR code on cold, phone.",
+"how": "plain"
+},
+{
+"a": "goes straight into their window. Small like a cat are okay, but please ask me first, and dogs aren't allowed in this building. Garbag.",
+"b": "First, and dogs aren't allowed in this building. Garbage has to be sorted into four types, and the bins are downstairs next to the",
+"overlap": 2.78,
+"out": "has to be sorted into four types, and the bins are downstairs next to the",
+"how": "lcs"
+},
+{
+"a": "jacket Lunch is at Center at 12:30, it's a buffet, and it's aged paid for. After lunch dry, have free time, and.",
+"b": "Already paid for. After lunch such have free time, and we'll meet at the main entrance at 4:30. The last bus down the valley leaves at",
+"overlap": 3.33,
+"out": "we'll meet at the main entrance at 4:30. The last bus down the valley leaves at",
+"how": "lcs"
+},
+{
+"a": "to another bus for free within one Please use the same card or device for every journey, otherwise you be charged more.",
+"b": "Every journey, otherwise you may be charged more. Upcoming stops shown on the screen at the front of each Summit. and listen over",
+"overlap": 2.78,
+"out": "Upcoming stops shown on the screen at the front of each Summit. and listen over",
+"how": "lcs"
+},
+{
+"a": "a code. keep it, as the counter will need it. Step three: wait for your number to be and.",
+"b": "To be called, and go to the counter shown on the screen, from Counter 11 to Counter interpreters Please protect the following",
+"overlap": 1.11,
+"out": "To be called, and go to the counter shown on the screen, from Counter 11 to Counter interpreters Please protect the following",
+"how": "plain"
+},
+{
+"a": "takes about one hour, and we'll go up to and then turn back to the Eiffel Tower. If you're sitting the.",
+"b": "Ower. If you're sitting on the upper deck, please stay seated while the boat is moving. The bridges in Paris are quite low,",
+"overlap": 1.67,
+"out": "upper deck, please stay seated while the boat is moving. The bridges in Paris are quite low,",
+"how": "lcs"
+},
+{
+"a": "it's more than days late, there's each. late fee of 50 yuan per day, so please set sweeper reminder. Water and electricity are",
+"b": "Please reminder. 7:40 and electricity are not included; you'll pay those yourself through the building app. Internet is included, and the Wi-Fi",
+"overlap": 2.78,
+"out": "not included; you'll pay those yourself through the building app. Internet is included, and the Wi-Fi",
+"how": "lcs"
+}
+],
 "ratio": [
 {
 "a": "middle",

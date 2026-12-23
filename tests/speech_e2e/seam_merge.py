@@ -122,3 +122,19 @@ def join(a, b, overlap_seconds, mid_sentence=True, words_per_second=3.6):
         ta = [t for t in ta if t]
     out, info = merge(ta, tb, ov_words=max(2.0, overlap_seconds * words_per_second), overlap=overlap_seconds > 0)
     return out, info["how"]
+
+
+TAIL_WORDS = 30
+
+
+def trim_head(a, b, overlap_seconds, words_per_second=3.6):
+    """SeamMerge.trimHead：前一段不再改，只把后一段开头和它重复的词去掉。返回 (去重后的后一段, how)"""
+    ta, tb = a.split()[-TAIL_WORDS:], b.split()
+    if not ta or not tb or overlap_seconds <= 0:
+        return b, "plain"
+    _, info = merge(ta, tb, ov_words=max(2.0, overlap_seconds * words_per_second), overlap=True)
+    how = info["how"]
+    keep = info["pairs"][-1][1] + 1 if how == "lcs" else (1 if how in ("head1", "frag", "dup1") else 0)
+    if keep <= 0 or keep >= len(tb):
+        return b, "plain"
+    return " ".join(tb[keep:]), how

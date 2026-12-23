@@ -29,6 +29,29 @@ class SeamMergeMirrorTest {
     }
 
     @Test
+    fun trimHeadMatchesPython() {
+        val arr = root.getJSONArray("trim")
+        val bad = mutableListOf<String>()
+        for (i in 0 until arr.length()) {
+            val c = arr.getJSONObject(i)
+            val (got, how) = SeamMerge.trimHead(c.getString("a"), c.getString("b"), c.getDouble("overlap").toFloat())
+            if (got != c.getString("out") || how != c.getString("how")) bad += "$c\n  实际 $how: $got"
+        }
+        assertTrue("和 seam_merge.py 不一致（${bad.size}/${arr.length()} 处）：\n" + bad.take(10).joinToString("\n"), bad.isEmpty())
+    }
+
+    @Test
+    fun trimHeadLeavesTheShownTextAloneAndDropsOnlyTheRepeat() {
+        val (rest, how) = SeamMerge.trimHead("the algorithm isn't a neutral judge of.", "A neutral judge of what people want to watch", 2f)
+        assertEquals("what people want to watch", rest)
+        assertEquals("lcs", how)
+        // 对不上：原样
+        assertEquals("Money comes from the platform" to "plain", SeamMerge.trimHead("so that was the first thing", "Money comes from the platform", 2f))
+        // 后一段整段都是重复的：不让它变成空的
+        assertEquals("a neutral judge" to "plain", SeamMerge.trimHead("it is a neutral judge", "a neutral judge", 2f))
+    }
+
+    @Test
     fun ratioMatchesPython() {
         val arr = root.getJSONArray("ratio")
         for (i in 0 until arr.length()) {

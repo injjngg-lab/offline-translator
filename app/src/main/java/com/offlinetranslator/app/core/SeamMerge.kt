@@ -12,7 +12,8 @@ package com.offlinetranslator.app.core
  */
 object SeamMerge {
     /** 合并结果。[how]：lcs 对上了；head1 后一段第一个词是半截；frag 半截词相接；dup1 单词重复；plain 没对上、原样相接（没核实的接缝，上层不要并成一句） */
-    data class Result(val words: List<String>, val how: String, val dropA: Int = 0, val dropB: Int = 0) {
+    /** [keepB]：后一段从第几个词起是前一段没有的（[trimHead] 用它只去掉后一段开头重复的词、不动前一段） */
+    data class Result(val words: List<String>, val how: String, val dropA: Int = 0, val dropB: Int = 0, val keepB: Int = 0) {
         val verified get() = how != "plain"
     }
 
@@ -168,7 +169,7 @@ object SeamMerge {
                 }
             }
             for (j in pairs.last().jb + 1 until b.size) out.add(b[j])
-            return Result(out, "lcs", dropA = a.size - 1 - pairs.last().ia, dropB = pairs[0].jb)
+            return Result(out, "lcs", dropA = a.size - 1 - pairs.last().ia, dropB = pairs[0].jb, keepB = pairs.last().jb + 1)
         }
         val aLast = key(a.last())
         val bFirst = key(b[0])
@@ -178,13 +179,13 @@ object SeamMerge {
                 val kk = key(t)
                 if (kk.isNotEmpty() && kk != bFirst &&
                     (wsim(kk, bFirst) != 0 || (minOf(kk.length, bFirst.length) >= 4 && ratio(kk, bFirst) >= 0.66))
-                ) return Result(a + b.drop(1), "head1", dropB = 1)
+                ) return Result(a + b.drop(1), "head1", dropB = 1, keepB = 1)
             }
         }
         if (aLast.isNotEmpty() && bFirst.isNotEmpty() && aLast != bFirst && bFirst.length >= 2 && aLast.length > bFirst.length && aLast.endsWith(bFirst)) {
-            return Result(a + b.drop(1), "frag", dropB = 1)
+            return Result(a + b.drop(1), "frag", dropB = 1, keepB = 1)
         }
-        if (aLast.isNotEmpty() && aLast == bFirst && aLast !in STOP) return Result(a.dropLast(1) + b, "dup1", dropA = 1)
+        if (aLast.isNotEmpty() && aLast == bFirst && aLast !in STOP) return Result(a.dropLast(1) + b, "dup1", dropA = 1, keepB = 1)
         return Result(a + b, "plain")
     }
 
@@ -210,5 +211,21 @@ object SeamMerge {
             ta = ta.filter { it.isNotEmpty() }
         }
         return merge(ta, tb, ovWords = maxOf(2.0, overlapSeconds * wordsPerSecond), overlap = overlapSeconds > 0f)
+    }
+
+    /** [trimHead] 只看前一段最后这么多个词 */
+    private const val TAIL_WORDS = 30
+
+    /**
+     * 前一段 [a] 已经显示、不再改（定稿的，或在上一个气泡里）：只把后一段 [b] 开头和它重复的词去掉，返回 (去重后的后一段, 怎么对上的)。
+     * 没对上（plain）原样返回；去完什么都不剩时也原样返回（宁可重复几个词，不能让一段话变成空的）。
+     */
+    fun trimHead(a: String, b: String, overlapSeconds: Float, wordsPerSecond: Double = 3.6): kotlin.Pair<String, String> {
+        val ta = a.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.takeLast(TAIL_WORDS)
+        val tb = b.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        if (ta.isEmpty() || tb.isEmpty() || overlapSeconds <= 0f) return b to "plain"
+        val r = merge(ta, tb, ovWords = maxOf(2.0, overlapSeconds * wordsPerSecond), overlap = true)
+        if (r.keepB <= 0 || r.keepB >= tb.size) return b to "plain"
+        return tb.drop(r.keepB).joinToString(" ") to r.how
     }
 }

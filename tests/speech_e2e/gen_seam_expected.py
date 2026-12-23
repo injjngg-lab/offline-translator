@@ -48,7 +48,7 @@ def main():
     texts = [" ".join(v).split() for v in dialogs.values()]
     texts = [t for t in texts if len(t) >= 60]
     vocab = sorted({w for t in texts for w in t if len(w) >= 3})
-    cases = []
+    cases, trims = [], []
     for n in range(400):
         t = rng.choice(texts)
         cut = rng.randint(25, len(t) - 25)
@@ -63,6 +63,8 @@ def main():
         mid = rng.random() < 0.8
         words, how = sm.join(" ".join(a), " ".join(b), secs, mid)
         cases.append({"a": " ".join(a), "b": " ".join(b), "overlap": secs, "mid": mid, "out": " ".join(words), "how": how})
+        t, th = sm.trim_head(" ".join(a), " ".join(b), secs)
+        trims.append({"a": " ".join(a), "b": " ".join(b), "overlap": secs, "out": t, "how": th})
     hows = {}
     for c in cases:
         hows[c["how"]] = hows.get(c["how"], 0) + 1
@@ -73,7 +75,7 @@ def main():
             y = x[: rng.randint(1, len(x))] + rng.choice(vocab)[: rng.randint(0, 3)]
         x, y = sm.key(x), sm.key(y)
         ratios.append({"a": x, "b": y, "ratio": round(__import__("difflib").SequenceMatcher(None, x, y).ratio(), 6), "sim": sm.wsim(x, y)})
-    json.dump({"join": cases, "ratio": ratios}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    json.dump({"join": cases, "trim": trims, "ratio": ratios}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     print(len(cases), "例", hows)
 
 
