@@ -1,0 +1,1930 @@
+zh	中国	China
+en-amb	Georgia	格鲁吉亚	['佐治亚']
+en-amb	Canary Islands	加纳利群岛	['加那利群岛']
+zh-amb	海得拉巴	Hyderabad
+zh	大同	Datong
+zh	海防	Haiphong	350	n
+zh	卡利	Cali
+zh-amb	海得拉巴	Hyderābād
+zh	神户	Kobe	70	n
+zh	开封	Kaifeng
+zh-amb	圣地牙哥	San Diego
+zh	天水	Tianshui	148	n
+zh-amb	圣地牙哥	Santiago de los Caballeros
+zh-amb	圣荷西	San Jose
+en-common	San Jose	圣荷西
+en-common	Lviv	利沃夫
+en-common	Perm	彼尔姆
+en-common	Austin	奥斯汀
+en-common	Jerusalem	耶路撒冷
+en-common	Chandigarh	昌迪加尔
+en-common	Enugu	埃努古
+en-common	Rosario	罗萨里奥
+zh-short	巴东	Padang
+en-common	Kingston	京斯敦
+en-common	Chihuahua City	奇瓦瓦
+en-common	Chihuahua	奇瓦瓦
+en-common	Salem	塞勒姆
+zh-amb	圣路易斯	São Luís
+en-common	São Luís	圣路易斯
+en-common	Cartagena	卡塔赫纳
+zh-amb	哥伦布	Columbus
+en-common	Columbus	哥伦布
+en-common	Charlotte	夏洛特
+zh	来宾	Laibin	166	n
+zh-short	瓦里	Warri
+en-common	Naples	那不勒斯
+en-common	Campo Grande	格兰德营
+en-common	Donetsk	顿涅茨克
+zh-short	库姆	Qom
+zh-short	玛琅	Malang
+zh-short	坎昆	Cancún
+en-common	Cancún	坎昆
+en-common	Indianapolis	印第安纳波利斯
+en-common	El Alto	埃尔阿尔托
+zh-short	马赛	Marseille
+en-common	Marseille	马赛
+zh	安康	Ankang
+en-common	Rotterdam	鹿特丹
+en-common	Lhasa	拉萨
+zh	焦作	Jiaozuo	82	n
+zh-short	新山	Johor Bahru
+zh-short	清化	Thanh Hóa
+zh-short	都灵	Turin
+en-common	Turin	都灵
+zh-short	艾因	Al Ain
+en-common	Al Ain	艾因
+en-common	Al Ain City	艾因
+zh-short	永珍	Vientiane
+zh-short	堺市	Sakai
+zh	金山	Jinshan
+en-common	Krakow	克拉科夫
+zh-short	班基	Bangui
+en-common	Oran	瓦赫兰
+zh	自由	Freetown
+en-common	Freetown	自由
+en-common	Muscat	马斯喀特
+zh-short	滨松	Hamamatsu
+zh-short	荣市	Vinh
+zh	攀枝花	Panzhihua	84	i
+en-common	Seattle	西雅图
+en-common	Port Said	塞德港
+en-common	Homs	霍姆斯
+zh-short	伊卜	Ibb
+zh-short	秋明	Tyumen
+zh-amb	安顺	Anshun
+zh-short	怡保	Ipoh
+en-common	Benghazi	班加西
+en-common	Winnipeg	温尼伯
+zh-short	里加	Riga
+en-common	Riga	里加
+en-common	Amsterdam	阿姆斯特丹
+en-common	Shah Alam	莎阿南
+zh-short	熊本	Kumamoto
+zh-short	丹佛	Denver
+en-common	Denver	丹佛
+en-common	São José dos Campos	圣若泽多斯坎波斯
+en-common	General Santos	三投斯将军
+en-common	Mississauga	密西沙加
+en-common	Zanzibar	桑给巴尔
+en-common	Suez	苏伊士
+en-common	Sarajevo	塞拉耶佛
+zh-short	包奇	Bauchi
+zh-short	静冈	Shizuoka
+en-common	Tunis	突尼斯
+en-common	Nashville	纳什维尔
+en-common	Ta'if	塔伊夫
+zh	贝拉	Beira
+en-common	Seville	塞维利亚
+en-common	Sevilla	塞维利亚
+zh	百色	Baise City	66	n
+zh-short	坤甸	Pontianak
+en-common	Oklahoma City	奥克拉荷马
+zh	运城	Yuncheng	70	n
+en-common	El Paso	艾尔帕索
+en-common	E'zhou	鄂州
+zh-short	雅典	Athens
+en-common	Athens	雅典
+en-common	Zagreb	萨格勒布
+en-common	Vancouver	温哥华
+zh	日照	Rizhao	621	n
+en-common	Helsinki	赫尔辛基
+zh-short	天安	Cheonan
+en-common	Acapulco de Juárez	阿卡普尔科
+en-common	Brampton	布兰普顿
+en-common	Boston	波士顿
+en-common	Portland	波特兰
+en-common	Frankfurt am Main	法兰克福
+en-common	Palermo	巴勒莫
+en-amb	Colombo	可伦坡	['哥伦布']
+zh	底特律	Detroit	113	n
+en-common	Detroit	底特律
+zh-short	船桥	Funabashi
+zh-short	华城	Hwaseong-si
+zh-short	罗兹	Lodz
+zh	全州	Jeonju	366	n
+zh-short	昆卡	Cuenca
+zh-short	柯枝	Kochi
+en-common	Kochi	柯枝
+en-common	Memphis	孟菲斯
+zh-short	比莱	Bhilai
+en-common	Glasgow	格拉斯哥
+en-common	Louisville	路易维尔
+zh-short	安山	Ansan-si
+en-common	Villa Nueva	比亚努埃瓦
+zh-short	伯力	Khabarovsk
+en-common	Stuttgart	斯图加特
+en-common	Ya'an	雅安
+en-common	Gothenburg	哥德堡
+zh-short	川口	Kawaguchi
+en-common	Vladivostok	海参崴
+en-common	Islamabad	伊斯兰堡
+zh-short	万博	Huambo
+en-common	Mar del Plata	马德普拉塔
+zh-short	埃森	Essen
+en-common	Essen	埃森
+en-common	Málaga	马拉加
+en-common	Dortmund	多特蒙德
+en-common	Baltimore	巴尔的摩
+en-common	Genoa	热那亚
+en-common	Malacca	马六甲
+en-common	Jammu	贾姆穆
+en-common	Herat	赫拉特
+en-common	Hamilton	哈密尔顿
+en-common	Manchester	曼彻斯特
+zh-short	素里	Surrey
+en-common	Surrey	素里
+en-common	Dresden	德累斯顿
+en-common	Albuquerque	阿布奎基
+en-common	Milwaukee	密尔沃基
+zh-short	咸兴	Hamhung
+en-common	Sheffield	谢菲尔德
+zh-short	关丹	Kuantan
+en-common	Sevastopol	塞瓦斯托波尔
+zh	不来梅	Bremen	87	l
+en-common	Bremen	不来梅
+zh-short	图森	Tucson
+en-common	Tucson	图森
+en-common	Vilnius	维尔纽斯
+en-common	Fresno	弗雷斯诺
+zh-short	梁赞	Ryazan
+zh	吉安	Ji'an
+en-common	Ji'an	吉安
+zh-short	利兹	Leeds
+en-common	Leeds	利兹
+en-common	Québec	魁北克
+zh-short	姬路	Himeji
+en-common	Antwerp	安特卫普
+zh-short	索罗	Surakarta
+en-common	San Salvador	圣萨尔瓦多
+zh-short	凡城	Van
+en-common	Van	凡城
+en-common	Sacramento	沙加缅度
+zh-short	奔萨	Penza
+en-common	Kandahar	坎大哈
+en-common	Erode	埃罗德
+zh-short	里昂	Lyon
+en-common	Lyon	里昂
+zh-short	归仁	Qui Nhon
+en-common	Durango	杜兰戈
+en-common	Victoria de Durango	杜兰戈
+en-common	Lisbon	里斯本
+en-common	Rahim Yar Khan	拉希姆亚尔汗
+en-common	Nuremberg	纽伦堡
+en-common	Hanover	汉诺威
+en-common	Hannover	汉诺威
+en-common	Edinburgh	爱丁堡
+en-common	Toulouse	图卢兹
+zh-short	松山	Matsuyama
+en-common	Atlanta	亚特兰大
+zh-short	布达	Buda
+en-common	Newcastle	纽卡斯尔
+zh-short	屯门	Tuenmen
+zh-short	蒲来	Mukim Pulai
+en-common	Leipzig	莱比锡
+zh	平凉	Pingliang	80	a
+zh-short	松户	Matsudo
+en-common	Liverpool	利物浦
+zh-short	沙田	Shatin
+en-common	Sha Tin	沙田
+en-common	Port Sudan	苏丹港
+en-common	Miami	迈阿密
+en-common	Omaha	奥马哈
+zh-short	仓敷	Kurashiki
+zh-short	图拉	Tula
+zh-short	罗利	Raleigh
+en-common	Raleigh	罗利
+en-common	Bristol	布里斯托尔
+en-common	East London	东伦敦
+en-common	Kansas City	堪萨斯城
+en-common	Yan'an	延安
+en-common	Skopje	斯科普里
+zh-short	古邦	Kupang
+zh-short	海牙	The Hague
+en-common	The Hague	海牙
+zh-short	长滩	Long Beach
+en-common	Long Beach	长滩
+zh-short	梅萨	Mesa
+en-common	Mesa	梅萨
+zh-short	锡卜	Seeb
+zh-short	福山	Fukuyama
+zh-short	约拉	Yola
+zh-short	迪石	Rach Gia
+en-common	Mek'ele	默克莱
+en-common	Colorado Springs	科罗拉多斯普林斯
+zh-short	希拉	Hillah
+en-common	Virginia Beach	维珍尼亚海滩
+zh-short	新竹	Hsinchu
+zh-amb	丽水	Lishui
+en-common	Udaipur	乌代浦
+zh-short	北江	Bắc Giang
+en-common	Constantine	君士坦丁
+zh-short	藤泽	Fujisawa
+zh-amb	比绍	Bissau
+en-common	Bissau	比绍
+en-common	Laval	拉瓦勒
+zh-short	柏市	Kashiwa
+en-common	Tel Aviv	特拉维夫
+en-common	Sham Shui Po	深水埗区
+zh-short	町田	Machida
+en-common	Veracruz	韦拉克鲁斯
+en-common	East Jerusalem	东耶路撒冷
+en-common	Wong Tai Sin	黄大仙
+zh-short	明纳	Minna
+en-common	Minna	明纳
+en-common	Bratislava	布拉迪斯拉发
+zh-short	乐蜀	Luxor
+en-common	Luxor	乐蜀
+en-common	Oakland	奥克兰
+en-common	Christchurch	基督城
+zh-short	高松	Takamatsu
+en-common	Kowloon City	九龙城
+en-common	Santos	桑托斯
+zh-short	毛阿	Mauá
+en-common	San Juan	圣胡安
+zh-amb	铜川市	Tongchuan
+zh-amb	铜川	Tongchuan
+en-common	Nuevo Laredo	新拉雷多
+en-common	Zurich	苏黎世
+zh-short	坦帕	Tampa
+en-common	Tampa	坦帕
+en-common	Ciudad Bolívar	玻利瓦尔城
+zh-amb	圣尼古拉斯	San Nicolás de los Garza
+en-common	San Nicolás de los Garza	圣尼古拉斯
+en-common	Minneapolis	明尼阿波利斯
+zh-short	加沙	Gaza
+en-common	Gaza	加沙
+zh-short	长崎	Nagasaki
+en-common	Nagasaki	长崎
+zh-short	枚方	Hirakata
+zh-short	龟尾	Gumi
+zh-short	古晋	Kuching
+zh-short	岐阜	Gifu
+zh-amb	安条克	Antakya
+en-common	Luhansk	卢甘斯克
+en-common	Wichita	威奇托
+en-common	Bologna	博洛尼亚
+zh-short	塔林	Tallinn
+en-common	Tallinn	塔林
+zh-short	坦噶	Tanga
+zh-short	贝约	Bello
+en-common	Bello	贝约
+en-common	San-Pedro	圣佩德罗
+en-common	Arlington	阿灵顿
+zh-short	波鸿	Bochum
+zh-short	吹田	Suita
+zh-short	冈崎	Okazaki
+zh-short	贝廷	Betim
+en-common	Wellington	惠灵顿
+zh-short	一宫	Ichinomiya
+zh-short	雅西	Iași
+zh-short	丰桥	Toyohashi
+en-common	Utrecht	乌得勒支
+zh-short	日惹	Yogyakarta
+zh-short	图莱	Dhule
+en-common	Bakersfield	贝克斯菲尔德
+zh-short	高崎	Takasaki
+zh-short	花城	Seremban
+zh-short	斗湖	Tawau
+en-common	Cardiff	加的夫
+en-common	Puerto Cruz	拉克鲁斯港
+en-common	Puerto La Cruz	拉克鲁斯港
+en-common	Leicester	莱斯特
+en-common	Canberra	堪培拉
+en-common	Praia Grande	大普拉亚
+zh	奈良	Nara	65	v
+en-common	Nara	奈良
+en-common	Nara-shi	奈良
+en-common	Florence	佛罗伦萨
+zh-short	奎隆	Kollam
+en-common	Bradford	布拉德福德
+en-common	Franca	弗朗卡
+en-common	Cleveland	克里夫兰
+en-common	New Orleans	新奥尔良
+en-common	Aurora	奥罗拉
+zh-short	梁山	Yangsan
+zh	光明	Gwangmyeong
+zh-short	磐城	Iwaki
+en-common	Vladimir	弗拉基米尔
+zh-short	太特	Tete
+en-common	Tete	太特
+zh-short	川越	Kawagoe
+en-common	Bandar Abbas	阿巴斯港
+en-common	Honolulu	檀香山
+en-common	Anaheim	阿纳海姆
+zh	大数	Tarsus	83	n
+en-common	Tarsus	大数
+zh-short	赤塔	Chita
+en-common	Alicante	阿利坎特
+en-common	Belfast	贝尔法斯特
+en-common	Bilbao	毕尔巴鄂
+zh-short	安汶	Ambon City
+en-amb	Brest	布列斯特	['布雷斯特']
+zh-short	越谷	Koshigaya
+en-common	Coventry	考文垂
+zh-short	洛根	Logan City
+en-common	Logan City	洛根
+zh-short	大津	Ōtsu
+zh-short	多哈	Doha
+en-common	Doha	多哈
+zh-short	所泽	Tokorozawa
+zh-short	尼斯	Nice
+en-common	Nice	尼斯
+zh-short	万锦	Markham
+en-common	Markham	万锦
+en-common	São Vicente	圣维森特
+zh-short	萨非	Safi
+zh-amb	圣荷西	San José
+en-common	Orlando	奥兰多
+zh-short	旭川	Asahikawa
+zh-short	原州	Wŏnju
+en-common	Ciudad Victoria	维多利亚城
+zh-short	葵涌	Kwai Chung
+zh-short	占贾	Ganja
+en-common	Ganja	占贾
+zh-short	波恩	Bonn
+en-common	Bonn	波恩
+en-common	Oral	乌拉尔
+zh-short	元山	Wonsan
+zh-short	郡山	Kōriyama
+zh-short	索契	Sochi
+en-common	Sochi	索契
+zh-short	清津	Chongjin
+zh-short	南特	Nantes
+en-common	Nantes	南特
+en-common	Nottingham	诺丁汉
+zh-short	旺市	Vaughan
+en-common	Vaughan	旺市
+zh-short	奥什	Osh
+en-common	Lexington	列克星敦
+en-common	Islington	伊斯灵顿
+en-common	Varna	瓦尔纳
+en-common	New Delhi	新德里
+en-common	Thessaloniki	塞萨洛尼基
+zh-short	那霸	Naha
+en-common	Riverside	里弗赛德
+zh-amb	巴里	Bari
+en-common	Bari	巴里
+en-common	Corpus Christi	科珀斯克里斯蒂
+en-common	Hamburg-Nord	汉堡北区
+zh-short	麻坡	Muar town
+en-common	Preston	普雷斯顿
+en-common	Cincinnati	辛辛那提
+en-common	Santa Ana	圣安娜
+zh-short	武端	Butuan
+en-common	Münster	明斯特
+en-common	Mannheim	曼海姆
+zh-short	秋田	Akita
+zh-short	晋州	Jinju
+zh-short	益山	Iksan
+en-common	Stockton	斯托克顿
+en-common	Pittsburgh	匹兹堡
+zh-short	明石	Akashi
+en-common	Saint Paul	圣保罗
+zh	东方	Ciudad del Este
+en-common	Ciudad del Este	东方
+en-common	Rosetta	罗塞塔
+en-common	Augsburg	奥格斯堡
+en-common	Dublin South	南都柏林郡
+en-common	South Dublin	南都柏林郡
+zh-short	美里	Miri
+en-common	Miri	美里
+en-common	Swansea	斯旺西
+en-common	San Pablo	圣巴勃罗
+en-common	Newcastle upon Tyne	泰恩河畔纽卡斯尔
+en-common	Bahía Blanca	布兰卡港
+zh-short	青森	Aomori
+zh-short	扎胡	Zaxo
+zh-short	直葛	Tegal
+zh-short	博马	Boma
+en-common	São José	圣若泽
+en-common	Bergen	卑尔根
+en-common	Greater Noida	大诺伊达
+en-common	Noida	诺伊达
+zh-short	维戈	Vigo
+en-common	Vigo	维戈
+zh-short	盛冈	Morioka
+zh	秀英	Xiuying
+en-common	San Cristóbal	圣克里斯托瓦尔
+en-common	Victoria	维多利亚
+en-common	Anchorage	安克拉治
+zh-short	米兹	Meads
+zh-short	茨木	Ibaraki
+en-common	Tin Shui Wai	天水围
+en-common	Henderson	亨德森
+en-common	Greensboro	格林斯伯勒
+zh-short	海法	Haifa
+en-common	Haifa	海法
+en-common	Aarhus	奥胡斯
+zh-short	春川	Chuncheon
+en-common	Brighton	布赖顿
+en-common	Karlsruhe	卡尔斯鲁厄
+en-common	Port Moresby	莫尔兹比港
+en-common	Plano	普莱诺
+zh-short	市原	Ichihara
+zh-short	吉朗	Geelong
+en-common	Geelong	吉朗
+en-common	Valparaíso	瓦尔帕莱索
+zh-short	伊卡	Ica
+en-common	Ica	伊卡
+en-common	Newark	纽华克
+en-common	Ciudad Nicolás Romero	尼古拉斯罗梅罗
+en-common	Villa Nicolás Romero	尼古拉斯罗梅罗
+en-common	Madison	麦迪逊
+en-common	Wollongong	卧龙岗
+zh-amb	圣路易斯	St Louis
+en-common	St Louis	圣路易斯
+zh-short	民礼	Binjai
+zh-short	广义	Quảng Ngãi
+zh-short	勿洛	Bedok New Town
+zh-short	函馆	Hakodate
+en-common	Strasbourg	斯特拉斯堡
+zh-short	内湖	Neihu District
+zh-short	津市	Tsu
+en-common	Tsu	津市
+zh-short	洛哈	Loja
+en-common	Tai Po	大埔墟
+zh-short	碧瑶	Baguio City
+en-common	Baguio City	碧瑶
+en-common	Baguio	碧瑶
+en-common	Ljubljana	卢布尔雅那
+zh-short	希洪	Gijón
+en-common	Santa Maria	圣玛丽亚
+zh	德比	Derby	73	j
+en-common	Derby	德比
+zh-short	德西	Dessie
+zh-short	下龙	Ha Long
+en-common	Ha Long	下龙
+en-common	Southampton	南安普敦
+zh-amb	梅洛	Merlo
+zh-amb	丽水	Yeosu
+en-common	Banda Aceh	班达亚齐
+zh-short	盛港	Sengkang
+zh-short	长冈	Nagaoka
+zh-amb	圣卡洛斯	São Carlos
+en-common	São Carlos	圣卡洛斯
+zh-short	河静	Ha Tinh
+en-common	Saskatoon	萨斯卡通
+zh	城中	Chengzhong	1929	s
+en-common	Chula Vista	丘拉维斯塔
+zh	下关	Shimonoseki	122	v
+en-common	Toledo	托莱多
+en-common	Bordeaux	波尔多
+zh-short	亚琛	Aachen
+en-common	Aachen	亚琛
+zh-short	根特	Ghent
+en-common	Ghent	根特
+en-common	Gent	根特
+zh-short	新港	Porto-Novo
+en-common	Porto-Novo	新港
+zh-short	泽西	Jersey City
+en-common	Jersey City	泽西
+zh-short	曼塔	Manta
+en-common	Manta	曼塔
+en-common	Reno	雷诺
+en-common	Wolverhampton	伍尔弗汉普顿
+zh-short	嘉义	Chiayi City
+zh-short	裕廊	Jurong Town
+zh-short	阿拉	Arrah
+en-common	Chandler	钱德勒
+zh-short	耶伊	Yei
+en-common	Fort Wayne	韦恩堡
+en-common	Plymouth	普利茅斯
+zh	北岸	North Shore	776	f
+en-common	North Shore	北岸
+zh-short	平冢	Hiratsuka
+en-common	Stoke-on-Trent	特伦特河畔斯托克
+en-common	Buffalo	水牛城
+en-common	Verona	维罗纳
+zh-short	德罕	Durham
+en-common	Durham	德罕
+zh-short	尔湾	Irvine
+en-common	Irvine	尔湾
+en-common	Kitchener	基秦拿
+zh-short	苏梅	Sumy
+en-common	Milton Keynes	米尔顿凯恩斯
+en-common	Laredo	拉雷多
+zh-short	萨里	Sari
+en-common	Sari	萨里
+en-common	Oaxaca City	瓦哈卡
+en-common	Oaxaca	瓦哈卡
+en-common	Hobart	荷巴特
+zh-short	兀兰	Woodlands
+en-common	Woodlands	兀兰
+en-common	Saint-Louis	圣路易
+zh-short	万塔	Vantaa
+zh-short	基尔	Kiel
+en-common	Kiel	基尔
+en-common	San Fernando City	圣费尔南多
+en-common	San Fernando	圣费尔南多
+zh-short	吉马	Jimma
+en-common	Santa Clara	圣克拉拉
+en-common	San Bernardo	圣贝尔纳多
+en-common	Burnaby	本那比
+en-common	Lubbock	拉伯克
+en-common	Montpellier	蒙彼利埃
+en-common	Gilbert	吉尔伯特
+en-common	Americana	亚美利加纳
+en-common	Mau	毛纳特班詹
+en-common	Northampton	北安普顿
+zh	富士	Fuji	121	n
+en-common	Fuji	富士
+en-common	Groningen	格罗宁根
+zh-short	勃固	Bago
+en-amb	Bago	勃固	['巴哥']
+zh-short	马热	Magé
+en-common	Magé	马热
+zh-short	三城	Tri-Cities
+en-common	Tri-Cities	三城
+zh-short	茅崎	Chigasaki
+zh-short	筑波	Tsukuba
+en-common	Rio Verde	里奥韦尔迪
+zh-short	松本	Matsumoto
+en-common	Matsumoto	松本
+en-amb	Glendale	格兰岱尔	['格伦代尔']
+zh-short	巴生	Klang
+zh-short	乌山	Osan
+zh-short	里尔	Lille
+en-common	Lille	里尔
+en-common	Norfolk	诺福克
+en-common	Freiburg	弗莱堡
+en-common	Oldham	奥尔德姆
+zh-short	勃生	Pathein
+zh-short	加兰	Garland
+en-common	Garland	加兰
+en-common	Scottsdale	斯科茨代尔
+zh-short	欧文	Irving
+en-common	Irving	欧文
+en-common	Centurion	杉球恩
+zh-short	加影	Kajang
+en-common	Eindhoven	埃因霍温
+en-common	Boise	博伊西
+zh-short	巴统	Batumi
+zh-short	雷瓦	Rewa
+en-common	Chesapeake	切萨皮克
+en-common	Georgetown	乔治敦
+en-common	North Las Vegas	北拉斯维加斯
+zh-short	金杜	Kindu
+zh	永康	Yongkang District
+zh-short	博城	Bo
+en-common	Bo	博城
+en-amb	Granada	格林纳达	['格拉纳达']
+zh-short	佐贺	Saga
+en-common	Saga	佐贺
+zh-short	彭巴	Pemba
+zh-amb	安顺	Teluk Anson
+zh-amb	哥伦布	Colombo
+en-common	Fremont	费利蒙
+zh-short	温莎	Windsor
+en-common	Windsor	温莎
+en-common	Spokane	斯波坎
+zh-short	义顺	Yishun New Town
+zh-short	潘切	Phan Thiết
+zh-short	拿骚	Nassau
+en-common	Nassau	拿骚
+en-common	San Lorenzo	圣洛伦索
+zh-short	雷恩	Rennes
+zh-short	廖都	Tanjung Pinang
+en-common	Baton Rouge	巴吞鲁日
+en-common	Upper West Side	上西城
+zh-short	垄尾	Paya Terubong
+en-amb	Richmond	里士满	['列治文']
+zh-short	彰化	Chang-hua
+en-common	Chang-hua	彰化
+zh-short	宝冢	Takarazuka
+en-common	Regina	里贾纳
+zh	奋斗	Fendou	1682	v
+zh-short	卢顿	Luton
+en-common	Luton	卢顿
+zh-short	比通	Bitung
+zh-short	太田	Ōta
+en-common	Ōta	太田
+zh-short	科克	Cork
+en-common	Cork	科克
+zh-short	厚木	Atsugi
+en-common	NIA Valencia	巴伦西亚城
+zh-amb	铜川市	Tongchuanshi
+zh-amb	铜川	Tongchuanshi
+zh	天堂	Paradise	1264	n
+en-common	Paradise	天堂
+en-common	Tacoma	塔科马
+en-common	Mainz	美因茨
+en-common	Formosa	福莫萨
+zh-short	莫希	Moshi
+en-common	Messina	墨西拿
+zh	太平	Taiping
+en-common	San Bernardino	圣贝纳迪诺
+zh-short	奥卢	Oulu
+en-common	Salt Lake City	盐湖城
+en-common	Novi Sad	诺威萨
+en-common	Ma On Shan	马鞍山村
+en-common	Huntsville	亨茨维尔
+zh-short	吴市	Kure
+zh-short	林茨	Linz
+en-common	Des Moines	德梅因
+en-common	Oakville	奥克维尔
+en-common	Fontana	方塔纳
+zh-short	竹北	Zhubei
+en-common	Cape Coast	海岸角
+zh-short	雪邦	Sepang
+zh-short	科万	Cobán
+en-common	Modesto	莫德斯托
+en-common	Rochester	罗彻斯特
+en-common	New Belgrade	新贝尔格莱德
+zh-short	江界	Kanggye
+zh-short	忠州	Chungju
+en-common	Anand	阿嫩德
+en-common	São Leopoldo	圣利奥波尔杜
+zh-short	八德	Bade District
+en-common	Bade District	八德
+en-common	Bade	八德
+en-common	La Romana	罗马纳
+en-common	Portsmouth	朴次茅斯
+en-common	Oxnard	奥克斯纳德
+zh-amb	哥伦布	Columbus
+en-common	Worcester	伍斯特
+en-common	San Felipe	圣费利佩
+zh-short	孙贝	Sumbe
+zh-short	塞古	Ségou
+zh-short	汐止	Xizhi District
+en-common	Trieste	的里雅斯特
+en-common	Moreno Valley	莫雷诺谷
+zh-short	榜鹅	Punggol
+en-common	Padua	帕多瓦
+zh-short	松江	Matsue
+en-common	Cabo San Lucas	卡波圣卢卡斯
+en-common	Little Rock	小岩城
+en-common	Richmond Hill	列治文山
+en-common	Fayetteville	费耶特维尔
+en-common	Huntington Beach	亨廷顿比奇
+en-common	Geneva	日内瓦
+en-common	Tallahassee	塔拉赫西
+en-common	Swindon	斯温顿
+en-common	Townsville	汤斯维尔
+en-common	Yonkers	扬克斯
+en-common	Nicosia	尼科西亚
+zh-short	流山	Nagareyama
+zh-short	元朗	Yuen Long
+en-common	Yuen Long	元朗
+en-common	Yuen Long San Hui	元朗新墟
+zh-short	万挠	Rawang
+en-common	Dudley	达德利
+en-common	Amarillo	阿马里洛
+en-amb	Aberdeen	阿伯丁	['香港仔']
+zh-short	诗巫	Sibu
+zh-short	伊丹	Itami
+zh-short	宾德	Bhind
+en-common	Akron	阿克伦
+zh-short	托伦	Torun
+zh	兰斯	Reims
+zh-short	蒙杜	Moundou
+zh-short	铃鹿	Suzuka
+en-common	La Plata	拉普拉塔
+en-common	Montgomery	蒙哥马利
+zh-short	列日	Liège
+en-common	Liège	列日
+zh-short	熊谷	Kumagaya
+en-common	Grand Rapids	大急流城
+zh-short	卡伊	Kayes
+zh-short	巴哥	Bago
+zh-short	宇治	Uji
+zh-short	惠山	Hyesan
+zh-short	合艾	Hat Yai
+en-common	Ciudad del Carmen	卡门城
+zh-short	苦盏	Khujand
+en-common	Peoria	皮奥里亚
+en-common	Providence	普罗维登斯
+en-common	Knoxville	诺克斯维尔
+zh-short	日野	Hino
+zh-short	锦普	Cẩm Phả
+en-common	Cẩm Phả	锦普
+en-common	Fallujah	费卢杰
+en-common	Al Fallūjah	费卢杰
+zh-short	甲府	Kofu
+zh-short	沼津	Numazu
+zh-short	上越	Jōetsu
+zh-short	高园	Planaltina
+zh	淡水	Danshui	1007	n
+zh-short	安城	Anjo
+zh-amb	乔治	George
+en-common	George	乔治
+zh-short	鸟取	Tottori-shi
+en-common	Grand Prairie	大草原城
+en-common	Shreveport	什里夫波特
+en-common	Burlington	伯灵顿
+en-common	Brownsville	布朗斯维尔
+zh-short	瓦德	El Oued
+en-common	Overland Park	欧弗兰帕克
+en-common	Le Havre	勒阿弗尔
+en-common	San Sebastian	圣塞瓦斯提安
+en-common	Potsdam	波茨坦
+zh-short	博卢	Bolu
+zh-short	丰川	Toyokawa
+en-common	Mobile	莫比尔
+en-common	Fort Lauderdale	劳德代尔堡
+en-common	Santa Clarita	圣塔克拉利塔
+en-common	Chattanooga	查塔努加
+zh-short	古纳	Guna
+zh-short	皎漂	Kyaukpyu
+zh-short	杨州	Yangju
+zh-short	哈姆	Hamm
+en-common	Hamm	哈姆
+en-common	Ipswich	伊普斯威奇
+en-common	Spring Valley	斯普林瓦利
+en-common	Livingstone	利文斯顿
+en-common	Santa Rosa	圣罗莎
+zh-short	实兑	Sittwe
+en-common	Basel	巴塞尔
+zh-short	古卢	Gulu
+en-common	Uppsala	乌普萨拉
+en-common	San Luis Río Colorado	圣路易斯里奥科罗拉多
+zh-short	尤金	Eugene
+en-common	Eugene	尤金
+en-common	Burgos	布尔戈斯
+en-common	Saint-Etienne	圣艾蒂安
+zh-short	坦佩	Tempe
+en-common	Tempe	坦佩
+en-common	Oceanside	欧申赛德
+zh-short	维甘	Wigan
+en-common	Wigan	维甘
+en-common	Garden Grove	加登格罗夫
+en-common	Cape Coral	开普科勒尔
+zh-short	伊图	Itu
+en-common	Itu	伊图
+zh-short	展玉	Cianjur
+en-common	Puerto Cabello	卡贝略港
+zh-short	佐仓	Sakura
+en-common	Sakura	佐仓
+zh-short	宇部	Ube
+zh-short	道莱	Daule
+en-common	Santander	桑坦德
+en-common	Croydon	克罗伊登
+zh-short	丹老	Myeik
+zh-short	巴塔	Bata
+zh-short	出云	Izumo
+zh-short	通哈	Tunja
+en-common	Warrington	沃灵顿
+en-common	Walsall	沃尔索尔
+en-common	Mansfield	曼斯菲尔德
+zh-short	苏瀑	Sioux Falls
+en-common	Sioux Falls	苏瀑
+zh-short	浦安	Urayasu
+en-common	Ontario	安大略
+zh-short	曼萨	Mansa
+en-common	Fort Collins	科林斯堡
+en-common	Springfield	斯普林菲尔德
+en-common	Sunderland	桑德兰
+zh-short	高冈	Takaoka
+zh-short	西尾	Nishio
+zh-amb	圣路易斯	San Luis
+en-common	San Luis	圣路易斯
+en-common	San Miguel	圣米格尔
+zh-short	弘前	Hirosaki
+zh-short	土伦	Toulon
+en-common	Toulon	土伦
+zh-short	昂热	Angers
+en-common	Angers	昂热
+zh-short	钏路	Kushiro
+zh-short	奥卡	Awka
+zh-short	小山	Oyama
+en-common	Darmstadt	达姆施塔特
+zh	马雷	Mary
+en-common	Mary	马雷
+en-common	Elk Grove	埃尔克格罗夫
+en-common	Clarksville	克拉克斯维尔
+zh-short	湾仔	Wan Chai
+en-common	Wan Chai	湾仔
+zh-short	磐田	Iwata
+en-common	Pembroke Pines	彭布罗克派恩斯
+zh-short	带广	Obihiro
+zh-short	新座	Niiza
+en-common	Greater Sudbury	大萨德伯里
+zh-short	栋格	Tonk
+en-common	Tonk	栋格
+en-common	Corona	科洛纳
+zh-short	秦野	Hadano
+en-common	Bournemouth	伯恩茅斯
+zh-short	赛达	Sidon
+en-common	Peterborough	彼得伯勒
+zh-short	艾登	Aydin
+en-common	McKinney	麦金尼
+en-common	Leverkusen	勒沃库森
+en-common	Arnhem	阿纳姆
+zh-short	塔扎	Taza
+zh-short	大垣	Ōgaki
+en-common	Newport	纽波特
+zh-short	都城	Miyakonojō
+en-common	Lancaster	兰开斯特
+zh-short	狭山	Sayama
+en-common	Salamanca	萨拉曼卡
+en-common	La Gi	罗夷市社
+en-common	Anderlecht	安德莱赫特
+en-common	Hebron	希伯仑
+zh-short	东枝	Taunggyi
+zh-short	第戎	Dijon
+en-common	Dijon	第戎
+zh-short	卡瑞	Cary
+en-common	Cary	卡瑞
+zh-short	塔瓦	Tahoua
+zh-short	栃木	Tochigi
+en-common	Grenoble	格勒诺布尔
+zh-amb	乔治	George Town
+en-common	George Town	乔治
+en-common	Hayward	海沃德
+en-common	Salzburg	萨尔斯堡
+zh-short	上田	Ueda
+en-common	Salinas	萨利纳斯
+en-common	Marbella	马贝拉
+zh-short	约克	York
+en-common	York	约克
+zh-short	绥和	Tuy Hoa
+en-common	Sunnyvale	森尼韦尔
+zh-short	特马	Tema
+zh-short	泽蒙	Zemun
+en-common	Telford	特尔福德
+en-common	Port Louis	路易港
+zh-short	川西	Kawanishi
+zh-short	哈桑	Hassan
+en-common	Hassan	哈桑
+zh-short	奔巴	Bumba
+en-common	La Serena	拉塞雷纳
+zh-short	赛赛	Xai-Xai
+zh-short	野田	Noda
+zh-short	刈谷	Kariya
+en-common	Pasadena	帕萨迪纳
+zh	三水	Sanshui	53	n
+en-common	Jackson	杰克逊
+zh	安东	Andong
+en-common	Pomona	波莫纳
+en-common	Cairns	凯恩斯
+en-common	Lakewood	莱克伍德
+zh-short	普尔	Poole
+en-common	Poole	普尔
+zh-short	帝力	Dili
+zh-short	金泉	Gimcheon
+en-common	Playa del Carmen	普拉亚德尔卡曼
+en-common	Split	斯普利特
+en-common	Burnley	伯恩利
+en-common	Sabha	塞卜哈
+en-common	Borough Park	自治市公园
+zh	哈罗	Harrow
+en-common	Harrow	哈罗
+en-common	Huddersfield	哈德斯菲尔德
+zh-short	刻赤	Kerch
+zh-short	小牧	Komaki
+zh-short	普杰	Bhuj
+zh-short	米子	Yonago
+en-common	Moreno	莫雷诺
+zh-short	多摩	Tama
+en-common	Tama	多摩
+en-common	Rockford	罗克福德
+zh-short	尼姆	Nîmes
+zh-short	邓迪	Dundee
+en-common	Dundee	邓迪
+zh-amb	巴里	Barrie
+en-common	Barrie	巴里
+en-common	Savannah	萨凡纳
+en-common	Paterson	帕特森
+en-common	Bridgeport	布里奇波特
+zh-short	入间	Iruma
+en-common	Naperville	内珀维尔
+en-common	Aix-en-Provence	普罗旺斯地区艾克斯
+zh-short	金兰	Cam Ranh
+en-common	Blackburn	布莱克本
+zh-short	剑桥	Cambridge
+en-common	Cambridge	剑桥
+en-common	Medea	麦迪亚
+zh-short	佩奇	Pécs
+en-common	Pécs	佩奇
+en-common	Gainesville	盖恩斯维尔
+en-common	Concordia	康科迪亚
+en-common	Spanish Town	西班牙镇
+zh-short	黑潭	Blackpool
+en-common	Blackpool	黑潭
+en-common	Mesquite	梅斯基特
+zh-short	足利	Ashikaga
+en-common	Kelowna	基隆拿
+zh-short	莱昂	León
+en-common	León	莱昂
+zh-short	勒芒	Le Mans
+en-common	Le Mans	勒芒
+en-common	Campo Largo	坎普拉古
+zh-amb	白沙	Kampong Pasir Ris
+en-amb	Syracuse	锡拉丘兹	['锡拉库扎']
+zh-short	贵湖	Guelph
+en-common	Guelph	贵湖
+en-common	Torrance	托兰斯
+zh-short	利维	Lévis
+en-common	Lévis	利维
+en-common	Heidelberg	海德堡
+zh-short	西隆	Shillong
+en-common	Surprise	瑟普赖斯
+en-common	Norwich	诺里奇
+zh-short	守口	Moriguchi
+zh-short	亚眠	Amiens
+en-common	Middlesbrough	米德尔斯伯勒
+en-common	Columbia	哥伦比亚
+en-common	Toowoomba	图文巴
+zh-short	三乡	Misato, Saitama
+en-common	Kimberley	金伯利
+zh-short	敏建	Myingyan
+zh-short	恰斯	Chas
+en-common	Chas	恰斯
+zh	图尔	Tours
+en-common	Tours	图尔
+en-common	Abbotsford British Columbia	亚博斯福
+en-common	Abbotsford	亚博斯福
+en-common	Bolton	博尔顿
+zh-short	里蒙	Limoges
+en-amb	Salto	萨尔图	['萨尔托']
+zh-short	朝霞	Asaka
+zh-short	橙市	Orange
+en-common	Orange	橙市
+en-common	Fullerton	富勒顿
+zh-short	基林	Killeen
+zh	水寨	Shuizhai	85	n
+en-common	McAllen	麦卡伦
+zh-short	石卷	Ishinomaki
+en-common	Bellevue	贝尔维尤
+zh-short	烧津	Yaizu
+zh-short	达莫	Damoh
+zh-short	古河	Koga
+zh-short	洛桑	Lausanne
+en-common	Lausanne	洛桑
+en-common	Stockport	斯托克波特
+en-common	Whitby	惠特比
+en-common	Santa Cruz do Sul	南圣克鲁斯
+zh-short	培亚	Praia
+en-common	Praia	培亚
+zh-short	庞塞	Ponce
+en-common	Ponce	庞塞
+zh-amb	比绍	Bhisho
+en-common	Hampton	汉普顿
+en-common	Miramar	米拉马尔
+zh-short	土瓦	Dawei
+zh-short	迪沃	Divo
+en-common	West Valley City	西瓦利城
+zh-short	蕉赖	Cheras
+zh-short	谏早	Isahaya
+zh-short	代顿	Dayton
+en-common	Dayton	代顿
+zh-short	稻泽	Inazawa
+en-common	Rodriguez	罗德里格斯
+zh-amb	圣尼古拉斯	San Nicolás de los Arroyos
+zh-short	沃伦	Warren
+en-common	Warren	沃伦
+zh-short	江别	Ebetsu
+zh-short	同海	Dong Hoi
+en-common	Dong Hoi	同海
+en-common	Đồng Hới	同海
+en-common	Hamad Town	哈马德镇
+zh-short	青梅	Ōme
+en-common	Ōme	青梅
+zh-short	雅乌	Jaú
+zh-short	桑顿	Thornton
+en-common	Thornton	桑顿
+en-common	High Wycombe	海威科姆
+en-common	Carrollton	卡罗尔顿
+zh-short	加奥	Gao
+en-common	Gao	加奥
+en-common	Milton	米尔顿
+zh-short	成田	Narita
+en-common	Dunedin	但尼丁
+en-common	Charleston	查尔斯顿
+zh-short	兰里	Langley
+en-common	Langley	兰里
+en-common	Midland	米德兰
+en-common	Innsbruck	因斯布鲁克
+en-common	Gloucester	格洛斯特
+zh-short	韦科	Waco
+en-common	Waco	韦科
+zh-short	座间	Zama
+en-common	Sterling Heights	斯特灵海茨
+en-common	Surat Thani	素叻他尼
+en-common	Ferrara	斐拉拉
+zh-short	门真	Kadoma
+en-amb	Kadoma	门真	['卡多马']
+zh-short	林贝	Limbe
+zh-short	尾道	Onomichi
+zh-short	登顿	Denton
+en-common	Denton	登顿
+zh-short	腊戍	Lashio
+en-common	Exeter	埃克塞特
+zh-short	老街	Lao Cai
+en-common	Lao Cai	老街
+en-common	Cedar Rapids	锡达拉皮兹
+en-amb	Nantou	南头	['南投']
+en-common	New Haven	纽黑文
+zh	甲子	Jiazi	90	n
+zh-short	丰班	Foumban
+en-common	Roseville	罗斯维尔
+zh-short	卡蒂	Kati
+en-common	Colchester	科尔切斯特
+zh-short	蒂黑	Tychy
+en-common	Tottenham	托特纳姆
+en-common	Salford	索尔福德
+en-common	Bat Yam	巴特亚姆
+en-common	Coral Springs	科勒尔斯普林斯
+zh-short	千橡	Thousand Oaks
+en-common	Thousand Oaks	千橡
+zh-short	杰尔	Győr
+zh-short	岩国	Iwakuni
+en-common	Elizabeth	伊丽莎白
+en-common	Stamford	斯坦福
+en-common	Idlib	伊德利卜
+zh-short	大崎	Ōsaki
+en-common	Concord	康科德
+zh-short	普诺	Puno
+zh-short	卡纳	Khanna
+en-common	Khanna	卡纳
+zh-short	诺曼	Norman
+en-common	Norman	诺曼
+zh-short	濑户	Seto
+zh	高境	Gaojing
+zh-short	瓦乌	Wau
+zh-short	肯特	Kent
+en-common	Kent	肯特
+en-common	Simi Valley	西米谷
+en-common	Santa Cruz	圣克鲁斯区
+en-common	La Victoria	拉维多利亚
+en-common	Solihull	索利赫尔
+en-common	East Los Angeles	东洛杉矶
+zh-short	呵叻	Nakhon Ratchasima
+zh-short	饭冢	Iizuka
+zh-short	拉法	Rafah
+zh-short	安邦	Ampang
+en-common	Sunset Park	日落公园
+en-common	Topeka	托皮卡
+zh-short	莱凯	Les Cayes
+en-common	Watford	沃特福德
+zh	海门	Haimen	51	n
+zh-short	鹤冈	Tsuruoka
+en-common	Abilene	阿比林
+zh-short	阿勒	Ağrı
+en-common	Ağrı	阿勒
+en-common	Agri	阿勒
+zh-short	蒙扎	Monza
+en-common	Monza	蒙扎
+en-common	Crawley	克劳利
+zh-short	梅斯	Metz
+en-common	Metz	梅斯
+zh-short	伊势	Ise
+en-common	Ise	伊势
+zh-short	八代	Honmachi
+en-common	Wolfsburg	沃尔夫斯堡
+zh-short	别府	Beppu
+en-common	Brits	布里茨
+en-common	Maastricht	马斯特里赫特
+en-common	Burton-on-Trent	特伦河畔伯顿
+en-common	Burton upon Trent	特伦河畔伯顿
+zh-short	卡亚	Kaya
+en-common	Kaya	卡亚
+en-common	Vallejo	瓦列霍
+en-common	Bern	伯尔尼
+en-common	San Pedro de la Paz	圣佩德罗德拉帕斯
+en-common	Lafayette	拉法叶
+zh-short	奇科	Chico
+en-common	Chico	奇科
+zh-short	巴热	Bagé
+en-common	North Stamford	北史丹佛
+zh-short	鲁塞	Rousse
+en-common	Ruse	鲁塞
+en-common	Hartford	哈特福
+en-common	Berkeley	伯克利
+en-common	West Palm Beach	西棕榈滩
+zh-short	生驹	Ikoma
+en-common	Ulm	乌尔姆
+zh-amb	圣卡洛斯	San Carlos
+en-common	San Carlos	圣卡洛斯
+en-common	Allentown	阿伦敦
+en-common	Fernando de la Mora	费尔南多德拉莫拉
+en-common	Perugia	佩鲁贾
+en-common	Evansville	埃文斯维尔
+zh-short	奎奎	Kwekwe
+zh-short	里泽	Rize
+en-common	Palm Bay	棕榈湾
+zh-short	莱顿	Leiden
+en-common	Leiden	莱顿
+en-common	Ajax	亚积士
+zh-short	延冈	Nobeoka
+zh-short	北见	Kitami
+en-common	Reykjavik	雷克亚维克
+en-common	Cheltenham	切尔滕纳姆
+zh-short	法戈	Fargo
+en-common	Fargo	法戈
+en-common	Bruges	布鲁日历史中心
+zh-short	松巴	Zomba
+en-common	San Rafael	圣拉斐尔
+zh-short	佛统	Nakhon Pathom
+zh-short	挂川	Kakegawa
+zh-short	半田	Handa
+zh-short	佐野	Sano
+zh-short	唐津	Karatsu
+zh	顺义	Shunyi	75	n
+en-common	Rotherham	罗瑟勒姆
+en-common	Punta Arenas	蓬塔阿雷纳斯
+en-common	Clearwater	克利尔沃特
+en-common	Independence	独立城
+en-common	Ann Arbor	安娜堡
+en-common	Cadiz	加的斯
+en-common	El Monte	艾尔蒙地
+en-common	Harlem	哈莱姆区
+en-common	Orléans	奥尔良
+zh-short	鲁昂	Rouen
+en-common	Rouen	鲁昂
+en-common	Westminster	威斯敏斯特
+en-common	San Tung Chung Hang	新东涌坑
+en-common	Round Rock	朗德罗克
+en-common	Wilmington	威尔明顿
+en-common	East Harlem	东哈莱姆
+zh-amb	白沙	Baisha
+zh-short	里法	Riffa
+zh-short	小樽	Otaru
+en-common	Beaumont	博蒙特
+en-common	Provo	普若佛
+en-common	Mendoza	门多萨
+en-common	Carlsbad	卡尔斯巴德
+zh-short	一关	Ichinoseki
+zh-short	孔敬	Khon Kaen
+en-common	Odessa	敖德萨
+zh-short	布加	Guadalajara de Buga
+zh-short	唐尼	Downey
+en-common	Downey	唐尼
+en-common	Lower Hutt	下哈特
+zh-short	昭岛	Akishima
+zh-short	彦根	Hikone
+en-common	Doncaster	唐卡斯特
+en-common	Costa Mesa	科斯塔梅萨
+en-common	Miami Gardens	迈阿密花园
+en-common	Fairfield	费尔菲尔德
+zh-short	奥州	Ōshū
+zh-short	内坜	Neili
+zh-short	加须	Kazo
+zh-short	兰辛	Lansing
+en-common	Lansing	兰辛
+zh-short	基西	Kisii
+zh-short	佬沃	Laoag
+en-common	Elgin	埃尔金
+zh-short	氹仔	Taipa
+en-common	Port Blair	布莱尔港
+en-common	Ciudad Guzmán	古斯曼城
+en-common	Ballarat	巴拉腊特
+en-common	West Jordan	西乔丹
+zh-short	康提	Kandy
+en-common	Kandy	康提
+en-common	Inglewood	英格尔伍德
+en-common	Chelmsford	切尔姆斯福德
+en-common	Tuscaloosa	塔斯卡卢萨
+zh	春日	Kasuga	60	t
+en-common	Lowell	洛厄尔
+zh-short	卡昂	Caen
+en-common	Caen	卡昂
+en-common	Gresham	格雷斯罕
+zh-amb	安条克	Antioch
+en-common	Antioch	安条克
+en-amb	St. John's	圣约翰斯	['圣约翰']
+en-common	High Point	海波因特
+zh-short	芽笼	Geylang
+en-common	Bender	宾杰里
+zh-short	库费	Kufa
+zh-short	比萨	Pisa
+en-common	Pisa	比萨
+en-common	Wakefield	韦克菲尔德
+en-common	Centennial	森特尼尔
+zh-short	丸龟	Marugame
+en-common	Pueblo	普韦布洛
+zh-short	桐生	Kiryū
+en-common	Thunder Bay	桑德贝
+en-common	Waterbury	沃特伯里
+en-common	Greeley	格里利
+en-common	Mascara	穆阿斯凯尔
+zh-short	小松	Komatsu
+zh	太白	Taibai	187	n
+en-common	North Charleston	北查尔斯顿
+en-common	Everett	埃弗里特
+zh-short	斗六	Douliu
+zh	大学城	College Station	51	n
+en-common	College Station	大学城
+zh-short	三岛	Mishima
+en-common	Basingstoke	贝辛斯托克
+en-common	Maidstone	梅德斯通
+en-common	Butterworth	北海槟城
+zh-short	乌巴	Ubá
+en-common	Norwalk	诺沃克
+zh-short	波德	Boulder
+en-common	Boulder	波德
+zh-short	罗勇	Rayong
+en-common	Daly City	戴利城
+zh-short	头份	Toufen Township
+zh-short	山罗	Sơn La
+en-common	Sơn La	山罗
+zh-short	马蒂	Mati
+zh-short	南投	Nantou City
+zh-short	拿笃	Lahad Datu
+zh-short	印西	Inzai
+en-common	Sandy Springs	桑迪斯普林斯
+en-common	Burbank	伯班克
+en-common	Green Bay	格林贝
+zh-short	南希	Nancy
+en-common	Nancy	南希
+zh	环球	Universal City	504	n
+en-common	Universal City	环球
+en-common	Waterloo	滑铁卢
+zh	大兴	Daxing	178	b
+zh-short	西条	Saijō
+zh-short	耶拿	Jena
+en-common	Jena	耶拿
+en-common	Wichita Falls	威奇托福尔斯
+zh-short	格拉	Gera
+zh-short	取手	Toride
+en-common	Kamloops	坎卢普斯
+en-common	Lakeland	莱克兰
+zh	牌楼	Pailou	580	n
+en-common	Lo Prado	洛普拉多
+en-common	Abreu e Lima	阿布雷乌埃利马
+en-common	Clovis	克洛维斯
+zh-short	沃金	Woking
+en-common	Woking	沃金
+en-amb	Tongren	同仁	['铜仁']
+zh-short	泰勒	Tyler
+en-common	Tyler	泰勒
+zh-short	马累	Malé
+en-common	Malé	马累
+en-common	San Mateo	圣马刁
+en-common	Brandon	布兰登
+zh-short	利达	Lida
+zh-short	台东	Taitung
+en-common	Lethbridge	莱斯布里奇
+en-common	Rialto	里亚托
+en-common	West Bromwich	西布罗米奇
+en-common	Bendigo	本迪戈
+en-common	Davenport	达文波特
+en-common	La Vega	拉维加
+en-common	Hillsboro	希尔斯伯勒
+zh-short	津山	Tsuyama
+zh-short	可儿	Kani
+en-common	Maldonado	马尔多纳多
+zh-short	芬洛	Venlo
+en-common	Eastbourne	伊斯特本
+en-common	Delta	三角洲
+en-common	Las Cruces	拉斯克鲁塞斯
+zh	巴斯	Bath
+en-common	Bath	巴斯
+zh-short	莱米	Leme
+zh-short	饭田	Iida
+en-common	South Bend	南本德
+en-common	Queenstown Estate	女皇镇
+en-common	Dartmouth	达特茅斯
+zh-short	加冷	Kallang
+en-common	Albany	奥尔巴尼
+zh-short	鹿屋	Kanoya
+en-common	New Bedford	新贝德福德
+zh-short	鲁汶	Leuven
+en-common	Vista	维斯塔
+zh-amb	戴维	Davie
+en-common	Davie	戴维
+zh-short	红鹿	Red Deer
+en-common	Red Deer	红鹿
+zh-short	筑西	Chikusei
+en-common	Puerto Barrios	巴里奥斯港
+zh-short	坂户	Sakado
+zh-short	酒田	Sakata
+zh-short	伦顿	Renton
+en-common	Renton	伦顿
+en-common	Trier	特里尔
+en-common	Roanoke	罗阿诺克
+zh	康定	Kangding	52	n
+zh-short	廷布	Thimphu
+en-common	Maribor	马里博尔
+zh-short	纳闽	Labuan
+zh-short	林迪	Lindi
+zh-short	加勒	Galle
+zh-short	金贾	Jinja
+zh-short	穆拉	Muğla
+zh-short	尼代	Niğde
+en-common	Palmerston North	北帕莫斯顿
+en-common	New Plymouth	新普利茅斯
+en-common	Fort-de-France	法兰西堡
+en-common	Trenton	特伦顿
+zh-short	巴哈	Al Bahah
+zh-short	圣菲	Santa Fe
+en-common	Santa Fe	圣菲
+en-common	Galway	戈尔韦
+zh-short	马翁	Maun
+en-common	Puerto Maldonado	马尔多纳多港
+en-common	Rivera	里韦拉
+zh-amb	特立尼达	La Santisima Trinidad
+en-common	Trinidad	特立尼达
+en-common	Timbuktu	廷巴克图
+zh-short	波里	Pori
+zh-amb	戴维	David
+en-common	David	戴维
+zh-short	穆什	Muş
+en-common	Muş	穆什
+en-common	Bartın	巴尔滕
+en-common	Lucerne	卢塞恩
+zh-short	普吉	Phuket
+zh-short	戈马	Goma
+en-common	Colón	科隆
+zh-short	巴色	Pakse
+en-common	Nazareth	拿撒勒
+zh-short	苏瓦	Suva
+zh-short	莱城	Lae
+en-common	Buchanan	布坎南
+en-common	Trujillo Alto	上特鲁希略
+zh-short	龙杜	Rundu
+en-common	Pedro Juan Caballero	佩德罗胡安卡瓦列罗
+en-common	Bismarck	俾斯麦
+zh-short	克伦	Keren
+zh-short	苏尔	Sur
+en-common	Sur	苏尔
+zh-short	瓦萨	Vaasa
+zh-short	阿森	Assen
+en-common	Napier City	内皮尔
+en-common	Napier	内皮尔
+zh-short	罗先	Rajin
+en-common	Belize City	伯利兹
+zh-short	夏延	Cheyenne
+en-common	Cheyenne	夏延
+zh-short	恩布	Embu
+zh-short	加央	Kangar
+zh-short	利蒙	Puerto Limón
+zh-short	基法	Kiffa
+zh-short	宋卡	Songkhla
+zh-short	巴杰	Beja
+zh-short	开云	Cayenne
+en-common	Cayenne	开云
+en-common	Kuwait City	科威特
+en-common	Cerro de Pasco	塞罗德帕斯科
+en-common	Carson City	卡森城
+zh-short	程逸	Uttaradit
+zh-short	达庞	Dapaong
+zh-short	康迪	Kandi
+en-common	Kandi	康迪
+zh-amb	梅洛	Melo
+en-common	Melo	梅洛
+en-common	Olympia	奥林匹亚
+zh-short	瓦乔	Huacho
+en-common	Nelson	尼尔逊
+en-common	São Tomé	圣多美
+en-common	Saint John's	圣约翰
+zh-short	希恩	Skien
+en-common	Harrisburg	哈里斯堡
+en-common	Port of Spain	西班牙港
+zh-short	卡内	Kanye
+en-common	Kanye	卡内
+en-common	Montana	蒙塔纳
+en-common	San Marcos	圣马科斯
+zh-short	多里	Dori
+en-common	Antigua Guatemala	安地瓜
+zh-short	法拉	Farah
+en-common	Farah	法拉
+en-common	Jefferson City	杰斐逊城
+en-common	Santa Elena	圣埃伦娜
+zh-short	哥里	Gori
+en-common	Bǝrdǝ	巴尔达
+zh-short	维堡	Viborg
+en-common	Annapolis	安那波利斯
+en-common	Swords	斯沃司
+en-common	Corfu	克基拉
+zh-short	多佛	Dover
+en-common	Dover	多佛
+en-common	Minas	米纳斯
+zh-short	采列	Celje
+zh-short	金城	Jincheng
+zh-short	法伦	Falun
+en-common	San Jose de Mayo	圣何塞德马约
+en-common	Sai Kung	西贡
+zh-short	库尔	Chur
+en-common	New Amsterdam	新阿姆斯特丹
+zh-short	维丁	Vidin
+zh-short	锡永	Sion
+en-common	Sion	锡永
+zh-short	博德	Bodø
+en-common	Bodø	博德
+zh-short	卡潘	Kapan
+en-common	Pilar	皮拉尔
+en-common	Helena	赫勒拿
+zh-short	朱诺	Juneau
+en-common	Juneau	朱诺
+zh-short	甲米	Krabi
+en-common	Blenheim	布伦亨
+en-common	Vega Baja	下维加
+en-common	Frankfort	法兰克福
+zh-short	白马	Whitehorse
+en-common	Dubrovnik	杜布罗夫尼克
+zh-short	罗恰	Rocha
+en-common	Rocha	罗恰
+zh-short	波尔	Bor
+en-common	Bor	波尔
+zh-short	关达	Gwanda
+en-common	Douglas	道格拉斯
+zh-short	科珀	Koper
+zh-short	拉穆	Lamu
+zh-short	普约	Puyo
+zh-amb	特立尼达	Trinidad
+zh-short	贡布	Kampot
+zh-short	库巴	Quba
+zh-short	苏艾	Suai
+zh-short	阿劳	Aarau
+en-common	Flores	弗洛雷斯
+zh-short	尧科	Yauco
+en-common	Jericho	杰里科
+zh-short	杭济	Ghanzi
+en-common	Augusta	奥古斯塔
+zh-short	金贝	Kimbe
+zh-short	莱什	Lezhë
+zh-short	安什	Hinche
+zh-short	特纳	Tena
+en-common	Vila Real	雷阿尔城
+zh-short	观塘	Kwun Tong
+zh-amb	罗索	Roseau
+en-common	St Peter Port	圣彼得港
+en-common	Saint Peter Port	圣彼得港
+zh-short	包考	Baucau
+zh-amb	罗索	Rosso
+en-common	Rosso	罗索
+zh-short	巴尔	Bar
+en-common	Bar	巴尔
+zh-short	达鲁	Daru
+zh-short	努克	Nuuk
+en-common	Port Antonio	安东尼奥港
+zh-amb	皮尔	Pierre
+en-common	Pierre	皮尔
+zh-short	维诺	Weno
+en-common	Rio Grande	里奥格兰德
+zh-amb	圣卡洛斯	San Carlos
+en-common	Dorado	多拉多
+zh-amb	巴斯特尔	Basseterre
+zh-short	沃鲁	Võru
+en-common	San German	圣赫尔曼
+en-common	Vega Alta	上维加
+zh-short	察邦	Tshabong
+zh-short	榟橔	Zejtun
+zh-amb	巴斯特尔	Basse-Terre
+zh-short	帕罗	Paro
+zh-short	中环	Central
+en-common	Central	中环
+en-common	Cabo Rojo	卡沃罗霍
+zh-short	夸勒	Kwale
+zh-short	尼纳	Nenagh
+en-common	Juana Diaz	胡安娜迪亚斯
+zh-short	保拉	Paola
+en-common	Paola	保拉
+zh-short	卢巴	Luba
+en-common	Road Town	罗德城
+en-common	Stans	施坦斯
+en-common	Montpelier	蒙彼利埃
+zh-short	索勒	Sorø
+en-common	Sorø	索勒
+en-common	Gracias	格拉西亚斯
+zh-short	派德	Paide
+zh-short	萨姆	Same
+en-common	Same	萨姆
+zh-short	卢扎	Ludza
+zh-short	塞瓦	Ceiba
+zh-amb	皮尔	Peel
+en-common	Peel	皮尔
+en-common	Bled	布莱德
+zh-short	莫卡	Moca
+en-common	Toa Alta	上托阿
+zh-amb	伊格雷雅	Igreja
+zh-short	帕津	Pazin
+en-common	Cockburn Town	科伯恩城
+zh-short	旧城	Cidade Velha
+en-common	Edinburgh of the Seven Seas	七海爱丁堡
+en-common	Stanley	斯坦利
+zh-amb	伊格雷雅	Picos
+zh-short	瓦利	The Valley
+en-common	The Valley	瓦利
+en-common	Ciudad de la Paz	拉巴斯城
+en-common	Flying Fish Cove	飞鱼湾
+en-common	Santo António	圣安东尼奥
+en-common	Jamestown	詹姆斯敦
+zh	草原区	Savanes Region	50	n
+en-common	Kara Region	卡拉区
+en-common	Kara	卡拉区
+en-common	Southern Highlands	南高地
+en-common	Southern Highlands Province	南高地
+en-common	Bamako	巴马科
+en-common	Bamako Region	巴马科
+en-common	Nova Scotia	新斯科舍
+en-common	Nacional	国家特区
+en-common	Kagawa	香川县
+en-common	Kagawa Prefecture	香川县
+en-common	Kagawa-ken	香川县
+en-common	Quiché Department	基切省
+en-common	Northern State	北部州
+en-common	Haifa District	海法区
+en-common	South Dakota	南达科他
+en-common	Santiago Province	圣地亚哥
+en-common	Southwest Region	西南大区
+en-common	North Khorasan	北呼罗珊
+en-common	North Khorasan Province	北呼罗珊
+en-common	Region Zealand	西兰大区
+en-common	O'Higgins Region	奥伊金斯将军解放者大区
+en-common	East	东部区
+en-common	East Province	东部区
+en-common	East Region	东部区
+en-common	Blue Nile	青尼罗
+en-common	Braga District	布拉加区
+zh-short	沃州	Canton of Vaud
+en-common	Vilnius County	维尔纽斯
+en-common	San Juan Province	圣胡安
+en-common	San Martín Department	圣马丁大区
+en-common	Cascades Region	瀑布大区
+en-common	Saga Prefecture	佐贺县
+en-common	Saga-ken	佐贺县
+en-common	Lạng Sơn	谅山省
+en-common	Lạng Sơn Province	谅山省
+en-common	Villa Clara	比亚克拉拉
+en-common	Villa Clara Province	比亚克拉拉
+en-common	Baja California Sur	南下加利福尼亚
+en-common	North Dakota	北达科他
+en-common	Centre-Sud Region	中南大区
+en-common	Centre-Sud	中南大区
+en-common	Mascara Province	穆阿斯凯尔
+en-common	Tyrol	蒂罗尔
+en-common	New Brunswick	新不伦瑞克
+en-common	New Brunswick/Nouveau-Brunswick	新不伦瑞克
+en-common	South Khorasan	南呼罗珊
+en-common	South Khorasan Province	南呼罗珊
+en-common	Mila	米拉省
+en-common	Mila Province	米拉省
+en-common	Los Lagos Region	湖大区
+en-common	Región de los Lagos	湖大区
+en-common	Río Negro	内格罗河
+en-common	Río Negro Province	内格罗河
+en-common	Kochi Prefecture	高知县
+en-common	Alaska	阿拉斯加
+en-common	Bratislava Region	布拉迪斯拉发
+en-common	Sud	南部省
+en-common	District of Columbia	哥伦比亚特区
+zh-short	达府	Tak
+en-common	Tak	达府
+en-common	Tak Province	达府
+en-common	Canterbury	坎特伯雷
+en-common	Lakes	湖泊州
+en-common	Littoral Department	滨海省
+en-common	Zaire	萨伊省
+en-common	Zaire Province	萨伊省
+en-common	Navarre	纳瓦拉
+en-common	South Bohemian Region	南波希米亚
+en-common	Vermont	佛蒙特
+en-common	South	南部区
+en-common	South Province	南部区
+en-common	South Region	南部区
+en-common	Batman Province	巴特曼
+zh-short	黎府	Loei
+en-common	Sar-e Pol	萨尔普勒
+en-common	Sar-e Pol Province	萨尔普勒
+en-common	Sha Tin District	沙田区
+zh-short	祖省	Zou Department
+zh	锡金	State of Sikkim	105	n
+en-common	State of Sikkim	锡金
+en-common	Sikkim	锡金
+en-common	Novgorod Oblast	诺夫哥罗德
+en-common	Formosa Province	福尔摩沙
+en-common	Province of Groningen	格罗宁根
+en-common	El Oro	埃尔奥罗
+en-common	Northern Red Sea Region	北红海区
+en-common	North Denmark	北日德兰大区
+en-common	North Denmark Region	北日德兰大区
+zh-short	东区	Eastern District
+en-common	Eastern District	东区
+en-common	State of Wyoming	怀俄明
+en-common	Wyoming	怀俄明
+en-common	Unity	团结州
+en-common	Eastern Highlands	东高地
+en-common	Eastern Highlands Province	东高地
+en-common	State of Salzburg	萨尔茨堡
+en-common	Tasmania	塔斯马尼亚
+en-common	State of Tasmania	塔斯马尼亚
+en-common	East Macedonia and Thrace	东马其顿和色雷斯大区
+en-common	Eastern Macedonia and Thrace	东马其顿和色雷斯大区
+en-common	Cao Bằng	高平省
+en-common	Cao Bằng Province	高平省
+en-common	Saint Andrew Parish	圣安德鲁区
+en-common	Saint Andrew	圣安德鲁区
+en-common	Santa Ana Department	圣安娜
+en-common	Gao Region	加奥区
+en-common	Wellington Region	惠灵顿大区
+en-common	North Caribbean Coast	北加勒比海岸自治区
+en-common	North Caribbean Coast Autonomous Region	北加勒比海岸自治区
+en-common	San Luis Province	圣路易斯
+en-common	Waikato Region	怀卡托
+en-common	Waikato	怀卡托
+en-common	Balkan	巴尔坎
+en-common	Balkan Province	巴尔坎
+en-common	Saint Catherine Parish	圣凯瑟琳区
+en-common	Saint Catherine	圣凯瑟琳区
+en-common	Sud-Est	东南省
+en-common	Guantánamo	关塔那摩
+en-common	Guantánamo Province	关塔那摩
+en-common	Ağrı Province	阿勒省
+en-common	Canton of Geneva	日内瓦
+en-common	Lai Châu	莱州省
+en-common	Lai Châu Province	莱州省
+en-common	Judea and Samaria Area	犹地亚和撒马利亚地区
+en-common	Southwest Finland	西南芬兰区
+zh-short	钦邦	Chin State
+en-common	Chin State	钦邦
+en-common	Beni Department	贝尼省
+en-common	El Beni	贝尼省
+en-common	Australian Capital Territory	澳大利亚首都领地
+en-common	Faro District	法鲁区
+zh-short	湖区	Lac Region
+en-common	Lac Region	湖区
+en-common	North Sinai	北西奈
+en-common	San Miguel Department	圣米格尔
+en-common	Plateau Department	高原省
+en-common	Phuket Province	普吉府
+en-common	Al Ahmadi	艾哈迈迪
+en-common	León Department	莱昂省
+zh-short	帕府	Phrae
+en-common	South Caribbean Coast	南加勒比海岸自治区
+en-common	South Caribbean Coast Autonomous Region	南加勒比海岸自治区
+en-common	Canton of Lucerne	卢塞恩
+en-common	Milne Bay	米尔恩湾
+en-common	Milne Bay Province	米尔恩湾
+en-common	Uppsala County	乌普萨拉
+en-common	Muş Province	穆什省
+en-common	Mono Department	莫诺省
+en-common	Mono	莫诺省
+en-common	Los Ríos Region	河大区
+en-common	Región de los Ríos	河大区
+en-common	Western Highlands	西高地
+en-common	Western Highlands Province	西高地
+en-common	San Pedro Department	圣佩德罗
+en-common	Hela	赫拉省
+en-common	Hela Province	赫拉省
+en-common	Bay of Plenty Region	普伦蒂湾大区
+en-common	Bay of Plenty	普伦蒂湾大区
+en-common	Central Division	中央大区
+en-common	Santa Cruz Province	圣克鲁斯
+zh-short	邦县	Bong County
+en-common	Bong County	邦县
+en-common	East New Britain	东新不列颠
+en-common	East New Britain Province	东新不列颠
+en-common	Nicosia District	尼科西亚区
+en-common	Alba County	阿尔巴
+en-common	Alba	阿尔巴
+zh-short	霍霍	Hhohho Region
+en-common	Western Division	西部大区
+en-common	Colón Department	科隆省
+en-common	Chai Nat	猜纳府
+en-common	Chai Nat Province	猜纳府
+en-common	Puerto Plata	普拉塔港
+en-common	Hidalgo	伊达尔戈
+en-common	Santa Rosa Department	圣罗萨
+en-common	Nord-Est	东北省
+zh	玻璃	Perlis	1985	n
+en-common	Southern Red Sea Region	南红海区
+en-common	Mae Hong Son	夜丰颂
+en-common	Mae Hong Son Province	夜丰颂
+en-common	Duarte	杜华德
+en-common	Duarte Province	杜华德
+zh-short	北区	North District
+en-common	North District	北区
+en-common	North	北区
+en-common	Urban Municipality of Ljubljana	卢布尔雅那城市市镇
+en-common	Pasco Region	帕斯科大区
+en-common	Ladakh	拉达克
+en-common	New Valley	新河谷
+en-common	West New Britain	西新不列颠
+en-common	West New Britain Province	西新不列颠
+en-common	Northern Territory	北领地
+en-common	West Macedonia	西马其顿大区
+en-common	Western Macedonia	西马其顿大区
+en-common	Otago	奥塔哥大区
+en-common	Vas County	沃什州
+en-common	Central and Western	中西区
+en-common	Central and Western District	中西区
+en-common	Clarendon	克拉伦登区
+en-common	Abkhazia	阿布哈兹
+en-common	Pool Department	普尔省
+en-common	Pool	普尔省
+en-common	Capital Region	首都区
+en-common	Tana River County	塔纳河郡
+en-common	Tana River	塔纳河郡
+en-common	Tana River District	塔纳河郡
+en-common	Madeira	马德拉
+en-common	New Ireland	新爱尔兰
+en-common	New Ireland Province	新爱尔兰
+en-common	Sofia Province	索菲亚
+en-common	Vila Real District	雷阿尔城区
+en-common	North Bank Division	北岸区
+en-common	North Bank	北岸区
+en-common	Granada Department	格拉纳达
+en-common	Maldonado Department	马尔多纳多
+en-common	Bartın Province	巴尔滕
+en-common	Canton of Basel-City	巴塞尔城市
+en-common	Northland Region	北地大区
+en-common	Northland	北地大区
+en-common	São Tomé Island	圣多美岛
+en-common	Tierra del Fuego	火地岛
+en-common	Tierra del Fuego Province	火地岛
+en-common	Upper River Division	上河区
+en-common	Upper River	上河区
+en-common	Oro	北部省
+en-common	Oro Province	北部省
+en-common	Saint James Parish	圣詹姆斯区
+en-common	Saint James	圣詹姆斯区
+en-common	Monte Plata	蒙特普拉塔
+en-common	Monte Plata Province	蒙特普拉塔
+en-common	Hawke's Bay Region	霍克湾大区
+en-common	Hawke's Bay	霍克湾大区
+en-common	Valle Department	山谷省
+en-common	Lapland Region	拉普兰区
+en-common	Lapland	拉普兰区
+en-common	San Vicente Department	圣维森特
+en-common	Saint Ann Parish	圣安娜区
+en-common	Parish of Saint Ann	圣安娜区
+en-common	Jewish Autonomous Oblast	犹太自治
+en-common	Valverde	巴尔韦德
+en-common	Valverde Province	巴尔韦德
+en-common	Gulf	海湾省
+en-common	Gulf Province	海湾省
+en-common	Prince Edward Island	爱德华王子岛
+en-common	Diego Martin Regional Corporation	迭戈马丁地区
+en-common	Diego Martin	迭戈马丁地区
+en-common	Saint Elizabeth	圣伊丽莎白区
+en-common	Westmoreland	西摩兰区
+en-common	Madre de Dios Region	马德雷德迪奥斯大区
+en-common	Koh Kong	戈公省
+en-common	Islands	离岛区
+en-common	Islands District	离岛区
+en-common	Río San Juan Department	圣胡安河
+en-common	Maryland County	马里兰
+en-common	Northern Division	北部大区
+en-common	Sabha District	塞卜哈
+en-common	Grand Cape Mount County	大角山
+en-common	Herrera	埃雷拉
+en-common	Herrera Province	埃雷拉
+en-common	San José Department	圣何塞
+zh-short	布城	Putrajaya
+en-common	South Sinai	南西奈
+en-common	Belize District	伯利兹区
+en-common	Urban Municipality of Maribor	马里博尔城市市镇
+en-common	Saint Mary Parish	圣玛丽区
+en-common	Saint Mary	圣玛丽区
+en-common	Rivera Department	里韦拉
+en-common	Southland	南地大区
+en-common	Princes Town	王子镇地区
+en-common	Los Santos	洛斯桑托斯
+en-common	Los Santos Province	洛斯桑托斯
+en-common	Saint Thomas Parish	圣托马斯区
+en-common	Saint Thomas	圣托马斯区
+en-common	Cerro Largo Department	塞罗拉尔戈
+en-common	Saint Michael	圣迈克尔区
+en-common	Soriano Department	索里亚诺
+zh-short	休达	Ceuta
+en-common	North-West District	西北区
+en-common	Portland Parish	波特兰区
+en-common	Rocha Department	罗恰省
+en-common	Tartar District	泰尔泰尔区
+en-common	Tartar Rayon	泰尔泰尔区
+en-common	Canton of Jura	汝拉州
+en-common	Canton de Jura	汝拉州
+en-common	Lower River Division	下河区
+en-common	Florida Department	佛罗里达
+en-common	Manus	马努斯
+en-common	Manus Province	马努斯
+en-common	River Gee County	吉河县
+en-common	Hanover Parish	汉诺威区
+en-common	Parish of Hanover	汉诺威区
+en-common	Guadalcanal	瓜达尔卡纳尔
+en-common	Guadalcanal Province	瓜达尔卡纳尔
+en-common	Tasman District	塔斯曼
+en-common	Tasman	塔斯曼
+en-common	Ogre	奥格雷市镇
+en-common	Río Negro Department	内格罗河
+en-common	Saint John Parish	圣约翰区
+en-common	Parish of Saint John	圣约翰区
+en-common	Orange Walk District	橘园区
+en-common	Christ Church	基督城教区
+en-common	Saint George Parish	圣乔治区
+en-common	Parish of Saint George	圣乔治区
+en-common	Marlborough	马尔堡
+zh-short	育空	Yukon Territory
+en-common	Yukon Territory	育空
+en-common	Yukon	育空
+en-common	Toledo District	托莱多区
+en-common	Charlotte Parish	夏洛特区
+en-common	Parish of Charlotte	夏洛特区
+en-common	Eastern Division	东部大区
+en-common	Nunavut	努纳武特
+en-common	Canton of Uri	乌里州
+en-common	Rodrigues	罗德里格岛
+en-common	West Coast	西岸大区
+en-common	Saint George	圣乔治区
+en-common	Saint Philip	圣菲利普区
+zh	自由港	Freeport	66	n
+en-common	Freeport	自由港
+en-common	City of Freeport District	自由港
+en-common	Isabel	伊莎贝尔
+en-common	Isabel Province	伊莎贝尔
+zh-short	阿纳	A'ana
+en-common	A'ana	阿纳
+en-common	Para District	帕拉区
+en-common	Alto Paraguay	上巴拉圭
+en-common	Yap State	雅浦州
+en-common	State of Yap	雅浦州
+en-common	Saint David Parish	圣戴维区
+en-common	Saint David	圣戴维区
+en-common	Saint Peter	圣彼得教区
+zh-short	萨达	Sada
+en-common	Saint Patrick Parish	圣帕特里克区
+en-common	Saint Patrick	圣帕特里克区
+en-common	Saint Lucy	圣露西教区
+en-common	Saint Francis Xavier	圣方济各堂区
+en-common	São Francisco Xavier	圣方济各堂区
+en-common	Grenadines Parish	格瑞那丁区
+en-common	Grenadines	格瑞那丁区
+en-common	Saint John	圣约翰区
+en-common	Saint Paul Parish	圣保罗区
+en-common	Parish of Saint Paul	圣保罗区
+en-common	Parish of Saint Mary	圣玛丽区
+en-common	Municipality of Ruše	鲁舍市镇
+en-common	Parish of Saint David	圣大卫区
+en-common	Municipality of Ig	伊格市镇
+en-common	Parish of Saint Andrew	圣安德鲁区
+en-common	Saint Joseph	圣约瑟夫区
+en-common	Saint Joseph Parish	圣约瑟夫堂区
+en-common	Parish of Saint Patrick	圣派屈克区
+zh-short	沙恩	Schaan
+zh-short	毛伦	Mauren
+en-common	Saint Peter Parish	圣彼得区
+en-common	Parish of Saint Peter	圣彼得区
+en-common	North Andros	北安德罗斯岛
+en-common	North Andros District	北安德罗斯岛
+en-common	Saint Mark Parish	圣马克区
+en-common	Saint Mark	圣马克区
+en-common	English River	英吉利河
+zh-short	埃申	Eschen
+en-common	Bel Ombre	贝尔翁布雷区
+en-common	South Andros District	南安德罗斯
+en-common	South Andros	南安德罗斯
+en-common	Saint Philip Parish	圣菲利普区
+en-common	Parish of Saint Philip	圣菲利普区
+en-common	Cascade	卡斯喀得区
+en-common	Central River Division	中河区
+en-common	Central River	中河区
+en-common	Au Cap	奥凯普区
+en-common	Mont Buxton	蒙巴克斯顿区
+en-common	Bel Air	贝尔艾尔区
+en-common	Pointe La Rue	普安特拉儒区
+en-common	Pointe Larue	普安特拉儒区
+en-common	Svalbard	斯瓦尔巴群岛
+en-common	Municipality of Grad	格拉德市镇
+en-common	Harbour Island District	哈勃岛
+en-common	Spanish Wells	西舰井
+en-common	Spanish Wells District	西舰井
+en-common	Saint Luke Parish	圣卢克堂区
+en-common	Saint Luke	圣卢克堂区
+en-common	Cat Island	卡特岛
+en-common	Berry Islands	贝里群岛
+en-common	Berry Islands District	贝里群岛
+en-common	Boe District	博埃区
+en-common	Nui	努伊环礁
+en-common	Hope Town	希望镇
+en-common	Hope Town District	希望镇
+zh-short	雅庞	Ngatpang
+en-common	Wake Island	威克岛
+en-common	Wake Atoll	威克岛
+en-common	Ragged Island	拉吉德岛
+en-common	Ragged Island District	拉吉德岛
+en-common	Phoenix Islands	菲尼克斯群岛
+en-common	Baker Island	贝克岛
+en-common	West Grand Bahama	西大巴哈马岛区
+en-common	West Grand Bahama District	西大巴哈马岛区
+en-common	East Grand Bahama	东大巴哈马区
+en-common	East Grand Bahama District	东大巴哈马区
+zh	良策	Ryangch'aeg-yŏk	173	n
+zh	画廊	Gemäldegalerie	235	n
+zh	炮塔	Gun Tower	738	n
+zh	机场	Tura Airport	7741	n
+zh	死海	Dead Sea	78	n
+zh	好望角	Cape of Good Hope	120	n
+zh	珊瑚岛	Pattle Island	83	n
+zh	塞尔	Cère
