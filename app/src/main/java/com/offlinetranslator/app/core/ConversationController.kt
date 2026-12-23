@@ -1779,16 +1779,23 @@ class ConversationController(context: Context, val settings: Settings, val model
     suspend fun translateDetached(text: String, from: Lang, to: Lang, onPartial: (String) -> Unit): String =
         translateDetached(text, from, to, emptyList(), false, onPartial)
 
-    /** 实时字幕：和 [translateDetached] 一样按文档规则翻，但速度优先（高质量档也用快的模型，见 OfflineTranslator.preferFast） */
+    /**
+     * 实时字幕跟随亲密模式开关（R55；用户 12-24 原话“实时字幕跟随亲密模式开关”）：开着时和对话一样从第一句起按成人语境翻；
+     * 关着时按文档规则（只认这句自己的明确成人说法，普通视频不外溢）。字幕翻完都退回原来的语境状态，不影响同时进行的对话。
+     */
+    private suspend fun <T> captionScope(block: suspend () -> T): T =
+        if (settings.intimateMode) block() else AdultContext.document(block)
+
+    /** 实时字幕：速度优先（高质量档也用快的模型，见 OfflineTranslator.preferFast）；亲密语境跟随开关（[captionScope]） */
     suspend fun translateLive(text: String, from: Lang, to: Lang, onPartial: (String) -> Unit): String =
-        AdultContext.document { translateDetachedInDocument(text, from, to, emptyList(), false, onPartial, fast = true) }
+        captionScope { translateDetachedInDocument(text, from, to, emptyList(), false, onPartial, fast = true) }
 
     /**
      * 实时字幕一句说完后的修正版：不用快速小模型，用混元 1.8B 带前面几句当上文整句重翻（高质量档也不等 7B，字幕等不起）。
      * 先出的草稿由 [translateLive] 给，这里的结果出来后替换它。
      */
     suspend fun translatePolish(text: String, from: Lang, to: Lang, history: List<Turn>): String =
-        AdultContext.document { translateDetachedInDocument(text, from, to, history, true, { }, fast = true) }
+        captionScope { translateDetachedInDocument(text, from, to, history, true, { }, fast = true) }
 
     /**
      * [history]：前面几句（F6 文件翻译里是同一个录音里前面已翻好的句子），像对话一样当上文带给翻译模型（R60 长对话要结合上下文）。
