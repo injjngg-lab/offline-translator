@@ -1,0 +1,14 @@
+{
+ "_说明": [
+  "D-021（R52 亲密模式核对时发现）：“I want to fuck you / gonna fuck you”里没有单独的说法，最长命中的是骂人的 fuck you（首选“去你妈的”），",
+  "亲密模式开着时每句都给成人术语，会把调情翻成骂人（R37 忠实：意思翻反）。整句说法单独成一个意思，最长的说法优先匹配，不再被骂人的抢走。",
+  "中文一侧“想操你”同理（“想干你”“要操你”不收：“不想干你明天就辞职”“还要操你的心”；build.py 加了“操心”类挡词）；其他语言没写，交给模型自己翻。"
+ ],
+ "concepts": [
+  {"id": "dt_want_fuck_you", "cat": "dirty talk", "zh_gloss": "（想/要）操你", "en_gloss": "want to / gonna fuck you",
+   "forms": {"en": ["want to fuck you", "wanna fuck you", "gonna fuck you", "going to fuck you", "need to fuck you",
+                    "let me fuck you", "love to fuck you", "dying to fuck you", "can't wait to fuck you"],
+             "zh": ["想操你", "好想操你"]},
+   "target": {"zh": "操你", "en": "want to fuck you"}}
+ ]
+}

@@ -1,5 +1,6 @@
 package com.offlinetranslator.app.model
 
+import com.offlinetranslator.app.i18n.tr
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -78,8 +79,8 @@ class DownloadService : Service() {
             val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
             if (nm.getNotificationChannel(CHANNEL) == null) {
                 nm.createNotificationChannel(
-                    NotificationChannel(CHANNEL, "模型下载", NotificationManager.IMPORTANCE_LOW).apply {
-                        description = "下载离线模型时显示进度"
+                    NotificationChannel(CHANNEL, tr("模型下载"), NotificationManager.IMPORTANCE_LOW).apply {
+                        description = tr("下载离线模型时显示进度")
                         setShowBadge(false)
                     },
                 )

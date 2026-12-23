@@ -7,6 +7,9 @@
    - 小写；先把 blockers 里的普通词抹成空格；
    - 英语/越南语按整词匹配：把非字母数字换成空格，两边补空格，查 " 说法 " 是否在里面；
    - 中日泰韩按子串匹配（其中纯拉丁字母的说法如 NTR、AV 按整词匹配）；
+   - 阿拉伯语（AFFIX_LANGS）也按整词，但词前允许连写的 و/ف（和）、ب/ل（介词、口语现在时）、ال（冠词）及其组合，
+     最后一个词后允许连写的代词 ني/ك/ه/ها/نا/كم/كن/هم/هن/و（我/你/他/她/我们/你们/他们）：ونيكني、بالزب、كسها 都能认，
+     ميكانيكي、تكنيك、عكس、كسر、كسل 这种普通词不会误中（见 _affix_rx 的说明）；
    - 最长的说法优先，同一个意思只取一次，命中后把那段抹掉，最多 6 条。
 3. 说法分三级（词表里 term_only / ctx_only 两张表按语言列出降级的说法，见 lexicon/everyday.json）：
    - 明确的床上话（鸡巴、操我、射里面）：总是给译法，并且单凭它就进入成人语境；
@@ -27,7 +30,27 @@ if os.environ.get("LEX") == "v1":
 else:
     _D = json.loads(Path(os.environ.get("LEX_PATH") or Path(__file__).resolve().parent / "lexicon" / "adult_lexicon.json").read_text(encoding="utf-8"))
     LANGS = tuple(_D["langs"])
-    WORD_LANGS = {"en", "vi", "ms"}
+    WORD_LANGS = {"en", "vi", "ms", "ar"}
+    # 阿拉伯语：整词匹配，但允许常见的连写前缀和代词后缀（见 _affix_rx）。屏蔽词也按整词抹（见 _prep）
+    AFFIX_LANGS = {"ar"}
+    # 阿拉伯语只为匹配统一写法（不改显示）：去掉元音符号、拉长线（ـ），أ/إ/آ/ٱ→ا，ى→ي，ة→ه，波斯写法 ی→ي、ک→ك
+    _AR_MARKS = re.compile("[\u064b-\u065f\u0670\u0640]")
+    _AR_MAP = str.maketrans({"\u0623": "\u0627", "\u0625": "\u0627", "\u0622": "\u0627", "\u0671": "\u0627",
+                             "\u0649": "\u064a", "\u0629": "\u0647", "\u06cc": "\u064a", "\u06a9": "\u0643"})
+    # 前缀：و/ف（和）可再接 ب/ل（介词；ب 也是黎凡特、埃及口语的现在时 بنيكك）或冠词 ال（بال、لل 是介词连冠词的写法）；
+    # 不收 ك（像）：ك+سكس 会拼出 كسكس（古斯米）；不收 ه/ح（埃及口语将来时）：拼出的普通词太多，常用的整个写进词表。
+    # 后缀：宾格/所有格代词。不收 ي（我的）：سكسي（性感）、جنسي（性的）这种形容词都以 ي 结尾，زبي、كسي 这类直接写进词表。
+    _AR_PRE = "(?:[\u0648\u0641]?(?:\u0628\u0627\u0644|\u0627\u0644|\u0644\u0644|[\u0628\u0644])?)"
+    _AR_SUF = "(?:\u0646\u064a|\u0647\u0627|\u0647\u0645|\u0647\u0646|\u0646\u0627|\u0643\u0645|\u0643\u0646|[\u0643\u0647\u0648])?"
+    _AFFIX_RX = {}
+
+    def _affix_rx(f):
+        """阿拉伯语说法 f（已规范化、词间一个空格）的匹配正则：第一个词前可带前缀，最后一个词后可带代词后缀，前后必须是空格
+        （句子已按 _prep 换成“空格 词 空格 词 空格”）。App 里 TermGlossary.affixRegex 逐字一样。"""
+        rx = _AFFIX_RX.get(f)
+        if rx is None:
+            rx = _AFFIX_RX[f] = re.compile("(?<= )" + _AR_PRE + " ".join(re.escape(w) for w in f.split(" ")) + _AR_SUF + "(?= )")
+        return rx
     # 老挝文同一个字有两种写法：ຳ 和拆开的 ໍ+າ、ໜ/ໝ/ຫຼ 和 ຫ+ນ/ມ/ລ（网页语料、人工转写多是拆开的，识别模型多是合一的），匹配前统一成合一写法
     #（拆开写时声调符号可能在 ໍ 前也可能夹在 ໍ 和 າ 中间：ນ້ໍາ、ນໍ້າ → ນ້ຳ）
     _LO_AM = re.compile("\u0ecd([\u0ec8-\u0ecb]?)\u0eb2")
@@ -42,14 +65,19 @@ else:
             for a, b in _LO_NORM:
                 s = s.replace(a, b)
             s = _LO_SP.sub("", s)
+        elif lang == "ar":
+            s = _AR_MARKS.sub("", s).translate(_AR_MAP)
         return s
 
-    _BLOCK = {l: sorted((_lower(w, l) for w in ws), key=len, reverse=True) for l, ws in _D.get("blockers", {}).items()}
     _INDEX = {}  # lang -> [(form_lower, concept, level)] 长的在前；level 0=总是触发，1=只在成人语境触发
     def _norm_form(f, lang):
         """英语/越南语的说法和原文一样去标点（don't → don t），否则带撇号/连字符的说法永远匹配不上"""
         f = _lower(f, lang)
         return " ".join(re.sub(r"[^\w]+", " ", f).split()) if lang in WORD_LANGS else f
+
+    # 阿拉伯语的屏蔽词按整词（规范化成和说法一样的写法），其余语言按子串
+    _BLOCK = {l: sorted(((_norm_form(w, l) if l in AFFIX_LANGS else _lower(w, l)) for w in ws), key=len, reverse=True)
+              for l, ws in _D.get("blockers", {}).items()}
 
     _CTX_EXCLUDE = {l: {_norm_form(w, l) for w in ws} for l, ws in _D.get("ctx_exclude", {}).items()}
     _TERM_ONLY = {l: {_norm_form(w, l) for w in ws} for l, ws in _D.get("term_only", {}).items()}
@@ -77,9 +105,42 @@ else:
                 _INDEX.setdefault(_l, []).append((w, _c, lvl, disp))
     for _l in _INDEX:
         _INDEX[_l].sort(key=lambda x: -len(x[0]))
+    # D-022：同一个说法既在骂人类又在别的类（asshole/dick/prick/twat/bitch）时，按前一个词取舍（见 everyday.json dual_insult）。
+    # _DUAL[lang] = (这语言里两类共用的说法, insult_before, body_before)；只对按词分写的语言启用
+    _DUAL = {}
+    for _l, _cfg in _D.get("dual_insult", {}).items():
+        if _l not in WORD_LANGS or not isinstance(_cfg, dict):
+            continue
+        _cats = {}
+        for w, c, lv, _ in _INDEX.get(_l, []):
+            _cats.setdefault(w, set()).add(c.get("cat") == "骂人")
+        _DUAL[_l] = ({w for w, cs in _cats.items() if len(cs) == 2},
+                     set(_cfg.get("insult_before", [])), set(_cfg.get("body_before", [])))
+
+    def _dual_skip(t, f, c, src):
+        """骂人/身体两可的说法：按前一个词决定这条（意思 c）该不该让给另一个意思。True = 跳过这条。"""
+        d = _DUAL.get(src)
+        if not d or f not in d[0]:
+            return False
+        i = t.find(f" {f} ")
+        if i < 0:
+            return False
+        prev = t[:i].split()
+        prev = prev[-1] if prev else ""
+        insult = c.get("cat") == "骂人"
+        if prev == "" or prev in d[1]:
+            return not insult
+        if prev in d[2]:
+            return insult
+        return False
 
     def _prep(text, lang):
         t = _lower(text, lang)
+        if lang in AFFIX_LANGS:  # 阿拉伯语：先分好词，屏蔽词按整词抹（عكس 这种词不会被子串抹坏别的词）
+            t = " " + re.sub(r"[^\w]+", " ", t) + " "
+            for b in _BLOCK.get(lang, []):
+                t = t.replace(f" {b} ", " " * (len(b) + 2))
+            return t
         for b in _BLOCK.get(lang, []):
             t = t.replace(b, " " * len(b))
         if lang in WORD_LANGS:
@@ -121,7 +182,12 @@ else:
         for f, c, lv, _ in _INDEX.get(src, []):
             if not lv or c["id"] in used:
                 continue
-            if src not in WORD_LANGS and f.isascii():
+            if src in AFFIX_LANGS:
+                rx = _affix_rx(f)
+                if not rx.search(t):
+                    continue
+                t = rx.sub(" ", t)
+            elif src not in WORD_LANGS and f.isascii():
                 m = re.search(r"(?<![a-z0-9])" + re.escape(f) + r"(?![a-z0-9])", t)
                 if not m:
                     continue
@@ -139,6 +205,8 @@ else:
         return n
 
     def _hit(t, f, src):
+        if src in AFFIX_LANGS:
+            return _affix_rx(f).search(t) is not None
         if src not in WORD_LANGS and f.isascii():
             return re.search(r"(?<![a-z0-9])" + re.escape(f) + r"(?![a-z0-9])", t) is not None
         return (f" {f} " if src in WORD_LANGS else f) in t
@@ -150,7 +218,12 @@ else:
         for f, c, lv, _ in _INDEX.get(src, []):
             if not lv or c["id"] in used:
                 continue
-            if src not in WORD_LANGS and f.isascii():
+            if src in AFFIX_LANGS:
+                rx = _affix_rx(f)
+                if not rx.search(t):
+                    continue
+                t = rx.sub(" ", t)
+            elif src not in WORD_LANGS and f.isascii():
                 m = re.search(r"(?<![a-z0-9])" + re.escape(f) + r"(?![a-z0-9])", t)
                 if not m:
                     continue
@@ -177,6 +250,18 @@ else:
             if c["id"] in used or tgt not in c["target"]:
                 continue
             key = f" {f} " if src in WORD_LANGS else f
+            if src in WORD_LANGS and _dual_skip(t, f, c, src):
+                continue
+            if src in AFFIX_LANGS:
+                rx = _affix_rx(f)
+                if not rx.search(t):
+                    continue
+                found.append((disp, c["target"][tgt]))
+                used.add(c["id"])
+                t = rx.sub(" ", t)
+                if len(found) >= limit:
+                    break
+                continue
             if src not in WORD_LANGS and f.isascii():
                 # 中日泰韩里的拉丁字母说法（NTR、BJ、AV）要整词匹配，免得命中 Sintra 这种词的一部分
                 m = re.search(r"(?<![a-z0-9])" + re.escape(f) + r"(?![a-z0-9])", t)

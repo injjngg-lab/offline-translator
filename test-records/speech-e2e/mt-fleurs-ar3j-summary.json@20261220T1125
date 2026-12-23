@@ -1,0 +1,44 @@
+{
+ "hf-Jais-2-8B-Chatg-tg": {
+  "ar2zh@dlg": {
+   "comet": 63.68,
+   "chrf": 10.2,
+   "ms": 6645.72,
+   "n_gen": 42.37,
+   "decode_ms": 5976.26,
+   "prefill_ms": 644.49,
+   "n": 95,
+   "ms_per_tok": 141.1
+  },
+  "ar2zh@adult": {
+   "comet": 57.9,
+   "chrf": 8.39,
+   "ms": 6762.97,
+   "n_gen": 44.94,
+   "decode_ms": 6116.39,
+   "prefill_ms": 619.65,
+   "n": 31,
+   "ms_per_tok": 136.1
+  },
+  "zh2ar@dlg": {
+   "comet": 64.6,
+   "chrf": 19.52,
+   "ms": 7888.67,
+   "n_gen": 50.46,
+   "decode_ms": 7106.6,
+   "prefill_ms": 752.14,
+   "n": 95,
+   "ms_per_tok": 140.8
+  },
+  "zh2ar@adult": {
+   "comet": 60.99,
+   "chrf": 18.59,
+   "ms": 4623.68,
+   "n_gen": 28.55,
+   "decode_ms": 3920.71,
+   "prefill_ms": 685.65,
+   "n": 31,
+   "ms_per_tok": 137.3
+  }
+ }
+}

@@ -34,6 +34,13 @@ class ChineseHomophoneFixer(
     private fun charPy(c: Char): String = pinyin[c] ?: c.toString()
     private fun syl(s: String): List<String> = s.map { charPy(it) }
 
+    /**
+     * 同一份 jieba 词典、换成带声调的读音表和另一组目标词的纠错器：新词表（[com.offlinetranslator.app.mt.NewWords]）用，
+     * 读音要连声调都一样才改（团拨→团播；不带声调时 搞得→高德、脸埋→连麦 这类误改很多）。读音表没加载返回 null。
+     * 与 tests/bench/zh_correct.py 的 build_index(…, syl_tone) + correct(…, sylf=syl_tone) 一致。
+     */
+    fun toneVariant(forms: List<String>): ChineseHomophoneFixer? = tonePinyin?.let { ChineseHomophoneFixer(dict, it, forms) }
+
     /** 每个字的拼音（不带声调；查不到的字原样）：本次对话专名表认同音写法用（J6，[com.offlinetranslator.app.core.SessionNames]） */
     fun syllables(s: String): List<String> = syl(s)
 
@@ -124,6 +131,8 @@ class ChineseHomophoneFixer(
             "(?<![手腿脚头舌往向里外出])[伸申]一点" to "深一点",
             "再[伸申身]点" to "再深点",
             "[稀西]蛋蛋" to "吸蛋蛋",
+            // 用户 12-22 真机截图：淫水 识别成 烟水（后面跟着流/出来才改）
+            "烟水(?=都?(?:流|出来|好多|这么多|真多))" to "淫水",
         )
         private val CTX_RE = CTX_FIXES.map { Regex(it.first) to it.second }
 
@@ -165,6 +174,8 @@ class ChineseHomophoneFixer(
         @Volatile var loadError: Throwable? = null
             private set
         val current: ChineseHomophoneFixer? get() = shared
+        /** 每个字带声调的默认读音（ma1…，轻声 5），zh_fix/char_pinyin_tone.tsv（tests/bench/new_words/gen_tone_table.py 生成） */
+        @Volatile var tonePinyin: Map<Char, String>? = null
 
         /** 在后台线程调用（读约 1.7MB 压缩词典）；需要术语表先加载 */
         fun load(context: Context) {
@@ -176,19 +187,26 @@ class ChineseHomophoneFixer(
                     context.assets.open("zh_fix/char_pinyin.tsv"),
                     glossary.hotwords(Lang.ZH),
                 )
+            }.also {
+                tonePinyin = runCatching { readPinyin(context.assets.open("zh_fix/char_pinyin_tone.tsv")) }.getOrNull()
             }.onFailure { loadError = it; android.util.Log.w("ZhFix", "同音纠错加载失败", it) }.getOrNull()
         }
 
         fun create(dictGz: InputStream, pinyinTsv: InputStream, zhForms: List<String>): ChineseHomophoneFixer {
             val dict = GZIPInputStream(dictGz).use { JiebaLite.read(it) }
+            return ChineseHomophoneFixer(dict, readPinyin(pinyinTsv), zhForms)
+        }
+
+        /** “字\t拼音”一行一个 */
+        fun readPinyin(tsv: InputStream): Map<Char, String> {
             val py = HashMap<Char, String>(24_000)
-            pinyinTsv.bufferedReader().useLines { lines ->
+            tsv.bufferedReader().useLines { lines ->
                 for (l in lines) {
                     val tab = l.indexOf('\t')
                     if (tab == 1) py[l[0]] = l.substring(2).trim()
                 }
             }
-            return ChineseHomophoneFixer(dict, py, zhForms)
+            return py
         }
     }
 }

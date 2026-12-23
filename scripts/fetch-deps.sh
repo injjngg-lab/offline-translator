@@ -6,6 +6,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 SHERPA_VERSION="${SHERPA_VERSION:-v2.0.4}"
+# D-004E：安卓库用自己编的 sherpa-onnx 2.0.4 + onnxruntime 1.32.0（.github/workflows/build-sherpa-ort.yml 编好放 release model-mirror）。
+# 官方包自带 onnxruntime 1.28.2，在 arm64 手机上预打包 MatMulNBits 4 位权重会崩（大 Cohere 2B 一加载就闪退）。
+# SHERPA_ORT=1.28.2 可退回官方包。
+SHERPA_ORT="${SHERPA_ORT:-1.32.0}"
 LLAMA_TAG="${LLAMA_TAG:-b13002}"
 
 # 需要的 CPU 架构：真机 arm64-v8a；模拟器测试再加 x86_64
@@ -15,8 +19,12 @@ need=0
 for abi in $ABIS; do [ -f "$JNI_DIR/$abi/libsherpa-onnx-jni.so" ] || need=1; done
 if [ $need = 1 ]; then
   tmp=$(mktemp -d)
-  curl -fSL -o "$tmp/sherpa.tar.bz2" \
-    "https://github.com/k2-fsa/sherpa-onnx/releases/download/${SHERPA_VERSION}/sherpa-onnx-${SHERPA_VERSION}-android.tar.bz2"
+  if [ "$SHERPA_ORT" = "1.28.2" ]; then
+    url="https://github.com/k2-fsa/sherpa-onnx/releases/download/${SHERPA_VERSION}/sherpa-onnx-${SHERPA_VERSION}-android.tar.bz2"
+  else
+    url="https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/sherpa-onnx-${SHERPA_VERSION}-ort${SHERPA_ORT}-android.tar.bz2"
+  fi
+  curl -fSL -o "$tmp/sherpa.tar.bz2" "$url"
   tar xjf "$tmp/sherpa.tar.bz2" -C "$tmp"
   for abi in $ABIS; do
     mkdir -p "$JNI_DIR/$abi"
@@ -38,4 +46,12 @@ if [ ! -f "$VNX_DIR/CMakeLists.txt" ]; then
   git -C "$VNX_DIR" fetch -q --depth 1 https://github.com/VoxNexusAI/voxnexus-mt.cpp.git "$VNX_SHA"
   git -C "$VNX_DIR" checkout -q FETCH_HEAD
 fi
+# D-001P 拍照翻译：onnxruntime C API 头文件（和上面 jniLibs 里的 libonnxruntime.so 同版本）
+ORT_VER="${ORT_VER:-$SHERPA_ORT}"
+ORT_INC=app/src/main/cpp/ort
+mkdir -p "$ORT_INC"
+for f in onnxruntime_c_api.h onnxruntime_error_code.h onnxruntime_ep_c_api.h; do
+  [ -f "$ORT_INC/$f" ] || curl -fsSL -o "$ORT_INC/$f" \
+    "https://raw.githubusercontent.com/microsoft/onnxruntime/v${ORT_VER}/include/onnxruntime/core/session/$f"
+done
 echo "依赖准备完成"

@@ -54,8 +54,21 @@ object CrashLog {
         }
         if (parts.isEmpty()) return null
         if (parts.none { it.contains("设备：") }) parts += deviceInfo(ctx)
-        return parts.joinToString("\n\n")
+        LastUsed.previousStep?.let { parts += "上次退出前最后的原生步骤：$it" }
+        val report = parts.joinToString("\n\n")
+        // R71：闪退记录也留一份历史（最近约 60 KB），“上传诊断数据”时一起带上，用户关了弹窗也不丢
+        runCatching {
+            historyFile(ctx)?.let { h ->
+                val old = if (h.exists()) h.readText() else ""
+                h.parentFile?.mkdirs()
+                h.writeText((old + "\n==================== " + now() + " ====================\n" + report + "\n").takeLast(60_000))
+            }
+        }
+        return report
     }
+
+    /** 闪退历史（R71 诊断包用） */
+    fun historyFile(ctx: Context): File? = File(File(ctx.filesDir, DiagJournal.DIR), "crashes.txt")
 
     /** 当前设备与内存信息，也用于设置页“复制诊断信息” */
     fun deviceInfo(ctx: Context): String {
@@ -68,7 +81,8 @@ object CrashLog {
             "App 版本：$ver\n" +
             "翻译计算库：${runCatching { com.offlinetranslator.app.mt.LlamaBridge.backendInfo.ifEmpty { "未加载" } }.getOrDefault("不可用")}\n" +
             "翻译模型：${com.offlinetranslator.app.mt.MtStatus.describe()}\n" +
-            "识别模型（最近一次）：${com.offlinetranslator.app.asr.AsrStatus.describe()}"
+            "识别模型（最近一次）：${com.offlinetranslator.app.asr.AsrStatus.describe()}" +
+            com.offlinetranslator.app.media.CaptionEngine.lastDiag.let { if (it.isEmpty()) "" else "\n实时字幕翻译（最近一句）：$it" }
     }
 
     private val BAD_REASONS = setOf(

@@ -67,6 +67,7 @@ jobs:
       cats: ${{ steps.x.outputs.cats }}
       rates: ${{ steps.x.outputs.rates }}
       nobatch: ${{ steps.x.outputs.nobatch }}
+      scripts: ${{ steps.x.outputs.scripts }}
     steps:
       - uses: actions/checkout@v4
       - id: x
@@ -78,10 +79,13 @@ jobs:
           echo "engine=${E:-omnivoice}" >> $GITHUB_OUTPUT; echo "voices=$(g voices)" >> $GITHUB_OUTPUT
           echo "pkg=${P:-synth}" >> $GITHUB_OUTPUT; echo "cats=$(g cats)" >> $GITHUB_OUTPUT; echo "rates=$(g rates)" >> $GITHUB_OUTPUT
           echo "nobatch=$(g nobatch)" >> $GITHUB_OUTPUT   # 不合成这几批台词（台词行的 batch 字段）
+          # D-014：scripts=台词目录（如 tests/speech_e2e/scripts_train：打分小模型训练语料抽的句子，合成后识别，拿真实识别结果当训练数据）
+          S=$(g scripts); echo "scripts=$S" >> $GITHUB_OUTPUT
+          if [ -n "$S" ] && [ "${P:-synth}" = synth ]; then echo "::error::换了台词目录就要换包名（pkg=synth-trn 之类）"; exit 1; fi
           if [ -n "$E" ] && [ "$E" != omnivoice ] && [ "${P:-synth}" = synth ]; then echo "::error::换了引擎就要换包名（pkg=synth2 之类），不能覆盖 synth-*"; exit 1; fi
           cat $GITHUB_OUTPUT
       - id: p
-        env: { SYNTH_CATS: '${{ steps.x.outputs.cats }}', SYNTH_RATES: '${{ steps.x.outputs.rates }}', SYNTH_NOBATCH: '${{ steps.x.outputs.nobatch }}' }
+        env: { SYNTH_CATS: '${{ steps.x.outputs.cats }}', SYNTH_RATES: '${{ steps.x.outputs.rates }}', SYNTH_NOBATCH: '${{ steps.x.outputs.nobatch }}', SYNTH_SCRIPTS: '${{ steps.x.outputs.scripts }}' }
         run: |
           P=$(python3 tests/speech_e2e/synth.py --plan "$LANGS" --limit "$LIMIT" --sets "$SETS" --per-shard "$PER_SHARD")
           echo "$P"
@@ -123,6 +127,7 @@ jobs:
       SYNTH_CATS: ${{ needs.plan.outputs.cats }}
       SYNTH_RATES: ${{ needs.plan.outputs.rates }}
       SYNTH_NOBATCH: ${{ needs.plan.outputs.nobatch }}
+      SYNTH_SCRIPTS: ${{ needs.plan.outputs.scripts }}
       PKG: ${{ needs.plan.outputs.pkg }}
     steps:
       - uses: actions/checkout@v4
@@ -233,6 +238,7 @@ jobs:
       SYNTH_CATS: ${{ needs.plan.outputs.cats }}
       SYNTH_RATES: ${{ needs.plan.outputs.rates }}
       SYNTH_NOBATCH: ${{ needs.plan.outputs.nobatch }}
+      SYNTH_SCRIPTS: ${{ needs.plan.outputs.scripts }}
       PKG: ${{ needs.plan.outputs.pkg }}
     steps:
       - uses: actions/checkout@v4

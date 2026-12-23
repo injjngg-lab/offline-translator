@@ -371,7 +371,38 @@ class PerfBenchmarkTest {
         } finally {
             rec.release()
         }
+        enNoisyFirstSentence()
         writeResults()
+    }
+
+    /**
+     * D-001E 提速：英语标准档只预加载 VoxNexus 时，第一句吵的英语（信噪比 < 12 dB 走 SenseVoice）要现场加载 SenseVoice。
+     * 六语线 D-012L（PR #48）让 preload 把备用模型一起加载并预热。这里量“新建识别器 → preload(EN) → 第一句加噪英语”的识别耗时；
+     * 改前这一句还要再加上 load_asr_sensevoice_ms。
+     */
+    private fun enNoisyFirstSentence() {
+        val clean = wav("en.wav") ?: return
+        // D-002E：吵时的模型是 Cohere 2.0（2.2 GB，模拟器放不下，不进 CI），模拟器上走兜底的 Parakeet Unified 0.6B，量的是它；Cohere 的速度看真机
+        if (!app.models.isInstalled(ModelCatalog.ASR_EN_VNX) || !app.models.isInstalled(ModelCatalog.ASR_EN_COHERE_NANO)) {
+            note("没有 VoxNexus 或 Cohere Nano，跳过 asr_en_noisy_first_ms"); return
+        }
+        val rnd = java.util.Random(20261220)
+        var p = 0.0
+        for (v in clean) p += v * v
+        val amp = Math.sqrt(p / clean.size / Math.pow(10.0, 0.5))   // 约 5 dB 白噪声
+        val noisy = FloatArray(clean.size + 16000) { i ->
+            val s = if (i >= 16000) clean[i - 16000] else 0f       // 前面 1 秒只有底噪（App 也往前补 1 秒）
+            (s + amp * rnd.nextGaussian()).toFloat()
+        }
+        val snr = com.offlinetranslator.app.asr.AudioSnr.estimate(noisy)
+        val times = (1..REPEATS).map {
+            val rec = newRecognizer()
+            rec.preload(Lang.EN)
+            val ms = timed { rec.recognize(Lang.EN, noisy) }.second
+            rec.release(); ms
+        }
+        record("asr_en_noisy_first_ms", "ms", times,
+            "新建识别器并 preload(EN) 后第一句加噪英语（估计信噪比 $snr dB，走 Cohere Nano，D-004E）的识别耗时；preload 不带它时这句还要再加一次加载")
     }
 
     /** 翻译：短句、中等句各 3 句，每轮记总耗时；同时用逐字回调记首字时间 */
@@ -440,7 +471,229 @@ class PerfBenchmarkTest {
         writeResults()
     }
 
+    /**
+     * D-014 提速：看上下文的打分小模型和翻译第一段并行（OfflineTranslator.SPECULATE_PLAN）开/关各跑一遍同样 8 句英语普通对话，
+     * 记流式译文首字时间和整句时间。两遍之间清掉成人语境状态，保证每句的打分输入一样。打分小模型没装上就只记一条说明。
+     */
+    @Test
+    fun c2_scorerOverlap() = runBlocking {
+        phase("mt-spec")
+        com.offlinetranslator.app.mt.ContextScorerLoader.loadIfInstalled(app, app.models)
+        if (com.offlinetranslator.app.mt.ContextScorer.current?.enabled("en") != true) {
+            note("打分小模型没装上，不测并行提速")
+            writeResults()
+            return@runBlocking
+        }
+        val lines = listOf(
+            "Hey, sorry I'm late, the traffic on the bridge was insane.",
+            "No worries, I just got here myself. Want to grab a table outside?",
+            "Sure, it's such a nice evening. Did you end up taking that job?",
+            "I did, I start next Monday. I'm kind of nervous, honestly.",
+            "You'll be great. Let's order some wine to celebrate.",
+            "Good idea. Do they have anything from Portugal?",
+            "I think so. Oh, and the grilled fish here is amazing.",
+            "Perfect, I'm starving. Let's get two of those.",
+        )
+        val mt = OfflineTranslator(app.models, app.settings)
+        mt.ensureLoaded()
+        val saved = OfflineTranslator.SPECULATE_PLAN
+        try {
+            mt.translateStreaming("Good morning.", Lang.EN, Lang.ZH) {}
+            val res = HashMap<Boolean, Pair<ArrayList<Double>, ArrayList<Double>>>()
+            repeat(2) {
+                for (on in listOf(false, true)) {
+                    OfflineTranslator.SPECULATE_PLAN = on
+                    com.offlinetranslator.app.mt.AdultContext.reset()
+                    val (firsts, totals) = res.getOrPut(on) { ArrayList<Double>() to ArrayList() }
+                    for (line in lines) {
+                        val t0 = System.nanoTime()
+                        val firstAt = AtomicLong(0L)
+                        val out = mt.translateStreaming(line, Lang.EN, Lang.ZH) { if (it.isNotBlank()) firstAt.compareAndSet(0L, System.nanoTime()) }
+                        totals += (System.nanoTime() - t0) / 1e6
+                        firstAt.get().takeIf { it != 0L }?.let { firsts += (it - t0) / 1e6 }
+                        assertTrue("译文为空：$line", out.isNotBlank())
+                    }
+                }
+            }
+            for (on in listOf(false, true)) {
+                val (firsts, totals) = res.getValue(on)
+                val tag = if (on) "on" else "off"
+                if (firsts.isNotEmpty()) record("mt_spec_${tag}_first_token_ms", "ms", firsts, "打分与翻译并行${if (on) "开" else "关"}：8 句英语普通对话流式首字")
+                record("mt_spec_${tag}_total_ms", "ms", totals, "打分与翻译并行${if (on) "开" else "关"}：8 句英语普通对话整句")
+            }
+        } finally {
+            OfflineTranslator.SPECULATE_PLAN = saved
+            com.offlinetranslator.app.mt.AdultContext.reset()
+            mt.release()
+        }
+        writeResults()
+    }
+
     /** 朗读：英语（Supertonic）生成第一段音频的耗时、整句耗时与实时率（中文 Matcha 的回听错误率与实时率由主机端 speech_test 覆盖） */
+    /**
+     * D-018：每句成人判断耗时（AdultContext.observe：词表 + 字面打分 + 看上下文的打分小模型），翻译要等它出结果才开始。
+     * 冷 = 缓存清空、正式那句自己打分；提前打过分 = 停顿时 AdultContext.prescore 先算好（不计入），正式那句直接拿结果。
+     * 两种情况逐句结论必须一样。
+     */
+    @Test
+    fun c3_adultJudge() {
+        phase("adult-judge")
+        com.offlinetranslator.app.mt.ContextScorerLoader.loadIfInstalled(app, app.models)
+        if (com.offlinetranslator.app.mt.TermGlossary.current == null) com.offlinetranslator.app.mt.TermGlossary.load(app)
+        if (com.offlinetranslator.app.mt.IntimacyScorer.current == null) com.offlinetranslator.app.mt.IntimacyScorer.load(app)
+        val scorer = com.offlinetranslator.app.mt.ContextScorer.current
+        if (scorer?.enabled("en") != true) {
+            note("打分小模型没装上，不测成人判断耗时")
+            writeResults()
+            return
+        }
+        val lines = listOf(
+            "Hey, sorry I'm late, the traffic on the bridge was insane.",
+            "No worries, I just got here myself. Want to grab a table outside?",
+            "You look amazing tonight, that dress is something else.",
+            "Thanks, I wore it for you. Want to get out of here?",
+            "My place is close. I've been thinking about you all day.",
+            "Come here, closer. I want to feel you.",
+            "Slow down, take it off slowly.",
+            "Right there, don't stop.",
+            "That was incredible. Do you want some water?",
+            "Where did you park the car?",
+        )
+        val AC = com.offlinetranslator.app.mt.AdultContext
+        // R52：App 默认亲密模式关（启动时写进 AdultContext）。下面量的是自动判断那套规则的耗时，先切到“开、不始终”，最后量关着的
+        val savedMode = AC.mode
+        val savedAlways = AC.always
+        AC.mode = true
+        AC.always = false
+        val cold = ArrayList<Double>()
+        val pre = ArrayList<Double>()
+        val preCost = ArrayList<Double>()
+        var coldRes: List<Boolean>? = null
+        try {
+            repeat(3) {
+                for (mode in listOf(false, true)) {
+                    AC.reset()
+                    scorer.clearMemo()
+                    var now = 1_000_000L
+                    val res = lines.map { line ->
+                        now += 5_000
+                        if (mode) {
+                            val t0 = System.nanoTime()
+                            AC.prescore(line, Lang.EN, now)
+                            preCost.add((System.nanoTime() - t0) / 1e6)
+                        }
+                        val t0 = System.nanoTime()
+                        val r = AC.observe(line, Lang.EN, now)
+                        (if (mode) pre else cold).add((System.nanoTime() - t0) / 1e6)
+                        r
+                    }
+                    if (coldRes == null) coldRes = res
+                    assertTrue("提前打分改变了成人判断：$coldRes vs $res", res == coldRes)
+                }
+            }
+            record("adult_judge_cold_ms", "ms", cold, "每句成人判断耗时（英语 10 句约会到亲密对话，打分小模型现算）")
+            record("adult_judge_prescored_ms", "ms", pre, "每句成人判断耗时（停顿时已提前打分，正式那句直接用）")
+            record("adult_prescore_ms", "ms", preCost, "停顿时提前打分本身的耗时（在说话停顿里跑，不计入出译文）")
+            // D-020：并句（压着的上一句接着说）时正式那路按段逐段判断；以前停顿时这条路一次分也没提前打（单独那段常是空的），
+            // 现在整轮未定稿各段按先后一起提前打（AdultContext.prescoreAll）。记每次并句各段判断耗时之和
+            val head = lines.take(4)
+            val open = listOf(lines[4], lines[5], lines[6])
+            val mCold = ArrayList<Double>()
+            val mPre = ArrayList<Double>()
+            var mRes: List<Boolean>? = null
+            repeat(3) {
+                for (mode in listOf(false, true)) {
+                    AC.reset()
+                    scorer.clearMemo()
+                    var now = 1_000_000L
+                    head.forEach { now += 5_000; AC.observe(it, Lang.EN, now) }
+                    now += 2_000
+                    if (mode) AC.prescoreAll(open, Lang.EN, now)
+                    val t0 = System.nanoTime()
+                    val res = open.map { AC.observe(it, Lang.EN, now) }
+                    (if (mode) mPre else mCold).add((System.nanoTime() - t0) / 1e6)
+                    if (mRes == null) mRes = res
+                    assertTrue("并句提前打分改变了成人判断：$mRes vs $res", res == mRes)
+                }
+            }
+            record("adult_judge_merge_cold_ms", "ms", mCold, "并句时整轮未定稿 3 段逐段成人判断耗时之和（没提前打分，D-019 及以前）")
+            record("adult_judge_merge_prescored_ms", "ms", mPre, "并句时整轮未定稿 3 段逐段成人判断耗时之和（停顿时已按段提前打分，D-020）")
+            // D-021（R52）：亲密模式关（App 默认）时每句成人判断耗时：只查这句自己的词表和字面分，不跑打分小模型
+            AC.mode = false
+            val off = ArrayList<Double>()
+            repeat(3) {
+                AC.reset()
+                scorer.clearMemo()
+                var now = 1_000_000L
+                val res = lines.map { line ->
+                    now += 5_000
+                    val t0 = System.nanoTime()
+                    val r = AC.observe(line, Lang.EN, now)
+                    off.add((System.nanoTime() - t0) / 1e6)
+                    r
+                }
+                assertTrue("亲密模式关：普通约会句不该进成人语境：$res", res.take(5).none { it })
+            }
+            record("adult_judge_off_ms", "ms", off, "每句成人判断耗时（亲密模式关 = App 默认：不跑打分小模型）")
+        } finally {
+            AC.mode = savedMode
+            AC.always = savedAlways
+            AC.reset()
+        }
+        writeResults()
+    }
+
+    /**
+     * D-019：成人语境里分成几段翻的长句（真机反馈过的中文原句），各段共用一份术语（提示词开头一样、接着用 KV 缓存）开/关比较。
+     * 开和关的区别只在术语怎么放，翻译模型、分段都一样。
+     */
+    @Test
+    fun c4_adultPieces() = runBlocking {
+        phase("mt-adult-pieces")
+        if (com.offlinetranslator.app.mt.TermGlossary.current == null) com.offlinetranslator.app.mt.TermGlossary.load(app)
+        val lines = listOf(
+            "是不是爸爸的小母狗，你个小骚货啊，爽不爽，爸爸操了你这骚逼操的爽不爽嗯，想不想要想不想要爸爸的大鸡巴，爸爸的鸡巴爽不爽啊。",
+            "30分钟的套餐包含什么服务，能不能操你的逼有口交吗？是裸口还是带套口能口爆吗？",
+            "滴蜡能不能用鞭子抽，能不能无套内射，能不能射到逼里能不能不带套射？",
+        )
+        val mt = OfflineTranslator(app.models, app.settings)
+        mt.ensureLoaded()
+        val AC = com.offlinetranslator.app.mt.AdultContext
+        val saved = OfflineTranslator.SHARED_TERMS
+        val savedAlways = AC.always
+        try {
+            AC.always = true
+            mt.translateStreaming("你好。", Lang.ZH, Lang.EN) {}
+            val res = HashMap<Boolean, Pair<ArrayList<Double>, ArrayList<Double>>>()
+            repeat(2) {
+                for (on in listOf(false, true)) {
+                    OfflineTranslator.SHARED_TERMS = on
+                    val (firsts, totals) = res.getOrPut(on) { ArrayList<Double>() to ArrayList() }
+                    for (line in lines) {
+                        val t0 = System.nanoTime()
+                        val firstAt = AtomicLong(0L)
+                        val out = mt.translateStreaming(line, Lang.ZH, Lang.EN) { if (it.isNotBlank()) firstAt.compareAndSet(0L, System.nanoTime()) }
+                        totals.add((System.nanoTime() - t0) / 1e6)
+                        firstAt.get().takeIf { it != 0L }?.let { firsts.add((it - t0) / 1e6) }
+                        assertTrue("译文为空：$line", out.isNotBlank())
+                    }
+                }
+            }
+            for (on in listOf(false, true)) {
+                val (firsts, totals) = res.getValue(on)
+                val tag = if (on) "on" else "off"
+                if (firsts.isNotEmpty()) record("mt_adult_pieces_${tag}_first_token_ms", "ms", firsts, "成人长句分段翻译、各段共用术语${if (on) "开" else "关"}：首字")
+                record("mt_adult_pieces_${tag}_total_ms", "ms", totals, "成人长句分段翻译、各段共用术语${if (on) "开" else "关"}：整句（3 句真机反馈原句）")
+            }
+        } finally {
+            OfflineTranslator.SHARED_TERMS = saved
+            AC.always = savedAlways
+            AC.reset()
+            mt.release()
+        }
+        writeResults()
+    }
+
     @Test
     fun d_speechSynthesis() {
         phase("tts")
@@ -547,6 +800,61 @@ class PerfBenchmarkTest {
         // 打开对话页会在后台预加载识别和翻译模型，等一会儿让内存峰值体现 App 正常使用时的占用
         Thread.sleep(8000)
         pss?.sample()
+        writeResults()
+    }
+
+    /**
+     * D-011L J10：连续使用 N 分钟（instrumentation 参数 long_session_min，run_perf_tests.sh 从 tests/perf/long_session.txt 读；0 = 不跑）。
+     * 模拟两人轮流说：每轮识别一段录音 + 带上文翻译一句（上文按 App 一样累积），每分钟记识别/翻译耗时中位数和 PSS，
+     * 看越用越慢（上文、缓存、内存碎片）。模拟器没有发热降频，发热要真机。
+     */
+    @Test
+    fun f_longSession() = runBlocking {
+        val minutes = androidx.test.platform.app.InstrumentationRegistry.getArguments().getString("long_session_min")?.toIntOrNull() ?: 0
+        if (minutes <= 0) { note("连续使用测试没开（long_session_min=0）"); return@runBlocking }
+        phase("long")
+        val lines = listOf(
+            "Hi, sorry I'm late, the traffic was terrible." to Lang.EN, "没事，我也刚到。你想喝点什么？" to Lang.ZH,
+            "Just a coffee, thanks. How was your weekend?" to Lang.EN, "挺好的，周六去爬山了，周日在家睡了一天。" to Lang.ZH,
+            "That sounds nice. Which mountain did you go to?" to Lang.EN, "就在城北那座，开车四十分钟，风景很不错。" to Lang.ZH,
+            "Maybe we can go together next time." to Lang.EN, "好啊，下个月天气凉快一点我们约一下。" to Lang.ZH,
+        )
+        val rec = newRecognizer()
+        val mt = OfflineTranslator(app.models, app.settings)
+        val audio = listOfNotNull(wav("en.wav")?.let { it to Lang.EN }, wav("zh.wav")?.let { it to Lang.ZH })
+        try {
+            mt.ensureLoaded()
+            audio.forEach { (a, l) -> rec.recognize(l, a) }
+            val history = ArrayList<com.offlinetranslator.app.mt.Turn>()
+            val perMinAsr = ArrayList<Double>(); val perMinMt = ArrayList<Double>(); val perMinPss = ArrayList<Double>()
+            val t0 = System.nanoTime()
+            var i = 0
+            for (m in 0 until minutes) {
+                val asr = ArrayList<Double>(); val mtt = ArrayList<Double>()
+                val end = t0 + (m + 1) * 60_000_000_000L
+                while (System.nanoTime() < end) {
+                    if (audio.isNotEmpty()) { val (a, l) = audio[i % audio.size]; asr += timed { rec.recognize(l, a) }.second }
+                    val (text, from) = lines[i % lines.size]
+                    val to = if (from == Lang.EN) Lang.ZH else Lang.EN
+                    val tm = System.nanoTime()
+                    val out = mt.translate(text, from, to, history.toList()) { }
+                    mtt += (System.nanoTime() - tm) / 1e6
+                    history += com.offlinetranslator.app.mt.Turn(from, text, out)
+                    i++
+                }
+                perMinAsr += median(asr.ifEmpty { listOf(0.0) }); perMinMt += median(mtt); perMinPss += (pss?.sample() ?: 0L) / 1024.0
+                log("long minute ${m + 1}: asr ${round1(perMinAsr.last())} ms, mt ${round1(perMinMt.last())} ms, pss ${round1(perMinPss.last())} MB, turns $i")
+            }
+            record("long_asr_ms_by_minute", "ms", perMinAsr, "连续使用每分钟识别耗时中位数（$minutes 分钟，共 $i 轮）")
+            record("long_mt_ms_by_minute", "ms", perMinMt, "连续使用每分钟翻译耗时中位数（带累积上文）")
+            record("long_pss_mb_by_minute", "MB", perMinPss, "连续使用每分钟 PSS")
+            val k = maxOf(1, minutes / 4)
+            fun ratio(x: List<Double>) = x.takeLast(k).average() / x.take(k).average().coerceAtLeast(1e-6)
+            record("long_mt_slowdown", "x", listOf(ratio(perMinMt)), "最后 1/4 时间 ÷ 最前 1/4 时间的翻译耗时（>1 = 越用越慢）")
+            record("long_asr_slowdown", "x", listOf(ratio(perMinAsr)), "同上，识别")
+        } finally {
+            rec.release(); mt.release()
+        }
         writeResults()
     }
 }

@@ -1,0 +1,8 @@
+# 改这个文件并推送到 claude/project-thread-tu2bc3 就会触发 media-cap 工作流（实时字幕量尺）
+# 12-22：歌曲不是目标（用户），只量对白/背景音乐对白/语音消息；比“定稿用高质量档”(rollH) vs 现在(roll)，中英先
+langs=en zh
+label=v1-hi
+streams=10
+variants=roll,rollH
+tiers=standard high
+scenes=dialog,music,voicemsg

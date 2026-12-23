@@ -1,9 +1,9 @@
 # D-012 第 4 项：真人谈性语音新批次（b2–b6）从文字进入成人语境
 
-- 数据：私有仓库 injjngg-lab/speech-testsets 分支 claude/project-thread-7tm8fi（cb37779）manifest_real.jsonl 里包名带 -b2…-b6、split=test 的句子，共 14237 句（D-011 第 2 项没测过的批次）。文字是 Whisper 银标准（泰语 Thai PBS b4/b5 标了 verified=false，只作参考）。
+- 数据：私有仓库 本仓库（speech-testsets） 分支 claude/project-thread-7tm8fi（cb37779）manifest_real.jsonl 里包名带 -b2…-b6、split=test 的句子，共 14237 句（D-011 第 2 项没测过的批次）。文字是 Whisper 银标准（泰语 Thai PBS b4/b5 标了 verified=false，只作参考）。
 - 口径同 D-011 第 2 项（tests/speech_e2e/reports/d011-real-podcast-entry.md）：每段对话按 dlg+seq 顺序、用录音里的真实时间 t0，过 App 入口规则（tests/bench/dialogue_entry.Ctx + 现有打分小模型，词表 = claude/project-thread-1ma9h8 d33bb09，含 D-012 第 1 项新说法）。只测“从文字”，没跑录音识别。
 - entry 标签是语料线程按词表性类说法自动标的：entry=explicit 多数是**谈性节目里的讨论句**（科普、访谈），不是当面的床上话；“L0”= 句子里有明确床上话级别的说法。
-- 逐句明细（含原文）只放私有位置 /mnt/project-files/adult-speech-real/d012-entry/entry.jsonl，脚本在同目录 scr/entry_new.py、stats.py。本报告只有数字和归因类别。
+- 逐句明细（含原文）只放私有位置 <私有共享目录>，脚本在同目录 scr/entry_new.py、stats.py。本报告只有数字和归因类别。
 
 ## 按语言 × 批次 × 节目
 

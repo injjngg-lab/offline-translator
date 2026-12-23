@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import com.offlinetranslator.app.i18n.trKey
+import com.offlinetranslator.app.model.ModelCatalog
 
 /**
  * 联网大模型预设。地址和模型名都可在设置里改。
@@ -25,23 +27,23 @@ data class LlmProvider(
 object LlmProviders {
     val all = listOf(
         LlmProvider(
-            "gemini", "Google Gemini（免费）", "推荐", "https://generativelanguage.googleapis.com/v1beta", "gemini-3.5-flash-lite",
-            note = "免费、不绑卡，九种语言都好；免费档每天约几百句，谷歌会用内容改进产品",
+            "gemini", trKey("Google Gemini（免费）"), trKey("推荐"), "https://generativelanguage.googleapis.com/v1beta", "gemini-3.5-flash-lite",
+            note = trKey("免费、不绑卡，九种语言都好；免费档每天约几百句，谷歌会用内容改进产品"),
             keyUrl = "https://aistudio.google.com/apikey",
         ),
         LlmProvider(
-            "groq", "Groq（免费、极快）", "国外", "https://api.groq.com/openai/v1", "qwen/qwen3.8-27b",
-            note = "免费档每天约 1000 句，出字极快；小语种略弱于 Gemini",
+            "groq", trKey("Groq（免费、极快）"), trKey("国外"), "https://api.groq.com/openai/v1", "qwen/qwen3.8-27b",
+            note = trKey("免费档每天约 1000 句，出字极快；小语种略弱于 Gemini"),
             keyUrl = "https://console.groq.com/keys",
         ),
-        LlmProvider("deepseek", "DeepSeek", "国内", "https://api.deepseek.com/v1", "deepseek-chat"),
-        LlmProvider("qwen", "通义千问", "国内", "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen-plus"),
-        LlmProvider("doubao", "豆包（火山方舟）", "国内", "https://ark.cn-beijing.volces.com/api/v3", ""),
-        LlmProvider("kimi", "Kimi", "国内", "https://api.moonshot.cn/v1", ""),
-        LlmProvider("zhipu", "智谱 GLM", "国内", "https://open.bigmodel.cn/api/paas/v4", "glm-4-flash"),
-        LlmProvider("openai", "OpenAI", "国外", "https://api.openai.com/v1", ""),
-        LlmProvider("claude", "Anthropic Claude", "国外", "https://api.anthropic.com/v1", "claude-haiku-5-5"),
-        LlmProvider("custom", "自定义（OpenAI 兼容）", "自定义", "", ""),
+        LlmProvider("deepseek", "DeepSeek", trKey("国内"), "https://api.deepseek.com/v1", "deepseek-chat"),
+        LlmProvider("qwen", trKey("通义千问"), trKey("国内"), "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen-plus"),
+        LlmProvider("doubao", trKey("豆包（火山方舟）"), trKey("国内"), "https://ark.cn-beijing.volces.com/api/v3", ""),
+        LlmProvider("kimi", "Kimi", trKey("国内"), "https://api.moonshot.cn/v1", ""),
+        LlmProvider("zhipu", trKey("智谱 GLM"), trKey("国内"), "https://open.bigmodel.cn/api/paas/v4", "glm-4-flash"),
+        LlmProvider("openai", "OpenAI", trKey("国外"), "https://api.openai.com/v1", ""),
+        LlmProvider("claude", "Anthropic Claude", trKey("国外"), "https://api.anthropic.com/v1", "claude-haiku-5-5"),
+        LlmProvider("custom", trKey("自定义（OpenAI 兼容）"), trKey("自定义"), "", ""),
     )
 
     fun byId(id: String) = all.firstOrNull { it.id == id } ?: all.first()
@@ -70,8 +72,8 @@ object OnlineVoices {
     const val MODEL = "mimo-v2.5-tts"
     const val KEY_URL = "https://platform.xiaomimimo.com"
     /** 音色 id → 显示名 */
-    val ZH = listOf("冰糖" to "冰糖（活泼女声）", "茉莉" to "茉莉（知性女声）", "苏打" to "苏打（阳光男声）", "白桦" to "白桦（成熟男声）")
-    val EN = listOf("Mia" to "Mia（活泼女声）", "Chloe" to "Chloe（甜美女声）", "Milo" to "Milo（阳光男声）", "Dean" to "Dean（沉稳男声）")
+    val ZH = listOf("冰糖" to trKey("冰糖（活泼女声）"), "茉莉" to trKey("茉莉（知性女声）"), "苏打" to trKey("苏打（阳光男声）"), "白桦" to trKey("白桦（成熟男声）"))
+    val EN = listOf("Mia" to trKey("Mia（活泼女声）"), "Chloe" to trKey("Chloe（甜美女声）"), "Milo" to trKey("Milo（阳光男声）"), "Dean" to trKey("Dean（沉稳男声）"))
 }
 
 /** 离线模型档位 */
@@ -95,6 +97,14 @@ class Settings(context: Context) {
         get() = Lang.fromCode(prefs.getString("myLang", null)) ?: Lang.ZH
         set(v) = prefs.edit().putString("myLang", v.code).apply()
 
+    /** 界面语言（R57，默认中文）：设置页、按钮提示、通知等全部文字用这种语言；对方半屏仍用对方语言 */
+    var uiLang: Lang
+        get() = Lang.fromCode(prefs.getString("uiLang", null)) ?: Lang.ZH
+        set(v) = prefs.edit().putString("uiLang", v.code).apply()
+
+    /** 用户是否在 App 里选过界面语言（没选过时，跟随系统“应用语言”里给本应用设的语言） */
+    val uiLangChosen: Boolean get() = prefs.contains("uiLang")
+
     var partnerLang: Lang
         get() = Lang.fromCode(prefs.getString("partnerLang", null)) ?: Lang.EN
         set(v) = prefs.edit().putString("partnerLang", v.code).apply()
@@ -110,6 +120,17 @@ class Settings(context: Context) {
 
     /** 用户是否手动选过档位；没选过时由 App 首次启动按内存决定 */
     val qualityTierChosen: Boolean get() = prefs.contains("qualityTier")
+
+    /** 升级时把档位改回快速档、朗读关掉、界面改回“自己用”单屏，只做一次（用户 12-22：默认快速模式、默认不朗读、默认单屏） */
+    fun applyFastDefaultsOnce() {
+        if (prefs.getBoolean("fastDefaults_1222", false)) return
+        prefs.edit()
+            .putString("qualityTier", QualityTier.STANDARD.name)
+            .putBoolean("speakEnabled", false)
+            .putBoolean("flipPartner", false)
+            .putBoolean("fastDefaults_1222", true)
+            .apply()
+    }
 
     var onlineEnabled: Boolean
         get() = prefs.getBoolean("onlineEnabled", false)
@@ -180,38 +201,53 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putLong("onlineTtsWaitMs", v).apply()
 
     /**
-     * 停顿多久算一句话说完（秒）。默认 1.0 秒（原来 0.7 秒，说话中间换口气就被切断、还没说完就开始朗读）。
-     * 旧版设置页每次关闭都会把当时的值写回，所以存着的 0.7 只是旧默认值而不是用户选的：升级后清掉一次。
+     * 用户自己调过的“停顿多久算说完”（秒）；null = 没调过，按说话的语言自动定（[silenceFor]，R67）。
+     * 旧版设置页每次关闭都会把当时的值写回，所以存着的 0.7、1.0 只是旧默认值而不是用户选的：升级后各清掉一次。
      */
-    var silenceSeconds: Float
+    var silenceCustom: Float?
         get() {
             if (!prefs.getBoolean(SILENCE_MIGRATED_KEY, false)) {
                 val e = prefs.edit().putBoolean(SILENCE_MIGRATED_KEY, true)
-                if (prefs.contains("silenceSeconds") && prefs.getFloat("silenceSeconds", OLD_DEFAULT_SILENCE) == OLD_DEFAULT_SILENCE) {
+                if (prefs.contains("silenceSeconds") && prefs.getFloat("silenceSeconds", 0f) in OLD_DEFAULT_SILENCES) {
                     e.remove("silenceSeconds")
                 }
                 e.apply()
             }
-            return prefs.getFloat("silenceSeconds", DEFAULT_SILENCE)
+            return if (prefs.contains("silenceSeconds")) prefs.getFloat("silenceSeconds", PauseDefaults.FALLBACK) else null
         }
-        set(v) = prefs.edit().putFloat("silenceSeconds", v).putBoolean(SILENCE_MIGRATED_KEY, true).apply()
+        set(v) {
+            val e = prefs.edit().putBoolean(SILENCE_MIGRATED_KEY, true)
+            if (v == null) e.remove("silenceSeconds") else e.putFloat("silenceSeconds", v)
+            e.apply()
+        }
+
+    /** 停顿多久算一句话说完（秒）：用户调过就用他的；没调过按 [langs]（这一轮可能说的语言）自动定 */
+    fun silenceFor(langs: Collection<Lang>): Float = silenceCustom ?: PauseDefaults.secondsFor(langs)
+
+    /** 按住说话松手后再多录多久（秒，0–1），防最后一个字被截；不做停顿判断。用户 12-22：“算了默认0.2秒，设置里可调” */
+    var pttTailSeconds: Float
+        get() = prefs.getFloat("pttTailSeconds", 0.2f).coerceIn(0f, 1f)
+        set(v) = prefs.edit().putFloat("pttTailSeconds", v.coerceIn(0f, 1f)).apply()
 
     var ttsSpeed: Float
         get() = prefs.getFloat("ttsSpeed", 1.0f)
         set(v) = prefs.edit().putFloat("ttsSpeed", v).apply()
 
     var speakEnabled: Boolean
-        get() = prefs.getBoolean("speakEnabled", true)
+        get() = prefs.getBoolean("speakEnabled", false)   // 用户 12-22：默认不朗读，需要时在对话页打开
         set(v) = prefs.edit().putBoolean("speakEnabled", v).apply()
 
-    /** 自动模式：点一次后持续聆听，自动判断说的是哪种语言并翻译成另一种 */
+    /**
+     * 连续对话模式（原“自动模式”）：点一次后持续聆听，自动判断说的是两种语言里的哪一种并翻译成另一种。
+     * R54（12-21 用户）：默认是两个按钮按住说话，所以默认关；App 每次冷启动都回到按住说话（见 TranslatorApp）。
+     */
     var autoDetect: Boolean
-        get() = prefs.getBoolean("autoDetect", true)
+        get() = prefs.getBoolean("autoDetect", false)
         set(v) = prefs.edit().putBoolean("autoDetect", v).apply()
 
-    /** 面对面模式：上半屏倒转 180 度，方便坐在对面的人阅读 */
+    /** 面对面模式：上半屏倒转 180 度，方便坐在对面的人阅读。默认关 = “自己用”单屏（用户 12-22：“界面默认这个模式，而不是双屏模式”） */
     var flipPartner: Boolean
-        get() = prefs.getBoolean("flipPartner", true)
+        get() = prefs.getBoolean("flipPartner", false)
         set(v) = prefs.edit().putBoolean("flipPartner", v).apply()
 
     /** 一方说完并朗读后，自动切换为听另一方 */
@@ -227,6 +263,12 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("manualStop", false)
         set(v) = prefs.edit().putBoolean("manualStop", v).apply()
 
+    /** 英语识别（标准档）：自动 / 一律 VoxNexus / 一律 SenseVoice，见 [ModelCatalog.EnAsrMode]。默认自动 */
+    var enAsrMode: ModelCatalog.EnAsrMode
+        get() = prefs.getString("enAsrMode", null)?.let { runCatching { ModelCatalog.EnAsrMode.valueOf(it) }.getOrNull() }
+            ?: ModelCatalog.EnAsrMode.AUTO
+        set(v) = prefs.edit().putString("enAsrMode", v.name).apply()
+
     /**
      * 高质量档里，普通对话的短句用标准翻译模型（1.8B）翻，速度快三四倍；长句和亲密对话仍用 7B。
      * 默认开：短句两个模型译文差别不大，7B 一句要等两三秒，体验差得多。
@@ -239,6 +281,14 @@ class Settings(context: Context) {
      * 离线翻译带上前两句对话当上下文（只在标准翻译模型翻、且涉及中文时）：人名、省略的主语、人称和语气更连贯。
      * 日韩泰越↔中实测 COMET +0.4～0.7，每句多约 0.3 秒（CI）。默认开。
      */
+    /**
+     * 翻译优先速度（用户 12-22：“快模型可以在选项里自己选”）：默认关 = 每个方向自动用最准的模型；
+     * 开 = 中→英亲密句也用 VoxNexus 小模型（见 ModelCatalog.VNX_OPT_IN_DIRECTIONS），快但偶尔弄错谁对谁；D-006E 起中→英普通句默认就用小模型。
+     */
+    var preferFastMt: Boolean
+        get() = prefs.getBoolean("preferFastMt", false)
+        set(v) = prefs.edit().putBoolean("preferFastMt", v).apply()
+
     var translateWithContext: Boolean
         get() = prefs.getBoolean("translateWithContext", true)
         set(v) = prefs.edit().putBoolean("translateWithContext", v).apply()
@@ -279,6 +329,14 @@ class Settings(context: Context) {
         get() = prefs.getInt("listenSpeakers", SpeakerTracker.DEFAULT_MAX_SPEAKERS).coerceIn(2, 6)
         set(v) = prefs.edit().putInt("listenSpeakers", v.coerceIn(2, 6)).apply()
 
+    /**
+     * 切到其他应用、锁屏时继续听和翻译（R48，D-001B）：开始听时启动“对话进行中”前台服务（通知栏显示最新译文）。
+     * 关掉就恢复原来的：一离开对话页就停止收音。
+     */
+    var backgroundListen: Boolean
+        get() = prefs.getBoolean("backgroundListen", true)
+        set(v) = prefs.edit().putBoolean("backgroundListen", v).apply()
+
     var earlyAsr: Boolean
         get() = prefs.getBoolean("earlyAsr", true)
         set(v) = prefs.edit().putBoolean("earlyAsr", v).apply()
@@ -293,17 +351,85 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putBoolean("earlyPreview", v).apply()
 
     /** 在每句译文下面显示各步耗时（识别、翻译用了多久、用的哪个模型），排查慢的时候用 */
+    /** F4：对话中切到后台时，通知栏留一个“继续对话”入口（默认开） */
+    var continueNotice: Boolean
+        get() = prefs.getBoolean("continueNotice", true)
+        set(v) = prefs.edit().putBoolean("continueNotice", v).apply()
+
+    /**
+     * 边说边出时要不要显示还会变的淡色字（R72，用户 12-23：“不要这个老是跳来跳去的灰色的字，改来改去的”“选项里面加个选项”）。
+     * 默认不显示：屏幕上只出已经定下来的原文和说完的小半句的译文。
+     * 用户 12-23 再定：原文、译文各一个开关，默认都关（“可以选项里面打开原文的灰字，或者说译文的灰字”）。
+     * 译文这个：没说完的半句也先翻出来用淡色显示。
+     */
+    var showDraftGray: Boolean
+        get() = prefs.getBoolean("showDraftGray", false)
+        set(v) = prefs.edit().putBoolean("showDraftGray", v).apply()
+
+    /**
+     * 原文这个：每次识别的结果直接显示（末尾几个字会跟着改）；关 = 只出两次识别一致的部分。
+     * 默认开（R77，用户 12-23 真机：“用户使用时往往是希望看到对方说的最新的话”“希望最新这段直接用正常颜色显示（哪怕之后还会改几个字）”）；
+     * 上午按 R72 默认关过一版，设置页退出时会把当时的“关”存下来，所以换了存储名，老用户也按新默认来。
+     */
+    var showDraftLiveSource: Boolean
+        get() = prefs.getBoolean("showDraftLiveSourceV2", true)
+        set(v) = prefs.edit().putBoolean("showDraftLiveSourceV2", v).apply()
+
+    /**
+     * 对话气泡里显示什么（R73，用户 12-23：“只显示译文…或者高亮原文，或者高亮译文”）：
+     * 0 自动（自己说的突出原文、对方说的突出译文，原来的样子）、1 都显示突出原文、2 都显示突出译文、3 只显示译文、4 只显示原文。
+     */
+    var bubbleView: Int
+        // 默认 2（都显示、突出译文）：用户 12-23 19:28 真机后更正“应该是译文在上高亮，原文在下面灰色”“默认译文突出，是的”。
+        // 之前默认 1（突出原文）；设置页退出时会把当时的值存下来，所以换了存储名，老用户也跟着新默认走
+        get() = prefs.getInt("bubbleViewV2", 2).coerceIn(0, 4)
+        set(v) = prefs.edit().putInt("bubbleViewV2", v).apply()
+
+    /** 对话文字大小（R75，用户 12-23：“字号选择小，但高亮的文字还是非常大”）“字号现在选到最小，可能还是有点大…调整的范围”）：
+     * 0 特小、1 小、2 标准、3 大、4 特大；原文、译文、突出的大字一起变 */
+    var bubbleFont: Int
+        get() = prefs.getInt("bubbleFontV2", 0).coerceIn(0, 4)   // 默认 0：用户 12-23“然后字体默认是最小”
+        set(v) = prefs.edit().putInt("bubbleFontV2", v).apply()
+
+    /** 长段话不分小段、整段显示（R74，用户 12-23：“默认是这种短的，然后可以选择长的”）；默认关 = 分成短小段，原文挨着译文 */
+    var longParas: Boolean
+        get() = prefs.getBoolean("longParas", false)
+        set(v) = prefs.edit().putBoolean("longParas", v).apply()
+
     var showTiming: Boolean
         get() = prefs.getBoolean("showTiming", false)
         set(v) = prefs.edit().putBoolean("showTiming", v).apply()
 
-    /** 始终按亲密/成人对话翻译（关闭时自动判断：出现成人说法后的一段时间内才按亲密口语翻） */
-    var intimateAlways: Boolean
-        get() = prefs.getBoolean("intimateAlways", false)
+    /** R71：本机留最近 30 句录音，“上传诊断数据”时一起带上（查听错用）；关掉就不留、已留的删掉 */
+    /** R71 第二批：对话页录屏（只录本 App 对话页最近约 3 分钟，开发测试用，上传诊断数据时一起带上）；关掉就不录、已录的删掉 */
+    var diagScreenRecord: Boolean
+        get() = prefs.getBoolean("diagScreenRecord", true)
+        set(v) = prefs.edit().putBoolean("diagScreenRecord", v).apply()
+
+    var diagKeepAudio: Boolean
+        get() = prefs.getBoolean("diagKeepAudio", true)
+        set(v) = prefs.edit().putBoolean("diagKeepAudio", v).apply()
+
+    /**
+     * 亲密模式（R52，用户 12-21：“软件默认普通场景不进入成人向，打开亲密模式才优先成人向”；同日同意并成一个开关）：默认关。
+     * 关：不自动进入成人语境，只有对方这句话本身说了明确的成人说法才按原意忠实翻（多义词一律按普通意思）；
+     * 开：从第一句起就按亲密/成人对话翻（原来的“始终按亲密对话翻译”），不等自动判断。
+     * 以前打开过“始终按亲密对话翻译”的，升级后亲密模式按开算（不让已经在用的人突然变了）。
+     */
+    var intimateMode: Boolean
+        get() = prefs.getBoolean("intimateMode", prefs.getBoolean("intimateAlways", false))
         set(v) {
-            prefs.edit().putBoolean("intimateAlways", v).apply()
-            com.offlinetranslator.app.mt.AdultContext.always = v
+            prefs.edit().putBoolean("intimateMode", v).apply()
+            applyIntimate()
         }
+
+    /** 把亲密模式写进成人语境判断（启动时、改设置时调用） */
+    fun applyIntimate() {
+        val on = intimateMode
+        com.offlinetranslator.app.mt.AdultContext.mode = on
+        com.offlinetranslator.app.mt.AdultContext.always = on
+        com.offlinetranslator.app.mt.AdultContext.reset()
+    }
 
     /** GitHub 下载加速前缀，例如 https://ghfast.top/ ，留空表示直连 */
     var githubMirror: String
@@ -357,10 +483,9 @@ class Settings(context: Context) {
         private const val OLD_DEFAULT_ONLINE_TIMEOUT_MS = 2500L
         private const val PROVIDER_MIGRATED_KEY = "onlineDefaultsMigrated1214"
 
-        /** “停顿多久算说完”的默认值（秒） */
-        const val DEFAULT_SILENCE = 1.0f
-        private const val OLD_DEFAULT_SILENCE = 0.7f
-        private const val SILENCE_MIGRATED_KEY = "silenceDefaultMigrated"
+        /** “停顿多久算说完”历次的统一默认值（现在按语言定，见 [PauseDefaults]） */
+        private val OLD_DEFAULT_SILENCES = setOf(0.7f, 1.0f)
+        private const val SILENCE_MIGRATED_KEY = "silenceDefaultMigrated2"
 
         // 2026-12 实测（FLoRes 20 个方向，COMET wmt22-da）：Hy-MT3-1.8B Q4_K_M 87.2，优于 Hy-MT2-1.8B Q4 86.7、
         // Q8_0 87.1 不值得；Hy-MT3-7B Q4_K_M 87.8，但速度慢 4–5 倍。

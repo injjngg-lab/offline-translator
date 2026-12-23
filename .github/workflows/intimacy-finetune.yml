@@ -14,22 +14,22 @@ on:
 permissions: { contents: write }
 
 env:
-  # D-013 第 6 项：识别听错增强。设置和接进 App 的 me5s-pair3 完全一样（e5-small、六语、2 轮、冻底 2 层、75 分钟、不挖难反例、
-  # 通用反例每轮 8000），只多两样：老台词录音的识别结果当训练句（ASR_DIR，asr_aug.py 生成）、语料 30% 按识别混淆表改成听歪的样子。
-  # 英中泰老挝四语的语料和 pair3 时一样（日越 D-010 补过），所以比 pair3 就是比“加不加识别听错增强”。
-  # 历史：me5b-javi1/javi2（D-010，e5-base 只训日越，越南语接进 App 的是 javi1）——产物别覆盖。
-  BASE: intfloat/multilingual-e5-small
-  TAG: me5s-asr1
-  LANGS: zh,en,ja,vi,th,lo
-  CTX_LANGS: ''
-  EPOCHS: '2'
-  FREEZE: '2'
-  MINE: '0'
-  GEN: '8000'
-  TRAIN_MIN: '75'
+  # D-021 第 4 项：泰语专用打分模型（照越南 javi1：底模 multilingual-e5-base、3 轮、冻底 4 层、第 2 轮起加字幕难反例），
+  # 只训泰语（中英当上文来源），并照 asr1 加识别听错增强（老台词识别结果 + 30% 语料按识别混淆表改歪）。比的是泰语现用的 asr1。
+  # 历史：me5s-pair3（英/老挝前用）、me5s-asr1（中/泰/老挝在用）、me5b-javi1（越南在用）、asr2–asr7（英语未接）——产物别覆盖。
+  BASE: intfloat/multilingual-e5-base
+  TAG: me5b-th1
+  LANGS: th
+  CTX_LANGS: zh,en
+  EPOCHS: '3'
+  FREEZE: '4'
+  MINE: '1200'
+  GEN: '12000'
+  TRAIN_MIN: '150'
   ASR_DIR: tests/bench/intimacy/corpus/asr
   ASR_NOISE: '0.3'
-  LLAMA_FULL: '1'   # e5-small 云端全量打分来得及（pair3 就是这样）
+  ASR_SOFT: '0'
+  LLAMA_FULL: '0'
   PY: /tmp/venv/bin/python
 
 jobs:
@@ -64,14 +64,14 @@ jobs:
         timeout-minutes: 20
         run: |
           $PY tests/bench/intimacy/finetune.py --phase train --base "$BASE" --neg /tmp/neg --out /tmp/smoke --langs "$LANGS" --ctx-langs "$CTX_LANGS" \
-            --epochs 2 --max-corpus 8 --train-lines 3000 --stream 500 --gen-per-epoch 30 --max-steps 12 --log-every 2 --mine 8 --mine-pool 64 --freeze-layers "$FREEZE" --asr-dir "$ASR_DIR" --asr-noise "$ASR_NOISE"
+            --epochs 2 --max-corpus 8 --train-lines 3000 --stream 500 --gen-per-epoch 30 --max-steps 12 --log-every 2 --mine 8 --mine-pool 64 --freeze-layers "$FREEZE" --asr-dir "$ASR_DIR" --asr-noise "$ASR_NOISE" $( [ "$ASR_SOFT" = 1 ] && echo --asr-soft )
           rm -rf /tmp/smoke
       - name: 微调（每 100 步打印进度和预计剩余时间）
         timeout-minutes: 200
         run: |
           $PY tests/bench/intimacy/finetune.py --phase train --base "$BASE" --neg /tmp/neg --out /tmp/ft --langs "$LANGS" --ctx-langs "$CTX_LANGS" \
             --epochs "$EPOCHS" --train-minutes "$TRAIN_MIN" --freeze-layers "$FREEZE" --mine "$MINE" --gen-per-epoch "$GEN" \
-            --asr-dir "$ASR_DIR" --asr-noise "$ASR_NOISE"
+            --asr-dir "$ASR_DIR" --asr-noise "$ASR_NOISE" $( [ "$ASR_SOFT" = 1 ] && echo --asr-soft )
       - name: 转 GGUF 并先上传模型
         env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
         run: |

@@ -14,7 +14,7 @@ import adult_cases  # noqa: E402
 from adult_lexicon import LANGS, glossary  # noqa: E402
 
 CFG = {"zh": "cmn_hans_cn", "en": "en_us", "ja": "ja_jp", "vi": "vi_vn", "th": "th_th", "ko": "ko_kr",
-       "lo": "lo_la", "hi": "hi_in", "ms": "ms_my"}
+       "lo": "lo_la", "hi": "hi_in", "ms": "ms_my", "ar": "ar_eg"}
 
 
 def fleurs(lang):

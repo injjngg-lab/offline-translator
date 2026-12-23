@@ -6,10 +6,20 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bench"))
 import adult_lexicon  # noqa: E402
 import scene_terms  # noqa: E402
+import spoken_numbers  # noqa: E402
+import new_words  # noqa: E402
+import proper_names  # noqa: E402
+
+# D-001W：不认术语表的模型（VoxNexus 快模型、MiLMMT）先把新词换成普通说法再翻（App: NewWords.PLAIN_FOR_UNGLOSSED）
+PLAIN_FOR_UNGLOSSED = False   # 与 NewWords.PLAIN_FOR_UNGLOSSED 一致：云端评测换普通说法反而更差，改为含新词的句子交给混元（new_words.has_hit）
+# D-002W：快模型改为新词直接换成目标语言译法（App: NewWords.MIX_FOR_VNX / MIX_FOR_MIL）
+MIX_FOR_VNX = True
+MIX_FOR_MIL = True    # 云端第 4 轮：MiLMMT 新词翻对 7.9%→62.0%
 
 LANGS = {"zh": ("中文", "Chinese"), "en": ("英语", "English"), "ja": ("日语", "Japanese"),
          "vi": ("越南语", "Vietnamese"), "th": ("泰语", "Thai"), "ko": ("韩语", "Korean"),
-         "lo": ("老挝语", "Lao"), "hi": ("印地语", "Hindi"), "ms": ("马来语", "Malay")}
+         "lo": ("老挝语", "Lao"), "hi": ("印地语", "Hindi"), "ms": ("马来语", "Malay"),
+         "ar": ("阿拉伯语", "Arabic")}
 
 
 def base(text, s, t):
@@ -61,10 +71,32 @@ def base_adult(text, s, t, kind=None):
             f"swear words, pet names or interjections that are not in it, without additional explanation.\n\n{text}")
 
 
-def build(variant, text, s, t):
+LIMIT_ADULT = 8
+SHARED_MIN_PIECES = 3
+
+
+def shared_terms(pieces, s, t):
+    """D-019（App: OfflineTranslator.sharedTerms）：成人语境下一句分成 3 段以上翻时，各段术语按先后合起来去重（不分大小写），
+    不超过 LIMIT_ADULT 条时第 2 段起都用这同一份（提示词开头一样，翻译模型接着用读过的部分；第 1 段照旧，首字不变慢）；
+    超过或不到 3 段返回 None（照旧每段自己的）。"""
+    if len(pieces) < SHARED_MIN_PIECES:
+        return None
+    seen, out = set(), []
+    for p in pieces:
+        for a, b in scene_terms.merge(adult_lexicon.glossary(p, s, t, adult=True), p, s, t, LIMIT_ADULT, intimate=True):
+            if a.lower() not in seen:
+                seen.add(a.lower())
+                out.append((a, b))
+    return out if len(out) <= LIMIT_ADULT else None
+
+
+def build(variant, text, s, t, shared=None):
     # 与 App 一致：词表命中在前，场景术语（scene_terms.json，如机场的 gate→登机口）补在后面，总数不超过 6 / 8 条
+    # shared：成人语境分段翻译时各段共用的术语（shared_terms，D-019），只用于成人方案
     terms = scene_terms.merge(adult_lexicon.glossary(text, s, t), text, s, t, 6)
-    cterms = scene_terms.merge(adult_lexicon.glossary(text, s, t, adult=True), text, s, t, 8)  # 评测句都处在成人对话里
+    cterms = shared if shared is not None else scene_terms.merge(adult_lexicon.glossary(text, s, t, adult=True), text, s, t, 8, intimate=True)  # 评测句都处在成人对话里
+    # D-011L（App: buildPrompt）：泰语民间计时、越南语数字词先改成阿拉伯数字再放进提示词；术语表仍按原文查
+    text = spoken_numbers.normalize(text, s)
     if variant == "plain":
         return base(text, s, t)
     if variant == "prod":
@@ -83,12 +115,85 @@ def build(variant, text, s, t):
 def milmmt_prompt(text, src, tgt):
     """小米 MiLMMT-46（App 的老挝语专用模型 ModelCatalog.MT_LO）模型卡格式；和 OfflineTranslator.milmmtPrompt 逐字一致。"""
     sn, tn = LANGS[src][1], LANGS[tgt][1]
-    return f"Translate this from {sn} to {tn}:\n{sn}: {text}\n{tn}:"
+    if PLAIN_FOR_UNGLOSSED:   # D-001W：不认术语表，新词先换成普通说法（App: NewWords.PLAIN_FOR_UNGLOSSED）
+        text = new_words.shared().plain(text, src, new_words.FORCE_INTIMATE)
+    elif MIX_FOR_MIL:   # D-002W（App: NewWords.MIX_FOR_MIL）
+        text = new_words.shared().mix(text, src, tgt, new_words.FORCE_INTIMATE)
+    return f"Translate this from {sn} to {tn}:\n{sn}: {spoken_numbers.normalize(text, src)}\n{tn}:"
+
+
+PLAMO_LANG = {"zh": "zh-hans"}
+
+
+def plamo_prompt(text, src, tgt, adult, shared=None):
+    """PLaMo 3 Translate（候选，D-023 筛查）：模型卡 PFML3 格式，术语表放进它原生的 glossary 字段（和混元同一份术语，成人语境带成人术语）。
+    BOS 由推理程序加。"""
+    if adult:
+        terms = shared if shared is not None else scene_terms.merge(adult_lexicon.glossary(text, src, tgt, adult=True), text, src, tgt, 8)
+    else:
+        terms = scene_terms.merge(adult_lexicon.glossary(text, src, tgt), text, src, tgt, 6)
+    g = "".join(f"<|plamo:index|>{a}<|plamo:item|>{b}" for a, b in terms)
+    tl = PLAMO_LANG.get(tgt, tgt)
+    return ("<|plamo:tag|>dataset<|plamo:msg|>translation" + (f"<|plamo:tag|>glossary{g}" if g else "")
+            + f"<|plamo:tag|>input<|plamo:msg|>{spoken_numbers.normalize(text, src)}<|plamo:tag|>output<|plamo:key|>lang<|plamo:val|>{tl}<|plamo:msg|>")
+
+
+_DADDY = re.compile(r"(?<![A-Za-z])[Dd]addy(?![A-Za-z])")
+
+
+_EN_TOKEN = re.compile(r"[A-Za-z][A-Za-z']*|[.!?]")
+_EN_NAME_SKIP = {"i", "i'm", "i'll", "i've", "i'd", "daddy", "daddy's", "mommy", "mommy's", "mom", "dad", "baby",
+                 "babe", "god", "jesus", "christ", "lord", "sir", "master", "mistress", "ma'am", "ok", "okay", "oh", "yes", "no"}
+
+
+def en_has_name(text):
+    """D-022：英语句子里有没有专有名词（句中大写开头的词，不算句首、I/I'm 和称呼 Daddy/Baby/God 等、全大写缩写）。
+    有就不交给快模型（它把 Temple of Heaven 翻成“天宫”）。和 App OfflineTranslator.hasEnName 一致。"""
+    start = True
+    for m in _EN_TOKEN.finditer(text):
+        w = m.group(0)
+        if w in ".!?":
+            start = True
+            continue
+        if not start and w[0].isupper() and w.lower() not in _EN_NAME_SKIP and not w.isupper():
+            return True
+        start = False
+    return False
+
+
+def vnx_names_in(text, src_lang, tgt_lang):
+    """D-006E：英↔中交给快模型前，专名先换成另一种语言的标准译法（App OfflineTranslator.vnxTranslate → ProperNames.mix）。
+    返回 (换后的文字, 换进去的译法)"""
+    return proper_names.shared().mix(text, src_lang, tgt_lang)
+
+
+def vnx_names_out(out, inserted, src_lang, tgt_lang):
+    """D-006E：快模型译文的修补（句中 The Forbidden City → the、英→中抄错一个字），App ProperNames.fixOutput"""
+    return proper_names.fix_output(out, inserted, src_lang, tgt_lang)
+
+
+def en_has_unlisted_name(text):
+    """D-006E：英语句子里有没有词表认不出的专名（词表认出来的先去掉再看大写词）。有就交混元（App OfflineTranslator.hasUnlistedEnName）"""
+    return en_has_name(proper_names.shared().covered_caps(text))
+
+
+def vnx_plain(out, src_lang, tgt_lang, adult):
+    """D-022：快速档成人微调版不在成人语境时，中→英译文里独立的 daddy 改回 dad（普通句“我爸”被翻成 daddy 是成人向外溢，R52★）。
+    和 App OfflineTranslator.plainVnx 一致。"""
+    if adult or src_lang != "zh" or tgt_lang != "en":
+        return out
+    return _DADDY.sub(lambda m: "Dad" if m.group(0)[0] == "D" else "dad", out)
+
+
+_STUCK = re.compile(r"(.{1,4}?)\1{11,}", re.S)
 
 
 def unusable(out, src):
     """译文不能用：空的、和原文一样，或只有对话模板记号/零宽字符（App: OfflineTranslator.unusable，老挝语专用模型这样时换混元重翻）"""
     if not out.strip() or out.strip() == src.strip():
+        return True
+    # R60：一小段（1–4 字符）连着重复 12 遍以上的“卡带”译文（原文没有这种重复时）
+    if _STUCK.search(out) and not _STUCK.search(src):
         return True
     if "<｜hy_" in out or "<start_of_turn>" in out or "<end_of_turn>" in out:
         return True

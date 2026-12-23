@@ -46,6 +46,32 @@ IDX = _build()
 FORMS = {f for v in IDX.values() for f in v}
 
 
+_TONE = None
+
+
+def char_py_tone(ch):
+    """单字默认读音，带声调数字（ma1/ma2…，轻声 5），查 assets/zh_fix/char_pinyin_tone.tsv（App 读同一张表）；表里没有的字原样。
+    新词同音纠错只认声调也一样的（团拨 tuan2 bo1 = 团播；搞得 ≠ 高德）"""
+    global _TONE
+    if _TONE is None:
+        p = Path(__file__).resolve().parents[2] / "app/src/main/assets/zh_fix/char_pinyin_tone.tsv"
+        _TONE = {l[0]: l[2:].strip() for l in p.read_text(encoding="utf-8").splitlines() if len(l) > 2 and l[1] == "\t"}
+    return _TONE.get(ch, ch)
+
+
+def syl_tone(text):
+    return [char_py_tone(c) for c in text]
+
+
+def build_index(words, sylf=None):
+    """任意一组中文目标词（纯汉字 2–4 字）的读音索引：新词表的同音纠错用（new_words.zh_fixer，App: ChineseHomophoneFixer.withForms）"""
+    idx = {}
+    for f in words:
+        if 2 <= len(f) <= 4 and CJK.match(f):
+            idx.setdefault(tuple((sylf or syl)(f)), []).append(f)
+    return idx, {f for v in idx.values() for f in v}
+
+
 def _jieba_words():
     import jieba
     p = Path(jieba.__file__).parent / "dict.txt"
@@ -65,15 +91,17 @@ WORDS = _jieba_words()
 PROTECT = {"取票", "他要", "她要", "它要", "人要", "一进", "新伙伴", "时候要", "好物", "千玺", "叫叫", "幺六"}
 
 
-def correct(text, cold=False):
+def correct(text, cold=False, idx=None, forms=None, sylf=None):
     """返回 (纠正后文本, [(原词, 改成)])。只看由完整 jieba 词拼成的 2–4 字片段，避免跨词误改（我们一起 ≠ 梦遗）。
 
     cold=True：这句话本身没有任何明确的成人说法、对话也不在成人语境里（App：AdultContext.peek 为假）。这时把普通话改成
     成人词风险很大（真机会出现“你取票了吗→你去嫖了吗”），只在证据足够时才改：一句里有两处不同的同音成人词，
     或者改成的词有 3 个字以上、且原文那几个字各自成词（小木狗→小母狗；新伙伴 里“伙伴”是词，不改）。"""
     import jieba
+    idx = IDX if idx is None else idx
+    forms = FORMS if forms is None else forms
     toks = jieba.lcut(text, HMM=False)
-    ys = syl(text)
+    ys = (sylf or syl)(text)
     starts, pos = [], 0
     for t in toks:
         starts.append(pos)
@@ -85,11 +113,11 @@ def correct(text, cold=False):
             if k + m > len(toks):
                 continue
             w = "".join(toks[k:k + m])
-            if (not (2 <= len(w) <= 4) or not CJK.match(w) or w in FORMS or w in PROTECT or WORDS.get(w, 0) >= MIN_FREQ
+            if (not (2 <= len(w) <= 4) or not CJK.match(w) or w in forms or w in PROTECT or WORDS.get(w, 0) >= MIN_FREQ
                     or FUNC & set(w)):
                 continue
             key = tuple(ys[starts[k]:starts[k] + len(w)])
-            cand = IDX.get(key)
+            cand = idx.get(key)
             if cand:
                 plan.append((k, m, w, cand[0]))
                 k += m
@@ -135,6 +163,8 @@ CTX_FIXES = [
     (r"(?<![手腿脚头舌往向里外出])[伸申]一点", "深一点"),
     (r"再[伸申身]点", "再深点"),
     (r"[稀西]蛋蛋", "吸蛋蛋"),
+    # 用户 12-22 真机截图：“看你的淫水都流出来”识别成“烟水”（烟水平时只在“烟水茫茫”这种书面语里，后面跟着流/出来就是淫水）
+    (r"烟水(?=都?(?:流|出来|好多|这么多|真多))", "淫水"),
 ]
 _CTX_RE = [(re.compile(a), b) for a, b in CTX_FIXES]
 

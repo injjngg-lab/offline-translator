@@ -23,6 +23,12 @@ object SpeechHold {
      */
     const val STUCK_HEARING_MS = 30_000L
 
+    /** 安静满这么久（秒）才算真说完、可以念（原来的统一停顿判断；用户嫌过 0.7 秒“还没说完就开始朗读”） */
+    const val SPEAK_QUIET_SECONDS = 1.0f
+
+    /** 停顿判断是 [silence] 秒时，切出来之后还要再安静多少毫秒才满 [SPEAK_QUIET_SECONDS] */
+    fun settleMs(silence: Float): Long = ((SPEAK_QUIET_SECONDS - silence).coerceAtLeast(0f) * 1000).toLong()
+
     /** 一段译文是现在念还是先压着：这句话已经念出去一部分就不再压（否则合并后会重复念） */
     fun shouldHold(alreadySpokeSome: Boolean, userSpeaking: Boolean, laterSegmentQueued: Boolean): Boolean =
         !alreadySpokeSome && (userSpeaking || laterSegmentQueued)
@@ -43,7 +49,7 @@ object SpeechHold {
         else -> MAX_MERGED_CHARS_OTHER
     }
 
-    private const val KEEP_END = "？！?!，、,;；:：…—-"
+    private const val KEEP_END = "？！?!，、,;；:：…—-؟،؛"
     private const val FULL_STOPS = "。.．｡।"
 
     /** 把被停顿切开的两段原文接成一句：去掉前半段句末的句号，用逗号接上后半段 */
@@ -68,6 +74,8 @@ object SpeechHold {
             Lang.JA -> head + (if (keep) "" else "、") + b
             // 泰语、老挝语不用逗号，分句之间空一格
             Lang.TH, Lang.LO -> "$head $b"
+            // 阿拉伯语用阿拉伯逗号
+            Lang.AR -> head + (if (keep) " " else "، ") + b
             else -> head + (if (keep) " " else ", ") + b
         }
     }
@@ -123,6 +131,22 @@ object SpeechHold {
     enum class Decision { WAIT, RELEASE, STUCK }
 
     /** 看门狗用：每隔一小会儿喂一次当前状态，告诉调用方压着的朗读该不该放行 */
+    /**
+     * 停止收音时交出的最后半句能不能直接当成提前那段（D-002H，R29 提速）：
+     * 提前那段是它的前缀（起点相同）、多出来的部分不超过 [maxExtraSamples]（最多就是没满的停顿 + 松手补录），
+     * 而且提前切句之后说话检测没再听到说话（[speechSinceEarly] 为 false）——多出来的只是安静。
+     * 能就返回提前那段（识别结果就能复用，而且和停顿满了正式切句的结果一致）；不能返回 null，照旧识别整段。
+     * 真人录音实测（tests/speech_e2e/ptt_release_bench.py，SenseVoice）：带着这截安静去识别，中文 25%、英语 45% 的句子
+     * 结果会变（有好有坏、没有规律），截掉才和原来一模一样。
+     */
+    fun trimToEarly(samples: FloatArray, early: FloatArray, speechSinceEarly: Boolean, maxExtraSamples: Int): FloatArray? {
+        if (speechSinceEarly || early.isEmpty()) return null
+        val extra = samples.size - early.size
+        if (extra <= 0 || extra > maxExtraSamples) return null
+        for (i in early.indices) if (samples[i] != early[i]) return null
+        return early
+    }
+
     class QuietTracker(
         private val quietMs: Long = RELEASE_QUIET_MS,
         private val stuckMs: Long = STUCK_HEARING_MS,

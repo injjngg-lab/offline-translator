@@ -15,7 +15,7 @@ class TurnWindowTest {
 
     @Test
     fun windowGrowsUntilLimitThenCommits() {
-        val t = TurnWindow(Lang.EN, Lang.ZH)
+        val t = TurnWindow(Lang.EN, Lang.ZH, TurnWindow.MAX_OPEN_SECONDS * TurnWindow.SAMPLE_RATE)   // 按 20 秒窗口写的例子
         assertFalse(t.admit(sec(6f)))
         t.openSource = "So the thing is"
         t.openTranslation = "问题是"
@@ -111,5 +111,50 @@ class TurnWindowTest {
         t.openSource = "我们今天去公园然后吃饭"
         t.commit()
         assertEquals(listOf("我们今天去公园", "然后吃饭"), t.contextFor(listOf("再回家"), 0))
+    }
+
+    /** D-020：停顿时提前打分按“这一段并进来以后”的样子切（还没 admit），切法和正式那路 admit 之后一样 */
+    @Test
+    fun splitOpenBeforeAdmitMatchesAfter() {
+        val t = TurnWindow(Lang.ZH, Lang.EN)
+        t.admit(sec(3f))
+        t.openPieces = listOf("我们今天去公园")
+        val early = t.splitOpen("我们今天去公园然后吃饭", pendingSegments = 1)
+        // 不算将要并进来的那段：只有一段录音时整段不切，和正式那路对不上（D-019 以前提前打分命中不了的原因之一）
+        assertEquals(listOf("我们今天去公园然后吃饭"), t.splitOpen("我们今天去公园然后吃饭"))
+        t.admit(sec(3f))
+        assertEquals(t.splitOpen("我们今天去公园然后吃饭"), early)
+        assertEquals(listOf("我们今天去公园", "然后吃饭"), early)
+    }
+
+    @Test
+    fun joinQueuedSegments() {
+        // D-018L：排着队的两段并成一段，中间垫一小段安静；超过整轮窗口就不并
+        val sr = TurnWindow.SAMPLE_RATE
+        val a = FloatArray(3 * sr) { 0.5f }
+        val b = FloatArray(2 * sr) { -0.5f }
+        val j = TurnWindow.joinQueued(a, b, Lang.ZH)!!
+        assertEquals(a.size + TurnWindow.GAP_SAMPLES + b.size, j.size)
+        assertEquals(0.5f, j[a.size - 1], 0f)
+        assertEquals(0f, j[a.size], 0f)
+        assertEquals(-0.5f, j[a.size + TurnWindow.GAP_SAMPLES], 0f)
+        assertEquals(null, TurnWindow.joinQueued(FloatArray(6 * sr), FloatArray(4 * sr), Lang.ZH))
+        // 日语窗口 20 秒，同样长度能并
+        assertEquals(true, TurnWindow.joinQueued(FloatArray(6 * sr), FloatArray(4 * sr), Lang.JA) != null)
+    }
+
+    /** D-016/D-017L 提速：中文/越南语/英语未定稿窗口 10 秒，其他语言 20 秒（和 longform_bench.open_seconds 同） */
+    @Test
+    fun openWindowPerLanguage() {
+        assertEquals(10, TurnWindow.openSecondsFor(Lang.ZH))
+        assertEquals(10, TurnWindow.openSecondsFor(Lang.VI))
+        assertEquals(10, TurnWindow.openSecondsFor(Lang.EN))
+        assertEquals(20, TurnWindow.openSecondsFor(Lang.JA))
+        val z = TurnWindow(Lang.ZH, Lang.EN)
+        assertFalse(z.admit(sec(6f)))
+        assertTrue(z.admit(sec(5f)))      // 6+0.2+5 > 10 秒 → 前面定稿
+        val e = TurnWindow(Lang.JA, Lang.ZH)
+        assertFalse(e.admit(sec(6f)))
+        assertFalse(e.admit(sec(5f)))
     }
 }

@@ -1,0 +1,85 @@
+name: 新词翻译评测（R70 D-001W）
+# tests/new_words/cases.jsonl 的新词例句：混元 1.8B 加/不加新词术语、VoxNexus 快模型 / 老挝 MiLMMT 直接翻 / 新词先换普通说法，比新词翻对率和 chrF。
+on:
+  push:
+    branches: [ claude/project-thread-vk30v2 ]
+    paths: [ 'tests/new_words/run.txt', '.github/workflows/new-words-eval.yml' ]
+  workflow_dispatch:
+permissions: { contents: write, actions: read }
+concurrency: { group: new-words-eval, cancel-in-progress: true }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { cfg: hy_base, shard: 1/4 }
+          - { cfg: hy_base, shard: 2/4 }
+          - { cfg: hy_base, shard: 3/4 }
+          - { cfg: hy_base, shard: 4/4 }
+          - { cfg: hy_terms, shard: 1/4 }
+          - { cfg: hy_terms, shard: 2/4 }
+          - { cfg: hy_terms, shard: 3/4 }
+          - { cfg: hy_terms, shard: 4/4 }
+          - { cfg: vnx_raw, shard: 1/1 }
+          - { cfg: vnx_mix, shard: 1/1 }
+          - { cfg: mil_raw, shard: 1/1 }
+          - { cfg: mil_mix, shard: 1/1 }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 编译（与 App 相同的推理代码）
+        run: |
+          ABIS="" ./scripts/fetch-deps.sh
+          case "${{ matrix.cfg }}" in
+            hy*|mil*) cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
+                      cmake --build build-host -j$(nproc) --target mt_cli > /dev/null ;;
+            vnx*) cmake -S tests/host/vnx -B build-vnx -DCMAKE_BUILD_TYPE=Release > /dev/null
+                  cmake --build build-vnx -j$(nproc) --target vnx_ext > /dev/null ;;
+          esac
+      - name: 下载模型
+        run: |
+          case "${{ matrix.cfg }}" in
+            hy*) gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf ;;
+            mil*) curl -fsSL --retry 5 -o model.gguf https://huggingface.co/mradermacher/MiLMMT-46-4B-v1.0-GGUF/resolve/main/MiLMMT-46-4B-v1.0.Q4_K_M.gguf ;;
+            vnx*) curl -fsSL --retry 5 -H "Authorization: Bearer $HF_TOKEN" -o model.gguf \
+                    https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF/resolve/main/VoxNexus-MT-0.6B-Q4_0.gguf ;;
+          esac
+          ls -lh model.gguf
+      - name: 翻译
+        run: |
+          s=$(echo "${{ matrix.shard }}" | tr / _)
+          case "${{ matrix.cfg }}" in
+            vnx*) CLI=$(find build-vnx/vnx-build -name voxnexus-mt-cli -type f | head -1) ;;
+            *) CLI=build-host/mt_cli ;;
+          esac
+          python3 tests/new_words/run_eval.py run ${{ matrix.cfg }} "$CLI" model.gguf "nw-${{ matrix.cfg }}-$s.jsonl" --shard ${{ matrix.shard }} --threads $(nproc) $(grep -q "^ex0=1" tests/new_words/run.txt && echo --ex0)
+      - uses: actions/upload-artifact@v4
+        with: { name: "nw-${{ matrix.cfg }}-${{ strategy.job-index }}", path: "nw-*.jsonl" }
+  report:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "nw-*", merge-multiple: true, path: res }
+      - name: 报告
+        run: |
+          python3 tests/new_words/run_eval.py report report-new-words.md res/*.jsonl
+          cat report-new-words.md >> "$GITHUB_STEP_SUMMARY"
+          cat res/*.jsonl > results-new-words.jsonl
+      - uses: actions/upload-artifact@v4
+        with: { name: "nw-report", path: "report-new-words.md" }
+      - name: 报告存进 release new-words-eval
+        run: |
+          REL=new-words-eval
+          gh release view $REL -R ${{ github.repository }} > /dev/null 2>&1 || gh release create $REL -R ${{ github.repository }} --prerelease --title "新词翻译评测报告" --notes "tests/new_words 新词翻译评测（R70 D-001W）报告与逐条结果" || true
+          for i in 1 2 3; do gh release upload $REL report-new-words.md results-new-words.jsonl -R ${{ github.repository }} --clobber && break; sleep 10; done

@@ -334,7 +334,7 @@ def train(a, out, neg_dir, langs):
         enc.train()
         return out
 
-    asr_pairs, asr_conf = asr_aug.load(a.asr_dir) if a.asr_dir else ({}, {})
+    asr_pairs, asr_conf = asr_aug.load(a.asr_dir, a.asr_soft) if a.asr_dir else ({}, {})
     if a.asr_dir:
         print("识别听错增强：" + "，".join(f"{l} 识别结果 {len(asr_pairs.get(l, []))} 句、混淆表 {len(asr_conf.get(l, {}))} 条" for l in data)
               + f"；语料按 {a.asr_noise:.0%} 的机会改成听歪的样子", flush=True)
@@ -545,6 +545,7 @@ def main():
     ap.add_argument("--mine", type=int, default=0, help="第 2 轮起每语加多少句难反例（当前模型打分最高的训练区字幕）")
     ap.add_argument("--mine-pool", type=int, default=12000, help="挑难反例时每语打分多少句训练区字幕")
     ap.add_argument("--asr-dir", default="", help="识别听错增强数据目录（asr_aug.py build 的输出：<语言>.pairs.jsonl、conf.json；空 = 不用）")
+    ap.add_argument("--asr-soft", action="store_true", help="识别结果用 y_soft（老师分：干净原文在现用模型上的概率）当目标，没有 y_soft 的照旧用 y（D-017）")
     ap.add_argument("--asr-noise", type=float, default=0.0, help="语料每句按这个机会用混淆表改成听歪的样子（0 = 不改）")
     ap.add_argument("--asr-rep", type=int, default=1, help="每轮里老台词识别结果出现几次")
     ap.add_argument("--llama-check-only", action="store_true", help="llama.cpp 只做和 torch 的逐句核对，不全量打分（大模型在云端打太慢，本机补打）")

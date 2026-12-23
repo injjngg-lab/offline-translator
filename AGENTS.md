@@ -50,10 +50,10 @@
 - 每轮真机反馈的原文/截图句子，修之前先放进回归集（tests/general、tests/adult_dialogue、tests/asr_correct、tests/asian4），修完用它证明。
 - **用例不许随便减**（用户 12-15 硬要求，R27）：不能因为一条用例总不合格、拖累分数就减掉。能减的只有两种：和别的用例重复的、对应功能已取消的；减掉的只归档不删除（`tests/acceptance/archived_cases.jsonl`，保留原用例、原因、用户同意的原话和日期），而且**要先经用户同意**。`check_gates.py` 会和主开发分支比，用例不见了又没归档就失败。
 - **每条用例每轮结果自动留档**（R28）：测试工具跑完用 `--record <轮次>`（或 `python3 tests/acceptance/case_history.py record <测试集> --round <轮次> --from 结果.json`）记进 `tests/acceptance/history/`；分析趋势用 `case_history.py trend` 看这份记录（一直不过的、由过变不过的），不凭印象。
-- **所有测试记录进 GitHub**（用户 12-17 15:04）：云端各工作流的报告、汇总、逐条结果跑完后用 `python3 tests/acceptance/sync_records.py` 同步进 `test-records/`（索引 `test-records/INDEX.md`，同名被覆盖的旧版本自动保留），随本轮提交；真人成人语音的转写只放私有仓库 speech-testsets。
+- **所有测试记录进 GitHub**（用户 12-17 15:04）：云端各工作流的报告、汇总、逐条结果跑完后用 `python3 tests/acceptance/sync_records.py` 同步进 `test-records/`（索引 `test-records/INDEX.md`，同名被覆盖的旧版本自动保留），随本轮提交；**记录和文档不许带个人信息、电脑配置、本地路径、GitHub 账号**（用户 12-23；sync_records 写入时自动去掉，`python3 tests/acceptance/redact.py --check/--fix`，check_gates 也查）；真人成人语音的转写只放私有仓库 speech-testsets。
 - Python 对照实现与 App Kotlin 实现同步（G-mirror，check_gates 会查）。
 - 速度不退步（G-perf）：准确和速度一起看，高质量档也不能让用户等。
-- 界面文字固定中文（G-ui-zh）。
+- 界面文字走界面语言（G-ui-zh，R57★）：默认中文，设置里可换中/英/越/泰/老挝/日/韩；新界面文字写中文原文包 `tr("…")`，六种译文补进 `app/src/main/assets/i18n/*.json`，`python3 tests/acceptance/i18n_check.py` 必须过。翻译提示词、纠错词表、拒译判定等内部文字不包。
 - 有无审查版本的模型同等条件下用无审查版；许可只记录。
 - **★不是所有语言必须用同一模型（R32，用户 12-17 写死）**：识别、翻译都按语言对×方向×场景分别选，差距大时就用最适合那个语言/方向的模型，App 自动切换；不许为统一或省事凑合用明显更差的模型。
 

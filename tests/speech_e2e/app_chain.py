@@ -33,6 +33,7 @@ M_ZIP_TH = "sherpa-onnx-zipformer-thai-2024-06-20"
 M_OMNI_300M = "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05"
 M_OMNI_1B = "sherpa-onnx-omnilingual-asr-1600-languages-1B-ctc-v2-int8-2026-02-05"
 M_WHISPER_LID = "sherpa-onnx-whisper-base"
+M_QWEN3_ASR = "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25"   # App: ModelCatalog.ASR_KO_QWEN3（D-011L 起普通话高质量档用）
 # 本仓库 release speech-e2e 里打包的（hims_asr.py pack）：解开的目录名 = 下面的名字（D-006L，12-15）
 M_CHAOPHRAYA_TH = "chaophraya-th"
 M_INDIC_HI = "indicconf-hi"
@@ -45,26 +46,67 @@ def model_url(name):
     HF 候选返回 hf:<仓库/子目录>（工作流用 hims_asr.fetch_hf 带 HF_TOKEN 下载）"""
     if name in HF_CANDS:
         return "hf:" + HF_CANDS[name]
-    if name in (M_CHAOPHRAYA_TH, M_INDIC_HI) or name in OMNI_CANDS:
+    if name.startswith("sv-"):   # D-012L W5：Kaggle 微调的 SenseVoice（kaggle-train-zh.yml 传到 release kaggle-ft，文件名 <产物名>-<包名>）
+        return f"{E2E_RELEASE.rsplit('/', 1)[0]}/kaggle-ft/{os.environ.get('E2E_FT_TAG', 'svzh-ft1')}-{name}.tar.bz2"
+    if name in (M_CHAOPHRAYA_TH, M_INDIC_HI) or name in OMNI_CANDS or name in REL_NEMO_CANDS:
         return f"{E2E_RELEASE}/asr-{name}.tar.bz2"
     return f"{K2_ASR}/{name}.tar.bz2"
 
 
-# 英语标准档 D-010L 起用 VoxNexus-en（App: ModelCatalog.ASR_EN_VNX，model-mirror 转存；这里照旧从 HF 带 HF_TOKEN 下，同一份文件）
+# 英语标准档 D-010L：默认“自动”= 够安静用 VoxNexus-en（App: ModelCatalog.ASR_EN_VNX，model-mirror 转存；这里从 HF 带 HF_TOKEN 下，
+# 同一份文件），很吵用抗噪模型（见下面 QUIET_TIER 的 ("en", "standard")，App: ModelCatalog.useEnFast / EN_FAST_MIN_SNR_DB）。
+# D-002E：抗噪模型从 SenseVoice 换成 Parakeet Unified 0.6B（App: ModelCatalog.ASR_EN_UNIFIED / noisyEnPack），高质量档英语也用它（原 v2）。
+M_PK_UNIFIED_EN = "pk-unified-en"
+# D-002E 再换：抗噪 / 高质量档英语都用 Cohere Transcribe 2.0（App: ModelCatalog.ASR_EN_COHERE = 阿拉伯语同一份文件，language="en"；
+# 没下载时 App 退回 Unified）。注意这里没做 App 的 CohereCap 截断重解，量出来的 Cohere 只会比 App 差不会更好。
+# 12-22 真机闪退：2B 包的 4 位权重（MatMulNBits）在 arm64 上 ORT 1.28.2 预打包时崩（cohere-arm.yml 复现），
+# App 已用 EN_USE_COHERE=false 退回 Unified → 这里两档英语跟着退回 Unified。Nano 包（cohere2nano-en）arm64 不崩，是下一个候选。
+M_COHERE2_EN = "cohere2-en"
+M_COHERE2NANO_EN = "cohere2nano-en"   # D-004E：2B 加载崩过时的兜底（App: ModelCatalog.ASR_EN_COHERE_NANO）
+# D-004E：App 识别库改配 onnxruntime 1.32 后 2B 在 arm64 不崩，两档英语抗噪 / 高质量档回到 2B（App: ModelCatalog.ASR_EN_COHERE，EN_USE_COHERE=true）
+M_HAAS15_JA = "haas15-ja"   # D-013L 日语换 HAAS v1.5（App: ModelCatalog.ASR_JA_HAAS15，model-mirror 转存）
 ASR_PACKS = {
-    "standard": {"zh": M_SENSEVOICE, "en": "voxnexus-en", "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
+    "standard": {"zh": M_SENSEVOICE, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2nano-ko", "vi": M_ZIP_VI,
                  "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": M_ZIP_TH},
-    "high": {"zh": M_SENSEVOICE, "en": M_PARAKEET_EN, "ja": M_HAAS_JA, "ko": M_SENSEVOICE, "vi": M_ZIP_VI,
+    "high": {"zh": M_QWEN3_ASR, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2-ko", "vi": "cohere2-vi",
              "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": M_ZIP_TH},
 }
 # 实验用：E2E_ASR_OVERRIDE="lo:omni300-laoft,…" 临时把某语言两档识别换成 speech-e2e release 里的候选包
 # （只给整链路测试比较候选用，App 不读；候选包是 hims_asr.py pack 打的 Omnilingual CTC 格式）。
 OMNI_CANDS = {"omni300-laoft", "omni300-laoft-qc", "chanpaai-sherpa"}
+# D-016L：老挝 FastConformer（hims_asr.py pack 打的 NeMo 转写器包，release speech-e2e 的 asr-fastconf-lao.tar.bz2）。
+# 用户 12-23：安静保留现用（Omni 老挝微调），吵时可换它，先测。E2E_ASR_OVERRIDE="lo:fastconf-lao" 只换吵时那一路（安静那路由 QUIET_PACKS 管）。
+REL_NEMO_CANDS = {"fastconf-lao"}
 # D-010L：HF 上的 Zipformer 转写器候选（VoxNexus，门控，CI 用 HF_TOKEN），按普通 transducer 加载。
 # hims_asr 同 1000 句英语：VoxNexus-en 日常 22.0 / RTF 0.017 vs 标准档 SenseVoice 24.4 / 0.036 → 进整链路比。
+EN_VNX_BEAM = 4   # D-001E：VoxNexus 英语束宽（ModelCatalog.EN_VNX_BEAM 同值）
 HF_CANDS = {"voxnexus-en": "voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8",
-            "voxnexus-zh": "voxnexusai/VoxNexus-ASR-zh-28M-v1/offline-int8"}
+            "voxnexus-zh": "voxnexusai/VoxNexus-ASR-zh-28M-v1/offline-int8",
+            # D-002E 候选：吵时换 NVIDIA Parakeet Unified 英语 0.6B（hims 真人 嘈杂 41.2 vs VoxNexus 束宽4 44.8，RTF 0.055）
+            "pk-unified-en": "csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming",
+            # D-013L：日语 HAAS v1.5（hims run 50854088788 日常 21.4→20.2、外放 31.8→25.5、嘈杂 43.9→37.1，实时率 0.084→0.040）
+            "haas15-ja": "sakurasui/Haas-ja-v1.5-sherpa-onnx-int8"}
+# D-002E 热词实验：同一份 Unified 加英语成人词热词（束宽 4，hotwords_score 1.0；包里没 bpe.vocab，按 tokens.txt 造）
+HF_CANDS["pk-unified-hw-en"] = HF_CANDS["pk-unified-en"]
+NEMO_HF_CANDS = {"pk-unified-en", "pk-unified-hw-en", "haas15-ja"}   # HF 候选里按 NeMo transducer（TDT）加载的
+NEMO_FEAT128 = {"haas15-ja"}   # 128 维梅尔特征（App: ModelCatalog.ASR_JA_HAAS15 的 featureDim）
+# D-002E 候选：Cohere Transcribe 2.0（2B，App 阿拉伯语同一份 sherpa int8）。hims 真人 1000 句 13.9/20.6/32.9 vs Unified 15.8/27.9/41.3
+HF_CANDS["cohere2-en"] = "sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8"
+# D-004E：Cohere 2.0 Nano 英语（同一份 Sporer 包；App 里是 2B 用不了时的兜底，hims 14.9/25.6/38.3 vs Unified 15.8/27.5/41.2）
+HF_CANDS["cohere2nano-en"] = "Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8"
+# D-014L：韩语 / 越南语也用 Cohere 2.0（同一份文件，language 按名字末尾的语言传）；韩语标准档用 Nano（450M，Sporer 转的同格式包）。
+# hims 真人（run 50931485330 / 50857303134，干净/外放/嘈杂）：韩 SenseVoice 8.9/21.3/34.3 → Cohere 5.5/10.8/23.4、Nano 6.7/16.3/30.4；
+# 越 Zipformer 10.3/21.4/34.8 → Cohere 10.8/13.1/26.0（安静时不如 Zipformer，所以只在吵时用）
+HF_CANDS["cohere2-ko"] = HF_CANDS["cohere2-vi"] = HF_CANDS["cohere2-en"]
+HF_CANDS["cohere2nano-ko"] = "Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8"
+COHERE_HF_CANDS = {"cohere2-en", "cohere2-ko", "cohere2-vi", "cohere2nano-ko", "cohere2nano-en"}
+HF_INC_COHERE = [r"^encoder\.onnx(\.data)?$", r"^decoder\.onnx(\.data)?$", r"tokens\.txt$"]
 HF_INC = [r"^encoder.*\.onnx$", r"^decoder.*\.onnx$", r"^joiner.*\.onnx$", r"tokens\.txt$"]
+
+
+def hf_inc(name):
+    """HF 候选要下的文件（Cohere 是 encoder/decoder.onnx + 外置权重 .data，没有 joiner）"""
+    return HF_INC_COHERE if name in COHERE_HF_CANDS else HF_INC
 # 写法：lo:omni300-laoft（两档都换）或 en:standard=voxnexus-en（只换一档）
 for _kv in filter(None, os.environ.get("E2E_ASR_OVERRIDE", "").split(",")):
     _l, _m = _kv.split(":", 1)
@@ -78,9 +120,88 @@ for _kv in filter(None, os.environ.get("E2E_ASR_OVERRIDE", "").split(",")):
 # App 同款：ModelCatalog.ASR_LO_QUIET + SpeechRecognizer.recognize（AudioSnr.estimate）。E2E_LO_QUIET=0 关掉（对照用）。
 M_OMNI_LO = "omni300-laoft"
 QUIET_PACKS = {"lo": M_OMNI_LO} if os.environ.get("E2E_LO_QUIET", "1") != "0" else {}
-QUIET_SNR_DB = 30.0
+QUIET_SNR_DB = 22.0   # D-012L 30→22（贴近小声 22–30 dB 以前走错模型；App: ModelCatalog.QUIET_SNR_DB）
+# D-010L：安静时换模型按档位、按语言给门槛。QUIET_TIER[(语言, 档位)] = (安静时用的包, 门槛 dB)；
+# 老挝语两档都按上面的 QUIET_PACKS（30 dB）；实验用 E2E_QUIET="en:standard=voxnexus-en@25"（只换这一档，录音安静时才用）。
+QUIET_TIER = {(l, t): (p, QUIET_SNR_DB) for l, p in QUIET_PACKS.items() for t in ("standard", "high")}
+EN_FAST_MIN_SNR_DB = 25.0   # App: ModelCatalog.EN_FAST_MIN_SNR_DB（D-005E 用户 12-23“吵的判定条件高一点”：30→25，明显吵才换 2B）
+if os.environ.get("E2E_EN_FAST", "auto") == "auto":
+    QUIET_TIER[("en", "standard")] = ("voxnexus-en", EN_FAST_MIN_SNR_DB)
+# D-011L：普通话高质量档 Qwen3-ASR（每种条件都比 SenseVoice 准，慢 6.5 倍），录音安静（≥25 dB）时用 SenseVoice 省时间
+# （d011l-zh-noisy 扫门槛：真人 9.47/23.27/36.61 vs 全 Qwen3 8.27/22.83/36.28、全 SenseVoice 9.76/24.83/37.96）。App: ModelCatalog.ZH_HIGH_QUIET_SNR_DB
+# D-014L 试过 float("inf")（一直 Qwen3，d014l-zh-high）：真人干净 10.2→8.7，但合成干净关键信息 85→81%（成人词同音错、数字写汉字）→ 保留 25
+ZH_HIGH_QUIET_SNR_DB = 25.0
+QUIET_TIER[("zh", "high")] = (M_SENSEVOICE, ZH_HIGH_QUIET_SNR_DB)
+# D-014L：韩语标准档安静时用 SenseVoice（快）、吵时 Cohere Nano；越南语两档安静时用 Zipformer（安静时它更准也更快）、吵时 Cohere。
+# App: ModelCatalog.KO_FAST_MIN_SNR_DB / VI_FAST_MIN_SNR_DB（门槛按 quiet_sweep 定）
+# 用户 12-23“吵的判定条件高一点”：30 → 25（数字见 ModelCatalog.KO_FAST_MIN_SNR_DB 注释）
+KO_FAST_MIN_SNR_DB = 25.0
+VI_FAST_MIN_SNR_DB = 25.0
+QUIET_TIER[("ko", "standard")] = (M_SENSEVOICE, KO_FAST_MIN_SNR_DB)
+# D-016L（用户 12-23“吵的时候才用大号”）：韩语高质量档安静时 Nano，吵时大号 Cohere（App: ModelCatalog.noisyAsrPackFor）
+QUIET_TIER[("ko", "high")] = ("cohere2nano-ko", KO_FAST_MIN_SNR_DB)
+# D-016L：越南语高质量档安静时 Zipformer、吵时大号 Cohere（d016l-vi-2b 扫门槛定 30 dB）
+QUIET_TIER[("vi", "high")] = (M_ZIP_VI, VI_FAST_MIN_SNR_DB)
+# 12-22：Cohere 2B 包在 arm64（手机）一加载就崩（英语线复现，ORT 1.28.2 MatMulNBits），Nano 不崩 → 韩语两档只用 Nano，越南语不换
+# D-016L：识别库换 ORT 1.32 后 2B 在 arm64 用韩/越录音验过 → 韩语高质量档用 2B（App: ModelCatalog.ASR_KO_COHERE，没下载退 Nano）；标准档不变
+for _kv in filter(None, os.environ.get("E2E_QUIET", "").split(",")):
+    _l, _m = _kv.split(":", 1)
+    _t, _m = _m.split("=", 1)
+    _p, _db = (_m.split("@", 1) + [str(QUIET_SNR_DB)])[:2]
+    QUIET_TIER[(_l, _t)] = (_p, float(_db))
+# D-016L：很吵时“几个快模型互相裁判”（用户 12-23：快速档不许慢三倍；推不动先查资料）。
+# ENSEMBLE[(语言, 档位)] = (第二个模型, 裁判模型, 门槛 dB)：这一段估出的信噪比低于门槛（或估不出）时，主模型和第二个模型各识别一遍，
+# 谁的文字离裁判模型的结果近用谁，一样近用主模型。识别候选实测每条件 2000 句（去方言）：SenseVoice 13.4/33.0/47.3 →
+# VoxNexus 中文 + SenseVoice 2025 裁判 13.1/29.9/44.6、Paraformer 裁判 12.9/30.4/44.7（Qwen3 11.3/27.6/43.0）。
+# 实验开关 E2E_ENSEMBLE="zh:standard=voxnexus-zh|<裁判包>@25"；App 还没接（整链路过关后再接）。
+M_SV2025 = "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09"
+M_PARAFORMER_ZH = "sherpa-onnx-paraformer-zh-int8-2025-10-07"
+ENSEMBLE = {}
+for _kv in filter(None, os.environ.get("E2E_ENSEMBLE", "").split(",")):
+    _l, _m = _kv.split(":", 1)
+    _t, _m = _m.split("=", 1)
+    _m, _db = (_m.split("@", 1) + ["25"])[:2]
+    _alt, _judge = _m.split("|", 1)
+    ENSEMBLE[(_l, _t)] = (_alt, _judge, float(_db))
+
+
+def ens_norm(text):
+    """互相裁判比较用：只留字母、数字（去标点空格、全角转半角、转小写）"""
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFKC", text or "").lower() if unicodedata.category(c)[0] in "LN")
+
+
+def _edit(a, b):
+    prev = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        cur = [i]
+        for j, y in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[-1] + 1, prev[j - 1] + (x != y)))
+        prev = cur
+    return prev[-1]
+
+
+def ensemble_pick(main, alt, judge):
+    """主模型 / 第二个模型的文字里选离裁判近的：返回 0（主）或 1（第二个）。空的不选；一样近用主模型"""
+    m, a, j = ens_norm(main), ens_norm(alt), ens_norm(judge)
+    if not a:
+        return 0
+    if not m:
+        return 1 if j else 0   # 主模型没出字、裁判出了字才信第二个
+    return 1 if _edit(a, j) < _edit(m, j) else 0
+
+
+def ensemble_for(lang, x, tier="standard"):
+    """这一段该不该走互相裁判：有配置且估出的信噪比低于门槛（或估不出）时返回 (第二个模型, 裁判模型)，否则 None"""
+    e = ENSEMBLE.get((lang, tier))
+    if e is None:
+        return None
+    snr = estimate_snr(x)
+    return (e[0], e[1]) if snr is None or snr < e[2] else None
+
+
 SENSEVOICE_LANGS = {"zh", "en", "ja", "ko"}
-WHISPER_LID_LANGS = {"lo", "hi", "ms"}
+WHISPER_LID_LANGS = {"lo", "hi", "ms", "ar"}
 WHISPER_ASSIST_LANGS = {"vi", "th"}   # SenseVoice 不认识、常被它标成粤语/中文的语言：说是中文时用 Whisper 复核
 
 
@@ -91,8 +212,12 @@ def pack_for(lang, tier="standard"):
 def models_needed(lang, tiers=("standard", "high"), auto=True):
     """这个语种整链路测试要下载的模型（含自动模式判断语种用的 SenseVoice / Whisper base）"""
     s = {pack_for(lang, t) for t in tiers}
-    if lang in QUIET_PACKS:
-        s.add(QUIET_PACKS[lang])
+    for (l, t), (p, _) in QUIET_TIER.items():
+        if l == lang and t in tiers:
+            s.add(p)
+    for (l, t), (alt, judge, _) in ENSEMBLE.items():
+        if l == lang and t in tiers:
+            s.update((alt, judge))
     if auto:
         partner = "en" if lang == "zh" else "zh"
         if lang in WHISPER_LID_LANGS:
@@ -120,13 +245,23 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None):
     import sherpa_onnx as so
     name = d.name
     tok = _f(d, "tokens.txt", required=False)
-    if name == M_SENSEVOICE:
+    if name == M_PARAFORMER_ZH:
+        return so.OfflineRecognizer.from_paraformer(paraformer=_f(d, "model*.onnx"), tokens=tok, num_threads=threads)
+    if name in (M_SENSEVOICE, M_SV2025) or name.startswith("sv-"):   # sv-*：自己微调的 SenseVoice（W5），加载方式同原版
         return so.OfflineRecognizer.from_sense_voice(model=_f(d, "model*.onnx"), tokens=tok, language="auto",
                                                      use_itn=True, num_threads=threads)
-    if name in (M_PARAKEET_EN, M_HAAS_JA):
+    if name == "pk-unified-hw-en":
+        import hims_asr as h
         return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                     joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
-                                                    model_type="nemo_transducer")
+                                                    model_type="nemo_transducer", decoding_method="modified_beam_search",
+                                                    max_active_paths=4, hotwords_file=h.hotwords_file("adult-core", d, "en"),
+                                                    hotwords_score=1.0, modeling_unit="bpe", bpe_vocab=h.fake_bpe_vocab(d))
+    if name in (M_PARAKEET_EN, M_HAAS_JA) or name in NEMO_HF_CANDS or name in REL_NEMO_CANDS:
+        return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
+                                                    joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
+                                                    model_type="nemo_transducer",
+                                                    feature_dim=128 if name in NEMO_FEAT128 else 80)
     if name == M_MOONSHINE_KO:
         return so.OfflineRecognizer.from_moonshine_v2(encoder=_f(d, "encoder_model*"), decoder=_f(d, "decoder_model_merged*"),
                                                       tokens=tok, num_threads=threads)
@@ -145,6 +280,15 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None):
         return so.OfflineRecognizer.from_qwen3_asr(
             conv_frontend=_f(d, "*conv*frontend*.onnx"), encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
             tokenizer=str(Path(tz).parent), num_threads=threads)
+    if name == "voxnexus-en":   # D-001E：App 里 VoxNexus 英语用束搜索（SpeechRecognizer ASR_EN_VNX，ModelCatalog.EN_VNX_BEAM）
+        return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
+                                                    joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
+                                                    model_type="transducer", decoding_method="modified_beam_search",
+                                                    max_active_paths=EN_VNX_BEAM)
+    if name in COHERE_HF_CANDS:   # App: AsrKind.COHERE_TRANSCRIBE（按语言传 language）
+        return so.OfflineRecognizer.from_cohere_transcribe(encoder=_f(d, "encoder*.onnx"), decoder=_f(d, "decoder*.onnx"),
+                                                           tokens=tok, language=name.rsplit("-", 1)[1], use_punct=True, use_itn=True,
+                                                           num_threads=threads)
     if name in (M_ZIP_VI, M_ZIP_TH) or name in HF_CANDS:
         return so.OfflineRecognizer.from_transducer(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                     joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
@@ -186,18 +330,78 @@ def estimate_snr(x, frame=400):
     return round(float(10 * np.log10(hi / lo)), 2)
 
 
-def quiet_pack(lang, x):
-    """这一段录音安静（估出信噪比 ≥ QUIET_SNR_DB）且这种语言有“安静时用”的模型时返回它，否则 None（同 App）"""
-    q = QUIET_PACKS.get(lang)
+def estimate_levels(x, frame=400):
+    """D-012L（W2/1b）：分开估说话电平和底噪（dBFS，帧能量第 90 / 第 10 百分位）。
+    贴着手机小声说时信噪比只有 22–30 dB（话轻），但底噪本身很低，和外放/嘈杂（底噪高）不是一回事；
+    扫“按底噪判断安静”的规则用。返回 (说话电平, 底噪)，帧不够返回 None。"""
+    import numpy as np
+    n = len(x) // frame
+    if n < 5:
+        return None
+    e = (np.asarray(x[:n * frame], dtype=np.float64).reshape(n, frame) ** 2).mean(axis=1) + 1e-10
+    lo, hi = np.percentile(e, 10), np.percentile(e, 90)
+    return round(float(10 * np.log10(hi)), 2), round(float(10 * np.log10(lo)), 2)
+
+
+def voiced_ratio(x, frame=512, hop=256, lo_lag=40, hi_lag=200, rel_db=25.0, thr=0.45, lp=None, band=False):
+    """D-012L（W3）：说话部分里有音高（声带振动）的帧占比。耳语声带不振动，占比很低；正常说话（含外放/嘈杂）高。
+    帧 32 ms、跳 16 ms；说话帧 = 帧能量不低于最响 10% 帧能量减 rel_db；有音高 = 去均值后归一化自相关
+    在 80–400 Hz（滞后 40–200 点）的最大值 ≥ thr。说话帧不到 5 个返回 None。"""
+    import numpy as np
+    x = np.asarray(x, dtype=np.float64)
+    xf = x
+    if lp:   # 真耳语共振峰窄、自相关在 80–400 Hz 滞后上也会有峰（误当成有音高）→ 先低通到基频带再算
+        from scipy import signal
+        xf = signal.sosfilt(signal.butter(4, lp, btype="low", fs=SR, output="sos"), x)
+    n = 1 + (len(x) - frame) // hop if len(x) >= frame else 0
+    if n < 5:
+        return None
+    idx = np.arange(frame)[None, :] + hop * np.arange(n)[:, None]
+    F0 = x[idx]
+    F0 = F0 - F0.mean(axis=1, keepdims=True)
+    e = (F0 ** 2).mean(axis=1) + 1e-12
+    top = np.percentile(e, 90)
+    sp = e >= top * 10 ** (-rel_db / 10)   # 说话帧按全频带能量选
+    if sp.sum() < 5:
+        return None
+    F = xf[idx]
+    F = F - F.mean(axis=1, keepdims=True)
+    if band:   # 只看基频带能量占全频带的比例（耳语没有基频，低频能量少）
+        eb = (F[sp] ** 2).mean(axis=1) / e[sp]
+        return round(float(np.median(eb)), 4)
+    voiced = 0
+    for f in F[sp]:
+        r0 = float(f @ f) + 1e-12
+        best = 0.0
+        for L in range(lo_lag, hi_lag + 1):
+            a, b = f[:-L], f[L:]
+            c = float(a @ b) / (np.sqrt(float(a @ a) * float(b @ b)) + 1e-12)
+            if c > best:
+                best = c
+        voiced += best >= thr
+    return round(voiced / int(sp.sum()), 3)
+
+
+def quiet_pack(lang, x, tier="standard"):
+    """这一段录音安静（估出信噪比 ≥ 门槛）且这种语言这一档有“安静时用”的模型时返回它，否则 None（同 App）"""
+    q = QUIET_TIER.get((lang, tier))
     if q is None:
         return None
     snr = estimate_snr(x)
-    return q if snr is not None and snr >= QUIET_SNR_DB else None
+    return q[0] if snr is not None and snr >= q[1] else None
 
 
 # ---------------------------------------------------------------- 收音切段（AudioCapture + PreRoll）
 VAD_THRESHOLD = 0.5
-VAD_SILENCE = 1.0          # Settings.DEFAULT_SILENCE
+VAD_SILENCE = 1.0          # 原来的统一停顿判断；R67 起 App 按语言定（PAUSE_DEFAULTS），已有基线仍按 1.0 量，要量新默认传 silence=pause_default(lang)
+# PauseDefaults.kt
+PAUSE_DEFAULTS = {"zh": 0.8, "en": 0.8, "ko": 0.7, "ja": 0.6, "vi": 0.6, "th": 0.6, "lo": 0.6}
+
+
+def pause_default(lang):
+    return PAUSE_DEFAULTS.get(lang, 0.8)
+
+
 PRE_ROLL = SR              # PRE_ROLL_SAMPLES
 PRE_ROLL_MIN = SR * 2 // 5  # PRE_ROLL_MIN_SEGMENT
 
@@ -258,21 +462,194 @@ def loudness_gate(segs, frame=400):
     return [s for s, v in zip(out, levels) if v is None or v >= top - GATE_DROP_DB]
 
 
-def vad_segments(x, vad_model, silence=VAD_SILENCE):
-    """返回 App 会交给识别的各段录音。说话检测给出的段短于 0.25 秒的丢掉；每段往前补最多 1 秒（不早于上一段结束；
-    本身短于 0.4 秒的不补）。录音结束时还没说完的半句也交出去（长于 0.5 秒）。"""
+def _biquad(coef, x, z):
+    """一个二阶滤波器（转置直接 II 型，和 AutoGain.kt 里的写法一样）；有 scipy 用 scipy（快），没有就逐点算"""
+    b, a = coef
+    try:
+        from scipy.signal import lfilter
+    except ImportError:
+        y = np.empty(len(x))
+        z1, z2 = float(z[0]), float(z[1])
+        for i, v in enumerate(x.tolist()):
+            o = b[0] * v + z1
+            z1 = b[1] * v - a[1] * o + z2
+            z2 = b[2] * v - a[2] * o
+            y[i] = o
+        return y, np.array([z1, z2])
+    return lfilter(b, a, x, zi=z)
+
+
+class AutoGain:
+    """录音太小声时自动放大再交给说话检测和识别（D-026L；D-028L 改，和 App 的 audio/AutoGain.kt 同一套规则，AutoGainTest 用同样的例子核对）。
+    每 512 个采样一窗，音量只在人声频段（300–3400 Hz）量：最近 8 秒里“去掉最响的 5% 之后最响的窗”放大到 TARGET（一两声碰响、按键声不算数——真机上一声短响曾让放大停 8 秒、
+    整句漏掉），最多 MAX 倍，底噪（最轻的窗）放大后不超过 NOISE_CEIL，不到 1 倍按 1 倍（正常音量一个采样都不改）；
+    这一窗只比底噪响 GATE 倍以内并连着超过 HANG 窗 = 停顿，这几窗不放大，但倍数记着，再开口马上用回（不用再爬 1 秒多）；
+    某一窗放大后会超过 LIMIT 就只把这一窗压到 LIMIT；倍数往上每窗最多涨 RISE 倍，往下马上降，窗内线性过渡。"""
+    SPAN, MIN_WINDOWS = 250, 31
+    TARGET, MAX, NOISE_CEIL, RISE, GATE, HANG = 0.05, 16.0, 0.0056, 1.06, 1.6, 6
+    SKIP, LIMIT = 20, 0.25
+    # 量音量只看人声频段（300–3400 Hz，两个二阶巴特沃斯，D-029L）：手机外放录到的低频杂音不该算成“说话有这么响”
+    HP = ([0.9200661584291678, -1.8401323168583357, 0.9200661584291678], [1.0, -1.8337326589246477, 0.8465319747920235])
+    LP = ([0.22711796393486466, 0.45423592786972933, 0.22711796393486466], [1.0, -0.2766646145182034, 0.185136470257662])
+
+    def __init__(self):
+        self.rms, self.gain, self.quiet, self.base = [], 1.0, 0, 1.0
+        self.z1, self.z2 = np.zeros(2), np.zeros(2)
+
+    def push(self, x):
+        """处理一窗，返回放大后的这一窗（没放大时返回 x 本身）"""
+        x = np.asarray(x, dtype=np.float32)
+        full = float(np.float32(np.sqrt(np.mean(x.astype(np.float64) ** 2))))
+        if full == 0.0:   # 全是 0 的窗（刚开麦）不算数
+            return x
+        y, self.z1 = _biquad(self.HP, x.astype(np.float64), self.z1)
+        y, self.z2 = _biquad(self.LP, y, self.z2)
+        r = float(np.float32(np.sqrt(np.mean(y ** 2))))
+        self.rms.append(r)
+        if len(self.rms) > self.SPAN:
+            self.rms.pop(0)
+        ordered = sorted(self.rms)
+        top, low = ordered[len(ordered) - 1 - len(ordered) // self.SKIP], ordered[0]
+        want = 1.0
+        if len(self.rms) >= self.MIN_WINDOWS and top > 0:
+            want = max(min(self.TARGET / top, self.MAX, self.NOISE_CEIL / max(low, 1e-7)), 1.0)
+            self.quiet = self.quiet + 1 if r < low * self.GATE else 0
+        self.base = min(want, self.base * self.RISE) if want >= self.base else want
+        g = 1.0 if self.quiet > self.HANG else self.base
+        if full * g > self.LIMIT:
+            g = max(self.LIMIT / full, 1.0)
+        prev = self.gain
+        self.gain = g
+        if g == 1.0 and prev == 1.0:
+            return x
+        ramp = prev + (g - prev) / len(x) * np.arange(len(x), dtype=np.float64)
+        return np.clip(x * ramp, -1.0, 1.0).astype(np.float32)
+
+
+class ForceCut:
+    """一段话连着说太久还没等到停顿时先切开（D-027L，和 App 的 audio/EarlyCut.kt ForceCut 同一套规则）：没切出来的这段满 CAP_SECONDS 秒，
+    就在最近 LOOK_SECONDS 秒里连着三窗最轻的地方切（最后 GUARD_WINDOWS 窗不当切点），切出来至少 MIN_SECONDS 秒。"""
+    CAP_SECONDS, LOOK_SECONDS, GUARD_WINDOWS, MIN_SECONDS = 12.0, 4.0, 6, 4.0
+
+    def __init__(self, window=512):
+        self.window, self.rms = window, []
+
+    def feed(self, w):
+        self.rms.append(float(np.float32(np.sqrt(np.mean(np.asarray(w, dtype=np.float64) ** 2)))))
+
+    def cut_at(self, open_from, fed):
+        count = len(self.rms)
+        if fed != count * self.window or fed - open_from < int(SR * self.CAP_SECONDS):
+            return -1
+        last = count - 1 - self.GUARD_WINDOWS
+        first = max(count - int(SR * self.LOOK_SECONDS) // self.window, 1)
+        best, best_v = -1, float("inf")
+        for k in range(last, first - 1, -1):
+            v = self.rms[k - 1] + self.rms[k] + self.rms[k + 1]
+            if v < best_v:
+                best, best_v = k, v
+        if best < 0:
+            return -1
+        end = best * self.window + self.window // 2
+        return end if end - open_from >= int(SR * self.MIN_SECONDS) else -1
+
+
+FORCE_CUT = True              # AudioCapture.FORCE_CUT
+DRAFT_PRE = SR * 3 // 4       # AudioCapture.DRAFT_PRE_SAMPLES：没切出来的这段话从确认开口前 0.75 秒算起
+
+
+LOW_CUT = True   # AudioCapture.LOW_CUT
+_LOW_CUT = ([0.9672272827147773, -1.9344545654295546, 0.9672272827147773], [1.0, -1.9333802258799302, 0.9355289049791784])
+
+
+def low_cut(x):
+    """LowCut（AutoGain.kt）：滤掉 120 Hz 以下再交给说话检测和识别（D-029L），二阶巴特沃斯高通"""
+    y, _ = _biquad(_LOW_CUT, np.asarray(x, dtype=np.float64), np.zeros(2))
+    return y.astype(np.float32)
+
+
+def auto_gain(x, boosts=None):
+    """整段录音按 App 收音的方式逐窗自动放大（AudioCapture 在说话检测前做）；没有一窗需要放大时返回 x 本身。
+    boosts 给一个列表时，依次记下每窗结束时“记着的倍数”（AutoGain.boost，小声时换说话检测门槛用）。"""
+    ag, out = AutoGain(), None
+    for i in range(0, len(x) - 511, 512):
+        w = x[i:i + 512]
+        y = ag.push(w)
+        if boosts is not None:
+            boosts.append(ag.base)
+        if y is not w:
+            if out is None:
+                out = np.array(x, dtype=np.float32)
+            out[i:i + 512] = y
+    return x if out is None else out
+
+
+LONG_TURN_CUT = True          # AudioCapture.LONG_TURN_CUT（D-007H 长段先切）
+LONG_TURN_CUT_SECONDS = 2.0   # AudioCapture.LONG_TURN_CUT_SECONDS（D-008H 3 → 2）
+LONG_TURN_CUT_SECONDS_JA = 3.0  # AudioCapture.LONG_TURN_CUT_SECONDS_JA：日语句中停顿多，仍 3 秒
+LONG_TURN_PAUSE = 0.5         # 提前那路的停顿（Settings 默认 1.0 − 0.5），也是 AudioCapture.LONG_TURN_PAUSE_SECONDS
+
+
+def long_turn_cut_seconds(langs):
+    """AudioCapture.longTurnCutSeconds：可能说的语言里有日语就 3 秒，否则 2 秒"""
+    return LONG_TURN_CUT_SECONDS_JA if "ja" in langs else LONG_TURN_CUT_SECONDS
+
+
+def after_cut(st, sm, cut_until):
+    """EarlyCut.kt afterCut：正式那路切出的段去掉已按长段先切出去的部分；没重叠返回原对象，全被切过返回 None。"""
+    if cut_until <= st:
+        return sm
+    skip = cut_until - st
+    if skip >= len(sm):
+        return None
+    return sm[skip:]
+
+
+QUIET_VAD = True            # AudioCapture.QUIET_VAD
+QUIET_VAD_THRESHOLD = 0.3   # 录音很小声（自动放大 QUIET_GAIN 倍以上）时说话检测的门槛（D-029L）
+QUIET_GAIN = 4.0
+
+
+def _make_vad(vad_model, silence, threshold=None):
     import sherpa_onnx as so
     cfg = so.VadModelConfig()
     cfg.silero_vad.model = vad_model
-    cfg.silero_vad.threshold = VAD_THRESHOLD
+    cfg.silero_vad.threshold = VAD_THRESHOLD if threshold is None else threshold
     cfg.silero_vad.min_silence_duration = silence
     cfg.silero_vad.min_speech_duration = 0.25
     cfg.silero_vad.window_size = 512
     cfg.silero_vad.max_speech_duration = 25
     cfg.sample_rate = SR
     cfg.num_threads = 1
-    vad = so.VoiceActivityDetector(cfg, buffer_size_in_seconds=180)
+    return so.VoiceActivityDetector(cfg, buffer_size_in_seconds=180)
+
+
+def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=None, cut_seconds=None, ends=None, lang=None):
+    """返回 App 会交给识别的各段录音。说话检测给出的段短于 0.25 秒的丢掉；每段往前补最多 1 秒（不早于上一段结束；
+    本身短于 0.4 秒的不补）。录音结束时还没说完的半句也交出去（长于 0.5 秒）。
+    D-007H 长段先切（AudioCapture）：这句已连说满 2 秒（日语 3 秒，D-008H）时，提前那路（停顿 0.5 秒）一切就正式交出一段，
+    正式那路之后切出的整段去掉已交出的部分。
+    cut_pause / cut_seconds 默认取 LONG_TURN_PAUSE / 按 lang 取 long_turn_cut_seconds（扫参数用）；ends 给一个列表时，
+    依次记下每段的交出时刻（采样点，= 那时已送进说话检测的录音长度）。"""
+    if long_cut is None:
+        long_cut = LONG_TURN_CUT
+    if cut_pause is None:
+        cut_pause = LONG_TURN_PAUSE
+    if cut_seconds is None:
+        cut_seconds = long_turn_cut_seconds([lang]) if lang else LONG_TURN_CUT_SECONDS
+    boosts = []
+    if LOW_CUT:
+        x = low_cut(x)
+    x = auto_gain(x, boosts)   # D-026L：太小声的录音先放大（正常音量不变）
+    normal = vad = _make_vad(vad_model, silence)
+    # 小声时用的那一路（门槛更低，D-029L）：两路同时听，现在这一路没在说话时才换
+    quiet = _make_vad(vad_model, silence, QUIET_VAD_THRESHOLD) if QUIET_VAD else None
+    ev = _make_vad(vad_model, cut_pause) if long_cut and silence > cut_pause else None
     segs, prev_end = [], 0
+    cut_until, chain, last_end = -1, -1, -1
+    force = ForceCut() if FORCE_CUT else None
+    open_from, speaking = 0, False   # 没切出来的这段话从哪开始（AudioCapture 的 draftFrom）
+    now = [0]   # 当前已送进说话检测的采样点数 = 这时交出的段的交出时刻
 
     def extend(st, sm):
         nonlocal prev_end
@@ -283,18 +660,86 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE):
             return sm
         return np.concatenate([x[fr:st], sm])
 
-    def take(min_len):
+    def take(min_len, detected=False):
+        nonlocal cut_until, chain, open_from, last_end
         while not vad.empty():
             st, sm = vad.front.start, np.asarray(vad.front.samples, dtype=np.float32)
             vad.pop()
-            full = extend(st, sm)
-            if len(sm) > min_len:
-                segs.append(full)
+            chain = -1
+            rest = after_cut(st, sm, max(cut_until, last_end))   # 已经交出去的声音不再交第二遍（D-030L）
+            if rest is not sm:
+                if rest is not None and len(rest) > min_len:
+                    segs.append(rest)
+                    if ends is not None:
+                        ends.append(now[0])
+            else:
+                full = extend(st, sm)
+                if len(sm) > min_len:
+                    segs.append(full)
+                    if ends is not None:
+                        ends.append(now[0])
+            if not detected:
+                cut_until = -1
+            open_from = last_end = st + len(sm)
+
+    def take_early(detected):
+        nonlocal cut_until, chain, prev_end, open_from, last_end
+        while not ev.empty():
+            st, n = ev.front.start, len(ev.front.samples)
+            ev.pop()
+            if not detected or n <= SR // 4:
+                continue
+            if chain < 0 or st < chain:
+                chain = st
+            end = st + n
+            fr = max(prev_end, chain - PRE_ROLL, 0) if end - chain >= PRE_ROLL_MIN else chain
+            fr = max(fr, cut_until, last_end)
+            if end - fr <= SR // 4:
+                continue
+            if end - fr >= int(SR * cut_seconds):
+                segs.append(np.asarray(x[fr:end], dtype=np.float32))
+                if ends is not None:
+                    ends.append(now[0])
+                cut_until, chain, prev_end = end, -1, end
+                open_from = last_end = end
 
     for i in range(0, len(x) - 511, 512):
-        vad.accept_waveform(x[i:i + 512])
-        take(SR // 4)
+        w = x[i:i + 512]
+        now[0] = i + 512
+        normal.accept_waveform(w)
+        if quiet is not None:
+            quiet.accept_waveform(w)
+        if ev is not None:
+            ev.accept_waveform(w)
+        if force is not None:
+            force.feed(w)
+        detected = vad.is_speech_detected()
+        if detected and not speaking:
+            open_from = max(now[0] - DRAFT_PRE, 0)
+        speaking = detected
+        take(SR // 4, detected)
+        if ev is not None:
+            take_early(detected)
+        if force is not None and detected:
+            fr = max(cut_until, open_from, last_end)
+            end = force.cut_at(fr, now[0])
+            if end > fr:
+                segs.append(np.asarray(x[fr:end], dtype=np.float32))
+                if ends is not None:
+                    ends.append(now[0])
+                cut_until, chain, prev_end, open_from = end, -1, end, end
+                last_end = end
+        if quiet is not None:
+            other = quiet if vad is normal else normal
+            while not other.empty():
+                other.pop()
+            want = quiet if boosts[i // 512] >= QUIET_GAIN else normal
+            if want is not vad and not detected:
+                vad = want
+                if vad.is_speech_detected() and last_end > cut_until:
+                    cut_until = last_end
     vad.flush()
+    now[0] = len(x)
     take(SR // 2)
     return segs
 
@@ -303,12 +748,15 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE):
 _TAG = re.compile(r"<\|[^|]*\|>")
 _JA_CHARS = "぀-ヿ㐀-䶿一-鿿ｦ-ﾟ々、。？！0-9"
 _JA_INNER_SPACE = re.compile(f"(?<=[{_JA_CHARS}])\\s+(?=[{_JA_CHARS}])")
+# 12-22 真机：HAAS 把单个英文字母（罩杯、字母代号）出成小写「私のdから」「gは2つ」→ 日语里孤立的单个小写字母改大写
+_JA_LONE_LOWER = re.compile(r"(?<![A-Za-z])[a-z](?![A-Za-z])")
 
 
 def cleanup(text, lang):
     t = _TAG.sub("", text).replace("<unk>", "").strip()
     if lang == "ja":
         t = _JA_INNER_SPACE.sub("", t)
+        t = _JA_LONE_LOWER.sub(lambda m: m.group(0).upper(), t)
     if lang == "ms" and t and t[0].islower():
         t = t[0].upper() + t[1:]
     letters = [c for c in t if c.isalpha()]
@@ -432,7 +880,7 @@ def english_fix(text):
     return t
 
 
-# ---------------------------------------------------------------- 中文同音纠错（ChineseHomophoneFixer，只对 SenseVoice 的中文结果）
+# ---------------------------------------------------------------- 中文同音纠错（ChineseHomophoneFixer，SenseVoice、Qwen3-ASR 的中文结果）
 _zh = None
 
 
@@ -457,11 +905,32 @@ def zh_fix(text, ctx_hot=False):
 
 
 def post(text, lang, pack, ctx_hot=False):
-    """SpeechRecognizer.recognize 里的后处理：cleanup → 英语规则 / 中文同音纠错（只对 SenseVoice）"""
+    """SpeechRecognizer.recognize 里的后处理：cleanup → 英语规则 / 中文同音纠错（SenseVoice、Qwen3-ASR）→ 新词纠错（各语言，D-001W）"""
+    return new_words_fix(_post(text, lang, pack, ctx_hot), lang)
+
+
+_nw = None
+
+
+def new_words_fix(text, lang):
+    """NewWords.fixAsrText：写好的错写 + 中文新词按读音（连声调）纠（团拨→团播）；依赖没装时只做写好的错写"""
+    global _nw
+    if _nw is None:
+        sys.path.insert(0, str(HERE.parent / "bench"))
+        import new_words  # noqa
+        try:
+            _nw = (new_words.shared(), new_words.zh_fixer())
+        except Exception as e:
+            print(f"  !! 新词同音纠错没加载（{e}），只换写好的错写", flush=True)
+            _nw = (new_words.shared(), None)
+    return _nw[0].fix_asr(text, lang, _nw[1]) if text else text
+
+
+def _post(text, lang, pack, ctx_hot=False):
     t = cleanup(text, lang)
     if lang == "en":
         return english_fix(t)
-    if lang == "zh" and pack == M_SENSEVOICE and t:
+    if lang == "zh" and pack in (M_SENSEVOICE, M_QWEN3_ASR) and t:   # D-015L：Qwen3 的中文结果也纠
         return zh_fix(t, ctx_hot)
     return t
 
@@ -493,6 +962,10 @@ def pick_lang(code, text, a, b, last=None):
     c = re.sub(r"[<|>]", "", code or "").strip().lower()
     c = "zh" if c == "yue" else c
     pair = [a, b]
+    # D-011L J9：中文 + 英语时，SenseVoice 常把“中文夹英文词”标成英语（CS-Dialogue 干净/外放/嘈杂 7/15/27% 被判成英语、交给英语模型、
+    # 中文全丢）；它写出来的文字里有 2 个以上汉字就按中文（夹杂句判对 93/86/74%→98/95/87%，英语母语者真人录音判成中文 ≤0.4%）
+    if c == "en" and "zh" in pair and "en" in pair and sum(1 for ch in text if "\u4e00" <= ch <= "\u9fff") >= 2:
+        return "zh"
     for l in pair:
         if l in SENSEVOICE_LANGS and l == c:
             return l
@@ -521,7 +994,7 @@ def pick_lang_whisper(code, a, b, last=None):
               "yue": "zh", "zh": "zh"}.get(c)
     if c == "th":
         mapped = "th" if "th" in pair else "lo"
-    if mapped is None and c in ("en", "ja", "vi", "ko"):
+    if mapped is None and c in ("en", "ja", "vi", "ko", "ar"):
         mapped = c
     if mapped in pair:
         return mapped
@@ -585,7 +1058,7 @@ def has_arabic_script(text):
 
 
 # ---------------------------------------------------------------- 一轮说话里几段识别结果拼接（SpeechHold.join）
-_KEEP_END = "？！?!，、,;；:：…—-"
+_KEEP_END = "？！?!，、,;；:：…—-؟،؛"
 _FULL_STOPS = "。.．｡।"
 
 
@@ -620,6 +1093,8 @@ def join_two(a, b, lang):
         return head + ("" if keep else "、") + b
     if lang in ("th", "lo"):
         return f"{head} {b}"
+    if lang == "ar":   # 阿拉伯语用阿拉伯逗号
+        return head + (" " if keep else "، ") + b
     return head + (" " if keep else ", ") + b
 
 

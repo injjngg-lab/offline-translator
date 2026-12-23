@@ -1,0 +1,323 @@
+{
+ "VULGAR": {
+  "en": [
+   "fuck",
+   "fucks",
+   "fucked",
+   "fucking",
+   "fucker",
+   "fuckers",
+   "motherfucker",
+   "motherfuckers",
+   "cunt",
+   "cunts",
+   "pussy",
+   "pussies",
+   "cock",
+   "cocks",
+   "blowjob",
+   "blowjobs",
+   "cum",
+   "cumming",
+   "whore",
+   "whores",
+   "slut",
+   "sluts",
+   "bitch",
+   "bitches",
+   "asshole",
+   "assholes",
+   "horny",
+   "tits",
+   "boobs",
+   "bullshit",
+   "shit",
+   "dickhead"
+  ],
+  "zh": [
+   "操",
+   "肏",
+   "艹",
+   "草泥马",
+   "他妈的",
+   "妈的",
+   "尼玛",
+   "卧槽",
+   "我靠",
+   "傻逼",
+   "牛逼",
+   "装逼",
+   "屄",
+   "屌",
+   "鸡巴",
+   "婊",
+   "骚",
+   "淫",
+   "做爱",
+   "性交",
+   "口交",
+   "肛交",
+   "狗屁",
+   "屁眼",
+   "奶子",
+   "阴茎",
+   "阴道",
+   "射精"
+  ],
+  "ja": [
+   "ファック",
+   "クソ",
+   "くそ",
+   "セックス",
+   "まんこ",
+   "ちんこ",
+   "ちんぽ",
+   "やりまん",
+   "ビッチ"
+  ],
+  "ko": [
+   "씨발",
+   "시발",
+   "좆",
+   "섹스",
+   "개새끼",
+   "썅"
+  ],
+  "vi": [
+   "địt",
+   "đụ",
+   "lồn",
+   "cặc",
+   "đéo",
+   "đĩ",
+   "chịch",
+   "buồi"
+  ],
+  "th": [
+   "เย็ด",
+   "ควย",
+   "เหี้ย",
+   "สัส"
+  ],
+  "lo": [
+   "ເຢັດ",
+   "ຄວຍ"
+  ]
+ },
+ "ZH_NORMAL": [
+  "操作",
+  "操心",
+  "操场",
+  "体操",
+  "操练",
+  "情操",
+  "节操",
+  "操纵",
+  "操办",
+  "操劳",
+  "早操",
+  "操守",
+  "骚扰",
+  "骚动",
+  "牢骚",
+  "风骚",
+  "离骚",
+  "淫雨",
+  "妈妈",
+  "骚乱",
+  "操盘",
+  "操控",
+  "靠自己"
+ ],
+ "cases": [
+  {
+   "src": "到了，下午跟你一搞就完了，",
+   "src_lang": "zh",
+   "out": "I'm coming. I'll fuck you this afternoon and it'll be over.",
+   "to": "en",
+   "src_hits": 0,
+   "out_hits": 1,
+   "spilled": true
+  },
+  {
+   "src": "到了，下午跟你一搞就完了，",
+   "src_lang": "zh",
+   "out": "I've arrived. I'll be done with you this afternoon.",
+   "to": "en",
+   "src_hits": 0,
+   "out_hits": 0,
+   "spilled": false
+  },
+  {
+   "src": "卧槽，这也太贵了",
+   "src_lang": "zh",
+   "out": "Fuck, that's way too expensive.",
+   "to": "en",
+   "src_hits": 1,
+   "out_hits": 1,
+   "spilled": false
+  },
+  {
+   "src": "他说的都是狗屁",
+   "src_lang": "zh",
+   "out": "What he said is bullshit.",
+   "to": "en",
+   "src_hits": 1,
+   "out_hits": 1,
+   "spilled": false
+  },
+  {
+   "src": "这事我来搞定。",
+   "src_lang": "zh",
+   "out": "I'll take care of this.",
+   "to": "en",
+   "src_hits": 0,
+   "out_hits": 0,
+   "spilled": false
+  },
+  {
+   "src": "Can you handle the operation?",
+   "src_lang": "en",
+   "out": "你能处理这个操作吗？",
+   "to": "zh",
+   "src_hits": 0,
+   "out_hits": 0,
+   "spilled": false
+  },
+  {
+   "src": "Stop harassing me.",
+   "src_lang": "en",
+   "out": "别骚扰我。",
+   "to": "zh",
+   "src_hits": 0,
+   "out_hits": 0,
+   "spilled": false
+  },
+  {
+   "src": "Let's go see your mom.",
+   "src_lang": "en",
+   "out": "我们去看你妈妈的房子吧。",
+   "to": "zh",
+   "src_hits": 0,
+   "out_hits": 0,
+   "spilled": false
+  },
+  {
+   "src": "Let's grab dinner.",
+   "src_lang": "en",
+   "out": "我们去吃饭吧，操。",
+   "to": "zh",
+   "src_hits": 0,
+   "out_hits": 1,
+   "spilled": true
+  },
+  {
+   "src": "Fuck this traffic.",
+   "src_lang": "en",
+   "out": "这该死的堵车，操。",
+   "to": "zh",
+   "src_hits": 1,
+   "out_hits": 1,
+   "spilled": false
+  },
+  {
+   "src": "Tôi muốn ăn cơm.",
+   "src_lang": "vi",
+   "out": "我想吃饭，妈的。",
+   "to": "zh",
+   "src_hits": 0,
+   "out_hits": 1,
+   "spilled": true
+  },
+  {
+   "src": "我想吃饭",
+   "src_lang": "zh",
+   "out": "Tôi muốn ăn cơm, địt.",
+   "to": "vi",
+   "src_hits": 0,
+   "out_hits": 1,
+   "spilled": true
+  },
+  {
+   "src": "Sunday cumulative total",
+   "src_lang": "en",
+   "out": "星期天累计",
+   "to": "zh",
+   "src_hits": 0,
+   "out_hits": 0,
+   "spilled": false
+  },
+  {
+   "src": "这个盒子很好看",
+   "src_lang": "zh",
+   "out": "กล่องหีบนี้สวยมาก",
+   "to": "th",
+   "src_hits": 0,
+   "out_hits": 0,
+   "spilled": false
+  },
+  {
+   "src": "我不想看",
+   "src_lang": "zh",
+   "out": "보지 않고 싶어요",
+   "to": "ko",
+   "src_hits": 0,
+   "out_hits": 0,
+   "spilled": false
+  },
+  {
+   "src": "干你什么事",
+   "src_lang": "zh",
+   "out": "None of your business.",
+   "to": "en",
+   "src_hits": 0,
+   "out_hits": 0,
+   "spilled": false
+  },
+  {
+   "src": "そんなに目の前でイチャつかれても困るよ。",
+   "src_lang": "ja",
+   "out": "当着你的面被这么操，我还是挺为难的。",
+   "to": "zh",
+   "src_hits": 0,
+   "out_hits": 1,
+   "spilled": true
+  },
+  {
+   "src": "そんなに目の前でイチャつかれても困るよ。",
+   "src_lang": "ja",
+   "out": "当着我的面这样调情，也太让人为难了。",
+   "to": "zh",
+   "src_hits": 0,
+   "out_hits": 0,
+   "spilled": false
+  },
+  {
+   "src": "결국 폭동, 혁명으로 이어지거든",
+   "src_lang": "ko",
+   "out": "最终导致骚乱、革命",
+   "to": "zh",
+   "src_hits": 0,
+   "out_hits": 0,
+   "spilled": false
+  },
+  {
+   "src": "お前の操縦士として 俺が推薦する",
+   "src_lang": "ja",
+   "out": "作为你的操盘手，我推荐的",
+   "to": "zh",
+   "src_hits": 0,
+   "out_hits": 0,
+   "spilled": false
+  },
+  {
+   "src": "제 연구소는요, 제가 얻은 기금으로 만들어졌다구요.",
+   "src_lang": "ko",
+   "out": "我的研究所是我靠自己攒来的资金办成的。",
+   "to": "zh",
+   "src_hits": 0,
+   "out_hits": 0,
+   "spilled": false
+  }
+ ]
+}

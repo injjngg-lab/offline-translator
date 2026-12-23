@@ -9,3 +9,31 @@
 -keepclassmembers class * implements com.offlinetranslator.app.mt.TokenBytesCallback { public boolean onBytes(byte[]); }
 # sherpa-onnx TTS 回调：JNI 查找 invoke([F)Ljava/lang/Integer;
 -keep class com.offlinetranslator.app.tts.AudioChunkCallback { *; }
+
+# ---- R66 流畅度（D-001S）：发布包开 R8 优化。只做代码优化（内联、删死代码、Compose 优化），不改类名/方法名：
+# 12-13 的闪退就是混淆改名后 JNI 按名字找不到回调，所以名字一律不动，JNI 的风险降到最低
+-dontobfuscate
+-keepattributes SourceFile,LineNumberTable,*Annotation*,Signature,InnerClasses,EnclosingMethod
+# 所有带 native 方法的类：类和 native 方法保留（翻译 VnxBridge、拍照识别 OrtBridge 等）
+-keepclasseswithmembers,includedescriptorclasses class * { native <methods>; }
+-keep class com.offlinetranslator.app.mt.VnxBridge { *; }
+-keep class com.offlinetranslator.app.ocr.OrtBridge { *; }
+# VoxNexus 翻译逐字回调：vnx_jni.cpp 用 GetMethodID(cls, "onText", "(Ljava/lang/String;)Z")
+-keep interface com.offlinetranslator.app.mt.TextCallback { *; }
+-keepclassmembers class * implements com.offlinetranslator.app.mt.TextCallback { public boolean onText(java.lang.String); }
+-keepclassmembers class com.offlinetranslator.app.tts.AudioChunkCallback { public java.lang.Integer invoke(float[]); public int invoke(float[]); }
+# 设置、记录里按名字存取的枚举（valueOf）
+-keepclassmembers enum com.offlinetranslator.app.** { public static **[] values(); public static ** valueOf(java.lang.String); }
+# 第三方库可选依赖（运行时用不到，R8 找不到就报错）
+-dontwarn org.tukaani.xz.**
+-dontwarn com.github.luben.zstd.**
+-dontwarn org.brotli.dec.**
+-dontwarn org.objectweb.asm.**
+-dontwarn org.osgi.**
+-dontwarn javax.annotation.**
+-dontwarn org.conscrypt.**
+-dontwarn org.bouncycastle.**
+-dontwarn org.openjsse.**
+-dontwarn com.google.errorprone.annotations.**
+-dontwarn com.google.api.client.**
+-dontwarn org.joda.time.**
