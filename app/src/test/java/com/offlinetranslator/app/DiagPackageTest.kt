@@ -70,9 +70,10 @@ class DiagPackageTest {
         assertEquals(540 to 1172, ScreenRecorder.scaledSize(1220, 2650))   // 都是偶数
         assertEquals(480 to 852, ScreenRecorder.scaledSize(480, 853))      // 小屏不放大
         val dir = Files.createTempDirectory("diagscreen").toFile()
-        val files = (1..9).map { i -> File(dir, "screen-${1_766_000_000_000L + i * 30_000}.mp4").apply { writeText("x") } }
+        val n = ScreenRecorder.KEEP_SEGMENTS + 3
+        val files = (1..n).map { i -> File(dir, "screen-${1_766_000_000_000L + i * 30_000}.mp4").apply { writeText("x") } }
         assertEquals(3, ScreenRecorder.prune(dir, ScreenRecorder.KEEP_SEGMENTS))
-        assertFalse(files[0].exists()); assertTrue(files[8].exists())
+        assertFalse(files[2].exists()); assertTrue(files[3].exists()); assertTrue(files[n - 1].exists())
     }
 
     @Test fun rawPruneKeepsAboutTenMinutes() {
