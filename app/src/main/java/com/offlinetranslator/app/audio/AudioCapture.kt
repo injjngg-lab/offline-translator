@@ -445,6 +445,7 @@ class AudioCapture(private val vadModelPath: String) {
                     if (!detected) cutUntil = -1L
                     draftFrom = front.start.toLong() + seg.size
                     lastEnd = draftFrom
+                    preRoll.deliveredTo(lastEnd)
                     sinceDraft = 0
                 }
                 if (ev != null && history != null) {
@@ -467,7 +468,7 @@ class AudioCapture(private val vadModelPath: String) {
                         if (end - from <= SAMPLE_RATE / 4) continue
                         if (LONG_TURN_CUT && end - from >= (SAMPLE_RATE * longCutSeconds).toLong()) {
                             // 长段：这一停就正式交出一段（D-007H），正式那路之后切出的整段会去掉这部分
-                            history.slice(from, end)?.let { speechSinceEarly = true; cutUntil = end; lastEnd = end; segmentPause = cutSilence; runCatching { onSegment(it) } }
+                            history.slice(from, end)?.let { speechSinceEarly = true; cutUntil = end; lastEnd = end; preRoll.deliveredTo(end); segmentPause = cutSilence; runCatching { onSegment(it) } }
                             draftFrom = end
                             sinceDraft = 0
                             early.reset()
@@ -482,7 +483,7 @@ class AudioCapture(private val vadModelPath: String) {
                     val end = force.cutAt(from, history.fed)
                     if (end > from) {
                         history.slice(from, end)?.let {
-                            speechSinceEarly = true; cutUntil = end; lastEnd = end; segmentPause = 0f
+                            speechSinceEarly = true; cutUntil = end; lastEnd = end; preRoll.deliveredTo(end); segmentPause = 0f
                             draftFrom = end
                             sinceDraft = 0
                             early.reset()
