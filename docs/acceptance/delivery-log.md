@@ -526,7 +526,12 @@
   2. 放进 app/src/main/baseline-prof.txt，加 profileinstaller（侧装的包也能装上配置）。通过：发布包里有 assets/dexopt/baseline.prof；模拟器发布包冒烟冷启动不比上一轮（1527–1645 ms）慢，无闪退。
 - 必须过的门禁：G-unit、G-jni、G-device、G-apk、G-realdevice。
 - 本轮提速（R29）：启动和第一次进对话页的界面代码提前编译；识别/翻译模型耗时不变，如实记录。
-- 证据：（做完补）
+- 证据（云端运行 51358807944，提交 34dee4b，已合进最新主开发分支）：
+  - G-unit / G-jni / G-device / 真实模型测试 / gates：全绿。
+  - 第一次导出只筛出 3 行的原因：模拟器导出的是 profman 文本（Java 写法 `void a.b.C.m(int)`，按热/启动/启动后/类分节），不是基线配置格式。新写 tests/ci/profile_to_hrf.py 转换，得到方法 12908 条、类 5243 个，放进 app/src/main/baseline-prof.txt；加 profileinstaller 1.4.1。
+  - 发布包里有 assets/dexopt/baseline.prof（5.8 KB）和 baseline.profm（直接解开 offline-translator-apk 核对）。冒烟脚本第一次报“没有”是脚本自己的错（pipefail 下 grep -q 让 unzip 断管），已改。
+  - 模拟器 R8 发布包冷启动：刚装好 1454 ms（上一轮 1496–1645 ms，同口径不慢）；按基线配置编译后（模拟手机空闲时后台优化完成）1265 ms，快 13%。无闪退。
+  - 本轮提速（R29）：启动快约 0.19 秒（模拟器）；识别/翻译模型耗时没动。
 - 待真机确认：装新包后第二天（系统空闲时会按配置编译）打开 App、第一次进设置/记录页是否更顺。
 - 用户验收：待反馈。
 

@@ -11,7 +11,9 @@ adb install -r -g "$APK" || { echo "发布包安装失败"; exit 1; }
 adb logcat -c
 rm -f release-coldstart.txt release-coldstart-profiled.txt
 # 基线配置文件（D-003S）有没有打进发布包
-prof=0; unzip -l "$APK" 2>/dev/null | grep -q 'assets/dexopt/baseline.prof' && prof=1
+# pipefail 下 grep -q 提前退出会让 unzip 收到 SIGPIPE、整条算失败（第一次就误报“没有”），所以先存下列表再查
+list=$(unzip -l "$APK" 2>/dev/null); prof=0
+case "$list" in *assets/dexopt/baseline.prof*) prof=1;; esac
 echo "发布包内基线配置文件：$([ $prof = 1 ] && echo 有 || echo 没有)"
 cold() {  # $1=输出文件 $2=次数 $3=是否跳过第一次
   for i in $(seq 1 "$2"); do
