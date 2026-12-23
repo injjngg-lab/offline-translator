@@ -213,7 +213,7 @@ object ModelCatalog {
      */
     private const val HF_COHERE2 = "https://huggingface.co/sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8/resolve/main/"
     val ASR_AR_COHERE = ModelPack(
-        "asr-ar-cohere2", trKey("语音识别：阿拉伯语（Cohere Transcribe 2.0）"), 2150,
+        "asr-ar-cohere2", trKey("语音识别：英语 / 韩语 · 吵时和高质量档（Cohere Transcribe 2.0）"), 2150,
         listOf("encoder.onnx", "encoder.onnx.data", "decoder.onnx", "decoder.onnx.data", "tokens.txt")
             .map { RemoteFile(HF_COHERE2 + it, false, it) },
         noteZh = trKey("模型许可 Apache-2.0（CohereLabs/cohere-transcribe-2.0，sherpa 格式由 sakurasui 转换）"),
@@ -274,12 +274,13 @@ object ModelCatalog {
         // D-016L：越南语高质量档安静时 Zipformer（安静时它更准），吵时大号 Cohere（language="vi"）。整链路 d016l-vi-2b（门槛 30 dB 时的数；用户要求判定更严后取 25）：
         // 真人 干净/外放/嘈杂 10.1/21.2/34.7% → 9.1/13.3/26.6%；COMET 79.3/70.6/63.3 → 80.2/76.8/69.1。标准档不换（快速档不许慢三倍）
         lang == Lang.VI && tier == QualityTier.HIGH && primary.id == ASR_VI.id && en2b() -> ASR_KO_COHERE
+        // D-016L：老挝语不够安静的那一路（安静时先走 [quietAsrPackFor]）从泰语 Zipformer 换成老挝 FastConformer，门槛见 [fastMinSnrDb]
+        lang == Lang.LO && primary.id == ASR_LO.id -> ASR_LO_FC
         else -> null
     }
 
-    /** [noisyAsrPackFor] 的门槛（dB） */
-    @Suppress("UNUSED_PARAMETER")
-    fun fastMinSnrDb(lang: Lang): Double = KO_FAST_MIN_SNR_DB
+    /** [noisyAsrPackFor] 的门槛（dB）。老挝语是正无穷：安静的段已经先交给 [ASR_LO_QUIET]，剩下的都用 [ASR_LO_FC] */
+    fun fastMinSnrDb(lang: Lang): Double = if (lang == Lang.LO) Double.POSITIVE_INFINITY else KO_FAST_MIN_SNR_DB
 
     /**
      * D-004E 英语吵时 / 高质量档的兜底：和韩语同一份 Nano（[ASR_KO_COHERE_NANO]，language 按语言传，不重复下载）。
@@ -306,6 +307,21 @@ object ModelCatalog {
         "asr-lo-omni300", trKey("语音识别：老挝语安静时用（Omni 300M 老挝微调）"), 292,
         listOf(e2e("asr-omni300-laoft.tar.bz2")),
         noteZh = trKey("模型许可 AIDCTECH（作者自定），仅记录"),
+    )
+
+    /**
+     * 老挝语吵时 / 外放时用的识别模型（两档，D-016L）：FastConformer 老挝语（LuoYiSULIXAY/fastconformer-streaming-lao，114M，
+     * 转写器支，NeMo 导出 int8，输出老挝文），代替原来这一路的泰语 Zipformer（[ASR_LO]）。
+     * 用户 12-23：“安静的时候还是保留现在的模型，嘈杂的时候可以换成新的，但是也要测试一下”。
+     * 整链路 d016l-lo-fc 对 d012l-lo-22db（同批 1542 句，真人 880 句 安静/外放/嘈杂 字错误率）：13.9/36.8/48.3% → 8.8/22.5/39.7%；
+     * 识别后翻中文 COMET（945/945/662 句）68.3/56.4/48.0 → 68.3/58.5/50.3；从录音进入成人语境 169/17/12 → 161/51/33（共 221 段），
+     * 普通句进成人 0、外溢 0。安静（≥ [QUIET_SNR_DB]）仍用 [ASR_LO_QUIET]。同机实时率 0.03（泰语 Zipformer 同量级）。
+     * arm64 加载识别已验（三份 onnx 都没有 MatMulNBits）。没下载时照旧用 [ASR_LO]。
+     */
+    val ASR_LO_FC = ModelPack(
+        "asr-lo-fastconf", trKey("语音识别：老挝语吵时用（FastConformer 老挝语）"), 102,
+        listOf(e2e("asr-fastconf-lao.tar.bz2")),
+        noteZh = trKey("模型许可见作者页面（LuoYiSULIXAY/fastconformer-streaming-lao），仅记录"),
     )
 
     /**
@@ -355,6 +371,40 @@ object ModelCatalog {
     const val EN_VNX_BEAM = 4
 
     /** 英语标准档这段录音用不用 VoxNexus（false = 用 SenseVoice） */
+    /**
+     * D-007E（真机诊断 4e3b1e7：AutoGain 停顿时不放大，信噪比估高到 27–32 dB，11 段共 54 秒被送给快模型、每秒只出 0.9 个词，抗噪模型 3.1 个）：
+     * 英语标准档自动模式在 [EN_FAST_MIN_SNR_DB] 门槛之外再加两条——放大超过 [GAIN_MAX] 倍一律算吵；吵过之后要连续 [QUIET_RUN] 段都安静才换回快模型。
+     * 和 tests/speech_e2e/app_chain.EnFastRoute 一致（AsrPostMirrorTest.enFastRoute 核对）。
+     */
+    class EnFastRoute {
+        private var fast = true   // 刚开始按安静算（第一段照旧只看门槛）
+        private var quiet = 0
+
+        /** 上一次判断的结果（草稿识别跟着正式识别走：正式在用抗噪模型时草稿也换） */
+        val lastFast: Boolean get() = fast
+
+        fun useFast(snr: Double?, gain: Double = 1.0, th: Double = EN_FAST_MIN_SNR_DB): Boolean {
+            val q = snr != null && snr >= th && !boosted(gain, snr)
+            if (!q) {
+                fast = false; quiet = 0
+                return false
+            }
+            quiet++
+            if (!fast && quiet >= QUIET_RUN) fast = true
+            return fast
+        }
+
+        companion object {
+            const val GAIN_MAX = 4.0
+            const val QUIET_RUN = 3
+            /** 信噪比到这么高（段间几乎没有底噪，如数字静音）放大再多也不算吵：真机小声外放估出来是 27–32 dB，真麦克风底噪很少超过 45 dB */
+            const val GAIN_SNR_MAX = 45.0
+
+            /** 放大超过 [GAIN_MAX] 倍、而且底噪不是近乎没有 → 按吵算 */
+            fun boosted(gain: Double, snr: Double?): Boolean = gain > GAIN_MAX && (snr == null || snr < GAIN_SNR_MAX)
+        }
+    }
+
     fun useEnFast(mode: EnAsrMode, snr: Double?): Boolean = when (mode) {
         EnAsrMode.FAST -> true
         EnAsrMode.SENSEVOICE -> false
@@ -425,7 +475,7 @@ object ModelCatalog {
 
     fun asrKind(pack: ModelPack): AsrKind = when (pack.id) {
         ASR_SENSEVOICE.id -> AsrKind.SENSE_VOICE
-        ASR_EN_PARAKEET_06B.id, ASR_EN_UNIFIED.id, ASR_JA_HAAS.id, ASR_JA_HAAS15.id -> AsrKind.NEMO_TRANSDUCER
+        ASR_EN_PARAKEET_06B.id, ASR_EN_UNIFIED.id, ASR_JA_HAAS.id, ASR_JA_HAAS15.id, ASR_LO_FC.id -> AsrKind.NEMO_TRANSDUCER
         ASR_VI.id, ASR_TH_ZIP.id, ASR_EN_VNX.id -> AsrKind.ZIPFORMER_TRANSDUCER
         ASR_TH.id, ASR_HI.id -> AsrKind.NEMO_CTC
         ASR_KO_QWEN3.id -> AsrKind.QWEN3_ASR

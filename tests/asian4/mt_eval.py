@@ -81,7 +81,7 @@ def gen(cli, model, threads, lang, variants, out):
         for (v, ci), a in acc.items():
             c = cases[ci]
             segs = c["segs"]
-            text = (segment.join([segment.polish(o, x, c["s"], c["t"], sole=len(segs) == 1) for o, x in zip(a["parts"], segs)], c["t"])
+            text = (segment.join([segment.polish(o, x, c["s"], c["t"], sole=len(segs) == 1, more=i < len(segs) - 1) for i, (o, x) in enumerate(zip(a["parts"], segs))], c["t"])
                     if (a["adult"] or len(segs) > 1) else a["parts"][0])
             fo.write(json.dumps(dict(model=Path(model).stem if not os.environ.get("MODEL_NAME") else os.environ["MODEL_NAME"],
                                      variant=v, lang=lang, id=c["id"], cat=c["cat"], dir=c["dir"], src=c["src"], ref=c["ref"],

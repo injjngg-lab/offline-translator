@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * 录音太小声时自动放大（D-026L；D-028L 一声响不打断；D-029L 只在人声频段量音量）。
+ * 录音太小声时自动放大（D-026L；D-028L 一声响不打断；D-029L 只在人声频段量音量；D-031L 连着短响也不掉倍数）。
  * 例子和数字同 tests/speech_e2e/app_chain.py 的 AutoGain（Python 算出来的）
  */
 class AutoGainTest {
@@ -55,9 +55,32 @@ class AutoGainTest {
         // 又开口：倍数一直记着（停顿里接着涨），马上用回，不用重新爬
         assertEquals(2.54035f, gains[45], 4e-3f)
         assertEquals(2.85434f, gains[47], 4e-3f)
-        // 突然很响：只把这一窗压到 0.25，不削波
-        assertEquals(1.25f, gains[48], 2e-3f)
-        assertEquals(0.25f, level[49], 1e-3f)
+        // 突然很响（本来就超过单窗上限 0.10）：这一窗不放大，整窗原样，不会前半截还按旧倍数放大
+        assertEquals(1f, gains[48], 0f)
+        assertEquals(0.2f, level[48], 1e-3f)
+        assertEquals(0.2f, level[49], 1e-3f)
+    }
+
+    @Test
+    fun repeatedShortBangsDoNotLowerTheBoost() {
+        // D-031L：现场每隔两秒一声 0.2 秒的短响（比人声响 6 倍多）。原来只去掉最响的 5%，8 秒里来三声倍数就按响声降下来，
+        // 话整句整句认不出（真机后半场漏听）；现在去掉最响的八分之一，倍数不掉，短响只压到 0.10
+        val g = AutoGain()
+        val gains = ArrayList<Float>()
+        val level = ArrayList<Float>()
+        var lowest = Float.MAX_VALUE
+        for (i in 0 until 500) {
+            val x = win(if (i % 60 < 6) 0.02f else if (i % 20 < 16) 0.003f else 0.0004f)
+            gains += g.push(x)
+            level += rms(x)
+            if (i >= 300) lowest = minOf(lowest, g.boost)
+        }
+        assertEquals(15.5871f, lowest, 0.04f)
+        assertEquals(5f, gains[360], 0.01f)
+        assertEquals(0.1f, level[360], 1e-3f)
+        assertEquals(0.1f, level[361], 1e-3f)
+        assertEquals(15.5871f, gains[367], 0.04f)
+        assertEquals(0.04676f, level[367], 3e-4f)
     }
 
     @Test
@@ -69,6 +92,8 @@ class AutoGainTest {
         val speech = win(0.006f)
         gain = g.push(speech)
         assertEquals(8.3824f, gain, 0.02f)
+        // 放大前人声频段信噪比：0.006 对 0.00056 ≈ 20.6 dB（D-032L）
+        assertEquals(20.6f, g.snrDb, 0.2f)
         assertEquals(0.0503f, rms(speech), 3e-4f)
     }
 
@@ -83,13 +108,13 @@ class AutoGainTest {
             gains += g.push(x)
             level += rms(x)
         }
-        assertEquals(11.2659f, gains[199], 0.03f)
+        assertEquals(12.5736f, gains[199], 0.03f)
         assertEquals(1f, gains[200], 0f)
         assertEquals(0.5f, level[201], 1e-3f)
         // 响声一过马上回到原来的倍数
-        assertEquals(11.2659f, gains[202], 0.03f)
-        assertEquals(0.04506f, level[203], 3e-4f)
-        assertEquals(11.2659f, gains[220], 0.03f)
+        assertEquals(12.5736f, gains[202], 0.03f)
+        assertEquals(0.05029f, level[203], 3e-4f)
+        assertEquals(12.5736f, gains[220], 0.03f)
     }
 
     @Test
@@ -103,12 +128,23 @@ class AutoGainTest {
             for (k in x.indices) x[k] += v[k]
             gain = g.push(x)
         }
-        assertEquals(5.88f, gain, 0.05f)
-        assertEquals(5.88f, g.boost, 0.05f)
-        // 全是 0 的窗不算数：算进去“底噪”就成了 0，底噪上限不起作用，倍数会一路涨上去（这里应停在 1.88）
+        // 记着的倍数 11.55（D-032L 底噪上限放宽后）；这一窗连低频杂音一起放大后会超过单窗上限 0.10（D-031L），实际用 5.0
+        assertEquals(5.0f, gain, 0.05f)
+        assertEquals(11.55f, g.boost, 0.08f)
+        // 全是 0 的窗不算数：算进去“底噪”就成了 0，底噪上限不起作用，倍数会一路涨上去（这里应停在 3.70）
         val z = AutoGain()
         assertEquals(1f, z.push(FloatArray(512)), 0f)
         repeat(60) { z.push(win(0.003f)) }
-        assertEquals(1.883f, z.boost, 0.01f)
+        assertEquals(3.699f, z.boost, 0.02f)
+    }
+
+    @Test
+    fun extremelyQuietSpeechGoesUpToThirtyTwoTimes() {
+        // D-032L：比真机那次再小 6 dB 以上（最响的窗 0.0012，约 −58 dBFS；底噪 0.0003）：放大到上限 32 倍（原来 16 倍，说话检测认不出）
+        val g = AutoGain()
+        repeat(400) { i -> g.push(win(if (i % 20 < 14) 0.0012f else 0.0003f)) }
+        val speech = win(0.0012f)
+        assertEquals(32f, g.push(speech), 0.05f)
+        assertEquals(0.0384f, rms(speech), 3e-4f)
     }
 }

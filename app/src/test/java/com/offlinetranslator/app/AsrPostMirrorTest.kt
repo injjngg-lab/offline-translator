@@ -102,5 +102,20 @@ class AsrPostMirrorTest {
         }
     }
 
+    @Test fun enFastRoute() {
+        val arr = root.getJSONArray("en_fast_route")
+        assertTrue(arr.length() > 0)
+        for (k in 0 until arr.length()) {
+            val o = arr.getJSONObject(k)
+            val seq = o.getJSONArray("seq"); val want = o.getJSONArray("out")
+            val r = com.offlinetranslator.app.model.ModelCatalog.EnFastRoute()
+            for (i in 0 until seq.length()) {
+                val p = seq.getJSONArray(i)
+                val snr = if (p.isNull(0)) null else p.getDouble(0)
+                assertEquals("第 $k 串第 $i 段", want.getBoolean(i), r.useFast(snr, p.getDouble(1)))
+            }
+        }
+    }
+
     @Test fun arabicScript() = check("arabic") { it.getBoolean("out") to SpeechRecognizer.hasArabicScript(it.getString("text")) }
 }

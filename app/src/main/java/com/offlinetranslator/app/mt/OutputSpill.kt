@@ -21,11 +21,14 @@ object OutputSpill {
             "cunt", "cunts", "pussy", "pussies", "cock", "cocks", "blowjob", "blowjobs", "cum", "cumming",
             "whore", "whores", "slut", "sluts", "bitch", "bitches", "asshole", "assholes", "horny", "tits", "boobs",
             "bullshit", "shit", "dickhead",
+            // D-007E 真机诊断 340c67d：Douyin 被识别成 pornogium、快模型译成“新色情作品”（普通对话）
+            "porn", "porno", "pornos", "porns", "pornography", "pornographic",
         ),
         "zh" to listOf(
             "操", "肏", "艹", "草泥马", "他妈的", "妈的", "尼玛",
             "卧槽", "我靠", "傻逼", "牛逼", "装逼", "屄", "屌", "鸡巴", "婊", "骚", "淫", "做爱", "性交", "口交", "肛交",
             "狗屁", "屁眼", "奶子", "阴茎", "阴道", "射精",
+            "色情", "黄片", "毛片", "a片", "成人片", "情色",
         ),
         "ja" to listOf("ファック", "クソ", "くそ", "セックス", "まんこ", "ちんこ", "ちんぽ", "やりまん", "ビッチ"),
         "ko" to listOf("씨발", "시발", "좆", "섹스", "개새끼", "썅"),
@@ -55,6 +58,48 @@ object OutputSpill {
             return words.count { it in tokens }
         }
         return words.count { t.contains(it) }
+    }
+
+    /** 原文里“像粗话又不是词”的识别错词（pornogium）：外溢重翻后还冒粗话，就把这些词原样留在译文里（占位符换回原词） */
+    val ODD_STEMS = listOf("porn", "fuck")
+
+    /** 原文里含粗话词根、却不是词表里完整词的词（按出现顺序去重，保留原写法） */
+    fun oddTokens(src: String, from: String): List<String> {
+        if (from !in WORD_LANGS) return emptyList()
+        val words = VULGAR[from].orEmpty().toSet()
+        val seen = HashSet<String>()
+        val out = ArrayList<String>()
+        for (tok in WORD_SPLIT.split(src)) {
+            val low = tok.lowercase()
+            if (tok.isNotEmpty() && low !in words && low !in seen && ODD_STEMS.any { it in low }) {
+                seen += low
+                out += tok
+            }
+        }
+        return out
+    }
+
+    /** 把 [odd] 里的词换成占位符 Z1、Z2…（快模型会原样抄占位符，同专名词表的做法） */
+    fun mask(src: String, odd: List<String>): Pair<String, List<Pair<String, String>>> {
+        var t = src
+        val pairs = ArrayList<Pair<String, String>>()
+        for (w in odd) {
+            val ph = "Z${pairs.size + 1}"
+            val next = Regex("(?<![\\p{L}\\p{N}])" + Regex.escape(w) + "(?![\\p{L}\\p{N}])").replace(t, ph)
+            if (next != t) { t = next; pairs += ph to w }
+        }
+        return t to pairs
+    }
+
+    /** 占位符换回原词；有占位符丢了返回 null（这份译文不用） */
+    fun unmask(out: String, pairs: List<Pair<String, String>>): String? {
+        var res = out
+        for ((ph, w) in pairs) {
+            val re = Regex("(?<![A-Za-z0-9])$ph(?![0-9])")
+            if (!re.containsMatchIn(res)) return null
+            res = re.replace(res) { w }
+        }
+        return res
     }
 
     /**

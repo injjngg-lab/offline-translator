@@ -245,7 +245,8 @@ def cmd_asr(a):
             if all((it["id"], cond, t) in done for t in tiers):
                 continue
             x, nmeta = acoustics.apply_meta(wav, cond, it["id"], pool)
-            segs_raw = ac.vad_segments(x, vad, lang=lang)
+            seg_ends = []
+            segs_raw = ac.vad_segments(x, vad, lang=lang, ends=seg_ends)
             # App 同款：识别前切段首段尾旁人说话（AudioGate.trim），老挝安静判断仍按原段（SpeechRecognizer.quietPackFor）
             segs = ac.loudness_gate(segs_raw) if ac.GATE_ON else segs_raw
             lid_lang, lid_code = None, ""
@@ -295,9 +296,13 @@ def cmd_asr(a):
                 qcfg = ac.QUIET_TIER.get((lang, t))
                 sweep, ts = None, time.time()
                 if qcfg and qcfg[0] in recs and os.environ.get("E2E_QUIET_SWEEP") == "1":
+                    gat = ac.gain_at(x, seg_ends) if len(seg_ends) == len(segs_raw) else None
                     # 找门槛用：每段两个模型都识别一遍，记下信噪比，事后离线扫门槛（不计入识别耗时）
                     sweep = {"snr": [ac.estimate_snr(s) for s in segs_raw],
                              "lv": [ac.estimate_levels(s) for s in segs_raw],   # D-012L：（说话电平, 底噪）dBFS
+                             # D-009E：每段交出时 AudioCapture.segmentSnrRaw（放大前人声频段）和 inputBoost（记着的倍数）
+                             "raw": [g[0] for g in gat] if gat else None,
+                             "boost": [g[1] for g in gat] if gat else None,
                              "base": [ac.post(ac.decode(recs[pack], s)[0], lang, pack, ctx_hot.get(it["id"], False)) for s in segs],
                              "quiet": [ac.post(ac.decode(recs[qcfg[0]], s)[0], lang, qcfg[0], ctx_hot.get(it["id"], False)) for s in segs]}
                 texts = [ac.post(x_, lang, u, ctx_hot.get(it["id"], False)) for x_, u in zip(raws, used)]
