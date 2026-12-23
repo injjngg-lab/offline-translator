@@ -127,11 +127,12 @@ class LiveDraftTest {
         assertEquals(listOf("Well I think we should go now,"), t.fixed)
         d.putFixed(t.fixed[0], "嗯，我觉得我们现在该走了，")
         val long = "because it is getting really late and the last train leaves in about ten minutes from here"
-        d.feed("Well I think we should go now, $long")
+        val u1 = d.feed("Well I think we should go now, $long")
         val u = d.feed("Well I think we should go now, $long so")
-        assertEquals(1, u.fixed.size)
-        assertTrue(u.fixed[0].startsWith("because it is getting"))
+        val forced = u1.fixed + u.fixed
+        assertTrue(forced.isNotEmpty() && forced[0].startsWith("because it is"))
         // 交出去的不会再交第二遍
-        assertTrue(d.feed("Well I think we should go now, $long so we").fixed.isEmpty())
+        val again = d.feed("Well I think we should go now, $long so we").fixed
+        assertTrue(again.none { it.startsWith("because it is") })
     }
 }

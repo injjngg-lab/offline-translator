@@ -268,6 +268,9 @@ object ModelCatalog {
         lang == Lang.KO && tier == QualityTier.STANDARD && primary.id == ASR_SENSEVOICE.id -> ASR_KO_COHERE_NANO
         // D-016L：韩语高质量档平时 Nano，吵时大号 Cohere（大号在这台手机加载崩过就不换）
         lang == Lang.KO && tier == QualityTier.HIGH && primary.id == ASR_KO_COHERE_NANO.id && en2b() -> ASR_KO_COHERE
+        // D-016L：越南语高质量档安静时 Zipformer（安静时它更准），吵时大号 Cohere（language="vi"）。整链路 d016l-vi-2b 扫门槛 30 dB：
+        // 真人 干净/外放/嘈杂 10.1/21.2/34.7% → 9.1/13.3/26.6%；COMET 79.3/70.6/63.3 → 80.2/76.8/69.1。标准档不换（快速档不许慢三倍）
+        lang == Lang.VI && tier == QualityTier.HIGH && primary.id == ASR_VI.id && en2b() -> ASR_KO_COHERE
         else -> null
     }
 
