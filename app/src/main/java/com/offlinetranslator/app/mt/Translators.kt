@@ -451,7 +451,8 @@ class OfflineTranslator(
         if (dir !in ModelCatalog.VNX_DIRECTIONS && !(userFast && dir in ModelCatalog.VNX_OPT_IN_DIRECTIONS)) return false
         // D-021：成人口语微调版在这几个方向的成人句上不输 1.8B 带术语表（盲测），成人语境也交给它
         if (adult && !userFast && dir !in ModelCatalog.VNX_ADULT_DIRECTIONS) return false
-        if (!userFast && from == Lang.EN && hasEnName(piece)) return false   // D-022：专有名词（地名、人名）快模型常翻坏，交给混元
+        // D-022：专有名词（地名、人名）快模型常翻坏，交给混元。D-006E：专名词表认得的先换成中文（占位符），只有词表外的大写专名才交混元
+        if (!userFast && from == Lang.EN && hasUnlistedEnName(piece, to)) return false
         // D-001W：有新词热词的句子快模型翻对约 20%、混元带术语 96%，但换混元每句多 0.5～1.3 秒（云端同机 VoxNexus 130～200 ms / 混元 700～1500 ms）。
         // 用户 12-23“感觉对正常对话影响太大了”“不合适就不要，或者放到高质量”→ 标准档照旧走快模型；高质量档本来就不用快模型（上面 preferQuality），带术语翻。
         val useFast = fastHandle != 0L && (preferFast || SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS)
@@ -465,12 +466,18 @@ class OfflineTranslator(
         if (v == 0L) return null
         // 同 buildPrompt：口语时间数字先改成阿拉伯数字；D-001W：快模型不认术语表，新词（团播）先换成普通说法（多人一起直播）
         // D-002W：改为直接换成目标语言译法（NewWords.MIX_FOR_VNX，新词翻对 12.4%→35.2%，不加时间）
-        val input = SpokenNumbers.normalize(when {
+        val words = when {
             NewWords.PLAIN_FOR_UNGLOSSED -> NewWords.plainFor(piece, from)
             NewWords.MIX_FOR_VNX -> NewWords.mixFor(piece, from, to)
             else -> piece
-        }, from)
-        val out = VnxBridge.nativeTranslate(v, input, from.code, to.code) { onText(it) }?.trim()
+        }
+        // D-006E：英↔中专名先换标准译法（中→英换英文、英→中换占位符 Z1），译完再修补/换回（与 prompts.vnx_names_in/out 一致）
+        val (named, inserted) = ProperNames.mixFor(words, from, to)
+        val input = SpokenNumbers.normalize(named, from)
+        val ph = inserted.any { it.ph.isNotEmpty() }
+        // 流式出字时占位符（Z1）当场换回中文再显示
+        val raw = VnxBridge.nativeTranslate(v, input, from.code, to.code) { onText(if (ph) ProperNames.fixPartial(it, inserted) else it) }?.trim()
+        val out = raw?.let { ProperNames.fixOutput(it, inserted, from, to) }
         if (out == null || unusable(out, piece)) return null
         lastModel = (if (v == vnxBaseHandle) vnxBasePath else vnxPath)?.let { File(it).name.removeSuffix(".gguf") }
         return plainVnx(out, from, to, adult)
@@ -1035,6 +1042,12 @@ class OfflineTranslator(
             }
             return false
         }
+
+        /**
+         * D-006E：英语句子里有没有专名词表认不出的专有名词（词表认出来的先去掉再按 [hasEnName] 看）。
+         * 英→中时词表认得的专名换成占位符交快模型，只有词表外的才交混元。与 prompts.en_has_unlisted_name 一致。
+         */
+        fun hasUnlistedEnName(text: String, to: Lang): Boolean = hasEnName(if (to == Lang.ZH) ProperNames.coveredFor(text) else text)
 
         private val EN_TOKEN = Regex("[A-Za-z][A-Za-z']*|[.!?]")
         private val EN_NAME_SKIP = setOf("i", "i'm", "i'll", "i've", "i'd", "daddy", "daddy's", "mommy", "mommy's", "mom", "dad", "baby",
