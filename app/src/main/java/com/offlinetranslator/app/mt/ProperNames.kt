@@ -135,8 +135,12 @@ class ProperNames private constructor(val version: Int) {
 
     companion object {
         const val FORMAT = 1
+        /**
+         * 和 Python re 的 \\s 一样按 Unicode 空白算。不用 (?U)：安卓的 ICU 正则不认这个内联标志（模拟器上初始化就报 PatternSyntaxException）。
+         */
+        private const val WS = "\\s\\u001C-\\u001F\\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000"
         private val WORD = Regex("[a-z0-9]+")
-        private val GAP = Regex("(?U)[\\s'’\\-.]*")
+        private val GAP = Regex("[$WS'’\\-.]*")
         private val PH = Regex("(?<![A-Za-z0-9])Z[0-9]")
         private val CAPS_WORD = Regex("[A-Za-z0-9À-ɏ]+")
         private const val EN_STARTS = ".!?。！？…\n"
@@ -215,13 +219,13 @@ class ProperNames private constructor(val version: Int) {
                     val t = ins.tr
                     if (!t.lowercase().startsWith("the ")) continue
                     val body = t.substring(4)
-                    res = Regex("(?U)(?<=[^.!?\\s]) The " + Regex.escape(body)).replace(res) { " the $body" }
-                    res = Regex("(?U)(?<=[^.!?]\\s)The " + Regex.escape(body)).replace(res) { "the $body" }
+                    res = Regex("(?<=[^.!?$WS]) The " + Regex.escape(body)).replace(res) { " the $body" }
+                    res = Regex("(?<=[^.!?][$WS])The " + Regex.escape(body)).replace(res) { "the $body" }
                 }
             } else if (from == Lang.EN && to == Lang.ZH) {
                 for (ins in inserted) {
                     if (!Regex(ins.ph + "(?![0-9])").containsMatchIn(res)) return null
-                    res = Regex("(?U)\\s*" + ins.ph + "(?![0-9])\\s*").replace(res) { ins.tr }
+                    res = Regex("[$WS]*" + ins.ph + "(?![0-9])[$WS]*").replace(res) { ins.tr }
                 }
             }
             return res
@@ -234,7 +238,7 @@ class ProperNames private constructor(val version: Int) {
             return res.replace(PARTIAL_PH, "")
         }
 
-        private val PARTIAL_PH = Regex("\\s*(?<![A-Za-z0-9])Z[0-9]*$")
+        private val PARTIAL_PH = Regex("[$WS]*(?<![A-Za-z0-9])Z[0-9]*\$")
 
         @Volatile var current: ProperNames? = null
             private set
