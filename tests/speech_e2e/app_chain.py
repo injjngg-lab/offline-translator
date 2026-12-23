@@ -481,13 +481,13 @@ def _biquad(coef, x, z):
 
 class AutoGain:
     """录音太小声时自动放大再交给说话检测和识别（D-026L；D-028L 改，和 App 的 audio/AutoGain.kt 同一套规则，AutoGainTest 用同样的例子核对）。
-    每 512 个采样一窗，音量只在人声频段（300–3400 Hz）量：最近 8 秒里“去掉最响的 5% 之后最响的窗”放大到 TARGET（一两声碰响、按键声不算数——真机上一声短响曾让放大停 8 秒、
+    每 512 个采样一窗，音量只在人声频段（300–3400 Hz）量：最近 8 秒里“去掉最响的八分之一之后最响的窗”放大到 TARGET（一两声碰响、按键声不算数——真机上一声短响曾让放大停 8 秒、
     整句漏掉），最多 MAX 倍，底噪（最轻的窗）放大后不超过 NOISE_CEIL，不到 1 倍按 1 倍（正常音量一个采样都不改）；
     这一窗只比底噪响 GATE 倍以内并连着超过 HANG 窗 = 停顿，这几窗不放大，但倍数记着，再开口马上用回（不用再爬 1 秒多）；
     某一窗放大后会超过 LIMIT 就只把这一窗压到 LIMIT；倍数往上每窗最多涨 RISE 倍，往下马上降，窗内线性过渡。"""
     SPAN, MIN_WINDOWS = 250, 31
     TARGET, MAX, NOISE_CEIL, RISE, GATE, HANG = 0.05, 16.0, 0.0056, 1.06, 1.6, 6
-    SKIP, LIMIT = 20, 0.25
+    SKIP, LIMIT = 8, 0.10   # D-031L：5% → 八分之一、0.25 → 0.10（现场连着短响时倍数不掉、短响放大后不带偏说话检测）
     # 量音量只看人声频段（300–3400 Hz，两个二阶巴特沃斯，D-029L）：手机外放录到的低频杂音不该算成“说话有这么响”
     HP = ([0.9200661584291678, -1.8401323168583357, 0.9200661584291678], [1.0, -1.8337326589246477, 0.8465319747920235])
     LP = ([0.22711796393486466, 0.45423592786972933, 0.22711796393486466], [1.0, -0.2766646145182034, 0.185136470257662])
@@ -516,13 +516,15 @@ class AutoGain:
             self.quiet = self.quiet + 1 if r < low * self.GATE else 0
         self.base = min(want, self.base * self.RISE) if want >= self.base else want
         g = 1.0 if self.quiet > self.HANG else self.base
-        if full * g > self.LIMIT:
+        limited = full * g > self.LIMIT
+        if limited:
             g = max(self.LIMIT / full, 1.0)
         prev = self.gain
         self.gain = g
         if g == 1.0 and prev == 1.0:
             return x
-        ramp = prev + (g - prev) / len(x) * np.arange(len(x), dtype=np.float64)
+        start = g if limited and g < prev else prev   # 被压下来的窗整窗用压低后的倍数（D-031L）
+        ramp = start + (g - start) / len(x) * np.arange(len(x), dtype=np.float64)
         return np.clip(x * ramp, -1.0, 1.0).astype(np.float32)
 
 
@@ -555,6 +557,7 @@ class ForceCut:
 
 
 FORCE_CUT = True              # AudioCapture.FORCE_CUT
+EARLY_BACKFILL = True         # AudioCapture.EARLY_BACKFILL
 DRAFT_PRE = SR * 3 // 4       # AudioCapture.DRAFT_PRE_SAMPLES：没切出来的这段话从确认开口前 0.75 秒算起
 
 
@@ -693,7 +696,9 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
                 chain = st
             end = st + n
             fr = max(prev_end, chain - PRE_ROLL, 0) if end - chain >= PRE_ROLL_MIN else chain
-            fr = max(fr, cut_until, last_end)
+            # 起点不晚于正式那路认定的这段话的开头（D-032L）：小声时正式那路用低门槛、这一路还是 0.5，它认定的开口更晚，
+            # 直接从它的起点交会把两者之间的话跳过去（真机 4e3b1e7 后半场至少 22 处共 35 秒）
+            fr = max(min(fr, open_from) if EARLY_BACKFILL else fr, cut_until, last_end)
             if end - fr <= SR // 4:
                 continue
             if end - fr >= int(SR * cut_seconds):
