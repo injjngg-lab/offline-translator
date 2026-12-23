@@ -22,7 +22,7 @@ def main():
     seen_forms = {}
     # 删掉过的写法不许再加回同一条（用户 12-23“以前删掉的词也不会再被收回来”）；要换个意思收，另开一条带对的译文
     removed = {(r["src"], r["form"].lower(), r["id"]) for r in json.loads((HERE / "removed.json").read_text(encoding="utf-8"))}
-    for lang, p in [(l, HERE / "src" / f"{pre}{l}.json") for pre in ("", "adult-", "phr2-", "adult2-", "adult3-", "adult4-", "adult5-", "adult6-") for l in LANGS]:
+    for lang, p in [(l, HERE / "src" / f"{pre}{l}.json") for pre in ("", "adult-", "phr2-", "adult2-", "adult3-", "adult4-", "adult5-", "adult6-", "vst2-") for l in LANGS]:
         if not p.exists():
             continue
         for e in json.loads(p.read_text(encoding="utf-8")):

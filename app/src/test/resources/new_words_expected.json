@@ -1,5 +1,5 @@
 {
-"version": 5,
+"version": 6,
 "lookup": [
 {
 "text": "她们公会每天晚上八点都有团播。",
@@ -23652,7 +23652,7 @@
 "merged": [
 [
 "pickup line",
-"搭讪"
+"搭讪台词"
 ],
 [
 "cringey",
@@ -26277,31 +26277,6 @@
 ]
 },
 {
-"text": "Weird flex, but okay.",
-"src": "en",
-"tgt": "zh",
-"terms": [
-[
-"weird flex",
-"炫耀"
-]
-],
-"plain": "show off, but okay.",
-"terms_i": [
-[
-"weird flex",
-"炫耀"
-]
-],
-"plain_i": "show off, but okay.",
-"merged": [
-[
-"weird flex",
-"炫耀"
-]
-]
-},
-{
 "text": "Getting a table at that place is a big flex.",
 "src": "en",
 "tgt": "zh",
@@ -26355,6 +26330,31 @@
 "terms_i": [],
 "plain_i": "Keep flexing your foot slowly.",
 "merged": []
+},
+{
+"text": "Weird flex, but okay.",
+"src": "en",
+"tgt": "zh",
+"terms": [
+[
+"weird flex",
+"奇怪的炫耀"
+]
+],
+"plain": "show off, but okay.",
+"terms_i": [
+[
+"weird flex",
+"奇怪的炫耀"
+]
+],
+"plain_i": "show off, but okay.",
+"merged": [
+[
+"weird flex",
+"奇怪的炫耀"
+]
+]
 },
 {
 "text": "Should I quit my job and travel? YOLO.",
@@ -64398,21 +64398,6 @@
 "merged": []
 },
 {
-"text": "Her pics looked nothing like her, I got catfished.",
-"src": "en",
-"tgt": "zh",
-"terms": [],
-"plain": "Her pics looked nothing like her, I got catfished.",
-"terms_i": [
-[
-"catfished",
-"照骗"
-]
-],
-"plain_i": "Her pics looked nothing like her, I got someone using fake photos online.",
-"merged": []
-},
-{
 "text": "Video call him first, he might be catfishing you.",
 "src": "en",
 "tgt": "zh",
@@ -64421,7 +64406,7 @@
 "terms_i": [
 [
 "catfishing",
-"照骗"
+"网恋骗子"
 ]
 ],
 "plain_i": "Video call him first, he might be someone using fake photos online you.",
@@ -64436,7 +64421,7 @@
 "terms_i": [
 [
 "catfish",
-"照骗"
+"网恋骗子"
 ]
 ],
 "plain_i": "Is he real or a someone using fake photos online?",
@@ -64470,6 +64455,21 @@
 "plain": "I got catfish for dinner.",
 "terms_i": [],
 "plain_i": "I got catfish for dinner.",
+"merged": []
+},
+{
+"text": "Her pics looked nothing like her, I got catfished.",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "Her pics looked nothing like her, I got catfished.",
+"terms_i": [
+[
+"catfished",
+"被网恋骗了"
+]
+],
+"plain_i": "Her pics looked nothing like her, I got someone using fake photos online.",
 "merged": []
 },
 {
@@ -64986,21 +64986,6 @@
 ]
 },
 {
-"text": "He skipped the party to stay home gooning.",
-"src": "en",
-"tgt": "zh",
-"terms": [],
-"plain": "He skipped the party to stay home gooning.",
-"terms_i": [
-[
-"gooning",
-"沉迷撸管"
-]
-],
-"plain_i": "He skipped the party to stay home masturbating for hours.",
-"merged": []
-},
-{
 "text": "Bro, a six-hour goon session is not normal.",
 "src": "en",
 "tgt": "zh",
@@ -65009,10 +64994,25 @@
 "terms_i": [
 [
 "goon session",
-"沉迷撸管"
+"长时间边看片边撸"
 ]
 ],
 "plain_i": "Bro, a six-hour masturbating for hours is not normal.",
+"merged": []
+},
+{
+"text": "He skipped the party to stay home gooning.",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "He skipped the party to stay home gooning.",
+"terms_i": [
+[
+"gooning",
+"长时间边看片边撸"
+]
+],
+"plain_i": "He skipped the party to stay home masturbating for hours.",
 "merged": []
 },
 {
@@ -65024,7 +65024,7 @@
 "terms_i": [
 [
 "gooning",
-"沉迷撸管"
+"长时间边看片边撸"
 ]
 ],
 "plain_i": "masturbating for hours is ruining his sleep.",
@@ -65584,25 +65584,10 @@
 "terms_i": [
 [
 "clap cheeks",
-"啪啪猛干"
+"后入猛干"
 ]
 ],
 "plain_i": "All he talks about is wanting to have sex, especially from behind.",
-"merged": []
-},
-{
-"text": "He came back from Cancun bragging he was clapping cheeks all week.",
-"src": "en",
-"tgt": "zh",
-"terms": [],
-"plain": "He came back from Cancun bragging he was clapping cheeks all week.",
-"terms_i": [
-[
-"clapping cheeks",
-"啪啪猛干"
-]
-],
-"plain_i": "He came back from Cancun bragging he was have sex, especially from behind all week.",
 "merged": []
 },
 {
@@ -65614,10 +65599,25 @@
 "terms_i": [
 [
 "clap her cheeks",
-"啪啪猛干"
+"后入猛干"
 ]
 ],
 "plain_i": "You're not gonna have sex, especially from behind if you keep talking about crypto.",
+"merged": []
+},
+{
+"text": "He came back from Cancun bragging he was clapping cheeks all week.",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "He came back from Cancun bragging he was clapping cheeks all week.",
+"terms_i": [
+[
+"clapping cheeks",
+"后入猛干"
+]
+],
+"plain_i": "He came back from Cancun bragging he was have sex, especially from behind all week.",
 "merged": []
 },
 {
@@ -180282,31 +180282,59 @@
 "text": "在探探上我左滑了一百个人。",
 "src": "zh",
 "tgt": "en",
-"terms": [],
+"terms": [
+[
+"探探",
+"Tantan"
+]
+],
 "plain": "在探探上我左滑了一百个人。",
 "terms_i": [
+[
+"探探",
+"Tantan"
+],
 [
 "左滑",
 "swipe left"
 ]
 ],
 "plain_i": "在探探上我在交友软件上表示不喜欢了一百个人。",
-"merged": []
+"merged": [
+[
+"探探",
+"Tantan"
+]
+]
 },
 {
 "text": "在探探上匹配成功了。",
 "src": "zh",
 "tgt": "en",
-"terms": [],
+"terms": [
+[
+"探探",
+"Tantan"
+]
+],
 "plain": "在探探上匹配成功了。",
 "terms_i": [
+[
+"探探",
+"Tantan"
+],
 [
 "匹配成功",
 "it's a match"
 ]
 ],
 "plain_i": "在探探上交友软件上互相喜欢了。",
-"merged": []
+"merged": [
+[
+"探探",
+"Tantan"
+]
+]
 },
 {
 "text": "在软件上匹配上了就先打个招呼。",
@@ -188063,36 +188091,6 @@
 "merged": []
 },
 {
-"text": "Did you get lucky last night or what?",
-"src": "en",
-"tgt": "zh",
-"terms": [],
-"plain": "Did you get lucky last night or what?",
-"terms_i": [
-[
-"did you get lucky",
-"得手了吗"
-]
-],
-"plain_i": "did you manage to have sex with someone last night or what?",
-"merged": []
-},
-{
-"text": "He's dressed up like he's hoping to get lucky tonight.",
-"src": "en",
-"tgt": "zh",
-"terms": [],
-"plain": "He's dressed up like he's hoping to get lucky tonight.",
-"terms_i": [
-[
-"get lucky tonight",
-"约成了"
-]
-],
-"plain_i": "He's dressed up like he's hoping to manage to have sex with someone.",
-"merged": []
-},
-{
 "text": "I got lucky with that girl from the bar.",
 "src": "en",
 "tgt": "zh",
@@ -188130,6 +188128,36 @@
 "plain": "If we get lucky tonight, we'll catch him before he crosses the border.",
 "terms_i": [],
 "plain_i": "If we get lucky tonight, we'll catch him before he crosses the border.",
+"merged": []
+},
+{
+"text": "Did you get lucky last night or what?",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "Did you get lucky last night or what?",
+"terms_i": [
+[
+"did you get lucky",
+"得手了吗"
+]
+],
+"plain_i": "did you manage to have sex with someone last night or what?",
+"merged": []
+},
+{
+"text": "He's dressed up like he's hoping to get lucky tonight.",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "He's dressed up like he's hoping to get lucky tonight.",
+"terms_i": [
+[
+"get lucky tonight",
+"约成了"
+]
+],
+"plain_i": "He's dressed up like he's hoping to manage to have sex with someone.",
 "merged": []
 },
 {
@@ -190671,21 +190699,6 @@
 "merged": []
 },
 {
-"text": "He won't shut up about the sloppy toppy he got last night.",
-"src": "en",
-"tgt": "zh",
-"terms": [],
-"plain": "He won't shut up about the sloppy toppy he got last night.",
-"terms_i": [
-[
-"sloppy toppy",
-"湿滑口交"
-]
-],
-"plain_i": "He won't shut up about the messy oral sex (crude) he got last night.",
-"merged": []
-},
-{
 "text": "Sloppy top is his favorite, apparently.",
 "src": "en",
 "tgt": "zh",
@@ -190694,10 +190707,25 @@
 "terms_i": [
 [
 "sloppy top",
-"湿滑口交"
+"口水很多的口交"
 ]
 ],
 "plain_i": "messy oral sex (crude) is his favorite, apparently.",
+"merged": []
+},
+{
+"text": "He won't shut up about the sloppy toppy he got last night.",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "He won't shut up about the sloppy toppy he got last night.",
+"terms_i": [
+[
+"sloppy toppy",
+"口水很多的口交"
+]
+],
+"plain_i": "He won't shut up about the messy oral sex (crude) he got last night.",
 "merged": []
 },
 {
@@ -190709,7 +190737,7 @@
 "terms_i": [
 [
 "sloppy toppy",
-"湿滑口交"
+"口水很多的口交"
 ]
 ],
 "plain_i": "Bro asked for messy oral sex (crude) on the second date.",
@@ -190953,7 +190981,7 @@
 "terms_i": [
 [
 "gyatt",
-"好翘的屁股"
+"好大的屁股"
 ]
 ],
 "plain_i": "She walked by and he just went 'exclamation at a big attractive butt!'",
@@ -190968,7 +190996,7 @@
 "terms_i": [
 [
 "gyatt",
-"好翘的屁股"
+"好大的屁股"
 ]
 ],
 "plain_i": "Stop yelling exclamation at a big attractive butt at the gym.",
@@ -190992,7 +191020,7 @@
 ],
 [
 "gyatt",
-"好翘的屁股"
+"好大的屁股"
 ]
 ],
 "plain_i": "the day you train legs finally gave me a exclamation at a big attractive butt.",
@@ -191976,6 +192004,21 @@
 "merged": []
 },
 {
+"text": "Half the guys on Seeking.com are broke, lol.",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "Half the guys on Seeking.com are broke, lol.",
+"terms_i": [
+[
+"seeking.com",
+"包养网站Seeking"
+]
+],
+"plain_i": "Half the guys on sugar dating website are broke, lol.",
+"merged": []
+},
+{
 "text": "She met her sugar daddy on Seeking Arrangement.",
 "src": "en",
 "tgt": "zh",
@@ -191988,7 +192031,7 @@
 ],
 [
 "seeking arrangement",
-"Seeking"
+"寻找包养"
 ]
 ],
 "plain_i": "She met her sugar daddy on sugar dating website.",
@@ -192000,21 +192043,6 @@
 ]
 },
 {
-"text": "Half the guys on Seeking.com are broke, lol.",
-"src": "en",
-"tgt": "zh",
-"terms": [],
-"plain": "Half the guys on Seeking.com are broke, lol.",
-"terms_i": [
-[
-"seeking.com",
-"Seeking"
-]
-],
-"plain_i": "Half the guys on sugar dating website are broke, lol.",
-"merged": []
-},
-{
 "text": "Is Seeking Arrangement even legal?",
 "src": "en",
 "tgt": "zh",
@@ -192023,7 +192051,7 @@
 "terms_i": [
 [
 "seeking arrangement",
-"Seeking"
+"寻找包养"
 ]
 ],
 "plain_i": "Is sugar dating website even legal?",
@@ -193193,26 +193221,6 @@
 ]
 },
 {
-"text": "She's into orgasm denial, it drives him crazy.",
-"src": "en",
-"tgt": "zh",
-"terms": [],
-"plain": "She's into orgasm denial, it drives him crazy.",
-"terms_i": [
-[
-"orgasm denial",
-"高潮控制"
-]
-],
-"plain_i": "She's into keeping a partner from climaxing as a kink, it drives him crazy.",
-"merged": [
-[
-"orgasm",
-"性高潮"
-]
-]
-},
-{
 "text": "Tease and denial is basically edging with rules.",
 "src": "en",
 "tgt": "zh",
@@ -193232,6 +193240,26 @@
 "merged": []
 },
 {
+"text": "She's into orgasm denial, it drives him crazy.",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "She's into orgasm denial, it drives him crazy.",
+"terms_i": [
+[
+"orgasm denial",
+"禁止高潮"
+]
+],
+"plain_i": "She's into keeping a partner from climaxing as a kink, it drives him crazy.",
+"merged": [
+[
+"orgasm",
+"性高潮"
+]
+]
+},
+{
 "text": "Orgasm denial for a week? I'd die.",
 "src": "en",
 "tgt": "zh",
@@ -193240,7 +193268,7 @@
 "terms_i": [
 [
 "orgasm denial",
-"高潮控制"
+"禁止高潮"
 ]
 ],
 "plain_i": "keeping a partner from climaxing as a kink for a week? I'd die.",
@@ -193361,7 +193389,7 @@
 "merged": [
 [
 "shibari",
-"捆绑"
+"绳缚"
 ]
 ]
 },
@@ -195040,7 +195068,7 @@
 "merged": [
 [
 "enm",
-"开放式关系"
+"合意非单偶制"
 ]
 ]
 },
@@ -230199,7 +230227,7 @@
 "merged": [
 [
 "セフレ探し",
-"约炮"
+"找炮友"
 ]
 ]
 },
@@ -230347,7 +230375,7 @@
 "merged": [
 [
 "grindr",
-"约炮软件"
+"Grindr"
 ]
 ]
 },
@@ -231685,7 +231713,7 @@
 "terms_i": [
 [
 "スローセックス",
-"慢性爱"
+"慢节奏性爱"
 ]
 ],
 "plain_i": "最近時間をかけてゆっくり楽しむセックスにハマってる。",
@@ -231705,7 +231733,7 @@
 "terms_i": [
 [
 "スローセックス",
-"慢性爱"
+"慢节奏性爱"
 ]
 ],
 "plain_i": "時間をかけてゆっくり楽しむセックスのほうが満足感ある。",
@@ -231725,7 +231753,7 @@
 "terms_i": [
 [
 "スローセックス",
-"慢性爱"
+"慢节奏性爱"
 ]
 ],
 "plain_i": "時間をかけてゆっくり楽しむセックスってどうやるの？",
@@ -264194,7 +264222,7 @@
 "merged": [
 [
 "two-timing",
-"出轨"
+"劈腿"
 ]
 ]
 },
@@ -264214,7 +264242,7 @@
 "merged": [
 [
 "two-timer",
-"出轨"
+"劈腿的人"
 ]
 ]
 },
@@ -265855,7 +265883,7 @@
 "merged": [
 [
 "nude beach",
-"裸体"
+"裸体海滩"
 ]
 ]
 },
@@ -267988,7 +268016,7 @@
 "merged": [
 [
 "two-pump chump",
-"早泄"
+"秒射男"
 ]
 ]
 },
@@ -269134,7 +269162,7 @@
 "terms_i": [
 [
 "dick pump",
-"阴茎泵"
+"屌泵"
 ]
 ],
 "plain_i": "Found a a vacuum device or method claimed to enlarge the penis in his drawer, should I ask?",
@@ -269376,16 +269404,30 @@
 "text": "Thigh-high socks are the e-girl uniform.",
 "src": "en",
 "tgt": "zh",
-"terms": [],
+"terms": [
+[
+"e-girl",
+"网络风女孩"
+]
+],
 "plain": "Thigh-high socks are the e-girl uniform.",
 "terms_i": [
 [
 "thigh-high socks",
 "过膝长筒袜"
+],
+[
+"e-girl",
+"网络风女孩"
 ]
 ],
 "plain_i": "stockings that reach the thighs are the e-girl uniform.",
-"merged": []
+"merged": [
+[
+"e-girl",
+"网络风女孩"
+]
+]
 },
 {
 "text": "Garters and thigh-high stockings for our anniversary.",
@@ -269992,7 +270034,7 @@
 "merged": [
 [
 "making out",
-"舌吻"
+"亲热"
 ]
 ]
 },
@@ -270887,7 +270929,7 @@
 "merged": [
 [
 "sugar dating",
-"被包养的"
+"包养关系"
 ]
 ]
 },
@@ -272340,7 +272382,7 @@
 "merged": [
 [
 "sexts",
-"裸聊"
+"发骚短信"
 ]
 ]
 },
@@ -273005,30 +273047,6 @@
 "merged": []
 },
 {
-"text": "Puppy play is huge in the gay kink scene.",
-"src": "en",
-"tgt": "zh",
-"terms": [],
-"plain": "Puppy play is huge in the gay kink scene.",
-"terms_i": [
-[
-"puppy play",
-"宠物扮演"
-],
-[
-"kink",
-"性癖"
-]
-],
-"plain_i": "role-play where one partner acts like a pet is huge in the gay kink scene.",
-"merged": [
-[
-"gay",
-"同性恋"
-]
-]
-},
-{
 "text": "Kitten play sounds cute until you see the gear.",
 "src": "en",
 "tgt": "zh",
@@ -273042,6 +273060,30 @@
 ],
 "plain_i": "role-play where one partner acts like a pet sounds cute until you see the gear.",
 "merged": []
+},
+{
+"text": "Puppy play is huge in the gay kink scene.",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "Puppy play is huge in the gay kink scene.",
+"terms_i": [
+[
+"puppy play",
+"小狗play"
+],
+[
+"kink",
+"性癖"
+]
+],
+"plain_i": "role-play where one partner acts like a pet is huge in the gay kink scene.",
+"merged": [
+[
+"gay",
+"同性恋"
+]
+]
 },
 {
 "text": "He has a humiliation kink, he likes being teased.",
@@ -274843,7 +274885,7 @@
 "merged": [
 [
 "hooking up with",
-"约炮"
+"跟…上床"
 ]
 ]
 },
@@ -279398,7 +279440,7 @@
 "merged": [
 [
 "prostitution",
-"妓女"
+"卖淫"
 ]
 ]
 },
@@ -280266,7 +280308,7 @@
 "merged": [
 [
 "intercourse",
-"做爱"
+"性交"
 ]
 ]
 },
@@ -280862,7 +280904,7 @@
 "merged": [
 [
 "dead bedroom",
-"性冷淡"
+"没有性生活"
 ]
 ]
 },
@@ -322502,7 +322544,7 @@
 "merged": [
 [
 "腕枕して",
-"抱抱"
+"给我枕胳膊"
 ]
 ]
 },
@@ -322546,36 +322588,6 @@
 "merged": []
 },
 {
-"text": "昨日は三回戦までいった。",
-"src": "ja",
-"tgt": "zh",
-"terms": [],
-"plain": "昨日は三回戦までいった。",
-"terms_i": [
-[
-"三回戦",
-"再来一轮"
-]
-],
-"plain_i": "昨日はもう一回エッチすることまでいった。",
-"merged": []
-},
-{
-"text": "二回戦はさすがに無理、疲れた。",
-"src": "ja",
-"tgt": "zh",
-"terms": [],
-"plain": "二回戦はさすがに無理、疲れた。",
-"terms_i": [
-[
-"二回戦",
-"再来一轮"
-]
-],
-"plain_i": "もう一回エッチすることはさすがに無理、疲れた。",
-"merged": []
-},
-{
 "text": "サッカーの2回戦で負けた。",
 "src": "ja",
 "tgt": "zh",
@@ -322603,6 +322615,36 @@
 "plain": "明日は大会の二回戦だから早く寝る。",
 "terms_i": [],
 "plain_i": "明日は大会の二回戦だから早く寝る。",
+"merged": []
+},
+{
+"text": "二回戦はさすがに無理、疲れた。",
+"src": "ja",
+"tgt": "zh",
+"terms": [],
+"plain": "二回戦はさすがに無理、疲れた。",
+"terms_i": [
+[
+"二回戦",
+"第二轮"
+]
+],
+"plain_i": "もう一回エッチすることはさすがに無理、疲れた。",
+"merged": []
+},
+{
+"text": "昨日は三回戦までいった。",
+"src": "ja",
+"tgt": "zh",
+"terms": [],
+"plain": "昨日は三回戦までいった。",
+"terms_i": [
+[
+"三回戦",
+"第三轮"
+]
+],
+"plain_i": "昨日はもう一回エッチすることまでいった。",
 "merged": []
 },
 {
@@ -323405,21 +323447,6 @@
 "merged": []
 },
 {
-"text": "高速ピストンばっかりで痛いだけ。",
-"src": "ja",
-"tgt": "zh",
-"terms": [],
-"plain": "高速ピストンばっかりで痛いだけ。",
-"terms_i": [
-[
-"高速ピストン",
-"抽插"
-]
-],
-"plain_i": "激しく腰を動かすことばっかりで痛いだけ。",
-"merged": []
-},
-{
 "text": "AVみたいな鬼ピストンは現実では無理。",
 "src": "ja",
 "tgt": "zh",
@@ -323471,6 +323498,21 @@
 "plain": "会場までシャトルバスがピストン輸送してるから、ゆっくりでいいよ。",
 "terms_i": [],
 "plain_i": "会場までシャトルバスがピストン輸送してるから、ゆっくりでいいよ。",
+"merged": []
+},
+{
+"text": "高速ピストンばっかりで痛いだけ。",
+"src": "ja",
+"tgt": "zh",
+"terms": [],
+"plain": "高速ピストンばっかりで痛いだけ。",
+"terms_i": [
+[
+"高速ピストン",
+"快速抽插"
+]
+],
+"plain_i": "激しく腰を動かすことばっかりで痛いだけ。",
 "merged": []
 },
 {
@@ -324111,21 +324153,6 @@
 "merged": []
 },
 {
-"text": "低温ろうそくなら火傷しないらしい。",
-"src": "ja",
-"tgt": "zh",
-"terms": [],
-"plain": "低温ろうそくなら火傷しないらしい。",
-"terms_i": [
-[
-"低温ろうそく",
-"滴蜡play"
-]
-],
-"plain_i": "ろうを肌に垂らすSMの遊びなら火傷しないらしい。",
-"merged": []
-},
-{
 "text": "ろうそくプレイってちょっと怖い。",
 "src": "ja",
 "tgt": "zh",
@@ -324157,6 +324184,21 @@
 ]
 ],
 "plain_i": "SM好きが集まるバーでろうを肌に垂らすSMの遊び見た。",
+"merged": []
+},
+{
+"text": "低温ろうそくなら火傷しないらしい。",
+"src": "ja",
+"tgt": "zh",
+"terms": [],
+"plain": "低温ろうそくなら火傷しないらしい。",
+"terms_i": [
+[
+"低温ろうそく",
+"低温蜡烛"
+]
+],
+"plain_i": "ろうを肌に垂らすSMの遊びなら火傷しないらしい。",
 "merged": []
 },
 {
@@ -324490,7 +324532,7 @@
 "terms_i": [
 [
 "網タイツ",
-"网袜"
+"渔网袜"
 ]
 ],
 "plain_i": "網目状のタイツ履いてたら彼の目つき変わった。",
@@ -324505,7 +324547,7 @@
 "terms_i": [
 [
 "網タイツ",
-"网袜"
+"渔网袜"
 ],
 [
 "エロい",
@@ -325210,21 +325252,6 @@
 "merged": []
 },
 {
-"text": "鼠径部攻められてヤバかった。",
-"src": "ja",
-"tgt": "zh",
-"terms": [],
-"plain": "鼠径部攻められてヤバかった。",
-"terms_i": [
-[
-"鼠径部",
-"大腿根"
-]
-],
-"plain_i": "足の付け根攻められてヤバかった。",
-"merged": []
-},
-{
 "text": "そけい部のリンパ流すってセラピストに言われてドキドキした。",
 "src": "ja",
 "tgt": "zh",
@@ -325233,10 +325260,25 @@
 "terms_i": [
 [
 "そけい部",
-"大腿根"
+"腹股沟"
 ]
 ],
 "plain_i": "足の付け根のリンパ流すってセラピストに言われてドキドキした。",
+"merged": []
+},
+{
+"text": "鼠径部攻められてヤバかった。",
+"src": "ja",
+"tgt": "zh",
+"terms": [],
+"plain": "鼠径部攻められてヤバかった。",
+"terms_i": [
+[
+"鼠径部",
+"腹股沟"
+]
+],
+"plain_i": "足の付け根攻められてヤバかった。",
 "merged": []
 },
 {
@@ -326205,7 +326247,7 @@
 "merged": [
 [
 "デリ呼",
-"嫖娼"
+"叫小姐上门"
 ]
 ]
 },
@@ -326225,7 +326267,7 @@
 "merged": [
 [
 "デリ呼",
-"嫖娼"
+"叫小姐上门"
 ]
 ]
 },
@@ -326532,7 +326574,7 @@
 "merged": [
 [
 "av見て",
-"黄片"
+"看A片"
 ]
 ]
 },
@@ -327350,7 +327392,7 @@
 "merged": [
 [
 "エロ写メ",
-"裸照"
+"色图"
 ]
 ]
 },
@@ -327358,16 +327400,30 @@
 "text": "首から下なら身バレしないと思ってた。",
 "src": "ja",
 "tgt": "zh",
-"terms": [],
+"terms": [
+[
+"身バレ",
+"身份曝光"
+]
+],
 "plain": "首から下なら身バレしないと思ってた。",
 "terms_i": [
 [
 "首から下なら",
 "不露脸的身体照"
+],
+[
+"身バレ",
+"身份曝光"
 ]
 ],
 "plain_i": "顔を写さない体の写真身バレしないと思ってた。",
-"merged": []
+"merged": [
+[
+"身バレ",
+"身份曝光"
+]
+]
 },
 {
 "text": "遠恋だからたまにエロ通話してる。",
@@ -327386,21 +327442,6 @@
 ]
 ],
 "plain_i": "遠距離恋愛だからたまに電話でエッチな話をすることしてる。",
-"merged": []
-},
-{
-"text": "通話エッチって恥ずかしくない？",
-"src": "ja",
-"tgt": "zh",
-"terms": [],
-"plain": "通話エッチって恥ずかしくない？",
-"terms_i": [
-[
-"通話エッチ",
-"色情通话"
-]
-],
-"plain_i": "電話でエッチな話をすることって恥ずかしくない？",
 "merged": []
 },
 {
@@ -327431,6 +327472,21 @@
 "小号"
 ]
 ]
+},
+{
+"text": "通話エッチって恥ずかしくない？",
+"src": "ja",
+"tgt": "zh",
+"terms": [],
+"plain": "通話エッチって恥ずかしくない？",
+"terms_i": [
+[
+"通話エッチ",
+"电话做爱"
+]
+],
+"plain_i": "電話でエッチな話をすることって恥ずかしくない？",
+"merged": []
 },
 {
 "text": "電車でエアドロ痴漢されて気持ち悪かった。",
@@ -327734,16 +327790,30 @@
 "text": "ネットストーカーって身バレが一番怖い。",
 "src": "ja",
 "tgt": "zh",
-"terms": [],
+"terms": [
+[
+"身バレ",
+"身份曝光"
+]
+],
 "plain": "ネットストーカーって身バレが一番怖い。",
 "terms_i": [
 [
 "ネットストーカー",
 "网络跟踪狂"
+],
+[
+"身バレ",
+"身份曝光"
 ]
 ],
 "plain_i": "ネット上でつきまとう人って身バレが一番怖い。",
-"merged": []
+"merged": [
+[
+"身バレ",
+"身份曝光"
+]
+]
 },
 {
 "text": "お局に体触られるの、完全に逆セクハラ。",
@@ -327945,7 +328015,7 @@
 "merged": [
 [
 "デートレイプ",
-"强奸"
+"约会强奸"
 ]
 ]
 },
@@ -327965,7 +328035,7 @@
 "merged": [
 [
 "デートレイプ",
-"强奸"
+"约会强奸"
 ]
 ]
 },
@@ -327985,7 +328055,7 @@
 "merged": [
 [
 "デートレイプ",
-"强奸"
+"约会强奸"
 ]
 ]
 },
@@ -330477,21 +330547,6 @@
 "merged": []
 },
 {
-"text": "大きさより美乳派。",
-"src": "ja",
-"tgt": "zh",
-"terms": [],
-"plain": "大きさより美乳派。",
-"terms_i": [
-[
-"美乳",
-"美胸"
-]
-],
-"plain_i": "大きさより形がきれいな胸派。",
-"merged": []
-},
-{
 "text": "あの女優の神乳はすごい。",
 "src": "ja",
 "tgt": "zh",
@@ -330507,6 +330562,21 @@
 "merged": []
 },
 {
+"text": "大きさより美乳派。",
+"src": "ja",
+"tgt": "zh",
+"terms": [],
+"plain": "大きさより美乳派。",
+"terms_i": [
+[
+"美乳",
+"美乳"
+]
+],
+"plain_i": "大きさより形がきれいな胸派。",
+"merged": []
+},
+{
 "text": "美乳って言われて嬉しかった。",
 "src": "ja",
 "tgt": "zh",
@@ -330515,7 +330585,7 @@
 "terms_i": [
 [
 "美乳",
-"美胸"
+"美乳"
 ]
 ],
 "plain_i": "形がきれいな胸って言われて嬉しかった。",
@@ -333256,21 +333326,6 @@
 "merged": []
 },
 {
-"text": "企画単体から単体に上がった。",
-"src": "ja",
-"tgt": "zh",
-"terms": [],
-"plain": "企画単体から単体に上がった。",
-"terms_i": [
-[
-"企画単体",
-"企划女优"
-]
-],
-"plain_i": "名前を出さずに企画AVに出る女優から単体に上がった。",
-"merged": []
-},
-{
 "text": "企画女優のほうが出演本数は多い。",
 "src": "ja",
 "tgt": "zh",
@@ -333283,6 +333338,21 @@
 ]
 ],
 "plain_i": "名前を出さずに企画AVに出る女優のほうが出演本数は多い。",
+"merged": []
+},
+{
+"text": "企画単体から単体に上がった。",
+"src": "ja",
+"tgt": "zh",
+"terms": [],
+"plain": "企画単体から単体に上がった。",
+"terms_i": [
+[
+"企画単体",
+"企划单体女优"
+]
+],
+"plain_i": "名前を出さずに企画AVに出る女優から単体に上がった。",
 "merged": []
 },
 {
@@ -349648,6 +349718,10 @@
 [
 "屄毛",
 "pussy hair"
+],
+[
+"干",
+"fuck"
 ]
 ],
 "plain_i": "她屄毛剃得干干净净的。",
@@ -350521,6 +350595,10 @@
 "terms": [],
 "plain": "舔干净你的骚逼水。",
 "terms_i": [
+[
+"干",
+"fuck"
+],
 [
 "骚逼水",
 "pussy juice"
@@ -352458,6 +352536,10 @@
 "plain": "她两分钟就把我撸射了。",
 "terms_i": [
 [
+"撸",
+"jerk off"
+],
+[
 "射了",
 "cum"
 ]
@@ -352474,6 +352556,10 @@
 "terms_i": [
 [
 "撸鸡巴",
+"jerk off"
+],
+[
+"撸",
 "jerk off"
 ]
 ],
@@ -354660,6 +354746,10 @@
 "plain": "他一边干一边扇奶子。",
 "terms_i": [
 [
+"干",
+"fuck"
+],
+[
 "扇奶子",
 "slap"
 ]
@@ -355410,7 +355500,12 @@
 "tgt": "en",
 "terms": [],
 "plain": "蚊子要吸干你的血。",
-"terms_i": [],
+"terms_i": [
+[
+"干",
+"fuck"
+]
+],
 "plain_i": "蚊子要吸干你的血。",
 "merged": []
 },
@@ -360201,24 +360296,47 @@
 "text": "我大学的时候在探探上约过炮。",
 "src": "zh",
 "tgt": "en",
-"terms": [],
+"terms": [
+[
+"探探",
+"Tantan"
+]
+],
 "plain": "我大学的时候在探探上约过炮。",
 "terms_i": [
+[
+"探探",
+"Tantan"
+],
 [
 "约过炮",
 "hooked up"
 ]
 ],
 "plain_i": "我大学的时候在探探上约过炮。",
-"merged": []
+"merged": [
+[
+"探探",
+"Tantan"
+]
+]
 },
 {
 "text": "陌陌以前号称约炮神器。",
 "src": "zh",
 "tgt": "en",
-"terms": [],
+"terms": [
+[
+"陌陌",
+"Momo"
+]
+],
 "plain": "陌陌以前号称约炮神器。",
 "terms_i": [
+[
+"陌陌",
+"Momo"
+],
 [
 "约炮神器",
 "hookup app"
@@ -360229,6 +360347,10 @@
 [
 "约炮",
 "hookup"
+],
+[
+"陌陌",
+"Momo"
 ]
 ]
 },
@@ -367480,7 +367602,7 @@
 "terms_i": [
 [
 "uncut cock",
-"没割包皮"
+"没割包皮的鸡巴"
 ],
 [
 "foreskin",
@@ -368170,7 +368292,7 @@
 "merged": [
 [
 "love-making",
-"爱爱"
+"做爱"
 ]
 ]
 },
@@ -368518,7 +368640,7 @@
 "merged": [
 [
 "take your clothes off",
-"脱光"
+"把衣服脱了"
 ]
 ]
 },
@@ -370054,7 +370176,7 @@
 "terms_i": [
 [
 "show me your dick",
-"给我看你的屄"
+"给我看你的鸡巴"
 ],
 [
 "tits",
@@ -370292,7 +370414,7 @@
 "merged": [
 [
 "lube up",
-"润滑剂"
+"抹润滑剂"
 ],
 [
 "ass",
@@ -370822,7 +370944,7 @@
 "merged": [
 [
 "ate me out",
-"舔下面"
+"给我舔下面"
 ]
 ]
 },
@@ -371370,7 +371492,7 @@
 "terms_i": [
 [
 "rode his dick",
-"骑他"
+"骑在他鸡巴上"
 ]
 ],
 "plain_i": "I rode his dick until he begged me to stop.",
@@ -371385,7 +371507,7 @@
 "terms_i": [
 [
 "bounce on my cock",
-"骑他"
+"在我鸡巴上上下动"
 ]
 ],
 "plain_i": "Come bounce on my cock, baby.",
@@ -371667,7 +371789,7 @@
 "merged": [
 [
 "dirty slut",
-"小骚货"
+"骚货"
 ]
 ]
 },
@@ -371797,7 +371919,7 @@
 "merged": [
 [
 "little whore",
-"小骚货"
+"小婊子"
 ]
 ]
 },
@@ -372178,7 +372300,7 @@
 "merged": [
 [
 "rope bondage",
-"捆绑"
+"绳缚"
 ]
 ]
 },
@@ -372495,21 +372617,6 @@
 ]
 },
 {
-"text": "We agreed on it, so wake me up with your dick tomorrow.",
-"src": "en",
-"tgt": "zh",
-"terms": [],
-"plain": "We agreed on it, so wake me up with your dick tomorrow.",
-"terms_i": [
-[
-"wake me up with your dick",
-"睡奸癖"
-]
-],
-"plain_i": "We agreed on it, so wake me up with your dick tomorrow.",
-"merged": []
-},
-{
 "text": "Somnophilia only works with explicit consent beforehand.",
 "src": "en",
 "tgt": "zh",
@@ -372522,6 +372629,21 @@
 ]
 ],
 "plain_i": "Somnophilia only works with explicit consent beforehand.",
+"merged": []
+},
+{
+"text": "We agreed on it, so wake me up with your dick tomorrow.",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "We agreed on it, so wake me up with your dick tomorrow.",
+"terms_i": [
+[
+"wake me up with your dick",
+"用你的鸡巴把我操醒"
+]
+],
+"plain_i": "We agreed on it, so wake me up with your dick tomorrow.",
 "merged": []
 },
 {
@@ -372822,7 +372944,7 @@
 "merged": [
 [
 "kink shaming",
-"性癖"
+"嘲笑别人的性癖"
 ]
 ]
 },
@@ -373012,7 +373134,7 @@
 "merged": [
 [
 "made me cum",
-"要去了"
+"让我射了"
 ]
 ]
 },
@@ -373651,21 +373773,6 @@
 ]
 },
 {
-"text": "A pussy pump makes everything swell and super sensitive.",
-"src": "en",
-"tgt": "zh",
-"terms": [],
-"plain": "A pussy pump makes everything swell and super sensitive.",
-"terms_i": [
-[
-"pussy pump",
-"阴部吸引器"
-]
-],
-"plain_i": "A pussy pump makes everything swell and super sensitive.",
-"merged": []
-},
-{
 "text": "She put nipple suckers on before the scene.",
 "src": "en",
 "tgt": "zh",
@@ -373684,6 +373791,21 @@
 "乳头"
 ]
 ]
+},
+{
+"text": "A pussy pump makes everything swell and super sensitive.",
+"src": "en",
+"tgt": "zh",
+"terms": [],
+"plain": "A pussy pump makes everything swell and super sensitive.",
+"terms_i": [
+[
+"pussy pump",
+"吸屄器"
+]
+],
+"plain_i": "A pussy pump makes everything swell and super sensitive.",
+"merged": []
 },
 {
 "text": "She wore a cupless bra under her blazer.",
@@ -373805,7 +373927,7 @@
 "merged": [
 [
 "dominatrix",
-"主人"
+"女王"
 ]
 ]
 },
@@ -374320,7 +374442,7 @@
 ],
 [
 "show me your tits",
-"给我看你的屄"
+"给我看你的奶子"
 ]
 ],
 "plain_i": "Sendies? I'll show you mine if you show me your tits.",
@@ -374732,7 +374854,7 @@
 "merged": [
 [
 "open marriage",
-"开放式关系"
+"开放式婚姻"
 ]
 ]
 },
@@ -374988,7 +375110,7 @@
 "terms_i": [
 [
 "fucking my best friend",
-"跟我闺蜜睡了"
+"操我最好的朋友"
 ]
 ],
 "plain_i": "She's been fucking my best friend for months.",
@@ -376785,7 +376907,7 @@
 "terms_i": [
 [
 "fucked for hours",
-"马拉松性爱"
+"连着干了好几个小时"
 ]
 ],
 "plain_i": "We fucked for hours on that hotel bed.",
@@ -376953,7 +377075,7 @@
 "terms_i": [
 [
 "fit as fuck",
-"帅得要命"
+"身材他妈的好"
 ]
 ],
 "plain_i": "Your mate is fit as fuck, is he single?",
@@ -376963,25 +377085,6 @@
 "操"
 ]
 ]
-},
-{
-"text": "She's fit af, I'd absolutely shag her.",
-"src": "en",
-"tgt": "zh",
-"terms": [],
-"plain": "She's fit af, I'd absolutely shag her.",
-"terms_i": [
-[
-"fit af",
-"帅得要命"
-],
-[
-"shag",
-"上床"
-]
-],
-"plain_i": "She's fit af, I'd absolutely shag her.",
-"merged": []
 },
 {
 "text": "Lads, I'm gonna pull a bird and shag her tonight.",
@@ -432539,7 +432642,7 @@
 "merged": [
 [
 "体目的",
-"约炮"
+"图身子"
 ]
 ]
 },
@@ -433280,7 +433383,7 @@
 "merged": [
 [
 "初めてのエッチ",
-"破处"
+"第一次做爱"
 ]
 ]
 },
@@ -433888,7 +433991,7 @@
 "merged": [
 [
 "性暴力",
-"强奸"
+"性暴力"
 ]
 ]
 },
@@ -436322,7 +436425,7 @@
 "merged": [
 [
 "膣内射精障害",
-"射不出来"
+"阴道内射精障碍"
 ]
 ]
 },
@@ -468197,16 +468300,16 @@
 "out_i": "她换了件性感睡衣等他。"
 },
 {
-"text": "She walked by and he just went 'gyat!'",
+"text": "She walked by and he just went 'gyatt!'",
 "lang": "en",
-"out": "She walked by and he just went 'gyat!'",
+"out": "She walked by and he just went 'gyatt!'",
 "out_i": "She walked by and he just went 'gyatt!'"
 },
 {
-"text": "She walked by and he just went 'gya!'",
+"text": "She walked by and he just went 'gyat!'",
 "lang": "en",
-"out": "She walked by and he just went 'gya!'",
-"out_i": "She walked by and he just went 'gyatt!'"
+"out": "She walked by and he just went 'gyat!'",
+"out_i": "She walked by and he just went 'gyat!'"
 },
 {
 "text": "His friend's grandma is a g i l f, he won't stop saying it.",

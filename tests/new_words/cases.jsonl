@@ -5089,11 +5089,11 @@
 {"id": "en-throw-shade-neg0", "entry": "en-throw-shade", "src_lang": "en", "tgt_lang": "zh", "src": "The trees throw shade on the patio in the afternoon.", "neg": true, "adult": false}
 {"id": "en-throw-shade-neg1", "entry": "en-throw-shade", "src_lang": "en", "tgt_lang": "zh", "src": "Let's sit in the shade at the back of the park.", "neg": true, "adult": false}
 {"id": "en-flex-0-zh", "entry": "en-flex", "src_lang": "en", "tgt_lang": "zh", "src": "He's always flexing his new car.", "ref": "他老是炫耀他的新车。", "want": ["炫耀", "显摆", "秀", "凡尔赛"], "adult": false}
-{"id": "en-flex-1-zh", "entry": "en-flex", "src_lang": "en", "tgt_lang": "zh", "src": "Weird flex, but okay.", "ref": "这有啥好炫的，行吧。", "want": ["炫耀", "显摆", "秀", "凡尔赛"], "adult": false}
-{"id": "en-flex-2-zh", "entry": "en-flex", "src_lang": "en", "tgt_lang": "zh", "src": "Getting a table at that place is a big flex.", "ref": "能订到那家店的位子很值得炫耀。", "want": ["炫耀", "显摆", "秀", "凡尔赛"], "adult": false}
+{"id": "en-flex-1-zh", "entry": "en-flex", "src_lang": "en", "tgt_lang": "zh", "src": "Getting a table at that place is a big flex.", "ref": "能订到那家店的位子很值得炫耀。", "want": ["炫耀", "显摆", "秀", "凡尔赛"], "adult": false}
 {"id": "en-flex-neg0", "entry": "en-flex", "src_lang": "en", "tgt_lang": "zh", "src": "Can you flex your arm for me?", "neg": true, "adult": false}
 {"id": "en-flex-neg1", "entry": "en-flex", "src_lang": "en", "tgt_lang": "zh", "src": "I have flex time at work.", "neg": true, "adult": false}
 {"id": "en-flex-neg2", "entry": "en-flex", "src_lang": "en", "tgt_lang": "zh", "src": "Keep flexing your foot slowly.", "neg": true, "adult": false}
+{"id": "en-flex-v1-0-zh", "entry": "en-flex-v1", "src_lang": "en", "tgt_lang": "zh", "src": "Weird flex, but okay.", "ref": "这有啥好炫的，行吧。", "want": ["奇怪的炫耀", "炫耀"], "adult": false}
 {"id": "en-yolo-0-zh", "entry": "en-yolo", "src_lang": "en", "tgt_lang": "zh", "src": "Should I quit my job and travel? YOLO.", "ref": "要不要辞职去旅行？人生就一次嘛。", "want": ["人生只有一次", "及时行乐", "活在当下"], "adult": false}
 {"id": "en-yolo-1-zh", "entry": "en-yolo", "src_lang": "en", "tgt_lang": "zh", "src": "I spent my whole paycheck on a concert, YOLO.", "ref": "我一个月工资全花在演唱会上了，及时行乐嘛。", "want": ["人生只有一次", "及时行乐", "活在当下"], "adult": false}
 {"id": "en-yolo-2-zh", "entry": "en-yolo", "src_lang": "en", "tgt_lang": "zh", "src": "Don't YOLO your savings into crypto.", "ref": "别一冲动把积蓄全投到币圈去。", "want": ["人生只有一次", "及时行乐", "活在当下"], "adult": false}
@@ -7695,12 +7695,12 @@
 {"id": "en-a-swipe-left-1-zh", "entry": "en-a-swipe-left", "src_lang": "en", "tgt_lang": "zh", "src": "Shirtless gym selfie on his profile? Swipe left.", "ref": "资料里放赤膊健身自拍？左滑。", "want": ["左滑", "左划", "划走"], "adult": true}
 {"id": "en-a-swipe-left-2-zh", "entry": "en-a-swipe-left", "src_lang": "en", "tgt_lang": "zh", "src": "My friends keep swiping left on guys for me.", "ref": "我朋友一直帮我把男的左滑掉。", "want": ["左滑", "左划", "划走"], "adult": true}
 {"id": "en-a-swipe-left-neg0", "entry": "en-a-swipe-left", "src_lang": "en", "tgt_lang": "zh", "src": "Swipe left to see the next photo.", "neg": true, "adult": true}
-{"id": "en-a-catfish-0-zh", "entry": "en-a-catfish", "src_lang": "en", "tgt_lang": "zh", "src": "Her pics looked nothing like her, I got catfished.", "ref": "她照片和本人完全不一样，我被照骗了。", "want": ["照骗", "网络骗子", "照片骗人", "网恋骗子"], "adult": true}
-{"id": "en-a-catfish-1-zh", "entry": "en-a-catfish", "src_lang": "en", "tgt_lang": "zh", "src": "Video call him first, he might be catfishing you.", "ref": "先跟他视频一下，说不定他是照骗。", "want": ["照骗", "网络骗子", "照片骗人", "网恋骗子"], "adult": true}
-{"id": "en-a-catfish-2-zh", "entry": "en-a-catfish", "src_lang": "en", "tgt_lang": "zh", "src": "Is he real or a catfish?", "ref": "他是真人还是照骗？", "want": ["照骗", "网络骗子", "照片骗人", "网恋骗子"], "adult": true}
+{"id": "en-a-catfish-0-zh", "entry": "en-a-catfish", "src_lang": "en", "tgt_lang": "zh", "src": "Video call him first, he might be catfishing you.", "ref": "先跟他视频一下，说不定他是照骗。", "want": ["网恋骗子", "照骗"], "adult": true}
+{"id": "en-a-catfish-1-zh", "entry": "en-a-catfish", "src_lang": "en", "tgt_lang": "zh", "src": "Is he real or a catfish?", "ref": "他是真人还是照骗？", "want": ["网恋骗子", "照骗"], "adult": true}
 {"id": "en-a-catfish-neg0", "entry": "en-a-catfish", "src_lang": "en", "tgt_lang": "zh", "src": "We had fried catfish for dinner.", "neg": true, "adult": true}
 {"id": "en-a-catfish-neg1", "entry": "en-a-catfish", "src_lang": "en", "tgt_lang": "zh", "src": "Me and my dad caught a huge catfish at the lake.", "neg": true, "adult": true}
 {"id": "en-a-catfish-neg2", "entry": "en-a-catfish", "src_lang": "en", "tgt_lang": "zh", "src": "I got catfish for dinner.", "neg": true, "adult": true}
+{"id": "en-a-catfish-v1-0-zh", "entry": "en-a-catfish-v1", "src_lang": "en", "tgt_lang": "zh", "src": "Her pics looked nothing like her, I got catfished.", "ref": "她照片和本人完全不一样，我被照骗了。", "want": ["被网恋骗了", "照骗"], "adult": true}
 {"id": "en-a-aftercare-0-zh", "entry": "en-a-aftercare", "src_lang": "en", "tgt_lang": "zh", "src": "Aftercare matters, don't just roll over and sleep after sex.", "ref": "事后安抚很重要，做完别翻身就睡。", "want": ["事后安抚", "事后关怀", "事后照顾"], "adult": true}
 {"id": "en-a-aftercare-1-zh", "entry": "en-a-aftercare", "src_lang": "en", "tgt_lang": "zh", "src": "After rough play, he's great at aftercare.", "ref": "玩得狠之后，他事后安抚做得很好。", "want": ["事后安抚", "事后关怀", "事后照顾"], "adult": true}
 {"id": "en-a-aftercare-2-zh", "entry": "en-a-aftercare", "src_lang": "en", "tgt_lang": "zh", "src": "Cuddling is my favorite part of aftercare.", "ref": "抱抱是我最喜欢的事后安抚环节。", "want": ["事后安抚", "事后关怀", "事后照顾"], "adult": true}
@@ -7731,9 +7731,9 @@
 {"id": "en-a-down-bad-0-zh", "entry": "en-a-down-bad", "src_lang": "en", "tgt_lang": "zh", "src": "I'm so down bad I texted my ex at 2 a.m.", "ref": "我馋疯了，凌晨两点给前任发消息。", "want": ["馋疯了", "饥渴到不行", "想疯了", "太馋了"], "adult": true}
 {"id": "en-a-down-bad-1-zh", "entry": "en-a-down-bad", "src_lang": "en", "tgt_lang": "zh", "src": "Look at him liking all her old pics, he's down bad.", "ref": "看他把她以前的照片全点了赞，馋疯了。", "want": ["馋疯了", "饥渴到不行", "想疯了", "太馋了"], "adult": true}
 {"id": "en-a-down-bad-2-zh", "entry": "en-a-down-bad", "src_lang": "en", "tgt_lang": "zh", "src": "Being down bad in December hits different.", "ref": "十二月馋疯了是另一种滋味。", "want": ["馋疯了", "饥渴到不行", "想疯了", "太馋了"], "adult": true}
-{"id": "en-a-gooning-0-zh", "entry": "en-a-gooning", "src_lang": "en", "tgt_lang": "zh", "src": "He skipped the party to stay home gooning.", "ref": "他不去派对，在家沉迷撸管。", "want": ["沉迷撸管", "狂撸", "长时间撸管"], "adult": true}
-{"id": "en-a-gooning-1-zh", "entry": "en-a-gooning", "src_lang": "en", "tgt_lang": "zh", "src": "Bro, a six-hour goon session is not normal.", "ref": "哥们，一撸六个小时不正常。", "want": ["沉迷撸管", "狂撸", "长时间撸管"], "adult": true}
-{"id": "en-a-gooning-2-zh", "entry": "en-a-gooning", "src_lang": "en", "tgt_lang": "zh", "src": "Gooning is ruining his sleep.", "ref": "沉迷撸管把他的睡眠都毁了。", "want": ["沉迷撸管", "狂撸", "长时间撸管"], "adult": true}
+{"id": "en-a-gooning-0-zh", "entry": "en-a-gooning", "src_lang": "en", "tgt_lang": "zh", "src": "Bro, a six-hour goon session is not normal.", "ref": "哥们，一撸六个小时不正常。", "want": ["长时间边看片边撸", "沉迷撸管"], "adult": true}
+{"id": "en-a-gooning-1-zh", "entry": "en-a-gooning", "src_lang": "en", "tgt_lang": "zh", "src": "He skipped the party to stay home gooning.", "ref": "他不去派对，在家沉迷撸管。", "want": ["长时间边看片边撸", "沉迷撸管"], "adult": true}
+{"id": "en-a-gooning-2-zh", "entry": "en-a-gooning", "src_lang": "en", "tgt_lang": "zh", "src": "Gooning is ruining his sleep.", "ref": "沉迷撸管把他的睡眠都毁了。", "want": ["长时间边看片边撸", "沉迷撸管"], "adult": true}
 {"id": "en-a-coomer-0-zh", "entry": "en-a-coomer", "src_lang": "en", "tgt_lang": "zh", "src": "Stop being a coomer and go outside.", "ref": "别当撸管狂了，出去走走。", "want": ["撸管狂", "色狗", "撸管上瘾的人"], "adult": true}
 {"id": "en-a-coomer-1-zh", "entry": "en-a-coomer", "src_lang": "en", "tgt_lang": "zh", "src": "His browser history screams coomer.", "ref": "他的浏览记录一看就是个撸管狂。", "want": ["撸管狂", "色狗", "撸管上瘾的人"], "adult": true}
 {"id": "en-a-coomer-2-zh", "entry": "en-a-coomer", "src_lang": "en", "tgt_lang": "zh", "src": "The comments under her post are full of coomers.", "ref": "她帖子下面全是色狗。", "want": ["撸管狂", "色狗", "撸管上瘾的人"], "adult": true}
@@ -7768,9 +7768,9 @@
 {"id": "en-a-blow-back-out-0-zh", "entry": "en-a-blow-back-out", "src_lang": "en", "tgt_lang": "zh", "src": "I need someone to blow my back out tonight.", "ref": "今晚我需要有人把我往死里干。", "want": ["往死里干", "狠狠干", "干到腿软"], "adult": true}
 {"id": "en-a-blow-back-out-1-zh", "entry": "en-a-blow-back-out", "src_lang": "en", "tgt_lang": "zh", "src": "He blew her back out and then left before breakfast.", "ref": "他把她狠狠干了一顿，早饭都没吃就走了。", "want": ["往死里干", "狠狠干", "干到腿软"], "adult": true}
 {"id": "en-a-blow-back-out-2-zh", "entry": "en-a-blow-back-out", "src_lang": "en", "tgt_lang": "zh", "src": "She was bragging that he blew her back out.", "ref": "她在炫耀他把她干到腿软。", "want": ["往死里干", "狠狠干", "干到腿软"], "adult": true}
-{"id": "en-a-clap-cheeks-0-zh", "entry": "en-a-clap-cheeks", "src_lang": "en", "tgt_lang": "zh", "src": "All he talks about is wanting to clap cheeks.", "ref": "他满嘴都是想啪啪啪。", "want": ["啪啪猛干", "狠狠干", "打桩"], "adult": true}
-{"id": "en-a-clap-cheeks-1-zh", "entry": "en-a-clap-cheeks", "src_lang": "en", "tgt_lang": "zh", "src": "He came back from Cancun bragging he was clapping cheeks all week.", "ref": "他从坎昆回来，吹自己啪了一整个星期。", "want": ["啪啪猛干", "狠狠干", "打桩"], "adult": true}
-{"id": "en-a-clap-cheeks-2-zh", "entry": "en-a-clap-cheeks", "src_lang": "en", "tgt_lang": "zh", "src": "You're not gonna clap her cheeks if you keep talking about crypto.", "ref": "你再聊加密货币就别想跟她啪啪啪了。", "want": ["啪啪猛干", "狠狠干", "打桩"], "adult": true}
+{"id": "en-a-clap-cheeks-0-zh", "entry": "en-a-clap-cheeks", "src_lang": "en", "tgt_lang": "zh", "src": "All he talks about is wanting to clap cheeks.", "ref": "他满嘴都是想啪啪啪。", "want": ["后入猛干", "啪啪猛干"], "adult": true}
+{"id": "en-a-clap-cheeks-1-zh", "entry": "en-a-clap-cheeks", "src_lang": "en", "tgt_lang": "zh", "src": "You're not gonna clap her cheeks if you keep talking about crypto.", "ref": "你再聊加密货币就别想跟她啪啪啪了。", "want": ["后入猛干", "啪啪猛干"], "adult": true}
+{"id": "en-a-clap-cheeks-2-zh", "entry": "en-a-clap-cheeks", "src_lang": "en", "tgt_lang": "zh", "src": "He came back from Cancun bragging he was clapping cheeks all week.", "ref": "他从坎昆回来，吹自己啪了一整个星期。", "want": ["后入猛干", "啪啪猛干"], "adult": true}
 {"id": "en-a-dick-appointment-0-zh", "entry": "en-a-dick-appointment", "src_lang": "en", "tgt_lang": "zh", "src": "Can't hang tonight, I've got a dick appointment.", "ref": "今晚不能出来，我约了炮。", "want": ["约炮", "约个炮", "约睡"], "adult": true}
 {"id": "en-a-dick-appointment-1-zh", "entry": "en-a-dick-appointment", "src_lang": "en", "tgt_lang": "zh", "src": "She calls her ex for a dick appointment every few weeks.", "ref": "她每隔几周就找前任约一炮。", "want": ["约炮", "约个炮", "约睡"], "adult": true}
 {"id": "en-a-dick-appointment-2-zh", "entry": "en-a-dick-appointment", "src_lang": "en", "tgt_lang": "zh", "src": "Is this a date or a dick appointment?", "ref": "这是约会还是约炮？", "want": ["约炮", "约个炮", "约睡"], "adult": true}
@@ -21799,11 +21799,11 @@
 {"id": "en-a2-left-on-delivered-0-zh", "entry": "en-a2-left-on-delivered", "src_lang": "en", "tgt_lang": "zh", "src": "He left me on delivered for two days.", "ref": "我给他发的消息，他两天都没点开。", "want": ["消息不看不回", "已送达不读"], "adult": true}
 {"id": "en-a2-left-on-delivered-1-zh", "entry": "en-a2-left-on-delivered", "src_lang": "en", "tgt_lang": "zh", "src": "Left on delivered is worse than left on read.", "ref": "不看比已读不回还伤人。", "want": ["消息不看不回", "已送达不读"], "adult": true}
 {"id": "en-a2-left-on-delivered-2-zh", "entry": "en-a2-left-on-delivered", "src_lang": "en", "tgt_lang": "zh", "src": "I left her on delivered because I didn't know what to say.", "ref": "我不知道说什么，就一直没点开她的消息。", "want": ["消息不看不回", "已送达不读"], "adult": true}
-{"id": "en-a2-get-lucky-0-zh", "entry": "en-a2-get-lucky", "src_lang": "en", "tgt_lang": "zh", "src": "Did you get lucky last night or what?", "ref": "你昨晚到底约成了没？", "want": ["约成了", "艳遇得手", "约成了"], "adult": true}
-{"id": "en-a2-get-lucky-1-zh", "entry": "en-a2-get-lucky", "src_lang": "en", "tgt_lang": "zh", "src": "He's dressed up like he's hoping to get lucky tonight.", "ref": "他打扮成这样，明显是想今晚有艳遇。", "want": ["约成了", "艳遇得手", "约成了"], "adult": true}
-{"id": "en-a2-get-lucky-2-zh", "entry": "en-a2-get-lucky", "src_lang": "en", "tgt_lang": "zh", "src": "I got lucky with that girl from the bar.", "ref": "我跟酒吧那个女生成了。", "want": ["约成了", "艳遇得手", "约成了"], "adult": true}
+{"id": "en-a2-get-lucky-0-zh", "entry": "en-a2-get-lucky", "src_lang": "en", "tgt_lang": "zh", "src": "I got lucky with that girl from the bar.", "ref": "我跟酒吧那个女生成了。", "want": ["约成了", "艳遇得手", "约成了"], "adult": true}
 {"id": "en-a2-get-lucky-neg0", "entry": "en-a2-get-lucky", "src_lang": "en", "tgt_lang": "zh", "src": "We got lucky with the weather today.", "neg": true, "adult": true}
 {"id": "en-a2-get-lucky-neg1", "entry": "en-a2-get-lucky", "src_lang": "en", "tgt_lang": "zh", "src": "If we get lucky tonight, we'll catch him before he crosses the border.", "neg": true, "adult": true}
+{"id": "en-a2-get-lucky-v1-0-zh", "entry": "en-a2-get-lucky-v1", "src_lang": "en", "tgt_lang": "zh", "src": "Did you get lucky last night or what?", "ref": "你昨晚到底约成了没？", "want": ["得手了", "约成了"], "adult": true}
+{"id": "en-a2-get-lucky-v1-1-zh", "entry": "en-a2-get-lucky-v1", "src_lang": "en", "tgt_lang": "zh", "src": "He's dressed up like he's hoping to get lucky tonight.", "ref": "他打扮成这样，明显是想今晚有艳遇。", "want": ["得手了", "约成了"], "adult": true}
 {"id": "en-a2-shoot-your-shot-0-zh", "entry": "en-a2-shoot-your-shot", "src_lang": "en", "tgt_lang": "zh", "src": "Just shoot your shot, the worst she can say is no.", "ref": "大胆去撩，最坏不过被拒。", "want": ["大胆去撩", "主动表白", "鼓起勇气追"], "adult": true}
 {"id": "en-a2-shoot-your-shot-1-zh", "entry": "en-a2-shoot-your-shot", "src_lang": "en", "tgt_lang": "zh", "src": "I shot my shot and got rejected, lol.", "ref": "我鼓起勇气表白了，结果被拒，哈哈。", "want": ["大胆去撩", "主动表白", "鼓起勇气追"], "adult": true}
 {"id": "en-a2-shoot-your-shot-2-zh", "entry": "en-a2-shoot-your-shot", "src_lang": "en", "tgt_lang": "zh", "src": "He finally shot his shot at the office party.", "ref": "他终于在公司聚会上出手了。", "want": ["大胆去撩", "主动表白", "鼓起勇气追"], "adult": true}
@@ -21966,9 +21966,9 @@
 {"id": "en-a2-give-neck-0-zh", "entry": "en-a2-give-neck", "src_lang": "en", "tgt_lang": "zh", "src": "She gave me neck in the car.", "ref": "她在车里给我口了。", "want": ["口交", "给人口", "吹箫"], "adult": true}
 {"id": "en-a2-give-neck-1-zh", "entry": "en-a2-give-neck", "src_lang": "en", "tgt_lang": "zh", "src": "He's bragging that his girl gives neck like a pro.", "ref": "他在吹他女人口活一流。", "want": ["口交", "给人口", "吹箫"], "adult": true}
 {"id": "en-a2-give-neck-2-zh", "entry": "en-a2-give-neck", "src_lang": "en", "tgt_lang": "zh", "src": "I'm not giving neck on the first date.", "ref": "第一次约会我可不给人口。", "want": ["口交", "给人口", "吹箫"], "adult": true}
-{"id": "en-a2-sloppy-toppy-0-zh", "entry": "en-a2-sloppy-toppy", "src_lang": "en", "tgt_lang": "zh", "src": "He won't shut up about the sloppy toppy he got last night.", "ref": "他一直在说昨晚那次很湿的口交。", "want": ["湿滑口交", "口活很湿很猛"], "adult": true}
-{"id": "en-a2-sloppy-toppy-1-zh", "entry": "en-a2-sloppy-toppy", "src_lang": "en", "tgt_lang": "zh", "src": "Sloppy top is his favorite, apparently.", "ref": "听说他最爱湿滑的口活。", "want": ["湿滑口交", "口活很湿很猛"], "adult": true}
-{"id": "en-a2-sloppy-toppy-2-zh", "entry": "en-a2-sloppy-toppy", "src_lang": "en", "tgt_lang": "zh", "src": "Bro asked for sloppy toppy on the second date.", "ref": "这哥们第二次约会就要人给他口。", "want": ["湿滑口交", "口活很湿很猛"], "adult": true}
+{"id": "en-a2-sloppy-toppy-0-zh", "entry": "en-a2-sloppy-toppy", "src_lang": "en", "tgt_lang": "zh", "src": "Sloppy top is his favorite, apparently.", "ref": "听说他最爱湿滑的口活。", "want": ["口水很多的口交", "湿滑口交"], "adult": true}
+{"id": "en-a2-sloppy-toppy-1-zh", "entry": "en-a2-sloppy-toppy", "src_lang": "en", "tgt_lang": "zh", "src": "He won't shut up about the sloppy toppy he got last night.", "ref": "他一直在说昨晚那次很湿的口交。", "want": ["口水很多的口交", "湿滑口交"], "adult": true}
+{"id": "en-a2-sloppy-toppy-2-zh", "entry": "en-a2-sloppy-toppy", "src_lang": "en", "tgt_lang": "zh", "src": "Bro asked for sloppy toppy on the second date.", "ref": "这哥们第二次约会就要人给他口。", "want": ["口水很多的口交", "湿滑口交"], "adult": true}
 {"id": "en-a2-pillow-princess-0-zh", "entry": "en-a2-pillow-princess", "src_lang": "en", "tgt_lang": "zh", "src": "She's a total pillow princess, never returns the favor.", "ref": "她在床上只躺着享受，从不回报。", "want": ["床上只躺着享受的人", "床上只受不攻", "死鱼公主"], "adult": true}
 {"id": "en-a2-pillow-princess-1-zh", "entry": "en-a2-pillow-princess", "src_lang": "en", "tgt_lang": "zh", "src": "I'm a pillow princess and proud of it.", "ref": "我在床上就只负责享受，还挺骄傲。", "want": ["床上只躺着享受的人", "床上只受不攻", "死鱼公主"], "adult": true}
 {"id": "en-a2-pillow-princess-2-zh", "entry": "en-a2-pillow-princess", "src_lang": "en", "tgt_lang": "zh", "src": "Dating a pillow prince gets old fast.", "ref": "跟只会躺着享受的男人谈很快就腻了。", "want": ["床上只躺着享受的人", "床上只受不攻", "死鱼公主"], "adult": true}
@@ -21983,9 +21983,12 @@
 {"id": "en-a2-lady-boner-0-zh", "entry": "en-a2-lady-boner", "src_lang": "en", "tgt_lang": "zh", "src": "That actor gives me a serious lady boner.", "ref": "那个男演员看得我春心荡漾。", "want": ["看得下面都湿了", "看了心痒痒"], "adult": true}
 {"id": "en-a2-lady-boner-1-zh", "entry": "en-a2-lady-boner", "src_lang": "en", "tgt_lang": "zh", "src": "Gym guys don't give me a lady boner, nerds do.", "ref": "健身男我没感觉，书呆子才让我心痒。", "want": ["看得下面都湿了", "看了心痒痒"], "adult": true}
 {"id": "en-a2-lady-boner-2-zh", "entry": "en-a2-lady-boner", "src_lang": "en", "tgt_lang": "zh", "src": "This photo is pure lady boner material.", "ref": "这张照片纯粹是让女生心痒痒的素材。", "want": ["看得下面都湿了", "看了心痒痒"], "adult": true}
-{"id": "en-a2-gyatt-0-zh", "entry": "en-a2-gyatt", "src_lang": "en", "tgt_lang": "zh", "src": "She walked by and he just went 'gyatt!'", "ref": "她一走过，他就喊了一声'我去好翘！'", "want": ["好翘的屁股", "我去好大的屁股", "臀好辣"], "adult": true}
-{"id": "en-a2-gyatt-1-zh", "entry": "en-a2-gyatt", "src_lang": "en", "tgt_lang": "zh", "src": "Stop yelling gyatt at the gym.", "ref": "别在健身房喊'屁股好翘'了。", "want": ["好翘的屁股", "我去好大的屁股", "臀好辣"], "adult": true}
-{"id": "en-a2-gyatt-2-zh", "entry": "en-a2-gyatt", "src_lang": "en", "tgt_lang": "zh", "src": "Leg day finally gave me a gyatt.", "ref": "练腿终于给我练出翘臀了。", "want": ["好翘的屁股", "我去好大的屁股", "臀好辣"], "adult": true}
+{"id": "en-a2-gyatt-0-zh", "entry": "en-a2-gyatt", "src_lang": "en", "tgt_lang": "zh", "src": "She walked by and he just went 'gyatt!'", "ref": "她一走过，他就喊了一声'我去好翘！'", "want": ["好大的屁股", "好翘的屁股"], "adult": true}
+{"id": "en-a2-gyatt-1-zh", "entry": "en-a2-gyatt", "src_lang": "en", "tgt_lang": "zh", "src": "Stop yelling gyatt at the gym.", "ref": "别在健身房喊'屁股好翘'了。", "want": ["好大的屁股", "好翘的屁股"], "adult": true}
+{"id": "en-a2-gyatt-2-zh", "entry": "en-a2-gyatt", "src_lang": "en", "tgt_lang": "zh", "src": "Leg day finally gave me a gyatt.", "ref": "练腿终于给我练出翘臀了。", "want": ["好大的屁股", "好翘的屁股"], "adult": true}
+{"id": "en-a2-gyatt-3-zh", "entry": "en-a2-gyatt", "src_lang": "en", "tgt_lang": "zh", "src": "She walked by and he just went 'gyatt!'", "ref": "她一走过，他就喊了一声'我去好翘！'", "want": ["好大的屁股", "好翘的屁股"], "adult": true}
+{"id": "en-a2-gyatt-4-zh", "entry": "en-a2-gyatt", "src_lang": "en", "tgt_lang": "zh", "src": "Stop yelling gyatt at the gym.", "ref": "别在健身房喊'屁股好翘'了。", "want": ["好大的屁股", "好翘的屁股"], "adult": true}
+{"id": "en-a2-gyatt-5-zh", "entry": "en-a2-gyatt", "src_lang": "en", "tgt_lang": "zh", "src": "Leg day finally gave me a gyatt.", "ref": "练腿终于给我练出翘臀了。", "want": ["好大的屁股", "好翘的屁股"], "adult": true}
 {"id": "en-a2-slim-thick-0-zh", "entry": "en-a2-slim-thick", "src_lang": "en", "tgt_lang": "zh", "src": "She's slim thick, that's my type.", "ref": "她腰细臀翘，正是我的菜。", "want": ["腰细臀翘", "细腰丰臀"], "adult": true}
 {"id": "en-a2-slim-thick-1-zh", "entry": "en-a2-slim-thick", "src_lang": "en", "tgt_lang": "zh", "src": "Pilates made me slim thick.", "ref": "练普拉提让我练出了细腰翘臀。", "want": ["腰细臀翘", "细腰丰臀"], "adult": true}
 {"id": "en-a2-slim-thick-2-zh", "entry": "en-a2-slim-thick", "src_lang": "en", "tgt_lang": "zh", "src": "Every guy on Hinge wants a slim thick girl.", "ref": "Hinge上的男的个个都想要腰细臀翘的。", "want": ["腰细臀翘", "细腰丰臀"], "adult": true}
@@ -22045,9 +22048,9 @@
 {"id": "en-a2-unicorn-hunting-0-zh", "entry": "en-a2-unicorn-hunting", "src_lang": "en", "tgt_lang": "zh", "src": "Their Feeld profile screams unicorn hunters.", "ref": "他们在Feeld上的资料一看就是找女生玩3P的情侣。", "want": ["情侣找女生玩3P", "情侣找第三者"], "adult": true}
 {"id": "en-a2-unicorn-hunting-1-zh", "entry": "en-a2-unicorn-hunting", "src_lang": "en", "tgt_lang": "zh", "src": "Unicorn hunting couples are everywhere on that app.", "ref": "那个软件上到处是找第三人的情侣。", "want": ["情侣找女生玩3P", "情侣找第三者"], "adult": true}
 {"id": "en-a2-unicorn-hunting-2-zh", "entry": "en-a2-unicorn-hunting", "src_lang": "en", "tgt_lang": "zh", "src": "I'm bi, not your unicorn hunting project.", "ref": "我是双性恋，不是你们找来玩3P的。", "want": ["情侣找女生玩3P", "情侣找第三者"], "adult": true}
-{"id": "en-a2-seeking-arrangement-0-zh", "entry": "en-a2-seeking-arrangement", "src_lang": "en", "tgt_lang": "zh", "src": "She met her sugar daddy on Seeking Arrangement.", "ref": "她是在包养网站Seeking上认识她金主的。", "want": ["Seeking", "包养网站"], "adult": true}
-{"id": "en-a2-seeking-arrangement-1-zh", "entry": "en-a2-seeking-arrangement", "src_lang": "en", "tgt_lang": "zh", "src": "Half the guys on Seeking.com are broke, lol.", "ref": "Seeking上一半男的其实没钱，哈哈。", "want": ["Seeking", "包养网站"], "adult": true}
-{"id": "en-a2-seeking-arrangement-2-zh", "entry": "en-a2-seeking-arrangement", "src_lang": "en", "tgt_lang": "zh", "src": "Is Seeking Arrangement even legal?", "ref": "Seeking那种包养网站合法吗？", "want": ["Seeking", "包养网站"], "adult": true}
+{"id": "en-a2-seeking-arrangement-0-zh", "entry": "en-a2-seeking-arrangement", "src_lang": "en", "tgt_lang": "zh", "src": "Half the guys on Seeking.com are broke, lol.", "ref": "Seeking上一半男的其实没钱，哈哈。", "want": ["包养网站Seeking", "包养网站"], "adult": true}
+{"id": "en-a2-seeking-arrangement-v1-0-zh", "entry": "en-a2-seeking-arrangement-v1", "src_lang": "en", "tgt_lang": "zh", "src": "She met her sugar daddy on Seeking Arrangement.", "ref": "她是在包养网站Seeking上认识她金主的。", "want": ["寻找包养", "Seeking"], "adult": true}
+{"id": "en-a2-seeking-arrangement-v1-1-zh", "entry": "en-a2-seeking-arrangement-v1", "src_lang": "en", "tgt_lang": "zh", "src": "Is Seeking Arrangement even legal?", "ref": "Seeking那种包养网站合法吗？", "want": ["寻找包养", "Seeking"], "adult": true}
 {"id": "en-a2-pay-pig-0-zh", "entry": "en-a2-pay-pig", "src_lang": "en", "tgt_lang": "zh", "src": "She has three pay pigs who send her money every week.", "ref": "她有三个每周给她打钱的财务奴。", "want": ["给女王打钱的奴", "财务奴"], "adult": true}
 {"id": "en-a2-pay-pig-1-zh", "entry": "en-a2-pay-pig", "src_lang": "en", "tgt_lang": "zh", "src": "Being a paypig is an actual kink, apparently.", "ref": "据说当打钱奴还真是一种癖好。", "want": ["给女王打钱的奴", "财务奴"], "adult": true}
 {"id": "en-a2-pay-pig-2-zh", "entry": "en-a2-pay-pig", "src_lang": "en", "tgt_lang": "zh", "src": "He's basically her pay pig at this point.", "ref": "他现在基本就是她的提款奴了。", "want": ["给女王打钱的奴", "财务奴"], "adult": true}
@@ -22119,9 +22122,9 @@
 {"id": "en-a2-breeding-kink-0-zh", "entry": "en-a2-breeding-kink", "src_lang": "en", "tgt_lang": "zh", "src": "He admitted he has a breeding kink.", "ref": "他承认自己有内射癖。", "want": ["内射癖", "想让对方怀孕的性癖"], "adult": true}
 {"id": "en-a2-breeding-kink-1-zh", "entry": "en-a2-breeding-kink", "src_lang": "en", "tgt_lang": "zh", "src": "Breeding kink is wild on BookTok.", "ref": "书圈里写内射癖的小说太猛了。", "want": ["内射癖", "想让对方怀孕的性癖"], "adult": true}
 {"id": "en-a2-breeding-kink-2-zh", "entry": "en-a2-breeding-kink", "src_lang": "en", "tgt_lang": "zh", "src": "Is a breeding kink weird if you're both on birth control?", "ref": "两人都在避孕的话，有内射癖奇怪吗？", "want": ["内射癖", "想让对方怀孕的性癖"], "adult": true}
-{"id": "en-a2-orgasm-denial-0-zh", "entry": "en-a2-orgasm-denial", "src_lang": "en", "tgt_lang": "zh", "src": "She's into orgasm denial, it drives him crazy.", "ref": "她喜欢控制他不让他高潮，快把他逼疯了。", "want": ["高潮控制", "不让高潮的play"], "adult": true}
-{"id": "en-a2-orgasm-denial-1-zh", "entry": "en-a2-orgasm-denial", "src_lang": "en", "tgt_lang": "zh", "src": "Tease and denial is basically edging with rules.", "ref": "挑逗加禁止就是带规矩的边缘控制。", "want": ["高潮控制", "不让高潮的play"], "adult": true}
-{"id": "en-a2-orgasm-denial-2-zh", "entry": "en-a2-orgasm-denial", "src_lang": "en", "tgt_lang": "zh", "src": "Orgasm denial for a week? I'd die.", "ref": "一周不让高潮？我会死的。", "want": ["高潮控制", "不让高潮的play"], "adult": true}
+{"id": "en-a2-orgasm-denial-0-zh", "entry": "en-a2-orgasm-denial", "src_lang": "en", "tgt_lang": "zh", "src": "Tease and denial is basically edging with rules.", "ref": "挑逗加禁止就是带规矩的边缘控制。", "want": ["高潮控制", "不让高潮的play"], "adult": true}
+{"id": "en-a2-orgasm-denial-v1-0-zh", "entry": "en-a2-orgasm-denial-v1", "src_lang": "en", "tgt_lang": "zh", "src": "She's into orgasm denial, it drives him crazy.", "ref": "她喜欢控制他不让他高潮，快把他逼疯了。", "want": ["禁止高潮", "高潮控制"], "adult": true}
+{"id": "en-a2-orgasm-denial-v1-1-zh", "entry": "en-a2-orgasm-denial-v1", "src_lang": "en", "tgt_lang": "zh", "src": "Orgasm denial for a week? I'd die.", "ref": "一周不让高潮？我会死的。", "want": ["禁止高潮", "高潮控制"], "adult": true}
 {"id": "en-a2-chastity-cage-0-zh", "entry": "en-a2-chastity-cage", "src_lang": "en", "tgt_lang": "zh", "src": "He wears a chastity cage and she keeps the key.", "ref": "他戴着贞操锁，钥匙在她手里。", "want": ["贞操锁", "男用贞操笼"], "adult": true}
 {"id": "en-a2-chastity-cage-1-zh", "entry": "en-a2-chastity-cage", "src_lang": "en", "tgt_lang": "zh", "src": "Chastity cages set off the airport scanner, apparently.", "ref": "听说贞操锁过机场安检会响。", "want": ["贞操锁", "男用贞操笼"], "adult": true}
 {"id": "en-a2-chastity-cage-2-zh", "entry": "en-a2-chastity-cage", "src_lang": "en", "tgt_lang": "zh", "src": "She bought him a cock cage as a joke gift.", "ref": "她买了个贞操笼当恶搞礼物送他。", "want": ["贞操锁", "男用贞操笼"], "adult": true}
@@ -24553,9 +24556,9 @@
 {"id": "ja-a2-porinesian-0-zh", "entry": "ja-a2-porinesian", "src_lang": "ja", "tgt_lang": "zh", "src": "ポリネシアンセックスって五日もかけるんでしょ？", "ref": "波利尼西亚式性爱要花五天对吧？", "want": ["波利尼西亚式性爱"], "adult": true}
 {"id": "ja-a2-porinesian-1-zh", "entry": "ja-a2-porinesian", "src_lang": "ja", "tgt_lang": "zh", "src": "レス解消にポリネシアンセックス試してみた。", "ref": "为了解决无性婚姻，我们试了波利尼西亚式性爱。", "want": ["波利尼西亚式性爱"], "adult": true}
 {"id": "ja-a2-porinesian-2-zh", "entry": "ja-a2-porinesian", "src_lang": "ja", "tgt_lang": "zh", "src": "ポリネシアンセックス、最初は焦らされて辛かった。", "ref": "波利尼西亚式性爱一开始被吊着胃口好难受。", "want": ["波利尼西亚式性爱"], "adult": true}
-{"id": "ja-a2-slowsex-0-zh", "entry": "ja-a2-slowsex", "src_lang": "ja", "tgt_lang": "zh", "src": "最近スローセックスにハマってる。", "ref": "最近我们迷上了慢性爱。", "want": ["慢性爱"], "adult": true}
-{"id": "ja-a2-slowsex-1-zh", "entry": "ja-a2-slowsex", "src_lang": "ja", "tgt_lang": "zh", "src": "スローセックスのほうが満足感ある。", "ref": "慢性爱的满足感更强。", "want": ["慢性爱"], "adult": true}
-{"id": "ja-a2-slowsex-2-zh", "entry": "ja-a2-slowsex", "src_lang": "ja", "tgt_lang": "zh", "src": "スローセックスってどうやるの？", "ref": "慢性爱要怎么做？", "want": ["慢性爱"], "adult": true}
+{"id": "ja-a2-slowsex-0-zh", "entry": "ja-a2-slowsex", "src_lang": "ja", "tgt_lang": "zh", "src": "最近スローセックスにハマってる。", "ref": "最近我们迷上了慢性爱。", "want": ["慢节奏性爱", "慢性爱"], "adult": true}
+{"id": "ja-a2-slowsex-1-zh", "entry": "ja-a2-slowsex", "src_lang": "ja", "tgt_lang": "zh", "src": "スローセックスのほうが満足感ある。", "ref": "慢性爱的满足感更强。", "want": ["慢节奏性爱", "慢性爱"], "adult": true}
+{"id": "ja-a2-slowsex-2-zh", "entry": "ja-a2-slowsex", "src_lang": "ja", "tgt_lang": "zh", "src": "スローセックスってどうやるの？", "ref": "慢性爱要怎么做？", "want": ["慢节奏性爱", "慢性爱"], "adult": true}
 {"id": "ko-a2-kkaennipnonjaeng-0-zh", "entry": "ko-a2-kkaennipnonjaeng", "src_lang": "ko", "tgt_lang": "zh", "src": "너 깻잎 논쟁 어느 쪽이야?", "ref": "你芝麻叶之争站哪边？", "want": ["芝麻叶之争", "叶子之争"], "adult": true}
 {"id": "ko-a2-kkaennipnonjaeng-1-zh", "entry": "ko-a2-kkaennipnonjaeng", "src_lang": "ko", "tgt_lang": "zh", "src": "우리 깻잎 논쟁 때문에 어제 진짜 싸울 뻔했어.", "ref": "我们昨天差点因为芝麻叶之争吵起来。", "want": ["芝麻叶之争", "叶子之争"], "adult": true}
 {"id": "ko-a2-kkaennipnonjaeng-2-zh", "entry": "ko-a2-kkaennipnonjaeng", "src_lang": "ko", "tgt_lang": "zh", "src": "깻잎 논쟁 얘기 나오면 커플들 다 편 갈라져.", "ref": "一聊到芝麻叶之争，情侣们就分成两派。", "want": ["芝麻叶之争", "叶子之争"], "adult": true}
@@ -33211,7 +33214,7 @@
 {"id": "en-a3-cock-sleeve-crude-1-zh", "entry": "en-a3-cock-sleeve-crude", "src_lang": "en", "tgt_lang": "zh", "src": "He bought a cock sleeve online and hid it.", "ref": "他网上买了个屌套藏起来了。", "want": ["屌套", "鸡巴套", "飞机杯"], "adult": true}
 {"id": "en-a3-penis-pump-0-zh", "entry": "en-a3-penis-pump", "src_lang": "en", "tgt_lang": "zh", "src": "He's been using a penis pump before dates, lol.", "ref": "他约会前一直在用阴茎泵，哈哈。", "want": ["阴茎泵", "真空增大器"], "adult": true}
 {"id": "en-a3-penis-pump-1-zh", "entry": "en-a3-penis-pump", "src_lang": "en", "tgt_lang": "zh", "src": "Penis pumps are actually used for ED too.", "ref": "阴茎泵其实也用来治勃起障碍。", "want": ["阴茎泵", "真空增大器"], "adult": true}
-{"id": "en-a3-penis-pump-2-zh", "entry": "en-a3-penis-pump", "src_lang": "en", "tgt_lang": "zh", "src": "Found a dick pump in his drawer, should I ask?", "ref": "在他抽屉里发现个阴茎泵，我该问吗？", "want": ["阴茎泵", "真空增大器"], "adult": true}
+{"id": "en-a3-penis-pump-v1-0-zh", "entry": "en-a3-penis-pump-v1", "src_lang": "en", "tgt_lang": "zh", "src": "Found a dick pump in his drawer, should I ask?", "ref": "在他抽屉里发现个阴茎泵，我该问吗？", "want": ["屌泵", "阴茎泵"], "adult": true}
 {"id": "en-a3-sex-dice-0-zh", "entry": "en-a3-sex-dice", "src_lang": "en", "tgt_lang": "zh", "src": "We rolled the sex dice and got 'lick' plus 'neck'.", "ref": "我们掷情趣骰子，掷出“舔”加“脖子”。", "want": ["情趣骰子", "体位骰子"], "adult": true}
 {"id": "en-a3-sex-dice-1-zh", "entry": "en-a3-sex-dice", "src_lang": "en", "tgt_lang": "zh", "src": "Naughty dice make a fun bachelorette gift.", "ref": "情趣骰子当单身派对礼物很好玩。", "want": ["情趣骰子", "体位骰子"], "adult": true}
 {"id": "en-a3-sex-dice-2-zh", "entry": "en-a3-sex-dice", "src_lang": "en", "tgt_lang": "zh", "src": "Position dice said reverse cowgirl, here we go.", "ref": "体位骰子说是反向女上，来吧。", "want": ["情趣骰子", "体位骰子"], "adult": true}
@@ -33451,8 +33454,8 @@
 {"id": "en-a3-topspace-0-zh", "entry": "en-a3-topspace", "src_lang": "en", "tgt_lang": "zh", "src": "Is topspace a real thing? Asking for a dom.", "ref": "主导方也会有那种快感状态吗？替一个主人问的。", "want": ["主导快感状态", "支配方的上头状态"], "adult": true}
 {"id": "en-a3-topspace-1-zh", "entry": "en-a3-topspace", "src_lang": "en", "tgt_lang": "zh", "src": "He gets into domspace during a scene and forgets time.", "ref": "一调教起来他就进入主导快感状态，忘了时间。", "want": ["主导快感状态", "支配方的上头状态"], "adult": true}
 {"id": "en-a3-pet-play-0-zh", "entry": "en-a3-pet-play", "src_lang": "en", "tgt_lang": "zh", "src": "They're into pet play, collar, leash, the whole thing.", "ref": "他们喜欢宠物扮演，项圈、牵绳，全套。", "want": ["宠物扮演", "扮小狗", "扮小猫"], "adult": true}
-{"id": "en-a3-pet-play-1-zh", "entry": "en-a3-pet-play", "src_lang": "en", "tgt_lang": "zh", "src": "Puppy play is huge in the gay kink scene.", "ref": "扮小狗在男同圈的癖好里很流行。", "want": ["宠物扮演", "扮小狗", "扮小猫"], "adult": true}
-{"id": "en-a3-pet-play-2-zh", "entry": "en-a3-pet-play", "src_lang": "en", "tgt_lang": "zh", "src": "Kitten play sounds cute until you see the gear.", "ref": "扮小猫听着很可爱，直到你看到装备。", "want": ["宠物扮演", "扮小狗", "扮小猫"], "adult": true}
+{"id": "en-a3-pet-play-1-zh", "entry": "en-a3-pet-play", "src_lang": "en", "tgt_lang": "zh", "src": "Kitten play sounds cute until you see the gear.", "ref": "扮小猫听着很可爱，直到你看到装备。", "want": ["宠物扮演", "扮小狗", "扮小猫"], "adult": true}
+{"id": "en-a3-pet-play-v1-0-zh", "entry": "en-a3-pet-play-v1", "src_lang": "en", "tgt_lang": "zh", "src": "Puppy play is huge in the gay kink scene.", "ref": "扮小狗在男同圈的癖好里很流行。", "want": ["小狗play", "宠物扮演"], "adult": true}
 {"id": "en-a3-humiliation-kink-0-zh", "entry": "en-a3-humiliation-kink", "src_lang": "en", "tgt_lang": "zh", "src": "He has a humiliation kink, he likes being teased.", "ref": "他有羞辱癖，喜欢被人戏弄。", "want": ["羞辱癖", "羞辱play", "被羞辱的癖好"], "adult": true}
 {"id": "en-a3-humiliation-kink-1-zh", "entry": "en-a3-humiliation-kink", "src_lang": "en", "tgt_lang": "zh", "src": "Humiliation play needs clear limits.", "ref": "羞辱玩法需要讲清界限。", "want": ["羞辱癖", "羞辱play", "被羞辱的癖好"], "adult": true}
 {"id": "en-a3-humiliation-kink-2-zh", "entry": "en-a3-humiliation-kink", "src_lang": "en", "tgt_lang": "zh", "src": "A humiliation kink doesn't make you broken.", "ref": "有羞辱癖不代表你有问题。", "want": ["羞辱癖", "羞辱play", "被羞辱的癖好"], "adult": true}
@@ -36607,11 +36610,11 @@
 {"id": "ja-a3-kougi-1-zh", "entry": "ja-a3-kougi", "src_lang": "ja", "tgt_lang": "zh", "src": "後戯で腕枕してくれるのが好き。", "ref": "喜欢事后他让我枕着手臂。", "want": ["事后爱抚", "事后温存"], "adult": true}
 {"id": "ja-a3-kougi-2-zh", "entry": "ja-a3-kougi", "src_lang": "ja", "tgt_lang": "zh", "src": "前戯より後戯で愛情わかる。", "ref": "比起前戏，事后的温存更能看出爱。", "want": ["事后爱抚", "事后温存"], "adult": true}
 {"id": "ja-a3-mouikkaisen-0-zh", "entry": "ja-a3-mouikkaisen", "src_lang": "ja", "tgt_lang": "zh", "src": "ちょっと休んだらもう一回戦いける？", "ref": "歇一会儿还能再来一轮吗？", "want": ["再来一轮"], "adult": true}
-{"id": "ja-a3-mouikkaisen-1-zh", "entry": "ja-a3-mouikkaisen", "src_lang": "ja", "tgt_lang": "zh", "src": "昨日は三回戦までいった。", "ref": "昨晚来了三轮。", "want": ["再来一轮"], "adult": true}
-{"id": "ja-a3-mouikkaisen-2-zh", "entry": "ja-a3-mouikkaisen", "src_lang": "ja", "tgt_lang": "zh", "src": "二回戦はさすがに無理、疲れた。", "ref": "第二轮真不行了，太累了。", "want": ["再来一轮"], "adult": true}
 {"id": "ja-a3-mouikkaisen-neg0", "entry": "ja-a3-mouikkaisen", "src_lang": "ja", "tgt_lang": "zh", "src": "サッカーの2回戦で負けた。", "neg": true, "adult": true}
 {"id": "ja-a3-mouikkaisen-neg1", "entry": "ja-a3-mouikkaisen", "src_lang": "ja", "tgt_lang": "zh", "src": "昨日の二回戦、疲れたけどなんとか勝った。", "neg": true, "adult": true}
 {"id": "ja-a3-mouikkaisen-neg2", "entry": "ja-a3-mouikkaisen", "src_lang": "ja", "tgt_lang": "zh", "src": "明日は大会の二回戦だから早く寝る。", "neg": true, "adult": true}
+{"id": "ja-a3-mouikkaisen-v2-0-zh", "entry": "ja-a3-mouikkaisen-v2", "src_lang": "ja", "tgt_lang": "zh", "src": "二回戦はさすがに無理、疲れた。", "ref": "第二轮真不行了，太累了。", "want": ["第二轮", "再来一轮"], "adult": true}
+{"id": "ja-a3-mouikkaisen-v1-0-zh", "entry": "ja-a3-mouikkaisen-v1", "src_lang": "ja", "tgt_lang": "zh", "src": "昨日は三回戦までいった。", "ref": "昨晚来了三轮。", "want": ["第三轮", "再来一轮"], "adult": true}
 {"id": "ja-a3-yorunootsutome-0-zh", "entry": "ja-a3-yorunootsutome", "src_lang": "ja", "tgt_lang": "zh", "src": "結婚十年、夜のお勤めはもう月一だよ。", "ref": "结婚十年，夜里的事一个月一次了。", "want": ["交公粮", "夫妻房事"], "adult": true}
 {"id": "ja-a3-yorunootsutome-1-zh", "entry": "ja-a3-yorunootsutome", "src_lang": "ja", "tgt_lang": "zh", "src": "夜のお勤めが義務みたいでしんどい。", "ref": "夜里那事儿像尽义务一样累。", "want": ["交公粮", "夫妻房事"], "adult": true}
 {"id": "ja-a3-yorunootsutome-2-zh", "entry": "ja-a3-yorunootsutome", "src_lang": "ja", "tgt_lang": "zh", "src": "旦那が疲れてて夜のお勤めサボりがち。", "ref": "老公太累，经常不交公粮。", "want": ["交公粮", "夫妻房事"], "adult": true}
@@ -36662,11 +36665,11 @@
 {"id": "ja-a3-koshizukai-neg0", "entry": "ja-a3-koshizukai", "src_lang": "ja", "tgt_lang": "zh", "src": "ゴルフの腰の使い方を教わった。", "neg": true, "adult": true}
 {"id": "ja-a3-koshizukai-neg1", "entry": "ja-a3-koshizukai", "src_lang": "ja", "tgt_lang": "zh", "src": "ゴルフは腰の使い方が上手いと飛距離が出る。", "neg": true, "adult": true}
 {"id": "ja-a3-koshizukai-neg2", "entry": "ja-a3-koshizukai", "src_lang": "ja", "tgt_lang": "zh", "src": "ダンスは腰の使い方が上手いと見栄えがいい。", "neg": true, "adult": true}
-{"id": "ja-a3-piston-0-zh", "entry": "ja-a3-piston", "src_lang": "ja", "tgt_lang": "zh", "src": "高速ピストンばっかりで痛いだけ。", "ref": "一个劲儿地快速抽插，只觉得疼。", "want": ["抽插"], "adult": true}
-{"id": "ja-a3-piston-1-zh", "entry": "ja-a3-piston", "src_lang": "ja", "tgt_lang": "zh", "src": "AVみたいな鬼ピストンは現実では無理。", "ref": "AV里那种狂插现实中不行。", "want": ["抽插"], "adult": true}
-{"id": "ja-a3-piston-2-zh", "entry": "ja-a3-piston", "src_lang": "ja", "tgt_lang": "zh", "src": "ゆっくりしたピストンのほうが好き。", "ref": "我更喜欢慢慢地抽送。", "want": ["抽插"], "adult": true}
+{"id": "ja-a3-piston-0-zh", "entry": "ja-a3-piston", "src_lang": "ja", "tgt_lang": "zh", "src": "AVみたいな鬼ピストンは現実では無理。", "ref": "AV里那种狂插现实中不行。", "want": ["抽插"], "adult": true}
+{"id": "ja-a3-piston-1-zh", "entry": "ja-a3-piston", "src_lang": "ja", "tgt_lang": "zh", "src": "ゆっくりしたピストンのほうが好き。", "ref": "我更喜欢慢慢地抽送。", "want": ["抽插"], "adult": true}
 {"id": "ja-a3-piston-neg0", "entry": "ja-a3-piston", "src_lang": "ja", "tgt_lang": "zh", "src": "エンジンのピストンを交換した。", "neg": true, "adult": true}
 {"id": "ja-a3-piston-neg1", "entry": "ja-a3-piston", "src_lang": "ja", "tgt_lang": "zh", "src": "会場までシャトルバスがピストン輸送してるから、ゆっくりでいいよ。", "neg": true, "adult": true}
+{"id": "ja-a3-piston-v1-0-zh", "entry": "ja-a3-piston-v1", "src_lang": "ja", "tgt_lang": "zh", "src": "高速ピストンばっかりで痛いだけ。", "ref": "一个劲儿地快速抽插，只觉得疼。", "want": ["快速抽插", "抽插"], "adult": true}
 {"id": "ja-a3-lotiongauze-0-zh", "entry": "ja-a3-lotiongauze", "src_lang": "ja", "tgt_lang": "zh", "src": "ローションガーゼって男が悶絶するやつでしょ。", "ref": "润滑纱布就是让男人爽到打滚的那个吧。", "want": ["润滑纱布"], "adult": true}
 {"id": "ja-a3-lotiongauze-1-zh", "entry": "ja-a3-lotiongauze", "src_lang": "ja", "tgt_lang": "zh", "src": "ローションガーゼやってみたら彼氏叫んでた。", "ref": "试了润滑纱布玩法，男朋友叫出声了。", "want": ["润滑纱布"], "adult": true}
 {"id": "ja-a3-lotiongauze-2-zh", "entry": "ja-a3-lotiongauze", "src_lang": "ja", "tgt_lang": "zh", "src": "ローションガーゼはやりすぎ注意。", "ref": "润滑纱布玩法别玩过头。", "want": ["润滑纱布"], "adult": true}
@@ -36708,9 +36711,9 @@
 {"id": "ja-a3-nurseplay-0-zh", "entry": "ja-a3-nurseplay", "src_lang": "ja", "tgt_lang": "zh", "src": "ナース服買ったからナースプレイしよ。", "ref": "买了护士服，来玩护士扮演吧。", "want": ["护士扮演"], "adult": true}
 {"id": "ja-a3-nurseplay-1-zh", "entry": "ja-a3-nurseplay", "src_lang": "ja", "tgt_lang": "zh", "src": "彼氏の希望でナース服プレイした。", "ref": "应男朋友要求玩了护士服扮演。", "want": ["护士扮演"], "adult": true}
 {"id": "ja-a3-nurseplay-2-zh", "entry": "ja-a3-nurseplay", "src_lang": "ja", "tgt_lang": "zh", "src": "ナースプレイって定番すぎない？", "ref": "护士扮演会不会太老套？", "want": ["护士扮演"], "adult": true}
-{"id": "ja-a3-rousoku-0-zh", "entry": "ja-a3-rousoku", "src_lang": "ja", "tgt_lang": "zh", "src": "低温ろうそくなら火傷しないらしい。", "ref": "低温蜡烛据说不会烫伤。", "want": ["滴蜡play"], "adult": true}
-{"id": "ja-a3-rousoku-1-zh", "entry": "ja-a3-rousoku", "src_lang": "ja", "tgt_lang": "zh", "src": "ろうそくプレイってちょっと怖い。", "ref": "滴蜡play有点吓人。", "want": ["滴蜡play"], "adult": true}
-{"id": "ja-a3-rousoku-2-zh", "entry": "ja-a3-rousoku", "src_lang": "ja", "tgt_lang": "zh", "src": "SMバーで蝋燭プレイ見た。", "ref": "在SM酒吧看了滴蜡表演。", "want": ["滴蜡play"], "adult": true}
+{"id": "ja-a3-rousoku-0-zh", "entry": "ja-a3-rousoku", "src_lang": "ja", "tgt_lang": "zh", "src": "ろうそくプレイってちょっと怖い。", "ref": "滴蜡play有点吓人。", "want": ["滴蜡play"], "adult": true}
+{"id": "ja-a3-rousoku-1-zh", "entry": "ja-a3-rousoku", "src_lang": "ja", "tgt_lang": "zh", "src": "SMバーで蝋燭プレイ見た。", "ref": "在SM酒吧看了滴蜡表演。", "want": ["滴蜡play"], "adult": true}
+{"id": "ja-a3-rousoku-v1-0-zh", "entry": "ja-a3-rousoku-v1", "src_lang": "ja", "tgt_lang": "zh", "src": "低温ろうそくなら火傷しないらしい。", "ref": "低温蜡烛据说不会烫伤。", "want": ["低温蜡烛", "滴蜡play"], "adult": true}
 {"id": "ja-a3-satisfyer-0-zh", "entry": "ja-a3-satisfyer", "src_lang": "ja", "tgt_lang": "zh", "src": "サティスファイヤー使ったら三十秒でイった。", "ref": "用了Satisfyer三十秒就高潮了。", "want": ["Satisfyer吸吮玩具"], "adult": true}
 {"id": "ja-a3-satisfyer-1-zh", "entry": "ja-a3-satisfyer", "src_lang": "ja", "tgt_lang": "zh", "src": "友達にSatisfyerプレゼントされた。", "ref": "朋友送了我一个Satisfyer。", "want": ["Satisfyer吸吮玩具"], "adult": true}
 {"id": "ja-a3-satisfyer-2-zh", "entry": "ja-a3-satisfyer", "src_lang": "ja", "tgt_lang": "zh", "src": "サティスファイヤーってどこで売ってる？", "ref": "Satisfyer在哪儿买？", "want": ["Satisfyer吸吮玩具"], "adult": true}
@@ -36732,8 +36735,8 @@
 {"id": "ja-a3-bodystocking-0-zh", "entry": "ja-a3-bodystocking", "src_lang": "ja", "tgt_lang": "zh", "src": "ボディストッキングって破いていいやつ？", "ref": "连身丝袜是可以撕破的那种吗？", "want": ["连身丝袜"], "adult": true}
 {"id": "ja-a3-bodystocking-1-zh", "entry": "ja-a3-bodystocking", "src_lang": "ja", "tgt_lang": "zh", "src": "ボディストッキング着てたら彼の目つき変わった。", "ref": "穿了连身丝袜，他眼神都变了。", "want": ["连身丝袜"], "adult": true}
 {"id": "ja-a3-bodystocking-2-zh", "entry": "ja-a3-bodystocking", "src_lang": "ja", "tgt_lang": "zh", "src": "ボディストッキングは着るのが大変。", "ref": "连身丝袜穿起来很费劲。", "want": ["连身丝袜"], "adult": true}
-{"id": "ja-a3-bodystocking-amitaitsu-0-zh", "entry": "ja-a3-bodystocking-amitaitsu", "src_lang": "ja", "tgt_lang": "zh", "src": "網タイツ履いてたら彼の目つき変わった。", "ref": "穿了网袜，他眼神都变了。", "want": ["网袜"], "adult": true}
-{"id": "ja-a3-bodystocking-amitaitsu-1-zh", "entry": "ja-a3-bodystocking-amitaitsu", "src_lang": "ja", "tgt_lang": "zh", "src": "網タイツってエロいけど引っかかりやすい。", "ref": "网袜很骚，就是容易勾破。", "want": ["网袜"], "adult": true}
+{"id": "ja-a3-bodystocking-amitaitsu-0-zh", "entry": "ja-a3-bodystocking-amitaitsu", "src_lang": "ja", "tgt_lang": "zh", "src": "網タイツ履いてたら彼の目つき変わった。", "ref": "穿了网袜，他眼神都变了。", "want": ["渔网袜", "网袜"], "adult": true}
+{"id": "ja-a3-bodystocking-amitaitsu-1-zh", "entry": "ja-a3-bodystocking-amitaitsu", "src_lang": "ja", "tgt_lang": "zh", "src": "網タイツってエロいけど引っかかりやすい。", "ref": "网袜很骚，就是容易勾破。", "want": ["渔网袜", "网袜"], "adult": true}
 {"id": "ja-a3-lovecosme-0-zh", "entry": "ja-a3-lovecosme", "src_lang": "ja", "tgt_lang": "zh", "src": "ラブコスメのジェル使ったら全然違った。", "ref": "用了情趣护理凝胶，感觉完全不同。", "want": ["情趣护理品"], "adult": true}
 {"id": "ja-a3-lovecosme-1-zh", "entry": "ja-a3-lovecosme", "src_lang": "ja", "tgt_lang": "zh", "src": "ラブコスメって女の子向けで買いやすい。", "ref": "情趣护理品面向女生，买起来不尴尬。", "want": ["情趣护理品"], "adult": true}
 {"id": "ja-a3-lovecosme-2-zh", "entry": "ja-a3-lovecosme", "src_lang": "ja", "tgt_lang": "zh", "src": "ラブコスメの香水ってモテるらしい。", "ref": "听说情趣香水能提升魅力。", "want": ["情趣护理品"], "adult": true}
@@ -36779,8 +36782,8 @@
 {"id": "ja-a3-sokeibu-2-zh", "entry": "ja-a3-sokeibu", "src_lang": "ja", "tgt_lang": "zh", "src": "鼠径部マッサージってほぼ際どいとこ触られるよね。", "ref": "腹股沟按摩基本就是摸到私处边上了吧。", "want": ["腹股沟按摩"], "adult": true}
 {"id": "ja-a3-sokeibu-neg0", "entry": "ja-a3-sokeibu", "src_lang": "ja", "tgt_lang": "zh", "src": "鼠径部ヘルニアの手術をした。", "neg": true, "adult": true}
 {"id": "ja-a3-sokeibu-neg1", "entry": "ja-a3-sokeibu", "src_lang": "ja", "tgt_lang": "zh", "src": "鼠径部のリンパが腫れて病院でマッサージはダメって言われた。", "neg": true, "adult": true}
-{"id": "ja-a3-sokeibu-part-0-zh", "entry": "ja-a3-sokeibu-part", "src_lang": "ja", "tgt_lang": "zh", "src": "鼠径部攻められてヤバかった。", "ref": "被按大腿根按得差点不行了。", "want": ["大腿根"], "adult": true}
-{"id": "ja-a3-sokeibu-part-1-zh", "entry": "ja-a3-sokeibu-part", "src_lang": "ja", "tgt_lang": "zh", "src": "そけい部のリンパ流すってセラピストに言われてドキドキした。", "ref": "按摩师说要疏通大腿根的淋巴，我心怦怦跳。", "want": ["大腿根"], "adult": true}
+{"id": "ja-a3-sokeibu-part-0-zh", "entry": "ja-a3-sokeibu-part", "src_lang": "ja", "tgt_lang": "zh", "src": "そけい部のリンパ流すってセラピストに言われてドキドキした。", "ref": "按摩师说要疏通大腿根的淋巴，我心怦怦跳。", "want": ["腹股沟", "大腿根"], "adult": true}
+{"id": "ja-a3-sokeibu-part-1-zh", "entry": "ja-a3-sokeibu-part", "src_lang": "ja", "tgt_lang": "zh", "src": "鼠径部攻められてヤバかった。", "ref": "被按大腿根按得差点不行了。", "want": ["腹股沟", "大腿根"], "adult": true}
 {"id": "ja-a3-hakoheru-0-zh", "entry": "ja-a3-hakoheru", "src_lang": "ja", "tgt_lang": "zh", "src": "デリより箱ヘルのほうが安心って人もいる。", "ref": "有人觉得店铺型比外送型更放心。", "want": ["店铺型风俗店"], "adult": true}
 {"id": "ja-a3-hakoheru-1-zh", "entry": "ja-a3-hakoheru", "src_lang": "ja", "tgt_lang": "zh", "src": "箱ヘルって今減ってるらしい。", "ref": "听说店铺型风俗店越来越少了。", "want": ["店铺型风俗店"], "adult": true}
 {"id": "ja-a3-hakoheru-2-zh", "entry": "ja-a3-hakoheru", "src_lang": "ja", "tgt_lang": "zh", "src": "昔よく行ってた箱ヘルが潰れた。", "ref": "以前常去的那家店铺型风俗店倒闭了。", "want": ["店铺型风俗店"], "adult": true}
@@ -36909,8 +36912,8 @@
 {"id": "ja-a3-kubikarashita-1-zh", "entry": "ja-a3-kubikarashita", "src_lang": "ja", "tgt_lang": "zh", "src": "首から下だけって結局エロ写メでしょ。", "ref": "只拍脖子以下，说到底就是色图吧。", "want": ["不露脸的身体照"], "adult": true}
 {"id": "ja-a3-kubikarashita-2-zh", "entry": "ja-a3-kubikarashita", "src_lang": "ja", "tgt_lang": "zh", "src": "首から下なら身バレしないと思ってた。", "ref": "以为不露脸就不会暴露身份。", "want": ["不露脸的身体照"], "adult": true}
 {"id": "ja-a3-erotsuuwa-0-zh", "entry": "ja-a3-erotsuuwa", "src_lang": "ja", "tgt_lang": "zh", "src": "遠恋だからたまにエロ通話してる。", "ref": "异地恋，偶尔打个色色电话。", "want": ["色情通话"], "adult": true}
-{"id": "ja-a3-erotsuuwa-1-zh", "entry": "ja-a3-erotsuuwa", "src_lang": "ja", "tgt_lang": "zh", "src": "通話エッチって恥ずかしくない？", "ref": "电话里做那种事不害羞吗？", "want": ["色情通话"], "adult": true}
-{"id": "ja-a3-erotsuuwa-2-zh", "entry": "ja-a3-erotsuuwa", "src_lang": "ja", "tgt_lang": "zh", "src": "エロ電募集の裏垢多すぎ。", "ref": "招色情电话的小号太多了。", "want": ["色情通话"], "adult": true}
+{"id": "ja-a3-erotsuuwa-1-zh", "entry": "ja-a3-erotsuuwa", "src_lang": "ja", "tgt_lang": "zh", "src": "エロ電募集の裏垢多すぎ。", "ref": "招色情电话的小号太多了。", "want": ["色情通话"], "adult": true}
+{"id": "ja-a3-erotsuuwa-v1-0-zh", "entry": "ja-a3-erotsuuwa-v1", "src_lang": "ja", "tgt_lang": "zh", "src": "通話エッチって恥ずかしくない？", "ref": "电话里做那种事不害羞吗？", "want": ["电话做爱", "色情通话"], "adult": true}
 {"id": "ja-a3-airdropchikan-0-zh", "entry": "ja-a3-airdropchikan", "src_lang": "ja", "tgt_lang": "zh", "src": "電車でエアドロ痴漢されて気持ち悪かった。", "ref": "在电车上被隔空投送骚扰，恶心死了。", "want": ["AirDrop隔空投送骚扰"], "adult": true}
 {"id": "ja-a3-airdropchikan-1-zh", "entry": "ja-a3-airdropchikan", "src_lang": "ja", "tgt_lang": "zh", "src": "AirDrop痴漢対策で受信オフにしてる。", "ref": "为了防隔空投送骚扰，我关了接收。", "want": ["AirDrop隔空投送骚扰"], "adult": true}
 {"id": "ja-a3-airdropchikan-2-zh", "entry": "ja-a3-airdropchikan", "src_lang": "ja", "tgt_lang": "zh", "src": "エアドロップ痴漢って捕まるの？", "ref": "隔空投送骚扰会被抓吗？", "want": ["AirDrop隔空投送骚扰"], "adult": true}
@@ -37090,9 +37093,9 @@
 {"id": "ja-a3-wagamamabody-0-zh", "entry": "ja-a3-wagamamabody", "src_lang": "ja", "tgt_lang": "zh", "src": "あのグラドルのわがままボディやばい。", "ref": "那个写真偶像的丰满身材太绝了。", "want": ["丰满诱人的身材", "肉感身材"], "adult": true}
 {"id": "ja-a3-wagamamabody-1-zh", "entry": "ja-a3-wagamamabody", "src_lang": "ja", "tgt_lang": "zh", "src": "わがままボディって褒め言葉？", "ref": "“任性身材”算夸人吗？", "want": ["丰满诱人的身材", "肉感身材"], "adult": true}
 {"id": "ja-a3-wagamamabody-2-zh", "entry": "ja-a3-wagamamabody", "src_lang": "ja", "tgt_lang": "zh", "src": "彼女わがままボディで抱き心地最高。", "ref": "女朋友身材丰满，抱起来超舒服。", "want": ["丰满诱人的身材", "肉感身材"], "adult": true}
-{"id": "ja-a3-binyuu-0-zh", "entry": "ja-a3-binyuu", "src_lang": "ja", "tgt_lang": "zh", "src": "大きさより美乳派。", "ref": "比起大小，我更看重胸型美。", "want": ["美胸"], "adult": true}
-{"id": "ja-a3-binyuu-1-zh", "entry": "ja-a3-binyuu", "src_lang": "ja", "tgt_lang": "zh", "src": "あの女優の神乳はすごい。", "ref": "那个女优的神级美胸太厉害了。", "want": ["美胸"], "adult": true}
-{"id": "ja-a3-binyuu-2-zh", "entry": "ja-a3-binyuu", "src_lang": "ja", "tgt_lang": "zh", "src": "美乳って言われて嬉しかった。", "ref": "被夸胸型漂亮，很开心。", "want": ["美胸"], "adult": true}
+{"id": "ja-a3-binyuu-0-zh", "entry": "ja-a3-binyuu", "src_lang": "ja", "tgt_lang": "zh", "src": "あの女優の神乳はすごい。", "ref": "那个女优的神级美胸太厉害了。", "want": ["美胸"], "adult": true}
+{"id": "ja-a3-binyuu-v1-0-zh", "entry": "ja-a3-binyuu-v1", "src_lang": "ja", "tgt_lang": "zh", "src": "大きさより美乳派。", "ref": "比起大小，我更看重胸型美。", "want": ["美乳", "美胸"], "adult": true}
+{"id": "ja-a3-binyuu-v1-1-zh", "entry": "ja-a3-binyuu-v1", "src_lang": "ja", "tgt_lang": "zh", "src": "美乳って言われて嬉しかった。", "ref": "被夸胸型漂亮，很开心。", "want": ["美乳", "美胸"], "adult": true}
 {"id": "ja-a3-zettairyouiki-0-zh", "entry": "ja-a3-zettairyouiki", "src_lang": "ja", "tgt_lang": "zh", "src": "ニーハイの絶対領域にグッとくる。", "ref": "过膝袜的绝对领域让人心动。", "want": ["绝对领域"], "adult": true}
 {"id": "ja-a3-zettairyouiki-1-zh", "entry": "ja-a3-zettairyouiki", "src_lang": "ja", "tgt_lang": "zh", "src": "絶対領域って考えた人天才。", "ref": "想出“绝对领域”的人是天才。", "want": ["绝对领域"], "adult": true}
 {"id": "ja-a3-zettairyouiki-2-zh", "entry": "ja-a3-zettairyouiki", "src_lang": "ja", "tgt_lang": "zh", "src": "彼女の絶対領域から目が離せない。", "ref": "我的眼睛离不开她的绝对领域。", "want": ["绝对领域"], "adult": true}
@@ -37276,8 +37279,8 @@
 {"id": "ja-a3-tantaijoyuu-1-zh", "entry": "ja-a3-tantaijoyuu", "src_lang": "ja", "tgt_lang": "zh", "src": "単体女優ってギャラが全然違う。", "ref": "单体女优的片酬完全不一样。", "want": ["单体女优"], "adult": true}
 {"id": "ja-a3-tantaijoyuu-2-zh", "entry": "ja-a3-tantaijoyuu", "src_lang": "ja", "tgt_lang": "zh", "src": "単体女優になれるのは一握り。", "ref": "能当上单体女优的只是一小撮。", "want": ["单体女优"], "adult": true}
 {"id": "ja-a3-kikakujoyuu-0-zh", "entry": "ja-a3-kikakujoyuu", "src_lang": "ja", "tgt_lang": "zh", "src": "企画女優って名前出ないことも多い。", "ref": "企划女优很多连名字都不出。", "want": ["企划女优"], "adult": true}
-{"id": "ja-a3-kikakujoyuu-1-zh", "entry": "ja-a3-kikakujoyuu", "src_lang": "ja", "tgt_lang": "zh", "src": "企画単体から単体に上がった。", "ref": "从企划单体升到了单体。", "want": ["企划女优"], "adult": true}
-{"id": "ja-a3-kikakujoyuu-2-zh", "entry": "ja-a3-kikakujoyuu", "src_lang": "ja", "tgt_lang": "zh", "src": "企画女優のほうが出演本数は多い。", "ref": "企划女优出演的片数更多。", "want": ["企划女优"], "adult": true}
+{"id": "ja-a3-kikakujoyuu-1-zh", "entry": "ja-a3-kikakujoyuu", "src_lang": "ja", "tgt_lang": "zh", "src": "企画女優のほうが出演本数は多い。", "ref": "企划女优出演的片数更多。", "want": ["企划女优"], "adult": true}
+{"id": "ja-a3-kikakujoyuu-v1-0-zh", "entry": "ja-a3-kikakujoyuu-v1", "src_lang": "ja", "tgt_lang": "zh", "src": "企画単体から単体に上がった。", "ref": "从企划单体升到了单体。", "want": ["企划单体女优", "企划女优"], "adult": true}
 {"id": "ja-a3-kikakumono-0-zh", "entry": "ja-a3-kikakumono", "src_lang": "ja", "tgt_lang": "zh", "src": "企画モノのほうがストーリーあって好き。", "ref": "我更喜欢有剧情的企划片。", "want": ["企划片"], "adult": true}
 {"id": "ja-a3-kikakumono-1-zh", "entry": "ja-a3-kikakumono", "src_lang": "ja", "tgt_lang": "zh", "src": "企画モノってタイトルが面白すぎる。", "ref": "企划片的片名太搞笑了。", "want": ["企划片"], "adult": true}
 {"id": "ja-a3-kikakumono-2-zh", "entry": "ja-a3-kikakumono", "src_lang": "ja", "tgt_lang": "zh", "src": "最近は企画ものばっかり見てる。", "ref": "最近净看企划片。", "want": ["企划片"], "adult": true}

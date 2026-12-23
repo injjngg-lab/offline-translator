@@ -900,29 +900,20 @@
   "src": "en",
   "forms": [
    "catfish",
-   "catfished",
    "catfishing"
   ],
   "cat": "社交情感",
   "tr": {
-   "zh": "照骗"
+   "zh": "网恋骗子"
   },
   "ok": {
    "zh": [
-    "网络骗子",
-    "照片骗人",
-    "网恋骗子"
+    "照骗"
    ]
   },
   "plain": "someone using fake photos online",
   "context": "(profile|pics|photos|online|app|date|dating|tinder|met|real|fake|guy|girl|\\bhim\\b|\\bher\\b|\\bme\\b|\\bgot\\b)",
   "ex": [
-   {
-    "src": "Her pics looked nothing like her, I got catfished.",
-    "ref": {
-     "zh": "她照片和本人完全不一样，我被照骗了。"
-    }
-   },
    {
     "src": "Video call him first, he might be catfishing you.",
     "ref": {
@@ -943,6 +934,35 @@
   ],
   "adult": true,
   "exclude": "\\b(fried|fry|fillets?|cajun|recipe|pond|bait|fishing|rod|reel|lake|river)\\b|\\b(caught|catch|catching|ate|eat|eating|cook\\w*|order\\w*) (a |the |some |this |that )?(huge |big |giant )?catfish\\b|\\bcatfish (for|at) (dinner|lunch|supper)\\b"
+ },
+ {
+  "id": "en-a-catfish-v1",
+  "src": "en",
+  "cat": "社交情感",
+  "plain": "someone using fake photos online",
+  "context": "(profile|pics|photos|online|app|date|dating|tinder|met|real|fake|guy|girl|\\bhim\\b|\\bher\\b|\\bme\\b|\\bgot\\b)",
+  "adult": true,
+  "exclude": "\\b(fried|fry|fillets?|cajun|recipe|pond|bait|fishing|rod|reel|lake|river)\\b|\\b(caught|catch|catching|ate|eat|eating|cook\\w*|order\\w*) (a |the |some |this |that )?(huge |big |giant )?catfish\\b|\\bcatfish (for|at) (dinner|lunch|supper)\\b",
+  "forms": [
+   "catfished"
+  ],
+  "tr": {
+   "zh": "被网恋骗了"
+  },
+  "ok": {
+   "zh": [
+    "照骗"
+   ]
+  },
+  "ex": [
+   {
+    "src": "Her pics looked nothing like her, I got catfished.",
+    "ref": {
+     "zh": "她照片和本人完全不一样，我被照骗了。"
+    }
+   }
+  ],
+  "neg": []
  },
  {
   "id": "en-a-aftercare",
@@ -1324,34 +1344,34 @@
  {
   "id": "en-a-gooning",
   "src": "en",
-  "forms": [
-   "gooning",
-   "goon session",
-   "goon sessions"
-  ],
   "cat": "网络流行语",
+  "plain": "masturbating for hours",
+  "context": "",
+  "adult": true,
+  "forms": [
+   "goon session",
+   "goon sessions",
+   "gooning"
+  ],
   "tr": {
-   "zh": "沉迷撸管"
+   "zh": "长时间边看片边撸"
   },
   "ok": {
    "zh": [
-    "狂撸",
-    "长时间撸管"
+    "沉迷撸管"
    ]
   },
-  "plain": "masturbating for hours",
-  "context": "",
   "ex": [
-   {
-    "src": "He skipped the party to stay home gooning.",
-    "ref": {
-     "zh": "他不去派对，在家沉迷撸管。"
-    }
-   },
    {
     "src": "Bro, a six-hour goon session is not normal.",
     "ref": {
      "zh": "哥们，一撸六个小时不正常。"
+    }
+   },
+   {
+    "src": "He skipped the party to stay home gooning.",
+    "ref": {
+     "zh": "他不去派对，在家沉迷撸管。"
     }
    },
    {
@@ -1361,7 +1381,7 @@
     }
    }
   ],
-  "adult": true
+  "neg": []
  },
  {
   "id": "en-a-coomer",
@@ -1825,25 +1845,25 @@
  {
   "id": "en-a-clap-cheeks",
   "src": "en",
+  "cat": "社交情感",
+  "plain": "have sex, especially from behind",
+  "context": "",
+  "adult": true,
   "forms": [
    "clap cheeks",
    "clap her cheeks",
-   "clapping cheeks",
    "clapped her cheeks",
-   "clap them cheeks"
+   "clap them cheeks",
+   "clapping cheeks"
   ],
-  "cat": "社交情感",
   "tr": {
-   "zh": "啪啪猛干"
+   "zh": "后入猛干"
   },
   "ok": {
    "zh": [
-    "狠狠干",
-    "打桩"
+    "啪啪猛干"
    ]
   },
-  "plain": "have sex, especially from behind",
-  "context": "",
   "ex": [
    {
     "src": "All he talks about is wanting to clap cheeks.",
@@ -1852,19 +1872,19 @@
     }
    },
    {
-    "src": "He came back from Cancun bragging he was clapping cheeks all week.",
-    "ref": {
-     "zh": "他从坎昆回来，吹自己啪了一整个星期。"
-    }
-   },
-   {
     "src": "You're not gonna clap her cheeks if you keep talking about crypto.",
     "ref": {
      "zh": "你再聊加密货币就别想跟她啪啪啪了。"
     }
+   },
+   {
+    "src": "He came back from Cancun bragging he was clapping cheeks all week.",
+    "ref": {
+     "zh": "他从坎昆回来，吹自己啪了一整个星期。"
+    }
    }
   ],
-  "adult": true
+  "neg": []
  },
  {
   "id": "en-a-dick-appointment",

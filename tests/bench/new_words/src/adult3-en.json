@@ -6453,8 +6453,7 @@
   "src": "en",
   "forms": [
    "penis pump",
-   "penis pumps",
-   "dick pump"
+   "penis pumps"
   ],
   "cat": "生活方式",
   "tr": {
@@ -6479,7 +6478,29 @@
     "ref": {
      "zh": "阴茎泵其实也用来治勃起障碍。"
     }
-   },
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a3-penis-pump-v1",
+  "src": "en",
+  "cat": "生活方式",
+  "plain": "a vacuum device or method claimed to enlarge the penis",
+  "context": "",
+  "adult": true,
+  "forms": [
+   "dick pump"
+  ],
+  "tr": {
+   "zh": "屌泵"
+  },
+  "ok": {
+   "zh": [
+    "阴茎泵"
+   ]
+  },
+  "ex": [
    {
     "src": "Found a dick pump in his drawer, should I ask?",
     "ref": {
@@ -6487,7 +6508,7 @@
     }
    }
   ],
-  "adult": true
+  "neg": []
  },
  {
   "id": "en-a3-sex-dice",
@@ -9605,9 +9626,7 @@
   "src": "en",
   "forms": [
    "pet play",
-   "puppy play",
-   "kitten play",
-   "pup play"
+   "kitten play"
   ],
   "cat": "社交情感",
   "tr": {
@@ -9629,12 +9648,6 @@
     }
    },
    {
-    "src": "Puppy play is huge in the gay kink scene.",
-    "ref": {
-     "zh": "扮小狗在男同圈的癖好里很流行。"
-    }
-   },
-   {
     "src": "Kitten play sounds cute until you see the gear.",
     "ref": {
      "zh": "扮小猫听着很可爱，直到你看到装备。"
@@ -9642,6 +9655,35 @@
    }
   ],
   "adult": true
+ },
+ {
+  "id": "en-a3-pet-play-v1",
+  "src": "en",
+  "cat": "社交情感",
+  "plain": "role-play where one partner acts like a pet",
+  "context": "",
+  "adult": true,
+  "forms": [
+   "puppy play",
+   "pup play"
+  ],
+  "tr": {
+   "zh": "小狗play"
+  },
+  "ok": {
+   "zh": [
+    "宠物扮演"
+   ]
+  },
+  "ex": [
+   {
+    "src": "Puppy play is huge in the gay kink scene.",
+    "ref": {
+     "zh": "扮小狗在男同圈的癖好里很流行。"
+    }
+   }
+  ],
+  "neg": []
  },
  {
   "id": "en-a3-humiliation-kink",

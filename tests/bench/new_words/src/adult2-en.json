@@ -685,7 +685,6 @@
   "id": "en-a2-get-lucky",
   "src": "en",
   "forms": [
-   "get lucky",
    "got lucky last night",
    "getting lucky",
    "get lucky tonight",
@@ -705,18 +704,6 @@
   "context": "\\b(last night|tonight|bar|club|laid|bed|hook\\w*|with (her|him|that (girl|guy))|that (girl|guy)|date)\\b",
   "ex": [
    {
-    "src": "Did you get lucky last night or what?",
-    "ref": {
-     "zh": "你昨晚到底约成了没？"
-    }
-   },
-   {
-    "src": "He's dressed up like he's hoping to get lucky tonight.",
-    "ref": {
-     "zh": "他打扮成这样，明显是想今晚有艳遇。"
-    }
-   },
-   {
     "src": "I got lucky with that girl from the bar.",
     "ref": {
      "zh": "我跟酒吧那个女生成了。"
@@ -729,6 +716,41 @@
   ],
   "adult": true,
   "exclude": "\\b(weather|game|lottery|casino|cards?|dice|catch|caught|find|found|win|won|shot|guess|police|cops?|traffic|parking|fish\\w*)\\b"
+ },
+ {
+  "id": "en-a2-get-lucky-v1",
+  "src": "en",
+  "cat": "社交情感",
+  "plain": "manage to have sex with someone",
+  "context": "\\b(last night|tonight|bar|club|laid|bed|hook\\w*|with (her|him|that (girl|guy))|that (girl|guy)|date)\\b",
+  "adult": true,
+  "exclude": "\\b(weather|game|lottery|casino|cards?|dice|catch|caught|find|found|win|won|shot|guess|police|cops?|traffic|parking|fish\\w*)\\b",
+  "forms": [
+   "get lucky"
+  ],
+  "tr": {
+   "zh": "得手了"
+  },
+  "ok": {
+   "zh": [
+    "约成了"
+   ]
+  },
+  "ex": [
+   {
+    "src": "Did you get lucky last night or what?",
+    "ref": {
+     "zh": "你昨晚到底约成了没？"
+    }
+   },
+   {
+    "src": "He's dressed up like he's hoping to get lucky tonight.",
+    "ref": {
+     "zh": "他打扮成这样，明显是想今晚有艳遇。"
+    }
+   }
+  ],
+  "neg": []
  },
  {
   "id": "en-a2-shoot-your-shot",
@@ -2873,33 +2895,34 @@
  {
   "id": "en-a2-sloppy-toppy",
   "src": "en",
-  "forms": [
-   "sloppy toppy",
-   "sloppy top",
-   "sloppy toppies"
-  ],
   "cat": "社交情感",
+  "plain": "messy oral sex (crude)",
+  "context": "",
+  "adult": true,
+  "forms": [
+   "sloppy top",
+   "sloppy toppies",
+   "sloppy toppy"
+  ],
   "tr": {
-   "zh": "湿滑口交"
+   "zh": "口水很多的口交"
   },
   "ok": {
    "zh": [
-    "口活很湿很猛"
+    "湿滑口交"
    ]
   },
-  "plain": "messy oral sex (crude)",
-  "context": "",
   "ex": [
-   {
-    "src": "He won't shut up about the sloppy toppy he got last night.",
-    "ref": {
-     "zh": "他一直在说昨晚那次很湿的口交。"
-    }
-   },
    {
     "src": "Sloppy top is his favorite, apparently.",
     "ref": {
      "zh": "听说他最爱湿滑的口活。"
+    }
+   },
+   {
+    "src": "He won't shut up about the sloppy toppy he got last night.",
+    "ref": {
+     "zh": "他一直在说昨晚那次很湿的口交。"
     }
    },
    {
@@ -2909,7 +2932,7 @@
     }
    }
   ],
-  "adult": true
+  "neg": []
  },
  {
   "id": "en-a2-pillow-princess",
@@ -3085,29 +3108,47 @@
  {
   "id": "en-a2-gyatt",
   "src": "en",
-  "forms": [
-   "gyatt",
-   "gyat",
-   "gyatts",
-   "gyattt"
-  ],
   "cat": "网络流行语",
-  "tr": {
-   "zh": "好翘的屁股"
-  },
-  "ok": {
-   "zh": [
-    "我去好大的屁股",
-    "臀好辣"
-   ]
-  },
   "plain": "exclamation at a big attractive butt",
   "asr": [
    "gyat",
    "gya"
   ],
   "context": "",
+  "adult": true,
+  "forms": [
+   "gyat",
+   "gyatts",
+   "gyattt",
+   "gyatt"
+  ],
+  "tr": {
+   "zh": "好大的屁股"
+  },
+  "ok": {
+   "zh": [
+    "好翘的屁股"
+   ]
+  },
   "ex": [
+   {
+    "src": "She walked by and he just went 'gyatt!'",
+    "ref": {
+     "zh": "她一走过，他就喊了一声'我去好翘！'"
+    }
+   },
+   {
+    "src": "Stop yelling gyatt at the gym.",
+    "ref": {
+     "zh": "别在健身房喊'屁股好翘'了。"
+    }
+   },
+   {
+    "src": "Leg day finally gave me a gyatt.",
+    "ref": {
+     "zh": "练腿终于给我练出翘臀了。"
+    }
+   },
    {
     "src": "She walked by and he just went 'gyatt!'",
     "ref": {
@@ -3127,7 +3168,7 @@
     }
    }
   ],
-  "adult": true
+  "neg": []
  },
  {
   "id": "en-a2-slim-thick",
@@ -3932,13 +3973,12 @@
   "id": "en-a2-seeking-arrangement",
   "src": "en",
   "forms": [
-   "seeking arrangement",
    "seekingarrangement",
    "seeking.com"
   ],
   "cat": "平台品牌",
   "tr": {
-   "zh": "Seeking"
+   "zh": "包养网站Seeking"
   },
   "ok": {
    "zh": [
@@ -3949,15 +3989,37 @@
   "context": "",
   "ex": [
    {
-    "src": "She met her sugar daddy on Seeking Arrangement.",
-    "ref": {
-     "zh": "她是在包养网站Seeking上认识她金主的。"
-    }
-   },
-   {
     "src": "Half the guys on Seeking.com are broke, lol.",
     "ref": {
      "zh": "Seeking上一半男的其实没钱，哈哈。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a2-seeking-arrangement-v1",
+  "src": "en",
+  "cat": "平台品牌",
+  "plain": "sugar dating website",
+  "context": "",
+  "adult": true,
+  "forms": [
+   "seeking arrangement"
+  ],
+  "tr": {
+   "zh": "寻找包养"
+  },
+  "ok": {
+   "zh": [
+    "Seeking"
+   ]
+  },
+  "ex": [
+   {
+    "src": "She met her sugar daddy on Seeking Arrangement.",
+    "ref": {
+     "zh": "她是在包养网站Seeking上认识她金主的。"
     }
    },
    {
@@ -3967,7 +4029,7 @@
     }
    }
   ],
-  "adult": true
+  "neg": []
  },
  {
   "id": "en-a2-pay-pig",
@@ -4934,7 +4996,6 @@
   "id": "en-a2-orgasm-denial",
   "src": "en",
   "forms": [
-   "orgasm denial",
    "denial play",
    "tease and denial"
   ],
@@ -4951,15 +5012,37 @@
   "context": "",
   "ex": [
    {
-    "src": "She's into orgasm denial, it drives him crazy.",
-    "ref": {
-     "zh": "她喜欢控制他不让他高潮，快把他逼疯了。"
-    }
-   },
-   {
     "src": "Tease and denial is basically edging with rules.",
     "ref": {
      "zh": "挑逗加禁止就是带规矩的边缘控制。"
+    }
+   }
+  ],
+  "adult": true
+ },
+ {
+  "id": "en-a2-orgasm-denial-v1",
+  "src": "en",
+  "cat": "社交情感",
+  "plain": "keeping a partner from climaxing as a kink",
+  "context": "",
+  "adult": true,
+  "forms": [
+   "orgasm denial"
+  ],
+  "tr": {
+   "zh": "禁止高潮"
+  },
+  "ok": {
+   "zh": [
+    "高潮控制"
+   ]
+  },
+  "ex": [
+   {
+    "src": "She's into orgasm denial, it drives him crazy.",
+    "ref": {
+     "zh": "她喜欢控制他不让他高潮，快把他逼疯了。"
     }
    },
    {
@@ -4969,7 +5052,7 @@
     }
    }
   ],
-  "adult": true
+  "neg": []
  },
  {
   "id": "en-a2-chastity-cage",

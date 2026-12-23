@@ -2580,8 +2580,7 @@
   "forms": [
    "flex",
    "flexing",
-   "flexed",
-   "weird flex"
+   "flexed"
   ],
   "cat": "网络流行语",
   "tr": {
@@ -2604,12 +2603,6 @@
     }
    },
    {
-    "src": "Weird flex, but okay.",
-    "ref": {
-     "zh": "这有啥好炫的，行吧。"
-    }
-   },
-   {
     "src": "Getting a table at that place is a big flex.",
     "ref": {
      "zh": "能订到那家店的位子很值得炫耀。"
@@ -2621,6 +2614,33 @@
    "I have flex time at work.",
    "Keep flexing your foot slowly."
   ]
+ },
+ {
+  "id": "en-flex-v1",
+  "src": "en",
+  "cat": "网络流行语",
+  "plain": "show off",
+  "context": "flex(ing|ed)? (on|about)\\b|weird flex|\\b(a|the|big|huge|such a|not a) flex\\b|flex(ing|ed)? (his|her|their|my|your) (new |designer |)(money|cash|car|watch|bag|rolex|chain|wealth|clothes|outfit|house|followers)",
+  "forms": [
+   "weird flex"
+  ],
+  "tr": {
+   "zh": "奇怪的炫耀"
+  },
+  "ok": {
+   "zh": [
+    "炫耀"
+   ]
+  },
+  "ex": [
+   {
+    "src": "Weird flex, but okay.",
+    "ref": {
+     "zh": "这有啥好炫的，行吧。"
+    }
+   }
+  ],
+  "neg": []
  },
  {
   "id": "en-yolo",
@@ -5988,7 +6008,9 @@
    "twanbo",
    "twan bo",
    "tuan po",
-   "tuanpo"
+   "tuanpo",
+   "tuan bowl",
+   "tuanbowl"
   ],
   "cat": "直播电商",
   "tr": {
