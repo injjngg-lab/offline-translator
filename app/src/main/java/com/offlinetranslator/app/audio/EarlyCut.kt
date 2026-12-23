@@ -95,3 +95,63 @@ fun afterCut(start: Long, seg: FloatArray, cutUntil: Long): FloatArray? {
     if (skip >= seg.size) return null
     return seg.copyOfRange(skip.toInt(), seg.size)
 }
+
+/**
+ * 一段话连着说太久还没等到停顿时，找个地方先切开（D-027L）。
+ *
+ * 来由：小声录音自动放大（[AutoGain]）后，回响和底噪会把句间停顿填满，说话检测迟迟不认为“说完了”。按用户 12-23 真机条件回放，
+ * 一段中位 18～30 秒、最长 36～66 秒：准确版要等这么久才出，而且超过 28 秒（[SampleHistory] 留的长度）边说边出的草稿也停。
+ * 用户问“拖的多长”后定：一段最长 [CAP_SECONDS] 秒，到了就在最近 [LOOK_SECONDS] 秒里声音最轻的地方切，不切在最后几窗（刚说的字还没完）。
+ * 切出的各段在上层并进同一个气泡、带前文翻（和长段先切一样）。
+ *
+ * 和 tests/speech_e2e/app_chain.py 的 ForceCut 同一套规则（ForceCutTest 用同样的例子核对）。
+ */
+class ForceCut(private val sampleRate: Int, private val window: Int) {
+    companion object {
+        const val CAP_SECONDS = 12f
+        const val LOOK_SECONDS = 4f
+        /** 最后这几窗（约 0.2 秒）不当切点 */
+        const val GUARD_WINDOWS = 6
+        /** 切出来的一段至少这么长（秒），太短不切 */
+        const val MIN_SECONDS = 4f
+    }
+
+    private val rms = FloatArray(256)
+    private var count = 0L
+
+    /** 每收到一整窗录音（已经过自动放大）喂一次 */
+    fun feed(x: FloatArray, n: Int = x.size) {
+        var sum = 0.0
+        for (i in 0 until n) sum += x[i].toDouble() * x[i]
+        rms[(count % rms.size).toInt()] = kotlin.math.sqrt(sum / maxOf(n, 1)).toFloat()
+        count++
+    }
+
+    private fun at(k: Long) = rms[(k % rms.size).toInt()]
+
+    /**
+     * 没切出来的这段话从 [openFrom] 开始、现在录到 [fed]（采样点）：该切了就返回切点（采样点），否则 -1。
+     * [fed] 必须等于喂过的窗数 × 窗长（中途有不满一窗的读数就不切，等说话检测自己切）。
+     */
+    fun cutAt(openFrom: Long, fed: Long): Long {
+        if (fed != count * window || fed - openFrom < (sampleRate * CAP_SECONDS).toLong()) return -1
+        val last = count - 1 - GUARD_WINDOWS
+        val first = maxOf(count - (sampleRate * LOOK_SECONDS).toLong() / window, 1L)
+        var best = -1L
+        var bestV = Float.MAX_VALUE
+        var k = last
+        while (k >= first) {
+            val v = at(k - 1) + at(k) + at(k + 1)
+            if (v < bestV) { bestV = v; best = k }
+            k--
+        }
+        if (best < 0) return -1
+        val end = best * window + window / 2
+        return if (end - openFrom >= (sampleRate * MIN_SECONDS).toLong()) end else -1
+    }
+
+    fun reset() {
+        count = 0
+    }
+}
+

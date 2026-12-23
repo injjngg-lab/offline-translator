@@ -189,7 +189,7 @@
  "安静时用快速模型（VoxNexus），很吵时换抗噪模型（Cohere）": "Fast model (VoxNexus) when quiet, noise-robust model (Cohere) when noisy",
  "一律用 Cohere：外放、嘈杂时更准，慢一些": "Always Cohere: more accurate on speaker or in noise, a bit slower",
  "翻译优先速度（快模型）": "Prefer speed (fast model)",
- "中译英也用小模型，每句快约 0.7 秒；但地名人名可能译错，亲密对话偶尔弄错谁对谁": "Chinese→English also uses the small model, about 0.7 s faster per sentence; place and person names may be wrong, and intimate chats may occasionally mix up who does what to whom",
+ "中译英的亲密对话也用小模型，每句快约 0.7 秒；但偶尔弄错谁对谁": "Intimate Chinese→English chats also use the small model, about 0.7 s faster per sentence, but it may occasionally mix up who does what to whom",
  "每个方向自动用最准的模型（推荐）": "Automatically use the most accurate model for each direction (recommended)",
  "离线翻译：快速小模型（VoxNexus-MT-0.6B 原版，普通句）": "Offline translation: fast small model (VoxNexus-MT-0.6B original, everyday sentences)",
  "VoxNexus-MT-0.6B 原版，普通句用（不会把普通话翻成性话；VoxNexus MT 社区许可 1.0 + Gemma 条款）": "VoxNexus-MT-0.6B original, for everyday sentences (won't turn ordinary speech into sexual wording; VoxNexus MT Community License 1.0 + Gemma terms)",
@@ -950,6 +950,7 @@
  "附带对话页录屏": "Include conversation screen recording",
  "只录本 App 对话页最近约 3 分钟的画面（不录别的软件、通知和系统界面），上传时一起带上，方便查出字和闪烁": "Records only this app's conversation screen for the last ~3 minutes (not other apps, notifications or system screens) and sends it with the upload, to check text animation and flicker",
  "不录屏": "No screen recording",
+ "声音太小，容易漏听、听错：请把手机靠近声音，或把音量调大": "The sound is too quiet, so words may be missed or misheard. Move the phone closer to the sound or turn the volume up.",
  "语音识别：老挝语吵时用（FastConformer 老挝语）": "Speech recognition: Lao for noisy settings (FastConformer Lao)",
  "模型许可见作者页面（LuoYiSULIXAY/fastconformer-streaming-lao），仅记录": "Model license: see the author's page (LuoYiSULIXAY/fastconformer-streaming-lao); recorded only"
 }

@@ -596,7 +596,7 @@ fun SettingsScreen(
                             RowDivider()
                             SwitchRow(
                                 title = tr("翻译优先速度（快模型）"),
-                                subtitle = if (preferFastMt) tr("中译英也用小模型，每句快约 0.7 秒；但地名人名可能译错，亲密对话偶尔弄错谁对谁")
+                                subtitle = if (preferFastMt) tr("中译英的亲密对话也用小模型，每句快约 0.7 秒；但偶尔弄错谁对谁")
                                 else tr("每个方向自动用最准的模型（推荐）"),
                                 icon = Icons.Outlined.Speed,
                                 checked = preferFastMt,

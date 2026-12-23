@@ -189,7 +189,7 @@
  "安静时用快速模型（VoxNexus），很吵时换抗噪模型（Cohere）": "Yên tĩnh dùng mô hình nhanh (VoxNexus), ồn thì đổi sang mô hình chống ồn (Cohere)",
  "一律用 Cohere：外放、嘈杂时更准，慢一些": "Luôn dùng Cohere: chính xác hơn khi mở loa, nơi ồn, chậm hơn một chút",
  "翻译优先速度（快模型）": "Ưu tiên tốc độ (mô hình nhanh)",
- "中译英也用小模型，每句快约 0.7 秒；但地名人名可能译错，亲密对话偶尔弄错谁对谁": "Trung→Anh cũng dùng mô hình nhỏ, nhanh hơn khoảng 0,7 giây mỗi câu; nhưng tên địa danh, tên người có thể dịch sai, và trò chuyện thân mật đôi khi nhầm ai làm gì với ai",
+ "中译英的亲密对话也用小模型，每句快约 0.7 秒；但偶尔弄错谁对谁": "Trò chuyện thân mật Trung→Anh cũng dùng mô hình nhỏ, nhanh hơn khoảng 0,7 giây mỗi câu, nhưng đôi khi nhầm ai làm gì với ai",
  "每个方向自动用最准的模型（推荐）": "Tự dùng mô hình chính xác nhất cho từng chiều dịch (khuyên dùng)",
  "离线翻译：快速小模型（VoxNexus-MT-0.6B 原版，普通句）": "Dịch ngoại tuyến: mô hình nhỏ nhanh (VoxNexus-MT-0.6B bản gốc, câu thường ngày)",
  "VoxNexus-MT-0.6B 原版，普通句用（不会把普通话翻成性话；VoxNexus MT 社区许可 1.0 + Gemma 条款）": "VoxNexus-MT-0.6B bản gốc, dùng cho câu thường ngày (không dịch lời bình thường thành từ ngữ tình dục; Giấy phép cộng đồng VoxNexus MT 1.0 + điều khoản Gemma)",
@@ -950,6 +950,7 @@
  "附带对话页录屏": "Kèm quay màn hình hội thoại",
  "只录本 App 对话页最近约 3 分钟的画面（不录别的软件、通知和系统界面），上传时一起带上，方便查出字和闪烁": "Chỉ quay màn hình hội thoại của ứng dụng này trong khoảng 3 phút gần nhất (không quay ứng dụng khác, thông báo hay giao diện hệ thống), gửi kèm khi tải lên để kiểm tra hiệu ứng chữ và nhấp nháy",
  "不录屏": "Không quay màn hình",
+ "声音太小，容易漏听、听错：请把手机靠近声音，或把音量调大": "Âm thanh quá nhỏ nên dễ bị nghe sót hoặc nghe nhầm. Hãy đưa điện thoại lại gần nguồn âm hoặc tăng âm lượng.",
  "语音识别：老挝语吵时用（FastConformer 老挝语）": "Nhận dạng giọng nói: tiếng Lào khi ồn (FastConformer tiếng Lào)",
  "模型许可见作者页面（LuoYiSULIXAY/fastconformer-streaming-lao），仅记录": "Giấy phép mô hình: xem trang tác giả (LuoYiSULIXAY/fastconformer-streaming-lao), chỉ ghi lại"
 }
