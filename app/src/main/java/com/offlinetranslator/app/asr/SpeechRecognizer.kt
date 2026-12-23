@@ -148,6 +148,7 @@ class SpeechRecognizer(
             }
             val pack = ModelCatalog.asrPackFor(lang, QualityTier.STANDARD)
             if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE) {
+                lastDraftModel = pack.id
                 val r = synchronized(draftLock) { decodeOnce(draftRecognizer(pack, lang), AudioGate.trim(samples)) }
                 if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
                 return fixZh(cleanup(r.text, lang), lang, pack)
@@ -155,6 +156,12 @@ class SpeechRecognizer(
         }
         return recognizeDraftShared(lang, samples)
     }
+
+    /** 最近一次正式识别 / 草稿识别用的模型（诊断记录用） */
+    @Volatile var lastModel: String? = null
+        private set
+    @Volatile var lastDraftModel: String? = null
+        private set
 
     private val draftLock = Any()
     private val NOISY_DRAFT_THREADS = 2
@@ -193,6 +200,7 @@ class SpeechRecognizer(
         // 草稿半秒一次等不起，还占着识别器耽误准确版；RW14）。停顿处的准确版照常按噪声选模型。
         val pack = ModelCatalog.asrPackFor(lang, QualityTier.STANDARD)
         if (!models.isInstalled(pack)) return if (tier() != QualityTier.HIGH) recognize(lang, samples) else ""
+        lastDraftModel = pack.id + "（共用）"
         val r = decode(pack, AudioGate.trim(samples), lang)
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
         return fixZh(cleanup(r.text, lang), lang, pack)
@@ -318,6 +326,7 @@ class SpeechRecognizer(
     /** [lang] 只对 Cohere 有用：同一份模型阿拉伯语、英语各建一个识别器（language 参数不同），不传按阿拉伯语 */
     private fun decode(pack: ModelPack, samples: FloatArray, lang: Lang? = null): OfflineRecognizerResult {
         val rec = recognizerFor(pack, lang)
+        lastModel = pack.id
         com.offlinetranslator.app.diag.LastUsed.step("识别 ${pack.id}${lang?.let { "@" + it.name } ?: ""}")
         // Cohere 类模型 sherpa 每秒最多出 6 个词元，阿拉伯语说得密会被截掉后半句：被截就补底噪重解（CohereCap）
         if (ModelCatalog.asrKind(pack) == AsrKind.COHERE_TRANSCRIBE) {
@@ -536,8 +545,10 @@ class SpeechRecognizer(
         com.offlinetranslator.app.diag.LastUsed.step("加载识别模型 $key", sync = true)
         val is2b = pack.id == ModelCatalog.ASR_EN_COHERE.id
         if (is2b) runCatching { loading2b.writeText(System.currentTimeMillis().toString()) }
+        val t0 = System.nanoTime()
         val rec = OfflineRecognizer(assetManager = null, config = config)
         if (is2b) loading2b.delete()
+        com.offlinetranslator.app.diag.DiagJournal.record("loaded", mapOf("what" to "识别模型 $key", "ms" to (System.nanoTime() - t0) / 1_000_000))
         into[key] = rec
         return rec
     }
