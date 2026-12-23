@@ -946,5 +946,8 @@
  "说话方式": "Cách nói",
  "后台": "Chạy nền",
  "速度": "Tốc độ",
- "为视频、语音消息实时字幕做准备：逐个试抖音、B站、微信语音等能不能录到声音": "Chuẩn bị phụ đề trực tiếp cho video, tin nhắn thoại: thử xem TikTok, Bilibili, tin nhắn thoại WeChat… có ghi âm được không"
+ "为视频、语音消息实时字幕做准备：逐个试抖音、B站、微信语音等能不能录到声音": "Chuẩn bị phụ đề trực tiếp cho video, tin nhắn thoại: thử xem TikTok, Bilibili, tin nhắn thoại WeChat… có ghi âm được không",
+ "附带对话页录屏": "Kèm quay màn hình hội thoại",
+ "只录本 App 对话页最近约 3 分钟的画面（不录别的软件、通知和系统界面），上传时一起带上，方便查出字和闪烁": "Chỉ quay màn hình hội thoại của ứng dụng này trong khoảng 3 phút gần nhất (không quay ứng dụng khác, thông báo hay giao diện hệ thống), gửi kèm khi tải lên để kiểm tra hiệu ứng chữ và nhấp nháy",
+ "不录屏": "Không quay màn hình"
 }

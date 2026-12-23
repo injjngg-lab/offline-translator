@@ -97,6 +97,10 @@ class AudioCapture(private val vadModelPath: String) {
     @Volatile var cancelEcho = false
     /** 回声消除器跟着本对象，换说话方、重新开始收音都接着用（回声路径基本不变，学好了就一直好） */
     private val canceller = EchoCanceller()
+    /** 录音太小声时自动放大（见 [AutoGain]）；跟着本对象，换说话方、重新开始收音接着用 */
+    private val autoGain = AutoGain()
+    /** 现在录音放大了几倍（1 = 没放大），诊断记录用 */
+    val inputGain: Float get() = autoGain.gain
     /** 学好的回声滤波器存在这里，下次开 App 第一句朗读就能用（null 不存） */
     @Volatile var echoStore: java.io.File? = null
     private var echoLoaded = false
@@ -344,6 +348,8 @@ class AudioCapture(private val vadModelPath: String) {
                 var sum = 0.0
                 for (i in 0 until n) sum += floats[i] * floats[i]
                 onLevel(sqrt(sum / n).toFloat())
+                // 太小声的录音先放大（音量条仍按原始音量画）：说话检测、往前补的录音、草稿、交出去识别的段都用放大后的
+                autoGain.push(floats, n)
                 val chunk = if (n == WINDOW) floats else floats.copyOf(n)
                 v.acceptWaveform(chunk)
                 preRoll.feed(floats, n)

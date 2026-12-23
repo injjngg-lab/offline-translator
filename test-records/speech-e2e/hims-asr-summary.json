@@ -1256,53 +1256,6 @@
    "wrong_script": 0,
    "wrong_script_detail": {}
   },
-  "fastconf-lao": {
-   "daily": 49.69,
-   "daily_corpora": [
-    "lao_stt",
-    "yodas3_lo"
-   ],
-   "wer": 22.41,
-   "cer": 22.41,
-   "macro_wer": 23.18,
-   "rtf": 0.0296,
-   "size_mb": 136.7,
-   "load_s": 0.81,
-   "n": 580,
-   "per_corpus": {
-    "fleurs": {
-     "wer": 16.61,
-     "cer": 16.61
-    },
-    "lao_stt": {
-     "wer": 9.52,
-     "cer": 9.52
-    },
-    "lao_thesis": {
-     "wer": 2.8,
-     "cer": 2.8
-    },
-    "lao_thesis_dev": {
-     "wer": 1.44,
-     "cer": 1.44
-    },
-    "shunya_lo": {
-     "wer": 18.85,
-     "cer": 18.85
-    },
-    "yodas3_lo": {
-     "wer": 89.86,
-     "cer": 89.86
-    }
-   },
-   "relaxed_wer": null,
-   "relaxed_per_corpus": null,
-   "empty": 1,
-   "del_rate": 12.58,
-   "ins_rate": 3.63,
-   "wrong_script": 0,
-   "wrong_script_detail": {}
-  },
   "omni300": {
    "daily": 26.44,
    "daily_corpora": [
@@ -1338,6 +1291,53 @@
    "empty": 0,
    "del_rate": 14.41,
    "ins_rate": 1.57,
+   "wrong_script": 0,
+   "wrong_script_detail": {}
+  },
+  "fastconf-lao": {
+   "daily": 52.38,
+   "daily_corpora": [
+    "lao_stt",
+    "yodas3_lo"
+   ],
+   "wer": 24.2,
+   "cer": 24.2,
+   "macro_wer": 25.22,
+   "rtf": 0.018,
+   "size_mb": 136.7,
+   "load_s": 0.56,
+   "n": 120,
+   "per_corpus": {
+    "fleurs": {
+     "wer": 17.81,
+     "cer": 17.81
+    },
+    "lao_stt": {
+     "wer": 11.55,
+     "cer": 11.55
+    },
+    "lao_thesis": {
+     "wer": 2.86,
+     "cer": 2.86
+    },
+    "lao_thesis_dev": {
+     "wer": 1.73,
+     "cer": 1.73
+    },
+    "shunya_lo": {
+     "wer": 24.14,
+     "cer": 24.14
+    },
+    "yodas3_lo": {
+     "wer": 93.22,
+     "cer": 93.22
+    }
+   },
+   "relaxed_wer": null,
+   "relaxed_per_corpus": null,
+   "empty": 1,
+   "del_rate": 14.05,
+   "ins_rate": 3.09,
    "wrong_script": 0,
    "wrong_script_detail": {}
   },
@@ -1550,16 +1550,6 @@
    "noisy_0": 74.65,
    "rtf": 0.1587
   },
-  "fastconf-lao": {
-   "clean": 22.41,
-   "phone": 34.59,
-   "noisy": 50.11,
-   "noisy_20": 33.22,
-   "noisy_10": 40.03,
-   "noisy_5": 52.15,
-   "noisy_0": 76.17,
-   "rtf": 0.0286
-  },
   "omni300": {
    "clean": 23.25,
    "phone": 36.28,
@@ -1569,6 +1559,16 @@
    "noisy_5": 58.02,
    "noisy_0": 73.88,
    "rtf": 0.1247
+  },
+  "fastconf-lao": {
+   "clean": 24.2,
+   "phone": NaN,
+   "noisy": NaN,
+   "noisy_20": NaN,
+   "noisy_10": NaN,
+   "noisy_5": NaN,
+   "noisy_0": NaN,
+   "rtf": 0.018
   },
   "fastconf-lao-ctc": {
    "clean": 26.41,

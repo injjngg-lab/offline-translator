@@ -459,6 +459,53 @@ def loudness_gate(segs, frame=400):
     return [s for s, v in zip(out, levels) if v is None or v >= top - GATE_DROP_DB]
 
 
+class AutoGain:
+    """录音太小声时自动放大再交给说话检测和识别（D-026L，和 App 的 audio/AutoGain.kt 同一套规则，AutoGainTest 用同样的例子核对）。
+    每 512 个采样一窗：最近 8 秒里最响的窗放大到 TARGET，最多 MAX 倍，底噪（最轻的窗）放大后不超过 NOISE_CEIL，不到 1 倍按 1 倍
+    （正常音量一个采样都不改）；这一窗只比底噪响 GATE 倍以内并连着超过 HANG 窗 = 停顿，不放大；往上每窗最多涨 RISE 倍，
+    往下马上降，窗内线性过渡。"""
+    SPAN, MIN_WINDOWS = 250, 31
+    TARGET, MAX, NOISE_CEIL, RISE, GATE, HANG = 0.05, 16.0, 0.0056, 1.06, 1.6, 6
+
+    def __init__(self):
+        self.rms, self.gain, self.quiet = [], 1.0, 0
+
+    def push(self, x):
+        """处理一窗，返回放大后的这一窗（没放大时返回 x 本身）"""
+        x = np.asarray(x, dtype=np.float32)
+        r = float(np.sqrt(np.mean(x.astype(np.float64) ** 2)))
+        self.rms.append(r)
+        if len(self.rms) > self.SPAN:
+            self.rms.pop(0)
+        top, low = max(self.rms), min(self.rms)
+        want = 1.0
+        if len(self.rms) >= self.MIN_WINDOWS and top > 0:
+            want = max(min(self.TARGET / top, self.MAX, self.NOISE_CEIL / max(low, 1e-7)), 1.0)
+            self.quiet = self.quiet + 1 if r < low * self.GATE else 0
+            if self.quiet > self.HANG:
+                want = 1.0
+        prev = self.gain
+        g = min(want, prev * self.RISE) if want >= prev else want
+        self.gain = g
+        if g == 1.0 and prev == 1.0:
+            return x
+        ramp = prev + (g - prev) / len(x) * np.arange(len(x), dtype=np.float64)
+        return np.clip(x * ramp, -1.0, 1.0).astype(np.float32)
+
+
+def auto_gain(x):
+    """整段录音按 App 收音的方式逐窗自动放大（AudioCapture 在说话检测前做）；没有一窗需要放大时返回 x 本身"""
+    ag, out = AutoGain(), None
+    for i in range(0, len(x) - 511, 512):
+        w = x[i:i + 512]
+        y = ag.push(w)
+        if y is not w:
+            if out is None:
+                out = np.array(x, dtype=np.float32)
+            out[i:i + 512] = y
+    return x if out is None else out
+
+
 LONG_TURN_CUT = True          # AudioCapture.LONG_TURN_CUT（D-007H 长段先切）
 LONG_TURN_CUT_SECONDS = 2.0   # AudioCapture.LONG_TURN_CUT_SECONDS（D-008H 3 → 2）
 LONG_TURN_CUT_SECONDS_JA = 3.0  # AudioCapture.LONG_TURN_CUT_SECONDS_JA：日语句中停顿多，仍 3 秒
@@ -507,6 +554,7 @@ def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=Non
         cut_pause = LONG_TURN_PAUSE
     if cut_seconds is None:
         cut_seconds = long_turn_cut_seconds([lang]) if lang else LONG_TURN_CUT_SECONDS
+    x = auto_gain(x)   # D-026L：太小声的录音先放大（正常音量不变）
     vad = _make_vad(vad_model, silence)
     ev = _make_vad(vad_model, cut_pause) if long_cut and silence > cut_pause else None
     segs, prev_end = [], 0

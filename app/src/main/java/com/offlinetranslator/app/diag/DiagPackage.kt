@@ -40,24 +40,28 @@ object DiagPackage {
 
     class Built(val bytes: ByteArray, val name: String, val summary: String)
 
-    fun build(ctx: Context, note: String, withAudio: Boolean): Built {
+    fun build(ctx: Context, note: String, withAudio: Boolean, withScreen: Boolean = false): Built {
         val files = LinkedHashMap<String, ByteArray>()
         val journal = DiagJournal.snapshot()
         val clips = if (withAudio) DiagJournal.audioDir()?.listFiles()?.filter { it.isFile && it.name.endsWith(".wav") }
             ?.sortedBy { it.lastModified() }.orEmpty() else emptyList()
+        // R71 第二批：对话页录屏（只有本 App 对话页画面），文件名里是开始时间（毫秒）
+        val screens = if (withScreen) File(ctx.cacheDir, ScreenRecorder.DIR).listFiles()
+            ?.filter { it.isFile && it.name.endsWith(".mp4") && it.length() > 0 }?.sortedBy { it.name }.orEmpty() else emptyList()
         val info = StringBuilder()
         info.append("打包时间：").append(now()).append('\n')
         if (note.isNotBlank()) info.append("用户留言：").append(note.trim()).append('\n')
         info.append('\n').append(runCatching { CrashLog.deviceInfo(ctx) }.getOrElse { "设备信息读取失败：$it" }).append('\n')
         info.append(runCatching { extraInfo(ctx) }.getOrElse { "其他信息读取失败：$it" })
         LastUsed.previousStep?.let { info.append("\n上次退出前最后的原生步骤：").append(it) }
-        info.append("\n\n句子记录 ").append(journal.size).append(" 条，录音 ").append(clips.size).append(" 段\n")
+        info.append("\n\n句子记录 ").append(journal.size).append(" 条，录音 ").append(clips.size).append(" 段，录屏 ").append(screens.size).append(" 段\n")
         files["info.txt"] = info.toString().toByteArray()
         CrashLog.historyFile(ctx)?.takeIf { it.exists() }?.let { files["crashes.txt"] = it.readBytes() }
         files["settings.json"] = settingsJson(ctx).toByteArray()
         files["journal.jsonl"] = journal.joinToString("\n", postfix = "\n").toByteArray()
         files["logcat.txt"] = logcat().toByteArray()
         for (c in clips) runCatching { files["audio/" + c.name] = c.readBytes() }
+        for (v in screens) runCatching { files["screen/" + v.name] = v.readBytes() }
         // 最近 5 段对话记录原文件（含整段上下文）
         File(ctx.filesDir, "history").listFiles()?.filter { it.isFile && it.name.endsWith(".json") }
             ?.sortedByDescending { it.lastModified() }?.take(5)
@@ -65,7 +69,7 @@ object DiagPackage {
         val zip = zip(files)
         val name = "diag-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date()) + "-" +
             versionTag(ctx) + "-" + randomTag() + ".otdiag"
-        val summary = "句子 ${journal.size} 条，录音 ${clips.size} 段，约 ${(zip.size + 1023) / 1024} KB"
+        val summary = "句子 ${journal.size} 条，录音 ${clips.size} 段，录屏 ${screens.size} 段，约 ${(zip.size + 1023) / 1024} KB"
         return Built(encrypt(zip, publicKey(ctx)), name, summary)
     }
 

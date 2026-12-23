@@ -4,20 +4,21 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
-| 2026-12-23 06:42 | speech-e2e | [cand-mt-lo.json](speech-e2e/cand-mt-lo.json) | 记录 | 1 KB |
-| 2026-12-23 06:42 | speech-e2e | [cand-mt-lo.md](speech-e2e/cand-mt-lo.md) | 记录 | 13 KB |
-| 2026-12-23 06:42 | speech-e2e | [cand-mt-rows-lo.jsonl.gz](speech-e2e/cand-mt-rows-lo.jsonl.gz) | 记录 | 1064 KB |
+| 2026-12-23 07:34 | speech-e2e | [cand-mt-lo.json](speech-e2e/cand-mt-lo.json) | 记录 | 0 KB |
+| 2026-12-23 07:34 | speech-e2e | [cand-mt-lo.md](speech-e2e/cand-mt-lo.md) | 记录 | 6 KB |
+| 2026-12-23 07:34 | speech-e2e | [cand-mt-rows-lo.jsonl.gz](speech-e2e/cand-mt-rows-lo.jsonl.gz) | 记录 | 27 KB |
+| 2026-12-23 07:30 | speech-e2e | [hims-asr-r51275239331-report.md](speech-e2e/hims-asr-r51275239331-report.md) | 报告 | 145 KB |
+| 2026-12-23 07:30 | speech-e2e | [hims-asr-r51275239331-summary.json](speech-e2e/hims-asr-r51275239331-summary.json) | 汇总 | 170 KB |
+| 2026-12-23 07:30 | speech-e2e | hims-asr-detail.jsonl（太大没下载，见 release） | 逐条结果 | 168258 KB |
+| 2026-12-23 07:30 | speech-e2e | [hims-asr-report.md](speech-e2e/hims-asr-report.md) | 报告 | 145 KB |
+| 2026-12-23 07:30 | speech-e2e | [hims-asr-summary.json](speech-e2e/hims-asr-summary.json) | 汇总 | 170 KB |
+| 2026-12-23 07:22 | mt-big | [report-mtbig-d006e-zhen.md](mt-big/report-mtbig-d006e-zhen.md) | 报告 | 0 KB |
+| 2026-12-23 05:32 | live-draft（本机） | [diag-8222a75-analysis.md](live-draft/diag-8222a75-analysis.md) | 记录 | 2 KB |
 | 2026-12-23 05:02 | speech-e2e | [hims-asr-r51243379645-report.md](speech-e2e/hims-asr-r51243379645-report.md) | 报告 | 145 KB |
 | 2026-12-23 05:02 | speech-e2e | [hims-asr-r51243379645-summary.json](speech-e2e/hims-asr-r51243379645-summary.json) | 汇总 | 170 KB |
-| 2026-12-23 05:02 | speech-e2e | hims-asr-detail.jsonl（太大没下载，见 release） | 逐条结果 | 169666 KB |
-| 2026-12-23 05:02 | speech-e2e | [hims-asr-report.md](speech-e2e/hims-asr-report.md) | 报告 | 145 KB |
-| 2026-12-23 05:02 | speech-e2e | [hims-asr-summary.json](speech-e2e/hims-asr-summary.json) | 汇总 | 170 KB |
 | 2026-12-23 04:37 | speech-e2e | [hims-asr-r51206986074-report.md](speech-e2e/hims-asr-r51206986074-report.md) | 报告 | 145 KB |
 | 2026-12-23 04:37 | speech-e2e | [hims-asr-r51206986074-summary.json](speech-e2e/hims-asr-r51206986074-summary.json) | 汇总 | 168 KB |
 | 2026-12-23 04:31 | live-draft（本机） | [live-timeline-run17-7e9db69.txt.gz](live-draft/live-timeline-run17-7e9db69.txt.gz) | 记录 | 48 KB |
-| 2026-12-23 04:06 | speech-e2e | [cand-mt-lo.md@20261223T0406](speech-e2e/cand-mt-lo.md@20261223T0406)（旧版本） | 记录 | 6 KB |
-| 2026-12-23 04:06 | speech-e2e | [cand-mt-lo.json@20261223T0406](speech-e2e/cand-mt-lo.json@20261223T0406)（旧版本） | 记录 | 0 KB |
-| 2026-12-23 04:06 | speech-e2e | [cand-mt-rows-lo.jsonl.gz@20261223T0406](speech-e2e/cand-mt-rows-lo.jsonl.gz@20261223T0406)（旧版本） | 记录 | 367 KB |
 | 2026-12-23 04:04 | speech-e2e | [bench-d016l-vi-2b-report.md](speech-e2e/bench-d016l-vi-2b-report.md) | 报告 | 24 KB |
 | 2026-12-23 04:04 | speech-e2e | [bench-d016l-vi-2b-summary.json](speech-e2e/bench-d016l-vi-2b-summary.json) | 汇总 | 30 KB |
 | 2026-12-23 04:03 | speech-e2e | [cand-mt-rows-th.jsonl.gz](speech-e2e/cand-mt-rows-th.jsonl.gz) | 记录 | 442 KB |
@@ -25,8 +26,6 @@
 | 2026-12-23 04:03 | speech-e2e | [cand-mt-th.md](speech-e2e/cand-mt-th.md) | 记录 | 6 KB |
 | 2026-12-23 03:25 | speech-e2e | [hims-asr-r51209769198-report.md](speech-e2e/hims-asr-r51209769198-report.md) | 报告 | 144 KB |
 | 2026-12-23 03:25 | speech-e2e | [hims-asr-r51209769198-summary.json](speech-e2e/hims-asr-r51209769198-summary.json) | 汇总 | 168 KB |
-| 2026-12-23 03:24 | speech-e2e | [hims-asr-report.md@20261223T0324](speech-e2e/hims-asr-report.md@20261223T0324)（旧版本） | 报告 | 144 KB |
-| 2026-12-23 03:24 | speech-e2e | [hims-asr-summary.json@20261223T0324](speech-e2e/hims-asr-summary.json@20261223T0324)（旧版本） | 汇总 | 168 KB |
 | 2026-12-23 03:23 | live-draft（本机） | [live-timeline-run15-92d9873.txt.gz](live-draft/live-timeline-run15-92d9873.txt.gz) | 记录 | 12 KB |
 | 2026-12-23 03:23 | live-draft（本机） | [live-timeline-run16-b62b841.txt.gz](live-draft/live-timeline-run16-b62b841.txt.gz) | 记录 | 49 KB |
 | 2026-12-23 01:54 | live-draft（本机） | [live-timeline-run13-42a5064.txt.gz](live-draft/live-timeline-run13-42a5064.txt.gz) | 记录 | 45 KB |
