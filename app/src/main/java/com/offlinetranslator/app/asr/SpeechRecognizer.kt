@@ -185,6 +185,7 @@ class SpeechRecognizer(
     private fun draftRecognizer(pack: ModelPack, lang: Lang, threads: Int = 1): OfflineRecognizer {
         if (pack.id !in draftPacks) {
             if (draftPacks.size >= 2) {
+                warmedAt.keys.removeAll { it.startsWith("draft|") }
                 draftCache.values.forEach { it.release() }
                 draftCache.clear()
                 draftPacks.clear()
@@ -351,6 +352,7 @@ class SpeechRecognizer(
     @Synchronized
     fun retainOnly(langs: Collection<Lang>) {
         val keep = ModelCatalog.asrPacksFor(langs, tier()).map { it.id }.toSet()
+        warmedAt.clear()
         cache.keys.filter { it.substringBefore('@') !in keep }.forEach { cache.remove(it)?.release() }
     }
 
@@ -383,17 +385,26 @@ class SpeechRecognizer(
         // D-012L 提速：主模型 + 按信噪比/档位会切到的备用模型都先加载，并各识别半秒静音预热——
         // 模型权重是用到才从存储读进内存的，以前备用模型（老挝文模型、普通话高质量档的 SenseVoice、英语抗噪档）
         // 第一次被切到的那句要多等加载+首次推理（老挝文模型 292 MB）。
+        // 审查 S1：每次按下说话都会调到这里，刚热过的模型不再重跑半秒静音（原来每按一次主模型、备用模型、草稿模型各解码一遍，
+        // 还占着识别锁，这一轮的提前识别/正式识别要排在后面）。过 [WARM_KEEP_NS] 或模型被放掉后再热
         (listOf(effectivePackFor(lang)) + alternatesFor(lang)).distinctBy { it.id }.forEach { p ->
-            runCatching { decode(p, FloatArray(AudioCapture.SAMPLE_RATE / 2), lang) }
+            if (!warmRecently("${p.id}|${lang.code}")) runCatching { decode(p, FloatArray(AudioCapture.SAMPLE_RATE / 2), lang) }
+                .onSuccess { markWarm("${p.id}|${lang.code}") }
         }
         // 草稿那份识别器也先加载预热，第一句边说边出不用等加载
         if (separateDraft) runCatching {
             val pack = ModelCatalog.asrPackFor(lang, QualityTier.STANDARD)
-            if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE) {
+            if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE && !warmRecently("draft|${pack.id}|${lang.code}")) {
                 synchronized(draftLock) { decodeOnce(draftRecognizer(pack, lang), FloatArray(AudioCapture.SAMPLE_RATE / 2)) }
+                markWarm("draft|${pack.id}|${lang.code}")
             }
         }
     }
+
+    private val warmedAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    private val WARM_KEEP_NS = 3 * 60 * 1_000_000_000L
+    private fun warmRecently(key: String): Boolean = warmedAt[key]?.let { System.nanoTime() - it < WARM_KEEP_NS } == true
+    private fun markWarm(key: String) { warmedAt[key] = System.nanoTime() }
 
     /** 这种语言在当前档位可能被切到的备用识别模型（见 [quietPackFor]、[routed]），只列已下载的 */
     private fun alternatesFor(lang: Lang): List<ModelPack> {
@@ -757,6 +768,7 @@ class SpeechRecognizer(
 
     @Synchronized
     fun release() {
+        warmedAt.clear()
         cache.values.forEach { it.release() }
         cache.clear()
         synchronized(draftLock) { draftCache.values.forEach { it.release() }; draftCache.clear(); draftPacks.clear() }

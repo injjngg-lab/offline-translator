@@ -37,7 +37,10 @@ import com.offlinetranslator.app.launch.LaunchAction
 import com.offlinetranslator.app.ui.AppTheme
 import com.offlinetranslator.app.ui.CaptureProbeScreen
 import com.offlinetranslator.app.ui.CrashDialog
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -181,7 +184,10 @@ class MainActivity : ComponentActivity() {
                     }
                     report?.let { CrashDialog(it) { report = null } }
                     // R63：有新版时弹“现在更新”（引导页不弹，别打断第一次使用）
-                    if (screen != Screen.ONBOARDING) com.offlinetranslator.app.ui.UpdateDialog(app.models)
+                    val talking by remember {
+                        app.controller.state.map { it.activeSide != null || it.autoListening || it.holding || it.speaking || it.busy }.distinctUntilChanged()
+                    }.collectAsState(false)
+                    if (screen != Screen.ONBOARDING) com.offlinetranslator.app.ui.UpdateDialog(app.models, busy = talking)
                     val pageInsets = Modifier.fillMaxSize().safeDrawingPadding()
                     // 引导页自己处理返回（回上一页 / 第一页时退出 App）
                     BackHandler(enabled = screen != Screen.CONVERSATION && screen != Screen.ONBOARDING) {
@@ -292,18 +298,14 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** 界面语言（R57）：系统设置里给本应用换语言时不重建页面，这里跟着换 */
-    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
-        super.onConfigurationChanged(newConfig)
-        com.offlinetranslator.app.i18n.UiLocale.onConfigurationChanged(this, (application as TranslatorApp).settings)
-    }
-
     /**
      * 深色模式切换、改字体大小、分屏/小窗、折叠屏开合不再重建页面（清单 configChanges；审查 B2：
      * 重建会停收音、取消文件翻译、丢没保存的设置）。Compose 自己跟着新配置重画，这里只把状态栏图标深浅跟上
      */
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
+        // 界面语言（R57）：系统设置里给本应用换语言时不重建页面，这里跟着换
+        com.offlinetranslator.app.i18n.UiLocale.onConfigurationChanged(this, (application as TranslatorApp).settings)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
