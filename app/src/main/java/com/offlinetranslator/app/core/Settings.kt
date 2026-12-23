@@ -336,10 +336,17 @@ class Settings(context: Context) {
     /**
      * 边说边出时要不要显示还会变的淡色字（R72，用户 12-23：“不要这个老是跳来跳去的灰色的字，改来改去的”“选项里面加个选项”）。
      * 默认不显示：屏幕上只出已经定下来的原文和说完的小半句的译文。
+     * 用户 12-23 再定：原文、译文各一个开关，默认都关（“可以选项里面打开原文的灰字，或者说译文的灰字”）。
+     * 译文这个：没说完的半句也先翻出来用淡色显示。
      */
     var showDraftGray: Boolean
         get() = prefs.getBoolean("showDraftGray", false)
         set(v) = prefs.edit().putBoolean("showDraftGray", v).apply()
+
+    /** 原文这个：每次识别的结果直接显示（末尾几个字会跟着改）；关 = 只出两次识别一致的部分 */
+    var showDraftLiveSource: Boolean
+        get() = prefs.getBoolean("showDraftLiveSource", false)
+        set(v) = prefs.edit().putBoolean("showDraftLiveSource", v).apply()
 
     /**
      * 对话气泡里显示什么（R73，用户 12-23：“只显示译文…或者高亮原文，或者高亮译文”）：
