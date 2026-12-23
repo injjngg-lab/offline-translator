@@ -14,7 +14,7 @@
   - diag/RawAudio.kt：连续原始录音（放大前）16 kHz 单声道 AAC 24 kbps，每次开麦一个文件、满 60 秒换，只留最近约 10 分钟，跟“附带最近录音”开关；诊断包 raw/*.m4a。
   - turn 行加：asrModel、draftAsrModel、asrScope（segment/window）+ windowSec、pieces（每小段字数/模型/毫秒/是否沿用）、mtWaitMs、draftMtFirstMs（开口到译文草稿首次上屏）、bubbleChars/bubbleSegs；旧 gain 改名 gainNow、snr 改名 snrAfterGain（说清楚是什么）。
   - 新行：draft（每次草稿上屏：识别/翻译各多少毫秒、原文译文长度）、settings（换语言/对调/换档）、loaded（识别模型加载耗时）、mic（开关麦）。
-  - logcat 去掉编码器刷屏行、取最后 20000 行；录屏留 20 段（约 10 分钟）；记录上限 3000 → 12000 行。
+  - logcat 去掉编码器刷屏行、取最后 20000 行；录屏留 20 段（约 10 分钟，用户 12-23 原话“检测录屏3分钟太短了，10分钟吧”），码率上限 700→400 kbps：一直大面积变化时 10 分钟最多约 30 MB，平时文字页没变化不截、约几 MB；记录上限 3000 → 12000 行。
   - tests/tools/diag_report.py：切段原因分布、段间空白表（≥1.5 秒，空白里放大前音量/响的秒数/检测/倍数/朗读暂停）、漏听疑点、每 5 秒时间线 + timeline.tsv 每秒明细、连续录音清单、每句话的段信息和翻译小段。
 - 没做的（理由）：这一段自己的识别文字和整窗重识别文字分开——要多识别一次，拖慢准确版，只记 asrScope/windowSec；说话检测概率——sherpa 的 Kotlin 接口不给概率，用每秒判为在说的比例代替；ui/sys 行（帧耗时、原生内存）下一批。
 - 通过条件（门槛来自方案）：DiagCaptureDeviceTest 回放“说话→8 秒空白→说话”，时间线直接看出空白期间每秒放大前音量（< −45 dB）、倍数、检测（< 0.2）；至少两段且有原因、倍数；turn 行带 cuts 和 asrModel；连续录音时长和回放对得上。单元测试：CaptureDiag 段统计、RawAudio 只留 10 分钟、编码器日志过滤。不影响时间线测试和流畅度。
