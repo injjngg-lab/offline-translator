@@ -651,7 +651,7 @@ def english_fix(text):
     return t
 
 
-# ---------------------------------------------------------------- 中文同音纠错（ChineseHomophoneFixer，只对 SenseVoice 的中文结果）
+# ---------------------------------------------------------------- 中文同音纠错（ChineseHomophoneFixer，SenseVoice、Qwen3-ASR 的中文结果）
 _zh = None
 
 
@@ -676,7 +676,7 @@ def zh_fix(text, ctx_hot=False):
 
 
 def post(text, lang, pack, ctx_hot=False):
-    """SpeechRecognizer.recognize 里的后处理：cleanup → 英语规则 / 中文同音纠错（只对 SenseVoice）→ 新词纠错（各语言，D-001W）"""
+    """SpeechRecognizer.recognize 里的后处理：cleanup → 英语规则 / 中文同音纠错（SenseVoice、Qwen3-ASR）→ 新词纠错（各语言，D-001W）"""
     return new_words_fix(_post(text, lang, pack, ctx_hot), lang)
 
 
@@ -701,7 +701,7 @@ def _post(text, lang, pack, ctx_hot=False):
     t = cleanup(text, lang)
     if lang == "en":
         return english_fix(t)
-    if lang == "zh" and pack == M_SENSEVOICE and t:
+    if lang == "zh" and pack in (M_SENSEVOICE, M_QWEN3_ASR) and t:   # D-015L：Qwen3 的中文结果也纠
         return zh_fix(t, ctx_hot)
     return t
 
