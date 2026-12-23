@@ -37,7 +37,21 @@ class OutputSpillTest {
             assertEquals(out, c.getInt("out_hits"), OutputSpill.hits(out, t))
             assertEquals(src, c.getInt("src_hits"), OutputSpill.hits(src, f))
             assertEquals("$src → $out", c.getBoolean("spilled"), OutputSpill.spilled(out, src, f, t))
+            if (c.has("odd")) {
+                val odd = c.getJSONArray("odd")
+                assertEquals(src, (0 until odd.length()).map { odd.getString(it) }, OutputSpill.oddTokens(src, f))
+                assertEquals(src, c.getString("masked"), OutputSpill.mask(src, OutputSpill.oddTokens(src, f)).first)
+            }
         }
+    }
+
+    /** D-007E 真机诊断：识别错词 pornogium 换成占位符翻，译文里原样留下 */
+    @Test
+    fun oddTokenKeptAsIs() {
+        val (m, pairs) = OutputSpill.mask("He's making a solid new pornogium.", listOf("pornogium"))
+        assertEquals("He's making a solid new Z1.", m)
+        assertEquals("他正在做一个很棒的新pornogium。", OutputSpill.unmask("他正在做一个很棒的新Z1。", pairs))
+        assertEquals(null, OutputSpill.unmask("他正在做一个很棒的新作品。", pairs))
     }
 
     /** 用户 12-21 截图原句：普通电话录音被译成 fuck you */
