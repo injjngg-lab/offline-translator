@@ -641,6 +641,17 @@ class OfflineTranslator(
                     }.trim()
                 }
                 ensureActive()
+                // 审查 U10（R60“所有翻译都做译文外溢自检”）：拍照、文档这条非流式的路原来没有——不在成人语境时译文冒出原文没有的
+                // 粗话/性词，换另一个模型再翻一遍，挑外溢少的（和流式那条路同一规则）
+                if (!adult && OutputSpill.spilled(raw, piece, from.code, to.code, TermGlossary.current?.isAdult(piece, from) == true)) {
+                    spillRetries++
+                    val alt = (if (fastOut == null && ex == null) vnxTranslate(piece, from, to, adult) { true } else null) ?: run {
+                        val h2 = if (fastOut != null) pick(piece, from, to, adult, menu = extra?.menu == true, photo = photo) else mainFor(piece, from, adult)
+                        if (h2 == 0L) "" else LlamaBridge.nativeGenerate(h2, promptFor(h2, piece, from, to, adult, history, extra = ex), maxTokens, null).trim()
+                    }
+                    ensureActive()
+                    if (alt.isNotEmpty() && !unusable(alt, piece)) raw = OutputSpill.better(raw, alt, to.code)
+                }
                 val out = if (tidyOut) SpeechSegmenter.polish(raw, piece, from.code, to.code, sole = pieces.size == 1, more = index < pieces.size - 1) else raw
                 if (out.isNotEmpty()) {
                     if (done.isNotEmpty()) done.append(sep)
@@ -1329,7 +1340,9 @@ class OnlineTranslator(private val settings: Settings) : Translator {
                 append("and do not add swear words, pet names, moans or anything else that is not in the original.")
             }
             if (terms.isNotEmpty()) {
-                append("\n\nUse these translations for the following terms (adult/colloquial vocabulary; translate faithfully, do not soften):\n")
+                // 审查 U10：普通句的术语（机场词、新词）不标成成人词汇
+                append(if (adult) "\n\nUse these translations for the following terms (adult/colloquial vocabulary; translate faithfully, do not soften):\n"
+                    else "\n\nUse these translations for the following terms:\n")
                 terms.forEach { (s, t) -> append("- ").append(s).append(" => ").append(t).append('\n') }
             }
             if (history.isNotEmpty()) {

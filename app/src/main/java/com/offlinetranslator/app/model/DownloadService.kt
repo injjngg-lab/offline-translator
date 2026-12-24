@@ -80,7 +80,7 @@ class DownloadService : Service() {
 
         private fun ensureChannel(ctx: Context) {
             val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
-            if (nm.getNotificationChannel(CHANNEL) == null) {
+            run {   // 每次都建：已存在时系统只更新名字和说明，换界面语言后跟着变（R57）
                 nm.createNotificationChannel(
                     NotificationChannel(CHANNEL, tr("模型下载"), NotificationManager.IMPORTANCE_LOW).apply {
                         description = tr("下载离线模型时显示进度")
