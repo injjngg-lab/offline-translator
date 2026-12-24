@@ -50,6 +50,23 @@ data class PhotoExtras(val terms: List<Pair<String, String>>, val menuHint: Bool
 const val MENU_HINT_ZH = "这是餐厅、咖啡馆、酒吧或按摩店价目表上的一项。"
 
 /**
+ * 译文是中文时把数字统一显示成阿拉伯数字（R87，用户 12-24“统一阿拉伯数字好看点”），规则见 [com.offlinetranslator.app.asr.ZhNumbers]。
+ * 边出边显示的译文用 streamSafe：末尾没出完的数字先压着不送，已经显示的字不回头改；整句出完再统一一遍。
+ */
+internal object ZhOut {
+    fun finish(to: Lang, text: String): String = com.offlinetranslator.app.asr.ZhNumbers.out(to, text)
+
+    fun partial(to: Lang, onPartial: (String) -> Unit): (String) -> Unit {
+        if (to != Lang.ZH) return onPartial
+        var last = ""
+        return { cur ->
+            val shown = runCatching { com.offlinetranslator.app.asr.ZhNumbers.streamSafe(cur) }.getOrDefault(cur)
+            if (shown.isNotEmpty() && shown != last) { last = shown; onPartial(shown) }
+        }
+    }
+}
+
+/**
  * 翻译接口。translateStreaming 的 onPartial 收到的是“到目前为止的译文”（不断变长，不是增量），
  * 可直接显示，也可交给 SentenceChunker 切句边译边读；回调可能在任意后台线程上执行。
  */
@@ -610,6 +627,10 @@ class OfflineTranslator(
     /** 同上，[extra] 给拍照翻译菜单页用（onPartial 留在最后，调用处可以照旧写尾随 lambda） */
     suspend fun translate(text: String, from: Lang, to: Lang, history: List<Turn>, extra: PhotoExtras?,
                           onPartial: (String) -> Unit): String =
+        ZhOut.finish(to, translateRaw(text, from, to, history, extra, ZhOut.partial(to, onPartial)))
+
+    private suspend fun translateRaw(text: String, from: Lang, to: Lang, history: List<Turn>, extra: PhotoExtras?,
+                                     onPartial: (String) -> Unit): String =
         withContext(Dispatchers.Default) {
             ensureLoaded()
             val (adult, pieces) = plan(text, from)
@@ -689,6 +710,10 @@ class OfflineTranslator(
      */
     suspend fun translateStreaming(
         text: String, from: Lang, to: Lang, history: List<Turn>, lead: String? = null, seam: String? = null, onPartial: (String) -> Unit,
+    ): String = ZhOut.finish(to, translateStreamingRaw(text, from, to, history, lead, seam, ZhOut.partial(to, onPartial)))
+
+    private suspend fun translateStreamingRaw(
+        text: String, from: Lang, to: Lang, history: List<Turn>, lead: String?, seam: String?, onPartial: (String) -> Unit,
     ): String =
         withContext(Dispatchers.Default) {
             val t0 = System.nanoTime()
@@ -1177,7 +1202,7 @@ class OnlineTranslator(private val settings: Settings) : Translator {
 
     /** 超时会真正取消网络请求，保证按时退回离线翻译 */
     suspend fun translate(text: String, from: Lang, to: Lang, history: List<Turn>): String =
-        withTimeout(settings.onlineTimeoutMs) { request(text, from, to, history) }
+        ZhOut.finish(to, withTimeout(settings.onlineTimeoutMs) { request(text, from, to, history) })
 
     override suspend fun translate(text: String, from: Lang, to: Lang): String = translate(text, from, to, emptyList())
 
@@ -1190,6 +1215,10 @@ class OnlineTranslator(private val settings: Settings) : Translator {
      * 失败或超时抛异常，由调用方按现有逻辑退回离线翻译。onPartial 在网络线程上回调。
      */
     suspend fun translateStreaming(
+        text: String, from: Lang, to: Lang, history: List<Turn>, onPartial: (String) -> Unit,
+    ): String = ZhOut.finish(to, translateStreamingRaw(text, from, to, history, ZhOut.partial(to, onPartial)))
+
+    private suspend fun translateStreamingRaw(
         text: String, from: Lang, to: Lang, history: List<Turn>, onPartial: (String) -> Unit,
     ): String = coroutineScope {
         val first = CompletableDeferred<Unit>()

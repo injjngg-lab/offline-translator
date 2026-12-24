@@ -21,6 +21,8 @@ import numpy as np
 
 SR = 16000
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "bench"))
+import zh_numbers  # noqa: E402  （中文数字统一成阿拉伯数字，和 App 的 asr/ZhNumbers.kt 同一套）
 
 # ---------------------------------------------------------------- 识别模型（ModelCatalog.asrPackFor）
 # 目录名 = k2-fsa/sherpa-onnx releases asr-models 下的压缩包名（去掉 .tar.bz2）
@@ -1031,11 +1033,9 @@ def _post(text, lang, pack, ctx_hot=False):
         return english_fix(t)
     if lang == "zh" and pack in (M_SENSEVOICE, M_QWEN3_ASR) and t:   # D-015L：Qwen3 的中文结果也纠
         t = zh_fix(t, ctx_hot)
-        if pack == M_QWEN3_ASR and os.environ.get("E2E_ZH_NUM") == "1":
-            # D-017L 实验开关（App 还没接，整链路过关后再接 + 写 Kotlin 镜像）：Qwen3 的汉字数字改成阿拉伯数字，和 SenseVoice 写法一致
-            sys.path.insert(0, str(HERE.parent / "bench"))
-            import zh_numbers  # noqa
-            t = zh_numbers.normalize(t)
+    if lang == "zh" and t:
+        # R87（用户 12-24）：中文里的数字统一显示成阿拉伯数字，各模型、两档都做（SpeechRecognizer.fixZh 最后一步，asr/ZhNumbers.kt）
+        t = zh_numbers.normalize(t)
     return t
 
 

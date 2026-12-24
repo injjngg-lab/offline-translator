@@ -9,6 +9,53 @@ package com.offlinetranslator.app.asr
  * “一下子”“十分”“千万”“三千五”“一万二”、约数（二十来个）、一位一位念的号码都不动。
  */
 object ZhNumbers {
+    /**
+     * 不许动的说法（人名地名、成语、新词：五十岚、八千代、明十三陵、双十一、十八禁……），整词原样保留。
+     * 清单 assets/asr/zh_num_keep.txt（tests/bench/gen_zh_num_keep.py 生成），长的在前。没加载时只是不保留，不影响别的。
+     */
+    @Volatile var keep: List<String> = emptyList()
+
+    fun parseKeep(text: String): List<String> =
+        text.lineSequence().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }.distinct()
+            .sortedWith(compareBy<String> { -it.length }.thenBy { it }).toList()
+
+    fun load(context: android.content.Context) {
+        if (keep.isNotEmpty()) return
+        runCatching { keep = parseKeep(context.assets.open("asr/zh_num_keep.txt").bufferedReader().use { it.readText() }) }
+            .onFailure { android.util.Log.w("ZhNumbers", "保留词清单加载失败", it) }
+    }
+
+    /** 译文/识别结果是中文时统一数字写法，其他语言原样（R87） */
+    fun out(lang: com.offlinetranslator.app.core.Lang, text: String): String =
+        if (lang == com.offlinetranslator.app.core.Lang.ZH) runCatching { normalize(text) }.getOrDefault(text) else text
+
+    private const val PUA = 0xE000
+    private val TAIL = Regex("[零〇一二两三四五六七八九十百千万点半]+[\\s\\S]{0,2}$")
+
+    /**
+     * 译文一个字一个字往外出时用：末尾还没出完的数字（数字后面不足 2 个字，量词/“多、来”还没看到）先不显示，
+     * 前面的照常统一写法——已经显示的字不会回头改。整句出完再用 [normalize]。
+     */
+    fun streamSafe(partial: String): String {
+        val m = TAIL.find(partial) ?: return normalize(partial)
+        return normalize(partial.substring(0, m.range.first))
+    }
+
+    fun normalize(text: String): String {
+        if (text.isEmpty() || !HAS_NUM.containsMatchIn(text)) return text
+        var t = text
+        val held = ArrayList<String>()
+        for (w in keep) {
+            if (held.size < 6000 && t.contains(w)) {
+                t = t.replace(w, (PUA + held.size).toChar().toString())
+                held += w
+            }
+        }
+        var out = normalizeRaw(t)
+        for ((i, w) in held.withIndex()) out = out.replace((PUA + i).toChar().toString(), w)
+        return out
+    }
+
     private val D = mapOf('零' to 0, '〇' to 0, '一' to 1, '二' to 2, '两' to 2, '三' to 3, '四' to 4, '五' to 5, '六' to 6, '七' to 7, '八' to 8, '九' to 9)
     private val U = mapOf('十' to 10, '百' to 100, '千' to 1000)
     private const val DIG = "零〇一二两三四五六七八九"
@@ -28,6 +75,9 @@ object ZhNumbers {
         "(?<![${DIG}十百千万亿第幺有])([一二两三四五六七八九]|十[一二]?)(点)" +
             "(半|[一二三四五]?十[一二三四五六七八九]?|[零〇][一二三四五六七八九]|[一二三四五六七八九](?=分))(?![${DIG}十百千万亿])",
     )
+    // 整点：前面有时间词（下午三点、到三点），或后面是“钟/整/左右/前/后/见/出发/开会/开始”或句末才改；“这三点很重要”“第三点”不动
+    private val HOUR_PRE = Regex("(?:(?<=上午|下午|早上|晚上|中午|凌晨|傍晚|今晚|明晚|明早)|(?<=到|从))(十[一二]?|[一二两三四五六七八九])点(?![${DIG}十百千万亿\\d])")
+    private val HOUR_POST = Regex("(?<![${DIG}十百千万亿第幺有这那几\\d])(十[一二]?|[二两三四五六七八九])点(?=钟|整|左右|之前|之后|以前|以后|前|后|见|出发|开会|开始|[，。！？,.!?]|$)")
     private val HOUR_ONLY = Regex("(?<![${DIG}十百千万亿第幺有\\d])([一二两三四五六七八九])(?=点(?:\\d|半))")
 
     /** 万以内的汉字数 → 整数；一位一位念的号码、“三千五”这类省略说法返回 null */
@@ -81,8 +131,7 @@ object ZhNumbers {
 
     private fun clockHour(h: String): String = if (h.length == 1 && h[0] in D) D[h[0]].toString() else sect(h).toString()
 
-    fun normalize(text: String): String {
-        if (text.isEmpty() || !HAS_NUM.containsMatchIn(text)) return text
+    private fun normalizeRaw(text: String): String {
         var out = YEAR.replace(text) { m -> m.groupValues[1].map { D[it] }.joinToString("") }
         // 钟点先做（“十点十分”“十一点二十”里的“十分”“二十”要跟着钟点一起改）
         out = CLOCK.replace(out) { m ->
@@ -93,6 +142,8 @@ object ZhNumbers {
             val v = if (mm.length == 1 && mm[0] in D) D[mm[0]] else sect(if (zero) mm.substring(1) else mm)
             if (v == null || v >= 60) m.value else "${clockHour(h)}点${if (zero) "0" else ""}$v"
         }
+        out = HOUR_PRE.replace(out) { m -> clockHour(m.groupValues[1]) + "点" }
+        out = HOUR_POST.replace(out) { m -> clockHour(m.groupValues[1]) + "点" }
         val base = out
         out = COMPOUND.replace(base) { m ->
             val s = m.groupValues[1]
