@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""五语识别选型的并排表（D-001K）：吃 hims_asr.py bench 的逐条结果，分“日常 / 口音 / 朗读”三栏 × 条件，
+"""五语识别选型的并排表（D-001Y）：吃 hims_asr.py bench 的逐条结果，分“日常 / 口音 / 朗读”三栏 × 条件，
 只算所有候选都有的句子；差值给 95% 区间（按句成对重抽样 1000 次）。越南语按词，日/韩/泰/老挝按字（韩语不计空格）。
 用法：python3 tests/speech_e2e/asia5_report.py --lang vi --base vi30 结果*.jsonl [--corpora]
 口音 = 语料名 acc_ 开头；daily 的划分同 hims_asr.is_daily。"""

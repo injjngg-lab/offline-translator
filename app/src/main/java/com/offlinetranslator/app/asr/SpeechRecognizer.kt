@@ -109,7 +109,7 @@ class SpeechRecognizer(
      * （例如刚切换到高质量档、大模型还没下完）。
      */
     private fun effectivePackFor(lang: Lang): ModelPack {
-        val pack = packFor(lang).let { orBeforeTiny(it, lang, tier()) }
+        val pack = usablePack(lang, tier())
         // D-016L：大号 Cohere 还没下完时先用已下好的 Nano（韩语 / 英语高质量档），比退回 SenseVoice 准
         if (pack.id == ModelCatalog.ASR_EN_COHERE.id && !models.isInstalled(pack) &&
             (lang == Lang.KO || lang == Lang.EN) && models.isInstalled(ModelCatalog.ASR_KO_COHERE_NANO)
@@ -120,14 +120,11 @@ class SpeechRecognizer(
         return pack
     }
 
-    /** D-001Y：TinyASR 还没下载、原来的模型还在时接着用原来的（更新 App 后没来得及下新模型的人不受影响） */
-    private fun orBeforeTiny(pack: ModelPack, lang: Lang, tier: QualityTier): ModelPack {
-        if (ModelCatalog.asrKind(pack) != AsrKind.TINY || models.isInstalled(pack)) return pack
-        return ModelCatalog.beforeTiny(lang, tier)?.takeIf { models.isInstalled(it) } ?: pack
-    }
+    /** D-001Y：TinyASR 没下载或用不了时接着用原来的模型，见 [ModelCatalog.usableAsrPackFor] */
+    private fun usablePack(lang: Lang, tier: QualityTier): ModelPack = ModelCatalog.usableAsrPackFor(lang, tier, models::isInstalled)
 
     /**
-     * 只在老挝语还用原来的模型时（TinyASR 没下载或用不了）：这段录音安静（AudioSnr 估出 ≥ QUIET_SNR_DB）且已下载老挝文新模型时用它，否则 null（照常用泰语 Zipformer）。
+     * 只在老挝语还用原来的模型时（TinyASR 没下载或用不了）：这段录音安静（AudioSnr 估出 ≥ QUIET_SNR_DB）且已下载老挝文新模型时用它，否则 null（照常用老挝 FastConformer，没有就泰语 Zipformer）。
      * 和 tests/speech_e2e/app_chain.quiet_pack 一致。
      */
     private fun quietPackFor(lang: Lang, samples: FloatArray): ModelPack? {
@@ -172,7 +169,7 @@ class SpeechRecognizer(
                 val r = synchronized(draftLock) { decodeOnce(draftRecognizer(nano, lang, NOISY_DRAFT_THREADS), AudioGate.trim(samples)) }
                 return cleanup(r.text, lang)
             }
-            val pack = orBeforeTiny(ModelCatalog.asrPackFor(lang, QualityTier.STANDARD), lang, QualityTier.STANDARD)
+            val pack = usablePack(lang, QualityTier.STANDARD)
             if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE) {
                 lastDraftModel = pack.id
                 val r = synchronized(draftLock) { decodeOnce(draftRecognizer(pack, lang), AudioGate.trim(samples)) }
@@ -225,7 +222,7 @@ class SpeechRecognizer(
     private fun recognizeDraftShared(lang: Lang, samples: FloatArray): String {
         // 草稿一律用这种语言最快的那个模型，不按噪声换成抗噪的大模型（英语吵时的大模型识别一次要一两秒，
         // 草稿半秒一次等不起，还占着识别器耽误准确版；RW14）。停顿处的准确版照常按噪声选模型。
-        val pack = orBeforeTiny(ModelCatalog.asrPackFor(lang, QualityTier.STANDARD), lang, QualityTier.STANDARD)
+        val pack = usablePack(lang, QualityTier.STANDARD)
         if (!models.isInstalled(pack)) return if (tier() != QualityTier.HIGH) recognize(lang, samples) else ""
         lastDraftModel = pack.id + "（共用）"
         val r = decode(pack, AudioGate.trim(samples), lang)
@@ -340,7 +337,7 @@ class SpeechRecognizer(
         // 有越南语/泰语时 SenseVoice 的判断不可靠，仍交给对应模型识别
         if (isNoSpeechTag(r.lang) && isSenseVoice(a) && isSenseVoice(b)) return picked to ""
         if (!isSenseVoice(picked)) return picked to recognizeGated(picked, samples, x)
-        val pack = orBeforeTiny(packFor(picked), picked, tier()).let { if (models.isInstalled(it)) routed(picked, samples, it) else it }
+        val pack = usablePack(picked, tier()).let { if (models.isInstalled(it)) routed(picked, samples, it) else it }
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id || !models.isInstalled(pack)) {
             AsrStatus.set(
                 picked.label, ModelCatalog.ASR_SENSEVOICE.title,
@@ -423,7 +420,7 @@ class SpeechRecognizer(
         }
         // 草稿那份识别器也先加载预热，第一句边说边出不用等加载
         if (separateDraft) runCatching {
-            val pack = orBeforeTiny(ModelCatalog.asrPackFor(lang, QualityTier.STANDARD), lang, QualityTier.STANDARD)
+            val pack = usablePack(lang, QualityTier.STANDARD)
             if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE && !warmRecently("draft|${pack.id}|${lang.code}")) {
                 synchronized(draftLock) { decodeOnce(draftRecognizer(pack, lang), FloatArray(AudioCapture.SAMPLE_RATE / 2)) }
                 markWarm("draft|${pack.id}|${lang.code}")

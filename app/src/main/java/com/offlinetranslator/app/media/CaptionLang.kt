@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.widget.Toast
 import com.offlinetranslator.app.TranslatorApp
 import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.core.QualityTier
 import com.offlinetranslator.app.i18n.tr
 import com.offlinetranslator.app.model.ModelCatalog
 
@@ -62,7 +63,9 @@ object CaptionLang {
     fun tagLabel(ctx: Context): String = tr("{0} → {1}", shortLabel(ctx), target(ctx).label)
 
     /** 这种语言的识别模型下载了没有（指定了没下载的语言，字幕会听不出来） */
-    fun canHear(ctx: Context, lang: Lang): Boolean = app(ctx).controller.models.isInstalled(ModelCatalog.asrPackFor(lang))
+    fun canHear(ctx: Context, lang: Lang): Boolean = app(ctx).controller.models.let { m ->
+        m.isInstalled(ModelCatalog.usableAsrPackFor(lang, QualityTier.STANDARD, m::isInstalled))   // 老模型还在也算能听（D-001Y）
+    }
 
     /** 选了没下载模型的语言：提示，不生效；返回是否生效 */
     fun choose(ctx: Context, lang: Lang?): Boolean {

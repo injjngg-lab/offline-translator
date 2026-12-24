@@ -1,6 +1,6 @@
 name: TinyASR 在 arm64 上的速度
 
-# D-001K：越/泰/老挝/日/韩识别选型。同一批真人录音，TinyASR 和 App 现用模型在 arm64 机器上比每段耗时；另试编 arm64 安卓库。
+# D-001Y：越/泰/老挝/日/韩识别选型。同一批真人录音，TinyASR 和 App 现用模型在 arm64 机器上比每段耗时；另试编 arm64 安卓库。
 on:
   push:
     branches: [ claude/project-thread-1t385t ]

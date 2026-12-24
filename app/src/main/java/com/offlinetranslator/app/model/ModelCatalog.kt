@@ -367,6 +367,19 @@ object ModelCatalog {
     }
 
     /**
+     * 这种语言现在真能用的主模型：TinyASR 没下载就用原来的（[beforeTiny]）；老挝语退回时，下载过老挝 FastConformer 就用它，
+     * 不用出泰文的泰语 Zipformer（草稿、文件翻译都从这里选，不会先蹦一串泰文）。都没下载时返回该下载的那个。
+     */
+    fun usableAsrPackFor(lang: Lang, tier: QualityTier, installed: (ModelPack) -> Boolean): ModelPack {
+        val now = asrPackFor(lang, tier)
+        if (now.id == ASR_KO_TINY.id || now.id == ASR_LO_TINY.id) {
+            if (installed(now)) return now
+        } else if (lang != Lang.LO) return now
+        if (lang == Lang.LO && installed(ASR_LO_FC)) return ASR_LO_FC
+        return beforeTiny(lang, tier)?.takeIf(installed) ?: now
+    }
+
+    /**
      * 估出信噪比不低于这个值（dB）才算安静，换用 [quietAsrPackFor] 的模型。
      * D-012L 30 → 22：贴着手机小声说的录音信噪比只有 22–30 dB，以前走了泰语 Zipformer（从录音进成人 74→10%）。
      * 每段两模型对照（d012l-lo-close）老挝文模型每种条件都更准，但外放/嘈杂时关键词近音错（ລົດ→ຫຼຸດ）让关键信息掉，
@@ -494,7 +507,7 @@ object ModelCatalog {
 
     /** 主模型是 [primary] 时，这种语言安静时改用的识别模型；没有就 null（老挝语用 TinyASR 时不用切换） */
     fun quietAsrPackFor(lang: Lang, primary: ModelPack = asrPackFor(lang, QualityTier.STANDARD)): ModelPack? =
-        if (lang == Lang.LO && primary.id == ASR_LO.id) ASR_LO_QUIET else null
+        if (lang == Lang.LO && primary.id != ASR_LO_TINY.id) ASR_LO_QUIET else null
 
     /**
      * 自动模式的语种判断（只在语言对里有老挝/印地/马来语时用）：Whisper base 的语种识别。

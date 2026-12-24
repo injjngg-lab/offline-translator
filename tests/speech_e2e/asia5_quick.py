@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""越/泰/日/韩/老挝识别选型用的固定快测集（D-001K）：日常说话 + 带口音的真人录音（口音单列，方言不算）。
+"""越/泰/日/韩/老挝识别选型用的固定快测集（D-001Y）：日常说话 + 带口音的真人录音（口音单列，方言不算）。
 
 从已有的 real-{lang}、conv-{lang}（release speech-e2e）里按语料固定抽样，再加两种新来源的口音录音，写成
 hims_asr.py bench --data 能吃的目录 <out>/real/<lang>/{manifest.jsonl,wav/}。口音语料名一律以 acc_ 开头，打分时单独一栏。

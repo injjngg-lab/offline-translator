@@ -4,6 +4,7 @@ import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.core.QualityTier
 import com.offlinetranslator.app.core.Settings
 import com.offlinetranslator.app.model.ModelCatalog
+import com.offlinetranslator.app.model.ModelPack
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -443,7 +444,19 @@ class ModelCatalogTest {
             val old = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.LO), "u", h).map { it.id }
             assertTrue(old.containsAll(listOf(ModelCatalog.ASR_TH_ZIP.id, "asr-lo-omni300", "asr-lo-fastconf")))
         } finally { ModelCatalog.tinyBroken = false }
-        // 更新 App 后 TinyASR 还没下载：主模型仍是原来的那个时，安静时照样换
+        // 更新 App 后 TinyASR 还没下载、或用不了：有老挝 FastConformer 就用它，不退到出泰文的泰语 Zipformer；安静时照样换
+        fun usable(vararg have: ModelPack) = ModelCatalog.usableAsrPackFor(Lang.LO, s) { p -> have.any { it.id == p.id } }
+        assertEquals(ModelCatalog.ASR_LO_TINY, usable(ModelCatalog.ASR_LO_TINY, ModelCatalog.ASR_LO_FC, ModelCatalog.ASR_LO))
+        assertEquals(ModelCatalog.ASR_LO_FC, usable(ModelCatalog.ASR_LO_FC, ModelCatalog.ASR_LO))
+        assertEquals(ModelCatalog.ASR_LO, usable(ModelCatalog.ASR_LO))
+        assertEquals("都没有时返回该下载的", ModelCatalog.ASR_LO_TINY, usable())
+        try {
+            ModelCatalog.tinyBroken = true
+            assertEquals(ModelCatalog.ASR_LO_FC, usable(ModelCatalog.ASR_LO_TINY, ModelCatalog.ASR_LO_FC, ModelCatalog.ASR_LO))
+        } finally { ModelCatalog.tinyBroken = false }
+        assertEquals(ModelCatalog.ASR_LO_QUIET, ModelCatalog.quietAsrPackFor(Lang.LO, ModelCatalog.ASR_LO_FC))
+        assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.usableAsrPackFor(Lang.KO, s) { it.id == ModelCatalog.ASR_SENSEVOICE.id })
+        assertEquals(ModelCatalog.ASR_JA_HAAS15, ModelCatalog.usableAsrPackFor(Lang.JA, s) { false })
         assertEquals(ModelCatalog.ASR_LO_QUIET, ModelCatalog.quietAsrPackFor(Lang.LO, ModelCatalog.ASR_LO))
         Lang.entries.filter { it != Lang.LO }.forEach { assertEquals(null, ModelCatalog.quietAsrPackFor(it)) }
         assertEquals(ModelCatalog.AsrKind.OMNILINGUAL_CTC, ModelCatalog.asrKind(ModelCatalog.ASR_LO_QUIET))

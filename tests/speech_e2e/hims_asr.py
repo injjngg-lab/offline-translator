@@ -225,7 +225,7 @@ for _s, _n in (("small", "35M"), ("medium", "73M"), ("large", "150M")):
          inc=[rf"^encoder{_q}\.onnx$", r"^decoder\.onnx$", rf"^joiner{_q}\.onnx$", r"^data/tokens\.txt$"])
 cand("xm-zip-xlarge", ["zh"], "zip_ctc", "hf:pkufool/zipformer-xlarge", {"zh": "zh"}, "小米 Zipformer xlarge（300M，CTC）int8",
      inc=[r"^ctc\.int8\.onnx$", r"^data/tokens\.txt$"])
-# D-001K（12-25，用户“每种语言……也都要用带口音的真人录音测，方言不算”）：越/泰/老挝/日/韩重新选型，录音用 asia5_quick.py 的固定子集
+# D-001Y（12-25，用户“每种语言……也都要用带口音的真人录音测，方言不算”）：越/泰/老挝/日/韩重新选型，录音用 asia5_quick.py 的固定子集
 _T5 = [r"int8\.onnx$", r"tokens\.txt$"]
 cand("vi30", ["vi"], "app", "k2:" + ac.M_ZIP_VI, {"vi": "vi"}, "App 现用越南语：Zipformer 30M int8（束宽 4，同 App）", ctrl=True, dir=ac.M_ZIP_VI)
 cand("gip15-vi", ["vi"], "zip_tdt", "hf:g-group-ai-lab/gipformer1.5-68M-rnnt", {"vi": "vi"},
