@@ -509,7 +509,7 @@
   {
    "lang": "zh",
    "text": "哎呀",
-   "out": false
+   "out": true
   },
   {
    "lang": "zh",
@@ -714,6 +714,156 @@
   {
    "lang": "lo",
    "text": "ເຈົ້າ",
+   "out": false
+  },
+  {
+   "lang": "zh",
+   "text": ".",
+   "out": true
+  },
+  {
+   "lang": "zh",
+   "text": ". | .",
+   "out": true
+  },
+  {
+   "lang": "zh",
+   "text": "うあ。",
+   "out": true
+  },
+  {
+   "lang": "zh",
+   "text": "Oh. 唉。",
+   "out": true
+  },
+  {
+   "lang": "zh",
+   "text": "The.",
+   "out": true
+  },
+  {
+   "lang": "zh",
+   "text": "H.",
+   "out": true
+  },
+  {
+   "lang": "zh",
+   "text": "哎呀。",
+   "out": true
+  },
+  {
+   "lang": "en",
+   "text": "。",
+   "out": true
+  },
+  {
+   "lang": "ja",
+   "text": "すぅ、すぅ",
+   "out": true
+  },
+  {
+   "lang": "ja",
+   "text": "うわああああ！",
+   "out": true
+  },
+  {
+   "lang": "ja",
+   "text": "ゴホッ、ゴホッ",
+   "out": true
+  },
+  {
+   "lang": "ja",
+   "text": "すんすん",
+   "out": true
+  },
+  {
+   "lang": "ja",
+   "text": "台詞なし",
+   "out": true
+  },
+  {
+   "lang": "ja",
+   "text": "zzz",
+   "out": true
+  },
+  {
+   "lang": "ja",
+   "text": "キャッ!",
+   "out": false
+  },
+  {
+   "lang": "zh",
+   "text": "うん、いいよ",
+   "out": false
+  },
+  {
+   "lang": "zh",
+   "text": "ハウス",
+   "out": false
+  },
+  {
+   "lang": "zh",
+   "text": "ゴムは？",
+   "out": false
+  },
+  {
+   "lang": "zh",
+   "text": "네가 왔네",
+   "out": false
+  },
+  {
+   "lang": "zh",
+   "text": "OK",
+   "out": false
+  },
+  {
+   "lang": "zh",
+   "text": "唉，算了吧",
+   "out": false
+  },
+  {
+   "lang": "zh",
+   "text": "好呀",
+   "out": false
+  },
+  {
+   "lang": "ja",
+   "text": "すぐ",
+   "out": false
+  },
+  {
+   "lang": "ja",
+   "text": "ここ",
+   "out": false
+  },
+  {
+   "lang": "ja",
+   "text": "おっけー",
+   "out": false
+  },
+  {
+   "lang": "ja",
+   "text": "すきすきすき",
+   "out": false
+  },
+  {
+   "lang": "ja",
+   "text": "う、うん",
+   "out": false
+  },
+  {
+   "lang": "ja",
+   "text": "はあ",
+   "out": false
+  },
+  {
+   "lang": "en",
+   "text": "Mm-hmm.",
+   "out": false
+  },
+  {
+   "lang": "en",
+   "text": "Yeah.",
    "out": false
   }
  ],

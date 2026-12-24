@@ -150,6 +150,8 @@ fun SettingsScreen(
     var fastShort by remember { mutableStateOf(s.fastShortInHigh) }
     var enAsr by remember { mutableStateOf(s.enAsrMode) }
     var enAsrMenu by remember { mutableStateOf(false) }
+    var enNoisyFast by remember { mutableStateOf(s.enNoisyFast) }
+    var enNoisyMenu by remember { mutableStateOf(false) }
     var uiLangMenu by remember { mutableStateOf(false) }
     var useContext by remember { mutableStateOf(s.translateWithContext) }
     var preferFastMt by remember { mutableStateOf(s.preferFastMt) }
@@ -224,6 +226,7 @@ fun SettingsScreen(
         s.manualStop = manualStop
         s.fastShortInHigh = fastShort
         s.enAsrMode = enAsr
+        s.enNoisyFast = enNoisyFast
         s.translateWithContext = useContext
         s.preferFastMt = preferFastMt
         s.showTiming = showTiming
@@ -540,7 +543,7 @@ fun SettingsScreen(
                                 enabled = speak,
                             )
                         }
-                        // 耳机同传（R82）：旁听时戴耳机，对方一边说、耳机里一边念
+                        // 耳机同传（R89）：旁听时戴耳机，对方一边说、耳机里一边念
                         SettingsGroup(tr("耳机同传（旁听时）")) {
                             SwitchRow(
                                 title = tr("耳机同传"),
@@ -619,6 +622,15 @@ fun SettingsScreen(
                                 onClick = { enAsrMenu = true },
                             ) {
                                 Text(enAsrLabel(enAsr), color = AppColors.Primary, fontSize = AppType.body)
+                            }
+                            RowDivider()
+                            SettingRow(
+                                title = tr("吵的时候英语识别"),
+                                subtitle = enNoisySubtitle(enNoisyFast),
+                                icon = Icons.Outlined.Speed,
+                                onClick = { enNoisyMenu = true },
+                            ) {
+                                Text(enNoisyLabel(enNoisyFast), color = AppColors.Primary, fontSize = AppType.body)
                             }
                             RowDivider()
                             SwitchRow(
@@ -1188,6 +1200,35 @@ fun SettingsScreen(
         )
     }
 
+    if (enNoisyMenu) {
+        AlertDialog(
+            onDismissRequest = { enNoisyMenu = false },
+            containerColor = AppColors.Surface,
+            titleContentColor = AppColors.Text,
+            textContentColor = AppColors.Text,
+            title = { Text(tr("吵的时候英语识别")) },
+            text = {
+                Column {
+                    listOf(false, true).forEach { v ->
+                        val sel = v == enNoisyFast
+                        Row(
+                            Modifier.fillMaxWidth().clickable { enNoisyFast = v; enNoisyMenu = false }
+                                .heightIn(min = 56.dp).padding(horizontal = 8.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(enNoisyLabel(v), color = if (sel) AppColors.Primary else AppColors.Text)
+                                Text(enNoisySubtitle(v), fontSize = AppType.caption, color = AppColors.TextDim)
+                            }
+                            if (sel) Icon(Icons.Outlined.Check, tr("已选择"), tint = AppColors.Primary)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { enNoisyMenu = false }) { Text(tr("关闭")) } },
+        )
+    }
+
     if (showLicenses) LicensesDialog { showLicenses = false }
 }
 
@@ -1226,6 +1267,11 @@ private fun NavRow(title: String, subtitle: String, icon: androidx.compose.ui.gr
         }
     }
 }
+
+private fun enNoisyLabel(fast: Boolean) = if (fast) tr("更快") else tr("更准")
+
+private fun enNoisySubtitle(fast: Boolean) =
+    if (fast) tr("用小号模型，出字快一些，吵的时候错得多一点") else tr("用大号模型，吵的时候听得更准，稍慢一些")
 
 private fun enAsrLabel(m: ModelCatalog.EnAsrMode) = when (m) {
     ModelCatalog.EnAsrMode.AUTO -> tr("自动")

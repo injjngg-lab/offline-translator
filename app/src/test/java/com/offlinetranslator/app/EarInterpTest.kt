@@ -9,7 +9,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** 耳机同传（R82，D-001J）：只念定下来的、不跳过、改写后接着念、落后时加速 */
+/** 耳机同传（R89，D-001J）：只念定下来的、不跳过、改写后接着念、落后时加速 */
 class EarInterpTest {
     private fun squash(s: String) = s.filterNot { it.isWhitespace() }
 

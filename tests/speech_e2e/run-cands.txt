@@ -121,10 +121,20 @@
 # budget=150
 
 # 12-23（已触发）：老挝 FastConformer 打包（asr-fastconf-lao.tar.bz2），给整链路 asr_override 用
-langs=lo
-cands=fastconf-lao
-conds=clean
+# langs=lo
+# cands=fastconf-lao
+# conds=clean
+# concat=0
+# limit=20
+# budget=60
+# pack=fastconf-lao
+
+# D-010E（12-24，英语线）：Cohere 补长重解（CohereCap）在英语里多常见、多费时；同一批录音大号 vs Nano（用户 12-23 要的“比较后再定”）。
+# cohere2-en / cohere2nano-en 不补长（相当于只截不补），-cap 是 App 现在的样子（记重解次数 redo、多花时间 redo_s）
+langs=en
+cands=cohere2-en,cohere2-en-cap,cohere2nano-en,cohere2nano-en-cap
+conds=clean,phone,noisy
 concat=0
-limit=20
-budget=60
-pack=fastconf-lao
+limit=100
+budget=150
+par=4

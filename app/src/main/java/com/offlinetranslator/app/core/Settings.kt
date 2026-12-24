@@ -267,6 +267,11 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("manualStop", false)
         set(v) = prefs.edit().putBoolean("manualStop", v).apply()
 
+    /** D-010E（用户 12-24）：标准档英语吵的时候用哪个抗噪模型。false＝更准（大号 Cohere，默认），true＝更快（Cohere Nano）。安静时不受影响 */
+    var enNoisyFast: Boolean
+        get() = prefs.getBoolean("enNoisyFast", false)
+        set(v) = prefs.edit().putBoolean("enNoisyFast", v).apply()
+
     /** 英语识别（标准档）：自动 / 一律 VoxNexus / 一律 SenseVoice，见 [ModelCatalog.EnAsrMode]。默认自动 */
     var enAsrMode: ModelCatalog.EnAsrMode
         get() = prefs.getString("enAsrMode", null)?.let { runCatching { ModelCatalog.EnAsrMode.valueOf(it) }.getOrNull() }
@@ -324,7 +329,7 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putBoolean("listenSpeak", v).apply()
 
     /**
-     * 耳机同传（R82，D-001J，用户 12-24：“戴着耳机对方一边说，耳朵里一边听译好的中文”）：旁听时戴着耳机就边听边念、不停收音、
+     * 耳机同传（R89，D-001J，用户 12-24：“戴着耳机对方一边说，耳朵里一边听译好的中文”）：旁听时戴着耳机就边听边念、不停收音、
      * 每句都念（落后时自动加快）。默认开，只在检测到耳机时生效；没戴耳机照旧（按“朗读开/不朗读”）。
      */
     var earInterp: Boolean

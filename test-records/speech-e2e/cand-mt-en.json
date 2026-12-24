@@ -1,22 +1,73 @@
 {
  "gold": {
-  "comet": 88.73,
+  "comet": 88.72,
   "n": 200
  },
- "cohere2-en": {
+ "cohere2-en-cap": {
   "clean": {
-   "comet": 86.74,
-   "chrf": 37.9,
+   "comet": 86.67,
+   "chrf": 36.9,
    "n": 200
   },
   "phone": {
-   "comet": 83.88,
-   "chrf": 36.1,
+   "comet": 82.94,
+   "chrf": 34.2,
    "n": 200
   },
   "noisy": {
-   "comet": 81.2,
-   "chrf": 32.3,
+   "comet": 80.49,
+   "chrf": 31.5,
+   "n": 200
+  }
+ },
+ "cohere2-en": {
+  "clean": {
+   "comet": 86.56,
+   "chrf": 37.0,
+   "n": 200
+  },
+  "phone": {
+   "comet": 82.64,
+   "chrf": 34.2,
+   "n": 200
+  },
+  "noisy": {
+   "comet": 80.39,
+   "chrf": 31.4,
+   "n": 200
+  }
+ },
+ "cohere2nano-en-cap": {
+  "clean": {
+   "comet": 86.01,
+   "chrf": 36.3,
+   "n": 200
+  },
+  "phone": {
+   "comet": 80.34,
+   "chrf": 32.6,
+   "n": 200
+  },
+  "noisy": {
+   "comet": 76.65,
+   "chrf": 28.2,
+   "n": 200
+  }
+ },
+ "cohere2nano-en": {
+  "clean": {
+   "comet": 85.88,
+   "chrf": 36.3,
+   "n": 200
+  },
+  "phone": {
+   "comet": 80.24,
+   "chrf": 32.8,
+   "n": 200
+  },
+  "noisy": {
+   "comet": 76.48,
+   "chrf": 28.3,
    "n": 200
   }
  }

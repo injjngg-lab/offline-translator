@@ -31,6 +31,11 @@ EXTRA = [
     "你喜不喜欢", "喜不喜这样", "手伸一点", "把手伸一点过来", "再伸点", "会常开车的人", "他会常开会", "稀蛋蛋", "这钱小不够用",
     # 用户 12-22 真机截图（淫水→烟水）及反例
     "你真是个小骚货，看你的烟水都流出来。", "烟水茫茫的江面", "他抽的烟水分太大",
+    # D-001O（12-24 热词误听复查）：真实识别结果里被改错的（我操 是对的写法；新玩具；识别乱写的两字声调对不上的不改）及反例（声调一样的照改）
+    "那走吧，今晚不把我操爽了，你别想睡觉。", "我操你夹的太紧了", "老婆，我买了个新玩具，想不想试试？",
+    "随便用那个今晚的事有啥不想做的，你直说。", "1990年，由于沙漠的危胁，他被列入了濒危事件遗产名录。", "以确定企业主体债的信营状况。",
+    "但金令并没有阻止网上学生网上订餐。", "将图片分为三部分的线的交叉点见施例。", "2015年3月31日，行琴齐瑞星。",
+    "我想跟你钢胶", "舔我的淡淡",
 ]
 
 
@@ -47,7 +52,8 @@ def main():
             print("变了：", t, "|", prev[t], "→", fixed)
         out.append({"in": t, "tokens": jieba.lcut(t, HMM=False), "out": fixed, "fixes": [list(f) for f in fixes],
                     "ctx_out": zh_correct.correct_ctx(fixed),
-                    "cold_out": zh_correct.correct(t, cold=True)[0]})
+                    "cold_out": zh_correct.correct(t, cold=True)[0],
+                    "tone_out": zh_correct.correct(t, tone=True)[0]})
     DST.write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding="utf-8")
     print(f"{len(out)} 句，其中原有句子结果变化 {changed} 句，成人语境再改动 {sum(1 for c in out if c['ctx_out'] != c['out'])} 句")
 

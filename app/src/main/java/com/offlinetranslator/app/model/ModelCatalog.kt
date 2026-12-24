@@ -429,7 +429,9 @@ object ModelCatalog {
     /** 英语标准档很吵时用的模型：Cohere 2.0 装好了就用它（D-002E），其次旧版下载过的 Parakeet Unified，否则 SenseVoice 兜底 */
     // 12-22 紧急回退：0.1.0-8078e25 真机（骁龙 arm64）原生崩溃（libonnxruntime SIGSEGV），Cohere 2.0 在 App 里从没在任何真机/模拟器跑过
     // （2.2 GB 不进 CI），英语先退回已在真机用过的 Parakeet Unified；Cohere 在 arm64 上验证过再换回（见 [EN_USE_COHERE]）
-    fun noisyEnPack(installed: (ModelPack) -> Boolean): ModelPack = when {
+    // D-010E（用户 12-24 确认）：设置“吵的时候英语识别”选“更快”时 preferNano=true，吵时用 Nano（快约 2.6 倍，外放/嘈杂错得多约 5.5 点）
+    fun noisyEnPack(preferNano: Boolean = false, installed: (ModelPack) -> Boolean): ModelPack = when {
+        preferNano && installed(ASR_EN_COHERE_NANO) -> ASR_EN_COHERE_NANO
         en2b() && installed(ASR_EN_COHERE) -> ASR_EN_COHERE
         installed(ASR_EN_COHERE_NANO) -> ASR_EN_COHERE_NANO   // D-004E
         installed(ASR_EN_UNIFIED) -> ASR_EN_UNIFIED

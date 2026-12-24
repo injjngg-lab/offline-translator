@@ -246,9 +246,10 @@ class CaptionEngine(
             segOpenAt = System.currentTimeMillis() - openN * 1000L / CaptionCut.RATE
         }
         sinceTick += WINDOW
+        // 到点了但上一次灰字识别还没做完：不再干等下一个整拍（原来要多等最多 0.5 秒），做完的下一个 32 毫秒窗马上补这一拍
         if (sinceTick >= CaptionCut.TICK_MS * CaptionCut.RATE / 1000) {
-            sinceTick = 0
             if (openN >= CaptionCut.MIN_GRAY_MS * CaptionCut.RATE / 1000 && busy.compareAndSet(false, true)) {
+                sinceTick = 0
                 val clip = open.copyOf(openN)
                 scope.launch {
                     try {

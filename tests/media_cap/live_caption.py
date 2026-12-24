@@ -148,8 +148,8 @@ def drop_fillers(text, lang):
 # 只有声音、没有话的内容（喘息、呻吟、尖叫、哼声）被识别出来的样子：整句只由这些字/词组成才算。
 # 有意思的应答不在里面（嗯好、不要、うん、ええ、응、yeah、ừ……照常出字幕）。
 _NOISE_CHARS = {
-    "zh": "啊阿呃额嗯恩唔哦噢喔哈呵嘿呜嗚嗷呼嘶哼嗬吁",
-    "yue": "啊阿呃额嗯恩唔哦噢喔哈呵嘿呜嗚嗷呼嘶哼嗬吁",
+    "zh": "啊阿呃额嗯恩唔哦噢喔哈呵嘿呜嗚嗷呼嘶哼嗬吁唉哎呀",
+    "yue": "啊阿呃额嗯恩唔哦噢喔哈呵嘿呜嗚嗷呼嘶哼嗬吁唉哎呀",
     "ja": "あぁアァんンうぅウゥおぉオォはハふフひヒっッえぇエェー",
     "ko": "아으음하흐헉악흑윽앙읏",
 }
@@ -158,16 +158,74 @@ _NOISE_WORD = re.compile(r"^(?:a+h*|aa+h+|o+h+|oo+|u+h+|m+h*|h+m+|(?:ha)+h*|(?:h
 _NOISE_TH = re.compile(r"^(?:อ[๊้๋]?า+ก*|อ๊ะ|อื้อ+|อืม+|อือ+|ฮือ+|ฮึ+|ອາ+|ອື+ມ*)+$")
 
 
+# 日语拟声里还会出现的假名（すぅ、うわああ、うぐっ、キュッ）：这些字也能组成正经词（すぐ、わく），所以只在带小字/长音/促音、
+# 或同一小截重复（すんすん）时才算没有内容
+_NOISE_JA_EXT = "わワすスくクむムぐグゃャこコごゴげゲほホ"
+_NOISE_JA_MARK = "ぁぃぅぇぉァィゥェォゃャっッー"
+# 识别模型没听到话时编出来的说明，不是台词
+_NOISE_DROP = {"台詞なし", "セリフなし", "无台词", "無台詞"}
+# 中文模式下单独冒出来的英文虚词/单个字母（把喘气、咳嗽听成 “The.” “I.” “H.”），整截只有它才算
+_ZH_STRAY_EN = {"the", "a", "an", "i", "it", "its", "and"}
+_CJK_ALL = set("".join(_NOISE_CHARS[k] for k in ("zh", "ja", "ko")))
+
+
+def _pieces(text):
+    """按空白、标点切成小截（每截去掉大小写差别）"""
+    out, cur = [], []
+    for c in unicodedata.normalize("NFKC", text).lower():
+        if c.isspace() or unicodedata.category(c).startswith(("P", "S")):
+            if cur:
+                out.append("".join(cur))
+                cur = []
+        else:
+            cur.append(c)
+    if cur:
+        out.append("".join(cur))
+    return out
+
+
+def _repeats(p):
+    """同一个字连着三个以上（うわあああ），或整截是两三个字重复两次以上（すんすん、ゲホゲホ）；ここ这种一字叠一次不算"""
+    if re.search(r"(.)\1\1", p):
+        return True
+    n = len(p)
+    return any(n % k == 0 and n // k >= 2 and p == p[:k] * (n // k) for k in (2, 3))
+
+
+def _piece_noise(p, lang):
+    if p in _NOISE_KEEP.get(lang, ()):
+        return False
+    own = _NOISE_CHARS[lang]
+    if all(c in own for c in p):
+        return True
+    if lang == "ja" and all(c in own or c in _NOISE_JA_EXT for c in p) and (any(c in _NOISE_JA_MARK for c in p) or _repeats(p)):
+        return True
+    if lang in ("zh", "yue"):
+        # 中文视频里把呻吟、喘气听成别的语言：整截只有日韩拟声字（うあ、はぁ）、英文拟声词（Oh、Mmm）；正经的日韩语句子不动（自动判断语言可能还没切过去）
+        if all(c in _CJK_ALL for c in p):
+            return True
+        if _NOISE_WORD.match(p) or p in _ZH_STRAY_EN or (len(p) == 1 and "a" <= p <= "z"):
+            return True
+    if _NOISE_WORD.match(p) or re.fullmatch(r"z{2,}", p):
+        return True
+    return False
+
+
 def is_noise(text, lang):
     """整句只是喘息、呻吟、尖叫这类没有内容的声音：不出字幕、不送翻译（App LiveCaption.isNoise；
-    用户 12-22：“喘息、尖叫、嚎叫这类没有内容的声音不出字幕，过滤掉”）。空串不算。"""
-    bare = key(text or "")
-    if not bare:
+    用户 12-22：“喘息、尖叫、嚎叫这类没有内容的声音不出字幕，过滤掉”）。空串不算；只有标点（中文模型把喘气听成“.”）算。
+    12-24 按 OpenSLR 99 成人无内容声音实测补：中文模式下的日韩拟声、日语すぅ/うわああ类、“台詞なし”。"""
+    if not (text or "").strip():
         return False
+    bare = key(text)
+    if not bare:
+        return True
+    if bare in _NOISE_DROP:
+        return True
     if lang in _NOISE_CHARS:
         if bare in _NOISE_KEEP[lang]:
             return False
-        return all(c in _NOISE_CHARS[lang] for c in bare)
+        return all(_piece_noise(p, lang) for p in _pieces(text))
     if lang in ("th", "lo"):
         return bool(_NOISE_TH.match(bare))
     words = [key(w) for w in re.findall(r"\S+", text or "")]

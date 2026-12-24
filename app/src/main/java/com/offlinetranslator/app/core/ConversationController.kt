@@ -126,7 +126,7 @@ data class UiState(
      * 正式那路切出这句时，用同一个 id 进 [messages]，灰字内容留着，等识别、翻译跟上再原地变成正式的。
      */
     val preview: Message? = null,
-    /** 耳机同传正在生效（旁听 + 开关开 + 戴着耳机，R82） */
+    /** 耳机同传正在生效（旁听 + 开关开 + 戴着耳机，R89） */
     val earInterp: Boolean = false,
 ) {
     /** 界面要画的气泡：正式的加上灰字那条 */
@@ -195,7 +195,7 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     // 识别可能和翻译同时跑：大编码器最多 4 线程，小转写器最多 2 线程（按模型分，见 SpeechRecognizer.threadsFor）
     private val recognizer = SpeechRecognizer(models, { settings.qualityTier }) { SpeechRecognizer.threadCap(settings.threads) }
-        .apply { enAsrMode = { settings.enAsrMode }; inputGain = { capture?.takeIf { it.isRunning }?.inputBoost ?: 1f }; inputSnrRaw = { capture?.takeIf { it.isRunning }?.segmentSnrRaw ?: Float.NaN } }
+        .apply { enAsrMode = { settings.enAsrMode }; enNoisyFast = { settings.enNoisyFast }; inputGain = { capture?.takeIf { it.isRunning }?.inputBoost ?: 1f }; inputSnrRaw = { capture?.takeIf { it.isRunning }?.segmentSnrRaw ?: Float.NaN } }
     // 高质量档内存不足、模型缺失时会退回 1.8B，并通过 notice 告诉用户
     private val offline = OfflineTranslator(models, settings, context.applicationContext) { notice(it) }
     private val appContext: Context = context.applicationContext
@@ -589,7 +589,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             }
         }
         scope.launch { speaker.errors.collect { notice(it) } }
-        // 耳机同传（R82）：跟着屏幕上的译文念；耳机插拔时重新判断
+        // 耳机同传（R89）：跟着屏幕上的译文念；耳机插拔时重新判断
         scope.launch {
             while (true) {
                 delay(EAR_TICK_MS)
@@ -791,7 +791,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         refreshEar()
     }
 
-    // ============================== 耳机同传（R82，D-001J） ==============================
+    // ============================== 耳机同传（R89，D-001J） ==============================
 
     /** 看看耳机同传该不该生效（进出旁听、改开关、插拔耳机、开始听时调用） */
     fun refreshEar() {

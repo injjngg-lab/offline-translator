@@ -953,7 +953,7 @@ private fun ListenLayout(
     val center = (context.applicationContext as com.offlinetranslator.app.TranslatorApp).downloads
     val spkPack = com.offlinetranslator.app.model.ModelCatalog.SPEAKER
     var speak by remember { mutableStateOf(settings.listenSpeak) }
-    // 耳机同传（R82）：开关开着、戴着耳机才生效（state.earInterp）
+    // 耳机同传（R89）：开关开着、戴着耳机才生效（state.earInterp）
     var earSet by remember { mutableStateOf(settings.earInterp) }
     var diarize by remember { mutableStateOf(settings.listenDiarize) }
     var maxSpk by remember { mutableIntStateOf(settings.listenSpeakers) }

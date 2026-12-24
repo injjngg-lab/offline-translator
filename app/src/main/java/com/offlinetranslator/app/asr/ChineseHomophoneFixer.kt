@@ -53,8 +53,11 @@ class ChineseHomophoneFixer(
      * 这时把普通话改成成人词风险很大（整链路测试里出过“你取票了吗→你去嫖了吗”“给大家介绍一个新伙伴→性伙伴”），
      * 只在证据足够时才改：一句里有两处不同的同音成人词，或者改成的词有 3 个字以上、且原文那几个字各自成词
      * （小木狗→小母狗；“新伙伴”里“伙伴”是词，不改）。
+     *
+     * [tone] = 只因对话在成人语境 / 亲密模式开着才不按 cold 规则、这句本身没有明确成人说法：一句只有一处同音成人词、
+     * 又是两个字整个换掉的，声调也要一样才改（[toneOk]）。这句本身就露骨时照旧。
      */
-    fun correct(text: String, cold: Boolean = false): Pair<String, List<Pair<String, String>>> {
+    fun correct(text: String, cold: Boolean = false, tone: Boolean = false): Pair<String, List<Pair<String, String>>> {
         val toks = dict.cut(text)
         val ys = syl(text)
         val starts = IntArray(toks.size)
@@ -77,9 +80,10 @@ class ChineseHomophoneFixer(
             }
             if (!done) k++
         }
-        val kept: List<Fix> = if (cold && plan.map { it.to }.toSet().size < 2) {
+        val single = plan.map { it.to }.toSet().size < 2
+        val kept: List<Fix> = if (cold && single) {
             plan.filter { f -> f.to.length >= 3 && toks.subList(f.start, f.start + f.count).all { it.length == 1 } }
-        } else plan
+        } else if (tone && single) plan.filter { toneOk(it.from, it.to) } else plan
         val by = kept.associateBy { it.start }
         val out = StringBuilder()
         val fixes = ArrayList<Pair<String, String>>()
@@ -96,6 +100,18 @@ class ChineseHomophoneFixer(
             }
         }
         return out.toString() to fixes
+    }
+
+    /**
+     * 成人语境（或亲密模式）下、这句本身没有明确成人说法、一句只有一处同音成人词时的把关（与 zh_correct.py 的 tone_ok 一致，D-001O 12-24）：
+     * 两个字整个换掉（两字都不同）时声调也要一样才改。识别乱写出来的两字（事有→湿疣、见施→捡尸、禁令→淋病）声调几乎都对不上，
+     * 真听错的（钢胶→肛交、淡淡→蛋蛋）声调一样；单字改（鼻→逼）和留了一个字的不受影响。声调表没加载时不拦。
+     */
+    private fun toneOk(w: String, to: String): Boolean {
+        if (w.length != 2 || to.length != 2 || w.indices.any { w[it] == to[it] }) return true
+        val tp = tonePinyin ?: return true
+        fun tone(c: Char) = (tp[c] ?: c.toString()).takeLast(1)
+        return w.indices.all { tone(w[it]) == tone(to[it]) }
     }
 
     /**
@@ -163,7 +179,9 @@ class ChineseHomophoneFixer(
          * 很常见的普通说法，只是词典里没有、读音又碰巧和成人词一样：任何时候都不改。
          * 来自整链路测试集 2400 多句普通中文里被误改的句子（12-15）。必须与 zh_correct.py 的 PROTECT 一致。
          */
-        val PROTECT: Set<String> = setOf("取票", "他要", "她要", "它要", "人要", "一进", "新伙伴", "时候要", "好物", "千玺", "叫叫", "幺六")
+        val PROTECT: Set<String> = setOf("取票", "他要", "她要", "它要", "人要", "一进", "新伙伴", "时候要", "好物", "千玺", "叫叫", "幺六",
+            // D-001O（12-24 热词误听复查）：我操 本身就是对的写法（把我操爽了→把卧槽爽了）；新玩具→性玩具 只差 in/ing
+            "我操", "新玩具")
 
         const val MIN_FREQ = 3
         private const val FUNC = "是由的了其为在和与及而被把将对从向也都就才又这那之所以于着过吗呢吧啊"
