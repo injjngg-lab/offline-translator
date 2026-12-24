@@ -127,7 +127,7 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
     }
     /** 默认一起下的（旁听/耳机同传用）：算进“全部下载”，但没有它也能对话；用户自己删过就不再算 */
     val extras = remember(refresh) {
-        ModelCatalog.defaultExtrasFor(settings.listenDiarize).map { it.id }.toSet() - center.removed
+        controller.defaultExtras().map { it.id }.toSet() - center.removed
     }
     // 当前档位的全部模型，加上另一档位已下载、或下了一半的模型（方便删除腾空间）
     val all = remember(refresh) {

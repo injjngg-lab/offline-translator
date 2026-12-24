@@ -108,6 +108,13 @@ def select(argv):
     if "--shard" in argv:
         i, n = map(int, argv[argv.index("--shard") + 1].split("/"))
         cases = [c for k, c in enumerate(cases) if k % n == i - 1]
+    if "--limit" in argv:   # 快测：每个 方向×类别 只取前几句
+        lim, seen, keep = int(argv[argv.index("--limit") + 1]), defaultdict(int), []
+        for c in cases:
+            seen[(c["d"], c["kind"])] += 1
+            if seen[(c["d"], c["kind"])] <= lim:
+                keep.append(c)
+        cases = keep
     return cases
 
 

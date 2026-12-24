@@ -22,8 +22,8 @@ LANGS = {"zh", "en", "ja", "ko", "vi", "th", "lo", "hi", "ms", "ar"}
 CONDS = {"clean", "phone", "noisy", "close", "muffled", "room", "whisper", "near", "far", "phone_noecho", "scene_near", "scene_far"}
 TIERS = {"standard", "high"}
 BENCH_KEYS = {"langs", "label", "shards", "limit_real", "comet", "asr_run", "asr_override", "ft_tag", "quiet", "ensemble", "zh_num",
-              "quiet_sweep", "synth_pkg", "conds", "mt_groups", "mt_rates", "mt_tiers", "molo"}
-MTBIG_KEYS = {"models", "subset", "shards", "shards7", "shards_vnx", "dirs", "pick", "comet", "tag"}
+              "quiet_sweep", "synth_pkg", "conds", "mt_groups", "mt_rates", "mt_tiers", "molo", "smoke_only"}
+MTBIG_KEYS = {"models", "subset", "shards", "shards7", "shards_vnx", "dirs", "pick", "comet", "tag", "smoke_only"}
 MTBIG_MODELS = {"hy18", "hy7bh", "milmmt", "vnxft", "vnxbase", "vnxlex"}
 
 
@@ -133,14 +133,14 @@ def check_mtbig_cfg(path="tests/mt_big/run.txt"):
     return bad
 
 
-def check_mt_split():
+def run_test(path, what):
     try:
         import numpy  # noqa: F401
     except ImportError:
-        print("（没装 numpy，跳过翻译拆作业检查）")
+        print(f"（没装 numpy，跳过{what}检查）")
         return []
-    p = subprocess.run([sys.executable, "tests/speech_e2e/test_mt_split.py"], capture_output=True, text=True)
-    return [] if p.returncode == 0 else [f"翻译拆作业检查没过：{(p.stdout + p.stderr).strip()[-1500:]}"]
+    p = subprocess.run([sys.executable, path], capture_output=True, text=True)
+    return [] if p.returncode == 0 else [f"{what}检查没过：{(p.stdout + p.stderr).strip()[-1500:]}"]
 
 
 def main():
@@ -150,7 +150,8 @@ def main():
     checks = {
         "Python 语法": check_python, "shell 语法": check_shell, "JSON": check_json, "工作流": check_workflows,
         "整链路参数": lambda: check_bench_cfg("tests/speech_e2e/run-bench.txt") + check_bench_cfg("tests/gcp/run-e2e.txt"),
-        "翻译评测参数": check_mtbig_cfg, "翻译拆作业": check_mt_split,
+        "翻译评测参数": check_mtbig_cfg, "翻译拆作业": lambda: run_test("tests/speech_e2e/test_mt_split.py", "翻译拆作业"),
+        "快测把关": lambda: run_test("tests/gcp/test_smoke.py", "快测把关"),
     }
     bad = []
     if a.script and not Path(a.script).is_file():

@@ -789,7 +789,11 @@ class ConversationController(context: Context, val settings: Settings, val model
         .filterNot { models.isInstalled(it) }
 
     /** 默认一起下载、缺了不挡对话的包里还没装的 */
-    fun missingExtras() = ModelCatalog.defaultExtrasFor(settings.listenDiarize).filterNot { models.isInstalled(it) }
+    fun missingExtras() = defaultExtras().filterNot { models.isInstalled(it) }
+
+    /** 当前语言对、档位默认一起下载、缺了不挡对话的包（声纹模型、草稿小模型） */
+    fun defaultExtras() =
+        ModelCatalog.defaultExtrasFor(settings.listenDiarize, listOf(settings.myLang, settings.partnerLang), settings.qualityTier)
 
     /** 当前语言组合能否用自动模式 */
     fun canAutoDetect() = SpeechRecognizer.canAutoDetect(settings.myLang, settings.partnerLang)
