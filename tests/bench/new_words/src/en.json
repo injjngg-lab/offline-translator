@@ -1867,7 +1867,7 @@
    "gig work"
   ],
   "tr": {
-   "zh": "打零工"
+   "zh": "零工"
   },
   "ex": [
    {
@@ -1877,7 +1877,12 @@
     },
     "cid": "en-gig-economy-2"
    }
-  ]
+  ],
+  "ok": {
+   "zh": [
+    "打零工"
+   ]
+  }
  },
  {
   "id": "en-side-hustle",
@@ -3244,7 +3249,13 @@
   "src": "en",
   "forms": [
    "streamer",
-   "streamers"
+   "streamers",
+   "live streamer",
+   "live streamers",
+   "livestreamer",
+   "livestreamers",
+   "live-streamer",
+   "live-streamers"
   ],
   "cat": "直播电商",
   "tr": {
@@ -3281,7 +3292,14 @@
   "neg": [
    "Help me hang the streamers and balloons.",
    "We hung streamers all over the gym."
-  ]
+  ],
+  "mis": {
+   "zh": [
+    "主持人",
+    "流媒体主播",
+    "直播主播"
+   ]
+  }
  },
  {
   "id": "en-shadowban",
@@ -6449,16 +6467,15 @@
    "mcn",
    "mcns",
    "multi-channel network",
-   "multi-channel networks",
-   "mcn agency",
-   "mcn agencies"
+   "multi-channel networks"
   ],
   "cat": "直播电商",
   "tr": {
-   "zh": "MCN机构"
+   "zh": "MCN"
   },
   "ok": {
    "zh": [
+    "MCN机构",
     "MCN",
     "多频道网络"
    ]
@@ -6501,7 +6518,7 @@
    "zh": "主播"
   },
   "plain": "streamer",
-  "context": "\\b(live ?streams?|livestreams?|livestreaming|streams?|streamers?|streaming|broadcast\\w*|PK|tipping|gifts?|viewers?|tuanbo|douyin|tiktok|danc\\w*)\\b",
+  "context": "\\b(live ?-?streams?|live ?-?streamers?|live ?-?streaming|streamers?|streaming (rooms?|apps?|platforms?|agenc\\w*|industry)|live rooms?|PK (battles?|match\\w*|rounds?)|tipping|tippers?|tuanbo|douyin|tiktok|virtual gifts?|synchroni[sz]ed danc\\w*)\\b",
   "ex": [
    {
     "src": "A line of young hosts doing synchronized dances on the live stream.",
@@ -6512,8 +6529,22 @@
   ],
   "neg": [
    "We'll host a dinner party on Friday.",
-   "Who's going to host the meeting tomorrow?"
-  ]
+   "Who's going to host the meeting tomorrow?",
+   "The host danced with every guest at the wedding.",
+   "The talk show host thanked the viewers for watching.",
+   "Our host gave us gifts when we left.",
+   "We'll host the live stream from our office tomorrow.",
+   "The TV host read the tipping rules out loud.",
+   "The host asked everyone to put their gifts in the other room."
+  ],
+  "exclude": "\\b(to|will|would|can|could|should|must|may|might|did|do|does|don't|didn't|we|i|you|they|who|'ll|gonna|and) hosts?\\b|\\bhosts? (a|an|the|our|my|his|her|their|this|that|it|them|us)\\b|\\b(talk|tv|radio|game|quiz|news|television|podcast|party|wedding|dinner|airbnb|airport|web|server|local|co) ?-?hosts?\\b|\\bhosts? of (the|a|this) (party|wedding|dinner|show|podcast|event|ceremony)\\b",
+  "mis": {
+   "zh": [
+    "主持人",
+    "流媒体主播",
+    "直播主播"
+   ]
+  }
  },
  {
   "id": "en-tipping-leaderboard",
@@ -6523,7 +6554,13 @@
    "tipping leaderboards",
    "tip leaderboard",
    "gift leaderboard",
-   "gifting leaderboard"
+   "gifting leaderboard",
+   "tipping leader board",
+   "tipping leader boards",
+   "gift leader board",
+   "gifting leaderboards",
+   "tip leaderboards",
+   "gift leaderboards"
   ],
   "cat": "直播电商",
   "tr": {
@@ -6549,7 +6586,9 @@
   "src": "en",
   "forms": [
    "leaderboard",
-   "leaderboards"
+   "leaderboards",
+   "leader board",
+   "leader boards"
   ],
   "cat": "直播电商",
   "tr": {
@@ -6562,7 +6601,7 @@
    ]
   },
   "plain": "ranking of top tippers",
-  "context": "\\b(tips?|tipping|tipped|gifts?|gifting|live ?streams?|livestreams?|streamers?|streaming|viewers?|PK)\\b",
+  "context": "\\b(tips?|tipping|tipped|gifts?|gifting|live ?streams?|livestreams?|streamers?|streaming|PK)\\b",
   "ex": [
    {
     "src": "Viewers send gifts to climb the leaderboard on the live stream.",
@@ -6611,7 +6650,7 @@
    "zh": "直播间"
   },
   "plain": "live stream",
-  "context": "\\b(tuanbo|live ?streams?|livestreams?|streamers?|streaming|PK|gifts?|viewers?|broadcast\\w*|scroll(?:ed|ing)? into)\\b",
+  "context": "\\b(tuanbo|streamers?|live ?-?streamers?|group live ?-?streams?|tipping|tippers?|PK (battles?|match\\w*|rounds?)|scroll(?:ed|ing|s)? (?:into|past))\\b",
   "ex": [
    {
     "src": "They compete for virtual gifts against other rooms in PK battles.",
@@ -6622,8 +6661,14 @@
   ],
   "neg": [
    "Can we book a room for two nights?",
-   "The meeting room is on the third floor."
-  ]
+   "The meeting room is on the third floor.",
+   "There were gifts all over the room.",
+   "I'm streaming a movie in my room.",
+   "The viewers left the room after the screening.",
+   "The news was broadcast from the control room.",
+   "We watched the live stream of the wedding in the hotel room."
+  ],
+  "exclude": "\\b(living|bed|bath|class|hotel|meeting|dining|waiting|locker|dressing|court|chat|conference|spare|guest|kids'?|my|your|our|dark|quiet|emergency|operating) ?-?rooms?\\b(?!.*\\b(PK|tuanbo)\\b)|\\b(clean\\w*|paint\\w*|decorat\\w*|rent\\w*|book\\w*) (up )?(the|a|my|your) room|\\brooms? in (the|a|this) (hotel|house|building|apartment)\\b"
  },
  {
   "id": "en-ring-light",
@@ -6664,7 +6709,7 @@
    ]
   },
   "plain": "talent agency",
-  "context": "\\b(streamers?|streaming|live ?streams?|livestreams?|MCNs?|creators?|influencers?|talent|PK|tuanbo|douyin|tiktok|broadcast\\w*|dancers?)\\b",
+  "context": "\\b(streamers?|streaming|live ?streams?|livestreams?|MCNs?|creators?|influencers?|talent|PK|tuanbo|douyin|tiktok|dancers?)\\b",
   "ex": [
    {
     "src": "The agency signs young streamers to long contracts.",
@@ -6675,8 +6720,10 @@
   ],
   "neg": [
    "The travel agency booked our flights.",
-   "The space agency launched a new satellite."
-  ]
+   "The space agency launched a new satellite.",
+   "The travel agency sent us TikTok videos of the hotel."
+  ],
+  "exclude": "\\b(travel|news|government|federal|state|estate|ad|advertising|employment|temp|staffing|adoption|space|spy|intelligence|insurance|rental|car|escort) agenc"
  },
  {
   "id": "en-scam-compound",
@@ -6689,7 +6736,13 @@
    "scam center",
    "scam centers",
    "scam centre",
-   "scam centres"
+   "scam centres",
+   "cyber scam center",
+   "cyber scam centers",
+   "cyber-scam compound",
+   "cyber-scam compounds",
+   "online scam compound",
+   "online scam compounds"
   ],
   "cat": "直播电商",
   "tr": {
@@ -6780,6 +6833,246 @@
     "src": "They compete in high stakes PK battles for virtual gifts.",
     "ref": {
      "zh": "他们打高额PK争夺虚拟礼物。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-group-livestream",
+  "src": "en",
+  "forms": [
+   "group live stream",
+   "group live streams",
+   "group livestream",
+   "group livestreams",
+   "group live streaming",
+   "group livestreaming",
+   "group live-stream"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "团播"
+  },
+  "plain": "many people live streaming together",
+  "exclude": "\\b(family|church|class|school|prayer|study|work|team) group live",
+  "ex": [
+   {
+    "src": "The girls joined a group live stream and danced all night.",
+    "ref": {
+     "zh": "女孩们参加团播，跳了一整晚。"
+    }
+   },
+   {
+    "src": "Group live streams are huge on Douyin right now.",
+    "ref": {
+     "zh": "团播现在在抖音上特别火。"
+    }
+   }
+  ],
+  "neg": [
+   "Our church group live stream starts at ten."
+  ]
+ },
+ {
+  "id": "en-big-tipper",
+  "src": "en",
+  "forms": [
+   "big tipper",
+   "big tippers",
+   "top tipper",
+   "top tippers",
+   "top gifter",
+   "top gifters"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "榜一大哥"
+  },
+  "plain": "viewer who sends the most gifts",
+  "ok": {
+   "zh": [
+    "大额打赏者",
+    "打赏大哥"
+   ]
+  },
+  "context": "\\b(live ?-?streams?|live ?-?streamers?|live ?-?streaming|streamers?|streaming (rooms?|apps?|platforms?|agenc\\w*|industry)|live rooms?|PK (battles?|match\\w*|rounds?)|tuanbo|douyin|tiktok|virtual gifts?|leave (his|her|the) (live )?room|livestream|PK)\\b",
+  "ex": [
+   {
+    "src": "The streamer thanked her top tipper by name.",
+    "ref": {
+     "zh": "主播点名感谢了榜一大哥。"
+    }
+   },
+   {
+    "src": "He's the top gifter in that live room.",
+    "ref": {
+     "zh": "他是那个直播间的榜一大哥。"
+    }
+   }
+  ],
+  "neg": [
+   "My dad is a big tipper at restaurants."
+  ],
+  "exclude": "\\b(restaurants?|waiters?|waitress\\w*|servers?|bars?|hotels?|taxi|drivers?|room service|bartenders?)\\b"
+ },
+ {
+  "id": "en-virtual-gift",
+  "src": "en",
+  "forms": [
+   "virtual gift",
+   "virtual gifts"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "虚拟礼物"
+  },
+  "plain": "online gift",
+  "ex": [
+   {
+    "src": "Fans send virtual gifts during the live stream.",
+    "ref": {
+     "zh": "粉丝在直播时送虚拟礼物。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-guild-live",
+  "src": "en",
+  "forms": [
+   "guild",
+   "guilds"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "公会"
+  },
+  "plain": "streamer agency",
+  "context": "\\b(live ?-?streams?|live ?-?streamers?|live ?-?streaming|streamers?|streaming (rooms?|apps?|platforms?|agenc\\w*|industry)|live rooms?|PK (battles?|match\\w*|rounds?)|tipping|tippers?|tuanbo|douyin|tiktok|virtual gifts?)\\b",
+  "ex": [
+   {
+    "src": "The streamer signed a contract with a guild.",
+    "ref": {
+     "zh": "这个主播和公会签了合同。"
+    }
+   }
+  ],
+  "neg": [
+   "The writers guild is on strike."
+  ]
+ },
+ {
+  "id": "en-stream-agency",
+  "src": "en",
+  "forms": [
+   "live streaming agency",
+   "live streaming agencies",
+   "livestreaming agency",
+   "livestreaming agencies",
+   "live stream agency",
+   "live stream agencies",
+   "streaming agency",
+   "streaming agencies"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "直播机构"
+  },
+  "plain": "company that manages streamers",
+  "ok": {
+   "zh": [
+    "直播公司"
+   ]
+  },
+  "ex": [
+   {
+    "src": "She works for a live streaming agency in Chengdu.",
+    "ref": {
+     "zh": "她在成都一家直播机构上班。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-bot-traffic",
+  "src": "en",
+  "forms": [
+   "bot traffic",
+   "bot viewers",
+   "fake viewers"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "机器人刷量"
+  },
+  "plain": "fake views",
+  "ok": {
+   "zh": [
+    "刷量",
+    "机器人流量"
+   ]
+  },
+  "ex": [
+   {
+    "src": "The agency buys bot traffic to make the room look busy.",
+    "ref": {
+     "zh": "机构买机器人刷量，让直播间显得很热闹。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-tuanbo-room",
+  "src": "en",
+  "forms": [
+   "tuanbo room",
+   "tuanbo rooms",
+   "tuanbo live room",
+   "tuan bo room",
+   "tuan bo rooms",
+   "tuan bo live room",
+   "tuanvo room",
+   "tuanvo rooms",
+   "tuanvo live room"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "团播直播间"
+  },
+  "ok": {
+   "zh": [
+    "团播间"
+   ]
+  },
+  "plain": "group live streaming room",
+  "ex": [
+   {
+    "src": "She scrolled into a tuanbo room by accident.",
+    "ref": {
+     "zh": "她无意中刷进了一个团播直播间。"
+    }
+   }
+  ]
+ },
+ {
+  "id": "en-mcn-agency",
+  "src": "en",
+  "forms": [
+   "mcn agency",
+   "mcn agencies",
+   "multi-channel network agency",
+   "multi-channel network agencies"
+  ],
+  "cat": "直播电商",
+  "tr": {
+   "zh": "MCN机构"
+  },
+  "plain": "agency that manages streamers",
+  "ex": [
+   {
+    "src": "He quit his job to join an MCN agency.",
+    "ref": {
+     "zh": "他辞了工作进了一家MCN机构。"
     }
    }
   ]

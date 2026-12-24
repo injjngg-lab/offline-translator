@@ -155,6 +155,8 @@ def run(argv):
                     o[n] = y
             dt = (time.time() - t0) * 1000 / len(ks)
             for n, (k, y, x) in enumerate(zip(ks, o, xs)):
+                if cfg == "vnx_app":   # App: fixCopiedText（主播被写成主持人这类固定的错改回来）
+                    y = N.fix_copied(y, cs[k]["src"], s, t, ad(k))
                 res[k] = (prompts.vnx_plain(y, s, t, False), dt, x, n in lost)
     with open(outp, "w", encoding="utf-8") as f:
         for c, (o, ms, pr, *lost) in zip(cs, res):

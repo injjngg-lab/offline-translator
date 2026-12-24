@@ -15,14 +15,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { cfg: vnx_mix, shard: 1/4 }
-          - { cfg: vnx_mix, shard: 2/4 }
-          - { cfg: vnx_mix, shard: 3/4 }
-          - { cfg: vnx_mix, shard: 4/4 }
-          - { cfg: vnx_ph, shard: 1/4 }
-          - { cfg: vnx_ph, shard: 2/4 }
-          - { cfg: vnx_ph, shard: 3/4 }
-          - { cfg: vnx_ph, shard: 4/4 }
+          - { cfg: vnx_app, shard: 1/4 }
+          - { cfg: vnx_app, shard: 2/4 }
+          - { cfg: vnx_app, shard: 3/4 }
+          - { cfg: vnx_app, shard: 4/4 }
     env:
       GH_TOKEN: ${{ github.token }}
       HF_TOKEN: ${{ secrets.HF_TOKEN }}

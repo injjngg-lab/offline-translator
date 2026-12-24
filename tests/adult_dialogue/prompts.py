@@ -26,9 +26,9 @@ def names_asia(text, src, tgt):
     return proper_names_asia.shared().mix(text, src, tgt)[0]
 
 
-def names_asia_ph(text, src, tgt):
+def names_asia_ph(text, src, tgt, start=0):
     """D-007N：快模型用占位符做法（App ProperNamesAsia.mixPhFor）：返回 (换成 Z1… 的文字, [(占位符, 译法)])"""
-    return proper_names_asia.shared().mix_ph(text, src, tgt)
+    return proper_names_asia.shared().mix_ph(text, src, tgt, start)
 
 
 def names_asia_fix(out, ins, tgt):
@@ -187,10 +187,10 @@ def en_has_name(text):
     return False
 
 
-def vnx_names_in(text, src_lang, tgt_lang):
+def vnx_names_in(text, src_lang, tgt_lang, start=0):
     """D-006E：英↔中交给快模型前，专名先换成另一种语言的标准译法（App OfflineTranslator.vnxTranslate → ProperNames.mix）。
     返回 (换后的文字, 换进去的译法)"""
-    return proper_names.shared().mix(text, src_lang, tgt_lang)
+    return proper_names.shared().mix(text, src_lang, tgt_lang, start)
 
 
 def vnx_names_out(out, inserted, src_lang, tgt_lang):

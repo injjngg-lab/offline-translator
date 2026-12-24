@@ -154,11 +154,10 @@ class NewWords:
             out.append(text[last:a])
             if t and (force or tgt in e.get("ph", ())):
                 ins.append((f"Z{len(ins) + 1}", t))
-                spaced = src in ("vi", "ko")
-                if spaced and a > 0 and text[a - 1].isalnum():
+                if a > 0 and text[a - 1].isascii() and text[a - 1].isalnum():   # 别和前后的拉丁字母、数字连成一个词
                     out.append(" ")
                 out.append(ins[-1][0])
-                if b < len(text) and (text[b].isdigit() or text[b].isascii() and text[b].isalpha()):
+                if b < len(text) and text[b].isascii() and text[b].isalnum():
                     out.append(" ")
             else:
                 out.append(t or text[a:b])
@@ -255,6 +254,9 @@ def fix_copied(out, text, src, tgt, intimate=False):
         t = e["tr"].get(tgt)
         if not t:
             continue
+        if t not in res:   # D-008W：快模型把换进去的“主播”又写成“主持人”这类固定的错，改回来
+            for w in e.get("mis", {}).get(tgt, ()):
+                res = res.replace(w, t)
         surf = text[a:b].strip()
         if not surf or surf.lower() == t.lower():
             continue
