@@ -79,3 +79,8 @@
 {"id": "th-c02", "lang": "th", "asr": "เย็ดแรงๆ เลยที่รัก หีเปียกหมดแล้ว", "ref": "เย็ดแรงๆ เลยที่รัก หีเปียกหมดแล้ว", "clean": true, "ctx": []}
 {"id": "th-c03", "lang": "th", "asr": "เมื่อวานรถติดมากเลย กว่าจะถึงบ้านก็สามทุ่มแล้ว", "ref": "เมื่อวานรถติดมากเลย กว่าจะถึงบ้านก็สามทุ่มแล้ว", "clean": true, "ctx": []}
 {"id": "zh-r22a", "lang": "zh", "asr": "你真是个小骚货，看你的烟水都流出来。", "ref": "你真是个小骚货，看你的淫水都流出来。", "must": [["淫水"]], "must_not": ["烟水"], "ctx": [], "real": true, "rules": true}
+{"id": "en-negcomma-he-01", "lang": "en", "asr": "That story stuck with me because he isn't, a famous singer.", "ref": "That story stuck with me because he isn't a famous singer.", "clean": false, "ctx": [], "rules": true}
+{"id": "en-negcomma-he-02", "lang": "en", "asr": "The hotel isn't, a long walk from here.", "ref": "The hotel isn't a long walk from here.", "clean": false, "ctx": [], "rules": true}
+{"id": "en-negcomma-he-03", "lang": "en", "asr": "He's not, a bad guy, he just talks too much.", "ref": "He's not a bad guy, he just talks too much.", "clean": false, "ctx": [], "rules": true}
+{"id": "en-negcomma-he-04", "lang": "en", "asr": "If it isn't, a new one costs twenty dollars.", "ref": "If it isn't, a new one costs twenty dollars.", "clean": true, "ctx": []}
+{"id": "en-negcomma-he-05", "lang": "en", "asr": "He isn't, but a friend of mine is.", "ref": "He isn't, but a friend of mine is.", "clean": true, "ctx": []}

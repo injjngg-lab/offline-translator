@@ -437,6 +437,26 @@
 "out": "Two flat whites and a long black, one with oat milk, takeaway, cheers."
 },
 {
+"text": "That story stuck with me because he isn't, a famous singer.",
+"out": "That story stuck with me because he isn't a famous singer."
+},
+{
+"text": "The hotel isn't, a long walk from here.",
+"out": "The hotel isn't a long walk from here."
+},
+{
+"text": "He's not, a bad guy, he just talks too much.",
+"out": "He's not a bad guy, he just talks too much."
+},
+{
+"text": "If it isn't, a new one costs twenty dollars.",
+"out": "If it isn't, a new one costs twenty dollars."
+},
+{
+"text": "He isn't, but a friend of mine is.",
+"out": "He isn't, but a friend of mine is."
+},
+{
 "text": "I've been thinking about your mouth all day.",
 "out": "I've been thinking about your mouth all day."
 },

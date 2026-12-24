@@ -23,4 +23,13 @@ class DeviceProfileTest {
         // 只读到一部分核
         assertEquals(2, DeviceProfile.fastCoreCount(listOf(3000000L, 3000000L), 4))
     }
+
+    @Test
+    fun smallTranslatorLeavesCoresForRecognition() {
+        assertEquals(2, DeviceProfile.vnxThreads(6, 8))   // 8 核手机：识别和草稿同时在跑，翻译只用 2 个
+        assertEquals(2, DeviceProfile.vnxThreads(4, 4))
+        assertEquals(3, DeviceProfile.vnxThreads(8, 12))
+        assertEquals(1, DeviceProfile.vnxThreads(1, 8))   // 不超过设置
+        assertEquals(1, DeviceProfile.vnxThreads(4, 1))
+    }
 }

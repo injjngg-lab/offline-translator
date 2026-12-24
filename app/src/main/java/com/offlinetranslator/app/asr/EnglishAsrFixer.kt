@@ -47,6 +47,9 @@ object EnglishAsrFixer {
         Regex("\\bJo,? or not\\b", I) to "joke or not",
         Regex("\\b(gonna|wanna|gotta) to (?=[a-z])", I) to "$1 ",
         Regex("\\bWhyd\\b", I) to "Why'd",
+        // 真机 12-25：说话人在否定词后顿了一下，识别打了逗号（he isn't, a famous singer），快模型有时就翻反成“他只是个有名的歌手”。
+        // 否定词和“a/an + 名词”之间本来就不该有逗号，去掉；前面有 if/unless 的不动（if it isn't, a new one costs…）
+        Regex("(?<!\\bif )(?<!\\bunless )(\\b[a-z]+ (?:is|are|was|were)(?:n't| not)|\\b[a-z]+(?:'s|'re|'m) not), (?=an? [a-z]{2,})", I) to "$1 ",
     )
 
     /** 像钟点的数字 → "h:mm"；不像就返回 null */
