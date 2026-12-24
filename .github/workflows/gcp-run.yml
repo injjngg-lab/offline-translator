@@ -16,7 +16,7 @@ on:
       env:      { type: string, default: '', description: '额外传给脚本的环境变量，空格分隔 K=V' }
       trigger_file: { type: string, default: '', description: '推送触发时的触发文件：只有本分支自己新改了它才开机，同步主开发分支带进来的不算' }
     outputs:
-      go: { description: '这次有没有真的要跑（误触发时为 false）', value: '${{ jobs.check.outputs.go }}' }
+      go: { description: '这次有没有真的要跑（误触发或检查没过时不是 true）', value: '${{ jobs.check.outputs.go }}' }
   workflow_dispatch:
     inputs:
       script:   { required: true, description: '仓库里要在机器上跑的脚本（相对路径）' }
@@ -35,7 +35,7 @@ jobs:
     name: 先检查（不过就不开机器）
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    outputs: { go: '${{ steps.g.outputs.go }}' }
+    outputs: { go: '${{ steps.ok.outputs.go }}' }
     steps:
       - uses: actions/checkout@v4
         with: { ref: '${{ inputs.ref }}', fetch-depth: 0, filter: 'blob:none' }
@@ -52,6 +52,10 @@ jobs:
         run: |
           pip -q install numpy pyyaml
           python3 tests/ci/quick_check.py --script '${{ inputs.script }}'
+      - id: ok
+        name: 检查都过了才放行
+        if: steps.g.outputs.go == 'true'
+        run: echo go=true >> "$GITHUB_OUTPUT"
   run:
     needs: check
     if: needs.check.outputs.go == 'true'
