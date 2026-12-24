@@ -281,10 +281,9 @@ fun ConversationScreen(
             com.offlinetranslator.app.launch.LaunchAction.LISTEN -> {
                 val listening = state.autoListening || state.activeSide != null
                 if (!listening) {
-                    // 一键开始（小组件、快捷开关）是“不用按”的场景：语言组合支持就直接进连续对话，否则点一下的方式听我这方
+                    // 一键开始（小组件、快捷开关）是“不用按”的场景：停在旁听就接着旁听，否则语言组合支持就进连续对话，再不行听我这方
                     if (missing.isNotEmpty()) onOpenModels()
-                    else if (controller.setContinuous(true)) autoOn = true
-                    else controller.startListening(Side.ME)
+                    else if (controller.quickStart()) autoOn = true
                 }
             }
             com.offlinetranslator.app.launch.LaunchAction.TYPE -> typeWith = ""
@@ -387,7 +386,7 @@ fun ConversationScreen(
             onAuto = { on ->
                 controller.setContinuous(on)
                 autoOn = controller.autoMode
-                if (autoOn == on) toast = if (on) tr("连续对话：不用按，自动听、自动翻译朗读，再点一下“连续对话”回到按住说话")
+                if (autoOn == on) toast = if (on) tr("连续对话：不用按，自动听、自动翻译，再点一下“连续对话”回到按住说话")
                 else tr("按住说话：按住自己语言的按钮说，松开就翻译")
             },
             onFlip = {
@@ -560,12 +559,13 @@ private fun LiveConversationList(
     onReplay: (Message) -> Unit,
     onShowCard: (Message) -> Unit,
     modifier: Modifier = Modifier,
+    faceToFace: Boolean = false,
 ) {
     val ui by LocalUiFlow.current.collectAsState()
     ConversationList(
         messages = ui.shown, viewer = viewer, lang = lang, forUser = forUser,
         reduceMotion = reduceMotion, listenKey = listenKey, verticalPadding = verticalPadding,
-        onReplay = onReplay, onShowCard = onShowCard, modifier = modifier,
+        onReplay = onReplay, onShowCard = onShowCard, modifier = modifier, faceToFace = faceToFace,
     )
 }
 
@@ -1088,8 +1088,7 @@ private fun ListenLayout(
                     highlighted = speak, compact = false,
                     description = if (speak) tr("旁听时朗读译文，点按关闭") else tr("旁听时不朗读译文，点按打开（适合戴耳机）"),
                     onClick = {
-                        speak = !speak; settings.listenSpeak = speak
-                        if (!speak) controller.stopSpeaking()
+                        speak = !speak; controller.setListenSpeak(speak)
                     },
                 )
                 ModeToggle(
@@ -1547,6 +1546,7 @@ private fun Pane(
                             viewer = side, lang = lang, forUser = side == Side.ME,
                             reduceMotion = reduceMotion, listenKey = listenKey, verticalPadding = 8.dp,
                             onReplay = onReplay, onShowCard = onShowCard, modifier = Modifier.fillMaxSize(),
+                            faceToFace = true,
                         )
                     }
                 }
@@ -1828,11 +1828,12 @@ private fun Bubble(
     onReplay: (Message) -> Unit,
     onShowCard: (Message) -> Unit,
     modifier: Modifier = Modifier,
+    faceToFace: Boolean = false,
 ) {
     // 观看者看到“用自己语言写的那一版”：自己说的看原文，对方说的看大字译文
     val mine = m.side == viewer
     val view = bubbleViewState.intValue
-    val srcMain = when (view) { 1, 4 -> true; 2, 3 -> false; else -> mine }
+    val srcMain = com.offlinetranslator.app.core.ControlRules.sourceMain(view, mine, faceToFace)
     val showSrc = view != 3
     val showTr = view != 4
     val status = m.status.name
@@ -2064,6 +2065,7 @@ internal fun ConversationList(
     onReplay: (Message) -> Unit,
     onShowCard: (Message) -> Unit,
     modifier: Modifier = Modifier,
+    faceToFace: Boolean = false,
 ) {
     val t = remember(lang, forUser) { paneText(lang, forUser) }
     val listState = rememberLazyListState()
@@ -2090,6 +2092,7 @@ internal fun ConversationList(
                         placementSpec = null,
                         fadeOutSpec = tween(AppMotion.EXIT_MS),
                     ).testTag(bubbleTag(m.id)),
+                    faceToFace = faceToFace,
                 )
             }
         }

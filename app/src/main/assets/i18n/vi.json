@@ -1016,5 +1016,20 @@
  "清除没下完的文件？": "Xóa các tệp tải dở?",
  "将释放约 {0} 空间，下次要从头开始下载。": "Sẽ giải phóng khoảng {0}. Lần sau phải tải lại từ đầu.",
  "清除": "Xóa",
- "清除没下完的文件（{0}）": "Xóa tệp tải dở ({0})"
+ "清除没下完的文件（{0}）": "Xóa tệp tải dở ({0})",
+ "连续对话：不用按，自动听、自动翻译，再点一下“连续对话”回到按住说话": "Hội thoại liên tục: không cần nhấn, tự nghe và tự dịch. Nhấn “Hội thoại liên tục” lần nữa để quay lại Nhấn giữ để nói",
+ "1.0 倍为正常语速；重播、常用句、旁听和耳机同传也按这个速度念": "1.0× là tốc độ bình thường. Phát lại, câu thường dùng, chế độ nghe và phiên dịch qua tai nghe cũng đọc theo tốc độ này",
+ "语音只在本机识别，不会自动上传；本机会留最近几十句录音供查问题，只在你点“上传诊断数据”时才发出，可在设置的“问题反馈”里关掉。只有在设置里主动开启“联网增强”后，要翻译的文字才会发送到你自己选择的服务商。": "Giọng nói chỉ được nhận dạng trên máy này, không tự động tải lên. Máy giữ vài chục đoạn ghi âm gần nhất để tìm lỗi, chỉ gửi khi bạn nhấn “Tải lên dữ liệu chẩn đoán”; có thể tắt ở “Phản hồi sự cố” trong Cài đặt. Chỉ khi bạn tự bật tính năng trực tuyến trong Cài đặt, văn bản cần dịch mới được gửi tới nhà cung cấp bạn chọn.",
+ "语音只在本机识别，不会自动上传；对话记录只存在本机。本机会留最近几十句录音供查问题，只在你点“上传诊断数据”时才发出，可在“问题反馈”里关掉": "Giọng nói chỉ được nhận dạng trên máy này, không tự động tải lên; lịch sử hội thoại chỉ ở trong máy. Máy giữ vài chục đoạn ghi âm gần nhất để tìm lỗi, chỉ gửi khi bạn nhấn “Tải lên dữ liệu chẩn đoán”. Có thể tắt trong “Phản hồi sự cố”",
+ "不会自动上传": "Không tự động tải lên",
+ "录音只留在本机": "Bản ghi âm chỉ ở trong máy này",
+ "译文显示在对话里，“朗读”开着时也会念": "Bản dịch hiện trong hội thoại, và được đọc to nếu đang bật đọc",
+ "短按说话时，一方说完并朗读后，自动开始听另一方；按住说话不受影响": "Khi chạm để nói: một bên nói xong và bản dịch được đọc xong thì tự nghe bên kia. Nhấn giữ để nói không bị ảnh hưởng",
+ "现在不起作用：要打开“朗读译文”、关掉“手动结束录音”才会切换": "Hiện không có tác dụng: cần bật “Đọc to bản dịch” và tắt “Kết thúc ghi âm thủ công” thì mới tự chuyển",
+ "在系统框里点“开始”，然后去播放视频，字幕会浮在上面": "Chạm “Bắt đầu” trong hộp thoại hệ thống, rồi phát video, phụ đề sẽ nổi lên trên",
+ "在对话页右上角菜单点“实时字幕”那一项打开，字幕浮在别的软件上面，可上下拖动、点 × 关掉。": "Mở từ mục phụ đề trực tiếp trong menu góc trên bên phải trang hội thoại. Phụ đề nổi trên ứng dụng khác, kéo lên xuống được, chạm × để tắt.",
+ "原文和译文都显示、只显示一种，或者选哪个用大字突出；面对面时大字总是各自看得懂的语言": "Hiện cả bản gốc và bản dịch, chỉ một trong hai, hoặc chọn cái nào được làm nổi bằng chữ lớn; ở chế độ “Đối diện”, chữ lớn luôn là ngôn ngữ của từng người",
+ "说完一句才显示；上面两项“边说边出”也跟着不起作用": "Nói xong một câu mới hiện; hai mục “Khi đang nói” ở trên cũng không có tác dụng",
+ "话还没说完就先显示已经听到的原文和译文，说完再换成准确版": "Hiện trước phần đã nghe được và bản dịch khi chưa nói xong, nói xong thì thay bằng bản chính xác",
+ "边说边出字": "Hiện chữ ngay khi đang nói"
 }

@@ -294,7 +294,7 @@ class MainActivity : ComponentActivity() {
         return intent.getParcelableExtra(android.content.Intent.EXTRA_STREAM) as? android.net.Uri
     }
 
-    /** R55 V1：一键开视频/歌曲实时字幕（悬浮窗） */
+    /** R55 V1：一键开视频实时字幕（悬浮窗） */
     private fun openCaption() {
         val app = application as TranslatorApp
         val toast = { t: String -> android.widget.Toast.makeText(this, t, android.widget.Toast.LENGTH_LONG).show() }
@@ -309,7 +309,7 @@ class MainActivity : ComponentActivity() {
             com.offlinetranslator.app.media.CaptionLauncher.Result.ALREADY_ON -> toast(tr("字幕已经开着：点字幕右上角 × 关掉"))
             com.offlinetranslator.app.media.CaptionLauncher.Result.UNSUPPORTED -> toast(tr("这台手机系统版本太低（需要安卓 10 以上），不能录其他软件的声音"))
             com.offlinetranslator.app.media.CaptionLauncher.Result.STARTED ->
-                toast(tr("在系统框里点“开始”，然后去播放视频或歌曲，字幕会浮在上面"))
+                toast(tr("在系统框里点“开始”，然后去播放视频，字幕会浮在上面"))
         }
     }
 

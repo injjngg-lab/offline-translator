@@ -1016,5 +1016,20 @@
  "清除没下完的文件？": "Clear unfinished files?",
  "将释放约 {0} 空间，下次要从头开始下载。": "This frees about {0}. The next download will start from the beginning.",
  "清除": "Clear",
- "清除没下完的文件（{0}）": "Clear unfinished files ({0})"
+ "清除没下完的文件（{0}）": "Clear unfinished files ({0})",
+ "连续对话：不用按，自动听、自动翻译，再点一下“连续对话”回到按住说话": "Continuous mode: no buttons needed. Listens and translates automatically. Tap \"Continuous mode\" again to go back to Hold to talk.",
+ "1.0 倍为正常语速；重播、常用句、旁听和耳机同传也按这个速度念": "1.0× is normal speed. Replay, phrases, listen-in and earphone interpreting use this speed too",
+ "语音只在本机识别，不会自动上传；本机会留最近几十句录音供查问题，只在你点“上传诊断数据”时才发出，可在设置的“问题反馈”里关掉。只有在设置里主动开启“联网增强”后，要翻译的文字才会发送到你自己选择的服务商。": "Speech is recognized only on this phone and never uploaded automatically. The last few dozen recordings are kept here for troubleshooting and sent only when you tap \"Upload diagnostics\"; turn this off under \"Feedback\" in Settings. Text to translate is sent to the provider you choose only after you turn on the online option in Settings.",
+ "语音只在本机识别，不会自动上传；对话记录只存在本机。本机会留最近几十句录音供查问题，只在你点“上传诊断数据”时才发出，可在“问题反馈”里关掉": "Speech is recognized only on this phone and never uploaded automatically; conversation history stays on this phone. The last few dozen recordings are kept here for troubleshooting and sent only when you tap \"Upload diagnostics\". You can turn this off in \"Feedback\"",
+ "不会自动上传": "Nothing is uploaded automatically",
+ "录音只留在本机": "Recordings stay on this phone",
+ "译文显示在对话里，“朗读”开着时也会念": "The translation appears in the conversation, and is read aloud if \"Read aloud\" is on",
+ "短按说话时，一方说完并朗读后，自动开始听另一方；按住说话不受影响": "When you tap to talk: after one side finishes and the translation is read aloud, start listening to the other side. Hold to talk is not affected",
+ "现在不起作用：要打开“朗读译文”、关掉“手动结束录音”才会切换": "Not working right now: turn on \"Read translation aloud\" and turn off \"End recording manually\" for it to switch",
+ "在系统框里点“开始”，然后去播放视频，字幕会浮在上面": "Tap “Start” in the system dialog, then play a video — captions will float on top",
+ "在对话页右上角菜单点“实时字幕”那一项打开，字幕浮在别的软件上面，可上下拖动、点 × 关掉。": "Open it from the live captions item in the top-right menu on the conversation page. Captions float over other apps; drag up or down, tap × to close.",
+ "原文和译文都显示、只显示一种，或者选哪个用大字突出；面对面时大字总是各自看得懂的语言": "Show both original and translation, only one of them, or choose which one is emphasized in large text; in face-to-face mode the large text is always each person's own language",
+ "说完一句才显示；上面两项“边说边出”也跟着不起作用": "Shows text only after a sentence is finished; the two \"While speaking\" options above also stop working",
+ "话还没说完就先显示已经听到的原文和译文，说完再换成准确版": "Shows what has been heard so far and its translation before you finish, then replaces it with the accurate version",
+ "边说边出字": "Show text while speaking"
 }

@@ -55,6 +55,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -218,7 +219,7 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
             val idx = current.coerceIn(0, pages.size - 1)
             val page = pages[idx]
             // 状态行
-            PageStatus(page, controller.settings.showTiming)
+            PageStatus(page, controller.settings.showTiming, onRetry = { session.retranslate(page) })
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (listMode) {
                     BlockList(page)
@@ -335,7 +336,7 @@ private fun BarAction(icon: androidx.compose.ui.graphics.vector.ImageVector, lab
 }
 
 @Composable
-private fun PageStatus(page: PhotoSession.Page, showTiming: Boolean) {
+private fun PageStatus(page: PhotoSession.Page, showTiming: Boolean, onRetry: () -> Unit) {
     val text = when (page.stage) {
         PhotoSession.Stage.LOADING -> tr("正在打开图片…")
         PhotoSession.Stage.RECOGNIZING -> tr("正在识别文字…")
@@ -352,6 +353,7 @@ private fun PageStatus(page: PhotoSession.Page, showTiming: Boolean) {
         }
         Spacer(Modifier.width(8.dp))
         Text(text, fontSize = AppType.caption, color = AppColors.TextDim, modifier = Modifier.weight(1f))
+        if (page.stage == PhotoSession.Stage.FAILED) TextButton(onClick = onRetry) { Text(tr("重试"), fontSize = AppType.caption) }
         if (page.online) {
             Icon(Icons.Filled.Cloud, null, Modifier.size(12.dp), tint = AppColors.TextDim)
             Text(tr(" 联网翻译"), fontSize = AppType.caption, color = AppColors.TextDim)

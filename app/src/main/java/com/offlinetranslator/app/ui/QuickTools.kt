@@ -184,7 +184,7 @@ internal fun TextInputDialog(
                 )
                 Text(
                     "${(if (side == Side.ME) myLang else partnerLang).label} → ${(if (side == Side.ME) partnerLang else myLang).label}，" +
-                        tr("译文会朗读并显示在对话里"),
+                        tr("译文显示在对话里，“朗读”开着时也会念"),
                     fontSize = AppType.caption, color = AppColors.TextDim,
                 )
             }
