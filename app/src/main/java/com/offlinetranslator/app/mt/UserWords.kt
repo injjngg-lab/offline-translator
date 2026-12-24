@@ -62,12 +62,12 @@ object UserWords {
     fun parse(json: String): List<Word> {
         val arr = JSONObject(json).optJSONArray("entries") ?: return emptyList()
         return (0 until arr.length()).mapNotNull { i ->
-            val o = arr.getJSONObject(i)
+            val o = arr.optJSONObject(i) ?: return@mapNotNull null   // 坏一条不连累其余
             val src = Lang.fromCode(o.optString("src")) ?: return@mapNotNull null
             val to = Lang.fromCode(o.optString("to")) ?: return@mapNotNull null
             val form = clean(o.optString("form")) ?: return@mapNotNull null
             val tr = clean(o.optString("tr")) ?: return@mapNotNull null
-            val asr = o.optJSONArray("asr")?.let { a -> (0 until a.length()).mapNotNull { clean(a.getString(it)) } }.orEmpty()
+            val asr = o.optJSONArray("asr")?.let { a -> (0 until a.length()).mapNotNull { clean(a.optString(it)) } }.orEmpty()
             Word(form, src, to, tr, asr, o.optBoolean("adult", false))
         }
     }
@@ -78,14 +78,17 @@ object UserWords {
             NewWords.Entry(
                 id = "user-$i", src = k.first, forms = listOf(k.second), tr = ws.associate { it.to.code to it.tr },
                 plain = "", asr = ws.flatMap { it.asr }.distinct().filter { it.lowercase() != k.second },
-                context = null, exclude = null, nofix = false, adult = ws.all { it.adult },
+                context = null, exclude = null, nofix = false, adult = ws.any { it.adult },   // 有一条标了“只在亲密模式用”就整条只在亲密模式用（宁严勿松，R52）
             )
         }
 
     /** 启动时（后台线程）读出来并装进新词表 */
     fun load(context: Context) {
         val text = file(context).takeIf { it.isFile }?.let { f -> runCatching { f.readText() }.getOrNull() }
-        words = text?.let { runCatching { parse(it) }.getOrNull() }.orEmpty()
+        val parsed = text?.let { runCatching { parse(it) } }
+        // 整个文件读不懂：留一份底，免得下次保存把原来的词全覆盖掉
+        if (parsed?.isFailure == true) runCatching { file(context).copyTo(File(file(context).parentFile, file(context).name + ".bad"), overwrite = true) }
+        words = parsed?.getOrNull().orEmpty()
         blockedList = text?.let { runCatching { parseBlocked(it) }.getOrNull() }.orEmpty()
         NewWords.setUser(entries(), blockedKeys())
     }
@@ -93,7 +96,7 @@ object UserWords {
     /** 改完存盘并马上生效 */
     @Synchronized
     fun save(context: Context, list: List<Word>, blocked: List<Blocked> = blockedList) {
-        val keep = list.take(MAX_WORDS)
+        val keep = list.takeLast(MAX_WORDS)   // 满了丢最早加的，不能悄悄丢掉刚加的
         val bl = blocked.distinctBy { NewWords.key(it.src.code, it.form) }.take(MAX_WORDS)
         val f = file(context)
         f.parentFile?.mkdirs()

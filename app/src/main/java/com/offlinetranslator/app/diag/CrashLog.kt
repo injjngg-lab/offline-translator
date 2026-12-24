@@ -49,7 +49,7 @@ object CrashLog {
                 val seen = prefs.getLong("seenExit", 0L)
                 val recent = am.getHistoricalProcessExitReasons(ctx.packageName, 0, 8).filter { it.timestamp > seen }
                 recent.maxOfOrNull { it.timestamp }?.let { prefs.edit().putLong("seenExit", it).apply() }
-                recent.filter { it.reason in BAD_REASONS }.take(2).forEach { parts += "【系统记录】\n" + describe(it) }
+                recent.filter { it.reason in BAD_REASONS || memoryLimited(it) }.take(2).forEach { parts += "【系统记录】\n" + describe(it) }
             }
         }
         if (parts.isEmpty()) return null
@@ -85,6 +85,11 @@ object CrashLog {
             com.offlinetranslator.app.media.CaptionEngine.lastDiag.let { if (it.isEmpty()) "" else "\n实时字幕翻译（最近一句）：$it" }
     }
 
+    /** 审查 P2：安卓 17 按整机内存给每个 App 设上限，超了被杀记成“其他”+ 说明里带 MemoryLimiter */
+    @androidx.annotation.RequiresApi(30)
+    private fun memoryLimited(info: ApplicationExitInfo): Boolean =
+        info.reason == ApplicationExitInfo.REASON_OTHER && info.description?.contains("MemoryLimiter", ignoreCase = true) == true
+
     private val BAD_REASONS = setOf(
         ApplicationExitInfo.REASON_CRASH,
         ApplicationExitInfo.REASON_CRASH_NATIVE,
@@ -104,6 +109,7 @@ object CrashLog {
             ApplicationExitInfo.REASON_LOW_MEMORY -> "内存不足被系统关闭"
             ApplicationExitInfo.REASON_SIGNALED -> "被系统信号终止"
             ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "资源占用过多被关闭"
+            ApplicationExitInfo.REASON_OTHER -> "内存超过系统上限被关闭"
             else -> "原因代码 ${info.reason}"
         }
         val sb = StringBuilder()

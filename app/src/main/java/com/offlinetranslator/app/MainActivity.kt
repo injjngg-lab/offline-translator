@@ -138,6 +138,7 @@ class MainActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val app = application as TranslatorApp
         app.controller.onNeedMic = needMic
+        com.offlinetranslator.app.update.AppUpdater.isBusy = { app.controller.state.value.let { it.activeSide != null || it.autoListening || it.holding || it.speaking || it.busy } }
         val onboarded = app.controller.settings.onboarded
         // 首次启动由引导页说明用途后再请求麦克风；之后每次启动缺权限才补请求
         if (onboarded && savedInstanceState == null &&

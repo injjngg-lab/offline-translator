@@ -108,7 +108,7 @@ fun DiagUploadRows(context: Context, s: Settings) {
     RowDivider()
     SwitchRow(
         title = tr("附带对话页录屏"),
-        subtitle = if (screenRec) tr("只录本 App 对话页最近约 3 分钟的画面（不录别的软件、通知和系统界面），上传时一起带上，方便查出字和闪烁")
+        subtitle = if (screenRec) tr("只录本 App 对话页最近约 10 分钟的画面（不录别的软件、通知和系统界面），上传时一起带上，方便查出字和闪烁")
         else tr("不录屏"),
         icon = Icons.Outlined.Videocam,
         checked = screenRec,
