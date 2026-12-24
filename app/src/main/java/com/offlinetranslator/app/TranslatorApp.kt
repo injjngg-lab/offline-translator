@@ -61,6 +61,8 @@ class TranslatorApp : Application() {
             com.offlinetranslator.app.mt.NewWordsUpdater.checkInBackground(this)
             // 专名词表（D-006E：英↔中快模型前先换地名人名品牌的标准译法）
             com.offlinetranslator.app.mt.ProperNames.load(this)
+            // 越泰老日韩↔中专名词表（D-007N：快模型前先换地名人名的标准译法；约 2.4 万条，后台加载）
+            com.offlinetranslator.app.mt.ProperNamesAsia.load(this)
         }, "load-glossary").start()
         // 看上下文的打分小模型（约 130 MB，下载了才加载；单独一个线程，不拖慢术语表等）。
         // D-022：亲密模式两档都不用它，默认不加载（省内存和启动时间）；只有自动档开着时才在启动时加载。手动下载完仍由 DownloadCenter 触发加载。

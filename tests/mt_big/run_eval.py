@@ -151,13 +151,25 @@ def run_vnx(cli, gguf, cases, threads):
     for (s, t), its in by.items():
         pl = ((lambda x: prompts.new_words.shared().plain(x, s)) if prompts.PLAIN_FOR_UNGLOSSED
               else (lambda x: prompts.new_words.shared().mix(x, s, t)) if prompts.MIX_FOR_VNX else (lambda x: x))   # App: vnxTranslate 同样先换新词
-        mixed = [prompts.vnx_names_in(pl(x).replace("\n", " "), s, t) if NAMES else (pl(x).replace("\n", " "), []) for _, x in its]   # D-006E：专名先换标准译法
-        tmp.write_text("\n".join(m for m, _ in mixed) + "\n", encoding="utf-8")
+        mixed = [prompts.vnx_names_in(pl(x).replace("\n", " "), s, t) if NAMES else (pl(x).replace("\n", " "), []) for _, x in its]   # D-006E：英↔中专名先换标准译法
+        xs = [m for m, _ in mixed]
+        # D-009N：App vnxTranslate 新词之后，中↔越泰日韩冷门专名换占位符，译完换回标准译法；占位符丢了用直接换译法的再翻一遍
+        phs = [prompts.names_asia_ph(x, s, t) if prompts.NAMES_ASIA_VNX else (x, []) for x in xs]
+
+        def vnx(lines):
+            tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            p = subprocess.run([cli, "-m", gguf, "-s", s, "-t", t, "-f", str(tmp), "--output-nul", "-th", str(threads), "-tb", str(threads)],
+                               capture_output=True, text=True, errors="replace")
+            o = p.stdout.split("\0")[:len(lines)]
+            assert len(o) == len(lines), (s, t, len(o), len(lines), p.stderr[-2000:])
+            return [y.strip() for y in o]
         t0 = time.time()
-        p = subprocess.run([cli, "-m", gguf, "-s", s, "-t", t, "-f", str(tmp), "--output-nul", "-th", str(threads), "-tb", str(threads)],
-                           capture_output=True, text=True, errors="replace")
-        o = p.stdout.split("\0")[:len(its)]
-        assert len(o) == len(its), (s, t, len(o), len(its), p.stderr[-2000:])
+        o = vnx([a for a, _ in phs])
+        o = [prompts.names_asia_fix(y, ins, t) if ins else y for y, (_, ins) in zip(o, phs)]
+        redo = [k for k, y in enumerate(o) if y is None]
+        if redo:
+            for k, y in zip(redo, vnx([prompts.names_asia(xs[k], s, t) for k in redo])):
+                o[k] = y
         dt = (time.time() - t0) * 1000 / len(its)
         for (n, _), y, (_, ins) in zip(its, o, mixed):
             c, _, _ = items[n]

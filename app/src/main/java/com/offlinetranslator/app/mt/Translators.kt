@@ -533,21 +533,35 @@ class OfflineTranslator(
             NewWords.MIX_FOR_VNX -> NewWords.mixFor(piece, from, to)
             else -> piece
         }
-        // D-006E：英↔中专名先换标准译法（中→英换英文、英→中换占位符 Z1），译完再修补/换回（与 prompts.vnx_names_in/out 一致）
-        val (named, inserted) = ProperNames.mixFor(words, from, to)
-        val input = SpokenNumbers.normalize(named, from)
-        val ph = inserted.any { it.ph.isNotEmpty() }
-        // D-004W：英语原文里不认识的词（不在词频表、不是新词、不是成人词表的词）先换成占位符，翻完换回原词——不让快模型瞎猜（pornogium→色情作品）。
-        // 亲密语境不换（俚语多，宁可不动）；占位符被模型弄丢了就用原句再翻一次（快模型一句 0.1～0.2 秒）
-        val (masked, pairs) = if (from == Lang.EN && !adult && to != Lang.EN) EnSound.oovMask(input, NewWords.enKeep()) else input to emptyList()
-        // 流式出字时占位符（专名 Z1、生词 XQZ）当场换回再显示
-        val show: (String) -> String = { t -> EnSound.oovRestore(t, pairs).let { if (ph) ProperNames.fixPartial(it, inserted) else it } }
-        var raw = VnxBridge.nativeTranslate(v, masked, from.code, to.code) { onText(show(it)) }?.trim()
-        if (raw != null && pairs.isNotEmpty()) {
-            raw = if (pairs.all { raw!!.contains(it.first) }) EnSound.oovRestore(raw, pairs)
-                else VnxBridge.nativeTranslate(v, input, from.code, to.code) { onText(if (ph) ProperNames.fixPartial(it, inserted) else it) }?.trim()
+        val out: String?
+        if (from == Lang.EN || to == Lang.EN) {
+            // D-006E：英↔中专名先换标准译法（中→英换英文、英→中换占位符 Z1），译完再修补/换回（与 prompts.vnx_names_in/out 一致）
+            val (named, inserted) = ProperNames.mixFor(words, from, to)
+            val input = SpokenNumbers.normalize(named, from)
+            val ph = inserted.any { it.ph.isNotEmpty() }
+            // D-004W：英语原文里不认识的词（不在词频表、不是新词、不是成人词表的词）先换成占位符，翻完换回原词——不让快模型瞎猜（pornogium→色情作品）。
+            // 亲密语境不换（俚语多，宁可不动）；占位符被模型弄丢了就用原句再翻一次（快模型一句 0.1～0.2 秒）
+            val (masked, pairs) = if (from == Lang.EN && !adult && to != Lang.EN) EnSound.oovMask(input, NewWords.enKeep()) else input to emptyList()
+            // 流式出字时占位符（专名 Z1、生词 XQZ）当场换回再显示
+            val show: (String) -> String = { t -> EnSound.oovRestore(t, pairs).let { if (ph) ProperNames.fixPartial(it, inserted) else it } }
+            var raw = VnxBridge.nativeTranslate(v, masked, from.code, to.code) { onText(show(it)) }?.trim()
+            if (raw != null && pairs.isNotEmpty()) {
+                raw = if (pairs.all { raw!!.contains(it.first) }) EnSound.oovRestore(raw, pairs)
+                    else VnxBridge.nativeTranslate(v, input, from.code, to.code) { onText(if (ph) ProperNames.fixPartial(it, inserted) else it) }?.trim()
+            }
+            out = raw?.let { ProperNames.fixOutput(it, inserted, from, to) }
+        } else {
+            // D-009N：中↔越泰日韩的冷门地名人名先换成占位符 Z1…（快模型不认术语表，抄汉字/泰文常抄错），译完换回标准译法；
+            // 大名（快模型本来认识）不换；占位符被它弄丢了，改用直接把译法换进原文再翻一次（与 prompts.NAMES_ASIA_VNX、run_eval 一致）
+            val (phText, ins) = if (ProperNamesAsia.MIX_FOR_VNX) ProperNamesAsia.mixPhFor(words, from, to) else words to emptyList()
+            val input = SpokenNumbers.normalize(phText, from)
+            var o = VnxBridge.nativeTranslate(v, input, from.code, to.code) { onText(if (ins.isEmpty()) it else ProperNamesAsia.fixPartial(it, ins)) }?.trim()
+            if (o != null && ins.isNotEmpty()) {
+                o = ProperNamesAsia.fixOutput(o, ins, to.code)
+                    ?: VnxBridge.nativeTranslate(v, SpokenNumbers.normalize(ProperNamesAsia.mixFor(words, from, to), from), from.code, to.code) { onText(it) }?.trim()
+            }
+            out = o
         }
-        val out = raw?.let { ProperNames.fixOutput(it, inserted, from, to) }
         if (out == null || unusable(out, piece)) return null
         lastModel = (if (v == vnxBaseHandle) vnxBasePath else vnxPath)?.let { File(it).name.removeSuffix(".gguf") }
         return plainVnx(out, from, to, adult)
@@ -1109,7 +1123,7 @@ class OfflineTranslator(
                 NewWords.PLAIN_FOR_UNGLOSSED -> NewWords.plainFor(text, from)
                 NewWords.MIX_FOR_MIL -> NewWords.mixFor(text, from, to)
                 else -> text
-            }
+            }.let { if (ProperNamesAsia.MIX_FOR_MIL) ProperNamesAsia.mixFor(it, from, to) else it }   // D-007N：中↔老挝专名先换标准译法
             val sn = milmmtName(from)
             val tn = milmmtName(to)
             return "Translate this from $sn to $tn:\n$sn: ${SpokenNumbers.normalize(t, from)}\n$tn:"

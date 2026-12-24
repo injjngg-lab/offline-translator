@@ -29,22 +29,44 @@ _KO_JOSA = "|".join(sorted(["은", "는", "이", "가", "을", "를", "에", "�
                            key=len, reverse=True))
 
 
-def _rx(form, lang):
+_KO_JOSA_SET = sorted(set(_KO_JOSA.split("|")), key=len, reverse=True)
+_IS_KATA = re.compile("[" + _KATA + "ー]")
+_IS_HAN = re.compile("[" + _HAN + "]")
+_IS_HANGUL = re.compile("[" + _HANGUL + "]")
+_KATA_FORM = re.compile("[" + _KATA + r"・ー\s]+")
+_HAN_FORM = re.compile("[" + _HAN + "]+")
+
+
+def _kind(form, lang):
+    """边界规则种类（不给每个写法编一个正则：2 万多条编正则加载要 20 多秒、多占 100 多 MB）"""
     f = form.lower()
-    if lang in ("th", "lo"):
-        return re.compile(r"\s*".join(re.escape(c) for c in f if not c.isspace()))
-    body = re.escape(f)
-    if lang == "vi":
-        return re.compile(r"(?<![^\W_])" + body + r"(?![^\W_])")
-    if lang == "ko":
-        return re.compile(r"(?<![" + _HANGUL + r"])" + body + r"(?:" + _KO_JOSA + r")?(?![" + _HANGUL + r"])")
     if lang == "ja":
-        if re.fullmatch("[" + _KATA + r"・ー\s]+", f):
-            return re.compile(r"(?<![" + _KATA + r"ー])" + body + r"(?![" + _KATA + r"ー])")
-        if re.fullmatch("[" + _HAN + "]+", f):
-            return re.compile(r"(?<![" + _HAN + r"])" + body + r"(?![" + _HAN + r"])")
-        return re.compile(body)
-    return re.compile(body)
+        return "kata" if _KATA_FORM.fullmatch(f) else ("han" if _HAN_FORM.fullmatch(f) else "")
+    return lang if lang in ("vi", "ko") else ""
+
+
+def _word(c):
+    return c.isalnum()
+
+
+def _bound_ok(low, a, b, kind):
+    """low[a:b] 是写法本身；按种类查前后边界"""
+    prev = low[a - 1] if a > 0 else ""
+    if kind == "vi":
+        return not (prev and _word(prev)) and not (b < len(low) and _word(low[b]))
+    if kind == "ko":
+        if prev and _IS_HANGUL.match(prev):
+            return False
+        if b >= len(low) or not _IS_HANGUL.match(low[b]):
+            return True
+        for j in _KO_JOSA_SET:
+            if low.startswith(j, b) and (b + len(j) >= len(low) or not _IS_HANGUL.match(low[b + len(j)])):
+                return True
+        return False
+    if kind in ("kata", "han"):
+        rx = _IS_KATA if kind == "kata" else _IS_HAN
+        return not (prev and rx.match(prev)) and not (b < len(low) and rx.match(low[b]))
+    return True
 
 
 # 中文没有词边界：音译名里的片段（加西亚里的“西亚”、阿曼达里的“阿曼”、索尼娅里的“索尼”）不算。
@@ -66,6 +88,10 @@ _KO_NEG = {
 }
 
 
+# 泰/老挝：国名前面紧挨“ภาษา/ພາສາ”（语言）就是语言名（ภาษาอังกฤษ 英语、ພາສາຈີນ 中文），不换成国名
+_LANG_NAME = re.compile(r"(?:ภาษา|ພາສາ)\s*$")
+
+
 def _sentence_start(text, i):
     j = i - 1
     while j >= 0 and text[j] in " \t\"'“‘(":
@@ -79,13 +105,14 @@ class ProperNamesAsia:
         # 语言 -> [(长度, 写法键, 正则, 只认大写, 条目号)]，长写法在前
         self.forms = {l: [] for l in ["zh"] + LANGS}
         self.entries = cfg["entries"]
+        self.known = set(cfg.get("known", []))   # 名气大的条目：占位符做法不换（快模型本来就认识）
         for i, e in enumerate(self.entries):
             for l, (out, fs) in e.items():
                 for f in fs:
                     cap = f.startswith("^")
                     f = f.lstrip("^")
                     key = re.sub(r"\s+", "", f.lower()) if l in ("th", "lo") else f.lower()
-                    self.forms[l].append((len(key), key, _rx(f, l) if l != "zh" else None, cap, i, f))
+                    self.forms[l].append((len(key), key, _kind(f, l) if l != "zh" else None, cap, i, f))
         for v in self.forms.values():
             v.sort(key=lambda x: -x[0])
         self.zh_map = {}
@@ -128,7 +155,9 @@ class ProperNamesAsia:
                     continue
                 a = pos[i] if pos else i
                 b = (pos[i + len(key) - 1] + 1) if pos else i + len(key)
-                if pos is None and not rx.match(low, a):
+                if pos is None and not _bound_ok(low, a, b, rx):
+                    continue
+                if lang in ("th", "lo") and _LANG_NAME.search(text[:a]):   # ภาษาอังกฤษ = 英语，不是“英国”
                     continue
                 if lang == "ko" and key in _KO_NEG:
                     neg = _KO_NEG[key]
@@ -164,6 +193,33 @@ class ProperNamesAsia:
         out.append(text[last:])
         return "".join(out), ins
 
+    def mix_ph(self, text, src, tgt):
+        """占位符做法（D-007N 本机实测更好）：专名换成 Z1、Z2…交给快模型，译完再换成目标语言标准译法（fix_output）。
+        快模型抄汉字/泰文常抄错或改拼法（头顿→原东），占位符它原样保留。返回 (换后的文字, [(占位符, 译法)])"""
+        if not ENABLED or "zh" not in (src, tgt) or src == tgt or (src if src != "zh" else tgt) not in LANGS:
+            return text, []
+        out, last, ins = [], 0, []
+        for a, b, j in self.hits(text, src):
+            t = self.entries[j].get(tgt)
+            if not t:
+                continue
+            if j in self.known and KNOWN_MODE == "skip":
+                continue
+            if j in self.known and KNOWN_MODE == "direct":
+                out.append(text[last:a])
+                out.append(t[0])
+                last = b
+                continue
+            ph = f"Z{len(ins) + 1}"
+            sep_l = " " if src in ("vi", "ko") and a > 0 and text[a - 1].isalnum() else ""
+            sep_r = " " if src in ("vi", "ko") and b < len(text) and text[b].isalnum() and not (src == "ko" and _IS_HANGUL.match(text[b])) else ""
+            out.append(text[last:a])
+            out.append(sep_l + ph + sep_r)
+            ins.append((ph, t[0]))
+            last = b
+        out.append(text[last:])
+        return "".join(out), ins
+
     def lookup(self, text, src, tgt):
         """给认术语表的模型（混元）：[(原文写法, 译法)]"""
         return self.mix(text, src, tgt)[1]
@@ -177,3 +233,70 @@ def shared():
     if _SHARED is None:
         _SHARED = ProperNamesAsia(json.loads(ASSET.read_text(encoding="utf-8")))
     return _SHARED
+
+
+_NOSPACE = ("zh", "ja", "th", "lo")
+KNOWN_MODE = "skip"   # 名气大的条目在占位符做法里：ph=也换占位符，skip=不换（本机字幕句整句分数不掉、冷门名字仍 97～100% 对），direct=直接换译法
+
+
+def _batchim(c):
+    o = ord(c) - 0xAC00
+    return 0 <= o < 11172 and o % 28 != 0, 0 <= o < 11172 and o % 28 == 8   # (有收音, 收音是 ㄹ)
+
+
+_KO_PAIRS = [("을", "를"), ("은", "는"), ("과", "와"), ("이", "가")]
+
+
+def _ko_josa(out, end, name):
+    """韩语：占位符换回名字后，后面紧跟的助词按名字最后一个字有没有收音改（오코너을 → 오코너를）"""
+    last = name[-1:]
+    if not last or not (0xAC00 <= ord(last) <= 0xD7A3):
+        return out
+    has, rieul = _batchim(last)
+    rest = out[end:]
+    if rest.startswith("으로") or (rest.startswith("로") and not rest.startswith("로서")):
+        want = "로" if (not has or rieul) else "으로"
+        cur = "으로" if rest.startswith("으로") else "로"
+        return out[:end] + want + rest[len(cur):]
+    for a, b in _KO_PAIRS:
+        for cur in (a, b):
+            if rest.startswith(cur):
+                nxt = rest[len(cur):len(cur) + 1]
+                if a == "이" and nxt and _IS_HANGUL.match(nxt):   # 이다/이에요 这类不是主格助词，不动
+                    return out
+                want = a if has else b
+                return out[:end] + want + rest[len(cur):]
+    return out
+
+
+def fix_output(out, ins, tgt):
+    """快模型译文里的占位符换回标准译法；有占位符丢了返回 None（调用方改用换译法的做法再翻）。
+    泰/老挝/日/中文译文去掉占位符两边模型加的空格；韩语改名字后面的助词。与 App ProperNamesAsia.fixOutput 一致"""
+    for ph, t in ins:
+        if not re.search(ph + r"(?![0-9])", out):
+            return None
+    for ph, t in ins:
+        while True:
+            m = re.search((r"[ \t]*" if tgt in _NOSPACE else "") + ph + r"(?![0-9])" + (r"[ \t]*" if tgt in _NOSPACE else ""), out)
+            if not m:
+                break
+            a, b = m.start(), m.end()
+            if tgt in _NOSPACE:   # 左边是拉丁字母/数字时留一个空格（日语 Wi-Fi Z1 之类）
+                lsp = " " if a > 0 and out[a - 1].isascii() and out[a - 1].isalnum() else ""
+                rsp = " " if b < len(out) and out[b].isascii() and out[b].isalnum() else ""
+                out = out[:a] + lsp + t + rsp + out[b:]
+                end = a + len(lsp) + len(t)
+            else:
+                out = out[:a] + t + out[b:]
+                end = a + len(t)
+            if tgt == "ko":
+                out = _ko_josa(out, end, t)
+    return out
+
+
+def fix_partial(part, ins):
+    """流式出字时：已出现的占位符先换回去，末尾半截的占位符（Z、Z1 还没出完）先不显示"""
+    for ph, t in ins:
+        part = re.sub(ph + r"(?![0-9])", t, part)
+    return re.sub(r"\s*(?<![A-Za-z0-9])Z[0-9]*$", "", part)
+
