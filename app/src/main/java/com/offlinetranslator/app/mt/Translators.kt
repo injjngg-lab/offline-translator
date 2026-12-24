@@ -50,6 +50,23 @@ data class PhotoExtras(val terms: List<Pair<String, String>>, val menuHint: Bool
 const val MENU_HINT_ZH = "这是餐厅、咖啡馆、酒吧或按摩店价目表上的一项。"
 
 /**
+ * 译文是中文时把数字统一显示成阿拉伯数字（R87，用户 12-24“统一阿拉伯数字好看点”），规则见 [com.offlinetranslator.app.asr.ZhNumbers]。
+ * 边出边显示的译文用 streamSafe：末尾没出完的数字先压着不送，已经显示的字不回头改；整句出完再统一一遍。
+ */
+internal object ZhOut {
+    fun finish(to: Lang, text: String): String = com.offlinetranslator.app.asr.ZhNumbers.out(to, text)
+
+    fun partial(to: Lang, onPartial: (String) -> Unit): (String) -> Unit {
+        if (to != Lang.ZH) return onPartial
+        var last = ""
+        return { cur ->
+            val shown = runCatching { com.offlinetranslator.app.asr.ZhNumbers.streamSafe(cur) }.getOrDefault(cur)
+            if (shown.isNotEmpty() && shown != last) { last = shown; onPartial(shown) }
+        }
+    }
+}
+
+/**
  * 翻译接口。translateStreaming 的 onPartial 收到的是“到目前为止的译文”（不断变长，不是增量），
  * 可直接显示，也可交给 SentenceChunker 切句边译边读；回调可能在任意后台线程上执行。
  */
@@ -516,21 +533,35 @@ class OfflineTranslator(
             NewWords.MIX_FOR_VNX -> NewWords.mixFor(piece, from, to)
             else -> piece
         }
-        // D-006E：英↔中专名先换标准译法（中→英换英文、英→中换占位符 Z1），译完再修补/换回（与 prompts.vnx_names_in/out 一致）
-        val (named, inserted) = ProperNames.mixFor(words, from, to)
-        val input = SpokenNumbers.normalize(named, from)
-        val ph = inserted.any { it.ph.isNotEmpty() }
-        // D-004W：英语原文里不认识的词（不在词频表、不是新词、不是成人词表的词）先换成占位符，翻完换回原词——不让快模型瞎猜（pornogium→色情作品）。
-        // 亲密语境不换（俚语多，宁可不动）；占位符被模型弄丢了就用原句再翻一次（快模型一句 0.1～0.2 秒）
-        val (masked, pairs) = if (from == Lang.EN && !adult && to != Lang.EN) EnSound.oovMask(input, NewWords.enKeep()) else input to emptyList()
-        // 流式出字时占位符（专名 Z1、生词 XQZ）当场换回再显示
-        val show: (String) -> String = { t -> EnSound.oovRestore(t, pairs).let { if (ph) ProperNames.fixPartial(it, inserted) else it } }
-        var raw = VnxBridge.nativeTranslate(v, masked, from.code, to.code) { onText(show(it)) }?.trim()
-        if (raw != null && pairs.isNotEmpty()) {
-            raw = if (pairs.all { raw!!.contains(it.first) }) EnSound.oovRestore(raw, pairs)
-                else VnxBridge.nativeTranslate(v, input, from.code, to.code) { onText(if (ph) ProperNames.fixPartial(it, inserted) else it) }?.trim()
+        val out: String?
+        if (from == Lang.EN || to == Lang.EN) {
+            // D-006E：英↔中专名先换标准译法（中→英换英文、英→中换占位符 Z1），译完再修补/换回（与 prompts.vnx_names_in/out 一致）
+            val (named, inserted) = ProperNames.mixFor(words, from, to)
+            val input = SpokenNumbers.normalize(named, from)
+            val ph = inserted.any { it.ph.isNotEmpty() }
+            // D-004W：英语原文里不认识的词（不在词频表、不是新词、不是成人词表的词）先换成占位符，翻完换回原词——不让快模型瞎猜（pornogium→色情作品）。
+            // 亲密语境不换（俚语多，宁可不动）；占位符被模型弄丢了就用原句再翻一次（快模型一句 0.1～0.2 秒）
+            val (masked, pairs) = if (from == Lang.EN && !adult && to != Lang.EN) EnSound.oovMask(input, NewWords.enKeep()) else input to emptyList()
+            // 流式出字时占位符（专名 Z1、生词 XQZ）当场换回再显示
+            val show: (String) -> String = { t -> EnSound.oovRestore(t, pairs).let { if (ph) ProperNames.fixPartial(it, inserted) else it } }
+            var raw = VnxBridge.nativeTranslate(v, masked, from.code, to.code) { onText(show(it)) }?.trim()
+            if (raw != null && pairs.isNotEmpty()) {
+                raw = if (pairs.all { raw!!.contains(it.first) }) EnSound.oovRestore(raw, pairs)
+                    else VnxBridge.nativeTranslate(v, input, from.code, to.code) { onText(if (ph) ProperNames.fixPartial(it, inserted) else it) }?.trim()
+            }
+            out = raw?.let { ProperNames.fixOutput(it, inserted, from, to) }
+        } else {
+            // D-009N：中↔越泰日韩的冷门地名人名先换成占位符 Z1…（快模型不认术语表，抄汉字/泰文常抄错），译完换回标准译法；
+            // 大名（快模型本来认识）不换；占位符被它弄丢了，改用直接把译法换进原文再翻一次（与 prompts.NAMES_ASIA_VNX、run_eval 一致）
+            val (phText, ins) = if (ProperNamesAsia.MIX_FOR_VNX) ProperNamesAsia.mixPhFor(words, from, to) else words to emptyList()
+            val input = SpokenNumbers.normalize(phText, from)
+            var o = VnxBridge.nativeTranslate(v, input, from.code, to.code) { onText(if (ins.isEmpty()) it else ProperNamesAsia.fixPartial(it, ins)) }?.trim()
+            if (o != null && ins.isNotEmpty()) {
+                o = ProperNamesAsia.fixOutput(o, ins, to.code)
+                    ?: VnxBridge.nativeTranslate(v, SpokenNumbers.normalize(ProperNamesAsia.mixFor(words, from, to), from), from.code, to.code) { onText(it) }?.trim()
+            }
+            out = o
         }
-        val out = raw?.let { ProperNames.fixOutput(it, inserted, from, to) }
         if (out == null || unusable(out, piece)) return null
         lastModel = (if (v == vnxBaseHandle) vnxBasePath else vnxPath)?.let { File(it).name.removeSuffix(".gguf") }
         return plainVnx(out, from, to, adult)
@@ -610,6 +641,10 @@ class OfflineTranslator(
     /** 同上，[extra] 给拍照翻译菜单页用（onPartial 留在最后，调用处可以照旧写尾随 lambda） */
     suspend fun translate(text: String, from: Lang, to: Lang, history: List<Turn>, extra: PhotoExtras?,
                           onPartial: (String) -> Unit): String =
+        ZhOut.finish(to, translateRaw(text, from, to, history, extra, ZhOut.partial(to, onPartial)))
+
+    private suspend fun translateRaw(text: String, from: Lang, to: Lang, history: List<Turn>, extra: PhotoExtras?,
+                                     onPartial: (String) -> Unit): String =
         withContext(Dispatchers.Default) {
             ensureLoaded()
             val (adult, pieces) = plan(text, from)
@@ -689,6 +724,10 @@ class OfflineTranslator(
      */
     suspend fun translateStreaming(
         text: String, from: Lang, to: Lang, history: List<Turn>, lead: String? = null, seam: String? = null, onPartial: (String) -> Unit,
+    ): String = ZhOut.finish(to, translateStreamingRaw(text, from, to, history, lead, seam, ZhOut.partial(to, onPartial)))
+
+    private suspend fun translateStreamingRaw(
+        text: String, from: Lang, to: Lang, history: List<Turn>, lead: String?, seam: String?, onPartial: (String) -> Unit,
     ): String =
         withContext(Dispatchers.Default) {
             val t0 = System.nanoTime()
@@ -1084,7 +1123,7 @@ class OfflineTranslator(
                 NewWords.PLAIN_FOR_UNGLOSSED -> NewWords.plainFor(text, from)
                 NewWords.MIX_FOR_MIL -> NewWords.mixFor(text, from, to)
                 else -> text
-            }
+            }.let { if (ProperNamesAsia.MIX_FOR_MIL) ProperNamesAsia.mixFor(it, from, to) else it }   // D-007N：中↔老挝专名先换标准译法
             val sn = milmmtName(from)
             val tn = milmmtName(to)
             return "Translate this from $sn to $tn:\n$sn: ${SpokenNumbers.normalize(t, from)}\n$tn:"
@@ -1177,7 +1216,7 @@ class OnlineTranslator(private val settings: Settings) : Translator {
 
     /** 超时会真正取消网络请求，保证按时退回离线翻译 */
     suspend fun translate(text: String, from: Lang, to: Lang, history: List<Turn>): String =
-        withTimeout(settings.onlineTimeoutMs) { request(text, from, to, history) }
+        ZhOut.finish(to, withTimeout(settings.onlineTimeoutMs) { request(text, from, to, history) })
 
     override suspend fun translate(text: String, from: Lang, to: Lang): String = translate(text, from, to, emptyList())
 
@@ -1190,6 +1229,10 @@ class OnlineTranslator(private val settings: Settings) : Translator {
      * 失败或超时抛异常，由调用方按现有逻辑退回离线翻译。onPartial 在网络线程上回调。
      */
     suspend fun translateStreaming(
+        text: String, from: Lang, to: Lang, history: List<Turn>, onPartial: (String) -> Unit,
+    ): String = ZhOut.finish(to, translateStreamingRaw(text, from, to, history, ZhOut.partial(to, onPartial)))
+
+    private suspend fun translateStreamingRaw(
         text: String, from: Lang, to: Lang, history: List<Turn>, onPartial: (String) -> Unit,
     ): String = coroutineScope {
         val first = CompletableDeferred<Unit>()

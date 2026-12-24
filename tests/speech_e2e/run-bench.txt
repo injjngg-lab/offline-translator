@@ -143,13 +143,22 @@
 # quiet=zh:high=sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17@999
 # （d017l-zh-q3 已触发）
 # d017l-zh-q3num：同上，只多 zh_num=1
-langs=zh
-label=d017l-zh-q3num
-shards=6
-limit_real=300
+# langs=zh
+# label=d017l-zh-q3num
+# shards=6
+# limit_real=300
+# comet=true
+# conds=clean,phone
+# mt_groups=clean,phone
+# mt_tiers=standard,high
+# quiet=zh:high=sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17@999
+# zh_num=1
+# d017l-replay（12-24）：长段线改完收音切段（D-032L～D-034L：更小声也不漏听、12 秒必切切口重叠、半句留到下一段）后，
+# 越/泰/老挝/日/韩五语整链路回放一遍，看漏话（dropped）、错字、翻译分有没有被带坏；普通话用同一天的 d017l-zh-q3。
+langs=vi th lo ja ko
+label=d017l-replay
+shards=3
+limit_real=200
 comet=true
-conds=clean,phone
-mt_groups=clean,phone
-mt_tiers=standard,high
-quiet=zh:high=sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17@999
-zh_num=1
+conds=clean,phone,noisy,close,whisper
+mt_groups=clean,phone noisy

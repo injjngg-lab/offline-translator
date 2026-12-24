@@ -2978,6 +2978,64 @@
      "unit": "s"
     }
    }
+  },
+  {
+   "round": "D-013V",
+   "date": "2026-12-24",
+   "source": "caption_bench 本机单进程顺序跑，对白各 8 条流，识别耗时放大 3 倍估手机（CAPTION_ASR_SCALE=3）；roll=原做法（到点时识别没做完就等下一个整拍），rollK=忙完马上补一拍（本轮采用）。报告 tests/media_cap/reports/nonverbal-tick-2026-12-24.md",
+   "commit": null,
+   "ref": "delivery-log D-013V",
+   "wavs": null,
+   "metrics": {
+    "caption_en_show_p50_before": {
+     "value": 0.743,
+     "unit": "s"
+    },
+    "caption_en_show_p50": {
+     "value": 0.744,
+     "unit": "s"
+    },
+    "caption_en_show_p90_before": {
+     "value": 1.502,
+     "unit": "s"
+    },
+    "caption_en_show_p90": {
+     "value": 1.45,
+     "unit": "s"
+    },
+    "caption_en_final_p50_before": {
+     "value": 2.457,
+     "unit": "s"
+    },
+    "caption_en_final_p50": {
+     "value": 2.353,
+     "unit": "s"
+    },
+    "caption_zh_show_p50_before": {
+     "value": 0.86,
+     "unit": "s"
+    },
+    "caption_zh_show_p50": {
+     "value": 0.801,
+     "unit": "s"
+    },
+    "caption_zh_show_p90_before": {
+     "value": 1.754,
+     "unit": "s"
+    },
+    "caption_zh_show_p90": {
+     "value": 1.408,
+     "unit": "s"
+    },
+    "caption_zh_final_p50_before": {
+     "value": 2.087,
+     "unit": "s"
+    },
+    "caption_zh_final_p50": {
+     "value": 2.164,
+     "unit": "s"
+    }
+   }
   }
  ]
 }

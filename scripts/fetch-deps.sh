@@ -10,6 +10,9 @@ SHERPA_VERSION="${SHERPA_VERSION:-v2.0.4}"
 # 官方包自带 onnxruntime 1.28.2，在 arm64 手机上预打包 MatMulNBits 4 位权重会崩（大 Cohere 2B 一加载就闪退）。
 # SHERPA_ORT=1.28.2 可退回官方包。
 SHERPA_ORT="${SHERPA_ORT:-1.32.0}"
+# D-010E：自编库另打补丁，Cohere 解码上限每秒 12 个词元（tests/ci/patch_sherpa_cohere_cap.py），包名带 -cap12。
+# App 的 asr/CohereCap.kt 按这个上限判断“被截”；退回不带补丁的库（SHERPA_SUFFIX= ）要把 CohereCap 改回每秒 6 个。
+SHERPA_SUFFIX="${SHERPA_SUFFIX--cap12}"
 LLAMA_TAG="${LLAMA_TAG:-b13002}"
 
 # 需要的 CPU 架构：真机 arm64-v8a；模拟器测试再加 x86_64
@@ -22,7 +25,7 @@ if [ $need = 1 ]; then
   if [ "$SHERPA_ORT" = "1.28.2" ]; then
     url="https://github.com/k2-fsa/sherpa-onnx/releases/download/${SHERPA_VERSION}/sherpa-onnx-${SHERPA_VERSION}-android.tar.bz2"
   else
-    url="https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/sherpa-onnx-${SHERPA_VERSION}-ort${SHERPA_ORT}-android.tar.bz2"
+    url="https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/sherpa-onnx-${SHERPA_VERSION}-ort${SHERPA_ORT}${SHERPA_SUFFIX}-android.tar.bz2"
   fi
   curl -fSL -o "$tmp/sherpa.tar.bz2" "$url"
   tar xjf "$tmp/sherpa.tar.bz2" -C "$tmp"
