@@ -206,13 +206,13 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
             return out.joinToString(sep)
         }
 
-        /** 两段译文接起来：中日泰文直接接，其他语言空一格 */
+        /** 两段译文接起来：中日文直接接，其他语言空一格。泰语也空格（R96）：泰文不写句号，靠空格分句，粘在一起看不出断句，朗读也切不开 */
         fun joinTranslation(a: String, b: String, to: Lang): String {
             val x = a.trim()
             val y = b.trim()
             if (x.isEmpty()) return y
             if (y.isEmpty()) return x
-            return if (to == Lang.ZH || to == Lang.JA || to == Lang.TH) x + y else "$x $y"
+            return if (to == Lang.ZH || to == Lang.JA) x + y else "$x $y"
         }
 
         /** 只留结尾 [units] 个字（中日泰按字，老挝语词间也不空格、3 个字母算 1，其他按词） */

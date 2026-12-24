@@ -437,7 +437,7 @@ class OfflineTranslator(
         val f = ggufOf(ModelCatalog.MT_VNX) ?: return 0L
         if (vnxHandle != 0L && vnxPath == f.path) return vnxHandle
         if (vnxPath == f.path) return 0L
-        releaseVnx()
+        releaseVnxAdult()
         vnxPath = f.path
         if (!VnxBridge.available) return 0L
         val h = VnxBridge.nativeLoad(f.path, vnxThreads(), vnxPromptThreads())
@@ -447,10 +447,15 @@ class OfflineTranslator(
 
     @Synchronized
     private fun releaseVnx() {
+        releaseVnxAdult()
+        releaseVnxBase()
+    }
+
+    @Synchronized
+    private fun releaseVnxAdult() {
         if (vnxHandle != 0L) VnxBridge.nativeFree(vnxHandle)
         vnxHandle = 0L
         vnxPath = null
-        releaseVnxBase()
     }
 
     @Synchronized
@@ -479,7 +484,7 @@ class OfflineTranslator(
         if (EN_UNLISTED_NAME_TO_MAIN && !userFast && from == Lang.EN && hasUnlistedEnName(piece, to)) return false
         // D-001W：有新词热词的句子快模型翻对约 20%、混元带术语 96%，但换混元每句多 0.5～1.3 秒（云端同机 VoxNexus 130～200 ms / 混元 700～1500 ms）。
         // 用户 12-23“感觉对正常对话影响太大了”“不合适就不要，或者放到高质量”→ 标准档照旧走快模型；高质量档本来就不用快模型（上面 preferQuality），带术语翻。
-        val useFast = fastHandle != 0L && (preferFast || SpeechSegmenter.units(piece, from.code) <= FAST_MAX_UNITS)
+        val useFast = smallInHigh(adult && !userFast, fastHandle != 0L || settings.fastShortInHigh, preferFast, SpeechSegmenter.units(piece, from.code))
         return useFast || (loadedPath?.let { File(it).length() } ?: 0L) <= BIG_MODEL_BYTES
     }
 
@@ -643,10 +648,16 @@ class OfflineTranslator(
      * 不管哪种，特别长的话（手动结束录音一口气说很久）再切成模型装得下的几块，免得后半截被截断。
      * 成人语境只按整句登记一次（分出来的各段不再各记一次，免得把“最近几句”的窗口挤掉）。
      */
-    private fun plan(text: String, from: Lang): Pair<Boolean, List<String>> {
+    private fun plan(text: String, from: Lang, to: Lang): Pair<Boolean, List<String>> {
         val adult = AdultContext.observe(text, from)
         val base = if (adult) SpeechSegmenter.segments(text, from.code).ifEmpty { listOf(text) } else listOf(text)
-        return adult to base.flatMap { SpeechSegmenter.chunks(it, from.code) }
+        return adult to base.flatMap { chunksFor(it, from, to) }
+    }
+
+    /** 长段切块；译成老挝文又不走老挝语专用模型时切得更短（见 [GenBudget.pieces]） */
+    private fun chunksFor(text: String, from: Lang, to: Lang): List<String> {
+        val viaMilmmt = from == Lang.ZH && (loadedPath?.let { File(it).length() } ?: 0L) <= BIG_MODEL_BYTES && models.isInstalled(ModelCatalog.MT_LO)
+        return GenBudget.pieces(text, from, to, viaMilmmt)
     }
 
     suspend fun translate(text: String, from: Lang, to: Lang, onPartial: (String) -> Unit): String =
@@ -665,7 +676,7 @@ class OfflineTranslator(
                                      onPartial: (String) -> Unit): String =
         withContext(Dispatchers.Default) {
             ensureLoaded()
-            val (adult, pieces) = plan(text, from)
+            val (adult, pieces) = plan(text, from, to)
             // 分成几段翻的，每段译文要收尾（句首大写、补句末标点）才能接成一整段
             val tidyOut = adult || pieces.size > 1
             val sep = SpeechSegmenter.joiner(to.code)
@@ -757,9 +768,9 @@ class OfflineTranslator(
             // D-014 提速：看上下文的打分小模型（手机每句 15–30 ms）和翻译第一段并行——先按“普通对话”的方案开翻，
             // 打分出结果前译文先不往外送（[gate]），结果一致就接着送，不一致（这句其实进了成人语境）就停下按成人方案重翻。
             // 打分比翻译出第一个字快得多，所以界面上看不到“先出普通译文再换”的闪动。
-            val guess = speculativePlan(text, from)
-            val planned = if (guess != null) java.util.concurrent.CompletableFuture.supplyAsync { timedPlan(text, from) } else null
-            var plan0 = guess ?: timedPlan(text, from)
+            val guess = speculativePlan(text, from, to)
+            val planned = if (guess != null) java.util.concurrent.CompletableFuture.supplyAsync { timedPlan(text, from, to) } else null
+            var plan0 = guess ?: timedPlan(text, from, to)
             while (true) {
                 val gate = if (planned != null && plan0 === guess) SpecGate(guess, planned) else null
                 val out = streamPieces(plan0, from, to, history, lead, job, gate, onPartial, seam)
@@ -770,19 +781,19 @@ class OfflineTranslator(
         }
 
     /** [plan]（判断这句在不在成人语境，含打分小模型）并记下耗时，“每句耗时”显示用 */
-    private fun timedPlan(text: String, from: Lang): Pair<Boolean, List<String>> {
+    private fun timedPlan(text: String, from: Lang, to: Lang): Pair<Boolean, List<String>> {
         val t0 = System.nanoTime()
-        return plan(text, from).also { lastJudgeNs = System.nanoTime() - t0 }
+        return plan(text, from, to).also { lastJudgeNs = System.nanoTime() - t0 }
     }
 
     /**
      * 能不能先按普通对话开翻、和打分小模型并行：这语言接了打分小模型、这句词表不认定是成人话、也不在成人语境里
      * （这些情况多半要进成人语境或不跑打分，猜了也白猜）。返回猜的方案（普通对话），不能猜返回 null。
      */
-    private fun speculativePlan(text: String, from: Lang): Pair<Boolean, List<String>>? {
+    private fun speculativePlan(text: String, from: Lang, to: Lang): Pair<Boolean, List<String>>? {
         if (!SPECULATE_PLAN || ContextScorer.current?.enabled(from.code) != true) return null
         if (AdultContext.forced || AdultContext.peek(text, from)) return null
-        return false to SpeechSegmenter.chunks(text, from.code)
+        return false to chunksFor(text, from, to)
     }
 
     /** 先开翻的那段：打分结果出来前把译文扣住，出来后和猜的一致就放行，不一致就叫停 */
@@ -975,6 +986,18 @@ class OfflineTranslator(
         loadedPath = null
     }
 
+    /**
+     * 换了语言对：新的两种语言用不到的专用翻译模型放掉（R96：原来从老挝语换到别的语言，约 2.5 GB 的老挝语模型一直占着内存）。
+     * 以后又要用会自动再加载。调用方占着翻译锁。
+     */
+    @Synchronized
+    fun retainOnly(langs: Collection<Lang>) {
+        val keep = ModelCatalog.mtExtraPacksFor(langs).map { it.id }
+        if (ModelCatalog.MT_LO.id !in keep) releaseLo()
+        if (ModelCatalog.MT_VNX.id !in keep) releaseVnxAdult()
+        if (ModelCatalog.MT_VNX_BASE.id !in keep) releaseVnxBase()
+    }
+
     /** 高质量档现在是不是退回了 1.8B（界面上给“重试”用） */
     val fellBack: Boolean get() = fallbackReason != null
 
@@ -998,6 +1021,14 @@ class OfflineTranslator(
         val LONG_TURN_REFINE_FROM = setOf(Lang.ZH)
         /** 高质量档里不超过这么多字/词的普通对话短句交给 1.8B（见 [pick]） */
         const val FAST_MAX_UNITS = 12
+
+        /**
+         * 高质量档（主模型是 7B）里这一段交不交给快速小模型 VoxNexus。[allowed] = 设置里“短句用快速模型”开着，或已经留着 1.8B。R96 改了两处：
+         * - 原来要 1.8B 也下载了才肯用，直接选高质量档的人下了小模型却一次也用不上 → 不再要求；
+         * - 亲密短句原来也会给它，和 [pick]、设置说明（亲密对话用 7B）不一致 → 亲密句归 7B，除非速度优先（草稿、字幕）或用户自己开了“翻译优先速度”
+         */
+        fun smallInHigh(adult: Boolean, allowed: Boolean, preferFast: Boolean, units: Int): Boolean =
+            preferFast || (allowed && !adult && units <= FAST_MAX_UNITS)
         /**
          * 拍照翻译（12-21 真机“拍照翻译有点慢”）：高质量档里拍照的每一块都交给 1.8B，不按长短分给 7B。
          * 一页合同十几段、一段七十来字，7B 每段几秒、整页要等很久；数字见 delivery-log D-002P。

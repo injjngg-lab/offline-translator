@@ -397,6 +397,8 @@ object ModelCatalog {
         /** 上一次判断的结果（草稿识别跟着正式识别走：正式在用抗噪模型时草稿也换） */
         val lastFast: Boolean get() = fast
 
+        fun reset() { fast = true }
+
         fun useFast(raw: Double?, gain: Double, snr: Double?): Boolean = decide(raw, gain, snr).also { fast = it }
 
         companion object {
@@ -783,7 +785,9 @@ object ModelCatalog {
      * 草稿直接用它的话，说着老挝语屏幕先出一串泰文、定稿才换成老挝文（R94 同类问题）；下载了老挝 FastConformer 就用它（同样快）。
      */
     fun draftAsrPackFor(lang: Lang, installed: (ModelPack) -> Boolean): ModelPack =
-        if (lang == Lang.LO && installed(ASR_LO_FC)) ASR_LO_FC else asrPackFor(lang, QualityTier.STANDARD)
+        if (lang == Lang.LO && installed(ASR_LO_FC)) ASR_LO_FC
+        // R96：中英日韩的专用快模型没下载（比如只用高质量档）→ SenseVoice 顶上，不至于整段没有草稿
+        else asrPackFor(lang, QualityTier.STANDARD).let { if (!installed(it) && lang in SENSEVOICE_LANGS && installed(ASR_SENSEVOICE)) ASR_SENSEVOICE else it }
 
     /**
      * 按档位选识别模型（按 FLEURS 真人录音实测结果）：
@@ -821,6 +825,20 @@ object ModelCatalog {
             Lang.AR -> if (AR_USE_COHERE) ASR_AR_COHERE else ASR_OMNI_1B
         }
     }
+
+    /**
+     * 只给草稿用、可有可无的识别模型：高质量档英语正式识别用大号，草稿要快的 [ASR_EN_VNX]（22 MB），没有就 SenseVoice 顶上（R96）。
+     * 不放进 [packsFor]：那是必需清单，多一个包，老用户更新后一打开就变成“还差 1 个”、被带去模型页。
+     */
+    fun draftExtrasFor(langs: Collection<Lang>, tier: QualityTier): List<ModelPack> =
+        if (Lang.EN in langs && tier == QualityTier.HIGH) listOf(ASR_EN_VNX) else emptyList()
+
+    /**
+     * 换语言后这份识别器还留不留：模型包还要用，而且不是给已经换掉的那种语言建的（同一个包按语种各建一份，键是“包@语言”）。
+     * R96：原来只看包名，英语换韩语时英语那份大号 Cohere（约 2 GB）还占着，再给韩语加载一份。
+     */
+    fun keepRecognizer(key: String, packs: Set<String>, langs: Collection<Lang>): Boolean =
+        key.substringBefore('@') in packs && ('@' !in key || langs.any { it.code == key.substringAfter('@') })
 
     /**
      * 这组语言要下载的识别模型：每种语言的专用模型；只要含中/英/日之一，还要 SenseVoice

@@ -74,7 +74,10 @@ class TurnWindowTest {
         assertEquals("你好世界", TurnWindow.joinTranslation("你好", "世界", Lang.ZH))
         assertEquals("Hello world", TurnWindow.joinTranslation("Hello", "world", Lang.EN))
         assertEquals("Hello", TurnWindow.joinTranslation("Hello", " ", Lang.EN))
-        assertEquals("สวัสดีครับ", TurnWindow.joinTranslation("สวัสดี", "ครับ", Lang.TH))
+        // R96：泰文不写句号，靠空格分句
+        assertEquals("ผมมาถึงแล้ว คุณอยู่ที่ไหน", TurnWindow.joinTranslation("ผมมาถึงแล้ว", "คุณอยู่ที่ไหน", Lang.TH))
+        assertEquals("ຂ້ອຍມາຮອດແລ້ວ ເຈົ້າຢູ່ໃສ", TurnWindow.joinTranslation("ຂ້ອຍມາຮອດແລ້ວ", "ເຈົ້າຢູ່ໃສ", Lang.LO))
+        assertEquals("老挝文没有空格也要截短", 180, TurnWindow.tail("ກ".repeat(400), Lang.LO).length)
     }
 
     @Test

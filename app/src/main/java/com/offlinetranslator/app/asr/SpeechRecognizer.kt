@@ -186,15 +186,19 @@ class SpeechRecognizer(
     private val draftPacks = ArrayList<String>()
 
     /**
-     * 草稿那份识别器最多留两种模型（一场对话就两种语言）：换到第三种就把之前的都放掉再加载。
+     * 草稿那份识别器最多留两种模型（一场对话就两种语言）：换到第三种就把最久没用的那种放掉（R96；原来两种一起放，
+     * 英语一吵换 Nano 时连中文那份也放了，下一句中文的草稿要多等一次加载）。
      * 不放的话换几次语言内存一直涨（云端模拟器 6 GB 内存，英→中→日 第三种加载时 App 涨到 4.3 GB 被系统杀掉）。调用方拿着 draftLock。
      */
     /** 英语标准档草稿该不该换 Cohere Nano：自动模式下按同一规则现在就算吵（[ModelCatalog.EnFastRoute.decide]），或上一段正式识别走的是抗噪模型 */
     private fun noisyEnDraftPack(lang: Lang, samples: FloatArray): ModelPack? {
-        if (lang != Lang.EN || tier() != QualityTier.STANDARD || enAsrMode() != ModelCatalog.EnAsrMode.AUTO) return null
+        if (lang != Lang.EN) return null
+        // 高质量档正式识别固定用大号，没有“上一段走哪个”可跟，只看现在吵不吵（R96：原来高质量档吵时草稿也只用小模型）
+        val std = tier() == QualityTier.STANDARD
+        if (std && enAsrMode() != ModelCatalog.EnAsrMode.AUTO) return null
         val nano = ModelCatalog.ASR_EN_COHERE_NANO
         if (!models.isInstalled(nano)) return null
-        val noisy = !enRoute.lastFast ||
+        val noisy = (std && !enRoute.lastFast) ||
             !ModelCatalog.EnFastRoute.decide(rawSnr(), inputGain().toDouble(), AudioSnr.estimate(samples))
         return if (noisy) nano else null
     }
@@ -202,16 +206,16 @@ class SpeechRecognizer(
     private fun draftRecognizer(pack: ModelPack, lang: Lang, threads: Int = 1): OfflineRecognizer {
         // 按识别器算（不是按模型包）：SenseVoice 固定中文、固定韩语是两份（R94）
         val key = recognizerKey(pack, lang)
-        if (key !in draftPacks) {
-            if (draftPacks.size >= 2) {
-                warmedAt.keys.removeAll { it.startsWith("draft|") }
-                draftCache.values.forEach { it.release() }
-                draftCache.clear()
-                draftPacks.clear()
-            }
-            draftPacks.add(key)
-        }
+        if (!draftPacks.remove(key)) while (draftPacks.size >= 2) dropDraft(draftPacks.first())
+        draftPacks.add(key)   // 最近用的放最后
         return recognizerFor(pack, lang, draftCache, threads)
+    }
+
+    /** 放掉草稿用的一份识别器。调用方拿着 draftLock */
+    private fun dropDraft(key: String) {
+        warmedAt.keys.removeAll { it.startsWith("draft|${key.substringBefore('@')}|") }
+        draftCache.remove(key)?.release()
+        draftPacks.remove(key)
     }
 
     @Synchronized
@@ -332,11 +336,12 @@ class SpeechRecognizer(
         // 有越南语/泰语时 SenseVoice 的判断不可靠，仍交给对应模型识别
         if (isNoSpeechTag(r.lang) && isSenseVoice(a) && isSenseVoice(b)) return picked to ""
         if (!isSenseVoice(picked)) return picked to recognizeGated(picked, samples, x)
-        val pack = packFor(picked).let { if (models.isInstalled(it)) routed(picked, samples, it) else it }
+        // R96：大号没下完时先用已装好的 Nano（和按键说话同一套兜底），原来自动模式直接退到 SenseVoice
+        val pack = effectivePackFor(picked).let { if (models.isInstalled(it)) routed(picked, samples, it) else it }
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id || !models.isInstalled(pack)) {
             AsrStatus.set(
                 picked.label, ModelCatalog.ASR_SENSEVOICE.title,
-                if (pack.id != ModelCatalog.ASR_SENSEVOICE.id) tr("{0} 还没下载", pack.title) else null,
+                packFor(picked).let { if (!models.isInstalled(it)) tr("{0} 还没下载", it.title) else null },
             )
             return picked to fixZh(cleanup(senseVoiceText(r, picked, x), picked), picked, ModelCatalog.ASR_SENSEVOICE)
         }
@@ -397,9 +402,13 @@ class SpeechRecognizer(
     /** 只保留当前两种语言（当前档位）需要的模型，其余释放掉省内存 */
     @Synchronized
     fun retainOnly(langs: Collection<Lang>) {
-        val keep = ModelCatalog.asrPacksFor(langs, tier()).map { it.id }.toSet()
+        val keep = (ModelCatalog.asrPacksFor(langs, tier()) + ModelCatalog.draftExtrasFor(langs, tier())).map { it.id }.toSet()
         warmedAt.clear()
-        cache.keys.filter { it.substringBefore('@') !in keep }.forEach { cache.remove(it)?.release() }
+        cache.keys.filterNot { ModelCatalog.keepRecognizer(it, keep, langs) }.forEach { cache.remove(it)?.release() }
+        // R96：草稿那份和语种判断模型原来不管，换了语言还占着内存（Nano 约 500 MB、Whisper 约 200 MB）
+        synchronized(draftLock) { draftPacks.filterNot { ModelCatalog.keepRecognizer(it, keep, langs) }.forEach { dropDraft(it) } }
+        enRoute.reset()   // 上一对语言时“吵不吵”的判断不带过来
+        if (ModelCatalog.LID_WHISPER.id !in keep) { lid?.release(); lid = null }
     }
 
     /** Whisper base 判断这段话是什么语言，返回 Whisper 的语言代码（如 "hi"、"ms"、"id"、"th"） */

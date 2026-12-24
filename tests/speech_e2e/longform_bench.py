@@ -278,7 +278,7 @@ class Vnx:
 
 def vnx_runs(vnx, seg_texts, steps, src, tgt):
     """V0 现状（并气泡 ≤160/480 字整体重译，不带上文）、V1 每段独立、V2 定稿冻结只译未定稿部分（不带上文）"""
-    sep = "" if tgt in ("zh", "ja", "th") else " "
+    sep = "" if tgt in ("zh", "ja") else " "
     out = {}
     # V0
     done, cur, disp, ms = [], "", [], []
@@ -316,7 +316,7 @@ def vnx_chunks(vnx, text, src, tgt):
     for p in seg_py.chunks(text, src):
         o, m = vnx.translate(p, src, tgt)
         outs.append(o); ms += m
-    return ("" if tgt in ("zh", "ja", "th") else " ").join(outs), ms
+    return ("" if tgt in ("zh", "ja") else " ").join(outs), ms
 
 
 def units(s, lang):
@@ -349,7 +349,7 @@ def translate(mt, text, src, tgt, ctx, chain=False):
         outs.append(o)
         ms += dt
         prev = p
-    sep = "" if tgt in ("zh", "ja", "th") else " "
+    sep = "" if tgt in ("zh", "ja") else " "
     return sep.join(outs), ms
 
 
@@ -366,7 +366,7 @@ def translate4(mt, text, src, tgt, ctx):
         o, dt = mt.gen(prompt)
         outs.append(o)
         ms += dt
-    return ("" if tgt in ("zh", "ja", "th") else " ").join(outs), ms
+    return ("" if tgt in ("zh", "ja") else " ").join(outs), ms
 
 
 def prompts_ctx_turns(chain):
@@ -408,7 +408,7 @@ def run_m0(mt, seg_texts, src, tgt):
         cur = merged
         ctx = [tail(x, src, 40) for x in done_src[-2:]]
         last_tr, ms = translate(mt, cur, src, tgt, ctx)
-        sep = "" if tgt in ("zh", "ja", "th") else " "
+        sep = "" if tgt in ("zh", "ja") else " "
         displays.append(sep.join(done_tr + [last_tr]))
         step_ms.append(ms)
     return displays, step_ms
@@ -417,7 +417,7 @@ def run_m0(mt, seg_texts, src, tgt):
 def run_m5(mt, steps, src, tgt):
     """M5（D-016 英语）：整轮重识别 + 每步把整轮原文（定稿 + 未定稿）整段重翻；整段超过 480 字母/160 字时，
     前面已定稿的部分翻好定下来、后面另起（App：英语原文的长段走这个，TurnWindow 整段模式）"""
-    sep = "" if tgt in ("zh", "ja", "th") else " "
+    sep = "" if tgt in ("zh", "ja") else " "
     displays, step_ms, head_tr, frozen = [], [], [], 0
     for committed, open_text, _, ids in steps:
         text = join_all(committed[frozen:] + [open_text], src)
@@ -436,7 +436,7 @@ def run_m5(mt, steps, src, tgt):
 
 def run_m1(mt, seg_texts, src, tgt):
     trs, srcs, displays, step_ms = [], [], [], []
-    sep = "" if tgt in ("zh", "ja", "th") else " "
+    sep = "" if tgt in ("zh", "ja") else " "
     for t in seg_texts:
         if t.strip():
             ctx = [tail(x, src, 40) for x in srcs[-2:]]
@@ -453,7 +453,7 @@ def run_m1(mt, seg_texts, src, tgt):
 def run_m2(mt, steps, src, tgt, chain=False, ctx_units=60):
     """steps：window_steps 的输出（或用 A0 文字按同样的段下标拼出来的）。已定稿的译文冻结"""
     frozen_src, frozen_tr, displays, step_ms = [], [], [], []
-    sep = "" if tgt in ("zh", "ja", "th") else " "
+    sep = "" if tgt in ("zh", "ja") else " "
     last = None
     for committed, open_text, _, _ in steps:
         while len(frozen_src) < len(committed):
@@ -483,7 +483,7 @@ def run_m3(mt, steps, src, tgt, ctx_n=2):
     """M3 按句重译、句子没变就沿用译文：整轮原文（定稿+未定稿）按句末标点断句，每句带前 2 句原文当上文单独翻；
     某句原文和上文都没变就直接用上次的译文（App 里按 (句子, 上文) 记住），所以每步只翻新出现/被改的句子。
     耗时只算这一步真正要翻的句子。"""
-    sep = "" if tgt in ("zh", "ja", "th") else " "
+    sep = "" if tgt in ("zh", "ja") else " "
     memo, displays, step_ms = {}, [], []
     for committed, open_text, _, _ in steps:
         full = join_all(committed + [open_text], src)
@@ -537,7 +537,7 @@ def split_like(full, parts, lang):
 def run_m4(mt, steps, seg_texts, src, tgt, ctx_n=2):
     """M4 整轮重识别 + 按段增量翻译：未定稿部分的重识别文字按停顿分段切开，每段带前 2 段（已改正的）原文当上文单独翻；
     某段原文和上文都没变就沿用译文。每步通常只翻最新一段（前面被重识别改了字的那段也重翻）"""
-    sep = "" if tgt in ("zh", "ja", "th") else " "
+    sep = "" if tgt in ("zh", "ja") else " "
     memo, displays, step_ms = {}, [], []
     frozen_units = []
     prev_committed = 0
@@ -605,7 +605,7 @@ def split_prev(full, prev, lang):
 
 def run_m4p(mt, steps, src, tgt, ctx_n=2):
     """M4p = App 实际做法：不另外逐段识别，用上一次切好的段对齐切新的整轮识别结果（TurnWindow.splitOpen）"""
-    sep = "" if tgt in ("zh", "ja", "th") else " "
+    sep = "" if tgt in ("zh", "ja") else " "
     memo, displays, step_ms = {}, [], []
     frozen, prev_committed, pieces = [], 0, []
     for committed, open_text, _, ids in steps:
