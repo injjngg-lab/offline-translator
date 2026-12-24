@@ -238,7 +238,7 @@ class OnGrid:
 
 
 @torch.no_grad()
-def translate(rows, bs=32):
+def translate(rows, bs=32, beams=1):
     model.eval()
     out = [None] * len(rows)
     order = sorted(range(len(rows)), key=lambda i: len(rows[i]["src"]))
@@ -248,17 +248,17 @@ def translate(rows, bs=32):
         wd = max(map(len, e))
         x = torch.tensor([s + [0] * (wd - len(s)) for s in e], device=dev)
         m = torch.tensor([[1] * len(s) + [0] * (wd - len(s)) for s in e], device=dev)
-        g = model.generate(input_ids=x, attention_mask=m, do_sample=False, num_beams=1, max_new_tokens=160,
+        g = model.generate(input_ids=x, attention_mask=m, do_sample=False, num_beams=beams, max_new_tokens=160,
                            bos_token_id=2, eos_token_id=1, pad_token_id=0, decoder_start_token_id=2, use_cache=True)
         for i, t in zip(ids, g.tolist()):
             out[i] = decode(t)
     return out
 
 
-def chrf_report(name, grid):
+def chrf_report(name, grid, beams=1):
     import sacrebleu
     with OnGrid(grid):
-        hyp = translate(val)
+        hyp = translate(val, bs=32 // beams, beams=beams)
     rep = {}
     asr = lambda r: str(r.get("cat", "")).startswith("asr")   # D-011E：识别错的原文（tests/kaggle/vnx_asr）单列，三栏互不重叠
     for key, sel in (("成人", lambda r: r.get("cat") == "intimate"), ("普通", lambda r: r.get("cat") != "intimate" and not asr(r)),
@@ -277,6 +277,8 @@ def chrf_report(name, grid):
 
 report = {"args": A}
 report["base"], _ = chrf_report("原版（App 现用的 Q4_0）", False)
+if A.get("beam_probe"):   # D-011E：App 的 voxnexus-mt 只有贪心；先在这里量束宽 4 值不值得去 C++ 里实现
+    report["base_beam4"], _ = chrf_report("原版 束宽 4", False, beams=4)
 
 # ---------------- 写回 GGUF：元数据、张量顺序照抄起点，Q4_0 张量换成新权重重新量化（Q8_0 版全部 Q4_0 张量改 Q8_0），F32 范数写 1+w
 def export(path, grid, qtype):
