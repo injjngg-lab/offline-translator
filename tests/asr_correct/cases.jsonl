@@ -79,3 +79,25 @@
 {"id": "th-c02", "lang": "th", "asr": "เย็ดแรงๆ เลยที่รัก หีเปียกหมดแล้ว", "ref": "เย็ดแรงๆ เลยที่รัก หีเปียกหมดแล้ว", "clean": true, "ctx": []}
 {"id": "th-c03", "lang": "th", "asr": "เมื่อวานรถติดมากเลย กว่าจะถึงบ้านก็สามทุ่มแล้ว", "ref": "เมื่อวานรถติดมากเลย กว่าจะถึงบ้านก็สามทุ่มแล้ว", "clean": true, "ctx": []}
 {"id": "zh-r22a", "lang": "zh", "asr": "你真是个小骚货，看你的烟水都流出来。", "ref": "你真是个小骚货，看你的淫水都流出来。", "must": [["淫水"]], "must_not": ["烟水"], "ctx": [], "real": true, "rules": true}
+{"id": "en-negcomma-he-01", "lang": "en", "asr": "That story stuck with me because he isn't, a famous singer.", "ref": "That story stuck with me because he isn't a famous singer.", "clean": false, "ctx": [], "rules": true}
+{"id": "en-negcomma-he-02", "lang": "en", "asr": "The hotel isn't, a long walk from here.", "ref": "The hotel isn't a long walk from here.", "clean": false, "ctx": [], "rules": true}
+{"id": "en-negcomma-he-03", "lang": "en", "asr": "He's not, a bad guy, he just talks too much.", "ref": "He's not a bad guy, he just talks too much.", "clean": false, "ctx": [], "rules": true}
+{"id": "en-negcomma-he-04", "lang": "en", "asr": "If it isn't, a new one costs twenty dollars.", "ref": "If it isn't, a new one costs twenty dollars.", "clean": true, "ctx": []}
+{"id": "en-negcomma-he-05", "lang": "en", "asr": "He isn't, but a friend of mine is.", "ref": "He isn't, but a friend of mine is.", "clean": true, "ctx": []}
+{"id": "en-negcomma-he-06", "lang": "en", "asr": "The deal isn't, a spokesman said, final yet.", "ref": "The deal isn't, a spokesman said, final yet.", "clean": true, "ctx": []}
+{"id": "en-negcomma-he-07", "lang": "en", "asr": "He's not, a friend told me, coming tonight.", "ref": "He's not, a friend told me, coming tonight.", "clean": true, "ctx": []}
+{"id": "en-negcomma-he-08", "lang": "en", "asr": "Even if it isn't, a deposit is still required.", "ref": "Even if it isn't, a deposit is still required.", "clean": true, "ctx": []}
+{"id": "en-negcomma-he-09", "lang": "en", "asr": "When it isn't, a warning light comes on.", "ref": "When it isn't, a warning light comes on.", "clean": true, "ctx": []}
+{"id": "en-negcomma-he-10", "lang": "en", "asr": "As long as you're not, a quick call is fine.", "ref": "As long as you're not, a quick call is fine.", "clean": true, "ctx": []}
+{"id": "en-negcomma-he-11", "lang": "en", "asr": "It isn't, and a lot of people know it.", "ref": "It isn't, and a lot of people know it.", "clean": true, "ctx": []}
+{"id": "en-negcomma-he-12", "lang": "en", "asr": "Whether it is or isn't, a decision has to be made today.", "ref": "Whether it is or isn't, a decision has to be made today.", "clean": true, "ctx": []}
+{"id": "en-negcomma-he-13", "lang": "en", "asr": "Because the shop isn't, a lot of people go next door.", "ref": "Because the shop isn't, a lot of people go next door.", "clean": true, "ctx": []}
+{"id": "en-negcomma-he-14", "lang": "en", "asr": "Some rooms are free and some are not, a guide will tell you which.", "ref": "Some rooms are free and some are not, a guide will tell you which.", "clean": true, "ctx": []}
+{"id": "en-negcomma-he-15", "lang": "en", "asr": "My phone works but hers is not, a pity really.", "ref": "My phone works but hers is not, a pity really.", "clean": true, "ctx": []}
+{"id": "en-negcomma-he-16", "lang": "en", "asr": "No, I'm not, a bit tired maybe.", "ref": "No, I'm not, a bit tired maybe.", "clean": true, "ctx": []}
+{"id": "en-negcomma-he-17", "lang": "en", "asr": "You think it's cheap? It's not, a coffee costs eight dollars.", "ref": "You think it's cheap? It's not, a coffee costs eight dollars.", "clean": true, "ctx": []}
+{"id": "en-negcomma-he-18", "lang": "en", "asr": "It's not, an hour is too short.", "ref": "It's not, an hour is too short.", "clean": true, "ctx": []}
+{"id": "en-negcomma-he-19", "lang": "en", "asr": "Is he coming? He's not, a meeting came up.", "ref": "Is he coming? He's not, a meeting came up.", "clean": true, "ctx": []}
+{"id": "en-negcomma-he-20", "lang": "en", "asr": "He's not, a friend said, coming tonight.", "ref": "He's not, a friend said, coming tonight.", "clean": true, "ctx": []}
+{"id": "en-negcomma-he-21", "lang": "en", "asr": "No, I'm not, a bit tired.", "ref": "No, I'm not, a bit tired.", "clean": true, "ctx": []}
+{"id": "en-negcomma-he-22", "lang": "en", "asr": "When it isn't, a light flashes.", "ref": "When it isn't, a light flashes.", "clean": true, "ctx": []}

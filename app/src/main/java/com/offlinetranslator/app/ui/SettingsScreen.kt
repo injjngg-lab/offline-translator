@@ -39,6 +39,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.SystemUpdate
+import androidx.compose.material.icons.outlined.Headphones
+import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material.icons.outlined.BatterySaver
 import androidx.compose.material.icons.outlined.BugReport
@@ -83,9 +85,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
@@ -96,6 +100,9 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.offlinetranslator.app.core.ControlRules
 import com.offlinetranslator.app.core.ConversationController
 import com.offlinetranslator.app.core.LlmProvider
 import com.offlinetranslator.app.core.LlmProviders
@@ -111,6 +118,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onOpenLicenses: (() -> Unit)? = null,
     onOpenCaptureProbe: (() -> Unit)? = null,
+    initialPage: String = "",
 ) {
     val s = controller.settings
     val scope = rememberCoroutineScope()
@@ -140,6 +148,8 @@ fun SettingsScreen(
     var speak by remember { mutableStateOf(s.speakEnabled) }
     var autoSwitch by remember { mutableStateOf(s.autoSwitch) }
     var listenWhileSpeaking by remember { mutableStateOf(s.listenWhileSpeaking) }
+    var earInterp by remember { mutableStateOf(s.earInterp) }
+    var earMic by remember { mutableStateOf(s.earMic) }
     var backgroundListen by remember { mutableStateOf(s.backgroundListen) }
     var intimateMode by remember { mutableStateOf(s.intimateMode) }
     var manualStop by remember { mutableStateOf(s.manualStop) }
@@ -192,54 +202,66 @@ fun SettingsScreen(
         }
     }
 
-    fun saveProvider() {
-        s.providerId = providerId
-        s.setBaseUrl(providerId, baseUrl)
-        s.setModel(providerId, model)
-        s.setApiKey(providerId, apiKey)
+    // 只写和存着的不一样的项（ControlRules.Saver）：没碰过的不写，默认值不会被固化；什么都没改就不重新加载、预热
+    fun saveProvider(into: ControlRules.Saver = ControlRules.Saver()) {
+        into.put(providerId, s.providerId) { s.providerId = it }
+        // 填了密钥就把服务商也记下来：以后默认服务商换了，也不会切到没填密钥的那家
+        if (apiKey.isNotBlank()) s.providerId = providerId
+        into.put(baseUrl.trim(), s.baseUrl(providerId)) { s.setBaseUrl(providerId, it) }
+        into.put(model.trim(), s.model(providerId)) { s.setModel(providerId, it) }
+        into.put(apiKey.trim(), s.apiKey(providerId)) { s.setApiKey(providerId, it) }
     }
 
     // 只写盘、不离开页面（审查 B3：测试朗读、进开源许可、被小组件/通知/分享带离设置页时都要先存，否则改动整页丢）
     val leftBySave = remember { booleanArrayOf(false) }
+    // 这次进设置改过东西没有（中途已经写过盘的也算）：离开时据此决定要不要重新加载
+    val touched = remember { booleanArrayOf(false) }
     fun persist(stopAndReload: Boolean = true) {
-        saveProvider()
-        s.onlineEnabled = online
-        s.onlineTimeoutMs = (timeout * 1000).toLong()
-        s.onlineTtsEnabled = onlineTts
-        s.mimoKey = mimoKey
-        s.mimoVoiceZh = voiceZh
-        s.mimoVoiceEn = voiceEn
-        s.silenceCustom = if (silenceAuto) null else silence
-        s.pttTailSeconds = pttTail
-        s.ttsSpeed = speed
-        s.speakEnabled = speak
-        s.autoSwitch = autoSwitch
-        s.listenWhileSpeaking = listenWhileSpeaking
-        s.backgroundListen = backgroundListen
-        s.intimateMode = intimateMode
-        s.manualStop = manualStop
-        s.fastShortInHigh = fastShort
-        s.enAsrMode = enAsr
-        s.enNoisyFast = enNoisyFast
-        s.translateWithContext = useContext
-        s.preferFastMt = preferFastMt
-        s.showTiming = showTiming
-        s.showDraftGray = showDraftGray
-        s.showDraftLiveSource = showDraftLiveSource
-        s.bubbleView = bubbleView
+        val w = ControlRules.Saver()
+        saveProvider(w)
+        w.put(online, s.onlineEnabled) { s.onlineEnabled = it }
+        w.put((timeout * 1000).roundToInt().toLong(), s.onlineTimeoutMs) { s.onlineTimeoutMs = it }
+        w.put(onlineTts, s.onlineTtsEnabled) { s.onlineTtsEnabled = it }
+        w.put(mimoKey.trim(), s.mimoKey) { s.mimoKey = it }
+        w.put(voiceZh, s.mimoVoiceZh) { s.mimoVoiceZh = it }
+        w.put(voiceEn, s.mimoVoiceEn) { s.mimoVoiceEn = it }
+        w.put(if (silenceAuto) null else silence, s.silenceCustom) { s.silenceCustom = it }
+        w.put(pttTail, s.pttTailSeconds) { s.pttTailSeconds = it }
+        w.put(speed, s.ttsSpeed) { s.ttsSpeed = it }
+        // 和对话页的“朗读”一样：打开时先把朗读模型加载好，关掉时停掉正在念的
+        w.put(speak, s.speakEnabled) { controller.setSpeakEnabled(it) }
+        w.put(autoSwitch, s.autoSwitch) { s.autoSwitch = it }
+        w.put(listenWhileSpeaking, s.listenWhileSpeaking) { s.listenWhileSpeaking = it }
+        w.put(earInterp, s.earInterp) { s.earInterp = it }
+        w.put(earMic, s.earMic) { s.earMic = it }
+        w.put(backgroundListen, s.backgroundListen) { s.backgroundListen = it }
+        w.put(intimateMode, s.intimateMode) { s.intimateMode = it }
+        w.put(manualStop, s.manualStop) { s.manualStop = it }
+        w.put(fastShort, s.fastShortInHigh) { s.fastShortInHigh = it }
+        w.put(enAsr, s.enAsrMode) { s.enAsrMode = it }
+        w.put(enNoisyFast, s.enNoisyFast) { s.enNoisyFast = it }
+        w.put(useContext, s.translateWithContext) { s.translateWithContext = it }
+        w.put(preferFastMt, s.preferFastMt) { s.preferFastMt = it }
+        w.put(showTiming, s.showTiming) { s.showTiming = it }
+        w.put(showDraftGray, s.showDraftGray) { s.showDraftGray = it }
+        w.put(showDraftLiveSource, s.showDraftLiveSource) { s.showDraftLiveSource = it }
+        w.put(bubbleView, s.bubbleView) { s.bubbleView = it }
         bubbleViewState.intValue = bubbleView
-        s.bubbleFont = bubbleFont
+        w.put(bubbleFont, s.bubbleFont) { s.bubbleFont = it }
         bubbleFontState.intValue = bubbleFont
-        s.longParas = longParas
+        w.put(longParas, s.longParas) { s.longParas = it }
         longParasState.value = longParas
-        s.continueNotice = continueNotice
-        s.earlyAsr = earlyAsr
-        s.earlyPreview = earlyPreview
-        s.githubMirror = mirror
-        s.mtModelUrl = mtUrl
-        s.threads = threads.roundToInt()
+        w.put(continueNotice, s.continueNotice) { s.continueNotice = it }
+        w.put(earlyAsr, s.earlyAsr) { s.earlyAsr = it }
+        w.put(earlyPreview, s.earlyPreview) { s.earlyPreview = it }
+        w.put(mirror, s.githubMirror) { s.githubMirror = it }
+        w.put(mtUrl, s.mtModelUrl) { s.mtModelUrl = it }
+        w.put(threads.roundToInt(), s.threads) { s.threads = it; controller.onThreadsChanged() }
+        if (w.changed) touched[0] = true
+        if (!touched[0]) return
         // 被带离设置页时（旧页面在切页动画后才销毁）对话可能已经开始听了：不停收音，只把亲密语境清掉
-        if (stopAndReload) controller.onLanguagesChanged() else controller.resetAdultContext()
+        if (stopAndReload) { controller.onLanguagesChanged(); touched[0] = false }
+        else if (w.changed) controller.resetAdultContext()
     }
 
     fun saveAll() {
@@ -248,10 +270,14 @@ fun SettingsScreen(
         onBack()
     }
     // 没点“完成”就离开了设置页（带动作进来被切走、进开源许可等）：照样保存
-    DisposableEffect(Unit) { onDispose { if (!leftBySave[0]) persist(stopAndReload = false) } }
+    // 必须用最新一次重组的 persist：换服务商后地址、密钥的状态是新建的，旧的 persist 会把上一家的密钥写到新一家名下
+    val persistLatest by rememberUpdatedState<() -> Unit> { if (!leftBySave[0]) persist(stopAndReload = false) }
+    DisposableEffect(Unit) { onDispose { persistLatest() } }
+    // 改完没退出设置就按 Home：先写盘，后台被系统回收也不丢
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { persistLatest() }
     // 分组 + 二级页面（用户 12-23：所有设置堆在一页找不到）。"" = 首页；子页里改的值和首页共用，
     // 回首页不丢；离开设置（完成/返回首页再返回/系统返回）时统一保存。
-    var page by rememberSaveable { mutableStateOf("") }
+    var page by rememberSaveable { mutableStateOf(initialPage) }
     val mainScroll = rememberScrollState()
     fun go(p: String) { page = p }
     fun back() { if (page.isNotEmpty()) page = "" else saveAll() }
@@ -355,7 +381,8 @@ fun SettingsScreen(
                             RowDivider()
                             SwitchRow(
                                 title = tr("自动切换说话方"),
-                                subtitle = tr("一方说完并朗读后，自动开始听另一方"),
+                                subtitle = if (autoSwitch && !ControlRules.autoSwitchWorks(speak, manualStop)) tr("现在不起作用：要打开“朗读译文”、关掉“手动结束录音”才会切换")
+                                else tr("短按说话时，一方说完并朗读后，自动开始听另一方；按住说话不受影响"),
                                 icon = Icons.Outlined.SwapHoriz,
                                 checked = autoSwitch,
                                 onCheckedChange = { autoSwitch = it },
@@ -453,7 +480,7 @@ fun SettingsScreen(
                         SettingsGroup(null) {
                             SettingRow(
                                 title = tr("对话里显示什么"),
-                                subtitle = tr("原文和译文都显示、只显示一种，或者选哪个用大字突出"),
+                                subtitle = tr("原文和译文都显示、只显示一种，或者选哪个用大字突出；面对面时大字总是各自看得懂的语言"),
                                 icon = Icons.Outlined.Speed,
                                 onClick = { bubbleMenu = true },
                             ) {
@@ -495,17 +522,15 @@ fun SettingsScreen(
                                 checked = showDraftGray,
                                 onCheckedChange = { showDraftGray = it },
                             )
-                            if (earlyAsr) {
-                                RowDivider()
-                                SwitchRow(
-                                    title = tr("停顿时先显示灰字"),
-                                    subtitle = if (earlyPreview) tr("后台一识别出字就先用灰字显示原文和译文，接着说会换成整句，确认说完才变正常字并朗读")
-                                    else tr("确认说完才显示"),
-                                    icon = Icons.Outlined.Speed,
-                                    checked = earlyPreview,
-                                    onCheckedChange = { earlyPreview = it },
-                                )
-                            }
+                            RowDivider()
+                            SwitchRow(
+                                title = tr("边说边出字"),
+                                subtitle = if (earlyPreview) tr("话还没说完就先显示已经听到的原文和译文，说完再换成准确版")
+                                else tr("说完一句才显示；上面两项“边说边出”也跟着不起作用"),
+                                icon = Icons.Outlined.Speed,
+                                checked = earlyPreview,
+                                onCheckedChange = { earlyPreview = it },
+                            )
                             RowDivider()
                             SwitchRow(
                                 title = tr("显示每句耗时"),
@@ -528,13 +553,31 @@ fun SettingsScreen(
                             RowDivider()
                             SliderRow(
                                 title = tr("朗读语速"),
-                                subtitle = if (speak) tr("1.0 倍为正常语速") else tr("开启“朗读译文”后生效"),
+                                subtitle = tr("1.0 倍为正常语速；重播、常用句、旁听和耳机同传也按这个速度念"),
                                 icon = Icons.Outlined.Speed,
                                 value = speed,
                                 onValueChange = { speed = it },
                                 valueRange = 0.6f..1.6f,
                                 valueText = "%.1f×".format(speed),
-                                enabled = speak,
+                            )
+                        }
+                        // 耳机同传（R89）：旁听时戴耳机，对方一边说、耳机里一边念
+                        SettingsGroup(tr("耳机同传（旁听时）")) {
+                            SwitchRow(
+                                title = tr("耳机同传"),
+                                subtitle = tr("旁听时戴上耳机，对方一边说，耳机里一边念译文；每句都念，跟不上时自动念快一点"),
+                                icon = Icons.Outlined.Headphones,
+                                checked = earInterp,
+                                onCheckedChange = { earInterp = it },
+                            )
+                            RowDivider()
+                            SwitchRow(
+                                title = tr("用耳机麦克风收音"),
+                                subtitle = if (earMic) tr("用耳机上的麦克风听对方（蓝牙耳机会切到通话模式，声音会变闷）")
+                                    else tr("用手机麦克风听对方，耳机只放声音（推荐：手机放在你和对方之间）"),
+                                icon = Icons.Outlined.Mic,
+                                checked = earMic,
+                                onCheckedChange = { earMic = it },
                             )
                         }
                     }
@@ -715,13 +758,13 @@ fun SettingsScreen(
                                     ) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Text(
-                                                p.name,
+                                                tr(p.name),
                                                 fontSize = AppType.body,
                                                 fontWeight = FontWeight.Medium,
                                                 color = AppColors.Primary,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,
-                                                modifier = Modifier.widthIn(max = 180.dp),
+                                                modifier = Modifier.weight(1f, fill = false),
                                             )
                                             Spacer(Modifier.width(4.dp))
                                             Icon(Icons.Outlined.UnfoldMore, null, tint = AppColors.TextDim, modifier = Modifier.size(18.dp))
@@ -933,7 +976,7 @@ fun SettingsScreen(
                     "feedback" -> {
                         SettingsGroup(tr("问题反馈")) {
                             // R71：一键上传诊断数据 / 附带录音 / 分享诊断包
-                            DiagUploadRows(context, s)
+                            DiagUploadRows(context, s, controller)
                             RowDivider()
                             SettingRow(
                                 title = tr("复制诊断信息"),
@@ -995,7 +1038,7 @@ fun SettingsScreen(
                             RowDivider()
                             SettingRow(
                                 title = tr("隐私"),
-                                subtitle = tr("语音只在本机识别，录音不保存、不上传；对话记录只存在本机"),
+                                subtitle = tr("语音只在本机识别，不会自动上传；对话记录只存在本机。本机会留最近几十句录音供查问题，只在你点“上传诊断数据”时才发出，可在“问题反馈”里关掉"),
                                 icon = Icons.Outlined.Lock,
                                 iconTint = AppColors.Success,
                             )
@@ -1235,7 +1278,7 @@ private fun NavRow(title: String, subtitle: String, icon: androidx.compose.ui.gr
     SettingRow(title = title, subtitle = subtitle, icon = icon, onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (value != null) {
-                Text(value, color = AppColors.TextDim, fontSize = AppType.body, maxLines = 1)
+                Text(value, color = AppColors.TextDim, fontSize = AppType.body, modifier = Modifier.weight(1f, fill = false))
                 Spacer(Modifier.width(4.dp))
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = AppColors.TextDim)
@@ -1381,8 +1424,8 @@ private fun CaptionSettings(context: android.content.Context) {
     var bg by remember { mutableStateOf(prefs.getFloat(com.offlinetranslator.app.media.CaptionOverlay.KEY_BG, 0.6f)) }
     var mode by remember { mutableStateOf(com.offlinetranslator.app.media.CaptionOverlay.modeOf(context)) }
     SettingsGroup(
-        tr("视频/歌曲实时字幕"),
-        footer = tr("在对话页右上角菜单点“视频/歌曲实时字幕”打开，字幕浮在别的软件上面，可上下拖动、点 × 关掉。"),
+        tr("视频实时字幕"),
+        footer = tr("在对话页右上角菜单点“实时字幕”那一项打开，字幕浮在别的软件上面，可上下拖动、点 × 关掉。"),
     ) {
         // 视频里说的语言：默认自动（对方语言 / 我的语言之间判断），也能直接指定（用户 12-22）
         var srcLang by remember { mutableStateOf(com.offlinetranslator.app.media.CaptionLang.fixed(context)) }
@@ -1482,18 +1525,21 @@ private fun CaptionSettings(context: android.content.Context) {
         )
         RowDivider()
         // 字的颜色：现成色块点一下就换（不用调色盘）
-        SettingRow(title = tr("文字颜色"), subtitle = tr("点一个颜色，字幕马上换")) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                com.offlinetranslator.app.media.CaptionOverlay.COLORS.forEach { c ->
-                    val sel = c == color
-                    androidx.compose.foundation.layout.Box(
-                        Modifier.size(if (sel) 30.dp else 24.dp)
-                            .background(if (sel) AppColors.Primary else androidx.compose.ui.graphics.Color.Transparent, androidx.compose.foundation.shape.CircleShape)
-                            .padding(3.dp)
-                            .background(androidx.compose.ui.graphics.Color(c), androidx.compose.foundation.shape.CircleShape)
-                            .clickable { color = c; prefs.edit().putInt(com.offlinetranslator.app.media.CaptionOverlay.KEY_COLOR, c).apply() },
-                    )
-                }
+        SettingRow(title = tr("文字颜色"), subtitle = tr("点一个颜色，字幕马上换"))
+        // 色块单独占一行，每个可点的地方 44dp（以前只有 18–24dp，不好点中）
+        Row(Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            com.offlinetranslator.app.media.CaptionOverlay.COLORS.forEach { c ->
+                val sel = c == color
+                androidx.compose.foundation.layout.Box(
+                    Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                        .clickable { color = c; prefs.edit().putInt(com.offlinetranslator.app.media.CaptionOverlay.KEY_COLOR, c).apply() },
+                    contentAlignment = Alignment.Center,
+                ) { androidx.compose.foundation.layout.Box(
+                    Modifier.size(if (sel) 32.dp else 26.dp)
+                        .background(if (sel) AppColors.Primary else androidx.compose.ui.graphics.Color.Transparent, androidx.compose.foundation.shape.CircleShape)
+                        .padding(3.dp)
+                        .background(androidx.compose.ui.graphics.Color(c), androidx.compose.foundation.shape.CircleShape),
+                ) }
             }
         }
         RowDivider()

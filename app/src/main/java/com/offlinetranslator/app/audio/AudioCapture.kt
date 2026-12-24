@@ -121,6 +121,8 @@ class AudioCapture(private val vadModelPath: String) {
     }
 
     @Volatile var paused = false
+    /** 耳机同传（D-001J）：下一次打开麦克风时指定这个输入设备；null = 系统默认 */
+    @Volatile var preferredMic: android.media.AudioDeviceInfo? = null
     /** App 朗读声的时间轴（[EchoReference]）；null 时不做回声消除 */
     @Volatile var echo: EchoReference? = null
     /** 朗读期间继续收音、消回声（设置“朗读时继续听”打开且朗读能拿到声音数据时为 true） */
@@ -316,6 +318,8 @@ class AudioCapture(private val vadModelPath: String) {
         } catch (e: Exception) {
             onError(tr("无法打开麦克风，请稍后再试")); return
         }
+        // 耳机同传（D-001J）：指定用哪个麦克风（默认手机自带的，连着蓝牙耳机也不切到耳机麦克风）
+        preferredMic?.let { dev -> if (record != null && record.state == AudioRecord.STATE_INITIALIZED) runCatching { record.preferredDevice = dev } }
         if (record != null && record.state != AudioRecord.STATE_INITIALIZED) {
             record.release()
             onError(tr("无法打开麦克风，请在系统设置里允许本应用使用麦克风"))
@@ -610,6 +614,9 @@ class AudioCapture(private val vadModelPath: String) {
             j.cancel()
         }
     }
+
+    /** 等已经停掉的收音收完尾（最后半句交出、麦克风释放、诊断记录写完关麦那行） */
+    suspend fun awaitStopped() { synchronized(lock) { last }?.join() }
 
     /** 释放说话检测器。不阻塞：等最后一轮收音结束后在后台释放。 */
     fun release() {

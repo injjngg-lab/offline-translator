@@ -40,7 +40,13 @@ object DiagPackage {
 
     class Built(val bytes: ByteArray, val name: String, val summary: String)
 
-    fun build(ctx: Context, note: String, withAudio: Boolean, withScreen: Boolean = false): Built {
+    /** 打包和清除（[HistoryCleaner]）不能同时进行 */
+    val lock = Any()
+
+    /** 包里的全部文件（加密前）和一句话概况 */
+    class Content(val files: Map<String, ByteArray>, val counts: String)
+
+    fun collect(ctx: Context, note: String, withAudio: Boolean, withScreen: Boolean = false): Content = synchronized(lock) {
         val files = LinkedHashMap<String, ByteArray>()
         val journal = DiagJournal.snapshot()
         val clips = if (withAudio) DiagJournal.audioDir()?.listFiles()?.filter { it.isFile && it.name.endsWith(".wav") }
@@ -57,13 +63,16 @@ object DiagPackage {
         if (note.isNotBlank()) info.append("用户留言：").append(note.trim()).append('\n')
         info.append('\n').append(runCatching { CrashLog.deviceInfo(ctx) }.getOrElse { "设备信息读取失败：$it" }).append('\n')
         info.append(runCatching { extraInfo(ctx) }.getOrElse { "其他信息读取失败：$it" })
+        val clearedAt = HistoryCleaner.clearedAt(ctx)
+        if (clearedAt > 0) info.append("\n上次清除历史和诊断数据：")
+            .append(SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(Date(clearedAt))).append("（包里只有这之后的内容）")
         LastUsed.previousStep?.let { info.append("\n上次退出前最后的原生步骤：").append(it) }
         info.append("\n\n句子记录 ").append(journal.size).append(" 条，录音 ").append(clips.size).append(" 段，连续录音 ").append(raws.size).append(" 个，录屏 ").append(screens.size).append(" 段\n")
         files["info.txt"] = info.toString().toByteArray()
         CrashLog.historyFile(ctx)?.takeIf { it.exists() }?.let { files["crashes.txt"] = it.readBytes() }
         files["settings.json"] = settingsJson(ctx).toByteArray()
         files["journal.jsonl"] = journal.joinToString("\n", postfix = "\n").toByteArray()
-        files["logcat.txt"] = logcat().toByteArray()
+        files["logcat.txt"] = logcat(clearedAt).toByteArray()
         for (c in clips) runCatching { files["audio/" + c.name] = c.readBytes() }
         for (v in screens) runCatching { files["screen/" + v.name] = v.readBytes() }
         for (r in raws) runCatching { files["raw/" + r.name] = r.readBytes() }
@@ -71,10 +80,15 @@ object DiagPackage {
         File(ctx.filesDir, "history").listFiles()?.filter { it.isFile && it.name.endsWith(".json") }
             ?.sortedByDescending { it.lastModified() }?.take(5)
             ?.forEach { runCatching { files["history/" + it.name] = it.readBytes() } }
-        val zip = zip(files)
+        Content(files, "句子 ${journal.size} 条，录音 ${clips.size} 段，连续录音 ${raws.size} 个，录屏 ${screens.size} 段")
+    }
+
+    fun build(ctx: Context, note: String, withAudio: Boolean, withScreen: Boolean = false): Built {
+        val content = collect(ctx, note, withAudio, withScreen)
+        val zip = zip(content.files)
         val name = "diag-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date()) + "-" +
             versionTag(ctx) + "-" + randomTag() + ".otdiag"
-        val summary = "句子 ${journal.size} 条，录音 ${clips.size} 段，连续录音 ${raws.size} 个，录屏 ${screens.size} 段，约 ${(zip.size + 1023) / 1024} KB"
+        val summary = "${content.counts}，约 ${(zip.size + 1023) / 1024} KB"
         return Built(encrypt(zip, publicKey(ctx)), name, summary)
     }
 
@@ -145,6 +159,7 @@ object DiagPackage {
         // 新词表、英语词频表在手机上到底加载上没有（D-004W：电脑单测过、手机正则编不过的教训）
         val nw = com.offlinetranslator.app.mt.NewWords.current
         sb.append("新词表：").append(if (nw != null) "版本 ${nw.version}，${nw.size} 条" else "没加载")
+        com.offlinetranslator.app.mt.NewWords.let { if (it.phUsed > 0) sb.append("，占位符 ${it.phUsed} 句、丢了重翻 ${it.phLost} 句") }
         com.offlinetranslator.app.mt.NewWords.loadError?.let { sb.append("（加载出错：").append(it.javaClass.simpleName).append(' ').append(it.message?.take(120)).append('）') }
         sb.append('\n')
         sb.append("英语词频表：").append(if (com.offlinetranslator.app.mt.EnSound.loaded) "已加载" else "没加载").append('\n')
@@ -158,9 +173,11 @@ object DiagPackage {
     private fun sizeOf(f: File): Long = if (f.isFile) f.length() else f.listFiles()?.sumOf { sizeOf(it) } ?: 0L
 
     /** App 自己进程的运行日志（安卓只给读自己的，不用权限） */
-    private fun logcat(): String = runCatching {
+    private fun logcat(since: Long): String = runCatching {
         // 录屏/连续录音的编码器每秒刷几十行（340c67d 那包最后 4000 行里 83% 是它们），先去掉再取最后 20000 行
-        val p = ProcessBuilder("logcat", "-d", "-t", "60000", "-v", "threadtime", "--pid=" + android.os.Process.myPid())
+        // 清除过：系统日志删不了，只取清除时刻之后的（logcat 认“秒.毫秒”）
+        val range = if (since > 0) arrayOf("-T", "%d.%03d".format(Locale.US, since / 1000, since % 1000)) else arrayOf("-t", "60000")
+        val p = ProcessBuilder("logcat", "-d", *range, "-v", "threadtime", "--pid=" + android.os.Process.myPid())
             .redirectErrorStream(true).start()
         val lines = p.inputStream.bufferedReader().readLines()
         p.waitFor()

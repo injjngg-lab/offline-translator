@@ -57,6 +57,9 @@ class NewWordsTest {
             if (got != pairs(c.getJSONArray("terms"))) bad += "$text [$src→$tgt] 期望 ${pairs(c.getJSONArray("terms"))} 实际 $got"
             val plain = nw.plain(text, src)
             if (plain != c.getString("plain")) bad += "$text 普通说法期望 ${c.getString("plain")} 实际 $plain"
+            // D-008W：交给快模型的写法（名词类占位符、其余直接换译法）
+            val (mixed, ins) = nw.mixPh(text, src, tgt)
+            if (mixed != c.getString("mix") || ins != pairs(c.getJSONArray("ph"))) bad += "$text [$src→$tgt] 快模型写法期望 ${c.getString("mix")} ${c.getJSONArray("ph")} 实际 $mixed $ins"
             // 亲密模式开着：成人向新词也算
             val gotI = nw.lookup(text, src, tgt, intimate = true)
             if (gotI != pairs(c.getJSONArray("terms_i"))) bad += "$text [$src→$tgt 亲密] 期望 ${pairs(c.getJSONArray("terms_i"))} 实际 $gotI"
@@ -67,6 +70,24 @@ class NewWordsTest {
         }
         assertTrue("${bad.size}/${arr.length()} 处不一致：\n" + bad.take(20).joinToString("\n"), bad.isEmpty())
         assertTrue(arr.length() > 1000)
+    }
+
+    /** D-008W（真机 b62bc61：团播→群组直播、主播→主持人、打赏榜没译出）：名词用占位符保住；普通话题里的 host/room 不动 */
+    @Test
+    fun placeholderKeepsLiveStreamTerms() {
+        val (t, ins) = nw.mixPh("And the tipping leader board in this group live stream is refreshing.", Lang.EN, Lang.ZH)
+        assertEquals("And the Z1 in this Z2 is refreshing.", t)
+        assertEquals("团播里的打赏榜在刷新", com.offlinetranslator.app.mt.ProperNamesAsia.fixOutput("Z2 里的 Z1 在刷新", ins, "zh"))
+        assertEquals("占位符丢了要重翻", null, com.offlinetranslator.app.mt.ProperNamesAsia.fixOutput("群组直播里的 Z1 在刷新", ins, "zh"))
+        assertEquals("主播正在跳舞。", nw.fixCopied("主持人正在跳舞。", "The host is dancing in the tuanbo room.", Lang.EN, Lang.ZH))
+        for (s in listOf("The host danced with the bride.", "The talk show host thanked the viewers for watching.", "Who's going to host the meeting tomorrow?",
+            "There were gifts all over the room.", "We watched the live stream of the wedding in the hotel room.")) {
+            assertEquals(s, nw.mixPh(s, Lang.EN, Lang.ZH).first)
+            assertEquals("主持人", nw.fixCopied("主持人", s, Lang.EN, Lang.ZH))
+        }
+        // 专名接着往下编号，不和新词撞；原文自带 Z1 的不用占位符
+        assertTrue(nw.mixPh("Z1 is a tuanbo room.", Lang.EN, Lang.ZH).second.isEmpty())
+        assertEquals("我们明天去冰雪大世界玩吧。", nw.mixPh("我们明天去冰雪大世界玩吧。", Lang.ZH, Lang.JA).first)
     }
 
     /** D-004W：英语专名读音纠错（带前文）、人名统一、生词占位与 Python 逐句一致；用户真机那几种听法要纠回，普通句不动 */
@@ -226,7 +247,13 @@ class NewWordsTest {
         val src = "After this, you open your phone and you scroll into a Tuanvo room."
         assertEquals("之后，你打开手机，滑动进入一个团播房间。",
             nw.fixCopied("之后，你打开手机，滑动进入一个Tuanvo（图安沃）房间。", src, Lang.EN, Lang.ZH))
-        assertTrue(nw.lookup(src, Lang.EN, Lang.ZH).contains("tuanvo" to "团播"))
+        assertTrue(nw.lookup(src, Lang.EN, Lang.ZH).contains("tuanvo room" to "团播直播间"))
+        assertTrue(nw.lookup("I saw Tuanvo today", Lang.EN, Lang.ZH).contains("tuanvo" to "团播"))
+        // 长词已经译对了，不再动里面的短词
+        assertEquals("进入团播直播间", nw.fixCopied("进入Tuanvo room", src, Lang.EN, Lang.ZH))
+        // 译法本来就带原词的不算抄错；没空格的英文不按字母切
+        val nft = "Are NFTs even worth anything anymore?"
+        assertEquals("NFT数字收藏品还有价值吗?", nw.fixCopied("NFT数字收藏品还有价值吗?", nft, Lang.EN, Lang.ZH))
         // 拉丁字母译文（越南语）里留原词不算抄错，不动
         assertEquals("Đây là Tuanvo", nw.fixCopied("Đây là Tuanvo", src, Lang.EN, Lang.VI))
     }

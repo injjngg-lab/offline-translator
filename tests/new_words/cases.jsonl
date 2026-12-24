@@ -326,6 +326,7 @@
 {"id": "zh-zhongcao-2-lo", "entry": "zh-zhongcao", "src_lang": "zh", "tgt_lang": "lo", "src": "刷小红书又被种草了好多东西。", "ref": "", "want": ["ແນະນຳໃຫ້ຢາກຊື້"], "adult": false}
 {"id": "zh-zhongcao-2-ja", "entry": "zh-zhongcao", "src_lang": "zh", "tgt_lang": "ja", "src": "刷小红书又被种草了好多东西。", "ref": "", "want": ["布教", "おすすめ", "物欲を刺激"], "adult": false}
 {"id": "zh-zhongcao-2-ko", "entry": "zh-zhongcao", "src_lang": "zh", "tgt_lang": "ko", "src": "刷小红书又被种草了好多东西。", "ref": "", "want": ["뽐뿌", "영업"], "adult": false}
+{"id": "zh-zhongcao-neg0", "entry": "zh-zhongcao", "src_lang": "zh", "tgt_lang": "en", "src": "别在我脖子上种草莓。", "neg": true, "adult": false}
 {"id": "zh-wanghong-0-en", "entry": "zh-wanghong", "src_lang": "zh", "tgt_lang": "en", "src": "她现在是个小网红，粉丝挺多的。", "ref": "She's a small influencer now, with quite a few followers.", "want": ["influencer", "internet celebrity", "viral", "Instagrammable"], "adult": false}
 {"id": "zh-wanghong-0-vi", "entry": "zh-wanghong", "src_lang": "zh", "tgt_lang": "vi", "src": "她现在是个小网红，粉丝挺多的。", "ref": "", "want": ["người nổi tiếng trên mạng", "hot TikToker", "KOL", "influencer"], "adult": false}
 {"id": "zh-wanghong-0-th", "entry": "zh-wanghong", "src_lang": "zh", "tgt_lang": "th", "src": "她现在是个小网红，粉丝挺多的。", "ref": "", "want": ["เน็ตไอดอล"], "adult": false}
@@ -4678,6 +4679,7 @@
 {"id": "zh-beidiao-2-lo", "entry": "zh-beidiao", "src_lang": "zh", "tgt_lang": "lo", "src": "背调没通过，offer黄了。", "ref": "", "want": ["ກວດສອບປະຫວັດ"], "adult": false}
 {"id": "zh-beidiao-2-ja", "entry": "zh-beidiao", "src_lang": "zh", "tgt_lang": "ja", "src": "背调没通过，offer黄了。", "ref": "", "want": ["リファレンスチェック"], "adult": false}
 {"id": "zh-beidiao-2-ko", "entry": "zh-beidiao", "src_lang": "zh", "tgt_lang": "ko", "src": "背调没通过，offer黄了。", "ref": "", "want": ["평판 조회"], "adult": false}
+{"id": "zh-beidiao-neg0", "entry": "zh-beidiao", "src_lang": "zh", "tgt_lang": "en", "src": "请您把座椅靠背调直。", "neg": true, "adult": false}
 {"id": "zh-xiegang-0-en", "entry": "zh-xiegang", "src_lang": "zh", "tgt_lang": "en", "src": "她是个斜杠青年，白天上班晚上做摄影。", "ref": "She's a multi-hyphenate, office job by day and photographer by night.", "want": ["multi-hyphenate", "slasher", "person with multiple jobs", "side hustler"], "adult": false}
 {"id": "zh-xiegang-0-vi", "entry": "zh-xiegang", "src_lang": "zh", "tgt_lang": "vi", "src": "她是个斜杠青年，白天上班晚上做摄影。", "ref": "", "want": ["người làm nhiều nghề"], "adult": false}
 {"id": "zh-xiegang-0-th", "entry": "zh-xiegang", "src_lang": "zh", "tgt_lang": "th", "src": "她是个斜杠青年，白天上班晚上做摄影。", "ref": "", "want": ["คนทำหลายอาชีพ"], "adult": false}
@@ -5022,7 +5024,7 @@
 {"id": "en-deepfake-2-zh", "entry": "en-deepfake", "src_lang": "en", "tgt_lang": "zh", "src": "You can't trust anything now with deepfakes everywhere.", "ref": "现在到处都是深度伪造，什么都不能信。", "want": ["深度伪造", "AI换脸", "AI合成"], "adult": false}
 {"id": "en-gig-economy-0-zh", "entry": "en-gig-economy", "src_lang": "en", "tgt_lang": "zh", "src": "A lot of my friends are in the gig economy now.", "ref": "我很多朋友现在都在打零工。", "want": ["零工经济", "打零工", "灵活就业"], "adult": false}
 {"id": "en-gig-economy-1-zh", "entry": "en-gig-economy-f2", "src_lang": "en", "tgt_lang": "zh", "src": "Gig workers don't get health insurance.", "ref": "打零工的人没有医保。", "want": ["零工", "零工劳动者"], "adult": false}
-{"id": "en-gig-economy-2-zh", "entry": "en-gig-economy-f1", "src_lang": "en", "tgt_lang": "zh", "src": "He does gig work, delivery and Uber.", "ref": "他打零工，送外卖、开网约车。", "want": ["打零工"], "adult": false}
+{"id": "en-gig-economy-2-zh", "entry": "en-gig-economy-f1", "src_lang": "en", "tgt_lang": "zh", "src": "He does gig work, delivery and Uber.", "ref": "他打零工，送外卖、开网约车。", "want": ["零工", "打零工"], "adult": false}
 {"id": "en-side-hustle-0-zh", "entry": "en-side-hustle", "src_lang": "en", "tgt_lang": "zh", "src": "Selling candles is my side hustle.", "ref": "卖蜡烛是我的副业。", "want": ["副业", "搞副业", "兼职"], "adult": false}
 {"id": "en-side-hustle-1-zh", "entry": "en-side-hustle", "src_lang": "en", "tgt_lang": "zh", "src": "Everybody has a side hustle these days.", "ref": "现在人人都在搞副业。", "want": ["副业", "搞副业", "兼职"], "adult": false}
 {"id": "en-side-hustle-2-zh", "entry": "en-side-hustle", "src_lang": "en", "tgt_lang": "zh", "src": "My side gig makes more than my real job.", "ref": "我的副业比主业赚得还多。", "want": ["副业", "搞副业", "兼职"], "adult": false}
@@ -5365,11 +5367,17 @@
 {"id": "en-tuanbo-4-zh", "entry": "en-tuanbo", "src_lang": "en", "tgt_lang": "zh", "src": "And you scroll into a tuanbo, and the girls are all dancing.", "ref": "然后你滑进一个团播，女生们都在跳舞。", "want": ["团播", "多人直播", "团体直播"], "adult": false}
 {"id": "en-douyin-0-zh", "entry": "en-douyin", "src_lang": "en", "tgt_lang": "zh", "src": "She makes a solid income on Douyin.", "ref": "她在抖音上收入不错。", "want": ["抖音"], "adult": false}
 {"id": "en-douyin-1-zh", "entry": "en-douyin", "src_lang": "en", "tgt_lang": "zh", "src": "He posts dance videos on Douyin every night.", "ref": "他每晚都在抖音上发跳舞视频。", "want": ["抖音"], "adult": false}
-{"id": "en-mcn-0-zh", "entry": "en-mcn", "src_lang": "en", "tgt_lang": "zh", "src": "This is the defining feature of these MCN contracts.", "ref": "这正是MCN合同最突出的特点。", "want": ["MCN机构", "MCN", "多频道网络"], "adult": false}
-{"id": "en-mcn-1-zh", "entry": "en-mcn", "src_lang": "en", "tgt_lang": "zh", "src": "The MCNs control who gets seen.", "ref": "MCN机构掌控着谁能被看到。", "want": ["MCN机构", "MCN", "多频道网络"], "adult": false}
+{"id": "en-mcn-0-zh", "entry": "en-mcn", "src_lang": "en", "tgt_lang": "zh", "src": "This is the defining feature of these MCN contracts.", "ref": "这正是MCN合同最突出的特点。", "want": ["MCN", "MCN机构", "MCN", "多频道网络"], "adult": false}
+{"id": "en-mcn-1-zh", "entry": "en-mcn", "src_lang": "en", "tgt_lang": "zh", "src": "The MCNs control who gets seen.", "ref": "MCN机构掌控着谁能被看到。", "want": ["MCN", "MCN机构", "MCN", "多频道网络"], "adult": false}
 {"id": "en-live-host-0-zh", "entry": "en-live-host", "src_lang": "en", "tgt_lang": "zh", "src": "A line of young hosts doing synchronized dances on the live stream.", "ref": "直播里一排年轻主播跳着整齐的舞。", "want": ["主播"], "adult": false}
 {"id": "en-live-host-neg0", "entry": "en-live-host", "src_lang": "en", "tgt_lang": "zh", "src": "We'll host a dinner party on Friday.", "neg": true, "adult": false}
 {"id": "en-live-host-neg1", "entry": "en-live-host", "src_lang": "en", "tgt_lang": "zh", "src": "Who's going to host the meeting tomorrow?", "neg": true, "adult": false}
+{"id": "en-live-host-neg2", "entry": "en-live-host", "src_lang": "en", "tgt_lang": "zh", "src": "The host danced with every guest at the wedding.", "neg": true, "adult": false}
+{"id": "en-live-host-neg3", "entry": "en-live-host", "src_lang": "en", "tgt_lang": "zh", "src": "The talk show host thanked the viewers for watching.", "neg": true, "adult": false}
+{"id": "en-live-host-neg4", "entry": "en-live-host", "src_lang": "en", "tgt_lang": "zh", "src": "Our host gave us gifts when we left.", "neg": true, "adult": false}
+{"id": "en-live-host-neg5", "entry": "en-live-host", "src_lang": "en", "tgt_lang": "zh", "src": "We'll host the live stream from our office tomorrow.", "neg": true, "adult": false}
+{"id": "en-live-host-neg6", "entry": "en-live-host", "src_lang": "en", "tgt_lang": "zh", "src": "The TV host read the tipping rules out loud.", "neg": true, "adult": false}
+{"id": "en-live-host-neg7", "entry": "en-live-host", "src_lang": "en", "tgt_lang": "zh", "src": "The host asked everyone to put their gifts in the other room.", "neg": true, "adult": false}
 {"id": "en-tipping-leaderboard-0-zh", "entry": "en-tipping-leaderboard", "src_lang": "en", "tgt_lang": "zh", "src": "He was at the top of the tipping leaderboard.", "ref": "他排在打赏榜第一。", "want": ["打赏榜", "礼物榜"], "adult": false}
 {"id": "en-leaderboard-live-0-zh", "entry": "en-leaderboard-live", "src_lang": "en", "tgt_lang": "zh", "src": "Viewers send gifts to climb the leaderboard on the live stream.", "ref": "观众在直播里刷礼物冲打赏榜。", "want": ["打赏榜", "礼物榜", "榜单"], "adult": false}
 {"id": "en-leaderboard-live-neg0", "entry": "en-leaderboard-live", "src_lang": "en", "tgt_lang": "zh", "src": "Check the leaderboard after the race.", "neg": true, "adult": false}
@@ -5377,14 +5385,33 @@
 {"id": "en-room-live-0-zh", "entry": "en-room-live", "src_lang": "en", "tgt_lang": "zh", "src": "They compete for virtual gifts against other rooms in PK battles.", "ref": "他们在PK里和其他直播间争夺虚拟礼物。", "want": ["直播间"], "adult": false}
 {"id": "en-room-live-neg0", "entry": "en-room-live", "src_lang": "en", "tgt_lang": "zh", "src": "Can we book a room for two nights?", "neg": true, "adult": false}
 {"id": "en-room-live-neg1", "entry": "en-room-live", "src_lang": "en", "tgt_lang": "zh", "src": "The meeting room is on the third floor.", "neg": true, "adult": false}
+{"id": "en-room-live-neg2", "entry": "en-room-live", "src_lang": "en", "tgt_lang": "zh", "src": "There were gifts all over the room.", "neg": true, "adult": false}
+{"id": "en-room-live-neg3", "entry": "en-room-live", "src_lang": "en", "tgt_lang": "zh", "src": "I'm streaming a movie in my room.", "neg": true, "adult": false}
+{"id": "en-room-live-neg4", "entry": "en-room-live", "src_lang": "en", "tgt_lang": "zh", "src": "The viewers left the room after the screening.", "neg": true, "adult": false}
+{"id": "en-room-live-neg5", "entry": "en-room-live", "src_lang": "en", "tgt_lang": "zh", "src": "The news was broadcast from the control room.", "neg": true, "adult": false}
+{"id": "en-room-live-neg6", "entry": "en-room-live", "src_lang": "en", "tgt_lang": "zh", "src": "We watched the live stream of the wedding in the hotel room.", "neg": true, "adult": false}
 {"id": "en-ring-light-0-zh", "entry": "en-ring-light", "src_lang": "en", "tgt_lang": "zh", "src": "Anyone with a ring light and a decent mic can try.", "ref": "只要有补光灯和一支像样的麦克风谁都能试试。", "want": ["补光灯"], "adult": false}
 {"id": "en-agency-live-0-zh", "entry": "en-agency-live", "src_lang": "en", "tgt_lang": "zh", "src": "The agency signs young streamers to long contracts.", "ref": "机构跟年轻主播签了很长的合同。", "want": ["机构", "公会", "经纪公司"], "adult": false}
 {"id": "en-agency-live-neg0", "entry": "en-agency-live", "src_lang": "en", "tgt_lang": "zh", "src": "The travel agency booked our flights.", "neg": true, "adult": false}
 {"id": "en-agency-live-neg1", "entry": "en-agency-live", "src_lang": "en", "tgt_lang": "zh", "src": "The space agency launched a new satellite.", "neg": true, "adult": false}
+{"id": "en-agency-live-neg2", "entry": "en-agency-live", "src_lang": "en", "tgt_lang": "zh", "src": "The travel agency sent us TikTok videos of the hotel.", "neg": true, "adult": false}
 {"id": "en-scam-compound-0-zh", "entry": "en-scam-compound", "src_lang": "en", "tgt_lang": "zh", "src": "They're referencing the infamous cyber scam compounds across the border.", "ref": "他们指的是边境那边臭名昭著的电信诈骗园区。", "want": ["诈骗园区"], "adult": false}
 {"id": "en-northern-myanmar-0-zh", "entry": "en-northern-myanmar", "src_lang": "en", "tgt_lang": "zh", "src": "The industry is being compared to a new era northern Myanmar.", "ref": "这个行业被比作新时代的缅北。", "want": ["缅北"], "adult": false}
 {"id": "en-fine-print-0-zh", "entry": "en-fine-print", "src_lang": "en", "tgt_lang": "zh", "src": "The penalties are buried right in the fine print.", "ref": "违约金就藏在细则里。", "want": ["细则", "小字", "条款细则"], "adult": false}
 {"id": "en-pk-battle-0-zh", "entry": "en-pk-battle", "src_lang": "en", "tgt_lang": "zh", "src": "They compete in high stakes PK battles for virtual gifts.", "ref": "他们打高额PK争夺虚拟礼物。", "want": ["PK", "PK赛", "PK对战"], "adult": false}
+{"id": "en-group-livestream-0-zh", "entry": "en-group-livestream", "src_lang": "en", "tgt_lang": "zh", "src": "The girls joined a group live stream and danced all night.", "ref": "女孩们参加团播，跳了一整晚。", "want": ["团播"], "adult": false}
+{"id": "en-group-livestream-1-zh", "entry": "en-group-livestream", "src_lang": "en", "tgt_lang": "zh", "src": "Group live streams are huge on Douyin right now.", "ref": "团播现在在抖音上特别火。", "want": ["团播"], "adult": false}
+{"id": "en-group-livestream-neg0", "entry": "en-group-livestream", "src_lang": "en", "tgt_lang": "zh", "src": "Our church group live stream starts at ten.", "neg": true, "adult": false}
+{"id": "en-big-tipper-0-zh", "entry": "en-big-tipper", "src_lang": "en", "tgt_lang": "zh", "src": "The streamer thanked her top tipper by name.", "ref": "主播点名感谢了榜一大哥。", "want": ["榜一大哥", "大额打赏者", "打赏大哥"], "adult": false}
+{"id": "en-big-tipper-1-zh", "entry": "en-big-tipper", "src_lang": "en", "tgt_lang": "zh", "src": "He's the top gifter in that live room.", "ref": "他是那个直播间的榜一大哥。", "want": ["榜一大哥", "大额打赏者", "打赏大哥"], "adult": false}
+{"id": "en-big-tipper-neg0", "entry": "en-big-tipper", "src_lang": "en", "tgt_lang": "zh", "src": "My dad is a big tipper at restaurants.", "neg": true, "adult": false}
+{"id": "en-virtual-gift-0-zh", "entry": "en-virtual-gift", "src_lang": "en", "tgt_lang": "zh", "src": "Fans send virtual gifts during the live stream.", "ref": "粉丝在直播时送虚拟礼物。", "want": ["虚拟礼物"], "adult": false}
+{"id": "en-guild-live-0-zh", "entry": "en-guild-live", "src_lang": "en", "tgt_lang": "zh", "src": "The streamer signed a contract with a guild.", "ref": "这个主播和公会签了合同。", "want": ["公会"], "adult": false}
+{"id": "en-guild-live-neg0", "entry": "en-guild-live", "src_lang": "en", "tgt_lang": "zh", "src": "The writers guild is on strike.", "neg": true, "adult": false}
+{"id": "en-stream-agency-0-zh", "entry": "en-stream-agency", "src_lang": "en", "tgt_lang": "zh", "src": "She works for a live streaming agency in Chengdu.", "ref": "她在成都一家直播机构上班。", "want": ["直播机构", "直播公司"], "adult": false}
+{"id": "en-bot-traffic-0-zh", "entry": "en-bot-traffic", "src_lang": "en", "tgt_lang": "zh", "src": "The agency buys bot traffic to make the room look busy.", "ref": "机构买机器人刷量，让直播间显得很热闹。", "want": ["机器人刷量", "刷量", "机器人流量"], "adult": false}
+{"id": "en-tuanbo-room-0-zh", "entry": "en-tuanbo-room", "src_lang": "en", "tgt_lang": "zh", "src": "She scrolled into a tuanbo room by accident.", "ref": "她无意中刷进了一个团播直播间。", "want": ["团播直播间", "团播间"], "adult": false}
+{"id": "en-mcn-agency-0-zh", "entry": "en-mcn-agency", "src_lang": "en", "tgt_lang": "zh", "src": "He quit his job to join an MCN agency.", "ref": "他辞了工作进了一家MCN机构。", "want": ["MCN机构"], "adult": false}
 {"id": "vi-flex-0-zh", "entry": "vi-flex", "src_lang": "vi", "tgt_lang": "zh", "src": "Mới mua iPhone mới là lên mạng flex liền.", "ref": "刚买了新iPhone就马上上网炫耀。", "want": ["炫耀", "显摆", "炫"], "adult": false}
 {"id": "vi-flex-1-zh", "entry": "vi-flex", "src_lang": "vi", "tgt_lang": "zh", "src": "Thôi đừng flex nữa, ai cũng biết bà giàu rồi.", "ref": "行了别炫了，谁都知道你有钱。", "want": ["炫耀", "显摆", "炫"], "adult": false}
 {"id": "vi-flex-2-zh", "entry": "vi-flex", "src_lang": "vi", "tgt_lang": "zh", "src": "Nó flex cái đồng hồ cả buổi.", "ref": "他炫他那块表炫了半天。", "want": ["炫耀", "显摆", "炫"], "adult": false}
@@ -8821,6 +8848,7 @@
 {"id": "zh-p2-qubing-2-ja", "entry": "zh-p2-qubing", "src_lang": "zh", "tgt_lang": "ja", "src": "我胃不好，饮料都要去冰。", "ref": "", "want": ["氷なし"], "adult": false}
 {"id": "zh-p2-qubing-2-ko", "entry": "zh-p2-qubing", "src_lang": "zh", "tgt_lang": "ko", "src": "我胃不好，饮料都要去冰。", "ref": "", "want": ["얼음 빼고"], "adult": false}
 {"id": "zh-p2-qubing-neg0", "entry": "zh-p2-qubing", "src_lang": "zh", "tgt_lang": "en", "src": "我们明年想去冰岛看极光。", "neg": true, "adult": false}
+{"id": "zh-p2-qubing-neg1", "entry": "zh-p2-qubing", "src_lang": "zh", "tgt_lang": "en", "src": "我们明天去冰雪大世界玩吧。", "neg": true, "adult": false}
 {"id": "zh-p2-jiangxiangnatie-0-en", "entry": "zh-p2-jiangxiangnatie", "src_lang": "zh", "tgt_lang": "en", "src": "酱香拿铁你喝过没？", "ref": "Have you tried the Moutai latte?", "want": ["Moutai latte"], "adult": false}
 {"id": "zh-p2-jiangxiangnatie-0-vi", "entry": "zh-p2-jiangxiangnatie", "src_lang": "zh", "tgt_lang": "vi", "src": "酱香拿铁你喝过没？", "ref": "", "want": ["latte Mao Đài"], "adult": false}
 {"id": "zh-p2-jiangxiangnatie-0-th", "entry": "zh-p2-jiangxiangnatie", "src_lang": "zh", "tgt_lang": "th", "src": "酱香拿铁你喝过没？", "ref": "", "want": ["ลาเต้เหมาไถ"], "adult": false}
@@ -10535,6 +10563,7 @@
 {"id": "zh-p2-xibai-2-ja", "entry": "zh-p2-xibai", "src_lang": "zh", "tgt_lang": "ja", "src": "花钱洗白也没人信。", "ref": "", "want": ["イメージ回復"], "adult": false}
 {"id": "zh-p2-xibai-2-ko", "entry": "zh-p2-xibai", "src_lang": "zh", "tgt_lang": "ko", "src": "花钱洗白也没人信。", "ref": "", "want": ["이미지 세탁"], "adult": false}
 {"id": "zh-p2-xibai-neg0", "entry": "zh-p2-xibai", "src_lang": "zh", "tgt_lang": "en", "src": "这双白鞋终于洗白了。", "neg": true, "adult": false}
+{"id": "zh-p2-xibai-neg1", "entry": "zh-p2-xibai", "src_lang": "zh", "tgt_lang": "en", "src": "我洗白白等你。", "neg": true, "adult": false}
 {"id": "zh-p2-shichui-0-en", "entry": "zh-p2-shichui", "src_lang": "zh", "tgt_lang": "en", "src": "有实锤吗？没有别乱说。", "ref": "Got hard proof? If not, don't spread rumors.", "want": ["hard evidence"], "adult": false}
 {"id": "zh-p2-shichui-0-vi", "entry": "zh-p2-shichui", "src_lang": "zh", "tgt_lang": "vi", "src": "有实锤吗？没有别乱说。", "ref": "", "want": ["bằng chứng thép"], "adult": false}
 {"id": "zh-p2-shichui-0-th", "entry": "zh-p2-shichui", "src_lang": "zh", "tgt_lang": "th", "src": "有实锤吗？没有别乱说。", "ref": "", "want": ["หลักฐานมัดตัว"], "adult": false}

@@ -42,4 +42,12 @@ class DownloadErrorsTest {
         assertTrue("标准档翻译模型应有仓库镜像", name in ModelCatalog.RELEASE_MIRRORED_FILES)
         assertTrue(ModelCatalog.RELEASE_MIRROR_BASE.startsWith("https://github.com/"))
     }
+
+    /** 上次其实下完了（416 里的总长 = 手里的长度）就不重下 */
+    @Test
+    fun completeLengthFrom416() {
+        org.junit.Assert.assertEquals(123456L, DownloadErrors.completeLength("bytes */123456"))
+        org.junit.Assert.assertNull(DownloadErrors.completeLength("bytes 0-9/100"))
+        org.junit.Assert.assertNull(DownloadErrors.completeLength(null))
+    }
 }

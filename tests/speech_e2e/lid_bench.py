@@ -85,7 +85,7 @@ def cmd_run(a):
     lang = a.lang
     models = Path(a.models)
     vad = str(next(models.rglob("silero_vad.onnx")))
-    sv = ac.build_recognizer(models / ac.M_SENSEVOICE, lang, a.threads)
+    sv = ac.build_recognizer(models / ac.M_SENSEVOICE, lang, a.threads, lid=True)
     lid = ac.build_lid(models / ac.M_WHISPER_LID, a.threads)
     items = load_items(Path(a.data), lang, a.limit_real)
     real_paths = [x["wav_path"] for x in items if x["source"] == "real"]

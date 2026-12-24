@@ -13,13 +13,14 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 LANGS = ["zh", "en", "vi", "th", "lo", "ja", "ko"]
-KEEP = ["id", "src", "cat", "forms", "tr", "plain", "asr", "context", "exclude", "nofix", "adult", "sound", "scene", "acr", "sound_max", "asr_scene"]
+KEEP = ["id", "src", "cat", "forms", "tr", "plain", "asr", "context", "exclude", "nofix", "adult", "sound", "scene", "acr", "sound_max", "asr_scene", "ph", "mis"]
 
 
 def main():
     ver = int(sys.argv[1])
     entries, cases = [], []
     seen_forms = {}
+    ph = json.loads((HERE / "ph.json").read_text(encoding="utf-8")) if (HERE / "ph.json").exists() else {}
     # 删掉过的写法不许再加回同一条（用户 12-23“以前删掉的词也不会再被收回来”）；要换个意思收，另开一条带对的译文
     removed = {(r["src"], r["form"].lower(), r["id"]) for r in json.loads((HERE / "removed.json").read_text(encoding="utf-8"))}
     for lang, p in [(l, HERE / "src" / f"{pre}{l}.json") for pre in ("", "adult-", "phr2-", "adult2-", "adult3-", "adult4-", "adult5-", "adult6-", "vst2-") for l in LANGS]:
@@ -42,6 +43,8 @@ def main():
                 assert (lang, f, e["id"]) not in removed, f"删掉过的写法又加回来了：{f}（{e['id']}，见 removed.json）"
                 assert k not in seen_forms, f"写法重复：{k} 在 {seen_forms.get(k)} 和 {e['id']}"
                 seen_forms[k] = e["id"]
+            if ph.get(e["id"]):   # D-008W：译成这些语言时快模型用占位符（pick_ph.py 按实测定）
+                ent["ph"] = ph[e["id"]]
             entries.append(ent)
             tgts = [t for t in LANGS if t != lang and t in e["tr"]] if lang == "zh" else ["zh"]
             for i, x in enumerate(e["ex"]):   # cid：例句挪到拆出的新词条或换了位置时保留原用例编号（R27 用例不减）
@@ -51,6 +54,19 @@ def main():
             for i, x in enumerate(e.get("neg", [])):
                 cases.append({"id": f"{e['id']}-neg{i}", "entry": e["id"], "src_lang": lang, "tgt_lang": "zh" if lang != "zh" else "en",
                               "src": x, "neg": True, "adult": bool(e.get("adult"))})
+    # D-008W：英语名词类（译成中文用占位符的）自动补复数和连字符写法（ring light → ring lights、ring-light），别的词条已经占了、删掉过的不补
+    for ent in entries:
+        if ent["src"] != "en" or ent.get("adult") or "zh" not in ent.get("ph", ()):
+            continue
+        for f in list(ent["forms"]):
+            last = f.split(" ")[-1]
+            add = [f.replace(" ", "-")] if " " in f and "'" not in f else []
+            if last.isascii() and last.isalpha() and len(last) > 3 and not last.endswith(("s", "x", "z", "ch", "sh", "y", "ed", "ing")):
+                add += [f + "s"] + ([f.replace(" ", "-") + "s"] if " " in f and "'" not in f else [])
+            for v in add:
+                if ("en", v) not in seen_forms and ("en", v, ent["id"]) not in removed:
+                    seen_forms[("en", v)] = ent["id"]
+                    ent["forms"].append(v)
     out = {"_comment": "新词表（R70，D-001W）：tests/bench/new_words/build.py 生成，别手改；改 src/<语言>.json。App: mt/NewWords.kt；对照 tests/bench/new_words.py。",
            "format": 1, "version": ver, "entries": entries}
     (ROOT / "app/src/main/assets/lexicon/new_words.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
