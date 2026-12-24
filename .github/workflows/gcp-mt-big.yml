@@ -69,7 +69,7 @@ jobs:
           SSH="ssh -i key -o StrictHostKeyChecking=no -o ServerAliveInterval=15 -o ConnectTimeout=10 gh@$IP"
           git ls-files -z | tar --null -T - -czf - | ssh -i key -o StrictHostKeyChecking=no gh@$IP 'mkdir -p w && tar xzf - -C w'
           # 后台跑，断线不影响（12-23 试跑 1：前台 ssh 被远端断开，任务跟着死）
-          echo "$HF_TOKEN" | $SSH 'read -r HF_TOKEN; echo "$HF_TOKEN" > ~/.hf; chmod 600 ~/.hf; cd w && nohup bash -c "HF_TOKEN=\$(cat ~/.hf) NEEDRESTART_MODE=l bash tests/gcp/mt_big_vm.sh; echo \$? > ~/done" > ~/run.log 2>&1 < /dev/null &'
+          echo "$HF_TOKEN" | $SSH 'read -r HF_TOKEN; echo "$HF_TOKEN" > ~/.hf; chmod 600 ~/.hf; cd w && { nohup bash -c "HF_TOKEN=\$(cat ~/.hf) NEEDRESTART_MODE=l bash tests/gcp/mt_big_vm.sh; echo \$? > ~/done" > ~/run.log 2>&1 < /dev/null & }'
           while :; do
             sleep 30
             if ! gcloud compute instances describe "$VM" --zone=$ZONE --format='value(status)' 2>/dev/null | grep -q RUNNING; then echo "机器没了（竞价被回收？）"; exit 1; fi
