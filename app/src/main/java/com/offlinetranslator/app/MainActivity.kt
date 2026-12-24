@@ -83,6 +83,11 @@ private const val PAGE_MS = 220
 class MainActivity : ComponentActivity() {
     private val requestNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
     private val requestMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { maybeAskNotifications() }
+    /** 开字幕时才发现没有麦克风权限（录别的软件的声音也要这个权限）：要到了就接着开字幕 */
+    private val requestMicForCaption = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) openCaption()
+        else android.widget.Toast.makeText(this, tr("实时字幕要“麦克风”权限才能录到其他软件的声音，请在系统设置里打开"), android.widget.Toast.LENGTH_LONG).show()
+    }
 
     /**
      * 切到其他应用时通知栏显示最新译文和“停止”（R48）：安卓 13 起要通知权限。只问一次，拒绝了也照常后台翻译
@@ -263,6 +268,10 @@ class MainActivity : ComponentActivity() {
         val app = application as TranslatorApp
         val toast = { t: String -> android.widget.Toast.makeText(this, t, android.widget.Toast.LENGTH_LONG).show() }
         if (app.controller.vadModelPath() == null) { toast(tr("请先到“模型管理”下载语音识别模型")); return }
+        // 录别的软件的声音（AudioPlaybackCapture）系统也要麦克风权限；没有就先要，不然只会报“系统不让内录”（审查 12-24）
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestMicForCaption.launch(Manifest.permission.RECORD_AUDIO); return
+        }
         when (com.offlinetranslator.app.media.CaptionLauncher.start(this)) {
             com.offlinetranslator.app.media.CaptionLauncher.Result.NEED_OVERLAY ->
                 toast(tr("请打开“显示在其他应用上层”，返回后字幕会自动开始"))

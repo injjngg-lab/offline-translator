@@ -1786,9 +1786,13 @@ class ConversationController(context: Context, val settings: Settings, val model
     private suspend fun <T> captionScope(block: suspend () -> T): T =
         if (settings.intimateMode) block() else AdultContext.document(block)
 
-    /** 实时字幕：速度优先（高质量档也用快的模型，见 OfflineTranslator.preferFast）；亲密语境跟随开关（[captionScope]） */
+    /**
+     * 实时字幕：速度优先（高质量档也用快的模型，见 OfflineTranslator.preferFast）；亲密语境跟随开关（[captionScope]）。
+     * 只走离线（审查 12-24）：边说边出的草稿每 0.5 秒就有一截，以前开了联网增强时每截都联网——免费档每分钟次数很快用完，
+     * 草稿还要等网络；联网只留给一句说完后的修正版（[translatePolish]，每句一次）。
+     */
     suspend fun translateLive(text: String, from: Lang, to: Lang, onPartial: (String) -> Unit): String =
-        captionScope { translateDetachedInDocument(text, from, to, emptyList(), false, onPartial, fast = true) }
+        captionScope { translateDetachedInDocument(text, from, to, emptyList(), false, onPartial, fast = true, offlineOnly = true) }
 
     /**
      * 实时字幕一句说完后的修正版：不用快速小模型，用混元 1.8B 带前面几句当上文整句重翻（高质量档也不等 7B，字幕等不起）。
@@ -1809,7 +1813,7 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     private suspend fun translateDetachedInDocument(
         text: String, from: Lang, to: Lang, history: List<Turn>, accurate: Boolean, onPartial: (String) -> Unit,
-        fast: Boolean = false, rough: Boolean = false,
+        fast: Boolean = false, rough: Boolean = false, offlineOnly: Boolean = false,
     ): String {
         val turn = TurnWindow(from, to)
         turn.openSource = text
@@ -1839,7 +1843,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 }
             }
         }
-        return if (onlineActive()) {
+        return if (!offlineOnly && onlineActive()) {
             OnlineFirst().run(
                 online = { cb -> online.translateStreaming(text, from, to, history, cb) },
                 offline = offlineRun,
