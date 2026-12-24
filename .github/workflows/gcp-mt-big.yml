@@ -5,7 +5,7 @@ name: 大规模翻译评测（谷歌云临时大机器）
 on:
   workflow_dispatch:
     inputs:
-      machine: { description: '机型（按顺序试）', default: 't2d-standard-32 n2d-standard-32 c2d-standard-32 n2d-standard-16' }
+      machine: { description: '机型（按顺序试）', default: 't2d-standard-32 n2d-standard-32 c2d-standard-32 t2d-standard-16 n2d-standard-16' }
       max_hours: { description: '机器最长存活小时数', default: '4' }
   push:
     branches: [ claude/project-thread-0wurkd ]
@@ -42,7 +42,7 @@ jobs:
           ok=""
           # 配额（全区 32 核）被别的测试占着时报 exceeded：每轮都不行就等 5 分钟再试，最多约 2 小时
           for round in $(seq 24); do
-          for mt in ${{ inputs.machine || 't2d-standard-32 n2d-standard-32 c2d-standard-32 n2d-standard-16' }}; do
+          for mt in ${{ inputs.machine || 't2d-standard-32 n2d-standard-32 c2d-standard-32 t2d-standard-16 n2d-standard-16' }}; do
             for z in us-central1-a us-central1-b us-central1-c us-central1-f us-east1-b us-east1-c us-west1-a us-west1-b; do
               if gcloud compute instances create "$VM" --zone=$z --machine-type=$mt \
                    --provisioning-model=SPOT --instance-termination-action=DELETE --max-run-duration=${{ inputs.max_hours || '4' }}h \
