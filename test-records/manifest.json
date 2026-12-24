@@ -1167,6 +1167,12 @@
   "size": 1744895,
   "updated_at": "2026-12-14T05:07:07Z"
  },
+ "hims-asr/d001y-report.md": {
+  "file": "d001y-report.md",
+  "local": true,
+  "size": 22812,
+  "updated_at": "2026-12-24T19:34:56Z"
+ },
  "live-draft/diag-340c67d-analysis.md": {
   "file": "diag-340c67d-analysis.md",
   "local": true,
@@ -1725,6 +1731,30 @@
   "file": "bench-d001q-usage-summary.json",
   "size": 47970,
   "updated_at": "2026-12-21T23:51:22Z"
+ },
+ "speech-e2e/bench-d001y-tiny2-report.md": {
+  "file": "bench-d001y-tiny2-report.md",
+  "local": true,
+  "size": 39351,
+  "updated_at": "2026-12-24T21:26:12Z"
+ },
+ "speech-e2e/bench-d001y-tiny2-summary.json": {
+  "file": "bench-d001y-tiny2-summary.json",
+  "local": true,
+  "size": 43664,
+  "updated_at": "2026-12-24T21:26:12Z"
+ },
+ "speech-e2e/bench-d001y-tiny4-report.md": {
+  "file": "bench-d001y-tiny4-report.md",
+  "local": true,
+  "size": 18627,
+  "updated_at": "2026-12-24T21:26:12Z"
+ },
+ "speech-e2e/bench-d001y-tiny4-summary.json": {
+  "file": "bench-d001y-tiny4-summary.json",
+  "local": true,
+  "size": 28577,
+  "updated_at": "2026-12-24T21:26:12Z"
  },
  "speech-e2e/bench-d002e-cohere-report.md": {
   "file": "bench-d002e-cohere-report.md",

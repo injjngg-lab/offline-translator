@@ -4,6 +4,11 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-24 21:26 | speech-e2e（本机） | [bench-d001y-tiny2-report.md](speech-e2e/bench-d001y-tiny2-report.md) | 报告 | 39 KB |
+| 2026-12-24 21:26 | speech-e2e（本机） | [bench-d001y-tiny2-summary.json](speech-e2e/bench-d001y-tiny2-summary.json) | 汇总 | 43 KB |
+| 2026-12-24 21:26 | speech-e2e（本机） | [bench-d001y-tiny4-report.md](speech-e2e/bench-d001y-tiny4-report.md) | 报告 | 18 KB |
+| 2026-12-24 21:26 | speech-e2e（本机） | [bench-d001y-tiny4-summary.json](speech-e2e/bench-d001y-tiny4-summary.json) | 汇总 | 28 KB |
+| 2026-12-24 19:34 | hims-asr（本机） | [d001y-report.md](hims-asr/d001y-report.md) | 报告 | 22 KB |
 | 2026-12-24 16:39 | new-words-eval | [report-new-words.md](new-words-eval/report-new-words.md) | 报告 | 1 KB |
 | 2026-12-24 16:39 | new-words-eval | [results-new-words.jsonl.gz](new-words-eval/results-new-words.jsonl.gz) | 记录 | 3791 KB |
 | 2026-12-24 09:26 | speech-e2e | [cand-mt-en.json](speech-e2e/cand-mt-en.json) | 记录 | 0 KB |
