@@ -89,7 +89,9 @@ import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.composed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.onClick
@@ -181,6 +183,8 @@ fun ConversationScreen(
     controller: ConversationController,
     onOpenModels: () -> Unit,
     onOpenSettings: () -> Unit,
+    /** 设置里的“联网增强”那一页 */
+    onOpenOnline: () -> Unit = onOpenSettings,
     onOpenHistory: () -> Unit = {},
     onOpenPhoto: () -> Unit = {},
     launch: com.offlinetranslator.app.launch.LaunchAction? = null,
@@ -364,7 +368,7 @@ fun ConversationScreen(
     val controlBar: @Composable () -> Unit = {
         ControlBar(
             myLang = myLang, partnerLang = partnerLang, autoOn = autoOn, flip = flip,
-            online = controller.settings.onlineEnabled,
+            online = { controller.onlineAvailable() },
             onMyLang = {
                 if (it == partnerLang) { partnerLang = myLang }
                 myLang = it; langsChanged()
@@ -394,7 +398,7 @@ fun ConversationScreen(
             onOpenFile = onOpenFile,
             onSummary = { summaryOpen = true },
             onOpenModels = onOpenModels,
-            onOpenSettings = onOpenSettings,
+            onOpenSettings = onOpenSettings, onOpenOnline = onOpenOnline,
             onOpenHistory = onOpenHistory,
             onOpenPhoto = onOpenPhoto,
             onOpenCaption = onOpenCaption,
@@ -697,7 +701,7 @@ private fun ControlBar(
     partnerLang: Lang,
     autoOn: Boolean,
     flip: Boolean,
-    online: Boolean,
+    online: () -> Boolean,
     onMyLang: (Lang) -> Unit,
     onPartnerLang: (Lang) -> Unit,
     onSwap: () -> Unit,
@@ -710,6 +714,7 @@ private fun ControlBar(
     onSummary: () -> Unit = {},
     onOpenModels: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenOnline: () -> Unit = onOpenSettings,
     onOpenHistory: () -> Unit = {},
     onOpenPhoto: () -> Unit = {},
     onOpenCaption: () -> Unit = {},
@@ -778,12 +783,14 @@ private fun ControlBar(
                             description = tr("更多"), onClick = { menu = true },
                         )
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            // 按现在实际走哪条路显示：开关开着但没填密钥、没网时其实是离线；点它直接到“联网增强”
+                            val onlineNow = remember { online() }
                             DropdownMenuItem(
-                                text = { Text(if (online) tr("翻译方式：联网优先") else tr("翻译方式：离线"), color = AppColors.TextDim, fontSize = AppType.body) },
+                                text = { Text(if (onlineNow) tr("翻译方式：联网优先") else tr("翻译方式：离线"), color = AppColors.TextDim, fontSize = AppType.body) },
                                 leadingIcon = {
-                                    Icon(if (online) Icons.Filled.Cloud else Icons.Filled.CloudOff, null, tint = AppColors.TextDim)
+                                    Icon(if (onlineNow) Icons.Filled.Cloud else Icons.Filled.CloudOff, null, tint = AppColors.TextDim)
                                 },
-                                onClick = { menu = false; onOpenSettings() },
+                                onClick = { menu = false; onOpenOnline() },
                             )
                             HorizontalDivider(color = AppColors.SurfaceHigh)
                             // 顶栏放不下的按钮放在菜单最上面
@@ -808,7 +815,7 @@ private fun ControlBar(
                                 onClick = { menu = false; onSummary() })
                             DropdownMenuItem(text = { Text(tr("翻译录音/视频")) }, leadingIcon = { Icon(Icons.Filled.AudioFile, null) },
                                 onClick = { menu = false; onOpenFile() })
-                            DropdownMenuItem(text = { Text(tr("视频/歌曲实时字幕")) }, leadingIcon = { Icon(Icons.Filled.Subtitles, null) },
+                            DropdownMenuItem(text = { Text(tr("视频实时字幕")) }, leadingIcon = { Icon(Icons.Filled.Subtitles, null) },
                                 onClick = { menu = false; onOpenCaption() })
                             DropdownMenuItem(text = { Text(tr("模型管理")) }, leadingIcon = { Icon(Icons.Filled.Download, null) },
                                 onClick = { menu = false; onOpenModels() })
@@ -839,19 +846,19 @@ private fun LangCapsule(
         modifier.clip(RoundedCornerShape(50)).background(AppColors.SurfaceHigh).heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        LangHalf(tr("我说"), myLang, AppColors.Me, onMyLang, Modifier.weight(1f, fill = false))
+        LangHalf(tr("我说"), myLang, AppColors.Me, onMyLang, Modifier.weight(1f, fill = false), PaddingValues(start = 12.dp, end = 6.dp))
         IconButton(
             onClick = { swaps++; onSwap() },
             modifier = Modifier.size(32.dp),
         ) {
             Icon(Icons.Filled.SwapHoriz, tr("交换双方语言"), Modifier.size(18.dp).rotate(spin), tint = AppColors.TextDim)
         }
-        LangHalf(tr("对方说"), partnerLang, AppColors.Partner, onPartnerLang, Modifier.weight(1f, fill = false))
+        LangHalf(tr("对方说"), partnerLang, AppColors.Partner, onPartnerLang, Modifier.weight(1f, fill = false), PaddingValues(start = 6.dp, end = 12.dp))
     }
 }
 
 @Composable
-private fun LangHalf(caption: String, lang: Lang, dot: Color, onPick: (Lang) -> Unit, modifier: Modifier = Modifier) {
+private fun LangHalf(caption: String, lang: Lang, dot: Color, onPick: (Lang) -> Unit, modifier: Modifier = Modifier, inner: PaddingValues = PaddingValues(horizontal = 12.dp)) {
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
         Row(
@@ -861,7 +868,7 @@ private fun LangHalf(caption: String, lang: Lang, dot: Color, onPick: (Lang) -> 
                     contentDescription = "$caption：${lang.label}"
                     role = Role.Button
                 }
-                .padding(horizontal = 12.dp, vertical = 4.dp),
+                .padding(inner).padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.size(6.dp).clip(CircleShape).background(dot))
@@ -869,7 +876,7 @@ private fun LangHalf(caption: String, lang: Lang, dot: Color, onPick: (Lang) -> 
             Column {
                 Text(caption, fontSize = 10.sp, color = AppColors.TextDim, lineHeight = 12.sp,
                     maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                Text(lang.label, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 18.sp, color = AppColors.Text,
+                Text(shortLangName(lang.label), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 18.sp, color = AppColors.Text,
                     maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
         }
@@ -1000,6 +1007,8 @@ private fun ListenLayout(
     val spkMissing = remember(diarize, finished) { controller.speakerModelMissing() }
     val listening = state.activeSide != null
 
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val short = listenShort(maxHeight, LocalDensity.current.fontScale)
     Column(
         Modifier.fillMaxSize()
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
@@ -1014,7 +1023,8 @@ private fun ListenLayout(
         AnimatedVisibility(visible = mtFallback) {
             FallbackBanner(onClick = onRetryMt)
         }
-        AnimatedVisibility(visible = diarize && spkMissing) {
+        // 很矮的时候一次只提示一件事，先下主要模型
+        AnimatedVisibility(visible = diarize && spkMissing && !(short && missing > 0)) {
             val text = when {
                 spkProgress != null -> tr("正在下载声纹模型 {0}%（区分说话人用）", (spkProgress * 100).toInt())
                 spkError != null -> tr("声纹模型下载失败（{0}），点这里重试", spkError)
@@ -1054,12 +1064,7 @@ private fun ListenLayout(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // 四个开关一行放不下（窄屏、大字体、外语界面）就换行，不挤扁最后一个
-            androidx.compose.foundation.layout.FlowRow(
-                Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
+            val toggles: @Composable () -> Unit = {
                 ModeToggle(
                     text = tr("耳机同传"), icon = Icons.Filled.Headphones,
                     highlighted = earSet, compact = false,
@@ -1102,6 +1107,16 @@ private fun ListenLayout(
                     },
                 )
             }
+            if (short) Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) { toggles() }
+            // 四个开关一行放不下（窄屏、大字体、外语界面）就换行，不挤扁最后一个
+            else androidx.compose.foundation.layout.FlowRow(
+                Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) { toggles() }
             val micState = when {
                 state.speaking -> MicState.SPEAKING
                 listening -> MicState.LISTENING
@@ -1112,23 +1127,33 @@ private fun ListenLayout(
                 MicState.LISTENING -> if (state.earInterp) tr("耳机同传中 · 对方说{0}", partnerLang.label) else tr("正在旁听 · 对方说{0}", partnerLang.label)
                 MicState.IDLE -> tr("点一下开始旁听")
             }
-            Crossfade(label, animationSpec = tween(AppMotion.EXIT_MS), label = "listenLabel") { l ->
-                Text(
-                    l, fontSize = AppType.body, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 2,
-                    color = if (micState == MicState.IDLE) AppColors.TextDim else AppColors.Partner,
+            val status: @Composable () -> Unit = {
+                Crossfade(label, animationSpec = tween(AppMotion.EXIT_MS), label = "listenLabel") { l ->
+                    Text(
+                        l, fontSize = AppType.body, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 2,
+                        color = if (micState == MicState.IDLE) AppColors.TextDim else AppColors.Partner,
+                    )
+                }
+            }
+            val mic: @Composable () -> Unit = {
+                MicButton(
+                    state = micState, hearing = state.hearingSpeech,
+                    accent = AppColors.Partner, reduceMotion = reduceMotion,
+                    description = when (micState) {
+                        MicState.SPEAKING -> tr("停止朗读并接着旁听")
+                        MicState.LISTENING -> tr("停止旁听")
+                        MicState.IDLE -> tr("开始旁听")
+                    },
+                    onClick = { controller.toggle(Side.PARTNER) }, small = short,
                 )
             }
-            MicButton(
-                state = micState, hearing = state.hearingSpeech,
-                accent = AppColors.Partner, reduceMotion = reduceMotion,
-                description = when (micState) {
-                    MicState.SPEAKING -> tr("停止朗读并接着旁听")
-                    MicState.LISTENING -> tr("停止旁听")
-                    MicState.IDLE -> tr("开始旁听")
-                },
-                onClick = { controller.toggle(Side.PARTNER) },
-            )
+            if (short) Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f, fill = false)) { status() }
+                Spacer(Modifier.width(12.dp))
+                mic()
+            } else { status(); mic() }
         }
+    }
     }
 }
 
@@ -1403,9 +1428,12 @@ private fun SideMicPill(
                 role = Role.Button
                 stateDescription = when { speaking -> tr("正在朗读"); listening -> tr("正在听"); else -> tr("待命") }
             }
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 14.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
+        // 按钮里的字最多跟着系统放大到 1.5 倍：再大语言名就放不下了
+        val sys = LocalDensity.current
+        CompositionLocalProvider(LocalDensity provides androidx.compose.ui.unit.Density(sys.density, sys.fontScale.coerceAtMost(1.5f))) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(40.dp).clip(CircleShape).background(if (active) Color.White.copy(alpha = 0.22f) else accent),
@@ -1415,11 +1443,16 @@ private fun SideMicPill(
                     Icon(ic, null, Modifier.size(22.dp), tint = Color.White)
                 }
             }
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(10.dp))
             Column {
-                Text(lang.nativeName, fontSize = AppType.body, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                // 放不下先省掉“……语”那个词，而不是省掉真正的语言名
+                var short by remember(lang) { mutableStateOf(false) }
+                Text(if (short) shortLangName(lang.nativeName) else lang.nativeName, fontSize = AppType.body, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    onTextLayout = { if (!short && it.isLineEllipsized(0)) short = true })
                 Text(caption, fontSize = AppType.caption, color = fg.copy(alpha = 0.75f), lineHeight = 15.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
+        }
         }
     }
 }
@@ -1485,9 +1518,11 @@ private fun Pane(
                 }
             },
     ) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        val fit = paneFit(maxHeight, LocalDensity.current.fontScale, tools = side == Side.ME && !rotated, chip = speakOn != null && !rotated)
+        Column(Modifier.fillMaxSize()) {
             // 顶部：这半屏的语言（用该语言自己的写法，对方一看就知道这是给他的）
-            Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (fit.header) Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(8.dp).clip(CircleShape).background(accent))
                 Spacer(Modifier.width(8.dp))
                 Text(lang.nativeName, fontSize = AppType.body, color = AppColors.TextDim, fontWeight = FontWeight.Medium)
@@ -1517,7 +1552,7 @@ private fun Pane(
             // 底部：一次性提示 + 状态文字 + 大按钮，居中，在拇指自然落点
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 AnimatedVisibility(
-                    visible = coach != null,
+                    visible = coach != null && fit.coach,
                     enter = fadeIn(tween(AppMotion.ENTER_MS)) +
                         (if (reduceMotion) fadeIn(tween(0)) else scaleIn(tween(AppMotion.ENTER_MS), initialScale = 0.9f)),
                     exit = fadeOut(tween(AppMotion.EXIT_MS)),
@@ -1557,10 +1592,12 @@ private fun Pane(
                         // 按住说话只在默认的双按钮模式；连续对话模式这个按钮是开始/暂停
                         onPressStart = if (auto) null else onPressStart,
                         onPressEnd = if (auto) null else onPressEnd,
+                        small = !fit.bigMic,
                     )
                 }
-                if (speakOn != null && !rotated) SpeakChip(speakOn, onSpeakToggle, Modifier.padding(top = 4.dp))
+                if (speakOn != null && !rotated && fit.chip) SpeakChip(speakOn, onSpeakToggle, Modifier.padding(top = 4.dp))
             }
+        }
         }
     }
 }
@@ -1681,6 +1718,7 @@ internal fun MicButton(
     onClick: () -> Unit,
     onPressStart: (() -> Boolean)? = null,
     onPressEnd: ((Long) -> Unit)? = null,
+    small: Boolean = false,
 ) {
     // 音量只在下面 Canvas 的绘制阶段读（R66）：声波环跟着变，按钮本身不重组
     val ampState = rememberMicAmp(state == MicState.LISTENING)
@@ -1705,9 +1743,10 @@ internal fun MicButton(
     val pressed by interaction.collectIsPressedAsState()
     val pressScale by animateFloatAsState(if (pressed && !reduceMotion) 0.94f else 1f, tween(120), label = "press")
 
-    val buttonSize: Dp = 72.dp
-    Box(Modifier.size(120.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(120.dp)) {
+    val buttonSize: Dp = if (small) 56.dp else 72.dp
+    val boxSize = if (small) MIC_BOX_SMALL else MIC_BOX
+    Box(Modifier.size(boxSize), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(boxSize)) {
             val r = buttonSize.toPx() / 2f
             val maxExtra = size.minDimension / 2f - r
             when (state) {
@@ -1761,7 +1800,7 @@ internal fun MicButton(
                     MicState.LISTENING -> Icons.Filled.Stop
                     MicState.IDLE -> Icons.Filled.Mic
                 }
-                Icon(icon, null, Modifier.size(32.dp), tint = Color.White)
+                Icon(icon, null, Modifier.size(if (small) 26.dp else 32.dp), tint = Color.White)
             }
         }
     }

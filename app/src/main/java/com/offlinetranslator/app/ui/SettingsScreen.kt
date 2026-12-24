@@ -88,6 +88,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
@@ -113,6 +114,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onOpenLicenses: (() -> Unit)? = null,
     onOpenCaptureProbe: (() -> Unit)? = null,
+    initialPage: String = "",
 ) {
     val s = controller.settings
     val scope = rememberCoroutineScope()
@@ -257,7 +259,7 @@ fun SettingsScreen(
     DisposableEffect(Unit) { onDispose { if (!leftBySave[0]) persist(stopAndReload = false) } }
     // 分组 + 二级页面（用户 12-23：所有设置堆在一页找不到）。"" = 首页；子页里改的值和首页共用，
     // 回首页不丢；离开设置（完成/返回首页再返回/系统返回）时统一保存。
-    var page by rememberSaveable { mutableStateOf("") }
+    var page by rememberSaveable { mutableStateOf(initialPage) }
     val mainScroll = rememberScrollState()
     fun go(p: String) { page = p }
     fun back() { if (page.isNotEmpty()) page = "" else saveAll() }
@@ -746,7 +748,7 @@ fun SettingsScreen(
                                                 color = AppColors.Primary,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,
-                                                modifier = Modifier.widthIn(max = 180.dp),
+                                                modifier = Modifier.weight(1f, fill = false),
                                             )
                                             Spacer(Modifier.width(4.dp))
                                             Icon(Icons.Outlined.UnfoldMore, null, tint = AppColors.TextDim, modifier = Modifier.size(18.dp))
@@ -1260,7 +1262,7 @@ private fun NavRow(title: String, subtitle: String, icon: androidx.compose.ui.gr
     SettingRow(title = title, subtitle = subtitle, icon = icon, onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (value != null) {
-                Text(value, color = AppColors.TextDim, fontSize = AppType.body, maxLines = 1)
+                Text(value, color = AppColors.TextDim, fontSize = AppType.body, modifier = Modifier.weight(1f, fill = false))
                 Spacer(Modifier.width(4.dp))
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = AppColors.TextDim)
@@ -1507,18 +1509,21 @@ private fun CaptionSettings(context: android.content.Context) {
         )
         RowDivider()
         // 字的颜色：现成色块点一下就换（不用调色盘）
-        SettingRow(title = tr("文字颜色"), subtitle = tr("点一个颜色，字幕马上换")) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                com.offlinetranslator.app.media.CaptionOverlay.COLORS.forEach { c ->
-                    val sel = c == color
-                    androidx.compose.foundation.layout.Box(
-                        Modifier.size(if (sel) 30.dp else 24.dp)
-                            .background(if (sel) AppColors.Primary else androidx.compose.ui.graphics.Color.Transparent, androidx.compose.foundation.shape.CircleShape)
-                            .padding(3.dp)
-                            .background(androidx.compose.ui.graphics.Color(c), androidx.compose.foundation.shape.CircleShape)
-                            .clickable { color = c; prefs.edit().putInt(com.offlinetranslator.app.media.CaptionOverlay.KEY_COLOR, c).apply() },
-                    )
-                }
+        SettingRow(title = tr("文字颜色"), subtitle = tr("点一个颜色，字幕马上换"))
+        // 色块单独占一行，每个可点的地方 44dp（以前只有 18–24dp，不好点中）
+        Row(Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            com.offlinetranslator.app.media.CaptionOverlay.COLORS.forEach { c ->
+                val sel = c == color
+                androidx.compose.foundation.layout.Box(
+                    Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                        .clickable { color = c; prefs.edit().putInt(com.offlinetranslator.app.media.CaptionOverlay.KEY_COLOR, c).apply() },
+                    contentAlignment = Alignment.Center,
+                ) { androidx.compose.foundation.layout.Box(
+                    Modifier.size(if (sel) 32.dp else 26.dp)
+                        .background(if (sel) AppColors.Primary else androidx.compose.ui.graphics.Color.Transparent, androidx.compose.foundation.shape.CircleShape)
+                        .padding(3.dp)
+                        .background(androidx.compose.ui.graphics.Color(c), androidx.compose.foundation.shape.CircleShape),
+                ) }
             }
         }
         RowDivider()

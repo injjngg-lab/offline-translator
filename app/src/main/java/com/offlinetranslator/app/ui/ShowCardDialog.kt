@@ -92,6 +92,18 @@ fun ShowCardDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
+        // 弹窗默认不盖住状态栏、导航栏，浅色时上下各露一条灰（12-25 逐页检查）：铺满整屏，状态栏图标深浅跟着页面
+        val view = androidx.compose.ui.platform.LocalView.current
+        val dark = LocalPalette.current.dark
+        androidx.compose.runtime.SideEffect {
+            (view.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.let { w ->
+                w.setLayout(android.view.WindowManager.LayoutParams.MATCH_PARENT, android.view.WindowManager.LayoutParams.MATCH_PARENT)
+                w.setDimAmount(0f)
+                androidx.core.view.WindowCompat.getInsetsController(w, view).run {
+                    isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark
+                }
+            }
+        }
         Box(
             Modifier.fillMaxSize().background(AppColors.Background)
                 .windowInsetsPadding(WindowInsets.safeDrawing)
@@ -180,16 +192,22 @@ private fun CardAction(
 ) {
     val bg = if (filled) accent else AppColors.SurfaceHigh
     val fg = if (filled) Color.White else AppColors.Text
-    Row(
-        modifier.heightIn(min = 56.dp).clip(RoundedCornerShape(50)).background(bg)
-            .clickable(onClick = onClick)
-            .semantics(mergeDescendants = true) { contentDescription = label; role = Role.Button }
-            .padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-    ) {
+    // 系统字体放得很大时图标和字上下排：并排放不下，会只剩“…”
+    val stacked = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.4f
+    val box = modifier.heightIn(min = 56.dp).clip(RoundedCornerShape(if (stacked) 24.dp else 50.dp)).background(bg)
+        .clickable(onClick = onClick)
+        .semantics(mergeDescendants = true) { contentDescription = label; role = Role.Button }
+        .padding(horizontal = 8.dp, vertical = 8.dp)
+    val text: @Composable () -> Unit = {
+        Text(label, color = fg, fontSize = AppType.body, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
+            maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+    }
+    if (stacked) Column(box, horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(icon, null, Modifier.size(20.dp), tint = fg)
+        text()
+    } else Row(box, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
         Icon(icon, null, Modifier.size(20.dp), tint = fg)
         Spacer(Modifier.width(8.dp))
-        Text(label, color = fg, fontSize = AppType.body, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        text()
     }
 }

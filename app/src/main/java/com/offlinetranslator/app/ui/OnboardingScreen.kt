@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -404,12 +405,14 @@ private fun SectionLabel(text: String, color: Color) {
 @Composable
 private fun LangGrid(selected: Lang, accent: Color, onPick: (Lang) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Lang.entries.chunked(3).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        // 系统字体很大时一行两个，不然“越南语”只剩“越南”；同一行的格子一样高
+        val cols = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.4f) 2 else 3
+        Lang.entries.chunked(cols).forEach { row ->
+            Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEach { lang ->
-                    LangCard(lang, lang == selected, accent, Modifier.weight(1f)) { onPick(lang) }
+                    LangCard(lang, lang == selected, accent, Modifier.weight(1f).fillMaxHeight()) { onPick(lang) }
                 }
-                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
@@ -433,11 +436,11 @@ private fun LangCard(lang: Lang, selected: Boolean, accent: Color, modifier: Mod
         Column(Modifier.align(Alignment.CenterStart)) {
             Text(
                 lang.label, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
-                color = if (selected) accent else AppColors.Text, maxLines = 1,
+                color = if (selected) accent else AppColors.Text, maxLines = 2,
             )
             if (lang.nativeName != lang.label) {
                 Spacer(Modifier.height(2.dp))
-                Text(lang.nativeName, fontSize = AppType.caption, color = AppColors.TextDim, maxLines = 1)
+                Text(lang.nativeName, fontSize = AppType.caption, lineHeight = 16.sp, color = AppColors.TextDim, maxLines = 2)
             }
         }
         if (selected) {

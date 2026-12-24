@@ -185,13 +185,25 @@ class LayoutSweepDeviceTest {
     }
     private fun full(n: SemanticsNode) = Rect(n.positionInRoot.x, n.positionInRoot.y, n.positionInRoot.x + n.size.width, n.positionInRoot.y + n.size.height)
 
+    /** 面对面倒过来的上半屏：节点左上角在屏幕上变成右下角 */
+    private fun rotated(n: SemanticsNode): Boolean {
+        val v = n.boundsInRoot
+        return n.positionInRoot.x > v.left + 2 && n.positionInRoot.y > v.top + 2
+    }
+    private fun inSideScroll(n: SemanticsNode): Boolean {
+        var p = n.parent
+        while (p != null) { if (p.config.getOrNull(SemanticsProperties.HorizontalScrollAxisRange) != null) return true; p = p.parent }
+        return false
+    }
+
     private fun check(c: Config, page: String) {
         val dp = c.dpi / 160f
         val seen = HashSet<String>()
         fun once(kind: String, what: String, bad: Boolean) { if (seen.add(kind + what)) note(c, page, kind, what, bad) }
         rule.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().forEach { root ->
             val nodes = mutableListOf<SemanticsNode>().also { all(root, it) }
-                .filter { it.boundsInRoot.width > 0 && it.boundsInRoot.height > 0 }
+                // 列表滚走后留着备用的旧节点、引导页没显示的那几页也在树里，没真正摆上屏幕的不算
+                .filter { it.layoutInfo.isPlaced && it.boundsInRoot.width > 0 && it.boundsInRoot.height > 0 }
             val click = nodes.filter { it.config.getOrNull(SemanticsActions.OnClick) != null }
             for (n in click) {
                 val w = n.size.width / dp; val h = n.size.height / dp
@@ -212,12 +224,19 @@ class LayoutSweepDeviceTest {
             for ((n, r) in texts) {
                 val t = r.layoutInput.text.text
                 if (t.isBlank()) continue
+                // 倒过来给对方看的那半屏坐标是反的、横着能滑的标签本来就会有一半在外面，这两种不按“出屏”算
+                val vis = n.boundsInRoot
+                if (vis.width < 2 * dp || vis.height < 6 * dp) continue
                 val dots = (0 until r.lineCount).any { r.isLineEllipsized(it) }
                 if (dots) once("省略号", t.take(50), false)
-                else if (r.didOverflowHeight || r.didOverflowWidth) once("截断", t.take(50), true)
+                else {
+                    val wide = (0 until r.lineCount).maxOf { r.getLineRight(it) - r.getLineLeft(it) }
+                    val cut = r.lineCount > 0 && r.getLineEnd(r.lineCount - 1, true) < t.trimEnd().length
+                    if (cut || wide > n.size.width + 2 * dp || r.getLineBottom(r.lineCount - 1) > n.size.height + 4 * dp) once("截断", t.take(50), true)
+                }
                 if (r.lineCount >= 3 && t.length / r.lineCount <= 2) once("竖排", t.take(50), true)
                 val b = full(n)
-                if (b.left < -1 || b.right > root.size.width + 1) once("出屏", t.take(50), true)
+                if (!rotated(n) && !inSideScroll(n) && (b.left < -1 || b.right > root.size.width + 1)) once("出屏", t.take(50), true)
             }
             for (i in texts.indices) for (j in i + 1 until texts.size) {
                 val o = texts[i].first.boundsInRoot.intersect(texts[j].first.boundsInRoot)

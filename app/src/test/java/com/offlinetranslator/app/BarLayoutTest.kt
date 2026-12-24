@@ -4,7 +4,11 @@ import androidx.compose.ui.unit.dp
 import com.offlinetranslator.app.ui.BarItem
 import com.offlinetranslator.app.ui.barButtonsWidth
 import com.offlinetranslator.app.ui.barItems
+import com.offlinetranslator.app.ui.PaneFit
 import com.offlinetranslator.app.ui.barSlots
+import com.offlinetranslator.app.ui.listenShort
+import com.offlinetranslator.app.ui.paneFit
+import com.offlinetranslator.app.ui.shortLangName
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -30,5 +34,33 @@ class BarLayoutTest {
     fun activeModeStays() {
         assertTrue(BarItem.LISTEN in barItems(1, listenOn = true, flip = false))
         assertTrue(BarItem.FLIP in barItems(1, listenOn = false, flip = true))
+    }
+
+    @Test
+    fun shortNamesKeepTheTellingPart() {
+        assertEquals("Trung", shortLangName("Tiếng Trung"))
+        assertEquals("อังกฤษ", shortLangName("ภาษาอังกฤษ"))
+        assertEquals("ລາວ", shortLangName("ພາສາລາວ"))
+        assertEquals("老挝语", shortLangName("老挝语"))
+        assertEquals("English", shortLangName("English"))
+    }
+
+    @Test
+    fun paneDropsExtrasBeforeSquashingButton() {
+        // 用户手机：大按钮、提示、朗读开关都在
+        assertEquals(PaneFit(bigMic = true, coach = true, chip = true, header = true), paneFit(320.dp, 1.2f, tools = true, chip = true))
+        // 窄屏大字体：小按钮，不出提示气泡
+        val narrow = paneFit(205.dp, 1.5f, tools = true, chip = true)
+        assertTrue(!narrow.bigMic && !narrow.coach && narrow.header)
+        // 分屏：再收掉朗读开关
+        val split = paneFit(135.dp, 1.2f, tools = true, chip = true)
+        assertTrue(!split.bigMic && !split.chip)
+    }
+
+    @Test
+    fun listenPageGoesShortOnlyWhenShort() {
+        assertTrue(!listenShort(853.dp, 1.2f))
+        assertTrue(listenShort(441.dp, 1.2f))
+        assertTrue(listenShort(640.dp, 1.5f))
     }
 }

@@ -174,6 +174,8 @@ class MainActivity : ComponentActivity() {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     // rememberSaveable：去系统相机拍照、切出去时进程被回收，回来还在原来那一页（审查 B1）
                     var screen by rememberSaveable { mutableStateOf(startScreen) }
+                    // 打开设置时直接进哪个子页（空 = 设置首页）
+                    var settingsPage by rememberSaveable { mutableStateOf("") }
                     var report by remember { mutableStateOf(crashReport) }
                     // 带着动作进来时在别的页（设置、记录…）：回到对话页再做；引导页、缺模型时不跳
                     // 分享进来的录音/视频：去文件翻译页（引导页、缺模型时先不跳）
@@ -217,7 +219,8 @@ class MainActivity : ComponentActivity() {
                         Screen.CONVERSATION -> ConversationScreen(
                             app.controller,
                             onOpenModels = { app.controller.stopListening(); screen = Screen.MODELS },
-                            onOpenSettings = { app.controller.stopListening(); screen = Screen.SETTINGS },
+                            onOpenSettings = { app.controller.stopListening(); settingsPage = ""; screen = Screen.SETTINGS },
+                            onOpenOnline = { app.controller.stopListening(); settingsPage = "online"; screen = Screen.SETTINGS },
                             onOpenHistory = { app.controller.stopListening(); screen = Screen.HISTORY },
                             onOpenPhoto = { app.controller.stopListening(); screen = Screen.PHOTO },
                             launch = pendingLaunch,
@@ -240,6 +243,7 @@ class MainActivity : ComponentActivity() {
                                 onBack = { screen = Screen.CONVERSATION },
                                 onOpenLicenses = { screen = Screen.LICENSES },
                                 onOpenCaptureProbe = { screen = Screen.CAPTURE_PROBE },
+                                initialPage = settingsPage,
                             )
                         }
                         Screen.HISTORY -> Box(pageInsets) {

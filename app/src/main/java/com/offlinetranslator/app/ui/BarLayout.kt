@@ -31,3 +31,38 @@ internal fun barItems(slots: Int, listenOn: Boolean, flip: Boolean): Set<BarItem
     }
     return order.take(slots).toSet()
 }
+
+/**
+ * 窄地方用的短语言名：越南语、泰语、老挝语的语言名都以“……语”开头（Tiếng / ภาษา / ພາສາ），
+ * 省掉这个词意思不变，真正区分语言的那半截才不会被省略号吃掉。
+ */
+internal fun shortLangName(name: String): String {
+    for (p in LANG_PREFIXES) if (name.startsWith(p) && name.length > p.length) return name.removePrefix(p).trim()
+    return name
+}
+private val LANG_PREFIXES = listOf("Tiếng ", "ภาษา", "ພາສາ")
+
+/** 面对面半屏里从下往上还放得下什么（分屏、窄屏大字体时逐级精简，绝不把说话按钮压扁） */
+internal data class PaneFit(val bigMic: Boolean, val coach: Boolean, val chip: Boolean, val header: Boolean)
+
+/** [h] 半屏可用高度，[font] 系统字体倍数；[tools] 按钮两边有没有“打字/常用句”，[chip] 有没有朗读开关 */
+internal fun paneFit(h: Dp, font: Float, tools: Boolean, chip: Boolean): PaneFit {
+    val header = 8f + 20f * font
+    val label = 21f * font
+    val chipH = if (chip) 20f + 18f * font else 0f
+    val small = if (tools) maxOf(MIC_BOX_SMALL.value, 56f + 18f * font) else MIC_BOX_SMALL.value
+    val v = h.value
+    val big = v >= header + label + MIC_BOX.value + chipH + 24f
+    return PaneFit(
+        bigMic = big,
+        coach = v >= header + label + MIC_BOX.value + chipH + 23f + 42f * font,
+        chip = v >= header + label + small + chipH,
+        header = v >= header + label + small,
+    )
+}
+
+/** 旁听页矮得放不下大按钮：开关排成一行横着滑，状态字和小一号按钮并排 */
+internal fun listenShort(h: Dp, font: Float): Boolean = h.value / font < 480f
+
+internal val MIC_BOX = 120.dp
+internal val MIC_BOX_SMALL = 72.dp

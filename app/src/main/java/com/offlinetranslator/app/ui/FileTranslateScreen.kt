@@ -18,13 +18,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AudioFile
@@ -73,6 +76,7 @@ import kotlinx.coroutines.withContext
  * 做完可复制、分享双语文字或 SRT 字幕。复用对话的识别模型、翻译链路（离线为主，联网增强打开时联网优先）。
  * 声音只在本机处理。离开这一页就停。
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun FileTranslateScreen(
     controller: ConversationController,
@@ -175,15 +179,21 @@ fun FileTranslateScreen(
                 if (name.isNotEmpty()) Text(name, fontSize = AppType.caption, color = AppColors.TextDim, maxLines = 1)
             }
         }
-        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // 分屏、大字体时这一块自己能滚动（以前“选择文件”按钮被压扁）；有结果后最多占不到一半，留给译文
+        val half = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.45f).dp
+        Column(
+            (if (lines.isEmpty()) Modifier.weight(1f) else Modifier.heightIn(max = half))
+                .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             Text(tr("录音里说的是"), fontSize = AppType.caption, color = AppColors.TextDim)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Choice(partner.label, spoken == partner, !running) { spoken = partner }
                 Choice(my.label, spoken == my, !running) { spoken = my }
                 if (canAuto) Choice(tr("两种都有"), spoken == null, !running) { spoken = null }
             }
             Text(tr("翻译方式"), fontSize = AppType.caption, color = AppColors.TextDim)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Choice(tr("准确"), accurate, !running) { accurate = true }
                 Choice(tr("快速"), !accurate, !running) { accurate = false }
             }
@@ -203,20 +213,23 @@ fun FileTranslateScreen(
                 if (running) OutlinedButton(onClick = { job?.cancel() }) { Text(tr("停止")) }
                 else if (uri != null) TextButton(onClick = { uri?.let { start(it) } }) { Text(tr("重新翻译")) }
             }
+            if (lines.isEmpty() && uri == null) {
+                Text(
+                    tr("支持手机里的录音、音乐和视频文件（mp3、m4a、wav、mp4 等），也可以在别的 App 里把文件“分享”给本 App。\n整段切成一句一句识别再翻译，只在手机上处理，不上传。微信语音条格式系统解不了，暂不支持。"),
+                    fontSize = AppType.body, lineHeight = 21.sp, color = AppColors.TextDim, textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                )
+            }
+        }
+        // 进度和出错提示放在滚动区外面，一直看得见
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (phase.isNotEmpty() || running) {
                 Text(phase, fontSize = AppType.caption, color = AppColors.TextDim)
                 progress?.let { LinearProgressIndicator(progress = { it }, modifier = Modifier.fillMaxWidth()) }
             }
             error?.let { Text(it, fontSize = AppType.body, color = AppColors.Danger) }
         }
-        if (lines.isEmpty() && uri == null) {
-            Text(
-                tr("支持手机里的录音、音乐和视频文件（mp3、m4a、wav、mp4 等），也可以在别的 App 里把文件“分享”给本 App。\n整段切成一句一句识别再翻译，只在手机上处理，不上传。微信语音条格式系统解不了，暂不支持。"),
-                fontSize = AppType.body, lineHeight = 21.sp, color = AppColors.TextDim, textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(32.dp),
-            )
-        }
-        LazyColumn(
+        if (lines.isNotEmpty()) LazyColumn(
             Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp), state = listState,
             verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 12.dp),
         ) {

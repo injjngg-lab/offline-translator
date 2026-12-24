@@ -93,6 +93,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import com.offlinetranslator.app.core.ConversationController
 import com.offlinetranslator.app.core.Lang
@@ -165,8 +166,9 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("返回"), tint = AppColors.Text) }
-            Text(tr("拍照翻译"), fontSize = AppType.body, fontWeight = FontWeight.SemiBold, color = AppColors.Text)
-            Spacer(Modifier.weight(1f))
+            // 标题让位给语言选择：放不下就换行，不切字
+            Text(tr("拍照翻译"), Modifier.weight(1f).padding(end = 4.dp), fontSize = AppType.body, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold,
+                color = AppColors.Text, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             LangPicker(session.from, tr("原文")) { if (it != session.from) { session.from = it; if (it == session.to) session.to = if (it == Lang.ZH) Lang.EN else Lang.ZH; session.redoAll() } }
             IconButton(onClick = {
                 val f = session.from
@@ -284,7 +286,7 @@ private fun LangPicker(lang: Lang, label: String, onPick: (Lang) -> Unit) {
                 .clickable(onClickLabel = tr("选择{0} 语言", label)) { open = true }.padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(lang.label, fontSize = AppType.body, color = AppColors.Text, fontWeight = FontWeight.Medium)
+            Text(shortLangName(lang.label), fontSize = AppType.body, color = AppColors.Text, fontWeight = FontWeight.Medium)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             Lang.entries.forEach { l ->
