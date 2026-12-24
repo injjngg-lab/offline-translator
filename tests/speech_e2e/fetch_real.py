@@ -420,7 +420,12 @@ SOURCES_CONV = {
     # 讲故事；MIT 许可；分句时间来自 mmaciej2/sbcsae_preparation 的 STM，Apache-2.0）
     "en": [dict(corpus="sbcsae", kind="stm_parquet", repo="dklement/SBCSAE", cfg="default", split="test",
                 stm_git="https://github.com/mmaciej2/sbcsae_preparation", stm_dir="ASR", n=900, per_episode=15,
-                style="conversational", note="Santa Barbara 美式英语日常口语（家里/电话/饭桌真实对话，按 STM 分句）")],
+                style="conversational", note="Santa Barbara 美式英语日常口语（家里/电话/饭桌真实对话，按 STM 分句）"),
+           # D-013E（用户 12-25：英语也要测不那么标准的，方言不测）：real-en 里 EdAcc 每种口音只有约 24 句，报不准；
+           # 验证集和 real-en 用的测试集不重叠，按口音轮转多取。没收：L2-ARCTIC（要填姓名邮箱才能下、以朗读为主）
+           S("edacc_val", "edinburghcstr/edacc", "default", "validation", 900, "accented", "text", speaker="speaker",
+             gender="gender", accent="accent", max_shards=12, balance="accent",
+             note="EdAcc 验证集：各国口音英语的视频通话闲聊，按口音轮转")],
     # CallHome 中/英的转存是 5–10 分钟一整段、没有分句时间，切不出句子（12-15 实测），只留日语（日语那份是短段）
     "zh": [
            dict(corpus="ramc_long", kind="ramc", n=600, episodes=True, style="conversational",
