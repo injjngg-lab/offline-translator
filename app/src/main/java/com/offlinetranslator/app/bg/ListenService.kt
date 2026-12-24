@@ -189,8 +189,11 @@ class ListenService : Service() {
          */
         fun start(ctx: Context): Boolean {
             if (running) return true
+            // 没有麦克风权限时安卓 14+ 不让进麦克风前台服务；用 startForegroundService 启动后又进不了前台，系统会让 App 闪退（审查 A4）。
+            // 没权限就不启动；并改用 startService——只在界面可见时调用，系统允许，之后进不了前台也只是停掉服务
+            if (ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) return false
             return runCatching {
-                ContextCompat.startForegroundService(ctx, Intent(ctx, ListenService::class.java))
+                ctx.startService(Intent(ctx, ListenService::class.java))
             }.onFailure { Log.w(TAG, "请求启动前台服务失败", it) }.isSuccess
         }
 

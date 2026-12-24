@@ -37,6 +37,8 @@ android {
                 arguments += listOf(
                     "-DCMAKE_BUILD_TYPE=Release",
                     "-DANDROID_STL=c++_shared",
+                    // 审查 P1（R43 的 K2）：自编原生库按 16 KB 页对齐（安卓 15 起有 16 KB 页的机器；上架截止 2027-02-01）
+                    "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON",
                 )
                 cppFlags += listOf("-std=c++17")
             }

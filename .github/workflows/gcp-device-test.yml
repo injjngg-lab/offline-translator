@@ -1,0 +1,26 @@
+name: 安卓模拟器测试（谷歌云大机器）
+# 和 android.yml 的“安卓模拟器测试”同一套步骤（tests/gcp/device_vm.sh），在谷歌云 Intel 大机器上跑，模拟器给 8 核 8G。
+# 用法：任何分支改 tests/gcp/run-device.txt（加一行说明）推上去就测那个分支；或 Actions 页手动运行填 ref。
+# 12-23 实测：c3-standard-22 整段 32 分钟（编译 5.7 分、整机测试 17.5 分），GitHub 同任务约 47 分钟。
+# 注意：模拟器上的耗时数字和 GitHub 机器不可比，性能门禁仍以 GitHub 的为准。
+on:
+  workflow_dispatch:
+    inputs:
+      ref: { description: '要测的分支/提交', default: '' }
+  push:
+    branches: [ '**' ]
+    paths: [ 'tests/gcp/run-device.txt' ]
+permissions: { contents: read, id-token: write }
+jobs:
+  device:
+    uses: ./.github/workflows/gcp-run.yml
+    secrets: inherit
+    with:
+      script: tests/gcp/device_vm.sh
+      results: out
+      artifact: device-test-log-gcp
+      machines: 'c3-standard-22 n2-standard-16 c3-standard-8 n2-standard-8'
+      nested: true
+      max_hours: '3'
+      disk_gb: '120'
+      ref: ${{ inputs.ref || github.ref }}

@@ -103,12 +103,14 @@ fun FileTranslateScreen(
         lines.clear(); error = null; running = true; progress = 0f
         name = displayName(context, u)
         job = scope.launch {
+            // 审查 A8：取消要看这个任务自己（原来读的是外面的 job，再分享一个文件进来时指向新任务，旧任务的解码停不下来）
+            val me = coroutineContext[Job]
             val t0 = System.currentTimeMillis()
             try {
                 val vad = controller.vadModelPath() ?: throw java.io.IOException(tr("请先到“模型管理”下载说话检测模型"))
                 phase = tr("正在读取声音…")
                 val decoded = withContext(Dispatchers.IO) {
-                    AudioFileDecoder.decode(context, u, onProgress = { progress = it * 0.1f }, cancelled = { job?.isActive == false })
+                    AudioFileDecoder.decode(context, u, onProgress = { progress = it * 0.1f }, cancelled = { me?.isActive == false })
                 }
                 val audioSec = decoded.samples.size / AudioFileDecoder.TARGET_RATE.toDouble()
                 phase = tr("正在切分句子…")
@@ -152,7 +154,7 @@ fun FileTranslateScreen(
     }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u -> if (u != null) { uri = u; start(u) } }
-    LaunchedEffect(initialUri) { initialUri?.let { start(it) } }
+    LaunchedEffect(initialUri) { initialUri?.let { uri = it; start(it) } }
     DisposableEffect(Unit) { onDispose { job?.cancel() } }
     LaunchedEffect(lines.size) { if (running && lines.isNotEmpty()) listState.animateScrollToItem(lines.size - 1) }
 

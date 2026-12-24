@@ -34,8 +34,8 @@ object FileExport {
     fun clock(sec: Double, srt: Boolean): String {
         val ms = (sec * 1000).toLong().coerceAtLeast(0)
         val h = ms / 3_600_000; val m = ms / 60_000 % 60; val s = ms / 1000 % 60; val f = ms % 1000
-        return if (srt) "%02d:%02d:%02d,%03d".format(h, m, s, f)
-        else if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%02d:%02d".format(m, s)
+        return if (srt) "%02d:%02d:%02d,%03d".format(java.util.Locale.ROOT, h, m, s, f)
+        else if (h > 0) "%d:%02d:%02d".format(java.util.Locale.ROOT, h, m, s) else "%02d:%02d".format(java.util.Locale.ROOT, m, s)
     }
 
     /** 双语文字：每段 [时间] 原文 / 译文 */
