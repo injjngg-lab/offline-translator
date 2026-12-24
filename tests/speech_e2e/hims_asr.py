@@ -225,6 +225,9 @@ for _s, _n in (("small", "35M"), ("medium", "73M"), ("large", "150M")):
          inc=[rf"^encoder{_q}\.onnx$", r"^decoder\.onnx$", rf"^joiner{_q}\.onnx$", r"^data/tokens\.txt$"])
 cand("xm-zip-xlarge", ["zh"], "zip_ctc", "hf:pkufool/zipformer-xlarge", {"zh": "zh"}, "小米 Zipformer xlarge（300M，CTC）int8",
      inc=[r"^ctc\.int8\.onnx$", r"^data/tokens\.txt$"])
+# 自己重新压缩的（ctc_pack.py）：按通道 int8，“不出字”减 1，漏字少
+cand("xm-zip-xlarge-b1", ["zh"], "zip_ctc", "hf:pkufool/zipformer-xlarge", {"zh": "zh"}, "小米 Zipformer xlarge（300M，CTC）按通道 int8 + 不出字减 1",
+     inc=[r"^ctc\.onnx$", r"^data/tokens\.txt$"], ctc_pack=1.0)
 # D-001Y（12-25，用户“每种语言……也都要用带口音的真人录音测，方言不算”）：越/泰/老挝/日/韩重新选型，录音用 asia5_quick.py 的固定子集
 _T5 = [r"int8\.onnx$", r"tokens\.txt$"]
 cand("vi30", ["vi"], "app", "k2:" + ac.M_ZIP_VI, {"vi": "vi"}, "App 现用越南语：Zipformer 30M int8（束宽 4，同 App）", ctrl=True, dir=ac.M_ZIP_VI)
@@ -1047,6 +1050,10 @@ def cmd_fetch(a):
                 shutil.copytree(p, d)
             elif src.startswith("hf:"):
                 fetch_hf(src[3:], c["opts"]["inc"], d)
+                if c["opts"].get("ctc_pack") is not None:
+                    import ctc_pack
+                    ctc_pack.pack(d / "ctc.onnx", d, c["opts"]["ctc_pack"])
+                    (d / "ctc.onnx").unlink()
                 if c["opts"].get("fix_meta"):   # 第三方 sherpa NeMo 转写器包：没写 is_tdt 时按 RNNT 解，TDT 模型会全乱
                     import hims_asr_nemo_export
                     print("  元数据：", hims_asr_nemo_export.fix_meta(d), flush=True)

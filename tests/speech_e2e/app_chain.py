@@ -30,6 +30,10 @@ M_SENSEVOICE = "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17"
 M_PARAKEET_EN = "sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8"
 M_HAAS_JA = "sherpa-onnx-nemo-haas-ja-v1.0-int8"
 M_MOONSHINE_KO = "sherpa-onnx-moonshine-tiny-ko-quantized-2026-02-27"
+M_XASR_ZH = "sherpa-onnx-x-asr-zipformer-transducer-zh-en-punct-int8-2026-06-03"   # D-035L 候选：普通话快速档（X-ASR 中英离线版）
+M_XM_ZH = "xm-zip-xlarge-b1"   # D-035L 候选：小米 Zipformer 特大 CTC，按通道 int8 + “不出字”减 1（ctc_pack.py），标点另用 zh_punct.py
+PUNCT_ZH = "sherpa-onnx-punct-ct-transformer-zh-en-vocab272727-2024-04-12-int8"
+K2_PUNCT = "https://github.com/k2-fsa/sherpa-onnx/releases/download/punctuation-models"
 M_ZIP_VI = "sherpa-onnx-zipformer-vi-30M-int8-2026-02-09"
 M_ZIP_TH = "sherpa-onnx-zipformer-thai-2024-06-20"
 M_OMNI_300M = "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05"
@@ -99,6 +103,8 @@ HF_CANDS = {"voxnexus-en": "voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8",
             # D-013L：日语 HAAS v1.5（hims run 50854088788 日常 21.4→20.2、外放 31.8→25.5、嘈杂 43.9→37.1，实时率 0.084→0.040）
             "haas15-ja": "sakurasui/Haas-ja-v1.5-sherpa-onnx-int8"}
 # D-002E 热词实验：同一份 Unified 加英语成人词热词（束宽 4，hotwords_score 1.0；包里没 bpe.vocab，按 tokens.txt 造）
+HF_CANDS[M_XASR_ZH] = "csukuangfj2/" + M_XASR_ZH   # D-035L
+HF_CANDS[M_XM_ZH] = "pkufool/zipformer-xlarge"
 HF_CANDS["pk-unified-hw-en"] = HF_CANDS["pk-unified-en"]
 NEMO_HF_CANDS = {"pk-unified-en", "pk-unified-hw-en", "haas15-ja"}   # HF 候选里按 NeMo transducer（TDT）加载的
 NEMO_FEAT128 = {"haas15-ja"}   # 128 维梅尔特征（App: ModelCatalog.ASR_JA_HAAS15 的 featureDim）
@@ -118,7 +124,27 @@ HF_INC = [r"^encoder.*\.onnx$", r"^decoder.*\.onnx$", r"^joiner.*\.onnx$", r"tok
 
 def hf_inc(name):
     """HF 候选要下的文件（Cohere 是 encoder/decoder.onnx + 外置权重 .data，没有 joiner）"""
+    if name == M_XM_ZH:
+        return [r"^ctc\.onnx$", r"^data/tokens\.txt$"]
     return HF_INC_COHERE if name in COHERE_HF_CANDS else HF_INC
+
+
+def finish_pack(name, d):
+    """下完以后还要加工的包（工作流和本地都调）：小米特大压缩 + 减少漏字，再把标点模型放进同一目录"""
+    d = Path(d)
+    if name != M_XM_ZH or not (d / "ctc.onnx").exists():
+        return
+    import io
+    import tarfile
+    import urllib.request
+    import ctc_pack
+    ctc_pack.pack(d / "ctc.onnx", d, 1.0)
+    (d / "ctc.onnx").unlink()
+    raw = urllib.request.urlopen(f"{K2_PUNCT}/{PUNCT_ZH}.tar.bz2", timeout=600).read()
+    with tarfile.open(fileobj=io.BytesIO(raw), mode="r:bz2") as t:
+        (d / "punct.int8.onnx").write_bytes(t.extractfile(f"{PUNCT_ZH}/model.int8.onnx").read())
+
+
 # 写法：lo:omni300-laoft（两档都换）或 en:standard=voxnexus-en（只换一档）
 for _kv in filter(None, os.environ.get("E2E_ASR_OVERRIDE", "").split(",")):
     _l, _m = _kv.split(":", 1)
@@ -132,7 +158,8 @@ for _kv in filter(None, os.environ.get("E2E_ASR_OVERRIDE", "").split(",")):
 # App 同款：ModelCatalog.ASR_LO_QUIET + SpeechRecognizer.recognize（AudioSnr.estimate）。E2E_LO_QUIET=0 关掉（对照用）。
 M_OMNI_LO = "omni300-laoft"
 QUIET_PACKS = {"lo": M_OMNI_LO} if os.environ.get("E2E_LO_QUIET", "1") != "0" and not TINY_ON else {}
-QUIET_SNR_DB = 22.0   # D-012L 30→22（贴近小声 22–30 dB 以前走错模型；App: ModelCatalog.QUIET_SNR_DB）
+QUIET_SNR_DB = 25.0   # D-017L 重扫 22→25，且放大前信噪比也要够（quiet_enough）；App: ModelCatalog.QUIET_SNR_DB
+QUIET_RAW_MIN_DB = 32.0   # App: ModelCatalog.QUIET_RAW_MIN_DB
 # D-010L：安静时换模型按档位、按语言给门槛。QUIET_TIER[(语言, 档位)] = (安静时用的包, 门槛 dB)；
 # 老挝语两档都按上面的 QUIET_PACKS（30 dB）；实验用 E2E_QUIET="en:standard=voxnexus-en@25"（只换这一档，录音安静时才用）。
 QUIET_TIER = {(l, t): (p, QUIET_SNR_DB) for l, p in QUIET_PACKS.items() for t in ("standard", "high")}
@@ -293,6 +320,11 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
                                                     joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
                                                     model_type="nemo_transducer",
                                                     feature_dim=128 if name in NEMO_FEAT128 else 80)
+    if name == M_XM_ZH:
+        global _punct
+        import zh_punct
+        _punct = zh_punct.ZhPunct(_f(d, "punct*.onnx"), 1)
+        return so.OfflineRecognizer.from_zipformer_ctc(model=_f(d, "ctc*.onnx"), tokens=tok, num_threads=threads)
     if name == M_MOONSHINE_KO:
         return so.OfflineRecognizer.from_moonshine_v2(encoder=_f(d, "encoder_model*"), decoder=_f(d, "decoder_model_merged*"),
                                                       tokens=tok, num_threads=threads)
@@ -464,13 +496,23 @@ class EnFastRoute:
         return self.fast
 
 
-def quiet_pack(lang, x, tier="standard"):
+def quiet_enough(raw, gain, snr, min_snr):
+    """D-017L：韩/越/老挝这段算不算安静——整段估的信噪比、放大前人声频段的信噪比都要够（和 App ModelCatalog.quietEnough 一致，数字见那里）"""
+    if snr is None or snr < min_snr:
+        return False
+    if raw is None or raw >= EnFastRoute.DIGITAL_SILENCE_DB:
+        return True
+    return raw >= QUIET_RAW_MIN_DB and gain < EnFastRoute.GAIN_NOISY
+
+
+def quiet_pack(lang, x, tier="standard", raw=None, gain=1.0):
     """这一段录音安静（估出信噪比 ≥ 门槛）且这种语言这一档有“安静时用”的模型时返回它，否则 None（同 App）"""
     q = QUIET_TIER.get((lang, tier))
     if q is None:
         return None
-    snr = estimate_snr(x)
-    return q[0] if snr is not None and snr >= q[1] else None
+    if lang in ("zh", "en"):   # 普通话高质量档仍只看整段信噪比（D-035L 定下新模型后一起重扫）；英语有自己的 EnFastRoute
+        raw, gain = None, 1.0
+    return q[0] if quiet_enough(raw, gain, estimate_snr(x), q[1]) else None
 
 
 # ---------------------------------------------------------------- 收音切段（AudioCapture + PreRoll）
@@ -1103,11 +1145,20 @@ def new_words_fix(text, lang):
     return _nw[0].fix_asr(text, lang, _nw[1]) if text else text
 
 
+_punct = None   # 小米特大用的加标点模型（build_recognizer 里加载）
+
+
 def _post(text, lang, pack, ctx_hot=False):
+    if lang == "zh" and pack == M_XM_ZH and text:   # 小米出全大写英文、不带标点
+        import zh_punct
+        text = zh_punct.fix_case(text)
+        text = _punct.segment(text) if _punct else text
     t = cleanup(text, lang)
     if lang == "en":
         return english_fix(t)
-    if lang == "zh" and pack in (M_SENSEVOICE, M_QWEN3_ASR) and t:   # D-015L：Qwen3 的中文结果也纠
+    if lang == "zh" and pack == M_XASR_ZH:   # X-ASR 的中文标点后面带空格（“关系， 然后”），中文字和中文标点旁边的空格去掉
+        t = re.sub(r"(?<=[\u3400-\u9fff，。？！、；：]) +| +(?=[\u3400-\u9fff，。？！、；：])", "", t)
+    if lang == "zh" and pack in (M_SENSEVOICE, M_QWEN3_ASR, M_XASR_ZH, M_XM_ZH) and t:   # D-015L：Qwen3 的中文结果也纠
         t = zh_fix(t, ctx_hot)
     if lang == "zh" and t:
         # R87（用户 12-24）：中文里的数字统一显示成阿拉伯数字，各模型、两档都做（SpeechRecognizer.fixZh 最后一步，asr/ZhNumbers.kt）
@@ -1121,20 +1172,24 @@ def is_no_speech(code):
 
 
 _FILLERS = {"嗯", "呃", "额", "唔", "恩", "啊", "哼", "嗯嗯", "啊啊", "呃呃", "え", "あ", "ん", "う", "えー", "あー", "うー", "んー",
-            "ええと", "um", "uh", "hmm", "hm", "mm", "mhm", "erm", "er", "ah"}
+            "ええと", "um", "uh", "hmm", "hm", "mm", "mhm", "erm", "er", "ah",
+            "그", "아", "어", "음", "으", "오", "흠", "에", "아아", "어어", "으음", "ừm", "ờm", "อืม", "เอ่อ", "อ่า", "ອືມ", "ເອີ"}
 
 
 def is_unclear(text):
     t = _TAG.sub("", text or "")
-    meaningful = [c for c in t if c.isalnum()]
-    if not meaningful:
+    # 泰文、老挝文、印地文的元音和声调（M 类）也算进长度：ดี（好）、ບໍ່（不）都只有一个辅音字母
+    meaningful = [c for c in t if c.isalnum() or unicodedata.category(c)[0] == "M"]
+    if not any(c.isalnum() for c in meaningful):
         return True
     if len(meaningful) == 1:
         c = meaningful[0]
         han = "CJK UNIFIED" in unicodedata.name(c, "")
-        if not han or c in _FILLERS:
+        # 单个韩文字（네）、数字（3）、越南语 ừ 也是完整回答
+        if not (han or "가" <= c <= "힣" or c.isdigit() or c.lower() == "ừ") or c in _FILLERS:
             return True
-    words = [w for w in re.split(r"[^\w\u30fc]+", t.lower()) if w]
+    # Python 的 \w 不含泰文、老挝文的上下元音和声调（属于 M 类），先按字符分类切词，和 Kotlin 的 \p{L}\p{M}\p{N} 一致
+    words = "".join(ch if ch == "\u30fc" or unicodedata.category(ch)[0] in "LMN" else " " for ch in t.lower()).split()
     return bool(words) and all(w in _FILLERS for w in words)
 
 
@@ -1146,6 +1201,11 @@ def pick_lang(code, text, a, b, last=None):
     # 中文全丢）；它写出来的文字里有 2 个以上汉字就按中文（夹杂句判对 93/86/74%→98/95/87%，英语母语者真人录音判成中文 ≤0.4%）
     if c == "en" and "zh" in pair and "en" in pair and sum(1 for ch in text if "\u4e00" <= ch <= "\u9fff") >= 2:
         return "zh"
+    if c == "en" and "en" in pair:   # 日语、韩语夹英文词同理
+        if "ja" in pair and sum(1 for ch in text if "\u3040" <= ch <= "\u30ff") >= 2:
+            return "ja"
+        if "ko" in pair and sum(1 for ch in text if "가" <= ch <= "힣") >= 2:
+            return "ko"
     for l in pair:
         if l in SENSEVOICE_LANGS and l == c:
             return l
@@ -1164,6 +1224,8 @@ def pick_lang(code, text, a, b, last=None):
         by = None
     if by in pair:
         return by
+    if "en" in pair and by is not None and by != "en":   # 英语 + 中/日/韩，写出来的却是第三种亚洲文字 → 不是英语
+        return next(l for l in pair if l != "en")
     return b if last == a else a if last == b else b
 
 
@@ -1188,26 +1250,48 @@ def pick_lang_whisper(code, a, b, last=None):
 WHISPER_FAMILY = {"hi": {"hi", "ur"}, "lo": {"lo", "th", "km", "vi"}, "ms": {"ms", "id", "jw", "jv", "su"}}
 
 
+_ASIAN_TAGS = ("zh", "ja", "ko")
+
+
+def _checked_side(a, b):
+    """SpeechRecognizer.checkedSide：这一对里能靠 SenseVoice 复核的那一方（中/日/韩，且另一方要靠 Whisper 判断）"""
+    if a in _ASIAN_TAGS and b in WHISPER_LID_LANGS:
+        return a
+    if b in _ASIAN_TAGS and a in WHISPER_LID_LANGS:
+        return b
+    return None
+
+
 def needs_sv_check(whisper_code, a, b):
-    """SpeechRecognizer.needsSenseVoiceCheck：中文 + 老挝/印地/马来，Whisper 说的既不是中文也不是对方那一族 → 再问 SenseVoice"""
-    pair = [a, b]
-    if "zh" not in pair:
+    """SpeechRecognizer.needsSenseVoiceCheck：中/日/韩 + 老挝/印地/马来，Whisper 说的既不是中日韩那一方也不是对方那一族 → 再问 SenseVoice"""
+    own = _checked_side(a, b)
+    if own is None:
         return False
-    other = next(l for l in pair if l != "zh")
-    if other not in WHISPER_LID_LANGS:
-        return False
+    other = b if own == a else a
     c = (whisper_code or "").strip().lower()
-    return bool(c) and c not in ("zh", "yue") and c not in WHISPER_FAMILY.get(other, {other})
+    c = "zh" if c == "yue" else c
+    return bool(c) and c != own and c not in WHISPER_FAMILY.get(other, {other})
 
 
 def pick_lang_whisper_checked(whisper_code, sv_code, a, b, last=None):
-    """SpeechRecognizer.pickLangWhisperChecked（D-006L）。只认 SenseVoice 标“中文”，不认“粤语”：
+    """SpeechRecognizer.pickLangWhisperChecked（D-006L）。中文只认 SenseVoice 标“中文”，不认“粤语”：
     老挝语录音 Whisper 判偏时 SenseVoice 大多标成粤语（lid_bench：老挝 外放/嘈杂 91.5/88.3 → 93.1/91.4，中文只差 0–0.4）"""
     if needs_sv_check(whisper_code, a, b):
         sv = re.sub(r"[<|>]", "", sv_code or "").strip().lower()
-        if sv == "zh":
-            return "zh"
+        if sv == _checked_side(a, b):
+            return sv
     return pick_lang_whisper(whisper_code, a, b, last)
+
+
+def tagged_third_lang(code, a, b):
+    """SpeechRecognizer.taggedThirdLang：SenseVoice 标的是这一对以外的中英日韩"""
+    c = re.sub(r"[<|>]", "", code or "").strip().lower()
+    c = "zh" if c == "yue" else c
+    if "th" in (a, b):   # 泰语吵时标英语、Whisper 说中文的很多，不改判；英语 + 泰语没收益
+        other = b if a == "th" else a
+        if other == "en" or (other == "zh" and c == "en"):
+            return False
+    return c in SENSEVOICE_LANGS and c not in (a, b)
 
 
 def needs_whisper_assist(a, b):
@@ -1221,11 +1305,14 @@ def pick_lang_assisted(code, text, whisper_code, a, b, last=None):
     判成越南语/泰语一方就定了；判成中/英/日/韩一方时，Whisper 认出是越南语/泰语（或常和泰语混的老挝/高棉/缅甸语，
     另一方不是越南语时再加越南语）才改判。"""
     base = pick_lang(code, text, a, b, last)
-    if not needs_whisper_assist(a, b) or base not in SENSEVOICE_LANGS:
+    if not needs_whisper_assist(a, b):
         return base
     pair = [a, b]
-    x = next(l for l in pair if l in WHISPER_ASSIST_LANGS)
     w = (whisper_code or "").strip().lower()
+    if base not in SENSEVOICE_LANGS:   # 标成第三种语言：Whisper 说是中/英/日/韩那一方就按那一方
+        own = next(l for l in pair if l in SENSEVOICE_LANGS)
+        return own if tagged_third_lang(code, a, b) and ("zh" if w == "yue" else w) == own else base
+    x = next(l for l in pair if l in WHISPER_ASSIST_LANGS)
     if x == "vi":
         near = {"vi"}
     else:

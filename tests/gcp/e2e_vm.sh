@@ -58,15 +58,7 @@ done
 find models -name test_wavs -type d -exec rm -rf {} + 2>/dev/null
 stamp "数据和识别模型好了：$(du -sh data models | tr '\n' ' ')"
 
-# ---------- 识别：语言×分片铺开 ----------
-mkdir -p asr
-for L in $LANGS; do for k in $(seq 1 $SH); do echo "$L $k"; done; done > asr-jobs.txt
-export NOISE_BANK=noise SCENE_BANK=scene SH LIM CONDS W
-xargs -P $P -L1 sh -c 'python3 tests/speech_e2e/e2e_bench.py asr --lang $0 --data data/$0 --models models --threads 4 \
-  --shard $1/$SH --limit-real $LIM --conds "$CONDS" --out asr/asr-$0-$1.jsonl > logs/asr-$0-$1.txt 2>&1 || echo "识别 $0 片 $1 失败"' < asr-jobs.txt
-stamp "识别完成"
-
-# ---------- 翻译：语言×条件组铺开 ----------
+# ---------- 翻译模型、编译、打分工具：都提前备好，快测要用 ----------
 curl -fsSL --retry 5 -o model.gguf $REL/model-mirror/Hy-MT3-1.8B-Q4_K_M.gguf || { echo "翻译模型下载失败"; exit 4; }
 if echo " $LANGS " | grep -qE ' (zh|lo) ' && [ "$(get molo)" != 0 ]; then
   U=$(grep -oP 'https://huggingface\.co/[^"]*MiLMMT[^"]*\.gguf' app/src/main/java/com/offlinetranslator/app/model/ModelCatalog.kt | head -1)
@@ -74,6 +66,41 @@ if echo " $LANGS " | grep -qE ' (zh|lo) ' && [ "$(get molo)" != 0 ]; then
 fi
 ABIS="" ./scripts/fetch-deps.sh >/dev/null || { echo "依赖下载失败"; exit 4; }
 cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release >/dev/null && cmake --build build-host -j$NP --target mt_cli intimacy_cli >/dev/null || { echo "编译失败"; exit 4; }
+# 打分工具装在单独的环境里，免得它带的旧版 numpy 影响识别
+SCORE_PY=$(command -v python3)
+if [ "$CO" = true ]; then
+  python3 -m venv ~/score && ~/score/bin/pip -q install "setuptools<70" "pyarrow<17" numpy scipy soundfile pypinyin jieba unbabel-comet whisper-normalizer \
+    --extra-index-url https://download.pytorch.org/whl/cpu >/dev/null || { echo "装打分工具失败"; exit 4; }
+  SCORE_PY=~/score/bin/python3
+  $SCORE_PY -c 'from comet import download_model; download_model("Unbabel/wmt22-comet-da")' >/dev/null 2>&1 || { echo "COMET 模型下载失败"; exit 4; }
+else
+  pip -q install whisper-normalizer >/dev/null
+fi
+export SCORE_PY CO MR NOISE_BANK=noise SCENE_BANK=scene CONDS LIM TIERS1="${MT_TIERS:-standard}"
+stamp "翻译模型、编译、打分工具好了"
+
+# ---------- 快测：每个语言几句话走完 识别→翻译→打分，不过就停，不铺开（用户 12-25：先快测，没问题再完整测试） ----------
+mkdir -p results/smoke
+for L in $LANGS; do echo $L; done | xargs -P $P -I{} sh -c '
+  D=results/smoke
+  { python3 tests/speech_e2e/e2e_bench.py asr --lang {} --data data/{} --models models --threads 4 --smoke 3 --limit-real "$LIM" --conds "$CONDS" --out $D/asr-{}.jsonl &&
+    python3 tests/speech_e2e/e2e_bench.py mt --lang {} --mt-cli build-host/mt_cli --model model.gguf --threads 4 $([ -f lo.gguf ] && echo --model-lo lo.gguf) \
+      --mt-tiers "$TIERS1" --out $D/mt-{}.jsonl $D/asr-{}.jsonl &&
+    OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 TOKENIZERS_PARALLELISM=false $SCORE_PY tests/speech_e2e/e2e_bench.py score --out-dir $D/score-{} \
+      $([ "$CO" = true ] && echo --comet) $D/asr-{}.jsonl $D/mt-{}.jsonl; } > logs/smoke-{}.txt 2>&1 || { echo "快测 {} 中途出错："; tail -15 logs/smoke-{}.txt; exit 1; }
+  python3 tests/gcp/smoke_check.py e2e $([ "$CO" = true ] && echo --comet) $D/asr-{}.jsonl $D/mt-{}.jsonl $D/score-{}' || { stamp "快测没过，不跑完整测试"; exit 5; }
+stamp "快测过了"
+[ "$(get smoke_only)" = 1 ] && { stamp "只要求快测，到此为止"; exit 0; }
+
+# ---------- 识别：语言×分片铺开 ----------
+mkdir -p results/asr; ln -sfn results/asr asr   # 放结果目录里：机器被回收时，已识别/翻译的部分也取得回来
+for L in $LANGS; do for k in $(seq 1 $SH); do echo "$L $k"; done; done > asr-jobs.txt
+export NOISE_BANK=noise SCENE_BANK=scene SH LIM CONDS W
+xargs -P $P -L1 sh -c 'python3 tests/speech_e2e/e2e_bench.py asr --lang $0 --data data/$0 --models models --threads 4 \
+  --shard $1/$SH --limit-real $LIM --conds "$CONDS" --out asr/asr-$0-$1.jsonl > logs/asr-$0-$1.txt 2>&1 || echo "识别 $0 片 $1 失败"' < asr-jobs.txt
+stamp "识别完成"
+
+# ---------- 翻译：语言×条件组铺开 ----------
 # 没写 mt_groups 时按声学条件一组一组拆开（上文只在同一条件同一段对话里传，拆开不影响结果）
 if [ -z "$MG" ]; then
   MG="$(echo "$CONDS" | tr ',' ' ') $(python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import e2e_bench as e;c=set('$CONDS'.split(','));print(','.join(x for x in e.ALL_CONDS if x not in c))")"
@@ -81,19 +108,12 @@ fi
 : > mt-jobs.txt
 # 按 语言 × 条件组 × 档位 拆开并行（上文按 档位+条件 各自累积，拆开不影响结果；正确原文的译文每个作业各算一份）
 for L in $LANGS; do i=0; for g in $MG; do for t in $(echo "${MT_TIERS:-standard}" | tr ',' ' '); do i=$((i+1)); echo "$L $i $g $t" >> mt-jobs.txt; done; done; done
-export MR
 xargs -P $P -L1 sh -c 'python3 tests/speech_e2e/e2e_bench.py mt --lang $0 --mt-cli build-host/mt_cli --model model.gguf --threads 4 \
   $([ -f lo.gguf ] && echo --model-lo lo.gguf) --mt-conds "$2" --mt-tiers "$3" $([ -n "$MR" ] && echo --mt-rates "$MR") \
   --out asr/mt-$0-$1.jsonl asr/asr-$0-*.jsonl > logs/mt-$0-$1.txt 2>&1 || echo "翻译 $0 组 $1（$2 $3）失败"' < mt-jobs.txt
 stamp "翻译完成"
 
 # ---------- 打分：每个语言一个进程 ----------
-if [ "$CO" = true ]; then
-  pip -q install "setuptools<70" "pyarrow<17" unbabel-comet whisper-normalizer --extra-index-url https://download.pytorch.org/whl/cpu >/dev/null
-  python3 -c 'from comet import download_model; download_model("Unbabel/wmt22-comet-da")' >/dev/null 2>&1
-else
-  pip -q install whisper-normalizer >/dev/null
-fi
 mkdir -p s
 for L in $LANGS; do echo $L; done | xargs -P $P -I{} sh -c '
   L={}; FILES=$(python3 -c "
@@ -101,7 +121,7 @@ import json; m=json.load(open(\"app/src/main/assets/intimacy/ft-meta.json\")); l
 print(\"\" if l is None else (m[\"models\"][l[\"model\"]][\"file\"] if l.get(\"model\") else m[\"model\"]))")
   if [ -n "$FILES" ]; then mkdir -p ftm-$L; for f in $FILES; do curl -fsSL --retry 5 -o ftm-$L/$f '$REL'/model-mirror/$f; done
     export INTIMACY_CLI=$PWD/build-host/intimacy_cli INTIMACY_MODELS_DIR=$PWD/ftm-$L; fi
-  OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 TOKENIZERS_PARALLELISM=false python3 tests/speech_e2e/e2e_bench.py score --out-dir s/score-$L \
+  OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 TOKENIZERS_PARALLELISM=false $SCORE_PY tests/speech_e2e/e2e_bench.py score --out-dir s/score-$L \
     $([ "'$CO'" = true ] && echo --comet) asr/asr-$L-*.jsonl $(ls asr/mt-$L-*.jsonl 2>/dev/null) > logs/score-$L.txt 2>&1 || echo "打分 $L 失败"'
 stamp "打分完成"
 

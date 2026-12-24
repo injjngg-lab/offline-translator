@@ -43,6 +43,9 @@ object ControlRules {
         else -> mine
     }
 
+    /** 一句话是不是 [a]、[b] 这两种语言之间的（不分方向）。换过语言对后，前一对的话不能当这一对的上文（R96） */
+    fun samePair(from: Lang, to: Lang, a: Lang, b: Lang): Boolean = setOf(from, to) == setOf(a, b)
+
     /** 设置页离开时只写真正改过的项：没改的不写，默认值不会被固化成“用户选的”，以后换默认值老用户也跟得上 */
     class Saver {
         var changed = false

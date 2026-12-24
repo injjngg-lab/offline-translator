@@ -139,7 +139,7 @@ object ModelCatalog {
     /**
      * 旁听“区分说话人”（D-016S）：3D-Speaker CAM++ 中英 advanced 声纹模型（28 MB，Apache-2.0）。
      * 1945 句真人对话逐句分人（上限 3 人）分错 6.3%，每句约 29 ms；ERes2NetV2（71 MB）准约 1–2 点但慢 6 倍。
-     * 可选下载：只有打开旁听里的“区分说话人”才用，不进必需清单。
+     * 不进必需清单（[packsFor]，缺它照样能对话）；旁听和耳机同传默认开着“区分说话人”，所以跟着默认模型一起下（[defaultExtrasFor]，R97）。
      */
     val SPEAKER = ModelPack(
         "speaker-campplus", trKey("区分说话人（3D-Speaker CAM++ 声纹）"), 28,
@@ -386,7 +386,28 @@ object ModelCatalog {
      * 22 dB 是折中：贴近小声全拿到老挝文模型（错误率 37.4→26.8%、COMET +1.2、进成人 19→91/263），真人干净 COMET +3.0，
      * 外放/嘈杂大多仍走泰语模型（关键信息基本不掉）；门槛 0 时外放/耳语 COMET 反降 1.2–1.4、关键信息掉一半。
      */
-    const val QUIET_SNR_DB = 22.0
+    // D-017L 重扫（收音前处理改过之后）：22 → 25，并且放大前的信噪比也要够，见 [quietEnough]
+    const val QUIET_SNR_DB = 25.0
+
+    /**
+     * 韩语、越南语、老挝语“这段算不算安静”（D-017L）。只看放大后整段估的信噪比会上当：真机小声的录音放大后停顿处没放大，
+     * 估出来虚高二三十 dB，吵的段被当成安静（和英语 D-009E 同一个毛病）。所以两样都要够：
+     * 1. 整段估的信噪比 ≥ [minSnr]；
+     * 2. 放大前人声频段的信噪比 ≥ [QUIET_RAW_MIN_DB]，而且放大不到 [EnFastRoute.GAIN_NOISY] 倍；
+     *    放大前 ≥ [EnFastRoute.DIGITAL_SILENCE_DB]（段间是数字静音）放大多少都算安静；还量不出时只看第 1 条。
+     * 重扫数字（云端运行 51597813523、51614215357，真人 干净/外放/嘈杂、贴近小声；旧门槛 → 现在）：老挝 8.65/24.81/37.85、26.44
+     * → 8.88/23.04/37.20、22.91；韩语标准档 9.35/21.77/30.94、13.02 → 9.28/21.43/30.72、11.15，高质量档 7.97/17.00/23.95、10.12
+     * → 7.96/16.49/23.77、7.98；越南语高质量档 9.77/16.90/27.28、9.91 → 9.45/16.70/27.04、10.28。
+     * 韩语安静录音仍有 95% 不换（用户 12-23“吵的判定条件高一点”）。和 app_chain.quiet_enough 一致（AsrPostMirrorTest.quietEnough）。
+     */
+    fun quietEnough(raw: Double?, gain: Double, snr: Double?, minSnr: Double): Boolean = when {
+        snr == null || snr < minSnr -> false
+        raw == null || raw >= EnFastRoute.DIGITAL_SILENCE_DB -> true
+        else -> raw >= QUIET_RAW_MIN_DB && gain < EnFastRoute.GAIN_NOISY
+    }
+
+    /** [quietEnough] 里放大前信噪比的门槛（dB） */
+    const val QUIET_RAW_MIN_DB = 32.0
 
     /**
      * 普通话高质量档：这段录音估出信噪比不低于它就用 SenseVoice（快），更吵或估不出用 Qwen3-ASR（D-011L）。
@@ -440,6 +461,8 @@ object ModelCatalog {
 
         /** 上一次判断的结果（草稿识别跟着正式识别走：正式在用抗噪模型时草稿也换） */
         val lastFast: Boolean get() = fast
+
+        fun reset() { fast = true }
 
         fun useFast(raw: Double?, gain: Double, snr: Double?): Boolean = decide(raw, gain, snr).also { fast = it }
 
@@ -825,6 +848,25 @@ object ModelCatalog {
     fun asrPackFor(lang: Lang): ModelPack = asrPackFor(lang, QualityTier.STANDARD)
 
     /**
+     * 边说边出草稿用的快模型：标准档那个。韩语、老挝语的 TinyASR 没下载或用不了时走 [usableAsrPackFor] 的退路——
+     * 老挝语先老挝 FastConformer，最后才是出泰文的泰语 Zipformer（免得草稿先出一串泰文、定稿才换成老挝文，R94 同类问题）。
+     * R96：中英日韩的专用快模型没下载（比如只用高质量档）→ SenseVoice 顶上，不至于整段没有草稿。
+     */
+    fun draftAsrPackFor(lang: Lang, installed: (ModelPack) -> Boolean): ModelPack =
+        usableAsrPackFor(lang, QualityTier.STANDARD, installed)
+            .let { if (!installed(it) && lang in SENSEVOICE_LANGS && installed(ASR_SENSEVOICE)) ASR_SENSEVOICE else it }
+
+    /**
+     * 换语言时内存里留哪些识别模型：这一对这一档该用的，加上 TinyASR 没下载时实际顶上的那几个（[usableAsrPackFor]），
+     * 不然还没下 TinyASR 的人每换一次语言都要重新加载旧模型。
+     */
+    fun keepPacksFor(langs: Collection<Lang>, tier: QualityTier, installed: (ModelPack) -> Boolean): List<ModelPack> =
+        (asrPacksFor(langs, tier) + draftExtrasFor(langs, tier) + langs.flatMap { l ->
+            val p = usableAsrPackFor(l, tier, installed)
+            listOfNotNull(p, quietAsrPackFor(l, p), noisyAsrPackFor(l, tier, p), draftAsrPackFor(l, installed))
+        }).distinctBy { it.id }
+
+    /**
      * 按档位选识别模型（按 FLEURS 真人录音实测结果）：
      * - STANDARD：中/韩 = SenseVoice，英 = VoxNexus 24M（D-010L），日 = HAAS 日语，越南语 = Zipformer 30M，泰语 = Zipformer 泰语；
      * - D-014L：韩语标准档吵时 Cohere 2.0 Nano（[noisyAsrPackFor]），高质量档一直用 Nano。
@@ -861,6 +903,20 @@ object ModelCatalog {
             Lang.AR -> if (AR_USE_COHERE) ASR_AR_COHERE else ASR_OMNI_1B
         }
     }
+
+    /**
+     * 只给草稿用、可有可无的识别模型：高质量档英语正式识别用大号，草稿要快的 [ASR_EN_VNX]（22 MB），没有就 SenseVoice 顶上（R96）。
+     * 不放进 [packsFor]：那是必需清单，多一个包，老用户更新后一打开就变成“还差 1 个”、被带去模型页。
+     */
+    fun draftExtrasFor(langs: Collection<Lang>, tier: QualityTier): List<ModelPack> =
+        if (Lang.EN in langs && tier == QualityTier.HIGH) listOf(ASR_EN_VNX) else emptyList()
+
+    /**
+     * 换语言后这份识别器还留不留：模型包还要用，而且不是给已经换掉的那种语言建的（同一个包按语种各建一份，键是“包@语言”）。
+     * R96：原来只看包名，英语换韩语时英语那份大号 Cohere（约 2 GB）还占着，再给韩语加载一份。
+     */
+    fun keepRecognizer(key: String, packs: Set<String>, langs: Collection<Lang>): Boolean =
+        key.substringBefore('@') in packs && ('@' !in key || langs.any { it.code == key.substringAfter('@') })
 
     /**
      * 这组语言要下载的识别模型：每种语言的专用模型；只要含中/英/日之一，还要 SenseVoice
@@ -929,9 +985,22 @@ object ModelCatalog {
         return list.toList()
     }
 
+    /**
+     * 默认一起下载、但缺了不挡对话的包（R97，用户 12-25“同声传译模型默认下载好”）。
+     * 耳机同传要的说话检测、识别、翻译、朗读都在 [packsFor] 里，只有“区分说话人”的声纹模型不在。
+     * 不能加进 [packsFor]：老用户更新后会变成“还差 1 个模型”，一打开就被带去模型页。
+     * 高质量档英语边说边出用的小模型（[draftExtrasFor]，22 MB）同样处理。
+     */
+    fun defaultExtrasFor(diarize: Boolean, langs: Collection<Lang>, tier: QualityTier): List<ModelPack> =
+        (if (diarize) listOf(SPEAKER) else emptyList()) + draftExtrasFor(langs, tier)
+
+    /** 后台自动补下时该下哪些：装好的、用户自己删掉的、这次点了暂停的都不碰 */
+    fun autoPicks(packs: List<ModelPack>, installed: (ModelPack) -> Boolean, removed: Set<String>, paused: Set<String>): List<ModelPack> =
+        packs.distinctBy { it.id }.filterNot { it.id in removed || it.id in paused || installed(it) }
+
     fun allPacks(mtUrl: String) = allPacks(mtUrl, QualityTier.STANDARD)
 
     /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS] 是可选下载；[MT_LO] 约 2.5 GB、[MT_VNX] 门控转存，都不进 CI 模型清单 */
     fun allPacks(mtUrl: String, tier: QualityTier): List<ModelPack> =
-        listOf(VAD) + allAsrPacks(tier) + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_VNX, MT_VNX_BASE, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS, SPEAKER)
+        listOf(VAD) + (allAsrPacks(tier) + draftExtrasFor(Lang.entries, tier)).distinctBy { it.id } + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_VNX, MT_VNX_BASE, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS, SPEAKER)
 }

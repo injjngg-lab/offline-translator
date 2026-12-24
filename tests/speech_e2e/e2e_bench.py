@@ -154,6 +154,14 @@ def load_items(data: Path, lang, limit_real=0, seed=20261214):
     return items
 
 
+def smoke_pick(items, n):
+    """快测用：有人工参考译文的真人、其余真人、合成 各取前 n 条（按编号，每次一样），让识别→翻译→打分每一步都有东西可跑"""
+    by = collections.defaultdict(list)
+    for x in sorted(items, key=lambda x: x["id"]):
+        by[(x["source"], x["source"] == "real" and x.get("ref_grade") == "A")].append(x)
+    return [x for v in by.values() for x in v[:n]]
+
+
 def in_shard(key, shard):
     if not shard:
         return True
@@ -174,6 +182,8 @@ def cmd_asr(a):
     import acoustics
     lang = a.lang
     items = [x for x in load_items(Path(a.data), lang, a.limit_real) if in_shard(x["id"], a.shard)]
+    if a.smoke:
+        items = smoke_pick(items, a.smoke)
     # 成人语境窗口（App：AdultContext.windowActive，最近 6 句里有明确成人话）：用同一段对话前面各句的台词原文判断
     ctx_hot = {}
     if lang == "zh":
@@ -267,7 +277,7 @@ def cmd_asr(a):
                     txt, lid_code = ac.decode(sv, longest)
                     a_, b_ = ("zh", lang) if lang != "zh" else ("zh", "en")
                     lid_lang = ac.pick_lang(lid_code, txt, a_, b_)
-                    if lid and lid_lang in ac.SENSEVOICE_LANGS:
+                    if lid and (lid_lang in ac.SENSEVOICE_LANGS or ac.tagged_third_lang(lid_code, a_, b_)):
                         wcode = ac.whisper_lang(lid, longest)
                         lid_lang = ac.pick_lang_assisted(lid_code, txt, wcode, a_, b_)
                         lid_code = f"{lid_code}+{wcode}"
@@ -275,10 +285,13 @@ def cmd_asr(a):
                 if (it["id"], cond, t) in done:
                     continue
                 pack = ac.pack_for(lang, t)
+                # D-017L：韩/越/老挝选模型还要看放大前的信噪比和放大倍数（App 里收音时就有，不计入识别耗时）
+                rg = ac.gain_at(x, seg_ends) if lang in ("ko", "vi", "lo") and (lang, t) in ac.QUIET_TIER \
+                    and len(seg_ends) == len(segs_raw) else [(None, 1.0)] * len(segs_raw)
                 t0 = time.time()
                 used = []
-                for s in segs_raw:
-                    q = ac.quiet_pack(lang, s, t)
+                for s, (rs, gn) in zip(segs_raw, rg):
+                    q = ac.quiet_pack(lang, s, t, rs, gn)
                     used.append(q if q in recs else pack)
                 raws = [ac.decode(recs[u], s)[0] for u, s in zip(used, segs)]
                 if lang == "ko":   # D-001Y：耳语时 TinyASR 常不出字，换 SenseVoice 补听（App: SpeechRecognizer.decode）
@@ -813,6 +826,7 @@ def main():
     p.add_argument("--models", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--shard", default="")
+    p.add_argument("--smoke", type=int, default=0, help="快测：每类录音只跑前几条（0 = 不限）")
     p.add_argument("--conds", default="clean,phone,noisy")
     p.add_argument("--real-conds", default="clean,phone,noisy,near,far,phone_noecho,scene_near,scene_far", help="真人录音跑哪些条件（12-14 起真人也混真实噪声；D-001Q 加按真实用法的 near/phone_noecho，点名才跑）")
     p.add_argument("--tiers", default="standard,high")

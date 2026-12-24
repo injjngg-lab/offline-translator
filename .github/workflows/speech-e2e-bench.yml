@@ -124,8 +124,8 @@ jobs:
             echo "下载 $m ← $u"
             case "$u" in
               hf:*)   # D-010L：HF 门控候选（VoxNexus），用仓库 secret HF_TOKEN
-                pip install -q huggingface_hub
-                (cd .. && python3 -c "import sys;from pathlib import Path;sys.path.insert(0,'tests/speech_e2e');import app_chain as a,hims_asr as h;h.fetch_hf('${u#hf:}',a.hf_inc('$m'),Path('models/$m'))") ;;
+                pip install -q huggingface_hub onnx onnxruntime
+                (cd .. && python3 -c "import sys;from pathlib import Path;sys.path.insert(0,'tests/speech_e2e');import app_chain as a,hims_asr as h;h.fetch_hf('${u#hf:}',a.hf_inc('$m'),Path('models/$m'));a.finish_pack('$m','models/$m')") ;;
               *) curl -fsSL "$u" | tar xj ;;
             esac
           done

@@ -8,3 +8,4 @@
 # r8 12-17（D-009L）：r7 老挝两个来源都失败（YODAS3 音频在单独 tar、shunya 文本列叫 transcript）已修；加英语 Santa Barbara 日常口语（用户：主要是日常交流，不是学术）
 # r9 12-17：老挝语 YODAS3 重取（r8 英语 Santa Barbara 900 句、老挝 shunya 399 句已取到）
 # r11 12-18（D-010L）：越南语 conv-vi 首次（ViMD 63 省电视台新闻/采访，人工转写）
+# r13 12-25（D-013E）：conv-en 加 EdAcc 验证集 900 句，各国口音英语闲聊（用户：英语也要测不那么标准的口音）

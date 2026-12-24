@@ -160,3 +160,9 @@ extern "C" JNIEXPORT void JNICALL
 Java_com_offlinetranslator_app_mt_LlamaBridge_nativeFree(JNIEnv *, jobject, jlong handle) {
     delete reinterpret_cast<TranslatorEngine *>(handle);
 }
+
+// 识别占用的线程数（0 = 没在识别），见 TranslatorEngine::set_busy_threads
+extern "C" JNIEXPORT void JNICALL
+Java_com_offlinetranslator_app_mt_LlamaBridge_nativeSetBusyThreads(JNIEnv *, jobject, jint n) {
+    TranslatorEngine::set_busy_threads(n);
+}
