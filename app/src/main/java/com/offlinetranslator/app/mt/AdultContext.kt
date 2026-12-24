@@ -218,6 +218,8 @@ object AdultContext {
             warm = heat > HEAT_THETA && (own || units <= PASSAGE_UNITS)
         }
         lastResult = result || warm
+        // D-001K：自动判断时进成人语境本身就靠前面/这句的明确成人话，撞车词照给（亲密模式开着时见上面 forced 分支）
+        this.warm = lastResult
         return lastResult
     }
 

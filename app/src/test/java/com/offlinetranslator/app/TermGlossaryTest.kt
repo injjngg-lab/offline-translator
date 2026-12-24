@@ -56,6 +56,9 @@ class TermGlossaryTest {
         assertTrue(t("フィードバックをください。", Lang.JA, Lang.ZH, warm = true).none { it.startsWith("バック") })
         assertTrue(t("イクイク、もうダメ", Lang.JA, Lang.ZH, warm = true).any { it.startsWith("イク") })
         assertTrue(t("イクッ…！", Lang.JA, Lang.ZH, warm = true).any { it.startsWith("イク") })
+        // 只管撞车词：明确/话题词在合成词里照认（セカンドレイプ、メガネフェチ、ゲイカップル）
+        assertTrue(glossary.lookup("ネットのコメントがセカンドレイプだらけ。", Lang.JA, Lang.ZH).any { it.first == "レイプ" })
+        assertTrue(glossary.lookup("私メガネフェチだから眼鏡男子に弱い。", Lang.JA, Lang.ZH).any { it.first == "フェチ" })
         // 平时（亲密模式关）照旧不给撞车词
         assertEquals(emptyList<String>(), glossary.lookup("我们一起去吃饭吧。", Lang.ZH, Lang.EN, adult = false, warm = true))
     }

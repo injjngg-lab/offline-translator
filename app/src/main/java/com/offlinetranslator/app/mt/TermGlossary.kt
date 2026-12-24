@@ -92,8 +92,9 @@ class TermGlossary private constructor(
     private val langIndex: Map<String, LangIndex> = index.mapValues { (lang, list) ->
         val wordLang = lang in WORD_LANGS
         val heads = HashMap<String, MutableList<Int>>()
+        val adultOnlyKeys = list.filter { it.adultOnly }.mapTo(HashSet()) { it.key }
         list.forEachIndexed { i, e ->
-            if (!wordLang) e.ascii = boundRegex(e.key, lang)
+            if (!wordLang) e.ascii = boundRegex(e.key, lang, e.key in adultOnlyKeys)
             if (lang in AFFIX_LANGS) e.affix = affixRegex(e.key)
             // 英越马按第一个词；其余按前两个字（只有一个字的说法按那个字）——泰文、老挝文好多说法开头同一个字，只按一个字挑剩下太多
             val head = if (wordLang) e.key.substringBefore(' ') else {
@@ -298,10 +299,13 @@ class TermGlossary private constructor(
         private val KATA = Regex("[\u30a1-\u30fa\u30fc]+")
         private const val KATA_BIG = "[\u30a2\u30a4\u30a6\u30a8\u30aa-\u30c2\u30c4-\u30e2\u30e4\u30e6\u30e8-\u30fa]"
 
-        /** 要按边界匹配的说法（中日泰韩里的纯 ASCII 说法；日语 ≤3 字的片假名说法）的正则，其余 null。与 adult_lexicon.py 的 _bound 逐字一致 */
-        internal fun boundRegex(f: String, lang: String): Regex? {
+        /**
+         * 要按边界匹配的说法（中日泰韩里的纯 ASCII 说法；日语 ≤3 字、只在成人语境触发的片假名撞车词，如 イク、バック）的正则，其余 null。
+         * 明确/话题词（ゲイ、レイプ、フェチ）不限，セカンドレイプ、メガネフェチ 照认。与 adult_lexicon.py 的 _bound 逐字一致
+         */
+        internal fun boundRegex(f: String, lang: String, adultOnly: Boolean = true): Regex? {
             if (f.all { it.code < 128 }) return Regex("(?<![a-z0-9])" + Regex.escape(f) + "(?![a-z0-9])")
-            if (lang == "ja" && f.length <= 3 && KATA.matches(f)) {
+            if (lang == "ja" && adultOnly && f.length <= 3 && KATA.matches(f)) {
                 val e = Regex.escape(f)
                 return Regex("(?<![\u30a1-\u30fa\u30fc])$e(?!(?!$e)$KATA_BIG)")
             }

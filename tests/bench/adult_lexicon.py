@@ -87,11 +87,13 @@ else:
     _PAIR_TERMS = {l: {_norm_form(w, l) for w in ws} for l, ws in _D.get("pair_terms", {}).items()}
     # D-001K：亲密模式里日常常用的撞车词（weak 表里 Tatoeba 日常句常出现的），本句另有成人/话题说法才给成人译法（见 glossary）
     _GATE = {l: {_norm_form(w, l) for w in ws} for l, ws in _D.get("intimate_gate", {}).items()}
-    # 日语片假名短说法（≤3 字，如 イク、バック、ゴム）：前一个字是片假名、或后一个字是片假名大字（不是 ッ/ァィゥェォ/ャュョ/ー、
-    # 也不是同一个说法重复）就算长词中间（マイク、フィードバック、イクラ），不算命中
+    # 日语片假名短撞车词（≤3 字、只在成人语境触发的，如 イク、バック、ゴム）：前一个字是片假名、或后一个字是片假名大字（不是 ッ/ァィゥェォ/ャュョ/ー、
+    # 也不是同一个说法重复）就算长词中间（マイク、フィードバック、イクラ），不算命中。明确/话题词（ゲイ、レイプ、ポルノ、フェチ）不限：
+    # セカンドレイプ、ゲイカップル、メガネフェチ 本来就该认
     _KATA = re.compile("[\u30a1-\u30fa\u30fc]+")
     _KATA_BIG = "[\u30a2\u30a4\u30a6\u30a8\u30aa-\u30c2\u30c4-\u30e2\u30e4\u30e6\u30e8-\u30fa]"
     _BOUND = {}
+    _KATA_LV1 = {}  # lang -> 只在成人语境触发（level 1）的说法，索引建好后填
 
     def _bound(f, src):
         """要按边界匹配的说法的正则（中日泰韩里的纯拉丁字母说法；日语片假名短说法），其余返回 None。App 里 Entry.ascii"""
@@ -101,7 +103,7 @@ else:
         if k not in _BOUND:
             if f.isascii():
                 _BOUND[k] = re.compile(r"(?<![a-z0-9])" + re.escape(f) + r"(?![a-z0-9])")
-            elif src == "ja" and len(f) <= 3 and _KATA.fullmatch(f):
+            elif src == "ja" and len(f) <= 3 and _KATA.fullmatch(f) and f in _KATA_LV1.get(src, ()):
                 e = re.escape(f)
                 _BOUND[k] = re.compile("(?<![\u30a1-\u30fa\u30fc])" + e + "(?!(?!" + e + ")" + _KATA_BIG + ")")
             else:
@@ -127,6 +129,7 @@ else:
                 _INDEX.setdefault(_l, []).append((w, _c, lvl, disp))
     for _l in _INDEX:
         _INDEX[_l].sort(key=lambda x: -len(x[0]))
+        _KATA_LV1[_l] = {w for w, _c, lvl, _d in _INDEX[_l] if lvl == 1}
     # D-022：同一个说法既在骂人类又在别的类（asshole/dick/prick/twat/bitch）时，按前一个词取舍（见 everyday.json dual_insult）。
     # _DUAL[lang] = (这语言里两类共用的说法, insult_before, body_before)；只对按词分写的语言启用
     _DUAL = {}
