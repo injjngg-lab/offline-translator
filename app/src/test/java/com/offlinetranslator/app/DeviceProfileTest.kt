@@ -31,5 +31,10 @@ class DeviceProfileTest {
         assertEquals(3, DeviceProfile.vnxThreads(8, 12))
         assertEquals(1, DeviceProfile.vnxThreads(1, 8))   // 不超过设置
         assertEquals(1, DeviceProfile.vnxThreads(4, 1))
+        assertEquals(4, DeviceProfile.vnxPromptThreads(6, 8))
+        assertEquals(2, DeviceProfile.vnxPromptThreads(4, 4))
+        assertEquals(4, DeviceProfile.vnxPromptThreads(8, 12))
+        assertEquals(3, DeviceProfile.vnxPromptThreads(3, 8))
+        assertEquals(1, DeviceProfile.vnxPromptThreads(1, 8))
     }
 }

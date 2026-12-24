@@ -57,9 +57,16 @@ object DeviceProfile {
      * 它翻译时正式识别、草稿识别多半也在跑。计算库的各线程每一步都空转着互相等，总线程一超过核数，
      * 只要一个线程没排上，其余全部干等：12-25 真机上平时 0.1～0.4 秒的句子
      * 有 9 次拖到 1～3.4 秒，还把同时在跑的识别从 1.4 秒拖到 2.3～3.1 秒。
-     * 云端 4 核、识别占 3 核时：翻译 4 线程一句约 10 秒，2 线程 0.3 秒，识别那边还快七成；没人抢核时 2 线程比 3 线程慢约四成（几十到一两百毫秒），划算。
+     * 云端 4 核、识别占 3 核时：翻译 4 线程一句约 10 秒，2 线程 0.3 秒，识别那边还快七成。
      */
     fun vnxThreads(setting: Int, cores: Int): Int = maxOf(2, cores / 4).coerceAtMost(minOf(setting, cores).coerceAtLeast(1))
+
+    /**
+     * 同上，读原文（编码）那一步用几个：核数的一半，最多 4 个、不少于 [vnxThreads]。这一步很短，多给两个线程，
+     * 没人抢核时每句快一到两成，抢核时不变慢；运行库作者给手机的建议也是出字 2、读原文 4。
+     */
+    fun vnxPromptThreads(setting: Int, cores: Int): Int =
+        maxOf(vnxThreads(setting, cores), (cores / 2).coerceAtMost(4).coerceAtMost(minOf(setting, cores).coerceAtLeast(1)))
 }
 
 /**

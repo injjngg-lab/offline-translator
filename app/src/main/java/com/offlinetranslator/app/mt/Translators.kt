@@ -289,6 +289,7 @@ class OfflineTranslator(
     private fun promptThreads(): Int = maxOf(settings.threads, DeviceProfile.fastCores())
 
     private fun vnxThreads(): Int = DeviceProfile.vnxThreads(settings.threads, Runtime.getRuntime().availableProcessors())
+    private fun vnxPromptThreads(): Int = DeviceProfile.vnxPromptThreads(settings.threads, Runtime.getRuntime().availableProcessors())
 
     /**
      * 高质量档已加载 7B：按设置决定是否同时留一个 1.8B 给短句用。要求大内存手机（标称 12GB 以上）、
@@ -427,7 +428,7 @@ class OfflineTranslator(
                 releaseVnxBase()
                 vnxBasePath = b.path
                 if (!VnxBridge.available) return 0L
-                val h = VnxBridge.nativeLoad(b.path, vnxThreads(), vnxThreads())
+                val h = VnxBridge.nativeLoad(b.path, vnxThreads(), vnxPromptThreads())
                 if (h != 0L) vnxBaseHandle = h
                 return vnxBaseHandle
             }
@@ -439,7 +440,7 @@ class OfflineTranslator(
         releaseVnx()
         vnxPath = f.path
         if (!VnxBridge.available) return 0L
-        val h = VnxBridge.nativeLoad(f.path, vnxThreads(), vnxThreads())
+        val h = VnxBridge.nativeLoad(f.path, vnxThreads(), vnxPromptThreads())
         if (h != 0L) vnxHandle = h
         return vnxHandle
     }

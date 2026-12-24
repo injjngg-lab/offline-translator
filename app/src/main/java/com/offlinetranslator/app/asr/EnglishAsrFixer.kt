@@ -48,8 +48,14 @@ object EnglishAsrFixer {
         Regex("\\b(gonna|wanna|gotta) to (?=[a-z])", I) to "$1 ",
         Regex("\\bWhyd\\b", I) to "Why'd",
         // 真机 12-25：说话人在否定词后顿了一下，识别打了逗号（he isn't, a famous singer），快模型有时就翻反成“他只是个有名的歌手”。
-        // 否定词和“a/an + 名词”之间本来就不该有逗号，去掉；前面有 if/unless 的不动（if it isn't, a new one costs…）
-        Regex("(?<!\\bif )(?<!\\bunless )(\\b[a-z]+ (?:is|are|was|were)(?:n't| not)|\\b[a-z]+(?:'s|'re|'m) not), (?=an? [a-z]{2,})", I) to "$1 ",
+        // 只在“a/an + 一两个词”后面这句就完了时去掉逗号；后面还有话的（it's not, a coffee costs eight dollars）逗号多半是真的，不动
+        Regex(
+            "(?<!\\bif )(?<!\\bunless )(?<!\\bwhen )(?<!\\bwhether )" +
+            "(\\b(?!or\\b|and\\b|but\\b)[a-z]+ (?:is|are|was|were)(?:n't| not)|\\b[a-z]+(?:'s|'re) not), " +
+            "(?=an? (?!(?:bit|little|lot|few|couple|pity|shame)\\b)[a-z]+(?: (?!(?:said|says|told|thinks|thought|is|was|has|had|will|can|did|does|came|went)\\b)[a-z]+)?" +
+            "(?: from (?:here|there|home))?(?:[.!?]|\$|, (?:he|she|it|they|we|you|i)\\b))",
+            I,
+        ) to "$1 ",
     )
 
     /** 像钟点的数字 → "h:mm"；不像就返回 null */
