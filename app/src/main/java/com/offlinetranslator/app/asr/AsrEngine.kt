@@ -55,6 +55,24 @@ class TinyEngine private constructor(private var handle: Long, private val lang:
 }
 
 object TinyText {
+    /** 每秒出不到这么多个字算“漏了大半”；低于 [KO_RESCUE_MIN_SNR_DB] 的多半是纯噪声，不补 */
+    const val KO_RESCUE_CHARS_PER_S = 2.0
+    const val KO_RESCUE_MIN_SNR_DB = 10.0
+
+    /**
+     * D-001Y 韩语补听：TinyASR 听耳语时约两成整段不出字，SenseVoice 听得出来。出得太少、这段又不像纯噪声时换 SenseVoice 再听一遍。
+     * 大测 750 句按句号对半分（一半定门槛一半核对）：耳语 43.3/43.5% → 34.6/36.3%（一直用 SenseVoice 是 36.6/38.4%），其他条件不变差。
+     * 和 tests/speech_e2e/app_chain.py 的 ko_needs_rescue / ko_rescue_better 一致。
+     */
+    fun koNeedsRescue(text: String, seconds: Double, snrDb: Double?): Boolean =
+        text.count { it.isLetterOrDigit() } / maxOf(seconds, 0.3) < KO_RESCUE_CHARS_PER_S && snrDb != null && snrDb >= KO_RESCUE_MIN_SNR_DB
+
+    /** SenseVoice 补听的结果要不要：比原来的字多、至少两个字、一半以上是韩文（纯噪声时它常只出一个“그”，或写成别的语言） */
+    fun koRescueBetter(tiny: String, sense: String): Boolean {
+        val n = sense.count { it.isLetterOrDigit() }
+        return n >= 2 && n > tiny.count { it.isLetterOrDigit() } && sense.count { it in '\uac00'..'\ud7a3' } * 2 >= n
+    }
+
     /** [join] = 和前一片连着写（不看它韩语会变成逐字空格） */
     data class Piece(val text: String, val join: Boolean)
 

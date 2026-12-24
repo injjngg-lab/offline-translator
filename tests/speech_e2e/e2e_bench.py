@@ -278,6 +278,8 @@ def cmd_asr(a):
                     q = ac.quiet_pack(lang, s, t)
                     used.append(q if q in recs else pack)
                 raws = [ac.decode(recs[u], s)[0] for u, s in zip(used, segs)]
+                if lang == "ko":   # D-001Y：耳语时 TinyASR 常不出字，换 SenseVoice 补听（App: SpeechRecognizer.decode）
+                    raws = [ac.ko_rescue(r, s, sv) if u == ac.M_TINY_KO else r for r, u, s in zip(raws, used, segs)]
                 ens = None
                 if (lang, t) in ac.ENSEMBLE:
                     ens = {"snr": [], "main": [], "alt": [], "judge": [], "pick": []}

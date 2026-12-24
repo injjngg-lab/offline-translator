@@ -366,7 +366,19 @@ class SpeechRecognizer(
         if (ModelCatalog.asrKind(pack) == AsrKind.COHERE_TRANSCRIBE) {
             return CohereCap.decode(samples, { it.tokens.size }) { decodeOnce(rec, it) }
         }
-        return decodeOnce(rec, samples)
+        val r = decodeOnce(rec, samples)
+        // D-001Y：韩语耳语 TinyASR 常整段不出字，换 SenseVoice 补听一遍（见 [TinyText.koNeedsRescue]）
+        if (pack.id == ModelCatalog.ASR_KO_TINY.id && models.isInstalled(ModelCatalog.ASR_SENSEVOICE) &&
+            TinyText.koNeedsRescue(r.text, samples.size.toDouble() / AudioCapture.SAMPLE_RATE, AudioSnr.estimate(samples))
+        ) {
+            val sv = runCatching { decodeOnce(recognizerFor(ModelCatalog.ASR_SENSEVOICE, lang), samples) }
+                .onFailure { Log.w("SpeechRecognizer", "韩语补听出错，用原来的结果", it) }.getOrNull()
+            if (sv != null && !isNoSpeechTag(sv.lang) && TinyText.koRescueBetter(r.text, sv.text)) {
+                lastModel = ModelCatalog.ASR_SENSEVOICE.id
+                return sv
+            }
+        }
+        return r
     }
 
     /** 只在亲密模式开时才用的识别热词（目前只有越南语成人词，D-001O），按识别器存 */

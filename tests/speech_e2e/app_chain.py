@@ -359,6 +359,25 @@ def estimate_snr(x, frame=400):
     return round(float(10 * np.log10(hi / lo)), 2)
 
 
+def ko_needs_rescue(text, wav):
+    """D-001Y 韩语补听（App: TinyText.koNeedsRescue）：TinyASR 每秒出不到 2 个字、又不像纯噪声（≥10 dB）时换 SenseVoice 再听"""
+    snr = estimate_snr(wav)
+    return sum(c.isalnum() for c in text) / max(len(wav) / SR, 0.3) < 2.0 and snr is not None and snr >= 10.0
+
+
+def ko_rescue_better(tiny, sense):
+    """App: TinyText.koRescueBetter：补听结果比原来字多、至少两个字、一半以上是韩文才用"""
+    n = sum(c.isalnum() for c in sense)
+    return n >= 2 and n > sum(c.isalnum() for c in tiny) and sum("\uac00" <= c <= "\ud7a3" for c in sense) * 2 >= n
+
+
+def ko_rescue(text, wav, sv):
+    if sv is None or not ko_needs_rescue(text, wav):
+        return text
+    alt, tag = decode(sv, wav)
+    return alt if "nospeech" not in tag.lower() and ko_rescue_better(text, alt) else text
+
+
 def estimate_levels(x, frame=400):
     """D-012L（W2/1b）：分开估说话电平和底噪（dBFS，帧能量第 90 / 第 10 百分位）。
     贴着手机小声说时信噪比只有 22–30 dB（话轻），但底噪本身很低，和外放/嘈杂（底噪高）不是一回事；
