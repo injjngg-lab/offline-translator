@@ -30,9 +30,13 @@ class NewWords private constructor(val version: Int, private val entries: List<E
         val soundMax: Pair<Double, Double> = 0.22 to 0.26,
         /** 错写本身是正经词（jovian→douyin）：错写也要 [scene] 场景词才换 */
         val asrScene: Boolean = false,
+        /** D-008W：译成这些语言时交给快模型用占位符（名词类，实测比直接换译法好），见 [mixPh] */
+        val ph: Set<String> = emptySet(),
+        /** D-008W：快模型常把这个词翻错成的说法（主播→主持人），见 [fixCopied] */
+        val mis: Map<String, List<String>> = emptyMap(),
     ) {
         /** 换一组写法（去重、停用时用），其他照旧 */
-        fun withForms(fs: List<String>) = Entry(id, src, fs, tr, plain, asr, context, exclude, nofix, adult, sound, scene, acr, soundMax, asrScene)
+        fun withForms(fs: List<String>) = Entry(id, src, fs, tr, plain, asr, context, exclude, nofix, adult, sound, scene, acr, soundMax, asrScene, ph, mis)
     }
 
     /** [key]：先用普通子串查一下（泰/老挝去掉空白后查），没有就不跑正则——词表 5000 多条时每句查词从几十毫秒降到 1 毫秒以内（R29） */
@@ -96,14 +100,35 @@ class NewWords private constructor(val version: Int, private val entries: List<E
         var res = out
         for (h in hits(src, from, intimate)) {
             val t = h.entry.tr[to.code] ?: continue
+            if (t !in res) h.entry.mis[to.code]?.forEach { res = res.replace(it, t) }   // D-008W：换进去的“主播”又被写成“主持人”这类固定的错
             val surf = src.substring(h.start, h.end).trim()
             if (surf.isEmpty() || surf.equals(t, ignoreCase = true)) continue
             val latin = surf.all { it.code < 0x250 }
             if (latin == (to.code in LATIN_TARGETS)) continue
-            val re = Regex(Regex.escape(surf) + "\\s*(?:[（(][^）)]{0,24}[）)])?", RegexOption.IGNORE_CASE)
-            res = re.replace(res) { t }
+            res = swapCopied(res, surf, t)
+            if (t in res) continue
+            // 长词条盖住了短词条（tuanbo room 盖住 tuanbo），译文只抄了短的那截：按短词条换
+            for (p in pieces(surf)) {
+                if (!res.contains(p, ignoreCase = true)) continue
+                val pt = hits(p, from, intimate).firstOrNull { it.start == 0 && it.end == p.length }?.entry?.tr?.get(to.code) ?: continue
+                if (pt.contains(p, ignoreCase = true)) continue   // 译法本来就带原词（NFT数字藏品）的不算抄错
+                res = swapCopied(res, p, pt)
+                break
+            }
         }
         return res
+    }
+
+    private fun swapCopied(out: String, surf: String, t: String): String =
+        Regex(Regex.escape(surf) + "\\s*(?:[（(][^）)]{0,24}[）)])?", RegexOption.IGNORE_CASE).replace(out) { t }
+
+    /** 长说法里连续的几截（不含整条），长的在前；有空格按词切；没有空格的按字切、至少两个字，拉丁字母的整词不切（与 new_words._pieces 一致） */
+    private fun pieces(surf: String): List<String> {
+        if (' ' !in surf && surf.all { it.code < 0x250 }) return emptyList()
+        val sep = if (' ' in surf) " " else ""
+        val ws = if (sep.isEmpty()) surf.map { it.toString() } else surf.split(" ")
+        val low = if (sep.isEmpty()) 2 else 1
+        return (ws.size - 1 downTo low).flatMap { n -> (0..ws.size - n).map { ws.subList(it, it + n).joinToString(sep) } }
     }
 
     /** (原文说法, 译法)，最多 [LIMIT] 条 */
@@ -134,6 +159,34 @@ class NewWords private constructor(val version: Int, private val entries: List<E
             last = h.end
         }
         return sb.append(text, last, text.length).toString()
+    }
+
+    /**
+     * D-008W（真机 b62bc61：团播→群组直播、打赏榜→奖励榜）：快模型会把换进去的译法再改写一遍，占位符它才原样抄。
+     * 词条 [Entry.ph] 标了这个目标语言的换成 Z1、Z2…，译完用 [ProperNamesAsia.fixOutput] 换回；其余照 [mix] 直接换译法。
+     * 返回 (换后的文字, [(占位符, 译法)])；原文本来就有 Z+数字的不用占位符。与 new_words.mix_ph 一致。
+     */
+    fun mixPh(text: String, from: Lang, to: Lang, intimate: Boolean = false): Pair<String, List<Pair<String, String>>> {
+        val hs = hits(text, from, intimate)
+        if (hs.isEmpty()) return text to emptyList()
+        if (PH.containsMatchIn(text)) return mix(text, from, to, intimate) to emptyList()
+        val sb = StringBuilder()
+        val ins = ArrayList<Pair<String, String>>()
+        var last = 0
+        fun latin(i: Int) = text.getOrNull(i)?.let { it.code < 128 && it.isLetterOrDigit() } ?: false
+        for (h in hs) {
+            val t = h.entry.tr[to.code]
+            sb.append(text, last, h.start)
+            if (t != null && to.code in h.entry.ph) {
+                val ph = "Z${ins.size + 1}"
+                if (latin(h.start - 1)) sb.append(' ')   // 别和前后的拉丁字母、数字连成一个词
+                sb.append(ph)
+                if (latin(h.end)) sb.append(' ')
+                ins += ph to t
+            } else sb.append(t ?: text.substring(h.start, h.end))
+            last = h.end
+        }
+        return sb.append(text, last, text.length).toString() to ins
     }
 
     /** 中文新词（同音纠错的目标词）：纯汉字 2–4 字；nofix、带 context 的不算 */
@@ -201,6 +254,7 @@ class NewWords private constructor(val version: Int, private val entries: List<E
         private val SPACED = setOf("en", "vi", "ms", "hi", "ar")
         private val GAPPY = setOf("th", "lo")
         private val LATIN_TARGETS = setOf("en", "vi")
+        private val PH = Regex("(?<![A-Za-z0-9])Z[0-9]")
         private val LATIN = Regex("^[A-Za-z0-9 .&'+-]+$")
 
         private fun formRegex(f: String, lang: String): Regex {
@@ -239,6 +293,8 @@ class NewWords private constructor(val version: Int, private val entries: List<E
                     strs("sound"), o.optString("scene", "").takeIf { it.isNotEmpty() }?.let(::ci), o.optBoolean("acr", false),
                     o.optJSONArray("sound_max")?.let { it.getDouble(0) to it.getDouble(1) } ?: (0.22 to 0.26),
                     o.optBoolean("asr_scene", false),
+                    strs("ph").toSet(),
+                    o.optJSONObject("mis")?.let { m -> m.keys().asSequence().associateWith { k -> m.getJSONArray(k).let { a -> (0 until a.length()).map(a::getString) } } }.orEmpty(),
                 )
             }
             return NewWords(root.getInt("version"), dedupe(list))
@@ -357,6 +413,13 @@ class NewWords private constructor(val version: Int, private val entries: List<E
 
         fun plainFor(text: String, lang: Lang): String = current?.plain(text, lang, AdultContext.forced) ?: text
         fun mixFor(text: String, from: Lang, to: Lang): String = current?.mix(text, from, to, AdultContext.forced) ?: text
+
+        /** D-008W：占位符用了几句、丢了要重翻几句（诊断数据里看重翻多不多） */
+        @Volatile var phUsed = 0
+        @Volatile var phLost = 0
+
+        fun mixPhFor(text: String, from: Lang, to: Lang): Pair<String, List<Pair<String, String>>> =
+            current?.mixPh(text, from, to, AdultContext.forced) ?: (text to emptyList())
 
         /** 译文后处理：模型把原文里的新词原样抄进译文（快模型不认术语表、混元也会音译，例：Tuanvo→“Tuanvo（图安沃）房间”），换成词条译法 */
         fun fixCopiedText(out: String, src: String, from: Lang, to: Lang): String =

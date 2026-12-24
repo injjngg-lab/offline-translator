@@ -172,7 +172,7 @@ private fun OnDeviceNotice() {
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    tr("录音只在内存中实时识别，不保存、不上传。只有在设置里主动开启“联网增强”后，要翻译的文字才会发送到你自己选择的服务商。"),
+                    tr("语音只在本机识别，不会自动上传；本机会留最近几十句录音供查问题，只在你点“上传诊断数据”时才发出，可在设置的“问题反馈”里关掉。只有在设置里主动开启“联网增强”后，要翻译的文字才会发送到你自己选择的服务商。"),
                     color = AppColors.TextDim,
                     fontSize = 13.sp,
                     lineHeight = 19.sp,

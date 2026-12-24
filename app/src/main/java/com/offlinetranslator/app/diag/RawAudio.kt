@@ -64,6 +64,13 @@ object RawAudio {
     /** 等后台写完（打包前调用） */
     fun sync() { runCatching { worker.submit {}.get(3, java.util.concurrent.TimeUnit.SECONDS) } }
 
+    /** 收掉正在写的文件，再全部删掉（在写盘线程里做，之前排队的先写完） */
+    fun clear() {
+        runCatching {
+            worker.submit { closeFile(); root?.listFiles()?.forEach { it.delete() } }.get(10, java.util.concurrent.TimeUnit.SECONDS)
+        }
+    }
+
     private fun flushPend() {
         if (pendN == 0) return
         val chunk = pend.copyOf(pendN)

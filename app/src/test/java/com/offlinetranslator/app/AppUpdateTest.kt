@@ -32,6 +32,16 @@ class AppUpdateTest {
         assertEquals("", i.certSha256)
     }
 
+    /** 去开“安装未知应用”时进程被重启：存下来的说明要能原样读回，过了一小时就不再自动接着装 */
+    @Test fun pendingSurvivesRestart() {
+        val i = UpdateInfo.parse(json)
+        assertEquals(i, UpdateInfo.parse(i.toJson()))
+        assertTrue(UpdateRules.pendingValid(1_000L, 1_000L + UpdateRules.PENDING_KEEP_MS))
+        assertFalse(UpdateRules.pendingValid(1_000L, 1_001L + UpdateRules.PENDING_KEEP_MS))
+        assertFalse("没存过", UpdateRules.pendingValid(0L, 5L))
+        assertFalse("手机时间往回调了", UpdateRules.pendingValid(2_000L, 1_000L))
+    }
+
     @Test fun newer() {
         val i = UpdateInfo.parse(json)
         assertTrue(UpdateRules.isNewer(i, 1037000, "fff0000"))

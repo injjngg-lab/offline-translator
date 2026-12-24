@@ -5,6 +5,9 @@
   vnx_raw   VoxNexus 快模型直接翻（改之前）       vnx_plain 快模型，新词先换成普通说法（App 现在）
   mil_raw   老挝语专用 MiLMMT 直接翻              mil_plain MiLMMT，新词先换成普通说法
   vnx_mix / mil_mix  快模型，新词先直接换成目标语言译法（代码混写）
+  vnx_ph    快模型，所有新词都换成占位符 Z1，译完换回译法（丢了记 lost；D-008W 用来给每个词条定用哪种做法）
+  vnx_app   App 现在（D-008W）：词条 ph 标了的用占位符，其余混写；占位符丢了用混写重翻一遍
+  --plain-only 只跑普通词条（不含成人向）
 用法：
   python3 run_eval.py run 方案 mt_cli或voxnexus-mt-cli 模型.gguf 输出.jsonl [--shard 2/8] [--dirs zh-en,en-zh] [--threads 4]
   python3 run_eval.py report 报告.md 结果1.jsonl 结果2.jsonl ...
@@ -26,6 +29,7 @@ sys.path.insert(0, str(ROOT / "tests/bench"))
 import eval as E  # noqa: E402
 import new_words as N  # noqa: E402
 import prompts  # noqa: E402
+import proper_names_asia as PA  # noqa: E402
 
 VNX_DIRS = {"en-zh", "zh-th", "th-zh", "vi-zh", "zh-vi", "ja-zh", "zh-ja", "ko-zh", "zh-ko", "zh-en"}   # App ModelCatalog.VNX_DIRECTIONS + 可选 zh-en
 MIL_DIRS = {"lo-zh", "zh-lo"}
@@ -36,6 +40,8 @@ def load(argv):
     cs = [c for c in cs if not c.get("neg")]
     if "--ex0" in argv:   # 每个词条每个方向只取第 1 句例句（先看大数，省云端排队）
         cs = [c for c in cs if c["id"].split("-")[-2] == "0"]
+    if "--plain-only" in argv:
+        cs = [c for c in cs if not c.get("adult")]
     if "--dirs" in argv:
         ds = set(argv[argv.index("--dirs") + 1].split(","))
         cs = [c for c in cs if f"{c['src_lang']}-{c['tgt_lang']}" in ds]
@@ -122,24 +128,41 @@ def run(argv):
         res = [None] * len(cs)
         tmp = Path("vnx_in.txt")
         for (s, t), ks in by.items():
-            if cfg.endswith("_mix"):   # App 现在（NewWords.MIX_FOR_VNX）
-                xs = [N.shared().mix(cs[k]["src"], s, t, bool(cs[k].get("adult"))) for k in ks]
+            nw = N.shared()
+
+            def vnx(lines):
+                tmp.write_text("\n".join(x.replace("\n", " ") for x in lines) + "\n", encoding="utf-8")
+                p = subprocess.run([cli, "-m", gguf, "-s", s, "-t", t, "-f", str(tmp), "--output-nul", "-th", th, "-tb", th],
+                                   capture_output=True, text=True, errors="replace")
+                o = p.stdout.split("\0")[:len(lines)]
+                assert len(o) == len(lines), (s, t, len(o), len(lines), p.stderr[-2000:])
+                return [y.strip() for y in o]
+            ad = lambda k: bool(cs[k].get("adult"))
+            ins = [[] for _ in ks]
+            if cfg in ("vnx_ph", "vnx_app"):
+                q = [nw.mix_ph(cs[k]["src"], s, t, ad(k), force=cfg == "vnx_ph") for k in ks]
+                xs, ins = [a for a, _ in q], [b for _, b in q]
+            elif cfg.endswith("_mix"):
+                xs = [nw.mix(cs[k]["src"], s, t, ad(k)) for k in ks]
             else:
-                xs = [N.shared().plain(cs[k]["src"], s, bool(cs[k].get("adult"))) if prompts.PLAIN_FOR_UNGLOSSED else cs[k]["src"] for k in ks]
-            tmp.write_text("\n".join(x.replace("\n", " ") for x in xs) + "\n", encoding="utf-8")
+                xs = [nw.plain(cs[k]["src"], s, ad(k)) if prompts.PLAIN_FOR_UNGLOSSED else cs[k]["src"] for k in ks]
             t0 = time.time()
-            p = subprocess.run([cli, "-m", gguf, "-s", s, "-t", t, "-f", str(tmp), "--output-nul", "-th", th, "-tb", th],
-                               capture_output=True, text=True, errors="replace")
-            o = p.stdout.split("\0")[:len(ks)]
-            assert len(o) == len(ks), (s, t, len(o), len(ks), p.stderr[-2000:])
+            o = [PA.fix_output(y, i, t) if i else y for y, i in zip(vnx(xs), ins)]
+            redo = [n for n, y in enumerate(o) if y is None]
+            lost = set(redo)
+            if redo:   # App: 占位符丢了，用混写的原文再翻一遍
+                for n, y in zip(redo, vnx([nw.mix(cs[ks[n]]["src"], s, t, ad(ks[n])) for n in redo])):
+                    o[n] = y
             dt = (time.time() - t0) * 1000 / len(ks)
-            for k, y, x in zip(ks, o, xs):
-                res[k] = (prompts.vnx_plain(y.strip(), s, t, False), dt, x)
+            for n, (k, y, x) in enumerate(zip(ks, o, xs)):
+                if cfg == "vnx_app":   # App: fixCopiedText（主播被写成主持人这类固定的错改回来）
+                    y = N.fix_copied(y, cs[k]["src"], s, t, ad(k))
+                res[k] = (prompts.vnx_plain(y, s, t, False), dt, x, n in lost)
     with open(outp, "w", encoding="utf-8") as f:
-        for c, (o, ms, pr) in zip(cs, res):
+        for c, (o, ms, pr, *lost) in zip(cs, res):
             f.write(json.dumps({"id": c["id"], "cfg": cfg, "d": f"{c['src_lang']}-{c['tgt_lang']}", "src": c["src"], "out": o, "ms": ms,
                                 "hit": hit(o, c["want"], c["tgt_lang"]), "chrf": E.chrf(o, [c["ref"]]) if c.get("ref") else None,
-                                "input": pr}, ensure_ascii=False) + "\n")
+                                "input": pr, "lost": bool(lost and lost[0])}, ensure_ascii=False) + "\n")
 
 
 def report(argv):
@@ -149,7 +172,7 @@ def report(argv):
         for l in open(fn, encoding="utf-8"):
             r = json.loads(l)
             rows[r["d"]][r["cfg"]].append(r)
-    cfgs = ["hy_base", "hy_terms", "vnx_raw", "vnx_plain", "vnx_mix", "mil_raw", "mil_plain", "mil_mix"]
+    cfgs = ["hy_base", "hy_terms", "vnx_raw", "vnx_plain", "vnx_mix", "vnx_ph", "vnx_app", "mil_raw", "mil_plain", "mil_mix"]
     md = ["# 新词翻译评测（D-001W）", "", "新词翻对率（译文里出现词条译法/可接受说法之一）/ chrF / 每句毫秒", "",
           "| 方向 | 句数 | " + " | ".join(cfgs) + " |", "|---|---|" + "---|" * len(cfgs)]
     tot = defaultdict(list)

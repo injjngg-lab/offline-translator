@@ -1,5 +1,8 @@
 <resources>
-    <style name="Theme.OfflineTranslator" parent="android:Theme.Material.NoActionBar" />
+    <!-- 底色和界面第一帧一致，浅色模式下打开 App 不再先闪一下黑（深色见 values-night） -->
+    <style name="Theme.OfflineTranslator" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_bg</item>
+    </style>
     <!-- 选中文字翻译的小窗：透明背景，盖在原来的 App 上 -->
     <style name="Theme.OfflineTranslator.Translucent" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowIsTranslucent">true</item>

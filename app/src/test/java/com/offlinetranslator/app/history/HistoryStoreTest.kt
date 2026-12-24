@@ -172,6 +172,27 @@ class HistoryStoreTest {
         assertEquals(again, st.listSessions().single().let { st.getSession(it.id)!!.utterances.single() })
     }
 
+    /** R92：整个清除之后，清除前就开始处理的那句不许写回来；收藏的句子跟着对话一起清掉 */
+    @Test fun wipeBlocksLateAppends() = runBlocking {
+        val st = newStore()
+        val old = st.say(Side.ME, "第一次用", "first use")
+        st.toggleFavorite(st.listSessions().single().id, old.id)
+        assertEquals(1, st.favorites().size)
+        val since = st.epoch
+        st.wipe()
+        assertNull(st.append(Side.ME, Lang.ZH, Lang.EN, "清除前没译完的", "late one", now, since))
+        assertTrue(st.listSessions().isEmpty())
+        assertTrue(st.favorites().isEmpty())
+        assertTrue(dir.listFiles().orEmpty().none { it.name.endsWith(".json") })
+        // 清除之后新说的照常存，而且是新的一段
+        assertNotNull(st.append(Side.ME, Lang.ZH, Lang.EN, "第二次用", "second use", now, st.epoch))
+        assertEquals(1, newStore().listSessions().single().count)
+        // 平时的“清空全部对话记录”不作废手上的话
+        val s2 = st.epoch
+        st.clearAll()
+        assertEquals(s2, st.epoch)
+    }
+
     @Test fun reloadContinuesRecentSession() = runBlocking {
         val a = newStore()
         a.say(Side.ME, "一", "one")

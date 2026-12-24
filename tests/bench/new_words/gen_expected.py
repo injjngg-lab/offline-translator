@@ -48,7 +48,8 @@ for l in LANGS:
     items += [(s, l, tgt) for s in rnd.sample(ns, min(60, len(ns)))]
 lookup = []
 for text, src, tgt in items:
-    lookup.append({"text": text, "src": src, "tgt": tgt, "terms": [list(x) for x in nw.lookup(text, src, tgt)], "plain": nw.plain(text, src),
+    ph, ins = nw.mix_ph(text, src, tgt)   # D-008W：交给快模型的写法（占位符/直接换译法）
+    lookup.append({"mix": ph, "ph": [list(x) for x in ins], "text": text, "src": src, "tgt": tgt, "terms": [list(x) for x in nw.lookup(text, src, tgt)], "plain": nw.plain(text, src),
                    "terms_i": [list(x) for x in nw.lookup(text, src, tgt, True)], "plain_i": nw.plain(text, src, True),
                    "merged": [list(x) for x in S.merge(A.glossary(text, src, tgt), text, src, tgt, 6)]})
 

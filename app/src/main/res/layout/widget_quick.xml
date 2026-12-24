@@ -57,8 +57,10 @@
             android:src="@drawable/ic_keyboard" />
 
         <TextView
+            android:id="@+id/widget_type_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:maxLines="1"
             android:text="@string/widget_type"
             android:textColor="#FFDDE1EA"
             android:textSize="12sp" />
@@ -82,8 +84,10 @@
             android:src="@drawable/ic_phrases" />
 
         <TextView
+            android:id="@+id/widget_phrases_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:maxLines="1"
             android:text="@string/shortcut_phrases"
             android:textColor="#FFDDE1EA"
             android:textSize="12sp" />

@@ -33,6 +33,58 @@ class RecognizerCleanupTest {
     }
 }
 
+/** R94（用户 12-25）：点了哪个语言的按钮，就只能出那个语言。中文为主，七种语言都查，含啊、哦、嗯这类短声音 */
+class PickedLanguageOnlyTest {
+    private fun clean(text: String, lang: Lang) = com.offlinetranslator.app.asr.SpeechRecognizer.cleanup(text, lang)
+    private val kana = Regex("[\\u3041-\\u3096\\u30a1-\\u30fa]")
+    private val hangul = Regex("[\\uac00-\\ud7a3]")
+    private val han = Regex("[\\u4e00-\\u9fff]")
+    private val thai = Regex("[\\u0e00-\\u0e7f]")
+
+    @Test
+    fun senseVoiceIsToldThePickedLanguage() {
+        fun l(x: Lang?) = com.offlinetranslator.app.asr.SpeechRecognizer.senseVoiceLang(x)
+        assertEquals(listOf("zh", "ja", "ko"), listOf(l(Lang.ZH), l(Lang.JA), l(Lang.KO)))
+        assertEquals("自动模式要靠它判断语种", "auto", l(null))
+        assertEquals("固定英语会在噪声里多编词", "auto", l(Lang.EN))
+    }
+
+    @Test
+    fun chineseButtonNeverShowsJapaneseOrKorean() {
+        assertEquals("", clean("<|ja|>うん。", Lang.ZH))
+        assertEquals("", clean("そう。", Lang.ZH))
+        assertEquals("", clean("ครับ", Lang.ZH))
+        assertEquals("谁?", clean("저기谁?", Lang.ZH))
+        // 中文的短声音、夹英文词照常
+        for (t in listOf("啊。", "哦。", "嗯。", "啊哦。", "OK", "我用WiFi", "3点见")) assertEquals(t, clean(t, Lang.ZH))
+    }
+
+    @Test
+    fun everyButtonShowsOnlyItsOwnScript() {
+        val short = listOf("啊哦。", "嗯。", "ええ。", "うん。", "저기.", "응.", "ครับ", "Oh.", "ừ")
+        val banned = mapOf(
+            Lang.ZH to listOf(kana, hangul, thai), Lang.EN to listOf(kana, hangul, thai, han), Lang.JA to listOf(hangul, thai),
+            Lang.KO to listOf(kana, han, thai), Lang.VI to listOf(kana, hangul, thai, han), Lang.TH to listOf(kana, hangul, han),
+            Lang.LO to listOf(kana, hangul, han),
+        )
+        for ((lang, bad) in banned) for (t in short + short.joinToString("")) {
+            val out = clean(t, lang)
+            for (r in bad) org.junit.Assert.assertFalse("点${lang.zhLabel}却出了 $out（$t）", r.containsMatchIn(out))
+        }
+        // 各语言自己的字不受影响
+        for ((lang, t) in listOf(Lang.JA to "うん、大丈夫。", Lang.KO to "응, 괜찮아.", Lang.TH to "ครับ", Lang.LO to "ສະບາຍດີ", Lang.VI to "Ừ, được.", Lang.EN to "Oh, okay."))
+            assertEquals(t, clean(t, lang))
+        assertEquals("老挝语没下专用模型时用泰语模型，出泰文不能丢", "ครับ", clean("ครับ", Lang.LO))
+    }
+
+    @Test
+    fun promptLeftoversAreDropped() {
+        assertEquals("", clean("user", Lang.ZH))
+        assertEquals("你好", clean("language Chinese你好", Lang.ZH))
+        assertEquals("user", clean("user", Lang.EN))
+    }
+}
+
 class AutoDetectTest {
     private fun pick(code: String, text: String, a: Lang, b: Lang) =
         com.offlinetranslator.app.asr.SpeechRecognizer.pickLang(code, text, a, b)

@@ -19,6 +19,8 @@ class QuickWidget : AppWidgetProvider() {
         for (id in ids) {
             val v = RemoteViews(context.packageName, R.layout.widget_quick)
             v.setTextViewText(R.id.widget_listen_text, if (pair != null) tr("开始对话\n{0}", pair) else tr("开始对话"))
+            v.setTextViewText(R.id.widget_type_text, tr("打字"))
+            v.setTextViewText(R.id.widget_phrases_text, tr("常用句"))
             v.setOnClickPendingIntent(R.id.widget_listen, LaunchAction.pending(context, LaunchAction.LISTEN))
             v.setOnClickPendingIntent(R.id.widget_type, LaunchAction.pending(context, LaunchAction.TYPE))
             v.setOnClickPendingIntent(R.id.widget_phrases, LaunchAction.pending(context, LaunchAction.PHRASES))

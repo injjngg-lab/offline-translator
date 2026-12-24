@@ -100,6 +100,7 @@ object AppUpdater {
     /** 打开 App 时调用：开着自动检查、离上次检查够久、有网，才后台查一次；有新版才弹窗 */
     fun autoCheck(c: Context, models: ModelManager) {
         val ctx = c.applicationContext
+        restorePending(ctx)
         // 正在下载、已下好等安装时不重查，免得把进度冲掉
         if (state is UpdateState.Downloading || state is UpdateState.Ready || state is UpdateState.NeedPermission) return
         val p = prefs(ctx)
@@ -210,6 +211,8 @@ object AppUpdater {
     fun install(c: Context, info: UpdateInfo, file: File) {
         if (!c.packageManager.canRequestPackageInstalls()) {
             state = UpdateState.NeedPermission(info, file)
+            // 打开“允许安装未知应用”时系统常会把 App 整个重启：记下来，回来还能接着装
+            prefs(c).edit().putString("pending", info.toJson()).putLong("pendingAt", System.currentTimeMillis()).apply()
             runCatching {
                 c.startActivity(
                     Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + c.packageName))
@@ -220,6 +223,7 @@ object AppUpdater {
         }
         state = UpdateState.Ready(info, file)
         installWhenReady = false
+        clearPending(c)
         runCatching {
             val uri = FileProvider.getUriForFile(c, c.packageName + ".photos", file)
             c.startActivity(
@@ -241,11 +245,37 @@ object AppUpdater {
         }
     }
 
+    private fun clearPending(c: Context) = prefs(c).edit().remove("pending").remove("pendingAt").apply()
+
+    /** 从“安装未知应用”设置回来时进程已经被重启过（状态没了）：按记下的包接着装，不用再等下次检查更新 */
+    private fun restorePending(ctx: Context) {
+        if (state !is UpdateState.Idle || job?.isActive == true) return
+        val p = prefs(ctx)
+        val saved = p.getString("pending", null) ?: return
+        if (!UpdateRules.pendingValid(p.getLong("pendingAt", 0L), System.currentTimeMillis())) { clearPending(ctx); return }
+        job = scope.launch {
+            val info = runCatching { UpdateInfo.parse(saved) }.getOrNull()
+            val file = info?.let { File(File(ctx.cacheDir, "updates"), "offline-translator-${it.versionCode}.apk") }
+            if (info == null || file == null || info.versionCode <= installedCode(ctx) || !file.exists() || !verify(file, info)) {
+                clearPending(ctx)
+                return@launch
+            }
+            dialogVisible = true
+            if (ctx.packageManager.canRequestPackageInstalls()) {
+                state = UpdateState.Ready(info, file)
+                if (!isBusy()) install(ctx, info, file)
+            } else {
+                state = UpdateState.NeedPermission(info, file)
+            }
+        }
+    }
+
     fun showDialog() { dialogVisible = true }
 
     /** “以后再说”：这一版不再自动弹（设置里点“检查更新”仍能装）；下载中的继续在后台下 */
     fun dismiss(c: Context) {
         dialogVisible = false
+        clearPending(c)
         (state as? UpdateState.Available)?.let { prefs(c).edit().putLong("skipped", it.info.versionCode).apply() }
         if (state is UpdateState.UpToDate || state is UpdateState.Failed) state = UpdateState.Idle
         installWhenReady = false
