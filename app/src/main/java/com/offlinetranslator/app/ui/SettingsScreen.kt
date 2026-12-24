@@ -976,7 +976,7 @@ fun SettingsScreen(
                     "feedback" -> {
                         SettingsGroup(tr("问题反馈")) {
                             // R71：一键上传诊断数据 / 附带录音 / 分享诊断包
-                            DiagUploadRows(context, s)
+                            DiagUploadRows(context, s, controller)
                             RowDivider()
                             SettingRow(
                                 title = tr("复制诊断信息"),

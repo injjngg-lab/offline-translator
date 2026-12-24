@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.IOException
@@ -156,6 +157,8 @@ class ConversationController(context: Context, val settings: Settings, val model
 
         /** “没听清”的消息显示多久后自动移除 */
         const val UNCLEAR_DISMISS_MS = 4000L
+        /** 清除历史和诊断数据时，等收音收尾、等手上那句算完各最多等多久 */
+        const val WIPE_WAIT_MS = 20_000L
 
         /** 比这更短的声音段当作噪声直接丢弃（不显示“没听清”，避免满屏提示） */
         const val MIN_SEGMENT_SECONDS = 0.4f
@@ -461,6 +464,10 @@ class ConversationController(context: Context, val settings: Settings, val model
     private val queued = AtomicInteger(0)
     /** 正在处理（识别/翻译）的消息；合并进上一句后是上一句的 id */
     @Volatile private var processingId: Long? = null
+    /** 正在处理的这句开始时对话记录的清除版本（见 [HistoryStore.wipe]）：中途清除过就不写回去 */
+    @Volatile private var processEpoch = 0
+    /** 正在翻译的打字、改原文有几句（清除时要等它们完） */
+    private val typing = AtomicInteger(0)
     /** 有新的朗读被压住时叫醒看门狗 */
     private val holdSignal = Channel<Unit>(Channel.CONFLATED)
 
@@ -501,6 +508,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 }
                 // 先标记“正在处理”再减排队数，中间不留“既没排队也没在处理”的空档
                 // （和 startEarlyMt 用同一把锁：提前翻译要么在这之前登记好、由这一句接手，要么看到正在处理就不做）
+                processEpoch = historyStore.epoch
                 synchronized(specLock) { processingId = s.id }
                 queued.decrementAndGet()
                 // 单句出任何错都只影响这一句，处理循环必须活着，后面的话照常翻译
@@ -711,14 +719,16 @@ class ConversationController(context: Context, val settings: Settings, val model
     private fun savePending(h: Hold) {
         val p = h.pending ?: return
         h.pending = null
-        scope.launch { runCatching { historyStore.append(h.side, h.from, h.to, p.first, p.second) } }
+        val since = historyStore.epoch
+        scope.launch { runCatching { historyStore.append(h.side, h.from, h.to, p.first, p.second, since = since) } }
     }
 
     /** 并句后整轮翻译失败：并进来之前上一句的译文照存进对话记录 */
     private fun saveMergedPending(m: Merge?) {
         val p = m?.pending ?: return
         val t = m.turn
-        scope.launch { runCatching { historyStore.append(_state.value.messages.firstOrNull { it.id == m.id }?.side ?: Side.ME, t.from, t.to, p.first, p.second) } }
+        val since = processEpoch
+        scope.launch { runCatching { historyStore.append(_state.value.messages.firstOrNull { it.id == m.id }?.side ?: Side.ME, t.from, t.to, p.first, p.second, since = since) } }
     }
 
     /** 这条消息不再压着（翻译失败等情况）：压着的分句作废 */
@@ -1073,7 +1083,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 silence = silence,
                 // 界面不可见（切到后台）时不刷音量条：每秒几十次状态更新白占 CPU，后台识别翻译少被抢（D-001B 提速）
                 onLevel = { lv -> if (session == listenSession && uiVisible) { _level.value = lv } },
-                onSpeechStart = { speechStartMs = System.nanoTime() / 1_000_000; if (session == listenSession) _state.update { it.copy(hearingSpeech = true) } },
+                onSpeechStart = { speechStartMs = System.nanoTime() / 1_000_000 - DraftRules.SPEECH_CONFIRM_MS; if (session == listenSession) _state.update { it.copy(hearingSpeech = true) } },
                 onSegment = { samples ->
                     if (take != null) onManualSegment(take, samples)
                     else onSegment(side, samples, stopTailMs = if (pttEndSession == session) pttTailMs() else 0L, gen = gen)
@@ -1442,6 +1452,8 @@ class ConversationController(context: Context, val settings: Settings, val model
      */
     private class DraftStat(val t0: Long, val speechT0: Long = 0L) {
         @Volatile var tries = 0; @Volatile var firstMs = -1L; @Volatile var mtFirstMs = -1L; @Volatile var firstFromSpeechMs = -1L
+        /** 这段的草稿最近一拍实际用的识别模型 */
+        @Volatile var model: String? = null
     }
     /** 最近一次“开始有人说”的时刻（毫秒，nanoTime 口径），草稿计时用 */
     @Volatile private var speechStartMs = 0L
@@ -1466,6 +1478,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         val (lang, raw) = if (side != null) langOf(side).let { it to recognizer.recognizeDraft(it, samples) }
         else if (settings.qualityTier == QualityTier.HIGH) return   // 自动判断语种要用正式模型，高质量档太慢，不出草稿
         else recognizer.recognizeAuto(settings.myLang, settings.partnerLang, samples, autoHint())
+        // 同一时间只做一拍草稿，这时读到的就是这一拍用的模型（自动判断语种走正式识别那条路）
+        draftStats[epoch]?.model = if (side != null) recognizer.lastDraftModel else recognizer.lastModel
         if (lang == Lang.HI || SpeechRecognizer.isUnclear(raw) || !draftAlive(epoch, halt)) return
         val who = side ?: if (lang == settings.myLang) Side.ME else Side.PARTNER
         val from = langOf(who)
@@ -1552,7 +1566,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             if (!draftAlive(d.epoch, halt)) return
             draftStats[d.epoch]?.let {
                 val now = System.nanoTime() / 1_000_000
-                if (it.firstMs < 0) { it.firstMs = now - it.t0; if (it.speechT0 > 0) it.firstFromSpeechMs = now - it.speechT0 }
+                if (it.firstMs < 0) { it.firstMs = now - it.t0; DraftRules.firstFromSpeech(now, it.t0, it.speechT0)?.let { v -> it.firstFromSpeechMs = v } }
                 if (it.mtFirstMs < 0 && text.isNotBlank()) it.mtFirstMs = now - it.t0
             }
             val msgs = _state.value.messages
@@ -1859,6 +1873,26 @@ class ConversationController(context: Context, val settings: Settings, val model
     }
 
     /**
+     * “清除历史和诊断数据”（R92）：停下收音和朗读，作废手上和排队的话，等正在算的那句真的停下，再清空屏幕和全部对话记录。
+     * 等它停下是为了不让旧内容在清完之后又写回诊断记录；最多等 [WIPE_WAIT_MS]，真等不到也不会写进对话记录（[HistoryStore.epoch]）。
+     */
+    suspend fun wipe() {
+        withContext(Dispatchers.Main) { stopListening() }
+        val c = synchronized(listenLock) { capture }
+        withTimeoutOrNull(WIPE_WAIT_MS) { c?.awaitStopped() }
+        withContext(Dispatchers.Main) { clear() }
+        withTimeoutOrNull(WIPE_WAIT_MS) {
+            while (queued.get() > 0 || processingId != null || drafting.get() || typing.get() > 0) delay(50)
+        }
+        historyStore.wipe()
+        lastSource = null
+        draftStats.clear()
+        // 等的时候可能又冒出来的（翻译出错的气泡等）一并收掉
+        clearPreview()
+        _state.update { it.copy(messages = emptyList(), preview = null, busy = false) }
+    }
+
+    /**
      * 改原文（J6）：用户把一句识别错的原文（多半是人名地名）改掉。记进本次对话专名表，马上用改过的原文重新翻译（带同样的上文），
      * 译文原地换掉；这句不再并句（一轮话就此结束）。压着没念的译文作废，改完的译文不自动朗读（点气泡可重播）。
      */
@@ -1876,6 +1910,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         val before = _state.value.messages.takeWhile { it.id != id }
             .filter { it.status == MsgStatus.DONE }.takeLast(6).map { Turn(it.fromLang, it.source, it.translation) }
         updateMessage(id) { it.copy(source = text, status = MsgStatus.TRANSLATING, error = null, timing = null, paras = emptyList()) }
+        val since = historyStore.epoch
+        typing.incrementAndGet()
         scope.launch {
             val old = m.translation
             try {
@@ -1894,14 +1930,14 @@ class ConversationController(context: Context, val settings: Settings, val model
                 if (out.isNotBlank()) updateMessage(id) { it.copy(online = false) }
                 if (out.isBlank()) throw IOException(tr("没有得到译文，请再试一次"))
                 updateMessage(id) { it.copy(translation = out, status = MsgStatus.DONE) }
-                runCatching { historyStore.append(m.side, from, to, text, out) }
+                runCatching { historyStore.append(m.side, from, to, text, out, since = since) }
             } catch (e: Throwable) {
                 rethrowIfStopped(e)
                 // 重翻失败：原文留着改过的，译文退回旧的，提示一下
                 updateMessage(id) { it.copy(translation = old, status = MsgStatus.DONE) }
                 notice(friendly(e, tr("重新翻译失败，请再试一次")))
             }
-        }
+        }.invokeOnCompletion { typing.decrementAndGet() }
     }
 
     /**
@@ -1919,6 +1955,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         val id = ids.getAndIncrement()
         addMessage(Message(id, side, from, to, source = text, status = MsgStatus.TRANSLATING))
         val gen = speakGeneration
+        val since = historyStore.epoch
+        typing.incrementAndGet()
         scope.launch {
             _state.update { it.copy(busy = true) }
             val t0 = System.nanoTime()
@@ -1961,17 +1999,17 @@ class ConversationController(context: Context, val settings: Settings, val model
                     tr("文字输入 · 翻译 %.1fs（%s%s）").format((System.nanoTime() - t0) / 1e9, if (viaOnline) tr("联网") else (offline.lastModel ?: "?"), head)
                 } else null
                 updateMessage(id) { it.copy(translation = out, status = MsgStatus.DONE, online = viaOnline, timing = timing) }
-                com.offlinetranslator.app.diag.DiagJournal.record("text", mapOf("msg" to id, "side" to side.name, "from" to from.code, "to" to to.code,
+                if (since == historyStore.epoch) com.offlinetranslator.app.diag.DiagJournal.record("text", mapOf("msg" to id, "side" to side.name, "from" to from.code, "to" to to.code,
                     "src" to text, "dst" to out, "model" to (if (viaOnline) "online" else offline.lastModel), "mtMs" to (System.nanoTime() - t0) / 1_000_000))
                 chunker.flush(out).forEach { speak(it, to, side, gen) }
-                runCatching { historyStore.append(side, from, to, text, out) }
+                runCatching { historyStore.append(side, from, to, text, out, since = since) }
             } catch (e: Throwable) {
                 rethrowIfStopped(e)
                 markFailed(id, e, tr("翻译失败，请再试一次"))
             } finally {
                 _state.update { it.copy(busy = !segments.isEmpty) }
             }
-        }
+        }.invokeOnCompletion { typing.decrementAndGet() }
     }
 
     /**
@@ -2642,7 +2680,9 @@ class ConversationController(context: Context, val settings: Settings, val model
                     "firstMs" to (if (tFirst > 0) (tFirst - tMt) / 1_000_000 else null), "queueMs" to (tStart - seg.queuedAt) / 1_000_000,
                     "draftFirstMs" to ds?.firstMs?.takeIf { it >= 0 }, "draftTries" to ds?.tries, "draftMtFirstMs" to ds?.mtFirstMs?.takeIf { it >= 0 }, "draftFirstFromSpeechMs" to ds?.firstFromSpeechMs?.takeIf { it >= 0 },
                     "earlyAsr" to earlyUsed, "earlyMt" to earlyMtUsed, "merged" to seg.parts, "byStop" to seg.byStop, "pause" to seg.pause.toDouble(),
-                    "asrModel" to asrModel, "draftAsrModel" to recognizer.lastDraftModel,
+                    "asrModel" to asrModel, "draftAsrModel" to ds?.model,
+                    // 开口不在这段里（一直没停顿、被切开的后面几段）：没有“开口到出字”，只有从切点算的 draftFirstMs
+                    "draftCont" to ds?.let { it.speechT0 > 0 && it.speechT0 < it.t0 - DraftRules.SPEECH_START_SLACK_MS },
                     // 并进上一句时识别的是整轮窗口（heard 是整轮的字），windowSec = 实际送去识别的录音长度；没并时就是这一段
                     "asrScope" to (if (windowText != null) "window" else "segment"), "windowSec" to windowSec,
                     "pieces" to waits.log.toList(), "mtWaitMs" to waits.lock / 1_000_000,
@@ -2664,8 +2704,9 @@ class ConversationController(context: Context, val settings: Settings, val model
                 }
             }
             if (!held) {
+                val since = processEpoch
                 scope.launch {
-                    runCatching { historyStore.append(side, from, to, saved?.first ?: fullSource, saved?.second ?: fullTranslation) }
+                    runCatching { historyStore.append(side, from, to, saved?.first ?: fullSource, saved?.second ?: fullTranslation, since = since) }
                 }
             }
         } finally {
@@ -2756,6 +2797,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         id: Long, seg: Segment, side: Side, from: Lang, to: Lang, heard: String, src: String, dst: String,
         timing: String, model: String?, extra: Map<String, Any?>,
     ) = runCatching {
+        if (processEpoch != historyStore.epoch) return@runCatching   // 处理途中整个清除过：不写回去
         val clip = if (settings.diagKeepAudio) com.offlinetranslator.app.diag.DiagJournal.saveClip("${System.currentTimeMillis()}-$id", seg.samples, seg.more) else null
         com.offlinetranslator.app.diag.DiagJournal.record("turn", mapOf(
             "msg" to id, "side" to side.name, "from" to from.code, "to" to to.code, "auto" to (seg.side == null),

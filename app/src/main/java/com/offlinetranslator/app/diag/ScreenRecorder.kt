@@ -46,9 +46,15 @@ object ScreenRecorder {
     }
 
     fun stop() {
-        session?.let { runCatching { it.end() } }
+        session?.let { runCatching { it.end() }; closing = it.thread }
         session = null
     }
+
+    /** 最近停掉的那次录屏的后台线程（可能还在写最后一段） */
+    @Volatile private var closing: Thread? = null
+
+    /** 等停掉的录屏把最后一段写完（清除前调用，免得删完又写出一段旧的） */
+    fun awaitClosed() { runCatching { closing?.join(5_000) }; closing = null }
 
     /** 只留最新的 [keep] 段（按文件名里的开始时间） */
     fun prune(dir: File, keep: Int): Int {
@@ -66,7 +72,7 @@ object ScreenRecorder {
     }
 
     private class Session(val activity: Activity, val active: () -> Boolean) {
-        private val thread = HandlerThread("diag-screen").apply { start() }
+        val thread = HandlerThread("diag-screen").apply { start() }
         private val handler = Handler(thread.looper)
         private val running = AtomicBoolean(false)
         @Volatile private var dirty = true

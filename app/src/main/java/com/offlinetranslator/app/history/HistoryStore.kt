@@ -119,10 +119,13 @@ class HistoryStore(
         srcText: String,
         dstText: String,
         timestamp: Long = clock(),
+        /** 这句话开始处理时的 [epoch]；之后整个清除过（[wipe]）就不再写回来。null = 不管 */
+        since: Int? = null,
     ): Utterance? {
         if (srcText.isBlank() && dstText.isBlank()) return null
         ensureLoaded()
         return mutex.withLock {
+            if (since != null && since != epoch) return@withLock null
             val current = currentSessionLocked()
             val target = if (SessionRules.shouldStartNew(current, timestamp, srcLang, dstLang)) {
                 Session(id = newId(timestamp), startedAt = timestamp, langA = srcLang, langB = dstLang)
@@ -197,10 +200,18 @@ class HistoryStore(
         }
     }
 
+    /** 整个清除过几次（见 [wipe]） */
+    @Volatile var epoch = 0
+        private set
+
+    /** 清空全部记录，而且清除之前就开始处理的话以后也不许写回来（“清除历史和诊断数据”用） */
+    suspend fun wipe() = clearAll(voidPending = true)
+
     /** 清空全部记录 */
-    suspend fun clearAll() {
+    suspend fun clearAll(voidPending: Boolean = false) {
         ensureLoaded()
         mutex.withLock {
+            if (voidPending) epoch++
             withContext(Dispatchers.IO) {
                 dir.listFiles()?.forEach { f ->
                     if (f.name.endsWith(EXT) || f.name.endsWith(TMP)) f.delete()

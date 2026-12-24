@@ -143,9 +143,11 @@ def capture_sections(d, j):
                  f"；正式那路在说、提前那路没在说所以没攒拍的秒数 {held}\n")
     ff = [(e.get("draftFirstMs"), e.get("draftFirstFromSpeechMs")) for e in j if e.get("kind") == "turn"]
     a = [x for x, _ in ff if isinstance(x, (int, float))]
-    b = [y for _, y in ff if isinstance(y, (int, float))]
+    # 旧版（b62bc61 及以前）连续说话被切开的段会把开口算到好几段以前，数大得离谱：开口比段起点早 0.5 秒以上的不算
+    b = [y for x, y in ff if isinstance(y, (int, float)) and not (isinstance(x, (int, float)) and y - x > 500)]
+    cont = sum(1 for x, y in ff if isinstance(x, (int, float))) - len(b)
     if a or b:
-        L.append(f"草稿首次上屏：从这段起点算 中位 {int(statistics.median(a)) if a else '—'} ms；从开口算 中位 {int(statistics.median(b)) if b else '—'} ms（必切后段起点是切点，看前者会偏大）\n")
+        L.append(f"草稿首次上屏：从这段起点算 中位 {int(statistics.median(a)) if a else '—'} ms；从开口算 中位 {int(statistics.median(b)) if b else '—'} ms（{len(b)} 段；另有 {max(cont, 0)} 段是没停顿被切开的，没有开口时刻，只算进前者）\n")
     snr = [e for e in j if e.get("kind") == "cut" and isinstance(e.get("snrBandDb"), (int, float))]
     if snr:
         xs = [e["snrBandDb"] for e in snr]

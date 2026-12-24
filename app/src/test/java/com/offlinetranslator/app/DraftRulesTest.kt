@@ -94,4 +94,12 @@ class DraftRulesTest {
         b.release()
         assertEquals("A", b.shown)
     }
+
+    /** b62bc61 真机包：一直没停顿，“开口到出字”记成了 47 秒 */
+    @Test fun firstFromSpeechOnlyWhenSpeechStartsInThisSegment() {
+        assertEquals(900L, DraftRules.firstFromSpeech(now = 10_900, segStart = 9_000, speechStart = 10_000))   // 段起点往前补了 1 秒
+        assertEquals(1_300L, DraftRules.firstFromSpeech(now = 10_900, segStart = 10_000, speechStart = 9_600))  // 稍早一点照算
+        assertNull(DraftRules.firstFromSpeech(now = 60_000, segStart = 58_900, speechStart = 13_000))           // 切开的后面几段
+        assertNull(DraftRules.firstFromSpeech(now = 10_900, segStart = 9_000, speechStart = 0))
+    }
 }
