@@ -1,0 +1,51 @@
+name: 普通话新识别模型在 arm64 上加载识别
+
+# 硬规则：新 onnx 识别模型接进 App 前先在 arm64 上加载并识别一遍，并查有没有 MatMulNBits（4 位权重在旧 onnxruntime 上崩过）。
+# D-035L 两个候选：小米 Zipformer 特大（CTC）+ 标点模型、X-ASR（转写器）。sherpa-onnx 2.0.4 + onnxruntime 1.32.0（和 App 一致）。
+# 录音用 X-ASR 官方包里自带的 test_wavs。改 tests/ci/run-zh-asr-arm.txt 触发。
+on:
+  push:
+    branches: [ claude/project-thread-t4vosp ]
+    paths: [ 'tests/ci/run-zh-asr-arm.txt' ]
+  workflow_dispatch:
+
+jobs:
+  arm:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    steps:
+      - name: 下载模型
+        run: |
+          K=https://github.com/k2-fsa/sherpa-onnx/releases/download
+          get() { curl -sSfL --retry 4 "$1" | tar xj; }
+          get $K/asr-models/sherpa-onnx-x-asr-zipformer-transducer-zh-en-punct-int8-2026-06-03.tar.bz2 &
+          get $K/punctuation-models/sherpa-onnx-punct-ct-transformer-zh-en-vocab272727-2024-04-12-int8.tar.bz2 &
+          mkdir -p xm; H=https://huggingface.co/pkufool/zipformer-xlarge/resolve/main
+          curl -sSfL --retry 4 -o xm/ctc.int8.onnx $H/ctc.int8.onnx & curl -sSfL --retry 4 -o xm/tokens.txt $H/data/tokens.txt &
+          wait
+          mv sherpa-onnx-x-asr-* xa; mv sherpa-onnx-punct-* pu; ls -la xa xm pu xa/test_wavs
+          pip -q install onnx > /dev/null
+          python3 - <<'PY'
+          import collections, glob, onnx
+          for f in sorted(glob.glob("x?/*.onnx") + glob.glob("pu/*.onnx")):
+              m = onnx.load(f, load_external_data=False)
+              ops = collections.Counter(n.op_type for n in m.graph.node)
+              print(f, "MatMulNBits =", ops.get("MatMulNBits", 0), "| 量化算子", {k: v for k, v in ops.items() if "Integer" in k or "Linear" in k})
+          PY
+      - name: 源码编 sherpa-onnx 2.0.4 + onnxruntime 1.32，识别一遍
+        run: |
+          ORT=1.32.0
+          curl -sSfL -o ort.tgz "https://github.com/microsoft/onnxruntime/releases/download/v$ORT/onnxruntime-linux-aarch64-$ORT.tgz" && tar xzf ort.tgz
+          OD=$PWD/onnxruntime-linux-aarch64-$ORT
+          git clone -q --depth 1 -b v2.0.4 https://github.com/k2-fsa/sherpa-onnx.git so
+          export SHERPA_ONNXRUNTIME_LIB_DIR=$OD/lib SHERPA_ONNXRUNTIME_INCLUDE_DIR=$OD/include
+          cmake -S so -B sob -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DSHERPA_ONNX_ENABLE_PYTHON=OFF -DSHERPA_ONNX_ENABLE_TESTS=OFF \
+            -DSHERPA_ONNX_ENABLE_PORTAUDIO=OFF -DSHERPA_ONNX_ENABLE_WEBSOCKET=OFF -DSHERPA_ONNX_ENABLE_GPU=OFF -DSHERPA_ONNX_USE_PRE_INSTALLED_ONNXRUNTIME_IF_AVAILABLE=ON > cm.log 2>&1 || { tail -30 cm.log; exit 1; }
+          cmake --build sob -j4 --target sherpa-onnx-offline sherpa-onnx-offline-punctuation > b.log 2>&1 || { tail -40 b.log; exit 1; }
+          ldd sob/bin/sherpa-onnx-offline | grep -i onnx
+          W=$(ls xa/test_wavs/*.wav | head -4)
+          one() { n=$1; shift; for t in 1 4; do echo "== $n，$t 线程"; /usr/bin/time -v "$@" --num-threads=$t $W > out.log 2>&1 || { echo "崩/出错"; tail -20 out.log; exit 1; }
+            grep -iE "\"text\"|RTF|Maximum resident" out.log | cut -c1-200; grep -q '"text"' out.log || { echo "没有识别结果"; exit 1; }; done; }
+          one X-ASR sob/bin/sherpa-onnx-offline --encoder=$(ls xa/encoder*.onnx) --decoder=$(ls xa/decoder*.onnx) --joiner=$(ls xa/joiner*.onnx) --tokens=xa/tokens.txt
+          one 小米特大 sob/bin/sherpa-onnx-offline --zipformer-ctc-model=xm/ctc.int8.onnx --tokens=xm/tokens.txt
+          sob/bin/sherpa-onnx-offline-punctuation --ct-transformer=$(ls pu/model*.onnx) "你好我想去火车站请问怎么走要多长时间" 2>&1 | tail -4
