@@ -121,16 +121,19 @@ class EarInterpDeviceTest {
                 val spoken = core(pieces.joinToString("") { it.second })
                 val cover = if (finalTr.isEmpty()) 0.0 else lcs(spoken, finalTr).toDouble() / finalTr.length
                 val extra = if (spoken.isEmpty()) 0.0 else 1.0 - lcs(spoken, finalTr).toDouble() / spoken.length
-                // 每一小段：屏幕上第一次出现它（去掉标点）到交去念的秒数
+                for ((t, tr) in screens) log("屏幕 t=%.1f 译文=%d 字".format(t, core(tr).length))
+                // 每一小段：屏幕上的译文第一次长到“念到这段为止”那么多字的时刻，到交去念的秒数（测试录音是同一句反复说，不能按内容找）
+                var acc = 0
                 val lags = pieces.mapNotNull { (t, p, _) ->
-                    val k = core(p)
-                    screens.firstOrNull { core(it.second).contains(k) }?.let { t - it.first }
+                    acc += core(p).length
+                    screens.firstOrNull { core(it.second).length >= acc }?.let { t - it.first }
                 }.sorted()
+                val firstScreen = screens.firstOrNull { core(it.second).isNotEmpty() }?.first ?: -1.0
                 val firstSpeak = pieces.firstOrNull()?.first ?: -1.0
                 val lastSpeak = pieces.lastOrNull()?.first ?: -1.0
-                log(("汇总 说了=%.1fs 念了%d段 开口后第一声=%.1fs 说完后最后一段=%.1fs 覆盖最终译文=%.1f%% 多念/念错=%.1f%% " +
+                log(("汇总 说了=%.1fs 念了%d段 屏幕第一次出译文=%.1fs 开口后第一声=%.1fs 说完后最后一段=%.1fs 覆盖最终译文=%.1f%% 多念/念错=%.1f%% " +
                     "屏幕出字到交去念 中位=%.1fs 最大=%.1fs 最高语速=%.2f").format(
-                    spokeFor, pieces.size, firstSpeak - 0.5, lastSpeak - spokeFor, cover * 100, extra * 100,
+                    spokeFor, pieces.size, firstScreen - 0.5, firstSpeak - 0.5, lastSpeak - spokeFor, cover * 100, extra * 100,
                     lags.getOrElse(lags.size / 2) { -1.0 }, lags.lastOrNull() ?: -1.0, pieces.maxOfOrNull { it.third } ?: 0f))
                 assertTrue("屏幕上没有译文", finalTr.length > 20)
                 assertTrue("对方说的时候一句都没念（第一声 $firstSpeak 秒，说了 $spokeFor 秒）", firstSpeak in 0.0..spokeFor)
@@ -145,6 +148,8 @@ class EarInterpDeviceTest {
             c.earRoute.forceHeadphones = null
             c.setListenMode(false)
             c.refreshEar()
+            // 留下的十几条消息会把后面测试（SmoothnessTest）新加的气泡挤到屏幕外
+            c.clear()
         }
     }
 }
