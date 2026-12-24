@@ -350,12 +350,15 @@ class SpeechRecognizer(
     /** 只在亲密模式开时才用的识别热词（目前只有越南语成人词，D-001O），按识别器存 */
     private val intimateHotwords = java.util.Collections.synchronizedMap(java.util.WeakHashMap<OfflineRecognizer, String>())
 
+    /** 每个识别器开了几个线程，解码时报给 [com.offlinetranslator.app.core.CpuShare]，翻译让出这些核 */
+    private val recThreads = java.util.Collections.synchronizedMap(java.util.WeakHashMap<OfflineRecognizer, Int>())
+
     private fun decodeOnce(rec: OfflineRecognizer, samples: FloatArray): OfflineRecognizerResult {
         val hot = if (AdultContext.forced) intimateHotwords[rec] else null
         val stream = if (hot != null) rec.createStream(hot) else rec.createStream()
         try {
             stream.acceptWaveform(samples, AudioCapture.SAMPLE_RATE)
-            rec.decode(stream)
+            com.offlinetranslator.app.core.CpuShare.recognizing(recThreads[rec] ?: 2) { rec.decode(stream) }
             return rec.getResult(stream)
         } finally {
             stream.release()
@@ -388,7 +391,7 @@ class SpeechRecognizer(
         val stream = l.createStream()
         try {
             stream.acceptWaveform(samples, AudioCapture.SAMPLE_RATE)
-            return l.compute(stream)
+            return com.offlinetranslator.app.core.CpuShare.recognizing(threadsFor(null)) { l.compute(stream) }
         } finally {
             stream.release()
         }
@@ -584,6 +587,7 @@ class SpeechRecognizer(
         if (is2b) loading2b.delete()
         com.offlinetranslator.app.diag.DiagJournal.record("loaded", mapOf("what" to "识别模型 $key", "ms" to (System.nanoTime() - t0) / 1_000_000))
         into[key] = rec
+        recThreads[rec] = nThreads
         viHot?.let { intimateHotwords[rec] = it }
         return rec
     }
