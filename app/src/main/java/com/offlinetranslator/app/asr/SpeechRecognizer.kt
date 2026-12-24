@@ -244,7 +244,10 @@ class SpeechRecognizer(
         val mode = enAsrMode()
         if (mode != ModelCatalog.EnAsrMode.AUTO) return if (ModelCatalog.useEnFast(mode, null)) pack else noisy
         // D-009E（真机诊断 4e3b1e7）：看放大前的信噪比 + 放大 ≥8 倍算吵，不再有迟滞
-        val fast = enRoute.useFast(rawSnr(), inputGain().toDouble(), AudioSnr.estimate(orig))
+        val raw = rawSnr(); val gain = inputGain().toDouble(); val snr = AudioSnr.estimate(orig)
+        val was = enRoute.lastFast
+        val fast = enRoute.useFast(raw, gain, snr)
+        if (fast != was) Log.i("EnRoute", "英语选模型 → ${if (fast) "快模型" else "抗噪模型"}：放大前信噪比=$raw 放大=$gain 整段信噪比=$snr")
         return if (fast) pack else noisy
     }
 
