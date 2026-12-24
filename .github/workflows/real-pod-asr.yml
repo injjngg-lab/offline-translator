@@ -1,0 +1,38 @@
+name: 真人播客语料转写（Whisper，结果加密）
+
+# 给 tests/real_pod/jobs/ 里的任务做 Whisper 转写：核对平台字幕，或给没有字幕的节目出参考稿。
+# 音频只在运行时从节目公开直链临时拉取，不上传；结果用 result_pub.pem 加密后作为产物（保留 3 天）。
+on:
+  push:
+    branches: [ 'claude/project-thread-7tm8fi' ]
+    paths: [ 'tests/real_pod/jobs/run.txt' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  asr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+      - name: 准备
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg > /dev/null
+          pip -q install faster-whisper
+      - name: 转写
+        run: |
+          set -e
+          read JOBS MODEL < tests/real_pod/jobs/run.txt
+          python3 tests/real_pod/asr_worker.py "tests/real_pod/jobs/$JOBS" ${{ matrix.shard }} 20 "$MODEL" "out-${{ matrix.shard }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: real-pod-asr-${{ matrix.shard }}
+          path: out-${{ matrix.shard }}.*
+          retention-days: 3

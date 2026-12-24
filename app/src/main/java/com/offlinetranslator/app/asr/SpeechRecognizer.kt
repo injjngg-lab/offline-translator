@@ -42,6 +42,8 @@ class SpeechRecognizer(
 
     /** 英语标准档识别选法（设置里的开关，ConversationController 接上；默认自动按噪声切） */
     var enAsrMode: () -> ModelCatalog.EnAsrMode = { ModelCatalog.EnAsrMode.AUTO }
+    /** 设置“吵的时候英语识别”选了“更快”：吵时用 Nano 不用大号（D-010E） */
+    var enNoisyFast: () -> Boolean = { false }
 
     /** 话筒自动放大倍数（AudioCapture.inputBoost：记着的倍数、停顿里不掉回 1；ConversationController 接上）：D-009E 放大 ≥8 倍的录音英语一律用抗噪模型 */
     var inputGain: () -> Float = { 1f }
@@ -240,7 +242,7 @@ class SpeechRecognizer(
         }
         if (lang != Lang.EN || tier() != QualityTier.STANDARD || pack.id != ModelCatalog.ASR_EN_VNX.id) return pack
         // D-004E：很吵时换 Cohere Nano（2B 在 arm64 崩，见 ModelCatalog.ASR_EN_COHERE_NANO），没下载就 Unified / SenseVoice
-        val noisy = ModelCatalog.noisyEnPack(models::isInstalled)
+        val noisy = ModelCatalog.noisyEnPack(enNoisyFast(), models::isInstalled)
         if (!models.isInstalled(noisy)) return pack
         val mode = enAsrMode()
         if (mode != ModelCatalog.EnAsrMode.AUTO) return if (ModelCatalog.useEnFast(mode, null)) pack else noisy
@@ -345,8 +347,12 @@ class SpeechRecognizer(
         return decodeOnce(rec, samples)
     }
 
+    /** 只在亲密模式开时才用的识别热词（目前只有越南语成人词，D-001O），按识别器存 */
+    private val intimateHotwords = java.util.Collections.synchronizedMap(java.util.WeakHashMap<OfflineRecognizer, String>())
+
     private fun decodeOnce(rec: OfflineRecognizer, samples: FloatArray): OfflineRecognizerResult {
-        val stream = rec.createStream()
+        val hot = if (AdultContext.forced) intimateHotwords[rec] else null
+        val stream = if (hot != null) rec.createStream(hot) else rec.createStream()
         try {
             stream.acceptWaveform(samples, AudioCapture.SAMPLE_RATE)
             rec.decode(stream)
@@ -421,7 +427,7 @@ class SpeechRecognizer(
         val p = effectivePackFor(lang)
         if (lang == Lang.ZH && tier() == QualityTier.HIGH && p.id == ModelCatalog.ASR_KO_QWEN3.id) out += ModelCatalog.ASR_SENSEVOICE
         // D-004E：英语标准档吵时换 Cohere Nano（没下载就 Unified / SenseVoice），也提前加载
-        if (lang == Lang.EN && tier() == QualityTier.STANDARD && p.id == ModelCatalog.ASR_EN_VNX.id) out += ModelCatalog.noisyEnPack(models::isInstalled)
+        if (lang == Lang.EN && tier() == QualityTier.STANDARD && p.id == ModelCatalog.ASR_EN_VNX.id) out += ModelCatalog.noisyEnPack(enNoisyFast(), models::isInstalled)
         ModelCatalog.noisyAsrPackFor(lang, tier(), p)?.let { out += it }   // D-014L 韩/越吵时用的 Cohere
         return out.filter { models.isInstalled(it) }
     }
@@ -449,7 +455,8 @@ class SpeechRecognizer(
      */
     private fun fixZh(text: String, lang: Lang, pack: ModelPack): String =
         // D-001W：各语言最后再纠一遍新词（写好的错写；中文按读音连声调都一样的，团拨→团播）
-        com.offlinetranslator.app.mt.NewWords.fixAsrText(fixBase(text, lang, pack), lang)
+        // R87（用户 12-24）：中文里的数字最后统一显示成阿拉伯数字（三百块 → 300块），各模型、两档都做
+        ZhNumbers.out(lang, com.offlinetranslator.app.mt.NewWords.fixAsrText(fixBase(text, lang, pack), lang))
 
     private fun fixBase(text: String, lang: Lang, pack: ModelPack): String {
         // 英语：口语钟点（640 → 6:40）、被拆开的常见专名（Chicago or Hare → Chicago O'Hare）
@@ -460,7 +467,10 @@ class SpeechRecognizer(
         return runCatching {
             // 对话不在成人语境、这句自己也没有明确成人说法：按 cold 规则纠错，免得把普通话改成成人词（取票→去嫖）
             val cold = !AdultContext.peek(text, Lang.ZH)
-            val fixed = ChineseHomophoneFixer.correctCommon(fixer.correct(text, cold).first)
+            // D-001O（12-24 热词误听复查）：只因亲密模式/成人语境才放宽、这句本身没有明确成人说法时，两字整换要声调一样
+            // （识别乱写的 事有→湿疣、禁令→淋病 不改；这句本身露骨时照旧）
+            val lit = !cold && (com.offlinetranslator.app.mt.TermGlossary.current?.isAdult(text, Lang.ZH) ?: false)
+            val fixed = ChineseHomophoneFixer.correctCommon(fixer.correct(text, cold, tone = !cold && !lit).first)
             if (AdultContext.peek(fixed, Lang.ZH)) fixer.correctAdult(fixed) else fixed
         }.getOrDefault(text)
     }
@@ -548,18 +558,22 @@ class SpeechRecognizer(
             config.decodingMethod = "modified_beam_search"
             config.maxActivePaths = ModelCatalog.EN_VNX_BEAM
         }
+        var viHot: String? = null
         if (pack.id == ModelCatalog.ASR_VI.id) {
-            // 越南语成人词热词（1327 条，大写，因为模型输出大写）。实测敏感词听对率 90/84/74% → 97/92/87%，
-            // 普通句子错误率 9.0% → 9.6%，每句 0.10 → 0.13 秒。热词文件缺失时退回普通解码
+            // 越南语成人词热词（1327 条，大写，因为模型输出大写）。实测敏感词听对率 90/84/74% → 97/92/87%，每句 0.10 → 0.13 秒。
+            // D-001O（12-24 热词误听复查）：只在亲密模式开时按每段话传给解码（createStream(hotwords)，与热词文件结果逐句一致）。
+            // 真人普通录音 2000 句开热词反而略差（干净 9.18→9.23%、加噪 10.79→10.90%），还会凭空冒出成人词
+            // （tràng pháo tay 掌声→phá thai 堕胎、hệ thần kinh 神经系统→hành kinh 月经）；亲密台词 2.58→2.20%。
+            // 束搜索和 bpe 词表照旧（两种模式同一个识别器，不重新加载）。文件缺失时退回普通解码
             runCatching {
                 val hot = models.assetFile("asr/hotwords-vi.txt")
                 val vocab = models.assetFile("asr/zipformer-vi-30M.bpe.vocab")
                 config.decodingMethod = "modified_beam_search"
                 config.maxActivePaths = 4
-                config.hotwordsFile = hot.path
                 config.hotwordsScore = 2.0f
                 modelConfig.modelingUnit = "bpe"
                 modelConfig.bpeVocab = vocab.path
+                viHot = hotwordsArg(hot.readLines())
             }.onFailure { android.util.Log.w("SpeechRecognizer", "越南语热词加载失败，使用普通解码", it) }
         }
         com.offlinetranslator.app.diag.LastUsed.step("加载识别模型 $key", sync = true)
@@ -570,10 +584,15 @@ class SpeechRecognizer(
         if (is2b) loading2b.delete()
         com.offlinetranslator.app.diag.DiagJournal.record("loaded", mapOf("what" to "识别模型 $key", "ms" to (System.nanoTime() - t0) / 1_000_000))
         into[key] = rec
+        viHot?.let { intimateHotwords[rec] = it }
         return rec
     }
 
     companion object {
+        /** 热词文件的行 → createStream(hotwords) 的参数（sherpa 用 / 分隔多条；空行、注释去掉） */
+        fun hotwordsArg(lines: List<String>): String =
+            lines.map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }.joinToString("/")
+
         /** 草稿识别用单独一份识别器（见 [recognizeDraft]）；D-025L 起默认开，时间线测试关掉它做对照 */
         @Volatile var separateDraft = true
         /** 识别允许的最多线程数：翻译默认 4 线程，手机 8 核，识别和上一句的翻译同时跑也不抢核（原来一律 2） */

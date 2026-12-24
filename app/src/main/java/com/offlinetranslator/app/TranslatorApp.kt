@@ -53,6 +53,7 @@ class TranslatorApp : Application() {
             com.offlinetranslator.app.mt.IntimacyScorer.load(this)
             // 中文同音纠错依赖术语表里的中文说法
             com.offlinetranslator.app.asr.ChineseHomophoneFixer.load(this)
+            com.offlinetranslator.app.asr.ZhNumbers.load(this)   // 中文数字统一成阿拉伯数字时的保留词（R87）
             // 新词表（团播、yyds…，D-001W）：自带的和有网时下载来的，用新的；然后有网就查一下有没有更新的
             com.offlinetranslator.app.mt.NewWords.load(this)
             runCatching { com.offlinetranslator.app.mt.EnSound.load(this) }   // 英语专名读音纠错、生词保留用的词频表（D-004W，约 2MB）；出错不连累后面
@@ -60,6 +61,8 @@ class TranslatorApp : Application() {
             com.offlinetranslator.app.mt.NewWordsUpdater.checkInBackground(this)
             // 专名词表（D-006E：英↔中快模型前先换地名人名品牌的标准译法）
             com.offlinetranslator.app.mt.ProperNames.load(this)
+            // 越泰老日韩↔中专名词表（D-007N：快模型前先换地名人名的标准译法；约 2.4 万条，后台加载）
+            com.offlinetranslator.app.mt.ProperNamesAsia.load(this)
         }, "load-glossary").start()
         // 看上下文的打分小模型（约 130 MB，下载了才加载；单独一个线程，不拖慢术语表等）。
         // D-022：亲密模式两档都不用它，默认不加载（省内存和启动时间）；只有自动档开着时才在启动时加载。手动下载完仍由 DownloadCenter 触发加载。
