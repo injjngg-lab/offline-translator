@@ -158,6 +158,22 @@ class TurnWindowTest {
         assertFalse(e.admit(sec(5f)))
     }
 
+    /** D-008E：硬切段最后那片半句会留给下一段时，不用先单独翻好它（wouldHoldTail 和 commit 的判断一致） */
+    @Test
+    fun wouldHoldTailMatchesCommit() {
+        val t = TurnWindow(Lang.EN, Lang.ZH)
+        t.admit(sec(9f), cut = true)
+        assertTrue(t.wouldHoldTail(listOf("We went there.", "and then we")))
+        assertTrue(t.wouldHoldTail(listOf("We went there.")))                  // 段尾句号不算数（硬切段识别常补假句号）
+        assertFalse(t.wouldHoldTail(listOf("We went there. And then we")))     // 片里还有句号：不是单独的半句
+        val p = TurnWindow(Lang.EN, Lang.ZH)
+        p.admit(sec(9f))                                                         // 停顿切的
+        assertFalse(p.wouldHoldTail(listOf("and then we")))
+        val z = TurnWindow(Lang.ZH, Lang.EN)
+        z.admit(sec(9f), cut = true)
+        assertFalse(z.wouldHoldTail(listOf("然后我们")))                          // 按字写的语言不留
+    }
+
     /** D-007E 拼接再截：硬切的一段定稿后，下一段第一段要带上它的原文；停顿切的不带 */
     @Test
     fun seamAfterForcedCut() {
