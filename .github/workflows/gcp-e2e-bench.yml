@@ -7,7 +7,7 @@ on:
     inputs:
       ref: { description: '要测的分支/提交', default: '' }
   push:
-    branches: [ '**' ]
+    branches: [ '**', '!claude/project-thread-v3ymza', '!main' ]   # 合并进主开发分支时不自动开机器，只在各线自己的分支触发
     paths: [ 'tests/gcp/run-e2e.txt' ]
 permissions: { contents: write, id-token: write }
 jobs:
