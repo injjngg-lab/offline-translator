@@ -159,7 +159,8 @@ class ModelCatalogTest {
         assertEquals(listOf("asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya", "asr-hi-indicconf", "asr-omni-300m", "asr-th", "asr-lo-omni300", "asr-lo-fastconf", "asr-lid-whisper-base").toSet(),
             std.filter { it.startsWith("asr-") }.toSet())
         val high = ModelCatalog.allPacks("u", QualityTier.HIGH).map { it.id }
-        assertEquals(listOf("asr-sensevoice", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya",
+        // asr-en-voxnexus：高质量档英语只拿它出草稿（R96），列出来才能下、能删
+        assertEquals(listOf("asr-sensevoice", "asr-en-voxnexus", "asr-cohere2-nano", "asr-ar-cohere2", "asr-ja-haas15", "asr-vi-30m", "asr-th-chaophraya",
             "asr-hi-indicconf", "asr-omni-1b", "asr-th", "asr-lo-omni300", "asr-lo-fastconf", "asr-lid-whisper-base", "asr-ko-qwen3").toSet(),
             high.filter { it.startsWith("asr-") }.toSet())
         // 实测不如 SenseVoice 的模型已彻底下线，且在启动清理名单里
