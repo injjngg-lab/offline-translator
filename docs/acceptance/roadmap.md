@@ -1837,7 +1837,7 @@ D-005 做完后的缺口分三块，排序按它们来：
 - **泰语**：Chao Phraya large（0.6B）各栏好 2～9 点，但慢约 4 倍、约 900 MB，只列为高质量档候选。
 - **没测**：BuzzASR（Whisper large 级，手机上太慢）、Audio8 0.1B（不能指定语种）、paxa 泰语 50M（要申请权限）。
 - **测试集问题**：yodas3_lo 90 句里 81 句文字和录音对不上，thai_elderly 所有模型都错九成以上，这两份的数字不能拿来比模型；用例保留，待重新对齐文字。
-- **下一轮先后**：① 泰语 large 只在高质量档用：整链路 + 手机内存；② 越南语、日语口音差的几栏看能不能训练补（六语线周六有泰/越训练）；③ yodas3_lo、thai_elderly 重新对齐文字；④ 提速：TinyASR 自带流式识别，可试给韩语、老挝语草稿用（现在每半秒整段重识别）。
+- **下一轮先后**：① 泰语 large 只在高质量档用：整链路 + 手机内存；② 越南语、日语口音差的几栏看能不能训练补（六语线周六有泰/越训练）；③ yodas3_lo、thai_elderly 重新对齐文字；④ 提速：TinyASR 自带流式识别，可试给韩语、老挝语草稿用（现在每半秒整段重识别）；⑤ TinyASR 支持给一段文字当提示（人名、专名），可试接“我的词表”和专名词表。
 
 ### D-001I 资料与取舍（界面语言线，12-22，R57）
 - 安卓官方做法：安卓 13 起“按应用设语言”（LocaleManager.setApplicationLocales + res/xml/locales_config.xml），系统设置 → 应用 → 语言里也能选（developer.android.com/guide/topics/resources/app-languages）。取：应用名、快捷方式、小组件用 strings.xml + values-<代码>，并和系统应用语言双向同步。
