@@ -1789,7 +1789,7 @@ private fun Bubble(
     // 观看者看到“用自己语言写的那一版”：自己说的看原文，对方说的看大字译文
     val mine = m.side == viewer
     val view = bubbleViewState.intValue
-    val srcMain = when (view) { 1, 4 -> true; 2, 3 -> false; else -> mine }
+    val srcMain = com.offlinetranslator.app.core.ControlRules.sourceMain(view, mine, partnerPane = viewer == Side.PARTNER)
     val showSrc = view != 3
     val showTr = view != 4
     val status = m.status.name

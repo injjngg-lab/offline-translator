@@ -31,6 +31,18 @@ object ControlRules {
         else -> QuickStart.MY_SIDE
     }
 
+    /**
+     * 气泡里大字用原文还是译文。[view] = 设置“对话里显示什么”（1 突出原文、2 突出译文、3 只译文、4 只原文、其他 自动）。
+     * 面对面时对方那半屏（[partnerPane]）：同一句话，我看是译文的，对他就是原文（用户 12-25“对双方来说译文和原文是相反的吧”），
+     * 所以两种都显示时一律突出他看得懂的语言：他自己说的（[mine]）突出原文，我说的突出译文。
+     */
+    fun sourceMain(view: Int, mine: Boolean, partnerPane: Boolean): Boolean = when (view) {
+        3 -> false
+        4 -> true
+        1, 2 -> if (partnerPane) mine else view == 1
+        else -> mine
+    }
+
     /** 设置页离开时只写真正改过的项：没改的不写，默认值不会被固化成“用户选的”，以后换默认值老用户也跟得上 */
     class Saver {
         var changed = false

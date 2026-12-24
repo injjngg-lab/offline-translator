@@ -53,6 +53,25 @@ class ControlRulesTest {
         assertEquals(QuickStart.MY_SIDE, ControlRules.quickStart(listenMode = false, canAutoDetect = false))
     }
 
+    @Test fun 面对面时对方半屏的大字是他看得懂的语言() {
+        for (view in listOf(1, 2)) {
+            assertTrue("他自己说的看原文", ControlRules.sourceMain(view, mine = true, partnerPane = true))
+            assertFalse("我说的看译文", ControlRules.sourceMain(view, mine = false, partnerPane = true))
+        }
+    }
+
+    @Test fun 我这边的大字照设置来() {
+        for (mine in listOf(true, false)) {
+            assertFalse("默认突出译文", ControlRules.sourceMain(2, mine, partnerPane = false))
+            assertTrue("突出原文", ControlRules.sourceMain(1, mine, partnerPane = false))
+            assertEquals("自动", mine, ControlRules.sourceMain(0, mine, partnerPane = false))
+            for (pane in listOf(true, false)) {
+                assertFalse("只译文", ControlRules.sourceMain(3, mine, pane))
+                assertTrue("只原文", ControlRules.sourceMain(4, mine, pane))
+            }
+        }
+    }
+
     @Test fun 设置没改就不写盘() {
         val w = ControlRules.Saver()
         w.put(4, 4) { error("没改也写了") }
