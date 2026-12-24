@@ -85,10 +85,10 @@ class EarInterpTest {
     fun paceCurve() {
         assertEquals(1.0f, EarPace.factor(0.0), 1e-6f)
         assertEquals(1.0f, EarPace.factor(2.0), 1e-6f)
-        assertEquals(1.2f, EarPace.factor(5.0), 1e-4f)
-        assertEquals(1.4f, EarPace.factor(8.0), 1e-4f)
-        assertEquals(1.6f, EarPace.factor(15.0), 1e-4f)
-        assertEquals(1.6f, EarPace.factor(60.0), 1e-4f)
+        assertEquals(1.25f, EarPace.factor(5.0), 1e-4f)
+        assertEquals(1.5f, EarPace.factor(8.0), 1e-4f)
+        assertEquals(2.0f, EarPace.factor(15.0), 1e-4f)
+        assertEquals(2.0f, EarPace.factor(60.0), 1e-4f)
         // 用户把语速调到 1.5 也不超过 2.0
         assertEquals(2.0f, EarPace.rate(30.0, 1.5f), 1e-4f)
         // 不会比用户设的慢

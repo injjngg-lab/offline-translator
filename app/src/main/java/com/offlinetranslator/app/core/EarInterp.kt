@@ -9,8 +9,8 @@ package com.offlinetranslator.app.core
  *   的部分，切到最近的句读处就念出来（[EarFollow]）；这条消息定下来（说完了 / 后面另起了气泡）时把剩下的全部念完。
  * - **不跳过**：每条消息按顺序念，前一条没念完不念后一条；屏幕上的译文后来被重识别改了字，按改后的文字找到“念到哪了”接着念，
  *   最多重复或漏掉切口附近几个字，不会整句丢（[EarFollow.rewrites] 记次数）。
- * - **落后追赶只靠加快语速**（[EarPace]），不删减内容。研究（Zheng 2020 arXiv 2010.10048）测过整句加速到 2 倍时自然度
- *   4.0→2.1 分，所以上限定 1.6 倍；排队不到 2 秒不加速。
+ * - **落后追赶只靠加快语速**（[EarPace]），不删减内容。最快 2 倍（用户 12-24：“最快加到2倍”）；研究（Zheng 2020
+ *   arXiv 2010.10048）测过整句 2 倍时自然度 4.0→2.1 分，所以只在落后很多时才到 2 倍，排队不到 2 秒不加速。
  */
 class EarFollow(private val tight: Boolean) {
     /** 一条消息此刻的样子：[text] 正式译文（不含草稿），[faint] 末尾还会变的字数，[final] 这条已经定下来（说完了） */
@@ -129,16 +129,17 @@ class EarFollow(private val tight: Boolean) {
 
 /**
  * 落后时自动加快（只加速，不删内容）。[backlogSeconds] = 还没念完的（含这一段）按正常语速要念多少秒。
- * ≤2 秒不加速；2–8 秒线性升到 1.4 倍；8–15 秒升到 1.6 倍；再多也不超过 1.6 倍（太快听不清）。用户设置的语速当底数，总共不超过 [MAX_RATE]。
+ * ≤2 秒不加速；2–8 秒线性升到 1.5 倍；8–15 秒升到 2 倍；再多也不超过 2 倍（用户 12-24“最快加到2倍”）。
+ * 用户设置的语速当底数，乘上去总共也不超过 [MAX_RATE]（用户设的语速本身比 2 倍还快时照用户的）。
  */
 object EarPace {
-    const val MAX_FACTOR = 1.6f
+    const val MAX_FACTOR = 2.0f
     const val MAX_RATE = 2.0f
 
     fun factor(backlogSeconds: Double): Float = when {
         backlogSeconds <= 2.0 -> 1.0f
-        backlogSeconds <= 8.0 -> (1.0 + 0.4 * (backlogSeconds - 2.0) / 6.0).toFloat()
-        backlogSeconds <= 15.0 -> (1.4 + 0.2 * (backlogSeconds - 8.0) / 7.0).toFloat()
+        backlogSeconds <= 8.0 -> (1.0 + 0.5 * (backlogSeconds - 2.0) / 6.0).toFloat()
+        backlogSeconds <= 15.0 -> (1.5 + 0.5 * (backlogSeconds - 8.0) / 7.0).toFloat()
         else -> MAX_FACTOR
     }
 
