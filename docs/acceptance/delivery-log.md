@@ -29,7 +29,7 @@
 - 通过条件：ModelCatalogTest.earInterpretationModelsDownloadByDefault、autoDownloadRespectsUserChoice；模型页、旁听页逐页截图检查照常过。
 - 证据：本地单独编译模型清单，两条新测试过；界面文字检查过（没有新增文字）。App 编译、单元测试、模拟器待云端。
 - 待真机确认：更新后连 Wi‑Fi 打开 App，进耳机同传不再出现“要先下载声纹模型”。
-- 卡点与续做位置：等合批 PR 157 合并后再提 PR，先快测。
+- 卡点与续做位置：合批 PR 157 已合并，本条从合并后的主开发分支提 PR，先快测。选型核对线的 draftExtrasFor（英语草稿小模型）合进来后，谁后合谁并进 defaultExtrasFor。
 - 用户验收：待反馈
 
 ## 合批 2026-12-25 · 八个改动合成一包，完整测试只跑一轮（全面审查 App 剩余 bug 和安卓问题 / claude/project-thread-k66ps8，PR 157）
