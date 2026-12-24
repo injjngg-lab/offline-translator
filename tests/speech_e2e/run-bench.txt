@@ -122,10 +122,34 @@
 # （d016l-lo-fc 已触发）
 # d009e-raw（12-23，英语线）：第四步定门槛——每段记放大前人声频段信噪比（AudioCapture.segmentSnrRaw）和放大倍数（含 PR 133 新上限 32 倍），
 # 两个模型都识别，离线扫“放大前信噪比 ≥ 门槛且放大 < 倍数用快模型”（quiet_sweep.py --raw-th --gain）。不算 COMET，只看识别
-langs=en
-label=d009e-raw
-shards=12
-limit_real=600
-comet=false
-conds=clean,phone,noisy,scene_near,scene_far
-quiet_sweep=1
+# langs=en
+# label=d009e-raw
+# shards=12
+# limit_real=600
+# comet=false
+# conds=clean,phone,noisy,scene_near,scene_far
+# quiet_sweep=1
+# （上面 d009e-raw 是英语线的，已在它的分支触发；六语线分支上注释掉）
+# d017l-zh-q3（12-24）：普通话高质量档一直用 Qwen3（安静也不切 SenseVoice，门槛写 999）当对照；下一组 d017l-zh-q3num 同配置只加 zh_num=1
+# （Qwen3 的汉字数字改成阿拉伯数字，tests/bench/zh_numbers.py），看合成台词关键信息和 COMET 能不能追回 D-014L 掉的那 4 点
+# langs=zh
+# label=d017l-zh-q3
+# shards=6
+# limit_real=300
+# comet=true
+# conds=clean,phone
+# mt_groups=clean,phone
+# mt_tiers=standard,high
+# quiet=zh:high=sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17@999
+# （d017l-zh-q3 已触发）
+# d017l-zh-q3num：同上，只多 zh_num=1
+langs=zh
+label=d017l-zh-q3num
+shards=6
+limit_real=300
+comet=true
+conds=clean,phone
+mt_groups=clean,phone
+mt_tiers=standard,high
+quiet=zh:high=sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17@999
+zh_num=1

@@ -395,7 +395,8 @@ class OfflineTranslator(
     /**
      * VoxNexus 小模型的句柄：已下载、CPU 支持就加载（同一个文件只试一次）；拿不到为 0。
      * [adult] 为真用成人口语微调版，否则用原版（[ModelCatalog.vnxPackFor]：微调版普通句会冒性话）；
-     * 原版还没下载（旧版升级上来、模型页还没补下）时普通句暂用微调版，译文外溢自检照常把关。
+     * 原版还没下载（旧版升级上来、模型页还没补下）时普通句不用微调版，返回 0 退回混元（审查 C1：R52★ 写死普通句不交微调版；
+     * 拍照等非流式翻译没有译文外溢自检，之前这里会漏）。
      */
     @Synchronized
     private fun vnxModel(adult: Boolean): Long {
@@ -411,6 +412,7 @@ class OfflineTranslator(
                 if (h != 0L) vnxBaseHandle = h
                 return vnxBaseHandle
             }
+            return 0L
         }
         val f = ggufOf(ModelCatalog.MT_VNX) ?: return 0L
         if (vnxHandle != 0L && vnxPath == f.path) return vnxHandle
@@ -634,7 +636,7 @@ class OfflineTranslator(
             val shared = if (adult && ex == null) sharedTerms(pieces, from, to) else null
             for ((index, piece) in pieces.withIndex()) {
                 val head = if (done.isEmpty()) "" else done.toString() + sep
-                val maxTokens = (piece.length * 3).coerceIn(64, 400)
+                val maxTokens = GenBudget.maxTokens(piece, from, to)
                 val fastOut = if (ex != null) null else vnxTranslate(piece, from, to, adult) {
                     val cur = it.trim()
                     if (cur.isNotEmpty()) onPartial(head + if (tidyOut) SpeechSegmenter.capitalize(cur, to.code) else cur)
@@ -653,6 +655,17 @@ class OfflineTranslator(
                     }.trim()
                 }
                 ensureActive()
+                // 审查 U10（R60“所有翻译都做译文外溢自检”）：拍照、文档这条非流式的路原来没有——不在成人语境时译文冒出原文没有的
+                // 粗话/性词，换另一个模型再翻一遍，挑外溢少的（和流式那条路同一规则）
+                if (!adult && OutputSpill.spilled(raw, piece, from.code, to.code, TermGlossary.current?.isAdult(piece, from) == true)) {
+                    spillRetries++
+                    val alt = (if (fastOut == null && ex == null) vnxTranslate(piece, from, to, adult) { true } else null) ?: run {
+                        val h2 = if (fastOut != null) pick(piece, from, to, adult, menu = extra?.menu == true, photo = photo) else mainFor(piece, from, adult)
+                        if (h2 == 0L) "" else LlamaBridge.nativeGenerate(h2, promptFor(h2, piece, from, to, adult, history, extra = ex), maxTokens, null).trim()
+                    }
+                    ensureActive()
+                    if (alt.isNotEmpty() && !unusable(alt, piece)) raw = OutputSpill.better(raw, alt, to.code)
+                }
                 val out = if (tidyOut) SpeechSegmenter.polish(raw, piece, from.code, to.code, sole = pieces.size == 1, more = index < pieces.size - 1) else raw
                 if (out.isNotEmpty()) {
                     if (done.isNotEmpty()) done.append(sep)
@@ -788,7 +801,7 @@ class OfflineTranslator(
             val onPartial: (String) -> Unit = { cur -> if (gate == null) onPartial0(cur) else gate.emit(cur, onPartial0) }
             for ((index, piece) in pieces.withIndex()) {
                 val head = if (done.isEmpty()) "" else done.toString() + sep
-                val maxTokens = (piece.length * 3).coerceIn(64, 400)
+                val maxTokens = GenBudget.maxTokens(piece, from, to)
                 fun stream(h: Long): String {
                     val decoder = Utf8StreamDecoder()
                     return LlamaBridge.nativeGenerateStream(h, promptFor(h, piece, from, to, adult, history, lead, shared = shared.takeIf { index > 0 }), maxTokens) { bytes ->
@@ -1341,7 +1354,9 @@ class OnlineTranslator(private val settings: Settings) : Translator {
                 append("and do not add swear words, pet names, moans or anything else that is not in the original.")
             }
             if (terms.isNotEmpty()) {
-                append("\n\nUse these translations for the following terms (adult/colloquial vocabulary; translate faithfully, do not soften):\n")
+                // 审查 U10：普通句的术语（机场词、新词）不标成成人词汇
+                append(if (adult) "\n\nUse these translations for the following terms (adult/colloquial vocabulary; translate faithfully, do not soften):\n"
+                    else "\n\nUse these translations for the following terms:\n")
                 terms.forEach { (s, t) -> append("- ").append(s).append(" => ").append(t).append('\n') }
             }
             if (history.isNotEmpty()) {

@@ -1,0 +1,54 @@
+"""D-001K：生成 everyday.json 的 intimate_gate（亲密模式里“本句另有成人说法才给成人译法”的日常常用撞车词）。
+
+做法：weak 表里的说法（日常高频撞车词和称呼），在 Tatoeba 日常句里假设亲密模式开着时被当成撞车词给了成人译法、
+随机 15 万句里出现 ≥3 次的，列进 intimate_gate。イく、cock 这种日常句几乎不说的不列，照旧给成人译法。
+用户 12-23 选“日英中三种一起改”；“手机翻译软件优先于日常的对话”。
+
+用法：python3 gen_intimate_gate.py <Tatoeba per_language 目录（jpn_sentences.tsv.bz2 等）> [语言 ...]   # 默认 ja en zh
+写回 everyday.json 的 intimate_gate[语言]，然后照常跑 build.py。
+"""
+import bz2
+import json
+import random
+import sys
+from collections import Counter
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+import adult_lexicon as L  # noqa: E402
+
+CODE = {"ja": "jpn", "en": "eng", "zh": "cmn", "ko": "kor", "vi": "vie", "th": "tha", "lo": "lao"}
+N, MIN_HITS, SEED = 150000, 3, 11
+
+
+def main():
+    tdir = Path(sys.argv[1])
+    langs = sys.argv[2:] or ["ja", "en", "zh"]
+    L._GATE = {}   # 按没有这条规则时的样子数
+    ev_path = HERE / "everyday.json"
+    ev = json.loads(ev_path.read_text(encoding="utf-8"))
+    gate = ev.setdefault("intimate_gate", {})
+    for s in langs:
+        t = "en" if s == "zh" else "zh"
+        fn = tdir / f"{CODE[s]}_sentences.tsv.bz2"
+        lines = [x.split("\t")[2].strip() for x in bz2.open(fn, "rt", encoding="utf-8")]
+        random.seed(SEED)
+        random.shuffle(lines)
+        lines = lines[:N]
+        weak = L._WEAK.get(s, set())
+        c = Counter()
+        for x in lines:
+            off = set(map(tuple, L.glossary(x, s, t)))
+            for p in L.glossary(x, s, t, adult=True):
+                k = L._norm_form(p[0], s)
+                if tuple(p) not in off and k in weak:
+                    c[k] += 1
+        gate[s] = sorted(k for k, v in c.items() if v >= MIN_HITS)
+        print(s, f"{len(lines)} 句", f"weak 命中 {len(c)} 个说法，列入 {len(gate[s])} 个", flush=True)
+    ev["intimate_gate"] = dict(sorted(gate.items()))
+    ev_path.write_text(json.dumps(ev, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

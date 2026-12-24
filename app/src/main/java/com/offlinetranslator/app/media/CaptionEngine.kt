@@ -90,10 +90,15 @@ class CaptionEngine(
         /** 正在说的是第几段话（定稿后这段变成 [Line.seg] 相同的一行） */
         val seg: Int = 0,
         val status: String = "",
+        /** 要用户知道的提示（如“这个软件不让录声音”），显示在字幕最下面一行；空 = 没有 */
+        val notice: String = "",
     )
 
     private val _view = MutableStateFlow(View(status = tr("正在听…")))
     val view: StateFlow<View> = _view
+
+    /** 显示/清掉字幕最下面的提示行（CaptureService 判到禁录时调用） */
+    fun setNotice(text: String) { _view.value = _view.value.copy(notice = text) }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private fun makeVad(model: String, threshold: Float) = Vad(
@@ -132,7 +137,10 @@ class CaptionEngine(
     private val busy = AtomicBoolean(false)
     /** 先翻灰字的那次翻译在跑（同一时间只跑一个；有定稿等着翻就不先翻） */
     private val speculating = AtomicBoolean(false)
-    @Volatile private var pendingFinals = 0
+    // 多个协程加减：用原子计数（审查 D1：丢一次更新后草稿和润色长期失效）
+    private val pendingFinalsN = java.util.concurrent.atomic.AtomicInteger(0)
+    private val pendingFinals get() = pendingFinalsN.get()
+    private fun finalDone() { pendingFinalsN.updateAndGet { maxOf(0, it - 1) } }
     private val finalTranslating = java.util.concurrent.atomic.AtomicInteger(0)
     /** 定稿译文一次只翻一句（排队时只翻最新的） */
     private val trLock = kotlinx.coroutines.sync.Mutex()
@@ -161,7 +169,7 @@ class CaptionEngine(
                 // 识别跟不上、后面已经又排了两段以上（手机慢，或拖了进度条后一下子换了内容）：
                 // 放下最旧的这段，先做新的——实时字幕宁可少一句，也不能越落越远
                 if (seg.isNotEmpty() && pendingFinals > MAX_WAITING_FINALS) {
-                    pendingFinals = maxOf(0, pendingFinals - 1)
+                    finalDone()
                     droppedFinals++
                     synchronized(draftLock) { draft = null }
                     synchronized(agreeLock) { agree.reset() }
@@ -172,7 +180,7 @@ class CaptionEngine(
                 runCatching { finalize(seg, times) }.onFailure {
                     if (it is kotlinx.coroutines.CancellationException) throw it
                     Log.w(TAG, "字幕这一段处理出错，跳过", it)
-                    if (pendingFinals >= before) pendingFinals = maxOf(0, pendingFinals - 1)
+                    if (pendingFinals >= before) finalDone()
                     segErrors++
                 }
             }
@@ -272,7 +280,7 @@ class CaptionEngine(
     private fun submitFinal(seg: FloatArray) {
         val now = System.currentTimeMillis()
         segTimes.add(longArrayOf(if (seg.isEmpty() || segOpenAt == 0L) now else segOpenAt, now))
-        pendingFinals++
+        pendingFinalsN.incrementAndGet()
         finals.trySend(seg)
     }
 
@@ -378,7 +386,7 @@ class CaptionEngine(
             draft = null
             if (d == null || had || raw.isEmpty() || d.from != spoken || d.to != target) null else d.finish(raw)
         }
-        pendingFinals = maxOf(0, pendingFinals - 1)
+        finalDone()
         lastSpeculated = ""
         if (closed) return
         val text = withHeld(raw)

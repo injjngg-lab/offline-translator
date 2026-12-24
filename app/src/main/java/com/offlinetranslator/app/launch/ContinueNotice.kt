@@ -28,7 +28,7 @@ object ContinueNotice {
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
-        if (nm.getNotificationChannel(CHANNEL) == null) {
+        run {   // 每次都建：已存在时系统只更新名字和说明，换界面语言后跟着变（R57）
             nm.createNotificationChannel(
                 NotificationChannel(CHANNEL, tr("继续对话"), NotificationManager.IMPORTANCE_LOW).apply {
                     description = tr("对话中切到别的应用时，提供回到对话的入口")

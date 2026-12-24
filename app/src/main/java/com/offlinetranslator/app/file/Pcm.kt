@@ -62,7 +62,8 @@ class Resampler(private val target: Int) {
 
     private fun append(x: FloatArray) { ensure(size + x.size); System.arraycopy(x, 0, data, size, x.size); size += x.size }
     private fun appendOne(v: Float) { ensure(size + 1); data[size++] = v }
-    private fun ensure(n: Int) { if (n > data.size) data = data.copyOf(maxOf(n, data.size * 2)) }
+    // 审查 A5：长录音（几十分钟）时不再每次翻倍——超过约 4 分钟（64 MB）后每次只多要四分之一，峰值内存少一大截
+    private fun ensure(n: Int) { if (n > data.size) data = data.copyOf(maxOf(n, if (data.size < (1 shl 24)) data.size * 2 else data.size + data.size / 4)) }
 
-    fun take(max: Int): FloatArray = data.copyOf(minOf(size, max))
+    fun take(max: Int): FloatArray = if (minOf(size, max) == data.size) data else data.copyOf(minOf(size, max))
 }

@@ -204,12 +204,13 @@ class ModelManager(private val context: Context, private val settings: Settings)
     /** 从手机本地导入离线翻译模型（GGUF） */
     suspend fun importMtModel(uri: Uri, mtPack: ModelPack, progress: (Float) -> Unit) = withContext(Dispatchers.IO) {
         val dir = dirOf(mtPack).apply { mkdirs() }
-        File(dir, ".done").delete()
         // 按档位存成不同文件名（标准档 hy-mt3-1.8b.gguf，高质量档 hy-mt3-7b.gguf），切换档位不用删另一个
         val target = File(dir, mtPack.files.firstOrNull()?.fileName ?: "translator.gguf")
+        // 审查 U5：先写临时文件、写完再改名——导入中途离开或失败时，原来能用的模型还在（原来是原地覆盖正在用的文件）
+        val tmp = File(dir, target.name + ".import")
         val total = context.contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize } ?: -1L
-        context.contentResolver.openInputStream(uri)!!.use { input ->
-            FileOutputStream(target).use { out ->
+        try { context.contentResolver.openInputStream(uri)!!.use { input ->
+            FileOutputStream(tmp).use { out ->
                 val buf = ByteArray(1 shl 20)
                 var done = 0L
                 while (true) {
@@ -221,7 +222,9 @@ class ModelManager(private val context: Context, private val settings: Settings)
                     if (total > 0) progress(done.toFloat() / total)
                 }
             }
-        }
+        } } catch (e: Throwable) { tmp.delete(); throw e }
+        File(dir, ".done").delete()
+        if (!tmp.renameTo(target)) { target.delete(); if (!tmp.renameTo(target)) { tmp.delete(); throw IOException(tr("无法保存 {0}", target.name)) } }
         removeOtherGguf(dir, target.name)
         File(dir, ".done").writeText(System.currentTimeMillis().toString())
         progress(1f)
@@ -244,11 +247,27 @@ class ModelManager(private val context: Context, private val settings: Settings)
                 throw HttpStatusException(416)
             }
             if (!resp.isSuccessful) throw HttpStatusException(resp.code)
-            val append = resp.code == 206
+            // 审查 U5：加速代理/登录页返回的网页不能当模型存下来
+            if (resp.header("Content-Type").orEmpty().startsWith("text/html", ignoreCase = true)) throw HttpStatusException(502)
+            var append = resp.code == 206
+            // 审查 U5：续传前核对还是不是同一个文件——服务器说的起点要等于已下的长度、总长度要和上次记下的一样
+            // （主地址和镜像轮换、上游换了新文件时，接着写会拼出一个坏文件并被当成“已安装”）；对不上就从头下
+            val lenFile = File(part.path + ".len")
+            val range = resp.header("Content-Range")?.let { Regex("bytes (\\d+)-\\d+/(\\d+)").find(it) }
+            val rangeTotal = range?.groupValues?.get(2)?.toLongOrNull()
+            if (append) {
+                val known = runCatching { lenFile.readText().trim().toLong() }.getOrNull()
+                val startOk = range == null || range.groupValues[1].toLongOrNull() == existing
+                if (!startOk || (known != null && rangeTotal != null && known != rangeTotal)) {
+                    part.delete(); lenFile.delete()
+                    throw HttpStatusException(416)
+                }
+            }
             if (!append) part.delete()
             val body = resp.body ?: throw IOException(tr("下载内容为空"))
             val start = if (append) existing else 0L
-            val total = body.contentLength().let { if (it > 0) it + start else -1L }
+            val total = rangeTotal ?: body.contentLength().let { if (it > 0) it + start else -1L }
+            if (total > 0) runCatching { lenFile.writeText(total.toString()) }
             body.byteStream().use { input ->
                 FileOutputStream(part, append).use { out ->
                     val buf = ByteArray(1 shl 16)
@@ -269,6 +288,7 @@ class ModelManager(private val context: Context, private val settings: Settings)
                     if (total > 0 && done < total) throw java.io.EOFException(tr("连接提前关闭（{0}/{1}）", done, total))
                 }
             }
+            lenFile.delete()
         }
     }
 

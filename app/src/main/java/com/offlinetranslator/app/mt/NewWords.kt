@@ -36,16 +36,19 @@ class NewWords private constructor(val version: Int, private val entries: List<E
     }
 
     /** [key]：先用普通子串查一下（泰/老挝去掉空白后查），没有就不跑正则——词表 5000 多条时每句查词从几十毫秒降到 1 毫秒以内（R29） */
-    private class Form(val len: Int, val entry: Entry, val re: Regex, val key: String)
+    private class Form(val len: Int, val entry: Entry, form: String, val key: String) {
+        /** 用到才编：两万多个写法绝大多数被 [key] 先筛掉，永远不用编，启动和改“我的词表”时不再白编一遍 */
+        val re: Regex by lazy(LazyThreadSafetyMode.PUBLICATION) { formRegex(form, entry.src) }
+    }
 
     private val byLang: Map<String, List<Form>> = HashMap<String, MutableList<Form>>().also { m ->
-        for (e in entries) for (f in e.forms) m.getOrPut(e.src) { ArrayList() } += Form(f.codePointCount(0, f.length), e, formRegex(f, e.src), if (e.src in GAPPY) f.filterNot { it.isWhitespace() } else f)
+        for (e in entries) for (f in e.forms) m.getOrPut(e.src) { ArrayList() } += Form(f.codePointCount(0, f.length), e, f, if (e.src in GAPPY) f.filterNot { it.isWhitespace() } else f)
     }.mapValues { (_, v) -> v.sortedByDescending { it.len } }   // 长说法先占位（稳定排序）
 
     /** (词条, 错写正则, 先筛用的普通子串)：句子里连这个子串都没有就不跑正则（R29，与 new_words._asr_rules 一致） */
-    private val asrRules: Map<String, List<Triple<Entry, Regex, String>>> =
+    private val asrRules: Map<String, List<Triple<Entry, Lazy<Regex>, String>>> =
         entries.groupBy { it.src }.mapValues { (lang, es) ->
-            es.flatMap { e -> e.asr.map { v -> val l = v.lowercase(); Triple(e, formRegex(l, lang), if (lang in GAPPY) l.filterNot { it.isWhitespace() } else l) } }
+            es.flatMap { e -> e.asr.map { v -> val l = v.lowercase(); Triple(e, lazy(LazyThreadSafetyMode.PUBLICATION) { formRegex(l, lang) }, if (lang in GAPPY) l.filterNot { it.isWhitespace() } else l) } }
         }
 
     val size get() = entries.size
@@ -148,9 +151,10 @@ class NewWords private constructor(val version: Int, private val entries: List<E
         var t = text
         var low = t.lowercase()
         var squeezed = if (lang.code in GAPPY) low.filterNot { it.isWhitespace() } else low
-        for ((e, re, key) in asrRules[lang.code].orEmpty()) {
+        for ((e, lazyRe, key) in asrRules[lang.code].orEmpty()) {
             if (e.adult && !intimate) continue
             if (!squeezed.contains(key)) continue
+            val re = lazyRe.value
             if (low.length != t.length || !re.containsMatchIn(low)) continue
             if (e.context != null && !e.context.containsMatchIn(t)) continue
             if (e.exclude != null && e.exclude.containsMatchIn(t)) continue
