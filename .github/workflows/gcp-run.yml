@@ -29,7 +29,7 @@ permissions: { contents: read, id-token: write }
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 355
     env:
       VM: gh-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index }}
     steps:
@@ -55,8 +55,11 @@ jobs:
           ssh-keygen -q -t ed25519 -N '' -f key
           extra=""; [ "${{ inputs.nested }}" = "true" ] && extra="--enable-nested-virtualization --min-cpu-platform=automatic"
           ok=""
-          # 配额（全区 32 核）被别的测试占着时会报 exceeded：每轮都不行就等 3 分钟再试，最多等约 2 小时
-          for round in $(seq 40); do
+          # 配额（全区 32 核）被别的测试占着时会报 exceeded：每轮都不行就等 3 分钟再试。
+          # 排队不能吃掉跑的时间：整个作业 355 分钟封顶，开机后还要留 max_hours + 25 分钟（装环境、取结果、删机器）
+          job_t0=$(date +%s); budget=$(( (355 - 25 - ${{ inputs.max_hours }} * 60 - 10) * 60 ))
+          echo "JOB_T0=$job_t0" >> $GITHUB_ENV
+          for round in $(seq 200); do
           for mt in ${{ inputs.machines }}; do
             for z in us-central1-a us-central1-b us-central1-c us-central1-f us-west1-a us-west1-b us-east1-b us-east1-c us-west4-a us-east4-a; do
               if gcloud compute instances create "$VM" --zone=$z --machine-type=$mt $extra \
@@ -69,7 +72,9 @@ jobs:
               echo "$mt @ $z 不行：$(grep -m1 -oE 'QUOTA[A-Z_]*|ZONE_RESOURCE[A-Z_]*|exceeded|not available|not supported|Invalid[^.]*' err.txt | head -1)"
             done
           done
-          [ -n "$ok" ] && break; echo "第 $round 轮都开不了，3 分钟后再试"; sleep 180
+          [ -n "$ok" ] && break
+          [ $(( $(date +%s) - job_t0 + 180 )) -gt $budget ] && { echo "排队太久，剩下的时间不够跑完，这次不开机（字幕项目等占着配额时会这样，晚点再触发）"; break; }
+          echo "第 $round 轮都开不了，3 分钟后再试"; sleep 180
           done
           [ -n "$ok" ] || { echo "所有机型/区域都开不了"; exit 1; }
       - name: 等机器能登录
@@ -86,18 +91,29 @@ jobs:
           # 后台跑，断线不影响；HF_TOKEN 只经标准输入进机器，存成仅本人可读的文件，机器用完即删
           echo "$HF_TOKEN" | $SSH 'read -r T; echo "$T" > ~/.hf; chmod 600 ~/.hf'
           $SSH "cd w && nohup bash -c 'export HF_TOKEN=\$(cat ~/.hf) NEEDRESTART_MODE=l ${{ inputs.env }}; bash ${{ inputs.script }}; echo \$? > ~/done' > ~/run.log 2>&1 < /dev/null &"
+          # 到机器最长时限前 8 分钟或作业快超时时不再等，先把已有结果和日志取回来
+          stop_at=$(( t0 + ${{ inputs.max_hours }} * 3600 - 480 )); job_end=$(( JOB_T0 + (355 - 12) * 60 ))
+          [ $job_end -lt $stop_at ] && stop_at=$job_end
+          code=""
           while :; do
             sleep 30
+            [ $(date +%s) -gt $stop_at ] && { echo "快到时限，没跑完，先取回已有结果"; code=timeout; break; }
             if ! gcloud compute instances describe "$VM" --zone=$ZONE --format='value(status)' 2>/dev/null | grep -q RUNNING; then echo "机器没了（竞价被回收或到最长时限）"; exit 1; fi
             st=$($SSH '[ -f ~/done ] && echo DONE:$(cat ~/done); tail -1 ~/run.log | cut -c1-200' 2>/dev/null) || { echo "（这次没连上，继续等）"; continue; }
             echo "[$(date +%H:%M:%S)] $(echo "$st" | tail -1)"
             code=$(echo "$st" | sed -n 's/^DONE://p'); [ -n "$code" ] && break
           done
-          $SSH 'cat ~/run.log' > run.log; tail -80 run.log
-          mkdir -p gcp-out; $SSH "cd w && [ -d '${{ inputs.results }}' ] && tar czf - -C '${{ inputs.results }}' ." | tar xzf - -C gcp-out || true
-          cp run.log gcp-out/
-          echo "机器 $MT，整段 $(( $(date +%s) - t0 )) 秒，脚本退出码 $code" | tee gcp-out/gcp-timing.txt
+          echo "机器 $MT，整段 $(( $(date +%s) - t0 )) 秒，脚本退出码 $code" > timing.txt
           [ "$code" = 0 ]
+      - name: 取回结果和日志（成败都取）
+        if: always() && env.IP != ''
+        run: |
+          SSH="ssh -i key -o StrictHostKeyChecking=no -o ConnectTimeout=10 gh@$IP"
+          mkdir -p gcp-out
+          timeout 300 $SSH 'cat ~/run.log' > gcp-out/run.log 2>/dev/null || true; tail -80 gcp-out/run.log || true
+          timeout 600 $SSH "cd w && [ -d '${{ inputs.results }}' ] && tar czf - -C '${{ inputs.results }}' ." 2>/dev/null | tar xzf - -C gcp-out 2>/dev/null || true
+          [ -f timing.txt ] && cp timing.txt gcp-out/gcp-timing.txt || echo "机器 ${MT:-?}，没正常跑完（被取消或超时）" > gcp-out/gcp-timing.txt
+          cat gcp-out/gcp-timing.txt
       - name: 删机器（无论成败）
         if: always()
         run: |

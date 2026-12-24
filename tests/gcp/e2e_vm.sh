@@ -10,7 +10,7 @@ W=$PWD
 CFG=${BENCH_CFG:-tests/gcp/run-e2e.txt}
 export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l
 T0=$(date +%s); stamp() { echo "[$(( $(date +%s) - T0 ))s] $*" | tee -a results/timing.txt; }
-mkdir -p results logs
+mkdir -p results/logs; ln -sfn results/logs logs   # 日志直接放结果目录，没跑完被取回时也能看到
 get() { grep -oP "^$1=\K.*" "$CFG" 2>/dev/null | tail -1 || true; }
 LANGS=$(get langs); LANGS=${LANGS:-"zh en ja ko vi th lo"}
 LABEL=$(get label); LABEL=${LABEL:-base}-gcp
@@ -78,11 +78,13 @@ cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release >/dev/null && cmake
 if [ -z "$MG" ]; then
   MG="$(echo "$CONDS" | tr ',' ' ') $(python3 -c "import sys;sys.path.insert(0,'tests/speech_e2e');import e2e_bench as e;c=set('$CONDS'.split(','));print(','.join(x for x in e.ALL_CONDS if x not in c))")"
 fi
-: > mt-jobs.txt; for L in $LANGS; do i=0; for g in $MG; do i=$((i+1)); echo "$L $i $g" >> mt-jobs.txt; done; done
-export MR MT_TIERS
+: > mt-jobs.txt
+# 按 语言 × 条件组 × 档位 拆开并行（上文按 档位+条件 各自累积，拆开不影响结果；正确原文的译文每个作业各算一份）
+for L in $LANGS; do i=0; for g in $MG; do for t in $(echo "${MT_TIERS:-standard}" | tr ',' ' '); do i=$((i+1)); echo "$L $i $g $t" >> mt-jobs.txt; done; done; done
+export MR
 xargs -P $P -L1 sh -c 'python3 tests/speech_e2e/e2e_bench.py mt --lang $0 --mt-cli build-host/mt_cli --model model.gguf --threads 4 \
-  $([ -f lo.gguf ] && echo --model-lo lo.gguf) --mt-conds "$2" $([ -n "$MR" ] && echo --mt-rates "$MR") $([ -n "$MT_TIERS" ] && echo --mt-tiers "$MT_TIERS") \
-  --out asr/mt-$0-$1.jsonl asr/asr-$0-*.jsonl > logs/mt-$0-$1.txt 2>&1 || echo "翻译 $0 组 $1（$2）失败"' < mt-jobs.txt
+  $([ -f lo.gguf ] && echo --model-lo lo.gguf) --mt-conds "$2" --mt-tiers "$3" $([ -n "$MR" ] && echo --mt-rates "$MR") \
+  --out asr/mt-$0-$1.jsonl asr/asr-$0-*.jsonl > logs/mt-$0-$1.txt 2>&1 || echo "翻译 $0 组 $1（$2 $3）失败"' < mt-jobs.txt
 stamp "翻译完成"
 
 # ---------- 打分：每个语言一个进程 ----------
@@ -106,5 +108,4 @@ stamp "打分完成"
 python3 tests/speech_e2e/compare.py merge s results/bench-$LABEL-report.md results/bench-$LABEL-summary.json
 python3 tests/speech_e2e/compare.py diff tests/speech_e2e/baseline.json results/bench-$LABEL-summary.json >> results/bench-$LABEL-report.md || true
 tar czf results/bench-$LABEL-detail.tar.gz -C s .
-tar czf results/logs.tar.gz logs
 stamp "全部完成"

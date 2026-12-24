@@ -1,5 +1,5 @@
 # 谷歌云整链路测试的参数（写法同 tests/speech_e2e/run-bench.txt，只认没有 # 的行，同名取最后一行）。改这个文件推上去就触发 gcp-e2e-bench。
-# 首次试跑：和 GitHub 上 d017l-zh-q3num（云端运行 51498872422 起）同配置，对比结果和用时
+# 试跑（第 2 次，12-24：第 1 次排队 3 小时后被作业 5 小时上限掐掉）：和 GitHub 上 d017l-zh-q3num（云端运行 51498872422 起）同配置，对比结果和用时
 langs=zh
 label=d017l-zh-q3num
 shards=8
