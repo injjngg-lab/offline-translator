@@ -8,6 +8,7 @@
 |---|---|---|---|
 | 安卓模拟器测试（和 android.yml 同名任务同一套：9 个测试类 + 性能 + 发布包冒烟） | 在**你自己的分支**改 `tests/gcp/run-device.txt`（末尾加一行说明为什么跑），推上去 | 约 32 分钟（编译 6 分、整机测试 18 分） | 约 47 分钟 |
 | 大规模翻译评测（mt-big） | 改 `tests/mt_big/run.txt` 配好要测的模型，再改 `tests/gcp/run-mt-big.txt` 推上去（目前只在本线分支触发，要用找本线） | 约 77 分钟（翻译 46 分 + COMET 30 分） | 约 114 分钟 |
+| 整链路测试（speech-e2e-bench 同一套：识别→翻译→打分） | 在你的分支改 `tests/gcp/run-e2e.txt`（写法同 `tests/speech_e2e/run-bench.txt`）推上去；报告标签自动加 `-gcp`，传到 release speech-e2e | 待试跑 | 英语全量约 9 小时（翻译单作业 284 分钟） |
 | 任意脚本 | Actions 页手动运行“谷歌云临时机器（通用）”，填脚本路径、结果目录；或别的工作流 `uses: ./.github/workflows/gcp-run.yml` + `secrets: inherit` | — | — |
 
 结果在那次运行底部的产物里（模拟器：`device-test-log-gcp`；翻译评测：`mtbig-gcp`）。产物里有 `gcp-timing.txt`（机型、用时、退出码）和 `run.log`。
