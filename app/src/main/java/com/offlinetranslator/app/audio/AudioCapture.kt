@@ -182,6 +182,10 @@ class AudioCapture(private val vadModelPath: String) {
      */
     val segmentSnrRaw: Float get() = autoGain.snrDb
 
+    /** 刚交出的这段是按意思切的（D-001D）：两侧多带的声音、为什么切；不是就是 null。回调 onSegment 时读 */
+    @Volatile var smartPiece: SmartPiece? = null
+        private set
+
     /** 正在停止收音、交出最后半句（不是停顿切出来的）：上层据此在耗时行里写“按键结束”而不是“停顿判断” */
     @Volatile var flushing = false
         private set
@@ -271,6 +275,12 @@ class AudioCapture(private val vadModelPath: String) {
          * 停顿满提前识别的时间后不再交（那时提前识别接手）。null = 不用。
          */
         onDraft: ((FloatArray) -> Unit)? = null,
+        /**
+         * 按意思切段（D-001D）：给了就用它代替停顿判断（[silence]、[earlySilence]、[longCutSeconds] 不起作用），
+         * 切段要的快识别由 [hear] 做（在切段自己的线程里调）。每段照样走 [onSegment]，两侧多带的声音在 [smartPiece] 里。
+         */
+        smart: (() -> com.offlinetranslator.app.cut.CutKit?)? = null,
+        hear: (FloatArray) -> RawHeard? = { null },
     ) {
         synchronized(lock) {
             if (released || job?.isActive == true) return
@@ -281,7 +291,7 @@ class AudioCapture(private val vadModelPath: String) {
             val j = scope.launch(Dispatchers.IO, start = CoroutineStart.ATOMIC) {
                 try {
                     withContext(NonCancellable) { prev?.join() }
-                    if (isActive) runLoop(silence, onLevel, onSpeechStart, onSegment, onError, onSpeechEnd, earlySilence, onEarlySegment, longCutSeconds, onDraft)
+                    if (isActive) runLoop(silence, onLevel, onSpeechStart, onSegment, onError, onSpeechEnd, earlySilence, onEarlySegment, longCutSeconds, onDraft, smart, hear)
                 } finally {
                     runCatching { onStopped() }
                 }
@@ -303,6 +313,8 @@ class AudioCapture(private val vadModelPath: String) {
         onEarlySegment: (FloatArray) -> Unit,
         longCutSeconds: Float,
         onDraft: ((FloatArray) -> Unit)?,
+        smartKit: (() -> com.offlinetranslator.app.cut.CutKit?)?,
+        hear: (FloatArray) -> RawHeard?,
     ) {
         val feed = testFeed
         val record: AudioRecord? = if (feed != null) null else try {
@@ -335,8 +347,10 @@ class AudioCapture(private val vadModelPath: String) {
             onError(tr("说话检测模型加载失败，请到“模型管理”重新下载"))
             return
         }
+        // 按意思切段（D-001D）：模型在安装包里，第一次用要读一下，录音在缓冲里等着；读不出来就照旧按停顿切
+        val smart = smartKit?.let { runCatching { it() }.getOrNull() }
         // 小声时用的那一路（门槛更低，D-029L）：两路一直同时听，位置从同一个起点数；建不起来就只用正常那路
-        val quiet: Vad? = if (QUIET_VAD) runCatching { quietVadFor(silence).also { it.reset() } }.getOrNull() else null
+        val quiet: Vad? = if (QUIET_VAD && smart == null) runCatching { quietVadFor(silence).also { it.reset() } }.getOrNull() else null
         var v = normal
         // 最近交出去的一段到哪个采样为止（换路时用：新那一路正说到一半的段，前面已经交过的部分不重复交）
         var lastEnd = -1L
@@ -344,7 +358,7 @@ class AudioCapture(private val vadModelPath: String) {
         // 长段先切（D-007H）也用这一路：没开提前识别时按 [LONG_TURN_PAUSE_SECONDS] 建它，只用来切长段
         val earlyEnabled = earlySilence > 0f && earlySilence < silence
         val cutSilence = if (earlyEnabled) earlySilence else if (LONG_TURN_CUT && silence > LONG_TURN_PAUSE_SECONDS) LONG_TURN_PAUSE_SECONDS else 0f
-        val ev: Vad? = if (cutSilence > 0f) {
+        val ev: Vad? = if (cutSilence > 0f && smart == null) {
             runCatching { earlyVadFor(cutSilence).also { it.reset() } }.getOrNull()
         } else null
         // 草稿也从这里截录音：提前那路没建起来（比如停顿判断调得很短）也照样边说边出
@@ -384,6 +398,21 @@ class AudioCapture(private val vadModelPath: String) {
         val preRoll = PreRoll(PRE_ROLL_SAMPLES).also { it.fromStart = holdStart }
         var wasPaused = false
         var speaking = false
+        smartPiece = null
+        val line = smart?.let { kit ->
+            SmartLine(kit, hear,
+                onOpen = { speaking = true; speechSinceEarly = true; onSpeechStart() },
+                onPiece = { p ->
+                    segmentPause = p.waited
+                    segmentOverlap = 0
+                    smartPiece = p
+                    diag.smart(p.why, p.samples.size, p.behind, p.keepOpen)
+                    onSegment(p.samples)
+                },
+                onClosed = { speaking = false; onSpeechEnd() },
+                onDraft = onDraft?.let { cb -> { x -> diag.draft(true); runCatching { cb(x) } } },
+                fromStart = holdStart)
+        }
         try {
             if (record != null && record.recordingState != AudioRecord.RECORDSTATE_RECORDING) record.startRecording()
             if (record != null && record.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
@@ -416,6 +445,7 @@ class AudioCapture(private val vadModelPath: String) {
                     v = normal
                     lastEnd = -1L
                     preRoll.reset()
+                    line?.reset()
                     ev?.reset()
                     history?.reset()
                     force?.reset()
@@ -447,6 +477,11 @@ class AudioCapture(private val vadModelPath: String) {
                 diag.raw(floats, n)
                 if (LOW_CUT) lowCut.push(floats, n)
                 autoGain.push(floats, n)
+                if (line != null) {
+                    line.push(floats, n, QUIET_VAD && autoGain.boost >= QUIET_GAIN)
+                    diag.window(n, autoGain.gain, line.detected, null)
+                    continue
+                }
                 val chunk = if (n == WINDOW) floats else floats.copyOf(n)
                 normal.acceptWaveform(chunk)
                 quiet?.acceptWaveform(chunk)
@@ -578,7 +613,7 @@ class AudioCapture(private val vadModelPath: String) {
             runCatching { record?.release() }
             // 停止收音时，把还没说完的半句也交出去，不丢话
             flushing = true
-            runCatching {
+            if (line != null) runCatching { line.finish() } else runCatching {
                 v.flush()
                 while (!v.empty()) {
                     val front = v.front()

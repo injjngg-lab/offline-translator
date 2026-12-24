@@ -22,6 +22,7 @@
 | 6 | Supertonic 3 | 英/日/越朗读 | BigScience OpenRAIL-M | 中低 | 用户协议已写入用途限制；App 内附许可全文；注明“机器合成语音” |
 | 7 | Hy-MT3-1.8B / 7B（Q4_K_M GGUF，2026-12-12 起替换 Hy-MT2） | 离线翻译 | Apache-2.0（无附加限制） | 低 | 已附许可全文（assets/licenses/hy-mt3.txt，存档 model-licenses/hy-mt3-LICENSE.txt） |
 | 8 | Silero VAD | 说话检测 | MIT | 低 | 已附许可 |
+| 8a | TEN VAD（12-25 起，中英按意思切段用；权重从官方 onnx 导出、推理自己写） | 说话检测 | Apache-2.0 + 附加条款（不得用来和 Agora 的产品竞争；改写版沿用同一许可并注明改动） | 低（只记录） | 已附许可全文（assets/licenses/ten-vad.txt，开头注明改动） |
 | 9 | sherpa-onnx v1.13.7（含 Kotlin 接口源码） | 识别/朗读引擎 | Apache-2.0 | 低（但见第 1 项） | 已附许可 |
 | 10 | kaldi-native-fbank / kaldi-decoder / OpenFst / simple-sentencepiece | sherpa-onnx 内置组件 | Apache-2.0 | 低 | 已附许可 |
 | 11 | ONNX Runtime | 推理运行库 | MIT | 低 | 已附许可 |

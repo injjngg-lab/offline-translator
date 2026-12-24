@@ -1,0 +1,126 @@
+package com.offlinetranslator.app
+
+import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.core.SentenceJoin
+import com.offlinetranslator.app.core.TurnWindow
+import com.offlinetranslator.app.cut.CutRule
+import com.offlinetranslator.app.cut.Heard
+import com.offlinetranslator.app.cut.SentenceEnd
+import com.offlinetranslator.app.cut.SmartCut
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/** 按意思切段（D-001D）切完以后：半句并到下一段一起翻、两侧多带的声音按时刻剪字、气泡什么时候换 */
+class SentenceJoinTest {
+    private fun join(lang: String): SentenceJoin {
+        val f = listOf("src/main/assets/cut/end-$lang.bin", "app/src/main/assets/cut/end-$lang.bin").map { File(it) }.first { it.exists() }
+        return SentenceJoin(CutRule.of(lang, SentenceEnd.read(f.readBytes()))!!)
+    }
+    private val en by lazy { join("en") }
+    private val zh by lazy { join("zh") }
+    private fun sec(s: Double) = FloatArray((s * TurnWindow.SAMPLE_RATE).toInt()) { 0.1f }
+
+    /** 来一段 [text]：和 ConversationController 一样，先 admit，再接上留着的半句、切片、记下每片译文 */
+    private fun TurnWindow.say(text: String, gapMs: Long, out: (String) -> String): List<String> {
+        admit(sec(3.0), next = text, gapMs = gapMs)
+        openSource = withCarry(text)
+        openPieces = splitOpen(openSource)
+        openOuts = openPieces.map(out)
+        openTranslation = openOuts.joinToString("")
+        return openPieces
+    }
+
+    @Test
+    fun knowsWhetherTwoPiecesAreOneSentence() {
+        assertTrue(en.joins("I was going to the", "station to meet my sister."))
+        assertFalse(en.joins("I met my sister at the station.", "What time is dinner?"))
+        assertFalse("句号后面用 and 起头算新的一句", en.joins("I met my sister at the station.", "And then we had dinner."))
+        assertTrue(zh.joins("我昨天没去，因为", "我妈生病了。"))
+        assertTrue("中文里逗号就能连着说的小句也一起翻", zh.joins("我昨天去医院了。", "医生说没事。"))
+        assertFalse(zh.joins("你什么时候到的？", "我刚到"))
+        assertFalse(en.joins("", "Hello."))
+        assertTrue(en.open("I was thinking about the"))
+        assertTrue(en.open("I don't know what he"))
+        assertFalse(en.open("I met my sister at the station."))
+        assertFalse(en.open("That sounds good"))
+        assertTrue(zh.open("然后我们就"))
+        assertFalse(zh.open("我昨天去医院了。"))
+    }
+
+    @Test
+    fun halfSentenceWaitsForTheRest() {
+        val t = TurnWindow(Lang.EN, Lang.ZH, ends = en)
+        t.say("I was going to the", 0) { "半句" }
+        t.say("station to meet my sister.", 0) { "我正要去车站接我妹妹。" }
+        assertEquals("I was going to the", t.carrySource)
+        assertEquals("I was going to the station to meet my sister.", t.source())
+        assertEquals("半句的译文被整句替换", "我正要去车站接我妹妹。", t.translation())
+        assertEquals("每段单独识别，不连前面几段重认", 1, t.openCount)
+    }
+
+    @Test
+    fun chineseHalfSentenceWaitsToo() {
+        val t = TurnWindow(Lang.ZH, Lang.EN, ends = zh)
+        t.say("我昨天没去，因为", 0) { "half" }
+        t.say("我妈生病了。", 0) { "I didn't go yesterday because my mom was sick." }
+        assertEquals("我昨天没去，因为我妈生病了。", t.source())
+        assertEquals("I didn't go yesterday because my mom was sick.", t.translation())
+    }
+
+    @Test
+    fun longPauseOrFinishedSentenceIsNotJoined() {
+        val a = TurnWindow(Lang.EN, Lang.ZH, ends = en)
+        a.say("I was going to the", SentenceJoin.MAX_GAP_MS) { "半句" }
+        a.say("station to meet my sister.", SentenceJoin.MAX_GAP_MS) { "车站接我妹妹。" }
+        assertEquals("隔了 2 秒以上：不并", "", a.carrySource)
+        val b = TurnWindow(Lang.EN, Lang.ZH, ends = en)
+        b.say("I met my sister at the station.", 0) { "我在车站见到了妹妹。" }
+        b.say("What time is dinner?", 300) { "几点吃晚饭？" }
+        assertEquals("", b.carrySource)
+        assertEquals("我在车站见到了妹妹。几点吃晚饭？", b.translation())
+    }
+
+    @Test
+    fun bubbleEndsAtASentence() {
+        val t = TurnWindow(Lang.EN, Lang.ZH, ends = en)
+        repeat(TurnWindow.BUBBLE_SEGMENTS - 1) { t.say("I met my sister at the station.", 300) { "好。" } }
+        assertFalse(t.full)
+        t.say("Then I was going to the", 300) { "半句" }
+        assertFalse("正停在半句上：等说完再换气泡", t.full)
+        t.say("station to meet my sister.", 0) { "好。" }
+        assertTrue(t.full)
+        repeat(TurnWindow.BUBBLE_SEGMENTS * 2) { t.say("and then I was going to the", 0) { "半句" } }
+        assertTrue("一直是半句也有上限", t.full)
+    }
+
+    @Test
+    fun keepsOnlyWordsInsideThePiece() {
+        val en = arrayOf("▁the", "▁sta", "tion", "▁is", "▁closed", ".", "▁We")
+        val at = floatArrayOf(0.4f, 1.0f, 1.2f, 3.0f, 3.4f, 3.7f, 5.1f)
+        assertEquals("is closed.", Heard.within(en, at, 3.0, 5.0, false))
+        assertEquals("词尾落在界外也跟着词头走", "the station", Heard.within(en, at, 0.0, 1.1, false))
+        val zh = arrayOf("我", "去", "了", "。", "你", "呢", "？")
+        assertEquals("标点跟着前一个字", "去了。", Heard.within(zh, floatArrayOf(0.2f, 1.0f, 1.2f, 1.6f, 1.7f, 1.9f, 2.0f), 0.9, 1.5, true))
+        assertEquals("", Heard.within(zh, FloatArray(0), 0.0, 9.0, true))
+    }
+
+    @Test
+    fun missingPauseScoreStillCuts() {
+        val why = ArrayList<String>()
+        val rule = CutRule.of("en", SentenceEnd.read(listOf("src/main/assets/cut/end-en.bin", "app/src/main/assets/cut/end-en.bin").map { File(it) }.first { it.exists() }.readBytes()))!!
+        fun run(fromStart: Boolean): Double {
+            var from = -1.0
+            val s = SmartCut(rule, { }, { f, _, _, w -> from = f; why.add(w) }, { lo, hi, _ -> (lo + hi) / 2 }, { _, _, _ -> 0.0 }, fromStart)
+            repeat((1.0 / SmartCut.FRAME).toInt()) { s.window(0f) }
+            repeat((1.5 / SmartCut.FRAME).toInt()) { s.window(0.9f) }
+            repeat((2.0 / SmartCut.FRAME).toInt()) { s.window(0f) }
+            return from
+        }
+        assertEquals("按住说话：第一句从录音开头补起", 0.0, run(true), 1e-6)
+        assertEquals(1.0 - SmartCut.PRE_ROLL, run(false), 0.05)
+        assertEquals(listOf("pause-late", "pause-late"), why)
+    }
+}

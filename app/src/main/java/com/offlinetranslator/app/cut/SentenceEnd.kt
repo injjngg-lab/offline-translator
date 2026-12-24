@@ -6,7 +6,7 @@ import kotlin.math.exp
 import kotlin.math.tanh
 
 /**
- * “这里是不是一句话说完了”的小模型（D-001K 切段）：看切点左边十几个词和右边几个词（右边可以还没有），给出 句中 / 逗号处 / 句末 的概率。
+ * “这里是不是一句话说完了”的小模型（D-001D 切段）：看切点左边十几个词和右边几个词（右边可以还没有），给出 句中 / 逗号处 / 句末 的概率。
  * 词向量 + 单层 GRU + 两层全连接，约 1 MB，一次几毫秒以内，纯 Kotlin 算，不经过原生库。
  * 权重在 assets/cut/end-<语种>.bin；Python 对照 tests/speech_e2e/smart_cut.py，核对见 SmartCutMirrorTest。
  */

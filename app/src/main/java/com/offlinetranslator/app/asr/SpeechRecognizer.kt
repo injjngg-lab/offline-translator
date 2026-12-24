@@ -17,6 +17,9 @@ import com.k2fsa.sherpa.onnx.OfflineRecognizerResult
 import com.k2fsa.sherpa.onnx.OfflineSenseVoiceModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTransducerModelConfig
 import com.offlinetranslator.app.audio.AudioCapture
+import com.offlinetranslator.app.audio.RawHeard
+import com.offlinetranslator.app.cut.Heard
+import com.offlinetranslator.app.core.SeamMerge
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.mt.AdultContext
 import com.offlinetranslator.app.core.QualityTier
@@ -169,12 +172,65 @@ class SpeechRecognizer(
             val pack = ModelCatalog.draftAsrPackFor(lang, models::isInstalled)
             if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE) {
                 lastDraftModel = pack.id
-                val r = synchronized(draftLock) { decodeOnce(draftRecognizer(pack, lang), AudioGate.trim(samples)) }
+                val r = synchronized(draftLock) { if (cutting) heard(pack, lang, samples) else decodeOnce(draftRecognizer(pack, lang), AudioGate.trim(samples)) }
                 if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
                 return fixZh(cleanup(r.text, lang), lang, pack)
             }
         }
         return recognizeDraftShared(lang, samples)
+    }
+
+    /** 切段（D-001D）能不能用：这种语言的草稿模型下载了，而且给得出每个词的时刻 */
+    fun canHearWords(lang: Lang): Boolean = wordPackFor(lang) != null
+
+    private fun wordPackFor(lang: Lang): ModelPack? =
+        ModelCatalog.draftAsrPackFor(lang, models::isInstalled).takeIf { models.isInstalled(it) && ModelCatalog.asrKind(it) in WORD_TIME_KINDS }
+
+    /** 这一轮收音按意思切段：草稿和切段用同一截录音，谁先认都留着给另一个用（[heard]） */
+    @Volatile var cutting = false
+    /** 上一次给切段认的录音和结果 */
+    private var heardAudio: FloatArray? = null
+    private var heardResult: OfflineRecognizerResult? = null
+
+    /** 切段用的快识别（D-001D）：草稿那份识别器，返回没加工过的文字、词元和时刻 */
+    fun hearWords(lang: Lang, samples: FloatArray): RawHeard? {
+        val pack = wordPackFor(lang) ?: return null
+        val r = synchronized(draftLock) { heard(pack, lang, samples) }
+        if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return RawHeard("", emptyArray(), FloatArray(0))
+        return RawHeard(r.text, r.tokens, r.timestamps)
+    }
+
+    /** 调用方拿着 [draftLock] */
+    private fun heard(pack: ModelPack, lang: Lang, samples: FloatArray): OfflineRecognizerResult {
+        heardResult?.let { if (heardAudio === samples) return it }
+        return decodeOnce(draftRecognizer(pack, lang), samples).also { heardAudio = samples; heardResult = it }
+    }
+
+    /**
+     * 按意思切出来的一段的正式识别（D-001D）：模型照平时的规则选。模型给得出词的时刻时，连同两侧多带的声音 [before]、[after] 一起听，
+     * 再按时刻只留这一段的字——切口两边的词不会丢半个，也不会重复；给不出时刻的（Cohere 等）：按空格分词的语言带上切口前 2 秒，
+     * 和前面的文字 [prev] 比着去掉重复的词；其余只听这一段。
+     */
+    @Synchronized
+    fun recognizePiece(lang: Lang, before: FloatArray, core: FloatArray, after: FloatArray, prev: String): String {
+        if (before.isEmpty() && after.isEmpty()) return recognize(lang, core)
+        val pack = quietPackFor(lang, core) ?: routed(lang, core, effectivePackFor(lang))
+        if (ModelCatalog.asrKind(pack) !in WORD_TIME_KINDS) {
+            val lead = minOf(before.size, AudioCapture.SAMPLE_RATE * 2)
+            if (lang != Lang.EN || lead == 0 || prev.isBlank()) return recognize(lang, core)
+            val r = decode(pack, before.copyOfRange(before.size - lead, before.size) + core, lang)
+            AsrStatus.set(lang.label, pack.title, null)
+            return SeamMerge.trimHead(prev, fixZh(cleanup(r.text, lang), lang, pack), lead.toFloat() / AudioCapture.SAMPLE_RATE).first
+        }
+        val r = decode(pack, before + core + after, lang)
+        AsrStatus.set(lang.label, pack.title, null)
+        if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
+        // 英语模型给的时刻比真实晚约 0.27 秒
+        val lag = if (lang == Lang.EN) 0.27 else 0.0
+        val from = before.size / 16000.0
+        val text = Heard.within(r.tokens, r.timestamps, if (before.isEmpty()) -1.0 else from + lag,
+            if (after.isEmpty()) Double.MAX_VALUE else from + core.size / 16000.0 + lag, lang == Lang.ZH)
+        return fixZh(cleanup(text, lang), lang, pack)
     }
 
     /** 最近一次正式识别 / 草稿识别用的模型（诊断记录用） */
@@ -692,6 +748,9 @@ class SpeechRecognizer(
         /** 热词文件的行 → createStream(hotwords) 的参数（sherpa 用 / 分隔多条；空行、注释去掉） */
         fun hotwordsArg(lines: List<String>): String =
             lines.map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }.joinToString("/")
+
+        /** 给得出每个词时刻的识别模型（切段要用，D-001D） */
+        private val WORD_TIME_KINDS = setOf(AsrKind.SENSE_VOICE, AsrKind.NEMO_CTC, AsrKind.NEMO_TRANSDUCER, AsrKind.ZIPFORMER_TRANSDUCER)
 
         /** 草稿识别用单独一份识别器（见 [recognizeDraft]）；D-025L 起默认开，时间线测试关掉它做对照 */
         @Volatile var separateDraft = true

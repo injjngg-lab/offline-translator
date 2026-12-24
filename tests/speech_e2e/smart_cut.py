@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""按意思切段（D-001K）的 Python 对照，和 app/src/main/java/com/offlinetranslator/app/cut/ 逐个对应：
+"""按意思切段（D-001D）的 Python 对照，和 app/src/main/java/com/offlinetranslator/app/cut/ 逐个对应：
 SentenceEnd（句末小模型）、CutRule、PauseScorer（停顿打分）、TenVad（说话检测）、quietest（找最轻处）、SmartCut（切段逻辑）。
 两边读同一批权重 app/src/main/assets/cut/。改了一边要同步另一边，SmartCutMirrorTest 用 gen_smart_cut_expected.py 生成的数据核对。
 
@@ -261,9 +261,11 @@ class TenVad:
 class SmartCut:
     """逐窗喂说话概率；回调和常数的含义见 SmartCut.kt"""
     PRE_ROLL, CHECK, WAIT_FAST, WAIT_MID, WAIT_SLOW, SCORE_DONE, SCORE_OPEN, SCORE_SPAN = 0.3, 0.2, 0.25, 0.55, 1.3, 0.6, 0.3, 12.0
+    HOLD_PRE_ROLL, PAUSE_PATIENCE = 2.0, 0.9
     MIN_SPEECH, DRAFT_AFTER, DRAFT_EVERY, TOP, LOW, DIP, HARD, LONG_PATIENCE = 0.25, 3.5, 0.5, 0.95, 0.65, 0.3, 16.0, 2.5
 
-    def __init__(self, rule, ask, cut, quiet, score):
+    def __init__(self, rule, ask, cut, quiet, score, from_start=False):
+        self.from_start = from_start
         self.rule, self.ask, self.cut, self.quiet, self.score = rule, ask, cut, quiet, score
         self.frames, self.now, self.open, self.last_cut, self.silence, self.speech_end, self.speech = 0, 0.0, -1.0, 0.0, 0.0, 0.0, 0.0
         self.wait, self.pause_asked, self.pause_no, self.next_draft, self.epoch, self.draft_busy, self.long_asked = -1.0, False, 0, 0.0, 0, False, -1.0
@@ -277,7 +279,7 @@ class SmartCut:
         speaking = prob >= 0.5
         if speaking:
             if self.open < 0:
-                self.open = max(self.last_cut, began - self.PRE_ROLL)
+                self.open = max(self.last_cut, began - (self.HOLD_PRE_ROLL if self.from_start and self.last_cut == 0 else self.PRE_ROLL))
                 self.speech, self.next_draft, self.draft_busy, self.long_asked = 0.0, self.open + self.DRAFT_AFTER, False, -1.0
                 self.epoch += 1
             self.speech += FRAME
@@ -311,7 +313,14 @@ class SmartCut:
                 self._deliver(self.quiet(now - 4, now - 0.2, 0.096), True, "long-quiet")
 
     def _cut_at_pause(self):
-        if self.wait < 0 or self.silence < self.wait or not self.pause_asked:
+        if not self.pause_asked:
+            return False
+        if self.wait < 0:
+            if self.silence < self.PAUSE_PATIENCE:
+                return False
+            self._deliver(min(self.speech_end + 0.1, self.now), False, "pause-late")
+            return True
+        if self.silence < self.wait:
             return False
         self._deliver(min(self.speech_end + 0.1, self.now), False, {self.WAIT_FAST: "pause-fast", self.WAIT_SLOW: "pause-slow"}.get(self.wait, "pause-mid"))
         return True

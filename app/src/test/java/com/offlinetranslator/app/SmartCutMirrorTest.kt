@@ -21,7 +21,7 @@ import kotlin.math.pow
 import kotlin.math.sin
 
 /**
- * 按意思切段（D-001K）：app/.../cut/ 和 Python 对照 tests/speech_e2e/smart_cut.py 一致
+ * 按意思切段（D-001D）：app/.../cut/ 和 Python 对照 tests/speech_e2e/smart_cut.py 一致
  * （smart_cut_expected.json 由 gen_smart_cut_expected.py 生成，台词自编、声音按公式合成），外加几条看得懂的行为。
  */
 class SmartCutMirrorTest {

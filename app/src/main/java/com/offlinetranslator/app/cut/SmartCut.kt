@@ -10,6 +10,19 @@ data class HeardWord(val text: String, val start: Double, val last: Double)
 /** 对一截录音的一次识别。[lastSound] = 最后一个有声音的词元（不算标点）的开始时刻，没有就是 null */
 class Heard(val text: String, val words: List<HeardWord>, val lastSound: Double?) {
     companion object {
+        /** 只留开始时刻在 [lo, hi) 里的词（秒，从这截录音开头算），接成文字。[byChar] = 中文按字 */
+        fun within(tokens: Array<String>, times: FloatArray, lo: Double, hi: Double, byChar: Boolean): String {
+            val words = ArrayList<Pair<StringBuilder, Double>>()
+            for (i in 0 until min(tokens.size, times.size)) {
+                val raw = tokens[i].replace('▁', ' ')
+                val t = raw.trim()
+                val glue = if (byChar) t.isEmpty() || t.all { it in PUNCT } else !raw.startsWith(" ")
+                if (glue && words.isNotEmpty()) words.last().first.append(raw) else words.add(StringBuilder(raw) to times[i].toDouble())
+            }
+            return words.filter { it.second >= lo && it.second < hi }.joinToString("") { it.first }.replace(SPACES, " ").trim()
+        }
+
+        private val SPACES = Regex("\\s+")
         private const val PUNCT = "。？！?!，,、；：;.…"
 
         /** [tokens]、[times] 是识别器给的词元和时刻（秒，从这截录音开头算），[from] = 这截录音从哪一秒开始；[byChar] = 中文按字 */
@@ -35,7 +48,7 @@ class Heard(val text: String, val words: List<HeardWord>, val lastSound: Double?
 }
 
 /**
- * 按意思切段（D-001K）：说话停下来时先看这句话说完没有，再决定等多久；一直不停地说时，每隔半秒看一眼草稿，
+ * 按意思切段（D-001D）：说话停下来时先看这句话说完没有，再决定等多久；一直不停地说时，每隔半秒看一眼草稿，
  * 找已经说完的那句的句末回头切；下刀前把左半截单独再认一遍，停在“的、因为、because、the…”上就不切。
  *
  * 纯逻辑，不碰麦克风和识别器：收音循环每收满一窗调 [window]；要识别时回调 [ask]，识别完在同一个线程调 [reply]；要下刀时回调 [cut]。
@@ -54,6 +67,8 @@ class SmartCut(
     private val quietest: (lo: Double, hi: Double, win: Double) -> Double,
     /** 停顿处“说完了”的把握（0～1） */
     private val score: (Heard, openFrom: Double, speechEnd: Double) -> Double,
+    /** 按住说话：第一句往前多补，从录音开头算起（按下就开口时开头不丢） */
+    private val fromStart: Boolean = false,
 ) {
     enum class Kind { PAUSE, DRAFT, LONG, CHECK }
 
@@ -72,13 +87,19 @@ class SmartCut(
     private var wait = -1.0
     private var pauseAsked = false
     private var nextDraft = 0.0
-    private var epoch = 0
+    @Volatile private var epoch = 0
     private var draftBusy = false
     private var longAsked = -1.0
     private val rejected = ArrayDeque<Double>()
     private var longSpots: List<Spot> = emptyList()
     private var longNext = 0
     private val recent = FloatArray(1024)
+
+    /** 这个请求问的那段话已经切掉了，不用再识别（识别线程可以调） */
+    fun stale(a: Ask) = a.epoch != epoch
+
+    /** 切段自己正在看草稿（说满 [DRAFT_AFTER] 之后） */
+    val drafting: Boolean get() = openFrom >= 0 && now - openFrom >= DRAFT_AFTER
 
     /** 有没有正在说、还没切出来的话；没有就是 -1 */
     val open: Double get() = openFrom
@@ -98,7 +119,7 @@ class SmartCut(
         val speaking = prob >= 0.5f
         if (speaking) {
             if (openFrom < 0) {
-                openFrom = max(lastCut, began - PRE_ROLL)
+                openFrom = max(lastCut, began - if (fromStart && lastCut == 0.0) HOLD_PRE_ROLL else PRE_ROLL)
                 speech = 0.0
                 nextDraft = openFrom + DRAFT_AFTER
                 epoch++
@@ -146,7 +167,14 @@ class SmartCut(
     private var pauseEpoch = 0
 
     private fun cutAtPause(): Boolean {
-        if (wait < 0 || silence < wait || !pauseAsked) return false
+        if (!pauseAsked) return false
+        if (wait < 0) {
+            // 识别忙不过来，迟迟没说这句说完没有：不能一直等
+            if (silence < PAUSE_PATIENCE) return false
+            deliver(min(speechEnd + 0.1, now), false, "pause-late")
+            return true
+        }
+        if (silence < wait) return false
         deliver(min(speechEnd + 0.1, now), false, if (wait == WAIT_FAST) "pause-fast" else if (wait == WAIT_SLOW) "pause-slow" else "pause-mid")
         return true
     }
@@ -263,12 +291,15 @@ class SmartCut(
         const val RATE = 16000
         const val FRAME = WINDOW / RATE.toDouble()
         const val PRE_ROLL = 0.3
+        const val HOLD_PRE_ROLL = 2.0
         /** 停了这么久就开始判断说完没有 */
         const val CHECK = 0.2
         /** 说完了 / 说不准 / 没说完，各等多久才切 */
         const val WAIT_FAST = 0.25
         const val WAIT_MID = 0.55
         const val WAIT_SLOW = 1.3
+        /** 停了这么久还没等到打分，就当说完了 */
+        const val PAUSE_PATIENCE = 0.9
         const val SCORE_DONE = 0.6
         const val SCORE_OPEN = 0.3
         const val SCORE_SPAN = 12.0
