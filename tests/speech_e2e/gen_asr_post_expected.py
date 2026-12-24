@@ -40,6 +40,14 @@ def en_route_cases():
     return out
 
 
+def quiet_enough_cases():
+    """D-017L：韩/越/老挝这段算不算安静（放大前、整段两个信噪比都要够）"""
+    qs = [(45, 1, 40), (32, 1, 25), (31.9, 1, 45), (45, 1, 24.9), (18, 6, 48), (45, 8, 40), (45, 7.9, 40), (62, 16, 30),
+          (62, 16, 20), (None, 1, 26), (None, 1, 20), (45, 1, None)]
+    out = [{"raw": r, "gain": g, "snr": s, "min": m, "out": ac.quiet_enough(r, g, s, m)} for r, g, s in qs for m in (25.0,)]
+    return out + [{"raw": 45, "gain": 1, "snr": 60, "min": 1e9, "out": ac.quiet_enough(45, 1, 60, 1e9)}]   # 老挝 noisy 路门槛是正无穷
+
+
 def main():
     en = [r["asr"] for r in rows(ROOT / "tests/asr_correct/cases.jsonl") if r.get("lang") == "en"]
     en += [r["text"] for r in rows(HERE / "scripts/en.jsonl")][:400]
@@ -65,7 +73,8 @@ def main():
         cleanup += [{"lang": lang, "text": t, "out": ac.cleanup(t, lang)} for t in texts]
     pairs = [("zh", "en"), ("zh", "ja"), ("zh", "vi"), ("zh", "th"), ("en", "ko"), ("ja", "ko"), ("zh", "hi"), ("zh", "ms"), ("en", "ms")]
     codes = ["<|zh|>", "<|en|>", "<|ja|>", "<|ko|>", "<|yue|>", "<|nospeech|>", ""]
-    texts = ["你好", "hello", "こんにちは", "안녕하세요", "Xin chào", "", "123", "我觉得这个 presentation 不错", "You have sister 有兄弟姐妹吗", "I think 他 is ok"]
+    texts = ["你好", "hello", "こんにちは", "안녕하세요", "Xin chào", "", "123", "我觉得这个 presentation 不错", "You have sister 有兄弟姐妹吗", "I think 他 is ok",
+             "この presentation はいい", "그 morning 회의", "How도 is it"]
     pick = []
     for a, b in pairs:
         for c in codes:
@@ -78,9 +87,10 @@ def main():
             for last in (None, a, b):
                 whisper.append({"code": c, "a": a, "b": b, "last": last, "out": ac.pick_lang_whisper(c, a, b, last)})
     checked = []   # D-006L：中文 + 老挝/印地/马来，Whisper 说别的语言时再问 SenseVoice
-    for a, b in [("zh", "hi"), ("zh", "lo"), ("lo", "zh"), ("zh", "ms"), ("en", "hi"), ("zh", "th"), ("hi", "ms"), ("zh", "ar"), ("ar", "zh")]:
+    for a, b in [("zh", "hi"), ("zh", "lo"), ("lo", "zh"), ("zh", "ms"), ("en", "hi"), ("zh", "th"), ("hi", "ms"), ("zh", "ar"), ("ar", "zh"),
+                 ("ko", "lo"), ("lo", "ja"), ("en", "lo")]:
         for c in ["hi", "ur", "lo", "th", "km", "vi", "ms", "id", "zh", "yue", "en", "ja", "ko", "fr", "ar", "fa", ""]:
-            for sv in ["<|zh|>", "<|yue|>", "<|en|>", "<|ko|>", "<|nospeech|>", ""]:
+            for sv in ["<|zh|>", "<|yue|>", "<|en|>", "<|ja|>", "<|ko|>", "<|nospeech|>", ""]:
                 for last in (None, a):
                     checked.append({"code": c, "sv": sv, "a": a, "b": b, "last": last, "need": ac.needs_sv_check(c, a, b),
                                     "out": ac.pick_lang_whisper_checked(c, sv, a, b, last)})
@@ -91,7 +101,9 @@ def main():
                 for t, last in (("你好", None), ("hello", a), ("", b)):
                     assisted.append({"code": c, "text": t, "whisper": w, "a": a, "b": b, "last": last,
                                      "out": ac.pick_lang_assisted(c, t, w, a, b, last)})
-    unclear = ["", "。", "嗯", "好", "a", "え", "um uh", "hmm.", "ok", "嗯嗯，啊", "5", "Yes", "ครับ", "ก", "<|en|>"]
+    unclear = ["", "。", "嗯", "好", "a", "え", "um uh", "hmm.", "ok", "嗯嗯，啊", "5", "Yes", "ครับ", "ก", "<|en|>",
+               # R94 同类问题：各语言的单字回答不能当没听清，各语言的语气词要当没听清
+               "네.", "왜?", "응", "그.", "어", "음…", "3", "ừ", "Ừm.", "ờ", "อืม", "เอ่อ", "ไม่", "ອືມ", "ບໍ່", "はい", "は", "아 어", "ดี", "มี", "जी", "्"]
     unclear = [{"text": t, "out": ac.is_unclear(t)} for t in unclear]
     joins = []
     for lang, a, b in [("en", "manager", "ger and I left"), ("en", "tonight", "night we go"), ("en", "Hello.", "how are you"),
@@ -122,6 +134,7 @@ def main():
     out = {"snr": snr, "gate": gate, "english_fix": [{"text": t, "out": ac.english_fix(t)} for t in dict.fromkeys(en)], "cleanup": cleanup,
            "pick_lang": pick, "pick_lang_whisper": whisper, "pick_lang_whisper_checked": checked, "pick_lang_assisted": assisted, "is_unclear": unclear, "join": joins,
            "en_fast_route": en_route_cases(),
+           "quiet_enough": quiet_enough_cases(),
            "arabic": [{"text": t, "out": ac.has_arabic_script(t)} for t in ["یह कितने کا ہै", "यह कितने का है", "سلام", "ی"]]}
     p = ROOT / "app/src/test/resources/asr_post_expected.json"
     p.write_text(json.dumps(out, ensure_ascii=False, indent=0) + "\n", "utf-8")

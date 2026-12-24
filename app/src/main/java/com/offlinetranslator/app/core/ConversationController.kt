@@ -784,6 +784,9 @@ class ConversationController(context: Context, val settings: Settings, val model
     fun missingPacks() = ModelCatalog.packsFor(listOf(settings.myLang, settings.partnerLang), settings.mtModelUrl, settings.qualityTier)
         .filterNot { models.isInstalled(it) }
 
+    /** 默认一起下载、缺了不挡对话的包里还没装的 */
+    fun missingExtras() = ModelCatalog.defaultExtrasFor(settings.listenDiarize).filterNot { models.isInstalled(it) }
+
     /** 当前语言组合能否用自动模式 */
     fun canAutoDetect() = SpeechRecognizer.canAutoDetect(settings.myLang, settings.partnerLang)
 
@@ -1277,7 +1280,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         m.job = scope.async(Dispatchers.Default, start = CoroutineStart.LAZY) {
             val r = mtLock.withLock {
                 m.before = AdultContext.snapshot()
-                offline.translateStreaming(text, from, to, history()) { p ->
+                offline.translateStreaming(text, from, to, history(from, to)) { p ->
                     synchronized(m) {
                         m.partial = p
                         m.listener?.invoke(p)
@@ -1908,7 +1911,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         val from = m.fromLang
         val to = m.toLang
         val before = _state.value.messages.takeWhile { it.id != id }
-            .filter { it.status == MsgStatus.DONE }.takeLast(6).map { Turn(it.fromLang, it.source, it.translation) }
+            .filter { it.status == MsgStatus.DONE && ControlRules.samePair(it.fromLang, it.toLang, from, to) }.takeLast(6).map { Turn(it.fromLang, it.source, it.translation) }
         updateMessage(id) { it.copy(source = text, status = MsgStatus.TRANSLATING, error = null, timing = null, paras = emptyList()) }
         val since = historyStore.epoch
         typing.incrementAndGet()
@@ -1982,7 +1985,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 var viaOnline = false
                 val out = if (onlineActive()) {
                     val r = OnlineFirst().run(
-                        online = { cb -> online.translateStreaming(text, from, to, history(), cb) },
+                        online = { cb -> online.translateStreaming(text, from, to, history(from, to), cb) },
                         offline = offlineRun,
                         onPartial = onPartial,
                         onSwitch = { speaker.stopNow(); chunker.reset(); updateMessage(id) { it.copy(translation = "") } },
@@ -2193,6 +2196,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         scope.launch(Dispatchers.Default) {
             recognizer.retainOnly(langs)
             speaker.retainOnly(langs)
+            mtLock.withLock { offline.retainOnly(langs) }
             // 换了语言对：新方向（小模型、提示词开头缓存）马上热一遍，第一句不用等（D-005H）
             warmedAt = 0L
             if (missingPacks().isEmpty()) warmTranslator()
@@ -2587,7 +2591,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 }
             }
             // 联网翻译把已定稿部分当作上一句对话带上
-            val onlineHistory = { history() + listOfNotNull(lead?.let { Turn(from, turn.committedSource, turn.committedTranslation) }) }
+            val onlineHistory = { history(from, to) + listOfNotNull(lead?.let { Turn(from, turn.committedSource, turn.committedTranslation) }) }
             // 停顿时已经提前翻好（或正在翻）这一句：接着用；对不上就作废、退回亲密语境
             val spec = specMt?.also { specMt = null }
             val useSpec = spec != null && merged == null && spec.text == text && spec.from == from && spec.to == to && !onlineActive()
@@ -2835,7 +2839,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             if (hit == null && waits != null) waits.fresh++
             val tp = System.nanoTime()
             val t = hit ?: run {
-                val hist = if (ctx.size >= TurnWindow.CONTEXT_PIECES) emptyList() else history()
+                val hist = if (ctx.size >= TurnWindow.CONTEXT_PIECES) emptyList() else history(from, to)
                 offline.translateStreaming(piece, from, to, hist, lead = ctx.joinToString("\n").ifEmpty { null }, seam = turn.seamFor(pieces, i)) { p ->
                     onPiece(i, p, false)
                     onPartial(joined(outs + p))
@@ -2874,8 +2878,9 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
     }
 
-    private fun history(): List<Turn> = _state.value.messages
-        .filter { it.status == MsgStatus.DONE }
+    /** 最近几句对话当上文。只要现在这两种语言之间的（R96）：换过语言后，前一对语言的话会被当成这一对的原文塞进提示词 */
+    private fun history(from: Lang, to: Lang): List<Turn> = _state.value.messages
+        .filter { it.status == MsgStatus.DONE && ControlRules.samePair(it.fromLang, it.toLang, from, to) }
         .takeLast(6)
         .map { Turn(it.fromLang, it.source, it.translation) }
 

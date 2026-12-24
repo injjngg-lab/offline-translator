@@ -125,6 +125,10 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
         ModelCatalog.packsFor(listOf(settings.myLang, settings.partnerLang), settings.mtModelUrl, settings.qualityTier)
             .map { it.id }.toSet()
     }
+    /** 默认一起下的（旁听/耳机同传用）：算进“全部下载”，但没有它也能对话；用户自己删过就不再算 */
+    val extras = remember(refresh) {
+        ModelCatalog.defaultExtrasFor(settings.listenDiarize).map { it.id }.toSet() - center.removed
+    }
     // 当前档位的全部模型，加上另一档位已下载、或下了一半的模型（方便删除腾空间）
     val all = remember(refresh) {
         val tier = settings.qualityTier
@@ -136,8 +140,8 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
     }
     val mtPack = all.first { ModelCatalog.isMtPack(it) }
     val installedIds = remember(refresh) { all.filter { models.isInstalled(it) }.map { it.id }.toSet() }
-    val neededPacks = all.filter { it.id in needed }
-    val optionalPacks = all.filter { it.id !in needed }
+    val neededPacks = all.filter { it.id in needed || it.id in extras }
+    val optionalPacks = all.filter { it.id !in needed && it.id !in extras }
 
     fun start(pack: ModelPack) {
         askNotificationOnce()
@@ -214,7 +218,7 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
             items(neededPacks, key = { it.id }) { pack ->
                 ModelCard(
                     pack = pack,
-                    needed = true,
+                    needed = pack.id in needed,
                     installed = pack.id in installedIds,
                     installedMb = if (pack.id in installedIds) remember(refresh) { models.installedSizeMb(pack) } else 0L,
                     progress = progress[pack.id],
@@ -289,7 +293,7 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
             confirmButton = {
                 TextButton(onClick = {
                     models.delete(pack)
-                    center.clear(pack.id)
+                    center.markRemoved(pack.id)
                     confirmDelete = null
                     localRefresh++
                 }) { Text(if (pack.id in installedIds) tr("删除") else tr("清除"), color = AppColors.Danger, fontWeight = FontWeight.SemiBold) }
