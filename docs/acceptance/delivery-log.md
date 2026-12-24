@@ -226,7 +226,7 @@
   - 小结：小米特大领先，X-ASR 在译文上不比现用好、嘈杂偏差，退为备选。但小米的译文好处还不到能拍板的程度，要靠大测定。
   - 整链路测试已能跑小米特大（app_chain.M_XM_ZH = xm-zip-xlarge-b1，E2E_ASR_OVERRIDE="zh:standard=xm-zip-xlarge-b1"）：下载后自动压缩、带标点模型，英文全大写和拆开的缩写会改回来（zh_punct.fix_case）。本机试通。
   - D-017L 续的安卓编译、单元测试、真实模型、模拟器全过（云端运行 51627433748）。
-- 还没做：整链路大测。等 PR 160（SenseVoice 锁中文，做对照要用）合并、PR 156 和 157 测完再开，分片 ≤3；续做从 run-bench.txt 写 langs=zh 开始。
+- 还没做：整链路大测。PR 157 已合并（SenseVoice 锁中文做对照），先看云端小样本冒烟（运行 51650956517），再用 GitHub 的机器开大测，分片 ≤3；续做从 run-bench.txt 写 langs=zh 开始。
 - 工具：tests/speech_e2e/hims_asr.py 加候选 xasr-zh、xm-zip-small/medium/large/xlarge、sv2024-zh 等；并排打分 asr_side_by_side.py、口音取样 accent_sample.py；app_chain 加 M_XASR_ZH（没接默认）。
 - 用户验收：待反馈
 
