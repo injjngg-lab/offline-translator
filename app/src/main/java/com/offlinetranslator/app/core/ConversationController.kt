@@ -226,6 +226,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         if (langGenFor != now) { if (langGenFor != null) langGenCount++; langGenFor = now }
         langGenCount
     }
+    /** 清空对话：之前说的、还没处理完的话也一并作废（和换语言同一个版本号） */
+    private fun voidQueued() = synchronized(langGenLock) { langGenCount++ }
 
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state
@@ -469,7 +471,8 @@ class ConversationController(context: Context, val settings: Settings, val model
                     rethrowIfStopped(e)
                     // 译到一半出错的那句如果正压着，不再念半截
                     synchronized(holdLock) { if (hold?.pending == null) hold = null }
-                    markFailed(s.id, e, tr("处理失败，请再说一遍"))
+                    // 并句后这一段自己的气泡已经去掉、内容在上一句的气泡里：标那个气泡，别让它一直停在“翻译中”（审查 A9）
+                    markFailed(processingId ?: s.id, e, tr("处理失败，请再说一遍"))
                     _state.update { it.copy(busy = !segments.isEmpty) }
                 } finally {
                     processingId = null
@@ -1634,6 +1637,8 @@ class ConversationController(context: Context, val settings: Settings, val model
     }
 
     fun clear() {
+        // 正在处理和排着队的话作废：屏幕都清空了，不再念出一句看不到的话、也不存进新的一段记录（审查 A9）
+        voidQueued()
         endDraft()
         synchronized(specLock) { pendingTails.clear() }
         interruptSpeaking()
@@ -2113,8 +2118,18 @@ class ConversationController(context: Context, val settings: Settings, val model
                 }
             } catch (e: Throwable) {
                 rethrowIfStopped(e)
+                // 上一句已经被取来准备并句（hold 取走了）：它译好、显示过的内容照常存进对话记录，不跟着这次识别出错一起丢（审查 A9）
+                saveMergedPending(merge)
                 releaseHold()
                 markFailed(seg.id, e, tr("识别失败，请再说一遍"))
+                return
+            }
+            if (seg.langGen != langGen) {
+                // 识别的这会儿换了语言或清空了对话：这句作废（不翻、不念、不存），被取来并句的上一句照常存
+                saveMergedPending(merge)
+                clearDraftTails { DraftRules.folds(it, seg.epoch) }.also { settlePending(upTo = seg.epoch) }
+                removeMessage(seg.id)
+                runCatching { com.offlinetranslator.app.diag.DiagJournal.record("drop", mapOf("msg" to seg.id, "why" to "lang", "at" to "asr")) }
                 return
             }
             val from = langOf(side)
@@ -2324,6 +2339,14 @@ class ConversationController(context: Context, val settings: Settings, val model
                 dropHold(id)
                 saveMergedPending(merged)
                 updateMessage(id) { it.copy(status = MsgStatus.FAILED, error = tr("没有得到译文，请再说一遍")) }
+                return
+            }
+            if (seg.langGen != langGen) {
+                // 翻译的这会儿换了语言或清空了对话：不念、不存；没并句的气泡去掉，并进上一句的那个气泡保持原样
+                dropHold(id)
+                saveMergedPending(merged)
+                if (merged == null) removeMessage(id) else updateMessage(id) { it.copy(status = MsgStatus.DONE) }
+                runCatching { com.offlinetranslator.app.diag.DiagJournal.record("drop", mapOf("msg" to id, "why" to "lang", "at" to "mt")) }
                 return
             }
             turn.openTranslation = finalText
