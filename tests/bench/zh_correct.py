@@ -63,6 +63,16 @@ def syl_tone(text):
     return [char_py_tone(c) for c in text]
 
 
+def tone_ok(w, to):
+    """成人语境（或亲密模式）下、这句本身没有明确成人说法、一句只有一处同音成人词时的把关（D-001O，12-24 热词误听复查）：
+    两个字整个换掉（两字都不同）时声调也要一样才改。识别乱写出来的两字（事有→湿疣、见施→捡尸、禁令→淋病、危胁→猥亵）
+    声调几乎都对不上；真听错的（钢胶→肛交、淡淡→蛋蛋）声调一样。单字改（鼻→逼、设→射）和留了一个字的不受影响。
+    真实识别结果 6.5 万句（亲密模式开）：真人日常句改错 91→25 句，亲密台词改错 62→1 句，改对的只少 2～3%。"""
+    if len(w) != 2 or len(to) != 2 or any(a == b for a, b in zip(w, to)):
+        return True
+    return all(char_py_tone(a)[-1:] == char_py_tone(b)[-1:] for a, b in zip(w, to))
+
+
 def build_index(words, sylf=None):
     """任意一组中文目标词（纯汉字 2–4 字）的读音索引：新词表的同音纠错用（new_words.zh_fixer，App: ChineseHomophoneFixer.withForms）"""
     idx = {}
@@ -88,15 +98,20 @@ WORDS = _jieba_words()
 
 # 这些片段是很常见的普通说法，只是 jieba 词典里没有，读音又碰巧和成人词一样：任何时候都不改。
 # 来自整链路测试集 2400 多句普通中文（真人转写 + 旅行/日常台词）里被误改的句子（12-15）。App 里 ChineseHomophoneFixer.PROTECT 必须一致。
-PROTECT = {"取票", "他要", "她要", "它要", "人要", "一进", "新伙伴", "时候要", "好物", "千玺", "叫叫", "幺六"}
+PROTECT = {"取票", "他要", "她要", "它要", "人要", "一进", "新伙伴", "时候要", "好物", "千玺", "叫叫", "幺六",
+           # D-001O（12-24 热词误听复查）：我操 本身就是对的写法（把我操爽了→把卧槽爽了 是改错）；新玩具→性玩具 只差 in/ing
+           "我操", "新玩具"}
 
 
-def correct(text, cold=False, idx=None, forms=None, sylf=None):
+def correct(text, cold=False, idx=None, forms=None, sylf=None, tone=False):
     """返回 (纠正后文本, [(原词, 改成)])。只看由完整 jieba 词拼成的 2–4 字片段，避免跨词误改（我们一起 ≠ 梦遗）。
 
     cold=True：这句话本身没有任何明确的成人说法、对话也不在成人语境里（App：AdultContext.peek 为假）。这时把普通话改成
     成人词风险很大（真机会出现“你取票了吗→你去嫖了吗”），只在证据足够时才改：一句里有两处不同的同音成人词，
-    或者改成的词有 3 个字以上、且原文那几个字各自成词（小木狗→小母狗；新伙伴 里“伙伴”是词，不改）。"""
+    或者改成的词有 3 个字以上、且原文那几个字各自成词（小木狗→小母狗；新伙伴 里“伙伴”是词，不改）。
+
+    tone=True：只因对话在成人语境 / 亲密模式开着才不按 cold 规则、这句本身没有明确成人说法时：一句只有一处同音成人词、
+    又是两个字整个换掉的，声调也要一样才改（见 tone_ok）。这句本身就露骨时照旧（真机截图 迪拉→滴蜡 要改）。"""
     import jieba
     idx = IDX if idx is None else idx
     forms = FORMS if forms is None else forms
@@ -127,6 +142,8 @@ def correct(text, cold=False, idx=None, forms=None, sylf=None):
             k += 1
     if cold and len({p[3] for p in plan}) < 2:
         plan = [p for p in plan if len(p[3]) >= 3 and all(len(t) == 1 for t in toks[p[0]:p[0] + p[1]])]
+    elif tone and len({p[3] for p in plan}) < 2:
+        plan = [p for p in plan if tone_ok(p[2], p[3])]
     by = {p[0]: p for p in plan}
     out, fixes, k = [], [], 0
     while k < len(toks):

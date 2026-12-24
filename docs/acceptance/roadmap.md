@@ -992,6 +992,13 @@ D-005 做完后的缺口分三块，排序按它们来：
 
 **D-013V 实时字幕无内容声音（12-24）资料与取舍**：找测试数据时比了 VocalSound（笑、叹气、咳嗽、喷嚏等 6 类，无尖叫/呻吟）、EmoGator（情绪类短声音）、MNV-17（普通话表演类非言语声音），选 OpenSLR 99 Deeply Nonverbal Vocalization：16 类里正好有喘气、呻吟、尖叫、哭、笑，手机录、16 kHz、带年龄可只取成年人，44 MB 可在 CI 直接下（许可 CC BY-NC-ND，只测不存）。取舍：只按识别出的文字判（App 现有 isNoise）能把中文/日语误出大幅降下来，但喷嚏被听成“Yeah.”这类靠文字分不出，要在识别前加声音分类（YAMNet 类，AudioSet 里 Speech 与 Laughter/Cough/Screaming 分开），排进下一轮；灰字 0.3 秒一拍出字更早但更跳、更费电，不用，只用“忙完马上补”。
 
+### D-001O 热词表会不会导致误听（12-24，线程“查热词表会不会导致误听”）
+
+- 查了：上下文偏置（contextual biasing）的误触发问题——热词表越大、偏置分越高，普通话越容易被“听成”表里的词（over-biasing / false alarm），常见对策是按场景只加载相关热词、给热词设门槛分、或在用到时才挂上（arXiv 2512.21828、2509.05908 等）；sherpa-onnx 热词文档：热词可在每段话建流时单独传（create_stream(hotwords)，/ 分隔），不必写死在识别器配置里。
+- 用了：越南语成人词热词改为只在亲密模式开时按每段话传（同一识别器，结果和热词文件逐句一致）；中文同音纠错在“只因亲密模式/成人语境才放宽、这句本身不露骨”时加声调把关（两字整换要声调一样）。
+- 没照搬：按读音相似度打分的软门槛（要调参，现有拼音完全相同 + 声调把关已够）；把话题词全部按冷规则处理（真人日常句改错少一半，但亲密句改对的少 8%～18%，不划算）。
+- 以后扩词表/改纠错后的复查工具：tests/bench/asr_fix_scan.py（整链路逐条识别结果开/关纠错比），越南语热词 tests/speech_e2e/vi_hotword_ab.py。
+
 ### D-001M 模型调用方式核对（12-23，线程“核对各模型调用方式是否合规”）
 
 - 查了：混元 Hy-MT3 / Hy-MT2 官方 README（提示词表、推荐采样、无默认系统提示），HY-MT1.5 模型页（上下文模板出处）；官方 GGUF 文件头里的对话模板和 BOS 设置；llama.cpp b13002 `llama-chat.cpp` 模板识别顺序（本机编译实测拼法）；小米 MiLMMT-46 模型卡；Cohere Transcribe 2.0/Nano 模型页与 processor_config、两个 sherpa 转换包说明；sherpa-onnx v2.0.4 的 Qwen3-ASR / SenseVoice / Cohere 源码；Qwen3-ASR README；谷歌 Gemini 3 开发者指南；PaddleOCR 推理预处理。
