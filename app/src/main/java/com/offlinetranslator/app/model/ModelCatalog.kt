@@ -137,6 +137,17 @@ object ModelCatalog {
     )
 
     /**
+     * 旁听“区分说话人”（D-016S）：3D-Speaker CAM++ 中英 advanced 声纹模型（28 MB，Apache-2.0）。
+     * 1945 句真人对话逐句分人（上限 3 人）分错 6.3%，每句约 29 ms；ERes2NetV2（71 MB）准约 1–2 点但慢 6 倍。
+     * 可选下载：只有打开旁听里的“区分说话人”才用，不进必需清单。
+     */
+    val SPEAKER = ModelPack(
+        "speaker-campplus", trKey("区分说话人（3D-Speaker CAM++ 声纹）"), 28,
+        listOf(gh("speaker-recongition-models", "3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx", false)),
+        noteZh = trKey("旁听模式“区分说话人”用；模型许可 Apache-2.0"),
+    )
+
+    /**
      * 日语（两档，D-013L 12-21）：HAAS 日语 v1.5（third-intelligence/Haas-ja-v1.5，629M，FastConformer + TDT；
      * 第三方 sakurasui 转成 sherpa int8，转存 model-mirror）。真人日常口语同集（hims run 50854088788）比 v1.0：
      * 日常 21.4→20.2%、安静 19.4→18.3%、外放 31.8→25.5%、嘈杂 43.9→37.1%，实时率 0.084→0.040（快一倍）。
@@ -875,5 +886,5 @@ object ModelCatalog {
 
     /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS] 是可选下载；[MT_LO] 约 2.5 GB、[MT_VNX] 门控转存，都不进 CI 模型清单 */
     fun allPacks(mtUrl: String, tier: QualityTier): List<ModelPack> =
-        listOf(VAD) + allAsrPacks(tier) + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_VNX, MT_VNX_BASE, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS)
+        listOf(VAD) + allAsrPacks(tier) + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_VNX, MT_VNX_BASE, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS, SPEAKER)
 }

@@ -78,6 +78,7 @@
             android:excludeFromRecents="true"
             android:label="@string/process_text_label"
             android:taskAffinity=""
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density|fontScale|keyboard|keyboardHidden|navigation|layoutDirection"
             android:theme="@style/Theme.OfflineTranslator.Translucent"
             android:windowSoftInputMode="stateHidden">
             <intent-filter>

@@ -18,8 +18,27 @@ object StorageJanitor {
 
     private val UPDATE_NAME = Regex("""^offline-translator-(\d+)\.apk(\.part)?$""")
 
+    /** 下了一半就没再管的模型文件留多久：一周内回来还能断点续传，再久就删掉腾空间 */
+    const val PART_KEEP_MS = 7 * 24 * 60 * 60 * 1000L
+
+    /**
+     * 模型目录里下了一半的文件（.part 及其旁边的 .len、导入到一半的 .import），超过 [keepMs] 没动过就删。
+     * 装好的模型、用户导入的模型不动。返回删了几个。
+     */
+    fun cleanStaleParts(modelsRoot: File, now: Long, keepMs: Long = PART_KEEP_MS): Int {
+        var n = 0
+        modelsRoot.listFiles()?.filter { it.isDirectory }?.forEach { dir ->
+            dir.listFiles()?.forEach { f ->
+                val half = f.name.endsWith(".part") || f.name.endsWith(".part.len") || f.name.endsWith(".import")
+                if (f.isFile && half && f.lastModified() <= now - keepMs && f.delete()) n++
+            }
+        }
+        return n
+    }
+
     /** 启动时调用（后台线程） */
     fun runAtStartup(ctx: Context, installedCode: Long) {
+        runCatching { cleanStaleParts(File(ctx.getExternalFilesDir(null) ?: ctx.filesDir, "models"), System.currentTimeMillis()) }
         runCatching { cleanPhotos(File(ctx.cacheDir, PHOTO_DIR), System.currentTimeMillis(), PHOTO_KEEP_MS) }
         runCatching { cleanUpdates(File(ctx.cacheDir, UPDATE_DIR), installedCode) }
     }

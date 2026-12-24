@@ -109,12 +109,18 @@ fun FileTranslateScreen(
             try {
                 val vad = controller.vadModelPath() ?: throw java.io.IOException(tr("请先到“模型管理”下载说话检测模型"))
                 phase = tr("正在读取声音…")
-                val decoded = withContext(Dispatchers.IO) {
-                    AudioFileDecoder.decode(context, u, onProgress = { progress = it * 0.1f }, cancelled = { me?.isActive == false })
+                // 整段声音只在这个块里留着：切完句各段自己有一份，后面识别翻译的十几分钟里不再占着几百 MB（长录音内存不够，审查 A8）
+                var audioSec = 0.0
+                var truncated = false
+                val pieces = run {
+                    val decoded = withContext(Dispatchers.IO) {
+                        AudioFileDecoder.decode(context, u, onProgress = { progress = it * 0.1f }, cancelled = { me?.isActive == false })
+                    }
+                    audioSec = decoded.samples.size / AudioFileDecoder.TARGET_RATE.toDouble()
+                    truncated = decoded.truncated
+                    phase = tr("正在切分句子…")
+                    withContext(Dispatchers.Default) { FileSegmenter.segment(vad, decoded.samples, cancelled = { me?.isActive == false }) }
                 }
-                val audioSec = decoded.samples.size / AudioFileDecoder.TARGET_RATE.toDouble()
-                phase = tr("正在切分句子…")
-                val pieces = withContext(Dispatchers.Default) { FileSegmenter.segment(vad, decoded.samples) }
                 if (pieces.isEmpty()) throw java.io.IOException(tr("文件里没有听到说话声"))
                 // R60（用户 12-21“做成两个选项好了”）：准确 = 高质量识别 + 混元带前几句上文；快速 = 当前档位的快识别和翻译（能带上文的模型照样带）。
                 // 不做“初稿 + 后台精修”两遍
@@ -140,15 +146,18 @@ fun FileTranslateScreen(
                     if (idx < lines.size) lines[idx] = lines[idx].copy(translation = tr.orEmpty(), failed = tr.isNullOrBlank())
                 }
                 val used = (System.currentTimeMillis() - t0) / 1000
-                val head = if (decoded.truncated) tr("完成（文件太长，只翻了前 {0} 分钟）", AudioFileDecoder.MAX_SECONDS / 60) else tr("完成，共 {0} 句", lines.size)
+                val head = if (truncated) tr("完成（文件太长，只翻了前 {0} 分钟）", AudioFileDecoder.MAX_SECONDS / 60) else tr("完成，共 {0} 句", lines.size)
                 phase = tr("{0} · 录音 {1}，用时 {2}", head, FilePlan.clock(audioSec.toLong()), FilePlan.clock(used))
                 progress = 1f
             } catch (e: CancellationException) {
-                phase = tr("已停止")
+                // 又选了一个新文件时旧任务才收尾：界面已经归新任务管，旧任务不再改状态
+                if (job === me) phase = tr("已停止")
+            } catch (e: OutOfMemoryError) {
+                if (job === me) error = tr("文件太长，手机内存不够，请剪短一些再试")
             } catch (e: Throwable) {
-                error = e.message ?: tr("处理失败，请换个文件试试")
+                if (job === me) error = e.message?.takeIf { com.offlinetranslator.app.i18n.L10n.looksFriendly(it) } ?: tr("处理失败，请换个文件试试")
             } finally {
-                running = false
+                if (job === me) running = false
             }
         }
     }

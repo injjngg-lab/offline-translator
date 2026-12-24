@@ -7,6 +7,7 @@ import com.offlinetranslator.app.core.Settings
 import com.offlinetranslator.app.core.QualityTier
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -134,6 +135,11 @@ class ModelManager(private val context: Context, private val settings: Settings)
                     part.delete()
                 } else {
                     val target = File(dir, f.fileName)
+                    // 审查 U5：整个 GGUF 文件（不是分片）装上前看一眼文件头，坏的删掉让用户重下，免得加载时原生闪退
+                    if (f.fileName.endsWith(".gguf", ignoreCase = true) && !looksLikeGguf(part)) {
+                        part.delete()
+                        throw IOException(tr("下载的模型文件损坏，请重新下载"))
+                    }
                     target.delete()
                     if (!part.renameTo(target)) throw IOException(tr("无法保存 {0}", f.fileName))
                 }
@@ -240,7 +246,10 @@ class ModelManager(private val context: Context, private val settings: Settings)
         val req = Request.Builder().url(url).apply {
             if (existing > 0) header("Range", "bytes=$existing-")
         }.build()
-        http.newCall(req).execute().use { resp ->
+        val call = http.newCall(req)
+        // 点暂停（协程被取消）时马上断开连接：原来要等下一块数据到来或 60 秒读超时才停，网络卡住时暂停像没反应
+        val onCancel = coroutineContext[Job]?.invokeOnCompletion { call.cancel() }
+        try { call.execute().use { resp ->
             if (resp.code == 416 && existing > 0) {
                 // 断点已到文件末尾（上次其实下完了），或服务器不认这个断点：重新开始
                 part.delete()
@@ -289,8 +298,17 @@ class ModelManager(private val context: Context, private val settings: Settings)
                 }
             }
             lenFile.delete()
-        }
+        } } catch (e: IOException) {
+            // 连接是被暂停打断的：按“已取消”收尾，不当成网络错误去重试
+            coroutineContext.ensureActive()
+            throw e
+        } finally { onCancel?.dispose() }
     }
+
+    /** 不压缩的翻译模型（GGUF）开头四个字节固定是 GGUF；不是就说明下到的不是模型（错误页、被截断后拼错的文件） */
+    internal fun looksLikeGguf(f: File): Boolean = runCatching {
+        f.inputStream().use { s -> val b = ByteArray(4); s.read(b) == 4 && String(b, Charsets.US_ASCII) == "GGUF" }
+    }.getOrDefault(false)
 
     private suspend fun extractTarBz2(archive: File, destDir: File) {
         val canonicalDest = destDir.canonicalPath + File.separator

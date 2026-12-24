@@ -316,6 +316,42 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putBoolean("listenWhileSpeaking", v).apply()
 
     /**
+     * 旁听模式（D-016S，用户 12-20：“只是想知道对方外国人在说什么，自己并不说话”）：只按对方语言听（不判断语种，
+     * 每句省 0.1–0.4 秒，越南语/泰语也不会被认成中文），整屏字幕式显示中文译文，屏幕常亮。
+     */
+    var listenMode: Boolean
+        get() = prefs.getBoolean("listenMode", false)
+        set(v) = prefs.edit().putBoolean("listenMode", v).apply()
+
+    /** 旁听时朗读译文（默认关：旁听多半不想出声；戴耳机时可打开） */
+    var listenSpeak: Boolean
+        get() = prefs.getBoolean("listenSpeak", false)
+        set(v) = prefs.edit().putBoolean("listenSpeak", v).apply()
+
+    /**
+     * 耳机同传（R89，D-001J，用户 12-24：“戴着耳机对方一边说，耳朵里一边听译好的中文”）：旁听时戴着耳机就边听边念、不停收音、
+     * 每句都念（落后时自动加快）。默认开，只在检测到耳机时生效；没戴耳机照旧（按“朗读开/不朗读”）。
+     */
+    var earInterp: Boolean
+        get() = prefs.getBoolean("earInterp", true)
+        set(v) = prefs.edit().putBoolean("earInterp", v).apply()
+
+    /** 耳机同传时用耳机的麦克风收音（默认关 = 手机麦克风收对方，蓝牙耳机只放声音，用户 12-24 确认） */
+    var earMic: Boolean
+        get() = prefs.getBoolean("earMic", false)
+        set(v) = prefs.edit().putBoolean("earMic", v).apply()
+
+    /** 旁听时按声音区分说话人（说话人 1/2/3，需要 28 MB 声纹模型） */
+    var listenDiarize: Boolean
+        get() = prefs.getBoolean("listenDiarize", true)
+        set(v) = prefs.edit().putBoolean("listenDiarize", v).apply()
+
+    /** 旁听时大约最多几个人说话（区分说话人的人数上限；实测给上限比不限少错约四分之一） */
+    var listenSpeakers: Int
+        get() = prefs.getInt("listenSpeakers", SpeakerTracker.DEFAULT_MAX_SPEAKERS).coerceIn(2, 6)
+        set(v) = prefs.edit().putInt("listenSpeakers", v.coerceIn(2, 6)).apply()
+
+    /**
      * 切到其他应用、锁屏时继续听和翻译（R48，D-001B）：开始听时启动“对话进行中”前台服务（通知栏显示最新译文）。
      * 关掉就恢复原来的：一离开对话页就停止收音。
      */
