@@ -59,7 +59,7 @@ def main():
         "it costs 640 dollars at 640", "Room 1208 at 945 sharp", "until 1260 and", "at 0745",
     ]
     cleanup = []
-    for lang in ("zh", "en", "ja", "ko", "vi", "th", "hi", "ms", "ar"):
+    for lang in ("zh", "en", "ja", "ko", "vi", "th", "lo", "hi", "ms", "ar"):
         src = HERE / f"scripts/{lang}.jsonl"
         if not src.exists():
             src = ROOT / f"tests/asian4/scripts/{lang}.jsonl"
@@ -67,6 +67,9 @@ def main():
         texts += [t.upper() for t in texts[:20]] + [t.lower() for t in texts[:10]]
         texts += ["<|en|><|NEUTRAL|>HELLO THERE<unk>", "嘘、 そんな した よ 、 OK sure", "  ", "ab",
                   "私のdからリアルミルクもどうぞ", "gは2つのみ!", "a型です、OKですか", "iPhoneとx線"]   # 12-22 真机日语单个小写字母
+        # R94：选了哪种语言就只出那种语言的字（短声音、嘈杂时模型常猜成别的语言）
+        texts += ["うん。そうね。", "저기谁?", "我们네走吧.", "回度一。", "꼭国고。", "そう。", "嗯。", "啊哦。", "哦。", "Okay.", "我用WiFi",
+                  "สวัสดี", "ສະບາຍດີ", "user", "User。", "language Chinese你好", "language Chinese", "３０ｶﾞ", "ー", "."]
         cleanup += [{"lang": lang, "text": t, "out": ac.cleanup(t, lang)} for t in texts]
     pairs = [("zh", "en"), ("zh", "ja"), ("zh", "vi"), ("zh", "th"), ("en", "ko"), ("ja", "ko"), ("zh", "hi"), ("zh", "ms"), ("en", "ms")]
     codes = ["<|zh|>", "<|en|>", "<|ja|>", "<|ko|>", "<|yue|>", "<|nospeech|>", ""]

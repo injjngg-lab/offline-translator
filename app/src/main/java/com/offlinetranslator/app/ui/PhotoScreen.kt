@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -29,6 +30,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -55,6 +58,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -93,6 +97,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import com.offlinetranslator.app.core.ConversationController
 import com.offlinetranslator.app.core.Lang
@@ -165,8 +170,9 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr("返回"), tint = AppColors.Text) }
-            Text(tr("拍照翻译"), fontSize = AppType.body, fontWeight = FontWeight.SemiBold, color = AppColors.Text)
-            Spacer(Modifier.weight(1f))
+            // 标题让位给语言选择：放不下就换行，不切字
+            Text(tr("拍照翻译"), Modifier.weight(1f).padding(end = 4.dp), fontSize = AppType.body, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold,
+                color = AppColors.Text, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             LangPicker(session.from, tr("原文")) { if (it != session.from) { session.from = it; if (it == session.to) session.to = if (it == Lang.ZH) Lang.EN else Lang.ZH; session.redoAll() } }
             IconButton(onClick = {
                 val f = session.from
@@ -216,7 +222,7 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
             val idx = current.coerceIn(0, pages.size - 1)
             val page = pages[idx]
             // 状态行
-            PageStatus(page, controller.settings.showTiming)
+            PageStatus(page, controller.settings.showTiming, onRetry = { session.retranslate(page) })
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (listMode) {
                     BlockList(page)
@@ -284,7 +290,7 @@ private fun LangPicker(lang: Lang, label: String, onPick: (Lang) -> Unit) {
                 .clickable(onClickLabel = tr("选择{0} 语言", label)) { open = true }.padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(lang.label, fontSize = AppType.body, color = AppColors.Text, fontWeight = FontWeight.Medium)
+            Text(shortLangName(lang.label), fontSize = AppType.body, color = AppColors.Text, fontWeight = FontWeight.Medium)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             Lang.entries.forEach { l ->
@@ -300,20 +306,21 @@ private fun LangPicker(lang: Lang, label: String, onPick: (Lang) -> Unit) {
 
 @Composable
 private fun EmptyPhotoState(onShoot: () -> Unit, onAlbum: () -> Unit, modifier: Modifier) {
-    Column(modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+    // 分屏、大字体时放不下就能往下滑，不把“从相册选”压扁
+    Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Icon(Icons.Filled.PhotoCamera, null, Modifier.size(56.dp), tint = AppColors.Primary)
         Spacer(Modifier.height(12.dp))
         Text(tr("拍菜单、文档、合同，离线翻译"), fontSize = AppType.source, color = AppColors.Text, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(6.dp))
         Text(tr("拍正、拍清楚、光线亮一些效果最好；多页文档可以连拍或一次选多张"), fontSize = AppType.body, color = AppColors.TextDim, textAlign = TextAlign.Center)
         Spacer(Modifier.height(24.dp))
-        Button(onClick = onShoot, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+        Button(onClick = onShoot, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
             Icon(Icons.Filled.PhotoCamera, null)
             Spacer(Modifier.width(8.dp))
             Text(tr("拍照"))
         }
         Spacer(Modifier.height(12.dp))
-        OutlinedButton(onClick = onAlbum, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+        OutlinedButton(onClick = onAlbum, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
             Icon(Icons.Filled.PhotoLibrary, null)
             Spacer(Modifier.width(8.dp))
             Text(tr("从相册选"))
@@ -333,7 +340,7 @@ private fun BarAction(icon: androidx.compose.ui.graphics.vector.ImageVector, lab
 }
 
 @Composable
-private fun PageStatus(page: PhotoSession.Page, showTiming: Boolean) {
+private fun PageStatus(page: PhotoSession.Page, showTiming: Boolean, onRetry: () -> Unit) {
     val text = when (page.stage) {
         PhotoSession.Stage.LOADING -> tr("正在打开图片…")
         PhotoSession.Stage.RECOGNIZING -> tr("正在识别文字…")
@@ -350,6 +357,7 @@ private fun PageStatus(page: PhotoSession.Page, showTiming: Boolean) {
         }
         Spacer(Modifier.width(8.dp))
         Text(text, fontSize = AppType.caption, color = AppColors.TextDim, modifier = Modifier.weight(1f))
+        if (page.stage == PhotoSession.Stage.FAILED) TextButton(onClick = onRetry) { Text(tr("重试"), fontSize = AppType.caption) }
         if (page.online) {
             Icon(Icons.Filled.Cloud, null, Modifier.size(12.dp), tint = AppColors.TextDim)
             Text(tr(" 联网翻译"), fontSize = AppType.caption, color = AppColors.TextDim)

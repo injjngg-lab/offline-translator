@@ -36,6 +36,12 @@ object LastUsed {
     @Volatile var previousStep: String? = null
         private set
 
+    /** 清除诊断数据时用：上次的原生步骤不再带进包里（模型名那两项是当前状态，留着） */
+    fun clearStep() {
+        previousStep = null
+        prefs?.edit()?.remove(STEP)?.remove("$STEP.at")?.apply()
+    }
+
     private const val STEP = "native_step"
 
     fun save(key: String, text: String) {

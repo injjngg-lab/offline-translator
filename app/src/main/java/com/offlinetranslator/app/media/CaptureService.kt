@@ -125,11 +125,11 @@ class CaptureService : Service() {
             if (key == CaptionOverlay.KEY_COLOR || key == CaptionOverlay.KEY_BG || key == CaptionOverlay.KEY_SIZE) ov.refreshLook()
             if (key == CaptionOverlay.KEY_PACE) e.eager = CaptionOverlay.eagerOf(this)
             if (key == CaptionOverlay.KEY_SRC_LANG || key == CaptionOverlay.KEY_DST_LANG) {
-                e.setSource(CaptionLang.fixed(this), controller.settings.partnerLang)
-                e.setTarget(CaptionLang.target(this))
-                ov.refreshLang()
+                followLangs(e, ov, controller)
             }
         }.also { getSharedPreferences(CaptionOverlay.PREFS, MODE_PRIVATE).registerOnSharedPreferenceChangeListener(it) }
+        // 对话页换了两种语言：没单独指定过的就跟着换
+        controller.onPairChanged = { main.post { if (engine === e) followLangs(e, ov, controller) } }
         val sc = CoroutineScope(SupervisorJob() + Dispatchers.Main)
         sc.launch { e.view.collect { ov.render(it); _captionView.value = it } }
         engine = e; overlay = ov; uiScope = sc
@@ -138,7 +138,15 @@ class CaptureService : Service() {
         return true
     }
 
+    /** 按现在的选择（没单独选过就跟对话的两种语言）更新听什么、翻成什么、悬浮窗标签 */
+    private fun followLangs(e: CaptionEngine, ov: CaptionOverlay, c: com.offlinetranslator.app.core.ConversationController) {
+        e.setSource(CaptionLang.fixed(this), c.settings.partnerLang)
+        e.setTarget(CaptionLang.target(this))
+        ov.refreshLang()
+    }
+
     private fun stopCaption() {
+        if (engine != null) (application as? com.offlinetranslator.app.TranslatorApp)?.controller?.onPairChanged = null
         langListener?.let { getSharedPreferences(CaptionOverlay.PREFS, MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(it) }
         langListener = null
         uiScope?.cancel(); uiScope = null

@@ -106,4 +106,18 @@ class EnglishAsrFixerTest {
             assertEquals(s, EnglishAsrFixer.fix(s))
         }
     }
+
+    @Test
+    fun strayCommaAfterNegationIsDropped() {
+        // 真机 12-25：否定词后顿一下被打了逗号，快模型把意思翻反
+        assertEquals("because he isn't a famous singer. He is a teacher", EnglishAsrFixer.fix("because he isn't, a famous singer. He is a teacher"))
+        assertEquals("The hotel isn't a long walk from here", EnglishAsrFixer.fix("The hotel isn't, a long walk from here"))
+        assertEquals("He's not a bad guy", EnglishAsrFixer.fix("He's not, a bad guy"))
+        // 逗号本来就该有的不动
+        for (s in listOf("If it isn't, a new one costs twenty dollars", "He isn't, but a friend is", "It isn't, is it?", "No, it's not, thanks",
+            "It's not, a coffee costs eight dollars", "He's not, a friend told me, coming tonight", "No, I'm not, a bit tired",
+            "Some are not, a guide will tell you which", "When it isn't, a light flashes")) {
+            assertEquals(s, EnglishAsrFixer.fix(s))
+        }
+    }
 }

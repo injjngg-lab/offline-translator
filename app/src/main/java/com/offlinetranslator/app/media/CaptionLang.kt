@@ -9,7 +9,6 @@ import android.widget.Toast
 import com.offlinetranslator.app.TranslatorApp
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.i18n.tr
-import com.offlinetranslator.app.model.ModelCatalog
 
 /**
  * 字幕“视频里说的语言”（用户 12-22：“还加个自己可选择语言点选项”）：
@@ -61,8 +60,8 @@ object CaptionLang {
     /** 悬浮窗右下角：“自动 → 中文” */
     fun tagLabel(ctx: Context): String = tr("{0} → {1}", shortLabel(ctx), target(ctx).label)
 
-    /** 这种语言的识别模型下载了没有（指定了没下载的语言，字幕会听不出来） */
-    fun canHear(ctx: Context, lang: Lang): Boolean = app(ctx).controller.models.isInstalled(ModelCatalog.asrPackFor(lang))
+    /** 这种语言的识别模型下载了没有（按当前档位和真正识别时的兜底算；指定了没下载的语言，字幕会听不出来） */
+    fun canHear(ctx: Context, lang: Lang): Boolean = app(ctx).controller.canHear(lang)
 
     /** 选了没下载模型的语言：提示，不生效；返回是否生效 */
     fun choose(ctx: Context, lang: Lang?): Boolean {

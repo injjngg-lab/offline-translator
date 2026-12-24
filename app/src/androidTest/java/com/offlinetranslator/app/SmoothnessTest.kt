@@ -93,6 +93,43 @@ class SmoothnessTest {
         assertTrue("译文逐字更新让对话页整页重组了 $n 次（应 ≤ 2）：气泡只该在列表里读", n <= 2)
     }
 
+    /** 旁听页要显示字幕（真机 0.1.0-b62bc61：整场只有空白提示页，气泡一条没显示）：说话中的灰字、正式的气泡都要看得到，逐字更新整页不重组 */
+    @Test
+    fun listenPageShowsCaptions() {
+        val c = app.controller
+        val id = 9_000_002L
+        val full = "博物馆上午十点开门，周日免费。"
+        val m = Message(id, Side.PARTNER, Lang.EN, Lang.ZH, source = "The museum opens at ten", status = MsgStatus.TRANSLATING)
+        c.setListenMode(true)
+        try {
+            rule.setContent { AppTheme { ConversationScreen(c, onOpenModels = {}, onOpenSettings = {}) } }
+            rule.mainClock.advanceTimeBy(1000)
+            rule.waitForIdle()
+            // 还没切出第一段：草稿在 preview 里
+            rule.runOnIdle { c.updateStateForTest { it.copy(preview = m.copy(translation = "博物馆十点开门，", draft = true)) } }
+            rule.mainClock.advanceTimeBy(1000)
+            rule.waitForIdle()
+            rule.onNodeWithText("博物馆十点开门", substring = true, useUnmergedTree = true).assertExists()
+            val before = RecomposeProbe.conversationRoot
+            for (n in 1..full.length) {
+                rule.runOnIdle {
+                    c.updateStateForTest { st -> st.copy(preview = null, messages = st.messages.filter { it.id != id } + m.copy(translation = full.take(n))) }
+                }
+                rule.mainClock.advanceTimeBy(50)
+            }
+            rule.mainClock.advanceTimeBy(1000)
+            rule.waitForIdle()
+            val n = RecomposeProbe.conversationRoot - before
+            rule.onNodeWithText(full, substring = true, useUnmergedTree = true).assertExists()
+            assertTrue("旁听字幕逐字更新让整页重组了 $n 次（应 ≤ 2）", n <= 2)
+        } finally {
+            rule.runOnIdle { c.updateStateForTest { st -> st.copy(preview = null, messages = st.messages.filter { it.id != id }) } }
+            c.setListenMode(false)
+            // 设置是异步写盘，测试一结束进程就被杀：同步写回，免得下一个测试开在旁听页
+            app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE).edit().putBoolean("listenMode", false).commit()
+        }
+    }
+
     /** 统计按钮周围光圈的“有色”像素（背景是纯色，光圈是半透明主题色） */
     private fun glowPixels(b: Bitmap, bg: Int): Int {
         val px = IntArray(b.width * b.height)

@@ -38,6 +38,12 @@ class OnlineVoice(private val settings: Settings, private val context: Context) 
     @Volatile var lastError: String? = null
         private set
 
+    /** 正在用的网络请求：打断时直接断开，不等读超时（审查：断网时朗读线程最多卡 10 秒，后面的句子都出不了声） */
+    @Volatile private var current: okhttp3.Call? = null
+
+    /** 插话、点停止时调用：断开正在读的网络请求，让 [speak] 马上返回 */
+    fun cancelCurrent() { current?.let { c -> runCatching { c.cancel() } } }
+
     fun canSpeak(lang: Lang): Boolean =
         settings.onlineTtsEnabled && settings.mimoKey.isNotBlank() && voiceFor(lang) != null && Network.isOnline(context)
 
@@ -64,6 +70,8 @@ class OnlineVoice(private val settings: Settings, private val context: Context) 
             .post(buildBody(text, voice, speed).toString().toRequestBody("application/json".toMediaType()))
             .build()
         val call = http.newCall(req)
+        current = call
+        if (stopped()) { current = null; return false }
         val gotAudio = AtomicBoolean(false)
         val timer = watchdog.schedule({ if (!gotAudio.get()) call.cancel() }, settings.onlineTtsWaitMs, TimeUnit.MILLISECONDS)
         var track: AudioTrack? = null
@@ -87,6 +95,8 @@ class OnlineVoice(private val settings: Settings, private val context: Context) 
                         register(it)
                         it.play()
                         gotAudio.set(true)
+                        // 念到一半网络断了：最多再等 [STALL_S] 秒就放弃，别让后面的句子跟着等
+                        src.timeout().timeout(STALL_S, TimeUnit.SECONDS)
                     }
                     var off = 0
                     // 朗读声记一份给收音那边消回声（J1）
@@ -119,10 +129,11 @@ class OnlineVoice(private val settings: Settings, private val context: Context) 
             }
             if (!gotAudio.get()) lastError = tr("联网朗读没有返回声音")
         } catch (e: Exception) {
-            lastError = if (call.isCanceled() && !gotAudio.get()) tr("联网朗读超过 {0} 毫秒没出声", settings.onlineTtsWaitMs) else e.message
+            if (!stopped()) lastError = if (call.isCanceled() && !gotAudio.get()) tr("联网朗读超过 {0} 毫秒没出声", settings.onlineTtsWaitMs) else e.message
             android.util.Log.w("OnlineVoice", "联网朗读失败，改用离线：${lastError}")
         } finally {
             timer.cancel(false)
+            if (current === call) current = null
             track?.let { t ->
                 runCatching { t.pause(); t.flush(); t.stop() }
                 t.release()
@@ -161,6 +172,8 @@ class OnlineVoice(private val settings: Settings, private val context: Context) 
 
     companion object {
         const val SAMPLE_RATE = 24000
+        /** 出声以后，网络多久没有新数据就放弃这一句 */
+        private const val STALL_S = 3L
 
         fun buildBody(text: String, voice: String, speed: Float): JSONObject {
             val messages = JSONArray()

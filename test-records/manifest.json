@@ -1540,6 +1540,16 @@
   "size": 63272,
   "updated_at": "2026-12-22T04:03:25Z"
  },
+ "new-words-eval/report-new-words.md": {
+  "file": "report-new-words.md",
+  "size": 1764,
+  "updated_at": "2026-12-24T16:39:10Z"
+ },
+ "new-words-eval/results-new-words.jsonl": {
+  "file": "results-new-words.jsonl.gz",
+  "size": 3791989,
+  "updated_at": "2026-12-24T16:39:10Z"
+ },
  "newlang-bench/all.txt": {
   "file": "all.txt.gz",
   "size": 70919,

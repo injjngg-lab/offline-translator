@@ -59,6 +59,14 @@ object DownloadErrors {
         return false
     }
 
+    /** 416 响应里的“Content-Range: bytes 星号/总长”，取总长；没有返回 null */
+    fun completeLength(contentRange: String?): Long? =
+        contentRange?.let { Regex("bytes \\*/(\\d+)").find(it) }?.groupValues?.get(1)?.toLongOrNull()
+
+    /** 现在用的是移动数据等计费网络：不经用户同意的自动下载先不下 */
+    fun isMetered(context: Context): Boolean =
+        runCatching { context.getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered }.getOrNull() ?: false
+
     fun networkAvailable(context: Context): Boolean {
         val cm = context.getSystemService(ConnectivityManager::class.java) ?: return true
         val caps = cm.getNetworkCapabilities(cm.activeNetwork ?: return false) ?: return false
