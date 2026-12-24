@@ -75,7 +75,7 @@ def cmd_run(a):
     # 夹杂句是重点：mix 取一半，zh / en 各四分之一（不够就全取）
     quota = {"mix": a.n // 2, "zh": a.n // 4, "en": a.n // 4}
     pick = [k for kd, q in quota.items() for k in rng.sample(by[kd], min(q, len(by[kd])))]
-    sv = ac.build_recognizer(Path(a.models) / ac.M_SENSEVOICE, "zh", a.threads)
+    sv = ac.build_recognizer(Path(a.models) / ac.M_SENSEVOICE, "zh", a.threads, lid=True)
     pool = [read_wav(have[Path(scp[k]).name]) for k in rng.sample(keys, min(40, len(keys)))]
     fo = open(a.out, "w", encoding="utf-8")
     t0 = time.time()
@@ -104,7 +104,7 @@ def cmd_native(a):
     items = [x for x in load_items(Path(a.data), "en", 0) if x["source"] == "real" and x.get("style") != "read"]
     rng = random.Random(20261219)
     pick = rng.sample(items, min(a.n, len(items)))
-    sv = ac.build_recognizer(Path(a.models) / ac.M_SENSEVOICE, "zh", a.threads)
+    sv = ac.build_recognizer(Path(a.models) / ac.M_SENSEVOICE, "zh", a.threads, lid=True)
     pool = [read_wav(x["wav_path"]) for x in pick[:40]]
     with open(a.out, "w", encoding="utf-8") as fo:
         for it in pick:
