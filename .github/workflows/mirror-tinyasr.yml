@@ -1,6 +1,7 @@
 name: 转存 TinyASR（韩语、老挝语识别）模型和编好的库
 # D-001Y：TinyASR（github.com/dkaraush/tinyasr，GPL-3.0-or-later，固定提交）。
 # 模型包：asr-tiny-ko / asr-tiny-thlo（.tzf + 它要用的 silero_vad.onnx + LICENSE），手机 App 从 model-mirror 下载（ModelCatalog.ASR_KO_TINY / ASR_LO_TINY）。
+# 模型里自带的说话检测门槛从 0.5/0.35 放低到 0.1/0.05（tests/ci/tzf_vad.py，耳语和吵的录音不再整段不出字）。
 # 库：安卓 arm64-v8a / x86_64 静态库 + 头文件（scripts/fetch-deps.sh 下载，CMake 链进 libtiny_jni.so）；linux x86_64 动态库给整链路测试用。
 # 源码包一并附上（GPL 要求能拿到对应源码）。
 on:
@@ -36,7 +37,7 @@ jobs:
           cp include/tinyasr.h LICENSE $P/; cp target/release/libtinyasr.so LICENSE $GITHUB_WORKSPACE/tinyasr-linux-x64/
       - name: 打包
         run: |
-          pack() { mkdir -p $1; gunzip -c ../tinyasr/models/$2.tzf.gz > $1/$2.tzf; gunzip -c ../tinyasr/models/silero_vad.onnx.gz > $1/silero_vad.onnx; cp ../tinyasr/LICENSE $1/; tar cjf $1.tar.bz2 $1; }
+          pack() { mkdir -p $1; gunzip -c ../tinyasr/models/$2.tzf.gz > /tmp/$2.tzf; python3 tests/ci/tzf_vad.py /tmp/$2.tzf $1/$2.tzf 0.1 0.05; gunzip -c ../tinyasr/models/silero_vad.onnx.gz > $1/silero_vad.onnx; cp ../tinyasr/LICENSE $1/; tar cjf $1.tar.bz2 $1; }
           pack asr-tiny-ko ko; pack asr-tiny-thlo th-lo
           tar cjf tinyasr-$TINY-android.tar.bz2 tinyasr-android; tar cjf tinyasr-$TINY-linux-x64.tar.bz2 tinyasr-linux-x64
           sha256sum *.tar.*; ls -l *.tar.*
