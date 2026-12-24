@@ -19,6 +19,7 @@ on:
       budget: { description: '每个候选最多跑多少分钟', default: '' }
       conds: { description: '条件 clean,phone,noisy', default: '' }
       concat: { description: '每 N 句连成一条测长段（0 = 不连）', default: '0' }
+      corpora: { description: '只测这些语料（逗号分隔，空 = 全部）', default: '' }
 permissions: { contents: write }
 concurrency: { group: 'hims-asr-${{ github.sha }}', cancel-in-progress: true }
 env:
@@ -40,6 +41,7 @@ jobs:
       concat: ${{ steps.p.outputs.concat }}
       longdlg: ${{ steps.p.outputs.longdlg }}
       silver: ${{ steps.p.outputs.silver }}
+      corpora: ${{ steps.p.outputs.corpora }}
       langs: ${{ steps.p.outputs.langs }}
       par: ${{ steps.p.outputs.par }}
     steps:
@@ -60,6 +62,8 @@ jobs:
             LANGS="$(get langs)"; cands="$(get cands)"; conds="$(get conds)"; concat="$(get concat)"; longdlg="$(get longdlg)"
             [ -n "$(get limit)" ] && limit="$(get limit)"; [ -n "$(get budget)" ] && budget="$(get budget)"; [ -n "$(get pack)" ] && pack="$(get pack)"
           fi
+          corpora="${{ inputs.corpora }}"; [ "${{ github.event_name }}" = push ] && corpora="$(get corpora)"
+          echo "corpora=$corpora" >> $GITHUB_OUTPUT
           [ -n "$LANGS" ] || LANGS="hi ms"; [ -n "$conds" ] || conds=clean
           par="$(get par)"; echo "par=${par:-3}" >> $GITHUB_OUTPUT   # D-001E：同时跑几个作业（默认 3，别占满账号 20 个并发）
           echo "conds=$conds" >> $GITHUB_OUTPUT; echo "concat=${concat:-0}" >> $GITHUB_OUTPUT; echo "longdlg=${longdlg:-0}" >> $GITHUB_OUTPUT; echo "silver=$(get silver)" >> $GITHUB_OUTPUT
@@ -127,7 +131,7 @@ jobs:
         env: { NOISE_BANK: noise }
         run: |
           python3 tests/speech_e2e/hims_asr.py bench --lang $L --group $G --cands "$CANDS" --data data --models models \
-            --limit ${{ needs.plan.outputs.limit }} --budget-min ${{ needs.plan.outputs.budget }} --conds ${{ needs.plan.outputs.conds }} --concat ${{ needs.plan.outputs.concat }} --long-dlg ${{ needs.plan.outputs.longdlg || 0 }} --out bench-$L-$G.jsonl
+            --limit ${{ needs.plan.outputs.limit }} --budget-min ${{ needs.plan.outputs.budget }} --conds ${{ needs.plan.outputs.conds }} --concat ${{ needs.plan.outputs.concat }} --long-dlg ${{ needs.plan.outputs.longdlg || 0 }} --corpora "${{ needs.plan.outputs.corpora }}" --out bench-$L-$G.jsonl
           python3 tests/speech_e2e/hims_asr.py report --limit ${{ needs.plan.outputs.limit }} --out-md r.md --out-json r.json \
             bench-$L-$G.jsonl fetch-$L-$G.jsonl > /dev/null
           cat r.md >> "$GITHUB_STEP_SUMMARY"
@@ -151,7 +155,7 @@ jobs:
   mt:
     # 识别结果翻成中文的质量（有人工中文参考的句子）：老挝语等按这个选型，不只看字错误率
     needs: [ plan, bench ]
-    if: always() && needs.plan.result == 'success'
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.corpora == ''   # 只测部分语料时不翻译
     runs-on: ubuntu-latest
     timeout-minutes: 300
     strategy:
@@ -200,13 +204,14 @@ jobs:
       - name: 合并报告（和 release 里上次的明细合并：这次重跑的候选用新结果）、上传
         run: |
           ls -la in
-          gh release download $REL -R ${{ github.repository }} -p hims-asr-detail.jsonl -D prev || mkdir -p prev
+          mkdir -p prev; PART="${{ needs.plan.outputs.corpora }}"   # 只测部分语料：不并进总明细（会把同一候选以前全部语料的结果整组顶掉），只存带运行号的报告
+          [ -n "$PART" ] || gh release download $REL -R ${{ github.repository }} -p hims-asr-detail.jsonl -D prev || true
           python3 tests/speech_e2e/hims_asr.py report --limit ${{ needs.plan.outputs.limit }} \
             --out-md hims-asr-report.md --out-json hims-asr-summary.json --merged-out hims-asr-detail.jsonl \
             $(ls prev/*.jsonl 2>/dev/null) in/*.jsonl > /dev/null
           { echo; echo "工作流运行：${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}（提交 ${GITHUB_SHA::7}）"; } >> hims-asr-report.md
           cat hims-asr-report.md >> "$GITHUB_STEP_SUMMARY"
-          for i in 1 2 3; do gh release upload $REL hims-asr-report.md hims-asr-summary.json hims-asr-detail.jsonl -R ${{ github.repository }} --clobber && break; sleep 15; done
+          [ -n "$PART" ] || for i in 1 2 3; do gh release upload $REL hims-asr-report.md hims-asr-summary.json hims-asr-detail.jsonl -R ${{ github.repository }} --clobber && break; sleep 15; done
           # 每次运行的报告另存一份带运行号的（用户 12-17：所有测试记录都要留，tests/acceptance/sync_records.py 同步进仓库 test-records/）
           cp hims-asr-report.md hims-asr-r${{ github.run_id }}-report.md; cp hims-asr-summary.json hims-asr-r${{ github.run_id }}-summary.json
           gh release upload $REL hims-asr-r${{ github.run_id }}-report.md hims-asr-r${{ github.run_id }}-summary.json -R ${{ github.repository }} --clobber || true
