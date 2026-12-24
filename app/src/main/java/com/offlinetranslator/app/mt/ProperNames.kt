@@ -94,11 +94,11 @@ class ProperNames private constructor(val version: Int) {
     /** 换进去的东西：中→英是英文译法（[ph] 为空），英→中是占位符和中文译法 */
     data class Inserted(val ph: String, val tr: String)
 
-    /** 专名换成目标语言的标准译法（只做中↔英）；没有专名原样返回、列表为空。与 proper_names.mix 一致 */
-    fun mix(text: String, from: Lang, to: Lang): Pair<String, List<Inserted>> {
+    /** 专名换成目标语言的标准译法（只做中↔英）；没有专名原样返回、列表为空。[start] = 前面新词（[NewWords.mixPh]）已经用掉几个编号，接着往下编。与 proper_names.mix 一致 */
+    fun mix(text: String, from: Lang, to: Lang, start: Int = 0): Pair<String, List<Inserted>> {
         val pair = setOf(from, to)
         if (pair != setOf(Lang.ZH, Lang.EN)) return text to emptyList()
-        if (from == Lang.EN && PH.containsMatchIn(text)) return text to emptyList()
+        if (from == Lang.EN && start == 0 && PH.containsMatchIn(text)) return text to emptyList()
         val hs = if (from == Lang.ZH) hitsZh(text) else hitsEn(text)
         if (hs.isEmpty()) return text to emptyList()
         val sb = StringBuilder()
@@ -112,7 +112,7 @@ class ProperNames private constructor(val version: Int) {
                 sb.append(t)
                 ins += Inserted("", t)
             } else {
-                val ph = "Z${k + 1}"
+                val ph = "Z${start + k + 1}"
                 sb.append(ph)
                 ins += Inserted(ph, h.tr)
             }
@@ -254,7 +254,7 @@ class ProperNames private constructor(val version: Int) {
         }
 
         /** 交给快模型前换专名（词表没加载时原样） */
-        fun mixFor(text: String, from: Lang, to: Lang): Pair<String, List<Inserted>> = current?.mix(text, from, to) ?: (text to emptyList())
+        fun mixFor(text: String, from: Lang, to: Lang, start: Int = 0): Pair<String, List<Inserted>> = current?.mix(text, from, to, start) ?: (text to emptyList())
 
         /** 英文里词表认出来的专名去掉后的样子（词表没加载时原样） */
         fun coveredFor(text: String): String = current?.coveredCaps(text) ?: text

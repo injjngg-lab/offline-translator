@@ -159,6 +159,7 @@ object DiagPackage {
         // 新词表、英语词频表在手机上到底加载上没有（D-004W：电脑单测过、手机正则编不过的教训）
         val nw = com.offlinetranslator.app.mt.NewWords.current
         sb.append("新词表：").append(if (nw != null) "版本 ${nw.version}，${nw.size} 条" else "没加载")
+        com.offlinetranslator.app.mt.NewWords.let { if (it.phUsed > 0) sb.append("，占位符 ${it.phUsed} 句、丢了重翻 ${it.phLost} 句") }
         com.offlinetranslator.app.mt.NewWords.loadError?.let { sb.append("（加载出错：").append(it.javaClass.simpleName).append(' ').append(it.message?.take(120)).append('）') }
         sb.append('\n')
         sb.append("英语词频表：").append(if (com.offlinetranslator.app.mt.EnSound.loaded) "已加载" else "没加载").append('\n')

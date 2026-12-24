@@ -28,6 +28,7 @@ FORCE_INTIMATE = False   # 评测对照用：True = 当作亲密模式开着（A
 SPACED = {"en", "vi", "ms", "hi", "ar"}
 LEFT_ONLY = {"ko"}
 GAPPY = {"th", "lo"}
+_PH = re.compile(r"(?<![A-Za-z0-9])Z[0-9]")
 _LATIN = re.compile(r"^[A-Za-z0-9 .&'+-]+$")
 
 
@@ -140,6 +141,30 @@ class NewWords:
         out.append(text[last:])
         return "".join(out)
 
+    def mix_ph(self, text, src, tgt, intimate=False, force=False):
+        """D-008W：词条 ph 里写了这个目标语言的（名词类，实测占位符更好）换成占位符 Z1、Z2…，译完用 proper_names_asia.fix_output 换回译法
+        （快模型会把换进去的中文再改写一遍：团播→群组直播、打赏榜→奖励榜，占位符它原样抄）；其余新词照 mix 直接换译法。
+        返回 (换后的文字, [(占位符, 译法)])。原文本来就有 Z+数字的不用占位符。force=True 全用占位符（评测用）"""
+        hs = self.hits(text, src, intimate)
+        if not hs or _PH.search(text):
+            return self.mix(text, src, tgt, intimate), []
+        out, last, ins = [], 0, []
+        for a, b, e in hs:
+            t = e["tr"].get(tgt)
+            out.append(text[last:a])
+            if t and (force or tgt in e.get("ph", ())):
+                ins.append((f"Z{len(ins) + 1}", t))
+                if a > 0 and text[a - 1].isascii() and text[a - 1].isalnum():   # 别和前后的拉丁字母、数字连成一个词
+                    out.append(" ")
+                out.append(ins[-1][0])
+                if b < len(text) and text[b].isascii() and text[b].isalnum():
+                    out.append(" ")
+            else:
+                out.append(t or text[a:b])
+            last = b
+        out.append(text[last:])
+        return "".join(out), ins
+
     def zh_forms(self, intimate=False):
         """中文新词（给同音纠错当目标词）：纯汉字 2–4 字；nofix 的、带 context 的（本来就有普通意思）不当目标（驿站、盒马、医美 这类和普通说法同音同调的）"""
         return [f for e in self.entries if e["src"] == "zh" and not e.get("nofix") and not e.get("context")
@@ -229,6 +254,9 @@ def fix_copied(out, text, src, tgt, intimate=False):
         t = e["tr"].get(tgt)
         if not t:
             continue
+        if t not in res:   # D-008W：快模型把换进去的“主播”又写成“主持人”这类固定的错，改回来
+            for w in e.get("mis", {}).get(tgt, ()):
+                res = res.replace(w, t)
         surf = text[a:b].strip()
         if not surf or surf.lower() == t.lower():
             continue

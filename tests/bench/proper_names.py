@@ -115,14 +115,15 @@ class ProperNames:
                 i += 1
         return out
 
-    def mix(self, text, src, tgt):
+    def mix(self, text, src, tgt, start=0):
         """专名换成目标语言的标准译法（只做中↔英）；返回 (换后的文字, 换进去的东西)。
         中→英：直接换成英文（我们明天去the Forbidden City玩吧）；换进去的东西 = [英文译法]。
         英→中：换成占位符 Z1、Z2（快模型抄生僻汉字常抄错：泸沽湖→卢湖、婺源→婀源；占位符它原样抄），
-        译完再换回中文（[fix_output]）；换进去的东西 = [(占位符, 中文译法)]。原文本来就有 Z+数字的不换。"""
+        译完再换回中文（[fix_output]）；换进去的东西 = [(占位符, 中文译法)]。原文本来就有 Z+数字的不换；
+        start = 前面新词（new_words.mix_ph）已经用掉几个编号，接着往下编。"""
         if not ENABLED or {src, tgt} != {"zh", "en"}:
             return text, []
-        if src == "en" and _PH.search(text):
+        if src == "en" and start == 0 and _PH.search(text):
             return text, []
         hs = self.hits_zh(text) if src == "zh" else self.hits_en(text)
         if not hs:
@@ -136,7 +137,7 @@ class ProperNames:
                 sb.append(t)
                 ins.append(t)
             else:
-                ph = f"Z{k + 1}"
+                ph = f"Z{start + k + 1}"
                 sb.append(ph)
                 ins.append((ph, t))
             last = b

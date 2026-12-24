@@ -878,6 +878,10 @@
      "en": "Scrolling Xiaohongshu got me wanting a bunch more stuff again."
     }
    }
+  ],
+  "exclude": "种草莓",
+  "neg": [
+   "别在我脖子上种草莓。"
   ]
  },
  {
@@ -12326,6 +12330,10 @@
      "en": "I failed the background check and lost the offer."
     }
    }
+  ],
+  "exclude": "(靠|后|椅)背调|背调(直|整|高|低|成|到)",
+  "neg": [
+   "请您把座椅靠背调直。"
   ]
  },
  {

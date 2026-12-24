@@ -149,12 +149,16 @@ def run_vnx(cli, gguf, cases, threads):
         by[(c["src_lang"], c["tgt_lang"])].append((n, x))
     tmp = Path("vnx_in.txt")
     for (s, t), its in by.items():
-        pl = ((lambda x: prompts.new_words.shared().plain(x, s)) if prompts.PLAIN_FOR_UNGLOSSED
-              else (lambda x: prompts.new_words.shared().mix(x, s, t)) if prompts.MIX_FOR_VNX else (lambda x: x))   # App: vnxTranslate 同样先换新词
-        mixed = [prompts.vnx_names_in(pl(x).replace("\n", " "), s, t) if NAMES else (pl(x).replace("\n", " "), []) for _, x in its]   # D-006E：英↔中专名先换标准译法
+        nw = prompts.new_words.shared()
+        # App: vnxTranslate 同样先换新词；D-008W：名词类新词换占位符 Z1…（快模型会把换进去的中文再改写），其余直接换译法
+        pl = ((lambda x: (nw.plain(x, s), [])) if prompts.PLAIN_FOR_UNGLOSSED
+              else (lambda x: nw.mix_ph(x, s, t)) if prompts.MIX_FOR_VNX else (lambda x: (x, [])))
+        nws = [pl(x.replace("\n", " ")) for _, x in its]
+        mixed = [prompts.vnx_names_in(x, s, t, len(i)) if NAMES else (x, []) for x, i in nws]   # D-006E：英↔中专名先换标准译法
         xs = [m for m, _ in mixed]
         # D-009N：App vnxTranslate 新词之后，中↔越泰日韩冷门专名换占位符，译完换回标准译法；占位符丢了用直接换译法的再翻一遍
-        phs = [prompts.names_asia_ph(x, s, t) if prompts.NAMES_ASIA_VNX else (x, []) for x in xs]
+        phs = [prompts.names_asia_ph(x, s, t, len(i)) if prompts.NAMES_ASIA_VNX else (x, []) for x, (_, i) in zip(xs, nws)]
+        phs = [(x, i + j) for (x, j), (_, i) in zip(phs, nws)]
 
         def vnx(lines):
             tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -168,12 +172,19 @@ def run_vnx(cli, gguf, cases, threads):
         o = [prompts.names_asia_fix(y, ins, t) if ins else y for y, (_, ins) in zip(o, phs)]
         redo = [k for k, y in enumerate(o) if y is None]
         if redo:
+            for k in redo:   # App: 占位符丢了，新词改用直接换译法的原文，专名照旧
+                if nws[k][1]:
+                    x = nw.mix(its[k][1].replace("\n", " "), s, t)
+                    mixed[k] = prompts.vnx_names_in(x, s, t) if NAMES else (x, [])
+                    xs[k] = mixed[k][0]
             for k, y in zip(redo, vnx([prompts.names_asia(xs[k], s, t) for k in redo])):
                 o[k] = y
         dt = (time.time() - t0) * 1000 / len(its)
         for (n, _), y, (_, ins) in zip(its, o, mixed):
             c, _, _ = items[n]
             y = prompts.vnx_names_out(y.strip(), ins, s, t) if NAMES else y.strip()
+            if y is not None and not prompts.PLAIN_FOR_UNGLOSSED:   # App: NewWords.fixCopiedText
+                y = prompts.new_words.fix_copied(y, items[n][2], s, t)
             if y is None:   # 占位符丢了：App 这句交混元；评测里记成空（按不合格算，偏保守）
                 y = ""
             out[n] = (prompts.vnx_plain(y, s, t, plan(c)[0]), dt)   # App 规则：非成人语境中→英 daddy→dad（D-022）
