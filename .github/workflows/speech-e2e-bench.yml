@@ -16,6 +16,7 @@ on:
       conds: { description: '声学条件（空 = clean,phone,noisy；卧室三种 close,muffled,room 要点名，只加在合成台词上）', default: '' }
       mt_groups: { description: '翻译按声学条件分成几个作业并行（合成台词多、条件多时用）：空格分组、组内逗号，如 clean phone noisy close,muffled,room；空 = 一个作业翻全部', default: '' }
       mt_rates: { description: '翻译只翻合成台词的这几档语速（如 n；空 = 全部）。识别照样各档都跑', default: '' }
+      smart_cut: { description: '中文、英语按意思切段（1 = 同 App；0 = 原来按停顿切，做对照）', default: '1' }
   push:
     branches: [ claude/project-thread-1ma9h8, claude/project-thread-t4vosp, claude/project-thread-cqnfm0 ]
     paths: [ 'tests/speech_e2e/run-bench.txt' ]
@@ -50,7 +51,8 @@ jobs:
       - id: p
         run: |
           # push 触发时从 tests/speech_e2e/run-bench.txt 读参数（langs=… label=… shards=… limit_real=… comet=…）
-          get() { grep -oP "^$1=\K.*" tests/speech_e2e/run-bench.txt 2>/dev/null || true; }
+          # 手动触发不读这个文件：里面常留着别的线的实验配置（换模型等），会悄悄混进来
+          get() { [ "${{ github.event_name }}" = workflow_dispatch ] && return 0; grep -oP "^$1=\K.*" tests/speech_e2e/run-bench.txt 2>/dev/null || true; }
           LANGS="${{ inputs.langs }}"; LABEL="${{ inputs.label }}"; SH="${{ inputs.shards }}"; LIM="${{ inputs.limit_real }}"; CO="${{ inputs.comet }}"
           [ -z "$LANGS" ] && LANGS="$(get langs)"; [ -z "$LANGS" ] && LANGS="zh en ja ko vi th lo"
           [ -z "$LABEL" ] && LABEL="$(get label)"; [ -z "$LABEL" ] && LABEL=base
@@ -132,7 +134,7 @@ jobs:
           find . -name test_wavs -type d -exec rm -rf {} + ; du -sh *
       - name: 识别
         timeout-minutes: 300
-        env: { NOISE_BANK: noise, SCENE_BANK: scene }
+        env: { NOISE_BANK: noise, SCENE_BANK: scene, E2E_SMART_CUT: '${{ inputs.smart_cut }}' }
         run: |
           python3 tests/speech_e2e/e2e_bench.py asr --lang ${{ matrix.lang }} --data data --models models \
             --shard ${{ matrix.shard }} --limit-real ${{ needs.plan.outputs.limit }} --conds "${{ needs.plan.outputs.conds || 'clean,phone,noisy' }}" \
