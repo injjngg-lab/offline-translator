@@ -141,10 +141,12 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
         onFinish()
     }
 
+    val micAskedAt = remember { longArrayOf(0L) }
     val micLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         micGranted = ok
         micDenied = !ok
-        micBlocked = !ok && context.findActivity()
+        // 系统框根本没弹（马上就返回了）才算“不再询问”；弹了框点空白处关掉不算，再点一次还能弹
+        micBlocked = !ok && android.os.SystemClock.elapsedRealtime() - micAskedAt[0] < 600 && context.findActivity()
             ?.shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO) == false
     }
 
@@ -274,7 +276,7 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
                             PAGE_MIC -> when {
                                 micGranted -> goTo(PAGE_MODELS)
                                 micBlocked -> context.openAppSettings()
-                                else -> micLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                else -> { micAskedAt[0] = android.os.SystemClock.elapsedRealtime(); micLauncher.launch(Manifest.permission.RECORD_AUDIO) }
                             }
                             PAGE_MODELS -> finish()
                             else -> goTo(page + 1)

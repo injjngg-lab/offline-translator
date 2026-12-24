@@ -199,7 +199,7 @@ class ListenService : Service() {
 
         private fun ensureChannel(ctx: Context) {
             val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
-            if (nm.getNotificationChannel(CHANNEL) == null) {
+            run {   // 每次都建：已存在时系统只更新名字和说明，换界面语言后跟着变（R57）
                 nm.createNotificationChannel(
                     NotificationChannel(CHANNEL, tr("对话进行中"), NotificationManager.IMPORTANCE_LOW).apply {
                         description = tr("切到其他应用或锁屏时继续翻译，显示最新一句译文")

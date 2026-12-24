@@ -246,6 +246,16 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
     /** 未定稿部分第一片是不是“上一段留下的半句 + 这一段开头”接成的（翻译把它当完整句翻；诊断统计替换前后用） */
     fun tailJoined(i: Int): Boolean = i == 0 && carrySource.isNotEmpty()
 
+    /**
+     * 未定稿部分按 [pieces] 分片、最后一段是硬切的话，定稿时最后那片半句会不会留给下一段（和 [commit] 里的判断一样，
+     * 只是不看译文齐没齐）。D-008E：会留的就不用先把它单独翻好给拼接再截用（省一次翻译）。
+     */
+    fun wouldHoldTail(pieces: List<String>): Boolean {
+        val tail = pieces.lastOrNull()?.trim().orEmpty()
+        return !tight(from) && openCut.lastOrNull() == true && tail.isNotEmpty() &&
+            splitTail(tail).first.isEmpty() && words(tail) <= TAIL_MAX_WORDS
+    }
+
     /** 未定稿部分的文字 [text] 前面接上留着的半句（没有就原样）。要在 [admit]、[trimSeam] 之后调 */
     fun withCarry(text: String): String {
         if (carrySource.isEmpty()) return text

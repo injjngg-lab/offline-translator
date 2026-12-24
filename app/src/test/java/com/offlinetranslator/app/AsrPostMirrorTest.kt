@@ -111,8 +111,9 @@ class AsrPostMirrorTest {
             val r = com.offlinetranslator.app.model.ModelCatalog.EnFastRoute()
             for (i in 0 until seq.length()) {
                 val p = seq.getJSONArray(i)
-                val snr = if (p.isNull(0)) null else p.getDouble(0)
-                assertEquals("第 $k 串第 $i 段", want.getBoolean(i), r.useFast(snr, p.getDouble(1)))
+                val raw = if (p.isNull(0)) null else p.getDouble(0)
+                val snr = if (p.isNull(2)) null else p.getDouble(2)
+                assertEquals("第 $k 串第 $i 段", want.getBoolean(i), r.useFast(raw, p.getDouble(1), snr))
             }
         }
     }

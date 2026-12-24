@@ -57,6 +57,9 @@ object AppUpdater {
     var dialogVisible by mutableStateOf(false)
         private set
 
+    /** 对话正在进行（在听、在翻、在念）：下载好了也先不自己跳去系统安装页，等用户空下来在弹窗里点安装 */
+    @Volatile var isBusy: () -> Boolean = { false }
+
     /** 最近一次查到的服务器上最新版（“已是最新版”里显示，方便核对） */
     var lastRemote: UpdateInfo? = null
         private set
@@ -183,7 +186,7 @@ object AppUpdater {
                 }
                 state = UpdateState.Ready(info, target)
                 dialogVisible = true
-                if (installWhenReady) install(ctx, info, target)
+                if (installWhenReady && !isBusy()) install(ctx, info, target)
             } catch (e: CancellationException) {
                 state = UpdateState.Available(info, false)
             } catch (e: Exception) {
