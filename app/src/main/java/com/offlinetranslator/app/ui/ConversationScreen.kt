@@ -16,9 +16,11 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -30,12 +32,14 @@ import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -134,7 +138,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
@@ -711,9 +715,12 @@ private fun ControlBar(
     onOpenCaption: () -> Unit = {},
 ) {
     var menu by remember { mutableStateOf(false) }
-    val compact = LocalConfiguration.current.screenWidthDp < 400
     val hairline = AppColors.TextDim.copy(alpha = 0.12f)
-    Row(
+    // 顶栏里的字最多跟着系统字体放大到 1.3 倍：再大就把右边的按钮挤没了（12-25 真机截图）；菜单里的字照系统大小
+    val sys = LocalDensity.current
+    val barDensity = remember(sys) { androidx.compose.ui.unit.Density(sys.density, sys.fontScale.coerceAtMost(BAR_MAX_FONT)) }
+    CompositionLocalProvider(LocalDensity provides barDensity) {
+    BoxWithConstraints(
         Modifier.fillMaxWidth().background(AppColors.Bar)
             .drawBehind {
                 val w = 1.dp.toPx()
@@ -723,71 +730,96 @@ private fun ControlBar(
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
             .heightIn(min = 64.dp)
             .padding(horizontal = 8.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        contentAlignment = Alignment.CenterStart,
     ) {
-        LangCapsule(myLang, partnerLang, onMyLang, onPartnerLang, onSwap)
-        Spacer(Modifier.weight(1f).widthIn(min = 8.dp))
-        if (!listenOn) {
-            // R54：默认按住说话（两个按钮各管一种语言）；“连续”打开后不用按，自动听、自动判断是哪种语言
-            ModeToggle(
-                text = if (autoOn) tr("连续对话") else tr("按住说"),
-                icon = if (autoOn) Icons.Filled.AutoAwesome else Icons.Filled.TouchApp,
-                highlighted = autoOn, compact = compact,
-                description = if (autoOn) tr("当前连续对话模式，点按回到按住说话") else tr("当前按住说话模式，点按打开连续对话"),
-                onClick = { onAuto(!autoOn) },
-            )
-            Spacer(Modifier.width(8.dp))
-            ModeToggle(
-                text = if (flip) tr("面对面") else tr("自己用"),
-                icon = if (flip) Icons.Filled.People else Icons.Filled.Person,
-                highlighted = flip, compact = compact,
-                description = if (flip) tr("当前面对面模式，点按切换到自己用") else tr("当前自己用模式，点按切换到面对面"),
-                onClick = onFlip,
-            )
-            Spacer(Modifier.width(8.dp))
-        }
-        // 旁听（D-016S）：只听对方说、出中文字幕
-        ModeToggle(
-            text = tr("旁听"), icon = Icons.Filled.Hearing,
-            highlighted = listenOn, compact = compact && !listenOn,
-            description = if (listenOn) tr("当前旁听模式，点按退出旁听") else tr("旁听：只听对方说，出译文字幕，点按进入"),
-            onClick = { onListen(!listenOn) },
-        )
-        // 拍照翻译（D-001P）：菜单、文档、合同
-        IconButton(onClick = onOpenPhoto, Modifier.size(40.dp)) {
-            Icon(Icons.Filled.PhotoCamera, tr("拍照翻译"), tint = AppColors.TextDim)
-        }
-        Box {
-            IconButton(onClick = { menu = true }, Modifier.size(40.dp)) {
-                Icon(Icons.Filled.MoreVert, tr("更多"), tint = AppColors.TextDim)
+        val capsuleMax = maxWidth - BAR_GAP - barButtonsWidth(2)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            // 语言胶囊按字的多少占宽，但至少给右边留出两个按钮；还不够就把语言名省略，绝不挤扁按钮
+            LangCapsule(myLang, partnerLang, onMyLang, onPartnerLang, onSwap, Modifier.widthIn(max = capsuleMax))
+            Spacer(Modifier.width(BAR_GAP))
+            BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                // 按实际剩下的宽度算放得下几个按钮（每个都是完整大小），放不下的收进“更多”菜单
+                val shown = barItems(barSlots(maxWidth), listenOn, flip)
+                val labels = maxWidth >= BAR_LABEL_WIDTH * barDensity.fontScale
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(BAR_BUTTON_GAP),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    // R54：默认按住说话（两个按钮各管一种语言）；“连续”打开后不用按，自动听、自动判断是哪种语言
+                    if (BarItem.MODE in shown) ModeToggle(
+                        text = if (autoOn) tr("连续对话") else tr("按住说"),
+                        icon = if (autoOn) Icons.Filled.AutoAwesome else Icons.Filled.TouchApp,
+                        highlighted = autoOn, compact = !labels,
+                        description = if (autoOn) tr("当前连续对话模式，点按回到按住说话") else tr("当前按住说话模式，点按打开连续对话"),
+                        onClick = { onAuto(!autoOn) },
+                    )
+                    if (BarItem.FLIP in shown) ModeToggle(
+                        text = if (flip) tr("面对面") else tr("自己用"),
+                        icon = if (flip) Icons.Filled.People else Icons.Filled.Person,
+                        highlighted = flip, compact = !labels,
+                        description = if (flip) tr("当前面对面模式，点按切换到自己用") else tr("当前自己用模式，点按切换到面对面"),
+                        onClick = onFlip,
+                    )
+                    // 旁听（D-016S）：只听对方说、出中文字幕
+                    if (BarItem.LISTEN in shown) ModeToggle(
+                        text = tr("旁听"), icon = Icons.Filled.Hearing,
+                        highlighted = listenOn, compact = !labels,
+                        description = if (listenOn) tr("当前旁听模式，点按退出旁听") else tr("旁听：只听对方说，出译文字幕，点按进入"),
+                        onClick = { onListen(!listenOn) },
+                    )
+                    // 拍照翻译（D-001P）：菜单、文档、合同
+                    if (BarItem.PHOTO in shown) ModeToggle(
+                        text = tr("拍照翻译"), icon = Icons.Filled.PhotoCamera,
+                        highlighted = false, compact = true, description = tr("拍照翻译"), onClick = onOpenPhoto,
+                    )
+                    Box {
+                        ModeToggle(
+                            text = tr("更多"), icon = Icons.Filled.MoreVert, highlighted = false, compact = true,
+                            description = tr("更多"), onClick = { menu = true },
+                        )
+                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            DropdownMenuItem(
+                                text = { Text(if (online) tr("翻译方式：联网优先") else tr("翻译方式：离线"), color = AppColors.TextDim, fontSize = AppType.body) },
+                                leadingIcon = {
+                                    Icon(if (online) Icons.Filled.Cloud else Icons.Filled.CloudOff, null, tint = AppColors.TextDim)
+                                },
+                                onClick = { menu = false; onOpenSettings() },
+                            )
+                            HorizontalDivider(color = AppColors.SurfaceHigh)
+                            // 顶栏放不下的按钮放在菜单最上面
+                            if (!listenOn && BarItem.MODE !in shown) DropdownMenuItem(
+                                text = { Text(if (autoOn) tr("按住说话") else tr("连续对话")) },
+                                leadingIcon = { Icon(if (autoOn) Icons.Filled.TouchApp else Icons.Filled.AutoAwesome, null) },
+                                onClick = { menu = false; onAuto(!autoOn) })
+                            if (!listenOn && BarItem.FLIP !in shown) DropdownMenuItem(
+                                text = { Text(if (flip) tr("自己用") else tr("面对面")) },
+                                leadingIcon = { Icon(if (flip) Icons.Filled.Person else Icons.Filled.People, null) },
+                                onClick = { menu = false; onFlip() })
+                            if (BarItem.LISTEN !in shown) DropdownMenuItem(
+                                text = { Text(tr("旁听")) }, leadingIcon = { Icon(Icons.Filled.Hearing, null) },
+                                onClick = { menu = false; onListen(!listenOn) })
+                            DropdownMenuItem(text = { Text(tr("清空对话")) }, leadingIcon = { Icon(Icons.Filled.Delete, null) },
+                                onClick = { menu = false; onClear() })
+                            DropdownMenuItem(text = { Text(tr("对话记录")) }, leadingIcon = { Icon(Icons.Filled.History, null) },
+                                onClick = { menu = false; onOpenHistory() })
+                            DropdownMenuItem(text = { Text(tr("拍照翻译")) }, leadingIcon = { Icon(Icons.Filled.PhotoCamera, null) },
+                                onClick = { menu = false; onOpenPhoto() })
+                            DropdownMenuItem(text = { Text(tr("对话摘要")) }, leadingIcon = { Icon(Icons.Filled.Summarize, null) },
+                                onClick = { menu = false; onSummary() })
+                            DropdownMenuItem(text = { Text(tr("翻译录音/视频")) }, leadingIcon = { Icon(Icons.Filled.AudioFile, null) },
+                                onClick = { menu = false; onOpenFile() })
+                            DropdownMenuItem(text = { Text(tr("视频/歌曲实时字幕")) }, leadingIcon = { Icon(Icons.Filled.Subtitles, null) },
+                                onClick = { menu = false; onOpenCaption() })
+                            DropdownMenuItem(text = { Text(tr("模型管理")) }, leadingIcon = { Icon(Icons.Filled.Download, null) },
+                                onClick = { menu = false; onOpenModels() })
+                            DropdownMenuItem(text = { Text(tr("设置")) }, leadingIcon = { Icon(Icons.Filled.Settings, null) },
+                                onClick = { menu = false; onOpenSettings() })
+                        }
+                    }
+                }
             }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                DropdownMenuItem(
-                    text = { Text(if (online) tr("翻译方式：联网优先") else tr("翻译方式：离线"), color = AppColors.TextDim, fontSize = AppType.body) },
-                    leadingIcon = {
-                        Icon(if (online) Icons.Filled.Cloud else Icons.Filled.CloudOff, null, tint = AppColors.TextDim)
-                    },
-                    onClick = { menu = false; onOpenSettings() },
-                )
-                HorizontalDivider(color = AppColors.SurfaceHigh)
-                DropdownMenuItem(text = { Text(tr("清空对话")) }, leadingIcon = { Icon(Icons.Filled.Delete, null) },
-                    onClick = { menu = false; onClear() })
-                DropdownMenuItem(text = { Text(tr("对话记录")) }, leadingIcon = { Icon(Icons.Filled.History, null) },
-                    onClick = { menu = false; onOpenHistory() })
-                DropdownMenuItem(text = { Text(tr("拍照翻译")) }, leadingIcon = { Icon(Icons.Filled.PhotoCamera, null) },
-                    onClick = { menu = false; onOpenPhoto() })
-                DropdownMenuItem(text = { Text(tr("对话摘要")) }, leadingIcon = { Icon(Icons.Filled.Summarize, null) },
-                    onClick = { menu = false; onSummary() })
-                DropdownMenuItem(text = { Text(tr("翻译录音/视频")) }, leadingIcon = { Icon(Icons.Filled.AudioFile, null) },
-                    onClick = { menu = false; onOpenFile() })
-                DropdownMenuItem(text = { Text(tr("视频/歌曲实时字幕")) }, leadingIcon = { Icon(Icons.Filled.Subtitles, null) },
-                    onClick = { menu = false; onOpenCaption() })
-                DropdownMenuItem(text = { Text(tr("模型管理")) }, leadingIcon = { Icon(Icons.Filled.Download, null) },
-                    onClick = { menu = false; onOpenModels() })
-                DropdownMenuItem(text = { Text(tr("设置")) }, leadingIcon = { Icon(Icons.Filled.Settings, null) },
-                    onClick = { menu = false; onOpenSettings() })
-            }
         }
+    }
     }
 }
 
@@ -799,28 +831,29 @@ private fun LangCapsule(
     onMyLang: (Lang) -> Unit,
     onPartnerLang: (Lang) -> Unit,
     onSwap: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     var swaps by remember { mutableIntStateOf(0) }
     val spin by animateFloatAsState(swaps * 180f, tween(AppMotion.ENTER_MS), label = "swap")
     Row(
-        Modifier.clip(RoundedCornerShape(50)).background(AppColors.SurfaceHigh).heightIn(min = 48.dp),
+        modifier.clip(RoundedCornerShape(50)).background(AppColors.SurfaceHigh).heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        LangHalf(tr("我说"), myLang, AppColors.Me, onMyLang)
+        LangHalf(tr("我说"), myLang, AppColors.Me, onMyLang, Modifier.weight(1f, fill = false))
         IconButton(
             onClick = { swaps++; onSwap() },
             modifier = Modifier.size(32.dp),
         ) {
             Icon(Icons.Filled.SwapHoriz, tr("交换双方语言"), Modifier.size(18.dp).rotate(spin), tint = AppColors.TextDim)
         }
-        LangHalf(tr("对方说"), partnerLang, AppColors.Partner, onPartnerLang)
+        LangHalf(tr("对方说"), partnerLang, AppColors.Partner, onPartnerLang, Modifier.weight(1f, fill = false))
     }
 }
 
 @Composable
-private fun LangHalf(caption: String, lang: Lang, dot: Color, onPick: (Lang) -> Unit) {
+private fun LangHalf(caption: String, lang: Lang, dot: Color, onPick: (Lang) -> Unit, modifier: Modifier = Modifier) {
     var open by remember { mutableStateOf(false) }
-    Box {
+    Box(modifier) {
         Row(
             Modifier.clip(RoundedCornerShape(50))
                 .clickable(onClickLabel = tr("更换语言")) { open = true }
@@ -834,8 +867,10 @@ private fun LangHalf(caption: String, lang: Lang, dot: Color, onPick: (Lang) -> 
             Box(Modifier.size(6.dp).clip(CircleShape).background(dot))
             Spacer(Modifier.width(6.dp))
             Column {
-                Text(caption, fontSize = 10.sp, color = AppColors.TextDim, lineHeight = 12.sp)
-                Text(lang.label, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 18.sp, color = AppColors.Text)
+                Text(caption, fontSize = 10.sp, color = AppColors.TextDim, lineHeight = 12.sp,
+                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                Text(lang.label, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 18.sp, color = AppColors.Text,
+                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -884,14 +919,15 @@ private fun ModeToggle(
                 contentDescription = description
                 role = Role.Button
             }
-            .padding(horizontal = if (compact) 10.dp else 12.dp),
+            .padding(horizontal = if (compact) 11.dp else 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
         Icon(icon, null, Modifier.size(18.dp), tint = fg)
         if (!compact) {
             Spacer(Modifier.width(4.dp))
-            Text(text, fontSize = AppType.caption, color = fg, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(text, fontSize = AppType.caption, color = fg, fontWeight = FontWeight.SemiBold,
+                maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
     }
 }
@@ -934,6 +970,7 @@ private fun WarnBanner(text: String, icon: ImageVector, clickLabel: String, onCl
  * 上面三个小开关：朗读（默认关）、区分说话人（默认开，要 28 MB 声纹模型，没下载时顶上一条一键下载）、最多几个人。
  * 正在听时屏幕常亮（见 ConversationScreen）。
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun ListenLayout(
     controller: ConversationController,
@@ -990,7 +1027,7 @@ private fun ListenLayout(
         Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) {
             Crossfade(state.shown.isEmpty(), animationSpec = tween(AppMotion.ENTER_MS), label = "listenEmpty") { empty ->
                 if (empty) {
-                    androidx.compose.foundation.layout.BoxWithConstraints(
+                    BoxWithConstraints(
                         Modifier.fillMaxSize().clipToBounds(), contentAlignment = Alignment.Center,
                     ) {
                         ListenEmptyHint(partnerLang, showIcon = maxHeight >= 160.dp, ear = earSet, earActive = state.earInterp)
@@ -1017,10 +1054,11 @@ private fun ListenLayout(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Row(
+            // 四个开关一行放不下（窄屏、大字体、外语界面）就换行，不挤扁最后一个
+            androidx.compose.foundation.layout.FlowRow(
                 Modifier.fillMaxWidth().padding(bottom = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 ModeToggle(
                     text = tr("耳机同传"), icon = Icons.Filled.Headphones,
@@ -1180,7 +1218,7 @@ private fun SoloLayout(
         Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) {
             Crossfade(!rememberHasShown(), animationSpec = tween(AppMotion.ENTER_MS), label = "soloEmpty") { empty ->
                 if (empty) {
-                    androidx.compose.foundation.layout.BoxWithConstraints(
+                    BoxWithConstraints(
                         Modifier.fillMaxSize().clipToBounds(), contentAlignment = Alignment.Center,
                     ) {
                         EmptyHint(
@@ -1242,7 +1280,7 @@ private fun SoloLayout(
                         onClick = { onMic(Side.ME) },
                     )
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     SpeakChip(speakOn, onSpeakToggle)
                     AnimatedVisibility(visible = micState == MicState.SPEAKING) {
                         Text(
@@ -1265,7 +1303,7 @@ private fun SoloLayout(
                     enter = fadeIn(tween(AppMotion.ENTER_MS)),
                     exit = fadeOut(tween(AppMotion.EXIT_MS)),
                 ) { CoachBubble(coach ?: "", AppColors.Me) }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     SideMicPill(
                         Modifier.weight(1f), side = Side.PARTNER, lang = partnerLang, state = state,
                         reduceMotion = reduceMotion, onClick = { onMic(Side.PARTNER) },
@@ -1344,7 +1382,7 @@ private fun SideMicPill(
         else -> t.tapToSpeak
     }
     Box(
-        modifier.height(72.dp)
+        modifier.heightIn(min = 72.dp).fillMaxHeight()
             .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
             .drawBehind {
                 if (active && !reduceMotion) {
@@ -1379,7 +1417,7 @@ private fun SideMicPill(
             }
             Spacer(Modifier.width(12.dp))
             Column {
-                Text(lang.nativeName, fontSize = AppType.body, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1)
+                Text(lang.nativeName, fontSize = AppType.body, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 Text(caption, fontSize = AppType.caption, color = fg.copy(alpha = 0.75f), lineHeight = 15.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
         }
@@ -1458,7 +1496,7 @@ private fun Pane(
                 Crossfade(!rememberHasShown(), animationSpec = tween(AppMotion.ENTER_MS), label = "empty") { empty ->
                     if (empty) {
                         // 小屏或半屏很矮时逐级精简说明，绝不和下方按钮文字重叠
-                        androidx.compose.foundation.layout.BoxWithConstraints(
+                        BoxWithConstraints(
                             Modifier.fillMaxSize().clipToBounds(), contentAlignment = Alignment.Center,
                         ) {
                             val h = maxHeight
@@ -1521,7 +1559,7 @@ private fun Pane(
                         onPressEnd = if (auto) null else onPressEnd,
                     )
                 }
-                if (speakOn != null && !rotated) SpeakChip(speakOn, onSpeakToggle)
+                if (speakOn != null && !rotated) SpeakChip(speakOn, onSpeakToggle, Modifier.padding(top = 4.dp))
             }
         }
     }
@@ -1612,10 +1650,10 @@ private fun Modifier.talkButton(
 
 /** 朗读开关（R54：连续对话“朗读可关”；按住说话时也能用）。关掉只显示文字 */
 @Composable
-private fun SpeakChip(on: Boolean, onToggle: () -> Unit) {
+private fun SpeakChip(on: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
     val fg = if (on) AppColors.Me else AppColors.TextDim
     Row(
-        Modifier.padding(top = 4.dp).clip(RoundedCornerShape(50))
+        modifier.clip(RoundedCornerShape(50))
             .background(if (on) AppColors.Me.copy(alpha = 0.12f) else AppColors.SurfaceHigh)
             .clickable(onClickLabel = if (on) tr("关闭朗读") else tr("打开朗读"), role = Role.Switch, onClick = onToggle)
             .semantics { stateDescription = if (on) tr("朗读已打开") else tr("朗读已关闭") }
@@ -1992,9 +2030,9 @@ internal fun ConversationList(
     // 记住已经出现过的消息：只有新气泡才播放入场动效（滚回来不重播）
     val seen = remember { HashSet<Long>().apply { messages.forEach { add(it.id) } } }
     val newestFirst = remember(messages) { messages.asReversed() }
-    Box(modifier) {
+    Column(modifier) {
         LazyColumn(
-            Modifier.fillMaxSize().testTag(TAG_LIST), state = listState,
+            Modifier.weight(1f).fillMaxWidth().testTag(TAG_LIST), state = listState,
             reverseLayout = true,
             contentPadding = PaddingValues(vertical = verticalPadding),
             verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Bottom),
@@ -2014,11 +2052,12 @@ internal fun ConversationList(
                 )
             }
         }
-        JumpToLatest(visible = follow.away, onClick = follow.jump, modifier = Modifier.align(Alignment.BottomCenter))
+        JumpToLatest(visible = follow.away, onClick = follow.jump, modifier = Modifier.align(Alignment.CenterHorizontally))
     }
 }
 
 internal const val TAG_LIST = "conversation-list"
+internal const val TAG_JUMP = "jump-to-latest"
 /**
  * 还在说的最新一段（以前叫灰字气泡）的不透明度。原来是 0.5（半透明），用户 12-23 真机：“最新的边听边译段是灰色的…
  * 用户使用时往往是希望看到对方说的最新的话”“希望最新这段直接用正常颜色显示（哪怕之后还会改几个字），甚至要跟前面对话更区分一点”
@@ -2077,29 +2116,35 @@ private fun rememberFollowLatest(
             listState.scrollToItem(0)
         }
     }
-    val away = !follow && listState.canScrollBackward
+    val away = !follow && !dragged && listState.canScrollBackward
     return FollowLatest(away) {
         follow = true
         scope.launch { if (count > 0) listState.animateScrollToItem(0) }
     }
 }
 
+/**
+ * “回到最新”：在列表下面单独占一条，不浮在气泡上（12-25 真机截图：圆按钮盖住最后几行原文）。
+ * 等手指松开、滚动停下再出来，免得正在拖的内容跟着挪。
+ */
 @Composable
 private fun JumpToLatest(visible: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn(tween(AppMotion.ENTER_MS)),
-        exit = fadeOut(tween(AppMotion.EXIT_MS)),
-        modifier = modifier.padding(bottom = 8.dp),
+        enter = fadeIn(tween(AppMotion.ENTER_MS)) + expandVertically(tween(AppMotion.ENTER_MS)),
+        exit = fadeOut(tween(AppMotion.EXIT_MS)) + shrinkVertically(tween(AppMotion.EXIT_MS)),
+        modifier = modifier,
     ) {
-        Box(
-            Modifier.size(40.dp).clip(CircleShape)
-                .background(AppColors.Surface)
-                .border(1.dp, AppColors.TextDim.copy(alpha = 0.25f), CircleShape)
-                .clickable(onClickLabel = tr("回到最新"), role = Role.Button, onClick = onClick),
-            contentAlignment = Alignment.Center,
+        Row(
+            Modifier.padding(vertical = 4.dp).heightIn(min = 40.dp).clip(RoundedCornerShape(50))
+                .background(AppColors.SurfaceHigh)
+                .clickable(role = Role.Button, onClick = onClick).testTag(TAG_JUMP)
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Filled.KeyboardArrowDown, tr("回到最新"), Modifier.size(24.dp), tint = AppColors.Text)
+            Icon(Icons.Filled.KeyboardArrowDown, null, Modifier.size(20.dp), tint = AppColors.Text)
+            Spacer(Modifier.width(4.dp))
+            Text(tr("回到最新"), fontSize = AppType.caption, color = AppColors.Text)
         }
     }
 }

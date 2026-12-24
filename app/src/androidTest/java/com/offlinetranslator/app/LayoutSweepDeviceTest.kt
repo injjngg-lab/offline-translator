@@ -1,0 +1,343 @@
+package com.offlinetranslator.app
+
+import android.graphics.Bitmap
+import android.os.ParcelFileDescriptor
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.core.Message
+import com.offlinetranslator.app.core.MsgStatus
+import com.offlinetranslator.app.core.Side
+import com.offlinetranslator.app.i18n.UiLocale
+import com.offlinetranslator.app.i18n.tr
+import com.offlinetranslator.app.ui.TAG_JUMP
+import com.offlinetranslator.app.ui.TAG_LIST
+import com.offlinetranslator.app.ui.bubbleTag
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+/**
+ * 界面显示全面检查（用户 12-25“全面检查界面显示问题”）：在不同屏幕宽度、系统字体、深浅色、分屏高度、七种界面语言下，
+ * 把每个页面都打开、截图，并自动量四类毛病：
+ *  挤扁（能点的东西小于 32dp）、重叠（两个能点的东西叠在一起、两段字叠在一起）、竖排（窄到一行只剩一两个字）、截断（字被切掉，省略号另列）。
+ * 报告写到 files/ci/layout/report.txt，截图同目录；有“严重”问题就不过。不需要模型。
+ */
+@RunWith(AndroidJUnit4::class)
+class LayoutSweepDeviceTest {
+    @get:Rule
+    val rule = createEmptyComposeRule()
+
+    private val app get() = ApplicationProvider.getApplicationContext<TranslatorApp>()
+    private val inst get() = InstrumentationRegistry.getInstrumentation()
+    private val dir by lazy { File(app.filesDir, "ci/layout").apply { deleteRecursively(); mkdirs() } }
+    private val report = StringBuilder()
+    private var severe = 0
+    private var scenario: ActivityScenario<MainActivity>? = null
+
+    private class Config(
+        val name: String, val w: Int, val h: Int, val dpi: Int, val font: Float, val dark: Boolean,
+        val lang: Lang = Lang.ZH, val partner: Lang = Lang.EN,
+    )
+
+    // 1080 宽、450 dpi = 384dp，字体 1.2：用户 12-25 截图那台手机的样子
+    private val configs = listOf(
+        Config("01-user-phone", 1080, 2400, 450, 1.2f, true),
+        Config("02-light-normal", 1080, 2400, 450, 1.0f, false, partner = Lang.VI),
+        Config("03-narrow-big", 1080, 2160, 540, 1.5f, true, partner = Lang.LO),
+        Config("04-huge-font", 1080, 2400, 450, 2.0f, false),
+        Config("05-split-half", 1080, 1240, 450, 1.2f, true),
+        Config("06-en", 1080, 2400, 450, 1.2f, true, Lang.EN),
+        Config("07-vi", 1080, 2400, 450, 1.2f, false, Lang.VI),
+        Config("08-th", 1080, 2400, 450, 1.2f, true, Lang.TH),
+        Config("09-lo", 1080, 2400, 450, 1.2f, false, Lang.LO),
+        Config("10-ja", 1080, 2400, 450, 1.2f, true, Lang.JA),
+        Config("11-ko", 1080, 2400, 450, 1.2f, false, Lang.KO),
+    )
+
+    private fun shell(cmd: String): String {
+        val pfd = inst.uiAutomation.executeShellCommand(cmd)
+        return ParcelFileDescriptor.AutoCloseInputStream(pfd).bufferedReader().use { it.readText() }
+    }
+
+    private fun apply(c: Config) {
+        shell("wm size ${c.w}x${c.h}")
+        shell("wm density ${c.dpi}")
+        shell("settings put system font_scale ${c.font}")
+        shell("cmd uimode night ${if (c.dark) "yes" else "no"}")
+        inst.runOnMainSync { UiLocale.change(app, app.settings, c.lang) }
+        app.settings.partnerLang = c.partner
+        Thread.sleep(1500)
+    }
+
+    @After
+    fun restore() {
+        scenario?.close()
+        shell("wm size reset"); shell("wm density reset")
+        shell("settings put system font_scale 1.0"); shell("cmd uimode night no")
+        inst.runOnMainSync { UiLocale.change(app, app.settings, Lang.ZH) }
+        app.settings.partnerLang = Lang.EN
+        app.settings.onboarded = true
+        app.settings.flipPartner = false
+        app.settings.autoDetect = false
+        app.settings.listenMode = false
+        app.controller.showDemoMessages(emptyList())
+    }
+
+    private val demo = listOf(
+        Message(1, Side.ME, Lang.ZH, Lang.EN, "请问最近的地铁站在哪里？", "Excuse me, where is the nearest subway station?", MsgStatus.DONE),
+        Message(2, Side.PARTNER, Lang.EN, Lang.ZH, "Go straight and turn left at the second corner.", "直走，在第二个路口左转。", MsgStatus.DONE),
+        Message(3, Side.PARTNER, Lang.EN, Lang.ZH, "Yes, but no flash please.", "可以，但请不要开闪光灯。", MsgStatus.UNCLEAR),
+        Message(
+            4, Side.PARTNER, Lang.EN, Lang.ZH,
+            "Well, the old town is really worth a visit. You can walk along the river, look at the small shops, and then have lunch in one of the family restaurants near the market. ".repeat(4),
+            "老城区真的很值得去。你可以沿着河边走走，逛逛小店，然后在市场附近的家庭餐馆吃午饭。".repeat(4), MsgStatus.DONE,
+        ),
+    )
+
+    // ---------- 打开、点、截图 ----------
+
+    private fun open(flip: Boolean = false, auto: Boolean = false, listen: Boolean = false, chat: Boolean = false, page: String? = null) {
+        scenario?.close()
+        app.settings.flipPartner = flip
+        app.settings.autoDetect = auto
+        app.settings.listenMode = listen
+        app.controller.showDemoMessages(if (chat) demo else emptyList())
+        val i = android.content.Intent(app, MainActivity::class.java)
+        if (page != null) i.putExtra(MainActivity.EXTRA_OPEN, page)
+        scenario = ActivityScenario.launch(i)
+        rule.waitForIdle()
+        // 没有模型时先落在“模型管理”页，返回就是对话页
+        if (page == null && app.settings.onboarded && app.controller.missingPacks().isNotEmpty()) back()
+    }
+
+    private fun back() {
+        scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        rule.mainClock.advanceTimeBy(600); rule.waitForIdle()
+    }
+
+    private fun tap(text: String, scroll: Boolean = false) {
+        val n = rule.onAllNodes(hasText(text)).onFirst()
+        if (scroll) runCatching { n.performScrollTo() }
+        n.performClick()
+        rule.mainClock.advanceTimeBy(600); rule.waitForIdle()
+    }
+
+    private fun tapDesc(desc: String) {
+        rule.onAllNodes(hasContentDescription(desc)).onFirst().performClick()
+        rule.mainClock.advanceTimeBy(600); rule.waitForIdle()
+    }
+
+    private fun menu(item: String) { tapDesc(tr("更多")); tap(item, scroll = true) }
+
+    private fun shot(c: Config, page: String) {
+        rule.waitForIdle()
+        Thread.sleep(350)
+        val bmp: Bitmap? = inst.uiAutomation.takeScreenshot()
+        val half = bmp?.let { Bitmap.createScaledBitmap(it, it.width / 2, it.height / 2, true) }
+        half?.let { b -> File(dir, "${c.name}_$page.jpg").outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 82, it) } }
+    }
+
+    // ---------- 自动量 ----------
+
+    private fun note(c: Config, page: String, kind: String, what: String, bad: Boolean) {
+        if (bad) severe++
+        report.append(if (bad) "严重" else "提示").append(" | ").append(c.name).append(" | ").append(page)
+            .append(" | ").append(kind).append(" | ").append(what.replace('\n', ' ')).append('\n')
+    }
+
+    private fun name(n: SemanticsNode): String {
+        fun of(x: SemanticsNode): String = x.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString()
+            ?: x.config.getOrNull(SemanticsProperties.Text)?.joinToString { it.text } ?: ""
+        val own = of(n)
+        return (own.ifBlank { n.children.joinToString(" ") { of(it) } }).take(40)
+    }
+
+    private fun all(n: SemanticsNode, out: MutableList<SemanticsNode>) { out += n; n.children.forEach { all(it, out) } }
+    private fun isAncestor(a: SemanticsNode, b: SemanticsNode): Boolean {
+        var p = b.parent
+        while (p != null) { if (p.id == a.id) return true; p = p.parent }
+        return false
+    }
+    private fun full(n: SemanticsNode) = Rect(n.positionInRoot.x, n.positionInRoot.y, n.positionInRoot.x + n.size.width, n.positionInRoot.y + n.size.height)
+
+    private fun check(c: Config, page: String) {
+        val dp = c.dpi / 160f
+        val seen = HashSet<String>()
+        fun once(kind: String, what: String, bad: Boolean) { if (seen.add(kind + what)) note(c, page, kind, what, bad) }
+        rule.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().forEach { root ->
+            val nodes = mutableListOf<SemanticsNode>().also { all(root, it) }
+                .filter { it.boundsInRoot.width > 0 && it.boundsInRoot.height > 0 }
+            val click = nodes.filter { it.config.getOrNull(SemanticsActions.OnClick) != null }
+            for (n in click) {
+                val w = n.size.width / dp; val h = n.size.height / dp
+                if (w < 31.5f || h < 27.5f) once("挤扁", "${name(n)} ${w.toInt()}x${h.toInt()}dp", true)
+            }
+            for (i in click.indices) for (j in i + 1 until click.size) {
+                val a = click[i]; val b = click[j]
+                if (isAncestor(a, b) || isAncestor(b, a)) continue
+                val o = a.boundsInRoot.intersect(b.boundsInRoot)
+                if (o.width > 3 * dp && o.height > 3 * dp) once("重叠", "“${name(a)}”和“${name(b)}” ${(o.width / dp).toInt()}x${(o.height / dp).toInt()}dp", true)
+            }
+            val texts = nodes.mapNotNull { n ->
+                val f = n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action ?: return@mapNotNull null
+                val r = mutableListOf<TextLayoutResult>()
+                rule.runOnIdle { f(r) }
+                r.firstOrNull()?.let { n to it }
+            }
+            for ((n, r) in texts) {
+                val t = r.layoutInput.text.text
+                if (t.isBlank()) continue
+                val dots = (0 until r.lineCount).any { r.isLineEllipsized(it) }
+                if (dots) once("省略号", t.take(50), false)
+                else if (r.didOverflowHeight || r.didOverflowWidth) once("截断", t.take(50), true)
+                if (r.lineCount >= 3 && t.length / r.lineCount <= 2) once("竖排", t.take(50), true)
+                val b = full(n)
+                if (b.left < -1 || b.right > root.size.width + 1) once("出屏", t.take(50), true)
+            }
+            for (i in texts.indices) for (j in i + 1 until texts.size) {
+                val o = texts[i].first.boundsInRoot.intersect(texts[j].first.boundsInRoot)
+                if (o.width > 3 * dp && o.height > 4 * dp) {
+                    val a = texts[i].second.layoutInput.text.text; val b = texts[j].second.layoutInput.text.text
+                    if (a.isNotBlank() && b.isNotBlank()) once("字叠字", "“${a.take(20)}”和“${b.take(20)}”", true)
+                }
+            }
+        }
+    }
+
+    private fun page(c: Config, name: String, go: () -> Unit) {
+        try {
+            go(); shot(c, name); check(c, name)
+        } catch (e: Throwable) {
+            note(c, name, "没打开", (e.message ?: e.toString()).take(160), true)
+            runCatching { shot(c, name + "-fail") }
+        }
+    }
+
+    // ---------- 全部页面 ----------
+
+    private fun sweep(c: Config) {
+        app.settings.onboarded = false
+        page(c, "01-welcome") { open() }
+        page(c, "02-langs") { tap(tr("开始设置")) }
+        page(c, "03-mic") { tap(tr("下一步")) }
+        page(c, "04-models-intro") { tap(tr("下一步")) }
+        app.settings.onboarded = true
+
+        page(c, "10-self-empty") { open() }
+        page(c, "11-self-chat") { open(chat = true) }
+        page(c, "12-self-scrolled-up") {
+            rule.onNodeWithTag(TAG_LIST).performTouchInput { swipeDown(startY = height * 0.3f, endY = height * 0.7f, durationMillis = 600) }
+            rule.mainClock.advanceTimeBy(800); rule.waitForIdle()
+            val jump = rule.onAllNodesWithTag(TAG_JUMP).fetchSemanticsNodes()
+            assertTrue("往回翻后没有出现“回到最新”", jump.isNotEmpty())
+            val list = rule.onNodeWithTag(TAG_LIST).fetchSemanticsNode().boundsInRoot
+            assertTrue("“回到最新”盖住了对话", !jump[0].boundsInRoot.overlaps(list))
+        }
+        page(c, "13-menu") { tapDesc(tr("更多")) }
+        page(c, "14-lang-menu") { open(chat = true); tapDesc("${tr("对方说")}：${c.partner.label}") }
+        page(c, "15-self-speaking") {
+            open(chat = true)
+            inst.runOnMainSync { app.controller.updateStateForTest { it.copy(speaking = true) } }
+            rule.mainClock.advanceTimeBy(600)
+        }
+        inst.runOnMainSync { app.controller.updateStateForTest { it.copy(speaking = false) } }
+        page(c, "16-self-auto") { open(auto = true, chat = true) }
+        page(c, "17-face-empty") { open(flip = true) }
+        page(c, "18-face-chat") { open(flip = true, chat = true) }
+        page(c, "19-listen-empty") { open(listen = true) }
+        app.settings.listenDiarize = true
+        page(c, "20-listen-chat") { open(listen = true, chat = true) }
+        app.settings.listenDiarize = false
+
+        page(c, "21-type") { open(chat = true); tap(tr("打字翻译")) }
+        page(c, "22-phrases") { open(chat = true); tap(tr("常用句")) }
+        page(c, "23-summary") { open(chat = true); menu(tr("对话摘要")) }
+        page(c, "24-bubble-menu") {
+            open(); app.controller.showDemoMessages(demo.take(2)); rule.waitForIdle()
+            rule.onNodeWithTag(bubbleTag(2)).performTouchInput { longClick() }
+            rule.mainClock.advanceTimeBy(600)
+        }
+        page(c, "25-show-card") { tap(tr("全屏给对方看")) }
+        page(c, "26-edit") {
+            open(); app.controller.showDemoMessages(demo.take(2)); rule.waitForIdle()
+            rule.onNodeWithTag(bubbleTag(2)).performTouchInput { longClick() }
+            rule.mainClock.advanceTimeBy(600)
+            tap(tr("改原文（人名等）"))
+        }
+        page(c, "30-models") { open(); menu(tr("模型管理")) }
+        page(c, "31-history") { open(); menu(tr("对话记录")) }
+        page(c, "32-history-detail") { tap("请问最近的地铁站在哪里？") }
+        page(c, "33-photo") { open(page = "photo") }
+        page(c, "34-file") { open(); menu(tr("翻译录音/视频")) }
+        page(c, "40-settings") { open(); menu(tr("设置")) }
+        val subs = listOf(
+            "对话与录音" to "41-talk", "显示" to "42-display", "朗读" to "43-speak", "翻译与词表" to "44-translate",
+            "速度与模型" to "45-speed", "实时字幕" to "46-caption", "联网增强" to "47-online", "问题反馈" to "48-feedback", "关于" to "49-about",
+        )
+        for ((title, file) in subs) page(c, file) {
+            open(); menu(tr("设置")); tap(tr(title), scroll = true)
+        }
+        scenario?.close(); scenario = null
+        overlay(c)
+    }
+
+    /** 实时字幕悬浮窗：不开内录，直接把一份样例画上去（只截图，人看） */
+    private fun overlay(c: Config) {
+        val o = com.offlinetranslator.app.media.CaptionOverlay(app) {}
+        try {
+            inst.runOnMainSync {
+                o.show()
+                o.render(
+                    com.offlinetranslator.app.media.CaptionEngine.View(
+                        grayTranslation = "老城区真的很值得去，你可以沿着河边走走，逛逛小店，然后在市场附近吃午饭，下午再去看城门。",
+                        grayStable = "Well, the old town is really worth a visit.", notice = tr("请先到“模型管理”下载语音识别模型"),
+                    ),
+                )
+            }
+            shot(c, "60-caption-overlay")
+        } catch (e: Throwable) {
+            note(c, "60-caption-overlay", "没打开", e.toString().take(160), true)
+        } finally { inst.runOnMainSync { o.hide() } }
+    }
+
+    @Test
+    fun everyPageOnEveryScreen() {
+        shell("appops set ${app.packageName} SYSTEM_ALERT_WINDOW allow")
+        runBlocking {
+            app.controller.historyStore.startSession(Lang.ZH, Lang.EN)
+            app.controller.historyStore.append(Side.ME, Lang.ZH, Lang.EN, "请问最近的地铁站在哪里？", "Excuse me, where is the nearest subway station?")
+        }
+        for (c in configs) {
+            apply(c)
+            sweep(c)
+            android.util.Log.i("OnDeviceTest", "LAYOUT ${c.name} 做完，累计严重 $severe")
+            File(dir, "report.txt").writeText(report.toString())
+        }
+        assertTrue("界面有 $severe 处严重显示问题，见 report.txt：\n" + report.lines().filter { it.startsWith("严重") }.take(40).joinToString("\n"), severe == 0)
+    }
+}
