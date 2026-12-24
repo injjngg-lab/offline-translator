@@ -73,6 +73,8 @@ jobs:
           DIAG_UPLOAD_TOKEN: ${{ secrets.DIAG_UPLOAD_TOKEN }}
           DIAG_REPO: ${{ github.repository_owner }}/diag-inbox
         run: ./gradlew --no-daemon assembleRelease
+      - name: 检查原生库 16 KB 页对齐（只报告不拦，R43 的 K2）
+        run: bash tests/ci/check_16k.sh
       - name: 检查发布版 JNI 回调签名（防止 R8 改坏导致真机闪退）
         run: python3 tests/ci/check_jni_signatures.py "$(ls app/build/outputs/apk/release/*.apk | head -1)"
       - name: 上传 APK

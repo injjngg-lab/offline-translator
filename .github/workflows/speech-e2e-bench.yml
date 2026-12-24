@@ -39,6 +39,7 @@ jobs:
       quiet_sweep: ${{ steps.p.outputs.quiet_sweep }}
       quiet: ${{ steps.p.outputs.quiet }}
       ensemble: ${{ steps.p.outputs.ensemble }}
+      zh_num: ${{ steps.p.outputs.zh_num }}
       synth_pkg: ${{ steps.p.outputs.synth_pkg }}
       conds: ${{ steps.p.outputs.conds }}
       mt_matrix: ${{ steps.p.outputs.mt_matrix }}
@@ -61,6 +62,7 @@ jobs:
           echo "ft_tag=$(get ft_tag)" >> $GITHUB_OUTPUT   # D-012L W5：asr_override 用了 sv-* 这类自己微调的包时，从 release kaggle-ft 下 <ft_tag>-<包名>.tar.bz2
           echo "quiet=$(get quiet)" >> $GITHUB_OUTPUT   # D-011L：按信噪比换模型的实验（app_chain E2E_QUIET，如 zh:high=<包名>@20：录音安静时用这个包）
           echo "ensemble=$(get ensemble)" >> $GITHUB_OUTPUT   # D-016L：几个快模型互相裁判（app_chain E2E_ENSEMBLE，如 zh:standard=voxnexus-zh|<裁判包>@25）
+          echo "zh_num=$(get zh_num)" >> $GITHUB_OUTPUT   # D-017L：Qwen3 汉字数字改阿拉伯数字的实验开关（app_chain E2E_ZH_NUM=1）
           echo "quiet_sweep=$(get quiet_sweep)" >> $GITHUB_OUTPUT   # D-010L：=1 时英语标准档每段两个模型都识别、记信噪比，离线扫自动切换门槛
           SP="${{ inputs.synth_pkg }}"; [ -z "$SP" ] && SP="$(get synth_pkg)"; echo "synth_pkg=${SP:-synth}" >> $GITHUB_OUTPUT   # D-011：换一套合成包（如 synth2 = 新引擎合成的英语）   # 实验：如 lo:omni300-laoft（见 app_chain.py E2E_ASR_OVERRIDE）
           CD="${{ inputs.conds }}"; [ -z "$CD" ] && CD="$(get conds)"; echo "conds=${CD:-clean,phone,noisy}" >> $GITHUB_OUTPUT   # D-011 第 6 项：close,muffled,room 点名才跑
@@ -82,7 +84,7 @@ jobs:
   asr:
     needs: plan
     if: needs.plan.outputs.asr_run == ''
-    env: { E2E_ASR_OVERRIDE: '${{ needs.plan.outputs.asr_override }}', E2E_QUIET_SWEEP: '${{ needs.plan.outputs.quiet_sweep }}', E2E_QUIET: '${{ needs.plan.outputs.quiet }}', E2E_ENSEMBLE: '${{ needs.plan.outputs.ensemble }}', E2E_FT_TAG: '${{ needs.plan.outputs.ft_tag }}' }
+    env: { E2E_ASR_OVERRIDE: '${{ needs.plan.outputs.asr_override }}', E2E_QUIET_SWEEP: '${{ needs.plan.outputs.quiet_sweep }}', E2E_QUIET: '${{ needs.plan.outputs.quiet }}', E2E_ENSEMBLE: '${{ needs.plan.outputs.ensemble }}', E2E_ZH_NUM: '${{ needs.plan.outputs.zh_num }}', E2E_FT_TAG: '${{ needs.plan.outputs.ft_tag }}' }
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:

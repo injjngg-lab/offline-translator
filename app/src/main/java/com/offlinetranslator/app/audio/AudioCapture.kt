@@ -11,10 +11,13 @@ import com.k2fsa.sherpa.onnx.Vad
 import com.k2fsa.sherpa.onnx.VadModelConfig
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.sqrt
 
 /**
@@ -238,6 +241,7 @@ class AudioCapture(private val vadModelPath: String) {
     }
 
     @SuppressLint("MissingPermission")
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class, kotlinx.coroutines.DelicateCoroutinesApi::class)
     fun start(
         scope: CoroutineScope,
         silence: Float,
@@ -269,10 +273,12 @@ class AudioCapture(private val vadModelPath: String) {
         synchronized(lock) {
             if (released || job?.isActive == true) return
             val prev = last
-            val j = scope.launch(Dispatchers.IO) {
+            // ATOMIC + 不可取消地等上一轮：这一轮刚排上就被停掉时也要等上一轮收完尾再结束，否则再下一轮只等到“已结束”的这一轮，
+            // 就和还在交最后半句的上上轮同时用说话检测（两指同时按两个按钮：丢最后半句，停顿设置不同时还会原生闪退）；
+            // 而且没来得及开始就被停掉时 onStopped 也照样回调（审查 A1）
+            val j = scope.launch(Dispatchers.IO, start = CoroutineStart.ATOMIC) {
                 try {
-                    // 上一轮可能还在交出最后半句，等它彻底结束，保证 VAD 不被两个循环同时使用
-                    prev?.join()
+                    withContext(NonCancellable) { prev?.join() }
                     if (isActive) runLoop(silence, onLevel, onSpeechStart, onSegment, onError, onSpeechEnd, earlySilence, onEarlySegment, longCutSeconds, onDraft)
                 } finally {
                     runCatching { onStopped() }
@@ -355,6 +361,8 @@ class AudioCapture(private val vadModelPath: String) {
         }
         // 草稿（R68）：没切出来的这段话从哪个采样开始、离上次交草稿又录了多少
         var draftFrom = 0L
+        /** 这段话最早能从哪交起：认定开口时往前 1.25 秒（和正式那路往前补到的位置一样），按住说话这一轮第一段从录音开头起；不越过已交出的 */
+        var openFrom = 0L
         var sinceDraft = 0
         speechSinceEarly = true
         flushing = false
@@ -450,6 +458,7 @@ class AudioCapture(private val vadModelPath: String) {
                     onSpeechStart()
                     // 说话检测要听到 0.25 秒才确认开始，再往前补一点，开头的字才在草稿里
                     draftFrom = ((history?.fed ?: 0L) - DRAFT_PRE_SAMPLES).coerceAtLeast(0L)
+                    openFrom = maxOf((history?.fed ?: 0L) - (if (holdStart && lastEnd < 0L) PRE_ROLL_SAMPLES * 2 else PRE_ROLL_SAMPLES + SAMPLE_RATE / 4), lastEnd, 0L)
                     // 第一拍提前到确认开口后 0.25 秒（这时已有约 1 秒录音）：头几个字早半拍上屏（D-022L）
                     sinceDraft = DRAFT_STEP_SAMPLES / 2
                 }
@@ -515,7 +524,9 @@ class AudioCapture(private val vadModelPath: String) {
                 }
                 if (force != null && history != null && detected && FORCE_CUT) {
                     // 这段话连着说了 12 秒还没切出来：在最近声音最轻的地方正式交出一段，正式那路之后切出的整段会去掉这部分
-                    val from = maxOf(cutUntil, draftFrom, lastEnd)
+                    // 这句话的第一刀就是必切时也带上开头补录（审查 A2：以前只回到认定开口前 0.75 秒，说话检测晚认定时开头的话就丢了，
+                    // 按住说话“从录音开头补起”在这条路上也落空）。交过一段之后 cutUntil / lastEnd 都不早于 openFrom，和原来一样
+                    val from = maxOf(cutUntil, minOf(draftFrom, openFrom), lastEnd)
                     val end = force.cutAt(from, history.fed)
                     if (end > from) {
                         val from1 = seamFrom(from)

@@ -37,9 +37,13 @@ import com.offlinetranslator.app.launch.LaunchAction
 import com.offlinetranslator.app.ui.AppTheme
 import com.offlinetranslator.app.ui.CaptureProbeScreen
 import com.offlinetranslator.app.ui.CrashDialog
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import com.offlinetranslator.app.ui.ConversationScreen
@@ -83,6 +87,22 @@ private const val PAGE_MS = 220
 class MainActivity : ComponentActivity() {
     private val requestNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
     private val requestMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { maybeAskNotifications() }
+    private var micAskedAt = 0L
+    /** 点说话时缺麦克风权限：当场申请；系统不再弹框（之前选过“不再询问”）时会立刻返回，这时直接带去系统设置里本应用那一页 */
+    private val requestMicForTalk = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (!ok && android.os.SystemClock.elapsedRealtime() - micAskedAt < 600 && !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) {
+            runCatching {
+                startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", packageName, null)))
+            }
+        }
+    }
+    private val needMic: () -> Boolean = {
+        runOnUiThread {
+            micAskedAt = android.os.SystemClock.elapsedRealtime()
+            runCatching { requestMicForTalk.launch(Manifest.permission.RECORD_AUDIO) }
+        }
+        true
+    }
 
     /**
      * 切到其他应用时通知栏显示最新译文和“停止”（R48）：安卓 13 起要通知权限。只问一次，拒绝了也照常后台翻译
@@ -117,6 +137,7 @@ class MainActivity : ComponentActivity() {
         // 对话期间保持亮屏，避免被系统休眠打断
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val app = application as TranslatorApp
+        app.controller.onNeedMic = needMic
         val onboarded = app.controller.settings.onboarded
         // 首次启动由引导页说明用途后再请求麦克风；之后每次启动缺权限才补请求
         if (onboarded && savedInstanceState == null &&
@@ -145,7 +166,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             AppTheme {
                 Surface(color = MaterialTheme.colorScheme.background) {
-                    var screen by remember { mutableStateOf(startScreen) }
+                    // rememberSaveable：去系统相机拍照、切出去时进程被回收，回来还在原来那一页（审查 B1）
+                    var screen by rememberSaveable { mutableStateOf(startScreen) }
                     var report by remember { mutableStateOf(crashReport) }
                     // 带着动作进来时在别的页（设置、记录…）：回到对话页再做；引导页、缺模型时不跳
                     // 分享进来的录音/视频：去文件翻译页（引导页、缺模型时先不跳）
@@ -162,7 +184,10 @@ class MainActivity : ComponentActivity() {
                     }
                     report?.let { CrashDialog(it) { report = null } }
                     // R63：有新版时弹“现在更新”（引导页不弹，别打断第一次使用）
-                    if (screen != Screen.ONBOARDING) com.offlinetranslator.app.ui.UpdateDialog(app.models)
+                    val talking by remember {
+                        app.controller.state.map { it.activeSide != null || it.autoListening || it.holding || it.speaking || it.busy }.distinctUntilChanged()
+                    }.collectAsState(false)
+                    if (screen != Screen.ONBOARDING) com.offlinetranslator.app.ui.UpdateDialog(app.models, busy = talking)
                     val pageInsets = Modifier.fillMaxSize().safeDrawingPadding()
                     // 引导页自己处理返回（回上一页 / 第一页时退出 App）
                     BackHandler(enabled = screen != Screen.CONVERSATION && screen != Screen.ONBOARDING) {
@@ -273,10 +298,18 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** 界面语言（R57）：系统设置里给本应用换语言时不重建页面，这里跟着换 */
+    /**
+     * 深色模式切换、改字体大小、分屏/小窗、折叠屏开合不再重建页面（清单 configChanges；审查 B2：
+     * 重建会停收音、取消文件翻译、丢没保存的设置）。Compose 自己跟着新配置重画，这里只把状态栏图标深浅跟上
+     */
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
+        // 界面语言（R57）：系统设置里给本应用换语言时不重建页面，这里跟着换
         com.offlinetranslator.app.i18n.UiLocale.onConfigurationChanged(this, (application as TranslatorApp).settings)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+        )
     }
 
     override fun onStart() {
@@ -284,6 +317,12 @@ class MainActivity : ComponentActivity() {
         com.offlinetranslator.app.media.CaptionLauncher.resumePending(this)
         ContinueNotice.cancel(this)
         (application as TranslatorApp).controller.uiVisible = true
+    }
+
+    override fun onDestroy() {
+        val c = (application as TranslatorApp).controller
+        if (c.onNeedMic === needMic) c.onNeedMic = null
+        super.onDestroy()
     }
 
     override fun onStop() {
