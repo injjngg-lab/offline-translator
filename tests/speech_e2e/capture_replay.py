@@ -144,7 +144,7 @@ def replay(x, truth, vad_model, pause, lang="en", smart=None):
     spans, overlaps = [], []
     if smart is not None:
         ps = ac.smart_segments(x, lang, smart)
-        segs, spans, overlaps = [p["core"] for p in ps], [(p["b"], p["e"]) for p in ps], [0] * len(ps)
+        segs, spans, overlaps = [p["core"] for p in ps], [(p["from"], p["e"]) for p in ps], [0] * len(ps)
     else:
         segs = ac.vad_segments(x, vad_model, silence=pause, lang=lang, spans=spans, overlaps=overlaps)
     assert len(segs) == len(spans) == len(overlaps)

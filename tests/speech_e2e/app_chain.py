@@ -759,7 +759,7 @@ def _words(rec, wav):
 
 
 def smart_segments(x, lang, rec, ends=None):
-    """按意思切段（SmartLine + SmartCut，D-001D）：返回 [{core, before, after, b, e, why}]；rec = 草稿那份识别器。识别当作马上出结果"""
+    """按意思切段（SmartLine + SmartCut，D-001D）：返回 [{core, before, after, b, e, from, why}]（core 从 from 开始，b 是切段认定的开口处）；rec = 草稿那份识别器。识别当作马上出结果"""
     import smart_cut as sc
     if lang not in _smart:
         _smart[lang] = (sc.TenVad(), sc.CutRule(lang))
@@ -785,8 +785,10 @@ def smart_segments(x, lang, rec, ends=None):
         a, b, keep = max(int(f * SR), 0), min(int(t * SR), len(x)), why == "sentence" or why.startswith("long")
         if b <= a:
             continue
-        out.append({"core": x[a:b], "before": x[max(a - 3 * SR, 0):a] if last >= 0 and a - last < SR // 20 else none,
-                    "after": x[b:min(b + SR * 3 // 2, int(now * SR))] if keep else none, "b": a, "e": b, "why": why})
+        near = last >= 0 and a - last < SR // 20
+        lead = a if near or lang != "zh" else max(a - SR * 7 // 10, last, 0)   # 中文句子前面多带 0.7 秒（SmartLine.LEAD_TENTHS）
+        out.append({"core": x[lead:b], "before": x[max(a - 3 * SR, 0):a] if near else none,
+                    "after": x[b:min(b + SR * 3 // 2, int(now * SR))] if keep else none, "b": a, "e": b, "from": lead, "why": why})
         last = b
         if ends is not None:
             ends.append(int(now * SR))

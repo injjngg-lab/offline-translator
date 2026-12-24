@@ -120,10 +120,13 @@ class SmartLine(
     private fun cut(from: Double, to: Double, keepOpen: Boolean, why: String) {
         val a = at(from)
         val b = at(to)
-        val x = history.slice(a, b) ?: return
+        val near = lastEnd >= 0 && a - lastEnd < RATE / 20
+        // 中文识别要句子前面有点空白才稳：不紧挨前一段时多带 0.7 秒，不碰上一段（外放朗读 80 句字错 35.2 → 32.7%；英语没好处，不带）
+        val lead = if (near || kit.lang != "zh") a else maxOf(a - RATE * LEAD_TENTHS / 10, lastEnd, history.fed - RATE * HISTORY_SECONDS, 0L)
+        val x = history.slice(lead, b) ?: return
         val none = FloatArray(0)
         // 只有和邻段紧挨着的那一侧才多带：前面 3 秒，后面最多 1.5 秒（到现在为止录到的）
-        val before = if (lastEnd >= 0 && a - lastEnd < RATE / 20) history.slice(maxOf(a - RATE * BEFORE_SECONDS, history.fed - RATE * HISTORY_SECONDS, 0L), a) ?: none else none
+        val before = if (near) history.slice(maxOf(a - RATE * BEFORE_SECONDS, history.fed - RATE * HISTORY_SECONDS, 0L), a) ?: none else none
         val after = if (keepOpen) history.slice(b, minOf(b + RATE * AFTER_SECONDS_X2 / 2, history.fed)) ?: none else none
         lastEnd = b
         val now = System.nanoTime() / 1_000_000
@@ -157,5 +160,6 @@ class SmartLine(
         private const val HISTORY_SECONDS = 28
         const val BEFORE_SECONDS = 3
         private const val AFTER_SECONDS_X2 = 3
+        private const val LEAD_TENTHS = 7
     }
 }
