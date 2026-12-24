@@ -932,6 +932,13 @@ _MISHEARD = [
     (re.compile(r"\bJo,? or not\b", _I), "joke or not"),
     (re.compile(r"\b(gonna|wanna|gotta) to (?=[a-z])", _I), r"\1 "),
     (re.compile(r"\bWhyd\b", _I), "Why'd"),
+    # 真机 12-25：否定词后顿一下被打了逗号（he isn't, a famous singer），快模型翻反 → 去掉；只限“a/an + 一两个词”就到句末的
+    (re.compile(
+        r"(?<!\bif )(?<!\bunless )(?<!\bwhen )(?<!\bwhether )"
+        r"(\b(?!or\b|and\b|but\b)[a-z]+ (?:is|are|was|were)(?:n't| not)|\b[a-z]+(?:'s|'re) not), "
+        r"(?=an? (?!(?:bit|little|lot|few|couple|pity|shame)\b)[a-z]+(?: (?!(?:said|says|told|thinks|thought|is|was|has|had|will|can|did|does|came|went)\b)[a-z]+)?"
+        r"(?: from (?:here|there|home))?(?:[.!?]|$|, (?:he|she|it|they|we|you|i)\b))", _I),
+     r"\1 "),
 ]
 _ECHO_SUFFIX = re.compile(r"\b([A-Za-z]{2,}?)(ly|ing|[bcdgklmnpstvz]er)\2\b", _I)
 _ECHO_WORD = re.compile(r"\b([A-Za-z]{5,}) ([A-Za-z]{4,})\b")
