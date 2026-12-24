@@ -78,8 +78,8 @@ class ModelCatalogTest {
         assertEquals("Nano 也没下载时退 Unified", ModelCatalog.ASR_EN_UNIFIED, ModelCatalog.noisyEnPack { it != ModelCatalog.ASR_EN_COHERE_NANO && it != ModelCatalog.ASR_EN_COHERE })
         assertEquals(ModelCatalog.ASR_SENSEVOICE, ModelCatalog.noisyEnPack { it == ModelCatalog.ASR_SENSEVOICE })
         // D-010E：设置“吵的时候英语识别”选“更快”→ 装了 Nano 就用 Nano；Nano 没装照旧
-        assertEquals("选更快用 Nano", ModelCatalog.ASR_EN_COHERE_NANO, ModelCatalog.noisyEnPack({ true }, preferNano = true))
-        assertEquals("选更快但 Nano 没装 → 大号", ModelCatalog.ASR_EN_COHERE, ModelCatalog.noisyEnPack({ it != ModelCatalog.ASR_EN_COHERE_NANO }, preferNano = true))
+        assertEquals("选更快用 Nano", ModelCatalog.ASR_EN_COHERE_NANO, ModelCatalog.noisyEnPack(preferNano = true) { true })
+        assertEquals("选更快但 Nano 没装 → 大号", ModelCatalog.ASR_EN_COHERE, ModelCatalog.noisyEnPack(preferNano = true) { it != ModelCatalog.ASR_EN_COHERE_NANO })
         try {
             ModelCatalog.cohere2bBroken = true
             assertEquals("2B 加载时崩过 → 退回 Nano", ModelCatalog.ASR_EN_COHERE_NANO, ModelCatalog.noisyEnPack { true })
