@@ -280,11 +280,13 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None):
     if name in (M_OMNI_300M, M_OMNI_1B) or name in OMNI_CANDS:
         return so.OfflineRecognizer.from_omnilingual_asr_ctc(model=_f(d, "model*.onnx"), tokens=tok, num_threads=threads)
     if name == M_ZIP_VI and assets is not None and (assets / "asr/hotwords-vi.txt").exists():
+        # D-001O（12-24）：App 只在亲密模式开时才给越南语成人词热词（SpeechRecognizer.intimateHotwords，按每段话传）；
+        # 束搜索 + bpe 词表两种模式都一样。整链路默认按普通模式测，E2E_INTIMATE=1 时按亲密模式（结果和每段传热词逐句一致）
+        hot = {"hotwords_file": str(assets / "asr/hotwords-vi.txt")} if os.environ.get("E2E_INTIMATE") == "1" else {}
         return so.OfflineRecognizer.from_transducer(
             encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"), joiner=_f(d, "*joiner*.onnx"), tokens=tok,
             num_threads=threads, model_type="transducer", decoding_method="modified_beam_search", max_active_paths=4,
-            hotwords_file=str(assets / "asr/hotwords-vi.txt"), hotwords_score=2.0, modeling_unit="bpe",
-            bpe_vocab=str(assets / "asr/zipformer-vi-30M.bpe.vocab"))
+            hotwords_score=2.0, modeling_unit="bpe", bpe_vocab=str(assets / "asr/zipformer-vi-30M.bpe.vocab"), **hot)
     if name.startswith("sherpa-onnx-qwen3-asr"):   # D-010L 候选：普通话高质量档 Qwen3-ASR 0.6B（App 已有同一包 ModelCatalog.ASR_KO_QWEN3）
         tz = _f(d, "*tokenizer*.json", required=False) or _f(d, "*vocab.json")
         return so.OfflineRecognizer.from_qwen3_asr(
@@ -998,8 +1000,10 @@ def zh_fix(text, ctx_hot=False):
     if not _zh or not text:
         return text
     import adult_lexicon
-    hot = ctx_hot or adult_lexicon.is_adult(text, "zh")
-    fixed = _zh.correct_common(_zh.correct(text, cold=not hot)[0])
+    lit = adult_lexicon.is_adult(text, "zh")
+    hot = ctx_hot or lit
+    # D-001O：只因成人语境/亲密模式才不按 cold 规则时，两字整换要声调一样（zh_correct.tone_ok）
+    fixed = _zh.correct_common(_zh.correct(text, cold=not hot, tone=hot and not lit)[0])
     return _zh.correct_ctx(fixed) if (ctx_hot or adult_lexicon.is_adult(fixed, "zh")) else fixed
 
 

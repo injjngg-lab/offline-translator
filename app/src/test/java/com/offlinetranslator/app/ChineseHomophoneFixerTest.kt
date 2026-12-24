@@ -19,6 +19,8 @@ class ChineseHomophoneFixerTest {
     private val assets = File("src/main/assets")
     private val glossary by lazy { TermGlossary.parse(File(assets, "lexicon/adult_lexicon.json").readText()) }
     private val fixer by lazy {
+        // 成人语境下两字整换要声调一样（toneOk）要用带声调读音表，App 在 load() 里读同一张表
+        ChineseHomophoneFixer.tonePinyin = File(assets, "zh_fix/char_pinyin_tone.tsv").inputStream().use { ChineseHomophoneFixer.readPinyin(it) }
         ChineseHomophoneFixer.create(
             File(assets, "zh_fix/jieba_words.gz.dat").inputStream(),
             File(assets, "zh_fix/char_pinyin.tsv").inputStream(),
@@ -49,6 +51,18 @@ class ChineseHomophoneFixerTest {
             if (got != c.getString("out")) bad += "${c.getString("in")} → 期望 ${c.getString("out")} 实际 $got"
         }
         assertTrue("同音纠错与参考实现不一致：\n" + bad.joinToString("\n"), bad.isEmpty())
+    }
+
+    /** 只因亲密模式/成人语境放宽、这句本身没有明确成人说法时：两字整换要声调一样（D-001O，与 zh_correct.correct(tone=True) 一致） */
+    @Test
+    fun toneCheckMatchesReference() {
+        val bad = mutableListOf<String>()
+        for (i in 0 until cases.length()) {
+            val c = cases.getJSONObject(i)
+            val got = fixer.correct(c.getString("in"), tone = true).first
+            if (got != c.getString("tone_out")) bad += "${c.getString("in")} → 期望 ${c.getString("tone_out")} 实际 $got"
+        }
+        assertTrue("声调把关与参考实现不一致：\n" + bad.joinToString("\n"), bad.isEmpty())
     }
 
     /** 成人语境下的补充纠错（玩低了→玩滴蜡、那射→内射、口角→口交）与 zh_correct.py 的 correct_ctx 一致，普通说法不误改 */
