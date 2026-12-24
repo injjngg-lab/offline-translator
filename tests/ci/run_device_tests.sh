@@ -42,6 +42,9 @@ for w in en zh ja; do
 done
 adb shell chmod -R a+rX $TMP
 adb shell run-as $PKG sh -c "'mkdir -p files/ci && cp -r $TMP/models $TMP/testdata files/ci/ && echo 复制完成'" || exit 1
+# CI 缓存里是镜像站原名，App 只认自己下载时用的名字：名字不对的，App 一启动就当旧模型整包删掉，
+# 后面再跑的测试就会报“CI 没有放好模型：mt-vnx”（PR 156 的模拟器测试就是这么没过的）
+adb shell run-as $PKG sh -c "'cd files/ci/models/mt-vnx && [ -f VoxNexus-MT-0.6B-adult-r1-Q4_0.gguf ] && mv VoxNexus-MT-0.6B-adult-r1-Q4_0.gguf mt-vnx-0.6b-adult-r1-q4_0.gguf; ls'"
 adb shell rm -rf $TMP
 adb shell run-as $PKG ls -la files/ci/models
 adb logcat -c
