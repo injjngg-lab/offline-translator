@@ -230,7 +230,7 @@ class MainActivity : ComponentActivity() {
                             onPairReady = { a, b ->
                                 // 自动下载不走移动数据（等连上 Wi‑Fi 再进对话页时下；拍照页、旁听页里也能手动点下载）
                                 app.downloads.autoStart(
-                                    com.offlinetranslator.app.model.ModelCatalog.defaultExtrasFor(app.controller.settings.listenDiarize) +
+                                    app.controller.defaultExtras() +
                                         com.offlinetranslator.app.model.ModelCatalog.photoPacksFor(listOf(a, b)),
                                 )
                             },

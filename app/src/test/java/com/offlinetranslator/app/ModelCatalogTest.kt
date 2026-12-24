@@ -452,19 +452,33 @@ class ModelCatalogTest {
         for (tier in QualityTier.entries) for (l in Lang.entries.filter { it != Lang.ZH }) for (my in listOf(Lang.ZH, l)) {
             val other = if (my == Lang.ZH) l else Lang.ZH
             val required = ModelCatalog.packsFor(listOf(my, other), "u", tier)
-            val ids = (required + ModelCatalog.defaultExtrasFor(diarize = true)).map { it.id }.toSet()
+            val ids = (required + ModelCatalog.defaultExtrasFor(diarize = true, listOf(my, other), tier)).map { it.id }.toSet()
             val use = listOf(ModelCatalog.VAD, ModelCatalog.SPEAKER, ModelCatalog.mtPackFor(tier, "u")) +
                 ModelCatalog.asrPacksFor(listOf(other), tier) + listOfNotNull(ModelCatalog.ttsPackFor(my))
             use.forEach { assertTrue("$my 听 $other（$tier）缺 ${it.id}", it.id in ids) }
             if (my != Lang.TH) assertTrue("$my 没有离线朗读模型", ModelCatalog.ttsPackFor(my) != null)
             assertFalse("声纹模型不能进必需清单（老用户会被带去模型页）", required.any { it.id == ModelCatalog.SPEAKER.id })
         }
-        assertTrue("关了区分说话人就不用下", ModelCatalog.defaultExtrasFor(diarize = false).isEmpty())
+        assertTrue("关了区分说话人就不用下", ModelCatalog.defaultExtrasFor(diarize = false, listOf(Lang.ZH, Lang.EN), QualityTier.STANDARD).isEmpty())
+    }
+
+    /** 高质量档英语边说边出的小模型（22 MB）也默认补下，但不进必需清单；模型页列得出来，“全部下载”才会带上它 */
+    @Test
+    fun highTierEnglishDraftModelDownloadsByDefault() {
+        val pair = listOf(Lang.ZH, Lang.EN)
+        val vnx = "asr-en-voxnexus"
+        assertTrue(vnx in ModelCatalog.defaultExtrasFor(false, pair, QualityTier.HIGH).map { it.id })
+        assertFalse(vnx in ModelCatalog.packsFor(pair, "u", QualityTier.HIGH).map { it.id })
+        assertTrue("没选英语不下", ModelCatalog.defaultExtrasFor(false, listOf(Lang.ZH, Lang.VI), QualityTier.HIGH).isEmpty())
+        for (tier in QualityTier.entries) {
+            val all = ModelCatalog.allPacks("u", tier).map { it.id }.toSet()
+            ModelCatalog.defaultExtrasFor(true, pair, tier).forEach { assertTrue("模型页（$tier）缺 ${it.id}", it.id in all) }
+        }
     }
 
     @Test
     fun autoDownloadRespectsUserChoice() {
-        val packs = ModelCatalog.defaultExtrasFor(true) + ModelCatalog.photoPacksFor(listOf(Lang.ZH, Lang.EN))
+        val packs = ModelCatalog.defaultExtrasFor(true, listOf(Lang.ZH, Lang.EN), QualityTier.HIGH) + ModelCatalog.photoPacksFor(listOf(Lang.ZH, Lang.EN))
         val spk = ModelCatalog.SPEAKER.id
         fun picks(installed: Set<String> = emptySet(), removed: Set<String> = emptySet(), paused: Set<String> = emptySet()) =
             ModelCatalog.autoPicks(packs, { it.id in installed }, removed, paused).map { it.id }

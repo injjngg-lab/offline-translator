@@ -932,8 +932,10 @@ object ModelCatalog {
      * 默认一起下载、但缺了不挡对话的包（R97，用户 12-25“同声传译模型默认下载好”）。
      * 耳机同传要的说话检测、识别、翻译、朗读都在 [packsFor] 里，只有“区分说话人”的声纹模型不在。
      * 不能加进 [packsFor]：老用户更新后会变成“还差 1 个模型”，一打开就被带去模型页。
+     * 高质量档英语边说边出用的小模型（[draftExtrasFor]，22 MB）同样处理。
      */
-    fun defaultExtrasFor(diarize: Boolean): List<ModelPack> = if (diarize) listOf(SPEAKER) else emptyList()
+    fun defaultExtrasFor(diarize: Boolean, langs: Collection<Lang>, tier: QualityTier): List<ModelPack> =
+        (if (diarize) listOf(SPEAKER) else emptyList()) + draftExtrasFor(langs, tier)
 
     /** 后台自动补下时该下哪些：装好的、用户自己删掉的、这次点了暂停的都不碰 */
     fun autoPicks(packs: List<ModelPack>, installed: (ModelPack) -> Boolean, removed: Set<String>, paused: Set<String>): List<ModelPack> =
@@ -943,5 +945,5 @@ object ModelCatalog {
 
     /** 某档位的全部模型包（不同档位的识别、翻译模型不同）；末尾的 [TTS_TH_MMS] 是可选下载；[MT_LO] 约 2.5 GB、[MT_VNX] 门控转存，都不进 CI 模型清单 */
     fun allPacks(mtUrl: String, tier: QualityTier): List<ModelPack> =
-        listOf(VAD) + allAsrPacks(tier) + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_VNX, MT_VNX_BASE, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS, SPEAKER)
+        listOf(VAD) + (allAsrPacks(tier) + draftExtrasFor(Lang.entries, tier)).distinctBy { it.id } + listOf(mtPackFor(tier, mtUrl), MT_LO, MT_VNX, MT_VNX_BASE, INTIMACY_FT, INTIMACY_FT_JAVI, INTIMACY_FT_ASR, TTS_SUPERTONIC, TTS_ZH, TTS_LO_MMS, TTS_TH_MMS, SPEAKER)
 }
