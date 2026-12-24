@@ -162,9 +162,10 @@
 # comet=true
 # conds=clean,phone,noisy,close,whisper
 # mt_groups=clean,phone noisy
-# d001y-tiny（12-25）：韩语、老挝语换 TinyASR 后整链路，配置和 d017l-replay 完全一样（它就是换之前的对照），看译文、关键信息、从录音进入成人语境、普通句外溢。
+# （上一次 d001y-tiny 中途取消：模型自带的说话检测门槛放低后重转存，重新跑）
+# d001y-tiny2（12-25）：韩语、老挝语换 TinyASR 后整链路，配置和 d017l-replay 完全一样（它就是换之前的对照），看译文、关键信息、从录音进入成人语境、普通句外溢。
 langs=lo ko
-label=d001y-tiny
+label=d001y-tiny2
 shards=3
 limit_real=200
 comet=true
