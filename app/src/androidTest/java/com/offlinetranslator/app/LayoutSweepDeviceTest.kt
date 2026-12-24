@@ -132,7 +132,13 @@ class LayoutSweepDeviceTest {
         scenario = ActivityScenario.launch(i)
         rule.waitForIdle()
         // 没有模型时先落在“模型管理”页，返回就是对话页
-        if (page == null && app.settings.onboarded && app.controller.missingPacks().isNotEmpty()) back()
+        if (page == null && app.settings.onboarded && app.controller.missingPacks().isNotEmpty()) {
+            back()
+            // 偶尔返回时页面还没接上，停在“模型管理”没动：再返回一次，别把别的页当成对话页截图
+            repeat(3) {
+                if (rule.onAllNodes(hasText(tr("模型管理"))).fetchSemanticsNodes().isNotEmpty()) { Thread.sleep(500); back() }
+            }
+        }
     }
 
     private fun back() {

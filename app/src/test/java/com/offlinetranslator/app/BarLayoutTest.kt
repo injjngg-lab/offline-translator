@@ -49,6 +49,8 @@ class BarLayoutTest {
     fun paneDropsExtrasBeforeSquashingButton() {
         // 用户手机：大按钮、提示、朗读开关都在
         assertEquals(PaneFit(bigMic = true, coach = true, chip = true, header = true), paneFit(320.dp, 1.2f, tools = true, chip = true))
+        // 外语提示排两行就放不下了：收掉提示，保住朗读开关
+        assertEquals(PaneFit(bigMic = true, coach = false, chip = true, header = true), paneFit(320.dp, 1.2f, tools = true, chip = true, coachLines = 2))
         // 窄屏大字体：小按钮，不出提示气泡
         val narrow = paneFit(205.dp, 1.5f, tools = true, chip = true)
         assertTrue(!narrow.bigMic && !narrow.coach && narrow.header)

@@ -1527,7 +1527,18 @@ private fun Pane(
             },
     ) {
         BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
-        val fit = paneFit(maxHeight, LocalDensity.current.fontScale, tools = side == Side.ME && !rotated, chip = speakOn != null && !rotated)
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        val coachW = with(LocalDensity.current) { (maxWidth - 32.dp).roundToPx() }.coerceAtLeast(1)
+        val coachLines = if (coach == null) 1 else remember(coach, coachW, LocalDensity.current.fontScale) {
+            measurer.measure(
+                coach, androidx.compose.ui.text.TextStyle(fontSize = AppType.body, fontWeight = FontWeight.SemiBold),
+                constraints = androidx.compose.ui.unit.Constraints(maxWidth = coachW),
+            ).lineCount
+        }
+        val fit = paneFit(
+            maxHeight, LocalDensity.current.fontScale, tools = side == Side.ME && !rotated,
+            chip = speakOn != null && !rotated, coachLines = coachLines,
+        )
         Column(Modifier.fillMaxSize()) {
             // 顶部：这半屏的语言（用该语言自己的写法，对方一看就知道这是给他的）
             if (fit.header) Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {

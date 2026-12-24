@@ -45,17 +45,21 @@ private val LANG_PREFIXES = listOf("Tiếng ", "ภาษา", "ພາສາ")
 /** 面对面半屏里从下往上还放得下什么（分屏、窄屏大字体时逐级精简，绝不把说话按钮压扁） */
 internal data class PaneFit(val bigMic: Boolean, val coach: Boolean, val chip: Boolean, val header: Boolean)
 
-/** [h] 半屏可用高度，[font] 系统字体倍数；[tools] 按钮两边有没有“打字/常用句”，[chip] 有没有朗读开关 */
-internal fun paneFit(h: Dp, font: Float, tools: Boolean, chip: Boolean): PaneFit {
-    val header = 8f + 20f * font
-    val label = 21f * font
-    val chipH = if (chip) 20f + 18f * font else 0f
-    val small = if (tools) maxOf(MIC_BOX_SMALL.value, 56f + 18f * font) else MIC_BOX_SMALL.value
+/**
+ * [h] 半屏可用高度，[font] 系统字体倍数；[tools] 按钮两边有没有“打字/常用句”，[chip] 有没有朗读开关，
+ * [coachLines] 提示气泡的字排几行（外语常是两行）。没写行高的字，界面库默认每行 24sp。
+ */
+internal fun paneFit(h: Dp, font: Float, tools: Boolean, chip: Boolean, coachLines: Int = 1): PaneFit {
+    val line = 24f * font
+    val header = 8f + line
+    val label = line
+    val chipH = if (chip) 20f + line else 0f
+    val small = if (tools) maxOf(MIC_BOX_SMALL.value, 56f + line) else MIC_BOX_SMALL.value
     val v = h.value
     val big = v >= header + label + MIC_BOX.value + chipH + 24f
     return PaneFit(
         bigMic = big,
-        coach = v >= header + label + MIC_BOX.value + chipH + 40f + 42f * font,   // 外语的提示是两行：两行字 42，上下留白和小尖角约 32
+        coach = v >= header + label + MIC_BOX.value + chipH + 32f + line * coachLines,
         chip = v >= header + label + small + chipH,
         header = v >= header + label + small,
     )
