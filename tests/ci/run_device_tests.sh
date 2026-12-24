@@ -62,6 +62,8 @@ adb shell am instrument -w -r -e class $PKG.LiveSpeechTimelineDeviceTest $PKG.te
 adb shell am instrument -w -r -e class $PKG.SmoothnessTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
 # 诊断录屏（R71 第二批，D-002G）：只截本 App 窗口编码成 mp4，能播放、时长对、有画面
 adb shell am instrument -w -r -e class $PKG.DiagScreenDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
+# 新词表、英语读音纠错在手机（ICU 正则）上能加载、能纠错（D-004W：电脑单测过、手机上 (?U) 编不过的教训）
+adb shell am instrument -w -r -e class $PKG.LexiconDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
 # 收音诊断（R71 第三批，D-003G）：说话→8 秒空白→说话的回放，时间线直接看出空白期间音量/倍数/检测；切段原因；连续原始录音
 adb shell am instrument -w -r -e class $PKG.DiagCaptureDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
 # 取回界面截图
@@ -70,7 +72,7 @@ for f in $(adb shell run-as $PKG ls files/ci/shots 2>/dev/null | tr -d '\r'); do
   adb exec-out run-as $PKG cat "files/ci/shots/$f" > "shots/$f"
 done
 ls -la shots
-adb logcat -d -s OnDeviceTest:I ListenService:I CaptureService:I PlaybackCapture:I ProjectionRequest:I CaptionEngine:I TranslatorCore:E IntimacyCore:E ContextScorer:I EnRoute:I AndroidRuntime:E DEBUG:F libc:F > device-log.txt
+adb logcat -d -s NewWords:I EnSound:I OnDeviceTest:I ListenService:I CaptureService:I PlaybackCapture:I ProjectionRequest:I CaptionEngine:I TranslatorCore:E IntimacyCore:E ContextScorer:I EnRoute:I AndroidRuntime:E DEBUG:F libc:F > device-log.txt
 # 进程崩溃（Process crashed）却没有原生崩溃栈时，多半是内存不够被系统杀掉：把崩溃缓冲区和杀进程记录也留下来
 {
   echo "----- 崩溃缓冲区 / 被系统杀进程记录 -----"
