@@ -22,7 +22,7 @@ jobs:
         run: |
           rustup target add aarch64-linux-android x86_64-linux-android
           git clone -q https://github.com/dkaraush/tinyasr ../tinyasr && cd ../tinyasr && git checkout -q $TINY
-          git archive --format=tar.gz --prefix=tinyasr-$TINY/ -o $GITHUB_WORKSPACE/tinyasr-$TINY-src.tar.gz HEAD src include Cargo.toml Cargo.lock README.md LICENSE
+          git archive --format=tar.gz --prefix=tinyasr-$TINY/ -o $GITHUB_WORKSPACE/tinyasr-$TINY-src.tar.gz HEAD src include Cargo.toml README.md LICENSE
           sed -i 's/crate-type = .*/crate-type = ["staticlib", "cdylib"]/' Cargo.toml
           N=$(ls -d $ANDROID_HOME/ndk/* | tail -1)/toolchains/llvm/prebuilt/linux-x86_64/bin
           export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$N/aarch64-linux-android26-clang
