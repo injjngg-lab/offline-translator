@@ -38,6 +38,7 @@ class TranslatorApp : Application() {
         controller = ConversationController(this, settings, models)
         // 切到其他应用、锁屏时继续听和翻译（R48）：开始听时启动前台服务
         controller.onListenStart = { if (settings.backgroundListen) com.offlinetranslator.app.bg.ListenService.start(this) }
+        Thread({ runCatching { settings.warmSecure() } }, "warm-secure").start()
         // 清理旧版本下载、现已不用的模型（后台进行，不拖慢启动）
         Thread({ runCatching { models.removeObsoletePacks() } }, "cleanup-models").start()
         // 拍照翻译留下的照片、已装上的更新安装包（用完就没用，不删会越积越多）

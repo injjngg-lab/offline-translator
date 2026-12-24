@@ -1853,9 +1853,10 @@ class ConversationController(context: Context, val settings: Settings, val model
                         }
                     }
                 }
-                if (out.isBlank()) throw IOException(tr("没有得到译文，请再试一次"))
                 // 改原文后的重翻走离线：原来的“联网翻译”标记去掉
-                updateMessage(id) { it.copy(translation = out, status = MsgStatus.DONE, online = false) }
+                if (out.isNotBlank()) updateMessage(id) { it.copy(online = false) }
+                if (out.isBlank()) throw IOException(tr("没有得到译文，请再试一次"))
+                updateMessage(id) { it.copy(translation = out, status = MsgStatus.DONE) }
                 runCatching { historyStore.append(m.side, from, to, text, out) }
             } catch (e: Throwable) {
                 rethrowIfStopped(e)

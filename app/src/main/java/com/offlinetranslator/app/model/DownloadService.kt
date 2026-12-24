@@ -47,18 +47,20 @@ class DownloadService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val center = (application as TranslatorApp).downloads
         // 安卓 15+ 当天 6 小时额度用完、或恰好在后台时进不了前台会抛异常：下载照常在进程里跑，只是没有通知（审查 A5）
+        timedOut = false
         runCatching {
             ServiceCompat.startForeground(
                 this, NOTIFICATION_ID, build(this, center),
                 if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0,
             )
-        }
+        }.onFailure { timedOut = true }
         if (!center.anyActive()) stopSelfNicely()
         return START_NOT_STICKY
     }
 
     /** Android 15 起 dataSync 前台服务每天最多 6 小时，到时系统回调这里，必须停止 */
     override fun onTimeout(startId: Int, fgsType: Int) {
+        timedOut = true
         stopSelfNicely()
     }
 
@@ -77,6 +79,8 @@ class DownloadService : Service() {
         private const val CHANNEL = "model-downloads"
         private const val NOTIFICATION_ID = 42
         @Volatile private var lastRefresh = 0L
+        /** 前台服务被系统停了（或没起来）：不再发进度通知，否则会留下一条划不掉的“正在下载” */
+        @Volatile private var timedOut = false
 
         private fun ensureChannel(ctx: Context) {
             val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
@@ -115,8 +119,10 @@ class DownloadService : Service() {
             val center = app.downloads
             if (!center.anyActive() && center.progress.isEmpty()) {
                 ctx.stopService(Intent(ctx, DownloadService::class.java))
+                if (timedOut) runCatching { ctx.getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID) }
                 return
             }
+            if (timedOut) return
             val now = System.currentTimeMillis()
             if (now - lastRefresh < 1000) return
             lastRefresh = now
