@@ -165,7 +165,14 @@
 # langs=ar
 # cfgs=hf-Jais-2-8B-Chatg:120:tg,hf-gemma-4-E4B-it-GGUFg:120:tg,hf-gemma-4-E4B-it-hereticg:120:tg
 # ar3j：ar3 里 Jais-2 的 GGUF 仓库下载要登录（401），带 HF_TOKEN 重跑
-label=ar3j
+# label=ar3j
+# data=dlgadult
+# langs=ar
+# cfgs=hf-Jais-2-8B-Chatg:120:tg
+
+# lo-fast1（12-22 D-015L，用户“快速模式下太难了，再想办法优化速度”）：老挝两个方向找快模型，小子集先筛。
+# 现用 MiLMMT-46-4B 当对照；候选：MiLMMT-46-1B 单用（以前六语平均低 2–3 分、快约 3 倍，老挝单看没拆过）、Gemma 4 E2B（通用指令提示词）
+label=lo-fast1
 data=dlgadult
-langs=ar
-cfgs=hf-Jais-2-8B-Chatg:120:tg
+langs=lo
+cfgs=hf-MiLMMT-46-4Bg:120:milmmt,hf-MiLMMT-46-1Bg:120:milmmt,hf-gemma-4-E2B-it-GGUFg:120:tg,q4g:120:ctx

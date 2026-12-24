@@ -46,6 +46,31 @@ class CaptureProbeTest {
         assertEquals(Verdict.SILENT, j.finalVerdict())
     }
 
+    @Test fun captionBlockWatchRollsAndClears() {
+        val w = CaptureProbe.BlockWatch()
+        // 系统说在播放、录到静音：满 4 秒才提示（第 40 帧变）
+        repeat(39) { assertEquals(false, w.feed(-120.0, playing = true)) }
+        assertEquals(true, w.feed(-120.0, playing = true))
+        assertEquals(true, w.blocked)
+        // 一录到声音马上收回
+        assertEquals(true, w.feed(-30.0, playing = true))
+        assertEquals(false, w.blocked)
+        // 中间夹着一帧声音就重新计时（视频里正常的短停顿不误报）
+        repeat(30) { w.feed(-120.0, playing = true) }
+        w.feed(-25.0, playing = true)
+        repeat(30) { w.feed(-120.0, playing = true) }
+        assertEquals(false, w.blocked)
+        // 系统说没在播放（暂停、换了软件）：清零，不沿用旧结论
+        repeat(40) { w.feed(-120.0, playing = true) }
+        assertEquals(true, w.blocked)
+        assertEquals(true, w.feed(-120.0, playing = false))
+        repeat(30) { w.feed(-120.0, playing = true) }
+        assertEquals(false, w.blocked)
+        // 底噪（-80 dB）不算录到声音
+        repeat(10) { w.feed(-80.0, playing = true) }
+        assertEquals(true, w.blocked)
+    }
+
     @Test fun noPlaybackAtEnd() {
         val j = CaptureProbe.Judge()
         repeat(50) { j.feed(-120.0, playing = false) }

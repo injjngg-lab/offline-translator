@@ -65,7 +65,8 @@ class DownloadCenter(private val context: Context, private val models: ModelMana
                 }
             }
         }
-        ContextCompat.startForegroundService(context, Intent(context, DownloadService::class.java))
+        // startService：下载都是界面可见时点的；用 startForegroundService 的话，下载瞬间结束、服务还没进前台就被停会让 App 闪退（审查 A5）
+        runCatching { context.startService(Intent(context, DownloadService::class.java)) }
     }
 
     fun pause(id: String) {

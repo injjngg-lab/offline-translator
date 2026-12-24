@@ -63,6 +63,7 @@ class CaptureService : Service() {
         val data = intent?.getParcelableExtra<Intent>(EXTRA_DATA)
         if (projection != null) return START_NOT_STICKY // 已在抓
         captionMode = intent?.getBooleanExtra(EXTRA_CAPTION, false) == true
+        if (captionMode) runCatching { getSystemService(NotificationManager::class.java)?.cancel(STOPPED_ID) }
         if (code != Activity.RESULT_OK || data == null || !PlaybackCapture.supported) {
             fail(tr("没有得到录制许可")); return START_NOT_STICKY
         }
@@ -163,6 +164,7 @@ class CaptureService : Service() {
     }
 
     private var lastNoticeVerdict: CaptureProbe.Verdict? = null
+    private val blockWatch = CaptureProbe.BlockWatch()
 
     private fun onFrame(db: Double) {
         val playing = playingNow()
@@ -172,6 +174,10 @@ class CaptureService : Service() {
         val v = j?.verdict()
         _state.value = s.copy(levelDb = db, playing = playing, verdict = v ?: CaptureProbe.Verdict.UNTESTED,
             heardMs = j?.heardMs ?: 0, playingMs = j?.playingMs ?: 0, firstHeardAtMs = j?.firstHeardAtMs ?: -1)
+        // 字幕模式：系统说在播放、录到的一直是静音 → 字幕上提示“这个软件不让录”；一录到声音就收回
+        if (captionMode && blockWatch.feed(db, playing)) {
+            engine?.setNotice(if (blockWatch.blocked) tr("这个软件禁止录它的声音，字幕听不到。可以开外放，用本应用对话页的麦克风来听") else "")
+        }
         if (!captionMode && v != lastNoticeVerdict) {
             lastNoticeVerdict = v
             val app = s.app
@@ -204,7 +210,37 @@ class CaptureService : Service() {
     private fun fail(msg: String) {
         Log.w(TAG, msg)
         _state.value = _state.value.copy(active = false, error = msg)
-        stopAll(null)
+        stopAll(msg)
+    }
+
+    /** 系统停掉、读不到声音：重新打开就能好，除了弹提示还留一条“点这里重新打开”的通知 */
+    private fun restartable() = setOf(tr("系统停止了录制（锁屏或点了状态栏的停止）"), tr("读不到手机里的声音了，字幕已停，请重新打开"))
+
+    /**
+     * 字幕不是用户自己关的（系统停了、出错、缺权限/模型）：弹提示说清原因；能重开的再留一条通知，点一下回到系统同意框。
+     * 以前只写日志，字幕悄悄消失，用户不知道为什么、也不知道要回来重开（审查 12-24）。
+     */
+    private fun tellCaptionStopped(why: String) {
+        if (why == tr("用户停止") || why == tr("用户关掉了字幕")) return
+        val ctx = applicationContext
+        main.post { android.widget.Toast.makeText(ctx, tr("字幕已停：{0}", why), android.widget.Toast.LENGTH_LONG).show() }
+        if (why !in restartable()) return
+        runCatching {
+            ensureChannel(ctx)
+            val open = PendingIntent.getActivity(
+                ctx, 3,
+                Intent(ctx, ProjectionRequestActivity::class.java).putExtra(EXTRA_CAPTION, true).putExtra(EXTRA_EXCLUDE_SELF, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+            val n = NotificationCompat.Builder(ctx, CHANNEL)
+                .setSmallIcon(R.drawable.ic_stat_listen)
+                .setContentTitle(tr("实时字幕已停"))
+                .setContentText(tr("{0}。点这里重新打开", why))
+                .setStyle(NotificationCompat.BigTextStyle().bigText(tr("{0}。点这里重新打开", why)))
+                .setContentIntent(open).setAutoCancel(true)
+                .build()
+            getSystemService(NotificationManager::class.java)?.notify(STOPPED_ID, n)
+        }.onFailure { Log.w(TAG, "字幕停止通知发不出", it) }
     }
 
     /** 系统那边停掉/不给录的原因（要显示给用户）；按界面语言的译文比，不认中文开头 */
@@ -215,6 +251,8 @@ class CaptureService : Service() {
 
     private fun stopAll(why: String?) {
         if (why != null) Log.i(TAG, "内录结束：$why")
+        // 只对正在跑或正在启动的字幕说（服务已经停过一次再收到停止就不重复提示）
+        if (captionMode && why != null && (capture != null || projection != null || overlay != null || _state.value.error == why)) tellCaptionStopped(why)
         capture?.stop(); capture = null
         stopCaption()
         runCatching { projection?.stop() }; projection = null
@@ -268,6 +306,8 @@ class CaptureService : Service() {
         private const val TAG = "CaptureService"
         private const val CHANNEL = "playback-capture"
         private const val NOTIFICATION_ID = 47
+        /** 字幕被系统停掉后“点这里重新打开”的那条通知 */
+        private const val STOPPED_ID = 48
         const val ACTION_STOP = "com.offlinetranslator.app.STOP_CAPTURE"
         const val EXTRA_CODE = "code"
         const val EXTRA_DATA = "data"

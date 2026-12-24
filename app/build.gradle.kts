@@ -18,6 +18,14 @@ android {
         val buildSha = (System.getenv("APP_BUILD_SHA") ?: "").take(7)
         versionName = if (buildSha.isNotEmpty()) "0.1.0-$buildSha" else "0.1.0-dev"
 
+        // R71：“上传诊断数据”一键上传用。凭据由 CI 从仓库密钥 DIAG_UPLOAD_TOKEN 注入（只能往私有收件箱仓库写文件），
+        // 异或混淆后放进包里，免得安装包里出现明文；没有密钥时为空，App 只提供“分享诊断包”
+        val diagMask = "ot-diag-mask-v1"
+        val diagUp = (System.getenv("DIAG_UPLOAD_TOKEN") ?: "").trim().toByteArray()
+            .mapIndexed { i, b -> "%02x".format((b.toInt() xor diagMask[i % diagMask.length].code) and 0xff) }.joinToString("")
+        buildConfigField("String", "DIAG_UP", "\"$diagUp\"")
+        buildConfigField("String", "DIAG_REPO", "\"${System.getenv("DIAG_REPO") ?: ""}\"")
+
         // 默认只打 64 位 ARM（真机）；模拟器测试时用 -Pabis=x86_64
         val abis = (project.findProperty("abis") as String?)?.split(",") ?: listOf("arm64-v8a")
         ndk {
@@ -29,6 +37,8 @@ android {
                 arguments += listOf(
                     "-DCMAKE_BUILD_TYPE=Release",
                     "-DANDROID_STL=c++_shared",
+                    // 审查 P1（R43 的 K2）：自编原生库按 16 KB 页对齐（安卓 15 起有 16 KB 页的机器；上架截止 2027-02-01）
+                    "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON",
                 )
                 cppFlags += listOf("-std=c++17")
             }
@@ -81,6 +91,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     packaging {
@@ -109,7 +120,10 @@ dependencies {
 
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.activity:activity-compose:1.9.3")
+    // R66（D-003S）：直接装 APK（不经应用商店）时也把 app/src/main/baseline-prof.txt 交给系统，启动和第一次开各页少走解释执行
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
 

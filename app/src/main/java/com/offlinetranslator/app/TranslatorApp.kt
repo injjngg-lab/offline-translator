@@ -16,7 +16,12 @@ class TranslatorApp : Application() {
     override fun onCreate() {
         super.onCreate()
         com.offlinetranslator.app.diag.CrashLog.install(this)
+        com.offlinetranslator.app.diag.DiagJournal.init(this)
+        com.offlinetranslator.app.diag.RawAudio.init(java.io.File(cacheDir, com.offlinetranslator.app.diag.RawAudio.DIR))
         com.offlinetranslator.app.diag.LastUsed.init(this)
+        com.offlinetranslator.app.diag.DiagJournal.record("launch", mapOf(
+            "version" to runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull(),
+            "lastStep" to com.offlinetranslator.app.diag.LastUsed.previousStep))
         com.offlinetranslator.app.mt.LlamaBridge.nativeLibDir = applicationInfo.nativeLibraryDir
         settings = Settings(this)
         // 界面语言（R57）：要在任何界面文字生成之前定下来
@@ -50,8 +55,11 @@ class TranslatorApp : Application() {
             com.offlinetranslator.app.asr.ChineseHomophoneFixer.load(this)
             // 新词表（团播、yyds…，D-001W）：自带的和有网时下载来的，用新的；然后有网就查一下有没有更新的
             com.offlinetranslator.app.mt.NewWords.load(this)
+            runCatching { com.offlinetranslator.app.mt.EnSound.load(this) }   // 英语专名读音纠错、生词保留用的词频表（D-004W，约 2MB）；出错不连累后面
             com.offlinetranslator.app.mt.UserWords.load(this)   // 我的词表（设置里自己加的词）
             com.offlinetranslator.app.mt.NewWordsUpdater.checkInBackground(this)
+            // 专名词表（D-006E：英↔中快模型前先换地名人名品牌的标准译法）
+            com.offlinetranslator.app.mt.ProperNames.load(this)
         }, "load-glossary").start()
         // 看上下文的打分小模型（约 130 MB，下载了才加载；单独一个线程，不拖慢术语表等）。
         // D-022：亲密模式两档都不用它，默认不加载（省内存和启动时间）；只有自动档开着时才在启动时加载。手动下载完仍由 DownloadCenter 触发加载。

@@ -117,6 +117,15 @@ object AdultContext {
     /** 前面几句原文（看上下文的打分 [ContextScorer] 用），按先后 */
     private val history = ArrayDeque<String>()
 
+    /**
+     * D-001K：亲密模式开着时，这句之前 [HOT_MS]（2 分钟）内有没有自带明确成人说法的话。有 = 正在亲密对话里，
+     * 日常常用撞车词（宝贝、爸爸、套、baby、入れて，词表 intimate_gate）照给成人译法；没有 = 先按日常意思（这句自己另有成人说法除外）。
+     * 用户 12-23：“手机翻译软件优先于日常的对话”。[observe] 每来一句新话时更新，同一句重复调用不变。
+     */
+    @Volatile var warm: Boolean = false
+        private set
+    private val explicitRecent = ArrayDeque<Pair<Long, Boolean>>()
+
     private fun windowActive(now: Long) = recent.any { (t, adult) -> adult && now - t <= WINDOW_MS }
 
     /** 记录这句话并返回翻译它时是否处在成人语境。同一句重复调用（重试、流式）只记一次。 */
@@ -127,7 +136,12 @@ object AdultContext {
         if (key == lastKey && !inDocument) return forced || lastResult
         lastKey = key
         if (forced) {
-            // 亲密模式开（始终按成人语境）：结论已定，不查词表、不跑打分小模型（每句省 15–30 ms 的打分）
+            // 亲密模式开（始终按成人语境）：结论已定，不跑打分小模型（每句省 15–30 ms 的打分）；
+            // 只查一下词表记这句有没有明确成人说法，给后面几句的 [warm] 用（按首字索引，零点几毫秒）
+            // 只按时间算（不按句数）：边说边出的草稿每次也会来一遍，按句数会把真正的前几句挤掉
+            while (explicitRecent.isNotEmpty() && (now - explicitRecent.first().first > HOT_MS || explicitRecent.size > 64)) explicitRecent.removeFirst()
+            warm = explicitRecent.any { it.second }
+            explicitRecent.addLast(now to (TermGlossary.current?.isAdult(text, from) ?: false))
             lastResult = true
             return true
         }
@@ -204,6 +218,8 @@ object AdultContext {
             warm = heat > HEAT_THETA && (own || units <= PASSAGE_UNITS)
         }
         lastResult = result || warm
+        // D-001K：自动判断时进成人语境本身就靠前面/这句的明确成人话，撞车词照给（亲密模式开着时见上面 forced 分支）
+        this.warm = lastResult
         return lastResult
     }
 
@@ -299,6 +315,8 @@ object AdultContext {
     /** 跨句的状态（窗口、热度、上文）清零，“上一句是什么”留着 */
     private fun clearState() {
         recent.clear()
+        explicitRecent.clear()
+        warm = false
         hotAt = Long.MIN_VALUE
         neutralStreak = 0
         heat = 0.0

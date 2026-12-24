@@ -12,6 +12,7 @@
 不该命中的句子（neg）只看提示词里有没有混进新词术语（应为 0）。
 """
 import json
+import re
 import subprocess
 import sys
 import time
@@ -52,6 +53,42 @@ def norm(s, lang):
 def hit(out, want, lang):
     o = norm(out, lang)
     return any(norm(w, lang) in o for w in want if w)
+
+
+KO_ENDS = ("하다", "되다", "다", "요")
+
+
+def _units(s, lang):
+    """宽松比对用的单位：有空格的语言按词，其他按相邻两字"""
+    if lang in ("en", "vi", "ko"):
+        return [w for w in re.findall(r"\w+", s.lower()) if w]
+    t = norm(s, lang)
+    return [t[i:i + 2] for i in range(len(t) - 1)] or [t]
+
+
+def loose_hit(out, want, lang, share=0.75):
+    """宽松翻对（D-003W）：逐字命中，或韩语去掉动词词尾后命中，或长短语（≥3 个词 / ≥4 个字）有四分之三的词/两字组出现在译文里。
+    只用来看真实缺口，原来的逐字翻对率照旧报、照旧和历史比。"""
+    if hit(out, want, lang):
+        return True
+    o = norm(out, lang)
+    for w in want:
+        if not w:
+            continue
+        if lang == "ko":
+            stem = norm(w, lang)
+            for e in KO_ENDS:
+                if stem.endswith(e) and len(stem) > len(e) + 1:
+                    stem = stem[:-len(e)]
+                    break
+            if stem != norm(w, lang) and stem in o:
+                return True
+        u = _units(w, lang)
+        if len(u) >= 3:
+            ou = set(_units(out, lang))
+            if sum(x in ou for x in u) >= share * len(u):
+                return True
+    return False
 
 
 def run(argv):
@@ -129,6 +166,16 @@ def report(argv):
             cells.append(f"{100 * sum(x['hit'] for x in v) / len(v):.1f}% / {sum(ch) / len(ch) if ch else 0:.1f} / {sum(x['ms'] for x in v) / len(v):.0f}")
         md.append(f"| {d} | {n} | " + " | ".join(cells) + " |")
     md.append("| 合计 | | " + " | ".join(f"{100 * sum(x['hit'] for x in tot[c]) / len(tot[c]):.1f}%" if tot[c] else "" for c in cfgs) + " |")
+    # D-003W：宽松翻对（韩语去词尾、长短语按词重合）——逐字翻对把动词变形、换个说法都算错，低估了快模型
+    cases = {c["id"]: c for c in (json.loads(l) for l in (HERE / "cases.jsonl").read_text(encoding="utf-8").splitlines() if l.strip())}
+    def lh(x):
+        c = cases.get(x["id"])
+        return loose_hit(x["out"], c["want"], c["tgt_lang"]) if c else bool(x["hit"])
+    md += ["", "宽松翻对率（韩语去动词词尾、长短语有 3/4 的词或两字组出现也算；只看真实缺口用）", "",
+           "| 方向 | " + " | ".join(cfgs) + " |", "|---|" + "---|" * len(cfgs)]
+    for d in sorted(rows):
+        md.append(f"| {d} | " + " | ".join(f"{100 * sum(lh(x) for x in rows[d][c]) / len(rows[d][c]):.1f}%" if rows[d].get(c) else "" for c in cfgs) + " |")
+    md.append("| 合计 | " + " | ".join(f"{100 * sum(lh(x) for x in tot[c]) / len(tot[c]):.1f}%" if tot[c] else "" for c in cfgs) + " |")
     Path(outp).write_text("\n".join(md) + "\n", encoding="utf-8")
     print("\n".join(md))
 

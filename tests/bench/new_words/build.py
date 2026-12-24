@@ -13,7 +13,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 LANGS = ["zh", "en", "vi", "th", "lo", "ja", "ko"]
-KEEP = ["id", "src", "cat", "forms", "tr", "plain", "asr", "context", "exclude", "nofix", "adult"]
+KEEP = ["id", "src", "cat", "forms", "tr", "plain", "asr", "context", "exclude", "nofix", "adult", "sound", "scene", "acr", "sound_max", "asr_scene"]
 
 
 def main():
@@ -22,17 +22,21 @@ def main():
     seen_forms = {}
     # 删掉过的写法不许再加回同一条（用户 12-23“以前删掉的词也不会再被收回来”）；要换个意思收，另开一条带对的译文
     removed = {(r["src"], r["form"].lower(), r["id"]) for r in json.loads((HERE / "removed.json").read_text(encoding="utf-8"))}
-    for lang, p in [(l, HERE / "src" / f"{pre}{l}.json") for pre in ("", "adult-", "phr2-", "adult2-", "adult3-", "adult4-", "adult5-") for l in LANGS]:
+    for lang, p in [(l, HERE / "src" / f"{pre}{l}.json") for pre in ("", "adult-", "phr2-", "adult2-", "adult3-", "adult4-", "adult5-", "adult6-", "vst2-") for l in LANGS]:
         if not p.exists():
             continue
         for e in json.loads(p.read_text(encoding="utf-8")):
             if e.get("drop"):
                 continue
-            for k in ("context", "exclude"):
+            for k in ("context", "exclude", "scene"):
                 if e.get(k):
                     re.compile(e[k])
             ent = {k: e[k] for k in KEEP if e.get(k)}
             ent["forms"] = list(dict.fromkeys(f.lower() for f in e["forms"]))   # 同一条里大小写不同的写法并成一个
+            if ent.get("asr"):   # 错写和本条写法一样的去掉（不然识别结果里写对的也会被“纠”成小写：FOMO→fomo、Swifties→swiftie）
+                ent["asr"] = [a for a in ent["asr"] if a.lower() not in ent["forms"]]
+                if not ent["asr"]:
+                    del ent["asr"]
             for f in ent["forms"]:   # 去重：同一语言同一写法只能属于一条（新批次加词前先查已有的，见 new-words-expansion）
                 k = (lang, f)
                 assert (lang, f, e["id"]) not in removed, f"删掉过的写法又加回来了：{f}（{e['id']}，见 removed.json）"
@@ -40,9 +44,9 @@ def main():
                 seen_forms[k] = e["id"]
             entries.append(ent)
             tgts = [t for t in LANGS if t != lang and t in e["tr"]] if lang == "zh" else ["zh"]
-            for i, x in enumerate(e["ex"]):
+            for i, x in enumerate(e["ex"]):   # cid：例句挪到拆出的新词条或换了位置时保留原用例编号（R27 用例不减）
                 for t in tgts:
-                    cases.append({"id": f"{e['id']}-{i}-{t}", "entry": e["id"], "src_lang": lang, "tgt_lang": t, "src": x["src"],
+                    cases.append({"id": f"{x.get('cid') or e['id'] + '-' + str(i)}-{t}", "entry": e["id"], "src_lang": lang, "tgt_lang": t, "src": x["src"],
                                   "ref": x.get("ref", {}).get(t, ""), "want": [e["tr"][t]] + e.get("ok", {}).get(t, []), "adult": bool(e.get("adult"))})
             for i, x in enumerate(e.get("neg", [])):
                 cases.append({"id": f"{e['id']}-neg{i}", "entry": e["id"], "src_lang": lang, "tgt_lang": "zh" if lang != "zh" else "en",

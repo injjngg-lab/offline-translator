@@ -213,7 +213,7 @@ object ModelCatalog {
      */
     private const val HF_COHERE2 = "https://huggingface.co/sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8/resolve/main/"
     val ASR_AR_COHERE = ModelPack(
-        "asr-ar-cohere2", trKey("语音识别：阿拉伯语（Cohere Transcribe 2.0）"), 2150,
+        "asr-ar-cohere2", trKey("语音识别：英语 / 韩语 · 吵时和高质量档（Cohere Transcribe 2.0）"), 2150,
         listOf("encoder.onnx", "encoder.onnx.data", "decoder.onnx", "decoder.onnx.data", "tokens.txt")
             .map { RemoteFile(HF_COHERE2 + it, false, it) },
         noteZh = trKey("模型许可 Apache-2.0（CohereLabs/cohere-transcribe-2.0，sherpa 格式由 sakurasui 转换）"),
@@ -235,6 +235,14 @@ object ModelCatalog {
      */
     // 12-22 英语线 arm64 复现：sakurasui 2B 包一加载就崩（ORT 1.28.2 MatMulNBits 4 位预打包），Nano 包不崩
     // → 韩语只用 Nano，越南语暂不换（Nano 越南语外放/嘈杂只好 1–3 点）。
+    /**
+     * D-016L 韩语高质量档：大号 Cohere 2.0（和英语 / 阿拉伯语同一份文件，language="ko"）。识别库换 onnxruntime 1.32 后
+     * arm64 用韩语录音加载 + 识别通过（工作流 cohere-arm-kovi.yml）。整链路 d014l-kovi 同批（高质量档 2B 对 Nano）：
+     * 真人 干净/外放/嘈杂 6.2/11.7/22.8%（Nano 7.0/15.7/29.9%），亲密台词从录音进入 28/20/20（Nano 21/19/12，共 29），普通句进成人 0；
+     * 实时率 0.18（Nano 0.06）。用户 12-23 问清“慢三倍是多慢”后定：**吵的时候才用大号**，平时用 Nano（[noisyAsrPackFor]，门槛 [KO_FAST_MIN_SNR_DB]）。
+     * 2B 没下载或在这台手机加载崩过（[cohere2bBroken]）时一直用 Nano。标准档不变。
+     */
+    val ASR_KO_COHERE: ModelPack get() = ASR_AR_COHERE
 
     /**
      * D-014L 韩语标准档吵时：Cohere Transcribe 2.0 Nano（450M int8，Sporer 转的 sherpa v1 接口包，文件名同大模型）。
@@ -249,7 +257,10 @@ object ModelCatalog {
     )
 
     /** D-014L：韩语标准档估出信噪比不低于它用 SenseVoice（快），更吵或估不出用 [ASR_KO_COHERE_NANO]；和 app_chain.KO_FAST_MIN_SNR_DB 一致 */
-    const val KO_FAST_MIN_SNR_DB = 30.0
+    // 用户 12-23“吵的判定条件高一点”（只有明显吵才算，一般背景声不算）：30 → 25。同批真人录音离线扫（错误率 安静/外放/嘈杂，括号 = 换到慢模型的句子比例）：
+    // 韩语标准档 30 dB 8.3/16.8/29.6（13/97/97%）→ 25 dB 8.6/17.1/29.7（5/91/91%）；高质量档 7.2/11.8/22.9 → 7.4/12.2/23.1；
+    // 越南语高质量档安静时换到大号的句子 43% → 31%，外放 11.6 → 12.1。再严到 20 dB 外放要多错 2 个点以上，没取。
+    const val KO_FAST_MIN_SNR_DB = 25.0
 
 
     /**
@@ -258,12 +269,18 @@ object ModelCatalog {
      */
     fun noisyAsrPackFor(lang: Lang, tier: QualityTier, primary: ModelPack): ModelPack? = when {
         lang == Lang.KO && tier == QualityTier.STANDARD && primary.id == ASR_SENSEVOICE.id -> ASR_KO_COHERE_NANO
+        // D-016L：韩语高质量档平时 Nano，吵时大号 Cohere（大号在这台手机加载崩过就不换）
+        lang == Lang.KO && tier == QualityTier.HIGH && primary.id == ASR_KO_COHERE_NANO.id && en2b() -> ASR_KO_COHERE
+        // D-016L：越南语高质量档安静时 Zipformer（安静时它更准），吵时大号 Cohere（language="vi"）。整链路 d016l-vi-2b（门槛 30 dB 时的数；用户要求判定更严后取 25）：
+        // 真人 干净/外放/嘈杂 10.1/21.2/34.7% → 9.1/13.3/26.6%；COMET 79.3/70.6/63.3 → 80.2/76.8/69.1。标准档不换（快速档不许慢三倍）
+        lang == Lang.VI && tier == QualityTier.HIGH && primary.id == ASR_VI.id && en2b() -> ASR_KO_COHERE
+        // D-016L：老挝语不够安静的那一路（安静时先走 [quietAsrPackFor]）从泰语 Zipformer 换成老挝 FastConformer，门槛见 [fastMinSnrDb]
+        lang == Lang.LO && primary.id == ASR_LO.id -> ASR_LO_FC
         else -> null
     }
 
-    /** [noisyAsrPackFor] 的门槛（dB） */
-    @Suppress("UNUSED_PARAMETER")
-    fun fastMinSnrDb(lang: Lang): Double = KO_FAST_MIN_SNR_DB
+    /** [noisyAsrPackFor] 的门槛（dB）。老挝语是正无穷：安静的段已经先交给 [ASR_LO_QUIET]，剩下的都用 [ASR_LO_FC] */
+    fun fastMinSnrDb(lang: Lang): Double = if (lang == Lang.LO) Double.POSITIVE_INFINITY else KO_FAST_MIN_SNR_DB
 
     /**
      * D-004E 英语吵时 / 高质量档的兜底：和韩语同一份 Nano（[ASR_KO_COHERE_NANO]，language 按语言传，不重复下载）。
@@ -290,6 +307,21 @@ object ModelCatalog {
         "asr-lo-omni300", trKey("语音识别：老挝语安静时用（Omni 300M 老挝微调）"), 292,
         listOf(e2e("asr-omni300-laoft.tar.bz2")),
         noteZh = trKey("模型许可 AIDCTECH（作者自定），仅记录"),
+    )
+
+    /**
+     * 老挝语吵时 / 外放时用的识别模型（两档，D-016L）：FastConformer 老挝语（LuoYiSULIXAY/fastconformer-streaming-lao，114M，
+     * 转写器支，NeMo 导出 int8，输出老挝文），代替原来这一路的泰语 Zipformer（[ASR_LO]）。
+     * 用户 12-23：“安静的时候还是保留现在的模型，嘈杂的时候可以换成新的，但是也要测试一下”。
+     * 整链路 d016l-lo-fc 对 d012l-lo-22db（同批 1542 句，真人 880 句 安静/外放/嘈杂 字错误率）：13.9/36.8/48.3% → 8.8/22.5/39.7%；
+     * 识别后翻中文 COMET（945/945/662 句）68.3/56.4/48.0 → 68.3/58.5/50.3；从录音进入成人语境 169/17/12 → 161/51/33（共 221 段），
+     * 普通句进成人 0、外溢 0。安静（≥ [QUIET_SNR_DB]）仍用 [ASR_LO_QUIET]。同机实时率 0.03（泰语 Zipformer 同量级）。
+     * arm64 加载识别已验（三份 onnx 都没有 MatMulNBits）。没下载时照旧用 [ASR_LO]。
+     */
+    val ASR_LO_FC = ModelPack(
+        "asr-lo-fastconf", trKey("语音识别：老挝语吵时用（FastConformer 老挝语）"), 102,
+        listOf(e2e("asr-fastconf-lao.tar.bz2")),
+        noteZh = trKey("模型许可见作者页面（LuoYiSULIXAY/fastconformer-streaming-lao），仅记录"),
     )
 
     /**
@@ -330,12 +362,53 @@ object ModelCatalog {
      */
     // 抗噪模型再换 Cohere 2.0 后重扫（d002e-cohere）：25/30/35 dB 真人 14.3/18.7/27.9、13.6/17.7/27.3、13.2/17.2/27.3，
     // 30 dB 起差别都在 1 点内，仍取 30（安静时 VoxNexus 快得多）。
-    const val EN_FAST_MIN_SNR_DB = 30.0
+    // D-005E（用户 12-23 “吵的判定条件高一点”：明显吵才算吵，大多数时候保持快速）→ 30→25 dB。同一批 11313 句重扫：
+    // 真人 干净/外放/嘈杂 30 dB 13.6/17.7/27.3 → 25 dB 14.3/18.7/27.9（各 +0.7/+1.0/+0.6）；走 2B 的录音时长 干净 17%→8%、
+    // 外放 95%→87%、嘈杂 97%→91%。再降到 20 dB 外放要坏到 25.1（+7 点，外放 SNR 中位 21 dB），不取。
+    const val EN_FAST_MIN_SNR_DB = 25.0
 
     /** D-001E：VoxNexus 英语束搜索的束宽（tests/speech_e2e/app_chain.py EN_VNX_BEAM 同值） */
     const val EN_VNX_BEAM = 4
 
     /** 英语标准档这段录音用不用 VoxNexus（false = 用 SenseVoice） */
+    /**
+     * 英语标准档自动模式每段选快模型还是抗噪模型（D-009E，取代 D-007E 的“放大 >4 倍 + 连续 3 段安静才换回”）。
+     * 真机 4e3b1e7：放大后的录音停顿处没放大，拿它估信噪比虚高 20 dB，11 段吵的被送给快模型。现在：
+     * 1. 看放大前、人声频段的信噪比（AudioCapture.segmentSnrRaw）：≥ [RAW_MIN_SNR_DB] 才用快模型；
+     * 2. 放大 ≥ [GAIN_NOISY] 倍（录音整体很小声）一律用抗噪模型；
+     * 3. 放大前信噪比 ≥ [DIGITAL_SILENCE_DB]（段间是数字静音，真麦克风不会这么干净）不算吵；
+     * 4. 放大前信噪比还量不出（刚开麦不到 1 秒）时退回按整段录音估的信噪比（EN_FAST_MIN_SNR_DB）。
+     * 不再有迟滞（挡不住连着几段假高，诊断线查过）。和 app_chain.EnFastRoute 一致（AsrPostMirrorTest.enFastRoute 核对）。
+     */
+    class EnFastRoute {
+        @Volatile private var fast = true
+
+        /** 上一次判断的结果（草稿识别跟着正式识别走：正式在用抗噪模型时草稿也换） */
+        val lastFast: Boolean get() = fast
+
+        fun useFast(raw: Double?, gain: Double, snr: Double?): Boolean = decide(raw, gain, snr).also { fast = it }
+
+        companion object {
+            /**
+             * 放大前信噪比门槛（D-009E 整链路 d009e-raw 12 片 18855 条扫出来：37 dB 是真人五种条件识别错误率都不比旧规则差里
+             * 走抗噪模型最少的，干净/嘈杂/外放/远讲/近讲 15.06/31.72/24.52/22.42/18.29 → 14.98/30.81/24.39/21.79/16.62；
+             * 走抗噪模型的录音时长 干净 7% / 外放 80% / 嘈杂 87%，旧规则 8/87/91%；36 dB 时外放比旧规则差 0.13）
+             */
+            const val RAW_MIN_SNR_DB = 37.0
+            /** 放大到这么多倍说明录音整体很小声，一律抗噪模型（诊断线定法） */
+            const val GAIN_NOISY = 8.0
+            /** 段间几乎没有底噪（数字静音，如测试录音），放大再多也不算吵：真机干净录音放大前 90% 在 49 dB 以下 */
+            const val DIGITAL_SILENCE_DB = 60.0
+
+            fun decide(raw: Double?, gain: Double, snr: Double?, th: Double = EN_FAST_MIN_SNR_DB): Boolean = when {
+                raw != null && raw >= DIGITAL_SILENCE_DB -> true
+                gain >= GAIN_NOISY -> false
+                raw != null -> raw >= RAW_MIN_SNR_DB
+                else -> snr != null && snr >= th
+            }
+        }
+    }
+
     fun useEnFast(mode: EnAsrMode, snr: Double?): Boolean = when (mode) {
         EnAsrMode.FAST -> true
         EnAsrMode.SENSEVOICE -> false
@@ -406,7 +479,7 @@ object ModelCatalog {
 
     fun asrKind(pack: ModelPack): AsrKind = when (pack.id) {
         ASR_SENSEVOICE.id -> AsrKind.SENSE_VOICE
-        ASR_EN_PARAKEET_06B.id, ASR_EN_UNIFIED.id, ASR_JA_HAAS.id, ASR_JA_HAAS15.id -> AsrKind.NEMO_TRANSDUCER
+        ASR_EN_PARAKEET_06B.id, ASR_EN_UNIFIED.id, ASR_JA_HAAS.id, ASR_JA_HAAS15.id, ASR_LO_FC.id -> AsrKind.NEMO_TRANSDUCER
         ASR_VI.id, ASR_TH_ZIP.id, ASR_EN_VNX.id -> AsrKind.ZIPFORMER_TRANSDUCER
         ASR_TH.id, ASR_HI.id -> AsrKind.NEMO_CTC
         ASR_KO_QWEN3.id -> AsrKind.QWEN3_ASR
@@ -557,13 +630,22 @@ object ModelCatalog {
     // D-022（用户 12-22 真机截图 + “修真机翻译慢”线复现）：成人微调版把中国名胜翻坏（故宫→Forb City、天坛→the Tianjin、
     // 拙政园→My Home Garden；英→中 Temple of Heaven→天宫、Summer Palace→颯城），中→英又是用户最看重的方向（“中英之间是重中之重”）
     // → 中→英整个方向退回混元 1.8B（69 个名胜句混元几乎全对）；英→中句子里有专有名词时也交给混元（见 OfflineTranslator.hasEnName）。
-    val VNX_DIRECTIONS = setOf("en-zh", "zh-th", "th-zh", "vi-zh", "zh-vi", "zh-ar", "ar-zh", "ja-zh", "zh-ja", "ko-zh", "zh-ko")
+    // D-006E（用户 12-23“英中互译快速档普通句子默认小模型”，同意“做个专有名词词表，结合小模型”）：普通句交原版快模型（不是成人微调版），
+    // 专名先按词表换标准译法（[com.offlinetranslator.app.mt.ProperNames]）→ 中→英回到小模型（成人句照旧混元，见 [VNX_ADULT_DIRECTIONS]）。
+    val VNX_DIRECTIONS = setOf("en-zh", "zh-en", "zh-th", "th-zh", "vi-zh", "zh-vi", "zh-ar", "ar-zh", "ja-zh", "zh-ja", "ko-zh", "zh-ko")
 
     /**
      * 用户 12-22（“快模型可以在选项里自己选”）：设置“翻译优先速度（快模型）”打开后，这些方向也交给 VoxNexus 小模型（普通句和成人句都给），
      * 英→中句子里有专有名词也不再改交混元。默认关（按上面准的路由）。中→英每句快约 0.7 秒，但可能译错地名人名、成人句弄错谁对谁。
      */
     val VNX_OPT_IN_DIRECTIONS = setOf("zh-en")
+
+    /**
+     * 只给“边说边出”的译文草稿用小模型的方向（D-022L，用户 12-22“保证准确情况下继续提速”）：中→英正式译文由混元翻（见上，地名、成人句小模型会错），
+     * 所以以前中文说话时草稿只出原文、译文要等停顿（一分钟连续说话整链路测：开口后 6.4 秒才出第一句译文，最长 8.1 秒不动）。
+     * 草稿是淡色的、停顿处一定会被混元带前文的准确版换掉，先用小模型给个大概不影响最终准确率。亲密模式开着时不用（照旧只出原文）。
+     */
+    val VNX_DRAFT_DIRECTIONS = setOf("zh-en")
 
     /** 这组语言额外要下载的专用翻译模型：有老挝语/印地语时加 MiLMMT；有 VoxNexus 能翻的方向时加它 */
     fun mtExtraPacksFor(langs: Collection<Lang>): List<ModelPack> = buildList {
@@ -710,7 +792,7 @@ object ModelCatalog {
             Lang.ZH -> ASR_KO_QWEN3
             Lang.EN -> if (en2b()) ASR_EN_COHERE else ASR_EN_COHERE_NANO
             Lang.JA -> ASR_JA_HAAS15
-            Lang.KO -> ASR_KO_COHERE_NANO
+            Lang.KO -> ASR_KO_COHERE_NANO   // 吵时换大号，见 noisyAsrPackFor（用户 12-23：“吵的时候才用大号”）
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
             Lang.HI -> ASR_HI

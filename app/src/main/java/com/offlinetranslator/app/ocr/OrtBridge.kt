@@ -16,13 +16,14 @@ object OrtBridge {
     external fun nativeRelease(handle: Long)
 }
 
-/** 一个 ONNX 会话（线程安全由原生层加锁保证） */
+/** 一个 ONNX 会话。run 和 close 互斥：识别还在跑时关页面，等这一次跑完再释放原生会话（审查 A2，否则原生闪退） */
 class OrtModel(path: String, threads: Int) : AutoCloseable {
     // 先确认 libocr_jni.so 加载了（没编进安装包时得到 ok=false，不会 UnsatisfiedLinkError 闪退）
     private var h: Long = if (OrtBridge.available) OrtBridge.nativeCreate(path, threads) else 0L
     val ok: Boolean get() = h != 0L
 
     /** 返回 (数据, 形状) */
+    @Synchronized
     fun run(input: FloatArray, shape: LongArray): Pair<FloatArray, LongArray>? {
         if (h == 0L) return null
         val os = LongArray(4)
@@ -30,6 +31,7 @@ class OrtModel(path: String, threads: Int) : AutoCloseable {
         return out to os
     }
 
+    @Synchronized
     override fun close() {
         if (h != 0L) OrtBridge.nativeRelease(h)
         h = 0L

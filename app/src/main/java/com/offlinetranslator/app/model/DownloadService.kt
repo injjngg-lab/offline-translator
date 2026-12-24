@@ -46,10 +46,13 @@ class DownloadService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val center = (application as TranslatorApp).downloads
-        ServiceCompat.startForeground(
-            this, NOTIFICATION_ID, build(this, center),
-            if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0,
-        )
+        // 安卓 15+ 当天 6 小时额度用完、或恰好在后台时进不了前台会抛异常：下载照常在进程里跑，只是没有通知（审查 A5）
+        runCatching {
+            ServiceCompat.startForeground(
+                this, NOTIFICATION_ID, build(this, center),
+                if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0,
+            )
+        }
         if (!center.anyActive()) stopSelfNicely()
         return START_NOT_STICKY
     }
@@ -77,7 +80,7 @@ class DownloadService : Service() {
 
         private fun ensureChannel(ctx: Context) {
             val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
-            if (nm.getNotificationChannel(CHANNEL) == null) {
+            run {   // 每次都建：已存在时系统只更新名字和说明，换界面语言后跟着变（R57）
                 nm.createNotificationChannel(
                     NotificationChannel(CHANNEL, tr("模型下载"), NotificationManager.IMPORTANCE_LOW).apply {
                         description = tr("下载离线模型时显示进度")

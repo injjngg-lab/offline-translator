@@ -60,13 +60,19 @@ adb shell am instrument -w -r -e class $PKG.PushToTalkDeviceTest $PKG.test/andro
 adb shell am instrument -w -r -e class $PKG.LiveSpeechTimelineDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
 # 使用流畅度（R66，D-001S）：音量变化不许让对话页整页重组，光圈仍跟着音量变
 adb shell am instrument -w -r -e class $PKG.SmoothnessTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
+# 诊断录屏（R71 第二批，D-002G）：只截本 App 窗口编码成 mp4，能播放、时长对、有画面
+adb shell am instrument -w -r -e class $PKG.DiagScreenDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
+# 新词表、英语读音纠错在手机（ICU 正则）上能加载、能纠错（D-004W：电脑单测过、手机上 (?U) 编不过的教训）
+adb shell am instrument -w -r -e class $PKG.LexiconDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
+# 收音诊断（R71 第三批，D-003G）：说话→8 秒空白→说话的回放，时间线直接看出空白期间音量/倍数/检测；切段原因；连续原始录音
+adb shell am instrument -w -r -e class $PKG.DiagCaptureDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
 # 取回界面截图
 mkdir -p shots
 for f in $(adb shell run-as $PKG ls files/ci/shots 2>/dev/null | tr -d '\r'); do
   adb exec-out run-as $PKG cat "files/ci/shots/$f" > "shots/$f"
 done
 ls -la shots
-adb logcat -d -s OnDeviceTest:I ListenService:I CaptureService:I PlaybackCapture:I ProjectionRequest:I CaptionEngine:I TranslatorCore:E IntimacyCore:E ContextScorer:I AndroidRuntime:E DEBUG:F libc:F > device-log.txt
+adb logcat -d -s NewWords:I EnSound:I OnDeviceTest:I ListenService:I CaptureService:I PlaybackCapture:I ProjectionRequest:I CaptionEngine:I TranslatorCore:E IntimacyCore:E ContextScorer:I EnRoute:I AndroidRuntime:E DEBUG:F libc:F > device-log.txt
 # 进程崩溃（Process crashed）却没有原生崩溃栈时，多半是内存不够被系统杀掉：把崩溃缓冲区和杀进程记录也留下来
 {
   echo "----- 崩溃缓冲区 / 被系统杀进程记录 -----"
@@ -76,12 +82,14 @@ adb logcat -d -s OnDeviceTest:I ListenService:I CaptureService:I PlaybackCapture
 } >> device-log.txt
 cat device-log.txt
 grep -q "FAILURES!!!\|INSTRUMENTATION_FAILED\|Process crashed" device-test.txt && exit 1
-[ "$(grep -c "OK (" device-test.txt)" -ge 8 ]
+[ "$(grep -c "OK (" device-test.txt)" -ge 10 ]
 DEVICE_RC=$?
 # 性能基准：结果只供报告（tests/ci/perf_report.py），不影响上面整机测试的结论
 if [ "$DEVICE_RC" -eq 0 ]; then
   ./tests/ci/run_perf_tests.sh || echo "性能基准未完整完成（不影响整机测试结果）"
 fi
+# R66（D-003S）：导出整机测试跑过的代码，做基线配置文件候选（只出文件，不影响结论）
+./tests/ci/dump_profile.sh || echo "基线配置候选导出失败（不影响整机测试结果）"
 # R66：R8 优化过的发布包装上去冷启动、看会不会闪退（放最后：会卸掉调试包和测试数据）
 ./tests/ci/release_smoke.sh | tee release-smoke.txt
 SMOKE_RC=${PIPESTATUS[0]}

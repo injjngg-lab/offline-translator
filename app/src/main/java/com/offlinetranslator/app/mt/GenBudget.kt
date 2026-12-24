@@ -1,0 +1,20 @@
+package com.offlinetranslator.app.mt
+
+import com.offlinetranslator.app.core.Lang
+
+/**
+ * 每一小段译文最多生成多少个词元。
+ *
+ * 一般按“原文字数 × 3”给就够（译文词元数和原文字数差不多）。例外：中/日/韩（一个字一个意思、字数少）译成老挝语、印地语——
+ * 这两种文字在混元词表里按字节切，一个字母 2–3 个词元，同样意思的译文词元数是中文字数的 5–7 倍（见 translator_core.h 的说明）。
+ * 以前也按 × 3 给，15 个字以上的中文句子译成老挝语会说到一半被截断，而且照常显示、朗读，用户看不出来（全面审查 12-24 查出）。
+ * 上限仍是 400：再大提示词 + 生成量会超过模型的 1024 上下文。
+ */
+object GenBudget {
+    private val DENSE_SOURCES = setOf(Lang.ZH, Lang.JA, Lang.KO)
+    private val BYTE_SPLIT_TARGETS = setOf(Lang.LO, Lang.HI)
+
+    fun maxTokens(piece: String, from: Lang, to: Lang): Int =
+        if (from in DENSE_SOURCES && to in BYTE_SPLIT_TARGETS) (piece.length * 8).coerceIn(96, 400)
+        else (piece.length * 3).coerceIn(64, 400)
+}

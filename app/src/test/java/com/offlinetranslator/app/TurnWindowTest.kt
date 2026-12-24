@@ -157,4 +157,130 @@ class TurnWindowTest {
         assertFalse(e.admit(sec(6f)))
         assertFalse(e.admit(sec(5f)))
     }
+
+    /** D-008E：硬切段最后那片半句会留给下一段时，不用先单独翻好它（wouldHoldTail 和 commit 的判断一致） */
+    @Test
+    fun wouldHoldTailMatchesCommit() {
+        val t = TurnWindow(Lang.EN, Lang.ZH)
+        t.admit(sec(9f), cut = true)
+        assertTrue(t.wouldHoldTail(listOf("We went there.", "and then we")))
+        assertTrue(t.wouldHoldTail(listOf("We went there.")))                  // 段尾句号不算数（硬切段识别常补假句号）
+        assertFalse(t.wouldHoldTail(listOf("We went there. And then we")))     // 片里还有句号：不是单独的半句
+        val p = TurnWindow(Lang.EN, Lang.ZH)
+        p.admit(sec(9f))                                                         // 停顿切的
+        assertFalse(p.wouldHoldTail(listOf("and then we")))
+        val z = TurnWindow(Lang.ZH, Lang.EN)
+        z.admit(sec(9f), cut = true)
+        assertFalse(z.wouldHoldTail(listOf("然后我们")))                          // 按字写的语言不留
+    }
+
+    /** D-007E 拼接再截：硬切的一段定稿后，下一段第一段要带上它的原文；停顿切的不带 */
+    @Test
+    fun seamAfterForcedCut() {
+        val t = TurnWindow(Lang.EN, Lang.ZH)
+        t.admit(sec(9f), cut = true)
+        t.openSource = "it's easy to look at that screen."
+        t.openPieces = listOf("it's easy to look at that screen.")
+        assertEquals(null, t.seamFor(listOf("x"), 0))   // 还没定稿
+        assertTrue(t.admit(sec(9f), cut = false))       // 9+0.2+9 > 10 秒 → 前一段定稿
+        assertEquals("it's easy to look at that screen.", t.seamFor(listOf("And see this ticket."), 0))
+        assertEquals(null, t.seamFor(listOf("a", "b"), 1))
+        t.openSource = "And see this ticket."
+        t.openPieces = listOf("And see this ticket.")
+        assertTrue(t.admit(sec(9f)))                    // 前一段是停顿切的 → 不带
+        assertEquals(null, t.seamFor(listOf("Next."), 0))
+        // 新气泡紧接着上一个气泡的必切点：带上一个气泡的原文
+        val n = TurnWindow(Lang.EN, Lang.ZH)
+        n.seamTail = "We went to the market and"
+        n.admit(sec(3f))
+        assertEquals(null, n.seamFor(listOf("bought apples."), 0))
+        n.tailCut = true
+        assertEquals("We went to the market and", n.seamFor(listOf("bought apples."), 0))
+    }
+
+    @Test
+    fun seamOverlapIsCutFromAudioWhenMergedAndFromTextWhenAlone() {
+        // D-033L：必切后的下一段开头多带切口前 2 秒录音
+        val sr = 16000
+        fun ramp(from: Int, n: Int) = FloatArray(n) { (from + it).toFloat() }
+        // 能并进未定稿部分一起识别：重叠那截前面已经有了，去掉，紧挨着接上（不垫静音）
+        val t = TurnWindow(Lang.EN, Lang.ZH)
+        t.admit(ramp(0, sr * 3))
+        val second = ramp(sr * 1, sr * 4)                      // 开头 2 秒是上一段的最后 2 秒
+        val peek = t.peekWindow(second, sr * 2)
+        assertEquals(sr * 5, peek.size)
+        assertEquals((sr * 3).toFloat(), peek[sr * 3], 0f)
+        t.admit(second, sr * 2)
+        assertEquals(sr * 5, t.windowAudio().size)
+        assertEquals(sr * 5L, t.heardSamples)
+        assertEquals(0, t.openHeadOverlap)
+        assertEquals("anything", t.trimSeam("anything"))
+        // 并不进去（前面的要先定稿）：这一段带着重叠单独识别，文字上按已定稿的原文去重，定稿的原文不动
+        val u = TurnWindow(Lang.EN, Lang.ZH)
+        u.admit(FloatArray(sr * 9))
+        u.openSource = "the algorithm isn't a neutral judge of."
+        val next = FloatArray(sr * 9)
+        assertSame(next, u.peekWindow(next, sr * 2))
+        assertTrue(u.admit(next, sr * 2))
+        assertEquals(sr * 2, u.openHeadOverlap)
+        assertEquals("what people want to watch", u.trimSeam("A neutral judge of what people want to watch"))
+        assertEquals("lcs", u.lastSeam)
+        assertEquals("the algorithm isn't a neutral judge of.", u.committedSource)
+        // 另起气泡：用上一个气泡的原文去重
+        val v = TurnWindow(Lang.EN, Lang.ZH)
+        v.seamTail = "they sell it in over eighty countries"
+        v.admit(FloatArray(sr * 9), sr * 2)
+        assertEquals("and the money goes back", v.trimSeam("over eighty countries and the money goes back"))
+        // 对不上：原样，不硬删
+        assertEquals("Money comes from the platform", v.trimSeam("Money comes from the platform"))
+        assertEquals("plain", v.lastSeam)
+    }
+
+    @Test
+    fun unfinishedTailOfAHardCutIsHeldBackAndJoinedToTheNextPiece() {
+        // D-033L 第 3 步：一口气说太久被硬切的一段，最后没说完的半句不单独定稿，留给下一段接成整句重翻
+        assertEquals("So that was it." to "And then Mr. Smith said the U.S. market is what people",
+            TurnWindow.splitTail("So that was it. And then Mr. Smith said the U.S. market is what people"))
+        assertEquals("" to "no stop here at all.", TurnWindow.splitTail("no stop here at all."))
+        val sr = 16000
+        val t = TurnWindow(Lang.EN, Lang.ZH)
+        t.admit(FloatArray(sr * 11), 0, cut = true)
+        val first = "The algorithm decides. It isn't a neutral judge of."
+        t.openSource = first
+        val p = t.splitOpen(first)
+        assertEquals(listOf("The algorithm decides.", "It isn't a neutral judge of."), p)
+        t.openPieces = p
+        t.openOuts = listOf("算法说了算。", "它不是一个中立的裁判的。")
+        t.openTranslation = "算法说了算。它不是一个中立的裁判的。"
+        assertTrue(t.admit(FloatArray(sr * 11), sr * 2, cut = true))
+        // 定稿的只有说完整的那句，句号是真的，照留
+        assertEquals("The algorithm decides.", t.committedSource)
+        assertEquals("算法说了算。", t.committedTranslation)
+        assertEquals("It isn't a neutral judge of", t.carrySource)
+        val text = t.withCarry(t.trimSeam("A neutral judge of what people want. They sell it in over"))
+        assertEquals("It isn't a neutral judge of what people want. They sell it in over", text)
+        // 屏幕上的原文只增不减
+        assertEquals("The algorithm decides. It isn't a neutral judge of what people want. They sell it in over", t.source(text))
+        val p2 = t.splitOpen(text)
+        assertEquals(listOf("It isn't a neutral judge of what people want.", "They sell it in over"), p2)
+        assertTrue(t.tailJoined(0))
+        assertFalse(t.tailJoined(1))
+        assertNull(t.seamFor(p2, 0))
+        // 半句原来的译文先留在第一片上
+        assertEquals("它不是一个中立的裁判的。", t.paras(p2, listOf(t.carryOut, ""))[1].translation)
+        // 停顿切出来的段照旧整段定稿，不留半句
+        val u = TurnWindow(Lang.EN, Lang.ZH)
+        u.admit(FloatArray(sr * 9))
+        u.openSource = "First point. Second"
+        u.openPieces = u.splitOpen(u.openSource)
+        assertEquals(1, u.openPieces.size)
+        u.openOuts = listOf("第一点。第二")
+        u.openTranslation = "第一点。第二"
+        u.admit(FloatArray(sr * 9))
+        assertEquals("", u.carrySource)
+        // 中文不拆
+        val z = TurnWindow(Lang.ZH, Lang.EN)
+        z.admit(FloatArray(sr * 11), 0, cut = true)
+        assertEquals(1, z.splitOpen("第一句。第二句还没").size)
+    }
 }

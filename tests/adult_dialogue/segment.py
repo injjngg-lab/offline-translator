@@ -118,9 +118,11 @@ def is_question(piece, lang):
     return bool(re.search(r"(吗|呢|么|没有)$", p) or re.search(rf"([{_CJK}])不\1", p) or re.search(rf"^({_Q_START})", p))
 
 
-def polish(out, src_piece, src, tgt, sole=False):
+def polish(out, src_piece, src, tgt, sole=False, more=False):
     """一段译文的收尾：去掉首尾空白和结尾的逗号；英语/越南语句首字母大写；原文是问句而译文没有问号就补上。
-    分成几段翻的（sole=False）每段没有句末标点还要补句号，好接成一整段；整句只有一段时不补句号。"""
+    分成几段翻的（sole=False）每段没有句末标点还要补句号，好接成一整段；整句只有一段时不补句号。
+    D-007E（真机诊断 340c67d：长句在逗号处切开后每块补句号，译文中间断成两句）：原文这一块本身没以句末标点结尾（句中切开的），
+    不补句号；后面还有块（more=True）就补逗号接上。中文译文统一全角标点、金额满万按“万/亿”写（zh_tidy）。"""
     t = out.strip()
     while t and t[-1] in ",，、":
         t = t[:-1].rstrip()
@@ -128,18 +130,67 @@ def polish(out, src_piece, src, tgt, sole=False):
         return t
     if tgt in ("en", "vi") and t[0].islower():
         t = t[0].upper() + t[1:]
+    if tgt == "zh":
+        t = zh_tidy(t)
     q = is_question(src_piece, src)
     wide = tgt in ("zh", "ja")
     if q and t[-1] in ".。" and not t.endswith(("..", "。。")):
         t = t[:-1].rstrip()
         if not t:
             return t
+    mid = not sole and ends_soft(src_piece)
+    if mid and not q:
+        if t[-1] in ".。" and not t.endswith(("..", "。。", "...")):
+            t = t[:-1].rstrip()
+            if not t:
+                return t
+        if more and t[-1] not in END_OK + "—":
+            t += "，" if wide else ","
+        return t
     if t[-1] not in END_OK:
         if q:
             t += "？" if wide else "?"
         elif not sole:
             t += "。" if wide else "."
     return t
+
+
+def ends_soft(piece):
+    """原文这一块是不是在句中逗号处切开的（以逗号、顿号、冒号结尾；切块时逗号留在前一块）"""
+    p = piece.strip(_WS)
+    return bool(p) and p[-1] in ",，、:：،"
+
+
+_RE_ZH_COMMA = re.compile(rf"(?<=[{_CJK}”’）」』])[ ]*,[ ]*|(?<![0-9]),[ ]*(?=[{_CJK}“‘（「『])")
+_RE_ZH_Q = re.compile(rf"(?<=[{_CJK}”’）」』0-9%])[ ]*\?")
+_RE_ZH_EX = re.compile(rf"(?<=[{_CJK}”’）」』])[ ]*!")
+_RE_ZH_COLON = re.compile(rf"(?<=[{_CJK}])[ ]*:[ ]*")
+_RE_ZH_SEMI = re.compile(rf"(?<=[{_CJK}])[ ]*;[ ]*")
+_RE_ZH_DOTS = re.compile(r"\.{3,}|。{3,}|…+")
+_RE_ZH_PERIOD = re.compile(rf"(?<=[{_CJK}”’）」』])\.(?![0-9.])")
+_RE_ZH_MONEY = re.compile(r"(?<![0-9.,])([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{5,})(?![0-9.,])(?=[ ]*(?:元|美元|人民币|欧元|英镑|日元|港元|港币|韩元|泰铢|越南盾|澳元|加元|新元|卢比|块钱|块))")
+
+
+def _wan(m):
+    n = int(m.group(1).replace(",", ""))
+    for unit, div in (("亿", 10 ** 8), ("万", 10 ** 4)):
+        if n >= div and n % (div // 100) == 0:
+            v = n // (div // 100)
+            whole, frac = divmod(v, 100)
+            return f"{whole}" + (f".{frac:02d}".rstrip("0") if frac else "") + unit
+    return m.group(0)
+
+
+def zh_tidy(t):
+    """中文译文：半角标点换全角（快模型出半角、混元出全角，同一气泡里混着）；省略号统一“……”；金额满万写成“2.8万美元”“21亿元”"""
+    t = _RE_ZH_DOTS.sub("……", t)
+    t = _RE_ZH_COMMA.sub("，", t)
+    t = _RE_ZH_Q.sub("？", t)
+    t = _RE_ZH_EX.sub("！", t)
+    t = _RE_ZH_COLON.sub("：", t)
+    t = _RE_ZH_SEMI.sub("；", t)
+    t = _RE_ZH_PERIOD.sub("。", t)
+    return _RE_ZH_MONEY.sub(_wan, t)
 
 
 END_OK = ".?!。？！…~～♡♥\"'”’)）"
@@ -174,7 +225,7 @@ def chunks(text, lang, long_max=LONG_MAX, chunk_max=CHUNK_MAX):
         s = raw.strip(_WS)
         if not s:
             continue
-        if _len(s, lang) <= chunk_max:
+        if _len(s, lang) <= long_max:   # D-007E：单句不超过 long_max 整句送，不在逗号处切（原来按 chunk_max）
             atoms.append(s)
             continue
         parts = _RE_PART_NOSPACE.findall(s) if tight else _RE_SOFT_SPACE.split(s)

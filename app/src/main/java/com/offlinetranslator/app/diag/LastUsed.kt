@@ -27,6 +27,7 @@ object LastUsed {
      * [sync] = 立刻写盘（加载大模型前用；原生崩溃会直接杀进程，异步写可能来不及）。
      */
     fun step(text: String, sync: Boolean = false) {
+        DiagJournal.record("step", mapOf("step" to text))
         val e = prefs?.edit()?.putString(STEP, text)?.putLong("$STEP.at", System.currentTimeMillis()) ?: return
         if (sync) e.commit() else e.apply()
     }
@@ -38,6 +39,7 @@ object LastUsed {
     private const val STEP = "native_step"
 
     fun save(key: String, text: String) {
+        if (get(key)?.first != text) DiagJournal.record("model", mapOf("which" to key, "desc" to text))
         prefs?.edit()?.putString(key, text)?.putLong("$key.at", System.currentTimeMillis())?.apply()
     }
 

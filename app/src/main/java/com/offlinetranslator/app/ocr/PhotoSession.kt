@@ -317,9 +317,13 @@ class PhotoSession(private val context: Context, private val controller: Convers
     }.trim()
 
     fun close() {
-        scope.launch { jobs.values.forEach { it.cancel() } }
-        engine?.close()
-        engine = null
+        // 先停任务，再等正在跑的那次识别放开 ocrLock 后才释放引擎（审查 A2）
+        scope.launch {
+            jobs.values.forEach { it.cancel() }
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                ocrLock.withLock { engine?.close(); engine = null }
+            }
+        }
     }
 
     companion object {

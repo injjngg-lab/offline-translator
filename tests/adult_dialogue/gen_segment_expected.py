@@ -43,6 +43,12 @@ POLISH = [
     ("爽不爽", "does it feel good?", "en", "zh"), ("屁股抬起来，", "ass up,", "en", "zh"), ("좋아", "爽不爽", "zh", "ko"),
     ("ชอบไหม", "喜欢吗", "zh", "th"), ("I'm close!", "我快到了", "zh", "en"), ("is it?", "是不是", "zh", "en"),
     ("éo le thật", "真的吗", "zh", "vi"), ("đúng rồi", "对", "zh", "vi"), ("好舒服~", "feels so good", "en", "zh"),
+    # D-007E 真机诊断 340c67d：句中逗号处切开的块不补句号；中文全角标点、金额万/亿
+    ("而且你会遇到这一群年轻人.", "And you've got this line of young,", "en", "zh"), ("那位58岁的人——。", "a 58 year old,", "en", "zh"),
+    ("他赚了28,000美元以上...", "He made over 28,000 dollars.", "en", "zh"), ("21亿美元,真的吗?", "2.1 billion, really?", "en", "zh"),
+    ("索赔200,000元.", "They want 200000 yuan.", "en", "zh"), ("凌晨5:00, OK.", "At 5:00, OK.", "en", "zh"),
+    ("涉及一名22岁的舞者", "involving a 22-year-old dancer", "en", "zh"), ("年薪123,456元", "123,456 yuan a year", "en", "zh"),
+    ("and the young", "而且那些年轻人，", "zh", "en"),
 ]
 
 
@@ -62,7 +68,8 @@ def main():
             texts.append((lang, t))
     out = {
         "segments": [dict(lang=l, text=t, tidy=segment.tidy(t, l), segments=segment.segments(t, l), question=segment.is_question(t, l)) for l, t in texts],
-        "polish": [dict(out=o, piece=p, src=s, tgt=t, polished=segment.polish(o, p, s, t), sole=segment.polish(o, p, s, t, sole=True)) for o, p, s, t in POLISH],
+        "polish": [dict(out=o, piece=p, src=s, tgt=t, polished=segment.polish(o, p, s, t), sole=segment.polish(o, p, s, t, sole=True),
+                        more=segment.polish(o, p, s, t, more=True)) for o, p, s, t in POLISH],
         "join": [dict(pieces=["A.", "", "B?"], tgt=t, joined=segment.join(["A.", "", "B?"], t)) for t in ("en", "zh", "ja", "ko", "th", "vi")],
     }
     dst = HERE.parents[1] / "app/src/test/resources/segment_expected.json"

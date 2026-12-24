@@ -24,6 +24,22 @@ def snr_sample(i, seed, amps, frame=400):
     return v * amps[(i // frame) % len(amps)] / 1000.0 / 32768.0
 
 
+def en_route_cases():
+    """D-009E：放大前信噪比 + 放大倍数选英语模型，几串典型的 (放大前信噪比, 放大倍数, 整段估的信噪比)"""
+    seqs = [
+        [(45, 1, 40), (40, 1.2, 38), (37, 2, 30)],                 # 一直安静
+        [(45, 1, 40), (20, 1, 30), (45, 1, 40)],                   # 吵一段，下一段安静马上回快模型（没有迟滞）
+        [(36.9, 1, 45), (6, 3, 28), (44, 7.9, 30), (44, 8, 30)],   # 放大后估得高但放大前只有 6 dB；放大正好 8 倍算吵
+        [(None, 1, 26), (None, 1, 24), (None, 12, 40)],            # 放大前还量不出：退回整段信噪比；放大 ≥8 照样算吵
+        [(80, 16, 45), (60, 32, 50), (59.9, 8, 50)],               # 数字静音（放大前 ≥60 dB）放大再多也不算吵
+    ]
+    out = []
+    for q in seqs:
+        r = ac.EnFastRoute()
+        out.append({"seq": [list(t) for t in q], "out": [r.use_fast(*t) for t in q]})
+    return out
+
+
 def main():
     en = [r["asr"] for r in rows(ROOT / "tests/asr_correct/cases.jsonl") if r.get("lang") == "en"]
     en += [r["text"] for r in rows(HERE / "scripts/en.jsonl")][:400]
@@ -102,6 +118,7 @@ def main():
         gate.append({"seed": seed, "amps": amps, "n": n, "out": None if g is None else [g[0], g[1]]})
     out = {"snr": snr, "gate": gate, "english_fix": [{"text": t, "out": ac.english_fix(t)} for t in dict.fromkeys(en)], "cleanup": cleanup,
            "pick_lang": pick, "pick_lang_whisper": whisper, "pick_lang_whisper_checked": checked, "pick_lang_assisted": assisted, "is_unclear": unclear, "join": joins,
+           "en_fast_route": en_route_cases(),
            "arabic": [{"text": t, "out": ac.has_arabic_script(t)} for t in ["یह कितने کا ہै", "यह कितने का है", "سلام", "ی"]]}
     p = ROOT / "app/src/test/resources/asr_post_expected.json"
     p.write_text(json.dumps(out, ensure_ascii=False, indent=0) + "\n", "utf-8")

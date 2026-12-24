@@ -1,0 +1,307 @@
+[
+ {
+  "id": "vst2-zh-001",
+  "src": "zh",
+  "forms": [
+   "公交车"
+  ],
+  "cat": "骂人话",
+  "tr": {
+   "en": "town bike",
+   "ja": "ヤリマン",
+   "ko": "걸레",
+   "vi": "đồ lẳng lơ",
+   "th": "ร่าน",
+   "lo": "ໂສເພນີ"
+  },
+  "adult": true,
+  "context": "(?:小黄片|做爱|啪啪|打炮|约炮|炮友|操你|操我|干你|干我|鸡巴|骚逼|奶子|乳头|射了|射精|口交|车牌|番号|黄片|前戏|叫床|性爱|色色|涩涩|屌|屄|嫖)",
+  "exclude": "",
+  "nofix": true,
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-zh-002",
+  "src": "zh",
+  "forms": [
+   "干"
+  ],
+  "cat": "成人动作",
+  "tr": {
+   "en": "fuck",
+   "ja": "ヤる",
+   "ko": "따먹다",
+   "vi": "địt",
+   "th": "เย็ด",
+   "lo": "ເຍັດ"
+  },
+  "adult": true,
+  "context": "(?:小黄片|做爱|啪啪|打炮|约炮|炮友|操你|操我|干你|干我|鸡巴|骚逼|奶子|乳头|射了|射精|口交|车牌|番号|黄片|前戏|叫床|性爱|色色|涩涩|屌|屄|嫖)",
+  "exclude": "",
+  "nofix": true,
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-zh-003",
+  "src": "zh",
+  "forms": [
+   "探探"
+  ],
+  "cat": "交友软件",
+  "tr": {
+   "en": "Tantan",
+   "ja": "Tantan",
+   "ko": "탄탄",
+   "vi": "Tantan",
+   "th": "Tantan",
+   "lo": "Tantan"
+  },
+  "context": "",
+  "exclude": "",
+  "nofix": true,
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-zh-004",
+  "src": "zh",
+  "forms": [
+   "推特黄推"
+  ],
+  "cat": "成人平台",
+  "tr": {
+   "en": "Twitter porn account",
+   "ja": "エロ垢",
+   "ko": "트위터 야계",
+   "vi": "tài khoản sex trên Twitter",
+   "th": "แอคโป๊ทวิตเตอร์",
+   "lo": "ບັນຊີລາມົກໃນທະວິດເຕີ"
+  },
+  "adult": true,
+  "context": "",
+  "exclude": "",
+  "nofix": true,
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-zh-005",
+  "src": "zh",
+  "forms": [
+   "撸"
+  ],
+  "cat": "成人动作",
+  "tr": {
+   "en": "jerk off",
+   "ja": "シコる",
+   "ko": "딸치다",
+   "vi": "quay tay",
+   "th": "ชักว่าว",
+   "lo": "ຊັກວ່າວ"
+  },
+  "adult": true,
+  "context": "(?:小黄片|做爱|啪啪|打炮|约炮|炮友|操你|操我|干你|干我|鸡巴|骚逼|奶子|乳头|射了|射精|口交|车牌|番号|黄片|前戏|叫床|性爱|色色|涩涩|屌|屄|嫖)",
+  "exclude": "",
+  "nofix": true,
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-zh-006",
+  "src": "zh",
+  "forms": [
+   "擦边主播"
+  ],
+  "cat": "网络直播",
+  "tr": {
+   "en": "racy streamer",
+   "ja": "際どい配信者",
+   "ko": "수위 높은 스트리머",
+   "vi": "streamer gợi cảm",
+   "th": "สตรีมเมอร์สายเซ็กซี่",
+   "lo": "ສະຕຣີມເມີສາຍເຊັກຊີ່"
+  },
+  "context": "",
+  "exclude": "",
+  "nofix": true,
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-zh-007",
+  "src": "zh",
+  "forms": [
+   "求种"
+  ],
+  "cat": "成人行话",
+  "tr": {
+   "en": "anyone got the link?",
+   "ja": "リンクちょうだい",
+   "ko": "링크 좀",
+   "vi": "xin link",
+   "th": "ขอลิงก์หน่อย",
+   "lo": "ຂໍລິ້ງແດ່"
+  },
+  "adult": true,
+  "context": "",
+  "exclude": "",
+  "nofix": true,
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-zh-008",
+  "src": "zh",
+  "forms": [
+   "湿了"
+  ],
+  "cat": "身体反应",
+  "tr": {
+   "en": "got wet",
+   "ja": "濡れた",
+   "ko": "젖었어",
+   "vi": "ướt rồi",
+   "th": "เปียกแล้ว",
+   "lo": "ປຽກແລ້ວ"
+  },
+  "adult": true,
+  "context": "(?:小黄片|做爱|啪啪|打炮|约炮|炮友|操你|操我|干你|干我|鸡巴|骚逼|奶子|乳头|射了|射精|口交|车牌|番号|黄片|前戏|叫床|性爱|色色|涩涩|屌|屄|嫖)",
+  "exclude": "",
+  "nofix": true,
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-zh-009",
+  "src": "zh",
+  "forms": [
+   "睡过"
+  ],
+  "cat": "成人动作",
+  "tr": {
+   "en": "slept with",
+   "ja": "寝た",
+   "ko": "잤어",
+   "vi": "đã ngủ với",
+   "th": "เคยนอนด้วย",
+   "lo": "ເຄີຍນອນນຳ"
+  },
+  "adult": true,
+  "context": "(?:小黄片|做爱|啪啪|打炮|约炮|炮友|操你|操我|干你|干我|鸡巴|骚逼|奶子|乳头|射了|射精|口交|车牌|番号|黄片|前戏|叫床|性爱|色色|涩涩|屌|屄|嫖)",
+  "exclude": "",
+  "nofix": true,
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-zh-010",
+  "src": "zh",
+  "forms": [
+   "胸推"
+  ],
+  "cat": "色情服务",
+  "tr": {
+   "en": "boob massage",
+   "ja": "パイズリマッサージ",
+   "ko": "가슴 마사지",
+   "vi": "mát-xa bằng ngực",
+   "th": "นวดด้วยนม",
+   "lo": "ນວດດ້ວຍນົມ"
+  },
+  "adult": true,
+  "context": "",
+  "exclude": "",
+  "nofix": true,
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-zh-011",
+  "src": "zh",
+  "forms": [
+   "臀推"
+  ],
+  "cat": "色情服务",
+  "tr": {
+   "en": "butt massage",
+   "ja": "尻ズリマッサージ",
+   "ko": "엉덩이 마사지",
+   "vi": "mát-xa bằng mông",
+   "th": "นวดด้วยก้น",
+   "lo": "ນວດດ້ວຍກົ້ນ"
+  },
+  "adult": true,
+  "context": "",
+  "exclude": "",
+  "nofix": true,
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-zh-012",
+  "src": "zh",
+  "forms": [
+   "诱奸"
+  ],
+  "cat": "性犯罪",
+  "tr": {
+   "en": "lure and rape",
+   "ja": "誘い出してレイプ",
+   "ko": "유인해서 강간",
+   "vi": "dụ dỗ rồi hiếp",
+   "th": "หลอกไปข่มขืน",
+   "lo": "ຫຼອກໄປຂົ່ມຂືນ"
+  },
+  "adult": true,
+  "context": "",
+  "exclude": "",
+  "nofix": true,
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-zh-013",
+  "src": "zh",
+  "forms": [
+   "陌陌"
+  ],
+  "cat": "交友软件",
+  "tr": {
+   "en": "Momo",
+   "ja": "Momo",
+   "ko": "모모",
+   "vi": "Momo",
+   "th": "Momo",
+   "lo": "Momo"
+  },
+  "context": "",
+  "exclude": "",
+  "nofix": true,
+  "ex": [],
+  "neg": []
+ },
+ {
+  "id": "vst2-zh-014",
+  "src": "zh",
+  "forms": [
+   "鸡儿"
+  ],
+  "cat": "身体部位",
+  "tr": {
+   "en": "dick",
+   "ja": "ちんこ",
+   "ko": "좆",
+   "vi": "cặc",
+   "th": "ควย",
+   "lo": "ຄວຍ"
+  },
+  "adult": true,
+  "context": "(?:小黄片|做爱|啪啪|打炮|约炮|炮友|操你|操我|干你|干我|鸡巴|骚逼|奶子|乳头|射了|射精|口交|车牌|番号|黄片|前戏|叫床|性爱|色色|涩涩|屌|屄|嫖)",
+  "exclude": "小鸡儿",
+  "nofix": true,
+  "ex": [],
+  "neg": []
+ }
+]

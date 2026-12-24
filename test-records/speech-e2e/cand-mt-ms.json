@@ -1,0 +1,83 @@
+{
+ "gold": {
+  "comet": 84.78,
+  "n": 100
+ },
+ "mswhisper-base": {
+  "clean": {
+   "comet": 72.24,
+   "chrf": 21.3,
+   "n": 100
+  }
+ },
+ "mswhisper-medium-v2": {
+  "clean": {
+   "comet": 81.45,
+   "chrf": 27.4,
+   "n": 100
+  }
+ },
+ "mswhisper-small-v3-pad30": {
+  "clean": {
+   "comet": 78.39,
+   "chrf": 24.6,
+   "n": 100
+  }
+ },
+ "mswhisper-small-v3": {
+  "clean": {
+   "comet": 77.83,
+   "chrf": 24.4,
+   "n": 100
+  }
+ },
+ "mswhisper-tiny": {
+  "clean": {
+   "comet": 59.16,
+   "chrf": 13.9,
+   "n": 100
+  }
+ },
+ "mswhisper-turbo-v3": {
+  "clean": {
+   "comet": 80.31,
+   "chrf": 26.6,
+   "n": 100
+  }
+ },
+ "omni1b": {
+  "clean": {
+   "comet": 76.98,
+   "chrf": 22.6,
+   "n": 100
+  }
+ },
+ "omni300": {
+  "clean": {
+   "comet": 71.39,
+   "chrf": 17.5,
+   "n": 100
+  }
+ },
+ "scicom-ctc": {
+  "clean": {
+   "comet": 78.88,
+   "chrf": 23.7,
+   "n": 100
+  }
+ },
+ "scicom-tdt": {
+  "clean": {
+   "comet": 80.05,
+   "chrf": 25.6,
+   "n": 100
+  }
+ },
+ "whisper-turbo": {
+  "clean": {
+   "comet": 82.11,
+   "chrf": 28.0,
+   "n": 100
+  }
+ }
+}

@@ -9,7 +9,8 @@ import org.json.JSONObject
  * 匹配规则与 tests/bench/adult_lexicon.py 的 glossary() 完全一致（TermGlossaryTest 逐句比对）：
  * - 原文小写；先把 blockers[源语言] 的普通词抹成等长空格；
  * - 英语/越南语按整词：非字母数字换空格、两边补空格，查 " 说法 "（说法本身也同样去标点，don't → don t）；
- * - 中日泰韩按子串，其中纯 ASCII 的说法（NTR、AV）要求前后不是 a-z0-9；
+ * - 中日泰韩按子串，其中纯 ASCII 的说法（NTR、AV）要求前后不是 a-z0-9；日语片假名短说法（≤3 字：イク、バック、ゴム）
+ *   要求前一个字不是片假名、后一个字不是片假名大字（ッ/ァィゥェォ/ャュョ/ー 和同一说法重复可以），マイク、フィードバック 不再误中；
  * - 阿拉伯语（[AFFIX_LANGS]）也按整词，但第一个词前允许连写的 و/ف、ب/ل、ال 及其组合，最后一个词后允许连写的代词
  *   ني/ك/ه/ها/نا/كم/كن/هم/هن/و（ونيكني、بالزب、كسها 能认，ميكانيكي、عكس、كسر 不误中；见 [affixRegex]）；
  *   匹配前统一写法：去元音符号和拉长线、أإآٱ→ا、ى→ي、ة→ه（只用于匹配，显示不变）；屏蔽词在分词后按整词抹；
@@ -22,6 +23,9 @@ import org.json.JSONObject
  * - 没有明确床上话的句子，一句里凑齐两处证据也算成人话（[isAdult] / [evidence]）：韩语、日语很多床上话本身和日常词撞车
  *   （보지、자지、入れて），只能靠两处同时出现来认。证据 = 只在成人语境才算数的说法里不在 weak 表的，加上 pair_terms 表里的话题词；
  *   weak 表是日常高频的撞车词和称呼（오빠、パパ、爸爸、harder、baby）。没有 weak 表的语言（印地、马来）不启用（老挝语 D-007 起有）；
+ * - D-001K：成人语境（亲密模式开）里，日常常用的撞车词（intimate_gate 表：weak 里 Tatoeba 日常句常出现的，一起去、套、出して、baby）
+ *   只有本句另有成人/话题说法（[isAdult] 或 [contextHits] ≥2）、或前面几句有明确成人说法（[AdultContext.warm]）才给成人译法；
+ *   亲密模式关时这些词本来就不给；
  * - 最长的说法优先，同一意思只取一次，命中后抹掉那段，最多 [LIMIT]（成人语境 [LIMIT_ADULT]）条；
  * - 译法取 target[目标语言]，没有就跳过。
  */
@@ -33,6 +37,8 @@ class TermGlossary private constructor(
     private val pairTerms: Map<String, Set<String>> = emptyMap(),
     /** D-022：骂人/身体两个意思共用的说法（asshole、bitch、twat）按前一个词取舍：语言 → (两可说法, insult_before, body_before)；见 everyday.json dual_insult */
     private val dualInsult: Map<String, Triple<Set<String>, Set<String>, Set<String>>> = emptyMap(),
+    /** D-001K：亲密模式里本句另有成人说法才给成人译法的日常常用撞车词（everyday.json intimate_gate） */
+    private val intimateGate: Map<String, Set<String>> = emptyMap(),
 ) {
     /** 可触发的说法（不带 ~），按词表顺序、忽略大小写去重；与 adult_lexicon.py 的 hotwords(lang) 一致（不含 ~ 和 @ 说法） */
     fun hotwords(lang: Lang): List<String> = hotwordsByLang[lang.code].orEmpty()
@@ -44,7 +50,7 @@ class TermGlossary private constructor(
      * termOnly：话题词，总是给译法，但不单凭它进入成人语境
      */
     class Entry(val key: String, val display: String, val concept: Concept, val adultOnly: Boolean, val termOnly: Boolean = false) {
-        /** 中日泰韩里的纯 ASCII 说法要整词匹配（前后不是 a-z0-9）：正则只编一次（D-017 提速，以前每次匹配都现编） */
+        /** 中日泰韩里的纯 ASCII 说法要整词匹配（前后不是 a-z0-9），日语片假名短说法按片假名边界（见 [boundRegex]）：正则只编一次 */
         internal var ascii: Regex? = null
         /** 阿拉伯语：带前缀/代词后缀的整词匹配（见 [affixRegex]），正则只编一次 */
         internal var affix: Regex? = null
@@ -86,8 +92,9 @@ class TermGlossary private constructor(
     private val langIndex: Map<String, LangIndex> = index.mapValues { (lang, list) ->
         val wordLang = lang in WORD_LANGS
         val heads = HashMap<String, MutableList<Int>>()
+        val adultOnlyKeys = list.filter { it.adultOnly }.mapTo(HashSet()) { it.key }
         list.forEachIndexed { i, e ->
-            if (!wordLang && e.key.all { it.code < 128 }) e.ascii = Regex("(?<![a-z0-9])" + Regex.escape(e.key) + "(?![a-z0-9])")
+            if (!wordLang) e.ascii = boundRegex(e.key, lang, e.key in adultOnlyKeys)
             if (lang in AFFIX_LANGS) e.affix = affixRegex(e.key)
             // 英越马按第一个词；其余按前两个字（只有一个字的说法按那个字）——泰文、老挝文好多说法开头同一个字，只按一个字挑剩下太多
             val head = if (wordLang) e.key.substringBefore(' ') else {
@@ -134,7 +141,7 @@ class TermGlossary private constructor(
             if (ax != null) {
                 if (!ax.containsMatchIn(t)) continue
                 t = ax.replace(t, " ")
-            } else if (!wordLang && f.all { it.code < 128 }) {
+            } else if (e.ascii != null) {
                 val m = e.ascii!!.find(t) ?: continue
                 t = t.substring(0, m.range.first) + " ".repeat(f.length) + t.substring(m.range.last + 1)
             } else {
@@ -169,7 +176,7 @@ class TermGlossary private constructor(
             if (ax != null) {
                 if (!ax.containsMatchIn(t)) continue
                 t = ax.replace(t, " ")
-            } else if (!wordLang && f.all { it.code < 128 }) {
+            } else if (e.ascii != null) {
                 val m = e.ascii!!.find(t) ?: continue
                 t = t.substring(0, m.range.first) + " ".repeat(f.length) + t.substring(m.range.last + 1)
             } else {
@@ -186,6 +193,8 @@ class TermGlossary private constructor(
     fun lookup(
         text: String, from: Lang, to: Lang, adult: Boolean = false,
         limit: Int = if (adult) LIMIT_ADULT else LIMIT,
+        /** D-001K：前面几句有明确成人说法（[AdultContext.warm]），日常常用撞车词照给成人译法；与 adult_lexicon.py glossary(warm=) 一致 */
+        warm: Boolean = AdultContext.warm,
     ): List<Pair<String, String>> {
         val src = from.code
         val tgt = to.code
@@ -194,8 +203,15 @@ class TermGlossary private constructor(
         val found = ArrayList<Pair<String, String>>()
         val used = HashSet<String>()
         if (src !in index) return found
+        val gate = intimateGate[src].orEmpty()
+        var ev: Boolean? = null
         for (e in cands(t, src)) {
             if (e.adultOnly && !adult) continue
+            if (e.adultOnly && e.key in gate) {
+                // 亲密模式里的日常常用撞车词：本句没有别的成人/话题说法就不给（“一起去吃饭”不该提示成高潮）
+                if (ev == null) ev = warm || isAdult(text, from) || contextHits(text, from, 3) >= 2
+                if (ev != true) continue
+            }
             val c = e.concept
             if (c.id in used) continue
             val translation = c.target[tgt] ?: continue
@@ -210,8 +226,8 @@ class TermGlossary private constructor(
                 if (found.size >= limit) break
                 continue
             }
-            if (!wordLang && f.all { it.code < 128 }) {
-                // 中日泰韩里的拉丁字母说法要整词匹配，免得命中 Sintra 这种词的一部分
+            if (e.ascii != null) {
+                // 中日泰韩里的拉丁字母说法要整词匹配，免得命中 Sintra 这种词的一部分；日语片假名短说法同理（マイク≠イク）
                 val m = e.ascii!!.find(t) ?: continue
                 found += e.display to translation
                 used += c.id
@@ -279,6 +295,22 @@ class TermGlossary private constructor(
         private val AR_MARKS = Regex("[\u064b-\u065f\u0670\u0640]")
         private val AR_MAP = mapOf('\u0623' to '\u0627', '\u0625' to '\u0627', '\u0622' to '\u0627', '\u0671' to '\u0627',
             '\u0649' to '\u064a', '\u0629' to '\u0647', '\u06cc' to '\u064a', '\u06a9' to '\u0643')
+
+        private val KATA = Regex("[\u30a1-\u30fa\u30fc]+")
+        private const val KATA_BIG = "[\u30a2\u30a4\u30a6\u30a8\u30aa-\u30c2\u30c4-\u30e2\u30e4\u30e6\u30e8-\u30fa]"
+
+        /**
+         * 要按边界匹配的说法（中日泰韩里的纯 ASCII 说法；日语 ≤3 字、只在成人语境触发的片假名撞车词，如 イク、バック）的正则，其余 null。
+         * 明确/话题词（ゲイ、レイプ、フェチ）不限，セカンドレイプ、メガネフェチ 照认。与 adult_lexicon.py 的 _bound 逐字一致
+         */
+        internal fun boundRegex(f: String, lang: String, adultOnly: Boolean = true): Regex? {
+            if (f.all { it.code < 128 }) return Regex("(?<![a-z0-9])" + Regex.escape(f) + "(?![a-z0-9])")
+            if (lang == "ja" && adultOnly && f.length <= 3 && KATA.matches(f)) {
+                val e = Regex.escape(f)
+                return Regex("(?<![\u30a1-\u30fa\u30fc])$e(?!(?!$e)$KATA_BIG)")
+            }
+            return null
+        }
 
         /** 阿拉伯语说法（已规范化、词间一个空格）的匹配正则；与 adult_lexicon.py 的 _affix_rx 逐字一致 */
         internal fun affixRegex(f: String): Regex =
@@ -395,7 +427,7 @@ class TermGlossary private constructor(
                     dual[lang] = Triple(cats.filterValues { it.size == 2 }.keys.toHashSet(), arr("insult_before"), arr("body_before"))
                 }
             }
-            return TermGlossary(index, blockers, hot, formSet(root, "weak"), formSet(root, "pair_terms"), dual)
+            return TermGlossary(index, blockers, hot, formSet(root, "weak"), formSet(root, "pair_terms"), dual, formSet(root, "intimate_gate"))
         }
 
         /** 词表里按语言列出的说法表（term_only / ctx_only / weak / pair_terms），规范化成匹配用的写法；旧词表没有这些表时为空 */

@@ -322,7 +322,8 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
             val faint = v.grayFaint.coerceIn(0, v.grayTranslation.length)
             if (faint > 0) sb.setSpan(ForegroundColorSpan(tint(0x99)), sb.length - faint, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
-        if (sb.isEmpty()) sb.append(v.status)
+        if (sb.isEmpty() && v.notice.isEmpty()) sb.append(v.status)
+        appendNotice(sb, v)
         fit(trView, sb)
         // 原文：正在说的灰字；没有就显示最近定稿的原文
         val src = SpannableStringBuilder()
@@ -349,10 +350,20 @@ class CaptionOverlay(private val ctx: Context, private val onClose: () -> Unit) 
             if (sb.isNotEmpty()) sb.append('\n')
             appendGray(sb, v, tint(0x99))
         }
-        if (sb.isEmpty()) sb.append(v.status)
+        if (sb.isEmpty() && v.notice.isEmpty()) sb.append(v.status)
+        appendNotice(sb, v)
         fit(trView, sb)
         srcView.visibility = View.GONE
         root?.visibility = View.VISIBLE
+    }
+
+    /** 提示行（如禁录）：接在最下面，用醒目的黄色，不管选的是哪种文字颜色 */
+    private fun appendNotice(sb: SpannableStringBuilder, v: CaptionEngine.View) {
+        if (v.notice.isEmpty()) return
+        if (sb.isNotEmpty()) sb.append('\n')
+        val s = sb.length
+        sb.append(v.notice)
+        sb.setSpan(ForegroundColorSpan(0xFFFFD54F.toInt()), s, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
 
     private fun needsSpace(a: String, b: String): Boolean {

@@ -292,10 +292,11 @@ class OnDeviceTest {
             assertTrue("译文为空：$from->$to", out.isNotBlank())
             assertTrue("译文应逐字显示", partials > 0)
             // D-010L：英→中、中→泰（普通对话）由 VoxNexus 小模型翻（CI 放好了 mt-vnx 包，模拟器上是不用 AVX 的通用版本）；
-            // D-022 起中→英退回混元（成人微调版把故宫等名胜翻坏）
+            // D-022 起中→英退回混元（成人微调版把故宫等名胜翻坏）；D-006E（用户 12-23“英中互译快速档普通句子默认小模型”）
+            // 中→英普通句回到原版小模型（专名先按词表换），三个方向普通句都由 VoxNexus 翻
             log("MT $from->$to 用的模型：${mt.lastModel}（VoxNexus 可用=${VnxBridge.available}）")
             val vnx = mt.lastModel?.let { it.contains("vnx", true) || it.contains("voxnexus", true) } == true
-            if (VnxBridge.available) assertEquals("$from->$to 是否由 VoxNexus 翻：${mt.lastModel}", from != Lang.ZH || to != Lang.EN, vnx)
+            if (VnxBridge.available) assertTrue("$from->$to 应由 VoxNexus 翻：${mt.lastModel}", vnx)
             // 12-22：普通句用原版快模型（成人口语微调版普通句会冒性话），文件名里没有 adult
             if (VnxBridge.available && vnx) assertFalse("$from->$to 普通句应由原版快模型翻：${mt.lastModel}", mt.lastModel!!.contains("adult", true))
         }
@@ -324,7 +325,8 @@ class OnDeviceTest {
             }
         }
 
-        // 用户 12-22“快模型可以在选项里自己选”：打开“翻译优先速度”后中→英也交给 VoxNexus；关掉恢复混元
+        // 用户 12-22“快模型可以在选项里自己选”：打开“翻译优先速度”后中→英也交给 VoxNexus；
+        // D-006E 起中→英普通句默认就走小模型，关掉“优先速度”普通句照样是小模型（这个开关只管亲密句）
         run {
             val p0 = app.settings.preferFastMt
             try {
@@ -336,7 +338,7 @@ class OnDeviceTest {
                 if (VnxBridge.available) assertTrue("打开优先速度后中→英应由 VoxNexus 翻：${mt.lastModel}", isVnx(mt.lastModel))
                 app.settings.preferFastMt = false
                 mt.translate("请问最近的地铁站在哪里？", Lang.ZH, Lang.EN) { }
-                assertFalse("关掉优先速度后中→英应回混元：${mt.lastModel}", isVnx(mt.lastModel))
+                if (VnxBridge.available) assertTrue("关掉优先速度后中→英普通句仍由小模型翻（D-006E）：${mt.lastModel}", isVnx(mt.lastModel))
             } finally {
                 app.settings.preferFastMt = p0
             }
@@ -388,6 +390,43 @@ class OnDeviceTest {
         log("PIPELINE (${System.currentTimeMillis() - t} ms) heard='${m.source}' translated='${m.translation}' error=${m.error}")
         assertEquals(m.error, MsgStatus.DONE, m.status)
         assertTrue(m.translation.any { it in '一'..'鿿' })
+    }
+
+    /**
+     * 换语言（这里用对调）时，之前说完还排着队的话作废，不拿新语言去识别翻译（审查 A3）：
+     * 连送三段英语后马上对调两边语言，最多只有已经在处理的那一段留下，排队的两段不出气泡；换回来后照常能用。
+     */
+    @Test
+    fun f1_speechQueuedBeforeLanguageSwapIsDropped() = runBlocking {
+        val wav = File(src, "en.wav")
+        if (!wav.exists()) return@runBlocking
+        val c = app.controller
+        c.clear()
+        val audio = readWav16k(wav)
+        val my = c.settings.myLang
+        val partner = c.settings.partnerLang
+        try {
+            repeat(3) { c.submitAudio(Side.PARTNER, audio) }
+            c.settings.myLang = partner
+            c.settings.partnerLang = my
+            c.onLanguagesChanged()
+            withTimeout(180_000) {
+                var quiet = 0
+                while (quiet < 20) {
+                    val st = c.state.value
+                    quiet = if (!st.busy && st.messages.none { it.status == MsgStatus.RECOGNIZING || it.status == MsgStatus.TRANSLATING }) quiet + 1 else 0
+                    delay(100)
+                }
+            }
+            val n = c.state.value.messages.size
+            log("LANGSWAP 留下 $n 个气泡")
+            assertTrue("换语言前排队的话没有作废：留下 $n 个气泡", n <= 1)
+        } finally {
+            c.settings.myLang = my
+            c.settings.partnerLang = partner
+            c.onLanguagesChanged()
+            c.clear()
+        }
     }
 
     /**

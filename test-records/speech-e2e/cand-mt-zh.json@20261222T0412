@@ -1,0 +1,40 @@
+{
+ "gold": {
+  "comet": 84.58,
+  "n": 200
+ },
+ "cohere2-nano": {
+  "clean": {
+   "comet": 78.41,
+   "chrf": 50.9,
+   "n": 200
+  },
+  "phone": {
+   "comet": 70.26,
+   "chrf": 46.8,
+   "n": 200
+  },
+  "noisy": {
+   "comet": 63.55,
+   "chrf": 38.3,
+   "n": 200
+  }
+ },
+ "cohere2": {
+  "clean": {
+   "comet": 81.22,
+   "chrf": 53.8,
+   "n": 200
+  },
+  "phone": {
+   "comet": 76.86,
+   "chrf": 50.8,
+   "n": 200
+  },
+  "noisy": {
+   "comet": 68.13,
+   "chrf": 41.5,
+   "n": 200
+  }
+ }
+}

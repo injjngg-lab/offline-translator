@@ -27,8 +27,9 @@ import com.offlinetranslator.app.update.UpdateState
 
 /** App 内更新弹窗（R63）：有新版 → 现在更新 → 下载进度 → 系统安装页。一步一个按钮，不用懂技术 */
 @Composable
-fun UpdateDialog(models: ModelManager) {
-    if (!AppUpdater.dialogVisible) return
+fun UpdateDialog(models: ModelManager, busy: Boolean = false) {
+    // 审查 U2：正在听、按着说话、处理或朗读时先不弹（弹出来会盖住对话），停下来再显示
+    if (!AppUpdater.dialogVisible || busy) return
     val context = LocalContext.current
     val s = AppUpdater.state
     if (s is UpdateState.Idle || s is UpdateState.Checking) return
