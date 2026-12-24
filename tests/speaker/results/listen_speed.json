@@ -1,0 +1,10 @@
+{
+ "n": 120,
+ "avg_dur_s": 3.57,
+ "sensevoice_ms_mean": 123,
+ "sensevoice_ms_p90": 222,
+ "whisper_lid_ms_mean": 111,
+ "whisper_lid_ms_p90": 139,
+ "saved_ms_zh_en_ja_ko": 123,
+ "saved_ms_vi_th_when_checked": 234
+}

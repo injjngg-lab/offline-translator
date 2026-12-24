@@ -3,6 +3,7 @@ package com.offlinetranslator.app.core
 import com.offlinetranslator.app.i18n.tr
 import android.content.Context
 import com.offlinetranslator.app.asr.ChineseHomophoneFixer
+import com.offlinetranslator.app.asr.SpeakerTagger
 import com.offlinetranslator.app.asr.AudioSnr
 import com.offlinetranslator.app.asr.SpeechRecognizer
 import com.offlinetranslator.app.history.HistoryStore
@@ -82,6 +83,8 @@ data class Message(
     val paras: List<Para> = emptyList(),
     /** 草稿按小段对应的原文和译文（R74）；空 = 草稿只有 [tailSource]/[tailTranslation] 一整段 */
     val tailParas: List<Para> = emptyList(),
+    /** 旁听“区分说话人”（D-016S）：第几个人说的（从 0 起，界面显示“说话人 编号+1”）；null = 没分（没开、模型没下载、太短） */
+    val speaker: Int? = null,
 ) {
     /** 界面显示的一小段一小段：正文 + 还在说的草稿 */
     fun shownParas(): List<Para> = Paragraphs.group(rawParas(), fromLang, toLang)
@@ -197,6 +200,10 @@ class ConversationController(context: Context, val settings: Settings, val model
     /** 对话记录（仅存本机） */
     val historyStore: HistoryStore = HistoryStore.get(context.applicationContext)
 
+    /** 旁听“区分说话人”（D-016S）：声纹提取 + 在线分人 */
+    private val tagger = SpeakerTagger(models)
+    private val speakers = SpeakerTracker(settings.listenSpeakers)
+
     private var capture: AudioCapture? = null
     /** 开始听时回调（App 用来启动“对话进行中”前台服务，R48）；在调用 startListening 的线程上执行 */
     @Volatile var onListenStart: (() -> Unit)? = null
@@ -274,13 +281,15 @@ class ConversationController(context: Context, val settings: Settings, val model
         val overlap: Int = 0,
         /** 这段话录下来时的语言设置是第几版（见 langGen）：处理时已经换过语言就作废，不拿新语言去识别翻译旧话 */
         val langGen: Int = 0,
+        /** 旁听“区分说话人”：这段的声纹（排队时就在后台算，处理到它时多半已经算好） */
+        val voice: Deferred<FloatArray?>? = null,
     ) {
         /** 一口气说太久被硬切的（不是停顿切的，切口多在句中；D-008E 拼接再截）。收音记了切段原因（"force"）就按它认，没记时退回“停顿 0 秒” */
         val forcedCut: Boolean get() = !byStop && more.isEmpty() &&
             (cuts.lastOrNull()?.get("cut")?.let { it == "force" } ?: (pause == 0f))
         /** 去掉开头重叠那截的同一段（按字写的语言不做文字去重，直接不要重叠） */
         fun stripped() = Segment(id, side, samples.copyOfRange(overlap.coerceIn(0, samples.size), samples.size), more, duringTts, byStop, stopTailMs,
-            queuedAt, parts, pause, epoch, cuts, 0, langGen)
+            queuedAt, parts, pause, epoch, cuts, 0, langGen, voice)
     }
 
     /** 手动结束方式下的一轮录音：说话检测切出来的各段先攒着，结束时一起处理 */
@@ -537,7 +546,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                     _state.update { it.copy(speaking = false) }
                     capture?.paused = false
                     val side = lastSpokenSide
-                    if (settings.autoSwitch && !autoMode && gen == speakGeneration && side != null &&
+                    if (settings.autoSwitch && !autoMode && !listenMode && gen == speakGeneration && side != null &&
                         _state.value.activeSide == side
                     ) {
                         startListening(other(side))
@@ -559,21 +568,24 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /** 朗读关掉时没有“念晚了”的代价，多等一会儿再放行，接着说的话更容易并进同一个气泡（D-015） */
     private fun newTracker() =
-        SpeechHold.QuietTracker(quietMs = if (settings.speakEnabled) SpeechHold.RELEASE_QUIET_MS else SpeechHold.RELEASE_QUIET_SILENT_MS)
+        SpeechHold.QuietTracker(quietMs = if (speakAllowed()) SpeechHold.RELEASE_QUIET_MS else SpeechHold.RELEASE_QUIET_SILENT_MS)
 
     /**
      * 朗读时继续听（J1）：设置打开，而且不是“自动切换说话方”的按钮模式（那种模式念完就换另一方听，
      * 念的时候还按这一方的语言听会认错人）。
      */
-    private fun keepListeningWhileSpeaking(): Boolean = settings.listenWhileSpeaking && (autoMode || !settings.autoSwitch)
+    private fun keepListeningWhileSpeaking(): Boolean = settings.listenWhileSpeaking && (autoMode || listenMode || !settings.autoSwitch)
 
     /** 把一段译文送去朗读（边译边读时每个分句调用一次） */
+    /** 要不要自动念译文：朗读开着；旁听时还要打开“旁听时朗读”（默认不念） */
+    private fun speakAllowed(): Boolean = settings.speakEnabled && (!listenMode || settings.listenSpeak)
+
     /**
      * [force]：用户自己点的朗读（重播、常用句、朗读按钮）——对话页“朗读”开关关着也照样念；
      * 开关只管自动朗读（12-22 用户：常用句“没有朗读按钮，不会朗读”，因为朗读默认关后这里一律不念）。
      */
     private fun speak(text: String, lang: Lang, side: Side, gen: Int = speakGeneration, force: Boolean = false) {
-        if ((!settings.speakEnabled && !force) || text.isBlank() || gen != speakGeneration) return
+        if ((!speakAllowed() && !force) || text.isBlank() || gen != speakGeneration) return
         lastSpokenSide = side
         synchronized(spokenRecent) {
             val now = System.nanoTime()
@@ -612,7 +624,7 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 否则直接念。一句话一旦开始念，后面的分句都直接念；一旦被压，后面的分句都跟着压。
      */
     private fun speakOrHold(msgId: Long, text: String, from: Lang, to: Lang, side: Side, gen: Int) {
-        if (!settings.speakEnabled || text.isBlank() || gen != speakGeneration) return
+        if (!speakAllowed() || text.isBlank() || gen != speakGeneration) return
         synchronized(holdLock) {
             val h = hold
             if (h != null && h.msgId == msgId) {
@@ -678,7 +690,7 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 由调用方把整轮重识别、重译；不能合并就把上一句的朗读放行，返回 null。没有压着的话也返回 null。
      * [unclear] 为 true（这一段没听清）时一律不合并。
      */
-    private fun takeMergeable(side: Side, from: Lang, unclear: Boolean = false): Merge? =
+    private fun takeMergeable(side: Side, from: Lang, unclear: Boolean = false, speaker: Int? = null): Merge? =
         synchronized(holdLock) {
             val h = hold
             if (h == null) {
@@ -687,8 +699,10 @@ class ConversationController(context: Context, val settings: Settings, val model
                 hold = null
                 val prev = _state.value.messages.firstOrNull { it.id == h.msgId }
                 val turn = turns[h.msgId]
+                // 旁听区分说话人：换了一个人说就不并进上一个人的气泡（有一边没分出人时照旧）
+                val sameVoice = speaker == null || prev?.speaker == null || prev.speaker == speaker
                 if (prev != null && prev.status == MsgStatus.DONE && turn != null && turn.from == from && !turn.full &&
-                    SpeechHold.canMerge(h.side == side && h.from == from, unclear, h.gen == speakGeneration)
+                    SpeechHold.canMerge(h.side == side && h.from == from && sameVoice, unclear, h.gen == speakGeneration)
                 ) {
                     Merge(h.msgId, turn, ArrayList(h.committed), ArrayList(h.chunks), h.pending)
                 } else {
@@ -733,13 +747,41 @@ class ConversationController(context: Context, val settings: Settings, val model
         settings.autoDetect = on
     }
 
+    /** 旁听模式（D-016S）：只按对方语言听、整屏字幕、默认不朗读 */
+    val listenMode: Boolean get() = settings.listenMode
+
+    fun setListenMode(on: Boolean) {
+        stopListening()
+        interruptSpeaking()
+        settings.listenMode = on
+        speakers.reset()
+    }
+
+    /** 旁听时区分说话人：开着、但声纹模型还没下载 */
+    fun speakerModelMissing(): Boolean = listenMode && settings.listenDiarize && !tagger.installed
+
+    private fun diarizing(side: Side?): Boolean = listenMode && settings.listenDiarize && side == Side.PARTNER && tagger.installed
+
+    /** 用户长按把这句改成别的说话人（编号从 0 起）；后面的话按改过的声音来分 */
+    fun setSpeaker(id: Long, label: Int) {
+        speakers.relabel(id, label)
+        updateMessage(id) { it.copy(speaker = label) }
+    }
+
+    /** 区分说话人的人数上限改了 */
+    fun onListenSpeakersChanged() {
+        speakers.maxSpeakers = settings.listenSpeakers
+    }
+
     /**
      * 点击某一方的按钮：没在听这一方就开始听，正在听就停止。
-     * 自动模式下两个按钮作用相同：开始/停止自动识别。
+     * 自动模式下两个按钮作用相同：开始/停止自动识别。旁听模式下只听对方。
      */
     fun toggle(side: Side) {
         val s = _state.value
-        if (autoMode) {
+        if (listenMode) {
+            if (s.activeSide == Side.PARTNER && !s.speaking) stopListening() else startListening(Side.PARTNER)
+        } else if (autoMode) {
             if (s.autoListening && !s.speaking) stopListening() else startListening(null)
         } else {
             if (s.activeSide == side && !s.speaking) stopListening() else startListening(side)
@@ -1091,7 +1133,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             }
             previewTranslation(e, r, done = true)
             // 停顿时连朗读的第一段也先合成好（D-007）：正式念的第一段和它一样就直接播，见 Speaker.prefetch
-            if (settings.speakEnabled && specMt === m) firstSpokenChunk(r, to)?.let { speaker.prefetch(it, to, settings.ttsSpeed) }
+            if (speakAllowed() && specMt === m) firstSpokenChunk(r, to)?.let { speaker.prefetch(it, to, settings.ttsSpeed) }
             r
         }
         specMt?.let { dropEarlyMt(it) }
@@ -1527,7 +1569,9 @@ class ConversationController(context: Context, val settings: Settings, val model
         }
         queued.incrementAndGet()
         val tts = capture?.cancelEcho == true && speaker.echo.active()
-        if (segments.trySend(Segment(id, side, samples, more, duringTts = tts, byStop = byStop, stopTailMs = stopTailMs, pause = pause, epoch = epoch, cuts = cuts, overlap = overlap, langGen = gen)).isFailure) queued.decrementAndGet()
+        // 旁听区分说话人：声纹排队时就开始算（CAM++ 每句约 30 ms），处理到这句时多半已经好了，不拖慢出字
+        val voice = if (diarizing(side) && more.isEmpty()) scope.async(Dispatchers.Default) { tagger.embed(samples) } else null
+        if (segments.trySend(Segment(id, side, samples, more, duringTts = tts, byStop = byStop, stopTailMs = stopTailMs, pause = pause, epoch = epoch, cuts = cuts, overlap = overlap, langGen = gen, voice = voice)).isFailure) queued.decrementAndGet()
     }
 
     /**
@@ -1539,6 +1583,8 @@ class ConversationController(context: Context, val settings: Settings, val model
     private fun coalesce(a: Segment, b: Segment): Segment? {
         val side = a.side ?: return null
         if (b.side != side || a.more.isNotEmpty() || b.more.isNotEmpty() || a.byStop || a.langGen != b.langGen) return null
+        // 旁听区分说话人时不并：排着队的两段可能是两个人说的，并了就分不开
+        if (a.voice != null || b.voice != null) return null
         // 后一段开头带着切口重叠（D-033L）时两段本来就紧挨着：去掉重叠那截直接接上，不垫静音
         val out = (if (b.overlap > 0) {
             val n = a.samples.size + b.samples.size - b.overlap
@@ -1652,6 +1698,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         synchronized(specLock) { pendingTails.clear() }
         interruptSpeaking()
         names.clear()
+        speakers.reset()
         synchronized(holdLock) { turns.clear() }
         // 清空对话就是另起话题：不把前面的亲密语境带过来
         resetAdultContext()
@@ -1990,7 +2037,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             if (loaded) warmTranslator()
             // 离线朗读模型首次加载要一点时间，提前加载；失败时朗读自动退回系统朗读。
             // 朗读关着就不提前建（省内存、不和翻译抢 CPU），打开朗读后第一次念时再加载
-            if (settings.speakEnabled) langsInUse().forEach { speaker.preload(it) }
+            if (speakAllowed()) langsInUse().forEach { speaker.preload(it) }
         }
     }
 
@@ -2083,11 +2130,16 @@ class ConversationController(context: Context, val settings: Settings, val model
             // 识别。D-015：这一段要是接着上一句说的（上一句还压着、能并），连同上一句未定稿的几段录音一起识别（见 TurnWindow）
             var merge: Merge? = null
             var windowText: String? = null
+            var voiceEmb: FloatArray? = null
+            var voiceDecision: SpeakerTracker.Decision? = null
             val (side, heardRaw) = try {
                 val known = seg.side
                 if (known != null) {
                     val lang = langOf(known)
-                    merge = if (seg.more.isEmpty()) takeMergeable(known, lang) else { releaseHold(); null }
+                    // 旁听区分说话人：先看这段是谁说的，换了人就不并进上一个气泡
+                    voiceEmb = seg.voice?.let { runCatching { it.await() }.onFailure { e -> rethrowIfStopped(e) }.getOrNull() }
+                    voiceDecision = voiceEmb?.let { speakers.classify(it, seg.samples.size / AudioCapture.SAMPLE_RATE.toDouble()) }
+                    merge = if (seg.more.isEmpty()) takeMergeable(known, lang, speaker = voiceDecision?.label) else { releaseHold(); null }
                     val e = takeEarly(seg, null)
                     val m = merge
                     if (m != null) {
@@ -2216,6 +2268,13 @@ class ConversationController(context: Context, val settings: Settings, val model
                     "how" to turn.lastSeam, "droppedChars" to heard.length - deduped.length))
             }
             val id = merged?.id ?: seg.id
+            // 旁听区分说话人：听清了才把这段的声纹记到这个人身上（并句时记在上一个气泡上）
+            val emb = voiceEmb
+            val who = voiceDecision?.let { d ->
+                val label = _state.value.messages.firstOrNull { it.id == id }?.speaker.takeIf { merged != null } ?: d.label
+                if (emb != null) speakers.commit(id, label, emb, seg.samples.size / AudioCapture.SAMPLE_RATE.toDouble()) else label
+            }
+            if (who != null) updateMessage(id) { it.copy(speaker = who) }
             val shownSource = turn.source(text)     // 屏幕上的：整轮原文
             lastSource = side to shownSource
             val lead = turn.contextLine()           // 已定稿部分当上文
@@ -2678,5 +2737,6 @@ class ConversationController(context: Context, val settings: Settings, val model
         recognizer.release()
         offline.release()
         speaker.release()
+        tagger.release()
     }
 }
