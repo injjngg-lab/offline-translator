@@ -107,6 +107,9 @@ class SpeechRecognizer(
         return pack
     }
 
+    /** 这种语言现在听不听得了：当前档位的模型，或者没下时会用的兜底模型，有一个装好就行 */
+    fun canHear(lang: Lang): Boolean = models.isInstalled(effectivePackFor(lang))
+
     /**
      * 老挝语：这段录音安静（AudioSnr 估出 ≥ QUIET_SNR_DB）且已下载老挝文新模型时用它，否则 null（照常用泰语 Zipformer）。
      * 和 tests/speech_e2e/app_chain.quiet_pack 一致。

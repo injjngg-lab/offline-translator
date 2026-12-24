@@ -610,8 +610,8 @@ class ConversationController(context: Context, val settings: Settings, val model
     private fun keepListeningWhileSpeaking(): Boolean = settings.listenWhileSpeaking && (autoMode || listenMode || !settings.autoSwitch)
 
     /** 把一段译文送去朗读（边译边读时每个分句调用一次） */
-    /** 要不要自动念译文：朗读开着；旁听时还要打开“旁听时朗读”（默认不念） */
-    private fun speakAllowed(): Boolean = settings.speakEnabled && (!listenMode || settings.listenSpeak) && !earOn
+    /** 要不要自动念译文：对话看“朗读”开关，旁听只看旁听页自己的“朗读开/不朗读”（[ControlRules.speakAllowed]） */
+    private fun speakAllowed(): Boolean = ControlRules.speakAllowed(settings.speakEnabled, listenMode, settings.listenSpeak, earOn)
 
     /**
      * [force]：用户自己点的朗读（重播、常用句、朗读按钮）——对话页“朗读”开关关着也照样念；
@@ -775,7 +775,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         stopListening()
         interruptSpeaking()
         if (on && !canAutoDetect()) {
-            notice(tr("自动识别需要其中一种语言是中文、英语或日语")); return
+            notice(tr("自动识别需要其中一种语言是中文、英语、日语或韩语（泰语和老挝语之间分不出来）")); return
         }
         settings.autoDetect = on
     }
@@ -954,7 +954,24 @@ class ConversationController(context: Context, val settings: Settings, val model
         settings.speakEnabled = on
         if (!on) stopSpeaking()
         // 朗读关着时不提前加载朗读模型（见 warmUp）：一打开就在后台加载，第一句念时不用等
-        else scope.launch(Dispatchers.Default) { langsInUse().forEach { speaker.preload(it) } }
+        else preloadVoices()
+    }
+
+    /** 旁听页的“朗读开/不朗读” */
+    fun setListenSpeak(on: Boolean) {
+        settings.listenSpeak = on
+        if (on) preloadVoices() else stopSpeaking()
+    }
+
+    private fun preloadVoices() {
+        scope.launch(Dispatchers.Default) { langsInUse().forEach { speaker.preload(it) } }
+    }
+
+    /** 一键开始（小组件、快捷开关、通知栏“继续对话”）。返回是否进了连续对话 */
+    fun quickStart(): Boolean = when (ControlRules.quickStart(listenMode, canAutoDetect())) {
+        ControlRules.QuickStart.LISTEN_IN -> { startListening(Side.PARTNER); false }
+        ControlRules.QuickStart.CONTINUOUS -> setContinuous(true)
+        ControlRules.QuickStart.MY_SIDE -> { startListening(Side.ME); false }
     }
 
     /**
@@ -1003,7 +1020,8 @@ class ConversationController(context: Context, val settings: Settings, val model
             pushToTalk = ptt
             pttEnded = false
             // 手动结束方式：这一轮说话检测切出来的各段先攒着，等用户再点一下（收音彻底结束）才一起处理
-            val take = if (settings.manualStop && !ptt) ManualTake(side, session) else null
+            // 只管短按：旁听、连续对话是边听边出，不攒（[ControlRules.holdUntilTap]）
+            val take = if (ControlRules.holdUntilTap(settings.manualStop, ptt, listenMode, side == null)) ManualTake(side, session) else null
             _state.update {
                 it.copy(activeSide = side, autoListening = side == null, manualRecording = take != null, holding = ptt,
                     hearingSpeech = false)
@@ -1836,7 +1854,8 @@ class ConversationController(context: Context, val settings: Settings, val model
                     }
                 }
                 if (out.isBlank()) throw IOException(tr("没有得到译文，请再试一次"))
-                updateMessage(id) { it.copy(translation = out, status = MsgStatus.DONE) }
+                // 改原文后的重翻走离线：原来的“联网翻译”标记去掉
+                updateMessage(id) { it.copy(translation = out, status = MsgStatus.DONE, online = false) }
                 runCatching { historyStore.append(m.side, from, to, text, out) }
             } catch (e: Throwable) {
                 rethrowIfStopped(e)
@@ -2067,6 +2086,9 @@ class ConversationController(context: Context, val settings: Settings, val model
         return r.first to clean
     }
 
+    /** 这种语言现在有没有能用的识别模型（实时字幕选语言时用） */
+    fun canHear(lang: Lang): Boolean = recognizer.canHear(lang)
+
     /** F6 文件翻译：这种语言有没有下载高质量档的识别模型（没有时“准确优先”只能用现有模型） */
     fun hasAccurateAsr(lang: Lang): Boolean = recognizer.hasAccurateModel(lang)
 
@@ -2077,6 +2099,9 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     fun dismissNotice() = _state.update { it.copy(notice = null) }
 
+    /** 对话的两种语言换了（实时字幕开着时由 CaptureService 接上） */
+    @Volatile var onPairChanged: (() -> Unit)? = null
+
     /** 语言改变后释放用不到的模型，节省内存 */
     fun onLanguagesChanged() {
         // 先记“语言换过了”再停收音：收尾时交出的最后半句和还排着队的话都是按旧语言说的，处理到时作废（审查 A3）
@@ -2086,6 +2111,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         resetAdultContext()
         // 桌面小组件上写着语言对，跟着换（F4）
         com.offlinetranslator.app.widget.QuickWidget.refresh(appContext)
+        // 实时字幕开着：翻成哪种语言、自动判断的两种语言跟着换
+        onPairChanged?.invoke()
         val langs = listOf(settings.myLang, settings.partnerLang)
         scope.launch(Dispatchers.Default) {
             recognizer.retainOnly(langs)
@@ -2105,6 +2132,20 @@ class ConversationController(context: Context, val settings: Settings, val model
             // 换档后按新档位加载并预热（D-005H）
             warmedAt = 0L
             if (missingPacks().isEmpty()) warmTranslator()
+        }
+    }
+
+    /**
+     * 设置里改了“计算线程数”：线程数在加载模型时就定了，已经加载的都放掉，按新的线程数重新加载预热。
+     * 以前要重启 App 才生效，手机发热时调低没有用。
+     */
+    fun onThreadsChanged() {
+        scope.launch(Dispatchers.Default) {
+            mtLock.withLock { offline.reset() }
+            recognizer.release()
+            speaker.retainOnly(emptyList())
+            warmedAt = 0L
+            if (missingPacks().isEmpty()) warmUp()
         }
     }
 

@@ -63,8 +63,9 @@ class PhotoSession(private val context: Context, private val controller: Convers
     }
 
     val pages = mutableStateListOf<Page>()
-    var from by mutableStateOf(controller.settings.partnerLang.takeIf { it != Lang.ZH } ?: Lang.EN)
-    var to by mutableStateOf(Lang.ZH)
+    /** 默认把对方的语言翻成我的语言（以前固定译成中文，我的语言不是中文时方向是反的） */
+    var from by mutableStateOf(controller.settings.partnerLang)
+    var to by mutableStateOf(controller.settings.myLang)
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val ocrLock = Mutex()

@@ -495,8 +495,8 @@ private fun MicPage(granted: Boolean, denied: Boolean) {
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            PromiseRow(tr("录音不保存"))
-            PromiseRow(tr("不上传到任何服务器"))
+            PromiseRow(tr("录音只留在本机"))
+            PromiseRow(tr("不会自动上传"))
             PromiseRow(tr("识别全程在手机上完成"))
         }
         if (denied && !granted) {

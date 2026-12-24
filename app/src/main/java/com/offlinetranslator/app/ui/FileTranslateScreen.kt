@@ -108,6 +108,10 @@ fun FileTranslateScreen(
             val t0 = System.currentTimeMillis()
             try {
                 val vad = controller.vadModelPath() ?: throw java.io.IOException(tr("请先到“模型管理”下载说话检测模型"))
+                // 没有翻译模型、也没开联网：先说清楚，别等每句都“没翻译成功”
+                if (!controller.canTranslateOffline() && !controller.settings.onlineEnabled) {
+                    throw java.io.IOException(tr("还没下载离线翻译模型，请先打开 App 到“模型管理”下载"))
+                }
                 phase = tr("正在读取声音…")
                 // 整段声音只在这个块里留着：切完句各段自己有一份，后面识别翻译的十几分钟里不再占着几百 MB（长录音内存不够，审查 A8）
                 var audioSec = 0.0

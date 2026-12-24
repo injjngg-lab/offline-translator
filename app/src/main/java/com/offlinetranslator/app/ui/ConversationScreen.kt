@@ -273,10 +273,9 @@ fun ConversationScreen(
             com.offlinetranslator.app.launch.LaunchAction.LISTEN -> {
                 val listening = state.autoListening || state.activeSide != null
                 if (!listening) {
-                    // 一键开始（小组件、快捷开关）是“不用按”的场景：语言组合支持就直接进连续对话，否则点一下的方式听我这方
+                    // 一键开始（小组件、快捷开关）是“不用按”的场景：停在旁听就接着旁听，否则语言组合支持就进连续对话，再不行听我这方
                     if (missing.isNotEmpty()) onOpenModels()
-                    else if (controller.setContinuous(true)) autoOn = true
-                    else controller.startListening(Side.ME)
+                    else if (controller.quickStart()) autoOn = true
                 }
             }
             com.offlinetranslator.app.launch.LaunchAction.TYPE -> typeWith = ""
@@ -379,7 +378,7 @@ fun ConversationScreen(
             onAuto = { on ->
                 controller.setContinuous(on)
                 autoOn = controller.autoMode
-                if (autoOn == on) toast = if (on) tr("连续对话：不用按，自动听、自动翻译朗读，再点一下“连续对话”回到按住说话")
+                if (autoOn == on) toast = if (on) tr("连续对话：不用按，自动听、自动翻译，再点一下“连续对话”回到按住说话")
                 else tr("按住说话：按住自己语言的按钮说，松开就翻译")
             },
             onFlip = {
@@ -1043,8 +1042,7 @@ private fun ListenLayout(
                     highlighted = speak, compact = false,
                     description = if (speak) tr("旁听时朗读译文，点按关闭") else tr("旁听时不朗读译文，点按打开（适合戴耳机）"),
                     onClick = {
-                        speak = !speak; settings.listenSpeak = speak
-                        if (!speak) controller.stopSpeaking()
+                        speak = !speak; controller.setListenSpeak(speak)
                     },
                 )
                 ModeToggle(
