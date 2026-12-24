@@ -38,7 +38,8 @@ class DownloadCenter(private val context: Context, private val models: ModelMana
 
     fun start(pack: ModelPack) {
         synchronized(jobs) {
-            if (jobs[pack.id]?.isActive == true) return
+            // 旧任务还没收尾完（正在取消中 isActive 已是 false）也不再起新的：否则两个任务会往同一个文件里写，旧任务收尾还会把新任务的状态清掉
+            if (jobs[pack.id] != null) return
             errors.remove(pack.id)
             progress[pack.id] = paused.remove(pack.id) ?: 0f
             titles[pack.id] = pack.title

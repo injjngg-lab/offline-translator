@@ -1786,15 +1786,15 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 常用句（F3）：句子九种语言都已写好，不用翻译模型，直接进对话气泡、朗读、存记录。
      * [source] 是 [side] 一方语言的说法，[target] 是另一方语言的说法。
      */
-    fun addPhrase(side: Side, source: String, target: String) {
+    fun addPhrase(side: Side, source: String, target: String, speakNow: Boolean = true) {
         val from = langOf(side)
         val to = langOf(other(side))
         releaseHold()
         val id = ids.getAndIncrement()
         addMessage(Message(id, side, from, to, source = source, translation = target, status = MsgStatus.DONE))
         interruptSpeaking()
-        // 点常用句就是要念给对方听：朗读开关关着也念
-        speak(target, to, side, force = true)
+        // 点常用句就是要念给对方听：朗读开关关着也念；从选中文字小窗“放进对话”的不念（小窗一关就会被掐断，只念出半句）
+        if (speakNow) speak(target, to, side, force = true)
         scope.launch { runCatching { historyStore.append(side, from, to, source, target) } }
     }
 
@@ -2538,7 +2538,8 @@ class ConversationController(context: Context, val settings: Settings, val model
     /** 只把我们自己写的、给用户看的说明（IOException 的中文提示）透出，其他技术报错换成温和的话 */
     private fun friendly(e: Throwable, fallback: String): String {
         val msg = e.message
-        return if (e is IOException && !msg.isNullOrBlank() && msg.any { it.code > 0x2E80 }) msg else fallback
+        // 认“自家说明”交给界面语言那边判断：原来只看有没有中日韩字，英、越、泰、老挝界面下自家说明认不出，全变成笼统的话
+        return if (e is IOException && !msg.isNullOrBlank() && com.offlinetranslator.app.i18n.L10n.looksFriendly(msg)) msg else fallback
     }
 
     /**

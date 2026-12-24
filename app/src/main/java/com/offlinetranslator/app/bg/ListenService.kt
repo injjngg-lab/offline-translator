@@ -85,6 +85,8 @@ class ListenService : Service() {
             stopNicely()
             return START_NOT_STICKY
         }
+        // 每次开始收音都把唤醒锁的 4 小时重新算起：原来只在服务创建时拿一次，锁屏连续用超过 4 小时后处理器会休眠
+        runCatching { wakeLock?.acquire(4 * 60 * 60 * 1000L) }
         val ok = runCatching {
             ServiceCompat.startForeground(
                 this, NOTIFICATION_ID, build(BackgroundListen.noticeText(app.controller.state.value, app.settings.myLang, app.settings.partnerLang, false)),

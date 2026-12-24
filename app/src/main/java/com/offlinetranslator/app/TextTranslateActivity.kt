@@ -106,7 +106,7 @@ class TextTranslateActivity : ComponentActivity() {
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Throwable) {
-                        error = tr("翻译失败：") + (e.message ?: tr("请再试一次"))
+                        error = tr("翻译失败：") + (e.message?.takeIf { com.offlinetranslator.app.i18n.L10n.looksFriendly(it) } ?: tr("请再试一次"))
                     }
                     done = true
                 }
@@ -171,7 +171,7 @@ class TextTranslateActivity : ComponentActivity() {
                             }
                             if (pairSide != null) {
                                 TextButton(enabled = ready, onClick = {
-                                    controller.addPhrase(pairSide, text, out)
+                                    controller.addPhrase(pairSide, text, out, speakNow = false)
                                     startActivity(LaunchAction.intent(this@TextTranslateActivity, LaunchAction.OPEN))
                                     finish()
                                 }) { Text(tr("放进对话")) }
