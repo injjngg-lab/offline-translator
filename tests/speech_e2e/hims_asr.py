@@ -352,6 +352,17 @@ cand("pk-unified-en", ["en"], "nemo_tdt", "hf:csukuangfj2/sherpa-onnx-nemo-parak
 cand("cohere2-en", ["en"], "cohere", "hf:sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8", {"en": "en"},
      "Cohere Transcribe 2.0 int8（2B，高质量档参照）", dir="cohere2",
      inc=[r"^encoder\.onnx(\.data)?$", r"^decoder\.onnx(\.data)?$", r"tokens\.txt$"])
+# D-010E：App 现在的样子——Cohere 出满“每秒 6 个词元”就补长重解（CohereCap）。记重解次数和多花的时间，
+# 和上面不补长的 cohere2-en 比，就知道把上限放到每秒 12 个（只改 sherpa 解码循环上限）能省多少、准确率是否不变
+cand("cohere2-en-cap", ["en"], "cohere", "hf:sakurasui/cohere-transcribe-2.0-sherpa-onnx-int8", {"en": "en"},
+     "Cohere Transcribe 2.0 int8 + App 的补长重解", dir="cohere2", cap="app",
+     inc=[r"^encoder\.onnx(\.data)?$", r"^decoder\.onnx(\.data)?$", r"tokens\.txt$"])
+cand("cohere2nano-en", ["en"], "cohere", "hf:Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8", {"en": "en"},
+     "Cohere Transcribe 2.0 Nano int8（不补长）", dir="cohere2-nano",
+     inc=[r"^encoder\.onnx(\.data)?$", r"^decoder\.onnx(\.data)?$", r"tokens\.txt$"])
+cand("cohere2nano-en-cap", ["en"], "cohere", "hf:Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8", {"en": "en"},
+     "Cohere Transcribe 2.0 Nano int8 + App 的补长重解", dir="cohere2-nano", cap="app",
+     inc=[r"^encoder\.onnx(\.data)?$", r"^decoder\.onnx(\.data)?$", r"tokens\.txt$"])
 # D-002E 快项：Unified 加英语成人词热词（束宽 4；包里没 bpe.vocab，用 fake_bpe_vocab 造）。看普通句错误率退多少、成人词听对多少
 cand("pk-unified-beam-en", ["en"], "nemo_tdt", "hf:csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming", {"en": "en"},
      "Parakeet Unified 0.6B 束宽 4（热词对照）", dir="pk-unified-en", inc=ZIP_INC, beam=4)
@@ -550,6 +561,7 @@ class Rec:
     def __init__(self, c, d: Path, lang, threads=4):
         import sherpa_onnx as so
         self.c, self.lang, self.online = c, lang, False
+        self.redo, self.redo_s = 0, 0.0
         k, o = c["kind"], c["opts"]
         tok = _f(d, "*tokens.txt", required=False)
         self.stream_opts = {}
@@ -651,14 +663,30 @@ class Rec:
                 self.r.decode_stream(s)
             t = self.r.get_result(s)
             return t if isinstance(t, str) else getattr(t, "text", str(t))
+        s = self._once(wav)
+        if self.c["kind"] == "cohere" and self.c["opts"].get("cap"):
+            # D-010E：照 App 的 CohereCap（asr/CohereCap.kt）——出满“每秒 6 个词元”就补极轻底噪把上限翻倍重解，最多 4 倍长。
+            # 记重解次数（redo）和重解多花的时间（redo_s），量“补长重解”在英语里有多常见、多费时
+            f, n0 = 1, len(wav)
+            while len(s.result.tokens) >= int(n0 * f / 160 / 100 * 6) - 1 and f < 4:
+                t0 = time.time()
+                f *= 2
+                x = np.concatenate([wav, (np.random.default_rng(0).standard_normal(n0 * (f - 1)) * 1e-4).astype(np.float32)])
+                s = self._once(x)
+                self.redo += 1
+                self.redo_s += time.time() - t0
+        lp = list(getattr(s.result, "ys_log_probs", None) or [])
+        self.last_lp = (sum(lp), len(lp))   # D-009L：每个输出词元的对数概率（换模型挑一个时当置信度）
+        return s.result.text
+
+
+    def _once(self, wav):
         s = self.r.create_stream()
         for kk, v in self.stream_opts.items():
             s.set_option(kk, v)
         s.accept_waveform(SR, wav)
         self.r.decode_stream(s)
-        lp = list(getattr(s.result, "ys_log_probs", None) or [])
-        self.last_lp = (sum(lp), len(lp))   # D-009L：每个输出词元的对数概率（换模型挑一个时当置信度）
-        return s.result.text
+        return s
 
 
 def build_denoiser(models: Path, name, threads=2):
@@ -1118,12 +1146,16 @@ def cmd_bench(a):
             if c["opts"].get("gate"):   # D-008L：按音量切掉段首尾/整段的旁人说话
                 ss = ac.loudness_gate(ss)
             texts, dt, lps, lpn = [], 0.0, 0.0, 0
+            redo, redo_s = 0, 0.0
             for s0 in ss:
                 t2 = time.time()
                 for s in split_seg(s0, c, vad):
                     try:
                         rec.last_lp = (0.0, 0)
+                        r0, rs0 = rec.redo, rec.redo_s
                         txt = rec.decode(s)
+                        redo += rec.redo - r0
+                        redo_s += rec.redo_s - rs0
                         lps += rec.last_lp[0]
                         lpn += rec.last_lp[1]
                     except Exception as e:  # noqa
@@ -1142,7 +1174,7 @@ def cmd_bench(a):
             n += 1
             fo.write(json.dumps(dict(type="row", cand=k, lang=lang, id=it["id"], corpus=it["corpus"], style=it.get("style"),
                                      text=it["text"], zh=it.get("zh") or "", en=it.get("en") or "", hyp=hyp, nseg=len(ss), cond=cond, **nmeta, snr_est=snr_est, audio_s=round(seg_s, 3), asr_s=round(dt, 4),
-                                     lp=round(lps, 3), lpn=lpn,
+                                     lp=round(lps, 3), lpn=lpn, redo=redo, redo_s=round(redo_s, 4),
                                      dur=it.get("dur")), ensure_ascii=False) + "\n")
             if (i + 1) % 100 == 0:
                 fo.flush()

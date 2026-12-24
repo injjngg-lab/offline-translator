@@ -4,6 +4,9 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-24 09:26 | speech-e2e | [cand-mt-en.json](speech-e2e/cand-mt-en.json) | 记录 | 0 KB |
+| 2026-12-24 09:26 | speech-e2e | [cand-mt-en.md](speech-e2e/cand-mt-en.md) | 记录 | 6 KB |
+| 2026-12-24 09:26 | speech-e2e | [cand-mt-rows-en.jsonl.gz](speech-e2e/cand-mt-rows-en.jsonl.gz) | 记录 | 812 KB |
 | 2026-12-24 06:23 | media-cap-D-013V（本机） | [nonverbal-D-013V-report.md](media-cap-D-013V/nonverbal-D-013V-report.md) | 报告 | 4 KB |
 | 2026-12-24 06:23 | media-cap-D-013V（本机） | [nonverbal-D-013V-rows.jsonl.gz](media-cap-D-013V/nonverbal-D-013V-rows.jsonl.gz) | 记录 | 140 KB |
 | 2026-12-24 06:23 | media-cap-D-013V（本机） | [nonverbal-before-D-013V-rows.jsonl.gz](media-cap-D-013V/nonverbal-before-D-013V-rows.jsonl.gz) | 记录 | 142 KB |
@@ -146,9 +149,9 @@
 | 2026-12-22 05:40 | speech-e2e | [hims-asr-r50972650524-summary.json](speech-e2e/hims-asr-r50972650524-summary.json) | 汇总 | 154 KB |
 | 2026-12-22 05:40 | speech-e2e | [hims-asr-report.md@20261222T0540](speech-e2e/hims-asr-report.md@20261222T0540)（旧版本） | 报告 | 135 KB |
 | 2026-12-22 05:40 | speech-e2e | [hims-asr-summary.json@20261222T0540](speech-e2e/hims-asr-summary.json@20261222T0540)（旧版本） | 汇总 | 154 KB |
-| 2026-12-22 05:34 | speech-e2e | [cand-mt-en.json](speech-e2e/cand-mt-en.json) | 记录 | 0 KB |
-| 2026-12-22 05:34 | speech-e2e | [cand-mt-en.md](speech-e2e/cand-mt-en.md) | 记录 | 3 KB |
-| 2026-12-22 05:34 | speech-e2e | [cand-mt-rows-en.jsonl.gz](speech-e2e/cand-mt-rows-en.jsonl.gz) | 记录 | 198 KB |
+| 2026-12-22 05:34 | speech-e2e | [cand-mt-en.json@20261222T0534](speech-e2e/cand-mt-en.json@20261222T0534)（旧版本） | 记录 | 0 KB |
+| 2026-12-22 05:34 | speech-e2e | [cand-mt-en.md@20261222T0534](speech-e2e/cand-mt-en.md@20261222T0534)（旧版本） | 记录 | 3 KB |
+| 2026-12-22 05:34 | speech-e2e | [cand-mt-rows-en.jsonl.gz@20261222T0534](speech-e2e/cand-mt-rows-en.jsonl.gz@20261222T0534)（旧版本） | 记录 | 198 KB |
 | 2026-12-22 04:40 | speech-e2e | [cand-mt-ja.json](speech-e2e/cand-mt-ja.json) | 记录 | 0 KB |
 | 2026-12-22 04:40 | speech-e2e | [cand-mt-ja.md](speech-e2e/cand-mt-ja.md) | 记录 | 6 KB |
 | 2026-12-22 04:40 | speech-e2e | [cand-mt-rows-ja.jsonl.gz](speech-e2e/cand-mt-rows-ja.jsonl.gz) | 记录 | 383 KB |
