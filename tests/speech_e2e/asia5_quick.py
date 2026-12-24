@@ -32,6 +32,12 @@ PLAN = {
     "lo": {"yodas3_lo": 90, "lao_stt": 90, "shunya_lo": 30, "fleurs": 40},
 }
 ACC_MAX, ACC_PER_SPK = 140, 12
+# --full：过了快测的语言再测一遍的大集。同样按语料抽，去掉快测里已有的句子（两次互不重叠，相当于换一批考题）；
+# yodas3_lo 九成句子文字和录音对不上，不进大集
+FULL = {
+    "ko": {"magichub_ko": 250, "ksponspeech_clean": 150, "ksponspeech_other": 150, "commonvoice": 60, "zeroth": 80, "fleurs": 60},
+    "lo": {"lao_stt": 110, "shunya_lo": 200, "fleurs": 250},
+}
 # 韩语方言词尾/词汇：出现就不要（只要口音，不要方言）
 KO_DIALECT = re.compile(r"응께|항께|당께|랑께|잉[\s.,?]|잉$|겄|부러|혔|허고|허는|아따|시방|거시기|긍께|카노|카이|카데|캤|데이[\s.,?]|데이$|"
                         r"마[\s]*이다|아이가|맞나|머라|가꼬|갖꼬|~|쫌|자녀|거 같애")
@@ -69,6 +75,16 @@ def load16k(src):
     return x
 
 
+def write(root, out, lang):
+    with open(root / "manifest.jsonl", "w", encoding="utf-8") as fo:
+        fo.writelines(json.dumps(x, ensure_ascii=False) + "\n" for x in out)
+    acc = [x for x in out if x["corpus"].startswith("acc_")]
+    n = {}
+    for x in out:
+        n[x["corpus"]] = n.get(x["corpus"], 0) + 1
+    print(f"{lang}：{len(out)} 句 {sum(x['dur'] for x in out) / 60:.0f} 分钟，其中口音 {len(acc)} 句；{n}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", required=True)
@@ -76,6 +92,7 @@ def main():
     ap.add_argument("--kr", nargs="*", default=[])
     ap.add_argument("--out", required=True)
     ap.add_argument("--langs", default="vi,th,ja,ko,lo")
+    ap.add_argument("--full", action="store_true", help="大集：不含快测句子，也不含口音录音（口音已在快测里全用上）")
     a = ap.parse_args()
     import soundfile as sf
     src = Path(a.src)
@@ -102,8 +119,17 @@ def main():
                             accent=kw.get("accent") or r.get("accent") or "", speaker=kw.get("speaker") or r.get("speaker") or ""))
 
         for c, n in PLAN[lang].items():
-            for r in pick(pool.get(c, []), n, 1224):
+            quick = pick(pool.get(c, []), n, 1224)
+            for r in quick if not a.full else []:
                 add(r, r["_wav"])
+            used = {r["id"] for r in quick}
+            pool[c] = [r for r in pool.get(c, []) if r["id"] not in used]
+        if a.full:
+            for c, n in FULL[lang].items():
+                for r in pick(pool.get(c, []), n, 1225):
+                    add(r, r["_wav"])
+            write(root, out, lang)
+            continue
         if lang == "vi":
             for r in pick(pool["vimd"], 60, 1224):
                 add(r, r["_wav"], "acc_vimd")
@@ -126,13 +152,7 @@ def main():
             for r in cap_speakers(rows, lambda r: r["id"], 1224, 90):
                 add(dict(id=r["id"], text=r["text"]), io.BytesIO(r["audio_bytes"]), "acc_kr", id="ko-acc_kr-" + re.sub(r"\W", "_", r["id"]),
                     style="conversational", accent="경상도" if "gyeongsang" in r["id"] else "전라도")
-        with open(root / "manifest.jsonl", "w", encoding="utf-8") as fo:
-            fo.writelines(json.dumps(x, ensure_ascii=False) + "\n" for x in out)
-        acc = [x for x in out if x["corpus"].startswith("acc_")]
-        n = {}
-        for x in out:
-            n[x["corpus"]] = n.get(x["corpus"], 0) + 1
-        print(f"{lang}：{len(out)} 句 {sum(x['dur'] for x in out) / 60:.0f} 分钟，其中口音 {len(acc)} 句；{n}")
+        write(root, out, lang)
 
 
 if __name__ == "__main__":

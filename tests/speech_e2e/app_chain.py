@@ -48,6 +48,8 @@ def model_url(name):
     HF 候选返回 hf:<仓库/子目录>（工作流用 hims_asr.fetch_hf 带 HF_TOKEN 下载）"""
     if name in HF_CANDS:
         return "hf:" + HF_CANDS[name]
+    if name in (M_TINY_KO, M_TINY_LO):
+        return f"{E2E_RELEASE.rsplit('/', 1)[0]}/model-mirror/{name}.tar.bz2"
     if name.startswith("sv-"):   # D-012L W5：Kaggle 微调的 SenseVoice（kaggle-train-zh.yml 传到 release kaggle-ft，文件名 <产物名>-<包名>）
         return f"{E2E_RELEASE.rsplit('/', 1)[0]}/kaggle-ft/{os.environ.get('E2E_FT_TAG', 'svzh-ft1')}-{name}.tar.bz2"
     if name in (M_CHAOPHRAYA_TH, M_INDIC_HI) or name in OMNI_CANDS or name in REL_NEMO_CANDS:
@@ -67,12 +69,19 @@ M_COHERE2_EN = "cohere2-en"
 M_COHERE2NANO_EN = "cohere2nano-en"   # D-004E：2B 加载崩过时的兜底（App: ModelCatalog.ASR_EN_COHERE_NANO）
 # D-004E：App 识别库改配 onnxruntime 1.32 后 2B 在 arm64 不崩，两档英语抗噪 / 高质量档回到 2B（App: ModelCatalog.ASR_EN_COHERE，EN_USE_COHERE=true）
 M_HAAS15_JA = "haas15-ja"   # D-013L 日语换 HAAS v1.5（App: ModelCatalog.ASR_JA_HAAS15，model-mirror 转存）
+# D-001Y：韩语、老挝语换 TinyASR（App: ModelCatalog.ASR_KO_TINY / ASR_LO_TINY，release model-mirror 的 <名字>.tar.bz2；
+# 要环境变量 TINYASR_LIB 指向 libtinyasr.so，见 hims_asr_tiny.py）。换回原来的模型做对照：E2E_ASR_TINY=0
+M_TINY_KO, M_TINY_LO = "asr-tiny-ko", "asr-tiny-thlo"
+TINY_ON = os.environ.get("E2E_ASR_TINY", "1") != "0"
 ASR_PACKS = {
     "standard": {"zh": M_SENSEVOICE, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2nano-ko", "vi": M_ZIP_VI,
                  "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_300M, "lo": "fastconf-lao"},
     "high": {"zh": M_QWEN3_ASR, "en": M_COHERE2_EN, "ja": M_HAAS15_JA, "ko": "cohere2-ko", "vi": "cohere2-vi",
              "th": M_CHAOPHRAYA_TH, "hi": M_INDIC_HI, "ms": M_OMNI_1B, "lo": "fastconf-lao"},
 }
+if TINY_ON:   # 韩语高质量档主模型仍写大号 Cohere（吵时用），安静时 TinyASR 在下面 QUIET_TIER
+    ASR_PACKS["standard"].update(ko=M_TINY_KO, lo=M_TINY_LO)
+    ASR_PACKS["high"].update(lo=M_TINY_LO)
 # 实验用：E2E_ASR_OVERRIDE="lo:omni300-laoft,…" 临时把某语言两档识别换成 speech-e2e release 里的候选包
 # （只给整链路测试比较候选用，App 不读；候选包是 hims_asr.py pack 打的 Omnilingual CTC 格式）。
 OMNI_CANDS = {"omni300-laoft", "omni300-laoft-qc", "chanpaai-sherpa"}
@@ -122,7 +131,7 @@ for _kv in filter(None, os.environ.get("E2E_ASR_OVERRIDE", "").split(",")):
 # 实测（run 49774363862，FLEURS 老挝 100 句 × 三条件，识别后翻中文 COMET）：71.3/62.5/54.6 → 75.6/62.4/54.1（门槛 30 dB）。
 # App 同款：ModelCatalog.ASR_LO_QUIET + SpeechRecognizer.recognize（AudioSnr.estimate）。E2E_LO_QUIET=0 关掉（对照用）。
 M_OMNI_LO = "omni300-laoft"
-QUIET_PACKS = {"lo": M_OMNI_LO} if os.environ.get("E2E_LO_QUIET", "1") != "0" else {}
+QUIET_PACKS = {"lo": M_OMNI_LO} if os.environ.get("E2E_LO_QUIET", "1") != "0" and not TINY_ON else {}
 QUIET_SNR_DB = 22.0   # D-012L 30→22（贴近小声 22–30 dB 以前走错模型；App: ModelCatalog.QUIET_SNR_DB）
 # D-010L：安静时换模型按档位、按语言给门槛。QUIET_TIER[(语言, 档位)] = (安静时用的包, 门槛 dB)；
 # 老挝语两档都按上面的 QUIET_PACKS（30 dB）；实验用 E2E_QUIET="en:standard=voxnexus-en@25"（只换这一档，录音安静时才用）。
@@ -140,9 +149,10 @@ QUIET_TIER[("zh", "high")] = (M_SENSEVOICE, ZH_HIGH_QUIET_SNR_DB)
 # 用户 12-23“吵的判定条件高一点”：30 → 25（数字见 ModelCatalog.KO_FAST_MIN_SNR_DB 注释）
 KO_FAST_MIN_SNR_DB = 25.0
 VI_FAST_MIN_SNR_DB = 25.0
-QUIET_TIER[("ko", "standard")] = (M_SENSEVOICE, KO_FAST_MIN_SNR_DB)
+if not TINY_ON:   # D-001Y：韩语标准档一直用 TinyASR，不用按噪声换
+    QUIET_TIER[("ko", "standard")] = (M_SENSEVOICE, KO_FAST_MIN_SNR_DB)
 # D-016L（用户 12-23“吵的时候才用大号”）：韩语高质量档安静时 Nano，吵时大号 Cohere（App: ModelCatalog.noisyAsrPackFor）
-QUIET_TIER[("ko", "high")] = ("cohere2nano-ko", KO_FAST_MIN_SNR_DB)
+QUIET_TIER[("ko", "high")] = (M_TINY_KO if TINY_ON else "cohere2nano-ko", KO_FAST_MIN_SNR_DB)
 # D-016L：越南语高质量档安静时 Zipformer、吵时大号 Cohere（d016l-vi-2b 扫门槛定 30 dB）
 QUIET_TIER[("vi", "high")] = (M_ZIP_VI, VI_FAST_MIN_SNR_DB)
 # 12-22：Cohere 2B 包在 arm64（手机）一加载就崩（英语线复现，ORT 1.28.2 MatMulNBits），Nano 不崩 → 韩语两档只用 Nano，越南语不换
@@ -256,6 +266,9 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None):
     """按 App 的方式加载（SpeechRecognizer.recognizerFor）：越南语带成人词热词（modified_beam_search）"""
     import sherpa_onnx as so
     name = d.name
+    if name in (M_TINY_KO, M_TINY_LO):   # AsrKind.TINY
+        from hims_asr_tiny import Tiny
+        return Tiny(d, lang, threads)
     tok = _f(d, "tokens.txt", required=False)
     if name == M_PARAFORMER_ZH:
         return so.OfflineRecognizer.from_paraformer(paraformer=_f(d, "model*.onnx"), tokens=tok, num_threads=threads)
@@ -319,6 +332,8 @@ def build_lid(d: Path, threads=4):
 
 
 def decode(rec, wav):
+    if not hasattr(rec, "create_stream"):   # TinyASR（hims_asr_tiny.Tiny），不是 sherpa
+        return rec.decode(wav), ""
     s = rec.create_stream()
     s.accept_waveform(SR, wav)
     rec.decode_stream(s)

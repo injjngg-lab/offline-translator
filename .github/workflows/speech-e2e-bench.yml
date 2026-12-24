@@ -17,7 +17,7 @@ on:
       mt_groups: { description: '翻译按声学条件分成几个作业并行（合成台词多、条件多时用）：空格分组、组内逗号，如 clean phone noisy close,muffled,room；空 = 一个作业翻全部', default: '' }
       mt_rates: { description: '翻译只翻合成台词的这几档语速（如 n；空 = 全部）。识别照样各档都跑', default: '' }
   push:
-    branches: [ claude/project-thread-1ma9h8, claude/project-thread-t4vosp, claude/project-thread-cqnfm0 ]
+    branches: [ claude/project-thread-1ma9h8, claude/project-thread-t4vosp, claude/project-thread-cqnfm0, claude/project-thread-1t385t ]
     paths: [ 'tests/speech_e2e/run-bench.txt' ]
 permissions: { contents: write, actions: read }
 env:
@@ -129,6 +129,10 @@ jobs:
               *) curl -fsSL "$u" | tar xj ;;
             esac
           done
+          if ls -d asr-tiny-* > /dev/null 2>&1; then   # D-001Y：TinyASR 不走 sherpa，要它自己的库
+            curl -fsSL "https://github.com/${{ github.repository }}/releases/download/model-mirror/tinyasr-39021c5-linux-x64.tar.bz2" | tar xj
+            echo "TINYASR_LIB=$PWD/tinyasr-linux-x64/libtinyasr.so" >> "$GITHUB_ENV"
+          fi
           find . -name test_wavs -type d -exec rm -rf {} + ; du -sh *
       - name: 识别
         timeout-minutes: 300

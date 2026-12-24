@@ -56,15 +56,28 @@ class SpeechRecognizer(
 
     private fun rawSnr(): Double? = inputSnrRaw().takeIf { !it.isNaN() }?.toDouble()
 
-    private val cache = HashMap<String, OfflineRecognizer>()
+    private val cache = HashMap<String, AsrEngine>()
 
     // D-004E：大 Cohere（2B）加载保险，见 [ModelCatalog.cohere2bBroken]
     private val loading2b = File(models.root, ".loading-${ModelCatalog.ASR_EN_COHERE.id}")
     private val broken2b = File(models.root, ".broken-${ModelCatalog.ASR_EN_COHERE.id}")
+    // D-001Y：TinyASR 同样的保险，见 [ModelCatalog.tinyBroken]
+    private val loadingTiny = File(models.root, ".loading-asr-tiny")
+    private val crashedTiny = File(models.root, ".crashed-asr-tiny")
+    private val brokenTiny = File(models.root, ".broken-asr-tiny")
     init {
         runCatching {
             if (loading2b.exists()) { loading2b.renameTo(broken2b); Log.w("SpeechRecognizer", "上次加载大 Cohere 时崩溃，改用 Nano") }
             if (broken2b.exists()) ModelCatalog.cohere2bBroken = true
+        }
+        runCatching {
+            if (loadingTiny.exists()) {
+                // 连着两次断在加载里才算用不了：只断一次可能是正好被系统关掉
+                val again = crashedTiny.exists()
+                loadingTiny.renameTo(if (again) brokenTiny else crashedTiny)
+                Log.w("SpeechRecognizer", "上次断在加载 TinyASR 里" + if (again) "，第二次了，韩语、老挝语退回原来的模型" else "")
+            }
+            if (brokenTiny.exists()) ModelCatalog.tinyBroken = true
         }
     }
     private var lid: SpokenLanguageIdentification? = null
@@ -83,7 +96,7 @@ class SpeechRecognizer(
         val cap = threads().coerceAtLeast(1)
         return when (kind) {
             AsrKind.SENSE_VOICE, AsrKind.NEMO_CTC, AsrKind.NEMO_TRANSDUCER, AsrKind.OMNILINGUAL_CTC, AsrKind.QWEN3_ASR,
-            AsrKind.COHERE_TRANSCRIBE -> cap
+            AsrKind.COHERE_TRANSCRIBE, AsrKind.TINY -> cap   // TinyASR：arm64 实测 1→4 线程韩语 0.069→0.030、老挝 0.068→0.029，结果逐位相同
             else -> minOf(2, cap)
         }
     }
@@ -96,7 +109,7 @@ class SpeechRecognizer(
      * （例如刚切换到高质量档、大模型还没下完）。
      */
     private fun effectivePackFor(lang: Lang): ModelPack {
-        val pack = packFor(lang)
+        val pack = packFor(lang).let { orBeforeTiny(it, lang, tier()) }
         // D-016L：大号 Cohere 还没下完时先用已下好的 Nano（韩语 / 英语高质量档），比退回 SenseVoice 准
         if (pack.id == ModelCatalog.ASR_EN_COHERE.id && !models.isInstalled(pack) &&
             (lang == Lang.KO || lang == Lang.EN) && models.isInstalled(ModelCatalog.ASR_KO_COHERE_NANO)
@@ -107,12 +120,18 @@ class SpeechRecognizer(
         return pack
     }
 
+    /** D-001Y：TinyASR 还没下载、原来的模型还在时接着用原来的（更新 App 后没来得及下新模型的人不受影响） */
+    private fun orBeforeTiny(pack: ModelPack, lang: Lang, tier: QualityTier): ModelPack {
+        if (ModelCatalog.asrKind(pack) != AsrKind.TINY || models.isInstalled(pack)) return pack
+        return ModelCatalog.beforeTiny(lang, tier)?.takeIf { models.isInstalled(it) } ?: pack
+    }
+
     /**
-     * 老挝语：这段录音安静（AudioSnr 估出 ≥ QUIET_SNR_DB）且已下载老挝文新模型时用它，否则 null（照常用泰语 Zipformer）。
+     * 只在老挝语还用原来的模型时（TinyASR 没下载或用不了）：这段录音安静（AudioSnr 估出 ≥ QUIET_SNR_DB）且已下载老挝文新模型时用它，否则 null（照常用泰语 Zipformer）。
      * 和 tests/speech_e2e/app_chain.quiet_pack 一致。
      */
     private fun quietPackFor(lang: Lang, samples: FloatArray): ModelPack? {
-        val q = ModelCatalog.quietAsrPackFor(lang) ?: return null
+        val q = ModelCatalog.quietAsrPackFor(lang, effectivePackFor(lang)) ?: return null
         if (!models.isInstalled(q)) return null
         val snr = AudioSnr.estimate(samples) ?: return null
         return if (snr >= ModelCatalog.QUIET_SNR_DB) q else null
@@ -153,7 +172,7 @@ class SpeechRecognizer(
                 val r = synchronized(draftLock) { decodeOnce(draftRecognizer(nano, lang, NOISY_DRAFT_THREADS), AudioGate.trim(samples)) }
                 return cleanup(r.text, lang)
             }
-            val pack = ModelCatalog.asrPackFor(lang, QualityTier.STANDARD)
+            val pack = orBeforeTiny(ModelCatalog.asrPackFor(lang, QualityTier.STANDARD), lang, QualityTier.STANDARD)
             if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE) {
                 lastDraftModel = pack.id
                 val r = synchronized(draftLock) { decodeOnce(draftRecognizer(pack, lang), AudioGate.trim(samples)) }
@@ -172,7 +191,7 @@ class SpeechRecognizer(
 
     private val draftLock = Any()
     private val NOISY_DRAFT_THREADS = 2
-    private val draftCache = HashMap<String, OfflineRecognizer>()
+    private val draftCache = HashMap<String, AsrEngine>()
     private val draftPacks = ArrayList<String>()
 
     /**
@@ -189,7 +208,7 @@ class SpeechRecognizer(
         return if (noisy) nano else null
     }
 
-    private fun draftRecognizer(pack: ModelPack, lang: Lang, threads: Int = 1): OfflineRecognizer {
+    private fun draftRecognizer(pack: ModelPack, lang: Lang, threads: Int = 1): AsrEngine {
         if (pack.id !in draftPacks) {
             if (draftPacks.size >= 2) {
                 warmedAt.keys.removeAll { it.startsWith("draft|") }
@@ -206,7 +225,7 @@ class SpeechRecognizer(
     private fun recognizeDraftShared(lang: Lang, samples: FloatArray): String {
         // 草稿一律用这种语言最快的那个模型，不按噪声换成抗噪的大模型（英语吵时的大模型识别一次要一两秒，
         // 草稿半秒一次等不起，还占着识别器耽误准确版；RW14）。停顿处的准确版照常按噪声选模型。
-        val pack = ModelCatalog.asrPackFor(lang, QualityTier.STANDARD)
+        val pack = orBeforeTiny(ModelCatalog.asrPackFor(lang, QualityTier.STANDARD), lang, QualityTier.STANDARD)
         if (!models.isInstalled(pack)) return if (tier() != QualityTier.HIGH) recognize(lang, samples) else ""
         lastDraftModel = pack.id + "（共用）"
         val r = decode(pack, AudioGate.trim(samples), lang)
@@ -256,7 +275,13 @@ class SpeechRecognizer(
 
     private fun recognizeGated(lang: Lang, orig: FloatArray, x: FloatArray): String {
         val pack = quietPackFor(lang, orig) ?: routed(lang, orig, effectivePackFor(lang))
-        val r = decode(pack, x, lang)
+        val r = try {
+            decode(pack, x, lang)
+        } catch (e: IOException) {
+            // TinyASR 加载不了时 recognizerFor 已记下 tinyBroken：这句马上改用原来的模型重来，不让这句话丢掉
+            if (ModelCatalog.asrKind(pack) != AsrKind.TINY || !ModelCatalog.tinyBroken) throw e
+            return recognizeGated(lang, orig, x)
+        }
         AsrStatus.set(lang.label, pack.title, if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && pack.id != packFor(lang).id) tr("{0} 还没下载", packFor(lang).title) else null)
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id && isNoSpeechTag(r.lang)) return ""
         return fixZh(cleanup(r.text, lang), lang, pack)
@@ -315,7 +340,7 @@ class SpeechRecognizer(
         // 有越南语/泰语时 SenseVoice 的判断不可靠，仍交给对应模型识别
         if (isNoSpeechTag(r.lang) && isSenseVoice(a) && isSenseVoice(b)) return picked to ""
         if (!isSenseVoice(picked)) return picked to recognizeGated(picked, samples, x)
-        val pack = packFor(picked).let { if (models.isInstalled(it)) routed(picked, samples, it) else it }
+        val pack = orBeforeTiny(packFor(picked), picked, tier()).let { if (models.isInstalled(it)) routed(picked, samples, it) else it }
         if (pack.id == ModelCatalog.ASR_SENSEVOICE.id || !models.isInstalled(pack)) {
             AsrStatus.set(
                 picked.label, ModelCatalog.ASR_SENSEVOICE.title,
@@ -348,19 +373,10 @@ class SpeechRecognizer(
     }
 
     /** 只在亲密模式开时才用的识别热词（目前只有越南语成人词，D-001O），按识别器存 */
-    private val intimateHotwords = java.util.Collections.synchronizedMap(java.util.WeakHashMap<OfflineRecognizer, String>())
+    private val intimateHotwords = java.util.Collections.synchronizedMap(java.util.WeakHashMap<AsrEngine, String>())
 
-    private fun decodeOnce(rec: OfflineRecognizer, samples: FloatArray): OfflineRecognizerResult {
-        val hot = if (AdultContext.forced) intimateHotwords[rec] else null
-        val stream = if (hot != null) rec.createStream(hot) else rec.createStream()
-        try {
-            stream.acceptWaveform(samples, AudioCapture.SAMPLE_RATE)
-            rec.decode(stream)
-            return rec.getResult(stream)
-        } finally {
-            stream.release()
-        }
-    }
+    private fun decodeOnce(rec: AsrEngine, samples: FloatArray): OfflineRecognizerResult =
+        rec.decode(samples, if (AdultContext.forced) intimateHotwords[rec] else null)
 
     /** 只保留当前两种语言（当前档位）需要的模型，其余释放掉省内存 */
     @Synchronized
@@ -407,7 +423,7 @@ class SpeechRecognizer(
         }
         // 草稿那份识别器也先加载预热，第一句边说边出不用等加载
         if (separateDraft) runCatching {
-            val pack = ModelCatalog.asrPackFor(lang, QualityTier.STANDARD)
+            val pack = orBeforeTiny(ModelCatalog.asrPackFor(lang, QualityTier.STANDARD), lang, QualityTier.STANDARD)
             if (models.isInstalled(pack) && ModelCatalog.asrKind(pack) != AsrKind.COHERE_TRANSCRIBE && !warmRecently("draft|${pack.id}|${lang.code}")) {
                 synchronized(draftLock) { decodeOnce(draftRecognizer(pack, lang), FloatArray(AudioCapture.SAMPLE_RATE / 2)) }
                 markWarm("draft|${pack.id}|${lang.code}")
@@ -423,8 +439,8 @@ class SpeechRecognizer(
     /** 这种语言在当前档位可能被切到的备用识别模型（见 [quietPackFor]、[routed]），只列已下载的 */
     private fun alternatesFor(lang: Lang): List<ModelPack> {
         val out = mutableListOf<ModelPack>()
-        ModelCatalog.quietAsrPackFor(lang)?.let { out += it }
         val p = effectivePackFor(lang)
+        ModelCatalog.quietAsrPackFor(lang, p)?.let { out += it }
         if (lang == Lang.ZH && tier() == QualityTier.HIGH && p.id == ModelCatalog.ASR_KO_QWEN3.id) out += ModelCatalog.ASR_SENSEVOICE
         // D-004E：英语标准档吵时换 Cohere Nano（没下载就 Unified / SenseVoice），也提前加载
         if (lang == Lang.EN && tier() == QualityTier.STANDARD && p.id == ModelCatalog.ASR_EN_VNX.id) out += ModelCatalog.noisyEnPack(enNoisyFast(), models::isInstalled)
@@ -483,8 +499,8 @@ class SpeechRecognizer(
         else -> "ar"
     }
 
-    private fun recognizerFor(pack: ModelPack, lang: Lang? = null, into: HashMap<String, OfflineRecognizer> = cache,
-                              threadsOverride: Int? = null): OfflineRecognizer {
+    private fun recognizerFor(pack: ModelPack, lang: Lang? = null, into: HashMap<String, AsrEngine> = cache,
+                              threadsOverride: Int? = null): AsrEngine {
         val cohere = ModelCatalog.asrKind(pack) == AsrKind.COHERE_TRANSCRIBE
         val key = if (cohere) "${pack.id}@${cohereLang(lang)}" else pack.id
         into[key]?.let { return it }
@@ -496,10 +512,12 @@ class SpeechRecognizer(
         fun onnx(prefix: String) = models.findOnnx(pack, prefix)?.path
             ?: throw IOException(tr("模型文件不完整：{0}", pack.title))
         val kind = ModelCatalog.asrKind(pack)
+        if (kind == AsrKind.TINY) return loadTiny(pack, lang, threadsOverride ?: threadsFor(kind)).also { into[key] = it }
         // D-002E 提速：Parakeet Unified 0.6B 编码器大（0.6B），和 SenseVoice 一样一次算整句，按上限开线程
         // （sherpa 文档同结构的 v2 在 RK3588 上 2→4 线程实时率 0.14→0.09）；HAAS 等其他转写器照旧最多 2 个
         val nThreads = threadsOverride ?: if (pack.id == ModelCatalog.ASR_EN_UNIFIED.id) threads().coerceAtLeast(1) else threadsFor(kind)
         val modelConfig = when (kind) {
+            AsrKind.TINY -> throw IllegalStateException(pack.id)   // 上面已经返回，不走 sherpa
             AsrKind.SENSE_VOICE -> OfflineModelConfig(
                 // 语种设为 auto：一个实例同时服务中英日，模型自己判断语种，准确度几乎不受影响
                 senseVoice = OfflineSenseVoiceModelConfig(model = onnx("model"), language = "auto", useInverseTextNormalization = true),
@@ -580,12 +598,35 @@ class SpeechRecognizer(
         val is2b = pack.id == ModelCatalog.ASR_EN_COHERE.id
         if (is2b) runCatching { loading2b.writeText(System.currentTimeMillis().toString()) }
         val t0 = System.nanoTime()
-        val rec = OfflineRecognizer(assetManager = null, config = config)
+        val rec = SherpaEngine(OfflineRecognizer(assetManager = null, config = config))
         if (is2b) loading2b.delete()
         com.offlinetranslator.app.diag.DiagJournal.record("loaded", mapOf("what" to "识别模型 $key", "ms" to (System.nanoTime() - t0) / 1_000_000))
         into[key] = rec
         viHot?.let { intimateHotwords[rec] = it }
         return rec
+    }
+
+    /** 加载 TinyASR（D-001Y）。加载不了就记下 [ModelCatalog.tinyBroken]（这次打开 App 期间不再试），抛 IOException */
+    private fun loadTiny(pack: ModelPack, lang: Lang?, threads: Int): AsrEngine {
+        fun file(ok: (File) -> Boolean) = models.findFile(pack, ok)?.path ?: throw IOException(tr("模型文件不完整：{0}", pack.title))
+        val model = file { it.name.endsWith(".tzf") }
+        val vad = file { it.name == "silero_vad.onnx" }
+        com.offlinetranslator.app.diag.LastUsed.step("加载识别模型 ${pack.id}", sync = true)
+        runCatching { loadingTiny.writeText(System.currentTimeMillis().toString()) }
+        val t0 = System.nanoTime()
+        val e = try {
+            TinyEngine.load(model, vad, (lang ?: if (pack.id == ModelCatalog.ASR_LO_TINY.id) Lang.LO else Lang.KO).code, threads)
+        } finally {
+            loadingTiny.delete()
+        }
+        if (e == null) {
+            ModelCatalog.tinyBroken = true
+            Log.w("SpeechRecognizer", "TinyASR 加载失败，退回原来的模型")
+            throw IOException(tr("模型文件不完整：{0}", pack.title))
+        }
+        crashedTiny.delete()
+        com.offlinetranslator.app.diag.DiagJournal.record("loaded", mapOf("what" to "识别模型 ${pack.id}", "ms" to (System.nanoTime() - t0) / 1_000_000))
+        return e
     }
 
     companion object {

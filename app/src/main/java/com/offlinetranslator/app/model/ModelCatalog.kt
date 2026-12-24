@@ -281,7 +281,7 @@ object ModelCatalog {
     fun noisyAsrPackFor(lang: Lang, tier: QualityTier, primary: ModelPack): ModelPack? = when {
         lang == Lang.KO && tier == QualityTier.STANDARD && primary.id == ASR_SENSEVOICE.id -> ASR_KO_COHERE_NANO
         // D-016L：韩语高质量档平时 Nano，吵时大号 Cohere（大号在这台手机加载崩过就不换）
-        lang == Lang.KO && tier == QualityTier.HIGH && primary.id == ASR_KO_COHERE_NANO.id && en2b() -> ASR_KO_COHERE
+        lang == Lang.KO && tier == QualityTier.HIGH && (primary.id == ASR_KO_COHERE_NANO.id || primary.id == ASR_KO_TINY.id) && en2b() -> ASR_KO_COHERE
         // D-016L：越南语高质量档安静时 Zipformer（安静时它更准），吵时大号 Cohere（language="vi"）。整链路 d016l-vi-2b（门槛 30 dB 时的数；用户要求判定更严后取 25）：
         // 真人 干净/外放/嘈杂 10.1/21.2/34.7% → 9.1/13.3/26.6%；COMET 79.3/70.6/63.3 → 80.2/76.8/69.1。标准档不换（快速档不许慢三倍）
         lang == Lang.VI && tier == QualityTier.HIGH && primary.id == ASR_VI.id && en2b() -> ASR_KO_COHERE
@@ -334,6 +334,37 @@ object ModelCatalog {
         listOf(e2e("asr-fastconf-lao.tar.bz2")),
         noteZh = trKey("模型许可见作者页面（LuoYiSULIXAY/fastconformer-streaming-lao），仅记录"),
     )
+
+    /** 本仓库 release model-mirror 里转存的识别模型 */
+    private fun mirror(name: String) = RemoteFile(RELEASE_MIRROR_BASE + name, true, name)
+
+    /**
+     * D-001Y 韩语识别：TinyASR（github.com/dkaraush/tinyasr，不走 onnxruntime，见 asr/TinyBridge）。快速档一直用它；
+     * 高质量档平时用它、吵时大号 Cohere（[noisyAsrPackFor]）。数字见 docs/acceptance/delivery-log.md D-001Y。
+     * 没下载或用不了（[tinyBroken]）时退回 [beforeTiny]。
+     */
+    val ASR_KO_TINY = ModelPack(
+        "asr-ko-tiny", trKey("语音识别：韩语（TinyASR）"), 40,
+        listOf(mirror("asr-tiny-ko.tar.bz2")),
+        noteZh = trKey("许可 GPL-3.0（dkaraush/tinyasr）"),
+    )
+
+    /** D-001Y 老挝语识别（两档、安静吵闹都用）：TinyASR 泰语/老挝语模型，输出老挝文。代替原来按噪声切换的三个模型 */
+    val ASR_LO_TINY = ModelPack(
+        "asr-lo-tiny", trKey("语音识别：老挝语（TinyASR）"), 39,
+        listOf(mirror("asr-tiny-thlo.tar.bz2")),
+        noteZh = trKey("许可 GPL-3.0（dkaraush/tinyasr）"),
+    )
+
+    /** TinyASR 在这台手机上用不了（库加载不了、模型读不出来，或上次加载时崩过）：韩语、老挝语退回原来的模型 */
+    @Volatile var tinyBroken = false
+
+    /** 换成 TinyASR 之前这种语言用的主模型：TinyASR 还没下载时接着用；没换过的语言返回 null */
+    fun beforeTiny(lang: Lang, tier: QualityTier): ModelPack? = when (lang) {
+        Lang.KO -> if (tier == QualityTier.HIGH) ASR_KO_COHERE_NANO else ASR_SENSEVOICE
+        Lang.LO -> ASR_LO
+        else -> null
+    }
 
     /**
      * 估出信噪比不低于这个值（dB）才算安静，换用 [quietAsrPackFor] 的模型。
@@ -461,8 +492,9 @@ object ModelCatalog {
      */
     const val AR_USE_COHERE = false
 
-    /** 这种语言安静时改用的识别模型；没有就 null */
-    fun quietAsrPackFor(lang: Lang): ModelPack? = if (lang == Lang.LO) ASR_LO_QUIET else null
+    /** 主模型是 [primary] 时，这种语言安静时改用的识别模型；没有就 null（老挝语用 TinyASR 时不用切换） */
+    fun quietAsrPackFor(lang: Lang, primary: ModelPack = asrPackFor(lang, QualityTier.STANDARD)): ModelPack? =
+        if (lang == Lang.LO && primary.id == ASR_LO.id) ASR_LO_QUIET else null
 
     /**
      * 自动模式的语种判断（只在语言对里有老挝/印地/马来语时用）：Whisper base 的语种识别。
@@ -488,7 +520,7 @@ object ModelCatalog {
     fun needsWhisperAssist(langs: Collection<Lang>): Boolean =
         langs.any { it in WHISPER_ASSIST_LANGS } && langs.any { it in SENSEVOICE_LANGS }
 
-    enum class AsrKind { SENSE_VOICE, NEMO_CTC, NEMO_TRANSDUCER, ZIPFORMER_TRANSDUCER, QWEN3_ASR, OMNILINGUAL_CTC, MOONSHINE_V2, COHERE_TRANSCRIBE }
+    enum class AsrKind { SENSE_VOICE, NEMO_CTC, NEMO_TRANSDUCER, ZIPFORMER_TRANSDUCER, QWEN3_ASR, OMNILINGUAL_CTC, MOONSHINE_V2, COHERE_TRANSCRIBE, TINY }
 
     fun asrKind(pack: ModelPack): AsrKind = when (pack.id) {
         ASR_SENSEVOICE.id -> AsrKind.SENSE_VOICE
@@ -499,6 +531,7 @@ object ModelCatalog {
         ASR_KO_MOONSHINE.id -> AsrKind.MOONSHINE_V2
         ASR_OMNI_300M.id, ASR_OMNI_1B.id, ASR_LO_QUIET.id -> AsrKind.OMNILINGUAL_CTC
         ASR_AR_COHERE.id, ASR_KO_COHERE_NANO.id -> AsrKind.COHERE_TRANSCRIBE
+        ASR_KO_TINY.id, ASR_LO_TINY.id -> AsrKind.TINY
         else -> throw IllegalArgumentException("不是识别模型：${pack.id}")  // i18n:skip 内部错误
     }
 
@@ -783,6 +816,7 @@ object ModelCatalog {
      * - STANDARD：中/韩 = SenseVoice，英 = VoxNexus 24M（D-010L），日 = HAAS 日语，越南语 = Zipformer 30M，泰语 = Zipformer 泰语；
      * - D-014L：韩语标准档吵时 Cohere 2.0 Nano（[noisyAsrPackFor]），高质量档一直用 Nano。
      * - HIGH：中 = Qwen3-ASR（D-014L 起安静时也用），韩 = Cohere 2.0 Nano，英 = Cohere Transcribe 2.0（D-002E，标准档吵时也用它；原 Parakeet Unified），日、越南语、泰语同标准档。
+     * - D-001Y：韩语、老挝语两档主模型都是 TinyASR（韩语高质量档吵时仍换大号 Cohere）。
      * - 阿拉伯语两档都用 Cohere Transcribe 2.0（[ASR_AR_COHERE]）。
      * 韩语 2026-12-15 从 Moonshine tiny 改成 SenseVoice（整链路测试真人录音：干净 8.8% vs 9.2%，手机外放 19.9% vs 60.5%，
      * 真实噪声 31.3% vs 68.0%；连说 4 句的长段 9.5% vs 11.3%，没有整句漏。Moonshine 一有底噪就大量乱出字）。
@@ -793,24 +827,24 @@ object ModelCatalog {
             Lang.ZH -> ASR_SENSEVOICE
             Lang.EN -> ASR_EN_VNX
             Lang.JA -> ASR_JA_HAAS15
-            Lang.KO -> ASR_SENSEVOICE
+            Lang.KO -> if (tinyBroken) ASR_SENSEVOICE else ASR_KO_TINY
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
             Lang.HI -> ASR_HI
             Lang.MS -> ASR_OMNI_300M
-            Lang.LO -> ASR_LO
+            Lang.LO -> if (tinyBroken) ASR_LO else ASR_LO_TINY
             Lang.AR -> if (AR_USE_COHERE) ASR_AR_COHERE else ASR_OMNI_300M
         }
         QualityTier.HIGH -> when (lang) {
             Lang.ZH -> ASR_KO_QWEN3
             Lang.EN -> if (en2b()) ASR_EN_COHERE else ASR_EN_COHERE_NANO
             Lang.JA -> ASR_JA_HAAS15
-            Lang.KO -> ASR_KO_COHERE_NANO   // 吵时换大号，见 noisyAsrPackFor（用户 12-23：“吵的时候才用大号”）
+            Lang.KO -> if (tinyBroken) ASR_KO_COHERE_NANO else ASR_KO_TINY   // 吵时换大号，见 noisyAsrPackFor（用户 12-23：“吵的时候才用大号”）
             Lang.VI -> ASR_VI
             Lang.TH -> ASR_TH
             Lang.HI -> ASR_HI
             Lang.MS -> ASR_OMNI_1B
-            Lang.LO -> ASR_LO
+            Lang.LO -> if (tinyBroken) ASR_LO else ASR_LO_TINY
             Lang.AR -> if (AR_USE_COHERE) ASR_AR_COHERE else ASR_OMNI_1B
         }
     }
@@ -822,7 +856,7 @@ object ModelCatalog {
      */
     fun asrPacksFor(langs: Collection<Lang>, tier: QualityTier): List<ModelPack> {
         val list = linkedSetOf<ModelPack>()
-        langs.forEach { list += asrPackFor(it, tier); quietAsrPackFor(it)?.let { q -> list += q } }
+        langs.forEach { list += asrPackFor(it, tier); quietAsrPackFor(it, asrPackFor(it, tier))?.let { q -> list += q } }
         if (Lang.EN in langs) {   // 标准档吵时 / 高质量档都用它（D-002E，原 Parakeet Unified）
             list += ASR_EN_COHERE_NANO   // D-004E：Nano 一直下载，2B 用不了时兜底
             if (en2b()) list += ASR_EN_COHERE
