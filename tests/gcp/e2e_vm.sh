@@ -59,7 +59,7 @@ find models -name test_wavs -type d -exec rm -rf {} + 2>/dev/null
 stamp "数据和识别模型好了：$(du -sh data models | tr '\n' ' ')"
 
 # ---------- 识别：语言×分片铺开 ----------
-mkdir -p asr
+mkdir -p results/asr; ln -sfn results/asr asr   # 放结果目录里：机器被回收时，已识别/翻译的部分也取得回来
 for L in $LANGS; do for k in $(seq 1 $SH); do echo "$L $k"; done; done > asr-jobs.txt
 export NOISE_BANK=noise SCENE_BANK=scene SH LIM CONDS W
 xargs -P $P -L1 sh -c 'python3 tests/speech_e2e/e2e_bench.py asr --lang $0 --data data/$0 --models models --threads 4 \
