@@ -27,7 +27,10 @@ object LlamaBridge {
 
     @Synchronized
     fun ensureInit() {
-        if (backendInfo.isEmpty()) backendInfo = nativeInit(nativeLibDir)
+        if (backendInfo.isEmpty()) {
+            backendInfo = nativeInit(nativeLibDir)
+            com.offlinetranslator.app.core.CpuShare.attach { nativeSetBusyThreads(it) }
+        }
     }
 
     private external fun nativeInit(libDir: String): String
@@ -37,6 +40,8 @@ object LlamaBridge {
     /** 流式生成：每个 token 回调一次新增字节；返回完整译文。调用前须先 [ensureInit] 并 [nativeLoad] */
     external fun nativeGenerateStream(handle: Long, prompt: String, maxTokens: Int, callback: TokenBytesCallback?): String
     external fun nativeCancel(handle: Long)
+    /** 识别正在用几个线程（0 = 没在识别）：全部翻译引擎从下一个词元起让出这些核，见 [com.offlinetranslator.app.core.CpuShare] */
+    private external fun nativeSetBusyThreads(threads: Int)
     /**
      * 投机解码：[handle]（高质量档 7B）借 [draftHandle]（已加载的 1.8B）的模型当草稿，每轮猜 [nDraft] 个词元。
      * 只在贪心解码时生效（输出和不投机逐字相同），采样时不起作用。词表不一致等返回 false。

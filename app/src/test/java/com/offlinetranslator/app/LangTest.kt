@@ -114,6 +114,19 @@ class AutoDetectTest {
         assertEquals(Lang.EN, pick("<|ko|>", "thanks", Lang.ZH, Lang.EN))
     }
 
+    /** 12-25 各语言排查：夹英文词、标成第三种语言时，日语韩语和中文一样不能整句被当成英语 */
+    @Test
+    fun mixedOrThirdScriptIsNotEnglish() {
+        assertEquals(Lang.JA, pick("<|en|>", "この presentation はいい", Lang.JA, Lang.EN))
+        assertEquals(Lang.KO, pick("<|en|>", "그 morning 회의", Lang.EN, Lang.KO))
+        assertEquals(Lang.EN, pick("<|en|>", "good morning", Lang.JA, Lang.EN))
+        assertEquals(Lang.ZH, pick("<|ko|>", "저기 가자", Lang.ZH, Lang.EN))
+        val r = com.offlinetranslator.app.asr.SpeechRecognizer
+        assertEquals(Lang.KO, r.pickLangWhisperChecked("ja", "<|ko|>", Lang.KO, Lang.LO))
+        assertEquals(Lang.LO, r.pickLangWhisperChecked("th", "<|ko|>", Lang.KO, Lang.LO))
+        assertEquals(Lang.LO, r.pickLangWhisperChecked("ja", "<|yue|>", Lang.KO, Lang.LO))
+    }
+
     private fun pickAfter(code: String, text: String, a: Lang, b: Lang, last: Lang?) =
         com.offlinetranslator.app.asr.SpeechRecognizer.pickLang(code, text, a, b, last)
 
@@ -189,8 +202,10 @@ class AutoDetectTest {
         assertEquals(Lang.ZH, r.pickLangAssisted("<|zh|>", "你好", "zh", Lang.ZH, Lang.VI))
         assertEquals(Lang.ZH, r.pickLangAssisted("<|zh|>", "你好", "ru", Lang.ZH, Lang.VI))
         assertEquals(Lang.ZH, r.pickLangAssisted("<|zh|>", "你好", "", Lang.ZH, Lang.VI))
-        // SenseVoice 说不是中文 → 和以前一样算对方语言，不看 Whisper
-        assertEquals(Lang.VI, r.pickLangAssisted("<|en|>", "Nng eye", "zh", Lang.ZH, Lang.VI))
+        // SenseVoice 标成这一对以外的语言：Whisper 说是中文就按中文（12-25：吵时 40% 的中文因此整句被当成越南语），否则算对方语言
+        assertEquals(Lang.ZH, r.pickLangAssisted("<|en|>", "Nng eye", "zh", Lang.ZH, Lang.VI))
+        assertEquals(Lang.JA, r.pickLangAssisted("<|ko|>", "", "ja", Lang.VI, Lang.JA))
+        assertEquals(Lang.VI, r.pickLangAssisted("<|en|>", "Nng eye", "vi", Lang.ZH, Lang.VI))
         assertEquals(Lang.TH, r.pickLangAssisted("<|ko|>", "", "en", Lang.ZH, Lang.TH))
         // 泰语常被 Whisper 标成老挝/高棉/缅甸/越南语
         for (w in listOf("th", "lo", "km", "my", "vi")) assertEquals(w, Lang.TH, r.pickLangAssisted("<|yue|>", "系都对", w, Lang.ZH, Lang.TH))
@@ -269,6 +284,9 @@ class UnclearTest {
         org.junit.Assert.assertFalse(unclear("Có"))
         org.junit.Assert.assertFalse(unclear("嗯，好的"))
         org.junit.Assert.assertFalse(unclear("Hello, I'm Wang."))
+        // 12-25 各语言排查：一个字就是完整回答的（是、不、好、有），以前显示“没听清”
+        for (t in listOf("네.", "왜?", "응", "ดี", "มี", "ບໍ່", "ừ", "3")) org.junit.Assert.assertFalse(t, unclear(t))
+        for (t in listOf("그.", "어", "อืม", "ອືມ", "Ừm")) org.junit.Assert.assertTrue(t, unclear(t))
         org.junit.Assert.assertFalse(unclear("10"))
     }
 }

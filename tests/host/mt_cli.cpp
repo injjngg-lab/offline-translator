@@ -37,6 +37,8 @@ int main(int argc, char **argv) {
     auto t0 = clk::now();
     TranslatorEngine e;
     if (!e.load(argv[1], std::stoi(argv[2]), 1024)) return 1;
+    // MT_BUSY=识别占用的线程数：核对抢核时翻译让出处理器（D-013E）
+    if (const char *v = std::getenv("MT_BUSY"); v && *v) TranslatorEngine::set_busy_threads(std::atoi(v));
     // MT_NO_REUSE=1：每句从头计算提示词（对照公共前缀复用的效果）
     if (const char *v = std::getenv("MT_NO_REUSE"); v && *v == '1') e.set_reuse_prefix(false);
     // MT_LEGACY_TEMPLATE=1：按 D-001M 以前的做法套对话模板（新旧对比用）

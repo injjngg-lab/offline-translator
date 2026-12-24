@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""从公开语料的 parquet 里抽一小份带口音的真人录音，做成 hims_asr.py bench --data 能吃的目录（R97：口音单列一栏，方言不算）。
+"""从公开语料的 parquet 里抽一小份带口音的真人录音，做成 hims_asr.py bench --data 能吃的目录（R98：口音单列一栏，方言不算）。
 每个说话人最多 --per-spk 句，1–20 秒，固定随机种子；繁体转简体。D-035L 用过的来源（Hugging Face，都不用登录）：
   CAiRE/ASCEND（香港等地的普通话对话，language=zh / mixed）、Common Voice zh-TW（台湾口音朗读）。
 用法：

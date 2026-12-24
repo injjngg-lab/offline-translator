@@ -1,6 +1,6 @@
 """花费断路器：预算通知（Pub/Sub）里原价花费 ≥ 上限×TRIP_RATIO 时，删除项目里所有虚拟机和磁盘，并写 gh-spend-ok=0。
-每次收到通知都把最新花费写进项目元数据 gh-spend，工作流开机前读它做第二道检查。"""
-import base64, json, os
+每次收到通知都把最新花费和时间写进项目元数据 gh-spend、gh-spend-at，工作流开机前读它做第二道检查。"""
+import base64, json, os, time
 import functions_framework
 import google.auth
 from google.auth.transport.requests import AuthorizedSession
@@ -40,7 +40,7 @@ def on_budget(ev):
     cost, cap = float(msg.get("costAmount", 0)), float(msg.get("budgetAmount", 0))
     s = _s()
     tripped = cap > 0 and cost >= cap * RATIO
-    _set_meta(s, {"gh-spend": f"{cost:.2f}", **({"gh-spend-ok": "0"} if tripped else {})})
+    _set_meta(s, {"gh-spend": f"{cost:.2f}", "gh-spend-at": str(int(time.time())), **({"gh-spend-ok": "0"} if tripped else {})})
     print(json.dumps({"cost": cost, "cap": cap, "tripped": tripped}))
     if tripped:
         kill_all(s)

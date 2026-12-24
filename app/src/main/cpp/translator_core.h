@@ -21,6 +21,11 @@ public:
     // n_threads_batch：读提示词（一次算一批 token，吃算力）用的线程数，<=0 时与 n_threads 相同；
     // 生成（一次一个 token，吃内存带宽）用 n_threads
     bool load(const std::string &path, int n_threads, int n_ctx, int n_threads_batch = 0);
+    // 识别正在用几个线程（0 = 没在识别），全部引擎共用。计算库各线程每一步都空转着互相等，总线程超过核数时
+    // 少一个线程没排上就全体干等（D-013E）；识别时翻译只用剩下的核，识别一结束下一个词元起恢复。只影响快慢，不改译文
+    static void set_busy_threads(int n) { busy_threads_.store(n > 0 ? n : 0, std::memory_order_relaxed); }
+    // 想用 want 个、识别占 busy 个、共 cores 个核时，实际用几个：至少 2 个，不超过 want
+    static int share_threads(int want, int busy, int cores);
     // on_partial 返回 false 时中止生成；返回完整译文（保证是完整的 UTF-8）
     std::string generate(const std::string &user_prompt, int max_tokens,
                          const std::function<bool(const std::string &)> &on_partial);
@@ -108,6 +113,9 @@ private:
     static constexpr int kPenaltyLastN = 64;
     static constexpr float kPenaltyRepeat = 1.05f;
     int n_threads_ = 1, n_threads_batch_ = 1;
+    static std::atomic<int> busy_threads_;
+    // 所有推理都走这里：每一步开始前按识别占用的核数调整线程数
+    int process(llama_context *ctx, llama_batch_ext *batch);
     llama_model *draft_model_ = nullptr;       // 借来的草稿模型（属于 draft_owner_）
     llama_context *draft_ctx_ = nullptr;        // 本引擎自己的草稿上下文（第一次贪心生成时才建）
     bool draft_ctx_failed_ = false;             // 建草稿上下文失败过：不再每句重试
