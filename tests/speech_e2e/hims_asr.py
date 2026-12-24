@@ -225,6 +225,9 @@ for _s, _n in (("small", "35M"), ("medium", "73M"), ("large", "150M")):
          inc=[rf"^encoder{_q}\.onnx$", r"^decoder\.onnx$", rf"^joiner{_q}\.onnx$", r"^data/tokens\.txt$"])
 cand("xm-zip-xlarge", ["zh"], "zip_ctc", "hf:pkufool/zipformer-xlarge", {"zh": "zh"}, "小米 Zipformer xlarge（300M，CTC）int8",
      inc=[r"^ctc\.int8\.onnx$", r"^data/tokens\.txt$"])
+# 自己重新压缩的（ctc_pack.py）：按通道 int8，“不出字”减 1，漏字少
+cand("xm-zip-xlarge-b1", ["zh"], "zip_ctc", "hf:pkufool/zipformer-xlarge", {"zh": "zh"}, "小米 Zipformer xlarge（300M，CTC）按通道 int8 + 不出字减 1",
+     inc=[r"^ctc\.onnx$", r"^data/tokens\.txt$"], ctc_pack=1.0)
 cand("firered2-ctc", ["zh"], "fire_red_ctc", "k2:sherpa-onnx-fire-red-asr2-ctc-zh_en-int8-2026-02-25", {"zh": "zh"},
      "FireRedASR2 CTC 中英 int8（520 MB）")
 
@@ -1022,6 +1025,10 @@ def cmd_fetch(a):
                 shutil.copytree(p, d)
             elif src.startswith("hf:"):
                 fetch_hf(src[3:], c["opts"]["inc"], d)
+                if c["opts"].get("ctc_pack") is not None:
+                    import ctc_pack
+                    ctc_pack.pack(d / "ctc.onnx", d, c["opts"]["ctc_pack"])
+                    (d / "ctc.onnx").unlink()
                 if c["opts"].get("fix_meta"):   # 第三方 sherpa NeMo 转写器包：没写 is_tdt 时按 RNNT 解，TDT 模型会全乱
                     import hims_asr_nemo_export
                     print("  元数据：", hims_asr_nemo_export.fix_meta(d), flush=True)
