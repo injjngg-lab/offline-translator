@@ -514,7 +514,10 @@ def agg_asr(rows, lang):
     dropped = 0
     fe = fn = 0
     for r in rows:
-        rt, ht = norm_tokens(r["text"], lang), norm_tokens(r["hyp"], lang)
+        ref_t, hyp_t = r["text"], r["hyp"]
+        if lang == "zh":   # R87：App 把中文数字统一成阿拉伯数字，参考文本按同一套规则统一后再比，免得写法不同算成错字
+            ref_t, hyp_t = ac.zh_numbers.normalize(ref_t), ac.zh_numbers.normalize(hyp_t)
+        rt, ht = norm_tokens(ref_t, lang), norm_tokens(hyp_t, lang)
         d, i, s = edit_ops(rt, ht)
         e, n, de, ins, sub = e + d + i + s, n + len(rt), de + d, ins + i, sub + s
         dropped += (not r["hyp"].strip())

@@ -64,6 +64,51 @@ CASES = """
 一百万人口
 下午三点开会
 他十八岁那年
+三百块
+五十岚优今年二十八岁
+我们去明十三陵，门票四十五块
+双十一打五折
+这是十八禁的
+真是五十步笑百步
+八千代市离这里十五公里
+三心二意
+一个人去
+二十一世纪
+他三十而立
+两点半到三点
+一共一千二百三十四元
+明天早上一点出发
+三点见
+这三点很重要
+我有三点建议
+第三点
+十点左右到
+从九点到十二点
+两点钟
+晚上十一点
+""".strip().split("\n")
+
+STREAM = """
+票价是三百
+票价是三百块
+票价是三百块钱
+票价是三百块钱，
+票价是三百块钱，明天
+我们八点
+我们八点四十
+我们八点四十出发吧
+有二十
+有二十来
+有二十来个人
+他是五十
+他是五十岚先生
+等我一
+等我一分钟好吗
+下午三
+下午三点
+下午三点开
+下午三点开会
+没有数字
 """.strip().split("\n")
 
 
@@ -71,7 +116,8 @@ def main():
     out = [{"text": t, "out": zh_numbers.normalize(t)} for t in CASES]
     p = os.path.join(ROOT, "app/src/test/resources/zh_numbers_expected.json")
     with open(p, "w", encoding="utf-8") as f:
-        json.dump({"normalize": out}, f, ensure_ascii=False, indent=1)
+        json.dump({"normalize": out, "stream_safe": [{"text": t, "out": zh_numbers.stream_safe(t)} for t in STREAM]},
+                  f, ensure_ascii=False, indent=1)
     print(len(out), "条 →", os.path.relpath(p, ROOT))
 
 

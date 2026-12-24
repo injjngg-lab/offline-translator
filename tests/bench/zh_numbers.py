@@ -9,6 +9,7 @@ sherpa 自带的中文数字规则太激进（“一下子”→“1下子”）
 3. 一位数 + 明确的量词：五分钟、两号线、三公斤、八块、六岁、二十八寸里的个位数；“N点M”的钟点（八点四十 → 8点40、九点半 → 9点半）。
    单独的“一点”“一下”“一些”“两个人”不动。
 """
+import os
 import re
 
 D = {"零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
@@ -26,6 +27,30 @@ _SINGLE = re.compile(r"(?<![" + _DIG + r"十百千万亿第幺点])(?:([" + _DIG
 _YEAR = re.compile(r"(?<![" + _DIG + r"幺])([" + _DIG + r"]{4})(?=年)")
 # 钟点：N点半、N点M（M 是两位以上的分钟数，或后面明写“分”）；“一点都不”“三点一四”“有一点”不动
 _CLOCK = re.compile(r"(?<![" + _DIG + r"十百千万亿第幺有])([一二两三四五六七八九]|十[一二]?)(点)(半|[一二三四五]?十[一二三四五六七八九]?|[零〇][一二三四五六七八九]|[一二三四五六七八九](?=分))(?![" + _DIG + r"十百千万亿])")
+
+
+# 不许动的说法（人名地名、成语、新词：五十岚、八千代、明十三陵、双十一、十八禁、五十步笑百步……），整词原样保留。
+# 清单 app/src/main/assets/asr/zh_num_keep.txt 由 gen_zh_num_keep.py 从各词表 + 成语表生成，App 和这里读同一份。
+_KEEP_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                          "app", "src", "main", "assets", "asr", "zh_num_keep.txt")
+
+
+def _load_keep(path=_KEEP_FILE):
+    try:
+        ws = [x.strip() for x in open(path, encoding="utf-8") if x.strip() and not x.startswith("#")]
+    except OSError:
+        return []
+    return sorted(set(ws), key=lambda w: (-len(w), w))
+
+
+KEEP = _load_keep()
+_PUA = 0xE000   # 保留词先换成私用区的占位字符（一个词一个），改完数字再换回来
+
+
+# 整点：前面有时间词（下午三点、到三点），或后面是“钟/整/左右/前/后/见/出发/开会/开始”或句末（三点见、两点左右）才改；
+# “这三点很重要”“第三点”“有三点建议”不动。“一点”只在前面有时间词时才算钟点。
+_HOUR_PRE = re.compile(r"(?:(?<=上午|下午|早上|晚上|中午|凌晨|傍晚|今晚|明晚|明早)|(?<=到|从))(十[一二]?|[一二两三四五六七八九])点(?![" + _DIG + r"十百千万亿\d])")
+_HOUR_POST = re.compile(r"(?<![" + _DIG + r"十百千万亿第幺有这那几\d])(十[一二]?|[二两三四五六七八九])点(?=钟|整|左右|之前|之后|以前|以后|前|后|见|出发|开会|开始|[，。！？,.!?]|$)")
 
 
 def _sect(t):
@@ -80,6 +105,30 @@ def _clock_hour(h):
 def normalize(text):
     if not text or not re.search(_NUM, text):
         return text
+    held = []
+    for w in KEEP:
+        if w in text and len(held) < 6000:
+            text = text.replace(w, chr(_PUA + len(held)))
+            held.append(w)
+    out = _normalize(text)
+    for i, w in enumerate(held):
+        out = out.replace(chr(_PUA + i), w)
+    return out
+
+
+_TAIL = re.compile("[" + _DIG + "十百千万点半]+.{0,2}$", re.S)
+
+
+def stream_safe(partial):
+    """译文一个字一个字往外出时用：末尾还没出完的数字（数字后面不足 2 个字，量词/“多、来”还没看到）先不显示，
+    前面的照常统一写法——这样已经显示的字不会回头改。整句出完再用 normalize。"""
+    m = _TAIL.search(partial)
+    if not m:
+        return normalize(partial)
+    return normalize(partial[:m.start()])
+
+
+def _normalize(text):
     text = _YEAR.sub(lambda m: "".join(str(D[c]) for c in m.group(1)), text)
 
     def comp(m):
@@ -114,6 +163,8 @@ def normalize(text):
         return f"{_clock_hour(h)}点{'0' if zero else ''}{v}"
 
     out = _CLOCK.sub(clock, text)
+    out = _HOUR_PRE.sub(lambda m: _clock_hour(m.group(1)) + "点", out)
+    out = _HOUR_POST.sub(lambda m: _clock_hour(m.group(1)) + "点", out)
     text = out
     out = _COMPOUND.sub(comp, out)
     out = re.sub(r"(?<![" + _DIG + r"十百千万亿第幺有\d])([一二两三四五六七八九])(?=点(?:\d|半))", lambda m: str(D[m.group(1)]), out)
