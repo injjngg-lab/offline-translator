@@ -148,8 +148,11 @@ class EarInterpDeviceTest {
             c.earRoute.forceHeadphones = null
             c.setListenMode(false)
             c.refreshEar()
-            // 留下的十几条消息会把后面测试（SmoothnessTest）新加的气泡挤到屏幕外
             c.clear()
+            // 设置是 apply() 异步写盘，测试一结束进程就被杀，“退出旁听”可能没写进去，下一个测试（SmoothnessTest）就会开在旁听页：
+            // 这里同步写回默认值
+            app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE).edit()
+                .putBoolean("listenMode", false).putBoolean("listenDiarize", true).commit()
         }
     }
 }
