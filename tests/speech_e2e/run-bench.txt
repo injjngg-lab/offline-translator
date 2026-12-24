@@ -155,8 +155,16 @@
 # zh_num=1
 # d017l-replay（12-24）：长段线改完收音切段（D-032L～D-034L：更小声也不漏听、12 秒必切切口重叠、半句留到下一段）后，
 # 越/泰/老挝/日/韩五语整链路回放一遍，看漏话（dropped）、错字、翻译分有没有被带坏；普通话用同一天的 d017l-zh-q3。
-langs=vi th lo ja ko
-label=d017l-replay
+# langs=vi th lo ja ko
+# label=d017l-replay
+# shards=3
+# limit_real=200
+# comet=true
+# conds=clean,phone,noisy,close,whisper
+# mt_groups=clean,phone noisy
+# d001y-tiny（12-25）：韩语、老挝语换 TinyASR 后整链路，配置和 d017l-replay 完全一样（它就是换之前的对照），看译文、关键信息、从录音进入成人语境、普通句外溢。
+langs=lo ko
+label=d001y-tiny
 shards=3
 limit_real=200
 comet=true
