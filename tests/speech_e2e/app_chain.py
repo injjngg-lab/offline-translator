@@ -397,7 +397,7 @@ class EnFastRoute:
     这里是 gain_at 的 snr_db）≥ RAW_MIN_SNR_DB 才用快模型；放大 ≥ GAIN_NOISY 倍一律抗噪；放大前信噪比 ≥ DIGITAL_SILENCE_DB
     （数字静音）不算吵；量不出时退回整段估的信噪比 ≥ EN_FAST_MIN_SNR_DB。没有迟滞。
     和 App ModelCatalog.EnFastRoute 一致（AsrPostMirrorTest.enFastRoute 核对）。"""
-    RAW_MIN_SNR_DB = 36.0
+    RAW_MIN_SNR_DB = 37.0
     GAIN_NOISY = 8.0
     DIGITAL_SILENCE_DB = 60.0
 
