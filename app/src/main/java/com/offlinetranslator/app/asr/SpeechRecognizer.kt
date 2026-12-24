@@ -107,15 +107,18 @@ class SpeechRecognizer(
         return pack
     }
 
+    /** 韩/越/老挝：这段录音算不算安静，放大前和整段两个信噪比都要够（D-017L，见 [ModelCatalog.quietEnough]） */
+    private fun quietEnough(samples: FloatArray, minSnr: Double): Boolean =
+        ModelCatalog.quietEnough(rawSnr(), inputGain().toDouble(), AudioSnr.estimate(samples), minSnr)
+
     /**
-     * 老挝语：这段录音安静（AudioSnr 估出 ≥ QUIET_SNR_DB）且已下载老挝文新模型时用它，否则 null（照常用泰语 Zipformer）。
+     * 老挝语：这段录音安静（[quietEnough]）且已下载老挝文新模型时用它，否则 null（照常用泰语 Zipformer）。
      * 和 tests/speech_e2e/app_chain.quiet_pack 一致。
      */
     private fun quietPackFor(lang: Lang, samples: FloatArray): ModelPack? {
         val q = ModelCatalog.quietAsrPackFor(lang) ?: return null
         if (!models.isInstalled(q)) return null
-        val snr = AudioSnr.estimate(samples) ?: return null
-        return if (snr >= ModelCatalog.QUIET_SNR_DB) q else null
+        return if (quietEnough(samples, ModelCatalog.QUIET_SNR_DB)) q else null
     }
 
     /**
@@ -237,8 +240,7 @@ class SpeechRecognizer(
         // D-016L：老挝语没被 quietPackFor 接走的段（不够安静）都换老挝 FastConformer（门槛正无穷），没下载仍用泰语 Zipformer
         ModelCatalog.noisyAsrPackFor(lang, tier(), pack)?.let { noisy ->
             if (!models.isInstalled(noisy)) return pack
-            val snr = AudioSnr.estimate(orig)
-            return if (snr != null && snr >= ModelCatalog.fastMinSnrDb(lang)) pack else noisy
+            return if (quietEnough(orig, ModelCatalog.fastMinSnrDb(lang))) pack else noisy
         }
         if (lang != Lang.EN || tier() != QualityTier.STANDARD || pack.id != ModelCatalog.ASR_EN_VNX.id) return pack
         // D-004E：很吵时换 Cohere Nano（2B 在 arm64 崩，见 ModelCatalog.ASR_EN_COHERE_NANO），没下载就 Unified / SenseVoice

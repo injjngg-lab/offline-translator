@@ -1167,6 +1167,42 @@
   "size": 1744895,
   "updated_at": "2026-12-14T05:07:07Z"
  },
+ "hims-asr/d017l-quiet-raw-resweep.md": {
+  "file": "d017l-quiet-raw-resweep.md",
+  "local": true,
+  "size": 14768,
+  "updated_at": "2026-12-24T16:41:08Z"
+ },
+ "hims-asr/d035l-acc.jsonl": {
+  "file": "d035l-acc.jsonl.gz",
+  "local": true,
+  "size": 516596,
+  "updated_at": "2026-12-24T16:41:08Z"
+ },
+ "hims-asr/d035l-asc.jsonl": {
+  "file": "d035l-asc.jsonl.gz",
+  "local": true,
+  "size": 956771,
+  "updated_at": "2026-12-24T16:41:08Z"
+ },
+ "hims-asr/d035l-q.jsonl": {
+  "file": "d035l-q.jsonl.gz",
+  "local": true,
+  "size": 1674055,
+  "updated_at": "2026-12-24T16:41:08Z"
+ },
+ "hims-asr/d035l-report.md": {
+  "file": "d035l-report.md",
+  "local": true,
+  "size": 5458,
+  "updated_at": "2026-12-24T16:41:08Z"
+ },
+ "hims-asr/d035l-syn.jsonl": {
+  "file": "d035l-syn.jsonl.gz",
+  "local": true,
+  "size": 956238,
+  "updated_at": "2026-12-24T16:41:08Z"
+ },
  "live-draft/diag-340c67d-analysis.md": {
   "file": "diag-340c67d-analysis.md",
   "local": true,

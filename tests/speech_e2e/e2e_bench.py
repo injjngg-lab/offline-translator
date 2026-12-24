@@ -272,10 +272,13 @@ def cmd_asr(a):
                 if (it["id"], cond, t) in done:
                     continue
                 pack = ac.pack_for(lang, t)
+                # D-017L：韩/越/老挝选模型还要看放大前的信噪比和放大倍数（App 里收音时就有，不计入识别耗时）
+                rg = ac.gain_at(x, seg_ends) if lang in ("ko", "vi", "lo") and (lang, t) in ac.QUIET_TIER \
+                    and len(seg_ends) == len(segs_raw) else [(None, 1.0)] * len(segs_raw)
                 t0 = time.time()
                 used = []
-                for s in segs_raw:
-                    q = ac.quiet_pack(lang, s, t)
+                for s, (rs, gn) in zip(segs_raw, rg):
+                    q = ac.quiet_pack(lang, s, t, rs, gn)
                     used.append(q if q in recs else pack)
                 raws = [ac.decode(recs[u], s)[0] for u, s in zip(used, segs)]
                 ens = None

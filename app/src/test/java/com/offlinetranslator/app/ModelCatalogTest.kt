@@ -60,7 +60,7 @@ class ModelCatalogTest {
         // D-011L：普通话高质量档 Qwen3-ASR（吵时用，安静时 SpeechRecognizer 换 SenseVoice，门槛 25 dB）
         assertEquals(ModelCatalog.ASR_KO_QWEN3, ModelCatalog.asrPackFor(Lang.ZH, h))
         assertEquals(25.0, ModelCatalog.ZH_HIGH_QUIET_SNR_DB, 0.0)
-        assertEquals(22.0, ModelCatalog.QUIET_SNR_DB, 0.0)   // D-012L 老挝安静门槛，和 app_chain.QUIET_SNR_DB 一致
+        assertEquals(25.0, ModelCatalog.QUIET_SNR_DB, 0.0)   // D-017L 老挝安静门槛，和 app_chain.QUIET_SNR_DB 一致
         // D-004E：识别库改配 onnxruntime 1.32 后 2B 在 arm64 不崩 → 英语高质量档/吵时重新用 2B；加载时崩过（cohere2bBroken）退回 Nano
         assertTrue(ModelCatalog.EN_USE_COHERE)
         assertEquals("D-004E：英语高质量档 Cohere 2B", ModelCatalog.ASR_EN_COHERE, ModelCatalog.asrPackFor(Lang.EN, h))

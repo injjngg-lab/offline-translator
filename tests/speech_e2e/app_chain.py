@@ -30,6 +30,7 @@ M_SENSEVOICE = "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17"
 M_PARAKEET_EN = "sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8"
 M_HAAS_JA = "sherpa-onnx-nemo-haas-ja-v1.0-int8"
 M_MOONSHINE_KO = "sherpa-onnx-moonshine-tiny-ko-quantized-2026-02-27"
+M_XASR_ZH = "sherpa-onnx-x-asr-zipformer-transducer-zh-en-punct-int8-2026-06-03"   # D-035L 候选：普通话快速档（X-ASR 中英离线版）
 M_ZIP_VI = "sherpa-onnx-zipformer-vi-30M-int8-2026-02-09"
 M_ZIP_TH = "sherpa-onnx-zipformer-thai-2024-06-20"
 M_OMNI_300M = "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05"
@@ -90,6 +91,7 @@ HF_CANDS = {"voxnexus-en": "voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8",
             # D-013L：日语 HAAS v1.5（hims run 50854088788 日常 21.4→20.2、外放 31.8→25.5、嘈杂 43.9→37.1，实时率 0.084→0.040）
             "haas15-ja": "sakurasui/Haas-ja-v1.5-sherpa-onnx-int8"}
 # D-002E 热词实验：同一份 Unified 加英语成人词热词（束宽 4，hotwords_score 1.0；包里没 bpe.vocab，按 tokens.txt 造）
+HF_CANDS[M_XASR_ZH] = "csukuangfj2/" + M_XASR_ZH   # D-035L
 HF_CANDS["pk-unified-hw-en"] = HF_CANDS["pk-unified-en"]
 NEMO_HF_CANDS = {"pk-unified-en", "pk-unified-hw-en", "haas15-ja"}   # HF 候选里按 NeMo transducer（TDT）加载的
 NEMO_FEAT128 = {"haas15-ja"}   # 128 维梅尔特征（App: ModelCatalog.ASR_JA_HAAS15 的 featureDim）
@@ -123,7 +125,8 @@ for _kv in filter(None, os.environ.get("E2E_ASR_OVERRIDE", "").split(",")):
 # App 同款：ModelCatalog.ASR_LO_QUIET + SpeechRecognizer.recognize（AudioSnr.estimate）。E2E_LO_QUIET=0 关掉（对照用）。
 M_OMNI_LO = "omni300-laoft"
 QUIET_PACKS = {"lo": M_OMNI_LO} if os.environ.get("E2E_LO_QUIET", "1") != "0" else {}
-QUIET_SNR_DB = 22.0   # D-012L 30→22（贴近小声 22–30 dB 以前走错模型；App: ModelCatalog.QUIET_SNR_DB）
+QUIET_SNR_DB = 25.0   # D-017L 重扫 22→25，且放大前信噪比也要够（quiet_enough）；App: ModelCatalog.QUIET_SNR_DB
+QUIET_RAW_MIN_DB = 32.0   # App: ModelCatalog.QUIET_RAW_MIN_DB
 # D-010L：安静时换模型按档位、按语言给门槛。QUIET_TIER[(语言, 档位)] = (安静时用的包, 门槛 dB)；
 # 老挝语两档都按上面的 QUIET_PACKS（30 dB）；实验用 E2E_QUIET="en:standard=voxnexus-en@25"（只换这一档，录音安静时才用）。
 QUIET_TIER = {(l, t): (p, QUIET_SNR_DB) for l, p in QUIET_PACKS.items() for t in ("standard", "high")}
@@ -424,13 +427,23 @@ class EnFastRoute:
         return self.fast
 
 
-def quiet_pack(lang, x, tier="standard"):
+def quiet_enough(raw, gain, snr, min_snr):
+    """D-017L：韩/越/老挝这段算不算安静——整段估的信噪比、放大前人声频段的信噪比都要够（和 App ModelCatalog.quietEnough 一致，数字见那里）"""
+    if snr is None or snr < min_snr:
+        return False
+    if raw is None or raw >= EnFastRoute.DIGITAL_SILENCE_DB:
+        return True
+    return raw >= QUIET_RAW_MIN_DB and gain < EnFastRoute.GAIN_NOISY
+
+
+def quiet_pack(lang, x, tier="standard", raw=None, gain=1.0):
     """这一段录音安静（估出信噪比 ≥ 门槛）且这种语言这一档有“安静时用”的模型时返回它，否则 None（同 App）"""
     q = QUIET_TIER.get((lang, tier))
     if q is None:
         return None
-    snr = estimate_snr(x)
-    return q[0] if snr is not None and snr >= q[1] else None
+    if lang in ("zh", "en"):   # 普通话高质量档仍只看整段信噪比（D-035L 定下新模型后一起重扫）；英语有自己的 EnFastRoute
+        raw, gain = None, 1.0
+    return q[0] if quiet_enough(raw, gain, estimate_snr(x), q[1]) else None
 
 
 # ---------------------------------------------------------------- 收音切段（AudioCapture + PreRoll）
@@ -1035,7 +1048,9 @@ def _post(text, lang, pack, ctx_hot=False):
     t = cleanup(text, lang)
     if lang == "en":
         return english_fix(t)
-    if lang == "zh" and pack in (M_SENSEVOICE, M_QWEN3_ASR) and t:   # D-015L：Qwen3 的中文结果也纠
+    if lang == "zh" and pack == M_XASR_ZH:   # X-ASR 的中文标点后面带空格（“关系， 然后”），中文字和中文标点旁边的空格去掉
+        t = re.sub(r"(?<=[\u3400-\u9fff，。？！、；：]) +| +(?=[\u3400-\u9fff，。？！、；：])", "", t)
+    if lang == "zh" and pack in (M_SENSEVOICE, M_QWEN3_ASR, M_XASR_ZH) and t:   # D-015L：Qwen3 的中文结果也纠
         t = zh_fix(t, ctx_hot)
     if lang == "zh" and t:
         # R87（用户 12-24）：中文里的数字统一显示成阿拉伯数字，各模型、两档都做（SpeechRecognizer.fixZh 最后一步，asr/ZhNumbers.kt）

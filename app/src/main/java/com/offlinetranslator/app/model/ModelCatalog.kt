@@ -342,7 +342,28 @@ object ModelCatalog {
      * 22 dB 是折中：贴近小声全拿到老挝文模型（错误率 37.4→26.8%、COMET +1.2、进成人 19→91/263），真人干净 COMET +3.0，
      * 外放/嘈杂大多仍走泰语模型（关键信息基本不掉）；门槛 0 时外放/耳语 COMET 反降 1.2–1.4、关键信息掉一半。
      */
-    const val QUIET_SNR_DB = 22.0
+    // D-017L 重扫（收音前处理改过之后）：22 → 25，并且放大前的信噪比也要够，见 [quietEnough]
+    const val QUIET_SNR_DB = 25.0
+
+    /**
+     * 韩语、越南语、老挝语“这段算不算安静”（D-017L）。只看放大后整段估的信噪比会上当：真机小声的录音放大后停顿处没放大，
+     * 估出来虚高二三十 dB，吵的段被当成安静（和英语 D-009E 同一个毛病）。所以两样都要够：
+     * 1. 整段估的信噪比 ≥ [minSnr]；
+     * 2. 放大前人声频段的信噪比 ≥ [QUIET_RAW_MIN_DB]，而且放大不到 [EnFastRoute.GAIN_NOISY] 倍；
+     *    放大前 ≥ [EnFastRoute.DIGITAL_SILENCE_DB]（段间是数字静音）放大多少都算安静；还量不出时只看第 1 条。
+     * 重扫数字（云端运行 51597813523、51614215357，真人 干净/外放/嘈杂、贴近小声；旧门槛 → 现在）：老挝 8.65/24.81/37.85、26.44
+     * → 8.88/23.04/37.20、22.91；韩语标准档 9.35/21.77/30.94、13.02 → 9.28/21.43/30.72、11.15，高质量档 7.97/17.00/23.95、10.12
+     * → 7.96/16.49/23.77、7.98；越南语高质量档 9.77/16.90/27.28、9.91 → 9.45/16.70/27.04、10.28。
+     * 韩语安静录音仍有 95% 不换（用户 12-23“吵的判定条件高一点”）。和 app_chain.quiet_enough 一致（AsrPostMirrorTest.quietEnough）。
+     */
+    fun quietEnough(raw: Double?, gain: Double, snr: Double?, minSnr: Double): Boolean = when {
+        snr == null || snr < minSnr -> false
+        raw == null || raw >= EnFastRoute.DIGITAL_SILENCE_DB -> true
+        else -> raw >= QUIET_RAW_MIN_DB && gain < EnFastRoute.GAIN_NOISY
+    }
+
+    /** [quietEnough] 里放大前信噪比的门槛（dB） */
+    const val QUIET_RAW_MIN_DB = 32.0
 
     /**
      * 普通话高质量档：这段录音估出信噪比不低于它就用 SenseVoice（快），更吵或估不出用 Qwen3-ASR（D-011L）。

@@ -208,6 +208,23 @@ cand("whisper-turbo-en", ["en"], "whisper", "k2:sherpa-onnx-whisper-turbo", {"en
      "Whisper large-v3-turbo int8（英语）", dir="whisper-turbo")
 cand("funasr-nano-en", ["en"], "funasr_nano", "k2:sherpa-onnx-funasr-nano-int8-2025-12-30", {"en": "en"},
      "FunASR-Nano int8（英语）", dir="funasr-nano")
+# D-035L（12-25，用户“中文的识别非常重要”）：快速档比 SenseVoice 更准、又不明显变慢的候选
+cand("xasr-zh", ["zh"], "zip_tdt", "k2:sherpa-onnx-x-asr-zipformer-transducer-zh-en-punct-int8-2026-06-03", {"zh": "zh"},
+     "X-ASR-zh-en 离线 int8（Zipformer 转写器 0.16B，约 100 万小时中英语料，带标点，Apache-2.0）")
+cand("sv-funasrnano", ["zh"], "sense_voice", "k2:sherpa-onnx-sense-voice-funasr-nano-int8-2025-12-17", {"zh": "zh"},
+     "Fun-ASR-Nano 的编码器 + CTC 头 int8（不跑大模型解码，和 SenseVoice 同结构同速度）")
+cand("sv2024-fp32", ["zh"], "sense_voice", "k2:sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17", {"zh": "zh"},
+     "SenseVoice 2024 不量化（看 int8 量化丢多少）", model="model.onnx")
+cand("sv2024-zh", ["zh"], "sense_voice", "k2:sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17", {"zh": "zh"},
+     "SenseVoice 2024 int8 固定只听中文", lang="zh", model="model.int8.onnx")
+# 小米新一代 Kaldi 团队 2026-06 放出的中英离线 Zipformer（约 20 万小时公开语料，不带标点；训练集含 WenetSpeech/KeSpeech/MagicData
+# 的训练部分）：小 35M / 中 73M / 大 150M 转写器，特大 300M 只有 CTC 头
+for _s, _n in (("small", "35M"), ("medium", "73M"), ("large", "150M")):
+    _q = "" if _s == "medium" else r"\.int8"   # medium 官方没放 int8
+    cand(f"xm-zip-{_s}", ["zh"], "zip_tdt", f"hf:pkufool/zipformer-{_s}", {"zh": "zh"}, f"小米 Zipformer {_s}（{_n}，转写器）",
+         inc=[rf"^encoder{_q}\.onnx$", r"^decoder\.onnx$", rf"^joiner{_q}\.onnx$", r"^data/tokens\.txt$"])
+cand("xm-zip-xlarge", ["zh"], "zip_ctc", "hf:pkufool/zipformer-xlarge", {"zh": "zh"}, "小米 Zipformer xlarge（300M，CTC）int8",
+     inc=[r"^ctc\.int8\.onnx$", r"^data/tokens\.txt$"])
 cand("firered2-ctc", ["zh"], "fire_red_ctc", "k2:sherpa-onnx-fire-red-asr2-ctc-zh_en-int8-2026-02-25", {"zh": "zh"},
      "FireRedASR2 CTC 中英 int8（520 MB）")
 
@@ -568,7 +585,7 @@ class Rec:
         if k == "app":
             self.r = ac.build_recognizer(d, lang, threads, HERE.parents[1] / "app/src/main/assets")
         elif k == "sense_voice":
-            self.r = so.OfflineRecognizer.from_sense_voice(model=_f(d, "model*.onnx"), tokens=tok, language="auto",
+            self.r = so.OfflineRecognizer.from_sense_voice(model=_f(d, o.get("model", "model*.onnx")), tokens=tok, language=o.get("lang", "auto"),
                                                            use_itn=True, num_threads=threads)
         elif k == "qwen3":
             tz = _f(d, "*tokenizer*.json", required=False) or _f(d, "*vocab.json")
@@ -903,6 +920,8 @@ def fetch_hf(repo_sub, inc, dst: Path):
         hit = [f for f in files if os.path.dirname(f) == sub and re.search(pat, os.path.basename(f))]
         if not hit and sub:   # 子目录里没有就到根目录找（如 tokens.txt）
             hit = [f for f in files if "/" not in f and re.search(pat, f)]
+        if not hit and "/" in pat:   # 规则里带了子目录（如 ^data/tokens\.txt$）就按整条路径找
+            hit = [f for f in files if re.search(pat, f)]
         if not hit:
             raise FileNotFoundError(f"{repo}/{sub} 里没有 {pat}")
         want += hit
