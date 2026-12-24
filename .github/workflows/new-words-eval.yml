@@ -15,18 +15,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { cfg: hy_base, shard: 1/4 }
-          - { cfg: hy_base, shard: 2/4 }
-          - { cfg: hy_base, shard: 3/4 }
-          - { cfg: hy_base, shard: 4/4 }
-          - { cfg: hy_terms, shard: 1/4 }
-          - { cfg: hy_terms, shard: 2/4 }
-          - { cfg: hy_terms, shard: 3/4 }
-          - { cfg: hy_terms, shard: 4/4 }
-          - { cfg: vnx_raw, shard: 1/1 }
-          - { cfg: vnx_mix, shard: 1/1 }
-          - { cfg: mil_raw, shard: 1/1 }
-          - { cfg: mil_mix, shard: 1/1 }
+          - { cfg: vnx_mix, shard: 1/4 }
+          - { cfg: vnx_mix, shard: 2/4 }
+          - { cfg: vnx_mix, shard: 3/4 }
+          - { cfg: vnx_mix, shard: 4/4 }
+          - { cfg: vnx_ph, shard: 1/4 }
+          - { cfg: vnx_ph, shard: 2/4 }
+          - { cfg: vnx_ph, shard: 3/4 }
+          - { cfg: vnx_ph, shard: 4/4 }
     env:
       GH_TOKEN: ${{ github.token }}
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
@@ -59,7 +55,7 @@ jobs:
             vnx*) CLI=$(find build-vnx/vnx-build -name voxnexus-mt-cli -type f | head -1) ;;
             *) CLI=build-host/mt_cli ;;
           esac
-          python3 tests/new_words/run_eval.py run ${{ matrix.cfg }} "$CLI" model.gguf "nw-${{ matrix.cfg }}-$s.jsonl" --shard ${{ matrix.shard }} --threads $(nproc) $(grep -q "^ex0=1" tests/new_words/run.txt && echo --ex0)
+          python3 tests/new_words/run_eval.py run ${{ matrix.cfg }} "$CLI" model.gguf "nw-${{ matrix.cfg }}-$s.jsonl" --shard ${{ matrix.shard }} --threads $(nproc) $(grep -q "^ex0=1" tests/new_words/run.txt && echo --ex0) $(grep -q "^plain=1" tests/new_words/run.txt && echo --plain-only)
       - uses: actions/upload-artifact@v4
         with: { name: "nw-${{ matrix.cfg }}-${{ strategy.job-index }}", path: "nw-*.jsonl" }
   report:
