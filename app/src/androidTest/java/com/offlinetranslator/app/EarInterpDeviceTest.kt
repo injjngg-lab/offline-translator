@@ -100,7 +100,9 @@ class EarInterpDeviceTest {
                 var firstDraft = -1.0
                 fun look() {
                     if (t0 == 0L) return
-                    if (firstDraft < 0 && c.state.value.messages.any { it.side == Side.PARTNER && core(it.tailTranslation).isNotEmpty() })
+                    val st0 = c.state.value
+                    if (firstDraft < 0 && (st0.messages.any { it.side == Side.PARTNER && core(it.tailTranslation).isNotEmpty() } ||
+                            st0.preview?.let { it.side == Side.PARTNER && core(it.translation).isNotEmpty() } == true))
                         firstDraft = (System.nanoTime() - t0) / 1e9
                     val tr = c.state.value.messages.filter { it.side == Side.PARTNER && !it.draft }.joinToString("") { it.translation }
                     if (screens.lastOrNull()?.second != tr) screens.add((System.nanoTime() - t0) / 1e9 to tr)

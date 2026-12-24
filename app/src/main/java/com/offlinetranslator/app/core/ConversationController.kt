@@ -824,14 +824,15 @@ class ConversationController(context: Context, val settings: Settings, val model
         val lastId = msgs.lastOrNull { it.side == Side.PARTNER }?.id
         val ongoing = userSpeaking() || settling() || queued.get() > 0 || processingId != null
         val held = synchronized(holdLock) { hold?.msgId }
-        val items = msgs.asSequence()
+        // 还没切出第一段时，边说边出的草稿挂在灰字那条（preview）上，不在 messages 里：也要看（第一声就靠它）
+        val pv = _state.value.preview?.takeIf { p -> p.id > earStartId && p.side == Side.PARTNER && msgs.none { it.id == p.id } }
+        val items = (msgs.asSequence()
             .filter { it.id > earStartId && it.side == Side.PARTNER && it.attachedTo == null &&
-                it.status != MsgStatus.FAILED && it.status != MsgStatus.UNCLEAR }
+                it.status != MsgStatus.FAILED && it.status != MsgStatus.UNCLEAR } + listOfNotNull(pv))
             .map { m ->
-                val final = m.status == MsgStatus.DONE && !m.draft && m.id != held && !(m.id == lastId && ongoing)
-                // 正文（灰字预览时还不算）+ 边说边出草稿的小段：草稿里固定下来的小半句先念（第一声不等停顿切段）
-                // 灰字预览：正文还没定，占个空位挡住后面（不然它的原文后来补进来会被当成念过的跳掉）
-                val body = if (m.draft) listOf(Para(m.source.ifBlank { " " }, "")) else m.paras.ifEmpty { if (m.source.isBlank() && m.translation.isBlank()) emptyList() else listOf(Para(m.source, m.translation)) }
+                val final = m !== pv && m.status == MsgStatus.DONE && !m.draft && m.id != held && !(m.id == lastId && ongoing)
+                // 正文 + 边说边出草稿的小段：草稿里固定下来的小半句先念（第一声不等停顿切段）；灰字（draft）的正文本身就是草稿拼的
+                val body = m.paras.ifEmpty { if (m.source.isBlank() && m.translation.isBlank()) emptyList() else listOf(Para(m.source, m.translation)) }
                 val tail = if (m.tailSource.isEmpty() && m.tailTranslation.isEmpty()) emptyList() else m.tailParas.ifEmpty { listOf(Para(m.tailSource, m.tailTranslation)) }
                 EarFollow.Item(m.id, m.translation, m.faint, final, body + tail)
             }.toList()
