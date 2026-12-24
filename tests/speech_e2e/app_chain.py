@@ -1029,7 +1029,12 @@ def _post(text, lang, pack, ctx_hot=False):
     if lang == "en":
         return english_fix(t)
     if lang == "zh" and pack in (M_SENSEVOICE, M_QWEN3_ASR) and t:   # D-015L：Qwen3 的中文结果也纠
-        return zh_fix(t, ctx_hot)
+        t = zh_fix(t, ctx_hot)
+        if pack == M_QWEN3_ASR and os.environ.get("E2E_ZH_NUM") == "1":
+            # D-017L 实验开关（App 还没接，整链路过关后再接 + 写 Kotlin 镜像）：Qwen3 的汉字数字改成阿拉伯数字，和 SenseVoice 写法一致
+            sys.path.insert(0, str(HERE.parent / "bench"))
+            import zh_numbers  # noqa
+            t = zh_numbers.normalize(t)
     return t
 
 
