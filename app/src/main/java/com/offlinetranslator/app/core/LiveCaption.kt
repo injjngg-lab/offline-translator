@@ -188,7 +188,7 @@ object LiveCaption {
 
     // 只有声音、没有话的内容（喘息、呻吟、尖叫、哼声）被识别出来的样子：整句只由这些字/词组成才算。
     // 有意思的应答不在里面（嗯好、不要、うん、ええ、응、yeah、ừ……照常出字幕）。和 live_caption.py 逐字一致
-    private const val NOISE_ZH = "啊阿呃额嗯恩唔哦噢喔哈呵嘿呜嗚嗷呼嘶哼嗬吁"
+    private const val NOISE_ZH = "啊阿呃额嗯恩唔哦噢喔哈呵嘿呜嗚嗷呼嘶哼嗬吁唉哎呀"
     private val NOISE_CHARS = mapOf(
         "zh" to NOISE_ZH, "yue" to NOISE_ZH,
         "ja" to "あぁアァんンうぅウゥおぉオォはハふフひヒっッえぇエェー",
@@ -197,20 +197,72 @@ object LiveCaption {
     private val NOISE_KEEP = mapOf("ja" to setOf("うん", "ううん", "ええ", "おう", "はあ"))
     private val NOISE_WORD = Regex("^(?:a+h*|aa+h+|o+h+|oo+|u+h+|m+h*|h+m+|(?:ha)+h*|(?:he){2,}h*|heh+|u+gh+|a+r*gh+|o+w+|e+h+|hu+h+|whoa+|á+|à+|ơ+|ớ+|ư+|ứ+)$")
     private val NOISE_TH = Regex("^(?:อ[๊้๋]?า+ก*|อ๊ะ|อื้อ+|อืม+|อือ+|ฮือ+|ฮึ+|ອາ+|ອື+ມ*)+$")
+    // 日语拟声里还会出现的假名（すぅ、うわああ、うぐっ、ゴホッ）：这些字也能组成正经词（すぐ、わく），所以只在带小字/长音/促音、
+    // 或同一小截重复（すんすん）时才算没有内容
+    private const val NOISE_JA_EXT = "わワすスくクむムぐグゃャこコごゴげゲほホ"
+    private const val NOISE_JA_MARK = "ぁぃぅぇぉァィゥェォゃャっッー"
+    // 识别模型没听到话时编出来的说明，不是台词
+    private val NOISE_DROP = setOf("台詞なし", "セリフなし", "无台词", "無台詞")
+    // 中文模式下单独冒出来的英文虚词/单个字母（把喘气、咳嗽听成 “The.” “I.” “H.”），整截只有它才算
+    private val ZH_STRAY_EN = setOf("the", "a", "an", "i", "it", "its", "and")
+    private val CJK_ALL = (NOISE_ZH + NOISE_CHARS.getValue("ja") + NOISE_CHARS.getValue("ko")).toSet()
+    private val TRIPLE = Regex("(.)\\1\\1")
+    private val ZZZ = Regex("z{2,}")
+
+    /** 按空白、标点切成小截（每截去掉大小写差别）（live_caption._pieces） */
+    private fun pieces(text: String): List<String> {
+        val t = Normalizer.normalize(text, Normalizer.Form.NFKC).lowercase()
+        val out = ArrayList<String>()
+        val cur = StringBuilder()
+        var i = 0
+        while (i < t.length) {
+            val cp = t.codePointAt(i)
+            if (Character.isWhitespace(cp) || isPunctOrSymbol(cp)) {
+                if (cur.isNotEmpty()) { out.add(cur.toString()); cur.setLength(0) }
+            } else cur.appendCodePoint(cp)
+            i += Character.charCount(cp)
+        }
+        if (cur.isNotEmpty()) out.add(cur.toString())
+        return out
+    }
+
+    /** 同一个字连着三个以上（うわあああ），或整截是两三个字重复两次以上（すんすん、ゲホゲホ）；ここ这种一字叠一次不算 */
+    private fun repeats(p: String): Boolean {
+        if (TRIPLE.containsMatchIn(p)) return true
+        val n = p.length
+        return (2..3).any { k -> n % k == 0 && n / k >= 2 && p == p.substring(0, k).repeat(n / k) }
+    }
+
+    private fun pieceNoise(p: String, lang: String): Boolean {
+        if (NOISE_KEEP[lang]?.contains(p) == true) return false
+        val own = NOISE_CHARS.getValue(lang)
+        if (p.all { it in own }) return true
+        if (lang == "ja" && p.all { it in own || it in NOISE_JA_EXT } && (p.any { it in NOISE_JA_MARK } || repeats(p))) return true
+        if (lang == "zh" || lang == "yue") {
+            // 中文视频里把呻吟、喘气听成别的语言：整截只有日韩拟声字（うあ、はぁ）、英文拟声词（Oh、Mmm）；正经的日韩语句子不动（自动判断语言可能还没切过去）
+            if (p.all { it in CJK_ALL }) return true
+            if (NOISE_WORD.matches(p) || p in ZH_STRAY_EN || (p.length == 1 && p[0] in 'a'..'z')) return true
+        }
+        return NOISE_WORD.matches(p) || ZZZ.matches(p)
+    }
 
     /**
      * 整句只是喘息、呻吟、尖叫这类没有内容的声音：不出字幕、不送翻译（live_caption.py is_noise；
-     * 用户 12-22：“喘息、尖叫、嚎叫这类没有内容的声音不出字幕，过滤掉”）。空串不算。
+     * 用户 12-22：“喘息、尖叫、嚎叫这类没有内容的声音不出字幕，过滤掉”）。空串不算；只有标点（中文模型把喘气听成“.”）算。
+     * 12-24 按 OpenSLR 99 成人无内容声音实测补：中文模式下的日韩拟声、日语すぅ/うわああ类、“台詞なし”。
      */
     fun isNoise(text: String?, lang: String): Boolean {
-        val bare = key(text.orEmpty())
-        if (bare.isEmpty()) return false
-        NOISE_CHARS[lang]?.let { set ->
+        val t = text.orEmpty()
+        if (t.isBlank()) return false
+        val bare = key(t)
+        if (bare.isEmpty()) return true
+        if (bare in NOISE_DROP) return true
+        if (NOISE_CHARS.containsKey(lang)) {
             if (NOISE_KEEP[lang]?.contains(bare) == true) return false
-            return bare.all { it in set }
+            return pieces(t).all { pieceNoise(it, lang) }
         }
         if (lang == "th" || lang == "lo") return NOISE_TH.matches(bare)
-        val words = Regex("\\S+").findAll(text.orEmpty()).map { key(it.value) }.filter { it.isNotEmpty() }.toList()
+        val words = Regex("\\S+").findAll(t).map { key(it.value) }.filter { it.isNotEmpty() }.toList()
         return words.isNotEmpty() && words.all { NOISE_WORD.matches(it) }
     }
 

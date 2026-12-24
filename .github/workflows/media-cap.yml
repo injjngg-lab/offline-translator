@@ -83,9 +83,20 @@ jobs:
       - name: 模拟边放边出字
         timeout-minutes: 320
         run: python3 tests/media_cap/caption_bench.py run --mc mc --models models --lang ${{ matrix.lang }} --variants ${{ needs.plan.outputs.variants }} ${{ needs.plan.outputs.scenes != '' && format('--scenes {0}', needs.plan.outputs.scenes) || '' }} --out cap-${{ matrix.lang }}.jsonl
+      - name: 没有内容的声音会不会出字幕（OpenSLR 99 成年人喘气/呻吟/尖叫等，只测不存；nonverbal_bench.py）
+        if: always()
+        continue-on-error: true
+        run: |
+          curl -fsSL -o nv.tgz https://www.openslr.org/resources/99/NonverbalVocalization.tgz && mkdir -p nv && tar xzf nv.tgz -C nv && rm nv.tgz
+          python3 tests/media_cap/nonverbal_bench.py --data nv/NonverbalVocalization --models models --langs ${{ matrix.lang }} \
+            --out nonverbal-${{ matrix.lang }}.jsonl --md nonverbal-${{ matrix.lang }}.md
+          cat nonverbal-${{ matrix.lang }}.md >> $GITHUB_STEP_SUMMARY
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'cap-${{ matrix.lang }}', path: 'cap-${{ matrix.lang }}.jsonl', retention-days: 30 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'nonverbal-${{ matrix.lang }}', path: 'nonverbal-${{ matrix.lang }}.*', retention-days: 30, if-no-files-found: ignore }
 
   report:
     needs: [ plan, bench ]

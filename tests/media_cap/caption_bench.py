@@ -12,6 +12,7 @@
            roll  V2 候选：说话中每 0.5 秒把还没定稿的录音重识别一次出灰字；没定稿的超过 6 秒就在最近 2 秒里最安静处切一刀定稿；
                  停顿 0.5 秒时定稿
            rollO10/rollO20  强制切后下一段从切点前 1/2 秒开始、按词去掉开头重复（SeamMerge.trimHead；只英越韩；12-23 量过字幕不接）
+           rollK  到点时识别还没做完就在做完那一刻补这一拍（不干等下一个整拍；12-24 App 采用）；rollT3 = 灰字每 0.3 秒一拍（更闪、多算四成，不用）
            rollW10/rollW20/rollW30  在 roll 上加“回头改”：每次定稿时把最近 W 秒内定稿过的几段连同这段一起重识别、原地替换
                  （回答用户“20 秒够吗”：看 W 从 0 到 30 秒错误率降多少、改写率涨多少）
            rollLA / rollLAW20  灰字“两次一致才显示”（live_caption.GrayAgreement，同 App LiveCaption）：只显示连续两次
@@ -37,6 +38,7 @@ import argparse
 import os
 import difflib
 import json
+import math
 import random
 import re
 import subprocess
@@ -65,6 +67,7 @@ VARIANTS = ("now", "roll", "rollLA", "rollW10", "rollW20", "rollW30", "rollLAW20
 CAPTION_VAD = "0.5"     # App CaptionEngine 的 Silero 门槛（"高/低" = 双门槛；环境变量 CAPTION_VAD 可改，做对比）
 EARLY_SILENCE = 0.5     # App EarlyCut：停顿 0.5 秒先出灰字
 TICK = 0.5              # roll：灰字刷新间隔
+FRAME_S = 0.032          # App 每 512 个采样（32 毫秒）看一次要不要刷新灰字
 CUT_SEC = 6.0           # roll：没定稿的录音最长多少秒就强制切
 CUT_SEARCH = 2.0        # roll：在最近几秒里找最安静处切
 DETECT_DELAY = 0.3      # 说话检测发现“开始说话”要的时间
@@ -408,6 +411,9 @@ def simulate(x, segs, asr: Asr, lang, variant, asr_final: Asr = None, log=None):
     mo = re.search(r"O(\d+)", variant)
     seam_sec = float(mo.group(1)) / 10 if (mo and lang in SEAM_LANGS) else 0.0   # rollO10 = 强制切后下一段从切点前 1.0 秒开始，识别后按词去掉开头重复（CaptionEngine，SeamMerge.trimHead）
     seam = {"ov": 0.0}       # 当前没定稿这段开头带了多少秒重叠
+    mt = re.search(r"T(\d+)", variant)
+    tick = float(mt.group(1)) / 10 if mt else TICK           # rollT3 = 灰字每 0.3 秒刷新一次
+    catchup = "K" in variant                                  # rollK = 到点时识别还没做完，就在做完那一刻（下一个 32 毫秒窗）补这一拍，不再干等到下一个整拍（CaptionEngine 12-24）
 
     def committed():
         return ac.join_recognized([p[2] for p in pieces if p[2]], lang) if pieces else ""
@@ -456,7 +462,7 @@ def simulate(x, segs, asr: Asr, lang, variant, asr_final: Asr = None, log=None):
         seam["ov"] = 0.0
         anchor, frozen = a0, []
         t = a0 / SR + DETECT_DELAY
-        t = (int(t / TICK) + 1) * TICK
+        t = (int(t / tick) + 1) * tick
         while t * SR < emit:
             now = int(t * SR)
             soft = None
@@ -478,6 +484,9 @@ def simulate(x, segs, asr: Asr, lang, variant, asr_final: Asr = None, log=None):
                 open0 = max(a0, c - int(seam_sec * SR))
                 seam["ov"] = (c - open0) / SR
                 anchor, frozen = open0, []
+            elif catchup and busy > t:
+                t = math.ceil(busy / FRAME_S) * FRAME_S   # 到点了但还在忙：忙完马上补
+                continue
             elif busy <= t:     # 工人空着才刷新灰字（来不及就跳过这一拍）
                 if anchor_sec and now - anchor >= anchor_sec * SR:
                     # 钉住前半截：在“钉子后 1 秒 … 现在前 0.8 秒”里最安静处切，前半截单独识别一次，以后不再重识别
@@ -497,7 +506,7 @@ def simulate(x, segs, asr: Asr, lang, variant, asr_final: Asr = None, log=None):
                 if agree is not None:
                     g = agree.feed(g)[0]
                 events.append((done, committed(), g))
-            t += TICK
+            t += tick
         if a1 - open0 > SR // 10:
             finalize(emit / SR, open0, a1)
     return events
