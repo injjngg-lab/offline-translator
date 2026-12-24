@@ -190,14 +190,16 @@ class SpeechRecognizer(
     }
 
     private fun draftRecognizer(pack: ModelPack, lang: Lang, threads: Int = 1): OfflineRecognizer {
-        if (pack.id !in draftPacks) {
+        // 按识别器算（不是按模型包）：SenseVoice 固定中文、固定韩语是两份（R94）
+        val key = recognizerKey(pack, lang)
+        if (key !in draftPacks) {
             if (draftPacks.size >= 2) {
                 warmedAt.keys.removeAll { it.startsWith("draft|") }
                 draftCache.values.forEach { it.release() }
                 draftCache.clear()
                 draftPacks.clear()
             }
-            draftPacks.add(pack.id)
+            draftPacks.add(key)
         }
         return recognizerFor(pack, lang, draftCache, threads)
     }
@@ -321,7 +323,7 @@ class SpeechRecognizer(
                 picked.label, ModelCatalog.ASR_SENSEVOICE.title,
                 if (pack.id != ModelCatalog.ASR_SENSEVOICE.id) tr("{0} 还没下载", pack.title) else null,
             )
-            return picked to fixZh(cleanup(r.text, picked), picked, ModelCatalog.ASR_SENSEVOICE)
+            return picked to fixZh(cleanup(senseVoiceText(r, picked, x), picked), picked, ModelCatalog.ASR_SENSEVOICE)
         }
         // 专用模型加载或识别出错（如内存不足）时不让这句话失败，退回 SenseVoice 的结果
         // 专用模型的结果同样要过后处理（英语的口语钟点、常见听错）：以前这条路漏了，高质量档自动模式下英语后处理不生效
@@ -330,12 +332,27 @@ class SpeechRecognizer(
         } catch (e: Exception) {
             android.util.Log.w("SpeechRecognizer", "专用识别模型出错，退回 SenseVoice", e)
             AsrStatus.set(picked.label, ModelCatalog.ASR_SENSEVOICE.title, tr("{0} 加载或识别出错（{1}）", pack.title, e.message ?: e.javaClass.simpleName))
-            fixZh(cleanup(r.text, picked), picked, ModelCatalog.ASR_SENSEVOICE)
+            fixZh(cleanup(senseVoiceText(r, picked, x), picked), picked, ModelCatalog.ASR_SENSEVOICE)
         }
         return picked to text
     }
 
-    /** [lang] 只对 Cohere 有用：同一份模型阿拉伯语、英语各建一个识别器（language 参数不同），不传按阿拉伯语 */
+    /**
+     * 自动模式里 SenseVoice 已经认过一遍、判断出是 [picked]：标签对得上就直接用这次的文字（不多花时间）；
+     * 对不上（外放、嘈杂时常标成粤语/日语/韩语，文字也跟着写错）就按判断出的语言固定语种再认一遍（R94）。
+     * 标成英语但按“夹英文词的中文”算中文的（见 [pickLang] J9）保留原文字，免得英文词丢掉。
+     */
+    private fun senseVoiceText(auto: OfflineRecognizerResult, picked: Lang, x: FloatArray): String {
+        val want = senseVoiceLang(picked)
+        val tag = auto.lang.replace(Regex("[<|>]"), "").trim().lowercase()
+        if (want == AUTO_LANG || tag == want || (picked == Lang.ZH && tag == "en")) return auto.text
+        return runCatching { decode(ModelCatalog.ASR_SENSEVOICE, x, picked).text }.getOrDefault(auto.text)
+    }
+
+    /**
+     * [lang] 是已知的说话语言（按了哪个语言的按钮），决定用哪份识别器（见 [recognizerKey]）；
+     * 不传 = 还不知道是哪种语言：SenseVoice 自己判断语种，Cohere 按阿拉伯语
+     */
     private fun decode(pack: ModelPack, samples: FloatArray, lang: Lang? = null): OfflineRecognizerResult {
         val rec = recognizerFor(pack, lang)
         lastModel = pack.id
@@ -483,10 +500,19 @@ class SpeechRecognizer(
         else -> "ar"
     }
 
+    /**
+     * 识别器缓存的键：同一个模型包、语种参数不同要各建一份（sherpa 只能在建识别器时定语种，每段传 language 对 SenseVoice 不生效）。
+     * SenseVoice 不知道语种时（自动模式判断语种）键就是包名。
+     */
+    private fun recognizerKey(pack: ModelPack, lang: Lang?): String = when (ModelCatalog.asrKind(pack)) {
+        AsrKind.COHERE_TRANSCRIBE -> "${pack.id}@${cohereLang(lang)}"
+        AsrKind.SENSE_VOICE -> senseVoiceLang(lang).let { if (it == AUTO_LANG) pack.id else "${pack.id}@$it" }
+        else -> pack.id
+    }
+
     private fun recognizerFor(pack: ModelPack, lang: Lang? = null, into: HashMap<String, OfflineRecognizer> = cache,
                               threadsOverride: Int? = null): OfflineRecognizer {
-        val cohere = ModelCatalog.asrKind(pack) == AsrKind.COHERE_TRANSCRIBE
-        val key = if (cohere) "${pack.id}@${cohereLang(lang)}" else pack.id
+        val key = recognizerKey(pack, lang)
         into[key]?.let { return it }
         if (!models.isInstalled(pack)) throw IOException(tr("缺少模型：{0}", pack.title))
         // Qwen3-ASR 没有 tokens.txt（用 tokenizer 目录），所以按需查找
@@ -501,8 +527,9 @@ class SpeechRecognizer(
         val nThreads = threadsOverride ?: if (pack.id == ModelCatalog.ASR_EN_UNIFIED.id) threads().coerceAtLeast(1) else threadsFor(kind)
         val modelConfig = when (kind) {
             AsrKind.SENSE_VOICE -> OfflineModelConfig(
-                // 语种设为 auto：一个实例同时服务中英日，模型自己判断语种，准确度几乎不受影响
-                senseVoice = OfflineSenseVoiceModelConfig(model = onnx("model"), language = "auto", useInverseTextNormalization = true),
+                // R94（12-25 真机）：以前一律 auto，按了中文按钮它仍在中英日韩粤里猜，短声音常出成日语、韩语。
+                // 已知语种就固定：真人 326 句 干净/外放/嘈杂 17.8/32.1/53.1 → 17.6/28.5/46.1%，韩语 240 句 12.8/20.5/42.8 → 12.0/19.7/39.0%，速度不变
+                senseVoice = OfflineSenseVoiceModelConfig(model = onnx("model"), language = senseVoiceLang(lang), useInverseTextNormalization = true),
                 tokens = tokens, numThreads = nThreads,
             )
             // Parakeet TDT-CTC 混合模型：官方示例按 NeMo CTC 加载，不填 modelType
@@ -589,6 +616,49 @@ class SpeechRecognizer(
     }
 
     companion object {
+        /** SenseVoice 自己判断语种 */
+        const val AUTO_LANG = "auto"
+
+        /**
+         * 已知说话语言时给 SenseVoice 的语种参数。中/日/韩固定；英语仍用 auto：固定英语时会在纯噪声里多编词
+         * （197 段纯环境噪声/音乐：auto 1045 字、固定英语 1290 字；固定中文 664、日语 495、韩语 676 都比 auto 少），
+         * 英语只在专用模型没下载时才走到这里，冒出来的外文字由 [dropForeign] 去掉。
+         */
+        fun senseVoiceLang(lang: Lang?): String = when (lang) {
+            Lang.ZH, Lang.JA, Lang.KO -> lang.code
+            else -> AUTO_LANG
+        }
+
+        private const val KANA = "\\u3041-\\u3096\\u309d\\u309e\\u30a1-\\u30fa\\u30fc-\\u30fe\\uff66-\\uff9f"
+        private const val HANGUL = "\\u1100-\\u11ff\\u3130-\\u318f\\uac00-\\ud7a3"
+        private const val HAN = "\\u3400-\\u4dbf\\u4e00-\\u9fff"
+        private const val THAI = "\\u0e00-\\u0e7f"
+        private const val LAO = "\\u0e80-\\u0eff"
+        private val FOREIGN: Map<Lang, Regex> = Lang.entries.associateWith { l ->
+            Regex("[" + when (l) {
+                Lang.ZH -> KANA + HANGUL + THAI + LAO
+                Lang.JA -> HANGUL + THAI + LAO
+                Lang.KO -> KANA + HAN + THAI + LAO
+                Lang.TH, Lang.LO -> KANA + HANGUL + HAN   // 老挝语没下专用模型时用泰语模型，出的就是泰文，不能去
+                else -> KANA + HANGUL + HAN + THAI + LAO
+            } + "]+")
+        }
+
+        /**
+         * 选了哪种语言就只出那种语言的字（R94，用户 12-25“我已经选定了中文和英语，那就只能是识别中文和英语”）：
+         * 去掉这种语言不会用到的文字；去完只剩标点就当没听清（空）。拉丁字母和数字各语言都留（中文里夹 OK、WiFi 是正常说法）。
+         */
+        fun dropForeign(text: String, lang: Lang): String {
+            val re = FOREIGN.getValue(lang)
+            if (!re.containsMatchIn(text)) return text
+            val t = re.replace(text, "").trim()
+            return if (t.any { it.isLetterOrDigit() }) t else ""
+        }
+
+        /** Qwen3-ASR 没听出话时会漏出提示词残片（整段只有 user / assistant，或开头带 language Chinese） */
+        private val PROMPT_ONLY = Regex("(?i)^[^\\p{L}\\p{N}]*(user|assistant|system)[^\\p{L}\\p{N}]*$")
+        private val PROMPT_HEAD = Regex("(?i)^language (none|chinese|cantonese|english|japanese|korean)(?![A-Za-z])\\s*")
+
         /** 热词文件的行 → createStream(hotwords) 的参数（sherpa 用 / 分隔多条；空行、注释去掉） */
         fun hotwordsArg(lines: List<String>): String =
             lines.map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }.joinToString("/")
@@ -778,6 +848,8 @@ class SpeechRecognizer(
          */
         fun cleanup(text: String, lang: Lang): String {
             var t = text.replace(Regex("<\\|[^|]*\\|>"), "").replace("<unk>", "").trim()
+            if (lang == Lang.ZH || lang == Lang.KO) t = PROMPT_HEAD.replace(t, "").let { if (PROMPT_ONLY.matches(it)) "" else it }
+            t = dropForeign(t, lang)
             // SenseVoice 的日语结果常在词与词之间夹空格（「嘘、そんな した よ」）：日文字符之间的空格去掉，英文单词之间的保留
             if (lang == Lang.JA) t = JA_INNER_SPACE.replace(t, "")
             // 12-22 真机：HAAS 把单个英文字母（罩杯、代号）出成小写「私のdから」「gは2つ」→ 孤立的单个小写字母改大写
