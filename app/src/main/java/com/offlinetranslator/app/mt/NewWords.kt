@@ -105,10 +105,30 @@ class NewWords private constructor(val version: Int, private val entries: List<E
             if (surf.isEmpty() || surf.equals(t, ignoreCase = true)) continue
             val latin = surf.all { it.code < 0x250 }
             if (latin == (to.code in LATIN_TARGETS)) continue
-            val re = Regex(Regex.escape(surf) + "\\s*(?:[（(][^）)]{0,24}[）)])?", RegexOption.IGNORE_CASE)
-            res = re.replace(res) { t }
+            res = swapCopied(res, surf, t)
+            if (t in res) continue
+            // 长词条盖住了短词条（tuanbo room 盖住 tuanbo），译文只抄了短的那截：按短词条换
+            for (p in pieces(surf)) {
+                if (!res.contains(p, ignoreCase = true)) continue
+                val pt = hits(p, from, intimate).firstOrNull { it.start == 0 && it.end == p.length }?.entry?.tr?.get(to.code) ?: continue
+                if (pt.contains(p, ignoreCase = true)) continue   // 译法本来就带原词（NFT数字藏品）的不算抄错
+                res = swapCopied(res, p, pt)
+                break
+            }
         }
         return res
+    }
+
+    private fun swapCopied(out: String, surf: String, t: String): String =
+        Regex(Regex.escape(surf) + "\\s*(?:[（(][^）)]{0,24}[）)])?", RegexOption.IGNORE_CASE).replace(out) { t }
+
+    /** 长说法里连续的几截（不含整条），长的在前；有空格按词切；没有空格的按字切、至少两个字，拉丁字母的整词不切（与 new_words._pieces 一致） */
+    private fun pieces(surf: String): List<String> {
+        if (' ' !in surf && surf.all { it.code < 0x250 }) return emptyList()
+        val sep = if (' ' in surf) " " else ""
+        val ws = if (sep.isEmpty()) surf.map { it.toString() } else surf.split(" ")
+        val low = if (sep.isEmpty()) 2 else 1
+        return (ws.size - 1 downTo low).flatMap { n -> (0..ws.size - n).map { ws.subList(it, it + n).joinToString(sep) } }
     }
 
     /** (原文说法, 译法)，最多 [LIMIT] 条 */

@@ -263,8 +263,33 @@ def fix_copied(out, text, src, tgt, intimate=False):
         latin = all(ord(c) < 0x250 for c in surf)
         if latin == (tgt in ("en", "vi")):
             continue
-        res = re.sub(re.escape(surf) + r"\s*(?:[（(][^）)]{0,24}[）)])?", lambda m: t, res, flags=re.I)
+        res = _swap_copied(res, surf, t)
+        if t in res:
+            continue
+        # 长词条盖住了短词条（tuanbo room 盖住 tuanbo），译文只抄了短的那截：按短词条换
+        for p in _pieces(surf):
+            if p.lower() not in res.lower():
+                continue
+            h = [x for x in shared().hits(p, src, intimate or FORCE_INTIMATE) if x[0] == 0 and x[1] == len(p)]
+            pt = h[0][2]["tr"].get(tgt) if h else None
+            if pt and p.lower() not in pt.lower():   # 译法本来就带原词（NFT数字藏品）的不算抄错
+                res = _swap_copied(res, p, pt)
+                break
     return res
+
+
+def _swap_copied(out, surf, t):
+    return re.sub(re.escape(surf) + r"\s*(?:[（(][^）)]{0,24}[）)])?", lambda m: t, out, flags=re.I)
+
+
+def _pieces(surf):
+    """长说法里连续的几截（不含整条），长的在前；有空格按词切；没有空格的按字切、至少两个字，拉丁字母的整词不切。与 NewWords.pieces 一致。"""
+    if " " not in surf and all(ord(c) < 0x250 for c in surf):
+        return []
+    sep = " " if " " in surf else ""
+    ws = surf.split(" ") if sep else list(surf)
+    low = 1 if sep else 2
+    return [sep.join(ws[i:i + n]) for n in range(len(ws) - 1, low - 1, -1) for i in range(len(ws) - n + 1)]
 
 
 _EN_KEEP = None
