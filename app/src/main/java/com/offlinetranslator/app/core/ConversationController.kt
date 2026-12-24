@@ -1392,11 +1392,20 @@ class ConversationController(context: Context, val settings: Settings, val model
     /** 正在收音（开始收音置真、停止收音置假）：只有这期间才出草稿 */
     @Volatile private var draftsOpen = false
 
-    private fun endDraft(): Int = synchronized(specLock) {
+    private fun endDraft(said: String = ""): Int = synchronized(specLock) {
         // 这段切出去了，但准确版可能还要排一会儿队：草稿先记下，后面几段的草稿接在它后面显示（RW14），准确版出来再销掉
         draft?.let { d ->
             val src = draftSource(d)
-            if (src.isNotBlank()) pendingTails[d.epoch] = synchronized(d) { PendingTail(d.who, d.live.from, src, d.live.translation().first, d.live.paras(src)) }
+            if (src.isNotBlank()) {
+                val t = pend(d, src, said)
+                pendingTails[d.epoch] = t
+                // 还没有正式气泡、挂在灰字上的：灰字里多出来的下一句开头当场裁掉（它马上原地转正，留着会和下一段的草稿重复）
+                if (t.said.isNotEmpty() && preview?.who == d.who) _state.update { st ->
+                    val (ps, pt) = pendingPrefix(d.epoch + 1, d.who, d.live.from)
+                    st.copy(preview = st.preview?.copy(source = ps, translation = pt, faint = 0,
+                        paras = pendingParas(d.epoch + 1, d.who, d.live.from, emptyList()).takeIf { it.size > 1 }.orEmpty()))
+                }
+            }
         }
         draft = null
         draftEpoch.getAndIncrement().also { now -> pendingTails.headMap(now - 32).clear() }
@@ -1407,7 +1416,21 @@ class ConversationController(context: Context, val settings: Settings, val model
      * 前面处理得慢时屏幕上的字不涨反缩，等准确版追上来才“突然出一大段”（用户 12-22 真机；模拟器日语时间线原文 10 秒不动）。
      * 读写都在 [specLock] 里。
      */
-    private class PendingTail(val who: Side, val from: Lang, val source: String, val translation: String, val paras: List<Para> = emptyList())
+    private class PendingTail(val who: Side, val from: Lang, val source: String, val translation: String, val paras: List<Para> = emptyList(),
+        /** 回头切的段：没裁过的草稿原文、切口左边单独认出来的字（见 [DraftRules.keepSaid]）；不是就都是空 */
+        val whole: String = source, val said: String = "")
+
+    /** 切出去的这段草稿记成什么样；[said] 不空时裁到切口 */
+    private fun pend(d: Draft, src: String, said: String): PendingTail = synchronized(d) {
+        val all = d.live.paras(src)
+        val tr = d.live.translation().first
+        if (said.isBlank()) return@synchronized PendingTail(d.who, d.live.from, src, tr, all)
+        val full = all.ifEmpty { listOf(Para(src, tr)) }
+        val kept = DraftRules.keepSaid(full, said)
+        if (kept == full) return@synchronized PendingTail(d.who, d.live.from, src, tr, all)
+        PendingTail(d.who, d.live.from, kept.fold("") { a, p -> SpeechHold.join(a, p.source, d.live.from) },
+            kept.fold("") { a, p -> TurnWindow.joinTranslation(a, p.translation, d.live.to) }, kept, src, said)
+    }
 
     /** 前面还在等准确版的几段草稿的小段，接上 [cur]（正在说的这段的小段） */
     private fun pendingParas(epoch: Int, who: Side, from: Lang, cur: List<Para>): List<Para> =
@@ -1556,7 +1579,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             else {
                 val still = synchronized(specLock) {
                     val p = pendingTails[d.epoch] ?: return@synchronized false
-                    pendingTails[d.epoch] = synchronized(d) { PendingTail(p.who, p.from, p.source, d.live.translation().first, d.live.paras(p.source)) }
+                    pendingTails[d.epoch] = pend(d, p.whole, p.said)
                     true
                 }
                 if (!still) return
@@ -1708,7 +1731,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         // 中间没有“既没人说也没排队”的空档（压着的朗读靠这两个状态决定何时放行）；
         // 一口气说太长被硬切成两段时用户其实还在说，状态也保持不变。
         // 太短的多半是咳嗽、碰撞声，直接丢弃
-        val epoch = endDraft()   // 这段话的草稿到此为止
+        val epoch = endDraft(capture?.smartPiece?.takeIf { it.samples === samples }?.said.orEmpty())   // 这段话的草稿到此为止
         if (samples.size < AudioCapture.SAMPLE_RATE * MIN_SEGMENT_SECONDS) {
             // 太短丢掉的段也记一行（诊断时能看出哪些声音被当成咳嗽、碰撞声扔了）
             runCatching { com.offlinetranslator.app.diag.DiagJournal.record("drop", mapOf("why" to "short", "sec" to samples.size / 16000.0) + (capture?.diag?.takeSeg() ?: emptyMap())) }
@@ -2541,6 +2564,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             var live: MutableList<String>? = null
             if (merged != null) {
                 removeMessage(seg.id)
+                if (seg.smart?.said?.isNotEmpty() == true) settlePending()   // 草稿里多带的下一句开头先裁掉，再并进正文
                 var drafted = ""
                 // 这一段自己的草稿并进正文，等下面的准确版来换；后面正在说的那段的草稿不动
                 updateMessage(id) { if (DraftRules.folds(it.tailEpoch, seg.epoch)) { drafted = it.tailTranslation; it.foldTail() } else it }

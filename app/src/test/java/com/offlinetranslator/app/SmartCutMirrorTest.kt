@@ -133,4 +133,28 @@ class SmartCutMirrorTest {
         assertTrue("识别一直不回来也要切：$cuts", cuts.size >= 3)
         assertTrue(cuts.zipWithNext().all { (a, b) -> b - a <= SmartCut.HARD + SmartCut.LONG_PATIENCE + 4 })
     }
+
+    /** 识别慢、打分回来时人已经又开口了：照样切在那次停顿上（12-25 模拟器整机测试：中文开口 12.6 秒才出译文） */
+    @Test
+    fun lateScoreStillCutsAtThePause() {
+        fun run(delay: Double, gap: Double, score: Double): List<Pair<Double, Double>> {
+            val cuts = ArrayList<Pair<Double, Double>>()
+            val wait = ArrayDeque<Pair<Double, SmartCut.Ask>>()
+            var now = 0.0
+            val s = SmartCut(rule("zh"), { if (it.kind == SmartCut.Kind.PAUSE) wait.addLast(now + delay to it) }, { f, t, _, _ -> cuts.add(f to t) },
+                { lo, hi, _ -> (lo + hi) / 2 }, { _, _, _ -> score })
+            for (k in 0 until (9.0 / SmartCut.FRAME).toInt()) {
+                now = k * SmartCut.FRAME
+                s.window(if (now < 3.0 || now >= 3.0 + gap && now < 6.0) 0.9f else 0.1f)
+                while (wait.isNotEmpty() && wait.first().first <= now) s.reply(wait.removeFirst().second, Heard("说完了。", emptyList(), null))
+            }
+            return cuts
+        }
+        val prompt = run(0.0, 0.6, 0.5)
+        val late = run(1.0, 0.6, 0.5)
+        assertEquals(2, prompt.size)
+        assertEquals("晚到的打分要切在同一处", prompt.first().second, late.first().second, 0.04)
+        assertEquals("后一段从又开口的地方算起", prompt[1].first, late[1].first, 0.04)
+        assertEquals("停得不够长、话没说完的不补切", 1, run(1.0, 0.6, 0.1).size)
+    }
 }

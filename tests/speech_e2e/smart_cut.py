@@ -302,6 +302,7 @@ class SmartCut:
         self.frames, self.now, self.open, self.last_cut, self.silence, self.speech_end, self.speech = 0, 0.0, -1.0, 0.0, 0.0, 0.0, 0.0
         self.wait, self.pause_asked, self.pause_no, self.next_draft, self.epoch, self.draft_busy, self.long_asked = -1.0, False, 0, 0.0, 0, False, -1.0
         self.rejected, self.long_spots, self.long_next, self.recent = deque(maxlen=32), [], 0, []
+        self.missed = {}   # 打分还没回来就又开口的停顿：编号 → (停在哪, 停了多久, 又开口的时刻, 那时说了多少)
 
     def window(self, prob):
         self.recent.append(float(prob))
@@ -314,6 +315,8 @@ class SmartCut:
                 self.open = max(self.last_cut, began - (self.HOLD_PRE_ROLL if self.from_start and self.last_cut == 0 else self.PRE_ROLL))
                 self.speech, self.next_draft, self.draft_busy, self.long_asked = 0.0, self.open + self.DRAFT_AFTER, False, -1.0
                 self.epoch += 1
+            if self.pause_asked and self.wait < 0 and self.silence >= self.WAIT_FAST:
+                self.missed[self.pause_no] = (self.speech_end, self.silence, began, self.speech)
             self.speech += FRAME
             self.speech_end, self.silence = now, 0.0
             if self.pause_asked:
@@ -357,12 +360,26 @@ class SmartCut:
         self._deliver(min(self.speech_end + 0.1, self.now), False, {self.WAIT_FAST: "pause-fast", self.WAIT_SLOW: "pause-slow"}.get(self.wait, "pause-mid"))
         return True
 
+    def _cut_late(self, at, heard):
+        """打分回来晚了、人已经接着说了：那次停顿够长就补切在那里，和识别没有延迟时一样"""
+        if at not in self.missed:
+            return
+        end, gap, began, said = self.missed.pop(at)
+        s = 0.5 if heard is None else 0.0 if not heard.text.strip() else self.score(heard, self.open, end)
+        if gap < (self.WAIT_FAST if s >= self.SCORE_DONE else self.WAIT_SLOW if s < self.SCORE_OPEN else self.WAIT_MID):
+            return
+        after, self.speech = self.speech - said, said
+        self._deliver(min(end + 0.1, self.now), False, "pause-back")
+        self.open, self.speech = max(self.last_cut, began - self.PRE_ROLL), after
+        self.next_draft = max(self.open + self.DRAFT_AFTER, self.now)
+
     def reply(self, a, heard):
         kind, _, to, epoch, at = a
         if epoch != self.epoch or self.open < 0:
             return
         if kind == "pause":
             if not self.pause_asked or at != self.pause_no:
+                self._cut_late(at, heard)
                 return
             s = 0.5 if heard is None else 0.0 if not heard.text.strip() else self.score(heard, self.open, self.speech_end)
             self.wait = self.WAIT_FAST if s >= self.SCORE_DONE else self.WAIT_SLOW if s < self.SCORE_OPEN else self.WAIT_MID
@@ -417,6 +434,7 @@ class SmartCut:
         self.last_cut = at
         self.epoch += 1
         self.wait, self.pause_asked, self.draft_busy, self.long_asked, self.long_spots = -1.0, False, False, -1.0, []
+        self.missed.clear()
         if keep:
             self.open, self.speech, self.next_draft = at, max(0.3, self.now - at), self.now + self.DRAFT_EVERY
         else:

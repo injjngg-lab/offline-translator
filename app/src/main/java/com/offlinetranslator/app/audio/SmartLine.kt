@@ -25,6 +25,8 @@ class SmartPiece(
     val startMs: Long, val endMs: Long,
     /** 切点之后已经录到多少采样了（诊断用） */
     val behind: Int,
+    /** 回头切时，这一段单独认出来的字（下刀前复核用的那次）：草稿里多出来的下一句开头按它裁掉。没有就是空 */
+    val said: String = "",
 )
 
 /**
@@ -131,13 +133,13 @@ class SmartLine(
         lastEnd = b
         val now = System.nanoTime() / 1_000_000
         // 切点后面已经又说了半秒以上，马上出下一段的草稿
-        sinceDraft = if (keepOpen) minOf(history.fed - b, RATE / 2L).toInt() else 0
+        sinceDraft = if (cutter.open >= 0) minOf(history.fed - b, RATE / 2L).toInt() else 0
         onPiece(SmartPiece(x, before, after, keepOpen, when (why) {
             "pause-fast" -> SmartCut.WAIT_FAST
             "pause-slow" -> SmartCut.WAIT_SLOW
-            "pause-mid", "pause-late" -> SmartCut.WAIT_MID
+            "pause-mid", "pause-late", "pause-back" -> SmartCut.WAIT_MID
             else -> 0.0
-        }.toFloat(), why, now - (history.fed - a) * 1000 / RATE, now - (history.fed - b) * 1000 / RATE, (history.fed - b).toInt()))
+        }.toFloat(), why, now - (history.fed - a) * 1000 / RATE, now - (history.fed - b) * 1000 / RATE, (history.fed - b).toInt(), cutter.said))
     }
 
     /** 朗读暂停过收音：前面的不接着算 */
