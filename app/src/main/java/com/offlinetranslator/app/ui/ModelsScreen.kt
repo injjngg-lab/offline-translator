@@ -125,13 +125,13 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
         ModelCatalog.packsFor(listOf(settings.myLang, settings.partnerLang), settings.mtModelUrl, settings.qualityTier)
             .map { it.id }.toSet()
     }
-    // 当前档位的全部模型，加上另一档位已下载的识别模型（方便删除腾空间）
+    // 当前档位的全部模型，加上另一档位已下载、或下了一半的模型（方便删除腾空间）
     val all = remember(refresh) {
         val tier = settings.qualityTier
         val current = ModelCatalog.allPacks(settings.mtModelUrl, tier)
         val others = QualityTier.entries.filter { it != tier }
             .flatMap { ModelCatalog.allAsrPacks(it) + ModelCatalog.mtPackFor(it, settings.mtModelUrlFor(it)) }
-            .filter { p -> current.none { it.id == p.id } && models.isInstalled(p) }
+            .filter { p -> current.none { it.id == p.id } && (models.isInstalled(p) || models.unfinishedMb(p) > 0) }
         (current + others).distinctBy { it.id }
     }
     val mtPack = all.first { ModelCatalog.isMtPack(it) }
@@ -222,6 +222,7 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                     error = errors[pack.id],
                     statusText = statusText[pack.id],
                     importing = importing && pack.id == mtPack.id,
+                    unfinishedMb = remember(refresh) { models.unfinishedMb(pack) },
                     onDownload = { start(pack) },
                     onPause = { pause(pack.id) },
                     onDelete = { confirmDelete = pack },
@@ -242,6 +243,7 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                         error = errors[pack.id],
                     statusText = statusText[pack.id],
                         importing = importing && pack.id == mtPack.id,
+                    unfinishedMb = remember(refresh) { models.unfinishedMb(pack) },
                         onDownload = { start(pack) },
                         onPause = { pause(pack.id) },
                         onDelete = { confirmDelete = pack },
@@ -266,12 +268,16 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
             titleContentColor = AppColors.Text,
             textContentColor = AppColors.TextDim,
             icon = { Icon(Icons.Outlined.DeleteOutline, null, tint = AppColors.Danger) },
-            title = { Text(tr("删除这个模型？")) },
+            title = { Text(if (pack.id in installedIds) tr("删除这个模型？") else tr("清除没下完的文件？")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(pack.title, fontWeight = FontWeight.SemiBold, color = AppColors.Text, fontSize = AppType.body)
-                    Text(tr("将释放约 {0} 空间，之后需要重新下载才能使用。", formatMb(sizeMb)), fontSize = AppType.body)
-                    if (pack.id in needed) {
+                    Text(
+                        if (pack.id in installedIds) tr("将释放约 {0} 空间，之后需要重新下载才能使用。", formatMb(sizeMb))
+                        else tr("将释放约 {0} 空间，下次要从头开始下载。", formatMb(sizeMb)),
+                        fontSize = AppType.body,
+                    )
+                    if (pack.id in needed && pack.id in installedIds) {
                         Text(
                             tr("当前语言对需要它，删除后将无法离线对话。"),
                             fontSize = AppType.body,
@@ -286,7 +292,7 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
                     center.clear(pack.id)
                     confirmDelete = null
                     localRefresh++
-                }) { Text(tr("删除"), color = AppColors.Danger, fontWeight = FontWeight.SemiBold) }
+                }) { Text(if (pack.id in installedIds) tr("删除") else tr("清除"), color = AppColors.Danger, fontWeight = FontWeight.SemiBold) }
             },
             dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(tr("取消")) } },
         )
@@ -447,6 +453,7 @@ private fun ModelCard(
     error: String?,
     statusText: String? = null,
     importing: Boolean,
+    unfinishedMb: Long,
     onDownload: () -> Unit,
     onPause: () -> Unit,
     onDelete: () -> Unit,
@@ -565,6 +572,15 @@ private fun ModelCard(
                             Text(tr("重试"), color = AppColors.Danger, fontWeight = FontWeight.SemiBold)
                         }
                     }
+                }
+            }
+
+            // 没下完的文件也占空间：给个清除入口（原来只有装好的才能删）
+            if (unfinishedMb > 0 && !installed && !active) {
+                TextButton(onClick = onDelete, modifier = Modifier.padding(start = 36.dp, top = 4.dp)) {
+                    Icon(Icons.Outlined.DeleteOutline, null, Modifier.size(16.dp), tint = AppColors.TextDim)
+                    Spacer(Modifier.width(4.dp))
+                    Text(tr("清除没下完的文件（{0}）", formatMb(unfinishedMb)), fontSize = AppType.caption, color = AppColors.TextDim)
                 }
             }
 

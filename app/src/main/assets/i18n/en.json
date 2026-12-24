@@ -1011,5 +1011,9 @@
  "旁听时戴上耳机，对方一边说，耳机里一边念译文；每句都念，跟不上时自动念快一点": "In Listen mode with earphones, hear translations while the other person is still talking; every sentence is read and it speeds up a little when falling behind",
  "用耳机麦克风收音": "Use earphone microphone",
  "用耳机上的麦克风听对方（蓝牙耳机会切到通话模式，声音会变闷）": "Use the earphone microphone to hear the other person (Bluetooth switches to call mode and sounds muffled)",
- "用手机麦克风听对方，耳机只放声音（推荐：手机放在你和对方之间）": "Use the phone microphone to hear the other person; earphones only play sound (recommended: put the phone between you)"
+ "用手机麦克风听对方，耳机只放声音（推荐：手机放在你和对方之间）": "Use the phone microphone to hear the other person; earphones only play sound (recommended: put the phone between you)",
+ "清除没下完的文件？": "Clear unfinished files?",
+ "将释放约 {0} 空间，下次要从头开始下载。": "This frees about {0}. The next download will start from the beginning.",
+ "清除": "Clear",
+ "清除没下完的文件（{0}）": "Clear unfinished files ({0})"
 }

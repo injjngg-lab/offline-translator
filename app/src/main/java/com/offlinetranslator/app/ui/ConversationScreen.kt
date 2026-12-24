@@ -1294,7 +1294,7 @@ private fun SpeakingBar(onStop: () -> Unit) {
         Spacer(Modifier.width(6.dp))
         Text(
             tr("正在朗读，按任一按钮可打断并开始说"), fontSize = AppType.caption, color = AppColors.TextDim,
-            maxLines = 1, modifier = Modifier.weight(1f),
+            maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
         )
         Text(
             tr("停止"), fontSize = AppType.caption, fontWeight = FontWeight.SemiBold, color = AppColors.Me,
@@ -1380,7 +1380,7 @@ private fun SideMicPill(
             Spacer(Modifier.width(12.dp))
             Column {
                 Text(lang.nativeName, fontSize = AppType.body, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1)
-                Text(caption, fontSize = AppType.caption, color = fg.copy(alpha = 0.75f), maxLines = 1)
+                Text(caption, fontSize = AppType.caption, color = fg.copy(alpha = 0.75f), lineHeight = 15.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
         }
     }

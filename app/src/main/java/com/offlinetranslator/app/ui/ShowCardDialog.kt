@@ -190,6 +190,6 @@ private fun CardAction(
     ) {
         Icon(icon, null, Modifier.size(20.dp), tint = fg)
         Spacer(Modifier.width(8.dp))
-        Text(label, color = fg, fontSize = AppType.body, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Text(label, color = fg, fontSize = AppType.body, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }

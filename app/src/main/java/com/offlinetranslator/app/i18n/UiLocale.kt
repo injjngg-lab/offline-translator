@@ -36,12 +36,16 @@ object UiLocale {
                     .applicationLocales = LocaleList.forLanguageTags(lang.tag())
             }
         }
+        com.offlinetranslator.app.widget.QuickWidget.refresh(context)   // 小组件文字马上跟着换（R57）
     }
 
     /** 用户在系统设置里给本应用换了语言（App 开着时）：跟着换 */
     fun onConfigurationChanged(context: Context, settings: Settings) {
         val sys = systemAppLang(context) ?: return
-        if (sys in L10n.SUPPORTED && sys != L10n.lang) { settings.uiLang = sys; L10n.set(sys) }
+        if (sys in L10n.SUPPORTED && sys != L10n.lang) {
+            settings.uiLang = sys; L10n.set(sys)
+            com.offlinetranslator.app.widget.QuickWidget.refresh(context)
+        }
     }
 
     private fun systemAppLang(context: Context): Lang? {

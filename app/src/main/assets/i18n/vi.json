@@ -1011,5 +1011,9 @@
  "旁听时戴上耳机，对方一边说，耳机里一边念译文；每句都念，跟不上时自动念快一点": "Ở chế độ nghe, đeo tai nghe để nghe bản dịch khi người kia vẫn đang nói; đọc đủ mọi câu và đọc nhanh hơn một chút khi bị chậm",
  "用耳机麦克风收音": "Dùng micrô tai nghe",
  "用耳机上的麦克风听对方（蓝牙耳机会切到通话模式，声音会变闷）": "Dùng micrô trên tai nghe để nghe người kia (tai nghe Bluetooth sẽ chuyển sang chế độ gọi, âm thanh bị đục)",
- "用手机麦克风听对方，耳机只放声音（推荐：手机放在你和对方之间）": "Dùng micrô điện thoại để nghe người kia, tai nghe chỉ phát âm thanh (khuyên dùng: đặt điện thoại giữa hai người)"
+ "用手机麦克风听对方，耳机只放声音（推荐：手机放在你和对方之间）": "Dùng micrô điện thoại để nghe người kia, tai nghe chỉ phát âm thanh (khuyên dùng: đặt điện thoại giữa hai người)",
+ "清除没下完的文件？": "Xóa các tệp tải dở?",
+ "将释放约 {0} 空间，下次要从头开始下载。": "Sẽ giải phóng khoảng {0}. Lần sau phải tải lại từ đầu.",
+ "清除": "Xóa",
+ "清除没下完的文件（{0}）": "Xóa tệp tải dở ({0})"
 }
