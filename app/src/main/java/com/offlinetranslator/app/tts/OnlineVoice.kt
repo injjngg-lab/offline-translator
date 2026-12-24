@@ -74,8 +74,14 @@ class OnlineVoice(private val settings: Settings, private val context: Context) 
                 if (!resp.isSuccessful) throw IOException(OnlineErrors.describe(resp.code, body.string()))
                 val src = body.source()
                 val plain = StringBuilder()
-                fun play(pcm: ByteArray) {
-                    if (pcm.isEmpty() || stopped()) return
+                var odd: Byte? = null
+                fun play(chunk: ByteArray) {
+                    if (chunk.isEmpty() || stopped()) return
+                    // 16 位声音两个字节一个采样点：这一块是奇数字节就把最后一个留给下一块，免得后面整段错位成噪音
+                    var pcm = odd?.let { byteArrayOf(it) + chunk } ?: chunk
+                    odd = null
+                    if (pcm.size % 2 == 1) { odd = pcm[pcm.size - 1]; pcm = pcm.copyOf(pcm.size - 1) }
+                    if (pcm.isEmpty()) return
                     val t = track ?: newTrack().also {
                         track = it
                         register(it)

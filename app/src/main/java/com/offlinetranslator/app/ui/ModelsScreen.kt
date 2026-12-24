@@ -367,7 +367,7 @@ private fun OverviewCard(
             Spacer(Modifier.height(16.dp))
             Text(
                 if (allReady) tr("已可完全离线对话，语音只在本机处理。")
-                else tr("建议连接 Wi-Fi。下载时请停留在本页，离开会暂停，回来可从断点继续。"),
+                else tr("建议连接 Wi-Fi。离开本页也会在后台继续下载，中断了可从断点继续。"),
                 fontSize = AppType.body,
                 lineHeight = 20.sp,
                 color = AppColors.TextDim,

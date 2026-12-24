@@ -196,7 +196,7 @@ class Speaker(
                             true
                         }
                     }
-                    tts.generateWithConfigAndCallback(spoken(text, lang), generationConfig(pack, lang, speed), callback)
+                    if (engines[pack.id] === tts) tts.generateWithConfigAndCallback(spoken(text, lang), generationConfig(pack, lang, speed), callback)
                 } finally {
                     genLock.unlock()
                 }
@@ -575,7 +575,9 @@ class Speaker(
                 // 边生成边播放：按句子分批生成，每批回调一次
                 val gen = generationConfig(pack, lang, speed)
                 try {
-                    genLock.withLock { tts.generateWithConfigAndCallback(spoken(text, lang), gen, callback) }
+                    // 审查 A7：换语言时 retainOnly 可能刚把这个模型放掉（它在同一把锁里放）——拿到锁后确认模型还在表里再合成，
+                    // 不在就不念这一句（原来会在已释放的原生对象上合成，闪退）
+                    genLock.withLock { if (engines[pack.id] === tts) tts.generateWithConfigAndCallback(spoken(text, lang), gen, callback) }
                 } finally {
                     chunks.put(end)
                 }
