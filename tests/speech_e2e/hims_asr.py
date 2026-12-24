@@ -208,6 +208,45 @@ cand("whisper-turbo-en", ["en"], "whisper", "k2:sherpa-onnx-whisper-turbo", {"en
      "Whisper large-v3-turbo int8（英语）", dir="whisper-turbo")
 cand("funasr-nano-en", ["en"], "funasr_nano", "k2:sherpa-onnx-funasr-nano-int8-2025-12-30", {"en": "en"},
      "FunASR-Nano int8（英语）", dir="funasr-nano")
+# D-035L（12-25，用户“中文的识别非常重要”）：快速档比 SenseVoice 更准、又不明显变慢的候选
+cand("xasr-zh", ["zh"], "zip_tdt", "k2:sherpa-onnx-x-asr-zipformer-transducer-zh-en-punct-int8-2026-06-03", {"zh": "zh"},
+     "X-ASR-zh-en 离线 int8（Zipformer 转写器 0.16B，约 100 万小时中英语料，带标点，Apache-2.0）")
+cand("sv-funasrnano", ["zh"], "sense_voice", "k2:sherpa-onnx-sense-voice-funasr-nano-int8-2025-12-17", {"zh": "zh"},
+     "Fun-ASR-Nano 的编码器 + CTC 头 int8（不跑大模型解码，和 SenseVoice 同结构同速度）")
+cand("sv2024-fp32", ["zh"], "sense_voice", "k2:sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17", {"zh": "zh"},
+     "SenseVoice 2024 不量化（看 int8 量化丢多少）", model="model.onnx")
+cand("sv2024-zh", ["zh"], "sense_voice", "k2:sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17", {"zh": "zh"},
+     "SenseVoice 2024 int8 固定只听中文", lang="zh", model="model.int8.onnx")
+# 小米新一代 Kaldi 团队 2026-06 放出的中英离线 Zipformer（约 20 万小时公开语料，不带标点；训练集含 WenetSpeech/KeSpeech/MagicData
+# 的训练部分）：小 35M / 中 73M / 大 150M 转写器，特大 300M 只有 CTC 头
+for _s, _n in (("small", "35M"), ("medium", "73M"), ("large", "150M")):
+    _q = "" if _s == "medium" else r"\.int8"   # medium 官方没放 int8
+    cand(f"xm-zip-{_s}", ["zh"], "zip_tdt", f"hf:pkufool/zipformer-{_s}", {"zh": "zh"}, f"小米 Zipformer {_s}（{_n}，转写器）",
+         inc=[rf"^encoder{_q}\.onnx$", r"^decoder\.onnx$", rf"^joiner{_q}\.onnx$", r"^data/tokens\.txt$"])
+cand("xm-zip-xlarge", ["zh"], "zip_ctc", "hf:pkufool/zipformer-xlarge", {"zh": "zh"}, "小米 Zipformer xlarge（300M，CTC）int8",
+     inc=[r"^ctc\.int8\.onnx$", r"^data/tokens\.txt$"])
+# D-001K（12-25，用户“每种语言……也都要用带口音的真人录音测，方言不算”）：越/泰/老挝/日/韩重新选型，录音用 asia5_quick.py 的固定子集
+_T5 = [r"int8\.onnx$", r"tokens\.txt$"]
+cand("vi30", ["vi"], "app", "k2:" + ac.M_ZIP_VI, {"vi": "vi"}, "App 现用越南语：Zipformer 30M int8（束宽 4，同 App）", ctrl=True, dir=ac.M_ZIP_VI)
+cand("gip15-vi", ["vi"], "zip_tdt", "hf:g-group-ai-lab/gipformer1.5-68M-rnnt", {"vi": "vi"},
+     "GipFormer 1.5（Zipformer 68M 转写器 int8，电话口音三地区自报明显好于 30M），CC BY-NC", inc=_T5)
+cand("gip15-vi-beam", ["vi"], "zip_tdt", "hf:g-group-ai-lab/gipformer1.5-68M-rnnt", {"vi": "vi"}, "同上，束宽 4", inc=_T5, beam=4, dir="gip15-vi")
+cand("vietasr86", ["vi"], "zip_tdt", "hf:dangvansam/viet-asr/int8", {"vi": "vi"}, "viet-asr（Zipformer 86M int8，自带标点和数字写法）", inc=_T5)
+cand("vietnote78", ["vi"], "zip_tdt", "hf:Kaisye/VietNote-Zipformer-78M-Streaming/offline/int8", {"vi": "vi"},
+     "VietNote 78M 离线用法 int8（越英夹杂）", inc=_T5)
+cand("cp-large-th", ["th"], "nemo_tdt", "hf:Mahasamut-Lab/chaophraya-asr-th-large/rnnt", {"th": "th"},
+     "Chao Phraya th-large（0.6B 转写器 int8 约 880 MB，公开榜 15.28 对现用 edge 17.68）", inc=_T5)
+cand("pk-dialogue-ja", ["ja"], "nemo_tdt", "hf:ktat/sherpa-onnx-nemo-parakeet-tdt_ctc-0.6b-ja-dialogue-int8", {"ja": "ja"},
+     "Parakeet 日语 0.6B 对话微调（DeNA）int8", inc=_T5)
+cand("pk-far-ja", ["ja"], "nemo_ctc", "hf:SONATSUKI/parakeet-ctc-0.6b-ja-far-field", {"ja": "ja"},
+     "Parakeet 日语 0.6B 远讲/噪声微调（CTC int8）", inc=_T5)
+cand("sv2024-ko-lock", ["ko"], "sense_voice", "k2:" + ac.M_SENSEVOICE, {"ko": "ko"},
+     "App 现用韩语快速档：SenseVoice 2024 int8，固定只听韩语", ctrl=True, lang="ko", model="model.int8.onnx", dir=ac.M_SENSEVOICE)
+cand("phon-fc-lao", ["lo"], "nemo_tdt", "nemo-hf:Phonepadith/stt_laos_fastconformer_transducer_large", {"lo": "lo"},
+     "Phonepadith 老挝语 FastConformer 114M 转写器（自报字错误率 8.4%），NeMo 导出 int8", head="tdt")
+for _l, _m in (("vi", "vi"), ("ja", "ja"), ("ko", "ko"), ("th", "th-lo"), ("lo", "th-lo")):
+    cand(f"tiny-{_l}", [_l], "tinyasr", f"hf:TelegramMessenger/TinyASR/models/{_m}.tzf.gz", {_l: _l},
+         "TinyASR（约 37 MB，4 位量化，自带 Rust 推理库，不走 onnxruntime；GPL-3.0）", inc=[rf"^{_m}\.tzf\.gz$"], dir="tiny")
 cand("firered2-ctc", ["zh"], "fire_red_ctc", "k2:sherpa-onnx-fire-red-asr2-ctc-zh_en-int8-2026-02-25", {"zh": "zh"},
      "FireRedASR2 CTC 中英 int8（520 MB）")
 
@@ -568,7 +607,7 @@ class Rec:
         if k == "app":
             self.r = ac.build_recognizer(d, lang, threads, HERE.parents[1] / "app/src/main/assets")
         elif k == "sense_voice":
-            self.r = so.OfflineRecognizer.from_sense_voice(model=_f(d, "model*.onnx"), tokens=tok, language="auto",
+            self.r = so.OfflineRecognizer.from_sense_voice(model=_f(d, o.get("model", "model*.onnx")), tokens=tok, language=o.get("lang", "auto"),
                                                            use_itn=True, num_threads=threads)
         elif k == "qwen3":
             tz = _f(d, "*tokenizer*.json", required=False) or _f(d, "*vocab.json")
@@ -635,6 +674,9 @@ class Rec:
         elif k == "canary":
             self.r = so.OfflineRecognizer.from_nemo_canary(encoder=_f(d, "*encoder*.onnx"), decoder=_f(d, "*decoder*.onnx"),
                                                            tokens=tok, src_lang=lang, tgt_lang=lang, num_threads=threads)
+        elif k == "tinyasr":
+            import hims_asr_tiny
+            self.r = hims_asr_tiny.Tiny(d, lang, threads)
         elif k == "chanpaai":
             import hims_asr_lao
             self.r = hims_asr_lao.Chanpaai(d, lm=o.get("lm", False), threads=threads)
@@ -648,7 +690,7 @@ class Rec:
             raise ValueError(k)
 
     def decode(self, wav):
-        if self.c["kind"] in ("chanpaai", "openthai_ort"):
+        if self.c["kind"] in ("chanpaai", "openthai_ort", "tinyasr"):
             return self.r.decode(wav)
         if self.c["kind"] == "moonshine_voice":
             tr = self.r.transcribe_without_streaming(np.asarray(wav, dtype=np.float32).tolist(), SR)
@@ -903,6 +945,8 @@ def fetch_hf(repo_sub, inc, dst: Path):
         hit = [f for f in files if os.path.dirname(f) == sub and re.search(pat, os.path.basename(f))]
         if not hit and sub:   # 子目录里没有就到根目录找（如 tokens.txt）
             hit = [f for f in files if "/" not in f and re.search(pat, f)]
+        if not hit and "/" in pat:   # 规则里带了子目录（如 ^data/tokens\.txt$）就按整条路径找
+            hit = [f for f in files if re.search(pat, f)]
         if not hit:
             raise FileNotFoundError(f"{repo}/{sub} 里没有 {pat}")
         want += hit

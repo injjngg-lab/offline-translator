@@ -1,0 +1,56 @@
+name: TinyASR 在 arm64 上的速度
+
+# D-001K：越/泰/老挝/日/韩识别选型。同一批真人录音，TinyASR 和 App 现用模型在 arm64 机器上比每段耗时；另试编 arm64 安卓库。
+on:
+  push:
+    branches: [ claude/project-thread-1t385t ]
+    paths: [ 'tests/ci/run-tiny-arm.txt' ]
+  workflow_dispatch:
+
+env:
+  TINY_COMMIT: 39021c5
+
+jobs:
+  speed:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: 编 TinyASR、下载模型和录音
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          pip install -q sherpa-onnx==2.0.4 numpy soundfile rapidfuzz scipy
+          git clone -q https://github.com/dkaraush/tinyasr ../tinyasr && cd ../tinyasr && git checkout -q $TINY_COMMIT
+          sed -i 's/crate-type = .*/crate-type = ["cdylib"]/' Cargo.toml && cargo build -q --release --features c-api && cd -
+          mkdir -p m/tiny data
+          for l in ko vi th-lo; do gunzip -c ../tinyasr/models/$l.tzf.gz > m/tiny/$l.tzf; done
+          gunzip -c ../tinyasr/models/silero_vad.onnx.gz > m/tiny/silero_vad.onnx
+          K=https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models
+          for p in sherpa-onnx-zipformer-vi-30M-int8-2026-02-09 sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17; do curl -sSfL $K/$p.tar.bz2 | tar xj -C m; done
+          B=https://github.com/${{ github.repository }}/releases/download/speech-e2e
+          for p in omni300-laoft fastconf-lao; do curl -sSfL $B/asr-$p.tar.bz2 | tar xj -C m; done
+          for l in ko vi lo; do curl -sSfL $B/real-$l.tar.gz | tar xz -C data; done
+          mkdir -p m/cohere2-nano; for f in encoder.onnx encoder.onnx.data decoder.onnx decoder.onnx.data tokens.txt; do
+            curl -sSfL --retry 4 -o m/cohere2-nano/$f https://huggingface.co/Sporer/sherpa-onnx-cohere-transcribe-2.0-nano-int8/resolve/main/$f; done
+      - name: 量速度
+        run: |
+          export TINYASR_LIB=$(realpath ../tinyasr/target/release/libtinyasr.so)
+          lscpu | grep -iE "model name|flags" | cut -c1-300
+          (python3 tests/ci/tiny_arm.py ko data/ko m tiny-ko,sv2024-ko-lock,cohere2-nano
+           python3 tests/ci/tiny_arm.py lo data/lo m tiny-lo,fastconf-lao,omni300-laoft
+           python3 tests/ci/tiny_arm.py vi data/vi m tiny-vi,vi30) | tee -a $GITHUB_STEP_SUMMARY
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: 用 NDK 编 arm64 安卓库
+        run: |
+          rustup target add aarch64-linux-android
+          git clone -q https://github.com/dkaraush/tinyasr && cd tinyasr && git checkout -q $TINY_COMMIT
+          sed -i 's/crate-type = .*/crate-type = ["staticlib", "cdylib"]/' Cargo.toml
+          N=$(ls -d $ANDROID_HOME/ndk/* | tail -1)/toolchains/llvm/prebuilt/linux-x86_64/bin
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$N/aarch64-linux-android26-clang
+          export RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384"
+          cargo build -q --release --features c-api --target aarch64-linux-android
+          ls -la target/aarch64-linux-android/release/libtinyasr.*
+          $N/llvm-readelf -lW target/aarch64-linux-android/release/libtinyasr.so | grep LOAD
