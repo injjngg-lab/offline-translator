@@ -478,7 +478,7 @@ fun SettingsScreen(
                         SettingsGroup(null) {
                             SettingRow(
                                 title = tr("对话里显示什么"),
-                                subtitle = tr("原文和译文都显示、只显示一种，或者选哪个用大字突出"),
+                                subtitle = tr("原文和译文都显示、只显示一种，或者选哪个用大字突出；面对面时大字总是各自看得懂的语言"),
                                 icon = Icons.Outlined.Speed,
                                 onClick = { bubbleMenu = true },
                             ) {

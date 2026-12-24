@@ -53,21 +53,21 @@ class ControlRulesTest {
         assertEquals(QuickStart.MY_SIDE, ControlRules.quickStart(listenMode = false, canAutoDetect = false))
     }
 
-    @Test fun 面对面时对方半屏的大字是他看得懂的语言() {
+    @Test fun 面对面时两个半屏的大字都是各自看得懂的语言() {
         for (view in listOf(1, 2)) {
-            assertTrue("他自己说的看原文", ControlRules.sourceMain(view, mine = true, partnerPane = true))
-            assertFalse("我说的看译文", ControlRules.sourceMain(view, mine = false, partnerPane = true))
+            assertTrue("自己说的看原文", ControlRules.sourceMain(view, mine = true, faceToFace = true))
+            assertFalse("别人说的看译文", ControlRules.sourceMain(view, mine = false, faceToFace = true))
         }
     }
 
-    @Test fun 我这边的大字照设置来() {
+    @Test fun 单屏的大字照设置来() {
         for (mine in listOf(true, false)) {
-            assertFalse("默认突出译文", ControlRules.sourceMain(2, mine, partnerPane = false))
-            assertTrue("突出原文", ControlRules.sourceMain(1, mine, partnerPane = false))
-            assertEquals("自动", mine, ControlRules.sourceMain(0, mine, partnerPane = false))
-            for (pane in listOf(true, false)) {
-                assertFalse("只译文", ControlRules.sourceMain(3, mine, pane))
-                assertTrue("只原文", ControlRules.sourceMain(4, mine, pane))
+            assertFalse("默认突出译文", ControlRules.sourceMain(2, mine, faceToFace = false))
+            assertTrue("突出原文", ControlRules.sourceMain(1, mine, faceToFace = false))
+            assertEquals("自动", mine, ControlRules.sourceMain(0, mine, faceToFace = false))
+            for (face in listOf(true, false)) {
+                assertFalse("只译文", ControlRules.sourceMain(3, mine, face))
+                assertTrue("只原文", ControlRules.sourceMain(4, mine, face))
             }
         }
     }

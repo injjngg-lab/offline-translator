@@ -905,6 +905,7 @@
  "这一轮共 %d 段，每段 排队/识别/翻译/开口后出字（秒）：": "Lượt này có %d đoạn; mỗi đoạn chờ/nhận dạng/dịch/từ lúc nói đến khi hiện chữ (giây): ",
  "对话里显示什么": "Hiện gì trong hội thoại",
  "原文和译文都显示、只显示一种，或者选哪个用大字突出": "Hiện cả bản gốc và bản dịch, chỉ một trong hai, hoặc chọn cái nào được làm nổi bằng chữ lớn",
+ "原文和译文都显示、只显示一种，或者选哪个用大字突出；面对面时大字总是各自看得懂的语言": "Hiện cả bản gốc và bản dịch, chỉ một trong hai, hoặc chọn cái nào được làm nổi bằng chữ lớn; ở chế độ “Đối diện”, chữ lớn luôn là ngôn ngữ của từng người",
  "都显示，突出原文": "Hiện cả hai, làm nổi bản gốc",
  "都显示，突出译文": "Hiện cả hai, làm nổi bản dịch",
  "只显示译文": "Chỉ bản dịch",
