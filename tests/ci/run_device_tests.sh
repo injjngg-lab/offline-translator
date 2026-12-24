@@ -48,29 +48,51 @@ adb shell run-as $PKG sh -c "'cd files/ci/models/mt-vnx && [ -f VoxNexus-MT-0.6B
 adb shell rm -rf $TMP
 adb shell run-as $PKG ls -la files/ci/models
 adb logcat -c
-adb shell am instrument -w -r -e class $PKG.OnDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee device-test.txt
+: > device-test.txt
+# 每个测试类只跑一次（先跑过的后面跳过）
+RAN=" "
+run_class() {
+  [[ "$RAN" == *" $1 "* ]] && return 0
+  RAN="$RAN$1 "
+  adb shell am instrument -w -r -e class "$PKG.$1" $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
+}
+# 快测（用户 12-24：“之后都先快速测试一下没问题再测试”）：这次改动影响到的测试类写在 tests/ci/quick-first.txt，先跑它们，
+# 没过就马上停，不再花几十分钟跑其余的
+QUICK=$(grep -v '^#' tests/ci/quick-first.txt 2>/dev/null)
+if [ -n "$QUICK" ]; then
+  # 模型由 OnDeviceTest 开头搬进 App 模型目录：先跑它里面最短的一条，把模型装好
+  adb shell am instrument -w -r -e class "$PKG.OnDeviceTest#a_nativeLibrariesLoad" $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee quick-setup.txt
+  grep -q "OK (" quick-setup.txt || { cat quick-setup.txt >> device-test.txt; echo "FAILURES!!! 装模型没成" >> device-test.txt; }
+fi
+for c in $QUICK; do run_class "$c"; done
+if grep -q "FAILURES!!!\|INSTRUMENTATION_FAILED\|Process crashed" device-test.txt; then
+  echo "快测没过，后面的不跑了"
+  adb logcat -d -s OnDeviceTest:I AndroidRuntime:E DEBUG:F libc:F | tee device-log.txt
+  exit 1
+fi
+run_class OnDeviceTest
 # 界面逐帧测试：译文逐字出来时不能闪、不能掉出屏幕（结果并入 device-test.txt 一起判定）
-adb shell am instrument -w -r -e class $PKG.StreamingFlickerTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
+run_class StreamingFlickerTest
 # 切到其他应用时继续听和翻译（R48，D-001B）：真按 Home 键，看收音、前台服务（microphone）、麦克风没被静音、后台能翻译
-adb shell am instrument -w -r -e class $PKG.BackgroundListenDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
+run_class BackgroundListenDeviceTest
 # 内录其他软件的声音（R55 实时字幕 V0）：媒体声音抓得到、通话和禁录的抓不到、放出到抓到的延迟
-adb shell am instrument -w -r -e class $PKG.CaptureProbeDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
+run_class CaptureProbeDeviceTest
 # 实时字幕 V1（R55）：内录 → 边听边识别 → 悬浮窗出原文和译文
-adb shell am instrument -w -r -e class $PKG.CaptionDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
+run_class CaptionDeviceTest
 # 默认按住说话 + 连续对话（R54，D-001H）：按着时分段照样先译、不念、并进一个气泡，松开才念；短按照旧；连续对话自动判语种、朗读开关
-adb shell am instrument -w -r -e class $PKG.PushToTalkDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
+run_class PushToTalkDeviceTest
 # RW14：录音按真实速度从“麦克风”进来连着说 1 分钟，逐 0.1 秒记屏幕上原文、译文字数，证明是随着说话一直出字
-adb shell am instrument -w -r -e class $PKG.LiveSpeechTimelineDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
+run_class LiveSpeechTimelineDeviceTest
 # 耳机同传（R82，D-001J）：旁听+当作戴耳机，对方连着说 1 分钟，说话中途就开始念、念出的覆盖全部译文（不跳过）
-adb shell am instrument -w -r -e class $PKG.EarInterpDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
+run_class EarInterpDeviceTest
 # 使用流畅度（R66，D-001S）：音量变化不许让对话页整页重组，光圈仍跟着音量变
-adb shell am instrument -w -r -e class $PKG.SmoothnessTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
+run_class SmoothnessTest
 # 诊断录屏（R71 第二批，D-002G）：只截本 App 窗口编码成 mp4，能播放、时长对、有画面
-adb shell am instrument -w -r -e class $PKG.DiagScreenDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
+run_class DiagScreenDeviceTest
 # 新词表、英语读音纠错在手机（ICU 正则）上能加载、能纠错（D-004W：电脑单测过、手机上 (?U) 编不过的教训）
-adb shell am instrument -w -r -e class $PKG.LexiconDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
+run_class LexiconDeviceTest
 # 收音诊断（R71 第三批，D-003G）：说话→8 秒空白→说话的回放，时间线直接看出空白期间音量/倍数/检测；切段原因；连续原始录音
-adb shell am instrument -w -r -e class $PKG.DiagCaptureDeviceTest $PKG.test/androidx.test.runner.AndroidJUnitRunner | tee -a device-test.txt
+run_class DiagCaptureDeviceTest
 # 取回界面截图
 mkdir -p shots
 for f in $(adb shell run-as $PKG ls files/ci/shots 2>/dev/null | tr -d '\r'); do
