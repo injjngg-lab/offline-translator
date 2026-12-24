@@ -121,6 +121,9 @@ fun IconTile(icon: ImageVector, tint: Color = AppColors.Primary) {
 
 private const val TRAILING_MAX = 0.34f
 
+/** 屏宽除以字体倍数小于这个（dp）时，设置行右边的当前值放到标题下面 */
+private const val NARROW_ROW = 260f
+
 /** 通用设置行：左侧图标 + 标题/说明，右侧任意控件 */
 @Composable
 fun SettingRow(
@@ -132,6 +135,9 @@ fun SettingRow(
     onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
+    // 窄屏加大字体：右边再放当前值，标题就只剩两三个字一行，改放到标题下面
+    val conf = androidx.compose.ui.platform.LocalConfiguration.current
+    val below = conf.screenWidthDp / conf.fontScale < NARROW_ROW
     Row(
         Modifier
             .fillMaxWidth()
@@ -151,11 +157,15 @@ fun SettingRow(
                 Spacer(Modifier.size(2.dp))
                 Text(subtitle, fontSize = AppType.caption, lineHeight = 17.sp, color = AppColors.TextDim)
             }
+            if (trailing != null && below) {
+                Spacer(Modifier.size(6.dp))
+                trailing()
+            }
         }
-        if (trailing != null) {
+        if (trailing != null && !below) {
             Spacer(Modifier.width(16.dp))
             // 右边的当前值最多占屏宽三成多，长了自己换行：以前不限宽，外语界面、大字体时把标题挤成一个字一行（12-25 逐页检查）
-            val max = (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp * TRAILING_MAX).dp
+            val max = (conf.screenWidthDp * TRAILING_MAX).dp
             Box(Modifier.widthIn(max = max), contentAlignment = Alignment.CenterEnd) {
                 androidx.compose.material3.ProvideTextStyle(
                     androidx.compose.material3.LocalTextStyle.current.copy(textAlign = androidx.compose.ui.text.style.TextAlign.End),

@@ -55,7 +55,7 @@ internal fun paneFit(h: Dp, font: Float, tools: Boolean, chip: Boolean): PaneFit
     val big = v >= header + label + MIC_BOX.value + chipH + 24f
     return PaneFit(
         bigMic = big,
-        coach = v >= header + label + MIC_BOX.value + chipH + 23f + 42f * font,
+        coach = v >= header + label + MIC_BOX.value + chipH + 40f + 42f * font,   // 外语的提示是两行：两行字 42，上下留白和小尖角约 32
         chip = v >= header + label + small + chipH,
         header = v >= header + label + small,
     )

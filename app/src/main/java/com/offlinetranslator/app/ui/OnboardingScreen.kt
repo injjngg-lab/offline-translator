@@ -299,14 +299,14 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
                 }
 
                 // 次要操作占固定高度，避免翻页时主按钮上下跳动
-                Box(Modifier.fillMaxWidth().height(44.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxWidth().heightIn(min = 44.dp), contentAlignment = Alignment.Center) {
                     when {
                         page == PAGE_MIC && !micGranted -> TextButton(onClick = { goTo(PAGE_MODELS) }) {
                             Text(tr("暂不允许"), color = AppColors.TextDim, fontSize = AppType.body)
                         }
                         page == PAGE_MODELS && missing.isNotEmpty() -> Text(
                             tr("下载完成后即可完全离线使用"),
-                            color = AppColors.TextDim, fontSize = AppType.caption,
+                            color = AppColors.TextDim, fontSize = AppType.caption, textAlign = TextAlign.Center,
                         )
                     }
                 }
@@ -435,7 +435,7 @@ private fun LangCard(lang: Lang, selected: Boolean, accent: Color, modifier: Mod
     ) {
         Column(Modifier.align(Alignment.CenterStart)) {
             Text(
-                lang.label, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+                shortLangName(lang.label), fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
                 color = if (selected) accent else AppColors.Text, maxLines = 2,
             )
             if (lang.nativeName != lang.label) {

@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -29,6 +30,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -303,20 +306,21 @@ private fun LangPicker(lang: Lang, label: String, onPick: (Lang) -> Unit) {
 
 @Composable
 private fun EmptyPhotoState(onShoot: () -> Unit, onAlbum: () -> Unit, modifier: Modifier) {
-    Column(modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+    // 分屏、大字体时放不下就能往下滑，不把“从相册选”压扁
+    Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Icon(Icons.Filled.PhotoCamera, null, Modifier.size(56.dp), tint = AppColors.Primary)
         Spacer(Modifier.height(12.dp))
         Text(tr("拍菜单、文档、合同，离线翻译"), fontSize = AppType.source, color = AppColors.Text, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(6.dp))
         Text(tr("拍正、拍清楚、光线亮一些效果最好；多页文档可以连拍或一次选多张"), fontSize = AppType.body, color = AppColors.TextDim, textAlign = TextAlign.Center)
         Spacer(Modifier.height(24.dp))
-        Button(onClick = onShoot, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+        Button(onClick = onShoot, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
             Icon(Icons.Filled.PhotoCamera, null)
             Spacer(Modifier.width(8.dp))
             Text(tr("拍照"))
         }
         Spacer(Modifier.height(12.dp))
-        OutlinedButton(onClick = onAlbum, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+        OutlinedButton(onClick = onAlbum, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
             Icon(Icons.Filled.PhotoLibrary, null)
             Spacer(Modifier.width(8.dp))
             Text(tr("从相册选"))

@@ -1039,10 +1039,16 @@ private fun ListenLayout(
             // 0.1.0-b62bc61 这里读 state.shown，永远是空的，旁听字幕整场不显示
             Crossfade(!rememberHasShown(), animationSpec = tween(AppMotion.ENTER_MS), label = "listenEmpty") { empty ->
                 if (empty) {
-                    BoxWithConstraints(
+                    Box(
                         Modifier.fillMaxSize().clipToBounds(), contentAlignment = Alignment.Center,
                     ) {
-                        ListenEmptyHint(partnerLang, showIcon = maxHeight >= 160.dp, ear = earSet, earActive = state.earInterp)
+                        // 从全到简，哪个放得下显示哪个，不出现切一半的字
+                        FirstThatFits(
+                            { ListenEmptyHint(partnerLang, showIcon = true, ear = earSet, earActive = state.earInterp) },
+                            { ListenEmptyHint(partnerLang, showIcon = false, ear = earSet, earActive = state.earInterp) },
+                            { ListenEmptyHint(partnerLang, showIcon = false, ear = earSet, earActive = state.earInterp, tip = false) },
+                            { ListenEmptyHint(partnerLang, showIcon = false, tip = false) },
+                        )
                     }
                 } else {
                     CompositionLocalProvider(
@@ -1159,7 +1165,7 @@ private fun ListenLayout(
 }
 
 @Composable
-private fun ListenEmptyHint(partnerLang: Lang, showIcon: Boolean, ear: Boolean = false, earActive: Boolean = false) {
+private fun ListenEmptyHint(partnerLang: Lang, showIcon: Boolean, ear: Boolean = false, earActive: Boolean = false, tip: Boolean = true) {
     Column(
         Modifier.widthIn(max = 320.dp).padding(horizontal = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -1187,7 +1193,7 @@ private fun ListenEmptyHint(partnerLang: Lang, showIcon: Boolean, ear: Boolean =
             )
             Spacer(Modifier.height(8.dp))
         }
-        Text(
+        if (tip) Text(
             tr("离手机近、声音大的人识别更准；两个人同时说会不准"),
             fontSize = AppType.caption, lineHeight = 17.sp,
             color = AppColors.TextDim.copy(alpha = 0.75f), textAlign = TextAlign.Center,
@@ -1244,13 +1250,14 @@ private fun SoloLayout(
         Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) {
             Crossfade(!rememberHasShown(), animationSpec = tween(AppMotion.ENTER_MS), label = "soloEmpty") { empty ->
                 if (empty) {
-                    BoxWithConstraints(
+                    Box(
                         Modifier.fillMaxSize().clipToBounds(), contentAlignment = Alignment.Center,
                     ) {
-                        EmptyHint(
-                            t, auto, flipNote = false,
-                            accent = if (auto) AppColors.Me else AppColors.TextDim,
-                            showIcon = maxHeight >= 140.dp, compact = maxHeight < 90.dp,
+                        val accent = if (auto) AppColors.Me else AppColors.TextDim
+                        FirstThatFits(
+                            { EmptyHint(t, auto, flipNote = false, accent) },
+                            { EmptyHint(t, auto, flipNote = false, accent, showIcon = false) },
+                            { EmptyHint(t, auto, flipNote = false, accent, showIcon = false, compact = true) },
                         )
                     }
                 } else {
@@ -1531,14 +1538,14 @@ private fun Pane(
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 Crossfade(!rememberHasShown(), animationSpec = tween(AppMotion.ENTER_MS), label = "empty") { empty ->
                     if (empty) {
-                        // 小屏或半屏很矮时逐级精简说明，绝不和下方按钮文字重叠
-                        BoxWithConstraints(
+                        // 小屏或半屏很矮时逐级精简说明，不切字，也不和下方按钮文字重叠
+                        Box(
                             Modifier.fillMaxSize().clipToBounds(), contentAlignment = Alignment.Center,
                         ) {
-                            val h = maxHeight
-                            EmptyHint(
-                                t, auto, flipNote = flipNote && h >= 170.dp, accent,
-                                showIcon = h >= 140.dp, compact = h < 90.dp,
+                            FirstThatFits(
+                                { EmptyHint(t, auto, flipNote, accent) },
+                                { EmptyHint(t, auto, flipNote = false, accent, showIcon = false) },
+                                { EmptyHint(t, auto, flipNote = false, accent, showIcon = false, compact = true) },
                             )
                         }
                     } else {
@@ -1601,6 +1608,20 @@ private fun Pane(
             }
         }
         }
+    }
+}
+
+/** 依次试排 [options]，显示第一个整个放得下的；都放不下就不显示（小半屏里宁可没有说明，也不出现切一半的字） */
+@Composable
+private fun FirstThatFits(vararg options: @Composable () -> Unit) {
+    androidx.compose.ui.layout.SubcomposeLayout { c ->
+        val loose = c.copy(minWidth = 0, minHeight = 0, maxHeight = androidx.compose.ui.unit.Constraints.Infinity)
+        for ((i, o) in options.withIndex()) {
+            val p = subcompose(i, o).map { it.measure(loose) }
+            val h = p.maxOfOrNull { it.height } ?: 0
+            if (h <= c.maxHeight) return@SubcomposeLayout layout(p.maxOfOrNull { it.width } ?: 0, h) { p.forEach { it.place(0, 0) } }
+        }
+        layout(0, 0) {}
     }
 }
 
