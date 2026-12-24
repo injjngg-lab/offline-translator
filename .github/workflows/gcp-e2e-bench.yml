@@ -22,9 +22,10 @@ jobs:
       max_hours: '4'
       disk_gb: '150'
       ref: ${{ inputs.ref || github.ref }}
+      trigger_file: tests/gcp/run-e2e.txt
   upload:
     needs: bench
-    if: always()
+    if: always() && needs.bench.outputs.go == 'true'
     runs-on: ubuntu-latest
     env: { GH_TOKEN: '${{ github.token }}' }
     steps:

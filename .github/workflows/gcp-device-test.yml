@@ -24,3 +24,4 @@ jobs:
       max_hours: '3'
       disk_gb: '120'
       ref: ${{ inputs.ref || github.ref }}
+      trigger_file: tests/gcp/run-device.txt
