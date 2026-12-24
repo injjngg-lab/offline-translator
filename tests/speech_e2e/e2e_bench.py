@@ -220,6 +220,11 @@ def cmd_asr(a):
                 if ep not in recs:
                     recs[ep] = ac.build_recognizer(models / ep, lang, a.threads, assets)
             print(f"  加载 {ealt} + 裁判 {ejudge}（{et} 档低于 {edb} dB 时互相裁判）", flush=True)
+    smart_rec = None
+    if ac.SMART_CUT and lang in ac.SMART_LANGS:   # 切段用的快识别（草稿那份）
+        dp = ac.draft_pack(lang)
+        smart_rec = recs.get(dp) or (ac.build_recognizer(models / dp, lang, a.threads, assets) if (models / dp).exists() else None)
+        print(f"  切段：{'按意思切（' + dp + '）' if smart_rec else '缺 ' + dp + '，照旧按停顿切'}", flush=True)
     partner = "en" if lang == "zh" else "zh"
     lid = sv = sv_check = None
     if a.auto:
@@ -256,7 +261,12 @@ def cmd_asr(a):
                 continue
             x, nmeta = acoustics.apply_meta(wav, cond, it["id"], pool)
             seg_ends = []
-            segs_raw = ac.vad_segments(x, vad, lang=lang, ends=seg_ends)
+            smart = None
+            if smart_rec is not None:   # D-001D：中文、英语按意思切段（同 App 按钮方式）
+                smart = ac.smart_segments(x, lang, smart_rec, ends=seg_ends)
+                segs_raw = [p["core"] for p in smart]
+            else:
+                segs_raw = ac.vad_segments(x, vad, lang=lang, ends=seg_ends)
             # App 同款：识别前切段首段尾旁人说话（AudioGate.trim），老挝安静判断仍按原段（SpeechRecognizer.quietPackFor）
             segs = ac.loudness_gate(segs_raw) if ac.GATE_ON else segs_raw
             lid_lang, lid_code = None, ""
@@ -290,7 +300,12 @@ def cmd_asr(a):
                 for s, (rs, gn) in zip(segs_raw, rg):
                     q = ac.quiet_pack(lang, s, t, rs, gn)
                     used.append(q if q in recs else pack)
-                raws = [ac.decode(recs[u], s)[0] for u, s in zip(used, segs)]
+                if smart is not None:
+                    raws = []
+                    for u, p in zip(used, smart):
+                        raws.append(ac.decode_piece(recs[u], u, lang, p, " ".join(raws)))
+                else:
+                    raws = [ac.decode(recs[u], s)[0] for u, s in zip(used, segs)]
                 ens = None
                 if (lang, t) in ac.ENSEMBLE:
                     ens = {"snr": [], "main": [], "alt": [], "judge": [], "pick": []}
@@ -329,6 +344,8 @@ def cmd_asr(a):
                 row.update(nmeta)
                 if lang == "zh":   # 同音纠错前的原始识别结果（分析纠错得失用）
                     row["hyp_raw"] = ac.join_recognized([ac.cleanup(x_, lang) for x_ in raws], lang) if raws else ""
+                if smart is not None:
+                    row["cut"] = [p["why"] for p in smart]
                 if any(u != pack for u in used):
                     row["quiet_segs"] = sum(u != pack for u in used)
                 if sweep:

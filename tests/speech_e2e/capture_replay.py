@@ -139,10 +139,14 @@ def speech_mask(clean, vad_model):
     return m
 
 
-def replay(x, truth, vad_model, pause, lang="en"):
-    """按 App 的链路切段，返回覆盖情况"""
+def replay(x, truth, vad_model, pause, lang="en", smart=None):
+    """按 App 的链路切段，返回覆盖情况。smart = 草稿识别器：走按意思切段那条路（D-001D，不看 pause）"""
     spans, overlaps = [], []
-    segs = ac.vad_segments(x, vad_model, silence=pause, lang=lang, spans=spans, overlaps=overlaps)
+    if smart is not None:
+        ps = ac.smart_segments(x, lang, smart)
+        segs, spans, overlaps = [p["core"] for p in ps], [(p["b"], p["e"]) for p in ps], [0] * len(ps)
+    else:
+        segs = ac.vad_segments(x, vad_model, silence=pause, lang=lang, spans=spans, overlaps=overlaps)
     assert len(segs) == len(spans) == len(overlaps)
     count = np.zeros(len(x), np.int16)
     for (a, b), s, ov in zip(spans, segs, overlaps):
@@ -187,23 +191,26 @@ def main():
     ap.add_argument("--seconds", type=float, default=280.0)
     ap.add_argument("--speeds", default="1.0,1.25")
     ap.add_argument("--pauses", default="0.44,0.8,1.0")
+    ap.add_argument("--smart", help="草稿识别模型目录（voxnexus-en 等）：再按“按意思切段”那条路跑一遍，门槛一样（D-001D）")
     ap.add_argument("--json")
     ap.add_argument("--no-gate", action="store_true", help="只量不卡（扫参数用）")
     a = ap.parse_args()
+    from pathlib import Path
+    smart = ac.build_recognizer(Path(a.smart), "en", 4) if a.smart else None
     rows, bad = [], []
     for sp in [float(v) for v in a.speeds.split(",")]:
         clean = speed(load_clean(a.wav_dir, a.seconds * sp), sp)
         truth = speech_mask(clean, a.vad)
         for name, level, bangs in CONDITIONS:
             x = device(clean, np.random.default_rng(7), level, bangs)
-            for pause in [float(v) for v in a.pauses.split(",")]:
-                r = replay(x, truth[: len(x)], a.vad, pause)
+            for pause in [float(v) for v in a.pauses.split(",") if v] + (["按意思"] if smart else []):
+                r = replay(x, truth[: len(x)], a.vad, pause, smart=smart if pause == "按意思" else None)
                 r.update(speed=sp, condition=name, pause=pause, speech_s=round(float(truth.sum()) / SR, 1))
                 rows.append(r)
                 ok = r["twice_s"] == 0 and r["cover"] >= MIN_COVER[name]
                 if not ok:
                     bad.append(r)
-                print("%s 倍速 %.2f %-5s 停顿 %.2f：盖住人声 %5.1f%%（门槛 %.0f%%） 重复交出 %.2f 秒 空白 %s 段数 %d（带切口重叠 %d 段）段长中位 %.1f 最长 %.1f"
+                print("%s 倍速 %.2f %-5s 停顿 %s：盖住人声 %5.1f%%（门槛 %.0f%%） 重复交出 %.2f 秒 空白 %s 段数 %d（带切口重叠 %d 段）段长中位 %.1f 最长 %.1f"
                       % ("通过" if ok else "不过", sp, name, pause, 100 * r["cover"], 100 * MIN_COVER[name], r["twice_s"],
                          r["gaps"], r["segments"], r["overlap_segments"], r["seg_median_s"], r["seg_max_s"]), flush=True)
     if a.json:

@@ -7,12 +7,14 @@ package com.offlinetranslator.app.cut
 class CutKit private constructor(val lang: String, val rule: CutRule, val scorer: PauseScorer, private val vadBytes: ByteArray) {
     fun newVad(): TenVad = TenVad.read(vadBytes)
 
-    /** 说话检测的门槛：小声录音（自动放大 4 倍以上）放低。中文正常音量 0.42 等得最短、字错最少，英语 0.5 */
-    fun threshold(quiet: Boolean): Float = if (quiet) QUIET_THRESHOLD else if (lang == "zh") 0.42f else 0.5f
+    /**
+     * 说话检测的门槛：中文 0.42 等得最短、字错最少；英语正常音量 0.5，小声录音（自动放大 4 倍以上）0.42。
+     * 小声再放低到 0.36 试过：外放英文视频词错一样（24.4%），等待反而从 4.7 秒变 5.5 秒；0.42 时有人说话的部分盖住 99.8% 以上。
+     */
+    fun threshold(quiet: Boolean): Float = if (quiet || lang == "zh") LOW else 0.5f
 
     companion object {
-        /** 官方版 0.42 对应手机版的 0.36：手机版没有音高那一项，小声录音上概率整体偏低 */
-        const val QUIET_THRESHOLD = 0.36f
+        private const val LOW = 0.42f
         private val LANGS = setOf("en", "zh")
         private val kits = HashMap<String, CutKit>()
 

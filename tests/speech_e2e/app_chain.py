@@ -739,6 +739,80 @@ def _make_vad(vad_model, silence, threshold=None):
     return so.VoiceActivityDetector(cfg, buffer_size_in_seconds=180)
 
 
+SMART_CUT = os.environ.get("E2E_SMART_CUT", "1") != "0"   # ConversationController.SMART_CUT（D-001D 按意思切段；=0 用原来按停顿切的做对照）
+SMART_LANGS = ("en", "zh")          # CutKit.supports
+SMART_QUIET_THRESHOLD = 0.42        # CutKit.threshold：小声录音、中文
+_smart = {}
+
+
+def draft_pack(lang):
+    """ModelCatalog.draftAsrPackFor（切段要的快识别用它）"""
+    return "voxnexus-en" if lang == "en" else pack_for(lang, "standard")   # 英语标准档这里登记的是吵时用的大号，草稿一直是小的
+
+
+def _words(rec, wav):
+    s = rec.create_stream()
+    s.accept_waveform(SR, wav)
+    rec.decode_stream(s)
+    r = s.result
+    return r.text, list(r.tokens or []), list(r.timestamps or []), getattr(r, "lang", "")
+
+
+def smart_segments(x, lang, rec, ends=None):
+    """按意思切段（SmartLine + SmartCut，D-001D）：返回 [{core, before, after, b, e, why}]；rec = 草稿那份识别器。识别当作马上出结果"""
+    import smart_cut as sc
+    if lang not in _smart:
+        _smart[lang] = (sc.TenVad(), sc.CutRule(lang))
+    vad, rule = _smart[lang]
+    boosts = []
+    if LOW_CUT:
+        x = low_cut(x)
+    x = np.asarray(auto_gain(x, boosts), dtype=np.float32)
+    if not boosts:
+        return []
+    usual = 0.42 if lang == "zh" else 0.5
+    probs = vad.windows(x, np.array([SMART_QUIET_THRESHOLD if QUIET_VAD and b >= QUIET_GAIN else usual for b in boosts]))
+
+    def hear(b, e):
+        if e - b < SR // 10:
+            return None
+        text, tokens, times, tag = _words(rec, x[b:e])
+        return ("", [], []) if "nospeech" in tag else (text, tokens, times)
+
+    out, last = [], -1
+    none = np.zeros(0, np.float32)
+    for f, t, now, why in sc.run(x, probs, lang, hear, rule):
+        a, b, keep = max(int(f * SR), 0), min(int(t * SR), len(x)), why == "sentence" or why.startswith("long")
+        if b <= a:
+            continue
+        out.append({"core": x[a:b], "before": x[max(a - 3 * SR, 0):a] if last >= 0 and a - last < SR // 20 else none,
+                    "after": x[b:min(b + SR * 3 // 2, int(now * SR))] if keep else none, "b": a, "e": b, "why": why})
+        last = b
+        if ends is not None:
+            ends.append(int(now * SR))
+    return out
+
+
+def decode_piece(rec, pack, lang, p, prev=""):
+    """SpeechRecognizer.recognizePiece：连同两侧多带的声音一起听，按词的时刻只留这一段的字；返回没后处理的文字"""
+    import smart_cut as sc
+    before, core, after = p["before"], p["core"], p["after"]
+    if not len(before) and not len(after):
+        return decode(rec, loudness_gate([core])[0] if GATE_ON else core)[0]
+    full = np.concatenate([before, core, after])
+    if pack in COHERE_HF_CANDS or pack.startswith("sherpa-onnx-qwen3-asr"):   # 给不出词的时刻
+        lead = min(len(before), 2 * SR)
+        if lang != "en" or not lead or not prev.strip():
+            return decode(rec, loudness_gate([core])[0] if GATE_ON else core)[0]
+        import seam_merge
+        return seam_merge.trim_head(prev, decode(rec, np.concatenate([before[-lead:], core]))[0].strip(), lead / SR)[0]
+    text, tokens, times, tag = _words(rec, full)
+    if "nospeech" in tag:
+        return ""
+    lag, lo = 0.27 if lang == "en" else 0.0, len(before) / SR
+    return sc.Heard.within(tokens, times, lo + lag if len(before) else -1.0, lo + len(core) / SR + lag if len(after) else 1e9, lang == "zh")
+
+
 def vad_segments(x, vad_model, silence=VAD_SILENCE, long_cut=None, cut_pause=None, cut_seconds=None, ends=None, lang=None, spans=None, overlaps=None):
     """返回 App 会交给识别的各段录音。说话检测给出的段短于 0.25 秒的丢掉；每段往前补最多 1 秒（不早于上一段结束；
     本身短于 0.4 秒的不补）。录音结束时还没说完的半句也交出去（长于 0.5 秒）。

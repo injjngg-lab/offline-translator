@@ -120,6 +120,38 @@ class Heard:
                 out[-1][2] = at
         return Heard(text, [w for w in out if w[0]], sound)
 
+    @staticmethod
+    def within(tokens, times, lo, hi, by_char):
+        """只留开始时刻在 [lo, hi) 里的词（秒，从这截录音开头算），接成文字"""
+        words = []
+        for k, at in zip(tokens, times):
+            raw = k.replace("▁", " ")
+            glue = all(c in "。？！?!，,、；：;.…" for c in raw.strip()) if by_char else not raw.startswith(" ")
+            if glue and words:
+                words[-1][0] += raw
+            else:
+                words.append([raw, at])
+        return re.sub(r"\s+", " ", "".join(w for w, at in words if lo <= at < hi)).strip()
+
+
+def joins(rule, tail, after):
+    """SentenceJoin.joins：前一段最后一片和紧接着的一段是不是一句话"""
+    l, r = rule.units(tail), rule.units(after)
+    if not l or not r:
+        return False
+    if rule.lang == "en":
+        if tail.strip()[-1] not in ".?!" or after.strip()[0].islower():
+            return True
+        return r[0] not in ("and", "but", "so", "because") and rule.model.probs(l, r)[2] < 0.25
+    return rule.model.probs(l, r)[2] < 0.4
+
+
+def split_tail(piece, lang):
+    """TurnWindow.splitTail / splitTailTight：说完整的句子 + 后面没说完的半句"""
+    t = piece.strip()
+    m = list(re.finditer(r"[。！？?!](?=.)" if lang == "zh" else r"(?<![A-Z])(?<!\bMr)(?<!\bMrs)(?<!\bMs)(?<!\bDr)(?<!\bSt)(?<!\bvs)(?<!\betc)[.!?][\"”’)]*\s+(?=\S)", t))
+    return (t[:m[-1].end()].strip(), t[m[-1].end():].strip()) if m else ("", t)
+
 
 def prosody(x):
     """说话停下之前（最多 4 秒）的音调、音量走势，10 个数"""

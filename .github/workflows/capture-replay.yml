@@ -6,7 +6,10 @@ on:
   push:
     paths:
       - 'app/src/main/java/com/offlinetranslator/app/audio/**'
+      - 'app/src/main/java/com/offlinetranslator/app/cut/**'
+      - 'app/src/main/assets/cut/**'
       - 'tests/speech_e2e/app_chain.py'
+      - 'tests/speech_e2e/smart_cut.py'
       - 'tests/speech_e2e/capture_replay.py'
       - '.github/workflows/capture-replay.yml'
   workflow_dispatch:
@@ -27,8 +30,11 @@ jobs:
           mkdir -p data models
           gh release download speech-e2e -R ${{ github.repository }} -p lf-en-explain.tar.gz -O - | tar xz -C data
           curl -fsSL -o models/silero_vad.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx
+          # 按意思切段要的快识别（D-001D）
+          gh release download model-mirror -R ${{ github.repository }} -p voxnexus-asr-en-24m.tar.bz2 -O - | tar xj -C models
+          mv models/voxnexus-asr-en-24m models/voxnexus-en
       - name: 回放
-        run: python3 tests/speech_e2e/capture_replay.py --wav-dir data --vad models/silero_vad.onnx --json capture-replay.json
+        run: python3 tests/speech_e2e/capture_replay.py --wav-dir data --vad models/silero_vad.onnx --smart models/voxnexus-en --json capture-replay.json
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: capture-replay, path: capture-replay.json }

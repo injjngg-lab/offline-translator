@@ -39,6 +39,8 @@ class SentenceJoinTest {
         assertFalse(en.joins("I met my sister at the station.", "What time is dinner?"))
         assertFalse("句号后面用 and 起头算新的一句", en.joins("I met my sister at the station.", "And then we had dinner."))
         assertTrue(zh.joins("我昨天没去，因为", "我妈生病了。"))
+        assertTrue("后面小写开头：识别自己也当一句", en.joins("This year they finally banned.", "forced child marriage."))
+        assertTrue("前面没有句号", en.joins("I would like to thank all my colleagues", "Who helped us last week."))
         assertTrue("中文里逗号就能连着说的小句也一起翻", zh.joins("我昨天去医院了。", "医生说没事。"))
         assertFalse(zh.joins("你什么时候到的？", "我刚到"))
         assertFalse(en.joins("", "Hello."))
