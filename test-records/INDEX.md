@@ -4,6 +4,14 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-24 17:50 | hims-asr（本机） | [d035l-mt.jsonl.gz](hims-asr/d035l-mt.jsonl.gz) | 记录 | 77 KB |
+| 2026-12-24 17:27 | hims-asr（本机） | [d035l-xm-blank1.jsonl.gz](hims-asr/d035l-xm-blank1.jsonl.gz) | 记录 | 105 KB |
+| 2026-12-24 16:41 | hims-asr（本机） | [d035l-report.md](hims-asr/d035l-report.md) | 报告 | 5 KB |
+| 2026-12-24 16:41 | hims-asr（本机） | [d035l-acc.jsonl.gz](hims-asr/d035l-acc.jsonl.gz) | 记录 | 516 KB |
+| 2026-12-24 16:41 | hims-asr（本机） | [d035l-asc.jsonl.gz](hims-asr/d035l-asc.jsonl.gz) | 记录 | 956 KB |
+| 2026-12-24 16:41 | hims-asr（本机） | [d035l-q.jsonl.gz](hims-asr/d035l-q.jsonl.gz) | 记录 | 1674 KB |
+| 2026-12-24 16:41 | hims-asr（本机） | [d035l-syn.jsonl.gz](hims-asr/d035l-syn.jsonl.gz) | 记录 | 956 KB |
+| 2026-12-24 16:41 | hims-asr（本机） | [d017l-quiet-raw-resweep.md](hims-asr/d017l-quiet-raw-resweep.md) | 记录 | 14 KB |
 | 2026-12-24 16:39 | new-words-eval | [report-new-words.md](new-words-eval/report-new-words.md) | 报告 | 1 KB |
 | 2026-12-24 16:39 | new-words-eval | [results-new-words.jsonl.gz](new-words-eval/results-new-words.jsonl.gz) | 记录 | 3791 KB |
 | 2026-12-24 09:26 | speech-e2e | [cand-mt-en.json](speech-e2e/cand-mt-en.json) | 记录 | 0 KB |

@@ -81063,6 +81063,99 @@ false
 ]
 }
 ],
+"quiet_enough": [
+{
+"raw": 45,
+"gain": 1,
+"snr": 40,
+"min": 25.0,
+"out": true
+},
+{
+"raw": 32,
+"gain": 1,
+"snr": 25,
+"min": 25.0,
+"out": true
+},
+{
+"raw": 31.9,
+"gain": 1,
+"snr": 45,
+"min": 25.0,
+"out": false
+},
+{
+"raw": 45,
+"gain": 1,
+"snr": 24.9,
+"min": 25.0,
+"out": false
+},
+{
+"raw": 18,
+"gain": 6,
+"snr": 48,
+"min": 25.0,
+"out": false
+},
+{
+"raw": 45,
+"gain": 8,
+"snr": 40,
+"min": 25.0,
+"out": false
+},
+{
+"raw": 45,
+"gain": 7.9,
+"snr": 40,
+"min": 25.0,
+"out": true
+},
+{
+"raw": 62,
+"gain": 16,
+"snr": 30,
+"min": 25.0,
+"out": true
+},
+{
+"raw": 62,
+"gain": 16,
+"snr": 20,
+"min": 25.0,
+"out": false
+},
+{
+"raw": null,
+"gain": 1,
+"snr": 26,
+"min": 25.0,
+"out": true
+},
+{
+"raw": null,
+"gain": 1,
+"snr": 20,
+"min": 25.0,
+"out": false
+},
+{
+"raw": 45,
+"gain": 1,
+"snr": null,
+"min": 25.0,
+"out": false
+},
+{
+"raw": 45,
+"gain": 1,
+"snr": 60,
+"min": 1000000000.0,
+"out": false
+}
+],
 "arabic": [
 {
 "text": "یह कितने کا ہै",
