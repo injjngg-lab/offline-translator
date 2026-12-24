@@ -92,22 +92,22 @@ internal fun MicWithTools(show: Boolean, mic: @Composable () -> Unit) {
     }
 }
 
-/** 轮流模式两个并排按钮下面的一行小入口 */
+/** 轮流模式两个并排按钮下面的一行小入口；界面是英语、越南语等长文字时放不下就换行，不把最后一个挤窄 */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 internal fun ToolRow(extra: (@Composable () -> Unit)? = null) {
     val tools = LocalQuickTools.current
     if (tools == null && extra == null) return
-    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically) {
+    androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth().padding(top = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         if (tools != null) {
             ToolChip(Icons.Filled.Keyboard, tr("打字翻译"), tools.onType)
-            Spacer(Modifier.width(12.dp))
             ToolChip(Icons.Filled.Bookmarks, tr("常用句"), tools.onPhrases)
         }
-        if (extra != null) {
-            if (tools != null) Spacer(Modifier.width(12.dp))
-            extra()
-        }
+        extra?.invoke()
     }
 }
 
@@ -184,7 +184,7 @@ internal fun TextInputDialog(
                 )
                 Text(
                     "${(if (side == Side.ME) myLang else partnerLang).label} → ${(if (side == Side.ME) partnerLang else myLang).label}，" +
-                        tr("译文会朗读并显示在对话里"),
+                        tr("译文显示在对话里，“朗读”开着时也会念"),
                     fontSize = AppType.caption, color = AppColors.TextDim,
                 )
             }

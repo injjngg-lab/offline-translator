@@ -252,15 +252,21 @@ def _f(d: Path, pattern, required=True):
     return str(hits[0])
 
 
-def build_recognizer(d: Path, lang, threads=4, assets: Path = None):
-    """按 App 的方式加载（SpeechRecognizer.recognizerFor）：越南语带成人词热词（modified_beam_search）"""
+def sensevoice_lang(lang):
+    """SpeechRecognizer.senseVoiceLang：已知说中/日/韩就固定语种（R94），英语和不知道时让它自己判断"""
+    return lang if lang in ("zh", "ja", "ko") else "auto"
+
+
+def build_recognizer(d: Path, lang, threads=4, assets: Path = None, lid=False):
+    """按 App 的方式加载（SpeechRecognizer.recognizerFor）：越南语带成人词热词（modified_beam_search）。
+    lid=True：拿 SenseVoice 判断语种用（自动模式），不固定语种"""
     import sherpa_onnx as so
     name = d.name
     tok = _f(d, "tokens.txt", required=False)
     if name == M_PARAFORMER_ZH:
         return so.OfflineRecognizer.from_paraformer(paraformer=_f(d, "model*.onnx"), tokens=tok, num_threads=threads)
     if name in (M_SENSEVOICE, M_SV2025) or name.startswith("sv-"):   # sv-*：自己微调的 SenseVoice（W5），加载方式同原版
-        return so.OfflineRecognizer.from_sense_voice(model=_f(d, "model*.onnx"), tokens=tok, language="auto",
+        return so.OfflineRecognizer.from_sense_voice(model=_f(d, "model*.onnx"), tokens=tok, language="auto" if lid else sensevoice_lang(lang),
                                                      use_itn=True, num_threads=threads)
     if name == "pk-unified-hw-en":
         import hims_asr as h
@@ -855,8 +861,33 @@ _JA_INNER_SPACE = re.compile(f"(?<=[{_JA_CHARS}])\\s+(?=[{_JA_CHARS}])")
 _JA_LONE_LOWER = re.compile(r"(?<![A-Za-z])[a-z](?![A-Za-z])")
 
 
+# R94：选了哪种语言就只出那种语言的字（SpeechRecognizer.dropForeign）
+_KANA = "\u3041-\u3096\u309d\u309e\u30a1-\u30fa\u30fc-\u30fe\uff66-\uff9f"
+_HANGUL = "\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3"
+_HAN = "\u3400-\u4dbf\u4e00-\u9fff"
+_THAI, _LAO = "\u0e00-\u0e7f", "\u0e80-\u0eff"
+_FOREIGN = {"zh": _KANA + _HANGUL + _THAI + _LAO, "ja": _HANGUL + _THAI + _LAO, "ko": _KANA + _HAN + _THAI + _LAO,
+            "th": _KANA + _HANGUL + _HAN, "lo": _KANA + _HANGUL + _HAN}   # 老挝语没下专用模型时用泰语模型，出泰文，不能去
+_FOREIGN = {k: re.compile(f"[{v}]+") for k, v in _FOREIGN.items()}
+_FOREIGN_REST = re.compile(f"[{_KANA + _HANGUL + _HAN + _THAI + _LAO}]+")
+_PROMPT_ONLY = re.compile(r"^[\W_]*(user|assistant|system)[\W_]*$", re.I)
+_PROMPT_HEAD = re.compile(r"^language (none|chinese|cantonese|english|japanese|korean)(?![A-Za-z])\s*", re.I)
+
+
+def drop_foreign(text, lang):
+    rx = _FOREIGN.get(lang, _FOREIGN_REST)
+    if not rx.search(text):
+        return text
+    t = rx.sub("", text).strip()
+    return t if any(c.isalnum() for c in t) else ""
+
+
 def cleanup(text, lang):
     t = _TAG.sub("", text).replace("<unk>", "").strip()
+    if lang in ("zh", "ko"):   # Qwen3-ASR 没听出话时漏出的提示词残片
+        t = _PROMPT_HEAD.sub("", t)
+        t = "" if _PROMPT_ONLY.match(t) else t
+    t = drop_foreign(t, lang)
     if lang == "ja":
         t = _JA_INNER_SPACE.sub("", t)
         t = _JA_LONE_LOWER.sub(lambda m: m.group(0).upper(), t)
@@ -901,6 +932,13 @@ _MISHEARD = [
     (re.compile(r"\bJo,? or not\b", _I), "joke or not"),
     (re.compile(r"\b(gonna|wanna|gotta) to (?=[a-z])", _I), r"\1 "),
     (re.compile(r"\bWhyd\b", _I), "Why'd"),
+    # 真机 12-25：否定词后顿一下被打了逗号（he isn't, a famous singer），快模型翻反 → 去掉；只限“a/an + 一两个词”就到句末的
+    (re.compile(
+        r"(?<!\bif )(?<!\bunless )(?<!\bwhen )(?<!\bwhether )"
+        r"(\b(?!or\b|and\b|but\b)[a-z]+ (?:is|are|was|were)(?:n't| not)|\b[a-z]+(?:'s|'re) not), "
+        r"(?=an? (?!(?:bit|little|lot|few|couple|pity|shame)\b)[a-z]+(?: (?!(?:said|says|told|thinks|thought|is|was|has|had|will|can|did|does|came|went)\b)[a-z]+)?"
+        r"(?: from (?:here|there|home))?(?:[.!?]|$|, (?:he|she|it|they|we|you|i)\b))", _I),
+     r"\1 "),
 ]
 _ECHO_SUFFIX = re.compile(r"\b([A-Za-z]{2,}?)(ly|ing|[bcdgklmnpstvz]er)\2\b", _I)
 _ECHO_WORD = re.compile(r"\b([A-Za-z]{5,}) ([A-Za-z]{4,})\b")

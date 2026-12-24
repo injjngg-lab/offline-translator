@@ -17,7 +17,8 @@ import java.io.File
  * 耳机同传（R89，D-001J，用户 12-24：“戴着耳机对方一边说，耳朵里一边听译好的中文”“旧的跳过不行”“屏幕上可以稍微牺牲一点点时间，但完整准确”）：
  * 旁听模式 + 当作戴着耳机（模拟器没有耳机），对方英语连着说约 1 分钟，录音按真实速度从“麦克风”进来。
  * 看三件事：① 对方还在说就开始念（不等整段说完）；② 念出去的文字覆盖最后屏幕上的全部译文（不跳过）；
- * ③ 每一小段从屏幕上出现到交去念隔了多久、说完后多久念完最后一段（只记录，云端机器快慢不稳）。
+ * ③ 每一小段从屏幕上出现到交去念隔了多久、说完后多久念完最后一段（只记录，云端机器快慢不稳）；
+ * ④ 点结束：马上停声、排队清空，最后半句处理完也不再念（用户 12-24 真机：“点击结束还在继续念”）。
  */
 @RunWith(AndroidJUnit4::class)
 class EarInterpDeviceTest {
@@ -70,6 +71,7 @@ class EarInterpDeviceTest {
         val pcm = longSpeech(one, 60)
         var pos = 0
         var t0 = 0L
+        // 对方说完以后录音里是静音，麦克风一直开着（点结束会停声，要量念全没有就不能点）
         val feed: (ShortArray, Int) -> Int = { buf, n ->
             if (t0 == 0L) t0 = System.nanoTime()
             for (i in 0 until n) buf[i] = if (pos + i < pcm.size) pcm[pos + i] else 0
@@ -100,14 +102,16 @@ class EarInterpDeviceTest {
                 var firstDraft = -1.0
                 fun look() {
                     if (t0 == 0L) return
-                    if (firstDraft < 0 && c.state.value.messages.any { it.side == Side.PARTNER && core(it.tailTranslation).isNotEmpty() })
+                    val st0 = c.state.value
+                    if (firstDraft < 0 && (st0.messages.any { it.side == Side.PARTNER && core(it.tailTranslation).isNotEmpty() } ||
+                            st0.preview?.let { it.side == Side.PARTNER && core(it.translation).isNotEmpty() } == true))
                         firstDraft = (System.nanoTime() - t0) / 1e9
                     val tr = c.state.value.messages.filter { it.side == Side.PARTNER && !it.draft }.joinToString("") { it.translation }
                     if (screens.lastOrNull()?.second != tr) screens.add((System.nanoTime() - t0) / 1e9 to tr)
                 }
                 while (pos < pcm.size) { look(); Thread.sleep(100) }
                 val spokeFor = (System.nanoTime() - t0) / 1e9
-                sc.onActivity { c.toggle(Side.PARTNER) }   // 停止旁听：剩下的照样念完
+                Thread.sleep(3000)   // 等停顿判断把最后一段切出来
                 val end = System.currentTimeMillis() + 300_000
                 while (System.currentTimeMillis() < end) {
                     look()
@@ -145,9 +149,30 @@ class EarInterpDeviceTest {
                 assertTrue("对方说的时候一句都没念（第一声 $firstSpeak 秒，说了 $spokeFor 秒）", firstSpeak in 0.0..spokeFor)
                 assertTrue("说到一半还没开始念（第一声 $firstSpeak 秒）", firstSpeak <= spokeFor / 2)
                 assertTrue("念出的字数只有最终译文的 %.0f%%（不许跳过）".format(ratio * 100), ratio >= 0.9)
-                assertTrue("念出的字数是最终译文的 %.0f%%（重复念太多）".format(ratio * 100), ratio <= 1.5)
+                assertTrue("念出的字数是最终译文的 %.0f%%（重复念太多）".format(ratio * 100), ratio <= 1.3)
                 assertTrue("念出的和最终译文逐字只对上 %.1f%%".format(cover * 100), cover >= 0.6)
-                assertTrue("语速超过上限", (pieces.maxOfOrNull { it.third } ?: 0f) <= 2.0f)
+                assertTrue("语速超过上限", (pieces.maxOfOrNull { it.third } ?: 0f) <= 1.5f)
+
+                // ④ 再说一遍，正在念的时候点结束
+                sc.onActivity { c.toggle(Side.PARTNER) }
+                Thread.sleep(1500)
+                pos = 0; t0 = 0L
+                val had = c.earLog.size
+                sc.onActivity { c.toggle(Side.PARTNER) }
+                val dl = System.currentTimeMillis() + 50_000
+                while (System.currentTimeMillis() < dl && c.earLog.size < had + 2) Thread.sleep(20)
+                assertTrue("第二遍没开始念", c.earLog.size > had)
+                val was = c.speaker.isSpeaking.value
+                sc.onActivity { c.toggle(Side.PARTNER) }
+                val n0 = c.earLog.size
+                Thread.sleep(100)
+                assertTrue("点了结束 0.1 秒后还在念或还有排队", !c.speaker.isSpeaking.value)
+                val quiet = System.currentTimeMillis() + 12_000
+                var again = false
+                while (System.currentTimeMillis() < quiet) { if (c.speaker.isSpeaking.value) again = true; Thread.sleep(50) }
+                log("汇总 点结束时正在念=$was 之后又念=$again 又交去念=${c.earLog.size - n0} 段")
+                assertTrue("点了结束以后又念了", !again && c.earLog.size == n0)
+                assertTrue("点了结束，字幕应当照常留着", c.state.value.messages.any { it.side == Side.PARTNER && it.translation.isNotBlank() })
             }
         } finally {
             AudioCapture.testFeed = null

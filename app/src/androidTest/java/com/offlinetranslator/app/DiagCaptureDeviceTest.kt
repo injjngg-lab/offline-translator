@@ -8,9 +8,15 @@ import com.offlinetranslator.app.audio.AudioCapture
 import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.core.MsgStatus
 import com.offlinetranslator.app.core.Side
+import com.offlinetranslator.app.diag.CrashLog
 import com.offlinetranslator.app.diag.DiagJournal
+import com.offlinetranslator.app.diag.DiagPackage
+import com.offlinetranslator.app.diag.HistoryCleaner
 import com.offlinetranslator.app.diag.RawAudio
+import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -130,5 +136,123 @@ class DiagCaptureDeviceTest {
         log("连续录音 ${raws.size} 个 共 $dur ms，开麦到关麦 $micMs ms，回放 ${(total * 1000).toLong()} ms，${raws.sumOf { it.length() }} 字节")
         assertTrue("收音时长 $micMs ms 应不短于回放 $total 秒", micMs / 1000.0 >= total - 1.0)
         assertTrue("连续录音时长 $dur ms 和收音时长 $micMs ms 对不上", kotlin.math.abs(dur - micMs) <= 1500)
+    }
+
+    /**
+     * R92（用户 12-25：两次使用的诊断数据“混在一起”“一一对应”，对话历史“一起清掉”）：
+     * 用一次 → 正在听、还有话没译完时就清除 → 再用一次 → 打包，包里只有第二次的内容。
+     */
+    @Test
+    fun clearThenPackageHasOnlySecondUse() {
+        val f = File(File(app.filesDir, "ci"), "testdata/en.wav")
+        assumeTrue("没有测试录音", f.exists())
+        val s = app.settings
+        s.myLang = Lang.ZH
+        s.partnerLang = Lang.EN
+        s.manualStop = false
+        s.autoDetect = false
+        s.speakEnabled = false
+        s.diagKeepAudio = true
+        val c = app.controller
+        val one = OnDeviceTest.readWav16k(f)
+        val data = ShortArray(8000) + ShortArray(one.size) { (one[it] * 32767f).toInt().coerceIn(-32768, 32767).toShort() } + ShortArray(24000)
+        var pos = 0
+        fun feed() {
+            pos = 0
+            var t0 = 0L
+            AudioCapture.testFeed = { buf, n ->
+                if (t0 == 0L) t0 = System.nanoTime()
+                for (i in 0 until n) buf[i] = if (pos + i < data.size) data[pos + i] else 0
+                pos += n
+                val wait = t0 + pos * 1_000_000_000L / 16000 - System.nanoTime()
+                if (wait > 0) Thread.sleep(wait / 1_000_000, (wait % 1_000_000).toInt())
+                n
+            }
+        }
+        fun waitFor(what: String, ms: Long = 180_000, ok: () -> Boolean) {
+            val end = System.currentTimeMillis() + ms
+            while (!ok()) { assertTrue("等太久：$what", System.currentTimeMillis() < end); Thread.sleep(100) }
+        }
+        fun listening() = c.state.value.let { it.activeSide != null || it.autoListening || it.holding }
+        fun kinds() = DiagJournal.snapshot().mapNotNull { runCatching { JSONObject(it) }.getOrNull() }
+        val screenDir = File(app.cacheDir, com.offlinetranslator.app.diag.ScreenRecorder.DIR)
+        val crashes = CrashLog.historyFile(app)!!
+        var cleared = 0L
+        try {
+            // 第一次用：说一句（译完）、打一句并收藏；然后又在听、又有一句没译完的时候清除
+            feed()
+            ActivityScenario.launch(MainActivity::class.java).use { sc ->
+                Thread.sleep(1500)
+                val from = System.currentTimeMillis()
+                sc.onActivity { c.submitText(Side.ME, "第一次用，斑马在下雨") }
+                sc.onActivity { c.pressStart(Side.PARTNER) }
+                waitFor("第一次的话译完") { kinds().any { it.optString("kind") == "turn" && it.optLong("t") >= from } && kinds().any { it.optString("src").contains("斑马") } }
+                waitFor("第一次的话存进对话记录", 10_000) { runBlocking { app.controller.historyStore.search("斑马").isNotEmpty() } }
+                runBlocking {
+                    val h = c.historyStore.listSessions().first()
+                    c.historyStore.toggleFavorite(h.id, c.historyStore.getSession(h.id)!!.utterances.first().id)
+                    assertTrue("收藏没存上", c.historyStore.favorites().isNotEmpty())
+                }
+                crashes.parentFile?.mkdirs()
+                crashes.appendText("第一次用时的闪退：斑马\n")
+                android.util.Log.i("OnDeviceTest", "第一次用的运行日志：斑马")
+                // 模拟器上这一段不一定录到屏，放一段假的旧录屏；待分享的包、拍照的临时照片也各放一个
+                val olds = listOf(File(screenDir, "screen-${System.currentTimeMillis()}.mp4"),
+                    File(File(app.cacheDir, com.offlinetranslator.app.diag.DiagUploader.OUT_DIR), "diag-old.otdiag"),
+                    File(File(app.cacheDir, com.offlinetranslator.app.diag.StorageJanitor.PHOTO_DIR), "old.jpg"))
+                olds.forEach { it.parentFile?.mkdirs(); it.writeText("斑马") }
+                assertTrue("第一次没有逐句录音", DiagJournal.audioDir()?.list().orEmpty().isNotEmpty())
+                assertTrue("第一次没有连续录音", RawAudio.dir()?.list().orEmpty().isNotEmpty())
+                sc.onActivity { c.submitText(Side.ME, "第一次用，这只斑马清除的时候还没有译完") }
+                assertTrue("清除前应该还在听", listening())
+                val t = System.currentTimeMillis()
+                assertTrue("没删干净", runBlocking { HistoryCleaner.clear(app, c) })
+                cleared = HistoryCleaner.clearedAt(app)
+                log("清除用了 ${System.currentTimeMillis() - t} ms")
+                assertTrue("旧录屏、待分享的包、临时照片没清：${olds.filter { it.exists() }}", olds.none { it.exists() })
+                assertFalse("清除后不该还在听", listening())
+                assertTrue("对话页没清空：${c.state.value.messages}", c.state.value.messages.isEmpty())
+                // 等几秒，看有没有旧的又写回来
+                Thread.sleep(4000)
+                assertTrue("旧的话又回到了对话页", c.state.value.messages.isEmpty())
+                assertTrue("旧的又写回对话记录", runBlocking { c.historyStore.listSessions().isEmpty() && c.historyStore.favorites().isEmpty() })
+                val late = kinds()
+                assertTrue("清除后没记“清除过”：$late", late.any { it.optString("kind") == "cleared" })
+                assertTrue("清除后又写回了旧的诊断记录：$late", late.none { it.optString("kind") in setOf("turn", "text", "fail", "drop", "unclear", "draft", "cut", "vad", "mic") })
+                assertTrue("旧录音又写回来了", DiagJournal.audioDir()?.list().isNullOrEmpty() && RawAudio.dir()?.list().isNullOrEmpty())
+            }
+            assertEquals("设置不该动", Lang.EN, s.partnerLang)
+            // 第二次用
+            feed()
+            ActivityScenario.launch(MainActivity::class.java).use { sc ->
+                Thread.sleep(1500)
+                sc.onActivity { c.submitText(Side.ME, "第二次用，企鹅在唱歌") }
+                sc.onActivity { c.pressStart(Side.PARTNER) }
+                waitFor("第二次的话说完", 60_000) { pos >= data.size }
+                sc.onActivity { c.pressEnd(Side.PARTNER, 200) }
+                waitFor("第二次的话译完") { kinds().any { it.optString("kind") == "turn" } && kinds().any { it.optString("src").contains("企鹅") } }
+                waitFor("第二次的话存进对话记录", 10_000) { runBlocking { c.historyStore.search("企鹅").isNotEmpty() } }
+            }
+        } finally {
+            AudioCapture.testFeed = null
+            c.stopListening()
+        }
+        val files = DiagPackage.collect(app, "", withAudio = true, withScreen = true).files
+        log("第二次的包：" + files.map { "${it.key} ${it.value.size}" })
+        for ((n, b) in files) if (!n.startsWith("audio/") && !n.startsWith("raw/") && !n.startsWith("screen/"))
+            assertFalse("$n 里还有第一次的内容", String(b).contains("斑马"))
+        fun text(n: String) = String(files[n] ?: ByteArray(0))
+        val rows = text("journal.jsonl").lines().filter { it.isNotBlank() }.map { JSONObject(it) }
+        assertTrue("诊断记录里有清除前的行", rows.isNotEmpty() && rows.all { it.optLong("t") >= cleared })
+        assertTrue("诊断记录里没有第二次的话", rows.any { it.optString("src").contains("企鹅") } && rows.any { it.optString("kind") == "turn" })
+        assertTrue("对话记录里没有第二次的话", files.filterKeys { it.startsWith("history/") }.values.any { String(it).contains("企鹅") })
+        assertFalse("闪退记录没清", files.containsKey("crashes.txt"))
+        assertTrue("运行日志空了", text("logcat.txt").isNotBlank())
+        assertTrue("包里要写清除时刻", text("info.txt").contains("上次清除历史和诊断数据"))
+        fun stamp(n: String) = Regex("\\d{13}").find(n)?.value?.toLong() ?: 0L
+        val clips = files.keys.filter { it.startsWith("audio/") || it.startsWith("raw/") || it.startsWith("screen/") }
+        assertTrue("没有第二次的录音：$clips", clips.any { it.startsWith("audio/") } && clips.any { it.startsWith("raw/") })
+        assertTrue("有清除前的录音录屏：$clips，清除于 $cleared", clips.all { stamp(it) >= cleared })
+        log("录屏目录 ${screenDir.list()?.toList()}")
     }
 }

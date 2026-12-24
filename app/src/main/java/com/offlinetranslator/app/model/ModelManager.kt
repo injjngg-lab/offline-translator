@@ -251,7 +251,9 @@ class ModelManager(private val context: Context, private val settings: Settings)
         val onCancel = coroutineContext[Job]?.invokeOnCompletion { call.cancel() }
         try { call.execute().use { resp ->
             if (resp.code == 416 && existing > 0) {
-                // 断点已到文件末尾（上次其实下完了），或服务器不认这个断点：重新开始
+                // 上次其实下完了（解压到一半被杀掉）：服务器报的总长等于手里的长度，直接用，不从头重下几百 MB
+                if (DownloadErrors.completeLength(resp.header("Content-Range")) == existing) { File(part.path + ".len").delete(); progress(1f); return }
+                // 服务器不认这个断点：重新开始
                 part.delete()
                 throw HttpStatusException(416)
             }
@@ -304,6 +306,9 @@ class ModelManager(private val context: Context, private val settings: Settings)
             throw e
         } finally { onCancel?.dispose() }
     }
+
+    /** 没装好的包在手机里占了多少（下了一半、解压到一半的文件）；装好了返回 0 */
+    fun unfinishedMb(pack: ModelPack): Long = if (isInstalled(pack)) 0L else installedSizeMb(pack)
 
     /** 不压缩的翻译模型（GGUF）开头四个字节固定是 GGUF；不是就说明下到的不是模型（错误页、被截断后拼错的文件） */
     internal fun looksLikeGguf(f: File): Boolean = runCatching {

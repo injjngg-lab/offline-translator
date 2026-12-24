@@ -6,9 +6,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Share
@@ -27,10 +30,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.offlinetranslator.app.core.ConversationController
 import com.offlinetranslator.app.core.Settings
 import com.offlinetranslator.app.diag.DiagJournal
 import com.offlinetranslator.app.diag.DiagPackage
 import com.offlinetranslator.app.diag.DiagUploader
+import com.offlinetranslator.app.diag.HistoryCleaner
 import com.offlinetranslator.app.i18n.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -41,7 +46,7 @@ import kotlinx.coroutines.withContext
  * 点一下 → 可写一句想说明的问题（可不填）→ 上传。传完显示“已上传”；没有上传通道或失败时自动改用系统分享。
  */
 @Composable
-fun DiagUploadRows(context: Context, s: Settings) {
+fun DiagUploadRows(context: Context, s: Settings, controller: ConversationController) {
     val scope = rememberCoroutineScope()
     var dialog by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf("") }
@@ -127,6 +132,8 @@ fun DiagUploadRows(context: Context, s: Settings) {
         icon = Icons.Outlined.Share,
         onClick = { if (!busy) send(shareOnly = true) },
     )
+    RowDivider()
+    ClearDataRow(context, controller, enabled = !busy) { result = null; failed = false }
 
     if (dialog) {
         AlertDialog(
@@ -159,6 +166,79 @@ fun DiagUploadRows(context: Context, s: Settings) {
                 if (failed) TextButton(onClick = { send(shareOnly = true) }, enabled = !busy) { Text(tr("改用分享")) }
                 else TextButton(onClick = { dialog = false }, enabled = !busy) { Text(tr("取消")) }
             },
+        )
+    }
+}
+
+/**
+ * “清除历史和诊断数据”（R92）：上传完点一下，下次上传的就只有这之后的内容，一包对应一次使用。
+ * 删了找不回来，先弹确认写清删什么、不动什么；清的时候弹窗不能关（要先等手上那句停下）。
+ */
+@Composable
+private fun ClearDataRow(context: Context, controller: ConversationController, enabled: Boolean, onCleared: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var ask by remember { mutableStateOf(false) }
+    var clearing by remember { mutableStateOf(false) }
+    var done by remember { mutableStateOf<Boolean?>(null) }
+    var sessions by remember { mutableStateOf(0) }
+    var stars by remember { mutableStateOf(0) }
+
+    SettingRow(
+        title = tr("清除历史和诊断数据"),
+        subtitle = when (done) {
+            true -> tr("清好了，下次上传只有这之后的内容")
+            false -> tr("有些文件没删掉，请再点一次")
+            null -> tr("上传完清一下，下次上传的就只有之后的内容，不会混在一起")
+        },
+        icon = Icons.Outlined.DeleteSweep,
+        iconTint = AppColors.Danger,
+        enabled = enabled,
+        onClick = {
+            if (enabled && !clearing) scope.launch {
+                sessions = runCatching { controller.historyStore.listSessions().size }.getOrDefault(0)
+                stars = runCatching { controller.historyStore.favorites().size }.getOrDefault(0)
+                done = null; ask = true
+            }
+        },
+    ) {
+        if (done == true) StatusBadge(tr("已清除"), AppColors.Success, Icons.Outlined.Check)
+    }
+
+    if (ask) {
+        AlertDialog(
+            onDismissRequest = { if (!clearing) ask = false },
+            containerColor = AppColors.Surface,
+            titleContentColor = AppColors.Text,
+            textContentColor = AppColors.Text,
+            title = { Text(tr("清除历史和诊断数据？")) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text(tr("删掉后找不回来。会删除："))
+                    Spacer(Modifier.height(6.dp))
+                    Text("• " + tr("全部对话记录：{0} 段，其中收藏的 {1} 句也会删掉", sessions, stars))
+                    Text("• " + tr("诊断用的录音、录屏、运行记录和闪退记录"))
+                    Text("• " + tr("拍照翻译的临时照片"))
+                    Spacer(Modifier.height(10.dp))
+                    Text(tr("模型、设置、词表和常用句不动，已经上传的诊断包也不受影响。正在听或正在出字幕的会先停下。"), color = AppColors.TextDim)
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !clearing,
+                    onClick = {
+                        clearing = true
+                        scope.launch {
+                            val ok = runCatching { HistoryCleaner.clear(context, controller) }.getOrDefault(false)
+                            clearing = false; ask = false; done = ok
+                            onCleared()
+                        }
+                    },
+                ) {
+                    if (clearing) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                    else Text(tr("清除"), color = AppColors.Danger)
+                }
+            },
+            dismissButton = { TextButton(onClick = { ask = false }, enabled = !clearing) { Text(tr("取消")) } },
         )
     }
 }

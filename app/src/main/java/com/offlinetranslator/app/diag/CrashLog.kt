@@ -67,6 +67,13 @@ object CrashLog {
         return report
     }
 
+    /** 清掉闪退记录；系统里这之前的退出原因也不再读 */
+    fun clear(ctx: Context) {
+        runCatching { if (::file.isInitialized) file.delete() }
+        runCatching { historyFile(ctx)?.delete() }
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong("seenExit", System.currentTimeMillis()).apply()
+    }
+
     /** 闪退历史（R71 诊断包用） */
     fun historyFile(ctx: Context): File? = File(File(ctx.filesDir, DiagJournal.DIR), "crashes.txt")
 

@@ -193,9 +193,9 @@ class ProperNamesAsia:
         out.append(text[last:])
         return "".join(out), ins
 
-    def mix_ph(self, text, src, tgt):
+    def mix_ph(self, text, src, tgt, start=0):
         """占位符做法（D-007N 本机实测更好）：专名换成 Z1、Z2…交给快模型，译完再换成目标语言标准译法（fix_output）。
-        快模型抄汉字/泰文常抄错或改拼法（头顿→原东），占位符它原样保留。返回 (换后的文字, [(占位符, 译法)])"""
+        快模型抄汉字/泰文常抄错或改拼法（头顿→原东），占位符它原样保留。返回 (换后的文字, [(占位符, 译法)])；start = 前面新词已经用掉几个编号"""
         if not ENABLED or "zh" not in (src, tgt) or src == tgt or (src if src != "zh" else tgt) not in LANGS:
             return text, []
         out, last, ins = [], 0, []
@@ -210,7 +210,7 @@ class ProperNamesAsia:
                 out.append(t[0])
                 last = b
                 continue
-            ph = f"Z{len(ins) + 1}"
+            ph = f"Z{start + len(ins) + 1}"
             sep_l = " " if src in ("vi", "ko") and a > 0 and text[a - 1].isalnum() else ""
             sep_r = " " if src in ("vi", "ko") and b < len(text) and text[b].isalnum() and not (src == "ko" and _IS_HANGUL.match(text[b])) else ""
             out.append(text[last:a])

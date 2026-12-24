@@ -386,6 +386,7 @@ class Speaker(
     private fun stopOutput() {
         track?.let { runCatching { it.pause(); it.flush() } }
         runCatching { systemTts?.stop() }
+        onlineVoice?.cancelCurrent()
     }
 
     /**

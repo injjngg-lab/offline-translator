@@ -84,14 +84,18 @@ class Settings(context: Context) {
     private val prefs: SharedPreferences =
         context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
-    private val secure: SharedPreferences = runCatching {
+    /** 第一次用到密钥时才建：建加密库要访问系统密钥库，放在启动时会拖慢打开 App（启动后由后台线程先建好，见 TranslatorApp） */
+    private val secure: SharedPreferences by lazy { runCatching {
         val key = MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
         EncryptedSharedPreferences.create(
             context, "secure_settings", key,
             EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
             EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
         )
-    }.getOrElse { context.getSharedPreferences("secure_fallback", Context.MODE_PRIVATE) }
+    }.getOrElse { context.getSharedPreferences("secure_fallback", Context.MODE_PRIVATE) } }
+
+    /** 后台线程里提前建好加密库 */
+    fun warmSecure() { secure }
 
     var myLang: Lang
         get() = Lang.fromCode(prefs.getString("myLang", null)) ?: Lang.ZH

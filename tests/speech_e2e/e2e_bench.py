@@ -216,10 +216,10 @@ def cmd_asr(a):
         if lang in ac.WHISPER_LID_LANGS:
             lid = ac.build_lid(models / ac.M_WHISPER_LID, a.threads)
             # D-006L：Whisper 说的不是中文也不是对方那一族时，App 再问 SenseVoice（pick_lang_whisper_checked）
-            sv_check = recs.get(ac.M_SENSEVOICE) or (ac.build_recognizer(models / ac.M_SENSEVOICE, "zh", a.threads)
-                                                      if (models / ac.M_SENSEVOICE).exists() else None)
+            sv_check = (ac.build_recognizer(models / ac.M_SENSEVOICE, "zh", a.threads, lid=True)   # 判断语种要另建一份不固定语种的
+                        if (models / ac.M_SENSEVOICE).exists() else None)
         else:
-            sv = recs.get(ac.M_SENSEVOICE) or ac.build_recognizer(models / ac.M_SENSEVOICE, lang, a.threads)
+            sv = ac.build_recognizer(models / ac.M_SENSEVOICE, lang, a.threads, lid=True)
             if ac.needs_whisper_assist(lang, partner):   # 越南语/泰语：SenseVoice 说是中文时用 Whisper 复核
                 lid = ac.build_lid(models / ac.M_WHISPER_LID, a.threads)
     # 人声嘈杂用的真人录音（固定挑 40 条）
@@ -349,7 +349,6 @@ def cmd_mt(a):
         if "ref_grade" not in r:
             annotate(r)
     tiers, conds = set(a.mt_tiers.split(",")), set(a.mt_conds.split(","))
-    rows = [r for r in rows if r["tier"] in tiers and r["cond"] in conds]
     if a.mt_rates:   # 只翻合成台词的这几档语速（台词多、条件多时省时间；真人录音没有语速档，不受影响）
         rates = set(a.mt_rates.split(","))
         rows = [r for r in rows if r["source"] != "synth" or r.get("rate") in rates]
@@ -372,6 +371,8 @@ def cmd_mt(a):
             continue
         keep |= {r["id"] for r in (rng.sample(uniq, cap) if len(uniq) > cap else uniq)}
     rows = [r for r in rows if r["source"] == "synth" or r["id"] in keep]
+    # 按条件/档位筛放在挑真人句之后：真人句按 干净+标准档 挑，按条件或档位拆成几个作业并行时每个作业挑到的才一样
+    rows = [r for r in rows if r["tier"] in tiers and r["cond"] in conds]
     rows.sort(key=lambda r: (r.get("dlg") or "", r["id"]))
 
     def tail(s):

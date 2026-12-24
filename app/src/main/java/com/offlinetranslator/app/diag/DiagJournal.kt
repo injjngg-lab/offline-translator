@@ -108,12 +108,17 @@ object DiagJournal {
         return name
     }
 
+    /** 全部清掉。排在写盘线程里做：之前交代要写的先写完再一起删，不会清完又冒出旧的 */
     fun clear() {
-        synchronized(lock) {
-            lines = ArrayDeque()
-            runCatching { journalFile()?.delete() }
+        runCatching {
+            writer.submit {
+                synchronized(lock) {
+                    lines = ArrayDeque()
+                    runCatching { journalFile()?.delete() }
+                }
+                runCatching { audioRoot?.listFiles()?.forEach { it.delete() } }
+            }.get(10, java.util.concurrent.TimeUnit.SECONDS)
         }
-        runCatching { audioRoot?.listFiles()?.forEach { it.delete() } }
     }
 
     /** 只留最新的 [max] 个文件，返回删了几个 */

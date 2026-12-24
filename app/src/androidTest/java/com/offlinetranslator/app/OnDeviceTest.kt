@@ -196,6 +196,45 @@ class OnDeviceTest {
         rec.release()
     }
 
+    /**
+     * R94（用户 12-25 真机）：点了哪个语言的按钮就只能出哪个语言的字。最难的情形：把别的语言的录音、
+     * 只有零点几秒的短声音（像“啊”“哦”“嗯”那么长）喂给每个按钮，正式识别和边说边出的草稿都不许冒出外文字。
+     */
+    @Test
+    fun c1_pickedLanguageOnly() {
+        val rec = SpeechRecognizer(app.models, { QualityTier.STANDARD }) { 4 }
+        val waves = listOf("zh.wav", "ja.wav", "en.wav").map { File(src, it) }.filter { it.exists() }.map { it.name to readWav16k(it) }
+        assertTrue("没有测试录音", waves.isNotEmpty())
+        val kana = "\\u3041-\\u3096\\u30a1-\\u30fa"; val hangul = "\\uac00-\\ud7a3"; val han = "\\u4e00-\\u9fff"; val thai = "\\u0e00-\\u0eff"
+        val banned = mapOf(
+            Lang.ZH to kana + hangul + thai, Lang.EN to kana + hangul + han + thai, Lang.JA to hangul + thai, Lang.KO to kana + han + thai,
+            Lang.VI to kana + hangul + han + thai, Lang.TH to kana + hangul + han, Lang.LO to kana + hangul + han,
+        ).mapValues { Regex("[${it.value}]") }
+        fun cuts(x: FloatArray): List<FloatArray> {
+            // 整段 + 声音最大处附近 0.25 / 0.4 / 0.6 秒，两头各垫 0.2 秒静音
+            val peak = (x.indices step 160).maxBy { i -> (i until minOf(i + 1600, x.size)).sumOf { (x[it] * x[it]).toDouble() } }
+            return listOf(x) + listOf(4000, 6400, 9600).map { n ->
+                val from = (peak - n / 2).coerceIn(0, maxOf(0, x.size - n))
+                FloatArray(3200) + x.copyOfRange(from, minOf(x.size, from + n)) + FloatArray(3200)
+            }
+        }
+        val bad = mutableListOf<String>()
+        for ((lang, re) in banned) {
+            if (!app.models.isInstalled(ModelCatalog.asrPackFor(lang, QualityTier.STANDARD)) &&
+                !(lang in ModelCatalog.SENSEVOICE_LANGS && app.models.isInstalled(ModelCatalog.ASR_SENSEVOICE))) { log("只出${lang.zhLabel}：模型没下载，跳过"); continue }
+            for ((name, x) in waves) cuts(x).forEachIndexed { i, y ->
+                val t = System.currentTimeMillis()
+                val a = rec.recognize(lang, y); val ms = System.currentTimeMillis() - t
+                val d = rec.recognizeDraft(lang, y)
+                log("只出${lang.zhLabel} $name#$i ($ms ms): '$a' / 草稿 '$d'")
+                if (re.containsMatchIn(a) || re.containsMatchIn(d)) bad += "${lang.zhLabel} $name#$i: '$a' / '$d'"
+            }
+            rec.retainOnly(listOf(lang))
+        }
+        rec.release()
+        assertTrue("点了一种语言却出了别的语言：$bad", bad.isEmpty())
+    }
+
     @Test
     fun c2_vietnameseHotwordsConfigLoads() {
         // 越南语识别用 modified_beam_search + 热词 + bpe 词表：确认原生库接受这套配置（配置错误会直接崩溃或抛异常）

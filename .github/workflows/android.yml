@@ -3,7 +3,9 @@ name: 打包与测试
 on:
   push:
     branches: [ main ]
+  # 先快后慢（用户 12-25）：草稿状态的 PR 只跑“编译安装包 + 单元测试”（几分钟）；快测过了把 PR 转成“可审阅”才跑模拟器和真实模型测试
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 # 同一个分支/PR 连续推送时只跑最新的一次：旧的还在跑会和新的同时往 apk-latest 传安装包，互相顶掉（上传 404）
@@ -37,6 +39,8 @@ jobs:
         run: ./scripts/fetch-deps.sh
       - name: 单元测试
         run: ./gradlew --no-daemon testDebugUnitTest
+      - name: 设备测试代码能编译（免得慢测试开起来才发现编不过）
+        run: ./gradlew --no-daemon compileDebugAndroidTestKotlin
       - name: 诊断上传自检（R71：凭据能写收件箱、不能写本仓库；单元测试加密的样例包传上去供开发者用私钥核对）
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         env:
@@ -125,6 +129,8 @@ jobs:
 
   model-tests:
     name: 真实模型测试（识别 / 翻译 / 朗读 / 整条流程）
+    needs: build   # 编译和单元测试过了才开慢测试
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -184,6 +190,8 @@ jobs:
 
   device-tests:
     name: 安卓模拟器测试
+    needs: build   # 编译和单元测试过了才开慢测试
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     permissions:
       contents: write

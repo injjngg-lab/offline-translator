@@ -615,6 +615,9 @@ class AudioCapture(private val vadModelPath: String) {
         }
     }
 
+    /** 等已经停掉的收音收完尾（最后半句交出、麦克风释放、诊断记录写完关麦那行） */
+    suspend fun awaitStopped() { synchronized(lock) { last }?.join() }
+
     /** 释放说话检测器。不阻塞：等最后一轮收音结束后在后台释放。 */
     fun release() {
         val toWait: Job?
