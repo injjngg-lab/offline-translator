@@ -288,6 +288,9 @@ class OfflineTranslator(
 
     private fun promptThreads(): Int = maxOf(settings.threads, DeviceProfile.fastCores())
 
+    private fun vnxThreads(): Int = DeviceProfile.vnxThreads(settings.threads, Runtime.getRuntime().availableProcessors())
+    private fun vnxPromptThreads(): Int = DeviceProfile.vnxPromptThreads(settings.threads, Runtime.getRuntime().availableProcessors())
+
     /**
      * 高质量档已加载 7B：按设置决定是否同时留一个 1.8B 给短句用。要求大内存手机（标称 12GB 以上）、
      * 系统没报内存紧张、1.8B 已下载；加载失败就算了，全部用 7B。
@@ -425,7 +428,7 @@ class OfflineTranslator(
                 releaseVnxBase()
                 vnxBasePath = b.path
                 if (!VnxBridge.available) return 0L
-                val h = VnxBridge.nativeLoad(b.path, settings.threads, promptThreads())
+                val h = VnxBridge.nativeLoad(b.path, vnxThreads(), vnxPromptThreads())
                 if (h != 0L) vnxBaseHandle = h
                 return vnxBaseHandle
             }
@@ -437,7 +440,7 @@ class OfflineTranslator(
         releaseVnx()
         vnxPath = f.path
         if (!VnxBridge.available) return 0L
-        val h = VnxBridge.nativeLoad(f.path, settings.threads, promptThreads())
+        val h = VnxBridge.nativeLoad(f.path, vnxThreads(), vnxPromptThreads())
         if (h != 0L) vnxHandle = h
         return vnxHandle
     }
@@ -528,43 +531,58 @@ class OfflineTranslator(
         if (v == 0L) return null
         // 同 buildPrompt：口语时间数字先改成阿拉伯数字；D-001W：快模型不认术语表，新词（团播）先换成普通说法（多人一起直播）
         // D-002W：改为直接换成目标语言译法（NewWords.MIX_FOR_VNX，新词翻对 12.4%→35.2%，不加时间）
-        val words = when {
-            NewWords.PLAIN_FOR_UNGLOSSED -> NewWords.plainFor(piece, from)
-            NewWords.MIX_FOR_VNX -> NewWords.mixFor(piece, from, to)
-            else -> piece
+        // D-008W：快模型会把换进去的中文再改写（团播→群组直播），名词类新词改用占位符 Z1…，译完换回；占位符丢了用换译法的原文再翻一次
+        val (words, nw) = when {
+            NewWords.PLAIN_FOR_UNGLOSSED -> NewWords.plainFor(piece, from) to emptyList()
+            NewWords.MIX_FOR_VNX -> NewWords.mixPhFor(piece, from, to)
+            else -> piece to emptyList()
         }
-        val out: String?
+        var out = vnxRun(v, words, nw, from, to, adult, onText)
+        if (nw.isNotEmpty()) {
+            NewWords.phUsed++
+            if (out == null && !cancelRequested) {
+                NewWords.phLost++   // 重翻多花一句的时间，次数进诊断记录
+                out = vnxRun(v, NewWords.mixFor(piece, from, to), emptyList(), from, to, adult, onText)
+            }
+        }
+        if (out == null || unusable(out, piece)) return null
+        lastModel = (if (v == vnxBaseHandle) vnxBasePath else vnxPath)?.let { File(it).name.removeSuffix(".gguf") }
+        return plainVnx(out, from, to, adult)
+    }
+
+    /** [vnxTranslate] 的一次翻译：专名、生词换占位符 → 快模型 → 换回。[nw] = 新词已经换进 [words] 的占位符；有占位符丢了返回 null */
+    private fun vnxRun(v: Long, words: String, nw: List<Pair<String, String>>, from: Lang, to: Lang, adult: Boolean, onText: (String) -> Boolean): String? {
         if (from == Lang.EN || to == Lang.EN) {
             // D-006E：英↔中专名先换标准译法（中→英换英文、英→中换占位符 Z1），译完再修补/换回（与 prompts.vnx_names_in/out 一致）
-            val (named, inserted) = ProperNames.mixFor(words, from, to)
+            val (named, inserted) = ProperNames.mixFor(words, from, to, nw.size)
             val input = SpokenNumbers.normalize(named, from)
             val ph = inserted.any { it.ph.isNotEmpty() }
             // D-004W：英语原文里不认识的词（不在词频表、不是新词、不是成人词表的词）先换成占位符，翻完换回原词——不让快模型瞎猜（pornogium→色情作品）。
             // 亲密语境不换（俚语多，宁可不动）；占位符被模型弄丢了就用原句再翻一次（快模型一句 0.1～0.2 秒）
             val (masked, pairs) = if (from == Lang.EN && !adult && to != Lang.EN) EnSound.oovMask(input, NewWords.enKeep()) else input to emptyList()
-            // 流式出字时占位符（专名 Z1、生词 XQZ）当场换回再显示
-            val show: (String) -> String = { t -> EnSound.oovRestore(t, pairs).let { if (ph) ProperNames.fixPartial(it, inserted) else it } }
-            var raw = VnxBridge.nativeTranslate(v, masked, from.code, to.code) { onText(show(it)) }?.trim()
+            // 流式出字时占位符（新词/专名 Z1、生词 XQZ）当场换回再显示；专名先换，末尾半个占位符由后换的一步藏掉
+            val names: (String) -> String = { t ->
+                val n = if (ph) inserted.fold(t) { r, i -> r.replace(Regex(i.ph + "(?![0-9])"), Regex.escapeReplacement(i.tr)) } else t
+                if (ph || nw.isNotEmpty()) ProperNamesAsia.fixPartial(n, nw) else n
+            }
+            var raw = VnxBridge.nativeTranslate(v, masked, from.code, to.code) { onText(names(EnSound.oovRestore(it, pairs))) }?.trim()
             if (raw != null && pairs.isNotEmpty()) {
                 raw = if (pairs.all { raw!!.contains(it.first) }) EnSound.oovRestore(raw, pairs)
-                    else VnxBridge.nativeTranslate(v, input, from.code, to.code) { onText(if (ph) ProperNames.fixPartial(it, inserted) else it) }?.trim()
+                    else VnxBridge.nativeTranslate(v, input, from.code, to.code) { onText(names(it)) }?.trim()
             }
-            out = raw?.let { ProperNames.fixOutput(it, inserted, from, to) }
-        } else {
-            // D-009N：中↔越泰日韩的冷门地名人名先换成占位符 Z1…（快模型不认术语表，抄汉字/泰文常抄错），译完换回标准译法；
-            // 大名（快模型本来认识）不换；占位符被它弄丢了，改用直接把译法换进原文再翻一次（与 prompts.NAMES_ASIA_VNX、run_eval 一致）
-            val (phText, ins) = if (ProperNamesAsia.MIX_FOR_VNX) ProperNamesAsia.mixPhFor(words, from, to) else words to emptyList()
-            val input = SpokenNumbers.normalize(phText, from)
-            var o = VnxBridge.nativeTranslate(v, input, from.code, to.code) { onText(if (ins.isEmpty()) it else ProperNamesAsia.fixPartial(it, ins)) }?.trim()
-            if (o != null && ins.isNotEmpty()) {
-                o = ProperNamesAsia.fixOutput(o, ins, to.code)
-                    ?: VnxBridge.nativeTranslate(v, SpokenNumbers.normalize(ProperNamesAsia.mixFor(words, from, to), from), from.code, to.code) { onText(it) }?.trim()
-            }
-            out = o
+            if (raw != null && nw.isNotEmpty()) raw = ProperNamesAsia.fixOutput(raw, nw, to.code)
+            return raw?.let { ProperNames.fixOutput(it, inserted, from, to) }
         }
-        if (out == null || unusable(out, piece)) return null
-        lastModel = (if (v == vnxBaseHandle) vnxBasePath else vnxPath)?.let { File(it).name.removeSuffix(".gguf") }
-        return plainVnx(out, from, to, adult)
+        // D-009N：中↔越泰日韩的冷门地名人名先换成占位符 Z1…（快模型不认术语表，抄汉字/泰文常抄错），译完换回标准译法；
+        // 大名（快模型本来认识）不换；占位符被它弄丢了，改用直接把译法换进原文再翻一次（与 prompts.NAMES_ASIA_VNX、run_eval 一致）
+        val (phText, names) = if (ProperNamesAsia.MIX_FOR_VNX) ProperNamesAsia.mixPhFor(words, from, to, nw.size) else words to emptyList()
+        val ins = nw + names
+        val input = SpokenNumbers.normalize(phText, from)
+        val o = VnxBridge.nativeTranslate(v, input, from.code, to.code) { onText(if (ins.isEmpty()) it else ProperNamesAsia.fixPartial(it, ins)) }?.trim()
+        if (o == null || ins.isEmpty()) return o
+        ProperNamesAsia.fixOutput(o, ins, to.code)?.let { return it }
+        if (nw.isNotEmpty()) return null   // 有新词占位符：由 vnxTranslate 换成直接换译法的原文重来（专名那一步照样走）
+        return VnxBridge.nativeTranslate(v, SpokenNumbers.normalize(ProperNamesAsia.mixFor(words, from, to), from), from.code, to.code) { onText(it) }?.trim()
     }
 
     /**

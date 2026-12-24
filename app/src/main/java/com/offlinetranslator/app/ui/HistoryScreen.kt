@@ -375,7 +375,7 @@ private fun SectionHeader(label: String, modifier: Modifier = Modifier) {
     )
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun SessionCard(
     s: SessionSummary,
@@ -406,23 +406,21 @@ private fun SessionCard(
                     lineHeight = 22.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.height(HistoryDims.Gap))
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                // 语言标签 + 时间 + 收藏数，一行放不下就换行，不省略
+                androidx.compose.foundation.layout.FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(HistoryDims.Gap), verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
                     LangPairTag("${s.langA.label} ⇄ ${s.langB.label}")
-                    Spacer(Modifier.width(HistoryDims.Gap))
                     Text(
                         tr("{0} · {1} 句", HistoryFormat.timeRange(s.startedAt, s.lastActiveAt), s.count),
                         fontSize = 13.sp,
                         color = AppColors.TextDim,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
                     )
-                    if (s.favoriteCount > 0) {
-                        Spacer(Modifier.width(HistoryDims.Gap))
+                    if (s.favoriteCount > 0) Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.Star, tr("含收藏"), Modifier.size(14.dp), tint = AppColors.Accent)
                         Spacer(Modifier.width(2.dp))
                         Text("${s.favoriteCount}", fontSize = 13.sp, color = AppColors.Accent)

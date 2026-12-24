@@ -22,6 +22,11 @@ data class UpdateInfo(
     /** APK 文件名（和 update.json 在同一个 release 下） */
     val apkName: String,
 ) {
+    /** 存到本地，进程被系统重启后还能认出“等着装的是哪个包”；[parse] 能原样读回 */
+    fun toJson(): String = JSONObject()
+        .put("versionCode", versionCode).put("versionName", versionName).put("sha", sha).put("builtAt", builtAt)
+        .put("size", size).put("sha256", sha256).put("certSha256", certSha256).put("apk", apkName).toString()
+
     companion object {
         fun parse(json: String): UpdateInfo {
             val o = JSONObject(json)
@@ -70,6 +75,11 @@ object UpdateRules {
     fun shaOf(versionName: String?): String = versionName.orEmpty().substringAfterLast('-', "").takeIf { it != "dev" }.orEmpty()
 
     fun sizeMb(bytes: Long): String = if (bytes <= 0) "?" else String.format(java.util.Locale.ROOT, "%.0f", bytes / 1048576.0)
+
+    /** 去系统设置里允许“安装未知应用”多久内回来还接着装；再久就当用户不装了 */
+    const val PENDING_KEEP_MS = 60L * 60 * 1000
+
+    fun pendingValid(savedAtMs: Long, nowMs: Long): Boolean = savedAtMs > 0 && nowMs - savedAtMs in 0..PENDING_KEEP_MS
 
     const val AUTO_INTERVAL_MS = 30L * 60 * 1000
 }

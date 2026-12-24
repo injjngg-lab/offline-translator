@@ -1,0 +1,12 @@
+# 谷歌云整链路测试的参数（写法同 tests/speech_e2e/run-bench.txt，只认没有 # 的行，同名取最后一行）。改这个文件推上去就触发 gcp-e2e-bench。
+# 试跑（12-24 第 2 次跑通，云端运行 51570769646；第 3 次验证拆作业后真人句不再缺）：和 GitHub 上 d017l-zh-q3num（云端运行 51498872422 起）同配置，对比结果和用时
+langs=zh
+label=d017l-zh-q3num
+shards=8
+limit_real=300
+comet=true
+conds=clean,phone
+mt_groups=clean phone
+mt_tiers=standard,high
+quiet=zh:high=sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17@999
+zh_num=1

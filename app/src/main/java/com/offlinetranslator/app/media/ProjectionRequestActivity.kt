@@ -3,7 +3,9 @@ package com.offlinetranslator.app.media
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.media.projection.MediaProjectionConfig
 import android.media.projection.MediaProjectionManager
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import androidx.core.content.ContextCompat
@@ -18,7 +20,13 @@ class ProjectionRequestActivity : Activity() {
         if (savedInstanceState != null) return // 转屏重建：等原来的结果
         val mpm = getSystemService(MediaProjectionManager::class.java)
         if (mpm == null || !PlaybackCapture.supported) { finish(); return }
-        runCatching { startActivityForResult(mpm.createScreenCaptureIntent(), REQ) }
+        // 安卓 14 起直接要“整个屏幕”：默认会让用户先选单个应用，选了就只录到那一个 App 的声音
+        runCatching {
+            val ask = if (Build.VERSION.SDK_INT >= 34) {
+                mpm.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
+            } else mpm.createScreenCaptureIntent()
+            startActivityForResult(ask, REQ)
+        }
             .onFailure { Log.w(TAG, "弹不出录制同意框", it); finish() }
     }
 

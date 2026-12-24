@@ -174,6 +174,8 @@ class MainActivity : ComponentActivity() {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     // rememberSaveable：去系统相机拍照、切出去时进程被回收，回来还在原来那一页（审查 B1）
                     var screen by rememberSaveable { mutableStateOf(startScreen) }
+                    // 打开设置时直接进哪个子页（空 = 设置首页）
+                    var settingsPage by rememberSaveable { mutableStateOf("") }
                     var report by remember { mutableStateOf(crashReport) }
                     // 带着动作进来时在别的页（设置、记录…）：回到对话页再做；引导页、缺模型时不跳
                     // 分享进来的录音/视频：去文件翻译页（引导页、缺模型时先不跳）
@@ -217,7 +219,8 @@ class MainActivity : ComponentActivity() {
                         Screen.CONVERSATION -> ConversationScreen(
                             app.controller,
                             onOpenModels = { app.controller.stopListening(); screen = Screen.MODELS },
-                            onOpenSettings = { app.controller.stopListening(); screen = Screen.SETTINGS },
+                            onOpenSettings = { app.controller.stopListening(); settingsPage = ""; screen = Screen.SETTINGS },
+                            onOpenOnline = { app.controller.stopListening(); settingsPage = "online"; screen = Screen.SETTINGS },
                             onOpenHistory = { app.controller.stopListening(); screen = Screen.HISTORY },
                             onOpenPhoto = { app.controller.stopListening(); screen = Screen.PHOTO },
                             launch = pendingLaunch,
@@ -225,7 +228,8 @@ class MainActivity : ComponentActivity() {
                             onOpenFile = { app.controller.stopListening(); fileUri = null; screen = Screen.FILE },
                             onOpenCaption = { app.controller.stopListening(); openCaption() },
                             onPairReady = { a, b ->
-                                com.offlinetranslator.app.model.ModelCatalog.photoPacksFor(listOf(a, b)).filterNot { app.models.isInstalled(it) }.forEach { app.downloads.start(it) }
+                                // 自动下载不走移动数据（等连上 Wi‑Fi 再进对话页时下；拍照页里也能手动点下载）
+                                if (!com.offlinetranslator.app.model.DownloadErrors.isMetered(this@MainActivity)) com.offlinetranslator.app.model.ModelCatalog.photoPacksFor(listOf(a, b)).filterNot { app.models.isInstalled(it) }.forEach { app.downloads.start(it) }
                             },
                         )
                         Screen.MODELS -> Box(pageInsets) {
@@ -239,6 +243,7 @@ class MainActivity : ComponentActivity() {
                                 onBack = { screen = Screen.CONVERSATION },
                                 onOpenLicenses = { screen = Screen.LICENSES },
                                 onOpenCaptureProbe = { screen = Screen.CAPTURE_PROBE },
+                                initialPage = settingsPage,
                             )
                         }
                         Screen.HISTORY -> Box(pageInsets) {
@@ -289,7 +294,7 @@ class MainActivity : ComponentActivity() {
         return intent.getParcelableExtra(android.content.Intent.EXTRA_STREAM) as? android.net.Uri
     }
 
-    /** R55 V1：一键开视频/歌曲实时字幕（悬浮窗） */
+    /** R55 V1：一键开视频实时字幕（悬浮窗） */
     private fun openCaption() {
         val app = application as TranslatorApp
         val toast = { t: String -> android.widget.Toast.makeText(this, t, android.widget.Toast.LENGTH_LONG).show() }
@@ -304,7 +309,7 @@ class MainActivity : ComponentActivity() {
             com.offlinetranslator.app.media.CaptionLauncher.Result.ALREADY_ON -> toast(tr("字幕已经开着：点字幕右上角 × 关掉"))
             com.offlinetranslator.app.media.CaptionLauncher.Result.UNSUPPORTED -> toast(tr("这台手机系统版本太低（需要安卓 10 以上），不能录其他软件的声音"))
             com.offlinetranslator.app.media.CaptionLauncher.Result.STARTED ->
-                toast(tr("在系统框里点“开始”，然后去播放视频或歌曲，字幕会浮在上面"))
+                toast(tr("在系统框里点“开始”，然后去播放视频，字幕会浮在上面"))
         }
     }
 

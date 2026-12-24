@@ -31,6 +31,12 @@ A = FT_ARGS  # noqa: F821
 T0 = time.time()
 W = Path(os.environ.get("FT_WORK", "/kaggle/working"))
 W.mkdir(parents=True, exist_ok=True)
+# 训练音频、冲激响应放临时目录：/kaggle/working 里的东西会整个被取回当产物（40 小时音频约 4.6 GB）
+TMP = Path(os.environ.get("FT_TMP", "/kaggle/tmp"))
+TMP.mkdir(parents=True, exist_ok=True)
+# 本机快测（用户 12-24：先快测没问题再正式测）：FT_LOCAL=1 时不装包、不下载，用随机小模型和合成声音把流程走一遍
+#   （tests/kaggle/dryrun_nano.py 建小模型并调用本文件）。真模型、真对话模板、真数据集仍要靠 Kaggle 冒烟
+LOCAL = bool(os.environ.get("FT_LOCAL"))
 SR = 16000
 SMOKE = bool(A.get("smoke", False))
 HOURS = A.get("hours", {"ami": 15, "ps": 15, "vp": 10})
@@ -62,29 +68,34 @@ def sh(cmd, check=True):
 
 
 log("参数", json.dumps(A, ensure_ascii=False))
-RIR_DL = subprocess.Popen(   # OpenSLR 28（冲激响应 + 点声源噪声），开头后台下
-    f"cd {W} && for u in https://us.openslr.org https://openslr.elda.org https://www.openslr.org; do "
-    f"curl -fsSL --retry 2 --connect-timeout 20 -o rirs.zip.part $u/resources/28/rirs_noises.zip && mv rirs.zip.part rirs.zip && break; done",
-    shell=True)
-sh("nvidia-smi --query-gpu=name,memory.total --format=csv")
-sh("pip install -q 'transformers==5.27.1' soundfile librosa 'datasets>=3' torchaudio 2>&1 | tail -3")
+RIR_DL = None
+if not LOCAL:
+    RIR_DL = subprocess.Popen(   # OpenSLR 28（冲激响应 + 点声源噪声），开头后台下
+        f"cd {TMP} && for u in https://us.openslr.org https://openslr.elda.org https://www.openslr.org; do "
+        f"curl -fsSL --retry 2 --connect-timeout 20 -o rirs.zip.part $u/resources/28/rirs_noises.zip && mv rirs.zip.part rirs.zip && break; done",
+        shell=True)
+    sh("nvidia-smi --query-gpu=name,memory.total --format=csv")
+    sh("pip install -q 'transformers==5.27.1' soundfile librosa 'datasets>=3' 2>&1 | tail -3")
 
 import numpy as np  # noqa: E402
 import soundfile as sf  # noqa: E402
 import torch  # noqa: E402
 from scipy import signal  # noqa: E402
-from datasets import Audio, load_dataset  # noqa: E402
 from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor  # noqa: E402
 
-dev = torch.device("cuda")
+dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+if dev.type != "cuda" and not LOCAL:
+    sys.exit("没有显卡，停")
+HALF = torch.float16 if dev.type == "cuda" else torch.float32
 HF_TOKEN = os.environ.get("HF_TOKEN")   # 模型若要先同意条款，kaggle 密钥里放 HF_TOKEN
 
 # ---------------------------------------------------------------- 1. 训练语音（只用 train 分割）
-CLEAN = W / "clean"
+CLEAN = TMP / "clean"
 CLEAN.mkdir(exist_ok=True)
 
 
 def take(name, repo, cfg, split, text_key, hours, min_s=1.5, max_s=20.0):
+    from datasets import Audio, load_dataset
     hours = min(hours, 0.2) if SMOKE else hours
     ds = load_dataset(repo, cfg, split=split, streaming=True).cast_column("audio", Audio(sampling_rate=SR))
     rows, tot = [], 0.0
@@ -118,9 +129,12 @@ SRCS = [a for a in (("ami", "edinburghcstr/ami", "ihm", "train", "text"),
                     ("ps", "MLCommons/peoples_speech", "clean", "train", "text"),
                     ("vp", "facebook/voxpopuli", "en", "train", "raw_text")) if HOURS.get(a[0], 0) > 0]
 data = []
-with ThreadPoolExecutor(len(SRCS)) as ex:
-    for rows in ex.map(take_safe, SRCS):
-        data += rows
+if LOCAL:
+    data = json.loads(Path(A["local_data"]).read_text(encoding="utf-8"))
+else:
+    with ThreadPoolExecutor(len(SRCS)) as ex:
+        for rows in ex.map(take_safe, SRCS):
+            data += rows
 if len(data) < 40:
     sys.exit("训练语音太少，停")
 random.shuffle(data)
@@ -148,21 +162,30 @@ proc = AutoProcessor.from_pretrained(STUDENT, token=HF_TOKEN)
 
 
 @torch.no_grad()
-def transcribe(model, p, arrays, bs=16):
-    out = []
-    for i in range(0, len(arrays), bs):
-        x = p.apply_transcription_request(audio=arrays[i:i + bs], language="en", return_tensors="pt", sampling_rate=SR)
+def transcribe(model, p, items, bs=16):
+    """items：波形数组或 wav 路径；路径用到才读（40 小时音频一次读进内存要 9 GB）"""
+    out = [""] * len(items)
+    order = list(range(len(items)))
+    if items and isinstance(items[0], str):   # 长短相近的放一批，少补零
+        order.sort(key=lambda i: os.path.getsize(items[i]))
+    for i in range(0, len(order), bs):
+        ids = order[i:i + bs]
+        arr = [wav(items[j]) if isinstance(items[j], str) else items[j] for j in ids]
+        x = p.apply_transcription_request(audio=arr, language="en", return_tensors="pt", sampling_rate=SR)
         x = {k: (v.to(dev, dtype=model.dtype) if torch.is_floating_point(v) else v.to(dev)) if torch.is_tensor(v) else v
              for k, v in x.items()}
         aci = x.pop("audio_chunk_index", None)
         g = model.generate(**x, max_new_tokens=256, do_sample=False, num_beams=1)
-        out += p.decode(g, skip_special_tokens=True, audio_chunk_index=aci) if aci is not None else p.batch_decode(g, skip_special_tokens=True)
-    return [o.strip() for o in out]
+        txt = p.decode(g, skip_special_tokens=True, audio_chunk_index=aci) if aci is not None else p.batch_decode(g, skip_special_tokens=True)
+        assert len(txt) == len(ids), (len(txt), len(ids))
+        for j, t in zip(ids, txt):
+            out[j] = t.strip()
+    return out
 
 
 tproc = AutoProcessor.from_pretrained(TEACHER, token=HF_TOKEN)
-teacher = AutoModelForSpeechSeq2Seq.from_pretrained(TEACHER, torch_dtype=torch.float16, token=HF_TOKEN).to(dev).eval()
-labels = transcribe(teacher, tproc, [wav(r["path"]) for r in data])
+teacher = AutoModelForSpeechSeq2Seq.from_pretrained(TEACHER, dtype=HALF, token=HF_TOKEN).to(dev).eval()
+labels = transcribe(teacher, tproc, [r["path"] for r in data])
 kept = []
 for r, h in zip(data, labels):
     r["label"] = h
@@ -173,17 +196,22 @@ log(f"老师标注：{len(data)} 句，和参考差 ≤{MAX_TW:.0%} 留下 {len(
 del teacher
 torch.cuda.empty_cache()
 data = kept
+NDEV = min(240, len(data) // 5)
+if len(data) - NDEV < BATCH:
+    sys.exit("老师标注后剩的句子太少，停（看上面老师识别和参考差在哪）")
 
 # ---------------------------------------------------------------- 3. 在线加噪：干净 / 吵 / 远讲 / 外放
 def fetch_openslr28():
-    d = W / "RIRS_NOISES"
-    if not d.exists():
+    d = TMP / "RIRS_NOISES"
+    if not d.exists() and RIR_DL:
         RIR_DL.wait()
-        if (W / "rirs.zip").exists():
-            sh(f"cd {W} && unzip -q rirs.zip && rm rirs.zip")
+        if (TMP / "rirs.zip").exists():
+            sh(f"cd {TMP} && unzip -q rirs.zip && rm rirs.zip")
     rirs = glob.glob(str(d / "simulated_rirs/*/*/*.wav")) + glob.glob(str(d / "real_rirs_isotropic_noises/*rir*.wav"))
     real = [f for f in rirs if "real_rirs" in f]
     noises = glob.glob(str(d / "pointsource_noises/*.wav"))
+    if not LOCAL and (not rirs or not noises):   # 没有它就没有远讲，训了也白训
+        sys.exit("OpenSLR 28 没下下来，停")
     log(f"OpenSLR 28：冲激响应 {len(rirs)}（真实 {len(real)}），点声源噪声 {len(noises)}")
     return rirs, real, noises
 
@@ -272,7 +300,7 @@ def augment(x):
 
 
 # 验证集：从训练语音里留 240 句（同源不同句），各做一份干净、一份吵/远讲（固定种子，前后可比）
-devset, data = data[:240], data[240:]
+devset, data = data[:NDEV], data[NDEV:]
 rs = random.getstate()
 random.seed(7)
 dev_clean = [(wav(r["path"]), r["label"]) for r in devset]
@@ -280,7 +308,7 @@ dev_noisy = [(augment(wav(r["path"]))[0], r["label"]) for r in devset]
 random.setstate(rs)
 
 # ---------------------------------------------------------------- 4. 学生（Nano）：只训编码器 + L2-SP
-model = AutoModelForSpeechSeq2Seq.from_pretrained(STUDENT, torch_dtype=torch.float32, token=HF_TOKEN).to(dev)
+model = AutoModelForSpeechSeq2Seq.from_pretrained(STUDENT, dtype=torch.float32, token=HF_TOKEN).to(dev)
 enc_names = [n for n, _ in model.named_parameters() if re.search(r"(^|\.)encoder\.", n) and ".decoder." not in n]
 for n, p in model.named_parameters():
     p.requires_grad = n in set(enc_names)
@@ -319,14 +347,14 @@ def prompts_for(texts):
 
 report = {"args": A, "rows": len(data), "base": dev_wer("训练前")}
 opt = torch.optim.AdamW(params, lr=LR, weight_decay=0.0)
-steps_total = 40 if SMOKE else max(50, int(len(data) * 1.0 / (BATCH * ACCUM)))
+steps_total = int(A["steps"]) if A.get("steps") else 40 if SMOKE else max(50, int(len(data) * 1.0 / (BATCH * ACCUM)))
 sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / 100) * 0.5 * (1 + math.cos(math.pi * min(1.0, s / steps_total))))
-scaler = torch.amp.GradScaler("cuda")
+scaler = torch.amp.GradScaler(dev.type, enabled=dev.type == "cuda")
 model.train()
 deadline = T0 + (TRAIN_MIN + 25) * 60 if not SMOKE else time.time() + 900
 best = (None, report["base"], -1)
 step, i, tags = 0, 0, {}
-eval_every = 20 if SMOKE else max(100, steps_total // 6)
+eval_every = max(1, steps_total // 2) if SMOKE else max(100, steps_total // 6)
 while step < steps_total and time.time() < deadline:
     opt.zero_grad(set_to_none=True)
     for _ in range(ACCUM):
@@ -338,8 +366,15 @@ while step < steps_total and time.time() < deadline:
             auds.append(y)
             tags[tag] = tags.get(tag, 0) + 1
         x = proc(audio=auds, text=prompts_for([r["label"] for r in batch]), output_labels=True, return_tensors="pt", sampling_rate=SR)
+        if step == 0 and i == BATCH:   # 训练标签必须正好是转写 + 结束符：对话模板和想的不一样就在第一步停，不白训
+            for r0, lab in zip(batch, x["labels"]):
+                ids = lab[lab != -100].tolist()
+                got = proc.tokenizer.decode(ids, skip_special_tokens=True).strip()
+                if words(got) != words(r0["label"]) or not ids or ids[-1] != proc.tokenizer.eos_token_id:
+                    sys.exit(f"训练标签不对：想要 {r0['label'][:80]!r}，拼出来 {got[:80]!r}，结尾 {ids[-3:]}")
+            log("训练标签核对通过，例：", got[:80])
         x = {k: v.to(dev) for k, v in x.items() if torch.is_tensor(v)}
-        with torch.autocast("cuda", dtype=torch.float16):
+        with torch.autocast(dev.type, dtype=torch.float16 if dev.type == "cuda" else torch.bfloat16):
             loss = model(**x).loss / ACCUM
         scaler.scale(loss).backward()
     reg = sum(((p - q) ** 2).sum() for p, q in zip(params, init)) * L2SP
@@ -362,6 +397,9 @@ while step < steps_total and time.time() < deadline:
 
 report["best_step"] = best[2]
 report["best"] = best[1]
+if best[0] is None and SMOKE:   # 冒烟步数少、多半没变好：照样存一次，好验证保存和导出
+    best = ({n: p.detach().to("cpu", copy=True) for n, p in model.named_parameters() if p.requires_grad}, best[1], step)
+    log("冒烟：没变好也存，只为验证保存和导出")
 if best[0] is None:
     log("没有一轮在“干净不退步”的前提下让吵/远变好 → 不出新模型")
 else:
@@ -374,7 +412,7 @@ else:
     proc.save_pretrained(out)
     log("已存", out)
     # 导出成 sherpa-onnx 能读的 onnx（App 用 sherpa）：找 sherpa-onnx 仓库里的 Cohere 导出脚本，找不到就只留 HF 权重
-    r = sh("git clone -q --depth 1 --branch v2.0.4 https://github.com/k2-fsa/sherpa-onnx.git /kaggle/tmp/sherpa 2>&1; "
+    r = None if LOCAL else sh("git clone -q --depth 1 --branch v2.0.4 https://github.com/k2-fsa/sherpa-onnx.git /kaggle/tmp/sherpa 2>&1; "
            "ls /kaggle/tmp/sherpa/scripts | grep -i cohere", check=False)
     cands = glob.glob("/kaggle/tmp/sherpa/scripts/*cohere*/*.py")
     report["export_scripts"] = cands

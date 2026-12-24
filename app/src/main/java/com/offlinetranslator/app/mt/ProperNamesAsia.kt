@@ -104,7 +104,7 @@ class ProperNamesAsia private constructor(
      * 本机实测（原版 VoxNexus，每方向 150 句不太常见的名字）：外语→中文名字翻对 27～34%→100%，中→外语 18～34%→100%，整句 chrF 也最高；
      * 直接把译法换进原文时，快模型常把汉字/泰文抄错或改拼法（头顿→原东）。
      */
-    fun mixPh(text: String, src: String, tgt: String): Pair<String, List<Pair<String, String>>> {
+    fun mixPh(text: String, src: String, tgt: String, start: Int = 0): Pair<String, List<Pair<String, String>>> {
         val other = if (src != "zh") src else tgt
         if (!ENABLED || (src != "zh" && tgt != "zh") || src == tgt || other !in LANGS) return text to emptyList()
         val sb = StringBuilder()
@@ -119,7 +119,7 @@ class ProperNamesAsia private constructor(
                 last = h.end
                 continue
             }
-            val ph = "Z${ins.size + 1}"
+            val ph = "Z${start + ins.size + 1}"   // start = 前面新词已经用掉几个编号
             sb.append(text, last, h.start)
             if (spaced && h.start > 0 && text[h.start - 1].isLetterOrDigit()) sb.append(' ')
             sb.append(ph)
@@ -355,8 +355,8 @@ class ProperNamesAsia private constructor(
         }
 
         /** 快模型（VoxNexus）翻之前：专名换成占位符；词表没加载或别的方向原样返回、换进去的为空 */
-        fun mixPhFor(text: String, from: Lang, to: Lang): Pair<String, List<Pair<String, String>>> =
-            current?.let { runCatching { it.mixPh(text, from.code, to.code) }.getOrNull() } ?: (text to emptyList())
+        fun mixPhFor(text: String, from: Lang, to: Lang, start: Int = 0): Pair<String, List<Pair<String, String>>> =
+            current?.let { runCatching { it.mixPh(text, from.code, to.code, start) }.getOrNull() } ?: (text to emptyList())
 
         /** 快模型（VoxNexus/MiLMMT）翻之前：中↔越泰老日韩的专名换成标准译法；词表没加载或别的方向原样返回 */
         fun mixFor(text: String, from: Lang, to: Lang): String =

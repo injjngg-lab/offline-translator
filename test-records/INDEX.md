@@ -4,16 +4,11 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-24 16:39 | new-words-eval | [report-new-words.md](new-words-eval/report-new-words.md) | 报告 | 1 KB |
+| 2026-12-24 16:39 | new-words-eval | [results-new-words.jsonl.gz](new-words-eval/results-new-words.jsonl.gz) | 记录 | 3791 KB |
 | 2026-12-24 09:26 | speech-e2e | [cand-mt-en.json](speech-e2e/cand-mt-en.json) | 记录 | 0 KB |
 | 2026-12-24 09:26 | speech-e2e | [cand-mt-en.md](speech-e2e/cand-mt-en.md) | 记录 | 6 KB |
 | 2026-12-24 09:26 | speech-e2e | [cand-mt-rows-en.jsonl.gz](speech-e2e/cand-mt-rows-en.jsonl.gz) | 记录 | 812 KB |
-| 2026-12-24 06:23 | media-cap-D-013V（本机） | [nonverbal-D-013V-report.md](media-cap-D-013V/nonverbal-D-013V-report.md) | 报告 | 4 KB |
-| 2026-12-24 06:23 | media-cap-D-013V（本机） | [nonverbal-D-013V-rows.jsonl.gz](media-cap-D-013V/nonverbal-D-013V-rows.jsonl.gz) | 记录 | 140 KB |
-| 2026-12-24 06:23 | media-cap-D-013V（本机） | [nonverbal-before-D-013V-rows.jsonl.gz](media-cap-D-013V/nonverbal-before-D-013V-rows.jsonl.gz) | 记录 | 142 KB |
-| 2026-12-24 06:23 | media-cap-D-013V（本机） | [tick-en-s3-report.md](media-cap-D-013V/tick-en-s3-report.md) | 报告 | 1 KB |
-| 2026-12-24 06:23 | media-cap-D-013V（本机） | [tick-zh-s3-report.md](media-cap-D-013V/tick-zh-s3-report.md) | 报告 | 1 KB |
-| 2026-12-24 06:23 | media-cap-D-013V（本机） | [tick-en-s3-rows.jsonl.gz](media-cap-D-013V/tick-en-s3-rows.jsonl.gz) | 记录 | 88 KB |
-| 2026-12-24 06:23 | media-cap-D-013V（本机） | [tick-zh-s3-rows.jsonl.gz](media-cap-D-013V/tick-zh-s3-rows.jsonl.gz) | 记录 | 113 KB |
 | 2026-12-24 08:46 | speech-e2e | [hims-asr-r51532556895-report.md](speech-e2e/hims-asr-r51532556895-report.md) | 报告 | 147 KB |
 | 2026-12-24 08:46 | speech-e2e | [hims-asr-r51532556895-summary.json](speech-e2e/hims-asr-r51532556895-summary.json) | 汇总 | 175 KB |
 | 2026-12-24 08:46 | speech-e2e | hims-asr-detail.jsonl（太大没下载，见 release） | 逐条结果 | 175124 KB |
@@ -23,6 +18,13 @@
 | 2026-12-24 06:42 | speech-e2e | [bench-d017l-zh-q3num-summary.json](speech-e2e/bench-d017l-zh-q3num-summary.json) | 汇总 | 26 KB |
 | 2026-12-24 06:41 | speech-e2e | [bench-d009e-raw-report.md](speech-e2e/bench-d009e-raw-report.md) | 报告 | 23 KB |
 | 2026-12-24 06:41 | speech-e2e | [bench-d009e-raw-summary.json](speech-e2e/bench-d009e-raw-summary.json) | 汇总 | 32 KB |
+| 2026-12-24 06:23 | media-cap-D-013V（本机） | [nonverbal-D-013V-report.md](media-cap-D-013V/nonverbal-D-013V-report.md) | 报告 | 4 KB |
+| 2026-12-24 06:23 | media-cap-D-013V（本机） | [nonverbal-D-013V-rows.jsonl.gz](media-cap-D-013V/nonverbal-D-013V-rows.jsonl.gz) | 记录 | 140 KB |
+| 2026-12-24 06:23 | media-cap-D-013V（本机） | [nonverbal-before-D-013V-rows.jsonl.gz](media-cap-D-013V/nonverbal-before-D-013V-rows.jsonl.gz) | 记录 | 142 KB |
+| 2026-12-24 06:23 | media-cap-D-013V（本机） | [tick-en-s3-report.md](media-cap-D-013V/tick-en-s3-report.md) | 报告 | 1 KB |
+| 2026-12-24 06:23 | media-cap-D-013V（本机） | [tick-en-s3-rows.jsonl.gz](media-cap-D-013V/tick-en-s3-rows.jsonl.gz) | 记录 | 88 KB |
+| 2026-12-24 06:23 | media-cap-D-013V（本机） | [tick-zh-s3-report.md](media-cap-D-013V/tick-zh-s3-report.md) | 报告 | 1 KB |
+| 2026-12-24 06:23 | media-cap-D-013V（本机） | [tick-zh-s3-rows.jsonl.gz](media-cap-D-013V/tick-zh-s3-rows.jsonl.gz) | 记录 | 113 KB |
 | 2026-12-24 04:41 | speech-e2e | [bench-d017l-zh-q3-report.md](speech-e2e/bench-d017l-zh-q3-report.md) | 报告 | 24 KB |
 | 2026-12-24 04:41 | speech-e2e | [bench-d017l-zh-q3-summary.json](speech-e2e/bench-d017l-zh-q3-summary.json) | 汇总 | 26 KB |
 | 2026-12-24 03:04 | speech-e2e | [bench-d009e-raw-report.md@20261224T0304](speech-e2e/bench-d009e-raw-report.md@20261224T0304)（旧版本） | 报告 | 23 KB |

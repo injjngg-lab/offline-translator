@@ -10,13 +10,18 @@ package com.offlinetranslator.app.core
  *   见 [LiveDraft]）整句先念——第一声不用等停顿切段（用户 12-24 嫌第一声 11 秒太长，同意“定下来的小半句先念”）。
  *   这条消息定下来（说完了 / 后面另起了气泡）时把剩下的全部念完。
  * - 草稿念过以后准确版换上来（措辞可能不同）：按**原文**对位——记住念过的译文对应原文说到哪，在新原文里找到同一处，
- *   从对应的译文位置往回退到最近的句读接着念（宁可重复半句，不漏）。
+ *   只把**没念过的那截原文**单独翻一遍来念（[rest]），念过的不回头（真机 0.1.0-b62bc61：退回句读重念，一共多念了 18%，前后不接还拖慢）；
+ *   那一截翻不出来时才按比例退到最近的句读接着念（宁可重复半句，不漏）。
  * - **不跳过**：每条消息按顺序念，前一条没念完不念后一条；屏幕上的译文后来被重识别改了字，按改后的文字找到“念到哪了”接着念，
  *   最多重复或漏掉切口附近几个字，不会整句丢（[EarFollow.rewrites] 记次数）。
- * - **落后追赶只靠加快语速**（[EarPace]），不删减内容。最快 2 倍（用户 12-24：“最快加到2倍”）；研究（Zheng 2020
- *   arXiv 2010.10048）测过整句 2 倍时自然度 4.0→2.1 分，所以只在落后很多时才到 2 倍，排队不到 2 秒不加速。
+ * - **落后追赶只靠加快语速**（[EarPace]），不删减内容。最快 1.5 倍（用户 12-24 真机后从 2 倍降下来：“太快很多没听清”→“降”）；
+ *   研究（Zheng 2020 arXiv 2010.10048）测过整句 2 倍时自然度 4.0→2.1 分。排队不到 2 秒不加速。
  */
-class EarFollow(private val tight: Boolean) {
+class EarFollow(
+    private val tight: Boolean,
+    /** 单独翻一截原文：还在翻返回 null（下次再问），翻不了返回空串（退回按比例对位） */
+    private val rest: ((String) -> String?)? = null,
+) {
     /**
      * 一条消息此刻的样子。[paras] 一小段一小段对应的原文和译文（正文在前、草稿在后，草稿最后一段没翻的译文为空）；
      * 不给就是只有一段译文 [text]（没有原文，按译文对位）。[faint] 整条译文末尾还会变的字数，[final] 这条已经定下来（说完了）。
@@ -90,6 +95,21 @@ class EarFollow(private val tight: Boolean) {
             // 这一小段的原文已经全部念过（草稿念过、准确版换上来的那段也算）
             val hasSrc = b > a
             if (hasSrc && b <= donePos) continue
+            // 前半截念过、译文换了说法：只翻、只念没念过的那截原文
+            if (rest != null && hasSrc && donePos > a && !(p.at == a && p.tr.isNotEmpty() && tr.startsWith(p.tr))) {
+                if (trOff + tr.length > stableJoined) return false   // 准确版的原文和译文先等两次一样
+                val raw = rawFrom(q.source, donePos - a)
+                val t = if (raw.isEmpty()) "" else (rest.invoke(raw) ?: return false).trim()
+                if (raw.isEmpty() || t.isNotEmpty()) {
+                    rewrites++
+                    if (t.any { c -> c.isLetterOrDigit() }) speak(it.id, t, out)
+                    p.at = a
+                    p.paraSrc = proj(q.source)
+                    p.tr = tr
+                    p.src = S.substring(0, b)
+                    continue
+                }
+            }
             val start = startIn(p, q, a, b, donePos, hasSrc)
             val stableEnd = (stableJoined - trOff).coerceIn(0, tr.length)
             // 整段稳了，又不是开着的消息里最后一段（最后一段还可能接着长；草稿固定的小半句后面总跟着没翻的尾巴）：整段念完，不等句读
@@ -97,10 +117,7 @@ class EarFollow(private val tight: Boolean) {
             val cut = if (whole) tr.length else cutPoint(tr, start, stableEnd)
             if (cut > start) {
                 val piece = tr.substring(start, cut).trim()
-                if (piece.any { c -> c.isLetterOrDigit() }) {
-                    out += piece
-                    said.getOrPut(it.id) { StringBuilder() }.let { sb -> if (sb.isNotEmpty() && !tight) sb.append(' '); sb.append(piece) }
-                }
+                if (piece.any { c -> c.isLetterOrDigit() }) speak(it.id, piece, out)
             }
             val reached = maxOf(cut, start)
             p.at = a
@@ -116,6 +133,11 @@ class EarFollow(private val tight: Boolean) {
             return false
         }
         return it.final
+    }
+
+    private fun speak(id: Long, piece: String, out: MutableList<String>) {
+        out += piece
+        said.getOrPut(id) { StringBuilder() }.let { sb -> if (sb.isNotEmpty() && !tight) sb.append(' '); sb.append(piece) }
     }
 
     /** 这一小段的译文从哪接着念 */
@@ -218,6 +240,16 @@ class EarFollow(private val tight: Boolean) {
         private const val SEP = "\u0000"
         val BREAKS = setOf('。', '！', '？', '；', '，', '、', '：', '…', '.', '!', '?', ';', ',', ':', '\n', '」', '”')
 
+        /** [s] 里前 [skip] 个字母数字之后的原文；落在单词中间就从这个词开头算起，开头的标点空格去掉 */
+        fun rawFrom(s: String, skip: Int): String {
+            var i = 0
+            var n = 0
+            while (i < s.length && n < skip) { if (s[i].isLetterOrDigit()) n++; i++ }
+            val word = { c: Char -> c.isLetterOrDigit() && c.code < 0x0E00 }   // 泰文、中日文没有空格，不按词退
+            if (i < s.length && word(s[i])) while (i > 0 && (word(s[i - 1]) || s[i - 1] == '\'')) i--
+            return s.substring(i).trimStart { !it.isLetterOrDigit() }.trim()
+        }
+
         /** 原文投影：只留字母数字、小写（草稿和准确版标点、大小写常不同） */
         fun proj(s: String): String = buildString { for (c in s) if (c.isLetterOrDigit()) append(c.lowercaseChar()) }
 
@@ -231,18 +263,18 @@ class EarFollow(private val tight: Boolean) {
 }
 
 /**
- * 落后时自动加快（只加速，不删内容）。[backlogSeconds] = 还没念完的（含这一段）按正常语速要念多少秒。
- * ≤2 秒不加速；2–8 秒线性升到 1.5 倍；8–15 秒升到 2 倍；再多也不超过 2 倍（用户 12-24“最快加到2倍”）。
- * 用户设置的语速当底数，乘上去总共也不超过 [MAX_RATE]（用户设的语速本身比 2 倍还快时照用户的）。
+ * 落后时自动加快（只加速，不删内容）。[backlogSeconds] = 前面排着、还没念完的还要多少秒（不含这一段自己：
+ * 真机 0.1.0-b62bc61 把自己也算进去，前面没人排队的长句也加速，九成时间在 1.3 倍以上，用户听不清）。
+ * ≤2 秒不加速；2–10 秒慢慢升到 1.5 倍；再多也不超过 1.5 倍（用户 12-24：原定 2 倍，真机听不清后同意“降”）。
+ * 用户设置的语速当底数，乘上去总共也不超过 [MAX_RATE]（用户设的语速本身比 1.5 倍还快时照用户的）。
  */
 object EarPace {
-    const val MAX_FACTOR = 2.0f
-    const val MAX_RATE = 2.0f
+    const val MAX_FACTOR = 1.5f
+    const val MAX_RATE = 1.5f
 
     fun factor(backlogSeconds: Double): Float = when {
         backlogSeconds <= 2.0 -> 1.0f
-        backlogSeconds <= 8.0 -> (1.0 + 0.5 * (backlogSeconds - 2.0) / 6.0).toFloat()
-        backlogSeconds <= 15.0 -> (1.5 + 0.5 * (backlogSeconds - 8.0) / 7.0).toFloat()
+        backlogSeconds <= 10.0 -> (1.0 + 0.5 * (backlogSeconds - 2.0) / 8.0).toFloat()
         else -> MAX_FACTOR
     }
 
@@ -268,8 +300,7 @@ class EarClock {
 
     /** 交出去一段：返回这段该用的语速 */
     fun push(nowMs: Long, text: String, lang: Lang, base: Float): Float {
-        val normal = EarPace.seconds(text, lang, base)
-        val rate = EarPace.rate(backlog(nowMs) + normal, base)
+        val rate = EarPace.rate(backlog(nowMs), base)
         val dur = EarPace.seconds(text, lang, rate)
         finishAtMs = maxOf(finishAtMs, nowMs) + (dur * 1000).toLong()
         return rate

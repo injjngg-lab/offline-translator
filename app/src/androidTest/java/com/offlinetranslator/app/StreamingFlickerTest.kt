@@ -1,6 +1,7 @@
 package com.offlinetranslator.app
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.getValue
@@ -17,6 +18,7 @@ import com.offlinetranslator.app.core.Lang
 import com.offlinetranslator.app.core.Message
 import com.offlinetranslator.app.core.MsgStatus
 import com.offlinetranslator.app.core.Side
+import com.offlinetranslator.app.ui.AppColors
 import com.offlinetranslator.app.ui.AppTheme
 import com.offlinetranslator.app.ui.ConversationList
 import com.offlinetranslator.app.ui.TAG_LIST
@@ -85,7 +87,8 @@ class StreamingFlickerTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             AppTheme(dark = true) {
-                Box(Modifier.size(360.dp, 420.dp)) {
+                // 和真实页面一样铺上底色：不铺就会把手机窗口的底色量进来，浅色窗口下气泡旁边的空白也被当成“白字”
+                Box(Modifier.size(360.dp, 420.dp).background(AppColors.Background)) {
                     ConversationList(
                         messages = messages, viewer = Side.ME, lang = Lang.ZH, forUser = true,
                         reduceMotion = false, listenKey = null, verticalPadding = 12.dp,
@@ -158,7 +161,7 @@ class StreamingFlickerTest {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             AppTheme(dark = true) {
-                Box(Modifier.size(360.dp, 420.dp)) {
+                Box(Modifier.size(360.dp, 420.dp).background(AppColors.Background)) {
                     ConversationList(
                         messages = messages, viewer = Side.ME, lang = Lang.ZH, forUser = true,
                         reduceMotion = false, listenKey = null, verticalPadding = 12.dp,
