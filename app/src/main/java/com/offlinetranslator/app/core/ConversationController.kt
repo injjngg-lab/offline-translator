@@ -1034,7 +1034,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 silence = silence,
                 // 界面不可见（切到后台）时不刷音量条：每秒几十次状态更新白占 CPU，后台识别翻译少被抢（D-001B 提速）
                 onLevel = { lv -> if (session == listenSession && uiVisible) { _level.value = lv } },
-                onSpeechStart = { speechStartMs = System.nanoTime() / 1_000_000; if (session == listenSession) _state.update { it.copy(hearingSpeech = true) } },
+                onSpeechStart = { speechStartMs = System.nanoTime() / 1_000_000 - DraftRules.SPEECH_CONFIRM_MS; if (session == listenSession) _state.update { it.copy(hearingSpeech = true) } },
                 onSegment = { samples ->
                     if (take != null) onManualSegment(take, samples)
                     else onSegment(side, samples, stopTailMs = if (pttEndSession == session) pttTailMs() else 0L, gen = gen)

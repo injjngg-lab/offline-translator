@@ -31,6 +31,9 @@ object DraftRules {
 
     fun staleOnRelease(tailEpoch: Int, currentEpoch: Int): Boolean = tailEpoch < currentEpoch
 
+    /** 说话检测要听满这么久才确认有人开口（和收音里的 minSpeechDuration 0.25 秒一致）；算真正开口时刻要往前减掉 */
+    const val SPEECH_CONFIRM_MS = 250L
+
     /** 开口时刻可以比这段录音的起点早多少还算“这段里开的口”（毫秒） */
     const val SPEECH_START_SLACK_MS = 500L
 
