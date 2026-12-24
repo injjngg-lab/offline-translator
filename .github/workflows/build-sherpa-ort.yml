@@ -16,6 +16,8 @@ jobs:
     env:
       SHERPA_TAG: v2.0.4
       ORT_VER: 1.32.0
+      # D-010E：Cohere 解码上限 每秒 6 → 12 个词元（tests/ci/patch_sherpa_cohere_cap.py），包名带 -cap12
+      SUFFIX: -cap12
     steps:
       - uses: actions/checkout@v4
       - name: 取源码和 onnxruntime 安卓版
@@ -23,6 +25,7 @@ jobs:
           git clone -q --depth 1 --branch $SHERPA_TAG https://github.com/k2-fsa/sherpa-onnx.git so
           curl -sSfL -o ort.aar https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/$ORT_VER/onnxruntime-android-$ORT_VER.aar
           mkdir ort && unzip -q ort.aar -d ort && ls ort ort/jni ort/headers
+          python3 tests/ci/patch_sherpa_cohere_cap.py so
       - name: 编 arm64-v8a 和 x86_64
         run: |
           export ANDROID_NDK=${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}; echo "NDK $ANDROID_NDK"
@@ -41,7 +44,7 @@ jobs:
             readelf -V $out/$a/libsherpa-onnx-jni.so | grep -q "VERS_$ORT_VER" || { echo "没有链到 $ORT_VER"; exit 1; }
             echo "== $a LOAD 段对齐（16 KB 页要 0x4000）"; readelf -lW $out/$a/libonnxruntime.so | awk '/LOAD/{print $NF}' | sort -u
           done
-          name=sherpa-onnx-$SHERPA_TAG-ort$ORT_VER-android.tar.bz2
+          name=sherpa-onnx-$SHERPA_TAG-ort$ORT_VER$SUFFIX-android.tar.bz2
           tar cjf $name -C pkg jniLibs && sha256sum $name | tee $name.sha256
           echo "NAME=$name" >> $GITHUB_ENV
       - name: 传到 release model-mirror
