@@ -126,6 +126,8 @@ data class UiState(
      * 正式那路切出这句时，用同一个 id 进 [messages]，灰字内容留着，等识别、翻译跟上再原地变成正式的。
      */
     val preview: Message? = null,
+    /** 耳机同传正在生效（旁听 + 开关开 + 戴着耳机，R82） */
+    val earInterp: Boolean = false,
 ) {
     /** 界面要画的气泡：正式的加上灰字那条 */
     val shown: List<Message> get() {
@@ -168,6 +170,8 @@ class ConversationController(context: Context, val settings: Settings, val model
 
         /** 朗读被压着时，多久看一次“用户说完了没有” */
         private const val HOLD_POLL_MS = 200L
+        /** 耳机同传多久看一次屏幕上的译文 */
+        private const val EAR_TICK_MS = 150L
 
         /** 手动结束方式下，比“停顿多久算说完”再多停这么久，就当作换了一句（另起一个气泡） */
         const val TURN_PAUSE_EXTRA_SECONDS = 1.0f
@@ -458,6 +462,18 @@ class ConversationController(context: Context, val settings: Settings, val model
     /** 有新的朗读被压住时叫醒看门狗 */
     private val holdSignal = Channel<Unit>(Channel.CONFLATED)
 
+    /** 声音路由：有没有戴耳机、收音用哪个麦克风 */
+    val earRoute = com.offlinetranslator.app.audio.EarRoute(appContext)
+    /** 耳机同传此刻是否生效（旁听 + 设置开 + 戴着耳机） */
+    @Volatile var earOn = false
+        private set
+    @Volatile private var ear: EarFollow? = null
+    private val earClock = EarClock()
+    /** 打开耳机同传之前的消息不念（只念打开以后对方说的） */
+    @Volatile private var earStartId = 0L
+    /** 最近交去念的几段（时间毫秒、文字、语速），测试和诊断用 */
+    val earLog = java.util.concurrent.CopyOnWriteArrayList<Triple<Long, String, Float>>()
+
     init {
         scope.launch {
             // 从队列里取出来、但并不进上一段的那一段，下一圈先处理它
@@ -533,6 +549,14 @@ class ConversationController(context: Context, val settings: Settings, val model
         // 朗读状态：念的时候暂停收音；整个队列念完稍等一下再恢复（避免录进扬声器余音），并按设置自动切换说话方
         scope.launch {
             speaker.isSpeaking.collectLatest { speaking ->
+                if (earOn) {
+                    // 耳机同传：声音只在耳机里，麦克风录不到，念的时候照常听、不消回声、不显示“正在朗读”（不打断对方的话）
+                    capture?.cancelEcho = false
+                    capture?.paused = false
+                    if (!speaking) earClock.reset()
+                    _state.update { it.copy(speaking = false) }
+                    return@collectLatest
+                }
                 if (speaking) {
                     // J1：能消回声时朗读期间照常听（系统朗读另见下面）；不能时照旧暂停、清掉灰字（暂停会丢掉说到一半的话）
                     val keep = keepListeningWhileSpeaking() && !speaker.systemSpeaking.value
@@ -557,6 +581,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         // 系统朗读引擎拿不到声音数据，消不了回声：它念的时候暂停收音
         scope.launch {
             speaker.systemSpeaking.collect { sys ->
+                if (earOn) return@collect
                 if (!_state.value.speaking && !sys) return@collect
                 val keep = keepListeningWhileSpeaking() && !sys
                 capture?.cancelEcho = keep
@@ -564,11 +589,19 @@ class ConversationController(context: Context, val settings: Settings, val model
             }
         }
         scope.launch { speaker.errors.collect { notice(it) } }
+        // 耳机同传（R82）：跟着屏幕上的译文念；耳机插拔时重新判断
+        scope.launch {
+            while (true) {
+                delay(EAR_TICK_MS)
+                if (earOn) try { earTick() } catch (e: Throwable) { rethrowIfStopped(e) }
+            }
+        }
+        runCatching { earRoute.watch { refreshEar() } }
     }
 
     /** 朗读关掉时没有“念晚了”的代价，多等一会儿再放行，接着说的话更容易并进同一个气泡（D-015） */
     private fun newTracker() =
-        SpeechHold.QuietTracker(quietMs = if (speakAllowed()) SpeechHold.RELEASE_QUIET_MS else SpeechHold.RELEASE_QUIET_SILENT_MS)
+        SpeechHold.QuietTracker(quietMs = if (speakAllowed() || earOn) SpeechHold.RELEASE_QUIET_MS else SpeechHold.RELEASE_QUIET_SILENT_MS)
 
     /**
      * 朗读时继续听（J1）：设置打开，而且不是“自动切换说话方”的按钮模式（那种模式念完就换另一方听，
@@ -578,7 +611,7 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /** 把一段译文送去朗读（边译边读时每个分句调用一次） */
     /** 要不要自动念译文：朗读开着；旁听时还要打开“旁听时朗读”（默认不念） */
-    private fun speakAllowed(): Boolean = settings.speakEnabled && (!listenMode || settings.listenSpeak)
+    private fun speakAllowed(): Boolean = settings.speakEnabled && (!listenMode || settings.listenSpeak) && !earOn
 
     /**
      * [force]：用户自己点的朗读（重播、常用句、朗读按钮）——对话页“朗读”开关关着也照样念；
@@ -755,6 +788,60 @@ class ConversationController(context: Context, val settings: Settings, val model
         interruptSpeaking()
         settings.listenMode = on
         speakers.reset()
+        refreshEar()
+    }
+
+    // ============================== 耳机同传（R82，D-001J） ==============================
+
+    /** 看看耳机同传该不该生效（进出旁听、改开关、插拔耳机、开始听时调用） */
+    fun refreshEar() {
+        val want = listenMode && settings.earInterp && earRoute.headphonesOn()
+        if (want == earOn) return
+        earOn = want
+        if (want) {
+            ear = EarFollow(TurnWindow.isTight(settings.myLang))
+            earStartId = _state.value.messages.maxOfOrNull { it.id } ?: 0L
+            earClock.reset()
+            // 正在念的（按“朗读开”念的）念完不再暂停收音
+            capture?.paused = false
+            capture?.cancelEcho = false
+        } else {
+            ear = null
+            // 耳机拔了 / 断了：排队的不再外放（外放会被麦克风录进去），字幕照常
+            if (listenMode && settings.earInterp && speaker.isSpeaking.value) {
+                speaker.stopNow()
+                notice(tr("耳机断开了，已停止念译文，字幕照常显示"))
+            }
+            earRoute.stopHeadsetMic()
+        }
+        _state.update { it.copy(earInterp = want, speaking = if (want) false else it.speaking) }
+    }
+
+    /** 每 150 毫秒看一次屏幕上的译文，把定下来的新部分按顺序交去念 */
+    private fun earTick() {
+        val f = ear ?: return
+        val msgs = _state.value.messages
+        val lastId = msgs.lastOrNull { it.side == Side.PARTNER }?.id
+        val ongoing = userSpeaking() || settling() || queued.get() > 0 || processingId != null
+        val held = synchronized(holdLock) { hold?.msgId }
+        val items = msgs.asSequence()
+            .filter { it.id > earStartId && it.side == Side.PARTNER && it.attachedTo == null &&
+                it.status != MsgStatus.FAILED && it.status != MsgStatus.UNCLEAR }
+            .map { m ->
+                val final = m.status == MsgStatus.DONE && !m.draft && m.id != held && !(m.id == lastId && ongoing)
+                EarFollow.Item(m.id, if (m.draft) "" else m.translation, m.faint, final)
+            }.toList()
+        val out = f.update(items)
+        if (out.isEmpty()) return
+        val to = settings.myLang
+        for (t in out) {
+            val now = System.nanoTime() / 1_000_000
+            val rate = earClock.push(now, t, to, settings.ttsSpeed)
+            earLog.add(Triple(now, t, rate))
+            while (earLog.size > 400) earLog.removeAt(0)
+            runCatching { com.offlinetranslator.app.diag.DiagJournal.record("ear", mapOf("chars" to t.length, "rate" to rate, "backlog" to earClock.backlog(now), "rewrites" to f.rewrites)) }
+            speaker.enqueue(t, to, rate)
+        }
     }
 
     /** 旁听时区分说话人：开着、但声纹模型还没下载 */
@@ -780,7 +867,7 @@ class ConversationController(context: Context, val settings: Settings, val model
     fun toggle(side: Side) {
         val s = _state.value
         if (listenMode) {
-            if (s.activeSide == Side.PARTNER && !s.speaking) stopListening() else startListening(Side.PARTNER)
+            if (s.activeSide == Side.PARTNER && (!s.speaking || earOn)) stopListening() else startListening(Side.PARTNER)
         } else if (autoMode) {
             if (s.autoListening && !s.speaking) stopListening() else startListening(null)
         } else {
@@ -876,7 +963,9 @@ class ConversationController(context: Context, val settings: Settings, val model
             onNeedMic?.invoke() == true
         ) return
         if (warmedAt == 0L) rewarm()
-        interruptSpeaking()
+        refreshEar()
+        // 耳机同传：重新开始听不打断还没念完的（每句都要念完，用户 12-24“旧的跳过不行”）
+        if (!earOn) interruptSpeaking()
         // 用户自己点了按钮（常见是朗读中途打断接着说）：这次朗读不再触发“念完自动切到另一方”
         lastSpokenSide = null
         val vadPack = ModelCatalog.VAD
@@ -917,6 +1006,8 @@ class ConversationController(context: Context, val settings: Settings, val model
             }
             _level.value = 0f
             c.paused = false
+            // 耳机同传：默认手机麦克风收对方（连着蓝牙耳机也不切过去）；设置里改用耳机麦克风时指定它（蓝牙要切通话模式）
+            c.preferredMic = if (earOn) earRoute.micFor(settings.earMic).also { if (settings.earMic) earRoute.startHeadsetMic(it) } else null
             // 按住说话：第一段话从录音开头补起（按下就开口时开头不丢，用户 12-22“点击按钮开头存在漏录”）
             c.holdStart = ptt
             // 停顿判断按说话的语言定（R67）：知道谁在说就按他的语言，自动判断时取两种语言里长的
@@ -1657,6 +1748,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             pushToTalk = false
             capture?.stop()
         }
+        earRoute.stopHeadsetMic()
         _state.update { it.copy(activeSide = null, autoListening = false, manualRecording = false, holding = false, hearingSpeech = false) }
         _level.value = 0f
     }
@@ -2733,6 +2825,7 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     fun release() {
         stopListening()
+        earRoute.unwatch()
         capture?.release()
         recognizer.release()
         offline.release()

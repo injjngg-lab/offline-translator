@@ -323,6 +323,19 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("listenSpeak", false)
         set(v) = prefs.edit().putBoolean("listenSpeak", v).apply()
 
+    /**
+     * 耳机同传（R82，D-001J，用户 12-24：“戴着耳机对方一边说，耳朵里一边听译好的中文”）：旁听时戴着耳机就边听边念、不停收音、
+     * 每句都念（落后时自动加快）。默认开，只在检测到耳机时生效；没戴耳机照旧（按“朗读开/不朗读”）。
+     */
+    var earInterp: Boolean
+        get() = prefs.getBoolean("earInterp", true)
+        set(v) = prefs.edit().putBoolean("earInterp", v).apply()
+
+    /** 耳机同传时用耳机的麦克风收音（默认关 = 手机麦克风收对方，蓝牙耳机只放声音，用户 12-24 确认） */
+    var earMic: Boolean
+        get() = prefs.getBoolean("earMic", false)
+        set(v) = prefs.edit().putBoolean("earMic", v).apply()
+
     /** 旁听时按声音区分说话人（说话人 1/2/3，需要 28 MB 声纹模型） */
     var listenDiarize: Boolean
         get() = prefs.getBoolean("listenDiarize", true)

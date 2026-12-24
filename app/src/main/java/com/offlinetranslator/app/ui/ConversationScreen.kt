@@ -71,6 +71,7 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Hearing
+import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.HearingDisabled
 import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.Mic
@@ -952,6 +953,8 @@ private fun ListenLayout(
     val center = (context.applicationContext as com.offlinetranslator.app.TranslatorApp).downloads
     val spkPack = com.offlinetranslator.app.model.ModelCatalog.SPEAKER
     var speak by remember { mutableStateOf(settings.listenSpeak) }
+    // 耳机同传（R82）：开关开着、戴着耳机才生效（state.earInterp）
+    var earSet by remember { mutableStateOf(settings.earInterp) }
     var diarize by remember { mutableStateOf(settings.listenDiarize) }
     var maxSpk by remember { mutableIntStateOf(settings.listenSpeakers) }
     val finished = center.finished.intValue
@@ -990,7 +993,7 @@ private fun ListenLayout(
                     androidx.compose.foundation.layout.BoxWithConstraints(
                         Modifier.fillMaxSize().clipToBounds(), contentAlignment = Alignment.Center,
                     ) {
-                        ListenEmptyHint(partnerLang, showIcon = maxHeight >= 160.dp)
+                        ListenEmptyHint(partnerLang, showIcon = maxHeight >= 160.dp, ear = earSet, earActive = state.earInterp)
                     }
                 } else {
                     CompositionLocalProvider(
@@ -1020,6 +1023,22 @@ private fun ListenLayout(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 ModeToggle(
+                    text = tr("耳机同传"), icon = Icons.Filled.Headphones,
+                    highlighted = earSet, compact = false,
+                    description = when {
+                        earSet && state.earInterp -> tr("耳机同传开：对方一边说，耳机里一边念译文，点按关闭")
+                        earSet -> tr("耳机同传开：戴上耳机后自动边听边念，点按关闭")
+                        else -> tr("耳机同传关，点按打开")
+                    },
+                    onClick = {
+                        earSet = !earSet; settings.earInterp = earSet
+                        val wasOn = state.earInterp
+                        controller.refreshEar()
+                        if (!earSet && wasOn) controller.stopSpeaking()
+                    },
+                )
+                // 耳机同传生效时一直念，用不着“朗读开/不朗读”
+                if (!state.earInterp) ModeToggle(
                     text = if (speak) tr("朗读开") else tr("不朗读"), icon = Icons.AutoMirrored.Filled.VolumeUp,
                     highlighted = speak, compact = false,
                     description = if (speak) tr("旁听时朗读译文，点按关闭") else tr("旁听时不朗读译文，点按打开（适合戴耳机）"),
@@ -1052,7 +1071,7 @@ private fun ListenLayout(
             }
             val label = when (micState) {
                 MicState.SPEAKING -> tr("正在朗读，点按钮接着听")
-                MicState.LISTENING -> tr("正在旁听 · 对方说{0}", partnerLang.label)
+                MicState.LISTENING -> if (state.earInterp) tr("耳机同传中 · 对方说{0}", partnerLang.label) else tr("正在旁听 · 对方说{0}", partnerLang.label)
                 MicState.IDLE -> tr("点一下开始旁听")
             }
             Crossfade(label, animationSpec = tween(AppMotion.EXIT_MS), label = "listenLabel") { l ->
@@ -1076,7 +1095,7 @@ private fun ListenLayout(
 }
 
 @Composable
-private fun ListenEmptyHint(partnerLang: Lang, showIcon: Boolean) {
+private fun ListenEmptyHint(partnerLang: Lang, showIcon: Boolean, ear: Boolean = false, earActive: Boolean = false) {
     Column(
         Modifier.widthIn(max = 320.dp).padding(horizontal = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -1095,6 +1114,15 @@ private fun ListenEmptyHint(partnerLang: Lang, showIcon: Boolean) {
             fontSize = AppType.body, color = AppColors.TextDim, textAlign = TextAlign.Center, lineHeight = 21.sp,
         )
         Spacer(Modifier.height(8.dp))
+        if (ear) {
+            Text(
+                if (earActive) tr("耳机已连上：对方一边说，耳机里一边念译文，每句都念")
+                else tr("戴上耳机就能同声传译：对方一边说，耳机里一边念译文"),
+                fontSize = AppType.caption, lineHeight = 17.sp,
+                color = AppColors.Partner, textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(8.dp))
+        }
         Text(
             tr("离手机近、声音大的人识别更准；两个人同时说会不准"),
             fontSize = AppType.caption, lineHeight = 17.sp,

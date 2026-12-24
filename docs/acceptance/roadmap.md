@@ -999,6 +999,14 @@ D-005 做完后的缺口分三块，排序按它们来：
 
 
 **D-008E 切口拼接再截（12-23）资料与取舍**：同类做法——“未切分输入的同传：滑动窗口”（arXiv 2210.09754）把重叠的几个窗口分别翻、再按译文重叠部分对齐拼起来，和我们“上一句+这一句一起翻、截掉重合前缀”同一思路；重译式同传（re-translation，靠改写已显示译文换准确）会让屏幕上的字跳，用户明确不要会跳的字，不用。取舍：只拼第一句（整段拼接变差多、解码量 +76%）；对不上退回快模型单独翻，不按诊断方案退回混元带上文（回放 18 处不比快模型好、云端中位 2.6 秒）；残句暂存先不做（会让上一段末半句晚 12 秒才出）。D-006E/7E 补记：Wikidata 查询限流，专名词表改用 GeoNames+CLDR+手写；英→中直接换中文时快模型抄错生僻字，改占位符；识别前人声增强（GTCRN/DPDFNet）混回原声后与不处理差 2 点内且两批方向相反，不接。
+### D-001J 耳机同声传译模式（12-24 查，线程“新增耳机同声传译模式”）
+
+- **别家耳机翻译**：时空壶 LiveTalk 的“Live Listening”（[CNX 评测 2026-11](https://www.cnx-software.com/2026/11/21/timekettle-livetalk-review-open-ear-earbuds-with-real-time-ai-translation-of-videos-phone-calls-face-to-face-conversations/)）实测落后 **5–30 秒**，评测者说讲的人停顿一两秒才好用 → 业内同类产品延迟很大，我们定的是对方还在说就开念、落后靠加速追，不攒到整段说完。Google 把耳机实时翻译开放给所有耳机（[TechRadar](https://www.techradar.com/computing/software/google-smashes-language-barriers-with-live-translation-for-any-earbuds-on-android-heres-how-it-works)），细节没公开。
+- **延迟越积越长**：Zheng 等 2020（[arXiv 2010.10048](https://arxiv.org/pdf/2010.10048)）指出逐句同传在对方语速快时延迟会累积；**整段加速到 2 倍自然度从 4.0 掉到 2.1 分**，他们改为训练模型按语速出长短不同的译文。→ 取：加速但封顶 1.6 倍，排队不到 2 秒不加速。不取“出更短的译文”：用户 12-24 明确“旧的跳过不行”“完整准确”，协调者转述不能删内容。Ma 等（[arXiv 2110.08214](https://arxiv.org/abs/2110.08214)）把合成语音时长算进延迟、用“时长缩放”降 0.2–0.5 秒 → 同思路（按排队秒数定语速）。
+- **只念定下来的**：用户要“完整准确”，念的是屏幕上的正式译文（不是会跳的草稿），沿用对话页“连着两次一致才算稳”的办法（R72/D-026L 原文显示同一规则），再加“淡色尾巴不念”；被重识别改写时按已念部分的结尾几个字在新文字里对位接着念。
+- **收音**：用户 12-24 确认默认手机麦克风收对方，蓝牙耳机只放声音。安卓上一开蓝牙耳机麦克风就进通话模式（SCO，窄带、发闷），所以默认明确指定手机自带麦克风（AudioRecord.setPreferredDevice），改用耳机麦克风是设置项（蓝牙走 setCommunicationDevice，安卓 12 起）。
+- **回声**：戴耳机时扬声器不出声，麦克风录不到译文，所以念的时候不停收音、不消回声、不按念过的文字丢段（J1 的回声过滤在这里会误丢真话）；没戴耳机不边听边念。
+
 ### D-016S 多人说话区分与旁听模式（12-20 查，线程“评估多人说话区分与旁听模式”）
 
 - **Google Recorder Turn-to-Diarize**（[Google Research 博客](https://research.google/blog/who-said-what-recorders-on-device-solution-for-labeling-speakers/)）：手机上按“一轮话”算声纹再聚类、实时打标签、低置信后面再改 → 取：App 已切好的每段直接算声纹，不确定先不标。

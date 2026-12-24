@@ -991,5 +991,18 @@
  "旁听：只听对方说{0}\n屏幕上实时出译文字幕，适合听导游讲解、广播、别人聊天": "Listen: only hears the other person ({0})\nLive translated captions on screen, great for tour guides, announcements and other people's conversations",
  "离手机近、声音大的人识别更准；两个人同时说会不准": "People close to the phone and speaking loudly are recognized better; two people talking at once is less accurate",
  "复制、重播、全屏显示、改原文、改说话人": "Copy, replay, full screen, edit source, change speaker",
- "改成说话人 {0}": "Change to speaker {0}"
+ "改成说话人 {0}": "Change to speaker {0}",
+ "耳机断开了，已停止念译文，字幕照常显示": "Earphones disconnected. Stopped reading translations aloud; captions continue",
+ "耳机同传": "Earphone interpreting",
+ "耳机同传开：对方一边说，耳机里一边念译文，点按关闭": "Earphone interpreting on: translations play in your earphones while the other person talks, tap to turn off",
+ "耳机同传开：戴上耳机后自动边听边念，点按关闭": "Earphone interpreting on: starts automatically when earphones are connected, tap to turn off",
+ "耳机同传关，点按打开": "Earphone interpreting off, tap to turn on",
+ "耳机同传中 · 对方说{0}": "Interpreting in earphones · other person speaks {0}",
+ "耳机已连上：对方一边说，耳机里一边念译文，每句都念": "Earphones connected: translations play while the other person talks, every sentence is read",
+ "戴上耳机就能同声传译：对方一边说，耳机里一边念译文": "Put on earphones for simultaneous interpreting: hear translations while the other person talks",
+ "耳机同传（旁听时）": "Earphone interpreting (Listen mode)",
+ "旁听时戴上耳机，对方一边说，耳机里一边念译文；每句都念，跟不上时自动念快一点": "In Listen mode with earphones, hear translations while the other person is still talking; every sentence is read and it speeds up a little when falling behind",
+ "用耳机麦克风收音": "Use earphone microphone",
+ "用耳机上的麦克风听对方（蓝牙耳机会切到通话模式，声音会变闷）": "Use the earphone microphone to hear the other person (Bluetooth switches to call mode and sounds muffled)",
+ "用手机麦克风听对方，耳机只放声音（推荐：手机放在你和对方之间）": "Use the phone microphone to hear the other person; earphones only play sound (recommended: put the phone between you)"
 }

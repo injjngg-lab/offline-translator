@@ -991,5 +991,18 @@
  "旁听：只听对方说{0}\n屏幕上实时出译文字幕，适合听导游讲解、广播、别人聊天": "Nghe: chỉ nghe người kia nói {0}\nHiện phụ đề bản dịch trực tiếp, hợp để nghe hướng dẫn viên, thông báo, người khác trò chuyện",
  "离手机近、声音大的人识别更准；两个人同时说会不准": "Người ở gần điện thoại, nói to sẽ nhận dạng chính xác hơn; hai người nói cùng lúc sẽ kém chính xác",
  "复制、重播、全屏显示、改原文、改说话人": "Sao chép, phát lại, toàn màn hình, sửa câu gốc, đổi người nói",
- "改成说话人 {0}": "Đổi thành người nói {0}"
+ "改成说话人 {0}": "Đổi thành người nói {0}",
+ "耳机断开了，已停止念译文，字幕照常显示": "Tai nghe đã ngắt kết nối. Đã dừng đọc bản dịch, phụ đề vẫn hiển thị",
+ "耳机同传": "Phiên dịch qua tai nghe",
+ "耳机同传开：对方一边说，耳机里一边念译文，点按关闭": "Phiên dịch qua tai nghe bật: nghe bản dịch trong tai nghe khi người kia đang nói, chạm để tắt",
+ "耳机同传开：戴上耳机后自动边听边念，点按关闭": "Phiên dịch qua tai nghe bật: tự bắt đầu khi đeo tai nghe, chạm để tắt",
+ "耳机同传关，点按打开": "Phiên dịch qua tai nghe tắt, chạm để bật",
+ "耳机同传中 · 对方说{0}": "Đang phiên dịch qua tai nghe · người kia nói {0}",
+ "耳机已连上：对方一边说，耳机里一边念译文，每句都念": "Đã kết nối tai nghe: đọc bản dịch khi người kia đang nói, đọc đủ mọi câu",
+ "戴上耳机就能同声传译：对方一边说，耳机里一边念译文": "Đeo tai nghe để phiên dịch song song: nghe bản dịch khi người kia đang nói",
+ "耳机同传（旁听时）": "Phiên dịch qua tai nghe (chế độ nghe)",
+ "旁听时戴上耳机，对方一边说，耳机里一边念译文；每句都念，跟不上时自动念快一点": "Ở chế độ nghe, đeo tai nghe để nghe bản dịch khi người kia vẫn đang nói; đọc đủ mọi câu và đọc nhanh hơn một chút khi bị chậm",
+ "用耳机麦克风收音": "Dùng micrô tai nghe",
+ "用耳机上的麦克风听对方（蓝牙耳机会切到通话模式，声音会变闷）": "Dùng micrô trên tai nghe để nghe người kia (tai nghe Bluetooth sẽ chuyển sang chế độ gọi, âm thanh bị đục)",
+ "用手机麦克风听对方，耳机只放声音（推荐：手机放在你和对方之间）": "Dùng micrô điện thoại để nghe người kia, tai nghe chỉ phát âm thanh (khuyên dùng: đặt điện thoại giữa hai người)"
 }
