@@ -4,7 +4,7 @@ name: 真人播客语料转写（Whisper，结果加密）
 # 音频只在运行时从节目公开直链临时拉取，不上传；结果用 result_pub.pem 加密后作为产物（保留 3 天）。
 on:
   push:
-    branches: [ 'claude/**' ]
+    branches: [ 'claude/project-thread-7tm8fi' ]
     paths: [ 'tests/real_pod/jobs/run.txt' ]
   workflow_dispatch:
 

@@ -2,7 +2,7 @@ name: YODAS（CC-BY YouTube 人工字幕）按视频抽取谈性类真人语音
 
 on:
   push:
-    branches: [ 'claude/**' ]
+    branches: [ 'claude/project-thread-7tm8fi' ]
     paths: [ 'tests/real_pod/jobs/yodas_run.txt' ]
   workflow_dispatch:
 
