@@ -328,6 +328,8 @@ def tail(s, lang, n):
         return s
     if lang in ("zh", "ja", "th"):
         return s[-n:]
+    if lang == "lo":   # 词间不空格，3 个字母算 1（TurnWindow.tail）
+        return s[-n * 3:]
     return " ".join(s.split()[-n:])
 
 

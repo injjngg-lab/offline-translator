@@ -123,18 +123,27 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         private fun words(s: String) = s.trim().split(Regex("\\s+")).count { it.isNotEmpty() }
 
         private val DIGITS = Regex("\\d+")
+        /** 按字对齐的语言里不能拆开的否定词：拆成单字对齐时，“できません”→“できます”只剩“せん”被改，认不出否定词丢了（日泰老都会） */
+        private val TIGHT_NEGATION = mapOf(
+            Lang.JA to "ません|なかっ|ない",
+            Lang.TH to "ไม่|อย่า",
+            Lang.LO to "ບໍ່|ຢ່າ",
+        )
+        private val TIGHT_TOKEN = TIGHT_NEGATION.mapValues { Regex("(?:${it.value})|\\S") }
         private val NEGATION = mapOf(
             Lang.EN to Regex("\\b(?:not|no|never|cannot)\\b|n't", RegexOption.IGNORE_CASE),
             Lang.ZH to Regex("[不没別别未]"),
-            Lang.JA to Regex("ない|ません|なかっ"),
-            Lang.KO to Regex("안 |못 |않|없"),
+            Lang.JA to Regex(TIGHT_NEGATION.getValue(Lang.JA)),
+            // 安/못 可能单独成一个词（“안 가요”→“가요”），也可能和后面连写（못해요、안돼요）；안녕、안에 不是否定
+            Lang.KO to Regex("(?<!\\p{L})(?:못|안(?!\\p{L})|안(?=[돼되된해했할])|마세요|마십시오|마라|마요|말아)|않|없|아니|지마"),
             Lang.VI to Regex("(?<![\\p{L}])(?:không|chưa|chẳng|đừng)(?![\\p{L}])", RegexOption.IGNORE_CASE),
-            Lang.TH to Regex("ไม่"),
-            Lang.LO to Regex("ບໍ່"),
+            Lang.TH to Regex(TIGHT_NEGATION.getValue(Lang.TH)),
+            Lang.LO to Regex(TIGHT_NEGATION.getValue(Lang.LO)),
         )
 
         private fun tokens(s: String, lang: Lang): List<String> =
-            if (tight(lang)) s.filterNot { it.isWhitespace() }.map { it.toString() } else s.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+            if (tight(lang)) TIGHT_TOKEN[lang]?.findAll(s)?.map { it.value }?.toList() ?: s.filterNot { it.isWhitespace() }.map { it.toString() }
+            else s.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
 
         private fun tokenKey(t: String) = t.lowercase().filter { it.isLetterOrDigit() || it == '\'' }
 
@@ -180,7 +189,7 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
                         val back = old.isNotEmpty() && (
                             (digits.isNotEmpty() && digits != DIGITS.findAll(sn).map { it.value }.toList()) ||
                                 (neg != null && neg.findAll(sn).count() < neg.findAll(so).count()) ||
-                                (old.size >= drop && now.isEmpty() && !repeat)
+                                ((if (tight(lang)) so.length else old.size) >= drop && now.isEmpty() && !repeat)
                             )
                         if (back) { kept = true; out.addAll(old) } else out.addAll(now)
                     }
@@ -206,11 +215,12 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
             return if (to == Lang.ZH || to == Lang.JA || to == Lang.TH) x + y else "$x $y"
         }
 
-        /** 只留结尾 [units] 个字（中日泰按字，其他按词） */
+        /** 只留结尾 [units] 个字（中日泰按字，老挝语词间也不空格、3 个字母算 1，其他按词） */
         fun tail(s: String, lang: Lang, units: Int = CONTEXT_UNITS): String {
             val t = s.trim()
             if (SpeechSegmenter.units(t, lang.code) <= units) return t
             return if (lang == Lang.ZH || lang == Lang.JA || lang == Lang.TH) t.takeLast(units)
+            else if (lang == Lang.LO) t.takeLast(units * 3)
             else t.split(Regex("\\s+")).takeLast(units).joinToString(" ")
         }
     }

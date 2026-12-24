@@ -1128,6 +1128,7 @@ class OfflineTranslator(
             if (SpeechSegmenter.units(s, lang.code) <= CONTEXT_MAX_UNITS) return s
             val cjk = lang == Lang.ZH || lang == Lang.JA || lang == Lang.TH
             return if (cjk) s.takeLast(CONTEXT_MAX_UNITS)
+            else if (lang == Lang.LO) s.takeLast(CONTEXT_MAX_UNITS * 3)   // 老挝语词间不空格，按词数留等于不截
             else s.split(Regex("\\s+")).takeLast(CONTEXT_MAX_UNITS).joinToString(" ")
         }
 

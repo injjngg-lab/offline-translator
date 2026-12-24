@@ -65,7 +65,8 @@ def main():
         cleanup += [{"lang": lang, "text": t, "out": ac.cleanup(t, lang)} for t in texts]
     pairs = [("zh", "en"), ("zh", "ja"), ("zh", "vi"), ("zh", "th"), ("en", "ko"), ("ja", "ko"), ("zh", "hi"), ("zh", "ms"), ("en", "ms")]
     codes = ["<|zh|>", "<|en|>", "<|ja|>", "<|ko|>", "<|yue|>", "<|nospeech|>", ""]
-    texts = ["你好", "hello", "こんにちは", "안녕하세요", "Xin chào", "", "123", "我觉得这个 presentation 不错", "You have sister 有兄弟姐妹吗", "I think 他 is ok"]
+    texts = ["你好", "hello", "こんにちは", "안녕하세요", "Xin chào", "", "123", "我觉得这个 presentation 不错", "You have sister 有兄弟姐妹吗", "I think 他 is ok",
+             "この presentation はいい", "그 morning 회의", "How도 is it"]
     pick = []
     for a, b in pairs:
         for c in codes:
@@ -78,9 +79,10 @@ def main():
             for last in (None, a, b):
                 whisper.append({"code": c, "a": a, "b": b, "last": last, "out": ac.pick_lang_whisper(c, a, b, last)})
     checked = []   # D-006L：中文 + 老挝/印地/马来，Whisper 说别的语言时再问 SenseVoice
-    for a, b in [("zh", "hi"), ("zh", "lo"), ("lo", "zh"), ("zh", "ms"), ("en", "hi"), ("zh", "th"), ("hi", "ms"), ("zh", "ar"), ("ar", "zh")]:
+    for a, b in [("zh", "hi"), ("zh", "lo"), ("lo", "zh"), ("zh", "ms"), ("en", "hi"), ("zh", "th"), ("hi", "ms"), ("zh", "ar"), ("ar", "zh"),
+                 ("ko", "lo"), ("lo", "ja"), ("en", "lo")]:
         for c in ["hi", "ur", "lo", "th", "km", "vi", "ms", "id", "zh", "yue", "en", "ja", "ko", "fr", "ar", "fa", ""]:
-            for sv in ["<|zh|>", "<|yue|>", "<|en|>", "<|ko|>", "<|nospeech|>", ""]:
+            for sv in ["<|zh|>", "<|yue|>", "<|en|>", "<|ja|>", "<|ko|>", "<|nospeech|>", ""]:
                 for last in (None, a):
                     checked.append({"code": c, "sv": sv, "a": a, "b": b, "last": last, "need": ac.needs_sv_check(c, a, b),
                                     "out": ac.pick_lang_whisper_checked(c, sv, a, b, last)})
@@ -91,7 +93,9 @@ def main():
                 for t, last in (("你好", None), ("hello", a), ("", b)):
                     assisted.append({"code": c, "text": t, "whisper": w, "a": a, "b": b, "last": last,
                                      "out": ac.pick_lang_assisted(c, t, w, a, b, last)})
-    unclear = ["", "。", "嗯", "好", "a", "え", "um uh", "hmm.", "ok", "嗯嗯，啊", "5", "Yes", "ครับ", "ก", "<|en|>"]
+    unclear = ["", "。", "嗯", "好", "a", "え", "um uh", "hmm.", "ok", "嗯嗯，啊", "5", "Yes", "ครับ", "ก", "<|en|>",
+               # R94 同类问题：各语言的单字回答不能当没听清，各语言的语气词要当没听清
+               "네.", "왜?", "응", "그.", "어", "음…", "3", "ừ", "Ừm.", "ờ", "อืม", "เอ่อ", "ไม่", "ອືມ", "ບໍ່", "はい", "は", "아 어", "ดี", "มี", "जी", "्"]
     unclear = [{"text": t, "out": ac.is_unclear(t)} for t in unclear]
     joins = []
     for lang, a, b in [("en", "manager", "ger and I left"), ("en", "tonight", "night we go"), ("en", "Hello.", "how are you"),

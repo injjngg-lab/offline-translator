@@ -779,6 +779,13 @@ object ModelCatalog {
     fun asrPackFor(lang: Lang): ModelPack = asrPackFor(lang, QualityTier.STANDARD)
 
     /**
+     * 边说边出草稿用的快模型：标准档那个。老挝语例外——标准档主模型是泰语 Zipformer（出泰文，只在老挝文模型没下载时顶上），
+     * 草稿直接用它的话，说着老挝语屏幕先出一串泰文、定稿才换成老挝文（R94 同类问题）；下载了老挝 FastConformer 就用它（同样快）。
+     */
+    fun draftAsrPackFor(lang: Lang, installed: (ModelPack) -> Boolean): ModelPack =
+        if (lang == Lang.LO && installed(ASR_LO_FC)) ASR_LO_FC else asrPackFor(lang, QualityTier.STANDARD)
+
+    /**
      * 按档位选识别模型（按 FLEURS 真人录音实测结果）：
      * - STANDARD：中/韩 = SenseVoice，英 = VoxNexus 24M（D-010L），日 = HAAS 日语，越南语 = Zipformer 30M，泰语 = Zipformer 泰语；
      * - D-014L：韩语标准档吵时 Cohere 2.0 Nano（[noisyAsrPackFor]），高质量档一直用 Nano。

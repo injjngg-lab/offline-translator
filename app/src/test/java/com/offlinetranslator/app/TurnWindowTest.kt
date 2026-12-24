@@ -283,4 +283,32 @@ class TurnWindowTest {
         z.admit(FloatArray(sr * 11), 0, cut = true)
         assertEquals(1, z.splitOpen("第一句。第二句还没").size)
     }
+
+    /** R94 同类问题（12-25 各语言排查）：整轮重识别把否定词弄丢时留旧的，中英以外的语言也要认得 */
+    @Test fun keepsNegationInEveryLanguage() {
+        fun same(lang: Lang, old: String, new: String) = assertEquals("$lang $new", old, TurnWindow.keepStable(new, listOf(old), lang))
+        same(Lang.EN, "he is not going home today", "he is going home today")
+        same(Lang.ZH, "他今天不回家吃饭", "他今天回家吃饭")
+        same(Lang.JA, "今日は予約できません明日来ます", "今日は予約できます明日来ます")
+        same(Lang.JA, "昨日は行かなかったと思います", "昨日は行ったと思います")
+        same(Lang.TH, "วันนี้ไม่ไปทำงานครับ", "วันนี้ไปทำงานครับ")
+        same(Lang.TH, "คุณอย่าไปที่นั่นนะ", "คุณไปที่นั่นนะ")
+        same(Lang.LO, "ມື້ນີ້ບໍ່ໄປເຮັດວຽກ", "ມື້ນີ້ໄປເຮັດວຽກ")
+        same(Lang.LO, "ເຈົ້າຢ່າໄປຫັ້ນເດີ້", "ເຈົ້າໄປຫັ້ນເດີ້")
+        same(Lang.KO, "저는 오늘 안 가요 정말", "저는 오늘 가요 정말")
+        same(Lang.KO, "거기 가지 마세요 위험해요", "거기 가지 위험해요")
+        same(Lang.KO, "저는 못해요 그런 일", "저는 해요 그런 일")
+        same(Lang.VI, "hôm nay tôi không đi làm", "hôm nay tôi đi làm")
+        // 没有丢否定词的改动照用新的；안녕、안에 不当成否定
+        val fixed = "저는 안녕히 잘 지냈어요 정말"
+        assertEquals("저는 아주 잘 지냈어요 정말", TurnWindow.keepStable("저는 아주 잘 지냈어요 정말", listOf(fixed), Lang.KO))
+        assertEquals("วันนี้ฉันไปโรงเรียน", TurnWindow.keepStable("วันนี้ฉันไปโรงเรียน", listOf("วันนี้ฉันไปโรงเลียน"), Lang.TH))
+    }
+
+    /** 老挝语词间不空格：带给翻译的上文要按字母截，按词数截等于不截 */
+    @Test fun laoContextTailIsCapped() {
+        val long = "ມື້ນີ້ອາກາດດີຫຼາຍ ".repeat(40)
+        assertEquals(TurnWindow.CONTEXT_UNITS * 3, TurnWindow.tail(long, Lang.LO).length)
+        assertEquals("ສະບາຍດີ", TurnWindow.tail(" ສະບາຍດີ ", Lang.LO))
+    }
 }
