@@ -247,7 +247,13 @@ class NewWordsTest {
         val src = "After this, you open your phone and you scroll into a Tuanvo room."
         assertEquals("之后，你打开手机，滑动进入一个团播房间。",
             nw.fixCopied("之后，你打开手机，滑动进入一个Tuanvo（图安沃）房间。", src, Lang.EN, Lang.ZH))
-        assertTrue(nw.lookup(src, Lang.EN, Lang.ZH).contains("tuanvo" to "团播"))
+        assertTrue(nw.lookup(src, Lang.EN, Lang.ZH).contains("tuanvo room" to "团播直播间"))
+        assertTrue(nw.lookup("I saw Tuanvo today", Lang.EN, Lang.ZH).contains("tuanvo" to "团播"))
+        // 长词已经译对了，不再动里面的短词
+        assertEquals("进入团播直播间", nw.fixCopied("进入Tuanvo room", src, Lang.EN, Lang.ZH))
+        // 译法本来就带原词的不算抄错；没空格的英文不按字母切
+        val nft = "Are NFTs even worth anything anymore?"
+        assertEquals("NFT数字收藏品还有价值吗?", nw.fixCopied("NFT数字收藏品还有价值吗?", nft, Lang.EN, Lang.ZH))
         // 拉丁字母译文（越南语）里留原词不算抄错，不动
         assertEquals("Đây là Tuanvo", nw.fixCopied("Đây là Tuanvo", src, Lang.EN, Lang.VI))
     }
