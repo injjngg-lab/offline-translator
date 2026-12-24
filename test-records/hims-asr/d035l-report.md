@@ -149,3 +149,19 @@
 
 实时率（几个模型同时跑时只看相对）： {'xm-zip-xlarge': 0.048, 'xasr-zh': 0.036, 'xm-b1': 0.044}
 ```
+
+## 识别后翻成英文（混元 1.8B，和正确原文的译文比 chrF；逐条 d035l-mt.jsonl.gz）
+```
+real clean 56 sv 70.7 差 +0.0 (+0.0～+0.0) 成人翻法 0 {'aishell5_dev': 43, 'covost_zh_en': 80, 'fleurs': 84, 'kespeech': 80, 'magicdata_ra': 78, 'wenetspeech_': 67}
+real clean 56 xm 71.9 差 +1.3 (-2.7～+5.1) 成人翻法 0 {'aishell5_dev': 50, 'covost_zh_en': 79, 'fleurs': 89, 'kespeech': 74, 'magicdata_ra': 77, 'wenetspeech_': 72}
+real clean 56 xasr 70.6 差 -0.0 (-3.8～+3.4) 成人翻法 0 {'aishell5_dev': 43, 'covost_zh_en': 74, 'fleurs': 87, 'kespeech': 78, 'magicdata_ra': 71, 'wenetspeech_': 77}
+real phone 56 sv 57.9 差 +0.0 (+0.0～+0.0) 成人翻法 0 {'aishell5_dev': 38, 'covost_zh_en': 58, 'fleurs': 67, 'kespeech': 60, 'magicdata_ra': 74, 'wenetspeech_': 55}
+real phone 56 xm 59.9 差 +2.0 (-3.5～+7.2) 成人翻法 0 {'aishell5_dev': 38, 'covost_zh_en': 58, 'fleurs': 77, 'kespeech': 57, 'magicdata_ra': 79, 'wenetspeech_': 57}
+real phone 56 xasr 55.5 差 -2.3 (-7.7～+1.9) 成人翻法 0 {'aishell5_dev': 33, 'covost_zh_en': 53, 'fleurs': 75, 'kespeech': 49, 'magicdata_ra': 69, 'wenetspeech_': 53}
+real noisy 56 sv 45.8 差 +0.0 (+0.0～+0.0) 成人翻法 0 {'aishell5_dev': 22, 'covost_zh_en': 60, 'fleurs': 57, 'kespeech': 43, 'magicdata_ra': 59, 'wenetspeech_': 35}
+real noisy 56 xm 47.3 差 +1.4 (-3.0～+5.3) 成人翻法 0 {'aishell5_dev': 21, 'covost_zh_en': 51, 'fleurs': 62, 'kespeech': 44, 'magicdata_ra': 60, 'wenetspeech_': 50}
+real noisy 56 xasr 42.7 差 -3.1 (-7.3～+0.3) 成人翻法 0 {'aishell5_dev': 19, 'covost_zh_en': 55, 'fleurs': 58, 'kespeech': 33, 'magicdata_ra': 51, 'wenetspeech_': 39}
+syn clean 80 sv 67.3 差 +0.0 (+0.0～+0.0) 成人翻法 2 
+syn clean 80 xm 65.5 差 -1.9 (-6.0～+1.9) 成人翻法 0 
+syn clean 80 xasr 68.1 差 +0.8 (-4.6～+5.8) 成人翻法 0 
+```

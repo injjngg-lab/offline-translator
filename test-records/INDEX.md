@@ -4,6 +4,7 @@
 
 | 更新时间（UTC） | 来源 release | 文件 | 类型 | 原大小 |
 |---|---|---|---|---|
+| 2026-12-24 18:15 | hims-asr（本机） | [d035l-mt.jsonl.gz](hims-asr/d035l-mt.jsonl.gz) | 记录 | 77 KB |
 | 2026-12-24 17:27 | hims-asr（本机） | [d035l-xm-blank1.jsonl.gz](hims-asr/d035l-xm-blank1.jsonl.gz) | 记录 | 105 KB |
 | 2026-12-24 16:41 | hims-asr（本机） | [d035l-report.md](hims-asr/d035l-report.md) | 报告 | 5 KB |
 | 2026-12-24 16:41 | hims-asr（本机） | [d035l-acc.jsonl.gz](hims-asr/d035l-acc.jsonl.gz) | 记录 | 516 KB |
