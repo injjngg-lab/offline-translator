@@ -31,6 +31,9 @@ M_PARAKEET_EN = "sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8"
 M_HAAS_JA = "sherpa-onnx-nemo-haas-ja-v1.0-int8"
 M_MOONSHINE_KO = "sherpa-onnx-moonshine-tiny-ko-quantized-2026-02-27"
 M_XASR_ZH = "sherpa-onnx-x-asr-zipformer-transducer-zh-en-punct-int8-2026-06-03"   # D-035L 候选：普通话快速档（X-ASR 中英离线版）
+M_XM_ZH = "xm-zip-xlarge-b1"   # D-035L 候选：小米 Zipformer 特大 CTC，按通道 int8 + “不出字”减 1（ctc_pack.py），标点另用 zh_punct.py
+PUNCT_ZH = "sherpa-onnx-punct-ct-transformer-zh-en-vocab272727-2024-04-12-int8"
+K2_PUNCT = "https://github.com/k2-fsa/sherpa-onnx/releases/download/punctuation-models"
 M_ZIP_VI = "sherpa-onnx-zipformer-vi-30M-int8-2026-02-09"
 M_ZIP_TH = "sherpa-onnx-zipformer-thai-2024-06-20"
 M_OMNI_300M = "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05"
@@ -92,6 +95,7 @@ HF_CANDS = {"voxnexus-en": "voxnexusai/VoxNexus-ASR-en-24M-v1/offline-int8",
             "haas15-ja": "sakurasui/Haas-ja-v1.5-sherpa-onnx-int8"}
 # D-002E 热词实验：同一份 Unified 加英语成人词热词（束宽 4，hotwords_score 1.0；包里没 bpe.vocab，按 tokens.txt 造）
 HF_CANDS[M_XASR_ZH] = "csukuangfj2/" + M_XASR_ZH   # D-035L
+HF_CANDS[M_XM_ZH] = "pkufool/zipformer-xlarge"
 HF_CANDS["pk-unified-hw-en"] = HF_CANDS["pk-unified-en"]
 NEMO_HF_CANDS = {"pk-unified-en", "pk-unified-hw-en", "haas15-ja"}   # HF 候选里按 NeMo transducer（TDT）加载的
 NEMO_FEAT128 = {"haas15-ja"}   # 128 维梅尔特征（App: ModelCatalog.ASR_JA_HAAS15 的 featureDim）
@@ -111,7 +115,27 @@ HF_INC = [r"^encoder.*\.onnx$", r"^decoder.*\.onnx$", r"^joiner.*\.onnx$", r"tok
 
 def hf_inc(name):
     """HF 候选要下的文件（Cohere 是 encoder/decoder.onnx + 外置权重 .data，没有 joiner）"""
+    if name == M_XM_ZH:
+        return [r"^ctc\.onnx$", r"^data/tokens\.txt$"]
     return HF_INC_COHERE if name in COHERE_HF_CANDS else HF_INC
+
+
+def finish_pack(name, d):
+    """下完以后还要加工的包（工作流和本地都调）：小米特大压缩 + 减少漏字，再把标点模型放进同一目录"""
+    d = Path(d)
+    if name != M_XM_ZH or not (d / "ctc.onnx").exists():
+        return
+    import io
+    import tarfile
+    import urllib.request
+    import ctc_pack
+    ctc_pack.pack(d / "ctc.onnx", d, 1.0)
+    (d / "ctc.onnx").unlink()
+    raw = urllib.request.urlopen(f"{K2_PUNCT}/{PUNCT_ZH}.tar.bz2", timeout=600).read()
+    with tarfile.open(fileobj=io.BytesIO(raw), mode="r:bz2") as t:
+        (d / "punct.int8.onnx").write_bytes(t.extractfile(f"{PUNCT_ZH}/model.int8.onnx").read())
+
+
 # 写法：lo:omni300-laoft（两档都换）或 en:standard=voxnexus-en（只换一档）
 for _kv in filter(None, os.environ.get("E2E_ASR_OVERRIDE", "").split(",")):
     _l, _m = _kv.split(":", 1)
@@ -277,6 +301,11 @@ def build_recognizer(d: Path, lang, threads=4, assets: Path = None):
                                                     joiner=_f(d, "*joiner*.onnx"), tokens=tok, num_threads=threads,
                                                     model_type="nemo_transducer",
                                                     feature_dim=128 if name in NEMO_FEAT128 else 80)
+    if name == M_XM_ZH:
+        global _punct
+        import zh_punct
+        _punct = zh_punct.ZhPunct(_f(d, "punct*.onnx"), 1)
+        return so.OfflineRecognizer.from_zipformer_ctc(model=_f(d, "ctc*.onnx"), tokens=tok, num_threads=threads)
     if name == M_MOONSHINE_KO:
         return so.OfflineRecognizer.from_moonshine_v2(encoder=_f(d, "encoder_model*"), decoder=_f(d, "decoder_model_merged*"),
                                                       tokens=tok, num_threads=threads)
@@ -1044,13 +1073,20 @@ def new_words_fix(text, lang):
     return _nw[0].fix_asr(text, lang, _nw[1]) if text else text
 
 
+_punct = None   # 小米特大用的加标点模型（build_recognizer 里加载）
+
+
 def _post(text, lang, pack, ctx_hot=False):
+    if lang == "zh" and pack == M_XM_ZH and text:   # 小米出全大写英文、不带标点
+        import zh_punct
+        text = zh_punct.fix_case(text)
+        text = _punct.segment(text) if _punct else text
     t = cleanup(text, lang)
     if lang == "en":
         return english_fix(t)
     if lang == "zh" and pack == M_XASR_ZH:   # X-ASR 的中文标点后面带空格（“关系， 然后”），中文字和中文标点旁边的空格去掉
         t = re.sub(r"(?<=[\u3400-\u9fff，。？！、；：]) +| +(?=[\u3400-\u9fff，。？！、；：])", "", t)
-    if lang == "zh" and pack in (M_SENSEVOICE, M_QWEN3_ASR, M_XASR_ZH) and t:   # D-015L：Qwen3 的中文结果也纠
+    if lang == "zh" and pack in (M_SENSEVOICE, M_QWEN3_ASR, M_XASR_ZH, M_XM_ZH) and t:   # D-015L：Qwen3 的中文结果也纠
         t = zh_fix(t, ctx_hot)
     if lang == "zh" and t:
         # R87（用户 12-24）：中文里的数字统一显示成阿拉伯数字，各模型、两档都做（SpeechRecognizer.fixZh 最后一步，asr/ZhNumbers.kt）

@@ -34,12 +34,12 @@ class ZhPunct:
 
     def segment(self, text):
         """一段识别结果（已经切好段）→ 带标点"""
-        spans = [m for m in _TOK.finditer(re.sub(r"[，。？！、；：,?!]", " ", text))]
+        spans = [m for m in _TOK.finditer(re.sub(r"[，。？！、；：,?!]|\.(?=\s|$)", " ", text))]
         if not spans:
             return text
         p = self.probs([m.group() for m in spans])
         out, last = "", 0
-        clean = re.sub(r"[，。？！、；：,?!]", " ", text)
+        clean = re.sub(r"[，。？！、；：,?!]|\.(?=\s|$)", " ", text)
         for i, m in enumerate(spans):
             out += clean[last:m.end()]
             last = m.end()
@@ -55,3 +55,37 @@ class ZhPunct:
                 elif k == _PAUSE and q[k] >= MID:
                     out += "、"
         return re.sub(r"(?<=[\u4e00-\u9fff，。？、]) +| +(?=[\u4e00-\u9fff，。？、])", "", out).strip()
+
+
+_SPELL = re.compile(r"(?<![A-Za-z'])[A-Z](?: [A-Z](?![A-Za-z']))+")
+_WORD = re.compile(r"[A-Za-z][A-Za-z']*")
+# 三个字母以内的常见词改小写，其余按缩写保留大写（SM、VIP、KTV、PSD）
+_SHORT = set("a am an and any app are as at be big bus but buy by can car cat cup cut day did do dog eat egg for fun get go got guy "
+             "had has he her hi him his hot how if in is it its job key kid let low man map may me men my new no nor not now of off oh "
+             "old on one or our out own pay pen per put red run sad say see set she sir sit six so sun tea ten the tip to too top try "
+             "two up us use via was way we web who why win yes yet you".split())
+_FIXED = {"WIFI": "WiFi", "IPHONE": "iPhone", "IPAD": "iPad", "OK": "OK", "I": "I", "NBA": "NBA"}
+
+
+def fix_case(text):
+    """小米特大的英文全是大写、缩写按字母拆开（“U S T C”“DRAW BACK”）→ USTC、draw back；中文不动"""
+    if not re.search(r"[A-Z]", text):
+        return text
+    def spell(m):
+        g = m.group()
+        return g if g in ("I I", "A A") else g.replace(" ", "")
+    t = _SPELL.sub(spell, text)
+
+    def word(m):
+        w = m.group()
+        if w in _FIXED:
+            return _FIXED[w]
+        if w.startswith("I'"):
+            return "I" + w[1:].lower()
+        if len(w) <= 3 and w.lower() not in _SHORT:
+            return w
+        if w in t_spelled:
+            return w
+        return w.lower()
+    t_spelled = {m.group().replace(" ", "") for m in _SPELL.finditer(text)}
+    return _WORD.sub(word, t)
