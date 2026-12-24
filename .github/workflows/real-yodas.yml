@@ -1,0 +1,32 @@
+name: YODAS（CC-BY YouTube 人工字幕）按视频抽取谈性类真人语音
+
+on:
+  push:
+    branches: [ 'claude/project-thread-7tm8fi' ]
+    paths: [ 'tests/real_pod/jobs/yodas_run.txt' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9]
+    steps:
+      - uses: actions/checkout@v4
+      - name: 抽取
+        run: |
+          read JOBS < tests/real_pod/jobs/yodas_run.txt
+          python3 tests/real_pod/yodas_extract.py "tests/real_pod/jobs/$JOBS" ${{ matrix.shard }} 10 out
+          tar czf yodas-${{ matrix.shard }}.tar.gz out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: real-yodas-${{ matrix.shard }}
+          path: yodas-${{ matrix.shard }}.tar.gz
+          retention-days: 3
