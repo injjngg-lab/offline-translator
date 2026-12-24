@@ -176,7 +176,10 @@ fun OnboardingScreen(controller: ConversationController, onFinish: () -> Unit) {
 
     BackHandler(enabled = pager.currentPage > 0) { goTo(pager.currentPage - 1) }
 
-    val missing = remember(myLang, partnerLang) { controller.missingPacks() }
+    // 要下模型时把默认一起下的（旁听/耳机同传的声纹模型）也算进清单和大小；必需的都有了就不为它拦着
+    val missing = remember(myLang, partnerLang) {
+        controller.missingPacks().let { m -> if (m.isEmpty()) m else m + controller.missingExtras() }
+    }
 
     Box(Modifier.fillMaxSize().background(AppColors.Background)) {
         Column(Modifier.fillMaxSize().safeDrawingPadding()) {

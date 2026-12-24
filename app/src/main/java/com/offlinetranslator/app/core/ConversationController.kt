@@ -784,6 +784,9 @@ class ConversationController(context: Context, val settings: Settings, val model
     fun missingPacks() = ModelCatalog.packsFor(listOf(settings.myLang, settings.partnerLang), settings.mtModelUrl, settings.qualityTier)
         .filterNot { models.isInstalled(it) }
 
+    /** 默认一起下载、缺了不挡对话的包里还没装的 */
+    fun missingExtras() = ModelCatalog.defaultExtrasFor(settings.listenDiarize).filterNot { models.isInstalled(it) }
+
     /** 当前语言组合能否用自动模式 */
     fun canAutoDetect() = SpeechRecognizer.canAutoDetect(settings.myLang, settings.partnerLang)
 

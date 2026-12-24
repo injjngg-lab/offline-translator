@@ -191,7 +191,7 @@ fun ConversationScreen(
     onLaunchConsumed: () -> Unit = {},
     onOpenFile: () -> Unit = {},
     onOpenCaption: () -> Unit = {},
-    /** 这对语言的对话模型都装好了（进页面、换语言时各调一次）：后台顺带把拍照翻译要用的认字模型装上 */
+    /** 这对语言的对话模型都装好了（进页面、换语言时各调一次）：后台顺带把拍照翻译的认字模型、旁听/耳机同传的声纹模型装上 */
     onPairReady: (Lang, Lang) -> Unit = { _, _ -> },
 ) {
     // 整页只看“不含气泡”的那部分状态（R66 第二轮）：逐字译文每 50 ms 更新一次气泡列表，
@@ -1006,6 +1006,8 @@ private fun ListenLayout(
     val spkError = center.errors[spkPack.id]
     val spkMissing = remember(diarize, finished) { controller.speakerModelMissing() }
     val listening = state.activeSide != null
+    // 进旁听/耳机同传、或刚打开“区分说话人”时声纹模型还没有：能自动下就直接下（R97），不用再点提示
+    LaunchedEffect(spkMissing, missing == 0) { if (spkMissing && missing == 0) center.autoStart(listOf(spkPack)) }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val short = listenShort(maxHeight, LocalDensity.current.fontScale)
