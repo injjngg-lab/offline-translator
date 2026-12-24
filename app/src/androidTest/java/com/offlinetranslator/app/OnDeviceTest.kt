@@ -393,6 +393,43 @@ class OnDeviceTest {
     }
 
     /**
+     * 换语言（这里用对调）时，之前说完还排着队的话作废，不拿新语言去识别翻译（审查 A3）：
+     * 连送三段英语后马上对调两边语言，最多只有已经在处理的那一段留下，排队的两段不出气泡；换回来后照常能用。
+     */
+    @Test
+    fun f1_speechQueuedBeforeLanguageSwapIsDropped() = runBlocking {
+        val wav = File(src, "en.wav")
+        if (!wav.exists()) return@runBlocking
+        val c = app.controller
+        c.clear()
+        val audio = readWav16k(wav)
+        val my = c.settings.myLang
+        val partner = c.settings.partnerLang
+        try {
+            repeat(3) { c.submitAudio(Side.PARTNER, audio) }
+            c.settings.myLang = partner
+            c.settings.partnerLang = my
+            c.onLanguagesChanged()
+            withTimeout(180_000) {
+                var quiet = 0
+                while (quiet < 20) {
+                    val st = c.state.value
+                    quiet = if (!st.busy && st.messages.none { it.status == MsgStatus.RECOGNIZING || it.status == MsgStatus.TRANSLATING }) quiet + 1 else 0
+                    delay(100)
+                }
+            }
+            val n = c.state.value.messages.size
+            log("LANGSWAP 留下 $n 个气泡")
+            assertTrue("换语言前排队的话没有作废：留下 $n 个气泡", n <= 1)
+        } finally {
+            c.settings.myLang = my
+            c.settings.partnerLang = partner
+            c.onLanguagesChanged()
+            c.clear()
+        }
+    }
+
+    /**
      * 停顿时提前识别和翻译（R29）：先送“停顿到一半切出的一段”，等它在后台识别、翻译完，再送一模一样的正式那段，
      * 应直接用上提前翻好的译文（耗时一行带“停顿时已提前翻译”），译文照常是中文；
      * 再试对不上的情况（提前那段只有前一半）：作废提前结果、照常翻译，不能出错。

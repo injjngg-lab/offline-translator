@@ -80,6 +80,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -196,7 +197,9 @@ fun SettingsScreen(
         s.setApiKey(providerId, apiKey)
     }
 
-    fun saveAll() {
+    // 只写盘、不离开页面（审查 B3：测试朗读、进开源许可、被小组件/通知/分享带离设置页时都要先存，否则改动整页丢）
+    val leftBySave = remember { booleanArrayOf(false) }
+    fun persist(stopAndReload: Boolean = true) {
         saveProvider()
         s.onlineEnabled = online
         s.onlineTimeoutMs = (timeout * 1000).toLong()
@@ -232,9 +235,17 @@ fun SettingsScreen(
         s.githubMirror = mirror
         s.mtModelUrl = mtUrl
         s.threads = threads.roundToInt()
-        controller.onLanguagesChanged()
+        // 被带离设置页时（旧页面在切页动画后才销毁）对话可能已经开始听了：不停收音，只把亲密语境清掉
+        if (stopAndReload) controller.onLanguagesChanged() else controller.resetAdultContext()
+    }
+
+    fun saveAll() {
+        persist()
+        leftBySave[0] = true
         onBack()
     }
+    // 没点“完成”就离开了设置页（带动作进来被切走、进开源许可等）：照样保存
+    DisposableEffect(Unit) { onDispose { if (!leftBySave[0]) persist(stopAndReload = false) } }
     // 分组 + 二级页面（用户 12-23：所有设置堆在一页找不到）。"" = 首页；子页里改的值和首页共用，
     // 回首页不丢；离开设置（完成/返回首页再返回/系统返回）时统一保存。
     var page by rememberSaveable { mutableStateOf("") }
@@ -874,7 +885,7 @@ fun SettingsScreen(
                                     Column(Modifier.padding(16.dp)) {
                                         OutlinedButton(
                                             onClick = {
-                                                saveAll()
+                                                persist()
                                                 ttsTesting = true
                                                 ttsTestOk = null
                                                 scope.launch {
@@ -980,7 +991,7 @@ fun SettingsScreen(
                             SettingRow(
                                 title = tr("开源许可"),
                                 icon = Icons.Outlined.Description,
-                                onClick = { if (onOpenLicenses != null) onOpenLicenses() else showLicenses = true },
+                                onClick = { if (onOpenLicenses != null) { persist(); onOpenLicenses() } else showLicenses = true },
                             ) {
                                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = AppColors.TextDim)
                             }

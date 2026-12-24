@@ -237,6 +237,41 @@ class Speaker(
         while (queue.tryReceive().isSuccess) { /* 清空排队 */ }
         stopOutput()
         _isSpeaking.value = false
+        dropFocus()
+    }
+
+    // ---- 音频焦点（审查 U3，R43 的 K3）：念的时候让音乐/导航压低音量，来电或别的 App 抢走焦点时马上停，通话中不念 ----
+    private val audioManager by lazy { runCatching { context.getSystemService(android.media.AudioManager::class.java) }.getOrNull() }
+    @Volatile private var hasFocus = false
+    private val focusRequest by lazy {
+        android.media.AudioFocusRequest.Builder(android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+            .setAudioAttributes(
+                AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
+            )
+            .setOnAudioFocusChangeListener(
+                { change ->
+                    if (change == android.media.AudioManager.AUDIOFOCUS_LOSS || change == android.media.AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) stopNow()
+                },
+                android.os.Handler(android.os.Looper.getMainLooper()),
+            )
+            .build()
+    }
+
+    /** 念之前申请焦点；返回 false 表示正在通话/响铃且系统不给焦点，这一句不念 */
+    private fun gainFocus(): Boolean {
+        val am = audioManager ?: return true
+        if (hasFocus) return true
+        val granted = runCatching { am.requestAudioFocus(focusRequest) == android.media.AudioManager.AUDIOFOCUS_REQUEST_GRANTED }.getOrDefault(true)
+        hasFocus = granted
+        if (granted) return true
+        val mode = runCatching { am.mode }.getOrDefault(android.media.AudioManager.MODE_NORMAL)
+        return mode != android.media.AudioManager.MODE_IN_CALL && mode != android.media.AudioManager.MODE_RINGTONE
+    }
+
+    private fun dropFocus() {
+        if (!hasFocus) return
+        hasFocus = false
+        runCatching { audioManager?.abandonAudioFocusRequest(focusRequest) }
     }
 
     private suspend fun playQueued(item: QueueItem) {
@@ -246,13 +281,14 @@ class Speaker(
                 stopRequested = false
             }
             _isSpeaking.value = true
+            if (!gainFocus()) return
             speakAny(item.text, item.lang, item.speed)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             _errors.tryEmit(e.message ?: tr("朗读失败"))
         } finally {
-            if (queue.isEmpty) _isSpeaking.value = false
+            if (queue.isEmpty) { _isSpeaking.value = false; dropFocus() }
         }
     }
 
