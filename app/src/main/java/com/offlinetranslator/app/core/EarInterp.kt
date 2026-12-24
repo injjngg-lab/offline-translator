@@ -5,26 +5,39 @@ package com.offlinetranslator.app.core
  * “屏幕上可以稍微牺牲一点点时间，但完整准确”）。纯逻辑，单元测试 EarFollowTest / EarPaceTest 覆盖。
  *
  * 做法（资料与取舍见 roadmap.md 第六节 D-001J）：
- * - 念的永远是屏幕上的**正式译文**（不是会跳的草稿），对方还在说也念：一条消息里“连着两次看到都没变、又不在会变的淡色尾巴里”
- *   的部分，切到最近的句读处就念出来（[EarFollow]）；这条消息定下来（说完了 / 后面另起了气泡）时把剩下的全部念完。
+ * - 念屏幕上“连着两次看到都没变、又不在会变的淡色尾巴里”的译文，对方还在说也念（[EarFollow]）：
+ *   正文（准确版）切到最近的句读处就念；边说边出的草稿里**已经固定的小半句**（两次识别一致、说完了、翻过一次就不再改，
+ *   见 [LiveDraft]）整句先念——第一声不用等停顿切段（用户 12-24 嫌第一声 11 秒太长，同意“定下来的小半句先念”）。
+ *   这条消息定下来（说完了 / 后面另起了气泡）时把剩下的全部念完。
+ * - 草稿念过以后准确版换上来（措辞可能不同）：按**原文**对位——记住念过的译文对应原文说到哪，在新原文里找到同一处，
+ *   从对应的译文位置往回退到最近的句读接着念（宁可重复半句，不漏）。
  * - **不跳过**：每条消息按顺序念，前一条没念完不念后一条；屏幕上的译文后来被重识别改了字，按改后的文字找到“念到哪了”接着念，
  *   最多重复或漏掉切口附近几个字，不会整句丢（[EarFollow.rewrites] 记次数）。
  * - **落后追赶只靠加快语速**（[EarPace]），不删减内容。最快 2 倍（用户 12-24：“最快加到2倍”）；研究（Zheng 2020
  *   arXiv 2010.10048）测过整句 2 倍时自然度 4.0→2.1 分，所以只在落后很多时才到 2 倍，排队不到 2 秒不加速。
  */
 class EarFollow(private val tight: Boolean) {
-    /** 一条消息此刻的样子：[text] 正式译文（不含草稿），[faint] 末尾还会变的字数，[final] 这条已经定下来（说完了） */
-    data class Item(val id: Long, val text: String, val faint: Int = 0, val final: Boolean = false)
+    /**
+     * 一条消息此刻的样子。[paras] 一小段一小段对应的原文和译文（正文在前、草稿在后，草稿最后一段没翻的译文为空）；
+     * 不给就是只有一段译文 [text]（没有原文，按译文对位）。[faint] 整条译文末尾还会变的字数，[final] 这条已经定下来（说完了）。
+     */
+    data class Item(val id: Long, val text: String, val faint: Int = 0, val final: Boolean = false, val paras: List<Para>? = null) {
+        internal fun parts(): List<Para> = paras ?: listOf(Para("", text))
+    }
 
-    private val spoken = HashMap<Long, String>()
+    /** 一条消息念到哪：[src] 念完的小段对应的原文（当时的写法）；[at]/[tr] 最近念的那一小段在原文里的起点（投影下标）和已念的译文 */
+    private class Pos(var src: String = "", var at: Int = -1, var paraSrc: String = "", var tr: String = "")
+
+    private val pos = HashMap<Long, Pos>()
     private val lastSeen = HashMap<Long, String>()
+    private val said = HashMap<Long, StringBuilder>()
 
     /** 念过的部分后来被改写、要重新对位的次数（诊断用） */
     var rewrites = 0
         private set
 
     /** 这条消息已经交去念的译文（测试和诊断用） */
-    fun spokenOf(id: Long): String = spoken[id] ?: ""
+    fun spokenOf(id: Long): String = said[id]?.toString() ?: ""
 
     /**
      * 按屏幕上的消息（旧→新）算出这次要新念的几小段，按顺序返回。
@@ -33,57 +46,143 @@ class EarFollow(private val tight: Boolean) {
     fun update(items: List<Item>): List<String> {
         val out = ArrayList<String>()
         for (it in items) {
-            val t = it.text
-            // 还没有正式译文（识别中、灰字）：后面的都等它
-            if (t.isBlank()) { if (it.final) continue else break }
-            val s = spoken[it.id] ?: ""
-            val start = alignedEnd(s, t)
-            if (it.final) {
-                if (start < t.length) {
-                    val rest = t.substring(start).trim()
-                    if (rest.isNotEmpty() && rest.any { c -> c.isLetterOrDigit() }) out += rest
-                }
-                spoken[it.id] = t
-                lastSeen[it.id] = t
-                continue
-            }
-            val prev = lastSeen[it.id]
-            lastSeen[it.id] = t
-            val stableEnd = minOf(t.length - it.faint.coerceIn(0, t.length), if (prev == null) 0 else commonPrefix(prev, t))
-            val cut = cutPoint(t, start, stableEnd)
-            if (cut > start) {
-                val piece = t.substring(start, cut).trim()
-                if (piece.any { c -> c.isLetterOrDigit() }) out += piece
-                spoken[it.id] = t.substring(0, cut)
-            } else if (start != s.length || !t.startsWith(s)) {
-                // 改写后对过位：记下新文字里念到的位置，下次按新文字比
-                spoken[it.id] = t.substring(0, start)
-            }
-            break
+            val done = follow(it, out)
+            if (!done) break
         }
         return out
     }
 
-    /** 已念的 [s] 在新译文 [t] 里对应到哪（下标，之后的还没念） */
-    private fun alignedEnd(s: String, t: String): Int {
-        if (s.isEmpty()) return 0
-        if (t.startsWith(s)) return s.length
-        rewrites++
-        val lcp = commonPrefix(s, t)
-        // 用已念部分的结尾几个字在新文字里找：离原位置最近的那处
-        val anchor = minOf(ANCHOR, s.length)
-        if (anchor >= 2) {
-            val tail = s.substring(s.length - anchor)
-            var best = -1
-            var idx = t.indexOf(tail, maxOf(0, lcp - anchor))
-            while (idx >= 0) {
-                if (best < 0 || kotlin.math.abs(idx + anchor - s.length) < kotlin.math.abs(best + anchor - s.length)) best = idx
-                idx = t.indexOf(tail, idx + 1)
-            }
-            if (best >= 0) return best + anchor
+    /** 跟一条消息；返回 true = 这条念完了、可以接着看下一条 */
+    private fun follow(it: Item, out: MutableList<String>): Boolean {
+        val parts = it.parts()
+        if (parts.all { p -> p.translation.isBlank() }) return it.final
+        val p = pos.getOrPut(it.id) { Pos() }
+        // 原文拼起来，每小段在里面的范围（按投影：只算字母数字，大小写不分）
+        val srcAll = StringBuilder()
+        val ranges = ArrayList<IntRange>()
+        for (q in parts) {
+            val a = srcAll.length
+            srcAll.append(proj(q.source))
+            ranges += a until srcAll.length
         }
-        // 找不到：按已念的长度估、往回退几个字（宁可重复几个字也不漏）
-        return maxOf(lcp, minOf(s.length, t.length) - BACKOFF).coerceIn(0, t.length)
+        val S = srcAll.toString()
+        val donePos = alignSrc(p.src, S)
+        // 哪些译文字是稳的：连着两次一样、又不在淡色尾巴里（定下来了就全稳）
+        val joined = parts.joinToString(SEP) { q -> q.translation }
+        val prev = lastSeen[it.id]
+        lastSeen[it.id] = joined
+        val stableJoined = if (it.final) joined.length else {
+            val f = it.faint.coerceIn(0, joined.length)
+            minOf(joined.length - (if (f > 0) f + 1 else 0), if (prev == null) 0 else commonPrefix(prev, joined))
+        }
+        var off = 0
+        for ((i, q) in parts.withIndex()) {
+            val tr = q.translation
+            val trOff = off
+            off += tr.length + SEP.length
+            val r = ranges[i]
+            val a = r.first
+            val b = r.last + 1
+            if (tr.isBlank()) {
+                if (it.final) continue
+                return false
+            }
+            // 这一小段的原文已经全部念过（草稿念过、准确版换上来的那段也算）
+            val hasSrc = b > a
+            if (hasSrc && b <= donePos) continue
+            val start = startIn(p, q, a, b, donePos, hasSrc)
+            val stableEnd = (stableJoined - trOff).coerceIn(0, tr.length)
+            // 整段稳了，又不是开着的消息里最后一段（最后一段还可能接着长；草稿固定的小半句后面总跟着没翻的尾巴）：整段念完，不等句读
+            val whole = stableEnd == tr.length && (it.final || i < parts.lastIndex)
+            val cut = if (whole) tr.length else cutPoint(tr, start, stableEnd)
+            if (cut > start) {
+                val piece = tr.substring(start, cut).trim()
+                if (piece.any { c -> c.isLetterOrDigit() }) {
+                    out += piece
+                    said.getOrPut(it.id) { StringBuilder() }.let { sb -> if (sb.isNotEmpty() && !tight) sb.append(' '); sb.append(piece) }
+                }
+            }
+            val reached = maxOf(cut, start)
+            p.at = a
+            p.paraSrc = proj(q.source)
+            p.tr = tr.substring(0, reached)
+            if (reached >= tr.length) {
+                // 这一小段念完：原文记到它的结尾
+                p.src = S.substring(0, maxOf(b, donePos))
+                continue
+            }
+            // 没念完：原文进度不往回退（后面可能有草稿时已经念过的小段，别再念一遍）
+            p.src = S.substring(0, maxOf(a, donePos))
+            return false
+        }
+        return it.final
+    }
+
+    /** 这一小段的译文从哪接着念 */
+    private fun startIn(p: Pos, q: Para, a: Int, b: Int, donePos: Int, hasSrc: Boolean): Int {
+        val tr = q.translation
+        val same = p.at == a && p.tr.isNotEmpty() && (!hasSrc || proj(q.source).startsWith(p.paraSrc.take(maxOf(1, minOf(p.paraSrc.length, b - a) / 2))))
+        if (same) {
+            if (tr.startsWith(p.tr)) return p.tr.length
+            rewrites++
+            val e = anchorEnd(p.tr, tr)
+            if (e >= 0) return e
+            if (!hasSrc) return maxOf(commonPrefix(p.tr, tr), minOf(p.tr.length, tr.length) - BACKOFF).coerceIn(0, tr.length)
+        }
+        if (hasSrc && donePos > a) {
+            // 原文前半截念过（草稿念的），译文换了措辞：按原文比例估到译文里，往回退到最近的句读
+            rewrites++
+            val est = ((donePos - a).toDouble() / (b - a) * tr.length).toInt()
+            return breakAtOrBefore(tr, minOf(tr.length, est + 2))
+        }
+        return 0
+    }
+
+    /** 已念的 [s] 的结尾几个字在新译文 [t] 里离原位置最近的那处之后；找不到 -1 */
+    private fun anchorEnd(s: String, t: String): Int {
+        val lcp = commonPrefix(s, t)
+        val anchor = minOf(ANCHOR, s.length)
+        if (anchor < 2) return -1
+        val tail = s.substring(s.length - anchor)
+        var best = -1
+        var idx = t.indexOf(tail, maxOf(0, lcp - anchor))
+        while (idx >= 0) {
+            if (best < 0 || kotlin.math.abs(idx + anchor - s.length) < kotlin.math.abs(best + anchor - s.length)) best = idx
+            idx = t.indexOf(tail, idx + 1)
+        }
+        return if (best >= 0) best + anchor else -1
+    }
+
+    /** 念过的原文 [old] 在新原文 [new]（都是投影）里念到哪 */
+    private fun alignSrc(old: String, new: String): Int {
+        if (old.isEmpty()) return 0
+        if (new.startsWith(old)) return old.length
+        val k = minOf(old.length, if (srcTight(old)) 4 else 10)
+        if (k >= 3) {
+            val tail = old.substring(old.length - k)
+            var best = -1
+            var idx = new.indexOf(tail)
+            while (idx >= 0) {
+                if (best < 0 || kotlin.math.abs(idx + k - old.length) < kotlin.math.abs(best + k - old.length)) best = idx
+                idx = new.indexOf(tail, idx + 1)
+            }
+            if (best >= 0) return best + k
+        }
+        // 找不到：往回退一点（宁可重复几个字也不漏）
+        val back = if (srcTight(old)) 2 else 6
+        return maxOf(commonPrefix(old, new), minOf(old.length, new.length) - back).coerceIn(0, new.length)
+    }
+
+    private fun srcTight(s: String) = s.count { it.code > 0x2E80 } * 2 > s.length
+
+    /** [end] 以前最靠后的句读之后；没有就 0（整段重念） */
+    private fun breakAtOrBefore(t: String, end: Int): Int {
+        var i = end
+        while (i > 0) {
+            if (t[i - 1] in BREAKS) return i
+            i--
+        }
+        return 0
     }
 
     /** 在 [start, end] 里找最靠后的句读切点；没有句读但已经很长时，在词边界（按字写的语言直接按字）切 */
@@ -116,7 +215,11 @@ class EarFollow(private val tight: Boolean) {
         const val MIN_UNITS = 4
         /** 没有句读时，攒到这么多字（词）也念 */
         const val LONG_UNITS = 16
+        private const val SEP = "\u0000"
         val BREAKS = setOf('。', '！', '？', '；', '，', '、', '：', '…', '.', '!', '?', ';', ',', ':', '\n', '」', '”')
+
+        /** 原文投影：只留字母数字、小写（草稿和准确版标点、大小写常不同） */
+        fun proj(s: String): String = buildString { for (c in s) if (c.isLetterOrDigit()) append(c.lowercaseChar()) }
 
         fun commonPrefix(a: String, b: String): Int {
             val n = minOf(a.length, b.length)

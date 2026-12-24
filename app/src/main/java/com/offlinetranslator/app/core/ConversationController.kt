@@ -829,7 +829,11 @@ class ConversationController(context: Context, val settings: Settings, val model
                 it.status != MsgStatus.FAILED && it.status != MsgStatus.UNCLEAR }
             .map { m ->
                 val final = m.status == MsgStatus.DONE && !m.draft && m.id != held && !(m.id == lastId && ongoing)
-                EarFollow.Item(m.id, if (m.draft) "" else m.translation, m.faint, final)
+                // 正文（灰字预览时还不算）+ 边说边出草稿的小段：草稿里固定下来的小半句先念（第一声不等停顿切段）
+                // 灰字预览：正文还没定，占个空位挡住后面（不然它的原文后来补进来会被当成念过的跳掉）
+                val body = if (m.draft) listOf(Para(m.source.ifBlank { " " }, "")) else m.paras.ifEmpty { if (m.source.isBlank() && m.translation.isBlank()) emptyList() else listOf(Para(m.source, m.translation)) }
+                val tail = if (m.tailSource.isEmpty() && m.tailTranslation.isEmpty()) emptyList() else m.tailParas.ifEmpty { listOf(Para(m.tailSource, m.tailTranslation)) }
+                EarFollow.Item(m.id, m.translation, m.faint, final, body + tail)
             }.toList()
         val out = f.update(items)
         if (out.isEmpty()) return

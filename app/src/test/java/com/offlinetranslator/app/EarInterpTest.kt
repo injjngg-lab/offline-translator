@@ -5,6 +5,7 @@ import com.offlinetranslator.app.core.EarFollow
 import com.offlinetranslator.app.core.EarFollow.Item
 import com.offlinetranslator.app.core.EarPace
 import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.core.Para
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -79,6 +80,55 @@ class EarInterpTest {
         assertTrue(got, got.endsWith("请大家不要迟到。"))
         assertTrue(got.length >= finalText.length - 2)
         assertTrue(got.length <= finalText.length + 6)
+    }
+
+    /** 第一声提前（用户 12-24 嫌 11 秒太长）：草稿里固定下来的小半句先念，不等停顿切段出准确版 */
+    @Test
+    fun fixedDraftClausesAreSpokenFirst() {
+        val f = EarFollow(tight = true)
+        val p1 = Para("I went to the market this morning,", "我今天早上去了市场，")
+        val v1 = listOf(Item(1, "", paras = listOf(p1, Para("and bought", ""))))
+        assertEquals(emptyList<String>(), f.update(v1))          // 第一次看到不念
+        assertEquals(listOf("我今天早上去了市场，"), f.update(v1))  // 两次一样：整句念（后面跟着没翻的尾巴）
+        val p2 = Para("and bought some apples and pears,", "买了一些苹果和梨，")
+        val v2 = listOf(Item(1, "", paras = listOf(p1, p2, Para("then I", ""))))
+        f.update(v2)
+        assertEquals(listOf("买了一些苹果和梨，"), f.update(v2))
+        // 停顿处准确版换上来：措辞不同，按原文对位，只念草稿没念到的
+        val acc = Para("I went to the market this morning and bought some apples and pears, then I went home.", "今天早上我去市场买了些苹果和梨，然后回家了。")
+        assertEquals(listOf("然后回家了。"), f.update(listOf(Item(1, acc.translation, final = true, paras = listOf(acc)))))
+        assertTrue(f.rewrites >= 1)
+    }
+
+    /** 准确版的识别也改了几个词：靠原文结尾几个字对位，不漏不整段重念 */
+    @Test
+    fun accurateVersionWithDifferentRecognitionStillAligns() {
+        val f = EarFollow(tight = true)
+        val p1 = Para("We will meet at the gate at nine,", "我们九点在门口见，")
+        val v = listOf(Item(1, "", paras = listOf(p1, Para("so please", ""))))
+        f.update(v); f.update(v)
+        val acc = Para("We'll meet at the gate at nine, so please don't be late.", "我们九点在门口集合，所以请不要迟到。")
+        val out = f.update(listOf(Item(1, acc.translation, final = true, paras = listOf(acc))))
+        assertEquals(listOf("所以请不要迟到。"), out)
+    }
+
+    /** 一段切出去后准确版还没来：没固定的尾巴挡着后面（不跳过），准确版来了先补它，再念下一段的草稿 */
+    @Test
+    fun foldedDraftWaitsForAccurateThenContinues() {
+        val f = EarFollow(tight = true)
+        val a1 = Para("The museum opens at ten,", "博物馆十点开门，")
+        val v1 = listOf(Item(1, "", paras = listOf(a1, Para("tickets are", ""))))
+        f.update(v1); assertEquals(listOf("博物馆十点开门，"), f.update(v1))
+        // 切段：草稿并进正文（没翻的尾巴译文为空），下一段的草稿接在后面
+        val b1 = Para("and it is free on Sundays,", "周日免费，")
+        val v2 = listOf(Item(1, "", paras = listOf(a1, Para("tickets are twenty dollars", ""), b1, Para("so", ""))))
+        f.update(v2)
+        assertEquals(emptyList<String>(), f.update(v2))   // 前面“tickets are…”还没译文：挡住，不先念后面的
+        val acc = Para("The museum opens at ten, tickets are twenty dollars", "博物馆十点开门，门票二十美元")
+        val v3 = listOf(Item(1, "", paras = listOf(acc, b1, Para("so", ""))))
+        f.update(v3)
+        assertEquals(listOf("门票二十美元", "周日免费，"), f.update(v3))
+        assertEquals("博物馆十点开门，门票二十美元周日免费，", f.spokenOf(1))
     }
 
     @Test

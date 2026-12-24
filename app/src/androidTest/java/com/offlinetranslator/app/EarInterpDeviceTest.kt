@@ -97,8 +97,11 @@ class EarInterpDeviceTest {
                 sc.onActivity { c.toggle(Side.PARTNER) }
                 Thread.sleep(300)
                 assertTrue("戴着耳机、开关开着，耳机同传应当生效", c.state.value.earInterp)
+                var firstDraft = -1.0
                 fun look() {
                     if (t0 == 0L) return
+                    if (firstDraft < 0 && c.state.value.messages.any { it.side == Side.PARTNER && core(it.tailTranslation).isNotEmpty() })
+                        firstDraft = (System.nanoTime() - t0) / 1e9
                     val tr = c.state.value.messages.filter { it.side == Side.PARTNER && !it.draft }.joinToString("") { it.translation }
                     if (screens.lastOrNull()?.second != tr) screens.add((System.nanoTime() - t0) / 1e9 to tr)
                 }
@@ -131,6 +134,9 @@ class EarInterpDeviceTest {
                 val firstScreen = screens.firstOrNull { core(it.second).isNotEmpty() }?.first ?: -1.0
                 val firstSpeak = pieces.firstOrNull()?.first ?: -1.0
                 val lastSpeak = pieces.lastOrNull()?.first ?: -1.0
+                // 草稿先念以后措辞和最后的准确版不一样，逐字覆盖率会低；不漏不重复看念出的字数和最终译文字数之比
+                val ratio = if (finalTr.isEmpty()) 0.0 else spoken.length.toDouble() / finalTr.length
+                log("汇总 屏幕第一次出草稿译文=%.1fs 念出字数/最终译文字数=%.2f".format(firstDraft - 0.5, ratio))
                 log(("汇总 说了=%.1fs 念了%d段 屏幕第一次出译文=%.1fs 开口后第一声=%.1fs 说完后最后一段=%.1fs 覆盖最终译文=%.1f%% 多念/念错=%.1f%% " +
                     "屏幕出字到交去念 中位=%.1fs 最大=%.1fs 最高语速=%.2f").format(
                     spokeFor, pieces.size, firstScreen - 0.5, firstSpeak - 0.5, lastSpeak - spokeFor, cover * 100, extra * 100,
@@ -138,7 +144,9 @@ class EarInterpDeviceTest {
                 assertTrue("屏幕上没有译文", finalTr.length > 20)
                 assertTrue("对方说的时候一句都没念（第一声 $firstSpeak 秒，说了 $spokeFor 秒）", firstSpeak in 0.0..spokeFor)
                 assertTrue("说到一半还没开始念（第一声 $firstSpeak 秒）", firstSpeak <= spokeFor / 2)
-                assertTrue("念出的只覆盖了最终译文的 %.1f%%（不许跳过）".format(cover * 100), cover >= 0.95)
+                assertTrue("念出的字数只有最终译文的 %.0f%%（不许跳过）".format(ratio * 100), ratio >= 0.9)
+                assertTrue("念出的字数是最终译文的 %.0f%%（重复念太多）".format(ratio * 100), ratio <= 1.5)
+                assertTrue("念出的和最终译文逐字只对上 %.1f%%".format(cover * 100), cover >= 0.6)
                 assertTrue("语速超过上限", (pieces.maxOfOrNull { it.third } ?: 0f) <= 2.0f)
             }
         } finally {
