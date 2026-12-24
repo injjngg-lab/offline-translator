@@ -139,7 +139,7 @@ object ModelCatalog {
     /**
      * 旁听“区分说话人”（D-016S）：3D-Speaker CAM++ 中英 advanced 声纹模型（28 MB，Apache-2.0）。
      * 1945 句真人对话逐句分人（上限 3 人）分错 6.3%，每句约 29 ms；ERes2NetV2（71 MB）准约 1–2 点但慢 6 倍。
-     * 可选下载：只有打开旁听里的“区分说话人”才用，不进必需清单。
+     * 不进必需清单（[packsFor]，缺它照样能对话）；旁听和耳机同传默认开着“区分说话人”，所以跟着默认模型一起下（[defaultExtrasFor]，R97）。
      */
     val SPEAKER = ModelPack(
         "speaker-campplus", trKey("区分说话人（3D-Speaker CAM++ 声纹）"), 28,
@@ -881,6 +881,17 @@ object ModelCatalog {
         langs.forEach { l -> ttsPackFor(l)?.let { list += it } }
         return list.toList()
     }
+
+    /**
+     * 默认一起下载、但缺了不挡对话的包（R97，用户 12-25“同声传译模型默认下载好”）。
+     * 耳机同传要的说话检测、识别、翻译、朗读都在 [packsFor] 里，只有“区分说话人”的声纹模型不在。
+     * 不能加进 [packsFor]：老用户更新后会变成“还差 1 个模型”，一打开就被带去模型页。
+     */
+    fun defaultExtrasFor(diarize: Boolean): List<ModelPack> = if (diarize) listOf(SPEAKER) else emptyList()
+
+    /** 后台自动补下时该下哪些：装好的、用户自己删掉的、这次点了暂停的都不碰 */
+    fun autoPicks(packs: List<ModelPack>, installed: (ModelPack) -> Boolean, removed: Set<String>, paused: Set<String>): List<ModelPack> =
+        packs.distinctBy { it.id }.filterNot { it.id in removed || it.id in paused || installed(it) }
 
     fun allPacks(mtUrl: String) = allPacks(mtUrl, QualityTier.STANDARD)
 

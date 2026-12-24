@@ -445,4 +445,32 @@ class ModelCatalogTest {
         val ids = ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", QualityTier.STANDARD).map { it.id }
         assertTrue(ids.containsAll(listOf("asr-en-voxnexus", "asr-sensevoice")))
     }
+
+    /** R97：耳机同传要用的模型默认都会下好（中文↔每种语言，两档都查），而且声纹模型缺了不挡对话 */
+    @Test
+    fun earInterpretationModelsDownloadByDefault() {
+        for (tier in QualityTier.entries) for (l in Lang.entries.filter { it != Lang.ZH }) for (my in listOf(Lang.ZH, l)) {
+            val other = if (my == Lang.ZH) l else Lang.ZH
+            val required = ModelCatalog.packsFor(listOf(my, other), "u", tier)
+            val ids = (required + ModelCatalog.defaultExtrasFor(diarize = true)).map { it.id }.toSet()
+            val use = listOf(ModelCatalog.VAD, ModelCatalog.SPEAKER, ModelCatalog.mtPackFor(tier, "u")) +
+                ModelCatalog.asrPacksFor(listOf(other), tier) + listOfNotNull(ModelCatalog.ttsPackFor(my))
+            use.forEach { assertTrue("$my 听 $other（$tier）缺 ${it.id}", it.id in ids) }
+            if (my != Lang.TH) assertTrue("$my 没有离线朗读模型", ModelCatalog.ttsPackFor(my) != null)
+            assertFalse("声纹模型不能进必需清单（老用户会被带去模型页）", required.any { it.id == ModelCatalog.SPEAKER.id })
+        }
+        assertTrue("关了区分说话人就不用下", ModelCatalog.defaultExtrasFor(diarize = false).isEmpty())
+    }
+
+    @Test
+    fun autoDownloadRespectsUserChoice() {
+        val packs = ModelCatalog.defaultExtrasFor(true) + ModelCatalog.photoPacksFor(listOf(Lang.ZH, Lang.EN))
+        val spk = ModelCatalog.SPEAKER.id
+        fun picks(installed: Set<String> = emptySet(), removed: Set<String> = emptySet(), paused: Set<String> = emptySet()) =
+            ModelCatalog.autoPicks(packs, { it.id in installed }, removed, paused).map { it.id }
+        assertTrue(spk in picks())
+        assertFalse("装好的不重下", spk in picks(installed = setOf(spk)))
+        assertFalse("用户删掉的不自动下回来", spk in picks(removed = setOf(spk)))
+        assertFalse("用户暂停的不自动续", spk in picks(paused = setOf(spk)))
+    }
 }
