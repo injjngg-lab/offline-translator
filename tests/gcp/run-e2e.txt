@@ -2,7 +2,7 @@
 # 试跑（12-24 第 2 次跑通，云端运行 51570769646；第 3 次验证拆作业后真人句不再缺）：和 GitHub 上 d017l-zh-q3num（云端运行 51498872422 起）同配置，对比结果和用时
 langs=zh
 label=d017l-zh-q3num
-shard=8
+shards=8
 limit_real=300
 comet=true
 conds=clean,phone
