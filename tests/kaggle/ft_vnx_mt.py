@@ -260,7 +260,9 @@ def chrf_report(name, grid):
     with OnGrid(grid):
         hyp = translate(val)
     rep = {}
-    for key, sel in (("成人", lambda r: r.get("cat") == "intimate"), ("普通", lambda r: r.get("cat") != "intimate")):
+    asr = lambda r: str(r.get("cat", "")).startswith("asr")   # D-011E：识别错的原文（tests/kaggle/vnx_asr）单列，三栏互不重叠
+    for key, sel in (("成人", lambda r: r.get("cat") == "intimate"), ("普通", lambda r: r.get("cat") != "intimate" and not asr(r)),
+                     ("识别错", asr)):
         for d in sorted({(r["s"], r["t"]) for r in val}):
             pr = [(h, r["tgt"]) for h, r in zip(hyp, val) if sel(r) and (r["s"], r["t"]) == d]
             if pr:
