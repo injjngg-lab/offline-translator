@@ -55,10 +55,10 @@ object AppUpdater {
         private set
     /** 是否弹出更新窗口（自动检查发现新版、或用户点了“检查更新”） */
     var dialogVisible by mutableStateOf(false)
+        private set
 
     /** 对话正在进行（在听、在翻、在念）：下载好了也先不自己跳去系统安装页，等用户空下来在弹窗里点安装 */
     @Volatile var isBusy: () -> Boolean = { false }
-        private set
 
     /** 最近一次查到的服务器上最新版（“已是最新版”里显示，方便核对） */
     var lastRemote: UpdateInfo? = null
