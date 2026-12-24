@@ -164,12 +164,14 @@
 # mt_groups=clean,phone noisy
 # d017l-snr-sweep（12-24）：回放发现外放条件下“被判成安静”的段多了（老挝 同批 586 句 210→376 段），走错模型，外放错字变多。
 # 每段两个模型都识别并记信噪比，离线重扫老挝（22 dB）、韩语（25 dB）、越南语高质量档（25 dB）的换模型门槛。
-# D-035L 冒烟：小米特大进整链路（下载+压缩+标点能不能跑通），1 份、每语料少量
+# D-035L 大测：小米特大当普通话快速档；对照（锁中文 SenseVoice）用同样条件刚跑完的运行 51623270409，不重跑
 langs=zh
-label=d035l-xm-smoke
-shards=1
-limit_real=30
-comet=false
-conds=clean,noisy
-mt_groups=clean
+label=d035l-xm-big
+shards=3
+limit_real=200
+comet=true
+conds=clean,phone,noisy
+asr_tiers=standard
+mt_tiers=standard
+mt_groups=clean,phone noisy
 asr_override=zh:standard=xm-zip-xlarge-b1
