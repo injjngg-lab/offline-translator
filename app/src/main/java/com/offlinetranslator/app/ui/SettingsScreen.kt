@@ -39,6 +39,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.SystemUpdate
+import androidx.compose.material.icons.outlined.Headphones
+import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material.icons.outlined.BatterySaver
 import androidx.compose.material.icons.outlined.BugReport
@@ -140,6 +142,8 @@ fun SettingsScreen(
     var speak by remember { mutableStateOf(s.speakEnabled) }
     var autoSwitch by remember { mutableStateOf(s.autoSwitch) }
     var listenWhileSpeaking by remember { mutableStateOf(s.listenWhileSpeaking) }
+    var earInterp by remember { mutableStateOf(s.earInterp) }
+    var earMic by remember { mutableStateOf(s.earMic) }
     var backgroundListen by remember { mutableStateOf(s.backgroundListen) }
     var intimateMode by remember { mutableStateOf(s.intimateMode) }
     var manualStop by remember { mutableStateOf(s.manualStop) }
@@ -215,6 +219,8 @@ fun SettingsScreen(
         s.speakEnabled = speak
         s.autoSwitch = autoSwitch
         s.listenWhileSpeaking = listenWhileSpeaking
+        s.earInterp = earInterp
+        s.earMic = earMic
         s.backgroundListen = backgroundListen
         s.intimateMode = intimateMode
         s.manualStop = manualStop
@@ -535,6 +541,25 @@ fun SettingsScreen(
                                 valueRange = 0.6f..1.6f,
                                 valueText = "%.1f×".format(speed),
                                 enabled = speak,
+                            )
+                        }
+                        // 耳机同传（R89）：旁听时戴耳机，对方一边说、耳机里一边念
+                        SettingsGroup(tr("耳机同传（旁听时）")) {
+                            SwitchRow(
+                                title = tr("耳机同传"),
+                                subtitle = tr("旁听时戴上耳机，对方一边说，耳机里一边念译文；每句都念，跟不上时自动念快一点"),
+                                icon = Icons.Outlined.Headphones,
+                                checked = earInterp,
+                                onCheckedChange = { earInterp = it },
+                            )
+                            RowDivider()
+                            SwitchRow(
+                                title = tr("用耳机麦克风收音"),
+                                subtitle = if (earMic) tr("用耳机上的麦克风听对方（蓝牙耳机会切到通话模式，声音会变闷）")
+                                    else tr("用手机麦克风听对方，耳机只放声音（推荐：手机放在你和对方之间）"),
+                                icon = Icons.Outlined.Mic,
+                                checked = earMic,
+                                onCheckedChange = { earMic = it },
                             )
                         }
                     }

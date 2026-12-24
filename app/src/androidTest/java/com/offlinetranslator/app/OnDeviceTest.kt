@@ -224,6 +224,36 @@ class OnDeviceTest {
     }
 
     @Test
+    fun c4_speakerTagging() {
+        // 旁听“区分说话人”（D-016S）：真模型（CAM++ 中英）在模拟器上能算声纹；同一个人前后两半归为同一人，不同的人分开
+        assertTrue("CI 没有放好声纹模型", app.models.isInstalled(ModelCatalog.SPEAKER))
+        val tagger = com.offlinetranslator.app.asr.SpeakerTagger(app.models)
+        val zh = readWav16k(File(src, "zh.wav"))
+        val en = readWav16k(File(src, "en.wav"))
+        val ja = readWav16k(File(src, "ja.wav"))
+        val t0 = System.currentTimeMillis()
+        val a = tagger.embed(zh.copyOfRange(0, zh.size / 2))!!
+        val ms = System.currentTimeMillis() - t0
+        val b = tagger.embed(zh.copyOfRange(zh.size / 2, zh.size))!!
+        val c = tagger.embed(en)!!
+        val d = tagger.embed(ja)!!
+        fun cos(x: FloatArray, y: FloatArray): Double {
+            var s = 0.0; var nx = 0.0; var ny = 0.0
+            for (i in x.indices) { s += x[i] * y[i]; nx += x[i] * x[i]; ny += y[i] * y[i] }
+            return s / Math.sqrt(nx * ny)
+        }
+        log("声纹 维数 ${a.size}，前半句 ${zh.size / 32} ms 录音用时 $ms ms；同一人 ${"%.3f".format(cos(a, b))}，中-英 ${"%.3f".format(cos(a, c))}，中-日 ${"%.3f".format(cos(a, d))}")
+        assertTrue("同一个人前后两半应该比不同人更像", cos(a, b) > cos(a, c) && cos(a, b) > cos(a, d))
+        val tr = com.offlinetranslator.app.core.SpeakerTracker()
+        val secs = { x: FloatArray -> x.size / 16000.0 }
+        val parts = listOf(zh.copyOfRange(0, zh.size / 2) to a, en to c, zh.copyOfRange(zh.size / 2, zh.size) to b)
+        val labels = parts.mapIndexed { i, (w, e) -> tr.commit(i.toLong(), tr.classify(e, secs(w)).label, e, secs(w)) }
+        log("分人结果：$labels")
+        assertEquals(labels[0], labels[2])
+        tagger.release()
+    }
+
+    @Test
     fun d_synthesizeAllOfflineVoices() {
         // 泰语默认用系统朗读（CI 不放可选的 MMS 泰语包）；中文用 Matcha zh-en，英/日/越用 Supertonic
         for (lang in listOf(Lang.ZH, Lang.EN, Lang.JA, Lang.VI, Lang.KO)) {
@@ -797,6 +827,20 @@ class OnDeviceTest {
             Thread.sleep(500)
         }
         app.settings.autoDetect = false
+        // 旁听（D-016S）：空页面 + 带说话人标签的字幕
+        app.settings.listenMode = true
+        c.showDemoMessages(emptyList())
+        ActivityScenario.launch(MainActivity::class.java).use { shot("12-listen-empty") }
+        c.showDemoMessages(listOf(
+            com.offlinetranslator.app.core.Message(11, Side.PARTNER, Lang.EN, Lang.ZH, "Welcome to the old town. This gate was built in 1650.",
+                "欢迎来到老城区。这座城门建于 1650 年。", MsgStatus.DONE, speaker = 0),
+            com.offlinetranslator.app.core.Message(12, Side.PARTNER, Lang.EN, Lang.ZH, "Can we take photos inside?",
+                "里面可以拍照吗？", MsgStatus.DONE, speaker = 1),
+            com.offlinetranslator.app.core.Message(13, Side.PARTNER, Lang.EN, Lang.ZH, "Yes, but no flash please.",
+                "可以，但请不要开闪光灯。", MsgStatus.DONE, speaker = 0),
+        ))
+        ActivityScenario.launch(MainActivity::class.java).use { shot("13-listen-chat") }
+        app.settings.listenMode = false
         c.showDemoMessages(emptyList())
         app.settings.onboarded = false
         ActivityScenario.launch(MainActivity::class.java).use { shot("5-onboarding") }
