@@ -1,0 +1,122 @@
+{
+ "base": {
+  "en_noise_model": {
+   "rows": 6878,
+   "rows_with_err": 2690,
+   "mean_wer": 0.1313,
+   "p_del": 0.0093,
+   "p_sub": 0.0501,
+   "p_split": 0.472,
+   "sub_types": 1106
+  },
+  "train": {
+   "rows": 12896,
+   "en-zh asr-syn-en": 708,
+   "en-zh 普通": 3305,
+   "vi-zh 普通": 2654,
+   "zh-en asr-syn-zh": 457,
+   "zh-en 普通": 3146,
+   "zh-th 普通": 2626
+  },
+  "val": {
+   "rows": 267,
+   "en-zh asr-syn-en": 49,
+   "en-zh 普通": 97,
+   "vi-zh 普通": 21,
+   "zh-en asr-syn-zh": 11,
+   "zh-en 普通": 41,
+   "zh-th 普通": 48
+  },
+  "examples": [
+   [
+    "往右直走到头，B区安检口。现在排队大概要25分钟，您抓紧点。",
+    "往右直走到头，B区安检口。现在排队大要25奋钟，抓紧点。"
+   ],
+   [
+    "Yes. I'm terrified. How bad does it hurt?",
+    "Yes. I'm terrified. Job bad does it hurt?"
+   ],
+   [
+    "Okay, on your back. Feet flat on the floor, knees bent.",
+    "Okay, on your back. Feet flat on the floor. Need bent."
+   ],
+   [
+    "It's checked all the way to San Francisco. Your layover in Denver is only 50 minutes, so head straight to gate B14.",
+    "check all the way to San Francisco. Your layover in Denver is only 50 minute, say and straight to gate B14."
+   ],
+   [
+    "I nearly did. Anyway, don't forget to gimme that back, I'm heading out at six.",
+    "nearly did. Anyway. Don't forget to gimme that back, I heading out at six."
+   ],
+   [
+    "Like this? How wide should my legs be?",
+    "Like this? How wide should milo legs be?"
+   ]
+  ]
+ },
+ "adult": {
+  "en_noise_model": {
+   "rows": 6878,
+   "rows_with_err": 2690,
+   "mean_wer": 0.1313,
+   "p_del": 0.0093,
+   "p_sub": 0.0501,
+   "p_split": 0.472,
+   "sub_types": 1106
+  },
+  "train": {
+   "rows": 17008,
+   "en-zh asr-real": 899,
+   "en-zh asr-syn-en": 996,
+   "en-zh 成人": 1169,
+   "en-zh 普通": 3305,
+   "vi-zh 成人": 264,
+   "vi-zh 普通": 2654,
+   "zh-en asr-syn-zh": 511,
+   "zh-en 成人": 292,
+   "zh-en 普通": 3146,
+   "zh-th 成人": 1146,
+   "zh-th 普通": 2626
+  },
+  "val": {
+   "rows": 657,
+   "en-zh asr-real": 101,
+   "en-zh asr-syn-en": 99,
+   "en-zh 成人": 112,
+   "en-zh 普通": 97,
+   "vi-zh 成人": 43,
+   "vi-zh 普通": 21,
+   "zh-en asr-syn-zh": 29,
+   "zh-en 成人": 38,
+   "zh-en 普通": 41,
+   "zh-th 成人": 28,
+   "zh-th 普通": 48
+  },
+  "examples": [
+   [
+    "Lie back, baby. I wanna go down on you.",
+    "Lie. Baby. I wanna go down mon you."
+   ],
+   [
+    "Oh god, yes. Use your tongue, right on my clit.",
+    "Oh could, yes. Use your. My cliff."
+   ],
+   [
+    "Two fingers. Slowly.",
+    "Two fingers slowly."
+   ],
+   [
+    "Grab his gear and get on top of the roof. I'll go in the back door.",
+    "Grab his gear in get mon top a roof. I'll come the back door."
+   ],
+   [
+    "I'm not on the pill right now, so we really need to be careful tonight, okay?",
+    "I'm not on the pill right now, so we really need to be careful tonight. Okay."
+   ],
+   [
+    "I'm going to tie your hands now. Okay?",
+    "I'm going to tie your hands now, okay?"
+   ]
+  ]
+ }
+}

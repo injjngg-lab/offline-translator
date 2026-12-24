@@ -1,0 +1,166 @@
+package com.offlinetranslator.app
+
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.offlinetranslator.app.audio.AudioCapture
+import com.offlinetranslator.app.core.Lang
+import com.offlinetranslator.app.core.MsgStatus
+import com.offlinetranslator.app.core.Side
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+/**
+ * 耳机同传（R89，D-001J，用户 12-24：“戴着耳机对方一边说，耳朵里一边听译好的中文”“旧的跳过不行”“屏幕上可以稍微牺牲一点点时间，但完整准确”）：
+ * 旁听模式 + 当作戴着耳机（模拟器没有耳机），对方英语连着说约 1 分钟，录音按真实速度从“麦克风”进来。
+ * 看三件事：① 对方还在说就开始念（不等整段说完）；② 念出去的文字覆盖最后屏幕上的全部译文（不跳过）；
+ * ③ 每一小段从屏幕上出现到交去念隔了多久、说完后多久念完最后一段（只记录，云端机器快慢不稳）。
+ */
+@RunWith(AndroidJUnit4::class)
+class EarInterpDeviceTest {
+    private val app get() = ApplicationProvider.getApplicationContext<TranslatorApp>()
+    private fun wav(name: String) = File(File(app.filesDir, "ci"), "testdata/$name.wav")
+    private fun log(msg: String) = android.util.Log.i("OnDeviceTest", "EAR $msg")
+
+    private fun longSpeech(one: FloatArray, seconds: Int): ShortArray {
+        val out = ArrayList<Short>(16000 * (seconds + 10))
+        repeat(8000) { out.add(0) }
+        var k = 0
+        while (out.size < 16000 * seconds) {
+            for (v in one) out.add((v * 32767f).toInt().coerceIn(-32768, 32767).toShort())
+            k++
+            repeat(if (k % 3 == 0) 11200 else 3200) { out.add(0) }
+        }
+        return out.toShortArray()
+    }
+
+    /** 只留字母数字（中文按字），比覆盖率时不管标点空格 */
+    private fun core(s: String) = s.filter { it.isLetterOrDigit() }
+
+    /** 最长公共子序列长度（念出的文字按顺序覆盖了最终译文多少字） */
+    private fun lcs(a: String, b: String): Int {
+        val prev = IntArray(b.length + 1)
+        val cur = IntArray(b.length + 1)
+        for (i in 1..a.length) {
+            for (j in 1..b.length) cur[j] = if (a[i - 1] == b[j - 1]) prev[j - 1] + 1 else maxOf(prev[j], cur[j - 1])
+            System.arraycopy(cur, 0, prev, 0, cur.size)
+        }
+        return prev[b.length]
+    }
+
+    @Test
+    fun englishLongSpeechIsReadWhileTalkingAndCompletely() {
+        val f = wav("en")
+        assumeTrue("没有测试录音", f.exists())
+        val s = app.settings
+        s.myLang = Lang.ZH
+        s.partnerLang = Lang.EN
+        s.manualStop = false
+        s.autoDetect = false
+        s.speakEnabled = false
+        s.listenDiarize = false
+        s.earInterp = true
+        val c = app.controller
+        c.earRoute.forceHeadphones = true
+        c.clear()
+        val one = OnDeviceTest.readWav16k(f)
+        val pcm = longSpeech(one, 60)
+        var pos = 0
+        var t0 = 0L
+        val feed: (ShortArray, Int) -> Int = { buf, n ->
+            if (t0 == 0L) t0 = System.nanoTime()
+            for (i in 0 until n) buf[i] = if (pos + i < pcm.size) pcm[pos + i] else 0
+            pos += n
+            val wait = t0 + pos * 1_000_000_000L / 16000 - System.nanoTime()
+            if (wait > 0) Thread.sleep(wait / 1_000_000, (wait % 1_000_000).toInt())
+            n
+        }
+        // 屏幕上对方消息的正式译文（不含草稿）随时间的样子
+        val screens = ArrayList<Pair<Double, String>>()
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { sc ->
+                Thread.sleep(1500)
+                sc.onActivity { c.setListenMode(true) }
+                Thread.sleep(300)
+                // 热身：识别、翻译模型各跑一遍
+                c.submitAudio(Side.PARTNER, one)
+                val warm = System.currentTimeMillis() + 120_000
+                while (System.currentTimeMillis() < warm && c.state.value.messages.none { it.status == MsgStatus.DONE }) Thread.sleep(100)
+                Thread.sleep(2000)
+                sc.onActivity { c.clear() }
+                Thread.sleep(500)
+                c.earLog.clear()
+                AudioCapture.testFeed = feed
+                sc.onActivity { c.toggle(Side.PARTNER) }
+                Thread.sleep(300)
+                assertTrue("戴着耳机、开关开着，耳机同传应当生效", c.state.value.earInterp)
+                var firstDraft = -1.0
+                fun look() {
+                    if (t0 == 0L) return
+                    if (firstDraft < 0 && c.state.value.messages.any { it.side == Side.PARTNER && core(it.tailTranslation).isNotEmpty() })
+                        firstDraft = (System.nanoTime() - t0) / 1e9
+                    val tr = c.state.value.messages.filter { it.side == Side.PARTNER && !it.draft }.joinToString("") { it.translation }
+                    if (screens.lastOrNull()?.second != tr) screens.add((System.nanoTime() - t0) / 1e9 to tr)
+                }
+                while (pos < pcm.size) { look(); Thread.sleep(100) }
+                val spokeFor = (System.nanoTime() - t0) / 1e9
+                sc.onActivity { c.toggle(Side.PARTNER) }   // 停止旁听：剩下的照样念完
+                val end = System.currentTimeMillis() + 300_000
+                while (System.currentTimeMillis() < end) {
+                    look()
+                    val st = c.state.value
+                    if (!st.busy && st.messages.isNotEmpty() &&
+                        st.messages.all { it.status == MsgStatus.DONE || it.status == MsgStatus.FAILED || it.status == MsgStatus.UNCLEAR }) break
+                    Thread.sleep(100)
+                }
+                Thread.sleep(2500)
+                look()
+                val finalTr = core(screens.lastOrNull()?.second ?: "")
+                val pieces = c.earLog.map { Triple((it.first * 1_000_000 - t0) / 1e9, it.second, it.third) }
+                for ((t, p, r) in pieces) log("t=%.1f 语速=%.2f 念：%s".format(t, r, p))
+                val spoken = core(pieces.joinToString("") { it.second })
+                val cover = if (finalTr.isEmpty()) 0.0 else lcs(spoken, finalTr).toDouble() / finalTr.length
+                val extra = if (spoken.isEmpty()) 0.0 else 1.0 - lcs(spoken, finalTr).toDouble() / spoken.length
+                for ((t, tr) in screens) log("屏幕 t=%.1f 译文=%d 字".format(t, core(tr).length))
+                // 每一小段：屏幕上的译文第一次长到“念到这段为止”那么多字的时刻，到交去念的秒数（测试录音是同一句反复说，不能按内容找）
+                var acc = 0
+                val lags = pieces.mapNotNull { (t, p, _) ->
+                    acc += core(p).length
+                    screens.firstOrNull { core(it.second).length >= acc }?.let { t - it.first }
+                }.sorted()
+                val firstScreen = screens.firstOrNull { core(it.second).isNotEmpty() }?.first ?: -1.0
+                val firstSpeak = pieces.firstOrNull()?.first ?: -1.0
+                val lastSpeak = pieces.lastOrNull()?.first ?: -1.0
+                // 草稿先念以后措辞和最后的准确版不一样，逐字覆盖率会低；不漏不重复看念出的字数和最终译文字数之比
+                val ratio = if (finalTr.isEmpty()) 0.0 else spoken.length.toDouble() / finalTr.length
+                log("汇总 屏幕第一次出草稿译文=%.1fs 念出字数/最终译文字数=%.2f".format(firstDraft - 0.5, ratio))
+                log(("汇总 说了=%.1fs 念了%d段 屏幕第一次出译文=%.1fs 开口后第一声=%.1fs 说完后最后一段=%.1fs 覆盖最终译文=%.1f%% 多念/念错=%.1f%% " +
+                    "屏幕出字到交去念 中位=%.1fs 最大=%.1fs 最高语速=%.2f").format(
+                    spokeFor, pieces.size, firstScreen - 0.5, firstSpeak - 0.5, lastSpeak - spokeFor, cover * 100, extra * 100,
+                    lags.getOrElse(lags.size / 2) { -1.0 }, lags.lastOrNull() ?: -1.0, pieces.maxOfOrNull { it.third } ?: 0f))
+                assertTrue("屏幕上没有译文", finalTr.length > 20)
+                assertTrue("对方说的时候一句都没念（第一声 $firstSpeak 秒，说了 $spokeFor 秒）", firstSpeak in 0.0..spokeFor)
+                assertTrue("说到一半还没开始念（第一声 $firstSpeak 秒）", firstSpeak <= spokeFor / 2)
+                assertTrue("念出的字数只有最终译文的 %.0f%%（不许跳过）".format(ratio * 100), ratio >= 0.9)
+                assertTrue("念出的字数是最终译文的 %.0f%%（重复念太多）".format(ratio * 100), ratio <= 1.5)
+                assertTrue("念出的和最终译文逐字只对上 %.1f%%".format(cover * 100), cover >= 0.6)
+                assertTrue("语速超过上限", (pieces.maxOfOrNull { it.third } ?: 0f) <= 2.0f)
+            }
+        } finally {
+            AudioCapture.testFeed = null
+            c.stopListening()
+            c.stopSpeaking()
+            c.earRoute.forceHeadphones = null
+            c.setListenMode(false)
+            c.refreshEar()
+            c.clear()
+            // 设置是 apply() 异步写盘，测试一结束进程就被杀，“退出旁听”可能没写进去，下一个测试（SmoothnessTest）就会开在旁听页：
+            // 这里同步写回默认值
+            app.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE).edit()
+                .putBoolean("listenMode", false).putBoolean("listenDiarize", true).commit()
+        }
+    }
+}
