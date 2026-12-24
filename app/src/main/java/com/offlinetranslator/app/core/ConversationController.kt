@@ -1403,6 +1403,8 @@ class ConversationController(context: Context, val settings: Settings, val model
      */
     private class DraftStat(val t0: Long, val speechT0: Long = 0L) {
         @Volatile var tries = 0; @Volatile var firstMs = -1L; @Volatile var mtFirstMs = -1L; @Volatile var firstFromSpeechMs = -1L
+        /** 这段的草稿最近一拍实际用的识别模型 */
+        @Volatile var model: String? = null
     }
     /** 最近一次“开始有人说”的时刻（毫秒，nanoTime 口径），草稿计时用 */
     @Volatile private var speechStartMs = 0L
@@ -1427,6 +1429,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         val (lang, raw) = if (side != null) langOf(side).let { it to recognizer.recognizeDraft(it, samples) }
         else if (settings.qualityTier == QualityTier.HIGH) return   // 自动判断语种要用正式模型，高质量档太慢，不出草稿
         else recognizer.recognizeAuto(settings.myLang, settings.partnerLang, samples, autoHint())
+        // 同一时间只做一拍草稿，这时读到的就是这一拍用的模型（自动判断语种走正式识别那条路）
+        draftStats[epoch]?.model = if (side != null) recognizer.lastDraftModel else recognizer.lastModel
         if (lang == Lang.HI || SpeechRecognizer.isUnclear(raw) || !draftAlive(epoch, halt)) return
         val who = side ?: if (lang == settings.myLang) Side.ME else Side.PARTNER
         val from = langOf(who)
@@ -1513,7 +1517,7 @@ class ConversationController(context: Context, val settings: Settings, val model
             if (!draftAlive(d.epoch, halt)) return
             draftStats[d.epoch]?.let {
                 val now = System.nanoTime() / 1_000_000
-                if (it.firstMs < 0) { it.firstMs = now - it.t0; if (it.speechT0 > 0) it.firstFromSpeechMs = now - it.speechT0 }
+                if (it.firstMs < 0) { it.firstMs = now - it.t0; DraftRules.firstFromSpeech(now, it.t0, it.speechT0)?.let { v -> it.firstFromSpeechMs = v } }
                 if (it.mtFirstMs < 0 && text.isNotBlank()) it.mtFirstMs = now - it.t0
             }
             val msgs = _state.value.messages
@@ -2597,7 +2601,9 @@ class ConversationController(context: Context, val settings: Settings, val model
                     "firstMs" to (if (tFirst > 0) (tFirst - tMt) / 1_000_000 else null), "queueMs" to (tStart - seg.queuedAt) / 1_000_000,
                     "draftFirstMs" to ds?.firstMs?.takeIf { it >= 0 }, "draftTries" to ds?.tries, "draftMtFirstMs" to ds?.mtFirstMs?.takeIf { it >= 0 }, "draftFirstFromSpeechMs" to ds?.firstFromSpeechMs?.takeIf { it >= 0 },
                     "earlyAsr" to earlyUsed, "earlyMt" to earlyMtUsed, "merged" to seg.parts, "byStop" to seg.byStop, "pause" to seg.pause.toDouble(),
-                    "asrModel" to asrModel, "draftAsrModel" to recognizer.lastDraftModel,
+                    "asrModel" to asrModel, "draftAsrModel" to ds?.model,
+                    // 开口不在这段里（一直没停顿、被切开的后面几段）：没有“开口到出字”，只有从切点算的 draftFirstMs
+                    "draftCont" to ds?.let { it.speechT0 > 0 && it.speechT0 < it.t0 - DraftRules.SPEECH_START_SLACK_MS },
                     // 并进上一句时识别的是整轮窗口（heard 是整轮的字），windowSec = 实际送去识别的录音长度；没并时就是这一段
                     "asrScope" to (if (windowText != null) "window" else "segment"), "windowSec" to windowSec,
                     "pieces" to waits.log.toList(), "mtWaitMs" to waits.lock / 1_000_000,

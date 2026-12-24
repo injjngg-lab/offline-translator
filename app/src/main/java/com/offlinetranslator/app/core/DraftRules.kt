@@ -30,4 +30,15 @@ object DraftRules {
     fun folds(tailEpoch: Int, segEpoch: Int): Boolean = tailEpoch <= segEpoch
 
     fun staleOnRelease(tailEpoch: Int, currentEpoch: Int): Boolean = tailEpoch < currentEpoch
+
+    /** 开口时刻可以比这段录音的起点早多少还算“这段里开的口”（毫秒） */
+    const val SPEECH_START_SLACK_MS = 500L
+
+    /**
+     * 诊断记录“开口到出字”（毫秒）：[now] 草稿第一次上屏，[segStart] 这段录音起点，[speechStart] 最近一次开口（0 = 没有）。
+     * 一直没停顿、被 12 秒必切等切开的后面几段，开口在好几段以前，减出来是几十秒的假数（b62bc61 真机包到过 47 秒）→ 返回 null，
+     * 这种段只看从段起点（切点）算的 draftFirstMs。
+     */
+    fun firstFromSpeech(now: Long, segStart: Long, speechStart: Long): Long? =
+        if (speechStart <= 0 || speechStart < segStart - SPEECH_START_SLACK_MS) null else now - speechStart
 }
