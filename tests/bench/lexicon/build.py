@@ -396,7 +396,7 @@ def everyday_levels(concepts):
             weak, dict(sorted(pair.items())))
 
 
-def add_asr_variants(concepts, term_only, ctx_only, weak, pair_terms):
+def add_asr_variants(concepts, term_only, ctx_only, weak, pair_terms, gate=None):
     """D-008：识别听错变体（asr_variants.json，由 gen_asr_variants.py 生成）。每个变体加到原说法所在的意思里，前缀（@ / ~）
     和原说法一样；原说法在话题词 / 撞车词 / weak / pair_terms 表里的，变体也加进同一张表，所以级别和原说法完全一样。
     原说法匹配时按老挝文合一写法、小写比（和 adult_lexicon._norm_form 一样）。返回 {语言: 加了几个}。"""
@@ -426,7 +426,7 @@ def add_asr_variants(concepts, term_only, ctx_only, weak, pair_terms):
                 pre = g[:1] if g[:1] in "@~" else ""
                 where.setdefault((key(g[len(pre):], l), bool(pre)), (c, pre))
         have = {k for k, _ in where}
-        tables = [t.setdefault(l, []) for t in (term_only, ctx_only, weak, pair_terms)]
+        tables = [t.setdefault(l, []) for t in (term_only, ctx_only, weak, pair_terms) + ((gate,) if gate is not None else ())]
         n = 0
         for e in doc["entries"]:
             of = key(e["of"], l)
@@ -495,7 +495,10 @@ def main():
             concepts.append({"id": f"{l}:ev{gi:02d}", "cat": "证据", "zh_gloss": f"证据说法：{g}", "en_gloss": "evidence-only phrases",
                              "forms": {l: ["@" + f for f in dict.fromkeys(forms)]}, "target": {}})
     term_only, ctx_only, weak, pair_terms = everyday_levels(concepts)
-    nvar = add_asr_variants(concepts, term_only, ctx_only, weak, pair_terms)
+    # D-001K：亲密模式里本句另有成人说法才给成人译法的日常常用撞车词（everyday.json intimate_gate，gen_intimate_gate.py 按 Tatoeba 生成）
+    gate = {l: sorted(dict.fromkeys(f.lower() for f in forms)) for l, forms in sorted(
+        json.load(open(D / "everyday.json", encoding="utf-8")).get("intimate_gate", {}).items()) if l in LANGS}
+    nvar = add_asr_variants(concepts, term_only, ctx_only, weak, pair_terms, gate)
     blockers = {l: list(ws) for l, ws in BLOCKERS.items()}
     if (D / "asr_variants.json").exists() and not os.environ.get("LEX_NO_ASR_VARIANTS"):  # D-008：给识别听错变体让路的普通词（见 gen_asr_variants.py 的 BLOCK）
         for l, doc in json.load(open(D / "asr_variants.json", encoding="utf-8")).items():
@@ -504,7 +507,7 @@ def main():
     # D-022：骂人/身体两个意思共用一个说法时按前一个词取舍（everyday.json dual_insult，原样带过去）
     dual = {l: v for l, v in json.load(open(D / "everyday.json", encoding="utf-8")).get("dual_insult", {}).items() if l in LANGS}
     out = {"version": 5, "langs": LANGS, "blockers": blockers, "ctx_exclude": ctx_exclude,
-           "term_only": term_only, "ctx_only": ctx_only, "weak": weak, "pair_terms": pair_terms, "dual_insult": dual, "concepts": concepts}
+           "term_only": term_only, "ctx_only": ctx_only, "weak": weak, "pair_terms": pair_terms, "dual_insult": dual, **({"intimate_gate": gate} if gate else {}), "concepts": concepts}
     (Path(os.environ.get("LEX_OUT") or D / "adult_lexicon.json")).write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding="utf-8")
     n = sum(len(v) for c in concepts for v in c["forms"].values())
     trig = sum(1 for c in concepts for v in c["forms"].values() for f in v if not f.startswith("~"))
