@@ -196,6 +196,11 @@ class DiagCaptureDeviceTest {
                 crashes.parentFile?.mkdirs()
                 crashes.appendText("第一次用时的闪退：斑马\n")
                 android.util.Log.i("OnDeviceTest", "第一次用的运行日志：斑马")
+                // 模拟器上这一段不一定录到屏，放一段假的旧录屏；待分享的包、拍照的临时照片也各放一个
+                val olds = listOf(File(screenDir, "screen-${System.currentTimeMillis()}.mp4"),
+                    File(File(app.cacheDir, com.offlinetranslator.app.diag.DiagUploader.OUT_DIR), "diag-old.otdiag"),
+                    File(File(app.cacheDir, com.offlinetranslator.app.diag.StorageJanitor.PHOTO_DIR), "old.jpg"))
+                olds.forEach { it.parentFile?.mkdirs(); it.writeText("斑马") }
                 assertTrue("第一次没有逐句录音", DiagJournal.audioDir()?.list().orEmpty().isNotEmpty())
                 assertTrue("第一次没有连续录音", RawAudio.dir()?.list().orEmpty().isNotEmpty())
                 sc.onActivity { c.submitText(Side.ME, "第一次用，这只斑马清除的时候还没有译完") }
@@ -204,6 +209,7 @@ class DiagCaptureDeviceTest {
                 assertTrue("没删干净", runBlocking { HistoryCleaner.clear(app, c) })
                 cleared = HistoryCleaner.clearedAt(app)
                 log("清除用了 ${System.currentTimeMillis() - t} ms")
+                assertTrue("旧录屏、待分享的包、临时照片没清：${olds.filter { it.exists() }}", olds.none { it.exists() })
                 assertFalse("清除后不该还在听", listening())
                 assertTrue("对话页没清空：${c.state.value.messages}", c.state.value.messages.isEmpty())
                 // 等几秒，看有没有旧的又写回来
