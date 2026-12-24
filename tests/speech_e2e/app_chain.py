@@ -1087,20 +1087,24 @@ def is_no_speech(code):
 
 
 _FILLERS = {"嗯", "呃", "额", "唔", "恩", "啊", "哼", "嗯嗯", "啊啊", "呃呃", "え", "あ", "ん", "う", "えー", "あー", "うー", "んー",
-            "ええと", "um", "uh", "hmm", "hm", "mm", "mhm", "erm", "er", "ah"}
+            "ええと", "um", "uh", "hmm", "hm", "mm", "mhm", "erm", "er", "ah",
+            "그", "아", "어", "음", "으", "오", "흠", "에", "아아", "어어", "으음", "ừm", "ờm", "อืม", "เอ่อ", "อ่า", "ອືມ", "ເອີ"}
 
 
 def is_unclear(text):
     t = _TAG.sub("", text or "")
-    meaningful = [c for c in t if c.isalnum()]
-    if not meaningful:
+    # 泰文、老挝文、印地文的元音和声调（M 类）也算进长度：ดี（好）、ບໍ່（不）都只有一个辅音字母
+    meaningful = [c for c in t if c.isalnum() or unicodedata.category(c)[0] == "M"]
+    if not any(c.isalnum() for c in meaningful):
         return True
     if len(meaningful) == 1:
         c = meaningful[0]
         han = "CJK UNIFIED" in unicodedata.name(c, "")
-        if not han or c in _FILLERS:
+        # 单个韩文字（네）、数字（3）、越南语 ừ 也是完整回答
+        if not (han or "가" <= c <= "힣" or c.isdigit() or c.lower() == "ừ") or c in _FILLERS:
             return True
-    words = [w for w in re.split(r"[^\w\u30fc]+", t.lower()) if w]
+    # Python 的 \w 不含泰文、老挝文的上下元音和声调（属于 M 类），先按字符分类切词，和 Kotlin 的 \p{L}\p{M}\p{N} 一致
+    words = "".join(ch if ch == "\u30fc" or unicodedata.category(ch)[0] in "LMN" else " " for ch in t.lower()).split()
     return bool(words) and all(w in _FILLERS for w in words)
 
 
@@ -1112,6 +1116,11 @@ def pick_lang(code, text, a, b, last=None):
     # 中文全丢）；它写出来的文字里有 2 个以上汉字就按中文（夹杂句判对 93/86/74%→98/95/87%，英语母语者真人录音判成中文 ≤0.4%）
     if c == "en" and "zh" in pair and "en" in pair and sum(1 for ch in text if "\u4e00" <= ch <= "\u9fff") >= 2:
         return "zh"
+    if c == "en" and "en" in pair:   # 日语、韩语夹英文词同理
+        if "ja" in pair and sum(1 for ch in text if "\u3040" <= ch <= "\u30ff") >= 2:
+            return "ja"
+        if "ko" in pair and sum(1 for ch in text if "가" <= ch <= "힣") >= 2:
+            return "ko"
     for l in pair:
         if l in SENSEVOICE_LANGS and l == c:
             return l
@@ -1130,6 +1139,8 @@ def pick_lang(code, text, a, b, last=None):
         by = None
     if by in pair:
         return by
+    if "en" in pair and by is not None and by != "en":   # 英语 + 中/日/韩，写出来的却是第三种亚洲文字 → 不是英语
+        return next(l for l in pair if l != "en")
     return b if last == a else a if last == b else b
 
 
@@ -1154,26 +1165,48 @@ def pick_lang_whisper(code, a, b, last=None):
 WHISPER_FAMILY = {"hi": {"hi", "ur"}, "lo": {"lo", "th", "km", "vi"}, "ms": {"ms", "id", "jw", "jv", "su"}}
 
 
+_ASIAN_TAGS = ("zh", "ja", "ko")
+
+
+def _checked_side(a, b):
+    """SpeechRecognizer.checkedSide：这一对里能靠 SenseVoice 复核的那一方（中/日/韩，且另一方要靠 Whisper 判断）"""
+    if a in _ASIAN_TAGS and b in WHISPER_LID_LANGS:
+        return a
+    if b in _ASIAN_TAGS and a in WHISPER_LID_LANGS:
+        return b
+    return None
+
+
 def needs_sv_check(whisper_code, a, b):
-    """SpeechRecognizer.needsSenseVoiceCheck：中文 + 老挝/印地/马来，Whisper 说的既不是中文也不是对方那一族 → 再问 SenseVoice"""
-    pair = [a, b]
-    if "zh" not in pair:
+    """SpeechRecognizer.needsSenseVoiceCheck：中/日/韩 + 老挝/印地/马来，Whisper 说的既不是中日韩那一方也不是对方那一族 → 再问 SenseVoice"""
+    own = _checked_side(a, b)
+    if own is None:
         return False
-    other = next(l for l in pair if l != "zh")
-    if other not in WHISPER_LID_LANGS:
-        return False
+    other = b if own == a else a
     c = (whisper_code or "").strip().lower()
-    return bool(c) and c not in ("zh", "yue") and c not in WHISPER_FAMILY.get(other, {other})
+    c = "zh" if c == "yue" else c
+    return bool(c) and c != own and c not in WHISPER_FAMILY.get(other, {other})
 
 
 def pick_lang_whisper_checked(whisper_code, sv_code, a, b, last=None):
-    """SpeechRecognizer.pickLangWhisperChecked（D-006L）。只认 SenseVoice 标“中文”，不认“粤语”：
+    """SpeechRecognizer.pickLangWhisperChecked（D-006L）。中文只认 SenseVoice 标“中文”，不认“粤语”：
     老挝语录音 Whisper 判偏时 SenseVoice 大多标成粤语（lid_bench：老挝 外放/嘈杂 91.5/88.3 → 93.1/91.4，中文只差 0–0.4）"""
     if needs_sv_check(whisper_code, a, b):
         sv = re.sub(r"[<|>]", "", sv_code or "").strip().lower()
-        if sv == "zh":
-            return "zh"
+        if sv == _checked_side(a, b):
+            return sv
     return pick_lang_whisper(whisper_code, a, b, last)
+
+
+def tagged_third_lang(code, a, b):
+    """SpeechRecognizer.taggedThirdLang：SenseVoice 标的是这一对以外的中英日韩"""
+    c = re.sub(r"[<|>]", "", code or "").strip().lower()
+    c = "zh" if c == "yue" else c
+    if "th" in (a, b):   # 泰语吵时标英语、Whisper 说中文的很多，不改判；英语 + 泰语没收益
+        other = b if a == "th" else a
+        if other == "en" or (other == "zh" and c == "en"):
+            return False
+    return c in SENSEVOICE_LANGS and c not in (a, b)
 
 
 def needs_whisper_assist(a, b):
@@ -1187,11 +1220,14 @@ def pick_lang_assisted(code, text, whisper_code, a, b, last=None):
     判成越南语/泰语一方就定了；判成中/英/日/韩一方时，Whisper 认出是越南语/泰语（或常和泰语混的老挝/高棉/缅甸语，
     另一方不是越南语时再加越南语）才改判。"""
     base = pick_lang(code, text, a, b, last)
-    if not needs_whisper_assist(a, b) or base not in SENSEVOICE_LANGS:
+    if not needs_whisper_assist(a, b):
         return base
     pair = [a, b]
-    x = next(l for l in pair if l in WHISPER_ASSIST_LANGS)
     w = (whisper_code or "").strip().lower()
+    if base not in SENSEVOICE_LANGS:   # 标成第三种语言：Whisper 说是中/英/日/韩那一方就按那一方
+        own = next(l for l in pair if l in SENSEVOICE_LANGS)
+        return own if tagged_third_lang(code, a, b) and ("zh" if w == "yue" else w) == own else base
+    x = next(l for l in pair if l in WHISPER_ASSIST_LANGS)
     if x == "vi":
         near = {"vi"}
     else:

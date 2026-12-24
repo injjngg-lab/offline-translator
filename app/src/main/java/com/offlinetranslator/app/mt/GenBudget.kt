@@ -14,6 +14,19 @@ object GenBudget {
     private val DENSE_SOURCES = setOf(Lang.ZH, Lang.JA, Lang.KO)
     private val BYTE_SPLIT_TARGETS = setOf(Lang.LO, Lang.HI)
 
+    /** 中/日/韩译成老挝文、印地文时每块最多这么多字：× 8 正好不超过 400 */
+    private const val BYTE_SPLIT_CHUNK = 50
+
+    /**
+     * 长段切成要分别翻译的几块。一般照 [SpeechSegmenter.chunks]（100 字以内整段翻）；中/日/韩译成老挝文、印地文又由混元翻时
+     * （高质量档 7B，或老挝语专用模型没下载），50 多个字就会顶到 400 的上限、后半句丢掉（R96）→ 切到 50 字以内。
+     * 老挝语专用模型（[viaMilmmt]）按词切老挝文，词元少得多，不用切短。
+     */
+    fun pieces(text: String, from: Lang, to: Lang, viaMilmmt: Boolean): List<String> =
+        if (!viaMilmmt && from in DENSE_SOURCES && to in BYTE_SPLIT_TARGETS)
+            SpeechSegmenter.chunks(text, from.code, longMax = BYTE_SPLIT_CHUNK, chunkMax = BYTE_SPLIT_CHUNK)
+        else SpeechSegmenter.chunks(text, from.code)
+
     fun maxTokens(piece: String, from: Lang, to: Lang): Int =
         if (from in DENSE_SOURCES && to in BYTE_SPLIT_TARGETS) (piece.length * 8).coerceIn(96, 400)
         else (piece.length * 3).coerceIn(64, 400)

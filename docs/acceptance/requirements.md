@@ -107,6 +107,8 @@
 | R92 | **能一键清除历史和诊断数据，让每次上传只对应一次使用（用户 12-25 语音原话：“它是不是有可能把两次的数据混在一起？……在那个问题反馈的地方做一个功能，就是清除呃历史和缓存数据。这样子的话，我们下次用完上传的诊断数据就是一一对应的”；对话历史“一起清掉”）**：设置→问题反馈里一个按钮，先确认再清；诊断录音、录屏、记录、闪退、对话记录（含收藏的句子）全清，模型、设置、词表、常用句不动；清完不会有旧内容写回来 | D-004G | DiagCaptureDeviceTest.clearThenPackageHasOnlySecondUse、HistoryStoreTest.wipeBlocksLateAppends、G-ui-zh；真机（待真机确认） |
 | R93 | **每个按钮、开关、选项点了都要真的起作用，和文字说明一致（用户 12-25 原话：“不光是这个按钮，全面核查软件各个按钮，选项等等看看是否有问题”）**：几个入口做同一件事要共用同一条规则；一个开关不起作用时要在下面写明为什么；设置只存改过的项 | D-002K | ControlRulesTest、i18n_check | 已实现（D-002K，待云端门禁和真机） |
 | R94★ | **点了哪个语言的按钮，就只能出哪个语言（用户 12-25 语音原话：“我已经选定了中文和英语，那就只能是识别中文和英语”“我点击的是中文按钮，按理说只能识别中文，但是它会出现英文或者日语，就经常会跳”）**：识别模型要被告知选的是哪种语言；七种语言的按钮都查，短声音（啊、哦、嗯）也算；中文里夹 OK、WiFi 这类英文词照常显示。连带要求（用户 12-25“中文的识别非常重要，关乎到跟其他语言互译的准确性”）：以后每次出包前中文真机回放也过一遍，和英语那段视频同等对待 | D-001Z | PickedLanguageOnlyTest、AsrPostMirrorTest（cleanup）、OnDeviceTest.c1_pickedLanguageOnly；中文真机回放（私有材料，打分脚本随材料放） | 云端测试中，待真机确认 |
+| R95 | **一种语言查出的代码、逻辑错误，其他语言也要一起查（用户 12-25 原话：“不光排查中英之间这种代码，逻辑错误，其他语言也全面排查，是否存在同类问题也一块排查，记住了，之后都这样”）** | D-002Z | LangTest（mixedOrThirdScriptIsNotEnglish、UnclearTest）、TurnWindowTest（keepsNegationInEveryLanguage）、ModelCatalogTest（laoDraftUsesLaoModel）、AsrPostMirrorTest | 本机快测通过，待云端测试 |
+| R96 | **选好两种语言后，识别模型、翻译模型、策略、提示词都自动用最适合这一对的（用户 12-25 原话：“对了，用户选择对应的两张语言默认，自动调整使用最适合的模型”；“还有对应的策略是否自动，是否选择正确，调用的东西，提示词等等”）**：正式识别、草稿、文件翻译都按同一张选型表；换语言马上生效，不沿用上一对的模型和上文；缺模型时有说明、有退路 | D-003K | AutoModelTest、ModelCatalogTest、TurnWindowTest、GenBudgetTest |
 | R97 | **耳机同传要用的模型默认就下好（用户 12-25 原话：“同声传译模型默认下载好”）**：跟默认模型一起下载，进耳机同传不再提示缺模型；已装的用户更新后在后台自动补下，移动数据下不自动下；用户自己删掉的不自动下回来 | D-004J | ModelCatalogTest.earInterpretationModelsDownloadByDefault、autoDownloadRespectsUserChoice | 已实现（D-004J，待云端门禁和真机） |
 
 ## 三、待用户确认（不阻塞，按推荐继续）

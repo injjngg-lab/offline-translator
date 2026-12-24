@@ -21,6 +21,19 @@ class GenBudgetTest {
     }
 
     @Test
+    fun longChineseToLaoIsCutSoNothingIsTruncated() {
+        val long = "我们明天早上八点在酒店大堂集合，然后一起坐车去机场，路上大概要一个小时，到了以后先去柜台办手续，你把护照准备好，行李不要超过二十公斤。"
+        assertTrue(long.length in 51..100)
+        // 混元翻老挝文（高质量档，或老挝语模型没下载）：每块都不会顶到 400 的上限，字一个不少
+        val cut = GenBudget.pieces(long, Lang.ZH, Lang.LO, viaMilmmt = false)
+        assertTrue(cut.size > 1 && cut.all { it.length * 8 <= 400 })
+        assertEquals(long, cut.joinToString(""))
+        // 老挝语专用模型、其他目标语言照旧整段翻
+        assertEquals(listOf(long), GenBudget.pieces(long, Lang.ZH, Lang.LO, viaMilmmt = true))
+        for (to in listOf(Lang.EN, Lang.VI, Lang.TH, Lang.JA, Lang.KO)) assertEquals(listOf(long), GenBudget.pieces(long, Lang.ZH, to, false))
+    }
+
+    @Test
     fun otherDirectionsUnchanged() {
         assertEquals((zh30.length * 3).coerceIn(64, 400), GenBudget.maxTokens(zh30, Lang.ZH, Lang.EN))
         assertEquals((zh30.length * 3).coerceIn(64, 400), GenBudget.maxTokens(zh30, Lang.ZH, Lang.TH))

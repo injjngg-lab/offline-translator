@@ -264,7 +264,7 @@ def cmd_asr(a):
                     txt, lid_code = ac.decode(sv, longest)
                     a_, b_ = ("zh", lang) if lang != "zh" else ("zh", "en")
                     lid_lang = ac.pick_lang(lid_code, txt, a_, b_)
-                    if lid and lid_lang in ac.SENSEVOICE_LANGS:
+                    if lid and (lid_lang in ac.SENSEVOICE_LANGS or ac.tagged_third_lang(lid_code, a_, b_)):
                         wcode = ac.whisper_lang(lid, longest)
                         lid_lang = ac.pick_lang_assisted(lid_code, txt, wcode, a_, b_)
                         lid_code = f"{lid_code}+{wcode}"

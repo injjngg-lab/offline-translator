@@ -473,4 +473,13 @@ class ModelCatalogTest {
         assertFalse("用户删掉的不自动下回来", spk in picks(removed = setOf(spk)))
         assertFalse("用户暂停的不自动续", spk in picks(paused = setOf(spk)))
     }
+
+    /** R94 同类问题：说老挝语时草稿也要出老挝文，泰语模型只在老挝文模型没下载时顶上；其他语言草稿照旧用标准档模型 */
+    @Test fun laoDraftUsesLaoModel() {
+        assertEquals(ModelCatalog.ASR_LO_FC, ModelCatalog.draftAsrPackFor(Lang.LO) { true })
+        assertEquals(ModelCatalog.ASR_LO, ModelCatalog.draftAsrPackFor(Lang.LO) { it.id != ModelCatalog.ASR_LO_FC.id })
+        Lang.entries.filter { it != Lang.LO }.forEach { l ->
+            assertEquals(ModelCatalog.asrPackFor(l, QualityTier.STANDARD), ModelCatalog.draftAsrPackFor(l) { true })
+        }
+    }
 }
