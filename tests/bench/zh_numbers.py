@@ -91,6 +91,8 @@ def normalize(text):
             return s
         if s.startswith("十分") and nxt != "钟":
             return s
+        if s == "一千零一" and nxt == "夜":
+            return s
         if nxt == "之" or text[max(0, m.start() - 3):m.start()] in ("百分之", "千分之"):
             return s
         v = _value(s)
