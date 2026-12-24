@@ -1175,7 +1175,7 @@ def cmd_bench(a):
             fo.write(json.dumps(dict(type="row", cand=k, lang=lang, id=it["id"], corpus=it["corpus"], style=it.get("style"),
                                      text=it["text"], zh=it.get("zh") or "", en=it.get("en") or "", hyp=hyp, nseg=len(ss), cond=cond, **nmeta, snr_est=snr_est, audio_s=round(seg_s, 3), asr_s=round(dt, 4),
                                      lp=round(lps, 3), lpn=lpn, redo=redo, redo_s=round(redo_s, 4),
-                                     dur=it.get("dur")), ensure_ascii=False) + "\n")
+                                     dur=it.get("dur"), accent=it.get("accent")), ensure_ascii=False) + "\n")
             if (i + 1) % 100 == 0:
                 fo.flush()
                 print(f"  [{i + 1}/{len(todo)}] 实时率 {asr_s / max(audio_s, 1e-9):.3f}，用时 {time.time() - t_start:.0f}s", flush=True)
@@ -1190,7 +1190,7 @@ def cmd_bench(a):
 # 两人对聊、自由说话、电话、聚会、成人话题；会议、财报电话会、新闻/朗读、广播类只作补充，不左右选型。
 DAILY_STYLES = {"conversational", "spontaneous", "noisy", "phone", "adult"}
 NOT_DAILY = {"earnings22", "ami_ihm", "ami_sdm", "wenetspeech_meeting", "peoples_speech"}
-DAILY_EXTRA = {"edacc"}   # 风格标成“口音”但内容是两人日常对聊
+DAILY_EXTRA = {"edacc", "edacc_val"}   # 风格标成“口音”但内容是两人日常对聊
 
 
 def is_daily(r):
