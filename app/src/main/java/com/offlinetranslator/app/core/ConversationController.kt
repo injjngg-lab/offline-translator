@@ -172,6 +172,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         private const val HOLD_POLL_MS = 200L
         /** 耳机同传多久看一次屏幕上的译文 */
         private const val EAR_TICK_MS = 150L
+        /** 剩下那截原文最多等翻译多久，过了就按比例对位接着念 */
+        private const val EAR_REST_WAIT_MS = 4000L
 
         /** 手动结束方式下，比“停顿多久算说完”再多停这么久，就当作换了一句（另起一个气泡） */
         const val TURN_PAUSE_EXTRA_SECONDS = 1.0f
@@ -469,6 +471,13 @@ class ConversationController(context: Context, val settings: Settings, val model
         private set
     @Volatile private var ear: EarFollow? = null
     private val earClock = EarClock()
+    /** 点了结束以后不再念（跟念照样往前走，只是不出声；再开始听时从新的话念起） */
+    @Volatile private var earMuted = true
+    /** 跟念交出一段和点结束清空，两边不能交错（否则清空以后又塞进去一段） */
+    private val earLock = Any()
+    /** 念过前半截的话，剩下那截原文单独翻的结果（原文 → 译文；空串 = 翻不了） */
+    private val earRest = java.util.concurrent.ConcurrentHashMap<String, String>()
+    private val earRestSince = java.util.concurrent.ConcurrentHashMap<String, Long>()
     /** 打开耳机同传之前的消息不念（只念打开以后对方说的） */
     @Volatile private var earStartId = 0L
     /** 最近交去念的几段（时间毫秒、文字、语速），测试和诊断用 */
@@ -799,7 +808,9 @@ class ConversationController(context: Context, val settings: Settings, val model
         if (want == earOn) return
         earOn = want
         if (want) {
-            ear = EarFollow(TurnWindow.isTight(settings.myLang))
+            ear = EarFollow(TurnWindow.isTight(settings.myLang), ::translateEarRest)
+            earRest.clear(); earRestSince.clear()
+            earMuted = _state.value.activeSide == null
             earStartId = _state.value.messages.maxOfOrNull { it.id } ?: 0L
             earClock.reset()
             // 正在念的（按“朗读开”念的）念完不再暂停收音
@@ -818,8 +829,8 @@ class ConversationController(context: Context, val settings: Settings, val model
     }
 
     /** 每 150 毫秒看一次屏幕上的译文，把定下来的新部分按顺序交去念 */
-    private fun earTick() {
-        val f = ear ?: return
+    private fun earTick() = synchronized(earLock) {
+        val f = ear ?: return@synchronized
         val msgs = _state.value.messages
         val lastId = msgs.lastOrNull { it.side == Side.PARTNER }?.id
         val ongoing = userSpeaking() || settling() || queued.get() > 0 || processingId != null
@@ -837,7 +848,7 @@ class ConversationController(context: Context, val settings: Settings, val model
                 EarFollow.Item(m.id, m.translation, m.faint, final, body + tail)
             }.toList()
         val out = f.update(items)
-        if (out.isEmpty()) return
+        if (out.isEmpty() || earMuted) return@synchronized
         val to = settings.myLang
         for (t in out) {
             val now = System.nanoTime() / 1_000_000
@@ -847,6 +858,24 @@ class ConversationController(context: Context, val settings: Settings, val model
             runCatching { com.offlinetranslator.app.diag.DiagJournal.record("ear", mapOf("chars" to t.length, "rate" to rate, "backlog" to earClock.backlog(now), "rewrites" to f.rewrites)) }
             speaker.enqueue(t, to, rate)
         }
+    }
+
+    /** 耳机同传：念过前半截的话，剩下那截原文用快模型单独翻（约 0.1～0.3 秒）。还在翻返回 null；翻不了、等太久返回空串 */
+    private fun translateEarRest(raw: String): String? {
+        if (earMuted) return ""
+        earRest[raw]?.let { return it }
+        val now = System.nanoTime() / 1_000_000
+        val since = earRestSince.putIfAbsent(raw, now)
+        if (since != null) return if (now - since > EAR_REST_WAIT_MS) "" else null
+        val from = settings.partnerLang
+        val to = settings.myLang
+        scope.launch(Dispatchers.Default) {
+            val t = try {
+                AdultContext.document { translateDetachedInDocument(raw, from, to, emptyList(), false, { }, fast = true, rough = true) }
+            } catch (e: Throwable) { rethrowIfStopped(e); "" }
+            earRest[raw] = t
+        }
+        return null
     }
 
     /** 旁听时区分说话人：开着、但声纹模型还没下载 */
@@ -969,8 +998,9 @@ class ConversationController(context: Context, val settings: Settings, val model
         ) return
         if (warmedAt == 0L) rewarm()
         refreshEar()
-        // 耳机同传：重新开始听不打断还没念完的（每句都要念完，用户 12-24“旧的跳过不行”）
+        // 耳机同传：正在听时重新开始（换语言等）不打断还没念完的（每句都要念完，用户 12-24“旧的跳过不行”）
         if (!earOn) interruptSpeaking()
+        earMuted = false
         // 用户自己点了按钮（常见是朗读中途打断接着说）：这次朗读不再触发“念完自动切到另一方”
         lastSpokenSide = null
         val vadPack = ModelCatalog.VAD
@@ -1754,6 +1784,12 @@ class ConversationController(context: Context, val settings: Settings, val model
             capture?.stop()
         }
         earRoute.stopHeadsetMic()
+        // 耳机同传点结束：马上停声、清掉排队的，最后半句处理完也不再念（用户 12-24“点击结束还在继续念”）；字幕照常出完
+        if (earOn) synchronized(earLock) {
+            earMuted = true
+            speaker.stopNow()
+            earClock.reset()
+        }
         _state.update { it.copy(activeSide = null, autoListening = false, manualRecording = false, holding = false, hearingSpeech = false) }
         _level.value = 0f
     }

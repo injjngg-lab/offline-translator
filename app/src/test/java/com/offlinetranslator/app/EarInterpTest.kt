@@ -131,16 +131,72 @@ class EarInterpTest {
         assertEquals("博物馆十点开门，门票二十美元周日免费，", f.spokenOf(1))
     }
 
+    /** 真机 0.1.0-b62bc61：草稿念过、准确版换了说法就退回句读重念，一共多念 18%。改成只翻、只念没念过的那截原文 */
+    @Test
+    fun spokenPartIsNotRepeatedWhenAccurateVersionRewords() {
+        val asked = ArrayList<String>()
+        var ready = false
+        val f = EarFollow(tight = true, rest = { raw -> asked += raw; if (ready) "然后就回家了。" else null })
+        val p1 = Para("I went to the market this morning, and bought some apples and pears,", "我今天早上去了市场，买了一些苹果和梨，")
+        val v1 = listOf(Item(1, "", paras = listOf(p1, Para("then I", ""))))
+        f.update(v1)
+        assertEquals(listOf("我今天早上去了市场，买了一些苹果和梨，"), f.update(v1))
+        // 准确版整句换了语序：按比例退到句读会把后半句重念一遍
+        val acc = Para("I went to the market this morning and bought some apples and pears, then I went home.", "今早买了苹果和梨的那趟市场之行结束后，我就回家了。")
+        val next = Para("It was raining outside,", "外面在下雨，")
+        val v2 = listOf(Item(1, "", paras = listOf(acc, next, Para("so", ""))))
+        assertEquals(emptyList<String>(), f.update(v2))   // 先等准确版两次一样
+        assertEquals(emptyList<String>(), f.update(v2))   // 还在翻：后面的也等着，顺序不乱
+        assertEquals(setOf("then I went home."), asked.toSet())
+        ready = true
+        assertEquals(listOf("然后就回家了。", "外面在下雨，"), f.update(v2))
+        assertEquals("我今天早上去了市场，买了一些苹果和梨，然后就回家了。外面在下雨，", f.spokenOf(1))
+        // 念完以后译文再改说法，不重念
+        val again = listOf(Item(1, "", final = true, paras = listOf(acc.copy(translation = "我今早去市场买了苹果和梨，然后回了家。"), next)))
+        assertEquals(emptyList<String>(), f.update(again))
+    }
+
+    /** 准确版和下一段并成一句重翻（切口半句留到下一段）：前半句念过，只念新接上来的 */
+    @Test
+    fun carriedSentenceOnlySpeaksTheNewPart() {
+        val f = EarFollow(tight = true, rest = { raw -> if (raw.startsWith("because")) "因为路上堵车了。" else "" })
+        val a = Para("We are going to be late tonight", "我们今晚会迟到。")
+        f.update(listOf(Item(1, "", paras = listOf(a, Para("because", "")))))
+        assertEquals(listOf("我们今晚会迟到。"), f.update(listOf(Item(1, "", paras = listOf(a, Para("because", ""))))))
+        val merged = Para("We are going to be late tonight because of the traffic.", "因为交通拥堵，我们今天晚上要晚到。")
+        val v = listOf(Item(1, merged.translation, final = true, paras = listOf(merged)))
+        assertEquals(listOf("因为路上堵车了。"), f.update(v))
+    }
+
+    /** 那一截翻不出来（空串）：退回按比例对位，宁可重复也不漏 */
+    @Test
+    fun fallsBackWhenRestCannotBeTranslated() {
+        val f = EarFollow(tight = true, rest = { "" })
+        val p1 = Para("I went to the market this morning,", "我今天早上去了市场，")
+        val v1 = listOf(Item(1, "", paras = listOf(p1, Para("and bought", ""))))
+        f.update(v1); f.update(v1)
+        val acc = Para("I went to the market this morning, then I went home.", "今天早上我去市场了，然后回家了。")
+        assertEquals(listOf("然后回家了。"), f.update(listOf(Item(1, acc.translation, final = true, paras = listOf(acc)))))
+    }
+
+    @Test
+    fun rawRestStartsAtWordBoundary() {
+        assertEquals("then I went home.", EarFollow.rawFrom("Pears, then I went home.", 5))
+        assertEquals("then I went home.", EarFollow.rawFrom("Pears, then I went home.", 7))   // 落在 then 中间：从词头算起
+        assertEquals("然后回家了。", EarFollow.rawFrom("我去了市场，然后回家了。", 5))
+        assertEquals("", EarFollow.rawFrom("all done.", 7))
+    }
+
     @Test
     fun paceCurve() {
         assertEquals(1.0f, EarPace.factor(0.0), 1e-6f)
         assertEquals(1.0f, EarPace.factor(2.0), 1e-6f)
-        assertEquals(1.25f, EarPace.factor(5.0), 1e-4f)
-        assertEquals(1.5f, EarPace.factor(8.0), 1e-4f)
-        assertEquals(2.0f, EarPace.factor(15.0), 1e-4f)
-        assertEquals(2.0f, EarPace.factor(60.0), 1e-4f)
-        // 用户把语速调到 1.5 也不超过 2.0
-        assertEquals(2.0f, EarPace.rate(30.0, 1.5f), 1e-4f)
+        assertEquals(1.25f, EarPace.factor(6.0), 1e-4f)
+        assertEquals(1.5f, EarPace.factor(10.0), 1e-4f)
+        assertEquals(1.5f, EarPace.factor(60.0), 1e-4f)
+        // 用户把语速调到 1.2 也不超过 1.5；调到 1.8 就照用户的，不再加
+        assertEquals(1.5f, EarPace.rate(30.0, 1.2f), 1e-4f)
+        assertEquals(1.8f, EarPace.rate(30.0, 1.8f), 1e-4f)
         // 不会比用户设的慢
         assertEquals(0.8f, EarPace.rate(0.5, 0.8f), 1e-4f)
     }
@@ -150,7 +206,7 @@ class EarInterpTest {
         val c = EarClock()
         val s = "这是一句大约二十个字的中文译文用来测试排队"
         val r1 = c.push(0, s, Lang.ZH, 1.0f)
-        assertTrue(r1 > 1.0f)   // 本身约 4.7 秒 > 2 秒
+        assertEquals(1.0f, r1, 1e-6f)   // 前面没人排队：句子再长也不加速（真机：九成时间在加速，听不清）
         var r = r1
         repeat(4) { r = c.push(100, s, Lang.ZH, 1.0f) }
         assertTrue(r > r1)

@@ -125,6 +125,7 @@ jobs:
 
   model-tests:
     name: 真实模型测试（识别 / 翻译 / 朗读 / 整条流程）
+    needs: build   # 先快后慢（用户 12-24）：编译和单元测试过了才跑
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -184,6 +185,7 @@ jobs:
 
   device-tests:
     name: 安卓模拟器测试
+    needs: build   # 先快后慢（用户 12-24）：编译和单元测试过了才跑
     runs-on: ubuntu-latest
     permissions:
       contents: write

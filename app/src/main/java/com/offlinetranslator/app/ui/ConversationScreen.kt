@@ -988,7 +988,9 @@ private fun ListenLayout(
             }
         }
         Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) {
-            Crossfade(state.shown.isEmpty(), animationSpec = tween(AppMotion.ENTER_MS), label = "listenEmpty") { empty ->
+            // [state] 是去掉了气泡的整页状态（见 [chrome]），有没有气泡、气泡内容都要从整条流里读：
+            // 0.1.0-b62bc61 这里读 state.shown，永远是空的，旁听字幕整场不显示
+            Crossfade(!rememberHasShown(), animationSpec = tween(AppMotion.ENTER_MS), label = "listenEmpty") { empty ->
                 if (empty) {
                     androidx.compose.foundation.layout.BoxWithConstraints(
                         Modifier.fillMaxSize().clipToBounds(), contentAlignment = Alignment.Center,
@@ -999,8 +1001,8 @@ private fun ListenLayout(
                     CompositionLocalProvider(
                         LocalSpeakerEdit provides SpeakerEdit(maxSpk) { m, n -> controller.setSpeaker(m.id, n) },
                     ) {
-                        ConversationList(
-                            messages = state.shown, viewer = Side.ME, lang = myLang, forUser = true,
+                        LiveConversationList(
+                            viewer = Side.ME, lang = myLang, forUser = true,
                             reduceMotion = reduceMotion, listenKey = state.activeSide, verticalPadding = 12.dp,
                             onReplay = { controller.replay(it) }, onShowCard = onShowCard, modifier = Modifier.fillMaxSize(),
                         )
