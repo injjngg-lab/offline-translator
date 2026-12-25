@@ -232,6 +232,9 @@ def cmd_asr(a):
             sv = ac.build_recognizer(models / ac.M_SENSEVOICE, lang, a.threads, lid=True)
             if ac.needs_whisper_assist(lang, partner):   # 越南语/泰语：SenseVoice 说是中文时用 Whisper 复核
                 lid = ac.build_lid(models / ac.M_WHISPER_LID, a.threads)
+    ko_sv = None   # D-001Y 韩语补听用的 SenseVoice（固定听韩语，和自动判断语种的那份分开，同 App recognizerKey）
+    if ac.M_TINY_KO in recs and (models / ac.M_SENSEVOICE).exists():
+        ko_sv = recs.get(ac.M_SENSEVOICE) or ac.build_recognizer(models / ac.M_SENSEVOICE, "ko", a.threads)
     # 人声嘈杂用的真人录音（固定挑 40 条）
     real_paths = [x["wav_path"] for x in load_items(Path(a.data), lang) if x["source"] == "real"]
     rng = random.Random(7)
@@ -291,6 +294,8 @@ def cmd_asr(a):
                     q = ac.quiet_pack(lang, s, t, rs, gn)
                     used.append(q if q in recs else pack)
                 raws = [ac.decode(recs[u], s)[0] for u, s in zip(used, segs)]
+                if lang == "ko":   # D-001Y：耳语时 TinyASR 常不出字，换 SenseVoice 补听（App: SpeechRecognizer.decode）
+                    raws = [ac.ko_rescue(r, s, ko_sv) if u == ac.M_TINY_KO else r for r, u, s in zip(raws, used, segs)]
                 ens = None
                 if (lang, t) in ac.ENSEMBLE:
                     ens = {"snr": [], "main": [], "alt": [], "judge": [], "pick": []}

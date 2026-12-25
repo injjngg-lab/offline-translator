@@ -33,6 +33,10 @@ class ModelManager(private val context: Context, private val settings: Settings)
 
     val root: File = File(context.getExternalFilesDir(null) ?: context.filesDir, "models").apply { mkdirs() }
 
+    /** App 版本（带提交号） */
+    val appVersion: String =
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
+
     private val http = OkHttpClient.Builder()
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)

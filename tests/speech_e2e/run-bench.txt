@@ -162,6 +162,15 @@
 # comet=true
 # conds=clean,phone,noisy,close,whisper
 # mt_groups=clean,phone noisy
+# （上一次 d001y-tiny 中途取消：模型自带的说话检测门槛放低后重转存，重新跑）
+# d001y-tiny2（12-25）：韩语、老挝语换 TinyASR 后整链路，配置和 d017l-replay 完全一样（它就是换之前的对照），看译文、关键信息、从录音进入成人语境、普通句外溢。
+# langs=ko
+# label=d001y-tiny4
+# shards=3
+# limit_real=200
+# comet=true
+# conds=clean,phone,noisy,close,whisper
+# mt_groups=clean,phone noisy
 # d017l-snr-sweep（12-24）：回放发现外放条件下“被判成安静”的段多了（老挝 同批 586 句 210→376 段），走错模型，外放错字变多。
 # 每段两个模型都识别并记信噪比，离线重扫老挝（22 dB）、韩语（25 dB）、越南语高质量档（25 dB）的换模型门槛。
 # D-035L 冒烟：小米特大进整链路（下载+压缩+标点能不能跑通），1 份、每语料少量

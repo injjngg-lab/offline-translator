@@ -13,3 +13,4 @@ app/src/main/cpp/voxnexus-mt.cpp
 __pycache__/
 build-host/
 app/src/main/cpp/ort/
+app/src/main/cpp/tinyasr/
