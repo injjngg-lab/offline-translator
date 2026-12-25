@@ -897,7 +897,7 @@ object ModelCatalog {
         langs.forEach { l -> noisyAsrPackFor(l, tier, asrPackFor(l, tier))?.let { list += it } }   // D-014L 韩语吵时用的
         if (langs.any { it in SENSEVOICE_LANGS }) list += ASR_SENSEVOICE
         if (langs.any { it in WHISPER_LID_LANGS } || needsWhisperAssist(langs)) list += LID_WHISPER
-        return list - asrExtrasFor(langs, tier).toSet()
+        return list.filterNot { it in asrExtrasFor(langs, tier) }
     }
 
     /** 某档位用到的全部识别模型 */
