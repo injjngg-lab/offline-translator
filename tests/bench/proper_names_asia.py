@@ -4,7 +4,7 @@
 
 匹配规则：
 - 从左往右，每个位置取最长的写法，占过的字不再用（上海南站：先占“上海”，不会再认“海南”）。
-- 中文：不看边界（和英语线一致）。
+- 中文：命中的一段要和整句分词对得上，也不能是音译名里的一截（zh_words.ok，D-009W：三明治、一张明信片、你们能代订）。
 - 越南语：按整词（前后不能紧挨字母/数字），不看大小写；写法带 ^（本身也是常用词，Hồng、Bình An）→ 原文里每个音节要大写，单个词时不能在句首。
 - 韩语：前面不能紧挨韩文字母；后面只能是词尾、空白标点，或助词/系词（서울에서、부산까지）——마시자 不认 마시、고양이 不认 고양。
 - 日语：片假名写法前后不能紧挨片假名/长音（パリ 不认 パリパリ 里的）；汉字写法前后不能紧挨汉字（認 東京都 → 要 東京都 这条自己）。
@@ -13,6 +13,8 @@
 import json
 import re
 from pathlib import Path
+
+from zh_words import ok as _zh_ok
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSET = ROOT / "app/src/main/assets/lexicon/proper_names_asia.json"
@@ -69,17 +71,6 @@ def _bound_ok(low, a, b, kind):
     return True
 
 
-# 中文没有词边界：音译名里的片段（加西亚里的“西亚”、阿曼达里的“阿曼”、索尼娅里的“索尼”）不算。
-# 写法的头/尾是音译常用字，且紧挨着的字也是音译常用字（去掉单独成词很常见的字），就跳过。
-_ZH_TRANS = set("阿埃艾安奥巴贝比波布查达德迪蒂杜多厄恩法菲费弗福伽盖戈格哈汉赫亨胡霍基吉加贾卡凯坎科克库奎拉莱兰朗劳勒雷里利莉丽列林琳隆卢鲁路伦罗洛马麦曼梅门米敏莫默姆穆纳奈南内尼妮娜诺欧帕佩彭皮普奇齐乔切丘萨塞桑瑟森沙莎尚舍什斯索苏塔泰坦汤特提图托瓦万威韦维温沃乌伍西希锡夏谢辛休雅亚扬耶伊因尤约泽扎詹兹佐娅")
-_ZH_NEAR = _ZH_TRANS - set("达多南西万塔巴比法安马米林路沙特门因约休谢夏汤提图托普内利列隆默恩杜查布温雅扬朗福汉胡基吉科库乌伍")
-
-
-def _zh_inside_name(text, a, b):
-    return (a > 0 and text[a] in _ZH_TRANS and text[a - 1] in _ZH_NEAR) or \
-        (b < len(text) and text[b - 1] in _ZH_TRANS and text[b] in _ZH_NEAR)
-
-
 # 韩语：和普通说法撞车的几个写法，看前后文排除（세 대만=只打三下；홍콩 가다/보내다=爽上天；'…'이란=叫做…的）
 _KO_NEG = {
     "대만": re.compile(r"(?:한|두|세|네|다섯|여섯|일곱|여덟|아홉|열|몇|스무|백)\s*$"),
@@ -133,7 +124,7 @@ class ProperNamesAsia:
             while i < n:
                 for L in range(min(self.zh_max, n - i), 1, -1):
                     j = self.zh_map.get(text[i:i + L])
-                    if j is not None and not _zh_inside_name(text, i, i + L):
+                    if j is not None and _zh_ok(text, i, i + L):
                         out.append((i, i + L, j))
                         i += L
                         break

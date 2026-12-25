@@ -20,6 +20,8 @@ import re
 import sys
 from pathlib import Path
 
+import zh_words
+
 ROOT = Path(__file__).resolve().parents[2]
 ASSET = ROOT / "app/src/main/assets/lexicon/new_words.json"
 LIMIT = 4   # 一句最多带几条新词译法（提示词别太长；术语表 6/8 条之外另算）
@@ -107,6 +109,8 @@ class NewWords:
                 continue
             for m in rx.finditer(low):
                 if any(m.start() < b and a < m.end() for a, b, _ in taken):
+                    continue
+                if lang == "zh" and zh_words.accident(low, m.start(), m.end()):   # D-009W：只是常见长词里的一截、两个词中间凑出来的不算
                     continue
                 taken.append((m.start(), m.end(), e))
                 used.add(e["id"])

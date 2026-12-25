@@ -1,0 +1,85 @@
+name: 词表整句对比（D-009W）
+# 用户 12-25“词表不能影响这个要求”：普通句子带词表 / 不带词表各翻一遍，给评审看整句意思；另逐个专名量小模型本来会不会译。
+on:
+  push:
+    branches: [ claude/project-thread-vk30v2 ]
+    paths: [ 'tests/lexicon_ab/run.txt' ]
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: lexicon-ab, cancel-in-progress: true }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { job: known, shard: 1/12 }
+          - { job: known, shard: 2/12 }
+          - { job: known, shard: 3/12 }
+          - { job: known, shard: 4/12 }
+          - { job: known, shard: 5/12 }
+          - { job: known, shard: 6/12 }
+          - { job: known, shard: 7/12 }
+          - { job: known, shard: 8/12 }
+          - { job: known, shard: 9/12 }
+          - { job: known, shard: 10/12 }
+          - { job: known, shard: 11/12 }
+          - { job: known, shard: 12/12 }
+          - { job: vnx, shard: 1/3 }
+          - { job: vnx, shard: 2/3 }
+          - { job: vnx, shard: 3/3 }
+          - { job: hy, shard: 1/3 }
+          - { job: hy, shard: 2/3 }
+          - { job: hy, shard: 3/3 }
+          - { job: hy_int, shard: 1/2 }
+          - { job: hy_int, shard: 2/2 }
+          - { job: mil, shard: 1/1 }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 编译（与 App 相同的推理代码）
+        run: |
+          ABIS="" ./scripts/fetch-deps.sh
+          case "${{ matrix.job }}" in
+            hy*|mil) cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
+                     cmake --build build-host -j$(nproc) --target mt_cli > /dev/null ;;
+            *) cmake -S tests/host/vnx -B build-vnx -DCMAKE_BUILD_TYPE=Release > /dev/null
+               cmake --build build-vnx -j$(nproc) --target vnx_ext > /dev/null ;;
+          esac
+      - name: 下载模型
+        run: |
+          case "${{ matrix.job }}" in
+            hy*) gh release download model-mirror -R ${{ github.repository }} -p Hy-MT3-1.8B-Q4_K_M.gguf -O model.gguf ;;
+            mil) curl -fsSL --retry 5 -o model.gguf https://huggingface.co/mradermacher/MiLMMT-46-4B-v1.0-GGUF/resolve/main/MiLMMT-46-4B-v1.0.Q4_K_M.gguf ;;
+            *) gh release download model-mirror -R ${{ github.repository }} -p VoxNexus-MT-0.6B-Q4_0.gguf -O model.gguf ;;
+          esac
+      - name: 下载字幕句库（只在云端用，不进仓库）
+        if: matrix.job != 'known'
+        run: |
+          mkdir -p extra
+          O=https://object.pouta.csc.fi/OPUS-OpenSubtitles/v2018/mono
+          for x in ja:ja ko:ko vi:vi th:th en:en zh_cn:zh; do
+            (curl -sL --retry 3 -r 0-40000000 $O/${x%%:*}.txt.gz | gzip -dc 2>/dev/null | awk 'NR%4==1' | head -n 120000 > extra/${x##*:}.txt) || true
+          done
+          (curl -sL --retry 3 -r 0-30000000 https://object.pouta.csc.fi/OPUS-NLLB/v1/mono/lo.txt.gz | gzip -dc 2>/dev/null | awk 'NR%4==1' | head -n 60000 > extra/lo.txt) || true
+          wc -l extra/*.txt
+      - name: 翻译
+        run: |
+          s=$(echo "${{ matrix.shard }}" | tr / _); H=$(sed -n 's/^half=//p' tests/lexicon_ab/run.txt)
+          VNX=$(find build-vnx/vnx-build -name voxnexus-mt-cli -type f 2>/dev/null | head -1)
+          A="--shard ${{ matrix.shard }} --threads $(nproc)"
+          case "${{ matrix.job }}" in
+            known) python3 tests/lexicon_ab/run.py known "$VNX" model.gguf "ab-known-$s.jsonl" $A ;;
+            vnx) python3 tests/lexicon_ab/run.py ab vnx "$VNX" model.gguf "ab-vnx-$s.jsonl" $A --half $H --cap 1500 --extra extra ;;
+            hy|hy_int) python3 tests/lexicon_ab/run.py ab ${{ matrix.job }} build-host/mt_cli model.gguf "ab-${{ matrix.job }}-$s.jsonl" $A --half $H --cap 300 --extra extra ;;
+            mil) python3 tests/lexicon_ab/run.py ab mil build-host/mt_cli model.gguf "ab-mil-$s.jsonl" $A --half $H --cap 300 --extra extra ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "ab-${{ matrix.job }}-${{ strategy.job-index }}", path: "ab-*.jsonl" }

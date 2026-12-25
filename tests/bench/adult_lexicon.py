@@ -25,6 +25,8 @@ import os
 import re
 from pathlib import Path
 
+import zh_words
+
 if os.environ.get("LEX") == "v1":
     from adult_lexicon_v1 import LANGS, glossary, hotwords  # noqa: F401
 else:
@@ -190,7 +192,7 @@ else:
     def is_adult(text, src):
         """这句话本身算不算成人话：有明确的床上话；或者一句里凑齐两处证据（见 evidence）。话题词、撞车词单独一处不算。"""
         t = _prep(text, src)
-        if any(_hit(t, f, src) for f, c, lv, _ in _INDEX.get(src, []) if lv == 0):
+        if any(_hit(t, f, src, text) for f, c, lv, _ in _INDEX.get(src, []) if lv == 0):
             return True
         return evidence(text, src) >= 2
 
@@ -219,7 +221,7 @@ else:
                 t = t[:m.start()] + " " * len(f) + t[m.end():]
             else:
                 key = f" {f} " if src in WORD_LANGS else f
-                if key not in t:
+                if not _in(key, t, src, text):
                     continue
                 t = t.replace(key, " " * len(key) if src not in WORD_LANGS else "  ")
             used.add(c["id"])
@@ -229,12 +231,25 @@ else:
                     break
         return n
 
-    def _hit(t, f, src):
+    def _in(key, t, src, text):
+        """说法 key 在不在 t 里。中文没有空格（D-009W，用户 12-25“词表不能影响这个要求”）：只是常见长词里的一截、或两个词中间凑出来的
+        （诵【经期】间、结【伴游】泳、我的手【指交】叉）不算；text = 原句（t 是抹掉屏蔽词、已命中说法后的，位置不变）。App 里 TermGlossary.inText"""
+        i = t.find(key)
+        if src != "zh":
+            return i >= 0
+        low = text.lower()
+        while i >= 0:
+            if len(low) != len(t) or not zh_words.accident(low, i, i + len(key)):
+                return True
+            i = t.find(key, i + 1)
+        return False
+
+    def _hit(t, f, src, text=None):
         if src in AFFIX_LANGS:
             return _affix_rx(f).search(t) is not None
         if _bound(f, src):
             return _bound(f, src).search(t) is not None
-        return (f" {f} " if src in WORD_LANGS else f) in t
+        return _in(f" {f} " if src in WORD_LANGS else f, t, src, t if text is None else text)
 
     def context_hits(text, src, max_hits=2):
         """这句话里有几处只在成人语境才算数的说法（@ / ~ / 撞车词 / 话题词，按意思去重，数到 max_hits 为止）。App 里 TermGlossary.contextHits。"""
@@ -255,7 +270,7 @@ else:
                 t = t[:m.start()] + " " * len(f) + t[m.end():]
             else:
                 key = f" {f} " if src in WORD_LANGS else f
-                if key not in t:
+                if not _in(key, t, src, text):
                     continue
                 t = t.replace(key, " " * len(key) if src not in WORD_LANGS else "  ")
             used.add(c["id"])
@@ -305,7 +320,7 @@ else:
                 if len(found) >= limit:
                     break
                 continue
-            if key in t:
+            if _in(key, t, src, text):
                 found.append((disp, c["target"][tgt]))
                 used.add(c["id"])
                 t = t.replace(key, " " * len(key) if src not in WORD_LANGS else "  ")

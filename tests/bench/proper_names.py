@@ -3,7 +3,8 @@
 快模型 VoxNexus 不认术语表：句子里的专名先直接换成另一种语言的标准译法（故宫→the Forbidden City、Taylor Swift→泰勒·斯威夫特），再交给它；
 它多半原样抄过去。本机试：拙政园 原来翻成 Juezheng Garden，换后 the Humble Administrator's Garden。
 匹配规则：
-- 中文：从左往右，每个位置取最长的写法（上海南站：先占“上海”，不会再认“海南”）。
+- 中文：从左往右，每个位置取最长的写法（上海南站：先占“上海”，不会再认“海南”）；命中的一段要和整句分词对得上、
+  也不能是音译名里的一截（zh_words.ok，D-009W：三明治→“Sanming治”、会安排→“Hoi An排”、克里斯→“Keri斯”）。
 - 英文：按词切（字母数字），不看大小写、不看重音；词与词之间只能隔空格/撇号/连字符/点。
   写法带 ^（全是常用词：Nice、Reading、the White House）→ 词表里大写的词原文也要大写，且单个词时不能在句首（句首大写不算证据）。
   原文写法前面的 the 一起换掉（visit the Forbidden City → visit 故宫）。
@@ -14,6 +15,8 @@ import json
 import re
 import unicodedata
 from pathlib import Path
+
+from zh_words import ok as _zh_ok
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSET = ROOT / "app/src/main/assets/lexicon/proper_names.json"
@@ -70,7 +73,7 @@ class ProperNames:
         while i < n:
             for L in range(min(self.zh_max, n - i), 1, -1):
                 v = self.zh.get(text[i:i + L])
-                if v:
+                if v and _zh_ok(text, i, i + L):
                     out.append((i, i + L, v[1]))
                     i += L
                     break
