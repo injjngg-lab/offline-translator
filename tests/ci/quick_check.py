@@ -152,6 +152,7 @@ def main():
         "整链路参数": lambda: check_bench_cfg("tests/speech_e2e/run-bench.txt") + check_bench_cfg("tests/gcp/run-e2e.txt"),
         "翻译评测参数": check_mtbig_cfg, "翻译拆作业": lambda: run_test("tests/speech_e2e/test_mt_split.py", "翻译拆作业"),
         "快测把关": lambda: run_test("tests/gcp/test_smoke.py", "快测把关"),
+        "花费开关": lambda: run_test("tests/gcp/test_spend_gate.py", "花费开关") + run_test("tools/gcp/killswitch/test_main.py", "断路器"),
     }
     bad = []
     if a.script and not Path(a.script).is_file():

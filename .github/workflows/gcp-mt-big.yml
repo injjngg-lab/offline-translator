@@ -30,17 +30,7 @@ jobs:
       - name: 花费开关（断路器跳了或花费接近上限就不开机）
         run: |
           gcloud config set project "${{ secrets.GCP_PROJECT }}" >/dev/null 2>&1
-          md=$(gcloud compute project-info describe --format=json | python3 -c "import sys,json;print(json.dumps({i['key']:i.get('value','') for i in json.load(sys.stdin).get('commonInstanceMetadata',{}).get('items',[])}))")
-          ok=$(echo "$md" | python3 -c "import sys,json;print(json.load(sys.stdin).get('gh-spend-ok','0'))")
-          python3 - "$md" <<'PY'
-          import json,sys,time
-          m=json.loads(sys.argv[1]); spend=float(m.get('gh-spend') or 0); cap=float(m.get('gh-spend-cap') or 0)
-          print(f"已花（原价，未扣赠金）{m.get('gh-spend','没有读数')} / 上限 {cap:.2f}")
-          # 12-24 查出：断路器一天多没收到过账单通知，读数一直没写进来，却被当成 0 放行。没有读数或读数超过 24 小时没更新，一律不开机
-          age=(time.time()-float(m.get('gh-spend-at') or 0))/3600
-          if 'gh-spend' not in m or age>24: sys.exit("没有最近 24 小时内的花费读数（断路器没在工作？），不开机")
-          if m.get('gh-spend-ok')!='1' or cap<=0 or spend>=cap*0.9: sys.exit("花费开关关着或接近上限，不开机")
-          PY
+          python3 tests/gcp/spend_gate.py
       - name: 开机
         run: |
           ssh-keygen -q -t ed25519 -N '' -f key
