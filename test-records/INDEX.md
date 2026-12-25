@@ -38,6 +38,11 @@
 | 2026-12-24 19:34 | hims-asr（本机） | [d001y-report.md@20261224T1934](hims-asr/d001y-report.md@20261224T1934)（旧版本） | 报告 | 22 KB |
 | 2026-12-24 18:33 | speech-e2e | [bench-d001y-tiny-report.md](speech-e2e/bench-d001y-tiny-report.md) | 报告 | 3 KB |
 | 2026-12-24 18:33 | speech-e2e | [bench-d001y-tiny-summary.json](speech-e2e/bench-d001y-tiny-summary.json) | 汇总 | 0 KB |
+| 2026-12-25 07:17 | lexicon-judge-d009w（本机） | [lexicon-judge-summary.md](lexicon-judge-d009w/lexicon-judge-summary.md) | 汇总 | 15 KB |
+| 2026-12-25 07:17 | lexicon-judge-d009w（本机） | [lexicon-judge-report.json](lexicon-judge-d009w/lexicon-judge-report.json) | 报告 | 414 KB |
+| 2026-12-25 07:17 | lexicon-judge-d009w（本机） | [lexicon-judge-blame.json](lexicon-judge-d009w/lexicon-judge-blame.json) | 记录 | 167 KB |
+| 2026-12-25 07:17 | lexicon-judge-d009w（本机） | [lexicon-judge-verdicts.jsonl.gz](lexicon-judge-d009w/lexicon-judge-verdicts.jsonl.gz) | 记录 | 4163 KB |
+| 2026-12-25 07:17 | lexicon-judge-d009w（本机） | [lexicon-judge-ledger.json](lexicon-judge-d009w/lexicon-judge-ledger.json) | 记录 | 0 KB |
 | 2026-12-24 16:41 | hims-asr（本机） | [d017l-quiet-raw-resweep.md](hims-asr/d017l-quiet-raw-resweep.md) | 记录 | 14 KB |
 | 2026-12-24 16:41 | hims-asr（本机） | [d035l-acc.jsonl.gz](hims-asr/d035l-acc.jsonl.gz) | 记录 | 516 KB |
 | 2026-12-24 16:41 | hims-asr（本机） | [d035l-asc.jsonl.gz](hims-asr/d035l-asc.jsonl.gz) | 记录 | 956 KB |

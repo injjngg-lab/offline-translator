@@ -1,11 +1,34 @@
+zh-removed	马龙	Ma Long
+zh-removed	方济各	Pope Francis
+zh-removed	赫本	Audrey Hepburn
+zh-removed	贝利	Pelé
+zh-removed	奥尼尔	Shaquille O'Neal
+zh-removed	小鹏	XPeng
+en-removed	Midea	美的集团
+zh-removed	青岛啤酒	Tsingtao
+en-removed	Apple	苹果公司
+en-removed	Marvel	漫威
+zh-removed	开放人工智能	OpenAI
+en-removed	Los Angeles	洛城
+zh-removed	新天地	Xintiandi
+en-removed	Hong Kong International Airport	赤鱲角机场
+en-removed	Crescent Lake	月牙泉
+zh-removed	威尼斯人	the Venetian
+zh-removed	玉佛寺	the Temple of the Emerald Buddha
+zh-removed	北极	the Arctic
 zh	中国	China
+zh-removed	多米尼克	Dominica
 en-amb	Georgia	格鲁吉亚	['佐治亚']
 en-amb	Canary Islands	加纳利群岛	['加那利群岛']
 zh-amb	海得拉巴	Hyderabad
+en-removed	Los Angeles	洛杉矶
 zh	大同	Datong
 zh	海防	Haiphong	350	n
 zh	卡利	Cali
+en-removed	Houston	休斯敦
+zh-removed	汉堡	Hamburg
 zh-amb	海得拉巴	Hyderābād
+zh-removed	塔那	Thane
 zh	神户	Kobe	70	n
 zh	开封	Kaifeng
 zh-amb	圣地牙哥	San Diego
@@ -25,7 +48,7 @@ en-common	Kingston	京斯敦
 en-common	Chihuahua City	奇瓦瓦
 en-common	Chihuahua	奇瓦瓦
 en-common	Salem	塞勒姆
-zh-amb	圣路易斯	São Luís
+zh-removed	圣路易斯	São Luís
 en-common	São Luís	圣路易斯
 en-common	Cartagena	卡塔赫纳
 zh-amb	哥伦布	Columbus
@@ -94,6 +117,7 @@ zh-short	静冈	Shizuoka
 en-common	Tunis	突尼斯
 en-common	Nashville	纳什维尔
 en-common	Ta'if	塔伊夫
+zh-removed	黄石	Huangshi
 zh	贝拉	Beira
 en-common	Seville	塞维利亚
 en-common	Sevilla	塞维利亚
@@ -309,6 +333,7 @@ zh-short	斗湖	Tawau
 en-common	Cardiff	加的夫
 en-common	Puerto Cruz	拉克鲁斯港
 en-common	Puerto La Cruz	拉克鲁斯港
+zh-removed	莱斯特	Leicester
 en-common	Leicester	莱斯特
 en-common	Canberra	堪培拉
 en-common	Praia Grande	大普拉亚
@@ -418,6 +443,7 @@ zh-short	扎胡	Zaxo
 zh-short	直葛	Tegal
 zh-short	博马	Boma
 en-common	São José	圣若泽
+zh-removed	白银	Baiyin
 en-common	Bergen	卑尔根
 en-common	Greater Noida	大诺伊达
 en-common	Noida	诺伊达
@@ -452,7 +478,7 @@ en-common	Ciudad Nicolás Romero	尼古拉斯罗梅罗
 en-common	Villa Nicolás Romero	尼古拉斯罗梅罗
 en-common	Madison	麦迪逊
 en-common	Wollongong	卧龙岗
-zh-amb	圣路易斯	St Louis
+zh-removed	圣路易斯	St Louis
 en-common	St Louis	圣路易斯
 zh-short	民礼	Binjai
 zh-short	广义	Quảng Ngãi
@@ -796,7 +822,7 @@ en-common	Springfield	斯普林菲尔德
 en-common	Sunderland	桑德兰
 zh-short	高冈	Takaoka
 zh-short	西尾	Nishio
-zh-amb	圣路易斯	San Luis
+zh-removed	圣路易斯	San Luis
 en-common	San Luis	圣路易斯
 en-common	San Miguel	圣米格尔
 zh-short	弘前	Hirosaki
@@ -1077,6 +1103,8 @@ en-common	Sunset Park	日落公园
 en-common	Topeka	托皮卡
 zh-short	莱凯	Les Cayes
 en-common	Watford	沃特福德
+en-removed	Los Ángeles	洛桑赫莱斯
+en-removed	Los Angeles	洛桑赫莱斯
 zh	海门	Haimen	51	n
 zh-short	鹤冈	Tsuruoka
 en-common	Abilene	阿比林
@@ -1102,6 +1130,7 @@ en-common	Kaya	卡亚
 en-common	Vallejo	瓦列霍
 en-common	Bern	伯尔尼
 en-common	San Pedro de la Paz	圣佩德罗德拉帕斯
+zh-removed	龙水	Longshui
 en-common	Lafayette	拉法叶
 zh-short	奇科	Chico
 en-common	Chico	奇科
@@ -1153,6 +1182,7 @@ en-common	Orléans	奥尔良
 zh-short	鲁昂	Rouen
 en-common	Rouen	鲁昂
 en-common	Westminster	威斯敏斯特
+en-removed	Dasha	大沙
 en-common	San Tung Chung Hang	新东涌坑
 en-common	Round Rock	朗德罗克
 en-common	Wilmington	威尔明顿
@@ -1521,7 +1551,32 @@ en-common	Ciudad de la Paz	拉巴斯城
 en-common	Flying Fish Cove	飞鱼湾
 en-common	Santo António	圣安东尼奥
 en-common	Jamestown	詹姆斯敦
+en-removed	Western	西部省
+zh-removed	亚历山大	Alexandria Governorate
+en-removed	Scotland	苏格兰
+en-removed	Eastern	东部省
+zh-removed	罗斯托夫	Rostov Oblast
+en-removed	Eastern	东部省
+en-removed	Centre	中央大区
+en-removed	Southern	南部省
+en-removed	Western	西部省
+en-removed	Southern	南部省
+en-removed	Eastern	东方省
+en-removed	Southern	南部省
+en-removed	Oriental	东部大区
+en-removed	Northern	北部省
+en-removed	Eastern	东方省
+zh-removed	汉堡	Free and Hanseatic City of Hamburg
+en-removed	Southern	南方省
+en-removed	Nord	北部大区
+en-removed	Northern	北方省
+en-removed	Meru	梅鲁郡
+en-removed	Midlands	中部省
+en-removed	Eastern	东部省
+en-removed	Western	西方省
+en-removed	Northern	北方省
 zh	草原区	Savanes Region	50	n
+en-removed	Northern	北部省
 en-common	Kara Region	卡拉区
 en-common	Kara	卡拉区
 en-common	Southern Highlands	南高地
@@ -1535,10 +1590,12 @@ en-common	Kagawa Prefecture	香川县
 en-common	Kagawa-ken	香川县
 en-common	Quiché Department	基切省
 en-common	Northern State	北部州
+en-removed	Northern	北部州
 en-common	Haifa District	海法区
 en-common	South Dakota	南达科他
 en-common	Santiago Province	圣地亚哥
 en-common	Southwest Region	西南大区
+en-removed	Nord	北部省
 en-common	North Khorasan	北呼罗珊
 en-common	North Khorasan Province	北呼罗珊
 en-common	Region Zealand	西兰大区
@@ -1612,6 +1669,7 @@ en-common	North Denmark	北日德兰大区
 en-common	North Denmark Region	北日德兰大区
 zh-short	东区	Eastern District
 en-common	Eastern District	东区
+en-removed	Eastern	东区
 en-common	State of Wyoming	怀俄明
 en-common	Wyoming	怀俄明
 en-common	Unity	团结州
@@ -1620,6 +1678,7 @@ en-common	Eastern Highlands Province	东高地
 en-common	State of Salzburg	萨尔茨堡
 en-common	Tasmania	塔斯马尼亚
 en-common	State of Tasmania	塔斯马尼亚
+en-removed	Centre	中央省
 en-common	East Macedonia and Thrace	东马其顿和色雷斯大区
 en-common	Eastern Macedonia and Thrace	东马其顿和色雷斯大区
 en-common	Cao Bằng	高平省
@@ -1631,6 +1690,7 @@ en-common	Gao Region	加奥区
 en-common	Wellington Region	惠灵顿大区
 en-common	North Caribbean Coast	北加勒比海岸自治区
 en-common	North Caribbean Coast Autonomous Region	北加勒比海岸自治区
+zh-removed	圣路易斯	San Luis
 en-common	San Luis Province	圣路易斯
 en-common	Waikato Region	怀卡托
 en-common	Waikato	怀卡托
@@ -1671,6 +1731,7 @@ en-common	Uppsala County	乌普萨拉
 en-common	Muş Province	穆什省
 en-common	Mono Department	莫诺省
 en-common	Mono	莫诺省
+en-removed	Northern	北方省
 en-common	Los Ríos Region	河大区
 en-common	Región de los Ríos	河大区
 en-common	Western Highlands	西高地
@@ -1690,6 +1751,7 @@ en-common	Nicosia District	尼科西亚区
 en-common	Alba County	阿尔巴
 en-common	Alba	阿尔巴
 zh-short	霍霍	Hhohho Region
+en-removed	Western	西部大区
 en-common	Western Division	西部大区
 en-common	Colón Department	科隆省
 en-common	Chai Nat	猜纳府
@@ -1738,6 +1800,7 @@ en-common	North Bank	北岸区
 en-common	Granada Department	格拉纳达
 en-common	Maldonado Department	马尔多纳多
 en-common	Bartın Province	巴尔滕
+en-removed	Western	西部省
 en-common	Canton of Basel-City	巴塞尔城市
 en-common	Northland Region	北地大区
 en-common	Northland	北地大区
@@ -1776,6 +1839,7 @@ en-common	Islands	离岛区
 en-common	Islands District	离岛区
 en-common	Río San Juan Department	圣胡安河
 en-common	Maryland County	马里兰
+en-removed	Northern	北部大区
 en-common	Northern Division	北部大区
 en-common	Sabha District	塞卜哈
 en-common	Grand Cape Mount County	大角山
@@ -1807,6 +1871,7 @@ en-common	Tartar Rayon	泰尔泰尔区
 en-common	Canton of Jura	汝拉州
 en-common	Canton de Jura	汝拉州
 en-common	Lower River Division	下河区
+en-removed	Western	西部省
 en-common	Florida Department	佛罗里达
 en-common	Manus	马努斯
 en-common	Manus Province	马努斯
@@ -1832,6 +1897,7 @@ en-common	Yukon	育空
 en-common	Toledo District	托莱多区
 en-common	Charlotte Parish	夏洛特区
 en-common	Parish of Charlotte	夏洛特区
+en-removed	Eastern	东部大区
 en-common	Eastern Division	东部大区
 en-common	Nunavut	努纳武特
 en-common	Canton of Uri	乌里州
@@ -1864,6 +1930,8 @@ en-common	Grenadines	格瑞那丁区
 en-common	Saint John	圣约翰区
 en-common	Saint Paul Parish	圣保罗区
 en-common	Parish of Saint Paul	圣保罗区
+en-removed	Príncipe	普林西比岛
+en-removed	Principe	普林西比岛
 en-common	Parish of Saint Mary	圣玛丽区
 en-common	Municipality of Ruše	鲁舍市镇
 en-common	Parish of Saint David	圣大卫区
@@ -1920,11 +1988,17 @@ en-common	West Grand Bahama	西大巴哈马岛区
 en-common	West Grand Bahama District	西大巴哈马岛区
 en-common	East Grand Bahama	东大巴哈马区
 en-common	East Grand Bahama District	东大巴哈马区
+zh-removed	新桥	Pont Neuf
 zh	良策	Ryangch'aeg-yŏk	173	n
 zh	画廊	Gemäldegalerie	235	n
+zh-removed	玉佛寺	Wat Phra Kaew
+zh-removed	新桥	Puente Nuevo
 zh	炮塔	Gun Tower	738	n
 zh	机场	Tura Airport	7741	n
+zh-removed	本州	Honshu
 zh	死海	Dead Sea	78	n
 zh	好望角	Cape of Good Hope	120	n
+zh-removed	高加索	Caucasus Mountains
 zh	珊瑚岛	Pattle Island	83	n
+zh-removed	克里	Keri
 zh	塞尔	Cère

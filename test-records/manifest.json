@@ -1223,6 +1223,36 @@
   "size": 956238,
   "updated_at": "2026-12-24T16:41:08Z"
  },
+ "lexicon-judge-d009w/lexicon-judge-blame.json": {
+  "file": "lexicon-judge-blame.json",
+  "local": true,
+  "size": 167215,
+  "updated_at": "2026-12-25T07:17:35Z"
+ },
+ "lexicon-judge-d009w/lexicon-judge-ledger.json": {
+  "file": "lexicon-judge-ledger.json",
+  "local": true,
+  "size": 662,
+  "updated_at": "2026-12-25T07:17:35Z"
+ },
+ "lexicon-judge-d009w/lexicon-judge-report.json": {
+  "file": "lexicon-judge-report.json",
+  "local": true,
+  "size": 414218,
+  "updated_at": "2026-12-25T07:17:35Z"
+ },
+ "lexicon-judge-d009w/lexicon-judge-summary.md": {
+  "file": "lexicon-judge-summary.md",
+  "local": true,
+  "size": 15360,
+  "updated_at": "2026-12-25T07:17:35Z"
+ },
+ "lexicon-judge-d009w/lexicon-judge-verdicts.jsonl": {
+  "file": "lexicon-judge-verdicts.jsonl.gz",
+  "local": true,
+  "size": 4163532,
+  "updated_at": "2026-12-25T07:17:35Z"
+ },
  "live-draft/diag-340c67d-analysis.md": {
   "file": "diag-340c67d-analysis.md",
   "local": true,

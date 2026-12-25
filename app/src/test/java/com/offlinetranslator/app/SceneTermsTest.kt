@@ -14,6 +14,8 @@ import java.io.File
  * scene_terms_expected.json 由 tests/bench/gen_scene_terms_expected.py 生成，含普通对话回归集、成人对话句（不得触发）和边界句。
  */
 class SceneTermsTest {
+    init { ZhDict.install() }
+
     private val scene by lazy { SceneTerms.parse(File("src/main/assets/lexicon/scene_terms.json").readText()) }
     private val glossary by lazy { TermGlossary.parse(File("src/main/assets/lexicon/adult_lexicon.json").readText()) }
 

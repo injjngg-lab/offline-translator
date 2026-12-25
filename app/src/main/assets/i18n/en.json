@@ -1047,5 +1047,6 @@
  "原文和译文都显示、只显示一种，或者选哪个用大字突出；面对面时大字总是各自看得懂的语言": "Show both original and translation, only one of them, or choose which one is emphasized in large text; in face-to-face mode the large text is always each person's own language",
  "说完一句才显示；上面两项“边说边出”也跟着不起作用": "Shows text only after a sentence is finished; the two \"While speaking\" options above also stop working",
  "话还没说完就先显示已经听到的原文和译文，说完再换成准确版": "Shows what has been heard so far and its translation before you finish, then replaces it with the accurate version",
- "边说边出字": "Show text while speaking"
+ "边说边出字": "Show text while speaking",
+ "这个词平时也常用，加了以后每次出现都会这样翻，可能弄错别的句子。写长一点更稳。": "This word is also common in everyday speech. Once added, it will always be translated this way and may break other sentences. A longer phrase is safer."
 }
