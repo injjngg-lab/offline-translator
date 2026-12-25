@@ -21,16 +21,20 @@ tag=vnxasr-adult-r1
 wait=230
 args={"gguf": "https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror/VoxNexus-MT-0.6B-adult-r1-Q4_0.gguf", "data": "https://raw.githubusercontent.com/injjngg-lab/offline-translator/75bd54de800c34543a205b80d8d033a83ebb0f3e/tests/kaggle/vnx_asr/adult", "epochs": 4, "lr": 5e-05, "batch_tokens": 1500, "max_hours": 3.0}
 #
-# ③ Cohere Nano 英语远讲/带噪（大号 2B 当老师，只训编码器 + L2-SP）。第一次冒烟要看：HF 模型要不要同意条款（要就请用户在
-#    Kaggle 密钥里加 HF_TOKEN）、对话模板带转写能不能出 labels、编码器参数名、sherpa v2.0.4 里有没有 Cohere 导出脚本。
+# ③ Cohere Nano 英语：以母语者远讲、嘈杂日常对话为主（用户 12-25“还是以英语母语为主”，D-014E）。大号 2B 当老师，只训编码器 + L2-SP。
+#    料：CHiME-6 训练集（母语家庭聚餐，近讲 + 真远讲）为主，AMI、People's Speech 补，亚洲口音几小时只当补充；VoxPopuli（议会、多为非母语）不用了
+#    第一次冒烟要看：HF 模型要不要同意条款（要就请用户在 Kaggle 密钥里加 HF_TOKEN）、对话模板带转写能不能出 labels、编码器参数名、
+#    sherpa v2.0.4 里有没有 Cohere 导出脚本。冒烟用小包（conv-fetch.yml mode=train-smoke 打的）
 script=tests/kaggle/ft_cohere_nano_en.py
 slug=ot-ft-nano-en
 tag=nanoen-smoke
 mode=run
 wait=60
-args={"smoke": true}
-#    正式（约 40 小时训练语音，训 3.5 小时）
+args={"smoke": true, "hours": {"ami": 0.2, "ps": 0.2, "vp": 0}, "packs": {"native": ["https://github.com/injjngg-lab/offline-translator/releases/download/kaggle-ft/en-native-v1-smoke-close.tar", "https://github.com/injjngg-lab/offline-translator/releases/download/kaggle-ft/en-native-v1-smoke-far.tar"], "accent": ["https://github.com/injjngg-lab/offline-translator/releases/download/kaggle-ft/en-accent-v1-smoke.tar"]}}
+#    正式（训 3.5 小时）
 tag=nanoen-r1
 wait=330
-args={"hours": {"ami": 15, "ps": 15, "vp": 10}, "train_minutes": 210, "lr": 3e-5, "l2sp": 1e-3, "batch": 8, "accum": 4}
-#    通过条件：hims 真人 外放/嘈杂 各降 ≥2 点、安静不升；整链路 scene_far/scene_near 降；导出 int8 后先过 cohere-arm.yml 加载
+args={"hours": {"ami": 8, "ps": 12, "vp": 0}, "packs": {"native": ["https://github.com/injjngg-lab/offline-translator/releases/download/kaggle-ft/en-native-v1-close.tar", "https://github.com/injjngg-lab/offline-translator/releases/download/kaggle-ft/en-native-v1-far.tar"], "accent": ["https://github.com/injjngg-lab/offline-translator/releases/download/kaggle-ft/en-accent-v1.tar"]}, "train_minutes": 210, "lr": 3e-5, "l2sp": 1e-3, "batch": 8, "accum": 4}
+#    通过条件（先看母语者）：hims 真人 chime6、edacc 母语口音（美/英/苏格兰/爱尔兰/南非）嘈杂各降 ≥2 点，安静一句不许变差（>0.3 点就不用）；
+#    其他口音只报数、不许明显变差（>1 点）；整链路 scene_far/scene_near 降；导出 int8 后先过 cohere-arm.yml 加载
+#    范围：Nano 只用在“吵的时候英语识别 = 更快”和韩语；默认吵时用 2B、安静用 VoxNexus，这次训不到它们

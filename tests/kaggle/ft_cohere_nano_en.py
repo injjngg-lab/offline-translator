@@ -15,9 +15,11 @@
 #   smoke        True：每个数据集只读 0.2 小时、训 40 步，验证整条流程（装包、老师标注、训练、保存、导出）
 #   hours        {"ami": 15, "ps": 15, "vp": 10}：训练语音（只用训练集；测试集的噪声库整库排除，见 noise_exclude.txt）
 #   lr / l2sp / batch / accum / train_minutes / max_teacher_wer
-#   accent_pack  亚洲口音语料包（tests/kaggle/accent_en/build.py 打的 tar，里面 manifest.jsonl + wav）的下载地址；D-014E，12-25
-#     这些句子有人工文字，2B 自己也常听错，所以不按 max_teacher_wer 丢，标签用“人工的词 + 2B 的大小写和标点”（fuse）；
-#     差超过 accent_max_wer 的丢（文字没对上）。按说话人留出 240 句单独当“口音”一栏验证，挑模型时一起看
+#   packs  {"native": [下载地址…], "accent": [下载地址…]}：conv-fetch.yml mode=train-build 打的句子包（D-014E，12-25）
+#     native = CHiME-6 训练集：美国母语者家庭聚餐，每句有随身麦（close，老师听它）和远处麦（far，真远讲真噪声）。用户 12-25
+#       “还是以英语母语为主” → 它是主料，留出整两场（dev_sessions）当“母语近/母语远”两栏验证：母语近讲变差 >0.3 就不要这一轮
+#     accent = 亚洲口音约 4 小时，只当少量补充，只报数，不参与挑模型
+#     人工文字可靠的句子（native 和 accent 里 exact=true）标签用“人工的词 + 2B 的大小写和标点”（fuse），和 2B 差超过 pack_max_wer 的丢
 #   student / teacher  HF 模型名（默认 CohereLabs/cohere-transcribe-2.0-nano / CohereLabs/cohere-transcribe-2.0）
 import glob
 import json
@@ -138,16 +140,27 @@ else:
     with ThreadPoolExecutor(len(SRCS)) as ex:
         for rows in ex.map(take_safe, SRCS):
             data += rows
-ACC = []
-if A.get("accent_pack") and not LOCAL:
-    sh(f"cd {TMP} && curl -fsSL --retry 5 -o accent.tar '{A['accent_pack']}' && mkdir -p accent && tar xf accent.tar -C accent && rm accent.tar")
-    for l_ in open(TMP / "accent/manifest.jsonl", encoding="utf-8"):
-        d_ = json.loads(l_)
-        ACC.append(dict(path=str(TMP / "accent" / d_["wav"]), dur=d_["dur"], ref=d_["text"], src=d_["src"], spk=d_["spk"], human=True))
-    if SMOKE:
-        ACC = random.sample(ACC, min(400, len(ACC)))
-    log(f"口音语料：{len(ACC)} 句 {sum(r['dur'] for r in ACC) / 3600:.1f} 小时")
-    data += ACC
+PACK = []
+DEV_SES = set(A.get("dev_sessions", ["S24", "S12"]))
+if not LOCAL:
+    for kind, urls in A.get("packs", {}).items():
+        d0 = TMP / kind
+        d0.mkdir(exist_ok=True)
+        for u in urls:
+            sh(f"cd {TMP} && curl -fsSL --retry 5 -o p.tar '{u}' && tar xf p.tar -C {kind} && rm p.tar")
+        rows = [json.loads(l_) for l_ in open(d0 / "manifest.jsonl", encoding="utf-8")]
+        rows = [x for x in rows if x.get("ov", 0) <= 0.3]   # 别人抢话多的，随身麦里也是两个人的声音
+        if SMOKE:
+            rows = random.sample(rows, min(400, len(rows)))
+        PACK += [dict(path=str(d0 / x["wav"]), far=str(d0 / x["far"]) if x.get("far") and (d0 / x["far"]).exists() else None,
+                      dur=x["dur"], ref=x["text"], src=x["src"], spk=x["spk"], ses=x.get("ses"), kind=kind, exact=x.get("exact", True)) for x in rows]
+        log(f"{kind}：{len(rows)} 句 {sum(x['dur'] for x in rows) / 3600:.1f} 小时")
+    if SMOKE and PACK and not any(x["ses"] in DEV_SES for x in PACK):   # 冒烟包只有一场：拿它的一位说话人当验证
+        s0 = next((x["spk"] for x in PACK if x["kind"] == "native"), None)
+        for x in PACK:
+            if x["spk"] == s0:
+                x["ses"] = sorted(DEV_SES)[0]
+    data += PACK
 if len(data) < 40:
     sys.exit("训练语音太少，停")
 random.shuffle(data)
@@ -225,8 +238,8 @@ kept = []
 for r, h in zip(data, labels):
     r["label"] = h
     r["twer"] = wer(r["ref"], h)
-    if r.get("human"):
-        if h and r["twer"] <= float(A.get("accent_max_wer", 0.7)):
+    if r.get("kind") and r["exact"]:
+        if h and r["twer"] <= float(A.get("pack_max_wer", 0.4)):
             r["label"] = fuse(r["ref"], h)
             kept.append(r)
     elif h and r["twer"] <= MAX_TW:
@@ -234,18 +247,22 @@ for r, h in zip(data, labels):
 log(f"老师标注：{len(data)} 句，和参考差 ≤{MAX_TW:.0%} 留下 {len(kept)}；例：", [(r["ref"][:50], r["label"][:50]) for r in data[:3]])
 del teacher
 torch.cuda.empty_cache()
-ACC = [r for r in kept if r.get("human")]
-for sr_ in sorted({r["src"] for r in ACC}):
-    v = [r for r in ACC if r["src"] == sr_]
-    log(f"口音 {sr_}：留下 {len(v)} 句 {sum(r['dur'] for r in v) / 3600:.1f} 小时，老师平均差 {sum(r['twer'] for r in v) / len(v):.1%}；例：",
-        [(r["ref"][:60], r["label"][:60]) for r in v[:2]])
+PACK = [r for r in kept if r.get("kind")]
+for sr_ in sorted({r["src"] for r in PACK}):
+    v = [r for r in PACK if r["src"] == sr_]
+    log(f"{sr_}：留下 {len(v)} 句 {sum(r['dur'] for r in v) / 3600:.1f} 小时（有真远讲 {sum(bool(r['far']) for r in v)} 句），老师平均差 "
+        f"{sum(r['twer'] for r in v) / len(v):.1%}；例：", [(r["ref"][:60], r["label"][:60]) for r in v[:2]])
+nat_dev = [r for r in PACK if r["kind"] == "native" and r["ses"] in DEV_SES and r["far"]]
+nat_dev = random.sample(nat_dev, min(240, len(nat_dev)))
+ACC = [r for r in PACK if r["kind"] == "accent"]
 acc_dev, spk_dev = [], set()
 for s_ in random.sample(sorted({r["spk"] for r in ACC}), len({r["spk"] for r in ACC})):   # 按说话人留出，验证的人不在训练里
-    if len(acc_dev) >= min(240, len(ACC) // 5):
+    if len(acc_dev) >= min(160, len(ACC) // 5):
         break
     spk_dev.add(s_)
     acc_dev += random.sample(v := [r for r in ACC if r["spk"] == s_], min(12, len(v)))
-data = [r for r in kept if not r.get("human")]
+PACK = [r for r in PACK if r["ses"] not in DEV_SES and not (r["kind"] == "accent" and r["spk"] in spk_dev)]
+data = [r for r in kept if not r.get("kind")]
 NDEV = min(240, len(data) // 5)
 if len(data) - NDEV < BATCH:
     sys.exit("老师标注后剩的句子太少，停（看上面老师识别和参考差在哪）")
@@ -350,13 +367,14 @@ def augment(x):
 
 
 # 验证集：从训练语音里留 240 句（同源不同句），各做一份干净、一份吵/远讲（固定种子，前后可比）
-devset, data = data[:NDEV], data[NDEV:] + [r for r in ACC if r["spk"] not in spk_dev]
+devset, data = data[:NDEV], data[NDEV:] + PACK
 random.shuffle(data)
 rs = random.getstate()
 random.seed(7)
 dev_clean = [(wav(r["path"]), r["label"]) for r in devset]
 dev_noisy = [(augment(wav(r["path"]))[0], r["label"]) for r in devset]
-dev_acc = [(wav(r["path"]), r["label"]) for r in acc_dev]
+dev_more = {"母语近": [(wav(r["path"]), r["label"]) for r in nat_dev], "母语远": [(wav(r["far"]), r["label"]) for r in nat_dev],
+            "亚洲口音": [(wav(r["path"]), r["label"]) for r in acc_dev]}
 random.setstate(rs)
 
 # ---------------------------------------------------------------- 4. 学生（Nano）：只训编码器 + L2-SP
@@ -374,7 +392,7 @@ if not params:
 def dev_wer(tag):
     model.eval()
     rep = {}
-    for nm, rows in (("干净", dev_clean), ("吵/远", dev_noisy)) + ((("口音", dev_acc),) if dev_acc else ()):
+    for nm, rows in [("干净", dev_clean), ("吵/远", dev_noisy)] + [(k, v) for k, v in dev_more.items() if v]:
         hy = transcribe(model, proc, [x for x, _ in rows])
         e = sum(wer(t, h) * len(words(t)) for (_, t), h in zip(rows, hy))
         rep[nm] = round(100 * e / max(1, sum(len(words(t)) for _, t in rows)), 2)
@@ -398,7 +416,7 @@ def prompts_for(texts):
 
 
 def score(rep):
-    return rep["吵/远"] + rep.get("口音", 0.0)   # 挑模型：吵/远和口音一起看（都是每 100 词错几个）
+    return rep["吵/远"] + rep.get("母语远", 0.0)   # 挑模型：加噪的和母语者真远讲一起看；亚洲口音只报不挑
 
 
 report = {"args": A, "rows": len(data), "base": dev_wer("训练前")}
@@ -418,7 +436,10 @@ while step < steps_total and time.time() < deadline:
         i += BATCH
         auds = []
         for r in batch:
-            y, tag = augment(wav(r["path"]))
+            if r.get("far") and random.random() < 0.5:   # 真远讲原样用，只随机音量
+                y, tag = wav(r["far"]) * random.uniform(0.2, 1.0), "real_far"
+            else:
+                y, tag = augment(wav(r["path"]))
             auds.append(y)
             tags[tag] = tags.get(tag, 0) + 1
         x = proc(audio=auds, text=prompts_for([r["label"] for r in batch]), output_labels=True, return_tensors="pt", sampling_rate=SR)
@@ -446,7 +467,7 @@ while step < steps_total and time.time() < deadline:
     if step % eval_every == 0 or step == steps_total:
         rep = dev_wer(f"第 {step} 步")
         report.setdefault("evals", []).append([step, rep])
-        ok_clean = rep["干净"] <= report["base"]["干净"] + 0.3
+        ok_clean = all(rep[k] <= report["base"][k] + 0.3 for k in ("干净", "母语近") if k in rep)
         if ok_clean and score(rep) < score(best[1]):
             best = ({n: p.detach().to("cpu", copy=True) for n, p in model.named_parameters() if p.requires_grad}, rep, step)
             log("目前最好", step, rep)
@@ -457,7 +478,7 @@ if best[0] is None and SMOKE:   # 冒烟步数少、多半没变好：照样存�
     best = ({n: p.detach().to("cpu", copy=True) for n, p in model.named_parameters() if p.requires_grad}, best[1], step)
     log("冒烟：没变好也存，只为验证保存和导出")
 if best[0] is None:
-    log("没有一轮在“干净不退步”的前提下让吵/远（和口音）变好 → 不出新模型")
+    log("没有一轮在“干净不退步”的前提下让吵/远、母语远讲变好 → 不出新模型")
 else:
     with torch.no_grad():
         for n, p in model.named_parameters():
