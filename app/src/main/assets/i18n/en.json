@@ -1068,14 +1068,5 @@
  "复制、重播、全屏显示、改原文": "Copy, replay, full screen, edit original",
  "人名、省略的主语和语气更连贯，每句多花约零点几秒": "Names, omitted subjects, and tone stay more consistent; adds a fraction of a second per sentence",
  "用更准的识别模型，每句结合前面的对话翻译，慢一些": "Uses a more accurate speech model and translates each line with the conversation before it. Slower.",
- "复制、重播、全屏显示、改原文、改说话人": "Copy, replay, full screen, edit source, change speaker",
- "边说边出：译文什么时候上屏": "Live mode: when translations appear",
- "尽快": "As soon as possible",
- "只出准确版": "Final version only",
- "稍晚，更稳": "A bit later, steadier",
- "再晚一点，最稳": "Later, steadiest",
- "译文翻好就显示，出得最早，换成准确版时可能会改一次": "Shown as soon as it's translated; earliest, but may change once when the final version arrives",
- "说话时只出原文，译文等这段话准确版出来才显示，不跳但最慢": "Only the original shows while speaking; the translation appears with the final version. No changes, but slowest",
- "译文晚约 1 秒显示，换成准确版时改动更少": "Translation shows about 1 s later, with fewer changes when the final version arrives",
- "译文晚约 2 秒显示，改动最少": "Translation shows about 2 s later, with the fewest changes"
+ "复制、重播、全屏显示、改原文、改说话人": "Copy, replay, full screen, edit source, change speaker"
 }

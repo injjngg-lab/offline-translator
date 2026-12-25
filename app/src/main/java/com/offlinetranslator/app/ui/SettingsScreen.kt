@@ -166,8 +166,6 @@ fun SettingsScreen(
     var preferFastMt by remember { mutableStateOf(s.preferFastMt) }
     var showTiming by remember { mutableStateOf(s.showTiming) }
     var showDraftGray by remember { mutableStateOf(s.showDraftGray) }
-    var draftTrHold by remember { mutableStateOf(s.draftTrHoldMs) }
-    var draftTrHoldMenu by remember { mutableStateOf(false) }
     var showDraftLiveSource by remember { mutableStateOf(s.showDraftLiveSource) }
     var bubbleView by remember { mutableStateOf(s.bubbleView) }
     var bubbleMenu by remember { mutableStateOf(false) }
@@ -251,7 +249,6 @@ fun SettingsScreen(
         w.put(preferFastMt, s.preferFastMt) { s.preferFastMt = it }
         w.put(showTiming, s.showTiming) { s.showTiming = it }
         w.put(showDraftGray, s.showDraftGray) { s.showDraftGray = it }
-        w.put(draftTrHold, s.draftTrHoldMs) { s.draftTrHoldMs = it }
         w.put(showDraftLiveSource, s.showDraftLiveSource) { s.showDraftLiveSource = it }
         w.put(bubbleView, s.bubbleView) { s.bubbleView = it }
         bubbleViewState.intValue = bubbleView
@@ -530,15 +527,6 @@ fun SettingsScreen(
                                 checked = showDraftGray,
                                 onCheckedChange = { showDraftGray = it },
                             )
-                            RowDivider()
-                            SettingRow(
-                                title = tr("边说边出：译文什么时候上屏"),
-                                subtitle = draftTrHoldSubtitle(draftTrHold),
-                                icon = Icons.Outlined.Speed,
-                                onClick = { draftTrHoldMenu = true },
-                            ) {
-                                Text(draftTrHoldLabel(draftTrHold), color = AppColors.Primary, fontSize = AppType.body)
-                            }
                             RowDivider()
                             SwitchRow(
                                 title = tr("边说边出字"),
@@ -1308,53 +1296,7 @@ fun SettingsScreen(
         )
     }
 
-    if (draftTrHoldMenu) {
-        AlertDialog(
-            onDismissRequest = { draftTrHoldMenu = false },
-            containerColor = AppColors.Surface,
-            titleContentColor = AppColors.Text,
-            textContentColor = AppColors.Text,
-            title = { Text(tr("边说边出：译文什么时候上屏")) },
-            text = {
-                Column {
-                    DRAFT_TR_HOLDS.forEach { v ->
-                        val sel = v == draftTrHold
-                        Row(
-                            Modifier.fillMaxWidth().clickable { draftTrHold = v; draftTrHoldMenu = false }
-                                .heightIn(min = 56.dp).padding(horizontal = 8.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(draftTrHoldLabel(v), color = if (sel) AppColors.Primary else AppColors.Text)
-                                Text(draftTrHoldSubtitle(v), fontSize = AppType.caption, color = AppColors.TextDim)
-                            }
-                            if (sel) Icon(Icons.Outlined.Check, tr("已选择"), tint = AppColors.Primary)
-                        }
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { draftTrHoldMenu = false }) { Text(tr("关闭")) } },
-        )
-    }
-
     if (showLicenses) LicensesDialog { showLicenses = false }
-}
-
-/** 译文晚多少毫秒上屏的几档（Settings.draftTrHoldMs）；-1 = 只出准确版 */
-private val DRAFT_TR_HOLDS = listOf(0, 1000, 2000, -1)
-
-private fun draftTrHoldLabel(v: Int) = when {
-    v == 0 -> tr("尽快")
-    v < 0 -> tr("只出准确版")
-    v <= 1000 -> tr("稍晚，更稳")
-    else -> tr("再晚一点，最稳")
-}
-
-private fun draftTrHoldSubtitle(v: Int) = when {
-    v == 0 -> tr("译文翻好就显示，出得最早，换成准确版时可能会改一次")
-    v < 0 -> tr("说话时只出原文，译文等这段话准确版出来才显示，不跳但最慢")
-    v <= 1000 -> tr("译文晚约 1 秒显示，换成准确版时改动更少")
-    else -> tr("译文晚约 2 秒显示，改动最少")
 }
 
 private fun bubbleViewLabel(v: Int) = when (v) {

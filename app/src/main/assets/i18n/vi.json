@@ -1068,14 +1068,5 @@
  "复制、重播、全屏显示、改原文": "Sao chép, phát lại, toàn màn hình, sửa bản gốc",
  "人名、省略的主语和语气更连贯，每句多花约零点几秒": "Tên người, chủ ngữ bị lược và ngữ khí mạch lạc hơn, mỗi câu tốn thêm vài phần mười giây",
  "用更准的识别模型，每句结合前面的对话翻译，慢一些": "Dùng mô hình nhận dạng chính xác hơn, dịch mỗi câu có xét các câu trước. Chậm hơn.",
- "复制、重播、全屏显示、改原文、改说话人": "Sao chép, phát lại, toàn màn hình, sửa câu gốc, đổi người nói",
- "边说边出：译文什么时候上屏": "Hiện dần: khi nào hiện bản dịch",
- "尽快": "Sớm nhất",
- "只出准确版": "Chỉ bản chính xác",
- "稍晚，更稳": "Chậm hơn chút, ổn định hơn",
- "再晚一点，最稳": "Chậm hơn nữa, ổn định nhất",
- "译文翻好就显示，出得最早，换成准确版时可能会改一次": "Dịch xong là hiện, sớm nhất, nhưng có thể đổi một lần khi có bản chính xác",
- "说话时只出原文，译文等这段话准确版出来才显示，不跳但最慢": "Khi nói chỉ hiện nguyên văn, bản dịch hiện khi có bản chính xác; không nhảy nhưng chậm nhất",
- "译文晚约 1 秒显示，换成准确版时改动更少": "Bản dịch hiện chậm khoảng 1 giây, ít thay đổi hơn khi có bản chính xác",
- "译文晚约 2 秒显示，改动最少": "Bản dịch hiện chậm khoảng 2 giây, ít thay đổi nhất"
+ "复制、重播、全屏显示、改原文、改说话人": "Sao chép, phát lại, toàn màn hình, sửa câu gốc, đổi người nói"
 }
