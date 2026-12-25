@@ -7,12 +7,15 @@ on:
     branches: [ claude/project-thread-t4vosp, claude/project-thread-cqnfm0 ]
     paths: [ '.github/workflows/conv-fetch.yml', 'tests/speech_e2e/run-conv.txt' ]
   workflow_dispatch:
+    inputs:
+      mode: { description: '空 = 取口语录音；accent-probe = 看亚洲口音英语训练语料；accent-build = 备训练料', default: '' }
 permissions: { contents: write }
 env:
   GH_TOKEN: ${{ github.token }}
   REL: speech-e2e
 jobs:
   fetch:
+    if: ${{ !inputs.mode }}
     runs-on: ubuntu-latest
     timeout-minutes: 240
     strategy:
@@ -37,3 +40,17 @@ jobs:
           cp conv/$L/stats.json conv-stats-$L.json
           for i in 1 2 3 4 5; do gh release upload $REL conv-$L.tar.gz conv-stats-$L.json -R ${{ github.repository }} --clobber && break; sleep $((i * 20)); done
           python3 -c "import json;s=json.load(open('conv-stats-$L.json'));print(json.dumps({k:(v['n'],v['minutes'],v['speakers']) for k,v in s['corpora'].items()},ensure_ascii=False),s['errors'])" | tee -a "$GITHUB_STEP_SUMMARY"
+  # D-014E（12-25 英语线）：给 Nano 微调找/备亚洲口音英语真人录音，只手动触发
+  accent-probe:
+    if: ${{ inputs.mode == 'accent-probe' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q pyarrow numpy soundfile huggingface_hub
+      - run: timeout 45m python3 tests/kaggle/accent_en/probe.py accent-probe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: accent-probe, path: accent-probe, retention-days: 30 }
