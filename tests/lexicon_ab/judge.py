@@ -26,7 +26,8 @@ LANG = {"zh": "Chinese", "en": "English", "ja": "Japanese", "ko": "Korean", "th"
 PRICE = {"claude-sonnet-5-6": (1.0, 5.0), "claude-opus-5-6": (2.0, 10.0), "claude-opus-5-5": (2.0, 10.0), "claude-haiku-5-5": (0.05, 0.25)}
 JUDGES = [("A", "claude-sonnet-5-6"), ("B", "claude-opus-5-6")]
 ARBITER = "claude-opus-5-6"
-OUT_EST = 400   # 每次评审估计输出词元（含思考），用于事前估价
+OUT_EST = 400
+REUSE = {}   # 判官 -> 上次已跑完的批次编号（--reuse A=msgbatch_…）   # 每次评审估计输出词元（含思考），用于事前估价
 
 SYS = {
     "A": (
@@ -111,11 +112,14 @@ def batch(client, rows, model, who, sys_txt, ledger, budget):
     from anthropic.types.messages.batch_create_params import Request
     if not rows:
         return {}
-    est = est_cost(rows, model, sys_txt)
+    old = REUSE.get(who)
+    est = 0.0 if old else est_cost(rows, model, sys_txt)
     spent = sum(e["usd"] for e in ledger)
     print(f"[{who}] {model} {len(rows)} 句，估计 ${est:.2f}，已花 ${spent:.2f}，上限 ${budget:.2f}", flush=True)
     if spent + est > budget:
         sys.exit(f"[{who}] 估计会超过上限，不提交")
+    if old:   # 上次已经跑完的批次直接取结果，不重复花钱（结果保留 29 天）
+        return collect(client, old, model, who, len(rows), est, ledger, reused=True)
     reqs = [Request(custom_id=f"{who}-{r['k']}", params=MessageCreateParamsNonStreaming(
         model=model, max_tokens=4000,
         system=[{"type": "text", "text": sys_txt, "cache_control": {"type": "ephemeral"}}],
@@ -123,10 +127,14 @@ def batch(client, rows, model, who, sys_txt, ledger, budget):
         messages=[{"role": "user", "content": user_msg(r, swapped(r, who))}])) for r in rows]
     b = client.messages.batches.create(requests=reqs)
     print(f"[{who}] 批次 {b.id}", flush=True)
-    while client.messages.batches.retrieve(b.id).processing_status != "ended":
+    return collect(client, b.id, model, who, len(rows), est, ledger)
+
+
+def collect(client, bid, model, who, n, est, ledger, reused=False):
+    while client.messages.batches.retrieve(bid).processing_status != "ended":
         time.sleep(60)
     got, use = {}, collections.Counter()
-    for res in client.messages.batches.results(b.id):
+    for res in client.messages.batches.results(bid):
         if res.result.type != "succeeded":
             continue
         m = res.result.message
@@ -141,10 +149,10 @@ def batch(client, rows, model, who, sys_txt, ledger, budget):
         except ValueError:
             pass
     pin, pout = PRICE[model]
-    usd = (use["in"] * pin + use["out"] * pout) / 1e6
-    ledger.append({"who": who, "model": model, "batch": b.id, "n": len(rows), "ok": len(got), "est_usd": round(est, 3), "usd": round(usd, 3),
-                   "in_tok": int(use["in"]), "out_tok": int(use["out"])})
-    print(f"[{who}] 完成 {len(got)}/{len(rows)}，实花 ${usd:.2f}", flush=True)
+    usd = 0.0 if reused else (use["in"] * pin + use["out"] * pout) / 1e6   # 复用的批次上次已记过账
+    ledger.append({"who": who, "model": model, "batch": bid, "n": n, "ok": len(got), "est_usd": round(est, 3), "usd": round(usd, 3),
+                   "in_tok": int(use["in"]), "out_tok": int(use["out"]), "reused": reused})
+    print(f"[{who}] 完成 {len(got)}/{n}，{'复用上次结果' if reused else f'实花 ${usd:.2f}'}", flush=True)
     return got
 
 
@@ -173,6 +181,10 @@ def run_(argv):
     items, outd = argv[0], Path(argv[1])
     budget = float(argv[argv.index("--budget") + 1]) if "--budget" in argv else 30.0
     limit = int(argv[argv.index("--limit") + 1]) if "--limit" in argv else 10 ** 9
+    for i, x in enumerate(argv):
+        if x == "--reuse":
+            w, bid = argv[i + 1].split("=", 1)
+            REUSE[w] = bid
     outd.mkdir(parents=True, exist_ok=True)
     rows = [json.loads(x) for x in open(items, encoding="utf-8")][:limit]
     import os

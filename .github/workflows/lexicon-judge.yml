@@ -33,7 +33,8 @@ jobs:
         run: |
           L=$(sed -n 's/^limit=//p' tests/lexicon_ab/judge.txt); B=$(sed -n 's/^budget=//p' tests/lexicon_ab/judge.txt)
           python3 tests/lexicon_ab/judge.py pick items.jsonl ab/*.jsonl
-          python3 tests/lexicon_ab/judge.py run items.jsonl judge-out --limit ${L:-1000000000} --budget ${B:-20}
+          R=$(sed -n "s/^reuse=//p" tests/lexicon_ab/judge.txt)
+          python3 tests/lexicon_ab/judge.py run items.jsonl judge-out --limit ${L:-1000000000} --budget ${B:-20} ${R:+--reuse $R}
           cat judge-out/ledger.json
       - uses: actions/upload-artifact@v4
         if: always()
