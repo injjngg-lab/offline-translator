@@ -1,4 +1,4 @@
-name: 取越南语补标点小模型（只留测试用文件）
+name: 译文地道线：取越南语补标点小模型、老挝合同重翻
 # D-004N：越南语识别结果没标点，整句意思对的比例掉约 20 点。CunCAPU（约 6 MB，权重 CC-BY-SA-4.0、代码 Apache-2.0）
 # 是现成的补标点+大小写小模型。云端取下模型和说明，存成构建产物，拿回去量翻译能拉回多少。
 # 推送 tests/punct/fetch-vi.txt 触发。
@@ -28,3 +28,18 @@ jobs:
           rm -rf out/.cache; du -sh out; find out -type f | head -60
       - uses: actions/upload-artifact@v4
         with: { name: cuncapu, path: out/, retention-days: 14 }
+  lao:
+    # 以前拍照合同只用混元 1.8B 测过；App 里老挝语走 MiLMMT，要按 App 的模型重翻再判
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: 编译（与 App 相同的推理代码）
+        run: |
+          ABIS="" ./scripts/fetch-deps.sh
+          cmake -S tests/host -B build-host -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build build-host -j$(nproc) --target mt_cli > /dev/null
+      - run: curl -fsSL --retry 5 -o model.gguf https://huggingface.co/mradermacher/MiLMMT-46-4B-v1.0-GGUF/resolve/main/MiLMMT-46-4B-v1.0.Q4_K_M.gguf
+      - run: python3 tests/natural/lao_contract.py build-host/mt_cli model.gguf lao-contract.json
+      - uses: actions/upload-artifact@v4
+        with: { name: lao-contract, path: lao-contract.json, retention-days: 14 }
