@@ -49,11 +49,12 @@ for i in range(60):
     x = (0.1 * rng.standard_normal(int(16000 * rng.uniform(1.5, 4)))).astype(np.float32)
     f = D / "wav" / f"{i}.wav"
     sf.write(f, x, 16000)
-    rows.append(dict(path=str(f), dur=len(x) / 16000, ref="Hello there, how are you?", src="syn"))
+    rows.append(dict(path=str(f), dur=len(x) / 16000, ref="Hello there, how are you?", src="syn",
+                     **(dict(human=True, spk=f"s{i % 6}") if i % 3 == 0 else {})))   # 三分之一当口音语料，走“人工文字 + 按说话人留验证”那条路
 (D / "data.json").write_text(json.dumps(rows))
 os.environ.update(FT_LOCAL="1", FT_WORK=str(D / "work"), FT_TMP=str(D / "tmp"))
 # 随机小模型的老师识别是乱码：max_teacher_wer 放到极大，只走流程
 args = dict(smoke=True, steps=4, batch=4, accum=2, student=str(D / "model"), teacher=str(D / "model"), local_data=str(D / "data.json"),
-            max_teacher_wer=1e9, **json.loads(os.environ.get("DRY_ARGS", "{}")))
+            max_teacher_wer=1e9, accent_max_wer=1e9, **json.loads(os.environ.get("DRY_ARGS", "{}")))
 src = (HERE / "ft_cohere_nano_en.py").read_text(encoding="utf-8")
 exec(compile(src, "ft_cohere_nano_en.py", "exec"), {"FT_ARGS": args, "__name__": "__main__"})

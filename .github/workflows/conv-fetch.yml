@@ -8,7 +8,7 @@ on:
     paths: [ '.github/workflows/conv-fetch.yml', 'tests/speech_e2e/run-conv.txt' ]
   workflow_dispatch:
     inputs:
-      mode: { description: '空 = 取口语录音；accent-probe = 看亚洲口音英语训练语料；accent-build = 备训练料', default: '' }
+      mode: { description: '空 = 取口语录音；accent-probe = 看亚洲口音英语训练语料；train-build = 备英语训练料（母语远讲 + 少量亚洲口音）；train-smoke = 同上只做一小点', default: '' }
 permissions: { contents: write }
 env:
   GH_TOKEN: ${{ github.token }}
@@ -54,3 +54,30 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: accent-probe, path: accent-probe, retention-days: 30 }
+  train-build:
+    if: ${{ startsWith(inputs.mode, 'train-') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: { pack: [ native, accent ] }
+    env:
+      SMOKE: ${{ inputs.mode == 'train-smoke' && '1' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q pyarrow numpy scipy soundfile huggingface_hub
+      - name: 切句子
+        run: |
+          if [ ${{ matrix.pack }} = native ]; then python3 tests/kaggle/native_en/build_chime6.py pack ${SMOKE:+1}
+          else python3 tests/kaggle/accent_en/build.py pack ${SMOKE:+0.05}; fi
+          cat pack/stats.json; du -sh pack; wc -l pack/manifest.jsonl
+      - name: 打包上传到 release kaggle-ft
+        run: |
+          N=en-${{ matrix.pack }}-v1${SMOKE:+-smoke}
+          cp pack/manifest.jsonl $N-manifest.jsonl; cp tests/kaggle/native_en/SOURCES.txt pack/
+          if [ ${{ matrix.pack }} = native ]; then tar cf $N-close.tar -C pack manifest.jsonl SOURCES.txt close; tar cf $N-far.tar -C pack far
+          else tar cf $N.tar -C pack manifest.jsonl SOURCES.txt wav; fi
+          ls -lh $N*
+          for i in 1 2 3; do gh release upload kaggle-ft $N*.tar $N-manifest.jsonl -R ${{ github.repository }} --clobber && break; sleep 20; done
