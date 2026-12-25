@@ -16,7 +16,7 @@ t0=$(date +%s)
 REL=https://github.com/injjngg-lab/offline-translator/releases/download/model-mirror
 CO=$(kv comet); PY2=python3
 if [ "$CO" = 1 ]; then   # 打分工具提前装好（单独环境），快测要用
-  python3 -m venv ~/score && ~/score/bin/pip -q install numpy "setuptools<70" unbabel-comet --extra-index-url https://download.pytorch.org/whl/cpu >/dev/null
+  python3 -m venv ~/score && ~/score/bin/pip -q install "numpy<2" "setuptools<70" "unbabel-comet>=2.2" --extra-index-url https://download.pytorch.org/whl/cpu >/dev/null
   PY2=~/score/bin/python3; $PY2 -c 'from comet import download_model; download_model("Unbabel/wmt22-comet-da")' >/dev/null 2>&1
 fi
 W=$PWD
