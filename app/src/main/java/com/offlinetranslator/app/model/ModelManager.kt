@@ -33,6 +33,10 @@ class ModelManager(private val context: Context, private val settings: Settings)
 
     val root: File = File(context.getExternalFilesDir(null) ?: context.filesDir, "models").apply { mkdirs() }
 
+    /** App 版本（带提交号） */
+    val appVersion: String =
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
+
     private val http = OkHttpClient.Builder()
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
@@ -116,10 +120,12 @@ class ModelManager(private val context: Context, private val settings: Settings)
      * 下载并安装一个模型包。progress 参数为 0..1。
      * 网络出错会自动重试（断点续传，主地址失败时轮换到镜像），没网时等网络恢复再继续；
      * onStatus 报告“网络中断，5 秒后重试”之类的状态（null 表示正常下载中）。
+     * allowMetered 返回 false = 这是没经用户点的自动补下，不许用移动数据：断了 Wi‑Fi 就停（抛 [MeteredNetworkException]）。
      */
     suspend fun install(
         pack: ModelPack,
         onStatus: (String?) -> Unit = {},
+        allowMetered: () -> Boolean = { true },
         progress: (Float) -> Unit,
     ) = withContext(Dispatchers.IO) {
         val dir = dirOf(pack).apply { mkdirs() }
@@ -128,10 +134,16 @@ class ModelManager(private val context: Context, private val settings: Settings)
             val part = File(dir, f.fileName + ".part")
             val done = File(dir, f.fileName + ".got")
             if (!done.exists()) {
-                downloadWithRetry(candidateUrls(f.url), part, onStatus) { p -> progress((index + p) / pack.files.size) }
+                downloadWithRetry(candidateUrls(f.url), part, onStatus, allowMetered) { p -> progress((index + p) / pack.files.size) }
                 if (f.archive) {
                     onStatus(tr("正在解压…"))
-                    extractTarBz2(part, dir)
+                    try {
+                        extractTarBz2(part, dir)
+                    } catch (e: Exception) {
+                        if (!DownloadErrors.badArchive(e)) throw e
+                        part.delete(); File(part.path + ".len").delete()
+                        throw IOException(tr("下载的模型文件损坏，请重新下载"), e)
+                    }
                     part.delete()
                 } else {
                     val target = File(dir, f.fileName)
@@ -163,6 +175,7 @@ class ModelManager(private val context: Context, private val settings: Settings)
         urls: List<String>,
         part: File,
         onStatus: (String?) -> Unit,
+        allowMetered: () -> Boolean = { true },
         progress: (Float) -> Unit,
     ) {
         var failures = 0
@@ -175,6 +188,8 @@ class ModelManager(private val context: Context, private val settings: Settings)
                 while (!DownloadErrors.networkAvailable(context)) { coroutineContext.ensureActive(); delay(2000) }
                 onStatus(null)
             }
+            // 每次（重）连前都看一眼：Wi‑Fi 断了系统会切到移动数据，自动补下的几百 MB 不能接着走流量
+            if (!allowMetered() && DownloadErrors.isMetered(context)) throw MeteredNetworkException()
             val before = if (part.exists()) part.length() else 0L
             try {
                 download(urls[urlIndex], part, progress)

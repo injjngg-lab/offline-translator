@@ -17,6 +17,18 @@
   adult  给“成人口语微调版”做容错：tests/kaggle/vnx 全部语料 + 三种带错原文。
 其他方向（vi-zh、zh-th）原样保留做回放，防遗忘。验证集同样做带错版（cat 以 asr- 开头），训练脚本单列“识别错”一栏。
 
+12-25 用户“翻译要地道，自然，流畅，符合语境。每个词都只是生硬对应并不是准确”：抽查发现英↔中 5000 句字幕回放很多漏译、错译，
+  1.8B 老师翻的亲密台词大量直译（stroke me→中风了）。这两类整批不用，换成 tests/kaggle/vnx/natural.jsonl（逐句重写的口语译文 + 俗语客套话，
+  中英两个方向都用）。越→中、中→泰的字幕译文同样不用，只留原文、译文写空、cat=self：训练脚本开头用起点模型自己翻一遍当标签（只保住原样，不教坏）。
+
+12-25 D-018E：App 快速档翻短句会带上前两句（D-002N）：前两句原文和本句用 ◆ 连成一段，前两句译文直接当译文开头。base 版加：
+  - cat=ctx：tests/kaggle/vnx/context_dialogues.txt 新写的英中日韩对话，带前两句，译文只算本句；留 5 段做验证（cat=ctx-val）。
+  - xctx=true：从已有句子里抽一部分，训练脚本随机配两句不相干的前文，译文不变（现在前文不相干时会被带偏约 6 点）。
+  - 原版小模型在 App 里管 12 个方向，微调只喂英/越/泰会把别的方向练坏：中→泰/越/日/韩/阿各抽一批写空译文 cat=self，
+    bt=true 的再由训练脚本反过来当“外语→中文”的料（中文一侧是人写的自然话）。
+  - bare=…：越→中一半原文去标点、全小写，译文照样带标点（训练脚本填好标签后再改原文）；验证集另配一份（cat=bare-val）。
+  重做语料前要把 PR 173 的 tests/natural/context_cases.jsonl 放在原位，考题才会被排除（合并后自然就在）。
+
 用法：python3 tests/kaggle/vnx_asr/make_data.py <detail-mt.jsonl> [--variant base|adult|both]
 输出：tests/kaggle/vnx_asr/<variant>/{train,val}.jsonl.gz
 """
@@ -43,6 +55,47 @@ MAX_REAL_WER = 0.4       # 错得太多的识别结果（Grab my hips and pull m
 REAL_VAL_PCT = 12        # 真识别结果按原文哈希留 12% 做验证（这些句子的干净版也一起移出训练集，防止背答案）
 
 
+SELF_N = 600             # 中→外 每个方向多少句只保原样（其中一半反过来当外→中的料）
+SELF_VI_ZH = 600
+VI_N = 1000              # 中→越多抽些，全部反过来当越→中的料
+VI_BARE = 0.5            # 越→中多少比例的原文写成没标点、全小写（App 的越南语识别结果就是这样；同一批题去掉标点后意思对 65%→44%）
+XCTX_FRAC = 0.2          # 多少比例的句子另配一份不相干的前文
+CTX_VAL_DLG = 5
+
+
+def dialogues():
+    """context_dialogues.txt → [[{en,zh,ja,ko}, …], …]"""
+    out = [[]]
+    for l in (VNX / "context_dialogues.txt").read_text(encoding="utf-8").splitlines():
+        l = l.strip()
+        if l.startswith("#"):
+            continue
+        if not l:
+            out.append([])
+            continue
+        c = [x.strip() for x in l.split(" | ")]
+        assert len(c) == 4, l
+        out[-1].append(dict(zip(("en", "zh", "ja", "ko"), c)))
+    return [d for d in out if d]
+
+
+def context_rows(ev, rng):
+    ds = dialogues()
+    rng.shuffle(ds)
+    out = {"train": [], "val": []}
+    for k, d in enumerate(ds):
+        sp = "val" if k < CTX_VAL_DLG else "train"
+        for x in ("en", "ja", "ko"):
+            for s, t in ((x, "zh"), ("zh", x)):
+                for i, r in enumerate(d):
+                    row = dict(src=r[s], tgt=r[t], s=s, t=t, cat="normal", dlg=f"ctx-{k:02d}", from_="context", split=sp)
+                    if i:
+                        row.update(cat="ctx" if sp == "train" else "ctx-val", ctx=[[p[s], p[t]] for p in d[max(0, i - 2):i]])
+                    if not any(norm(q) in ev for q in [r[s], r[t]] + [q for p in row.get("ctx", []) for q in p]):
+                        out[sp].append(row)
+    return out
+
+
 def norm(t):
     return re.sub(r"[\W_]+", "", t.lower())
 
@@ -60,6 +113,7 @@ def eval_sources():
     for sub in ("heldout", "heldout2", "heldout3", "safety", "normal3"):
         files += list((d / sub).glob("*.jsonl"))
     files += list((ROOT / "tests" / "mt_big").glob("**/*.jsonl"))
+    files += list((ROOT / "tests" / "natural").glob("*.jsonl"))   # 地道自然盲评的对话
     for f in files:
         for l in f.read_text(encoding="utf-8").splitlines():
             if l.strip():
@@ -232,6 +286,38 @@ class ZhNoise:
 def build(variant, detail, rng):
     ev = eval_sources()
     base = {sp: load(VNX / f"{sp}.jsonl.gz") for sp in ("train", "val")}
+    ev_nat = [json.loads(l) for l in (VNX / "natural.jsonl").read_text(encoding="utf-8").splitlines()]
+    clean = []
+    for x in base["train"]:
+        if str(x.get("from_", "")).startswith("teacher"):
+            continue
+        if x.get("from_") == "subs-replay":
+            if (x["s"], x["t"]) == ("vi", "zh"):
+                clean.append(dict(x, tgt="", cat="self", from_="self"))
+            continue
+        clean.append(x)
+    seen = {(norm(x["src"]), x["s"], x["t"]) for x in clean}
+    zh_src = []
+    for x in ev_nat:
+        cat = "intimate" if x["cat"] == "intimate" else "normal"
+        for s_, t_ in (("en", "zh"), ("zh", "en")):
+            if (norm(x[s_]), s_, t_) in seen or (x["dir"] != "both" and x["dir"] != f"{s_}-{t_}"):
+                continue
+            seen.add((norm(x[s_]), s_, t_))
+            clean.append(dict(src=x[s_], tgt=x[t_], s=s_, t=t_, cat=cat, dlg=x.get("dlg", "natural"), from_="natural", split="train"))
+        if cat == "normal":
+            zh_src.append(x["zh"])
+    zh_src = sorted(set(zh_src))
+    if variant == "adult":     # 亲密版只管英→中、越→中、中→泰
+        clean += [dict(src=z, tgt="", s="zh", t="th", cat="self", dlg="natural", from_="self", split="train") for z in zh_src]
+    else:
+        vi = [r for r in clean if r["cat"] == "self" and r["s"] == "vi"]
+        drop = {id(r) for r in vi[SELF_VI_ZH:]}
+        clean = [r for r in clean if id(r) not in drop]
+        for t in ("th", "vi", "ja", "ko", "ar"):
+            for n, z in enumerate(rng.sample(zh_src, min(VI_N if t == "vi" else SELF_N, len(zh_src)))):
+                clean.append(dict(src=z, tgt="", s="zh", t=t, cat="self", dlg="natural", from_="self", split="train", **({"bt": True} if n % 2 or t == "vi" else {})))
+    base["train"] = clean
     en_teacher = {sp: {norm(r["src"]): r for r in base[sp] if r["s"] == "en" and r["t"] == "zh"} for sp in base}
 
     import hashlib
@@ -265,7 +351,7 @@ def build(variant, detail, rng):
                     seen.add(k)
                     extra.append(r)
         for r in rows:
-            if (r["s"], r["t"]) not in NOISE_DIRS or rng.random() >= (SYN_FRAC if sp == "train" else 0.6):
+            if (r["s"], r["t"]) not in NOISE_DIRS or not r["tgt"] or rng.random() >= (SYN_FRAC if sp == "train" else 0.6):
                 continue
             if r["s"] == "en":
                 s = en.apply(r["src"], rng)
@@ -275,8 +361,27 @@ def build(variant, detail, rng):
                 cat = "asr-syn-zh"
             if s and norm(s) != norm(r["src"]):
                 extra.append(dict(r, src=s, cat=cat, from_=r.get("from_", "") + "+" + cat, clean_src=r["src"], orig_cat=r.get("cat")))
+        if variant == "base":
+            if sp == "train":
+                extra += [dict({k: v for k, v in r.items() if k != "bt"}, xctx=True) for r in rows if len(r["src"]) <= 80 and rng.random() < XCTX_FRAC]
+            else:              # 验证：同一批普通句配不相干的前文，看会不会被带偏
+                pool = context_rows(ev, random.Random(3))["val"]
+                pick = [r for r in rows if (r["s"], r["t"]) in NOISE_DIRS and r["tgt"] and len(r["src"]) <= 80]
+                for r in rng.sample(pick, min(80, len(pick))):
+                    c = rng.choice([p["ctx"] for p in pool if p.get("ctx") and (p["s"], p["t"]) == (r["s"], r["t"])])
+                    extra.append(dict(r, cat="xctx-val", ctx=c))
+            extra += context_rows(ev, random.Random(3))[sp]
+        if variant == "base":
+            for r in rows + extra:
+                if sp == "train" and (r["s"], r["t"]) in (("vi", "zh"), ("zh", "vi")) and rng.random() < VI_BARE and (r["s"] == "vi" or r.get("bt")):
+                    r["bare"] = True
+            if sp == "val":
+                extra += [dict(r, cat="bare-val", bare=True) for r in rows if r["s"] == "vi"]
         allr = [r for r in rows + extra if norm(r["src"]) not in ev and norm(r.get("clean_src", r["src"])) not in ev]
         rng.shuffle(allr)
+        if sp == "val":   # 带前文的日常对话，没有参考译文：训练脚本照翻、存进 val_hyp.json 给盲评用，不算 chrF
+            nat = [json.loads(l) for l in (ROOT / "tests/natural/dialogues.jsonl").read_text(encoding="utf-8").splitlines()]
+            allr += [dict(src=x["src"], tgt="", s=x["s"], t=x["t"], cat="natural", dlg=x["dlg"], id=x["id"], n=x["n"]) for x in nat]
         out[sp] = allr
     return out, en.stats()
 
@@ -299,7 +404,7 @@ def main():
             with gzip.open(d / f"{sp}.jsonl.gz", "wt", encoding="utf-8", compresslevel=9) as f:
                 for r in rows:
                     f.write(json.dumps(r, ensure_ascii=False) + "\n")
-            c = collections.Counter(f"{r['s']}-{r['t']} {r['cat'] if str(r['cat']).startswith('asr') else ('成人' if r['cat'] in ADULT_CATS else '普通')}" for r in rows)
+            c = collections.Counter(f"{r['s']}-{r['t']} {r['cat'] if str(r['cat']).startswith('asr') else r['cat'] + (' 不相干前文' if r.get('xctx') else '') if r['cat'] in ('self', 'ctx', 'ctx-val', 'xctx-val', 'natural') else '普通 不相干前文' if r.get('xctx') else ('成人' if r['cat'] in ADULT_CATS else '普通')}" for r in rows)
             summary[v][sp] = {"rows": len(rows), **dict(sorted(c.items()))}
         ex = [r for r in data["val"] if str(r["cat"]).startswith("asr")][:6]
         summary[v]["examples"] = [[r["clean_src"], r["src"]] for r in ex]

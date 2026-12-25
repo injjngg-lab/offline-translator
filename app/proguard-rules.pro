@@ -18,6 +18,7 @@
 -keepclasseswithmembers,includedescriptorclasses class * { native <methods>; }
 -keep class com.offlinetranslator.app.mt.VnxBridge { *; }
 -keep class com.offlinetranslator.app.ocr.OrtBridge { *; }
+-keep class com.offlinetranslator.app.asr.TinyBridge { *; }
 # VoxNexus 翻译逐字回调：vnx_jni.cpp 用 GetMethodID(cls, "onText", "(Ljava/lang/String;)Z")
 -keep interface com.offlinetranslator.app.mt.TextCallback { *; }
 -keepclassmembers class * implements com.offlinetranslator.app.mt.TextCallback { public boolean onText(java.lang.String); }

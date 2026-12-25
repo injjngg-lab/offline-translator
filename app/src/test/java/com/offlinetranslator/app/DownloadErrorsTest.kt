@@ -29,6 +29,15 @@ class DownloadErrorsTest {
         assertTrue(DownloadErrors.retryable(UnknownHostException("huggingface.co")))
     }
 
+    /** 12-25 复查：压缩包坏了要删掉重下（以前留着，每次重试都解同一个坏包）；空间不够、用户取消不能删已下好的 */
+    @Test
+    fun onlyBrokenArchiveIsThrownAway() {
+        assertTrue(DownloadErrors.badArchive(IOException("crc error")))
+        assertTrue(DownloadErrors.badArchive(IllegalStateException("bad block")))
+        assertFalse(DownloadErrors.badArchive(IOException("write failed: ENOSPC (No space left on device)")))
+        assertFalse(DownloadErrors.badArchive(kotlinx.coroutines.CancellationException("paused")))
+    }
+
     @Test
     fun noSpaceIsNotRetried() {
         val e = IOException("write failed: ENOSPC (No space left on device)")

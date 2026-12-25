@@ -55,6 +55,9 @@ class LiveSpeechTimelineDeviceTest {
         s.speakEnabled = false
         s.earlyPreview = true
         val c = app.controller
+        // 和界面换语言一样走一遍（ConversationScreen.langsChanged）：放掉上一对语言用的识别、朗读、翻译模型。
+        // 以前只改设置不调它，日语那几条还带着英语的几份模型（Nano 等），云端模拟器 6 GB 内存被系统杀掉
+        c.onLanguagesChanged()
         c.clear()
         val one = OnDeviceTest.readWav16k(f)
         val pcm = longSpeech(one, 60)
@@ -118,6 +121,7 @@ class LiveSpeechTimelineDeviceTest {
                 }
                 Thread.sleep(2000)
                 look()
+                log("$name 内存 PSS=${android.os.Debug.getPss() / 1024} MB")
                 val doneAt = shots.last().t
                 val way = (if (hold) "按住说话" else "点一下说话") + (if (separateDraft) "" else "+对照：草稿共用识别器")
                 for (x in shots) log("$name $way t=%.1f 原文=%d 译文=%d".format(x.t, x.src, x.tr))

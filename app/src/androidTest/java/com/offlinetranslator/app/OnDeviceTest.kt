@@ -171,7 +171,6 @@ class OnDeviceTest {
 
     @Test
     fun c_recognizeRealSpeech() {
-        // 标准档：中文/英语/日语都走 SenseVoice
         val rec = SpeechRecognizer(app.models, { QualityTier.STANDARD }) { 4 }
         for ((name, lang) in listOf("en.wav" to Lang.EN, "zh.wav" to Lang.ZH, "ja.wav" to Lang.JA)) {
             val wav = File(src, name)
@@ -180,6 +179,21 @@ class OnDeviceTest {
             val text = rec.recognize(lang, readWav16k(wav))
             log("ASR $name [${ModelCatalog.asrPackFor(lang, QualityTier.STANDARD).id}] (${System.currentTimeMillis() - t} ms): $text")
             assertTrue("识别结果为空：$name", text.isNotBlank())
+            if (lang == Lang.ZH) {   // D-035L：小米模型要真的被用上，而且标点是另一个模型加的
+                assertEquals("普通话没用上小米模型", ModelCatalog.ASR_ZH_XM.id, rec.lastModel)
+                assertTrue("普通话识别结果没有标点：$text", text.last() in "。？")
+                val draft = rec.recognizeDraft(lang, readWav16k(wav))
+                log("草稿 $name [${rec.lastDraftModel}]: $draft")
+                assertEquals("普通话草稿该用 SenseVoice", ModelCatalog.ASR_SENSEVOICE.id, rec.lastDraftModel)
+                // 小米一次最多听 20 秒，超了原生库会让 App 退出：一口气 25 秒、零点零几秒都不许崩，25 秒那句每一遍都要在
+                val one = readWav16k(wav)
+                val n = 25 * 16000 / one.size + 1
+                val long = FloatArray(one.size * n) { one[it % one.size] }
+                val many = rec.recognize(lang, long)
+                log("ASR $name × $n（%.1f 秒）: $many".format(long.size / 16000.0))
+                assertTrue("长录音丢字：$many", many.count { it.isLetterOrDigit() } >= text.count { it.isLetterOrDigit() } * n * 0.85)
+                for (s in intArrayOf(1, 400, 800, 1600)) rec.recognize(lang, one.copyOf(s))
+            }
             if (lang == Lang.EN) assertTrue("英语识别结果不像英文：$text", text.count { it in 'a'..'z' || it in 'A'..'Z' } >= 5)
         }
         // 设置里的英语识别开关（D-010L）：一律快速模型 / 一律抗噪模型都要能用

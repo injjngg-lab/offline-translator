@@ -1,6 +1,6 @@
 // 拍照翻译（D-001P）：跑 ONNX 文字检测/识别模型的最小 JNI 封装。
 // 直接用 sherpa-onnx 自带的 libonnxruntime.so（1.28.2，C API 向后兼容），不再另带一份 onnxruntime。
-// 只做“建会话 / 跑一次（单输入单输出 float）/ 释放”；前后处理都在 Kotlin（ocr/ 下），和 Python 对照实现逐步一致。
+// 只做“建会话 / 跑一次（单输入单输出 float，或中文标点模型的词元编号）/ 释放”；前后处理都在 Kotlin（ocr/ 下），和 Python 对照实现逐步一致。
 #include <jni.h>
 #include <android/log.h>
 
@@ -36,10 +36,31 @@ OrtEnv* env() {
 
 struct Sess {
     OrtSession* s = nullptr;
-    std::string in, out;
+    std::string in, in2, out;
     std::mutex mu;
 };
 
+// 输出张量 → Java 数组，形状写进 jout（最多 4 维，不足补 0）；用完就放掉 out
+jfloatArray toFloats(JNIEnv* je, OrtValue* out, jlongArray jout) {
+    const OrtApi* a = api();
+    OrtTensorTypeAndShapeInfo* info = nullptr;
+    ok(a->GetTensorTypeAndShape(out, &info), "GetTensorTypeAndShape");
+    size_t dims = 0, count = 0;
+    ok(a->GetDimensionsCount(info, &dims), "GetDimensionsCount");
+    std::vector<int64_t> os(dims);
+    ok(a->GetDimensions(info, os.data(), dims), "GetDimensions");
+    ok(a->GetTensorShapeElementCount(info, &count), "GetTensorShapeElementCount");
+    a->ReleaseTensorTypeAndShapeInfo(info);
+    jlong o4[4] = {0, 0, 0, 0};
+    for (size_t i = 0; i < dims && i < 4; ++i) o4[i] = os[i];
+    je->SetLongArrayRegion(jout, 0, 4, o4);
+    float* data = nullptr;
+    ok(a->GetTensorMutableData(out, reinterpret_cast<void**>(&data)), "GetTensorMutableData");
+    jfloatArray res = je->NewFloatArray(static_cast<jsize>(count));
+    if (res) je->SetFloatArrayRegion(res, 0, static_cast<jsize>(count), data);
+    a->ReleaseValue(out);
+    return res;
+}
 
 }  // namespace
 
@@ -67,6 +88,9 @@ Java_com_offlinetranslator_app_ocr_OrtBridge_nativeCreate(JNIEnv* je, jclass, js
     ok(a->GetAllocatorWithDefaultOptions(&al), "GetAllocatorWithDefaultOptions");
     char* name = nullptr;
     if (ok(a->SessionGetInputName(ss->s, 0, al, &name), "InputName")) { ss->in = name; ok(a->AllocatorFree(al, name), "AllocatorFree"); }
+    size_t inputs = 0;
+    ok(a->SessionGetInputCount(ss->s, &inputs), "InputCount");
+    if (inputs > 1 && ok(a->SessionGetInputName(ss->s, 1, al, &name), "InputName")) { ss->in2 = name; ok(a->AllocatorFree(al, name), "AllocatorFree"); }
     if (ok(a->SessionGetOutputName(ss->s, 0, al, &name), "OutputName")) { ss->out = name; ok(a->AllocatorFree(al, name), "AllocatorFree"); }
     return reinterpret_cast<jlong>(ss);
 }
@@ -99,23 +123,37 @@ Java_com_offlinetranslator_app_ocr_OrtBridge_nativeRun(JNIEnv* je, jclass, jlong
     good = ok(a->Run(ss->s, nullptr, inNames, &in, 1, outNames, 1, &out), "Run");
     a->ReleaseValue(in);
     if (!good) return nullptr;
-    OrtTensorTypeAndShapeInfo* info = nullptr;
-    ok(a->GetTensorTypeAndShape(out, &info), "GetTensorTypeAndShape");
-    size_t dims = 0, count = 0;
-    ok(a->GetDimensionsCount(info, &dims), "GetDimensionsCount");
-    std::vector<int64_t> os(dims);
-    ok(a->GetDimensions(info, os.data(), dims), "GetDimensions");
-    ok(a->GetTensorShapeElementCount(info, &count), "GetTensorShapeElementCount");
-    a->ReleaseTensorTypeAndShapeInfo(info);
-    jlong o4[4] = {0, 0, 0, 0};
-    for (size_t i = 0; i < dims && i < 4; ++i) o4[i] = os[i];
-    je->SetLongArrayRegion(jout, 0, 4, o4);
-    float* data = nullptr;
-    ok(a->GetTensorMutableData(out, reinterpret_cast<void**>(&data)), "GetTensorMutableData");
-    jfloatArray res = je->NewFloatArray(static_cast<jsize>(count));
-    if (res) je->SetFloatArrayRegion(res, 0, static_cast<jsize>(count), data);
-    a->ReleaseValue(out);
-    return res;
+    return toFloats(je, out, jout);
+}
+
+// 词元类模型（中文标点）：输入 int32 的 [1, n] 词元编号和 [1] 长度，输出 float。
+extern "C" JNIEXPORT jfloatArray JNICALL
+Java_com_offlinetranslator_app_ocr_OrtBridge_nativeRunTokens(JNIEnv* je, jclass, jlong h, jintArray jids, jlongArray jout) {
+    auto* ss = reinterpret_cast<Sess*>(h);
+    if (!ss || !ss->s || ss->in2.empty()) return nullptr;
+    const OrtApi* a = api();
+    jsize n = je->GetArrayLength(jids);
+    std::vector<int32_t> ids(n);
+    je->GetIntArrayRegion(jids, 0, n, reinterpret_cast<jint*>(ids.data()));
+    int32_t len = n;
+    const int64_t idShape[] = {1, n};
+    const int64_t lenShape[] = {1};
+
+    std::lock_guard<std::mutex> lk(ss->mu);
+    OrtMemoryInfo* mi = nullptr;
+    if (!ok(a->CreateCpuMemoryInfo(OrtArenaAllocator, OrtMemTypeDefault, &mi), "MemInfo")) return nullptr;
+    OrtValue* in[2] = {nullptr, nullptr};
+    bool good = ok(a->CreateTensorWithDataAsOrtValue(mi, ids.data(), ids.size() * sizeof(int32_t), idShape, 2,
+                                                     ONNX_TENSOR_ELEMENT_DATA_TYPE_INT32, &in[0]), "CreateTensor") &&
+                ok(a->CreateTensorWithDataAsOrtValue(mi, &len, sizeof(len), lenShape, 1,
+                                                     ONNX_TENSOR_ELEMENT_DATA_TYPE_INT32, &in[1]), "CreateTensor");
+    a->ReleaseMemoryInfo(mi);
+    const char* inNames[] = {ss->in.c_str(), ss->in2.c_str()};
+    const char* outNames[] = {ss->out.c_str()};
+    OrtValue* out = nullptr;
+    if (good) good = ok(a->Run(ss->s, nullptr, inNames, in, 2, outNames, 1, &out), "Run");
+    for (auto* v : in) if (v) a->ReleaseValue(v);
+    return good ? toFloats(je, out, jout) : nullptr;
 }
 
 extern "C" JNIEXPORT void JNICALL

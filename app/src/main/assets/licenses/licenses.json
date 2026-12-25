@@ -131,5 +131,12 @@
     "license": "Apache License 2.0",
     "url": "https://commons.apache.org/proper/commons-compress/",
     "file": "commons-compress.txt"
+  },
+  {
+    "name": "TinyASR（韩语、老挝语识别）",
+    "usage": "语音识别：韩语、老挝语（模型和运行库；对应源码在本项目模型镜像里一并提供）",
+    "license": "GNU GPL v3.0",
+    "url": "https://github.com/dkaraush/tinyasr",
+    "file": "tinyasr.txt"
   }
 ]

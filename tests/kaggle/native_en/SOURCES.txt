@@ -1,0 +1,5 @@
+Training packs for research on English ASR robustness. Clips were cut, resampled and level-adjusted from:
+- CHiME-6 training portion, Barker et al. 2018 / Watanabe et al. 2020, https://openslr.org/150/ , CC BY-SA 4.0 (this pack of CHiME-6 clips is shared under the same licence)
+- National Speech Corpus (Singapore), IMDA, parts 5-6, Singapore Open Data Licence
+- Common Voice 17 English, Mozilla, CC0
+- speechocean762, Zhang et al. 2021, https://openslr.org/101/ , CC BY 4.0

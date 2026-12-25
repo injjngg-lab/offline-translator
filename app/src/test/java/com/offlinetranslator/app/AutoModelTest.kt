@@ -23,7 +23,7 @@ class AutoModelTest {
 
     /** 这一对这一档“该下的都下了”的手机 */
     private fun phone(other: Lang, tier: QualityTier): (ModelPack) -> Boolean {
-        val ids = (ModelCatalog.packsFor(listOf(Lang.ZH, other), "u", tier) + ModelCatalog.draftExtrasFor(listOf(Lang.ZH, other), tier)).map { it.id }.toSet()
+        val ids = (ModelCatalog.packsFor(listOf(Lang.ZH, other), "u", tier) + ModelCatalog.asrExtrasFor(listOf(Lang.ZH, other), tier)).map { it.id }.toSet()
         return { it.id in ids }
     }
 
@@ -32,9 +32,9 @@ class AutoModelTest {
         // 语言 to（快速档, 高质量档），每档：主模型 / 安静换 / 吵时换 / 边说边出草稿
         val sv = "asr-sensevoice"; val vnx = "asr-en-voxnexus"; val nano = "asr-cohere2-nano"; val big = "asr-ar-cohere2"
         val vi = "asr-vi-30m"; val th = "asr-th-chaophraya"; val ja = "asr-ja-haas15"; val q = "asr-ko-qwen3"
-        val loT = "asr-th"; val loQ = "asr-lo-omni300"; val loF = "asr-lo-fastconf"
+        val koT = "asr-ko-tiny"; val loT = "asr-lo-tiny"
         val table = mapOf(
-            (Lang.ZH to std) to listOf(sv, null, null, sv),
+            (Lang.ZH to std) to listOf("asr-zh-xiaomi", null, null, sv),
             (Lang.ZH to high) to listOf(q, null, null, sv),
             (Lang.EN to std) to listOf(vnx, null, null, vnx),   // 吵时换大号走 noisyEnPack，见 ModelCatalogTest
             (Lang.EN to high) to listOf(big, null, null, vnx),
@@ -42,13 +42,33 @@ class AutoModelTest {
             (Lang.VI to high) to listOf(vi, null, big, vi),
             (Lang.TH to std) to listOf(th, null, null, th),
             (Lang.TH to high) to listOf(th, null, null, th),
-            (Lang.LO to std) to listOf(loT, loQ, loF, loF),
-            (Lang.LO to high) to listOf(loT, loQ, loF, loF),
+            (Lang.LO to std) to listOf(loT, null, null, loT),   // D-001Y
+            (Lang.LO to high) to listOf(loT, null, null, loT),
             (Lang.JA to std) to listOf(ja, null, null, ja),
             (Lang.JA to high) to listOf(ja, null, null, ja),
-            (Lang.KO to std) to listOf(sv, null, nano, sv),
-            (Lang.KO to high) to listOf(nano, null, big, sv),
+            (Lang.KO to std) to listOf(koT, null, null, koT),   // D-001Y
+            (Lang.KO to high) to listOf(koT, null, big, koT),
         )
+        checkTable(table)
+    }
+
+    /** D-001Y：TinyASR 在这台手机上用不了时，韩语、老挝语回到换之前的整套选法 */
+    @Test
+    fun recognizerWhenTinyAsrIsBroken() {
+        val sv = "asr-sensevoice"; val nano = "asr-cohere2-nano"; val big = "asr-ar-cohere2"
+        val loT = "asr-th"; val loQ = "asr-lo-omni300"; val loF = "asr-lo-fastconf"
+        try {
+            ModelCatalog.tinyBroken = true
+            checkTable(mapOf(
+                (Lang.LO to std) to listOf(loT, loQ, loF, loF),
+                (Lang.LO to high) to listOf(loT, loQ, loF, loF),
+                (Lang.KO to std) to listOf(sv, null, nano, sv),
+                (Lang.KO to high) to listOf(nano, null, big, sv),
+            ))
+        } finally { ModelCatalog.tinyBroken = false }
+    }
+
+    private fun checkTable(table: Map<Pair<Lang, QualityTier>, List<String?>>) {
         for ((k, want) in table) {
             val (lang, tier) = k
             val has = phone(if (lang == Lang.ZH) Lang.EN else lang, tier)
@@ -67,18 +87,21 @@ class AutoModelTest {
                 val main = ModelCatalog.asrPackFor(x, t)
                 val used = listOfNotNull(main, ModelCatalog.quietAsrPackFor(x), ModelCatalog.noisyAsrPackFor(x, t, main),
                     // 普通话高质量档草稿用 SenseVoice；英语高质量档草稿用 VoxNexus，以前不在高质量档清单里 → 整段没有草稿
-                    ModelCatalog.asrPackFor(x, std))
+                    ModelCatalog.draftAsrPackFor(x) { true })
                 for (p in used) assertTrue("$x（中↔$l $t）用到 ${p.id} 但不会下载", has(p))
             }
         }
     }
 
     @Test
-    fun draftExtraIsNotRequired() {
+    fun extrasAreNotRequired() {
         // 放进必需清单的话，高质量档老用户更新后一打开就被带去模型页
         assertFalse(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", high).any { it.id == "asr-en-voxnexus" })
-        assertEquals(listOf("asr-en-voxnexus"), ModelCatalog.draftExtrasFor(listOf(Lang.ZH, Lang.EN), high).map { it.id })
-        assertTrue(ModelCatalog.draftExtrasFor(listOf(Lang.ZH, Lang.EN), std).isEmpty())
+        assertEquals(listOf("asr-en-voxnexus"), ModelCatalog.asrExtrasFor(listOf(Lang.ZH, Lang.EN), high).map { it.id })
+        // 普通话标准档的小米模型同理：没下完之前 SenseVoice 顶上，不挡对话
+        assertFalse(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", std).any { it.id == "asr-zh-xiaomi" })
+        assertTrue(ModelCatalog.packsFor(listOf(Lang.ZH, Lang.EN), "u", std).any { it.id == "asr-sensevoice" })
+        assertEquals(listOf("asr-zh-xiaomi"), ModelCatalog.asrExtrasFor(listOf(Lang.ZH, Lang.EN), std).map { it.id })
     }
 
     @Test
@@ -115,6 +138,19 @@ class AutoModelTest {
         assertFalse(ModelCatalog.keepRecognizer("asr-sensevoice@ja", zhKo, pair))
         assertFalse(ModelCatalog.keepRecognizer("asr-en-voxnexus", zhKo, pair))
         assertFalse("老挝语翻译模型只有中↔老挝留", ModelCatalog.mtExtraPacksFor(listOf(Lang.ZH, Lang.EN)).any { it.id == "mt-lo" })
+    }
+
+    /** 更新后 TinyASR 还没下载的人：换语言时正在顶着用的旧模型不能放掉，也不留别的语言的 */
+    @Test
+    fun switchingPairKeepsTheOldModelsStillInUse() {
+        val old = setOf("asr-sensevoice", "asr-th", "asr-lo-omni300", "asr-lo-fastconf", "asr-cohere2-nano", "asr-ar-cohere2")
+        val keep = { l: Lang, t: QualityTier -> ModelCatalog.keepPacksFor(listOf(Lang.ZH, l), t) { it.id in old }.map { it.id } }
+        assertTrue(keep(Lang.LO, std).containsAll(listOf("asr-lo-fastconf", "asr-lo-omni300")))
+        assertTrue(keep(Lang.KO, std).containsAll(listOf("asr-sensevoice", "asr-cohere2-nano")))
+        assertTrue(keep(Lang.KO, high).containsAll(listOf("asr-cohere2-nano", "asr-ar-cohere2")))
+        assertFalse("asr-lo-fastconf" in keep(Lang.KO, std))
+        val all = ModelCatalog.keepPacksFor(listOf(Lang.ZH, Lang.LO), std) { true }.map { it.id }
+        assertFalse("TinyASR 装好了就不再占旧模型的内存", "asr-lo-fastconf" in all || "asr-th" in all)
     }
 
     @Test

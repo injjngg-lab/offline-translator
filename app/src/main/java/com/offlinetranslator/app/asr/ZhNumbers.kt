@@ -6,7 +6,8 @@ package com.offlinetranslator.app.asr
  *
  * 为什么：普通话高质量档的 Qwen3-ASR 把数字全写成汉字，快速档 SenseVoice 写阿拉伯数字；翻译模型拿到汉字数字
  * 更容易把金额、时间译错。只改有把握的三类：带“十百千万”的多位数、四位年份、个位数 + 明确量词和钟点。
- * “一下子”“十分”“千万”“三千五”“一万二”、约数（二十来个）、一位一位念的号码都不动。
+ * “一下子”“十分”“千万”“三千五”“一万二”、约数（二十来个）都不动。
+ * D-035L：小米普通话模型的数字全是汉字，再补一位一位念的号码（幺六幺八 → 1618）、百分之几、小数、日期、几号会议室。
  */
 object ZhNumbers {
     /**
@@ -30,7 +31,7 @@ object ZhNumbers {
         if (lang == com.offlinetranslator.app.core.Lang.ZH) runCatching { normalize(text) }.getOrDefault(text) else text
 
     private const val PUA = 0xE000
-    private val TAIL = Regex("[零〇一二两三四五六七八九十百千万点半]+[\\s\\S]{0,2}$")
+    private val TAIL = Regex("(?:百分之|[零〇一二两三四五六七八九十]+月)?[零〇一二两三四五六七八九幺十百千万点半]+[\\s\\S]{0,2}$")
 
     /**
      * 译文一个字一个字往外出时用：末尾还没出完的数字（数字后面不足 2 个字，量词/“多、来”还没看到）先不显示，
@@ -60,7 +61,7 @@ object ZhNumbers {
     private val U = mapOf('十' to 10, '百' to 100, '千' to 1000)
     private const val DIG = "零〇一二两三四五六七八九"
     private const val NUM = "[${DIG}十百千万]"
-    private val HAS_NUM = Regex(NUM)
+    private val HAS_NUM = Regex("$NUM|幺")
     private val HAS_UNIT = Regex("[十百千万]")
     private val COMPOUND = Regex("(?<![${DIG}十百千万亿第幺])($NUM{2,})(?![${DIG}十百千万亿])")
     private const val SKIP_AFTER = "来多几余把"
@@ -70,6 +71,25 @@ object ZhNumbers {
     private const val UNITS_ONE = "(?:分钟|小时|秒钟|公斤|公里|公分|厘米|毫米|毫升|英寸|英里|块钱|号线)"
     private val SINGLE = Regex("(?<![${DIG}十百千万亿第幺点])(?:([二两三四五六七八九])(?=$UNITS)|(一)(?=$UNITS_ONE))")
     private val YEAR = Regex("(?<![${DIG}幺])([$DIG]{4})(?=年)")
+    /** 挨着数（三四五个、三二一开始）：约数、数数，不是号码 */
+    private val RUNS: Set<String> = buildSet {
+        val all = "一二三四五六七八九"
+        for (i in 0 until 9) for (j in i + 3..9) { add(all.substring(i, j)); add(all.substring(i, j).reversed()) }
+    }
+    private val CODE = Regex("(?<![${DIG}十百千万亿第幺点])([零〇幺一二三四五六七八九]{3,})(?![${DIG}十百千万亿幺])")
+    private const val DEC_UNIT = "(?:倍|万|亿|公斤|公里|公分|千克|千米|厘米|毫米|毫升|平米|平方|英寸|英里|斤|米|克|吨|升|寸|元|块钱|级|折|度|赫兹|个百分点|G|g|K|k|M|%)"
+    private val PCT = Regex("百分之([${DIG}十百]+?)(?:点([$DIG]+?))?(?=(?:一[般些样下直起定点旦共])|[^${DIG}十百千万亿几多]|$)")
+    private val DEC = Regex(
+        "(?<![${DIG}十百千万亿第幺有点])(?:([零〇])点([$DIG]+)(?![${DIG}到过刚])|([${DIG}十百]+)点([一二三四五六七八九][$DIG]+)|" +
+            "([${DIG}十百]+)点([一二三四五六七八九])(?=$DEC_UNIT))(?![${DIG}十百千点])",
+    )
+    private val DATE = Regex(
+        "(?<![${DIG}十百千万亿第幺个\\d])(十[一二]?|[一二三四五六七八九]|1[0-2]|[1-9])月" +
+            "(?:(三十一?|二?十[一二三四五六七八九]?|[一二三四五六七八九](?=日|号))(日|号|)|(?=份|底|初|中旬|上旬|下旬|\\d))",
+    )
+    private val YEAR_MONTH = Regex("(?<=\\d年)(十[一二]?|[一二三四五六七八九])(?=月)")
+    private val NO = Regex("(?<![${DIG}十百千万亿第幺\\d])([一二三四五六七八九])(?=号[会楼桌房门车登柜窗机馆厅院库船])")
+    private val TEN = Regex("(?<![${DIG}十百千万亿第幺几数\\d])十(?=$UNITS_ONE|元)")
     // 钟点：N点半、N点M（M 是两位以上的分钟数，或后面明写“分”）；“一点都不”“三点一四”“有一点”不动
     private val CLOCK = Regex(
         "(?<![${DIG}十百千万亿第幺有])([一二两三四五六七八九]|十[一二]?)(点)" +
@@ -131,8 +151,20 @@ object ZhNumbers {
 
     private fun clockHour(h: String): String = if (h.length == 1 && h[0] in D) D[h[0]].toString() else sect(h).toString()
 
+    private fun code(s: String): String = s.map { if (it == '幺') 1 else D[it] }.joinToString("")
+
+    /** 整数部分：二十三 → 23、八零二 → 802；说不准的返回 null */
+    private fun num(s: String): String? =
+        if ('十' in s || '百' in s) sect(s)?.toString()
+        else if (s.length == 1 || (s.length >= 3 && s !in RUNS)) code(s) else null
+
     private fun normalizeRaw(text: String): String {
-        var out = YEAR.replace(text) { m -> m.groupValues[1].map { D[it] }.joinToString("") }
+        var out = YEAR.replace(text) { m -> code(m.groupValues[1]) }
+        out = PCT.replace(out) { m ->
+            val v = num(m.groupValues[1])
+            val f = m.groupValues[2]
+            if (v == null || m.groupValues[1] == "百") m.value else v + (if (f.isEmpty()) "" else "." + code(f)) + "%"
+        }
         // 钟点先做（“十点十分”“十一点二十”里的“十分”“二十”要跟着钟点一起改）
         out = CLOCK.replace(out) { m ->
             val h = m.groupValues[1]
@@ -142,6 +174,20 @@ object ZhNumbers {
             val v = if (mm.length == 1 && mm[0] in D) D[mm[0]] else sect(if (zero) mm.substring(1) else mm)
             if (v == null || v >= 60) m.value else "${clockHour(h)}点${if (zero) "0" else ""}$v"
         }
+        out = DEC.replace(out) { m ->
+            val g = m.groupValues
+            val i = if (g[1].isNotEmpty()) 1 else if (g[3].isNotEmpty()) 3 else 5
+            val v = num(g[i])
+            if (v == null || g[i + 1] in RUNS) m.value else v + "." + code(g[i + 1])
+        }
+        out = CODE.replace(out) { m -> m.groupValues[1].let { if (it in RUNS) it else code(it) } }
+        out = YEAR_MONTH.replace(out) { m -> clockHour(m.groupValues[1]) }
+        out = DATE.replace(out) { m ->
+            val (mon, day, suffix) = m.destructured
+            (if (mon[0] in '0'..'9') mon else clockHour(mon)) + "月" + (if (day.isEmpty()) "" else clockHour(day) + suffix)
+        }
+        out = NO.replace(out) { m -> D[m.groupValues[1][0]].toString() }
+        out = TEN.replace(out, "10")
         out = HOUR_PRE.replace(out) { m -> clockHour(m.groupValues[1]) + "点" }
         out = HOUR_POST.replace(out) { m -> clockHour(m.groupValues[1]) + "点" }
         val base = out

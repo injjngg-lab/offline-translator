@@ -209,9 +209,14 @@ fun PhotoScreen(controller: ConversationController, models: ModelManager, downlo
                     }
                 }
             }
-            // 下载完成后把之前因为没模型失败的页重新处理
-            LaunchedEffect(downloads.finished.intValue) {
-                if (session.missingPacks().isEmpty()) session.pages.filter { it.stage == PhotoSession.Stage.FAILED }.forEach { session.retranslate(it) }
+        }
+        // 下载完成后把之前因为没模型失败的页重新处理。要放在上面那张卡片外面：下完卡片就没了，放里面轮不到它跑
+        var wasMissing by remember { mutableStateOf(false) }
+        LaunchedEffect(missing.isNotEmpty()) {
+            if (missing.isNotEmpty()) wasMissing = true
+            else if (wasMissing) {
+                wasMissing = false
+                session.pages.filter { it.stage == PhotoSession.Stage.FAILED }.forEach { session.retranslate(it) }
             }
         }
 

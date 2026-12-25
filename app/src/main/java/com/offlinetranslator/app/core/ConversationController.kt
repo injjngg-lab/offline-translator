@@ -785,15 +785,15 @@ class ConversationController(context: Context, val settings: Settings, val model
     fun langOf(side: Side) = if (side == Side.ME) settings.myLang else settings.partnerLang
 
     /** 当前语言对需要、但还没装好的模型包 */
-    fun missingPacks() = ModelCatalog.packsFor(listOf(settings.myLang, settings.partnerLang), settings.mtModelUrl, settings.qualityTier)
-        .filterNot { models.isInstalled(it) }
+    fun missingPacks() =
+        ModelCatalog.missingFor(listOf(settings.myLang, settings.partnerLang), settings.mtModelUrl, settings.qualityTier, models::isInstalled)
 
     /** 默认一起下载、缺了不挡对话的包里还没装的 */
     fun missingExtras() = defaultExtras().filterNot { models.isInstalled(it) }
 
     /** 当前语言对、档位默认一起下载、缺了不挡对话的包（声纹模型、草稿小模型） */
     fun defaultExtras() =
-        ModelCatalog.defaultExtrasFor(settings.listenDiarize, listOf(settings.myLang, settings.partnerLang), settings.qualityTier)
+        ModelCatalog.defaultExtrasFor(settings.listenDiarize, listOf(settings.myLang, settings.partnerLang), settings.qualityTier, models::isInstalled)
 
     /** 当前语言组合能否用自动模式 */
     fun canAutoDetect() = SpeechRecognizer.canAutoDetect(settings.myLang, settings.partnerLang)
@@ -1518,7 +1518,7 @@ class ConversationController(context: Context, val settings: Settings, val model
         val tD = System.nanoTime()
         val (lang, raw) = if (side != null) langOf(side).let { it to recognizer.recognizeDraft(it, samples) { draftAlive(epoch, halt) } }
         else if (settings.qualityTier == QualityTier.HIGH) return   // 自动判断语种要用正式模型，高质量档太慢，不出草稿
-        else recognizer.recognizeAuto(settings.myLang, settings.partnerLang, samples, autoHint())
+        else recognizer.recognizeAuto(settings.myLang, settings.partnerLang, samples, autoHint(), draft = true)
         // 同一时间只做一拍草稿，这时读到的就是这一拍用的模型（自动判断语种走正式识别那条路）
         draftStats[epoch]?.model = if (side != null) recognizer.lastDraftModel else recognizer.lastModel
         if (lang == Lang.HI || SpeechRecognizer.isUnclear(raw) || !draftAlive(epoch, halt)) return
@@ -2225,7 +2225,9 @@ class ConversationController(context: Context, val settings: Settings, val model
     @Volatile var onPairChanged: (() -> Unit)? = null
 
     /** 语言改变后释放用不到的模型，节省内存 */
-    fun onLanguagesChanged() {
+    fun onLanguagesChanged() = switchModels(tierChanged = false)
+
+    private fun switchModels(tierChanged: Boolean) {
         // 先记“语言换过了”再停收音：收尾时交出的最后半句和还排着队的话都是按旧语言说的，处理到时作废（审查 A3）
         langGen
         stopListening()
@@ -2239,7 +2241,8 @@ class ConversationController(context: Context, val settings: Settings, val model
         scope.launch(Dispatchers.Default) {
             recognizer.retainOnly(langs)
             speaker.retainOnly(langs)
-            mtLock.withLock { offline.retainOnly(langs) }
+            // 等提前翻译停下再换模型。换档位时全放掉；和换语言一起只热一遍（以前分两个任务，翻译模型可能加载两遍）
+            mtLock.withLock { if (tierChanged) offline.reset() else offline.retainOnly(langs) }
             // 换了语言对：新方向（小模型、提示词开头缓存）马上热一遍，第一句不用等（D-005H）
             warmedAt = 0L
             if (missingPacks().isEmpty()) warmTranslator()
@@ -2248,14 +2251,7 @@ class ConversationController(context: Context, val settings: Settings, val model
 
     /** 切换离线模型档位：释放旧档位的识别和翻译模型，下次按新档位加载 */
     fun onQualityTierChanged() {
-        onLanguagesChanged()
-        scope.launch(Dispatchers.Default) {
-            // 等提前翻译停下再换模型
-            mtLock.withLock { offline.reset() }
-            // 换档后按新档位加载并预热（D-005H）
-            warmedAt = 0L
-            if (missingPacks().isEmpty()) warmTranslator()
-        }
+        switchModels(tierChanged = true)
     }
 
     /**
