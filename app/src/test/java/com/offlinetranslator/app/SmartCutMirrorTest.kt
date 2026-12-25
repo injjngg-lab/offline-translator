@@ -62,7 +62,14 @@ class SmartCutMirrorTest {
                 { h, o, e -> scorer.score(h, o, e) { x.copyOfRange(max(0, ((e - 4) * 16000).toInt()), min(x.size, (e * 16000).toInt())) } })
             for (p in probs) {
                 s.window(p)
-                while (todo.isNotEmpty()) todo.removeFirst().let { s.reply(it, heard(c, (it.from * 16000).toInt(), (it.to * 16000).toInt())) }
+                while (todo.isNotEmpty()) todo.removeFirst().let {
+                    // 和手机上一样：识别线程先算好费时的，收音线程再用
+                    val h = heard(c, (it.from * 16000).toInt(), (it.to * 16000).toInt())
+                    s.prepare(it, h)
+                    if (it.kind == SmartCut.Kind.PAUSE) scorer.prepare(h) { x.copyOfRange((maxOf(it.from, it.end - 4) * 16000).toInt(), (it.end * 16000).toInt()) }
+                    if (it.kind == SmartCut.Kind.PAUSE && c.getString("lang") == "en" && h.text.isNotBlank()) assertTrue(h.prosody != null)
+                    s.reply(it, h)
+                }
             }
             s.finish()
             val want = c.getJSONArray("cuts").objects()

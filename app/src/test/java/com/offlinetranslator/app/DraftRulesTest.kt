@@ -104,6 +104,21 @@ class DraftRulesTest {
         assertNull(DraftRules.firstFromSpeech(now = 10_900, segStart = 9_000, speechStart = 0))
     }
 
+    /** 上一段停在半句、并到这一段一起翻：那半句原来的译文不再念，前面已经说完的照念 */
+    @Test
+    fun carriedHalfIsNotSpokenTwice() {
+        assertEquals(listOf("他昨天来了。"), DraftRules.dropCarried(listOf("他昨天来了。", "因为我们"), "因为我们"))
+        // 半句和前一句凑在同一个分句里：只去掉后半截
+        assertEquals(listOf("他昨天来了，"), DraftRules.dropCarried(listOf("他昨天来了，因为我们。 "), "因为我们"))
+        assertEquals(listOf("He came yesterday."), DraftRules.dropCarried(listOf("He came yesterday. Because we"), "because we"))
+        // 半句占了好几个分句
+        assertEquals(listOf("好。"), DraftRules.dropCarried(listOf("好。", "如果明天，", "我们"), "如果明天，我们"))
+        assertEquals(emptyList<String>(), DraftRules.dropCarried(listOf("因为我们"), "因为我们"))
+        // 对不上、没有留着的半句：原样
+        assertEquals(listOf("他来了。"), DraftRules.dropCarried(listOf("他来了。"), "因为"))
+        assertEquals(listOf("他来了。"), DraftRules.dropCarried(listOf("他来了。"), ""))
+    }
+
     @Test
     fun draftIsTrimmedToTheCut() {
         val en = listOf(Para("The chief called the boy.", "首领叫来男孩。"), Para("Then he left.", "然后他走了。"), Para("So the next one", ""))

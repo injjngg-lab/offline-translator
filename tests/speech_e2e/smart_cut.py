@@ -68,6 +68,12 @@ FUNCTION_WORDS = set("a an the to of in on at for with from by and but or so bec
                      "should may might must i you he she we they it my your his her our their this these those not no very just like um uh well".split())
 
 
+def split_units(text, by_char):
+    if by_char:
+        return re.findall(r"[a-z0-9']+|[\u4e00-\u9fff]", text.lower())
+    return [w for w in (re.sub(r"[^a-z0-9']", "", v) for v in text.lower().split()) if w]
+
+
 class CutRule:
     def __init__(self, lang):
         self.lang, self.model = lang, SentenceEnd(lang)
@@ -75,9 +81,7 @@ class CutRule:
             "en": (15, 3, 2, 2.5, 0.3, 0.4), "zh": (23, 5, 4, 2.0, 0.8, 0.0)}[lang]
 
     def units(self, text):
-        if self.lang == "zh":
-            return re.findall(r"[a-z0-9']+|[\u4e00-\u9fff]", text.lower())
-        return [w for w in (re.sub(r"[^a-z0-9']", "", v) for v in text.lower().split()) if w]
+        return split_units(text, self.lang == "zh")
 
     def finished(self, text):
         if self.lang == "zh":
@@ -121,8 +125,8 @@ class Heard:
         return Heard(text, [w for w in out if w[0]], sound)
 
     @staticmethod
-    def within(tokens, times, lo, hi, by_char):
-        """只留开始时刻在 [lo, hi) 里的词（秒，从这截录音开头算），接成文字"""
+    def within(tokens, times, lo, hi, by_char, prev=""):
+        """只留开始时刻在 [lo, hi) 里的词（秒，从这截录音开头算），接成文字；prev = 紧挨着的前一段的文字，切口上的词拿它对一下"""
         words = []
         for k, at in zip(tokens, times):
             raw = k.replace("▁", " ")
@@ -131,7 +135,25 @@ class Heard:
                 words[-1][0] += raw
             else:
                 words.append([raw, at])
-        return re.sub(r"\s+", " ", "".join(w for w, at in words if lo <= at < hi)).strip()
+        first = next((i for i, w in enumerate(words) if w[1] >= lo), len(words))
+        end = next((i for i, w in enumerate(words) if w[1] >= hi), len(words))
+        if 0 < first < end and prev.strip():
+            first = Heard._seam([w for w, _ in words], first, end, by_char, prev)
+        return re.sub(r"\s+", " ", "".join(w for w, _ in words[first:end])).strip()
+
+    @staticmethod
+    def _seam(words, first, end, by_char, prev):
+        """开头的词前一段末尾已经有了、录音里只说了一遍 → 去掉；中间漏了一个词 → 补上"""
+        u, p = ["".join(split_units(w, by_char)) for w in words], split_units(prev, by_char)[-2:]
+        for n in range(len(p), 0, -1):
+            if first + n >= end or u[first:first + n] != p[-n:] or u[max(0, first - n):first] == p[-n:]:
+                continue
+            if prev.strip()[-1] in "。？！?!." and words[first + n - 1].strip()[-1] not in "。？！?!，,、；：;.…":
+                return first
+            return first + n
+        if first >= 3 and len(p) == 2 and u[first - 1] and u[first - 1] != p[1] and u[first - 3:first - 1] == p:
+            return first - 1
+        return first
 
 
 def joins(rule, tail, after):

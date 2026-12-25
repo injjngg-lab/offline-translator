@@ -34,7 +34,7 @@ class SmartPiece(
  * 收音线程每来一窗调 [push]；切段要的识别放到自己的一个后台线程做，做完在下一窗取回，收音不等识别。
  */
 class SmartLine(
-    private val kit: CutKit, private val hear: (FloatArray) -> RawHeard?,
+    private val kit: CutKit, private val hear: (FloatArray, alive: () -> Boolean) -> RawHeard?,
     private val onOpen: () -> Unit, private val onPiece: (SmartPiece) -> Unit, private val onClosed: () -> Unit,
     /** 正在说的这段到目前为止的录音，每半秒一次 */
     private val onDraft: ((FloatArray) -> Unit)?,
@@ -60,6 +60,7 @@ class SmartLine(
         slice(maxOf(open, end - 4), end)
     } }, fromStart)
 
+    private fun at0(sec: Double) = (sec * RATE).toLong()
     private fun at(sec: Double) = (sec * RATE).toLong().coerceIn(0, history.fed)
     private fun slice(from: Double, to: Double): FloatArray = history.slice(maxOf(at(from), history.fed - RATE * HISTORY_SECONDS), at(to)) ?: FloatArray(0)
 
@@ -107,8 +108,16 @@ class SmartLine(
         worker.execute {
             // 停顿处的判断最急，先做；这段已经切掉了的不用做
             val (k, y) = synchronized(todo) { todo.minByOrNull { it.first.kind.ordinal }?.also { todo.remove(it) } } ?: return@execute
-            val h = if (cutter.stale(k)) null else runCatching { hear(y) }.getOrNull()
-            done.add(k to h?.let { Heard.of(it.text, it.tokens, it.times, k.from, kit.lang == "zh") })
+            val h = if (cutter.stale(k)) null else runCatching { hear(y) { !cutter.stale(k) } }.getOrNull()
+            val heard = h?.let { Heard.of(it.text, it.tokens, it.times, k.from, kit.lang == "zh") }
+            if (heard != null) runCatching {
+                cutter.prepare(k, heard)
+                if (k.kind == SmartCut.Kind.PAUSE) kit.scorer.prepare(heard) {
+                    val skip = (at0(maxOf(k.from, k.end - 4)) - at0(k.from)).toInt()
+                    y.copyOfRange(skip.coerceIn(0, y.size), (at0(k.end) - at0(k.from)).toInt().coerceIn(0, y.size))
+                }
+            }
+            done.add(k to heard)
         }
     }
 
