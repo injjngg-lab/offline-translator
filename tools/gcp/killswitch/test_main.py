@@ -16,7 +16,7 @@ import main  # noqa: E402
 
 class R:
     def __init__(self, j=None, code=200):
-        self.j, self.status_code = j or {}, code
+        self.j, self.status_code, self.text = j or {}, code, ""
 
     def json(self):
         return self.j
@@ -27,21 +27,21 @@ class R:
 
 
 class S:
-    def __init__(self, meta_code=200, list_code=200):
-        self.log, self.mc, self.lc = [], meta_code, list_code
+    def __init__(self, rec_code=200, list_code=200):
+        self.log, self.mc, self.lc = [], rec_code, list_code
 
-    def get(self, u):
+    def get(self, u, params=None):
         for k in ("instances", "disks"):
             if u.endswith("aggregated/" + k):
                 return R({"items": {"zones/z1": {k: [{"name": k + "1"}]}, "zones/z2": {}}}, self.lc)
-        return R({"commonInstanceMetadata": {"fingerprint": "f", "items": [{"key": "gh-spend-ok", "value": "1"}, {"key": "x", "value": "y"}]}})
+        return R({"items": [{"name": f"gh-spend-{i}"} for i in range(1, 6)]})
 
     def delete(self, u):
-        self.log.append("del " + u.split("/zones/")[1])
+        self.log.append("del " + u.split("/projects/p/")[1])
         return R()
 
     def post(self, u, json):
-        self.log.append({i["key"]: i["value"] for i in json["items"]})
+        self.log.append(__import__("json").loads(json["description"]))
         return R(code=self.mc)
 
 
@@ -57,9 +57,9 @@ def fire(s, cost, age_h=0.0):
         return False
 
 
-s = S(); assert fire(s, 48.4) and len(s.log) == 1 and s.log[0]["gh-spend"] == "48.40" and s.log[0]["gh-spend-ok"] == "1" and s.log[0]["x"] == "y"
-s = S(); assert fire(s, 250) and s.log[:2] == ["del z1/instances/instances1", "del z1/disks/disks1"] and s.log[2]["gh-spend-ok"] == "0"
-s = S(meta_code=403); assert not fire(s, 250) and s.log[0].startswith("del "), "写不了元数据也必须先停机"
+s = S(); assert fire(s, 48.4) and s.log[0]["spend"] == 48.4 and s.log[0]["ok"] and s.log[1:] == ["del global/instanceTemplates/gh-spend-1", "del global/instanceTemplates/gh-spend-2"], s.log
+s = S(); assert fire(s, 250) and s.log[:2] == ["del zones/z1/instances/instances1", "del zones/z1/disks/disks1"] and s.log[2]["ok"] is False
+s = S(rec_code=403); assert not fire(s, 250) and s.log[0].startswith("del zones"), "记不了读数也必须先停机"
 s = S(list_code=403); assert not fire(s, 250), "列不出机器要报错重试"
 s = S(); assert fire(s, 5, age_h=5) and not s.log, "积压的旧通知不能盖掉新读数"
 print("断路器检查通过")

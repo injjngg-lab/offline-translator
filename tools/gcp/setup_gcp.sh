@@ -5,7 +5,7 @@
 #  1) 服务账号 gh-test-vm：只有“开/删虚拟机”权限（compute.instanceAdmin.v1），不生成任何密钥文件；
 #  2) 工作负载身份池 github：只认指定仓库发出的 GitHub OIDC 令牌，才能扮演 gh-test-vm；
 #  3) 预算 gh-tests（整个结算账号，不只这一个项目——赠金是大家共用的；不扣赠金、按原价算）→ 发到 Pub/Sub → 函数 gh-killswitch：
-#     花费 ≥ 上限的 95% 时删掉项目里所有虚拟机和磁盘，并在项目元数据写 gh-spend-ok=0（工作流见到就不再开机）。
+#     花费 ≥ 上限的 95% 时删掉项目里所有虚拟机和磁盘；每次都记下读数，工作流开机前读，接近上限或没有新读数就不开机。
 set -euo pipefail
 P=$1; BA=$2; CAP=$3; R=${4:-injjngg-lab/offline-translator}
 gcloud config set project "$P" >/dev/null
@@ -34,9 +34,6 @@ gcloud pubsub topics describe gh-budget >/dev/null 2>&1 || gcloud pubsub topics 
 KS=gh-killswitch@$P.iam.gserviceaccount.com
 gcloud iam service-accounts describe "$KS" >/dev/null 2>&1 || gcloud iam service-accounts create gh-killswitch --display-name="花费断路器"
 gcloud projects add-iam-policy-binding "$P" --member="serviceAccount:$KS" --role=roles/compute.instanceAdmin.v1 --condition=None >/dev/null
-# 写项目元数据还要求能“使用”项目默认计算服务账号，缺了会 403（12-25 查出）；只授这一个账号，不授整个项目
-gcloud iam service-accounts add-iam-policy-binding "$N-compute@developer.gserviceaccount.com" \
-  --member="serviceAccount:$KS" --role=roles/iam.serviceAccountUser >/dev/null
 # gen2 函数的构建用默认计算服务账号，新项目要给它构建权限
 gcloud projects add-iam-policy-binding "$P" --member="serviceAccount:$N-compute@developer.gserviceaccount.com" --role=roles/cloudbuild.builds.builder --condition=None >/dev/null || true
 D=$(dirname "$0")/killswitch
