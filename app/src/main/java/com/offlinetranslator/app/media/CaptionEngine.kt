@@ -431,6 +431,8 @@ class CaptionEngine(
             val fastAt = System.currentTimeMillis()
             val fast = _view.value.lines.lastOrNull { it.seg == segNo }?.translation.orEmpty()
             val (pMs, pHow) = polish(segNo, text, from, to)
+            // 关了字幕才翻完的这句不记：清除历史和诊断数据后不能再写回来（R92）
+            if (closed) return@launch
             val finalTr = _view.value.lines.lastOrNull { it.seg == segNo }?.translation.orEmpty()
             // 一键上传诊断数据（R71）：每句字幕的原文、译文和各段耗时（毫秒）。字幕的声音只在内存里，不存
             val openAt = times[0]
@@ -476,7 +478,12 @@ class CaptionEngine(
                 update(text) { if (cur.length >= it.translation.length) it.copy(translation = cur) else it }
             }
             if (tail.isBlank()) tail else TurnWindow.joinTranslation(head, tail, target)
-        }.onFailure { err = it; Log.w(TAG, "字幕翻译失败", it) }.getOrNull() } } finally { finalTranslating.decrementAndGet() }
+        }.onFailure {
+                // 字幕关了：不是翻译出错，别往下写（清除历史时会把旧句子写回来）
+                if (it is kotlinx.coroutines.CancellationException && closed) throw it
+                err = it; Log.w(TAG, "字幕翻译失败", it)
+            }.getOrNull() } } finally { finalTranslating.decrementAndGet() }
+        if (closed) throw kotlinx.coroutines.CancellationException("字幕已关")
         val ms = System.currentTimeMillis() - t0
         if (out == "" && err == null && _view.value.lines.none { it.original == text && !it.done }) return "skipped" to ms
         lastDiag = "${spoken.code}→${target.code} ${ms} ms，${when { err != null -> "出错 " + err!!.javaClass.simpleName + "：" + err?.message?.take(60); out.isNullOrBlank() -> "空"; else -> "${out.length} 字" }}；跳过过时句 $skipped，沿用半句译文 ${if (head.isNotBlank()) "是" else "否"}（整句全沿用 $keptAll 次）；识别：灰字 $grayAsrMs ms、定稿 $finalAsrMs ms"

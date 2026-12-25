@@ -22,6 +22,7 @@
 | 6 | Supertonic 3 | 英/日/越朗读 | BigScience OpenRAIL-M | 中低 | 用户协议已写入用途限制；App 内附许可全文；注明“机器合成语音” |
 | 7 | Hy-MT3-1.8B / 7B（Q4_K_M GGUF，2026-12-12 起替换 Hy-MT2） | 离线翻译 | Apache-2.0（无附加限制） | 低 | 已附许可全文（assets/licenses/hy-mt3.txt，存档 model-licenses/hy-mt3-LICENSE.txt） |
 | 8 | Silero VAD | 说话检测 | MIT | 低 | 已附许可 |
+| 8a | TEN VAD（12-25 起，中英按意思切段用；权重从官方 onnx 导出、推理自己写） | 说话检测 | Apache-2.0 + 附加条款（不得用来和 Agora 的产品竞争；改写版沿用同一许可并注明改动） | 低（只记录） | 已附许可全文（assets/licenses/ten-vad.txt，开头注明改动） |
 | 9 | sherpa-onnx v1.13.7（含 Kotlin 接口源码） | 识别/朗读引擎 | Apache-2.0 | 低（但见第 1 项） | 已附许可 |
 | 10 | kaldi-native-fbank / kaldi-decoder / OpenFst / simple-sentencepiece | sherpa-onnx 内置组件 | Apache-2.0 | 低 | 已附许可 |
 | 11 | ONNX Runtime | 推理运行库 | MIT | 低 | 已附许可 |
@@ -42,6 +43,7 @@
 |-----------|------|------|----------|-----------|
 | `vad` | 说话检测（Silero VAD） | `silero_vad.onnx` | `.../asr-models/silero_vad.onnx` | 2 MB |
 | `asr-sensevoice` | 中文/英语/日语识别 | `sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2` | `.../asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2` | 230 MB |
+| `asr-zh-xiaomi` | 普通话识别（标准档，2026-12-25 起，草稿仍用 SenseVoice） | `ctc.int8.onnx`、`tokens.txt`、`punct.int8.onnx`、`punct-vocab.txt` | 本仓库 release `asr-zh-xiaomi-b1`（由 pkufool/zipformer-xlarge 压缩） | 382 MB |
 | `asr-th` | 泰语识别 | `sherpa-onnx-zipformer-thai-2024-06-20.tar.bz2` | `.../asr-models/sherpa-onnx-zipformer-thai-2024-06-20.tar.bz2` | 160 MB |
 | `asr-en-parakeet-0.6b` | 英语识别（高质量档） | `sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2` | `.../asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2` | 631 MB |
 | `asr-ja-haas` | 日语识别（两档，2026-12-14 起） | `sherpa-onnx-nemo-haas-ja-v1.0-int8.tar.bz2` | `.../asr-models/sherpa-onnx-nemo-haas-ja-v1.0-int8.tar.bz2` | 541 MB |
@@ -68,6 +70,7 @@
 | 模型包 id | 上游模型 | 许可 |
 |-----------|----------|------|
 | `asr-en-parakeet-0.6b` | nvidia/parakeet-tdt-0.6b-v2 | CC-BY-4.0（压缩包 README 注明） |
+| `asr-zh-xiaomi` | pkufool/zipformer-xlarge；标点模型 ct-transformer（达摩院，sherpa-onnx 转换版） | Apache-2.0（模型页注明） |
 | `asr-ja-haas` | NeMo HAAS 日语 v1.0（sherpa-onnx 转换版） | Apache-2.0（压缩包 README 注明，上线前复核原始模型页） |
 | `asr-ko-moonshine` | Moonshine tiny 韩语 | Moonshine Community License（非英语模型商用需另行授权） |
 | `asr-vi-30m` | hynt/Zipformer-30M-RNNT-6000h | **CC-BY-NC-ND，禁止商用**；App 内 `ModelPack.note` 已注明，应用内许可页 `assets/licenses/zipformer-vi.txt` 已改为此模型（许可版本号待对照上游模型页复核） |

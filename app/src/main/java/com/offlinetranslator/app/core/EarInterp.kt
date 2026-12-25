@@ -179,6 +179,11 @@ class EarFollow(
     private fun alignSrc(old: String, new: String): Int {
         if (old.isEmpty()) return 0
         if (new.startsWith(old)) return old.length
+        // 念过的比现在屏幕上的还长（草稿带着下一句的开头，准确版只到这一句）：现在的结尾在念过的里面差不多的位置，就是全念过了
+        if (new.length < old.length && new.length >= COVERED_TAIL) {
+            val at = old.indexOf(new.substring(new.length - COVERED_TAIL), maxOf(0, new.length - COVERED_TAIL - COVERED_SLACK))
+            if (at >= 0 && at + COVERED_TAIL <= new.length + COVERED_SLACK) return new.length
+        }
         val k = minOf(old.length, if (srcTight(old)) 4 else 10)
         if (k >= 3) {
             val tail = old.substring(old.length - k)
@@ -233,6 +238,8 @@ class EarFollow(
     companion object {
         const val ANCHOR = 6
         const val BACKOFF = 2
+        private const val COVERED_TAIL = 6
+        private const val COVERED_SLACK = 8
         /** 一小段至少几个字（词）才念 */
         const val MIN_UNITS = 4
         /** 没有句读时，攒到这么多字（词）也念 */

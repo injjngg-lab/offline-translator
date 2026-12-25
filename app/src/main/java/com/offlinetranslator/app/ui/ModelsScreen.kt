@@ -122,8 +122,9 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
     var confirmDelete by remember { mutableStateOf<ModelPack?>(null) }
 
     val needed = remember(refresh) {
-        ModelCatalog.packsFor(listOf(settings.myLang, settings.partnerLang), settings.mtModelUrl, settings.qualityTier)
-            .map { it.id }.toSet()
+        val pair = listOf(settings.myLang, settings.partnerLang)
+        ModelCatalog.packsFor(pair, settings.mtModelUrl, settings.qualityTier).map { it.id }.toSet() -
+            ModelCatalog.upgradesFor(pair, settings.qualityTier, models::isInstalled).map { it.id }.toSet()
     }
     /** 默认一起下的（旁听/耳机同传用）：算进“全部下载”，但没有它也能对话；用户自己删过就不再算 */
     val extras = remember(refresh) {
@@ -134,7 +135,8 @@ fun ModelsScreen(controller: ConversationController, onBack: () -> Unit) {
         val tier = settings.qualityTier
         val current = ModelCatalog.allPacks(settings.mtModelUrl, tier)
         val others = QualityTier.entries.filter { it != tier }
-            .flatMap { ModelCatalog.allAsrPacks(it) + ModelCatalog.mtPackFor(it, settings.mtModelUrlFor(it)) }
+            .flatMap { ModelCatalog.allAsrPacks(it) + ModelCatalog.asrExtrasFor(com.offlinetranslator.app.core.Lang.entries, it) + ModelCatalog.mtPackFor(it, settings.mtModelUrlFor(it)) }
+            .plus(ModelCatalog.REPLACED_PACKS)
             .filter { p -> current.none { it.id == p.id } && (models.isInstalled(p) || models.unfinishedMb(p) > 0) }
         (current + others).distinctBy { it.id }
     }

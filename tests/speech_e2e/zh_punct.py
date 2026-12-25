@@ -14,6 +14,15 @@ _ANOTA = re.compile(r"([\u4e00-\u9fff])[不没]\1")          # 走不走、好�
 _KNOW = re.compile(r"不知道|不管|无论|看看|不论")
 
 
+def write_vocab(model, dst):
+    """标点模型的字表（“词 编号”一行一个）给 App 用：[_TOK] 只会切出单个字符和英文数字串，多字中文词用不上，不写（27 万条剩几万，省内存）"""
+    import onnx
+    meta = {p.key: p.value for p in onnx.load(str(model), load_external_data=False).metadata_props}
+    keep = {t: i for i, t in enumerate(meta["tokens"].split("|")) if len(t) == 1 or t == meta["unk_symbol"] or re.fullmatch(r"[a-z0-9'.\-]+", t)}
+    with open(dst, "w", encoding="utf-8", newline="\n") as f:
+        f.writelines(f"{t} {i}\n" for t, i in keep.items())
+
+
 class ZhPunct:
     def __init__(self, model, threads=1):
         import onnxruntime as ort
@@ -74,6 +83,7 @@ def fix_case(text):
     def spell(m):
         g = m.group()
         return g if g in ("I I", "A A") else g.replace(" ", "")
+    text = re.sub(r"A A(?= ?制)", "AA", text)   # AA 制
     t = _SPELL.sub(spell, text)
 
     def word(m):

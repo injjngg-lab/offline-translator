@@ -15,8 +15,12 @@ import com.offlinetranslator.app.mt.SpeechSegmenter
  *   每段带前 2 段原文当上文单独翻；某段原文和上文都没变就沿用上次的译文（[cached]），所以每次通常只翻新来的那一段，
  *   前面被重识别改了字的那段才重翻。比整轮重译快、屏幕上已有的译文也很少变。
  * 实测（tests/speech_e2e/longform_bench.py，App 同款切段，真人长段对话 + 长播报）见 docs/acceptance/delivery-log.md D-015。
+ *
+ * D-001D 按意思切段（[ends] 不为 null）：每段切得完整、识别时自己带着两侧的声音，不再连前面几段整轮重认，来一段定稿一段；
+ * 前一段停在半句上时（[SentenceJoin] 看切口两边的文字），把那半句留到这一段开头一起翻。中文也这样做。
  */
-class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int = openSecondsFor(from) * SAMPLE_RATE) {
+class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int = openSecondsFor(from) * SAMPLE_RATE,
+                 private val ends: SentenceJoin? = null) {
     companion object {
         /** 未定稿部分最多多少秒录音（再长就把前面定稿）。实测 10/20/30 秒：英语真人对话 10 秒起就有同样的收益，日语 20 秒比 10 秒好 */
         const val MAX_OPEN_SECONDS = 20
@@ -118,6 +122,17 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
             val t = piece.trim()
             val m = SENT_END.findAll(t).lastOrNull() ?: return "" to t
             return t.substring(0, m.range.last + 1).trim() to t.substring(m.range.last + 1).trim()
+        }
+
+        /** 中文那半句最多多少个字 */
+        const val TAIL_MAX_CHARS = 60
+        private val TIGHT_END = Regex("[。！？?!](?=.)")
+
+        /** [splitTail] 的中文版：在最后一个后面还有话的句号处拆 */
+        fun splitTailTight(piece: String): Pair<String, String> {
+            val t = piece.trim()
+            val m = TIGHT_END.findAll(t).lastOrNull() ?: return "" to t
+            return t.substring(0, m.range.last + 1) to t.substring(m.range.last + 1).trim()
         }
 
         private fun words(s: String) = s.trim().split(Regex("\\s+")).count { it.isNotEmpty() }
@@ -256,6 +271,11 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
     /** 未定稿部分第一片是不是“上一段留下的半句 + 这一段开头”接成的（翻译把它当完整句翻；诊断统计替换前后用） */
     fun tailJoined(i: Int): Boolean = i == 0 && carrySource.isNotEmpty()
 
+    /** 能不能把没说完的半句留给下一段：原来只有按空格分词的语言做，按意思切的段中文也做 */
+    private val holds = ends != null || !tight(from)
+    private fun tailOf(piece: String) = if (tight(from)) splitTailTight(piece) else splitTail(piece)
+    private fun shortTail(tail: String) = if (tight(from)) tail.length <= TAIL_MAX_CHARS else words(tail) <= if (ends != null) SentenceJoin.MAX_WORDS else TAIL_MAX_WORDS
+
     /**
      * 未定稿部分按 [pieces] 分片、最后一段是硬切的话，定稿时最后那片半句会不会留给下一段（和 [commit] 里的判断一样，
      * 只是不看译文齐没齐）。D-008E：会留的就不用先把它单独翻好给拼接再截用（省一次翻译）。
@@ -270,6 +290,7 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
     fun withCarry(text: String): String {
         if (carrySource.isEmpty()) return text
         val t = text.trimStart()
+        if (tight(from)) return carrySource + t
         val first = t.takeWhile { !it.isWhitespace() }
         // 句子中间接上来的第一个词：只有常见虚词才改小写（专名不能改）
         val head = if (first.isNotEmpty() && first[0].isUpperCase() && first.drop(1).none { it.isUpperCase() } && SeamMerge.isFunctionWord(first))
@@ -295,6 +316,9 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
     /** 每段的译文缓存：上文 + 原文 → 译文 */
     private val memo = HashMap<String, String>()
 
+    /** 最近一段话说到什么时候（毫秒）；按意思切的段用它算和下一段隔了多久 */
+    var endMs = 0L
+
     /** 这一轮（一个气泡）已经并进来几段录音、一共多少采样 */
     var segments = 0
         private set
@@ -305,7 +329,8 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
      * 这个气泡够长了，下一段话另起一个气泡（D-031L）：真机 12-23 一口气说十几分钟时一个气泡并进了 40 段，
      * 原文译文越拉越长、最新的话要滚很远才看到。到 [BUBBLE_SEGMENTS] 段或 [BUBBLE_SECONDS] 秒就不再并。
      */
-    val full: Boolean get() = segments >= BUBBLE_SEGMENTS || heardSamples >= BUBBLE_SECONDS.toLong() * SAMPLE_RATE
+    val full: Boolean get() = (segments >= BUBBLE_SEGMENTS || heardSamples >= BUBBLE_SECONDS.toLong() * SAMPLE_RATE) &&
+        !(ends != null && segments < BUBBLE_SEGMENTS * 2 && ends.open(openPieces.lastOrNull().orEmpty()))   // 正停在半句上：说完这句再换气泡
 
     /** 未定稿的录音有几段（提前识别用它核对“前面几段”有没有变） */
     val openCount: Int get() = open.size
@@ -315,12 +340,15 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
 
     /** 再来一段 [n] 个采样的录音时，要不要先把未定稿部分定稿 */
     fun wouldCommit(n: Int): Boolean =
-        open.isNotEmpty() && openSamples + GAP_SAMPLES * open.size + n > maxOpenSamples
+        open.isNotEmpty() && (ends != null || openSamples + GAP_SAMPLES * open.size + n > maxOpenSamples)
 
     /**
      * 新的一段录音并进这一轮。需要时先把未定稿部分定稿（返回 true）。之后由调用方用 [windowAudio] 重新识别、写 [openSource]。
+     * 按意思切的段传 [next]（这段识别出来的文字）和 [gapMs]（和上一段之间停了多久）：据此决定上一段最后那半句要不要留下来一起翻。
      */
-    fun admit(samples: FloatArray, overlap: Int = 0, cut: Boolean = false): Boolean {
+    fun admit(samples: FloatArray, overlap: Int = 0, cut: Boolean = false, next: String = "", gapMs: Long = 0): Boolean {
+        if (ends != null && openCut.isNotEmpty())
+            openCut[openCut.size - 1] = gapMs in -200 until SentenceJoin.MAX_GAP_MS && ends.joins(openPieces.lastOrNull().orEmpty(), next)
         val ov = overlap.coerceIn(0, samples.size)
         val c = wouldCommit(samples.size - ov)
         if (c) commit()
@@ -354,8 +382,8 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
     fun commit() {
         // 最后一段是硬切的、最后一片是没说完的半句（[splitOpen] 已经把它单独拆成一片）：这半句先不定稿，留给下一段
         val tail = openPieces.lastOrNull()?.trim().orEmpty()
-        val hold = !tight(from) && openCut.lastOrNull() == true && tail.isNotEmpty() && openPieces.size == openOuts.size &&
-            splitTail(tail).first.isEmpty() && words(tail) <= TAIL_MAX_WORDS
+        val hold = holds && openCut.lastOrNull() == true && tail.isNotEmpty() && openPieces.size == openOuts.size &&
+            tailOf(tail).first.isEmpty() && shortTail(tail)
         val keepPieces = if (hold) openPieces.dropLast(1) else openPieces
         val keepOuts = if (hold) openOuts.dropLast(1) else openOuts
         committedPieces.addAll(keepPieces.filter { it.isNotBlank() }.ifEmpty { if (hold) emptyList() else listOfNotNull(openSource.takeIf { it.isNotBlank() }) })
@@ -363,10 +391,10 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         memo.clear()
         if (hold) {
             committedParas.addAll(keepPieces.zip(keepOuts) { a, b -> Para(a, b) })
-            val src = keepPieces.filter { it.isNotBlank() }.joinToString(" ")
+            val src = keepPieces.filter { it.isNotBlank() }.joinToString(if (tight(from)) "" else " ")
             if (src.isNotEmpty()) { committedSource = joinSource(committedSource, src); realStop = true }
             committedTranslation = keepOuts.fold(committedTranslation) { acc, t -> joinTranslation(acc, t, to) }
-            carrySource = tail.trimEnd('.', ' ')
+            carrySource = if (ends != null) tail.trimEnd('.', ' ', '?', '!', '…', ',', '。', '！', '？', '，', '、') else tail.trimEnd('.', ' ')
             carryOut = openOuts.last()
         } else {
             committedParas.addAll(openParas(openPieces, openOuts))
@@ -396,9 +424,9 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
         val base = if (openPieces.isEmpty() || open.size + pendingSegments <= 1) listOf(text.trim())
         else splitLike(text, openPieces, from).filter { it.isNotEmpty() }.ifEmpty { listOf(text.trim()) }
         // 最新一段是硬切的（D-033L 第 3 步）：最后一片里说完整的句子和后面没说完的半句拆开，半句单独一片（定稿时留给下一段，见 [commit]）
-        if (tight(from) || pendingSegments != 0 || openCut.lastOrNull() != true) return base
-        val (head, tail) = splitTail(base.last())
-        return if (head.isNotEmpty() && tail.isNotEmpty() && words(tail) <= TAIL_MAX_WORDS) base.dropLast(1) + head + tail else base
+        if (!holds || pendingSegments != 0 || openCut.lastOrNull() != true) return base
+        val (head, tail) = tailOf(base.last())
+        return if (head.isNotEmpty() && tail.isNotEmpty() && shortTail(tail)) base.dropLast(1) + head + tail else base
     }
 
     /** 整轮重识别结果过一遍把关（见 [keepStable]）：已经显示过的几段里变差的换回旧的 */
@@ -420,7 +448,7 @@ class TurnWindow(val from: Lang, val to: Lang, private val maxOpenSamples: Int =
      * 只管未定稿部分第一段（英语等整轮窗口 10 秒、硬切 12 秒，硬切后的段总是先把前面定稿）。
      */
     fun seamFor(pieces: List<String>, i: Int): String? = when {
-        i != 0 || pieces.isEmpty() -> null
+        i != 0 || pieces.isEmpty() || ends != null -> null
         // 上一段的半句已经接在这一片前面了（D-033L 第 3 步），不用再拼
         carrySource.isNotEmpty() -> null
         cutBeforeOpen -> committedPieces.lastOrNull()?.takeIf { it.isNotBlank() }

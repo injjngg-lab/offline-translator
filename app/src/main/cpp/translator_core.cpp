@@ -146,7 +146,9 @@ std::atomic<int> TranslatorEngine::busy_threads_{0};
 
 int TranslatorEngine::share_threads(int want, int busy, int cores) {
     if (busy <= 0 || cores <= 0) return want;
-    return std::max(1, std::min(want, std::max(2, cores - busy)));
+    // 识别在跑时再空出一个核（D-001D）：边说边出时草稿识别几乎一直在跑，4 核上混元 3 + 草稿 1 把核占满，
+    // 收音、界面也要处理器，草稿一次从 0.7 秒拖到 3 秒，中文原文 12 秒不动。8 核手机上混元 7 → 6。
+    return std::max(1, std::min(want, std::max(2, cores - busy - 1)));
 }
 
 int TranslatorEngine::process(llama_context *ctx, llama_batch_ext *batch) {

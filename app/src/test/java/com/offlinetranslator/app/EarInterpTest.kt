@@ -214,4 +214,14 @@ class EarInterpTest {
         // 很久以后：念完了，不再加速
         assertEquals(1.0f, c.push(1_000_000, "好的谢谢", Lang.ZH, 1.0f), 1e-6f)
     }
+
+    @Test
+    fun draftLongerThanFinalIsNotSpokenAgain() {
+        // 回头切：草稿念到了下一句的开头，准确版只到这一句——这一句不再念
+        val f = EarFollow(tight = true)
+        f.update(listOf(Item(1, "首领把男孩叫到面前，问他想要什么。然后他说，")))
+        val first = f.update(listOf(Item(1, "首领把男孩叫到面前，问他想要什么。然后他说，")))
+        assertEquals("首领把男孩叫到面前，问他想要什么。然后他说，", first.joinToString(""))
+        assertEquals(emptyList<String>(), f.update(listOf(Item(1, "首领把男孩叫到面前，问他想要什么。", final = true))))
+    }
 }

@@ -17,6 +17,9 @@ import javax.net.ssl.SSLException
 /** 服务器返回了非 2xx 状态码 */
 class HttpStatusException(val code: Int) : IOException("HTTP $code")
 
+/** 自动补下途中换到了移动数据等计费网络：先停下，不算失败；已下的部分留着，下次自动接着下 */
+class MeteredNetworkException : IOException("metered")
+
 /** 把下载异常翻译成用户看得懂的中文，并判断值不值得自动重试 */
 object DownloadErrors {
 
@@ -48,6 +51,10 @@ object DownloadErrors {
             else -> e.cause?.let { friendly(it) } ?: (e.message?.takeIf { com.offlinetranslator.app.i18n.L10n.looksFriendly(it) } ?: tr("下载失败"))
         }
     }
+
+    /** 解压出错是不是压缩包本身坏了：是的话要删掉重下（留着的话每次重试都接着解同一个坏包，永远装不上）。空间不够、被取消不算 */
+    fun badArchive(e: Throwable): Boolean =
+        e is Exception && e !is kotlinx.coroutines.CancellationException && !isNoSpace(e)
 
     private fun isNoSpace(e: Throwable): Boolean {
         var t: Throwable? = e
