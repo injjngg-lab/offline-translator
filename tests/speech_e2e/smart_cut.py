@@ -1,0 +1,489 @@
+#!/usr/bin/env python3
+"""按意思切段（D-001D）的 Python 对照，和 app/src/main/java/com/offlinetranslator/app/cut/ 逐个对应：
+SentenceEnd（句末小模型）、CutRule、PauseScorer（停顿打分）、TenVad（说话检测）、quietest（找最轻处）、SmartCut（切段逻辑）。
+两边读同一批权重 app/src/main/assets/cut/。改了一边要同步另一边，SmartCutMirrorTest 用 gen_smart_cut_expected.py 生成的数据核对。
+
+整链路测试用法：
+    vad = TenVad(); probs = vad.windows(x, threshold)        # x：16 kHz、-1～1
+    cuts = run(x, probs, "en", recognize)                    # recognize(b, e) -> (text, tokens, times)，b、e 是采样位置
+"""
+import math
+import os
+import re
+import struct
+from collections import deque
+from dataclasses import dataclass
+
+import numpy as np
+
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "app", "src", "main", "assets", "cut")
+RATE, WINDOW = 16000, 512
+FRAME = WINDOW / RATE
+
+
+def _sig(x):
+    return 1 / (1 + np.exp(-x))
+
+
+class SentenceEnd:
+    def __init__(self, lang):
+        b = open(os.path.join(ASSETS, f"end-{lang}.bin"), "rb").read()
+        n, self.left, self.right, d, h, m, t = struct.unpack(">7i", b[:28])
+        at = 28 + t
+        self.vocab = {w: i + 2 for i, w in enumerate(b[28:at].decode().split("\n"))}
+        scale = np.frombuffer(b, ">f4", n, at).astype(np.float32)
+        at += 4 * n
+        self.emb = np.frombuffer(b, np.int8, n * d, at).reshape(n, d) * scale[:, None]
+        at += n * d
+        out = []
+        for shape in ((3 * h, d), (3 * h, h), (3 * h,), (3 * h,), (m, h + self.right * d), (m,), (3, m), (3,)):
+            k = int(np.prod(shape))
+            out.append(np.frombuffer(b, ">f4", k, at).astype(np.float32).reshape(shape))
+            at += 4 * k
+        self.wih, self.whh, self.bih, self.bhh, self.w0, self.b0, self.w1, self.b1 = out
+        self.h = h
+
+    def probs(self, before, after):
+        """[句中, 逗号处, 句末]"""
+        ids = [self.vocab.get(w, 1) for w in before[-self.left:]]
+        n, h = self.h, np.zeros(self.h, np.float32)
+        for i in [0] * (self.left - len(ids)) + ids:
+            a, b = self.wih @ self.emb[i] + self.bih, self.whh @ h + self.bhh
+            g = _sig(a[:2 * n] + b[:2 * n])
+            c = np.tanh(a[2 * n:] + g[:n] * b[2 * n:])
+            h = (1 - g[n:]) * c + g[n:] * h
+        r = [self.vocab.get(w, 1) for w in after[:self.right]]
+        f = np.concatenate([h] + [self.emb[i] for i in r + [0] * (self.right - len(r))])
+        o = self.w1 @ np.maximum(self.w0 @ f + self.b0, 0) + self.b1
+        o = np.exp(o - o.max())
+        return o / o.sum()
+
+
+EN_OPEN = set("a an the and but or nor so because if that which who whose where when while as than of to in on at by for from with into about like is are was were am be been "
+              "isn't aren't wasn't weren't don't doesn't didn't won't can't couldn't wouldn't shouldn't i'm you're we're they're he's she's it's that's there's i've you've we've "
+              "my your his her our their its very really actually just basically not no".split())
+ZH_OPEN = tuple("和 跟 把 被 在 就 也 都 很 因为 所以 但是 如果 而且 或者 以及 对于 关于 然后 那个 这个 就是 不 没 一个 比如 比如说 可能 还 又 再 最 太 更 从 向 给 让 与 而 并 且 "
+                "虽然 不过 只 才 每 其实 的话 的话呢 就是说 呃 同时 同时呢 的时候 一般来讲 一般来说 什么什么 代表着是 是因为".split())
+FUNCTION_WORDS = set("a an the to of in on at for with from by and but or so because that which who if when while as than is are was were be been am do does did have has had will would can could "
+                     "should may might must i you he she we they it my your his her our their this these those not no very just like um uh well".split())
+
+
+class CutRule:
+    def __init__(self, lang):
+        self.lang, self.model = lang, SentenceEnd(lang)
+        self.left_words, self.right_words, self.words_after, self.min_seconds, self.comma, self.lag = {
+            "en": (15, 3, 2, 2.5, 0.3, 0.4), "zh": (23, 5, 4, 2.0, 0.8, 0.0)}[lang]
+
+    def units(self, text):
+        if self.lang == "zh":
+            return re.findall(r"[a-z0-9']+|[\u4e00-\u9fff]", text.lower())
+        return [w for w in (re.sub(r"[^a-z0-9']", "", v) for v in text.lower().split()) if w]
+
+    def finished(self, text):
+        if self.lang == "zh":
+            t = "".join(self.units(text))
+            return bool(t) and not t.endswith(ZH_OPEN)
+        t = text.strip()
+        if not t or t.endswith(("...", "…", ",", "-", "—")):
+            return False
+        w = [v for v in (re.sub(r"[^a-z']", "", u) for u in t.lower().split()) if v]
+        return bool(w) and w[-1] not in EN_OPEN
+
+
+@dataclass
+class Heard:
+    text: str
+    words: list          # [文字（带后面的标点）, 开始, 最后一小截]
+    last_sound: float
+
+    @staticmethod
+    def of(text, tokens, times, start, by_char):
+        out, sound = [], None
+        for k, at in zip(tokens, times):
+            raw = k.replace("▁", " ")
+            t = raw.strip()
+            at = math.floor((start + at) * 1000 + 0.5) / 1000
+            if t and any(c not in ".,?!" for c in t):
+                sound = at
+            if by_char:
+                if not t:
+                    continue
+                if all(c in "。？！?!，,、；：;.…" for c in t):
+                    if out:
+                        out[-1][0] += t
+                else:
+                    out.append([t, at, at + 0.2])
+            elif raw.startswith(" ") or not out:
+                out.append([t, at, at])
+            else:
+                out[-1][0] += raw
+                out[-1][2] = at
+        return Heard(text, [w for w in out if w[0]], sound)
+
+    @staticmethod
+    def within(tokens, times, lo, hi, by_char):
+        """只留开始时刻在 [lo, hi) 里的词（秒，从这截录音开头算），接成文字"""
+        words = []
+        for k, at in zip(tokens, times):
+            raw = k.replace("▁", " ")
+            glue = all(c in "。？！?!，,、；：;.…" for c in raw.strip()) if by_char else not raw.startswith(" ")
+            if glue and words:
+                words[-1][0] += raw
+            else:
+                words.append([raw, at])
+        return re.sub(r"\s+", " ", "".join(w for w, at in words if lo <= at < hi)).strip()
+
+
+def joins(rule, tail, after):
+    """SentenceJoin.joins：前一段最后一片和紧接着的一段是不是一句话"""
+    l, r = rule.units(tail), rule.units(after)
+    if not l or not r:
+        return False
+    if len(l) >= 4 and len(l) == len(r) and sum(x != y for x, y in zip(l, r)) * 6 <= len(l):   # 同一句话又说一遍：是两句
+        return False
+    if rule.lang == "en":
+        if tail.strip()[-1] not in ".?!" or after.strip()[0].islower():
+            return True
+        return r[0] not in ("and", "but", "so", "because") and rule.model.probs(l, r)[2] < 0.25
+    return rule.model.probs(l, r)[2] < 0.4
+
+
+def split_tail(piece, lang):
+    """TurnWindow.splitTail / splitTailTight：说完整的句子 + 后面没说完的半句"""
+    t = piece.strip()
+    m = list(re.finditer(r"[。！？?!](?=.)" if lang == "zh" else r"(?<![A-Z])(?<!\bMr)(?<!\bMrs)(?<!\bMs)(?<!\bDr)(?<!\bSt)(?<!\bvs)(?<!\betc)[.!?][\"”’)]*\s+(?=\S)", t))
+    return (t[:m[-1].end()].strip(), t[m[-1].end():].strip()) if m else ("", t)
+
+
+def prosody(x):
+    """说话停下之前（最多 4 秒）的音调、音量走势，10 个数"""
+    win, hop = 640, 160
+    n = max(0, 1 + (len(x) - win) // hop)
+    if n < 20:
+        return np.zeros(10, np.float32)
+    f = np.lib.stride_tricks.sliding_window_view(x.astype(np.float64), win)[::hop][:n]
+    f = f - f.mean(1, keepdims=True)
+    en = (f * f).sum(1)
+    ac = np.stack([(f[:, :win - k] * f[:, k:]).sum(1) for k in range(RATE // 400, RATE // 70)], 1)
+    f0 = np.where((en >= 1e-4) & (ac.max(1) / (en + 1e-9) > 0.45), RATE / (ac.argmax(1) + RATE // 400), 0.0)
+    voiced = int((f0 > 0).sum())
+    ref = float(np.median(np.log(f0[f0 > 0]))) if voiced > 5 else 0.0
+    tail = lambda k: np.log(f0[-k:][f0[-k:] > 0])
+    slope = lambda y: float(np.polyfit(np.arange(len(y)), y, 1)[0])
+    l20, l50 = tail(20), tail(50)
+    k = n - 1
+    while k >= 0 and f0[k] <= 0:
+        k -= 1
+    j = k
+    while j >= 0 and f0[j] > 0:
+        j -= 1
+    loud = np.log(en + 1e-6)
+    return np.array([
+        l20.mean() - ref if len(l20) else 0, slope(l50) * 100 if len(l50) > 8 else 0, l50.min() - ref if len(l50) else 0,
+        (k - j) / 100, (n - 1 - k) / 100, loud[-20:].mean() - np.percentile(loud, 80), slope(loud[-50:]) * 100 if n >= 50 else 0,
+        (f0[-100:] > 0).mean(), ref, voiced / n], np.float32)
+
+
+class PauseScorer:
+    def __init__(self, rule):
+        self.rule = rule
+        if rule.lang == "en":
+            lines = open(os.path.join(ASSETS, "pause-en.txt")).read().strip().split("\n")
+            self.base = float(lines[0])
+            self.trees = [[float(n[1:]) if n[0] == "=" else (int(n.split(":")[0]), float(n.split(":")[1]), int(n.split(":")[2]), int(n.split(":")[3]))
+                           for n in l.split(" ")] for l in lines[1:]]
+
+    def tree(self, f):
+        s = self.base
+        for t in self.trees:
+            n = t[0]
+            while isinstance(n, tuple):
+                n = t[n[2] if float(f[n[0]]) <= n[1] else n[3]]
+            s += n
+        return 1 / (1 + math.exp(-s))
+
+    def score(self, heard, open_from, speech_end, sound):
+        r = self.rule
+        if r.lang == "zh":
+            w = r.units(heard.text)
+            if not w:
+                return 0.0
+            if not r.finished(heard.text):
+                return 0.25
+            q = r.model.probs(w, [])
+            return float(q[2] + 0.7 * q[1])
+        t = heard.text.strip()
+        w = r.units(t)
+        p, p2, tail = r.model.probs(w, []), r.model.probs(w[:-1], []), t[-1]
+        since = 0
+        for v in reversed(t.split()[:-1]):
+            if v[-1] in ".?!":
+                break
+            since += 1
+        gap = speech_end - heard.last_sound if heard.last_sound is not None else 2.0
+        f = [p[2], p[1], p[0], p2[2], tail in ".!", tail == "?", tail == ",", bool(w) and w[-1] in FUNCTION_WORDS,
+             len(w), since, min(gap, 3.0), min(speech_end - open_from, 20.0)]
+        return self.tree(np.concatenate([np.array(f, np.float32), prosody(sound())]))
+
+
+def quietest(x, lo, hi, win):
+    """[lo, hi] 秒之间连着 win 秒能量最小处的中点（秒）；范围太短就取正中"""
+    a, b = (min(max(int(v * RATE), 0), len(x)) for v in (lo, hi))
+    if b - a < int(2 * win * RATE):
+        return (lo + hi) / 2
+    n = int(win * RATE)
+    s = np.concatenate([[0], np.cumsum(x[a:b].astype(np.float64) ** 2)])
+    at = np.arange(0, len(s) - n, 160)
+    return (a + int(at[np.argmin(s[at + n] - s[at])]) + n / 2) / RATE
+
+
+class TenVad:
+    """每 256 个采样一步；[windows] 每 512 个采样取两步里大的，门槛换算到 0.5"""
+
+    def __init__(self):
+        b, at, w = open(os.path.join(ASSETS, "ten-vad.bin"), "rb").read(), 0, []
+        while at < len(b):
+            n = struct.unpack(">i", b[at:at + 4])[0]
+            w.append(np.frombuffer(b, ">f4", n, at + 4).astype(np.float32))
+            at += 4 + 4 * n
+        self.mean, self.scale, self.window = w[:3]
+        self.k0, self.p0, self.b0 = w[3].reshape(3, 3), w[4], w[5]
+        self.conv = [(w[6].reshape(16, 3), w[7].reshape(16, 16), w[8], 1), (w[9].reshape(16, 3), w[10].reshape(16, 16), w[11], 0)]
+        self.lstm = [(w[12].reshape(256, 80), w[13].reshape(256, 64), w[14][:256] + w[14][256:]), (w[15].reshape(256, 64), w[16].reshape(256, 64), w[17][:256] + w[17][256:])]
+        self.d1, self.d1b, self.d2, self.d2b = w[18].reshape(128, 32), w[19], w[20], w[21][0]
+        top = 2595 * math.log10(1 + 8000 / 700)
+        e = [int(700 * (10 ** (top * i / 41 / 2595) - 1) * 1025 / 16000) for i in range(42)]
+        self.mel = np.zeros((40, 513), np.float32)
+        for i in range(40):
+            for j in range(e[i] + 1, e[i + 2]):
+                self.mel[i, j] = (j - e[i]) / (e[i + 1] - e[i]) if j <= e[i + 1] else (e[i + 2] - j) / (e[i + 2] - e[i + 1])
+
+    def steps(self, x):
+        n = len(x) // 256
+        y = np.concatenate([np.zeros(513, np.float32), x[:n * 256].astype(np.float32) * 32768])
+        # 预加重的“上一个采样”在每一步开头取的是上一步窗口的最后一个，照 App（官方也这样）
+        f = np.lib.stride_tricks.sliding_window_view(y[1:], 768)[::256][:n].copy()
+        prev = np.concatenate([np.concatenate([[0], f[:-1, -1]])[:, None], f[:, :-1]], 1)
+        spec = np.abs(np.fft.rfft((f - 0.97 * prev) * self.window, 1024)) ** 2
+        m = np.zeros((n, 41), np.float32)
+        m[:, :40] = np.log(spec @ self.mel.T + 1e-10) - 20.794415
+        m = (m - self.mean) * self.scale
+        m = np.concatenate([np.zeros((2, 41), np.float32), m])
+        a = sum(self.k0[r, k] * m[r:n + r, k:k + 39] for r in range(3) for k in range(3))
+        v = np.maximum(a[:, None] * self.p0[:, None] + self.b0[:, None], 0)
+        v = np.stack([v[:, :, 2 * i:2 * i + 3].max(2) for i in range((v.shape[2] - 3) // 2 + 1)], 2)
+        for k, p, b, pad in self.conv:
+            v = np.pad(v, ((0, 0), (0, 0), (pad, 1)))
+            d = np.stack([(v[:, :, 2 * i:2 * i + 3] * k).sum(2) for i in range((v.shape[2] - 3) // 2 + 1)], 2)
+            v = np.maximum(np.einsum("oc,nci->noi", p, d) + b[:, None], 0)
+        flat, s, out = v.transpose(0, 2, 1).reshape(n, -1), [np.zeros(64, np.float32) for _ in range(4)], np.zeros(n, np.float32)
+        for t in range(n):
+            u = flat[t]
+            for i, (wx, wh, b) in enumerate(self.lstm):
+                g = wx @ u + wh @ s[2 * i] + b
+                s[2 * i + 1] = _sig(g[128:192]) * s[2 * i + 1] + _sig(g[:64]) * np.tanh(g[192:])
+                u = s[2 * i] = _sig(g[64:128]) * np.tanh(s[2 * i + 1])
+            out[t] = _sig(np.maximum(np.concatenate([s[2], s[0]]) @ self.d1 + self.d1b, 0) @ self.d2 + self.d2b)
+        return out
+
+    def windows(self, x, threshold=0.5):
+        p = self.steps(x)
+        p = p[:len(p) // 2 * 2].reshape(-1, 2).max(1)
+        return np.where(p >= threshold, 0.5 + 0.5 * (p - threshold) / (1 - threshold), 0.5 * p / threshold).astype(np.float32)
+
+
+class SmartCut:
+    """逐窗喂说话概率；回调和常数的含义见 SmartCut.kt"""
+    PRE_ROLL, CHECK, WAIT_FAST, WAIT_MID, WAIT_SLOW, SCORE_DONE, SCORE_OPEN, SCORE_SPAN = 0.3, 0.2, 0.25, 0.55, 1.3, 0.6, 0.3, 12.0
+    HOLD_PRE_ROLL, PAUSE_PATIENCE = 2.0, 0.9
+    MIN_SPEECH, DRAFT_AFTER, DRAFT_EVERY, TOP, LOW, DIP, HARD, LONG_PATIENCE = 0.25, 3.5, 0.5, 0.95, 0.65, 0.3, 16.0, 2.5
+
+    def __init__(self, rule, ask, cut, quiet, score, from_start=False):
+        self.from_start = from_start
+        self.rule, self.ask, self.cut, self.quiet, self.score = rule, ask, cut, quiet, score
+        self.frames, self.now, self.open, self.last_cut, self.silence, self.speech_end, self.speech = 0, 0.0, -1.0, 0.0, 0.0, 0.0, 0.0
+        self.wait, self.pause_asked, self.pause_no, self.next_draft, self.epoch, self.draft_busy, self.long_asked = -1.0, False, 0, 0.0, 0, False, -1.0
+        self.rejected, self.long_spots, self.long_next, self.recent = deque(maxlen=32), [], 0, []
+        self.missed = {}   # 打分还没回来就又开口的停顿：编号 → (停在哪, 停了多久, 又开口的时刻, 那时说了多少)
+
+    def window(self, prob):
+        self.recent.append(float(prob))
+        began = self.frames * FRAME
+        self.frames += 1
+        self.now = now = self.frames * FRAME
+        speaking = prob >= 0.5
+        if speaking:
+            if self.open < 0:
+                self.open = max(self.last_cut, began - (self.HOLD_PRE_ROLL if self.from_start and self.last_cut == 0 else self.PRE_ROLL))
+                self.speech, self.next_draft, self.draft_busy, self.long_asked = 0.0, self.open + self.DRAFT_AFTER, False, -1.0
+                self.epoch += 1
+            if self.pause_asked and self.wait < 0 and self.silence >= self.WAIT_FAST:
+                self.missed[self.pause_no] = (self.speech_end, self.silence, began, self.speech)
+            self.speech += FRAME
+            self.speech_end, self.silence = now, 0.0
+            if self.pause_asked:
+                self.pause_asked, self.wait = False, -1.0
+        else:
+            self.silence += FRAME
+        if self.open < 0:
+            return
+        if not speaking:
+            if not self.pause_asked and self.silence >= self.CHECK:
+                self.pause_asked = True
+                if self.speech < self.MIN_SPEECH:
+                    self.wait = self.WAIT_MID
+                else:
+                    self.pause_no += 1
+                    self.ask(("pause", max(self.open, now - self.SCORE_SPAN), now, self.epoch, self.pause_no))
+            if self._cut_at_pause():
+                return
+        if self.long_asked < 0 and not self.draft_busy and now >= self.next_draft and now - self.open >= self.DRAFT_AFTER and (speaking or self.silence < self.CHECK):
+            self.next_draft, self.draft_busy = now + self.DRAFT_EVERY, True
+            self.ask(("draft", self.open, now, self.epoch, 0))
+            if self.open < 0:
+                return
+        if now - self.open >= self.HARD:
+            if self.long_asked < 0:
+                self.long_asked, self.long_spots = now, []
+                self.ask(("long", self.open, now, self.epoch, 0))
+            elif now - self.long_asked >= self.LONG_PATIENCE:
+                self._deliver(self.quiet(now - 4, now - 0.2, 0.096), True, "long-quiet")
+
+    def _cut_at_pause(self):
+        if not self.pause_asked:
+            return False
+        if self.wait < 0:
+            if self.silence < self.PAUSE_PATIENCE:
+                return False
+            self._deliver(min(self.speech_end + 0.1, self.now), False, "pause-late")
+            return True
+        if self.silence < self.wait:
+            return False
+        self._deliver(min(self.speech_end + 0.1, self.now), False, {self.WAIT_FAST: "pause-fast", self.WAIT_SLOW: "pause-slow"}.get(self.wait, "pause-mid"))
+        return True
+
+    def _cut_late(self, at, heard):
+        """打分回来晚了、人已经接着说了：那次停顿够长就补切在那里，和识别没有延迟时一样"""
+        if at not in self.missed:
+            return
+        end, gap, began, said = self.missed.pop(at)
+        s = 0.5 if heard is None else 0.0 if not heard.text.strip() else self.score(heard, self.open, end)
+        if gap < (self.WAIT_FAST if s >= self.SCORE_DONE else self.WAIT_SLOW if s < self.SCORE_OPEN else self.WAIT_MID):
+            return
+        after, self.speech = self.speech - said, said
+        self._deliver(min(end + 0.1, self.now), False, "pause-back")
+        self.open, self.speech = max(self.last_cut, began - self.PRE_ROLL), after
+        self.next_draft = max(self.open + self.DRAFT_AFTER, self.now)
+
+    def reply(self, a, heard):
+        kind, _, to, epoch, at = a
+        if epoch != self.epoch or self.open < 0:
+            return
+        if kind == "pause":
+            if not self.pause_asked or at != self.pause_no:
+                self._cut_late(at, heard)
+                return
+            s = 0.5 if heard is None else 0.0 if not heard.text.strip() else self.score(heard, self.open, self.speech_end)
+            self.wait = self.WAIT_FAST if s >= self.SCORE_DONE else self.WAIT_SLOW if s < self.SCORE_OPEN else self.WAIT_MID
+            self._cut_at_pause()
+        elif kind == "draft":
+            sp = self._spots(heard.words, to, False) if heard else []
+            if not sp:
+                self.draft_busy = False
+                return
+            best = max(sp, key=lambda z: z[1])
+            self.ask(("check", self.open, best[0], self.epoch, best[0]))
+        elif kind == "long":
+            words = heard.words if heard else []
+            self.long_spots = sorted((z for z in self._spots(words, to, True) if z[0] >= to - 9), key=lambda z: -z[1])
+            self.long_next = 0
+            if self.long_spots:
+                self.ask(("check", self.open, self.long_spots[0][0], self.epoch, self.long_spots[0][0]))
+                return
+            near = [w for w in words if to - 6 <= w[1] <= to - 0.3]
+            if len(near) > 1:
+                p, q = max(zip(near, near[1:]), key=lambda z: z[1][1] - z[0][2])
+                self._deliver((p[2] + q[1]) / 2 + 0.05, True, "long-gap")
+            else:
+                self._deliver(self.quiet(to - 4, to - 0.2, 0.096), True, "long-gap")
+        else:
+            whole = heard is not None and self.rule.finished(heard.text)
+            if self.long_spots:
+                self.long_next += 1
+                if whole:
+                    self._deliver(at, True, "long-sentence")
+                elif self.long_next < min(3, len(self.long_spots)):
+                    n = self.long_spots[self.long_next][0]
+                    self.ask(("check", self.open, n, self.epoch, n))
+                else:
+                    self._deliver(self.long_spots[0][0], True, "long-sentence")
+            elif whole:
+                self._deliver(at, True, "sentence")
+            else:
+                self.draft_busy = False
+                self.rejected.append(at)
+
+    def finish(self):
+        if self.open >= 0:
+            if self.speech >= self.MIN_SPEECH:
+                self._deliver(self.now, False, "stop")
+            else:
+                self.open = -1.0
+                self.epoch += 1
+
+    def _deliver(self, at, keep, why):
+        start, had = self.open, self.speech
+        self.last_cut = at
+        self.epoch += 1
+        self.wait, self.pause_asked, self.draft_busy, self.long_asked, self.long_spots = -1.0, False, False, -1.0, []
+        self.missed.clear()
+        if keep:
+            self.open, self.speech, self.next_draft = at, max(0.3, self.now - at), self.now + self.DRAFT_EVERY
+        else:
+            self.open = -1.0
+        if (had >= self.MIN_SPEECH or keep) and at - start >= 0.25:
+            self.cut(start, at, keep, why)
+
+    def _spots(self, words, heard_to, must):
+        r, out = self.rule, []
+        after = 1 if must else r.words_after
+        units = [r.units(w[0]) for w in words]
+        need = 0.0 if must else self.TOP - (self.TOP - self.LOW) * min(max((heard_to - self.open - 4) / 7, 0.0), 1.0)
+        for k in range(1, len(words) - after):
+            nxt = words[k + 1][1]
+            if nxt - self.open < r.min_seconds or heard_to - nxt < 0.4:
+                continue
+            left = [u for w in units[max(0, k - r.left_words):k + 1] for u in w]
+            right = [u for w in units[k + 1:k + 2 + r.right_words] for u in w][:r.right_words]
+            q = r.model.probs(left, right)
+            s = float(q[2]) + r.comma * float(q[1]) + (0.1 if words[k][0][-1] in ".?!。？！" else 0.0)
+            if s < need:
+                continue
+            if r.lag == 0:
+                at = min(max(nxt - 0.1, words[k][2] + 0.12), nxt - 0.02)
+            else:
+                hi = nxt - r.lag + 0.12
+                lo = max(min(words[k][2] - r.lag + 0.05, hi - 0.15), hi - 0.6, self.open + 0.5)
+                at = self.quiet(lo, hi, 0.048)
+            a, b = int(max(at - 0.12, 0) / FRAME), min(int((at + 0.12) / FRAME) + 1, self.frames)
+            s += self.DIP * (0.5 - min([1.0] + self.recent[max(a, self.frames - 1024):b]))
+            if s < need or (not must and any(abs(at - z) < 0.2 for z in self.rejected)):
+                continue
+            out.append((at, s))
+        return out
+
+
+def run(x, probs, lang, recognize, rule=None):
+    """整段录音从头跑到尾，识别当作马上出结果。返回 [(从, 到, 下刀时刻, 原因)]（秒）"""
+    rule = rule or CutRule(lang)
+    scorer, todo, cuts = PauseScorer(rule), deque(), []
+    c = SmartCut(rule, todo.append, lambda b, e, keep, why: cuts.append((b, e, c.now, why)), lambda lo, hi, w: quietest(x, lo, hi, w),
+                 lambda h, o, e: scorer.score(h, o, e, lambda: x[max(0, int((e - 4) * RATE)):int(e * RATE)]))
+    for p in probs:
+        c.window(p)
+        while todo:
+            a = todo.popleft()
+            r = recognize(int(a[1] * RATE), int(a[2] * RATE))
+            c.reply(a, None if r is None else Heard.of(*r, int(a[1] * RATE) / RATE, lang == "zh"))
+    c.finish()
+    return cuts
