@@ -26,7 +26,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p out
-          grep -v '^#' tests/natural/papers/run.txt | while read -r p; do
+          { grep -v '^#' tests/natural/papers/run.txt || true; } | while read -r p; do
             [ -z "$p" ] && continue
             python3 tests/natural/api_judge.py "tests/natural/papers/$p" "out/${p%.txt}.scores.json" | tee -a "$GITHUB_STEP_SUMMARY"
           done
